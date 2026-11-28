@@ -3,7 +3,6 @@ package net.createplant.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.simibubi.create.AllPartialModels;
-import com.simibubi.create.content.kinetics.base.GeneratingKineticBlockEntity;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntityRenderer;
 import com.simibubi.create.foundation.blockEntity.renderer.SafeBlockEntityRenderer;
 import dev.engine_room.flywheel.lib.model.baked.PartialModel;
@@ -33,8 +32,7 @@ public class ReciprocatingCompressorRenderer extends SafeBlockEntityRenderer<Rec
     private static final PartialModel OPPOSED_CRANK = part("opposed_crank"), OPPOSED_ROD = part("opposed_rod"),
         CROSSHEAD = part("opposed_crosshead"), PISTON_ROD = part("opposed_piston_rod"),
         OPPOSED_PISTON = part("opposed_piston"), GUIDE = part("opposed_guide");
-    private static final PartialModel CYLINDER = part("industrial_cylinder"), INSTRUMENTS = part("industrial_instruments"),
-        FLYWHEEL = part("industrial_flywheel_cover"), MOTOR = part("industrial_motor");
+    private static final PartialModel CYLINDER = part("industrial_cylinder"), INSTRUMENTS = part("industrial_instruments");
     private static final double CRANK_RADIUS = .25, ROD_LENGTH = 1.5;
     private static final double OPPOSED_THROW = 2.5 / 16, OPPOSED_ROD_LENGTH = 12 / 16d;
     private static PartialModel part(String name) {
@@ -120,13 +118,6 @@ public class ReciprocatingCompressorRenderer extends SafeBlockEntityRenderer<Rec
         }
         if (bank && !state.getValue(ReciprocatingCompressorBlock.WINDOW) && level.getBlockState(centre.above()).isAir())
             CachedBuffers.partial(INSTRUMENTS, state).light(light).renderInto(pose, vertices);
-        if (bank && rearRows == 0 && shaft != null) {
-            int shaftLight = LevelRenderer.getLightColor(level, shaft.getBlockPos());
-            CachedBuffers.partial(FLYWHEEL, state).translate(0, 0, 1).light(shaftLight).renderInto(pose, vertices);
-            var motor = shaft.getBlockPos().relative(front.getOpposite());
-            if (level.getBlockEntity(motor) instanceof GeneratingKineticBlockEntity)
-                CachedBuffers.partial(MOTOR, state).translate(0, 0, 2).light(LevelRenderer.getLightColor(level, motor)).renderInto(pose, vertices);
-        }
         for (int side = 0; side < 2; side++) {
             if ((sides & (1 << side)) == 0) continue;
             var direction = ReciprocatingCompressorBlock.cylinderSide(state, side);

@@ -13,7 +13,6 @@ MATERIALS['particle'] = MATERIALS['cast']
 SHELL = {name: MOD + 'block/gas_compressor/' + name for name in ('painted', 'satin', 'pane')}
 SHELL.update({name: MATERIALS[name] for name in ('cast', 'steel', 'base')})
 SHELL['particle'] = SHELL['painted']
-INDUSTRIAL = SHELL | {'cooling_rib': MOD + 'block/gas_compressor/cooling_rib'}
 SIDES = ('north', 'south', 'east', 'west', 'up', 'down')
 OCTAGON_APOTHEM = math.cos(math.pi / 8)
 
@@ -50,7 +49,6 @@ def opposed_textures():
     for name, shades in {
         'painted': ((213, 219, 219), (230, 234, 233), (193, 201, 205)),
         'satin': ((133, 148, 157), (157, 172, 181), (105, 122, 134)),
-        'cooling_rib': ((153, 170, 182), (173, 190, 198), (128, 147, 161)),
     }.items():
         surface = Image.new('RGB', (16, 16), shades[0])
         draw = ImageDraw.Draw(surface)
@@ -117,9 +115,7 @@ class Mesh:
                    (math.tau * (i + .5) / sides for i in range(sides))]
         for centre, radius in path:
             for a, b in profile:
-                vector = radial(centre, a * radius, b * radius)
-                self.rows.append('v ' + ' '.join(f'{n / 16:.5f}' for n in vector))
-                self.vertices += 1
+                self.vertex(radial(centre, a * radius, b * radius))
 
         planar_rings = {}
 
@@ -142,8 +138,7 @@ class Mesh:
         for row, reverse, cap in ((0, True, caps[0]), (len(path)-1, False, caps[1])):
             if not cap:
                 continue
-            self.rows.append('v ' + ' '.join(f'{n / 16:.5f}' for n in path[row][0]))
-            self.vertices += 1
+            centre_vertex = self.vertex(path[row][0])
             ring = start + row * sides
             if self.planar_uv:
                 ring_tex = planar_ring(row)
@@ -153,7 +148,12 @@ class Mesh:
                 if reverse:
                     fan = fan[::-1]
                 tex = (centre_tex, *(ring_tex[j] for j in fan)) if self.planar_uv else None
-                self.face(self.vertices, *(ring + j for j in fan), tex=tex)
+                self.face(centre_vertex, *(ring + j for j in fan), tex=tex)
+
+    def vertex(self, position):
+        self.vertices += 1
+        self.rows.append('v ' + ' '.join(f'{n / 16:.5f}' for n in position))
+        return self.vertices
 
     def uv(self, a, b):
         self.texture_vertices += 1
@@ -182,21 +182,50 @@ def octagonal_head(mesh, centre, radial, start, depth, radius):
                   radial, material, caps=(False, cap))
 
     mesh.group('Main_octagonal_flange')
-    section(((0, .79), (0, .88), (.07, .88)), 'cast')
-    section(((.07, .88), (.15, 1), (.31, 1), (.38, .94), (.38, .63)), 'painted')
-    section(((.38, .63), (.46, .60), (.46, .45)), 'satin', cap=True)
+    section(((0, .79), (0, .89), (.08, .89)), 'cast')
+    section(((.08, .89), (.13, 1), (.24, 1), (.30, .96), (.30, .71)), 'painted')
+    mesh.group('Raised_inner_flange')
+    section(((.30, .71), (.335, .71)), 'satin')
+    section(((.335, .71), (.40, .675), (.40, .42)), 'painted', cap=True)
+    for name, pitch, size, base in (
+        ('Main_flange_bolts', 5.24, .49, .30),
+        ('Inner_flange_bolts', 3.62, .32, .40),
+    ):
+        mesh.group(name)
+        for bolt in range(8):
+            angle = math.tau * (bolt + .5) / 8
+            a, b = pitch * math.cos(angle), pitch * math.sin(angle)
+            mesh.tube([(radial(point(d), a, b), r) for d, r in
+                ((base - .012, size), (base + .054, size), (base + .086, size * .76))],
+                radial, 'satin', sides=6, caps=(False, True))
+
     mesh.group('Stepped_central_connector')
     mesh.tube([(point(distance), r) for distance, r in
-        ((.44, 1.94), (.54, 1.94), (.61, 1.52), (.66, 1.52), (.66, 1.72), (.72, 1.72),
-         (.76, 1.46), (.88, 1.46), (.88, 1.61), (.95, 1.61), (1, 1.38), (1, .85), (.92, .85))],
+        ((.382, 1.84), (.44, 2.04), (.52, 2.04), (.62, 1.38))],
+        radial, 'painted', caps=(False, False))
+    mesh.tube([(point(distance), r) for distance, r in
+        ((.62, 1.38), (.695, 1.38), (.695, 1.57), (.755, 1.57), (.79, 1.39))],
         radial, 'satin', caps=(False, False))
-    mesh.tube([(point(.92), .85), (point(.92), .55)], radial, 'cast', caps=(False, True))
-    mesh.group('Main_flange_bolts')
-    for bolt in range(8):
-        angle = math.tau * (bolt + .5) / 8
-        a, b = .79 * radius * math.cos(angle), .79 * radius * math.sin(angle)
-        mesh.tube([(radial(point(distance), a, b), r * radius) for distance, r in
-            ((.36, .092), (.46, .092), (.50, .074))], radial, 'satin', sides=6, caps=(False, True))
+    mesh.tube([(point(distance), r) for distance, r in
+        ((.79, 1.39), (.823, 1.82), (.952, 1.82), (1, 1.61), (1, 1.04))],
+        radial, 'painted', caps=(False, False))
+    mesh.tube([(point(distance), r) for distance, r in ((1, 1.04), (.932, 1.04), (.932, .68))],
+              radial, 'cast', caps=(False, True))
+
+    mesh.group('Connector_support_ribs')
+    mesh.rows.append('usemtl painted')
+    profile = ((.385, 1.23), (.685, 1.23), (.662, 1.52), (.385, 2.95))
+    for index in range(4):
+        angle = math.tau * index / 4
+        y, z = math.cos(angle), math.sin(angle)
+        sides = [[mesh.vertex(radial(point(d), r * y - offset * z, r * z + offset * y))
+                  for d, r in profile] for offset in (-.29, .29)]
+        lower, upper = sides
+        mesh.face(*reversed(lower))
+        mesh.face(*upper)
+        for i in range(len(profile)):
+            j = (i + 1) % len(profile)
+            mesh.face(lower[i], lower[j], upper[j], upper[i])
 
 
 def valve_chamber(mesh, name, azimuth):
@@ -255,23 +284,11 @@ def cylinder_ports():
 
 
 def industrial_parts():
-    radial_z = lambda c, a, b: (c[0] + a, c[1] + b, c[2])
     folder = ASSETS / 'models' / FOLDER
     (folder / 'industrial.mtl').write_text(''.join(f'newmtl {m}\nmap_Kd #{m}\n' for m in ('satin', 'painted', 'cast', 'steel')))
     industrial_cylinder()
     cylinder_ports()
 
-    wheel = Mesh()
-    wheel.tube([((8, 9, z), half_width / OCTAGON_APOTHEM) for z, half_width in
-        ((.5, 10.49), (1.6, 11.77), (8.5, 11.77), (11.2, 9.81), (11.9, 9.32))], radial_z, 'painted')
-    wheel.tube([((8,9,z),r) for z,r in ((11.85,4.5),(14.5,4.5),(15.5,3.5))], radial_z, 'satin')
-    wheel.save('industrial_flywheel_cover')
-
-    motor = [box((-.5, 0, .1, 16.5, 2, 16), 'base'), box((.25, 2, 0, 15.75, 15.5, 16), 'satin'),
-             box((1.25, 15.5, 0, 14.75, 18.5, 16), 'satin'), box((4, 18.5, 5, 12, 21, 13), 'painted')]
-    for z in (1, 3.5, 6, 8.5, 11, 13.5):
-        motor += [box((-.4, 3, z, .25, 15, z + 1), 'cooling_rib'), box((15.75, 3, z, 16.4, 15, z + 1), 'cooling_rib')]
-    model('industrial_motor', motor, INDUSTRIAL)
     instruments = [box((3, 16, 9, 6, 18, 12), 'satin'), box((3.4, 18, 9.4, 5.6, 18.8, 11.6), 'cast'),
                    box((11, 16, 4, 12, 18.6, 5), 'steel'), box((10.5, 18.6, 3.5, 12.5, 20.5, 5.5), 'satin')]
     model('industrial_instruments', instruments, SHELL)

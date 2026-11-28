@@ -845,9 +845,9 @@
     "zh_cn": "沿传动轴的方向排列三台驱动部，保持朝向一致。"
   },
   "reciprocating_compressor.shaft": {
-    "en_us": "Run all three rows from the Create shaft at the rear. A motor behind it sits inside the large casing.",
-    "ja_jp": "最後尾のCreateシャフト1本で3列を駆動します。その後ろのモーターに大型カバーが付きます。",
-    "zh_cn": "用最后一列后方的机械动力传动轴驱动三列。传动轴后的电机带有大型外壳。"
+    "en_us": "Run all three rows from the Create shaft at the rear.",
+    "ja_jp": "最後尾のCreateシャフト1本で3列を駆動します。",
+    "zh_cn": "用最后一列后方的机械动力传动轴驱动三列。"
   },
   "reciprocating_compressor.pipes": {
     "en_us": "Pump gas into the top of each cylinder. Draw compressed gas from underneath.",

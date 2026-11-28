@@ -206,10 +206,9 @@ public class ReciprocatingCompressorBlockEntity extends SmartBlockEntity impleme
     @Override protected AABB createRenderBoundingBox() {
         if (opposed()) {
             var state = getBlockState();
-            Direction rear = state.getValue(ReciprocatingCompressorBlock.FACING).getOpposite();
             return AABB.encapsulatingFullBlocks(worldPosition.relative(ReciprocatingCompressorBlock.cylinderSide(state, 0), 2),
                 worldPosition.relative(ReciprocatingCompressorBlock.cylinderSide(state, 1), 2))
-                .inflate(.25, .375, .25).expandTowards(rear.getStepX() * 2, 0, rear.getStepZ() * 2);
+                .inflate(.25, .375, .25);
         }
         return AABB.encapsulatingFullBlocks(worldPosition.relative(ReciprocatingCompressorBlock.crankDirection(getBlockState()).getOpposite()), shaftPos()).inflate(.25);
     }
