@@ -15,6 +15,7 @@ SHELL.update({name: MATERIALS[name] for name in ('cast', 'steel', 'base')})
 SHELL['particle'] = SHELL['painted']
 INDUSTRIAL = SHELL | {'cooling_rib': MOD + 'block/gas_compressor/cooling_rib'}
 SIDES = ('north', 'south', 'east', 'west', 'up', 'down')
+OCTAGON_APOTHEM = math.cos(math.pi / 8)
 
 
 def write(path, obj):
@@ -110,7 +111,7 @@ class Mesh:
         self.texture_vertices = 4
         self.planar_uv = planar_uv
 
-    def tube(self, path, radial, material, *, sides=12, caps=(True, True)):
+    def tube(self, path, radial, material, *, sides=8, caps=(True, True)):
         start = self.vertices + 1
         profile = [(math.cos(angle), math.sin(angle)) for angle in
                    (math.tau * (i + .5) / sides for i in range(sides))]
@@ -178,7 +179,7 @@ def octagonal_head(mesh, centre, radial, start, depth, radius):
 
     def section(profile, material, cap=False):
         mesh.tube([(point(distance), radius * size) for distance, size in profile],
-                  radial, material, sides=8, caps=(False, cap))
+                  radial, material, caps=(False, cap))
 
     mesh.group('Main_octagonal_flange')
     section(((0, .79), (0, .88), (.07, .88)), 'cast')
@@ -211,14 +212,14 @@ def valve_chamber(mesh, name, azimuth):
     mesh.group(name + '_cast_chamber')
     mesh.tube([(centre(d), r) for d, r in ((0, 2.05), (1.4, 2.82), (2.8, 2.92), (3.8, 2.65), (4.08, 2.48))],
               radial, 'painted', caps=(False, False))
-    mesh.group(name + '_round_cover')
+    mesh.group(name + '_octagonal_cover')
     mesh.tube([(centre(4.08), 2.48), (centre(4.2), 2.48)], radial, 'cast', caps=(False, False))
     mesh.tube([(centre(d), r) for d, r in ((4.2, 2.48), (4.32, 2.59), (4.67, 2.59), (4.84, 2.35),
                                            (4.84, 1.63), (4.93, 1.53))],
               radial, 'painted', caps=(False, True))
     mesh.group(name + '_cover_bolts')
-    for bolt in range(6):
-        angle = math.tau * bolt / 6
+    for bolt in range(8):
+        angle = math.tau * (bolt + .5) / 8
         a, b = 1.98 * math.cos(angle), 1.98 * math.sin(angle)
         mesh.tube([(radial(centre(4.81), a, b), .29), (radial(centre(5.15), a, b), .25)],
                   radial, 'satin', sides=6, caps=(False, True))
@@ -228,18 +229,11 @@ def industrial_cylinder():
     barrel = Mesh(planar_uv=True)
     centre = lambda x: (x, 8, 8)
     radial_x = lambda c, a, b: (c[0], c[1] + a, c[2] + b)
-    profiles = ((0, 4.48, 0), (1.1, 5.12, 0), (3.1, 5.58, .25),
-                (5.9, 5.66, .74), (8.55, 5.44, .68), (10, 5.23, .36),
-                (11.4, 5.18, 0))
-    shoulders = {x: shoulder for x, _, shoulder in profiles}
-
-    def casting_radial(c, y, z):
-        angle = math.atan2(abs(z), y)
-        scale = 1 + shoulders[c[0]] * math.sin(2 * angle)**2 / math.hypot(y, z)
-        return radial_x(c, y * scale, z * scale)
-
     barrel.group('Main_casting')
-    barrel.tube([(centre(x), radius) for x, radius, _ in profiles], casting_radial, 'painted', sides=16)
+    casting_profile = ((0, 4.39), (1.1, 5.02), (3.1, 5.66),
+                       (8.55, 5.66), (10, 5.18), (11.4, 5.08))
+    barrel.tube([(centre(x), half_width / OCTAGON_APOTHEM) for x, half_width in casting_profile],
+                radial_x, 'painted')
     for name, azimuth in (
         ('Upper_left', -45), ('Upper_right', 45),
         ('Lower_left', -135), ('Lower_right', 135),
@@ -251,12 +245,12 @@ def industrial_cylinder():
 
 def cylinder_ports():
     mesh = Mesh(planar_uv=True)
-    mesh.group('Round_suction_and_discharge')
+    mesh.group('Octagonal_suction_and_discharge')
     mesh.tube([((8, y, 8), r) for y, r in
         ((.8, 1.3), (0, 1.3), (0, 3.05), (.45, 3.25), (1.25, 3.25),
          (2.3, 2.3), (13.7, 2.3), (14.75, 3.25), (15.55, 3.25),
          (16, 3.05), (16, 1.3), (15.2, 1.3))],
-        lambda c, a, b: (c[0] + b, c[1], c[2] + a), 'satin', sides=12)
+        lambda c, a, b: (c[0] + b, c[1], c[2] + a), 'satin')
     mesh.save('cylinder')
 
 
@@ -268,7 +262,8 @@ def industrial_parts():
     cylinder_ports()
 
     wheel = Mesh()
-    wheel.tube([((8,9,z),r) for z,r in ((.5,10.7),(1.6,12),(8.5,12),(11.2,10),(11.9,9.5))], radial_z, 'painted', sides=16)
+    wheel.tube([((8, 9, z), half_width / OCTAGON_APOTHEM) for z, half_width in
+        ((.5, 10.49), (1.6, 11.77), (8.5, 11.77), (11.2, 9.81), (11.9, 9.32))], radial_z, 'painted')
     wheel.tube([((8,9,z),r) for z,r in ((11.85,4.5),(14.5,4.5),(15.5,3.5))], radial_z, 'satin')
     wheel.save('industrial_flywheel_cover')
 
