@@ -198,16 +198,15 @@ def octagonal_head(mesh, centre, radial, start, depth, radius):
             ((.36, .092), (.46, .092), (.50, .074))], radial, 'satin', sides=6, caps=(False, True))
 
 
-def valve_chamber(mesh, name, azimuth, inclination, root_x):
+def valve_chamber(mesh, name, azimuth):
     y, z = math.cos(azimuth), math.sin(azimuth)
-    forward, outward = math.cos(inclination), math.sin(inclination)
 
     def centre(distance):
-        offset = 2.9 + distance * outward
-        return root_x + distance * forward, 8 + offset * y, 8 + offset * z
+        offset = 2.9 + distance
+        return 8, 8 + offset * y, 8 + offset * z
 
     def radial(c, a, b):
-        return c[0] - a * outward, c[1] + a * forward * y - b * z, c[2] + a * forward * z + b * y
+        return c[0] - a, c[1] - b * z, c[2] + b * y
 
     mesh.group(name + '_cast_chamber')
     mesh.tube([(centre(d), r) for d, r in ((0, 2.05), (1.4, 2.82), (2.8, 2.92), (3.8, 2.65), (4.08, 2.48))],
@@ -241,11 +240,11 @@ def industrial_cylinder():
 
     barrel.group('Main_casting')
     barrel.tube([(centre(x), radius) for x, radius, _ in profiles], casting_radial, 'painted', sides=16)
-    for name, azimuth, inclination, root_x in (
-        ('Upper_left', -46, 61, 7.25), ('Upper_right', 46, 61, 7.25),
-        ('Lower_left', -134, 64, 7.55), ('Lower_right', 134, 64, 7.55),
+    for name, azimuth in (
+        ('Upper_left', -45), ('Upper_right', 45),
+        ('Lower_left', -135), ('Lower_right', 135),
     ):
-        valve_chamber(barrel, name, math.radians(azimuth), math.radians(inclination), root_x)
+        valve_chamber(barrel, name, math.radians(azimuth))
     octagonal_head(barrel, centre, radial_x, 10.8, 5.2, 6.35)
     barrel.save('industrial_cylinder')
 
