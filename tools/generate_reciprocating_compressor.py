@@ -162,6 +162,9 @@ class Mesh:
     def face(self, *vertices, tex=None):
         self.rows.append('f ' + ' '.join(f'{vertex}/{uv}' for vertex, uv in zip(vertices, tex or range(1, 5))))
 
+    def group(self, name):
+        self.rows.append('g ' + name)
+
     def save(self, name):
         folder = ASSETS / 'models' / FOLDER
         (folder / (name + '.obj')).write_text('\n'.join(self.rows) + '\n')
@@ -177,42 +180,85 @@ def octagonal_head(mesh, centre, radial, start, depth, radius):
         mesh.tube([(point(distance), radius * size) for distance, size in profile],
                   radial, material, sides=8, caps=(False, cap))
 
-    section(((0, .88), (.10, .88)), 'cast')
-    section(((.10, .88), (.18, 1), (.38, 1), (.48, .93), (.48, .61)), 'painted')
-    section(((.48, .61), (.59, .58), (.59, .45)), 'satin', cap=True)
+    mesh.group('Main_octagonal_flange')
+    section(((0, .79), (0, .88), (.07, .88)), 'cast')
+    section(((.07, .88), (.15, 1), (.31, 1), (.38, .94), (.38, .63)), 'painted')
+    section(((.38, .63), (.46, .60), (.46, .45)), 'satin', cap=True)
+    mesh.group('Stepped_central_connector')
     mesh.tube([(point(distance), r) for distance, r in
-        ((.57, 1.85), (.68, 1.85), (.75, 1.45), (.95, 1.45), (1, 1.25), (1, .83), (.9, .83))],
+        ((.44, 1.94), (.54, 1.94), (.61, 1.52), (.66, 1.52), (.66, 1.72), (.72, 1.72),
+         (.76, 1.46), (.88, 1.46), (.88, 1.61), (.95, 1.61), (1, 1.38), (1, .85), (.92, .85))],
         radial, 'satin', caps=(False, False))
-    mesh.tube([(point(.9), .83), (point(.9), .55)], radial, 'cast', caps=(False, True))
+    mesh.tube([(point(.92), .85), (point(.92), .55)], radial, 'cast', caps=(False, True))
+    mesh.group('Main_flange_bolts')
     for bolt in range(8):
         angle = math.tau * (bolt + .5) / 8
         a, b = .79 * radius * math.cos(angle), .79 * radius * math.sin(angle)
         mesh.tube([(radial(point(distance), a, b), r * radius) for distance, r in
-            ((.46, .092), (.58, .092), (.625, .074))], radial, 'satin', sides=6, caps=(False, True))
+            ((.36, .092), (.46, .092), (.50, .074))], radial, 'satin', sides=6, caps=(False, True))
+
+
+def valve_chamber(mesh, name, azimuth, inclination, root_x):
+    y, z = math.cos(azimuth), math.sin(azimuth)
+    forward, outward = math.cos(inclination), math.sin(inclination)
+
+    def centre(distance):
+        offset = 2.9 + distance * outward
+        return root_x + distance * forward, 8 + offset * y, 8 + offset * z
+
+    def radial(c, a, b):
+        return c[0] - a * outward, c[1] + a * forward * y - b * z, c[2] + a * forward * z + b * y
+
+    mesh.group(name + '_cast_chamber')
+    mesh.tube([(centre(d), r) for d, r in ((0, 2.05), (1.4, 2.82), (2.8, 2.92), (3.8, 2.65), (4.08, 2.48))],
+              radial, 'painted', caps=(False, False))
+    mesh.group(name + '_round_cover')
+    mesh.tube([(centre(4.08), 2.48), (centre(4.2), 2.48)], radial, 'cast', caps=(False, False))
+    mesh.tube([(centre(d), r) for d, r in ((4.2, 2.48), (4.32, 2.59), (4.67, 2.59), (4.84, 2.35),
+                                           (4.84, 1.63), (4.93, 1.53))],
+              radial, 'painted', caps=(False, True))
+    mesh.group(name + '_cover_bolts')
+    for bolt in range(6):
+        angle = math.tau * bolt / 6
+        a, b = 1.98 * math.cos(angle), 1.98 * math.sin(angle)
+        mesh.tube([(radial(centre(4.81), a, b), .29), (radial(centre(5.15), a, b), .25)],
+                  radial, 'satin', sides=6, caps=(False, True))
 
 
 def industrial_cylinder():
     barrel = Mesh(planar_uv=True)
     centre = lambda x: (x, 8, 8)
     radial_x = lambda c, a, b: (c[0], c[1] + a, c[2] + b)
-    # Axial position, core radius, upper and lower lobe rise on the same casting.
-    profiles = ((0, 4.5, 0, 0), (1, 5.35, 0, 0), (2.55, 5.65, 0, 0),
-                (4.1, 5.55, .65, .4), (6.35, 5.5, 2.35, 1.65), (8.35, 5.5, 3.65, 3.1),
-                (10.1, 5.5, 3.4, 3.7), (11.55, 5.55, 2.2, 3.0), (12.4, 5.55, .85, 1.55),
-                (13.05, 5.35, 0, 0))
-    lobe_rise = {x: (upper, lower) for x, _, upper, lower in profiles}
+    profiles = ((0, 4.48, 0), (1.1, 5.12, 0), (3.1, 5.58, .25),
+                (5.9, 5.66, .74), (8.55, 5.44, .68), (10, 5.23, .36),
+                (11.4, 5.18, 0))
+    shoulders = {x: shoulder for x, _, shoulder in profiles}
 
     def casting_radial(c, y, z):
         angle = math.atan2(abs(z), y)
-        upper, lower = lobe_rise[c[0]]
-        rise = upper if y > 0 else lower
-        scale = 1 + rise * math.sin(2 * angle)**2 / math.hypot(y, z)
+        scale = 1 + shoulders[c[0]] * math.sin(2 * angle)**2 / math.hypot(y, z)
         return radial_x(c, y * scale, z * scale)
 
-    barrel.tube([(centre(x), radius) for x, radius, _, _ in profiles],
-                casting_radial, 'painted', sides=24, caps=(True, True))
-    octagonal_head(barrel, centre, radial_x, 11.9, 4.1, 6.5)
+    barrel.group('Main_casting')
+    barrel.tube([(centre(x), radius) for x, radius, _ in profiles], casting_radial, 'painted', sides=16)
+    for name, azimuth, inclination, root_x in (
+        ('Upper_left', -46, 61, 7.25), ('Upper_right', 46, 61, 7.25),
+        ('Lower_left', -134, 64, 7.55), ('Lower_right', 134, 64, 7.55),
+    ):
+        valve_chamber(barrel, name, math.radians(azimuth), math.radians(inclination), root_x)
+    octagonal_head(barrel, centre, radial_x, 10.8, 5.2, 6.35)
     barrel.save('industrial_cylinder')
+
+
+def cylinder_ports():
+    mesh = Mesh(planar_uv=True)
+    mesh.group('Round_suction_and_discharge')
+    mesh.tube([((8, y, 8), r) for y, r in
+        ((.8, 1.3), (0, 1.3), (0, 3.05), (.45, 3.25), (1.25, 3.25),
+         (2.3, 2.3), (13.7, 2.3), (14.75, 3.25), (15.55, 3.25),
+         (16, 3.05), (16, 1.3), (15.2, 1.3))],
+        lambda c, a, b: (c[0] + b, c[1], c[2] + a), 'satin', sides=12)
+    mesh.save('cylinder')
 
 
 def industrial_parts():
@@ -220,6 +266,7 @@ def industrial_parts():
     folder = ASSETS / 'models' / FOLDER
     (folder / 'industrial.mtl').write_text(''.join(f'newmtl {m}\nmap_Kd #{m}\n' for m in ('satin', 'painted', 'cast', 'steel')))
     industrial_cylinder()
+    cylinder_ports()
 
     wheel = Mesh()
     wheel.tube([((8,9,z),r) for z,r in ((.5,10.7),(1.6,12),(8.5,12),(11.2,10),(11.9,9.5))], radial_z, 'painted', sides=16)
@@ -319,10 +366,7 @@ def main():
                 crank += [box((x-.4, y, z, x-.15, y+1, z+1), 'brass'),
                           box((x+1.15, y, z, x+1.4, y+1, z+1), 'brass')]
     model('crank', crank)
-    cylinder = octagon(0, 2, 3.2, 'satin') + octagon(14, 16, 3.2, 'satin')
-    cylinder += octagon(2, 4, 4, 'cast') + octagon(12, 14, 4, 'cast')
-    cylinder.append(box((5, 4, 5, 11, 12, 11), 'painted'))
-    path = model('cylinder', cylinder, SHELL)
+    path = MOD + FOLDER + 'cylinder'
     write(ASSETS / 'blockstates/reciprocating_cylinder.json', {'variants': {'': {'model': path}}})
     write(ASSETS / 'models/item/reciprocating_cylinder.json', {'parent': path})
     # The original white recolours are no longer used by the compressor.
