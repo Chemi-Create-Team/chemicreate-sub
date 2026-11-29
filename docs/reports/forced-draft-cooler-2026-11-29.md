@@ -1,5 +1,7 @@
 # 押込通風式空冷式熱交換器の実装・動作確認
 
+本稿の写真と寸法は v0.9.0 の記録。v0.9.1 以降の成立寸法と下部ファンは[改修後の実機検証](forced-draft-cooler-fan-bays.md)を参照。
+
 Minecraft 1.21.1、Create 6.0.10、Mod 0.9.0 で確認した。[実装コミット df6a867](https://github.com/Chemi-Create-Team/chemicreate-sub/commit/df6a8677497f974c27bb79fcb4d2bc8be920a2d8)・[材料、組み方、接続位置](../forced-draft-cooler.md)
 
 ## 実機の外観
