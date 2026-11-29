@@ -31,7 +31,6 @@ public class CreatePlant {
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.createplant.block.entity.ProductionMonitor::attach);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.createplant.safety.ToxicGas::maskKeepsGasOut);
         net.createplant.safety.ToxicGas.registerCloudStyles();
-        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.createplant.safety.CorrosiveContact::protectWithClothing);
         net.createplant.registry.CEThermal.register(modEventBus);
         net.createplant.registry.CEMixtures.register(modEventBus);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.createplant.block.ColumnLadder::climbSound);
@@ -43,7 +42,6 @@ public class CreatePlant {
         net.createplant.registry.CEReciprocating.register(modEventBus);
         net.createplant.registry.CESharedChemicals.register(modEventBus);
         net.createplant.registry.CEIsotopeGases.register(modEventBus);
-        net.createplant.registry.CEProtectiveClothing.register(modEventBus);
         net.createplant.registry.CEMetals.register(modEventBus);
         net.createplant.registry.CEWorldgen.register(modEventBus);
         net.createplant.registry.CEWetProcessing.register(modEventBus);

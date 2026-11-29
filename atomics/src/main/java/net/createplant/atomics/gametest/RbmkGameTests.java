@@ -1,7 +1,7 @@
 package net.createplant.atomics.gametest;
 import net.createplant.atomics.registry.CEAtomicsDisplays;
 
-import net.createplant.registry.CEProtectiveClothing;
+import net.createplant.atomics.registry.CEProtectiveClothing;
 import net.createplant.thermal.FluidForm;
 import java.util.HashSet;
 import java.util.List;

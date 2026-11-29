@@ -1,9 +1,9 @@
-package net.createplant.registry;
+package net.createplant.atomics.registry;
 
 import java.util.List;
 import java.util.Map;
 import net.createplant.CreatePlant;
-import net.createplant.item.ProtectiveClothingItem;
+import net.createplant.atomics.item.ProtectiveClothingItem;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.sounds.SoundEvents;
@@ -34,6 +34,15 @@ public final class CEProtectiveClothing {
 
     private static DeferredItem<ProtectiveClothingItem> clothing(String name, ArmorItem.Type type, double protection) {
         return ITEMS.register(name, () -> new ProtectiveClothingItem(PROTECTIVE_CLOTHING_MATERIAL, type, protection, new Item.Properties().durability(type.getDurability(5))));
+    }
+
+    /** The coat, trousers and shoe covers together stop corrosive contact (not gas). */
+    public static void protectFromCorrosion(net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent event) {
+        if (!event.getSource().is(net.createplant.safety.CorrosiveContact.DAMAGE)) return;
+        var living = event.getEntity();
+        if (living.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST).is(PROTECTIVE_COAT.get())
+            && living.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.LEGS).is(PROTECTIVE_TROUSERS.get())
+            && living.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.FEET).is(PROTECTIVE_SHOE_COVERS.get())) event.setCanceled(true);
     }
 
     public static void register(IEventBus bus) {

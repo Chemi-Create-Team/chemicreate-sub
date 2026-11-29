@@ -103,7 +103,7 @@ public class CECreativeModeTabs {
             "cumene_catalyst_core", "platinum_zeolite_core", "water_filter_medium"),
         List.of("nickel_electrode_plate", "asbestos_wrapped_electrode"),
         List.of("fire_extinguisher", "flamethrower", "chemical_sprayer", "steam_gun", "steam_hammer", "pipe_configurator", "gas_mask",
-            "gas_mask_filter", "inert_gas_cylinder", "protective_cap", "protective_coat", "protective_trousers", "protective_shoe_covers",
+            "gas_mask_filter", "inert_gas_cylinder",
             "hazard_helmet", "hazard_chestplate", "hazard_leggings", "hazard_boots", "soap")
     ));
 

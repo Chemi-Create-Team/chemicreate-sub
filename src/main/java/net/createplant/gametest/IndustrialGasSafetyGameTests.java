@@ -3,7 +3,6 @@ package net.createplant.gametest;
 import net.createplant.CreatePlant;
 import net.createplant.block.GasDetectorBlock;
 import net.createplant.registry.CEFluids;
-import net.createplant.registry.CEProtectiveClothing;
 import net.createplant.registry.CESharedChemicals;
 import net.createplant.registry.CETransport;
 import net.createplant.registry.CESafety;
@@ -91,18 +90,5 @@ public final class IndustrialGasSafetyGameTests {
         var absolute = h.absolutePos(tank);
         player.getItemInHand(InteractionHand.MAIN_HAND).useOn(new UseOnContext(player, InteractionHand.MAIN_HAND,
             new BlockHitResult(Vec3.atCenterOf(absolute), Direction.WEST, absolute, false)));
-    }
-
-    @GameTest(template = "test_reactor")
-    public static void completeClothingSetBlocksOnlyCorrosiveContact(GameTestHelper h) {
-        var worker = h.spawnWithNoFreeWill(EntityType.HUSK, new Vec3(5.5, 2, 5.5));
-        worker.setItemSlot(EquipmentSlot.CHEST, CEProtectiveClothing.PROTECTIVE_COAT.toStack());
-        worker.setItemSlot(EquipmentSlot.LEGS, CEProtectiveClothing.PROTECTIVE_TROUSERS.toStack());
-        worker.setItemSlot(EquipmentSlot.FEET, CEProtectiveClothing.PROTECTIVE_SHOE_COVERS.toStack());
-        worker.hurt(worker.damageSources().source(CorrosiveContact.DAMAGE), 2);
-        h.assertTrue(worker.getHealth() == worker.getMaxHealth(), "The three-piece clothing set blocks corrosive contact");
-        worker.hurt(worker.damageSources().source(ToxicGas.DAMAGE), 2);
-        h.assertTrue(worker.getHealth() < worker.getMaxHealth(), "Clothing alone does not block the existing respiratory damage");
-        h.succeed();
     }
 }

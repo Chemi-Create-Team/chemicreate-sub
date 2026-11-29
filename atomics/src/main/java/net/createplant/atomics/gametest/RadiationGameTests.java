@@ -5,7 +5,7 @@ import net.createplant.atomics.item.RadiationMeterItem;
 import net.createplant.atomics.nuclear.*;
 import net.createplant.registry.*;
 import net.createplant.atomics.registry.*;
-import net.createplant.registry.CEProtectiveClothing;
+import net.createplant.atomics.registry.CEProtectiveClothing;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
@@ -545,6 +545,19 @@ public class RadiationGameTests {
                 clone.getData(CERadiation.EXPOSURE).getDouble("LifetimeSv"),
                 p.getData(CERadiation.EXPOSURE).getDouble("LifetimeSv"),
                 "Lifetime dose is retained on death");
+        h.succeed();
+    }
+
+    @GameTest(template = "test_reactor")
+    public static void completeClothingSetBlocksOnlyCorrosiveContact(GameTestHelper h) {
+        var worker = h.spawnWithNoFreeWill(net.minecraft.world.entity.EntityType.HUSK, new Vec3(5.5, 2, 5.5));
+        worker.setItemSlot(EquipmentSlot.CHEST, CEProtectiveClothing.PROTECTIVE_COAT.toStack());
+        worker.setItemSlot(EquipmentSlot.LEGS, CEProtectiveClothing.PROTECTIVE_TROUSERS.toStack());
+        worker.setItemSlot(EquipmentSlot.FEET, CEProtectiveClothing.PROTECTIVE_SHOE_COVERS.toStack());
+        worker.hurt(worker.damageSources().source(net.createplant.safety.CorrosiveContact.DAMAGE), 2);
+        h.assertTrue(worker.getHealth() == worker.getMaxHealth(), "The three-piece clothing set blocks corrosive contact");
+        worker.hurt(worker.damageSources().source(net.createplant.safety.ToxicGas.DAMAGE), 2);
+        h.assertTrue(worker.getHealth() < worker.getMaxHealth(), "Clothing alone does not block the existing respiratory damage");
         h.succeed();
     }
 }

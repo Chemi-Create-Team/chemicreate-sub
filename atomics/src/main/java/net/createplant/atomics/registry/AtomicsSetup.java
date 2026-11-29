@@ -32,6 +32,10 @@ public final class AtomicsSetup {
     public static void init(IEventBus bus) {
         net.createplant.safety.RadiationHooks.install(new net.createplant.atomics.nuclear.RadiationHooksImpl());
         CECreativeModeTabs.EXTRA_EQUIPMENT.add(CERadiation.DOSIMETER::get);
+        for (var clothing : java.util.List.of(CEProtectiveClothing.PROTECTIVE_CAP, CEProtectiveClothing.PROTECTIVE_COAT,
+            CEProtectiveClothing.PROTECTIVE_TROUSERS, CEProtectiveClothing.PROTECTIVE_SHOE_COVERS)) CECreativeModeTabs.EXTRA_EQUIPMENT.add(clothing::get);
+        CEProtectiveClothing.register(bus);
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(CEProtectiveClothing::protectFromCorrosion);
         CECreativeModeTabs.EXTRA_EQUIPMENT.add(CERadiation.SURVEY_METER::get);
         ProcessPorts.register(FusionFluidPortBlockEntity.class, (port, face) -> {
             if (face != port.getBlockState().getValue(FusionFluidPortBlock.FACING)) return null;

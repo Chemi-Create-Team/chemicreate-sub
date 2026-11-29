@@ -1,6 +1,6 @@
-package net.createplant.client;
+package net.createplant.atomics.client;
 
-import net.createplant.registry.CEProtectiveClothing;
+import net.createplant.atomics.registry.CEProtectiveClothing;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.builders.CubeDeformation;
 import net.minecraft.client.model.geom.builders.LayerDefinition;

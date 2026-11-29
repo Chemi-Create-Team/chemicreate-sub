@@ -19,7 +19,6 @@ public class ElectrolysisClient {
         modEventBus.addListener(ElectrolysisClient::clientSetup);
         modEventBus.addListener(ElectrolysisClient::registerRenderers);
         modEventBus.addListener((net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent event) -> event.registerSpriteSet(net.createplant.registry.CEParticles.TOWER_STEAM.get(), net.createplant.client.TowerSteamParticle.Provider::new));
-        modEventBus.addListener(net.createplant.client.ProtectiveCapModel::register);
         net.createplant.client.CoolingFanRenderer.init();
         net.createplant.client.WetProcessRenderer.init();
         net.createplant.client.ElectricPumpRenderer.init();

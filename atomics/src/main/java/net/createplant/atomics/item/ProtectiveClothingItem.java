@@ -1,4 +1,4 @@
-package net.createplant.item;
+package net.createplant.atomics.item;
 
 import java.util.List;
 import net.minecraft.core.Holder;

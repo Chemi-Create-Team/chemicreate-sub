@@ -1609,5 +1609,12 @@
   "display.create_refinery_n_reactors.steam_flow": "Steam (mB/t)",
   "display.create_refinery_n_reactors.rotor_power": "Shaft power/W",
   "display.create_refinery_n_reactors.rotor_work": "Shaft work/J",
-  "display.create_refinery_n_reactors.rotor_feed": "Rotor feed/mB"
+  "display.create_refinery_n_reactors.rotor_feed": "Rotor feed/mB",
+  "item.create_refinery_n_reactors.protective_cap": "Reactor Hall Cap",
+  "item.create_refinery_n_reactors.protective_coat": "Reactor Hall White Coat",
+  "item.create_refinery_n_reactors.protective_trousers": "Reactor Hall Trousers",
+  "item.create_refinery_n_reactors.protective_shoe_covers": "Reactor Hall Shoe Covers",
+  "tooltip.create_refinery_n_reactors.radiation_protection": "Beta/contamination interception: %s%%; no gamma protection",
+  "advancement.create_refinery_n_reactors.guide.suit_up": "Suit Up",
+  "advancement.create_refinery_n_reactors.guide.suit_up.description": "Craft the protective coat (wool, blue dye, plastic sheet) and the protective cap."
 }

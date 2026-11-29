@@ -1,7 +1,6 @@
 package net.createplant.safety;
 
 import net.createplant.CreatePlant;
-import net.createplant.registry.CEProtectiveClothing;
 import net.createplant.registry.CESafety;
 import net.createplant.transport.FluidHazards;
 import net.minecraft.core.BlockPos;
@@ -23,14 +22,6 @@ public final class CorrosiveContact {
     private static final String LAST_HIT = CreatePlant.MOD_ID + ".corrosive_contact_tick";
 
     private CorrosiveContact() { }
-
-    public static void protectWithClothing(LivingIncomingDamageEvent event) {
-        if (!event.getSource().is(DAMAGE)) return;
-        var living = event.getEntity();
-        if (living.getItemBySlot(EquipmentSlot.CHEST).is(CEProtectiveClothing.PROTECTIVE_COAT.get())
-            && living.getItemBySlot(EquipmentSlot.LEGS).is(CEProtectiveClothing.PROTECTIVE_TROUSERS.get())
-            && living.getItemBySlot(EquipmentSlot.FEET).is(CEProtectiveClothing.PROTECTIVE_SHOE_COVERS.get())) event.setCanceled(true);
-    }
 
     public static boolean harmful(FluidState state) {
         if (state.isEmpty()) return false;

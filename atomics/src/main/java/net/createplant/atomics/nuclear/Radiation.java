@@ -2,7 +2,7 @@ package net.createplant.atomics.nuclear;
 
 import net.createplant.CreatePlant;
 import net.createplant.block.Finite;
-import net.createplant.item.ProtectiveClothingItem;
+import net.createplant.atomics.item.ProtectiveClothingItem;
 import net.createplant.atomics.registry.CENuclear;
 import net.createplant.atomics.registry.CERadiation;
 import net.createplant.registry.CESafety;

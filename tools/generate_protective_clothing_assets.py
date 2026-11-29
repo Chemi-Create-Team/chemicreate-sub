@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 from PIL import Image
 
-ROOT = Path(__file__).resolve().parents[1] / 'src/main/resources'
+ROOT = Path(__file__).resolve().parents[1] / 'atomics/src/main/resources'
 ASSETS = ROOT / 'assets/create_refinery_n_reactors'
 DATA = ROOT / 'data/create_refinery_n_reactors/recipe'
 TAGS = ROOT / 'data/minecraft/tags/item'

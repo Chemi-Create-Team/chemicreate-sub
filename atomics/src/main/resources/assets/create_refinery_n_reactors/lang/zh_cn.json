@@ -1609,5 +1609,12 @@
   "display.create_refinery_n_reactors.steam_flow": "蒸汽流量（mB/t）",
   "display.create_refinery_n_reactors.rotor_power": "轴功率（W）",
   "display.create_refinery_n_reactors.rotor_work": "轴功（J）",
-  "display.create_refinery_n_reactors.rotor_feed": "转子进料（mB）"
+  "display.create_refinery_n_reactors.rotor_feed": "转子进料（mB）",
+  "item.create_refinery_n_reactors.protective_cap": "反应堆工作帽",
+  "item.create_refinery_n_reactors.protective_coat": "反应堆工作白大褂",
+  "item.create_refinery_n_reactors.protective_trousers": "反应堆工作裤",
+  "item.create_refinery_n_reactors.protective_shoe_covers": "反应堆工作鞋套",
+  "tooltip.create_refinery_n_reactors.radiation_protection": "贝塔与污染拦截：%s%%；不防护伽马射线",
+  "advancement.create_refinery_n_reactors.guide.suit_up": "全副武装",
+  "advancement.create_refinery_n_reactors.guide.suit_up.description": "用羊毛、蓝色染料和塑料板合成防护服，再做防护帽。"
 }

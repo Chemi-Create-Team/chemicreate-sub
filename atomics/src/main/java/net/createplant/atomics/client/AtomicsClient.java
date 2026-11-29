@@ -37,6 +37,7 @@ public class AtomicsClient {
     private static final MachineSoundSource.Kind FUSION_CRANE = new MachineSoundSource.Kind(AtomicsSounds.FUSION_CRANE, 0.24f);
 
     public static void init(IEventBus modEventBus) {
+        modEventBus.addListener(ProtectiveCapModel::register);
         if (Boolean.getBoolean("createplant.powerPlantClientCheck")) NeoForge.EVENT_BUS.addListener(net.createplant.atomics.client.PowerPlantClientCheck::tick);
         ClientQualityCheck.register(new ClientQualityCheck.AddonCheck("createplant.radiationClientCheck", 90, RadiationClientCheck::start, RadiationClientCheck::tick, ClientQualityCheck.Finish.SHOW));
         ClientQualityCheck.register(new ClientQualityCheck.AddonCheck("createplant.craneClientCheck", 17, CraneClientCheck::start, CraneClientCheck::tick, ClientQualityCheck.Finish.SHOW));
