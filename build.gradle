@@ -32,8 +32,8 @@ neoForge {
         "${mod_id}" {
             sourceSet(sourceSets.main)
         }
-        // -PcoreOnly runs the core mod alone (addons are not loaded).
-        if (!project.hasProperty("coreOnly")) {
+        // Runs load the core mod alone; -Paddons also loads the paused addons.
+        if (project.hasProperty("addons")) {
             create_rnr_atomics {
                 sourceSet(sourceSets.atomics)
             }
