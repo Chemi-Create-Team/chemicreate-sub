@@ -9,6 +9,9 @@ import net.createplant.CreatePlant;
 import net.createplant.block.CoolerRadiatorBlock;
 import net.createplant.block.CoolingFanBlock;
 import net.createplant.block.CoolingFanShroudBlock;
+import net.createplant.block.ForcedDraftCoolerBlock;
+import net.createplant.block.ForcedDraftCoolerPartBlock;
+import net.createplant.registry.CEForcedDraftCooler;
 import net.createplant.registry.CEProcessBlocks;
 import net.minecraft.client.renderer.block.BlockModelShaper;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
@@ -19,7 +22,7 @@ import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.client.event.ModelEvent;
 
-/** Joins the side faces of formed radiators into one framed 3x3 panel per fan section. */
+/** Connected fins and header plates for the radiator and forced-draft tube banks. */
 public final class FinFanModels {
     /** A 3x3 sheet: the tile is picked from which neighbours belong to the same fan section. */
     private static final CTType SECTION = new CTType() {
@@ -35,7 +38,8 @@ public final class FinFanModels {
             return row * 3 + column;
         }
     };
-    private static final CTSpriteShiftEntry[] PANELS = {shift("radiator_fin_panel"), shift("radiator_side_panel"), shift("radiator_end_panel")};
+    private static final CTSpriteShiftEntry[] PANELS = {shift("radiator_fin_panel"), shift("radiator_side_panel"), shift("radiator_end_panel"),
+        CTSpriteShifter.getCT(SECTION, CreatePlant.location("block/forced_draft_cooler/header"), CreatePlant.location("block/forced_draft_cooler/header_connected"))};
 
     private FinFanModels() { }
 
@@ -47,6 +51,11 @@ public final class FinFanModels {
         for (var state : CEProcessBlocks.COOLER_RADIATOR.get().getStateDefinition().getPossibleStates()) {
             if (state.getValue(CoolerRadiatorBlock.SECTION) != CoolerRadiatorBlock.Section.NONE)
                 event.getModels().computeIfPresent(BlockModelShaper.stateToModelLocation(state), (location, model) -> new CTModel(model, behaviour));
+        }
+        var cooler = new ForcedDraftPanels();
+        for (var state : CEForcedDraftCooler.PART.get().getStateDefinition().getPossibleStates()) {
+            if (state.getValue(ForcedDraftCoolerPartBlock.LAYER) >= 2)
+                event.getModels().computeIfPresent(BlockModelShaper.stateToModelLocation(state), (location, model) -> new CTModel(model, cooler));
         }
     }
 
@@ -80,7 +89,7 @@ public final class FinFanModels {
         };
     }
 
-    private static final class Behaviour extends ConnectedTextureBehaviour {
+    private abstract static class Panels extends ConnectedTextureBehaviour {
         @Override public CTSpriteShiftEntry getShift(BlockState state, Direction direction, TextureAtlasSprite sprite) {
             for (var panel : PANELS) {
                 if (panel.getOriginal() == sprite)
@@ -92,7 +101,33 @@ public final class FinFanModels {
         @Override public CTType getDataType(BlockAndTintGetter level, BlockPos pos, BlockState state, Direction direction) {
             return direction.getAxis().isHorizontal() ? SECTION : null;
         }
+    }
 
+    /** Tube-bank and header panels span the full bank even across an intermediate slice. */
+    private static final class ForcedDraftPanels extends Panels {
+        @Override public CTContext buildContext(BlockAndTintGetter level, BlockPos pos, BlockState state, Direction face, ContextRequirement requirement) {
+            var context = new CTContext();
+            if (!face.getAxis().isHorizontal()) return context;
+            int layer = state.getValue(ForcedDraftCoolerPartBlock.LAYER);
+            context.up = layer == 2;
+            context.down = layer == 3;
+            var outward = state.getValue(ForcedDraftCoolerBlock.FACING);
+            var section = state.getValue(ForcedDraftCoolerBlock.SECTION);
+            var column = state.getValue(ForcedDraftCoolerPartBlock.COLUMN);
+            boolean along = face.getAxis() != outward.getAxis();
+            boolean before = along ? section == ForcedDraftCoolerBlock.Section.MIDDLE || section == ForcedDraftCoolerBlock.Section.REAR
+                : column != ForcedDraftCoolerPartBlock.Column.LEFT;
+            boolean after = along ? section == ForcedDraftCoolerBlock.Section.MIDDLE || section == ForcedDraftCoolerBlock.Section.FRONT
+                : column != ForcedDraftCoolerPartBlock.Column.RIGHT;
+            Direction forwardOnPanel = along ? outward.getOpposite() : outward.getClockWise();
+            boolean forwardIsRight = face.getCounterClockWise() == forwardOnPanel;
+            context.left = forwardIsRight ? before : after;
+            context.right = forwardIsRight ? after : before;
+            return context;
+        }
+    }
+
+    private static final class Behaviour extends Panels {
         /** Right is where the face's U grows when seen from outside; the model UVs follow vanilla's per-face layout. */
         @Override public CTContext buildContext(BlockAndTintGetter level, BlockPos pos, BlockState state, Direction face, ContextRequirement requirement) {
             var context = new CTContext();

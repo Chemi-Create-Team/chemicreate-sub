@@ -5278,5 +5278,50 @@
     "en_us": "Cast 800 mB into one slab. Feed it through a heated tandem rolling mill to obtain eight stainless steel ingots.",
     "ja_jp": "溶湯800 mBをスラブ1個に鋳造します。加熱した連続圧延ラインへ送り、ステンレス鋼インゴット8個にします。",
     "zh_cn": "将800 mB熔融不锈钢铸成1块板坯。在加热的串列轧机中将板坯轧成8个不锈钢锭。"
+  },
+  "forced_draft_cooler.title": {
+    "en_us": "Cooling fluids with a forced-draft fan",
+    "ja_jp": "押込通風式熱交換器で流体を冷やす",
+    "zh_cn": "用鼓风式空冷器冷却流体"
+  },
+  "forced_draft_cooler.slice": {
+    "en_us": "Clear three blocks across and four high for each section. Place its kit at the bottom centre.",
+    "ja_jp": "幅3、高さ4の空間を空け、下段中央に熱交換器を置くと1断面が組み上がります。",
+    "zh_cn": "为每节留出宽3格、高4格的空间，在底部中央放置空冷器。"
+  },
+  "forced_draft_cooler.minimum": {
+    "en_us": "Place three sections in a straight row, all facing the same way. Their sides join to form a 3 × 3 cooler.",
+    "ja_jp": "同じ向きで奥へ3断面並べます。外装がつながると、幅3・長さ3の熱交換器が完成します。",
+    "zh_cn": "朝同一方向连续放置三节。外壳相连，组成宽3格、长3格的空冷器。"
+  },
+  "forced_draft_cooler.extend": {
+    "en_us": "Add sections at the rear to increase cooling capacity. This bank is six blocks long and can extend to nine.",
+    "ja_jp": "後ろへ1断面ずつ増設すると冷却能力が上がります。この例は長さ6で、最大9まで延長できます。",
+    "zh_cn": "在后端逐节加长可提高冷却能力。图中为6节，最多可装9节。"
+  },
+  "forced_draft_cooler.inlet": {
+    "en_us": "Pump hot fluid into the nozzle on the front end, in the middle of the third layer from the bottom.",
+    "ja_jp": "下から3段目、前端中央のノズルへポンプで高温流体を送ります。",
+    "zh_cn": "用泵将高温流体送入前端管口。管口在从下数第三层的中央。"
+  },
+  "forced_draft_cooler.outlet": {
+    "en_us": "Pump cooled fluid out of the opposite end at the same height.",
+    "ja_jp": "同じ高さの後端ノズルから、冷却後の流体をポンプで取り出します。",
+    "zh_cn": "从另一端同一高度的管口泵出冷却后的流体。"
+  },
+  "forced_draft_cooler.drive": {
+    "en_us": "Drive the shaft underneath the front section. The fans blow air up through the finned tubes.",
+    "ja_jp": "前端の下段中央に下から回転を伝えます。ファンが管束に向けて空気を押し上げます。",
+    "zh_cn": "从前端底部中央接入转轴。风扇向上吹风，冷却翅片管束。"
+  },
+  "forced_draft_cooler.close": {
+    "en_us": "Power any block of the top row with redstone. The louvers close across the bank and cooling stops.",
+    "ja_jp": "最上段のいずれかの部品にレッドストーン信号を入れると、全体のルーバーが閉じて冷却が止まります。",
+    "zh_cn": "向顶层的任一部件输入红石信号，整排百叶窗便会关闭，冷却停止。"
+  },
+  "forced_draft_cooler.check": {
+    "en_us": "Remove the signal to open the louvers and resume cooling. Read the operating state and flow with goggles.",
+    "ja_jp": "信号を切るとルーバーが開き、冷却が再開します。ゴーグルで運転状態と流量を確認できます。",
+    "zh_cn": "断开信号会打开百叶窗并恢复冷却。用护目镜查看运行状态与流量。"
   }
 }

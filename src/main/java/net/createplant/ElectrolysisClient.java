@@ -20,6 +20,7 @@ public class ElectrolysisClient {
         modEventBus.addListener(ElectrolysisClient::registerRenderers);
         modEventBus.addListener((net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent event) -> event.registerSpriteSet(net.createplant.registry.CEParticles.TOWER_STEAM.get(), net.createplant.client.TowerSteamParticle.Provider::new));
         net.createplant.client.CoolingFanRenderer.init();
+        net.createplant.client.ForcedDraftCoolerRenderer.init();
         net.createplant.client.WetProcessRenderer.init();
         net.createplant.client.ElectricPumpRenderer.init();
         net.createplant.client.PressurePumpRenderer.init();
@@ -91,6 +92,7 @@ public class ElectrolysisClient {
         event.registerEntityRenderer(net.createplant.registry.CEGasBell.MOVING_SLEEVE.get(),com.simibubi.create.content.contraptions.render.ContraptionEntityRenderer::new);
         event.registerBlockEntityRenderer(net.createplant.registry.CEFlare.TIP_ENTITY.get(),net.createplant.client.FlareTipRenderer::new);
         event.registerBlockEntityRenderer(net.createplant.registry.CEProcessBlocks.COOLING_FAN_ENTITY.get(), net.createplant.client.CoolingFanRenderer::new);
+        event.registerBlockEntityRenderer(net.createplant.registry.CEForcedDraftCooler.ENTITY.get(), net.createplant.client.ForcedDraftCoolerRenderer::new);
         event.registerBlockEntityRenderer(net.createplant.registry.CETransport.STAINLESS_GLASS_PIPE_ENTITY.get(), com.simibubi.create.content.fluids.pipes.TransparentStraightPipeRenderer::new);
         event.registerBlockEntityRenderer(net.createplant.registry.CETransport.GAS_RECEIVER_ENTITY.get(), net.createplant.client.PulsationTubeRenderer::new);
         event.registerBlockEntityRenderer(net.createplant.registry.CETransport.CRYOGENIC_TANK_ENTITY.get(), com.simibubi.create.content.fluids.tank.FluidTankRenderer::new);

@@ -90,6 +90,11 @@ public final class MachineReadings {
         if (be instanceof ElectrolysisControllerBlockEntity control) return control.master();
         if (be instanceof LiddedVesselBlockEntity vessel) return vessel.getControllerBE();
         if (be instanceof CoolingTowerPortBlockEntity port) return port.owner();
+        if (be instanceof ForcedDraftCoolerPortBlockEntity port) be = port.slice();
+        if (be instanceof ForcedDraftCoolerBlockEntity cooler) {
+            var front = cooler.owner();
+            return front == null ? cooler : front;
+        }
         if (be instanceof RadiatorBlockEntity radiator) return radiator.owner();
         if (be instanceof ThermalPartBlockEntity part) {
             var controller=part.owner();return controller!=null && controller.owns(part.getBlockPos()) ? controller : null;
@@ -120,6 +125,7 @@ public final class MachineReadings {
         var be=owner(original);
         if (be==null || be.isRemoved() || be.getLevel()==null) return Component.literal("--");
         if (be instanceof ElectrolysisControllerBlockEntity control) return Component.translatable("electrolysis.status." + control.status());
+        if (be instanceof ForcedDraftCoolerBlockEntity cooler) return cooler.statusText();
         if (be instanceof CoolingTowerBlockEntity tower) return Component.translatable("plant_systems.status." + tower.status());
         if(be instanceof ReliefScrubberBlockEntity scrubber)return Component.translatable("scrubber.create_refinery_n_reactors.status."+scrubber.status());
         if (be instanceof LiddedVesselBlockEntity vessel) {
@@ -266,6 +272,15 @@ public final class MachineReadings {
             case "flow_rate" -> gauge.measured() && gauge.kind()==PipeGaugeBlock.Kind.FLOW ? new Reading(gauge.reading(),0) : null;
             default -> null;
         };
+        if (be instanceof ForcedDraftCoolerBlockEntity cooler) {
+            return switch (key) {
+                case "formed" -> new Reading(cooler.length() >= net.createplant.block.ForcedDraftCoolerBlock.MIN_LENGTH ? 1 : 0, 1);
+                case "structure" -> new Reading(cooler.length(), net.createplant.block.ForcedDraftCoolerBlock.MAX_LENGTH);
+                case "speed" -> new Reading(Math.abs(cooler.fanSpeed()), 0);
+                case "flow_rate" -> new Reading(cooler.lastFlow() / 5d, 0);
+                default -> null;
+            };
+        }
         if (be instanceof RadiatorBlockEntity radiator) {
             switch(key) {
                 case "structure":return new Reading(radiator.fanCount(),8);

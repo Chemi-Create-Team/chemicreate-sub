@@ -59,6 +59,7 @@ public final class ProcessPorts {
         if (state.getBlock() instanceof IRotate rotation && !(be instanceof GeneratingKineticBlockEntity)
             && rotation.hasShaftTowards(level, pos, state, face)) return Kind.SHAFT;
         if (be instanceof FluidPipeBlockEntity) return null;
+        if (be instanceof net.createplant.block.entity.ForcedDraftCoolerPortBlockEntity cooler) return cooler.role(face);
         if (be instanceof HorizontalTankBlockEntity tank && tank.isSteamOutlet(face)) return Kind.OUTLET;
         if (be instanceof ReactionTowerBlockEntity tower) {
             if (face == Direction.UP && tower.hasServiceHatch()) return Kind.HATCH;

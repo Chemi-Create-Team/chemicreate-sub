@@ -1,0 +1,117 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "facing": "north"
+      },
+      "apply": {
+        "model": "create_refinery_n_reactors:block/forced_draft_cooler/bed_center_0"
+      }
+    },
+    {
+      "when": {
+        "facing": "east"
+      },
+      "apply": {
+        "model": "create_refinery_n_reactors:block/forced_draft_cooler/bed_center_0",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south"
+      },
+      "apply": {
+        "model": "create_refinery_n_reactors:block/forced_draft_cooler/bed_center_0",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west"
+      },
+      "apply": {
+        "model": "create_refinery_n_reactors:block/forced_draft_cooler/bed_center_0",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "section": "front|single"
+      },
+      "apply": {
+        "model": "create_refinery_n_reactors:block/forced_draft_cooler/end_center_0_front"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "section": "front|single"
+      },
+      "apply": {
+        "model": "create_refinery_n_reactors:block/forced_draft_cooler/end_center_0_front",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "section": "front|single"
+      },
+      "apply": {
+        "model": "create_refinery_n_reactors:block/forced_draft_cooler/end_center_0_front",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "section": "front|single"
+      },
+      "apply": {
+        "model": "create_refinery_n_reactors:block/forced_draft_cooler/end_center_0_front",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "section": "rear|single"
+      },
+      "apply": {
+        "model": "create_refinery_n_reactors:block/forced_draft_cooler/end_center_0_rear"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "section": "rear|single"
+      },
+      "apply": {
+        "model": "create_refinery_n_reactors:block/forced_draft_cooler/end_center_0_rear",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "section": "rear|single"
+      },
+      "apply": {
+        "model": "create_refinery_n_reactors:block/forced_draft_cooler/end_center_0_rear",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "section": "rear|single"
+      },
+      "apply": {
+        "model": "create_refinery_n_reactors:block/forced_draft_cooler/end_center_0_rear",
+        "y": 270
+      }
+    }
+  ]
+}

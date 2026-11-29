@@ -1,0 +1,19 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "create_refinery_n_reactors:block/chemical/cast_iron",
+    "fins": "create_refinery_n_reactors:block/fin_fan/radiator_fin_panel",
+    "header": "create_refinery_n_reactors:block/forced_draft_cooler/header",
+    "galvanized": "create_refinery_n_reactors:block/forced_draft_cooler/galvanized",
+    "tube": "create_refinery_n_reactors:block/forced_draft_cooler/finned_tube",
+    "copper": "create:block/copper_casing",
+    "iron": "create_refinery_n_reactors:block/chemical/cast_iron",
+    "frame": "create_refinery_n_reactors:block/chemical/fan_shroud_wall",
+    "steel": "create_refinery_n_reactors:block/chemical/fan_blade",
+    "flange": "create_refinery_n_reactors:block/chemical/fan_hub",
+    "rail": "minecraft:block/yellow_concrete",
+    "grate": "create_refinery_n_reactors:block/transmission_tower/grate",
+    "dark": "create_refinery_n_reactors:block/chemical/radiator_grille",
+    "bearing": "create_refinery_n_reactors:block/chemical/radiator_drive"
+  }
+}

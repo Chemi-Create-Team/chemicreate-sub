@@ -114,6 +114,8 @@ public class ElectrolysisPonderPlugin implements PonderPlugin {
                 CreatePlant.location("asbestos_wrapped_electrode"),
                 CreatePlant.location("nickel_electrode_plate"))
             .addStoryBoard("plant/electrolysis_cell", ElectrolysisCellPonderScenes::cells);
+        helper.forComponents(CreatePlant.location("forced_draft_cooler"), CreatePlant.location("cooler_radiator"))
+            .addStoryBoard("plant/forced_draft_cooler", ForcedDraftCoolerPonderScenes::cooler);
         helper.forComponents(
                 CreatePlant.location("reciprocating_cylinder"),
                 CreatePlant.location("reciprocating_compressor"))

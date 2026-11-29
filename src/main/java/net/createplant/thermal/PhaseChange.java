@@ -44,6 +44,10 @@ public final class PhaseChange {
         public int fitting(int batches,net.neoforged.neoforge.fluids.capability.IFluidHandler target) {
             return fitting(batches,stack->target.fill(stack,net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.SIMULATE));
         }
+        /** Match the receiving tank's real-temperature fill before committing a cooled stream. */
+        public int fitting(int batches, ThermalFluidTank target, double kelvin, double quality) {
+            return fitting(batches, stack -> target.fillAt(stack,kelvin,quality,net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.SIMULATE));
+        }
         int fitting(int batches,java.util.function.ToIntFunction<FluidStack> accepted) {
             int low=0,high=batches;
             while(low<high) {
