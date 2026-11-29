@@ -4655,9 +4655,9 @@
     "zh_cn": "使用已充气的气瓶右击接收罐即可转移气体。"
   },
   "guide.industrial_gas_monitor.step_5": {
-    "en_us": "Wear a gas mask for breathing protection. Use the protective coat, trousers and shoe covers together for splash protection.",
-    "ja_jp": "吸入対策にはガスマスクを装備します。飛沫対策には保護コート・ズボン・シューズカバーをそろえます。",
-    "zh_cn": "佩戴防毒面具防止吸入。穿齐防护外套、防护裤和鞋套可防液体飞溅。"
+    "en_us": "Wear a gas mask for breathing protection.",
+    "ja_jp": "吸入対策にはガスマスクを装備します。",
+    "zh_cn": "佩戴防毒面具防止吸入。"
   },
   "guide.process_gas_recovery.title": {
     "en_us": "Detect and recover steam mist",

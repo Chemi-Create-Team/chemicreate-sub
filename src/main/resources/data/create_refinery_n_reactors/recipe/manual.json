@@ -37,11 +37,7 @@
           "{\"translate\": \"book.create_refinery_n_reactors.manual.page_16\"}",
           "{\"translate\": \"book.create_refinery_n_reactors.manual.page_17\"}",
           "{\"translate\": \"book.create_refinery_n_reactors.manual.page_18\"}",
-          "{\"translate\": \"book.create_refinery_n_reactors.manual.page_19\"}",
-          "{\"translate\": \"book.create_refinery_n_reactors.manual.page_20\"}",
-          "{\"translate\": \"book.create_refinery_n_reactors.manual.page_21\"}",
-          "{\"translate\": \"book.create_refinery_n_reactors.manual.page_22\"}",
-          "{\"translate\": \"book.create_refinery_n_reactors.manual.page_23\"}"
+          "{\"translate\": \"book.create_refinery_n_reactors.manual.page_19\"}"
         ]
       },
       "minecraft:custom_name": "{\"translate\": \"book.create_refinery_n_reactors.manual\", \"italic\": false}"
