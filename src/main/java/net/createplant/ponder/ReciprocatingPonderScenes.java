@@ -61,6 +61,7 @@ public final class ReciprocatingPonderScenes {
         showSides(scene, target, 3);
         scene.world().setKineticSpeed(shaft, 32);
         text(scene, util, target, 140, "rotate");
+        text(scene, util, target, 95, "running_sound");
 
         scene.overlay().showControls(util.vector().topOf(target), Pointing.DOWN, 40).withItem(AllItems.GOGGLES.asStack());
         text(scene, util, target, 130, "setting");

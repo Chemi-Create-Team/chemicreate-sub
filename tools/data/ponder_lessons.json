@@ -859,6 +859,11 @@
     "ja_jp": "上面の点検蓋をレンチで切り替えると、クランクが見えます。圧縮は16 RPM以上で行います。",
     "zh_cn": "用扳手切换顶盖可查看曲轴。转速达到16 RPM时开始压缩。"
   },
+  "reciprocating_compressor.running_sound": {
+    "en_us": "At low speed, the compressor knocks softly with longer pauses.",
+    "ja_jp": "低速では、圧縮機の打音が小さくなり、間隔が広がります。",
+    "zh_cn": "低速运转时，压缩机的冲击声更轻，间隔更长。"
+  },
   "reciprocating_compressor.setting": {
     "en_us": "Goggles show the connected cylinders and why the drive stopped. Each stage raises gas pressure by four levels.",
     "ja_jp": "ゴーグルで接続数と停止理由を見られます。ガスの圧力は1段で4レベル上がります。",

@@ -25,7 +25,7 @@ public record MachineSoundSource(BlockEntity owner, Kind kind, Vec3 position, Li
 
         public static final Kind REACTOR = new Kind(CEMachineSounds.REACTOR_CIRCULATION, .26f); 
         public static final Kind TURBINE_HIGH = new Kind(CEMachineSounds.TURBINE_HIGH, .28f); public static final Kind TURBINE_LOW = new Kind(CEMachineSounds.TURBINE_LOW, .30f);
-        public static final Kind COMPRESSOR = new Kind(CEMachineSounds.COMPRESSOR, .24f); public static final Kind AGITATOR = new Kind(CEMachineSounds.AGITATOR, .20f);
+        public static final Kind COMPRESSOR = new Kind(CEMachineSounds.COMPRESSOR, .38f); public static final Kind AGITATOR = new Kind(CEMachineSounds.AGITATOR, .20f);
         public static final Kind HOT_PROCESS = new Kind(CEMachineSounds.HOT_PROCESS, .22f); public static final Kind FLUID_PROCESS = new Kind(CEMachineSounds.FLUID_PROCESS, .17f);
         public static final Kind BLOWER = new Kind(CEMachineSounds.BLOWER, .22f); public static final Kind FLARE = new Kind(CEMachineSounds.FLARE_ROAR, .65f, 96);
         
@@ -77,6 +77,16 @@ public record MachineSoundSource(BlockEntity owner, Kind kind, Vec3 position, Li
     }
 
     boolean pipe() { return kind == Kind.PRESSURISED_GAS || kind == Kind.HIGH_PRESSURE_GAS; }
+
+    float compressorRpm() {
+        return present(owner) && owner instanceof ReciprocatingCompressorBlockEntity compressor ? compressorRpm(compressor) : 0;
+    }
+
+    private static float compressorRpm(ReciprocatingCompressorBlockEntity compressor) {
+        if (compressor.connectedSides() == 0) return 0;
+        var shaft = compressor.driveShaft();
+        return shaft == null ? 0 : Math.abs(shaft.getSpeed());
+    }
 
     private static PipeGasFlow gasFlow(BlockEntity be) {
         return com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour.get(be, PipeGasFlow.TYPE);
@@ -180,7 +190,7 @@ public record MachineSoundSource(BlockEntity owner, Kind kind, Vec3 position, Li
             return tower.status().equals("running") && tower.owner() == tower ? (tower.glazed() ? Kind.VERTICAL_SEPARATOR : Kind.REACTION_TOWER) : null;
         if (be instanceof AmmoniaSeparatorBlockEntity drum) return drum.separating() ? Kind.SEPARATOR_DRUM : null;
         if (be instanceof ReciprocatingCompressorBlockEntity compressor)
-            return compressor.flow() > 0 ? Kind.COMPRESSOR : null;
+            return compressorRpm(compressor) > 0 ? Kind.COMPRESSOR : null;
         if (be instanceof RadiatorBlockEntity radiator)
             return radiator.owner() == radiator && radiator.fanCount() > 0 && radiator.fanRpm() > 0 ? Kind.BLOWER : null;
         if (be instanceof FractionatingColumnBlockEntity column)

@@ -11,7 +11,7 @@ import hashlib
 import json
 import math
 from pathlib import Path
-from generate_machine_sounds import PROFILES, RATE, SECONDS, SHORT_SECONDS
+from generate_machine_sounds import COMPRESSOR_SECONDS, PROFILES, RATE, SECONDS, SHORT_SECONDS
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / 'src/main/resources/assets/create_refinery_n_reactors'
@@ -44,7 +44,7 @@ def decode(lib, path, seconds):
     assert handle, f'Cannot decode {path.name}: {lib.sf_strerror(None).decode()}'
     try:
         assert info.channels == 1 and info.samplerate == RATE, (path.name, info.channels, info.samplerate)
-        assert info.frames == RATE * seconds, (path.name, f'Expected exactly {seconds} seconds', info.frames)
+        assert info.frames == round(RATE * seconds), (path.name, f'Expected exactly {seconds} seconds', info.frames)
         assert info.format & 0x0fff0000 == 0x200000 and info.format & 0xffff == 0x0060, \
             (path.name, 'Expected Ogg/Vorbis', hex(info.format))
         buffer = (ctypes.c_double * info.frames)()
@@ -136,7 +136,7 @@ def main():
     failures = []
     for name, path in sorted(files.items()):
         try:
-            seconds = SHORT_SECONDS if len(PROFILES[name]) == 6 else SECONDS
+            seconds = COMPRESSOR_SECONDS if name == 'compressor' else SHORT_SECONDS if len(PROFILES[name]) == 6 else SECONDS
             metrics = signal_metrics(decode(lib, path, seconds)) | {'bytes': path.stat().st_size, 'sha256': hashlib.sha256(path.read_bytes()).hexdigest()}
             report['loops'][name] = metrics
             failures.extend(name + ': ' + check for check, passed in metrics['checks'].items() if not passed)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Original, deterministic mono industrial loops; encodes Vorbis with libsndfile.
+"""Original, deterministic mono industrial sounds encoded with libsndfile.
 
-No recordings or third-party sound assets are used. The first 0.18 seconds are
-crossfaded from the continuation after the loop so the buffer boundary is smooth.
+Loops are crossfaded with their continuation. The compressor uses a single
+pressure stroke so the game can set the cadence independently of its pitch.
 """
 import ctypes
 import ctypes.util
@@ -15,13 +15,14 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'src/main/resources/assets/create_refinery_n_reactors/sounds/machine'
 RATE, SECONDS = 22050, 6
 SHORT_SECONDS = 4
+COMPRESSOR_SECONDS = .12
 # Fundamental, tone strength, airflow strength, pulse rate, pulse depth and optional sound texture.
 PROFILES = {
     'reactor_circulation': (70, .32, .36, 3, .10),
     'fusion_drive': (110, .39, .20, 2, .06),
     'turbine_high': (420, .22, .34, 7, .04),
     'turbine_low': (150, .30, .44, 5, .08),
-    'compressor': (90, .27, .27, 4, .62),
+    'compressor': None,
     'agitator': (80, .31, .22, 2, .28),
     'hot_process': (60, .12, .58, 3, .18),
     'fluid_process': (130, .08, .32, 6, .55),
@@ -73,6 +74,8 @@ class Info(ctypes.Structure):
 
 
 def samples(name, profile):
+    if name == 'compressor':
+        return compressor_stroke()
     frequency, tone, air, pulse, depth, *texture = profile
     texture = texture[0] if texture else None
     rng = random.Random(name)
@@ -127,6 +130,33 @@ def samples(name, profile):
     return [value * ceiling / peak for value in result]
 
 
+def compressor_stroke():
+    rng = random.Random('compressor pressure stroke')
+    raw, window = [], []
+    low, mid = 0., 0.
+    for i in range(round(RATE * COMPRESSOR_SECONDS)):
+        t = i / RATE
+        noise = rng.uniform(-1, 1)
+        low += .052 * (noise - low)
+        mid += .28 * (noise - mid)
+        phase = math.tau * (74 * t + 73 * (1 - math.exp(-36 * t)) / 36)
+        pressure = (.80 * math.sin(phase) + .29 * math.sin(2 * phase)) * math.exp(-38 * t)
+        crack = (.97 * (mid - low) + .36 * (noise - mid)) * math.exp(-95 * t)
+        casing = (.44 * low + .13 * math.sin(math.tau * 357 * t)) * math.exp(-48 * t)
+        valve_time = t - .017
+        valve = 0.
+        if valve_time >= 0:
+            metal = math.sin(math.tau * 740 * valve_time) + .43 * math.sin(math.tau * 1213 * valve_time)
+            valve = .15 * metal * math.exp(-148 * valve_time)
+        attack_release = min(1, t / .0018, (COMPRESSOR_SECONDS - t) / .022)
+        raw.append(attack_release * (pressure + crack + casing + valve))
+        window.append(attack_release)
+    dc = math.fsum(raw) / math.fsum(window)
+    result = [value - dc * gain for value, gain in zip(raw, window)]
+    peak = max(map(abs, result))
+    return [value * .68 / peak for value in result]
+
+
 def main():
     lib = ctypes.CDLL(ctypes.util.find_library('sndfile') or 'libsndfile.so.1')
     lib.sf_open.argtypes = [ctypes.c_char_p, ctypes.c_int, ctypes.POINTER(Info)]
@@ -148,7 +178,7 @@ def main():
         finally:
             assert lib.sf_close(handle) == 0, name
         rms = math.sqrt(sum(value * value for value in data) / len(data))
-        print(f'{name}: mono {RATE} Hz, {len(data) / RATE:.0f}s, peak={max(map(abs, data)):.3f}, RMS={rms:.3f}')
+        print(f'{name}: mono {RATE} Hz, {len(data) / RATE:g}s, peak={max(map(abs, data)):.3f}, RMS={rms:.3f}')
 
 
 if __name__ == '__main__':

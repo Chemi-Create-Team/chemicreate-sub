@@ -9,7 +9,7 @@ TEXTS = {
     'fusion_drive': ('Fusion reactor hums', '核融合炉の運転音'),
     'turbine_high': ('High-pressure turbine spins', '高圧タービンが回転する'),
     'turbine_low': ('Low-pressure turbine spins', '低圧タービンが回転する'),
-    'compressor': ('Compressor runs', '圧縮機が作動する'),
+    'compressor': ('Compressor thumps', '圧縮機の打音', '压缩机发出冲击声'),
     'agitator': ('Vessel agitator spins', '撹拌槽の撹拌機が回転する', '搅拌釜的搅拌器旋转'),
     'hot_process': ('Process heater runs', '加熱器が作動する', '工艺加热器正在运行'),
     'fluid_process': ('Clarifier rake turns', '清澄槽のかき寄せ機が回る', '澄清槽刮泥机转动'),

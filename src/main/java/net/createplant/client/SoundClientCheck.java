@@ -6,6 +6,7 @@ import com.simibubi.create.AllBlocks;
 import com.simibubi.create.content.fluids.pipes.FluidPipeBlock;
 import com.simibubi.create.content.fluids.tank.FluidTankBlockEntity;
 import com.simibubi.create.content.kinetics.base.DirectionalKineticBlock;
+import com.simibubi.create.content.kinetics.base.RotatedPillarKineticBlock;
 import com.simibubi.create.content.kinetics.motor.CreativeMotorBlockEntity;
 import java.nio.file.Files;
 import java.util.LinkedHashMap;
@@ -13,10 +14,15 @@ import java.util.Map;
 import java.util.function.Consumer;
 import net.createplant.block.CoolingFanShroudBlock;
 import net.createplant.block.PulsationTubeBlock;
+import net.createplant.block.ReciprocatingCompressorBlock;
 import net.createplant.block.entity.CoolingFanBlockEntity;
 import net.createplant.block.entity.RadiatorBlockEntity;
+import net.createplant.block.entity.ReciprocatingCompressorBlockEntity;
+import net.createplant.block.entity.ReciprocatingCylinderBlockEntity;
 import net.createplant.registry.CEProcessBlocks;
 import net.createplant.registry.CEProcessFluids;
+import net.createplant.registry.CEFluids;
+import net.createplant.registry.CEReciprocating;
 import net.createplant.registry.CETransport;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.SoundInstance;
@@ -36,12 +42,14 @@ import org.slf4j.LoggerFactory;
 /** Opt-in real-world audio lifecycle check, driven through a real motor and the synchronized bank controller. */
 final class SoundClientCheck {
     private enum Stage { SETUP, STOPPED, STARTING, RUNNING, STOPPING, RESTART, MUTED, UNMUTED, AWAY, RETURN, UNLOADING, RELOADED, BROKEN,
-        GAS_IDLE, GAS_RUNNING, GAS_STOPPED, CLEANUP }
+        GAS_IDLE, GAS_RUNNING, GAS_STOPPED, COMPRESSOR_SLOW, COMPRESSOR_FAST, COMPRESSOR_LOADED, COMPRESSOR_STOPPED, CLEANUP }
     private static final Map<String, Object> RESULTS = new LinkedHashMap<>();
     private static Stage stage;
     private static BlockPos owner, fan, motor, gasSource, gasMotor;
     private static SoundInstance previous;
     private static int ticks;
+    private static int compressorStrikeTick;
+    private static float slowStrikeVolume, slowStrikePitch, fastStrikeVolume;
     private static double blocksVolume, masterVolume;
     private static volatile boolean pending;
     private static volatile Throwable serverFailure;
@@ -187,8 +195,9 @@ final class SoundClientCheck {
                     if (ticks < 45 || gasSound == null || pumpSound == null || !mc.getSoundManager().isActive(pumpSound)) return false;
                     require(gasSound.getLocation().equals(MachineSoundSource.Kind.HIGH_PRESSURE_GAS.event.get().getLocation()),
                         "Moving high-pressure gas uses the dedicated whistle");
+                    float expectedPitch = CETransport.MATERIAL_PUMPS.getLast().get().soundPitch();
                     require(pumpSound.getLocation().equals(MachineSoundSource.Kind.MATERIAL_PUMP.event.get().getLocation())
-                        && Math.abs(pumpSound.getPitch() - .73f) < .02f, "The gas pump plays its own motor loop at the pitch of the large pump");
+                        && Math.abs(pumpSound.getPitch() - expectedPitch) < .02f, "The gas pump plays its own motor loop at its material pitch");
                     previous = gasSound;
                     RESULTS.put("high_pressure_pipe_sound_engine_started", gasSound.getLocation().toString());
                     RESULTS.put("one_voice_along_pipe", true);
@@ -203,7 +212,50 @@ final class SoundClientCheck {
                         for (int i = 0; i <= 6; i++) level.removeBlock(gasSource.east(i), false);
                         level.removeBlock(gasMotor, false);
                         level.removeBlock(gasMotor.east(), false);
+                        compressorLine(level);
                     });
+                    compressorStrikeTick = -1;
+                    next(Stage.COMPRESSOR_SLOW);
+                }
+                case COMPRESSOR_SLOW, COMPRESSOR_FAST -> {
+                    boolean slow = stage == Stage.COMPRESSOR_SLOW;
+                    if (!(mc.level.getBlockEntity(owner) instanceof ReciprocatingCompressorBlockEntity compressor)
+                        || compressor.connectedSides() != 3 || compressor.driveShaft() == null
+                        || Math.abs(compressor.driveShaft().getSpeed()) != (slow ? 16 : 128) || !playing(mc)) return false;
+                    var strike = MachineSounds.instance(owner);
+                    if (strike == previous || !slow && strike.getPitch() <= slowStrikePitch) return false;
+                    require(!strike.isLooping() && strike.getLocation().equals(MachineSoundSource.Kind.COMPRESSOR.event.get().getLocation())
+                        && MachineSounds.activeCount() == 1, "A paired compressor must use a single managed voice with discrete strokes");
+                    previous = strike;
+                    if (compressorStrikeTick == -1) { compressorStrikeTick = ticks;return false; }
+                    int interval = ticks - compressorStrikeTick;
+                    require(interval >= (slow ? 37 : 4) && interval <= (slow ? 38 : 5),
+                        "Unexpected interval at " + stage + ": " + interval);
+                    RESULTS.put(slow ? "compressor_16_rpm_stroke_ticks" : "compressor_128_rpm_stroke_ticks", interval);
+                    if (slow) {
+                        slowStrikeVolume = strike.getVolume();slowStrikePitch = strike.getPitch();
+                        speed(mc, 128);compressorStrikeTick = -1;next(Stage.COMPRESSOR_FAST);
+                    } else {
+                        fastStrikeVolume = strike.getVolume();
+                        require(fastStrikeVolume > slowStrikeVolume, "Slow compressor strokes must be quieter");
+                        RESULTS.put("compressor_speed_changes_pitch_and_volume", true);
+                        server(mc, level -> {
+                            var cylinder = (ReciprocatingCylinderBlockEntity) level.getBlockEntity(owner.east(2));
+                            require(cylinder.inlet().fill(new FluidStack(CEFluids.AIR_GAS.get(), 1000), FluidAction.EXECUTE) == 1000,
+                                "The sound fixture must accept its test gas");
+                        });
+                        next(Stage.COMPRESSOR_LOADED);
+                    }
+                }
+                case COMPRESSOR_LOADED -> {
+                    if (!playing(mc) || MachineSounds.instance(owner).getVolume() <= fastStrikeVolume) return false;
+                    previous = MachineSounds.instance(owner);
+                    RESULTS.put("compressor_loaded_stroke_is_louder", true);
+                    speed(mc, 0);next(Stage.COMPRESSOR_STOPPED);
+                }
+                case COMPRESSOR_STOPPED -> {
+                    if (ticks < 30 || !stopped(mc)) return false;
+                    RESULTS.put("compressor_stop_releases_voice", true);
                     next(Stage.CLEANUP);
                 }
                 case CLEANUP -> {
@@ -235,6 +287,16 @@ final class SoundClientCheck {
         var storageEntity = (FluidTankBlockEntity) level.getBlockEntity(gasSource);
         require(storageEntity.getTankInventory().fill(FluidForm.COMPRESSED_HYDROGEN.stack(16000), FluidAction.EXECUTE) >= 6000,
             "The source holds a finite gas supply long enough to confirm audio");
+    }
+
+    private static void compressorLine(ServerLevel level) {
+        motor = owner.south(2);
+        level.setBlock(owner, CEReciprocating.COMPRESSOR.get().defaultBlockState().setValue(ReciprocatingCompressorBlock.OPPOSED, true), Block.UPDATE_ALL);
+        level.setBlock(owner.west(2), CEReciprocating.CYLINDER.get().defaultBlockState(), Block.UPDATE_ALL);
+        level.setBlock(owner.east(2), CEReciprocating.CYLINDER.get().defaultBlockState(), Block.UPDATE_ALL);
+        level.setBlock(owner.south(), AllBlocks.SHAFT.getDefaultState().setValue(RotatedPillarKineticBlock.AXIS, Direction.Axis.Z), Block.UPDATE_ALL);
+        level.setBlock(motor, AllBlocks.CREATIVE_MOTOR.getDefaultState().setValue(DirectionalKineticBlock.FACING, Direction.NORTH), Block.UPDATE_ALL);
+        ((CreativeMotorBlockEntity) level.getBlockEntity(motor)).generatedSpeed.setValue(16);
     }
 
     private static boolean playing(Minecraft mc) {
