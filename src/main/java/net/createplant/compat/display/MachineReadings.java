@@ -274,7 +274,7 @@ public final class MachineReadings {
         };
         if (be instanceof ForcedDraftCoolerBlockEntity cooler) {
             return switch (key) {
-                case "formed" -> new Reading(cooler.length() >= net.createplant.block.ForcedDraftCoolerBlock.MIN_LENGTH ? 1 : 0, 1);
+                case "formed" -> new Reading(net.createplant.block.ForcedDraftCoolerBlock.isValidLength(cooler.length()) ? 1 : 0, 1);
                 case "structure" -> new Reading(cooler.length(), net.createplant.block.ForcedDraftCoolerBlock.MAX_LENGTH);
                 case "speed" -> new Reading(Math.abs(cooler.fanSpeed()), 0);
                 case "flow_rate" -> new Reading(cooler.lastFlow() / 5d, 0);

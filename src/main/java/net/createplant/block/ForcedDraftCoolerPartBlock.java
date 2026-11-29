@@ -2,6 +2,7 @@ package net.createplant.block;
 
 import com.simibubi.create.content.equipment.wrench.IWrenchable;
 import java.util.Locale;
+import net.createmod.catnip.math.VoxelShaper;
 import net.createplant.block.entity.ForcedDraftCoolerBlockEntity;
 import net.createplant.block.entity.ForcedDraftCoolerPortBlockEntity;
 import net.createplant.registry.CEForcedDraftCooler;
@@ -33,6 +34,16 @@ public final class ForcedDraftCoolerPartBlock extends Block implements EntityBlo
     public static final EnumProperty<Column> COLUMN = EnumProperty.create("column", Column.class);
     public static final IntegerProperty LAYER = IntegerProperty.create("layer", 0, 3);
     private static final ThreadLocal<Boolean> REMOVING = ThreadLocal.withInitial(() -> false);
+    private static final VoxelShape CENTER_DECK = Shapes.or(box(0,14,0,16,16,16), box(6.25,9,0,9.75,12.5,16));
+    private static final VoxelShaper PLAIN_DECK = VoxelShaper.forHorizontal(CENTER_DECK, Direction.NORTH);
+    private static final VoxelShaper BEARING_DECK = VoxelShaper.forHorizontal(Shapes.or(CENTER_DECK,
+        box(3,0,3,13,1.5,13), box(6.25,1.5,6.25,9.75,4.5,9.75),
+        box(4.75,4.5,4.75,11.25,8.5,11.25), box(2.75,8.5,2.75,13.25,13.5,13.25)), Direction.NORTH);
+    private static final VoxelShaper[] LEFT_DRIVE = {
+        VoxelShaper.forHorizontal(Shapes.or(box(4,4,6.6,16,6.75,9.4), box(2.25,3,5,7.75,8,11), box(3.5,8,6.5,6.5,16,9.5)), Direction.NORTH),
+        VoxelShaper.forHorizontal(Shapes.or(box(3.5,0,6.5,6.5,9,9.5), box(2.25,9,5,7.75,13.5,11), box(7.75,9.5,6.75,16,12,9.25)), Direction.NORTH)
+    };
+    private static final VoxelShape[][][][] SIDE_SHAPES = sideShapes();
     public ForcedDraftCoolerPartBlock(Properties properties) {
         super(properties);
         registerDefaultState(defaultBlockState().setValue(FACING, Direction.NORTH).setValue(SECTION, Section.SINGLE)
@@ -111,16 +122,53 @@ public final class ForcedDraftCoolerPartBlock extends Block implements EntityBlo
     @Override protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         int y = state.getValue(LAYER);
         Column column = state.getValue(COLUMN);
-        if (column == Column.CENTER) return y == 1 ? box(0,13,0,16,16,16) : box(0,0,0,16,y == 3 ? 15 : 16,16);
-        Direction edge = state.getValue(FACING).getClockWise();
-        if (column == Column.LEFT) edge = edge.getOpposite();
-        VoxelShape post = sideBox(edge, 1.5, 4.5, 0, 16);
-        return switch (y) {
-            case 0 -> Shapes.or(post, sideBox(edge, 0, 7, 0, 3));
-            case 1 -> Shapes.or(post, box(0,13,0,16,16,16));
-            case 2 -> Shapes.or(sideBox(edge, 0, 2, 8, 10), sideBox(edge, 5, 16, 0, 16));
-            default -> sideBox(edge, 5, 16, 0, 15);
-        };
+        Direction facing = state.getValue(FACING);
+        Section section = state.getValue(SECTION);
+        var slice = y < 2 && section == Section.MIDDLE ? sliceAt(level, base(pos, state)) : null;
+        if (column == Column.CENTER) {
+            if (y == 1) return (slice != null && slice.hasFan() ? BEARING_DECK : PLAIN_DECK).get(facing);
+            return y == 3 ? box(0,0,0,16,15,16) : Shapes.block();
+        }
+        Section supports = section;
+        if (slice != null && isValidLength(slice.length())) {
+            int bayIndex = slice.index() % BAY_LENGTH;
+            if (bayIndex == 0) supports = Section.FRONT;
+            if (bayIndex == BAY_LENGTH - 1) supports = Section.REAR;
+        }
+        var frame = SIDE_SHAPES[facing.get2DDataValue()][column == Column.LEFT ? 0 : 1][y][supports.ordinal()];
+        if (y < 2 && column == Column.LEFT && (section == Section.FRONT || section == Section.SINGLE))
+            return Shapes.or(frame, LEFT_DRIVE[y].get(facing));
+        return frame;
+    }
+
+    private static ForcedDraftCoolerBlockEntity sliceAt(BlockGetter level, BlockPos pos) {
+        if (level instanceof LevelReader reader && !reader.hasChunkAt(pos)) return null;
+        return level.getBlockEntity(pos) instanceof ForcedDraftCoolerBlockEntity slice ? slice : null;
+    }
+
+    private static VoxelShape[][][][] sideShapes() {
+        var shapes = new VoxelShape[4][2][4][Section.values().length];
+        for (var facing : Direction.Plane.HORIZONTAL) for (int side = 0; side < 2; side++) {
+            Direction edge = side == 0 ? facing.getCounterClockWise() : facing.getClockWise();
+            for (Section supports : Section.values()) {
+                var layers = shapes[facing.get2DDataValue()][side];
+                var floor = Shapes.or(sideBox(edge, 1, 6, 0, 2), sideBox(edge, 2, 4, 2, 4));
+                var deck = Shapes.or(box(0,13.5,0,16,16,16), sideBox(edge, .5, 6, 10.5, 13.5));
+                for (Direction end : new Direction[]{facing, facing.getOpposite()}) {
+                    if (supports != Section.SINGLE && supports != (end == facing ? Section.FRONT : Section.REAR)) continue;
+                    boolean east = edge == Direction.EAST || end == Direction.EAST;
+                    boolean south = edge == Direction.SOUTH || end == Direction.SOUTH;
+                    double x = east ? 11.5 : 1.5, z = south ? 11.5 : 1.5;
+                    floor = Shapes.or(floor, box(x,1.25,z,x+3,16,z+3));
+                    deck = Shapes.or(deck, box(x,0,z,x+3,11.5,z+3));
+                }
+                layers[0][supports.ordinal()] = floor;
+                layers[1][supports.ordinal()] = deck;
+                layers[2][supports.ordinal()] = Shapes.or(sideBox(edge, 0, 2, 8, 10), sideBox(edge, 5, 16, 0, 16));
+                layers[3][supports.ordinal()] = sideBox(edge, 5, 16, 0, 15);
+            }
+        }
+        return shapes;
     }
     private static VoxelShape sideBox(Direction edge, double near, double far, double bottom, double top) {
         return switch (edge) {

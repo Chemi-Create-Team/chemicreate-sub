@@ -32,38 +32,6 @@
           "texture": "#iron"
         }
       }
-    },
-    {
-      "from": [
-        1.5,
-        1.25,
-        11.5
-      ],
-      "to": [
-        4.5,
-        16,
-        14.5
-      ],
-      "faces": {
-        "down": {
-          "texture": "#galvanized"
-        },
-        "up": {
-          "texture": "#galvanized"
-        },
-        "north": {
-          "texture": "#galvanized"
-        },
-        "south": {
-          "texture": "#galvanized"
-        },
-        "west": {
-          "texture": "#galvanized"
-        },
-        "east": {
-          "texture": "#galvanized"
-        }
-      }
     }
   ]
 }

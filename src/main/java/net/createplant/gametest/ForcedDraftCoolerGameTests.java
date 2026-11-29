@@ -117,25 +117,30 @@ public class ForcedDraftCoolerGameTests {
     }
 
     @GameTest(template = "test_fractionation")
-    public static void everyLengthFormsAndRemovesThePreviousEnd(GameTestHelper h) {
+    public static void onlyCompleteFanBaysFormAndExposeTheirEnds(GameTestHelper h) {
         Direction face = Direction.WEST;
-        for (int length = 1; length <= 10; length++) {
+        IFluidHandler previousInlet = null;
+        for (int length = 1; length <= 13; length++) {
             BlockPos last = BASE.east(length - 1);
             slice(h, last, face);
             var head = cooler(h, BASE);
-            head.refresh();
-            if (length >= 3 && length <= 9) {
+            if (length == 3 || length == 6 || length == 9 || length == 12) {
                 h.assertTrue(head.length() == length, "Length " + length + " must form");
-                h.assertTrue(header(h, BASE, face) != null && header(h, last, face.getOpposite()) != null, "Both end nozzles must connect");
+                previousInlet = header(h, BASE, face);
+                h.assertTrue(previousInlet != null && header(h, last, face.getOpposite()) != null, "Both end nozzles must connect");
                 h.assertTrue(header(h, last, Direction.NORTH) == null && header(h, last.west(), Direction.EAST) == null, "Only exposed header faces may connect");
             } else {
                 h.assertTrue(header(h, BASE, face) == null && header(h, last, face.getOpposite()) == null, "Reject banks of length " + length);
+                h.assertTrue(previousInlet == null || previousInlet.getTanks() == 0, "An obsolete inlet cannot access stock during expansion");
+                for (int i = 0; i < length; i++)
+                    h.assertTrue(cooler(h, BASE.east(i)).owner() == null, "A partial or oversized bank cannot leave an active sub-bank");
             }
         }
-        h.getLevel().destroyBlock(h.absolutePos(BASE.east(9).above(3).north()), false);
+        h.getLevel().destroyBlock(h.absolutePos(BASE.east(12).above(3).north()), false);
         cooler(h, BASE).refresh();
-        h.assertBlockNotPresent(CEForcedDraftCooler.COOLER.get(), BASE.east(9));
-        h.assertTrue(cooler(h, BASE).length() == 9, "Removing a roof piece dismantles one kit and restores the 9-slice bank");
+        h.assertBlockNotPresent(CEForcedDraftCooler.COOLER.get(), BASE.east(12));
+        h.assertTrue(cooler(h, BASE).length() == 12 && header(h, BASE.east(11), Direction.EAST) != null,
+            "Removing the extra roof restores all four complete fan bays and their outlet");
         h.succeed();
     }
 
@@ -152,6 +157,41 @@ public class ForcedDraftCoolerGameTests {
     }
 
     @GameTest(template = "test_fractionation")
+    public static void reloadedBankSendsAllFourFanPositionsToJoiningClients(GameTestHelper h) {
+        var level = h.getLevel();
+        var lookup = level.registryAccess();
+        for (int i = 0; i < 12; i++) slice(h, BASE.south(i), Direction.NORTH);
+        header(h, BASE, Direction.NORTH).fill(FluidForm.WARM_WATER.stack(1000), EXECUTE);
+        for (int i = 0; i < 12; i++) {
+            var old = cooler(h, BASE.south(i));
+            var saved = old.saveWithoutMetadata(lookup);
+            var pos = old.getBlockPos();
+            level.removeBlockEntity(pos);
+            var fresh = new ForcedDraftCoolerBlockEntity(pos, level.getBlockState(pos));
+            fresh.loadWithComponents(saved, lookup);
+            level.setBlockEntity(fresh);
+        }
+        var head = cooler(h, BASE);
+        head.refresh();
+        h.assertTrue(head.hotTank().getFluidAmount() == 1000, "Reloading all twelve slices must retain the input");
+        for (int i = 0; i < 12; i++) {
+            var slice = cooler(h, BASE.south(i));
+            var mirror = new ForcedDraftCoolerBlockEntity(slice.getBlockPos(), slice.getBlockState());
+            mirror.setLevel(level);
+            mirror.handleUpdateTag(slice.getUpdateTag(lookup), lookup);
+            h.assertTrue(mirror.length() == 12 && mirror.index() == i && mirror.hasFan() == (i % 3 == 1),
+                "The chunk update for slice " + i + " must carry the position of its 3x3 fan");
+            var side = slice.getBlockPos().west();
+            var boxes = level.getBlockState(side).getCollisionShape(level, side).toAabbs();
+            h.assertTrue(boxes.stream().noneMatch(b -> b.contains(.19, .7, .5)), "Open space between support posts must remain passable");
+            h.assertTrue(boxes.stream().anyMatch(b -> b.contains(.19, .7, .19)) == (i % 3 == 0)
+                && boxes.stream().anyMatch(b -> b.contains(.19, .7, .81)) == (i % 3 == 2),
+                "Support collisions must only occupy corners of each 3x3 bay");
+        }
+        h.succeed();
+    }
+
+    @GameTest(template = "test_fractionation")
     public static void aLongerBankCoolsMoreAtTheSameShaftSpeed(GameTestHelper h) {
         var hot = FluidState.with(new FluidStack(Fluids.LAVA, 2000), 14, 4);
         for (int i = 0; i < 3; i++) slice(h, BASE.south(i), Direction.NORTH);
@@ -161,12 +201,12 @@ public class ForcedDraftCoolerGameTests {
         head.setSpeed(64);
         head.process();
         int shortPass = header(h, BASE.south(2), Direction.SOUTH).drain(2000, EXECUTE).getAmount();
-        for (int i = 3; i < 9; i++) slice(h, BASE.south(i), Direction.NORTH);
+        for (int i = 3; i < 12; i++) slice(h, BASE.south(i), Direction.NORTH);
         head.refresh();
         head.setSpeed(64);
         head.process();
-        int longPass = header(h, BASE.south(8), Direction.SOUTH).drain(2000, EXECUTE).getAmount();
-        h.assertTrue(shortPass > 0 && Math.abs(longPass - 3 * shortPass) <= 2, "Nine slices should cool three times as much as three slices at 64 RPM: " + shortPass + ", " + longPass);
+        int longPass = header(h, BASE.south(11), Direction.SOUTH).drain(2000, EXECUTE).getAmount();
+        h.assertTrue(shortPass > 0 && Math.abs(longPass - 4 * shortPass) <= 3, "Four bays should cool four times as much as one bay at 64 RPM: " + shortPass + ", " + longPass);
         h.succeed();
     }
 
@@ -225,6 +265,19 @@ public class ForcedDraftCoolerGameTests {
         slice(h, BASE.south(3), Direction.NORTH);
         head.refresh();
         h.assertTrue(outlet.drain(1000, EXECUTE).isEmpty() && header(h, BASE.south(2), Direction.SOUTH) == null, "Extending the bank retires the old outlet");
+        h.assertTrue(inlet.fill(feed, EXECUTE) == 0, "A cached inlet must stop accepting fluid in an incomplete bay");
+        head.setSpeed(64);
+        head.process();
+        int remaining = 1000 - cold.getAmount();
+        h.assertTrue(head.hotTank().getFluidAmount() == remaining && head.coldTank().isEmpty(), "An incomplete bay must keep its stock without processing");
+        slice(h, BASE.south(4), Direction.NORTH);
+        slice(h, BASE.south(5), Direction.NORTH);
+        head.setSpeed(64);
+        head.process();
+        var newOutlet = header(h, BASE.south(5), Direction.SOUTH);
+        var recovered = newOutlet.drain(1000, EXECUTE);
+        h.assertTrue(!recovered.isEmpty() && head.hotTank().getFluidAmount() + recovered.getAmount() == remaining,
+            "Completing the second bay resumes cooling and recovers its original stock at the new outlet");
         h.succeed();
     }
 }

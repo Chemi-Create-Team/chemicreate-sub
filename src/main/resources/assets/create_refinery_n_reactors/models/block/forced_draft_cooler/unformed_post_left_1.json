@@ -1,0 +1,69 @@
+{
+  "parent": "create_refinery_n_reactors:block/forced_draft_cooler/materials",
+  "elements": [
+    {
+      "from": [
+        1.5,
+        0,
+        1.5
+      ],
+      "to": [
+        4.5,
+        11.5,
+        4.5
+      ],
+      "faces": {
+        "down": {
+          "texture": "#galvanized"
+        },
+        "up": {
+          "texture": "#galvanized"
+        },
+        "north": {
+          "texture": "#galvanized"
+        },
+        "south": {
+          "texture": "#galvanized"
+        },
+        "west": {
+          "texture": "#galvanized"
+        },
+        "east": {
+          "texture": "#galvanized"
+        }
+      }
+    },
+    {
+      "from": [
+        1.5,
+        0,
+        11.5
+      ],
+      "to": [
+        4.5,
+        11.5,
+        14.5
+      ],
+      "faces": {
+        "down": {
+          "texture": "#galvanized"
+        },
+        "up": {
+          "texture": "#galvanized"
+        },
+        "north": {
+          "texture": "#galvanized"
+        },
+        "south": {
+          "texture": "#galvanized"
+        },
+        "west": {
+          "texture": "#galvanized"
+        },
+        "east": {
+          "texture": "#galvanized"
+        }
+      }
+    }
+  ]
+}

@@ -32,12 +32,16 @@ public final class ForcedDraftCoolerPonderScenes {
 
         showSlice(scene, util, 4);
         showSlice(scene, util, 5);
-        form(scene, util, front, 3);
-        PlantSystemsPonderScenes.text(scene, util, ID, "minimum", front.south(2).above(2));
+        setBank(scene, util, front, 3);
+        PlantSystemsPonderScenes.text(scene, util, ID, "minimum", front.south().above());
 
-        for (int z = 6; z < 9; z++) showSlice(scene, util, z);
-        form(scene, util, front, 6);
-        PlantSystemsPonderScenes.text(scene, util, ID, "extend", front.south(5).above(2));
+        showSlice(scene, util, 6);
+        setBank(scene, util, front, 4);
+        PlantSystemsPonderScenes.text(scene, util, ID, "unfinished", front.south(3));
+        showSlice(scene, util, 7);
+        showSlice(scene, util, 8);
+        setBank(scene, util, front, 6);
+        PlantSystemsPonderScenes.text(scene, util, ID, "extend", front.south(5));
 
         var inlet = util.select().fromTo(5, 4, 1, 5, 4, 2);
         var outlet = util.select().fromTo(5, 4, 9, 5, 4, 10);
@@ -56,8 +60,14 @@ public final class ForcedDraftCoolerPonderScenes {
             tag.putFloat("FanRPM", 64);
             be.readClient(tag, registry);
         });
+        var upperAssembly = util.select().fromTo(4, 3, 3, 6, 5, 8);
+        scene.world().hideSection(upperAssembly, Direction.UP);
+        scene.idle(20);
         scene.effects().rotationSpeedIndicator(front);
         PlantSystemsPonderScenes.text(scene, util, ID, "drive", motor);
+        PlantSystemsPonderScenes.text(scene, util, ID, "fans", front.south(4).above());
+        scene.world().showSection(upperAssembly, Direction.DOWN);
+        scene.idle(20);
 
         scene.world().showSection(util.select().fromTo(7, 1, 8, 7, 6, 8), Direction.UP);
         scene.overlay().showControls(util.vector().centerOf(lever), Pointing.RIGHT, 35).rightClick();
@@ -79,18 +89,19 @@ public final class ForcedDraftCoolerPonderScenes {
         scene.idle(10);
     }
 
-    private static void form(CreateSceneBuilder scene, SceneBuildingUtil util, BlockPos front, int length) {
+    private static void setBank(CreateSceneBuilder scene, SceneBuildingUtil util, BlockPos front, int length) {
+        boolean formed = ForcedDraftCoolerBlock.isValidLength(length);
         for (int index = 0; index < length; index++) {
             var anchor = front.south(index);
-            var section = index == 0 ? Section.FRONT : index == length - 1 ? Section.REAR : Section.MIDDLE;
+            var section = !formed ? Section.SINGLE : index == 0 ? Section.FRONT : index == length - 1 ? Section.REAR : Section.MIDDLE;
             scene.world().modifyBlocks(util.select().fromTo(anchor.west(), anchor.east().above(3)), state ->
                 state.setValue(ForcedDraftCoolerBlock.SECTION, section), false);
             int slice = index;
             scene.world().modifyBlockEntity(anchor, ForcedDraftCoolerBlockEntity.class, be -> {
                 var registry = be.getLevel().registryAccess();
                 var tag = be.writeClient(new CompoundTag(), registry);
-                tag.putInt("Index", slice);
-                tag.putInt("Length", length);
+                tag.putInt("Index", formed ? slice : 0);
+                tag.putInt("Length", formed ? length : 0);
                 be.readClient(tag, registry);
             });
         }

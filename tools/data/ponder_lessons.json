@@ -5290,14 +5290,19 @@
     "zh_cn": "为每节留出宽3格、高4格的空间，在底部中央放置空冷器。"
   },
   "forced_draft_cooler.minimum": {
-    "en_us": "Place three sections in a straight row, all facing the same way. Their sides join to form a 3 × 3 cooler.",
-    "ja_jp": "同じ向きで奥へ3断面並べます。外装がつながると、幅3・長さ3の熱交換器が完成します。",
-    "zh_cn": "朝同一方向连续放置三节。外壳相连，组成宽3格、长3格的空冷器。"
+    "en_us": "Place three sections in a row, all facing the same way. One 3 × 3 fan sits beneath the tubes.",
+    "ja_jp": "同じ向きで奥へ3断面並べます。管束の下に3×3のファンを1基備えた熱交換器が完成します。",
+    "zh_cn": "朝同一方向连续放置三节。管束下方有一台3×3的风扇。"
+  },
+  "forced_draft_cooler.unfinished": {
+    "en_us": "Adding a fourth section stops the cooler. Add two more sections to complete the next fan bay.",
+    "ja_jp": "4断面目を足すと設備はいったん停止します。あと2断面で次のファン区画が完成します。",
+    "zh_cn": "加上第四节时设备会暂停。再加两节即可组成第二组风扇。"
   },
   "forced_draft_cooler.extend": {
-    "en_us": "Add sections at the rear to increase cooling capacity. This bank is six blocks long and can extend to nine.",
-    "ja_jp": "後ろへ1断面ずつ増設すると冷却能力が上がります。この例は長さ6で、最大9まで延長できます。",
-    "zh_cn": "在后端逐节加长可提高冷却能力。图中为6节，最多可装9节。"
+    "en_us": "The cooler runs at lengths 3, 6, 9 and 12. Each additional bay increases the flow it can cool.",
+    "ja_jp": "運転できる長さは3・6・9・12です。区画を増やすと冷却できる流量も増えます。",
+    "zh_cn": "设备可在长度为3、6、9或12格时运行。每增加一组风扇，可冷却的流量也随之增加。"
   },
   "forced_draft_cooler.inlet": {
     "en_us": "Pump hot fluid into the nozzle on the front end, in the middle of the third layer from the bottom.",
@@ -5310,9 +5315,14 @@
     "zh_cn": "从另一端同一高度的管口泵出冷却后的流体。"
   },
   "forced_draft_cooler.drive": {
-    "en_us": "Drive the shaft underneath the front section. The fans blow air up through the finned tubes.",
-    "ja_jp": "前端の下段中央に下から回転を伝えます。ファンが管束に向けて空気を押し上げます。",
-    "zh_cn": "从前端底部中央接入转轴。风扇向上吹风，冷却翅片管束。"
+    "en_us": "Drive the shaft underneath the front section to turn all the fans.",
+    "ja_jp": "前端の下段中央に下から回転を伝えると、すべてのファンが回ります。",
+    "zh_cn": "从前端底部中央接入转轴，即可带动所有风扇。"
+  },
+  "forced_draft_cooler.fans": {
+    "en_us": "Each 3 × 3 bay carries one fan that blows air up through the tubes. This six-block cooler has two fans.",
+    "ja_jp": "3×3の区画ごとにファンが1基あり、管束に向けて風を送ります。この長さ6の例では2基です。",
+    "zh_cn": "每个3×3区域下方有一台风扇，向上吹风冷却管束。这台6格长的空冷器有两台风扇。"
   },
   "forced_draft_cooler.close": {
     "en_us": "Power any block of the top row with redstone. The louvers close across the bank and cooling stops.",

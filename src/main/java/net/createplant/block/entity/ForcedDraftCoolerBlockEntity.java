@@ -44,6 +44,7 @@ public final class ForcedDraftCoolerBlockEntity extends KineticBlockEntity {
 
     public int index() { return index; }
     public int length() { return length; }
+    public boolean hasFan() { return isValidLength(length) && index % BAY_LENGTH == BAY_LENGTH / 2; }
     public int lastFlow() { return flow; }
     public Component statusText() { return Component.translatable(KEY + status); }
     public ThermalFluidTank hotTank() { return hot; }
@@ -54,21 +55,21 @@ public final class ForcedDraftCoolerBlockEntity extends KineticBlockEntity {
         return front == null ? 0 : front.rpm;
     }
     public ForcedDraftCoolerBlockEntity owner() {
-        if (level == null || length < MIN_LENGTH || isRemoved()) return null;
+        if (level == null || !isValidLength(length) || isRemoved()) return null;
         if (index == 0) return this;
         BlockPos pos = worldPosition.relative(facing(), index);
         return level.hasChunkAt(pos) && level.getBlockEntity(pos) instanceof ForcedDraftCoolerBlockEntity root ? root : null;
     }
 
     @Override public float calculateStressApplied() {
-        return lastStressApplied = index == 0 ? length * CoolingFanBlockEntity.STRESS_PER_RPM / 3 : 0;
+        return lastStressApplied = index == 0 ? length / BAY_LENGTH * CoolingFanBlockEntity.STRESS_PER_RPM : 0;
     }
     @Override protected AABB createRenderBoundingBox() { return new AABB(worldPosition).inflate(1.25, 1, 1.25); }
 
     private int neighbours(Direction direction) {
         for (int n = 1; n <= MAX_LENGTH; n++) {
             BlockPos next = worldPosition.relative(direction, n);
-            if (!level.hasChunkAt(next)) return -1;
+            if (!level.hasChunkAt(next)) return n - 1;
             var state = level.getBlockState(next);
             if (!state.is(CEForcedDraftCooler.COOLER.get()) || state.getValue(FACING) != facing()) return n - 1;
         }
@@ -93,11 +94,13 @@ public final class ForcedDraftCoolerBlockEntity extends KineticBlockEntity {
         int before = neighbours(forward), after = neighbours(forward.getOpposite());
         int total = before + 1 + after;
         List<ForcedDraftCoolerBlockEntity> found = new ArrayList<>();
-        for (int n = Math.max(before, 0); n >= -Math.max(after, 0); n--) {
+        for (int n = before; n >= -after; n--) {
             BlockPos pos = worldPosition.relative(forward, n);
             if (level.getBlockEntity(pos) instanceof ForcedDraftCoolerBlockEntity slice) found.add(slice);
         }
-        if (before < 0 || after < 0 || total < MIN_LENGTH || total > MAX_LENGTH || total != found.size()
+        if (!isValidLength(total) || total != found.size()
+            || !level.hasChunkAt(worldPosition.relative(forward, before + 1))
+            || !level.hasChunkAt(worldPosition.relative(forward.getOpposite(), after + 1))
             || !found.stream().allMatch(ForcedDraftCoolerBlockEntity::complete)) {
             for (var slice : found) {
                 slice.invalidateBank();
@@ -215,7 +218,7 @@ public final class ForcedDraftCoolerBlockEntity extends KineticBlockEntity {
         if (getBlockState().getValue(CLOSED)) status = "closed";
         else if (rpm == 0) status = "no_speed";
         else {
-            int budget = Math.max(1, (int)(100d * Math.abs(rpm) / 64 * length / 3 * SeasonalThermal.cooling(level)));
+            int budget = Math.max(1, (int)(100d * Math.abs(rpm) / 64 * (length / BAY_LENGTH) * SeasonalThermal.cooling(level)));
             int available = budget + credit;
             int unconverted = 0;
             status = "no_feed";

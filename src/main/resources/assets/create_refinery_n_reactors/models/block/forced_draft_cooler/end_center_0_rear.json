@@ -1,37 +1,4 @@
 {
   "parent": "create_refinery_n_reactors:block/forced_draft_cooler/materials",
-  "elements": [
-    {
-      "from": [
-        1,
-        0.5,
-        13
-      ],
-      "to": [
-        15,
-        3.5,
-        16
-      ],
-      "faces": {
-        "down": {
-          "texture": "#iron"
-        },
-        "up": {
-          "texture": "#iron"
-        },
-        "north": {
-          "texture": "#iron"
-        },
-        "south": {
-          "texture": "#iron"
-        },
-        "west": {
-          "texture": "#iron"
-        },
-        "east": {
-          "texture": "#iron"
-        }
-      }
-    }
-  ]
+  "elements": []
 }

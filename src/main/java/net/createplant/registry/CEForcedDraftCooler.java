@@ -29,7 +29,7 @@ public final class CEForcedDraftCooler {
 
     private CEForcedDraftCooler() { }
     private static BlockBehaviour.Properties properties() {
-        return BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).noOcclusion().noLootTable().pushReaction(PushReaction.BLOCK);
+        return BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).noOcclusion().dynamicShape().noLootTable().pushReaction(PushReaction.BLOCK);
     }
     public static void register(IEventBus bus) {
         ITEMS.registerSimpleBlockItem(COOLER);

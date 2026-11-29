@@ -3,6 +3,7 @@ package net.createplant.block;
 import com.simibubi.create.content.kinetics.base.KineticBlock;
 import com.simibubi.create.foundation.block.IBE;
 import java.util.Locale;
+import net.createmod.catnip.math.VoxelShaper;
 import net.createplant.block.entity.ForcedDraftCoolerBlockEntity;
 import net.createplant.registry.CEForcedDraftCooler;
 import net.minecraft.core.BlockPos;
@@ -24,6 +25,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.*;
 import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public final class ForcedDraftCoolerBlock extends KineticBlock implements IBE<ForcedDraftCoolerBlockEntity> {
@@ -34,7 +36,14 @@ public final class ForcedDraftCoolerBlock extends KineticBlock implements IBE<Fo
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final EnumProperty<Section> SECTION = EnumProperty.create("section", Section.class);
     public static final BooleanProperty CLOSED = BooleanProperty.create("closed");
-    public static final int MIN_LENGTH = 3, MAX_LENGTH = 9;
+    public static final int BAY_LENGTH = 3, MAX_LENGTH = 12;
+    private static final VoxelShaper DRIVE = VoxelShaper.forHorizontal(Shapes.or(
+        box(5,0,5,11,3.5,11), box(4.5,3.5,4.5,11.5,7.5,11.5), box(0,4,6.6,4.5,6.75,9.4)), Direction.NORTH);
+    private static final VoxelShape FAN_HUB = Shapes.or(box(4.25,10,4.25,11.75,11.5,11.75), box(3,11.5,3,13,16,13));
+
+    public static boolean isValidLength(int length) {
+        return length >= BAY_LENGTH && length <= MAX_LENGTH && length % BAY_LENGTH == 0;
+    }
 
     public ForcedDraftCoolerBlock(Properties properties) {
         super(properties);
@@ -84,7 +93,10 @@ public final class ForcedDraftCoolerBlock extends KineticBlock implements IBE<Fo
     }
 
     @Override protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return state.getValue(FACING).getAxis() == Direction.Axis.Z ? box(5,0,0,11,10,16) : box(0,0,5,16,10,11);
+        var section = state.getValue(SECTION);
+        if (section == Section.FRONT || section == Section.SINGLE) return DRIVE.get(state.getValue(FACING));
+        return section == Section.MIDDLE && level.getBlockEntity(pos) instanceof ForcedDraftCoolerBlockEntity slice
+            && slice.hasFan() ? FAN_HUB : Shapes.empty();
     }
 
     @Override public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {

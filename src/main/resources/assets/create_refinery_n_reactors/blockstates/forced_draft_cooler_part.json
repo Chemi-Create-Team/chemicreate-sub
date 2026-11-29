@@ -140,6 +140,53 @@
     {
       "when": {
         "facing": "north",
+        "section": "single",
+        "column": "left",
+        "layer": "0"
+      },
+      "apply": {
+        "model": "create_refinery_n_reactors:block/forced_draft_cooler/unformed_post_left_0"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "section": "single",
+        "column": "left",
+        "layer": "0"
+      },
+      "apply": {
+        "model": "create_refinery_n_reactors:block/forced_draft_cooler/unformed_post_left_0",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "section": "single",
+        "column": "left",
+        "layer": "0"
+      },
+      "apply": {
+        "model": "create_refinery_n_reactors:block/forced_draft_cooler/unformed_post_left_0",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "section": "single",
+        "column": "left",
+        "layer": "0"
+      },
+      "apply": {
+        "model": "create_refinery_n_reactors:block/forced_draft_cooler/unformed_post_left_0",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
         "column": "left",
         "layer": "1"
       },
@@ -271,6 +318,53 @@
       },
       "apply": {
         "model": "create_refinery_n_reactors:block/forced_draft_cooler/end_left_1_rear",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "section": "single",
+        "column": "left",
+        "layer": "1"
+      },
+      "apply": {
+        "model": "create_refinery_n_reactors:block/forced_draft_cooler/unformed_post_left_1"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "section": "single",
+        "column": "left",
+        "layer": "1"
+      },
+      "apply": {
+        "model": "create_refinery_n_reactors:block/forced_draft_cooler/unformed_post_left_1",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "section": "single",
+        "column": "left",
+        "layer": "1"
+      },
+      "apply": {
+        "model": "create_refinery_n_reactors:block/forced_draft_cooler/unformed_post_left_1",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "section": "single",
+        "column": "left",
+        "layer": "1"
+      },
+      "apply": {
+        "model": "create_refinery_n_reactors:block/forced_draft_cooler/unformed_post_left_1",
         "y": 270
       }
     },
@@ -1491,6 +1585,53 @@
     {
       "when": {
         "facing": "north",
+        "section": "single",
+        "column": "right",
+        "layer": "0"
+      },
+      "apply": {
+        "model": "create_refinery_n_reactors:block/forced_draft_cooler/unformed_post_right_0"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "section": "single",
+        "column": "right",
+        "layer": "0"
+      },
+      "apply": {
+        "model": "create_refinery_n_reactors:block/forced_draft_cooler/unformed_post_right_0",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "section": "single",
+        "column": "right",
+        "layer": "0"
+      },
+      "apply": {
+        "model": "create_refinery_n_reactors:block/forced_draft_cooler/unformed_post_right_0",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "section": "single",
+        "column": "right",
+        "layer": "0"
+      },
+      "apply": {
+        "model": "create_refinery_n_reactors:block/forced_draft_cooler/unformed_post_right_0",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
         "column": "right",
         "layer": "1"
       },
@@ -1622,6 +1763,53 @@
       },
       "apply": {
         "model": "create_refinery_n_reactors:block/forced_draft_cooler/end_right_1_rear",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "section": "single",
+        "column": "right",
+        "layer": "1"
+      },
+      "apply": {
+        "model": "create_refinery_n_reactors:block/forced_draft_cooler/unformed_post_right_1"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "section": "single",
+        "column": "right",
+        "layer": "1"
+      },
+      "apply": {
+        "model": "create_refinery_n_reactors:block/forced_draft_cooler/unformed_post_right_1",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "section": "single",
+        "column": "right",
+        "layer": "1"
+      },
+      "apply": {
+        "model": "create_refinery_n_reactors:block/forced_draft_cooler/unformed_post_right_1",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "section": "single",
+        "column": "right",
+        "layer": "1"
+      },
+      "apply": {
+        "model": "create_refinery_n_reactors:block/forced_draft_cooler/unformed_post_right_1",
         "y": 270
       }
     },
