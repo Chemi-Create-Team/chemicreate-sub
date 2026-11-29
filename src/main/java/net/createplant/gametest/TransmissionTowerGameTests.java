@@ -170,7 +170,7 @@ public final class TransmissionTowerGameTests {
         });
         h.runAfterDelay(95, () -> {
             var pump = (ElectricPumpBlockEntity) level.getBlockEntity(pumpPos);
-            h.assertTrue(pump.watts() >= 250, "A real wired load receives power at the far end");
+            h.assertTrue(pump.watts() >= 250, "A real wired load receives power at the far end: " + pump.watts() + " W, battery " + DevicesSavedData.load(level).getDevice(batteryPos, CreativeBatteryDevice.class) + ", connected " + infrastructure.isConnected(first, last));
             level.destroyBlock(source, false);
         });
         h.runAfterDelay(115, () -> {

@@ -11,10 +11,10 @@ import hashlib
 import json
 import math
 from pathlib import Path
+import resource_roots
 from generate_machine_sounds import COMPRESSOR_SECONDS, PROFILES, RATE, SECONDS, SHORT_SECONDS
 
 ROOT = Path(__file__).resolve().parents[1]
-ASSETS = ROOT / 'src/main/resources/assets/create_refinery_n_reactors'
 NAMESPACE = 'create_refinery_n_reactors'
 
 
@@ -87,12 +87,12 @@ def signal_metrics(samples):
 
 
 def definitions(profiles, required):
-    path = ASSETS / 'sounds.json'
+    path = resource_roots.find('sounds.json')
     if not path.exists():
         assert not required, 'sounds.json has not been created yet'
         return {'status': 'pending', 'reason': 'sounds.json has not been created yet'}
-    events = json.loads(path.read_text())
-    languages = {locale: json.loads((ASSETS / 'lang' / (locale + '.json')).read_text()) for locale in ('en_us', 'ja_jp', 'zh_cn')}
+    events = resource_roots.load_json('sounds.json')
+    languages = {locale: resource_roots.load_json('lang/' + locale + '.json') for locale in ('en_us', 'ja_jp', 'zh_cn')}
     matched, checked = set(), []
     for event, spec in events.items():
         references = spec.get('sounds', [])
@@ -103,7 +103,7 @@ def definitions(profiles, required):
             if namespace != NAMESPACE or not resource.startswith('machine/'):
                 continue
             assert isinstance(sound, str) or sound.get('type', 'file') == 'file', (event, 'Expected a file source')
-            assert not resource.endswith('.ogg') and (ASSETS / 'sounds' / (resource + '.ogg')).is_file(), (event, name)
+            assert not resource.endswith('.ogg') and resource_roots.find('sounds/' + resource + '.ogg').is_file(), (event, name)
             profile = resource.removeprefix('machine/')
             assert profile in profiles, (event, 'Unrecognised machine loop', profile)
             matched.add(profile)
@@ -124,7 +124,7 @@ def main():
     parser.add_argument('--output', type=Path, default=Path('/workspace/outputs/powders-compact-reactor-sounds/audio-validation.json'))
     args = parser.parse_args()
     profiles = set(PROFILES)
-    files = {path.stem: path for path in (ASSETS / 'sounds/machine').glob('*.ogg')}
+    files = {path.stem: path for path in resource_roots.glob('sounds/machine', '*.ogg')}
     assert profiles and files.keys() == profiles, ('Missing or unexpected loop assets', sorted(profiles), sorted(files))
     lib = sound_library()
     report = {'assessment': 'Numerical decode/signal/resource validation; no listening assessment is claimed.',
