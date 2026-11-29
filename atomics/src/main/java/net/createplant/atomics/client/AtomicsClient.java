@@ -26,6 +26,7 @@ import net.neoforged.neoforge.common.NeoForge;
 public class AtomicsClient {
     private static final MachineSoundSource.Kind TURBINE_HIGH = new MachineSoundSource.Kind(AtomicsSounds.TURBINE_HIGH, .28f);
     private static final MachineSoundSource.Kind TURBINE_LOW = new MachineSoundSource.Kind(AtomicsSounds.TURBINE_LOW, .30f);
+    private static final MachineSoundSource.Kind COOLING_TOWER = new MachineSoundSource.Kind(AtomicsSounds.COOLING_TOWER, .29f);
     private static final MachineSoundSource.Kind CONDENSER = new MachineSoundSource.Kind(AtomicsSounds.CONDENSER, .19f);
     private static final MachineSoundSource.Kind CENTRIFUGE = new MachineSoundSource.Kind(AtomicsSounds.CENTRIFUGE, 0.21f);
     private static final MachineSoundSource.Kind CUBIC_PRESS = new MachineSoundSource.Kind(AtomicsSounds.CUBIC_PRESS, 0.27f);
@@ -38,6 +39,7 @@ public class AtomicsClient {
 
     public static void init(IEventBus modEventBus) {
         modEventBus.addListener(ProtectiveCapModel::register);
+        if (Boolean.getBoolean("createplant.seasonalPlantClientCheck")) NeoForge.EVENT_BUS.addListener(net.createplant.atomics.client.SeasonalPlantClientCheck::tick);
         if (Boolean.getBoolean("createplant.powerPlantClientCheck")) NeoForge.EVENT_BUS.addListener(net.createplant.atomics.client.PowerPlantClientCheck::tick);
         ClientQualityCheck.register(new ClientQualityCheck.AddonCheck("createplant.radiationClientCheck", 90, RadiationClientCheck::start, RadiationClientCheck::tick, ClientQualityCheck.Finish.SHOW));
         ClientQualityCheck.register(new ClientQualityCheck.AddonCheck("createplant.craneClientCheck", 17, CraneClientCheck::start, CraneClientCheck::tick, ClientQualityCheck.Finish.SHOW));
@@ -64,6 +66,7 @@ public class AtomicsClient {
                     instanceof net.createplant.atomics.block.entity.ConverterTrunnionBearingBlockEntity))
                 throw new IllegalStateException("The converter Ponder is missing its trunnion bearing");
         });
+        MachineSoundSource.register(CoolingTowerBlockEntity.class, tower -> tower.formed() && tower.watts() > 0 ? COOLING_TOWER : null);
         MachineSoundSource.register(CondenserWaterboxBlockEntity.class, condenser -> condenser.formed() && condenser.watts() > 0 ? CONDENSER : null);
         MachineSoundSource.registerGroup(SteamTurbineBlockEntity.class, AtomicsClient::turbineVoice);
         MachineSoundSource.register(GasCentrifugeBlockEntity.class, centrifuge -> centrifuge.spinningCascade() ? CENTRIFUGE : null);

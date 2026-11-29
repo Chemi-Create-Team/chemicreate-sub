@@ -1,9 +1,9 @@
-package net.createplant.block.entity;
+package net.createplant.atomics.block.entity;
 
 import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
 import java.util.List;
-import net.createplant.block.CoolingTowerPortBlock;
-import net.createplant.registry.CEPlantSystems;
+import net.createplant.atomics.block.CoolingTowerPortBlock;
+import net.createplant.atomics.registry.CECoolingTower;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -13,7 +13,7 @@ import net.minecraft.world.level.block.state.BlockState;
 
 public class CoolingTowerPortBlockEntity extends BlockEntity implements IHaveGoggleInformation {
     private BlockPos controller;
-    public CoolingTowerPortBlockEntity(BlockPos pos, BlockState state) { super(CEPlantSystems.TOWER_PORT_ENTITY.get(), pos, state); }
+    public CoolingTowerPortBlockEntity(BlockPos pos, BlockState state) { super(CECoolingTower.TOWER_PORT_ENTITY.get(), pos, state); }
     public void assign(BlockPos pos) {
         if (pos.equals(controller)) return;
         controller = pos;setChanged();level.invalidateCapabilities(worldPosition);

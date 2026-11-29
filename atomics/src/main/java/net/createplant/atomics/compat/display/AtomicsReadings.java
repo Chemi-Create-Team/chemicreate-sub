@@ -26,6 +26,7 @@ public final class AtomicsReadings implements MachineReadings.Addon {
         MachineReadings.registerOwner(ConverterShellBlockEntity.class, ConverterShellBlockEntity::controller);
         MachineReadings.registerOwner(FuelChannelBlockEntity.class, AtomicsReadings::reactorController);
         MachineReadings.registerOwner(RodCapBlockEntity.class, AtomicsReadings::reactorController);
+        MachineReadings.registerOwner(CoolingTowerPortBlockEntity.class, CoolingTowerPortBlockEntity::owner);
         MachineReadings.registerOwner(CondenserCoolingPortBlockEntity.class, CondenserCoolingPortBlockEntity::owner);
         MachineReadings.registerOwner(HighPressureTurbineEndBlockEntity.class, HighPressureTurbineEndBlockEntity::exhaustSource);
         MachineReadings.registerOwner(HighPressureTurbinePartBlockEntity.class, HighPressureTurbinePartBlockEntity::rotor);
@@ -62,6 +63,13 @@ public final class AtomicsReadings implements MachineReadings.Addon {
     @Override public Reading readOwned(BlockEntity original, BlockEntity be, String key, Direction face) {
         var level = be.getLevel();
         var pos = be.getBlockPos();
+        if (be instanceof CoolingTowerBlockEntity tower) {
+            if (key.equals("formed")) return new Reading(tower.formed() ? 1 : 0, 1);
+            if (key.equals("cooling_power")) return new Reading(tower.watts() / 1e6, tower.maximumFlow() * .0004);
+            for (int i = 0; i < 3; i++) {
+                if (key.equals("fluid_" + i)) return new Reading(tower.tank(i).getFluidAmount(), tower.tank(i).getCapacity());
+            }
+        }
         if (be instanceof CondenserWaterboxBlockEntity condenser) {
             if (key.equals("cooling_power")) return new Reading(condenser.watts() / 1e6, 338);
             if (key.equals("formed")) return new Reading(condenser.formed() ? 1 : 0, 1);
@@ -257,6 +265,7 @@ public final class AtomicsReadings implements MachineReadings.Addon {
     }
 
     @Override public Component statusOwned(BlockEntity original, BlockEntity be) {
+        if (be instanceof CoolingTowerBlockEntity tower) return Component.translatable("plant_systems.status." + tower.status());
         if (be instanceof CondenserWaterboxBlockEntity condenser) return Component.translatable("plant_systems.status." + condenser.status());
         if (be instanceof SteamTurbineBlockEntity turbine) return Component.translatable("turbine.create_refinery_n_reactors." + turbine.thermodynamics().status());
         if (be instanceof FuelCycleMachineBlockEntity machine) return Component.translatable("plant_systems.status." + machine.status());

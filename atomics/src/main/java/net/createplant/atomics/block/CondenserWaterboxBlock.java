@@ -12,7 +12,6 @@ import net.createplant.block.*;
 
 import com.simibubi.create.foundation.block.IBE;
 import net.createplant.atomics.block.entity.CondenserWaterboxBlockEntity;
-import net.createplant.registry.CEPlantSystems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.BlockPlaceContext;

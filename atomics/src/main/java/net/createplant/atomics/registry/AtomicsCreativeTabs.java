@@ -24,7 +24,9 @@ public final class AtomicsCreativeTabs {
         CECreativeModeTabs.insertAfter("asbestos_wrapped_electrode", "high_pressure_turbine_blade", "low_pressure_turbine_blade", "tarbin_end", "low_pressure_turbine_end");
         CECreativeModeTabs.insertBefore("large_flywheel", "high_pressure_turbine_unit", "low_pressure_turbine_unit");
         CECreativeModeTabs.insertAfter("large_flywheel", "high_pressure_turbine_casing", "low_pressure_turbine_casing");
-        CECreativeModeTabs.insertAfter("cooling_tower_makeup_inlet", "condenser_waterbox", "condenser_shell", "condenser_tube_bundle", "condenser_cooling_inlet", "condenser_cooling_outlet");
+        CECreativeModeTabs.insertAfter("cooling_fan_shroud", "natural_draft_cooling_tower", "cooling_tower_shell", "cooling_tower_basin",
+            "cooling_tower_fill", "cooling_tower_distributor", "cooling_tower_hot_inlet", "cooling_tower_cold_outlet", "cooling_tower_makeup_inlet",
+            "condenser_waterbox", "condenser_shell", "condenser_tube_bundle", "condenser_cooling_inlet", "condenser_cooling_outlet");
         CECreativeModeTabs.insertAfter("deepslate_halite_ore", "serpentinite");
         CECreativeModeTabs.insertBefore("bauxite", "uraninite");
         CECreativeModeTabs.insertAfter("cement_powder", "borosilicate_glass_frit");

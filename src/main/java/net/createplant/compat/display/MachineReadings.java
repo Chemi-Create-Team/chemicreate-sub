@@ -89,7 +89,6 @@ public final class MachineReadings {
         if (be instanceof StackedReactorBlockEntity column) return column.bottomStorey();
         if (be instanceof ElectrolysisControllerBlockEntity control) return control.master();
         if (be instanceof LiddedVesselBlockEntity vessel) return vessel.getControllerBE();
-        if (be instanceof CoolingTowerPortBlockEntity port) return port.owner();
         if (be instanceof ForcedDraftCoolerPortBlockEntity port) be = port.slice();
         if (be instanceof ForcedDraftCoolerBlockEntity cooler) {
             var front = cooler.owner();
@@ -126,7 +125,6 @@ public final class MachineReadings {
         if (be==null || be.isRemoved() || be.getLevel()==null) return Component.literal("--");
         if (be instanceof ElectrolysisControllerBlockEntity control) return Component.translatable("electrolysis.status." + control.status());
         if (be instanceof ForcedDraftCoolerBlockEntity cooler) return cooler.statusText();
-        if (be instanceof CoolingTowerBlockEntity tower) return Component.translatable("plant_systems.status." + tower.status());
         if(be instanceof ReliefScrubberBlockEntity scrubber)return Component.translatable("scrubber.create_refinery_n_reactors.status."+scrubber.status());
         if (be instanceof LiddedVesselBlockEntity vessel) {
             if (vessel.module()==net.createplant.chemistry.ReactorModule.NONE) return Component.translatable("lidded_vessel.create_refinery_n_reactors.lid." + (vessel.open() ? "open" : "closed"));
@@ -256,13 +254,6 @@ public final class MachineReadings {
                 if (index<0 || index>=vessel.displayedItemSlots()) return null;
                 var stack=vessel.displayedItem(index);
                 return new Reading(stack.getCount(),stack.isEmpty() ? 64 : stack.getMaxStackSize());
-            }
-        }
-        if (be instanceof CoolingTowerBlockEntity tower) {
-            if (key.equals("formed")) return new Reading(tower.formed() ? 1 : 0, 1);
-            if (key.equals("cooling_power")) return new Reading(tower.watts() / 1e6, tower.maximumFlow() * .0004);
-            for (int i = 0; i < 3; i++) {
-                if (key.equals("fluid_" + i)) return new Reading(tower.tank(i).getFluidAmount(), tower.tank(i).getCapacity());
             }
         }
         if (be instanceof PipeGaugeBlockEntity gauge) return switch (key) {

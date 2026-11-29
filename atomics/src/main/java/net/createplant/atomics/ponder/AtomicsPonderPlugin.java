@@ -13,6 +13,12 @@ public class AtomicsPonderPlugin implements PonderPlugin {
 
     @Override
     public void registerScenes(PonderSceneRegistrationHelper<ResourceLocation> helper) {
+        helper.forComponents(CreatePlant.location("natural_draft_cooling_tower"), CreatePlant.location("cooling_tower_shell"),
+            CreatePlant.location("cooling_tower_basin"), CreatePlant.location("cooling_tower_fill"), CreatePlant.location("cooling_tower_distributor"),
+            CreatePlant.location("cooling_tower_hot_inlet"), CreatePlant.location("cooling_tower_cold_outlet"), CreatePlant.location("cooling_tower_makeup_inlet"))
+            .addStoryBoard("plant/natural_draft_tower", AtomicsSystemsPonderScenes::tower);
+        helper.forComponents(CreatePlant.location("natural_draft_cooling_tower"), CreatePlant.location("cooler_radiator"), CreatePlant.location("lidded_vessel"))
+            .addStoryBoard("plant/natural_draft_tower", SeasonalThermalPonderScenes::seasons);
         helper.forComponents(CreatePlant.location("condenser_waterbox"), CreatePlant.location("condenser_shell"), CreatePlant.location("condenser_tube_bundle"),
             CreatePlant.location("condenser_cooling_inlet"), CreatePlant.location("condenser_cooling_outlet"))
             .addStoryBoard("plant/condenser_loop", TurbinePonderScenes::condenser);

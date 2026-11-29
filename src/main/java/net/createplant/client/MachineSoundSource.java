@@ -35,7 +35,7 @@ public record MachineSoundSource(BlockEntity owner, Kind kind, Vec3 position, Gr
         public static final Kind PACKED_TOWER = new Kind(CEMachineSounds.PACKED_TOWER, .19f); public static final Kind REACTION_TOWER = new Kind(CEMachineSounds.REACTION_TOWER, .20f);
         public static final Kind VERTICAL_SEPARATOR = new Kind(CEMachineSounds.VERTICAL_SEPARATOR, .17f); public static final Kind SEPARATOR_DRUM = new Kind(CEMachineSounds.SEPARATOR_DRUM, .17f);
         public static final Kind DISTILLATION = new Kind(CEMachineSounds.DISTILLATION, .20f); public static final Kind ELECTRIC_FURNACE = new Kind(CEMachineSounds.ELECTRIC_FURNACE, .25f);
-        public static final Kind ELECTROLYSIS = new Kind(CEMachineSounds.ELECTROLYSIS, .18f); public static final Kind COOLING_TOWER = new Kind(CEMachineSounds.COOLING_TOWER, .29f);
+        public static final Kind ELECTROLYSIS = new Kind(CEMachineSounds.ELECTROLYSIS, .18f);
         
         public static final Kind FUEL_CELL = new Kind(CEMachineSounds.FUEL_CELL, .14f); 
         public static final Kind GASIFIER = new Kind(CEMachineSounds.GASIFIER, .23f);
@@ -180,8 +180,6 @@ public record MachineSoundSource(BlockEntity owner, Kind kind, Vec3 position, Gr
         if (be instanceof ElectrolysisFurnaceBlockEntity furnace)
             return furnace.formed() && furnace.watts() > 0 ? Kind.ELECTRIC_FURNACE : null;
         if (be instanceof ElectrolysisControllerBlockEntity electrolysis) return electrolysis.isMaster() && electrolysis.running() > 0 ? Kind.ELECTROLYSIS : null;
-        if (be instanceof CoolingTowerBlockEntity tower)
-            return tower.formed() && tower.watts() > 0 ? Kind.COOLING_TOWER : null;
         if (be instanceof FuelCellBlockEntity cell)
             return cell.watts() > 0 ? Kind.FUEL_CELL : null;
         if (be instanceof GasifierBlockEntity gasifier)

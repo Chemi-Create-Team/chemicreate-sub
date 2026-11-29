@@ -17,11 +17,12 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.fluids.FluidStack;
+import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import static net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.*;
 import static net.createplant.gametest.PowerPlantGameTests.*;
 import com.simibubi.create.content.kinetics.motor.CreativeMotorBlockEntity;
-import net.createplant.block.CoolingTowerStructure;
+import net.createplant.atomics.block.CoolingTowerStructure;
 import net.createplant.atomics.block.CraneDriveBlock;
 import net.createplant.block.CraneFrame;
 import net.createplant.atomics.block.entity.CraneDriveBlockEntity;
@@ -151,5 +152,47 @@ public class PowerPlantAtomicsGameTests {
         var crane = (CraneDriveBlockEntity)h.getBlockEntity(drive);
         crane.size(15, 13);
         return crane;
+    }
+    @GameTest(template = "test_power_plant", timeoutTicks = 300)
+    public static void compactTowerConvertsWarmWaterAndPreservesItsInventory(GameTestHelper h) {
+        BlockPos centre = h.absolutePos(new BlockPos(20, 1, 20)), control = centre.offset(0, 1, -CoolingTowerStructure.RADIUS);
+        for (var cell : CoolingTowerStructure.cells()) if (cell.role() != CoolingTowerStructure.Role.CLEAR)
+            h.getLevel().setBlock(centre.offset(cell.offset()), cell.block().defaultBlockState(), 2);
+        var tower = (CoolingTowerBlockEntity) h.getLevel().getBlockEntity(control);
+        for (int i = 0; i < 200 && !tower.formed(); i++) tower.validateSlice();
+h.assertTrue(tower.formed(), "The compact 25 x 25 x 36 tower forms");
+        for (var cell : CoolingTowerStructure.cells()) {
+            if (cell.role() != CoolingTowerStructure.Role.HOT && cell.role() != CoolingTowerStructure.Role.COLD) continue;
+            BlockPos at = centre.offset(cell.offset());
+            Direction outside = cell.role() == CoolingTowerStructure.Role.HOT ? Direction.NORTH : Direction.SOUTH;
+            h.assertTrue(h.getLevel().isEmptyBlock(at.relative(outside)), "Every tower nozzle has an accessible external pipe connection");
+            h.assertTrue(h.getLevel().getCapability(Capabilities.FluidHandler.BLOCK, at, outside) != null,
+                "Every tower nozzle exposes a standard handler after formation");
+        }
+        int flow=CoolingTowerBlockEntity.MAX_FLOW;long entered=0,returned=0;
+        for(int tick=0;tick<100;tick++){
+            entered+=tower.port(0).fill(FluidForm.WARM_WATER.stack(flow),EXECUTE);tower.process();var product=tower.port(1).drain(Integer.MAX_VALUE,EXECUTE);
+            h.assertTrue(product.is(Fluids.WATER),"The tower turns warm water into ordinary water");returned+=product.getAmount();
+        }
+        h.assertTrue(entered==returned && tower.tank(0).isEmpty(),"A long fixed-grade run preserves all water without evaporation state");
+        h.assertTrue(tower.port(0).fill(new FluidStack(Fluids.WATER,1000),EXECUTE)==0,"The warm inlet rejects ordinary water");
+        var saved=tower.saveWithoutMetadata(h.getLevel().registryAccess());tower.loadWithComponents(saved,h.getLevel().registryAccess());h.assertTrue(!tower.formed(),"Reload requires fresh complete validation");
+        for (int i = 0; i < 200 && !tower.formed(); i++) tower.validateSlice();
+        h.getLevel().setBlock(centre.offset(0, CoolingTowerStructure.HEIGHT - 1, 8), Blocks.AIR.defaultBlockState(), 3);
+        tower.structureChanged();h.assertTrue(!tower.formed(), "Removing the tower rim stops cooling immediately");h.succeed();
+    }
+    @GameTest(template = "test_reactor", timeoutTicks = 100)
+    public static void winterRaisesTowerThroughputWhileConservingWater(GameTestHelper h) {
+        if (!net.createplant.thermal.SeasonalThermal.available()) { h.succeed(); return; }
+        h.getLevel().getServer().getCommands().performPrefixedCommand(h.getLevel().getServer().createCommandSourceStack().withLevel(h.getLevel()), "season set mid_winter");
+        h.runAfterDelay(24, () -> {
+            var centre = h.absolutePos(new BlockPos(20, 2, 20));int index = 0;var control = centre.offset(0, 1, -CoolingTowerStructure.SIZES.get(index).radius());
+            for (var cell : CoolingTowerStructure.cells(index)) h.getLevel().setBlock(centre.offset(cell.offset()), cell.block().defaultBlockState(), 2);
+            var tower = (CoolingTowerBlockEntity) h.getLevel().getBlockEntity(control);for (int n = 0; n < 200 && !tower.formed(); n++) tower.validateSlice();
+            h.assertTrue(tower.formed(), "Actual seasonal cooling tower forms");tower.tank(0).fill(FluidForm.WARM_WATER.stack(2_000_000), EXECUTE);tower.process();
+            h.assertTrue(tower.tank(1).getFluidAmount() == Math.round(CoolingTowerBlockEntity.MAX_FLOW * 1.2) && tower.tank(0).getFluidAmount() + tower.tank(1).getFluidAmount() == 2_000_000 && tower.steaming(), "Winter changes real throughput while conserving both tanks and enables the plume only for cooling");
+            tower.tank(0).setFluid(FluidStack.EMPTY);tower.process();h.assertTrue(!tower.steaming(), "No cooling work means no new steam");
+            h.succeed();
+        });
     }
 }

@@ -1,30 +1,27 @@
-package net.createplant.client;
+package net.createplant.atomics.client;
+
+import net.createplant.client.ClientQualityCheck;
 
 import net.createplant.thermal.FluidForm;
 import com.simibubi.create.AllItems;
-import net.createplant.CreatePlant;
-import net.createplant.block.CoolingTowerStructure;
-import net.createplant.block.entity.CoolingTowerBlockEntity;
+import net.createplant.atomics.block.CoolingTowerStructure;
+import net.createplant.atomics.block.entity.CoolingTowerBlockEntity;
 import net.createplant.registry.*;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.Blocks;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.fluids.FluidStack;
 import static net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE;
 
 /** Opt-in, disposable visual fixture; its water source and sink never run in normal worlds. */
-@EventBusSubscriber(modid = CreatePlant.MOD_ID, value = Dist.CLIENT)
 public final class SeasonalPlantClientCheck {
     private static int phase, ticks;
     private static volatile boolean built;
     private static final java.util.List<BlockPos> ROOTS = java.util.List.of(new BlockPos(0, 80, 12), new BlockPos(38, 80, 12));
     private SeasonalPlantClientCheck() { }
-    @SubscribeEvent public static void tick(ClientTickEvent.Post event) {
+    public static void tick(ClientTickEvent.Post event) {
         if (!Boolean.getBoolean("createplant.seasonalPlantClientCheck")) return;
         var mc = Minecraft.getInstance();if (mc.getOverlay() != null) return;
         if (phase == 3) { ClientQualityCheck.tick(event);return; }

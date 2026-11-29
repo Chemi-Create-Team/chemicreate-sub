@@ -1,8 +1,8 @@
-package net.createplant.block;
+package net.createplant.atomics.block;
 
 import java.util.ArrayList;
 import java.util.List;
-import net.createplant.registry.CEPlantSystems;
+import net.createplant.atomics.registry.CECoolingTower;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -25,14 +25,14 @@ public final class CoolingTowerStructure {
         public Block block() {
             return switch (role) {
                 case CLEAR -> Blocks.AIR;
-                case BASIN -> CEPlantSystems.TOWER_BASIN.get();
-                case SHELL -> CEPlantSystems.TOWER_SHELL.get();
-                case FILL -> CEPlantSystems.TOWER_FILL.get();
-                case DISTRIBUTOR -> CEPlantSystems.TOWER_DISTRIBUTOR.get();
-                case CONTROLLER -> CEPlantSystems.COOLING_TOWER.get();
-                case HOT -> CEPlantSystems.TOWER_HOT_PORT.get();
-                case COLD -> CEPlantSystems.TOWER_COLD_PORT.get();
-                case MAKEUP -> CEPlantSystems.TOWER_MAKEUP_PORT.get();
+                case BASIN -> CECoolingTower.TOWER_BASIN.get();
+                case SHELL -> CECoolingTower.TOWER_SHELL.get();
+                case FILL -> CECoolingTower.TOWER_FILL.get();
+                case DISTRIBUTOR -> CECoolingTower.TOWER_DISTRIBUTOR.get();
+                case CONTROLLER -> CECoolingTower.COOLING_TOWER.get();
+                case HOT -> CECoolingTower.TOWER_HOT_PORT.get();
+                case COLD -> CECoolingTower.TOWER_COLD_PORT.get();
+                case MAKEUP -> CECoolingTower.TOWER_MAKEUP_PORT.get();
             };
         }
     }

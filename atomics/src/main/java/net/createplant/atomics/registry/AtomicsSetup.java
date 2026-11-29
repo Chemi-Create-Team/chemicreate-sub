@@ -53,6 +53,7 @@ public final class AtomicsSetup {
         GasPassThrough.register(CEFuelCycle.MACHINE_ENTITY::get);
         GasPassThrough.register(CEHighStressMachines.CENTRIFUGE_ENTITY::get);
         AtomicsAssemblyPlans.register();
+        FacilityAchievements.register("cooling_tower", net.createplant.atomics.block.entity.CoolingTowerBlockEntity.class, net.createplant.atomics.block.entity.CoolingTowerBlockEntity::formed);
         FacilityAchievements.register("condenser", net.createplant.atomics.block.entity.CondenserWaterboxBlockEntity.class, net.createplant.atomics.block.entity.CondenserWaterboxBlockEntity::formed);
         net.createplant.thermal.FluidOwners.register(net.createplant.atomics.thermal.TurbineThermal::source);
         FacilityAchievements.register("vitrification", FuelCycleMachineBlockEntity.class, FuelCycleMachineBlockEntity::formed);

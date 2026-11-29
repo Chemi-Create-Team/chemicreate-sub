@@ -1,12 +1,12 @@
-package net.createplant.registry;
+package net.createplant.atomics.registry;
 
 import java.util.List;
 import java.util.function.Supplier;
 import net.createplant.CreatePlant;
-import net.createplant.block.CoolingTowerBlock;
-import net.createplant.block.CoolingTowerPortBlock;
-import net.createplant.block.entity.CoolingTowerBlockEntity;
-import net.createplant.block.entity.CoolingTowerPortBlockEntity;
+import net.createplant.atomics.block.CoolingTowerBlock;
+import net.createplant.atomics.block.CoolingTowerPortBlock;
+import net.createplant.atomics.block.entity.CoolingTowerBlockEntity;
+import net.createplant.atomics.block.entity.CoolingTowerPortBlockEntity;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -19,7 +19,7 @@ import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-public final class CEPlantSystems {
+public final class CECoolingTower {
     private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(CreatePlant.MOD_ID);
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(CreatePlant.MOD_ID);
     private static final DeferredRegister<BlockEntityType<?>> TYPES = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, CreatePlant.MOD_ID);
@@ -40,12 +40,9 @@ public final class CEPlantSystems {
         () -> BlockEntityType.Builder.of(CoolingTowerBlockEntity::new, COOLING_TOWER.get()).build(null));
     public static final Supplier<BlockEntityType<CoolingTowerPortBlockEntity>> TOWER_PORT_ENTITY = TYPES.register("cooling_tower_port",
         () -> BlockEntityType.Builder.of(CoolingTowerPortBlockEntity::new, TOWER_HOT_PORT.get(), TOWER_COLD_PORT.get(), TOWER_MAKEUP_PORT.get()).build(null));
-    private CEPlantSystems() { }
+    private CECoolingTower() { }
     public static void register(IEventBus bus) {
-        BLOCKS.register(bus);ITEMS.register(bus);TYPES.register(bus);bus.addListener(CEPlantSystems::capabilities);
-        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.createplant.event.PlantStructureEvents::changed);
-        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.createplant.event.PlantStructureEvents::unloaded);
-        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.createplant.event.FacilityAchievements::tick);
+        BLOCKS.register(bus);ITEMS.register(bus);TYPES.register(bus);bus.addListener(CECoolingTower::capabilities);
     }
     private static void capabilities(RegisterCapabilitiesEvent event) {
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, TOWER_PORT_ENTITY.get(), (part, side) -> {

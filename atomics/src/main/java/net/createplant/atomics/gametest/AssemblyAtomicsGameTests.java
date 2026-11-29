@@ -7,16 +7,20 @@ import com.simibubi.create.content.schematics.cannon.SchematicannonBlockEntity;
 import net.createplant.CreatePlant;
 import net.createplant.assembly.AssemblyPlan;
 import net.createplant.block.FacilityConstructorBlock;
-import net.createplant.block.entity.CoolingTowerBlockEntity;
+import net.createplant.atomics.block.CoolingTowerStructure;
+import net.createplant.atomics.block.entity.CoolingTowerBlockEntity;
 import net.createplant.block.entity.FacilityConstructorBlockEntity;
 import net.createplant.inventory.FacilityConstructorMenu;
-import net.createplant.registry.CEPlantSystems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.level.GameType;
 import net.neoforged.neoforge.capabilities.Capabilities;
+import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.level.block.Blocks;
+import net.createplant.thermal.FluidForm;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import static net.createplant.gametest.AssemblyGameTests.*;
@@ -33,6 +37,7 @@ import net.createplant.atomics.nuclear.ReactorConsoleButton;
 import net.createplant.atomics.nuclear.ReactorConsoleStructure;
 import net.createplant.atomics.nuclear.ReactorCoreStructure;
 import net.createplant.atomics.nuclear.ReactorPhysics;
+import net.createplant.atomics.registry.CECoolingTower;
 import net.createplant.atomics.registry.CECrane;
 import net.createplant.atomics.registry.CEFusion;
 import net.createplant.atomics.registry.CENuclear;
@@ -70,7 +75,7 @@ public class AssemblyAtomicsGameTests {
         formedCrane(h, rbmk);
         var tower = constructor(h, AssemblyPlan.Kind.COOLING_TOWER, new BlockPos(65, 2, 10), Direction.WEST);
         build(h, tower);
-        var at = tower.plan().stream().filter(t -> t.state().is(CEPlantSystems.COOLING_TOWER.get())).findFirst().orElseThrow().pos();
+        var at = tower.plan().stream().filter(t -> t.state().is(CECoolingTower.COOLING_TOWER.get())).findFirst().orElseThrow().pos();
         var towerEntity = (CoolingTowerBlockEntity) h.getLevel().getBlockEntity(at);
         for (int i = 0; i < 12 && !towerEntity.formed(); i++) towerEntity.validateSlice();
         h.assertTrue(towerEntity.formed() && towerEntity.centre().getX() < tower.getBlockPos().getX(), "Cooling tower forms west of constructor");
@@ -295,4 +300,35 @@ public class AssemblyAtomicsGameTests {
         ReactorConsoleGameTests.click(h, desk, facing, ReactorConsoleButton.CRANE_MODE);
     }
 
+    // The three towers stand beyond the template, so they run in their own batch where they cannot reach another test's area.
+    @GameTest(template = "test_fusion", batch = "assembly_cooling_towers", timeoutTicks = 100)
+    public static void allTowerSizesDetectConnectCoolAndRevalidateAfterReload(GameTestHelper h) {
+        for (int size = 0; size < 3; size++) {
+            var be = constructor(h, AssemblyPlan.Kind.COOLING_TOWER, new BlockPos(40 + size * 70, 2, 160), Direction.WEST);
+            be.configure(2, size);build(h, be);
+            var control = be.plan().stream().filter(t -> t.state().is(CECoolingTower.COOLING_TOWER.get())).findFirst().orElseThrow().pos();
+            var tower = (CoolingTowerBlockEntity) h.getLevel().getBlockEntity(control);
+            for (int i = 0; i < 100 && !tower.formed(); i++) tower.validateSlice();
+            h.assertTrue(tower.formed() && tower.sizeIndex() == size && tower.size().width() == be.selectedSize(), "Tower detects its actual construction dimensions");
+            IFluidHandler hot = null, cold = null;
+            for (var cell : CoolingTowerStructure.cells(size)) {
+                var at = tower.centre().offset(cell.offset());
+                if (cell.role() == CoolingTowerStructure.Role.HOT) hot = h.getLevel().getCapability(Capabilities.FluidHandler.BLOCK, at, Direction.NORTH);
+                if (cell.role() == CoolingTowerStructure.Role.COLD) cold = h.getLevel().getCapability(Capabilities.FluidHandler.BLOCK, at, Direction.SOUTH);
+            }
+            h.assertTrue(hot != null && cold != null, "Each size exposes real Create-compatible hot and cold ports");
+            h.assertTrue(hot.fill(FluidForm.WARM_WATER.stack(1000), IFluidHandler.FluidAction.EXECUTE) == 1000, "Sized tower accepts warm water");
+            tower.process();
+            var water = cold.drain(1000, IFluidHandler.FluidAction.EXECUTE);
+            h.assertTrue(water.getAmount() == 1000 && water.is(Fluids.WATER), "Sized tower cools without losing water");
+            var saved = tower.saveWithoutMetadata(h.getLevel().registryAccess());tower.loadWithComponents(saved, h.getLevel().registryAccess());
+            h.assertTrue(!tower.formed() && tower.sizeIndex() == size, "Reload preserves size and requires a complete new audit");
+            for (int i = 0; i < 100 && !tower.formed(); i++) tower.validateSlice();
+            h.assertTrue(tower.formed(), "All tower sizes re-form after reload");
+            var shell = CoolingTowerStructure.cells(size).stream().filter(c -> c.role() == CoolingTowerStructure.Role.SHELL && c.offset().getY() == tower.size().height() - 1).findFirst().orElseThrow();
+            h.getLevel().setBlock(tower.centre().offset(shell.offset()), Blocks.AIR.defaultBlockState(), 2);tower.structureChanged();
+            h.assertTrue(!tower.formed() && cold.drain(1000, IFluidHandler.FluidAction.EXECUTE).isEmpty(), "Removing a selected-size rim stops output");
+        }
+        h.succeed();
+    }
 }

@@ -1,11 +1,12 @@
-package net.createplant.block.entity;
+package net.createplant.atomics.block.entity;
 
 import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 import java.util.List;
-import net.createplant.block.CoolingTowerStructure;
-import net.createplant.registry.CEPlantSystems;
+import net.createplant.atomics.block.CoolingTowerStructure;
+import net.createplant.atomics.registry.CECoolingTower;
+import net.createplant.block.entity.ProductionMonitor;
 import net.createplant.thermal.FluidThermal;
 import net.createplant.thermal.ThermalFluidTank;
 import net.minecraft.core.BlockPos;
@@ -35,7 +36,7 @@ public class CoolingTowerBlockEntity extends SmartBlockEntity implements IHaveGo
     /** Heat the tower rejects per mB of its rated flow: water at the top of the liquid range cooled to room temperature. */
     public static final double RATED_JOULES_PER_MB=287.5;
     private String status = "validating";
-    public CoolingTowerBlockEntity(BlockPos pos, BlockState state) { super(CEPlantSystems.TOWER_ENTITY.get(), pos, state);fault = pos; }
+    public CoolingTowerBlockEntity(BlockPos pos, BlockState state) { super(CECoolingTower.TOWER_ENTITY.get(), pos, state);fault = pos; }
     private ThermalFluidTank tank() { return new ThermalFluidTank(CAPACITY, stack -> setChanged()); }
     @Override public void addBehaviours(List<BlockEntityBehaviour> behaviours) { }
     public boolean formed() { return formed; }

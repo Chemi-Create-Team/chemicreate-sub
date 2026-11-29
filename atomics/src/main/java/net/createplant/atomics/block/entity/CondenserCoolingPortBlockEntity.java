@@ -12,7 +12,6 @@ import net.createplant.block.entity.*;
 
 import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
 import java.util.List;
-import net.createplant.registry.CEPlantSystems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;

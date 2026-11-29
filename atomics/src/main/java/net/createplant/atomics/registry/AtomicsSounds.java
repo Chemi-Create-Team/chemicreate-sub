@@ -12,6 +12,7 @@ public final class AtomicsSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> CENTRIFUGE = sound("centrifuge");
     public static final DeferredHolder<SoundEvent, SoundEvent> CONDENSER = sound("condenser");
     public static final DeferredHolder<SoundEvent, SoundEvent> CONVERTER = sound("converter");
+    public static final DeferredHolder<SoundEvent, SoundEvent> COOLING_TOWER = sound("cooling_tower");
     public static final DeferredHolder<SoundEvent, SoundEvent> CRANE_DRIVE = sound("crane_drive");
     public static final DeferredHolder<SoundEvent, SoundEvent> CUBIC_PRESS = sound("cubic_press");
     public static final DeferredHolder<SoundEvent, SoundEvent> FUSION_CRANE = sound("fusion_crane");

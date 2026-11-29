@@ -25,7 +25,7 @@ import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.wrapper.RangedWrapper;
 
 public class FacilityConstructorBlockEntity extends SchematicannonBlockEntity {
-    private AssemblyPlan.Kind kind = AssemblyPlan.available(AssemblyPlan.Kind.RBMK) ? AssemblyPlan.Kind.RBMK : AssemblyPlan.Kind.COOLING_TOWER;
+    private AssemblyPlan.Kind kind = AssemblyPlan.available(AssemblyPlan.Kind.RBMK) ? AssemblyPlan.Kind.RBMK : AssemblyPlan.Kind.CLARIFIER;
     private final int[] sizeIndices = {0, 0, 1, 0, 0};
     private int heightIndex = 1, clarifierHeightIndex, casingTankHeightIndex;
     private List<AssemblyPlan.Target> plan;
@@ -168,10 +168,11 @@ public class FacilityConstructorBlockEntity extends SchematicannonBlockEntity {
     @Override protected void read(CompoundTag tag, HolderLookup.Provider lookup, boolean packet) {
         super.read(tag, lookup, packet);
         kind = AssemblyPlan.Kind.values()[Math.clamp(tag.getInt("Facility"), 0, AssemblyPlan.Kind.values().length - 1)];
-        if (!AssemblyPlan.available(kind)) kind = AssemblyPlan.Kind.COOLING_TOWER;
+        if (!AssemblyPlan.available(kind)) kind = AssemblyPlan.Kind.CLARIFIER;
         sizeIndices[0] = Math.clamp(tag.getInt("CoreSize"), 0, AssemblyPlan.sizes(AssemblyPlan.Kind.RBMK).size() - 1);
         sizeIndices[1] = Math.clamp(tag.getInt("FusionSize"), 0, AssemblyPlan.sizes(AssemblyPlan.Kind.FUSION).size() - 1);
-        sizeIndices[2] = tag.contains("TowerSize") ? Math.clamp(tag.getInt("TowerSize"), 0, AssemblyPlan.sizes(AssemblyPlan.Kind.COOLING_TOWER).size() - 1) : 1;
+        int towerSizes = AssemblyPlan.sizes(AssemblyPlan.Kind.COOLING_TOWER).size();
+        sizeIndices[2] = tag.contains("TowerSize") ? Math.clamp(tag.getInt("TowerSize"), 0, towerSizes - 1) : Math.min(1, towerSizes - 1);
         int clarifierIndex = tag.contains("ClarifierOddSize") ? tag.getInt("ClarifierOddSize") : tag.getInt("ClarifierSize") / 2;
         sizeIndices[3] = Math.clamp(clarifierIndex, 0, AssemblyPlan.sizes(AssemblyPlan.Kind.CLARIFIER).size() - 1);
         sizeIndices[4] = Math.clamp(tag.getInt("CasingTankSize"), 0, AssemblyPlan.sizes(AssemblyPlan.Kind.CASING_TANK).size() - 1);

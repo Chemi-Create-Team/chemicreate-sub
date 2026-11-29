@@ -65,4 +65,21 @@ public final class AtomicsSystemsPonderScenes {
         });
         scene.idle(20);
     }
+    public static void tower(SceneBuilder builder, SceneBuildingUtil util) {
+        String id = "natural_draft_tower";var scene = PlantSystemsPonderScenes.begin(builder, id, 27, .095f);scene.setSceneOffsetY(-14);
+        BlockPos controller = new BlockPos(13, 2, 1);
+        var tower = util.select().fromTo(1, 1, 1, 25, 36, 25).substract(util.select().position(controller));
+        scene.world().setBlocks(tower, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), false);
+        scene.world().showSection(util.select().position(controller), Direction.DOWN);scene.idle(10);
+        PlantSystemsPonderScenes.text(scene, util, id, "preview", controller);
+        scene.world().restoreBlocks(tower);
+        PonderText.build(scene, util, 1, 1, 1, 25, 7, 25, Direction.DOWN);
+        PlantSystemsPonderScenes.text(scene, util, id, "fill", new BlockPos(13, 4, 5));
+        PonderText.build(scene, util, 1, 8, 1, 25, 36, 25, Direction.DOWN);
+        PlantSystemsPonderScenes.text(scene, util, id, "size", new BlockPos(13, 27, 6));
+        scene.overlay().showOutline(PonderPalette.INPUT, "hot", util.select().fromTo(4, 2, 1, 22, 2, 6), 130);
+        PlantSystemsPonderScenes.text(scene, util, id, "water", new BlockPos(13, 2, 1));
+        PlantSystemsPonderScenes.text(scene, util, id, "climate", new BlockPos(13, 36, 13));
+        PlantSystemsPonderScenes.text(scene, util, id, "stop", new BlockPos(13, 2, 1));scene.markAsFinished();
+    }
 }

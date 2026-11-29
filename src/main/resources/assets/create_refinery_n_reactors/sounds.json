@@ -79,10 +79,6 @@
     "subtitle": "subtitles.create_refinery_n_reactors.machine.electrolysis",
     "sounds": [{ "name": "create_refinery_n_reactors:machine/electrolysis", "attenuation_distance": 32 }]
   },
-  "machine.cooling_tower": {
-    "subtitle": "subtitles.create_refinery_n_reactors.machine.cooling_tower",
-    "sounds": [{ "name": "create_refinery_n_reactors:machine/cooling_tower", "attenuation_distance": 32 }]
-  },
   "machine.fuel_cell": {
     "subtitle": "subtitles.create_refinery_n_reactors.machine.fuel_cell",
     "sounds": [{ "name": "create_refinery_n_reactors:machine/fuel_cell", "attenuation_distance": 32 }]

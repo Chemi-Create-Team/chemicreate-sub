@@ -76,10 +76,6 @@ public class ElectrolysisPonderPlugin implements PonderPlugin {
             liquidContainers.add(CreatePlant.location(liquid.name() + "_bucket"));
         helper.forComponents(liquidContainers.toArray(ResourceLocation[]::new))
             .addStoryBoard("plant/world_liquids", WorldLiquidsPonderScenes::liquids);
-        helper.forComponents(CreatePlant.location("natural_draft_cooling_tower"), CreatePlant.location("cooling_tower_shell"),
-            CreatePlant.location("cooling_tower_basin"), CreatePlant.location("cooling_tower_fill"), CreatePlant.location("cooling_tower_distributor"),
-            CreatePlant.location("cooling_tower_hot_inlet"), CreatePlant.location("cooling_tower_cold_outlet"), CreatePlant.location("cooling_tower_makeup_inlet"))
-            .addStoryBoard("plant/natural_draft_tower", PlantSystemsPonderScenes::tower);
         for (var tutorial : PlantTutorialCatalog.all()) if (tutorial.family() == null) {
             helper.forComponents(tutorial.components().stream().map(name -> name.contains(":") ? ResourceLocation.parse(name) : CreatePlant.location(name)).toArray(ResourceLocation[]::new))
                 .addStoryBoard(tutorial.storyboard(), (scene, util) -> PlantPonderScenes.show(scene, util, tutorial));
@@ -163,8 +159,6 @@ public class ElectrolysisPonderPlugin implements PonderPlugin {
 
 
 
-        helper.forComponents(CreatePlant.location("natural_draft_cooling_tower"), CreatePlant.location("cooler_radiator"), CreatePlant.location("lidded_vessel"))
-            .addStoryBoard("plant/natural_draft_tower", SeasonalThermalPonderScenes::seasons);
 
         helper.forComponents(CreatePlant.location("lidded_vessel"), com.simibubi.create.AllBlocks.FLUID_TANK.getId(), CreatePlant.location("antifreeze_bucket"))
             .addStoryBoard("plant/chemical_mixtures", MixturePonderScenes::mixing);

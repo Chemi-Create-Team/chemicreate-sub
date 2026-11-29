@@ -1,4 +1,8 @@
 {
+  "machine.cooling_tower": {
+    "subtitle": "subtitles.create_refinery_n_reactors.machine.cooling_tower",
+    "sounds": [{ "name": "create_refinery_n_reactors:machine/cooling_tower", "attenuation_distance": 32 }]
+  },
   "machine.fusion_drive": {
     "subtitle": "subtitles.create_refinery_n_reactors.machine.fusion_drive",
     "sounds": [{ "name": "create_refinery_n_reactors:machine/fusion_drive", "attenuation_distance": 32 }]

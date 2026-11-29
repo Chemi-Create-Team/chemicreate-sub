@@ -8,6 +8,7 @@ import java.util.List;
 import net.createplant.assembly.AssemblyPlan.Dimensions;
 import net.createplant.assembly.AssemblyPlan.Kind;
 import net.createplant.assembly.AssemblyPlan.Target;
+import net.createplant.atomics.block.CoolingTowerStructure;
 import net.createplant.atomics.block.CraneDriveBlock;
 import net.createplant.block.CraneFrame;
 import net.createplant.atomics.block.entity.CraneDriveBlockEntity;
@@ -45,6 +46,11 @@ public final class AtomicsAssemblyPlans {
             @Override public List<Target> targets(BlockPos base, Direction facing, int size, int coreHeight) { return fusion(base, facing, size); }
             @Override public Dimensions dimensions(int size, int height) { return new Dimensions(size + 2, size + 1, FUSION_CRANE_RAIL_Y + 1); }
         });
+        AssemblyPlan.register(Kind.COOLING_TOWER, new AssemblyPlan.Plan() {
+            @Override public List<Integer> sizes() { return CoolingTowerStructure.WIDTHS; }
+            @Override public List<Target> targets(BlockPos base, Direction facing, int size, int coreHeight) { return coolingTower(base, facing, size); }
+            @Override public Dimensions dimensions(int size, int height) { return new Dimensions(size, size, CoolingTowerStructure.SIZES.get(sizes().indexOf(size)).height()); }
+        });
     }
 
     private static int rbmkCraneRailY(int coreHeight) {
@@ -70,6 +76,16 @@ public final class AtomicsAssemblyPlans {
         settings.putString("id", BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(CECrane.DRIVE_ENTITY.get()).toString());
         targets.add(new Target(start.relative(facing.getOpposite()), drive.defaultBlockState()
             .setValue(CraneDriveBlock.FACING, facing).setValue(BlockStateProperties.AXIS, facing.getAxis()), settings));
+    }
+
+    /** The tower stands in front of the constructor; its ports retain their standard compass directions. */
+    private static List<Target> coolingTower(BlockPos base, Direction facing, int width) {
+        List<Target> targets = new ArrayList<>();
+        int index = CoolingTowerStructure.WIDTHS.indexOf(width);
+        BlockPos centre = base.relative(facing, CoolingTowerStructure.SIZES.get(index).radius() + 1);
+        for (var cell : CoolingTowerStructure.cells(index))
+            targets.add(new Target(centre.offset(cell.offset()), cell.block().defaultBlockState()));
+        return targets;
     }
 
     private static List<Target> fusion(BlockPos base, Direction facing, int width) {

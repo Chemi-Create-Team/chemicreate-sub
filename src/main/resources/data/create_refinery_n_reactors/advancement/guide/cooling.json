@@ -1,7 +1,7 @@
 {
   "display": {
     "icon": {
-      "id": "create_refinery_n_reactors:natural_draft_cooling_tower"
+      "id": "create_refinery_n_reactors:cooler_radiator"
     },
     "title": {
       "translate": "advancement.create_refinery_n_reactors.guide.cooling"
@@ -15,16 +15,6 @@
   },
   "parent": "create_refinery_n_reactors:guide/power",
   "criteria": {
-    "natural_draft_cooling_tower": {
-      "trigger": "minecraft:inventory_changed",
-      "conditions": {
-        "items": [
-          {
-            "items": "create_refinery_n_reactors:natural_draft_cooling_tower"
-          }
-        ]
-      }
-    },
     "cooler_radiator": {
       "trigger": "minecraft:inventory_changed",
       "conditions": {
@@ -38,7 +28,6 @@
   },
   "requirements": [
     [
-      "natural_draft_cooling_tower",
       "cooler_radiator"
     ]
   ]

@@ -15,7 +15,6 @@ import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 import java.util.ArrayList;
 import java.util.List;
-import net.createplant.registry.CEPlantSystems;
 import net.createplant.thermal.FluidThermal;
 import net.createplant.thermal.ThermalFluidTank;
 import net.createplant.atomics.thermal.TurbineThermal;
