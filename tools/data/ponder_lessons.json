@@ -1764,36 +1764,6 @@
     "ja_jp": "循環が止まると、やがて蒸気処理も止まります。冷却水の流れを戻すと再開します。",
     "zh_cn": "冷却循环停止后蒸汽处理也会停止，恢复冷却水流即可继续。"
   },
-  "process_pid.title": {
-    "en_us": "Building automatic level and flow loops",
-    "ja_jp": "液位・流量の自動制御を組む",
-    "zh_cn": "搭建液位与流量自动控制"
-  },
-  "process_pid.sensor": {
-    "en_us": "Use the transmitter to measure level or flow. Select a target on the controller.",
-    "ja_jp": "発信器で液位か流量を測ります。制御器で目標を選びます。",
-    "zh_cn": "用变送器测量液位或流量，在控制器上选择目标。"
-  },
-  "process_pid.rack": {
-    "en_us": "Stack the instrument rack above the PID controller, facing the same way. Standard Display Links carry the measured percentage to this rack.",
-    "ja_jp": "PID調節器の上に同じ向きの計器ラックを重ね、標準Display Linkで伝送器の測定信号を接続します。",
-    "zh_cn": "把仪表架叠放在 PID 控制器上方，朝向一致。标准显示链接会把测得的百分比传到这个仪表架。"
-  },
-  "process_pid.knobs": {
-    "en_us": "Upper left / middle / right: setpoint, P, Ti. Lower: Td, reverse action, auto/manual. Click increases, Shift-click decreases.",
-    "ja_jp": "上段左から設定値・P・Ti、下段はTd・逆作用・自動/手動。クリックで増、Shiftクリックで減です。",
-    "zh_cn": "左上 / 中 / 右上：设定值、P、Ti。下方：Td、反向动作、自动/手动。点击增加，Shift 点击减少。"
-  },
-  "process_pid.valve": {
-    "en_us": "Mount the actuator on the flow regulator pointer face. Its 0–15 redstone input opens the valve from zero to 262,144 mB/t.",
-    "ja_jp": "流量調節器の指針面にアクチュエータを取り付け、0～15のレッドストーン信号で0～262,144 mB/tを調節します。",
-    "zh_cn": "把执行器装在流量调节器的指针面上。它的 0–15 红石输入会让阀门从 0 开到 262,144 mB/t。"
-  },
-  "process_pid.loops": {
-    "en_us": "Use a controller for each level or flow loop. Loss of signal closes the valve.",
-    "ja_jp": "水位や流量ごとに調節器を使います。信号が切れると弁は閉じます。",
-    "zh_cn": "液位或流量回路分别使用控制器，失去信号时阀门关闭。"
-  },
   "fuel_cycle.title": {
     "en_us": "Closing the nuclear fuel cycle",
     "ja_jp": "再処理・MOX・ガラス固化で燃料サイクルを閉じる",

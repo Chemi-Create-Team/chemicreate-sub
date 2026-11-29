@@ -82,7 +82,6 @@ for index, code in enumerate(('en_us', 'ja_jp', 'zh_cn')):
         'tubular_boiler.water': ('Fill it with water to boil','沸かす水を入れてください','注入要煮沸的水'),
         'tubular_boiler.engines': ('Steam engines attached: it works as Create\'s boiler','蒸気エンジンが付いているので、Createのボイラーとして働きます','已连接蒸汽引擎：作为机械动力锅炉运行'),
     }.items(): strings[key]=names[index]
-    strings['block.create_refinery_n_reactors.pressure_tank'] = ('Pressure Tank', '耐圧タンク', '耐压储罐')[index]
     for key in (
         'separator.create_refinery_n_reactors.conditions',
         'haber_bosch.create_refinery_n_reactors.conditions',
@@ -132,7 +131,6 @@ for index, code in enumerate(('en_us', 'ja_jp', 'zh_cn')):
         'plant_systems.fuel_cycle.process': ('Progress: %s ticks | %s | %s kW', '進捗：%s tick｜%s｜%s kW', '进度：%s tick｜%s｜%s kW'),
         'fuel_pool.create_refinery_n_reactors.water': ('Water %s / %s mB | %s', '水：%s / %s mB｜%s', '水：%s / %s mB｜%s'),
         'jei.create_refinery_n_reactors.note.fuel_cell': ('%s kJ at open-circuit 400 V; delivered work follows terminal voltage. Up to 2 kW into 20 Ω. Produces ordinary water.', '開放電圧400 Vで%s kJ。実仕事は端子電圧に比例。20 Ωへ最大2 kW。普通の水を生成。', '开路400 V时%s kJ，实际电功随端电压变化。向20 Ω负载最多输出2 kW，生成普通水。'),
-        'block.create_refinery_n_reactors.process_transmitter': ('Tank Level / Flow Transmitter', '液位・流量発信器', '液位／流量变送器'),
         'cold_box.create_refinery_n_reactors.status.running': ('Liquefying gas', '気体を液化中', '气体液化中'),
         'reactor.create_refinery_n_reactors.status.bypass': ('No matching conversion; check both input types', '変換なし：両系統の流体種類を確認', '无匹配转换：检查两路流体种类'),
         'reactor.create_refinery_n_reactors.status.pressure': ('Supply high-pressure hydrogen', '高圧水素を供給してください', '请供应高压氢气'),

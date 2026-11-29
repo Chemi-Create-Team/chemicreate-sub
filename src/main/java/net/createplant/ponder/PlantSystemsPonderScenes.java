@@ -61,18 +61,4 @@ public final class PlantSystemsPonderScenes {
         scene.world().setKineticSpeed(pumps, 0);
         text(scene, util, id, "stop", new BlockPos(8, 5, 15));scene.markAsFinished();
     }
-    public static void pid(SceneBuilder builder, SceneBuildingUtil util) {
-        String id = "process_pid";var scene = begin(builder, id, 11, .65f);
-        PonderText.build(scene, util, 2,1,1,2,3,3, Direction.DOWN);
-        text(scene, util, id, "sensor", new BlockPos(2, 2, 2));
-        PonderText.build(scene, util, 6,1,3,6,2,3, Direction.DOWN);
-        scene.overlay().showControls(util.vector().centerOf(new BlockPos(6, 2, 3)), Pointing.DOWN, 70).withItem(AllBlocks.DISPLAY_LINK.asStack());
-        text(scene, util, id, "rack", new BlockPos(6, 2, 3));
-        scene.overlay().showControls(util.vector().blockSurface(new BlockPos(6, 2, 3), Direction.NORTH), Pointing.RIGHT, 70).rightClick();
-        text(scene, util, id, "knobs", new BlockPos(6, 2, 3));
-        scene.world().setKineticSpeed(util.select().position(8, 1, 1), 128);
-        PonderText.build(scene, util, 8,1,1,8,2,3, Direction.DOWN);
-        text(scene, util, id, "valve", new BlockPos(8, 2, 3));
-        text(scene, util, id, "loops", new BlockPos(6, 1, 3));scene.markAsFinished();
-    }
 }

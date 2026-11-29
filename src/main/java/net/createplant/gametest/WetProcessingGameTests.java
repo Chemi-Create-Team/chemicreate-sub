@@ -192,7 +192,7 @@ public final class WetProcessingGameTests {
         var pump = intake.east(2);
         var source = intake.east(4);
         h.setBlock(funnel, AllBlocks.ANDESITE_FUNNEL.getDefaultState().setValue(FunnelBlock.FACING, Direction.WEST).setValue(FunnelBlock.EXTRACTING, false));
-        h.setBlock(source, CETransport.STAINLESS_STEEL_TANK.get());
+        h.setBlock(source, com.simibubi.create.AllBlocks.FLUID_TANK.get());
         var sourceTank = ((FluidTankBlockEntity) h.getBlockEntity(source)).getTankInventory();
         h.assertTrue(sourceTank.fill(slurry(1000), EXECUTE) == 1000, "A compatible source tank holds the slurry charge");
         var pipe = CETransport.STAINLESS_PIPE.get().defaultBlockState();

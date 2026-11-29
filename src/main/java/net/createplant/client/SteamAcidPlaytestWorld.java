@@ -219,7 +219,7 @@ public final class SteamAcidPlaytestWorld {
         motor(level, FAN.below(4), Direction.UP, 64);
         column = DistillationGameTests.build(level, COLUMN, 2, 2);
 
-        for (var at : List.of(SULFUR_PRODUCT, CHLORINE_PRODUCT, NITRIC_PRODUCT)) put(level, at, CETransport.STAINLESS_STEEL_TANK.get().defaultBlockState());
+        for (var at : List.of(SULFUR_PRODUCT, CHLORINE_PRODUCT, NITRIC_PRODUCT)) put(level, at, com.simibubi.create.AllBlocks.FLUID_TANK.get().defaultBlockState());
         line(level, stainless(), stainlessPump(), SULFUR_CELL, SULFUR_PRODUCT, SULFUR_CELL.south(3), Direction.SOUTH, 64);
         line(level, stainless(), stainlessPump(), CHLORINE_ABSORBER.east(), CHLORINE_PRODUCT, CHLORINE_ABSORBER.east(4), Direction.EAST, 64);
         line(level, stainless(), stainlessPump(), NITRIC_ABSORBER.east(), NITRIC_PRODUCT, NITRIC_ABSORBER.east(4), Direction.EAST, 64);

@@ -14,7 +14,7 @@ ID = 'toxic_gas'
 
 s = Structure(7, 4)
 # A stainless tank of chlorine with a relief valve, its dedicated scrubber and a pipe that could fail.
-for y in (1, 2): s.block(2, y, 3, NS + 'stainless_steel_tank', bottom=str(y == 1).lower(), top=str(y == 2).lower(), shape='window')
+for y in (1, 2): s.block(2, y, 3, 'create:fluid_tank', bottom=str(y == 1).lower(), top=str(y == 2).lower(), shape='window')
 s.block(3, 2, 3, 'create:fluid_valve', facing='up', axis_along_first='false', enabled='true', waterlogged='false')
 s.block(3, 3, 3, NS + 'relief_scrubber', facing='north', active='true')
 s.block(3, 3, 2, 'create:fluid_pipe', north='true', south='true', east='false', west='false', up='false', down='false', waterlogged='false')
@@ -55,7 +55,7 @@ TEXTS = {
         '向洗涤器供给烧碱，用护目镜检查余量。它处理酸性气体，氨需另行处理。'),
 }
 # Step 2 lets chlorine out of the failed PVC pipe and step 5 clears the cloud (PlantPonderScenes.toxicGas).
-STEPS = [([2, 2, 3], {'item': NS + 'stainless_steel_tank'}), ([4, 1, 3], {}), ([4, 1, 3], {'item': NS + 'gas_detector'}),
+STEPS = [([2, 2, 3], {'item': 'create:fluid_tank'}), ([4, 1, 3], {}), ([4, 1, 3], {'item': NS + 'gas_detector'}),
     ([2, 2, 3], {'item': NS + 'gas_mask'}), ([4, 1, 3], {'item': 'minecraft:torch'}), ([3, 2, 3], {}),
     ([3, 3, 3], {'item': NS + 'relief_scrubber'}), ([3, 3, 3], {})]
 

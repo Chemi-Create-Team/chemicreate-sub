@@ -1338,7 +1338,7 @@
   "create_refinery_n_reactors.ponder.shared.rolled_thick_steel_plate.line": "A short line of 2–3 stands with a lit burner under the feed end rolls plate. With 4–5 stands the same steel becomes beams instead.",
   "create_refinery_n_reactors.ponder.shared.rolled_thick_steel_plate.speed": "Each stand runs about one third faster than the last. Steel forgives ±10% speed error.",
   "create_refinery_n_reactors.ponder.shared.rolled_thick_steel_plate.output": "Three thick steel plates come out of the outlet.",
-  "create_refinery_n_reactors.ponder.shared.rolled_thick_steel_plate.use": "Thick plate builds pressure tanks and reactor top caps (eight per craft).",
+  "create_refinery_n_reactors.ponder.shared.rolled_thick_steel_plate.use": "Thick plate builds reactor top caps (eight per craft).",
   "create_refinery_n_reactors.ponder.rolled_thick_steel_plate.header": "Rolling Thick Steel Plate",
   "create_refinery_n_reactors.ponder.shared.rolled_stainless_clad_plate.title": "Rolling Stainless Clad Plate",
   "create_refinery_n_reactors.ponder.shared.rolled_stainless_clad_plate.feed": "Feed a thick steel plate from the top. Put one stainless steel sheet into the right side of the feed end, looking downstream.",

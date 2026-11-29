@@ -99,7 +99,7 @@ public final class TurbineThermalGameTests {
         level.setBlock(outlet,CETransport.STAINLESS_PIPE.get().defaultBlockState(),3);
         level.setBlock(pump,AllBlocks.MECHANICAL_PUMP.getDefaultState().setValue(BlockStateProperties.FACING,Direction.WEST),3);
         level.setBlock(base.offset(1,6,10),CETransport.STAINLESS_PIPE.get().defaultBlockState(),3);
-        level.setBlock(tankPos,CETransport.STAINLESS_STEEL_TANK.get().defaultBlockState(),3);
+        level.setBlock(tankPos,com.simibubi.create.AllBlocks.FLUID_TANK.get().defaultBlockState(),3);
         level.setBlock(pump.above(),AllBlocks.COGWHEEL.getDefaultState().setValue(BlockStateProperties.AXIS,Direction.Axis.X),3);
         level.setBlock(pump.above().east(),AllBlocks.CREATIVE_MOTOR.getDefaultState().setValue(BlockStateProperties.FACING,Direction.WEST),3);
         ((com.simibubi.create.content.kinetics.motor.CreativeMotorBlockEntity)level.getBlockEntity(pump.above().east())).generatedSpeed.setValue(128);

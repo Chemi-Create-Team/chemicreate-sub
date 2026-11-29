@@ -35,7 +35,7 @@ public class ColumnConsolidationGameTests {
     public static void aNativePumpCarriesHotCrudeThroughTheModeChange(GameTestHelper h) {
         var owner=DistillationGameTests.build(h.getLevel(),h.absolutePos(new BlockPos(5,2,5)),2,5);
         var pump=new BlockPos(8,4,5);var source=new BlockPos(9,4,5);var cog=pump.south();var motor=cog.west();
-        h.setBlock(source,net.createplant.registry.CETransport.STAINLESS_STEEL_TANK.get());
+        h.setBlock(source,com.simibubi.create.AllBlocks.FLUID_TANK.get());
         var pipe=net.createplant.registry.CETransport.STAINLESS_PIPE.get().defaultBlockState();
         for(var side:Direction.values())pipe=pipe.setValue(com.simibubi.create.content.fluids.pipes.FluidPipeBlock.PROPERTY_BY_DIRECTION.get(side),side.getAxis()==Direction.Axis.X);
         h.setBlock(new BlockPos(7,4,5),pipe);

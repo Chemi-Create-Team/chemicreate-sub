@@ -5,13 +5,10 @@ import java.util.function.Supplier;
 import net.createplant.CreatePlant;
 import net.createplant.block.CoolingTowerBlock;
 import net.createplant.block.CoolingTowerPortBlock;
-import net.createplant.block.ProcessControlBlock;
-import net.createplant.block.PidRackBlock;
 import net.createplant.block.CondenserWaterboxBlock;
 import net.createplant.block.CondenserCoolingPortBlock;
 import net.createplant.block.entity.CondenserCoolingPortBlockEntity;
 import net.createplant.block.entity.CondenserWaterboxBlockEntity;
-import net.createplant.block.entity.ProcessControlBlockEntity;
 import net.createplant.block.entity.CoolingTowerBlockEntity;
 import net.createplant.block.entity.CoolingTowerPortBlockEntity;
 import net.minecraft.core.registries.Registries;
@@ -40,25 +37,19 @@ public final class CEPlantSystems {
     public static final DeferredBlock<CoolingTowerPortBlock> TOWER_HOT_PORT = BLOCKS.registerBlock("cooling_tower_hot_inlet", p -> new CoolingTowerPortBlock(p, 0), steel());
     public static final DeferredBlock<CoolingTowerPortBlock> TOWER_COLD_PORT = BLOCKS.registerBlock("cooling_tower_cold_outlet", p -> new CoolingTowerPortBlock(p, 1), steel());
     public static final DeferredBlock<CoolingTowerPortBlock> TOWER_MAKEUP_PORT = BLOCKS.registerBlock("cooling_tower_makeup_inlet", p -> new CoolingTowerPortBlock(p, 2), steel());
-    public static final DeferredBlock<ProcessControlBlock> PID_CONTROLLER = BLOCKS.registerBlock("pid_controller", p -> new ProcessControlBlock(p, ProcessControlBlock.Kind.PID), steel());
-    public static final DeferredBlock<PidRackBlock> PID_RACK = BLOCKS.registerBlock("pid_instrument_rack", PidRackBlock::new, steel());
-    public static final DeferredBlock<ProcessControlBlock> LEVEL_TRANSMITTER = BLOCKS.registerBlock("process_transmitter", p -> new ProcessControlBlock(p, ProcessControlBlock.Kind.INSTRUMENT), steel());
-    public static final DeferredBlock<ProcessControlBlock> VALVE_ACTUATOR = BLOCKS.registerBlock("control_valve_actuator", p -> new ProcessControlBlock(p, ProcessControlBlock.Kind.ACTUATOR), steel());
     public static final DeferredBlock<CondenserWaterboxBlock> CONDENSER = BLOCKS.registerBlock("condenser_waterbox", CondenserWaterboxBlock::new, steel());
     public static final DeferredBlock<Block> CONDENSER_SHELL = BLOCKS.registerSimpleBlock("condenser_shell", steel());
     public static final DeferredBlock<Block> CONDENSER_TUBES = BLOCKS.registerSimpleBlock("condenser_tube_bundle", steel());
     public static final DeferredBlock<CondenserCoolingPortBlock> CONDENSER_INLET = BLOCKS.registerBlock("condenser_cooling_inlet", p -> new CondenserCoolingPortBlock(p, true), steel());
     public static final DeferredBlock<CondenserCoolingPortBlock> CONDENSER_OUTLET = BLOCKS.registerBlock("condenser_cooling_outlet", p -> new CondenserCoolingPortBlock(p, false), steel());
     public static final List<DeferredBlock<?>> PARTS = List.of(COOLING_TOWER, TOWER_SHELL, TOWER_BASIN, TOWER_FILL, TOWER_DISTRIBUTOR,
-        TOWER_HOT_PORT, TOWER_COLD_PORT, TOWER_MAKEUP_PORT, PID_CONTROLLER, PID_RACK, LEVEL_TRANSMITTER, VALVE_ACTUATOR,
+        TOWER_HOT_PORT, TOWER_COLD_PORT, TOWER_MAKEUP_PORT,
         CONDENSER, CONDENSER_SHELL, CONDENSER_TUBES, CONDENSER_INLET, CONDENSER_OUTLET);
     static { PARTS.forEach(ITEMS::registerSimpleBlockItem); }
     public static final Supplier<BlockEntityType<CoolingTowerBlockEntity>> TOWER_ENTITY = TYPES.register("natural_draft_cooling_tower",
         () -> BlockEntityType.Builder.of(CoolingTowerBlockEntity::new, COOLING_TOWER.get()).build(null));
     public static final Supplier<BlockEntityType<CoolingTowerPortBlockEntity>> TOWER_PORT_ENTITY = TYPES.register("cooling_tower_port",
         () -> BlockEntityType.Builder.of(CoolingTowerPortBlockEntity::new, TOWER_HOT_PORT.get(), TOWER_COLD_PORT.get(), TOWER_MAKEUP_PORT.get()).build(null));
-    public static final Supplier<BlockEntityType<ProcessControlBlockEntity>> CONTROL_ENTITY = TYPES.register("process_control",
-        () -> BlockEntityType.Builder.of(ProcessControlBlockEntity::new, PID_CONTROLLER.get(), LEVEL_TRANSMITTER.get(), VALVE_ACTUATOR.get()).build(null));
     public static final Supplier<BlockEntityType<CondenserWaterboxBlockEntity>> CONDENSER_ENTITY = TYPES.register("condenser_waterbox",
         () -> BlockEntityType.Builder.of(CondenserWaterboxBlockEntity::new, CONDENSER.get()).build(null));
     public static final Supplier<BlockEntityType<CondenserCoolingPortBlockEntity>> CONDENSER_PORT_ENTITY = TYPES.register("condenser_cooling_port",

@@ -226,11 +226,9 @@ BLOCKS = [
      'Extraction Column Product Storey', '抽出塔生成物出口段'),
     ('vitrification_melter', [box([2, 0, 4], [14, 13, 15]), box([3, 3, 3], [13, 12, 4], 'panel'), box([2, 13, 3], [5, 16, 6], 'brass'), box([11, 13, 3], [14, 16, 6], 'brass')], 'Joule-Heated Vitrification Melter', '電気式ガラス固化炉'),
     ('vitrification_electrode', [box([0, 0, 0], [16, 16, 16], 'refractory'), box([6, 0, 6], [10, 16, 10], 'dark')], 'Vitrification Melter Electrode', 'ガラス固化炉電極・耐火炉心'),
-    ('pid_controller', [box([3, 0, 4], [13, 16, 13]), box([3, 3, 3], [13, 15, 4], 'panel')], 'Analogue PID Controller', 'アナログPID調節器'),
-    ('pid_instrument_rack', [box([3, 0, 4], [13, 16, 13]), box([3, 1, 3], [13, 14, 4], 'panel')], 'PID Instrument Rack', 'PID計器ラック上段'),
 ]
 for name, elements, en, ja in BLOCKS:
-    block(name, elements, en, ja, name in ('condenser_waterbox', 'pulse_extraction_column', 'vitrification_melter', 'pid_instrument_rack'))
+    block(name, elements, en, ja, name in ('condenser_waterbox', 'pulse_extraction_column', 'vitrification_melter'))
 for name, en, ja in [('condenser_cooling_inlet', 'Condenser Cooling Water Inlet', '復水器循環水入口'), ('condenser_cooling_outlet', 'Condenser Cooling Water Outlet', '復水器循環水出口')]:
     block(name, [box([0, 0, 0], [16, 16, 16]), box([3, 3, -1], [13, 13, 1]), box([5, 5, -2], [11, 11, 0], 'brass')], en, ja, True)
 
@@ -258,38 +256,6 @@ write(A / 'blockstates/vitrification_refractory_shell.json', {'variants': {
     for p in range(8) for f, r in [('north', 0), ('east', 90), ('south', 180), ('west', 270)]}})
 write(A / 'models/item/vitrification_refractory_shell.json', {'parent': MODEL + 'melter_frame_3'})
 
-for name, en, ja in [('process_transmitter', 'Tank Level / Pressure Transmitter', '水位・圧力伝送器'),
-                     ('control_valve_actuator', 'Diaphragm Control Valve Actuator', 'ダイアフラム式調節弁アクチュエータ')]:
-    block(name, [], en, ja)
-    states = {}
-    for indicator in range(16):
-        if name == 'process_transmitter':
-            geometry = [box([3, 1, 9], [13, 15, 14]), box([4, 3, 8], [12, 13, 9], 'panel'),
-                        box([7, 3, 7.7], [9, 3.6 + indicator * .55, 8], 'water'), box([7, 6, 14], [9, 10, 16], 'brass')]
-        else:
-            geometry = cylinder(6, 10, 13) + [box([4, 0, 4], [6, 10, 6]), box([10, 0, 10], [12, 10, 12]),
-                box([7, 0, 7], [9, 10, 9], 'brass'), box([9, 2 + indicator/4, 7], [12, 3 + indicator/4, 9], 'red'), box([3, 0, 3], [13, 2, 13])]
-        model(name + '_' + str(indicator), geometry)
-        for facing, rotation in [('north', {'x': 90}), ('south', {'x': 270}), ('west', {'x': 90, 'y': 270}),
-                                 ('east', {'x': 90, 'y': 90}), ('up', {}), ('down', {'x': 180})]:
-            if name == 'process_transmitter': rotation = {'north': {}, 'south': {'y': 180}, 'west': {'y': 270}, 'east': {'y': 90}, 'up': {'x': 270}, 'down': {'x': 90}}[facing]
-            states[f'facing={facing},indicator={indicator}'] = {'model': MODEL + name + '_' + str(indicator), **rotation}
-    write(A / 'blockstates' / (name + '.json'), {'variants': states})
-    write(A / 'models/item' / (name + '.json'), {'parent': MODEL + name + '_0'})
-
-# The PID pointer shows the actual controller output on its lower dial.
-states = {}
-for indicator in range(16):
-    elements = BLOCKS[14][1].copy()
-    angle = (-135 + 270 * indicator/15) * math.pi/180
-    for dot in range(1, 5):
-        x, y = 8 + math.sin(angle)*dot*.65, 10 + math.cos(angle)*dot*.65
-        elements.append(box([x-.3, y-.3, 2.7], [x+.3, y+.3, 3], 'red'))
-    model('pid_' + str(indicator), elements)
-    for facing, rotation in [('north', {}), ('south', {'y': 180}), ('east', {'y': 90}), ('west', {'y': 270}), ('up', {'x': 270}), ('down', {'x': 90})]:
-        states[f'facing={facing},indicator={indicator}'] = {'model': MODEL + 'pid_' + str(indicator), **rotation}
-write(A / 'blockstates/pid_controller.json', {'variants': states})
-write(A / 'models/item/pid_controller.json', {'parent': MODEL + 'pid_0'})
 write(A / 'blockstates/extraction_column_outlet.json', {'variants': {f'tank={i}': {'model': MODEL + 'extraction_column_outlet'} for i in range(2, 6)}})
 # Storey items are drawn small enough for a slot; the ring around a placed storey draws nothing and drops nothing.
 for name in ('extraction_column_shell', 'extraction_pulse_plate', 'extraction_column_outlet'):
@@ -407,7 +373,6 @@ shaped('cooling_tower_basin', ['SSS', 'SWS', 'SSS'], {'S': 'cooling_tower_shell'
 shaped('cooling_tower_fill', ['IRI', 'R R', 'IRI'], {'I': 'minecraft:iron_bars', 'R': 'industrial_resin'}, 8)
 shaped('cooling_tower_distributor', [' P ', 'PBP', ' P '], {'P': 'create:fluid_pipe', 'B': 'create:brass_sheet'}, 4)
 shaped('natural_draft_cooling_tower', ['ETE', 'RCR', 'SWS'], {'E': 'create:electron_tube', 'T': 'create:fluid_tank', 'R': 'minecraft:redstone', 'C': 'create:brass_casing', 'S': 'stainless_steel_sheet', 'W': 'cooling_tower_basin'})
-shaped('pid_controller', ['ETE', 'RCR', 'SLS'], {'E': 'create:electron_tube', 'T': 'create:precision_mechanism', 'R': 'minecraft:redstone', 'C': 'create:brass_casing', 'S': 'stainless_steel_sheet', 'L': 'minecraft:lever'})
 shaped('vitrification_melter', ['CEC', 'SPS', 'SRS'], {'C': 'create:copper_sheet', 'E': 'create:electron_tube', 'S': 'stainless_steel_sheet', 'P': 'vitrification_electrode', 'R': 'minecraft:redstone'})
 shaped('pulse_extraction_column', ['SPS', 'ACA', 'SRS'], {'S': 'stainless_steel_sheet', 'P': 'create:mechanical_pump', 'A': 'create:shaft', 'C': {'tag': NS + 'machine_casings'}, 'R': 'minecraft:redstone'})
 shaped('condenser_shell', ['SSS', 'SPS', 'SSS'], {'S': 'stainless_steel_sheet', 'P': 'create:fluid_pipe'}, 8)
@@ -424,17 +389,14 @@ mechanical('extraction_column_shell', [' SSS ', 'SGTGS', ' SSS '], {'S': 'stainl
 mechanical('extraction_pulse_plate', [' SIS ', 'SPMPS', ' SIS '], {'S': 'stainless_steel_sheet', 'I': 'minecraft:iron_bars', 'P': 'create:fluid_pipe', 'M': 'create:mechanical_piston'})
 mechanical('extraction_column_outlet', [' SIS ', 'SPMPV', ' SIS '], {'S': 'stainless_steel_sheet', 'I': 'minecraft:iron_bars', 'P': 'create:fluid_pipe', 'M': 'create:mechanical_piston', 'V': 'create:fluid_valve'})
 shaped('vitrification_electrode', ['CCC', 'SBS', 'CCC'], {'C': 'create:copper_sheet', 'S': 'stainless_steel_sheet', 'B': 'minecraft:bricks'}, 4)
-shaped('pid_instrument_rack', ['SDS', 'EGE', 'SRS'], {'S': 'stainless_steel_sheet', 'D': 'create:display_board', 'E': 'create:electron_tube', 'G': 'industrial_glass', 'R': 'minecraft:redstone'})
 for name, dye in [('cooling_tower_hot_inlet', 'minecraft:red_dye'), ('cooling_tower_cold_outlet', 'minecraft:blue_dye'), ('cooling_tower_makeup_inlet', 'minecraft:light_blue_dye')]:
     shaped(name, [' D ', 'PBP', ' S '], {'D': dye, 'P': 'create:fluid_pipe', 'B': 'cooling_tower_basin', 'S': 'stainless_steel_sheet'}, 4)
-shaped('process_transmitter', [' G ', 'SCS', ' R '], {'G': 'industrial_glass', 'S': 'stainless_steel_sheet', 'C': 'minecraft:comparator', 'R': 'minecraft:redstone'})
-shaped('control_valve_actuator', ['RRR', 'SPS', ' A '], {'R': 'industrial_resin', 'S': 'stainless_steel_sheet', 'P': 'create:precision_mechanism', 'A': 'create:shaft'})
 shaped('vitrification_refractory_shell', ['SSS', 'SBS', 'SSS'], {'S': 'stainless_steel_sheet', 'B': 'minecraft:bricks'}, 8)
 
 for tag in ('minecraft/tags/block/mineable/pickaxe.json', 'create/tags/block/non_movable.json'):
     path = ROOT / 'src/main/resources/data' / tag
     data = json.loads(path.read_text())
-    for name in [r[0] for r in BLOCKS] + ['process_transmitter', 'control_valve_actuator', 'vitrification_refractory_shell',
+    for name in [r[0] for r in BLOCKS] + ['vitrification_refractory_shell',
                  'empty_waste_canister', 'vitrified_waste_canister', 'cooling_tower_hot_inlet', 'cooling_tower_cold_outlet', 'cooling_tower_makeup_inlet', 'condenser_cooling_inlet', 'condenser_cooling_outlet']:
         if NS + name not in data['values']: data['values'].append(NS + name)
     write(path, data)
@@ -455,10 +417,6 @@ STRINGS = {
     'tower.water': ('Hot / cold / makeup: %s / %s / %s mB', '温水／冷水／補給水：%s／%s／%s mB'), 'structure_at': ('Check structure at %s', '構造確認箇所：%s'),
     'condenser.state': ('Condenser formed: %s | turbine connected: %s', '復水器形成：%s｜タービン接続：%s'),
     'condenser.water': ('Cooling water inlet / outlet: %s / %s mB', '冷却水入口／出口：%s／%s mB'),
-    'control.state': ('Process instrument: %s', 'プロセス計器：%s'), 'control.reading': ('Measured: %s %s | output: %s%%', '測定値：%s %s｜出力：%s%%'),
-    'control.tuning': ('SP: %s%% | P: %s | Ti: %s s | Td: %s s', '設定：%s%%｜P：%s｜Ti：%s秒｜Td：%s秒'),
-    'control.action': ('Reverse: %s | automatic: %s', '逆作用：%s｜自動：%s'),
-    'control.settings': ('SP %s%% / P %s / Ti %s / Td %s / reverse %s / auto %s', '設定%s%%／P %s／Ti %s／Td %s／逆作用%s／自動%s'),
     'fuel_cycle.state': ('Fuel cycle: %s', '燃料サイクル：%s'), 'fuel_cycle.process': ('Progress: %s ticks | %s °C | %s kW', '進捗：%s tick｜%s ℃｜%s kW'),
     'fuel_cycle.inputs': ('Feed / solvent: %s / %s mB', '原料／溶媒：%s／%s mB'),
     'fuel_cycle.outputs': ('U / Pu / HLW / solvent: %s / %s / %s / %s mB | %s items', 'U／Pu／廃液／溶媒：%s／%s／%s／%s mB｜製品%s個'),
@@ -468,9 +426,8 @@ STATUSES = {
     'validating': ('Validating the full tower', '塔全体を検証中'), 'structure': ('Incomplete structure', '構造未完成'), 'unloaded': ('Load every structure chunk', '構造内のチャンク未読込'),
     'idle': ('Ready', '待機中'), 'feed': ('Supply process feed', '原料を供給してください'), 'output': ('Clear the product outlet', '生成物出口が満杯です'),
     'ambient': ('Ambient wet bulb is too warm', '外気湿球温度が高すぎます'), 'makeup': ('Cooling; supply evaporation makeup', '冷却中・蒸発分の補給水が必要'),
-    'cooling': ('Cooling by natural draft', '自然通風で冷却中'), 'signal': ('Waiting for a measured signal', '測定信号を待機中'),
-    'automatic': ('PID automatic', 'PID自動制御中'), 'manual': ('Manual output', '手動出力'), 'actuator': ('Valve actuator connected', '弁アクチュエータ接続済み'),
-    'measuring': ('Measuring the attached vessel', '取付先を測定中'), 'power': ('Supply electric power', '電力を供給してください'), 'heating': ('Heating the refractory vessel', '耐火炉を昇温中'),
+    'cooling': ('Cooling by natural draft', '自然通風で冷却中'),
+    'power': ('Supply electric power', '電力を供給してください'), 'heating': ('Heating the refractory vessel', '耐火炉を昇温中'),
     'speed': ('Supply at least 32 RPM', '32 RPM以上の回転が必要'), 'extracting': ('Pulsing and partitioning U/Pu', '脈動抽出・U/Pu分離中'), 'vitrifying': ('Melting and casting waste glass', '廃液をガラス固化中'),
     'coolant_warm': ('Cooling water must be below 28 °C', '循環水を28 ℃未満に冷却してください'), 'turbine': ('Connect the waterbox to an LP turbine casing', '水箱を低圧タービン外殻へ隣接させてください'),
 }
@@ -481,8 +438,6 @@ for key, en, ja in [('fusion_service', 'Exchanging a fusion component', '核融�
 EN['fusion_reactor.create_refinery_n_reactors.status.divertor'], JA['fusion_reactor.create_refinery_n_reactors.status.divertor'] = 'Replace the divertor cassette', 'ダイバータカセットを交換してください'
 EN['turbine.create_refinery_n_reactors.condenser'], JA['turbine.create_refinery_n_reactors.condenser'] = 'Condenser heat buffer full; circulate cooling water', '復水器蓄熱上限・冷却水を循環させてください'
 METRICS = {
-    'control_measurement': ('Process measurement', 'プロセス測定値'), 'control_output': ('Controller output (%)', '調節器出力（%）'), 'control_setpoint': ('Controller setpoint (%)', '調節器設定値（%）'),
-    'control_kp': ('PID proportional gain', 'PID比例ゲイン'), 'control_ti': ('PID integral time (s)', 'PID積分時間（秒）'), 'control_td': ('PID derivative time (s)', 'PID微分時間（秒）'),
     'cooling_power': ('Rejected heat (MW)', '放熱量（MW）'), 'cooling_ambient': ('Ambient temperature (°C)', '外気温（℃）'), 'cooling_wetbulb': ('Wet-bulb temperature (°C)', '湿球温度（℃）'),
     'cooling_evaporated': ('Evaporated water (mB)', '蒸発水量（mB）'), 'condenser_heat': ('Stored condenser heat (MJ)', '復水器蓄熱（MJ）'), 'fusion_divertor_life': ('Divertor remaining life', 'ダイバータ残寿命'),
 }
@@ -506,14 +461,6 @@ CAPTIONS = {
         'loop': ('Pump tower cold water into the left-side inlet and drain warmed water at the right-side outlet back to the tower. Use parallel pumps and pressure mains for station flow.', '塔の冷水を左側入口へ送り、右側出口の温水を塔へ戻します。発電所の大流量には並列ポンプと超高圧主管を使います。'),
         'heat': ('Supply cooling water below 28 °C and collect 30 °C condensate from the LP stage.', '冷却水は28 °C未満で供給します。低圧段から30 °Cの復水を回収します。'),
         'stop': ('A stopped coolant loop eventually stops steam processing. Restore coolant flow to resume.', '循環が止まると、やがて蒸気処理も止まります。冷却水の流れを戻すと再開します。'),
-    },
-    'process_pid': {
-        'title': ('Building automatic level and pressure loops', '水位と圧力の自動制御を組む'),
-        'sensor': ('Attach the transmitter to a tank. Click to select level or pressure; Shift-click cycles the pressure span: 10, 50, 100, 250 bar.', '伝送器をタンクに取り付けます。クリックで水位・圧力を切替。Shiftクリックで圧力範囲10・50・100・250 barを切り替えます。'),
-        'rack': ('Stack the instrument rack above the PID controller, facing the same way. Standard Display Links carry the measured percentage to this rack.', 'PID調節器の上に同じ向きの計器ラックを重ね、標準Display Linkで伝送器の測定信号を接続します。'),
-        'knobs': ('Upper left / middle / right: setpoint, P, Ti. Lower: Td, reverse action, auto/manual. Click increases, Shift-click decreases.', '上段左から設定値・P・Ti、下段はTd・逆作用・自動/手動。クリックで増、Shiftクリックで減です。'),
-        'valve': ('Mount the actuator on the flow regulator pointer face. Its 0–15 redstone input opens the valve from zero to 262,144 mB/t.', '流量調節器の指針面にアクチュエータを取り付け、0～15のレッドストーン信号で0～262,144 mB/tを調節します。'),
-        'loops': ('Use separate controllers for level and pressure. Loss of signal closes the valve.', '水位と圧力には別々の調節器を使います。信号が切れると弁は閉じます。'),
     },
     'fuel_cycle': {
         'title': ('Closing the nuclear fuel cycle', '再処理・MOX・ガラス固化で燃料サイクルを閉じる'),
@@ -572,17 +519,6 @@ for y in range(36):
             role = tower_role(x, y, z)
             if role: tower.block(x+13, y+1, z+13, NS+role)
 tower.save('natural_draft_tower')
-
-control = ponder.Structure(11, 8)
-for y in range(1, 4): control.block(2, y, 3, 'create:fluid_tank')
-control.block(2, 2, 2, NS+'process_transmitter', facing='north', indicator='8')
-control.block(6, 1, 3, NS+'pid_controller', facing='north', indicator='8')
-control.block(6, 2, 3, NS+'pid_instrument_rack', facing='north')
-control.block(8, 1, 3, NS+'flow_regulator', axis='z')
-control.block(8, 2, 3, NS+'control_valve_actuator', facing='up', indicator='8')
-control.pipe(8, 1, 2, 'north', 'south');control.pump(8, 1, 1, 'south')
-control.block(2, 2, 1, 'create:display_link', facing='north', powered='false')
-control.save('process_pid')
 
 cycle = ponder.Structure(19, 15)
 cycle.block(4, 1, 2, NS+'pulse_extraction_column', facing='north')

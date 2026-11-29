@@ -1338,7 +1338,7 @@
   "create_refinery_n_reactors.ponder.shared.rolled_thick_steel_plate.line": "搬入口の下でバーナーを燃やし、2〜3段の短いラインで通すと板になります。4〜5段だと同じ鋼がH形鋼になります。",
   "create_refinery_n_reactors.ponder.shared.rolled_thick_steel_plate.speed": "各段は前段より約3分の1速く回します。鋼の回転数の許容差は±10%です。",
   "create_refinery_n_reactors.ponder.shared.rolled_thick_steel_plate.output": "搬出口から極厚鋼板が3枚出ます。",
-  "create_refinery_n_reactors.ponder.shared.rolled_thick_steel_plate.use": "極厚鋼板は圧力タンクや原子炉の上蓋(1回で8個)の材料になります。",
+  "create_refinery_n_reactors.ponder.shared.rolled_thick_steel_plate.use": "極厚鋼板は原子炉の上蓋(1回で8個)の材料になります。",
   "create_refinery_n_reactors.ponder.rolled_thick_steel_plate.header": "極厚鋼板の圧延",
   "create_refinery_n_reactors.ponder.shared.rolled_stainless_clad_plate.title": "ステンレスクラッド鋼板の圧延",
   "create_refinery_n_reactors.ponder.shared.rolled_stainless_clad_plate.feed": "極厚鋼板を上から入れます。ステンレス板1枚は、下流を向いて搬入口の右側面から入れます。",

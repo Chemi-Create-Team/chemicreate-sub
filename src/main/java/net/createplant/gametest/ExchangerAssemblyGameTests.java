@@ -124,7 +124,7 @@ public class ExchangerAssemblyGameTests {
             && pressing.getResultItem(level.registryAccess()).is(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.createplant.CreatePlant.location("iron_pipe"))),
             "Create's press turns an iron sheet into an iron pipe");
         var pipe=new net.minecraft.world.item.ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.createplant.CreatePlant.location("iron_pipe")));
-        for (var tank:new net.minecraft.world.item.ItemStack[]{com.simibubi.create.AllBlocks.FLUID_TANK.asStack(),new net.minecraft.world.item.ItemStack(net.createplant.registry.CETransport.PRESSURE_TANK.get())}) {
+        for (var tank:new net.minecraft.world.item.ItemStack[]{com.simibubi.create.AllBlocks.FLUID_TANK.asStack()}) {
             var input=net.minecraft.world.item.crafting.CraftingInput.of(3,3,java.util.List.of(tank,pipe,pipe,pipe,pipe,
                 net.minecraft.world.item.ItemStack.EMPTY,net.minecraft.world.item.ItemStack.EMPTY,net.minecraft.world.item.ItemStack.EMPTY,net.minecraft.world.item.ItemStack.EMPTY));
             var result=manager.getRecipeFor(net.minecraft.world.item.crafting.RecipeType.CRAFTING,input,level).map(r->r.value().assemble(input,level.registryAccess()));

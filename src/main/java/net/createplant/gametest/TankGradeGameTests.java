@@ -35,7 +35,7 @@ public final class TankGradeGameTests {
 
     @GameTest(template="test_fractionation")
     public static void everyStorageTankTakesAnUnratedFluidAndNamesTheHazard(GameTestHelper h) {
-        for(var block:List.of(AllBlocks.FLUID_TANK.get(),CETransport.HORIZONTAL_FLUID_TANK.get(),CETransport.GAS_RECEIVER.get(),CETransport.GAS_TANK_CONTAINER.get(),CETransport.PRESSURE_TANK.get(),CETransport.CRYOGENIC_TANK.get())) {
+        for(var block:List.of(AllBlocks.FLUID_TANK.get(),CETransport.HORIZONTAL_FLUID_TANK.get(),CETransport.GAS_RECEIVER.get(),CETransport.GAS_TANK_CONTAINER.get(),CETransport.CRYOGENIC_TANK.get())) {
             var be=tank(h,block);var inventory=be.getTankInventory();
             // A gas-only tank holds no liquid at all, so it is worn by a corrosive gas instead.
             var acid=TankGrade.of(be)==TankGrade.GAS ? new FluidStack(CEChlorAlkali.CHLORINE.get(),1000) : new FluidStack(CEFluids.NITRIC_ACID.get(),1000);var hot=FluidState.with(FluidForm.HOT_NITRIC_OXIDE_MIXTURE.stack(1000),16,4);
@@ -44,42 +44,8 @@ public final class TankGradeGameTests {
             h.assertTrue(!TankGrade.of(be).accepts(hot) && inventory.fill(hot,EXECUTE)==1000,"A tank still takes a very hot gas, which wears it: "+block);
             inventory.setFluid(FluidStack.EMPTY);
         }
-        var stainless=tank(h,CETransport.STAINLESS_STEEL_TANK.get());
-        h.assertTrue(stainless.getTankInventory().fill(new FluidStack(CEFluids.NITRIC_ACID.get(),1000),EXECUTE)==1000,"Stainless accepts acid");
-        stainless.getTankInventory().setFluid(FluidStack.EMPTY);
+        h.assertTrue(TankGrade.STAINLESS.accepts(new FluidStack(CEFluids.NITRIC_ACID.get(),1000)),"Stainless accepts acid");
         h.assertTrue(!TankGrade.STAINLESS.accepts(new FluidStack(CESharedChemicals.HYDROGEN_FLUORIDE.get(),1000)),"Stainless is not rated for hydrogen fluoride");
-        h.succeed();
-    }
-
-    @GameTest(template="test_fractionation")
-    public static void stainlessTankTakesRatedSolutionByPipeAndSurvivalBucket(GameTestHelper h) {
-        var tank=tank(h,CETransport.STAINLESS_STEEL_TANK.get());
-        var at=h.absolutePos(AT);
-        var pipe=h.getLevel().getCapability(Capabilities.FluidHandler.BLOCK,at,Direction.WEST);
-        var brine=new FluidStack(CEChlorAlkali.BRINE.get(),1000);
-        var alkali=new FluidStack(CEChlorAlkali.CAUSTIC_SODA.get(),1000);
-        h.assertTrue(TankGrade.STAINLESS.accepts(brine) && TankGrade.STAINLESS.accepts(alkali) && pipe.fill(brine,EXECUTE)==1000,
-            "Brine is accepted through the normal pipe connection");
-        var player=h.makeMockPlayer(GameType.SURVIVAL);
-        var bucket=net.createplant.item.StainlessBuckets.filled(alkali);
-        player.setItemInHand(InteractionHand.MAIN_HAND,bucket);
-        h.useBlock(AT,player);
-        h.assertTrue(player.getItemInHand(InteractionHand.MAIN_HAND).is(CEWorldFluids.STAINLESS_BUCKET.get()),"A survival bucket can be emptied into the stainless tank");
-        var contents=net.createplant.mixture.MixtureHelper.components(tank.getTankInventory().getFluid());
-        h.assertTrue(contents.size()==2 && contents.stream().anyMatch(stack->stack.is(brine.getFluid()) && stack.getAmount()==1000)
-            && contents.stream().anyMatch(stack->stack.is(alkali.getFluid()) && stack.getAmount()==1000),"The tank retains both full charges");
-        int tested=0;
-        for (var fluid:net.minecraft.core.registries.BuiltInRegistries.FLUID) {
-            if (fluid instanceof net.minecraft.world.level.material.FlowingFluid flowing && flowing.getSource()!=fluid) continue;
-            var info=net.createplant.chemistry.FluidChemicalRegistry.base(fluid);
-            var solution=new FluidStack(fluid,1000);
-            if (info==null || !info.aqueous() || !TankGrade.STAINLESS.accepts(solution)) continue;
-            tank.getTankInventory().setFluid(new FluidStack(Fluids.WATER,1000));
-            h.assertTrue(pipe.fill(solution,EXECUTE)==1000 && tank.getTankInventory().getFluidAmount()==2000,
-                "A rated aqueous solution fits alongside water: "+solution);
-            tested++;
-        }
-        h.assertTrue(tested>0,"The registered catalogue includes tested aqueous solutions");
         h.succeed();
     }
 
@@ -95,43 +61,9 @@ public final class TankGradeGameTests {
     }
 
     @GameTest(template="test_fractionation")
-    public static void stainlessTankScoopsWithTheCorrectBucket(GameTestHelper h) {
-        var tank = tank(h, CETransport.STAINLESS_STEEL_TANK.get());
-        var sulfate = new FluidStack(CEMetals.ZIRCONIUM_SULFATE_SOLUTION.get(), 1500);
-        var port = h.getLevel().getCapability(Capabilities.FluidHandler.BLOCK, h.absolutePos(AT), Direction.WEST);
-        h.assertTrue(TankGrade.STAINLESS.accepts(sulfate) && port.fill(sulfate, EXECUTE) == 1500,
-            "The stainless tank is rated to store and pipe in zirconium sulfate solution");
-        var player = h.makeMockPlayer(GameType.SURVIVAL);
-        var hand = InteractionHand.MAIN_HAND;
-        player.setItemInHand(hand, CEWorldFluids.STAINLESS_BUCKET.toStack());
-        h.useBlock(AT, player);
-        var sampleBucket = player.getItemInHand(hand);
-        var filled = net.neoforged.neoforge.fluids.FluidUtil.getFluidHandler(sampleBucket).orElseThrow();
-        h.assertTrue(net.createplant.item.StainlessBuckets.marked(sampleBucket) && filled.drain(1000, EXECUTE).is(sulfate.getFluid())
-            && filled.getContainer().is(CEWorldFluids.STAINLESS_BUCKET.get())
-            && tank.getTankInventory().getFluidAmount() == 500, "A stainless bucket takes 1000 mB and keeps the stainless shell");
-        player.setItemInHand(hand, CEWorldFluids.STAINLESS_BUCKET.toStack());
-        h.useBlock(AT, player);
-        h.assertTrue(player.getItemInHand(hand).is(CEWorldFluids.STAINLESS_BUCKET.get())
-            && tank.getTankInventory().getFluidAmount() == 500, "A partial bucketful stays in the tank");
-
-        var compatible = new FluidStack(CEChlorAlkali.CAUSTIC_SODA.get(), 1000);
-        tank.getTankInventory().setFluid(compatible.copy());
-        player.setItemInHand(hand, new ItemStack(CEWorldFluids.STAINLESS_BUCKET.get(), 2));
-        h.useBlock(AT, player);
-        var sample = player.getInventory().items.stream().filter(net.createplant.item.StainlessBuckets::marked).findFirst().orElse(ItemStack.EMPTY);
-        var sampledFluid = net.neoforged.neoforge.fluids.FluidUtil.getFluidContained(sample).orElse(FluidStack.EMPTY);
-        h.assertTrue(player.getItemInHand(hand).is(CEWorldFluids.STAINLESS_BUCKET.get()) && player.getItemInHand(hand).getCount() == 1
-            && sampledFluid.getFluid().isSame(compatible.getFluid()) && sampledFluid.getAmount() == 1000 && tank.getTankInventory().isEmpty(),
-            "A rated liquid fills one of the stacked stainless buckets: held " + player.getItemInHand(hand)
-                + ", sample " + sampledFluid + ", tank " + tank.getTankInventory().getFluid());
-        h.succeed();
-    }
-
-    @GameTest(template="test_fractionation")
     public static void allLiquidStorageTakesGasButIsRatedAgainstIt(GameTestHelper h) {
         var gas = new FluidStack(CEFluids.HYDROGEN_GAS.get(), 1000);
-        for (var block : List.of(AllBlocks.FLUID_TANK.get(), CETransport.HORIZONTAL_FLUID_TANK.get(), CETransport.PRESSURE_TANK.get(), CETransport.STAINLESS_STEEL_TANK.get(), CETransport.CRYOGENIC_TANK.get())) {
+        for (var block : List.of(AllBlocks.FLUID_TANK.get(), CETransport.HORIZONTAL_FLUID_TANK.get(), CETransport.CRYOGENIC_TANK.get())) {
             var be = tank(h, block);
             var port = h.getLevel().getCapability(Capabilities.FluidHandler.BLOCK, h.absolutePos(AT), Direction.UP);
             h.assertTrue(port.fill(gas, SIMULATE) == 1000 && port.fill(gas, EXECUTE) == 1000 && TankGrade.of(be).incompatibility(gas).equals("gas"),
@@ -170,7 +102,7 @@ public final class TankGradeGameTests {
     @GameTest(template="test_fractionation")
     public static void jeiBareMixtureSamplesAreRefusedWithoutBreakingFluidRecipes(GameTestHelper h) {
         var sample = new FluidStack(CEMixtures.CHEMICAL_MIXTURE.get(), 1000);
-        for (var block : List.of(AllBlocks.FLUID_TANK.get(), AllBlocks.CREATIVE_FLUID_TANK.get(), CETransport.STAINLESS_STEEL_TANK.get())) {
+        for (var block : List.of(AllBlocks.FLUID_TANK.get(), AllBlocks.CREATIVE_FLUID_TANK.get())) {
             var be = tank(h, block);var port = h.getLevel().getCapability(Capabilities.FluidHandler.BLOCK, h.absolutePos(AT), Direction.UP);
             h.assertTrue(!port.isFluidValid(0, sample) && port.fill(sample, SIMULATE) == 0 && port.fill(sample, EXECUTE) == 0 && be.getTankInventory().isEmpty(), "Component-free JEI samples cannot mutate storage or throw");
         }
@@ -220,14 +152,14 @@ public final class TankGradeGameTests {
 
     @GameTest(template="test_fractionation")
     public static void anUnratedFluidCracksATankUntilItBurstsAndDrainingLetsItRecover(GameTestHelper h) {
-        var be=tank(h,CETransport.PRESSURE_TANK.get());
+        var be=tank(h,AllBlocks.FLUID_TANK.get());
         // Create attaches behaviours when the block entity first ticks.
         h.runAfterDelay(2,()->{
             var wear=com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour.get(be,net.createplant.transport.ContainmentWear.TYPE);
             var hot=FluidState.with(FluidForm.HOT_NITRIC_OXIDE_MIXTURE.stack(1000),16,4);
-            h.assertTrue(be.getTankInventory().fill(hot,EXECUTE)==1000,"The pressure tank takes the very hot gas");
+            h.assertTrue(be.getTankInventory().fill(hot,EXECUTE)==1000,"The tank takes the very hot gas");
             for(int i=0;i<600;i++)wear.tick();
-            h.assertTrue(wear.wear()==600 && wear.reason().equals("gas") && net.createplant.transport.ContainmentWear.warning(be)!=null && h.getBlockState(AT).is(CETransport.PRESSURE_TANK.get()),
+            h.assertTrue(wear.wear()==600 && wear.reason().equals("gas") && net.createplant.transport.ContainmentWear.warning(be)!=null && h.getBlockState(AT).is(AllBlocks.FLUID_TANK.get()),
                 "Half a minute of wear leaves a cracked tank with a warning: "+wear.wear()+" "+wear.reason());
             be.getTankInventory().setFluid(FluidStack.EMPTY);
             for(int i=0;i<300;i++)wear.tick();

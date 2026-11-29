@@ -160,7 +160,7 @@ public final class SulfurCyclePlaytestWorld {
         // Unabsorbed gas leaves a straight side of the top storey.
         line(level, TOP.north(2), Direction.NORTH, Direction.SOUTH);
         pump(level, TOP.north(3), Direction.NORTH, Direction.UP, Direction.NORTH);
-        put(level, OFF_GAS, CETransport.STAINLESS_STEEL_TANK.get().defaultBlockState());
+        put(level, OFF_GAS, com.simibubi.create.AllBlocks.FLUID_TANK.get().defaultBlockState());
 
         // Sulfurous acid from the tower's underside to the cell's input below it.
         BlockPos under = TOWER.below();
@@ -180,7 +180,7 @@ public final class SulfurCyclePlaytestWorld {
         put(level, HYDROGEN, CETransport.GAS_RECEIVER.get().defaultBlockState().setValue(PulsationTubeBlock.AXIS, Direction.Axis.X));
         line(level, CELL.south(), Direction.NORTH, Direction.SOUTH);
         pump(level, CELL.south(2), Direction.SOUTH, Direction.UP, Direction.SOUTH);
-        put(level, ACID, CETransport.STAINLESS_STEEL_TANK.get().defaultBlockState());
+        put(level, ACID, com.simibubi.create.AllBlocks.FLUID_TANK.get().defaultBlockState());
 
         // A creative motor turns the alternator; four stators around the rotor.
         motor(level, BRUSH.west(), Direction.EAST);

@@ -2,12 +2,9 @@ package net.createplant.gametest;
 
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.content.fluids.tank.FluidTankBlockEntity;
-import com.simibubi.create.content.redstone.displayLink.DisplayLinkBlock;
-import com.simibubi.create.content.redstone.displayLink.DisplayLinkBlockEntity;
 import net.createplant.CreatePlant;
 import net.createplant.block.*;
 import net.createplant.block.entity.*;
-import net.createplant.compat.display.MachineReadings;
 import net.createplant.registry.*;
 import net.createplant.thermal.*;
 import net.minecraft.core.BlockPos;
@@ -30,18 +27,6 @@ public final class PowerPlantGameTests {
         h.assertTrue(Double.isFinite(a) && Math.abs(a-b) <= Math.max(.001, Math.abs(b)*1e-8), message + ": " + a + " / " + b);
     }
     public static FluidStack water(int amount, double kelvin) { return FluidThermal.at(new FluidStack(Fluids.WATER, amount), kelvin); }
-    @GameTest(template = "test_empty")
-    public static void actuatedValveRetainsItsSharedTickBudgetAfterReload(GameTestHelper h) {
-        BlockPos pos = new BlockPos(2, 2, 2);
-        h.setBlock(pos, CEHeating.REGULATOR.get().defaultBlockState().setValue(BlockStateProperties.AXIS, Direction.Axis.Z));
-        h.setBlock(pos.above(), CEPlantSystems.VALVE_ACTUATOR.get().defaultBlockState().setValue(ProcessControlBlock.FACING, Direction.UP));
-        h.setBlock(pos.above().east(), Blocks.REDSTONE_BLOCK);
-        ((ProcessControlBlockEntity)h.getBlockEntity(pos.above())).tick();
-        var valve = (FlowRegulatorBlockEntity)h.getBlockEntity(pos);valve.consume(100_000);
-        int remaining = valve.remaining();var saved = valve.saveWithoutMetadata(h.getLevel().registryAccess());
-        valve.loadWithComponents(saved, h.getLevel().registryAccess());
-        h.assertTrue(remaining == 162_144 && valve.remaining() == remaining, "A reload does not reset the high-flow valve's shared same-tick quota");h.succeed();
-    }
     @GameTest(template = "test_power_plant", timeoutTicks = 300)
     public static void compactTowerConvertsWarmWaterAndPreservesItsInventory(GameTestHelper h) {
         BlockPos centre = h.absolutePos(new BlockPos(20, 1, 20)), control = centre.offset(0, 1, -CoolingTowerStructure.RADIUS);
@@ -69,37 +54,6 @@ h.assertTrue(tower.formed(), "The compact 25 x 25 x 36 tower forms");
         for (int i = 0; i < 200 && !tower.formed(); i++) tower.validateSlice();
         h.getLevel().setBlock(centre.offset(0, CoolingTowerStructure.HEIGHT - 1, 8), Blocks.AIR.defaultBlockState(), 3);
         tower.structureChanged();h.assertTrue(!tower.formed(), "Removing the tower rim stops cooling immediately");h.succeed();
-    }
-
-    @GameTest(template = "test_fractionation", timeoutTicks = 140)
-    public static void levelLinkDrivesAValveAndSignalLossClosesIt(GameTestHelper h) {
-        BlockPos tankPos = new BlockPos(3, 2, 3), sensorPos = tankPos.north(), pidPos = new BlockPos(8, 2, 3), valvePos = new BlockPos(10, 2, 3);
-        h.setBlock(tankPos, AllBlocks.FLUID_TANK.get());
-        h.setBlock(sensorPos, CEPlantSystems.LEVEL_TRANSMITTER.get().defaultBlockState().setValue(ProcessControlBlock.FACING, Direction.NORTH));
-        h.setBlock(pidPos, CEPlantSystems.PID_CONTROLLER.get());h.setBlock(pidPos.above(), CEPlantSystems.PID_RACK.get());
-        h.setBlock(valvePos, CEHeating.REGULATOR.get().defaultBlockState().setValue(BlockStateProperties.AXIS, Direction.Axis.Z));
-        h.setBlock(valvePos.above(), CEPlantSystems.VALVE_ACTUATOR.get().defaultBlockState().setValue(ProcessControlBlock.FACING, Direction.UP));
-        h.setBlock(valvePos.above().east(), Blocks.REDSTONE_BLOCK);
-        h.runAfterDelay(10, () -> {
-            var tank = ((FluidTankBlockEntity)h.getBlockEntity(tankPos)).getControllerBE();tank.getTankInventory().fill(water(2000, 293.15), EXECUTE);
-            var sensor = (ProcessControlBlockEntity)h.getBlockEntity(sensorPos);sensor.sample();
-            h.assertTrue(sensor.valid() && sensor.normalized() > 0 && sensor.normalized() < 50, "The transmitter samples the actual Create tank inventory");
-            h.setBlock(sensorPos.north(), AllBlocks.DISPLAY_LINK.getDefaultState().setValue(DisplayLinkBlock.FACING, Direction.NORTH));
-            var link = (DisplayLinkBlockEntity)h.getBlockEntity(sensorPos.north());link.activeSource = CEDisplays.MACHINE.get();link.activeTarget = CEDisplays.PID.get();
-            link.getSourceConfig().putInt("Metric", MachineReadings.KEYS.indexOf("control_measurement"));link.target(h.absolutePos(pidPos));link.updateGatheredData();
-        });
-        h.runAfterDelay(20, () -> {
-            var pid = (ProcessControlBlockEntity)h.getBlockEntity(pidPos);
-            h.assertTrue(pid.valid() && pid.output() > 0, "The standard Display Link delivers a live measurement to the two-block PID rack");
-            var valve = (FlowRegulatorBlockEntity)h.getBlockEntity(valvePos);
-            h.assertTrue(valve.effectiveLimit() == ProcessControlBlockEntity.ACTUATED_FLOW, "A signal of 15 fully opens the actual regulated flow quota");
-            h.setBlock(sensorPos.north(), Blocks.AIR);h.setBlock(valvePos.above().east(), Blocks.AIR);
-        });
-        h.runAfterDelay(80, () -> {
-            var pid = (ProcessControlBlockEntity)h.getBlockEntity(pidPos);
-            h.assertTrue(!pid.valid() && pid.output() == 0, "Lost measured signals close the controller output");
-            h.assertTrue(((FlowRegulatorBlockEntity)h.getBlockEntity(valvePos)).effectiveLimit() == 0, "Signal loss physically closes the actuator valve");h.succeed();
-        });
     }
 
     @GameTest(template = "test_fractionation")

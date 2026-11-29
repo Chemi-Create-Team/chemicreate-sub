@@ -63,7 +63,7 @@ def main():
     data['values'] = list(dict.fromkeys(data['values'] + [NS + name + '_pump' for name in MATERIALS]))
     write(pickaxe, data)
     scene = Structure(7, 5)
-    for x in (1, 5): scene.block(x, 1, 3, NS + 'pressure_tank', bottom='true', top='true', shape='plain')
+    for x in (1, 5): scene.block(x, 1, 3, 'create:fluid_tank', bottom='true', top='true', shape='plain')
     for x in (2, 4): scene.block(x, 1, 3, NS + 'stainless_steel_pipe', east='true', west='true', north='false', south='false', up='false', down='false', waterlogged='false')
     scene.block(3, 1, 3, NS + 'stainless_steel_pump', facing='east', waterlogged='false')
     scene.block(3, 1, 4, 'create:cogwheel', axis='x', waterlogged='false')

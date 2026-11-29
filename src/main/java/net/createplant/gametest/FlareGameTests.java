@@ -56,7 +56,7 @@ public class FlareGameTests {
     }
     private static FluidStack hydrogen(int amount) { return FluidThermal.at(new FluidStack(CEFluids.HYDROGEN_GAS.get(),amount),293.15); }
     private static GradeFluidTank tank(GameTestHelper h,BlockPos pos) {
-        h.getLevel().setBlock(pos,CETransport.PRESSURE_TANK.get().defaultBlockState(),3);
+        h.getLevel().setBlock(pos,com.simibubi.create.AllBlocks.FLUID_TANK.get().defaultBlockState(),3);
         return (GradeFluidTank)((FluidTankBlockEntity)h.getLevel().getBlockEntity(pos)).getTankInventory();
     }
     private static FlareTipBlockEntity flare(GameTestHelper h,BlockPos pos,boolean lit) {

@@ -298,7 +298,7 @@ public final class BatteryPlaytestWorld {
         plant.put(CELL.west(5), CETransport.GAS_RECEIVER.get().defaultBlockState().setValue(PulsationTubeBlock.AXIS, Direction.Axis.X));
         straight(CELL, Direction.WEST, CELL.west(4));
         straight(CELL, Direction.SOUTH, CELL.south(4));
-        plant.put(ACID, CETransport.STAINLESS_STEEL_TANK.get().defaultBlockState());
+        plant.put(ACID, com.simibubi.create.AllBlocks.FLUID_TANK.get().defaultBlockState());
         plant.sign(T.west(3).north(3), "吸収塔（亜硫酸）");
         plant.sign(CELL.east(3), "電解セル→硫酸");
         plant.sign(CELL.west(5).south(2), "水素");
@@ -332,7 +332,7 @@ public final class BatteryPlaytestWorld {
         vessel(level, a1, BlazeBurnerBlock.HeatLevel.KINDLED);
         intake(level, a1.west(), Direction.EAST, List.of(stack("bauxite", 64)));
         var feed = mid(a1, Direction.WEST).west(6);
-        plant.put(feed, CETransport.STAINLESS_STEEL_TANK.get().defaultBlockState());
+        plant.put(feed, com.simibubi.create.AllBlocks.FLUID_TANK.get().defaultBlockState());
         straight(feed, Direction.EAST, mid(a1, Direction.WEST).west());
         LATER.add(new Object[] {"バイヤー法の苛性ソーダ", (Part) l -> {
             var port = l.getCapability(Capabilities.FluidHandler.BLOCK, feed, Direction.EAST);

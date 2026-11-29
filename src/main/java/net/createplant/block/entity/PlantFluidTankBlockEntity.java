@@ -29,7 +29,7 @@ public class PlantFluidTankBlockEntity extends FluidTankBlockEntity {
 
     }
     public static void registerCapabilities(RegisterCapabilitiesEvent event) {
-        PulsationTubeBlockEntity.registerCapabilities(event);register(event,CETransport.PRESSURE_TANK_ENTITY.get());register(event,CETransport.STAINLESS_STEEL_TANK_ENTITY.get());register(event,CETransport.CRYOGENIC_TANK_ENTITY.get());AmmoniaSeparatorBlockEntity.register(event);ReactionTowerBlockEntity.register(event);LiddedVesselBlockEntity.register(event);
+        PulsationTubeBlockEntity.registerCapabilities(event);register(event,CETransport.CRYOGENIC_TANK_ENTITY.get());AmmoniaSeparatorBlockEntity.register(event);ReactionTowerBlockEntity.register(event);LiddedVesselBlockEntity.register(event);
     }
     private static void register(RegisterCapabilitiesEvent event,BlockEntityType<PlantFluidTankBlockEntity> type) {
         // Create sets the handler in the constructor and refreshes it on every connectivity change.

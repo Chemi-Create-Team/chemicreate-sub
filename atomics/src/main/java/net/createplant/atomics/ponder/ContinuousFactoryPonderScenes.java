@@ -26,7 +26,7 @@ public final class ContinuousFactoryPonderScenes {
     public record Rolled(String id, int stands, String feed, int feedCount, String auxiliary, int auxiliaryCount, int count, String use) { }
 
     public static final java.util.List<Rolled> ROLLED = java.util.List.of(
-        new Rolled("thick_steel_plate", 2, "cast_steel_slab", 1, null, 0, 3, "pressure_tank"),
+        new Rolled("thick_steel_plate", 2, "cast_steel_slab", 1, null, 0, 3, "reactor_top_cap"),
         new Rolled("stainless_clad_plate", 2, "thick_steel_plate", 1, "stainless_steel_sheet", 1, 2, "fusion_vacuum_vessel"),
         new Rolled("lead_sheet", 2, "lead_ingot", 1, null, 0, 2, "biological_shield"),
         new Rolled("zircaloy_cladding_tube", 3, "zirconium_ingot", 3, "nickel_ingot", 1, 8, "fuel_rod"),

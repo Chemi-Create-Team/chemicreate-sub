@@ -19,13 +19,11 @@ CREATE_TANK_MODELS = [f'block_{part}{shape}' for part in ('single', 'top', 'midd
 WINDOW = ['#########......#', '##....###......#'] + ['#......##......#'] * 12 + ['##....###......#', '#########......#']
 WINDOW_SINGLE = ['########........', '##....##........'] + ['#......#........'] * 4 + ['##....##........', '########........'] + ['................'] * 8
 PALETTES = {
-    # Thick carbon-steel 50 bar shell: darker plate, broad bright bands and high-visibility brass fasteners.
-    'pressure_tank': dict(plate=(65, 72, 76), seam=(46, 52, 55), frame=(132, 142, 146), hi=(190, 199, 201), shadow=(31, 36, 38), rivet=(196, 151, 61)),
-    # Brushed stainless shell for corrosive liquids and gases.
-    'stainless_steel_tank': dict(plate=(168, 175, 184), seam=(146, 153, 162), frame=(122, 129, 138), hi=(222, 228, 234), shadow=(92, 98, 106), rivet=(236, 240, 244)),
     # Vacuum-jacketed cryogenic tank: frost-white aluminium outer shell with dark stainless bands.
     'cryogenic_tank': dict(plate=(214, 222, 228), seam=(196, 205, 212), frame=(84, 92, 102), hi=(242, 246, 248), shadow=(62, 68, 76), rivet=(150, 160, 170)),
 }
+# Brushed stainless shell: only its side and window textures remain, shared by the zirconium pipe collar and the lidded vessel windows.
+STAINLESS = dict(plate=(168, 175, 184), seam=(146, 153, 162), frame=(122, 129, 138), hi=(222, 228, 234), shadow=(92, 98, 106), rivet=(236, 240, 244))
 # Material pipes: body colours (light edge, dark edge, face, centre band), the flange texture and the half-width of the body.
 PIPES = {
     'nickel_alloy_pipe': ((150, 146, 128), (60, 58, 50), (106, 103, 90), (124, 120, 106), 'block/chemical/cast_iron', 4),
@@ -99,6 +97,10 @@ def window(p, mask):
 
 
 def tanks():
+    T = A / 'textures/block/tank'
+    tile(STAINLESS, 'side', 1, 1, 0, 0).save(T / 'stainless_steel_tank.png')
+    window(STAINLESS, WINDOW).save(T / 'stainless_steel_tank_window.png')
+    window(STAINLESS, WINDOW_SINGLE).save(T / 'stainless_steel_tank_window_single.png')
     for tank, p in PALETTES.items():
         T = A / 'textures/block/tank'
         T.mkdir(parents=True, exist_ok=True)
@@ -170,13 +172,10 @@ def pipe(name, light, dark, face, band, collar, r):
 def survival():
     recipes = {
         'gas_receiver': (['IBI', 'I I', 'IBI'], {'I': {'tag': 'c:plates/iron'}, 'B': {'tag': 'c:plates/brass'}}, 1),
-        'pressure_tank': (['SBS', 'P P', 'SBS'], {'S': {'tag': 'c:plates/stainless_steel'}, 'B': {'tag': 'c:plates/brass'}, 'P': {'item': NS + 'stainless_steel_pipe'}}, 1),
         # Monel: nickel with copper.
         'nickel_alloy_pipe': ([' N ', 'CPC', ' N '], {'N': {'tag': 'c:ingots/nickel'}, 'C': {'tag': 'c:plates/copper'}, 'P': {'item': 'create:fluid_pipe'}}, 4),
         'zirconium_pipe': ([' Z ', 'SPS', ' Z '], {'Z': {'tag': 'c:ingots/zirconium'}, 'S': {'tag': 'c:plates/stainless_steel'}, 'P': {'item': 'create:fluid_pipe'}}, 4),
         # A stainless line in a stainless vacuum jacket lined with aluminium foil.
-        # Create's fluid tank recipe in stainless steel.
-        'stainless_steel_tank': ([' S ', ' B ', ' S '], {'S': {'tag': 'c:plates/stainless_steel'}, 'B': {'item': 'minecraft:barrel'}}, 1),
         'cryogenic_tank': (['SAS', 'ABA', 'SAS'], {'S': {'tag': 'c:plates/stainless_steel'}, 'A': {'tag': 'c:plates/aluminum'}, 'B': {'item': 'minecraft:barrel'}}, 1),
     }
     for name, (pattern, key, count) in recipes.items():

@@ -54,16 +54,6 @@
           }
         ]
       }
-    },
-    "pid_controller": {
-      "trigger": "minecraft:inventory_changed",
-      "conditions": {
-        "items": [
-          {
-            "items": "create_refinery_n_reactors:pid_controller"
-          }
-        ]
-      }
     }
   },
   "requirements": [
@@ -71,8 +61,7 @@
       "pipe_thermometer",
       "pipe_pressure_gauge",
       "pipe_flow_meter",
-      "flow_regulator",
-      "pid_controller"
+      "flow_regulator"
     ]
   ]
 }

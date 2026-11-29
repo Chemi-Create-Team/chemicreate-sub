@@ -1338,7 +1338,7 @@
   "create_refinery_n_reactors.ponder.shared.rolled_thick_steel_plate.line": "进料端下方点燃燃烧室，用2–3座机架的短线轧成板材。4–5座机架时同样的钢会轧成H型钢。",
   "create_refinery_n_reactors.ponder.shared.rolled_thick_steel_plate.speed": "每座机架比上一座快约三分之一。钢的转速容差为±10%。",
   "create_refinery_n_reactors.ponder.shared.rolled_thick_steel_plate.output": "出料口送出3块特厚钢板。",
-  "create_refinery_n_reactors.ponder.shared.rolled_thick_steel_plate.use": "特厚钢板可制作压力罐和反应堆顶盖（一次8个）。",
+  "create_refinery_n_reactors.ponder.shared.rolled_thick_steel_plate.use": "特厚钢板可制作反应堆顶盖（一次8个）。",
   "create_refinery_n_reactors.ponder.rolled_thick_steel_plate.header": "轧制特厚钢板",
   "create_refinery_n_reactors.ponder.shared.rolled_stainless_clad_plate.title": "轧制不锈钢复合板",
   "create_refinery_n_reactors.ponder.shared.rolled_stainless_clad_plate.feed": "从上方送入特厚钢板。面向下游，从进料端右侧送入1块不锈钢板。",

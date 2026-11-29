@@ -69,10 +69,10 @@ public final class TransportQualityGameTests {
         PipeMaterial.STAINLESS.tooltip(pipe,true);
         h.assertTrue(pipe.size()==2 && resisted(pipe.getLast()).equals(java.util.List.of("acid","base")),"Stainless steel lists acids and alkalis only: "+pipe);
         var tank=new java.util.ArrayList<net.minecraft.network.chat.Component>();
-        var stainless=net.createplant.thermal.TankGrade.of(CETransport.STAINLESS_STEEL_TANK.get());
+        var stainless=net.createplant.thermal.TankGrade.STAINLESS;
         stainless.tooltip(tank,true);
         h.assertTrue(stainless==net.createplant.thermal.TankGrade.STAINLESS && tank.size()==3 && resisted(tank.getLast()).equals(java.util.List.of("acid","halogen","base")),
-            "The stainless tank item lists acids, halogens and alkalis: "+tank);
+            "The stainless grade lists acids, halogens and alkalis: "+tank);
         var goggles=new java.util.ArrayList<net.minecraft.network.chat.Component>();
         var chlorine=new FluidStack(net.createplant.registry.CEChlorAlkali.CHLORINE.get(),1000);
         PipeMaterial.STAINLESS.describe(goggles,chlorine,false);
@@ -101,7 +101,7 @@ public final class TransportQualityGameTests {
     }
     @GameTest(template="test_petrochemical",timeoutTicks=300)
     public static void aPipeAndPumpCarryAFluidTheyAreNotRatedForAndWear(GameTestHelper h) {
-        h.setBlock(SOURCE,CETransport.STAINLESS_STEEL_TANK.get());h.setBlock(TARGET,CETransport.STAINLESS_STEEL_TANK.get());
+        h.setBlock(SOURCE,AllBlocks.FLUID_TANK.get());h.setBlock(TARGET,AllBlocks.FLUID_TANK.get());
         h.setBlock(PIPE,straight(AllBlocks.FLUID_PIPE.getDefaultState()));
         h.setBlock(PUMP,AllBlocks.MECHANICAL_PUMP.getDefaultState().setValue(BlockStateProperties.FACING,Direction.EAST));
         h.setBlock(new BlockPos(2,2,4),AllBlocks.COGWHEEL.getDefaultState().setValue(BlockStateProperties.AXIS,Direction.Axis.X));
@@ -140,7 +140,7 @@ public final class TransportQualityGameTests {
     }
     @GameTest(template="test_petrochemical",timeoutTicks=150)
     public static void createPumpAddsBrineToWaterInStainlessStorage(GameTestHelper h) {
-        h.setBlock(SOURCE,CETransport.STAINLESS_STEEL_TANK.get());h.setBlock(TARGET,CETransport.STAINLESS_STEEL_TANK.get());
+        h.setBlock(SOURCE,CETransport.LIDDED_VESSEL.get());h.setBlock(TARGET,CETransport.LIDDED_VESSEL.get());
         h.setBlock(PIPE,straight(AllBlocks.FLUID_PIPE.getDefaultState()));
         h.setBlock(PUMP,AllBlocks.MECHANICAL_PUMP.getDefaultState().setValue(BlockStateProperties.FACING,Direction.EAST));
         h.setBlock(new BlockPos(2,2,4),AllBlocks.COGWHEEL.getDefaultState().setValue(BlockStateProperties.AXIS,Direction.Axis.X));
@@ -246,7 +246,7 @@ public final class TransportQualityGameTests {
     }
     private static void transfer(GameTestHelper h,BlockState pipe,Fluid fluid,FluidStack sample,boolean addon,boolean filter) {
         boolean gas=FluidHazards.of(sample).gas();
-        var storage=gas ? CETransport.GAS_RECEIVER.get().defaultBlockState().setValue(net.createplant.block.PulsationTubeBlock.AXIS,Direction.Axis.X) : CETransport.STAINLESS_STEEL_TANK.get().defaultBlockState();
+        var storage=gas ? CETransport.GAS_RECEIVER.get().defaultBlockState().setValue(net.createplant.block.PulsationTubeBlock.AXIS,Direction.Axis.X) : AllBlocks.FLUID_TANK.get().defaultBlockState();
         h.setBlock(SOURCE,storage);h.setBlock(TARGET,storage);
         h.setBlock(PIPE,pipe);h.setBlock(PUMP,AllBlocks.MECHANICAL_PUMP.getDefaultState().setValue(BlockStateProperties.FACING,Direction.EAST));
         h.setBlock(new BlockPos(2,2,4),AllBlocks.COGWHEEL.getDefaultState().setValue(BlockStateProperties.AXIS,Direction.Axis.X));

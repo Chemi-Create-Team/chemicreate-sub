@@ -19,7 +19,7 @@ s.pump(1, 3, 3, 'east')
 pipe(s, 2, 3, 3, 'east', 'west')
 # A pressure-rated condensate receiver and its feedwater pump isolate the low-pressure side.
 for y in range(2, 5):
-    s.block(3, y, 3, NS + 'stainless_steel_tank')
+    s.block(3, y, 3, 'create:fluid_tank')
 pipe(s, 4, 3, 3, 'east', 'west')
 s.pump(5, 3, 3, 'east')
 pipe(s, 6, 3, 3, 'east', 'west')
@@ -59,7 +59,7 @@ newline = '\r\n' if '\r\n' in raw else '\n'
 data = json.loads(raw)
 index = next((i for i, tutorial in enumerate(data) if tutorial['id'] == 'steam_condenser'), len(data))
 data = [t for t in data if t['id'] != 'steam_condenser']
-entry = {'id': 'steam_condenser', 'size': 14, 'height': 7, 'scale': 0.6, 'components': ['low_pressure_turbine_end', 'stainless_steel_tank', 'ammonia_separator', 'stainless_steel_pipe'],
+entry = {'id': 'steam_condenser', 'size': 14, 'height': 7, 'scale': 0.6, 'components': ['low_pressure_turbine_end', 'ammonia_separator', 'stainless_steel_pipe'],
     'steps': [{'target': pos, 'key': f'step_{i + 1}', **extra} for i, (pos, extra) in enumerate(zip(targets, extras))]}
 data.insert(index, entry)
 catalog.write_bytes((json.dumps(data, ensure_ascii=False, indent=2).replace('\n', newline) + newline).encode('utf-8'))

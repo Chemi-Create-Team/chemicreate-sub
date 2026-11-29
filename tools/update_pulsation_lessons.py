@@ -29,8 +29,8 @@ def normalize(path):
             replacement=nbtlib.Compound(old);properties=nbtlib.Compound(properties)
             stacked=any(state((at[0],at[1]+dy,at[2])) is not None and str(state((at[0],at[1]+dy,at[2]))['Name'])==name for dy in (-1,1))
             if stacked:
-                replacement['Name']=nbtlib.String(NS+'pressure_tank')
-                if 'nbt' in b:b['nbt']['id']=nbtlib.String(NS+'pressure_tank')
+                replacement['Name']=nbtlib.String('create:fluid_tank')
+                if 'nbt' in b:b['nbt']['id']=nbtlib.String('create:fluid_tank')
             else:
                 axis='y'
                 for delta in OFFSETS:

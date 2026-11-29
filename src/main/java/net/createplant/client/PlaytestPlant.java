@@ -243,7 +243,7 @@ public final class PlaytestPlant {
         var tank = switch (kind) {
             case GAS -> CETransport.GAS_TANK_CONTAINER.get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_AXIS, side.getAxis());
             case LIQUID -> AllBlocks.FLUID_TANK.getDefaultState();
-            case ANY -> CETransport.STAINLESS_STEEL_TANK.get().defaultBlockState();
+            case ANY -> com.simibubi.create.AllBlocks.FLUID_TANK.get().defaultBlockState();
         };
         put(at, tank);
         // A horizontal gas tank grows four long along its axis; the others stand two high.

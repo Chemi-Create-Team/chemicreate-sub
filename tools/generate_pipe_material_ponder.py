@@ -18,7 +18,7 @@ for z, pipe in enumerate(ROWS, 1):
 s.save('pipe_materials')
 (A / 'ponder/plant/pipe_materials.nbt').write_bytes((OUT / 'pipe_materials.nbt').read_bytes())
 (OUT / 'pipe_materials.nbt').unlink()
-TANKS = ('create:fluid_tank', NS + 'stainless_steel_tank', NS + 'cryogenic_tank', NS + 'pressure_tank', NS + 'gas_receiver')
+TANKS = ('create:fluid_tank', 'create:fluid_tank', NS + 'cryogenic_tank', 'create:fluid_tank', NS + 'gas_receiver')
 t = Structure(11, 4)
 for i, tank in enumerate(TANKS):
     for y in (1, 2):
@@ -28,7 +28,7 @@ t.save('tank_materials')
 (OUT / 'tank_materials.nbt').unlink()
 b = Structure(10, 4)
 for y in (1, 2):
-    for x, tank in ((1, 'create:fluid_tank'), (6, NS + 'stainless_steel_tank'), (8, NS + 'cryogenic_tank')):
+    for x, tank in ((1, 'create:fluid_tank'), (6, 'create:fluid_tank'), (8, NS + 'cryogenic_tank')):
         b.block(x, y, 4, tank, bottom=str(y == 1).lower(), top=str(y == 2).lower(), shape='plain' if tank == NS + 'gas_receiver' else 'window', **({'axis': 'y'} if tank == NS + 'gas_receiver' else {}))
 b.block(2, 1, 4, 'create:mechanical_pump', facing='east', waterlogged='false')
 for x in (3, 5): b.block(x, 1, 4, NS + 'stainless_steel_pipe', east='true', west='true', north='false', south='false', up='false', down='false', waterlogged='false')
@@ -52,15 +52,9 @@ TANK_TEXTS = {
     'step_1': ('Create tanks support 16 bar. Use a compatible tank material for corrosive fluids.',
         'Createのタンクは16 barまでです。腐食性流体には対応する材質のタンクを使います。',
         'Create储罐上限16 bar，腐蚀性流体须使用适合材质的罐体。'),
-    'step_2': ('The stainless steel tank holds any liquid or gas, corrosive ones included, up to 800 °C.',
-        'ステンレス鋼タンクは、腐食性のものを含めて、どの液体・気体も800 °Cまで入れられます。',
-        '不锈钢储罐可容纳包括腐蚀性流体在内的任何液体或气体，最高800 °C。'),
     'step_3': ('Store liquefied gases in cryogenic tanks. Send them to a normal tank or heat exchanger to turn them back into gas.',
         '液化ガスは保冷タンクへ入れます。気体に戻すときは通常タンクか熱交換器へ送ります。',
         '液化气存入低温罐，需要气化时送入普通罐或换热器。'),
-    'step_4': ('Pressure tanks support 50 bar and 500 °C. Use them between the fusion reactor and steam main.',
-        '耐圧タンクは50 bar・500 °Cまでです。核融合炉と蒸気主管の間にも使えます。',
-        '承压罐上限50 bar、500 °C，也可用于聚变炉与蒸汽主管之间。'),
     'step_5': ('The gas receiver holds gases up to 50 bar. The open cylinder tank refuses corrosive fluids.',
         '気体レシーバーは気体を50 barまで入れられます。開放円筒タンクは腐食性の流体を受け付けません。',
         '气体储罐可储存最高50 bar的气体。开放圆筒储罐拒绝腐蚀性流体。'),
@@ -71,7 +65,7 @@ TANK_TEXTS = {
 TANK_TEXTS['step_7'] = ("Fit a relief valve to the tank side and set it below the tank's pressure limit.",
     'タンクの側面へ安全弁を付け、限界より低い圧力で開くようにします。',
     '罐体侧面安装安全阀，开启压力设为低于罐体上限。')
-TANK_STEPS = [([1 + 2 * i, 2, 4], {}) for i in range(5)] + [([1, 1, 4], {}), ([3, 1, 4], {})]
+TANK_STEPS = [([1, 2, 4], {}), ([5, 2, 4], {'key': 'step_3'}), ([9, 2, 4], {'key': 'step_5'}), ([1, 1, 4], {'key': 'step_6'}), ([3, 1, 4], {'key': 'step_7'})]
 BASICS_TEXTS = {
     'title': ('Pressure, the basics', '圧力のきほん', '压力基础'),
     'step_1': ('Pressure is shown in bar. Read it with a pressure gauge or goggles.',
@@ -113,10 +107,10 @@ entries = [
     {'id': 'pipe_materials', 'size': 11, 'height': 3,
      'components': ['stainless_steel_pipe', 'ceramic_pipe', 'nickel_alloy_pipe', 'zirconium_pipe'],
      'steps': [{'target': target, 'key': f'step_{i + 1}', **extra} for i, (target, extra) in enumerate(STEPS)]},
-    {'id': 'tank_materials', 'size': 11, 'height': 4, 'components': ['stainless_steel_tank', 'cryogenic_tank', 'pressure_tank', 'gas_receiver'],
+    {'id': 'tank_materials', 'size': 11, 'height': 4, 'components': ['cryogenic_tank', 'gas_receiver'],
      'steps': [{'target': target, 'key': f'step_{i + 1}', **extra} for i, (target, extra) in enumerate(TANK_STEPS)]},
     {'id': 'pressure_basics', 'size': 10, 'height': 4,
-     'components': ['stainless_steel_pipe', 'pipe_pressure_gauge', 'stainless_steel_tank', 'cryogenic_tank', 'gas_receiver'],
+     'components': ['stainless_steel_pipe', 'pipe_pressure_gauge', 'cryogenic_tank', 'gas_receiver'],
      'steps': [{'target': target, 'key': f'step_{i + 1}', **extra} for i, (target, extra) in enumerate(BASICS_STEPS)]},
 ]
 for entry in entries:

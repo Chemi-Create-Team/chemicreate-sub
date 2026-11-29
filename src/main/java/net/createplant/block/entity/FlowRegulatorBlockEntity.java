@@ -6,7 +6,6 @@ import com.simibubi.create.foundation.blockEntity.behaviour.*;
 import com.simibubi.create.foundation.blockEntity.behaviour.scrollValue.ScrollValueBehaviour;
 import com.simibubi.create.content.fluids.FluidTransportBehaviour;
 import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
-import net.createplant.block.ProcessControlBlock;
 import net.createplant.registry.CEHeating;
 import net.minecraft.core.*;
 import net.minecraft.nbt.CompoundTag;
@@ -42,25 +41,11 @@ public class FlowRegulatorBlockEntity extends SmartBlockEntity implements IHaveG
     }
     /** The side of the valve that carries the pointer plate. */
     public static Direction plate(BlockState state) { return state.getValue(BlockStateProperties.AXIS)==Direction.Axis.Y ? Direction.NORTH : Direction.UP; }
-    private ProcessControlBlockEntity actuator() {
-        if (level!=null && level.getBlockEntity(worldPosition.relative(plate(getBlockState()))) instanceof ProcessControlBlockEntity actuator
-            && actuator.kind()==ProcessControlBlock.Kind.ACTUATOR && actuator.attachment().equals(worldPosition))
-            return actuator;
-        return null;
-    }
-    public int effectiveLimit() {
-        var actuator=actuator();
-        return actuator==null ? maximum.getValue() : (int)Math.round(actuator.getBlockState().getValue(ProcessControlBlock.INDICATOR)
-            * ProcessControlBlockEntity.ACTUATED_FLOW / 15d);
-    }
-    public float gaugeProgress() {
-        var actuator=actuator();
-        return actuator==null ? Mth.clamp(maximum.getValue()/(float)MAX_FLOW,0,1)
-            : actuator.getBlockState().getValue(ProcessControlBlock.INDICATOR)/15f;
-    }
+    public int effectiveLimit() { return maximum.getValue(); }
+    public float gaugeProgress() { return Mth.clamp(maximum.getValue()/(float)MAX_FLOW,0,1); }
     public int remaining() { return Math.max(0,effectiveLimit()-(level!=null && usedTick==level.getGameTime() ? used : 0)); }
     public void consume(int amount) { long now=level.getGameTime();if (usedTick!=now) {usedTick=now;used=0;}used+=amount;setChanged(); }
     @Override protected void write(CompoundTag tag,HolderLookup.Provider lookup,boolean packet) { super.write(tag,lookup,packet);tag.putLong("UsedTick",usedTick);tag.putInt("Used",used); }
-    @Override protected void read(CompoundTag tag,HolderLookup.Provider lookup,boolean packet) { super.read(tag,lookup,packet);usedTick=tag.getLong("UsedTick");used=Math.clamp(tag.getInt("Used"),0,ProcessControlBlockEntity.ACTUATED_FLOW); }
+    @Override protected void read(CompoundTag tag,HolderLookup.Provider lookup,boolean packet) { super.read(tag,lookup,packet);usedTick=tag.getLong("UsedTick");used=Math.max(0,tag.getInt("Used")); }
     @Override public boolean addToGoggleTooltip(List<Component> text,boolean sneaking) { text.add(Component.translatable("thermal_control.create_refinery_n_reactors.flow_readout",effectiveLimit()));return true; }
 }

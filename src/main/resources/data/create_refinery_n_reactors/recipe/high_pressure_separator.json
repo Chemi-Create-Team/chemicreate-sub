@@ -17,7 +17,7 @@
       "item": "create_refinery_n_reactors:gas_tank_container"
     },
     "P": {
-      "item": "create_refinery_n_reactors:pressure_tank"
+      "tag": "c:plates/stainless_steel"
     }
   },
   "result": {

@@ -102,7 +102,6 @@ public final class PlantTutorialGameTests {
             "plant/lidded_vessel_2x2",
             "plant/natural_draft_tower",
             "plant/pipe_gauges",
-            "plant/process_pid",
             "plant/vessel_basin",
             "plant/vessel_internals",
             "plant/vessel_maintenance",

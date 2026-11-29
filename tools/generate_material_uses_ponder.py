@@ -13,7 +13,7 @@ ID = 'spent_fuel_reprocessing'
 s = Structure(9, 7)
 plant(s, 4, 2, 4, 'stirred', 1, ((1, 0), (-1, 0)))
 for y in (1, 2):
-    s.block(1, y, 4, NS + 'stainless_steel_tank', bottom=str(y == 1).lower(), top=str(y == 2).lower(), shape='window')
+    s.block(1, y, 4, 'create:fluid_tank', bottom=str(y == 1).lower(), top=str(y == 2).lower(), shape='window')
 s.block(2, 1, 4, 'create:andesite_casing')
 s.pump(2, 2, 4, 'east')
 save(s, ID)

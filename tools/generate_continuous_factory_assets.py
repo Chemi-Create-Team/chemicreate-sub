@@ -151,8 +151,6 @@ def recipes():
     process('wind_poloidal_coil',wind,(NS+'enamelled_copper_wire',16),(NS+'fusion_central_solenoid',8),380,aux=(NS+'steel_block',2))
     process('strand_steel_core_cable',wind,(NS+'aluminum_sheet',8),(NS+'steel_core_aluminum_cable',8),340,aux=(steel,2))
     process('strand_heavy_wire_rope',wind,(steel,8),(NS+'heavy_wire_rope',4),380,aux=('minecraft:iron_ingot',2))
-    shaped('pressure_tank_from_heavy_plate',NS+'pressure_tank',['TBT','P P','TBT'],
-           {'T':NS+'thick_steel_plate','B':'create:brass_sheet','P':NS+'stainless_steel_pipe'})
     shaped('rail_from_rolled_stock','minecraft:rail',['R R','RSR','R R'],{'R':NS+'steel_rail_stock','S':'minecraft:stick'},24)
     shaped('cable_from_steel_core',NS+'high_voltage_cable',[' R ','CCC',' R '],{'R':NS+'rubber_gasket','C':NS+'steel_core_aluminum_cable'},6)
     shaped('pulley_from_heavy_wire_rope','create:rope_pulley',[' A ','BRB',' S '],

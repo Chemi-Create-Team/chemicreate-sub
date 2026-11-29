@@ -56,17 +56,10 @@ public class PowerPlantAtomicsGameTests {
     }
 
     @GameTest(template = "test_empty")
-    public static void actualDimensionsAndQuantizedPidLoop(GameTestHelper h) {
+    public static void actualDimensions(GameTestHelper h) {
         h.assertTrue(CoolingTowerStructure.HEIGHT == 36 && CoolingTowerStructure.RADIUS * 2 + 1 == 25, "The cooling tower uses the compact 25 x 25 x 36 layout");
         h.assertTrue(FuelCycleStructure.cells(BlockPos.ZERO, Direction.NORTH, false).stream().mapToInt(c -> c.pos().getY()).max().orElse(0) == 11, "The pulse column is twelve metres high");
-        PidLoop loop = new PidLoop();double measurement = 20;
-        for (int i = 0; i < 4000; i++) {
-            double output = Math.round(loop.step(50, measurement, 2, 10, .5, false, .25) * .15) / .15;
-            measurement = Math.clamp(measurement + (output - 50) * .0125, 0, 100);
-        }
-        h.assertTrue(Math.abs(measurement-50) < 2, "A physical 0-15 output converges to drum level: " + measurement);
-        for (int i = 0; i < 1000; i++) loop.step(100, 0, 2, 10, 0, false, .25);
-        h.assertTrue(loop.step(0, 100, 2, 10, 0, false, .25) == 0, "A saturated controller recovers immediately without integral windup");h.succeed();
+        h.succeed();
     }
 
     private static FuelCycleMachineBlockEntity machine(GameTestHelper h, BlockPos pos, boolean melter) {

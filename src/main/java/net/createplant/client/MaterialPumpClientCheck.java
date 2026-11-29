@@ -120,7 +120,7 @@ public final class MaterialPumpClientCheck {
         List<Item> items = new ArrayList<>();
         CETransport.MATERIAL_PUMPS.forEach(pump -> items.add(pump.asItem()));
         for (String id : List.of("condenser_shell", "condenser_tube_bundle", "condenser_waterbox", "condenser_cooling_inlet",
-            "condenser_cooling_outlet", "process_transmitter", "control_valve_actuator", "pid_controller", "pid_instrument_rack",
+            "condenser_cooling_outlet",
             "pulse_extraction_column", "extraction_column_shell", "extraction_pulse_plate", "extraction_column_outlet",
             "vitrification_melter", "vitrification_refractory_shell", "vitrification_electrode", "empty_waste_canister",
             "vitrified_waste_canister", "cryogenic_cold_box_drive", "cryogenic_regenerator", "horizontal_fluid_tank"))

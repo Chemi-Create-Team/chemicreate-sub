@@ -2694,7 +2694,6 @@
     "scale": 0.6,
     "components": [
       "low_pressure_turbine_end",
-      "stainless_steel_tank",
       "ammonia_separator",
       "stainless_steel_pipe"
     ],
@@ -2873,7 +2872,7 @@
           3
         ],
         "key": "step_1",
-        "item": "create_refinery_n_reactors:stainless_steel_tank"
+        "item": "create:fluid_tank"
       },
       {
         "target": [
@@ -3047,9 +3046,7 @@
     "size": 11,
     "height": 4,
     "components": [
-      "stainless_steel_tank",
       "cryogenic_tank",
-      "pressure_tank",
       "gas_receiver"
     ],
     "steps": [
@@ -3063,27 +3060,11 @@
       },
       {
         "target": [
-          3,
-          2,
-          4
-        ],
-        "key": "step_2"
-      },
-      {
-        "target": [
           5,
           2,
           4
         ],
         "key": "step_3"
-      },
-      {
-        "target": [
-          7,
-          2,
-          4
-        ],
-        "key": "step_4"
       },
       {
         "target": [
@@ -3261,7 +3242,6 @@
     "components": [
       "stainless_steel_pipe",
       "pipe_pressure_gauge",
-      "stainless_steel_tank",
       "cryogenic_tank",
       "gas_receiver"
     ],

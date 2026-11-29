@@ -40,7 +40,7 @@ public class GradeFluidTank extends ThermalFluidTank {
     private boolean layersLiquids(FluidStack incoming) {
         if (owner instanceof net.createplant.block.entity.LiddedVesselBlockEntity vessel)
             return !vessel.stirred() || TankGrade.STAINLESS.accepts(incoming);
-        return TankGrade.of(owner)==TankGrade.STAINLESS && TankGrade.STAINLESS.accepts(incoming);
+        return false;
     }
     private boolean layered(Direction side) { return side != null && side.getAxis().isVertical() && MixtureHelper.isMixture(fluid) && !MixtureHelper.gas(fluid); }
     public FluidStack layer(Direction side) {

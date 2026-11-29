@@ -83,9 +83,6 @@ public class ElectrolysisPonderPlugin implements PonderPlugin {
         helper.forComponents(CreatePlant.location("condenser_waterbox"), CreatePlant.location("condenser_shell"), CreatePlant.location("condenser_tube_bundle"),
             CreatePlant.location("condenser_cooling_inlet"), CreatePlant.location("condenser_cooling_outlet"))
             .addStoryBoard("plant/condenser_loop", PlantSystemsPonderScenes::condenser);
-        helper.forComponents(CreatePlant.location("pid_controller"), CreatePlant.location("pid_instrument_rack"), CreatePlant.location("process_transmitter"),
-            CreatePlant.location("control_valve_actuator"), CreatePlant.location("flow_regulator"))
-            .addStoryBoard("plant/process_pid", PlantSystemsPonderScenes::pid);
         for (var tutorial : PlantTutorialCatalog.all()) if (tutorial.family() == null) {
             helper.forComponents(tutorial.components().stream().map(name -> name.contains(":") ? ResourceLocation.parse(name) : CreatePlant.location(name)).toArray(ResourceLocation[]::new))
                 .addStoryBoard(tutorial.storyboard(), (scene, util) -> PlantPonderScenes.show(scene, util, tutorial));

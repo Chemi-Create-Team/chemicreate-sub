@@ -14,7 +14,6 @@ import net.createplant.atomics.block.FusionControlConsoleBlock;
 import net.createplant.atomics.block.FusionFluidPortBlock;
 import net.createplant.atomics.block.FusionMotorGeneratorBlock;
 import net.createplant.atomics.block.FusionReactorControllerBlock;
-import net.createplant.block.ProcessControlBlock;
 import net.createplant.block.entity.CoolingTowerBlockEntity;
 import net.createplant.atomics.block.entity.CraneDriveBlockEntity;
 import net.createplant.atomics.block.entity.FusionReactorControllerBlockEntity;
@@ -22,8 +21,6 @@ import net.createplant.atomics.fusion.FusionStructure;
 import net.createplant.atomics.registry.CECrane;
 import net.createplant.atomics.registry.CEFuelCycle;
 import net.createplant.atomics.registry.CEFusion;
-import net.createplant.registry.CEHeating;
-import net.createplant.registry.CEPlantSystems;
 import net.createplant.thermal.FluidThermal;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
@@ -104,13 +101,6 @@ public final class PowerPlantClientCheck {
         for (var cell : FuelCycleStructure.cells(origin.offset(49, 0, 8), Direction.NORTH, false)) level.setBlock(cell.pos(), cell.state(), 2);
         for (var cell : FuelCycleStructure.cells(origin.offset(62, 0, 8), Direction.NORTH, true)) level.setBlock(cell.pos(), cell.state(), 2);
         for (int i = 0; i < 3; i++) level.setBlock(origin.offset(67, i, 8), CEFuelCycle.WASTE_CANISTER.get().defaultBlockState().setValue(net.createplant.atomics.block.VitrificationCanisterBlock.SECTION, i), 2);
-        level.setBlock(origin.offset(53, 0, 1), CEPlantSystems.PID_CONTROLLER.get().defaultBlockState(), 2);
-        level.setBlock(origin.offset(53, 1, 1), CEPlantSystems.PID_RACK.get().defaultBlockState(), 2);
-        level.setBlock(origin.offset(55, 0, 1), CEHeating.REGULATOR.get().defaultBlockState().setValue(BlockStateProperties.AXIS, Direction.Axis.Z), 2);
-        level.setBlock(origin.offset(55, 1, 1), CEPlantSystems.VALVE_ACTUATOR.get().defaultBlockState().setValue(ProcessControlBlock.FACING, Direction.UP), 2);
-        level.setBlock(origin.offset(56, 1, 1), Blocks.REDSTONE_BLOCK.defaultBlockState(), 3);
-        for (int y = 0; y < 3; y++) level.setBlock(origin.offset(50, y, 1), AllBlocks.FLUID_TANK.getDefaultState(), 3);
-        level.setBlock(origin.offset(50, 1, 0), CEPlantSystems.LEVEL_TRANSMITTER.get().defaultBlockState().setValue(ProcessControlBlock.FACING, Direction.NORTH), 2);
 
         for (var cell : FusionStructure.cells(origin.offset(0, net.createplant.atomics.fusion.FusionPhysics.MIDPLANE, 90), Direction.SOUTH))
             if (cell.role() != FusionStructure.Role.CLEAR) level.setBlock(cell.pos(), cell.expected(), 2);

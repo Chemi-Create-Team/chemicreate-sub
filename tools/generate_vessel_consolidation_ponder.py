@@ -33,7 +33,7 @@ def structures():
     for y in (2, 4):
         rated_pipe(scene, 4, y, 7, 'stainless_steel_pipe', 'north', 'south')
         scene.pump(4, y, 8, 'north' if y == 2 else 'south')
-        scene.block(4, y, 9, NS + 'pressure_tank', bottom='true', top='true', shape='plain')
+        scene.block(4, y, 9, 'create:fluid_tank', bottom='true', top='true', shape='plain')
         scene.block(4, y - 1, 8, 'create:cogwheel', axis='z', waterlogged='false')
         scene.block(4, y - 1, 9, 'create:creative_motor', facing='north')
     rated_pipe(scene, 4, 5, 4, 'stainless_steel_pipe', 'up', 'down')
@@ -57,7 +57,7 @@ def structures():
                         inlet='1' if x==1 and z==0 and y==min(2,height-1) else '0',cut='0')
         inlet=1+min(2,height-1)
         for x in (10,12):rated_pipe(scene,x,inlet,13,'stainless_steel_pipe','east','west')
-        scene.pump(11,inlet,13,'west');scene.block(13,inlet,13,NS+'stainless_steel_tank',bottom='true',top='true',shape='plain')
+        scene.pump(11,inlet,13,'west');scene.block(13,inlet,13,'create:fluid_tank',bottom='true',top='true',shape='plain')
         scene.block(11,inlet-1,13,'create:cogwheel',axis='x',waterlogged='false')
         scene.block(12,inlet-1,13,'create:creative_motor',facing='west')
         layers=(13,9,0) if height==14 else tuple(range(height-1,-1,-1))
@@ -66,7 +66,7 @@ def structures():
             for z in range(tank+1,13):
                 if z!=pump:scene.block(8,y,z,'create:smart_fluid_pipe',face='floor',facing='north',waterlogged='false')
             scene.pump(8,y,pump,'north')
-            scene.block(8,y,tank,NS+'stainless_steel_tank',bottom='true',top='true',shape='plain')
+            scene.block(8,y,tank,'create:fluid_tank',bottom='true',top='true',shape='plain')
             scene.block(9,y,pump,'create:cogwheel',axis='z',waterlogged='false')
             scene.block(9,y,pump+1,'create:creative_motor',facing='north')
         save(scene,name)

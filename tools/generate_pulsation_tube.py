@@ -55,7 +55,7 @@ def generate():
             if n:tags.append(named(11,'Controller',b''.join(integer(v) for v in (3,*origin))))
             scene.block(*at,NS+ID,nbt=tags,axis=axis,bottom=str(n==0).lower(),top=str(n==2).lower(),shape='plain')
     def pipe(x,y,z,*sides):scene.block(x,y,z,'create:fluid_pipe',waterlogged='false',**{s:str(s in sides).lower() for s in ('north','south','east','west','up','down')})
-    for x in (1,9):scene.block(x,2,4,NS+'pressure_tank',bottom='true',top='true',shape='window')
+    for x in (1,9):scene.block(x,2,4,'create:fluid_tank',bottom='true',top='true',shape='window')
     for x in (2,6):scene.block(x,2,4,'create:mechanical_pump',facing='east',waterlogged='false')
     for x in (7,8):pipe(x,2,4,'east','west')
     pipe(4,1,7,'up','down');pipe(4,5,7,'up','down');pipe(7,2,6,'north','south');pipe(7,2,10,'north','south')

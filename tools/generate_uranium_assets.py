@@ -396,7 +396,7 @@ def plant(s, x, y, z, kind, sections, burners=()):
 
 
 def receiver(s, x, y, z):
-    s.block(x, y, z, NS + 'pressure_tank', bottom='true', top='false', shape='plain'); s.block(x, y + 1, z, NS + 'pressure_tank', bottom='false', top='true', shape='plain')
+    s.block(x, y, z, 'create:fluid_tank', bottom='true', top='false', shape='plain'); s.block(x, y + 1, z, 'create:fluid_tank', bottom='false', top='true', shape='plain')
 
 
 def plumbing(s, x, y, z):

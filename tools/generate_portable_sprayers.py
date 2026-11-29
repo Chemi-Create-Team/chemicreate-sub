@@ -217,7 +217,7 @@ def recipes():
 def ponder():
     from generate_petrochemical_ponder import Structure,OUT
     s=Structure(9,5)
-    for x,kind in ((1,'create:fluid_tank'),(4,NS+':stainless_steel_tank'),(7,'create:fluid_tank')):
+    for x,kind in ((1,'create:fluid_tank'),(4,'create:fluid_tank'),(7,'create:fluid_tank')):
         s.block(x,1,2,kind,bottom='true',top='true',shape='window')
     for x in (2,4,6):
         s.block(x,1,6,'minecraft:campfire',facing='north',lit='true',signal_fire='false',waterlogged='false')

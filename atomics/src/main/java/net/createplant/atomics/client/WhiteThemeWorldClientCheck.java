@@ -133,7 +133,7 @@ public final class WhiteThemeWorldClientCheck {
         for (int i = 0; i < reference.length; i++) level.setBlock(new BlockPos(7 + 2 * i, baseY, 0), reference[i], Block.UPDATE_ALL);
         var vessel = CETransport.LIDDED_VESSEL.get().defaultBlockState().setValue(LiddedVesselBlock.HINGE, Direction.SOUTH);
         for (var origin : new BlockPos[]{SOLID, WINDOW}) stack(level, absolute(origin), 2, 2, vessel);
-        stack(level, absolute(PRESSURE), 2, 2, CETransport.PRESSURE_TANK.get().defaultBlockState());
+        stack(level, absolute(PRESSURE), 2, 2, AllBlocks.FLUID_TANK.getDefaultState());
         stack(level, absolute(CRYO), 2, 2, CETransport.CRYOGENIC_TANK.get().defaultBlockState());
         stack(level, absolute(COLUMN), 2, 14, CEDistillation.COLUMN.get().defaultBlockState());
         for (FusionStructure.Cell cell : FusionStructure.cells(controller, Direction.SOUTH))

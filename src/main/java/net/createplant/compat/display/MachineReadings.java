@@ -31,8 +31,8 @@ public final class MachineReadings {
         "fusion_power","fusion_target","fusion_vacuum","fusion_plasma_temperature","fusion_coil_temperature","fusion_magnetic_field",
         "fusion_magnet_charge","fusion_blanket_temperature","fusion_coolant_flow","fusion_deuterium","fusion_tritium","fusion_liquid_helium",
         "fusion_blanket_life","fusion_electric_power","fusion_emergency","fusion_quench","converter_angle","converter_items_in",
-        "converter_items_out","converter_input_gas","converter_offgas","control_measurement","control_output","control_setpoint",
-        "control_kp","control_ti","control_td","cooling_power","condenser_heat","fusion_divertor_life",
+        "converter_items_out","converter_input_gas","converter_offgas",
+        "cooling_power","condenser_heat","fusion_divertor_life",
         "vessel_fouling","vessel_drain","vessel_waste","fluid_8","item_3","item_4",
         "item_5","item_6","item_7","item_8","item_9","item_10",
         "item_11","item_12","dispatch_completed","dispatch_order","boiler_heat",
@@ -124,7 +124,6 @@ public final class MachineReadings {
         if (be==null || be.isRemoved() || be.getLevel()==null) return Component.literal("--");
         if (be instanceof ElectrolysisControllerBlockEntity control) return Component.translatable("electrolysis.status." + control.status());
         if (be instanceof CoolingTowerBlockEntity tower) return Component.translatable("plant_systems.status." + tower.status());
-        if (be instanceof ProcessControlBlockEntity control) return Component.translatable("plant_systems.status." + control.status());
         if (be instanceof CondenserWaterboxBlockEntity condenser) return Component.translatable("plant_systems.status." + condenser.status());
         if(be instanceof ReliefScrubberBlockEntity scrubber)return Component.translatable("scrubber.create_refinery_n_reactors.status."+scrubber.status());
         if(be instanceof SteamTurbineBlockEntity turbine)return Component.translatable("turbine.create_refinery_n_reactors."+turbine.thermodynamics().status());
@@ -258,15 +257,6 @@ public final class MachineReadings {
                 return new Reading(stack.getCount(),stack.isEmpty() ? 64 : stack.getMaxStackSize());
             }
         }
-        if (be instanceof ProcessControlBlockEntity control) return switch (key) {
-            case "control_measurement" -> control.valid() ? new Reading(control.measurement(), 100) : null;
-            case "control_output" -> new Reading(control.output(), 100);
-            case "control_setpoint" -> new Reading(control.target(), 100);
-            case "control_kp" -> new Reading(control.kp(), 0);
-            case "control_ti" -> new Reading(control.ti(), 0);
-            case "control_td" -> new Reading(control.td(), 0);
-            default -> null;
-        };
         if (be instanceof CoolingTowerBlockEntity tower) {
             if (key.equals("formed")) return new Reading(tower.formed() ? 1 : 0, 1);
             if (key.equals("cooling_power")) return new Reading(tower.watts() / 1e6, tower.maximumFlow() * .0004);

@@ -233,7 +233,7 @@ def data():
     write(recipes / 'pressing/iron_pipe.json', {'type': 'create:pressing', 'ingredients': [{'tag': 'c:plates/iron'}], 'results': [{'id': NS + 'iron_pipe'}]})
     # Any of the plant's liquid and pressure tanks, or Create's own, takes the tube bundle.
     write(D / 'create_refinery_n_reactors/tags/item/tanks.json', {'values': ['create:fluid_tank'] + [NS + name for name in (
-        'horizontal_fluid_tank', 'pressure_tank', 'stainless_steel_tank', 'gas_receiver', 'cryogenic_tank')]})
+        'horizontal_fluid_tank', 'gas_receiver', 'cryogenic_tank')]})
     write(recipes / f'{SHELL_CASING}.json', {'type': 'minecraft:crafting_shapeless', 'category': 'misc', 'ingredients': [
         {'tag': NS + 'tanks'}] + [{'item': NS + 'iron_pipe'}] * 4, 'result': {'id': NS + SHELL_CASING, 'count': 1}})
     for tag in (D / 'minecraft/tags/block/mineable/pickaxe.json', D / 'create/tags/block/non_movable.json'):

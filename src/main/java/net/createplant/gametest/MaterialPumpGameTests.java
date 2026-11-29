@@ -71,7 +71,7 @@ public final class MaterialPumpGameTests {
     }
 
     private static FluidTankBlockEntity tank(GameTestHelper h, BlockPos pos) {
-        h.setBlock(pos, CETransport.PRESSURE_TANK.get());
+        h.setBlock(pos, com.simibubi.create.AllBlocks.FLUID_TANK.get());
         return (FluidTankBlockEntity) h.getBlockEntity(pos);
     }
 

@@ -12,8 +12,8 @@ import net.neoforged.neoforge.client.event.ModelEvent;
 
 /** Connected textures for the plant tanks, applied through Create's tank model. */
 public final class PlantTankModels {
-    private static final CTSpriteShiftEntry[] SEPARATOR_TANK=shifts("ammonia_separator"), PRESSURE=shifts("pressure_tank"), REACTION=shifts("reaction_tower"),
-        STAINLESS=shifts("stainless_steel_tank"), CRYOGENIC=shifts("cryogenic_tank"), GAS_HOLDER=shifts("gas_holder");
+    private static final CTSpriteShiftEntry[] SEPARATOR_TANK=shifts("ammonia_separator"), REACTION=shifts("reaction_tower"),
+        CRYOGENIC=shifts("cryogenic_tank"), GAS_HOLDER=shifts("gas_holder");
     /** The stirred tank's side: the stainless tank's middle panel stretched across the whole face. */
     private static final CTSpriteShiftEntry STIRRED_SIDE=shift("stirred_tank");
     /** The iron-grey Create tank sheet is shared by these steel pressure-vessel end plates. */
@@ -32,9 +32,7 @@ public final class PlantTankModels {
             for (var state:block.getStateDefinition().getPossibleStates())
                 event.getModels().computeIfPresent(BlockModelShaper.stateToModelLocation(state),
                     (location,model)->new com.simibubi.create.foundation.block.connected.CTModel(model,new TubeTankCTBehaviour(com.simibubi.create.AllSpriteShifts.FLUID_TANK,TUBE_SHEET,CHANNEL_HEAD)));
-        wrap(event,CETransport.PRESSURE_TANK.get(),PRESSURE);
         wrap(event,CETransport.REACTION_TOWER.get(),REACTION);
-        wrap(event,CETransport.STAINLESS_STEEL_TANK.get(),STAINLESS);
         wrap(event,CETransport.CRYOGENIC_TANK.get(),CRYOGENIC);
         wrap(event,net.createplant.registry.CEGasBell.TANK.get(),GAS_HOLDER);
         for (var state:CETransport.LIDDED_VESSEL.get().getStateDefinition().getPossibleStates())

@@ -19,7 +19,6 @@ public enum TankGrade {
     LIQUID(Grade.Heat.COLD, Grade.Heat.HOT, Grade.Pressure.PRESSURISED, Kind.LIQUID),
     REFRACTORY(Grade.Heat.VERY_HOT, Grade.Heat.VERY_HOT, Grade.Pressure.ATMOSPHERIC, Kind.LIQUID),
     GAS(Grade.Heat.COLD, Grade.Heat.HOT, Grade.Pressure.HIGH, Kind.GAS),
-    PRESSURE(Grade.Heat.COLD, Grade.Heat.HOT, Grade.Pressure.HIGH, Kind.LIQUID),
     STAINLESS(Grade.Heat.COLD, Grade.Heat.VERY_HOT, Grade.Pressure.PRESSURISED, Kind.LIQUID, FluidHazards.Corrosion.ACID, FluidHazards.Corrosion.HALOGEN, FluidHazards.Corrosion.BASE),
     CRYOGENIC(Grade.Heat.CRYOGENIC, Grade.Heat.AMBIENT, Grade.Pressure.PRESSURISED, Kind.LIQUID),
     OPEN(Grade.Heat.COLD, Grade.Heat.AMBIENT, Grade.Pressure.ATMOSPHERIC, Kind.LIQUID),
@@ -102,8 +101,6 @@ public enum TankGrade {
         if (block==com.simibubi.create.AllBlocks.FLUID_TANK.get() || block==CETransport.HORIZONTAL_FLUID_TANK.get()) return LIQUID;
         if (block==CETransport.GAS_RECEIVER.get() || block==CETransport.GAS_TANK_CONTAINER.get()) return GAS;
         if (block==CETransport.HIGH_PRESSURE_SEPARATOR.get()) return SEPARATOR;
-        if (block==CETransport.PRESSURE_TANK.get()) return PRESSURE;
-        if (block==CETransport.STAINLESS_STEEL_TANK.get()) return STAINLESS;
         if (block==CETransport.CRYOGENIC_TANK.get()) return CRYOGENIC;
         if (block==net.createplant.registry.CEGasBell.TANK.get()) return HOLDER;
         if (block==net.createplant.registry.CEBlocks.TANK_CASING.get()) return OPEN;

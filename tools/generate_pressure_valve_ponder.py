@@ -9,7 +9,7 @@ from generate_petrochemical_ponder import Structure, OUT
 s = Structure(9, 4)
 for z in (1, 4):
     for x in (1, 7):
-        s.block(x, 1, z, NS + 'pressure_tank', bottom='true', top='true', shape='window')
+        s.block(x, 1, z, 'create:fluid_tank', bottom='true', top='true', shape='window')
     s.pump(2, 1, z, 'east')
     for x in (3, 5, 6):
         s.block(x, 1, z, NS + 'stainless_steel_pipe', east='true', west='true', north='false', south='false', up='false', down='false', waterlogged='false')

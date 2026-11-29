@@ -97,14 +97,9 @@ public final class CETransport {
     public static final DeferredBlock<net.createplant.block.PulsationTubeBlock> GAS_RECEIVER=BLOCKS.registerBlock("gas_receiver",net.createplant.block.PulsationTubeBlock::new,
         BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).noOcclusion().sound(SoundType.METAL));
     static { ITEMS.registerSimpleBlockItem(GAS_RECEIVER); }
-    // A thick carbon-steel process vessel for flash drums and other mixed liquid/vapour service.
-    public static final DeferredBlock<PlantFluidTankBlock> PRESSURE_TANK=tank("pressure_tank",()->CETransport.PRESSURE_TANK_ENTITY.get(),stack->true,SoundType.NETHERITE_BLOCK);
     public static final Supplier<BlockEntityType<net.createplant.block.entity.PulsationTubeBlockEntity>> GAS_RECEIVER_ENTITY=TYPES.register("gas_receiver",()->
         BlockEntityType.Builder.of(net.createplant.block.entity.PulsationTubeBlockEntity::new,GAS_RECEIVER.get()).build(null));
-    public static final Supplier<BlockEntityType<PlantFluidTankBlockEntity>> PRESSURE_TANK_ENTITY=tankEntity("pressure_tank",PRESSURE_TANK);
-    // Any liquid or gas: the stainless tank stands up to corrosive ones, the vacuum-jacketed cryogenic tank keeps its contents' temperature.
-    public static final DeferredBlock<PlantFluidTankBlock> STAINLESS_STEEL_TANK=tank("stainless_steel_tank",()->CETransport.STAINLESS_STEEL_TANK_ENTITY.get(),stack->true);
-    public static final Supplier<BlockEntityType<PlantFluidTankBlockEntity>> STAINLESS_STEEL_TANK_ENTITY=tankEntity("stainless_steel_tank",STAINLESS_STEEL_TANK);
+    // Any liquid or gas: the vacuum-jacketed cryogenic tank keeps its contents' temperature.
     public static final DeferredBlock<PlantFluidTankBlock> CRYOGENIC_TANK=tank("cryogenic_tank",()->CETransport.CRYOGENIC_TANK_ENTITY.get(),stack->true);
     public static final Supplier<BlockEntityType<PlantFluidTankBlockEntity>> CRYOGENIC_TANK_ENTITY=tankEntity("cryogenic_tank",CRYOGENIC_TANK);
     // Create's tank, up to four blocks high, with a hinged lid that opens it into a basin.
@@ -140,11 +135,7 @@ public final class CETransport {
         return BlockBehaviour.Properties.ofFullCopy(Blocks.COPPER_BLOCK).mapColor(MapColor.METAL).sound(SoundType.METAL);
     }
     private static DeferredBlock<PlantFluidTankBlock> tank(String id,Supplier<BlockEntityType<PlantFluidTankBlockEntity>> type,Predicate<FluidStack> accepts) {
-        return tank(id,type,accepts,SoundType.METAL);
-    }
-    // Same heavy steel sound as Create's basin and casings.
-    private static DeferredBlock<PlantFluidTankBlock> tank(String id,Supplier<BlockEntityType<PlantFluidTankBlockEntity>> type,Predicate<FluidStack> accepts,SoundType sound) {
-        var block=BLOCKS.registerBlock(id,p->new PlantFluidTankBlock(p,type,accepts),BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).noOcclusion().sound(sound));
+        var block=BLOCKS.registerBlock(id,p->new PlantFluidTankBlock(p,type,accepts),BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).noOcclusion().sound(SoundType.METAL));
         ITEMS.register(id,()->new net.createplant.item.PlantTankItem(block.get(),new net.minecraft.world.item.Item.Properties()));return block;
     }
     private static Supplier<BlockEntityType<PlantFluidTankBlockEntity>> tankEntity(String id,DeferredBlock<PlantFluidTankBlock> block) {
