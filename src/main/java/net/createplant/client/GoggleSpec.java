@@ -367,10 +367,6 @@ public final class GoggleSpec {
         } else if (owner instanceof net.createplant.block.entity.ElectrolysisControllerBlockEntity cell && firstIs(lines, "electrolysis.status.")) {
             running = cell.running() > 0;
             text = Component.translatable("electrolysis.status." + cell.status());
-        } else if (owner instanceof net.createplant.block.entity.SteamTurbineBlockEntity turbine && firstIs(lines, "turbine.create_refinery_n_reactors.state")) {
-            var state = turbine.thermodynamics().status();
-            running = state.equals("running");
-            text = Component.translatable("turbine.create_refinery_n_reactors." + state);
         } else if (owner instanceof net.createplant.block.entity.PipeGaugeBlockEntity && lines.size() > 1) {
             lines.removeFirst();
             indentRest(lines);

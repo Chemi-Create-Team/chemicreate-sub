@@ -2,7 +2,7 @@
 import json
 from pathlib import Path
 
-ASSETS = Path(__file__).resolve().parents[1] / 'src/main/resources/assets/create_refinery_n_reactors'
+ASSETS = Path(__file__).resolve().parents[1] / 'atomics/src/main/resources/assets/create_refinery_n_reactors'
 NS = 'create_refinery_n_reactors:'
 RING = {-2: 3, -1: 0, 0: 1, 1: 2, 2: 4}
 

@@ -59,7 +59,7 @@ public final class PlantTutorialGameTests {
     private static final java.util.Set<String> ADDON_STORYBOARDS = java.util.Set.of("crane/crane_refuelling", "crane/gantry_crane", "crane/quarry_frame",
         "nuclear/fuel_pool", "nuclear/fusion_console", "nuclear/fusion_motor_generator", "nuclear/fusion_tokamak", "nuclear/rbmk_compact_core",
         "nuclear/rbmk_control_rods", "nuclear/rbmk_control_room", "nuclear/rbmk_core", "plant/facility_constructor", "plant/gas_centrifuge",
-        "plant/cubic_press", "plant/fuel_cycle", "plant/fusion_maintenance", "plant/helium_cold_box");
+        "plant/cubic_press", "plant/fuel_cycle", "plant/fusion_maintenance", "plant/helium_cold_box", "plant/condenser_loop", "turbine/multiblock");
     @GameTest(template = "test_petrochemical")
     public static void originalStoryboardsStillUseValidRegisteredBlockStates(GameTestHelper helper) throws Exception {
         var issues = new java.util.ArrayList<String>();

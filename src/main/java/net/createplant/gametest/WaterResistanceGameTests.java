@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import net.createplant.CreatePlant;
-import net.createplant.registry.CEBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
@@ -28,7 +27,7 @@ public final class WaterResistanceGameTests {
         List<Block> candidates=BuiltInRegistries.BLOCK.stream()
             .filter(block->CreatePlant.MOD_ID.equals(BuiltInRegistries.BLOCK.getKey(block).getNamespace()))
             .filter(block->!(block instanceof LiquidBlock) && !block.defaultBlockState().canOcclude()
-                && block!=CEBlocks.HIGH_PRESSURE_TURBINE_END.get() && block!=CEBlocks.LOW_PRESSURE_TURBINE_END.get())
+                && !BuiltInRegistries.BLOCK.getKey(block).getPath().endsWith("_turbine_end"))
             .sorted(Comparator.comparing(block->BuiltInRegistries.BLOCK.getKey(block).toString())).toList();
         h.assertTrue(candidates.size()>=50,"The audit covers every non-occluding Create-Plant block: "+candidates.size());
         h.assertTrue(candidates.size()<=162,"The two-layer audit must fit inside the 32x8x32 structure: "+candidates.size());
@@ -56,19 +55,4 @@ public final class WaterResistanceGameTests {
         });
     }
 
-    @GameTest(template = "test_fractionation", timeoutTicks = 100)
-    public static void formedTurbineEndsSurviveFlowingWater(GameTestHelper h) {
-        TurbineThermalGameTests.build(h.getLevel(),h.absolutePos(BlockPos.ZERO));
-        BlockPos lowTop=new BlockPos(4,6,10),highTop=new BlockPos(16,5,10);
-        h.assertTrue(h.getBlockState(lowTop).is(CEBlocks.LOW_PRESSURE_TURBINE_END.get())
-                && h.getBlockState(highTop).is(CEBlocks.HIGH_PRESSURE_TURBINE_END.get()),
-            "The valid low- and high-pressure end rings are present before water flows");
-        h.setBlock(lowTop.above(),Blocks.WATER);h.setBlock(highTop.above(),Blocks.WATER);
-        h.runAfterDelay(40,()->{
-            h.assertTrue(h.getBlockState(lowTop).is(CEBlocks.LOW_PRESSURE_TURBINE_END.get())
-                    && h.getBlockState(highTop).is(CEBlocks.HIGH_PRESSURE_TURBINE_END.get()),
-                "Formed turbine end rings survive water flowing over their top parts");
-            h.succeed();
-        });
-    }
 }

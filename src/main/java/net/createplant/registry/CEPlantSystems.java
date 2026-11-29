@@ -5,10 +5,6 @@ import java.util.function.Supplier;
 import net.createplant.CreatePlant;
 import net.createplant.block.CoolingTowerBlock;
 import net.createplant.block.CoolingTowerPortBlock;
-import net.createplant.block.CondenserWaterboxBlock;
-import net.createplant.block.CondenserCoolingPortBlock;
-import net.createplant.block.entity.CondenserCoolingPortBlockEntity;
-import net.createplant.block.entity.CondenserWaterboxBlockEntity;
 import net.createplant.block.entity.CoolingTowerBlockEntity;
 import net.createplant.block.entity.CoolingTowerPortBlockEntity;
 import net.minecraft.core.registries.Registries;
@@ -37,23 +33,13 @@ public final class CEPlantSystems {
     public static final DeferredBlock<CoolingTowerPortBlock> TOWER_HOT_PORT = BLOCKS.registerBlock("cooling_tower_hot_inlet", p -> new CoolingTowerPortBlock(p, 0), steel());
     public static final DeferredBlock<CoolingTowerPortBlock> TOWER_COLD_PORT = BLOCKS.registerBlock("cooling_tower_cold_outlet", p -> new CoolingTowerPortBlock(p, 1), steel());
     public static final DeferredBlock<CoolingTowerPortBlock> TOWER_MAKEUP_PORT = BLOCKS.registerBlock("cooling_tower_makeup_inlet", p -> new CoolingTowerPortBlock(p, 2), steel());
-    public static final DeferredBlock<CondenserWaterboxBlock> CONDENSER = BLOCKS.registerBlock("condenser_waterbox", CondenserWaterboxBlock::new, steel());
-    public static final DeferredBlock<Block> CONDENSER_SHELL = BLOCKS.registerSimpleBlock("condenser_shell", steel());
-    public static final DeferredBlock<Block> CONDENSER_TUBES = BLOCKS.registerSimpleBlock("condenser_tube_bundle", steel());
-    public static final DeferredBlock<CondenserCoolingPortBlock> CONDENSER_INLET = BLOCKS.registerBlock("condenser_cooling_inlet", p -> new CondenserCoolingPortBlock(p, true), steel());
-    public static final DeferredBlock<CondenserCoolingPortBlock> CONDENSER_OUTLET = BLOCKS.registerBlock("condenser_cooling_outlet", p -> new CondenserCoolingPortBlock(p, false), steel());
     public static final List<DeferredBlock<?>> PARTS = List.of(COOLING_TOWER, TOWER_SHELL, TOWER_BASIN, TOWER_FILL, TOWER_DISTRIBUTOR,
-        TOWER_HOT_PORT, TOWER_COLD_PORT, TOWER_MAKEUP_PORT,
-        CONDENSER, CONDENSER_SHELL, CONDENSER_TUBES, CONDENSER_INLET, CONDENSER_OUTLET);
+        TOWER_HOT_PORT, TOWER_COLD_PORT, TOWER_MAKEUP_PORT);
     static { PARTS.forEach(ITEMS::registerSimpleBlockItem); }
     public static final Supplier<BlockEntityType<CoolingTowerBlockEntity>> TOWER_ENTITY = TYPES.register("natural_draft_cooling_tower",
         () -> BlockEntityType.Builder.of(CoolingTowerBlockEntity::new, COOLING_TOWER.get()).build(null));
     public static final Supplier<BlockEntityType<CoolingTowerPortBlockEntity>> TOWER_PORT_ENTITY = TYPES.register("cooling_tower_port",
         () -> BlockEntityType.Builder.of(CoolingTowerPortBlockEntity::new, TOWER_HOT_PORT.get(), TOWER_COLD_PORT.get(), TOWER_MAKEUP_PORT.get()).build(null));
-    public static final Supplier<BlockEntityType<CondenserWaterboxBlockEntity>> CONDENSER_ENTITY = TYPES.register("condenser_waterbox",
-        () -> BlockEntityType.Builder.of(CondenserWaterboxBlockEntity::new, CONDENSER.get()).build(null));
-    public static final Supplier<BlockEntityType<CondenserCoolingPortBlockEntity>> CONDENSER_PORT_ENTITY = TYPES.register("condenser_cooling_port",
-        () -> BlockEntityType.Builder.of(CondenserCoolingPortBlockEntity::new, CONDENSER_INLET.get(), CONDENSER_OUTLET.get()).build(null));
     private CEPlantSystems() { }
     public static void register(IEventBus bus) {
         BLOCKS.register(bus);ITEMS.register(bus);TYPES.register(bus);bus.addListener(CEPlantSystems::capabilities);
@@ -62,9 +48,6 @@ public final class CEPlantSystems {
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.createplant.event.FacilityAchievements::tick);
     }
     private static void capabilities(RegisterCapabilitiesEvent event) {
-        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, CONDENSER_PORT_ENTITY.get(), (be, side) -> {
-            var owner = be.owner();return side == null || owner == null ? null : owner.coolingPort(((CondenserCoolingPortBlock) be.getBlockState().getBlock()).input);
-        });
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, TOWER_PORT_ENTITY.get(), (part, side) -> {
             var owner = part.owner();
             return side == null || owner == null ? null : owner.port(part.tank());

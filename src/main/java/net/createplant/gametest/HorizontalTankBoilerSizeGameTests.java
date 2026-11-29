@@ -8,9 +8,7 @@ import com.simibubi.create.content.fluids.tank.FluidTankBlockEntity;
 import com.simibubi.create.content.processing.burner.BlazeBurnerBlock;
 import net.createplant.CreatePlant;
 import net.createplant.block.HorizontalFluidTankBlock;
-import net.createplant.block.TurbineUnit;
 import net.createplant.block.entity.HorizontalTankBlockEntity;
-import net.createplant.block.entity.SteamTurbineBlockEntity;
 import net.createplant.compat.display.MachineReadings;
 import net.createplant.thermal.FluidThermal;
 import net.createplant.thermal.SteamGrades;
@@ -36,7 +34,7 @@ import static net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction
 @GameTestHolder(CreatePlant.MOD_ID)
 @PrefixGameTestTemplate(false)
 public final class HorizontalTankBoilerSizeGameTests {
-    private static final BlockPos BASE = new BlockPos(6, 3, 6);
+    public static final BlockPos BASE = new BlockPos(6, 3, 6);
     private static final int LENGTH = 5, FEED = 7000;
     private HorizontalTankBoilerSizeGameTests() { }
 
@@ -44,18 +42,18 @@ public final class HorizontalTankBoilerSizeGameTests {
         return axis == Direction.Axis.X ? BASE.offset(along, up, across) : BASE.offset(across, up, along);
     }
 
-    private static HorizontalTankBlockEntity part(GameTestHelper h, BlockPos pos) {
+    public static HorizontalTankBlockEntity part(GameTestHelper h, BlockPos pos) {
         return (HorizontalTankBlockEntity) h.getBlockEntity(pos);
     }
 
-    private static IFluidHandler port(GameTestHelper h, BlockPos pos, Direction side) {
+    public static IFluidHandler port(GameTestHelper h, BlockPos pos, Direction side) {
         var port = h.getLevel().getCapability(Capabilities.FluidHandler.BLOCK, h.absolutePos(pos), side);
         h.assertTrue(port != null, "A formed boiler exposes its real fluid capability on " + side);return port;
     }
 
     private static void firedBurner(GameTestHelper h, BlockPos under) { firedBurner(h, under, true); }
 
-    private static void firedBurner(GameTestHelper h, BlockPos under, boolean superheated) {
+    public static void firedBurner(GameTestHelper h, BlockPos under, boolean superheated) {
         h.setBlock(under, AllBlocks.BLAZE_BURNER.getDefaultState().setValue(BlazeBurnerBlock.HEAT_LEVEL, BlazeBurnerBlock.HeatLevel.SMOULDERING));
         var fuel = superheated ? AllItems.BLAZE_CAKE.asStack() : new ItemStack(Items.COAL);
         var result = BlazeBurnerBlock.tryInsert(h.getBlockState(under), h.getLevel(), h.absolutePos(under), fuel, false, false, false);
@@ -196,79 +194,7 @@ public final class HorizontalTankBoilerSizeGameTests {
     @GameTest(template = "test_fractionation")
     public static void threeByThreeBoilerAlongZKeepsItsSharedWaterAndSeparateSteam(GameTestHelper h) { verify(h, Direction.Axis.Z, 3, false); }
 
-    @GameTest(template = "test_fractionation")
-    public static void twentySevenNormalBurnersSupplyAbout884736Su(GameTestHelper h) { verifyTurbine(h, 9, false, true); }
-
-    @GameTest(template = "test_fractionation")
-    public static void twentySevenSuperheatedBurnersDoubleTurbineSu(GameTestHelper h) { verifyTurbine(h, 9, true, true); }
-
-    @GameTest(template = "test_fractionation")
-    public static void shorterBoilerScalesTurbineSuWithLength(GameTestHelper h) { verifyTurbine(h, 5, false, true); }
-
-    @GameTest(template = "test_fractionation")
-    public static void horizontalTankMakesHalfTheStainlessBoilersSuAtTheSameFlow(GameTestHelper h) { verifyTurbine(h, 9, false, false); }
-
-    private static void verifyTurbine(GameTestHelper h, int length, boolean superheated, boolean stainless) {
-        var block = stainless ? CETransport.STAINLESS_BOILER.get() : CETransport.HORIZONTAL_FLUID_TANK.get();
-        var state = block.defaultBlockState().setValue(HorizontalFluidTankBlock.AXIS, Direction.Axis.X);
-        for (int along = 0; along < length; along++) for (int across = 0; across < 3; across++) {
-            var bottom = BASE.offset(along, 0, across);
-            for (int y = 0; y < 3; y++) h.setBlock(bottom.above(y), state);
-            firedBurner(h, bottom.below(), superheated);
-        }
-        var root = (HorizontalTankBlockEntity) part(h, BASE).getControllerBE();
-        h.assertTrue(root.getHeight() == length && root.getWidth() == 3, "The heated bottom has exactly three rows of the selected length");
-        int water = 300_000;
-        h.assertTrue(port(h, BASE, Direction.NORTH).fill(new FluidStack(Fluids.WATER, water), EXECUTE) == water, "The formed boiler accepts finite feedwater");
-        var first = new BlockPos(6, 3, 15);
-        for (int i = 0; i < TurbineUnit.Stage.HIGH.sections(); i++) {
-            var unit = new TurbineUnit.Layout(h.absolutePos(first.east(i)), Direction.Axis.X, TurbineUnit.Stage.HIGH);
-            h.assertTrue(TurbineUnit.place(h.getLevel(), unit, null, ItemStack.EMPTY), "Real high-pressure turbine sections form the receiving stage");
-        }
-        var turbine = (SteamTurbineBlockEntity) h.getBlockEntity(first);
-        var turbinePort = turbine.getSteamCapability();
-        var outputs = new IFluidHandler[3];
-        var ends = new HorizontalTankBlockEntity[3];
-        for (int i = 0; i < ends.length; i++) {
-            ends[i] = part(h, BASE.offset(length - 1, 0, i));
-            outputs[i] = port(h, BASE.offset(1, 2, i), Direction.UP);
-        }
-        var grade = stainless ? SteamGrades.HIGH_PRESSURE : SteamGrades.ORDINARY;
-        int ticks = 1250, converted = 0;
-        double totalSU = 0;
-        for (int tick = 0; tick < ticks; tick++) {
-            int charge = 0;
-            for (int i = 0; i < ends.length; i++) {
-                ends[i].generateSteam();
-                var steam = outputs[i].drain(Integer.MAX_VALUE, EXECUTE);
-                h.assertTrue(SteamGrades.of(steam) == grade && turbinePort.fill(steam, EXECUTE) == steam.getAmount(), "A roof outlet carries its row's rated steam into the actual turbine inlet");
-                charge += steam.getAmount();
-            }
-            h.assertTrue(turbine.thermodynamics().step(true, charge) == charge, "The high-pressure rotor expands the whole charge");
-            totalSU += turbine.calculateAddedStressCapacity() * turbine.getGeneratedSpeed();
-            converted += turbine.getSteamCapability().drain(charge, EXECUTE).getAmount();
-        }
-        double target = 32_768d * 3 * length * (superheated ? 2 : 1) * (stainless ? 1 : .5);
-        h.assertTrue(Math.abs(totalSU / ticks - target) < 50, "Mean Create stress capacity matches the burner count: " + totalSU / ticks + " / " + target);
-        h.assertTrue(root.getTankInventory().getFluidAmount() + converted == water, "Boiling and turbine expansion conserve the finite water charge");
-
-        var header = part(h, BASE.above(2));
-        ends[2].generateSteam();
-        h.setBlock(BASE.offset(length - 1, -1, 2), AllBlocks.BLAZE_BURNER.getDefaultState());
-        ends[2].generateSteam();
-        h.assertTrue(ends[2].status().equals("heat") && !ends[2].steam().isEmpty(), "The stopped last row retains steam while the other rows run");
-        h.assertTrue(statusKey(MachineReadings.status(header)).equals("tubular_boiler.running"), "The display link reads the whole working boiler from the upper wall");
-        h.assertTrue(header.boilerReading().status().equals("running") && header.boilerReading().steamAmount() > 0,
-            "The goggle readout reports active heat and retained steam together when one row is stopped");
-        for (int i = 0; i < 2; i++) {
-            h.setBlock(BASE.offset(length - 1, -1, i), AllBlocks.BLAZE_BURNER.getDefaultState());
-            ends[i].generateSteam();
-        }
-        h.assertTrue(statusKey(MachineReadings.status(header)).equals("tubular_boiler.heat"), "If every row loses heat, the warning still appears");
-        h.succeed();
-    }
-
-    private static String statusKey(Component component) {
+    public static String statusKey(Component component) {
         return component.getContents() instanceof TranslatableContents text ? text.getKey() : "";
     }
 }

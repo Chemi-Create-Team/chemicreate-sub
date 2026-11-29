@@ -5,9 +5,7 @@ import java.util.List;
 import java.util.function.Supplier;
 import com.simibubi.create.content.fluids.pump.PumpBlockEntity;
 import com.simibubi.create.content.schematics.cannon.SchematicannonBlockEntity;
-import net.createplant.block.HighPressureTurbineMultiblock;
 import net.createplant.block.MaterialPumpBlock;
-import net.createplant.block.SteamTurbineBlock;
 import net.createplant.block.entity.*;
 import net.createplant.registry.CEBlocks;
 import net.createplant.registry.CEMachineSounds;
@@ -17,15 +15,17 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.Vec3;
 
-/** A controller owns one voice, including every rotor in one turbine housing. */
-public record MachineSoundSource(BlockEntity owner, Kind kind, Vec3 position, List<SteamTurbineBlockEntity> rotors) {
+/** A controller owns one voice; a multi-part machine (e.g. a turbine housing) may list the parts that must all be present. */
+public record MachineSoundSource(BlockEntity owner, Kind kind, Vec3 position, Group group) {
+    /** Parts that must all be loaded, whether any of them is working, and whether the structure is still whole. */
+    public record Group(List<? extends BlockEntity> parts, java.util.function.BooleanSupplier working, java.util.function.BooleanSupplier intact) { }
+
     public static final class Kind {
         private static final List<Kind> ALL = new ArrayList<>();
         public static List<Kind> values() { return List.copyOf(ALL); }
 
         public static final Kind REACTOR = new Kind(CEMachineSounds.REACTOR_CIRCULATION, .26f); 
-        public static final Kind TURBINE_HIGH = new Kind(CEMachineSounds.TURBINE_HIGH, .28f); public static final Kind TURBINE_LOW = new Kind(CEMachineSounds.TURBINE_LOW, .30f);
-        public static final Kind COMPRESSOR = new Kind(CEMachineSounds.COMPRESSOR, .38f); public static final Kind AGITATOR = new Kind(CEMachineSounds.AGITATOR, .20f);
+                public static final Kind COMPRESSOR = new Kind(CEMachineSounds.COMPRESSOR, .38f); public static final Kind AGITATOR = new Kind(CEMachineSounds.AGITATOR, .20f);
         public static final Kind HOT_PROCESS = new Kind(CEMachineSounds.HOT_PROCESS, .22f); public static final Kind FLUID_PROCESS = new Kind(CEMachineSounds.FLUID_PROCESS, .17f);
         public static final Kind BLOWER = new Kind(CEMachineSounds.BLOWER, .22f); public static final Kind FLARE = new Kind(CEMachineSounds.FLARE_ROAR, .65f, 96);
         
@@ -36,7 +36,6 @@ public record MachineSoundSource(BlockEntity owner, Kind kind, Vec3 position, Li
         public static final Kind VERTICAL_SEPARATOR = new Kind(CEMachineSounds.VERTICAL_SEPARATOR, .17f); public static final Kind SEPARATOR_DRUM = new Kind(CEMachineSounds.SEPARATOR_DRUM, .17f);
         public static final Kind DISTILLATION = new Kind(CEMachineSounds.DISTILLATION, .20f); public static final Kind ELECTRIC_FURNACE = new Kind(CEMachineSounds.ELECTRIC_FURNACE, .25f);
         public static final Kind ELECTROLYSIS = new Kind(CEMachineSounds.ELECTROLYSIS, .18f); public static final Kind COOLING_TOWER = new Kind(CEMachineSounds.COOLING_TOWER, .29f);
-        public static final Kind CONDENSER = new Kind(CEMachineSounds.CONDENSER, .19f); 
         
         public static final Kind FUEL_CELL = new Kind(CEMachineSounds.FUEL_CELL, .14f); 
         public static final Kind GASIFIER = new Kind(CEMachineSounds.GASIFIER, .23f);
@@ -63,10 +62,16 @@ public record MachineSoundSource(BlockEntity owner, Kind kind, Vec3 position, Li
     }
 
     private static final List<Rule<?>> RULES = new java.util.concurrent.CopyOnWriteArrayList<>();
+    private static final List<java.util.function.Function<BlockEntity, MachineSoundSource>> GROUPS = new java.util.concurrent.CopyOnWriteArrayList<>();
     private static final List<Place<?>> PLACES = new java.util.concurrent.CopyOnWriteArrayList<>();
 
     /** The voice an addon's machine plays; null while it is idle. */
     public static <T extends BlockEntity> void register(Class<T> type, java.util.function.Function<T, Kind> kind) { RULES.add(new Rule<>(type, kind)); }
+
+    /** An addon's multi-part machine: the finder returns its voice (with a Group), or null when this block is not the voice owner or the machine is not formed. */
+    public static <T extends BlockEntity> void registerGroup(Class<T> type, java.util.function.Function<T, MachineSoundSource> finder) {
+        GROUPS.add(be -> type.isInstance(be) ? finder.apply(type.cast(be)) : null);
+    }
 
     /** Where an addon's machine is heard from when that is not the middle of its block; null keeps the middle. */
     public static <T extends BlockEntity> void registerPosition(Class<T> type, java.util.function.Function<T, Vec3> position) { PLACES.add(new Place<>(type, position)); }
@@ -107,7 +112,10 @@ public record MachineSoundSource(BlockEntity owner, Kind kind, Vec3 position, Li
     }
 
     static MachineSoundSource find(BlockEntity be) {
-        if (be instanceof SteamTurbineBlockEntity turbine) return turbine(turbine);
+        for (var group : GROUPS) {
+            var found = group.apply(be);
+            if (found != null) return found;
+        }
         Kind kind = kind(be);
         if (kind == null) return null;
         Vec3 position = Vec3.atCenterOf(be.getBlockPos());
@@ -117,50 +125,24 @@ public record MachineSoundSource(BlockEntity owner, Kind kind, Vec3 position, Li
             position = Vec3.atLowerCornerOf(be.getBlockPos()).add(vessel.getWidth() / 2d, vessel.getHeight() / 2d, vessel.getWidth() / 2d);
         else if (be instanceof WetProcessBlockEntity clarifier) position = position.add(0, (1 - clarifier.height()) * .5, 0);
         else if (be instanceof ReactionTowerBlockEntity tower) position = position.add(0, (tower.layers() - 1) * .5, 0);
-        return new MachineSoundSource(be, kind, position, List.of());
+        return new MachineSoundSource(be, kind, position, null);
     }
 
     boolean active() {
         if (!present(owner)) return false;
-        if (rotors.isEmpty()) return kind(owner) == kind;
-        boolean work = false;
-        for (var rotor : rotors) {
-            if (!present(rotor)) return false;
-            work |= rotor.thermodynamics().work() > 0;
-        }
-        return work;
+        if (group == null) return kind(owner) == kind;
+        for (var part : group.parts()) if (!present(part)) return false;
+        return group.working().getAsBoolean();
     }
     int range() { return kind.range; }
 
     boolean intact() {
-        return rotors.isEmpty() || HighPressureTurbineMultiblock.isFormed(owner.getLevel(), owner.getBlockPos(), owner.getBlockState());
+        return group == null || group.intact().getAsBoolean();
     }
 
     private static boolean present(BlockEntity be) {
         var level = be.getLevel();
         return !be.isRemoved() && level != null && level.hasChunkAt(be.getBlockPos()) && level.getBlockEntity(be.getBlockPos()) == be;
-    }
-
-    private static MachineSoundSource turbine(SteamTurbineBlockEntity be) {
-        var level = be.getLevel();var pos = be.getBlockPos();var state = be.getBlockState();
-        if (level == null) return null;
-        var axis = state.getValue(SteamTurbineBlock.AXIS);
-        var previous = pos.relative(Direction.fromAxisAndDirection(axis, Direction.AxisDirection.NEGATIVE));
-        if (level.hasChunkAt(previous) && level.getBlockEntity(previous) instanceof SteamTurbineBlockEntity before
-            && before.getBlockState().getValue(SteamTurbineBlock.AXIS) == axis
-            && CEBlocks.isHighPressureSteamTurbine(before.getBlockState()) == CEBlocks.isHighPressureSteamTurbine(state)) return null;
-        var assembly = HighPressureTurbineMultiblock.assemblyInfo(level, pos, state);
-        if (!assembly.formed()) return null;
-        var rotors = new ArrayList<SteamTurbineBlockEntity>(assembly.shaftCount());
-        var step = Direction.fromAxisAndDirection(axis, Direction.AxisDirection.POSITIVE);
-        for (int i = 0; i < assembly.shaftCount(); i++) {
-            var at = assembly.start().relative(step, i);
-            if (!level.hasChunkAt(at) || !(level.getBlockEntity(at) instanceof SteamTurbineBlockEntity rotor)) return null;
-            rotors.add(rotor);
-        }
-        var kind = CEBlocks.isHighPressureSteamTurbine(state) ? Kind.TURBINE_HIGH : Kind.TURBINE_LOW;
-        var center = Vec3.atCenterOf(assembly.start()).add(Vec3.atCenterOf(assembly.end())).scale(.5);
-        return new MachineSoundSource(be, kind, center, List.copyOf(rotors));
     }
 
     private static Kind kind(BlockEntity be) {
@@ -200,8 +182,6 @@ public record MachineSoundSource(BlockEntity owner, Kind kind, Vec3 position, Li
         if (be instanceof ElectrolysisControllerBlockEntity electrolysis) return electrolysis.isMaster() && electrolysis.running() > 0 ? Kind.ELECTROLYSIS : null;
         if (be instanceof CoolingTowerBlockEntity tower)
             return tower.formed() && tower.watts() > 0 ? Kind.COOLING_TOWER : null;
-        if (be instanceof CondenserWaterboxBlockEntity condenser)
-            return condenser.formed() && condenser.watts() > 0 ? Kind.CONDENSER : null;
         if (be instanceof FuelCellBlockEntity cell)
             return cell.watts() > 0 ? Kind.FUEL_CELL : null;
         if (be instanceof GasifierBlockEntity gasifier)

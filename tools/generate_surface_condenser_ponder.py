@@ -21,7 +21,7 @@ def generate():
     scene.block(12,5,10,'create:shaft',axis='x')
     scene.block(24,10,24,'minecraft:polished_andesite')
     old=ponder.OUT
-    ponder.OUT=Path(__file__).resolve().parents[1]/'src/main/resources/assets/create_refinery_n_reactors/ponder/plant'
+    ponder.OUT=Path(__file__).resolve().parents[1]/'atomics/src/main/resources/assets/create_refinery_n_reactors/ponder/plant'
     try:scene.save('condenser_loop')
     finally:ponder.OUT=old
 

@@ -3,7 +3,7 @@ import json,sys
 from pathlib import Path
 from generate_petrochemical_ponder import Structure
 from generate_ponder_language import generate
-A=Path(__file__).resolve().parents[1]/'src/main/resources/assets/create_refinery_n_reactors'
+A=Path(__file__).resolve().parents[1]/'atomics/src/main/resources/assets/create_refinery_n_reactors'
 lessons={
  'turbine_operation':[
  ('二段蒸気タービン：圧力と軸出力','Two-stage steam turbines: pressure and shaft work'),

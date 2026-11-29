@@ -80,9 +80,6 @@ public class ElectrolysisPonderPlugin implements PonderPlugin {
             CreatePlant.location("cooling_tower_basin"), CreatePlant.location("cooling_tower_fill"), CreatePlant.location("cooling_tower_distributor"),
             CreatePlant.location("cooling_tower_hot_inlet"), CreatePlant.location("cooling_tower_cold_outlet"), CreatePlant.location("cooling_tower_makeup_inlet"))
             .addStoryBoard("plant/natural_draft_tower", PlantSystemsPonderScenes::tower);
-        helper.forComponents(CreatePlant.location("condenser_waterbox"), CreatePlant.location("condenser_shell"), CreatePlant.location("condenser_tube_bundle"),
-            CreatePlant.location("condenser_cooling_inlet"), CreatePlant.location("condenser_cooling_outlet"))
-            .addStoryBoard("plant/condenser_loop", PlantSystemsPonderScenes::condenser);
         for (var tutorial : PlantTutorialCatalog.all()) if (tutorial.family() == null) {
             helper.forComponents(tutorial.components().stream().map(name -> name.contains(":") ? ResourceLocation.parse(name) : CreatePlant.location(name)).toArray(ResourceLocation[]::new))
                 .addStoryBoard(tutorial.storyboard(), (scene, util) -> PlantPonderScenes.show(scene, util, tutorial));
@@ -162,17 +159,6 @@ public class ElectrolysisPonderPlugin implements PonderPlugin {
         helper.forComponents(CreatePlant.location("lidded_vessel"),CreatePlant.location("pipe_pressure_gauge"))
             .addStoryBoard("plant/vessel_maintenance",VesselBasinPonderScenes::maintenance);
 
-        helper.forComponents(
-                CreatePlant.location("high_pressure_turbine_unit"),
-                CreatePlant.location("low_pressure_turbine_unit"),
-                CreatePlant.location("low_pressure_turbine_blade"),
-                CreatePlant.location("high_pressure_turbine_blade"),
-                CreatePlant.location("low_pressure_turbine_casing"),
-                CreatePlant.location("high_pressure_turbine_casing"),
-                CreatePlant.location("low_pressure_turbine_end"),
-                CreatePlant.location("tarbin_end"),
-                CreatePlant.location("stainless_steel_pipe"))
-            .addStoryBoard("turbine/multiblock", ElectrolysisPonderScenes::turbineMultiblock);
 
 
         helper.forComponents(CreatePlant.location("natural_draft_cooling_tower"), CreatePlant.location("cooler_radiator"), CreatePlant.location("lidded_vessel"))

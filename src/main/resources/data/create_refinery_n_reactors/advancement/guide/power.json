@@ -1,7 +1,7 @@
 {
   "display": {
     "icon": {
-      "id": "create_refinery_n_reactors:high_pressure_turbine_unit"
+      "id": "create_refinery_n_reactors:fuel_cell"
     },
     "title": {
       "translate": "advancement.create_refinery_n_reactors.guide.power"
@@ -15,16 +15,6 @@
   },
   "parent": "create_refinery_n_reactors:guide/leaching",
   "criteria": {
-    "high_pressure_turbine_unit": {
-      "trigger": "minecraft:inventory_changed",
-      "conditions": {
-        "items": [
-          {
-            "items": "create_refinery_n_reactors:high_pressure_turbine_unit"
-          }
-        ]
-      }
-    },
     "fuel_cell": {
       "trigger": "minecraft:inventory_changed",
       "conditions": {
@@ -38,7 +28,6 @@
   },
   "requirements": [
     [
-      "high_pressure_turbine_unit",
       "fuel_cell"
     ]
   ]

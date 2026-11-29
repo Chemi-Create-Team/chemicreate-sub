@@ -45,7 +45,7 @@ public class AuditGameTests {
             else { var models=new TreeSet<String>();collect(state,models);for (var m:models) model(m.contains(":") ? m : "minecraft:"+m,problems,seen,"blockstate "+id); }
             if (!en.has(block.getDescriptionId())) problems.add("en "+block.getDescriptionId());
             if (!ja.has(block.getDescriptionId())) problems.add("ja "+block.getDescriptionId());
-            if (block.asItem()!=net.minecraft.world.item.Items.AIR && block!=CEBlocks.HIGH_PRESSURE_TURBINE_PART.get() && h.getLevel().getServer().reloadableRegistries().getLootTable(block.getLootTable())==net.minecraft.world.level.storage.loot.LootTable.EMPTY) problems.add("loot "+id);
+            if (block.asItem()!=net.minecraft.world.item.Items.AIR && !id.getPath().equals("high_pressure_turbine_part") && h.getLevel().getServer().reloadableRegistries().getLootTable(block.getLootTable())==net.minecraft.world.level.storage.loot.LootTable.EMPTY) problems.add("loot "+id);
         }
         for (var entry:BuiltInRegistries.ITEM.entrySet()) {
             var id=entry.getKey().location();if (!id.getNamespace().equals(CreatePlant.MOD_ID)) continue;var item=entry.getValue();

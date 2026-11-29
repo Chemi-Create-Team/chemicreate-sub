@@ -90,14 +90,11 @@ public final class MachineReadings {
         if (be instanceof ElectrolysisControllerBlockEntity control) return control.master();
         if (be instanceof LiddedVesselBlockEntity vessel) return vessel.getControllerBE();
         if (be instanceof CoolingTowerPortBlockEntity port) return port.owner();
-        if (be instanceof CondenserCoolingPortBlockEntity port) return port.owner();
         if (be instanceof RadiatorBlockEntity radiator) return radiator.owner();
         if (be instanceof ThermalPartBlockEntity part) {
             var controller=part.owner();return controller!=null && controller.owns(part.getBlockPos()) ? controller : null;
         }
         if (be instanceof FractionatingColumnBlockEntity column) return column.getControllerBE();
-        if (be instanceof HighPressureTurbineEndBlockEntity end) return end.exhaustSource();
-        if (be instanceof HighPressureTurbinePartBlockEntity part) return part.rotor();
         if (be instanceof com.simibubi.create.content.fluids.tank.FluidTankBlockEntity tank) {
             if (!tank.isController() && (tank.getLevel()==null || !tank.getLevel().hasChunkAt(tank.getController()))) return null;
             return tank.getControllerBE();
@@ -124,9 +121,7 @@ public final class MachineReadings {
         if (be==null || be.isRemoved() || be.getLevel()==null) return Component.literal("--");
         if (be instanceof ElectrolysisControllerBlockEntity control) return Component.translatable("electrolysis.status." + control.status());
         if (be instanceof CoolingTowerBlockEntity tower) return Component.translatable("plant_systems.status." + tower.status());
-        if (be instanceof CondenserWaterboxBlockEntity condenser) return Component.translatable("plant_systems.status." + condenser.status());
         if(be instanceof ReliefScrubberBlockEntity scrubber)return Component.translatable("scrubber.create_refinery_n_reactors.status."+scrubber.status());
-        if(be instanceof SteamTurbineBlockEntity turbine)return Component.translatable("turbine.create_refinery_n_reactors."+turbine.thermodynamics().status());
         if (be instanceof LiddedVesselBlockEntity vessel) {
             if (vessel.module()==net.createplant.chemistry.ReactorModule.NONE) return Component.translatable("lidded_vessel.create_refinery_n_reactors.lid." + (vessel.open() ? "open" : "closed"));
         }
@@ -264,14 +259,6 @@ public final class MachineReadings {
                 if (key.equals("fluid_" + i)) return new Reading(tower.tank(i).getFluidAmount(), tower.tank(i).getCapacity());
             }
         }
-        if (be instanceof CondenserWaterboxBlockEntity condenser) {
-            if (key.equals("cooling_power")) return new Reading(condenser.watts() / 1e6, 338);
-            if (key.equals("formed")) return new Reading(condenser.formed() ? 1 : 0, 1);
-            for (int i = 0; i < 2; i++) {
-                var tank = i == 0 ? condenser.cold() : condenser.hot();
-                if (key.equals("fluid_" + i)) return new Reading(tank.getFluidAmount(), tank.getCapacity());
-            }
-        }
         if (be instanceof PipeGaugeBlockEntity gauge) return switch (key) {
             case "redstone_signal" -> gauge.measured() && gauge.kind()==PipeGaugeBlock.Kind.PRESSURE ? new Reading(gauge.analogSignal(),15) : null;
             case "pipe_temperature" -> null;
@@ -298,15 +285,6 @@ public final class MachineReadings {
                 default -> Double.NaN;
             };
             if (Double.isFinite(value)) return new Reading(value,0);
-        }
-        if(be instanceof SteamTurbineBlockEntity turbine){
-            switch(key){
-                case "condenser_heat":return new Reading(turbine.thermodynamics().pendingCondenserJoules()/1e6,net.createplant.thermal.TurbineThermal.CONDENSER_HEAT_CAPACITY/1e6);
-                case "steam_flow":return new Reading(turbine.localSteamInput(),64);
-                case "rotor_power":return new Reading(turbine.thermodynamics().work()*20,net.createplant.thermal.TurbineThermal.MAX_J*20);
-                case "rotor_feed":return new Reading(turbine.thermodynamics().input().getFluidAmount(),64000);
-                case "rotor_work":return new Reading(turbine.thermodynamics().totalWork(),0);
-            }
         }
         for (var addon : ADDONS) {
             var reading = addon.readOwned(original, be, key, face);

@@ -69,7 +69,7 @@ public class NativeFluidNetworkMixin {
         var be=world.getBlockEntity(face.getConnectedPos());
         if(be instanceof com.simibubi.create.content.fluids.tank.FluidTankBlockEntity tank)return tank.getControllerBE();
         if(be instanceof LiddedVesselBlockEntity tank)return tank.getControllerBE();
-        var turbine=TurbineThermal.source(world,face.getConnectedPos());if(turbine!=null)return turbine;
+        var owner=net.createplant.thermal.FluidOwners.at(world,face.getConnectedPos());if(owner!=null)return owner;
         return handler;
     }
     @WrapOperation(method="tick",at=@At(value="INVOKE",target="Lnet/neoforged/neoforge/fluids/capability/IFluidHandler;fill(Lnet/neoforged/neoforge/fluids/FluidStack;Lnet/neoforged/neoforge/fluids/capability/IFluidHandler$FluidAction;)I"))

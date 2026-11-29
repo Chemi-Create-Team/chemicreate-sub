@@ -9,7 +9,6 @@ import net.createplant.chemistry.ElectrolysisProcess;
 import net.createplant.block.entity.ElectrolysisFurnaceBlockEntity;
 import net.createplant.block.entity.FractionatingColumnBlockEntity;
 import net.createplant.block.entity.LargeFlywheelBlockEntity;
-import net.createplant.block.entity.SteamTurbineBlockEntity;
 import net.createplant.chemistry.ReactorModule;
 import net.createplant.registry.CEBlocks;
 import net.createplant.registry.CEDistillation;
@@ -90,15 +89,6 @@ public final class MalformedDataGameTests {
         phase.readFromNBT(h.getLevel().registryAccess(), phaseTag);
         h.assertTrue(phase.getFluidAmount()==500 && !phase.writeToNBT(h.getLevel().registryAccess(),new CompoundTag()).contains("GasPressure"),
             "Retired pressure data is ignored and never written again");
-
-        BlockPos turbinePos = new BlockPos(4, 2, 10);
-        h.setBlock(turbinePos, CEBlocks.STEAM_TURBINE.get());
-        var turbine = (SteamTurbineBlockEntity) h.getBlockEntity(turbinePos);
-        CompoundTag turbineTag = new CompoundTag();
-        turbineTag.putDouble("RotorWear", Double.NaN);
-        turbine.thermodynamics().read(turbineTag, h.getLevel().registryAccess());
-        h.assertTrue(turbine.thermodynamics().wear() == 0,
-            "A turbine rejects a non-finite saved wear");
 
         h.succeed();
     }

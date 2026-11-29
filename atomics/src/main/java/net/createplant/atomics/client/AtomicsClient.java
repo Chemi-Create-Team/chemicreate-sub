@@ -11,6 +11,8 @@ import net.createplant.client.StructureGuideRenderer;
 import java.util.List;
 import java.util.function.Supplier;
 import net.createplant.atomics.registry.CEFusion;
+import net.createplant.atomics.registry.CETurbine;
+import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.network.chat.Component;
 import net.createplant.block.entity.*;
@@ -22,6 +24,9 @@ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.common.NeoForge;
 
 public class AtomicsClient {
+    private static final MachineSoundSource.Kind TURBINE_HIGH = new MachineSoundSource.Kind(AtomicsSounds.TURBINE_HIGH, .28f);
+    private static final MachineSoundSource.Kind TURBINE_LOW = new MachineSoundSource.Kind(AtomicsSounds.TURBINE_LOW, .30f);
+    private static final MachineSoundSource.Kind CONDENSER = new MachineSoundSource.Kind(AtomicsSounds.CONDENSER, .19f);
     private static final MachineSoundSource.Kind CENTRIFUGE = new MachineSoundSource.Kind(AtomicsSounds.CENTRIFUGE, 0.21f);
     private static final MachineSoundSource.Kind CUBIC_PRESS = new MachineSoundSource.Kind(AtomicsSounds.CUBIC_PRESS, 0.27f);
     private static final MachineSoundSource.Kind FUSION = new MachineSoundSource.Kind(AtomicsSounds.FUSION_DRIVE, 0.27f);
@@ -42,6 +47,13 @@ public class AtomicsClient {
         ClientQualityCheck.register(new ClientQualityCheck.AddonCheck("createplant.continuousFactoryClientCheck", 35, ContinuousFactoryClientCheck::start, ContinuousFactoryClientCheck::tick, ClientQualityCheck.Finish.SHOW));
         ClientQualityCheck.register(new ClientQualityCheck.AddonCheck("createplant.whiteThemeWorldCheck", 25, WhiteThemeWorldClientCheck::start, WhiteThemeWorldClientCheck::tick, ClientQualityCheck.Finish.SHOW));
         ClientQualityCheck.registerPonderCheck((mc, scene) -> {
+            if (scene.endsWith("turbine_unit") && mc.screen instanceof net.createmod.ponder.foundation.ui.PonderUI ui) {
+                var world = ui.getActiveScene().getWorld();
+                for (var unit : net.createplant.atomics.ponder.TurbineUnitPonderScenes.layouts())
+                    for (var entry : net.createplant.atomics.block.TurbineUnit.states(unit).entrySet())
+                        if (!world.getBlockState(entry.getKey()).equals(entry.getValue()))
+                            throw new IllegalStateException("Incomplete turbine Ponder at " + entry.getKey());
+            }
             if (Boolean.getBoolean("createplant.craneClientCheck") || Boolean.getBoolean("createplant.cranePonderCheck")) CraneClientCheck.verifyPonder(mc);
             if (!Boolean.getBoolean("createplant.clientQualityExpectConverterTilt") || !scene.equals("converter_shell")) return;
             // Seeking restores the independent section transform, but does not replay
@@ -51,6 +63,8 @@ public class AtomicsClient {
                     instanceof net.createplant.atomics.block.entity.ConverterTrunnionBearingBlockEntity))
                 throw new IllegalStateException("The converter Ponder is missing its trunnion bearing");
         });
+        MachineSoundSource.register(CondenserWaterboxBlockEntity.class, condenser -> condenser.formed() && condenser.watts() > 0 ? CONDENSER : null);
+        MachineSoundSource.registerGroup(SteamTurbineBlockEntity.class, AtomicsClient::turbineVoice);
         MachineSoundSource.register(GasCentrifugeBlockEntity.class, centrifuge -> centrifuge.spinningCascade() ? CENTRIFUGE : null);
         MachineSoundSource.register(CubicPressBlockEntity.class, press -> press.running() ? CUBIC_PRESS : null);
         MachineSoundSource.register(FuelChannelBlockEntity.class, channel -> channel.core() != null && channel.core().formed() && channel.core().power() > 0 ? MachineSoundSource.Kind.REACTOR : null);
@@ -67,6 +81,10 @@ public class AtomicsClient {
         MachineSoundSource.register(FusionMotorGeneratorBlockEntity.class, motor -> motor.electricalWatts() > 0 ? MachineSoundSource.Kind.MOTOR_GENERATOR : null);
         MachineSoundSource.register(FusionVacuumPumpBlockEntity.class, pump -> pump.getSpeed() != 0 ? MachineSoundSource.Kind.VACUUM_PUMP : null);
         GoggleSpec.registerStatus((owner, lines) -> {
+            if (owner instanceof SteamTurbineBlockEntity turbine && GoggleSpec.firstIs(lines, "turbine.create_refinery_n_reactors.state")) {
+                var state = turbine.thermodynamics().status();
+                return new GoggleSpec.Status(state.equals("running"), Component.translatable("turbine.create_refinery_n_reactors." + state));
+            }
             if (owner instanceof net.createplant.atomics.block.entity.FusionReactorControllerBlockEntity fusion && GoggleSpec.firstIs(lines, "fusion_reactor.create_refinery_n_reactors.goggle.status"))
                 return new GoggleSpec.Status(fusion.status().equals("burning"), Component.translatable("fusion_reactor.create_refinery_n_reactors.status." + fusion.status()));
             if (owner instanceof net.createplant.atomics.block.entity.ReactorControlConsoleBlockEntity console && GoggleSpec.firstIs(lines, "reactor_control_console.create_refinery_n_reactors.status."))
@@ -104,6 +122,7 @@ public class AtomicsClient {
 
     private static void clientSetup(FMLClientSetupEvent event) {
         net.createplant.atomics.ponder.ConverterPonderScenes.register();
+        net.createplant.atomics.ponder.TurbineTutorialPonder.register();
         event.enqueueWork(() -> net.createmod.ponder.foundation.PonderIndex.addPlugin(new net.createplant.atomics.ponder.AtomicsPonderPlugin()));
         event.enqueueWork(() -> dev.engine_room.flywheel.lib.visualization.SimpleEntityVisualizer.builder(net.createplant.atomics.registry.CEContinuousFactory.BODY_ENTITY.get())
             .factory(net.createplant.atomics.client.FactoryBodyVisual::new).neverSkipVanillaRender().apply());
@@ -120,6 +139,32 @@ public class AtomicsClient {
             .factory(com.simibubi.create.content.contraptions.bearing.BearingVisual::new).skipVanillaRender(be -> true).apply());
     }
 
+
+    private static MachineSoundSource turbineVoice(SteamTurbineBlockEntity be) {
+        var level = be.getLevel();var pos = be.getBlockPos();var state = be.getBlockState();
+        if (level == null) return null;
+        var axis = state.getValue(net.createplant.atomics.block.SteamTurbineBlock.AXIS);
+        var previous = pos.relative(Direction.fromAxisAndDirection(axis, Direction.AxisDirection.NEGATIVE));
+        if (level.hasChunkAt(previous) && level.getBlockEntity(previous) instanceof SteamTurbineBlockEntity before
+            && before.getBlockState().getValue(net.createplant.atomics.block.SteamTurbineBlock.AXIS) == axis
+            && CETurbine.isHighPressureSteamTurbine(before.getBlockState()) == CETurbine.isHighPressureSteamTurbine(state)) return null;
+        var assembly = net.createplant.atomics.block.HighPressureTurbineMultiblock.assemblyInfo(level, pos, state);
+        if (!assembly.formed()) return null;
+        var rotors = new java.util.ArrayList<SteamTurbineBlockEntity>(assembly.shaftCount());
+        var step = Direction.fromAxisAndDirection(axis, Direction.AxisDirection.POSITIVE);
+        for (int i = 0; i < assembly.shaftCount(); i++) {
+            var at = assembly.start().relative(step, i);
+            if (!level.hasChunkAt(at) || !(level.getBlockEntity(at) instanceof SteamTurbineBlockEntity rotor)) return null;
+            rotors.add(rotor);
+        }
+        var kind = CETurbine.isHighPressureSteamTurbine(state) ? TURBINE_HIGH : TURBINE_LOW;
+        var center = Vec3.atCenterOf(assembly.start()).add(Vec3.atCenterOf(assembly.end())).scale(.5);
+        var parts = List.copyOf(rotors);
+        return new MachineSoundSource(be, kind, center, new MachineSoundSource.Group(parts,
+            () -> parts.stream().anyMatch(rotor -> rotor.thermodynamics().work() > 0),
+            () -> net.createplant.atomics.block.HighPressureTurbineMultiblock.isFormed(be.getLevel(), be.getBlockPos(), be.getBlockState())));
+    }
+
     private static void tintPowders(net.neoforged.neoforge.client.event.RegisterColorHandlersEvent.Item event) {
         event.register((stack, layer) -> 0xFFFFB850, net.createplant.atomics.registry.CEUranium.URANIUM_TRIOXIDE.get());
         event.register((stack, layer) -> 0xFF8A7464, net.createplant.atomics.registry.CEUranium.URANIUM_DIOXIDE.get());
@@ -129,6 +174,9 @@ public class AtomicsClient {
 
     private static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(net.createplant.atomics.registry.CEContinuousFactory.BODY_ENTITY.get(), net.createplant.atomics.client.FactoryBodyRenderer::new);
+        event.registerBlockEntityRenderer(net.createplant.atomics.registry.CETurbine.STEAM_TURBINE_ENTITY.get(), SteamTurbineRenderer::new);
+        event.registerBlockEntityRenderer(net.createplant.atomics.registry.CETurbine.HIGH_PRESSURE_TURBINE_PART_ENTITY.get(), HighPressureTurbinePartRenderer::new);
+        event.registerBlockEntityRenderer(net.createplant.atomics.registry.CETurbine.HIGH_PRESSURE_TURBINE_END_ENTITY.get(), HighPressureTurbineEndRenderer::new);
         event.registerBlockEntityRenderer(net.createplant.atomics.registry.CEHighStressMachines.CENTRIFUGE_ENTITY.get(), com.simibubi.create.content.kinetics.base.KineticBlockEntityRenderer::new);
         event.registerBlockEntityRenderer(net.createplant.atomics.registry.CEHighStressMachines.PRESS_ENTITY.get(), net.createplant.atomics.client.CubicPressRenderer::new);
         event.registerBlockEntityRenderer(net.createplant.atomics.registry.CELargePress.PRESS_ENTITY.get(), net.createplant.atomics.client.LargeMechanicalPressRenderer::new);

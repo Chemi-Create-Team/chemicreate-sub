@@ -63,7 +63,6 @@ public class CreatePlantJeiPlugin implements IModPlugin {
             new Kind("cell_electrolysis", "plant/electrolysis_cell", CEElectrolysis.CELL.get(), CEElectrolysis.CONTROLLER.get(), CEElectrolysis.ELECTRODE_PLATE.get(), CEElectrolysis.CELL.get()),
             new Kind("solar_salt", "plant/open_tank", CEBlocks.TANK_CASING.get(), CEBlocks.TANK_CASING.get()),
             new Kind("steam_generation", "plant/tubular_boiler", CETransport.STAINLESS_BOILER.get(), CETransport.STAINLESS_BOILER.get(), CETransport.HORIZONTAL_FLUID_TANK.get(), AllBlocks.FLUID_TANK.get(), AllBlocks.BLAZE_BURNER.get()),
-            new Kind("steam_turbine", "turbine/multiblock", CEItems.HIGH_PRESSURE_TURBINE_UNIT.get(), CEItems.HIGH_PRESSURE_TURBINE_UNIT.get(), CEItems.LOW_PRESSURE_TURBINE_UNIT.get()),
             new Kind("fuel_cell", "plant/fuel_cell", CEFuelCell.FUEL_CELL.get(), CEFuelCell.FUEL_CELL.get()),
             new Kind("electrolysis_furnace", "plant/electrolysis_furnace", CEFurnace.BUSBAR.get(), CEFurnace.BUSBAR.get(), CEFurnace.SHELL.get(), CEFurnace.ANODE.get()),
             new Kind("gas_compression", "chemistry/reciprocating_compressor", CEReciprocating.COMPRESSOR.get(), CEReciprocating.COMPRESSOR.get(), CEReciprocating.CYLINDER.get()),
@@ -206,14 +205,7 @@ public class CreatePlantJeiPlugin implements IModPlugin {
             new PlantProcess(List.of(), water, List.of(AllBlocks.FLUID_TANK.asStack(), burner), List.of(), List.of(ordinarySteam), note("steam_generation_ordinary")),
             new PlantProcess(List.of(), water, List.of(CETransport.HORIZONTAL_FLUID_TANK.toStack(), burner), List.of(), List.of(ordinarySteam), note("steam_generation_horizontal")),
             new PlantProcess(List.of(), water, List.of(CETransport.STAINLESS_BOILER.toStack(), burner), List.of(), List.of(highPressureSteam), note("steam_generation_high_pressure")));
-        var expansion = new ArrayList<PlantProcess>();
-        for (var grade : net.createplant.thermal.SteamGrades.values()) for (boolean low : List.of(false,true)) {
-            var feed = grade.stack(1000);
-            if (!low && grade == net.createplant.thermal.SteamGrades.EXHAUST) continue;
-            String key = grade == net.createplant.thermal.SteamGrades.EXHAUST ? "steam_turbine_low_exhaust" : low ? "steam_turbine_low" : "steam_turbine_high";
-            expansion.add(PlantProcess.fluids(List.of(feed), List.of(net.createplant.thermal.SteamGrades.outlet(feed, 1000, low)), note(key, Math.round(grade.workPerMb(low)))));
-        }
-        registration.addRecipes(type("steam_generation"),generation);registration.addRecipes(type("steam_turbine"),expansion);
+        registration.addRecipes(type("steam_generation"),generation);
         registration.addRecipes(type("ammonia_separator"),net.createplant.block.entity.AmmoniaSeparatorBlockEntity.recipes().stream().map(recipe->PlantProcess.fluids(recipe.inputs(),recipe.outputs(),note("ammonia_separator"))).toList());
         // A hundred batches, so that the oxygen leaving as liquid shows in whole mB.
         int airBatches = 100, perLiquid = DistillationProfile.gasPerLiquid(DistillationProfile.OXYGEN);

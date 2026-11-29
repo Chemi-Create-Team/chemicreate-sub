@@ -4,6 +4,8 @@ import json, sys
 sys.path.insert(0, 'tools')
 from generate_reactor_assets import A, NS
 from generate_petrochemical_ponder import Structure, OUT
+from pathlib import Path
+A = Path(__file__).resolve().parents[1] / 'atomics/src/main/resources/assets/create_refinery_n_reactors'  # the condenser content lives in the atomics addon
 
 SIDES = ('east', 'west', 'north', 'south', 'up', 'down')
 

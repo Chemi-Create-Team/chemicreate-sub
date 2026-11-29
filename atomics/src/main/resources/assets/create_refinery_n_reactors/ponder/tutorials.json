@@ -677,5 +677,378 @@
         }
       }
     ]
+  },
+  {
+    "id": "turbine_operation",
+    "size": 25,
+    "height": 11,
+    "scale": 0.31,
+    "components": [
+      "high_pressure_turbine_unit",
+      "low_pressure_turbine_unit",
+      "low_pressure_turbine_blade",
+      "high_pressure_turbine_blade",
+      "low_pressure_turbine_casing",
+      "high_pressure_turbine_casing",
+      "tarbin_end",
+      "low_pressure_turbine_end"
+    ],
+    "steps": [
+      {
+        "target": [
+          17,
+          5,
+          10
+        ],
+        "key": "step_1",
+        "reveal": [
+          0,
+          1,
+          0,
+          24,
+          10,
+          24
+        ]
+      },
+      {
+        "target": [
+          17,
+          5,
+          12
+        ],
+        "key": "step_2",
+        "reveal": [
+          0,
+          1,
+          0,
+          24,
+          10,
+          24
+        ]
+      },
+      {
+        "target": [
+          17,
+          5,
+          10
+        ],
+        "key": "step_3",
+        "reveal": [
+          0,
+          1,
+          0,
+          24,
+          10,
+          24
+        ]
+      },
+      {
+        "target": [
+          8,
+          1,
+          10
+        ],
+        "key": "step_4",
+        "reveal": [
+          0,
+          1,
+          0,
+          24,
+          10,
+          24
+        ]
+      },
+      {
+        "target": [
+          13,
+          5,
+          10
+        ],
+        "key": "step_5",
+        "reveal": [
+          0,
+          1,
+          0,
+          24,
+          10,
+          24
+        ]
+      },
+      {
+        "target": [
+          8,
+          5,
+          10
+        ],
+        "key": "step_6",
+        "reveal": [
+          0,
+          1,
+          0,
+          24,
+          10,
+          24
+        ]
+      }
+    ]
+  },
+  {
+    "id": "turbine_cycle",
+    "size": 25,
+    "height": 11,
+    "scale": 0.31,
+    "components": [
+      "high_pressure_turbine_unit",
+      "low_pressure_turbine_unit",
+      "low_pressure_turbine_blade",
+      "high_pressure_turbine_blade",
+      "low_pressure_turbine_casing",
+      "high_pressure_turbine_casing",
+      "tarbin_end",
+      "low_pressure_turbine_end"
+    ],
+    "steps": [
+      {
+        "target": [
+          17,
+          5,
+          12
+        ],
+        "key": "step_1",
+        "reveal": [
+          0,
+          1,
+          0,
+          24,
+          10,
+          24
+        ]
+      },
+      {
+        "target": [
+          8,
+          1,
+          10
+        ],
+        "key": "step_2",
+        "reveal": [
+          0,
+          1,
+          0,
+          24,
+          10,
+          24
+        ]
+      },
+      {
+        "target": [
+          8,
+          1,
+          10
+        ],
+        "key": "step_3",
+        "reveal": [
+          0,
+          1,
+          0,
+          24,
+          10,
+          24
+        ]
+      },
+      {
+        "target": [
+          8,
+          1,
+          10
+        ],
+        "key": "step_4",
+        "reveal": [
+          0,
+          1,
+          0,
+          24,
+          10,
+          24
+        ]
+      },
+      {
+        "target": [
+          17,
+          5,
+          10
+        ],
+        "key": "step_5",
+        "reveal": [
+          0,
+          1,
+          0,
+          24,
+          10,
+          24
+        ]
+      }
+    ]
+  },
+  {
+    "id": "turbine_safety",
+    "size": 25,
+    "height": 11,
+    "scale": 0.31,
+    "components": [
+      "high_pressure_turbine_unit",
+      "low_pressure_turbine_unit",
+      "low_pressure_turbine_blade",
+      "high_pressure_turbine_blade",
+      "low_pressure_turbine_casing",
+      "high_pressure_turbine_casing",
+      "tarbin_end",
+      "low_pressure_turbine_end"
+    ],
+    "steps": [
+      {
+        "target": [
+          17,
+          5,
+          10
+        ],
+        "key": "step_1",
+        "reveal": [
+          0,
+          1,
+          0,
+          24,
+          10,
+          24
+        ]
+      },
+      {
+        "target": [
+          8,
+          1,
+          10
+        ],
+        "key": "step_2",
+        "reveal": [
+          0,
+          1,
+          0,
+          24,
+          10,
+          24
+        ]
+      },
+      {
+        "target": [
+          8,
+          5,
+          14
+        ],
+        "key": "step_3",
+        "reveal": [
+          0,
+          1,
+          0,
+          24,
+          10,
+          24
+        ]
+      },
+      {
+        "target": [
+          13,
+          5,
+          10
+        ],
+        "key": "step_4",
+        "reveal": [
+          0,
+          1,
+          0,
+          24,
+          10,
+          24
+        ]
+      },
+      {
+        "target": [
+          17,
+          5,
+          12
+        ],
+        "key": "step_5",
+        "reveal": [
+          0,
+          1,
+          0,
+          24,
+          10,
+          24
+        ]
+      },
+      {
+        "target": [
+          17,
+          5,
+          10
+        ],
+        "key": "step_6",
+        "reveal": [
+          0,
+          1,
+          0,
+          24,
+          10,
+          24
+        ]
+      }
+    ]
+  },
+  {
+    "id": "steam_condenser",
+    "size": 14,
+    "height": 7,
+    "scale": 0.6,
+    "components": [
+      "low_pressure_turbine_end",
+      "ammonia_separator",
+      "stainless_steel_pipe"
+    ],
+    "steps": [
+      {
+        "target": [
+          0,
+          3,
+          3
+        ],
+        "key": "step_1"
+      },
+      {
+        "target": [
+          3,
+          3,
+          3
+        ],
+        "key": "step_2",
+        "speed": 64
+      },
+      {
+        "target": [
+          7,
+          4,
+          3
+        ],
+        "key": "step_3"
+      },
+      {
+        "target": [
+          12,
+          3,
+          3
+        ],
+        "key": "step_4",
+        "speed": 64
+      }
+    ]
   }
 ]

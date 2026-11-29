@@ -31,6 +31,10 @@ public final class PlantPonderScenes {
     /** What an addon adds to one catalogue tutorial; a fresh instance is made for every scene. */
     public interface Extension {
         default boolean ownsReveal() { return false; }
+        /** Builds the whole structure at once up front, as a tutorial without per-step reveals does. */
+        default boolean buildsWhole() { return false; }
+        /** Replaces the base structure before anything is shown; runs once at the start of the scene. */
+        default void begin(CreateSceneBuilder scene, SceneBuildingUtil util, Selection factory) { }
         default void step(CreateSceneBuilder scene, SceneBuildingUtil util, PlantTutorialCatalog.Tutorial tutorial, PlantTutorialCatalog.Step step, BlockPos target, Selection factory) { }
         default BlockState placed(BlockState state) { return state; }
     }
@@ -65,18 +69,15 @@ public final class PlantPonderScenes {
         int height=tutorial.height()==null ? 7 : tutorial.height();
         var factory = util.select().fromTo(0, 1, 0, size-1, height-1, size-1);
         var extension = EXTENSIONS.containsKey(tutorial.id()) ? EXTENSIONS.get(tutorial.id()).get() : null;
-        if(tutorial.id().startsWith("turbine_")) {
-            scene.world().setBlocks(factory, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), false);
-            ElectrolysisPonderScenes.completeThermalTurbine(scene,util);
-        }
+        if (extension != null) extension.begin(scene, util, factory);
         if (tutorial.formed() != null) scene.world().modifyBlocks(factory, state -> extension == null ? placed(state) : extension.placed(placed(state)), false);
-        if (tutorial.id().startsWith("turbine_") || tutorial.steps().stream().noneMatch(step -> step.reveal() != null)) {
+        if (extension != null && extension.buildsWhole() || tutorial.steps().stream().noneMatch(step -> step.reveal() != null)) {
             PonderText.build(scene, util, 0, 1, 0, size-1, height-1, size-1, Direction.DOWN);
         }
         scene.idle(15);
         for (var step : tutorial.steps()) {
             BlockPos target = new BlockPos(step.target()[0], step.target()[1], step.target()[2]);
-            if (step.reveal() != null && (extension == null || !extension.ownsReveal()) && !tutorial.id().startsWith("turbine_")) {
+            if (step.reveal() != null && (extension == null || !extension.ownsReveal())) {
                 int[] box = step.reveal();
                 PonderText.build(scene, util, box[0], box[1], box[2], box[3], box[4], box[5], Direction.DOWN);
                 scene.idle(15);
@@ -92,10 +93,6 @@ public final class PlantPonderScenes {
                 });
             }
             if (extension != null) extension.step(scene, util, tutorial, step, target, factory);
-            if(tutorial.id().startsWith("turbine_") && step.key().equals("step_2")){
-                scene.world().modifyBlockEntity(new BlockPos(17,5,10),net.createplant.block.entity.SteamTurbineBlockEntity.class,rotor->{rotor.thermodynamics().input().fill(net.createplant.thermal.FluidThermal.at(FluidForm.STEAM.stack(1000),750),net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE);rotor.thermodynamics().step(true,64);});
-                scene.world().setKineticSpeed(util.select().fromTo(2,5,10,19,5,10),256);
-            }
             if (tutorial.id().equals("process_gas_recovery")) steamRecovery(scene, util, step.key(), target);
             if (tutorial.id().equals("gas_pipes") && step.key().equals("step_5")) {
                 scene.world().destroyBlock(target);

@@ -149,7 +149,7 @@ public final class FusionPonderScenes {
         scene.world().modifyBlock(generator, state -> state.hasProperty(net.createplant.atomics.block.FusionMotorGeneratorBlock.ACTIVE)
             ? state.setValue(net.createplant.atomics.block.FusionMotorGeneratorBlock.ACTIVE, true) : state, false);
         scene.overlay().showControls(util.vector().blockSurface(new BlockPos(10, 2, 4), Direction.EAST), Pointing.RIGHT, 70)
-            .withItem(new net.minecraft.world.item.ItemStack(net.createplant.registry.CEBlocks.HIGH_PRESSURE_STEAM_TURBINE.get()));
+            .withItem(new net.minecraft.world.item.ItemStack(net.createplant.atomics.registry.CETurbine.HIGH_PRESSURE_STEAM_TURBINE.get()));
         scene.overlay().showOutline(PonderPalette.GREEN, "motor_generator_transfer", util.select().fromTo(5, 2, 4, 10, 2, 4), 120);
         text(scene, util, MOTOR_GENERATOR, new BlockPos(9, 2, 4), "transfer");
 

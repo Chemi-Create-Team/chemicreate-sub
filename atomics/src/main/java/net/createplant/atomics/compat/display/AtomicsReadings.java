@@ -26,6 +26,9 @@ public final class AtomicsReadings implements MachineReadings.Addon {
         MachineReadings.registerOwner(ConverterShellBlockEntity.class, ConverterShellBlockEntity::controller);
         MachineReadings.registerOwner(FuelChannelBlockEntity.class, AtomicsReadings::reactorController);
         MachineReadings.registerOwner(RodCapBlockEntity.class, AtomicsReadings::reactorController);
+        MachineReadings.registerOwner(CondenserCoolingPortBlockEntity.class, CondenserCoolingPortBlockEntity::owner);
+        MachineReadings.registerOwner(HighPressureTurbineEndBlockEntity.class, HighPressureTurbineEndBlockEntity::exhaustSource);
+        MachineReadings.registerOwner(HighPressureTurbinePartBlockEntity.class, HighPressureTurbinePartBlockEntity::rotor);
     }
 
     @Override public Reading read(BlockEntity original, String key, Direction face) {
@@ -59,6 +62,23 @@ public final class AtomicsReadings implements MachineReadings.Addon {
     @Override public Reading readOwned(BlockEntity original, BlockEntity be, String key, Direction face) {
         var level = be.getLevel();
         var pos = be.getBlockPos();
+        if (be instanceof CondenserWaterboxBlockEntity condenser) {
+            if (key.equals("cooling_power")) return new Reading(condenser.watts() / 1e6, 338);
+            if (key.equals("formed")) return new Reading(condenser.formed() ? 1 : 0, 1);
+            for (int i = 0; i < 2; i++) {
+                var tank = i == 0 ? condenser.cold() : condenser.hot();
+                if (key.equals("fluid_" + i)) return new Reading(tank.getFluidAmount(), tank.getCapacity());
+            }
+        }
+        if(be instanceof SteamTurbineBlockEntity turbine){
+            switch(key){
+                case "condenser_heat":return new Reading(turbine.thermodynamics().pendingCondenserJoules()/1e6,net.createplant.atomics.thermal.TurbineThermal.CONDENSER_HEAT_CAPACITY/1e6);
+                case "steam_flow":return new Reading(turbine.localSteamInput(),64);
+                case "rotor_power":return new Reading(turbine.thermodynamics().work()*20,net.createplant.atomics.thermal.TurbineThermal.MAX_J*20);
+                case "rotor_feed":return new Reading(turbine.thermodynamics().input().getFluidAmount(),64000);
+                case "rotor_work":return new Reading(turbine.thermodynamics().totalWork(),0);
+            }
+        }
         if (be instanceof FuelCycleMachineBlockEntity machine) {
             if (key.equals("formed")) return new Reading(machine.formed() ? 1 : 0, 1);
             if (key.equals("progress")) return new Reading(machine.progress(), 0);
@@ -237,6 +257,8 @@ public final class AtomicsReadings implements MachineReadings.Addon {
     }
 
     @Override public Component statusOwned(BlockEntity original, BlockEntity be) {
+        if (be instanceof CondenserWaterboxBlockEntity condenser) return Component.translatable("plant_systems.status." + condenser.status());
+        if (be instanceof SteamTurbineBlockEntity turbine) return Component.translatable("turbine.create_refinery_n_reactors." + turbine.thermodynamics().status());
         if (be instanceof FuelCycleMachineBlockEntity machine) return Component.translatable("plant_systems.status." + machine.status());
         if (be instanceof ConverterTrunnionBearingBlockEntity converter)
             return Component.translatable("converter.create_refinery_n_reactors.status." + converter.status());

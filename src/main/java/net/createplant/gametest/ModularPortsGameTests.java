@@ -67,37 +67,5 @@ public final class ModularPortsGameTests {
             && shown.fluidProducts().size() == 2 && shown.fluidProducts().get(1).is(CESharedChemicals.FLUORINE.get())
             && shown.fluidProducts().get(1).getAmount() == 100, "Ponder shows the same fluoride-electrolysis batch");h.succeed();
     }
-    @GameTest(template="test_petrochemical")
-    public static void exteriorTurbineEndPanelExposesTheSameExhaustAndDisconnectsSafely(GameTestHelper h) {
-        BlockPos turbinePos=new BlockPos(3,1,3),end=turbinePos.east(),panel=end.above(2);
-        h.setBlock(turbinePos,CEBlocks.STEAM_TURBINE.get().defaultBlockState().setValue(SteamTurbineBlock.AXIS,Direction.Axis.X));
-        var turbine=(SteamTurbineBlockEntity)h.getBlockEntity(turbinePos);
-        var saved=turbine.saveWithoutMetadata(h.getLevel().registryAccess());saved.put("RotorExhaust",steamTank(5000,h));
-        turbine.loadWithComponents(saved,h.getLevel().registryAccess());
-        var state=CEBlocks.LOW_PRESSURE_TURBINE_END.get().defaultBlockState();h.setBlock(end,state);
-        var panelState=state.setValue(HighPressureTurbineEndBlock.RING_Y,HighPressureTurbineEndBlock.ringStateValue(2));h.setBlock(panel,panelState);
-        var port=h.getLevel().getCapability(Capabilities.FluidHandler.BLOCK,h.absolutePos(panel),Direction.EAST);
-        h.assertTrue(port!=null && port.drain(5000,SIMULATE).getAmount()==5000 && turbine.getRecoverableExhaust()==5000,"The reachable outer end panel must expose the same finite internal exhaust, without consuming it in simulation");
-        h.setBlock(end,Blocks.AIR);
-        h.assertTrue(port.drain(5000,EXECUTE).isEmpty() && turbine.getRecoverableExhaust()==5000,"Removing the end connection must disable even a cached panel port");
-        h.setBlock(end,state);h.setBlock(panel,panelState);
-        var restored=h.getLevel().getCapability(Capabilities.FluidHandler.BLOCK,h.absolutePos(panel),Direction.EAST);
-        h.assertTrue(restored!=null && restored.drain(5000,EXECUTE).getAmount()==5000 && turbine.getSteamCapability().drain(5000,EXECUTE).isEmpty(),"Reconnecting a panel must recover the shared exhaust once, without a second copy at the center");h.succeed();
-    }
-    @GameTest(template="test_petrochemical")
-    public static void turbineRecoveryPreservesSavedExhaustAndCannotDrainUnspentSteam(GameTestHelper h) {
-        BlockPos at=new BlockPos(3,1,3);h.setBlock(at,CEBlocks.STEAM_TURBINE.get());
-        var be=(SteamTurbineBlockEntity)h.getBlockEntity(at);
-        var tag=be.saveWithoutMetadata(h.getLevel().registryAccess());tag.put("RotorExhaust",steamTank(5000,h));tag.put("RotorInput",steamTank(1234,h));
-        be.loadWithComponents(tag,h.getLevel().registryAccess());
-        var handler=h.getLevel().getCapability(Capabilities.FluidHandler.BLOCK,h.absolutePos(at),Direction.UP);
-        h.assertTrue(handler!=null && handler.getTanks()==2 && handler.getFluidInTank(1).getAmount()==5000,"The saved low-pressure exhaust must have a physical condenser port");
-        h.assertTrue(handler.drain(5000,SIMULATE).getAmount()==5000 && be.getRecoverableExhaust()==5000,"Recovery simulation cannot spend saved exhaust");
-        h.assertTrue(handler.drain(5000,EXECUTE).getAmount()==5000 && handler.drain(5000,EXECUTE).isEmpty() && be.thermodynamics().input().getFluidAmount()==1234,"Only spent exhaust may be extracted, exactly once; unspent turbine feed remains protected");
-        h.setBlock(at,Blocks.AIR);h.assertTrue(handler.drain(5000,EXECUTE).isEmpty(),"Removed turbine ports must be inert");
-        h.setBlock(at,CEBlocks.HIGH_PRESSURE_STEAM_TURBINE.get());var high=(SteamTurbineBlockEntity)h.getBlockEntity(at);
-        high.loadWithComponents(tag,h.getLevel().registryAccess());h.assertTrue(high.getSteamCapability().drain(5000,EXECUTE).getAmount()==5000,"A high-pressure stage exposes its finite exhaust for standard inter-stage pipes");h.succeed();
-    }
-    private static net.minecraft.nbt.CompoundTag steamTank(int amount,GameTestHelper h){var tank=new net.createplant.thermal.ThermalFluidTank(64000,f->{});tank.fill(net.createplant.thermal.FluidThermal.at(FluidForm.STEAM.stack(amount),450),EXECUTE);return tank.writeToNBT(h.getLevel().registryAccess(),new net.minecraft.nbt.CompoundTag());}
 
 }

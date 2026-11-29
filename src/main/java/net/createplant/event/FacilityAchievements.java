@@ -32,7 +32,6 @@ public final class FacilityAchievements {
         of("large_heat_exchanger", ReactorMachineBlockEntity.class, be -> be.formed() && be.getBlockState().is(CEHeating.LARGE_EXCHANGER_CONTROLLER)),
         of("jacketed_pipe", ReactorMachineBlockEntity.class, be -> be.formed() && be.getBlockState().is(CEHeating.JACKET_CONTROLLER)),
         of("cooling_tower", CoolingTowerBlockEntity.class, CoolingTowerBlockEntity::formed),
-        of("condenser", CondenserWaterboxBlockEntity.class, CondenserWaterboxBlockEntity::formed),
         of("cold_box", CryogenicColdBoxBlockEntity.class, CryogenicColdBoxBlockEntity::formed),
         of("electrolysis_furnace", ElectrolysisFurnaceBlockEntity.class, ElectrolysisFurnaceBlockEntity::formed),
         of("electrolysis_cell", ElectrolysisControllerBlockEntity.class, ElectrolysisControllerBlockEntity::formed),

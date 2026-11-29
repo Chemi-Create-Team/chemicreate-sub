@@ -20,7 +20,7 @@ public final class LogisticsCreativeTabs {
         CECreativeModeTabs.addonTab(TABS, CreateRnrLogistics.MOD_ID, "itemGroup.%s.base".formatted(CreateRnrLogistics.MOD_ID),
             () -> new ItemStack(BuiltInRegistries.ITEM.get(net.createplant.CreatePlant.location("industrial_arm"))));
         TABS.register(modEventBus);
-        CECreativeModeTabs.addGroupAfter("low_pressure_turbine_end", "anfo", "blasting_charge");
+        CECreativeModeTabs.addGroupAfter("asbestos_wrapped_electrode", "anfo", "blasting_charge");
         CECreativeModeTabs.insertBefore("facility_constructor", "quarry_drive", "industrial_dispatch_board");
         CECreativeModeTabs.insertAfter("vault_hatch", "industrial_arm", "welding_torch");
     }

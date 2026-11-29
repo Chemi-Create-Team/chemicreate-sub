@@ -19,7 +19,7 @@ public final class ClientQualityCheck {
     // cached bitmap glyphs; that is unrelated to the asset/translation check.
     private static final String[] LANGUAGES={System.getProperty("createplant.clientQualityLanguage","ja_jp")};
     private static int language,target;
-    private static String[] TARGETS=System.getProperty("createplant.clientQualityTargets","reciprocating_compressor,fractionating_column,high_pressure_turbine_blade,reactor_separator_core,cooling_fan").split(",");
+    private static String[] TARGETS=System.getProperty("createplant.clientQualityTargets","reciprocating_compressor,fractionating_column,reactor_separator_core,cooling_fan").split(",");
     private static final Set<String> scenes=new TreeSet<>();
     private ClientQualityCheck() { }
 
@@ -204,15 +204,6 @@ public final class ClientQualityCheck {
                 Files.writeString(mc.gameDirectory.toPath().resolve("separator-ponder-state-"+target+".json"),new GsonBuilder().setPrettyPrinting().create().toJson(
                     Map.of("scene",scene.getId().toString(),"layers",drum.getHeight(),"width",drum.getWidth(),"front",drum.front().getSerializedName(),"liquidFraction",drum.liquidFraction(),"fluid",drum.gaugeLiquid().getHoverName().getString())));
             } catch(java.io.IOException error){throw new IllegalStateException(error);}
-        }
-        if (TARGETS[target].contains("turbine_unit@")) {
-            var world = ((PonderUI) mc.screen).getActiveScene().getWorld();
-            for (var unit : net.createplant.ponder.TurbineUnitPonderScenes.layouts()) {
-                for (var entry : net.createplant.block.TurbineUnit.states(unit).entrySet()) {
-                    if (!world.getBlockState(entry.getKey()).equals(entry.getValue()))
-                        throw new IllegalStateException("Incomplete turbine Ponder at " + entry.getKey());
-                }
-            }
         }
 
         if (Boolean.getBoolean("createplant.vesselClientCheck")) VesselClientCheck.verify(mc);

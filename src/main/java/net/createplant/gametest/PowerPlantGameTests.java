@@ -56,45 +56,4 @@ h.assertTrue(tower.formed(), "The compact 25 x 25 x 36 tower forms");
         tower.structureChanged();h.assertTrue(!tower.formed(), "Removing the tower rim stops cooling immediately");h.succeed();
     }
 
-    @GameTest(template = "test_fractionation")
-    public static void condenserConvertsFiniteCoolingWaterOnlyWhenItsWarmOutletHasSpace(GameTestHelper h) {
-        var low=TurbineThermalGameTests.build(h.getLevel(),h.absolutePos(BlockPos.ZERO))[1];var box=low.getBlockPos().south(3);
-        for(var cell:CondenserWaterboxBlockEntity.cells(box,Direction.NORTH))h.getLevel().setBlock(cell.pos(),cell.state(),2);
-        var condenser=(CondenserWaterboxBlockEntity)h.getLevel().getBlockEntity(box);condenser.tick();h.assertTrue(condenser.formed() && condenser.rotor()==low,"The waterbox joins the radial LP casing");
-        var state=new net.minecraft.nbt.CompoundTag();low.thermodynamics().write(state,h.getLevel().registryAccess());state.putDouble("RotorPendingCondenserJoules",1000000);low.thermodynamics().read(state,h.getLevel().registryAccess());
-        condenser.cold().fill(new FluidStack(Fluids.WATER,1000),EXECUTE);condenser.hot().fill(FluidForm.WARM_WATER.stack(CondenserWaterboxBlockEntity.CAPACITY),EXECUTE);condenser.tick();
-        near(h,low.thermodynamics().pendingCondenserJoules(),1000000,"A blocked warm outlet consumes no condenser budget");h.assertTrue(condenser.cold().getFluidAmount()==1000,"A blocked outlet keeps all cooling water");
-        condenser.hot().drain(1000,EXECUTE);condenser.tick();
-        h.assertTrue(condenser.cold().isEmpty() && FluidForm.WARM_WATER.matches(condenser.hot().getFluid()) && condenser.hot().getFluidAmount()==CondenserWaterboxBlockEntity.CAPACITY,"Freeing output space converts exactly 1000 water into warm water");
-        near(h,low.thermodynamics().pendingCondenserJoules(),980000,"The fixed cooling-water work is debited exactly once");h.succeed();
-    }
-
-    @GameTest(template = "test_fractionation", timeoutTicks = 220)
-    public static void condenserCoolingUsesAccessibleNativePumpPorts(GameTestHelper h) {
-        var level = h.getLevel();var low = TurbineThermalGameTests.build(level, h.absolutePos(BlockPos.ZERO))[1];
-        BlockPos box = low.getBlockPos().south(3);
-        for (var cell : CondenserWaterboxBlockEntity.cells(box, Direction.NORTH)) level.setBlock(cell.pos(), cell.state(), 2);
-        var condenser = (CondenserWaterboxBlockEntity)level.getBlockEntity(box);condenser.tick();
-        BlockPos feedTank = box.west(5), productTank = box.east(5), feedPump = box.west(3), productPump = box.east(3);
-        for (BlockPos pos : new BlockPos[]{feedTank, productTank}) level.setBlock(pos, AllBlocks.FLUID_TANK.getDefaultState(), 3);
-        for (int offset : new int[]{-4, -2, 2, 4}) level.setBlock(box.east(offset), AllBlocks.FLUID_PIPE.getDefaultState(), 3);
-        for (BlockPos pump : new BlockPos[]{feedPump, productPump}) {
-            level.setBlock(pump, AllBlocks.MECHANICAL_PUMP.getDefaultState().setValue(BlockStateProperties.FACING, Direction.EAST), 3);
-            level.setBlock(pump.above(), AllBlocks.COGWHEEL.getDefaultState().setValue(BlockStateProperties.AXIS, Direction.Axis.X), 3);
-            level.setBlock(pump.above().east(), AllBlocks.CREATIVE_MOTOR.getDefaultState().setValue(BlockStateProperties.FACING, Direction.WEST), 3);
-            ((com.simibubi.create.content.kinetics.motor.CreativeMotorBlockEntity)level.getBlockEntity(pump.above().east())).generatedSpeed.setValue(128);
-        }
-        ((FluidTankBlockEntity)level.getBlockEntity(feedTank)).getTankInventory().fill(water(8000, 285.15), EXECUTE);
-        var pending=new net.minecraft.nbt.CompoundTag();low.thermodynamics().write(pending,level.registryAccess());pending.putDouble("RotorPendingCondenserJoules",1000000);low.thermodynamics().read(pending,level.registryAccess());
-        h.runAfterDelay(180, () -> {
-            var feed = ((FluidTankBlockEntity)level.getBlockEntity(feedTank)).getControllerBE().getTankInventory();
-            var product = ((FluidTankBlockEntity)level.getBlockEntity(productTank)).getControllerBE().getTankInventory();
-            h.assertTrue(product.getFluidAmount() > 0 && FluidForm.WARM_WATER.matches(product.getFluid()),
-                "Actual Create pipes and pumps carry coolant through the side waterboxes and extract warmed water");
-            h.assertTrue(feed.getFluidAmount() + product.getFluidAmount() + condenser.cold().getFluidAmount() + condenser.hot().getFluidAmount() == 8000,
-                "The secondary circuit conserves every mB through the two native pumps");h.succeed();
-        });
-    }
-
-
 }

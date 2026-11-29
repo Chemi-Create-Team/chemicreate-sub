@@ -34,7 +34,6 @@ public class CreatePlant {
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.createplant.safety.CorrosiveContact::protectWithClothing);
         net.createplant.registry.CEThermal.register(modEventBus);
         net.createplant.registry.CEMixtures.register(modEventBus);
-        modEventBus.addListener(net.createplant.block.entity.HighPressureTurbinePartBlockEntity::registerCapabilities);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.createplant.block.ColumnLadder::climbSound);
         CEFluids.register(modEventBus);
         net.createplant.registry.CEProcessFluids.register(modEventBus);
@@ -89,8 +88,6 @@ public class CreatePlant {
         net.createplant.recipe.StateFluidIngredient.register(modEventBus);
         modEventBus.addListener(net.createplant.block.entity.TankCasingBlockEntity::registerCapabilities);
         modEventBus.addListener(net.createplant.block.entity.PlantFluidTankBlockEntity::registerCapabilities);
-        modEventBus.addListener(net.createplant.block.entity.SteamTurbineBlockEntity::registerCapabilities);
-        modEventBus.addListener(net.createplant.block.entity.HighPressureTurbineEndBlockEntity::registerCapabilities);
         net.createplant.registry.CELegacyIds.register(modEventBus);
     }
 

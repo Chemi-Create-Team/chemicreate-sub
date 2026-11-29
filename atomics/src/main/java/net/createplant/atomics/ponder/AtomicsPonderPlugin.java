@@ -13,6 +13,20 @@ public class AtomicsPonderPlugin implements PonderPlugin {
 
     @Override
     public void registerScenes(PonderSceneRegistrationHelper<ResourceLocation> helper) {
+        helper.forComponents(CreatePlant.location("condenser_waterbox"), CreatePlant.location("condenser_shell"), CreatePlant.location("condenser_tube_bundle"),
+            CreatePlant.location("condenser_cooling_inlet"), CreatePlant.location("condenser_cooling_outlet"))
+            .addStoryBoard("plant/condenser_loop", TurbinePonderScenes::condenser);
+        helper.forComponents(
+                CreatePlant.location("high_pressure_turbine_unit"),
+                CreatePlant.location("low_pressure_turbine_unit"),
+                CreatePlant.location("low_pressure_turbine_blade"),
+                CreatePlant.location("high_pressure_turbine_blade"),
+                CreatePlant.location("low_pressure_turbine_casing"),
+                CreatePlant.location("high_pressure_turbine_casing"),
+                CreatePlant.location("low_pressure_turbine_end"),
+                CreatePlant.location("tarbin_end"),
+                CreatePlant.location("stainless_steel_pipe"))
+            .addStoryBoard("turbine/multiblock", TurbinePonderScenes::turbineMultiblock);
         helper.forComponents(CreatePlant.location("cubic_press")).addStoryBoard("plant/cubic_press", HighStressPonderScenes::press);
         helper.forComponents(CreatePlant.location("large_mechanical_press"), CreatePlant.location("large_depot"), CreatePlant.location("large_iron_plate"))
             .addStoryBoard("plant/large_press", LargePressPonderScenes::press);

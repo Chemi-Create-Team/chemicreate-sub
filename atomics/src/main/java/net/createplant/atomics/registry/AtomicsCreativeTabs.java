@@ -21,6 +21,10 @@ public final class AtomicsCreativeTabs {
             () -> new ItemStack(BuiltInRegistries.ITEM.get(net.createplant.CreatePlant.location("fuel_rod"))));
         TABS.register(modEventBus);
         CECreativeModeTabs.insertBefore("bauxite_ore", "uranium_ore", "deepslate_uranium_ore");
+        CECreativeModeTabs.insertAfter("asbestos_wrapped_electrode", "high_pressure_turbine_blade", "low_pressure_turbine_blade", "tarbin_end", "low_pressure_turbine_end");
+        CECreativeModeTabs.insertBefore("large_flywheel", "high_pressure_turbine_unit", "low_pressure_turbine_unit");
+        CECreativeModeTabs.insertAfter("large_flywheel", "high_pressure_turbine_casing", "low_pressure_turbine_casing");
+        CECreativeModeTabs.insertAfter("cooling_tower_makeup_inlet", "condenser_waterbox", "condenser_shell", "condenser_tube_bundle", "condenser_cooling_inlet", "condenser_cooling_outlet");
         CECreativeModeTabs.insertAfter("deepslate_halite_ore", "serpentinite");
         CECreativeModeTabs.insertBefore("bauxite", "uraninite");
         CECreativeModeTabs.insertAfter("cement_powder", "borosilicate_glass_frit");
@@ -28,13 +32,13 @@ public final class AtomicsCreativeTabs {
             "large_iron_plate", "cast_steel_slab", "cast_stainless_steel_slab", "thick_steel_plate", "steel_h_beam", "steel_rail_stock",
             "copper_foil", "aluminum_foil", "electrical_steel_sheet", "stainless_clad_plate", "lead_sheet", "gold_foil", "steel_core_aluminum_cable",
             "heavy_wire_rope", "deformed_workpiece", "loose_winding");
-        CECreativeModeTabs.addGroupAfter("low_pressure_turbine_end",
+        CECreativeModeTabs.addGroupAfter("asbestos_wrapped_electrode",
             "yellowcake", "uranium_trioxide", "uranium_dioxide", "uranium_tetrafluoride", "enriched_uranium_dioxide", "green_uranium_pellet",
             "uranium_pellet", "fuel_rod", "compact_uranium_dioxide", "green_compact_uranium_pellet", "compact_uranium_pellet",
             "compact_enriched_fuel_rod", "control_rod", "plutonium_dioxide", "depleted_uranium_dioxide", "mox_powder", "green_mox_pellet",
             "mox_pellet", "mox_fuel_rod", "lithium_target_rod", "irradiated_lithium_target_rod", "lithium_lead_blanket_cartridge",
             "irradiation_cartridge", "tungsten_divertor_cassette");
-        CECreativeModeTabs.addGroupAfter("low_pressure_turbine_end",
+        CECreativeModeTabs.addGroupAfter("asbestos_wrapped_electrode",
             "spent_fuel_rod", "spent_control_rod", "chopped_spent_fuel", "spent_cladding_hulls", "spent_blanket_cartridge", "irradiated_cartridge",
             "spent_divertor_cassette", "empty_waste_canister", "vitrified_waste_canister");
         CECreativeModeTabs.insertAfter("industrial_glass", "silica_refractory_bricks", "zirconia_refractory_bricks");

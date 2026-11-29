@@ -5,7 +5,6 @@ import com.simibubi.create.AllBlocks;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import com.simibubi.create.content.kinetics.motor.CreativeMotorBlockEntity;
 import net.createplant.CreatePlant;
-import net.createplant.block.HighPressureTurbineEndBlock;
 import net.createplant.block.entity.LargeFlywheelBlockEntity;
 import net.createplant.registry.CEBlocks;
 import net.createplant.registry.CEFluids;
@@ -29,46 +28,6 @@ public final class RotationalEquipmentGameTests {
     private static final BlockPos FLYWHEEL_START = new BlockPos(8, 4, 8);
 
     private RotationalEquipmentGameTests() { }
-
-    @GameTest(template = "test_fractionation", timeoutTicks = 160)
-    public static void turbineHubReservesItsAxisForMechanicalOutput(GameTestHelper helper) {
-        var level = helper.getLevel();
-        BlockPos base = helper.absolutePos(BlockPos.ZERO);
-        var turbines = TurbineThermalGameTests.build(level, base);
-        BlockPos highPressureRotor = base.offset(13, 4, 10);
-        BlockPos endCenter = base.offset(16, 4, 10);
-        BlockPos endRing = endCenter.above();
-
-        helper.assertTrue(level.getCapability(Capabilities.FluidHandler.BLOCK,
-                highPressureRotor, Direction.EAST) == null,
-            "The rotor block itself must not expose a fluid handler on its shaft axis");
-        helper.assertTrue(level.getCapability(Capabilities.FluidHandler.BLOCK, endCenter, Direction.EAST) == null,
-            "The turbine hub's exposed axial face must be reserved for a Create shaft, not a steam pipe");
-        helper.assertTrue(((HighPressureTurbineEndBlock) level.getBlockState(endCenter).getBlock())
-                .hasShaftTowards(level, endCenter, level.getBlockState(endCenter), Direction.EAST),
-            "The center of the turbine end plate must expose a mechanical shaft");
-        helper.assertTrue(level.getCapability(Capabilities.FluidHandler.BLOCK, endRing, Direction.UP) != null,
-            "Steam and exhaust remain accessible through the non-hub end-ring ports");
-
-        BlockPos outputShaft = endCenter.east();
-        level.setBlock(outputShaft, AllBlocks.SHAFT.getDefaultState()
-            .setValue(BlockStateProperties.AXIS, Direction.Axis.X), 3);
-        FluidStack steam = FluidThermal.at(FluidForm.HIGH_PRESSURE_STEAM.stack(4_000), 750);
-        IFluidHandler casingInlet = level.getCapability(Capabilities.FluidHandler.BLOCK,
-            highPressureRotor.above(), Direction.UP);
-        helper.assertTrue(casingInlet != null
-                && casingInlet.fill(steam, IFluidHandler.FluidAction.EXECUTE) == 4_000,
-            "The completed turbine accepts its startup steam through the outer casing instead of its shaft");
-
-        helper.runAfterDelay(100, () -> {
-            helper.assertTrue(turbines[0].thermodynamics().totalWork() > 0,
-                "Steam entering through the casing must perform turbine work");
-            helper.assertTrue(level.getBlockEntity(outputShaft) instanceof KineticBlockEntity shaft
-                    && Math.abs(shaft.getSpeed()) > 0,
-                "Steam operation must deliver Create rotation through the unobstructed axial hub");
-            helper.succeed();
-        });
-    }
 
     @GameTest(template = "test_fractionation", timeoutTicks = 260)
     public static void coupledFlywheelsChargeAndTakeOverAfterTheMotorStops(GameTestHelper helper) {

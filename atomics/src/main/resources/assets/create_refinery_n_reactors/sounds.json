@@ -30,5 +30,17 @@
   "machine.fusion_crane": {
     "subtitle": "subtitles.create_refinery_n_reactors.machine.fusion_crane",
     "sounds": [{ "name": "create_refinery_n_reactors:machine/fusion_crane", "attenuation_distance": 32 }]
+  },
+  "machine.turbine_high": {
+    "subtitle": "subtitles.create_refinery_n_reactors.machine.turbine_high",
+    "sounds": [{ "name": "create_refinery_n_reactors:machine/turbine_high", "attenuation_distance": 32 }]
+  },
+  "machine.turbine_low": {
+    "subtitle": "subtitles.create_refinery_n_reactors.machine.turbine_low",
+    "sounds": [{ "name": "create_refinery_n_reactors:machine/turbine_low", "attenuation_distance": 32 }]
+  },
+  "machine.condenser": {
+    "subtitle": "subtitles.create_refinery_n_reactors.machine.condenser",
+    "sounds": [{ "name": "create_refinery_n_reactors:machine/condenser", "attenuation_distance": 32 }]
   }
 }

@@ -37,28 +37,4 @@ public final class PlantSystemsPonderScenes {
         text(scene, util, id, "climate", new BlockPos(13, 36, 13));
         text(scene, util, id, "stop", new BlockPos(13, 2, 1));scene.markAsFinished();
     }
-    public static void condenser(SceneBuilder builder, SceneBuildingUtil util) {
-        String id = "condenser_loop";var scene = begin(builder, id, 25, .31f);
-        scene.world().setBlock(new BlockPos(24,10,24), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), false);
-        for (var unit : TurbineUnitPonderScenes.layouts())
-            if (unit.stage() == net.createplant.block.TurbineUnit.Stage.LOW) TurbineUnitPonderScenes.section(scene, unit);
-        PonderText.build(scene, util, 7,4,16,9,4,21, Direction.DOWN);
-        PonderText.build(scene, util, 8,5,16,8,5,20, Direction.DOWN);
-        text(scene, util, id, "bundle", new BlockPos(8, 5, 18));
-        PonderText.build(scene, util, 7,5,16,9,6,21, Direction.DOWN);
-        PonderText.build(scene, util, 7,4,15,9,6,15, Direction.SOUTH);
-        text(scene, util, id, "build", new BlockPos(8, 5, 15));
-        PonderText.build(scene, util, 2,1,6,12,9,14, Direction.DOWN);
-        PonderText.build(scene, util, 4,5,15,12,5,16, Direction.DOWN);
-        scene.rotateCameraY(180);
-        scene.idle(40);
-        var pumps = util.select().position(5,5,15).add(util.select().position(11,5,15));
-        scene.world().setKineticSpeed(pumps, 128);
-        text(scene, util, id, "loop", new BlockPos(5, 5, 15));
-        scene.overlay().showOutline(PonderPalette.BLUE,"condenser_cold",util.select().position(7,5,15),100);
-        scene.overlay().showOutline(PonderPalette.RED,"condenser_hot",util.select().position(9,5,15),100);
-        text(scene, util, id, "heat", new BlockPos(8, 5, 15));
-        scene.world().setKineticSpeed(pumps, 0);
-        text(scene, util, id, "stop", new BlockPos(8, 5, 15));scene.markAsFinished();
-    }
 }

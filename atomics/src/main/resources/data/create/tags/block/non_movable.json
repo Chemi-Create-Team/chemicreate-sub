@@ -40,6 +40,18 @@
     "create_refinery_n_reactors:vitrification_refractory_shell",
     "create_refinery_n_reactors:empty_waste_canister",
     "create_refinery_n_reactors:vitrified_waste_canister",
-    "create_refinery_n_reactors:fusion_viewport"
+    "create_refinery_n_reactors:fusion_viewport",
+    "create_refinery_n_reactors:condenser_shell",
+    "create_refinery_n_reactors:condenser_tube_bundle",
+    "create_refinery_n_reactors:condenser_waterbox",
+    "create_refinery_n_reactors:condenser_cooling_inlet",
+    "create_refinery_n_reactors:condenser_cooling_outlet",
+    "create_refinery_n_reactors:steam_turbine",
+    "create_refinery_n_reactors:high_pressure_steam_turbine",
+    "create_refinery_n_reactors:boosted_steam_turbine",
+    "create_refinery_n_reactors:boosted_high_pressure_steam_turbine",
+    "create_refinery_n_reactors:high_pressure_turbine_part",
+    "create_refinery_n_reactors:high_pressure_turbine_end",
+    "create_refinery_n_reactors:low_pressure_turbine_end"
   ]
 }

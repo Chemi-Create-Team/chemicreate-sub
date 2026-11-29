@@ -34,23 +34,12 @@
           }
         ]
       }
-    },
-    "condenser_shell": {
-      "trigger": "minecraft:inventory_changed",
-      "conditions": {
-        "items": [
-          {
-            "items": "create_refinery_n_reactors:condenser_shell"
-          }
-        ]
-      }
     }
   },
   "requirements": [
     [
       "natural_draft_cooling_tower",
-      "cooler_radiator",
-      "condenser_shell"
+      "cooler_radiator"
     ]
   ]
 }

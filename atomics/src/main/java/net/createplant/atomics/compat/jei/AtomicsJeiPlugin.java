@@ -40,6 +40,7 @@ public class AtomicsJeiPlugin implements IModPlugin {
 
     private static List<Kind> kinds() {
         if (kinds == null) kinds = List.of(
+            new Kind("steam_turbine", "turbine/multiblock", CETurbine.HIGH_PRESSURE_TURBINE_UNIT.get(), CETurbine.HIGH_PRESSURE_TURBINE_UNIT.get(), CETurbine.LOW_PRESSURE_TURBINE_UNIT.get()),
             new Kind("irradiation_products", "nuclear/rbmk_core", CENuclear.FUEL_ROD.get(), CENuclear.FUEL_ROD.get()),
             new Kind("fusion_service", "nuclear/fusion_tokamak", CEFusion.IRRADIATION_CARTRIDGE.get(), CEFusion.IRRADIATION_CARTRIDGE.get()),
             new Kind("cubic_pressing", "plant/cubic_press", CEHighStressMachines.PRESS.get(), CEHighStressMachines.PRESS.get(), AllBlocks.BLAZE_BURNER.get()),
@@ -74,6 +75,14 @@ public class AtomicsJeiPlugin implements IModPlugin {
                 return new PlantProcess(List.of(Arrays.asList(recipe.ingredient().getItems())), List.of(), List.of(),
                     List.of(recipe.result().copy()), List.of(), note("large_pressing"));
             }).toList());
+        var expansion = new ArrayList<PlantProcess>();
+        for (var grade : net.createplant.thermal.SteamGrades.values()) for (boolean low : List.of(false,true)) {
+            var feed = grade.stack(1000);
+            if (!low && grade == net.createplant.thermal.SteamGrades.EXHAUST) continue;
+            String key = grade == net.createplant.thermal.SteamGrades.EXHAUST ? "steam_turbine_low_exhaust" : low ? "steam_turbine_low" : "steam_turbine_high";
+            expansion.add(PlantProcess.fluids(List.of(feed), List.of(net.createplant.thermal.SteamGrades.outlet(feed, 1000, low)), note(key, Math.round(grade.workPerMb(low)))));
+        }
+        registration.addRecipes(type("steam_turbine"), expansion);
         registration.addRecipes(type("irradiation_products"), List.of(
             new PlantProcess(List.of(List.of(stack("fuel_rod"), stack("compact_enriched_fuel_rod"), stack("mox_fuel_rod"))), List.of(), List.of(), List.of(stack("spent_fuel_rod")), List.of(), note("spent_fuel")),
             service("control_rod", "spent_control_rod", "spent_control"),

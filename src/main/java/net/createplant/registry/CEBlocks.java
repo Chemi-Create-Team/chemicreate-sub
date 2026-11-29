@@ -4,11 +4,8 @@ import java.util.List;
 
 import com.simibubi.create.content.decoration.encasing.CasingBlock;
 import net.createplant.CreatePlant;
-import net.createplant.block.HighPressureTurbineEndBlock;
-import net.createplant.block.HighPressureTurbinePartBlock;
 import net.createplant.block.LargeFlywheelBlock;
 import net.createplant.block.TankCasingBlock;
-import net.createplant.block.SteamTurbineBlock;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SoundType;
@@ -95,65 +92,6 @@ public class CEBlocks {
         RED_LARGE_FLYWHEEL,
         BLACK_LARGE_FLYWHEEL
     );
-
-    public static final DeferredBlock<SteamTurbineBlock> STEAM_TURBINE = BLOCKS.registerBlock(
-        "steam_turbine",
-        properties -> new SteamTurbineBlock(properties, CEItems.LOW_PRESSURE_TURBINE_BLADE::get, true, 4, 2),
-        BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).noOcclusion()
-    );
-
-    public static final DeferredBlock<SteamTurbineBlock> HIGH_PRESSURE_STEAM_TURBINE = BLOCKS.registerBlock(
-        "high_pressure_steam_turbine",
-        properties -> new SteamTurbineBlock(properties, CEItems.HIGH_PRESSURE_TURBINE_BLADE::get, false, 4, 6),
-        BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).noOcclusion()
-    );
-
-    public static final DeferredBlock<SteamTurbineBlock> BOOSTED_STEAM_TURBINE = BLOCKS.registerBlock(
-        "boosted_steam_turbine",
-        properties -> new SteamTurbineBlock(properties, CEItems.LOW_PRESSURE_TURBINE_BLADE::get, true, 4, 2, true),
-        BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).noOcclusion()
-    );
-
-    public static final DeferredBlock<SteamTurbineBlock> BOOSTED_HIGH_PRESSURE_STEAM_TURBINE = BLOCKS.registerBlock(
-        "boosted_high_pressure_steam_turbine",
-        properties -> new SteamTurbineBlock(properties, CEItems.HIGH_PRESSURE_TURBINE_BLADE::get, false, 4, 6, true),
-        BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).noOcclusion()
-    );
-
-    public static final DeferredBlock<HighPressureTurbinePartBlock> HIGH_PRESSURE_TURBINE_PART = BLOCKS.registerBlock(
-        "high_pressure_turbine_part",
-        HighPressureTurbinePartBlock::new,
-        BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).noOcclusion()
-    );
-
-    public static final DeferredBlock<HighPressureTurbineEndBlock> HIGH_PRESSURE_TURBINE_END = BLOCKS.registerBlock(
-        "high_pressure_turbine_end",
-        HighPressureTurbineEndBlock::new,
-        BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).noOcclusion()
-    );
-
-    public static final DeferredBlock<HighPressureTurbineEndBlock> LOW_PRESSURE_TURBINE_END = BLOCKS.registerBlock(
-        "low_pressure_turbine_end",
-        properties -> new HighPressureTurbineEndBlock(properties, true),
-        BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).noOcclusion()
-    );
-
-    public static boolean isBoostedSteamTurbine(BlockState state) {
-        return state.is(BOOSTED_STEAM_TURBINE.get())
-            || state.is(BOOSTED_HIGH_PRESSURE_STEAM_TURBINE.get());
-    }
-
-    public static boolean isLowPressureSteamTurbine(BlockState state) {
-        return state.is(STEAM_TURBINE.get()) || state.is(BOOSTED_STEAM_TURBINE.get());
-    }
-
-    public static boolean isHighPressureSteamTurbine(BlockState state) {
-        return state.is(HIGH_PRESSURE_STEAM_TURBINE.get()) || state.is(BOOSTED_HIGH_PRESSURE_STEAM_TURBINE.get());
-    }
-
-    public static boolean isCasedSteamTurbine(BlockState state) {
-        return isHighPressureSteamTurbine(state) || isLowPressureSteamTurbine(state);
-    }
 
     public static Block[] largeFlywheelBlocks() {
         return LARGE_FLYWHEELS.stream()

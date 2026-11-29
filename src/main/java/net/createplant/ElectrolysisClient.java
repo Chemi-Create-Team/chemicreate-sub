@@ -1,9 +1,6 @@
 package net.createplant;
 
-import net.createplant.client.HighPressureTurbineEndRenderer;
-import net.createplant.client.HighPressureTurbinePartRenderer;
 import net.createplant.client.LargeFlywheelRenderer;
-import net.createplant.client.SteamTurbineRenderer;
 import net.createplant.client.TankCasingRenderer;
 import net.createplant.ponder.ElectrolysisPonderPlugin;
 import net.createplant.registry.CEBlockEntityTypes;
@@ -108,10 +105,7 @@ public class ElectrolysisClient {
         event.registerBlockEntityRenderer(net.createplant.registry.CEReactor.ENTITY.get(), net.createplant.client.ReactorMachineRenderer::new);
         event.registerBlockEntityRenderer(net.createplant.registry.CEReciprocating.COMPRESSOR_ENTITY.get(), net.createplant.client.ReciprocatingCompressorRenderer::new);
         event.registerBlockEntityRenderer(net.createplant.registry.CEReciprocating.SHAFT_ENTITY.get(), com.simibubi.create.content.kinetics.base.KineticBlockEntityRenderer::new);
-        event.registerBlockEntityRenderer(CEBlockEntityTypes.STEAM_TURBINE.get(), SteamTurbineRenderer::new);
         event.registerBlockEntityRenderer(CEBlockEntityTypes.LARGE_FLYWHEEL.get(), LargeFlywheelRenderer::new);
-        event.registerBlockEntityRenderer(CEBlockEntityTypes.HIGH_PRESSURE_TURBINE_PART.get(), HighPressureTurbinePartRenderer::new);
-        event.registerBlockEntityRenderer(CEBlockEntityTypes.HIGH_PRESSURE_TURBINE_END.get(), HighPressureTurbineEndRenderer::new);
         event.registerBlockEntityRenderer(CEBlockEntityTypes.TANK_CASING.get(), TankCasingRenderer::new);
     }
 }

@@ -6,7 +6,6 @@ import net.createplant.CreatePlant;
 import net.createplant.agriculture.FertilizerProfile;
 import net.createplant.item.FertilizerItem;
 import net.createplant.item.GasBucketItem;
-import net.createplant.item.TurbineBladeItem;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.Item;
@@ -118,34 +117,6 @@ public class CEItems {
         RED_LARGE_FLYWHEEL,
         BLACK_LARGE_FLYWHEEL
     );
-    public static final DeferredItem<TurbineBladeItem> HIGH_PRESSURE_TURBINE_BLADE = ITEMS.register(
-        "high_pressure_turbine_blade",
-        () -> new TurbineBladeItem(new Item.Properties())
-    );
-    public static final DeferredItem<TurbineBladeItem> LOW_PRESSURE_TURBINE_BLADE = ITEMS.register(
-        "low_pressure_turbine_blade",
-        () -> new TurbineBladeItem(new Item.Properties())
-    );
-    public static final DeferredItem<Item> LOW_PRESSURE_TURBINE_CASING = ITEMS.register(
-        "low_pressure_turbine_casing",
-        () -> new Item(new Item.Properties())
-    );
-    public static final DeferredItem<Item> HIGH_PRESSURE_TURBINE_CASING = ITEMS.register(
-        "high_pressure_turbine_casing",
-        () -> new Item(new Item.Properties())
-    );
-    public static final DeferredItem<Item> TARBIN_END = ITEMS.register(
-        "tarbin_end",
-        () -> new Item(new Item.Properties())
-    );
-    public static final DeferredItem<Item> LOW_PRESSURE_TURBINE_END = ITEMS.register(
-        "low_pressure_turbine_end",
-        () -> new Item(new Item.Properties())
-    );
-    public static final DeferredItem<net.createplant.item.TurbineUnitItem> HIGH_PRESSURE_TURBINE_UNIT = ITEMS.register(
-        "high_pressure_turbine_unit", () -> new net.createplant.item.TurbineUnitItem(new Item.Properties(), net.createplant.block.TurbineUnit.Stage.HIGH));
-    public static final DeferredItem<net.createplant.item.TurbineUnitItem> LOW_PRESSURE_TURBINE_UNIT = ITEMS.register(
-        "low_pressure_turbine_unit", () -> new net.createplant.item.TurbineUnitItem(new Item.Properties(), net.createplant.block.TurbineUnit.Stage.LOW));
     public static final DeferredItem<Item> IRON_CATALYST = ITEMS.register(
         "iron_catalyst",
         () -> new Item(catalyst())
