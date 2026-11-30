@@ -19,7 +19,7 @@ import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 
 /** The bottom centre of each complete 3×3×4 wet tower owns its process stream, sump and fan. */
 public class RadiatorBlockEntity extends KineticBlockEntity {
-    /** Four eight-cell banks reject the latent-heat share of the 765 MW rating with headroom for control transients. */
+    /** Reference condenser flow and buffer size. Each cell owns separate inlet and outlet buffers. */
     public static final int CONDENSER_FLOW=4000, CONDENSER_BUFFER=32000;
     /** Heat the fans take from each mB: one level of water, 1 g x 4.18 J/g/K x 68.75 K. */
     public static final double JOULES_PER_MB=287;
