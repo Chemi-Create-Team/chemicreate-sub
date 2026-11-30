@@ -178,6 +178,12 @@ public class RadiatorTemperatureGameTests {
         h.assertTrue(roof.stream().anyMatch(box -> box.contains(.5,.9,.33))
             && roof.stream().noneMatch(box -> box.contains(.5,.9,.1) || box.contains(.5,.9,.8)),
             "The raised exhaust rim belongs around the opening and keeps its throat and outer deck clear");
+        var hub = CEProcessBlocks.COOLING_FAN.get().defaultBlockState().getCollisionShape(h.getLevel(),absolute).toAabbs();
+        h.assertTrue(hub.stream().anyMatch(box -> box.contains(.125,.0625,.5))
+            && roof.stream().anyMatch(box -> box.contains(.5,.0625,.8))
+            && hub.stream().noneMatch(box -> box.contains(.125,.8,.5))
+            && roof.stream().noneMatch(box -> box.contains(.5,.8,.8)),
+            "The fixed supports on the hub and shroud can be hit below the rotor; their former upper positions are clear");
         var corner = CoolingFanShroudBlock.around(shroud,1,1);
         h.setBlock(centre,corner);
         h.setBlock(centre.north(),CoolingFanShroudBlock.around(shroud,1,-1));

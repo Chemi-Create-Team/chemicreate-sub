@@ -380,15 +380,15 @@ def radiators():
 
 
 def bearing_support():
-    # Four fixed beams span from the bearing cap to the matching socket on each side shroud.
-    beams = [box((5.35,11.05,5.35),(10.65,13.6,10.65),{s:'cast_iron' for s in SIDES})]
+    # Seat the arms on the lower bearing plate, around the opening for the vertical shaft.
+    beams = []
     for x,z in ((-1,0),(1,0),(0,-1),(0,1)):
         def beam(start,end,half,y1,y2,material):
             a=(8+min(start*x,end*x)-abs(z)*half,y1,8+min(start*z,end*z)-abs(x)*half)
             b=(8+max(start*x,end*x)+abs(z)*half,y2,8+max(start*z,end*z)+abs(x)*half)
             return box(a,b,{s:material for s in SIDES})
-        beams.append(beam(2.65,8,.54,11.65,13.12,'cast_iron'))
-        beams.append(beam(2.65,8,.9,13.12,13.55,'lining'))
+        beams.append(beam(4,8,.54,.1,1.57,'cast_iron'))
+        beams.append(beam(4,8,.9,1.57,2,'lining'))
     return beams
 
 
@@ -479,10 +479,10 @@ def shroud():
     side = [north,
             box((0,9,0), (16,11,4), {'up':'deck', 'north':rim_top, 'south':'lining', 'down':'lining'}, ('north','up')),
             box((0,9,4), (16,10,16), {'up':'deck', 'down':('deck_lining',[0,16,16,4])})] + exhaust_rim(False)
-    # The hub half of each bearing support meets the side shroud at its inner edge.
-    side += [box((7.46,11.65,5),(8.54,13.12,16),{s:'wall' for s in SIDES}),
-             box((7.1,13.12,5),(8.9,13.55,16),{s:'lining' for s in SIDES}),
-             box((6.55,11.05,4.8),(9.45,13.9,6.25),{s:'hem' for s in SIDES})]
+    # Each beam runs from the hub to a lug on the inner face of the skirt.
+    side += [box((7.46,.1,4.5),(8.54,1.57,16),{s:'wall' for s in SIDES}),
+             box((7.1,1.57,4.5),(8.9,2,16),{s:'lining' for s in SIDES}),
+             box((6.55,0,3),(9.45,2.5,4.5),{s:'hem' for s in SIDES})]
     corner = [north, west, west_foot,
               box((0,9,0), (16,11,4), {'up':'deck', 'north':rim_top, 'west':('wall',[0,0,4,2]), 'south':'lining', 'down':'lining'},
                   ('north','west','up')),

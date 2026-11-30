@@ -16,7 +16,8 @@ import net.minecraft.world.phys.shapes.*;
 /** Center of a 3x3 fan cell on top of a radiator bank; driven from below through the formed radiator column and orients the eight shrouds around it. */
 public class CoolingFanBlock extends KineticBlock implements IBE<CoolingFanBlockEntity> {
     private static final VoxelShape SHAPE = Shapes.or(box(4,0,4,12,2,5),box(4,0,11,12,2,12),box(4,0,5,5,2,11),box(11,0,5,12,2,11),box(6,2,6,10,6,10),box(0,7,0,16,8,16),box(4,6,4,12,11,12),
-        box(5.35,11,5.35,10.65,13.6,10.65), box(0,11.65,7.1,16,13.55,8.9), box(7.1,11.65,0,8.9,13.55,16));
+        box(0,.1,7.46,4,1.57,8.54),box(0,1.57,7.1,4,2,8.9),box(12,.1,7.46,16,1.57,8.54),box(12,1.57,7.1,16,2,8.9),
+        box(7.46,.1,0,8.54,1.57,4),box(7.1,1.57,0,8.9,2,4),box(7.46,.1,12,8.54,1.57,16),box(7.1,1.57,12,8.9,2,16));
     public CoolingFanBlock(Properties properties) { super(properties); }
     @Override public Direction.Axis getRotationAxis(BlockState state) { return Direction.Axis.Y; }
     @Override public boolean hasShaftTowards(LevelReader level, BlockPos pos, BlockState state, Direction face) { return face==Direction.DOWN; }
