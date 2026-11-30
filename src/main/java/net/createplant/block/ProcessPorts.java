@@ -12,11 +12,9 @@ import net.createplant.block.entity.FractionatingColumnBlockEntity;
 import net.createplant.block.entity.GasifierBlockEntity;
 import net.createplant.block.entity.HorizontalTankBlockEntity;
 import net.createplant.block.entity.LiddedVesselBlockEntity;
-import net.createplant.block.entity.PressurePumpPortBlockEntity;
 import net.createplant.block.entity.ReactionTowerBlockEntity;
 import net.createplant.block.entity.TankCasingBlockEntity;
 import net.createplant.block.entity.WetProcessPartBlockEntity;
-import net.createplant.transport.HoseSocket;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.ItemStack;
@@ -26,7 +24,7 @@ import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.items.IItemHandler;
 
 public final class ProcessPorts {
-    public enum Kind { INLET, OUTLET, HOSE, SHAFT, HATCH, DRAIN }
+    public enum Kind { INLET, OUTLET, SHAFT, HATCH, DRAIN }
 
     private record Port(Class<?> type, java.util.function.BiFunction<BlockEntity, Direction, Kind> kind) { }
     private static final java.util.List<Port> PORTS = new java.util.concurrent.CopyOnWriteArrayList<>();
@@ -55,7 +53,6 @@ public final class ProcessPorts {
         var level = be.getLevel();
         if (level == null || !plant(be) || face == null) return null;
         var pos = be.getBlockPos();
-        if (be instanceof HoseSocket.Endpoint hose && hose.hoseFace() == face) return hose.hoseRole() < 0 ? Kind.INLET : Kind.HOSE;
         if (state.getBlock() instanceof IRotate rotation && !(be instanceof GeneratingKineticBlockEntity)
             && rotation.hasShaftTowards(level, pos, state, face)) return Kind.SHAFT;
         if (be instanceof FluidPipeBlockEntity) return null;
@@ -99,8 +96,7 @@ public final class ProcessPorts {
         if (items(be, face) != null) return Kind.HATCH;
         var fluid = fluid(be, face);
         if (fluid == null) return null;
-        if (be instanceof PressurePumpPortBlockEntity || be instanceof GasifierBlockEntity)
-            return face == Direction.UP || be instanceof PressurePumpPortBlockEntity && state.getValue(PressurePumpCasingBlock.PART) == PressurePumpStructure.Part.FEED ? Kind.OUTLET : Kind.INLET;
+        if (be instanceof GasifierBlockEntity) return face == Direction.UP ? Kind.OUTLET : Kind.INLET;
         if (face != Direction.DOWN) for (int slot = 0; slot < fluid.getTanks(); slot++) {
             var content = fluid.getFluidInTank(slot);
             if (!content.isEmpty() && !fluid.isFluidValid(slot, content)

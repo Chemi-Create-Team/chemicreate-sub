@@ -59,18 +59,6 @@ public final class PlantPonderScenes {
         scene.configureBasePlate(0, 0, size);
         scene.scaleSceneView(tutorial.scale() == null ? .65f : tutorial.scale());
         scene.showBasePlate();
-        if (tutorial.id().startsWith("tubular_boiler")) {
-            int width=tutorial.id().endsWith("3x3") ? 3 : tutorial.id().endsWith("2x2") ? 2 : 1;
-            BlockPos controller=new BlockPos(2,2,3);
-            for (int x=0;x<3;x++) for (int y=0;y<width;y++) for (int z=0;z<width;z++) {
-                BlockPos part=controller.offset(x,y,z);
-                scene.world().modifyBlockEntityNBT(util.select().position(part),com.simibubi.create.content.fluids.tank.FluidTankBlockEntity.class,tag->{
-                    tag.putInt("Size",width);tag.putInt("Height",3);
-                    if (part.equals(controller)) tag.remove("Controller");
-                    else tag.put("Controller",net.minecraft.nbt.NbtUtils.writeBlockPos(controller));
-                });
-            }
-        }
         int height=tutorial.height()==null ? 7 : tutorial.height();
         var factory = util.select().fromTo(0, 1, 0, size-1, height-1, size-1);
         var extension = EXTENSIONS.containsKey(tutorial.id()) ? EXTENSIONS.get(tutorial.id()).get() : null;
@@ -91,12 +79,6 @@ public final class PlantPonderScenes {
                 scene.world().setBlock(target, BuiltInRegistries.BLOCK.get(ResourceLocation.parse(step.replace())).defaultBlockState(), false);
             }
             if (step.key().equals(tutorial.formed())) scene.world().restoreBlocks(factory);
-            if (tutorial.id().startsWith("tubular_boiler") && step.key().equals("step_3")) {
-                scene.world().modifyBlockEntityNBT(util.select().position(2, 2, 3), net.createplant.block.entity.HorizontalTankBlockEntity.class, tag -> {
-                    tag.putBoolean("TubeMode", true);
-                    tag.putInt("TubeGauge", 42);
-                });
-            }
             if (extension != null) extension.step(scene, util, tutorial, step, target, factory);
             if (tutorial.id().equals("process_gas_recovery")) steamRecovery(scene, util, step.key(), target);
             if (tutorial.id().equals("gas_pipes") && step.key().equals("step_5")) {
@@ -142,16 +124,13 @@ public final class PlantPonderScenes {
                 }
             }
             case "module_cooling_expansion" -> {
-                if (step.equals("step_0")) fillCoolingSupplies(scene, new BlockPos(8, 5, 1), new BlockPos(8, 3, 1));
+                if (step.equals("step_0")) fillCoolingSupplies(scene, new BlockPos(5, 5, 1), new BlockPos(5, 3, 1));
                 if (step.equals("step_2")) {
-                    showRadiatorWater(scene, new BlockPos(5, 3, 6));
-                    var openCell = new BlockPos(11, 3, 6);
-                    showRadiatorWater(scene, openCell);
-                    scene.effects().emitParticles(Vec3.atCenterOf(openCell),
-                        (level, x, y, z) -> OpenTowerRain.emitPonderTick(level, openCell), 1, 180);
+                    showRadiatorWater(scene, new BlockPos(5, 3, 5));
+                    showRadiatorWater(scene, new BlockPos(5, 3, 8));
                 }
                 if (step.equals("step_3")) {
-                    showCooledProduct(scene, new BlockPos(8, 3, 11), 1);
+                    showCooledProduct(scene, new BlockPos(5, 3, 12), 1);
                     scene.rotateCameraY(180);
                     scene.idle(40);
                 }

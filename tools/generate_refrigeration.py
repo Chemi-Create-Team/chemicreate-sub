@@ -46,7 +46,7 @@ def pipe_pressure():
 
 
 SCENES = {
-    'pipe_pressure': (pipe_pressure, 9, 5, ['stainless_steel_pipe', 'pipe_pressure_gauge'], ('Pressure and freezing in pipes', '配管の圧力と凍結'), [
+    'pipe_pressure': (pipe_pressure, 9, 5, ['stainless_steel_pipe'], ('Pressure and freezing in pipes', '配管の圧力と凍結'), [
         ([1, 1, 4], {'item': 'create:blaze_burner'},
          'Feed a fluid with the required pressure grade and check the pipe pressure gauge.',
          '必要な圧力等級の流体を送り、配管の圧力計で確認します。'),

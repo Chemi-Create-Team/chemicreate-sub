@@ -458,4 +458,54 @@ public class RadiatorTemperatureGameTests {
             "The sump pays for condensation as well as sensible cooling; water at the same temperature under high pressure needs less");
         h.succeed();
     }
+
+    private static IFluidHandler cap(GameTestHelper h,BlockPos pos,Direction side) {
+        return h.getLevel().getCapability(Capabilities.FluidHandler.BLOCK,h.absolutePos(pos),side);
+    }
+    /** Two towers front-to-back (A in front of B along north): the touching steel walls have no ports, the row shares tanks, sump and both fans. */
+    private static void sharedRow(GameTestHelper h,Block body) {
+        boolean open=body==CEProcessBlocks.OPEN_COOLING_RADIATOR.get();
+        var fanB=new BlockPos(5,6,7);var fanA=fanB.north(3);
+        var a=cell(h,fanA,body);var b=cell(h,fanB,body);
+        var baseA=fanA.below(3);var baseB=fanB.below(3);
+        h.assertTrue(a.owner()==a && b.owner()==b && a.sumpCapacity()==2*RadiatorBlockEntity.SUMP_CAPACITY,"Touching towers form one row");
+        h.assertTrue(cap(h,baseA.south(),Direction.SOUTH)==null && cap(h,baseB.north(),Direction.NORTH)==null
+            && cap(h,baseB.north().above(2),Direction.NORTH)==null,"The touching steel walls have no port capability");
+        ((CoolingFanBlockEntity)h.getBlockEntity(fanA)).setSpeed(64);((CoolingFanBlockEntity)h.getBlockEntity(fanB)).setSpeed(64);
+        var inlet=cap(h,baseA.north().above(2),Direction.NORTH);
+        if (!open) {
+            h.assertTrue(cap(h,baseA.north(),Direction.NORTH).fill(new FluidStack(Fluids.WATER,40000),EXECUTE)==40000,"The exposed make-up port fills the shared sump");
+            h.assertTrue(a.sprayWaterAmount()==40000 && b.sprayWaterAmount()==40000,"Both cells see the shared sump");
+        }
+        h.assertTrue(inlet.fill(FluidForm.WARM_WATER.stack(40000),EXECUTE)==40000,"The shared input holds more than one cell's buffer");
+        var backInlet=cap(h,baseB.south().above(2),Direction.SOUTH);
+        h.assertTrue(backInlet!=null && backInlet.getFluidInTank(0).getAmount()==40000,"The far end's inlet reads the same shared input");
+        run(a);run(b);
+        h.assertTrue(a.actualFlow()>0 && b.actualFlow()>0 && a.actualFlow()+b.actualFlow()>=(open ? 150 : 200),"Both fans process the shared stream");
+        var outlet=cap(h,baseB.south(),Direction.SOUTH);
+        int cooled=outlet.getFluidInTank(1).getAmount();
+        h.assertTrue(cooled>=(open ? 150 : 200) && cap(h,baseB.north().above(1),Direction.NORTH)==null,"Output of both fans collects in the shared output");
+        int total=a.storedMb()+b.storedMb();
+        // Break B's fan: the row splits and B takes its half.
+        h.setBlock(fanB,Blocks.AIR);b.lazyTick();a.lazyTick();
+        h.assertTrue(a.owner()==a && b.owner()==null && a.sumpCapacity()==RadiatorBlockEntity.SUMP_CAPACITY,"Breaking one cell splits the row");
+        h.assertTrue(a.storedMb()+b.storedMb()==total && b.storedMb()>0 && a.storedMb()>0,"Splitting neither loses nor duplicates fluid");
+        h.assertTrue(cap(h,baseA.south(),Direction.SOUTH)!=null,"The freed wall regains its outlet");
+        h.succeed();
+    }
+    @GameTest(template="test_fractionation") public static void closedTowersShareTanksAndFans(GameTestHelper h) { sharedRow(h,CEProcessBlocks.COOLER_RADIATOR.get()); }
+    @GameTest(template="test_fractionation") public static void openTowersShareTanksAndFans(GameTestHelper h) { sharedRow(h,CEProcessBlocks.OPEN_COOLING_RADIATOR.get()); }
+    @GameTest(template="test_fractionation")
+    public static void incompatibleContentsAreNeverDeleted(GameTestHelper h) {
+        var fanB=new BlockPos(5,6,7);var fanA=fanB.north(3);
+        var b=cell(h,fanB);
+        cap(h,fanB.below(3).north().above(2),Direction.NORTH).fill(new FluidStack(Fluids.LAVA,500),EXECUTE);
+        h.setBlock(fanB,Blocks.AIR);b.lazyTick();
+        var a=cell(h,fanA);
+        cap(h,fanA.below(3).north().above(2),Direction.NORTH).fill(FluidForm.WARM_WATER.stack(700),EXECUTE);
+        h.setBlock(fanB,CEProcessBlocks.COOLING_FAN.get());b.lazyTick();a.lazyTick();
+        h.assertTrue(b.owner()==b && a.sumpCapacity()==2*RadiatorBlockEntity.SUMP_CAPACITY,"The repaired tower joins the row");
+        h.assertTrue(a.storedMb()+b.storedMb()==1200 && b.storedMb()==500,"Joining towers with different fluids keeps both stocks apart");
+        h.succeed();
+    }
 }

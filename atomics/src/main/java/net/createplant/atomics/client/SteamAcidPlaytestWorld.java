@@ -177,7 +177,7 @@ public final class SteamAcidPlaytestWorld {
         for (int x = 17; x <= 21; x++) HP.add(turbine(level, at(x, 5, 10), TurbineUnit.Stage.HIGH));
         for (int x = 13; x <= 16; x++) put(level, at(x,5,10), AllBlocks.SHAFT.getDefaultState().setValue(BlockStateProperties.AXIS, Direction.Axis.X));
 
-        var boilerState = CETransport.HORIZONTAL_FLUID_TANK.get().defaultBlockState().setValue(HorizontalFluidTankBlock.AXIS, Direction.Axis.X);
+        var boilerState = CETransport.STAINLESS_BOILER.get().defaultBlockState().setValue(HorizontalFluidTankBlock.AXIS, Direction.Axis.X);
         for (int i = 0; i < 3; i++) {
             put(level, BOILER.east(i), boilerState);
             burner(level, BOILER.east(i).below());

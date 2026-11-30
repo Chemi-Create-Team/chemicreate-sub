@@ -10,7 +10,7 @@ from generate_process_tutorials import radiator_cell
 CHAPTERS = ('module_cooling', 'module_cooling_expansion', 'module_cooling_integration')
 TARGETS = (
     [(5, 4, 5), (5, 2, 5), (5, 5, 4), (5, 3, 4), (5, 3, 6)],
-    [(5, 6, 6), (8, 5, 3), (8, 3, 3), (8, 3, 9)],
+    [(5, 4, 6), (5, 5, 4), (5, 3, 4), (5, 3, 9)],
     [(6, 5, 4), (6, 4, 8), (6, 3, 11), (6, 3, 13)],
 )
 
@@ -52,8 +52,8 @@ class Pipework:
                              **{side: str(side in sides).lower() for side in ponder.DIRECTIONS})
 
 
-def cell(scene, x, z, block='cooler_radiator'):
-    radiator_cell(scene.block, x - 1, 3, z - 1, 'north', block)
+def cell(scene, x, z, block='cooler_radiator', **covered):
+    radiator_cell(scene.block, x - 1, 3, z - 1, 'north', block, **covered)
     scene.block(x, 2, z, 'create:shaft', axis='y', waterlogged='false')
     scene.block(x, 1, z, 'create:creative_motor', facing='up')
 
@@ -78,21 +78,18 @@ def single():
 
 
 def parallel():
-    scene = ponder.Structure(17, 8)
-    cell(scene, 5, 6)
-    cell(scene, 11, 6, 'open_cooling_radiator')
+    # Two towers steel wall to steel wall: one row with shared tanks. Inlet and make-up at the open front, outlet at the open back.
+    scene = ponder.Structure(13, 8)
+    cell(scene, 5, 5, back_covered=True)
+    cell(scene, 5, 8, front_covered=True)
     pipes = Pipework(scene)
     for y in (3, 5):
-        tank(scene, 8, y, 1)
-        pipes.pump(8, y, 2)
-        pipes.join((8, y, 1), (8, y, 3))
-        for x in (5, 11):
-            pipes.join((8, y, 3), (x, y, 3), (x, y, 5))
-    for x in (5, 11):
-        pipes.join((x, 3, 7), (x, 3, 9), (8, 3, 9))
-    pipes.pump(8, 3, 10, drive_from_back=True)
-    tank(scene, 8, 3, 11)
-    pipes.join((8, 3, 9), (8, 3, 11))
+        tank(scene, 5, y, 1)
+        pipes.pump(5, y, 2)
+        pipes.join((5, y, 1), (5, y, 4))
+    pipes.pump(5, 3, 11)
+    tank(scene, 5, 3, 12)
+    pipes.join((5, 3, 9), (5, 3, 12))
     pipes.place()
     return scene
 

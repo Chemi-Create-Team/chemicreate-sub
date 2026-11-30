@@ -19,10 +19,6 @@
     "create_refinery_n_reactors:large_heat_exchanger_controller",
     "create_refinery_n_reactors:tube_piped_tank",
     "create_refinery_n_reactors:facility_constructor",
-    "create_refinery_n_reactors:electrolysis_electrode_head",
-    "create_refinery_n_reactors:high_pressure_pump",
-    "create_refinery_n_reactors:pressure_pump_intake",
-    "create_refinery_n_reactors:pressure_pump_casing",
-    "create_refinery_n_reactors:hose_connector"
+    "create_refinery_n_reactors:electrolysis_electrode_head"
   ]
 }

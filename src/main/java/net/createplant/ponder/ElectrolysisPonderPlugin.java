@@ -30,10 +30,6 @@ public class ElectrolysisPonderPlugin implements PonderPlugin {
             helper.forComponents(pump.getId()).addStoryBoard("plant/material_pump",
                 (scene, util) -> MaterialPumpPonderScenes.pump(scene, util, material));
         }
-        helper.forComponents(CreatePlant.location("high_pressure_pump"), CreatePlant.location("hose_connector"),
-                CreatePlant.location("flexible_rubber_hose"), CreatePlant.location("hazard_helmet"), CreatePlant.location("hazard_boots"),
-                CreatePlant.location("hazard_chestplate"), CreatePlant.location("hazard_leggings"))
-            .addStoryBoard("plant/pressure_infrastructure", PressureInfrastructurePonderScenes::pump);
         helper.forComponents(CreatePlant.location("fire_extinguisher"),CreatePlant.location("flamethrower"),CreatePlant.location("chemical_sprayer"))
             .addStoryBoard("plant/portable_sprayers",PortableSprayerPonderScenes::tools);
         helper.forComponents(CreatePlant.location("chemical_sprayer"), CreatePlant.location("liquid_fertilizer_bucket"))
@@ -57,7 +53,6 @@ public class ElectrolysisPonderPlugin implements PonderPlugin {
             .addStoryBoard("plant/vault_hatch", VaultHatchPonderScenes::hatch);
         helper.forComponents(CreatePlant.location("transmission_tower"), CreatePlant.location("high_voltage_cable"))
             .addStoryBoard("plant/transmission_tower", TransmissionTowerPonderScenes::connection);
-        helper.forComponents(CreatePlant.location("electric_pump")).addStoryBoard("plant/electric_pump", ElectricUtilityPonderScenes::pump);
         for (var tutorial : PlantTutorialCatalog.all()) if (tutorial.family() != null) {
             helper.forComponents(tutorial.components().stream().map(name -> name.contains(":") ? ResourceLocation.parse(name) : CreatePlant.location(name)).toArray(ResourceLocation[]::new))
                 .addStoryBoard(tutorial.storyboard(), (scene, util) -> PlantPonderScenes.show(scene, util, tutorial));
@@ -135,12 +130,8 @@ public class ElectrolysisPonderPlugin implements PonderPlugin {
             .addStoryBoard("plant/reaction_tower", ReactionTowerPonderScenes::materials);
         helper.forComponents(CreatePlant.location("ammonia_separator"))
             .addStoryBoard("chemistry/ammonia_separator", AmmoniaSeparatorPonderScenes::separator);
-        helper.forComponents(CreatePlant.location("pipe_thermometer"), CreatePlant.location("pipe_pressure_gauge"), CreatePlant.location("pipe_flow_meter"))
-            .addStoryBoard("plant/pipe_gauges", PipeGaugePonderScenes::gauges);
-        helper.forComponents(CreatePlant.location("flare_tip"),CreatePlant.location("pipe_pressure_gauge"),CreatePlant.location("stainless_steel_pipe"))
+        helper.forComponents(CreatePlant.location("flare_tip"),CreatePlant.location("stainless_steel_pipe"))
             .addStoryBoard("plant/flare_stack",FlarePonderScenes::flare);
-        helper.forComponents(CreatePlant.location("horizontal_fluid_tank"))
-            .addStoryBoard("plant/horizontal_tank", HorizontalTankPonderScenes::tank);
         helper.forComponents(CreatePlant.location("stainless_boiler"))
             .addStoryBoard("plant/horizontal_tank", HorizontalTankPonderScenes::stainless);
         helper.forComponents(ResourceLocation.fromNamespaceAndPath("create", "nozzle"))
@@ -155,7 +146,7 @@ public class ElectrolysisPonderPlugin implements PonderPlugin {
             .addStoryBoard("plant/vessel_internals", LiddedVesselPonderScenes::internals);
         helper.forComponents(CreatePlant.location("stirred_tank"),CreatePlant.location("vessel_stirrer"))
             .addStoryBoard("plant/vessel_basin",VesselBasinPonderScenes::basin);
-        helper.forComponents(CreatePlant.location("lidded_vessel"),CreatePlant.location("pipe_pressure_gauge"))
+        helper.forComponents(CreatePlant.location("lidded_vessel"))
             .addStoryBoard("plant/vessel_maintenance",VesselBasinPonderScenes::maintenance);
 
 

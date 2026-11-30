@@ -3,7 +3,6 @@ package net.createplant.compat.display;
 import java.util.ArrayList;
 import java.util.List;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
-import net.createplant.block.PipeGaugeBlock;
 import net.createplant.block.entity.*;
 import net.createplant.thermal.FluidThermal;
 import net.minecraft.core.BlockPos;
@@ -109,7 +108,6 @@ public final class MachineReadings {
     public static Component status(BlockEntity original) {
         if (owner(original) instanceof GasifierBlockEntity gasifier) return GasifierBlockEntity.message(gasifier.status());
         if (owner(original) instanceof WetProcessBlockEntity wet) return Component.translatable("wet_process.create_refinery_n_reactors.status." + wet.status());
-        if (original instanceof ElectricPumpBlockEntity pump) return Component.translatable("electric_utility.create_refinery_n_reactors."+pump.status());
         if (original instanceof GasHolderBlockEntity part) {var bell=part.getControllerBE();return Component.translatable("gas_bell.create_refinery_n_reactors."+(bell==null ? "unloaded" : bell.status()));}
         if (original instanceof FlareTipBlockEntity flare) return Component.translatable("flare.create_refinery_n_reactors."+flare.status());
         if (original instanceof CryogenicColdBoxBlockEntity box) return Component.translatable("cold_box.create_refinery_n_reactors.status." + box.status());
@@ -176,12 +174,6 @@ public final class MachineReadings {
             };
         }
 
-        if (original instanceof ElectricPumpBlockEntity pump) return switch (key) {
-            case "electric_power" -> new Reading(pump.watts()/1000,0);
-            case "energy" -> new Reading(pump.storedJoules(),ElectricPumpBlockEntity.CAPACITY);
-            case "speed" -> new Reading(pump.getSpeed(),128);
-            default -> null;
-        };
         if (original instanceof GasHolderBlockEntity part) {var bell=part.getControllerBE();if (bell==null) return null;return switch (key) {
             case "formed" -> new Reading(bell.formed() ? 1 : 0,1);
             case "fluid_0" -> new Reading(bell.gas().getFluidAmount(),bell.capacity());
@@ -256,13 +248,6 @@ public final class MachineReadings {
                 return new Reading(stack.getCount(),stack.isEmpty() ? 64 : stack.getMaxStackSize());
             }
         }
-        if (be instanceof PipeGaugeBlockEntity gauge) return switch (key) {
-            case "redstone_signal" -> gauge.measured() && gauge.kind()==PipeGaugeBlock.Kind.PRESSURE ? new Reading(gauge.analogSignal(),15) : null;
-            case "pipe_temperature" -> null;
-            case "section_pressure" -> null;
-            case "flow_rate" -> gauge.measured() && gauge.kind()==PipeGaugeBlock.Kind.FLOW ? new Reading(gauge.reading(),0) : null;
-            default -> null;
-        };
         if (be instanceof ForcedDraftCoolerBlockEntity cooler) {
             return switch (key) {
                 case "formed" -> new Reading(net.createplant.block.ForcedDraftCoolerBlock.isValidLength(cooler.length()) ? 1 : 0, 1);

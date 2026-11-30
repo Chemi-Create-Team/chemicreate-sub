@@ -5,7 +5,6 @@ import com.simibubi.create.content.fluids.FluidPropagator;
 import com.simibubi.create.content.fluids.FluidTransportBehaviour;
 import net.createmod.catnip.math.BlockFace;
 import net.createplant.block.entity.PipeGasFlow;
-import net.createplant.block.entity.PipeGaugeBlockEntity;
 import net.createplant.transport.FluidHazards;
 import net.minecraft.core.*;
 import net.minecraft.world.level.Level;
@@ -70,10 +69,7 @@ public final class FluidRoutes {
         for (var at : path) {
             if (!level.hasChunkAt(at)) continue;
             var be = level.getBlockEntity(at);
-            if (be instanceof PipeGaugeBlockEntity gauge) {
-                if (gauge.kind() == net.createplant.block.PipeGaugeBlock.Kind.FLOW) gauge.observeFlow(fluid.getAmount(), 2);
-                else gauge.observe(fluid);
-            } else if (audible && be instanceof com.simibubi.create.foundation.blockEntity.SmartBlockEntity pipe) {
+            if (audible && be instanceof com.simibubi.create.foundation.blockEntity.SmartBlockEntity pipe) {
                 var sound = pipe.getBehaviour(PipeGasFlow.TYPE);
                 if (sound != null) {
                     sound.observe(level.getGameTime(), pressure, fluid.getAmount());

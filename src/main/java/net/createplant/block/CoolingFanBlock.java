@@ -6,8 +6,13 @@ import net.createplant.block.entity.CoolingFanBlockEntity;
 import net.createplant.registry.CEProcessBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
@@ -29,6 +34,37 @@ public class CoolingFanBlock extends KineticBlock implements IBE<CoolingFanBlock
     @Override public void onRemove(BlockState state, Level level, BlockPos pos, BlockState next, boolean moving) {
         if (!next.is(this)) orientShrouds(level,pos,false);
         super.onRemove(state,level,pos,next,moving);
+    }
+    /** Whether the hub carries all eight oriented shrouds, i.e. it was placed as, or completed to, a shrouded fan. */
+    public static boolean hasRing(Level level, BlockPos hub) {
+        for (int dx=-1;dx<=1;dx++) for (int dz=-1;dz<=1;dz++) {
+            BlockState shroud=level.getBlockState(hub.offset(dx,0,dz));
+            if ((dx!=0 || dz!=0) && !(shroud.getBlock() instanceof CoolingFanShroudBlock && shroud.getValue(CoolingFanShroudBlock.PART)!=CoolingFanShroudBlock.Part.NONE)) return false;
+        }
+        return level.getBlockState(hub).getBlock() instanceof CoolingFanBlock;
+    }
+    /** Removes the fan and its ring and returns one shrouded fan item to the player or the world. */
+    public static void breakAssembly(Level level, BlockPos hub, Player player, boolean drop) {
+        for (int dx=-1;dx<=1;dx++) for (int dz=-1;dz<=1;dz++)
+            if (dx!=0 || dz!=0) level.destroyBlock(hub.offset(dx,0,dz),false);
+        level.destroyBlock(hub,false);
+        if (drop) Block.popResource(level,hub,new ItemStack(CEProcessBlocks.SHROUDED_COOLING_FAN.get()));
+    }
+    @Override public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
+        if (!level.isClientSide && hasRing(level,pos)) breakAssembly(level,pos,player,!player.isCreative() && player.hasCorrectToolForDrops(state));
+        return super.playerWillDestroy(level,pos,state,player);
+    }
+    @Override public InteractionResult onSneakWrenched(BlockState state, UseOnContext context) {
+        if (!hasRing(context.getLevel(),context.getClickedPos())) return super.onSneakWrenched(state,context);
+        if (!context.getLevel().isClientSide) {
+            Player player=context.getPlayer();
+            breakAssembly(context.getLevel(),context.getClickedPos(),player,false);
+            if (player==null || !player.isCreative()) {
+                ItemStack stack=new ItemStack(CEProcessBlocks.SHROUDED_COOLING_FAN.get());
+                if (player!=null) player.getInventory().placeItemBackInInventory(stack); else Block.popResource(context.getLevel(),context.getClickedPos(),stack);
+            }
+        }
+        return InteractionResult.SUCCESS;
     }
     private static void orientShrouds(Level level, BlockPos hub, boolean attach) {
         for (int dx=-1;dx<=1;dx++) for (int dz=-1;dz<=1;dz++) {

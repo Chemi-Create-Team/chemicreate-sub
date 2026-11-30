@@ -14,7 +14,6 @@ TEXTURES={'steel':NS+'block/steam/steel','frame':NS+'block/steam/frame','brass':
           'nozzle':NS+'block/flare/nozzle','actuator':NS+'block/flare/actuator','particle':NS+'block/steam/steel'}
 NAMES={
  'block.create_refinery_n_reactors.flare_tip':('Flare Tip','フレアスタック先端部','火炬头'),
- 'pipe_gauge.create_refinery_n_reactors.analog':('Comparator: %s/15 at %s bar full scale; %s','比較器：%s/15（全目盛%s bar）・%s','比较器：%s/15，满量程%s bar；%s'),
  'flare.create_refinery_n_reactors.state':('Flare: %s','フレア：%s','火炬：%s'),
  'flare.create_refinery_n_reactors.pressure':('Receiving pressure: %s bar','入口圧力：%s bar','入口压力：%s bar'),
  'flare.create_refinery_n_reactors.flow':('Discharge: %s mB/t; flame: %s m','排出：%s mB/t・炎高：%s m','排出：%s mB/t；火焰高：%s m'),

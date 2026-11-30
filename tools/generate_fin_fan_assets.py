@@ -361,7 +361,9 @@ def radiators():
     pieces = wet_tower_shell.skins(NS)
     for drive, name in (('true','formed_drive'),('false','sump_floor')):
         pieces.append({'when':{'section':'bottom','drive':drive},'apply':{'model':NS+'block/cooler_radiator/'+name}})
-    for section, outlet, name in (('top','false','central_port'), ('bottom','true','central_port'), ('bottom','false','water_port')):
+    for section, outlet, name in (('top','false','central_port'), ('bottom','true','central_port'), ('bottom','false','water_port'),
+                                 ('middle','true','central_port'), ('middle','false','water_port')):  # middle: row-end outlet / make-up
+
         for facing,y in (('south',0),('west',90),('north',180),('east',270)):
             pieces.append({'when':{'section':section,'port':'true','outlet':outlet,'facing':facing},
                            'apply':{'model':NS+'block/cooler_radiator/'+name, **({'y':y} if y else {})}})

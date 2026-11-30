@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "III",
+    "IFI",
+    "III"
+  ],
+  "key": {
+    "I": {
+      "tag": "c:plates/iron"
+    },
+    "F": {
+      "item": "create_refinery_n_reactors:cooling_fan"
+    }
+  },
+  "result": {
+    "id": "create_refinery_n_reactors:shrouded_cooling_fan",
+    "count": 1
+  }
+}

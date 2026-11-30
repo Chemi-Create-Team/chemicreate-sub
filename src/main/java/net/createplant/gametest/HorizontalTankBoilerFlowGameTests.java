@@ -62,7 +62,7 @@ public final class HorizontalTankBoilerFlowGameTests {
         BlockPos base = new BlockPos(6, 3, 8), hot = base.east(2), supply = base.north(4);
         BlockPos outletPipe = roof ? base.east().above() : hot.east();
         BlockPos receiver = outletPipe.east(3);
-        var boilerState = CETransport.HORIZONTAL_FLUID_TANK.get().defaultBlockState().setValue(HorizontalFluidTankBlock.AXIS, Direction.Axis.X);
+        var boilerState = CETransport.STAINLESS_BOILER.get().defaultBlockState().setValue(HorizontalFluidTankBlock.AXIS, Direction.Axis.X);
         for (int section = 0; section < 3; section++) { h.setBlock(base.east(section), boilerState);firedBurner(h, base.east(section).below()); }
         var root = (HorizontalTankBlockEntity) ((HorizontalTankBlockEntity) h.getBlockEntity(base)).getControllerBE();
         var outlet = (HorizontalTankBlockEntity) h.getBlockEntity(hot);
@@ -99,7 +99,7 @@ public final class HorizontalTankBoilerFlowGameTests {
         h.runAfterDelay(175, () -> {
             h.assertTrue(source.getFluidAmount() < charge && outlet.steam().getFluidAmount() > 0 && stored.isEmpty(),
                 "The stock feed pump supplies finite water while the stopped steam pump exports nothing");
-            h.assertTrue(FluidForm.STEAM.matches(outlet.steam().getFluid()), "A normally fired burner creates atmospheric steam");
+            h.assertTrue(FluidForm.HIGH_PRESSURE_STEAM.matches(outlet.steam().getFluid()), "A normally fired burner creates high-pressure steam");
         });
         h.runAfterDelay(180, () -> steamMotor.generatedSpeed.setValue(128));
         h.runAfterDelay(192, () -> steamMotor.generatedSpeed.setValue(0));
@@ -112,20 +112,20 @@ public final class HorizontalTankBoilerFlowGameTests {
             h.assertTrue(MachineReadings.productionBottleneck(outlet).getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents reason
                 && reason.getKey().endsWith(".heat"),
                 "Normally heated burners have room to increase the steam flow with stronger heating");
-            h.assertTrue(stored.getFluidAmount() > 0, "A stock pipe and real Create pump deliver finite atmospheric steam to the receiver");
+            h.assertTrue(stored.getFluidAmount() > 0, "A stock pipe and real Create pump deliver finite high-pressure steam to the receiver");
             pausedAmount[0] = stored.getFluidAmount();
         });
         h.runAfterDelay(209, () -> h.assertTrue(stored.getFluidAmount() == pausedAmount[0], "Stopping the native pump stops export after its pressure update"));
         h.runAfterDelay(210, () -> steamMotor.generatedSpeed.setValue(128));
         h.runAfterDelay(222, () -> steamMotor.generatedSpeed.setValue(0));
         h.runAfterDelay(240, () -> {
-            h.assertTrue(stored.getFluidAmount() > pausedAmount[0] && FluidForm.STEAM.matches(stored.getFluid()),
+            h.assertTrue(stored.getFluidAmount() > pausedAmount[0] && FluidForm.HIGH_PRESSURE_STEAM.matches(stored.getFluid()),
                 "Restarting the same native pump resumes steam export without replacing the pipe or boiler");
             int converted = charge - source.getFluidAmount() - root.getTankInventory().getFluidAmount();
             h.assertTrue(converted == outlet.steam().getFluidAmount() + stored.getFluidAmount(),
                 "Feedwater reduction equals the boiler's steam plus the complete receiver water/steam mass");
-            h.assertTrue((outlet.steam().isEmpty() || FluidForm.STEAM.matches(outlet.steam().getFluid())) && !outlet.isRemoved() && !receiverOwner.isRemoved(),
-                "The fired boiler maintains its atmospheric outlet and the heat-resistant receiver remains intact");
+            h.assertTrue((outlet.steam().isEmpty() || FluidForm.HIGH_PRESSURE_STEAM.matches(outlet.steam().getFluid())) && !outlet.isRemoved() && !receiverOwner.isRemoved(),
+                "The fired boiler maintains its high-pressure outlet and the heat-resistant receiver remains intact");
             h.succeed();
         });
     }

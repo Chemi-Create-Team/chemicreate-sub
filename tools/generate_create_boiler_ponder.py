@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Ponder for Create's standing tank boiler: a tank on a Blaze Burner, a pump on its roof and a pipe to a gas receiver.
-Writes the structure, the catalogue entry after the horizontal tank boilers and the captions. Run from the repository root,
+Writes the structure, the catalogue entry after the pressure basics lesson and the captions. Run from the repository root,
 then run tools/generate_ponder_language.py."""
 import json, sys
 sys.path.insert(0, 'tools')
@@ -28,7 +28,7 @@ entry = {'id': IDENT, 'size': 9, 'height': 6, 'components': ['create:fluid_tank'
     {'target': [4, 1, 4], 'key': 'step_2'},
     {'target': [4, 3, 4], 'key': 'step_3', 'reveal': [4, 3, 4, 4, 3, 4]},
     {'target': [1, 4, 4], 'key': 'step_4', 'reveal': [1, 4, 4, 4, 4, 4]}]}
-catalogue.insert(next(i for i, t in enumerate(catalogue) if t['id'] == 'tubular_boiler_3x3') + 1, entry)
+catalogue.insert(next(i for i, t in enumerate(catalogue) if t['id'] == 'pressure_basics') + 1, entry)
 catalogue_path.write_text(json.dumps(catalogue, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')
 
 TEXTS = {

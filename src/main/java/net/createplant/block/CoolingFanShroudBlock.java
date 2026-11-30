@@ -3,7 +3,14 @@ package net.createplant.block;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.StringRepresentable;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
+import net.createplant.registry.CEProcessBlocks;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -12,7 +19,7 @@ import net.minecraft.world.level.block.state.properties.*;
 import net.minecraft.world.phys.shapes.*;
 
 /** Fan ring and guard around a cooling fan hub. FACING points to the hub (SIDE), or the hub lies at FACING plus its counter-clockwise neighbour (CORNER). */
-public class CoolingFanShroudBlock extends Block {
+public class CoolingFanShroudBlock extends Block implements com.simibubi.create.content.equipment.wrench.IWrenchable {
     public enum Part implements StringRepresentable {
         NONE, SIDE, CORNER;
         @Override public String getSerializedName() { return name().toLowerCase(java.util.Locale.ROOT); }
@@ -56,6 +63,29 @@ public class CoolingFanShroudBlock extends Block {
     @Override protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         if (state.getValue(PART) == Part.NONE) return LOOSE;
         return SHAPES[state.getValue(PART) == Part.CORNER ? 1 : 0][state.getValue(FACING).get2DDataValue()];
+    }
+    /** The hub a shroud is oriented to, or null for a loose one. */
+    private static BlockPos hub(BlockState state, BlockPos pos) {
+        Part part=state.getValue(PART);
+        if (part==Part.NONE) return null;
+        Direction facing=state.getValue(FACING);
+        return part==Part.SIDE ? pos.relative(facing) : pos.relative(facing).relative(facing.getCounterClockWise());
+    }
+    @Override public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
+        BlockPos hub=hub(state,pos);
+        if (!level.isClientSide && hub!=null && CoolingFanBlock.hasRing(level,hub))
+            CoolingFanBlock.breakAssembly(level,hub,player,!player.isCreative() && player.hasCorrectToolForDrops(state));
+        return super.playerWillDestroy(level,pos,state,player);
+    }
+    @Override public ItemStack getCloneItemStack(BlockState state, net.minecraft.world.phys.HitResult target, LevelReader level, BlockPos pos, Player player) {
+        return new ItemStack(CEProcessBlocks.SHROUDED_COOLING_FAN.get());
+    }
+    @Override public InteractionResult onWrenched(BlockState state, UseOnContext context) { return InteractionResult.PASS; }
+    @Override public InteractionResult onSneakWrenched(BlockState state, UseOnContext context) {
+        BlockPos hub=hub(state,context.getClickedPos());
+        if (hub!=null && CoolingFanBlock.hasRing(context.getLevel(),hub)) return CEProcessBlocks.COOLING_FAN.get().onSneakWrenched(context.getLevel().getBlockState(hub),new UseOnContext(context.getLevel(),context.getPlayer(),context.getHand(),context.getItemInHand(),
+            new net.minecraft.world.phys.BlockHitResult(context.getClickLocation(),context.getClickedFace(),hub,false)));
+        return com.simibubi.create.content.equipment.wrench.IWrenchable.super.onSneakWrenched(state,context);
     }
     @Override public BlockState getStateForPlacement(BlockPlaceContext context) {
         BlockPos pos=context.getClickedPos();

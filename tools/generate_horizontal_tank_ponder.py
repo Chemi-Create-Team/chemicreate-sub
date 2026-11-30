@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Horizontal fluid tank Ponder: a 2x2 tank four blocks long lying along X over Blaze Burners, a pipe at its end; English/Japanese
+"""Stainless boiler Ponder: a 2x2 tank four blocks long lying along X over Blaze Burners, a pipe at its end; English/Japanese
 captions. The tank's controller data is set by HorizontalTankPonderScenes. Run from the repository root."""
 import json, sys
 sys.path.insert(0, 'tools')
@@ -10,7 +10,7 @@ s = Structure(9, 5)
 for x in range(2, 6):
     for y in (2, 3):
         for z in (3, 4):
-            s.block(x, y, z, NS + 'horizontal_fluid_tank', axis='x', bottom=str(x == 2).lower(), top=str(x == 5).lower(), shape='plain')
+            s.block(x, y, z, NS + 'stainless_boiler', axis='x', bottom=str(x == 2).lower(), top=str(x == 5).lower(), shape='plain')
     for z in (3, 4): s.burner(x, 1, z)
 s.block(1, 2, 3, 'create:fluid_pipe', east='true', west='true', north='false', south='false', up='false', down='false', waterlogged='false')
 s.pump(0, 2, 3, 'west')
@@ -20,7 +20,7 @@ s.save('horizontal_tank')
 (OUT / 'horizontal_tank.nbt').unlink()
 
 TEXTS = {
-    'title': ('Horizontal fluid tank', '横型流体タンク'),
+    'title': ('Stainless Boiler', 'ステンレスボイラー'),
     'place': ('Place along your facing direction. Place against a tank to extend it; sneak to start another direction.',
         '向いている方向に横置きします。既設タンクへ置くと延長し、スニークで別の向きにできます。'),
     'size': ('The section is 1x1 to 3x3, and the length runs up to Create\'s tank height limit. Only tanks lying along the same axis join. It has no windows.',

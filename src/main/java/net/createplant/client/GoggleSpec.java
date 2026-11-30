@@ -367,10 +367,6 @@ public final class GoggleSpec {
         } else if (owner instanceof net.createplant.block.entity.ElectrolysisControllerBlockEntity cell && firstIs(lines, "electrolysis.status.")) {
             running = cell.running() > 0;
             text = Component.translatable("electrolysis.status." + cell.status());
-        } else if (owner instanceof net.createplant.block.entity.PipeGaugeBlockEntity && lines.size() > 1) {
-            lines.removeFirst();
-            indentRest(lines);
-            return true;
         } else return false;
         lines.removeFirst();
         var rest = new ArrayList<>(lines);
@@ -380,10 +376,5 @@ public final class GoggleSpec {
         header(lines, running ? text : null, -1, running ? null : Reason.OTHER, running || plain.equals(text.getString()) ? text : Component.literal(plain), false);
         for (var line : rest) lines.add(line.getString().isBlank() ? line : Component.literal(INDENT).append(line));
         return true;
-    }
-
-    /** The first line stays where the icon is; the rest stand under it. */
-    private static void indentRest(List<Component> lines) {
-        for (int i = 1; i < lines.size(); i++) lines.set(i, Component.literal(INDENT).append(lines.get(i)));
     }
 }

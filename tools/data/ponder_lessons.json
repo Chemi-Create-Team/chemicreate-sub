@@ -30,9 +30,9 @@
     "zh_cn": "1. 组装并连接一台湿式冷却塔"
   },
   "guide.module_cooling.step_1": {
-    "en_us": "Place one fan and eight shrouds on the roof. Drive the fan with a vertical shaft under the bottom center.",
-    "ja_jp": "屋根中央にファン、その周囲にシュラウド8個を置きます。底面中央の真下から縦シャフトでファンを回します。",
-    "zh_cn": "屋顶中央放风扇，四周放八个护罩。从底面中央正下方接入竖直传动轴，带动风扇。"
+    "en_us": "Place one shrouded large cooling fan on the roof. Drive the fan with a vertical shaft under the bottom center.",
+    "ja_jp": "屋根にシュラウド付き大型冷却ファンを1個置きます。底面中央の真下から縦シャフトでファンを回します。",
+    "zh_cn": "屋顶放一个带导流罩的大型冷却风扇。从底面中央正下方接入竖直传动轴，带动风扇。"
   },
   "guide.module_cooling.step_2": {
     "en_us": "Pump hot process fluid into the center of the third tier on the front face.",
@@ -45,24 +45,24 @@
     "zh_cn": "用同一种散热器方块叠三层，每层 3×3。闭式塔内是铜管盘管，开式塔内是空旷的喷淋室。"
   },
   "guide.module_cooling_expansion.step_0": {
-    "en_us": "Each 3×3 tower has its own fan, process buffers and spray sump. Adjacent towers work independently, including mixed open and closed types.",
-    "ja_jp": "3×3の塔ごとにファン・工程流体・水槽が独立しています。密閉式と開放式を隣に置いても、それぞれの塔を個別に駆動します。",
-    "zh_cn": "每个 3×3 单元有自己的风扇、工艺流体缓冲罐和喷淋水池。并排放置的开式塔与闭式塔也分别驱动。"
+    "en_us": "Place two towers of the same type steel wall to steel wall, with their fronts facing the same way. The touching faces lose their ports and the row shares one input tank, one output tank and one spray sump. Every fan adds its cooling.",
+    "ja_jp": "同じ種類の塔を、正面を同じ向きにして鋼板の壁どうしで隣り合わせに置きます。接した面のポートはなくなり、2基で入口タンク・出口タンク・水槽を共有します。ファンは1基ごとに処理量が加算されます。",
+    "zh_cn": "把同类型的两座塔以相同朝向、钢板墙面贴墙面放置。相贴的面不再有接口，整排共用一个入口罐、一个出口罐和一个喷淋水池，每台风扇的冷却能力会叠加。"
   },
   "guide.module_cooling_expansion.step_1": {
-    "en_us": "Split the hot feed at this tee. Run each branch to one front inlet on tier three.",
-    "ja_jp": "工程流体の配管をここでT字に分岐し、それぞれの塔の正面3段目につなぎます。",
-    "zh_cn": "在这个三通处分流，将两支管分别接到两台塔正面第三层的入口。"
+    "en_us": "Feed the hot fluid into the exposed inlet at the top centre of the row's end. The shared input tank holds twice as much as one tower.",
+    "ja_jp": "列の端で露出している最上段中央の入口へ被冷却流体を送ります。共有の入口タンクは1基分の2倍の容量です。",
+    "zh_cn": "从整排末端外露面的顶层中央接口输入待冷却流体，共用入口罐的容量是单座塔的两倍。"
   },
   "guide.module_cooling_expansion.step_2": {
-    "en_us": "Give spray water its own tee and connect both front bottom inlets. Each fan uses the water stored in its own tower.",
-    "ja_jp": "補給水は別のT字管で分け、それぞれの正面最下段へ送ります。散水には各塔の水槽を使います。",
-    "zh_cn": "用另一组三通给两个正面底部接口补水，每台塔从自己的水池取水喷淋。"
+    "en_us": "Closed towers: top up the shared sump at the exposed bottom front port. Open towers need no water. Only towers of the same type join a row.",
+    "ja_jp": "密閉式は、露出している正面最下段のポートから共有の水槽へ補給します。開放式は補給不要です。同じ種類の塔だけが列になります。",
+    "zh_cn": "闭式塔从外露的正面底层接口给共用水池补水，开式塔无需补水。只有同类型的塔才会连成一排。"
   },
   "guide.module_cooling_expansion.title": {
-    "en_us": "2. Plumbing two cells in parallel",
-    "ja_jp": "2. 2セルを並列に配管する",
-    "zh_cn": "2. 并联两台冷却单元"
+    "en_us": "2. Towers side by side share their tanks",
+    "ja_jp": "2. 並べた塔でタンクを共有する",
+    "zh_cn": "2. 并排的塔共用水箱"
   },
   "guide.module_cooling_integration.step_0": {
     "en_us": "For a second cooling pass, feed a hot stream into the first tower. Drive both fans from below.",
@@ -1004,51 +1004,6 @@
     "ja_jp": "プールが未準備か満杯なら燃料棒を保持して待ちます。構造・水位・受取先の空きを整えると再開します。",
     "zh_cn": "燃料池未就绪或已满时保留燃料棒并等待，恢复结构、水位和接收空间后继续。"
   },
-  "pipe_gauges.title": {
-    "en_us": "Reading pipes with gauges",
-    "ja_jp": "配管の温度・圧力・流量を測る",
-    "zh_cn": "用仪表读取管道状态"
-  },
-  "pipe_gauges.place": {
-    "en_us": "The pipe thermometer, pressure gauge and flow meter go into a pipe run, in any direction. What flows passes straight through them.",
-    "ja_jp": "配管温度計・配管圧力計・配管流量計は、どの向きでも配管の途中に置けます。流体はそのまま通り抜けます。",
-    "zh_cn": "管道温度计、压力表和流量计可沿任意轴线装入管道，流体直接从中通过。"
-  },
-  "pipe_gauges.reading": {
-    "en_us": "Temperature and pressure meters show fluid grades. Goggles show the range in °C and bar that each grade covers.",
-    "ja_jp": "温度計と圧力計は流体の等級を表示します。ゴーグルで各等級の℃とbarの範囲を確認できます。",
-    "zh_cn": "温度计与压力计显示流体等级。护目镜会显示每个等级对应的℃与bar范围。"
-  },
-  "pipe_gauges.scale": {
-    "en_us": "The comparator output rises one step per grade.",
-    "ja_jp": "等級が上がると比較器の出力も段階的に上がります。",
-    "zh_cn": "等级越高，比较器输出越高。"
-  },
-  "pipe_gauges.stale": {
-    "en_us": "Without a fluid sample, a meter shows no reading. A meter directly on a filled tank can still show its grade while stopped.",
-    "ja_jp": "流体が届いていなければ未測定です。中身のあるタンクへ直結した計器は、停止中も等級を確認できます。",
-    "zh_cn": "没有流体样本时无读数，直连有内容物的储罐时，停泵仍可查看等级。"
-  },
-  "pipe_gauges.gas": {
-    "en_us": "Gas uses the same pumps as liquids. Check the fluid grade.",
-    "ja_jp": "ガスも液体と同じポンプで送ります。流体の等級を確認します。",
-    "zh_cn": "气体与液体一样用泵输送，注意流体等级。"
-  },
-  "pipe_gauges.display": {
-    "en_us": "Goggles show grades and alarms. Use a Display Link for flow or liquid level.",
-    "ja_jp": "ゴーグルで等級と警報を確認します。ディスプレイリンクでは流量や液位を表示できます。",
-    "zh_cn": "护目镜显示等级与警报，显示链接可显示流量或液位。"
-  },
-  "pipe_gauges.alarm_set": {
-    "en_us": "Hold a wrench to choose a grade and an above/below alarm.",
-    "ja_jp": "レンチを持ち、等級と上下どちらで警報するかを選びます。",
-    "zh_cn": "持扳手选择等级以及高于或低于时报警。"
-  },
-  "pipe_gauges.alarm_signal": {
-    "en_us": "When the condition is met, the gauge emits redstone through its non-pipe faces.",
-    "ja_jp": "設定条件を満たすと、配管以外の面へレッドストーン信号を出します。",
-    "zh_cn": "满足设定条件时，仪表从非管道面输出红石信号。"
-  },
   "guide.steam_condenser.title": {
     "en_us": "RBMK surface condenser and feedwater return",
     "ja_jp": "RBMKの表面復水器と給水循環",
@@ -1099,11 +1054,6 @@
     "ja_jp": "橋とドリルが範囲内を移動し、一層ずつ下へ掘ります。入力回転数を上げると速くなります。",
     "zh_cn": "桥架与钻头在范围内移动，逐层向下采掘，提高输入转速可加快作业。"
   },
-  "pipe_gauges.flow": {
-    "en_us": "The flow meter shows pipe throughput from 0 to 1000 mB/t.",
-    "ja_jp": "流量計は、配管を通る量を0～1000 mB/tで表示します。",
-    "zh_cn": "流量计显示管道流量，范围0～1000 mB/t。"
-  },
   "ammonia_separator.relief": {
     "en_us": "Keep both product outlets clear. A full outlet stops separation without consuming feed.",
     "ja_jp": "液体・気体の両出口を搬出します。満杯になると原料を消費せずに停止します。",
@@ -1140,9 +1090,9 @@
     "zh_cn": "液体和已处于最低压力的气体直接通过。出口也用泵输送。"
   },
   "horizontal_tank.title": {
-    "en_us": "Horizontal fluid tank",
-    "ja_jp": "横型流体タンク",
-    "zh_cn": "卧式流体储罐"
+    "en_us": "Stainless Boiler",
+    "ja_jp": "ステンレスボイラー",
+    "zh_cn": "不锈钢锅炉"
   },
   "horizontal_tank.place": {
     "en_us": "Place along your facing direction. Place against a tank to extend it; sneak to start another direction.",
@@ -2128,81 +2078,6 @@
     "en_us": "Keep supplies coming by train or package. Orders advance after dispatch; redstone pauses them.",
     "ja_jp": "列車やパッケージで補給を続けます。出荷後に次の注文へ進み、赤石で停止できます。",
     "zh_cn": "用列车或包裹持续补给，交货后进入下一订单，红石可暂停。"
-  },
-  "guide.tubular_boiler.title": {
-    "en_us": "Boil steam in a horizontal tank",
-    "ja_jp": "横型タンクで蒸気を作る",
-    "zh_cn": "用卧式储罐产生蒸汽"
-  },
-  "guide.tubular_boiler.step_1": {
-    "en_us": "Lay a horizontal tank with a 1×1 to 3×3 section, any length, and put Blaze Burners under it.",
-    "ja_jp": "横型タンクを断面1×1～3×3、好きな長さで置き、下にブレイズバーナーを並べます。",
-    "zh_cn": "卧式储罐截面1×1～3×3、长度任意，在下方放置烈焰人燃烧室。"
-  },
-  "guide.tubular_boiler.step_2": {
-    "en_us": "Feed water from the long side. Light a burner below the end of each row.",
-    "ja_jp": "長辺の側面から給水します。各列の末端の下にあるバーナーに点火します。",
-    "zh_cn": "从长侧面供水，并点燃各列末端下方的燃烧室。"
-  },
-  "guide.tubular_boiler.step_3": {
-    "en_us": "A burner supplies about 65.536 mB/s of atmospheric steam, or twice as much when superheated. Stainless boilers give high-pressure steam at the same flow.",
-    "ja_jp": "バーナー1台で高温・常圧の蒸気を約65.536 mB/s作り、超加熱で2倍になります。ステンレスボイラーでは同じ流量で高温・高圧の蒸気が出ます。",
-    "zh_cn": "每个燃烧室约产出65.536 mB/s的高温常压蒸汽，超热时流量翻倍。不锈钢锅炉以相同流量产生高温高压蒸汽。"
-  },
-  "guide.tubular_boiler.step_4": {
-    "en_us": "Pump steam from the top of the heated row or either end. The gauge shows how much steam is stored.",
-    "ja_jp": "加熱した列の上面か両端面から蒸気を送ります。計器の針は蒸気の充填率を示します。",
-    "zh_cn": "从已加热列的顶部或任一端面泵出蒸汽。仪表指针显示蒸汽充填率。"
-  },
-  "guide.tubular_boiler_2x2.title": {
-    "en_us": "2x2 horizontal tank boiler",
-    "ja_jp": "断面2×2の横型タンクのボイラー",
-    "zh_cn": "2×2 卧式储罐锅炉"
-  },
-  "guide.tubular_boiler_2x2.step_1": {
-    "en_us": "Lay a horizontal tank with a 1×1 to 3×3 section, any length, and put Blaze Burners under it.",
-    "ja_jp": "横型タンクを断面1×1～3×3、好きな長さで置き、下にブレイズバーナーを並べます。",
-    "zh_cn": "卧式储罐截面1×1～3×3、长度任意，在下方放置烈焰人燃烧室。"
-  },
-  "guide.tubular_boiler_2x2.step_2": {
-    "en_us": "Feed water from the long side. Light a burner below the end of each row.",
-    "ja_jp": "長辺の側面から給水します。各列の末端の下にあるバーナーに点火します。",
-    "zh_cn": "从长侧面供水，并点燃各列末端下方的燃烧室。"
-  },
-  "guide.tubular_boiler_2x2.step_3": {
-    "en_us": "A burner supplies about 65.536 mB/s of atmospheric steam, or twice as much when superheated. Stainless boilers give high-pressure steam at the same flow.",
-    "ja_jp": "バーナー1台で高温・常圧の蒸気を約65.536 mB/s作り、超加熱で2倍になります。ステンレスボイラーでは同じ流量で高温・高圧の蒸気が出ます。",
-    "zh_cn": "每个燃烧室约产出65.536 mB/s的高温常压蒸汽，超热时流量翻倍。不锈钢锅炉以相同流量产生高温高压蒸汽。"
-  },
-  "guide.tubular_boiler_2x2.step_4": {
-    "en_us": "Pump steam from the top of the heated row or either end. The gauge shows how much steam is stored.",
-    "ja_jp": "加熱した列の上面か両端面から蒸気を送ります。計器の針は蒸気の充填率を示します。",
-    "zh_cn": "从已加热列的顶部或任一端面泵出蒸汽。仪表指针显示蒸汽充填率。"
-  },
-  "guide.tubular_boiler_3x3.title": {
-    "en_us": "3x3 horizontal tank boiler",
-    "ja_jp": "断面3×3の横型タンクのボイラー",
-    "zh_cn": "3×3 卧式储罐锅炉"
-  },
-  "guide.tubular_boiler_3x3.step_1": {
-    "en_us": "Lay a horizontal tank with a 1×1 to 3×3 section, any length, and put Blaze Burners under it.",
-    "ja_jp": "横型タンクを断面1×1～3×3、好きな長さで置き、下にブレイズバーナーを並べます。",
-    "zh_cn": "卧式储罐截面1×1～3×3、长度任意，在下方放置烈焰人燃烧室。"
-  },
-  "guide.tubular_boiler_3x3.step_2": {
-    "en_us": "Feed water from the long side. Light a burner below the end of each row.",
-    "ja_jp": "長辺の側面から給水します。各列の末端の下にあるバーナーに点火します。",
-    "zh_cn": "从长侧面供水，并点燃各列末端下方的燃烧室。"
-  },
-  "guide.tubular_boiler_3x3.step_3": {
-    "en_us": "A burner supplies about 65.536 mB/s of atmospheric steam, or twice as much when superheated. Stainless boilers give high-pressure steam at the same flow.",
-    "ja_jp": "バーナー1台で高温・常圧の蒸気を約65.536 mB/s作り、超加熱で2倍になります。ステンレスボイラーでは同じ流量で高温・高圧の蒸気が出ます。",
-    "zh_cn": "每个燃烧室约产出65.536 mB/s的高温常压蒸汽，超热时流量翻倍。不锈钢锅炉以相同流量产生高温高压蒸汽。"
-  },
-  "guide.tubular_boiler_3x3.step_4": {
-    "en_us": "Pump steam from the top of the heated row or either end. The gauge shows how much steam is stored.",
-    "ja_jp": "加熱した列の上面か両端面から蒸気を送ります。計器の針は蒸気の充填率を示します。",
-    "zh_cn": "从已加热列的顶部或任一端面泵出蒸汽。仪表指针显示蒸汽充填率。"
   },
   "rbmk_compact_core.fuel": {
     "en_us": "Use the double-striped 5% rods in five- or seven-wide compact cores. They do not fit seven-layer cores.",
@@ -3754,31 +3629,6 @@
     "ja_jp": "長さと断面で処理量が決まります。対向流にすると出口温度が変わりますが、流量は変わりません。",
     "zh_cn": "长度和截面决定处理量。逆流改变出口温度，流量不变。"
   },
-  "electric_pump.title": {
-    "en_us": "A pump driven by electricity",
-    "ja_jp": "電気で動かすポンプ",
-    "zh_cn": "电力驱动的泵"
-  },
-  "electric_pump.place": {
-    "en_us": "Connect the two ends to Create pipes and tanks.",
-    "ja_jp": "両端をCreateのパイプとタンクにつなぎます。",
-    "zh_cn": "两端连接Create流体管道和储罐。"
-  },
-  "electric_pump.wire": {
-    "en_us": "Connect both copper terminals to an Electro Energetics supply. About 400 V gives about 125 RPM.",
-    "ja_jp": "銅端子2本をElectro Energeticsの電源につなぎます。約400 Vで約125 RPMです。",
-    "zh_cn": "两个铜接线端接入Electro Energetics电源，约400 V时约125 RPM。"
-  },
-  "electric_pump.heat": {
-    "en_us": "Wrench the pump to reverse flow. Its enclosed motor cannot drive external shafts.",
-    "ja_jp": "レンチで流れの向きを変えます。内蔵モーターから外部の軸は回せません。",
-    "zh_cn": "用扳手改变流向，内置电机不能带动外部传动轴。"
-  },
-  "electric_pump.stop": {
-    "en_us": "Redstone or a power outage stops the motor. Material grades and pipe resistance still limit transfer.",
-    "ja_jp": "レッドストーンや停電で停止します。材質等級と配管抵抗による搬送制限は続きます。",
-    "zh_cn": "红石或断电会停止电机，材质等级与管阻仍限制输送。"
-  },
   "guide.pipe_pressure.step_0": {
     "en_us": "Feed a fluid with the required pressure grade and check the pipe pressure gauge. The burner heats fluid; it does not raise its pressure grade.",
     "ja_jp": "必要な圧力等級の流体を送り、配管の圧力計で確認します。バーナーによる加熱は温度等級を変え、圧力等級は上げません。",
@@ -5074,56 +4924,6 @@
     "ja_jp": "エンジニアのゴーグルで、液体の残量と信号を確認できます。",
     "zh_cn": "使用工程师护目镜查看余量和红石状态。"
   },
-  "pressure_infrastructure.title": {
-    "en_us": "Driving a pressure pump and linking a hose",
-    "ja_jp": "高圧ポンプを駆動してホースを接続する",
-    "zh_cn": "驱动高压泵并连接软管"
-  },
-  "pressure_infrastructure.place": {
-    "en_us": "Place the pump kit where all eight blocks fit.",
-    "ja_jp": "2×2×2の空間を空けて、高圧ポンプを設置します。",
-    "zh_cn": "留出 2×2×2 的空间后放置高压泵。"
-  },
-  "pressure_infrastructure.intake": {
-    "en_us": "Connect the source to the lower rear inlet.",
-    "ja_jp": "供給元のパイプを背面下段の吸込口につなぎます。",
-    "zh_cn": "将供料管接到后方下部的吸入口。"
-  },
-  "pressure_infrastructure.drive": {
-    "en_us": "Drive the top port with a vertical shaft. The upper front flange is the outlet.",
-    "ja_jp": "上から縦シャフトで回転を入れます。正面上段のフランジが吐出口です。",
-    "zh_cn": "从上方竖轴输入动力。前方上部法兰是出口。"
-  },
-  "pressure_infrastructure.first": {
-    "en_us": "Right-click the outlet flange with a rubber hose to select the start.",
-    "ja_jp": "ゴムホースで吐出口を右クリックし、始点を選びます。",
-    "zh_cn": "手持橡胶软管右击出口法兰，选定起点。"
-  },
-  "pressure_infrastructure.second": {
-    "en_us": "Right-click a connector within 32 blocks. Its rear connects to the receiving tank.",
-    "ja_jp": "32ブロック以内のコネクタを右クリックします。コネクタの背面はタンクにつなぎます。",
-    "zh_cn": "右击 32 格内的接头。把接头后部接到接收储罐。"
-  },
-  "pressure_infrastructure.goggles": {
-    "en_us": "Goggles show speed, stress, and measured output. Aim at a connected hose to see its fluid and measured flow.",
-    "ja_jp": "ゴーグルで回転速度、応力、実測吐出量を確認できます。接続済みのホースに照準を合わせると、流体と実測流量が表示されます。",
-    "zh_cn": "用护目镜查看转速、应力与实测输出。瞄准已连接的软管可读取流体及实测流量。"
-  },
-  "pressure_infrastructure.remove": {
-    "en_us": "Right-click a hose end with a wrench or shears to retrieve it.",
-    "ja_jp": "ホースの接続口をレンチかハサミで右クリックすると回収できます。",
-    "zh_cn": "用扳手或剪刀右击软管端口即可回收。"
-  },
-  "pressure_infrastructure.hazard": {
-    "en_us": "Wear all four hazard pieces in contaminated areas. Replace a spent helmet filter at a crafting table.",
-    "ja_jp": "危険区域では防護服を4部位装備します。消耗したフィルターは作業台で交換できます。",
-    "zh_cn": "进入危险区时穿齐四件防护服。用工作台更换耗尽的滤芯。"
-  },
-  "pressure_infrastructure.port_colors": {
-    "en_us": "Hold a wrench or hose to see ports. Blue is intake, orange is outlet, and yellow is shaft drive.",
-    "ja_jp": "レンチかホースを持つと接続口が表示されます。青は吸込、橙は吐出、黄は動力入力です。",
-    "zh_cn": "手持扳手或软管时会标出端口。蓝色是进料，橙色是出口，黄色是转轴输入。"
-  },
   "wet_processing.slurry_side": {
     "en_us": "Pump slurry into the left wall or the bottom feed. Use acid-resistant piping for leach slurry.",
     "ja_jp": "ドライブと同じ向きで左側の壁か、底面流入口へポンプでスラリーを送ります。浸出スラリーには耐食配管を使います。",
@@ -5153,11 +4953,6 @@
     "en_us": "Superheat the tank and pump the sulfur dioxide out at the lower side. The unreacted gases stay mixed and can leave through the top.",
     "ja_jp": "下から超加熱し、二酸化硫黄を下側の側面からポンプで取り出します。 反応後に残った気体は混合したまま上面から搬出できます。",
     "zh_cn": "从底部超热，再用泵从下侧导出二氧化硫。 剩余气体保持混合，可从顶面排出。"
-  },
-  "horizontal_tank.atmospheric_output": {
-    "en_us": "This tank makes hot atmospheric steam. Superheating doubles the flow.",
-    "ja_jp": "横型流体タンクは高温・常圧の蒸気を作ります。超加熱すると流量が2倍になります。",
-    "zh_cn": "卧式流体储罐产生高温常压蒸汽。超热时产量翻倍。"
   },
   "horizontal_tank.stainless_output": {
     "en_us": "Stainless boilers make hot high-pressure steam. Superheating doubles the flow.",
@@ -5345,9 +5140,9 @@
     "zh_cn": "转到背面，可从最底层中央取出冷却后的流体。用泵和管道将其送往下游设备。"
   },
   "guide.module_cooling_expansion.step_3": {
-    "en_us": "Merge the two rear bottom outlets to collect both streams. More flow can pass at once, with one cooling pass per branch.",
-    "ja_jp": "背面最下段の出口を合流させて回収します。各分岐を流れる流体は1回ずつ冷やされ、2基で同時に処理できます。",
-    "zh_cn": "将两台塔背面的底层出口汇流。两条支路同时处理，每股流体分别冷却一次。"
+    "en_us": "Take the cooled fluid from the outlet at the bottom centre of the far end. Faces that are covered get replacement ports on the exposed face: a row always keeps one inlet, one outlet and (closed) one make-up port at each end.",
+    "ja_jp": "冷却後の流体は、反対側の端の最下段中央の出口から取り出します。覆われた面のポートは露出した面に移るので、列の両端に入口・出口・（密閉式は）補給口が必ず残ります。",
+    "zh_cn": "冷却后的流体从另一端的底层中央出口取出。被遮住面的接口会移到外露面上，因此整排两端始终保留入口、出口和（闭式塔的）补水口。"
   },
   "guide.module_cooling_integration.step_3": {
     "en_us": "Collect the second-stage product at the rear bottom outlet. A second pass removes more heat while the stream is above the ambient limit.",

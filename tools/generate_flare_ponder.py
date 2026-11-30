@@ -8,7 +8,7 @@ s=Structure(11,28)
 def pipe(x,y,z,*sides):
  s.block(x,y,z,NS+'stainless_steel_pipe',**{d:str(d in sides).lower() for d in ('east','west','north','south','up','down')},waterlogged='false')
 s.block(1,1,4,'create:fluid_tank',bottom='true',top='true',shape='window')
-s.block(2,1,4,NS+'pipe_pressure_gauge',axis='x',nbt=[named(3,'ScrollValue',integer(0))])
+s.block(2,1,4,'create:fluid_pipe',east='true',west='true',north='false',south='false',up='false',down='false',waterlogged='false')
 pipe(3,1,4,'west','east','south')
 s.block(4,1,4,'create:fluid_valve',facing='up',axis_along_first='false',enabled='false',waterlogged='false')
 s.block(5,1,4,'create:fluid_tank',bottom='true',top='true',shape='window')
@@ -61,22 +61,4 @@ for lang,i in [('en_us',0),('ja_jp',1),('zh_cn',2)]:
  p=A/f'lang/{lang}.json';raw=p.read_bytes().decode('utf-8');nl='\r\n' if '\r\n' in raw else '\n';data=json.loads(raw)
  for key,variants in texts.items():data['create_refinery_n_reactors.ponder.shared.flare_stack.'+key]=variants[i]
  data['create_refinery_n_reactors.ponder.flare_stack.header']=texts['title'][i]
- # Directly connected vessels now retain a static pressure reading.
- data['create_refinery_n_reactors.ponder.shared.pipe_gauges.stale']=[
-  'Without flow, temperature becomes unmeasured. Pressure gauges directly on vessels still work.',
-  '流れが止まると温度は未測定になります。容器へ直結した圧力計は停止中も使えます。',
-  '停止流动后温度显示未测量，直接连接容器的压力计仍能读数。'][i]
- if lang=='zh_cn':
-  gauge={
-   'title':'用仪表读取管道状态',
-   'place':'管道温度计、压力表和流量计可沿任意轴线装入管道，流体直接从中通过。',
-   'reading':'让流体流经仪表，即可读取温度和管线压力。',
-   'scale':'温度计量程0～1000 °C，压力计量程0～300 bar。',
-   'gas':'这些仪表也能用于气体管道。',
-   'display':'工程师护目镜显示读数和警报。显示链接可读取流体温度、管道区段压力及净流量。',
-   'alarm_set':'手持扳手在表面长按可设置警报：选择高于或低于阈值时输出信号，再设置阈值。',
-   'alarm_signal':'满足设定条件时，仪表从非管道面输出红石信号。',
-   'flow':'流量计显示管道流量，范围0～1000 mB/t。'}
-  for key,value in gauge.items():data['create_refinery_n_reactors.ponder.shared.pipe_gauges.'+key]=value
-  data['create_refinery_n_reactors.ponder.pipe_gauges.header']=gauge['title']
  p.write_bytes((json.dumps(data,ensure_ascii=False,indent=2).replace('\n',nl)+nl).encode('utf-8'))

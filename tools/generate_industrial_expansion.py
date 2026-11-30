@@ -79,37 +79,14 @@ s.block(3,1,4,'create:andesite_funnel',facing='west',extracting='false')
 s.block(4,2,4,'create:packager',facing='north',powered='false',linked='false')
 s.save('industrial_dispatch');dest=A/'ponder/plant/industrial_dispatch.nbt';dest.parent.mkdir(parents=True,exist_ok=True);dest.write_bytes((OUT/'industrial_dispatch.nbt').read_bytes());(OUT/'industrial_dispatch.nbt').unlink()
 lessons.append({'id':'industrial_dispatch','size':9,'height':5,'components':['industrial_dispatch_board'],'steps':[{'target':[4,1,3],'key':'step_1'},{'target':[3,1,4],'key':'step_2','item':NS+'polyethylene'},{'target':[4,1,3],'key':'step_3'},{'target':[4,2,4],'key':'step_4'}]})
-for width in (1,2,3):
-    ident='tubular_boiler'+(f'_{width}x{width}' if width>1 else '')
-    s=Structure(9,6)
-    for x in range(2,5):
-        for z in range(3,3+width):
-            s.block(x,1,z,'create:blaze_burner',blaze='seething')
-            for y in range(2,2+width):
-                s.block(x,y,z,NS+'horizontal_fluid_tank',axis='x',bottom=str(x==2).lower(),top=str(x==4).lower(),shape='plain')
-    s.block(3,2,2,'create:mechanical_pump',facing='south',waterlogged='false')
-    s.block(5,2,3,'create:mechanical_pump',facing='east',waterlogged='false')
-    s.save(ident);(A/f'ponder/plant/{ident}.nbt').write_bytes((OUT/f'{ident}.nbt').read_bytes());(OUT/f'{ident}.nbt').unlink()
-    lessons.append({'id':ident,'size':9,'height':6,'components':['horizontal_fluid_tank'],'steps':[{'target':[3,2,3],'key':'step_1'},{'target':[3,2,2],'key':'step_2'},{'target':[3,1,3],'key':'step_3'},{'target':[5,2,3],'key':'step_4'}]})
 for ident,title,ja,steps in [
  ('industrial_dispatch','Deliver industrial products','工業製品を出荷する',[
  ('Mount the dispatch board on a Create item vault. Right-click to choose the next order; sneak-click for the previous one. Read the goggles or a Display Link.','Createのアイテム保管庫へ出荷票を取り付けます。右クリックで次の注文、スニーク右クリックで前の注文。ゴーグルやDisplay Linkで内容を確認します。'),
  ('Funnels, trains and unpackagers fill the vault normally. Fluid orders receive bulk fuel through the board\'s standard pipe connection.','ファンネル・列車・開梱機から通常どおり保管庫へ納品します。液体の注文は、出荷票へ通常パイプで燃料を供給します。'),
  ('Only a complete cargo is shipped. Extract the emerald payment from the board with a funnel; a full payment slot pauses shipments without consuming cargo.','全量が揃ってから出荷します。報酬のエメラルドは出荷票からファンネルで搬出。報酬欄が満杯なら製品を消費せず停止します。'),
- ('Keep supplies coming by train or package. Orders advance after dispatch; redstone pauses them.','列車やパッケージで補給を続けます。出荷後に次の注文へ進み、赤石で停止できます。')]),
- ('tubular_boiler','Boil steam in a horizontal tank','横型タンクで蒸気を作る',[
- ('Lay a horizontal tank with a 1×1 to 3×3 section, any length, and put Blaze Burners under it.','横型タンクを断面1×1～3×3、好きな長さで置き、下にブレイズバーナーを並べます。'),
- ('Feed water from the long side. Light a burner below the end of each row.','長辺の側面から給水します。各列の末端の下にあるバーナーに点火します。'),
- ('Each burner contributes up to 65.536 mB/s. Full normal heat delivers 32,768 SU per burner in the high-pressure turbine. Full superheat doubles that SU.','底面の熱源1台あたり最大65.536 mB/sです。高圧タービン段では通常加熱1台分で32,768 SU、超加熱では2倍です。'),
- ('Pump steam from the top of the heated row or either end. The gauge shows how much steam is stored.','加熱した列の上面か両端面から蒸気を送ります。計器の針は蒸気の充填率を示します。')])]:
+ ('Keep supplies coming by train or package. Orders advance after dispatch; redstone pauses them.','列車やパッケージで補給を続けます。出荷後に次の注文へ進み、赤石で停止できます。')])]:
     texts[f'{MOD}.ponder.shared.guide.{ident}.title']=(title,ja)
     texts[f'{MOD}.ponder.plant_{ident}.header']=(title,ja)
     for i,pair in enumerate(steps,1):texts[f'{MOD}.ponder.shared.guide.{ident}.step_{i}']=pair
-for width in (2,3):
-    ident=f'tubular_boiler_{width}x{width}'
-    pair=(f'{width}x{width} horizontal tank boiler',f'断面{width}×{width}の横型タンクのボイラー')
-    texts[f'{MOD}.ponder.shared.guide.{ident}.title']=pair
-    texts[f'{MOD}.ponder.plant_{ident}.header']=pair
-    for step in range(1,5):texts[f'{MOD}.ponder.shared.guide.{ident}.step_{step}']=texts[f'{MOD}.ponder.shared.guide.tubular_boiler.step_{step}']
 write(ROOT/'tools/data/industrial_expansion_lang.json',{lang:{key:value[index] for key,value in texts.items()} for index,lang in enumerate(('en_us','ja_jp'))})
 write(ROOT/'tools/data/industrial_expansion_tutorials.json',lessons)

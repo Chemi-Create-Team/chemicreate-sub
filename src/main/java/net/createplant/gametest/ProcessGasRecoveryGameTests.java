@@ -9,9 +9,7 @@ import net.createplant.CreatePlant;
 import net.createplant.block.GasDetectorBlock;
 import net.createplant.block.GasRecoveryDuctBlock;
 import net.createplant.block.PulsationTubeBlock;
-import net.createplant.block.entity.ElectricPumpBlockEntity;
 import net.createplant.block.entity.FlareTipBlockEntity;
-import net.createplant.registry.CEElectricUtilities;
 import net.createplant.registry.CEFlare;
 import net.createplant.registry.CEFluids;
 import net.createplant.registry.CEProcessFluids;
@@ -42,38 +40,6 @@ import static net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction
 
 @GameTestHolder(CreatePlant.MOD_ID) @PrefixGameTestTemplate(false)
 public final class ProcessGasRecoveryGameTests {
-    @GameTest(template = "test_reactor", timeoutTicks = 180)
-    public static void detectorFeedsAComparatorAndStopsTheSupplyPump(GameTestHelper h) {
-        var detector = new BlockPos(2, 2, 5);
-        var comparator = detector.east();
-        var supply = comparator.east();
-        var lamp = detector.north();
-        var remote = detector.east(6);
-        var site = h.absolutePos(detector.west());
-        h.setBlock(detector, CESafety.GAS_DETECTOR.get());
-        h.setBlock(remote, CESafety.GAS_DETECTOR.get());
-        h.setBlock(comparator.below(), Blocks.STONE);
-        h.setBlock(comparator, Blocks.COMPARATOR.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.WEST));
-        h.setBlock(lamp, Blocks.REDSTONE_LAMP);
-        h.setBlock(supply, CEElectricUtilities.PUMP.get().defaultBlockState().setValue(BlockStateProperties.FACING, Direction.NORTH));
-        var pump = (ElectricPumpBlockEntity) h.getBlockEntity(supply);
-        var diode = (ComparatorBlockEntity) h.getBlockEntity(comparator);
-        GasClouds.release(h.getLevel(), site, steam(1100));
-        h.startSequence().thenWaitUntil(() -> {
-            h.assertTrue(diode.getOutputSignal() > 1 && pump.status().equals("disabled")
-                && h.getBlockState(lamp).getValue(BlockStateProperties.LIT), "The detector lights the lamp and stops the pump through the comparator");
-            h.assertTrue(h.getBlockState(remote).getValue(GasDetectorBlock.POWER) == 0, "The incident stays outside the range of a remote detector");
-        }).thenExecute(() -> {
-            var cloud = onlyCloud(h, site);
-            cloud.extract(cloud.amount() - 30);
-        }).thenWaitUntil(() ->
-            h.assertTrue(diode.getOutputSignal() == 1, "A small remaining charge gives a weak signal")
-        ).thenExecute(() -> onlyCloud(h, site).extract(1000)).thenWaitUntil(() ->
-            h.assertTrue(diode.getOutputSignal() == 0 && pump.status().equals("power_low") && !h.getBlockState(lamp).getValue(BlockStateProperties.LIT),
-                "Removing the steam clears the alarm and releases the interlock")
-        ).thenSucceed();
-    }
-
     @GameTest(template = "test_reactor", timeoutTicks = 420)
     public static void fanRecoversFiniteSteamBehindAnOpenIntake(GameTestHelper h) {
         var duct = new BlockPos(4, 2, 5);

@@ -59,7 +59,6 @@ public class HorizontalTankBlockEntity extends FluidTankBlockEntity {
     private double heatJoules, heatWatts;
     private String status = "heat";
 
-    public HorizontalTankBlockEntity(BlockPos pos, BlockState state) { this(CETransport.HORIZONTAL_FLUID_TANK_ENTITY.get(), pos, state); }
     public static HorizontalTankBlockEntity stainless(BlockPos pos, BlockState state) { return new HorizontalTankBlockEntity(CETransport.STAINLESS_BOILER_ENTITY.get(), pos, state); }
 
     protected HorizontalTankBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
@@ -108,7 +107,6 @@ public class HorizontalTankBlockEntity extends FluidTankBlockEntity {
     }
 
     public static void registerCapabilities(RegisterCapabilitiesEvent event) {
-        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, CETransport.HORIZONTAL_FLUID_TANK_ENTITY.get(), (be, side) -> be.tankPort(side));
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, CETransport.STAINLESS_BOILER_ENTITY.get(), (be, side) -> be.tankPort(side));
     }
 
@@ -139,7 +137,7 @@ public class HorizontalTankBlockEntity extends FluidTankBlockEntity {
 
     private boolean tubeBoiler() {
         if (level.isClientSide) return tubeMode;
-        if (!getBlockState().is(CETransport.HORIZONTAL_FLUID_TANK.get()) && !getBlockState().is(CETransport.STAINLESS_BOILER.get())) return false;
+        if (!getBlockState().is(CETransport.STAINLESS_BOILER.get())) return false;
         var feed = getTankInventory().getFluid();
         boolean canBoil = boiler.attachedEngines == 0 && (feed.isEmpty() || boils(feed));
         for (int across = 0; across < width; across++) {
@@ -252,7 +250,7 @@ public class HorizontalTankBlockEntity extends FluidTankBlockEntity {
     private static double ratedSteamPerHeatLevel() { return SU_PER_BURNER / SteamGrades.HIGH_PRESSURE.workPerMb(false); }
 
     private SteamGrades steamGrade() {
-        return getBlockState().is(CETransport.STAINLESS_BOILER.get()) ? SteamGrades.HIGH_PRESSURE : SteamGrades.ORDINARY;
+        return SteamGrades.HIGH_PRESSURE;
     }
 
     private void reportProduction() {

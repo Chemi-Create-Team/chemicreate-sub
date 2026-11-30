@@ -26,8 +26,9 @@ public final class CEProcessBlocks {
     static {
         ITEMS.registerSimpleBlockItem(COOLER_RADIATOR);
         ITEMS.registerSimpleBlockItem(OPEN_COOLING_RADIATOR);
-        ITEMS.registerSimpleBlockItem(COOLING_FAN); ITEMS.registerSimpleBlockItem(COOLING_FAN_SHROUD);
+        ITEMS.registerSimpleBlockItem(COOLING_FAN);
     }
+    public static final DeferredItem<net.createplant.item.ShroudedCoolingFanItem> SHROUDED_COOLING_FAN = ITEMS.registerItem("shrouded_cooling_fan", net.createplant.item.ShroudedCoolingFanItem::new);
     public static final Supplier<BlockEntityType<CoolingFanBlockEntity>> COOLING_FAN_ENTITY = TYPES.register("cooling_fan", () ->
         BlockEntityType.Builder.of(CoolingFanBlockEntity::new, COOLING_FAN.get()).build(null));
     public static final Supplier<BlockEntityType<net.createplant.block.entity.RadiatorBlockEntity>> COOLER_RADIATOR_DRIVE = TYPES.register("cooler_radiator", () ->

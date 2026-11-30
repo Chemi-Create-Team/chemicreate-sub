@@ -12,7 +12,6 @@ import java.util.HashSet;
 import net.createplant.CreatePlant;
 import net.createplant.block.FlareTipBlock;
 import net.createplant.block.entity.FlareTipBlockEntity;
-import net.createplant.block.entity.PipeGaugeBlockEntity;
 import net.createplant.registry.CEFlare;
 import net.createplant.registry.CEFluids;
 import net.createplant.registry.CETransport;

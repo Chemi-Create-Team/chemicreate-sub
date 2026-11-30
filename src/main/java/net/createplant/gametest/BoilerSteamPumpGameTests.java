@@ -65,25 +65,10 @@ public final class BoilerSteamPumpGameTests {
         return ((FluidTankBlockEntity) h.getBlockEntity(receiver)).getControllerBE().getTankInventory();
     }
 
-    @GameTest(template = "test_fractionation")
-    public static void onlyTheCopperBoilersWearFromAnUnratedFluid(GameTestHelper h) {
-        var state = CETransport.STAINLESS_BOILER.get().defaultBlockState().setValue(HorizontalFluidTankBlock.AXIS, Direction.Axis.X);
-        h.setBlock(new BlockPos(2, 2, 2), state);
-        h.setBlock(new BlockPos(2, 2, 6), CETransport.HORIZONTAL_FLUID_TANK.get().defaultBlockState().setValue(HorizontalFluidTankBlock.AXIS, Direction.Axis.X));
-        h.runAfterDelay(2, () -> {
-            var stainless = (HorizontalTankBlockEntity) h.getBlockEntity(new BlockPos(2, 2, 2));
-            var copper = (HorizontalTankBlockEntity) h.getBlockEntity(new BlockPos(2, 2, 6));
-            h.assertTrue(stainless.getBehaviour(net.createplant.transport.ContainmentWear.TYPE) == null
-                && copper.getBehaviour(net.createplant.transport.ContainmentWear.TYPE) != null,
-                "The stainless boiler never wears, even holding its own high-pressure steam; the copper horizontal tank still does");
-            h.succeed();
-        });
-    }
-
-    private static void horizontalBoiler(GameTestHelper h, Block pipe, boolean stainless) {
+    private static void horizontalBoiler(GameTestHelper h, Block pipe) {
         BlockPos base = new BlockPos(6, 3, 8), hot = base.east(3);
-        var block = stainless ? CETransport.STAINLESS_BOILER.get() : CETransport.HORIZONTAL_FLUID_TANK.get();
-        var steam = stainless ? net.createplant.thermal.FluidForm.HIGH_PRESSURE_STEAM : net.createplant.thermal.FluidForm.STEAM;
+        var block = CETransport.STAINLESS_BOILER.get();
+        var steam = net.createplant.thermal.FluidForm.HIGH_PRESSURE_STEAM;
         var boilerState = block.defaultBlockState().setValue(HorizontalFluidTankBlock.AXIS, Direction.Axis.X);
         for (int section = 0; section < 4; section++) { h.setBlock(base.east(section), boilerState);firedBurner(h, base.east(section).below()); }
         var root = (HorizontalTankBlockEntity) ((HorizontalTankBlockEntity) h.getBlockEntity(base)).getControllerBE();
@@ -100,10 +85,10 @@ public final class BoilerSteamPumpGameTests {
     }
 
     @GameTest(template = "test_fractionation", timeoutTicks = 240)
-    public static void copperPipeOnAHorizontalBoilerCarriesItsSteam(GameTestHelper h) { horizontalBoiler(h, AllBlocks.FLUID_PIPE.get(), true); }
+    public static void copperPipeOnAHorizontalBoilerCarriesItsSteam(GameTestHelper h) { horizontalBoiler(h, AllBlocks.FLUID_PIPE.get()); }
 
     @GameTest(template = "test_fractionation", timeoutTicks = 240)
-    public static void reinforcedPipeOnAHorizontalBoilerCarriesItsSteam(GameTestHelper h) { horizontalBoiler(h, CETransport.STAINLESS_PIPE.get(), false); }
+    public static void reinforcedPipeOnAHorizontalBoilerCarriesItsSteam(GameTestHelper h) { horizontalBoiler(h, CETransport.STAINLESS_PIPE.get()); }
 
     /** Create's own tank, {@code width} square and one block high, standing on burners and holding water. */
     private static FluidTankBlockEntity createBoiler(GameTestHelper h, BlockPos corner, int width, boolean burners, int water) {

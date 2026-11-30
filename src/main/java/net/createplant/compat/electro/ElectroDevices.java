@@ -19,8 +19,6 @@ public final class ElectroDevices {
         () -> new SimulatedDeviceType<>(CreatePlant.location("fuel_cell"), (type, level, pos, data) -> new FuelCellDevice(level, pos, data, type)));
     public static final DeferredHolder<SimulatedDeviceType<?>, SimulatedDeviceType<BatteryDevice>> BATTERY = DEVICES.register("battery",
         () -> new SimulatedDeviceType<>(CreatePlant.location("battery"), (type, level, pos, data) -> new BatteryDevice(level, pos, data, type)));
-    public static final DeferredHolder<SimulatedDeviceType<?>, SimulatedDeviceType<ElectricUtilityDevice>> PUMP = DEVICES.register("electric_pump",
-        () -> new SimulatedDeviceType<>(CreatePlant.location("electric_pump"), (type, level, pos, data) -> new ElectricUtilityDevice(level, pos, data, type)));
     public static final DeferredHolder<SimulatedDeviceType<?>, SimulatedDeviceType<SimpleNonTickingElectricalDevice>> TRANSMISSION_TOWER =
         DEVICES.register("transmission_tower", () -> new SimulatedDeviceType<>(CreatePlant.location("transmission_tower"),
             (type, level, pos, data) -> new SimpleNonTickingElectricalDevice(level, pos, data, type)));

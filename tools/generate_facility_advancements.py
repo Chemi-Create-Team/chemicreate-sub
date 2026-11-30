@@ -38,7 +38,6 @@ FACILITIES = {
     'fuel_pool': ('fuel_pool', 'task', (('Blue glow', 'Fill out a spent-fuel pool.'), ('青い光', '使用済み燃料プールを完成させよう。'), ('幽蓝微光', '建成乏燃料池。'))),
     'fusion_reactor': ('fusion_reactor_controller', 'challenge', (('A star in a jar', 'Close the ring of a fusion reactor.'), ('瓶の中の星', '核融合炉のリングを閉じよう。'), ('瓶中之星', '合拢聚变反应堆的环。'))),
     'gasifier': ('steam_gasifier', 'task', (('Rock to gas', 'Finish a steam gasifier.'), ('石から気体へ', '蒸気ガス化炉を完成させよう。'), ('石变气', '建成一座蒸汽气化炉。'))),
-    'pressure_pump': ('high_pressure_pump', 'task', (('Push harder', 'Assemble a high-pressure pump.'), ('もっと強く押せ', '高圧ポンプを組み立てよう。'), ('再使点劲', '建成一台高压泵。'))),
     'converter': ('converter_trunnion_bearing', 'goal', (('Rain of sparks', 'Hang a converter on its trunnions.'), ('火花の雨', '転炉を支軸にかけよう。'), ('火花如雨', '把转炉架在耳轴上。'))),
     'clarifier': ('clarifier_center_drive', 'task', (('Slow circles', 'Build a clarifier.'), ('ゆっくり回る', '沈殿槽を建てよう。'), ('缓缓转圈', '建成一座澄清池。'))),
     'flare': ('flare_tip', 'task', (('Last line of defence', 'Raise a flare stack.'), ('最後の砦', 'フレアスタックを建てよう。'), ('最后防线', '建起一座火炬塔。'))),

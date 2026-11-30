@@ -63,7 +63,6 @@ public class CreatePlant {
         modEventBus.addListener(net.createplant.block.entity.HighPressureSeparatorBlockEntity::registerCapabilities);
         net.createplant.registry.CEReactor.register(modEventBus);
         net.createplant.registry.CEHeating.register(modEventBus);
-        net.createplant.registry.CEElectricUtilities.register(modEventBus);
         net.createplant.registry.CETransmission.register(modEventBus);
         net.createplant.registry.CEDistillation.register(modEventBus);
         modEventBus.addListener(net.createplant.block.entity.FractionatingColumnBlockEntity::registerCapabilities);

@@ -77,9 +77,9 @@ public final class HorizontalTankBoilerSizeGameTests {
         return stored;
     }
 
-    private static void verify(GameTestHelper h, Direction.Axis axis, int width, boolean stainless) {
-        var block = stainless ? CETransport.STAINLESS_BOILER.get() : CETransport.HORIZONTAL_FLUID_TANK.get();
-        var grade = stainless ? SteamGrades.HIGH_PRESSURE : SteamGrades.ORDINARY;
+    private static void verify(GameTestHelper h, Direction.Axis axis, int width) {
+        var block = CETransport.STAINLESS_BOILER.get();
+        var grade = SteamGrades.HIGH_PRESSURE;
         var state = block.defaultBlockState().setValue(HorizontalFluidTankBlock.AXIS, axis);
         for (int along = 0; along < LENGTH; along++) for (int up = 0; up < width; up++) for (int across = 0; across < width; across++)
             h.setBlock(cell(axis, along, up, across), state);
@@ -183,16 +183,16 @@ public final class HorizontalTankBoilerSizeGameTests {
     }
 
     @GameTest(template = "test_fractionation")
-    public static void twoByTwoBoilerAlongXKeepsItsSharedWaterAndSeparateSteam(GameTestHelper h) { verify(h, Direction.Axis.X, 2, false); }
+    public static void twoByTwoBoilerAlongXKeepsItsSharedWaterAndSeparateSteam(GameTestHelper h) { verify(h, Direction.Axis.X, 2); }
 
     @GameTest(template = "test_fractionation")
-    public static void twoByTwoBoilerAlongZKeepsItsSharedWaterAndSeparateSteam(GameTestHelper h) { verify(h, Direction.Axis.Z, 2, true); }
+    public static void twoByTwoBoilerAlongZKeepsItsSharedWaterAndSeparateSteam(GameTestHelper h) { verify(h, Direction.Axis.Z, 2); }
 
     @GameTest(template = "test_fractionation")
-    public static void threeByThreeBoilerAlongXKeepsItsSharedWaterAndSeparateSteam(GameTestHelper h) { verify(h, Direction.Axis.X, 3, true); }
+    public static void threeByThreeBoilerAlongXKeepsItsSharedWaterAndSeparateSteam(GameTestHelper h) { verify(h, Direction.Axis.X, 3); }
 
     @GameTest(template = "test_fractionation")
-    public static void threeByThreeBoilerAlongZKeepsItsSharedWaterAndSeparateSteam(GameTestHelper h) { verify(h, Direction.Axis.Z, 3, false); }
+    public static void threeByThreeBoilerAlongZKeepsItsSharedWaterAndSeparateSteam(GameTestHelper h) { verify(h, Direction.Axis.Z, 3); }
 
     public static String statusKey(Component component) {
         return component.getContents() instanceof TranslatableContents text ? text.getKey() : "";

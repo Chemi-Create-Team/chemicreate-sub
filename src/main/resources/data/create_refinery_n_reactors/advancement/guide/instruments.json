@@ -1,7 +1,7 @@
 {
   "display": {
     "icon": {
-      "id": "create_refinery_n_reactors:pipe_thermometer"
+      "id": "create_refinery_n_reactors:flow_regulator"
     },
     "title": {
       "translate": "advancement.create_refinery_n_reactors.guide.instruments"
@@ -15,36 +15,6 @@
   },
   "parent": "create_refinery_n_reactors:guide/pipes",
   "criteria": {
-    "pipe_thermometer": {
-      "trigger": "minecraft:inventory_changed",
-      "conditions": {
-        "items": [
-          {
-            "items": "create_refinery_n_reactors:pipe_thermometer"
-          }
-        ]
-      }
-    },
-    "pipe_pressure_gauge": {
-      "trigger": "minecraft:inventory_changed",
-      "conditions": {
-        "items": [
-          {
-            "items": "create_refinery_n_reactors:pipe_pressure_gauge"
-          }
-        ]
-      }
-    },
-    "pipe_flow_meter": {
-      "trigger": "minecraft:inventory_changed",
-      "conditions": {
-        "items": [
-          {
-            "items": "create_refinery_n_reactors:pipe_flow_meter"
-          }
-        ]
-      }
-    },
     "flow_regulator": {
       "trigger": "minecraft:inventory_changed",
       "conditions": {
@@ -58,9 +28,6 @@
   },
   "requirements": [
     [
-      "pipe_thermometer",
-      "pipe_pressure_gauge",
-      "pipe_flow_meter",
       "flow_regulator"
     ]
   ]

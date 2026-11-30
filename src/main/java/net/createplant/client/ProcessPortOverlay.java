@@ -5,7 +5,6 @@ import com.simibubi.create.AllItems;
 import com.simibubi.create.content.equipment.goggles.GogglesItem;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import net.createplant.block.ProcessPorts;
 import net.createplant.block.ProcessPorts.Kind;
 import net.createplant.block.entity.ElectrodeHeadBlockEntity;
@@ -13,9 +12,7 @@ import net.createplant.block.entity.LiddedVesselBlockEntity;
 import net.createplant.block.entity.ReactionTowerBlockEntity;
 import net.createplant.chemistry.ChemicalReadout;
 import net.createplant.event.ProcessPortInteraction;
-import net.createplant.registry.CEPressureInfrastructure;
 import net.createplant.transport.ContainmentWear;
-import net.createplant.transport.HoseSocket;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.LevelRenderer;
@@ -30,7 +27,6 @@ import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
-import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RenderGuiEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
@@ -46,7 +42,6 @@ public final class ProcessPortOverlay {
     private static final int PORT_RANGE = 12;
     private record Port(BlockPos pos, Direction face, Kind kind, ItemStack displayed) { }
     private static List<Port> ports = List.of();
-    private static List<HoseSocket.Endpoint> hoses = List.of();
     private static ClientLevel scanned;
     private static boolean toolsHeld;
     private static Component currentPrompt;
@@ -57,7 +52,6 @@ public final class ProcessPortOverlay {
         var mc = Minecraft.getInstance();
         if (mc.level == null || mc.player == null) {
             ports = List.of();
-            hoses = List.of();
             scanned = null;
             currentPrompt = null;
             return;
@@ -68,16 +62,13 @@ public final class ProcessPortOverlay {
         scanned = mc.level;
         toolsHeld = held;
         var nearby = new ArrayList<Port>();
-        var links = new ArrayList<HoseSocket.Endpoint>();
         BlockPos origin = mc.player.blockPosition();
-        int reach = HoseSocket.MAX_DISTANCE + 5;
+        int reach = PORT_RANGE;
         for (int x = (origin.getX() - reach) >> 4; x <= (origin.getX() + reach) >> 4; x++) {
             for (int z = (origin.getZ() - reach) >> 4; z <= (origin.getZ() + reach) >> 4; z++) {
                 var chunk = mc.level.getChunkSource().getChunk(x, z, ChunkStatus.FULL, false);
                 if (chunk == null) continue;
                 for (var be : chunk.getBlockEntities().values()) {
-                    if (be instanceof HoseSocket.Endpoint hose && hose.hose().connected() && HoseRenderer.bounds(hose).inflate(5).contains(mc.player.getEyePosition())
-                        && (hose.hose().peer() == null || be.getBlockPos().compareTo(hose.hose().remote()) < 0)) links.add(hose);
                     if (be.getBlockPos().distSqr(origin) > PORT_RANGE * PORT_RANGE || !ProcessPorts.plant(be)) continue;
                     for (var face : SIDES) {
                         var kind = ProcessPorts.at(be, face);
@@ -90,11 +81,10 @@ public final class ProcessPortOverlay {
             }
         }
         ports = List.copyOf(nearby);
-        hoses = List.copyOf(links);
     }
 
     private static boolean tool(ItemStack stack) {
-        return stack.is(AllItems.WRENCH.get()) || stack.is(CEPressureInfrastructure.HOSE.get());
+        return stack.is(AllItems.WRENCH.get());
     }
 
     public static void drawPorts(RenderLevelStageEvent event) {
@@ -108,7 +98,7 @@ public final class ProcessPortOverlay {
         var pose = event.getPoseStack();
         for (var port : ports) {
             if (port.pos().distToCenterSqr(camera.x, camera.y, camera.z) > PORT_RANGE * PORT_RANGE) continue;
-            var at = HoseSocket.mouth(port.pos(), port.face());
+            var at = net.minecraft.world.phys.Vec3.atCenterOf(port.pos()).add(net.minecraft.world.phys.Vec3.atLowerCornerOf(port.face().getNormal()).scale(.505));
             double x = port.face().getAxis() == Direction.Axis.X ? .025 : .275;
             double y = port.face().getAxis() == Direction.Axis.Y ? .025 : .275;
             double z = port.face().getAxis() == Direction.Axis.Z ? .025 : .275;
@@ -119,7 +109,7 @@ public final class ProcessPortOverlay {
             if (toolsHeld) {
                 int color = switch (port.kind()) {
                     case INLET -> 0x56AFFF;
-                    case OUTLET, HOSE -> 0xFF923D;
+                    case OUTLET -> 0xFF923D;
                     case SHAFT -> 0xF2D65D;
                     case HATCH, DRAIN -> 0x60CA86;
                 };
@@ -158,7 +148,6 @@ public final class ProcessPortOverlay {
             var be = mc.level.getBlockEntity(hit.getBlockPos());
             var warning = ContainmentWear.warning(be);
             if (warning != null) return warning;
-            if (be instanceof HoseSocket.Endpoint hose && hose.hoseFace() == hit.getDirection()) return hose(hose);
             var kind = be == null ? null : ProcessPorts.at(be, hit.getDirection());
             if (kind == Kind.HATCH) {
                 if (be instanceof ElectrodeHeadBlockEntity head) return Component.translatable(key + (!head.raised() ? "electrodes_raised"
@@ -179,36 +168,6 @@ public final class ProcessPortOverlay {
                     return Component.translatable(key + "drain");
             }
         }
-        if (hoses.isEmpty()) return null;
-        Vec3 eye = mc.player.getEyePosition();
-        Vec3 end = mc.hitResult != null ? mc.hitResult.getLocation() : eye.add(mc.player.getLookAngle().scale(mc.player.blockInteractionRange()));
-        HoseSocket.Endpoint nearest = null;
-        double distance = eye.distanceToSqr(end);
-        for (var hose : hoses) {
-            if (!hose.hose().connected()) continue;
-            var bounds = HoseRenderer.bounds(hose);
-            if (!bounds.contains(eye) && bounds.clip(eye, end).isEmpty()) continue;
-            var a = HoseSocket.mouth(hose.hose().position(), hose.hoseFace());
-            var b = HoseSocket.mouth(hose.hose().remote(), hose.hose().remoteFace());
-            int slices = Math.max(4, (int) Math.ceil(a.distanceTo(b) * 6));
-            for (int i = 0; i <= slices; i++) {
-                var point = HoseRenderer.point(a, b, i / (double) slices);
-                var found = AABB.ofSize(point, .19, .19, .19).clip(eye, end);
-                if (found.isPresent() && eye.distanceToSqr(found.get()) < distance) {
-                    distance = eye.distanceToSqr(found.get());
-                    nearest = hose;
-                }
-            }
-        }
-        return nearest == null ? null : hose(nearest);
-    }
-
-    private static Component hose(HoseSocket.Endpoint endpoint) {
-        var key = ChemicalReadout.KEY;
-        var hose = endpoint.hose();
-        if (!hose.connected()) return Component.translatable(key + "hose_connect");
-        var fluid = hose.measuredFluid();
-        return fluid.isEmpty() ? Component.translatable(key + "hose_idle")
-            : Component.translatable(key + "hose_rate", ChemicalReadout.name(fluid), String.format(Locale.ROOT, "%,.1f", hose.measuredRate()));
+        return null;
     }
 }

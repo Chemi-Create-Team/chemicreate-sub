@@ -1,9 +1,7 @@
 package net.createplant.block;
 
-import com.simibubi.create.content.fluids.tank.FluidTankBlockEntity;
 import net.createplant.registry.CETransport;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
@@ -18,14 +16,12 @@ public class GasTankContainerBlock extends HorizontalFluidTankBlock {
     public static final IntegerProperty CELL = IntegerProperty.create("cell", 0, 8);
 
     public GasTankContainerBlock(Properties properties) {
-        super(properties);
+        super(properties, CETransport.GAS_TANK_CONTAINER_ENTITY);
         registerDefaultState(defaultBlockState().setValue(SIZE, 0).setValue(CELL, 0));
     }
 
     /** The length a finished tank of this width has, or 0 for no container size. */
     public static int length(int width) { return switch (width) { case 1 -> 2; case 2 -> 5; case 3 -> 7; default -> 0; }; }
-
-    @Override public BlockEntityType<? extends FluidTankBlockEntity> getBlockEntityType() { return CETransport.GAS_TANK_CONTAINER_ENTITY.get(); }
 
     @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         super.createBlockStateDefinition(builder);

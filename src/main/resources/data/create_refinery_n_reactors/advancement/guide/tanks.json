@@ -1,7 +1,7 @@
 {
   "display": {
     "icon": {
-      "id": "create_refinery_n_reactors:horizontal_fluid_tank"
+      "id": "create_refinery_n_reactors:cryogenic_tank"
     },
     "title": {
       "translate": "advancement.create_refinery_n_reactors.guide.tanks"
@@ -15,16 +15,6 @@
   },
   "parent": "create_refinery_n_reactors:guide/stainless_steel",
   "criteria": {
-    "horizontal_fluid_tank": {
-      "trigger": "minecraft:inventory_changed",
-      "conditions": {
-        "items": [
-          {
-            "items": "create_refinery_n_reactors:horizontal_fluid_tank"
-          }
-        ]
-      }
-    },
     "cryogenic_tank": {
       "trigger": "minecraft:inventory_changed",
       "conditions": {
@@ -38,7 +28,6 @@
   },
   "requirements": [
     [
-      "horizontal_fluid_tank",
       "cryogenic_tank"
     ]
   ]

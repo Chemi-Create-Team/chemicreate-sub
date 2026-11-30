@@ -13,7 +13,6 @@ import com.simibubi.create.foundation.ponder.CreateSceneBuilder;
 import net.createplant.CreatePlant;
 import net.createplant.block.LiddedVesselBlock;
 import net.createplant.block.entity.LiddedVesselBlockEntity;
-import net.createplant.block.entity.PipeGaugeBlockEntity;
 import net.createplant.registry.CEChlorAlkali;
 import net.createplant.registry.CEProcessFluids;
 import net.createplant.thermal.FluidThermal;
@@ -71,7 +70,7 @@ public final class VesselBasinPonderScenes {
         text(scene,util,OWNER.below(),BASIN,"heat",130);
 
         scene.world().showSection(util.select().position(GAUGE),Direction.EAST);
-        contents(scene,true,true);gauge(scene,0,false);
+        contents(scene,true,true);
         text(scene,util,COG,BASIN,"rotate",130);
         PonderText.build(scene, util, 6,1,2,8,2,3, Direction.WEST);
         PonderText.build(scene, util, 4,1,6,4,2,8, Direction.NORTH);
@@ -87,19 +86,19 @@ public final class VesselBasinPonderScenes {
         scene.rotateCameraY(90);
         scene.world().showSection(util.select().fromTo(0,1,0,8,3,8).substract(util.select().fromTo(3,1,2,3,2,2)),Direction.DOWN);
         windows(scene,true);coldContents(scene,250,0);
-        storedFluid(scene,FluidForm.HIGH_PRESSURE_STEAM.stack(20000));gauge(scene,2,true);
+        storedFluid(scene,FluidForm.HIGH_PRESSURE_STEAM.stack(20000));
         text(scene,util,GAUGE,MAINTENANCE,"pressure",140);
         text(scene,util,OWNER,MAINTENANCE,"boiling",180);
         scene.overlay().showControls(util.vector().topOf(TOP.east()),Pointing.DOWN,50).rightClick();
         scene.world().modifyBlocks(util.select().fromTo(3,2,3,5,3,5),state->state.setValue(LiddedVesselBlock.OPEN,true),false);
-        storedFluid(scene,FluidStack.EMPTY);gauge(scene,-1,false);
+        storedFluid(scene,FluidStack.EMPTY);
         text(scene,util,OWNER,MAINTENANCE,"hatch",160);
         scene.world().modifyBlocks(util.select().fromTo(3,2,3,5,3,5),state->state.setValue(LiddedVesselBlock.OPEN,false),false);
         scene.overlay().showControls(util.vector().centerOf(OWNER.below()),Pointing.RIGHT,45).rightClick().withItem(new ItemStack(Items.ICE));
         PonderText.build(scene, util, 3,1,2,3,2,2, Direction.SOUTH);
         scene.world().modifyBlockEntity(COOLANT,FluidTankBlockEntity.class,be->be.getTankInventory().fill(
             FluidForm.LIQUID_NITROGEN.stack(6000),FluidAction.EXECUTE));
-        coldContents(scene,250,0);gauge(scene,0,false);
+        coldContents(scene,250,0);
         text(scene,util,OWNER,MAINTENANCE,"cooling",140);
         coldContents(scene,0,0,true);
         scene.world().hideSection(util.select().position(INPUT).add(util.select().position(4,2,6)),Direction.DOWN);
@@ -168,11 +167,6 @@ public final class VesselBasinPonderScenes {
     }
     private static void clientState(CreateSceneBuilder scene,BlockPos pos,Consumer<CompoundTag> change) {
         scene.world().modifyBlockEntity(pos,LiddedVesselBlockEntity.class,be->{var lookup=be.getLevel().registryAccess();var tag=be.writeClient(new CompoundTag(),lookup);change.accept(tag);be.readClient(tag,lookup);});
-    }
-    private static void gauge(CreateSceneBuilder scene,int grade,boolean tripped) {
-        scene.world().modifyBlockEntity(GAUGE,PipeGaugeBlockEntity.class,be->{var lookup=be.getLevel().registryAccess();var tag=be.writeClient(new CompoundTag(),lookup);
-            if(grade<0)tag.remove("Reading");else tag.putDouble("Reading",grade);
-            tag.putBoolean("VesselMounted",true);tag.putBoolean("Alarm",tripped);be.readClient(tag,lookup);});
     }
     private static void text(CreateSceneBuilder scene,SceneBuildingUtil util,BlockPos pos,String prefix,String key,int ticks) {
         PonderText.caption(scene, util.vector().centerOf(pos), prefix+key, ticks);

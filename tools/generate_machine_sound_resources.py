@@ -43,7 +43,6 @@ TEXTS = {
     'motor_generator': ('Motor-generator hums', '電動発電機が唸る', '电动发电机嗡鸣'),
     'flywheel': ('Flywheel spins', '大型フライホイールが回る', '大型飞轮旋转'),
     'vacuum_pump': ('Vacuum pump draws gas', '真空ポンプが排気する', '真空泵正在抽气'),
-    'electric_pump': ('Electric pump runs', '電動ポンプが回る', '电动泵运转'),
     'material_pump': ('Mechanical pump runs', '機械式ポンプが回る', '机械泵运转'),
     'relief_scrubber': ('Relief scrubber washes gas', '排ガス洗浄塔で泡がはじける', '排气洗涤塔内气泡破裂'),
     'gas_holder': ('Gas holder walls slide', 'ガスホルダーの外筒が動く', '储气柜筒体升降'),

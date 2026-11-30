@@ -1,9 +1,6 @@
 package net.createplant.gametest;
 
-import com.george_vi.electroenergetics.CEEBlocks;
 import com.george_vi.electroenergetics.CEEDataComponents;
-import com.george_vi.electroenergetics.content.creative_battery.CreativeBatteryDevice;
-import com.george_vi.electroenergetics.devices.device.DevicesSavedData;
 import com.george_vi.electroenergetics.foundation.QuadraticWireHelper;
 import com.george_vi.electroenergetics.foundation.nodes.InWorldNode;
 import com.george_vi.electroenergetics.foundation.nodes.InWorldNodeConnection;
@@ -11,8 +8,6 @@ import com.george_vi.electroenergetics.simulation.infrastructure.InfrastructureS
 import com.simibubi.create.AllItems;
 import net.createplant.CreatePlant;
 import net.createplant.block.TransmissionTowerBlock;
-import net.createplant.block.entity.ElectricPumpBlockEntity;
-import net.createplant.registry.CEElectricUtilities;
 import net.createplant.registry.CETransmission;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -104,7 +99,7 @@ public final class TransmissionTowerGameTests {
     }
 
     @GameTest(template = "test_empty", timeoutTicks = 160)
-    public static void powersALoadAt128BlocksAndRemovesWiresOnBreak(GameTestHelper h) {
+    public static void spans128BlocksAndRemovesWiresOnBreak(GameTestHelper h) {
         var level = h.getLevel();
         var source = h.absolutePos(new BlockPos(2, 2, 2));
         var destination = source.south(128);
@@ -151,32 +146,10 @@ public final class TransmissionTowerGameTests {
             && QuadraticWireHelper.posAt(from, to, 1, sag).equals(to),
             "A 128-block span has a shallow 1.28-block sag and stays attached to both insulators: " + drop);
 
-        var batteryPos = source.north(2);
-        var pumpPos = destination.south(2);
-        level.setBlockAndUpdate(batteryPos, CEEBlocks.CREATIVE_BATTERY.getDefaultState());
-        level.setBlockAndUpdate(pumpPos, CEElectricUtilities.PUMP.get().defaultBlockState());
-        var battery = DevicesSavedData.load(level).getDevice(batteryPos, CreativeBatteryDevice.class);
-        h.assertTrue(battery != null, "The native test battery is registered");
-        battery.voltage = 480;
-        battery.acFrequency = 0;
-        h.runAfterDelay(5, () -> {
-            CEEBlocks.CREATIVE_BATTERY.get().ensureNodesExist(level, batteryPos, level.getBlockState(batteryPos));
-            CEElectricUtilities.PUMP.get().ensureNodesExist(level, pumpPos, level.getBlockState(pumpPos));
-            int[] ids = {1, 3};
-            for (int side = 0; side < ids.length; side++) {
-                infrastructure.connect(new InWorldNode(side, batteryPos), new InWorldNode(ids[side], source), CETransmission.wire());
-                infrastructure.connect(new InWorldNode(ids[side], destination), new InWorldNode(side, pumpPos), CETransmission.wire());
-            }
-        });
-        h.runAfterDelay(95, () -> {
-            var pump = (ElectricPumpBlockEntity) level.getBlockEntity(pumpPos);
-            h.assertTrue(pump.watts() >= 250, "A real wired load receives power at the far end: " + pump.watts() + " W, battery " + DevicesSavedData.load(level).getDevice(batteryPos, CreativeBatteryDevice.class) + ", connected " + infrastructure.isConnected(first, last));
-            level.destroyBlock(source, false);
-        });
-        h.runAfterDelay(115, () -> {
+        h.runAfterDelay(5, () -> level.destroyBlock(source, false));
+        h.runAfterDelay(25, () -> {
             h.assertTrue(!infrastructure.isConnected(first, last), "Breaking the root removes the connected wire");
-            h.assertTrue(((ElectricPumpBlockEntity) level.getBlockEntity(pumpPos)).watts() == 0, "The broken line stops supplying power");
-            for (var pos : new BlockPos[]{destination, tooFar, batteryPos, pumpPos}) level.destroyBlock(pos, false);
+            for (var pos : new BlockPos[]{destination, tooFar}) level.destroyBlock(pos, false);
             level.setChunkForced(remoteChunk.x, remoteChunk.z, false);
             h.succeed();
         });

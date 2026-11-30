@@ -121,7 +121,7 @@ public final class MaterialPumpClientCheck {
         CETransport.MATERIAL_PUMPS.forEach(pump -> items.add(pump.asItem()));
         for (String id : List.of("pulse_extraction_column", "extraction_column_shell", "extraction_pulse_plate", "extraction_column_outlet",
             "vitrification_melter", "vitrification_refractory_shell", "vitrification_electrode", "empty_waste_canister",
-            "vitrified_waste_canister", "cryogenic_cold_box_drive", "cryogenic_regenerator", "horizontal_fluid_tank"))
+            "vitrified_waste_canister", "cryogenic_cold_box_drive", "cryogenic_regenerator"))
             items.add(BuiltInRegistries.ITEM.get(CreatePlant.location(id)));
         var inventory = new SimpleContainer(54);
         for (int i = 0; i < items.size(); i++) {

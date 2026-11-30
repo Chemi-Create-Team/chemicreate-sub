@@ -17,11 +17,13 @@ import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
 
-/** Integrated-world views of adjacent, independently plumbed closed and open wet towers. */
+/** Integrated-world views of adjacent wet towers: side by side they stay independent; steel wall to steel wall they form one row. */
 final class FinFanClientCheck {
     // Eye position relative to the west end, yaw, pitch and vertical field of view.
     private static final float[][] VIEWS = {{-3.6f,5.7f,-7.8f,-36,22,43}, {5.7f,3.4f,6.7f,155,14,46},
-        {3,12,.5f,0,90,38}, {.30f,1.6f,.4f,-88,-4,88}, {3.30f,1.6f,.4f,-88,-4,88}};
+        {3,12,.5f,0,90,38}, {.30f,1.6f,.4f,-88,-4,88}, {3.30f,1.6f,.4f,-88,-4,88},
+        // Two closed towers steel wall to steel wall (one row) at x=8: front, east side, back.
+        {5.5f,6,-9,-18,21,50}, {13,4,-1.5f,90,12,50}, {10.5f,6,5,157,20,50}};
     private static BlockPos origin;
     private static int view;
     private static int ticks;
@@ -37,9 +39,11 @@ final class FinFanClientCheck {
         mc.getSingleplayerServer().execute(() -> {
             var level = mc.getSingleplayerServer().overworld();
             mc.getSingleplayerServer().getPlayerList().getPlayer(mc.player.getUUID()).setGameMode(GameType.SPECTATOR);
-            for (int hub : new int[]{1, 4}) {
-                var base = origin.east(hub);
-                var body = (hub == 1 ? CEProcessBlocks.COOLER_RADIATOR : CEProcessBlocks.OPEN_COOLING_RADIATOR)
+            for (int[] at : new int[][]{{1, 0}, {4, 0}, {8, 3}, {8, 0}}) {
+                int hub = at[0];
+                boolean second = hub == 8 && at[1] == 0;
+                var base = origin.east(hub).north(at[1]);
+                var body = (hub != 4 ? CEProcessBlocks.COOLER_RADIATOR : CEProcessBlocks.OPEN_COOLING_RADIATOR)
                     .get().defaultBlockState().setValue(CoolerRadiatorBlock.FACING, Direction.NORTH);
                 for (int dx = -1; dx <= 1; dx++) {
                     for (int dz = -1; dz <= 1; dz++) {
@@ -55,11 +59,14 @@ final class FinFanClientCheck {
                 var sump = ((RadiatorBlockEntity) level.getBlockEntity(base.north())).port(Direction.NORTH);
                 var process = ((RadiatorBlockEntity) level.getBlockEntity(base.above(2).north())).port(Direction.NORTH);
                 var outlet = ((RadiatorBlockEntity) level.getBlockEntity(base.south())).port(Direction.SOUTH);
-                if (cell.owner() != cell || cell.fanCount() != 1 || (hub == 1) != (sump != null) || process == null || outlet == null
+                if (second) {
+                    if (cell.owner() != cell || sump != null || process != null || outlet == null || cell.sumpCapacity() != 2 * RadiatorBlockEntity.SUMP_CAPACITY)
+                        throw new IllegalStateException("The second tower of a row has no front ports and shares the sump");
+                } else if (cell.owner() != cell || cell.fanCount() != 1 || (hub != 4) != (sump != null) || process == null || outlet == null
                     || sump != null && sump.fill(new FluidStack(Fluids.WATER, 22000), FluidAction.EXECUTE) != 22000
                     || process.fill(FluidForm.WARM_WATER.stack(16000), FluidAction.EXECUTE) != 16000)
                     throw new IllegalStateException("Each complete wet tower must accept its own makeup water and process fluid");
-                var shaft = origin.east(hub).below();
+                var shaft = base.below();
                 var motor = shaft.below();
                 level.setBlockAndUpdate(motor, AllBlocks.CREATIVE_MOTOR.getDefaultState().setValue(BlockStateProperties.FACING, Direction.UP));
                 ((CreativeMotorBlockEntity) level.getBlockEntity(motor)).generatedSpeed.setValue(64);

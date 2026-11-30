@@ -22,16 +22,6 @@ def mixing():
     carbon_steel_recipes()
 
 
-def gauges():
-    for name, instrument in (('pipe_pressure_gauge', {'item': 'minecraft:compass'}),
-                             ('pipe_thermometer', {'item': 'minecraft:compass'}),
-                             ('pipe_flow_meter', {'item': 'create:propeller'})):
-        material = {'item': 'create:iron_sheet'} if name == 'pipe_pressure_gauge' else {'item': 'minecraft:copper_ingot'} if name == 'pipe_thermometer' else {'item': 'minecraft:compass'}
-        write(D / f'recipe/{name}.json', {'type': 'minecraft:crafting_shapeless',
-            'ingredients': [instrument, {'item': 'create:fluid_pipe'}, material, {'item': NS + 'industrial_glass'}],
-            'result': {'id': NS + name, 'count': 1}})
-
-
 if __name__ == '__main__':
-    mixing(); gauges()
+    mixing()
     print('Generated fluorite-flux and industrial-glass recipes')

@@ -2,9 +2,7 @@ package net.createplant.gametest;
 
 import java.util.ArrayList;
 import net.createplant.CreatePlant;
-import net.createplant.block.PipeGaugeBlock;
 import net.createplant.block.entity.LiddedVesselBlockEntity;
-import net.createplant.block.entity.PipeGaugeBlockEntity;
 import net.createplant.compat.display.MachineReadings;
 import net.createplant.chemistry.ReactorModule;
 import net.createplant.registry.CEReactor;
@@ -44,33 +42,14 @@ public class VesselGaugeGameTests {
         owner.getTankInventory().fill(FluidThermal.at(new FluidStack(Fluids.WATER,4000),400),FluidAction.EXECUTE);
         return owner;
     }
-    private static PipeGaugeBlockEntity tap(GameTestHelper h) {
-        h.setBlock(TAP,CETransport.PIPE_PRESSURE_GAUGE.get().defaultBlockState().setValue(PipeGaugeBlock.AXIS,Direction.Axis.X));
-        return (PipeGaugeBlockEntity)h.getBlockEntity(TAP);
-    }
-    @GameTest(template="test_petrochemical",timeoutTicks=40)
-    public static void aWallPlacementSelectsTheStemAxisAndAnOutwardDial(GameTestHelper h) {
-        vessel(h);var block=CETransport.PIPE_PRESSURE_GAUGE.get();var player=h.makeMockPlayer(GameType.CREATIVE);
-        player.setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(block));
-        BlockPos wall=h.absolutePos(BASE);
-        var hit=new BlockHitResult(Vec3.atCenterOf(wall).add(-.5,0,0),Direction.WEST,wall,false);
-        var placement=block.getStateForPlacement(new BlockPlaceContext(new UseOnContext(player,InteractionHand.MAIN_HAND,hit)));
-        h.assertTrue(placement!=null && placement.getValue(PipeGaugeBlock.AXIS)==Direction.Axis.X,"Using a gauge on a wall selects the axis normal to that wall");
-        h.setBlock(TAP,placement);BlockPos absolute=h.absolutePos(TAP);
-        h.assertTrue(block.shouldRenderHeadOnFace(h.getLevel(),absolute,placement,Direction.WEST),"The direct tap exposes its dial away from the vessel");
-        h.assertTrue(!block.shouldRenderHeadOnFace(h.getLevel(),absolute,placement,Direction.NORTH) && !block.shouldRenderHeadOnFace(h.getLevel(),absolute,placement,Direction.EAST),"A direct tap has no sideways or inward dial");
-        h.setBlock(TAP.west(),com.simibubi.create.AllBlocks.FLUID_PIPE.getDefaultState());
-        h.assertTrue(block.mountedFace(h.getLevel(),absolute,placement)==null && block.shouldRenderHeadOnFace(h.getLevel(),absolute,placement,Direction.NORTH),"Continuing the pipe beyond the meter restores the existing perpendicular inline heads");
-        h.succeed();
-    }
     @GameTest(template="test_petrochemical",timeoutTicks=40)
     public static void linkedVesselDetailsAndSimulationPreserveAllStockAndFitFourLines(GameTestHelper h) {
-        var owner=vessel(h);var gauge=tap(h);var lookup=h.getLevel().registryAccess();
+        var owner=vessel(h);var lookup=h.getLevel().registryAccess();
         var data=owner.saveWithoutMetadata(lookup);var catalyst=new ItemStackHandler(1);
         catalyst.setStackInSlot(0,new ItemStack(BuiltInRegistries.ITEM.get(CreatePlant.location("iron_catalyst"))));
         data.put("Catalyst",catalyst.serializeNBT(lookup));
         var charge=new ItemStackHandler(13);charge.setStackInSlot(0,new ItemStack(Items.IRON_INGOT,3));data.put("Charge",charge.serializeNBT(lookup));
-        owner.loadWithComponents(data,lookup);gauge.tick();
+        owner.loadWithComponents(data,lookup);
         var before=owner.saveWithoutMetadata(lookup);
         h.assertTrue(MachineReadings.read(owner,"fluid_7").value()==owner.displayedFluid(7).getAmount() && owner.displayedFluid(7).getAmount()>0,"The linked fluid entry exposes the actual liquid inventory");
         var handler=h.getLevel().getCapability(Capabilities.FluidHandler.BLOCK,h.absolutePos(BASE),Direction.DOWN);

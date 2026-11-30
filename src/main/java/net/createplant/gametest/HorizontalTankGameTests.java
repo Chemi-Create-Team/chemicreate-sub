@@ -25,7 +25,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 public class HorizontalTankGameTests {
     private static final BlockPos BASE = new BlockPos(3, 2, 3);
 
-    private static BlockState tank(Direction.Axis axis) { return CETransport.HORIZONTAL_FLUID_TANK.get().defaultBlockState().setValue(HorizontalFluidTankBlock.AXIS, axis); }
+    private static BlockState tank(Direction.Axis axis) { return CETransport.STAINLESS_BOILER.get().defaultBlockState().setValue(HorizontalFluidTankBlock.AXIS, axis); }
 
     private static FluidTankBlockEntity at(GameTestHelper h, BlockPos pos) { return (FluidTankBlockEntity) h.getLevel().getBlockEntity(h.absolutePos(pos)); }
 

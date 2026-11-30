@@ -15,8 +15,6 @@ import net.createplant.block.entity.FractionatingColumnBlockEntity;
 import net.createplant.block.entity.GasifierBlockEntity;
 import net.createplant.block.entity.GasHolderBlockEntity;
 import net.createplant.block.entity.GasTankContainerBlockEntity;
-import net.createplant.block.entity.HighPressurePumpBlockEntity;
-import net.createplant.block.entity.HoseConnectorBlockEntity;
 import net.createplant.block.entity.HorizontalTankBlockEntity;
 import net.createplant.block.entity.LiddedVesselBlockEntity;
 import net.createplant.block.entity.ReactionTowerBlockEntity;
@@ -28,7 +26,6 @@ import net.createplant.thermal.Grade;
 import net.createplant.thermal.TankGrade;
 import net.createplant.thermal.TankLayers;
 import net.createplant.transport.FluidHazards;
-import net.createplant.transport.HoseSocket;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -79,7 +76,6 @@ public final class ProcessGoggles {
     }
 
     private static void appendSummary(BlockEntity source, List<Component> lines, boolean sneaking, Direction face) {
-        if (source instanceof HoseConnectorBlockEntity && !sneaking) return;
         var owner = MachineReadings.owner(source);
         if (owner == null) return;
         if (owner instanceof HorizontalTankBlockEntity tank && tank.hasBoilerGauge()) return;
@@ -158,11 +154,6 @@ public final class ProcessGoggles {
 
     private static Stock stock(BlockEntity source, BlockEntity owner, Direction face) {
         if (source instanceof FluidPipeBlockEntity pipe) return stockOf(pipeFluid(pipe), -1);
-        if (source instanceof HoseSocket.Endpoint hose && hose.hose().connected()) {
-            var measured = stockOf(hose.hose().measuredFluid(), -1);
-            if (measured != null) return measured;
-        }
-        if (owner instanceof HighPressurePumpBlockEntity pump) return stockOf(pump.contents(), pump.internalPort(true).getTankCapacity(0));
         if (owner instanceof ReactionTowerBlockEntity tower) {
             int first = face == Direction.DOWN || source.getBlockPos().getY() > owner.getBlockPos().getY() ? 2 : 0;
             for (int bank = 0; bank < 4; bank++) {
@@ -233,11 +224,6 @@ public final class ProcessGoggles {
         if (machine instanceof ColumnRingBlockEntity ring && ring.storey() instanceof AbsorptionTowerBlockEntity storey) machine = storey.bottomStorey();
         if (machine instanceof AbsorptionTowerBlockEntity tower) return tower.running() ? null : MachineReadings.status(tower);
         var key = ChemicalReadout.KEY;
-        if (machine instanceof HighPressurePumpBlockEntity pump) {
-            if (!pump.formed()) return Component.translatable(HighPressurePumpBlockEntity.KEY + "unformed");
-            if (pump.getSpeed() == 0) return Component.translatable(key + "drive_missing");
-            return null;
-        }
         if (machine instanceof ReactionTowerBlockEntity tower) {
             var status = tower.status();
             var recipe = status.equals("heat") || status.equals("catalyst") ? tower.recipe() : null;

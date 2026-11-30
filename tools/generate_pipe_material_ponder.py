@@ -32,7 +32,7 @@ for y in (1, 2):
         b.block(x, y, 4, tank, bottom=str(y == 1).lower(), top=str(y == 2).lower(), shape='plain' if tank == NS + 'gas_receiver' else 'window', **({'axis': 'y'} if tank == NS + 'gas_receiver' else {}))
 b.block(2, 1, 4, 'create:mechanical_pump', facing='east', waterlogged='false')
 for x in (3, 5): b.block(x, 1, 4, NS + 'stainless_steel_pipe', east='true', west='true', north='false', south='false', up='false', down='false', waterlogged='false')
-b.block(4, 1, 4, NS + 'pipe_pressure_gauge', axis='x')
+b.block(4, 1, 4, 'create:fluid_pipe', east='true', west='true', north='false', south='false', up='false', down='false', waterlogged='false')
 b.save('pressure_basics')
 (A / 'ponder/plant/pressure_basics.nbt').write_bytes((OUT / 'pressure_basics.nbt').read_bytes())
 (OUT / 'pressure_basics.nbt').unlink()
@@ -110,7 +110,7 @@ entries = [
     {'id': 'tank_materials', 'size': 11, 'height': 4, 'components': ['cryogenic_tank', 'gas_receiver'],
      'steps': [{'target': target, 'key': f'step_{i + 1}', **extra} for i, (target, extra) in enumerate(TANK_STEPS)]},
     {'id': 'pressure_basics', 'size': 10, 'height': 4,
-     'components': ['stainless_steel_pipe', 'pipe_pressure_gauge', 'cryogenic_tank', 'gas_receiver'],
+     'components': ['stainless_steel_pipe', 'cryogenic_tank', 'gas_receiver'],
      'steps': [{'target': target, 'key': f'step_{i + 1}', **extra} for i, (target, extra) in enumerate(BASICS_STEPS)]},
 ]
 for entry in entries:

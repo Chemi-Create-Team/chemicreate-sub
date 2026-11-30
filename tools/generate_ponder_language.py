@@ -8,8 +8,8 @@ SHARED='create_refinery_n_reactors.ponder.shared.'
 HEADERS={'pulsation_tube':'pulsation_tube.title','turbine_multiblock': 'turbine_multiblock.title', 'ammonia_separator': 'ammonia_separator.title', 'reciprocating_compressor': 'reciprocating_compressor.title', 'world_liquids': 'world_liquids.title', 'gas_bell': 'gas_bell.title', 'fractionating_column': 'fractionating_column.title'}
 
 HEADERS.update({scene: scene + '.title' for scene in (
-    'transmission_tower', 'entrained_gasifier', 'wet_processing', 'two_phase_separation', 'chemical_mixtures', 'seasonal_thermal', 'ore_recovery', 'electrowinning', 'material_pump', 'vault_hatch', 'portable_sprayers', 'steam_gun', 'steam_hammer', 'electric_pump', 'steel_forging', 'fluorite_sources', 'radiation_measurement', 'radiation_decontamination', 'rbmk_core', 'rbmk_control_rods', 'gantry_crane', 'fuel_pool', 'crane_refuelling', 'rbmk_control_room',
-    'pipe_gauges', 'pipe_configurator', 'quarry_frame', 'horizontal_tank', 'fusion_tokamak', 'fusion_console', 'fusion_motor_generator',
+    'transmission_tower', 'entrained_gasifier', 'wet_processing', 'two_phase_separation', 'chemical_mixtures', 'seasonal_thermal', 'ore_recovery', 'electrowinning', 'material_pump', 'vault_hatch', 'portable_sprayers', 'steam_gun', 'steam_hammer', 'steel_forging', 'fluorite_sources', 'radiation_measurement', 'radiation_decontamination', 'rbmk_core', 'rbmk_control_rods', 'gantry_crane', 'fuel_pool', 'crane_refuelling', 'rbmk_control_room',
+    'pipe_configurator', 'quarry_frame', 'horizontal_tank', 'fusion_tokamak', 'fusion_console', 'fusion_motor_generator',
     'natural_draft_tower', 'condenser_loop', 'fuel_cycle', 'fusion_maintenance', 'lidded_vessel',
     'lidded_vessel_2x2', 'vessel_internals', 'large_absorption_tower', 'reaction_tower', 'reaction_tower_separator', 'vessel_basin', 'vessel_maintenance', 'diorite_casing', 'rbmk_compact_core',
     'flare_stack', 'gas_centrifuge', 'cubic_press', 'facility_constructor', 'electrolysis_cell', 'fractionating_column_binary', 'fractionating_column_air', 'helium_cold_box')})
@@ -18,7 +18,6 @@ HEADERS.update({'fertilizer_cycle': 'fertilizer_cycle.title', 'fertilizer_indust
 HEADERS.update({scene: scene + '.title' for scene in ('synthetic_reactions', 'synthetic_fractionation')})
 HEADERS.update({scene: scene + '.title' for scene in ('downstream_materials', 'liquid_fertilizer')})
 HEADERS.update({scene: scene + '.title' for scene in ('agricultural_sprayer_bearing', 'agricultural_sprayer_gantry', 'agricultural_sprayer_stationary')})
-HEADERS['pressure_infrastructure'] = 'pressure_infrastructure.title'
 HEADERS['stainless_casting'] = 'stainless_casting.title'
 HEADERS['forced_draft_cooler'] = 'forced_draft_cooler.title'
 

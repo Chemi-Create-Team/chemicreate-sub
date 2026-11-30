@@ -70,15 +70,6 @@ public final class GradeControlsGameTests {
         h.assertTrue(outlet.getFluidInTank(0).getAmount()==4000 && inlet.getFluidInTank(0).getAmount()==400,"It converts again without losing gas");h.succeed();
     }
     @GameTest(template="test_petrochemical")
-    public static void gaugeThresholdAndComparatorUseFluidGradeInsteadOfStoredAmount(GameTestHelper h) {
-        var at=new BlockPos(2,2,2);h.setBlock(at,CETransport.PIPE_PRESSURE_GAUGE.get().defaultBlockState().setValue(BlockStateProperties.AXIS,Direction.Axis.X));
-        var gauge=(PipeGaugeBlockEntity)h.getBlockEntity(at);gauge.threshold.setValue(1);
-        var fluids=java.util.List.of(new FluidStack(CEFluids.HYDROGEN_GAS.get(),1),net.createplant.thermal.FluidForm.PRESSURISED_HYDROGEN.stack(1),net.createplant.thermal.FluidForm.COMPRESSED_HYDROGEN.stack(1));
-        int[] signals={4,8,11};
-        for(int i=0;i<3;i++){gauge.observe(fluids.get(i).copy());gauge.tick();h.assertTrue(gauge.reading()==i+1 && gauge.analogSignal()==signals[i] && gauge.alarm()==(i>0),"Grade controls needle, comparator and alarm across the five pressure grades");}
-        h.succeed();
-    }
-    @GameTest(template="test_petrochemical")
     public static void scrubberDirectlyAcceptsToxicGasAndOnlyConsumesMatchingCaustic(GameTestHelper h) {
         var at=new BlockPos(2,2,2);h.setBlock(at,CECompressor.RELIEF_SCRUBBER.get());var scrubber=(ReliefScrubberBlockEntity)h.getBlockEntity(at);
         scrubber.port(Direction.NORTH).fill(new FluidStack(CEChlorAlkali.CAUSTIC_SODA.get(),700),EXECUTE);

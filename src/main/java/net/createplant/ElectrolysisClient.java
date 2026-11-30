@@ -23,8 +23,6 @@ public class ElectrolysisClient {
         net.createplant.client.RadiatorRenderer.init();
         net.createplant.client.ForcedDraftCoolerRenderer.init();
         net.createplant.client.WetProcessRenderer.init();
-        net.createplant.client.ElectricPumpRenderer.init();
-        net.createplant.client.PressurePumpRenderer.init();
         net.createplant.client.ReciprocatingCompressorRenderer.init();
         net.createplant.client.ReactorMachineRenderer.init();
         net.createplant.client.LiddedVesselRenderer.init();
@@ -33,7 +31,7 @@ public class ElectrolysisClient {
         net.createplant.client.ElectrolysisCellRenderer.init();
         net.createplant.client.ElectrodeHeadRenderer.init();
         net.createplant.client.ElectrolysisControllerRenderer.init();
-        net.createplant.client.PipeGaugeRenderer.init();net.createplant.client.PulsationTubeRenderer.init();
+        net.createplant.client.PulsationTubeRenderer.init();
         net.createplant.client.GasHolderRenderer.init();
         net.createplant.client.SprayerItemRenderer.init();
         net.createplant.client.PlantTankModels.init();
@@ -81,15 +79,11 @@ public class ElectrolysisClient {
         event.registerEntityRenderer(net.createplant.registry.CESafety.GAS_CLOUD.get(), net.createplant.client.GasCloudRenderer::new);
         event.registerBlockEntityRenderer(net.createplant.registry.CETransport.MATERIAL_PUMP_ENTITY.get(), com.simibubi.create.content.fluids.pump.PumpRenderer::new);
         event.registerBlockEntityRenderer(net.createplant.registry.CEAssembly.CONSTRUCTOR_ENTITY.get(), net.createplant.client.FacilityConstructorRenderer::new);
-        event.registerBlockEntityRenderer(net.createplant.registry.CEElectricUtilities.PUMP_ENTITY.get(), net.createplant.client.ElectricPumpRenderer::new);
-        event.registerBlockEntityRenderer(net.createplant.registry.CEPressureInfrastructure.PUMP_ENTITY.get(), net.createplant.client.PressurePumpRenderer::new);
-        event.registerBlockEntityRenderer(net.createplant.registry.CEPressureInfrastructure.CONNECTOR_ENTITY.get(), net.createplant.client.HoseConnectorRenderer::new);
         event.registerBlockEntityRenderer(net.createplant.registry.CEElectrolysis.CELL_ENTITY.get(), net.createplant.client.ElectrolysisCellRenderer::new);
         event.registerBlockEntityRenderer(net.createplant.registry.CEElectrolysis.HEAD_ENTITY.get(), net.createplant.client.ElectrodeHeadRenderer::new);
         event.registerBlockEntityRenderer(net.createplant.registry.CEElectrolysis.CONTROLLER_ENTITY.get(), net.createplant.client.ElectrolysisControllerRenderer::new);
         event.registerBlockEntityRenderer(CEIsotopeGases.COLD_BOX_ENTITY.get(), com.simibubi.create.content.kinetics.base.KineticBlockEntityRenderer::new);
         event.registerBlockEntityRenderer(net.createplant.registry.CEHeating.REGULATOR_ENTITY.get(),net.createplant.client.FlowRegulatorRenderer::new);
-        event.registerBlockEntityRenderer(net.createplant.registry.CETransport.PIPE_GAUGE_ENTITY.get(),net.createplant.client.PipeGaugeRenderer::new);
         event.registerBlockEntityRenderer(net.createplant.registry.CEGasBell.TANK_ENTITY.get(),net.createplant.client.GasHolderRenderer::new);
         event.registerEntityRenderer(net.createplant.registry.CEGasBell.MOVING_SLEEVE.get(),com.simibubi.create.content.contraptions.render.ContraptionEntityRenderer::new);
         event.registerBlockEntityRenderer(net.createplant.registry.CEFlare.TIP_ENTITY.get(),net.createplant.client.FlareTipRenderer::new);
@@ -99,7 +93,6 @@ public class ElectrolysisClient {
         event.registerBlockEntityRenderer(net.createplant.registry.CETransport.STAINLESS_GLASS_PIPE_ENTITY.get(), com.simibubi.create.content.fluids.pipes.TransparentStraightPipeRenderer::new);
         event.registerBlockEntityRenderer(net.createplant.registry.CETransport.GAS_RECEIVER_ENTITY.get(), net.createplant.client.PulsationTubeRenderer::new);
         event.registerBlockEntityRenderer(net.createplant.registry.CETransport.CRYOGENIC_TANK_ENTITY.get(), com.simibubi.create.content.fluids.tank.FluidTankRenderer::new);
-        event.registerBlockEntityRenderer(net.createplant.registry.CETransport.HORIZONTAL_FLUID_TANK_ENTITY.get(), net.createplant.client.HorizontalTankRenderer::new);
         event.registerBlockEntityRenderer(net.createplant.registry.CETransport.STAINLESS_BOILER_ENTITY.get(), net.createplant.client.HorizontalTankRenderer::new);
         event.registerBlockEntityRenderer(net.createplant.registry.CETransport.LIDDED_VESSEL_ENTITY.get(), net.createplant.client.LiddedVesselRenderer::new);
         event.registerBlockEntityRenderer(net.createplant.registry.CETransport.STIRRED_TANK_ENTITY.get(), net.createplant.client.LiddedVesselRenderer::new);

@@ -1,0 +1,294 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        225,
+        0
+      ],
+      "scale": [
+        0.12,
+        0.12,
+        0.12
+      ]
+    },
+    "ground": {
+      "scale": [
+        0.067,
+        0.067,
+        0.067
+      ],
+      "translation": [
+        0.0,
+        3.0,
+        0.0
+      ]
+    },
+    "fixed": {
+      "scale": [
+        0.133,
+        0.133,
+        0.133
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        75,
+        45,
+        0
+      ],
+      "translation": [
+        0.0,
+        2.5,
+        0.0
+      ],
+      "scale": [
+        0.067,
+        0.067,
+        0.067
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        45,
+        0
+      ],
+      "scale": [
+        0.083,
+        0.083,
+        0.083
+      ]
+    }
+  },
+  "loader": "neoforge:composite",
+  "textures": {
+    "particle": "create_refinery_n_reactors:block/chemical/fan_hub"
+  },
+  "children": {
+    "support": {
+      "parent": "create_refinery_n_reactors:block/cooling_fan/block"
+    },
+    "rotor": {
+      "parent": "create_refinery_n_reactors:block/cooling_fan/rotor"
+    },
+    "blade_0": {
+      "parent": "create_refinery_n_reactors:block/cooling_fan/blade",
+      "transform": {
+        "origin": "center",
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "blade_45": {
+      "parent": "create_refinery_n_reactors:block/cooling_fan/blade",
+      "transform": {
+        "origin": "center",
+        "rotation": [
+          0,
+          45,
+          0
+        ]
+      }
+    },
+    "blade_90": {
+      "parent": "create_refinery_n_reactors:block/cooling_fan/blade",
+      "transform": {
+        "origin": "center",
+        "rotation": [
+          0,
+          90,
+          0
+        ]
+      }
+    },
+    "blade_135": {
+      "parent": "create_refinery_n_reactors:block/cooling_fan/blade",
+      "transform": {
+        "origin": "center",
+        "rotation": [
+          0,
+          135,
+          0
+        ]
+      }
+    },
+    "blade_180": {
+      "parent": "create_refinery_n_reactors:block/cooling_fan/blade",
+      "transform": {
+        "origin": "center",
+        "rotation": [
+          0,
+          180,
+          0
+        ]
+      }
+    },
+    "blade_225": {
+      "parent": "create_refinery_n_reactors:block/cooling_fan/blade",
+      "transform": {
+        "origin": "center",
+        "rotation": [
+          0,
+          225,
+          0
+        ]
+      }
+    },
+    "blade_270": {
+      "parent": "create_refinery_n_reactors:block/cooling_fan/blade",
+      "transform": {
+        "origin": "center",
+        "rotation": [
+          0,
+          270,
+          0
+        ]
+      }
+    },
+    "blade_315": {
+      "parent": "create_refinery_n_reactors:block/cooling_fan/blade",
+      "transform": {
+        "origin": "center",
+        "rotation": [
+          0,
+          315,
+          0
+        ]
+      }
+    },
+    "shroud_-1_-1": {
+      "parent": "create_refinery_n_reactors:block/cooling_fan_shroud/corner",
+      "transform": {
+        "origin": "center",
+        "translation": [
+          -1,
+          0,
+          -1
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "shroud_-1_0": {
+      "parent": "create_refinery_n_reactors:block/cooling_fan_shroud/side",
+      "transform": {
+        "origin": "center",
+        "translation": [
+          -1,
+          0,
+          0
+        ],
+        "rotation": [
+          0,
+          270,
+          0
+        ]
+      }
+    },
+    "shroud_-1_1": {
+      "parent": "create_refinery_n_reactors:block/cooling_fan_shroud/corner",
+      "transform": {
+        "origin": "center",
+        "translation": [
+          -1,
+          0,
+          1
+        ],
+        "rotation": [
+          0,
+          270,
+          0
+        ]
+      }
+    },
+    "shroud_0_-1": {
+      "parent": "create_refinery_n_reactors:block/cooling_fan_shroud/side",
+      "transform": {
+        "origin": "center",
+        "translation": [
+          0,
+          0,
+          -1
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "shroud_0_1": {
+      "parent": "create_refinery_n_reactors:block/cooling_fan_shroud/side",
+      "transform": {
+        "origin": "center",
+        "translation": [
+          0,
+          0,
+          1
+        ],
+        "rotation": [
+          0,
+          180,
+          0
+        ]
+      }
+    },
+    "shroud_1_-1": {
+      "parent": "create_refinery_n_reactors:block/cooling_fan_shroud/corner",
+      "transform": {
+        "origin": "center",
+        "translation": [
+          1,
+          0,
+          -1
+        ],
+        "rotation": [
+          0,
+          90,
+          0
+        ]
+      }
+    },
+    "shroud_1_0": {
+      "parent": "create_refinery_n_reactors:block/cooling_fan_shroud/side",
+      "transform": {
+        "origin": "center",
+        "translation": [
+          1,
+          0,
+          0
+        ],
+        "rotation": [
+          0,
+          90,
+          0
+        ]
+      }
+    },
+    "shroud_1_1": {
+      "parent": "create_refinery_n_reactors:block/cooling_fan_shroud/corner",
+      "transform": {
+        "origin": "center",
+        "translation": [
+          1,
+          0,
+          1
+        ],
+        "rotation": [
+          0,
+          180,
+          0
+        ]
+      }
+    }
+  }
+}

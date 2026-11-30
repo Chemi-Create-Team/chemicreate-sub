@@ -72,7 +72,7 @@ public class RadiatorBlockEntity extends KineticBlockEntity {
     public RadiatorBlockEntity(BlockPos pos,BlockState state) { super(CEProcessBlocks.COOLER_RADIATOR_DRIVE.get(),pos,state);setLazyTickRate(40); }
     private void changed() { setChanged(); }
     public double gasPressure(boolean entering){
-        var root=owner();return root==null ? 1e5 : net.createplant.transport.FluidHazards.of((entering ? root.input : root.output).getFluid()).bar()*1e5;
+        var root=owner();return root==null ? 1e5 : net.createplant.transport.FluidHazards.of((entering ? root.leader().input : root.leader().output).getFluid()).bar()*1e5;
     }
     public boolean isInlet() {
         var state=getBlockState();
@@ -86,9 +86,10 @@ public class RadiatorBlockEntity extends KineticBlockEntity {
             var pos=worldPosition.offset(x,y,z);
             if (level.hasChunkAt(pos)) parts.add(pos);
         }
-        input.setFluid(FluidStack.EMPTY);
-        output.setFluid(FluidStack.EMPTY);
-        sprayWater=0;
+        var g=leader();
+        g.input.setFluid(FluidStack.EMPTY);
+        g.output.setFluid(FluidStack.EMPTY);
+        g.sprayWater=0;
         evaporationCarry=0;
         spraying=false;
         return parts;
@@ -158,6 +159,7 @@ public class RadiatorBlockEntity extends KineticBlockEntity {
         sendData();
     }
     private void clearCell() {
+        splitGroup();
         formed=false;
         savedClaim=false;
         flow=0;
@@ -180,6 +182,7 @@ public class RadiatorBlockEntity extends KineticBlockEntity {
         if (root!=null) {
             if (root!=this || !chunksLoaded(worldPosition)) return;
             if (!cell(worldPosition.above(3))) clearCell();
+            else { layout(front());settle(); }
             return;
         }
         for (int x=-1;x<=1;x++) for (int z=-1;z<=1;z++) for (int y=1;y<=3;y++) {
@@ -199,22 +202,43 @@ public class RadiatorBlockEntity extends KineticBlockEntity {
         formed=true;
         savedClaim=true;
         portEpoch++;
-        boolean open=getBlockState().is(CEProcessBlocks.OPEN_COOLING_RADIATOR.get());
+        layout(front);
+        settle();
+        for (var side:new Direction[]{front,front.getOpposite()}) {
+            var next=neighbour(side);
+            if (next!=null) { next.layout(next.front());next.settle(); }
+        }
+    }
+
+    /**
+     * Wet towers of one kind with the same front axis whose steel walls touch (cells exactly 3 apart along that axis) form a row that
+     * shares one input tank, one output tank and one sump (capacity N cells); the lowest-coordinate cell is the leader that owns them and
+     * every cell's fan works on them. A face that touches a neighbour has no port. Port rule for a face that stays exposed:
+     * front: top = inlet, bottom = make-up (closed tower); back: bottom = outlet. So that every row end still has all of them, a cell whose
+     * back is covered also gets an outlet at the middle of its exposed front, and a cell whose front is covered gets an inlet (top) and
+     * make-up (middle, closed tower) on its exposed back. A port block is an outlet by OUTLET, else an inlet by TOP, else make-up.
+     */
+    private void layout(Direction front) {
+        boolean open=isOpen(),frontOpen=neighbour(front)==null,backOpen=neighbour(front.getOpposite())==null;
         List<BlockPos> connections=new ArrayList<>(3);
         for (int x=-1;x<=1;x++) for (int z=-1;z<=1;z++) {
             for (int y=0;y<3;y++) {
                 var pos=worldPosition.offset(x,y,z);
                 if (!(level.getBlockEntity(pos) instanceof RadiatorBlockEntity part)) continue;
                 var state=part.getBlockState();
-                boolean frontFace=x==front.getStepX() && z==front.getStepZ();
-                boolean outlet=y==0 && x==-front.getStepX() && z==-front.getStepZ();
-                boolean port=frontFace && (y==0 && !open || y==2) || outlet;
+                boolean onFront=x==front.getStepX() && z==front.getStepZ(),onBack=x==-front.getStepX() && z==-front.getStepZ();
+                boolean inlet=onFront && frontOpen && y==2 || onBack && backOpen && !frontOpen && y==2;
+                boolean makeup=!open && (onFront && frontOpen && y==0 || onBack && backOpen && !frontOpen && y==1);
+                boolean outlet=onBack && backOpen && y==0 || onFront && frontOpen && !backOpen && y==1;
+                boolean port=inlet || makeup || outlet;
+                boolean fresh=!worldPosition.equals(part.controller);
                 part.controller=worldPosition;
                 var next=state.setValue(CoolerRadiatorBlock.SECTION,CoolerRadiatorBlock.Section.values()[y+1])
-                    .setValue(CoolerRadiatorBlock.FACING,outlet ? front.getOpposite() : front)
+                    .setValue(CoolerRadiatorBlock.FACING,onBack && port ? front.getOpposite() : front)
                     .setValue(CoolerRadiatorBlock.DRIVE,x==0 && z==0)
                     .setValue(CoolerRadiatorBlock.CELL_X,x+1).setValue(CoolerRadiatorBlock.CELL_Z,z+1)
                     .setValue(CoolerRadiatorBlock.PORT,port).setValue(CoolerRadiatorBlock.OUTLET,outlet);
+                if (next==state && !fresh) continue;
                 if (next!=state) KineticBlockEntity.switchToBlockState(level,pos,next);
                 level.invalidateCapabilities(pos);
                 if (port || state.getValue(CoolerRadiatorBlock.PORT)) connections.add(pos);
@@ -231,11 +255,80 @@ public class RadiatorBlockEntity extends KineticBlockEntity {
         for (var pos:connections) level.getBlockState(pos).updateNeighbourShapes(level,pos,Block.UPDATE_ALL);
     }
 
+    private Direction front() { return getBlockState().getValue(CoolerRadiatorBlock.FACING); }
+    private RadiatorBlockEntity neighbour(Direction side) {
+        if (level==null || !formed || side.getAxis()!=front().getAxis()) return null;
+        var pos=worldPosition.relative(side,3);
+        return level.hasChunkAt(pos) && level.getBlockEntity(pos) instanceof RadiatorBlockEntity n && !n.isRemoved() && n.formed && pos.equals(n.controller)
+            && n.getBlockState().is(getBlockState().getBlock()) && n.front().getAxis()==front().getAxis() ? n : null;
+    }
+    /** The cells of this row, lowest coordinate first; the first is the leader. */
+    private List<RadiatorBlockEntity> row() {
+        var low=Direction.get(Direction.AxisDirection.NEGATIVE,front().getAxis());
+        var first=this;
+        for (int i=0;i<64;i++) { var before=first.neighbour(low);if (before==null) break;first=before; }
+        var cells=new ArrayList<RadiatorBlockEntity>(4);
+        for (var cell=first;cell!=null && cells.size()<64;cell=cell.neighbour(low.getOpposite())) cells.add(cell);
+        return cells;
+    }
+    private RadiatorBlockEntity leader() { var row=row();return row.isEmpty() ? this : row.get(0); }
+    /** Fluid physically held by this cell's own buffers and sump (the leader holds its whole row's). */
+    public int storedMb() { return input.getFluidAmount()+output.getFluidAmount()+sprayWater; }
+    public int sumpCapacity() { return SUMP_CAPACITY*Math.max(1,row().size()); }
+    /** Sizes the buffers for the row and moves what other cells still hold into the leader (what it cannot take yet stays where it is). */
+    private void settle() {
+        var row=row();var lead=row.get(0);
+        for (var cell:row) {
+            int cells=cell==lead ? row.size() : 1;
+            cell.input.setCapacity(Math.max(cells*CONDENSER_BUFFER,cell.input.getFluidAmount()));
+            cell.output.setCapacity(Math.max(cells*CONDENSER_BUFFER,cell.output.getFluidAmount()));
+            if (cell!=lead) cell.flushTo(lead);
+        }
+    }
+    private void flushTo(RadiatorBlockEntity lead) {
+        input.transferTo(lead.input,input.getFluidAmount());
+        output.transferTo(lead.output,output.getFluidAmount());
+        int moved=Math.min(sprayWater,lead.sumpCapacity()-lead.sprayWater);
+        if (moved>0) { lead.sprayWater+=moved;sprayWater-=moved;lead.setChanged();setChanged(); }
+    }
+    /** This cell leaves its row: the leader's stock is dealt out in proportion to cell count, to the upper part and to this cell. */
+    private void splitGroup() {
+        var row=row();int n=row.size(),at=row.indexOf(this);
+        if (n>1 && at>=0) {
+            var lead=row.get(0);
+            int tin=lead.input.getFluidAmount(),tout=lead.output.getFluidAmount(),tsump=lead.sprayWater;
+            var shares=new LinkedHashMap<RadiatorBlockEntity,Integer>();
+            if (at+1<n) shares.put(row.get(at+1),n-at-1);
+            if (lead!=this) shares.put(this,1);
+            for (var share:shares.entrySet()) {
+                var to=share.getKey();long count=share.getValue();
+                to.input.setCapacity(Math.max((int)count*CONDENSER_BUFFER,to.input.getFluidAmount()));
+                to.output.setCapacity(Math.max((int)count*CONDENSER_BUFFER,to.output.getFluidAmount()));
+                lead.input.transferTo(to.input,(int)(tin*count/n));
+                lead.output.transferTo(to.output,(int)(tout*count/n));
+                int sump=Math.min((int)(tsump*count/n),Math.min(lead.sprayWater,to.sumpCapacity()-to.sprayWater));
+                lead.sprayWater-=sump;to.sprayWater+=sump;
+            }
+            lead.setChanged();
+        }
+        var low=at>0 ? row.get(at-1) : null;var high=at>=0 && at+1<n ? row.get(at+1) : null;
+        formed=false;
+        for (var other:new RadiatorBlockEntity[]{low,high,this}) {
+            if (other==null) continue;
+            if (other!=this) other.layout(other.front());
+            other.settle();
+        }
+    }
+    @Override public void destroy() {
+        if (level!=null && !level.isClientSide && formed && worldPosition.equals(controller)) splitGroup();
+        super.destroy();
+    }
+
     public int fanCount() { return formed ? 1 : 0; }
     public int actualFlow() { return flow; }
     public float fanRpm() { return fanRpm; }
-    public int sprayWaterAmount() { return sprayWater; }
-    public int sprayWaterCapacity() { return SUMP_CAPACITY; }
+    public int sprayWaterAmount() { return leader().sprayWater; }
+    public int sprayWaterCapacity() { return sumpCapacity(); }
     /** The open tower sprays its own process water: no make-up port, no sump. */
     public boolean isOpen() { return getBlockState().is(CEProcessBlocks.OPEN_COOLING_RADIATOR.get()); }
     public boolean spraying() { return spraying; }
@@ -247,13 +340,14 @@ public class RadiatorBlockEntity extends KineticBlockEntity {
             return;
         }
         if (++clock % PROCESS_INTERVAL != 0 || owner() != this || !chunksLoaded(worldPosition)) return;
+        var g=leader();if (g!=this) flushTo(g);
         int previousFlow=flow;float previousRpm=fanRpm;boolean wasSpraying=spraying;
         fanRpm=0;flow=0;
         if (level.getBlockEntity(worldPosition.above(3)) instanceof CoolingFanBlockEntity fan) fanRpm=Math.abs(fan.getSpeed());
         boolean open=isOpen();
-        spraying=open ? fanRpm>0 && !input.isEmpty() : fanRpm>0 && sprayWater>0;
+        spraying=open ? fanRpm>0 && !g.input.isEmpty() : fanRpm>0 && g.sprayWater>0;
         try{
-            var fluid=input.getFluid();
+            var fluid=g.input.getFluid();
             if(open && !fluid.isEmpty() && !(FluidState.liquidWater(fluid) && !TwoPhase.is(fluid))) { coolingCredit=0;spraying=false;ProductionMonitor.limitedBy(this,"feed");return; }
             if(fluid.isEmpty()) { coolingCredit=0;ProductionMonitor.limitedBy(this,"feed");return; }
             double season=SeasonalThermal.cooling(level);
@@ -261,45 +355,45 @@ public class RadiatorBlockEntity extends KineticBlockEntity {
             int maximum=Math.max(1,(int)(100d*maxRpm/64*season));
             ProductionMonitor.plan(this,maximum*4d,0,0);
             if(fanRpm<=0){coolingCredit=0;ProductionMonitor.limitedBy(this,"speed");return;}
-            if(!open && sprayWater<=0){coolingCredit=0;ProductionMonitor.limitedBy(this,"water");return;}
-            var pass=cooling(fluid,input.kelvin(),input.heat().quality(fluid));
+            if(!open && g.sprayWater<=0){coolingCredit=0;ProductionMonitor.limitedBy(this,"water");return;}
+            var pass=cooling(fluid,g.input.kelvin(),g.input.heat().quality(fluid));
             var cooled=pass.shift();
             var change=PhaseChange.transfer(fluid,pass.level(),FluidState.pressure(fluid));
             int capacity=Math.max(1,(int)(100*fanRpm/64*season));
             coolingCredit=(int)Math.min((long)capacity+change.consumed()-1,(long)coolingCredit+capacity);
-            int feed=change.batches(Math.min(coolingCredit,input.getFluidAmount()));
+            int feed=change.batches(Math.min(coolingCredit,g.input.getFluidAmount()));
             double perBatch=pass.sprayWaterFor(change.consumed())*Concentration.JOULES_PER_MB;
-            double available=sprayWater*Concentration.JOULES_PER_MB-evaporationCarry;
+            double available=g.sprayWater*Concentration.JOULES_PER_MB-evaporationCarry;
             int wetted=perBatch>0 ? Math.min(feed,(int)Math.floor(available/perBatch)) : feed;
             if(open) {
                 // Evaporation comes out of the process water itself: each batch needs its flow plus its share of loss.
                 double loss=perBatch/Concentration.JOULES_PER_MB;
-                wetted=Math.min(feed,(int)Math.floor((input.getFluidAmount()-evaporationCarry/Concentration.JOULES_PER_MB)/(change.consumed()+loss)));
+                wetted=Math.min(feed,(int)Math.floor((g.input.getFluidAmount()-evaporationCarry/Concentration.JOULES_PER_MB)/(change.consumed()+loss)));
             }
-            int batches=change.fitting(wetted,output,cooled.kelvin(),cooled.quality());
-            ProductionMonitor.limitedBy(this,batches<wetted ? "output" : wetted<feed ? "water" : input.getFluidAmount()<capacity ? "feed" : capacity<maximum ? "speed" : "rated");
+            int batches=change.fitting(wetted,g.output,cooled.kelvin(),cooled.quality());
+            ProductionMonitor.limitedBy(this,batches<wetted ? "g.output" : wetted<feed ? "water" : g.input.getFluidAmount()<capacity ? "feed" : capacity<maximum ? "speed" : "rated");
             if(batches<=0)return;
-            int produced=output.fillAt(change.output(batches),cooled.kelvin(),cooled.quality(),IFluidHandler.FluidAction.EXECUTE);
+            int produced=g.output.fillAt(change.output(batches),cooled.kelvin(),cooled.quality(),IFluidHandler.FluidAction.EXECUTE);
             flow=change.consumed()*batches;
-            input.drain(flow,IFluidHandler.FluidAction.EXECUTE);
+            g.input.drain(flow,IFluidHandler.FluidAction.EXECUTE);
             evaporationCarry+=batches*perBatch;
             if(open) {
-                int evaporated=Math.min(input.getFluidAmount(),(int)(evaporationCarry/Concentration.JOULES_PER_MB));
-                input.drain(evaporated,IFluidHandler.FluidAction.EXECUTE);
+                int evaporated=Math.min(g.input.getFluidAmount(),(int)(evaporationCarry/Concentration.JOULES_PER_MB));
+                g.input.drain(evaporated,IFluidHandler.FluidAction.EXECUTE);
                 evaporationCarry-=evaporated*Concentration.JOULES_PER_MB;
             } else {
-                int evaporated=Math.min(sprayWater,(int)(evaporationCarry/Concentration.JOULES_PER_MB));
-                sprayWater-=evaporated;
+                int evaporated=Math.min(g.sprayWater,(int)(evaporationCarry/Concentration.JOULES_PER_MB));
+                g.sprayWater-=evaporated;
                 evaporationCarry-=evaporated*Concentration.JOULES_PER_MB;
-                spraying=sprayWater>0;
+                spraying=g.sprayWater>0;
             }
             ProductionMonitor.produced(this,produced,0,0);
             coolingCredit-=flow;
-            setChanged();
+            g.setChanged();setChanged();
         }finally{
-            if(previousRpm!=fanRpm || (previousFlow==0)!=(flow==0) || wasSpraying!=spraying || (sprayWater==0)!=(lastSyncedWater==0)
-                || clock%20==0 && (flow>0 || sprayWater!=lastSyncedWater)) {
-                lastSyncedWater=sprayWater;sendData();
+            if(previousRpm!=fanRpm || (previousFlow==0)!=(flow==0) || wasSpraying!=spraying || (g.sprayWater==0)!=(lastSyncedWater==0)
+                || clock%20==0 && (flow>0 || g.sprayWater!=lastSyncedWater)) {
+                lastSyncedWater=g.sprayWater;sendData();if (g!=this) g.sendData();
             }
         }
     }
@@ -310,7 +404,7 @@ public class RadiatorBlockEntity extends KineticBlockEntity {
         if (side!=null && (!state.getValue(CoolerRadiatorBlock.PORT) || side!=state.getValue(CoolerRadiatorBlock.FACING))) return null;
         boolean outlet=side!=null && state.getValue(CoolerRadiatorBlock.OUTLET);
         boolean open=root.isOpen();
-        boolean makeup=side!=null && !outlet && !open && state.getValue(CoolerRadiatorBlock.SECTION)==CoolerRadiatorBlock.Section.BOTTOM;
+        boolean makeup=side!=null && !outlet && !open && state.getValue(CoolerRadiatorBlock.SECTION)!=CoolerRadiatorBlock.Section.TOP;
         boolean inlet=side!=null && !outlet && !makeup;
         int epoch=root.portEpoch;
         return new IFluidHandler() {
@@ -318,28 +412,28 @@ public class RadiatorBlockEntity extends KineticBlockEntity {
             @Override public int getTanks() { return makeup ? 1 : 2; }
             @Override public FluidStack getFluidInTank(int i) {
                 if (!live()) return FluidStack.EMPTY;
-                if (makeup) return i==0 && root.sprayWater>0 ? new FluidStack(Fluids.WATER,root.sprayWater) : FluidStack.EMPTY;
-                if (i==0 && !outlet) return root.input.getFluid().copy();
-                if (i==1 && !inlet) return root.output.getFluid().copy();
+                if (makeup) return i==0 && root.leader().sprayWater>0 ? new FluidStack(Fluids.WATER,root.leader().sprayWater) : FluidStack.EMPTY;
+                if (i==0 && !outlet) return root.leader().input.getFluid().copy();
+                if (i==1 && !inlet) return root.leader().output.getFluid().copy();
                 return FluidStack.EMPTY;
             }
             @Override public int getTankCapacity(int i) {
-                if (makeup) return i==0 ? SUMP_CAPACITY : 0;
-                if (i==0 && !outlet) return root.input.getCapacity();
-                return i==1 && !inlet ? root.output.getCapacity() : 0;
+                if (makeup) return i==0 ? root.sumpCapacity() : 0;
+                if (i==0 && !outlet) return root.leader().input.getCapacity();
+                return i==1 && !inlet ? root.leader().output.getCapacity() : 0;
             }
             @Override public boolean isFluidValid(int i,FluidStack s) {
                 return i==0 && live() && !s.isEmpty() && (inlet && (!open || FluidState.liquidWater(s) && !TwoPhase.is(s)) || makeup && FluidState.liquidWater(s) && !TwoPhase.is(s));
             }
             @Override public int fill(FluidStack s,FluidAction a) {
                 if (!isFluidValid(0,s)) return 0;
-                if (inlet) return root.input.fill(s,a);
-                int amount=Math.min(SUMP_CAPACITY-root.sprayWater,s.getAmount());
-                if (amount>0 && a.execute()) { root.sprayWater+=amount; root.setChanged(); }
+                if (inlet) return root.leader().input.fill(s,a);
+                int amount=Math.min(root.sumpCapacity()-root.leader().sprayWater,s.getAmount());
+                if (amount>0 && a.execute()) { root.leader().sprayWater+=amount; root.leader().setChanged(); }
                 return amount;
             }
-            @Override public FluidStack drain(int n,FluidAction a) { return outlet && live() ? root.output.drain(n,a) : FluidStack.EMPTY; }
-            @Override public FluidStack drain(FluidStack s,FluidAction a) { return outlet && live() ? root.output.drain(s,a) : FluidStack.EMPTY; }
+            @Override public FluidStack drain(int n,FluidAction a) { return outlet && live() ? root.leader().output.drain(n,a) : FluidStack.EMPTY; }
+            @Override public FluidStack drain(FluidStack s,FluidAction a) { return outlet && live() ? root.leader().output.drain(s,a) : FluidStack.EMPTY; }
         };
     }
     public static void registerCapabilities(RegisterCapabilitiesEvent event) {
@@ -352,9 +446,9 @@ public class RadiatorBlockEntity extends KineticBlockEntity {
     @Override public boolean addToGoggleTooltip(List<Component> lines,boolean shift) {
         var root=owner();if(root==null || root.fanCount()==0){lines.add(Component.translatable("radiator.create_refinery_n_reactors.incomplete"));return true;}
         lines.add(Component.translatable("grade.create_refinery_n_reactors.radiator",root.fanCount(),root.flow/5d));
-        if(!root.isOpen())lines.add(Component.translatable("radiator.create_refinery_n_reactors.sump",root.sprayWater,SUMP_CAPACITY));
-        if(!root.isOpen() && root.sprayWater==0)lines.add(Component.translatable("radiator.create_refinery_n_reactors.dry"));
-        if(!root.input.isEmpty())lines.add(FluidThermal.readout(root.input.getFluid()));if(!root.output.isEmpty())lines.add(FluidThermal.readout(root.output.getFluid()));return true;
+        if(!root.isOpen())lines.add(Component.translatable("radiator.create_refinery_n_reactors.sump",root.leader().sprayWater,root.sumpCapacity()));
+        if(!root.isOpen() && root.leader().sprayWater==0)lines.add(Component.translatable("radiator.create_refinery_n_reactors.dry"));
+        var g=root.leader();if(!g.input.isEmpty())lines.add(FluidThermal.readout(g.input.getFluid()));if(!g.output.isEmpty())lines.add(FluidThermal.readout(g.output.getFluid()));return true;
     }
     @Override protected void write(CompoundTag tag,HolderLookup.Provider lookup,boolean packet) {
         super.write(tag,lookup,packet);if(controller!=null)tag.putLong("Controller",controller.asLong());
@@ -388,7 +482,7 @@ public class RadiatorBlockEntity extends KineticBlockEntity {
             legacyFront=along==null ? null : tag.getInt("InletEnd")==1 ? along : along.getOpposite();
         }
         input.readFromNBT(lookup,tag.getCompound("In"));output.readFromNBT(lookup,tag.getCompound("Out"));
-        sprayWater=Math.clamp(tag.getInt("SprayWater"),0,SUMP_CAPACITY);spraying=packet && tag.getBoolean("Spraying");
+        sprayWater=Math.clamp(tag.getInt("SprayWater"),0,SUMP_CAPACITY*64);spraying=packet && tag.getBoolean("Spraying");
         if(!packet) {
             double carry=tag.getDouble("EvaporationCarry");
             evaporationCarry=sprayWater>0 && Double.isFinite(carry) ? Math.clamp(carry,0,Math.nextDown(Concentration.JOULES_PER_MB)) : 0;

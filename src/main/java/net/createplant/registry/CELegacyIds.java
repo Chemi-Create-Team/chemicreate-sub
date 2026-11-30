@@ -18,7 +18,7 @@ public final class CELegacyIds {
     private static final String PREVIOUS_MOD_ID = "create_heavy_indusstry";
     private static final ResourceLocation NOZZLE = ResourceLocation.fromNamespaceAndPath("create", "nozzle");
     /** Retired entries merged into another one: saved blocks, items and block entities of the old id load as the new one. */
-    private static final Map<String, String> MERGED = Map.ofEntries(Map.entry("tubular_boiler", "horizontal_fluid_tank"),
+    private static final Map<String, String> MERGED = Map.ofEntries(
         Map.entry("gasifier_casing", "steam_gasifier"), Map.entry("water_cooled_refractory_wall", "steam_gasifier"), Map.entry("entrained_burner_nozzle", "steam_gasifier"),
         Map.entry("slag_tap_hearth", "steam_gasifier"), Map.entry("quench_sight_glass", "steam_gasifier"),
         // Retired pipe materials load as the remaining pipe that covers their duty: metal lines as stainless steel, plastic ones as stoneware.

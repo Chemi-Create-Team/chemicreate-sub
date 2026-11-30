@@ -56,7 +56,7 @@ def basin_structure(identifier, maintenance=False):
                 ladder=str((x, z) == (3, 3)).lower(), north=str(z == 3).lower(), south=str(z == 5).lower(), west=str(x == 3).lower(), east=str(x == 5).lower())
             if (x, z) != (4, 4): scene.block(x, 1, z, 'create:blaze_burner', blaze='smouldering')
     scene.block(4, 1, 4, 'create:creative_motor', facing='up')
-    scene.block(2, 2, 3, NS + 'pipe_pressure_gauge', axis='x')
+    scene.block(2, 2, 3, 'create:fluid_pipe', east='true', west='true', north='false', south='false', up='false', down='false', waterlogged='false')
     scene.block(0, 1, 5, 'create:creative_motor', facing='north')
     for x in (0, 1, 2):
         part = 'start' if x == 0 else 'end' if x == 2 else 'middle'

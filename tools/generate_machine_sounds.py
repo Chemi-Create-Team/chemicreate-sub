@@ -56,7 +56,6 @@ PROFILES = {
     'motor_generator': (120, .34, .22, 8, .14, 'electric'),
     'flywheel': (73, .29, .45, 4.5, .11, 'rotor'),
     'vacuum_pump': (215, .25, .35, 10, .31, 'rotor'),
-    'electric_pump': (147, .29, .25, 7, .30, 'electric'),
     'material_pump': (82, .25, .37, 5, .36, 'piston'),
     'relief_scrubber': (254, .03, .72, 10, .56, 'bubbles'),
     'gas_holder': (68, .14, .42, 1.5, .30, 'rotor'),

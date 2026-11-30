@@ -51,19 +51,6 @@ public final class CETransport {
         BlockEntityType.Builder.of((pos,state)->new com.simibubi.create.content.fluids.pipes.FluidPipeBlockEntity(CETransport.STAINLESS_ENCASED_PIPE_ENTITY.get(),pos,state),STAINLESS_ENCASED_PIPE.get()).build(null));
     public static final Supplier<BlockEntityType<com.simibubi.create.content.fluids.pipes.StraightPipeBlockEntity>> STAINLESS_GLASS_PIPE_ENTITY=TYPES.register("stainless_steel_glass_pipe",()->
         BlockEntityType.Builder.of((pos,state)->new com.simibubi.create.content.fluids.pipes.StraightPipeBlockEntity(CETransport.STAINLESS_GLASS_PIPE_ENTITY.get(),pos,state),STAINLESS_GLASS_PIPE.get()).build(null));
-    // Create's speedometer and stressometer set into a pipe, reading temperature, pressure and flow instead of rotation.
-    public static final DeferredBlock<net.createplant.block.PipeGaugeBlock> PIPE_THERMOMETER=BLOCKS.registerBlock("pipe_thermometer",p->new net.createplant.block.PipeGaugeBlock(p,net.createplant.block.PipeGaugeBlock.Kind.TEMPERATURE),gauge());
-    public static final DeferredBlock<net.createplant.block.PipeGaugeBlock> PIPE_PRESSURE_GAUGE=BLOCKS.registerBlock("pipe_pressure_gauge",p->new net.createplant.block.PipeGaugeBlock(p,net.createplant.block.PipeGaugeBlock.Kind.PRESSURE),gauge());
-    public static final DeferredBlock<net.createplant.block.PipeGaugeBlock> PIPE_FLOW_METER=BLOCKS.registerBlock("pipe_flow_meter",p->new net.createplant.block.PipeGaugeBlock(p,net.createplant.block.PipeGaugeBlock.Kind.FLOW),gauge());
-    static { ITEMS.registerSimpleBlockItem(PIPE_THERMOMETER);ITEMS.registerSimpleBlockItem(PIPE_PRESSURE_GAUGE);ITEMS.registerSimpleBlockItem(PIPE_FLOW_METER); }
-    public static final Supplier<BlockEntityType<net.createplant.block.entity.PipeGaugeBlockEntity>> PIPE_GAUGE_ENTITY=TYPES.register("pipe_gauge",()->
-        BlockEntityType.Builder.of(net.createplant.block.entity.PipeGaugeBlockEntity::new,PIPE_THERMOMETER.get(),PIPE_PRESSURE_GAUGE.get(),PIPE_FLOW_METER.get()).build(null));
-    // Create's own fluid tank laid on its side, like its item vault.
-    public static final DeferredBlock<net.createplant.block.HorizontalFluidTankBlock> HORIZONTAL_FLUID_TANK=BLOCKS.registerBlock("horizontal_fluid_tank",net.createplant.block.HorizontalFluidTankBlock::new,
-        BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).noOcclusion().sound(SoundType.COPPER));
-    static { ITEMS.registerSimpleBlockItem(HORIZONTAL_FLUID_TANK); }
-    public static final Supplier<BlockEntityType<net.createplant.block.entity.HorizontalTankBlockEntity>> HORIZONTAL_FLUID_TANK_ENTITY=TYPES.register("horizontal_fluid_tank",()->
-        BlockEntityType.Builder.of(net.createplant.block.entity.HorizontalTankBlockEntity::new,HORIZONTAL_FLUID_TANK.get()).build(null));
     public static final DeferredBlock<net.createplant.block.HorizontalFluidTankBlock> STAINLESS_BOILER=BLOCKS.registerBlock("stainless_boiler",
         p->new net.createplant.block.HorizontalFluidTankBlock(p,()->CETransport.STAINLESS_BOILER_ENTITY.get()),
         BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).noOcclusion().sound(SoundType.METAL));

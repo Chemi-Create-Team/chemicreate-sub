@@ -33,11 +33,6 @@ public final class LegacyNamespaceGameTests {
             && BuiltInRegistries.ITEM.get(ResourceLocation.parse(old("steel_ingot"))) == CEItems.STEEL_INGOT.get()
             && BuiltInRegistries.BLOCK_ENTITY_TYPE.get(ResourceLocation.parse(old("tank_casing"))) == CEBlockEntityTypes.TANK_CASING.get(),
             "Old block, item, fluid and block entity ids resolve to the current ones");
-        var boiler = ResourceLocation.fromNamespaceAndPath(CreatePlant.MOD_ID, "tubular_boiler");
-        h.assertTrue(BuiltInRegistries.BLOCK.get(boiler) == CETransport.HORIZONTAL_FLUID_TANK.get() && BuiltInRegistries.ITEM.get(boiler) == CETransport.HORIZONTAL_FLUID_TANK.get().asItem()
-            && BuiltInRegistries.BLOCK_ENTITY_TYPE.get(boiler) == CETransport.HORIZONTAL_FLUID_TANK_ENTITY.get()
-            && BuiltInRegistries.BLOCK.get(ResourceLocation.parse(old("tubular_boiler"))) == CETransport.HORIZONTAL_FLUID_TANK.get(),
-            "The retired tube boiler loads as the horizontal tank, which now boils water itself");
         var lookup = h.getLevel().registryAccess();
         var state = new CompoundTag();state.putString("Name", old("tank_casing"));
         h.assertTrue(NbtUtils.readBlockState(lookup.lookupOrThrow(Registries.BLOCK), state).is(CEBlocks.TANK_CASING.get()), "A chunk palette entry with the old id is the block");

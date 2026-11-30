@@ -135,19 +135,16 @@ public final class TurbineIntegrationGameTests {
     }
 
     @GameTest(template = "test_fractionation")
-    public static void twentySevenNormalBurnersSupplyAbout884736Su(GameTestHelper h) { verifyTurbine(h, 9, false, true); }
+    public static void twentySevenNormalBurnersSupplyAbout884736Su(GameTestHelper h) { verifyTurbine(h, 9, false); }
 
     @GameTest(template = "test_fractionation")
-    public static void twentySevenSuperheatedBurnersDoubleTurbineSu(GameTestHelper h) { verifyTurbine(h, 9, true, true); }
+    public static void twentySevenSuperheatedBurnersDoubleTurbineSu(GameTestHelper h) { verifyTurbine(h, 9, true); }
 
     @GameTest(template = "test_fractionation")
-    public static void shorterBoilerScalesTurbineSuWithLength(GameTestHelper h) { verifyTurbine(h, 5, false, true); }
+    public static void shorterBoilerScalesTurbineSuWithLength(GameTestHelper h) { verifyTurbine(h, 5, false); }
 
-    @GameTest(template = "test_fractionation")
-    public static void horizontalTankMakesHalfTheStainlessBoilersSuAtTheSameFlow(GameTestHelper h) { verifyTurbine(h, 9, false, false); }
-
-    private static void verifyTurbine(GameTestHelper h, int length, boolean superheated, boolean stainless) {
-        var block = stainless ? CETransport.STAINLESS_BOILER.get() : CETransport.HORIZONTAL_FLUID_TANK.get();
+    private static void verifyTurbine(GameTestHelper h, int length, boolean superheated) {
+        var block = CETransport.STAINLESS_BOILER.get();
         var state = block.defaultBlockState().setValue(HorizontalFluidTankBlock.AXIS, Direction.Axis.X);
         for (int along = 0; along < length; along++) for (int across = 0; across < 3; across++) {
             var bottom = BASE.offset(along, 0, across);
@@ -171,7 +168,7 @@ public final class TurbineIntegrationGameTests {
             ends[i] = part(h, BASE.offset(length - 1, 0, i));
             outputs[i] = port(h, BASE.offset(1, 2, i), Direction.UP);
         }
-        var grade = stainless ? SteamGrades.HIGH_PRESSURE : SteamGrades.ORDINARY;
+        var grade = SteamGrades.HIGH_PRESSURE;
         int ticks = 1250, converted = 0;
         double totalSU = 0;
         for (int tick = 0; tick < ticks; tick++) {
@@ -186,7 +183,7 @@ public final class TurbineIntegrationGameTests {
             totalSU += turbine.calculateAddedStressCapacity() * turbine.getGeneratedSpeed();
             converted += turbine.getSteamCapability().drain(charge, EXECUTE).getAmount();
         }
-        double target = 32_768d * 3 * length * (superheated ? 2 : 1) * (stainless ? 1 : .5);
+        double target = 32_768d * 3 * length * (superheated ? 2 : 1);
         h.assertTrue(Math.abs(totalSU / ticks - target) < 50, "Mean Create stress capacity matches the burner count: " + totalSU / ticks + " / " + target);
         h.assertTrue(root.getTankInventory().getFluidAmount() + converted == water, "Boiling and turbine expansion conserve the finite water charge");
 

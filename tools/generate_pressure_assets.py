@@ -22,8 +22,6 @@ def model(name,parts):write(A/'models/block/pressure'/f'{name}.json',{'parent':'
 def own(name,parts,kind='facing'):
  model(name,parts);variants={}
  for facing,rot in [('north',0),('east',90),('south',180),('west',270)]:variants['facing='+facing]={'model':NS+'block/pressure/'+name,'y':rot}
- if kind=='pump':
-  variants.update({'facing=up':{'model':NS+'block/pressure/'+name,'x':90},'facing=down':{'model':NS+'block/pressure/'+name,'x':270}})
  write(A/'blockstates'/f'{name}.json',{'variants':{'':{'model':NS+'block/pressure/'+name}} if kind=='static' else variants})
  write(A/'models/item'/f'{name}.json',{'parent':NS+'block/pressure/'+name})
 chamber=[([1,0,1,15,2,15],'frame'),([3,2,3,13,5,13],'steel'),([4,5,4,12,14,12],'steel'),([3,12,3,13,15,13],'bronze'),([5,15,5,11,16,11],'steel')]
@@ -31,15 +29,12 @@ for x in [2,12]:
  for z in [2,12]:chamber.append(([x,1,z,x+2,4,z+2],'bronze'))
 chamber += [([5,6,3,11,11,4],'dial')]
 own('pressure_chamber',chamber,'static')
-pump=[([3,3,3,13,13,13],'steel'),([2,2,0,14,14,2],'frame'),([2,2,14,14,14,16],'frame'),([4,4,0,12,12,16],'steel'),([4,0,4,12,4,12],'frame'),([4,13,4,12,15,12],'bronze'),([5,6,2,11,11,3],'dial')]
-own('high_pressure_pump',pump,'pump')
 for name,back in [('pressure_reducing_valve',False)]:
  parts=[([4,4,0,12,12,16],'steel'),([2,3,0,14,13,2],'frame'),([2,3,14,14,13,16],'frame'),([3,3,5,13,12,11],'steel'),([5,0,5,11,4,11],'frame'),([5,12,5,11,15,11],'bronze'),([3,15,3,13,16,13],'frame'),([2.9,5,6,3,10,10],'dial'),([13,5,6,13.1,10,10],'arrow')]
  for y in [12,13,14]:parts.append(([4.5,y,4.5,11.5,y+.5,11.5],'steel' if back else 'bronze'))
  own(name,parts)
 recipes={
  'pressure_chamber':(['SCS','S S','PPP'],{'S':{'item':'create:iron_sheet'},'C':{'item':'create:fluid_tank'},'P':{'item':'minecraft:iron_ingot'}}),
- 'high_pressure_pump':(['ABA','PMP','ASA'],{'A':{'item':'create:iron_sheet'},'B':{'item':'create:precision_mechanism'},'P':{'item':NS+'stainless_steel_pipe'},'M':{'item':'create:mechanical_pump'},'S':{'item':'create:shaft'}}),
  'pressure_reducing_valve':([' B ','PVP',' S '],{'B':{'item':'create:brass_sheet'},'P':{'item':NS+'stainless_steel_pipe'},'V':{'item':'create:fluid_valve'},'S':{'item':'create:iron_sheet'}})}
 for n,(pattern,key) in recipes.items():
  if n not in ('pressure_reducing_valve','stainless_steel_pipe'):write(D/'create_refinery_n_reactors/recipe'/f'{n}.json',{'type':'minecraft:crafting_shaped','category':'misc','pattern':pattern,'key':key,'result':{'id':NS+n,'count':2 if n=='stainless_steel_pipe' else 1}})

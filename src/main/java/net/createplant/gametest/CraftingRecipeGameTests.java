@@ -263,10 +263,7 @@ public class CraftingRecipeGameTests {
             "electrolysis_furnace_shell", "zirconia",
             "flow_regulator", "industrial_resin",
             "fuel_cell", "industrial_resin",
-            "relief_scrubber", "industrial_glass",
-            "pipe_pressure_gauge", "industrial_glass",
-            "pipe_thermometer", "industrial_glass",
-            "pipe_flow_meter", "industrial_glass");
+            "relief_scrubber", "industrial_glass");
         for (var use : materialUses.entrySet()) {
             var holder = manager.byKey(CreatePlant.location(use.getKey()));
             h.assertTrue(holder.isPresent() && holder.orElseThrow().value() instanceof CraftingRecipe,

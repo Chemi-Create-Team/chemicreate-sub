@@ -6,7 +6,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "create_refinery_n_reactors:cooling_fan_shroud"
+          "name": "create:iron_sheet"
         }
       ],
       "conditions": [

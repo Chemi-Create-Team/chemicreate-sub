@@ -26,7 +26,6 @@ public final class PlantTankModels {
     /** Sprite shifts must be registered before the block atlas is stitched. */
     public static void init() { }
     public static void wrap(ModelEvent.ModifyBakingResult event) {
-        horizontal(event,CETransport.HORIZONTAL_FLUID_TANK.get(),com.simibubi.create.AllSpriteShifts.FLUID_TANK,com.simibubi.create.AllSpriteShifts.FLUID_TANK_TOP,com.simibubi.create.AllSpriteShifts.FLUID_TANK_INNER);
         horizontal(event,CETransport.STAINLESS_BOILER.get(),SEPARATOR_TANK[0],SEPARATOR_TANK[1],SEPARATOR_TANK[2]);
         for (Block block:new Block[]{net.createplant.registry.CEHeating.TUBE_TANK.get(),net.createplant.registry.CEHeating.EXCHANGER_CONTROLLER.get(),net.createplant.registry.CEHeating.LARGE_EXCHANGER_CONTROLLER.get()})
             for (var state:block.getStateDefinition().getPossibleStates())

@@ -135,10 +135,6 @@ public final class ClientQualityCheck {
             try { if (StainlessPipeClientCheck.tick(mc)) mc.stop(); } catch (Exception exception) { fail(mc,exception); }
             return;
         }
-        if (phase==18) {
-            try { if (PipeGaugeClientCheck.tick(mc)) mc.stop(); } catch (Exception exception) { fail(mc,exception); }
-            return;
-        }
         if (phase==20) {
             try { if (LoadClientCheck.tick(mc)) mc.stop(); } catch (Exception exception) { fail(mc,exception); }
             return;
@@ -254,7 +250,6 @@ public final class ClientQualityCheck {
                 if (Boolean.getBoolean("createplant.horizontalTankClientCheck")) { HorizontalTankClientCheck.start(mc);ticks=0;phase=15;return; }
                 if (Boolean.getBoolean("createplant.reciprocatingClientCheck") && !Boolean.getBoolean("createplant.reactorConsoleClientCheck")) { ReciprocatingClientCheck.start(mc);ticks=0;phase=14;return; }
                 if (Boolean.getBoolean("createplant.ironPipeClientCheck")) { StainlessPipeClientCheck.start(mc);ticks=0;phase=12;return; }
-                if (Boolean.getBoolean("createplant.pipeGaugeClientCheck")) { PipeGaugeClientCheck.start(mc);ticks=0;phase=18;return; }
                 if (Boolean.getBoolean("createplant.loadClientCheck")) { LoadClientCheck.start(mc);ticks=0;phase=20;return; }
                 if (Boolean.getBoolean("createplant.vesselWorldClientCheck")) { VesselWorldClientCheck.start(mc);ticks=0;phase=24;return; }
                 if (Boolean.getBoolean("createplant.gasBellClientCheck")) { GasBellClientCheck.start(mc);ticks=0;phase=30;return; }

@@ -35,7 +35,7 @@ public final class TankGradeGameTests {
 
     @GameTest(template="test_fractionation")
     public static void everyStorageTankTakesAnUnratedFluidAndNamesTheHazard(GameTestHelper h) {
-        for(var block:List.of(AllBlocks.FLUID_TANK.get(),CETransport.HORIZONTAL_FLUID_TANK.get(),CETransport.GAS_RECEIVER.get(),CETransport.GAS_TANK_CONTAINER.get(),CETransport.CRYOGENIC_TANK.get())) {
+        for(var block:List.of(AllBlocks.FLUID_TANK.get(),CETransport.GAS_RECEIVER.get(),CETransport.GAS_TANK_CONTAINER.get(),CETransport.CRYOGENIC_TANK.get())) {
             var be=tank(h,block);var inventory=be.getTankInventory();
             // A gas-only tank holds no liquid at all, so it is worn by a corrosive gas instead.
             var acid=TankGrade.of(be)==TankGrade.GAS ? new FluidStack(CEChlorAlkali.CHLORINE.get(),1000) : new FluidStack(CEFluids.NITRIC_ACID.get(),1000);var hot=FluidState.with(FluidForm.HOT_NITRIC_OXIDE_MIXTURE.stack(1000),16,4);
@@ -63,7 +63,7 @@ public final class TankGradeGameTests {
     @GameTest(template="test_fractionation")
     public static void allLiquidStorageTakesGasButIsRatedAgainstIt(GameTestHelper h) {
         var gas = new FluidStack(CEFluids.HYDROGEN_GAS.get(), 1000);
-        for (var block : List.of(AllBlocks.FLUID_TANK.get(), CETransport.HORIZONTAL_FLUID_TANK.get(), CETransport.CRYOGENIC_TANK.get())) {
+        for (var block : List.of(AllBlocks.FLUID_TANK.get(),  CETransport.CRYOGENIC_TANK.get())) {
             var be = tank(h, block);
             var port = h.getLevel().getCapability(Capabilities.FluidHandler.BLOCK, h.absolutePos(AT), Direction.UP);
             h.assertTrue(port.fill(gas, SIMULATE) == 1000 && port.fill(gas, EXECUTE) == 1000 && TankGrade.of(be).incompatibility(gas).equals("gas"),

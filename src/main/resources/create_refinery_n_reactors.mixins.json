@@ -9,7 +9,6 @@
     "GradeTankMixin",
     "GradeConnectivityMixin",
     "NativeFluidNetworkMixin",
-    "HighPressurePumpRangeMixin",
     "HazardBootsBeltMixin",
     "FluidBucketWrapperMixin",
     "CreateBucketFillingMixin",

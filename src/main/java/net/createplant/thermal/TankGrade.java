@@ -98,7 +98,7 @@ public enum TankGrade {
     /** The grade of a tank block, for its item as well as the placed tank; null for any other block. */
     public static TankGrade of(Block block) {
         for (var addon : ADDON) if (block == addon.block.get()) return addon.grade;
-        if (block==com.simibubi.create.AllBlocks.FLUID_TANK.get() || block==CETransport.HORIZONTAL_FLUID_TANK.get()) return LIQUID;
+        if (block==com.simibubi.create.AllBlocks.FLUID_TANK.get()) return LIQUID;
         if (block==CETransport.GAS_RECEIVER.get() || block==CETransport.GAS_TANK_CONTAINER.get()) return GAS;
         if (block==CETransport.HIGH_PRESSURE_SEPARATOR.get()) return SEPARATOR;
         if (block==CETransport.CRYOGENIC_TANK.get()) return CRYOGENIC;

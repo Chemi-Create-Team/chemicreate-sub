@@ -35,7 +35,6 @@ public final class FacilityAchievements {
         of("electrolysis_furnace", ElectrolysisFurnaceBlockEntity.class, ElectrolysisFurnaceBlockEntity::formed),
         of("electrolysis_cell", ElectrolysisControllerBlockEntity.class, ElectrolysisControllerBlockEntity::formed),
         of("gasifier", GasifierBlockEntity.class, GasifierBlockEntity::formed),
-        of("pressure_pump", HighPressurePumpBlockEntity.class, pump -> pump.drive() && pump.formed()),
         of("clarifier", WetProcessBlockEntity.class, WetProcessBlockEntity::formed),
         of("flare", FlareTipBlockEntity.class, FlareTipBlockEntity::formed)));
     private FacilityAchievements() { }
