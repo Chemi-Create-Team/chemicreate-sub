@@ -22,8 +22,7 @@ MATERIALS = {
     "galvanized": NS + BASE + "galvanized",
     "tube": NS + BASE + "finned_tube",
     "blade": NS + BASE + "blade",
-    "tip": "minecraft:block/yellow_terracotta",
-    "hub_cap": "minecraft:block/copper_block",
+    "hub_steel": NS + "block/steel_block",
     "copper": "create:block/copper_casing",
     "iron": NS + "block/chemical/cast_iron",
     "frame": NS + "block/chemical/fan_shroud_wall",
@@ -204,9 +203,9 @@ def textures():
             grain = (x//4 + (x//5 + y//3)*3) % 7
             tone = 145 + (0 if grain < 4 else 6)
             stock.putpixel((x,y), (tone-6, tone, tone+5))
-            # A pressed rib and a brighter leading edge read on both blade faces.
-            tone = (232, 218, 206, 194, 190, 210, 198, 190, 181, 178, 176, 179, 185, 175, 164, 156)[y]
-            grain = 4 if (x + 2*y) % 7 < 2 else 0
+            # Muted edge and rib highlights in the dull steel paddle.
+            tone = (149, 146, 141, 137, 135, 142, 138, 135, 131, 129, 128, 130, 133, 128, 124, 121)[y]
+            grain = 2 if (x + 2*y) % 7 < 2 else 0
             blade.putpixel((x,y), (tone + grain - 3, tone + grain, tone + grain + 2))
             # Fin collars run across the tube; the continuous axis is z.
             # Longitudinal highlight and lower shadow describe its round face.
@@ -266,8 +265,8 @@ def generate_cells():
 def fan_bay():
     import math
     # The upper bearing carries the rotor; its drive shaft meets the lower block face.
-    collar = [box([2.75, 24.5, 2.75], [13.25, 29.5, 13.25], "frame"),
-              box([4.75, 20.5, 4.75], [11.25, 24.5, 11.25], "flange")]
+    collar = [box([2.75, 24.5, 2.75], [13.25, 29.5, 13.25], "hub_steel"),
+              box([4.75, 20.5, 4.75], [11.25, 24.5, 11.25], "hub_steel")]
     for x in (-14.5, 27.5):
         for z in (-14.5, 27.5):
             collar.append(box([x, 1.25, z], [x+3, 27.5, z+3], "galvanized"))
@@ -288,20 +287,20 @@ def fan_bay():
     pitch = ("x", 45, [8, 14.5, 8])
     paddle = []
     for inner, outer, leading, trailing, material in (
-        (11, 15.5, 5.5, 10.5, "steel"),
+        (11, 15.5, 5.5, 10.5, "hub_steel"),
         (15.5, 19.5, 3, 12, "blade"),
         (19.5, 26.5, 1.5, 13, "blade"),
         (26.5, 28.75, 2.5, 13, "blade"),
-        (28.75, 31.5, 3, 12, "tip"),
-        (31.5, 31.92, 6.5, 9.5, "tip"),
+        (28.75, 31.5, 3, 12, "blade"),
+        (31.5, 31.92, 6.5, 9.5, "blade"),
     ):
         paddle.append(box([inner, 13.6, leading], [outer, 15.4, trailing], material, turn=pitch,
                           surfaces={"up": material, "down": material}))
     model("fan_blade", paddle)
     hub = [box([6, 0, 6], [10, 10.5, 10], "shaft"),
-           box([6.25, 17.5, 6.25], [9.75, 22.5, 9.75], "steel")]
-    for y1, y2, size, material in ((10, 11.5, 7.5, "hub_cap"), (11.5, 13.25, 9.5, "hub_cap"),
-                                   (13.25, 16.25, 10, "galvanized"), (16.25, 17.5, 8, "flange")):
+           box([6.25, 17.5, 6.25], [9.75, 22.5, 9.75], "hub_steel")]
+    for y1, y2, size, material in ((10, 11.5, 7.5, "hub_steel"), (11.5, 13.25, 9.5, "hub_steel"),
+                                   (13.25, 16.25, 10, "galvanized"), (16.25, 17.5, 8, "hub_steel")):
         add_octagonal_plate(hub, y1, y2, size, material)
     model("fan_hub", hub)
 
@@ -331,7 +330,7 @@ def icon():
           box([3, 7, 1.1], [12, 11.9, 14.9], "fins", surfaces={"east": "fins", "west": "fins"}),
           box([3, 6.8, .6], [12, 11.8, 1.3], "header", surfaces={"north": "header"}),
           box([6, 7.5, 0], [9, 10.5, .65], "bearing", surfaces={"north": "bearing"}),
-          box([6.4, 2.1, 6.9], [8.6, 4.5, 9.1], "copper"),
+          box([6.4, 2.1, 6.9], [8.6, 4.5, 9.1], "hub_steel"),
           box([7, .5, 7.5], [8, 2.1, 8.5], "shaft")]
     for x1, x2, z1, z2, axis, pitch in ((8.3, 13.2, 6.1, 9.7, "x", 45),
                                          (1.8, 6.7, 6.3, 9.9, "x", -45),

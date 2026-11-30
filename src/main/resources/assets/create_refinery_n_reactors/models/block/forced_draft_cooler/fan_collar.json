@@ -14,7 +14,7 @@
       ],
       "faces": {
         "down": {
-          "texture": "#frame",
+          "texture": "#hub_steel",
           "uv": [
             0,
             0,
@@ -23,7 +23,7 @@
           ]
         },
         "up": {
-          "texture": "#frame",
+          "texture": "#hub_steel",
           "uv": [
             0,
             0,
@@ -32,7 +32,7 @@
           ]
         },
         "north": {
-          "texture": "#frame",
+          "texture": "#hub_steel",
           "uv": [
             0,
             0,
@@ -41,7 +41,7 @@
           ]
         },
         "south": {
-          "texture": "#frame",
+          "texture": "#hub_steel",
           "uv": [
             0,
             0,
@@ -50,7 +50,7 @@
           ]
         },
         "west": {
-          "texture": "#frame",
+          "texture": "#hub_steel",
           "uv": [
             0,
             0,
@@ -59,7 +59,7 @@
           ]
         },
         "east": {
-          "texture": "#frame",
+          "texture": "#hub_steel",
           "uv": [
             0,
             0,
@@ -82,7 +82,7 @@
       ],
       "faces": {
         "down": {
-          "texture": "#flange",
+          "texture": "#hub_steel",
           "uv": [
             0,
             0,
@@ -91,7 +91,7 @@
           ]
         },
         "up": {
-          "texture": "#flange",
+          "texture": "#hub_steel",
           "uv": [
             0,
             0,
@@ -100,7 +100,7 @@
           ]
         },
         "north": {
-          "texture": "#flange",
+          "texture": "#hub_steel",
           "uv": [
             0,
             0,
@@ -109,7 +109,7 @@
           ]
         },
         "south": {
-          "texture": "#flange",
+          "texture": "#hub_steel",
           "uv": [
             0,
             0,
@@ -118,7 +118,7 @@
           ]
         },
         "west": {
-          "texture": "#flange",
+          "texture": "#hub_steel",
           "uv": [
             0,
             0,
@@ -127,7 +127,7 @@
           ]
         },
         "east": {
-          "texture": "#flange",
+          "texture": "#hub_steel",
           "uv": [
             0,
             0,

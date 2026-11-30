@@ -377,22 +377,22 @@
       ],
       "faces": {
         "down": {
-          "texture": "#copper"
+          "texture": "#hub_steel"
         },
         "up": {
-          "texture": "#copper"
+          "texture": "#hub_steel"
         },
         "north": {
-          "texture": "#copper"
+          "texture": "#hub_steel"
         },
         "south": {
-          "texture": "#copper"
+          "texture": "#hub_steel"
         },
         "west": {
-          "texture": "#copper"
+          "texture": "#hub_steel"
         },
         "east": {
-          "texture": "#copper"
+          "texture": "#hub_steel"
         }
       }
     },
