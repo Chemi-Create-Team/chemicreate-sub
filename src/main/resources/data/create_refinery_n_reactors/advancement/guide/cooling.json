@@ -24,11 +24,22 @@
           }
         ]
       }
+    },
+    "open_cooling_radiator": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_refinery_n_reactors:open_cooling_radiator"
+          }
+        ]
+      }
     }
   },
   "requirements": [
     [
-      "cooler_radiator"
+      "cooler_radiator",
+      "open_cooling_radiator"
     ]
   ]
 }

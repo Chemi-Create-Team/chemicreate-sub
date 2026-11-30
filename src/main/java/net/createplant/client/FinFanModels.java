@@ -47,9 +47,11 @@ public final class FinFanModels {
 
     public static void wrap(ModelEvent.ModifyBakingResult event) {
         var behaviour = new Behaviour();
-        for (var state : CEProcessBlocks.COOLER_RADIATOR.get().getStateDefinition().getPossibleStates()) {
-            if (state.getValue(CoolerRadiatorBlock.SECTION) != CoolerRadiatorBlock.Section.NONE)
-                event.getModels().computeIfPresent(BlockModelShaper.stateToModelLocation(state), (location, model) -> new CTModel(model, behaviour));
+        for (var block : java.util.List.of(CEProcessBlocks.COOLER_RADIATOR.get(), CEProcessBlocks.OPEN_COOLING_RADIATOR.get())) {
+            for (var state : block.getStateDefinition().getPossibleStates()) {
+                if (state.getValue(CoolerRadiatorBlock.SECTION) != CoolerRadiatorBlock.Section.NONE)
+                    event.getModels().computeIfPresent(BlockModelShaper.stateToModelLocation(state), (location, model) -> new CTModel(model, behaviour));
+            }
         }
         var cooler = new ForcedDraftPanels();
         for (var state : CEForcedDraftCooler.PART.get().getStateDefinition().getPossibleStates()) {
@@ -109,21 +111,12 @@ public final class FinFanModels {
             if (!face.getAxis().isHorizontal()) return context;
             var section = state.getValue(CoolerRadiatorBlock.SECTION);
             var right = face.getCounterClockWise();
-            // Find the shaft in the same tier. Only the immediate 3×3 neighbourhood
-            // is needed, including when the fan above is outside the render section.
-            var cursor = new BlockPos.MutableBlockPos();
-            for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) {
-                cursor.setWithOffset(pos, dx, 0, dz);
-                var neighbour = level.getBlockState(cursor);
-                if (!neighbour.is(CEProcessBlocks.COOLER_RADIATOR.get()) || !neighbour.getValue(CoolerRadiatorBlock.DRIVE)
-                    || neighbour.getValue(CoolerRadiatorBlock.SECTION) != section) continue;
-                int column = -dx * right.getStepX() - dz * right.getStepZ();
-                context.left = column > -1;
-                context.right = column < 1;
-                context.up = section != CoolerRadiatorBlock.Section.TOP;
-                context.down = section != CoolerRadiatorBlock.Section.BOTTOM;
-                return context;
-            }
+            int column = (state.getValue(CoolerRadiatorBlock.CELL_X) - 1) * right.getStepX()
+                + (state.getValue(CoolerRadiatorBlock.CELL_Z) - 1) * right.getStepZ();
+            context.left = column > -1;
+            context.right = column < 1;
+            context.up = section != CoolerRadiatorBlock.Section.TOP;
+            context.down = section != CoolerRadiatorBlock.Section.BOTTOM;
             return context;
         }
     }

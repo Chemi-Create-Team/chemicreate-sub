@@ -17,7 +17,7 @@ import net.neoforged.neoforge.capabilities.*;
 import net.neoforged.neoforge.fluids.*;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 
-/** One controller per contiguous bank of complete 3x3x4 fin-fan cells. */
+/** The bottom centre of each complete 3×3×4 wet tower owns its process stream, sump and fan. */
 public class RadiatorBlockEntity extends KineticBlockEntity {
     /** Four eight-cell banks reject the latent-heat share of the 765 MW rating with headroom for control transients. */
     public static final int CONDENSER_FLOW=4000, CONDENSER_BUFFER=32000;
@@ -50,9 +50,9 @@ public class RadiatorBlockEntity extends KineticBlockEntity {
     }
     private final ThermalFluidTank input=new ThermalFluidTank(CONDENSER_BUFFER,s->changed()),output=new ThermalFluidTank(CONDENSER_BUFFER,s->changed());
     private BlockPos controller;
-    private List<BlockPos> fans=List.of();
-    private int clock,flow,displayedCells,inletEnd=-1,portEpoch,portEnd=-1;
-    private Direction pipeDirection;
+    private boolean formed,savedClaim;
+    private int clock,flow,portEpoch;
+    private Direction legacyFront;
     private float fanRpm;
     private int sprayWater,lastSyncedWater,coolingCredit;
     private double evaporationCarry;
@@ -62,133 +62,163 @@ public class RadiatorBlockEntity extends KineticBlockEntity {
     public double gasPressure(boolean entering){
         var root=owner();return root==null ? 1e5 : net.createplant.transport.FluidHazards.of((entering ? root.input : root.output).getFluid()).bar()*1e5;
     }
-    public boolean isInlet(){var master=owner();return master!=null && master.inletEnd==portEnd;}
-    public List<BlockPos> ruptureParts(){var result=new ArrayList<BlockPos>();for(var fan:fans)for(int x=-1;x<=1;x++)for(int z=-1;z<=1;z++)for(int y=0;y<4;y++){var p=fan.offset(x,y-3,z);if(level.hasChunkAt(p))result.add(p);}if(result.isEmpty())result.add(worldPosition);input.setFluid(FluidStack.EMPTY);output.setFluid(FluidStack.EMPTY);sprayWater=0;evaporationCarry=0;spraying=false;return result;}
-    @Override public void addBehaviours(List<BlockEntityBehaviour> list) {
-
+    public boolean isInlet() {
+        var state=getBlockState();
+        return owner()!=null && state.getValue(CoolerRadiatorBlock.PORT) && state.getValue(CoolerRadiatorBlock.SECTION)==CoolerRadiatorBlock.Section.TOP;
     }
+    public List<BlockPos> ruptureParts() {
+        var root=owner();
+        if (root!=this) return root==null ? List.of(worldPosition) : root.ruptureParts();
+        var parts=new ArrayList<BlockPos>(36);
+        for (int x=-1;x<=1;x++) for (int z=-1;z<=1;z++) for (int y=0;y<4;y++) {
+            var pos=worldPosition.offset(x,y,z);
+            if (level.hasChunkAt(pos)) parts.add(pos);
+        }
+        input.setFluid(FluidStack.EMPTY);
+        output.setFluid(FluidStack.EMPTY);
+        sprayWater=0;
+        evaporationCarry=0;
+        spraying=false;
+        return parts;
+    }
+    @Override public void addBehaviours(List<BlockEntityBehaviour> behaviours) { }
+
     public RadiatorBlockEntity owner() {
         if (isRemoved() || controller==null || level==null || !level.hasChunkAt(controller)) return null;
-        return level.getBlockEntity(controller) instanceof RadiatorBlockEntity be && !be.isRemoved() ? be : null;
+        if (level.getBlockEntity(controller) instanceof RadiatorBlockEntity root && !root.isRemoved()
+            && root.formed && root.containsPart(worldPosition) && root.getBlockState().is(getBlockState().getBlock())) return root;
+        return null;
+    }
+
+    private boolean containsPart(BlockPos pos) {
+        int y=pos.getY()-worldPosition.getY();
+        return y>=0 && y<=3 && Math.abs(pos.getX()-worldPosition.getX())<=1 && Math.abs(pos.getZ()-worldPosition.getZ())<=1;
+    }
+    private boolean chunksLoaded(BlockPos base) {
+        return level.hasChunkAt(base.offset(-1,0,-1)) && level.hasChunkAt(base.offset(1,0,-1))
+            && level.hasChunkAt(base.offset(-1,0,1)) && level.hasChunkAt(base.offset(1,0,1));
+    }
+    private Block expectedPart(BlockPos base,BlockPos pos) {
+        if (pos.getY()<base.getY()+3) return getBlockState().getBlock();
+        return pos.getX()==base.getX() && pos.getZ()==base.getZ()
+            ? CEProcessBlocks.COOLING_FAN.get() : CEProcessBlocks.COOLING_FAN_SHROUD.get();
     }
     public void partChanged(BlockPos pos) {
-        var master=owner();if(master==null || !level.hasChunkAt(pos)) return;
-        var state=level.getBlockState(pos);
-        if(state.is(CEProcessBlocks.COOLER_RADIATOR.get()) || state.is(CEProcessBlocks.COOLING_FAN.get()) || state.is(CEProcessBlocks.COOLING_FAN_SHROUD.get())) return;
-        if(master.containsPart(pos)) master.clearBank();
+        var root=owner();
+        if (root!=null && root.containsPart(pos) && level.hasChunkAt(pos)
+            && !level.getBlockState(pos).is(root.expectedPart(root.worldPosition,pos))) root.clearCell();
     }
-    private boolean containsPart(BlockPos pos) {
-        for(var fan:fans) if(Math.abs(pos.getX()-fan.getX())<=1 && Math.abs(pos.getZ()-fan.getZ())<=1
-            && pos.getY()<=fan.getY() && pos.getY()>=fan.getY()-3) return true;
-        return false;
+    private boolean cell(BlockPos fan) {
+        if (!level.hasChunkAt(fan) || !level.getBlockState(fan).is(CEProcessBlocks.COOLING_FAN.get())) return false;
+        BlockPos base=fan.below(3);
+        if (!chunksLoaded(base)) return false;
+        for (int x=-1;x<=1;x++) for (int z=-1;z<=1;z++) for (int y=0;y<4;y++) {
+            var pos=base.offset(x,y,z);
+            if (!level.getBlockState(pos).is(expectedPart(base,pos))) return false;
+        }
+        return true;
+    }
+    private boolean canClaim(BlockPos base) {
+        // Adjacent 3×3 footprints may touch, but cannot both occupy the same shroud or tube block.
+        // A saved member's local owner also has priority while validating after a chunk reload.
+        for (var pos:BlockPos.betweenClosed(base.offset(-1,0,-1),base.offset(1,0,1))) {
+            if (!(level.getBlockEntity(pos) instanceof RadiatorBlockEntity part)) return false;
+            var claimant=part.controller;
+            if (claimant==null || claimant.equals(base) || claimant.getY()!=base.getY()
+                || Math.abs(pos.getX()-claimant.getX())>1 || Math.abs(pos.getZ()-claimant.getZ())>1) continue;
+            if (!level.hasChunkAt(claimant)) return false;
+            if (level.getBlockEntity(claimant) instanceof RadiatorBlockEntity other
+                && (other.formed || other.savedClaim && (!chunksLoaded(claimant) || other.cell(claimant.above(3))))) return false;
+        }
+        return true;
     }
     private void releasePart() {
         var state=getBlockState();
         var loose=state.getBlock().defaultBlockState().setValue(CoolerRadiatorBlock.FACING,state.getValue(CoolerRadiatorBlock.FACING));
-        if(controller==null && portEnd==-1 && state==loose) return;
-        controller=null;portEnd=-1;
+        if (controller==null && state==loose) return;
+        controller=null;
+        savedClaim=false;
+        legacyFront=null;
         KineticBlockEntity.switchToBlockState(level,worldPosition,loose);
         level.invalidateCapabilities(worldPosition);
-        setChanged();sendData();
+        if (state.getValue(CoolerRadiatorBlock.PORT)) loose.updateNeighbourShapes(level,worldPosition,Block.UPDATE_ALL);
+        setChanged();
+        sendData();
     }
-    private void clearBank() {
-        var old=fans;
-        fans=List.of();flow=0;fanRpm=0;spraying=false;portEpoch++;
-        for(var fan:old) for(int x=-1;x<=1;x++) for(int z=-1;z<=1;z++) for(int y=1;y<=3;y++) {
-            var at=fan.offset(x,-y,z);
-            if(level.hasChunkAt(at) && level.getBlockEntity(at) instanceof RadiatorBlockEntity part
+    private void clearCell() {
+        formed=false;
+        savedClaim=false;
+        flow=0;
+        fanRpm=0;
+        spraying=false;
+        portEpoch++;
+        for (int x=-1;x<=1;x++) for (int z=-1;z<=1;z++) for (int y=0;y<3;y++) {
+            var pos=worldPosition.offset(x,y,z);
+            if (level.hasChunkAt(pos) && level.getBlockEntity(pos) instanceof RadiatorBlockEntity part
                 && worldPosition.equals(part.controller)) part.releasePart();
         }
-        if(!old.isEmpty() && pipeDirection!=null) {
-            notifyEnd(old.getFirst(),pipeDirection.getOpposite());
-            notifyEnd(old.getLast(),pipeDirection);
-        }
-        setChanged();sendData();
-    }
-    private void notifyEnd(BlockPos fan,Direction end) {
-        for(int y=2;y<=3;y++) {
-            var pos=fan.below(y).relative(end);
-            if(!level.hasChunkAt(pos))continue;
-            level.invalidateCapabilities(pos);
-            var state=level.getBlockState(pos);
-            state.updateNeighbourShapes(level,pos,Block.UPDATE_ALL);
-        }
-    }
-    private boolean holdsStock() {return sprayWater>0 || !input.isEmpty() || !output.isEmpty();}
-    private boolean cell(BlockPos fan) {
-        if (!level.hasChunkAt(fan) || !level.getBlockState(fan).is(CEProcessBlocks.COOLING_FAN.get())) return false;
-        for (int x=-1;x<=1;x++) for (int z=-1;z<=1;z++) for(int y=0;y<=3;y++) {
-            var at=fan.offset(x,y-3,z);if (!level.hasChunkAt(at)) return false;
-            if (!level.getBlockState(at).is(y<3 ? CEProcessBlocks.COOLER_RADIATOR.get() : x==0 && z==0 ? CEProcessBlocks.COOLING_FAN.get() : CEProcessBlocks.COOLING_FAN_SHROUD.get())) return false;
-        }
-        return true;
-    }
-    @Override public void lazyTick() {
-        super.lazyTick();if(level.isClientSide) return;
-        var owner=owner();if(owner!=null && owner!=this && owner.containsPart(worldPosition)) return;
-        BlockPos center=null;
-        for(int x=-1;x<=1 && center==null;x++) for(int z=-1;z<=1 && center==null;z++) for(int y=1;y<=3;y++) {
-            var candidate=worldPosition.offset(x,y,z);if(cell(candidate)) {center=candidate;break;}
-        }
-        if(center==null) {if(!fans.isEmpty())clearBank();releasePart();return;}
-        Direction along=level.getBlockState(center.below(3)).getValue(CoolerRadiatorBlock.FACING);
-        if(cell(center.east(3)) || cell(center.west(3))) along=Direction.WEST;
-        else if(cell(center.north(3)) || cell(center.south(3))) along=Direction.NORTH;
-        for(int n=0;n<7 && cell(center.relative(along.getOpposite(),3));n++) center=center.relative(along.getOpposite(),3);
-        var bank=new ArrayList<BlockPos>();
-        for(int n=0;n<8;n++) {var fan=center.relative(along,n*3);if(!cell(fan)) break;
-            bank.add(fan);}
-        if(bank.isEmpty()) return;
-        BlockPos root=center.below(3);
-        RadiatorBlockEntity occupied=null;
-        for(var fan:bank) if(level.getBlockEntity(fan.below(3)) instanceof RadiatorBlockEntity previous
-                && previous.holdsStock()) {
-            if(occupied!=null && occupied!=previous) return;
-            occupied=previous;root=previous.getBlockPos();
-        }
-        if(!root.equals(worldPosition) && holdsStock()) return;
-        if(level.getBlockEntity(root) instanceof RadiatorBlockEntity master) {
-            boolean bankChanged=!bank.equals(master.fans) || master.pipeDirection!=along;
-            var oldFans=master.fans;var oldDirection=master.pipeDirection;
-            Direction serviceEnd=along.getOpposite();
-            BlockPos serviceDoor=bank.getFirst().below(2).relative(serviceEnd).relative(along.getClockWise());
-            master.pipeDirection=along;
-            if (bankChanged) master.portEpoch++;
-            controller=root;master.controller=root;master.fans=List.copyOf(bank);
-            for(var fan:bank) for(int x=-1;x<=1;x++) for(int z=-1;z<=1;z++) for(int y=0;y<3;y++) {
-                var at=fan.offset(x,y-3,z);if(!(level.getBlockEntity(at) instanceof RadiatorBlockEntity part)) continue;
-                boolean moved=!root.equals(part.controller);part.controller=root;
-                var state=part.getBlockState();boolean first=fan.equals(bank.getFirst()) && x==-along.getStepX() && z==-along.getStepZ() && y<=1;
-                boolean last=fan.equals(bank.getLast()) && x==along.getStepX() && z==along.getStepZ() && y<=1;
-                part.portEnd=first ? 0 : last ? 1 : -1;
-                boolean door=at.equals(serviceDoor);
-                boolean window=y==1 && (along.getAxis()==Direction.Axis.Z ? x!=0 && z==0 : z!=0 && x==0);
-                var panel=window ? CoolerRadiatorBlock.Panel.WINDOW : CoolerRadiatorBlock.Panel.NONE;
-                if(door) panel=state.getValue(CoolerRadiatorBlock.PANEL)==CoolerRadiatorBlock.Panel.OPEN && state.getValue(CoolerRadiatorBlock.FACING)==serviceEnd
-                    ? CoolerRadiatorBlock.Panel.OPEN : CoolerRadiatorBlock.Panel.CLOSED;
-                var next=state.setValue(CoolerRadiatorBlock.PORT,first || last).setValue(CoolerRadiatorBlock.SECTION,CoolerRadiatorBlock.Section.values()[y+1]).setValue(CoolerRadiatorBlock.FACING,first || door ? serviceEnd : along).setValue(CoolerRadiatorBlock.DRIVE,x==0 && z==0).setValue(CoolerRadiatorBlock.OUTLET,y==0).setValue(CoolerRadiatorBlock.PANEL,panel);
-                if(next!=state) KineticBlockEntity.switchToBlockState(level,at,next);
-                if(moved || next!=state || bankChanged) {part.setChanged();level.invalidateCapabilities(at);part.sendData();}
-            }
-            if(bankChanged) {
-                for(var fan:bank) for(int x=-1;x<=1;x++) for(int z=-1;z<=1;z++) {
-                    if(x==0 && z==0)continue;
-                    var at=fan.offset(x,0,z);var state=level.getBlockState(at);
-                    var around=CoolingFanShroudBlock.around(state,-x,-z);
-                    if(around!=state)level.setBlock(at,around,Block.UPDATE_CLIENTS);
-                }
-                if(!oldFans.isEmpty() && oldDirection!=null) {
-                    master.notifyEnd(oldFans.getFirst(),oldDirection.getOpposite());
-                    master.notifyEnd(oldFans.getLast(),oldDirection);
-                }
-                master.notifyEnd(bank.getFirst(),along.getOpposite());
-                master.notifyEnd(bank.getLast(),along);
-                master.sendData();
-            }
-        }
+        setChanged();
+        sendData();
     }
 
-    public int fanCount() { return level!=null && level.isClientSide ? displayedCells : fans.size(); }
+    @Override public void lazyTick() {
+        super.lazyTick();
+        if (level.isClientSide) return;
+        var root=owner();
+        if (root!=null) {
+            if (root!=this || !chunksLoaded(worldPosition)) return;
+            if (!cell(worldPosition.above(3))) clearCell();
+            return;
+        }
+        for (int x=-1;x<=1;x++) for (int z=-1;z<=1;z++) for (int y=1;y<=3;y++) {
+            var fan=worldPosition.offset(x,y,z);
+            if (cell(fan) && canClaim(fan.below(3)) && level.getBlockEntity(fan.below(3)) instanceof RadiatorBlockEntity master) {
+                master.formCell();
+                return;
+            }
+        }
+        // A saved part may be on the loaded side of a chunk boundary. Keep its link until the other half loads.
+        if (controller==null || level.hasChunkAt(controller) && chunksLoaded(controller)) releasePart();
+    }
+
+    private void formCell() {
+        var front=legacyFront!=null ? legacyFront : getBlockState().getValue(CoolerRadiatorBlock.FACING);
+        legacyFront=null;
+        formed=true;
+        savedClaim=true;
+        portEpoch++;
+        List<BlockPos> connections=new ArrayList<>(3);
+        for (int x=-1;x<=1;x++) for (int z=-1;z<=1;z++) {
+            for (int y=0;y<3;y++) {
+                var pos=worldPosition.offset(x,y,z);
+                if (!(level.getBlockEntity(pos) instanceof RadiatorBlockEntity part)) continue;
+                var state=part.getBlockState();
+                boolean frontFace=x==front.getStepX() && z==front.getStepZ();
+                boolean outlet=y==0 && x==-front.getStepX() && z==-front.getStepZ();
+                boolean port=frontFace && (y==0 || y==2) || outlet;
+                part.controller=worldPosition;
+                var next=state.setValue(CoolerRadiatorBlock.SECTION,CoolerRadiatorBlock.Section.values()[y+1])
+                    .setValue(CoolerRadiatorBlock.FACING,outlet ? front.getOpposite() : front)
+                    .setValue(CoolerRadiatorBlock.DRIVE,x==0 && z==0)
+                    .setValue(CoolerRadiatorBlock.CELL_X,x+1).setValue(CoolerRadiatorBlock.CELL_Z,z+1)
+                    .setValue(CoolerRadiatorBlock.PORT,port).setValue(CoolerRadiatorBlock.OUTLET,outlet);
+                if (next!=state) KineticBlockEntity.switchToBlockState(level,pos,next);
+                level.invalidateCapabilities(pos);
+                if (port || state.getValue(CoolerRadiatorBlock.PORT)) connections.add(pos);
+                part.setChanged();
+                part.sendData();
+            }
+            if (x!=0 || z!=0) {
+                var pos=worldPosition.offset(x,3,z);
+                var state=level.getBlockState(pos);
+                var around=CoolingFanShroudBlock.around(state,-x,-z);
+                if (state!=around) level.setBlock(pos,around,Block.UPDATE_CLIENTS);
+            }
+        }
+        for (var pos:connections) level.getBlockState(pos).updateNeighbourShapes(level,pos,Block.UPDATE_ALL);
+    }
+
+    public int fanCount() { return formed ? 1 : 0; }
     public int actualFlow() { return flow; }
     public float fanRpm() { return fanRpm; }
     public int sprayWaterAmount() { return sprayWater; }
@@ -196,20 +226,17 @@ public class RadiatorBlockEntity extends KineticBlockEntity {
     public boolean spraying() { return spraying; }
 
     @Override public void tick() {
-        super.tick();if(level.isClientSide || ++clock%5!=0 || owner()!=this)return;
+        super.tick();if(level.isClientSide || ++clock%5!=0 || owner()!=this || !chunksLoaded(worldPosition))return;
         int previousFlow=flow;float previousRpm=fanRpm;boolean wasSpraying=spraying;
         fanRpm=0;flow=0;
-        for(var pos:fans)if(level.hasChunkAt(pos) && level.getBlockEntity(pos) instanceof CoolingFanBlockEntity fan)fanRpm+=Math.abs(fan.getSpeed());
+        if (level.getBlockEntity(worldPosition.above(3)) instanceof CoolingFanBlockEntity fan) fanRpm=Math.abs(fan.getSpeed());
         spraying=fanRpm>0 && sprayWater>0;
         try{
-            if(fans.isEmpty() || clock%40==0 && fans.stream().anyMatch(f->!cell(f))){
-                clearBank();controller=null;ProductionMonitor.limitedBy(this, "structure");return;
-            }
             var fluid=input.getFluid();
             if(fluid.isEmpty()) { coolingCredit=0;ProductionMonitor.limitedBy(this,"feed");return; }
             double season=SeasonalThermal.cooling(level);
             int maxRpm=com.simibubi.create.infrastructure.config.AllConfigs.server().kinetics.maxRotationSpeed.get();
-            int maximum=Math.max(1,(int)(100d*fans.size()*maxRpm/64*season));
+            int maximum=Math.max(1,(int)(100d*maxRpm/64*season));
             ProductionMonitor.plan(this,maximum*4d,0,0);
             if(fanRpm<=0){coolingCredit=0;ProductionMonitor.limitedBy(this,"speed");return;}
             if(sprayWater<=0){coolingCredit=0;ProductionMonitor.limitedBy(this,"water");return;}
@@ -244,40 +271,48 @@ public class RadiatorBlockEntity extends KineticBlockEntity {
         }
     }
     public IFluidHandler port(Direction side) {
-        var master=owner();if(master==null) return null;
-        if (master.pipeDirection==null || master.fanCount()==0) return null;
-        int end=portEnd;
-        Direction outward=getBlockState().getValue(CoolerRadiatorBlock.FACING);
-        if (side!=null && (end<0 || !getBlockState().getValue(CoolerRadiatorBlock.PORT) || side!=outward)) return null;
-        int epoch=master.portEpoch;
-        boolean makeup=side!=null && getBlockState().getValue(CoolerRadiatorBlock.SECTION)==CoolerRadiatorBlock.Section.BOTTOM;
+        var root=owner();
+        if (root==null) return null;
+        var state=getBlockState();
+        if (side!=null && (!state.getValue(CoolerRadiatorBlock.PORT) || side!=state.getValue(CoolerRadiatorBlock.FACING))) return null;
+        boolean outlet=side!=null && state.getValue(CoolerRadiatorBlock.OUTLET);
+        boolean makeup=side!=null && !outlet && state.getValue(CoolerRadiatorBlock.SECTION)==CoolerRadiatorBlock.Section.BOTTOM;
+        boolean inlet=side!=null && !outlet && !makeup;
+        int epoch=root.portEpoch;
         return new IFluidHandler() {
-            private boolean live() {return owner()==master && master.fanCount()>0 && master.portEpoch==epoch && (side==null || portEnd==end && getBlockState().getValue(CoolerRadiatorBlock.PORT) && getBlockState().getValue(CoolerRadiatorBlock.FACING)==outward);}
-            @Override public int getTanks(){return makeup ? 1 : 2;}
-            @Override public FluidStack getFluidInTank(int i){if(makeup)return i==0 && live() && master.sprayWater>0 ? new FluidStack(Fluids.WATER,master.sprayWater) : FluidStack.EMPTY;return i<0 || i>1 || !live() ? FluidStack.EMPTY : (i==0 ? master.input : master.output).getFluid().copy();}
-            @Override public int getTankCapacity(int i){if(makeup)return i==0 ? SUMP_CAPACITY : 0;return i<0 || i>1 ? 0 : (i==0 ? master.input : master.output).getCapacity();}
-            private boolean accepts(){return side!=null && live() && (master.inletEnd==end || master.input.isEmpty() && master.output.isEmpty() || master.inletEnd<0);}
-            @Override public boolean isFluidValid(int i,FluidStack s){return i==0 && !s.isEmpty() && (makeup ? live() && FluidState.liquidWater(s) && !TwoPhase.is(s) : accepts());}
-            @Override public int fill(FluidStack s,FluidAction a){
-                if(!isFluidValid(0,s)) return 0;
-                if(makeup) {
-                    int n=Math.min(SUMP_CAPACITY-master.sprayWater,s.getAmount());
-                    if(n>0 && a.execute()) {master.sprayWater+=n;master.setChanged();}
-                    return n;
-                }
-                int n=master.input.fill(s,a);
-                if(n>0 && a.execute() && master.inletEnd!=end) {master.inletEnd=end;master.setChanged();}
-                return n;
+            private boolean live() { return root.portEpoch==epoch && owner()==root && getBlockState()==state; }
+            @Override public int getTanks() { return makeup ? 1 : 2; }
+            @Override public FluidStack getFluidInTank(int i) {
+                if (!live()) return FluidStack.EMPTY;
+                if (makeup) return i==0 && root.sprayWater>0 ? new FluidStack(Fluids.WATER,root.sprayWater) : FluidStack.EMPTY;
+                if (i==0 && !outlet) return root.input.getFluid().copy();
+                if (i==1 && !inlet) return root.output.getFluid().copy();
+                return FluidStack.EMPTY;
             }
-            @Override public FluidStack drain(int n,FluidAction a){return !makeup && side!=null && live() && master.inletEnd>=0 && end!=master.inletEnd ? master.output.drain(n,a) : FluidStack.EMPTY;}
-            @Override public FluidStack drain(FluidStack s,FluidAction a){return !makeup && side!=null && live() && master.inletEnd>=0 && end!=master.inletEnd ? master.output.drain(s,a) : FluidStack.EMPTY;}
+            @Override public int getTankCapacity(int i) {
+                if (makeup) return i==0 ? SUMP_CAPACITY : 0;
+                if (i==0 && !outlet) return root.input.getCapacity();
+                return i==1 && !inlet ? root.output.getCapacity() : 0;
+            }
+            @Override public boolean isFluidValid(int i,FluidStack s) {
+                return i==0 && live() && !s.isEmpty() && (inlet || makeup && FluidState.liquidWater(s) && !TwoPhase.is(s));
+            }
+            @Override public int fill(FluidStack s,FluidAction a) {
+                if (!isFluidValid(0,s)) return 0;
+                if (inlet) return root.input.fill(s,a);
+                int amount=Math.min(SUMP_CAPACITY-root.sprayWater,s.getAmount());
+                if (amount>0 && a.execute()) { root.sprayWater+=amount; root.setChanged(); }
+                return amount;
+            }
+            @Override public FluidStack drain(int n,FluidAction a) { return outlet && live() ? root.output.drain(n,a) : FluidStack.EMPTY; }
+            @Override public FluidStack drain(FluidStack s,FluidAction a) { return outlet && live() ? root.output.drain(s,a) : FluidStack.EMPTY; }
         };
     }
     public static void registerCapabilities(RegisterCapabilitiesEvent event) {
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK,CEProcessBlocks.COOLER_RADIATOR_DRIVE.get(),(be,side)->{
             var port=be.port(side);
-            return side!=null && be.getBlockState().getValue(CoolerRadiatorBlock.SECTION)==CoolerRadiatorBlock.Section.BOTTOM
-                ? port : net.createplant.mixture.GasMixturePort.both(port,be.owner());
+            if (port==null || side==null || !be.getBlockState().getValue(CoolerRadiatorBlock.OUTLET)) return port;
+            return net.createplant.mixture.GasMixturePort.withLegacyOutlet(port,be.owner());
         });
     }
     @Override public boolean addToGoggleTooltip(List<Component> lines,boolean shift) {
@@ -289,20 +324,36 @@ public class RadiatorBlockEntity extends KineticBlockEntity {
     }
     @Override protected void write(CompoundTag tag,HolderLookup.Provider lookup,boolean packet) {
         super.write(tag,lookup,packet);if(controller!=null)tag.putLong("Controller",controller.asLong());
-        tag.putInt("InletEnd",inletEnd);tag.putInt("PortEnd",portEnd);
-        if(pipeDirection!=null) tag.putString("PipeDirection",pipeDirection.getName());
+        if (!packet && legacyFront!=null) {
+            tag.putString("PipeDirection",legacyFront.getName());
+            tag.putInt("InletEnd",1);
+        } else tag.putBoolean("IndependentCell",true);
         tag.put("In",input.writeToNBT(lookup,new CompoundTag()));tag.put("Out",output.writeToNBT(lookup,new CompoundTag()));
-        tag.putInt("FanCells",fans.size());tag.putInt("Flow",flow);
+        tag.putInt("FanCells",!packet && savedClaim ? 1 : fanCount());tag.putInt("Flow",flow);
         tag.putInt("SprayWater",sprayWater);
         if(packet) {tag.putFloat("FanRpm",fanRpm);tag.putBoolean("Spraying",spraying);}
         else tag.putDouble("EvaporationCarry",evaporationCarry);
     }
     @Override protected void read(CompoundTag tag,HolderLookup.Provider lookup,boolean packet) {
-        super.read(tag,lookup,packet);if(!packet){portEpoch++;if(level!=null)for(var fan:fans)for(int x=-1;x<=1;x++)for(int z=-1;z<=1;z++)for(int y=0;y<3;y++)level.invalidateCapabilities(fan.offset(x,y-3,z));}controller=tag.contains("Controller") ? BlockPos.of(tag.getLong("Controller")) : null;
-        pipeDirection=Direction.byName(tag.getString("PipeDirection"));portEnd=tag.contains("PortEnd") ? tag.getInt("PortEnd") : -1;
-        inletEnd=tag.contains("InletEnd") ? tag.getInt("InletEnd") : -1;
+        super.read(tag,lookup,packet);
+        if (!packet) {
+            portEpoch++;
+            if (formed && level!=null && chunksLoaded(worldPosition))
+                for (int x=-1;x<=1;x++) for (int z=-1;z<=1;z++) for (int y=0;y<3;y++)
+                    level.invalidateCapabilities(worldPosition.offset(x,y,z));
+        }
+        controller=tag.contains("Controller") ? BlockPos.of(tag.getLong("Controller")) : null;
+        formed=packet && tag.getInt("FanCells")>0;
+        savedClaim=!packet && tag.getBoolean("IndependentCell") && tag.getInt("FanCells")>0 && worldPosition.equals(controller);
+        flow=tag.getInt("Flow");
+        // The old bank stored every buffer on one of the cell centres. Keep the stock there
+        // and preserve its previously selected feed direction as the new local front.
+        legacyFront=null;
+        if (!packet && !tag.getBoolean("IndependentCell") && worldPosition.equals(controller)) {
+            var along=Direction.byName(tag.getString("PipeDirection"));
+            legacyFront=along==null ? null : tag.getInt("InletEnd")==1 ? along : along.getOpposite();
+        }
         input.readFromNBT(lookup,tag.getCompound("In"));output.readFromNBT(lookup,tag.getCompound("Out"));
-        displayedCells=Math.clamp(tag.getInt("FanCells"),0,8);flow=tag.getInt("Flow");
         sprayWater=Math.clamp(tag.getInt("SprayWater"),0,SUMP_CAPACITY);spraying=packet && tag.getBoolean("Spraying");
         if(!packet) {
             double carry=tag.getDouble("EvaporationCarry");

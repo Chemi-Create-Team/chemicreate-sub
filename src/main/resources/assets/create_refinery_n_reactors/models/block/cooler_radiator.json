@@ -4,8 +4,8 @@
   "ambientocclusion": false,
   "textures": {
     "particle": "create_refinery_n_reactors:block/chemical/radiator_fins",
-    "fin": "create_refinery_n_reactors:block/fin_fan/wet_fin_panel",
-    "side": "create_refinery_n_reactors:block/fin_fan/wet_side_panel",
+    "fin": "create_refinery_n_reactors:block/fin_fan/radiator_fin_panel",
+    "side": "create_refinery_n_reactors:block/fin_fan/radiator_side_panel",
     "end": "create_refinery_n_reactors:block/fin_fan/radiator_end_panel",
     "grille": "create_refinery_n_reactors:block/chemical/radiator_grille",
     "base": "create_refinery_n_reactors:block/chemical/radiator_top"

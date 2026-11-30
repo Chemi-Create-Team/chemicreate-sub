@@ -20,17 +20,14 @@ public class CoolingFanShroudBlock extends Block {
     public static final EnumProperty<Part> PART = EnumProperty.create("part",Part.class);
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
     private static final VoxelShape LOOSE = box(0,0,0,16,2,16);
-    private static final VoxelShape[][][] SHAPES = new VoxelShape[2][4][4];
+    private static final VoxelShape[][] SHAPES = new VoxelShape[2][4];
     static {
-        for (int corner = 0; corner <= 1; corner++) {
-            for (Direction facing : Direction.Plane.HORIZONTAL) {
-                VoxelShape roof = roofShape(corner == 1, facing);
-                for (int skirts = 0; skirts < 4; skirts++) {
-                    VoxelShape shape = roof;
-                    if ((skirts & 1) != 0) shape = Shapes.or(shape, rotated(new double[]{0,0,0,16,9,3}, facing));
-                    if ((skirts & 2) != 0) shape = Shapes.or(shape, rotated(new double[]{0,0,0,3,9,16}, facing));
-                    SHAPES[corner][facing.get2DDataValue()][skirts] = shape;
-                }
+        for (Direction facing : Direction.Plane.HORIZONTAL) {
+            for (int corner = 0; corner <= 1; corner++) {
+                VoxelShape shape = Shapes.or(roofShape(corner == 1, facing), rotated(new double[]{0,0,0,16,9,3}, facing));
+                if (corner == 1) shape = Shapes.or(shape, rotated(new double[]{0,0,0,3,9,16}, facing));
+                else shape = Shapes.or(shape, rotated(new double[]{7.1,11.6,5,8.9,13.6,16}, facing));
+                SHAPES[corner][facing.get2DDataValue()] = shape;
             }
         }
     }
@@ -57,22 +54,7 @@ public class CoolingFanShroudBlock extends Block {
     @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block,BlockState> builder) { builder.add(PART,FACING); }
     @Override protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         if (state.getValue(PART) == Part.NONE) return LOOSE;
-        Direction facing = state.getValue(FACING);
-        Direction edge = facing.getOpposite();
-        int skirts = joinsRoof(level.getBlockState(pos.relative(edge)), edge.getOpposite()) ? 0 : 1;
-        if (state.getValue(PART) == Part.CORNER) {
-            Direction cornerEdge = edge.getCounterClockWise();
-            if (!joinsRoof(level.getBlockState(pos.relative(cornerEdge)), cornerEdge.getOpposite())) skirts |= 2;
-        }
-        return SHAPES[state.getValue(PART) == Part.CORNER ? 1 : 0][facing.get2DDataValue()][skirts];
-    }
-    private boolean joinsRoof(BlockState neighbour, Direction edge) {
-        if (!neighbour.is(this) || neighbour.getValue(PART) == Part.NONE) return false;
-        Direction first = neighbour.getValue(FACING).getOpposite();
-        return first == edge || neighbour.getValue(PART) == Part.CORNER && first.getCounterClockWise() == edge;
-    }
-    @Override protected boolean skipRendering(BlockState state, BlockState adjacent, Direction face) {
-        return joinsRoof(state, face) && joinsRoof(adjacent, face.getOpposite()) || super.skipRendering(state, adjacent, face);
+        return SHAPES[state.getValue(PART) == Part.CORNER ? 1 : 0][state.getValue(FACING).get2DDataValue()];
     }
     @Override public BlockState getStateForPlacement(BlockPlaceContext context) {
         BlockPos pos=context.getClickedPos();

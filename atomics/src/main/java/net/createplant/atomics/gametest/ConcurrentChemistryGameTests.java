@@ -123,7 +123,7 @@ public class ConcurrentChemistryGameTests {
                     level.setBlock(
                             fan.offset(x, y - 3, z),
                             y < 3
-                                    ? CEProcessBlocks.COOLER_RADIATOR.get().defaultBlockState()
+                                    ? CEProcessBlocks.COOLER_RADIATOR.get().defaultBlockState().setValue(net.createplant.block.CoolerRadiatorBlock.FACING,Direction.NORTH)
                                     : x == 0 && z == 0
                                             ? CEProcessBlocks.COOLING_FAN.get().defaultBlockState()
                                             : CEProcessBlocks.COOLING_FAN_SHROUD
@@ -139,13 +139,13 @@ public class ConcurrentChemistryGameTests {
                 new Link(
                         () -> ReactionTowerGameTests.port(n0),
                         () ->
-                                ((RadiatorBlockEntity) level.getBlockEntity(fan.below(2).north()))
+                                ((RadiatorBlockEntity) level.getBlockEntity(fan.below().north()))
                                         .port(Direction.NORTH),
                         f.apply("cold_nitric_oxide_mixture")));
         links.add(
                 new Link(
                         () ->
-                                ((RadiatorBlockEntity) level.getBlockEntity(fan.below(2).south()))
+                                ((RadiatorBlockEntity) level.getBlockEntity(fan.below(3).south()))
                                         .port(Direction.SOUTH),
                         () -> DistillationGameTests.inlet(column, 2),
                         f.apply("cold_nitric_oxide_mixture")));

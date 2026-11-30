@@ -1,0 +1,6 @@
+{
+  "parent": "create_refinery_n_reactors:block/cooler_radiator",
+  "textures": {
+    "grille": "create_refinery_n_reactors:block/fin_fan/open_spray_grate"
+  }
+}

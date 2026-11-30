@@ -163,7 +163,7 @@ def packed_core(directory, prefix, material, solid, box, save_model):
 
     # Octagonal copper headers run across the 24 individual welded connections.
     # The dark collars on the existing process ports meet these vertical necks.
-    def collector(y,z,entry):
+    def collector(y,z,port_y,port_z):
         r=1.4
         outer=[(-r,-r*corner),(-r,r*corner),(-r*corner,r),(r*corner,r),
                (r,r*corner),(r,-r*corner),(r*corner,-r),(-r*corner,-r)]
@@ -171,11 +171,11 @@ def packed_core(directory, prefix, material, solid, box, save_model):
             coils.append(face_yz(-13.8,29.8,y+dy1,z+dz1,y+dy2,z+dz2,'tube',0,16))
         for x in (-13.9,28.8):
             coils.append(solid((x,y-1.25,z-1.25),(x+1.1,y+1.25,z+1.25),'fitting'))
-        coils.append(solid((7,min(y,8),z-.92),(9,max(y,8),z+.92),'tube'))
-        z1,z2=sorted((z, -16 if entry else 32))
-        coils.append(solid((6.8,6.8,z1),(9.2,9.2,z2),'tube'))
-    collector(-2.35,HEADER_Z[0],True)
-    collector(21.65,HEADER_Z[1],False)
+        coils.append(solid((7,min(y,port_y),z-.92),(9,max(y,port_y),z+.92),'tube'))
+        z1,z2=sorted((z,port_z))
+        coils.append(solid((6.8,port_y-1.2,z1),(9.2,port_y+1.2,z2),'tube'))
+    collector(-2.35,HEADER_Z[0],-8,-16)
+    collector(21.65,HEADER_Z[1],24,32)
 
     # Galvanized combs break up the long runs, as on a removable coil bank.
     for x in (-14.48, 30.16):
@@ -214,4 +214,35 @@ def packed_core(directory, prefix, material, solid, box, save_model):
     save_model('sump_riser',sump)
     save_model('process_bundle',coils)
     save_model('spray_header',overhead)
+    # Open tower: the high process port feeds drilled laterals. Water falls through
+    # the clear central space, collects at the floor and leaves via the rear pickup.
+    open_sump, open_riser, open_shower = [], [], []
+    for x in (-12,26):
+        for z in (-11,25):
+            open_sump.append(solid((x,4.5,z),(x+1.4,16,z+1.4),'steel'))
+            open_riser.append(solid((x,0,z),(x+1.4,16,z+1.4),'steel'))
+            open_shower.append(solid((x,0,z),(x+1.4,8.7,z+1.4),'steel'))
+    for x in (-12,26):
+        open_shower.append(solid((x,7.5,-11),(x+1.4,8.75,26.4),'steel'))
+    for z in (-11,25):
+        open_shower.append(solid((-12,8.75,z),(27.4,9.75,z+1.4),'steel'))
+    # Two open grating walkways follow the side walls, leaving a view of the shallow basin.
+    for x in (-13,24):
+        for a in (x,x+3.4):
+            open_sump.append(solid((a,6.7,-13),(a+.55,7.2,29),'steel'))
+        for z in range(-13,30,2):
+            open_sump.append(solid((x,7.2,z),(x+4,7.55,z+.75),'steel'))
+    open_sump.extend([solid((6.5,6.5,-16),(9.5,9.5,-12.7),'pipe'),
+                      solid((6.75,4.75,-14.7),(9.25,7.3,-12.7),'pipe')])
+    # Manifold runs the width of the cell. Keep all drops and laterals away from the shaft.
+    open_shower.append(solid((-10.15,6.95,27),(26.15,9.05,29.2),'pipe'))
+    open_shower.append(solid((6.85,6.85,28),(9.15,9.15,32),'tube'))
+    for x in (-9,1,15,25):
+        open_shower.append(solid((x-.72,7.65,-10.5),(x+.72,8.9,28),'pipe'))
+        for z in (-9,1,15,25):
+            open_shower.append(solid((x-.85,6.95,z-.85),(x+.85,7.65,z+.85),'fitting'))
+            open_shower.append(solid((x-.45,6.7,z-.45),(x+.45,6.95,z+.45),'dark'))
+    save_model('open_sump',open_sump)
+    save_model('open_riser',open_riser)
+    save_model('open_shower',open_shower)
     save_model('drop',[solid((-.18,-.58,-.18),(.18,.08,.18),'drop')])

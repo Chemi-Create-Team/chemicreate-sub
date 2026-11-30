@@ -191,15 +191,17 @@ def simple_units():
 
     scene = ponder.Structure(11, 7)
     radiator(scene, 5, 4)
-    # The lower end nozzle serves the sump. The process stream uses the ports one block above it.
+    # The front accepts hot feed on tier three and makeup water on tier one. Cooled product leaves the rear on tier one.
     for px, sides in ((5, ('west', 'south')), (4, ('east', 'west'))):
         scene.block(px, 2, 2, 'create:fluid_pipe', waterlogged='false',
                     **{side: str(side in sides).lower() for side in ponder.DIRECTIONS})
     motor_pump(scene, 3, 2, 2, 'east')
     scene.block(2, 2, 2, 'create:fluid_tank', bottom='true', top='true', shape='window')
-    motor_pump(scene, 5, 3, 2, 'south');motor_pump(scene, 5, 3, 6, 'south', drive_forward=True)
-    for z in (1, 7): scene.block(5, 3, z, 'create:fluid_tank', bottom='true', top='true', shape='window')
-    units['cooling'] = (scene, (5, 3, 3), (5, 3, 2), (5, 3, 6))
+    motor_pump(scene, 5, 4, 2, 'south')
+    motor_pump(scene, 5, 2, 6, 'south', drive_forward=True)
+    for y, z in ((4, 1), (2, 7)):
+        scene.block(5, y, z, 'create:fluid_tank', bottom='true', top='true', shape='window')
+    units['cooling'] = (scene, (5, 4, 3), (5, 4, 2), (5, 2, 6))
 
     scene = ponder.Structure(7, 6)
     compressor(scene, 2, 2, 3)

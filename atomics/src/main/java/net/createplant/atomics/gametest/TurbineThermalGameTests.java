@@ -168,12 +168,12 @@ public final class TurbineThermalGameTests {
     public static void ultraHighPressureMainDrainsRadiatorAtStationFlow(GameTestHelper h){
         var level=h.getLevel();var base=h.absolutePos(BlockPos.ZERO);var fan=base.offset(5,5,2);
         for(int x=-1;x<=1;x++)for(int z=-1;z<=1;z++)for(int y=0;y<4;y++)
-            level.setBlock(fan.offset(x,y-3,z),y<3 ? CEProcessBlocks.COOLER_RADIATOR.get().defaultBlockState()
+            level.setBlock(fan.offset(x,y-3,z),y<3 ? CEProcessBlocks.COOLER_RADIATOR.get().defaultBlockState().setValue(net.createplant.block.CoolerRadiatorBlock.FACING,Direction.NORTH)
                 : x==0 && z==0 ? CEProcessBlocks.COOLING_FAN.get().defaultBlockState() : CEProcessBlocks.COOLING_FAN_SHROUD.get().defaultBlockState(),3);
         var radiator=(RadiatorBlockEntity)level.getBlockEntity(fan.below(3));radiator.lazyTick();
         level.setBlock(fan.below(4),AllBlocks.CREATIVE_MOTOR.getDefaultState().setValue(BlockStateProperties.FACING,Direction.UP),3);
         ((com.simibubi.create.content.kinetics.motor.CreativeMotorBlockEntity)level.getBlockEntity(fan.below(4))).generatedSpeed.setValue(128);
-        var outletPort=fan.below(2).south();var pipe=outletPort.south();var pump=pipe.south();var tankPos=pump.south(2);
+        var outletPort=fan.below(3).south();var pipe=outletPort.south();var pump=pipe.south();var tankPos=pump.south(2);
         level.setBlock(pipe,CETransport.STAINLESS_PIPE.get().defaultBlockState(),3);
         level.setBlock(pump,AllBlocks.MECHANICAL_PUMP.getDefaultState().setValue(BlockStateProperties.FACING,Direction.SOUTH),3);
         level.setBlock(pump.south(),CETransport.STAINLESS_PIPE.get().defaultBlockState(),3);
@@ -189,7 +189,7 @@ public final class TurbineThermalGameTests {
         makeup.fill(new FluidStack(Fluids.WATER,16000),EXECUTE);
         var charge=reactorSteam(16000);
         h.runAfterDelay(20,()->{
-            var inlet=((RadiatorBlockEntity)level.getBlockEntity(fan.below(2).north())).port(Direction.NORTH);
+            var inlet=((RadiatorBlockEntity)level.getBlockEntity(fan.below().north())).port(Direction.NORTH);
             h.assertTrue(inlet!=null && inlet.fill(charge,EXECUTE)==charge.getAmount(),"The formed condenser accepts its throughput-test charge");
         });
         h.runAfterDelay(60,()->{

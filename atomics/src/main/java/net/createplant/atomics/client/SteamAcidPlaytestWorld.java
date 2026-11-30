@@ -22,6 +22,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import net.createplant.CreatePlant;
+import net.createplant.block.CoolerRadiatorBlock;
+import net.createplant.block.CoolingFanShroudBlock;
 import net.createplant.block.ElectrodeHeadBlock;
 import net.createplant.block.ElectrolysisCellBlock;
 import net.createplant.block.ElectrolysisControllerBlock;
@@ -216,8 +218,9 @@ public final class SteamAcidPlaytestWorld {
         for (var at : List.of(SULFUR_ABSORBER, CHLORINE_ABSORBER, NITRIC_ABSORBER)) AbsorptionTowerGameTests.tower(level, at, 4, true);
         nitricReactor = ReactionTowerGameTests.tower(level, NITRIC_REACTOR, 3, CEItems.OXIDATION_CATALYST.toStack());
         for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) for (int y = 0; y < 4; y++)
-            put(level, FAN.offset(x,y-3,z), (y < 3 ? CEProcessBlocks.COOLER_RADIATOR.get()
-                : x == 0 && z == 0 ? CEProcessBlocks.COOLING_FAN.get() : CEProcessBlocks.COOLING_FAN_SHROUD.get()).defaultBlockState());
+            put(level, FAN.offset(x,y-3,z), y < 3 ? CEProcessBlocks.COOLER_RADIATOR.get().defaultBlockState().setValue(CoolerRadiatorBlock.FACING, Direction.NORTH)
+                : x == 0 && z == 0 ? CEProcessBlocks.COOLING_FAN.get().defaultBlockState()
+                : CoolingFanShroudBlock.around(CEProcessBlocks.COOLING_FAN_SHROUD.get().defaultBlockState(), -x, -z));
         motor(level, FAN.below(4), Direction.UP, 64);
         column = DistillationGameTests.build(level, COLUMN, 2, 2);
 
@@ -326,11 +329,11 @@ public final class SteamAcidPlaytestWorld {
 
     private static void nitric(ServerLevel level, long ticks) {
         var reaction = ReactionTowerGameTests.port(nitricReactor);
-        if (nitricStep == 0 && move(reaction, port(level, FAN.below(2).north(), Direction.NORTH), net.createplant.thermal.FluidForm.HOT_NITRIC_OXIDE_MIXTURE, 750)) {
+        if (nitricStep == 0 && move(reaction, port(level, FAN.below().north(), Direction.NORTH), net.createplant.thermal.FluidForm.HOT_NITRIC_OXIDE_MIXTURE, 750)) {
             RESULTS.put("ammonia_oxidation_tick", ticks);
             nitricStep = 1;
         }
-        if (nitricStep == 1 && move(port(level, FAN.below(2).south(), Direction.SOUTH), DistillationGameTests.inlet(column, 1),
+        if (nitricStep == 1 && move(port(level, FAN.below(3).south(), Direction.SOUTH), DistillationGameTests.inlet(column, 1),
             CEProcessFluids.COLD_NITRIC_OXIDE_MIXTURE.get(), 750)) {
             RESULTS.put("nitric_mixture_cooling_tick", ticks);
             nitricStep = 2;

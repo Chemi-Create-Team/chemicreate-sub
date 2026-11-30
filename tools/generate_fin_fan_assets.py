@@ -30,7 +30,6 @@ BLADE = dict(dark=(92, 87, 83), base=(128, 122, 117), hi=(158, 152, 146))
 THROAT = (19, 18, 13)
 FLAT = (THROAT, SLATE['line'], IRON['line'])
 FAN_RADIUS = 17.5
-PITCH = 22.5
 SIDES = ('north', 'south', 'east', 'west', 'up', 'down')
 
 
@@ -285,24 +284,6 @@ def radiators():
         'drop': F + 'spray_drop',
     }
 
-    def sight_glass(image):
-        # A one-pixel metal bezel and a recessed 4 x 4 clear pane. The surrounding pixels are the original panel.
-        half = image.width // 2
-        for y in range(half-3, half+3):
-            for x in range(half-3, half+3):
-                if half-2 <= x < half+2 and half-2 <= y < half+2:
-                    color = (0, 0, 0, 0)
-                elif x == half-3 or y == half-3:
-                    color = (79, 90, 90, 255)
-                else:
-                    color = (155, 173, 171, 255)
-                image.putpixel((x, y), color)
-        return image
-
-    for panel in ('fin_panel', 'side_panel'):
-        with Image.open(P / f'radiator_{panel}.png') as original:
-            sight_glass(original.convert('RGBA')).save(P / f'wet_{panel}.png')
-
     def metal(name, colors):
         def pixel(x, y):
             band = y % 8
@@ -350,8 +331,8 @@ def radiators():
     from wet_radiator_core import packed_core
     packed_core(P, F, material, solid, box, save_model)
 
-    # A loose casing retains the original finned-panel icon and small viewing aperture.
-    loose_material = {'particle': C+'radiator_fins', 'fin': F+'wet_fin_panel', 'side': F+'wet_side_panel',
+    # A loose casing retains the original finned-panel icon.
+    loose_material = {'particle': C+'radiator_fins', 'fin': F+'radiator_fin_panel', 'side': F+'radiator_side_panel',
                       'end': F+'radiator_end_panel', 'grille': C+'radiator_grille', 'base': C+'radiator_top'}
     loose = []
     for normal,back,mat,f,t in (
@@ -363,39 +344,74 @@ def radiators():
         loose.append(skin)
     loose.append(box((0,0,0),(16,16,16),{'up':'grille','down':'base'},('up','down')))
     write(A / 'models/block/cooler_radiator.json', model(loose_material,loose,render_type='minecraft:cutout',ambientocclusion=False))
-    pieces = wet_tower_shell.blockstates(NS)
+    # An otherwise identical loose open casing shows the blue basin through its top grating.
+    def basin_grille(x,y):
+        if min(x,y,15-x,15-y)<1:
+            return IRON['rim']
+        if x in (2,7,12):
+            return (100,113,115) if y%5==0 else (70,82,86)
+        if x in (3,8,13):
+            return (44,53,56)
+        if y in (4,5):
+            return (105,137,138) if y==4 else (53,76,81)
+        return (49,79,90) if (x+2*y)%7==0 else (31,51,62)
+    save_texture(draw('open_spray_grate',(16,16),basin_grille,1),P/'open_spray_grate.png')
+    write(A/'models/block/open_cooling_radiator.json',{'parent':NS+'block/cooler_radiator',
+          'textures':{'grille':F+'open_spray_grate'}})
+    pieces = wet_tower_shell.skins(NS)
     for drive, name in (('true','formed_drive'),('false','sump_floor')):
         pieces.append({'when':{'section':'bottom','drive':drive},'apply':{'model':NS+'block/cooler_radiator/'+name}})
-    for section, name in (('bottom','water_port'),('middle','central_port')):
-        for facing, y in (('south',0),('west',90),('north',180),('east',270)):
-            pieces.append({'when':{'section':section,'port':'true','facing':facing},
+    for section, outlet, name in (('top','false','central_port'), ('bottom','true','central_port'), ('bottom','false','water_port')):
+        for facing,y in (('south',0),('west',90),('north',180),('east',270)):
+            pieces.append({'when':{'section':section,'port':'true','outlet':outlet,'facing':facing},
                            'apply':{'model':NS+'block/cooler_radiator/'+name, **({'y':y} if y else {})}})
-    for facing, angle in (('south',0),('west',90),('north',180),('east',270)):
-        for tier, part in (('bottom','sump_riser'), ('middle','process_bundle'), ('top','spray_header')):
-            pieces.append({'when':{'section':tier,'drive':'true','facing':facing},
-                           'apply':{'model':NS+'block/cooler_radiator/'+part, **({'y':angle} if angle else {})}})
-    write(A / 'blockstates/cooler_radiator.json', {'multipart':pieces})
+    for block,tiers in (
+        ('cooler_radiator',('sump_riser','process_bundle','spray_header')),
+        ('open_cooling_radiator',('open_sump','open_riser','open_shower')),
+    ):
+        parts=pieces.copy()
+        for facing,angle in (('south',0),('west',90),('north',180),('east',270)):
+            parts.append({'when':{'section':'none','facing':facing},'apply':{'model':NS+'block/'+block, **({'y':angle} if angle else {})}})
+            for tier,part in zip(('bottom','middle','top'),tiers):
+                parts.append({'when':{'section':tier,'drive':'true','facing':facing},
+                              'apply':{'model':NS+'block/cooler_radiator/'+part, **({'y':angle} if angle else {})}})
+        write(A / ('blockstates/'+block+'.json'), {'multipart':parts})
+    write(A / 'models/item/open_cooling_radiator.json', {'parent':NS+'block/open_cooling_radiator'})
 
 
-def blade_element(f, t, along_x, rotation):
-    long_side, end = ('blade', [0, 6, 13, 7]), ('blade', [0, 6, 7, 7])
-    sides = {'north': long_side, 'south': long_side, 'east': end, 'west': end} if along_x else \
-        {'north': end, 'south': end, 'east': long_side, 'west': long_side}
-    element = box(f, t, {'up': ('blade', [0, 0, 13, 7]), 'down': ('lining', [0, 0, 13, 7]), **sides})
-    if not along_x:
-        element['faces']['up']['rotation'] = element['faces']['down']['rotation'] = 90
-    element['rotation'] = rotation
-    return element
+def blades():
+    """One swept, stepped sheet-metal vane copied eight times around the same axle."""
+    pieces = []
+    # Chordwise offsets give the vanes pitch. Swept tips leave clear openings between vanes.
+    strips = ((-.95,.95,3.6,9.5,7.25),(-2.55,-1.15,7.3,14.6,7.90),
+              (-1.15,.15,6.4,16,7.55),(.15,1.45,7,16.85,7.20),(1.45,2.75,8.1,16.5,6.85),
+              (2.75,3.75,10.7,15.9,6.50))
+    for index in range(8):
+        for left,right,root,tip,height in strips:
+            xl,zl,xh,zh = left,root,right,tip
+            # The underlying cube is cardinal. Its only element rotation is the optional 45°.
+            for _ in range(index//2):
+                xl,zl,xh,zh = -zh,xl,-zl,xh
+            faces = {side:('blade',[0,5,13,6]) for side in SIDES}
+            faces.update(up=('blade',[2,1,15,5]),down=('lining',[2,1,15,5]))
+            piece = box((8+xl,height,8+zl),(8+xh,height+.48,8+zh),faces)
+            if index%2:
+                piece['rotation']={'axis':'y','angle':-45,'origin':[8,7.5,8]}
+            pieces.append(piece)
+    return pieces
 
 
-def blades(pitched=True):
-    """Four wide paddle blades, each pitched about its own length; the renderer draws them twice 45 degrees apart."""
-    elements = []
-    for f, t, axis, sign in (((12, 7, 4.5), (25, 8, 11.5), 'x', 1), ((-9, 7, 4.5), (4, 8, 11.5), 'x', -1),
-                             ((4.5, 7, 12), (11.5, 8, 25), 'z', 1), ((4.5, 7, -9), (11.5, 8, 4), 'z', -1)):
-        rotation = {'angle': sign * PITCH, 'axis': axis, 'origin': [8, 7.5, 8]} if pitched else {'angle': 45, 'axis': 'y', 'origin': [8, 7.5, 8]}
-        elements.append(blade_element(f, t, axis == 'x', rotation))
-    return elements
+def bearing_support():
+    # Four fixed beams span from the bearing cap to the matching socket on each side shroud.
+    beams = [box((5.35,11.05,5.35),(10.65,13.6,10.65),{s:'cast_iron' for s in SIDES})]
+    for x,z in ((-1,0),(1,0),(0,-1),(0,1)):
+        def beam(start,end,half,y1,y2,material):
+            a=(8+min(start*x,end*x)-abs(z)*half,y1,8+min(start*z,end*z)-abs(x)*half)
+            b=(8+max(start*x,end*x)+abs(z)*half,y2,8+max(start*z,end*z)+abs(x)*half)
+            return box(a,b,{s:material for s in SIDES})
+        beams.append(beam(2.65,8,.54,11.65,13.12,'cast_iron'))
+        beams.append(beam(2.65,8,.9,13.12,13.55,'lining'))
+    return beams
 
 
 def fan():
@@ -411,12 +427,11 @@ def fan():
     write(A / 'models/block/cooling_fan/blades.json', {'textures': {'blade': C + 'fan_blade', 'lining': C + 'stainless', 'particle': C + 'fan_blade'}, 'elements': blades()})
     block = json.loads((A / 'models/block/cooling_fan/block.json').read_text(encoding='utf-8'))
     block['textures']['lining'] = C + 'stainless'
-    block['elements'] = pierced_plate(4,5,0,2,'cast_iron','lining','cast_iron')
+    block['elements'] = pierced_plate(4,5,0,2,'cast_iron','lining','cast_iron') + bearing_support()
     write(A / 'models/block/cooling_fan/block.json', block)
     item = json.loads((A / 'models/item/cooling_fan.json').read_text(encoding='utf-8'))
-    # An item model has no renderer, so its diagonal set is flat.
     item['textures'] = {**rotor_textures, 'blade': C + 'fan_blade'}
-    item['elements'] = block['elements'] + rotor['elements'] + blades() + blades(False)
+    item['elements'] = block['elements'] + rotor['elements'] + blades()
     write(A / 'models/item/cooling_fan.json', item)
 
 
@@ -480,6 +495,10 @@ def shroud():
     side = [north,
             box((0,9,0), (16,11,4), {'up':'deck', 'north':rim_top, 'south':'lining', 'down':'lining'}, ('north','up')),
             box((0,9,4), (16,10,16), {'up':'deck', 'down':('deck_lining',[0,16,16,4])})] + exhaust_rim(False)
+    # The hub half of each bearing support meets the side shroud at its inner edge.
+    side += [box((7.46,11.65,5),(8.54,13.12,16),{s:'wall' for s in SIDES}),
+             box((7.1,13.12,5),(8.9,13.55,16),{s:'lining' for s in SIDES}),
+             box((6.55,11.05,4.8),(9.45,13.9,6.25),{s:'hem' for s in SIDES})]
     corner = [north, west, west_foot,
               box((0,9,0), (16,11,4), {'up':'deck', 'north':rim_top, 'west':('wall',[0,0,4,2]), 'south':'lining', 'down':'lining'},
                   ('north','west','up')),

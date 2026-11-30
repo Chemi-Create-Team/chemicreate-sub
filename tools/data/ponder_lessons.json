@@ -25,64 +25,64 @@
     "zh_cn": "染料可改色，调整布局前先停转。"
   },
   "guide.module_cooling.title": {
-    "en_us": "1. Building an evaporative radiator",
-    "ja_jp": "1. 蒸発冷却式ラジエーターの組み立て",
-    "zh_cn": "1. 组装蒸发式散热器"
+    "en_us": "1. Building and piping one wet cooling tower",
+    "ja_jp": "1. 水冷式冷却塔を1セル組み立てる",
+    "zh_cn": "1. 组装并连接一台湿式冷却塔"
   },
   "guide.module_cooling.step_1": {
-    "en_us": "Place a fan and eight shrouds on the roof. Connect a vertical Create shaft under the center to drive the fan inside the round exhaust cowl.",
-    "ja_jp": "屋根中央にファン、その周りにシュラウド8個を置きます。底面中央に縦シャフトをつなぐと、円筒形の排気口でファンが回ります。",
-    "zh_cn": "在屋顶中央放置风扇，周围放八个护罩。从底面中央接入竖直传动轴，圆筒形排风罩内的风扇就会转动。"
+    "en_us": "Place one fan and eight shrouds on the roof. Drive the fan with a vertical shaft under the bottom center.",
+    "ja_jp": "屋根中央にファン、その周囲にシュラウド8個を置きます。底面中央の真下から縦シャフトでファンを回します。",
+    "zh_cn": "屋顶中央放风扇，四周放八个护罩。从底面中央正下方接入竖直传动轴，带动风扇。"
   },
   "guide.module_cooling.step_2": {
-    "en_us": "Pump water into the lower end port. Air enters between the black louvers on both long sides and passes through the packed core.",
-    "ja_jp": "下段の端面口から水を補給します。外気は両側の黒いルーバーから入り、内側のコイルと充填材を抜けます。",
-    "zh_cn": "从端面下方的接口补水。空气从两侧的黑色百叶窗进入，穿过内部的盘管和填料。"
+    "en_us": "Pump hot process fluid into the center of the third tier on the front face.",
+    "ja_jp": "正面の下から3段目、中央の口へ冷やしたい流体をポンプで送ります。",
+    "zh_cn": "将待冷却流体泵入正面自下而上第三层的中央接口。"
   },
   "guide.module_cooling.step_0": {
-    "en_us": "Build three 3×3 layers of radiator blocks. The bottom layer holds spray water.",
-    "ja_jp": "ラジエーターを3×3で3段積みます。下段は散水用の水槽です。",
-    "zh_cn": "将散热器搭成三层，每层 3×3。底层用来储存喷淋水。"
+    "en_us": "Stack three 3×3 layers of the same radiator block. The closed type contains copper coils. The open type has a spray chamber.",
+    "ja_jp": "同じ種類の筐体を3×3で3段積みます。密閉式の内部には銅管コイルがあり、開放式は中が空いた散水室です。",
+    "zh_cn": "用同一种散热器方块叠三层，每层 3×3。闭式塔内是铜管盘管，开式塔内是空旷的喷淋室。"
   },
   "guide.module_cooling_expansion.step_0": {
-    "en_us": "Extend the bank in 3-block increments, keeping its width and height. Each bay adds a copper coil pack and one round exhaust cowl.",
-    "ja_jp": "幅と高さをそろえて3ブロックずつ増設します。区画ごとに銅管の束と屋上の円筒形排気口が1組ずつ並びます。",
-    "zh_cn": "保持宽度和高度不变，每次加长三格。每个单元各增加一组铜盘管和一个圆筒形排风罩。"
+    "en_us": "Each 3×3 tower has its own fan, process buffers and spray sump. Adjacent towers work independently, including mixed open and closed types.",
+    "ja_jp": "3×3の塔ごとにファン・工程流体・水槽が独立しています。密閉式と開放式を隣に置いても、それぞれの塔を個別に駆動します。",
+    "zh_cn": "每个 3×3 单元有自己的风扇、工艺流体缓冲罐和喷淋水池。并排放置的开式塔与闭式塔也分别驱动。"
   },
   "guide.module_cooling_expansion.step_1": {
-    "en_us": "Each new cell needs a fan and eight shrouds. Drive each fan from below with a vertical shaft under its own 3×3 center. Up to eight cells form one bank.",
-    "ja_jp": "増設する区画ごとにファン1基とシュラウド8個を置き、その3×3の底面中央に下から縦シャフトをつなぎます。最大8区画をまとめられます。",
-    "zh_cn": "每个新增单元都需要一个风扇和八个护罩。在各自 3×3 底面的正中央从下方接入竖直传动轴。最多可连成八个单元。"
+    "en_us": "Split the hot feed at this tee. Run each branch to one front inlet on tier three.",
+    "ja_jp": "工程流体の配管をここでT字に分岐し、それぞれの塔の正面3段目につなぎます。",
+    "zh_cn": "在这个三通处分流，将两支管分别接到两台塔正面第三层的入口。"
   },
   "guide.module_cooling_expansion.step_2": {
-    "en_us": "Supply the lower reservoir and drive the fans in each cell. Use goggles to check the shared spray water and throughput.",
-    "ja_jp": "下部水槽に給水し、各区画のファンを駆動します。ゴーグルで水槽の残量と処理流量を確認できます。",
-    "zh_cn": "为底部水槽补水并驱动各单元风扇。用护目镜查看共用储水量和处理流量。"
+    "en_us": "Give spray water its own tee and connect both front bottom inlets. Each fan uses the water stored in its own tower.",
+    "ja_jp": "補給水は別のT字管で分け、それぞれの正面最下段へ送ります。散水には各塔の水槽を使います。",
+    "zh_cn": "用另一组三通给两个正面底部接口补水，每台塔从自己的水池取水喷淋。"
   },
   "guide.module_cooling_expansion.title": {
-    "en_us": "2. Radiator: add fan cells",
-    "ja_jp": "2. ラジエーター：ファン区画の増設",
-    "zh_cn": "2. 散热器：增加风扇单元"
+    "en_us": "2. Plumbing two cells in parallel",
+    "ja_jp": "2. 2セルを並列に配管する",
+    "zh_cn": "2. 并联两台冷却单元"
   },
   "guide.module_cooling_integration.step_0": {
-    "en_us": "Feed hot process fluid into a middle end port and collect it cooled at the opposite end.",
-    "ja_jp": "中段の端面口に高温の工程流体を送り、反対端の同じ高さから冷却後の流体を取り出します。",
-    "zh_cn": "将热工艺流体送入中层端面口，从另一端相同高度取出冷却后的流体。"
+    "en_us": "For a second cooling pass, feed a hot stream into the first tower. Drive both fans from below.",
+    "ja_jp": "二段冷却では、まず1基目の正面3段目へ高温の流体を送ります。両方のファンに下から動力を供給します。",
+    "zh_cn": "要分两级冷却，先将高温流体送入第一台塔正面第三层。两台风扇都从下方接入动力。"
   },
   "guide.module_cooling_integration.step_1": {
-    "en_us": "Pipe clean liquid water into either end port one block lower. This supplies the separate spray circuit.",
-    "ja_jp": "その1ブロック下の端面口に水の配管をつなぎます。どちらの端からでも散水回路に補給できます。",
-    "zh_cn": "在任一端低一格的接口接上清水管，为独立的喷淋回路补水。"
+    "en_us": "Pipe the first rear bottom outlet up two blocks. The pump feeds that same stream into the second front inlet on tier three.",
+    "ja_jp": "1基目の背面最下段から配管を2段持ち上げ、2基目の正面3段目へポンプで送ります。",
+    "zh_cn": "从第一台背面底层出口接管，上升两格，再用泵将这股流体送入第二台正面第三层。"
   },
   "guide.module_cooling_integration.step_2": {
-    "en_us": "Some spray water evaporates on the coil and carries heat away. The remaining water drains through the fill into the shallow basin. Goggles show the water level.",
-    "ja_jp": "散水の一部が銅管の表面で蒸発して熱を奪います。残りは充填材を伝って下部の浅い水槽へ戻ります。水量はゴーグルで確認できます。",
-    "zh_cn": "一部分喷淋水在铜管表面蒸发带走热量，其余沿填料流回底部的浅集水槽。用护目镜查看存水量。"
+    "en_us": "Branch a separate water line to both front bottom ports. Each cell evaporates its own supply as it removes heat.",
+    "ja_jp": "補給水の配管は分岐させ、両方の正面最下段に接続します。冷却に応じて各セルで水を消費します。",
+    "zh_cn": "将独立补水管分流，接入两台塔的正面底部接口。各单元按各自的散热量消耗水。"
   },
   "guide.module_cooling_integration.title": {
-    "en_us": "3. Process and spray-water connections",
-    "ja_jp": "3. 工程流体と散水の配管",
-    "zh_cn": "3. 工艺流体与喷淋水配管"
+    "en_us": "3. Cooling a stream in two stages",
+    "ja_jp": "3. 直列配管で二段冷却する",
+    "zh_cn": "3. 串联管道进行两级冷却"
   },
   "guide.open_tank.title": {
     "en_us": "Building an open cylinder tank",
@@ -2495,9 +2495,9 @@
     "zh_cn": "在反应塔塔板上放入氧化催化剂。把氨和氧送入最底层侧面，从最底层回收高温混合物。\n%s → %s"
   },
   "guide.manufacturing_nitric_fertilizer.step_2": {
-    "en_us": "Supply water at the lower port. Feed the hot mixture into the port above and pump the cooled stream to the separation tower from the opposite end.",
-    "ja_jp": "下段の給水口に水を供給し、その上の口へ高温混合物を送ります。冷却後、反対側の口から分留塔へ送ります。",
-    "zh_cn": "从下层口补水，从上方接口送入高温混合物。将另一端流出的冷却产物泵入分馏塔。"
+    "en_us": "Supply water at the front bottom port and hot mixture at the third tier on the same face. Pump the cooled stream from the rear bottom outlet to the separation tower.",
+    "ja_jp": "正面最下段に水、正面の下から3段目に高温混合物を送ります。背面最下段の出口から冷却後の流体を分留塔へ送ります。",
+    "zh_cn": "正面底层补水，正面自下而上第三层接入高温混合物。从背面底层出口将冷却产物泵入分馏塔。"
   },
   "guide.manufacturing_nitric_fertilizer.step_3": {
     "en_us": "Build a 2×2, two-layer tower. Take nitric oxide from the upper north port and water from the lower one.\n%s → %s",
@@ -2635,9 +2635,9 @@
     "zh_cn": "向反应塔装入裂化催化剂，从底层侧面送入热石脑油和水，从底层回收热烯烃混合物。\n%s → %s"
   },
   "guide.manufacturing_petrochemical_feedstocks.step_5": {
-    "en_us": "Connect the spray-water supply to the lower port. Cool the mixture and pump it from the opposite middle port to the tower.",
-    "ja_jp": "下段の給水口から散水用の水を補います。混合物を冷やし、反対側の中段の口から分留塔へ送ります。",
-    "zh_cn": "由下层接口补充喷淋水。冷却混合物，从另一端的中层接口泵入分馏塔。"
+    "en_us": "Pump hot mixture into the third tier on the front and spray water into the bottom port below. Feed the cooled stream from the rear bottom outlet to the separation tower.",
+    "ja_jp": "正面の下から3段目に高温混合物を送り、同じ面の最下段から散水用の水を補います。背面最下段の出口から冷却後の流体を分留塔へ送ります。",
+    "zh_cn": "从正面第三层送入高温混合物，正面底层补充喷淋水。由背面底层出口将冷却产物送入分馏塔。"
   },
   "guide.manufacturing_petrochemical_feedstocks.step_6": {
     "en_us": "Separate the cooled mixture in a 2×2, two-layer tower. Send ethylene and propylene to the next chapter.\n%s → %s",
@@ -2805,9 +2805,9 @@
     "zh_cn": "冷媒制造1　制造防冻液"
   },
   "guide.manufacturing_refrigeration.step_1": {
-    "en_us": "Feed steam through the middle port and supply spray water below it. The spray evaporates on the tubes, removing heat and condensing the steam inside.\n%s → %s",
-    "ja_jp": "中段の口に蒸気、その下の給水口に散水用の水を送ります。管の外の散水が蒸発して熱を奪い、管内の蒸気が水になります。\n%s → %s",
-    "zh_cn": "从中层接口送入蒸汽，从下方接口补充喷淋水。管外的水蒸发吸热，使管内蒸汽冷凝成水。\n%s → %s"
+    "en_us": "Feed steam at the third tier on the front and spray water at the bottom on that same face. Draw the condensate from the rear bottom outlet.\n%s → %s",
+    "ja_jp": "正面の下から3段目に蒸気、同じ面の最下段に散水用の水を送ります。管内で凝縮した水は背面の最下段から取り出します。\n%s → %s",
+    "zh_cn": "从正面第三层送入蒸汽，正面底层补充喷淋水。从背面的底层出口收集管内形成的冷凝水。\n%s → %s"
   },
   "guide.manufacturing_refrigeration.step_2": {
     "en_us": "In the exchanger, liquid ammonia becomes gas while the other stream is cooled. The two streams stay separate.\n%s → %s",
@@ -5335,18 +5335,23 @@
     "zh_cn": "断开信号会打开百叶窗并恢复冷却。用护目镜查看运行状态与流量。"
   },
   "guide.module_cooling.step_3": {
-    "en_us": "Right-click the end maintenance hatch with an empty hand. Look through the opening to see the copper return bends. Right-click again to close it.",
-    "ja_jp": "妻面の点検ハッチを素手で右クリックします。奥に銅管の折り返しが並んでいます。もう一度右クリックすると閉じます。",
-    "zh_cn": "空手右键端面的检修门，打开后可看到成排的铜管回弯。再次右键即可关门。"
+    "en_us": "Pump liquid water into the bottom port on the same face. This supplies the spray sump of this cell.",
+    "ja_jp": "同じ正面の最下段に別のパイプで水を送ります。このセルの水槽から散水し、蒸発した分を補給します。",
+    "zh_cn": "用另一条管线向同一正面底层的接口供水，补充本单元喷淋水池蒸发的水。"
   },
   "guide.module_cooling.step_4": {
-    "en_us": "In this cutaway, closely spaced copper tubes double back through the core. Their ends join the headers. The dark honeycomb below is the fill.",
-    "ja_jp": "断面を見ると、密に重ねた銅管が何度も折り返し、端で太いヘッダー管につながっています。下部の暗い蜂の巣状の部分が充填材です。",
-    "zh_cn": "在剖面中可以看到紧密排列、反复折返的铜管，管端接入粗集管。下方深色的蜂窝状结构是填料。"
+    "en_us": "On the opposite face, take cooled fluid from the bottom center. Connect this outlet to a pump and your next machine.",
+    "ja_jp": "反対側に回ると、最下段中央に冷却後の出口があります。ここからポンプとパイプで次の設備へ送ります。",
+    "zh_cn": "转到背面，可从最底层中央取出冷却后的流体。用泵和管道将其送往下游设备。"
   },
-  "guide.module_cooling.step_5": {
-    "en_us": "Branch pipes shower the coil from above. Before the air reaches the exhaust fan, corrugated drift eliminators catch entrained water droplets.",
-    "ja_jp": "分岐した散水管がコイルに上から水をかけます。ファンの手前に敷き詰めた波板状の水切り板が、空気に混じった水滴を捕らえます。",
-    "zh_cn": "分支喷淋管从上方向盘管洒水。气流到达排风扇之前，要经过密铺的波形收水器，携带的水滴会被截留。"
+  "guide.module_cooling_expansion.step_3": {
+    "en_us": "Merge the two rear bottom outlets to collect both streams. More flow can pass at once, with one cooling pass per branch.",
+    "ja_jp": "背面最下段の出口を合流させて回収します。各分岐を流れる流体は1回ずつ冷やされ、2基で同時に処理できます。",
+    "zh_cn": "将两台塔背面的底层出口汇流。两条支路同时处理，每股流体分别冷却一次。"
+  },
+  "guide.module_cooling_integration.step_3": {
+    "en_us": "Collect the second-stage product at the rear bottom outlet. A second pass removes more heat while the stream is above the ambient limit.",
+    "ja_jp": "2基目の背面最下段から回収します。1基目を出た流体がまだ常温より高ければ、2基目でさらに冷やせます。",
+    "zh_cn": "从第二台背面底部取出产物。若第一级出口仍高于常温，第二级可继续冷却。"
   }
 }

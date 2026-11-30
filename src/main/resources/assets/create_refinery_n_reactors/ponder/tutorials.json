@@ -58,11 +58,12 @@
   },
   {
     "id": "module_cooling",
-    "size": 15,
+    "size": 11,
     "height": 8,
-    "scale": 0.55,
+    "scale": 0.65,
     "components": [
       "cooler_radiator",
+      "open_cooling_radiator",
       "cooling_fan",
       "cooling_fan_shroud",
       "create:fluid_tank",
@@ -72,40 +73,98 @@
       {
         "key": "step_0",
         "target": [
+          5,
           4,
-          3,
-          4
+          5
         ],
         "reveal": [
+          4,
           3,
-          3,
-          3,
+          4,
+          6,
           5,
-          5,
-          5
+          6
         ]
       },
       {
         "key": "step_1",
         "target": [
-          4,
+          5,
           2,
-          4
+          5
         ],
+        "speed": 64,
         "reveal": [
           0,
           1,
           0,
-          14,
+          10,
           7,
-          14
-        ],
-        "speed": 64
+          10
+        ]
       },
       {
         "key": "step_2",
         "target": [
-          4,
+          5,
+          5,
+          4
+        ]
+      },
+      {
+        "key": "step_3",
+        "target": [
+          5,
+          3,
+          4
+        ]
+      },
+      {
+        "key": "step_4",
+        "target": [
+          5,
+          3,
+          6
+        ]
+      }
+    ],
+    "formed": "step_1"
+  },
+  {
+    "id": "module_cooling_expansion",
+    "size": 17,
+    "height": 8,
+    "scale": 0.52,
+    "components": [
+      "cooler_radiator",
+      "open_cooling_radiator",
+      "cooling_fan",
+      "cooling_fan_shroud",
+      "create:fluid_tank",
+      "stainless_steel_pipe"
+    ],
+    "steps": [
+      {
+        "key": "step_0",
+        "target": [
+          5,
+          6,
+          6
+        ],
+        "speed": 64
+      },
+      {
+        "key": "step_1",
+        "target": [
+          8,
+          5,
+          3
+        ]
+      },
+      {
+        "key": "step_2",
+        "target": [
+          8,
           3,
           3
         ]
@@ -113,158 +172,59 @@
       {
         "key": "step_3",
         "target": [
+          8,
           3,
-          4,
-          3
+          9
         ]
-      },
+      }
+    ]
+  },
+  {
+    "id": "module_cooling_integration",
+    "size": 17,
+    "height": 8,
+    "scale": 0.52,
+    "components": [
+      "cooler_radiator",
+      "open_cooling_radiator",
+      "cooling_fan",
+      "cooling_fan_shroud",
+      "create:fluid_tank",
+      "stainless_steel_pipe"
+    ],
+    "steps": [
       {
-        "key": "step_4",
+        "key": "step_0",
         "target": [
-          4,
-          4,
-          4
-        ]
-      },
-      {
-        "key": "step_5",
-        "target": [
-          4,
+          6,
           5,
           4
         ],
         "speed": 64
-      }
-    ],
-    "formed": "step_1"
-  },
-  {
-    "id": "module_cooling_expansion",
-    "size": 15,
-    "height": 8,
-    "scale": 0.55,
-    "components": [
-      "cooler_radiator",
-      "cooling_fan",
-      "cooling_fan_shroud",
-      "create:fluid_tank",
-      "stainless_steel_pipe"
-    ],
-    "steps": [
+      },
       {
-        "key": "step_0",
+        "key": "step_1",
         "target": [
-          4,
           6,
-          4
-        ],
-        "reveal": [
-          0,
-          1,
-          0,
-          14,
-          7,
-          14
-        ]
-      },
-      {
-        "key": "step_1",
-        "target": [
           4,
-          2,
-          10
-        ],
-        "reveal": [
-          0,
-          1,
-          0,
-          14,
-          7,
-          14
-        ],
-        "speed": 64
-      },
-      {
-        "key": "step_2",
-        "target": [
-          4,
-          3,
-          3
-        ],
-        "reveal": [
-          0,
-          1,
-          0,
-          14,
-          7,
-          14
-        ],
-        "speed": 64
-      }
-    ],
-    "formed": "step_1"
-  },
-  {
-    "id": "module_cooling_integration",
-    "size": 15,
-    "height": 8,
-    "scale": 0.55,
-    "components": [
-      "cooler_radiator",
-      "cooling_fan",
-      "cooling_fan_shroud",
-      "create:fluid_tank",
-      "stainless_steel_pipe"
-    ],
-    "steps": [
-      {
-        "key": "step_0",
-        "target": [
-          4,
-          4,
-          3
-        ],
-        "reveal": [
-          0,
-          1,
-          0,
-          14,
-          7,
-          14
-        ]
-      },
-      {
-        "key": "step_1",
-        "target": [
-          4,
-          3,
-          3
-        ],
-        "reveal": [
-          0,
-          1,
-          0,
-          14,
-          7,
-          14
+          8
         ]
       },
       {
         "key": "step_2",
         "target": [
+          6,
           3,
-          4,
-          4
-        ],
-        "reveal": [
-          0,
-          1,
-          0,
-          14,
-          7,
-          14
-        ],
-        "speed": 64
+          11
+        ]
+      },
+      {
+        "key": "step_3",
+        "target": [
+          6,
+          3,
+          13
+        ]
       }
     ]
   },
@@ -3750,7 +3710,7 @@
         "key": "step_4",
         "target": [
           5,
-          3,
+          4,
           3
         ],
         "process": {
@@ -3761,17 +3721,17 @@
           "height": 7,
           "machine": [
             5,
-            3,
+            4,
             3
           ],
           "input": [
             5,
-            3,
+            4,
             2
           ],
           "output": [
             5,
-            3,
+            2,
             6
           ]
         }
@@ -3856,7 +3816,7 @@
         "key": "step_2",
         "target": [
           5,
-          3,
+          4,
           3
         ],
         "process": {
@@ -3867,17 +3827,17 @@
           "height": 7,
           "machine": [
             5,
-            3,
+            4,
             3
           ],
           "input": [
             5,
-            3,
+            4,
             2
           ],
           "output": [
             5,
-            3,
+            2,
             6
           ]
         }
@@ -4758,7 +4718,7 @@
         "key": "step_5",
         "target": [
           5,
-          3,
+          4,
           3
         ],
         "item": "create_refinery_n_reactors:cooled_olefins_bucket",
@@ -4770,17 +4730,17 @@
           "height": 7,
           "machine": [
             5,
-            3,
+            4,
             3
           ],
           "input": [
             5,
-            3,
+            4,
             2
           ],
           "output": [
             5,
-            3,
+            2,
             6
           ]
         }
@@ -5426,7 +5386,7 @@
         "key": "step_3",
         "target": [
           5,
-          3,
+          4,
           3
         ],
         "item": "create_refinery_n_reactors:cooled_hydrotreater_effluent_bucket",
@@ -5438,17 +5398,17 @@
           "height": 7,
           "machine": [
             5,
-            3,
+            4,
             3
           ],
           "input": [
             5,
-            3,
+            4,
             2
           ],
           "output": [
             5,
-            3,
+            2,
             6
           ]
         }
@@ -5517,7 +5477,7 @@
         "key": "step_6",
         "target": [
           5,
-          3,
+          4,
           3
         ],
         "item": "create_refinery_n_reactors:cooled_hydrocracker_effluent_bucket",
@@ -5529,17 +5489,17 @@
           "height": 7,
           "machine": [
             5,
-            3,
+            4,
             3
           ],
           "input": [
             5,
-            3,
+            4,
             2
           ],
           "output": [
             5,
-            3,
+            2,
             6
           ]
         }
@@ -5702,7 +5662,7 @@
         "key": "step_1",
         "target": [
           5,
-          3,
+          4,
           3
         ],
         "item": "create_refinery_n_reactors:ammonia_gas_bucket",
@@ -5714,17 +5674,17 @@
           "height": 7,
           "machine": [
             5,
-            3,
+            4,
             3
           ],
           "input": [
             5,
-            3,
+            4,
             2
           ],
           "output": [
             5,
-            3,
+            2,
             6
           ]
         }
@@ -5764,7 +5724,7 @@
         "key": "step_3",
         "target": [
           5,
-          3,
+          4,
           3
         ],
         "item": "create_refinery_n_reactors:ammonia_gas_bucket",
@@ -5776,17 +5736,17 @@
           "height": 7,
           "machine": [
             5,
-            3,
+            4,
             3
           ],
           "input": [
             5,
-            3,
+            4,
             2
           ],
           "output": [
             5,
-            3,
+            2,
             6
           ]
         }

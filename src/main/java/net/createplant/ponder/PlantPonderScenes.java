@@ -1,6 +1,10 @@
 package net.createplant.ponder;
 
 import net.createplant.thermal.FluidForm;
+import net.createplant.thermal.FluidState;
+import net.createplant.block.entity.RadiatorBlockEntity;
+import net.createplant.registry.CEPetroFluids;
+import com.simibubi.create.content.fluids.tank.FluidTankBlockEntity;
 import com.simibubi.create.foundation.ponder.CreateSceneBuilder;
 import net.createmod.ponder.api.element.ElementLink;
 import net.createmod.ponder.api.element.WorldSectionElement;
@@ -103,29 +107,8 @@ public final class PlantPonderScenes {
                 scene.world().setKineticSpeed(factory, step.speed());
                 scene.world().modifyBlockEntityNBT(factory, net.createplant.block.entity.LiddedVesselBlockEntity.class, tag -> tag.putFloat("InputSpeed", step.speed()));
             }
-            if (tutorial.id().equals("module_cooling")) {
-                switch (step.key()) {
-                    case "step_2" -> showRadiatorWater(scene, new BlockPos(4, 3, 4), 1);
-                    case "step_3" -> {
-                        scene.overlay().showControls(util.vector().blockSurface(target, Direction.NORTH),
-                            net.createmod.catnip.math.Pointing.DOWN, 55).rightClick();
-                        scene.idle(12);
-                        scene.world().modifyBlock(target, state -> state.setValue(CoolerRadiatorBlock.PANEL, CoolerRadiatorBlock.Panel.OPEN), false);
-                    }
-                    case "step_4" -> {
-                        scene.world().hideSection(util.select().fromTo(3,3,3,3,5,5)
-                            .add(util.select().fromTo(4,3,3,5,5,3)), Direction.WEST);
-                        scene.idle(20);
-                    }
-                    case "step_5" -> {
-                        scene.world().hideSection(util.select().fromTo(3,6,3,5,6,5), Direction.UP);
-                        scene.idle(20);
-                    }
-                }
-            } else if (step == tutorial.steps().getLast()) {
-                if (tutorial.id().equals("module_cooling_integration")) showRadiatorWater(scene, new BlockPos(4,3,4), 1);
-                if (tutorial.id().equals("module_cooling_expansion")) showRadiatorWater(scene, new BlockPos(4,3,10), 3);
-            }
+            if (tutorial.id().startsWith("module_cooling"))
+                coolingTowerStep(scene, tutorial.id(), step.key());
             if (step.smoke() != null)
                 scene.effects().emitParticles(Vec3.atBottomCenterOf(new BlockPos(step.smoke()[0], step.smoke()[1] + 1, step.smoke()[2])),
                     scene.effects().simpleParticleEmitter(net.minecraft.core.particles.ParticleTypes.CAMPFIRE_COSY_SMOKE, new Vec3(0, .05, 0)), 1, 120);
@@ -146,17 +129,77 @@ public final class PlantPonderScenes {
         scene.markAsFinished();
     }
 
-    static void showRadiatorWater(CreateSceneBuilder scene, BlockPos controller, int cells) {
-        for (int i = 0; i < cells; i++)
-            scene.world().modifyBlockEntity(controller.north(i * 3), net.createplant.block.entity.RadiatorBlockEntity.class, part -> {
-                var registry = part.getLevel().registryAccess();
-                var tag = part.writeClient(new net.minecraft.nbt.CompoundTag(), registry);
-                tag.putLong("Controller", controller.asLong());
-                tag.putInt("FanCells", cells);
-                tag.putInt("SprayWater", 20000);
-                tag.putBoolean("Spraying", true);
-                part.readClient(tag, registry);
-            });
+    private static void coolingTowerStep(CreateSceneBuilder scene, String chapter, String step) {
+        switch (chapter) {
+            case "module_cooling" -> {
+                if (step.equals("step_1")) fillCoolingSupplies(scene, new BlockPos(5, 5, 1), new BlockPos(5, 3, 1));
+                if (step.equals("step_3")) showRadiatorWater(scene, new BlockPos(5, 3, 5));
+                if (step.equals("step_4")) {
+                    showCooledProduct(scene, new BlockPos(5, 3, 9), 1);
+                    scene.rotateCameraY(180);
+                    scene.idle(40);
+                }
+            }
+            case "module_cooling_expansion" -> {
+                if (step.equals("step_0")) fillCoolingSupplies(scene, new BlockPos(8, 5, 1), new BlockPos(8, 3, 1));
+                if (step.equals("step_2")) {
+                    showRadiatorWater(scene, new BlockPos(5, 3, 6));
+                    showRadiatorWater(scene, new BlockPos(11, 3, 6));
+                }
+                if (step.equals("step_3")) {
+                    showCooledProduct(scene, new BlockPos(8, 3, 11), 1);
+                    scene.rotateCameraY(180);
+                    scene.idle(40);
+                }
+            }
+            case "module_cooling_integration" -> {
+                if (step.equals("step_0")) {
+                    fillCoolingSupplies(scene, new BlockPos(6, 5, 1), new BlockPos(2, 3, 1));
+                    showRadiatorWater(scene, new BlockPos(6, 3, 5));
+                }
+                if (step.equals("step_2")) showRadiatorWater(scene, new BlockPos(6, 3, 12));
+                if (step.equals("step_3")) {
+                    showCooledProduct(scene, new BlockPos(6, 3, 16), 2);
+                    scene.rotateCameraY(160);
+                    scene.idle(40);
+                }
+            }
+        }
+    }
+
+    private static FluidStack hotTowerFeed() {
+        var oil = new FluidStack(CEPetroFluids.LUBRICATING_OIL.get(), 4000);
+        return FluidState.with(oil, 12, FluidState.NORMAL_PRESSURE);
+    }
+
+    private static void fillCoolingSupplies(CreateSceneBuilder scene, BlockPos feed, BlockPos water) {
+        scene.world().modifyBlockEntity(feed, FluidTankBlockEntity.class,
+            tank -> tank.getTankInventory().setFluid(hotTowerFeed()));
+        scene.world().modifyBlockEntity(water, FluidTankBlockEntity.class,
+            tank -> tank.getTankInventory().setFluid(new FluidStack(net.minecraft.world.level.material.Fluids.WATER, 4000)));
+    }
+
+    private static void showCooledProduct(CreateSceneBuilder scene, BlockPos output, int passes) {
+        scene.world().modifyBlockEntity(output, FluidTankBlockEntity.class, tank -> {
+            var oil = hotTowerFeed();
+            for (int i = 0; i < passes; i++) {
+                var cooling = RadiatorBlockEntity.cooling(oil, FluidState.kelvin(FluidState.temperature(oil)));
+                FluidState.setTemperature(oil, cooling.level());
+            }
+            tank.getTankInventory().setFluid(oil);
+        });
+    }
+
+    static void showRadiatorWater(CreateSceneBuilder scene, BlockPos controller) {
+        scene.world().modifyBlockEntity(controller, RadiatorBlockEntity.class, part -> {
+            var registry = part.getLevel().registryAccess();
+            var tag = part.writeClient(new net.minecraft.nbt.CompoundTag(), registry);
+            tag.putLong("Controller", controller.asLong());
+            tag.putInt("FanCells", 1);
+            tag.putInt("SprayWater", 20000);
+            tag.putBoolean("Spraying", true);
+            part.readClient(tag, registry);
+        });
     }
 
     private static void toxicGas(CreateSceneBuilder scene, String step, BlockPos target) {

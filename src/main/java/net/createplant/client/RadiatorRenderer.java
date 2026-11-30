@@ -14,6 +14,7 @@ import net.createplant.CreatePlant;
 import net.createplant.block.CoolerRadiatorBlock;
 import net.createplant.block.entity.CoolingFanBlockEntity;
 import net.createplant.block.entity.RadiatorBlockEntity;
+import net.createplant.registry.CEProcessBlocks;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -46,15 +47,15 @@ public final class RadiatorRenderer extends SafeBlockEntityRenderer<RadiatorBloc
         if (section == CoolerRadiatorBlock.Section.NONE) return;
         var level = be.getLevel();
         Direction direction = state.getValue(CoolerRadiatorBlock.FACING);
-        int windowLight = LevelRenderer.getLightColor(level, be.getBlockPos().above().relative(direction.getClockWise(), 2));
-        light = LightTexture.pack(Math.max(LightTexture.block(light), LightTexture.block(windowLight)),
-            Math.max(LightTexture.sky(light), LightTexture.sky(windowLight)));
+        int ambientLight = LevelRenderer.getLightColor(level, be.getBlockPos().above().relative(direction.getClockWise(), 2));
+        light = LightTexture.pack(Math.max(LightTexture.block(light), LightTexture.block(ambientLight)),
+            Math.max(LightTexture.sky(light), LightTexture.sky(ambientLight)));
         var metal = buffers.getBuffer(RenderType.solid());
         KineticBlockEntityRenderer.renderRotatingBuffer(be, CachedBuffers.partial(AllPartialModels.SHAFT, state), pose, metal, light);
         if (section != CoolerRadiatorBlock.Section.BOTTOM) return;
         pose.pushPose();
         pose.translate(.5, 0, .5);
-        pose.mulPose(Axis.YP.rotationDegrees(180 - direction.toYRot()));
+        pose.mulPose(Axis.YP.rotationDegrees(-direction.toYRot()));
         pose.translate(-.5, 0, -.5);
         var master = be.owner();
         if (master != null && master.fanCount() > 0 && master.sprayWaterAmount() > 0) {
@@ -68,14 +69,16 @@ public final class RadiatorRenderer extends SafeBlockEntityRenderer<RadiatorBloc
                 float time = AnimationTickHolder.getRenderTime(level) % 600;
                 var drops = buffers.getBuffer(RenderType.solid());
                 var drop = CachedBuffers.partial(DROP, state);
-                // The jets end where they strike the top row of the copper bank.
+                boolean open = state.is(CEProcessBlocks.OPEN_COOLING_RADIATOR.get());
+                float nozzle = (open ? 38.69f : 39.24f) * PIXEL;
+                float sprayDepth = open ? nozzle - surface : 1.8f * PIXEL;
                 for (int col = 0; col < SPRAY_X.length; col++) {
                     for (int row = 0; row < SPRAY_Z.length; row++) {
-                        float age = (time / 8 + (col * 4 + row) * .38197f) % 1;
+                        float age = (time / (open ? 15 : 8) + (col * 4 + row) * .38197f) % 1;
                         float spread = age * .6f;
                         float x = (SPRAY_X[col] + ((row & 1) == 0 ? spread : -spread)) * PIXEL;
                         float z = (SPRAY_Z[row] + ((col & 1) == 0 ? spread : -spread)) * PIXEL;
-                        float y = (39.24f - 1.8f * age * age) * PIXEL;
+                        float y = nozzle - sprayDepth * age * age;
                         drop.translate(x, y, z).light(light).renderInto(pose, drops);
                     }
                 }

@@ -34,40 +34,67 @@ public class EquipmentPortsGameTests {
         h.assertTrue(be.thermal().flowPerStep()==flow,"Obsolete saved rotation cannot boost passive throughput");h.succeed();
     }
     @GameTest(template="test_fractionation")
-    public static void radiatorHasTwoCentralBidirectionalPortsForEveryFacing(GameTestHelper h) {
+    public static void radiatorHasThreeFixedPortsForEveryFacing(GameTestHelper h) {
         int index=0;
         for(Direction facing:Direction.Plane.HORIZONTAL) {
             var fan=h.absolutePos(new BlockPos(5+index++*7,5,5));var master=cell(h.getLevel(),fan,facing);
-            var a=(RadiatorBlockEntity)h.getLevel().getBlockEntity(fan.below(2).relative(facing));
-            var b=(RadiatorBlockEntity)h.getLevel().getBlockEntity(fan.below(2).relative(facing.getOpposite()));
+            var a=(RadiatorBlockEntity)h.getLevel().getBlockEntity(fan.below().relative(facing));
+            var b=(RadiatorBlockEntity)h.getLevel().getBlockEntity(fan.below(3).relative(facing.getOpposite()));
             ((RadiatorBlockEntity)h.getLevel().getBlockEntity(fan.below(3).relative(facing))).port(facing).fill(new FluidStack(Fluids.WATER,1000),EXECUTE);
             var inlet=a.port(facing);var outlet=b.port(facing.getOpposite());
             h.assertTrue(inlet!=null && outlet!=null && master.port(Direction.UP)==null,"Only central horizontal endpoints accept pipes");
             var fluid=FluidThermal.at(FluidForm.WARM_WATER.stack(100),400);
-            h.assertTrue(inlet.fill(fluid,SIMULATE)==100 && outlet.fill(fluid,SIMULATE)==100,"Simulation cannot select a permanent direction");
+            h.assertTrue(inlet.fill(fluid,SIMULATE)==100 && outlet.fill(fluid,SIMULATE)==0,"Only the fixed feed connection accepts the process fluid");
             inlet.fill(fluid,EXECUTE);h.assertTrue(outlet.fill(fluid,EXECUTE)==0,"Opposing pumps cannot mix raw feed into the output");
             ((CoolingFanBlockEntity)h.getLevel().getBlockEntity(fan)).setSpeed(128);
             for(int tick=0;tick<5;tick++)master.tick();
             h.assertTrue(outlet.drain(100,EXECUTE).getAmount()==100,"Accepted fluid exits the opposite central port");
-            h.assertTrue(outlet.fill(fluid,EXECUTE)==100,"An empty bank can reverse direction");
-            for(int tick=0;tick<5;tick++)master.tick();
-            h.assertTrue(inlet.drain(100,EXECUTE).getAmount()==100,"Reverse flow is also cooled and discharged");
+            h.assertTrue(outlet.fill(fluid,EXECUTE)==0 && inlet.drain(100,EXECUTE).isEmpty(),"An empty cell keeps the same port roles");
+            for (var part:BlockPos.betweenClosed(fan.offset(-1,-3,-1),fan.offset(1,-1,1))) {
+                var body=(RadiatorBlockEntity)h.getLevel().getBlockEntity(part);
+                for (var side:Direction.values()) {
+                    boolean exposed=(part.equals(fan.below().relative(facing)) || part.equals(fan.below(3).relative(facing))) && side==facing
+                        || part.equals(fan.below(3).relative(facing.getOpposite())) && side==facing.getOpposite();
+                    h.assertTrue((body.port(side)!=null)==exposed,"Only three outward faces accept pipes, including after rotation");
+                }
+            }
         }
         h.succeed();
     }
     @GameTest(template="test_fractionation")
-    public static void radiatorExtensionRotatesTheCentralLineWithoutLosingHeldFluid(GameTestHelper h) {
-        var fan=h.absolutePos(new BlockPos(8,5,8));var master=cell(h.getLevel(),fan,Direction.NORTH);
-        var old=((RadiatorBlockEntity)h.getLevel().getBlockEntity(fan.below(2).north())).port(Direction.NORTH);
+    public static void legacyBankKeepsItsStockOnlyOnTheOldController(GameTestHelper h) {
+        var level=h.getLevel();
+        var fan=h.absolutePos(new BlockPos(8,5,8));
+        var master=cell(level,fan,Direction.NORTH);
+        var second=cell(level,fan.east(3),Direction.NORTH);
+        var old=((RadiatorBlockEntity)level.getBlockEntity(fan.below().north())).port(Direction.NORTH);
         old.fill(FluidThermal.at(FluidForm.WARM_WATER.stack(50),400),EXECUTE);
-        cell(h.getLevel(),fan.east(3),Direction.NORTH);master.lazyTick();master=master.owner();
-        h.assertTrue(master.fanCount()==2 && master.port(null).getFluidInTank(0).getAmount()==50,"Lateral extension retains the occupied controller and buffer");
-        h.assertTrue(old.fill(new FluidStack(Fluids.WATER,1),EXECUTE)==0,"Cached old-axis ports retire after expansion");
-        h.assertTrue(((RadiatorBlockEntity)h.getLevel().getBlockEntity(fan.below(2).west())).port(Direction.WEST)!=null,"New west end is exposed");
-        h.assertTrue(((RadiatorBlockEntity)h.getLevel().getBlockEntity(fan.east(3).below(2).east())).port(Direction.EAST)!=null,"New east end is exposed");
-        cell(h.getLevel(),fan.east(6),Direction.NORTH);master.lazyTick();master=master.owner();
-        h.assertTrue(master.fanCount()==3 && master.port(null).getFluidInTank(0).getAmount()==50,"Extending along the new axis adds another cell and retains the held fluid");
-        var saved=master.saveWithoutMetadata(h.getLevel().registryAccess());master.loadWithComponents(saved,h.getLevel().registryAccess());master.lazyTick();
-        h.assertTrue(master.port(null).getFluidInTank(0).getAmount()==50 && ((RadiatorBlockEntity)h.getLevel().getBlockEntity(fan.east(6).below(2).east())).port(Direction.EAST)!=null,"Reload preserves buffers and rebuilds end ports");h.succeed();
+        ((RadiatorBlockEntity)level.getBlockEntity(fan.below(3).north())).port(Direction.NORTH).fill(new FluidStack(Fluids.WATER,200),EXECUTE);
+        ((CoolingFanBlockEntity)level.getBlockEntity(fan)).setSpeed(64);
+        for (int tick=0;tick<5;tick++) master.tick();
+        old.fill(FluidForm.WARM_WATER.stack(75),EXECUTE);
+        int water=master.sprayWaterAmount();
+        var saved=master.saveWithoutMetadata(level.registryAccess());
+        saved.remove("IndependentCell");
+        saved.putInt("FanCells",2);
+        saved.putString("PipeDirection","east");
+        saved.putInt("InletEnd",0);
+        master.loadWithComponents(saved,level.registryAccess());
+        var formerSlave=second.saveWithoutMetadata(level.registryAccess());
+        formerSlave.remove("IndependentCell");
+        formerSlave.putLong("Controller",master.getBlockPos().asLong());
+        formerSlave.putInt("FanCells",0);
+        second.loadWithComponents(formerSlave,level.registryAccess());
+        second.lazyTick();
+        master.lazyTick();
+        h.assertTrue(old.fill(FluidForm.WARM_WATER.stack(1),EXECUTE)==0,"The cached legacy port is retired");
+        var outlet=((RadiatorBlockEntity)level.getBlockEntity(fan.below(3).east())).port(Direction.EAST);
+        h.assertTrue(master.owner()==master && master.fanCount()==1 && master.sprayWaterAmount()==water
+            && master.port(null).getFluidInTank(0).getAmount()==75 && outlet.drain(100,EXECUTE).getAmount()==50,
+            "Split retains process input, cooled output and water at their previous physical owner");
+        h.assertTrue(second.owner()==second && second.fanCount()==1 && second.sprayWaterAmount()==0
+            && second.port(null).getFluidInTank(0).isEmpty() && second.port(null).getFluidInTank(1).isEmpty(),
+            "The old neighbour neither duplicates stock nor retains a cross-cell link");
+        h.succeed();
     }
 }

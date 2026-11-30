@@ -31,42 +31,62 @@ import net.neoforged.neoforge.gametest.*;
 @PrefixGameTestTemplate(false)
 public class RadiatorTemperatureGameTests {
     public static RadiatorBlockEntity cell(GameTestHelper h,BlockPos fan){
-        for(int x=-1;x<=1;x++)for(int z=-1;z<=1;z++)for(int y=0;y<4;y++)h.setBlock(fan.offset(x,y-3,z),y<3 ? CEProcessBlocks.COOLER_RADIATOR.get().defaultBlockState() : x==0 && z==0 ? CEProcessBlocks.COOLING_FAN.get().defaultBlockState() : CEProcessBlocks.COOLING_FAN_SHROUD.get().defaultBlockState());
-        var be=(RadiatorBlockEntity)h.getBlockEntity(fan.below(3));be.lazyTick();return be.owner();
+        return cell(h,fan,CEProcessBlocks.COOLER_RADIATOR.get());
+    }
+    private static RadiatorBlockEntity cell(GameTestHelper h,BlockPos fan,Block body) {
+        for(int x=-1;x<=1;x++) for(int z=-1;z<=1;z++) for(int y=0;y<4;y++)
+            h.setBlock(fan.offset(x,y-3,z),y<3 ? body.defaultBlockState().setValue(CoolerRadiatorBlock.FACING,Direction.NORTH)
+                : x==0 && z==0 ? CEProcessBlocks.COOLING_FAN.get().defaultBlockState() : CEProcessBlocks.COOLING_FAN_SHROUD.get().defaultBlockState());
+        var centre=(RadiatorBlockEntity)h.getBlockEntity(fan.below(3));
+        centre.lazyTick();
+        return centre.owner();
     }
     static IFluidHandler makeup(GameTestHelper h,BlockPos fan) {
         return h.getLevel().getCapability(Capabilities.FluidHandler.BLOCK,h.absolutePos(fan.below(3).north()),Direction.NORTH);
     }
     private static void run(RadiatorBlockEntity be){for(int i=0;i<5;i++)be.tick();}
     @GameTest(template="test_fractionation")
-    public static void serviceHatchOpensBesideThePipesAndMovesToTheEndOnExpansion(GameTestHelper h) {
+    public static void openAndClosedCellsNeedTheirOwnCompleteBody(GameTestHelper h) {
         var fan=new BlockPos(5,6,5);
-        var bank=cell(h,fan);
-        var door=fan.north().west().below(2);
-        var access=h.makeMockPlayer(GameType.SURVIVAL);
-        var hatch=CoolerRadiatorBlock.PANEL;
-        var closed=CoolerRadiatorBlock.Panel.CLOSED;
-        var open=CoolerRadiatorBlock.Panel.OPEN;
-        h.assertTrue(h.getBlockState(door).getValue(hatch)==closed,"A single bay has a closed hatch beside its process connection");
-        var at=h.absolutePos(door);
-        var front=new BlockHitResult(Vec3.atCenterOf(at),Direction.NORTH,at,false);
-        var back=new BlockHitResult(Vec3.atCenterOf(at),Direction.SOUTH,at,false);
-        h.assertTrue(!h.getBlockState(door).useWithoutItem(h.getLevel(),access,back).consumesAction(),"The inside face is not the handle");
-        h.assertTrue(h.getBlockState(door).useWithoutItem(h.getLevel(),access,front).consumesAction(),"The outer cover opens by hand");
-        bank.lazyTick();
-        h.assertTrue(h.getBlockState(door).getValue(hatch)==open && makeup(h,fan).fill(new FluidStack(Fluids.WATER,500),EXECUTE)==500,
-            "Rechecking the operating tower preserves the open cover and its adjacent makeup port");
-        var lid=new BlockHitResult(Vec3.atCenterOf(at.above()),Direction.NORTH,at.above(),false);
-        h.getBlockState(door.above()).useWithoutItem(h.getLevel(),access,lid);
-        h.assertTrue(h.getBlockState(door).getValue(hatch)==closed,"The raised cover also closes from the block above");
-        h.getBlockState(door).useWithoutItem(h.getLevel(),access,front);
+        var closed=cell(h,fan);
         var next=fan.east(3);
-        cell(h,next);
-        var newDoor=next.east().north().below(2);
-        h.assertTrue(h.getBlockState(door).getValue(hatch)==CoolerRadiatorBlock.Panel.NONE
-            && h.getBlockState(newDoor).getValue(hatch)==closed && h.getBlockState(newDoor).getValue(CoolerRadiatorBlock.FACING)==Direction.EAST,
-            "An extended bank has its hatch on the new service end and seals the old wall");
-        h.assertTrue(bank.sprayWaterAmount()==500,"Reshaping the service wall preserves the water in the sump");
+        var open=cell(h,next,CEProcessBlocks.OPEN_COOLING_RADIATOR.get());
+        h.assertTrue(open!=null && closed!=open && closed.fanCount()==1 && open.fanCount()==1,
+            "Touching open and closed towers form two independent cells");
+        var mixed=next.below(2).west();
+        h.setBlock(mixed,CEProcessBlocks.COOLER_RADIATOR.get());
+        open.lazyTick();
+        h.assertTrue(open.owner()==null && closed.owner()==closed,"A mixed shell cannot form or disable its neighbour");
+        h.setBlock(mixed,CEProcessBlocks.OPEN_COOLING_RADIATOR.get());
+        open.lazyTick();
+        makeup(h,next).fill(new FluidStack(Fluids.WATER,500),EXECUTE);
+        h.assertTrue(open.owner()==open && open.sprayWaterAmount()==500 && closed.sprayWaterAmount()==0,
+            "A repaired open cell has its own water connection");
+        h.succeed();
+    }
+    @GameTest(template="test_fractionation")
+    public static void overlappingHubsNeverShareBodyBlocksAcrossReloadOrRepair(GameTestHelper h) {
+        var fan=new BlockPos(6,6,6);
+        var first=cell(h,fan);
+        var secondFan=fan.east(2);
+        // Build only in free space. The second candidate would need to borrow the first cell's east wall.
+        for (int x=0;x<=1;x++) for (int z=-1;z<=1;z++) for (int y=0;y<=3;y++)
+            h.setBlock(secondFan.offset(x,y-3,z),y<3 ? CEProcessBlocks.COOLER_RADIATOR.get()
+                : x==0 && z==0 ? CEProcessBlocks.COOLING_FAN.get() : CEProcessBlocks.COOLING_FAN_SHROUD.get());
+        var second=(RadiatorBlockEntity)h.getBlockEntity(secondFan.below(3));
+        second.lazyTick();
+        h.assertTrue(first.owner()==first && second.owner()==null,"A second candidate cannot take an occupied footprint");
+        var lookup=h.getLevel().registryAccess();
+        first.loadWithComponents(first.saveWithoutMetadata(lookup),lookup);
+        second.lazyTick();
+        first.lazyTick();
+        h.assertTrue(first.owner()==first && second.owner()==null,"Reloading in reverse order honours the previous cell's claim");
+        h.setBlock(fan,Blocks.AIR);
+        second.lazyTick();
+        h.assertTrue(first.owner()==null && second.owner()==second,"The surviving unit can claim the released wall");
+        h.setBlock(fan,CEProcessBlocks.COOLING_FAN.get());
+        first.lazyTick();
+        h.assertTrue(second.owner()==second && first.owner()==null,"Rebuilding the other hub cannot steal the wall back");
         h.succeed();
     }
     @GameTest(template="test_fractionation",timeoutTicks=180)
@@ -125,8 +145,10 @@ public class RadiatorTemperatureGameTests {
         h.succeedWhen(()->{
             h.assertTrue(h.getTick()>=70,"Wait for both drive connections to settle");
             var bank=((RadiatorBlockEntity)h.getBlockEntity(fan.below(3))).owner();
-            h.assertTrue(bank!=null && bank.fanCount()==2 && bank.fanRpm()==96 && bank.sprayWaterAmount()==900,
-                "Both shafts reconnect on repair and the shared sump keeps its contents");
+            h.assertTrue(bank!=null && bank.fanCount()==1 && bank.fanRpm()==32 && bank.sprayWaterAmount()==900
+                && ((RadiatorBlockEntity)h.getBlockEntity(second.below(3))).fanRpm()==64
+                && ((RadiatorBlockEntity)h.getBlockEntity(second.below(3))).sprayWaterAmount()==0,
+                "Each repaired cell reports only its own fan and sump");
         });
     }
 
@@ -141,11 +163,11 @@ public class RadiatorTemperatureGameTests {
             var opposite = panel.setValue(CoolingFanShroudBlock.FACING, edge);
             h.setBlock(centre, panel);
             h.setBlock(centre.relative(edge), opposite);
-            h.assertTrue(!Block.shouldRenderFace(panel,h.getLevel(),absolute,edge,absolute.relative(edge))
-                && !Block.shouldRenderFace(opposite,h.getLevel(),absolute.relative(edge),edge.getOpposite(),absolute),
-                "Both deep roof faces must be culled at a shared bay edge");
-            h.assertTrue(panel.getCollisionShape(h.getLevel(), absolute).min(Direction.Axis.Y) == 9/16d,
-                "Only the shallow roof deck may cross the shared bay edge");
+            h.assertTrue(Block.shouldRenderFace(panel,h.getLevel(),absolute,edge,absolute.relative(edge))
+                && Block.shouldRenderFace(opposite,h.getLevel(),absolute.relative(edge),edge.getOpposite(),absolute),
+                "Each cell retains its own roof perimeter");
+            h.assertTrue(panel.getCollisionShape(h.getLevel(), absolute).min(Direction.Axis.Y) == 0,
+                "A neighbouring cell does not erase the skirt collision");
             h.setBlock(centre.relative(edge), Blocks.AIR.defaultBlockState());
             h.assertTrue(Block.shouldRenderFace(panel,h.getLevel(),absolute,edge,absolute.relative(edge))
                 && panel.getCollisionShape(h.getLevel(), absolute).min(Direction.Axis.Y) == 0,
@@ -160,10 +182,10 @@ public class RadiatorTemperatureGameTests {
         h.setBlock(centre,corner);
         h.setBlock(centre.north(),CoolingFanShroudBlock.around(shroud,1,-1));
         var boxes = corner.getCollisionShape(h.getLevel(),absolute).toAabbs();
-        h.assertTrue(boxes.stream().noneMatch(box -> box.contains(.5,.5,.08))
+        h.assertTrue(boxes.stream().anyMatch(box -> box.contains(.5,.5,.08))
             && boxes.stream().anyMatch(box -> box.contains(.08,.5,.5))
             && Block.shouldRenderFace(corner,h.getLevel(),absolute,Direction.WEST,absolute.west()),
-            "A joined corner must keep its exposed west skirt while opening the north edge");
+            "Both faces of an adjoining corner keep their own skirt");
         h.setBlock(centre.north(),CoolingFanShroudBlock.around(shroud,0,1));
         h.assertTrue(corner.getCollisionShape(h.getLevel(),absolute).toAabbs().stream().anyMatch(box -> box.contains(.5,.5,.08))
             && Block.shouldRenderFace(corner,h.getLevel(),absolute,Direction.NORTH,absolute.north()),
@@ -176,8 +198,8 @@ public class RadiatorTemperatureGameTests {
         var be=cell(h,fan);
         makeup(h,fan).fill(new FluidStack(Fluids.WATER,32000),EXECUTE);
         var drive=(CoolingFanBlockEntity)h.getBlockEntity(fan);
-        var in=((RadiatorBlockEntity)h.getBlockEntity(fan.below(2).north())).port(Direction.NORTH);
-        var out=((RadiatorBlockEntity)h.getBlockEntity(fan.below(2).south())).port(Direction.SOUTH);
+        var in=((RadiatorBlockEntity)h.getBlockEntity(fan.below().north())).port(Direction.NORTH);
+        var out=((RadiatorBlockEntity)h.getBlockEntity(fan.below(3).south())).port(Direction.SOUTH);
         for(int temperature=0;temperature<=16;temperature++) {
             drive.setSpeed(0);
             var feed=FluidState.with(new FluidStack(Fluids.LAVA,100),temperature,4);
@@ -195,17 +217,22 @@ public class RadiatorTemperatureGameTests {
         h.succeed();
     }
     @GameTest(template="test_fractionation")
-    public static void fanSpeedAndAreaScaleThroughputWhileFullOutputsKeepAllInventory(GameTestHelper h){
-        var fan=new BlockPos(5,5,5);var be=cell(h,fan);var inletPart=(RadiatorBlockEntity)h.getBlockEntity(fan.below(2).north());var in=inletPart.port(Direction.NORTH);var out=((RadiatorBlockEntity)h.getBlockEntity(fan.below(2).south())).port(Direction.SOUTH);
+    public static void aNeighbourDoesNotBoostThroughputAndBackpressureRetainsBothFluids(GameTestHelper h){
+        var fan=new BlockPos(5,5,5);var be=cell(h,fan);var inletPart=(RadiatorBlockEntity)h.getBlockEntity(fan.below().north());var in=inletPart.port(Direction.NORTH);var out=((RadiatorBlockEntity)h.getBlockEntity(fan.below(3).south())).port(Direction.SOUTH);
         makeup(h,fan).fill(new FluidStack(Fluids.WATER,32000),EXECUTE);
         ((CoolingFanBlockEntity)h.getBlockEntity(fan)).setSpeed(64);in.fill(FluidForm.WARM_WATER.stack(1000),EXECUTE);run(be);h.assertTrue(out.drain(1000,EXECUTE).getAmount()==100,"One fan at 64 RPM converts 100 per step");
         ((CoolingFanBlockEntity)h.getBlockEntity(fan)).setSpeed(128);run(be);h.assertTrue(out.drain(1000,EXECUTE).getAmount()==200,"Doubling fan speed doubles throughput");
-        var second=fan.east(3);cell(h,second);be.lazyTick();be=be.owner();((CoolingFanBlockEntity)h.getBlockEntity(fan)).setSpeed(64);((CoolingFanBlockEntity)h.getBlockEntity(second)).setSpeed(64);
-        h.assertTrue(be.fanCount()==2 && in.fill(FluidForm.WARM_WATER.stack(1),EXECUTE)==0,"Expanding the bank retires the old port geometry");
-        var left=(RadiatorBlockEntity)h.getBlockEntity(fan.below(2).west());var right=(RadiatorBlockEntity)h.getBlockEntity(second.below(2).east());in=(left.isInlet() ? left.port(Direction.WEST) : right.port(Direction.EAST));out=(left.isInlet() ? right.port(Direction.EAST) : left.port(Direction.WEST));run(be);h.assertTrue(out.drain(1000,EXECUTE).getAmount()==200,"Two fans give two conversion units");
+        var second=fan.east(3);
+        var neighbour=cell(h,second);
+        ((CoolingFanBlockEntity)h.getBlockEntity(fan)).setSpeed(64);
+        ((CoolingFanBlockEntity)h.getBlockEntity(second)).setSpeed(128);
+        run(neighbour);
+        run(be);
+        h.assertTrue(neighbour.sprayWaterAmount()==0 && neighbour.actualFlow()==0 && neighbour.port(null).getFluidInTank(0).isEmpty()
+            && out.drain(1000,EXECUTE).getAmount()==100,"An adjacent, unducted cell supplies neither capacity nor RPM");
         for(int i=0;i<1000 && !in.getFluidInTank(0).isEmpty();i++){run(be);out.drain(1000,EXECUTE);}
         h.assertTrue(in.getFluidInTank(0).isEmpty(),"The first feed drains before the capacity check");
-        in.fill(FluidForm.WARM_WATER.stack(32000),EXECUTE);for(int i=0;i<160;i++)run(be);
+        in.fill(FluidForm.WARM_WATER.stack(32000),EXECUTE);for(int i=0;i<320;i++)run(be);
         int waterBeforeBackpressure=be.sprayWaterAmount();
         in.fill(FluidForm.WARM_WATER.stack(100),EXECUTE);run(be);
         h.assertTrue(in.getFluidInTank(0).getAmount()==100 && out.getFluidInTank(1).getAmount()==32000
@@ -217,8 +244,8 @@ public class RadiatorTemperatureGameTests {
     public static void sumpPaysForCoolingAndReloadKeepsTheFraction(GameTestHelper h) {
         var fan=new BlockPos(5,5,5);
         var master=cell(h,fan);
-        var in=((RadiatorBlockEntity)h.getBlockEntity(fan.below(2).north())).port(Direction.NORTH);
-        var out=((RadiatorBlockEntity)h.getBlockEntity(fan.below(2).south())).port(Direction.SOUTH);
+        var in=((RadiatorBlockEntity)h.getBlockEntity(fan.below().north())).port(Direction.NORTH);
+        var out=((RadiatorBlockEntity)h.getBlockEntity(fan.below(3).south())).port(Direction.SOUTH);
         var water=makeup(h,fan);
         var feed=FluidForm.WARM_WATER.stack(100);
         var makeUpWater=new FluidStack(Fluids.WATER,8);
@@ -244,13 +271,13 @@ public class RadiatorTemperatureGameTests {
         h.assertTrue(water.fill(makeUpWater,EXECUTE)==0,"An old water capability cannot fill a reloaded bank");
         water=makeup(h,fan);
         water.fill(makeUpWater,EXECUTE);
-        var outlet=((RadiatorBlockEntity)h.getBlockEntity(fan.below(2).south())).port(Direction.SOUTH);
+        var outlet=((RadiatorBlockEntity)h.getBlockEntity(fan.below(3).south())).port(Direction.SOUTH);
         run(master);
         int recovered=outlet.drain(100,EXECUTE).getAmount();
         h.assertTrue(paid+recovered==100 && master.sprayWaterAmount()==16-(int)Math.floor(100*perMb),
             "Two partial passes across reload must charge the same latent heat as the full batch");
         int reserve=master.sprayWaterAmount();
-        ((RadiatorBlockEntity)h.getBlockEntity(fan.below(2).north())).port(Direction.NORTH).fill(new FluidStack(Fluids.WATER,5),EXECUTE);
+        ((RadiatorBlockEntity)h.getBlockEntity(fan.below().north())).port(Direction.NORTH).fill(new FluidStack(Fluids.WATER,5),EXECUTE);
         run(master);
         h.assertTrue(outlet.drain(5,EXECUTE).getAmount()==5 && master.sprayWaterAmount()==reserve,
             "Ambient water traverses wet tubes without consuming evaporative cooling");
@@ -284,10 +311,81 @@ public class RadiatorTemperatureGameTests {
         });
     }
 
+    private static void pipe(GameTestHelper h,BlockPos pos,Direction... connections) {
+        var state=AllBlocks.FLUID_PIPE.getDefaultState();
+        var faces=java.util.List.of(connections);
+        for (var side:Direction.values()) state=state.setValue(FluidPipeBlock.PROPERTY_BY_DIRECTION.get(side),faces.contains(side));
+        h.setBlock(pos,state);
+    }
+    private static void southPump(GameTestHelper h,BlockPos pump) {
+        h.setBlock(pump,AllBlocks.MECHANICAL_PUMP.getDefaultState().setValue(BlockStateProperties.FACING,Direction.SOUTH));
+        h.setBlock(pump.above(),AllBlocks.COGWHEEL.getDefaultState().setValue(BlockStateProperties.AXIS,Direction.Axis.Z));
+        h.setBlock(pump.above().south(),AllBlocks.CREATIVE_MOTOR.getDefaultState().setValue(BlockStateProperties.FACING,Direction.NORTH));
+        ((CreativeMotorBlockEntity)h.getBlockEntity(pump.above().south())).generatedSpeed.setValue(128);
+    }
+    private static RadiatorBlockEntity poweredCell(GameTestHelper h,BlockPos fan,Block body) {
+        var tower=cell(h,fan,body);
+        h.setBlock(fan.below(4),AllBlocks.CREATIVE_MOTOR.getDefaultState().setValue(BlockStateProperties.FACING,Direction.UP));
+        ((CreativeMotorBlockEntity)h.getBlockEntity(fan.below(4))).generatedSpeed.setValue(64);
+        makeup(h,fan).fill(new FluidStack(Fluids.WATER,4000),EXECUTE);
+        return tower;
+    }
+    @GameTest(template="test_fractionation",timeoutTicks=240)
+    public static void manualSeriesPipeCarriesOneCondensedBatchThroughTwoFans(GameTestHelper h) {
+        var firstFan=new BlockPos(7,7,5);
+        var secondFan=new BlockPos(7,5,13);
+        var first=poweredCell(h,firstFan,CEProcessBlocks.COOLER_RADIATOR.get());
+        var second=poweredCell(h,secondFan,CEProcessBlocks.OPEN_COOLING_RADIATOR.get());
+        var feed=((RadiatorBlockEntity)h.getBlockEntity(firstFan.below().north())).port(Direction.NORTH);
+        // Stagger the bases by two blocks, aligning the low first outlet and the high second inlet.
+        var firstOutlet=firstFan.below(3).south();
+        for (int dz=1;dz<=5;dz++) if (dz!=3) pipe(h,firstOutlet.south(dz),Direction.NORTH,Direction.SOUTH);
+        southPump(h,firstOutlet.south(3));
+        var steam=FluidState.with(FluidForm.STEAM.stack(500),10,4);
+        feed.fill(steam,EXECUTE);
+        h.succeedWhen(()->{
+            var product=second.port(null).getFluidInTank(1);
+            h.assertTrue(product.getAmount()==500 && FluidState.liquidWater(product) && FluidState.temperature(product)==8,
+                "All steam must condense at the first cell and cool another level in the second");
+            h.assertTrue(first.port(null).getFluidInTank(1).isEmpty() && first.sprayWaterAmount()<4000 && second.sprayWaterAmount()<4000,
+                "Each plumbed stage pays its own evaporative duty");
+        });
+    }
+
+    @GameTest(template="test_fractionation",timeoutTicks=240)
+    public static void manualParallelTeeSuppliesBothIndependentInlets(GameTestHelper h) {
+        var leftFan=new BlockPos(5,6,8);
+        var rightFan=leftFan.east(6);
+        var left=poweredCell(h,leftFan,CEProcessBlocks.COOLER_RADIATOR.get());
+        var right=poweredCell(h,rightFan,CEProcessBlocks.OPEN_COOLING_RADIATOR.get());
+        var branch=leftFan.below().north(2);
+        var tee=branch.east(3);
+        var pump=tee.north(2);
+        h.setBlock(pump.north(),AllBlocks.FLUID_TANK.getDefaultState());
+        southPump(h,pump);
+        pipe(h,pump.south(),Direction.NORTH,Direction.SOUTH);
+        for (int i=0;i<=6;i++) {
+            if (i==0) pipe(h,branch,Direction.SOUTH,Direction.EAST);
+            else if (i==6) pipe(h,branch.east(i),Direction.WEST,Direction.SOUTH);
+            else if (i==3) pipe(h,tee,Direction.WEST,Direction.EAST,Direction.NORTH);
+            else pipe(h,branch.east(i),Direction.WEST,Direction.EAST);
+        }
+        h.runAfterDelay(8,()->((FluidTankBlockEntity)h.getBlockEntity(pump.north()))
+            .getTankInventory().fill(FluidForm.WARM_WATER.stack(1000),EXECUTE));
+        h.succeedWhen(()->{
+            var a=left.port(null).getFluidInTank(1);
+            var b=right.port(null).getFluidInTank(1);
+            h.assertTrue(!a.isEmpty() && !b.isEmpty() && a.getAmount()+b.getAmount()==1000,
+                "The external tee divides one finite charge between two independent inventories");
+            h.assertTrue(FluidState.temperature(a)==8 && FluidState.temperature(b)==8,
+                "Both branches cool by one pass");
+        });
+    }
+
     @GameTest(template="test_fractionation")
     public static void aFanCondensesOrdinarySteamIntoOrdinaryWater(GameTestHelper h){
         var fan=new BlockPos(5,5,5);var be=cell(h,fan);((CoolingFanBlockEntity)h.getBlockEntity(fan)).setSpeed(128);
-        var in=((RadiatorBlockEntity)h.getBlockEntity(fan.below(2).north())).port(Direction.NORTH);var out=((RadiatorBlockEntity)h.getBlockEntity(fan.below(2).south())).port(Direction.SOUTH);
+        var in=((RadiatorBlockEntity)h.getBlockEntity(fan.below().north())).port(Direction.NORTH);var out=((RadiatorBlockEntity)h.getBlockEntity(fan.below(3).south())).port(Direction.SOUTH);
         makeup(h,fan).fill(new FluidStack(Fluids.WATER,1000),EXECUTE);
         var steam=FluidState.with(FluidForm.STEAM.stack(1000),10,4);
         in.fill(steam,EXECUTE);run(be);var water=out.drain(1000,EXECUTE);

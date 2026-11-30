@@ -46,7 +46,7 @@ public class RefrigerationGameTests {
         h.assertTrue(vapour.is(CEFluids.AMMONIA_GAS.get()) && vapour.getAmount()==10*ratio,"All ten liquid units leave as their finite gas equivalent: "+vapour.getAmount()+" "+vapour.getHoverName().getString());
         var fan=new BlockPos(18,5,6);var radiator=RadiatorTemperatureGameTests.cell(h,fan);((net.createplant.block.entity.CoolingFanBlockEntity)h.getBlockEntity(fan)).setSpeed(64);
         RadiatorTemperatureGameTests.makeup(h,fan).fill(new FluidStack(Fluids.WATER,1000),EXECUTE);
-        var inlet=((net.createplant.block.entity.RadiatorBlockEntity)h.getBlockEntity(fan.below(2).north())).port(Direction.NORTH);var outlet=((net.createplant.block.entity.RadiatorBlockEntity)h.getBlockEntity(fan.below(2).south())).port(Direction.SOUTH);inlet.fill(vapour,EXECUTE);for(int i=0;i<2000 && !inlet.getFluidInTank(0).isEmpty();i++)radiator.tick();
+        var inlet=((net.createplant.block.entity.RadiatorBlockEntity)h.getBlockEntity(fan.below().north())).port(Direction.NORTH);var outlet=((net.createplant.block.entity.RadiatorBlockEntity)h.getBlockEntity(fan.below(3).south())).port(Direction.SOUTH);inlet.fill(vapour,EXECUTE);for(int i=0;i<2000 && !inlet.getFluidInTank(0).isEmpty();i++)radiator.tick();
         // A fan cools only to ambient, where ammonia at normal pressure is still a gas.
         var returned=outlet.drain(Integer.MAX_VALUE,EXECUTE);
         h.assertTrue(returned.is(CEFluids.AMMONIA_GAS.get()) && FluidState.gas(returned) && FluidState.temperature(returned)<FluidState.temperature(vapour)

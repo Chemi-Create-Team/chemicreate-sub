@@ -197,12 +197,12 @@ public final class ManufacturingPonderScenes {
             case "cooling", "heat_exchanger" -> {
                 if (process.kind().equals("cooling")) {
                     var sump = absolute(process, new int[]{5, 2, 4});
-                    PlantPonderScenes.showRadiatorWater(scene, sump, 1);
+                    PlantPonderScenes.showRadiatorWater(scene, sump);
                     scene.world().setKineticSpeed(util.select().position(sump.above(3)), 64);
                     displayStorage(scene, util, absolute(process, new int[]{2, 2, 2}), new FluidStack(Fluids.WATER, 4000), Direction.Axis.X);
                 }
                 if(recipe!=null){
-                    var positions=process.kind().equals("cooling") ? java.util.List.of(new int[]{5,3,1},new int[]{5,3,7})
+                    var positions=process.kind().equals("cooling") ? java.util.List.of(new int[]{5,4,1},new int[]{5,2,7})
                         : java.util.List.of(new int[]{1,1,5},new int[]{9,1,5},new int[]{1,3,5},new int[]{9,3,5});
                     for(int index=0;index<positions.size();index++){
                         int row=index/2;boolean output=index%2==1;

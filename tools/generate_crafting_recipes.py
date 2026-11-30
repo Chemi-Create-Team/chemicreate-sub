@@ -32,6 +32,7 @@ MIDDLE = {
     # Aluminium fins on copper tubes.
     # Aluminium fins on copper tubes, as in real fin-fan coolers.
     'cooler_radiator': (['ACA', 'CPC', 'ACA'], {'A': tag('c:plates/aluminum'), 'C': tag('c:plates/copper'), 'P': item('create:fluid_pipe')}, 8),
+    'open_cooling_radiator': (['ACA', 'CPC', 'ACA'], {'A': tag('c:plates/aluminum'), 'C': BARS, 'P': item('create:fluid_pipe')}, 8),
     # A copper pipe inside a sheet-iron jacket.
     'jacketed_pipe': (['ICI', 'I I', 'ICI'], {'I': IRON_SHEET, 'C': item('create:copper_sheet')}, 3),
     # A gas receiver's shell in a steel container frame.

@@ -20,15 +20,17 @@ public final class CEProcessBlocks {
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(CreatePlant.MOD_ID);
     private static final DeferredRegister<BlockEntityType<?>> TYPES = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, CreatePlant.MOD_ID);
     public static final DeferredBlock<CoolerRadiatorBlock> COOLER_RADIATOR = BLOCKS.registerBlock("cooler_radiator", CoolerRadiatorBlock::new, BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).noOcclusion());
+    public static final DeferredBlock<CoolerRadiatorBlock> OPEN_COOLING_RADIATOR = BLOCKS.registerBlock("open_cooling_radiator", CoolerRadiatorBlock::new, BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).noOcclusion());
     public static final DeferredBlock<CoolingFanBlock> COOLING_FAN = BLOCKS.registerBlock("cooling_fan", CoolingFanBlock::new, BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).noOcclusion());
     public static final DeferredBlock<CoolingFanShroudBlock> COOLING_FAN_SHROUD = BLOCKS.registerBlock("cooling_fan_shroud", CoolingFanShroudBlock::new, BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).noOcclusion().dynamicShape().forceSolidOn());
     static {
         ITEMS.registerSimpleBlockItem(COOLER_RADIATOR);
+        ITEMS.registerSimpleBlockItem(OPEN_COOLING_RADIATOR);
         ITEMS.registerSimpleBlockItem(COOLING_FAN); ITEMS.registerSimpleBlockItem(COOLING_FAN_SHROUD);
     }
     public static final Supplier<BlockEntityType<CoolingFanBlockEntity>> COOLING_FAN_ENTITY = TYPES.register("cooling_fan", () ->
         BlockEntityType.Builder.of(CoolingFanBlockEntity::new, COOLING_FAN.get()).build(null));
     public static final Supplier<BlockEntityType<net.createplant.block.entity.RadiatorBlockEntity>> COOLER_RADIATOR_DRIVE = TYPES.register("cooler_radiator", () ->
-        BlockEntityType.Builder.of(net.createplant.block.entity.RadiatorBlockEntity::new,COOLER_RADIATOR.get()).build(null));
+        BlockEntityType.Builder.of(net.createplant.block.entity.RadiatorBlockEntity::new, COOLER_RADIATOR.get(), OPEN_COOLING_RADIATOR.get()).build(null));
     public static void register(IEventBus bus) { BLOCKS.register(bus); ITEMS.register(bus); TYPES.register(bus); }
 }
