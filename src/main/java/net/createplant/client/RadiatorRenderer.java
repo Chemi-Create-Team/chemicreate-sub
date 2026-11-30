@@ -34,7 +34,7 @@ public final class RadiatorRenderer extends SafeBlockEntityRenderer<RadiatorBloc
     private static final int[] SPRAY_Z = {-9, 1, 15, 25};
 
     public RadiatorRenderer(BlockEntityRendererProvider.Context context) { }
-    public static void init() { }
+    public static void init() { RadiatorBlockEntity.setOpenSprayClientTick(OpenTowerRain::tick); }
 
     private static PartialModel part(String name) {
         return PartialModel.of(CreatePlant.location("block/cooler_radiator/" + name));
@@ -65,16 +65,15 @@ public final class RadiatorRenderer extends SafeBlockEntityRenderer<RadiatorBloc
             FluidRenderHelper.renderStillTiledFace(Direction.UP, -14.4f * PIXEL, -14.4f * PIXEL, 30.4f * PIXEL, 30.4f * PIXEL, surface,
                 FluidRenderHelper.getFluidBuilder(buffers), pose, light, water.getColor(WATER, null, null),
                 water.getStillTextureOrMissing(WATER));
-            if (master.spraying() && level.getBlockEntity(be.getBlockPos().above(3)) instanceof CoolingFanBlockEntity fan && fan.getSpeed() != 0) {
+            if (!state.is(CEProcessBlocks.OPEN_COOLING_RADIATOR.get()) && master.spraying() && level.getBlockEntity(be.getBlockPos().above(3)) instanceof CoolingFanBlockEntity fan && fan.getSpeed() != 0) {
                 float time = AnimationTickHolder.getRenderTime(level) % 600;
                 var drops = buffers.getBuffer(RenderType.solid());
                 var drop = CachedBuffers.partial(DROP, state);
-                boolean open = state.is(CEProcessBlocks.OPEN_COOLING_RADIATOR.get());
-                float nozzle = (open ? 38.69f : 39.24f) * PIXEL;
-                float sprayDepth = open ? nozzle - surface : 1.8f * PIXEL;
+                float nozzle = 39.24f * PIXEL;
+                float sprayDepth = 1.8f * PIXEL;
                 for (int col = 0; col < SPRAY_X.length; col++) {
                     for (int row = 0; row < SPRAY_Z.length; row++) {
-                        float age = (time / (open ? 15 : 8) + (col * 4 + row) * .38197f) % 1;
+                        float age = (time / 8 + (col * 4 + row) * .38197f) % 1;
                         float spread = age * .6f;
                         float x = (SPRAY_X[col] + ((row & 1) == 0 ? spread : -spread)) * PIXEL;
                         float z = (SPRAY_Z[row] + ((col & 1) == 0 ? spread : -spread)) * PIXEL;

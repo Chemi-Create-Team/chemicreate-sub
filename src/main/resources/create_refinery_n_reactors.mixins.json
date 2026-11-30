@@ -44,6 +44,7 @@
     "CreativeTankMixtureMixin"
   ],
   "client": [
+    "CoolingTowerRainMixin",
     "TankLayerRendererMixin",
     "FluidStateRenderMixin",
     "FluidStateStreamRenderMixin",

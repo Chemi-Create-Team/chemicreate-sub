@@ -3,6 +3,7 @@ package net.createplant.ponder;
 import net.createplant.thermal.FluidForm;
 import net.createplant.thermal.FluidState;
 import net.createplant.block.entity.RadiatorBlockEntity;
+import net.createplant.client.OpenTowerRain;
 import net.createplant.registry.CEPetroFluids;
 import com.simibubi.create.content.fluids.tank.FluidTankBlockEntity;
 import com.simibubi.create.foundation.ponder.CreateSceneBuilder;
@@ -144,7 +145,10 @@ public final class PlantPonderScenes {
                 if (step.equals("step_0")) fillCoolingSupplies(scene, new BlockPos(8, 5, 1), new BlockPos(8, 3, 1));
                 if (step.equals("step_2")) {
                     showRadiatorWater(scene, new BlockPos(5, 3, 6));
-                    showRadiatorWater(scene, new BlockPos(11, 3, 6));
+                    var openCell = new BlockPos(11, 3, 6);
+                    showRadiatorWater(scene, openCell);
+                    scene.effects().emitParticles(Vec3.atCenterOf(openCell),
+                        (level, x, y, z) -> OpenTowerRain.emitPonderTick(level, openCell), 1, 180);
                 }
                 if (step.equals("step_3")) {
                     showCooledProduct(scene, new BlockPos(8, 3, 11), 1);
@@ -197,6 +201,7 @@ public final class PlantPonderScenes {
             tag.putLong("Controller", controller.asLong());
             tag.putInt("FanCells", 1);
             tag.putInt("SprayWater", 20000);
+            tag.putInt("Flow", 100);
             tag.putBoolean("Spraying", true);
             part.readClient(tag, registry);
         });

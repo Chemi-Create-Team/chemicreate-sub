@@ -65,6 +65,32 @@ public class RadiatorTemperatureGameTests {
         h.succeed();
     }
     @GameTest(template="test_fractionation")
+    public static void openShowerFollowsActualThroughput(GameTestHelper h) {
+        var fan = new BlockPos(5,6,5);
+        for (var body : new Block[]{CEProcessBlocks.OPEN_COOLING_RADIATOR.get(), CEProcessBlocks.COOLER_RADIATOR.get()}) {
+            var root = cell(h,fan,body);
+            var part = (RadiatorBlockEntity) h.getBlockEntity(fan.below().north());
+            var inlet = part.port(Direction.NORTH);
+            var drive = (CoolingFanBlockEntity) h.getBlockEntity(fan);
+            drive.setSpeed(64);
+            makeup(h,fan).fill(new FluidStack(Fluids.WATER,4000),EXECUTE);
+            boolean open = body == CEProcessBlocks.OPEN_COOLING_RADIATOR.get();
+            for (int feed : new int[]{1,25,100,0}) {
+                if (feed > 0) inlet.fill(FluidForm.WARM_WATER.stack(feed),EXECUTE);
+                run(root);
+                h.assertTrue(root.actualFlow() == feed && root.openSprayFlowMbPerTick() == (open ? feed / 5f : 0),
+                    "Shower flow follows processed mB/t even at unchanged RPM, including starvation");
+                h.assertTrue(part.openSprayFlowMbPerTick() == 0,"Only the open cell controller emits rain");
+            }
+            inlet.fill(FluidForm.WARM_WATER.stack(50),EXECUTE);
+            drive.setSpeed(0);
+            run(root);
+            h.assertTrue(root.openSprayFlowMbPerTick() == 0,"Feed in a stopped tower does not produce a shower");
+            fan = fan.east(3);
+        }
+        h.succeed();
+    }
+    @GameTest(template="test_fractionation")
     public static void overlappingHubsNeverShareBodyBlocksAcrossReloadOrRepair(GameTestHelper h) {
         var fan=new BlockPos(6,6,6);
         var first=cell(h,fan);

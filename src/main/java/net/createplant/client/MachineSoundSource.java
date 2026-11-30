@@ -28,6 +28,7 @@ public record MachineSoundSource(BlockEntity owner, Kind kind, Vec3 position, Gr
                 public static final Kind COMPRESSOR = new Kind(CEMachineSounds.COMPRESSOR, .38f); public static final Kind AGITATOR = new Kind(CEMachineSounds.AGITATOR, .20f);
         public static final Kind HOT_PROCESS = new Kind(CEMachineSounds.HOT_PROCESS, .22f); public static final Kind FLUID_PROCESS = new Kind(CEMachineSounds.FLUID_PROCESS, .17f);
         public static final Kind BLOWER = new Kind(CEMachineSounds.BLOWER, .22f); public static final Kind FLARE = new Kind(CEMachineSounds.FLARE_ROAR, .65f, 96);
+        public static final Kind SUMP_RAIN = new Kind(CEMachineSounds.SUMP_RAIN, .65f, 12);
         
         public static final Kind BOILER = new Kind(CEMachineSounds.BOILER, .22f); public static final Kind COLDBOX = new Kind(CEMachineSounds.COLDBOX, .22f);
         public static final Kind SHELL_EXCHANGER = new Kind(CEMachineSounds.SHELL_EXCHANGER, .16f); public static final Kind LARGE_EXCHANGER = new Kind(CEMachineSounds.LARGE_EXCHANGER, .19f);
@@ -97,7 +98,20 @@ public record MachineSoundSource(BlockEntity owner, Kind kind, Vec3 position, Gr
         return com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour.get(be, PipeGasFlow.TYPE);
     }
 
+    // The controller already owns the blower loop. The cell's single fan owns the water loop,
+    // whose sound is positioned at the sump three blocks below the fan.
+    private static float sumpFlow(CoolingFanBlockEntity fan) {
+        var level = fan.getLevel();
+        if (level != null && level.getBlockEntity(fan.getBlockPos().below(3)) instanceof RadiatorBlockEntity tower)
+            return tower.openSprayFlowMbPerTick();
+        return 0;
+    }
+
     float volume() {
+        if (kind == Kind.SUMP_RAIN && owner instanceof CoolingFanBlockEntity fan) {
+            float flow = sumpFlow(fan);
+            return kind.volume * flow / (flow + 10f);
+        }
         if (!pipe()) return kind.volume;
         var flow = gasFlow(owner);
         return kind.volume * (flow == null ? 0 : .34f + .16f * flow.flowBand());
@@ -121,6 +135,7 @@ public record MachineSoundSource(BlockEntity owner, Kind kind, Vec3 position, Gr
         Vec3 position = Vec3.atCenterOf(be.getBlockPos());
         var placed = place(be);
         if (placed != null) position = placed;
+        else if (kind == Kind.SUMP_RAIN) position = position.add(0, -3, 0);
         else if (be instanceof LiddedVesselBlockEntity vessel)
             position = Vec3.atLowerCornerOf(be.getBlockPos()).add(vessel.getWidth() / 2d, vessel.getHeight() / 2d, vessel.getWidth() / 2d);
         else if (be instanceof WetProcessBlockEntity clarifier) position = position.add(0, (1 - clarifier.height()) * .5, 0);
@@ -175,6 +190,8 @@ public record MachineSoundSource(BlockEntity owner, Kind kind, Vec3 position, Gr
             return compressorRpm(compressor) > 0 ? Kind.COMPRESSOR : null;
         if (be instanceof RadiatorBlockEntity radiator)
             return radiator.owner() == radiator && radiator.fanCount() > 0 && radiator.fanRpm() > 0 ? Kind.BLOWER : null;
+        if (be instanceof CoolingFanBlockEntity fan)
+            return sumpFlow(fan) > 0 ? Kind.SUMP_RAIN : null;
         if (be instanceof FractionatingColumnBlockEntity column)
             return column.isController() && column.running() ? Kind.DISTILLATION : null;
         if (be instanceof ElectrolysisFurnaceBlockEntity furnace)

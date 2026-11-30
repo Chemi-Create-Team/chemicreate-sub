@@ -57,6 +57,18 @@ public class RadiatorBlockEntity extends KineticBlockEntity {
     private int sprayWater,lastSyncedWater,coolingCredit;
     private double evaporationCarry;
     private boolean spraying;
+    private static final int PROCESS_INTERVAL = 5;
+    private static java.util.function.Consumer<RadiatorBlockEntity> openSprayClientTick;
+
+    public static void setOpenSprayClientTick(java.util.function.Consumer<RadiatorBlockEntity> tick) {
+        openSprayClientTick = tick;
+    }
+
+    /** Process fluid actually cooled in the last sample, in mB per game tick. */
+    public float openSprayFlowMbPerTick() {
+        return formed && worldPosition.equals(controller) && spraying && getBlockState().is(CEProcessBlocks.OPEN_COOLING_RADIATOR.get())
+            ? (float) flow / PROCESS_INTERVAL : 0;
+    }
     public RadiatorBlockEntity(BlockPos pos,BlockState state) { super(CEProcessBlocks.COOLER_RADIATOR_DRIVE.get(),pos,state);setLazyTickRate(40); }
     private void changed() { setChanged(); }
     public double gasPressure(boolean entering){
@@ -226,7 +238,12 @@ public class RadiatorBlockEntity extends KineticBlockEntity {
     public boolean spraying() { return spraying; }
 
     @Override public void tick() {
-        super.tick();if(level.isClientSide || ++clock%5!=0 || owner()!=this || !chunksLoaded(worldPosition))return;
+        super.tick();
+        if (level.isClientSide) {
+            if (flow > 0 && openSprayClientTick != null && openSprayFlowMbPerTick() > 0) openSprayClientTick.accept(this);
+            return;
+        }
+        if (++clock % PROCESS_INTERVAL != 0 || owner() != this || !chunksLoaded(worldPosition)) return;
         int previousFlow=flow;float previousRpm=fanRpm;boolean wasSpraying=spraying;
         fanRpm=0;flow=0;
         if (level.getBlockEntity(worldPosition.above(3)) instanceof CoolingFanBlockEntity fan) fanRpm=Math.abs(fan.getSpeed());
@@ -264,7 +281,7 @@ public class RadiatorBlockEntity extends KineticBlockEntity {
             coolingCredit-=flow;
             setChanged();
         }finally{
-            if(previousRpm!=fanRpm || previousFlow>0 && flow==0 || wasSpraying!=spraying || (sprayWater==0)!=(lastSyncedWater==0)
+            if(previousRpm!=fanRpm || (previousFlow==0)!=(flow==0) || wasSpraying!=spraying || (sprayWater==0)!=(lastSyncedWater==0)
                 || clock%20==0 && (flow>0 || sprayWater!=lastSyncedWater)) {
                 lastSyncedWater=sprayWater;sendData();
             }

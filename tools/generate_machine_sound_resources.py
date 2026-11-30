@@ -14,6 +14,7 @@ TEXTS = {
     'hot_process': ('Process heater runs', '加熱器が作動する', '工艺加热器正在运行'),
     'fluid_process': ('Clarifier rake turns', '清澄槽のかき寄せ機が回る', '澄清槽刮泥机转动'),
     'blower': ('Cooling fans spin', '冷却ファンが回転する'),
+    'sump_rain': ('Water splashes into cooling tower basin', '冷却塔の水槽に水が降り注ぐ', '水落入冷却塔集水池'),
     'crane_drive': ('Crane drive moves', 'クレーンの駆動部が動く'),
     'centrifuge': ('Gas centrifuge spins', 'ガス遠心分離機が高速回転する', '气体离心机高速旋转'),
     'cubic_press': ('Cubic press compresses', '立方体プレスが圧縮する', '立方压机正在加压'),

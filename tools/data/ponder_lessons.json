@@ -5335,9 +5335,9 @@
     "zh_cn": "断开信号会打开百叶窗并恢复冷却。用护目镜查看运行状态与流量。"
   },
   "guide.module_cooling.step_3": {
-    "en_us": "Pump liquid water into the bottom port on the same face. This supplies the spray sump of this cell.",
-    "ja_jp": "同じ正面の最下段に別のパイプで水を送ります。このセルの水槽から散水し、蒸発した分を補給します。",
-    "zh_cn": "用另一条管线向同一正面底层的接口供水，补充本单元喷淋水池蒸发的水。"
+    "en_us": "Pipe water into the lowest front port to replace water lost to evaporation. In an open tower, higher process flow makes the shower denser and the sump louder.",
+    "ja_jp": "正面最下段から蒸発した分の水を補給します。開放式では工程流体の流量が多いほど雨脚が強くなり、近くで着水音が大きく聞こえます。",
+    "zh_cn": "从正面底层的接口补充蒸发的水。开式塔处理的流量越大，喷淋的雨滴越密，水池旁的落水声也越响。"
   },
   "guide.module_cooling.step_4": {
     "en_us": "On the opposite face, take cooled fluid from the bottom center. Connect this outlet to a pump and your next machine.",
