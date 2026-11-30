@@ -32,6 +32,27 @@
 
 ![十字支柱が羽根の下に見える水冷式冷却塔](images/independent-wet-towers/underslung-support.jpg)
 
+## 0.10.4 開放式の散水
+
+開放式では16個の散水ノズルから Minecraft 標準の `minecraft:rain` が落ちる。散水量の基準はサーバーで直近5 tickに実際に処理した工程流体量。これを5で割った流量を `q`（mB/t）とすると、パーティクル設定「すべて」で1セルにつき毎tick平均 `48q/(40+q)` 粒を発生させる。端数は繰り越す。「少し」は粒数を半分にし、「最少」では描画を省く。放出はカメラから32ブロック以内のセルが対象。塔の粒だけが筐体を通過し、描画した水面の高さに達すると消える。[散水処理](../../src/main/java/net/createplant/client/OpenTowerRain.java)・[雨粒の着水判定](../../src/main/java/net/createplant/mixin/CoolingTowerRainMixin.java)
+
+着水音はバニラの雨音4種を低いピッチで再生し、実流量に合わせて音量を変える。音源は各セルの集水槽に1つで、到達距離は12ブロック。給液が途切れると着水音は止まり、ファンが回り続けていれば送風音だけが残る。[音源の条件](../../src/main/java/net/createplant/client/MachineSoundSource.java)・[雨音リソース](../../src/main/resources/assets/create_refinery_n_reactors/sounds.json)
+
+晴天の実ワールドで開放式と密閉式を隣接させ、Minecraft 1.21.1、NeoForge 21.1.219、Create 6.0.10、RTX 4060で確認した。雨粒は標準クライアントの粒子エンジン内の WaterDropParticle を数えた。音は仮想デバイス上の実再生状態と音量係数を測定した。
+
+| 開放式の状態 | 平均同時雨粒数 | 着水音の音量係数 | 送風音 |
+| --- | ---: | ---: | --- |
+| 5 mB/t | 38.91 | 0.217 | 再生 |
+| 60 mB/t | 210.01 | 0.557 | 再生 |
+| ファン停止 | 0 | 0 | 停止 |
+| 工程流体切れ、256 RPM | 0 | 0 | 再生 |
+
+低流量と高流量で各79 tick測り、ノズル付近から水面付近まで同一の雨粒をそれぞれ101個、542個追跡した。密閉式で新しい雨粒と着水音はともにゼロだった。写真では内部を見せるため、撮影用クライアントだけで手前の外壁を隠している。
+
+![晴天時に16個のノズルから水槽へ標準の雨粒が落ちる開放式冷却塔](images/independent-wet-towers/open-tower-rain.jpg)
+
+冷却塔用GameTestは12件すべて成功した。追加したテストでは同じ回転速度のまま供給を絞り、微小流量・無供給・停止・密閉式での散水判定を検証する。日本語の並列セルのPonderは実クライアントで再生できた。多台数での性能と外部シェーダーは未計測。[回帰テスト](../../src/main/java/net/createplant/gametest/RadiatorTemperatureGameTests.java)・[実装コミット](https://github.com/Chemi-Create-Team/chemicreate-sub/commit/ed45e6826816ef5026bcba72955014e884bcbe96)
+
 ## Ponderと検証
 
 - 単独編は1基を組み、180度回して裏の搬出口を示す。並列編はT字の分岐・合流、直列編は最初の塔の下段出口から次の塔の3段目へ立ち上げる配管を示す。密閉式と開放式の両方から3ページを開ける。[教材の配管図生成](../../tools/generate_cooling_ponder.py)
