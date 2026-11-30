@@ -166,6 +166,29 @@
     "hazards": [],
     "aqueous": true
   },
+  "copper_extractant": {
+    "formula": "R–CH=N–OH + C₁₀–C₁₃",
+    "hazards": []
+  },
+  "loaded_copper_extractant": {
+    "formula": "R₂Cu + C₁₀–C₁₃",
+    "hazards": []
+  },
+  "copper_extraction_emulsion": {
+    "formula": "CuSO₄ + H₂O + R–CH=N–OH",
+    "hazards": [],
+    "aqueous": true
+  },
+  "copper_strip_emulsion": {
+    "formula": "R₂Cu + H₂SO₄ + H₂O",
+    "hazards": [],
+    "aqueous": true
+  },
+  "copper_electrolyte": {
+    "formula": "CuSO₄ + H₂SO₄ + H₂O",
+    "hazards": [],
+    "aqueous": true
+  },
   "create:chocolate": {
     "formula": "…",
     "hazards": []

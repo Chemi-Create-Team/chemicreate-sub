@@ -170,7 +170,7 @@ public final class WetProcessingGameTests {
             var pos = port.getKey();var face = port.getValue();boolean mud = face == Direction.NORTH;
             var fluid = h.getLevel().getCapability(Capabilities.FluidHandler.BLOCK, pos, face);
             var item = h.getLevel().getCapability(Capabilities.ItemHandler.BLOCK, pos, face);
-            h.assertTrue(mud ? item != null && fluid == null : fluid != null && item == null, "Casing and central feed expose the correct standard capability");
+            h.assertTrue(mud ? item != null && fluid != null : fluid != null && item == null, "Casing and central feed expose the correct standard capability");
             if (!mud) {
                 var at = pos.relative(face);h.getLevel().setBlock(at, AllBlocks.FLUID_PIPE.getDefaultState(), 3);
                 var pipe = AllBlocks.FLUID_PIPE.get().updateBlockState(h.getLevel().getBlockState(at), face, null, h.getLevel(), at);
@@ -262,6 +262,23 @@ public final class WetProcessingGameTests {
             var fluid = source.get();h.assertTrue(fluid.getFluidType().getDensity() == 1400 && fluid.getFluidType().getViscosity() == 3500 && fluid.getTickDelay(h.getLevel()) == 20, "Slurries have their registered density, viscosity and slow world flow");
             h.assertTrue(!CEWorldFluids.bucket(new FluidStack(fluid, 1000)).isEmpty(), "Every slurry has a creative-tab bucket");
         }
+        h.succeed();
+    }
+    @GameTest(template = "test_wet_processing")
+    public static void twoPhaseClarifyingSplitsLightOverflowFromHeavyUnderflowDrain(GameTestHelper h) {
+        var be = assemble(h, new BlockPos(8, 4, 8), 7, 3, Direction.NORTH);be.setSpeed(2);
+        be.fluidPort(FEED).fill(new FluidStack(CEMetals.COPPER_EXTRACTION_EMULSION.get(), 750), EXECUTE);run(be, 200);
+        var drain = h.getLevel().getCapability(Capabilities.FluidHandler.BLOCK, be.getBlockPos().relative(Direction.SOUTH, 3).below(2), Direction.SOUTH);
+        h.assertTrue(drain != null && be.fluidPort(UNDERFLOW) != null, "The underflow drain exposes a fluid port");
+        h.assertTrue(drain.fill(new FluidStack(CEMetals.DILUTE_SULFURIC_ACID.get(), 100), EXECUTE) == 0, "The underflow drain refuses filling");
+        var light = be.fluidPort(OVERFLOW).drain(2000, EXECUTE);var heavy = drain.drain(2000, EXECUTE);
+        h.assertTrue(light.getAmount() == 250 && light.is(CEMetals.LOADED_COPPER_EXTRACTANT.get()), "The overflow gives the loaded extractant");
+        h.assertTrue(heavy.getAmount() == 500 && heavy.is(CEMetals.DILUTE_SULFURIC_ACID.get()), "The underflow drain gives the raffinate");
+        be.tanks[1].setFluid(new FluidStack(CEMetals.DILUTE_SULFURIC_ACID.get(), 63800));
+        be.fluidPort(FEED).fill(new FluidStack(CEMetals.COPPER_EXTRACTION_EMULSION.get(), 750), EXECUTE);run(be, 300);
+        h.assertTrue(be.status().equals("output") && be.tanks[0].getFluidAmount() == 750, "A full heavy tank blocks the batch");
+        var process = net.createplant.chemistry.ElectrolysisProcess.of(new FluidStack(CEMetals.COPPER_ELECTROLYTE.get(), 1));
+        h.assertTrue(process != null && process.metalAmount() == 4 && process.input() == 250 && process.metal() == Items.COPPER_INGOT, "Copper electrolyte gives four copper per cycle");
         h.succeed();
     }
 }

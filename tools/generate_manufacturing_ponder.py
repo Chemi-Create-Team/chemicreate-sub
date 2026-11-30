@@ -544,7 +544,7 @@ route('nickel', ('From pentlandite to nickel', 'ペントランド鉱からニ�
 route('chromium', ('From chromite to chromium', 'クロム鉄鉱からクロムを作る', '从铬铁矿制取铬'),
     ['chromite_ore', 'deepslate_chromite_ore', 'chromite', 'ferrochrome', 'chromium_ingot'], [
     step('crushing', 'crushing/chromite_ore', 'Crush chromite ore into the mineral feed.', 'クロム鉄鉱石を粉砕して鉱物原料にします。', '粉碎铬铁矿石取得矿物原料。'),
-    step('mixing', 'mixing/ferrochrome', "Superheat two chromite with one carbon powder in a basin. The ore's iron stays in the metal, giving ferrochrome.", '超加熱した鉢で、クロム鉄鉱2個と炭素粉1個を混ぜます。鉱石の鉄は金属に残り、フェロクロムになります。', '在超级加热的工作盆中混合2个铬铁矿与1份碳粉。矿石中的铁留在金属里，得到铬铁。'),
+    step('mixing', 'mixing/ferrochrome', "Superheat two chromite with two carbon powder in a basin. The ore's iron stays in the metal, giving ferrochrome.", '超加熱した鉢で、クロム鉄鉱2個と炭素粉2個を混ぜます。鉱石の鉄は金属に残り、フェロクロムになります。', '在超级加热的工作盆中混合2个铬铁矿与2份碳粉。矿石中的铁留在金属里，得到铬铁。'),
     step('mixing', 'mixing/stainless_steel_from_ferrochrome', 'Superheat six iron ingots, two ferrochrome and one nickel to make 600 mB of molten stainless steel.', '鉄インゴット6個・フェロクロム2個・ニッケル1個を超過熱して、溶融ステンレス600 mBを作ります。', '超级加热6个铁锭、2个铬铁和1个镍，得到600 mB熔融不锈钢。'),
     step('vessel', 'pressure_reaction/chromium_ingot', 'For parts that need pure chromium, use thermite with aluminium in a superheated stainless impeller vessel. Recover chromium, iron and alumina.', '純粋なクロムが要る部品には、ステンレス鋼の撹拌槽でアルミニウムと超加熱するテルミット法を使います。クロム・鉄・アルミナを回収します。', '需要纯铬的部件，在不锈钢搅拌槽中与铝超级加热进行铝热还原，回收铬、铁和氧化铝。'),
     step('mixing', 'mixing/stainless_steel_ingot', 'Pure chromium also makes molten stainless steel. Cast it in a basin and roll the slabs to obtain ingots.', '純粋なクロムからも溶融ステンレスを作れます。鉢とプレスで鋳造し、スラブを圧延するとインゴットになります。', '纯铬也可炼出熔融不锈钢。在工作盆中铸成板坯，再轧成钢锭。'),

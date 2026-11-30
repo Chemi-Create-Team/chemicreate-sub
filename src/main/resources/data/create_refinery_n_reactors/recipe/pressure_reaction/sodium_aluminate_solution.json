@@ -10,13 +10,13 @@
     },
     {
       "type": "neoforge:single",
-      "amount": 500,
+      "amount": 1000,
       "fluid": "create_refinery_n_reactors:caustic_soda_solution"
     }
   ],
   "results": [
     {
-      "amount": 500,
+      "amount": 1000,
       "id": "create_refinery_n_reactors:sodium_aluminate_solution"
     },
     {

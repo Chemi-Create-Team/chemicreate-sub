@@ -61,9 +61,9 @@ public class CarbonSteelGameTests {
             Item iron = Items.IRON_INGOT, carbon = CEItems.CARBON_POWDER.get(), pentlandite = item("pentlandite"), oxide = item("nickel_oxide"),
                 nickel = item("nickel_ingot"), chromite = item("chromite"), ferrochrome = item("ferrochrome"), stainless = CEItems.STAINLESS_STEEL_INGOT.get();
             var steps = new Step[]{
-                new Step("mixing/nickel_oxide_roasted_in_air", BlazeBurnerBlock.HeatLevel.KINDLED, new ItemStack[]{new ItemStack(pentlandite, 2)}, oxide, 1),
+                new Step("mixing/nickel_oxide_roasted_in_air", BlazeBurnerBlock.HeatLevel.KINDLED, new ItemStack[]{new ItemStack(pentlandite, 2)}, oxide, 2),
                 new Step("mixing/nickel_ingot_reduced_with_carbon", BlazeBurnerBlock.HeatLevel.SEETHING, new ItemStack[]{new ItemStack(oxide), new ItemStack(carbon)}, nickel, 1),
-                new Step("mixing/ferrochrome", BlazeBurnerBlock.HeatLevel.SEETHING, new ItemStack[]{new ItemStack(chromite, 2), new ItemStack(carbon)}, ferrochrome, 1)};
+                new Step("mixing/ferrochrome", BlazeBurnerBlock.HeatLevel.SEETHING, new ItemStack[]{new ItemStack(chromite, 2), new ItemStack(carbon, 2)}, ferrochrome, 2)};
             for (var step : steps) {
                 h.setBlock(pos.below(), AllBlocks.BLAZE_BURNER.getDefaultState().setValue(BlazeBurnerBlock.HEAT_LEVEL, step.heat()));basin.tick();
                 var input = basin.getInputInventory();var output = basin.getOutputInventory();

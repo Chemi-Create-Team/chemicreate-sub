@@ -110,8 +110,9 @@ public class TankCasingBlockEntity extends BlockEntity implements com.simibubi.c
         var drive = clarifier();
         if (drive == null) return fluidCapability;
         var port = drive.rimPort(worldPosition);
-        if (side != port.face(drive.front())) return null;
+        if (side != port.face(drive.front()) && !(port == RimPort.UNDERFLOW && side == Direction.DOWN)) return null;
         return switch (port) {
+            case UNDERFLOW -> drive.fluidPort(Role.UNDERFLOW);
             case OVERFLOW -> drive.fluidPort(Role.OVERFLOW);
             case SLURRY_INLET -> drive.fluidPort(Role.FEED);
             default -> null;

@@ -10,13 +10,14 @@
     },
     {
       "type": "neoforge:single",
-      "amount": 500,
+      "amount": 1000,
       "fluid": "create_refinery_n_reactors:oxygen_gas"
     }
   ],
   "results": [
     {
-      "id": "create_refinery_n_reactors:chromium_oxide"
+      "id": "create_refinery_n_reactors:chromium_oxide",
+      "count": 2
     },
     {
       "id": "minecraft:iron_nugget",

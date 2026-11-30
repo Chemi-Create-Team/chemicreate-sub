@@ -89,6 +89,11 @@ public final class CEMetals {
     public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> TIN_SULFATE_SOLUTION = stream("tin_sulfate_solution", 0xEEC9D9DB);
     public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> LEAD_CHLORIDE_SOLUTION = stream("lead_chloride_solution", 0xEEE6E2D2);
     public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> DILUTE_SULFURIC_ACID = stream("dilute_sulfuric_acid", 0xEED4DB96);
+    public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> COPPER_EXTRACTANT = stream("copper_extractant", 0xEEE8DC8A);
+    public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> LOADED_COPPER_EXTRACTANT = stream("loaded_copper_extractant", 0xEE2F6B3E);
+    public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> COPPER_EXTRACTION_EMULSION = stream("copper_extraction_emulsion", 0xEE7FA878);
+    public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> COPPER_STRIP_EMULSION = stream("copper_strip_emulsion", 0xEE4F8FA6);
+    public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> COPPER_ELECTROLYTE = stream("copper_electrolyte", 0xEE1F4FB0);
 
     private CEMetals() { }
 

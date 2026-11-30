@@ -13,13 +13,14 @@
     },
     {
       "type": "neoforge:single",
-      "amount": 500,
+      "amount": 1500,
       "fluid": "create_refinery_n_reactors:hydrochloric_acid"
     }
   ],
   "results": [
     {
-      "id": "create_refinery_n_reactors:titanium_dioxide"
+      "id": "create_refinery_n_reactors:titanium_dioxide",
+      "count": 3
     },
     {
       "id": "minecraft:iron_nugget",

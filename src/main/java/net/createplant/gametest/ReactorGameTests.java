@@ -122,12 +122,12 @@ public class ReactorGameTests {
         var sulfate=CEMetals.ZIRCONIUM_SULFATE_SOLUTION.get();
         var feed=h.getLevel().getCapability(Capabilities.FluidHandler.BLOCK,vessel.getBlockPos(),Direction.WEST);
         h.assertTrue(items.insertItem(0,new ItemStack(zircon,3),false).isEmpty() && feed!=null
-            && feed.fill(new FluidStack(acid,600),EXECUTE)==600,"Load zircon and more acid than the first batch needs");
+            && feed.fill(new FluidStack(acid,1200),EXECUTE)==1200,"Load zircon and more acid than the first batch needs");
         run(vessel,105);
         int sand=vessel.inputItemSlots();
         h.assertTrue(items.getStackInSlot(sand).is(Items.SAND) && items.getStackInSlot(0).getCount()==1,"The first batch leaves its sand and a spare zircon");
-        var solution=feed.drain(new FluidStack(sulfate,500),EXECUTE);
-        h.assertTrue(solution.is(sulfate) && solution.getAmount()==500 && feed.fill(solution,EXECUTE)==500,"Take the product and feed it back through a real side port");
+        var solution=feed.drain(new FluidStack(sulfate,1000),EXECUTE);
+        h.assertTrue(solution.is(sulfate) && solution.getAmount()==1000 && feed.fill(solution.copyWithAmount(500),EXECUTE)==500,"Take the product and feed it back through a real side port");
         run(vessel,1);
         h.assertTrue(vessel.running(),"Superheated sulfate starts crystallizing with unrelated feed and products still present");
         var lines=new ArrayList<net.minecraft.network.chat.Component>();
@@ -135,7 +135,7 @@ public class ReactorGameTests {
         h.assertTrue(lines.stream().noneMatch(line->line.getString().contains("→")),"The running goggles show progress without a recipe");
         var stock=lines.stream().map(net.minecraft.network.chat.Component::getString).toList();
         h.assertTrue(stock.stream().anyMatch(line->line.contains(new FluidStack(sulfate,1).getHoverName().getString()) && line.contains("495 mB"))
-            && stock.stream().anyMatch(line->line.contains(new FluidStack(acid,1).getHoverName().getString()) && line.contains("100 mB"))
+            && stock.stream().anyMatch(line->line.contains(new FluidStack(acid,1).getHoverName().getString()) && line.contains("200 mB"))
             && stock.stream().anyMatch(line->line.contains(FluidForm.STEAM.stack(1).getHoverName().getString()) && line.contains("4 mB")),
             "The unshifted goggles show all liquid and gas amounts together: "+stock);
         h.assertTrue(goggleItem(lines,"item_input",new ItemStack(zircon)) && goggleItem(lines,"item_output",new ItemStack(Items.SAND)),
@@ -143,7 +143,7 @@ public class ReactorGameTests {
         run(vessel,105);
         var hydrate=items.extractItem(sand+1,1,false);
         h.assertTrue(hydrate.is(CEMetals.ZIRCONIUM_SULFATE_HYDRATE.get()) && items.getStackInSlot(sand).is(Items.SAND)
-            && items.getStackInSlot(0).getCount()==1 && in(vessel).getFluidInTank(0).getAmount()==100,
+            && items.getStackInSlot(0).getCount()==1 && in(vessel).getFluidInTank(0).getAmount()==200,
             "Crystallization consumes only the sulfate solution");
         net.createplant.client.GoggleSpec.vessel(vessel,lines,false);
         h.assertTrue(lines.stream().noneMatch(line->line.getString().contains("→") || line.getString().contains("goggle_spec.create_refinery_n_reactors.target")),
@@ -208,29 +208,29 @@ public class ReactorGameTests {
         var sulfate = CEMetals.ZIRCONIUM_SULFATE_SOLUTION.get();
         var acid = CESharedChemicals.SULFURIC_ACID.get();
         h.assertTrue(vessel.itemPort().insertItem(0, new ItemStack(zircon, 3), false).isEmpty()
-            && in(vessel).fill(new FluidStack(acid, 600), EXECUTE) == 600
+            && in(vessel).fill(new FluidStack(acid, 1200), EXECUTE) == 1200
             && vessel.getTankInventory().fill(new FluidStack(Fluids.WATER, 1000), EXECUTE) == 1000,
             "Start the first stage with water in storage and some surplus zircon and acid");
         run(vessel, 100);
         int slot = vessel.inputItemSlots();
-        h.assertTrue(vessel.displayedItem(slot).is(Items.SAND) && products(vessel).getOrDefault(sulfate, 0) == 500,
+        h.assertTrue(vessel.displayedItem(slot).is(Items.SAND) && products(vessel).getOrDefault(sulfate, 0) == 1000,
             "The preceding stage really placed the solution in a product buffer");
 
         var registry = h.getLevel().registryAccess();
         vessel.loadWithComponents(vessel.saveWithoutMetadata(registry), registry);
         vessel.validateStructure();
         run(vessel, 45);
-        h.assertTrue(vessel.running() && gasProducts(vessel) > 0 && products(vessel).getOrDefault(sulfate, 0) < 500
+        h.assertTrue(vessel.running() && gasProducts(vessel) > 0 && products(vessel).getOrDefault(sulfate, 0) < 1000
             && out(vessel).drain(new FluidStack(sulfate, 1000), SIMULATE).isEmpty(),
             "Only the crystallizing charge is protected from drains once the batch has started");
         vessel.loadWithComponents(vessel.saveWithoutMetadata(registry), registry);
         vessel.validateStructure();
         run(vessel, 100);
         h.assertTrue(vessel.displayedItem(slot + 1).is(CEMetals.ZIRCONIUM_SULFATE_HYDRATE.get())
-            && vessel.displayedItem(slot + 1).getCount() == 1 && gasProducts(vessel) == 400
+            && vessel.displayedItem(slot + 1).getCount() == 2 && gasProducts(vessel) == 800
             && products(vessel).getOrDefault(sulfate, 0) == 0
             && vessel.getTankInventory().getFluidAmount() == 1000
-            && in(vessel).getFluidInTank(0).getAmount() == 100 && vessel.displayedItem(0).getCount() == 1,
+            && in(vessel).getFluidInTank(0).getAmount() == 200 && vessel.displayedItem(0).getCount() == 1,
             "The visible sulfate becomes a hydrate after reload even with unrelated contents: " + vessel.status() + ", " + products(vessel));
         h.succeed();
     }

@@ -9,11 +9,15 @@
     },
     {
       "item": "create_refinery_n_reactors:carbon_powder"
+    },
+    {
+      "item": "create_refinery_n_reactors:carbon_powder"
     }
   ],
   "results": [
     {
-      "id": "create_refinery_n_reactors:ferrochrome"
+      "id": "create_refinery_n_reactors:ferrochrome",
+      "count": 2
     }
   ],
   "heat_requirement": "superheated"

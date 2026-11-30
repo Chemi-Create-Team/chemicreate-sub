@@ -43,6 +43,8 @@ public record ElectrolysisProcess(Fluid feed, int input, Fluid cathode, int cath
                 Items.AIR, 0, CESharedChemicals.SULFURIC_ACID.get(), 1, SULFUROUS_JOULES_PER_PLATE),
             metal(CEMetals.IRON_SULFATE_SOLUTION.get(), Items.IRON_INGOT),
             metal(CEMetals.COPPER_SULFATE_SOLUTION.get(), Items.COPPER_INGOT),
+            // Solvent extraction concentrates the copper fourfold: 250 mB electrolyte gives four ingots and returns its strip acid.
+            new ElectrolysisProcess(CEMetals.COPPER_ELECTROLYTE.get(), 250, Fluids.EMPTY, 0, Fluids.EMPTY, 0, Items.COPPER_INGOT, 4, CEMetals.DILUTE_SULFURIC_ACID.get(), 250, 20000),
             metal(CEMetals.ZINC_SULFATE_SOLUTION.get(), com.simibubi.create.AllItems.ZINC_INGOT.get()),
             metal(CEMetals.TIN_SULFATE_SOLUTION.get(), CEMetals.TIN_INGOT.get()),
             metal(CEMetals.LEAD_CHLORIDE_SOLUTION.get(), CEMetals.LEAD_INGOT.get(), CEChlorAlkali.HYDROCHLORIC_ACID.get()));

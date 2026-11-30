@@ -70,6 +70,7 @@ public final class FluidHazards {
         entry("copper_leach_slurry",293,1,true,false), entry("iron_leach_slurry",293,1,true,false),
         entry("zinc_leach_slurry",293,1,true,false), entry("tin_leach_slurry",293,1,true,false), entry("lead_leach_slurry",293,1,true,false),
         entry("dilute_sulfuric_acid",293,1,true,false),
+        entry("copper_extraction_emulsion",293,1,true,false), entry("copper_strip_emulsion",293,1,true,false), entry("copper_electrolyte",293,1,true,false),
         entry("uranyl_nitrate_solution",293,1,true,false),
         entry("uranium_hexafluoride",340,1,true,true), entry("enriched_uranium_hexafluoride",340,1,true,true),
         entry("compact_enriched_uranium_hexafluoride",340,1,true,true),

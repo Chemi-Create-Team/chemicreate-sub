@@ -1,0 +1,21 @@
+{
+  "type": "create:mixing",
+  "ingredients": [
+    {
+      "type": "neoforge:single",
+      "fluid": "create_refinery_n_reactors:copper_sulfate_solution",
+      "amount": 500
+    },
+    {
+      "type": "neoforge:single",
+      "fluid": "create_refinery_n_reactors:copper_extractant",
+      "amount": 250
+    }
+  ],
+  "results": [
+    {
+      "id": "create_refinery_n_reactors:copper_extraction_emulsion",
+      "amount": 750
+    }
+  ]
+}
