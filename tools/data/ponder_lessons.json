@@ -5335,9 +5335,9 @@
     "zh_cn": "断开信号会打开百叶窗并恢复冷却。用护目镜查看运行状态与流量。"
   },
   "guide.module_cooling.step_3": {
-    "en_us": "Pipe water into the lowest front port to replace water lost to evaporation. In an open tower, higher process flow makes the shower denser and the sump louder.",
-    "ja_jp": "正面最下段から蒸発した分の水を補給します。開放式では工程流体の流量が多いほど雨脚が強くなり、近くで着水音が大きく聞こえます。",
-    "zh_cn": "从正面底层的接口补充蒸发的水。开式塔处理的流量越大，喷淋的雨滴越密，水池旁的落水声也越响。"
+    "en_us": "The closed tower takes make-up water for evaporation at the lowest front block. The open tower needs no make-up water and has one inlet and one outlet; the more process flow, the heavier its rain and the louder the splash nearby.",
+    "ja_jp": "密閉式は正面最下段から蒸発した分の水を補給します。開放式は補給水が不要で、入口と出口が1つずつです。工程流体の流量が多いほど雨脚が強くなり、近くで着水音が大きく聞こえます。",
+    "zh_cn": "密闭式从正面最下层补充蒸发损失的水。开放式无需补水，只有一个入口和一个出口；工艺流体流量越大，雨势越强，附近的落水声也越大。"
   },
   "guide.module_cooling.step_4": {
     "en_us": "On the opposite face, take cooled fluid from the bottom center. Connect this outlet to a pump and your next machine.",

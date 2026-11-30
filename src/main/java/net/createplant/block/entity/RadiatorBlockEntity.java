@@ -199,6 +199,7 @@ public class RadiatorBlockEntity extends KineticBlockEntity {
         formed=true;
         savedClaim=true;
         portEpoch++;
+        boolean open=getBlockState().is(CEProcessBlocks.OPEN_COOLING_RADIATOR.get());
         List<BlockPos> connections=new ArrayList<>(3);
         for (int x=-1;x<=1;x++) for (int z=-1;z<=1;z++) {
             for (int y=0;y<3;y++) {
@@ -207,7 +208,7 @@ public class RadiatorBlockEntity extends KineticBlockEntity {
                 var state=part.getBlockState();
                 boolean frontFace=x==front.getStepX() && z==front.getStepZ();
                 boolean outlet=y==0 && x==-front.getStepX() && z==-front.getStepZ();
-                boolean port=frontFace && (y==0 || y==2) || outlet;
+                boolean port=frontFace && (y==0 && !open || y==2) || outlet;
                 part.controller=worldPosition;
                 var next=state.setValue(CoolerRadiatorBlock.SECTION,CoolerRadiatorBlock.Section.values()[y+1])
                     .setValue(CoolerRadiatorBlock.FACING,outlet ? front.getOpposite() : front)
@@ -235,6 +236,8 @@ public class RadiatorBlockEntity extends KineticBlockEntity {
     public float fanRpm() { return fanRpm; }
     public int sprayWaterAmount() { return sprayWater; }
     public int sprayWaterCapacity() { return SUMP_CAPACITY; }
+    /** The open tower sprays its own process water: no make-up port, no sump. */
+    public boolean isOpen() { return getBlockState().is(CEProcessBlocks.OPEN_COOLING_RADIATOR.get()); }
     public boolean spraying() { return spraying; }
 
     @Override public void tick() {
@@ -247,16 +250,18 @@ public class RadiatorBlockEntity extends KineticBlockEntity {
         int previousFlow=flow;float previousRpm=fanRpm;boolean wasSpraying=spraying;
         fanRpm=0;flow=0;
         if (level.getBlockEntity(worldPosition.above(3)) instanceof CoolingFanBlockEntity fan) fanRpm=Math.abs(fan.getSpeed());
-        spraying=fanRpm>0 && sprayWater>0;
+        boolean open=isOpen();
+        spraying=open ? fanRpm>0 && !input.isEmpty() : fanRpm>0 && sprayWater>0;
         try{
             var fluid=input.getFluid();
+            if(open && !fluid.isEmpty() && !(FluidState.liquidWater(fluid) && !TwoPhase.is(fluid))) { coolingCredit=0;spraying=false;ProductionMonitor.limitedBy(this,"feed");return; }
             if(fluid.isEmpty()) { coolingCredit=0;ProductionMonitor.limitedBy(this,"feed");return; }
             double season=SeasonalThermal.cooling(level);
             int maxRpm=com.simibubi.create.infrastructure.config.AllConfigs.server().kinetics.maxRotationSpeed.get();
             int maximum=Math.max(1,(int)(100d*maxRpm/64*season));
             ProductionMonitor.plan(this,maximum*4d,0,0);
             if(fanRpm<=0){coolingCredit=0;ProductionMonitor.limitedBy(this,"speed");return;}
-            if(sprayWater<=0){coolingCredit=0;ProductionMonitor.limitedBy(this,"water");return;}
+            if(!open && sprayWater<=0){coolingCredit=0;ProductionMonitor.limitedBy(this,"water");return;}
             var pass=cooling(fluid,input.kelvin(),input.heat().quality(fluid));
             var cooled=pass.shift();
             var change=PhaseChange.transfer(fluid,pass.level(),FluidState.pressure(fluid));
@@ -266,6 +271,11 @@ public class RadiatorBlockEntity extends KineticBlockEntity {
             double perBatch=pass.sprayWaterFor(change.consumed())*Concentration.JOULES_PER_MB;
             double available=sprayWater*Concentration.JOULES_PER_MB-evaporationCarry;
             int wetted=perBatch>0 ? Math.min(feed,(int)Math.floor(available/perBatch)) : feed;
+            if(open) {
+                // Evaporation comes out of the process water itself: each batch needs its flow plus its share of loss.
+                double loss=perBatch/Concentration.JOULES_PER_MB;
+                wetted=Math.min(feed,(int)Math.floor((input.getFluidAmount()-evaporationCarry/Concentration.JOULES_PER_MB)/(change.consumed()+loss)));
+            }
             int batches=change.fitting(wetted,output,cooled.kelvin(),cooled.quality());
             ProductionMonitor.limitedBy(this,batches<wetted ? "output" : wetted<feed ? "water" : input.getFluidAmount()<capacity ? "feed" : capacity<maximum ? "speed" : "rated");
             if(batches<=0)return;
@@ -273,10 +283,16 @@ public class RadiatorBlockEntity extends KineticBlockEntity {
             flow=change.consumed()*batches;
             input.drain(flow,IFluidHandler.FluidAction.EXECUTE);
             evaporationCarry+=batches*perBatch;
-            int evaporated=Math.min(sprayWater,(int)(evaporationCarry/Concentration.JOULES_PER_MB));
-            sprayWater-=evaporated;
-            evaporationCarry-=evaporated*Concentration.JOULES_PER_MB;
-            spraying=sprayWater>0;
+            if(open) {
+                int evaporated=Math.min(input.getFluidAmount(),(int)(evaporationCarry/Concentration.JOULES_PER_MB));
+                input.drain(evaporated,IFluidHandler.FluidAction.EXECUTE);
+                evaporationCarry-=evaporated*Concentration.JOULES_PER_MB;
+            } else {
+                int evaporated=Math.min(sprayWater,(int)(evaporationCarry/Concentration.JOULES_PER_MB));
+                sprayWater-=evaporated;
+                evaporationCarry-=evaporated*Concentration.JOULES_PER_MB;
+                spraying=sprayWater>0;
+            }
             ProductionMonitor.produced(this,produced,0,0);
             coolingCredit-=flow;
             setChanged();
@@ -293,7 +309,8 @@ public class RadiatorBlockEntity extends KineticBlockEntity {
         var state=getBlockState();
         if (side!=null && (!state.getValue(CoolerRadiatorBlock.PORT) || side!=state.getValue(CoolerRadiatorBlock.FACING))) return null;
         boolean outlet=side!=null && state.getValue(CoolerRadiatorBlock.OUTLET);
-        boolean makeup=side!=null && !outlet && state.getValue(CoolerRadiatorBlock.SECTION)==CoolerRadiatorBlock.Section.BOTTOM;
+        boolean open=root.isOpen();
+        boolean makeup=side!=null && !outlet && !open && state.getValue(CoolerRadiatorBlock.SECTION)==CoolerRadiatorBlock.Section.BOTTOM;
         boolean inlet=side!=null && !outlet && !makeup;
         int epoch=root.portEpoch;
         return new IFluidHandler() {
@@ -312,7 +329,7 @@ public class RadiatorBlockEntity extends KineticBlockEntity {
                 return i==1 && !inlet ? root.output.getCapacity() : 0;
             }
             @Override public boolean isFluidValid(int i,FluidStack s) {
-                return i==0 && live() && !s.isEmpty() && (inlet || makeup && FluidState.liquidWater(s) && !TwoPhase.is(s));
+                return i==0 && live() && !s.isEmpty() && (inlet && (!open || FluidState.liquidWater(s) && !TwoPhase.is(s)) || makeup && FluidState.liquidWater(s) && !TwoPhase.is(s));
             }
             @Override public int fill(FluidStack s,FluidAction a) {
                 if (!isFluidValid(0,s)) return 0;
@@ -335,8 +352,8 @@ public class RadiatorBlockEntity extends KineticBlockEntity {
     @Override public boolean addToGoggleTooltip(List<Component> lines,boolean shift) {
         var root=owner();if(root==null || root.fanCount()==0){lines.add(Component.translatable("radiator.create_refinery_n_reactors.incomplete"));return true;}
         lines.add(Component.translatable("grade.create_refinery_n_reactors.radiator",root.fanCount(),root.flow/5d));
-        lines.add(Component.translatable("radiator.create_refinery_n_reactors.sump",root.sprayWater,SUMP_CAPACITY));
-        if(root.sprayWater==0)lines.add(Component.translatable("radiator.create_refinery_n_reactors.dry"));
+        if(!root.isOpen())lines.add(Component.translatable("radiator.create_refinery_n_reactors.sump",root.sprayWater,SUMP_CAPACITY));
+        if(!root.isOpen() && root.sprayWater==0)lines.add(Component.translatable("radiator.create_refinery_n_reactors.dry"));
         if(!root.input.isEmpty())lines.add(FluidThermal.readout(root.input.getFluid()));if(!root.output.isEmpty())lines.add(FluidThermal.readout(root.output.getFluid()));return true;
     }
     @Override protected void write(CompoundTag tag,HolderLookup.Provider lookup,boolean packet) {

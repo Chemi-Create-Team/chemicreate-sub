@@ -58,9 +58,10 @@ public final class RadiatorRenderer extends SafeBlockEntityRenderer<RadiatorBloc
         pose.mulPose(Axis.YP.rotationDegrees(-direction.toYRot()));
         pose.translate(-.5, 0, -.5);
         var master = be.owner();
-        if (master != null && master.fanCount() > 0 && master.sprayWaterAmount() > 0) {
+        if (master != null && master.fanCount() > 0 && (master.sprayWaterAmount() > 0 || master.isOpen() && master.spraying())) {
+            int sump = master.isOpen() ? master.sprayWaterCapacity() / 2 : master.sprayWaterAmount();
             float bottom = 4.55f * PIXEL;
-            float surface = bottom + 2.1f * PIXEL * master.sprayWaterAmount() / master.sprayWaterCapacity();
+            float surface = bottom + 2.1f * PIXEL * sump / master.sprayWaterCapacity();
             var water = NeoForgeCatnipServices.FLUID_HELPER;
             FluidRenderHelper.renderStillTiledFace(Direction.UP, -14.4f * PIXEL, -14.4f * PIXEL, 30.4f * PIXEL, 30.4f * PIXEL, surface,
                 FluidRenderHelper.getFluidBuilder(buffers), pose, light, water.getColor(WATER, null, null),

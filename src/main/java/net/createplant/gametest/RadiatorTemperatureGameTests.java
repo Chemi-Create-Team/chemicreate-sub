@@ -59,9 +59,8 @@ public class RadiatorTemperatureGameTests {
         h.assertTrue(open.owner()==null && closed.owner()==closed,"A mixed shell cannot form or disable its neighbour");
         h.setBlock(mixed,CEProcessBlocks.OPEN_COOLING_RADIATOR.get());
         open.lazyTick();
-        makeup(h,next).fill(new FluidStack(Fluids.WATER,500),EXECUTE);
-        h.assertTrue(open.owner()==open && open.sprayWaterAmount()==500 && closed.sprayWaterAmount()==0,
-            "A repaired open cell has its own water connection");
+        h.assertTrue(open.owner()==open && makeup(h,next)==null && closed.sprayWaterAmount()==0,
+            "A repaired open cell forms again and has no make-up connection");
         h.succeed();
     }
     @GameTest(template="test_fractionation")
@@ -73,12 +72,14 @@ public class RadiatorTemperatureGameTests {
             var inlet = part.port(Direction.NORTH);
             var drive = (CoolingFanBlockEntity) h.getBlockEntity(fan);
             drive.setSpeed(64);
-            makeup(h,fan).fill(new FluidStack(Fluids.WATER,4000),EXECUTE);
             boolean open = body == CEProcessBlocks.OPEN_COOLING_RADIATOR.get();
+            if (!open) makeup(h,fan).fill(new FluidStack(Fluids.WATER,4000),EXECUTE);
             for (int feed : new int[]{1,25,100,0}) {
                 if (feed > 0) inlet.fill(FluidForm.WARM_WATER.stack(feed),EXECUTE);
                 run(root);
-                h.assertTrue(root.actualFlow() == feed && root.openSprayFlowMbPerTick() == (open ? feed / 5f : 0),
+                // The open tower also loses its own evaporation from the feed, so a little less than the feed passes.
+                int flow = root.actualFlow();
+                h.assertTrue((open ? flow <= feed && (feed < 25 || flow > 0) : flow == feed) && root.openSprayFlowMbPerTick() == (open ? flow / 5f : 0),
                     "Shower flow follows processed mB/t even at unchanged RPM, including starvation");
                 h.assertTrue(part.openSprayFlowMbPerTick() == 0,"Only the open cell controller emits rain");
             }
@@ -359,7 +360,8 @@ public class RadiatorTemperatureGameTests {
         var tower=cell(h,fan,body);
         h.setBlock(fan.below(4),AllBlocks.CREATIVE_MOTOR.getDefaultState().setValue(BlockStateProperties.FACING,Direction.UP));
         ((CreativeMotorBlockEntity)h.getBlockEntity(fan.below(4))).generatedSpeed.setValue(64);
-        makeup(h,fan).fill(new FluidStack(Fluids.WATER,4000),EXECUTE);
+        var water=makeup(h,fan);
+        if (water!=null) water.fill(new FluidStack(Fluids.WATER,4000),EXECUTE);
         return tower;
     }
     @GameTest(template="test_fractionation",timeoutTicks=240)
@@ -377,13 +379,38 @@ public class RadiatorTemperatureGameTests {
         feed.fill(steam,EXECUTE);
         h.succeedWhen(()->{
             var product=second.port(null).getFluidInTank(1);
-            h.assertTrue(product.getAmount()==500 && FluidState.liquidWater(product) && FluidState.temperature(product)==8,
+            h.assertTrue(product.getAmount()>0 && product.getAmount()<500 && FluidState.liquidWater(product) && FluidState.temperature(product)==8,
                 "All steam must condense at the first cell and cool another level in the second");
-            h.assertTrue(first.port(null).getFluidInTank(1).isEmpty() && first.sprayWaterAmount()<4000 && second.sprayWaterAmount()<4000,
+            h.assertTrue(first.port(null).getFluidInTank(1).isEmpty() && first.sprayWaterAmount()<4000,
                 "Each plumbed stage pays its own evaporative duty");
         });
     }
 
+    @GameTest(template="test_fractionation")
+    public static void openTowerHasOneInletOneOutletAndEvaporatesProcessWater(GameTestHelper h) {
+        var fan=new BlockPos(5,5,5);
+        var open=cell(h,fan,CEProcessBlocks.OPEN_COOLING_RADIATOR.get());
+        h.assertTrue(open.owner()==open && makeup(h,fan)==null
+            && !h.getBlockState(fan.below(3).north()).getValue(CoolerRadiatorBlock.PORT),"The open tower has no lower front port");
+        var in=h.getLevel().getCapability(Capabilities.FluidHandler.BLOCK,h.absolutePos(fan.below().north()),Direction.NORTH);
+        var out=((RadiatorBlockEntity)h.getBlockEntity(fan.below(3).south())).port(Direction.SOUTH);
+        h.assertTrue(in!=null && out!=null,"Open tower keeps its inlet and outlet");
+        h.assertTrue(in.fill(new FluidStack(Fluids.LAVA,100),SIMULATE)==0,"The open tower refuses non-water fluids");
+        ((CoolingFanBlockEntity)h.getBlockEntity(fan)).setSpeed(64);
+        in.fill(FluidForm.WARM_WATER.stack(1000),EXECUTE);
+        for (int i=0;i<10;i++) run(open);
+        int made=out.drain(1000,EXECUTE).getAmount();
+        h.assertTrue(made>0 && made<1000 && open.spraying(),"Cooled output is smaller than the input: the loss evaporated, no make-up needed: "+made+" "+open.spraying()+" "+open.port(null).getFluidInTank(1).getAmount());
+        h.succeed();
+    }
+    @GameTest(template="test_fractionation")
+    public static void closedTowerStillExposesItsMakeupPort(GameTestHelper h) {
+        var fan=new BlockPos(5,5,5);
+        cell(h,fan);
+        var water=makeup(h,fan);
+        h.assertTrue(water!=null && water.fill(new FluidStack(Fluids.WATER,500),EXECUTE)==500,"Closed tower keeps make-up port");
+        h.succeed();
+    }
     @GameTest(template="test_fractionation",timeoutTicks=240)
     public static void manualParallelTeeSuppliesBothIndependentInlets(GameTestHelper h) {
         var leftFan=new BlockPos(5,6,8);
@@ -407,7 +434,7 @@ public class RadiatorTemperatureGameTests {
         h.succeedWhen(()->{
             var a=left.port(null).getFluidInTank(1);
             var b=right.port(null).getFluidInTank(1);
-            h.assertTrue(!a.isEmpty() && !b.isEmpty() && a.getAmount()+b.getAmount()==1000,
+            h.assertTrue(!a.isEmpty() && !b.isEmpty() && a.getAmount()+b.getAmount()<=1000 && a.getAmount()+b.getAmount()>900,
                 "The external tee divides one finite charge between two independent inventories");
             h.assertTrue(FluidState.temperature(a)==8 && FluidState.temperature(b)==8,
                 "Both branches cool by one pass");

@@ -55,8 +55,8 @@ final class FinFanClientCheck {
                 var sump = ((RadiatorBlockEntity) level.getBlockEntity(base.north())).port(Direction.NORTH);
                 var process = ((RadiatorBlockEntity) level.getBlockEntity(base.above(2).north())).port(Direction.NORTH);
                 var outlet = ((RadiatorBlockEntity) level.getBlockEntity(base.south())).port(Direction.SOUTH);
-                if (cell.owner() != cell || cell.fanCount() != 1 || sump == null || process == null || outlet == null
-                    || sump.fill(new FluidStack(Fluids.WATER, 22000), FluidAction.EXECUTE) != 22000
+                if (cell.owner() != cell || cell.fanCount() != 1 || (hub == 1) != (sump != null) || process == null || outlet == null
+                    || sump != null && sump.fill(new FluidStack(Fluids.WATER, 22000), FluidAction.EXECUTE) != 22000
                     || process.fill(FluidForm.WARM_WATER.stack(16000), FluidAction.EXECUTE) != 16000)
                     throw new IllegalStateException("Each complete wet tower must accept its own makeup water and process fluid");
                 var shaft = origin.east(hub).below();
@@ -72,6 +72,7 @@ final class FinFanClientCheck {
 
     /** Returns true once every view is captured. */
     static boolean tick(Minecraft mc) {
+        if (view >= VIEWS.length) return true; // the client may tick once more before it stops
         ticks++;
         if (mc.screen != null)
             mc.setScreen(null);

@@ -275,7 +275,7 @@ public final class MachineReadings {
         if (be instanceof RadiatorBlockEntity radiator) {
             switch(key) {
                 case "structure":return new Reading(radiator.fanCount(),1);
-                case "fluid_2":return new Reading(radiator.sprayWaterAmount(),radiator.sprayWaterCapacity());
+                case "fluid_2":if(radiator.isOpen())return null;return new Reading(radiator.sprayWaterAmount(),radiator.sprayWaterCapacity());
                 case "flow_lower":return new Reading(radiator.actualFlow()/5d,radiator.fanCount()*20d*net.createplant.thermal.SeasonalThermal.cooling(radiator.getLevel()));
             }
         }
