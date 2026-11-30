@@ -379,28 +379,6 @@ def radiators():
     write(A / 'models/item/open_cooling_radiator.json', {'parent':NS+'block/open_cooling_radiator'})
 
 
-def blades():
-    """One swept, stepped sheet-metal vane copied eight times around the same axle."""
-    pieces = []
-    # Chordwise offsets give the vanes pitch. Swept tips leave clear openings between vanes.
-    strips = ((-.95,.95,3.6,9.5,7.25),(-2.55,-1.15,7.3,14.6,7.90),
-              (-1.15,.15,6.4,16,7.55),(.15,1.45,7,16.85,7.20),(1.45,2.75,8.1,16.5,6.85),
-              (2.75,3.75,10.7,15.9,6.50))
-    for index in range(8):
-        for left,right,root,tip,height in strips:
-            xl,zl,xh,zh = left,root,right,tip
-            # The underlying cube is cardinal. Its only element rotation is the optional 45°.
-            for _ in range(index//2):
-                xl,zl,xh,zh = -zh,xl,-zl,xh
-            faces = {side:('blade',[0,5,13,6]) for side in SIDES}
-            faces.update(up=('blade',[2,1,15,5]),down=('lining',[2,1,15,5]))
-            piece = box((8+xl,height,8+zl),(8+xh,height+.48,8+zh),faces)
-            if index%2:
-                piece['rotation']={'axis':'y','angle':-45,'origin':[8,7.5,8]}
-            pieces.append(piece)
-    return pieces
-
-
 def bearing_support():
     # Four fixed beams span from the bearing cap to the matching socket on each side shroud.
     beams = [box((5.35,11.05,5.35),(10.65,13.6,10.65),{s:'cast_iron' for s in SIDES})]
@@ -424,14 +402,20 @@ def fan():
         if e['faces']['down']['texture'] == '#cast_iron':
             e['faces']['down']['texture'] = '#lining'
     write(A / 'models/block/cooling_fan/rotor.json', rotor)
-    write(A / 'models/block/cooling_fan/blades.json', {'textures': {'blade': C + 'fan_blade', 'lining': C + 'stainless', 'particle': C + 'fan_blade'}, 'elements': blades()})
+    fan_path = NS + 'block/cooling_fan/'
+    # Rotate a single pitched paddle about the hub, keeping its UVs and pitch on every spoke.
+    blades = {f'blade_{angle}': {'parent': fan_path + 'blade', 'transform': {'origin': 'center', 'rotation': [0, angle, 0]}}
+              for angle in range(0, 360, 45)}
+    write(A / 'models/block/cooling_fan/blades.json',
+          {'loader': 'neoforge:composite', 'textures': {'particle': C + 'fan_blade'}, 'children': blades})
     block = json.loads((A / 'models/block/cooling_fan/block.json').read_text(encoding='utf-8'))
     block['textures']['lining'] = C + 'stainless'
     block['elements'] = pierced_plate(4,5,0,2,'cast_iron','lining','cast_iron') + bearing_support()
     write(A / 'models/block/cooling_fan/block.json', block)
     item = json.loads((A / 'models/item/cooling_fan.json').read_text(encoding='utf-8'))
-    item['textures'] = {**rotor_textures, 'blade': C + 'fan_blade'}
-    item['elements'] = block['elements'] + rotor['elements'] + blades()
+    item['loader'] = 'neoforge:composite'
+    item['textures'] = {'particle': C + 'fan_hub'}
+    item['children'] = {'support': {'parent': fan_path + 'block'}, 'rotor': {'parent': fan_path + 'rotor'}, **blades}
     write(A / 'models/item/cooling_fan.json', item)
 
 
