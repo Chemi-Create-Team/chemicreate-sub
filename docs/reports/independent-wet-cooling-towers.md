@@ -16,6 +16,14 @@
 
 ![開放式と密閉式の稼働中の断面](images/independent-wet-towers/cutaway.jpg)
 
+## 0.10.1 のファン羽根
+
+0.9.12の羽根を元に、長さ13 px・幅7 px・厚さ1 pxの一枚板を8枚配置した。1枚の羽根に元の22.5度の傾きと表裏のUVを持たせ、軸の中心から45度ずつ回したモデルを設置時とアイテム表示で使う。元の羽根は単一要素として管理する。[羽根モデル](../../src/main/resources/assets/create_refinery_n_reactors/models/block/cooling_fan/blade.json)・[配置の生成処理](../../tools/generate_fin_fan_assets.py)・[実装コミット](https://github.com/Chemi-Create-Team/chemicreate-sub/commit/9207f00a30db49bc7e478ec4ed88c8fb1fdf4827)
+
+密閉式・開放式の実機を64 RPMで駆動し、8枚の一枚板が固定支柱の下で回ることを上から確認した。Minecraft 1.21.1とNeoForge 21.1.219で、読み込み後の羽根48面すべての頂点座標とUVが、設置時とアイテム表示で一致することも確認した。配布JARのビルドに成功した。
+
+![一枚板の羽根に修正した水冷式冷却塔2基を真上から撮影](images/independent-wet-towers/single-piece-fan.jpg)
+
 ## Ponderと検証
 
 - 単独編は1基を組み、180度回して裏の搬出口を示す。並列編はT字の分岐・合流、直列編は最初の塔の下段出口から次の塔の3段目へ立ち上げる配管を示す。密閉式と開放式の両方から3ページを開ける。[教材の配管図生成](../../tools/generate_cooling_ponder.py)
