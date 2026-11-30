@@ -29,7 +29,7 @@ def lesson(id,components,title,steps,data,size=17,height=8):
  if id in FORMED_AT:t['formed']=FORMED_AT[id]
  for i,(pos,en,ja,box) in enumerate(steps):
   step={'key':f'step_{i}','target':pos,'reveal':box}
-  if i==len(steps)-1:step['speed']=64
+  if i==len(steps)-1 or step['key']==FORMED_AT.get(id):step['speed']=64
   t['steps'].append(step)
   for k,text in [('en_us',en),('ja_jp',ja)]:lang[k][SHARED+f'guide.{id}.step_{i}']=text
  for k,text in zip(('en_us','ja_jp'),title):lang[k][SHARED+f'guide.{id}.title']=text
@@ -41,7 +41,7 @@ replacements={}
 # Electric heaters and heat exchangers have their own lessons.
 
 # Evaporative cooling: the lower end connections supply the shared spray sump.
-def radiator(n,connections=False,makeup=True):
+def radiator(n,connections=False,makeup=True,show_shaft=False):
  d={}
  def put(p,name,**props):d[p]={'Name':name,'Properties':props}
  from generate_process_tutorials import shroud
@@ -54,7 +54,6 @@ def radiator(n,connections=False,makeup=True):
   for dx in (-1,0,1):
    for dz in (-1,0,1):
     if dx or dz:put((4+dx,5,z+dz),NS+'cooling_fan_shroud',**shroud(-dx,-dz))
-  put((4,1,z),'create:creative_motor',facing='up')
  # The lower supply turns towards the side, clear of the process line above.
  if makeup:
   put((4,2,2),'create:fluid_pipe',south='true',west='true',east='false',north='false',up='false',down='false',waterlogged='false')
@@ -68,19 +67,25 @@ def radiator(n,connections=False,makeup=True):
    put((4,3,z),'create:mechanical_pump',facing='south',waterlogged='false')
    put((5,3,z),'create:cogwheel',axis='z')
    put((5,3,1 if z==2 else 7),'create:creative_motor',facing='south' if z==2 else 'north')
+ # Leave one block between the floor and the motor to expose the vertical shaft.
+ if show_shaft:d={(x,y+1,z):state for (x,y,z),state in d.items()}
+ for i in range(n):
+  z=4+3*i
+  put((4,1,z),'create:creative_motor',facing='up')
+  if show_shaft:put((4,2,z),'create:shaft',axis='y',waterlogged='false')
  return d
 components=next(t for t in cat if t['id']=='module_cooling')['components']
 captions=json.loads((A.parents[4]/'tools/data/ponder_lessons.json').read_text())
 replacements['module_cooling']=[]
 for id,n,connections,targets in (
- ('module_cooling',1,False,[(4,2,4),(4,5,4),(3,3,4)]),
- ('module_cooling_expansion',3,False,[(4,5,4),(4,5,10),(4,2,3)]),
- ('module_cooling_integration',1,True,[(4,3,3),(4,2,3),(3,3,4)])):
+ ('module_cooling',1,False,[(4,3,4),(4,2,4),(3,4,4)]),
+ ('module_cooling_expansion',3,False,[(4,6,4),(4,2,10),(4,3,3)]),
+ ('module_cooling_integration',1,True,[(4,4,3),(4,3,3),(3,4,4)])):
  texts=lambda suffix:tuple(captions['guide.'+id+'.'+suffix][lang] for lang in ('en_us','ja_jp'))
- steps=[(list(pos),*texts('step_'+str(i)),box((0,1,0),(14,6,14))) for i,pos in enumerate(targets)]
+ steps=[(list(pos),*texts('step_'+str(i)),box((0,1,0),(14,7,14))) for i,pos in enumerate(targets)]
  if id=='module_cooling':
-  steps[0]=(*steps[0][:3],box((3,2,3),(5,4,5)))
- replacements['module_cooling'].append(lesson(id,components,texts('title'),steps,radiator(n,connections),15,7))
+  steps[0]=(*steps[0][:3],box((3,3,3),(5,5,5)))
+ replacements['module_cooling'].append(lesson(id,components,texts('title'),steps,radiator(n,connections,show_shaft=True),15,8))
 
 # Reaction vessels: show an actual extra catalyst bed, then separate process connections.
 # Replace obsolete one-block cooler placeholders in the process overviews as well.

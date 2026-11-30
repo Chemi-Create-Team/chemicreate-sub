@@ -59,7 +59,7 @@
   {
     "id": "module_cooling",
     "size": 15,
-    "height": 7,
+    "height": 8,
     "scale": 0.55,
     "components": [
       "cooler_radiator",
@@ -73,15 +73,15 @@
         "key": "step_0",
         "target": [
           4,
-          2,
+          3,
           4
         ],
         "reveal": [
           3,
-          2,
+          3,
           3,
           5,
-          4,
+          5,
           5
         ]
       },
@@ -89,7 +89,7 @@
         "key": "step_1",
         "target": [
           4,
-          5,
+          2,
           4
         ],
         "reveal": [
@@ -97,15 +97,16 @@
           1,
           0,
           14,
-          6,
+          7,
           14
-        ]
+        ],
+        "speed": 64
       },
       {
         "key": "step_2",
         "target": [
           3,
-          3,
+          4,
           4
         ],
         "reveal": [
@@ -113,7 +114,7 @@
           1,
           0,
           14,
-          6,
+          7,
           14
         ],
         "speed": 64
@@ -124,7 +125,7 @@
   {
     "id": "module_cooling_expansion",
     "size": 15,
-    "height": 7,
+    "height": 8,
     "scale": 0.55,
     "components": [
       "cooler_radiator",
@@ -138,7 +139,7 @@
         "key": "step_0",
         "target": [
           4,
-          5,
+          6,
           4
         ],
         "reveal": [
@@ -146,7 +147,7 @@
           1,
           0,
           14,
-          6,
+          7,
           14
         ]
       },
@@ -154,7 +155,7 @@
         "key": "step_1",
         "target": [
           4,
-          5,
+          2,
           10
         ],
         "reveal": [
@@ -162,15 +163,16 @@
           1,
           0,
           14,
-          6,
+          7,
           14
-        ]
+        ],
+        "speed": 64
       },
       {
         "key": "step_2",
         "target": [
           4,
-          2,
+          3,
           3
         ],
         "reveal": [
@@ -178,7 +180,7 @@
           1,
           0,
           14,
-          6,
+          7,
           14
         ],
         "speed": 64
@@ -189,7 +191,7 @@
   {
     "id": "module_cooling_integration",
     "size": 15,
-    "height": 7,
+    "height": 8,
     "scale": 0.55,
     "components": [
       "cooler_radiator",
@@ -203,7 +205,7 @@
         "key": "step_0",
         "target": [
           4,
-          3,
+          4,
           3
         ],
         "reveal": [
@@ -211,7 +213,7 @@
           1,
           0,
           14,
-          6,
+          7,
           14
         ]
       },
@@ -219,7 +221,7 @@
         "key": "step_1",
         "target": [
           4,
-          2,
+          3,
           3
         ],
         "reveal": [
@@ -227,7 +229,7 @@
           1,
           0,
           14,
-          6,
+          7,
           14
         ]
       },
@@ -235,7 +237,7 @@
         "key": "step_2",
         "target": [
           3,
-          3,
+          4,
           4
         ],
         "reveal": [
@@ -243,7 +245,7 @@
           1,
           0,
           14,
-          6,
+          7,
           14
         ],
         "speed": 64

@@ -103,9 +103,9 @@ public final class PlantPonderScenes {
                 scene.world().setKineticSpeed(factory, step.speed());
                 scene.world().modifyBlockEntityNBT(factory, net.createplant.block.entity.LiddedVesselBlockEntity.class, tag -> tag.putFloat("InputSpeed", step.speed()));
             }
-            if (step.speed() != null && (tutorial.id().equals("module_cooling") || tutorial.id().equals("module_cooling_expansion")
+            if (step == tutorial.steps().getLast() && (tutorial.id().equals("module_cooling") || tutorial.id().equals("module_cooling_expansion")
                 || tutorial.id().equals("module_cooling_integration"))) {
-                showRadiatorWater(scene, new BlockPos(4, 2, 4), tutorial.id().equals("module_cooling_expansion") ? 3 : 1);
+                showRadiatorWater(scene, new BlockPos(4, 3, 4), tutorial.id().equals("module_cooling_expansion") ? 3 : 1);
             }
             if (step.smoke() != null)
                 scene.effects().emitParticles(Vec3.atBottomCenterOf(new BlockPos(step.smoke()[0], step.smoke()[1] + 1, step.smoke()[2])),

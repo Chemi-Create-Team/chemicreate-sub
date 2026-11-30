@@ -4,11 +4,15 @@ import com.simibubi.create.AllBlocks;
 import com.simibubi.create.content.fluids.pipes.FluidPipeBlock;
 import com.simibubi.create.content.fluids.tank.FluidTankBlockEntity;
 import com.simibubi.create.content.kinetics.motor.CreativeMotorBlockEntity;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import static net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.*;
 import net.createplant.CreatePlant;
+import net.createplant.block.CoolerRadiatorBlock;
 import net.createplant.block.CoolingFanShroudBlock;
 import net.createplant.block.entity.*;
 import net.createplant.registry.*;
@@ -16,6 +20,8 @@ import net.createplant.thermal.*;
 import net.minecraft.core.*;
 import net.minecraft.gametest.framework.*;
 import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
@@ -32,6 +38,67 @@ public class RadiatorTemperatureGameTests {
         return h.getLevel().getCapability(Capabilities.FluidHandler.BLOCK,h.absolutePos(fan.below(3).north()),Direction.NORTH);
     }
     private static void run(RadiatorBlockEntity be){for(int i=0;i<5;i++)be.tick();}
+    @GameTest(template="test_fractionation",timeoutTicks=180)
+    public static void fanIsDrivenThroughAllThreeRadiatorTiersByTheShaftBelow(GameTestHelper h) {
+        var fan=new BlockPos(5,6,5);
+        var second=fan.east(3);
+        var shaft=AllBlocks.SHAFT.getDefaultState().setValue(BlockStateProperties.AXIS,Direction.Axis.Y);
+        var motor=AllBlocks.CREATIVE_MOTOR.getDefaultState().setValue(BlockStateProperties.FACING,Direction.UP);
+        h.setBlock(fan.below(5),motor);
+        h.setBlock(fan.below(4),shaft);
+        h.runAfterDelay(3,()->{
+            ((CreativeMotorBlockEntity)h.getBlockEntity(fan.below(5))).generatedSpeed.setValue(32);
+            cell(h,fan);
+            makeup(h,fan).fill(new FluidStack(Fluids.WATER,900),EXECUTE);
+            cell(h,second);
+        });
+        h.runAfterDelay(20,()->{
+            float rpm=((CoolingFanBlockEntity)h.getBlockEntity(fan)).getSpeed();
+            h.assertTrue(Math.abs(rpm)==32 && ((CoolingFanBlockEntity)h.getBlockEntity(second)).getSpeed()==0,
+                "Only the fan above the preinstalled shaft can turn");
+            for(int tier=1;tier<=3;tier++)
+                h.assertTrue(((RadiatorBlockEntity)h.getBlockEntity(fan.below(tier))).getSpeed()==rpm,
+                    "The Create network carries the same signed speed through every central tier");
+            h.assertTrue(!h.getBlockState(fan.below(3).north()).getValue(CoolerRadiatorBlock.DRIVE),
+                "The sump makeup port is outside the central drive");
+            var socket=h.absolutePos(second.below(3));
+            var shaftItem=AllBlocks.SHAFT.asStack();
+            var player=h.makeMockPlayer(GameType.SURVIVAL);
+            player.setItemInHand(InteractionHand.MAIN_HAND,shaftItem);
+            var hit=new BlockHitResult(Vec3.atBottomCenterOf(socket),Direction.DOWN,socket,false);
+            h.assertTrue(shaftItem.useOn(new UseOnContext(player,InteractionHand.MAIN_HAND,hit)).consumesAction()
+                && h.getBlockState(second.below(4))==shaft,"Clicking the unpowered socket places a vertical Create shaft");
+            h.setBlock(second.below(5),motor);
+            ((CreativeMotorBlockEntity)h.getBlockEntity(second.below(5))).generatedSpeed.setValue(-64);
+        });
+        h.runAfterDelay(35,()->{
+            float firstRpm=((CoolingFanBlockEntity)h.getBlockEntity(fan)).getSpeed();
+            float secondRpm=((CoolingFanBlockEntity)h.getBlockEntity(second)).getSpeed();
+            h.assertTrue(firstRpm*secondRpm<0 && Math.abs(secondRpm)==64,
+                "A shaft added after formation independently drives the other fan in reverse");
+            h.setBlock(fan.below(4),Blocks.AIR);
+        });
+        h.runAfterDelay(50,()->{
+            h.assertTrue(((CoolingFanBlockEntity)h.getBlockEntity(fan)).getSpeed()==0
+                && Math.abs(((CoolingFanBlockEntity)h.getBlockEntity(second)).getSpeed())==64,
+                "Removing the external shaft stops its own fan");
+            h.setBlock(fan.below(4),shaft);
+            h.setBlock(second.north(),Blocks.AIR);
+        });
+        h.runAfterDelay(65,()->{
+            h.assertTrue(!h.getBlockState(second.below(3)).getValue(CoolerRadiatorBlock.DRIVE)
+                && ((CoolingFanBlockEntity)h.getBlockEntity(second)).getSpeed()==0,
+                "A broken cell releases the internal drive even while the shaft below remains powered");
+            h.setBlock(second.north(),CEProcessBlocks.COOLING_FAN_SHROUD.get().defaultBlockState());
+        });
+        h.succeedWhen(()->{
+            h.assertTrue(h.getTick()>=70,"Wait for both drive connections to settle");
+            var bank=((RadiatorBlockEntity)h.getBlockEntity(fan.below(3))).owner();
+            h.assertTrue(bank!=null && bank.fanCount()==2 && bank.fanRpm()==96 && bank.sprayWaterAmount()==900,
+                "Both shafts reconnect on repair and the shared sump keeps its contents");
+        });
+    }
+
     @GameTest(template="test_fractionation")
     public static void adjoiningRoofShroudsLeaveTheFanGalleryOpen(GameTestHelper h) {
         var centre = new BlockPos(5,5,5);

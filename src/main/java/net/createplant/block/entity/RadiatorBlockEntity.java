@@ -75,13 +75,30 @@ public class RadiatorBlockEntity extends KineticBlockEntity {
         var master=owner();if(master==null || !level.hasChunkAt(pos)) return;
         var state=level.getBlockState(pos);
         if(state.is(CEProcessBlocks.COOLER_RADIATOR.get()) || state.is(CEProcessBlocks.COOLING_FAN.get()) || state.is(CEProcessBlocks.COOLING_FAN_SHROUD.get())) return;
-        for(var fan:master.fans) if(Math.abs(pos.getX()-fan.getX())<=1 && Math.abs(pos.getZ()-fan.getZ())<=1 && pos.getY()<=fan.getY() && pos.getY()>=fan.getY()-3) {
-            master.clearBank();return;
-        }
+        if(master.containsPart(pos)) master.clearBank();
+    }
+    private boolean containsPart(BlockPos pos) {
+        for(var fan:fans) if(Math.abs(pos.getX()-fan.getX())<=1 && Math.abs(pos.getZ()-fan.getZ())<=1
+            && pos.getY()<=fan.getY() && pos.getY()>=fan.getY()-3) return true;
+        return false;
+    }
+    private void releasePart() {
+        var state=getBlockState();
+        var loose=state.getBlock().defaultBlockState().setValue(CoolerRadiatorBlock.FACING,state.getValue(CoolerRadiatorBlock.FACING));
+        if(controller==null && portEnd==-1 && state==loose) return;
+        controller=null;portEnd=-1;
+        KineticBlockEntity.switchToBlockState(level,worldPosition,loose);
+        level.invalidateCapabilities(worldPosition);
+        setChanged();sendData();
     }
     private void clearBank() {
         var old=fans;
         fans=List.of();flow=0;fanRpm=0;spraying=false;portEpoch++;
+        for(var fan:old) for(int x=-1;x<=1;x++) for(int z=-1;z<=1;z++) for(int y=1;y<=3;y++) {
+            var at=fan.offset(x,-y,z);
+            if(level.hasChunkAt(at) && level.getBlockEntity(at) instanceof RadiatorBlockEntity part
+                && worldPosition.equals(part.controller)) part.releasePart();
+        }
         if(!old.isEmpty() && pipeDirection!=null) {
             notifyEnd(old.getFirst(),pipeDirection.getOpposite());
             notifyEnd(old.getLast(),pipeDirection);
@@ -108,12 +125,12 @@ public class RadiatorBlockEntity extends KineticBlockEntity {
     }
     @Override public void lazyTick() {
         super.lazyTick();if(level.isClientSide) return;
-        var owner=owner();if(owner!=null && owner!=this) return;
+        var owner=owner();if(owner!=null && owner!=this && owner.containsPart(worldPosition)) return;
         BlockPos center=null;
-        for(int x=-2;x<=2 && center==null;x++) for(int z=-2;z<=2 && center==null;z++) for(int y=1;y<=3;y++) {
+        for(int x=-1;x<=1 && center==null;x++) for(int z=-1;z<=1 && center==null;z++) for(int y=1;y<=3;y++) {
             var candidate=worldPosition.offset(x,y,z);if(cell(candidate)) {center=candidate;break;}
         }
-        if(center==null) {if(!fans.isEmpty())clearBank();controller=null;return;}
+        if(center==null) {if(!fans.isEmpty())clearBank();releasePart();return;}
         Direction along=level.getBlockState(center.below(3)).getValue(CoolerRadiatorBlock.FACING);
         if(cell(center.east(3)) || cell(center.west(3))) along=Direction.WEST;
         else if(cell(center.north(3)) || cell(center.south(3))) along=Direction.NORTH;

@@ -30,9 +30,9 @@
     "zh_cn": "1. 组装蒸发式散热器"
   },
   "guide.module_cooling.step_1": {
-    "en_us": "Place a fan and eight shrouds on top. Power the central shaft to turn the fan.",
-    "ja_jp": "上にファン1基とシュラウド8個を置き、中央の軸に回転を伝えます。",
-    "zh_cn": "在顶层放置一个风扇和八个护罩，驱动中央传动轴。"
+    "en_us": "Fit a fan and eight shrouds on the roof. Connect a vertical Create shaft beneath the 3×3 center. The built-in shaft carries rotation up to the fan.",
+    "ja_jp": "天井にファン1基とシュラウド8個を置きます。3×3の底面中央に下から縦シャフトをつなぐと、塔を貫く軸でファンが回ります。",
+    "zh_cn": "在顶部安装一个风扇和八个护罩。将竖直的传动轴接到 3×3 底面正中央。内置传动轴会将动力传到顶部风扇。"
   },
   "guide.module_cooling.step_2": {
     "en_us": "Pump water into a lower end port. Each cell has a 4×4 px sight glass in the middle of each long wall. Look through it to see the spray on the wall tubes.",
@@ -50,9 +50,9 @@
     "zh_cn": "保持宽度和高度不变，每次延长三格。水槽上方的检修走道从一排风扇下方贯穿各个单元。"
   },
   "guide.module_cooling_expansion.step_1": {
-    "en_us": "Each added cell needs its own fan, eight shrouds and driven column. Up to eight cells form one bank.",
-    "ja_jp": "増設区画にもファン・シュラウド8個・駆動軸が必要です。最大8区画をまとめられます。",
-    "zh_cn": "每个新增单元均需自己的风扇、八个风扇罩和受驱动管柱。最多八个单元组成一组。"
+    "en_us": "Each new cell needs a fan and eight shrouds. Drive each fan from below with a vertical shaft under its own 3×3 center. Up to eight cells form one bank.",
+    "ja_jp": "増設する区画ごとにファン1基とシュラウド8個を置き、その3×3の底面中央に下から縦シャフトをつなぎます。最大8区画をまとめられます。",
+    "zh_cn": "每个新增单元都需要一个风扇和八个护罩。在各自 3×3 底面的正中央从下方接入竖直传动轴。最多可连成八个单元。"
   },
   "guide.module_cooling_expansion.step_2": {
     "en_us": "Supply the lower reservoir and drive the fans in each cell. Use goggles to check the shared spray water and throughput.",

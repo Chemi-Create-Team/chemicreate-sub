@@ -20,7 +20,8 @@ import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
 final class FinFanClientCheck {
     // Eye position relative to the west end, yaw, pitch and vertical field of view.
     private static final float[][] VIEWS = {{-7,7,-9,-54,20,43}, {6,12,12,180,42,42}, {-3,3.3f,-5,-53,12,54},
-        {15.3f,6.4f,10.5f,137,18.5f,42}, {4.4f,1.54f,-1.27f,-14.3f,5.6f,70}, {.29f,1.78f,.5f,-90,-14.7f,86}};
+        {15.3f,6.4f,10.5f,137,18.5f,42}, {4.4f,1.54f,-1.27f,-14.3f,5.6f,70}, {.29f,1.78f,.5f,-90,-14.7f,86},
+        {1.5f,-1.15f,-3.5f,0,-10,50}};
     private static BlockPos origin;
     private static int view;
     private static int ticks;
@@ -32,7 +33,7 @@ final class FinFanClientCheck {
         mc.options.pauseOnLostFocus = false;
         mc.setScreen(null);
         fov = mc.options.fov().get();
-        origin = new BlockPos(0, mc.player.blockPosition().getY(), 6);
+        origin = new BlockPos(0, mc.player.blockPosition().getY() + 2, 6);
         mc.getSingleplayerServer().execute(() -> {
             var level = mc.getSingleplayerServer().overworld();
             mc.getSingleplayerServer().getPlayerList().getPlayer(mc.player.getUUID()).setGameMode(GameType.SPECTATOR);
@@ -60,9 +61,11 @@ final class FinFanClientCheck {
                 || process.fill(FluidForm.WARM_WATER.stack(16000), FluidAction.EXECUTE) != 16000)
                 throw new IllegalStateException("Four wet radiator cells must form and accept water at their separate ports");
             for (int hub = 1; hub < 12; hub += 3) {
-                var pos = origin.east(hub).below();
-                level.setBlockAndUpdate(pos, AllBlocks.CREATIVE_MOTOR.getDefaultState().setValue(BlockStateProperties.FACING, Direction.UP));
-                ((CreativeMotorBlockEntity) level.getBlockEntity(pos)).generatedSpeed.setValue(64);
+                var shaft = origin.east(hub).below();
+                var motor = shaft.below();
+                level.setBlockAndUpdate(motor, AllBlocks.CREATIVE_MOTOR.getDefaultState().setValue(BlockStateProperties.FACING, Direction.UP));
+                ((CreativeMotorBlockEntity) level.getBlockEntity(motor)).generatedSpeed.setValue(64);
+                level.setBlockAndUpdate(shaft, AllBlocks.SHAFT.getDefaultState().setValue(BlockStateProperties.AXIS, Direction.Axis.Y));
             }
         });
         view = -1;

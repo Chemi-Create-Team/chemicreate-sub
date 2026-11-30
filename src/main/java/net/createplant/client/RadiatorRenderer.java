@@ -2,6 +2,8 @@ package net.createplant.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import com.simibubi.create.AllPartialModels;
+import com.simibubi.create.content.kinetics.base.KineticBlockEntityRenderer;
 import com.simibubi.create.foundation.blockEntity.renderer.SafeBlockEntityRenderer;
 import dev.engine_room.flywheel.lib.model.baked.PartialModel;
 import net.createmod.catnip.animation.AnimationTickHolder;
@@ -40,17 +42,21 @@ public final class RadiatorRenderer extends SafeBlockEntityRenderer<RadiatorBloc
 
     @Override protected void renderSafe(RadiatorBlockEntity be, float partialTicks, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
         var state = be.getBlockState();
-        if (state.getValue(CoolerRadiatorBlock.SECTION) != CoolerRadiatorBlock.Section.BOTTOM || !state.getValue(CoolerRadiatorBlock.DRIVE)) return;
+        if (!state.getValue(CoolerRadiatorBlock.DRIVE)) return;
+        var section = state.getValue(CoolerRadiatorBlock.SECTION);
+        if (section == CoolerRadiatorBlock.Section.NONE) return;
         var level = be.getLevel();
         Direction direction = state.getValue(CoolerRadiatorBlock.FACING);
         int windowLight = LevelRenderer.getLightColor(level, be.getBlockPos().above().relative(direction.getClockWise(), 2));
         light = LightTexture.pack(Math.max(LightTexture.block(light), LightTexture.block(windowLight)),
             Math.max(LightTexture.sky(light), LightTexture.sky(windowLight)));
+        var metal = buffers.getBuffer(RenderType.solid());
+        KineticBlockEntityRenderer.renderRotatingBuffer(be, CachedBuffers.partial(AllPartialModels.SHAFT, state), pose, metal, light);
+        if (section != CoolerRadiatorBlock.Section.BOTTOM) return;
         pose.pushPose();
         pose.translate(.5, 0, .5);
         pose.mulPose(Axis.YP.rotationDegrees(180 - direction.toYRot()));
         pose.translate(-.5, 0, -.5);
-        var metal = buffers.getBuffer(RenderType.solid());
         CachedBuffers.partial(RISER, state).light(light).renderInto(pose, metal);
         CachedBuffers.partial(COIL, state).translate(0, 1, 0).light(light).renderInto(pose, metal);
         CachedBuffers.partial(SPRAY, state).translate(0, 2, 0).light(light).renderInto(pose, metal);

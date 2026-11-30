@@ -266,6 +266,15 @@ def model(textures, elements, **extra):
     return {'parent': 'minecraft:block/block', **extra, 'textures': textures, 'elements': elements}
 
 
+def pierced_plate(edge, bore, base, top, upper, lower, side_material='steel'):
+    # Preserve the whole panel's UV layout around a square opening for the rotating shaft.
+    spans = [(edge,edge,16-edge,bore), (edge,16-bore,16-edge,16-edge),
+             (edge,bore,bore,16-bore), (16-bore,bore,16-edge,16-bore)]
+    faces = {side:side_material for side in SIDES}
+    faces.update(up=upper, down=lower)
+    return [box((x1,base,z1), (x2,top,z2), faces) for x1,z1,x2,z2 in spans]
+
+
 def radiators():
     """Double-sided metal skins and the internal parts of a wet cell."""
     folder = A / 'models/block/cooler_radiator'
@@ -335,10 +344,14 @@ def radiators():
             face['cullface'] = normal
         walls.append(skin)
     write(folder / 'formed.json', model(casing, walls, render_type='minecraft:cutout', ambientocclusion=False))
-    for name, bottom in (('sump_floor', 'radiator_top'), ('formed_drive', 'radiator_drive')):
-        floor = box((0,0,0), (16,2,16), {'up':'steel', 'down':'underside'}, ('down',))
-        write(folder / (name + '.json'), model({'particle': C+'radiator_top', 'steel': F+'wet_frame', 'underside': C+bottom},
-                                               [floor], ambientocclusion=False))
+    floor_material = {'particle': C+'radiator_top', 'steel': F+'wet_frame', 'underside': C+'radiator_top'}
+    floor = box((0,0,0), (16,2,16), {'up':'steel', 'down':'underside'}, ('down',))
+    write(folder / 'sump_floor.json', model(floor_material, [floor], ambientocclusion=False))
+
+    floor_material['underside'] = C+'radiator_drive'
+    # The recessed gland leaves six pixels clear for the diagonal of Create's four-pixel axle.
+    floor = pierced_plate(0,3,0,2,'steel','underside') + pierced_plate(3,5,1,3,'underside','underside')
+    write(folder / 'formed_drive.json', model(floor_material, floor, ambientocclusion=False))
 
     # Both collars project beyond the solid end plate and meet a centred Create pipe.
     def port(band):
@@ -378,11 +391,15 @@ def radiators():
         return (132, 145, 143)
     draw('radiator_tread', (16, 16), tread_pixel, 1.5).save(P / 'radiator_tread.png')
     deck = []
-    for z in (-16, 0, 16):
+    for z in (-16, 16):
         deck.append(solid((4,13.6,z), (12,14.6,z+16), 'steel',
                           {'up': ('tread', [4,0,12,16])}))
+    deck.extend(pierced_plate(0,5,13.6,14.6,'tread','steel'))
     for x in (3.6, 12):
-        deck.append(solid((x,12.65,-16), (x+.4,14.75,32), 'steel'))
+        for z in (-16,16):
+            deck.append(solid((x,12.65,z), (x+.4,14.75,z+16), 'steel'))
+    for x in (-.4,16):
+        deck.append(solid((x,12.65,0), (x+.4,14.75,16), 'steel'))
     for z in (-11, 13):
         deck.append(solid((-15.4,12.5,z), (31.4,13.5,z+1.5), 'steel'))
 
@@ -494,8 +511,7 @@ def fan():
     write(A / 'models/block/cooling_fan/blades.json', {'textures': {'blade': C + 'fan_blade', 'lining': C + 'stainless', 'particle': C + 'fan_blade'}, 'elements': blades()})
     block = json.loads((A / 'models/block/cooling_fan/block.json').read_text(encoding='utf-8'))
     block['textures']['lining'] = C + 'stainless'
-    for e in block['elements']:
-        e['faces']['down']['texture'] = '#lining'
+    block['elements'] = pierced_plate(4,5,0,2,'cast_iron','lining','cast_iron')
     write(A / 'models/block/cooling_fan/block.json', block)
     item = json.loads((A / 'models/item/cooling_fan.json').read_text(encoding='utf-8'))
     # An item model has no renderer, so its diagonal set is flat.
