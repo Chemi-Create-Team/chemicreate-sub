@@ -37,7 +37,7 @@ public final class FinFanModels {
         }
     };
     private static final CTSpriteShiftEntry[] PANELS = {shift("radiator_fin_panel"), shift("radiator_side_panel"), shift("radiator_end_panel"),
-        shift("wet_fin_panel"), shift("wet_side_panel"), shift("wet_fill_mesh"),
+        shift("wet_end_sheet"),
         CTSpriteShifter.getCT(SECTION, CreatePlant.location("block/forced_draft_cooler/header"), CreatePlant.location("block/forced_draft_cooler/header_connected"))};
 
     private FinFanModels() { }
@@ -101,7 +101,7 @@ public final class FinFanModels {
     }
 
     private static final class Behaviour extends Panels {
-        // The lining and the casing must select the same centred aperture from opposite sides.
+        // Both sides of the end sheet share the galvanized panel border.
         @Override public boolean buildContextForOccludedDirections() { return true; }
 
         @Override public CTContext buildContext(BlockAndTintGetter level, BlockPos pos, BlockState state, Direction face, ContextRequirement requirement) {

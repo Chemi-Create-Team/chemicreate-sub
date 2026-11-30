@@ -38,6 +38,37 @@ public class RadiatorTemperatureGameTests {
         return h.getLevel().getCapability(Capabilities.FluidHandler.BLOCK,h.absolutePos(fan.below(3).north()),Direction.NORTH);
     }
     private static void run(RadiatorBlockEntity be){for(int i=0;i<5;i++)be.tick();}
+    @GameTest(template="test_fractionation")
+    public static void serviceHatchOpensBesideThePipesAndMovesToTheEndOnExpansion(GameTestHelper h) {
+        var fan=new BlockPos(5,6,5);
+        var bank=cell(h,fan);
+        var door=fan.north().west().below(2);
+        var access=h.makeMockPlayer(GameType.SURVIVAL);
+        var hatch=CoolerRadiatorBlock.PANEL;
+        var closed=CoolerRadiatorBlock.Panel.CLOSED;
+        var open=CoolerRadiatorBlock.Panel.OPEN;
+        h.assertTrue(h.getBlockState(door).getValue(hatch)==closed,"A single bay has a closed hatch beside its process connection");
+        var at=h.absolutePos(door);
+        var front=new BlockHitResult(Vec3.atCenterOf(at),Direction.NORTH,at,false);
+        var back=new BlockHitResult(Vec3.atCenterOf(at),Direction.SOUTH,at,false);
+        h.assertTrue(!h.getBlockState(door).useWithoutItem(h.getLevel(),access,back).consumesAction(),"The inside face is not the handle");
+        h.assertTrue(h.getBlockState(door).useWithoutItem(h.getLevel(),access,front).consumesAction(),"The outer cover opens by hand");
+        bank.lazyTick();
+        h.assertTrue(h.getBlockState(door).getValue(hatch)==open && makeup(h,fan).fill(new FluidStack(Fluids.WATER,500),EXECUTE)==500,
+            "Rechecking the operating tower preserves the open cover and its adjacent makeup port");
+        var lid=new BlockHitResult(Vec3.atCenterOf(at.above()),Direction.NORTH,at.above(),false);
+        h.getBlockState(door.above()).useWithoutItem(h.getLevel(),access,lid);
+        h.assertTrue(h.getBlockState(door).getValue(hatch)==closed,"The raised cover also closes from the block above");
+        h.getBlockState(door).useWithoutItem(h.getLevel(),access,front);
+        var next=fan.east(3);
+        cell(h,next);
+        var newDoor=next.east().north().below(2);
+        h.assertTrue(h.getBlockState(door).getValue(hatch)==CoolerRadiatorBlock.Panel.NONE
+            && h.getBlockState(newDoor).getValue(hatch)==closed && h.getBlockState(newDoor).getValue(CoolerRadiatorBlock.FACING)==Direction.EAST,
+            "An extended bank has its hatch on the new service end and seals the old wall");
+        h.assertTrue(bank.sprayWaterAmount()==500,"Reshaping the service wall preserves the water in the sump");
+        h.succeed();
+    }
     @GameTest(template="test_fractionation",timeoutTicks=180)
     public static void fanIsDrivenThroughAllThreeRadiatorTiersByTheShaftBelow(GameTestHelper h) {
         var fan=new BlockPos(5,6,5);
@@ -100,7 +131,7 @@ public class RadiatorTemperatureGameTests {
     }
 
     @GameTest(template="test_fractionation")
-    public static void adjoiningRoofShroudsLeaveTheFanGalleryOpen(GameTestHelper h) {
+    public static void adjoiningRoofShroudsKeepSeparateExhaustRims(GameTestHelper h) {
         var centre = new BlockPos(5,5,5);
         var absolute = h.absolutePos(centre);
         var shroud = CEProcessBlocks.COOLING_FAN_SHROUD.get().defaultBlockState();
@@ -113,13 +144,18 @@ public class RadiatorTemperatureGameTests {
             h.assertTrue(!Block.shouldRenderFace(panel,h.getLevel(),absolute,edge,absolute.relative(edge))
                 && !Block.shouldRenderFace(opposite,h.getLevel(),absolute.relative(edge),edge.getOpposite(),absolute),
                 "Both deep roof faces must be culled at a shared bay edge");
-            h.assertTrue(panel.getCollisionShape(h.getLevel(), absolute).min(Direction.Axis.Y) == 13/16d,
-                "Only the shallow joist may cross the gallery at a shared edge");
+            h.assertTrue(panel.getCollisionShape(h.getLevel(), absolute).min(Direction.Axis.Y) == 9/16d,
+                "Only the shallow roof deck may cross the shared bay edge");
             h.setBlock(centre.relative(edge), Blocks.AIR.defaultBlockState());
             h.assertTrue(Block.shouldRenderFace(panel,h.getLevel(),absolute,edge,absolute.relative(edge))
                 && panel.getCollisionShape(h.getLevel(), absolute).min(Direction.Axis.Y) == 0,
                 "Removing a bay restores the full exterior skirt");
         }
+        var northSide = CoolingFanShroudBlock.around(shroud,0,1);
+        var roof = northSide.getCollisionShape(h.getLevel(),absolute).toAabbs();
+        h.assertTrue(roof.stream().anyMatch(box -> box.contains(.5,.9,.33))
+            && roof.stream().noneMatch(box -> box.contains(.5,.9,.1) || box.contains(.5,.9,.8)),
+            "The raised exhaust rim belongs around the opening and keeps its throat and outer deck clear");
         var corner = CoolingFanShroudBlock.around(shroud,1,1);
         h.setBlock(centre,corner);
         h.setBlock(centre.north(),CoolingFanShroudBlock.around(shroud,1,-1));

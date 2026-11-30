@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Fin-fan bank: cooler radiator, large cooling fan and fan shroud textures and models.
 
-Each wet radiator cell uses the original metal panels with a four-pixel sight
-glass on each long side, above a sump under the original fan box.
+Each wet cell has louvered intakes, a service end and packed heat-exchange media.
 """
 from pathlib import Path
 import json, math
 from PIL import Image
 from minecraft_style import grain
+import wet_tower_shell
 
 ROOT = Path(__file__).resolve().parents[1]
 A = ROOT / 'src/main/resources/assets/create_refinery_n_reactors'
@@ -300,9 +300,8 @@ def radiators():
         return image
 
     for panel in ('fin_panel', 'side_panel'):
-        for suffix in ('', '_connected'):
-            with Image.open(P / f'radiator_{panel}{suffix}.png') as original:
-                sight_glass(original.convert('RGBA')).save(P / f'wet_{panel}{suffix}.png')
+        with Image.open(P / f'radiator_{panel}.png') as original:
+            sight_glass(original.convert('RGBA')).save(P / f'wet_{panel}.png')
 
     def metal(name, colors):
         def pixel(x, y):
@@ -328,29 +327,12 @@ def radiators():
     def save_model(name, parts):
         write(folder / (name + '.json'), model(material, parts, render_type='minecraft:cutout', ambientocclusion=False))
 
-    # Inner faces cull against the same exterior neighbour: adjoining cells have no partition.
-    casing = {'particle': C+'radiator_fins', 'fin': F+'wet_fin_panel', 'side': F+'wet_side_panel',
-              'end': F+'radiator_end_panel', 'lining': F+'wet_fill_mesh', 'grille': C+'radiator_grille',
-              'base': C+'radiator_top'}
-    walls = []
-    for normal, back, outside, inside, f, t in (
-        ('north', 'south', 'end', 'end', (0,0,0), (16,16,.25)),
-        ('south', 'north', 'end', 'end', (0,0,15.75), (16,16,16)),
-        ('west', 'east', 'side', 'lining', (0,0,0), (.25,16,16)),
-        ('east', 'west', 'fin', 'lining', (15.75,0,0), (16,16,16)),
-    ):
-        skin = box(f, t, {normal: outside, back: inside})
-        for face in skin['faces'].values():
-            face['cullface'] = normal
-        walls.append(skin)
-    write(folder / 'formed.json', model(casing, walls, render_type='minecraft:cutout', ambientocclusion=False))
+    wet_tower_shell.generate(folder, P, NS, draw, save_texture, box, model, write)
     floor_material = {'particle': C+'radiator_top', 'steel': F+'wet_frame', 'underside': C+'radiator_top'}
-    floor = box((0,0,0), (16,2,16), {'up':'steel', 'down':'underside'}, ('down',))
+    floor = box((0,3.1,0), (16,4.5,16), {'up':'steel', 'down':'underside'})
     write(folder / 'sump_floor.json', model(floor_material, [floor], ambientocclusion=False))
-
     floor_material['underside'] = C+'radiator_drive'
-    # The recessed gland leaves six pixels clear for the diagonal of Create's four-pixel axle.
-    floor = pierced_plate(0,3,0,2,'steel','underside') + pierced_plate(3,5,1,3,'underside','underside')
+    floor = pierced_plate(0,3,3.1,4.5,'steel','underside') + pierced_plate(3,5,3.8,5,'underside','underside')
     write(folder / 'formed_drive.json', model(floor_material, floor, ambientocclusion=False))
 
     # Both collars project beyond the solid end plate and meet a centred Create pipe.
@@ -362,118 +344,36 @@ def radiators():
             for y in (4.5,10.5):
                 parts.append(solid((x,y,16.3),(x+1,y+1,16.95),'fitting'))
         return parts
-    header = [solid((6.8,6.8,9),(9.2,9.2,14),'tube'), solid((-11.1,6.9,8),(27.1,9.1,10.2),'tube')]
-    for x in (-10,26):
-        header.append(solid((x-1.1,1.5,8),(x+1.1,6.9,10.2),'tube'))
-    save_model('central_port', port('tube') + header)
+    save_model('central_port', port('tube') + [solid((6.8,6.8,12),(9.2,9.2,14.25),'tube')])
     save_model('water_port', port('water_band') + [solid((7,7,8),(9,9,14),'pipe'), solid((7,2,8),(9,7,10),'pipe')])
 
-    # The drive block sits under the middle of a 48×48 px cell. Local Z follows
-    # the bank; tiers share their coordinates and the siding has a 4 px eyepiece.
-    def mesh_pixel(x, y):
-        # Stagger narrow perforations. The small, muted pattern reads behind
-        # the galvanized pipes without a high-contrast checkerboard at distance.
-        slot = (x + 2*(y//4)) % 4
-        if y%4 < 3 and slot == 0:
-            return (55, 65, 69)
-        if y%4 == 0 and slot == 1:
-            return (92, 103, 104)
-        return (78, 89, 92)
-    fill_tile = draw('radiator_fill_mesh', (16, 16), mesh_pixel, 1.2)
+    from wet_radiator_core import packed_core
+    packed_core(P, F, material, solid, box, save_model)
 
-    # Raised galvanized tread plate over the sump. Tiling these plates along Z
-    # keeps the service walk continuous across adjoining fan cells.
-    def tread_pixel(x, y):
-        if (x % 8, y % 8) in ((1, 1), (2, 2), (5, 6), (6, 5)):
-            return (165, 176, 172)
-        if (x % 8, y % 8) in ((1, 2), (2, 3), (5, 7), (6, 6)):
-            return (99, 113, 115)
-        return (132, 145, 143)
-    draw('radiator_tread', (16, 16), tread_pixel, 1.5).save(P / 'radiator_tread.png')
-    deck = []
-    for z in (-16, 16):
-        deck.append(solid((4,13.6,z), (12,14.6,z+16), 'steel',
-                          {'up': ('tread', [4,0,12,16])}))
-    deck.extend(pierced_plate(0,5,13.6,14.6,'tread','steel'))
-    for x in (3.6, 12):
-        for z in (-16,16):
-            deck.append(solid((x,12.65,z), (x+.4,14.75,z+16), 'steel'))
-    for x in (-.4,16):
-        deck.append(solid((x,12.65,0), (x+.4,14.75,16), 'steel'))
-    for z in (-11, 13):
-        deck.append(solid((-15.4,12.5,z), (31.4,13.5,z+1.5), 'steel'))
-
-    wet_middle, wet_top = [], []
-    for sign in (-1, 1):
-        # Reflect a part across the aisle, keeping wall racks tight to the sides.
-        def wall_part(tier, inner, outer, y1, y2, z1, z2, mat):
-            x1, x2 = sorted((8 + sign*inner, 8 + sign*outer))
-            element = solid((x1,y1,z1), (x2,y2,z2), mat)
-            tier.append(element)
-            return element
-
-        # Supply riser and elbow into its overhead spray line. Narrow reinforcing
-        # frames and diagonal tie rods stand proud of the expanded-metal fill.
-        wall_part(deck, 16.3,19.7,2,16,-11.7,-8.3,'pipe')
-        wall_part(wet_middle, 16.3,19.7,0,16,-11.7,-8.3,'pipe')
-        wall_part(wet_top, 16.3,19.7,0,10,-11.7,-8.3,'pipe')
-        for layer, y in ((deck,6), (wet_middle,11), (wet_top,7)):
-            wall_part(layer, 15.95,20.05,y,y+1.3,-12.05,-7.95,'steel')
-        wall_part(wet_top, 12.2,18.6,9.3,11.6,-11.2,-8.8,'pipe')
-
-        for z in (-14, 29):
-            wall_part(deck, 21.2,22.65,3,16,z,z+1.45,'steel')
-            wall_part(wet_middle, 21.2,22.65,0,16,z,z+1.45,'steel')
-            wall_part(wet_top, 21.2,22.65,0,14.75,z,z+1.45,'steel')
-        for y in (1.6,13.2):
-            wall_part(wet_middle, 17.15,18.85,y,y+1.7,-16,32,'tube')
-        wall_part(wet_middle, 21.4,22.65,-2.5,-1.35,-16,32,'steel')
-        wall_part(wet_top, 21.4,22.65,13.5,14.75,-16,32,'steel')
-        for z, angle in ((-5,22.5), (20,-22.5)):
-            tie = wall_part(wet_middle, 20.3,20.85,-2.15,30.25,z-.38,z+.38,'steel')
-            tie['rotation'] = {'origin': [8+sign*20.55,14,z], 'angle': angle, 'axis':'x'}
-
-        wall_part(wet_top, 12.4,14.6,9.3,11.6,-16,32,'pipe')
-        for z in (-10,2,14,26):
-            wall_part(wet_top, 12.25,14.75,7.85,9.5,z-1.25,z+1.25,'fitting')
-            wall_part(wet_top, 12.6,14.4,7.35,7.85,z-.9,z+.9,'dark')
-
-    # The ninth nozzle hangs off the cross-feed at the upstream roof truss;
-    # the remaining eight spray the two fill banks beside the central walkway.
-    wet_top.extend([solid((-5.5,9.6,-10.85),(21.5,11.2,-9.15),'pipe'),
-                    solid((-1.25,7.85,-11.25),(1.25,9.65,-8.75),'fitting'),
-                    solid((-.9,7.35,-10.9),(.9,7.85,-9.1),'dark')])
-    write(folder / 'sump_riser.json', model(dict(material, tread=F+'radiator_tread'), deck,
-                                            render_type='minecraft:cutout', ambientocclusion=False))
-    save_model('process_bundle', wet_middle)
-    save_model('spray_header', wet_top)
-    save_model('drop', [solid((-.39,-.84,-.39),(.39,.26,.39),'drop'),
-                        solid((-.2,.26,-.2),(.2,.74,.2),'drop')])
-
-    # The lining repeats galvanized fill, with the bottom tier changing to the original sump plate.
-    sheet = Image.new('RGBA', (48,48))
-    for y in (0,16,32):
-        for x in (0,16,32):
-            sheet.paste(fill_tile,(x,y))
-    with Image.open(P / 'radiator_end_panel_connected.png') as plate:
-        sheet.paste(plate.crop((0,32,48,48)),(0,32))
-    sight_glass(sheet).save(P / 'wet_fill_mesh_connected.png')
-    sight_glass(fill_tile).save(P / 'wet_fill_mesh.png')
-
-    # A single unformed casing keeps the small sight glass and the original grille on top.
-    loose = walls + [box((0,0,0),(16,16,16),{'up':'grille','down':'base'},('up','down'))]
-    write(A / 'models/block/cooler_radiator.json', model(casing, loose, render_type='minecraft:cutout', ambientocclusion=False))
-    pieces = []
-    for facing, y in (('south',0),('west',90),('north',180),('east',270)):
-        rotation = {'y':y} if y else {}
-        for section, name in (('none', 'block/cooler_radiator'), ('bottom|middle|top', 'block/cooler_radiator/formed')):
-            pieces.append({'when':{'section':section,'facing':facing}, 'apply':{'model':NS+name, **rotation}})
+    # A loose casing retains the original finned-panel icon and small viewing aperture.
+    loose_material = {'particle': C+'radiator_fins', 'fin': F+'wet_fin_panel', 'side': F+'wet_side_panel',
+                      'end': F+'radiator_end_panel', 'grille': C+'radiator_grille', 'base': C+'radiator_top'}
+    loose = []
+    for normal,back,mat,f,t in (
+        ('north','south','end',(0,0,0),(16,16,.25)),('south','north','end',(0,0,15.75),(16,16,16)),
+        ('west','east','side',(0,0,0),(.25,16,16)),('east','west','fin',(15.75,0,0),(16,16,16))):
+        skin = box(f,t,{normal:mat,back:mat})
+        for face in skin['faces'].values():
+            face['cullface'] = normal
+        loose.append(skin)
+    loose.append(box((0,0,0),(16,16,16),{'up':'grille','down':'base'},('up','down')))
+    write(A / 'models/block/cooler_radiator.json', model(loose_material,loose,render_type='minecraft:cutout',ambientocclusion=False))
+    pieces = wet_tower_shell.blockstates(NS)
     for drive, name in (('true','formed_drive'),('false','sump_floor')):
         pieces.append({'when':{'section':'bottom','drive':drive},'apply':{'model':NS+'block/cooler_radiator/'+name}})
     for section, name in (('bottom','water_port'),('middle','central_port')):
         for facing, y in (('south',0),('west',90),('north',180),('east',270)):
             pieces.append({'when':{'section':section,'port':'true','facing':facing},
                            'apply':{'model':NS+'block/cooler_radiator/'+name, **({'y':y} if y else {})}})
+    for facing, angle in (('south',0),('west',90),('north',180),('east',270)):
+        for tier, part in (('bottom','sump_riser'), ('middle','process_bundle'), ('top','spray_header')):
+            pieces.append({'when':{'section':tier,'drive':'true','facing':facing},
+                           'apply':{'model':NS+'block/cooler_radiator/'+part, **({'y':angle} if angle else {})}})
     write(A / 'blockstates/cooler_radiator.json', {'multipart':pieces})
 
 
@@ -520,34 +420,78 @@ def fan():
     write(A / 'models/item/cooling_fan.json', item)
 
 
+def exhaust_rim(corner):
+    # Four identical corner/side pairs complete a sixteen-sided rolled steel cowl.
+    # The cardinal face lives in a side piece, the three turns between cardinals in a corner.
+    cx, cz = (24, 24) if corner else (8, 24)
+    parts = []
+    for deg in ((22.5, 45, 67.5) if corner else (0,)):
+        for inside, outside, bottom, top, material in (
+            (17.65, 19.8, 9.85, 10.9, 'hem'),
+            (17.85, 19.05, 10.85, 15, 'sheet'),
+            (17.65, 19.55, 14.95, 15.98, 'hem'),
+        ):
+            angle = math.radians(deg)
+            r = (inside + outside) / 2
+            x, z = cx - r*math.sin(angle), cz - r*math.cos(angle)
+            half = outside * math.tan(math.pi/16)
+            width = (outside - inside) / 2
+            # Keep coplanar caps at neighbouring mitres from z-fighting.
+            step = .015 if deg in (22.5, 67.5) else 0
+            y1, y2 = bottom+step, top+step
+            along_x = deg <= 45
+            dx, dz = (half, width) if along_x else (width, half)
+            outer, inner = ('north', 'south') if along_x else ('west', 'east')
+            wall_uv = [0, 0, round(2*half, 3), round(y2-y1, 3)]
+            cap_uv = [0, 0, round(2*dx, 3), round(2*dz, 3)]
+            element = box([round(x-dx, 4), y1, round(z-dz, 4)], [round(x+dx, 4), y2, round(z+dz, 4)],
+                          {outer: (material, wall_uv), inner: (material, wall_uv), 'up': ('hem', cap_uv),
+                           'down': ('hem', cap_uv)})
+            turn = deg if along_x else deg - 90
+            if turn:
+                element['rotation'] = {'angle': turn, 'axis': 'y', 'origin': [round(x, 4), 0, round(z, 4)]}
+            parts.append(element)
+    return parts
+
+
 def shroud():
-    """Fan box pieces: the hub lies to +Z of a side and to +X+Z of a corner; the deck sits 1 px under the rim."""
-    rim_top = ('wall', [0, 0, 16, 3])
+    """The rectangular steel deck sits below the open exhaust cowl around each hub."""
+    # Folded sheet has horizontal swages and rivets visible on the inside and outside of the rim.
+    def cowl_plate(x, y):
+        if y == 0:
+            return (105, 113, 116)
+        if y == 1 and x in (1, 6, 13):
+            return (127, 134, 134)
+        if y == 3:
+            return (66, 72, 76)
+        return (81, 89, 93) if x%8 else (72, 80, 84)
+    save_texture(draw('exhaust_cowl', (16,16), cowl_plate, 1.5), P / 'exhaust_cowl.png')
+
+    rim_top = ('wall', [0, 0, 16, 2])
     def skirt(f, t, faces, edge):
-        # The inward face and underside disappear with the outer face at a shared roof edge.
         element = box(f, t, faces)
         for face in element['faces'].values():
             face['cullface'] = edge
         return element
 
-    north = skirt((0,0,0), (16,13,3), {'north':('wall',[0,3,16,16]), 'south':'lining', 'down':'lining'}, 'north')
-    west = skirt((0,0,0), (3,13,16), {'west':('wall',[0,3,16,16]), 'east':'lining'}, 'west')
-    # Keep bottom plates disjoint at a corner.
+    north = skirt((0,0,0), (16,9,3), {'north':('wall',[0,4,16,13]), 'south':'lining', 'down':'lining'}, 'north')
+    west = skirt((0,0,0), (3,9,16), {'west':('wall',[0,4,16,13]), 'east':'lining'}, 'west')
     west_foot = skirt((0,0,3), (3,0,16), {'down':'lining'}, 'west')
     side = [north,
-            box((0,13,0), (16,16,4), {'up':'deck', 'north':rim_top, 'south':'lining', 'down':'lining'}, ('north','up')),
-            box((0,13,4), (16,15,16), {'up':'deck', 'down':('deck_lining',[0,16,16,4])})]
+            box((0,9,0), (16,11,4), {'up':'deck', 'north':rim_top, 'south':'lining', 'down':'lining'}, ('north','up')),
+            box((0,9,4), (16,10,16), {'up':'deck', 'down':('deck_lining',[0,16,16,4])})] + exhaust_rim(False)
     corner = [north, west, west_foot,
-              box((0,13,0), (16,16,4), {'up':'deck', 'north':rim_top, 'west':('wall',[0,0,4,3]), 'south':'lining', 'down':'lining'},
+              box((0,9,0), (16,11,4), {'up':'deck', 'north':rim_top, 'west':('wall',[0,0,4,2]), 'south':'lining', 'down':'lining'},
                   ('north','west','up')),
-              box((0,13,4), (4,16,16), {'up':'deck', 'west':('wall',[4,0,16,3]), 'east':'lining', 'down':'lining'}, ('west','up')),
-              box((4,13,4), (16,15,16), {'up':'deck', 'down':('deck_lining',[4,16,16,4])})]
+              box((0,9,4), (4,11,16), {'up':'deck', 'west':('wall',[4,0,16,2]), 'east':'lining', 'down':'lining'}, ('west','up')),
+              box((4,9,4), (16,10,16), {'up':'deck', 'down':('deck_lining',[4,16,16,4])})] + exhaust_rim(True)
     for part, elements in (('side', side), ('corner', corner)):
         with Image.open(T / 'stainless.png') as steel, Image.open(T / f'fan_deck_{part}.png') as deck:
             lining = steel.convert('RGBA')
             lining.putalpha(deck.getchannel('A'))
             lining.save(P / f'fan_deck_lining_{part}.png')
-        textures = {'wall': C+'fan_shroud_wall', 'lining': C+'stainless', 'deck': C+f'fan_deck_{part}',
+        textures = {'wall': C+'fan_shroud_wall', 'lining': C+'stainless', 'sheet': F+'exhaust_cowl',
+                    'hem': NS+'block/steel_block', 'deck': C+f'fan_deck_{part}',
                     'deck_lining': F+f'fan_deck_lining_{part}', 'particle': C+'fan_shroud_wall'}
         write(A / f'models/block/cooling_fan_shroud/{part}.json', model(textures, elements, render_type='minecraft:cutout'))
 

@@ -10,12 +10,12 @@
     {
       "from": [
         0,
-        0,
+        3.1,
         0
       ],
       "to": [
         16,
-        2,
+        4.5,
         16
       ],
       "faces": {
@@ -35,8 +35,7 @@
             16,
             16
           ],
-          "texture": "#underside",
-          "cullface": "down"
+          "texture": "#underside"
         }
       }
     }

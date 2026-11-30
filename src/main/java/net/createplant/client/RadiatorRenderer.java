@@ -24,14 +24,13 @@ import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.fluids.FluidStack;
 
-/** A single three-block inspection chamber, drawn from the centre of its sump. */
+/** Moving parts and circulating water of a packed evaporative cooling cell. */
 public final class RadiatorRenderer extends SafeBlockEntityRenderer<RadiatorBlockEntity> {
-    private static final PartialModel RISER = part("sump_riser");
-    private static final PartialModel COIL = part("process_bundle");
-    private static final PartialModel SPRAY = part("spray_header");
     private static final PartialModel DROP = part("drop");
     private static final FluidStack WATER = new FluidStack(Fluids.WATER, 1);
     private static final float PIXEL = 1f / 16;
+    private static final int[] SPRAY_X = {-9, 1, 15, 25};
+    private static final int[] SPRAY_Z = {-9, 1, 15, 25};
 
     public RadiatorRenderer(BlockEntityRendererProvider.Context context) { }
     public static void init() { }
@@ -57,34 +56,26 @@ public final class RadiatorRenderer extends SafeBlockEntityRenderer<RadiatorBloc
         pose.translate(.5, 0, .5);
         pose.mulPose(Axis.YP.rotationDegrees(180 - direction.toYRot()));
         pose.translate(-.5, 0, -.5);
-        CachedBuffers.partial(RISER, state).light(light).renderInto(pose, metal);
-        CachedBuffers.partial(COIL, state).translate(0, 1, 0).light(light).renderInto(pose, metal);
-        CachedBuffers.partial(SPRAY, state).translate(0, 2, 0).light(light).renderInto(pose, metal);
-
         var master = be.owner();
         if (master != null && master.fanCount() > 0 && master.sprayWaterAmount() > 0) {
-            float bottom = 2.05f * PIXEL;
-            float surface = bottom + 10.8f * PIXEL * master.sprayWaterAmount() / master.sprayWaterCapacity();
+            float bottom = 4.55f * PIXEL;
+            float surface = bottom + 2.1f * PIXEL * master.sprayWaterAmount() / master.sprayWaterCapacity();
             var water = NeoForgeCatnipServices.FLUID_HELPER;
-            FluidRenderHelper.renderStillTiledFace(Direction.UP, -1, -1, 2, 2, surface,
+            FluidRenderHelper.renderStillTiledFace(Direction.UP, -14.4f * PIXEL, -14.4f * PIXEL, 30.4f * PIXEL, 30.4f * PIXEL, surface,
                 FluidRenderHelper.getFluidBuilder(buffers), pose, light, water.getColor(WATER, null, null),
                 water.getStillTextureOrMissing(WATER));
             if (master.spraying() && level.getBlockEntity(be.getBlockPos().above(3)) instanceof CoolingFanBlockEntity fan && fan.getSpeed() != 0) {
                 float time = AnimationTickHolder.getRenderTime(level) % 600;
                 var drops = buffers.getBuffer(RenderType.solid());
                 var drop = CachedBuffers.partial(DROP, state);
-                // Four nozzles over each wall rack and one on the transverse feed.
-                for (int nozzle = 0; nozzle < 9; nozzle++) {
-                    boolean crossFeed = nozzle == 8;
-                    float tipX = crossFeed ? 0 : nozzle < 4 ? -5.5f : 21.5f;
-                    float tipZ = crossFeed ? -10 : -10 + (nozzle % 4) * 12;
-                    for (int strand = 0; strand < 2; strand++) {
-                        float age = (time / 20 + nozzle * .38197f + strand * .5f) % 1;
-                        float spread = (strand == 0 ? 1 : -1) * age;
-                        float x = (tipX + spread * 3.6f) * PIXEL;
-                        float z = (tipZ + spread * 1.2f) * PIXEL;
-                        float originY = 39.35f * PIXEL;
-                        float y = originY - (originY - surface) * age * (.3f + .7f * age);
+                // The jets end where they strike the top row of the copper bank.
+                for (int col = 0; col < SPRAY_X.length; col++) {
+                    for (int row = 0; row < SPRAY_Z.length; row++) {
+                        float age = (time / 8 + (col * 4 + row) * .38197f) % 1;
+                        float spread = age * .6f;
+                        float x = (SPRAY_X[col] + ((row & 1) == 0 ? spread : -spread)) * PIXEL;
+                        float z = (SPRAY_Z[row] + ((col & 1) == 0 ? spread : -spread)) * PIXEL;
+                        float y = (39.24f - 1.8f * age * age) * PIXEL;
                         drop.translate(x, y, z).light(light).renderInto(pose, drops);
                     }
                 }

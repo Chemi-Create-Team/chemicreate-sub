@@ -1,0 +1,150 @@
+{
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "create_refinery_n_reactors:block/fin_fan/wet_end_sheet",
+    "sheet": "create_refinery_n_reactors:block/fin_fan/wet_end_sheet",
+    "slat": "create_refinery_n_reactors:block/fin_fan/wet_louver",
+    "frame": "create_refinery_n_reactors:block/fin_fan/wet_case_steel",
+    "zinc": "create_refinery_n_reactors:block/fin_fan/wet_zinc",
+    "bolt": "create_refinery_n_reactors:block/chemical/stainless"
+  },
+  "elements": [
+    {
+      "from": [
+        0.08,
+        15.68,
+        0
+      ],
+      "to": [
+        1.55,
+        16,
+        16
+      ],
+      "faces": {
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            0.32
+          ],
+          "texture": "#frame",
+          "cullface": "west"
+        },
+        "up": {
+          "uv": [
+            0.08,
+            0,
+            1.55,
+            16
+          ],
+          "texture": "#frame",
+          "cullface": "west"
+        }
+      }
+    },
+    {
+      "from": [
+        14.45,
+        15.68,
+        0
+      ],
+      "to": [
+        15.92,
+        16,
+        16
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            0.32
+          ],
+          "texture": "#frame",
+          "cullface": "east"
+        },
+        "up": {
+          "uv": [
+            14.45,
+            0,
+            15.92,
+            16
+          ],
+          "texture": "#frame",
+          "cullface": "east"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        15.68,
+        0.08
+      ],
+      "to": [
+        16,
+        16,
+        1.55
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            0.32
+          ],
+          "texture": "#frame",
+          "cullface": "north"
+        },
+        "up": {
+          "uv": [
+            0,
+            0.08,
+            16,
+            1.55
+          ],
+          "texture": "#frame",
+          "cullface": "north"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        15.68,
+        14.45
+      ],
+      "to": [
+        16,
+        16,
+        15.92
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            0.32
+          ],
+          "texture": "#frame",
+          "cullface": "south"
+        },
+        "up": {
+          "uv": [
+            0,
+            14.45,
+            16,
+            15.92
+          ],
+          "texture": "#frame",
+          "cullface": "south"
+        }
+      }
+    }
+  ]
+}

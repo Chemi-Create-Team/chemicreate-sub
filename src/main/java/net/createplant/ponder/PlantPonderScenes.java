@@ -103,9 +103,28 @@ public final class PlantPonderScenes {
                 scene.world().setKineticSpeed(factory, step.speed());
                 scene.world().modifyBlockEntityNBT(factory, net.createplant.block.entity.LiddedVesselBlockEntity.class, tag -> tag.putFloat("InputSpeed", step.speed()));
             }
-            if (step == tutorial.steps().getLast() && (tutorial.id().equals("module_cooling") || tutorial.id().equals("module_cooling_expansion")
-                || tutorial.id().equals("module_cooling_integration"))) {
-                showRadiatorWater(scene, new BlockPos(4, 3, 4), tutorial.id().equals("module_cooling_expansion") ? 3 : 1);
+            if (tutorial.id().equals("module_cooling")) {
+                switch (step.key()) {
+                    case "step_2" -> showRadiatorWater(scene, new BlockPos(4, 3, 4), 1);
+                    case "step_3" -> {
+                        scene.overlay().showControls(util.vector().blockSurface(target, Direction.NORTH),
+                            net.createmod.catnip.math.Pointing.DOWN, 55).rightClick();
+                        scene.idle(12);
+                        scene.world().modifyBlock(target, state -> state.setValue(CoolerRadiatorBlock.PANEL, CoolerRadiatorBlock.Panel.OPEN), false);
+                    }
+                    case "step_4" -> {
+                        scene.world().hideSection(util.select().fromTo(3,3,3,3,5,5)
+                            .add(util.select().fromTo(4,3,3,5,5,3)), Direction.WEST);
+                        scene.idle(20);
+                    }
+                    case "step_5" -> {
+                        scene.world().hideSection(util.select().fromTo(3,6,3,5,6,5), Direction.UP);
+                        scene.idle(20);
+                    }
+                }
+            } else if (step == tutorial.steps().getLast()) {
+                if (tutorial.id().equals("module_cooling_integration")) showRadiatorWater(scene, new BlockPos(4,3,4), 1);
+                if (tutorial.id().equals("module_cooling_expansion")) showRadiatorWater(scene, new BlockPos(4,3,10), 3);
             }
             if (step.smoke() != null)
                 scene.effects().emitParticles(Vec3.atBottomCenterOf(new BlockPos(step.smoke()[0], step.smoke()[1] + 1, step.smoke()[2])),
@@ -129,7 +148,7 @@ public final class PlantPonderScenes {
 
     static void showRadiatorWater(CreateSceneBuilder scene, BlockPos controller, int cells) {
         for (int i = 0; i < cells; i++)
-            scene.world().modifyBlockEntity(controller.south(i * 3), net.createplant.block.entity.RadiatorBlockEntity.class, part -> {
+            scene.world().modifyBlockEntity(controller.north(i * 3), net.createplant.block.entity.RadiatorBlockEntity.class, part -> {
                 var registry = part.getLevel().registryAccess();
                 var tag = part.writeClient(new net.minecraft.nbt.CompoundTag(), registry);
                 tag.putLong("Controller", controller.asLong());

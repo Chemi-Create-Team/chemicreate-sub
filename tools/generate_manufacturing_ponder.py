@@ -233,18 +233,9 @@ def compressor(scene, x, y, z):
 
 
 def radiator(scene, x, z):
-    from generate_process_tutorials import shroud
-    for dx in (-1, 0, 1):
-        for dz in (-1, 0, 1):
-            for y in range(2, 5):
-                scene.block(x + dx, y, z + dz, NS + 'cooler_radiator', facing='south' if dx == 0 and dz == 1 and y <= 3 else 'north',
-                    section=('bottom', 'middle', 'top')[y - 2], drive=str(dx == 0 and dz == 0).lower(), outlet=str(y == 2).lower(),
-                    port=str(y <= 3 and dx == 0 and abs(dz) == 1).lower())
+    from generate_process_tutorials import radiator_cell
+    radiator_cell(scene.block,x-1,2,z-1,'north')
     scene.block(x, 1, z, 'create:creative_motor', facing='up')
-    scene.block(x, 5, z, NS + 'cooling_fan')
-    for dx in (-1, 0, 1):
-        for dz in (-1, 0, 1):
-            if dx or dz: scene.block(x + dx, 5, z + dz, NS + 'cooling_fan_shroud', **shroud(-dx, -dz))
 
 
 def load_units():

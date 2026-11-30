@@ -7,7 +7,6 @@
     "fin": "create_refinery_n_reactors:block/fin_fan/wet_fin_panel",
     "side": "create_refinery_n_reactors:block/fin_fan/wet_side_panel",
     "end": "create_refinery_n_reactors:block/fin_fan/radiator_end_panel",
-    "lining": "create_refinery_n_reactors:block/fin_fan/wet_fill_mesh",
     "grille": "create_refinery_n_reactors:block/chemical/radiator_grille",
     "base": "create_refinery_n_reactors:block/chemical/radiator_top"
   },
@@ -109,7 +108,7 @@
             16,
             16
           ],
-          "texture": "#lining",
+          "texture": "#side",
           "cullface": "west"
         }
       }
@@ -143,7 +142,7 @@
             16,
             16
           ],
-          "texture": "#lining",
+          "texture": "#fin",
           "cullface": "east"
         }
       }

@@ -150,6 +150,8 @@ public class RadiatorBlockEntity extends KineticBlockEntity {
         if(level.getBlockEntity(root) instanceof RadiatorBlockEntity master) {
             boolean bankChanged=!bank.equals(master.fans) || master.pipeDirection!=along;
             var oldFans=master.fans;var oldDirection=master.pipeDirection;
+            Direction serviceEnd=along.getOpposite();
+            BlockPos serviceDoor=bank.getFirst().below(2).relative(serviceEnd).relative(along.getClockWise());
             master.pipeDirection=along;
             if (bankChanged) master.portEpoch++;
             controller=root;master.controller=root;master.fans=List.copyOf(bank);
@@ -159,7 +161,12 @@ public class RadiatorBlockEntity extends KineticBlockEntity {
                 var state=part.getBlockState();boolean first=fan.equals(bank.getFirst()) && x==-along.getStepX() && z==-along.getStepZ() && y<=1;
                 boolean last=fan.equals(bank.getLast()) && x==along.getStepX() && z==along.getStepZ() && y<=1;
                 part.portEnd=first ? 0 : last ? 1 : -1;
-                var next=state.setValue(CoolerRadiatorBlock.PORT,first || last).setValue(CoolerRadiatorBlock.SECTION,CoolerRadiatorBlock.Section.values()[y+1]).setValue(CoolerRadiatorBlock.FACING,first ? along.getOpposite() : along).setValue(CoolerRadiatorBlock.DRIVE,x==0 && z==0).setValue(CoolerRadiatorBlock.OUTLET,y==0);
+                boolean door=at.equals(serviceDoor);
+                boolean window=y==1 && (along.getAxis()==Direction.Axis.Z ? x!=0 && z==0 : z!=0 && x==0);
+                var panel=window ? CoolerRadiatorBlock.Panel.WINDOW : CoolerRadiatorBlock.Panel.NONE;
+                if(door) panel=state.getValue(CoolerRadiatorBlock.PANEL)==CoolerRadiatorBlock.Panel.OPEN && state.getValue(CoolerRadiatorBlock.FACING)==serviceEnd
+                    ? CoolerRadiatorBlock.Panel.OPEN : CoolerRadiatorBlock.Panel.CLOSED;
+                var next=state.setValue(CoolerRadiatorBlock.PORT,first || last).setValue(CoolerRadiatorBlock.SECTION,CoolerRadiatorBlock.Section.values()[y+1]).setValue(CoolerRadiatorBlock.FACING,first || door ? serviceEnd : along).setValue(CoolerRadiatorBlock.DRIVE,x==0 && z==0).setValue(CoolerRadiatorBlock.OUTLET,y==0).setValue(CoolerRadiatorBlock.PANEL,panel);
                 if(next!=state) KineticBlockEntity.switchToBlockState(level,at,next);
                 if(moved || next!=state || bankChanged) {part.setChanged();level.invalidateCapabilities(at);part.sendData();}
             }

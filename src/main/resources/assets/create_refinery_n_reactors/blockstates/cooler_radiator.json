@@ -11,15 +11,6 @@
     },
     {
       "when": {
-        "section": "bottom|middle|top",
-        "facing": "south"
-      },
-      "apply": {
-        "model": "create_refinery_n_reactors:block/cooler_radiator/formed"
-      }
-    },
-    {
-      "when": {
         "section": "none",
         "facing": "west"
       },
@@ -30,31 +21,11 @@
     },
     {
       "when": {
-        "section": "bottom|middle|top",
-        "facing": "west"
-      },
-      "apply": {
-        "model": "create_refinery_n_reactors:block/cooler_radiator/formed",
-        "y": 90
-      }
-    },
-    {
-      "when": {
         "section": "none",
         "facing": "north"
       },
       "apply": {
         "model": "create_refinery_n_reactors:block/cooler_radiator",
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "section": "bottom|middle|top",
-        "facing": "north"
-      },
-      "apply": {
-        "model": "create_refinery_n_reactors:block/cooler_radiator/formed",
         "y": 180
       }
     },
@@ -71,10 +42,453 @@
     {
       "when": {
         "section": "bottom|middle|top",
+        "facing": "south"
+      },
+      "apply": {
+        "model": "create_refinery_n_reactors:block/cooler_radiator/intake_frame"
+      }
+    },
+    {
+      "when": {
+        "section": "bottom|middle|top",
+        "facing": "west"
+      },
+      "apply": {
+        "model": "create_refinery_n_reactors:block/cooler_radiator/intake_frame",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "section": "bottom|middle|top",
+        "facing": "north"
+      },
+      "apply": {
+        "model": "create_refinery_n_reactors:block/cooler_radiator/intake_frame",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "section": "bottom|middle|top",
         "facing": "east"
       },
       "apply": {
-        "model": "create_refinery_n_reactors:block/cooler_radiator/formed",
+        "model": "create_refinery_n_reactors:block/cooler_radiator/intake_frame",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "section": "bottom",
+        "facing": "south"
+      },
+      "apply": {
+        "model": "create_refinery_n_reactors:block/cooler_radiator/intake_base"
+      }
+    },
+    {
+      "when": {
+        "section": "bottom",
+        "facing": "west"
+      },
+      "apply": {
+        "model": "create_refinery_n_reactors:block/cooler_radiator/intake_base",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "section": "bottom",
+        "facing": "north"
+      },
+      "apply": {
+        "model": "create_refinery_n_reactors:block/cooler_radiator/intake_base",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "section": "bottom",
+        "facing": "east"
+      },
+      "apply": {
+        "model": "create_refinery_n_reactors:block/cooler_radiator/intake_base",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "section": "top",
+        "facing": "south"
+      },
+      "apply": {
+        "model": "create_refinery_n_reactors:block/cooler_radiator/intake_cap"
+      }
+    },
+    {
+      "when": {
+        "section": "top",
+        "facing": "west"
+      },
+      "apply": {
+        "model": "create_refinery_n_reactors:block/cooler_radiator/intake_cap",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "section": "top",
+        "facing": "north"
+      },
+      "apply": {
+        "model": "create_refinery_n_reactors:block/cooler_radiator/intake_cap",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "section": "top",
+        "facing": "east"
+      },
+      "apply": {
+        "model": "create_refinery_n_reactors:block/cooler_radiator/intake_cap",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "section": "middle|top",
+        "facing": "south"
+      },
+      "apply": {
+        "model": "create_refinery_n_reactors:block/cooler_radiator/intake_low_rows"
+      }
+    },
+    {
+      "when": {
+        "section": "middle|top",
+        "facing": "west"
+      },
+      "apply": {
+        "model": "create_refinery_n_reactors:block/cooler_radiator/intake_low_rows",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "section": "middle|top",
+        "facing": "north"
+      },
+      "apply": {
+        "model": "create_refinery_n_reactors:block/cooler_radiator/intake_low_rows",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "section": "middle|top",
+        "facing": "east"
+      },
+      "apply": {
+        "model": "create_refinery_n_reactors:block/cooler_radiator/intake_low_rows",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "section": "bottom|middle|top",
+        "facing": "south",
+        "panel": "none|closed|open"
+      },
+      "apply": {
+        "model": "create_refinery_n_reactors:block/cooler_radiator/intake_middle_rows"
+      }
+    },
+    {
+      "when": {
+        "section": "bottom|middle|top",
+        "facing": "west",
+        "panel": "none|closed|open"
+      },
+      "apply": {
+        "model": "create_refinery_n_reactors:block/cooler_radiator/intake_middle_rows",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "section": "bottom|middle|top",
+        "facing": "north",
+        "panel": "none|closed|open"
+      },
+      "apply": {
+        "model": "create_refinery_n_reactors:block/cooler_radiator/intake_middle_rows",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "section": "bottom|middle|top",
+        "facing": "east",
+        "panel": "none|closed|open"
+      },
+      "apply": {
+        "model": "create_refinery_n_reactors:block/cooler_radiator/intake_middle_rows",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "section": "middle",
+        "facing": "south",
+        "panel": "window"
+      },
+      "apply": {
+        "model": "create_refinery_n_reactors:block/cooler_radiator/intake_sight_glass"
+      }
+    },
+    {
+      "when": {
+        "section": "middle",
+        "facing": "west",
+        "panel": "window"
+      },
+      "apply": {
+        "model": "create_refinery_n_reactors:block/cooler_radiator/intake_sight_glass",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "section": "middle",
+        "facing": "north",
+        "panel": "window"
+      },
+      "apply": {
+        "model": "create_refinery_n_reactors:block/cooler_radiator/intake_sight_glass",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "section": "middle",
+        "facing": "east",
+        "panel": "window"
+      },
+      "apply": {
+        "model": "create_refinery_n_reactors:block/cooler_radiator/intake_sight_glass",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "section": "bottom",
+        "facing": "south"
+      },
+      "apply": {
+        "model": "create_refinery_n_reactors:block/cooler_radiator/end_sill"
+      }
+    },
+    {
+      "when": {
+        "section": "bottom",
+        "facing": "west"
+      },
+      "apply": {
+        "model": "create_refinery_n_reactors:block/cooler_radiator/end_sill",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "section": "bottom",
+        "facing": "north"
+      },
+      "apply": {
+        "model": "create_refinery_n_reactors:block/cooler_radiator/end_sill",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "section": "bottom",
+        "facing": "east"
+      },
+      "apply": {
+        "model": "create_refinery_n_reactors:block/cooler_radiator/end_sill",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "section": "middle|top",
+        "facing": "south",
+        "panel": "none|window"
+      },
+      "apply": {
+        "model": "create_refinery_n_reactors:block/cooler_radiator/end_sheet"
+      }
+    },
+    {
+      "when": {
+        "section": "middle|top",
+        "facing": "west",
+        "panel": "none|window"
+      },
+      "apply": {
+        "model": "create_refinery_n_reactors:block/cooler_radiator/end_sheet",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "section": "middle|top",
+        "facing": "north",
+        "panel": "none|window"
+      },
+      "apply": {
+        "model": "create_refinery_n_reactors:block/cooler_radiator/end_sheet",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "section": "middle|top",
+        "facing": "east",
+        "panel": "none|window"
+      },
+      "apply": {
+        "model": "create_refinery_n_reactors:block/cooler_radiator/end_sheet",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "section": "middle",
+        "facing": "south",
+        "panel": "closed|open"
+      },
+      "apply": {
+        "model": "create_refinery_n_reactors:block/cooler_radiator/hatch_frame"
+      }
+    },
+    {
+      "when": {
+        "section": "middle",
+        "facing": "west",
+        "panel": "closed|open"
+      },
+      "apply": {
+        "model": "create_refinery_n_reactors:block/cooler_radiator/hatch_frame",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "section": "middle",
+        "facing": "north",
+        "panel": "closed|open"
+      },
+      "apply": {
+        "model": "create_refinery_n_reactors:block/cooler_radiator/hatch_frame",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "section": "middle",
+        "facing": "east",
+        "panel": "closed|open"
+      },
+      "apply": {
+        "model": "create_refinery_n_reactors:block/cooler_radiator/hatch_frame",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "section": "middle",
+        "facing": "south",
+        "panel": "open"
+      },
+      "apply": {
+        "model": "create_refinery_n_reactors:block/cooler_radiator/hatch_open"
+      }
+    },
+    {
+      "when": {
+        "section": "middle",
+        "facing": "west",
+        "panel": "open"
+      },
+      "apply": {
+        "model": "create_refinery_n_reactors:block/cooler_radiator/hatch_open",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "section": "middle",
+        "facing": "north",
+        "panel": "open"
+      },
+      "apply": {
+        "model": "create_refinery_n_reactors:block/cooler_radiator/hatch_open",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "section": "middle",
+        "facing": "east",
+        "panel": "open"
+      },
+      "apply": {
+        "model": "create_refinery_n_reactors:block/cooler_radiator/hatch_open",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "section": "middle",
+        "facing": "south",
+        "panel": "closed"
+      },
+      "apply": {
+        "model": "create_refinery_n_reactors:block/cooler_radiator/hatch_closed"
+      }
+    },
+    {
+      "when": {
+        "section": "middle",
+        "facing": "west",
+        "panel": "closed"
+      },
+      "apply": {
+        "model": "create_refinery_n_reactors:block/cooler_radiator/hatch_closed",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "section": "middle",
+        "facing": "north",
+        "panel": "closed"
+      },
+      "apply": {
+        "model": "create_refinery_n_reactors:block/cooler_radiator/hatch_closed",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "section": "middle",
+        "facing": "east",
+        "panel": "closed"
+      },
+      "apply": {
+        "model": "create_refinery_n_reactors:block/cooler_radiator/hatch_closed",
         "y": 270
       }
     },
@@ -179,6 +593,135 @@
       },
       "apply": {
         "model": "create_refinery_n_reactors:block/cooler_radiator/central_port",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "section": "bottom",
+        "drive": "true",
+        "facing": "south"
+      },
+      "apply": {
+        "model": "create_refinery_n_reactors:block/cooler_radiator/sump_riser"
+      }
+    },
+    {
+      "when": {
+        "section": "middle",
+        "drive": "true",
+        "facing": "south"
+      },
+      "apply": {
+        "model": "create_refinery_n_reactors:block/cooler_radiator/process_bundle"
+      }
+    },
+    {
+      "when": {
+        "section": "top",
+        "drive": "true",
+        "facing": "south"
+      },
+      "apply": {
+        "model": "create_refinery_n_reactors:block/cooler_radiator/spray_header"
+      }
+    },
+    {
+      "when": {
+        "section": "bottom",
+        "drive": "true",
+        "facing": "west"
+      },
+      "apply": {
+        "model": "create_refinery_n_reactors:block/cooler_radiator/sump_riser",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "section": "middle",
+        "drive": "true",
+        "facing": "west"
+      },
+      "apply": {
+        "model": "create_refinery_n_reactors:block/cooler_radiator/process_bundle",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "section": "top",
+        "drive": "true",
+        "facing": "west"
+      },
+      "apply": {
+        "model": "create_refinery_n_reactors:block/cooler_radiator/spray_header",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "section": "bottom",
+        "drive": "true",
+        "facing": "north"
+      },
+      "apply": {
+        "model": "create_refinery_n_reactors:block/cooler_radiator/sump_riser",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "section": "middle",
+        "drive": "true",
+        "facing": "north"
+      },
+      "apply": {
+        "model": "create_refinery_n_reactors:block/cooler_radiator/process_bundle",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "section": "top",
+        "drive": "true",
+        "facing": "north"
+      },
+      "apply": {
+        "model": "create_refinery_n_reactors:block/cooler_radiator/spray_header",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "section": "bottom",
+        "drive": "true",
+        "facing": "east"
+      },
+      "apply": {
+        "model": "create_refinery_n_reactors:block/cooler_radiator/sump_riser",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "section": "middle",
+        "drive": "true",
+        "facing": "east"
+      },
+      "apply": {
+        "model": "create_refinery_n_reactors:block/cooler_radiator/process_bundle",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "section": "top",
+        "drive": "true",
+        "facing": "east"
+      },
+      "apply": {
+        "model": "create_refinery_n_reactors:block/cooler_radiator/spray_header",
         "y": 270
       }
     }

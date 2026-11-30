@@ -1,0 +1,258 @@
+{
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "create_refinery_n_reactors:block/fin_fan/wet_end_sheet",
+    "sheet": "create_refinery_n_reactors:block/fin_fan/wet_end_sheet",
+    "slat": "create_refinery_n_reactors:block/fin_fan/wet_louver",
+    "frame": "create_refinery_n_reactors:block/fin_fan/wet_case_steel",
+    "zinc": "create_refinery_n_reactors:block/fin_fan/wet_zinc",
+    "bolt": "create_refinery_n_reactors:block/chemical/stainless"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0.6
+      ],
+      "to": [
+        16,
+        16,
+        1.15
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#sheet",
+          "cullface": "north"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#sheet",
+          "cullface": "north"
+        }
+      }
+    },
+    {
+      "from": [
+        3.25,
+        0,
+        0.22
+      ],
+      "to": [
+        4.1,
+        16,
+        0.61
+      ],
+      "faces": {
+        "west": {
+          "uv": [
+            0.22,
+            0,
+            0.61,
+            16
+          ],
+          "texture": "#zinc",
+          "cullface": "north"
+        },
+        "east": {
+          "uv": [
+            15.39,
+            0,
+            15.78,
+            16
+          ],
+          "texture": "#zinc",
+          "cullface": "north"
+        },
+        "north": {
+          "uv": [
+            11.9,
+            0,
+            12.75,
+            16
+          ],
+          "texture": "#zinc",
+          "cullface": "north"
+        }
+      }
+    },
+    {
+      "from": [
+        11.25,
+        0,
+        0.22
+      ],
+      "to": [
+        12.1,
+        16,
+        0.61
+      ],
+      "faces": {
+        "west": {
+          "uv": [
+            0.22,
+            0,
+            0.61,
+            16
+          ],
+          "texture": "#zinc",
+          "cullface": "north"
+        },
+        "east": {
+          "uv": [
+            15.39,
+            0,
+            15.78,
+            16
+          ],
+          "texture": "#zinc",
+          "cullface": "north"
+        },
+        "north": {
+          "uv": [
+            3.9,
+            0,
+            4.75,
+            16
+          ],
+          "texture": "#zinc",
+          "cullface": "north"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        14.85
+      ],
+      "to": [
+        16,
+        16,
+        15.4
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#sheet",
+          "cullface": "south"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#sheet",
+          "cullface": "south"
+        }
+      }
+    },
+    {
+      "from": [
+        3.25,
+        0,
+        15.39
+      ],
+      "to": [
+        4.1,
+        16,
+        15.78
+      ],
+      "faces": {
+        "west": {
+          "uv": [
+            15.39,
+            0,
+            15.78,
+            16
+          ],
+          "texture": "#zinc",
+          "cullface": "south"
+        },
+        "east": {
+          "uv": [
+            0.22,
+            0,
+            0.61,
+            16
+          ],
+          "texture": "#zinc",
+          "cullface": "south"
+        },
+        "south": {
+          "uv": [
+            3.25,
+            0,
+            4.1,
+            16
+          ],
+          "texture": "#zinc",
+          "cullface": "south"
+        }
+      }
+    },
+    {
+      "from": [
+        11.25,
+        0,
+        15.39
+      ],
+      "to": [
+        12.1,
+        16,
+        15.78
+      ],
+      "faces": {
+        "west": {
+          "uv": [
+            15.39,
+            0,
+            15.78,
+            16
+          ],
+          "texture": "#zinc",
+          "cullface": "south"
+        },
+        "east": {
+          "uv": [
+            0.22,
+            0,
+            0.61,
+            16
+          ],
+          "texture": "#zinc",
+          "cullface": "south"
+        },
+        "south": {
+          "uv": [
+            11.25,
+            0,
+            12.1,
+            16
+          ],
+          "texture": "#zinc",
+          "cullface": "south"
+        }
+      }
+    }
+  ]
+}

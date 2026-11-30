@@ -20,17 +20,35 @@ public class CoolingFanShroudBlock extends Block {
     public static final EnumProperty<Part> PART = EnumProperty.create("part",Part.class);
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
     private static final VoxelShape LOOSE = box(0,0,0,16,2,16);
-    // Two bits select the exposed north and west skirts of the unrotated roof.
-    private static final VoxelShape[][] SHAPES = new VoxelShape[4][4];
+    private static final VoxelShape[][][] SHAPES = new VoxelShape[2][4][4];
     static {
-        for (Direction facing : Direction.Plane.HORIZONTAL) {
-            for (int skirts = 0; skirts < 4; skirts++) {
-                VoxelShape shape = box(0,13,0,16,16,16);
-                if ((skirts & 1) != 0) shape = Shapes.or(shape, rotated(new double[]{0,0,0,16,13,3}, facing));
-                if ((skirts & 2) != 0) shape = Shapes.or(shape, rotated(new double[]{0,0,0,3,13,16}, facing));
-                SHAPES[facing.get2DDataValue()][skirts] = shape;
+        for (int corner = 0; corner <= 1; corner++) {
+            for (Direction facing : Direction.Plane.HORIZONTAL) {
+                VoxelShape roof = roofShape(corner == 1, facing);
+                for (int skirts = 0; skirts < 4; skirts++) {
+                    VoxelShape shape = roof;
+                    if ((skirts & 1) != 0) shape = Shapes.or(shape, rotated(new double[]{0,0,0,16,9,3}, facing));
+                    if ((skirts & 2) != 0) shape = Shapes.or(shape, rotated(new double[]{0,0,0,3,9,16}, facing));
+                    SHAPES[corner][facing.get2DDataValue()][skirts] = shape;
+                }
             }
         }
+    }
+    private static VoxelShape roofShape(boolean corner, Direction facing) {
+        VoxelShape shape = rotated(new double[]{0,9,0,16,11,4}, facing);
+        if (corner) shape = Shapes.or(shape, rotated(new double[]{0,9,4,4,11,16}, facing));
+        // Slice the circular deck cut-out and raised lip at two model pixels per slice.
+        for (int x = 0; x < 16; x += 2) {
+            int dx = x + 1 - (corner ? 24 : 8);
+            int inner = northEdge(17.5, dx);
+            int outer = northEdge(20, dx);
+            if (inner > 0) shape = Shapes.or(shape, rotated(new double[]{x,9,0,x+2,10,inner}, facing));
+            if (outer < inner) shape = Shapes.or(shape, rotated(new double[]{x,10,outer,x+2,16,inner}, facing));
+        }
+        return shape;
+    }
+    private static int northEdge(double radius, int dx) {
+        return (int) Math.min(16, Math.round(24 - Math.sqrt(Math.max(0, radius*radius-dx*dx))));
     }
     public CoolingFanShroudBlock(Properties properties) {
         super(properties);
@@ -46,7 +64,7 @@ public class CoolingFanShroudBlock extends Block {
             Direction cornerEdge = edge.getCounterClockWise();
             if (!joinsRoof(level.getBlockState(pos.relative(cornerEdge)), cornerEdge.getOpposite())) skirts |= 2;
         }
-        return SHAPES[facing.get2DDataValue()][skirts];
+        return SHAPES[state.getValue(PART) == Part.CORNER ? 1 : 0][facing.get2DDataValue()][skirts];
     }
     private boolean joinsRoof(BlockState neighbour, Direction edge) {
         if (!neighbour.is(this) || neighbour.getValue(PART) == Part.NONE) return false;
