@@ -103,6 +103,8 @@ public final class FluidHazards {
         return nominal(fluid.getFluid());
     }
     public static Properties nominal(net.minecraft.world.level.material.Fluid fluid) {
+        var data=net.createplant.thermal.FluidProperties.of(fluid);
+        if (data!=null && data.hazard().isPresent()) return data.hazard().get().properties();
         var id=BuiltInRegistries.FLUID.getKey(fluid);
         String path=id.getPath();
         if (path.startsWith("flowing_")) path=path.substring(8);

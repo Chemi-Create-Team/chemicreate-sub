@@ -1,0 +1,6 @@
+{
+  "values": {
+    "create:honey": {"thermal": {"density": 1.42, "heat_capacity": 2400}},
+    "create:chocolate": {"thermal": {"density": 1.3, "heat_capacity": 2900}}
+  }
+}

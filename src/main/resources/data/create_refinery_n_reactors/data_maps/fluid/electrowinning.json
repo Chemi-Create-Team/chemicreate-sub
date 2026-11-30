@@ -1,0 +1,10 @@
+{
+  "values": {
+    "create_refinery_n_reactors:iron_sulfate_solution": {"result": {"id": "minecraft:iron_ingot", "count": 3}},
+    "create_refinery_n_reactors:copper_sulfate_solution": {"result": {"id": "minecraft:copper_ingot", "count": 3}},
+    "create_refinery_n_reactors:copper_electrolyte": {"feed_amount": 250, "result": {"id": "minecraft:copper_ingot", "count": 4}},
+    "create_refinery_n_reactors:zinc_sulfate_solution": {"result": {"id": "create:zinc_ingot", "count": 3}},
+    "create_refinery_n_reactors:tin_sulfate_solution": {"result": {"id": "create_refinery_n_reactors:tin_ingot", "count": 3}},
+    "create_refinery_n_reactors:lead_chloride_solution": {"result": {"id": "create_refinery_n_reactors:lead_ingot", "count": 3}, "recovered": {"id": "create_refinery_n_reactors:hydrochloric_acid", "amount": 250}}
+  }
+}

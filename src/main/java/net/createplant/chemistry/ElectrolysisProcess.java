@@ -1,11 +1,13 @@
 package net.createplant.chemistry;
 
+import java.util.ArrayList;
 import java.util.List;
 import net.createplant.registry.CEChlorAlkali;
 import net.createplant.registry.CEIsotopeGases;
 import net.createplant.registry.CEMetals;
 import net.createplant.registry.CEFluids;
 import net.createplant.registry.CESharedChemicals;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.material.Fluid;
@@ -21,11 +23,6 @@ public record ElectrolysisProcess(Fluid feed, int input, Fluid cathode, int cath
     public boolean electrowinning() { return metal != Items.AIR; }
     /** Whether the anode gives off a gas; it gives none where the anode reaction stays in the solution, as in the sulfurous acid cell. */
     public boolean anodeGas() { return anode != Fluids.EMPTY; }
-    private static ElectrolysisProcess metal(Fluid feed, Item product) { return metal(feed, product, CEMetals.DILUTE_SULFURIC_ACID.get()); }
-    /** Electrowinning gives back the acid that leached the ore: sulfuric for the sulfates, hydrochloric for lead chloride. */
-    private static ElectrolysisProcess metal(Fluid feed, Item product, Fluid recovered) {
-        return new ElectrolysisProcess(feed, 1000, Fluids.EMPTY, 0, Fluids.EMPTY, 0, product, 3, recovered, 250, 20000);
-    }
     public static final int PLATES_PER_HEAD = 16, WATER_PER_PLATE = 3, FLUORIDE_PER_PLATE = 2,
         BRINE_PER_PLATE = 2, SODA_PER_PLATE = 2, SULFUROUS_PER_PLATE = 2;
     /** The hybrid sulfur cell oxidises sulfur dioxide at the anode instead of water, at about 0.6 V instead of 1.8 V. */
@@ -40,21 +37,30 @@ public record ElectrolysisProcess(Fluid feed, int input, Fluid cathode, int cath
             new ElectrolysisProcess(CESharedChemicals.HYDROGEN_FLUORIDE.get(), 2, CEFluids.HYDROGEN_GAS.get(), 1, CESharedChemicals.FLUORINE.get(), 0),
             // SO2 + 2 H2O -> H2SO4 + H2: hydrogen at the cathode, the acid stays in the anolyte and leaves with the spent liquor.
             new ElectrolysisProcess(CESharedChemicals.SULFUROUS_ACID.get(), SULFUROUS_PER_PLATE, CEFluids.HYDROGEN_GAS.get(), 1, Fluids.EMPTY, 0,
-                Items.AIR, 0, CESharedChemicals.SULFURIC_ACID.get(), 1, SULFUROUS_JOULES_PER_PLATE),
-            metal(CEMetals.IRON_SULFATE_SOLUTION.get(), Items.IRON_INGOT),
-            metal(CEMetals.COPPER_SULFATE_SOLUTION.get(), Items.COPPER_INGOT),
-            // Solvent extraction concentrates the copper fourfold: 250 mB electrolyte gives four ingots and returns its strip acid.
-            new ElectrolysisProcess(CEMetals.COPPER_ELECTROLYTE.get(), 250, Fluids.EMPTY, 0, Fluids.EMPTY, 0, Items.COPPER_INGOT, 4, CEMetals.DILUTE_SULFURIC_ACID.get(), 250, 20000),
-            metal(CEMetals.ZINC_SULFATE_SOLUTION.get(), com.simibubi.create.AllItems.ZINC_INGOT.get()),
-            metal(CEMetals.TIN_SULFATE_SOLUTION.get(), CEMetals.TIN_INGOT.get()),
-            metal(CEMetals.LEAD_CHLORIDE_SOLUTION.get(), CEMetals.LEAD_INGOT.get(), CEChlorAlkali.HYDROCHLORIC_ACID.get()));
+                Items.AIR, 0, CESharedChemicals.SULFURIC_ACID.get(), 1, SULFUROUS_JOULES_PER_PLATE));
     }
 
-    public static List<ElectrolysisProcess> all() { return Recipes.VALUES; }
+    /** The built-in cells plus the electrowinning feeds of the data map, which follows the datapacks on server and client. */
+    public static List<ElectrolysisProcess> all() {
+        var all = new ArrayList<>(Recipes.VALUES);
+        for (var fluid : BuiltInRegistries.FLUID) {
+            var process = electrowinning(fluid);
+            if (process != null) all.add(process);
+        }
+        return all;
+    }
 
     public static ElectrolysisProcess of(FluidStack fluid) {
-        if (!fluid.isEmpty()) for (var recipe : all()) if (fluid.is(recipe.feed())) return recipe;
-        return null;
+        if (fluid.isEmpty()) return null;
+        for (var recipe : Recipes.VALUES) if (fluid.is(recipe.feed())) return recipe;
+        return electrowinning(fluid.getFluid());
+    }
+
+    private static ElectrolysisProcess electrowinning(Fluid fluid) {
+        var data = fluid.builtInRegistryHolder().getData(Electrowinning.TYPE);
+        if (data == null) return null;
+        var recovered = data.recovered().orElseGet(() -> new FluidStack(CEMetals.DILUTE_SULFURIC_ACID.get(), 250));
+        return new ElectrolysisProcess(fluid, data.feedAmount(), Fluids.EMPTY, 0, Fluids.EMPTY, 0, data.result().getItem(), data.result().getCount(), recovered.getFluid(), recovered.getAmount(), data.work());
     }
 
     public static double work(ElectrolysisProcess process, double cycles, int nickel) {

@@ -50,7 +50,15 @@ public final class FluidThermal {
         });
     }
     private static final Map<Fluid,Properties> BOILED=new IdentityHashMap<>();
+    private static final Map<Fluid,Properties> DATA=new IdentityHashMap<>();
+    /** Drops values derived from data-map entries; the data-map lookup itself runs before PROPERTIES, so register() entries are untouched. */
+    static synchronized void clearDataCaches() { DATA.clear(); BOILED.clear(); }
     static synchronized Properties nominalProperties(Fluid type) {
+        var data=FluidProperties.of(type);
+        if (data!=null && data.thermal().isPresent()) {
+            var t=data.thermal().get();
+            return DATA.computeIfAbsent(type,fluid->new Properties(t.nominalKelvin().orElseGet(()->Math.clamp(fluid.getFluidType().getTemperature(),1,10000.0)),t.density(),t.heatCapacity()));
+        }
         return PROPERTIES.computeIfAbsent(type,fluid->{
             var id=BuiltInRegistries.FLUID.getKey(fluid);String name=id.getPath();
             double initial=Math.clamp(fluid.getFluidType().getTemperature(),1,10000);

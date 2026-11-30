@@ -1,0 +1,10 @@
+{
+  "values": {
+    "#c:diesel": {"joules_per_mb": 34000},
+    "#c:gasoline": {"joules_per_mb": 32000},
+    "create_refinery_n_reactors:heavy_oil": {"joules_per_mb": 38000},
+    "#c:biodiesel": {"joules_per_mb": 33000},
+    "#c:ethanol": {"joules_per_mb": 21000},
+    "#c:plantoil": {"joules_per_mb": 34000}
+  }
+}

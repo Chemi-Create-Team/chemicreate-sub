@@ -44,14 +44,9 @@ public final class ThermalEquipment {
     }
     public boolean counterflow(){return rowInlet[0]>=0 && rowInlet[1]>=0 && rowInlet[0]!=rowInlet[1];}
     public Component exchangeMode(){return Component.translatable("counterflow.create_refinery_n_reactors."+(counterflow() ? "counter" : "parallel"));}
-    private static final net.minecraft.tags.TagKey<net.minecraft.world.level.material.Fluid> DIESEL=commonFluid("diesel"),GASOLINE=commonFluid("gasoline");
-    private static net.minecraft.tags.TagKey<net.minecraft.world.level.material.Fluid> commonFluid(String name) {
-        return net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.FLUID,net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("c",name));
-    }
     public static double fuelValue(FluidStack stack) {
-        if (stack.is(DIESEL)) return 34000;
-        if (stack.is(GASOLINE)) return 32000;
-        if (stack.is(CEPetroFluids.HEAVY_OIL.get())) return 38000;
+        double mapped=FuelValues.of(stack.getFluid());
+        if (mapped>0) return mapped;
         if (stack.is(CEFluids.CONVERTER_GAS.get())) {
             // CO + 1/2 O2 -> CO2: 283 kJ/mol. Gas mB use this mod's one-bar reference density.
             double kgPerMb = FluidThermal.properties(stack).kilogramsPerLitre() / 1000d;

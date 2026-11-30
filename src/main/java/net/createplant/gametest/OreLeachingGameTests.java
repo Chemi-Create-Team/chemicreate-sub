@@ -113,4 +113,14 @@ public class OreLeachingGameTests {
         h.assertTrue(crushing.getIngredients().getFirst().test(CEMetals.MINERALS.get("cassiterite").get().getDefaultInstance()) && crushing.getRollableResults().getFirst().getStack().is(CEMetals.CRUSHED_TIN.get()), "Tin raw tag resolves to the normal Create crusher path");
         h.assertTrue(!crushing.getIngredients().getFirst().test(Items.RAW_GOLD.getDefaultInstance()), "Raw gold cannot enter the tin route");h.succeed();
     }
+
+    @GameTest(template = "test_empty", timeoutTicks = 20)
+    public static void electrowinningFeedsAreReadFromTheDataMap(GameTestHelper h) {
+        var copper = net.createplant.chemistry.ElectrolysisProcess.of(new net.neoforged.neoforge.fluids.FluidStack(CEMetals.COPPER_SULFATE_SOLUTION.get(), 1));
+        h.assertTrue(copper != null && copper.input() == 1000 && copper.metal() == Items.COPPER_INGOT && copper.metalAmount() == 3
+            && copper.recovered() == CEMetals.DILUTE_SULFURIC_ACID.get() && copper.recoveredAmount() == 250 && copper.cycleWork() == 20000, "The data map gives three copper and the default acid");
+        var electrolyte = net.createplant.chemistry.ElectrolysisProcess.of(new net.neoforged.neoforge.fluids.FluidStack(CEMetals.COPPER_ELECTROLYTE.get(), 1));
+        h.assertTrue(electrolyte != null && electrolyte.input() == 250 && electrolyte.metalAmount() == 4, "The data map gives four copper from 250 mB electrolyte");
+        h.succeed();
+    }
 }
