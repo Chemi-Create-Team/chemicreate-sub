@@ -191,6 +191,12 @@ def simple_units():
 
     scene = ponder.Structure(11, 7)
     radiator(scene, 5, 4)
+    # The lower end nozzle serves the sump. The process stream uses the ports one block above it.
+    for px, sides in ((5, ('west', 'south')), (4, ('east', 'west'))):
+        scene.block(px, 2, 2, 'create:fluid_pipe', waterlogged='false',
+                    **{side: str(side in sides).lower() for side in ponder.DIRECTIONS})
+    motor_pump(scene, 3, 2, 2, 'east')
+    scene.block(2, 2, 2, 'create:fluid_tank', bottom='true', top='true', shape='window')
     motor_pump(scene, 5, 3, 2, 'south');motor_pump(scene, 5, 3, 6, 'south', drive_forward=True)
     for z in (1, 7): scene.block(5, 3, z, 'create:fluid_tank', bottom='true', top='true', shape='window')
     units['cooling'] = (scene, (5, 3, 3), (5, 3, 2), (5, 3, 6))
@@ -231,9 +237,9 @@ def radiator(scene, x, z):
     for dx in (-1, 0, 1):
         for dz in (-1, 0, 1):
             for y in range(2, 5):
-                scene.block(x + dx, y, z + dz, NS + 'cooler_radiator', facing='south' if dx == 0 and dz == 1 and y == 3 else 'north',
+                scene.block(x + dx, y, z + dz, NS + 'cooler_radiator', facing='south' if dx == 0 and dz == 1 and y <= 3 else 'north',
                     section=('bottom', 'middle', 'top')[y - 2], drive=str(dx == 0 and dz == 0).lower(), outlet=str(y == 2).lower(),
-                    port=str(y == 3 and dx == 0 and abs(dz) == 1).lower())
+                    port=str(y <= 3 and dx == 0 and abs(dz) == 1).lower())
     scene.block(x, 1, z, 'create:creative_motor', facing='up')
     scene.block(x, 5, z, NS + 'cooling_fan')
     for dx in (-1, 0, 1):

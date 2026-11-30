@@ -14,7 +14,7 @@
     "frame": "create_refinery_n_reactors:block/chemical/fan_shroud_wall",
     "steel": "create_refinery_n_reactors:block/chemical/fan_blade",
     "flange": "create_refinery_n_reactors:block/chemical/fan_hub",
-    "rail": "minecraft:block/yellow_concrete",
+    "shaft": "create:block/axis",
     "grate": "create_refinery_n_reactors:block/transmission_tower/grate",
     "dark": "create_refinery_n_reactors:block/chemical/radiator_grille",
     "bearing": "create_refinery_n_reactors:block/chemical/radiator_drive"

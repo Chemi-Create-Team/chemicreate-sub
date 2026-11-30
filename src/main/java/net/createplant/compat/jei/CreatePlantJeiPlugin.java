@@ -228,10 +228,15 @@ public class CreatePlantJeiPlugin implements IModPlugin {
             f(FluidForm.HIGH_PRESSURE_STEAM,1000),f(FluidForm.HOT_NITRIC_OXIDE_MIXTURE,1000),
             f(FluidForm.WARM_SLIME_COOLANT,1000))) {
             int temperature=net.createplant.thermal.FluidState.temperature(hot), pressure=net.createplant.thermal.FluidState.pressure(hot);
-            var coolingStep=net.createplant.thermal.PhaseChange.transfer(hot,net.createplant.block.entity.RadiatorBlockEntity.cooling(hot,net.createplant.thermal.FluidState.kelvin(temperature)).level(),pressure);
+            var pass=net.createplant.block.entity.RadiatorBlockEntity.cooling(hot,net.createplant.thermal.FluidState.kelvin(temperature));
+            var coolingStep=net.createplant.thermal.PhaseChange.transfer(hot,pass.level(),pressure);
             int batches=coolingStep.batches(hot.getAmount());
-            if(batches>0)cooling.add(PlantProcess.fluids(List.of(hot.copyWithAmount(batches*coolingStep.consumed())),
-                List.of(coolingStep.output(batches)),Component.translatable("fluid_state.create_refinery_n_reactors.jei.radiator")));
+            if(batches>0) {
+                var charge=hot.copyWithAmount(batches*coolingStep.consumed());
+                int makeup=(int)Math.ceil(pass.sprayWaterFor(charge.getAmount()));
+                cooling.add(PlantProcess.fluids(makeup>0 ? List.of(charge,f(Fluids.WATER,makeup)) : List.of(charge),
+                    List.of(coolingStep.output(batches)),Component.translatable("fluid_state.create_refinery_n_reactors.jei.radiator")));
+            }
             for(boolean counterflow:List.of(false,true)) {
                 var cold=net.createplant.thermal.FluidState.with(f(Fluids.WATER,1000),6,8);
                 var exchange=net.createplant.thermal.ThermalEquipment.exchange(hot,net.createplant.thermal.FluidState.kelvin(temperature),cold,net.createplant.thermal.FluidState.kelvin(6),counterflow);

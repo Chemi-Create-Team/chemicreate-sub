@@ -34,6 +34,9 @@ public class CoolerRadiatorBlock extends KineticBlock implements IBE<net.createp
         super(properties);
         registerDefaultState(defaultBlockState().setValue(PORT,false).setValue(SECTION,Section.NONE).setValue(FACING,Direction.SOUTH).setValue(DRIVE,false).setValue(OUTLET,false));
     }
+    @Override protected boolean skipRendering(BlockState state, BlockState adjacent, Direction face) {
+        return adjacent.is(this) && state.getValue(SECTION) != Section.NONE && adjacent.getValue(SECTION) != Section.NONE;
+    }
     @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block,BlockState> builder) { builder.add(SECTION,FACING,DRIVE,OUTLET,PORT); }
     @Override public BlockState getStateForPlacement(net.minecraft.world.item.context.BlockPlaceContext context) {
         return defaultBlockState().setValue(FACING,context.getHorizontalDirection().getOpposite());

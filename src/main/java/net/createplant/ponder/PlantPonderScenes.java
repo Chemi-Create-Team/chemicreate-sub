@@ -103,6 +103,10 @@ public final class PlantPonderScenes {
                 scene.world().setKineticSpeed(factory, step.speed());
                 scene.world().modifyBlockEntityNBT(factory, net.createplant.block.entity.LiddedVesselBlockEntity.class, tag -> tag.putFloat("InputSpeed", step.speed()));
             }
+            if (step.speed() != null && (tutorial.id().equals("module_cooling") || tutorial.id().equals("module_cooling_expansion")
+                || tutorial.id().equals("module_cooling_integration"))) {
+                showRadiatorWater(scene, new BlockPos(4, 2, 4), tutorial.id().equals("module_cooling_expansion") ? 3 : 1);
+            }
             if (step.smoke() != null)
                 scene.effects().emitParticles(Vec3.atBottomCenterOf(new BlockPos(step.smoke()[0], step.smoke()[1] + 1, step.smoke()[2])),
                     scene.effects().simpleParticleEmitter(net.minecraft.core.particles.ParticleTypes.CAMPFIRE_COSY_SMOKE, new Vec3(0, .05, 0)), 1, 120);
@@ -121,6 +125,19 @@ public final class PlantPonderScenes {
             PonderText.caption(scene, util.vector().centerOf(target), tutorial.translation(step.key()), 120);
         }
         scene.markAsFinished();
+    }
+
+    static void showRadiatorWater(CreateSceneBuilder scene, BlockPos controller, int cells) {
+        for (int i = 0; i < cells; i++)
+            scene.world().modifyBlockEntity(controller.south(i * 3), net.createplant.block.entity.RadiatorBlockEntity.class, part -> {
+                var registry = part.getLevel().registryAccess();
+                var tag = part.writeClient(new net.minecraft.nbt.CompoundTag(), registry);
+                tag.putLong("Controller", controller.asLong());
+                tag.putInt("FanCells", cells);
+                tag.putInt("SprayWater", 20000);
+                tag.putBoolean("Spraying", true);
+                part.readClient(tag, registry);
+            });
     }
 
     private static void toxicGas(CreateSceneBuilder scene, String step, BlockPos target) {

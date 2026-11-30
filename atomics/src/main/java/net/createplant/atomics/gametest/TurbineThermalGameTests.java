@@ -185,6 +185,8 @@ public final class TurbineThermalGameTests {
         level.setBlock(pump.above().south(),AllBlocks.CREATIVE_MOTOR.getDefaultState().setValue(BlockStateProperties.FACING,Direction.NORTH),3);
         ((com.simibubi.create.content.kinetics.motor.CreativeMotorBlockEntity)level.getBlockEntity(pump.above().south())).generatedSpeed.setValue(128);
 
+        var makeup=((RadiatorBlockEntity)level.getBlockEntity(fan.below(3).north())).port(Direction.NORTH);
+        makeup.fill(new FluidStack(Fluids.WATER,16000),EXECUTE);
         var charge=reactorSteam(16000);
         h.runAfterDelay(20,()->{
             var inlet=((RadiatorBlockEntity)level.getBlockEntity(fan.below(2).north())).port(Direction.NORTH);

@@ -79,6 +79,8 @@ final class SoundClientCheck {
             var bank = (RadiatorBlockEntity) level.getBlockEntity(owner);
             bank.lazyTick();
             if (bank.owner() != bank || bank.fanCount() != 1) throw new IllegalStateException("The real fan bank did not form");
+            var makeup = ((RadiatorBlockEntity) level.getBlockEntity(owner.north())).port(Direction.NORTH);
+            makeup.fill(new FluidStack(net.minecraft.world.level.material.Fluids.WATER, 1000), FluidAction.EXECUTE);
             var inlet = ((RadiatorBlockEntity) level.getBlockEntity(owner.above().north())).port(Direction.NORTH);
             if (inlet == null || inlet.fill(FluidForm.WARM_WATER.stack(1000), FluidAction.EXECUTE) != 1000)
                 throw new IllegalStateException("The fan bank did not accept its finite water inventory");

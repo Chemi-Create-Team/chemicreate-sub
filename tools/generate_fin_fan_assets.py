@@ -1,11 +1,9 @@
 #!/usr/bin/env python3
 """Fin-fan bank: cooler radiator, large cooling fan and fan shroud textures and models.
 
-Formed radiators show the fin pack on one long side only. The other long side is a
-brass-framed slate panel, and the ends are riveted iron. Each side panel spans one
-fan section (3x3): FinFanModels picks the tile from the *_connected 48 px sheets,
-and the 16 px originals are the single-block form of the same panel. The shroud deck
-tiles are cut from one 48 px sheet, so the 3x3 top reads as one fan box.
+Each wet radiator cell has a continuous 3×3 inspection window, copper passes,
+a spray manifold and a sump under the original fan box. The dry fin panels
+remain available to the separate forced-draft cooler.
 """
 from pathlib import Path
 import json, math
@@ -55,7 +53,7 @@ def save(name, pixel, roughness=1):
 
 def write(path, data):
     text = json.dumps(data, ensure_ascii=False, indent=2) + '\n'
-    path.write_text(text.replace('\n', '\r\n'), encoding='utf-8', newline='')
+    path.write_text(text, encoding='utf-8', newline='\n')
 
 
 def edge_of(x, y, size):
@@ -261,34 +259,154 @@ def model(textures, elements, **extra):
 
 
 def radiators():
-    """Formed parts face along the bank (FACING): model east is the fin side, west the plain side, north/south the ends."""
-    loose = {'fins': C + 'radiator_fins', 'grille': C + 'radiator_grille', 'base': C + 'radiator_top', 'particle': C + 'radiator_fins'}
-    write(A / 'models/block/cooler_radiator.json', model(loose, [box((0, 0, 0), (16, 16, 16),
-          {'north': 'fins', 'south': 'fins', 'east': 'fins', 'west': 'fins', 'up': 'grille', 'down': 'base'}, SIDES)]))
-    for name, base in (('formed', 'radiator_top'), ('formed_drive', 'radiator_drive')):
-        textures = {'fins': F + 'radiator_fin_panel', 'side': F + 'radiator_side_panel', 'end': F + 'radiator_end_panel', 'top': C + 'radiator_top',
-                    'base': C + base, 'frame': C + 'radiator_frame', 'grille': C + 'radiator_grille', 'particle': F + 'radiator_side_panel'}
-        core = box((0, 0, 0), (16, 16, 16), {'north': 'end', 'south': 'end', 'east': 'fins', 'west': 'side', 'up': 'top', 'down': 'base'}, SIDES)
-        write(A / f'models/block/cooler_radiator/{name}.json', model(textures, [core]))
-    central = json.loads((A / 'models/block/cooler_radiator/formed.json').read_text(encoding='utf-8'))
-    for lo, hi in (((3, 3, 15), (13, 5, 16)), ((3, 11, 15), (13, 13, 16)), ((3, 5, 15), (5, 11, 16)), ((11, 5, 15), (13, 11, 16))):
-        central['elements'].append(box(lo, hi, {face: 'frame' for face in SIDES}))
-    central['elements'].append(box((5, 5, 14.5), (11, 11, 15), {face: ('grille', [0, 0, 16, 16]) for face in SIDES}))
-    write(A / 'models/block/cooler_radiator/central_port.json', central)
-    variants = {}
-    for facing, y in (('south', 0), ('west', 90), ('north', 180), ('east', 270)):
-        rot = {'y': y} if y else {}
-        for drive in ('false', 'true'):
-            formed = {'model': NS + 'block/cooler_radiator/formed' + ('_drive' if drive == 'true' else ''), **rot}
-            for out in ('false', 'true'):
-                for section in ('none', 'bottom', 'middle', 'top'):
-                    key = f'drive={drive},facing={facing},outlet={out},section={section}'
-                    if section == 'none':
-                        variants[key + ',port=false'] = {'model': NS + 'block/cooler_radiator'}
-                    else:
-                        variants[key + ',port=false'] = formed if section == 'bottom' else {'model': NS + 'block/cooler_radiator/formed', **rot}
-                    variants[key + ',port=true'] = {'model': NS + 'block/cooler_radiator/central_port', 'y': y}
-    write(A / 'blockstates/cooler_radiator.json', {'variants': variants})
+    """Open-backed window skins, tier-specific parts and the three partial models for a wet cell."""
+    folder = A / 'models/block/cooler_radiator'
+    material = {
+        'particle': F + 'wet_frame', 'wall': F + 'wet_window', 'steel': F + 'wet_frame',
+        'tube': F + 'process_copper', 'fitting': C + 'radiator_frame', 'dark': C + 'fan_shroud_inner',
+        'pipe': F + 'spray_pipe', 'water_band': F + 'water_band', 'drive': C + 'radiator_drive',
+        'drop': F + 'spray_drop',
+    }
+
+    def window(size):
+        # Octagonal shoulder, raised steel rim and a narrow gasket around the glass.
+        def pixel(x, y):
+            u, v = min(x, size-1-x), min(y, size-1-y)
+            chamfer = 5 if size == 48 else 2
+            e = min(u, v, u + v - chamfer)
+            gasket = 3 if size == 48 else 1
+            if v < (4 if size == 48 else 2) or e < gasket - 1:
+                if size == 48 and y in (1, 2, 45, 46) and x % 14 in (2, 3):
+                    return (180, 185, 181) if y % 2 else (53, 62, 64)
+                return (122, 137, 137) if e == 0 else (70, 82, 85) if e < 1 else (89, 102, 104)
+            if e == gasket - 1:
+                return (156, 175, 169)
+            if e == gasket:
+                return (43, 61, 67)
+            # Two short diagonal scored reflections. Clear glass elsewhere.
+            if (x+y == size//2 and 5 <= x <= size//4 or
+                    x+y == size//2+3 and 6 <= x <= size//4-1 or
+                    x+y == size + size//4 and size*3//4-3 <= x < size*3//4+2):
+                return (167, 192, 194)
+            return None
+        return pixel
+
+    for size, suffix in ((16, ''), (48, '_connected')):
+        draw('wet_window', (size, size), window(size), .8).save(P / ('wet_window' + suffix + '.png'))
+
+    def metal(name, colors):
+        def pixel(x, y):
+            band = y % 8
+            weight = 1 if band in (1, 2) else 0 if band < 5 else 2
+            return colors[weight]
+        draw(name, (16, 16), pixel, 2).save(P / (name + '.png'))
+    metal('process_copper', ((155, 91, 62), (199, 135, 89), (108, 64, 49)))
+    metal('spray_pipe', ((89, 126, 129), (140, 176, 173), (64, 96, 101)))
+    metal('wet_frame', ((101, 114, 115), (137, 151, 148), (74, 84, 87)))
+    metal('water_band', ((67, 128, 158), (113, 177, 196), (43, 85, 112)))
+    metal('spray_drop', ((94, 179, 226), (184, 235, 244), (64, 138, 202)))
+
+    def solid(f, t, mat, overrides=None):
+        # Large fittings repeat a small piece of stock on each face without bleeding into the atlas.
+        faces = {}
+        for side in SIDES:
+            u1, v1, u2, v2 = uv(f, t, side)
+            faces[side] = (mat, [0, 0, min(16, u2-u1), min(16, v2-v1)])
+        if overrides:
+            faces.update(overrides)
+        return box(f, t, faces)
+    def save_model(name, parts):
+        write(folder / (name + '.json'), model(material, parts, render_type='minecraft:cutout', ambientocclusion=False))
+
+    # Double-sided skins with a narrow reveal. All quads cull against the exterior neighbor,
+    # including the inner face: adjacent formed blocks share a completely open interior.
+    walls = []
+    for normal, back, f, t in (
+        ('north', 'south', (0,0,0), (16,16,.15)), ('south', 'north', (0,0,15.85), (16,16,16)),
+        ('west', 'east', (0,0,0), (.15,16,16)), ('east', 'west', (15.85,0,0), (16,16,16)),
+    ):
+        skin = box(f, t, {normal: 'wall', back: 'wall'})
+        for face in skin['faces'].values():
+            face['cullface'] = normal
+        walls.append(skin)
+    save_model('formed', walls)
+    floor = solid((0,0,0), (16,2,16), 'steel')
+    save_model('sump_floor', [floor])
+    save_model('formed_drive', [solid((0,0,0),(16,2,16),'steel',{'down':('drive',[0,0,16,16])})])
+
+    # End headers share the actual 6 px Create pipe centre. The blue collar identifies make-up water.
+    def port(band):
+        parts = [solid((4,4,13),(12,12,15.1),'steel'),
+                 solid((4.6,4.6,15.1),(11.4,11.4,15.92),band),
+                 solid((5.5,5.5,15.92),(10.5,10.5,16),'dark')]
+        for x in (4.5,10.5):
+            for y in (4.5,10.5):
+                parts.append(solid((x,y,15.1),(x+1,y+1,15.8),'fitting'))
+        return parts
+    save_model('central_port', port('tube'))
+    save_model('water_port', port('water_band'))
+
+    # Three double hairpins with staggered returns. A header at each end joins the
+    # parallel paths to their process inlet/outlet in the middle tier.
+    coil = []
+    rows = (-6, 7, 20)
+    for i, z in enumerate(rows):
+        lo, hi = 1.5+i*.6, 10.5+i*.6
+        coil.extend([solid((-10,lo,z), (25,lo+2.2,z+2.2),'tube'),
+                     solid((-10,hi,z), (25,hi+2.2,z+2.2),'tube'),
+                     solid((24,lo,z), (26.4,hi+2.2,z+2.2),'tube'),
+                     solid((23.5,lo-.35,z-.35),(25.8,lo+2.55,z+2.55),'fitting')])
+    for y in (1.5,11):
+        coil.append(solid((-12,y,-11),(-9.3,y+3,25.5),'tube'))
+    coil.extend([solid((-12,3,-11),(-9.3,9,-8),'tube'),
+                 solid((-12,6.5,-11),(9.6,9,-8),'tube'),
+                 solid((6.5,6.5,-16),(9.6,9,-8),'tube'),
+                 solid((-12,7,23),(-9.3,12,25.5),'tube'),
+                 solid((-12,6.5,23),(9.6,9.5,25.5),'tube'),
+                 solid((6.5,6.5,23),(9.6,9.5,32),'tube')])
+    # Isolate tubes where they rest on the dark steel support brackets.
+    for x in (-3,18):
+        coil.append(solid((x,.75,-9),(x+1.5,1.45,24.25),'steel'))
+
+    # Nozzle outlets sit at y 37.8 px above the floor. Keep positions in sync with RadiatorRenderer.
+    spray = [solid((-12,9,-10),(-8.5,12.5,26),'pipe')]
+    for z in (-7,8,23):
+        spray.append(solid((-10,9.5,z-1.1),(27,12,z+1.1),'pipe'))
+        spray.append(solid((-9,9,z-1.6),(-6,12.5,z+1.6),'fitting'))
+        for x in (-6,8,22):
+            spray.append(solid((x-1,7.8,z-1),(x+1,9.5,z+1),'fitting'))
+            spray.append(solid((x-1.45,6.1,z-1.45),(x+1.45,7.8,z+1.45),'steel'))
+            spray.append(solid((x-1,5.8,z-1),(x+1,6.1,z+1),'dark'))
+    # Split the recirculation riser at layer boundaries so every partial model is within Minecraft's bounds.
+    def riser(bottom, top):
+        return [solid((-11.8,bottom,23.2),(-8.8,top,26.2),'pipe'),
+                solid((-12.2,bottom+2,22.8),(-8.4,bottom+3.5,26.6),'fitting')]
+    save_model('sump_riser', riser(2,16))
+    save_model('process_bundle', coil + riser(0,16))
+    save_model('spray_header', spray + riser(0,10))
+    save_model('drop', [solid((-.39,-.84,-.39),(.39,.26,.39),'drop'),
+                        solid((-.2,.26,-.2),(.2,.74,.2),'drop')])
+
+    # Loose blocks and inventory models show the same casing, pipe loop, spray bar and empty sump at reduced size.
+    loose = list(walls) + [solid((0,0,0),(16,2,16),'steel'), solid((0,14.5,0),(16,16,16),'steel')]
+    for y in (5,8):
+        loose.append(solid((2,y,6),(13,y+1,7.5),'tube'))
+    loose.extend([solid((12,5,6),(13.5,9,7.5),'tube'), solid((2,4,6),(3,8,7.5),'tube'),
+                  solid((2,12,4),(14,13.5,5.5),'pipe'), solid((2,2,11),(3.4,12.6,12.3),'pipe'),
+                  solid((2,12,5),(3.4,13.5,12),'pipe')])
+    for x in (4,8,12):
+        loose.append(solid((x-.75,10.8,4),(x+.75,12,5.5),'fitting'))
+    write(A / 'models/block/cooler_radiator.json', model(material, loose, render_type='minecraft:cutout', ambientocclusion=False))
+    pieces = [{'when': {'section': 'none'}, 'apply': {'model': NS+'block/cooler_radiator'}}]
+    for section, name in (({'section':'bottom|middle|top'},'formed'),
+                          ({'section':'bottom','drive':'true'},'formed_drive'),
+                          ({'section':'bottom','drive':'false'},'sump_floor')):
+        pieces.append({'when':section,'apply':{'model':NS+'block/cooler_radiator/'+name}})
+    for section, name in (('bottom','water_port'),('middle','central_port')):
+        for facing, y in (('south',0),('west',90),('north',180),('east',270)):
+            pieces.append({'when':{'section':section,'port':'true','facing':facing},
+                           'apply':{'model':NS+'block/cooler_radiator/'+name, **({'y':y} if y else {})}})
+    write(A / 'blockstates/cooler_radiator.json', {'multipart':pieces})
 
 
 def blade_element(f, t, along_x, rotation):

@@ -3,7 +3,6 @@ package net.createplant.block;
 import com.simibubi.create.content.kinetics.base.KineticBlock;
 import com.simibubi.create.foundation.block.IBE;
 import java.util.Locale;
-import net.createmod.catnip.math.VoxelShaper;
 import net.createplant.block.entity.ForcedDraftCoolerBlockEntity;
 import net.createplant.registry.CEForcedDraftCooler;
 import net.minecraft.core.BlockPos;
@@ -37,9 +36,9 @@ public final class ForcedDraftCoolerBlock extends KineticBlock implements IBE<Fo
     public static final EnumProperty<Section> SECTION = EnumProperty.create("section", Section.class);
     public static final BooleanProperty CLOSED = BooleanProperty.create("closed");
     public static final int BAY_LENGTH = 3, MAX_LENGTH = 12;
-    private static final VoxelShaper DRIVE = VoxelShaper.forHorizontal(Shapes.or(
-        box(5,0,5,11,3.5,11), box(4.5,3.5,4.5,11.5,7.5,11.5), box(0,4,6.6,4.5,6.75,9.4)), Direction.NORTH);
-    private static final VoxelShape FAN_HUB = Shapes.or(box(4.25,10,4.25,11.75,11.5,11.75), box(3,11.5,3,13,16,13));
+    public static final BooleanProperty FAN_SHAFT = BooleanProperty.create("fan_shaft");
+    private static final VoxelShape FAN_HUB = Shapes.or(box(6,0,6,10,10,10),
+        box(4.25,10,4.25,11.75,11.5,11.75), box(3,11.5,3,13,16,13));
 
     public static boolean isValidLength(int length) {
         return length >= BAY_LENGTH && length <= MAX_LENGTH && length % BAY_LENGTH == 0;
@@ -47,15 +46,18 @@ public final class ForcedDraftCoolerBlock extends KineticBlock implements IBE<Fo
 
     public ForcedDraftCoolerBlock(Properties properties) {
         super(properties);
-        registerDefaultState(defaultBlockState().setValue(FACING, Direction.NORTH).setValue(SECTION, Section.SINGLE).setValue(CLOSED, false));
+        registerDefaultState(defaultBlockState().setValue(FACING, Direction.NORTH).setValue(SECTION, Section.SINGLE).setValue(CLOSED, false).setValue(FAN_SHAFT, false));
     }
 
-    @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) { builder.add(FACING, SECTION, CLOSED); }
+    @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) { builder.add(FACING, SECTION, CLOSED, FAN_SHAFT); }
     @Override public Class<ForcedDraftCoolerBlockEntity> getBlockEntityClass() { return ForcedDraftCoolerBlockEntity.class; }
     @Override public BlockEntityType<? extends ForcedDraftCoolerBlockEntity> getBlockEntityType() { return CEForcedDraftCooler.ENTITY.get(); }
     @Override public Direction.Axis getRotationAxis(BlockState state) { return Direction.Axis.Y; }
     @Override public boolean hasShaftTowards(LevelReader level, BlockPos pos, BlockState state, Direction face) {
-        return face == Direction.DOWN && state.getValue(SECTION) == Section.FRONT;
+        return face == Direction.DOWN && state.getValue(FAN_SHAFT);
+    }
+    @Override protected boolean areStatesKineticallyEquivalent(BlockState previous, BlockState next) {
+        return super.areStatesKineticallyEquivalent(previous, next) && previous.getValue(FAN_SHAFT) == next.getValue(FAN_SHAFT);
     }
 
     @Override public BlockState getStateForPlacement(BlockPlaceContext context) {
@@ -93,10 +95,7 @@ public final class ForcedDraftCoolerBlock extends KineticBlock implements IBE<Fo
     }
 
     @Override protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        var section = state.getValue(SECTION);
-        if (section == Section.FRONT || section == Section.SINGLE) return DRIVE.get(state.getValue(FACING));
-        return section == Section.MIDDLE && level.getBlockEntity(pos) instanceof ForcedDraftCoolerBlockEntity slice
-            && slice.hasFan() ? FAN_HUB : Shapes.empty();
+        return state.getValue(FAN_SHAFT) ? FAN_HUB : Shapes.empty();
     }
 
     @Override public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {

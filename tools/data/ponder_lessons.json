@@ -25,24 +25,24 @@
     "zh_cn": "染料可改色，调整布局前先停转。"
   },
   "guide.module_cooling.title": {
-    "en_us": "1. Radiator: direct cooling",
-    "ja_jp": "1. ラジエーター：直接冷却",
-    "zh_cn": "1. 散热器：直接冷却"
+    "en_us": "1. Building an evaporative radiator",
+    "ja_jp": "1. 蒸発冷却式ラジエーターの組み立て",
+    "zh_cn": "1. 组装蒸发式散热器"
   },
   "guide.module_cooling.step_1": {
-    "en_us": "Drive the shaft below the fan to start cooling.",
-    "ja_jp": "ファン真下の軸を回すと冷却します。",
-    "zh_cn": "驱动风扇下方的轴即可开始冷却。"
+    "en_us": "Place a fan and eight shrouds on top. Power the central shaft to turn the fan.",
+    "ja_jp": "上にファン1基とシュラウド8個を置き、中央の軸に回転を伝えます。",
+    "zh_cn": "在顶层放置一个风扇和八个护罩，驱动中央传动轴。"
   },
   "guide.module_cooling.step_2": {
-    "en_us": "Pump a hot stream into one end and collect its cooled type at the other. Faster fans process more fluid.",
-    "ja_jp": "片端へ高温の流体を送り、反対側から冷却後の流体を取り出します。ファンを速く回すと処理量が増えます。",
-    "zh_cn": "从一端泵入高温流体，从另一端取出冷却产物。加快风扇可提高处理量。"
+    "en_us": "Pump water into the lower end port. The sight glass shows the water level and spray falling over the tubes.",
+    "ja_jp": "下段の端面口から水を補給します。のぞき窓から、水位と伝熱管に降りかかる水滴を確認できます。",
+    "zh_cn": "从下层端面接口补水。透过视窗可以看到水位和喷洒在管束上的水滴。"
   },
   "guide.module_cooling.step_0": {
-    "en_us": "Build one 3x3x4 cell: three layers of radiators, one top fan and eight shrouds.",
-    "ja_jp": "ラジエーター3段の上にファン1個とシュラウド8個を置く、3×3×4の最小構成を作ります。",
-    "zh_cn": "搭建一个 3×3×4 单元：三层散热芯、顶部一个风扇及八个风扇罩。"
+    "en_us": "Build three 3×3 layers of radiator blocks. The bottom layer holds spray water.",
+    "ja_jp": "ラジエーターを3×3で3段積みます。下段は散水用の水槽です。",
+    "zh_cn": "将散热器搭成三层，每层 3×3。底层用来储存喷淋水。"
   },
   "guide.module_cooling_expansion.step_0": {
     "en_us": "Extend the complete cell in three-block increments, keeping the same width and height.",
@@ -55,9 +55,9 @@
     "zh_cn": "每个新增单元均需自己的风扇、八个风扇罩和受驱动管柱。最多八个单元组成一组。"
   },
   "guide.module_cooling_expansion.step_2": {
-    "en_us": "Add powered fan cells to raise throughput. Drain the cooled output to keep processing.",
-    "ja_jp": "駆動したファン区画を増やすと処理量が増えます。冷却後の流体を搬出して運転を続けます。",
-    "zh_cn": "增加有动力的风扇单元以提高处理量。及时排出冷却产物以保持运行。"
+    "en_us": "Supply the lower reservoir and drive the fans in each cell. Use goggles to check the shared spray water and throughput.",
+    "ja_jp": "下部水槽に給水し、各区画のファンを駆動します。ゴーグルで水槽の残量と処理流量を確認できます。",
+    "zh_cn": "为底部水槽补水并驱动各单元风扇。用护目镜查看共用储水量和处理流量。"
   },
   "guide.module_cooling_expansion.title": {
     "en_us": "2. Radiator: add fan cells",
@@ -65,24 +65,24 @@
     "zh_cn": "2. 散热器：增加风扇单元"
   },
   "guide.module_cooling_integration.step_0": {
-    "en_us": "Connect Create tanks and pumps to the two central end ports, as shown.",
-    "ja_jp": "図のように中央を貫く流路の両端へCreateのポンプと標準タンクを接続します。左右どちらからでも搬入できます。",
-    "zh_cn": "按图将 Create 储罐和动力泵连接至两端的中央端口。"
+    "en_us": "Feed hot process fluid into a middle end port and collect it cooled at the opposite end.",
+    "ja_jp": "中段の端面口に高温の工程流体を送り、反対端の同じ高さから冷却後の流体を取り出します。",
+    "zh_cn": "将热工艺流体送入中层端面口，从另一端相同高度取出冷却后的流体。"
   },
   "guide.module_cooling_integration.step_1": {
-    "en_us": "Collect the cooled fluid. A full collection tank stops transfer.",
-    "ja_jp": "冷えた流体を回収します。タンクが満杯になると止まります。",
-    "zh_cn": "回收冷却后的流体，收集罐已满时停止输送。"
+    "en_us": "Pipe clean liquid water into either end port one block lower. This supplies the separate spray circuit.",
+    "ja_jp": "その1ブロック下の端面口に水の配管をつなぎます。どちらの端からでも散水回路に補給できます。",
+    "zh_cn": "在任一端低一格的接口接上清水管，为独立的喷淋回路补水。"
   },
   "guide.module_cooling_integration.step_2": {
-    "en_us": "Feed water to one exchanger row and a hot process stream to the other. Return the warm water through the radiator.",
-    "ja_jp": "熱交換器の片側へ水、もう片側へ高温の工程流体を送ります。温排水をラジエーターへ戻します。",
-    "zh_cn": "向换热器一侧供水，另一侧供应高温工艺流体。将温排水送回散热器。"
+    "en_us": "Evaporation removes heat from the tubes; unevaporated water returns to the basin. Refill the basin when the sight glass runs dry.",
+    "ja_jp": "管から熱を受けた水の一部が蒸発し、残りは下部水槽に戻ります。窓の水位が底まで下がったら給水してください。",
+    "zh_cn": "喷淋水从管束吸热后部分蒸发，其余回到底部水槽。视窗水位见底时请补水。"
   },
   "guide.module_cooling_integration.title": {
-    "en_us": "3. Radiator: cooling circuits",
-    "ja_jp": "3. ラジエーター：冷却ラインとの連携",
-    "zh_cn": "3. 散热器：冷却回路"
+    "en_us": "3. Process and spray-water connections",
+    "ja_jp": "3. 工程流体と散水の配管",
+    "zh_cn": "3. 工艺流体与喷淋水配管"
   },
   "guide.open_tank.title": {
     "en_us": "Building an open cylinder tank",
@@ -2475,9 +2475,9 @@
     "zh_cn": "打开反应塔顶部舱口，在塔板上放入铁催化剂后关闭。把加压原料泵入最底层侧面，从下方加热，从另一侧底层取出高温混合气。\n%s → %s"
   },
   "guide.manufacturing_ammonia.step_4": {
-    "en_us": "Cool the product gas before separation. Return unreacted gas and supply fresh hydrogen and nitrogen.",
-    "ja_jp": "生成ガスを分離前に冷やします。未反応ガスを戻し、新しい水素・窒素を補給します。",
-    "zh_cn": "分离前冷却产气。循环未反应气体，补充新的氢气与氮气。"
+    "en_us": "Feed water to the lower spray sump and cool the product gas before separation. Recycle unreacted gas and add fresh hydrogen and nitrogen.",
+    "ja_jp": "下段の散水槽に給水し、生成ガスを分離前に冷やします。未反応ガスを戻し、新しい水素と窒素を補います。",
+    "zh_cn": "给下层集水槽补水，冷却生成气后再分离。循环未反应的气体，并补充氢气和氮气。"
   },
   "guide.manufacturing_ammonia.step_5": {
     "en_us": "Separate in a 1×1 gas-liquid separator of two or more layers. Pump liquid ammonia from below and recycle feed from the top.\n%s → %s",
@@ -2495,9 +2495,9 @@
     "zh_cn": "在反应塔塔板上放入氧化催化剂。把氨和氧送入最底层侧面，从最底层回收高温混合物。\n%s → %s"
   },
   "guide.manufacturing_nitric_fertilizer.step_2": {
-    "en_us": "Pass the hot mixture through a powered radiator. Send the cooled flow to the separation tower.",
-    "ja_jp": "混合物をラジエーターで冷やします。反対側の出口から分留塔へ送ります。",
-    "zh_cn": "用有动力的散热器冷却混合物，从另一侧出口送往分馏塔。"
+    "en_us": "Supply water at the lower port. Feed the hot mixture into the port above and pump the cooled stream to the separation tower from the opposite end.",
+    "ja_jp": "下段の給水口に水を供給し、その上の口へ高温混合物を送ります。冷却後、反対側の口から分留塔へ送ります。",
+    "zh_cn": "从下层口补水，从上方接口送入高温混合物。将另一端流出的冷却产物泵入分馏塔。"
   },
   "guide.manufacturing_nitric_fertilizer.step_3": {
     "en_us": "Build a 2×2, two-layer tower. Take nitric oxide from the upper north port and water from the lower one.\n%s → %s",
@@ -2635,9 +2635,9 @@
     "zh_cn": "向反应塔装入裂化催化剂，从底层侧面送入热石脑油和水，从底层回收热烯烃混合物。\n%s → %s"
   },
   "guide.manufacturing_petrochemical_feedstocks.step_5": {
-    "en_us": "Cool the hot mixture before the next separation. Collect the cooled stream from the opposite side port and send it to the tower.",
-    "ja_jp": "高温混合物を次の分離前に冷やします。反対側の側面口から冷却後の流れを取り出し、分留塔へ送ります。",
-    "zh_cn": "下一次分离前冷却热混合物，从对侧侧面口回收冷却流并送入分馏塔。"
+    "en_us": "Connect the spray-water supply to the lower port. Cool the mixture and pump it from the opposite middle port to the tower.",
+    "ja_jp": "下段の給水口から散水用の水を補います。混合物を冷やし、反対側の中段の口から分留塔へ送ります。",
+    "zh_cn": "由下层接口补充喷淋水。冷却混合物，从另一端的中层接口泵入分馏塔。"
   },
   "guide.manufacturing_petrochemical_feedstocks.step_6": {
     "en_us": "Separate the cooled mixture in a 2×2, two-layer tower. Send ethylene and propylene to the next chapter.\n%s → %s",
@@ -2755,9 +2755,9 @@
     "zh_cn": "向反应塔装入加氢处理催化剂，与柴油一起供给高压氢。\n%s → %s"
   },
   "guide.manufacturing_fuel_refining.step_3": {
-    "en_us": "Cool the hot hydrotreater effluent before fractionation. Keep cooling and all product outlets available.",
-    "ja_jp": "高温の脱硫反応液を分留前に冷やし、冷却と全生成物の出口を維持します。",
-    "zh_cn": "分馏前冷却高温脱硫反应液，保持冷却与全部产物出口畅通。"
+    "en_us": "Keep the lower sump supplied with water. Cool the hot hydrotreater effluent before fractionation and keep the product outlets clear.",
+    "ja_jp": "下段の水槽に散水用の水を補給します。高温の脱硫反応液を分留前に冷やし、各生成物の出口を確保します。",
+    "zh_cn": "给下层水槽补充喷淋水。在分馏前冷却高温加氢处理流出物，并保持各产物出口畅通。"
   },
   "guide.manufacturing_fuel_refining.step_4": {
     "en_us": "Separate the cooled stream in a 2×2, three-layer tower. Recover diesel, recycle hydrogen and send H2S to sulfur recovery.\n%s → %s",
@@ -2770,9 +2770,9 @@
     "zh_cn": "重油使用加氢裂化催化剂和高压氢气。\n%s → %s"
   },
   "guide.manufacturing_fuel_refining.step_6": {
-    "en_us": "Cool the hydrocracker effluent for the separation tower.",
-    "ja_jp": "水素化分解反応液を冷やして分留塔へ送ります。",
-    "zh_cn": "冷却加氢裂化反应液后送往分馏塔。"
+    "en_us": "Refill the lower sump as spray water evaporates. Send the cooled hydrocracker effluent to the separation tower.",
+    "ja_jp": "散水の蒸発分を下段の水槽へ補います。冷えた水素化分解反応液を分留塔へ送ります。",
+    "zh_cn": "从下层水槽补足蒸发的喷淋水。将冷却后的加氢裂化流出物送入分馏塔。"
   },
   "guide.manufacturing_fuel_refining.step_7": {
     "en_us": "Use a 2×2, four-layer tower for the cooled hydrocracker stream. Recover diesel, naphtha and both gases separately.\n%s → %s",
@@ -2805,9 +2805,9 @@
     "zh_cn": "冷媒制造1　制造防冻液"
   },
   "guide.manufacturing_refrigeration.step_1": {
-    "en_us": "A driven radiator takes a fixed amount of heat from every mB until the fluid reaches ambient. This pass cools steam to liquid water.\n%s → %s",
-    "ja_jp": "回転するラジエーターは、1 mBごとに決まった熱を奪い、常温まで冷やします。このパスで蒸気が液体の水になります。\n%s → %s",
-    "zh_cn": "运转的散热器从每 mB 带走固定热量，直到流体降到常温。这一轮把蒸汽冷却成液态水。\n%s → %s"
+    "en_us": "Feed steam through the middle port and supply spray water below it. The spray evaporates on the tubes, removing heat and condensing the steam inside.\n%s → %s",
+    "ja_jp": "中段の口に蒸気、その下の給水口に散水用の水を送ります。管の外の散水が蒸発して熱を奪い、管内の蒸気が水になります。\n%s → %s",
+    "zh_cn": "从中层接口送入蒸汽，从下方接口补充喷淋水。管外的水蒸发吸热，使管内蒸汽冷凝成水。\n%s → %s"
   },
   "guide.manufacturing_refrigeration.step_2": {
     "en_us": "In the exchanger, liquid ammonia becomes gas while the other stream is cooled. The two streams stay separate.\n%s → %s",
@@ -2815,9 +2815,9 @@
     "zh_cn": "换热器中液氨变为气体，同时冷却另一股流体，两路保持分离。\n%s → %s"
   },
   "guide.manufacturing_refrigeration.step_3": {
-    "en_us": "Use the radiator to bring warm process water down to ambient. To liquefy ammonia, use an exchanger with a colder stream.\n%s → %s",
-    "ja_jp": "温水はラジエーターで常温まで戻せます。アンモニアを液化するには、さらに冷たい流体を熱交換器に通します。\n%s → %s",
-    "zh_cn": "散热器可以将温水降至常温。需要液化氨时，请使用更冷的流体作为换热介质。\n%s → %s"
+    "en_us": "Keep the sump filled to cool warm process water toward ambient. To liquefy ammonia, use a heat exchanger with a colder stream.\n%s → %s",
+    "ja_jp": "下段の水槽に給水し、温かい工程水を常温まで冷やします。アンモニアを液化するときは、さらに低温の流体を熱交換器に通します。\n%s → %s",
+    "zh_cn": "给下层水槽补水，将温热的工艺水冷却至环境温度。要液化氨，需使用换热器和更冷的流体。\n%s → %s"
   },
   "guide.manufacturing_refrigeration.step_4": {
     "en_us": "The same exchanger can liquefy chlorine with liquid ammonia. Check both input and output types in JEI.\n%s → %s",
@@ -5315,14 +5315,14 @@
     "zh_cn": "从另一端同一高度的管口泵出冷却后的流体。"
   },
   "forced_draft_cooler.drive": {
-    "en_us": "Drive the shaft underneath the front section to turn all the fans.",
-    "ja_jp": "前端の下段中央に下から回転を伝えると、すべてのファンが回ります。",
-    "zh_cn": "从前端底部中央接入转轴，即可带动所有风扇。"
+    "en_us": "Connect a vertical shaft directly under the center of each fan. Here the first fan starts while the second stays still.",
+    "ja_jp": "各ファンの軸の真下に縦シャフトをつなぎます。ここでは最初のファンだけが回ります。",
+    "zh_cn": "在每台风扇的轴心正下方接入竖直传动轴。现在只有第一台风扇转动。"
   },
   "forced_draft_cooler.fans": {
-    "en_us": "Each 3 × 3 bay carries one fan that blows air up through the tubes. This six-block cooler has two fans.",
-    "ja_jp": "3×3の区画ごとにファンが1基あり、管束に向けて風を送ります。この長さ6の例では2基です。",
-    "zh_cn": "每个3×3区域下方有一台风扇，向上吹风冷却管束。这台6格长的空冷器有两台风扇。"
+    "en_us": "Power the second shaft to start its fan. Each fan takes the speed of its own shaft and adds to cooling capacity.",
+    "ja_jp": "2基目も真下のシャフトに動力を入れると回ります。各ファンの回転数に応じて冷却できる量が増えます。",
+    "zh_cn": "给第二根轴输入动力，第二台风扇也会转动。每台风扇都按自己的轴速增加冷却能力。"
   },
   "forced_draft_cooler.close": {
     "en_us": "Power any block of the top row with redstone. The louvers close across the bank and cooling stops.",

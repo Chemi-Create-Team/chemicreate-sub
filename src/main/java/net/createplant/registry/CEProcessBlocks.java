@@ -19,7 +19,7 @@ public final class CEProcessBlocks {
     public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(CreatePlant.MOD_ID);
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(CreatePlant.MOD_ID);
     private static final DeferredRegister<BlockEntityType<?>> TYPES = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, CreatePlant.MOD_ID);
-    public static final DeferredBlock<CoolerRadiatorBlock> COOLER_RADIATOR = BLOCKS.registerBlock("cooler_radiator", CoolerRadiatorBlock::new, BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK));
+    public static final DeferredBlock<CoolerRadiatorBlock> COOLER_RADIATOR = BLOCKS.registerBlock("cooler_radiator", CoolerRadiatorBlock::new, BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).noOcclusion());
     public static final DeferredBlock<CoolingFanBlock> COOLING_FAN = BLOCKS.registerBlock("cooling_fan", CoolingFanBlock::new, BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).noOcclusion());
     public static final DeferredBlock<CoolingFanShroudBlock> COOLING_FAN_SHROUD = BLOCKS.registerBlock("cooling_fan_shroud", CoolingFanShroudBlock::new, BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).noOcclusion().forceSolidOn());
     static {

@@ -190,7 +190,7 @@ public final class HeatContent {
     }
 
     /** What a stream of {@code sample} (at {@code kelvin}) is like after taking {@code joules}, without touching any inventory. */
-    public record Shift(double kelvin,boolean gas,double quality) { }
+    public record Shift(double kelvin,boolean gas,double quality,double joules) { }
     public static Shift shift(FluidStack sample,double kelvin,double joules) { return shift(sample,kelvin,joules,MINIMUM); }
     /** As above, but the stream is not cooled below {@code floor}. */
     public static Shift shift(FluidStack sample,double kelvin,double joules,double floor) {
@@ -205,12 +205,13 @@ public final class HeatContent {
         return sample.copyWithAmount(Math.max(1,sample.getAmount()/ratio)*ratio);
     }
 
-    static Shift shift(FluidStack sample,double kelvin,double quality,double joules,double floor) {
+    public static Shift shift(FluidStack sample,double kelvin,double quality,double joules,double floor) {
         var parcel=simulationSample(sample);
         var scratch=new HeatContent();
         scratch.set(parcel,kelvin,quality);
         var outcome=scratch.add(parcel,parcel==sample ? joules : joules*parcel.getAmount()/sample.getAmount(),floor,MAXIMUM,null);
-        return new Shift(scratch.kelvin(outcome.stack()),scratch.quality(outcome.stack())>=.5,scratch.quality(outcome.stack()));
+        double used=parcel==sample ? joules-outcome.left() : joules-outcome.left()*sample.getAmount()/parcel.getAmount();
+        return new Shift(scratch.kelvin(outcome.stack()),scratch.quality(outcome.stack())>=.5,scratch.quality(outcome.stack()),used);
     }
 
     /** The heat (always positive) {@code sample} at {@code from} gives or takes on the way to {@code to}, latent heat included. */

@@ -398,6 +398,38 @@
     },
     {
       "from": [
+        7,
+        0.5,
+        7.5
+      ],
+      "to": [
+        8,
+        2.1,
+        8.5
+      ],
+      "faces": {
+        "down": {
+          "texture": "#shaft"
+        },
+        "up": {
+          "texture": "#shaft"
+        },
+        "north": {
+          "texture": "#shaft"
+        },
+        "south": {
+          "texture": "#shaft"
+        },
+        "west": {
+          "texture": "#shaft"
+        },
+        "east": {
+          "texture": "#shaft"
+        }
+      }
+    },
+    {
+      "from": [
         8.3,
         3.25,
         6.1
@@ -891,102 +923,6 @@
           12,
           13.8
         ]
-      }
-    },
-    {
-      "from": [
-        12.9,
-        6.8,
-        1
-      ],
-      "to": [
-        13.8,
-        9.6,
-        1.8
-      ],
-      "faces": {
-        "down": {
-          "texture": "#rail"
-        },
-        "up": {
-          "texture": "#rail"
-        },
-        "north": {
-          "texture": "#rail"
-        },
-        "south": {
-          "texture": "#rail"
-        },
-        "west": {
-          "texture": "#rail"
-        },
-        "east": {
-          "texture": "#rail"
-        }
-      }
-    },
-    {
-      "from": [
-        12.9,
-        6.8,
-        13.4
-      ],
-      "to": [
-        13.8,
-        9.6,
-        14.200000000000001
-      ],
-      "faces": {
-        "down": {
-          "texture": "#rail"
-        },
-        "up": {
-          "texture": "#rail"
-        },
-        "north": {
-          "texture": "#rail"
-        },
-        "south": {
-          "texture": "#rail"
-        },
-        "west": {
-          "texture": "#rail"
-        },
-        "east": {
-          "texture": "#rail"
-        }
-      }
-    },
-    {
-      "from": [
-        12.9,
-        9,
-        1
-      ],
-      "to": [
-        13.8,
-        9.8,
-        14.2
-      ],
-      "faces": {
-        "down": {
-          "texture": "#rail"
-        },
-        "up": {
-          "texture": "#rail"
-        },
-        "north": {
-          "texture": "#rail"
-        },
-        "south": {
-          "texture": "#rail"
-        },
-        "west": {
-          "texture": "#rail"
-        },
-        "east": {
-          "texture": "#rail"
-        }
       }
     }
   ]

@@ -267,7 +267,7 @@ public final class MachineReadings {
             return switch (key) {
                 case "formed" -> new Reading(net.createplant.block.ForcedDraftCoolerBlock.isValidLength(cooler.length()) ? 1 : 0, 1);
                 case "structure" -> new Reading(cooler.length(), net.createplant.block.ForcedDraftCoolerBlock.MAX_LENGTH);
-                case "speed" -> new Reading(Math.abs(cooler.fanSpeed()), 0);
+                case "speed" -> new Reading(cooler.peakFanSpeed(), 0);
                 case "flow_rate" -> new Reading(cooler.lastFlow() / 5d, 0);
                 default -> null;
             };
@@ -275,6 +275,7 @@ public final class MachineReadings {
         if (be instanceof RadiatorBlockEntity radiator) {
             switch(key) {
                 case "structure":return new Reading(radiator.fanCount(),8);
+                case "fluid_2":return new Reading(radiator.sprayWaterAmount(),radiator.sprayWaterCapacity());
                 case "flow_lower":return new Reading(radiator.actualFlow()/5d,radiator.fanCount()*20d*net.createplant.thermal.SeasonalThermal.cooling(radiator.getLevel()));
             }
         }

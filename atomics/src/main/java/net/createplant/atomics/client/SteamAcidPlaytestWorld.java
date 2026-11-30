@@ -285,6 +285,7 @@ public final class SteamAcidPlaytestWorld {
         feed(port(level, SULFUR_ABSORBER.above(3), Direction.UP), stack(Fluids.WATER, 500));
         feed(port(level, CHLORINE_ABSORBER.above(3), Direction.UP), stack(Fluids.WATER, 500));
         feed(port(level, NITRIC_ABSORBER.above(3), Direction.UP), stack(Fluids.WATER, 100));
+        feed(port(level, FAN.below(3).north(), Direction.NORTH), stack(Fluids.WATER, 1000));
     }
 
     private static void sulfur(ServerLevel level, long ticks) {

@@ -1,15 +1,16 @@
 package net.createplant.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.simibubi.create.content.kinetics.base.KineticBlockEntityRenderer;
 import com.simibubi.create.foundation.blockEntity.renderer.SafeBlockEntityRenderer;
 import dev.engine_room.flywheel.lib.model.baked.PartialModel;
-import net.createmod.catnip.animation.AnimationTickHolder;
 import net.createmod.catnip.render.CachedBuffers;
 import net.createplant.CreatePlant;
 import net.createplant.block.entity.ForcedDraftCoolerBlockEntity;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.AABB;
 
@@ -29,7 +30,7 @@ public final class ForcedDraftCoolerRenderer extends SafeBlockEntityRenderer<For
         var state = be.getBlockState();
         var vertices = buffers.getBuffer(RenderType.solid());
         CachedBuffers.partial(COLLAR, state).light(light).renderInto(pose, vertices);
-        float spin = AnimationTickHolder.getRenderTime(be.getLevel()) * be.fanSpeed() * .3f * Mth.DEG_TO_RAD;
+        float spin = KineticBlockEntityRenderer.getAngleForBe(be, be.getBlockPos(), Direction.Axis.Y);
         CachedBuffers.partial(HUB, state).center().rotateY(spin).uncenter().light(light).renderInto(pose, vertices);
         for (int i = 0; i < BLADES; i++) {
             float angle = spin + i * Mth.TWO_PI / BLADES;

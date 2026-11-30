@@ -29,7 +29,7 @@ MATERIALS = {
     "frame": NS + "block/chemical/fan_shroud_wall",
     "steel": NS + "block/chemical/fan_blade",
     "flange": NS + "block/chemical/fan_hub",
-    "rail": "minecraft:block/yellow_concrete",
+    "shaft": "create:block/axis",
     "grate": NS + "block/transmission_tower/grate",
     "dark": NS + "block/chemical/radiator_grille",
     "bearing": NS + "block/chemical/radiator_drive",
@@ -43,7 +43,7 @@ def save(path, data):
 
 
 def box(lo, hi, material, *, surfaces=None, turn=None, skip=()):
-    """Vanilla derives pixel-density-preserving UVs for stock and rails."""
+    """Vanilla derives pixel-density-preserving UVs for structural steel."""
     faces = {side: {"texture": "#" + material} for side in FACES if side not in skip}
     # Vanilla's default projections can leave the sprite for an oversized
     # fan collar or a diagonal brace. Confine those UVs to their own tile.
@@ -79,8 +79,7 @@ def frame(col, layer):
         ]
     if layer == 1:
         if not side:
-            return [box([0, 14, 0], [16, 16, 16], "dark"),
-                    box([6.25, 9, 0], [9.75, 12.5, 16], "steel")]
+            return [box([0, 14, 0], [16, 16, 16], "dark")]
         return [
             wall_box(col, .5, 6, 10.5, 13.5, 0, 16, "frame"),
             wall_box(col, 0, 16, 13.5, 16, 0, 16, "iron", surfaces={"up": "grate"}),
@@ -92,12 +91,7 @@ def frame(col, layer):
         if side:
             for y in (3, 7.3, 11.6):
                 result.append(wall_box(col, 5.25, 6.7, y, y+2.35, 0, 16, "galvanized", surfaces={outer: "tube"}))
-            result.extend([
-                wall_box(col, .6, 2, 0, 13, 7, 8.5, "rail"),
-                wall_box(col, .5, 2.1, 11.5, 13, 0, 16, "rail"),
-                wall_box(col, .6, 2, 5.5, 6.6, 0, 16, "rail"),
-                wall_box(col, 5.8, 7.3, 0, 1.5, 0, 16, "steel"),
-            ])
+            result.append(wall_box(col, 5.8, 7.3, 0, 1.5, 0, 16, "steel"))
         return result
     result = [wall_box(col, x1, x2, 0, 5, 0, 16, "dark",
                        surfaces={outer: "fins"} if side else {})]
@@ -119,28 +113,9 @@ def header(col, layer, front):
     outward = "north" if front else "south"
     side = col != "center"
     if layer == 0:
-        if not side:
-            if not front:
-                return []
-            return [end(5, 11, 0, 3.5, 5, 11, "bearing", surfaces={"down": "bearing"}),
-                    end(4.5, 11.5, 3.5, 7.5, 4.5, 11.5, "frame"),
-                    end(0, 4.5, 4, 6.75, 6.6, 9.4, "steel")]
-        result = [end(.5, 6, 0, 1.25, .5, 6, "iron")]
-        if front and col == "left":
-            result += [end(4, 16, 4, 6.75, 6.6, 9.4, "steel"),
-                       end(2.25, 7.75, 3, 8, 5, 11, "frame"),
-                       end(3.5, 6.5, 8, 16, 6.5, 9.5, "steel")]
-        return result
+        return [end(.5, 6, 0, 1.25, .5, 6, "iron")] if side else []
     if layer == 1:
-        result = [end(0, 16, 11.5, 14, .5, 3, "frame")]
-        if front and col == "left":
-            result += [end(3.5, 6.5, 0, 9, 6.5, 9.5, "steel"),
-                       end(2.25, 7.75, 9, 13.5, 5, 11, "frame"),
-                       end(7.75, 16, 9.5, 12, 6.75, 9.25, "steel")]
-        if front and not side:
-            result += [end(0, 6.25, 9.5, 12, 6.75, 9.25, "steel"),
-                       end(5.5, 10.5, 8.5, 13.5, 5.5, 10.5, "frame")]
-        return result
+        return [end(0, 16, 11.5, 14, .5, 3, "frame")]
     x1 = 5 if side else 0
     height = 16 if layer == 2 else 6.25
     # The underlying neutral end face is recessed slightly by selecting
@@ -290,8 +265,7 @@ def generate_cells():
 
 def fan_bay():
     import math
-    # The drive and bearing hang above the rotor. Its intake face is clear
-    # all the way from the corners of the bay to the rotor's copper nose.
+    # The upper bearing carries the rotor; its drive shaft meets the lower block face.
     collar = [box([2.75, 24.5, 2.75], [13.25, 29.5, 13.25], "frame"),
               box([4.75, 20.5, 4.75], [11.25, 24.5, 11.25], "flange")]
     for x in (-14.5, 27.5):
@@ -324,7 +298,8 @@ def fan_bay():
         paddle.append(box([inner, 13.6, leading], [outer, 15.4, trailing], material, turn=pitch,
                           surfaces={"up": material, "down": material}))
     model("fan_blade", paddle)
-    hub = [box([6.25, 17.5, 6.25], [9.75, 22.5, 9.75], "steel")]
+    hub = [box([6, 0, 6], [10, 10.5, 10], "shaft"),
+           box([6.25, 17.5, 6.25], [9.75, 22.5, 9.75], "steel")]
     for y1, y2, size, material in ((10, 11.5, 7.5, "hub_cap"), (11.5, 13.25, 9.5, "hub_cap"),
                                    (13.25, 16.25, 10, "galvanized"), (16.25, 17.5, 8, "flange")):
         add_octagonal_plate(hub, y1, y2, size, material)
@@ -346,7 +321,7 @@ def add_octagonal_plate(result, y1, y2, width, mat):
 
 def icon():
     # Inventory is an isometric, compact whole-machine view, modeled in
-    # its own 16 px grid so the inlet, black fins and yellow rails survive.
+    # its own 16 px grid so the inlet, black fins and rotor survive.
     e = []
     for x in (1, 10.6):
         for z in (1, 12.4):
@@ -356,7 +331,8 @@ def icon():
           box([3, 7, 1.1], [12, 11.9, 14.9], "fins", surfaces={"east": "fins", "west": "fins"}),
           box([3, 6.8, .6], [12, 11.8, 1.3], "header", surfaces={"north": "header"}),
           box([6, 7.5, 0], [9, 10.5, .65], "bearing", surfaces={"north": "bearing"}),
-          box([6.4, 2.1, 6.9], [8.6, 4.5, 9.1], "copper")]
+          box([6.4, 2.1, 6.9], [8.6, 4.5, 9.1], "copper"),
+          box([7, .5, 7.5], [8, 2.1, 8.5], "shaft")]
     for x1, x2, z1, z2, axis, pitch in ((8.3, 13.2, 6.1, 9.7, "x", 45),
                                          (1.8, 6.7, 6.3, 9.9, "x", -45),
                                          (5.8, 9.4, 8.8, 13.7, "z", -45),
@@ -367,9 +343,6 @@ def icon():
             e.append(box([x, y, 1.4], [x+.5, y+.85, 14.5], "galvanized"))
     for z in (2, 5, 8, 11, 13.8):
         e.append(box([3.2, 11.6, z-1], [12, 12.5, z+1], "galvanized", turn=("x", -22.5, [8, 12, z])))
-    for z in (1, 13.4):
-        e.append(box([12.9, 6.8, z], [13.8, 9.6, z+.8], "rail"))
-    e.append(box([12.9, 9, 1], [13.8, 9.8, 14.2], "rail"))
     save("models/item/forced_draft_cooler.json", {"parent": NS + BASE + "materials",
         "display": {"gui": {"rotation": [28, 139, 0], "translation": [0, 1, 0], "scale": [.72, .72, .72]}},
         "elements": e})

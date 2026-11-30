@@ -33,7 +33,8 @@ public final class ForcedDraftCoolerBlockEntity extends KineticBlockEntity {
     // Stock belongs to its physical slice, even when the bank is extended, split, or broken into kits.
     private List<ForcedDraftCoolerBlockEntity> members = List.of();
     private int index, length, flow, epoch, credit;
-    private float rpm;
+    private float peakRpm;
+    private int activeFans;
     private boolean recheck = true, signalDirty, skipDrop;
     private String status = "incomplete";
 
@@ -50,10 +51,8 @@ public final class ForcedDraftCoolerBlockEntity extends KineticBlockEntity {
     public ThermalFluidTank hotTank() { return hot; }
     public ThermalFluidTank coldTank() { return cold; }
     private Direction facing() { return getBlockState().getValue(FACING); }
-    public float fanSpeed() {
-        var front = owner();
-        return front == null ? 0 : front.rpm;
-    }
+    public float peakFanSpeed() { return peakRpm; }
+    public int activeFans() { return activeFans; }
     public ForcedDraftCoolerBlockEntity owner() {
         if (level == null || !isValidLength(length) || isRemoved()) return null;
         if (index == 0) return this;
@@ -62,7 +61,7 @@ public final class ForcedDraftCoolerBlockEntity extends KineticBlockEntity {
     }
 
     @Override public float calculateStressApplied() {
-        return lastStressApplied = index == 0 ? length / BAY_LENGTH * CoolingFanBlockEntity.STRESS_PER_RPM : 0;
+        return lastStressApplied = getBlockState().getValue(FAN_SHAFT) ? CoolingFanBlockEntity.STRESS_PER_RPM : 0;
     }
     @Override protected AABB createRenderBoundingBox() { return new AABB(worldPosition).inflate(1.25, 1, 1.25); }
 
@@ -138,7 +137,8 @@ public final class ForcedDraftCoolerBlockEntity extends KineticBlockEntity {
             slice.length = slice.index = slice.credit = slice.flow = 0;
             slice.epoch++;
             slice.recheck = true;
-            slice.rpm = 0;
+            slice.peakRpm = 0;
+            slice.activeFans = 0;
             slice.status = "incomplete";
             if (slice.isRemoved() || !slice.level.hasChunkAt(slice.worldPosition)) continue;
             slice.paint(Section.SINGLE, false, true);
@@ -157,8 +157,9 @@ public final class ForcedDraftCoolerBlockEntity extends KineticBlockEntity {
             boolean base = column == Column.CENTER && y == 0;
             if (!base && !ForcedDraftCoolerPartBlock.matches(state, direction, column, y)) continue;
             var next = state.setValue(SECTION, section).setValue(CLOSED, closed);
+            if (base) next = next.setValue(FAN_SHAFT, hasFan());
             if (next != state) {
-                if (base && state.getValue(SECTION) != section) KineticBlockEntity.switchToBlockState(level, pos, next);
+                if (base && state.getValue(FAN_SHAFT) != next.getValue(FAN_SHAFT)) KineticBlockEntity.switchToBlockState(level, pos, next);
                 else level.setBlock(pos, next, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
             }
             if (y == 2 && column == Column.CENTER && topologyChanged
@@ -212,13 +213,23 @@ public final class ForcedDraftCoolerBlockEntity extends KineticBlockEntity {
         var previousStatus = status;
         int previousCredit = credit;
         int previousFlow = flow;
-        float previousRpm = rpm;
+        float previousPeak = peakRpm;
+        int previousActive = activeFans;
         flow = 0;
-        rpm = getSpeed();
+        peakRpm = 0;
+        activeFans = 0;
+        float totalRpm = 0;
+        for (int i = BAY_LENGTH / 2; i < length; i += BAY_LENGTH) {
+            float speed = Math.abs(members.get(i).getSpeed());
+            if (speed == 0) continue;
+            activeFans++;
+            peakRpm = Math.max(peakRpm, speed);
+            totalRpm += speed;
+        }
         if (getBlockState().getValue(CLOSED)) status = "closed";
-        else if (rpm == 0) status = "no_speed";
+        else if (activeFans == 0) status = "no_speed";
         else {
-            int budget = Math.max(1, (int)(100d * Math.abs(rpm) / 64 * (length / BAY_LENGTH) * SeasonalThermal.cooling(level)));
+            int budget = Math.max(1, (int)(100d * totalRpm / 64 * SeasonalThermal.cooling(level)));
             int available = budget + credit;
             int unconverted = 0;
             status = "no_feed";
@@ -246,9 +257,9 @@ public final class ForcedDraftCoolerBlockEntity extends KineticBlockEntity {
             }
             credit = Math.min(unconverted, available);
         }
-        if (rpm == 0 || getBlockState().getValue(CLOSED)) credit = 0;
+        if (activeFans == 0 || getBlockState().getValue(CLOSED)) credit = 0;
         if (credit != previousCredit) setChanged();
-        if (!previousStatus.equals(status) || previousRpm != rpm || previousFlow != flow || flow > 0 && level.getGameTime() % 20 == 0) sendData();
+        if (!previousStatus.equals(status) || previousPeak != peakRpm || previousActive != activeFans || previousFlow != flow || flow > 0 && level.getGameTime() % 20 == 0) sendData();
     }
 
     public IFluidHandler port(boolean inlet) {
@@ -302,7 +313,7 @@ public final class ForcedDraftCoolerBlockEntity extends KineticBlockEntity {
         if (root == null) lines.add(Component.translatable(KEY + "incomplete"));
         else {
             lines.add(root.statusText());
-            lines.add(Component.translatable(KEY + "status", length, Math.round(Math.abs(root.rpm)), String.format(Locale.ROOT, "%.1f", root.flow / 5d)));
+            lines.add(Component.translatable(KEY + "status", length, root.activeFans, length / BAY_LENGTH, Math.round(root.peakRpm), String.format(Locale.ROOT, "%.1f", root.flow / 5d)));
         }
         return true;
     }
@@ -332,7 +343,7 @@ public final class ForcedDraftCoolerBlockEntity extends KineticBlockEntity {
     @Override protected void write(CompoundTag tag, HolderLookup.Provider lookup, boolean packet) {
         super.write(tag, lookup, packet);
         if (packet) {
-            tag.putInt("Index", index); tag.putInt("Length", length); tag.putFloat("FanRPM", rpm);
+            tag.putInt("Index", index); tag.putInt("Length", length); tag.putFloat("PeakRPM", peakRpm); tag.putInt("ActiveFans", activeFans);
             tag.putString("Status", status); tag.putInt("Flow", flow);
         } else {
             writeBuffers(tag, lookup);
@@ -342,7 +353,7 @@ public final class ForcedDraftCoolerBlockEntity extends KineticBlockEntity {
     @Override protected void read(CompoundTag tag, HolderLookup.Provider lookup, boolean packet) {
         super.read(tag, lookup, packet);
         if (packet) {
-            index = tag.getInt("Index"); length = tag.getInt("Length"); rpm = tag.getFloat("FanRPM");
+            index = tag.getInt("Index"); length = tag.getInt("Length"); peakRpm = tag.getFloat("PeakRPM"); activeFans = tag.getInt("ActiveFans");
             status = tag.getString("Status"); flow = tag.getInt("Flow");
         } else {
             readBuffers(tag, lookup);

@@ -1,0 +1,155 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "create_refinery_n_reactors:block/fin_fan/wet_frame",
+    "wall": "create_refinery_n_reactors:block/fin_fan/wet_window",
+    "steel": "create_refinery_n_reactors:block/fin_fan/wet_frame",
+    "tube": "create_refinery_n_reactors:block/fin_fan/process_copper",
+    "fitting": "create_refinery_n_reactors:block/chemical/radiator_frame",
+    "dark": "create_refinery_n_reactors:block/chemical/fan_shroud_inner",
+    "pipe": "create_refinery_n_reactors:block/fin_fan/spray_pipe",
+    "water_band": "create_refinery_n_reactors:block/fin_fan/water_band",
+    "drive": "create_refinery_n_reactors:block/chemical/radiator_drive",
+    "drop": "create_refinery_n_reactors:block/fin_fan/spray_drop"
+  },
+  "elements": [
+    {
+      "from": [
+        -11.8,
+        2,
+        23.2
+      ],
+      "to": [
+        -8.8,
+        16,
+        26.2
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            3.0,
+            14
+          ],
+          "texture": "#pipe"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            3.0,
+            14
+          ],
+          "texture": "#pipe"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            3.0,
+            14
+          ],
+          "texture": "#pipe"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            3.0,
+            14
+          ],
+          "texture": "#pipe"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            3.0,
+            3.0
+          ],
+          "texture": "#pipe"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            3.0,
+            3.0
+          ],
+          "texture": "#pipe"
+        }
+      }
+    },
+    {
+      "from": [
+        -12.2,
+        4,
+        22.8
+      ],
+      "to": [
+        -8.4,
+        5.5,
+        26.6
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            3.8000000000000007,
+            1.5
+          ],
+          "texture": "#fitting"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            3.799999999999999,
+            1.5
+          ],
+          "texture": "#fitting"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            3.8000000000000007,
+            1.5
+          ],
+          "texture": "#fitting"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            3.8000000000000007,
+            1.5
+          ],
+          "texture": "#fitting"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            3.799999999999999,
+            3.8000000000000007
+          ],
+          "texture": "#fitting"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            3.799999999999999,
+            3.8000000000000007
+          ],
+          "texture": "#fitting"
+        }
+      }
+    }
+  ]
+}

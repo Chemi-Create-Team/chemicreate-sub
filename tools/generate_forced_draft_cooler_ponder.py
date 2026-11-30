@@ -10,12 +10,14 @@ for z in range(3, 9):
         for layer in range(4):
             state = dict(facing='north', closed='false', section='single')
             if x == 5 and layer == 0:
-                scene.block(x, 2, z, ponder.NS + 'forced_draft_cooler', **state)
+                scene.block(x, 2, z, ponder.NS + 'forced_draft_cooler', fan_shaft='false', **state)
             else:
                 scene.block(x, layer + 2, z, ponder.NS + 'forced_draft_cooler_part',
                             column=column, layer=str(layer), **state)
 
-scene.block(5, 1, 3, 'create:creative_motor', facing='up')
+for z in (4, 7):
+    scene.replace(5, 0, z, 'create:creative_motor', facing='up')
+    scene.block(5, 1, z, 'create:shaft', axis='y', waterlogged='false')
 for z in (1, 2, 9, 10):
     scene.block(5, 4, z, 'create:fluid_pipe', north='true', south='true',
                 east='false', west='false', up='false', down='false', waterlogged='false')

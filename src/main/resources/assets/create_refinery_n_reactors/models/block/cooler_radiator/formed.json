@@ -1,14 +1,18 @@
 {
   "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "ambientocclusion": false,
   "textures": {
-    "fins": "create_refinery_n_reactors:block/fin_fan/radiator_fin_panel",
-    "side": "create_refinery_n_reactors:block/fin_fan/radiator_side_panel",
-    "end": "create_refinery_n_reactors:block/fin_fan/radiator_end_panel",
-    "top": "create_refinery_n_reactors:block/chemical/radiator_top",
-    "base": "create_refinery_n_reactors:block/chemical/radiator_top",
-    "frame": "create_refinery_n_reactors:block/chemical/radiator_frame",
-    "grille": "create_refinery_n_reactors:block/chemical/radiator_grille",
-    "particle": "create_refinery_n_reactors:block/fin_fan/radiator_side_panel"
+    "particle": "create_refinery_n_reactors:block/fin_fan/wet_frame",
+    "wall": "create_refinery_n_reactors:block/fin_fan/wet_window",
+    "steel": "create_refinery_n_reactors:block/fin_fan/wet_frame",
+    "tube": "create_refinery_n_reactors:block/fin_fan/process_copper",
+    "fitting": "create_refinery_n_reactors:block/chemical/radiator_frame",
+    "dark": "create_refinery_n_reactors:block/chemical/fan_shroud_inner",
+    "pipe": "create_refinery_n_reactors:block/fin_fan/spray_pipe",
+    "water_band": "create_refinery_n_reactors:block/fin_fan/water_band",
+    "drive": "create_refinery_n_reactors:block/chemical/radiator_drive",
+    "drop": "create_refinery_n_reactors:block/fin_fan/spray_drop"
   },
   "elements": [
     {
@@ -20,7 +24,7 @@
       "to": [
         16,
         16,
-        16
+        0.15
       ],
       "faces": {
         "north": {
@@ -30,7 +34,7 @@
             16,
             16
           ],
-          "texture": "#end",
+          "texture": "#wall",
           "cullface": "north"
         },
         "south": {
@@ -40,8 +44,66 @@
             16,
             16
           ],
-          "texture": "#end",
+          "texture": "#wall",
+          "cullface": "north"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        15.85
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#wall",
           "cullface": "south"
+        },
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#wall",
+          "cullface": "south"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        0.15,
+        16,
+        16
+      ],
+      "faces": {
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#wall",
+          "cullface": "west"
         },
         "east": {
           "uv": [
@@ -50,7 +112,31 @@
             16,
             16
           ],
-          "texture": "#fins",
+          "texture": "#wall",
+          "cullface": "west"
+        }
+      }
+    },
+    {
+      "from": [
+        15.85,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#wall",
           "cullface": "east"
         },
         "west": {
@@ -60,28 +146,8 @@
             16,
             16
           ],
-          "texture": "#side",
-          "cullface": "west"
-        },
-        "up": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#top",
-          "cullface": "up"
-        },
-        "down": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#base",
-          "cullface": "down"
+          "texture": "#wall",
+          "cullface": "east"
         }
       }
     }

@@ -195,6 +195,12 @@ public final class ManufacturingPonderScenes {
             }
             case "compressor" -> scene.world().modifyBlockEntity(at.relative(Direction.EAST, 2), net.createplant.block.entity.ReciprocatingShaftBlockEntity.class, shaft -> shaft.bind(at));
             case "cooling", "heat_exchanger" -> {
+                if (process.kind().equals("cooling")) {
+                    var sump = absolute(process, new int[]{5, 2, 4});
+                    PlantPonderScenes.showRadiatorWater(scene, sump, 1);
+                    scene.world().setKineticSpeed(util.select().position(sump.above(3)), 64);
+                    displayStorage(scene, util, absolute(process, new int[]{2, 2, 2}), new FluidStack(Fluids.WATER, 4000), Direction.Axis.X);
+                }
                 if(recipe!=null){
                     var positions=process.kind().equals("cooling") ? java.util.List.of(new int[]{5,3,1},new int[]{5,3,7})
                         : java.util.List.of(new int[]{1,1,5},new int[]{9,1,5},new int[]{1,3,5},new int[]{9,3,5});

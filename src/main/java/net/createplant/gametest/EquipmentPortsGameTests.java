@@ -40,6 +40,7 @@ public class EquipmentPortsGameTests {
             var fan=h.absolutePos(new BlockPos(5+index++*7,5,5));var master=cell(h.getLevel(),fan,facing);
             var a=(RadiatorBlockEntity)h.getLevel().getBlockEntity(fan.below(2).relative(facing));
             var b=(RadiatorBlockEntity)h.getLevel().getBlockEntity(fan.below(2).relative(facing.getOpposite()));
+            ((RadiatorBlockEntity)h.getLevel().getBlockEntity(fan.below(3).relative(facing))).port(facing).fill(new FluidStack(Fluids.WATER,1000),EXECUTE);
             var inlet=a.port(facing);var outlet=b.port(facing.getOpposite());
             h.assertTrue(inlet!=null && outlet!=null && master.port(Direction.UP)==null,"Only central horizontal endpoints accept pipes");
             var fluid=FluidThermal.at(FluidForm.WARM_WATER.stack(100),400);

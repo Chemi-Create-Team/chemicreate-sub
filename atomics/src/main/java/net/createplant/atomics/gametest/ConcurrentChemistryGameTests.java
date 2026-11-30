@@ -132,6 +132,8 @@ public class ConcurrentChemistryGameTests {
                             3);
         var radiator = (RadiatorBlockEntity) level.getBlockEntity(fan.below(3));
         radiator.lazyTick();
+        var makeup = ((RadiatorBlockEntity) level.getBlockEntity(fan.below(3).north())).port(Direction.NORTH);
+        makeup.fill(new FluidStack(Fluids.WATER, 8000), EXECUTE);
 
         links.add(
                 new Link(

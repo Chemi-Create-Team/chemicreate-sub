@@ -96,7 +96,9 @@ public class ForcedDraftCoolerGameTests {
         h.setBlock(intake.east(), pipe);
         westboundPump(h, intake.east(2));
         h.setBlock(intake.east(3), AllBlocks.FLUID_TANK.getDefaultState());
-        h.setBlock(front.below(), AllBlocks.CREATIVE_MOTOR.getDefaultState().setValue(BlockStateProperties.FACING, Direction.UP));
+        BlockPos fan = front.west();
+        h.setBlock(fan.below(2), AllBlocks.CREATIVE_MOTOR.getDefaultState().setValue(BlockStateProperties.FACING, Direction.UP));
+        h.setBlock(fan.below(), AllBlocks.SHAFT.getDefaultState().setValue(BlockStateProperties.AXIS, Direction.Axis.Y));
         for (int i = 0; i < 3; i++) slice(h, front.west(i), Direction.EAST);
         h.setBlock(discharge.west(), pipe);
         westboundPump(h, discharge.west(2));
@@ -106,11 +108,11 @@ public class ForcedDraftCoolerGameTests {
         var feed = FluidForm.WARM_WATER.stack(1000);
         source.fill(feed, EXECUTE);
         h.runAfterDelay(4, () -> {
-            for (var motor : new BlockPos[]{front.below(), intake.east().south(), discharge.west(3).south()})
+            for (var motor : new BlockPos[]{fan.below(2), intake.east().south(), discharge.west(3).south()})
                 ((CreativeMotorBlockEntity)h.getBlockEntity(motor)).generatedSpeed.setValue(64);
         });
         h.succeedWhen(() -> {
-            h.assertTrue(Math.abs(cooler(h, front).getSpeed()) == 64, "Drive shaft should couple even if the motor was installed first");
+            h.assertTrue(Math.abs(cooler(h, fan).getSpeed()) == 64, "Drive shaft should couple even if the motor was installed first");
             h.assertTrue(receiver.getFluidAmount() == 1000, "Recover the entire batch via the outlet pump; stored " + receiver.getFluidAmount() + " mB");
             h.assertTrue(FluidState.temperature(receiver.getFluid()) < FluidState.temperature(feed), "The product in the remote Create tank must be cooler");
         });
@@ -157,6 +159,43 @@ public class ForcedDraftCoolerGameTests {
     }
 
     @GameTest(template = "test_fractionation")
+    public static void onlyFansWithTheirOwnVerticalShaftRun(GameTestHelper h) {
+        var oldFrontMotor = BASE.below();
+        BlockPos hubOne = BASE.south(), hubTwo = BASE.south(4);
+        var motor = AllBlocks.CREATIVE_MOTOR.getDefaultState().setValue(BlockStateProperties.FACING, Direction.UP);
+        var shaft = AllBlocks.SHAFT.getDefaultState().setValue(BlockStateProperties.AXIS, Direction.Axis.Y);
+        h.setBlock(oldFrontMotor, motor);
+        h.setBlock(hubOne.below(2), motor);
+        h.setBlock(hubOne.below(), shaft);
+        for (int i = 0; i < 6; i++) slice(h, BASE.south(i), Direction.NORTH);
+        var head = cooler(h, BASE);
+        h.runAfterDelay(2, () -> {
+            ((CreativeMotorBlockEntity)h.getBlockEntity(oldFrontMotor)).generatedSpeed.setValue(256);
+            ((CreativeMotorBlockEntity)h.getBlockEntity(hubOne.below(2))).generatedSpeed.setValue(32);
+        });
+        h.runAfterDelay(12, () -> {
+            head.process();
+            h.assertTrue(head.getSpeed() == 0 && Math.abs(cooler(h, hubOne).getSpeed()) == 32
+                && cooler(h, hubTwo).getSpeed() == 0 && head.activeFans() == 1, "Only the connected hub should turn");
+            h.setBlock(hubTwo.below(), shaft);
+            h.setBlock(hubTwo.below(2), motor);
+            ((CreativeMotorBlockEntity)h.getBlockEntity(hubTwo.below(2))).generatedSpeed.setValue(-64);
+        });
+        h.runAfterDelay(24, () -> {
+            head.process();
+            h.assertTrue(head.activeFans() == 2 && head.peakFanSpeed() == 64
+                && cooler(h, hubOne).getSpeed() * cooler(h, hubTwo).getSpeed() < 0, "Hub speeds and directions are independent");
+            h.setBlock(hubOne.below(), Blocks.AIR);
+        });
+        h.runAfterDelay(36, () -> {
+            head.process();
+            h.assertTrue(cooler(h, hubOne).getSpeed() == 0 && head.activeFans() == 1 && head.peakFanSpeed() == 64,
+                "Disconnecting one shaft leaves only the second fan running");
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = "test_fractionation")
     public static void reloadedBankSendsAllFourFanPositionsToJoiningClients(GameTestHelper h) {
         var level = h.getLevel();
         var lookup = level.registryAccess();
@@ -198,12 +237,12 @@ public class ForcedDraftCoolerGameTests {
         var head = cooler(h, BASE);
         head.refresh();
         header(h, BASE, Direction.NORTH).fill(hot, EXECUTE);
-        head.setSpeed(64);
+        cooler(h, BASE.south()).setSpeed(64);
         head.process();
         int shortPass = header(h, BASE.south(2), Direction.SOUTH).drain(2000, EXECUTE).getAmount();
         for (int i = 3; i < 12; i++) slice(h, BASE.south(i), Direction.NORTH);
         head.refresh();
-        head.setSpeed(64);
+        for (int i = 1; i < 12; i += 3) cooler(h, BASE.south(i)).setSpeed(64);
         head.process();
         int longPass = header(h, BASE.south(11), Direction.SOUTH).drain(2000, EXECUTE).getAmount();
         h.assertTrue(shortPass > 0 && Math.abs(longPass - 4 * shortPass) <= 3, "Four bays should cool four times as much as one bay at 64 RPM: " + shortPass + ", " + longPass);
@@ -247,7 +286,7 @@ public class ForcedDraftCoolerGameTests {
         h.setBlock(lever, Blocks.REDSTONE_BLOCK);
         head.refresh();
         h.assertTrue(h.getBlockState(BASE.east().above(3)).getValue(ForcedDraftCoolerBlock.CLOSED), "Power at the far roof corner closes the whole bank");
-        head.setSpeed(64);
+        cooler(h, BASE.south()).setSpeed(64);
         head.process();
         h.assertTrue(head.hotTank().getFluidAmount() == 1000 && outlet.drain(1000, SIMULATE).isEmpty(), "Closed louvers stop cooling even when the shaft turns");
         h.setBlock(lever, Blocks.AIR);
@@ -266,13 +305,13 @@ public class ForcedDraftCoolerGameTests {
         head.refresh();
         h.assertTrue(outlet.drain(1000, EXECUTE).isEmpty() && header(h, BASE.south(2), Direction.SOUTH) == null, "Extending the bank retires the old outlet");
         h.assertTrue(inlet.fill(feed, EXECUTE) == 0, "A cached inlet must stop accepting fluid in an incomplete bay");
-        head.setSpeed(64);
+        cooler(h, BASE.south()).setSpeed(64);
         head.process();
         int remaining = 1000 - cold.getAmount();
         h.assertTrue(head.hotTank().getFluidAmount() == remaining && head.coldTank().isEmpty(), "An incomplete bay must keep its stock without processing");
         slice(h, BASE.south(4), Direction.NORTH);
         slice(h, BASE.south(5), Direction.NORTH);
-        head.setSpeed(64);
+        cooler(h, BASE.south()).setSpeed(64);
         head.process();
         var newOutlet = header(h, BASE.south(5), Direction.SOUTH);
         var recovered = newOutlet.drain(1000, EXECUTE);

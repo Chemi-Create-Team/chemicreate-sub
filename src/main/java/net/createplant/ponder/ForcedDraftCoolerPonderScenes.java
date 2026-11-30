@@ -22,11 +22,14 @@ public final class ForcedDraftCoolerPonderScenes {
     public static void cooler(SceneBuilder builder, SceneBuildingUtil util) {
         var scene = PlantSystemsPonderScenes.begin(builder, ID, 11, .73f);
         var front = new BlockPos(5, 2, 3);
-        var motor = front.below();
+        var firstFan = front.south();
+        var secondFan = front.south(4);
+        var firstShaft = util.select().position(firstFan.below());
+        var secondShaft = util.select().position(secondFan.below());
         var bank = util.select().fromTo(4, 2, 3, 6, 5, 8);
         var lever = new BlockPos(7, 6, 8);
 
-        scene.world().showSection(util.select().fromTo(4, 1, 3, 6, 1, 8).substract(util.select().position(motor)), Direction.UP);
+        scene.world().showSection(util.select().fromTo(4, 1, 3, 6, 1, 8).substract(firstShaft).substract(secondShaft), Direction.UP);
         showSlice(scene, util, 3);
         PlantSystemsPonderScenes.text(scene, util, ID, "slice", front);
 
@@ -52,20 +55,17 @@ public final class ForcedDraftCoolerPonderScenes {
         scene.overlay().showOutline(PonderPalette.OUTPUT, "cold_out", outlet, 120);
         PlantSystemsPonderScenes.text(scene, util, ID, "outlet", front.south(5).above(2));
 
-        scene.world().showSection(util.select().position(motor), Direction.UP);
-        scene.world().setKineticSpeed(util.select().position(motor).add(util.select().position(front)), 64);
-        scene.world().modifyBlockEntity(front, ForcedDraftCoolerBlockEntity.class, be -> {
-            var registry = be.getLevel().registryAccess();
-            var tag = be.writeClient(new CompoundTag(), registry);
-            tag.putFloat("FanRPM", 64);
-            be.readClient(tag, registry);
-        });
+        scene.world().showSection(firstShaft, Direction.UP);
+        scene.world().setKineticSpeed(util.select().fromTo(firstFan.below(2), firstFan), 64);
         var upperAssembly = util.select().fromTo(4, 3, 3, 6, 5, 8);
         scene.world().hideSection(upperAssembly, Direction.UP);
         scene.idle(20);
-        scene.effects().rotationSpeedIndicator(front);
-        PlantSystemsPonderScenes.text(scene, util, ID, "drive", motor);
-        PlantSystemsPonderScenes.text(scene, util, ID, "fans", front.south(4).above());
+        scene.effects().rotationSpeedIndicator(firstFan);
+        PlantSystemsPonderScenes.text(scene, util, ID, "drive", firstFan.below());
+        scene.world().showSection(secondShaft, Direction.UP);
+        scene.world().setKineticSpeed(util.select().fromTo(secondFan.below(2), secondFan), 32);
+        scene.effects().rotationSpeedIndicator(secondFan);
+        PlantSystemsPonderScenes.text(scene, util, ID, "fans", secondFan);
         scene.world().showSection(upperAssembly, Direction.DOWN);
         scene.idle(20);
 
@@ -94,8 +94,11 @@ public final class ForcedDraftCoolerPonderScenes {
         for (int index = 0; index < length; index++) {
             var anchor = front.south(index);
             var section = !formed ? Section.SINGLE : index == 0 ? Section.FRONT : index == length - 1 ? Section.REAR : Section.MIDDLE;
-            scene.world().modifyBlocks(util.select().fromTo(anchor.west(), anchor.east().above(3)), state ->
-                state.setValue(ForcedDraftCoolerBlock.SECTION, section), false);
+            boolean hub = formed && index % ForcedDraftCoolerBlock.BAY_LENGTH == ForcedDraftCoolerBlock.BAY_LENGTH / 2;
+            scene.world().modifyBlocks(util.select().fromTo(anchor.west(), anchor.east().above(3)), state -> {
+                var next = state.setValue(ForcedDraftCoolerBlock.SECTION, section);
+                return next.hasProperty(ForcedDraftCoolerBlock.FAN_SHAFT) ? next.setValue(ForcedDraftCoolerBlock.FAN_SHAFT, hub) : next;
+            }, false);
             int slice = index;
             scene.world().modifyBlockEntity(anchor, ForcedDraftCoolerBlockEntity.class, be -> {
                 var registry = be.getLevel().registryAccess();

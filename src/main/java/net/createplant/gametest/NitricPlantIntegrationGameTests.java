@@ -136,6 +136,7 @@ public final class NitricPlantIntegrationGameTests {
                 : x == 0 && z == 0 ? CEProcessBlocks.COOLING_FAN.get().defaultBlockState() : CEProcessBlocks.COOLING_FAN_SHROUD.get().defaultBlockState(), 3);
         var owner = (RadiatorBlockEntity)level.getBlockEntity(fan.below(3));owner.lazyTick();
         ((CoolingFanBlockEntity)level.getBlockEntity(fan)).setSpeed(128);
+        capability(level,fan.below(3).north(),Direction.NORTH,"radiator makeup").fill(new FluidStack(Fluids.WATER,32000),EXECUTE);
         return new RadiatorPlant(owner,
             capability(level, fan.below(2).north(), Direction.NORTH, "radiator inlet"),
             capability(level, fan.below(2).south(), Direction.SOUTH, "radiator outlet"));

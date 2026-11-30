@@ -7,8 +7,6 @@ import com.simibubi.create.foundation.block.connected.CTType;
 import com.simibubi.create.foundation.block.connected.ConnectedTextureBehaviour;
 import net.createplant.CreatePlant;
 import net.createplant.block.CoolerRadiatorBlock;
-import net.createplant.block.CoolingFanBlock;
-import net.createplant.block.CoolingFanShroudBlock;
 import net.createplant.block.ForcedDraftCoolerBlock;
 import net.createplant.block.ForcedDraftCoolerPartBlock;
 import net.createplant.registry.CEForcedDraftCooler;
@@ -22,7 +20,7 @@ import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.client.event.ModelEvent;
 
-/** Connected fins and header plates for the radiator and forced-draft tube banks. */
+/** Connected inspection windows for wet radiators and panels for dry tube banks. */
 public final class FinFanModels {
     /** A 3x3 sheet: the tile is picked from which neighbours belong to the same fan section. */
     private static final CTType SECTION = new CTType() {
@@ -38,7 +36,7 @@ public final class FinFanModels {
             return row * 3 + column;
         }
     };
-    private static final CTSpriteShiftEntry[] PANELS = {shift("radiator_fin_panel"), shift("radiator_side_panel"), shift("radiator_end_panel"),
+    private static final CTSpriteShiftEntry[] PANELS = {shift("radiator_fin_panel"), shift("radiator_side_panel"), shift("radiator_end_panel"), shift("wet_window"),
         CTSpriteShifter.getCT(SECTION, CreatePlant.location("block/forced_draft_cooler/header"), CreatePlant.location("block/forced_draft_cooler/header_connected"))};
 
     private FinFanModels() { }
@@ -61,32 +59,6 @@ public final class FinFanModels {
 
     private static CTSpriteShiftEntry shift(String name) {
         return CTSpriteShifter.getCT(SECTION, CreatePlant.location("block/fin_fan/" + name), CreatePlant.location("block/fin_fan/" + name + "_connected"));
-    }
-
-    /** The fan hub above a formed radiator, read from the fan or the orientation of the shroud over its column. */
-    private static BlockPos hub(BlockAndTintGetter level, BlockPos pos, BlockState state) {
-        if (!state.is(CEProcessBlocks.COOLER_RADIATOR.get()))
-            return null;
-        int up = switch (state.getValue(CoolerRadiatorBlock.SECTION)) {
-            case BOTTOM -> 3;
-            case MIDDLE -> 2;
-            case TOP -> 1;
-            case NONE -> 0;
-        };
-        if (up == 0)
-            return null;
-        BlockPos top = pos.above(up);
-        BlockState cover = level.getBlockState(top);
-        if (cover.getBlock() instanceof CoolingFanBlock)
-            return top;
-        if (!(cover.getBlock() instanceof CoolingFanShroudBlock))
-            return null;
-        Direction facing = cover.getValue(CoolingFanShroudBlock.FACING);
-        return switch (cover.getValue(CoolingFanShroudBlock.PART)) {
-            case SIDE -> top.relative(facing);
-            case CORNER -> top.relative(facing).relative(facing.getCounterClockWise());
-            case NONE -> null;
-        };
     }
 
     private abstract static class Panels extends ConnectedTextureBehaviour {
@@ -128,17 +100,30 @@ public final class FinFanModels {
     }
 
     private static final class Behaviour extends Panels {
-        /** Right is where the face's U grows when seen from outside; the model UVs follow vanilla's per-face layout. */
+        // The back of each window faces a neighbouring interior block. It needs
+        // the same connected sheet even when quads toward that neighbour are culled.
+        @Override public boolean buildContextForOccludedDirections() { return true; }
+
         @Override public CTContext buildContext(BlockAndTintGetter level, BlockPos pos, BlockState state, Direction face, ContextRequirement requirement) {
             var context = new CTContext();
-            BlockPos hub = hub(level, pos, state);
-            if (hub == null)
+            if (!face.getAxis().isHorizontal()) return context;
+            var section = state.getValue(CoolerRadiatorBlock.SECTION);
+            var right = face.getCounterClockWise();
+            // Find the shaft in the same tier. Only the immediate 3×3 neighbourhood
+            // is needed, including when the fan above is outside the render section.
+            var cursor = new BlockPos.MutableBlockPos();
+            for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) {
+                cursor.setWithOffset(pos, dx, 0, dz);
+                var neighbour = level.getBlockState(cursor);
+                if (!neighbour.is(CEProcessBlocks.COOLER_RADIATOR.get()) || !neighbour.getValue(CoolerRadiatorBlock.DRIVE)
+                    || neighbour.getValue(CoolerRadiatorBlock.SECTION) != section) continue;
+                int column = -dx * right.getStepX() - dz * right.getStepZ();
+                context.left = column > -1;
+                context.right = column < 1;
+                context.up = section != CoolerRadiatorBlock.Section.TOP;
+                context.down = section != CoolerRadiatorBlock.Section.BOTTOM;
                 return context;
-            Direction right = face.getCounterClockWise();
-            context.up = hub.equals(hub(level, pos.above(), level.getBlockState(pos.above())));
-            context.down = hub.equals(hub(level, pos.below(), level.getBlockState(pos.below())));
-            context.right = hub.equals(hub(level, pos.relative(right), level.getBlockState(pos.relative(right))));
-            context.left = hub.equals(hub(level, pos.relative(right.getOpposite()), level.getBlockState(pos.relative(right.getOpposite()))));
+            }
             return context;
         }
     }

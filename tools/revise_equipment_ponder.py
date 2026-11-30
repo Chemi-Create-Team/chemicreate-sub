@@ -30,7 +30,6 @@ def lesson(id,components,title,steps,data,size=17,height=8):
  for i,(pos,en,ja,box) in enumerate(steps):
   step={'key':f'step_{i}','target':pos,'reveal':box}
   if i==len(steps)-1:step['speed']=64
-  if id=='module_cooling' and i==2:step['wrench']=True
   t['steps'].append(step)
   for k,text in [('en_us',en),('ja_jp',ja)]:lang[k][SHARED+f'guide.{id}.step_{i}']=text
  for k,text in zip(('en_us','ja_jp'),title):lang[k][SHARED+f'guide.{id}.title']=text
@@ -41,8 +40,8 @@ def box(a,b):return list(a)+list(b)
 replacements={}
 # Electric heaters and heat exchangers have their own lessons.
 
-# Direct air cooling: one actual 3x3x4 cell, then a three-cell bank.
-def radiator(n,connections=False):
+# Evaporative cooling: the lower end connections supply the shared spray sump.
+def radiator(n,connections=False,makeup=True):
  d={}
  def put(p,name,**props):d[p]={'Name':name,'Properties':props}
  from generate_process_tutorials import shroud
@@ -50,29 +49,45 @@ def radiator(n,connections=False):
   z=4+3*i
   for x in range(3,6):
    for zz in range(z-1,z+2):
-    for y in range(2,5):put((x,y,zz),NS+'cooler_radiator',facing=('south' if i==n-1 and zz==4+3*i+1 and x==4 and y==3 else 'north'),section=('bottom','middle','top')[y-2],drive=str(x==4 and zz==z).lower(),outlet=str(y==2).lower(),port=str(y==3 and x==4 and (i==0 and zz==3 or i==n-1 and zz==4+3*i+1)).lower())
+    for y in range(2,5):put((x,y,zz),NS+'cooler_radiator',facing=('south' if i==n-1 and zz==4+3*i+1 and x==4 and y<=3 else 'north'),section=('bottom','middle','top')[y-2],drive=str(x==4 and zz==z).lower(),outlet=str(y==2).lower(),port=str(y<=3 and x==4 and (i==0 and zz==3 or i==n-1 and zz==4+3*i+1)).lower())
   put((4,5,z),NS+'cooling_fan')
   for dx in (-1,0,1):
    for dz in (-1,0,1):
     if dx or dz:put((4+dx,5,z+dz),NS+'cooling_fan_shroud',**shroud(-dx,-dz))
   put((4,1,z),'create:creative_motor',facing='up')
+ # The lower supply turns towards the side, clear of the process line above.
+ if makeup:
+  put((4,2,2),'create:fluid_pipe',south='true',west='true',east='false',north='false',up='false',down='false',waterlogged='false')
+  put((3,2,2),'create:mechanical_pump',facing='east',waterlogged='false')
+  put((2,2,2),'create:fluid_tank',top='true',bottom='true',shape='window')
+  put((3,2,1),'create:cogwheel',axis='x')
+  put((2,2,1),'create:creative_motor',facing='east')
  if connections:
   for z in (1,7):put((4,3,z),'create:fluid_tank',bottom='true',top='true',shape='plain')
-  for z in (2,6):put((4,3,z),'create:mechanical_pump',facing='north',waterlogged='false')
+  for z in (2,6):
+   put((4,3,z),'create:mechanical_pump',facing='south',waterlogged='false')
+   put((5,3,z),'create:cogwheel',axis='z')
+   put((5,3,z-1),'create:creative_motor',facing='south')
  return d
 components=next(t for t in cat if t['id']=='module_cooling')['components']
-sets=[('module_cooling',1,False,('1. Radiator: direct cooling','1. ラジエーター：直接冷却'),[('Build one 3x3x4 cell: three layers of radiators, one top fan and eight shrouds.','ラジエーター3段の上にファン1個とシュラウド8個を置く、3×3×4の最小構成を作ります。'),('Drive the shaft below the fan to start cooling.','ファン真下の軸を回すと冷却します。'),('Hold a Create wrench on the formed equipment to set the target. Air cooling cannot cool below ambient.','完成設備にCreateのレンチを長押しして目標温度を設定します。外気温より低く冷やすことはできません。')]),('module_cooling_expansion',3,False,('2. Radiator: add fan cells','2. ラジエーター：ファン区画の増設'),[('Extend the complete cell in three-block increments, keeping the same width and height.','幅と高さを保ち、完成区画を3ブロックずつ同じ方向に増設します。'),('Each added cell needs its own fan, eight shrouds and driven column. Up to eight cells form one bank.','増設区画にもファン・シュラウド8個・駆動軸が必要です。最大8区画をまとめられます。'),('Add fan cells or reduce flow if cooling is insufficient.','冷え方が足りなければ、ファンを増やすか流量を下げます。')]),('module_cooling_integration',1,True,('3. Radiator: cooling circuits','3. ラジエーター：冷却ラインとの連携'),[('Connect Create tanks and pumps to the two central end ports, as shown.','図のように中央を貫く流路の両端へCreateのポンプと標準タンクを接続します。左右どちらからでも搬入できます。'),('Collect the cooled fluid. A full collection tank stops transfer.','冷えた流体を回収します。タンクが満杯になると止まります。'),('For central cooling, send cooled water to one exchanger row and return warmed water to the radiator. Products stay in the other row.','集中冷却では冷やした水を熱交換器の片側へ送り、温まった水をラジエーターへ戻します。製品は別の流路を通します。')])]
+captions=json.loads((A.parents[4]/'tools/data/ponder_lessons.json').read_text())
 replacements['module_cooling']=[]
-for id,n,c,title,lines in sets:
- steps=[([4,3,3 if i==0 else 5] if c else [4,2 if i!=1 else 5,4],e,j,box((0,1,0),(14,6,14))) for i,(e,j) in enumerate(lines)]
- replacements['module_cooling'].append(lesson(id,components,title,steps,radiator(n,c),15,7))
+for id,n,connections,targets in (
+ ('module_cooling',1,False,[(4,2,4),(4,5,4),(4,2,3)]),
+ ('module_cooling_expansion',3,False,[(4,5,4),(4,5,10),(4,2,3)]),
+ ('module_cooling_integration',1,True,[(4,3,3),(4,2,3),(3,3,4)])):
+ texts=lambda suffix:tuple(captions['guide.'+id+'.'+suffix][lang] for lang in ('en_us','ja_jp'))
+ steps=[(list(pos),*texts('step_'+str(i)),box((0,1,0),(14,6,14))) for i,pos in enumerate(targets)]
+ if id=='module_cooling':
+  steps[0]=(*steps[0][:3],box((3,2,3),(5,4,5)))
+ replacements['module_cooling'].append(lesson(id,components,texts('title'),steps,radiator(n,connections),15,7))
 
 # Reaction vessels: show an actual extra catalyst bed, then separate process connections.
 # Replace obsolete one-block cooler placeholders in the process overviews as well.
 for id in ('module_haber','module_refinery','module_polymer'):
  t=next(t for t in cat if t['id']==id);data=blocks(id)
  centre=(5 if id=='module_polymer' else 7,2,5)
- for (x,y,z),v in radiator(1).items():
+ for (x,y,z),v in radiator(1,makeup=False).items():
   value=copy.deepcopy(v)
   if value['Name']==NS+'cooler_radiator':value['Properties']['facing']='east';value['Properties']['port']='false'
   data[x-4+centre[0],y-2+centre[1],z-4+centre[2]]=value
