@@ -144,26 +144,32 @@ public class DieselIntegrationGameTests {
         h.assertTrue(undersized.fill(cold,EXECUTE)==0 && undersized.getFluid().getAmount()==40,"Mounted storage also preserves over-capacity contents without a negative fill");h.succeed();
     }
     @GameTest(template="test_fractionation")
-    public static void distillationIsDisabledWithoutRemovingOilfieldsOrFuelData(GameTestHelper h) {
+    public static void distillationRemainsAvailableAlongsideOilfieldsAndFuelData(GameTestHelper h) {
+        boolean recipes=false,controller=false;
         for (var recipe:h.getLevel().getRecipeManager().getRecipes()) {
-            h.assertTrue(!BuiltInRegistries.RECIPE_TYPE.getKey(recipe.value().getType()).equals(ResourceLocation.parse("createdieselgenerators:distillation")),"CDG distillation recipes are removed on reload");
-            h.assertTrue(!recipe.value().getResultItem(h.getLevel().registryAccess()).is(CDGItems.DISTILLATION_CONTROLLER.get()),"No crafting route to the obsolete controller");
+            recipes|=BuiltInRegistries.RECIPE_TYPE.getKey(recipe.value().getType()).equals(ResourceLocation.parse("createdieselgenerators:distillation"));
+            controller|=recipe.value().getResultItem(h.getLevel().registryAccess()).is(CDGItems.DISTILLATION_CONTROLLER.get());
         }
-        BlockPos at=new BlockPos(4,2,4);h.setBlock(at,CDGBlocks.DISTILLATION_TANK.get());
-        var tower=(DistillationTankBlockEntity)h.getBlockEntity(at);
-        tower.tankInventory.fill(new FluidStack((net.minecraft.world.level.material.Fluid)CDGFluids.CRUDE_OIL.getSource(),1000),EXECUTE);
-        tower.progress=17;
-        for (int i=0;i<250;i++) tower.tick();
-        h.assertTrue(tower.tankInventory.getFluidAmount()==1000 && tower.progress==17,"Command-placed CDG towers do not process");
-        var controller=new ItemStack(CDGItems.DISTILLATION_CONTROLLER.get());
-        var context=new UseOnContext(h.getLevel(),null,InteractionHand.MAIN_HAND,controller,new BlockHitResult(Vec3.atCenterOf(h.absolutePos(at)),Direction.UP,h.absolutePos(at),false));
-        h.assertTrue(controller.useOn(context)==InteractionResult.FAIL,"The controller cannot convert normal Create tanks");
+        h.assertTrue(recipes,"CDG distillation recipes are loaded");
+        h.assertTrue(controller,"The distillation controller has a crafting recipe");
         h.assertTrue(BuiltInRegistries.BLOCK.containsKey(ResourceLocation.parse("createdieselgenerators:pumpjack_hole")),"Native extraction is not removed");h.succeed();
+    }
+    @GameTest(template="test_fractionation",timeoutTicks=100)
+    public static void sharedSubstancesUseCommonTagsAndCdgCrudeRatio(GameTestHelper h) {
+        var lowSulfur=new net.neoforged.neoforge.fluids.FluidStack(CEProcessFluids.LOW_SULFUR_DIESEL.get(),1);
+        h.assertTrue(lowSulfur.is(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.FLUID,ResourceLocation.parse("c:diesel"))) && lowSulfur.is(net.createplant.item.SprayToolItem.FUELS),"RnR diesel is c:diesel and a spray fuel");
+        h.assertTrue(net.createplant.thermal.ThermalEquipment.fuelValue(lowSulfur)==net.createplant.thermal.ThermalEquipment.fuelValue(new net.neoforged.neoforge.fluids.FluidStack(CEPetroFluids.DIESEL.get(),1)),"Both diesels burn alike");
+        var soap=h.getLevel().getRecipeManager().byKey(CreatePlant.location("mixing/soap")).orElseThrow().value();
+        h.assertTrue(soap instanceof com.simibubi.create.content.processing.recipe.ProcessingRecipe<?,?> p && p.getFluidIngredients().getFirst().ingredient().test(new net.neoforged.neoforge.fluids.FluidStack(BuiltInRegistries.FLUID.get(ResourceLocation.parse("createdieselgenerators:plant_oil")),1)),"Soap takes any c:plantoil");
+        var crude=net.createplant.chemistry.DistillationProfile.fraction("distill_crude");
+        int diesel=0,gasoline=0,total=0;
+        for (var out:crude.outputs()) { total+=out.getAmount(); if (out.is(CEPetroFluids.DIESEL.get())) diesel=out.getAmount(); if (out.is(CEPetroFluids.GASOLINE.get())) gasoline=out.getAmount(); }
+        h.assertTrue(diesel==350 && gasoline==350 && total==crude.input().getAmount(),"Crude gives diesel and gasoline 1:1 like CDG and keeps its volume: "+diesel+"/"+gasoline+"/"+total);h.succeed();
     }
     @GameTest(template="test_fractionation",timeoutTicks=100)
     public static void nativeAndRefinedGasolineReactIdenticallyToTnt(GameTestHelper h) {
         var tank=new ThermalFluidTank(1000,f -> {});
-        tank.fill(FluidThermal.at(new FluidStack(CEPetroFluids.GASOLINE.get(),1000),350),EXECUTE);
+        tank.fill(FluidThermal.at(new net.neoforged.neoforge.fluids.FluidStack(CEPetroFluids.GASOLINE.get(),1000),350),EXECUTE);
         var refined=tank.drain(1000,EXECUTE);
         BlockPos nativePos=h.absolutePos(new BlockPos(5,8,5)),refinedPos=nativePos.east(10);
         var original=new FluidStack((net.minecraft.world.level.material.Fluid)CDGFluids.GASOLINE.getSource(),1000);

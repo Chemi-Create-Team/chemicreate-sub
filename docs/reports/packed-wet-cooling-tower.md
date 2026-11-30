@@ -1,6 +1,6 @@
 # 密閉式コイルを収めた水冷式冷却塔
 
-0.9.9 で蒸発冷却式ラジエーターの外装、内部の管束、散水の描画を変更した。既存の区画も形成状態の再検査で点検扉とのぞき窓の位置が決まる。[実装コミット](https://github.com/Chemi-Create-Team/chemicreate-sub/commit/de80082ca4cd41af4729b6a8588597982da201c9)
+0.9.12 で蒸発冷却式ラジエーターの外装、内部の管束、散水の描画を変更した。既存の区画も形成状態の再検査で点検扉とのぞき窓の位置が決まる。[実装コミット](https://github.com/Chemi-Create-Team/chemicreate-sub/commit/de80082ca4cd41af4729b6a8588597982da201c9)
 
 ## 形状と接続
 

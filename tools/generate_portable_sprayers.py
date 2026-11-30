@@ -212,7 +212,7 @@ def recipes():
                 'P':{'item':'create:fluid_pipe'},'M':{'item':'create:precision_mechanism'},'I':{'item':centre},
                 'G':{'item':'create:cogwheel'},'R':{'item':NS+':synthetic_rubber'}},
             'result':{'id':NS+':'+name,'count':1},'accept_mirrored':True})
-    write(D/'tags/fluid/spray_fuels.json',{'replace':False,'values':[NS+':naphtha','createdieselgenerators:diesel','createdieselgenerators:gasoline',{'id':'createdieselgenerators:ethanol','required':False}]})
+    write(D/'tags/fluid/spray_fuels.json',{'replace':False,'values':[NS+':naphtha','#c:diesel','#c:gasoline',{'id':'#c:ethanol','required':False}]})
 
 def ponder():
     from generate_petrochemical_ponder import Structure,OUT

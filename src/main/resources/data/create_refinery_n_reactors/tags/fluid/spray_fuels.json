@@ -2,10 +2,10 @@
   "replace": false,
   "values": [
     "create_refinery_n_reactors:naphtha",
-    "createdieselgenerators:diesel",
-    "createdieselgenerators:gasoline",
+    "#c:diesel",
+    "#c:gasoline",
     {
-      "id": "createdieselgenerators:ethanol",
+      "id": "#c:ethanol",
       "required": false
     }
   ]

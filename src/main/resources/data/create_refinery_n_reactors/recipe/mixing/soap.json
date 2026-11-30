@@ -2,9 +2,9 @@
   "type": "create:mixing",
   "ingredients": [
     {
-      "type": "neoforge:single",
+      "type": "neoforge:tag",
       "amount": 250,
-      "fluid": "createdieselgenerators:plant_oil"
+      "tag": "c:plantoil"
     },
     {
       "type": "neoforge:single",
