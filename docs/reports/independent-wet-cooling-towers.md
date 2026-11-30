@@ -24,6 +24,14 @@
 
 ![一枚板の羽根に修正した水冷式冷却塔2基を真上から撮影](images/independent-wet-towers/single-piece-fan.jpg)
 
+## 0.10.3 の十字支柱
+
+屋上ファンの十字支柱を羽根の下へ移し、中央の軸受から外周4か所の内壁に固定した。支柱の上端は屋根ブロックの底から2 px、外周の取付部は2.5 px。傾いた羽根の最下点は約5.70 pxで、羽根がどの角度に回っても取付部との間に3.19 px以上の上下の隙間がある。[モデルの生成処理](../../tools/generate_fin_fan_assets.py)・[実装コミット](https://github.com/Chemi-Create-Team/chemicreate-sub/commit/6ff244ef130fcf17a7f49931197728e8f5137778)
+
+密閉式・開放式を64 RPMで駆動し、真上から支柱が羽根の奥に見えることをMinecraft 1.21.1の標準描画で確認した。当たり判定は中央ブロックと外周シュラウドの両方で支柱の高さに合わせた。冷却塔のGameTestは11件すべて成功し、支柱の旧位置が空いていることも確認した。[当たり判定のテスト](../../src/main/java/net/createplant/gametest/RadiatorTemperatureGameTests.java)
+
+![十字支柱が羽根の下に見える水冷式冷却塔](images/independent-wet-towers/underslung-support.jpg)
+
 ## Ponderと検証
 
 - 単独編は1基を組み、180度回して裏の搬出口を示す。並列編はT字の分岐・合流、直列編は最初の塔の下段出口から次の塔の3段目へ立ち上げる配管を示す。密閉式と開放式の両方から3ページを開ける。[教材の配管図生成](../../tools/generate_cooling_ponder.py)
