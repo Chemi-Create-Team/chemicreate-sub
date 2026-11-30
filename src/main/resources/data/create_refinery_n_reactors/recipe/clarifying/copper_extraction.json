@@ -1,0 +1,21 @@
+{
+  "type": "create_refinery_n_reactors:clarifying",
+  "processing_time": 200,
+  "ingredients": [
+    {
+      "type": "neoforge:single",
+      "fluid": "create_refinery_n_reactors:copper_extraction_emulsion",
+      "amount": 750
+    }
+  ],
+  "results": [
+    {
+      "id": "create_refinery_n_reactors:loaded_copper_extractant",
+      "amount": 250
+    },
+    {
+      "id": "create_refinery_n_reactors:dilute_sulfuric_acid",
+      "amount": 500
+    }
+  ]
+}

@@ -10,20 +10,21 @@
     },
     {
       "type": "neoforge:single",
-      "amount": 1000,
+      "amount": 2000,
       "fluid": "create_refinery_n_reactors:oxygen_gas"
     }
   ],
   "results": [
     {
-      "id": "create_refinery_n_reactors:nickel_oxide"
+      "id": "create_refinery_n_reactors:nickel_oxide",
+      "count": 2
     },
     {
       "id": "minecraft:iron_nugget",
       "count": 3
     },
     {
-      "amount": 500,
+      "amount": 1000,
       "id": "create_refinery_n_reactors:sulfur_dioxide"
     }
   ]

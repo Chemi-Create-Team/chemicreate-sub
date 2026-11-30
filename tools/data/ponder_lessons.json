@@ -5348,5 +5348,35 @@
     "en_us": "Branch pipes shower the coil from above. Before the air reaches the exhaust fan, corrugated drift eliminators catch entrained water droplets.",
     "ja_jp": "分岐した散水管がコイルに上から水をかけます。ファンの手前に敷き詰めた波板状の水切り板が、空気に混じった水滴を捕らえます。",
     "zh_cn": "分支喷淋管从上方向盘管洒水。气流到达排风扇之前，要经过密铺的波形收水器，携带的水滴会被截留。"
+  },
+  "two_phase_separation.title": {
+    "en_us": "Two-phase separation for copper extraction",
+    "ja_jp": "銅抽出の二相分離",
+    "zh_cn": "铜萃取的两相分离"
+  },
+  "two_phase_separation.emulsion": {
+    "en_us": "Mix the leach solution with extractant in a mixer to make an emulsion, then pump 750 mB into the clarifier’s slurry inlet.",
+    "ja_jp": "浸出液と抽出剤をミキサーで混ぜて乳濁液にし、750 mBをポンプで清澄槽のスラリー入口へ送ります。",
+    "zh_cn": "在搅拌器中把浸出液与萃取剂混成乳液，再用泵将750 mB送入澄清槽的矿浆入口。"
+  },
+  "two_phase_separation.slow": {
+    "en_us": "Keep the center drive at a slow 1–4 RPM so the two liquids settle into layers.",
+    "ja_jp": "中央の駆動を1〜4 RPMの低速にすると、2つの液体が層に分かれます。",
+    "zh_cn": "中心驱动保持1–4 RPM低速，两种液体便会分层。"
+  },
+  "two_phase_separation.light": {
+    "en_us": "The light liquid leaves through the overflow weir at the top of the front rim.",
+    "ja_jp": "軽い液体は、前側の縁の上部にあるオーバーフロー堰から出ます。",
+    "zh_cn": "轻液从前侧罐沿上部的溢流堰流出。"
+  },
+  "two_phase_separation.heavy": {
+    "en_us": "The heavy liquid is drained from the underflow drain at the bottom of the back wall.",
+    "ja_jp": "重い液体は、奥の壁の下部にあるアンダーフロー排出口から抜き取ります。",
+    "zh_cn": "重液从后壁下部的底流排出口排出。"
+  },
+  "two_phase_separation.loop": {
+    "en_us": "Copper loop: mix leach solution with extractant, separate, strip with acid, separate, then electrowin. The extractant is reused and the raffinate acid returns to leaching.",
+    "ja_jp": "銅の循環：浸出液と抽出剤を混ぜて分離し、酸で逆抽出してもう一度分離し、電解採取します。抽出剤は再利用し、残った酸は浸出に戻します。",
+    "zh_cn": "铜循环：浸出液与萃取剂混合并分离，用酸反萃后再分离，最后电积。萃取剂可重复使用，萃余酸返回浸出。"
   }
 }

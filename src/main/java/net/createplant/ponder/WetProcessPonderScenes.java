@@ -11,6 +11,7 @@ import net.neoforged.neoforge.fluids.FluidStack;
 
 public final class WetProcessPonderScenes {
     private static final String LANG = "ponder.create_refinery_n_reactors.wet_processing.";
+    private static final String PONDER = "ponder.create_refinery_n_reactors.";
     private WetProcessPonderScenes() { }
     public static void processing(SceneBuilder builder, SceneBuildingUtil util) {
         var scene = new CreateSceneBuilder(builder);
@@ -54,6 +55,23 @@ public final class WetProcessPonderScenes {
         scene.world().setKineticSpeed(util.select().fromTo(17, 5, 13, 17, 7, 13), 2);preview(scene, clarifier, "clarifying");
         scene.overlay().showControls(util.vector().centerOf(17, 2, 5), Pointing.DOWN, 60).withItem(CEWetProcessing.TAILINGS.toStack());
         caption(scene, util, new BlockPos(17, 5, 20), "recycle");scene.markAsFinished();
+    }
+    public static void twoPhase(SceneBuilder builder, SceneBuildingUtil util) {
+        var scene = new CreateSceneBuilder(builder);
+        scene.title("two_phase_separation", PonderText.title(PONDER + "two_phase_separation.title", "Two-phase separation for copper extraction"));
+        scene.configureBasePlate(0, 0, 27);scene.scaleSceneView(.40f);scene.showBasePlate();
+        var clarifier = new BlockPos(17, 5, 13);
+        scene.world().showSection(util.select().everywhere().substract(util.select().layer(0)), Direction.DOWN);
+        scene.world().setKineticSpeed(util.select().position(17, 5, 22), 64);scene.world().setKineticSpeed(util.select().position(17, 1, 7), 64);
+        scene.overlay().showOutline(net.createmod.ponder.api.PonderPalette.INPUT, "emulsion_inlet", util.select().fromTo(24, 3, 13, 25, 3, 13), 150);
+        PonderText.caption(scene, util.vector().centerOf(new BlockPos(25, 3, 13)), PONDER + "two_phase_separation.emulsion", 150);
+        scene.world().setKineticSpeed(util.select().fromTo(17, 5, 13, 17, 7, 13), 2);
+        PonderText.caption(scene, util.vector().centerOf(clarifier), PONDER + "two_phase_separation.slow", 150);
+        scene.overlay().showOutline(net.createmod.ponder.api.PonderPalette.OUTPUT, "light_out", util.select().fromTo(17, 5, 20, 17, 5, 23), 150);
+        PonderText.caption(scene, util.vector().centerOf(new BlockPos(17, 5, 20)), PONDER + "two_phase_separation.light", 150);
+        scene.overlay().showOutline(net.createmod.ponder.api.PonderPalette.OUTPUT, "heavy_out", util.select().fromTo(17, 1, 3, 17, 1, 7), 150);
+        PonderText.caption(scene, util.vector().centerOf(new BlockPos(17, 1, 7)), PONDER + "two_phase_separation.heavy", 150);
+        PonderText.caption(scene, util.vector().centerOf(clarifier), PONDER + "two_phase_separation.loop", 150);scene.markAsFinished();
     }
     private static void preview(CreateSceneBuilder scene, BlockPos pos, String status) {
         scene.world().modifyBlockEntity(pos, WetProcessBlockEntity.class, be -> {

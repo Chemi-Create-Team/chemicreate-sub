@@ -85,21 +85,21 @@ def recipes():
     aluminothermy for chromium. Sulfur trioxide from calcining and sulfur dioxide from roasting go back to the sulfuric acid line."""
     U = NS; acid = U + 'sulfuric_acid'
     reactions = {
-        'aluminium_sulfate_solution': ([{'item': U + 'bauxite'}, {'item': U + 'bauxite'}, fluid(acid, 500)], [fluid_out(U + 'aluminium_sulfate_solution', 500)], 'heated'),
-        'titanyl_sulfate_solution': ([{'item': U + 'ilmenite'}, {'item': U + 'ilmenite'}, fluid(acid, 500)], [fluid_out(U + 'titanyl_sulfate_solution', 500), item('minecraft:iron_nugget', 3)], 'heated'),
+        'aluminium_sulfate_solution': ([{'item': U + 'bauxite'}, {'item': U + 'bauxite'}, fluid(acid, 1000)], [fluid_out(U + 'aluminium_sulfate_solution', 1000)], 'heated'),
+        'titanyl_sulfate_solution': ([{'item': U + 'ilmenite'}, {'item': U + 'ilmenite'}, fluid(acid, 1000)], [fluid_out(U + 'titanyl_sulfate_solution', 1000), item('minecraft:iron_nugget', 3)], 'heated'),
         'titanium_dioxide': ([fluid(U + 'titanyl_sulfate_solution', 500)], [item(U + 'titanium_dioxide'), fluid_out(U + 'sulfur_trioxide', 500)], 'superheated'),
         # The shorter chloride route consumes its acid and returns only half the titanium dioxide of the two-stage sulfate route.
-        'synthetic_rutile': ([{'item': U + 'ilmenite'}] * 3 + [fluid(U + 'hydrochloric_acid', 500)],
-                             [item(U + 'titanium_dioxide'), item('minecraft:iron_nugget', 5)], 'heated'),
-        'zirconium_sulfate_solution': ([{'item': U + 'zircon'}, {'item': U + 'zircon'}, fluid(acid, 500)], [fluid_out(U + 'zirconium_sulfate_solution', 500), item('minecraft:sand')], 'superheated'),
+        'synthetic_rutile': ([{'item': U + 'ilmenite'}] * 3 + [fluid(U + 'hydrochloric_acid', 1500)],
+                             [item(U + 'titanium_dioxide', 3), item('minecraft:iron_nugget', 5)], 'heated'),
+        'zirconium_sulfate_solution': ([{'item': U + 'zircon'}, {'item': U + 'zircon'}, fluid(acid, 1000)], [fluid_out(U + 'zirconium_sulfate_solution', 1000), item('minecraft:sand')], 'superheated'),
         'zirconia': ([{'item': U + 'zirconyl_sulfate'}], [item(U + 'zirconia'), fluid_out(U + 'sulfur_trioxide', 250)], 'superheated'),
-        'nickel_oxide': ([{'item': U + 'pentlandite'}, {'item': U + 'pentlandite'}, fluid(U + 'oxygen_gas', 1000)], [item(U + 'nickel_oxide'), item('minecraft:iron_nugget', 3), fluid_out(U + 'sulfur_dioxide', 500)], 'heated'),
+        'nickel_oxide': ([{'item': U + 'pentlandite'}, {'item': U + 'pentlandite'}, fluid(U + 'oxygen_gas', 2000)], [item(U + 'nickel_oxide', 2), item('minecraft:iron_nugget', 3), fluid_out(U + 'sulfur_dioxide', 1000)], 'heated'),
         'nickel_ingot': ([{'item': U + 'nickel_oxide'}, fluid(U + 'hydrogen_gas', 500)], [item(U + 'nickel_ingot'), fluid_out('minecraft:water', 250)], 'heated'),
-        'molybdenum_trioxide': ([{'item': U + 'molybdenite'}, {'item': U + 'molybdenite'}, fluid(U + 'oxygen_gas', 1500)], [item(U + 'molybdenum_trioxide'), fluid_out(U + 'sulfur_dioxide', 1000)], 'heated'),
+        'molybdenum_trioxide': ([{'item': U + 'molybdenite'}, {'item': U + 'molybdenite'}, fluid(U + 'oxygen_gas', 3000)], [item(U + 'molybdenum_trioxide', 2), fluid_out(U + 'sulfur_dioxide', 2000)], 'heated'),
         'molybdenum_ingot': ([{'item': U + 'molybdenum_trioxide'}, fluid(U + 'hydrogen_gas', 750)], [item(U + 'molybdenum_ingot'), fluid_out('minecraft:water', 750)], 'heated'),
-        'chromium_ingot': ([{'item': U + 'chromite'}, {'item': U + 'chromite'}, {'tag': 'c:ingots/aluminum'}], [item(U + 'chromium_ingot'), item('minecraft:iron_nugget', 4), item(U + 'alumina')], 'superheated'),
+        'chromium_ingot': ([{'item': U + 'chromite'}, {'item': U + 'chromite'}, {'tag': 'c:ingots/aluminum'}, {'tag': 'c:ingots/aluminum'}], [item(U + 'chromium_ingot', 2), item('minecraft:iron_nugget', 4), item(U + 'alumina', 2)], 'superheated'),
         # Roasting chromite in oxygen; the green oxide is the pigment, the iron comes out as nuggets.
-        'chromium_oxide': ([{'item': U + 'chromite'}, {'item': U + 'chromite'}, fluid(U + 'oxygen_gas', 500)], [item(U + 'chromium_oxide'), item('minecraft:iron_nugget', 2)], 'superheated'),
+        'chromium_oxide': ([{'item': U + 'chromite'}, {'item': U + 'chromite'}, fluid(U + 'oxygen_gas', 1000)], [item(U + 'chromium_oxide', 2), item('minecraft:iron_nugget', 2)], 'superheated'),
         # Black triiron tetroxide burns on to red hematite, as in the making of iron oxide red.
         'iron_oxide_red': ([{'item': U + 'triiron_tetroxide_pile'}, fluid(U + 'oxygen_gas', 250)], [item(U + 'iron_oxide_red')], 'heated'),
         # Nickel oxide fired into the rutile lattice of titanium dioxide.

@@ -129,7 +129,7 @@ public class CreatePlantJeiPlugin implements IModPlugin {
         registration.addRecipes(type("clarifying"), ordinaryRoutesFirst(wetReactions(CERecipeTypes.CLARIFYING)));
         registration.addRecipes(type("forging_byproducts"), List.of(new PlantProcess(List.of(List.of(CEItems.PIG_IRON.toStack())), List.of(), List.of(), List.of(CEItems.STEEL_INGOT.toStack(), CEItems.STEEL_SLAG.toStack()), List.of(), note("forging_byproducts"))));
         if (Minecraft.getInstance().level != null) {
-            registration.addRecipes(type("cell_electrolysis"), ElectrolysisProcess.all().stream().filter(ElectrolysisProcess::electrowinning).map(recipe -> new PlantProcess(List.of(), List.of(f(recipe.feed(), recipe.input())), List.of(), List.of(new ItemStack(recipe.metal(), recipe.metalAmount())), List.of(f(recipe.recovered(), recipe.recoveredAmount())), note("electrowinning", Math.round(recipe.cycleWork() / 1000)))).toList());
+            registration.addRecipes(type("cell_electrolysis"), ElectrolysisProcess.all().stream().filter(ElectrolysisProcess::electrowinning).map(recipe -> new PlantProcess(List.of(), List.of(f(recipe.feed(), recipe.input())), List.of(), List.of(new ItemStack(recipe.metal(), recipe.metalAmount())), List.of(f(recipe.recovered(), recipe.recoveredAmount())), note(recipe.metalAmount() == 4 ? "electrowinning_sx" : "electrowinning", Math.round(recipe.cycleWork() / 1000)))).toList());
         }
         registration.addRecipes(type("stirred_reactor"), reactions(ReactorModule.STIRRED));
         registration.addRecipes(type("tray_reactor"), reactions(ReactorModule.ABSORBER));
@@ -312,7 +312,7 @@ public class CreatePlantJeiPlugin implements IModPlugin {
             return new PlantProcess(recipe.getIngredients().stream().map(ingredient -> Arrays.asList(ingredient.getItems())).toList(),
                 recipe.getFluidIngredients().stream().map(ingredient -> ingredient.getFluids()[0]).toList(),
                 type == CERecipeTypes.CLARIFYING ? List.of(CEWetProcessing.FLOCCULANT.toStack()) : List.of(),
-                recipe.getRollableResults().stream().map(ProcessingOutput::getStack).toList(), recipe.getFluidResults(), note(type.getId().getPath(), recipe.getProcessingDuration()))
+                recipe.getRollableResults().stream().map(ProcessingOutput::getStack).toList(), recipe.getFluidResults(), note(type.getId().getPath() + (recipe.getFluidResults().size() > 1 ? "_two_phase" : ""), recipe.getProcessingDuration()))
                 .withFluidOptions(recipe.getFluidIngredients().stream().map(ingredient -> Arrays.asList(ingredient.getFluids())).toList());
         }).toList();
     }
@@ -388,6 +388,10 @@ public class CreatePlantJeiPlugin implements IModPlugin {
             var focus = checkRuntime.getJeiHelpers().getFocusFactory().createFocus(mezz.jei.api.recipe.RecipeIngredientRole.OUTPUT,
                 mezz.jei.api.constants.VanillaTypes.ITEM_STACK, new ItemStack(item));
             checkRuntime.getRecipesGui().show(focus);
+        } else if (id.startsWith("fluid=")) {
+            var fluid = net.minecraft.core.registries.BuiltInRegistries.FLUID.get(net.minecraft.resources.ResourceLocation.parse(id.substring(6)));
+            checkRuntime.getRecipesGui().show(checkRuntime.getJeiHelpers().getFocusFactory().createFocus(mezz.jei.api.recipe.RecipeIngredientRole.OUTPUT,
+                mezz.jei.api.neoforge.NeoForgeTypes.FLUID_STACK, new net.neoforged.neoforge.fluids.FluidStack(fluid, 1000)));
         } else if(id.equals("stirred_reactor")) {
             var focus=checkRuntime.getJeiHelpers().getFocusFactory().createFocus(mezz.jei.api.recipe.RecipeIngredientRole.OUTPUT,mezz.jei.api.neoforge.NeoForgeTypes.FLUID_STACK,f(CEProcessFluids.SYNTHESIS_GAS.get(),1000));
             checkRuntime.getRecipesGui().show(focus);

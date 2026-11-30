@@ -10,16 +10,17 @@
     },
     {
       "type": "neoforge:single",
-      "amount": 1500,
+      "amount": 3000,
       "fluid": "create_refinery_n_reactors:oxygen_gas"
     }
   ],
   "results": [
     {
-      "id": "create_refinery_n_reactors:molybdenum_trioxide"
+      "id": "create_refinery_n_reactors:molybdenum_trioxide",
+      "count": 2
     },
     {
-      "amount": 1000,
+      "amount": 2000,
       "id": "create_refinery_n_reactors:sulfur_dioxide"
     }
   ]

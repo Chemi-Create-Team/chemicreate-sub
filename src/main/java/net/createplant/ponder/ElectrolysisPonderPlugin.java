@@ -86,7 +86,8 @@ public class ElectrolysisPonderPlugin implements PonderPlugin {
         wetComponents.add(CreatePlant.location("stirred_tank"));wetComponents.add(CreatePlant.location("reactor_impeller"));wetComponents.add(CreatePlant.location("clarifier_center_drive"));
         helper.forComponents(wetComponents)
             .addStoryBoard("plant/wet_processing", WetProcessPonderScenes::processing)
-            .addStoryBoard("plant/electrowinning", MetalRecoveryPonderScenes::electrowinning);
+            .addStoryBoard("plant/electrowinning", MetalRecoveryPonderScenes::electrowinning)
+            .addStoryBoard("plant/two_phase_separation", WetProcessPonderScenes::twoPhase);
         helper.forComponents(CreatePlant.location("diorite_casing"))
             .addStoryBoard("plant/diorite_casing", DioriteCasingPonderScenes::building);
 

@@ -143,6 +143,14 @@ def translations():
  'recycle':('Send clear solution to the electrolysis cells: each 1000 mB returns 3 ingots and 250 mB acid. For 3 ores, this line yields 9 ingots and recycles 750 mB acid. Press tailings mud for clay and sand; heated mixing also recovers occasional quartz.','精製液を電解槽へ送り、1000 mBごとにインゴット3個と希硫酸250 mBを回収。鉱石3個から合計9個・酸750 mBが戻ります。尾鉱泥はプレスで粘土・砂へ、加熱ミキサーで乾燥すると石英も得られます。','清液送入电解槽：每1000 mB产3个锭并回收250 mB酸。3份矿石共得9个锭及750 mB回用酸。尾矿泥压榨得粘土和砂，加热搅拌干燥还能得少量石英。')}
  path=R/'tools/data/ponder_lessons.json';data=json.loads(path.read_text())
  for suffix,v in captions.items():data['wet_processing.'+suffix]=dict(zip(('en_us','ja_jp','zh_cn'),v))
+ tp={
+ 'title':('Two-phase separation for copper extraction','銅抽出の二相分離','铜萃取的两相分离'),
+ 'emulsion':('Mix the leach solution with extractant in a mixer to make an emulsion, then pump 750 mB into the clarifier’s slurry inlet.','浸出液と抽出剤をミキサーで混ぜて乳濁液にし、750 mBをポンプで清澄槽のスラリー入口へ送ります。','在搅拌器中把浸出液与萃取剂混成乳液，再用泵将750 mB送入澄清槽的矿浆入口。'),
+ 'slow':('Keep the center drive at a slow 1–4 RPM so the two liquids settle into layers.','中央の駆動を1〜4 RPMの低速にすると、2つの液体が層に分かれます。','中心驱动保持1–4 RPM低速，两种液体便会分层。'),
+ 'light':('The light liquid leaves through the overflow weir at the top of the front rim.','軽い液体は、前側の縁の上部にあるオーバーフロー堰から出ます。','轻液从前侧罐沿上部的溢流堰流出。'),
+ 'heavy':('The heavy liquid is drained from the underflow drain at the bottom of the back wall.','重い液体は、奥の壁の下部にあるアンダーフロー排出口から抜き取ります。','重液从后壁下部的底流排出口排出。'),
+ 'loop':('Copper loop: mix leach solution with extractant, separate, strip with acid, separate, then electrowin. The extractant is reused and the raffinate acid returns to leaching.','銅の循環：浸出液と抽出剤を混ぜて分離し、酸で逆抽出してもう一度分離し、電解採取します。抽出剤は再利用し、残った酸は浸出に戻します。','铜循环：浸出液与萃取剂混合并分离，用酸反萃后再分离，最后电积。萃取剂可重复使用，萃余酸返回浸出。')}
+ for suffix,v in tp.items():data['two_phase_separation.'+suffix]=dict(zip(('en_us','ja_jp','zh_cn'),v))
  for key in list(data):
   if key.startswith('absorption_tower.'):del data[key]
  data['large_absorption_tower.observe']=dict(zip(('en_us','ja_jp','zh_cn'),('Use goggles to check formation and processing. The warning icon shows why the tower has stopped.','ゴーグルで形成状態と処理を確認します。⚠が出たら、その横に停止理由が表示されます。','用护目镜查看结构和处理。⚠ 旁会显示停机原因。')))
@@ -183,7 +191,7 @@ def ponder():
  for x,y,z in ((5,2,11),(17,5,23)):s.block(x,y,z,'create:fluid_tank',bottom='true',top='true',shape='window')
  s.block(17,6,13,'create:shaft',axis='y',waterlogged='false');s.block(17,7,13,'create:creative_motor',facing='down')
  p.OUT=A/'ponder/plant';s.save('wet_processing')
- (A/'ponder/plant/ore_recovery.nbt').write_bytes((A/'ponder/plant/wet_processing.nbt').read_bytes())
+ for name in ('ore_recovery','two_phase_separation'):(A/f'ponder/plant/{name}.nbt').write_bytes((A/'ponder/plant/wet_processing.nbt').read_bytes())
 
 def main():
  assets();recipes();translations();ponder()

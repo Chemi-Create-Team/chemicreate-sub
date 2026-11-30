@@ -10,7 +10,8 @@
   ],
   "results": [
     {
-      "id": "create_refinery_n_reactors:nickel_oxide"
+      "id": "create_refinery_n_reactors:nickel_oxide",
+      "count": 2
     },
     {
       "id": "minecraft:iron_nugget",

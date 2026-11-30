@@ -11,7 +11,7 @@ public final class ClarifyingRecipe extends StandardProcessingRecipe<RecipeInput
     @Override protected int getMaxInputCount() { return 0; }
     @Override protected int getMaxOutputCount() { return 1; }
     @Override protected int getMaxFluidInputCount() { return 1; }
-    @Override protected int getMaxFluidOutputCount() { return 1; }
+    @Override protected int getMaxFluidOutputCount() { return 2; }
     @Override protected boolean canSpecifyDuration() { return true; }
     @Override public boolean matches(RecipeInput input, Level level) { return false; }
 }

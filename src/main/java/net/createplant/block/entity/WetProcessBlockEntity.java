@@ -111,7 +111,7 @@ public final class WetProcessBlockEntity extends KineticBlockEntity {
             if (entity instanceof TankCasingBlockEntity casing) casing.bindClarifier(worldPosition);
             level.invalidateCapabilities(pos);
             var port = rimPort(pos);
-            if (port == WetProcessStructure.RimPort.UNDERFLOW || port == WetProcessStructure.RimPort.FLOCCULANT_INLET) continue;
+            if (port == WetProcessStructure.RimPort.FLOCCULANT_INLET) continue;
             var side = port == null ? Direction.DOWN : port.face(facing);
             var adjacent = pos.relative(side);
             if (!level.hasChunkAt(adjacent)) continue;
@@ -151,7 +151,7 @@ public final class WetProcessBlockEntity extends KineticBlockEntity {
         return (List) level.getRecipeManager().getAllRecipesFor(CERecipeTypes.CLARIFYING.getType());
     }
     private boolean inputs(StandardProcessingRecipe<RecipeInput> recipe) {
-        if (recipe.getFluidIngredients().size() != 1 || recipe.getFluidResults().size() != 1 || recipe.getRollableResults().size() > 1 || !recipe.getIngredients().isEmpty()) return false;
+        if (recipe.getFluidIngredients().size() != 1 || recipe.getFluidResults().isEmpty() || recipe.getFluidResults().size() > 2 || recipe.getRollableResults().size() > 1 || !recipe.getIngredients().isEmpty()) return false;
         for (int i = 0; i < recipe.getFluidIngredients().size(); i++) {
             var ingredient = recipe.getFluidIngredients().get(i);
             if (!ingredient.ingredient().test(tanks[i].getFluid()) || tanks[i].getFluidAmount() < ingredient.amount()) return false;
@@ -164,12 +164,16 @@ public final class WetProcessBlockEntity extends KineticBlockEntity {
         if (impurity(getSpeed()) > 0) fluid.set(CEThermal.SUSPENDED_IMPURITY.get(), impurity(getSpeed()));
         return fluid;
     }
+    private FluidStack heavy(StandardProcessingRecipe<RecipeInput> recipe) {
+        return Math.abs(getSpeed()) < 17 && recipe.getFluidResults().size() > 1 ? recipe.getFluidResults().get(1).copy() : FluidStack.EMPTY;
+    }
     private ItemStack mud(StandardProcessingRecipe<RecipeInput> recipe) {
         return Math.abs(getSpeed()) < 17 && !recipe.getRollableResults().isEmpty() ? recipe.getRollableResults().getFirst().getStack().copy() : ItemStack.EMPTY;
     }
     private boolean outputs(StandardProcessingRecipe<RecipeInput> recipe) {
-        var fluid = result(recipe);var mud = mud(recipe);
+        var fluid = result(recipe);var mud = mud(recipe);var heavy = heavy(recipe);
         return tanks[2].fill(fluid, SIMULATE) == fluid.getAmount() && tanks[2].getFluidAmount() + fluid.getAmount() <= capacity()
+            && (heavy.isEmpty() || tanks[1].fill(heavy, SIMULATE) == heavy.getAmount() && tanks[1].getFluidAmount() + heavy.getAmount() <= capacity())
             && (mud.isEmpty() || items.insertItem(4, mud, true).isEmpty());
     }
     public void process() {
@@ -181,9 +185,9 @@ public final class WetProcessBlockEntity extends KineticBlockEntity {
         }
         if (cached == null || !inputs(cached.value())) { progress = 0;boosted = false;batch = "";status = "feed";ProductionMonitor.limitedBy(this, "feed");return; }
         var recipe = cached.value();
-        var fluid = result(recipe);var mud = mud(recipe);
+        var fluid = result(recipe);var mud = mud(recipe);var heavy = heavy(recipe);
         double batches = ProductionMonitor.batchRate(1, 1, recipe.getProcessingDuration(), 2);
-        ProductionMonitor.plan(this, fluid.getAmount() * batches, mud.getCount() * batches, 0);
+        ProductionMonitor.plan(this, (fluid.getAmount() + heavy.getAmount()) * batches, mud.getCount() * batches, 0);
         if (!outputs(recipe)) { status = "output";ProductionMonitor.limitedBy(this, "output");return; }
         if (!cached.id().toString().equals(batch)) { batch = cached.id().toString();progress = 0;boosted = false; }
         duration = Math.max(1, recipe.getProcessingDuration());
@@ -202,8 +206,9 @@ public final class WetProcessBlockEntity extends KineticBlockEntity {
         if (!inputs(recipe) || !outputs(recipe)) return;
         for (int i = 0; i < recipe.getFluidIngredients().size(); i++) tanks[i].drain(recipe.getFluidIngredients().get(i).amount(), EXECUTE);
         tanks[2].fill(fluid, EXECUTE);
+        if (!heavy.isEmpty()) tanks[1].fill(heavy, EXECUTE);
         if (!mud.isEmpty()) items.insertItem(4, mud, false);
-        ProductionMonitor.produced(this, fluid.getAmount(), mud.getCount(), 0);
+        ProductionMonitor.produced(this, fluid.getAmount() + heavy.getAmount(), mud.getCount(), 0);
         progress = 0;boosted = false;contentsChanged = true;
     }
     private boolean validInput(int index, FluidStack fluid) {
@@ -214,9 +219,9 @@ public final class WetProcessBlockEntity extends KineticBlockEntity {
     }
     private boolean lease(long epoch) { return formed && !dirty && generation == epoch && !isRemoved() && level != null && level.hasChunkAt(worldPosition); }
     public IFluidHandler fluidPort(WetProcessPartBlock.Role role) {
-        int index = switch (role) { case FEED -> 0;case OVERFLOW -> 2;default -> -1; };
+        int index = switch (role) { case FEED -> 0;case OVERFLOW -> 2;case UNDERFLOW -> 1;default -> -1; };
         if (index < 0 || !formed) return null;
-        long epoch = generation;boolean output = index == 2;
+        long epoch = generation;boolean output = index != 0;
         return new IFluidHandler() {
             private boolean ready() { return lease(epoch); }
             @Override public int getTanks() { return 1; }

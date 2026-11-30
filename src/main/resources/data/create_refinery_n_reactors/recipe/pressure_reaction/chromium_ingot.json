@@ -10,18 +10,23 @@
     },
     {
       "tag": "c:ingots/aluminum"
+    },
+    {
+      "tag": "c:ingots/aluminum"
     }
   ],
   "results": [
     {
-      "id": "create_refinery_n_reactors:chromium_ingot"
+      "id": "create_refinery_n_reactors:chromium_ingot",
+      "count": 2
     },
     {
       "id": "minecraft:iron_nugget",
       "count": 4
     },
     {
-      "id": "create_refinery_n_reactors:alumina"
+      "id": "create_refinery_n_reactors:alumina",
+      "count": 2
     }
   ]
 }
