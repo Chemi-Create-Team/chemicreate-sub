@@ -4,10 +4,12 @@ import com.simibubi.create.AllBlocks;
 import com.simibubi.create.content.fluids.pipes.FluidPipeBlock;
 import com.simibubi.create.content.fluids.tank.FluidTankBlockEntity;
 import com.simibubi.create.content.kinetics.motor.CreativeMotorBlockEntity;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import static net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.*;
 import net.createplant.CreatePlant;
+import net.createplant.block.CoolingFanShroudBlock;
 import net.createplant.block.entity.*;
 import net.createplant.registry.*;
 import net.createplant.thermal.*;
@@ -30,6 +32,41 @@ public class RadiatorTemperatureGameTests {
         return h.getLevel().getCapability(Capabilities.FluidHandler.BLOCK,h.absolutePos(fan.below(3).north()),Direction.NORTH);
     }
     private static void run(RadiatorBlockEntity be){for(int i=0;i<5;i++)be.tick();}
+    @GameTest(template="test_fractionation")
+    public static void adjoiningRoofShroudsLeaveTheFanGalleryOpen(GameTestHelper h) {
+        var centre = new BlockPos(5,5,5);
+        var absolute = h.absolutePos(centre);
+        var shroud = CEProcessBlocks.COOLING_FAN_SHROUD.get().defaultBlockState();
+        for (Direction edge : Direction.Plane.HORIZONTAL) {
+            var panel = shroud.setValue(CoolingFanShroudBlock.PART, CoolingFanShroudBlock.Part.SIDE)
+                .setValue(CoolingFanShroudBlock.FACING, edge.getOpposite());
+            var opposite = panel.setValue(CoolingFanShroudBlock.FACING, edge);
+            h.setBlock(centre, panel);
+            h.setBlock(centre.relative(edge), opposite);
+            h.assertTrue(!Block.shouldRenderFace(panel,h.getLevel(),absolute,edge,absolute.relative(edge))
+                && !Block.shouldRenderFace(opposite,h.getLevel(),absolute.relative(edge),edge.getOpposite(),absolute),
+                "Both deep roof faces must be culled at a shared bay edge");
+            h.assertTrue(panel.getCollisionShape(h.getLevel(), absolute).min(Direction.Axis.Y) == 13/16d,
+                "Only the shallow joist may cross the gallery at a shared edge");
+            h.setBlock(centre.relative(edge), Blocks.AIR.defaultBlockState());
+            h.assertTrue(Block.shouldRenderFace(panel,h.getLevel(),absolute,edge,absolute.relative(edge))
+                && panel.getCollisionShape(h.getLevel(), absolute).min(Direction.Axis.Y) == 0,
+                "Removing a bay restores the full exterior skirt");
+        }
+        var corner = CoolingFanShroudBlock.around(shroud,1,1);
+        h.setBlock(centre,corner);
+        h.setBlock(centre.north(),CoolingFanShroudBlock.around(shroud,1,-1));
+        var boxes = corner.getCollisionShape(h.getLevel(),absolute).toAabbs();
+        h.assertTrue(boxes.stream().noneMatch(box -> box.contains(.5,.5,.08))
+            && boxes.stream().anyMatch(box -> box.contains(.08,.5,.5))
+            && Block.shouldRenderFace(corner,h.getLevel(),absolute,Direction.WEST,absolute.west()),
+            "A joined corner must keep its exposed west skirt while opening the north edge");
+        h.setBlock(centre.north(),CoolingFanShroudBlock.around(shroud,0,1));
+        h.assertTrue(corner.getCollisionShape(h.getLevel(),absolute).toAabbs().stream().anyMatch(box -> box.contains(.5,.5,.08))
+            && Block.shouldRenderFace(corner,h.getLevel(),absolute,Direction.NORTH,absolute.north()),
+            "A neighbouring skirt facing away must not open the seam");
+        h.succeed();
+    }
     @GameTest(template="test_fractionation")
     public static void radiatorCoolsOneLevelAndStopsAtAmbient(GameTestHelper h) {
         var fan=new BlockPos(5,5,5);

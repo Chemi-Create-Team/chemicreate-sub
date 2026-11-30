@@ -6,6 +6,8 @@ import dev.engine_room.flywheel.lib.model.baked.PartialModel;
 import net.createmod.catnip.render.CachedBuffers;
 import net.createplant.CreatePlant;
 import net.createplant.block.entity.CoolingFanBlockEntity;
+import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
@@ -23,6 +25,9 @@ public class CoolingFanRenderer extends KineticBlockEntityRenderer<CoolingFanBlo
     public static void init() { }
     @Override protected void renderSafe(CoolingFanBlockEntity be, float partialTicks, PoseStack pose,
         MultiBufferSource buffers, int light, int overlay) {
+        int throatLight = LevelRenderer.getLightColor(be.getLevel(), be.getBlockPos().above());
+        light = LightTexture.pack(Math.max(LightTexture.block(light), LightTexture.block(throatLight)),
+            Math.max(LightTexture.sky(light), LightTexture.sky(throatLight)));
         var buffer = buffers.getBuffer(RenderType.solid());
         float angle = getAngleForBe(be, be.getBlockPos(), Direction.Axis.Y);
         renderRotatingBuffer(be, CachedBuffers.partial(ROTOR, be.getBlockState()), pose, buffer, light);

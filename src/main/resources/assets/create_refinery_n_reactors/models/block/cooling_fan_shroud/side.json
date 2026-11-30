@@ -3,8 +3,9 @@
   "render_type": "minecraft:cutout",
   "textures": {
     "wall": "create_refinery_n_reactors:block/chemical/fan_shroud_wall",
-    "inner": "create_refinery_n_reactors:block/chemical/fan_shroud_inner",
+    "lining": "create_refinery_n_reactors:block/chemical/stainless",
     "deck": "create_refinery_n_reactors:block/chemical/fan_deck_side",
+    "deck_lining": "create_refinery_n_reactors:block/fin_fan/fan_deck_lining_side",
     "particle": "create_refinery_n_reactors:block/chemical/fan_shroud_wall"
   },
   "elements": [
@@ -37,7 +38,8 @@
             16,
             16
           ],
-          "texture": "#inner"
+          "texture": "#lining",
+          "cullface": "north"
         },
         "down": {
           "uv": [
@@ -46,8 +48,8 @@
             16,
             16
           ],
-          "texture": "#inner",
-          "cullface": "down"
+          "texture": "#lining",
+          "cullface": "north"
         }
       }
     },
@@ -88,9 +90,18 @@
             0,
             0,
             16,
-            1
+            3
           ],
-          "texture": "#inner"
+          "texture": "#lining"
+        },
+        "down": {
+          "uv": [
+            0,
+            12,
+            16,
+            16
+          ],
+          "texture": "#lining"
         }
       }
     },
@@ -118,11 +129,11 @@
         "down": {
           "uv": [
             0,
-            0,
             16,
-            12
+            16,
+            4
           ],
-          "texture": "#inner"
+          "texture": "#deck_lining"
         }
       }
     }

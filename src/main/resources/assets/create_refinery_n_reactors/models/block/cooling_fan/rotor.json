@@ -3,7 +3,8 @@
     "cast_iron": "create_refinery_n_reactors:block/chemical/fan_hub",
     "axis": "create:block/axis",
     "axis_top": "create:block/axis_top",
-    "particle": "create_refinery_n_reactors:block/chemical/fan_hub"
+    "particle": "create_refinery_n_reactors:block/chemical/fan_hub",
+    "lining": "create_refinery_n_reactors:block/chemical/stainless"
   },
   "elements": [
     {
@@ -138,7 +139,7 @@
             12,
             12
           ],
-          "texture": "#cast_iron"
+          "texture": "#lining"
         }
       }
     },
@@ -206,7 +207,7 @@
             12,
             12
           ],
-          "texture": "#cast_iron"
+          "texture": "#lining"
         }
       },
       "rotation": {

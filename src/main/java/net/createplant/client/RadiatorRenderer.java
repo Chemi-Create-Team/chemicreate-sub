@@ -7,6 +7,7 @@ import dev.engine_room.flywheel.lib.model.baked.PartialModel;
 import net.createmod.catnip.animation.AnimationTickHolder;
 import net.createmod.catnip.platform.NeoForgeCatnipServices;
 import net.createmod.catnip.render.CachedBuffers;
+import net.createmod.catnip.render.FluidRenderHelper;
 import net.createplant.CreatePlant;
 import net.createplant.block.CoolerRadiatorBlock;
 import net.createplant.block.entity.CoolingFanBlockEntity;
@@ -58,20 +59,26 @@ public final class RadiatorRenderer extends SafeBlockEntityRenderer<RadiatorBloc
         if (master != null && master.fanCount() > 0 && master.sprayWaterAmount() > 0) {
             float bottom = 2.05f * PIXEL;
             float surface = bottom + 10.8f * PIXEL * master.sprayWaterAmount() / master.sprayWaterCapacity();
-            NeoForgeCatnipServices.FLUID_RENDERER.renderFluidBox(WATER, -.98f, bottom, -.98f, 1.98f, surface, 1.98f,
-                buffers, pose, light, false, true);
+            var water = NeoForgeCatnipServices.FLUID_HELPER;
+            FluidRenderHelper.renderStillTiledFace(Direction.UP, -1, -1, 2, 2, surface,
+                FluidRenderHelper.getFluidBuilder(buffers), pose, light, water.getColor(WATER, null, null),
+                water.getStillTextureOrMissing(WATER));
             if (master.spraying() && level.getBlockEntity(be.getBlockPos().above(3)) instanceof CoolingFanBlockEntity fan && fan.getSpeed() != 0) {
                 float time = AnimationTickHolder.getRenderTime(level) % 600;
                 var drops = buffers.getBuffer(RenderType.solid());
                 var drop = CachedBuffers.partial(DROP, state);
-                for (int row = 0; row < 3; row++) for (int i = 0; i < 3; i++) {
-                    int nozzle = row * 3 + i;
+                // Four nozzles over each wall rack and one on the transverse feed.
+                for (int nozzle = 0; nozzle < 9; nozzle++) {
+                    boolean crossFeed = nozzle == 8;
+                    float tipX = crossFeed ? 0 : nozzle < 4 ? -5.5f : 21.5f;
+                    float tipZ = crossFeed ? -10 : -10 + (nozzle % 4) * 12;
                     for (int strand = 0; strand < 2; strand++) {
                         float age = (time / 20 + nozzle * .38197f + strand * .5f) % 1;
                         float spread = (strand == 0 ? 1 : -1) * age;
-                        float x = (-6 + i * 14) * PIXEL + spread * (i == 1 ? .045f : .13f);
-                        float z = (-7 + row * 15) * PIXEL + spread * (row == 1 ? -.12f : .08f);
-                        float y = 37.75f * PIXEL - (37.75f * PIXEL - surface) * age * (.3f + .7f * age);
+                        float x = (tipX + spread * 3.6f) * PIXEL;
+                        float z = (tipZ + spread * 1.2f) * PIXEL;
+                        float originY = 39.35f * PIXEL;
+                        float y = originY - (originY - surface) * age * (.3f + .7f * age);
                         drop.translate(x, y, z).light(light).renderInto(pose, drops);
                     }
                 }

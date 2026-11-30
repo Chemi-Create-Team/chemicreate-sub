@@ -1,6 +1,7 @@
 {
   "textures": {
     "blade": "create_refinery_n_reactors:block/chemical/fan_blade",
+    "lining": "create_refinery_n_reactors:block/chemical/stainless",
     "particle": "create_refinery_n_reactors:block/chemical/fan_blade"
   },
   "elements": [
@@ -32,7 +33,7 @@
             13,
             7
           ],
-          "texture": "#blade"
+          "texture": "#lining"
         },
         "north": {
           "uv": [
@@ -109,7 +110,7 @@
             13,
             7
           ],
-          "texture": "#blade"
+          "texture": "#lining"
         },
         "north": {
           "uv": [
@@ -187,7 +188,7 @@
             13,
             7
           ],
-          "texture": "#blade",
+          "texture": "#lining",
           "rotation": 90
         },
         "north": {
@@ -266,7 +267,7 @@
             13,
             7
           ],
-          "texture": "#blade",
+          "texture": "#lining",
           "rotation": 90
         },
         "north": {

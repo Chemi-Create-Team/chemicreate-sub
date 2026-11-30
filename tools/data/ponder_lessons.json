@@ -35,9 +35,9 @@
     "zh_cn": "在顶层放置一个风扇和八个护罩，驱动中央传动轴。"
   },
   "guide.module_cooling.step_2": {
-    "en_us": "Pump water into the lower end port. The sight glass shows the water level and spray falling over the tubes.",
-    "ja_jp": "下段の端面口から水を補給します。のぞき窓から、水位と伝熱管に降りかかる水滴を確認できます。",
-    "zh_cn": "从下层端面接口补水。透过视窗可以看到水位和喷洒在管束上的水滴。"
+    "en_us": "Pump water into a lower end port. Each cell has a 4×4 px sight glass in the middle of each long wall. Look through it to see the spray on the wall tubes.",
+    "ja_jp": "下段の端面口から水を補給します。区画の両側面中央にある4×4 pxの小窓から、壁沿いの管に降る水滴が見えます。",
+    "zh_cn": "从下层端面接口补水。每个单元两侧的金属外壁中央各有一扇 4×4 像素的观察窗，透过小窗可见水滴洒在沿壁的管束上。"
   },
   "guide.module_cooling.step_0": {
     "en_us": "Build three 3×3 layers of radiator blocks. The bottom layer holds spray water.",
@@ -45,9 +45,9 @@
     "zh_cn": "将散热器搭成三层，每层 3×3。底层用来储存喷淋水。"
   },
   "guide.module_cooling_expansion.step_0": {
-    "en_us": "Extend the complete cell in three-block increments, keeping the same width and height.",
-    "ja_jp": "幅と高さを保ち、完成区画を3ブロックずつ同じ方向に増設します。",
-    "zh_cn": "每次增加完整的三格长单元，保持宽度和高度不变。"
+    "en_us": "Extend the bank by three blocks at a time, keeping its width and height. The catwalk above the basin continues beneath the row of fans.",
+    "ja_jp": "幅と高さをそろえて、3ブロックずつ増設します。水槽の上の点検通路は、天井に並ぶファンの下を奥まで通ります。",
+    "zh_cn": "保持宽度和高度不变，每次延长三格。水槽上方的检修走道从一排风扇下方贯穿各个单元。"
   },
   "guide.module_cooling_expansion.step_1": {
     "en_us": "Each added cell needs its own fan, eight shrouds and driven column. Up to eight cells form one bank.",
@@ -75,9 +75,9 @@
     "zh_cn": "在任一端低一格的接口接上清水管，为独立的喷淋回路补水。"
   },
   "guide.module_cooling_integration.step_2": {
-    "en_us": "Evaporation removes heat from the tubes; unevaporated water returns to the basin. Refill the basin when the sight glass runs dry.",
-    "ja_jp": "管から熱を受けた水の一部が蒸発し、残りは下部水槽に戻ります。窓の水位が底まで下がったら給水してください。",
-    "zh_cn": "喷淋水从管束吸热后部分蒸发，其余回到底部水槽。视窗水位见底时请补水。"
+    "en_us": "Spray water evaporates on the tubes and carries away heat. The remaining water falls back into the basin beneath the catwalk. Use goggles to check its level.",
+    "ja_jp": "散水の一部が管の表面で蒸発し、熱を奪います。残りは通路の下の水槽に戻ります。残量はゴーグルで確認できます。",
+    "zh_cn": "喷淋水在管壁上部分蒸发并带走热量。其余的水落回走道下方的水槽。用护目镜可查看余量。"
   },
   "guide.module_cooling_integration.title": {
     "en_us": "3. Process and spray-water connections",

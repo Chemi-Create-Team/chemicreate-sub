@@ -1,18 +1,10 @@
 {
   "parent": "minecraft:block/block",
-  "render_type": "minecraft:cutout",
   "ambientocclusion": false,
   "textures": {
-    "particle": "create_refinery_n_reactors:block/fin_fan/wet_frame",
-    "wall": "create_refinery_n_reactors:block/fin_fan/wet_window",
+    "particle": "create_refinery_n_reactors:block/chemical/radiator_top",
     "steel": "create_refinery_n_reactors:block/fin_fan/wet_frame",
-    "tube": "create_refinery_n_reactors:block/fin_fan/process_copper",
-    "fitting": "create_refinery_n_reactors:block/chemical/radiator_frame",
-    "dark": "create_refinery_n_reactors:block/chemical/fan_shroud_inner",
-    "pipe": "create_refinery_n_reactors:block/fin_fan/spray_pipe",
-    "water_band": "create_refinery_n_reactors:block/fin_fan/water_band",
-    "drive": "create_refinery_n_reactors:block/chemical/radiator_drive",
-    "drop": "create_refinery_n_reactors:block/fin_fan/spray_drop"
+    "underside": "create_refinery_n_reactors:block/chemical/radiator_drive"
   },
   "elements": [
     {
@@ -27,42 +19,6 @@
         16
       ],
       "faces": {
-        "north": {
-          "uv": [
-            0,
-            0,
-            16,
-            2
-          ],
-          "texture": "#steel"
-        },
-        "south": {
-          "uv": [
-            0,
-            0,
-            16,
-            2
-          ],
-          "texture": "#steel"
-        },
-        "east": {
-          "uv": [
-            0,
-            0,
-            16,
-            2
-          ],
-          "texture": "#steel"
-        },
-        "west": {
-          "uv": [
-            0,
-            0,
-            16,
-            2
-          ],
-          "texture": "#steel"
-        },
         "up": {
           "uv": [
             0,
@@ -79,7 +35,8 @@
             16,
             16
           ],
-          "texture": "#drive"
+          "texture": "#underside",
+          "cullface": "down"
         }
       }
     }

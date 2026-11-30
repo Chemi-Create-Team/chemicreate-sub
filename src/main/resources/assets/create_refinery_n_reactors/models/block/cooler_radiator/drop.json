@@ -3,8 +3,7 @@
   "render_type": "minecraft:cutout",
   "ambientocclusion": false,
   "textures": {
-    "particle": "create_refinery_n_reactors:block/fin_fan/wet_frame",
-    "wall": "create_refinery_n_reactors:block/fin_fan/wet_window",
+    "particle": "create_refinery_n_reactors:block/chemical/radiator_fins",
     "steel": "create_refinery_n_reactors:block/fin_fan/wet_frame",
     "tube": "create_refinery_n_reactors:block/fin_fan/process_copper",
     "fitting": "create_refinery_n_reactors:block/chemical/radiator_frame",

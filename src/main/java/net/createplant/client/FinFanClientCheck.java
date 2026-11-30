@@ -1,16 +1,26 @@
 package net.createplant.client;
 
+import com.simibubi.create.AllBlocks;
+import com.simibubi.create.content.kinetics.motor.CreativeMotorBlockEntity;
 import net.createplant.block.CoolingFanShroudBlock;
 import net.createplant.block.entity.RadiatorBlockEntity;
 import net.createplant.registry.CEProcessBlocks;
+import net.createplant.thermal.FluidForm;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.material.Fluids;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
 
-/** Opt-in integrated-world check: builds a formed four-fan bank and captures it from the reference's isometric angle. */
+/** Integrated-world exterior, sight-glass and interior views of a working four-fan bank. */
 final class FinFanClientCheck {
-    /** Camera (x, y, z, yaw, pitch) relative to the bank origin with a narrow FOV, close to the reference's isometric view. */
-    private static final float[][] VIEWS = {{-14, 18, 20, -135, 33}, {6.5f, 20, 20, 180, 45}, {-12, 6, 10, -125, 15}, {26, 18, -20, 45, 33}, {3, 5, 7, 180, 25}};
+    // Eye position relative to the west end, yaw, pitch and vertical field of view.
+    private static final float[][] VIEWS = {{-7,7,-9,-54,20,43}, {6,12,12,180,42,42}, {-3,3.3f,-5,-53,12,54},
+        {15.3f,6.4f,10.5f,137,18.5f,42}, {4.4f,1.54f,-1.27f,-14.3f,5.6f,70}, {.29f,1.78f,.5f,-90,-14.7f,86}};
     private static BlockPos origin;
     private static int view;
     private static int ticks;
@@ -22,10 +32,10 @@ final class FinFanClientCheck {
         mc.options.pauseOnLostFocus = false;
         mc.setScreen(null);
         fov = mc.options.fov().get();
-        mc.options.fov().set(30);
         origin = new BlockPos(0, mc.player.blockPosition().getY(), 6);
         mc.getSingleplayerServer().execute(() -> {
             var level = mc.getSingleplayerServer().overworld();
+            mc.getSingleplayerServer().getPlayerList().getPlayer(mc.player.getUUID()).setGameMode(GameType.SPECTATOR);
             for (int x = 0; x < 12; x++) {
                 for (int z = -1; z <= 1; z++) {
                     for (int y = 0; y < 3; y++)
@@ -41,7 +51,19 @@ final class FinFanClientCheck {
                     }
                 }
             }
-            ((RadiatorBlockEntity) level.getBlockEntity(origin.offset(1, 0, 0))).lazyTick();
+            var bank = (RadiatorBlockEntity) level.getBlockEntity(origin.east());
+            bank.lazyTick();
+            var sump = ((RadiatorBlockEntity) level.getBlockEntity(origin)).port(Direction.WEST);
+            var process = ((RadiatorBlockEntity) level.getBlockEntity(origin.above())).port(Direction.WEST);
+            if (bank.owner() == null || bank.owner().fanCount() != 4 || sump == null || process == null
+                || sump.fill(new FluidStack(Fluids.WATER, 22000), FluidAction.EXECUTE) != 22000
+                || process.fill(FluidForm.WARM_WATER.stack(16000), FluidAction.EXECUTE) != 16000)
+                throw new IllegalStateException("Four wet radiator cells must form and accept water at their separate ports");
+            for (int hub = 1; hub < 12; hub += 3) {
+                var pos = origin.east(hub).below();
+                level.setBlockAndUpdate(pos, AllBlocks.CREATIVE_MOTOR.getDefaultState().setValue(BlockStateProperties.FACING, Direction.UP));
+                ((CreativeMotorBlockEntity) level.getBlockEntity(pos)).generatedSpeed.setValue(64);
+            }
         });
         view = -1;
         ticks = 0;
@@ -62,11 +84,10 @@ final class FinFanClientCheck {
             }
             float[] v = VIEWS[view];
             mc.options.hideGui = true;
+            mc.options.fov().set((int) v[5]);
             mc.getSingleplayerServer().execute(() -> {
                 var player = mc.getSingleplayerServer().getPlayerList().getPlayer(mc.player.getUUID());
-                player.getAbilities().flying = true;
-                player.onUpdateAbilities();
-                player.connection.teleport(origin.getX() + v[0], origin.getY() + v[1], origin.getZ() + v[2], v[3], v[4]);
+                player.connection.teleport(origin.getX() + v[0], origin.getY() + v[1] - player.getEyeHeight(), origin.getZ() + v[2], v[3], v[4]);
             });
             ticks = 0;
         }

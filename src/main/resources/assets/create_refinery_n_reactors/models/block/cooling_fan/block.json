@@ -3,7 +3,8 @@
   "render_type": "minecraft:cutout",
   "textures": {
     "cast_iron": "create_refinery_n_reactors:block/chemical/fan_hub",
-    "particle": "create_refinery_n_reactors:block/chemical/fan_hub"
+    "particle": "create_refinery_n_reactors:block/chemical/fan_hub",
+    "lining": "create_refinery_n_reactors:block/chemical/stainless"
   },
   "elements": [
     {
@@ -70,7 +71,7 @@
             12,
             12
           ],
-          "texture": "#cast_iron"
+          "texture": "#lining"
         }
       }
     },
@@ -138,7 +139,7 @@
             12,
             6
           ],
-          "texture": "#cast_iron"
+          "texture": "#lining"
         }
       }
     },
@@ -206,7 +207,7 @@
             6,
             10
           ],
-          "texture": "#cast_iron"
+          "texture": "#lining"
         }
       }
     },
@@ -274,7 +275,7 @@
             12,
             10
           ],
-          "texture": "#cast_iron"
+          "texture": "#lining"
         }
       }
     }

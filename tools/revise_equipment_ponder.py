@@ -67,13 +67,13 @@ def radiator(n,connections=False,makeup=True):
   for z in (2,6):
    put((4,3,z),'create:mechanical_pump',facing='south',waterlogged='false')
    put((5,3,z),'create:cogwheel',axis='z')
-   put((5,3,z-1),'create:creative_motor',facing='south')
+   put((5,3,1 if z==2 else 7),'create:creative_motor',facing='south' if z==2 else 'north')
  return d
 components=next(t for t in cat if t['id']=='module_cooling')['components']
 captions=json.loads((A.parents[4]/'tools/data/ponder_lessons.json').read_text())
 replacements['module_cooling']=[]
 for id,n,connections,targets in (
- ('module_cooling',1,False,[(4,2,4),(4,5,4),(4,2,3)]),
+ ('module_cooling',1,False,[(4,2,4),(4,5,4),(3,3,4)]),
  ('module_cooling_expansion',3,False,[(4,5,4),(4,5,10),(4,2,3)]),
  ('module_cooling_integration',1,True,[(4,3,3),(4,2,3),(3,3,4)])):
  texts=lambda suffix:tuple(captions['guide.'+id+'.'+suffix][lang] for lang in ('en_us','ja_jp'))

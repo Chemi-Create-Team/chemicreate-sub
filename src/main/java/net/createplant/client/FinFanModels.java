@@ -20,7 +20,7 @@ import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.client.event.ModelEvent;
 
-/** Connected inspection windows for wet radiators and panels for dry tube banks. */
+/** Connected casing, inner lining and fins for the wet and dry tube banks. */
 public final class FinFanModels {
     /** A 3x3 sheet: the tile is picked from which neighbours belong to the same fan section. */
     private static final CTType SECTION = new CTType() {
@@ -36,7 +36,8 @@ public final class FinFanModels {
             return row * 3 + column;
         }
     };
-    private static final CTSpriteShiftEntry[] PANELS = {shift("radiator_fin_panel"), shift("radiator_side_panel"), shift("radiator_end_panel"), shift("wet_window"),
+    private static final CTSpriteShiftEntry[] PANELS = {shift("radiator_fin_panel"), shift("radiator_side_panel"), shift("radiator_end_panel"),
+        shift("wet_fin_panel"), shift("wet_side_panel"), shift("wet_fill_mesh"),
         CTSpriteShifter.getCT(SECTION, CreatePlant.location("block/forced_draft_cooler/header"), CreatePlant.location("block/forced_draft_cooler/header_connected"))};
 
     private FinFanModels() { }
@@ -100,8 +101,7 @@ public final class FinFanModels {
     }
 
     private static final class Behaviour extends Panels {
-        // The back of each window faces a neighbouring interior block. It needs
-        // the same connected sheet even when quads toward that neighbour are culled.
+        // The lining and the casing must select the same centred aperture from opposite sides.
         @Override public boolean buildContextForOccludedDirections() { return true; }
 
         @Override public CTContext buildContext(BlockAndTintGetter level, BlockPos pos, BlockState state, Direction face, ContextRequirement requirement) {
