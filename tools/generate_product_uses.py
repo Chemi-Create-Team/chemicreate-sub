@@ -90,7 +90,7 @@ def recipes():
         write(D / 'recipe/mixing' / f'white_{kind}_from_bleach.json', {'type': 'create:mixing', 'ingredients': [coloured, fluid(U + 'sodium_hypochlorite_solution', amount)],
             'results': [item(f'minecraft:white_{kind}')]})
     # Saponification of plant oil with caustic soda.
-    write(D / 'recipe/mixing/soap.json', {'type': 'create:mixing', 'ingredients': [fluid('createdieselgenerators:plant_oil', 250), fluid(U + 'caustic_soda_solution', 250)],
+    write(D / 'recipe/mixing/soap.json', {'type': 'create:mixing', 'ingredients': [{'type': 'neoforge:tag', 'tag': 'c:plantoil', 'amount': 250}, fluid(U + 'caustic_soda_solution', 250)],
         'results': [item(U + 'soap', 2)], 'heat_requirement': 'heated'})
     # Pickling: hydrochloric acid takes the rust off weathered industrial iron.
     write(D / 'recipe/mixing/industrial_iron_block_from_weathered_iron_block.json', {'type': 'create:mixing',
