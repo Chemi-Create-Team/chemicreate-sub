@@ -55,13 +55,12 @@ public class LiddedVesselRenderer extends SafeBlockEntityRenderer<LiddedVesselBl
         VertexConsumer vc = buffer.getBuffer(RenderType.solid());
         float span = width * 16, middle = span / 2;
         boolean bored = be.bored();
-        if (width == 3) {
+        // Only the stirred tank has the round bore; the stainless tank keeps the square inside of an ordinary tank.
+        if (bored) {
             var inner = atlas.apply(CreatePlant.location("block/lidded_vessel/internal/lining"));
-            LiddedVesselInterior.lining(ms, vc, height, windowMask(be, height), bored, inner, light, overlay);
-            if (bored) {
-                var shaft = atlas.apply(CreatePlant.location("block/lidded_vessel/internal/shaft"));
-                renderStirringAssembly(be, height, ms, vc, edge, shaft, light, overlay);
-            }
+            LiddedVesselInterior.lining(ms, vc, height, windowMask(be, height), true, inner, light, overlay);
+            var shaft = atlas.apply(CreatePlant.location("block/lidded_vessel/internal/shaft"));
+            renderStirringAssembly(be, height, ms, vc, edge, shaft, light, overlay);
         }
         if(width==1) {
             ms.pushPose();ms.translate(0,height-1,0);
@@ -213,7 +212,7 @@ public class LiddedVesselRenderer extends SafeBlockEntityRenderer<LiddedVesselBl
             var fluid = liquids.get(i);
             float top = surface + depth * fluid.getAmount() / amount;
             var colored = TankLayerColors.tint(liquidBuffer, fluid, i, liquids.size() > 1);
-            renderLayer(fluid, width, surface, top, colored, ms, light, overlay);
+            renderLayer(fluid, width, be.bored(), surface, top, colored, ms, light, overlay);
             surface = top;
         }
         if (gases.isEmpty() || surface >= height - inset) return;
@@ -224,14 +223,14 @@ public class LiddedVesselRenderer extends SafeBlockEntityRenderer<LiddedVesselBl
             float top = i == gases.size() - 1 ? height - inset : surface + minSlice + gasDepth * (15f / 16) * gas.getAmount() / gasAmount;
             if (!gas.is(net.createplant.registry.CEFluids.AIR_GAS.get())) {
                 var vapour = TankLayerColors.tint(liquidBuffer, gas, i, gases.size() > 1);
-                renderLayer(TankLayerColors.surface(gas), width, surface, top, vapour, ms, light, overlay);
+                renderLayer(TankLayerColors.surface(gas), width, be.bored(), surface, top, vapour, ms, light, overlay);
             }
             surface = top;
         }
     }
 
-    private static void renderLayer(FluidStack fluid, int width, float bottom, float top, VertexConsumer vc, PoseStack ms, int light, int overlay) {
-        if (width == 3) LiddedVesselInterior.fluid(fluid, bottom, top, vc, ms, light, overlay);
+    private static void renderLayer(FluidStack fluid, int width, boolean round, float bottom, float top, VertexConsumer vc, PoseStack ms, int light, int overlay) {
+        if (round) LiddedVesselInterior.fluid(fluid, bottom, top, vc, ms, light, overlay);
         else {
             float inset = WALL / 16;
             NeoForgeCatnipServices.FLUID_RENDERER.renderFluidBox(fluid, inset, bottom, inset, width - inset, top, width - inset, vc, ms, light, false, true);
@@ -247,7 +246,7 @@ public class LiddedVesselRenderer extends SafeBlockEntityRenderer<LiddedVesselBl
         // Like items in a basin under a mixer, the charge turns with the running stirrer.
         if (be.rotationSpeed() != 0) swirl.angle += Math.clamp(time - swirl.time, 0, 2) * Math.clamp(be.rotationSpeed() / 32, -4, 4) * .04f;
         swirl.time = time;
-        boolean round = be.getWidth() == 3;
+        boolean round = be.bored();
         float centre = be.getWidth() / 2f, y = Math.min(be.getHeight() - .3f, Math.max(.24f, surface + .06f));
         float radius = round ? LiddedVesselInterior.itemOrbit(y - .05f) : Math.min((be.getWidth() - .8f) / 2, 2);
         var renderer = Minecraft.getInstance().getItemRenderer();
@@ -328,7 +327,7 @@ public class LiddedVesselRenderer extends SafeBlockEntityRenderer<LiddedVesselBl
         if (layer > 0 && layer < owner.getHeight() - 1) u0 += 8;
         float u1 = u0 + high - low;
         float v0 = owner.getHeight() == 1 ? 0 : layer == 0 ? 4 : 0;
-        if (owner.getWidth() == 3 && layer == 0) v0 += LiddedVesselBlock.DISH_RIM_HEIGHT - 4;
+        if (owner.bored() && layer == 0) v0 += LiddedVesselBlock.DISH_RIM_HEIGHT - 4;
         float v1 = owner.getHeight() == 1 ? 8 : layer == owner.getHeight() - 1 ? 12 : 16;
         windowQuad(vc, ms, b, face, sprite, u0, v0, u1, v1, light, overlay);
         windowQuad(vc, ms, b, face.getOpposite(), sprite, u0, v0, u1, v1, light, overlay);
