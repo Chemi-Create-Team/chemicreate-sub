@@ -7,7 +7,10 @@ import com.simibubi.create.content.fluids.tank.FluidTankBlockEntity;
 import com.simibubi.create.content.fluids.tank.FluidTankRenderer;
 import net.createmod.catnip.data.Iterate;
 import net.createmod.catnip.render.CachedBuffers;
+import dev.engine_room.flywheel.lib.model.baked.PartialModel;
+import net.createplant.CreatePlant;
 import net.createplant.block.entity.HorizontalTankBlockEntity;
+import net.createplant.registry.CETransport;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -17,6 +20,12 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
 
 public final class HorizontalTankRenderer extends FluidTankRenderer {
+    /** The stainless boiler wears Create's boiler gauge in stainless steel instead of copper. */
+    private static final PartialModel STAINLESS_GAUGE = PartialModel.of(CreatePlant.location("block/stainless_boiler/gauge")),
+        STAINLESS_GAUGE_DIAL = PartialModel.of(CreatePlant.location("block/stainless_boiler/gauge_dial"));
+
+    public static void init() { }
+
     public HorizontalTankRenderer(BlockEntityRendererProvider.Context context) { super(context); }
 
     @Override protected void renderSafe(FluidTankBlockEntity be, float partialTicks, PoseStack poses, MultiBufferSource buffers, int light, int overlay) {
@@ -26,6 +35,8 @@ public final class HorizontalTankRenderer extends FluidTankRenderer {
         int sizeZ = alongX ? tank.getWidth() : tank.getHeight();
         var level = tank.getLevel();
         var state = tank.getBlockState();
+        boolean stainless = state.is(CETransport.STAINLESS_BOILER.get());
+        PartialModel gauge = stainless ? STAINLESS_GAUGE : AllPartialModels.BOILER_GAUGE, gaugeDial = stainless ? STAINLESS_GAUGE_DIAL : AllPartialModels.BOILER_GAUGE_DIAL;
         var origin = tank.getBlockPos();
         var vertices = buffers.getBuffer(RenderType.cutout());
         float dial = 90 - 145 * tank.boilerGauge(partialTicks);
@@ -42,9 +53,9 @@ public final class HorizontalTankRenderer extends FluidTankRenderer {
             int faceLight = LevelRenderer.getLightColor(level, neighbour);
             float rotation = -face.toYRot() - 90;
             float projection = (faceX ? sizeX : sizeZ) / 2f - .375f;
-            CachedBuffers.partial(AllPartialModels.BOILER_GAUGE, state).rotateYDegrees(rotation).uncenter()
+            CachedBuffers.partial(gauge, state).rotateYDegrees(rotation).uncenter()
                 .translate(projection, 0, 0).light(faceLight).renderInto(poses, vertices);
-            CachedBuffers.partial(AllPartialModels.BOILER_GAUGE_DIAL, state).rotateYDegrees(rotation).uncenter()
+            CachedBuffers.partial(gaugeDial, state).rotateYDegrees(rotation).uncenter()
                 .translate(projection, 0, 0).translate(0, .375f, .5f).rotateXDegrees(dial).translate(0, -.375f, -.5f)
                 .light(faceLight).renderInto(poses, vertices);
         }

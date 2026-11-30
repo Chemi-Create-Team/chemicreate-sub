@@ -28,6 +28,7 @@ public class ElectrolysisClient {
         net.createplant.client.ReciprocatingCompressorRenderer.init();
         net.createplant.client.ReactorMachineRenderer.init();
         net.createplant.client.LiddedVesselRenderer.init();
+        net.createplant.client.HorizontalTankRenderer.init();
         net.createplant.client.ReactionTowerRenderer.init();
         net.createplant.client.ElectrolysisCellRenderer.init();
         net.createplant.client.ElectrodeHeadRenderer.init();
