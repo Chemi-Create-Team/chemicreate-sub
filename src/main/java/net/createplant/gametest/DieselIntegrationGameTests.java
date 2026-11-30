@@ -144,20 +144,14 @@ public class DieselIntegrationGameTests {
         h.assertTrue(undersized.fill(cold,EXECUTE)==0 && undersized.getFluid().getAmount()==40,"Mounted storage also preserves over-capacity contents without a negative fill");h.succeed();
     }
     @GameTest(template="test_fractionation")
-    public static void distillationIsDisabledWithoutRemovingOilfieldsOrFuelData(GameTestHelper h) {
+    public static void distillationRemainsAvailableAlongsideOilfieldsAndFuelData(GameTestHelper h) {
+        boolean recipes=false,controller=false;
         for (var recipe:h.getLevel().getRecipeManager().getRecipes()) {
-            h.assertTrue(!BuiltInRegistries.RECIPE_TYPE.getKey(recipe.value().getType()).equals(ResourceLocation.parse("createdieselgenerators:distillation")),"CDG distillation recipes are removed on reload");
-            h.assertTrue(!recipe.value().getResultItem(h.getLevel().registryAccess()).is(CDGItems.DISTILLATION_CONTROLLER.get()),"No crafting route to the obsolete controller");
+            recipes|=BuiltInRegistries.RECIPE_TYPE.getKey(recipe.value().getType()).equals(ResourceLocation.parse("createdieselgenerators:distillation"));
+            controller|=recipe.value().getResultItem(h.getLevel().registryAccess()).is(CDGItems.DISTILLATION_CONTROLLER.get());
         }
-        BlockPos at=new BlockPos(4,2,4);h.setBlock(at,CDGBlocks.DISTILLATION_TANK.get());
-        var tower=(DistillationTankBlockEntity)h.getBlockEntity(at);
-        tower.tankInventory.fill(new FluidStack((net.minecraft.world.level.material.Fluid)CDGFluids.CRUDE_OIL.getSource(),1000),EXECUTE);
-        tower.progress=17;
-        for (int i=0;i<250;i++) tower.tick();
-        h.assertTrue(tower.tankInventory.getFluidAmount()==1000 && tower.progress==17,"Command-placed CDG towers do not process");
-        var controller=new ItemStack(CDGItems.DISTILLATION_CONTROLLER.get());
-        var context=new UseOnContext(h.getLevel(),null,InteractionHand.MAIN_HAND,controller,new BlockHitResult(Vec3.atCenterOf(h.absolutePos(at)),Direction.UP,h.absolutePos(at),false));
-        h.assertTrue(controller.useOn(context)==InteractionResult.FAIL,"The controller cannot convert normal Create tanks");
+        h.assertTrue(recipes,"CDG distillation recipes are loaded");
+        h.assertTrue(controller,"The distillation controller has a crafting recipe");
         h.assertTrue(BuiltInRegistries.BLOCK.containsKey(ResourceLocation.parse("createdieselgenerators:pumpjack_hole")),"Native extraction is not removed");h.succeed();
     }
     @GameTest(template="test_fractionation",timeoutTicks=100)

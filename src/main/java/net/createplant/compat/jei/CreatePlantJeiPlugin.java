@@ -404,19 +404,11 @@ public class CreatePlantJeiPlugin implements IModPlugin {
         if (Boolean.getBoolean("createplant.recipeTraceCheck") || Boolean.getBoolean("createplant.recipeScreenCheck")) checkRuntime = runtime;
         if (Boolean.getBoolean("createplant.recipeTraceCheck")) verifyRecipeTrace(runtime);
         if (Boolean.getBoolean("createplant.recipeAvailabilityCheck")) auditAvailability(runtime);
-        var hidden=net.minecraft.core.registries.BuiltInRegistries.ITEM.stream()
-            .map(ItemStack::new).filter(net.createplant.compat.diesel.DieselIntegration::disabledItem).toList();
-        runtime.getIngredientManager().removeIngredientsAtRuntime(mezz.jei.api.constants.VanillaTypes.ITEM_STACK,hidden);
         var legacyGas = net.createplant.registry.CESafety.RAW_PROCESS_GAS.get();
         runtime.getIngredientManager().removeIngredientsAtRuntime(mezz.jei.api.constants.VanillaTypes.ITEM_STACK,
             List.of(new ItemStack(legacyGas.getBucket())));
         runtime.getIngredientManager().removeIngredientsAtRuntime(mezz.jei.api.neoforge.NeoForgeTypes.FLUID_STACK,
             List.of(new FluidStack(legacyGas, 1000)));
-        if (Boolean.getBoolean("createplant.clientQualityCheck")) {
-            for (var stack:hidden) if (runtime.getIngredientVisibility().isIngredientVisible(mezz.jei.api.constants.VanillaTypes.ITEM_STACK,stack))
-                throw new IllegalStateException("CDG distillation remains visible in JEI");
-            org.slf4j.LoggerFactory.getLogger(CreatePlantJeiPlugin.class).info("CDG JEI PASSED: distillation equipment hidden");
-        }
     }
 
     @Override
