@@ -89,7 +89,7 @@ public class CECreativeModeTabs {
             "tin_sulfate_crystals", "lead_chloride_crystals", "uranyl_nitrate_hydrate", "plutonium_nitrate_crystals", "sodium_aluminate_crystals",
             "caustic_soda_flakes", "ammonium_chloride_crystals", "nickel_oxide", "molybdenum_trioxide", "chromium_oxide", "iron_oxide_red",
             "nickel_titanium_yellow", "molybdenum_blue", "triiron_tetroxide_pile", "ammonium_nitrate", "ammonium_sulfate", "quicklime",
-            "sodium_bicarbonate", "sodium_carbonate", "lithium_carbonate", "lead_sinter", "urea", "potash", "phosphate_fertilizer", "npk_fertilizer",
+            "sodium_bicarbonate", "sodium_carbonate", "lithium_carbonate", "lead_sinter", "urea", "potash", "potassium_mineral_powder", "phosphate_mineral_powder", "magnesium_mineral_powder", "calcium_mineral_powder", "magnesium_sulfate", "phosphate_fertilizer", "npk_fertilizer",
             "pvc_resin", "cement_clinker", "ground_clinker", "cement_powder", "water_treatment_flocculant", "treatment_sludge", "charred_wood"),
         List.of("carbon_powder", "unprocessed_steel", "pig_iron", "heated_unfinished_steel", "steel_slag", "steel_ingot", "steel_block",
             "ferrochrome", "aluminum_ingot", "lead_ingot", "nickel_ingot", "titanium_ingot", "zirconium_ingot", "chromium_ingot", "molybdenum_ingot",

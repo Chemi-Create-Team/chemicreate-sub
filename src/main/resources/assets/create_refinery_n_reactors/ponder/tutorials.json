@@ -4203,7 +4203,7 @@
         ],
         "process": {
           "kind": "crushing",
-          "recipe": "create_refinery_n_reactors:crushing/diorite_to_asbestos",
+          "recipe": "create:crushing/diorite",
           "offset": 0,
           "width": 11,
           "height": 6,
@@ -8345,6 +8345,204 @@
           3
         ],
         "key": "step_5"
+      }
+    ]
+  },
+  {
+    "id": "manufacturing_rock_minerals",
+    "family": "rock_minerals",
+    "size": 11,
+    "height": 9,
+    "components": [
+      "calcium_mineral_powder",
+      "magnesium_mineral_powder",
+      "magnesium_sulfate",
+      "npk_fertilizer",
+      "phosphate_fertilizer",
+      "phosphate_mineral_powder",
+      "potash",
+      "potassium_mineral_powder"
+    ],
+    "steps": [
+      {
+        "key": "step_1",
+        "target": [
+          5,
+          2,
+          5
+        ],
+        "process": {
+          "kind": "milling",
+          "recipe": "create:milling/granite",
+          "offset": 0,
+          "width": 11,
+          "height": 5,
+          "machine": [
+            5,
+            2,
+            5
+          ],
+          "input": [
+            5,
+            3,
+            5
+          ],
+          "output": [
+            7,
+            1,
+            5
+          ]
+        }
+      },
+      {
+        "key": "step_2",
+        "target": [
+          5,
+          2,
+          5
+        ],
+        "process": {
+          "kind": "mixing",
+          "recipe": "create_refinery_n_reactors:mixing/potash_from_potassium_powder",
+          "offset": 32,
+          "width": 11,
+          "height": 8,
+          "machine": [
+            5,
+            2,
+            5
+          ],
+          "input": [
+            5,
+            2,
+            4
+          ],
+          "output": [
+            5,
+            2,
+            5
+          ]
+        }
+      },
+      {
+        "key": "step_3",
+        "target": [
+          4,
+          2,
+          4
+        ],
+        "process": {
+          "kind": "vessel",
+          "recipe": "create_refinery_n_reactors:pressure_reaction/phosphate_acidulation_mineral",
+          "offset": 64,
+          "width": 11,
+          "height": 9,
+          "machine": [
+            4,
+            2,
+            4
+          ],
+          "input": [
+            3,
+            2,
+            4
+          ],
+          "output": [
+            7,
+            4,
+            4
+          ]
+        }
+      },
+      {
+        "key": "step_4",
+        "target": [
+          4,
+          2,
+          4
+        ],
+        "process": {
+          "kind": "vessel",
+          "recipe": "create_refinery_n_reactors:pressure_reaction/phosphate_fertilizer",
+          "offset": 64,
+          "width": 11,
+          "height": 9,
+          "machine": [
+            4,
+            2,
+            4
+          ],
+          "input": [
+            3,
+            2,
+            4
+          ],
+          "output": [
+            7,
+            4,
+            4
+          ]
+        }
+      },
+      {
+        "key": "step_5",
+        "target": [
+          4,
+          2,
+          4
+        ],
+        "process": {
+          "kind": "vessel",
+          "recipe": "create_refinery_n_reactors:pressure_reaction/magnesium_sulfate",
+          "offset": 64,
+          "width": 11,
+          "height": 9,
+          "machine": [
+            4,
+            2,
+            4
+          ],
+          "input": [
+            3,
+            2,
+            4
+          ],
+          "output": [
+            7,
+            4,
+            4
+          ]
+        }
+      },
+      {
+        "key": "step_6",
+        "target": [
+          5,
+          2,
+          5
+        ],
+        "process": {
+          "kind": "mixing",
+          "recipe": "create_refinery_n_reactors:mixing/npk_fertilizer_premium",
+          "offset": 32,
+          "width": 11,
+          "height": 8,
+          "machine": [
+            5,
+            2,
+            5
+          ],
+          "input": [
+            5,
+            2,
+            4
+          ],
+          "output": [
+            5,
+            2,
+            5
+          ]
+        }
       }
     ]
   }

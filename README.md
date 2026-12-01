@@ -23,7 +23,7 @@ Minecraft 1.21.1 / NeoForge 向けの Create 6.0.10 アドオンです（リポ�
 - **配管・タンク**：[配管とタンク](docs/pipes-and-tanks.md)、[気液二相流](docs/two-phase-flow.md)、[材質ポンプ](docs/material-pumps.md)、[圧力](docs/pressure.md)。
 - **電力**：[電力（CEE接続・消費電力）](docs/electric-power.md)、[電池](docs/batteries.md)、[燃料電池](docs/fuel-cell.md)、[送電鉄塔](docs/transmission-tower.md)、[CDG統合](docs/diesel-generators-integration.md)。
 - **物流・保管・作業**：[保管庫ハッチ](docs/vault-hatch.md)、[工業製品の出荷](docs/industrial-dispatch.md)、[産業用アーム](docs/industrial-arm.md)、[施設建設機](docs/facility-constructor.md)、[セメントと工業建材](docs/industrial-building-materials.md)。
-- **農業・その他**：[携帯噴霧器](docs/portable-sprayers.md)、[有毒ガス](docs/toxic-gas.md)、[放射線](docs/radiation.md)。
+- **農業・その他**：鉱物肥料（岩石の副産物から肥料へ）は[化学工業](DEVELOPMENT_CHEMISTRY.md)、[携帯噴霧器](docs/portable-sprayers.md)、[有毒ガス](docs/toxic-gas.md)、[放射線](docs/radiation.md)。
 
 ### アドオン（開発停止中）
 

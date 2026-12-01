@@ -1,0 +1,24 @@
+{
+  "type": "create:mixing",
+  "ingredients": [
+    {
+      "item": "create_refinery_n_reactors:urea"
+    },
+    {
+      "item": "create_refinery_n_reactors:phosphate_fertilizer"
+    },
+    {
+      "item": "create_refinery_n_reactors:potash"
+    },
+    {
+      "item": "create_refinery_n_reactors:magnesium_sulfate"
+    }
+  ],
+  "results": [
+    {
+      "id": "create_refinery_n_reactors:npk_fertilizer",
+      "count": 3
+    }
+  ],
+  "processing_time": 100
+}

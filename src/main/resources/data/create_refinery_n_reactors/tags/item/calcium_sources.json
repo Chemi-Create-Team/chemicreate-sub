@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:calcite",
+    "create_refinery_n_reactors:calcium_mineral_powder"
+  ]
+}

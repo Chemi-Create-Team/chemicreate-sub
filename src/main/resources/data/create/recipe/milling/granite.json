@@ -1,0 +1,22 @@
+{
+  "type": "create:milling",
+  "ingredients": [
+    {
+      "item": "minecraft:granite"
+    }
+  ],
+  "processing_time": 200,
+  "results": [
+    {
+      "id": "minecraft:red_sand"
+    },
+    {
+      "chance": 0.08,
+      "id": "create_refinery_n_reactors:potassium_mineral_powder"
+    },
+    {
+      "chance": 0.02,
+      "id": "create_refinery_n_reactors:magnesium_mineral_powder"
+    }
+  ]
+}

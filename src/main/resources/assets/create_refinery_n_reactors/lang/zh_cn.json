@@ -4785,5 +4785,18 @@
   "create_refinery_n_reactors.ponder.shared.guide.module_cooling_integration.step_3.lesson_pages.1": "从第二台背面底部取出产物。若第一级出口仍高于常温，第二级可继续冷却。",
   "create_refinery_n_reactors.ponder.shared.two_phase_separation.loop.lesson_pages.1": "铜循环：浸出液与萃取剂混合并分离，用酸反萃后再分离，最后电积。萃取剂可重复使用，萃余酸返回浸出。",
   "create_refinery_n_reactors.ponder.turbine_multiblock.header": "逐段拼接的蒸汽轮机",
-  "create_refinery_n_reactors.ponder.seasonal_thermal.header": "季节对加热与冷却的影响"
+  "create_refinery_n_reactors.ponder.seasonal_thermal.header": "季节对加热与冷却的影响",
+  "item.create_refinery_n_reactors.potassium_mineral_powder": "钾矿物粉",
+  "item.create_refinery_n_reactors.phosphate_mineral_powder": "磷酸盐矿物粉",
+  "item.create_refinery_n_reactors.magnesium_mineral_powder": "镁矿物粉",
+  "item.create_refinery_n_reactors.calcium_mineral_powder": "钙矿物粉",
+  "item.create_refinery_n_reactors.magnesium_sulfate": "硫酸镁",
+  "create_refinery_n_reactors.ponder.shared.guide.manufacturing_rock_minerals.step_1": "在石磨中研磨花岗岩或安山岩，除了原有的沙子或圆石，还有8%概率得到钾矿物粉、2%概率得到镁矿物粉。闪长岩（磷酸盐8%、钙2%、石棉10%）和凝灰岩（相同粉末）用粉碎轮同样处理。\n%s → %s",
+  "create_refinery_n_reactors.ponder.shared.guide.manufacturing_rock_minerals.step_2": "加热盆，用动力搅拌器将2份钾矿物粉与250 mB水混合，得到钾碱。一半概率还会产出尾矿泥，可用压床压成黏土。\n%s → %s",
+  "create_refinery_n_reactors.ponder.shared.guide.manufacturing_rock_minerals.step_3": "在加热的搅拌槽中让2份磷酸盐矿物粉与1000 mB硫酸和250 mB水反应，得到1000 mB磷酸和2块石膏，产量高于骨粉。\n%s → %s",
+  "create_refinery_n_reactors.ponder.shared.guide.manufacturing_rock_minerals.step_4": "让250 mB磷酸与方解石或钙矿物粉反应，制得2份磷肥。\n%s → %s",
+  "create_refinery_n_reactors.ponder.shared.guide.manufacturing_rock_minerals.step_5": "在加热的槽中让1份镁矿物粉与250 mB硫酸反应，制得硫酸镁。\n%s → %s",
+  "create_refinery_n_reactors.ponder.shared.guide.manufacturing_rock_minerals.step_6": "在盆中混合尿素、磷肥、钾碱和硫酸镁，得到3份NPK肥料而非2份。\n%s → %s",
+  "create_refinery_n_reactors.ponder.shared.guide.manufacturing_rock_minerals.title": "从岩石副产物制取矿物肥料",
+  "create_refinery_n_reactors.ponder.plant_manufacturing_rock_minerals.header": "从岩石副产物制取矿物肥料"
 }

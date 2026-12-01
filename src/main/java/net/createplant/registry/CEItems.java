@@ -134,6 +134,11 @@ public class CEItems {
     public static final DeferredItem<Item> SODIUM_CARBONATE = ITEMS.registerSimpleItem("sodium_carbonate");
     public static final DeferredItem<Item> UREA = ITEMS.register("urea", () -> new FertilizerItem(FertilizerProfile.UREA, new Item.Properties()));
     public static final DeferredItem<Item> POTASH = ITEMS.registerSimpleItem("potash");
+    public static final DeferredItem<Item> POTASSIUM_MINERAL_POWDER = ITEMS.registerSimpleItem("potassium_mineral_powder");
+    public static final DeferredItem<Item> PHOSPHATE_MINERAL_POWDER = ITEMS.registerSimpleItem("phosphate_mineral_powder");
+    public static final DeferredItem<Item> MAGNESIUM_MINERAL_POWDER = ITEMS.registerSimpleItem("magnesium_mineral_powder");
+    public static final DeferredItem<Item> CALCIUM_MINERAL_POWDER = ITEMS.registerSimpleItem("calcium_mineral_powder");
+    public static final DeferredItem<Item> MAGNESIUM_SULFATE = ITEMS.registerSimpleItem("magnesium_sulfate");
     public static final DeferredItem<Item> PHOSPHATE_FERTILIZER = ITEMS.register("phosphate_fertilizer", () -> new FertilizerItem(FertilizerProfile.PHOSPHATE, new Item.Properties()));
     public static final DeferredItem<Item> NPK_FERTILIZER = ITEMS.register("npk_fertilizer", () -> new FertilizerItem(FertilizerProfile.NPK, new Item.Properties()));
     public static final DeferredItem<Item> SULFUR_DUST = ITEMS.register(

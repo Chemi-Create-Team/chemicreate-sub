@@ -4785,5 +4785,18 @@
   "create_refinery_n_reactors.ponder.shared.guide.module_cooling_integration.step_3.lesson_pages.1": "2基目の背面最下段から回収します。 1基目を出た流体がまだ常温より高ければ、2基目でさらに冷やせます。",
   "create_refinery_n_reactors.ponder.shared.two_phase_separation.loop.lesson_pages.1": "銅の循環：浸出液と抽出剤を混ぜて分離し、酸で逆抽出してもう一度分離し、電解採取します。抽出剤は再利用し、残った酸は浸出に戻します。",
   "create_refinery_n_reactors.ponder.turbine_multiblock.header": "断面を並べて作る蒸気タービン",
-  "create_refinery_n_reactors.ponder.seasonal_thermal.header": "季節による加熱と冷却"
+  "create_refinery_n_reactors.ponder.seasonal_thermal.header": "季節による加熱と冷却",
+  "item.create_refinery_n_reactors.potassium_mineral_powder": "カリウム鉱物粉末",
+  "item.create_refinery_n_reactors.phosphate_mineral_powder": "リン酸塩鉱物粉末",
+  "item.create_refinery_n_reactors.magnesium_mineral_powder": "マグネシウム鉱物粉末",
+  "item.create_refinery_n_reactors.calcium_mineral_powder": "カルシウム鉱物粉末",
+  "item.create_refinery_n_reactors.magnesium_sulfate": "硫酸マグネシウム",
+  "create_refinery_n_reactors.ponder.shared.guide.manufacturing_rock_minerals.step_1": "花崗岩や安山岩をミルストーンで粉砕すると、通常の砂や丸石に加えて8%でカリウム鉱物粉末、2%でマグネシウム鉱物粉末が出ます。閃緑岩（リン酸塩8%・カルシウム2%・アスベスト10%）と凝灰岩（同じ粉末）は粉砕ホイールで同様に処理します。\n%s → %s",
+  "create_refinery_n_reactors.ponder.shared.guide.manufacturing_rock_minerals.step_2": "鉢を加熱し、カリウム鉱物粉末2個と水250 mBをメカニカルミキサーで混ぜるとポタッシュになります。半分の確率で尾鉱泥も出ます。プレスで粘土にできます。\n%s → %s",
+  "create_refinery_n_reactors.ponder.shared.guide.manufacturing_rock_minerals.step_3": "加熱した撹拌翼入り槽で、リン酸塩鉱物粉末2個を硫酸1000 mBと水250 mBと反応させます。リン酸1000 mBと石膏2個が得られ、骨粉より高収率です。\n%s → %s",
+  "create_refinery_n_reactors.ponder.shared.guide.manufacturing_rock_minerals.step_4": "リン酸250 mBを方解石またはカルシウム鉱物粉末と反応させ、リン酸肥料2個を作ります。\n%s → %s",
+  "create_refinery_n_reactors.ponder.shared.guide.manufacturing_rock_minerals.step_5": "マグネシウム鉱物粉末1個を硫酸250 mBと加熱した槽で反応させ、硫酸マグネシウムを作ります。\n%s → %s",
+  "create_refinery_n_reactors.ponder.shared.guide.manufacturing_rock_minerals.step_6": "尿素・リン酸肥料・ポタッシュ・硫酸マグネシウムを鉢で混ぜると、NPK肥料が2個ではなく3個できます。\n%s → %s",
+  "create_refinery_n_reactors.ponder.shared.guide.manufacturing_rock_minerals.title": "岩石の副産物から鉱物肥料を作る",
+  "create_refinery_n_reactors.ponder.plant_manufacturing_rock_minerals.header": "岩石の副産物から鉱物肥料を作る"
 }

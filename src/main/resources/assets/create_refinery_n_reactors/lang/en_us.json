@@ -4785,5 +4785,18 @@
   "create_refinery_n_reactors.ponder.shared.two_phase_separation.loop.lesson_pages.0": "Copper loop: mix leach solution with extractant, separate, strip with acid, separate, then electrowin.",
   "create_refinery_n_reactors.ponder.shared.two_phase_separation.loop.lesson_pages.1": "The extractant is reused and the raffinate acid returns to leaching.",
   "create_refinery_n_reactors.ponder.turbine_multiblock.header": "Turbine sections: build the length you need",
-  "create_refinery_n_reactors.ponder.seasonal_thermal.header": "Seasonal heating and cooling"
+  "create_refinery_n_reactors.ponder.seasonal_thermal.header": "Seasonal heating and cooling",
+  "item.create_refinery_n_reactors.potassium_mineral_powder": "Potassium Mineral Powder",
+  "item.create_refinery_n_reactors.phosphate_mineral_powder": "Phosphate Mineral Powder",
+  "item.create_refinery_n_reactors.magnesium_mineral_powder": "Magnesium Mineral Powder",
+  "item.create_refinery_n_reactors.calcium_mineral_powder": "Calcium Mineral Powder",
+  "item.create_refinery_n_reactors.magnesium_sulfate": "Magnesium Sulfate",
+  "create_refinery_n_reactors.ponder.shared.guide.manufacturing_rock_minerals.step_1": "Mill granite or andesite in a Millstone: besides the usual sand or cobblestone, 8% potassium and 2% magnesium mineral powder drop. Crushing Wheels take diorite (8% phosphate, 2% calcium powder, 10% asbestos) and tuff (the same powders) in the same way.\n%s → %s",
+  "create_refinery_n_reactors.ponder.shared.guide.manufacturing_rock_minerals.step_2": "Heat a basin and mix two potassium mineral powders with 250 mB water under a Mechanical Mixer to make potash. Half the batches leave tailings mud, which a press turns into clay.\n%s → %s",
+  "create_refinery_n_reactors.ponder.shared.guide.manufacturing_rock_minerals.step_3": "Heat a stirred vessel and react two phosphate mineral powders with 1000 mB sulfuric acid and 250 mB water. You get 1000 mB phosphoric acid and two gypsum, more than bone meal gives.\n%s → %s",
+  "create_refinery_n_reactors.ponder.shared.guide.manufacturing_rock_minerals.step_4": "React 250 mB phosphoric acid with calcite or calcium mineral powder to make two phosphate fertilizers.\n%s → %s",
+  "create_refinery_n_reactors.ponder.shared.guide.manufacturing_rock_minerals.step_5": "React one magnesium mineral powder with 250 mB sulfuric acid in a heated vessel to make magnesium sulfate.\n%s → %s",
+  "create_refinery_n_reactors.ponder.shared.guide.manufacturing_rock_minerals.step_6": "Mix urea, phosphate fertilizer, potash and magnesium sulfate in a basin for three NPK fertilizers instead of two.\n%s → %s",
+  "create_refinery_n_reactors.ponder.shared.guide.manufacturing_rock_minerals.title": "From rock by-products to mineral fertilizer",
+  "create_refinery_n_reactors.ponder.plant_manufacturing_rock_minerals.header": "From rock by-products to mineral fertilizer"
 }

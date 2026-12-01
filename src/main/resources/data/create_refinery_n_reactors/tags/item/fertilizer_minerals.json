@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "create_refinery_n_reactors:potassium_mineral_powder",
+    "create_refinery_n_reactors:phosphate_mineral_powder",
+    "create_refinery_n_reactors:magnesium_mineral_powder",
+    "create_refinery_n_reactors:calcium_mineral_powder"
+  ]
+}
