@@ -4695,24 +4695,24 @@
     "zh_cn": "从气体到工业制品"
   },
   "fertilizer_cycle.blend": {
-    "en_us": "Mix urea, phosphate fertilizer and potash to make NPK. Look up each ingredient in JEI.",
-    "ja_jp": "尿素・リン酸肥料・カリ灰を混ぜるとNPK肥料になります。原料はJEIでたどれます。",
-    "zh_cn": "混合尿素、磷肥与钾灰制得复合肥。各原料的配方可在 JEI 查看。"
+    "en_us": "Fertilizers carry nutrients: nitrogen N from urea, phosphate P, potassium K from potash and magnesium Mg. NPK fertilizer has N, P and K together.",
+    "ja_jp": "肥料は養分を持ちます。尿素などの窒素N、リン酸肥料のリン酸P、カリ灰のカリK、硫酸マグネシウムのマグネシウムMg。NPK肥料はN・P・Kをまとめて含みます。",
+    "zh_cn": "肥料含有养分：尿素等提供氮 N，磷肥提供磷 P，钾灰提供钾 K，硫酸镁提供镁 Mg。复合肥同时含有 N、P、K。"
   },
   "fertilizer_cycle.apply": {
-    "en_us": "Right-click an immature crop. One fertilizer advances eligible crops in a 3 by 3 area by one stage.",
-    "ja_jp": "未成熟の作物を右クリックします。肥料1個で3×3の範囲の対象作物が1段階成長します。",
-    "zh_cn": "右键点击未成熟的作物。一份肥料使 3×3 范围内符合条件的作物生长一阶段。"
+    "en_us": "Right-click an immature crop. The tooltip shows N, P, K levels. Fertilizers stack on the same crop up to level 4 each, and nitrogen advances the crops in a 3 by 3 area by one stage.",
+    "ja_jp": "未成熟の作物を右クリックします。ツールチップにN・P・Kのレベルが表示されます。同じ株には各養分が最大4まで重なり、窒素は3×3の範囲の作物を1段階成長させます。",
+    "zh_cn": "右键点击未成熟的作物。提示框显示 N、P、K 等级。同一株作物上各养分最多叠加到 4 级，氮会使 3×3 范围内的作物生长一阶段。"
   },
   "fertilizer_cycle.grow": {
-    "en_us": "NPK adds two stages to each of the next four natural growth steps. Bone meal still works independently.",
-    "ja_jp": "NPKは次の自然成長4回まで、1回につき2段階を追加します。骨粉は通常どおり使えます。",
-    "zh_cn": "接下来的四次自然生长中，复合肥每次额外增加两个阶段。骨粉仍可照常使用。"
+    "en_us": "Nitrogen speeds up natural growth: one extra stage per step, for as many steps as its level. Bone meal still works independently.",
+    "ja_jp": "窒素は自然成長を速めます。1回につき1段階を追加し、回数はレベルに応じて増えます。骨粉は通常どおり使えます。",
+    "zh_cn": "氮加快自然生长：每次额外增加一个阶段，次数随等级增加。骨粉仍可照常使用。"
   },
   "fertilizer_cycle.harvest": {
-    "en_us": "Harvest a mature treated crop for a chance at extra produce. Fertilizer expires and cannot stack on the same crop.",
-    "ja_jp": "効果中に成熟作物を収穫すると、肥料に応じて収穫が増えます。効果には期限があり、同じ株には重ねがけできません。",
-    "zh_cn": "肥效期间收获成熟作物有机会获得额外产物。肥效会过期，同一株作物无法叠加肥效。"
+    "en_us": "Phosphate raises the chance of extra produce at harvest, and potassium raises how many. Magnesium makes the effect last longer. The effect ends at harvest or when it expires.",
+    "ja_jp": "収穫時、リン酸は追加収穫の確率を、カリはその個数を高めます。マグネシウムは効果時間を延ばします。効果は収穫するか期限が切れると終わります。",
+    "zh_cn": "收获时，磷提高额外产物的概率，钾提高其数量，镁延长肥效。肥效在收获或过期后结束。"
   },
   "fertilizer_industry.carbon": {
     "en_us": "Heat calcite in a stirred vessel to collect quicklime and carbon dioxide. Use carbon dioxide with liquid ammonia for urea.",
@@ -5178,5 +5178,10 @@
     "en_us": "Copper loop: mix leach solution with extractant, separate, strip with acid, separate, then electrowin. The extractant is reused and the raffinate acid returns to leaching.",
     "ja_jp": "銅の循環：浸出液と抽出剤を混ぜて分離し、酸で逆抽出してもう一度分離し、電解採取します。抽出剤は再利用し、残った酸は浸出に戻します。",
     "zh_cn": "铜循环：浸出液与萃取剂混合并分离，用酸反萃后再分离，最后电积。萃取剂可重复使用，萃余酸返回浸出。"
+  },
+  "fertilizer_cycle.synergy": {
+    "en_us": "With N, P and K all present, every effect gets stronger: two growth stages per step and a sure bonus of 2–3. NPK fertilizer, or a mix of single fertilizers, gives the best result.",
+    "ja_jp": "N・P・Kがそろうと全ての効果が強まり、1回2段階の成長と確実な2～3個の追加収穫になります。NPK肥料か単体肥料の組み合わせが最良です。",
+    "zh_cn": "N、P、K 齐备时所有效果增强：每次生长两个阶段，并必定额外获得 2～3 个产物。复合肥或多种单一肥料组合效果最佳。"
   }
 }

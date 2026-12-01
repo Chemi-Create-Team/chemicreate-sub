@@ -3,6 +3,7 @@ package net.createplant.agriculture;
 import java.util.HashSet;
 import java.util.List;
 import net.createplant.recipe.SprayingRecipe;
+import net.createplant.registry.CEItems;
 import net.createplant.safety.LoadedRay;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -83,7 +84,7 @@ public final class AgriculturalSpraying {
 
     private static boolean apply(ServerLevel level, BlockPos pos, BlockState state, SprayingRecipe.Effect effect) {
         if (effect == SprayingRecipe.Effect.PROTECTION) return FertilizedCrops.protect(level, pos, state);
-        if (state.getBlock() instanceof CropBlock) return FertilizedCrops.apply(level, pos, FertilizerProfile.NPK);
+        if (state.getBlock() instanceof CropBlock) return FertilizedCrops.apply(level, pos, FertilizerNutrients.of(CEItems.NPK_FERTILIZER.get()), false);
         if (!(state.getBlock() instanceof BonemealableBlock growing)
                 || !level.hasChunksAt(pos.offset(-8, 0, -8), pos.offset(8, 0, 8))
                 || !growing.isValidBonemealTarget(level, pos, state)

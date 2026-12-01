@@ -15,9 +15,10 @@ import com.simibubi.create.content.processing.basin.BasinBlockEntity;
 import com.simibubi.create.content.processing.basin.BasinRecipe;
 import net.createplant.CreatePlant;
 import net.createplant.agriculture.FertilizedCrops;
-import net.createplant.agriculture.FertilizerProfile;
+import net.createplant.agriculture.FertilizerNutrients;
 import net.createplant.block.AgriculturalSprayerBlock;
 import net.createplant.registry.CEAgriculture;
+import net.createplant.registry.CEItems;
 import net.createplant.registry.CEProcessFluids;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -115,7 +116,7 @@ public final class AgriculturalSprayerGameTests {
         var other = crop.east();
         crop(h, other);
         var absolute = h.absolutePos(crop);
-        h.assertTrue(FertilizedCrops.apply(level, absolute, FertilizerProfile.NPK),
+        h.assertTrue(FertilizedCrops.apply(level, absolute, FertilizerNutrients.of(CEItems.NPK_FERTILIZER.get())),
             "The crop already has its existing fertilizer treatment");
         rear.fill(liquid.copyWithAmount(29), EXECUTE);
         h.setBlock(SPRAYER.south(), Blocks.REDSTONE_BLOCK);

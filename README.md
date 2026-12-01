@@ -46,6 +46,10 @@ Minecraft 1.21.1 / NeoForge 向けの Create 6.0.10 アドオンです（リポ�
 - [`fuel_value`](docs/api/fuel_value.md)：燃料としての価値
 - [`electrowinning`](docs/api/electrowinning.md)：電解採取
 
+アイテムデータマップ（`data/<namespace>/data_maps/item/`）：
+
+- [`fertilizer_nutrients`](docs/api/fertilizer_nutrients.md)：肥料の養分（N・P・K・Mg）
+
 ## ビルドとテスト
 
 ```sh

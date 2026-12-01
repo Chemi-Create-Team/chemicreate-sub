@@ -3,7 +3,7 @@ package net.createplant.item;
 import java.util.List;
 import net.createplant.CreatePlant;
 import net.createplant.agriculture.FertilizedCrops;
-import net.createplant.agriculture.FertilizerProfile;
+import net.createplant.agriculture.FertilizerNutrients;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -16,11 +16,9 @@ import net.minecraft.world.item.context.UseOnContext;
 
 public final class FertilizerItem extends Item {
     private static final String KEY = "fertilizer." + CreatePlant.MOD_ID + ".";
-    private final FertilizerProfile profile;
 
-    public FertilizerItem(FertilizerProfile profile, Properties properties) {
+    public FertilizerItem(Properties properties) {
         super(properties);
-        this.profile = profile;
     }
 
     @Override public InteractionResult useOn(UseOnContext context) {
@@ -29,11 +27,13 @@ public final class FertilizerItem extends Item {
         var player = context.getPlayer();
         if (!FertilizedCrops.growable(world.getBlockState(center))) return InteractionResult.PASS;
         if (!(world instanceof ServerLevel level)) return InteractionResult.SUCCESS;
-        int radius = profile.radius;
+        var nutrients = FertilizerNutrients.of(this);
+        if (nutrients.isEmpty()) return InteractionResult.PASS;
+        int radius = nutrients.radius();
         boolean used = false;
         for (BlockPos pos : BlockPos.betweenClosed(center.offset(-radius, 0, -radius), center.offset(radius, 0, radius))) {
             if (player != null && !level.mayInteract(player, pos)) continue;
-            if (FertilizedCrops.apply(level, pos, profile)) {
+            if (FertilizedCrops.apply(level, pos, nutrients)) {
                 level.levelEvent(1505, pos, 6);
                 used = true;
             }
@@ -44,9 +44,12 @@ public final class FertilizerItem extends Item {
     }
 
     @Override public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flags) {
-        int size = profile.radius * 2 + 1;
+        var nutrients = FertilizerNutrients.of(this);
+        int size = nutrients.radius() * 2 + 1;
         tooltip.add(Component.translatable(KEY + "apply", size, size).withStyle(ChatFormatting.GRAY));
-        tooltip.add(Component.translatable(KEY + "growth", profile.bonusStages, profile.growthUses, profile.duration / 1200).withStyle(ChatFormatting.GRAY));
-        tooltip.add(Component.translatable(KEY + "harvest", profile.harvestChance, profile.minimumHarvest, profile.maximumHarvest).withStyle(ChatFormatting.GRAY));
+        tooltip.add((nutrients.mg() == 0
+            ? Component.translatable(KEY + "nutrients", nutrients.n(), nutrients.p(), nutrients.k())
+            : Component.translatable(KEY + "nutrients_mg", nutrients.n(), nutrients.p(), nutrients.k(), nutrients.mg()))
+            .withStyle(ChatFormatting.GRAY));
     }
 }

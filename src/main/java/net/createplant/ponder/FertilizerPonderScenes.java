@@ -45,6 +45,8 @@ public final class FertilizerPonderScenes {
         age(scene, util, 0);
         display(scene, new ItemStack(Items.WHEAT, 3));
         PonderText.caption(scene, DISPLAY, KEY + "harvest", 100);
+        display(scene, CEItems.NPK_FERTILIZER.toStack());
+        PonderText.caption(scene, DISPLAY, KEY + "synergy", 100);
         scene.markAsFinished();
     }
 

@@ -2,9 +2,10 @@ package net.createplant.safety;
 
 import java.util.HashSet;
 import net.createplant.agriculture.FertilizedCrops;
-import net.createplant.agriculture.FertilizerProfile;
+import net.createplant.agriculture.FertilizerNutrients;
 import net.createplant.block.FlareTipBlock;
 import net.createplant.item.SprayToolItem;
+import net.createplant.registry.CEItems;
 import net.createplant.registry.CEWorldFluids;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -47,14 +48,14 @@ public final class SprayEffects {
         var center = hit.getBlockPos();
         if (level.getBlockState(center).is(Blocks.FARMLAND)) center = center.above();
         if (!(level.getBlockState(center).getBlock() instanceof CropBlock)) return false;
-        var profile = FertilizerProfile.NPK;
-        int radius = profile.radius;
+        var nutrients = FertilizerNutrients.of(CEItems.NPK_FERTILIZER.get());
+        int radius = nutrients.radius();
         boolean applied = false;
         for (var pos : BlockPos.betweenClosed(center.offset(-radius, 0, -radius), center.offset(radius, 0, radius))) {
             if (!level.hasChunkAt(pos) || !FertilizedCrops.growable(level.getBlockState(pos))
                 || !level.mayInteract(player, pos) || !player.mayUseItemAt(pos, Direction.UP, held)
                 || !visible(level, player, start, pos)) continue;
-            if (FertilizedCrops.apply(level, pos, profile)) {
+            if (FertilizedCrops.apply(level, pos, nutrients, false)) {
                 level.levelEvent(1505, pos, 6);
                 applied = true;
             }

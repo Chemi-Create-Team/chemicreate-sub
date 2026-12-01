@@ -1,0 +1,11 @@
+{
+  "values": {
+    "create_refinery_n_reactors:ammonium_nitrate": {"n": 3},
+    "create_refinery_n_reactors:ammonium_sulfate": {"n": 2},
+    "create_refinery_n_reactors:urea": {"n": 4},
+    "create_refinery_n_reactors:phosphate_fertilizer": {"p": 3},
+    "create_refinery_n_reactors:potash": {"k": 3},
+    "create_refinery_n_reactors:magnesium_sulfate": {"mg": 2},
+    "create_refinery_n_reactors:npk_fertilizer": {"n": 2, "p": 2, "k": 2}
+  }
+}

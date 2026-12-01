@@ -6,7 +6,7 @@ import com.simibubi.create.content.kinetics.motor.CreativeMotorBlockEntity;
 import com.simibubi.create.foundation.utility.BlockHelper;
 import net.createplant.CreatePlant;
 import net.createplant.agriculture.FertilizedCrops;
-import net.createplant.agriculture.FertilizerProfile;
+import net.createplant.agriculture.FertilizerNutrients;
 import net.createplant.registry.CEItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -17,6 +17,7 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.UseOnContext;
@@ -38,6 +39,8 @@ public class FertilizerGameTests {
     private static final BlockPos CENTRE = new BlockPos(2, 2, 2);
     private static final String DATA_KEY = "createplant_fertilized_crops";
     private static final SavedData.Factory<FertilizedCrops> DATA = new SavedData.Factory<>(FertilizedCrops::new, FertilizedCrops::load);
+
+    private static FertilizerNutrients npk() { return FertilizerNutrients.of(CEItems.NPK_FERTILIZER.get()); }
 
     private static void field(GameTestHelper h) {
         for (int x = 0; x < 5; x++) for (int z = 0; z < 5; z++) {
@@ -90,9 +93,11 @@ public class FertilizerGameTests {
         field(h);
         var level = h.getLevel();
         var pos = h.absolutePos(CENTRE);
-        h.assertTrue(FertilizedCrops.apply(level, pos, FertilizerProfile.NPK), "A fresh seedling accepts NPK");
-        h.assertTrue(!FertilizedCrops.apply(level, pos, FertilizerProfile.NITRATE)
-            && h.getBlockState(CENTRE).getValue(CropBlock.AGE) == 1, "A second fertilizer gives no immediate growth");
+        h.assertTrue(FertilizedCrops.apply(level, pos, npk()), "A fresh seedling accepts NPK");
+        var magnesium = FertilizerNutrients.of(CEItems.MAGNESIUM_SULFATE.get());
+        h.assertTrue(FertilizedCrops.apply(level, pos, magnesium) && FertilizedCrops.apply(level, pos, magnesium)
+            && !FertilizedCrops.apply(level, pos, magnesium) && h.getBlockState(CENTRE).getValue(CropBlock.AGE) == 1,
+            "Magnesium stacks to its cap without growing the crop");
 
         var wheat = (CropBlock) Blocks.WHEAT;
         var random = RandomSource.create(15);
@@ -114,7 +119,7 @@ public class FertilizerGameTests {
         field(h);
         var level = h.getLevel();
         var pos = h.absolutePos(CENTRE);
-        h.assertTrue(FertilizedCrops.apply(level, pos, FertilizerProfile.NPK), "The crop receives NPK");
+        h.assertTrue(FertilizedCrops.apply(level, pos, npk()), "The crop receives NPK");
         BlockState mature = ((CropBlock) Blocks.WHEAT).getStateForAge(7);
         level.setBlockAndUpdate(pos, mature);
         h.assertTrue(level.destroyBlock(pos, true), "The crop breaks through the vanilla drop path");
@@ -133,8 +138,8 @@ public class FertilizerGameTests {
         var level = h.getLevel();
         var pos = h.absolutePos(CENTRE);
         var expired = pos.east();
-        h.assertTrue(FertilizedCrops.apply(level, pos, FertilizerProfile.NPK)
-            && FertilizedCrops.apply(level, expired, FertilizerProfile.NPK), "Both plots can be treated independently");
+        h.assertTrue(FertilizedCrops.apply(level, pos, npk())
+            && FertilizedCrops.apply(level, expired, npk()), "Both plots can be treated independently");
         var storage = level.getDataStorage();
         var snapshot = storage.get(DATA, DATA_KEY).save(new CompoundTag(), level.registryAccess());
         snapshot.getList("Crops", Tag.TAG_COMPOUND).stream().map(CompoundTag.class::cast)
@@ -150,6 +155,98 @@ public class FertilizerGameTests {
         h.assertTrue(collectWithHarvester(h, expired) == 1, "An expired treatment cannot add drops after being restored");
         level.setBlockAndUpdate(pos, mature);
         h.assertTrue(collectWithHarvester(h, pos) == 1, "The automated harvest spends the treatment");
+        h.succeed();
+    }
+
+    @GameTest(template = "test_reactor")
+    public static void ureaAloneSpeedsGrowthButGivesNoBonusDrops(GameTestHelper h) {
+        field(h);
+        var level = h.getLevel();
+        var pos = h.absolutePos(CENTRE);
+        h.assertTrue(FertilizedCrops.apply(level, pos, FertilizerNutrients.of(CEItems.UREA.get()))
+            && h.getBlockState(CENTRE).getValue(CropBlock.AGE) == 1, "Nitrogen advances the crop at once");
+        var wheat = (CropBlock) Blocks.WHEAT;
+        var random = RandomSource.create(15);
+        for (int i = 0; i < 160 && wheat.getAge(level.getBlockState(pos)) == 1; i++) level.getBlockState(pos).randomTick(level, pos, random);
+        h.assertTrue(wheat.getAge(level.getBlockState(pos)) == 3, "A natural growth step adds one nitrogen stage");
+        level.setBlockAndUpdate(pos, wheat.getStateForAge(7));
+        level.destroyBlock(pos, true);
+        h.assertTrue(wheatDrops(h, pos) == 1, "Urea alone gives no bonus produce, found " + wheatDrops(h, pos));
+        h.succeed();
+    }
+
+    @GameTest(template = "test_reactor")
+    public static void phosphateAloneRaisesTheBonusChanceWithoutSpeedingGrowth(GameTestHelper h) {
+        field(h);
+        var level = h.getLevel();
+        var pos = h.absolutePos(CENTRE);
+        var phosphate = FertilizerNutrients.of(CEItems.PHOSPHATE_FERTILIZER.get());
+        h.assertTrue(FertilizedCrops.apply(level, pos, phosphate) && h.getBlockState(CENTRE).getValue(CropBlock.AGE) == 0,
+            "Phosphate does not advance the crop");
+        var wheat = (CropBlock) Blocks.WHEAT;
+        var random = RandomSource.create(15);
+        for (int i = 0; i < 160 && wheat.getAge(level.getBlockState(pos)) == 0; i++) level.getBlockState(pos).randomTick(level, pos, random);
+        h.assertTrue(wheat.getAge(level.getBlockState(pos)) == 1, "A natural growth step stays at the vanilla one stage");
+        h.assertTrue(phosphate.growthStages() == 0 && phosphate.harvestChance() == 75 && phosphate.maximumHarvest() == 1,
+            "Phosphate gives a 75% chance of one bonus item");
+        h.succeed();
+    }
+
+    @GameTest(template = "test_reactor")
+    public static void potashAloneRaisesTheBonusAmount(GameTestHelper h) {
+        var potash = FertilizerNutrients.of(CEItems.POTASH.get());
+        var phosphate = FertilizerNutrients.of(CEItems.PHOSPHATE_FERTILIZER.get());
+        var random = RandomSource.create(3);
+        int most = 0, potashFound = 0;
+        for (int i = 0; i < 200; i++) {
+            most = Math.max(most, potash.rollHarvest(random));
+            potashFound += potash.rollHarvest(random);
+            h.assertTrue(phosphate.rollHarvest(random) <= 1, "Phosphate never gives more than one");
+        }
+        h.assertTrue(potash.growthStages() == 0 && potash.maximumHarvest() > phosphate.maximumHarvest() && most == 3 && potashFound > 0,
+            "Potash alone gives a larger bonus amount and no growth");
+        h.succeed();
+    }
+
+    @GameTest(template = "test_reactor")
+    public static void npkSynergyReachesTheOldProfileAndMagnesiumExtendsIt(GameTestHelper h) {
+        var npk = npk();
+        h.assertTrue(npk.balanced() && npk.growthStages() == 2 && npk.growthUses(npk.n()) == 4 && npk.harvestChance() == 100
+            && npk.minimumHarvest() == 2 && npk.maximumHarvest() == 3 && npk.duration() >= 48_000, "NPK keeps the former profile");
+        var split = FertilizerNutrients.NONE;
+        for (var item : new Item[] {CEItems.UREA.get(), CEItems.PHOSPHATE_FERTILIZER.get(), CEItems.POTASH.get()})
+            split = split.plus(FertilizerNutrients.of(item));
+        h.assertTrue(split.balanced() && split.growthStages() == 2 && split.maximumHarvest() >= 3, "Single fertilizers combine the same way");
+        h.assertTrue(npk.plus(FertilizerNutrients.of(CEItems.MAGNESIUM_SULFATE.get())).duration() > npk.duration(), "Magnesium lengthens the effect");
+        h.succeed();
+    }
+
+    @GameTest(template = "test_reactor")
+    public static void nutrientDataMapIsReadFromTheDatapack(GameTestHelper h) {
+        h.assertTrue(CEItems.UREA.get().builtInRegistryHolder().getData(FertilizerNutrients.TYPE).equals(new FertilizerNutrients(4, 0, 0, 0, 1))
+            && FertilizerNutrients.of(CEItems.POTASH.get()).k() == 3 && FertilizerNutrients.of(CEItems.MAGNESIUM_SULFATE.get()).mg() == 2
+            && FertilizerNutrients.of(Items.BONE_MEAL).isEmpty(), "The bundled data map gives each item its nutrients");
+        h.succeed();
+    }
+
+    @GameTest(template = "test_reactor")
+    public static void treatmentsSavedBeforeNutrientsStillLoad(GameTestHelper h) {
+        var level = h.getLevel();
+        var old = new CompoundTag();
+        var rows = new net.minecraft.nbt.ListTag();
+        for (var name : new String[] {"npk", "unknown"}) {
+            var row = new CompoundTag();
+            row.putLong("Pos", name.length());
+            row.putString("Crop", "minecraft:wheat");
+            row.putString("Fertilizer", name);
+            row.putLong("Expires", 1_000_000);
+            row.putInt("Uses", 3);
+            rows.add(row);
+        }
+        old.put("Crops", rows);
+        var saved = FertilizedCrops.load(old, level.registryAccess()).save(new CompoundTag(), level.registryAccess()).getList("Crops", Tag.TAG_COMPOUND);
+        h.assertTrue(saved.size() == 1 && saved.getCompound(0).getInt("N") == 2 && saved.getCompound(0).getInt("K") == 2
+            && saved.getCompound(0).getInt("Uses") == 3, "The old NPK row becomes N2 P2 K2 and the unknown row is dropped");
         h.succeed();
     }
 
