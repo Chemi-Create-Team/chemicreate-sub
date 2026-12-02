@@ -244,6 +244,8 @@ public class ReactionTowerBlockEntity extends PlantFluidTankBlockEntity {
         for (var tank : tanks) if (!tank.isEmpty()) return true;
         return false;
     }
+    /** Called on the owner: its fluids live in the bottom centre, so the tower must not be rebuilt round a new controller while it holds any. */
+    public boolean blocksControllerMove() { return holdsFluid(); }
     private static ItemStack trayStack() { return new ItemStack(CEReactor.TRAY.get()); }
 
     /** Drops this block's tray and what lies on it and releases the gas the owner held. */

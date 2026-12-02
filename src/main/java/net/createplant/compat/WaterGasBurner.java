@@ -79,7 +79,7 @@ public final class WaterGasBurner {
             int accepted = (int)Math.min(stack.getAmount(),(long)(CHARGE-held)*stack.getAmount()/dry);
             int consumed=fuelVolume(MixtureHelper.portion(stack,accepted));
             if (consumed<=0) return 0;
-            boolean complete = held + consumed == CHARGE;
+            boolean complete = held + consumed >= CHARGE;
 
             // Route each full charge through the same fuel rules and burn time as a right-clicked bucket.
             var fuel = new ItemStack(CEProcessFluids.WATER_GAS.get().getBucket());

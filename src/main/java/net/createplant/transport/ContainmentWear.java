@@ -121,7 +121,7 @@ public final class ContainmentWear extends BlockEntityBehaviour {
             var cell = getPos().relative(Direction.fromAxisAndDirection(axis, Direction.AxisDirection.POSITIVE), along)
                 .relative(Direction.fromAxisAndDirection(across, Direction.AxisDirection.POSITIVE), a)
                 .relative(Direction.fromAxisAndDirection(depth, Direction.AxisDirection.POSITIVE), b);
-            if (level.getBlockEntity(cell) instanceof IMultiBlockEntityContainer part && getPos().equals(part.getController())) cells.add(cell);
+            if (level.hasChunkAt(cell) && level.getBlockEntity(cell) instanceof IMultiBlockEntityContainer part && getPos().equals(part.getController())) cells.add(cell);
         }
         return cells;
     }

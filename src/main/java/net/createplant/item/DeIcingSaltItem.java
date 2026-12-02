@@ -20,10 +20,12 @@ public class DeIcingSaltItem extends Item {
         BlockState melted = state.is(Blocks.ICE) || state.is(Blocks.FROSTED_ICE) ? (level.dimensionType().ultraWarm() ? Blocks.AIR : Blocks.WATER).defaultBlockState()
             : state.is(BlockTags.SNOW) ? Blocks.AIR.defaultBlockState() : null;
         if (melted == null) return InteractionResult.PASS;
+        var player = context.getPlayer();
+        if (player != null && (!level.mayInteract(player, pos) || !player.mayUseItemAt(pos, context.getClickedFace(), context.getItemInHand()))) return InteractionResult.FAIL;
         if (!level.isClientSide) {
             level.setBlockAndUpdate(pos, melted);
             level.playSound(null, pos, SoundEvents.SNOW_BREAK, SoundSource.BLOCKS, 1, 1.2f);
-            if (context.getPlayer() == null || !context.getPlayer().getAbilities().instabuild) context.getItemInHand().shrink(1);
+            if (player == null || !player.getAbilities().instabuild) context.getItemInHand().shrink(1);
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
     }

@@ -26,6 +26,7 @@ public class JacketedPipeItem extends BlockItem {
         if (!AllBlocks.FLUID_PIPE.has(pipe) && !AllBlocks.GLASS_FLUID_PIPE.has(pipe)) return InteractionResult.PASS;
         Direction.Axis axis = axis(pipe, context.getHorizontalDirection().getAxis());
         var player = context.getPlayer();
+        if (player != null && (!level.mayInteract(player, pos) || !player.mayUseItemAt(pos, context.getClickedFace(), stack))) return InteractionResult.FAIL;
         if (axis == null) {
             if (player != null && !level.isClientSide) player.displayClientMessage(Component.translatable("message.create_refinery_n_reactors.jacketed_pipe.straight"), true);
             return InteractionResult.FAIL;

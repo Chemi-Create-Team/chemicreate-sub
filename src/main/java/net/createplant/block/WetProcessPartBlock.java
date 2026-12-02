@@ -29,7 +29,7 @@ public final class WetProcessPartBlock extends Block implements IBE<WetProcessPa
     @Override public BlockState rotate(BlockState state, Rotation rotation) { return state.setValue(FACING, rotation.rotate(state.getValue(FACING))); }
     @Override public BlockState mirror(BlockState state, Mirror mirror) { return rotate(state, mirror.getRotation(state.getValue(FACING))); }
     @Override protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState next, boolean moving) {
-        if (state != next && level.getBlockEntity(pos) instanceof WetProcessPartBlockEntity part) part.invalidateOwner();
+        if (!state.is(next.getBlock()) && level.getBlockEntity(pos) instanceof WetProcessPartBlockEntity part) part.invalidateOwner();
         super.onRemove(state, level, pos, next, moving);
     }
     @Override protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, BlockPos neighbour, boolean moving) {

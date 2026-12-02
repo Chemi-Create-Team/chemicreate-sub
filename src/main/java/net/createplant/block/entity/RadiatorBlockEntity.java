@@ -428,7 +428,7 @@ public class RadiatorBlockEntity extends KineticBlockEntity {
             @Override public int fill(FluidStack s,FluidAction a) {
                 if (!isFluidValid(0,s)) return 0;
                 if (inlet) return root.leader().input.fill(s,a);
-                int amount=Math.min(root.sumpCapacity()-root.leader().sprayWater,s.getAmount());
+                int amount=Math.max(0,Math.min(root.sumpCapacity()-root.leader().sprayWater,s.getAmount()));
                 if (amount>0 && a.execute()) { root.leader().sprayWater+=amount; root.leader().setChanged(); }
                 return amount;
             }

@@ -36,7 +36,7 @@ public final class WetProcessDriveBlock extends KineticBlock implements IBE<WetP
     @Override public BlockState rotate(BlockState state, Rotation rotation) { return state.setValue(FACING, rotation.rotate(state.getValue(FACING))); }
     @Override public BlockState mirror(BlockState state, Mirror mirror) { return rotate(state, mirror.getRotation(state.getValue(FACING))); }
     @Override public void onRemove(BlockState state, Level level, BlockPos pos, BlockState next, boolean moving) {
-        if (state != next && level.getBlockEntity(pos) instanceof WetProcessBlockEntity be) be.release();
+        if (!state.is(next.getBlock()) && level.getBlockEntity(pos) instanceof WetProcessBlockEntity be) be.release();
         super.onRemove(state, level, pos, next, moving);
     }
 }

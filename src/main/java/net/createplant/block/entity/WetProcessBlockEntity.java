@@ -183,7 +183,7 @@ public final class WetProcessBlockEntity extends KineticBlockEntity {
             for (var recipe : recipes()) if (inputs(recipe.value())) { cached = recipe;break; }
             contentsChanged = false;
         }
-        if (cached == null || !inputs(cached.value())) { progress = 0;boosted = false;batch = "";status = "feed";ProductionMonitor.limitedBy(this, "feed");return; }
+        if (cached == null || !inputs(cached.value())) { progress = 0;status = "feed";ProductionMonitor.limitedBy(this, "feed");return; }
         var recipe = cached.value();
         var fluid = result(recipe);var mud = mud(recipe);var heavy = heavy(recipe);
         double batches = ProductionMonitor.batchRate(1, 1, recipe.getProcessingDuration(), 2);

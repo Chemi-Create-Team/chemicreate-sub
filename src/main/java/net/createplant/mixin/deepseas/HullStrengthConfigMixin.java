@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  */
 @Mixin(value = HullStrengthConfig.class, remap = false)
 public class HullStrengthConfigMixin {
-    @Inject(method = "buildStaticDefaults", at = @At("TAIL"))
+    @Inject(method = "buildStaticDefaults", at = @At("TAIL"), require = 0)
     private static void createPlant$metalHulls(Map<String, HullStrengthConfig.HullProperty> defaults, CallbackInfo ci) {
         SubmarineHulls.HULLS.forEach((block, hull) -> defaults.putIfAbsent(block, new HullStrengthConfig.HullProperty(hull.maxWaterDepth(), hull.implosionChance())));
     }

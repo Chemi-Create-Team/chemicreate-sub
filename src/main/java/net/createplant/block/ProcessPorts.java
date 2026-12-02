@@ -62,7 +62,9 @@ public final class ProcessPorts {
             if (face == Direction.UP && tower.hasServiceHatch()) return Kind.HATCH;
             if (fluid(be, face) == null) return null;
             if (face == Direction.DOWN) return Kind.DRAIN;
-            return tower.owner().getBlockPos().getY() == pos.getY() ? Kind.INLET : Kind.OUTLET;
+            var owner = tower.owner();
+            if (owner == null) return null;
+            return owner.getBlockPos().getY() == pos.getY() ? Kind.INLET : Kind.OUTLET;
         }
         if (be instanceof LiddedVesselBlockEntity vessel) {
             var owner = vessel.getControllerBE();

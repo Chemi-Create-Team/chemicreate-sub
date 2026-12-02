@@ -36,6 +36,13 @@ public class GradeConnectivityMixin {
             }
             return;
         }
+        if(be.getLevel()!=null && be instanceof net.createplant.block.entity.ReactionTowerBlockEntity tower){
+            for(int y=0;y<net.createplant.block.entity.ReactionTowerBlockEntity.MAX_LAYERS;y++)for(int x=0;x<width;x++)for(int z=0;z<width;z++){
+                var at=be.getBlockPos().offset(x,y,z);if(!be.getLevel().hasChunkAt(at))continue;
+                if(be.getLevel().getBlockEntity(at) instanceof net.createplant.block.entity.ReactionTowerBlockEntity part && part.getControllerBE()!=null && part.getControllerBE()!=tower && part.owner() instanceof net.createplant.block.entity.ReactionTowerBlockEntity owner && owner.blocksControllerMove()){cir.setReturnValue(0);return;}
+            }
+            return;
+        }
         if (!(be instanceof net.createplant.block.entity.LiddedVesselBlockEntity vessel) || be.getLevel()==null) return;
         for (int y=0;y<net.createplant.block.ReactorStructure.MAX_SECTIONS;y++) for (int x=0;x<width;x++) for (int z=0;z<width;z++)
             if (be.getLevel().hasChunkAt(be.getBlockPos().offset(x,y,z)) && be.getLevel().getBlockEntity(be.getBlockPos().offset(x,y,z)) instanceof net.createplant.block.entity.LiddedVesselBlockEntity part) {

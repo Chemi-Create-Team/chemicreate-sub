@@ -60,24 +60,31 @@ public class BatteryTerminalBlockEntity extends SmartBlockEntity implements IHav
 
     /** Whether the bank is in the circuit this tick: a whole box, a full electrolyte and not paused for a full charge. */
     public boolean ready(long gameTime) {
-        return casings > 0 && tank.getCapacity() > 0 && tank.getFluidAmount() >= tank.getCapacity() && gameTime >= pausedUntil;
+        return casings > 0 && structure.equals("ok") && tank.getCapacity() > 0 && tank.getFluidAmount() >= tank.getCapacity() && gameTime >= pausedUntil;
     }
 
     @Override public void tick() {
         super.tick();
         if (level == null || level.isClientSide) return;
-        if (level.getGameTime() % REVALIDATE_TICKS == (worldPosition.hashCode() & 0x7fffffff) % REVALIDATE_TICKS || casings == 0 && level.getGameTime() % 5 == 0) revalidate();
+        if (level.getGameTime() % REVALIDATE_TICKS == (worldPosition.hashCode() & 0x7fffffff) % REVALIDATE_TICKS || !structure.equals("ok") && level.getGameTime() % 5 == 0) revalidate();
         if (level.getGameTime() - lastSupplied > 2) status = "unwired";
     }
 
     // ponytail: the box is searched every two seconds, up to 4096 casings; upgrade to searching only on neighbour changes if banks get numerous.
     private void revalidate() {
         int result = BatteryStructure.find(level, worldPosition, chemistry);
-        int found = Math.max(result, 0);
         String reason = result > 0 ? "ok" : BatteryStructure.reason(result);
         if (result == BatteryStructure.UNLOADED) return;
-        if (found == casings && reason.equals(structure)) return;
-        casings = found;
+        if (result <= 0) {
+            // A broken box only takes the bank out of the circuit; its electrolyte and charge wait for the repair.
+            if (reason.equals(structure)) return;
+            structure = reason;
+            setChanged();
+            sendData();
+            return;
+        }
+        if (result == casings && reason.equals(structure)) return;
+        casings = result;
         structure = reason;
         tank.setCapacity(casings * BatteryChemistry.ELECTROLYTE_PER_CASING);
         if (tank.getFluidAmount() > tank.getCapacity()) tank.setFluid(tank.getFluid().copyWithAmount(tank.getCapacity()));
@@ -101,7 +108,7 @@ public class BatteryTerminalBlockEntity extends SmartBlockEntity implements IHav
             if (charge >= capacityJoules()) pausedUntil = gameTime + FULL_PAUSE;
         } else {
             amps = 0;
-            status = sourced ? "idle" : casings == 0 ? "structure" : tank.getFluidAmount() < tank.getCapacity() ? "electrolyte" : gameTime < pausedUntil ? "full" : "idle";
+            status = sourced ? "idle" : casings == 0 || !structure.equals("ok") ? "structure" : tank.getFluidAmount() < tank.getCapacity() ? "electrolyte" : gameTime < pausedUntil ? "full" : "idle";
         }
         setChanged();
         if (!status.equals(before) || gameTime % 20 == 0) sendData();

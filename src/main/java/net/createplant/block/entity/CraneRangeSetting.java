@@ -5,7 +5,6 @@ import com.simibubi.create.foundation.blockEntity.behaviour.BehaviourType;
 import com.simibubi.create.foundation.blockEntity.behaviour.CenteredSideValueBoxTransform;
 import com.simibubi.create.foundation.blockEntity.behaviour.scrollValue.ScrollValueBehaviour;
 import java.util.function.BiPredicate;
-import net.createplant.block.CraneStructure;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -35,6 +34,6 @@ public final class CraneRangeSetting extends ScrollValueBehaviour {
     @Override public boolean testHit(Vec3 hit) { return true; }
     @Override public void write(CompoundTag tag, HolderLookup.Provider lookup, boolean packet) { tag.putInt(key, value); }
     @Override public void read(CompoundTag tag, HolderLookup.Provider lookup, boolean packet) {
-        if (tag.contains(key)) value = Math.clamp(tag.getInt(key), minimum, CraneStructure.MAX_LENGTH);
+        if (tag.contains(key)) value = Math.clamp(tag.getInt(key), minimum, max);
     }
 }
