@@ -327,8 +327,8 @@ DISH_TEXTURE = NS + 'block/instrument/valve_dish'
 
 # chute_smart's gold top band, light to dark (no red, no brown border).
 CHUTE_GOLD = ((255, 235, 140), (251, 220, 125), (247, 203, 108), (238, 193, 104), (228, 183, 99), (215, 170, 94), (206, 160, 90), (191, 142, 85))
-# Gold tone of each of the case profile's 12 segments, bottom to top: darker under the case, lit on top, the flange rim between.
-DISH_TONES = (5, 5, 4, 3, 6, 2, 1, 2, 1, 0, 1, 2)
+# Gold tone of the case's three bands, bottom to top: darker underneath, the flange sides, lit on top.
+DISH_TONES = (5, 3, 1)
 
 
 def dish_texture():
@@ -369,7 +369,7 @@ def dish_obj(rotate):
                 quad(corners, [(i / sides, v0), ((i + 1) / sides, v0), ((i + 1) / sides, v1), (i / sides, v1)],
                      ((y1 - y0) * math.cos(tm), r0 - r1, (y1 - y0) * math.sin(tm)))
 
-    lathe(8, 8, [(0, 22), (3.6, 22), (5.6, 22.5), (6.9, 23.3), (7.4, 24), (8, 24), (8, 25), (7.4, 25), (6.9, 25.7), (5.6, 26.5), (3.6, 27.1), (2, 27.4), (0, 27.5)], 8)
+    lathe(8, 8, [(0, 22), (8, 24), (8, 25), (0, 27.5)], 8)  # 8 sloped faces underneath, the 8 flange sides, 8 sloped faces on top
     for k in range(8):  # one bolt in each corner of the flange, where its rim is widest
         t = math.tau * (k + .5) / 8
         lathe(8 + 7.6 * math.cos(t), 8 + 7.6 * math.sin(t), [(0, 25), (.3, 25), (.3, 25.5), (0, 25.5)], 6)
