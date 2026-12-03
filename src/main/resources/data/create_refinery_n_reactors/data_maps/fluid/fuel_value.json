@@ -2,6 +2,8 @@
   "values": {
     "#c:diesel": {"joules_per_mb": 34000},
     "#c:gasoline": {"joules_per_mb": 32000},
+    "create_refinery_n_reactors:synthetic_gasoline": {"joules_per_mb": 32000},
+    "create_refinery_n_reactors:leaded_gasoline": {"joules_per_mb": 41600},
     "create_refinery_n_reactors:heavy_oil": {"joules_per_mb": 38000},
     "#c:biodiesel": {"joules_per_mb": 33000},
     "#c:ethanol": {"joules_per_mb": 21000},

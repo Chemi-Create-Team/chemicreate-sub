@@ -64,6 +64,13 @@ public final class CEProcessFluids {
     public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> LIQUID_FERTILIZER = stream("liquid_fertilizer", 0xFF8EA660);
     public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> CROP_PROTECTANT = stream("crop_protectant", 0xFF927B9E);
     public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> DILUTED_PESTICIDE = stream("diluted_pesticide", 0xFFB7A6BF);
+    public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> SYNTHETIC_GASOLINE = stream("synthetic_gasoline", 0xFFF2D58A);
+    public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> LEADED_GASOLINE = stream("leaded_gasoline", 0xFFF0A59A);
+    public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> ETHYL_CHLORIDE = stream("ethyl_chloride", 0xAAE6EEF0);
+    public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> TETRAETHYL_LEAD = stream("tetraethyl_lead", 0xFFE8DE8A, 1650);
+    public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> MOLTEN_SALT = stream("molten_salt", 0xFFF4E6C8, 1550);
+    public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> MOLTEN_SODIUM = stream("molten_sodium", 0xFFC9CED6, 930);
+    public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> LEAD_EXHAUST = stream("lead_exhaust", 0xCC7A7D80);
     private CEProcessFluids() { }
     public static void register(IEventBus bus) { TYPES.register(bus); FLUIDS.register(bus); }
     private static DeferredHolder<Fluid, BaseFlowingFluid.Source> stream(String name) {

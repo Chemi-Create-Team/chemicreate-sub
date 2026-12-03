@@ -102,16 +102,16 @@ public final class SyntheticFuelsGameTests {
                 "The iron ratio runs cobalt FT only as far as its hydrogen goes: " + ft.status() + " " + ft.tank(0).getAmount() + " CO left");
             fill(h, ftPort, compressedH2.copyWithAmount(250));
             ft.process(110);
-            var crude = drain(h, ftPort, CEProcessFluids.SYNTHETIC_CRUDE_OIL.get(), 750);
-            var offgas = drain(h, ftPort, CEProcessFluids.FT_OFFGAS.get(), 125);
+            drain(h, ftPort, CEProcessFluids.MOLTEN_PARAFFIN.get(), 375);
+            drain(h, ftPort, Fluids.WATER, 150);
 
-            var products = cuts(h, new BlockPos(24, 3, 5), crude.copyWithAmount(500), "distill_synthetic_crude");
+            var products = cuts(h, new BlockPos(24, 3, 5), stack(CEProcessFluids.SYNTHETIC_CRUDE_OIL.get(), 500), "distill_synthetic_crude");
             h.assertTrue(products.get(0).is(CEProcessFluids.FT_OFFGAS.get()) && products.get(1).is(CEProcessFluids.SYNTHETIC_NAPHTHA.get())
                 && products.get(2).is(CEProcessFluids.LOW_SULFUR_DIESEL.get()) && products.get(3).is(CEProcessFluids.MOLTEN_PARAFFIN.get()),
                 "Four native column ports expose light gas, naphtha, diesel and wax in order");
-            var olefins = cuts(h, new BlockPos(27, 3, 5), offgas.copyWithAmount(offgas.getAmount() + products.getFirst().getAmount()), "separate_ft_offgas");
-            h.assertTrue(olefins.getFirst().is(CEPetroFluids.ETHYLENE.get()) && olefins.getFirst().getAmount() >= 150,
-                "The two off-gas sources reach the existing ethylene stream");
+            var olefins = cuts(h, new BlockPos(27, 3, 5), stack(CEProcessFluids.FT_OFFGAS.get(), 200), "separate_ft_offgas");
+            h.assertTrue(olefins.getFirst().is(CEPetroFluids.ETHYLENE.get()) && olefins.getFirst().getAmount() >= 75,
+                "The crude distillation off-gas reaches the existing ethylene stream");
 
             var reformAt = new BlockPos(26, 3, 11);
             var reformer = tower(h, reformAt, CEItems.ZSM5_CATALYST_CORE.toStack());
@@ -163,16 +163,63 @@ public final class SyntheticFuelsGameTests {
         h.assertTrue(ft.tank(0).getAmount() < 250 && ft.tank(0).getAmount() > 0, "Iron FT converts its feed over the cycle: " + ft.tank(0).getAmount());
         ft.process(1);
         drain(h, ftPort, CEProcessFluids.SYNTHETIC_CRUDE_OIL.get(), 500);
-        drain(h, ftPort, CEProcessFluids.FT_OFFGAS.get(), 125);
+        drain(h, ftPort, Fluids.WATER, 125);
 
         var mtg = tower(h, new BlockPos(15, 3, 5), CEItems.ZSM5_CATALYST_CORE.toStack());
         ReactionTowerGameTests.heat(mtg);
         var mtgPort = ReactionTowerGameTests.port(mtg);
-        fill(h, mtgPort, stack(CEProcessFluids.METHANOL.get(), 250));
+        fill(h, mtgPort, net.createplant.thermal.FluidState.with(stack(CEProcessFluids.METHANOL.get(), 250), 13, net.createplant.thermal.FluidState.NORMAL_PRESSURE));
         mtg.process(120);
-        drain(h, mtgPort, CEProcessFluids.BTX.get(), 100);
-        drain(h, mtgPort, Fluids.WATER, 150);
+        drain(h, mtgPort, CEProcessFluids.SYNTHETIC_GASOLINE.get(), 110);
+        drain(h, mtgPort, Fluids.WATER, 140);
         h.succeed();
+    }
+
+    @GameTest(template = "test_reactor")
+    public static void waxHydrocrackingSplitsByTemperature(GameTestHelper h) {
+        var wax = net.createplant.thermal.FluidState.with(stack(CEProcessFluids.MOLTEN_PARAFFIN.get(), 150), 13, net.createplant.thermal.FluidState.NORMAL_PRESSURE);
+        var hot = net.createplant.thermal.FluidState.with(wax, 14, net.createplant.thermal.FluidState.NORMAL_PRESSURE);
+        var hydrogen = stack(CEFluids.HYDROGEN_GAS.get(), 100);
+        h.assertTrue(accepts("hydrocrack_ft_wax", wax, hydrogen) && !accepts("overcrack_ft_wax", wax, hydrogen), "Wax at level 13 hydrocracks");
+        h.assertTrue(accepts("overcrack_ft_wax", hot, hydrogen) && !accepts("hydrocrack_ft_wax", hot, hydrogen), "Wax at level 14 overcracks");
+        h.succeed();
+    }
+
+    @GameTest(template = "test_reactor")
+    public static void hotMethanolMakesGasolineAndAmbientMethanolStillReforms(GameTestHelper h) {
+        var methanol = stack(CEProcessFluids.METHANOL.get(), 250);
+        var hot = net.createplant.thermal.FluidState.with(methanol, 13, net.createplant.thermal.FluidState.NORMAL_PRESSURE);
+        h.assertTrue(accepts("methanol_to_gasoline", hot) && !accepts("methanol_to_gasoline", methanol), "Methanol at level 13 makes gasoline");
+        h.assertTrue(accepts("reform_methanol", methanol), "Ambient methanol still reforms");
+        h.succeed();
+    }
+
+    @GameTest(template = "test_reactor")
+    public static void moltenSaltIsADownsCell(GameTestHelper h) {
+        var recipe = net.createplant.chemistry.ElectrolysisProcess.of(stack(CEProcessFluids.MOLTEN_SALT.get(), 1000));
+        h.assertTrue(recipe != null && recipe.cathode() == CEProcessFluids.MOLTEN_SODIUM.get() && recipe.anode() == CEChlorAlkali.CHLORINE.get(),
+            "Molten salt electrolyses to molten sodium and chlorine");
+        h.succeed();
+    }
+
+    @GameTest(template = "test_reactor")
+    public static void tetraethylLeadRecipesExist(GameTestHelper h) {
+        var manager = h.getLevel().getRecipeManager();
+        h.assertTrue(manager.byKey(CreatePlant.location("mixing/leaded_gasoline")).isPresent(), "Leaded gasoline mixes in a basin");
+        var tel = (com.simibubi.create.content.processing.recipe.ProcessingRecipe<?, ?>) manager.byKey(CreatePlant.location("pressure_reaction/tetraethyl_lead")).orElseThrow().value();
+        int lead = 0, salt = 0;
+        for (var out : tel.getRollableResults()) {
+            if (out.getStack().is(net.createplant.registry.CEMetals.LEAD_INGOT.get())) lead += out.getStack().getCount();
+            if (out.getStack().is(CEChlorAlkali.SALT.get())) salt += out.getStack().getCount();
+        }
+        h.assertTrue(lead == 3 && salt == 4, "Tetraethyl lead returns 3 lead ingots and 4 salt: " + lead + " " + salt);
+        h.succeed();
+    }
+
+    private static boolean accepts(String id, FluidStack... inputs) {
+        var recipe = net.createplant.chemistry.ProcessRecipe.all().stream().filter(r -> r.id().equals(id)).findFirst().orElseThrow();
+        for (int i = 0; i < inputs.length; i++) if (!recipe.accepts(i, inputs[i])) return false;
+        return true;
     }
 
     private static java.util.List<FluidStack> cuts(GameTestHelper h, BlockPos pos, FluidStack feed, String id) {

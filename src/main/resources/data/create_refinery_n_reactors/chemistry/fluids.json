@@ -762,5 +762,33 @@
   "molten_stainless_steel": {
     "formula": "Fe + Cr + Ni",
     "hazards": ["HIGH_VISCOSITY"]
+  },
+  "synthetic_gasoline": {
+    "formula": "C₅H₁₂–C₁₂H₂₆",
+    "hazards": ["FLAMMABLE"]
+  },
+  "leaded_gasoline": {
+    "formula": "C₅H₁₂–C₁₂H₂₆ + Pb(C₂H₅)₄",
+    "hazards": ["FLAMMABLE", "TOXIC"]
+  },
+  "ethyl_chloride": {
+    "formula": "C₂H₅Cl",
+    "hazards": ["FLAMMABLE"]
+  },
+  "tetraethyl_lead": {
+    "formula": "Pb(C₂H₅)₄",
+    "hazards": ["TOXIC"]
+  },
+  "molten_salt": {
+    "formula": "NaCl",
+    "hazards": []
+  },
+  "molten_sodium": {
+    "formula": "Na",
+    "hazards": []
+  },
+  "lead_exhaust": {
+    "formula": "CO₂ + H₂O + Pb",
+    "hazards": ["TOXIC"]
   }
 }

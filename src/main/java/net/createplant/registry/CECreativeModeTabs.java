@@ -92,7 +92,7 @@ public class CECreativeModeTabs {
             "sodium_bicarbonate", "sodium_carbonate", "lithium_carbonate", "lead_sinter", "urea", "potash", "potassium_mineral_powder", "phosphate_mineral_powder", "magnesium_mineral_powder", "calcium_mineral_powder", "magnesium_sulfate", "phosphate_fertilizer", "npk_fertilizer",
             "pvc_resin", "cement_clinker", "ground_clinker", "cement_powder", "water_treatment_flocculant", "treatment_sludge", "charred_wood"),
         List.of("carbon_powder", "unprocessed_steel", "pig_iron", "heated_unfinished_steel", "steel_slag", "steel_ingot", "steel_block",
-            "ferrochrome", "aluminum_ingot", "lead_ingot", "nickel_ingot", "titanium_ingot", "zirconium_ingot", "chromium_ingot", "molybdenum_ingot",
+            "ferrochrome", "aluminum_ingot", "lead_ingot", "sodium_lead_alloy", "nickel_ingot", "titanium_ingot", "zirconium_ingot", "chromium_ingot", "molybdenum_ingot",
             "stainless_steel_ingot", "aluminum_sheet", "nickel_sheet", "titanium_sheet", "stainless_steel_sheet", "iron_pipe",
             "unfired_ceramic_pipe", "zircaloy_cladding_tube"),
         List.of("polyethylene", "polypropylene", "synthetic_rubber", "industrial_resin", "plastic_sheet", "rubber_gasket", "flame_retardant_pellet",

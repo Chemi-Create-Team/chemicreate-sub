@@ -53,7 +53,8 @@ public final class ToxicGas {
         Map.entry("enriched_uranium_hexafluoride", new Gas(1, true, 0xE8E8D0)), Map.entry("depleted_uranium_hexafluoride", new Gas(1, true, 0xE8E8D0)),
         Map.entry("compact_enriched_uranium_hexafluoride", new Gas(1, true, 0xE8E8D0)),
         // Carbon dioxide is heavier than air and harmful only in a high concentration, so it is the weakest, unseen cloud on the floor.
-        Map.entry("carbon_dioxide", new Gas(0, true, null)),
+        Map.entry("carbon_dioxide", new Gas(0, true, null)), Map.entry("ethyl_chloride", new Gas(0, true, null)),
+        Map.entry("lead_exhaust", new Gas(1, true, 0x6E6E6E)),
         Map.entry("fluorine", new Gas(2, true, 0xE8DC50)));
     /** Gases that only burn: where their unseen clouds settle. */
     private static final Map<String, Boolean> FUEL_FLOOR = Map.ofEntries(

@@ -36,11 +36,16 @@ public final class CorrosiveContact {
         boolean acid = harmful(state);
         var type = FluidHazards.of(new FluidStack(state.getType(), 1));
         boolean hot = type.heat() == net.createplant.thermal.Grade.Heat.VERY_HOT && !type.gas();
-        if (!acid && !hot) return;
+        boolean lead = LeadPoisoning.lead(new FluidStack(state.getType(), 1));
+        if (!acid && !hot && !lead) return;
         var box = living.getBoundingBox();
         if (box.maxX <= pos.getX() || box.minX >= pos.getX() + 1
             || box.maxZ <= pos.getZ() || box.minZ >= pos.getZ() + 1
             || box.maxY <= pos.getY() || box.minY >= pos.getY() + state.getHeight(level, pos)) return;
+        if (lead) {
+            LeadPoisoning.expose(living, 1);
+            return;
+        }
         var data = living.getPersistentData();
         long now = level.getGameTime();
         if (data.contains(LAST_HIT) && data.getLong(LAST_HIT) == now) return;
@@ -50,6 +55,7 @@ public final class CorrosiveContact {
 
     /** A body in an acid or alkali vessel is burnt until it dies: the effect never expires and milk does not cure it. */
     public static void soak(LivingEntity living, FluidStack fluid) {
+        if (LeadPoisoning.lead(fluid)) LeadPoisoning.expose(living, 1);
         if (fluid.isEmpty() || !harmful(fluid.getFluid().defaultFluidState())) return;
         var burn = living.getEffect(CESafety.ACID_BURN);
         if (burn != null && burn.isInfiniteDuration()) return;

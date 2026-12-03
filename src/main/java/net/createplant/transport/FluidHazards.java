@@ -42,6 +42,8 @@ public final class FluidHazards {
         entry("argon_gas",293,1,false,true), entry("other_gases",293,1,false,true), entry("air_gas",293,1,false,true), entry("liquid_oxygen",90,1,false,false), entry("liquid_nitrogen",77,1,false,false),
         entry("converter_gas",293,1,false,true), entry("carbon_monoxide",293,1,false,true), entry("carbon_dioxide",293,1,false,true),
         entry("nitric_oxide",293,1,false,true), entry("steam",373,1,false,true), entry("high_pressure_steam",557,70,false,true), entry("superheated_steam",923,70,false,true), entry("hot_reactor_coolant",523,70,false,false), entry("pressurised_water",473,70,false,false),
+        entry("ethyl_chloride",293,1,false,true), entry("lead_exhaust",293,1,false,true),
+        entry("molten_salt",1123,1,false,false), entry("molten_sodium",393,1,false,false),
         entry("ethylene",293,1,false,true), entry("propylene",293,1,false,true),
         entry("synthesis_gas",293,1,false,true), entry("water_gas",293,1,false,true),
         entry("purified_syngas",293,1,false,true), entry("pressurised_carbon_monoxide",293,12,false,true),

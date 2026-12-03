@@ -2,6 +2,7 @@
 """16-pixel catalyst cartridges and the synthetic-process containers."""
 from PIL import Image, ImageDraw
 from generate_fertilizer_assets import TEXTURES, bucket
+from generate_world_liquids import bucket_image
 
 
 def cartridge(name, bed, highlight, rim):
@@ -31,6 +32,16 @@ def wax():
     image.save(TEXTURES / 'paraffin_wax.png')
 
 
+def alloy():
+    image = Image.new('RGBA', (16, 16))
+    draw = ImageDraw.Draw(image)
+    draw.polygon([(2, 10), (5, 6), (13, 6), (14, 10), (11, 13), (3, 13)], '#3a3f48')
+    draw.polygon([(3, 10), (5, 7), (12, 7), (13, 10), (11, 12), (4, 12)], '#7d8794')
+    draw.polygon([(5, 7), (12, 7), (11, 9), (4, 9)], '#b4bdc9')
+    draw.line([(5, 11), (10, 11)], fill='#5a626e')
+    image.save(TEXTURES / 'sodium_lead_alloy.png')
+
+
 if __name__ == '__main__':
     cartridge('shift_catalyst_core', '#636e75', '#bac4c8', '#b89d63')
     cartridge('iron_ft_catalyst_core', '#744b3f', '#c3835d', '#aca38d')
@@ -43,3 +54,11 @@ if __name__ == '__main__':
     bucket('synthetic_naphtha', '#cfb173', '#f0d694')
     bucket('molten_paraffin', '#cabc9b', '#e6d9b1')
     bucket('btx', '#bc8048', '#e0a66c')
+    alloy()
+    bucket('synthetic_gasoline', '#d6ac5a', '#f2d58a')
+    bucket('leaded_gasoline', '#c96f66', '#f0a59a')
+    bucket('tetraethyl_lead', '#b8ac55', '#e8de8a')
+    bucket('molten_salt', '#d9c595', '#f4e6c8')
+    bucket('molten_sodium', '#98a0ac', '#c9ced6')
+    bucket_image('ethyl_chloride_bucket', 0xFFE6EEF0)
+    bucket_image('lead_exhaust_bucket', 0xFF7A7D80)

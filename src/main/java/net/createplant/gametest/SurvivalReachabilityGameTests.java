@@ -42,9 +42,10 @@ public final class SurvivalReachabilityGameTests {
         "fusion_console_panel", "lithium_lead_blanket_cartridge", "spent_blanket_cartridge", "spent_divertor_cassette");
     /** Recipe-internal stock and wood created directly in the world are not inventory goals. */
     private static final Set<String> NON_GOALS = Set.of("charred_wood");
-    /** The contaminated stream and the feedstock for rearrangement are supplied externally. */
+    /** The contaminated stream, lead exhaust (only from burning engines) and the feedstock for rearrangement are supplied externally. */
     private static final Set<String> CREATIVE_ONLY = Set.of("contaminated_gas_bucket", "iodine", "trimethyl_phosphite_bucket",
-        "crude_methylphosphonate_bucket", "dimethyl_methylphosphonate_bucket");
+        "crude_methylphosphonate_bucket", "dimethyl_methylphosphonate_bucket",
+        "lead_exhaust_bucket");
     // Keep items recovered from old machines out of the new-world production audit.
     private static final Set<String> LEGACY_ONLY = Set.of("glassy_slag", "raw_process_gas_bucket", "superheated_steam_bucket");
 
@@ -155,15 +156,11 @@ public final class SurvivalReachabilityGameTests {
             for (FluidStack output : process.outputs()) changed |= fluids.addAll(stateEntries(output));
         }
         if (has(items, "electrolysis_cell", "electrolysis_cell_controller", "electrolysis_electrode_head", "asbestos_wrapped_electrode")) {
-            if (fluids.contains(Fluids.WATER)) changed |= fluids.add(CEFluids.HYDROGEN_GAS.get()) | fluids.add(CEFluids.OXYGEN_GAS.get());
-            if (fluids.contains(CEIsotopeGases.HEAVY_WATER.get())) changed |= fluids.add(CEIsotopeGases.DEUTERIUM_GAS.get()) | fluids.add(CEFluids.OXYGEN_GAS.get());
-            if (fluids.contains(CEChlorAlkali.BRINE.get())) changed |= fluids.add(CEFluids.HYDROGEN_GAS.get())
-                | fluids.add(CEChlorAlkali.CHLORINE.get()) | fluids.add(CEChlorAlkali.CAUSTIC_SODA.get());
-            if (fluids.contains(CESharedChemicals.HYDROGEN_FLUORIDE.get())) changed |= fluids.add(CESharedChemicals.FLUORINE.get());
-        }
-        if (has(items, "electrolysis_cell", "electrolysis_cell_controller", "electrolysis_electrode_head", "asbestos_wrapped_electrode")) {
-            for (var recipe : net.createplant.chemistry.ElectrolysisProcess.all()) if (recipe.electrowinning() && fluids.contains(recipe.feed())) {
-                changed |= items.add(recipe.metal());changed |= fluids.add(recipe.recovered());
+            for (var recipe : net.createplant.chemistry.ElectrolysisProcess.all()) if (fluids.contains(recipe.feed())) {
+                if (recipe.electrowinning()) { changed |= items.add(recipe.metal());changed |= fluids.add(recipe.recovered());continue; }
+                changed |= fluids.add(recipe.cathode());
+                if (recipe.anodeGas()) changed |= fluids.add(recipe.anode());
+                if (recipe.soda() > 0) changed |= fluids.add(CEChlorAlkali.CAUSTIC_SODA.get());
             }
         }
         if (has(items, "electrolysis_furnace_shell", "electrolysis_furnace_anode", "electrolysis_furnace_busbar"))

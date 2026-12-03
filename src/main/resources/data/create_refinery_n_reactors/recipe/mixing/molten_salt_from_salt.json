@@ -1,0 +1,15 @@
+{
+  "type": "create:mixing",
+  "ingredients": [
+    {
+      "item": "create_refinery_n_reactors:salt"
+    }
+  ],
+  "results": [
+    {
+      "amount": 250,
+      "id": "create_refinery_n_reactors:molten_salt"
+    }
+  ],
+  "heat_requirement": "superheated"
+}

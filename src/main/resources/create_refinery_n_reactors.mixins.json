@@ -34,6 +34,7 @@
     "CreateCropDropsMixin",
     "ForgingBlastingMixin",
     "DieselMountedCapacityMixin",
+    "DieselLeadExhaustMixin",
     "FluidTankAccess",
     "FluidStateStackMixin",
     "MixtureStackMixin",

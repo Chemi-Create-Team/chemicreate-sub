@@ -1,0 +1,20 @@
+{
+  "fluid": "create_refinery_n_reactors:leaded_gasoline",
+  "sound_pitch": 1,
+  "normal": {
+    "speed": 96.0,
+    "strength": 5632.0,
+    "burn_rate": 0.035
+  },
+  "modular": {
+    "speed": 96.0,
+    "strength": 8448.0,
+    "burn_rate": 0.035
+  },
+  "huge": {
+    "speed": 224.0,
+    "strength": 16896.0,
+    "burn_rate": 0.035
+  },
+  "burner_multiplier": 1.3
+}

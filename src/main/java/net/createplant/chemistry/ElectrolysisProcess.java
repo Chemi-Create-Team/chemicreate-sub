@@ -5,6 +5,7 @@ import java.util.List;
 import net.createplant.registry.CEChlorAlkali;
 import net.createplant.registry.CEIsotopeGases;
 import net.createplant.registry.CEMetals;
+import net.createplant.registry.CEProcessFluids;
 import net.createplant.registry.CEFluids;
 import net.createplant.registry.CESharedChemicals;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -35,6 +36,7 @@ public record ElectrolysisProcess(Fluid feed, int input, Fluid cathode, int cath
             new ElectrolysisProcess(CEIsotopeGases.HEAVY_WATER.get(), 3, CEIsotopeGases.DEUTERIUM_GAS.get(), 2, CEFluids.OXYGEN_GAS.get(), 0),
             new ElectrolysisProcess(CEChlorAlkali.BRINE.get(), 2, CEFluids.HYDROGEN_GAS.get(), 1, CEChlorAlkali.CHLORINE.get(), 2),
             new ElectrolysisProcess(CESharedChemicals.HYDROGEN_FLUORIDE.get(), 2, CEFluids.HYDROGEN_GAS.get(), 1, CESharedChemicals.FLUORINE.get(), 0),
+            new ElectrolysisProcess(CEProcessFluids.MOLTEN_SALT.get(), 2, CEProcessFluids.MOLTEN_SODIUM.get(), 1, CEChlorAlkali.CHLORINE.get(), 0),
             // SO2 + 2 H2O -> H2SO4 + H2: hydrogen at the cathode, the acid stays in the anolyte and leaves with the spent liquor.
             new ElectrolysisProcess(CESharedChemicals.SULFUROUS_ACID.get(), SULFUROUS_PER_PLATE, CEFluids.HYDROGEN_GAS.get(), 1, Fluids.EMPTY, 0,
                 Items.AIR, 0, CESharedChemicals.SULFURIC_ACID.get(), 1, SULFUROUS_JOULES_PER_PLATE));

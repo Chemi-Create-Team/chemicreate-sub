@@ -1,0 +1,21 @@
+{
+  "type": "create:mixing",
+  "ingredients": [
+    {
+      "type": "neoforge:single",
+      "amount": 1000,
+      "fluid": "create_refinery_n_reactors:synthetic_gasoline"
+    },
+    {
+      "type": "neoforge:single",
+      "amount": 20,
+      "fluid": "create_refinery_n_reactors:tetraethyl_lead"
+    }
+  ],
+  "results": [
+    {
+      "amount": 1000,
+      "id": "create_refinery_n_reactors:leaded_gasoline"
+    }
+  ]
+}

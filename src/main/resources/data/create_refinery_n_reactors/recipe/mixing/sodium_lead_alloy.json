@@ -1,0 +1,19 @@
+{
+  "type": "create:mixing",
+  "ingredients": [
+    {
+      "item": "create_refinery_n_reactors:lead_ingot"
+    },
+    {
+      "type": "neoforge:single",
+      "amount": 100,
+      "fluid": "create_refinery_n_reactors:molten_sodium"
+    }
+  ],
+  "results": [
+    {
+      "id": "create_refinery_n_reactors:sodium_lead_alloy"
+    }
+  ],
+  "heat_requirement": "heated"
+}
