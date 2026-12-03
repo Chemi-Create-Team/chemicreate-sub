@@ -12,7 +12,7 @@ HEADERS.update({scene: scene + '.title' for scene in (
     'pipe_configurator', 'quarry_frame', 'horizontal_tank', 'fusion_tokamak', 'fusion_console', 'fusion_motor_generator',
     'natural_draft_tower', 'condenser_loop', 'fuel_cycle', 'fusion_maintenance', 'lidded_vessel',
     'lidded_vessel_2x2', 'vessel_internals', 'large_absorption_tower', 'reaction_tower', 'reaction_tower_separator', 'vessel_basin', 'vessel_maintenance', 'diorite_casing', 'rbmk_compact_core',
-    'flare_stack', 'gas_centrifuge', 'cubic_press', 'facility_constructor', 'electrolysis_cell', 'fractionating_column_binary', 'fractionating_column_air', 'helium_cold_box')})
+    'flare_stack', 'smart_control_pipe', 'instrument_panel', 'gas_centrifuge', 'cubic_press', 'facility_constructor', 'electrolysis_cell', 'fractionating_column_binary', 'fractionating_column_air', 'helium_cold_box')})
 
 HEADERS.update({'fertilizer_cycle': 'fertilizer_cycle.title', 'fertilizer_industry': 'fertilizer_industry.title'})
 HEADERS.update({scene: scene + '.title' for scene in ('synthetic_reactions', 'synthetic_fractionation')})

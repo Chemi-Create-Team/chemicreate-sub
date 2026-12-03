@@ -3,6 +3,7 @@
   "values": [
     "create_refinery_n_reactors:fractionating_column",
     "create_refinery_n_reactors:flow_regulator",
+    "create_refinery_n_reactors:smart_control_pipe",
     "create_refinery_n_reactors:forced_draft_cooler",
     "create_refinery_n_reactors:forced_draft_cooler_part",
     "create_refinery_n_reactors:reciprocating_cylinder",

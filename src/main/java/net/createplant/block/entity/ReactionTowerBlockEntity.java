@@ -47,7 +47,7 @@ import net.neoforged.neoforge.items.IItemHandler;
  * layer; catalysts go in and spent ones come out through the top. The owner also keeps the readings of the tower's gauges: the loop pressure and the
  * temperature of each layer.
  */
-public class ReactionTowerBlockEntity extends PlantFluidTankBlockEntity {
+public class ReactionTowerBlockEntity extends PlantFluidTankBlockEntity implements net.createplant.control.ProcessMeasurable {
     public static final int MIN_LAYERS = 3, MAX_LAYERS = 12;
     /** Liquid each layer adds to every feed and product buffer; gas is held at high pressure, 64 times as much. */
     public static final int VOLUME_PER_LAYER = 2000;
@@ -773,4 +773,14 @@ public class ReactionTowerBlockEntity extends PlantFluidTankBlockEntity {
         for (int y = 0; y < MAX_LAYERS; y++) temperatures[y] = tag.contains("Temperature" + y) ? tag.getFloat("Temperature" + y) : AMBIENT;
         for (int i = 0; i < tanks.length; i++) tanks[i] = tag.contains("TowerTank" + i) ? FluidStack.parseOptional(lookup, tag.getCompound("TowerTank" + i)) : FluidStack.EMPTY;
     }
+    /** The tower's own feed and product tanks (its ports show them by side and only when a flow could pass); the beds and the gauge pressure are its own values. */
+    private net.createplant.control.ProcessMeasurable measured() {
+        int capacity=0;
+        for (var tank:tanks) if (!tank.isEmpty()) capacity+=capacity(tank);
+        return net.createplant.control.ProcessMeasurement.over(java.util.Arrays.asList(tanks),capacity>0 ? capacity : VOLUME_PER_LAYER*Math.max(1,layers()));
+    }
+    @Override public float getFillLevelRatio() { return measured().getFillLevelRatio(); }
+    @Override public float getFluidCompositionRatio(net.minecraft.world.level.material.Fluid fluid) { return measured().getFluidCompositionRatio(fluid); }
+    @Override public float getCurrentTemperature() { int n=Math.min(layers(),temperatures.length);float sum=0;for (int y=0;y<n;y++) sum+=temperatures[y];return n==0 ? AMBIENT : sum/n; }
+    @Override public float getCurrentPressure() { return pressure; }
 }

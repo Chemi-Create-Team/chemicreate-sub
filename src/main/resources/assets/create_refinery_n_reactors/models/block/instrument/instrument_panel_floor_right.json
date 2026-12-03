@@ -1,0 +1,783 @@
+{
+  "parent": "block/block",
+  "textures": {
+    "steel": "create_refinery_n_reactors:block/steel_block",
+    "cabinet": "create_refinery_n_reactors:block/instrument/cabinet",
+    "particle": "create_refinery_n_reactors:block/steel_block",
+    "face": "create_refinery_n_reactors:block/instrument/panel_face_right",
+    "parts": "create_refinery_n_reactors:block/instrument/parts"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        7,
+        0
+      ],
+      "to": [
+        16,
+        9,
+        16
+      ],
+      "faces": {
+        "east": {
+          "texture": "#steel"
+        },
+        "up": {
+          "texture": "#face",
+          "uv": [
+            16,
+            16,
+            0,
+            0
+          ]
+        },
+        "down": {
+          "texture": "#steel"
+        },
+        "south": {
+          "texture": "#steel"
+        },
+        "north": {
+          "texture": "#steel"
+        }
+      },
+      "name": "Face",
+      "rotation": {
+        "origin": [
+          8,
+          9,
+          0
+        ],
+        "axis": "x",
+        "angle": -22.5
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        8.492,
+        4
+      ],
+      "faces": {
+        "east": {
+          "texture": "#steel"
+        },
+        "up": {
+          "texture": "#steel"
+        },
+        "down": {
+          "texture": "#steel"
+        },
+        "north": {
+          "texture": "#cabinet",
+          "uv": [
+            0,
+            0,
+            16,
+            8
+          ]
+        }
+      },
+      "name": "Cabinet0"
+    },
+    {
+      "from": [
+        0,
+        0,
+        4
+      ],
+      "to": [
+        16,
+        10.149,
+        8
+      ],
+      "faces": {
+        "east": {
+          "texture": "#steel"
+        },
+        "up": {
+          "texture": "#steel"
+        },
+        "down": {
+          "texture": "#steel"
+        }
+      },
+      "name": "Cabinet1"
+    },
+    {
+      "from": [
+        0,
+        0,
+        8
+      ],
+      "to": [
+        16,
+        11.806,
+        12
+      ],
+      "faces": {
+        "east": {
+          "texture": "#steel"
+        },
+        "up": {
+          "texture": "#steel"
+        },
+        "down": {
+          "texture": "#steel"
+        }
+      },
+      "name": "Cabinet2"
+    },
+    {
+      "from": [
+        0,
+        0,
+        12
+      ],
+      "to": [
+        16,
+        13.275,
+        15.547
+      ],
+      "faces": {
+        "east": {
+          "texture": "#steel"
+        },
+        "up": {
+          "texture": "#steel"
+        },
+        "down": {
+          "texture": "#steel"
+        }
+      },
+      "name": "Cabinet3"
+    },
+    {
+      "from": [
+        0,
+        0,
+        15.547
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "east": {
+          "texture": "#steel"
+        },
+        "up": {
+          "texture": "#steel"
+        },
+        "down": {
+          "texture": "#steel"
+        },
+        "south": {
+          "texture": "#steel"
+        }
+      },
+      "name": "Back"
+    },
+    {
+      "from": [
+        0,
+        9,
+        15
+      ],
+      "to": [
+        16,
+        9.5,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#face",
+          "uv": [
+            0,
+            0,
+            16,
+            1
+          ]
+        },
+        "up": {
+          "texture": "#face",
+          "uv": [
+            0,
+            0,
+            16,
+            1
+          ]
+        }
+      },
+      "name": "RailTop",
+      "rotation": {
+        "origin": [
+          8,
+          9,
+          0
+        ],
+        "axis": "x",
+        "angle": -22.5
+      }
+    },
+    {
+      "from": [
+        0,
+        9,
+        0
+      ],
+      "to": [
+        16,
+        9.25,
+        1
+      ],
+      "faces": {
+        "up": {
+          "texture": "#face",
+          "uv": [
+            16,
+            16,
+            0,
+            15
+          ]
+        },
+        "north": {
+          "texture": "#face",
+          "uv": [
+            0,
+            15,
+            16,
+            16
+          ]
+        }
+      },
+      "name": "RailBottom",
+      "rotation": {
+        "origin": [
+          8,
+          9,
+          0
+        ],
+        "axis": "x",
+        "angle": -22.5
+      }
+    },
+    {
+      "from": [
+        15,
+        9,
+        0
+      ],
+      "to": [
+        16,
+        9.25,
+        16
+      ],
+      "faces": {
+        "up": {
+          "texture": "#face",
+          "uv": [
+            1,
+            16,
+            0,
+            0
+          ]
+        },
+        "east": {
+          "texture": "#face",
+          "uv": [
+            0,
+            0,
+            1,
+            16
+          ]
+        }
+      },
+      "name": "RailLeft",
+      "rotation": {
+        "origin": [
+          8,
+          9,
+          0
+        ],
+        "axis": "x",
+        "angle": -22.5
+      }
+    },
+    {
+      "from": [
+        7,
+        9,
+        9
+      ],
+      "to": [
+        9,
+        10,
+        11
+      ],
+      "faces": {
+        "east": {
+          "texture": "#parts",
+          "uv": [
+            9,
+            1,
+            11,
+            3
+          ]
+        },
+        "west": {
+          "texture": "#parts",
+          "uv": [
+            9,
+            1,
+            11,
+            3
+          ]
+        },
+        "up": {
+          "texture": "#parts",
+          "uv": [
+            9,
+            1,
+            11,
+            3
+          ]
+        },
+        "down": {
+          "texture": "#parts",
+          "uv": [
+            9,
+            1,
+            11,
+            3
+          ]
+        },
+        "south": {
+          "texture": "#parts",
+          "uv": [
+            9,
+            1,
+            11,
+            3
+          ]
+        },
+        "north": {
+          "texture": "#parts",
+          "uv": [
+            9,
+            1,
+            11,
+            3
+          ]
+        }
+      },
+      "name": "DialHub",
+      "rotation": {
+        "origin": [
+          8,
+          9,
+          0
+        ],
+        "axis": "x",
+        "angle": -22.5
+      }
+    },
+    {
+      "from": [
+        11,
+        9,
+        2
+      ],
+      "to": [
+        15,
+        9.75,
+        4
+      ],
+      "faces": {
+        "east": {
+          "texture": "#parts",
+          "uv": [
+            5,
+            5,
+            7,
+            7
+          ]
+        },
+        "west": {
+          "texture": "#parts",
+          "uv": [
+            5,
+            5,
+            7,
+            7
+          ]
+        },
+        "up": {
+          "texture": "#parts",
+          "uv": [
+            5,
+            5,
+            7,
+            7
+          ]
+        },
+        "down": {
+          "texture": "#parts",
+          "uv": [
+            5,
+            5,
+            7,
+            7
+          ]
+        },
+        "south": {
+          "texture": "#parts",
+          "uv": [
+            5,
+            5,
+            7,
+            7
+          ]
+        },
+        "north": {
+          "texture": "#parts",
+          "uv": [
+            5,
+            5,
+            7,
+            7
+          ]
+        }
+      },
+      "name": "KnobCapAcross",
+      "rotation": {
+        "origin": [
+          8,
+          9,
+          0
+        ],
+        "axis": "x",
+        "angle": -22.5
+      }
+    },
+    {
+      "from": [
+        12,
+        9,
+        1
+      ],
+      "to": [
+        14,
+        9.75,
+        5
+      ],
+      "faces": {
+        "east": {
+          "texture": "#parts",
+          "uv": [
+            5,
+            5,
+            7,
+            7
+          ]
+        },
+        "west": {
+          "texture": "#parts",
+          "uv": [
+            5,
+            5,
+            7,
+            7
+          ]
+        },
+        "up": {
+          "texture": "#parts",
+          "uv": [
+            5,
+            5,
+            7,
+            7
+          ]
+        },
+        "down": {
+          "texture": "#parts",
+          "uv": [
+            5,
+            5,
+            7,
+            7
+          ]
+        },
+        "south": {
+          "texture": "#parts",
+          "uv": [
+            5,
+            5,
+            7,
+            7
+          ]
+        },
+        "north": {
+          "texture": "#parts",
+          "uv": [
+            5,
+            5,
+            7,
+            7
+          ]
+        }
+      },
+      "name": "KnobCapUp",
+      "rotation": {
+        "origin": [
+          8,
+          9,
+          0
+        ],
+        "axis": "x",
+        "angle": -22.5
+      }
+    },
+    {
+      "from": [
+        6,
+        9,
+        1
+      ],
+      "to": [
+        10,
+        9.25,
+        5
+      ],
+      "faces": {
+        "east": {
+          "texture": "#parts",
+          "uv": [
+            13,
+            5,
+            15,
+            7
+          ]
+        },
+        "west": {
+          "texture": "#parts",
+          "uv": [
+            13,
+            5,
+            15,
+            7
+          ]
+        },
+        "up": {
+          "texture": "#parts",
+          "uv": [
+            13,
+            5,
+            15,
+            7
+          ]
+        },
+        "down": {
+          "texture": "#parts",
+          "uv": [
+            13,
+            5,
+            15,
+            7
+          ]
+        },
+        "south": {
+          "texture": "#parts",
+          "uv": [
+            13,
+            5,
+            15,
+            7
+          ]
+        },
+        "north": {
+          "texture": "#parts",
+          "uv": [
+            13,
+            5,
+            15,
+            7
+          ]
+        }
+      },
+      "name": "TogglePlate",
+      "rotation": {
+        "origin": [
+          8,
+          9,
+          0
+        ],
+        "axis": "x",
+        "angle": -22.5
+      }
+    },
+    {
+      "from": [
+        1,
+        9,
+        1
+      ],
+      "to": [
+        5,
+        9.25,
+        5
+      ],
+      "faces": {
+        "east": {
+          "texture": "#parts",
+          "uv": [
+            13,
+            5,
+            15,
+            7
+          ]
+        },
+        "west": {
+          "texture": "#parts",
+          "uv": [
+            13,
+            5,
+            15,
+            7
+          ]
+        },
+        "up": {
+          "texture": "#parts",
+          "uv": [
+            13,
+            5,
+            15,
+            7
+          ]
+        },
+        "down": {
+          "texture": "#parts",
+          "uv": [
+            13,
+            5,
+            15,
+            7
+          ]
+        },
+        "south": {
+          "texture": "#parts",
+          "uv": [
+            13,
+            5,
+            15,
+            7
+          ]
+        },
+        "north": {
+          "texture": "#parts",
+          "uv": [
+            13,
+            5,
+            15,
+            7
+          ]
+        }
+      },
+      "name": "SwitchPlate",
+      "rotation": {
+        "origin": [
+          8,
+          9,
+          0
+        ],
+        "axis": "x",
+        "angle": -22.5
+      }
+    },
+    {
+      "from": [
+        1,
+        9,
+        12
+      ],
+      "to": [
+        5,
+        9.5,
+        16
+      ],
+      "faces": {
+        "east": {
+          "texture": "#parts",
+          "uv": [
+            1,
+            9,
+            3,
+            11
+          ]
+        },
+        "west": {
+          "texture": "#parts",
+          "uv": [
+            1,
+            9,
+            3,
+            11
+          ]
+        },
+        "up": {
+          "texture": "#parts",
+          "uv": [
+            1,
+            9,
+            3,
+            11
+          ]
+        },
+        "down": {
+          "texture": "#parts",
+          "uv": [
+            1,
+            9,
+            3,
+            11
+          ]
+        },
+        "south": {
+          "texture": "#parts",
+          "uv": [
+            1,
+            9,
+            3,
+            11
+          ]
+        },
+        "north": {
+          "texture": "#parts",
+          "uv": [
+            1,
+            9,
+            3,
+            11
+          ]
+        }
+      },
+      "name": "LampBezel",
+      "rotation": {
+        "origin": [
+          8,
+          9,
+          0
+        ],
+        "axis": "x",
+        "angle": -22.5
+      }
+    }
+  ]
+}

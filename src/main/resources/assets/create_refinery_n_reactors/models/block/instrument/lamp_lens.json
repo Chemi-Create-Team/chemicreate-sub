@@ -1,0 +1,78 @@
+{
+  "parent": "block/block",
+  "textures": {
+    "particle": "create_refinery_n_reactors:block/instrument/parts",
+    "parts": "create_refinery_n_reactors:block/instrument/parts"
+  },
+  "elements": [
+    {
+      "from": [
+        6.5,
+        6.5,
+        7.4
+      ],
+      "to": [
+        9.5,
+        9.5,
+        8
+      ],
+      "faces": {
+        "east": {
+          "texture": "#parts",
+          "uv": [
+            5,
+            9,
+            7,
+            11
+          ]
+        },
+        "west": {
+          "texture": "#parts",
+          "uv": [
+            5,
+            9,
+            7,
+            11
+          ]
+        },
+        "up": {
+          "texture": "#parts",
+          "uv": [
+            5,
+            9,
+            7,
+            11
+          ]
+        },
+        "down": {
+          "texture": "#parts",
+          "uv": [
+            5,
+            9,
+            7,
+            11
+          ]
+        },
+        "south": {
+          "texture": "#parts",
+          "uv": [
+            5,
+            9,
+            7,
+            11
+          ]
+        },
+        "north": {
+          "texture": "#parts",
+          "uv": [
+            5,
+            9,
+            7,
+            11
+          ]
+        }
+      },
+      "name": "Lens"
+    }
+  ]
+}

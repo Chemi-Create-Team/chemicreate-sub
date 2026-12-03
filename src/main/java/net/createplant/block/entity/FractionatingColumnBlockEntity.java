@@ -22,7 +22,7 @@ import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 
 /** Create owns structural grouping. Every cell retains its own finite process hold-up through merges and splits. */
-public class FractionatingColumnBlockEntity extends SmartBlockEntity implements IMultiBlockEntityContainer, IHaveGoggleInformation {
+public class FractionatingColumnBlockEntity extends SmartBlockEntity implements IMultiBlockEntityContainer, IHaveGoggleInformation, net.createplant.control.ProcessMeasurable {
     private static final String KEY="distillation.create_refinery_n_reactors.";
     private static final int SLOTS=DistillationProfile.SLOTS, INTERVAL=5;
     private final int[] held=new int[SLOTS];
@@ -404,4 +404,14 @@ public class FractionatingColumnBlockEntity extends SmartBlockEntity implements 
             if (action.execute() && !level.isClientSide()) owner.move(slot,-n*per);return owner.airMode() && slot==DistillationProfile.OXYGEN ? DistillationProfile.liquid(slot).stack(n) : new FluidStack(template(owner.activeRecipe,slot).getFluid(),n);
         }
     }
+    /** The column's slots through its all-slot port: the sided ports only show one fraction each, and each reports the whole column as its capacity. */
+    private net.createplant.control.ProcessMeasurable measured() {
+        var all=port(null);var stacks=new java.util.ArrayList<FluidStack>();
+        for (int i=0;i<all.getTanks();i++) stacks.add(all.getFluidInTank(i));
+        return net.createplant.control.ProcessMeasurement.over(stacks,capacity());
+    }
+    @Override public float getFillLevelRatio() { return measured().getFillLevelRatio(); }
+    @Override public float getFluidCompositionRatio(net.minecraft.world.level.material.Fluid fluid) { return measured().getFluidCompositionRatio(fluid); }
+    @Override public float getCurrentTemperature() { return measured().getCurrentTemperature(); }
+    @Override public float getCurrentPressure() { return measured().getCurrentPressure(); }
 }

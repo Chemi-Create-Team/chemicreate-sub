@@ -40,7 +40,7 @@ public final class MachineReadings {
         "console_trace_samples","console_total_flow","reactor_surface_temperature","electrolysis_voltage","electrolysis_current","electrolysis_plates",
         "electrolysis_limit","electrolysis_rate","electrolysis_cathode","electrolysis_anode","electrolysis_soda","cascade_units","cascade_stages","cascade_required","process_name","stress","superheated","electrolysis_metal","electrolysis_metal_storage","electrolysis_recovered_acid","separation","gasifier_temperature",
         "production_fluid","production_fluid_max","production_items","production_items_max","production_power","production_power_max","production_bottleneck",
-        "pool_temperature");
+        "pool_temperature","control_pv","control_sv","control_opening");
     private MachineReadings() { }
 
     /** Returned by an addon reading hook that does not handle the request, so the shared readings continue. */
@@ -293,6 +293,15 @@ public final class MachineReadings {
                     case "flow_upper":return new Reading(thermal.hotFlow()/5d,thermal.flowPerStep()/5d);
                 }
             }
+        }
+        if (be instanceof net.createplant.control.ControlReadout control && key.startsWith("control_")) {
+            if (!control.linked()) return null;
+            return switch (key) {
+                case "control_pv" -> new Reading(control.pv(),control.mode().span);
+                case "control_sv" -> new Reading(control.sv(),control.mode().span);
+                case "control_opening" -> new Reading(control.opening()*100,100);
+                default -> null;
+            };
         }
         if (be instanceof FlowRegulatorBlockEntity regulator && key.equals("flow_limit")) return new Reading(regulator.effectiveLimit(),0);
         if (be instanceof FractionatingColumnBlockEntity c) {

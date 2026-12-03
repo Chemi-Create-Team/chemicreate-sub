@@ -1,0 +1,172 @@
+package net.createplant.block.entity;
+
+import java.util.List;
+import com.simibubi.create.content.fluids.FluidTransportBehaviour;
+import com.simibubi.create.foundation.blockEntity.behaviour.*;
+import com.simibubi.create.foundation.blockEntity.behaviour.scrollValue.ScrollValueBehaviour;
+import net.createplant.control.*;
+import net.createplant.control.ControlLoop.*;
+import net.createplant.registry.CEHeating;
+import net.minecraft.core.*;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.*;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.phys.*;
+
+/** A flow regulator whose opening follows a setting, its own level or ratio loop, or an instrument panel's command; the regulator's quota carries the throttling. */
+public class SmartControlPipeBlockEntity extends FlowRegulatorBlockEntity implements ControlReadout {
+    public static final int BASE_FLOW=128,STALE_TICKS=10,SYNC_TICKS=10;
+    /** Share of the gap a client-side displayed value closes per tick. */
+    public static final float GLIDE=.25f;
+    public enum Link { UNLINKED,LOCAL,REMOTE }
+    private BlockPos master,panel;
+    private float opening=1,shown=-1,prevShown,commanded,lastSent=1,pv,svShown;
+    private long commandTick=-1000,lastSync;
+    private int manual=100,sv=50;
+    private Mode mode=Mode.LEVEL;
+    private Action action=Action.AUTO;
+    /** 0 unknown, 1 supply (fluid leaves toward the machine), 2 discharge; a closed valve shows no flow, so the last one seen is kept. */
+    private int role;
+    private Fluid ratioFluid=Fluids.EMPTY;
+    private Status status=Status.STABLE;
+    private final ControlLoop loop=new ControlLoop();
+
+    public SmartControlPipeBlockEntity(BlockPos pos,BlockState state) { super(CEHeating.SMART_PIPE_ENTITY.get(),pos,state); }
+    @Override public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
+        super.addBehaviours(behaviours);behaviours.remove(maximum);
+        maximum=new ScrollValueBehaviour(Component.translatable(ControlText.KEY+"valve.setting"),this,new ValueBoxTransform.Sided() {
+            @Override protected Vec3 getSouthLocation() { return new Vec3(.5,.5,1); }
+            @Override protected boolean isSideActive(BlockState state,Direction side) { return side==plate(state); }
+        }) {
+            @Override public boolean isActive() { return link()!=Link.REMOTE; }
+            @Override public ValueSettingsBoard createBoard(net.minecraft.world.entity.player.Player player,BlockHitResult hit) {
+                return new ValueSettingsBoard(label,100,10,List.of(Component.literal("%")),new ValueSettingsFormatter(v->Component.literal(v.value()+" %")));
+            }
+            @Override public void setValueSettings(net.minecraft.world.entity.player.Player player,ValueSettings settings,boolean ctrlDown) { setSetting(Math.clamp(settings.value(),0,100)); }
+            @Override public ValueSettings getValueSettings() { return new ValueSettings(0,setting()); }
+        };
+        behaviours.add(maximum);
+    }
+
+    public Link link() { return panel!=null ? Link.REMOTE : master!=null ? Link.LOCAL : Link.UNLINKED; }
+    public BlockPos master() { return master; }
+    public BlockPos panel() { return panel; }
+    public Status status() { return status; }
+    public Action action() { return action; }
+    public Fluid ratioFluid() { return ratioFluid; }
+    @Override public boolean linked() { return link()!=Link.UNLINKED; }
+    @Override public Mode mode() { return mode; }
+    @Override public float pv() { return panelBE()!=null ? panelBE().pv() : pv; }
+    @Override public float sv() { return panelBE()!=null ? panelBE().sv() : mode.units(sv); }
+    /** The synced opening 0..1. */
+    @Override public float opening() { return opening; }
+    /** The opening the client draws: it glides toward the synced one each client tick and is interpolated between ticks. */
+    public float shownOpening(float partialTicks) { return Mth.lerp(partialTicks,prevShown,shown); }
+    /** Manual opening in UNLINKED, the level or ratio setting in LOCAL (percent). */
+    public int setting() { return link()==Link.LOCAL ? sv : manual; }
+    public void setSetting(int percent) { if (link()==Link.LOCAL) sv=percent;else manual=percent;changed(); }
+    /** Whether this valve fills the machine; a coolant or an unseen flow falls back to the mode's default. */
+    public boolean supply(Mode mode) { return role==0 ? ControlLoop.defaultSupply(mode) : role==1; }
+
+    public void linkLocal(BlockPos master) { this.master=master;panel=null;if (mode!=Mode.RATIO) mode=Mode.LEVEL;loop.reset();changed(); }
+    public void linkRemote(BlockPos panel,BlockPos master) { this.master=master;this.panel=panel;loop.reset();changed(); }
+    public void unlink() { master=null;panel=null;loop.reset();changed(); }
+    public void toggleMode(net.minecraft.world.entity.player.Player player) {
+        mode=mode==Mode.LEVEL ? Mode.RATIO : Mode.LEVEL;loop.reset();changed();
+        player.displayClientMessage(Component.translatable(ControlText.KEY+"valve.mode_changed",ControlText.mode(mode)),true);
+    }
+    /** The panel's command for this control step; the valve applies its damping. */
+    public void command(float target) { commanded=Mth.clamp(target,0,1);commandTick=level.getGameTime(); }
+    private void changed() { setChanged();if (level!=null && !level.isClientSide) sendData(); }
+    private InstrumentPanelBlockEntity panelBE() {
+        if (panel==null || level==null || !level.hasChunkAt(panel)) return null;
+        return level.getBlockEntity(panel) instanceof InstrumentPanelBlockEntity p && worldPosition.equals(p.valvePos()) ? p : null;
+    }
+
+    @Override public int effectiveLimit() { return Math.round(BASE_FLOW*opening); }
+    @Override public float gaugeProgress() { return opening; }
+    @Override public void tick() {
+        super.tick();
+        if (level!=null && level.isClientSide) { prevShown=shown<0 ? opening : shown;shown=prevShown+(opening-prevShown)*GLIDE; }
+        if (level==null || level.isClientSide || level.getGameTime()%ControlLoop.PERIOD!=0) return;
+        watchFlow();
+        float target=opening;
+        switch (link()) {
+            case UNLINKED -> { status=Status.STABLE;target=manual/100f;opening=target; }
+            case LOCAL -> {
+                var measured=ProcessMeasurement.of(level,master);
+                if (measured==null) target=failsafe();
+                else {
+                    pv=mode.read(measured,ratioFluid);svShown=mode.units(sv);
+                    target=loop.target(mode,ControlLoop.resolve(mode,action,supply(mode)),pv,svShown);
+                    opening=ControlLoop.damp(opening,target);status=loop.status(mode,pv,svShown,target,opening);
+                }
+            }
+            case REMOTE -> {
+                var p=panelBE();
+                if (p==null || ProcessMeasurement.of(level,master)==null || level.getGameTime()-commandTick>STALE_TICKS) target=failsafe();
+                else { target=commanded;opening=ControlLoop.damp(opening,target);status=p.status(); }
+            }
+        }
+        if (Math.abs(opening-lastSent)>0.01 || level.getGameTime()-lastSync>=SYNC_TICKS && (opening!=lastSent || link()!=Link.UNLINKED)) { lastSent=opening;lastSync=level.getGameTime();setChanged();sendData(); }
+    }
+    /** A lost link closes the valve at once. */
+    private float failsafe() { status=Status.LINK_BROKEN;opening=0;loop.reset();return 0; }
+    /** Learns the valve's place from the flow through it: which side is the outlet, and what fluid runs. */
+    private void watchFlow() {
+        var transport=getBehaviour(FluidTransportBehaviour.TYPE);
+        if (transport==null) return;
+        var axis=getBlockState().getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.AXIS);
+        for (var side:Direction.values()) {
+            if (side.getAxis()!=axis) continue;
+            var flow=transport.getFlow(side);
+            if (flow==null || flow.fluid.isEmpty()) continue;
+            var out=flow.inbound ? side.getOpposite() : side;
+            if (!flow.fluid.getFluid().isSame(ratioFluid)) ratioFluid=flow.fluid.getFluid();
+            if (master!=null && level.hasChunkAt(master)) {
+                var be=level.getBlockEntity(master);
+                var centre=be==null ? Vec3.atCenterOf(master) : ProcessMeasurement.bounds(be).getCenter();
+                role=centre.distanceToSqr(Vec3.atCenterOf(worldPosition.relative(out)))<centre.distanceToSqr(Vec3.atCenterOf(worldPosition.relative(out.getOpposite()))) ? 1 : 2;
+            }
+            return;
+        }
+    }
+
+    @Override protected void write(CompoundTag tag,HolderLookup.Provider lookup,boolean packet) {
+        super.write(tag,lookup,packet);
+        if (master!=null) tag.put("targetMultiblockMasterPos",NbtUtils.writeBlockPos(master));
+        if (panel!=null) tag.put("linkedPanelPos",NbtUtils.writeBlockPos(panel));
+        tag.putFloat("opening",opening);tag.putInt("manual",manual);tag.putInt("sv",sv);tag.putString("mode",mode.name());tag.putString("action",action.name());
+        tag.putInt("flowRole",role);tag.putString("ratioFluid",BuiltInRegistries.FLUID.getKey(ratioFluid).toString());tag.putString("status",status.name());
+        tag.putFloat("pv",pv);tag.putFloat("svShown",svShown);loop.save(tag);
+    }
+    @Override protected void read(CompoundTag tag,HolderLookup.Provider lookup,boolean packet) {
+        super.read(tag,lookup,packet);
+        master=NbtUtils.readBlockPos(tag,"targetMultiblockMasterPos").orElse(null);panel=NbtUtils.readBlockPos(tag,"linkedPanelPos").orElse(null);
+        opening=Mth.clamp(tag.contains("opening") ? tag.getFloat("opening") : 1,0,1);lastSent=opening;
+        manual=Math.clamp(tag.contains("manual") ? tag.getInt("manual") : 100,0,100);sv=Math.clamp(tag.contains("sv") ? tag.getInt("sv") : 50,0,100);
+        mode=named(Mode.class,tag.getString("mode"),Mode.LEVEL);if (mode!=Mode.RATIO) mode=Mode.LEVEL;
+        action=named(Action.class,tag.getString("action"),Action.AUTO);status=named(Status.class,tag.getString("status"),Status.STABLE);
+        role=Math.clamp(tag.getInt("flowRole"),0,2);pv=tag.getFloat("pv");svShown=tag.getFloat("svShown");
+        var id=ResourceLocation.tryParse(tag.getString("ratioFluid"));ratioFluid=id==null ? Fluids.EMPTY : BuiltInRegistries.FLUID.get(id);
+        loop.load(tag);
+    }
+    static <E extends Enum<E>> E named(Class<E> type,String name,E fallback) { try { return Enum.valueOf(type,name); } catch (IllegalArgumentException e) { return fallback; } }
+
+    @Override public boolean addToGoggleTooltip(List<Component> text,boolean sneaking) {
+        var k=ControlText.KEY;
+        text.add(Component.translatable(k+"valve.link."+link().name().toLowerCase(java.util.Locale.ROOT)));
+        text.add(Component.translatable(k+"valve.flow",ControlText.percent(opening),flow()));
+        if (master!=null) text.add(ControlText.machine(level,master));
+        if (link()!=Link.UNLINKED) {
+            text.add(Component.translatable(k+"valve.loop",ControlText.mode(mode),ControlText.value(mode,pv()),ControlText.value(mode,sv())));
+            text.add(Component.translatable(k+"status",ControlText.status(status)));
+        }
+        return true;
+    }
+}

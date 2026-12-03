@@ -1,0 +1,63 @@
+package net.createplant.control;
+
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.util.Mth;
+import net.minecraft.world.level.material.Fluid;
+
+/** The PI loop shared by a smart control pipe controlling alone and by an instrument panel commanding one. Values are in the units of the {@link Mode}. */
+public final class ControlLoop {
+    public static final float KP=4,KI=0.02f,DAMPING=0.05f,ALARM_BAND=0.25f,ADJUST_BAND=0.02f;
+    public static final int PERIOD=2,ALARM_TICKS=200;
+
+    public enum Mode {
+        LEVEL(100,100,1,50,"%"),RATIO(100,100,1,50,"%"),TEMP(1000,1000,1,25,"℃"),PRESS(30,300,10,1,"MPa");
+        /** Span in display units, largest stored setting, stored steps per unit, default stored setting. */
+        public final float span;public final int max,perUnit,defaultSv;public final String unit;
+        Mode(float span,int max,int perUnit,int defaultSv,String unit) { this.span=span;this.max=max;this.perUnit=perUnit;this.defaultSv=defaultSv;this.unit=unit; }
+        public float units(int stored) { return stored/(float)perUnit; }
+        /** The process value of this mode; a mode that reads a composition needs the fluid to watch. */
+        public float read(ProcessMeasurable m,Fluid fluid) {
+            return switch (this) {
+                case LEVEL -> m.getFillLevelRatio()*100;
+                case RATIO -> fluid==null ? 0 : m.getFluidCompositionRatio(fluid)*100;
+                case TEMP -> m.getCurrentTemperature();
+                case PRESS -> m.getCurrentPressure();
+            };
+        }
+        public Mode next() { var all=values();return all[(ordinal()+1)%all.length]; }
+    }
+    /** DIRECT opens when the value is above the setting, REVERSE when it is below. */
+    public enum Action { AUTO,DIRECT,REVERSE;public Action next() { var all=values();return all[(ordinal()+1)%all.length]; } }
+    public enum Status { STABLE,ADJUSTING,ALARM,LINK_BROKEN;public boolean alarming() { return this==ALARM || this==LINK_BROKEN; } }
+
+    private float integral;
+    private int deviationTicks;
+
+    /** AUTO resolved by the valve's place in the line: a supply fills up to the setting (a coolant line opens above it), a discharge opens above it. */
+    public static Action resolve(Mode mode,Action selected,boolean supply) {
+        if (selected!=Action.AUTO) return selected;
+        return !supply || mode==Mode.TEMP ? Action.DIRECT : Action.REVERSE;
+    }
+    /** Before any flow is seen a valve is taken to be a supply, except a coolant line. */
+    public static boolean defaultSupply(Mode mode) { return mode!=Mode.TEMP; }
+    /** One control step: the opening the valve should head for, 0..1. */
+    public float target(Mode mode,Action resolved,float pv,float sv) {
+        float e=error(mode,resolved,pv,sv);
+        float target=Mth.clamp(KP*e+integral,0,1);
+        integral=Mth.clamp(integral+KI*e,0,1);
+        return target;
+    }
+    public static float error(Mode mode,Action resolved,float pv,float sv) { return (resolved==Action.REVERSE ? sv-pv : pv-sv)/mode.span; }
+    /** The opening moves toward the target by at most {@link #DAMPING} per control step. */
+    public static float damp(float opening,float target) { return opening+Mth.clamp(target-opening,-DAMPING,DAMPING); }
+    /** Call once per control step, after {@link #target}. */
+    public Status status(Mode mode,float pv,float sv,float target,float opening) {
+        float off=Math.abs(pv-sv)/mode.span;
+        deviationTicks=off>ALARM_BAND ? deviationTicks+PERIOD : 0;
+        if (deviationTicks>=ALARM_TICKS) return Status.ALARM;
+        return Math.abs(target-opening)>DAMPING || off>ADJUST_BAND ? Status.ADJUSTING : Status.STABLE;
+    }
+    public void reset() { integral=0;deviationTicks=0; }
+    public void save(CompoundTag tag) { tag.putFloat("integral",integral);tag.putInt("deviation",deviationTicks); }
+    public void load(CompoundTag tag) { integral=Mth.clamp(tag.getFloat("integral"),0,1);deviationTicks=Math.max(0,tag.getInt("deviation")); }
+}

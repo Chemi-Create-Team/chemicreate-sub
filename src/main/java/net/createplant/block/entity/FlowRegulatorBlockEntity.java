@@ -22,6 +22,7 @@ public class FlowRegulatorBlockEntity extends SmartBlockEntity implements IHaveG
     private long usedTick=-1;
     private int used;
     public FlowRegulatorBlockEntity(BlockPos pos,BlockState state) { super(CEHeating.REGULATOR_ENTITY.get(),pos,state); }
+    protected FlowRegulatorBlockEntity(net.minecraft.world.level.block.entity.BlockEntityType<?> type,BlockPos pos,BlockState state) { super(type,pos,state); }
     @Override public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
         behaviours.add(new FluidTransportBehaviour(this) {
             @Override public boolean canHaveFlowToward(BlockState state,Direction side) { return side.getAxis()==state.getValue(BlockStateProperties.AXIS); }
@@ -44,6 +45,8 @@ public class FlowRegulatorBlockEntity extends SmartBlockEntity implements IHaveG
     public int effectiveLimit() { return maximum.getValue(); }
     public float gaugeProgress() { return Mth.clamp(maximum.getValue()/(float)MAX_FLOW,0,1); }
     public int remaining() { return Math.max(0,effectiveLimit()-(level!=null && usedTick==level.getGameTime() ? used : 0)); }
+    /** What passed in the current or the previous tick (mB/t). */
+    public int flow() { return level!=null && level.getGameTime()-usedTick<=1 ? used : 0; }
     public void consume(int amount) { long now=level.getGameTime();if (usedTick!=now) {usedTick=now;used=0;}used+=amount;setChanged(); }
     @Override protected void write(CompoundTag tag,HolderLookup.Provider lookup,boolean packet) { super.write(tag,lookup,packet);tag.putLong("UsedTick",usedTick);tag.putInt("Used",used); }
     @Override protected void read(CompoundTag tag,HolderLookup.Provider lookup,boolean packet) { super.read(tag,lookup,packet);usedTick=tag.getLong("UsedTick");used=Math.max(0,tag.getInt("Used")); }

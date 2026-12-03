@@ -1,0 +1,78 @@
+{
+  "parent": "block/block",
+  "textures": {
+    "particle": "create_refinery_n_reactors:block/instrument/parts",
+    "parts": "create_refinery_n_reactors:block/instrument/parts"
+  },
+  "elements": [
+    {
+      "from": [
+        7.5,
+        8,
+        7.1
+      ],
+      "to": [
+        8.5,
+        9,
+        7.5
+      ],
+      "faces": {
+        "east": {
+          "texture": "#parts",
+          "uv": [
+            1,
+            1,
+            3,
+            3
+          ]
+        },
+        "west": {
+          "texture": "#parts",
+          "uv": [
+            1,
+            1,
+            3,
+            3
+          ]
+        },
+        "up": {
+          "texture": "#parts",
+          "uv": [
+            1,
+            1,
+            3,
+            3
+          ]
+        },
+        "down": {
+          "texture": "#parts",
+          "uv": [
+            1,
+            1,
+            3,
+            3
+          ]
+        },
+        "south": {
+          "texture": "#parts",
+          "uv": [
+            1,
+            1,
+            3,
+            3
+          ]
+        },
+        "north": {
+          "texture": "#parts",
+          "uv": [
+            1,
+            1,
+            3,
+            3
+          ]
+        }
+      },
+      "name": "NeedleBlack"
+    }
+  ]
+}

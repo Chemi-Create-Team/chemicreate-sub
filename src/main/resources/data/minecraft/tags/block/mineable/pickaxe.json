@@ -7,6 +7,8 @@
     "create_refinery_n_reactors:fractionating_column",
     "create_refinery_n_reactors:ammonia_separator",
     "create_refinery_n_reactors:flow_regulator",
+    "create_refinery_n_reactors:smart_control_pipe",
+    "create_refinery_n_reactors:instrument_panel",
     "create_refinery_n_reactors:tank_casing",
     "create_refinery_n_reactors:pressure_reducing_valve",
     "create_refinery_n_reactors:stainless_steel_pipe",

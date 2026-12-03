@@ -1,0 +1,81 @@
+package net.createplant.control;
+
+import java.util.ArrayList;
+import java.util.List;
+import net.createplant.compat.display.MachineReadings;
+import net.createplant.mixture.MixtureHelper;
+import net.createplant.thermal.FluidState;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.material.Fluid;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+
+/** Measurements of a multiblock master. Machines whose ports hide part of their contents implement {@link ProcessMeasurable} themselves; the rest are read through their fluid handler. */
+public final class ProcessMeasurement {
+    public static final float AMBIENT_C=25,NORMAL_MPA=0.1f;
+    private ProcessMeasurement() { }
+
+    /** The master of the machine the clicked block belongs to, or null when that machine cannot be measured. */
+    public static BlockPos master(Level level,BlockPos clicked) {
+        if (!level.hasChunkAt(clicked)) return null;
+        var be=level.getBlockEntity(clicked);
+        var owner=be==null ? null : MachineReadings.owner(be);
+        return owner!=null && of(level,owner.getBlockPos())!=null ? owner.getBlockPos() : null;
+    }
+
+    /** The machine's own bounding box when it keeps one (a Create tank's covers the whole structure), else its block. */
+    public static net.minecraft.world.phys.AABB bounds(net.minecraft.world.level.block.entity.BlockEntity be) {
+        return be instanceof com.simibubi.create.foundation.blockEntity.CachedRenderBBBlockEntity cached ? cached.getRenderBoundingBox() : new net.minecraft.world.phys.AABB(be.getBlockPos());
+    }
+
+    /** Null when the chunk is unloaded, nothing is there, the machine is not formed, or it holds no fluid tank. */
+    public static ProcessMeasurable of(Level level,BlockPos master) {
+        if (level==null || !level.hasChunkAt(master)) return null;
+        var be=level.getBlockEntity(master);
+        if (be==null || be.isRemoved()) return null;
+        var formed=MachineReadings.read(be,"formed");
+        // A vessel is a tank with or without a reactor module; "formed" there only says a module is fitted.
+        if (formed!=null && formed.value()==0 && !(be instanceof net.createplant.block.entity.LiddedVesselBlockEntity)) return null;
+        if (be instanceof ProcessMeasurable measurable) return measurable;
+        IFluidHandler fluids=level.getCapability(Capabilities.FluidHandler.BLOCK,master,null);
+        for (var side:Direction.values()) if (fluids==null) fluids=level.getCapability(Capabilities.FluidHandler.BLOCK,master,side);
+        if (fluids==null || fluids.getTanks()==0) return null;
+        var stacks=new ArrayList<FluidStack>();int capacity=0;
+        for (int i=0;i<fluids.getTanks();i++) { stacks.add(fluids.getFluidInTank(i));capacity+=fluids.getTankCapacity(i); }
+        return over(stacks,capacity);
+    }
+
+    /** A snapshot over the given contents; capacity is the volume they share. */
+    public static ProcessMeasurable over(List<FluidStack> contents,int capacity) {
+        var stacks=contents.stream().filter(s->!s.isEmpty()).toList();
+        int total=stacks.stream().mapToInt(FluidStack::getAmount).sum();
+        return new ProcessMeasurable() {
+            @Override public float getFillLevelRatio() { return capacity<=0 ? 0 : Math.min(1,total/(float)capacity); }
+            @Override public float getFluidCompositionRatio(Fluid fluid) {
+                if (total==0) return 0;
+                long amount=0;
+                for (var stack:stacks) {
+                    var parts=!MixtureHelper.composite(stack) ? List.<FluidStack>of() : MixtureHelper.isMixture(stack) ? MixtureHelper.partsOrNone(stack) : MixtureHelper.components(stack);
+                    if (parts.isEmpty()) parts=List.of(stack);
+                    for (var part:parts) if (part.is(fluid)) amount+=part.getAmount();
+                }
+                return Math.min(1,amount/(float)total);
+            }
+            @Override public float getCurrentTemperature() {
+                if (total==0) return AMBIENT_C;
+                double sum=0;
+                for (var stack:stacks) sum+=FluidState.kelvin(FluidState.temperature(stack))*stack.getAmount();
+                return (float)(sum/total-273.15);
+            }
+            @Override public float getCurrentPressure() {
+                if (total==0) return NORMAL_MPA;
+                double bar=0;
+                for (var stack:stacks) bar=Math.max(bar,FluidState.bar(FluidState.pressure(stack)));
+                return (float)(bar/10);
+            }
+        };
+    }
+}

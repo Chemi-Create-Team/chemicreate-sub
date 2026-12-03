@@ -1,0 +1,124 @@
+{
+  "variants": {
+    "attach=floor,facing=north,left=false,right=false": {
+      "model": "create_refinery_n_reactors:block/instrument/instrument_panel_floor"
+    },
+    "attach=floor,facing=north,left=false,right=true": {
+      "model": "create_refinery_n_reactors:block/instrument/instrument_panel_floor_right"
+    },
+    "attach=floor,facing=north,left=true,right=false": {
+      "model": "create_refinery_n_reactors:block/instrument/instrument_panel_floor_left"
+    },
+    "attach=floor,facing=north,left=true,right=true": {
+      "model": "create_refinery_n_reactors:block/instrument/instrument_panel_floor_both"
+    },
+    "attach=floor,facing=east,left=false,right=false": {
+      "model": "create_refinery_n_reactors:block/instrument/instrument_panel_floor",
+      "y": 90
+    },
+    "attach=floor,facing=east,left=false,right=true": {
+      "model": "create_refinery_n_reactors:block/instrument/instrument_panel_floor_right",
+      "y": 90
+    },
+    "attach=floor,facing=east,left=true,right=false": {
+      "model": "create_refinery_n_reactors:block/instrument/instrument_panel_floor_left",
+      "y": 90
+    },
+    "attach=floor,facing=east,left=true,right=true": {
+      "model": "create_refinery_n_reactors:block/instrument/instrument_panel_floor_both",
+      "y": 90
+    },
+    "attach=floor,facing=south,left=false,right=false": {
+      "model": "create_refinery_n_reactors:block/instrument/instrument_panel_floor",
+      "y": 180
+    },
+    "attach=floor,facing=south,left=false,right=true": {
+      "model": "create_refinery_n_reactors:block/instrument/instrument_panel_floor_right",
+      "y": 180
+    },
+    "attach=floor,facing=south,left=true,right=false": {
+      "model": "create_refinery_n_reactors:block/instrument/instrument_panel_floor_left",
+      "y": 180
+    },
+    "attach=floor,facing=south,left=true,right=true": {
+      "model": "create_refinery_n_reactors:block/instrument/instrument_panel_floor_both",
+      "y": 180
+    },
+    "attach=floor,facing=west,left=false,right=false": {
+      "model": "create_refinery_n_reactors:block/instrument/instrument_panel_floor",
+      "y": 270
+    },
+    "attach=floor,facing=west,left=false,right=true": {
+      "model": "create_refinery_n_reactors:block/instrument/instrument_panel_floor_right",
+      "y": 270
+    },
+    "attach=floor,facing=west,left=true,right=false": {
+      "model": "create_refinery_n_reactors:block/instrument/instrument_panel_floor_left",
+      "y": 270
+    },
+    "attach=floor,facing=west,left=true,right=true": {
+      "model": "create_refinery_n_reactors:block/instrument/instrument_panel_floor_both",
+      "y": 270
+    },
+    "attach=wall,facing=north,left=false,right=false": {
+      "model": "create_refinery_n_reactors:block/instrument/instrument_panel_wall"
+    },
+    "attach=wall,facing=north,left=false,right=true": {
+      "model": "create_refinery_n_reactors:block/instrument/instrument_panel_wall_right"
+    },
+    "attach=wall,facing=north,left=true,right=false": {
+      "model": "create_refinery_n_reactors:block/instrument/instrument_panel_wall_left"
+    },
+    "attach=wall,facing=north,left=true,right=true": {
+      "model": "create_refinery_n_reactors:block/instrument/instrument_panel_wall_both"
+    },
+    "attach=wall,facing=east,left=false,right=false": {
+      "model": "create_refinery_n_reactors:block/instrument/instrument_panel_wall",
+      "y": 90
+    },
+    "attach=wall,facing=east,left=false,right=true": {
+      "model": "create_refinery_n_reactors:block/instrument/instrument_panel_wall_right",
+      "y": 90
+    },
+    "attach=wall,facing=east,left=true,right=false": {
+      "model": "create_refinery_n_reactors:block/instrument/instrument_panel_wall_left",
+      "y": 90
+    },
+    "attach=wall,facing=east,left=true,right=true": {
+      "model": "create_refinery_n_reactors:block/instrument/instrument_panel_wall_both",
+      "y": 90
+    },
+    "attach=wall,facing=south,left=false,right=false": {
+      "model": "create_refinery_n_reactors:block/instrument/instrument_panel_wall",
+      "y": 180
+    },
+    "attach=wall,facing=south,left=false,right=true": {
+      "model": "create_refinery_n_reactors:block/instrument/instrument_panel_wall_right",
+      "y": 180
+    },
+    "attach=wall,facing=south,left=true,right=false": {
+      "model": "create_refinery_n_reactors:block/instrument/instrument_panel_wall_left",
+      "y": 180
+    },
+    "attach=wall,facing=south,left=true,right=true": {
+      "model": "create_refinery_n_reactors:block/instrument/instrument_panel_wall_both",
+      "y": 180
+    },
+    "attach=wall,facing=west,left=false,right=false": {
+      "model": "create_refinery_n_reactors:block/instrument/instrument_panel_wall",
+      "y": 270
+    },
+    "attach=wall,facing=west,left=false,right=true": {
+      "model": "create_refinery_n_reactors:block/instrument/instrument_panel_wall_right",
+      "y": 270
+    },
+    "attach=wall,facing=west,left=true,right=false": {
+      "model": "create_refinery_n_reactors:block/instrument/instrument_panel_wall_left",
+      "y": 270
+    },
+    "attach=wall,facing=west,left=true,right=true": {
+      "model": "create_refinery_n_reactors:block/instrument/instrument_panel_wall_both",
+      "y": 270
+    }
+  }
+}

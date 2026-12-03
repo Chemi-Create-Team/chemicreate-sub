@@ -1,0 +1,136 @@
+package net.createplant.client;
+
+import net.createplant.block.InstrumentPanelBlock;
+import net.createplant.block.entity.InstrumentPanelBlockEntity;
+import net.createplant.block.entity.SmartControlPipeBlockEntity;
+import net.createplant.registry.CEHeating;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.Screenshot;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+
+/** Opt-in screenshots of the smart control pipes and instrument panels in a flat test world: valves on every axis at 0, 50 and 100 %, a row of joined floor panels and a wall panel. */
+public final class InstrumentClientCheck {
+    private static final int SETTLE_TICKS = 100, SHOT_TICKS = 30;
+    private static final int[] OPENINGS = {0, 50, 100};
+    private static final Direction.Axis[] AXES = {Direction.Axis.X, Direction.Axis.Z, Direction.Axis.Y};
+    /** A camera: position relative to the origin, yaw and pitch, and whether the pilot lamps must be lit. */
+    private record Shot(String name, double x, double y, double z, float yaw, float pitch, boolean lamps) {
+        /** A camera at (x, y, z) looking at the point (tx, ty, tz). */
+        static Shot look(String name, double x, double y, double z, double tx, double ty, double tz, boolean lamps) {
+            double dx = tx - x, dz = tz - z;
+            return new Shot(name, x, y, z, (float) Math.toDegrees(Math.atan2(-dx, dz)), (float) Math.toDegrees(-Math.atan2(ty - y, Math.hypot(dx, dz))), lamps);
+        }
+    }
+    private static final Shot[] SHOTS = {
+        new Shot("valves_x", 3.5, 1.8, -2.6, 0, 20, false), new Shot("valves_z", 3.5, 2.4, 1.3, 0, 25, false),
+        new Shot("valves_y", 3.5, 2.4, 5.3, 0, 25, false), new Shot("valves_overview", 9, 5, -5, 150, 30, false),
+        Shot.look("valve_x_front", 5, 1.7, -1.5, 3.5, .8, .5, false), Shot.look("valve_x_axis", -1.2, 1.4, .5, 3, .8, .5, false),
+        Shot.look("valve_z_close", 5.2, 1.7, 2.3, 3.5, .8, 4.5, false), Shot.look("valve_y_close", 5.2, 1.7, 6.3, 3.5, .8, 8.5, false),
+        Shot.look("valve_x_low", 3.5, 1.1, -1.4, 3.5, .8, .5, false),
+        new Shot("panels_front", 13.5, 2.3, 0.6, 0, 35, true), new Shot("panel_dial", 13.5, 1.6, 2.2, 0, 52, true),
+        new Shot("panels_side", 9.8, 1.4, 4.5, -90, 12, true), new Shot("panels_row", 16, 2.8, 0.4, 20, 35, true),
+        new Shot("wall_panel", 17.5, 1.9, 1.6, 0, 12, true), Shot.look("panel_value_box", 13.5, 1.9, 2.8, 13.5, .8, 4.58, true),
+        Shot.look("valve_value_box", 3.5, 2.2, -.9, 3.5, 1, .5, false)
+    };
+
+    private static int phase, ticks, shot, waiting;
+    private static BlockPos origin;
+    private static volatile boolean prepared;
+    private static volatile String failure;
+
+    private InstrumentClientCheck() { }
+
+    public static void tick(ClientTickEvent.Post event) {
+        Minecraft mc = Minecraft.getInstance();
+        if (failure != null) throw new IllegalStateException(failure);
+        if (phase == 0 && mc.screen instanceof net.minecraft.client.gui.screens.TitleScreen && mc.getOverlay() == null && ++ticks > 80) {
+            phase = 1;
+            ticks = 0;
+            mc.createWorldOpenFlows().createFreshLevel("instrument-check-" + System.currentTimeMillis(),
+                new net.minecraft.world.level.LevelSettings("Instrument check", net.minecraft.world.level.GameType.CREATIVE, false,
+                    net.minecraft.world.Difficulty.PEACEFUL, true, new net.minecraft.world.level.GameRules(), net.minecraft.world.level.WorldDataConfiguration.DEFAULT),
+                new net.minecraft.world.level.levelgen.WorldOptions(42L, false, false),
+                access -> access.registryOrThrow(net.minecraft.core.registries.Registries.WORLD_PRESET)
+                    .getHolderOrThrow(net.minecraft.world.level.levelgen.presets.WorldPresets.FLAT).value().createWorldDimensions(), mc.screen);
+        }
+        if (phase == 1 && mc.level != null && mc.player != null && mc.getOverlay() == null && ++ticks > 100) {
+            phase = 2;
+            ticks = 0;
+            mc.options.pauseOnLostFocus = false;
+            mc.options.hideGui = true;
+            origin = new BlockPos(0, mc.player.blockPosition().getY() + 1, 0);
+            mc.getSingleplayerServer().execute(() -> prepare(mc));
+        }
+        if (phase != 2 || !prepared || mc.level == null || mc.player == null) return;
+        if (mc.screen != null) mc.setScreen(null);
+        if (shot >= SHOTS.length) {
+            if (++ticks > 40) mc.stop();
+            return;
+        }
+        var view = SHOTS[shot];
+        if (waiting == 0) {
+            mc.getSingleplayerServer().execute(() -> {
+                var player = mc.getSingleplayerServer().getPlayerList().getPlayer(mc.player.getUUID());
+                player.getAbilities().flying = true;
+                player.onUpdateAbilities();
+                player.connection.teleport(origin.getX() + view.x, origin.getY() + view.y - 1.62, origin.getZ() + view.z, view.yaw, view.pitch);
+            });
+        }
+        mc.player.setYRot(view.yaw);
+        mc.player.setXRot(view.pitch);
+        mc.player.yRotO = view.yaw;
+        mc.player.xRotO = view.pitch;
+        if (++waiting < (shot == 0 ? SETTLE_TICKS : SHOT_TICKS)) return;
+        if (view.lamps && mc.level.getGameTime() / 10 % 2 != 0) return;
+        Screenshot.grab(mc.gameDirectory, "ingame_" + view.name + ".png", mc.getMainRenderTarget(), message -> { });
+        shot++;
+        waiting = 0;
+        ticks = 0;
+    }
+
+    private static void prepare(Minecraft mc) {
+        try {
+            var level = mc.getSingleplayerServer().overworld();
+            level.setDayTime(6000);
+            level.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DAYLIGHT).set(false, mc.getSingleplayerServer());
+            for (int x = -8; x <= 24; x++) for (int z = -10; z <= 14; z++) {
+                level.setBlock(origin.offset(x, -1, z), Blocks.SMOOTH_STONE.defaultBlockState(), Block.UPDATE_CLIENTS);
+                for (int y = 0; y < 7; y++) level.setBlock(origin.offset(x, y, z), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+            }
+            for (int row = 0; row < AXES.length; row++) for (int column = 0; column < OPENINGS.length; column++) {
+                var pos = origin.offset(column * 3, 0, row * 4);
+                level.setBlockAndUpdate(pos, CEHeating.SMART_PIPE.get().defaultBlockState().setValue(BlockStateProperties.AXIS, AXES[row]));
+                if (level.getBlockEntity(pos) instanceof SmartControlPipeBlockEntity valve) valve.setSetting(OPENINGS[column]);
+            }
+            // Floor panels: LEVEL stable, TEMP adjusting, PRESS alarm; sv is stored in the mode's steps, pv in its units.
+            panel(level, origin.offset(12, 0, 4), InstrumentPanelBlock.Attach.FLOOR, "LEVEL", 35, 62, 80, "STABLE");
+            panel(level, origin.offset(13, 0, 4), InstrumentPanelBlock.Attach.FLOOR, "TEMP", 600, 410, 45, "ADJUSTING");
+            panel(level, origin.offset(14, 0, 4), InstrumentPanelBlock.Attach.FLOOR, "PRESS", 100, 22, 0, "ALARM");
+            for (int x = 16; x <= 18; x++) for (int y = 0; y <= 2; y++) level.setBlock(origin.offset(x, y, 5), Blocks.STONE_BRICKS.defaultBlockState(), Block.UPDATE_ALL);
+            panel(level, origin.offset(17, 1, 4), InstrumentPanelBlock.Attach.WALL, "RATIO", 70, 30, 100, "STABLE");
+            prepared = true;
+        } catch (RuntimeException exception) {
+            failure = "Instrument check setup failed: " + exception;
+        }
+    }
+
+    private static void panel(net.minecraft.server.level.ServerLevel level, BlockPos pos, InstrumentPanelBlock.Attach attach, String mode, int sv, float pv, int opening, String status) {
+        level.setBlockAndUpdate(pos, CEHeating.INSTRUMENT_PANEL.get().defaultBlockState().setValue(InstrumentPanelBlock.ATTACH, attach).setValue(InstrumentPanelBlock.FACING, Direction.NORTH));
+        if (!(level.getBlockEntity(pos) instanceof InstrumentPanelBlockEntity panel)) throw new IllegalStateException("No panel entity at " + pos);
+        var tag = new CompoundTag();
+        tag.putString("mode", mode);
+        tag.putIntArray("sv", new int[] {sv, sv, sv, sv});
+        tag.putFloat("pv", pv);
+        tag.putFloat("opening", opening / 100f);
+        tag.putString("status", status);
+        panel.loadWithComponents(tag, level.registryAccess());
+        panel.setChanged();
+        panel.sendData();
+    }
+}

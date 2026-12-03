@@ -29,6 +29,8 @@ public final class HeatingShapes {
     }
     private HeatingShapes() { }
     public static VoxelShape regulator(Direction.Axis axis) { return SHAPES.get("regulator/"+axis.getName()); }
+    /** The smart control pipe: the pipe, valve body, yoke, indicator plate and diaphragm casing. */
+    public static VoxelShape smartControlPipe(Direction.Axis axis) { return SHAPES.get("smart_control_pipe/"+axis.getName()); }
     /** A reaction machine's frame along its shaft axis. */
     public static VoxelShape machine(BlockState state) { return SHAPES.get("machine/"+state.getValue(ReactorMachineBlock.AXIS).getName()); }
 }

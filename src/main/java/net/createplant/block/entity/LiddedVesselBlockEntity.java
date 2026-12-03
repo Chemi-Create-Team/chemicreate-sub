@@ -56,7 +56,7 @@ import net.neoforged.neoforge.fluids.capability.IFluidHandler;
  * the controller; while it is open the contents stand at atmospheric pressure, and opening it under pressure throws out what was held back.
  * A 3x3 vessel two or more layers high runs the stirred process when a stirrer is mounted on the roof centre.
  */
-public class LiddedVesselBlockEntity extends ReactorMachineBlockEntity implements IMultiBlockEntityContainer.Fluid {
+public class LiddedVesselBlockEntity extends ReactorMachineBlockEntity implements IMultiBlockEntityContainer.Fluid, net.createplant.control.ProcessMeasurable {
     /** Reinforced lidded vessels share Create's 16 bar gameplay pressure rating. */
     private final GradeFluidTank tankInventory;
     /** The minimum stirred height and number of parallel batches. */
@@ -857,4 +857,14 @@ public class LiddedVesselBlockEntity extends ReactorMachineBlockEntity implement
             @Override public FluidStack drain(FluidStack stack,FluidAction action) { return MixtureTransfer.matches(getFluidInTank(0),stack) ? drain(stack.getAmount(),action) : FluidStack.EMPTY; }
         };
     }
+    /** Every displayed phase and process tank; the generic handler path sees only what one side's port shows. */
+    private net.createplant.control.ProcessMeasurable measured() {
+        var stacks=new java.util.ArrayList<FluidStack>();
+        for (int i=0;i<displayedFluidSlots();i++) stacks.add(displayedFluid(i));
+        return net.createplant.control.ProcessMeasurement.over(stacks,getDisplayedCapacity());
+    }
+    @Override public float getFillLevelRatio() { return measured().getFillLevelRatio(); }
+    @Override public float getFluidCompositionRatio(net.minecraft.world.level.material.Fluid fluid) { return measured().getFluidCompositionRatio(fluid); }
+    @Override public float getCurrentTemperature() { return measured().getCurrentTemperature(); }
+    @Override public float getCurrentPressure() { return measured().getCurrentPressure(); }
 }
