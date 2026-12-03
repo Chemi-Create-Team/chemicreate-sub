@@ -136,9 +136,25 @@ def valve_housing_end():
     return stainless_recolour(create_texture('smart_pipe_3', 'RGBA'))
 
 
-def valve_cap():
-    """Create's smart_pipe_2 filter housing: the brass as it is, the copper in stainless."""
-    return stainless_recolour(create_texture('smart_pipe_2', 'RGBA'))
+def valve_diaphragm():
+    """The brass diaphragm case: its 12x12 top (u, v 0..11) lit from the north-west and darkening to the rim, then side strips: v 12 the upper shell,
+    v 13 the bolted flange, v 14..15 the lower shell."""
+    image, d = canvas()
+    tones = (BRASS_HI, BRASS_LT, BRASS_MID, BRASS, BRASS_EDGE, BRASS_LO)
+    for v in range(12):
+        for u in range(12):
+            r = math.hypot(u + .5 - 6, v + .5 - 6) / 6
+            light = (u + v - 11) / 22
+            d.point((u, v), fill=tones[max(0, min(5, round(r * 3.2 + light * 2.4 - .4)))])
+    d.rectangle((12, 0, 15, 11), fill=BRASS_LT)
+    d.line((0, 12, 15, 12), fill=BRASS_LT)
+    d.line((0, 13, 15, 13), fill=BRASS_MID)
+    for u in range(2, 16, 4):
+        d.point((u, 13), fill=BRASS_EDGE)
+    d.line((0, 14, 15, 14), fill=BRASS)
+    d.line((0, 15, 15, 15), fill=BRASS_EDGE)
+    d.rectangle((12, 4, 15, 7), fill=BRASS_LO)
+    return image
 
 
 def parts_sheet():
@@ -203,12 +219,25 @@ def pipe_faces(uv):
     return faces
 
 
+SIDES = ('north', 'south', 'west', 'east')
+
+
+def shaded(start, end, up, side, down, name):
+    """A flat-coloured cuboid lit by face from the parts sheet."""
+    return box(start, end, '#parts', {face: flat(up if face == 'up' else down if face == 'down' else side) for face in ALL}, name=name)
+
+
+def stem_elements():
+    """Authored at opening 0 in the pipe-along-X frame; the renderer lifts it by STEM_TRAVEL (2 px) inside the yoke window, its brass collar showing the travel."""
+    return [shaded((7.5, 14, 7.5), (8.5, 19, 8.5), 'ss_hi', 'ss', 'ss_lo', 'Stem'), shaded((7, 15, 7), (9, 16, 9), 'brass_hi', 'brass_lt', 'brass_edge', 'Collar')]
+
+
 def valve_elements():
-    """Pipe along X, filter housing on +Y. The stainless tube and rims are Create's pipe cross-section (8 px tube, 10 px rim of 2 px) in the stainless sprite, so a stainless
-    pipe joins it without a seam. The body and the two filter-housing boxes are Create's smart fluid pipe elements as they are (pipe along Z there), the housing stood
-    upright from 45 to 90 degrees and slid 1.5 px along the pipe to sit centred; returns the plain parts and those whose faces carry Create's own rotations."""
+    """Pipe along X, actuator on +Y. The stainless tube and rims are Create's pipe cross-section (8 px tube, 10 px rim of 2 px) in the stainless sprite, so a stainless
+    pipe joins it without a seam; the body is Create's smart fluid pipe body as it is (pipe along Z there). On top stands a diaphragm actuator like a process control valve:
+    a bonnet, an open two-post yoke round the stem (a moving partial) and a bolted brass diaphragm case. Returns the plain parts and those whose faces carry Create's own rotations."""
     textures = {'pipe': PIPE_TEXTURE, 'housing': NS + 'block/instrument/valve_housing', 'housing_end': NS + 'block/instrument/valve_housing_end',
-                'cap': NS + 'block/instrument/valve_cap'}
+                'diaphragm': NS + 'block/instrument/valve_diaphragm'}
 
     def faces(texture, **uv):
         return {name: {'texture': texture, 'uv': window} | ({'rotation': rotation} if rotation else {}) for name, (window, rotation) in uv.items()}
@@ -216,19 +245,18 @@ def valve_elements():
     body = {'from': [3, 3, 3], 'to': [13, 13, 13], 'name': 'Housing',
             'faces': faces('#housing', east=([13, 3, 3, 13], 0), west=([3, 3, 13, 13], 0), up=([13, 3, 3, 13], 270), down=([3, 3, 13, 13], 270))
             | faces('#housing_end', north=([3, 3, 13, 13], 0), south=([3, 3, 13, 13], 0))}
-    filter_top = {'from': [4.5, 5, 7.15], 'to': [11.5, 12, 13.15], 'name': 'FilterHousing',
-                  'faces': faces('#cap', north=([1, 9, 7, 15], 0), east=([0, 0, 6, 7], 0), west=([0, 0, 6, 7], 180), up=([0, 0, 6, 7], 270), down=([0, 0, 6, 7], 90))}
-    filter_cap = {'from': [3.9, 4.4, 4.15], 'to': [12.1, 12.6, 7.15], 'name': 'FilterCap',
-                  'faces': faces('#cap', north=([8, 8, 16, 16], 0), east=([13, 0, 16, 8], 0), south=([0, 8, 8, 16], 0), west=([13, 8, 16, 0], 180),
-                                 up=([13, 8, 16, 0], 270), down=([13, 0, 16, 8], 90))}
-    upright = turn([filter_top, filter_cap], lambda x, y, z: (x, -z, y), True)
-    for part in upright:
-        part['from'], part['to'] = ([round(a + b, 5) for a, b in zip(part[key], (0, 9, -.5))] for key in ('from', 'to'))
-    housing = turn([body] + upright, lambda x, y, z: (-z, y, x), True)
+    housing = turn([body], lambda x, y, z: (-z, y, x), True)
+    actuator = [shaded((5, 13, 5), (11, 14, 11), 'ss_hi', 'ss_mid', 'ss_lo', 'Bonnet'),
+                shaded((5, 14, 7), (6.5, 19, 9), 'ss_mid', 'ss_lo', 'ss_dk', 'YokeLeft'), shaded((9.5, 14, 7), (11, 19, 9), 'ss_mid', 'ss_lo', 'ss_dk', 'YokeRight'),
+                shaded((5, 19, 6.5), (11, 20, 9.5), 'ss', 'ss_lo', 'ss_dk', 'YokeTop'),
+                box((2, 20, 2), (14, 22, 14), '#diaphragm', {'down': [12, 4, 16, 8]} | {face: [2, 14, 14, 16] for face in SIDES}, name='LowerCase'),
+                box((1, 22, 1), (15, 23, 15), '#diaphragm', {'up': [12, 0, 16, 4], 'down': [12, 4, 16, 8]} | {face: [1, 13, 15, 14] for face in SIDES}, name='Flange'),
+                box((2, 23, 2), (14, 24, 14), '#diaphragm', {'up': [0, 0, 12, 12]} | {face: [2, 12, 14, 13] for face in SIDES}, name='UpperCase'),
+                box((4, 24, 4), (12, 25, 12), '#diaphragm', {'up': [2, 2, 10, 10]} | {face: [4, 12, 12, 13] for face in SIDES}, ('up',) + SIDES, 'Dome')]
     tube = {'from': [0, 4, 4], 'to': [16, 12, 12], 'name': 'Pipe', 'faces': pipe_faces(TUBE_UV)}
     rim_left = {'from': [0, 3, 3], 'to': [2, 13, 13], 'name': 'RimLeft', 'faces': pipe_faces(RIM_UV['west'])}
     rim_right = {'from': [14, 3, 3], 'to': [16, 13, 13], 'name': 'RimRight', 'faces': pipe_faces(RIM_UV['east'])}
-    return textures, [tube, rim_left, rim_right], housing
+    return textures, [tube, rim_left, rim_right] + actuator, housing
 
 
 def shape_elements():
@@ -253,6 +281,7 @@ def generate_valve():
         write(MODELS / f'smart_control_pipe_{axis}.json', model(textures | {'particle': textures['housing']}, turn(plain, rotate) + turn(housing, rotate, True)))
         shapes['smart_control_pipe/' + axis] = [part['from'] + part['to'] for part in turn(shape_elements(), rotate)]
         variants[f'axis={axis}'] = {'model': NS + f'block/instrument/smart_control_pipe_{axis}'}
+    write(MODELS / 'valve_stem.json', model({'particle': PARTS}, stem_elements()))
     write(shape_path, shapes)
     write(ASSETS / 'blockstates/smart_control_pipe.json', {'variants': variants})
     write(ASSETS / 'models/item/smart_control_pipe.json', {'parent': NS + 'block/instrument/smart_control_pipe_x'})
@@ -340,7 +369,7 @@ def generate_panel():
 
 def generate_textures():
     TEXTURES.mkdir(parents=True, exist_ok=True)
-    images = {'valve_housing': valve_housing(), 'valve_housing_end': valve_housing_end(), 'valve_cap': valve_cap(), 'parts': parts_sheet()}
+    images = {'valve_housing': valve_housing(), 'valve_housing_end': valve_housing_end(), 'valve_diaphragm': valve_diaphragm(), 'parts': parts_sheet()}
     for suffix, (left, right) in VARIANTS.items():
         images['panel_face' + suffix] = panel_face(not left, not right)
     for name, image in images.items():
