@@ -136,9 +136,9 @@ def valve_housing_end():
     return stainless_recolour(create_texture('smart_pipe_3', 'RGBA'))
 
 
-# Brass from highlight to shadow in even steps (index 0..12), so one grain step is a shade rather than a jump in colour.
-BRASS_TONES = tuple(tuple(round(a + (b - a) * (i % 4) / 4) for a, b in zip(lo, hi)) for lo, hi in zip((BRASS_HI, BRASS_LT, BRASS, BRASS_EDGE), (BRASS_LT, BRASS, BRASS_EDGE, BRASS_LO))
-                    for i in range(4)) + (BRASS_LO,)
+# Create's brass_block palette from highlight to shadow (index 0..11), so the case matches Create's brass and one grain step is one of its shades.
+BRASS_TONES = ((255, 235, 140), (251, 220, 125), (247, 203, 108), (238, 193, 104), (228, 183, 99), (215, 170, 94), (206, 160, 90), (199, 151, 88),
+               (191, 142, 85), (175, 121, 79), (158, 105, 71), (114, 71, 49))
 CAST_TONES = ((215, 222, 230), (186, 194, 203), (165, 173, 183), (146, 153, 163), (112, 119, 128), (88, 94, 102))
 
 
@@ -159,12 +159,12 @@ def valve_diaphragm():
     for v in range(12):
         for u in range(12):
             r = math.hypot(u + .5 - 6, v + .5 - 6) / 6
-            index = 4 + 3 * (u + v - 11) / 11 + (5 if r > .86 else 0) + (3 if .6 < r < .74 else -2 if .48 < r <= .6 else 0)
+            index = 6 + 2.5 * (u + v - 11) / 11 + (3 if r > .86 else 0) + (2 if .6 < r < .74 else -2 if .48 < r <= .6 else 0)
             image.putpixel((u, v), tone(BRASS_TONES, index, u, v, 1))
     for v in range(8):
         for u in range(12, 16):
-            image.putpixel((u, v), tone(BRASS_TONES, 5 if v < 4 else 11, u, v, 2))
-    for v, index in ((12, 4), (13, 6), (14, 7), (15, 9)):
+            image.putpixel((u, v), tone(BRASS_TONES, 7 if v < 4 else 10, u, v, 2))
+    for v, index in ((12, 6), (13, 7), (14, 8), (15, 9)):
         for u in range(16):
             image.putpixel((u, v), tone(BRASS_TONES, index, u, v, 3))
     return image
@@ -264,19 +264,18 @@ def nut(x, y, z, name, size=.8, height=.6):
 
 
 def stem_elements():
-    """Authored at opening 0 in the pipe-along-X frame; the renderer lifts it by STEM_TRAVEL (2 px) in the yoke window: the stem, its brass connector with
-    a pointer over the travel scale on each side, and a lock nut."""
-    return [shaded((7.5, 14, 7.5), (8.5, 19, 8.5), 'ss_hi', 'ss', 'ss_lo', 'Stem'), shaded((7, 15, 7), (9, 16, 9), 'brass_hi', 'brass_lt', 'brass_edge', 'Connector'),
-            shaded((7.25, 16.5, 7.25), (8.75, 17, 8.75), 'ss', 'ss_lo', 'ss_dk', 'LockNut'),
-            shaded((8.5, 15.35, 6.4), (10, 15.65, 7), 'brass_hi', 'brass_edge', 'brass_lo', 'PointerNorth'),
-            shaded((8.5, 15.35, 9), (10, 15.65, 9.6), 'brass_hi', 'brass_edge', 'brass_lo', 'PointerSouth')]
+    """Authored at opening 0 (fully down, the spring-closed position) in the pipe-along-X frame; the renderer lifts it by STEM_TRAVEL (2 px) as the diaphragm rises.
+    The stem reaches down into the bonnet and up into the case, so it never shows an end; the brass stem connector carries a pointer over each travel scale."""
+    return [shaded((7.5, 12, 7.5), (8.5, 20, 8.5), 'ss_hi', 'ss', 'ss_lo', 'Stem'), shaded((7, 16, 7), (9, 17, 9), 'brass', 'brass_mid', 'brass_edge', 'Connector'),
+            shaded((8.5, 16.35, 6.4), (10, 16.65, 7), 'brass_lt', 'brass_edge', 'brass_lo', 'PointerNorth'),
+            shaded((8.5, 16.35, 9), (10, 16.65, 9.6), 'brass_lt', 'brass_edge', 'brass_lo', 'PointerSouth')]
 
 
 def valve_elements():
     """Pipe along X, actuator on +Y. The stainless tube and rims are Create's pipe cross-section (8 px tube, 10 px rim of 2 px) in the stainless sprite, so a stainless
     pipe joins it without a seam; the body is Create's smart fluid pipe body as it is (pipe along Z there). On top stands a diaphragm actuator like a process control valve:
     a flanged bonnet with its nuts, an open two-post yoke round the stem (a moving partial) with travel scales, and a pressed brass
-    diaphragm case with its flange bolts and air fitting. Returns the plain parts and those whose faces carry Create's own rotations."""
+    diaphragm case with its flange bolts, the signal-air fitting under the diaphragm and the spring-chamber vent. Returns the plain parts and those whose faces carry Create's own rotations."""
     textures = {'pipe': PIPE_TEXTURE, 'housing': NS + 'block/instrument/valve_housing', 'housing_end': NS + 'block/instrument/valve_housing_end',
                 'diaphragm': NS + 'block/instrument/valve_diaphragm', 'yoke': NS + 'block/instrument/valve_yoke'}
 
@@ -287,11 +286,13 @@ def valve_elements():
             'faces': faces('#housing', east=([13, 3, 3, 13], 0), west=([3, 3, 13, 13], 0), up=([13, 3, 3, 13], 270), down=([3, 3, 13, 13], 270))
             | faces('#housing_end', north=([3, 3, 13, 13], 0), south=([3, 3, 13, 13], 0))}
     housing = turn([body], lambda x, y, z: (-z, y, x), True)
-    scale = [12, 0, 13, 3.5]
+    scale = [12, 0, 13, 3]
     actuator = [cast((4.5, 13, 4.5), (11.5, 14, 11.5), 'BonnetFlange'), cast((6, 14, 6), (10, 15, 10), 'BonnetNeck'),
                 *(nut(x, 14, z, f'BonnetNut{i}') for i, (x, z) in enumerate(((5.25, 5.25), (10.75, 5.25), (5.25, 10.75), (10.75, 10.75)))),
                 cast((5.5, 14, 7), (6.75, 19, 9), 'YokeLeft'), cast((9.25, 14, 7), (10.5, 19, 9), 'YokeRight'), cast((5, 19, 6), (11, 20, 10), 'YokeTop'),
-                cast((9.25, 15, 6.75), (10.25, 18.5, 7), 'ScaleNorth', uv={'north': scale}), cast((9.25, 15, 9), (10.25, 18.5, 9.25), 'ScaleSouth', uv={'south': scale}),
+                cast((9.25, 16, 6.75), (10.25, 19, 7), 'ScaleNorth', uv={'north': scale}), cast((9.25, 16, 9), (10.25, 19, 9.25), 'ScaleSouth', uv={'south': scale}),
+                # The packing box where the valve stem leaves the bonnet: the gland flange and its packing nut.
+                cast((6.75, 15, 7), (9.25, 15.5, 9), 'PackingFlange'), shaded((7.1, 15.5, 7.1), (8.9, 15.9, 8.9), 'ss_hi', 'ss_lo', 'ss_dk', 'PackingNut'),
                 cast((2, 20, 2), (14, 22, 14), 'LowerCase', '#diaphragm', {'down': [12, 4, 16, 8]} | {face: [2, 14, 14, 16] for face in SIDES}),
                 cast((1, 22, 1), (15, 23, 15), 'Flange', '#diaphragm', {'up': [12, 0, 16, 4], 'down': [12, 4, 16, 8]} | {face: [1, 13, 15, 14] for face in SIDES}),
                 cast((2, 23, 2), (14, 24, 14), 'UpperCase', '#diaphragm', {'up': [0, 0, 12, 12]} | {face: [2, 12, 14, 13] for face in SIDES}),
@@ -299,8 +300,11 @@ def valve_elements():
                 # The flange bolts: a nut at each corner and two along each side, leaving the middle of the east side to the air fitting.
                 *(nut(x, 23, z, f'FlangeNut{i}') for i, (x, z) in enumerate([(a, b) for a in (1.5, 14.5) for b in (1.5, 14.5)]
                                                                          + [(t, e) for t in (5, 11) for e in (1.5, 14.5)] + [(e, t) for t in (5, 11) for e in (1.5, 14.5)])),
-                shaded((14, 23, 7.25), (14.75, 23.9, 8.75), 'brass_lt', 'brass_edge', 'brass_lo', 'AirFitting'),
-                shaded((14.75, 23.2, 7.6), (15.75, 23.7, 8.4), 'brass_hi', 'brass', 'brass_lo', 'AirPort')]
+                # Air to open, spring to close (the failsafe shuts the valve): the signal air enters under the diaphragm through the lower case, and
+                # the spring chamber above breathes through a vent.
+                shaded((14, 20.5, 7.25), (14.75, 21.5, 8.75), 'brass_mid', 'brass_edge', 'brass_lo', 'AirFitting'),
+                shaded((14.75, 20.7, 7.6), (15.75, 21.3, 8.4), 'brass', 'brass_edge', 'brass_lo', 'AirPort'),
+                shaded((1.25, 23, 7.5), (2, 23.6, 8.5), 'ss', 'ss_lo', 'ss_dk', 'Vent')]
     tube = {'from': [0, 4, 4], 'to': [16, 12, 12], 'name': 'Pipe', 'faces': pipe_faces(TUBE_UV)}
     rim_left = {'from': [0, 3, 3], 'to': [2, 13, 13], 'name': 'RimLeft', 'faces': pipe_faces(RIM_UV['west'])}
     rim_right = {'from': [14, 3, 3], 'to': [16, 13, 13], 'name': 'RimRight', 'faces': pipe_faces(RIM_UV['east'])}
