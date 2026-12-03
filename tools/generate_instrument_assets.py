@@ -286,8 +286,8 @@ def chute_dark(w, h):
 def stem_elements(atlas):
     """Authored at opening 0 (fully down, the spring-closed position) in the pipe-along-X frame; the renderer lifts it by STEM_TRAVEL (2 px) as the diaphragm rises.
     A 2 px stem in darkened stainless from inside the bonnet into the dishes, so it never shows an end, the brass connector and its pointer."""
-    return [part(atlas, (7, 12, 7), (9, 23, 9), 'cast', 'Stem', {face: chute_dark for face in ALL}), part(atlas, (6.6, 16.5, 6.6), (9.4, 17.25, 9.4), 'brass', 'Connector'),
-            part(atlas, (9.4, 16.7, 6.3), (10.6, 17.05, 6.6), 'brass', 'Pointer')]
+    return [part(atlas, (7.6, 12, 7.6), (8.4, 23, 8.4), 'cast', 'Stem', {face: chute_dark for face in ALL}), part(atlas, (7.2, 16.5, 7.2), (8.8, 17.25, 8.8), 'brass', 'Connector'),
+            part(atlas, (8.8, 16.7, 6.9), (10.6, 17.05, 7.2), 'brass', 'Pointer')]
 
 
 def valve_elements(atlas):
@@ -304,8 +304,8 @@ def valve_elements(atlas):
             part(atlas, (5, 12.5, 5), (11, 13.5, 11), 'cast', 'Bonnet'), part(atlas, (6, 13.5, 6), (10, 14, 10), 'cast', 'BonnetNeck')]
     scale = pattern(['kb', 'ml', 'kb', 'ml'], {'k': INK, 'b': BRASS_RAMP[3], 'm': BRASS_RAMP[1], 'l': BRASS_RAMP[5]})
     yoke = [part(atlas, (4.5, 14, 6.5), (11.5, 15, 9.5), 'sage', 'YokeBottom', {face: chute_dark for face in ALL}), part(atlas, (4.5, 21, 6.5), (11.5, 22, 9.5), 'sage', 'YokeTop', {face: chute_dark for face in ALL}),
-            part(atlas, (4.5, 15, 7), (6, 21, 9), 'sage', 'YokeLeft', {face: chute_dark for face in ALL}), part(atlas, (10, 15, 7), (11.5, 21, 9), 'sage', 'YokeRight', {face: chute_dark for face in ALL}),
-            part(atlas, (6.6, 15, 6.6), (9.4, 15.25, 9.4), 'cast', 'PackingNut'), part(atlas, (10, 16, 6.6), (11.5, 20, 7), 'brass', 'Scale', {'north': scale})]
+            part(atlas, (4.5, 15, 7.5), (5.5, 21, 8.5), 'sage', 'YokeLeft', {face: chute_dark for face in ALL}), part(atlas, (10.5, 15, 7.5), (11.5, 21, 8.5), 'sage', 'YokeRight', {face: chute_dark for face in ALL}),
+            part(atlas, (6.6, 15, 6.6), (9.4, 15.25, 9.4), 'cast', 'PackingNut'), part(atlas, (10, 16, 7.2), (11.5, 20, 7.5), 'brass', 'Scale', {'north': scale})]
     # A disc: the lower and upper halves step out to the flange, which stands 1 px proud with eight bolt heads on top.
     plate = pattern(['ffff', 'fssf', 'fkkf', 'fssf', 'fkkf', 'ffff'], {'f': SAGE[1], 's': (232, 236, 240), 'k': CAST[1]})
     gauge = pattern(['bwb', 'wkw', 'bwb'], {'b': BRASS_RAMP[5], 'w': (236, 236, 228), 'k': INK})
@@ -371,10 +371,10 @@ def dish_obj(rotate):
                 quad(corners, [(i / sides, v0), ((i + 1) / sides, v0), ((i + 1) / sides, v1), (i / sides, v1)],
                      ((y1 - y0) * math.cos(tm), r0 - r1, (y1 - y0) * math.sin(tm)))
 
-    lathe(8, 8, [(0, 22), (3.5, 22), (8, 23.5), (8, 24.5), (3.5, 26), (0, 26)], 8)  # flat octagon underneath, 8 sloped faces, the 8 flange sides, 8 sloped faces, flat octagon crown
+    lathe(8, 8, [(0, 22), (7, 22), (8, 23.5), (8, 24.5), (7, 26), (0, 26)], 8)  # flat octagon underneath, 8 sloped faces, the 8 flange sides, 8 sloped faces, flat octagon crown
     for k in range(8):  # one bolt in each corner of the flange, where its rim is widest
         t = math.tau * (k + .5) / 8
-        lathe(8 + 7.6 * math.cos(t), 8 + 7.6 * math.sin(t), [(0, 24.5), (.3, 24.5), (.3, 25), (0, 25)], 6)
+        lathe(8 + 7.6 * math.cos(t), 8 + 7.6 * math.sin(t), [(0, 24.5), (.3, 24.5), (.3, 25.4), (0, 25.4)], 6)
     return '\n'.join(rows) + '\n'
 
 
