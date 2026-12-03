@@ -26,6 +26,8 @@ public class SmartControlPipeBlockEntity extends FlowRegulatorBlockEntity implem
     public enum Link { UNLINKED,LOCAL,REMOTE }
     private BlockPos master,panel;
     private float opening=1,shown=-1,prevShown,commanded,lastSent=1,pv,svShown;
+    /** Flow through the valve as a share of BASE_FLOW, sampled each control period and synced for the flow gauge; the client glides its needle toward it. */
+    private float flowRate,flowSent,flowShown,prevFlowShown;
     private long commandTick=-1000,lastSync;
     private int manual=100,sv=50;
     private Mode mode=Mode.LEVEL;
@@ -67,6 +69,7 @@ public class SmartControlPipeBlockEntity extends FlowRegulatorBlockEntity implem
     @Override public float opening() { return opening; }
     /** The opening the client draws: it glides toward the synced one each client tick and is interpolated between ticks. */
     public float shownOpening(float partialTicks) { return Mth.lerp(partialTicks,prevShown,shown); }
+    public float shownFlow(float partialTicks) { return Mth.lerp(partialTicks,prevFlowShown,flowShown); }
     /** Manual opening in UNLINKED, the level or ratio setting in LOCAL (percent). */
     public int setting() { return link()==Link.LOCAL ? sv : manual; }
     public void setSetting(int percent) { if (link()==Link.LOCAL) sv=percent;else manual=percent;changed(); }
@@ -92,9 +95,10 @@ public class SmartControlPipeBlockEntity extends FlowRegulatorBlockEntity implem
     @Override public float gaugeProgress() { return opening; }
     @Override public void tick() {
         super.tick();
-        if (level!=null && level.isClientSide) { prevShown=shown<0 ? opening : shown;shown=prevShown+(opening-prevShown)*GLIDE; }
+        if (level!=null && level.isClientSide) { prevShown=shown<0 ? opening : shown;shown=prevShown+(opening-prevShown)*GLIDE;prevFlowShown=flowShown;flowShown+=(flowRate-flowShown)*GLIDE; }
         if (level==null || level.isClientSide || level.getGameTime()%ControlLoop.PERIOD!=0) return;
         watchFlow();
+        flowRate=Mth.clamp(flow()/(float)BASE_FLOW,0,1);
         float target=opening;
         switch (link()) {
             case UNLINKED -> { status=Status.STABLE;target=manual/100f;opening=target; }
@@ -113,7 +117,7 @@ public class SmartControlPipeBlockEntity extends FlowRegulatorBlockEntity implem
                 else { target=commanded;opening=ControlLoop.damp(opening,target);status=p.status(); }
             }
         }
-        if (Math.abs(opening-lastSent)>0.01 || level.getGameTime()-lastSync>=SYNC_TICKS && (opening!=lastSent || link()!=Link.UNLINKED)) { lastSent=opening;lastSync=level.getGameTime();setChanged();sendData(); }
+        if (Math.abs(opening-lastSent)>0.01 || Math.abs(flowRate-flowSent)>0.02 || level.getGameTime()-lastSync>=SYNC_TICKS && (opening!=lastSent || link()!=Link.UNLINKED)) { lastSent=opening;flowSent=flowRate;lastSync=level.getGameTime();setChanged();sendData(); }
     }
     /** A lost link closes the valve at once. */
     private float failsafe() { status=Status.LINK_BROKEN;opening=0;loop.reset();return 0; }
@@ -143,7 +147,7 @@ public class SmartControlPipeBlockEntity extends FlowRegulatorBlockEntity implem
         if (panel!=null) tag.put("linkedPanelPos",NbtUtils.writeBlockPos(panel));
         tag.putFloat("opening",opening);tag.putInt("manual",manual);tag.putInt("sv",sv);tag.putString("mode",mode.name());tag.putString("action",action.name());
         tag.putInt("flowRole",role);tag.putString("ratioFluid",BuiltInRegistries.FLUID.getKey(ratioFluid).toString());tag.putString("status",status.name());
-        tag.putFloat("pv",pv);tag.putFloat("svShown",svShown);loop.save(tag);
+        tag.putFloat("pv",pv);tag.putFloat("svShown",svShown);tag.putFloat("flowRate",flowRate);loop.save(tag);
     }
     @Override protected void read(CompoundTag tag,HolderLookup.Provider lookup,boolean packet) {
         super.read(tag,lookup,packet);
@@ -152,7 +156,7 @@ public class SmartControlPipeBlockEntity extends FlowRegulatorBlockEntity implem
         manual=Math.clamp(tag.contains("manual") ? tag.getInt("manual") : 100,0,100);sv=Math.clamp(tag.contains("sv") ? tag.getInt("sv") : 50,0,100);
         mode=named(Mode.class,tag.getString("mode"),Mode.LEVEL);if (mode!=Mode.RATIO) mode=Mode.LEVEL;
         action=named(Action.class,tag.getString("action"),Action.AUTO);status=named(Status.class,tag.getString("status"),Status.STABLE);
-        role=Math.clamp(tag.getInt("flowRole"),0,2);pv=tag.getFloat("pv");svShown=tag.getFloat("svShown");
+        role=Math.clamp(tag.getInt("flowRole"),0,2);pv=tag.getFloat("pv");svShown=tag.getFloat("svShown");flowRate=Mth.clamp(tag.getFloat("flowRate"),0,1);flowSent=flowRate;
         var id=ResourceLocation.tryParse(tag.getString("ratioFluid"));ratioFluid=id==null ? Fluids.EMPTY : BuiltInRegistries.FLUID.get(id);
         loop.load(tag);
     }

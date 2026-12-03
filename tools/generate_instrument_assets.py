@@ -308,15 +308,15 @@ def valve_elements(atlas):
             part(atlas, (6.6, 15, 6.6), (9.4, 15.25, 9.4), 'cast', 'PackingNut'), part(atlas, (10, 16, 7.2), (11.5, 20, 7.5), 'brass', 'Scale', {'north': scale})]
     # A disc: the lower and upper halves step out to the flange, which stands 1 px proud with eight bolt heads on top.
     plate = pattern(['ffff', 'fssf', 'fkkf', 'fssf', 'fkkf', 'ffff'], {'f': SAGE[1], 's': (232, 236, 240), 'k': CAST[1]})
-    # Positioner stood 0.5 px off the yoke post on a dark bracket; on its outer face two small round gauges like the electrolysis meters:
-    # black bezel, white dial, black needle, drawn 8x8 texels onto 1.5 px.
-    dial = pattern(['sskkkkss', 'skwwwwks', 'kwwwwkwk', 'kwwwkwwk', 'kwwkwwwk', 'kwwwwwwk', 'skwwwwks', 'sskkkkss'], {'s': SAGE[5], 'w': (236, 236, 228), 'k': INK})
+    # Positioner stood 0.5 px off the yoke post on a dark bracket; on its side (facing +Z, across the pipe) two small round gauges like the
+    # electrolysis meters: black bezel and white dial drawn 8x8 texels onto 1.5 px; SmartControlPipeRenderer swings their needles (opening above, flow below).
+    dial = pattern(['sskkkkss', 'skwwwwks', 'kwwwwwwk', 'kwwwwwwk', 'kwwwwwwk', 'kwwwwwwk', 'skwwwwks', 'sskkkkss'], {'s': SAGE[5], 'w': (236, 236, 228), 'k': INK})
     black = lambda w, h: [[INK] * w for _ in range(h)]
-    positioner = [part(atlas, (0.5, 15, 5.5), (4, 21, 9.5), 'sage', 'Positioner', {'north': plate, 'south': plate}),
+    positioner = [part(atlas, (0.5, 15, 5.5), (4, 21, 9.5), 'sage', 'Positioner', {'north': plate}),
                   part(atlas, (4, 16.5, 7.6), (4.5, 19.5, 8.4), 'cast', 'PositionerBracket', {face: chute_dark for face in ALL})]
     for i, y in enumerate((16, 18.5)):
-        gauge = part(atlas, (0.35, y, 6.75), (0.5, y + 1.5, 8.25), 'cast', f'Gauge{i}', {face: black for face in ALL})
-        gauge['faces']['west'] = atlas.face(dial, 8, 8)
+        gauge = part(atlas, (1.5, y, 9.5), (3, y + 1.5, 9.65), 'cast', f'Gauge{i}', {face: black for face in ALL})
+        gauge['faces']['south'] = atlas.face(dial, 8, 8)
         positioner.append(gauge)
     lines = line(atlas, [(2.5, 21, 7.5), (2.5, 23, 7.5)], 'Line')
     return textures, [tube, rim_left, rim_right] + body + yoke + positioner + lines
