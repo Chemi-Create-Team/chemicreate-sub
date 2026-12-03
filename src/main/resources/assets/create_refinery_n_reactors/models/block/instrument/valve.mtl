@@ -1,14 +1,2 @@
 newmtl brass
 map_Kd #brass
-newmtl cast
-map_Kd #cast
-newmtl steel
-map_Kd #steel
-newmtl sage
-map_Kd #sage
-newmtl dial
-map_Kd #dial
-newmtl plate
-map_Kd #plate
-newmtl scale
-map_Kd #scale

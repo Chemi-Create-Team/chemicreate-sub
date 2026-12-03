@@ -1,0 +1,12 @@
+{
+  "parent": "block/block",
+  "loader": "neoforge:obj",
+  "flip_v": true,
+  "automatic_culling": false,
+  "model": "create_refinery_n_reactors:models/block/instrument/smart_control_pipe_dish_z.obj",
+  "ambientocclusion": false,
+  "textures": {
+    "brass": "create_refinery_n_reactors:block/instrument/valve_dish",
+    "particle": "create_refinery_n_reactors:block/instrument/valve_dish"
+  }
+}

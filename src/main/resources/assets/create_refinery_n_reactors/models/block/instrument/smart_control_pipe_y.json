@@ -3,14 +3,14 @@
   "loader": "neoforge:composite",
   "ambientocclusion": false,
   "textures": {
-    "particle": "create_refinery_n_reactors:block/instrument/valve_cast"
+    "particle": "create_refinery_n_reactors:block/instrument/valve_atlas"
   },
   "children": {
-    "pipe": {
-      "parent": "create_refinery_n_reactors:block/instrument/smart_control_pipe_pipe_y"
+    "parts": {
+      "parent": "create_refinery_n_reactors:block/instrument/smart_control_pipe_parts_y"
     },
-    "valve": {
-      "parent": "create_refinery_n_reactors:block/instrument/smart_control_pipe_valve_y"
+    "dish": {
+      "parent": "create_refinery_n_reactors:block/instrument/smart_control_pipe_dish_y"
     }
   }
 }

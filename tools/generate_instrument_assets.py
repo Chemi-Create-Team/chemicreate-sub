@@ -103,6 +103,74 @@ def canvas():
 
 
 
+
+# Valve palettes laid out like Create's smart chute brass (chute_smart / chute_smart_top), the same on every edge so no side looks different:
+# (corner, border, highlight, highlight2, inner ring, fill, thin). Brass takes only the chute's lighter colours (its dark browns read too heavy at this size);
+# stainless and sage-grey follow the same layout.
+BRASS_RAMP = ((191, 142, 85), (206, 160, 90), (255, 235, 140), (251, 220, 125), (228, 183, 99), (238, 193, 104), (247, 203, 108))
+CAST = ((96, 102, 111), (124, 131, 141), (222, 228, 235), (212, 219, 226), (160, 168, 178), (186, 194, 203), (196, 203, 211))
+SAGE = ((84, 90, 80), (108, 116, 103), (200, 208, 190), (190, 198, 180), (140, 149, 133), (166, 175, 157), (176, 185, 167))
+PALETTES = {'cast': CAST, 'sage': SAGE, 'brass': BRASS_RAMP}
+# chute_smart's brass from light to dark.
+CHUTE = ((255, 235, 140), (251, 220, 125), (247, 203, 108), (238, 193, 104), (228, 183, 99), (215, 170, 94), (206, 160, 90), (191, 142, 85), (175, 121, 79),
+         (158, 105, 71), (114, 71, 49))
+ATLAS_SIZE = 128  # texels; uv units are sixteenths of it, so 8 texels a uv unit and a face of w px takes w texels (16x, like every block texture)
+
+
+def ring_colour(tones, depth, u, v):
+    """The colour `depth` px in from a face's outline: the dark border, the bright highlight ring, the darker inner ring, then the fill."""
+    corner, border, high, high2, inner, fill, thin = tones
+    return border if depth == 0 else (high, high2)[(u + v) % 2] if depth == 1 else inner if depth == 2 else fill
+
+
+def bevel(tones, face, w, h):
+    """A face framed like Create's brass: a dark border with darker corners, a bright ring inside it, a darker ring, then the fill; symmetric, so the part
+    looks the same from every side. Faces 1 or 2 px across step between tones along their length, with dark ends."""
+    corner, *_, thin = tones
+    if min(w, h) <= 2:
+        # Along a thin part the tone steps between the fill and the highlights like the chute's edge rows, with dark ends where it turns a corner.
+        border, high2 = tones[1], tones[3]
+        along = lambda i, n: border if n >= 3 and i in (0, n - 1) else (thin, high2, thin, tones[5])[i % 4]
+        return [[along(u, w) if w >= h else along(v, h) for u in range(w)] for v in range(h)]
+    grid = []
+    for v in range(h):
+        row = []
+        for u in range(w):
+            depth = min(u, v, w - 1 - u, h - 1 - v)
+            row.append(corner if depth == 0 and (u in (0, w - 1)) and (v in (0, h - 1)) else ring_colour(tones, depth, u, v))
+        grid.append(row)
+    return grid
+
+
+class Atlas:
+    """Collects the valve's faces, packs each into its own texel rectangle at one texel a model pixel, paints it and gives back its uv."""
+    def __init__(self):
+        self.faces = []
+
+    def face(self, painter, w, h):
+        entry = {'texture': '#atlas'}
+        self.faces.append((entry, painter, w, h))
+        return entry
+
+    def bake(self):
+        image = Image.new('RGBA', (ATLAS_SIZE, ATLAS_SIZE))
+        x = y = row = 0
+        for entry, painter, w, h in sorted(self.faces, key=lambda item: -math.ceil(item[3] - 1e-6)):
+            tw, th = max(1, math.ceil(w - 1e-6)), max(1, math.ceil(h - 1e-6))
+            if x + tw > ATLAS_SIZE:
+                x, y, row = 0, y + row + 1, 0
+            assert y + th <= ATLAS_SIZE, 'valve atlas full'
+            for v, line in enumerate(painter(tw, th)):
+                for u, colour in enumerate(line):
+                    image.putpixel((x + u, y + v), colour + (255,))
+            entry['uv'] = [round(c * 16 / ATLAS_SIZE, 5) for c in (x, y, x + max(w, .01), y + max(h, .01))]
+            x, row = x + tw + 1, max(row, th)
+        return image
+
+
+FACE_SIZE = {'north': (0, 1), 'south': (0, 1), 'west': (2, 1), 'east': (2, 1), 'up': (0, 2), 'down': (0, 2)}
+
+
 def parts_sheet():
     image, d = canvas()
     for index, colour in enumerate(SWATCHES.values()):
@@ -150,6 +218,7 @@ def panel_face(left_open, right_open):
 # ---------------------------------------------------------------- smart control pipe
 
 PIPE_TEXTURE = NS + 'block/transport/stainless_steel_pipes'
+ATLAS = NS + 'block/instrument/valve_atlas'
 # Create's pipe sprite (32x32, uv in sixteenths of it): the 8 px tube strip and the 10x10 rim with its 2 px wall, as in create:block/fluid_pipe/connection and rim.
 TUBE_UV = {'north': ([0, 0, 4, 8], 90), 'south': ([0, 8, 4, 0], 90), 'up': ([0, 8, 4, 0], 90), 'down': ([0, 0, 4, 8], 270)}
 RIM_UV = {'east': {'north': ([9.5, 16, 10.5, 11], 0), 'east': ([11, 11, 16, 16], 0), 'south': ([10.5, 11, 9.5, 16], 0), 'west': ([11, 11, 16, 16], 0),
@@ -165,198 +234,126 @@ def pipe_faces(uv):
     return faces
 
 
-# ---------------------------------------------------------------- smart control valve: an OBJ mesh of lathed parts
-
-VALVE_TEXTURE = 32  # 32x materials: a smooth metal ramp across each face
-# Create's brass from its reddish shadow to its cream highlight (chute_smart's ramp, lit end extended), and the cast-iron and sage-grey ramps beside it.
-BRASS_RAMP = ((114, 71, 49), (158, 105, 71), (191, 142, 85), (228, 183, 99), (247, 203, 108), (255, 235, 140), (255, 247, 196))
-CAST_RAMP = ((86, 92, 101), (124, 131, 141), (160, 168, 178), (196, 203, 211), (222, 228, 235))
-SAGE_RAMP = ((84, 90, 80), (108, 116, 103), (140, 149, 133), (176, 185, 167), (200, 208, 190))
-VALVE_MATERIALS = ('brass', 'cast', 'steel', 'sage', 'dial', 'plate', 'scale')
+SIDES = ('north', 'south', 'west', 'east')
 
 
-def ramp(tones, t):
-    t = min(max(t, 0), 1) * (len(tones) - 1)
-    a, b = tones[int(t)], tones[min(int(t) + 1, len(tones) - 1)]
-    return tuple(round(x + (y - x) * (t - int(t))) for x, y in zip(a, b))
+def part(atlas, start, end, material, name, paint=None):
+    """A cuboid whose every face gets its own atlas rectangle; `material` is a palette name, `paint` maps a face to a painter (w, h) -> rows for special faces."""
+    size = [b - a for a, b in zip(start, end)]
+    faces = {}
+    for face, (i, j) in FACE_SIZE.items():
+        painter = (paint or {}).get(face) or (lambda w, h, face=face: bevel(PALETTES[material], face, w, h))
+        faces[face] = atlas.face(painter, size[i], size[j])
+    return {'from': list(start), 'to': list(end), 'name': name, 'faces': faces}
 
 
-def sheen(tones):
-    """Two soft highlights round the width (a lathed part's u runs once round it), easing toward the shadow at the top and bottom rows."""
-    image = Image.new('RGB', (VALVE_TEXTURE, VALVE_TEXTURE))
-    for u in range(VALVE_TEXTURE):
-        light = .5 + .5 * math.cos(2 * math.tau * (u + .5) / VALVE_TEXTURE)
-        for v in range(VALVE_TEXTURE):
-            edge = abs((v + .5) / VALVE_TEXTURE * 2 - 1) ** 3
-            image.putpixel((u, v), ramp(tones, .28 + .7 * light - .15 * edge))
-    return image
+def line(atlas, points, name):
+    """A 1 px brass impulse line through `points` (each run along one axis), with a 1.2 px fitting at every end and bend."""
+    parts = []
+    for index, (a, b) in enumerate(zip(points, points[1:])):
+        start = [min(p, q) - (0 if p != q else .5) for p, q in zip(a, b)]
+        end = [max(p, q) + (0 if p != q else .5) for p, q in zip(a, b)]
+        parts.append(part(atlas, start, end, 'brass', f'{name}Run{index}'))
+    return parts + [part(atlas, [c - .6 for c in p], [c + .6 for c in p], 'brass', f'{name}Fitting{index}') for index, p in enumerate(points)]
+
+
+def pattern(rows, colours):
+    """A painter for a fixed pixel pattern, cropped or padded with its last row and column to the face."""
+    return lambda w, h: [[colours[rows[min(v, len(rows) - 1)][min(u, len(rows[0]) - 1)]] for u in range(w)] for v in range(h)]
 
 
 def dark_stainless(w, h):
-    """The stainless pipe's own tube strip darkened to 80 %, pixel for pixel: its 8 px profile spread across the width, its rows along the height."""
+    """The stainless pipe's own tube strip darkened to 80 %, pixel for pixel: its 8 px profile spread across the face's width, its rows along the height."""
     sprite = Image.open(ASSETS / 'textures/block/transport/stainless_steel_pipes.png').convert('RGB')
     return [[tuple(round(c * .8) for c in sprite.getpixel((u * 8 // w, v % 16))) for u in range(w)] for v in range(h)]
 
 
-def valve_textures():
-    images = {'brass': sheen(BRASS_RAMP), 'cast': sheen(CAST_RAMP), 'sage': sheen(SAGE_RAMP), 'steel': Image.new('RGB', (VALVE_TEXTURE, VALVE_TEXTURE))}
-    for v, row in enumerate(dark_stainless(VALVE_TEXTURE, VALVE_TEXTURE)):
-        for u, colour in enumerate(row):
-            images['steel'].putpixel((u, v), colour)
-    dial = images['brass'].copy()
-    d = ImageDraw.Draw(dial)
-    d.ellipse((3, 3, 28, 28), fill=CREAM)
-    for k in range(7):  # ticks over a 270 degree sweep, then the needle at about two thirds
-        a = math.radians(225 - 45 * k)
-        d.line((16 + 9 * math.cos(a), 16 - 9 * math.sin(a), 16 + 12 * math.cos(a), 16 - 12 * math.sin(a)), fill=INK)
-    d.line((16, 16, 16 + 10 * math.cos(math.radians(20)), 16 - 10 * math.sin(math.radians(20))), fill=RED, width=2)
-    d.ellipse((14, 14, 17, 17), fill=INK)
-    plate = images['sage'].copy()
-    d = ImageDraw.Draw(plate)
-    d.rectangle((5, 6, 26, 18), fill=(222, 226, 230), outline=CAST_RAMP[1])
-    for y in (9, 12, 15):
-        d.line((8, y, 8 + (23 - y), y), fill=INK)
-    scale = images['brass'].copy()
-    d = ImageDraw.Draw(scale)
-    for y in range(2, 32, 6):
-        d.line((0, y, 20 if y % 12 == 2 else 12, y), fill=INK, width=2)
-    images |= {'dial': dial, 'plate': plate, 'scale': scale}
-    for name, image in images.items():
-        image.save(TEXTURES / f'valve_{name}.png')
+def stem_elements(atlas):
+    """Authored at opening 0 (fully down, the spring-closed position) in the pipe-along-X frame; the renderer lifts it by STEM_TRAVEL (2 px) as the diaphragm rises.
+    A 2 px stem in darkened stainless from inside the bonnet into the dishes, so it never shows an end, the brass connector and its pointer."""
+    return [part(atlas, (7, 12, 7), (9, 23, 9), 'cast', 'Stem', {face: dark_stainless for face in ALL}), part(atlas, (6.6, 16.5, 6.6), (9.4, 17.25, 9.4), 'brass', 'Connector'),
+            part(atlas, (9.4, 16.7, 6.3), (10.6, 17.05, 6.6), 'brass', 'Pointer')]
 
 
-def unit(axis):
-    return tuple(float(i == axis) for i in range(3))
+def valve_elements(atlas):
+    """Pipe along X, actuator on +Y; the stainless tube and rims are Create's pipe cross-section in the stainless sprite, so a stainless pipe joins it without a seam.
+    A plain cast globe body between two flange plates; on its bonnet a tall open U yoke round the moving stem with a brass travel scale, then a disc-shaped
+    actuator whose bolted flange stands out furthest. A positioner with a name plate and two gauges hangs on the -X side of the yoke and feeds the lower dish
+    through one brass impulse line. Every other face is painted into the valve atlas at one texel a pixel."""
+    textures = {'pipe': PIPE_TEXTURE, 'atlas': ATLAS}
+    tube = {'from': [0, 4, 4], 'to': [16, 12, 12], 'name': 'Pipe', 'faces': pipe_faces(TUBE_UV)}
+    rim_left = {'from': [0, 3, 3], 'to': [2, 13, 13], 'name': 'RimLeft', 'faces': pipe_faces(RIM_UV['west'])}
+    rim_right = {'from': [14, 3, 3], 'to': [16, 13, 13], 'name': 'RimRight', 'faces': pipe_faces(RIM_UV['east'])}
+    body = [part(atlas, (4.5, 3.5, 3), (11.5, 12.5, 13), 'cast', 'Body'), part(atlas, (5.5, 2.5, 4), (10.5, 3.5, 12), 'cast', 'BodyBottom'),
+            part(atlas, (3, 2.5, 2.5), (4.5, 13.5, 13.5), 'cast', 'FlangeLeft'), part(atlas, (11.5, 2.5, 2.5), (13, 13.5, 13.5), 'cast', 'FlangeRight'),
+            part(atlas, (5, 12.5, 5), (11, 13.5, 11), 'cast', 'Bonnet'), part(atlas, (6, 13.5, 6), (10, 14, 10), 'cast', 'BonnetNeck')]
+    scale = pattern(['kb', 'ml', 'kb', 'ml'], {'k': INK, 'b': BRASS_RAMP[3], 'm': BRASS_RAMP[1], 'l': BRASS_RAMP[5]})
+    yoke = [part(atlas, (4.5, 14, 6.5), (11.5, 15, 9.5), 'sage', 'YokeBottom', {face: dark_stainless for face in ALL}), part(atlas, (4.5, 21, 6.5), (11.5, 22, 9.5), 'sage', 'YokeTop', {face: dark_stainless for face in ALL}),
+            part(atlas, (4.5, 15, 7), (6, 21, 9), 'sage', 'YokeLeft', {face: dark_stainless for face in ALL}), part(atlas, (10, 15, 7), (11.5, 21, 9), 'sage', 'YokeRight', {face: dark_stainless for face in ALL}),
+            part(atlas, (6.6, 15, 6.6), (9.4, 15.25, 9.4), 'cast', 'PackingNut'), part(atlas, (10, 16, 6.6), (11.5, 20, 7), 'brass', 'Scale', {'north': scale})]
+    # A disc: the lower and upper halves step out to the flange, which stands 1 px proud with eight bolt heads on top.
+    plate = pattern(['ffff', 'fssf', 'fkkf', 'fssf', 'fkkf', 'ffff'], {'f': SAGE[1], 's': (232, 236, 240), 'k': CAST[1]})
+    gauge = pattern(['bwb', 'wkw', 'bwb'], {'b': BRASS_RAMP[5], 'w': (236, 236, 228), 'k': INK})
+    positioner = [part(atlas, (1, 15, 5.5), (4.5, 21, 9.5), 'sage', 'Positioner', {'north': plate, 'south': plate})]
+    positioner += [part(atlas, (0, y, 6), (1, y + 3, 9), 'brass', f'Gauge{i}', {'west': gauge}) for i, y in enumerate((15, 18))]
+    lines = line(atlas, [(2.5, 21, 7.5), (2.5, 23, 7.5)], 'Line')
+    return textures, [tube, rim_left, rim_right] + body + yoke + positioner + lines
 
 
-class Mesh:
-    """Quads in model pixels, written in blocks; each quad's winding is set from the outward direction it is given, so every face shows from outside."""
-    def __init__(self, rotate=lambda x, y, z: (x, y, z)):
-        self.rows, self.count, self.material, self.rotate = ['mtllib valve.mtl'], 0, None, rotate
+def shape_elements():
+    """Selection and collision boxes in the same frame: the main parts, without bolts, lines, gauges and the scale."""
+    return [box(part['from'], part['to'], '#parts', None, ALL) for part in valve_elements(Atlas())[1]
+            if math.prod(b - a for a, b in zip(part['from'], part['to'])) >= 4 and not part['name'].startswith(('Line', 'Gauge'))] + [box((0, 22, 0), (16, 27.5, 16), '#parts')]
 
-    def quad(self, material, points, uvs, outward):
+
+# The diaphragm case alone is a lathed OBJ mesh (24-sided), so it reads round; the rest of the valve stays boxes in the atlas.
+DISH_TEXTURE = NS + 'block/instrument/valve_dish'
+
+
+def dish_texture():
+    """chute_smart's middle brass tones only, two soft highlights round the width (u runs once round the dish), a little darker at the rim rows."""
+    tones = (CHUTE[6], CHUTE[4], CHUTE[3], CHUTE[2], CHUTE[1])
+    image = Image.new('RGB', (32, 32))
+    for u in range(32):
+        light = .5 + .5 * math.cos(2 * math.tau * (u + .5) / 32)
+        for v in range(32):
+            t = (.3 + .6 * light - .2 * abs((v + .5) / 16 - 1) ** 3) * (len(tones) - 1)
+            i = min(int(t), len(tones) - 2)
+            image.putpixel((u, v), tuple(round(x + (y - x) * (t - i)) for x, y in zip(tones[i], tones[i + 1])))
+    image.save(TEXTURES / 'valve_dish.png')
+
+
+def dish_obj(rotate):
+    """The case: lower and upper dome round the bolted flange, lathed round the stem axis, with 12 hex bolts on the flange; quads wound to face outward."""
+    rows, count = ['mtllib valve.mtl', 'usemtl brass'], 0
+
+    def quad(points, uvs, outward):
+        nonlocal count
         normal = [sum((p[(i + 1) % 3] - q[(i + 1) % 3]) * (p[(i + 2) % 3] + q[(i + 2) % 3]) for p, q in zip(points, points[1:] + points[:1])) for i in range(3)]
         if sum(a * b for a, b in zip(normal, outward)) < 0:
             points, uvs = points[::-1], uvs[::-1]
-        if material != self.material:
-            self.material = material
-            self.rows.append('usemtl ' + material)
         for point, (u, v) in zip(points, uvs):
-            turned = [c + 8 for c in self.rotate(*(c - 8 for c in point))]
-            self.rows += ['v ' + ' '.join(f'{c / 16:.5f}' for c in turned), f'vt {u:.5f} {1 - v:.5f}']
-        self.rows.append('f ' + ' '.join(f'{self.count + i}/{self.count + i}' for i in range(1, 5)))
-        self.count += 4
+            turned = [c + 8 for c in rotate(*(c - 8 for c in point))]
+            rows.extend(['v ' + ' '.join(f'{c / 16:.5f}' for c in turned), f'vt {u:.5f} {1 - v:.5f}'])
+        rows.append('f ' + ' '.join(f'{count + i}/{count + i}' for i in range(1, 5)))
+        count += 4
 
-    def lathe(self, axis, centre, profile, material, sides=16, caps=None):
-        """Turns profile [(radius, height along axis)] round the line through centre (a point, its axis coordinate ignored), outside on the profile's right
-        as it runs from the low end to the high end. u runs once round, v along the profile; segments named in caps take a flat, centred uv in their material."""
-        e1, e2, a = unit((axis + 1) % 3), unit((axis + 2) % 3), unit(axis)
-        lengths = [0]
-        for (r0, h0), (r1, h1) in zip(profile, profile[1:]):
-            lengths.append(lengths[-1] + math.hypot(r1 - r0, h1 - h0))
-        reach = max(r for r, _ in profile)
-
-        def point(r, h, t):
-            return tuple(centre[i] * (1 - a[i]) + h * a[i] + r * (math.cos(t) * e1[i] + math.sin(t) * e2[i]) for i in range(3))
-
-        for j, ((r0, h0), (r1, h1)) in enumerate(zip(profile, profile[1:])):
+    def lathe(cx, cz, profile, sides):
+        """profile [(radius, y)] runs from the bottom centre round the outside to the top centre."""
+        for j, ((r0, y0), (r1, y1)) in enumerate(zip(profile, profile[1:])):
             for i in range(sides):
                 t0, t1 = math.tau * (i + .5) / sides, math.tau * (i + 1.5) / sides
                 tm = (t0 + t1) / 2
-                outward = tuple((h1 - h0) * (math.cos(tm) * e1[k] + math.sin(tm) * e2[k]) - (r1 - r0) * a[k] for k in range(3))
-                corners = [(r0, h0, t0), (r0, h0, t1), (r1, h1, t1), (r1, h1, t0)]
-                if caps and j in caps:
-                    uvs = [(.5 + .5 * r / reach * math.cos(t), .5 - .5 * r / reach * math.sin(t)) for r, _, t in corners]
-                    self.quad(caps[j], [point(*c) for c in corners], uvs, outward)
-                else:
-                    vs = (lengths[j] / lengths[-1], lengths[j + 1] / lengths[-1])
-                    self.quad(material, [point(*c) for c in corners], [(i / sides, vs[0]), ((i + 1) / sides, vs[0]), ((i + 1) / sides, vs[1]), (i / sides, vs[1])], outward)
+                corners = [(cx + r * math.cos(t), y, cz + r * math.sin(t)) for r, y, t in ((r0, y0, t0), (r0, y0, t1), (r1, y1, t1), (r1, y1, t0))]
+                v0, v1 = j / (len(profile) - 1), (j + 1) / (len(profile) - 1)
+                quad(corners, [(i / sides, v0), ((i + 1) / sides, v0), ((i + 1) / sides, v1), (i / sides, v1)],
+                     ((y1 - y0) * math.cos(tm), r0 - r1, (y1 - y0) * math.sin(tm)))
 
-    def cylinder(self, axis, centre, low, high, radius, material, sides=16, caps=None):
-        self.lathe(axis, centre, [(0, low), (radius, low), (radius, high), (0, high)], material, sides, caps)
-
-    def box(self, low, high, material, faces=None):
-        for axis in range(3):
-            for side in (0, 1):
-                b, c = (axis + 1) % 3, (axis + 2) % 3
-                corners = []
-                for u, v in ((0, 0), (1, 0), (1, 1), (0, 1)):
-                    p = [0, 0, 0]
-                    p[axis], p[b], p[c] = (low, high)[side][axis], (low[b], high[b])[u], (low[c], high[c])[v]
-                    corners.append(tuple(p))
-                name = ('west', 'east', 'down', 'up', 'north', 'south')[axis * 2 + side]
-                self.quad((faces or {}).get(name, material), corners, [(0, 1), (1, 1), (1, 0), (0, 0)], tuple((side * 2 - 1) * x for x in unit(axis)))
-
-    def sweep(self, path, radius, material, sides=8):
-        """A round pipe along path (points in one plane normal to z), capped at both ends."""
-        rings = []
-        for k, p in enumerate(path):
-            a, b = path[max(k - 1, 0)], path[min(k + 1, len(path) - 1)]
-            d = [y - x for x, y in zip(a, b)]
-            n = math.hypot(*d)
-            d = [x / n for x in d]
-            side = (d[1], -d[0], 0)  # in the path's plane, normal to the run
-            rings.append([tuple(p[i] + radius * (math.cos(math.tau * (s + .5) / sides) * side[i] + math.sin(math.tau * (s + .5) / sides) * (i == 2)) for i in range(3))
-                          for s in range(sides)])
-        for k in range(len(path) - 1):
-            for s in range(sides):
-                corners = [rings[k][s], rings[k][(s + 1) % sides], rings[k + 1][(s + 1) % sides], rings[k + 1][s]]
-                mid = [(x + y) / 2 for x, y in zip(path[k], path[k + 1])]
-                outward = [sum(c[i] for c in corners) / 4 - mid[i] for i in range(3)]
-                self.quad(material, corners, [(s / sides, k / len(path)), ((s + 1) / sides, k / len(path)), ((s + 1) / sides, (k + 1) / len(path)), (s / sides, (k + 1) / len(path))], outward)
-        for ring, end, other in ((rings[0], path[0], path[1]), (rings[-1], path[-1], path[-2])):
-            for s in range(0, sides, 2):
-                self.quad(material, [end, ring[s], ring[(s + 1) % sides], ring[(s + 2) % sides]], [(.5, .5), (0, 0), (1, 0), (1, 1)], [x - y for x, y in zip(end, other)])
-
-    def save(self, name):
-        (MODELS / f'{name}.obj').write_text('\n'.join(self.rows) + '\n')
-        return {'parent': 'block/block', 'loader': 'neoforge:obj', 'model': NS + f'models/block/instrument/{name}.obj', 'flip_v': True, 'automatic_culling': False,
-                'ambientocclusion': False, 'textures': {m: NS + f'block/instrument/valve_{m}' for m in VALVE_MATERIALS} | {'particle': NS + 'block/instrument/valve_cast'}}
-
-
-X, Y = 0, 1
-CENTRE = (8, 8, 8)
-
-
-def stem_mesh(mesh):
-    """The moving stem: a round rod in the darkened stainless, its hex coupling and the brass travel pointer."""
-    mesh.cylinder(Y, CENTRE, 12, 23, 1, 'steel', 12)
-    mesh.cylinder(Y, CENTRE, 16.5, 17.25, 1.7, 'brass', 6)
-    mesh.box((9.4, 16.7, 6.3), (10.6, 17.05, 6.7), 'brass')
-
-
-def valve_mesh(mesh):
-    """Pipe along X, actuator on +Y. A round cast globe body between round bolted flanges, a stepped bonnet, a stainless yoke of two round posts between
-    two round plates, then the brass diaphragm case: a lathed lower and upper dome round a bolted flange, 24-sided. A positioner with a name plate and two
-    round gauges hangs on the -X side and feeds the lower dome through a brass impulse line with a rounded bend."""
-    mesh.lathe(X, CENTRE, [(0, 4.5), (4.2, 4.5), (5, 5.4), (5.3, 6.6), (5.4, 8), (5.3, 9.4), (5, 10.6), (4.2, 11.5), (0, 11.5)], 'cast')
-    for low, high, out in ((3, 4.5, 2.6), (11.5, 13, 13.4)):
-        mesh.cylinder(X, CENTRE, low, high, 5.5, 'cast')
-        for k in range(4):
-            t = math.tau * (k + .5) / 4
-            mesh.cylinder(X, (0, 8 + 4.4 * math.cos(t), 8 + 4.4 * math.sin(t)), min(out, low), max(out, high), .5, 'brass', 6)
-    mesh.lathe(Y, CENTRE, [(0, 12), (3.2, 12), (3.2, 13.4), (2.2, 13.6), (2.2, 14), (0, 14)], 'cast')
-    for low, high in ((14, 15), (21, 22)):
-        mesh.cylinder(Y, CENTRE, low, high, 3.9, 'steel')
-    for x in (5.2, 10.8):
-        mesh.cylinder(Y, (x, 0, 8), 15, 21, .9, 'steel', 12)
-    mesh.cylinder(Y, CENTRE, 15, 15.4, 1.6, 'cast', 6)
-    mesh.box((10, 16, 6.6), (11.6, 20, 6.9), 'brass', {'north': 'scale'})
-    mesh.lathe(Y, CENTRE, [(0, 22), (3.6, 22), (5.6, 22.5), (6.9, 23.3), (7.4, 24), (8, 24), (8, 25), (7.4, 25), (6.9, 25.7), (5.6, 26.5), (3.6, 27.1),
-                           (2, 27.4), (0, 27.5)], 'brass', 24)
+    lathe(8, 8, [(0, 22), (3.6, 22), (5.6, 22.5), (6.9, 23.3), (7.4, 24), (8, 24), (8, 25), (7.4, 25), (6.9, 25.7), (5.6, 26.5), (3.6, 27.1), (2, 27.4), (0, 27.5)], 24)
     for k in range(12):
-        t = math.tau * k / 12
-        mesh.cylinder(Y, (8 + 7.6 * math.cos(t), 0, 8 + 7.6 * math.sin(t)), 25, 25.5, .4, 'brass', 6)
-    mesh.box((1, 15, 5.5), (4.5, 21, 9.5), 'sage', {'north': 'plate', 'south': 'plate'})
-    for y in (16.5, 19.5):
-        mesh.cylinder(X, (0, y, 7.5), .2, 1, 1.35, 'brass', 12, {0: 'dial'})
-    bend = [(3 - .8 * math.cos(t), 21.6 + .8 * math.sin(t), 7.5) for t in (math.pi / 2 * k / 4 for k in range(5))]
-    mesh.sweep([(2.2, 21, 7.5)] + bend + [(3.9, 22.4, 7.5)], .45, 'brass')
+        lathe(8 + 7.6 * math.cos(math.tau * k / 12), 8 + 7.6 * math.sin(math.tau * k / 12), [(0, 25), (.4, 25), (.4, 25.5), (0, 25.5)], 6)
+    return '\n'.join(rows) + '\n'
 
-
-# Selection and collision boxes in the same frame.
-VALVE_SHAPE = [((0, 3, 3), (2, 13, 13)), ((14, 3, 3), (16, 13, 13)), ((0, 4, 4), (16, 12, 12)), ((3, 2.5, 2.5), (13, 13.5, 13.5)), ((4.8, 13.5, 4.8), (11.2, 14, 11.2)),
-               ((4.2, 14, 6.5), (11.8, 22, 9.5)), ((0, 22, 0), (16, 27.5, 16)), ((0, 15, 5.5), (4.5, 21, 9.5))]
 
 VALVE_LAYOUTS = {
     'x': lambda x, y, z: (x, y, z),
@@ -366,31 +363,29 @@ VALVE_LAYOUTS = {
 
 
 def generate_valve():
-    valve_textures()
-    (MODELS / 'valve.mtl').write_text(''.join(f'newmtl {m}\nmap_Kd #{m}\n' for m in VALVE_MATERIALS))
-    tube = {'from': [0, 4, 4], 'to': [16, 12, 12], 'name': 'Pipe', 'faces': pipe_faces(TUBE_UV)}
-    rim_left = {'from': [0, 3, 3], 'to': [2, 13, 13], 'name': 'RimLeft', 'faces': pipe_faces(RIM_UV['west'])}
-    rim_right = {'from': [14, 3, 3], 'to': [16, 13, 13], 'name': 'RimRight', 'faces': pipe_faces(RIM_UV['east'])}
+    atlas = Atlas()
+    textures, elements = valve_elements(atlas)
+    stem = stem_elements(atlas)
+    atlas.bake().save(TEXTURES / 'valve_atlas.png')
+    dish_texture()
+    (MODELS / 'valve.mtl').write_text('newmtl brass\nmap_Kd #brass\n')
     shape_path = ASSETS / 'heating_shapes.json'
     shapes = json.loads(shape_path.read_text())
     variants = {}
     for axis, rotate in VALVE_LAYOUTS.items():
-        # The stainless tube and rims stay Create's pipe cross-section in the stainless sprite, so a stainless pipe joins without a seam.
-        write(MODELS / f'smart_control_pipe_pipe_{axis}.json', model({'pipe': PIPE_TEXTURE, 'particle': PIPE_TEXTURE}, turn([tube, rim_left, rim_right], rotate)))
-        mesh = Mesh(rotate)
-        valve_mesh(mesh)
-        write(MODELS / f'smart_control_pipe_valve_{axis}.json', mesh.save(f'smart_control_pipe_valve_{axis}'))
-        write(MODELS / f'smart_control_pipe_{axis}.json', {'parent': 'block/block', 'loader': 'neoforge:composite', 'ambientocclusion': False,
-            'textures': {'particle': NS + 'block/instrument/valve_cast'},
-            'children': {part: {'parent': NS + f'block/instrument/smart_control_pipe_{part}_{axis}'} for part in ('pipe', 'valve')}})
-        shapes['smart_control_pipe/' + axis] = [part['from'] + part['to'] for part in turn([{'from': list(a), 'to': list(b), 'faces': {}} for a, b in VALVE_SHAPE], rotate)]
+        write(MODELS / f'smart_control_pipe_parts_{axis}.json', model(textures | {'particle': ATLAS}, turn(elements, rotate)) | {'ambientocclusion': False})
+        (MODELS / f'smart_control_pipe_dish_{axis}.obj').write_text(dish_obj(rotate))
+        write(MODELS / f'smart_control_pipe_dish_{axis}.json', {'parent': 'block/block', 'loader': 'neoforge:obj', 'flip_v': True, 'automatic_culling': False,
+            'model': NS + f'models/block/instrument/smart_control_pipe_dish_{axis}.obj', 'ambientocclusion': False, 'textures': {'brass': DISH_TEXTURE, 'particle': DISH_TEXTURE}})
+        write(MODELS / f'smart_control_pipe_{axis}.json', {'parent': 'block/block', 'loader': 'neoforge:composite', 'ambientocclusion': False, 'textures': {'particle': ATLAS},
+            'children': {name: {'parent': NS + f'block/instrument/smart_control_pipe_{name}_{axis}'} for name in ('parts', 'dish')}})
+        shapes['smart_control_pipe/' + axis] = [part['from'] + part['to'] for part in turn(shape_elements(), rotate)]
         variants[f'axis={axis}'] = {'model': NS + f'block/instrument/smart_control_pipe_{axis}'}
-    mesh = Mesh()
-    stem_mesh(mesh)
-    write(MODELS / 'valve_stem.json', mesh.save('valve_stem'))
+    write(MODELS / 'valve_stem.json', model({'particle': ATLAS, 'atlas': ATLAS}, stem) | {'ambientocclusion': False})
     write(shape_path, shapes)
     write(ASSETS / 'blockstates/smart_control_pipe.json', {'variants': variants})
     write(ASSETS / 'models/item/smart_control_pipe.json', {'parent': NS + 'block/instrument/smart_control_pipe_x'})
+
 
 # ---------------------------------------------------------------- instrument panel
 
