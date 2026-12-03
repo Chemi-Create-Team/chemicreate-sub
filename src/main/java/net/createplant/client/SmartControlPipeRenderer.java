@@ -14,10 +14,10 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
-/** The actuator stem rises 0..1.25 px and the gauge needle sweeps its dial with the valve opening. */
+/** The actuator stem rises 0..1.25 px with the valve opening. */
 public class SmartControlPipeRenderer extends SafeBlockEntityRenderer<SmartControlPipeBlockEntity> {
-    private static final PartialModel STEM = part("valve_stem"), NEEDLE = part("valve_needle");
-    private static final float STEM_TRAVEL = 1.25f / 16, NEEDLE_SWEEP = 120 * Mth.DEG_TO_RAD, HUB_X = 8f / 16, HUB_Y = 8f / 16;
+    private static final PartialModel STEM = part("valve_stem");
+    private static final float STEM_TRAVEL = 1.25f / 16;
     private static PartialModel part(String name) { return PartialModel.of(CreatePlant.location("block/instrument/" + name)); }
     public static void init() { }
     public SmartControlPipeRenderer(BlockEntityRendererProvider.Context context) { }
@@ -25,9 +25,7 @@ public class SmartControlPipeRenderer extends SafeBlockEntityRenderer<SmartContr
     @Override protected void renderSafe(SmartControlPipeBlockEntity be, float partialTicks, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
         var state = be.getBlockState();
         float opening = be.shownOpening(partialTicks);
-        var vertices = buffers.getBuffer(RenderType.solid());
-        turned(STEM, state).translate(0, STEM_TRAVEL * opening, 0).light(light).renderInto(pose, vertices);
-        turned(NEEDLE, state).translate(HUB_X, HUB_Y, 0).rotateZ(NEEDLE_SWEEP * (opening - .5f)).translate(-HUB_X, -HUB_Y, 0).light(light).renderInto(pose, vertices);
+        turned(STEM, state).translate(0, STEM_TRAVEL * opening, 0).light(light).renderInto(pose, buffers.getBuffer(RenderType.solid()));
     }
 
     /** The partials are authored with the pipe along X and the actuator up; this turns them like the block models of the other axes. */

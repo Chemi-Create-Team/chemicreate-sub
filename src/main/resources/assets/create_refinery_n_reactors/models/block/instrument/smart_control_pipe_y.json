@@ -2,11 +2,10 @@
   "parent": "block/block",
   "textures": {
     "pipe": "create_refinery_n_reactors:block/transport/stainless_steel_pipes",
-    "gold": "create:block/brass_block",
-    "gauge": "create_refinery_n_reactors:block/instrument/valve_gauge",
     "housing": "create_refinery_n_reactors:block/instrument/valve_housing",
     "housing_end": "create_refinery_n_reactors:block/instrument/valve_housing_end",
-    "particle": "create:block/brass_block",
+    "cap": "create_refinery_n_reactors:block/instrument/valve_cap",
+    "particle": "create_refinery_n_reactors:block/instrument/valve_housing",
     "parts": "create_refinery_n_reactors:block/instrument/parts"
   },
   "elements": [
@@ -289,71 +288,71 @@
     },
     {
       "from": [
-        7,
-        5.5,
+        6.5,
+        5,
         1.5
       ],
       "to": [
-        9,
+        9.5,
         6.5,
         3
       ],
       "faces": {
         "up": {
-          "texture": "#parts",
+          "texture": "#housing",
           "uv": [
-            2.5,
-            4.5,
-            3.5,
+            6,
+            4,
+            9,
             5.5
           ]
         },
         "down": {
-          "texture": "#parts",
+          "texture": "#housing",
           "uv": [
-            2.5,
-            4.5,
-            3.5,
+            6,
+            4,
+            9,
             5.5
           ],
           "rotation": 180
         },
         "north": {
-          "texture": "#parts",
+          "texture": "#housing",
           "uv": [
-            14.5,
-            2.5,
-            15.5,
-            3.5
+            6,
+            6,
+            7,
+            9
           ],
           "rotation": 270
         },
         "south": {
-          "texture": "#parts",
+          "texture": "#housing",
           "uv": [
-            2.5,
-            4.5,
-            3.5,
-            5.5
+            6,
+            6,
+            7,
+            9
           ],
           "rotation": 270
         },
         "west": {
-          "texture": "#parts",
+          "texture": "#housing",
           "uv": [
-            2.5,
-            4.5,
-            3.5,
+            6,
+            4,
+            7,
             5.5
           ],
           "rotation": 270
         },
         "east": {
-          "texture": "#parts",
+          "texture": "#housing",
           "uv": [
-            2.5,
-            4.5,
-            3.5,
+            6,
+            4,
+            7,
             5.5
           ],
           "rotation": 90
@@ -363,71 +362,71 @@
     },
     {
       "from": [
-        7,
+        6.5,
         9.5,
         1.5
       ],
       "to": [
-        9,
-        10.5,
+        9.5,
+        11,
         3
       ],
       "faces": {
         "up": {
-          "texture": "#parts",
+          "texture": "#housing",
           "uv": [
-            2.5,
-            4.5,
-            3.5,
+            6,
+            4,
+            9,
             5.5
           ]
         },
         "down": {
-          "texture": "#parts",
+          "texture": "#housing",
           "uv": [
-            2.5,
-            4.5,
-            3.5,
+            6,
+            4,
+            9,
             5.5
           ],
           "rotation": 180
         },
         "north": {
-          "texture": "#parts",
+          "texture": "#housing",
           "uv": [
-            14.5,
-            2.5,
-            15.5,
-            3.5
+            6,
+            6,
+            7,
+            9
           ],
           "rotation": 270
         },
         "south": {
-          "texture": "#parts",
+          "texture": "#housing",
           "uv": [
-            2.5,
-            4.5,
-            3.5,
-            5.5
+            6,
+            6,
+            7,
+            9
           ],
           "rotation": 270
         },
         "west": {
-          "texture": "#parts",
+          "texture": "#housing",
           "uv": [
-            2.5,
-            4.5,
-            3.5,
+            6,
+            4,
+            7,
             5.5
           ],
           "rotation": 270
         },
         "east": {
-          "texture": "#parts",
+          "texture": "#housing",
           "uv": [
-            2.5,
-            4.5,
-            3.5,
+            6,
+            4,
+            7,
             5.5
           ],
           "rotation": 90
@@ -437,1261 +436,77 @@
     },
     {
       "from": [
-        4.5,
-        3,
-        1
+        4,
+        4,
+        0
       ],
       "to": [
-        11.5,
-        13,
+        12,
+        12,
         1.5
       ],
       "faces": {
         "up": {
-          "texture": "#parts",
+          "texture": "#cap",
           "uv": [
-            10.5,
-            0.5,
-            11.5,
-            1.5
+            4,
+            12,
+            12,
+            14
           ]
         },
         "down": {
-          "texture": "#parts",
+          "texture": "#cap",
           "uv": [
-            10.5,
-            0.5,
-            11.5,
-            1.5
+            4,
+            12,
+            12,
+            14
           ],
           "rotation": 180
         },
         "north": {
-          "texture": "#parts",
+          "texture": "#cap",
           "uv": [
-            8.5,
-            0.5,
-            9.5,
-            1.5
+            4,
+            4,
+            12,
+            12
           ],
           "rotation": 270
         },
         "south": {
-          "texture": "#parts",
+          "texture": "#cap",
           "uv": [
-            4.5,
-            0.5,
-            5.5,
-            1.5
+            4,
+            4,
+            12,
+            12
           ],
           "rotation": 270
         },
         "west": {
-          "texture": "#parts",
+          "texture": "#cap",
           "uv": [
-            10.5,
-            0.5,
-            11.5,
-            1.5
+            4,
+            12,
+            12,
+            14
           ],
           "rotation": 270
         },
         "east": {
-          "texture": "#parts",
+          "texture": "#cap",
           "uv": [
-            10.5,
-            0.5,
-            11.5,
-            1.5
+            4,
+            12,
+            12,
+            14
           ],
           "rotation": 90
         }
       },
-      "name": "DishRim0"
-    },
-    {
-      "from": [
-        3,
-        4.5,
-        1
-      ],
-      "to": [
-        4.5,
-        11.5,
-        1.5
-      ],
-      "faces": {
-        "up": {
-          "texture": "#parts",
-          "uv": [
-            10.5,
-            0.5,
-            11.5,
-            1.5
-          ]
-        },
-        "down": {
-          "texture": "#parts",
-          "uv": [
-            10.5,
-            0.5,
-            11.5,
-            1.5
-          ],
-          "rotation": 180
-        },
-        "north": {
-          "texture": "#parts",
-          "uv": [
-            8.5,
-            0.5,
-            9.5,
-            1.5
-          ],
-          "rotation": 270
-        },
-        "south": {
-          "texture": "#parts",
-          "uv": [
-            4.5,
-            0.5,
-            5.5,
-            1.5
-          ],
-          "rotation": 270
-        },
-        "west": {
-          "texture": "#parts",
-          "uv": [
-            10.5,
-            0.5,
-            11.5,
-            1.5
-          ],
-          "rotation": 270
-        },
-        "east": {
-          "texture": "#parts",
-          "uv": [
-            10.5,
-            0.5,
-            11.5,
-            1.5
-          ],
-          "rotation": 90
-        }
-      },
-      "name": "DishRim1"
-    },
-    {
-      "from": [
-        11.5,
-        4.5,
-        1
-      ],
-      "to": [
-        13,
-        11.5,
-        1.5
-      ],
-      "faces": {
-        "up": {
-          "texture": "#parts",
-          "uv": [
-            10.5,
-            0.5,
-            11.5,
-            1.5
-          ]
-        },
-        "down": {
-          "texture": "#parts",
-          "uv": [
-            10.5,
-            0.5,
-            11.5,
-            1.5
-          ],
-          "rotation": 180
-        },
-        "north": {
-          "texture": "#parts",
-          "uv": [
-            8.5,
-            0.5,
-            9.5,
-            1.5
-          ],
-          "rotation": 270
-        },
-        "south": {
-          "texture": "#parts",
-          "uv": [
-            4.5,
-            0.5,
-            5.5,
-            1.5
-          ],
-          "rotation": 270
-        },
-        "west": {
-          "texture": "#parts",
-          "uv": [
-            10.5,
-            0.5,
-            11.5,
-            1.5
-          ],
-          "rotation": 270
-        },
-        "east": {
-          "texture": "#parts",
-          "uv": [
-            10.5,
-            0.5,
-            11.5,
-            1.5
-          ],
-          "rotation": 90
-        }
-      },
-      "name": "DishRim2"
-    },
-    {
-      "from": [
-        5.0,
-        3.5,
-        0.4
-      ],
-      "to": [
-        11.0,
-        12.5,
-        1
-      ],
-      "faces": {
-        "up": {
-          "texture": "#parts",
-          "uv": [
-            14.5,
-            2.5,
-            15.5,
-            3.5
-          ]
-        },
-        "down": {
-          "texture": "#parts",
-          "uv": [
-            14.5,
-            2.5,
-            15.5,
-            3.5
-          ],
-          "rotation": 180
-        },
-        "north": {
-          "texture": "#parts",
-          "uv": [
-            12.5,
-            2.5,
-            13.5,
-            3.5
-          ],
-          "rotation": 270
-        },
-        "south": {
-          "texture": "#parts",
-          "uv": [
-            2.5,
-            4.5,
-            3.5,
-            5.5
-          ],
-          "rotation": 270
-        },
-        "west": {
-          "texture": "#parts",
-          "uv": [
-            14.5,
-            2.5,
-            15.5,
-            3.5
-          ],
-          "rotation": 270
-        },
-        "east": {
-          "texture": "#parts",
-          "uv": [
-            14.5,
-            2.5,
-            15.5,
-            3.5
-          ],
-          "rotation": 90
-        }
-      },
-      "name": "DishShell0"
-    },
-    {
-      "from": [
-        3.5,
-        5.0,
-        0.4
-      ],
-      "to": [
-        5.0,
-        11.0,
-        1
-      ],
-      "faces": {
-        "up": {
-          "texture": "#parts",
-          "uv": [
-            14.5,
-            2.5,
-            15.5,
-            3.5
-          ]
-        },
-        "down": {
-          "texture": "#parts",
-          "uv": [
-            14.5,
-            2.5,
-            15.5,
-            3.5
-          ],
-          "rotation": 180
-        },
-        "north": {
-          "texture": "#parts",
-          "uv": [
-            12.5,
-            2.5,
-            13.5,
-            3.5
-          ],
-          "rotation": 270
-        },
-        "south": {
-          "texture": "#parts",
-          "uv": [
-            2.5,
-            4.5,
-            3.5,
-            5.5
-          ],
-          "rotation": 270
-        },
-        "west": {
-          "texture": "#parts",
-          "uv": [
-            14.5,
-            2.5,
-            15.5,
-            3.5
-          ],
-          "rotation": 270
-        },
-        "east": {
-          "texture": "#parts",
-          "uv": [
-            14.5,
-            2.5,
-            15.5,
-            3.5
-          ],
-          "rotation": 90
-        }
-      },
-      "name": "DishShell1"
-    },
-    {
-      "from": [
-        11.0,
-        5.0,
-        0.4
-      ],
-      "to": [
-        12.5,
-        11.0,
-        1
-      ],
-      "faces": {
-        "up": {
-          "texture": "#parts",
-          "uv": [
-            14.5,
-            2.5,
-            15.5,
-            3.5
-          ]
-        },
-        "down": {
-          "texture": "#parts",
-          "uv": [
-            14.5,
-            2.5,
-            15.5,
-            3.5
-          ],
-          "rotation": 180
-        },
-        "north": {
-          "texture": "#parts",
-          "uv": [
-            12.5,
-            2.5,
-            13.5,
-            3.5
-          ],
-          "rotation": 270
-        },
-        "south": {
-          "texture": "#parts",
-          "uv": [
-            2.5,
-            4.5,
-            3.5,
-            5.5
-          ],
-          "rotation": 270
-        },
-        "west": {
-          "texture": "#parts",
-          "uv": [
-            14.5,
-            2.5,
-            15.5,
-            3.5
-          ],
-          "rotation": 270
-        },
-        "east": {
-          "texture": "#parts",
-          "uv": [
-            14.5,
-            2.5,
-            15.5,
-            3.5
-          ],
-          "rotation": 90
-        }
-      },
-      "name": "DishShell2"
-    },
-    {
-      "from": [
-        6,
-        5,
-        0
-      ],
-      "to": [
-        10,
-        11,
-        0.4
-      ],
-      "faces": {
-        "up": {
-          "texture": "#parts",
-          "uv": [
-            8.5,
-            0.5,
-            9.5,
-            1.5
-          ]
-        },
-        "down": {
-          "texture": "#parts",
-          "uv": [
-            8.5,
-            0.5,
-            9.5,
-            1.5
-          ],
-          "rotation": 180
-        },
-        "north": {
-          "texture": "#parts",
-          "uv": [
-            6.5,
-            0.5,
-            7.5,
-            1.5
-          ],
-          "rotation": 270
-        },
-        "south": {
-          "texture": "#parts",
-          "uv": [
-            4.5,
-            0.5,
-            5.5,
-            1.5
-          ],
-          "rotation": 270
-        },
-        "west": {
-          "texture": "#parts",
-          "uv": [
-            8.5,
-            0.5,
-            9.5,
-            1.5
-          ],
-          "rotation": 270
-        },
-        "east": {
-          "texture": "#parts",
-          "uv": [
-            8.5,
-            0.5,
-            9.5,
-            1.5
-          ],
-          "rotation": 90
-        }
-      },
-      "name": "DishCap0"
-    },
-    {
-      "from": [
-        5,
-        6,
-        0
-      ],
-      "to": [
-        6,
-        10,
-        0.4
-      ],
-      "faces": {
-        "up": {
-          "texture": "#parts",
-          "uv": [
-            8.5,
-            0.5,
-            9.5,
-            1.5
-          ]
-        },
-        "down": {
-          "texture": "#parts",
-          "uv": [
-            8.5,
-            0.5,
-            9.5,
-            1.5
-          ],
-          "rotation": 180
-        },
-        "north": {
-          "texture": "#parts",
-          "uv": [
-            6.5,
-            0.5,
-            7.5,
-            1.5
-          ],
-          "rotation": 270
-        },
-        "south": {
-          "texture": "#parts",
-          "uv": [
-            4.5,
-            0.5,
-            5.5,
-            1.5
-          ],
-          "rotation": 270
-        },
-        "west": {
-          "texture": "#parts",
-          "uv": [
-            8.5,
-            0.5,
-            9.5,
-            1.5
-          ],
-          "rotation": 270
-        },
-        "east": {
-          "texture": "#parts",
-          "uv": [
-            8.5,
-            0.5,
-            9.5,
-            1.5
-          ],
-          "rotation": 90
-        }
-      },
-      "name": "DishCap1"
-    },
-    {
-      "from": [
-        10,
-        6,
-        0
-      ],
-      "to": [
-        11,
-        10,
-        0.4
-      ],
-      "faces": {
-        "up": {
-          "texture": "#parts",
-          "uv": [
-            8.5,
-            0.5,
-            9.5,
-            1.5
-          ]
-        },
-        "down": {
-          "texture": "#parts",
-          "uv": [
-            8.5,
-            0.5,
-            9.5,
-            1.5
-          ],
-          "rotation": 180
-        },
-        "north": {
-          "texture": "#parts",
-          "uv": [
-            6.5,
-            0.5,
-            7.5,
-            1.5
-          ],
-          "rotation": 270
-        },
-        "south": {
-          "texture": "#parts",
-          "uv": [
-            4.5,
-            0.5,
-            5.5,
-            1.5
-          ],
-          "rotation": 270
-        },
-        "west": {
-          "texture": "#parts",
-          "uv": [
-            8.5,
-            0.5,
-            9.5,
-            1.5
-          ],
-          "rotation": 270
-        },
-        "east": {
-          "texture": "#parts",
-          "uv": [
-            8.5,
-            0.5,
-            9.5,
-            1.5
-          ],
-          "rotation": 90
-        }
-      },
-      "name": "DishCap2"
-    },
-    {
-      "from": [
-        13,
-        4.5,
-        5.5
-      ],
-      "to": [
-        13.8,
-        11.5,
-        10.5
-      ],
-      "faces": {
-        "up": {
-          "texture": "#parts",
-          "uv": [
-            2.5,
-            4.5,
-            3.5,
-            5.5
-          ]
-        },
-        "down": {
-          "texture": "#parts",
-          "uv": [
-            2.5,
-            4.5,
-            3.5,
-            5.5
-          ],
-          "rotation": 180
-        },
-        "north": {
-          "texture": "#parts",
-          "uv": [
-            2.5,
-            4.5,
-            3.5,
-            5.5
-          ],
-          "rotation": 270
-        },
-        "south": {
-          "texture": "#parts",
-          "uv": [
-            2.5,
-            4.5,
-            3.5,
-            5.5
-          ],
-          "rotation": 270
-        },
-        "west": {
-          "texture": "#parts",
-          "uv": [
-            0.5,
-            4.5,
-            1.5,
-            5.5
-          ],
-          "rotation": 270
-        },
-        "east": {
-          "texture": "#parts",
-          "uv": [
-            0.5,
-            4.5,
-            1.5,
-            5.5
-          ],
-          "rotation": 90
-        }
-      },
-      "name": "GaugeBase0"
-    },
-    {
-      "from": [
-        13,
-        5.5,
-        4.5
-      ],
-      "to": [
-        13.8,
-        10.5,
-        5.5
-      ],
-      "faces": {
-        "up": {
-          "texture": "#parts",
-          "uv": [
-            2.5,
-            4.5,
-            3.5,
-            5.5
-          ]
-        },
-        "down": {
-          "texture": "#parts",
-          "uv": [
-            2.5,
-            4.5,
-            3.5,
-            5.5
-          ],
-          "rotation": 180
-        },
-        "north": {
-          "texture": "#parts",
-          "uv": [
-            2.5,
-            4.5,
-            3.5,
-            5.5
-          ],
-          "rotation": 270
-        },
-        "south": {
-          "texture": "#parts",
-          "uv": [
-            2.5,
-            4.5,
-            3.5,
-            5.5
-          ],
-          "rotation": 270
-        },
-        "west": {
-          "texture": "#parts",
-          "uv": [
-            0.5,
-            4.5,
-            1.5,
-            5.5
-          ],
-          "rotation": 270
-        },
-        "east": {
-          "texture": "#parts",
-          "uv": [
-            0.5,
-            4.5,
-            1.5,
-            5.5
-          ],
-          "rotation": 90
-        }
-      },
-      "name": "GaugeBase1"
-    },
-    {
-      "from": [
-        13,
-        5.5,
-        10.5
-      ],
-      "to": [
-        13.8,
-        10.5,
-        11.5
-      ],
-      "faces": {
-        "up": {
-          "texture": "#parts",
-          "uv": [
-            2.5,
-            4.5,
-            3.5,
-            5.5
-          ]
-        },
-        "down": {
-          "texture": "#parts",
-          "uv": [
-            2.5,
-            4.5,
-            3.5,
-            5.5
-          ],
-          "rotation": 180
-        },
-        "north": {
-          "texture": "#parts",
-          "uv": [
-            2.5,
-            4.5,
-            3.5,
-            5.5
-          ],
-          "rotation": 270
-        },
-        "south": {
-          "texture": "#parts",
-          "uv": [
-            2.5,
-            4.5,
-            3.5,
-            5.5
-          ],
-          "rotation": 270
-        },
-        "west": {
-          "texture": "#parts",
-          "uv": [
-            0.5,
-            4.5,
-            1.5,
-            5.5
-          ],
-          "rotation": 270
-        },
-        "east": {
-          "texture": "#parts",
-          "uv": [
-            0.5,
-            4.5,
-            1.5,
-            5.5
-          ],
-          "rotation": 90
-        }
-      },
-      "name": "GaugeBase2"
-    },
-    {
-      "from": [
-        13.8,
-        5,
-        4.5
-      ],
-      "to": [
-        14.2,
-        11,
-        5.5
-      ],
-      "faces": {
-        "up": {
-          "texture": "#parts",
-          "uv": [
-            8.5,
-            0.5,
-            9.5,
-            1.5
-          ]
-        },
-        "down": {
-          "texture": "#parts",
-          "uv": [
-            8.5,
-            0.5,
-            9.5,
-            1.5
-          ],
-          "rotation": 180
-        },
-        "north": {
-          "texture": "#parts",
-          "uv": [
-            6.5,
-            0.5,
-            7.5,
-            1.5
-          ],
-          "rotation": 270
-        },
-        "south": {
-          "texture": "#parts",
-          "uv": [
-            4.5,
-            0.5,
-            5.5,
-            1.5
-          ],
-          "rotation": 270
-        },
-        "west": {
-          "texture": "#parts",
-          "uv": [
-            8.5,
-            0.5,
-            9.5,
-            1.5
-          ],
-          "rotation": 270
-        },
-        "east": {
-          "texture": "#parts",
-          "uv": [
-            6.5,
-            0.5,
-            7.5,
-            1.5
-          ],
-          "rotation": 90
-        }
-      },
-      "name": "BezelTop"
-    },
-    {
-      "from": [
-        13.8,
-        5,
-        10.5
-      ],
-      "to": [
-        14.2,
-        11,
-        11.5
-      ],
-      "faces": {
-        "up": {
-          "texture": "#parts",
-          "uv": [
-            8.5,
-            0.5,
-            9.5,
-            1.5
-          ]
-        },
-        "down": {
-          "texture": "#parts",
-          "uv": [
-            8.5,
-            0.5,
-            9.5,
-            1.5
-          ],
-          "rotation": 180
-        },
-        "north": {
-          "texture": "#parts",
-          "uv": [
-            6.5,
-            0.5,
-            7.5,
-            1.5
-          ],
-          "rotation": 270
-        },
-        "south": {
-          "texture": "#parts",
-          "uv": [
-            4.5,
-            0.5,
-            5.5,
-            1.5
-          ],
-          "rotation": 270
-        },
-        "west": {
-          "texture": "#parts",
-          "uv": [
-            8.5,
-            0.5,
-            9.5,
-            1.5
-          ],
-          "rotation": 270
-        },
-        "east": {
-          "texture": "#parts",
-          "uv": [
-            6.5,
-            0.5,
-            7.5,
-            1.5
-          ],
-          "rotation": 90
-        }
-      },
-      "name": "BezelBottom"
-    },
-    {
-      "from": [
-        13.8,
-        10.5,
-        5
-      ],
-      "to": [
-        14.2,
-        11.5,
-        11
-      ],
-      "faces": {
-        "up": {
-          "texture": "#parts",
-          "uv": [
-            8.5,
-            0.5,
-            9.5,
-            1.5
-          ]
-        },
-        "down": {
-          "texture": "#parts",
-          "uv": [
-            8.5,
-            0.5,
-            9.5,
-            1.5
-          ],
-          "rotation": 180
-        },
-        "north": {
-          "texture": "#parts",
-          "uv": [
-            6.5,
-            0.5,
-            7.5,
-            1.5
-          ],
-          "rotation": 270
-        },
-        "south": {
-          "texture": "#parts",
-          "uv": [
-            4.5,
-            0.5,
-            5.5,
-            1.5
-          ],
-          "rotation": 270
-        },
-        "west": {
-          "texture": "#parts",
-          "uv": [
-            8.5,
-            0.5,
-            9.5,
-            1.5
-          ],
-          "rotation": 270
-        },
-        "east": {
-          "texture": "#parts",
-          "uv": [
-            6.5,
-            0.5,
-            7.5,
-            1.5
-          ],
-          "rotation": 90
-        }
-      },
-      "name": "BezelLeft"
-    },
-    {
-      "from": [
-        13.8,
-        4.5,
-        5
-      ],
-      "to": [
-        14.2,
-        5.5,
-        11
-      ],
-      "faces": {
-        "up": {
-          "texture": "#parts",
-          "uv": [
-            8.5,
-            0.5,
-            9.5,
-            1.5
-          ]
-        },
-        "down": {
-          "texture": "#parts",
-          "uv": [
-            8.5,
-            0.5,
-            9.5,
-            1.5
-          ],
-          "rotation": 180
-        },
-        "north": {
-          "texture": "#parts",
-          "uv": [
-            6.5,
-            0.5,
-            7.5,
-            1.5
-          ],
-          "rotation": 270
-        },
-        "south": {
-          "texture": "#parts",
-          "uv": [
-            4.5,
-            0.5,
-            5.5,
-            1.5
-          ],
-          "rotation": 270
-        },
-        "west": {
-          "texture": "#parts",
-          "uv": [
-            8.5,
-            0.5,
-            9.5,
-            1.5
-          ],
-          "rotation": 270
-        },
-        "east": {
-          "texture": "#parts",
-          "uv": [
-            6.5,
-            0.5,
-            7.5,
-            1.5
-          ],
-          "rotation": 90
-        }
-      },
-      "name": "BezelRight"
-    },
-    {
-      "from": [
-        13.8,
-        5.5,
-        5.5
-      ],
-      "to": [
-        13.9,
-        10.5,
-        10.5
-      ],
-      "faces": {
-        "up": {
-          "texture": "#parts",
-          "uv": [
-            14.5,
-            0.5,
-            15.5,
-            1.5
-          ]
-        },
-        "down": {
-          "texture": "#parts",
-          "uv": [
-            14.5,
-            0.5,
-            15.5,
-            1.5
-          ],
-          "rotation": 180
-        },
-        "north": {
-          "texture": "#parts",
-          "uv": [
-            14.5,
-            0.5,
-            15.5,
-            1.5
-          ],
-          "rotation": 270
-        },
-        "south": {
-          "texture": "#parts",
-          "uv": [
-            14.5,
-            0.5,
-            15.5,
-            1.5
-          ],
-          "rotation": 270
-        },
-        "west": {
-          "texture": "#parts",
-          "uv": [
-            14.5,
-            0.5,
-            15.5,
-            1.5
-          ],
-          "rotation": 270
-        },
-        "east": {
-          "texture": "#gauge",
-          "uv": [
-            5,
-            5,
-            10,
-            10
-          ],
-          "rotation": 90
-        }
-      },
-      "name": "Dial"
+      "name": "Casing"
     }
   ]
 }
