@@ -106,7 +106,12 @@ def canvas():
 
 BRASS_TONES = ((255, 235, 140), (251, 220, 125), (247, 203, 108), (238, 193, 104), (228, 183, 99), (215, 170, 94), (206, 160, 90), (199, 151, 88),
                (191, 142, 85), (175, 121, 79), (158, 105, 71), (114, 71, 49))
+# The actuator's weathered brass: Create's brass_block ramp drawn toward olive grey, more so in the shadows.
+DULL_BRASS = tuple(tuple(round(c + (o - c) * (.12 + .4 * i / 11)) for c, o in zip(colour, (118, 116, 92))) for i, colour in enumerate(BRASS_TONES))
 CAST_TONES = ((215, 222, 230), (186, 194, 203), (165, 173, 183), (146, 153, 163), (112, 119, 128), (88, 94, 102))
+SAGE_TONES = ((196, 204, 186), (172, 181, 163), (152, 161, 144), (133, 141, 126), (104, 111, 99), (82, 88, 78))
+RUST = ((150, 86, 52), (122, 66, 40))
+SILVER = ((232, 236, 240), (205, 211, 218))
 
 
 def grain(u, v, seed):
@@ -119,49 +124,52 @@ def tone(tones, index, u, v, seed):
     return tones[max(0, min(len(tones) - 1, round(index) + grain(u, v, seed)))]
 
 
+def weathered(tones, index, u, v, seed, rust):
+    """A speckled tone with a few rust pixels: about one in `rust`."""
+    h = (u * 2654435761 ^ v * 40503 ^ seed * 97) % rust
+    return RUST[h] if h < 2 else tone(tones, index, u, v, seed)
+
+
 def valve_diaphragm():
-    """The pressed brass actuator dishes (Create's brass_block palette): the 12x12 top (u, v 0..11, x 2..14 of the model) lit from the north-west and darkening
-    to the rim, with a ring where the dome rises; u 12..15 v 0..3 the lower dish top, v 4..7 the undersides; side strips v 12..13 the upper dish and dome,
-    v 14..15 the lower dish."""
+    """The tops and undersides of the actuator dishes (x, z 0..16 of the model map to u, v 0..16): weathered brass lit from the north-west, darkening to the rim."""
     image = Image.new('RGBA', (16, 16))
-    for v in range(12):
-        for u in range(12):
-            r = math.hypot(u + .5 - 6, v + .5 - 6) / 6
-            index = 5 + 2.5 * (u + v - 11) / 11 + (3 if r > .8 else 0) + (2 if .7 < r <= .8 else 0) - (2 if r < .3 else 0)
-            image.putpixel((u, v), tone(BRASS_TONES, index, u, v, 1))
-    for v in range(8):
-        for u in range(12, 16):
-            image.putpixel((u, v), tone(BRASS_TONES, 6 if v < 4 else 10, u, v, 2))
-    for v, index in ((12, 4), (13, 6), (14, 6), (15, 9)):
+    for v in range(16):
         for u in range(16):
-            image.putpixel((u, v), tone(BRASS_TONES, index, u, v, 3))
+            r = math.hypot(u + .5 - 8, v + .5 - 8) / 8
+            image.putpixel((u, v), tone(DULL_BRASS, 4 + 3 * (u + v - 15) / 15 + 4 * max(0, r - .55), u, v, 1))
+    return image
+
+
+def valve_dish_side():
+    """The sides of the actuator dishes: horizontal strips from light at the top (v 0) to dark at the bottom (v 15)."""
+    image = Image.new('RGBA', (16, 16))
+    for v in range(16):
+        for u in range(16):
+            image.putpixel((u, v), tone(DULL_BRASS, 3 + v * .45, u, v, 3))
     return image
 
 
 def valve_yoke():
-    """Cast stainless for the bonnet and yoke (u, v 0..11, lighter at the top); u 12..13 v 0..2 the brass travel scale with ink ticks; u 12..15 v 4..7 the
-    positioner face: a name plate on the left and two round gauges stacked on the right."""
+    """Sage-grey cast iron for the yoke and positioner (u, v 0..11, lighter at the top, a little rust); u 12..13 v 0..3 the brass travel scale with ink ticks;
+    u 12..15 v 4..8 the positioner's silver name plate in a dark frame."""
     image = Image.new('RGBA', (16, 16))
     for v in range(16):
         for u in range(16):
-            image.putpixel((u, v), tone(CAST_TONES, 1 + v / 8, u, v, 4))
-    for v in range(3):
-        image.putpixel((12, v), INK if v != 1 else BRASS_EDGE)
-        image.putpixel((13, v), BRASS_LT if v != 1 else BRASS)
-    # Each gauge is a 2x2 cream dial with one ink needle pixel; the plate is a lighter strip in a dark frame.
-    for v, row in enumerate(('dccc', 'pcci', 'pccc', 'dcic')):
+            image.putpixel((u, v), weathered(SAGE_TONES, 1 + v / 8, u, v, 4, 37))
+    for v in range(4):
+        image.putpixel((12, v), INK if v % 2 == 0 else BRASS_EDGE)
+        image.putpixel((13, v), BRASS_LT if v % 2 == 0 else BRASS)
+    for v, row in enumerate(('dddd', 'dssd', 'dkkd', 'dSSd', 'dddd')):
         for u, pixel in enumerate(row):
-            image.putpixel((12 + u, 4 + v), {'d': CAST_TONES[4], 'p': CAST_TONES[0], 'c': CREAM, 'i': INK}[pixel])
+            image.putpixel((12 + u, 4 + v), {'d': SAGE_TONES[5], 's': SILVER[0], 'S': SILVER[1], 'k': CAST_TONES[4]}[pixel])
     return image
-
-
-COPPER_TONES = ((227, 130, 108), (214, 123, 91), (194, 107, 76), (178, 98, 71), (154, 80, 56))
 
 
 def valve_trim():
     """The small metal parts, two texels a pixel so a 1 px part still shows a lit and a shaded side: u 0..1 the polished stem (lit and shaded column, v along
     it), u 2..3 v 0..1 its ends; u 4..6 the brass stem connector (v 0..1 its sides, a dark clamp bolt in the middle; v 4..6 its top); u 8..9 v 0..1 a domed
-    brass rivet; u 10..11 v 0..1 a stainless nut; u 12..13 v 0..3 the copper air line."""
+    brass bolt head; u 10..11 v 0..1 a stainless nut; u 12..13 v 0..3 the brass impulse line; u 14..15 v 0..1 its darker fittings; u 4..7 v 8..11 a gauge
+    dial: white face, black rim and needle."""
     image = Image.new('RGBA', (16, 16))
     for v in range(16):
         image.putpixel((0, v), tone(CAST_TONES, 0, 0, v, 6))
@@ -174,25 +182,26 @@ def valve_trim():
         for v in range(4, 7):
             image.putpixel((u, v), BRASS_TONES[2 + (u - 4) + (v - 4)])
     for (u, v), index in {(8, 0): 1, (9, 0): 4, (8, 1): 5, (9, 1): 9}.items():
-        image.putpixel((u, v), BRASS_TONES[index])
+        image.putpixel((u, v), DULL_BRASS[index])
     for (u, v), index in {(10, 0): 0, (11, 0): 2, (10, 1): 2, (11, 1): 4}.items():
         image.putpixel((u, v), CAST_TONES[index])
     for v in range(4):
-        image.putpixel((12, v), tone(COPPER_TONES, 1, 12, v, 7))
-        image.putpixel((13, v), tone(COPPER_TONES, 3, 13, v, 7))
+        image.putpixel((12, v), tone(BRASS_TONES, 3, 12, v, 7))
+        image.putpixel((13, v), tone(BRASS_TONES, 8, 13, v, 7))
+    for (u, v), index in {(14, 0): 6, (15, 0): 8, (14, 1): 9, (15, 1): 11}.items():
+        image.putpixel((u, v), BRASS_TONES[index])
+    for v, row in enumerate(('KKKK', 'KWNK', 'KNWK', 'KKKK')):
+        for u, pixel in enumerate(row):
+            image.putpixel((4 + u, 8 + v), {'K': INK, 'W': (236, 236, 228), 'N': (60, 40, 36)}[pixel])
     return image
 
 
 def valve_body():
-    """The cast globe body (speckled stainless, u, v 0..15) with the flow arrow cast in at u 10..14, v 9..13, pointing to +u."""
+    """The cast globe body, flanges and bonnet: speckled stainless with rust spots, darker with oil toward the bottom (v 12..15)."""
     image = Image.new('RGBA', (16, 16))
     for v in range(16):
         for u in range(16):
-            image.putpixel((u, v), tone(CAST_TONES, 2 + v / 10, u, v, 5))
-    for v, row in enumerate(('..#..', '...#.', '#####', '...#.', '..#..')):
-        for u, pixel in enumerate(row):
-            if pixel == '#':
-                image.putpixel((10 + u, 9 + v), CAST_TONES[5])
+            image.putpixel((u, v), weathered(CAST_TONES, 2 + v / 10 + (1 if v >= 12 else 0), u, v, 5, 19))
     return image
 
 
@@ -275,81 +284,103 @@ def cast(start, end, name, texture='#yoke', uv=None):
     return box(start, end, texture, windows, name=name)
 
 
-NUT, RIVET = ([10, 1, 12, 2], [10, 0, 12, 2]), ([8, 0, 10, 2], [8, 0, 10, 2])
+NUT, BOLT, LINE, FITTING = ([10, 1, 12, 2], [10, 0, 12, 2]), ([8, 0, 10, 2], [8, 0, 10, 2]), ([12, 0, 14, 4], [12, 0, 14, 1]), ([14, 0, 16, 2], [14, 0, 16, 2])
 
 
 def nut(x, y, z, name, size=.8, height=.6):
     return trim((x - size / 2, y, z - size / 2), (x + size / 2, y + height, z + size / 2), *NUT, name)
 
 
-def rivet(centre, normal, name):
-    """A 1 px brass rivet head standing .5 px proud of a face: `centre` is the point on the face, `normal` the face's outward axis (index, sign)."""
+def stud(centre, normal, name):
+    """A 1 px bolt head standing .5 px proud of a face: `centre` is the point on the face, `normal` the face's outward axis (index, sign)."""
     axis, sign = normal
     start = [c - .5 for c in centre]
     end = [c + .5 for c in centre]
     start[axis], end[axis] = sorted((centre[axis], centre[axis] + sign * .5))
-    return trim(start, end, *RIVET, name)
+    return trim(start, end, *BOLT, name)
+
+
+def line(points, name):
+    """A 1 px brass impulse line through `points` (each run along one axis), with a 1.4 px fitting at every end and bend."""
+    parts = []
+    for index, (a, b) in enumerate(zip(points, points[1:])):
+        start = [min(p, q) - (0 if p != q else .5) for p, q in zip(a, b)]
+        end = [max(p, q) + (0 if p != q else .5) for p, q in zip(a, b)]
+        parts.append(trim(start, end, *LINE, f'{name}Run{index}'))
+    parts += [trim([c - .7 for c in p], [c + .7 for c in p], *FITTING, f'{name}Fitting{index}') for index, p in enumerate(points)]
+    return parts
 
 
 def dish(half, chamfer, lo, hi, side_rows, name):
-    """An octagonal brass dish about the block centre, `half` px to each flat side with the corners cut by `chamfer`, standing lo..hi: three boxes that do not
-    overlap, their tops windowed into the shared 12x12 top (so the shading runs across them) and their sides into the strip rows `side_rows`."""
+    """An octagonal dish about the block centre, `half` px to each flat side with the corners cut by `chamfer`, standing lo..hi: three boxes that do not
+    overlap, their tops and bottoms windowed into the shared dish top by position (so the shading runs across them) and their sides into the strip rows `side_rows`."""
     inner = half - chamfer
     parts = []
     for index, (x0, x1, z0, z1) in enumerate(((-half, half, -inner, inner), (-inner, inner, inner, half), (-inner, inner, -half, -inner))):
         start, end = (8 + x0, lo, 8 + z0), (8 + x1, hi, 8 + z1)
-        top = [start[0] - 2, start[2] - 2, end[0] - 2, end[2] - 2]
+        top = [start[0], start[2], end[0], end[2]]
         sides = {face: [8 - w / 2, side_rows[0], 8 + w / 2, side_rows[1]] for face, w in (('north', x1 - x0), ('south', x1 - x0), ('west', z1 - z0), ('east', z1 - z0))}
-        parts.append(box(start, end, '#diaphragm', {'up': top, 'down': [12, 4, 16, 8]} | sides, name=f'{name}{index}'))
+        parts.append(box(start, end, {face: '#diaphragm' if face in ('up', 'down') else '#dish_side' for face in ALL}, {'up': top, 'down': top} | sides,
+                         name=f'{name}{index}'))
     return parts
 
 
 def stem_elements():
     """Authored at opening 0 (fully down, the spring-closed position) in the pipe-along-X frame; the renderer lifts it by STEM_TRAVEL (2 px) as the diaphragm rises.
-    A 2 px stem from inside the bonnet into the dishes, so it never shows an end, and a brass connector whose pointer runs over the travel scale."""
-    return [trim((7, 12, 7), (9, 20, 9), [0, 0, 2, 8], [2, 0, 4, 2], 'Stem'), trim((6.6, 15.25, 6.6), (9.4, 16, 9.4), [4, 0, 7, 2], [4, 4, 7, 7], 'Connector'),
-            trim((9.4, 15.45, 6.3), (10.6, 15.8, 6.6), [4, 0, 5, 1], [4, 4, 5, 5], 'Pointer')]
+    A 2 px stem from inside the bonnet into the dishes, so it never shows an end; on it the brass connector with the pointer over the travel scale and the
+    feedback lever reaching back to the positioner."""
+    return [trim((7, 12, 7), (9, 23, 9), [0, 0, 2, 11], [2, 0, 4, 2], 'Stem'), trim((6.6, 16.5, 6.6), (9.4, 17.25, 9.4), [4, 0, 7, 2], [4, 4, 7, 7], 'Connector'),
+            trim((9.4, 16.7, 6.3), (10.6, 17.05, 6.6), [4, 0, 5, 1], [4, 4, 5, 5], 'Pointer'),
+            trim((4.5, 16.75, 6.2), (6.6, 17, 6.6), *NUT, 'FeedbackLever')]
 
 
 def valve_elements():
     """Pipe along X, actuator on +Y; the stainless tube and rims are Create's pipe cross-section in the stainless sprite, so a stainless pipe joins it without a seam.
-    Between two riveted flange plates a cast globe body bulges to the sides and rounds underneath, with a flow arrow toward +X. On its bonnet stands an open
-    U yoke (two posts and two beams) round the moving stem with a brass travel scale, then octagonal brass dishes: a narrower lower dish, a wide flange bolted
-    all round and an upper dish rising into a dome. A positioner with two gauges hangs on the yoke and feeds the lower dish through a 1 px copper line."""
+    Between two pairs of bolted flange plates a weathered cast globe body bulges to the sides and swells underneath, with a raised flow arrow toward +X on
+    each side. On its bonnet stands a tall open U yoke round the moving stem with a brass travel scale, then a disc-shaped actuator: two dished halves,
+    nearly mirror images, bolted top and bottom round a flange that stands out furthest. A positioner with a name plate and two raised gauges hangs on the -X
+    side of the yoke; brass impulse lines run from it to the lower and upper dishes, across to the +X flange and down to the -X rim."""
     textures = {'pipe': PIPE_TEXTURE, 'body': NS + 'block/instrument/valve_body', 'diaphragm': NS + 'block/instrument/valve_diaphragm',
-                'yoke': NS + 'block/instrument/valve_yoke', 'trim': TRIM}
+                'dish_side': NS + 'block/instrument/valve_dish_side', 'yoke': NS + 'block/instrument/valve_yoke', 'trim': TRIM}
     tube = {'from': [0, 4, 4], 'to': [16, 12, 12], 'name': 'Pipe', 'faces': pipe_faces(TUBE_UV)}
     rim_left = {'from': [0, 3, 3], 'to': [2, 13, 13], 'name': 'RimLeft', 'faces': pipe_faces(RIM_UV['west'])}
     rim_right = {'from': [14, 3, 3], 'to': [16, 13, 13], 'name': 'RimRight', 'faces': pipe_faces(RIM_UV['east'])}
-    arrow = [10, 8, 15, 15]
-    body = [cast((4.5, 3.5, 3), (11.5, 12.5, 13), 'Body', '#body'),
-            cast((5.5, 4.5, 2), (10.5, 11.5, 14), 'BodyBulge', '#body', {'south': arrow, 'north': [arrow[2], arrow[1], arrow[0], arrow[3]]}),
-            cast((5.5, 2.5, 4), (10.5, 3.5, 12), 'BodyBottom', '#body')]
+    body = [cast((4.5, 3.5, 3), (11.5, 12.5, 13), 'Body', '#body'), cast((5.5, 4.5, 2), (10.5, 11.5, 14), 'BodyBulge', '#body'),
+            cast((5.5, 2.5, 4), (10.5, 3.5, 12), 'BodyBottom', '#body'), cast((6.5, 1.5, 5), (9.5, 2.5, 11), 'BodyBelly', '#body')]
+    # The flow arrow cast 1 px proud on both bulging sides: a shaft and a stepped head toward +X.
+    for z0, z1, side in ((1, 2, 'North'), (14, 15, 'South')):
+        body += [cast((x0, y0, z0), (x1, y1, z1), f'Arrow{side}{i}', '#body') for i, (x0, y0, x1, y1) in enumerate(((6, 7.5, 8.5, 8.5), (8.5, 6.5, 9.5, 9.5), (9.5, 7.5, 10, 8.5)))]
     flanges = []
-    for x0, x1, face, sign in ((3, 4.5, 'Left', -1), (11.5, 13, 'Right', 1)):
-        flanges.append(cast((x0, 2.5, 2.5), (x1, 13.5, 13.5), 'Flange' + face))
-        flanges += [rivet((x0 if sign < 0 else x1, y, z), (0, sign), f'FlangeRivet{face}{i}') for i, (y, z) in enumerate(((3.5, 3.5), (3.5, 12.5), (12.5, 3.5), (12.5, 12.5)))]
-    bonnet = [cast((5, 12.5, 5), (11, 13.5, 11), 'Bonnet'), cast((6, 13.5, 6), (10, 14, 10), 'BonnetNeck'),
+    for outer, inner, face, sign in (((2, 3), (3, 4.5), 'Left', 1), ((13, 14), (11.5, 13), 'Right', -1)):
+        flanges += [cast((outer[0], 2, 2), (outer[1], 14, 14), f'Flange{face}Pipe', '#body'), cast((inner[0], 2.5, 2.5), (inner[1], 13.5, 13.5), f'Flange{face}Body', '#body')]
+        face_x = inner[1] if sign > 0 else inner[0]
+        flanges += [stud((face_x, y, z), (0, sign), f'Bolt{face}Flange{i}')
+                    for i, (y, z) in enumerate(((3.25, 8), (12.75, 8), (8, 3.25), (8, 12.75), (3.5, 3.5), (3.5, 12.5), (12.5, 3.5), (12.5, 12.5)))]
+    bonnet = [cast((5, 12.5, 5), (11, 13.5, 11), 'Bonnet', '#body'), cast((6, 13.5, 6), (10, 14, 10), 'BonnetNeck', '#body'),
               *(nut(x, 13.5, z, f'BonnetNut{i}') for i, (x, z) in enumerate(((5.5, 5.5), (10.5, 5.5), (5.5, 10.5), (10.5, 10.5))))]
-    yoke = [cast((4.5, 14, 6.5), (11.5, 15, 9.5), 'YokeBottom'), cast((4.5, 18, 6.5), (11.5, 19, 9.5), 'YokeTop'),
-            cast((4.5, 15, 7), (6, 18, 9), 'YokeLeft'), cast((10, 15, 7), (11.5, 18, 9), 'YokeRight'),
+    yoke = [cast((4.5, 14, 6.5), (11.5, 15, 9.5), 'YokeBottom'), cast((4.5, 21, 6.5), (11.5, 22, 9.5), 'YokeTop'),
+            cast((4.5, 15, 7), (6, 21, 9), 'YokeLeft'), cast((10, 15, 7), (11.5, 21, 9), 'YokeRight'),
             trim((6.6, 15, 6.6), (9.4, 15.25, 9.4), *NUT, 'PackingNut'),
-            cast((10, 15, 6.6), (11.5, 18, 7), 'Scale', uv={'north': [12, 0, 13.5, 3]})]
-    # Bolts round the top of the flange ring, outside the upper dish: two on each flat side and one at each cut corner.
-    bolts = [(o, s * 6) for o in (-2, 2) for s in (-1, 1)] + [(s * 6, o) for o in (-2, 2) for s in (-1, 1)] + [(a * 4.8, b * 4.8) for a in (-1, 1) for b in (-1, 1)]
-    rivets = [trim((7.5 + x, 22, 7.5 + z), (8.5 + x, 22.5, 8.5 + z), *RIVET, f'FlangeBolt{i}') for i, (x, z) in enumerate(bolts)]
-    # The lower dish narrows under the wide bolted flange; above it the upper dish rises into the dome.
-    actuator = (dish(5, 2, 19, 21, (14, 16), 'LowerDish') + dish(6.5, 2, 21, 22, (13, 14), 'DishFlange') + dish(5.5, 1.8, 22, 23.5, (12, 13.5), 'UpperDish')
-                + dish(4.5, 1.5, 23.5, 24.5, (13, 14), 'Dome') + dish(2.5, 1, 24.5, 25, (13, 13.5), 'DomeCap') + rivets)
-    positioner = [cast((11.5, 15, 5), (15.5, 19, 8), 'Positioner', uv={'north': [12, 4, 16, 8]}),
-                  trim((14.5, 19, 6), (15.5, 20.5, 7), [12, 0, 14, 3], [12, 0, 14, 1], 'AirLineUp'),
-                  trim((13, 19.5, 6), (14.5, 20.5, 7), [12, 0, 14, 2], [12, 0, 14, 1], 'AirLineIn')]
-    return textures, [tube, rim_left, rim_right] + body + flanges + bonnet + yoke + actuator + positioner
+            cast((10, 16, 6.6), (11.5, 20, 7), 'Scale', uv={'north': [12, 0, 13.5, 4]})]
+    # A disc: the lower and upper halves step out to the flange, which stands 1 px proud with bolt heads above and below it.
+    actuator = (dish(5, 2, 22, 23, (14, 15), 'LowerDishInner') + dish(7, 2.5, 23, 24, (11, 12), 'LowerDishOuter') + dish(8, 2.5, 24, 25, (7, 8), 'DishFlange')
+                + dish(7, 2.5, 25, 26, (4, 5), 'UpperDishOuter') + dish(5, 2, 26, 27, (2, 3), 'UpperDishInner') + dish(3, 1, 27, 27.5, (0, .5), 'DomeCap'))
+    bolts = [(o, s * 7.5) for o in (-2.5, 2.5) for s in (-1, 1)] + [(s * 7.5, o) for o in (-2.5, 2.5) for s in (-1, 1)] + [(a * 6.25, b * 6.25) for a in (-1, 1) for b in (-1, 1)]
+    for y0, y1, side in ((25, 25.5, 'Top'), (23.5, 24, 'Bottom')):
+        actuator += [trim((7.5 + x, y0, 7.5 + z), (8.5 + x, y1, 8.5 + z), *BOLT, f'Bolt{side}{i}') for i, (x, z) in enumerate(bolts)]
+    plate = [12, 4, 15.5, 9]
+    positioner = [cast((1, 15.5, 5.5), (4.5, 20.5, 9.5), 'Positioner', uv={'north': plate, 'south': [plate[2], plate[1], plate[0], plate[3]]})]
+    positioner += [box((0, y, 6.25), (1, y + 2, 8.25), '#trim', {'west': [4, 8, 8, 12]} | {face: NUT[0] for face in ALL if face != 'west'}, name=f'Gauge{i}')
+                   for i, y in enumerate((15.75, 18.25))]
+    lines = (line([(2.5, 20.5, 7.5), (2.5, 23, 7.5)], 'LineLower') + line([(1.5, 20.5, 9), (1.5, 21.5, 9), (-.5, 21.5, 9), (-.5, 25.5, 9), (1.5, 25.5, 9)], 'LineUpper')
+             + line([(3.5, 15.5, 6), (3.5, 14.5, 6), (12.5, 14.5, 6), (12.5, 13.5, 6)], 'LineAcross') + line([(1.5, 15.5, 8.5), (1.5, 13, 8.5)], 'LineDown'))
+    return textures, [tube, rim_left, rim_right] + body + flanges + bonnet + yoke + actuator + positioner + lines
 
 
 def shape_elements():
-    """Selection and collision boxes in the same frame: every model element but the nuts, rivets, fittings and scale."""
-    return [box(part['from'], part['to'], '#parts', None, ALL) for part in valve_elements()[1] if math.prod(b - a for a, b in zip(part['from'], part['to'])) >= 4]
+    """Selection and collision boxes in the same frame: the main parts, without bolts, lines, gauges, arrows and the scale."""
+    return [box(part['from'], part['to'], '#parts', None, ALL) for part in valve_elements()[1]
+            if math.prod(b - a for a, b in zip(part['from'], part['to'])) >= 4 and not part['name'].startswith(('Line', 'Bolt', 'Arrow', 'Gauge'))]
 
 
 VALVE_LAYOUTS = {
@@ -365,10 +396,10 @@ def generate_valve():
     shapes = json.loads(shape_path.read_text())
     variants = {}
     for axis, rotate in VALVE_LAYOUTS.items():
-        write(MODELS / f'smart_control_pipe_{axis}.json', model(textures | {'particle': textures['body']}, turn(elements, rotate)))
+        write(MODELS / f'smart_control_pipe_{axis}.json', model(textures | {'particle': textures['body']}, turn(elements, rotate)) | {'ambientocclusion': False})
         shapes['smart_control_pipe/' + axis] = [part['from'] + part['to'] for part in turn(shape_elements(), rotate)]
         variants[f'axis={axis}'] = {'model': NS + f'block/instrument/smart_control_pipe_{axis}'}
-    write(MODELS / 'valve_stem.json', model({'particle': TRIM, 'trim': TRIM}, stem_elements()))
+    write(MODELS / 'valve_stem.json', model({'particle': TRIM, 'trim': TRIM}, stem_elements()) | {'ambientocclusion': False})
     write(shape_path, shapes)
     write(ASSETS / 'blockstates/smart_control_pipe.json', {'variants': variants})
     write(ASSETS / 'models/item/smart_control_pipe.json', {'parent': NS + 'block/instrument/smart_control_pipe_x'})
@@ -456,7 +487,7 @@ def generate_panel():
 
 def generate_textures():
     TEXTURES.mkdir(parents=True, exist_ok=True)
-    images = {'valve_body': valve_body(), 'valve_diaphragm': valve_diaphragm(), 'valve_yoke': valve_yoke(), 'valve_trim': valve_trim(), 'parts': parts_sheet()}
+    images = {'valve_body': valve_body(), 'valve_diaphragm': valve_diaphragm(), 'valve_dish_side': valve_dish_side(), 'valve_yoke': valve_yoke(), 'valve_trim': valve_trim(), 'parts': parts_sheet()}
     for suffix, (left, right) in VARIANTS.items():
         images['panel_face' + suffix] = panel_face(not left, not right)
     for name, image in images.items():
