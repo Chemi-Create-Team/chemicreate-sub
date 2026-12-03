@@ -14,10 +14,10 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
-/** The actuator stem rises 0..1 px and the gauge needle sweeps its dial with the valve opening. */
+/** The actuator stem rises 0..1.25 px and the gauge needle sweeps its dial with the valve opening. */
 public class SmartControlPipeRenderer extends SafeBlockEntityRenderer<SmartControlPipeBlockEntity> {
     private static final PartialModel STEM = part("valve_stem"), NEEDLE = part("valve_needle");
-    private static final float STEM_TRAVEL = 1f / 16, NEEDLE_SWEEP = 120 * Mth.DEG_TO_RAD, HUB_X = 8f / 16, HUB_Y = 13f / 16;
+    private static final float STEM_TRAVEL = 1.25f / 16, NEEDLE_SWEEP = 120 * Mth.DEG_TO_RAD, HUB_X = 8f / 16, HUB_Y = 8f / 16;
     private static PartialModel part(String name) { return PartialModel.of(CreatePlant.location("block/instrument/" + name)); }
     public static void init() { }
     public SmartControlPipeRenderer(BlockEntityRendererProvider.Context context) { }

@@ -1,14 +1,68 @@
 {
   "parent": "block/block",
   "textures": {
-    "pipe": "create_refinery_n_reactors:block/instrument/valve_pipe",
-    "flange": "create_refinery_n_reactors:block/instrument/valve_flange",
-    "gauge": "create_refinery_n_reactors:block/instrument/valve_gauge",
+    "pipe": "create_refinery_n_reactors:block/transport/stainless_steel_pipes",
     "gold": "create:block/brass_block",
+    "gauge": "create_refinery_n_reactors:block/instrument/valve_gauge",
     "particle": "create:block/brass_block",
     "parts": "create_refinery_n_reactors:block/instrument/parts"
   },
   "elements": [
+    {
+      "from": [
+        4,
+        4,
+        0
+      ],
+      "to": [
+        12,
+        12,
+        16
+      ],
+      "name": "Pipe",
+      "faces": {
+        "west": {
+          "texture": "#pipe",
+          "uv": [
+            0,
+            0,
+            4,
+            8
+          ],
+          "rotation": 90
+        },
+        "east": {
+          "texture": "#pipe",
+          "uv": [
+            0,
+            8,
+            4,
+            0
+          ],
+          "rotation": 90
+        },
+        "up": {
+          "texture": "#pipe",
+          "uv": [
+            0,
+            8,
+            4,
+            0
+          ],
+          "rotation": 270
+        },
+        "down": {
+          "texture": "#pipe",
+          "uv": [
+            0,
+            0,
+            4,
+            8
+          ],
+          "rotation": 90
+        }
+      }
+    },
     {
       "from": [
         3,
@@ -20,65 +74,65 @@
         13,
         16
       ],
+      "name": "RimLeft",
       "faces": {
-        "north": {
-          "texture": "#flange",
+        "west": {
+          "texture": "#pipe",
           "uv": [
-            3,
-            3,
-            13,
-            13
+            10.5,
+            11,
+            9.5,
+            16
+          ]
+        },
+        "north": {
+          "texture": "#pipe",
+          "uv": [
+            11,
+            11,
+            16,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#pipe",
+          "uv": [
+            9.5,
+            16,
+            10.5,
+            11
           ]
         },
         "south": {
-          "texture": "#flange",
+          "texture": "#pipe",
           "uv": [
-            3,
-            3,
-            13,
-            13
+            11,
+            11,
+            16,
+            16
           ]
         },
         "up": {
-          "texture": "#flange",
+          "texture": "#pipe",
           "uv": [
-            0,
-            3,
-            2,
-            13
+            10.5,
+            11,
+            9.5,
+            16
           ],
           "rotation": 270
         },
         "down": {
-          "texture": "#flange",
+          "texture": "#pipe",
           "uv": [
-            0,
-            3,
-            2,
-            13
+            9.5,
+            16,
+            10.5,
+            11
           ],
           "rotation": 90
-        },
-        "east": {
-          "texture": "#flange",
-          "uv": [
-            0,
-            3,
-            2,
-            13
-          ]
-        },
-        "west": {
-          "texture": "#flange",
-          "uv": [
-            0,
-            3,
-            2,
-            13
-          ]
         }
-      },
-      "name": "FlangeLeft"
+      }
     },
     {
       "from": [
@@ -91,412 +145,217 @@
         13,
         2
       ],
-      "faces": {
-        "north": {
-          "texture": "#flange",
-          "uv": [
-            3,
-            3,
-            13,
-            13
-          ]
-        },
-        "south": {
-          "texture": "#flange",
-          "uv": [
-            3,
-            3,
-            13,
-            13
-          ]
-        },
-        "up": {
-          "texture": "#flange",
-          "uv": [
-            0,
-            3,
-            2,
-            13
-          ],
-          "rotation": 270
-        },
-        "down": {
-          "texture": "#flange",
-          "uv": [
-            0,
-            3,
-            2,
-            13
-          ],
-          "rotation": 90
-        },
-        "east": {
-          "texture": "#flange",
-          "uv": [
-            0,
-            3,
-            2,
-            13
-          ]
-        },
-        "west": {
-          "texture": "#flange",
-          "uv": [
-            0,
-            3,
-            2,
-            13
-          ]
-        }
-      },
-      "name": "FlangeRight"
-    },
-    {
-      "from": [
-        4,
-        4,
-        2
-      ],
-      "to": [
-        12,
-        12,
-        14
-      ],
+      "name": "RimRight",
       "faces": {
         "west": {
           "texture": "#pipe",
           "uv": [
-            2,
-            8,
-            14,
-            16
-          ]
-        },
-        "east": {
-          "texture": "#pipe",
-          "uv": [
-            2,
-            8,
-            14,
-            16
-          ]
-        },
-        "up": {
-          "texture": "#pipe",
-          "uv": [
-            2,
-            0,
-            14,
-            8
-          ],
-          "rotation": 270
-        },
-        "down": {
-          "texture": "#pipe",
-          "uv": [
-            2,
+            9.5,
             16,
-            14,
-            8
-          ],
-          "rotation": 90
-        }
-      },
-      "name": "Pipe"
-    },
-    {
-      "from": [
-        5,
-        12,
-        5
-      ],
-      "to": [
-        11,
-        13,
-        11
-      ],
-      "faces": {
+            10.5,
+            11
+          ]
+        },
         "north": {
-          "texture": "#parts",
+          "texture": "#pipe",
           "uv": [
-            13,
-            5,
-            15,
-            7
+            11,
+            11,
+            16,
+            16
           ]
-        },
-        "south": {
-          "texture": "#parts",
-          "uv": [
-            13,
-            5,
-            15,
-            7
-          ]
-        },
-        "up": {
-          "texture": "#parts",
-          "uv": [
-            13,
-            5,
-            15,
-            7
-          ],
-          "rotation": 270
-        },
-        "down": {
-          "texture": "#parts",
-          "uv": [
-            13,
-            5,
-            15,
-            7
-          ],
-          "rotation": 90
         },
         "east": {
-          "texture": "#parts",
+          "texture": "#pipe",
           "uv": [
-            13,
-            5,
-            15,
-            7
-          ]
-        },
-        "west": {
-          "texture": "#parts",
-          "uv": [
-            13,
-            5,
-            15,
-            7
-          ]
-        }
-      },
-      "name": "Bonnet"
-    },
-    {
-      "from": [
-        7.2,
-        13,
-        9.8
-      ],
-      "to": [
-        8.8,
-        14.5,
-        11
-      ],
-      "faces": {
-        "north": {
-          "texture": "#parts",
-          "uv": [
-            9,
-            1,
+            10.5,
             11,
-            3
+            9.5,
+            16
           ]
         },
         "south": {
-          "texture": "#parts",
+          "texture": "#pipe",
           "uv": [
-            9,
-            1,
             11,
-            3
+            11,
+            16,
+            16
           ]
         },
         "up": {
-          "texture": "#parts",
+          "texture": "#pipe",
           "uv": [
-            9,
-            1,
-            11,
-            3
-          ],
-          "rotation": 270
-        },
-        "down": {
-          "texture": "#parts",
-          "uv": [
-            9,
-            1,
-            11,
-            3
-          ],
-          "rotation": 90
-        },
-        "east": {
-          "texture": "#parts",
-          "uv": [
-            9,
-            1,
-            11,
-            3
-          ]
-        },
-        "west": {
-          "texture": "#parts",
-          "uv": [
-            9,
-            1,
-            11,
-            3
-          ]
-        }
-      },
-      "name": "YokeLeft"
-    },
-    {
-      "from": [
-        7.2,
-        13,
-        5
-      ],
-      "to": [
-        8.8,
-        14.5,
-        6.2
-      ],
-      "faces": {
-        "north": {
-          "texture": "#parts",
-          "uv": [
-            9,
-            1,
-            11,
-            3
-          ]
-        },
-        "south": {
-          "texture": "#parts",
-          "uv": [
-            9,
-            1,
-            11,
-            3
-          ]
-        },
-        "up": {
-          "texture": "#parts",
-          "uv": [
-            9,
-            1,
-            11,
-            3
-          ],
-          "rotation": 270
-        },
-        "down": {
-          "texture": "#parts",
-          "uv": [
-            9,
-            1,
-            11,
-            3
-          ],
-          "rotation": 90
-        },
-        "east": {
-          "texture": "#parts",
-          "uv": [
-            9,
-            1,
-            11,
-            3
-          ]
-        },
-        "west": {
-          "texture": "#parts",
-          "uv": [
-            9,
-            1,
-            11,
-            3
-          ]
-        }
-      },
-      "name": "YokeRight"
-    },
-    {
-      "from": [
-        5,
-        14.5,
-        5
-      ],
-      "to": [
-        11,
-        15.1,
-        11
-      ],
-      "faces": {
-        "north": {
-          "texture": "#gold",
-          "uv": [
-            5,
-            4,
-            11,
-            4.600000000000001
-          ]
-        },
-        "south": {
-          "texture": "#gold",
-          "uv": [
-            5,
-            4,
-            11,
-            4.600000000000001
-          ]
-        },
-        "up": {
-          "texture": "#gold",
-          "uv": [
-            5,
-            5,
-            11,
+            9.5,
+            16,
+            10.5,
             11
           ],
           "rotation": 270
         },
         "down": {
+          "texture": "#pipe",
+          "uv": [
+            10.5,
+            11,
+            9.5,
+            16
+          ],
+          "rotation": 90
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        3,
+        10
+      ],
+      "to": [
+        13,
+        13,
+        11.5
+      ],
+      "faces": {
+        "north": {
           "texture": "#gold",
           "uv": [
-            5,
-            5,
-            11,
-            11
+            3,
+            3,
+            13,
+            13
+          ]
+        },
+        "south": {
+          "texture": "#gold",
+          "uv": [
+            3,
+            3,
+            13,
+            13
+          ]
+        },
+        "up": {
+          "texture": "#gold",
+          "uv": [
+            4.5,
+            3,
+            6,
+            13
+          ],
+          "rotation": 270
+        },
+        "down": {
+          "texture": "#gold",
+          "uv": [
+            4.5,
+            3,
+            6,
+            13
           ],
           "rotation": 90
         },
         "east": {
           "texture": "#gold",
           "uv": [
-            5,
-            4,
-            11,
-            4.600000000000001
+            4.5,
+            3,
+            6,
+            13
           ]
         },
         "west": {
           "texture": "#gold",
           "uv": [
-            5,
-            4,
-            11,
-            4.600000000000001
+            4.5,
+            3,
+            6,
+            13
           ]
         }
       },
-      "name": "DiaphragmLower"
+      "name": "ClampLeft"
+    },
+    {
+      "from": [
+        3,
+        3,
+        4.5
+      ],
+      "to": [
+        13,
+        13,
+        6
+      ],
+      "faces": {
+        "north": {
+          "texture": "#gold",
+          "uv": [
+            3,
+            3,
+            13,
+            13
+          ]
+        },
+        "south": {
+          "texture": "#gold",
+          "uv": [
+            3,
+            3,
+            13,
+            13
+          ]
+        },
+        "up": {
+          "texture": "#gold",
+          "uv": [
+            10,
+            3,
+            11.5,
+            13
+          ],
+          "rotation": 270
+        },
+        "down": {
+          "texture": "#gold",
+          "uv": [
+            10,
+            3,
+            11.5,
+            13
+          ],
+          "rotation": 90
+        },
+        "east": {
+          "texture": "#gold",
+          "uv": [
+            10,
+            3,
+            11.5,
+            13
+          ]
+        },
+        "west": {
+          "texture": "#gold",
+          "uv": [
+            10,
+            3,
+            11.5,
+            13
+          ]
+        }
+      },
+      "name": "ClampRight"
     },
     {
       "from": [
         5.5,
-        15.1,
+        12,
         5.5
       ],
       "to": [
         10.5,
-        15.6,
+        13,
         10.5
       ],
       "faces": {
@@ -504,18 +363,18 @@
           "texture": "#gold",
           "uv": [
             5.5,
-            4,
+            3,
             10.5,
-            4.500000000000002
+            4
           ]
         },
         "south": {
           "texture": "#gold",
           "uv": [
             5.5,
-            4,
+            3,
             10.5,
-            4.500000000000002
+            4
           ]
         },
         "up": {
@@ -542,104 +401,104 @@
           "texture": "#gold",
           "uv": [
             5.5,
-            4,
+            3,
             10.5,
-            4.500000000000002
+            4
           ]
         },
         "west": {
           "texture": "#gold",
           "uv": [
             5.5,
-            4,
+            3,
             10.5,
-            4.500000000000002
+            4
           ]
         }
       },
-      "name": "DiaphragmUpper"
+      "name": "Bonnet"
     },
     {
       "from": [
+        3,
         6.5,
-        15.6,
         6.5
       ],
       "to": [
+        4,
         9.5,
-        16,
         9.5
       ],
       "faces": {
         "north": {
-          "texture": "#gold",
+          "texture": "#parts",
           "uv": [
-            6.5,
-            4,
-            9.5,
-            4.4
+            13,
+            5,
+            15,
+            7
           ]
         },
         "south": {
-          "texture": "#gold",
+          "texture": "#parts",
           "uv": [
-            6.5,
-            4,
-            9.5,
-            4.4
+            13,
+            5,
+            15,
+            7
           ]
         },
         "up": {
-          "texture": "#gold",
+          "texture": "#parts",
           "uv": [
-            6.5,
-            6.5,
-            9.5,
-            9.5
+            13,
+            5,
+            15,
+            7
           ],
           "rotation": 270
         },
         "down": {
-          "texture": "#gold",
+          "texture": "#parts",
           "uv": [
-            6.5,
-            6.5,
-            9.5,
-            9.5
+            13,
+            5,
+            15,
+            7
           ],
           "rotation": 90
         },
         "east": {
-          "texture": "#gold",
+          "texture": "#parts",
           "uv": [
-            6.5,
-            4,
-            9.5,
-            4.4
+            13,
+            5,
+            15,
+            7
           ]
         },
         "west": {
-          "texture": "#gold",
+          "texture": "#parts",
           "uv": [
-            6.5,
-            4,
-            9.5,
-            4.4
+            13,
+            5,
+            15,
+            7
           ]
         }
       },
-      "name": "DiaphragmCap"
+      "name": "GaugeNeck"
     },
     {
       "from": [
-        4.5,
-        12.5,
-        7.2
+        7,
+        13,
+        9.5
       ],
       "to": [
-        5.2,
-        13.5,
-        8.8
+        9,
+        14.5,
+        10.5
       ],
       "faces": {
         "north": {
@@ -663,10 +522,10 @@
         "up": {
           "texture": "#parts",
           "uv": [
-            13,
-            5,
-            15,
-            7
+            9,
+            1,
+            11,
+            3
           ],
           "rotation": 270
         },
@@ -699,16 +558,513 @@
           ]
         }
       },
-      "name": "GaugeArm"
+      "name": "YokeLeft"
     },
     {
       "from": [
-        3.2,
-        10,
+        7,
+        13,
+        5.5
+      ],
+      "to": [
+        9,
+        14.5,
+        6.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#parts",
+          "uv": [
+            13,
+            5,
+            15,
+            7
+          ]
+        },
+        "south": {
+          "texture": "#parts",
+          "uv": [
+            13,
+            5,
+            15,
+            7
+          ]
+        },
+        "up": {
+          "texture": "#parts",
+          "uv": [
+            9,
+            1,
+            11,
+            3
+          ],
+          "rotation": 270
+        },
+        "down": {
+          "texture": "#parts",
+          "uv": [
+            13,
+            5,
+            15,
+            7
+          ],
+          "rotation": 90
+        },
+        "east": {
+          "texture": "#parts",
+          "uv": [
+            13,
+            5,
+            15,
+            7
+          ]
+        },
+        "west": {
+          "texture": "#parts",
+          "uv": [
+            13,
+            5,
+            15,
+            7
+          ]
+        }
+      },
+      "name": "YokeRight"
+    },
+    {
+      "from": [
+        4.5,
+        14.5,
+        3
+      ],
+      "to": [
+        11.5,
+        15,
+        13
+      ],
+      "faces": {
+        "north": {
+          "texture": "#parts",
+          "uv": [
+            9,
+            5,
+            11,
+            7
+          ]
+        },
+        "south": {
+          "texture": "#parts",
+          "uv": [
+            9,
+            5,
+            11,
+            7
+          ]
+        },
+        "up": {
+          "texture": "#parts",
+          "uv": [
+            5,
+            5,
+            7,
+            7
+          ],
+          "rotation": 270
+        },
+        "down": {
+          "texture": "#parts",
+          "uv": [
+            13,
+            5,
+            15,
+            7
+          ],
+          "rotation": 90
+        },
+        "east": {
+          "texture": "#parts",
+          "uv": [
+            9,
+            5,
+            11,
+            7
+          ]
+        },
+        "west": {
+          "texture": "#parts",
+          "uv": [
+            9,
+            5,
+            11,
+            7
+          ]
+        }
+      },
+      "name": "DishRim0"
+    },
+    {
+      "from": [
+        11.5,
+        14.5,
+        4.5
+      ],
+      "to": [
+        13,
+        15,
+        11.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#parts",
+          "uv": [
+            9,
+            5,
+            11,
+            7
+          ]
+        },
+        "south": {
+          "texture": "#parts",
+          "uv": [
+            9,
+            5,
+            11,
+            7
+          ]
+        },
+        "up": {
+          "texture": "#parts",
+          "uv": [
+            5,
+            5,
+            7,
+            7
+          ],
+          "rotation": 270
+        },
+        "down": {
+          "texture": "#parts",
+          "uv": [
+            13,
+            5,
+            15,
+            7
+          ],
+          "rotation": 90
+        },
+        "east": {
+          "texture": "#parts",
+          "uv": [
+            9,
+            5,
+            11,
+            7
+          ]
+        },
+        "west": {
+          "texture": "#parts",
+          "uv": [
+            9,
+            5,
+            11,
+            7
+          ]
+        }
+      },
+      "name": "DishRim1"
+    },
+    {
+      "from": [
+        3,
+        14.5,
+        4.5
+      ],
+      "to": [
+        4.5,
+        15,
+        11.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#parts",
+          "uv": [
+            9,
+            5,
+            11,
+            7
+          ]
+        },
+        "south": {
+          "texture": "#parts",
+          "uv": [
+            9,
+            5,
+            11,
+            7
+          ]
+        },
+        "up": {
+          "texture": "#parts",
+          "uv": [
+            5,
+            5,
+            7,
+            7
+          ],
+          "rotation": 270
+        },
+        "down": {
+          "texture": "#parts",
+          "uv": [
+            13,
+            5,
+            15,
+            7
+          ],
+          "rotation": 90
+        },
+        "east": {
+          "texture": "#parts",
+          "uv": [
+            9,
+            5,
+            11,
+            7
+          ]
+        },
+        "west": {
+          "texture": "#parts",
+          "uv": [
+            9,
+            5,
+            11,
+            7
+          ]
+        }
+      },
+      "name": "DishRim2"
+    },
+    {
+      "from": [
+        5.0,
+        15,
+        3.5
+      ],
+      "to": [
+        11.0,
+        15.6,
+        12.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#parts",
+          "uv": [
+            9,
+            1,
+            11,
+            3
+          ]
+        },
+        "south": {
+          "texture": "#parts",
+          "uv": [
+            9,
+            1,
+            11,
+            3
+          ]
+        },
+        "up": {
+          "texture": "#parts",
+          "uv": [
+            1,
+            5,
+            3,
+            7
+          ],
+          "rotation": 270
+        },
+        "down": {
+          "texture": "#parts",
+          "uv": [
+            9,
+            5,
+            11,
+            7
+          ],
+          "rotation": 90
+        },
+        "east": {
+          "texture": "#parts",
+          "uv": [
+            9,
+            1,
+            11,
+            3
+          ]
+        },
+        "west": {
+          "texture": "#parts",
+          "uv": [
+            9,
+            1,
+            11,
+            3
+          ]
+        }
+      },
+      "name": "DishShell0"
+    },
+    {
+      "from": [
+        11.0,
+        15,
+        5.0
+      ],
+      "to": [
+        12.5,
+        15.6,
+        11.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#parts",
+          "uv": [
+            9,
+            1,
+            11,
+            3
+          ]
+        },
+        "south": {
+          "texture": "#parts",
+          "uv": [
+            9,
+            1,
+            11,
+            3
+          ]
+        },
+        "up": {
+          "texture": "#parts",
+          "uv": [
+            1,
+            5,
+            3,
+            7
+          ],
+          "rotation": 270
+        },
+        "down": {
+          "texture": "#parts",
+          "uv": [
+            9,
+            5,
+            11,
+            7
+          ],
+          "rotation": 90
+        },
+        "east": {
+          "texture": "#parts",
+          "uv": [
+            9,
+            1,
+            11,
+            3
+          ]
+        },
+        "west": {
+          "texture": "#parts",
+          "uv": [
+            9,
+            1,
+            11,
+            3
+          ]
+        }
+      },
+      "name": "DishShell1"
+    },
+    {
+      "from": [
+        3.5,
+        15,
+        5.0
+      ],
+      "to": [
+        5.0,
+        15.6,
+        11.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#parts",
+          "uv": [
+            9,
+            1,
+            11,
+            3
+          ]
+        },
+        "south": {
+          "texture": "#parts",
+          "uv": [
+            9,
+            1,
+            11,
+            3
+          ]
+        },
+        "up": {
+          "texture": "#parts",
+          "uv": [
+            1,
+            5,
+            3,
+            7
+          ],
+          "rotation": 270
+        },
+        "down": {
+          "texture": "#parts",
+          "uv": [
+            9,
+            5,
+            11,
+            7
+          ],
+          "rotation": 90
+        },
+        "east": {
+          "texture": "#parts",
+          "uv": [
+            9,
+            1,
+            11,
+            3
+          ]
+        },
+        "west": {
+          "texture": "#parts",
+          "uv": [
+            9,
+            1,
+            11,
+            3
+          ]
+        }
+      },
+      "name": "DishShell2"
+    },
+    {
+      "from": [
+        6,
+        15.6,
         5
       ],
       "to": [
-        4.6,
+        10,
         16,
         11
       ],
@@ -716,27 +1072,240 @@
         "north": {
           "texture": "#parts",
           "uv": [
+            1,
             5,
-            5,
-            7,
+            3,
             7
           ]
         },
         "south": {
           "texture": "#parts",
           "uv": [
+            1,
             5,
-            5,
-            7,
+            3,
             7
           ]
         },
         "up": {
           "texture": "#parts",
           "uv": [
+            13,
+            1,
+            15,
+            3
+          ],
+          "rotation": 270
+        },
+        "down": {
+          "texture": "#parts",
+          "uv": [
+            9,
+            1,
+            11,
+            3
+          ],
+          "rotation": 90
+        },
+        "east": {
+          "texture": "#parts",
+          "uv": [
+            1,
             5,
+            3,
+            7
+          ]
+        },
+        "west": {
+          "texture": "#parts",
+          "uv": [
+            1,
             5,
-            7,
+            3,
+            7
+          ]
+        }
+      },
+      "name": "DishCap0"
+    },
+    {
+      "from": [
+        10,
+        15.6,
+        6
+      ],
+      "to": [
+        11,
+        16,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#parts",
+          "uv": [
+            1,
+            5,
+            3,
+            7
+          ]
+        },
+        "south": {
+          "texture": "#parts",
+          "uv": [
+            1,
+            5,
+            3,
+            7
+          ]
+        },
+        "up": {
+          "texture": "#parts",
+          "uv": [
+            13,
+            1,
+            15,
+            3
+          ],
+          "rotation": 270
+        },
+        "down": {
+          "texture": "#parts",
+          "uv": [
+            9,
+            1,
+            11,
+            3
+          ],
+          "rotation": 90
+        },
+        "east": {
+          "texture": "#parts",
+          "uv": [
+            1,
+            5,
+            3,
+            7
+          ]
+        },
+        "west": {
+          "texture": "#parts",
+          "uv": [
+            1,
+            5,
+            3,
+            7
+          ]
+        }
+      },
+      "name": "DishCap1"
+    },
+    {
+      "from": [
+        5,
+        15.6,
+        6
+      ],
+      "to": [
+        6,
+        16,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#parts",
+          "uv": [
+            1,
+            5,
+            3,
+            7
+          ]
+        },
+        "south": {
+          "texture": "#parts",
+          "uv": [
+            1,
+            5,
+            3,
+            7
+          ]
+        },
+        "up": {
+          "texture": "#parts",
+          "uv": [
+            13,
+            1,
+            15,
+            3
+          ],
+          "rotation": 270
+        },
+        "down": {
+          "texture": "#parts",
+          "uv": [
+            9,
+            1,
+            11,
+            3
+          ],
+          "rotation": 90
+        },
+        "east": {
+          "texture": "#parts",
+          "uv": [
+            1,
+            5,
+            3,
+            7
+          ]
+        },
+        "west": {
+          "texture": "#parts",
+          "uv": [
+            1,
+            5,
+            3,
+            7
+          ]
+        }
+      },
+      "name": "DishCap2"
+    },
+    {
+      "from": [
+        2.2,
+        5.5,
+        4.5
+      ],
+      "to": [
+        3,
+        10.5,
+        11.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#parts",
+          "uv": [
+            9,
+            5,
+            11,
+            7
+          ]
+        },
+        "south": {
+          "texture": "#parts",
+          "uv": [
+            9,
+            5,
+            11,
+            7
+          ]
+        },
+        "up": {
+          "texture": "#parts",
+          "uv": [
+            9,
+            5,
+            11,
             7
           ],
           "rotation": 270
@@ -744,9 +1313,9 @@
         "down": {
           "texture": "#parts",
           "uv": [
+            9,
             5,
-            5,
-            7,
+            11,
             7
           ],
           "rotation": 90
@@ -754,9 +1323,506 @@
         "east": {
           "texture": "#parts",
           "uv": [
+            9,
             5,
+            11,
+            7
+          ]
+        },
+        "west": {
+          "texture": "#parts",
+          "uv": [
+            9,
             5,
-            7,
+            11,
+            7
+          ]
+        }
+      },
+      "name": "GaugeBase0"
+    },
+    {
+      "from": [
+        2.2,
+        10.5,
+        5.5
+      ],
+      "to": [
+        3,
+        11.5,
+        10.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#parts",
+          "uv": [
+            9,
+            5,
+            11,
+            7
+          ]
+        },
+        "south": {
+          "texture": "#parts",
+          "uv": [
+            9,
+            5,
+            11,
+            7
+          ]
+        },
+        "up": {
+          "texture": "#parts",
+          "uv": [
+            9,
+            5,
+            11,
+            7
+          ],
+          "rotation": 270
+        },
+        "down": {
+          "texture": "#parts",
+          "uv": [
+            9,
+            5,
+            11,
+            7
+          ],
+          "rotation": 90
+        },
+        "east": {
+          "texture": "#parts",
+          "uv": [
+            9,
+            5,
+            11,
+            7
+          ]
+        },
+        "west": {
+          "texture": "#parts",
+          "uv": [
+            9,
+            5,
+            11,
+            7
+          ]
+        }
+      },
+      "name": "GaugeBase1"
+    },
+    {
+      "from": [
+        2.2,
+        4.5,
+        5.5
+      ],
+      "to": [
+        3,
+        5.5,
+        10.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#parts",
+          "uv": [
+            9,
+            5,
+            11,
+            7
+          ]
+        },
+        "south": {
+          "texture": "#parts",
+          "uv": [
+            9,
+            5,
+            11,
+            7
+          ]
+        },
+        "up": {
+          "texture": "#parts",
+          "uv": [
+            9,
+            5,
+            11,
+            7
+          ],
+          "rotation": 270
+        },
+        "down": {
+          "texture": "#parts",
+          "uv": [
+            9,
+            5,
+            11,
+            7
+          ],
+          "rotation": 90
+        },
+        "east": {
+          "texture": "#parts",
+          "uv": [
+            9,
+            5,
+            11,
+            7
+          ]
+        },
+        "west": {
+          "texture": "#parts",
+          "uv": [
+            9,
+            5,
+            11,
+            7
+          ]
+        }
+      },
+      "name": "GaugeBase2"
+    },
+    {
+      "from": [
+        1.8,
+        10.5,
+        5
+      ],
+      "to": [
+        2.2,
+        11.5,
+        11
+      ],
+      "faces": {
+        "north": {
+          "texture": "#parts",
+          "uv": [
+            1,
+            5,
+            3,
+            7
+          ]
+        },
+        "south": {
+          "texture": "#parts",
+          "uv": [
+            1,
+            5,
+            3,
+            7
+          ]
+        },
+        "up": {
+          "texture": "#parts",
+          "uv": [
+            13,
+            1,
+            15,
+            3
+          ],
+          "rotation": 270
+        },
+        "down": {
+          "texture": "#parts",
+          "uv": [
+            9,
+            1,
+            11,
+            3
+          ],
+          "rotation": 90
+        },
+        "east": {
+          "texture": "#parts",
+          "uv": [
+            1,
+            5,
+            3,
+            7
+          ]
+        },
+        "west": {
+          "texture": "#parts",
+          "uv": [
+            13,
+            1,
+            15,
+            3
+          ]
+        }
+      },
+      "name": "BezelTop"
+    },
+    {
+      "from": [
+        1.8,
+        4.5,
+        5
+      ],
+      "to": [
+        2.2,
+        5.5,
+        11
+      ],
+      "faces": {
+        "north": {
+          "texture": "#parts",
+          "uv": [
+            1,
+            5,
+            3,
+            7
+          ]
+        },
+        "south": {
+          "texture": "#parts",
+          "uv": [
+            1,
+            5,
+            3,
+            7
+          ]
+        },
+        "up": {
+          "texture": "#parts",
+          "uv": [
+            13,
+            1,
+            15,
+            3
+          ],
+          "rotation": 270
+        },
+        "down": {
+          "texture": "#parts",
+          "uv": [
+            9,
+            1,
+            11,
+            3
+          ],
+          "rotation": 90
+        },
+        "east": {
+          "texture": "#parts",
+          "uv": [
+            1,
+            5,
+            3,
+            7
+          ]
+        },
+        "west": {
+          "texture": "#parts",
+          "uv": [
+            13,
+            1,
+            15,
+            3
+          ]
+        }
+      },
+      "name": "BezelBottom"
+    },
+    {
+      "from": [
+        1.8,
+        5,
+        4.5
+      ],
+      "to": [
+        2.2,
+        11,
+        5.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#parts",
+          "uv": [
+            1,
+            5,
+            3,
+            7
+          ]
+        },
+        "south": {
+          "texture": "#parts",
+          "uv": [
+            1,
+            5,
+            3,
+            7
+          ]
+        },
+        "up": {
+          "texture": "#parts",
+          "uv": [
+            13,
+            1,
+            15,
+            3
+          ],
+          "rotation": 270
+        },
+        "down": {
+          "texture": "#parts",
+          "uv": [
+            9,
+            1,
+            11,
+            3
+          ],
+          "rotation": 90
+        },
+        "east": {
+          "texture": "#parts",
+          "uv": [
+            1,
+            5,
+            3,
+            7
+          ]
+        },
+        "west": {
+          "texture": "#parts",
+          "uv": [
+            13,
+            1,
+            15,
+            3
+          ]
+        }
+      },
+      "name": "BezelLeft"
+    },
+    {
+      "from": [
+        1.8,
+        5,
+        10.5
+      ],
+      "to": [
+        2.2,
+        11,
+        11.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#parts",
+          "uv": [
+            1,
+            5,
+            3,
+            7
+          ]
+        },
+        "south": {
+          "texture": "#parts",
+          "uv": [
+            1,
+            5,
+            3,
+            7
+          ]
+        },
+        "up": {
+          "texture": "#parts",
+          "uv": [
+            13,
+            1,
+            15,
+            3
+          ],
+          "rotation": 270
+        },
+        "down": {
+          "texture": "#parts",
+          "uv": [
+            9,
+            1,
+            11,
+            3
+          ],
+          "rotation": 90
+        },
+        "east": {
+          "texture": "#parts",
+          "uv": [
+            1,
+            5,
+            3,
+            7
+          ]
+        },
+        "west": {
+          "texture": "#parts",
+          "uv": [
+            13,
+            1,
+            15,
+            3
+          ]
+        }
+      },
+      "name": "BezelRight"
+    },
+    {
+      "from": [
+        2.1,
+        5.5,
+        5.5
+      ],
+      "to": [
+        2.2,
+        10.5,
+        10.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#parts",
+          "uv": [
+            13,
+            5,
+            15,
+            7
+          ]
+        },
+        "south": {
+          "texture": "#parts",
+          "uv": [
+            13,
+            5,
+            15,
+            7
+          ]
+        },
+        "up": {
+          "texture": "#parts",
+          "uv": [
+            13,
+            5,
+            15,
+            7
+          ],
+          "rotation": 270
+        },
+        "down": {
+          "texture": "#parts",
+          "uv": [
+            13,
+            5,
+            15,
+            7
+          ],
+          "rotation": 90
+        },
+        "east": {
+          "texture": "#parts",
+          "uv": [
+            13,
+            5,
+            15,
             7
           ]
         },
@@ -765,12 +1831,12 @@
           "uv": [
             5,
             5,
-            11,
-            11
+            10,
+            10
           ]
         }
       },
-      "name": "GaugeBezel"
+      "name": "Dial"
     }
   ]
 }

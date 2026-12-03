@@ -10,6 +10,7 @@ import net.createmod.ponder.api.scene.SceneBuildingUtil;
 import net.createplant.block.InstrumentPanelBlock;
 import net.createplant.block.entity.InstrumentPanelBlockEntity;
 import net.createplant.block.entity.SmartControlPipeBlockEntity;
+import net.createplant.registry.CEHeating;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -32,16 +33,19 @@ public final class InstrumentPonderScenes {
     public static void valve(SceneBuilder builder, SceneBuildingUtil util) {
         var scene = start(builder, util, "smart_control_pipe", PIPE);
         fill(scene, SOURCE, 8000);
-        say(scene, util, VALVE, PIPE, "place");
-        click(scene, util, VALVE, true);
-        pair(scene);
-        say(scene, util, VALVE, PIPE, "pair");
-        click(scene, util, TANK, false);
+        var valve = util.select().position(VALVE);
+        scene.world().hideSection(valve, Direction.UP);
+        scene.idle(5);
+        say(scene, util, TANK, PIPE, "pair");
+        click(scene, util, TANK, new ItemStack(CEHeating.SMART_PIPE.asItem()));
         outline(scene, TANK);
+        say(scene, util, VALVE, PIPE, "place");
+        scene.world().showSection(valve, Direction.DOWN);
         valve(scene, nbt -> { nbt.put("targetMultiblockMasterPos", NbtUtils.writeBlockPos(TANK));nbt.putInt("sv", 60); });
-        click(scene, util, TANK, true);
         say(scene, util, TANK, PIPE, "local");
-        dial(scene, util, VALVE, 0, false);
+        dial(scene, util, VALVE, 0, false, AllItems.WRENCH.asStack());
+        say(scene, util, VALVE, PIPE, "wrench");
+        dial(scene, util, VALVE, 0, false, ItemStack.EMPTY);
         say(scene, util, VALVE, PIPE, "target");
         int[][] steps = { {0, 100, 100}, {1000, 12, 100}, {3000, 37, 75}, {4300, 54, 35}, {4750, 59, 8}, {4800, 60, 0} };
         for (int[] step : steps) {
@@ -63,36 +67,41 @@ public final class InstrumentPonderScenes {
         fill(scene, SOURCE, 8000);
         fill(scene, TANK, 1500);
         var board = util.select().position(RIGHT);
+        var first = util.select().position(LEFT);
         scene.world().hideSection(board, Direction.UP);
+        scene.world().hideSection(first, Direction.UP);
         scene.idle(5);
-        click(scene, util, VALVE, true);
+        var item = new ItemStack(CEHeating.INSTRUMENT_PANEL.asItem());
+        say(scene, util, VALVE, PANEL, "pair");
+        click(scene, util, VALVE, item);
         pair(scene);
-        click(scene, util, TANK, false);
+        click(scene, util, TANK, item);
         outline(scene, TANK);
-        click(scene, util, LEFT, false);
+        say(scene, util, LEFT, PANEL, "place");
+        scene.world().showSection(first, Direction.DOWN);
         valve(scene, nbt -> { nbt.put("targetMultiblockMasterPos", NbtUtils.writeBlockPos(TANK));nbt.put("linkedPanelPos", NbtUtils.writeBlockPos(LEFT)); });
         panel(scene, nbt -> { nbt.put("targetMultiblockMasterPos", NbtUtils.writeBlockPos(TANK));nbt.put("linkedValvePos", NbtUtils.writeBlockPos(VALVE)); });
-        say(scene, util, LEFT, PANEL, "pair");
         gauge(scene, 0, 19, 50, 0.9f, "ADJUSTING", true, 50);
         say(scene, util, LEFT, PANEL, "needles");
-        dial(scene, util, LEFT, 0.3, true);
+        dial(scene, util, LEFT, 0.3, true, ItemStack.EMPTY);
         gauge(scene, 0, 20, 80, 1f, "ADJUSTING", true, 50);
         say(scene, util, LEFT, PANEL, "scroll");
-        float[] pv = {20, 50, 20, 0.5f};
-        for (int mode = 1; mode < 4; mode++) {
-            dial(scene, util, LEFT, -0.3, false);
-            gauge(scene, mode, pv[mode], mode == 1 ? 50 : mode == 2 ? 25 : 1, 0.5f, "STABLE", true, 50);
+        float[] pv = {20, 50, 20, 30, 0.5f};
+        int[] sv = {50, 50, 25, 25, 1};
+        for (int step = 1; step < 5; step++) {
+            dial(scene, util, LEFT, 0.3, false, AllItems.WRENCH.asStack());
+            gauge(scene, step, pv[step], sv[step], 0.5f, "STABLE", true, 50);
             scene.idle(25);
         }
         say(scene, util, LEFT, PANEL, "mode");
-        dial(scene, util, LEFT, -0.3, false);
-        dial(scene, util, LEFT, 0, false);
+        dial(scene, util, LEFT, 0.3, false, AllItems.WRENCH.asStack());
+        gauge(scene, 0, 20, 50, 0.4f, "STABLE", true, 40);
+        dial(scene, util, LEFT, 0, false, ItemStack.EMPTY);
         gauge(scene, 0, 20, 50, 0.4f, "STABLE", false, 40);
         say(scene, util, LEFT, PANEL, "manual");
-        dial(scene, util, LEFT, 0.3, false);
+        dial(scene, util, LEFT, 0, false, ItemStack.EMPTY);
         gauge(scene, 0, 49, 50, 0.1f, "STABLE", true, 50);
-        panel(scene, nbt -> nbt.putString("action", "REVERSE"));
-        say(scene, util, LEFT, PANEL, "action");
+        say(scene, util, LEFT, PANEL, "relink");
         gauge(scene, 0, 30, 50, 1f, "ADJUSTING", true, 50);
         scene.idle(30);
         gauge(scene, 0, 95, 50, 0f, "ALARM", true, 50);
@@ -118,14 +127,15 @@ public final class InstrumentPonderScenes {
     }
 
     private static void say(CreateSceneBuilder scene, SceneBuildingUtil util, BlockPos pos, String lang, String key) { PonderText.caption(scene, util.vector().centerOf(pos), lang + key, 110); }
-    private static void click(CreateSceneBuilder scene, SceneBuildingUtil util, BlockPos pos, boolean sneak) {
-        var click = scene.overlay().showControls(util.vector().topOf(pos), Pointing.DOWN, 40).rightClick();
-        if (sneak) click.whileSneaking();
+    /** A right-click with the item in hand. */
+    private static void click(CreateSceneBuilder scene, SceneBuildingUtil util, BlockPos pos, ItemStack item) {
+        scene.overlay().showControls(util.vector().topOf(pos), Pointing.DOWN, 40).rightClick().withItem(item);
         scene.idle(45);
     }
-    private static void dial(CreateSceneBuilder scene, SceneBuildingUtil util, BlockPos at, double dx, boolean scroll) {
+    private static void dial(CreateSceneBuilder scene, SceneBuildingUtil util, BlockPos at, double dx, boolean scroll, ItemStack item) {
         var click = scene.overlay().showControls(util.vector().centerOf(at).add(dx, 0.1, 0.5), Pointing.DOWN, 25);
         if (scroll) click.scroll(); else click.rightClick();
+        if (!item.isEmpty()) click.withItem(item);
         scene.idle(25);
     }
     private static void pair(CreateSceneBuilder scene) { scene.overlay().chaseBoundingBoxOutline(PonderPalette.INPUT, "valve", new AABB(VALVE).deflate(.05), 90); }
@@ -140,12 +150,13 @@ public final class InstrumentPonderScenes {
     private static void panel(CreateSceneBuilder scene, java.util.function.Consumer<CompoundTag> edit) {
         scene.world().modifyBlockEntityNBT(sel(LEFT), InstrumentPanelBlockEntity.class, edit);
     }
-    /** Mode ordinal 0..3 = LEVEL, RATIO, TEMP, PRESS; the valve only knows LEVEL and RATIO, so it keeps LEVEL. */
+    /** Mode wheel step 0..4 = LEVEL, RATIO, TEMP cooling, TEMP heating, PRESS; the valve only knows LEVEL and RATIO, so it keeps LEVEL. */
     private static void gauge(CreateSceneBuilder scene, int mode, float pv, int sv, float opening, String status, boolean auto, int manual) {
         panel(scene, nbt -> {
-            nbt.putString("mode", new String[] {"LEVEL", "RATIO", "TEMP", "PRESS"}[mode]);
+            nbt.putString("mode", new String[] {"LEVEL", "RATIO", "TEMP", "TEMP", "PRESS"}[mode]);
+            nbt.putString("action", new String[] {"AUTO", "AUTO", "DIRECT", "REVERSE", "AUTO"}[mode]);
             var all = new int[] {50, 50, 25, 1};
-            all[mode] = sv;
+            all[new int[] {0, 1, 2, 2, 3}[mode]] = sv;
             nbt.putIntArray("sv", all);
             nbt.putFloat("pv", pv);nbt.putFloat("opening", opening);nbt.putString("status", status);nbt.putBoolean("auto", auto);nbt.putInt("manualOpening", manual);
         });

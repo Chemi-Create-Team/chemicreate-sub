@@ -1,6 +1,7 @@
 package net.createplant.gametest;
 
 import com.simibubi.create.AllBlocks;
+import com.simibubi.create.AllItems;
 import com.simibubi.create.content.fluids.tank.FluidTankBlockEntity;
 import com.simibubi.create.content.kinetics.motor.CreativeMotorBlockEntity;
 import net.createplant.CreatePlant;
@@ -10,6 +11,13 @@ import net.createplant.control.*;
 import net.createplant.control.ControlLoop.*;
 import net.createplant.registry.*;
 import net.minecraft.core.*;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.minecraft.gametest.framework.*;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -30,7 +38,7 @@ public class InstrumentationGameTests {
         h.assertTrue(new ControlLoop().target(Mode.LEVEL,Action.DIRECT,80,50)>0 && new ControlLoop().target(Mode.LEVEL,Action.DIRECT,20,50)==0,"DIRECT opens above the setpoint only");
         h.assertTrue(ControlLoop.damp(0,1)==ControlLoop.DAMPING && ControlLoop.damp(1,0)==1-ControlLoop.DAMPING && ControlLoop.damp(0.5f,0.52f)==0.52f && ControlLoop.DAMPING==0.05f,"A step moves the opening by at most 0.05");
         h.assertTrue(ControlLoop.resolve(Mode.LEVEL,Action.AUTO,true)==Action.REVERSE && ControlLoop.resolve(Mode.LEVEL,Action.AUTO,false)==Action.DIRECT
-            && ControlLoop.resolve(Mode.TEMP,Action.AUTO,true)==Action.DIRECT && ControlLoop.resolve(Mode.PRESS,Action.REVERSE,false)==Action.REVERSE,"AUTO follows the valve's place in the line");
+            && ControlLoop.resolve(Mode.TEMP,Action.AUTO,true)==Action.DIRECT && ControlLoop.resolve(Mode.TEMP,Action.REVERSE,true)==Action.REVERSE,"AUTO follows the valve's place in the line; TEMP heating is explicit");
         var loop=new ControlLoop();Status status=Status.STABLE;
         for (int i=0;i<ControlLoop.ALARM_TICKS/ControlLoop.PERIOD;i++) status=loop.status(Mode.LEVEL,90,50,1,1);
         h.assertTrue(status==Status.ALARM,"A deviation beyond a quarter of the span for 200 ticks raises the alarm");
@@ -149,6 +157,7 @@ public class InstrumentationGameTests {
             boolean behind=back.getAxisDirection()==Direction.AxisDirection.POSITIVE;
             h.assertTrue(Math.abs(shape.min(axis)-(behind ? 1-depth : 0))<1e-6 && Math.abs(shape.max(axis)-(behind ? 1 : depth))<1e-6,attach+" "+facing+" lies on its back side, "+depth+" deep");
             h.assertTrue(shape.min(Direction.Axis.Y)==0 && shape.max(Direction.Axis.Y)==1,attach+" "+facing+" is a full-height box");
+            h.assertTrue(java.util.Arrays.equals(InstrumentPanelBlock.Zone.values(),new InstrumentPanelBlock.Zone[]{InstrumentPanelBlock.Zone.METER,InstrumentPanelBlock.Zone.AUTO,InstrumentPanelBlock.Zone.LAMP}),"The face has a meter, the AUTO toggle and the lamp only");
             for (var zone:InstrumentPanelBlock.Zone.values()) {
                 var at=InstrumentPanelBlock.local(state,zone.x,zone.y);
                 var pixel=InstrumentPanelBlock.face(state,at);
@@ -159,6 +168,86 @@ public class InstrumentationGameTests {
             var toRight=InstrumentPanelBlock.right(state);
             h.assertTrue(Math.abs((right.x-left.x)*toRight.getStepX()+(right.z-left.z)*toRight.getStepZ()-1)<1e-6,attach+" "+facing+" counts x from the viewer's left");
         }
+        h.succeed();
+    }
+
+    @GameTest(template="test_petrochemical")
+    public static void aWrenchCyclesThePanelModeThroughTempCoolingAndHeating(GameTestHelper h) {
+        h.setBlock(PANEL,CEHeating.INSTRUMENT_PANEL.get().defaultBlockState());
+        var panel=(InstrumentPanelBlockEntity)h.getBlockEntity(PANEL);
+        var player=h.makeMockPlayer(GameType.SURVIVAL);
+        player.setItemInHand(InteractionHand.MAIN_HAND,AllItems.WRENCH.asStack());
+        var at=h.absolutePos(PANEL);
+        var state=h.getLevel().getBlockState(at);
+        var use=new UseOnContext(player,InteractionHand.MAIN_HAND,new BlockHitResult(Vec3.atCenterOf(at),Direction.UP,at,false));
+        Mode[] modes={Mode.RATIO,Mode.TEMP,Mode.TEMP,Mode.PRESS,Mode.LEVEL};
+        Action[] actions={Action.AUTO,Action.DIRECT,Action.REVERSE,Action.AUTO,Action.AUTO};
+        h.assertTrue(panel.mode()==Mode.LEVEL && panel.action()==Action.AUTO,"A panel starts on LEVEL");
+        for (int i=0;i<modes.length;i++) {
+            h.assertTrue(((InstrumentPanelBlock)state.getBlock()).onWrenched(state,use).consumesAction(),"A plain wrench click is used");
+            h.assertTrue(panel.mode()==modes[i] && panel.action()==actions[i],"Wrench click "+(i+1)+" gives "+panel.mode()+" "+panel.action());
+            if (i==1) h.assertTrue(new ControlLoop().target(Mode.TEMP,ControlLoop.resolve(Mode.TEMP,panel.action(),true),80,25)>0 && new ControlLoop().target(Mode.TEMP,ControlLoop.resolve(Mode.TEMP,panel.action(),true),10,25)==0,"Cooling opens above the setpoint only");
+            if (i==2) h.assertTrue(new ControlLoop().target(Mode.TEMP,ControlLoop.resolve(Mode.TEMP,panel.action(),true),10,25)>0 && new ControlLoop().target(Mode.TEMP,ControlLoop.resolve(Mode.TEMP,panel.action(),true),80,25)==0,"Heating opens below the setpoint only");
+        }
+        h.assertTrue(ControlText.label(Mode.TEMP,Action.DIRECT).equals("TEMP-C") && ControlText.label(Mode.TEMP,Action.REVERSE).equals("TEMP-H") && ControlText.label(Mode.PRESS,Action.AUTO).equals("PRESS"),"The dial label names the mode");
+        var tag=panel.saveWithoutMetadata(h.getLevel().registryAccess());
+        panel.cycleMode(player);panel.cycleMode(player);panel.cycleMode(player);
+        panel.loadWithComponents(tag,h.getLevel().registryAccess());
+        h.assertTrue(panel.mode()==Mode.LEVEL && panel.action()==Action.AUTO,"The mode is saved");
+        h.succeed();
+    }
+
+    @GameTest(template="test_petrochemical",timeoutTicks=100)
+    public static void placingAHeldPanelLinksTheSelectedValveAndMachine(GameTestHelper h) {
+        tank(h,4);
+        h.setBlock(VALVE,CEHeating.SMART_PIPE.get().defaultBlockState().setValue(BlockStateProperties.AXIS,Direction.Axis.X));
+        h.setBlock(PANEL.below(),Blocks.STONE);
+        var valve=(SmartControlPipeBlockEntity)h.getBlockEntity(VALVE);
+        var player=h.makeMockPlayer(GameType.SURVIVAL);
+        var stack=new ItemStack(CEHeating.INSTRUMENT_PANEL.asItem());
+        player.setItemInHand(InteractionHand.MAIN_HAND,stack);
+        for (var clicked:new BlockPos[]{VALVE,TANK}) {
+            var event=new PlayerInteractEvent.RightClickBlock(player,InteractionHand.MAIN_HAND,h.absolutePos(clicked),new BlockHitResult(Vec3.atCenterOf(h.absolutePos(clicked)),Direction.UP,h.absolutePos(clicked),false));
+            ControlPairing.click(event);
+            h.assertTrue(event.isCanceled(),"A click on the "+(clicked==VALVE ? "valve" : "machine")+" selects instead of placing");
+        }
+        var selection=ControlPairing.read(stack);
+        h.assertTrue(selection!=null && selection.valve().equals(h.absolutePos(VALVE)) && selection.master().equals(h.absolutePos(TANK)),"The stack holds the valve and the machine");
+        ControlPairing.select(player,stack,h.absolutePos(VALVE),true);
+        h.assertTrue(ControlPairing.read(stack).valve()==null && ControlPairing.read(stack).master().equals(h.absolutePos(TANK)),"Clicking the valve again deselects it");
+        ControlPairing.select(player,stack,h.absolutePos(VALVE),true);
+        var floor=h.absolutePos(PANEL.below());
+        var result=stack.useOn(new UseOnContext(player,InteractionHand.MAIN_HAND,new BlockHitResult(Vec3.atCenterOf(floor).add(0,.5,0),Direction.UP,floor,false)));
+        h.assertTrue(result.consumesAction() && h.getBlockState(PANEL).is(CEHeating.INSTRUMENT_PANEL.get()),"The panel is placed");
+        var panel=(InstrumentPanelBlockEntity)h.getBlockEntity(PANEL);
+        h.assertTrue(valve.link()==SmartControlPipeBlockEntity.Link.REMOTE && valve.panel().equals(h.absolutePos(PANEL)) && valve.master().equals(h.absolutePos(TANK)),"The valve is linked remote to the panel and the machine");
+        h.assertTrue(panel.valvePos().equals(h.absolutePos(VALVE)) && panel.master().equals(h.absolutePos(TANK)),"The panel knows the valve and the machine");
+        h.assertTrue(ControlPairing.read(stack)==null && !stack.has(net.minecraft.core.component.DataComponents.CUSTOM_DATA),"The selection is cleared");
+        var far=new ControlPairing.Selection(h.getLevel().dimension().location(),h.absolutePos(VALVE).offset(ControlPairing.RANGE+1,0,0),h.absolutePos(TANK));
+        panel.unlink();valve.unlink();
+        ControlPairing.placed(h.getLevel(),h.absolutePos(PANEL),far,player,true);
+        h.assertTrue(panel.valvePos()==null && valve.link()==SmartControlPipeBlockEntity.Link.UNLINKED,"A valve out of range is not linked");
+        h.succeed();
+    }
+
+    @GameTest(template="test_petrochemical",timeoutTicks=100)
+    public static void placingAHeldPipeLinksItLocallyToTheSelectedMachine(GameTestHelper h) {
+        tank(h,4);
+        var at=new BlockPos(3,2,5);
+        h.setBlock(at.below(),Blocks.STONE);
+        var player=h.makeMockPlayer(GameType.SURVIVAL);
+        var stack=new ItemStack(CEHeating.SMART_PIPE.asItem());
+        player.setItemInHand(InteractionHand.MAIN_HAND,stack);
+        h.assertTrue(!ControlPairing.selects(h.getLevel(),h.absolutePos(at.below()),false) && ControlPairing.selects(h.getLevel(),h.absolutePos(TANK),false),"Only a machine is selected by a pipe in hand");
+        ControlPairing.select(player,stack,h.absolutePos(TANK),false);
+        var floor=h.absolutePos(at.below());
+        stack.useOn(new UseOnContext(player,InteractionHand.MAIN_HAND,new BlockHitResult(Vec3.atCenterOf(floor).add(0,.5,0),Direction.UP,floor,false)));
+        var valve=(SmartControlPipeBlockEntity)h.getBlockEntity(at);
+        h.assertTrue(valve.link()==SmartControlPipeBlockEntity.Link.LOCAL && valve.master().equals(h.absolutePos(TANK)),"The placed pipe controls the machine alone");
+        var wrench=new UseOnContext(player,InteractionHand.MAIN_HAND,new BlockHitResult(Vec3.atCenterOf(h.absolutePos(at)),Direction.UP,h.absolutePos(at),false));
+        var state=h.getBlockState(at);
+        ((net.createplant.block.SmartControlPipeBlock)state.getBlock()).onWrenched(state,wrench);
+        h.assertTrue(valve.mode()==Mode.RATIO,"A wrench click toggles LEVEL and RATIO");
         h.succeed();
     }
 }

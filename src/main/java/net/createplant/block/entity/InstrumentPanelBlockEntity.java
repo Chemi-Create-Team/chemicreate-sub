@@ -1,7 +1,6 @@
 package net.createplant.block.entity;
 
 import java.util.List;
-import java.util.Locale;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
@@ -85,20 +84,18 @@ public class InstrumentPanelBlockEntity extends SmartBlockEntity implements IHav
 
     public void link(BlockPos valve,BlockPos master) { this.valve=valve;this.master=master;loop.reset();changed(); }
     public void unlink() { valve=null;master=null;status=Status.STABLE;loop.reset();updateAlarm(false);changed(); }
-    /** A click on the mode selector, the AUTO/MANUAL toggle or the action switch. */
-    public void operate(InstrumentPanelBlock.Zone zone,Player player) {
-        String key;
-        switch (zone) {
-            case MODE -> { mode=mode.next();key=ControlText.KEY+"panel.mode";loop.reset(); player.displayClientMessage(Component.translatable(key,ControlText.mode(mode)),true); }
-            case AUTO -> {
-                if (auto) manual=ControlText.percent(opening);
-                auto=!auto;loop.reset();
-                player.displayClientMessage(Component.translatable(ControlText.KEY+"panel.operation",Component.translatable(ControlText.KEY+(auto ? "auto" : "manual"))),true);
-            }
-            case ACTION -> { action=action.next();loop.reset();player.displayClientMessage(Component.translatable(ControlText.KEY+"panel.action",Component.translatable(ControlText.KEY+"action."+action.name().toLowerCase(Locale.ROOT))),true); }
-            default -> { return; }
-        }
-        changed();
+    /** A wrench click: LEVEL, RATIO, TEMP cooling, TEMP heating, PRESS, and round again. TEMP's two steps are its direct and reverse action. */
+    public void cycleMode(Player player) {
+        if (mode==Mode.TEMP && action==Action.DIRECT) action=Action.REVERSE;
+        else { mode=mode.next();action=mode==Mode.TEMP ? Action.DIRECT : Action.AUTO; }
+        loop.reset();changed();
+        player.displayClientMessage(Component.translatable(ControlText.KEY+"panel.mode",ControlText.mode(mode,action)),true);
+    }
+    /** A click on the AUTO/MANUAL toggle; going to MANUAL keeps the opening the valve has now. */
+    public void toggleAuto(Player player) {
+        if (auto) manual=ControlText.percent(opening);
+        auto=!auto;loop.reset();changed();
+        player.displayClientMessage(Component.translatable(ControlText.KEY+"panel.operation",Component.translatable(ControlText.KEY+(auto ? "auto" : "manual"))),true);
     }
     private void changed() { setChanged();if (level!=null && !level.isClientSide) sendData(); }
     private void updateAlarm(boolean was) { if (level!=null && was!=status.alarming()) level.updateNeighborsAt(worldPosition,getBlockState().getBlock()); }
@@ -146,7 +143,8 @@ public class InstrumentPanelBlockEntity extends SmartBlockEntity implements IHav
         int[] saved=tag.getIntArray("sv");
         for (var m:Mode.values()) sv[m.ordinal()]=m.ordinal()<saved.length ? Math.clamp(saved[m.ordinal()],0,m.max) : m.defaultSv;
         manual=Math.clamp(tag.getInt("manualOpening"),0,100);auto=!tag.contains("auto") || tag.getBoolean("auto");
-        action=SmartControlPipeBlockEntity.named(Action.class,tag.getString("action"),Action.AUTO);
+        // Worlds saved before the mode wheel had its own heating step may hold any action in any mode.
+        action=mode!=Mode.TEMP ? Action.AUTO : Action.REVERSE.name().equals(tag.getString("action")) ? Action.REVERSE : Action.DIRECT;
         pv=tag.getFloat("pv");opening=Mth.clamp(tag.getFloat("opening"),0,1);lastOpening=opening;lastPv=pv;
         status=SmartControlPipeBlockEntity.named(Status.class,tag.getString("status"),Status.STABLE);
         var id=ResourceLocation.tryParse(tag.getString("ratioFluid"));ratioFluid=id==null ? Fluids.EMPTY : BuiltInRegistries.FLUID.get(id);
@@ -155,10 +153,9 @@ public class InstrumentPanelBlockEntity extends SmartBlockEntity implements IHav
 
     @Override public boolean addToGoggleTooltip(List<Component> text,boolean sneaking) {
         var k=ControlText.KEY;
-        text.add(Component.translatable(k+"panel.state",Component.translatable(k+(auto ? "auto" : "manual")),ControlText.mode(mode)));
+        text.add(Component.translatable(k+"panel.state",Component.translatable(k+(auto ? "auto" : "manual")),ControlText.mode(mode,action)));
         if (!linked()) { text.add(Component.translatable(k+"panel.unlinked"));return true; }
         text.add(Component.translatable(k+"panel.values",ControlText.value(mode,pv),ControlText.value(mode,sv())));
-        if (auto) text.add(Component.translatable(k+"panel.action",Component.translatable(k+"action."+action.name().toLowerCase(Locale.ROOT))));
         text.add(Component.translatable(k+"panel.command",ControlText.percent(opening)));
         text.add(Component.translatable(k+"status",ControlText.status(status)));
         text.add(ControlText.machine(level,master));

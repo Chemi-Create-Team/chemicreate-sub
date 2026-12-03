@@ -5,6 +5,7 @@ import net.createplant.block.InstrumentPanelBlock;
 import net.createplant.block.entity.InstrumentPanelBlockEntity;
 import net.createplant.block.entity.SmartControlPipeBlockEntity;
 import net.createplant.registry.CEHeating;
+import net.createplant.registry.CETransport;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.core.BlockPos;
@@ -14,6 +15,8 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.FaceAttachedHorizontalDirectionalBlock;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.level.block.PipeBlock;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
@@ -42,7 +45,14 @@ public final class InstrumentClientCheck {
         new Shot("panels_side", 9.8, 1.4, 4.5, -90, 12, true), new Shot("panels_row", 16, 2.4, 0.4, 20, 25, true),
         Shot.look("wall_panel", 17.5, 1.55, 2.7, 17.5, 1.5, 4.5, true), Shot.look("wall_panel_side", 19.4, 1.5, 4.55, 17.5, 1.5, 4.88, true),
         Shot.look("wall_panel_oblique", 19.4, 1.9, 2.8, 17.6, 1.5, 4.8, true), Shot.look("panel_value_box", 13.5, 1.5, 1.8, 13.5, 1.5, 4.25, true),
-        Shot.look("valve_value_box", 3.5, 2.2, -.9, 3.5, 1, .5, false)
+        Shot.look("valve_value_box", 3.5, 2.2, -.9, 3.5, 1, .5, false),
+        Shot.look("seam_front", -6, 1.6, -10.5, -6.5, .8, -6.5, false), Shot.look("seam_oblique", -9.8, 2.1, -9.6, -6.6, .8, -6.5, false),
+        Shot.look("seam_top", -6.5, 3.4, -8.6, -6.5, .8, -6.5, false), Shot.look("seam_back", -7.8, 1.6, -3.2, -6.5, .8, -6.5, false),
+        Shot.look("seam_z", 1.2, 1.9, -9.6, -1.5, .8, -6.5, false),
+        Shot.look("valve_close", -5.9, 1.35, -8.4, -6.5, .85, -6.5, false), Shot.look("valve_close_side", -8.3, 1.5, -8.4, -6.5, .85, -6.5, false),
+        Shot.look("valve_close_level", -6.9, .95, -8.2, -6.5, .95, -6.5, false),
+        Shot.look("seam_level_left", -6.0, .5, -7.7, -6.0, .5, -6.5, false), Shot.look("seam_level_right", -7.0, .5, -7.7, -7.0, .5, -6.5, false),
+        Shot.look("seam_down", -6.0, 2.0, -7.2, -6.0, .75, -6.5, false), Shot.look("seam_zoom_left", -6.3, 1.1, -8.3, -7, .6, -6.5, false), Shot.look("seam_zoom_right", -6.7, 1.1, -8.3, -6, .6, -6.5, false)
     };
 
     private static int phase, ticks, shot, waiting;
@@ -126,11 +136,24 @@ public final class InstrumentClientCheck {
             if (level.getBlockEntity(compared) instanceof SmartControlPipeBlockEntity valve) valve.setSetting(50);
             level.setBlockAndUpdate(origin.offset(-6, 0, -3), AllBlocks.SMART_FLUID_PIPE.get().defaultBlockState()
                 .setValue(FaceAttachedHorizontalDirectionalBlock.FACE, AttachFace.FLOOR).setValue(HorizontalDirectionalBlock.FACING, Direction.EAST));
+            // Seams: stainless pipes on both sides of a valve and Create's smart fluid pipe beside the run, and a valve on the Z axis between stainless pipes.
+            for (int x = -8; x <= -5; x++) level.setBlockAndUpdate(origin.offset(x, 0, -7), x == -7 ? CEHeating.SMART_PIPE.get().defaultBlockState().setValue(BlockStateProperties.AXIS, Direction.Axis.X) : stainless(Direction.Axis.X));
+            level.setBlockAndUpdate(origin.offset(-4, 0, -7), AllBlocks.SMART_FLUID_PIPE.get().defaultBlockState()
+                .setValue(FaceAttachedHorizontalDirectionalBlock.FACE, AttachFace.FLOOR).setValue(HorizontalDirectionalBlock.FACING, Direction.EAST));
+            for (int z = -8; z <= -6; z++) level.setBlockAndUpdate(origin.offset(-2, 0, z), z == -7 ? CEHeating.SMART_PIPE.get().defaultBlockState().setValue(BlockStateProperties.AXIS, Direction.Axis.Z) : stainless(Direction.Axis.Z));
+            if (level.getBlockEntity(origin.offset(-7, 0, -7)) instanceof SmartControlPipeBlockEntity valve) valve.setSetting(50);
+            if (level.getBlockEntity(origin.offset(-2, 0, -7)) instanceof SmartControlPipeBlockEntity valve) valve.setSetting(100);
             panel(level, origin.offset(17, 1, 4), InstrumentPanelBlock.Attach.WALL, "RATIO", 70, 30, 100, "STABLE");
             prepared = true;
         } catch (RuntimeException exception) {
             failure = "Instrument check setup failed: " + exception;
         }
+    }
+
+    private static BlockState stainless(Direction.Axis axis) {
+        var state = CETransport.STAINLESS_PIPE.get().defaultBlockState();
+        for (var side : Direction.values()) if (side.getAxis() == axis) state = state.setValue(PipeBlock.PROPERTY_BY_DIRECTION.get(side), true);
+        return state;
     }
 
     private static void panel(net.minecraft.server.level.ServerLevel level, BlockPos pos, InstrumentPanelBlock.Attach attach, String mode, int sv, float pv, int opening, String status) {

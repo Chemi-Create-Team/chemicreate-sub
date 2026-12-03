@@ -13,6 +13,14 @@ public final class ControlText {
         return Component.literal(String.format(Locale.ROOT,mode==ControlLoop.Mode.PRESS ? "%.1f %s" : mode==ControlLoop.Mode.TEMP ? "%.0f %s" : "%.1f %s",value,mode.unit));
     }
     public static Component mode(ControlLoop.Mode mode) { return Component.translatable(KEY+"mode."+mode.name().toLowerCase(Locale.ROOT)); }
+    /** The mode as a panel shows it: TEMP says whether it cools (DIRECT) or heats (REVERSE). */
+    public static Component mode(ControlLoop.Mode mode,ControlLoop.Action action) {
+        return mode==ControlLoop.Mode.TEMP ? Component.translatable(KEY+"mode.temp."+(action==ControlLoop.Action.REVERSE ? "heating" : "cooling")) : mode(mode);
+    }
+    /** The short ASCII mark printed on the panel's dial. */
+    public static String label(ControlLoop.Mode mode,ControlLoop.Action action) {
+        return mode==ControlLoop.Mode.TEMP ? action==ControlLoop.Action.REVERSE ? "TEMP-H" : "TEMP-C" : mode.name();
+    }
     public static Component status(ControlLoop.Status status) { return Component.translatable(KEY+"status."+status.name().toLowerCase(Locale.ROOT)); }
     public static int percent(float opening) { return Math.round(opening*100); }
     /** The machine's name and coordinates; a master that is not loaded shows its coordinates only. */

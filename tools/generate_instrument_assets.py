@@ -101,50 +101,13 @@ def canvas():
     return image, ImageDraw.Draw(image)
 
 
-def valve_pipe():
-    """The brass tube, window columns 2..13: rows 0..7 the lit top, rows 8..15 the side, bright upper row to dark lower one; a seam ring at each end."""
-    image, d = canvas()
-    top = (BRASS_EDGE, BRASS, BRASS_MID, BRASS_LT, BRASS_LT, BRASS_MID, BRASS, BRASS_EDGE)
-    side = (BRASS_LT, BRASS_HI, BRASS_LT, BRASS_MID, BRASS, BRASS_EDGE, BRASS_LO, BRASS_LO)
-    for row, colour in enumerate(top + side):
-        d.line((0, row, 15, row), fill=colour)
-        for x in (2, 13):
-            d.point((x, row), fill=BRASS_EDGE if row < 8 else BRASS_LO)
-    return image
-
-
-def valve_flange():
-    """The 10x10 flange: the end face in tile (3..12, 3..12) with a bolt in each corner, a pipe mouth and a dark well; the 2 px rim strip in columns 0..1."""
-    image, d = canvas()
-    d.rectangle((3, 3, 12, 12), fill=BRASS)
-    d.line((3, 3, 12, 3), fill=BRASS_HI)
-    d.line((3, 3, 3, 12), fill=BRASS_LT)
-    d.line((12, 3, 12, 12), fill=BRASS_EDGE)
-    d.line((3, 12, 12, 12), fill=BRASS_LO)
-    d.rectangle((4, 4, 11, 11), outline=BRASS_EDGE)
-    d.rectangle((5, 5, 10, 10), fill=WELL)
-    d.line((5, 10, 10, 10), fill=WELL_DK)
-    d.line((5, 5, 10, 5), fill=BRASS_DK)
-    for x, y in ((3, 3), (12, 3), (3, 12), (12, 12)):
-        d.point((x, y), fill=BRASS_HI)
-    d.line((0, 3, 0, 12), fill=BRASS_LT)
-    d.line((1, 3, 1, 12), fill=BRASS_EDGE)
-    for y in (3, 12):
-        d.point((0, y), fill=BRASS_HI)
-    return image
-
-
 def valve_gauge():
-    """The opening gauge as seen on its north face: a 6x6 brass bezel round a 4x4 cream dial in tile (5..10, 5..10); the hub is its centre corner (8, 8)."""
+    """The opening dial as seen from its front: a 5x5 cream face in tile (5..9, 5..9) with tick marks for closed, half and open (red); the hub is its centre."""
     image, d = canvas()
-    d.rectangle((5, 5, 10, 10), fill=CREAM)
-    d.line((5, 5, 10, 5), fill=BRASS_HI)
-    d.line((5, 5, 5, 10), fill=BRASS_LT)
-    d.line((10, 5, 10, 10), fill=BRASS_EDGE)
-    d.line((5, 10, 10, 10), fill=BRASS_LO)
-    d.line((6, 9, 9, 9), fill=CREAM_SH)
-    for x, y in ((6, 8), (7, 6), (8, 6), (9, 8)):
-        d.point((x, y), fill=INK)
+    d.rectangle((5, 5, 9, 9), fill=CREAM)
+    d.line((5, 9, 9, 9), fill=CREAM_SH)
+    for x, y, colour in ((5, 6, INK), (7, 5, INK), (9, 6, RED)):
+        d.point((x, y), fill=colour)
     return image
 
 
@@ -186,56 +149,92 @@ def panel_face(left_open, right_open):
         angle = math.radians(-120 + 12 * step)
         for r in (2.8, 3.4):
             d.point((math.floor(8 + r * math.sin(angle)), math.floor(6 - r * math.cos(angle))), fill=INK)
-    # Mode knob (3, 3): the four corner pixels of the cap carry the marks, LEVEL, RATIO, TEMP, PRESS clockwise from the top left.
-    for x, y in ((1, 11), (4, 11), (4, 14), (1, 14)):
-        d.point((x, y), fill=BRASS_LT)
-    # AUTO toggle (8, 3) and ACTION switch (13, 3) sit on brass plates; the lamp (13, 14) in a brass bezel.
+    # The AUTO/MANUAL toggle (8, 3) sits on a brass plate; the lamp (13, 14) in a brass bezel.
     d.rectangle((6, 11, 9, 14), fill=STEEL_DK)
-    d.rectangle((11, 11, 14, 14), fill=STEEL_DK)
     d.rectangle((11, 0, 14, 3), fill=STEEL_DK)
     return image
 
 
 # ---------------------------------------------------------------- smart control pipe
 
+PIPE_TEXTURE = NS + 'block/transport/stainless_steel_pipes'
+# Create's pipe sprite (32x32, uv in sixteenths of it): the 8 px tube strip and the 10x10 rim with its 2 px wall, as in create:block/fluid_pipe/connection and rim.
+TUBE_UV = {'north': ([0, 0, 4, 8], 90), 'south': ([0, 8, 4, 0], 90), 'up': ([0, 8, 4, 0], 90), 'down': ([0, 0, 4, 8], 270)}
+RIM_UV = {'east': {'north': ([9.5, 16, 10.5, 11], 0), 'east': ([11, 11, 16, 16], 0), 'south': ([10.5, 11, 9.5, 16], 0), 'west': ([11, 11, 16, 16], 0),
+                   'up': ([9.5, 16, 10.5, 11], 180), 'down': ([10.5, 11, 9.5, 16], 0)},
+          'west': {'north': ([10.5, 11, 9.5, 16], 0), 'east': ([11, 11, 16, 16], 0), 'south': ([9.5, 16, 10.5, 11], 0), 'west': ([11, 11, 16, 16], 0),
+                   'up': ([10.5, 11, 9.5, 16], 180), 'down': ([9.5, 16, 10.5, 11], 0)}}
+
+
+def pipe_faces(uv):
+    faces = {}
+    for name, (window, rotation) in uv.items():
+        faces[name] = {'texture': '#pipe', 'uv': window} | ({'rotation': rotation} if rotation else {})
+    return faces
+
+
+def tinted(start, end, up, side, down=None, front=None, name=None, faces=ALL):
+    """A flat-coloured cuboid lit by face: `up` on top, `side` round it, `down` below, `front` (default `side`) on the north face."""
+    colours = {face: side for face in ALL} | {'up': up, 'down': down or side, 'north': front or side}
+    return box(start, end, '#parts', {face: flat(colours[face]) for face in faces}, faces, name)
+
+
+def octagon(centre, half, chamfer, lo, hi, front, side, back, axis, name):
+    """A round-looking disc of three boxes about `centre` (a, b): plan half-width `half` with corners cut by `chamfer`, standing lo..hi along `axis` (y: front is up, z: front is north)."""
+    (a, b), inner = centre, half - chamfer
+    parts = []
+    for index, (a0, a1, b0, b1) in enumerate(((-half, half, -inner, inner), (-inner, inner, inner, half), (-inner, inner, -half, -inner))):
+        if axis == 'y':
+            parts.append(tinted((a + a0, lo, b + b0), (a + a1, hi, b + b1), front, side, back, name=f'{name}{index}'))
+        else:
+            parts.append(tinted((a + a0, b + b0, lo), (a + a1, b + b1, hi), side, side, side, front, f'{name}{index}'))
+            parts[-1]['faces']['south'] = {'texture': '#parts', 'uv': flat(back)}
+    return parts
+
+
 def valve_elements():
-    """Pipe along X with the actuator on +Y: an 8 px brass tube like Create's fluid pipe (4..12) between 10 px flanges, a bonnet with a short
-    yoke, a stepped 6 px diaphragm dome of Create's brass block, and a 6 px opening gauge in a brass bezel on the -Z side."""
-    textures = {'pipe': NS + 'block/instrument/valve_pipe', 'flange': NS + 'block/instrument/valve_flange', 'gauge': NS + 'block/instrument/valve_gauge',
-                'gold': GOLD}
+    """Pipe along X, actuator on +Y, gauge on -Z. The stainless tube and rims are Create's pipe cross-section (8 px tube, 10 px rim of 2 px) in the stainless sprite, so a
+    stainless pipe joins it without a seam. The brass body clamps the middle, a 3 px diaphragm dish crowns the stem on top and the round dial sits on the front."""
+    textures = {'pipe': PIPE_TEXTURE, 'gold': GOLD, 'gauge': NS + 'block/instrument/valve_gauge'}
 
     def gold(start, end, name):
         (x0, y0, z0), (x1, y1, z1) = start, end
-        across_x, across_z = [x0, 4, x1, 4 + y1 - y0], [z0, 4, z1, 4 + y1 - y0]
+        across_x, across_z = [x0, 16 - y1, x1, 16 - y0], [z0, 16 - y1, z1, 16 - y0]
         return box(start, end, '#gold', {'up': [x0, z0, x1, z1], 'down': [x0, z0, x1, z1], 'north': across_x, 'south': across_x, 'west': across_z, 'east': across_z},
                    name=name)
 
-    def flange(x0, x1, name):
-        rim = {face: [0, 3, 2, 13] for face in ('north', 'south', 'up', 'down')}
-        return box((x0, 3, 3), (x1, 13, 13), '#flange', rim | {'east': [3, 3, 13, 13], 'west': [3, 3, 13, 13]}, name=name)
-
-    window = [2, 8, 14, 16]
-    tube = box((2, 4, 4), (14, 12, 12), '#pipe', {'north': window, 'south': window, 'up': [2, 0, 14, 8], 'down': [2, 16, 14, 8]},
-               ('north', 'south', 'up', 'down'), 'Pipe')
-    face = {name: flat('brass_mid') for name in ALL} | {'north': [5, 5, 11, 11]}
-    gauge = box((5, 10, 3.2), (11, 16, 4.6), {name: '#parts' for name in ALL} | {'north': '#gauge'}, face, name='GaugeBezel')
-    parts = [flange(0, 2, 'FlangeLeft'), flange(14, 16, 'FlangeRight'), tube,
-             swatch((5, 12, 5), (11, 13, 11), 'brass_lo', name='Bonnet'),
-             swatch((5, 13, 7.2), (6.2, 14.5, 8.8), 'brass', name='YokeLeft'), swatch((9.8, 13, 7.2), (11, 14.5, 8.8), 'brass', name='YokeRight'),
-             gold((5, 14.5, 5), (11, 15.1, 11), 'DiaphragmLower'), gold((5.5, 15.1, 5.5), (10.5, 15.6, 10.5), 'DiaphragmUpper'),
-             gold((6.5, 15.6, 6.5), (9.5, 16, 9.5), 'DiaphragmCap'),
-             swatch((7.2, 12.5, 4.5), (8.8, 13.5, 5.2), 'brass_lo', name='GaugeArm'), gauge]
-    return textures, parts
+    tube = {'from': [0, 4, 4], 'to': [16, 12, 12], 'name': 'Pipe', 'faces': pipe_faces(TUBE_UV)}
+    rim_left = {'from': [0, 3, 3], 'to': [2, 13, 13], 'name': 'RimLeft', 'faces': pipe_faces(RIM_UV['west'])}
+    rim_right = {'from': [14, 3, 3], 'to': [16, 13, 13], 'name': 'RimRight', 'faces': pipe_faces(RIM_UV['east'])}
+    dial = box((5.5, 5.5, 2.1), (10.5, 10.5, 2.2), {name: '#parts' for name in ALL} | {'north': '#gauge'}, {name: flat('brass_lo') for name in ALL} | {'north': [5, 5, 10, 10]}, name='Dial')
+    bars = [tinted((5, 10.5, 1.8), (11, 11.5, 2.2), 'brass_hi', 'brass_lt', 'brass', 'brass_hi', 'BezelTop'),
+            tinted((5, 4.5, 1.8), (11, 5.5, 2.2), 'brass_hi', 'brass_lt', 'brass', 'brass_hi', 'BezelBottom'),
+            tinted((10.5, 5, 1.8), (11.5, 11, 2.2), 'brass_hi', 'brass_lt', 'brass', 'brass_hi', 'BezelLeft'),
+            tinted((4.5, 5, 1.8), (5.5, 11, 2.2), 'brass_hi', 'brass_lt', 'brass', 'brass_hi', 'BezelRight')]
+    gauge = octagon((8, 8), 3.5, 1, 2.2, 3, 'brass_edge', 'brass_edge', 'brass_edge', 'z', 'GaugeBase') + bars + [dial]
+    dish = (octagon((8, 8), 5, 1.5, 14.5, 15, 'brass_mid', 'brass_edge', 'brass_lo', 'y', 'DishRim') + octagon((8, 8), 4.5, 1.5, 15, 15.6, 'brass_lt', 'brass', 'brass_edge', 'y', 'DishShell')
+            + octagon((8, 8), 3, 1, 15.6, 16, 'brass_hi', 'brass_lt', 'brass', 'y', 'DishCap'))
+    parts = [tube, rim_left, rim_right,
+             gold((4.5, 3, 3), (6, 13, 13), 'ClampLeft'), gold((10, 3, 3), (11.5, 13, 13), 'ClampRight'), gold((5.5, 12, 5.5), (10.5, 13, 10.5), 'Bonnet'),
+             tinted((6.5, 6.5, 3), (9.5, 9.5, 4), 'brass_lo', 'brass_lo', name='GaugeNeck'),
+             tinted((5.5, 13, 7), (6.5, 14.5, 9), 'brass', 'brass_lo', name='YokeLeft'), tinted((9.5, 13, 7), (10.5, 14.5, 9), 'brass', 'brass_lo', name='YokeRight')]
+    return textures, parts + dish + gauge
 
 
 def stem_elements():
-    """Authored at opening 0 in the pipe-along-X frame; the renderer lifts it 0..1 px, so the rod ends inside the dome and the collar nears the diaphragm."""
-    return [swatch((7.5, 12.8, 7.5), (8.5, 14.6, 8.5), 'brass_lt', name='StemRod'), swatch((7, 13, 7), (9, 13.6, 9), 'brass', name='StemCollar')]
+    """Authored at opening 0 in the pipe-along-X frame; the renderer lifts it by STEM_TRAVEL (1.25 px), so the collar ends inside the dish."""
+    return [tinted((7.4, 12.6, 7.4), (8.6, 14.4, 8.6), 'brass_hi', 'brass_lt', name='StemRod'), tinted((6.6, 13.1, 6.6), (9.4, 13.6, 9.4), 'brass_lt', 'brass', 'brass_edge', name='StemCollar')]
 
 
 def needle_elements():
-    """The gauge needle, hub at (8, 13) on the gauge face, pointing up: the renderer turns it about Z."""
-    return [swatch((7.75, 13, 2.8), (8.25, 15, 3.2), 'red', name='Needle'), swatch((7.4, 12.6, 2.7), (8.6, 13.4, 3.2), 'brass_hi', name='Hub')]
+    """The gauge needle, hub at (8, 8) on the dial, pointing up: the renderer turns it about Z."""
+    return [tinted((7.75, 8, 1.85), (8.25, 10.4, 2.0), 'red', 'red', name='Needle'), tinted((7.4, 7.4, 1.85), (8.6, 8.6, 2.05), 'brass_hi', 'brass_lt', name='Hub')]
+
+
+def shape_elements():
+    """Selection and collision boxes in the same frame: the tube and rims, the clamp, the stem and dish, and the dial."""
+    return [box(start, end, '#parts', None, ALL) for start, end in (((0, 4, 4), (16, 12, 12)), ((0, 3, 3), (2, 13, 13)), ((14, 3, 3), (16, 13, 13)), ((4.5, 3, 3), (11.5, 13, 13)),
+                                                                   ((5.5, 13, 6.5), (10.5, 14.5, 9.5)), ((3, 14.5, 3), (13, 16, 13)), ((4.5, 4.5, 1.8), (11.5, 11.5, 3)))]
 
 
 VALVE_LAYOUTS = {
@@ -251,9 +250,8 @@ def generate_valve():
     shapes = json.loads(shape_path.read_text())
     variants = {}
     for axis, rotate in VALVE_LAYOUTS.items():
-        parts = turn(elements, rotate)
-        write(MODELS / f'smart_control_pipe_{axis}.json', model(textures | {'particle': textures['gold']}, parts))
-        shapes['smart_control_pipe/' + axis] = [part['from'] + part['to'] for part in parts]
+        write(MODELS / f'smart_control_pipe_{axis}.json', model(textures | {'particle': textures['gold']}, turn(elements, rotate)))
+        shapes['smart_control_pipe/' + axis] = [part['from'] + part['to'] for part in turn(shape_elements(), rotate)]
         variants[f'axis={axis}'] = {'model': NS + f'block/instrument/smart_control_pipe_{axis}'}
     write(MODELS / 'valve_stem.json', model({'particle': PARTS}, stem_elements()))
     write(MODELS / 'valve_needle.json', model({'particle': PARTS}, needle_elements()))
@@ -273,13 +271,11 @@ def surface(z0, u0, v0, u1, v1, low, high, colour, name=None):
 
 
 def controls(z0):
-    """Static parts of the controls: the meter bezel, dial hub, knob cap, switch plates with their slots and the lamp bezel."""
+    """Static parts of the controls: the meter bezel, dial hub, the toggle plate with its slot and the lamp bezel."""
     return [surface(z0, 4, 14, 12, 15, 0, .75, 'brass_lt', 'MeterBezelTop'), surface(z0, 4, 5, 12, 6, 0, .75, 'brass_lt', 'MeterBezelBottom'),
             surface(z0, 3, 6, 4, 14, 0, .75, 'brass_lt', 'MeterBezelLeft'), surface(z0, 12, 6, 13, 14, 0, .75, 'brass_lt', 'MeterBezelRight'),
             surface(z0, 7, 9, 9, 11, 0, 1, 'brass_hi', 'DialHub'),
-            surface(z0, 1, 2, 5, 4, 0, .75, 'brass_edge', 'KnobCapAcross'), surface(z0, 2, 1, 4, 5, 0, .75, 'brass_edge', 'KnobCapUp'),
             surface(z0, 6, 1, 10, 5, 0, .25, 'brass', 'TogglePlate'), surface(z0, 7, 1.5, 9, 4.5, .25, .35, 'steel_dk', 'ToggleSlot'),
-            surface(z0, 11, 1, 15, 5, 0, .25, 'brass', 'SwitchPlate'), surface(z0, 11.5, 2.5, 14.5, 3.5, .25, .35, 'steel_dk', 'SwitchSlot'),
             surface(z0, 11, 12, 15, 16, 0, .75, 'brass', 'LampBezel')]
 
 
@@ -335,7 +331,7 @@ def moving_parts():
     lever = [swatch((7.6, 7.6, 6.2), (8.4, 8.4, 8), 'brass_lt', name='LeverShaft'), swatch((7.2, 7.2, 5.4), (8.8, 8.8, 6.2), 'brass_hi', name='LeverBall')]
     lens = [swatch((6.5, 6.5, 7.1), (9.5, 9.5, 8), 'lens', name='Lens')]
     return {'needle_black': [bar(1, 0, 1, .5, .9, 'black', 'NeedleBlack')], 'needle_red': [bar(1, 0, 1, .2, .5, 'red', 'NeedleRed')],
-            'knob_pointer': [bar(.8, 0, 1.6, .75, 1.3, 'brass_hi', 'KnobPointer')], 'toggle_lever': lever, 'switch_lever': lever, 'lamp_lens': lens}
+            'toggle_lever': lever, 'lamp_lens': lens}
 
 
 def generate_panel():
@@ -346,7 +342,7 @@ def generate_panel():
 
 def generate_textures():
     TEXTURES.mkdir(parents=True, exist_ok=True)
-    images = {'valve_pipe': valve_pipe(), 'valve_flange': valve_flange(), 'valve_gauge': valve_gauge(), 'parts': parts_sheet()}
+    images = {'valve_gauge': valve_gauge(), 'parts': parts_sheet()}
     for suffix, (left, right) in VARIANTS.items():
         images['panel_face' + suffix] = panel_face(not left, not right)
     for name, image in images.items():

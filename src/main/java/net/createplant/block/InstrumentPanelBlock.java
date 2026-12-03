@@ -3,6 +3,8 @@ package net.createplant.block;
 import java.util.EnumMap;
 import net.createplant.block.entity.InstrumentPanelBlockEntity;
 import net.createplant.registry.CEHeating;
+import com.simibubi.create.AllItems;
+import com.simibubi.create.content.equipment.wrench.IWrenchable;
 import com.simibubi.create.foundation.block.IBE;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -31,11 +33,11 @@ import net.minecraft.world.phys.shapes.*;
  * attachment join into one board (LEFT and RIGHT are the viewer's sides). The front face is one flat, vertical 16 x 16 pixel plane,
  * x from the viewer's left, y from the bottom, set back from the block's front edge by 16 - depth pixels; both attachments share it.
  */
-public class InstrumentPanelBlock extends Block implements IBE<InstrumentPanelBlockEntity> {
+public class InstrumentPanelBlock extends Block implements IBE<InstrumentPanelBlockEntity>, IWrenchable {
     public enum Attach implements StringRepresentable { FLOOR,WALL;@Override public String getSerializedName() { return name().toLowerCase(java.util.Locale.ROOT); } }
     /** Hit zones on the front face: centre x, centre y, radius in pixels. */
     public enum Zone {
-        METER(8,10,5),MODE(3,3,2),AUTO(8,3,2),ACTION(13,3,2),LAMP(13,14,1.5f);
+        METER(8,10,5),AUTO(8,3,2),LAMP(13,14,1.5f);
         public final float x,y,radius;
         Zone(float x,float y,float radius) { this.x=x;this.y=y;this.radius=radius; }
     }
@@ -107,12 +109,20 @@ public class InstrumentPanelBlock extends Block implements IBE<InstrumentPanelBl
 
     @Override protected InteractionResult useWithoutItem(BlockState state,Level level,BlockPos pos,Player player,BlockHitResult hit) {
         var zone=zone(state,hit.getLocation().subtract(Vec3.atLowerCornerOf(pos)));
-        if (zone==null || zone==Zone.METER || zone==Zone.LAMP || !(level.getBlockEntity(pos) instanceof InstrumentPanelBlockEntity panel)) return InteractionResult.PASS;
-        if (!level.isClientSide) panel.operate(zone,player);
+        if (zone!=Zone.AUTO || !(level.getBlockEntity(pos) instanceof InstrumentPanelBlockEntity panel)) return InteractionResult.PASS;
+        if (!level.isClientSide) panel.toggleAuto(player);
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
+    /** A wrench acts as a wrench wherever it hits; only the bare hand works the AUTO/MANUAL toggle. */
     @Override protected net.minecraft.world.ItemInteractionResult useItemOn(net.minecraft.world.item.ItemStack stack,BlockState state,Level level,BlockPos pos,Player player,net.minecraft.world.InteractionHand hand,BlockHitResult hit) {
-        return net.minecraft.world.ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        return AllItems.WRENCH.isIn(stack) ? net.minecraft.world.ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION : net.minecraft.world.ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+    }
+    /** A plain wrench click cycles the control mode; the sneaking one stays Create's pick-up. */
+    @Override public InteractionResult onWrenched(BlockState state,net.minecraft.world.item.context.UseOnContext context) {
+        var level=context.getLevel();
+        if (!(level.getBlockEntity(context.getClickedPos()) instanceof InstrumentPanelBlockEntity panel) || context.getPlayer()==null) return InteractionResult.PASS;
+        if (!level.isClientSide) { panel.cycleMode(context.getPlayer());IWrenchable.playRotateSound(level,context.getClickedPos()); }
+        return InteractionResult.sidedSuccess(level.isClientSide);
     }
     @Override protected boolean isSignalSource(BlockState state) { return true; }
     @Override protected int getSignal(BlockState state,BlockGetter level,BlockPos pos,Direction direction) { return level.getBlockEntity(pos) instanceof InstrumentPanelBlockEntity panel && panel.status().alarming() ? 15 : 0; }
