@@ -110,6 +110,10 @@ BRASS_RAMP = ((114, 71, 49), (158, 105, 71), (255, 235, 140), (251, 220, 125), (
 CAST = ((96, 102, 111), (124, 131, 141), (222, 228, 235), (212, 219, 226), (160, 168, 178), (186, 194, 203), (196, 203, 211))
 SAGE = ((84, 90, 80), (108, 116, 103), (200, 208, 190), (190, 198, 180), (140, 149, 133), (166, 175, 157), (176, 185, 167))
 PALETTES = {'cast': CAST, 'sage': SAGE, 'brass': BRASS_RAMP}
+# chute_smart's brass from light to dark, and the tone indices of its lit top edge row and its shaded bottom row.
+CHUTE = ((255, 235, 140), (251, 220, 125), (247, 203, 108), (238, 193, 104), (228, 183, 99), (215, 170, 94), (206, 160, 90), (191, 142, 85), (175, 121, 79),
+         (158, 105, 71), (114, 71, 49))
+CHUTE_UPPER, CHUTE_LOWER = (2, 1, 0, 0, 1, 1, 0, 1, 0, 2, 0, 2), (6, 5, 5, 8, 4, 4, 4, 4, 8, 5, 6, 7)
 ATLAS_SIZE = 128  # texels; uv units are sixteenths of it, so 8 texels a uv unit and a face of w px takes w texels (16x, like every block texture)
 
 
@@ -121,10 +125,13 @@ def ring_colour(tones, depth, u, v):
 
 def bevel(tones, face, w, h):
     """A face framed like Create's brass: a dark border with darker corners, a bright ring inside it, a darker ring, then the fill; symmetric, so the part
-    looks the same from every side. Faces 1 or 2 px across are one thin tone."""
+    looks the same from every side. Faces 1 or 2 px across step between tones along their length, with dark ends."""
     corner, *_, thin = tones
     if min(w, h) <= 2:
-        return [[thin] * w for _ in range(h)]
+        # Along a thin part the tone steps between the fill and the highlights like the chute's edge rows, with dark ends where it turns a corner.
+        border, high2 = tones[1], tones[3]
+        along = lambda i, n: border if n >= 3 and i in (0, n - 1) else (thin, high2, thin, tones[5])[i % 4]
+        return [[along(u, w) if w >= h else along(v, h) for u in range(w)] for v in range(h)]
     grid = []
     for v in range(h):
         row = []
@@ -243,7 +250,7 @@ def part(atlas, start, end, material, name, paint=None):
 def dish(atlas, half, chamfer, lo, hi, name):
     """An octagonal brass dish about the block centre, `half` px to each flat side with the corners cut by `chamfer`, standing lo..hi, as three boxes that do not
     overlap. Their tops and bottoms are painted by position in the chute's ring layout, so the octagon's border and highlight ring run unbroken across them and
-    match on every side; the 1 px rims are the bright thin tone."""
+    match on every side."""
     inner = half - chamfer
 
     def inside(x, z):
@@ -259,7 +266,10 @@ def dish(atlas, half, chamfer, lo, hi, name):
     def top(x0, z0, down):
         return lambda w, h: [[ring_colour(BRASS_RAMP, depth(x0 + u + .5, (z0 + h - v - .5) if down else (z0 + v + .5)), u, v) for u in range(w)] for v in range(h)]
 
-    side = lambda w, h: [[BRASS_RAMP[6]] * w for _ in range(h)]
+    # The rims step through the chute's own edge rows along their length, dark where two facets meet: its bright top row above the flange and
+    # on it, its shaded bottom row on the lower half.
+    sequence = CHUTE_LOWER if hi <= 24 else CHUTE_UPPER
+    side = lambda w, h: [[CHUTE[9] if w >= 3 and u in (0, w - 1) else CHUTE[sequence[u % len(sequence)]] for u in range(w)] for _ in range(h)]
     parts = []
     for index, (x0, x1, z0, z1) in enumerate(((-half, half, -inner, inner), (-inner, inner, inner, half), (-inner, inner, -half, -inner))):
         start, end = (8 + x0, lo, 8 + z0), (8 + x1, hi, 8 + z1)
