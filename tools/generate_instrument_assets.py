@@ -248,13 +248,13 @@ def part(atlas, start, end, material, name, paint=None):
 
 
 def line(atlas, points, name):
-    """A 1 px brass impulse line through `points` (each run along one axis), with a 1.2 px fitting at every end and bend."""
+    """A 1 px dark impulse line through `points` (each run along one axis), with a 1.2 px fitting at every end and bend."""
     parts = []
     for index, (a, b) in enumerate(zip(points, points[1:])):
         start = [min(p, q) - (0 if p != q else .5) for p, q in zip(a, b)]
         end = [max(p, q) + (0 if p != q else .5) for p, q in zip(a, b)]
-        parts.append(part(atlas, start, end, 'brass', f'{name}Run{index}'))
-    return parts + [part(atlas, [c - .6 for c in p], [c + .6 for c in p], 'brass', f'{name}Fitting{index}') for index, p in enumerate(points)]
+        parts.append(part(atlas, start, end, 'cast', f'{name}Run{index}', {face: chute_dark for face in ALL}))
+    return parts + [part(atlas, [c - .6 for c in p], [c + .6 for c in p], 'cast', f'{name}Fitting{index}', {face: chute_dark for face in ALL}) for index, p in enumerate(points)]
 
 
 def pattern(rows, colours):
@@ -262,16 +262,23 @@ def pattern(rows, colours):
     return lambda w, h: [[colours[rows[min(v, len(rows) - 1)][min(u, len(rows[0]) - 1)]] for u in range(w)] for v in range(h)]
 
 
-def dark_stainless(w, h):
-    """The stainless pipe's own tube strip darkened to 80 %, pixel for pixel: its 8 px profile spread across the face's width, its rows along the height."""
-    sprite = Image.open(ASSETS / 'textures/block/transport/stainless_steel_pipes.png').convert('RGB')
-    return [[tuple(round(c * .8) for c in sprite.getpixel((u * 8 // w, v % 16))) for u in range(w)] for v in range(h)]
+# chute_smart's dark lower band (its rows 11-14, inner columns), below the red strip: the grey of the yoke, stem and impulse line.
+CHUTE_DARK = [row.split() for row in (
+    '595858 4f4f4f 4f4f4f 595858 595858 4f4f4f 4f4f4f 595858 595858 4f4f4f 595858 4f4f4f 4f4f4f 595858',
+    '3f3e42 3f3e42 3f3e42 444444 444444 444444 444444 444444 444444 444444 444444 3f3e42 3f3e42 3f3e42',
+    '676161 757171 676161 757171 676161 757171 757171 676161 757171 676161 757171 676161 757171 676161',
+    '4f4f4f 4f4f4f 4f4f4f 595858 4f4f4f 595858 595858 4f4f4f 595858 595858 595858 4f4f4f 4f4f4f 4f4f4f')]
+
+
+def chute_dark(w, h):
+    """chute_smart's dark grey band tiled over a face, pixel for pixel."""
+    return [[tuple(bytes.fromhex(CHUTE_DARK[v % 4][u % 14])) for u in range(w)] for v in range(h)]
 
 
 def stem_elements(atlas):
     """Authored at opening 0 (fully down, the spring-closed position) in the pipe-along-X frame; the renderer lifts it by STEM_TRAVEL (2 px) as the diaphragm rises.
     A 2 px stem in darkened stainless from inside the bonnet into the dishes, so it never shows an end, the brass connector and its pointer."""
-    return [part(atlas, (7, 12, 7), (9, 23, 9), 'cast', 'Stem', {face: dark_stainless for face in ALL}), part(atlas, (6.6, 16.5, 6.6), (9.4, 17.25, 9.4), 'brass', 'Connector'),
+    return [part(atlas, (7, 12, 7), (9, 23, 9), 'cast', 'Stem', {face: chute_dark for face in ALL}), part(atlas, (6.6, 16.5, 6.6), (9.4, 17.25, 9.4), 'brass', 'Connector'),
             part(atlas, (9.4, 16.7, 6.3), (10.6, 17.05, 6.6), 'brass', 'Pointer')]
 
 
@@ -288,8 +295,8 @@ def valve_elements(atlas):
             part(atlas, (3, 2.5, 2.5), (4.5, 13.5, 13.5), 'cast', 'FlangeLeft'), part(atlas, (11.5, 2.5, 2.5), (13, 13.5, 13.5), 'cast', 'FlangeRight'),
             part(atlas, (5, 12.5, 5), (11, 13.5, 11), 'cast', 'Bonnet'), part(atlas, (6, 13.5, 6), (10, 14, 10), 'cast', 'BonnetNeck')]
     scale = pattern(['kb', 'ml', 'kb', 'ml'], {'k': INK, 'b': BRASS_RAMP[3], 'm': BRASS_RAMP[1], 'l': BRASS_RAMP[5]})
-    yoke = [part(atlas, (4.5, 14, 6.5), (11.5, 15, 9.5), 'sage', 'YokeBottom', {face: dark_stainless for face in ALL}), part(atlas, (4.5, 21, 6.5), (11.5, 22, 9.5), 'sage', 'YokeTop', {face: dark_stainless for face in ALL}),
-            part(atlas, (4.5, 15, 7), (6, 21, 9), 'sage', 'YokeLeft', {face: dark_stainless for face in ALL}), part(atlas, (10, 15, 7), (11.5, 21, 9), 'sage', 'YokeRight', {face: dark_stainless for face in ALL}),
+    yoke = [part(atlas, (4.5, 14, 6.5), (11.5, 15, 9.5), 'sage', 'YokeBottom', {face: chute_dark for face in ALL}), part(atlas, (4.5, 21, 6.5), (11.5, 22, 9.5), 'sage', 'YokeTop', {face: chute_dark for face in ALL}),
+            part(atlas, (4.5, 15, 7), (6, 21, 9), 'sage', 'YokeLeft', {face: chute_dark for face in ALL}), part(atlas, (10, 15, 7), (11.5, 21, 9), 'sage', 'YokeRight', {face: chute_dark for face in ALL}),
             part(atlas, (6.6, 15, 6.6), (9.4, 15.25, 9.4), 'cast', 'PackingNut'), part(atlas, (10, 16, 6.6), (11.5, 20, 7), 'brass', 'Scale', {'north': scale})]
     # A disc: the lower and upper halves step out to the flange, which stands 1 px proud with eight bolt heads on top.
     plate = pattern(['ffff', 'fssf', 'fkkf', 'fssf', 'fkkf', 'ffff'], {'f': SAGE[1], 's': (232, 236, 240), 'k': CAST[1]})
@@ -306,25 +313,28 @@ def shape_elements():
             if math.prod(b - a for a, b in zip(part['from'], part['to'])) >= 4 and not part['name'].startswith(('Line', 'Gauge'))] + [box((0, 22, 0), (16, 27.5, 16), '#parts')]
 
 
-# The diaphragm case alone is a lathed OBJ mesh (24-sided), so it reads round; the rest of the valve stays boxes in the atlas.
+# The diaphragm case alone is a lathed OBJ mesh, an octagon in plan; the rest of the valve stays boxes in the atlas.
 DISH_TEXTURE = NS + 'block/instrument/valve_dish'
 
 
+# chute_smart's gold top band, light to dark (no red, no brown border).
+CHUTE_GOLD = ((255, 235, 140), (251, 220, 125), (247, 203, 108), (238, 193, 104), (228, 183, 99), (215, 170, 94), (206, 160, 90), (191, 142, 85))
+# Gold tone of each of the case profile's 12 segments, bottom to top: darker under the case, lit on top, the flange rim between.
+DISH_TONES = (5, 5, 4, 3, 6, 2, 1, 2, 1, 0, 1, 2)
+
+
 def dish_texture():
-    """chute_smart's middle brass tones only, two soft highlights round the width (u runs once round the dish), a little darker at the rim rows."""
-    tones = (CHUTE[6], CHUTE[4], CHUTE[3], CHUTE[2], CHUTE[1])
+    """Row band per profile segment (v runs along the profile); each octagon side gets 4 columns, its edge columns a tone darker, so every side looks alike."""
     image = Image.new('RGB', (32, 32))
-    for u in range(32):
-        light = .5 + .5 * math.cos(2 * math.tau * (u + .5) / 32)
-        for v in range(32):
-            t = (.3 + .6 * light - .2 * abs((v + .5) / 16 - 1) ** 3) * (len(tones) - 1)
-            i = min(int(t), len(tones) - 2)
-            image.putpixel((u, v), tuple(round(x + (y - x) * (t - i)) for x, y in zip(tones[i], tones[i + 1])))
+    for v in range(32):
+        tone = DISH_TONES[v * len(DISH_TONES) // 32]
+        for u in range(32):
+            image.putpixel((u, v), CHUTE_GOLD[min(tone + (u % 4 in (0, 3)), len(CHUTE_GOLD) - 1)])
     image.save(TEXTURES / 'valve_dish.png')
 
 
 def dish_obj(rotate):
-    """The case: lower and upper dome round the bolted flange, lathed round the stem axis, with 12 hex bolts on the flange; quads wound to face outward."""
+    """The case: lower and upper dome round the bolted flange, lathed round the stem axis, with a hex bolt in each corner of the flange; quads wound to face outward."""
     rows, count = ['mtllib valve.mtl', 'usemtl brass'], 0
 
     def quad(points, uvs, outward):
@@ -349,9 +359,10 @@ def dish_obj(rotate):
                 quad(corners, [(i / sides, v0), ((i + 1) / sides, v0), ((i + 1) / sides, v1), (i / sides, v1)],
                      ((y1 - y0) * math.cos(tm), r0 - r1, (y1 - y0) * math.sin(tm)))
 
-    lathe(8, 8, [(0, 22), (3.6, 22), (5.6, 22.5), (6.9, 23.3), (7.4, 24), (8, 24), (8, 25), (7.4, 25), (6.9, 25.7), (5.6, 26.5), (3.6, 27.1), (2, 27.4), (0, 27.5)], 24)
-    for k in range(12):
-        lathe(8 + 7.6 * math.cos(math.tau * k / 12), 8 + 7.6 * math.sin(math.tau * k / 12), [(0, 25), (.4, 25), (.4, 25.5), (0, 25.5)], 6)
+    lathe(8, 8, [(0, 22), (3.6, 22), (5.6, 22.5), (6.9, 23.3), (7.4, 24), (8, 24), (8, 25), (7.4, 25), (6.9, 25.7), (5.6, 26.5), (3.6, 27.1), (2, 27.4), (0, 27.5)], 8)
+    for k in range(8):  # one bolt in each corner of the flange, where its rim is widest
+        t = math.tau * (k + .5) / 8
+        lathe(8 + 7.6 * math.cos(t), 8 + 7.6 * math.sin(t), [(0, 25), (.3, 25), (.3, 25.5), (0, 25.5)], 6)
     return '\n'.join(rows) + '\n'
 
 
