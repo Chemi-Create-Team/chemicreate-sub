@@ -8,6 +8,7 @@ frame with their pivot at (8, 8, 8) and the face plane at z = 8, so the renderer
 """
 import json
 import math
+import random
 from pathlib import Path
 
 from PIL import Image, ImageDraw
@@ -142,6 +143,12 @@ def bevel(tones, face, w, h):
     return grid
 
 
+def grain(colour, noise):
+    """Vanilla-style speckle: most texels as painted, some a shade lighter or darker."""
+    factor = noise.choice((.92, .96, 1, 1, 1, 1.04, 1.07))
+    return tuple(min(255, round(c * factor)) for c in colour)
+
+
 class Atlas:
     """Collects the valve's faces, packs each into its own texel rectangle at one texel a model pixel, paints it and gives back its uv."""
     def __init__(self):
@@ -154,6 +161,7 @@ class Atlas:
 
     def bake(self):
         image = Image.new('RGBA', (ATLAS_SIZE, ATLAS_SIZE))
+        noise = random.Random(7)  # fixed seed: the same speckle every run
         x = y = row = 0
         for entry, painter, w, h in sorted(self.faces, key=lambda item: -math.ceil(item[3] - 1e-6)):
             tw, th = max(1, math.ceil(w - 1e-6)), max(1, math.ceil(h - 1e-6))
@@ -162,7 +170,7 @@ class Atlas:
             assert y + th <= ATLAS_SIZE, 'valve atlas full'
             for v, line in enumerate(painter(tw, th)):
                 for u, colour in enumerate(line):
-                    image.putpixel((x + u, y + v), colour + (255,))
+                    image.putpixel((x + u, y + v), grain(colour, noise) + (255,))
             entry['uv'] = [round(c * 16 / ATLAS_SIZE, 5) for c in (x, y, x + max(w, .01), y + max(h, .01))]
             x, row = x + tw + 1, max(row, th)
         return image
@@ -324,12 +332,14 @@ DISH_TONES = (5, 5, 4, 3, 6, 2, 1, 2, 1, 0, 1, 2)
 
 
 def dish_texture():
-    """Row band per profile segment (v runs along the profile); each octagon side gets 4 columns, its edge columns a tone darker, so every side looks alike."""
+    """Row band per profile segment (v runs along the profile); each octagon side gets 4 columns, its edge columns a tone darker, speckled with neighbouring tones."""
     image = Image.new('RGB', (32, 32))
+    noise = random.Random(11)  # fixed seed; a texel steps one gold tone lighter or darker now and then, like chute_smart's mixed rows
     for v in range(32):
         tone = DISH_TONES[v * len(DISH_TONES) // 32]
         for u in range(32):
-            image.putpixel((u, v), CHUTE_GOLD[min(tone + (u % 4 in (0, 3)), len(CHUTE_GOLD) - 1)])
+            step = tone + (u % 4 in (0, 3)) + noise.choice((-1, 0, 0, 0, 1, 1))
+            image.putpixel((u, v), CHUTE_GOLD[min(max(step, 0), len(CHUTE_GOLD) - 1)])
     image.save(TEXTURES / 'valve_dish.png')
 
 
