@@ -4,6 +4,8 @@
     "pipe": "create_refinery_n_reactors:block/transport/stainless_steel_pipes",
     "gold": "create:block/brass_block",
     "gauge": "create_refinery_n_reactors:block/instrument/valve_gauge",
+    "housing": "create_refinery_n_reactors:block/instrument/valve_housing",
+    "housing_end": "create_refinery_n_reactors:block/instrument/valve_housing_end",
     "particle": "create:block/brass_block",
     "parts": "create_refinery_n_reactors:block/instrument/parts"
   },
@@ -214,91 +216,17 @@
     {
       "from": [
         3,
-        4.5,
-        3
-      ],
-      "to": [
-        13,
-        6,
-        13
-      ],
-      "faces": {
-        "up": {
-          "texture": "#gold",
-          "uv": [
-            3,
-            3,
-            13,
-            13
-          ]
-        },
-        "down": {
-          "texture": "#gold",
-          "uv": [
-            3,
-            3,
-            13,
-            13
-          ],
-          "rotation": 180
-        },
-        "north": {
-          "texture": "#gold",
-          "uv": [
-            4.5,
-            3,
-            6,
-            13
-          ],
-          "rotation": 270
-        },
-        "south": {
-          "texture": "#gold",
-          "uv": [
-            4.5,
-            3,
-            6,
-            13
-          ],
-          "rotation": 270
-        },
-        "west": {
-          "texture": "#gold",
-          "uv": [
-            4.5,
-            3,
-            6,
-            13
-          ],
-          "rotation": 270
-        },
-        "east": {
-          "texture": "#gold",
-          "uv": [
-            4.5,
-            3,
-            6,
-            13
-          ],
-          "rotation": 90
-        }
-      },
-      "name": "ClampLeft"
-    },
-    {
-      "from": [
         3,
-        10,
         3
       ],
       "to": [
         13,
-        11.5,
+        13,
         13
       ],
       "faces": {
         "up": {
-          "texture": "#gold",
+          "texture": "#housing_end",
           "uv": [
             3,
             3,
@@ -307,7 +235,7 @@
           ]
         },
         "down": {
-          "texture": "#gold",
+          "texture": "#housing_end",
           "uv": [
             3,
             3,
@@ -317,195 +245,47 @@
           "rotation": 180
         },
         "north": {
-          "texture": "#gold",
+          "texture": "#housing",
           "uv": [
-            10,
             3,
-            11.5,
+            3,
+            13,
             13
           ],
           "rotation": 270
         },
         "south": {
-          "texture": "#gold",
+          "texture": "#housing",
           "uv": [
-            10,
             3,
-            11.5,
+            3,
+            13,
             13
           ],
           "rotation": 270
         },
         "west": {
-          "texture": "#gold",
+          "texture": "#housing",
           "uv": [
-            10,
             3,
-            11.5,
+            3,
+            13,
             13
           ],
           "rotation": 270
         },
         "east": {
-          "texture": "#gold",
+          "texture": "#housing",
           "uv": [
-            10,
             3,
-            11.5,
+            3,
+            13,
             13
           ],
           "rotation": 90
         }
       },
-      "name": "ClampRight"
-    },
-    {
-      "from": [
-        5.5,
-        5.5,
-        3
-      ],
-      "to": [
-        10.5,
-        10.5,
-        4
-      ],
-      "faces": {
-        "up": {
-          "texture": "#gold",
-          "uv": [
-            5.5,
-            3,
-            10.5,
-            4
-          ]
-        },
-        "down": {
-          "texture": "#gold",
-          "uv": [
-            5.5,
-            3,
-            10.5,
-            4
-          ],
-          "rotation": 180
-        },
-        "north": {
-          "texture": "#gold",
-          "uv": [
-            5.5,
-            5.5,
-            10.5,
-            10.5
-          ],
-          "rotation": 270
-        },
-        "south": {
-          "texture": "#gold",
-          "uv": [
-            5.5,
-            5.5,
-            10.5,
-            10.5
-          ],
-          "rotation": 270
-        },
-        "west": {
-          "texture": "#gold",
-          "uv": [
-            5.5,
-            3,
-            10.5,
-            4
-          ],
-          "rotation": 270
-        },
-        "east": {
-          "texture": "#gold",
-          "uv": [
-            5.5,
-            3,
-            10.5,
-            4
-          ],
-          "rotation": 90
-        }
-      },
-      "name": "Bonnet"
-    },
-    {
-      "from": [
-        12,
-        6.5,
-        6.5
-      ],
-      "to": [
-        13,
-        9.5,
-        9.5
-      ],
-      "faces": {
-        "up": {
-          "texture": "#parts",
-          "uv": [
-            13,
-            5,
-            15,
-            7
-          ]
-        },
-        "down": {
-          "texture": "#parts",
-          "uv": [
-            13,
-            5,
-            15,
-            7
-          ],
-          "rotation": 180
-        },
-        "north": {
-          "texture": "#parts",
-          "uv": [
-            13,
-            5,
-            15,
-            7
-          ],
-          "rotation": 270
-        },
-        "south": {
-          "texture": "#parts",
-          "uv": [
-            13,
-            5,
-            15,
-            7
-          ],
-          "rotation": 270
-        },
-        "west": {
-          "texture": "#parts",
-          "uv": [
-            13,
-            5,
-            15,
-            7
-          ],
-          "rotation": 270
-        },
-        "east": {
-          "texture": "#parts",
-          "uv": [
-            13,
-            5,
-            15,
-            7
-          ],
-          "rotation": 90
-        }
-      },
-      "name": "GaugeNeck"
+      "name": "Housing"
     },
     {
       "from": [

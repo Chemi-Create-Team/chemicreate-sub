@@ -111,6 +111,33 @@ def valve_gauge():
     return image
 
 
+STAINLESS_HI, STAINLESS, STAINLESS_MID, STAINLESS_LO, STAINLESS_DK = (215, 222, 230), (186, 194, 203), (165, 173, 183), (146, 153, 163), (112, 119, 128)
+
+
+def valve_housing():
+    """The 10x10 body faces along the pipe (uv 3..13): a stainless barrel between two brass bands, like Create's smart fluid pipe body."""
+    image, d = canvas()
+    shade = [STAINLESS_DK, STAINLESS_HI, STAINLESS_HI, STAINLESS, STAINLESS, STAINLESS_MID, STAINLESS_MID, STAINLESS_LO, STAINLESS_LO, STAINLESS_DK]
+    bands = {3: BRASS_LO, 4: BRASS_HI, 5: BRASS_LT, 10: BRASS_LT, 11: BRASS_HI, 12: BRASS_LO}
+    for v in range(3, 13):
+        for u in range(3, 13):
+            colour = bands.get(u, shade[v - 3])
+            if u in bands and v in (3, 12):
+                colour = BRASS_EDGE
+            d.point((u, v), fill=colour)
+    return image
+
+
+def valve_housing_end():
+    """The body's end faces round the pipe (uv 3..13): a brass frame."""
+    image, d = canvas()
+    d.rectangle((3, 3, 12, 12), fill=BRASS_LO)
+    d.rectangle((4, 4, 11, 11), fill=BRASS_LT)
+    d.rectangle((5, 5, 10, 10), fill=WELL)
+    d.line((4, 4, 11, 4), fill=BRASS_HI)
+    return image
+
+
 def parts_sheet():
     image, d = canvas()
     for index, colour in enumerate(SWATCHES.values()):
@@ -194,14 +221,9 @@ def octagon(centre, half, chamfer, lo, hi, front, side, back, axis, name):
 
 def valve_elements():
     """Pipe along X, actuator on +Y, gauge on -Z. The stainless tube and rims are Create's pipe cross-section (8 px tube, 10 px rim of 2 px) in the stainless sprite, so a
-    stainless pipe joins it without a seam. The brass body clamps the middle, a 3 px diaphragm dish crowns the stem on top and the round dial sits on the front."""
-    textures = {'pipe': PIPE_TEXTURE, 'gold': GOLD, 'gauge': NS + 'block/instrument/valve_gauge'}
-
-    def gold(start, end, name):
-        (x0, y0, z0), (x1, y1, z1) = start, end
-        across_x, across_z = [x0, 16 - y1, x1, 16 - y0], [z0, 16 - y1, z1, 16 - y0]
-        return box(start, end, '#gold', {'up': [x0, z0, x1, z1], 'down': [x0, z0, x1, z1], 'north': across_x, 'south': across_x, 'west': across_z, 'east': across_z},
-                   name=name)
+    stainless pipe joins it without a seam. A 10 px stainless body between brass bands swells the middle like Create's smart fluid pipe, a 3 px diaphragm dish crowns the stem on top and the round dial sits on the front."""
+    textures = {'pipe': PIPE_TEXTURE, 'gold': GOLD, 'gauge': NS + 'block/instrument/valve_gauge', 'housing': NS + 'block/instrument/valve_housing',
+                'housing_end': NS + 'block/instrument/valve_housing_end'}
 
     tube = {'from': [0, 4, 4], 'to': [16, 12, 12], 'name': 'Pipe', 'faces': pipe_faces(TUBE_UV)}
     rim_left = {'from': [0, 3, 3], 'to': [2, 13, 13], 'name': 'RimLeft', 'faces': pipe_faces(RIM_UV['west'])}
@@ -215,8 +237,8 @@ def valve_elements():
     dish = (octagon((8, 8), 5, 1.5, 14.5, 15, 'brass_mid', 'brass_edge', 'brass_lo', 'y', 'DishRim') + octagon((8, 8), 4.5, 1.5, 15, 15.6, 'brass_lt', 'brass', 'brass_edge', 'y', 'DishShell')
             + octagon((8, 8), 3, 1, 15.6, 16, 'brass_hi', 'brass_lt', 'brass', 'y', 'DishCap'))
     parts = [tube, rim_left, rim_right,
-             gold((4.5, 3, 3), (6, 13, 13), 'ClampLeft'), gold((10, 3, 3), (11.5, 13, 13), 'ClampRight'), gold((5.5, 12, 5.5), (10.5, 13, 10.5), 'Bonnet'),
-             tinted((6.5, 6.5, 3), (9.5, 9.5, 4), 'brass_lo', 'brass_lo', name='GaugeNeck'),
+             box((3, 3, 3), (13, 13, 13), {name: '#housing' for name in ('north', 'south', 'up', 'down')} | {'west': '#housing_end', 'east': '#housing_end'},
+                 {name: [3, 3, 13, 13] for name in ALL}, name='Housing'),
              tinted((5.5, 13, 7), (6.5, 14.5, 9), 'brass', 'brass_lo', name='YokeLeft'), tinted((9.5, 13, 7), (10.5, 14.5, 9), 'brass', 'brass_lo', name='YokeRight')]
     return textures, parts + dish + gauge
 
@@ -233,7 +255,7 @@ def needle_elements():
 
 def shape_elements():
     """Selection and collision boxes in the same frame: the tube and rims, the clamp, the stem and dish, and the dial."""
-    return [box(start, end, '#parts', None, ALL) for start, end in (((0, 4, 4), (16, 12, 12)), ((0, 3, 3), (2, 13, 13)), ((14, 3, 3), (16, 13, 13)), ((4.5, 3, 3), (11.5, 13, 13)),
+    return [box(start, end, '#parts', None, ALL) for start, end in (((0, 4, 4), (16, 12, 12)), ((0, 3, 3), (2, 13, 13)), ((14, 3, 3), (16, 13, 13)), ((3, 3, 3), (13, 13, 13)),
                                                                    ((5.5, 13, 6.5), (10.5, 14.5, 9.5)), ((3, 14.5, 3), (13, 16, 13)), ((4.5, 4.5, 1.8), (11.5, 11.5, 3)))]
 
 
@@ -342,7 +364,7 @@ def generate_panel():
 
 def generate_textures():
     TEXTURES.mkdir(parents=True, exist_ok=True)
-    images = {'valve_gauge': valve_gauge(), 'parts': parts_sheet()}
+    images = {'valve_gauge': valve_gauge(), 'valve_housing': valve_housing(), 'valve_housing_end': valve_housing_end(), 'parts': parts_sheet()}
     for suffix, (left, right) in VARIANTS.items():
         images['panel_face' + suffix] = panel_face(not left, not right)
     for name, image in images.items():
