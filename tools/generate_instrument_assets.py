@@ -28,9 +28,10 @@ WELL, WELL_DK = (58, 36, 17), (48, 30, 14)
 PANEL, PANEL_BLOB, STEEL, STEEL_DK = (88, 86, 84), (78, 76, 75), (74, 72, 70), (38, 37, 36)
 CREAM, CREAM_SH, INK = (196, 190, 166), (166, 160, 138), (38, 36, 34)
 RED, BLACK, LENS = (172, 52, 44), (20, 20, 22), (214, 218, 214)
-# Flat colours of the partial sheet: name -> swatch index; each swatch is 4x4 pixels of one colour.
+# Flat colours of the partial sheet: name -> swatch index; each swatch is 2x2 pixels of one colour.
 SWATCHES = {'black': BLACK, 'red': RED, 'brass': BRASS, 'brass_hi': BRASS_HI, 'brass_lt': BRASS_LT, 'brass_mid': BRASS_MID, 'brass_edge': BRASS_EDGE, 'brass_lo': BRASS_LO,
-            'brass_dk': BRASS_DK, 'steel': STEEL, 'steel_dk': STEEL_DK, 'lens': LENS, 'cream': CREAM, 'ink': INK}
+            'brass_dk': BRASS_DK, 'steel': STEEL, 'steel_dk': STEEL_DK, 'lens': LENS, 'cream': CREAM, 'ink': INK,
+            'ss_hi': (215, 222, 230), 'ss': (186, 194, 203), 'ss_mid': (165, 173, 183), 'ss_lo': (146, 153, 163), 'ss_dk': (112, 119, 128)}
 
 # Minecraft's default texture axes (u, v) of each cuboid face.
 AXES = {'up': ((1, 0, 0), (0, 0, 1)), 'down': ((1, 0, 0), (0, 0, -1)), 'north': ((-1, 0, 0), (0, -1, 0)),
@@ -40,8 +41,8 @@ ALL = tuple(DIRECTIONS)
 
 def flat(name):
     index = list(SWATCHES).index(name)
-    x, y = index % 4 * 4 + 1, index // 4 * 4 + 1
-    return [x, y, x + 2, y + 2]
+    x, y = index % 8 * 2, index // 8 * 2
+    return [x + .5, y + .5, x + 1.5, y + 1.5]
 
 
 def box(start, end, texture, uv=None, faces=ALL, name=None):
@@ -118,31 +119,31 @@ def valve_housing():
     """The 10x10 body faces along the pipe (uv 3..13): a stainless barrel between two brass bands, like Create's smart fluid pipe body."""
     image, d = canvas()
     shade = [STAINLESS_DK, STAINLESS_HI, STAINLESS_HI, STAINLESS, STAINLESS, STAINLESS_MID, STAINLESS_MID, STAINLESS_LO, STAINLESS_LO, STAINLESS_DK]
-    bands = {3: BRASS_LO, 4: BRASS_HI, 5: BRASS_LT, 10: BRASS_LT, 11: BRASS_HI, 12: BRASS_LO}
+    bands = {3: BRASS_LT, 4: BRASS_HI, 11: BRASS_HI, 12: BRASS_LT}
     for v in range(3, 13):
         for u in range(3, 13):
             colour = bands.get(u, shade[v - 3])
             if u in bands and v in (3, 12):
-                colour = BRASS_EDGE
+                colour = BRASS_MID
             d.point((u, v), fill=colour)
     return image
 
 
 def valve_housing_end():
-    """The body's end faces round the pipe (uv 3..13): a brass frame."""
+    """The body's end faces round the pipe (uv 3..13): a stainless frame with a brass edge."""
     image, d = canvas()
-    d.rectangle((3, 3, 12, 12), fill=BRASS_LO)
-    d.rectangle((4, 4, 11, 11), fill=BRASS_LT)
-    d.rectangle((5, 5, 10, 10), fill=WELL)
-    d.line((4, 4, 11, 4), fill=BRASS_HI)
+    d.rectangle((3, 3, 12, 12), fill=BRASS_LT)
+    d.rectangle((4, 4, 11, 11), fill=STAINLESS)
+    d.line((4, 4, 11, 4), fill=STAINLESS_HI)
+    d.rectangle((5, 5, 10, 10), fill=STAINLESS_DK)
     return image
 
 
 def parts_sheet():
     image, d = canvas()
     for index, colour in enumerate(SWATCHES.values()):
-        x, y = index % 4 * 4, index // 4 * 4
-        d.rectangle((x, y, x + 3, y + 3), fill=colour)
+        x, y = index % 8 * 2, index // 8 * 2
+        d.rectangle((x, y, x + 1, y + 1), fill=colour)
     return image
 
 
@@ -233,13 +234,13 @@ def valve_elements():
             tinted((5, 4.5, 1.8), (11, 5.5, 2.2), 'brass_hi', 'brass_lt', 'brass', 'brass_hi', 'BezelBottom'),
             tinted((10.5, 5, 1.8), (11.5, 11, 2.2), 'brass_hi', 'brass_lt', 'brass', 'brass_hi', 'BezelLeft'),
             tinted((4.5, 5, 1.8), (5.5, 11, 2.2), 'brass_hi', 'brass_lt', 'brass', 'brass_hi', 'BezelRight')]
-    gauge = octagon((8, 8), 3.5, 1, 2.2, 3, 'brass_edge', 'brass_edge', 'brass_edge', 'z', 'GaugeBase') + bars + [dial]
-    dish = (octagon((8, 8), 5, 1.5, 14.5, 15, 'brass_mid', 'brass_edge', 'brass_lo', 'y', 'DishRim') + octagon((8, 8), 4.5, 1.5, 15, 15.6, 'brass_lt', 'brass', 'brass_edge', 'y', 'DishShell')
+    gauge = octagon((8, 8), 3.5, 1, 2.2, 3, 'ss_mid', 'ss_lo', 'ss_mid', 'z', 'GaugeBase') + bars + [dial]
+    dish = (octagon((8, 8), 5, 1.5, 14.5, 15, 'brass_lt', 'brass_mid', 'brass', 'y', 'DishRim') + octagon((8, 8), 4.5, 1.5, 15, 15.6, 'ss_hi', 'ss', 'ss_lo', 'y', 'DishShell')
             + octagon((8, 8), 3, 1, 15.6, 16, 'brass_hi', 'brass_lt', 'brass', 'y', 'DishCap'))
     parts = [tube, rim_left, rim_right,
              box((3, 3, 3), (13, 13, 13), {name: '#housing' for name in ('north', 'south', 'up', 'down')} | {'west': '#housing_end', 'east': '#housing_end'},
                  {name: [3, 3, 13, 13] for name in ALL}, name='Housing'),
-             tinted((5.5, 13, 7), (6.5, 14.5, 9), 'brass', 'brass_lo', name='YokeLeft'), tinted((9.5, 13, 7), (10.5, 14.5, 9), 'brass', 'brass_lo', name='YokeRight')]
+             tinted((5.5, 13, 7), (6.5, 14.5, 9), 'ss', 'ss_lo', name='YokeLeft'), tinted((9.5, 13, 7), (10.5, 14.5, 9), 'ss', 'ss_lo', name='YokeRight')]
     return textures, parts + dish + gauge
 
 
