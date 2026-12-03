@@ -1,0 +1,205 @@
+{
+  "parent": "block/block",
+  "textures": {
+    "pipe": "create_refinery_n_reactors:block/transport/stainless_steel_pipes",
+    "particle": "create_refinery_n_reactors:block/transport/stainless_steel_pipes",
+    "parts": "create_refinery_n_reactors:block/instrument/parts"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        4,
+        4
+      ],
+      "to": [
+        16,
+        12,
+        12
+      ],
+      "name": "Pipe",
+      "faces": {
+        "north": {
+          "texture": "#pipe",
+          "uv": [
+            0,
+            0,
+            4,
+            8
+          ],
+          "rotation": 90
+        },
+        "south": {
+          "texture": "#pipe",
+          "uv": [
+            0,
+            8,
+            4,
+            0
+          ],
+          "rotation": 90
+        },
+        "up": {
+          "texture": "#pipe",
+          "uv": [
+            0,
+            8,
+            4,
+            0
+          ],
+          "rotation": 90
+        },
+        "down": {
+          "texture": "#pipe",
+          "uv": [
+            0,
+            0,
+            4,
+            8
+          ],
+          "rotation": 270
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        3,
+        3
+      ],
+      "to": [
+        2,
+        13,
+        13
+      ],
+      "name": "RimLeft",
+      "faces": {
+        "north": {
+          "texture": "#pipe",
+          "uv": [
+            10.5,
+            11,
+            9.5,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#pipe",
+          "uv": [
+            11,
+            11,
+            16,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#pipe",
+          "uv": [
+            9.5,
+            16,
+            10.5,
+            11
+          ]
+        },
+        "west": {
+          "texture": "#pipe",
+          "uv": [
+            11,
+            11,
+            16,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#pipe",
+          "uv": [
+            10.5,
+            11,
+            9.5,
+            16
+          ],
+          "rotation": 180
+        },
+        "down": {
+          "texture": "#pipe",
+          "uv": [
+            9.5,
+            16,
+            10.5,
+            11
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        14,
+        3,
+        3
+      ],
+      "to": [
+        16,
+        13,
+        13
+      ],
+      "name": "RimRight",
+      "faces": {
+        "north": {
+          "texture": "#pipe",
+          "uv": [
+            9.5,
+            16,
+            10.5,
+            11
+          ]
+        },
+        "east": {
+          "texture": "#pipe",
+          "uv": [
+            11,
+            11,
+            16,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#pipe",
+          "uv": [
+            10.5,
+            11,
+            9.5,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#pipe",
+          "uv": [
+            11,
+            11,
+            16,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#pipe",
+          "uv": [
+            9.5,
+            16,
+            10.5,
+            11
+          ],
+          "rotation": 180
+        },
+        "down": {
+          "texture": "#pipe",
+          "uv": [
+            10.5,
+            11,
+            9.5,
+            16
+          ]
+        }
+      }
+    }
+  ]
+}
