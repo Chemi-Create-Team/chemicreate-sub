@@ -294,14 +294,16 @@ def pattern(rows, colours):
     return lambda w, h: [[colours[rows[min(v, len(rows) - 1)][min(u, len(rows[0]) - 1)]] for u in range(w)] for v in range(h)]
 
 
+def dark_stainless(w, h):
+    """The stainless pipe's own tube strip darkened to 80 %, pixel for pixel: its 8 px profile spread across the face's width, its rows along the height."""
+    sprite = Image.open(ASSETS / 'textures/block/transport/stainless_steel_pipes.png').convert('RGB')
+    return [[tuple(round(c * .8) for c in sprite.getpixel((u * 8 // w, v % 16))) for u in range(w)] for v in range(h)]
+
+
 def stem_elements(atlas):
     """Authored at opening 0 (fully down, the spring-closed position) in the pipe-along-X frame; the renderer lifts it by STEM_TRAVEL (2 px) as the diaphragm rises.
     A 2 px stem in darkened stainless from inside the bonnet into the dishes, so it never shows an end, the brass connector and its pointer."""
-    # The stem is the stainless pipe's own tube strip (its middle columns, pixel for pixel along the pipe) darkened to 80 %.
-    sprite = Image.open(ASSETS / 'textures/block/transport/stainless_steel_pipes.png').convert('RGB')
-    dark = lambda x, y: tuple(round(c * .8) for c in sprite.getpixel((x, y)))
-    rod = lambda w, h: [[dark(3 + u % 2, v % 16) for u in range(w)] for v in range(h)]
-    return [part(atlas, (7, 12, 7), (9, 23, 9), 'cast', 'Stem', {face: rod for face in ALL}), part(atlas, (6.6, 16.5, 6.6), (9.4, 17.25, 9.4), 'brass', 'Connector'),
+    return [part(atlas, (7, 12, 7), (9, 23, 9), 'cast', 'Stem', {face: dark_stainless for face in ALL}), part(atlas, (6.6, 16.5, 6.6), (9.4, 17.25, 9.4), 'brass', 'Connector'),
             part(atlas, (9.4, 16.7, 6.3), (10.6, 17.05, 6.6), 'brass', 'Pointer')]
 
 
@@ -318,8 +320,8 @@ def valve_elements(atlas):
             part(atlas, (3, 2.5, 2.5), (4.5, 13.5, 13.5), 'cast', 'FlangeLeft'), part(atlas, (11.5, 2.5, 2.5), (13, 13.5, 13.5), 'cast', 'FlangeRight'),
             part(atlas, (5, 12.5, 5), (11, 13.5, 11), 'cast', 'Bonnet'), part(atlas, (6, 13.5, 6), (10, 14, 10), 'cast', 'BonnetNeck')]
     scale = pattern(['kb', 'ml', 'kb', 'ml'], {'k': INK, 'b': BRASS_RAMP[3], 'm': BRASS_RAMP[1], 'l': BRASS_RAMP[5]})
-    yoke = [part(atlas, (4.5, 14, 6.5), (11.5, 15, 9.5), 'sage', 'YokeBottom'), part(atlas, (4.5, 21, 6.5), (11.5, 22, 9.5), 'sage', 'YokeTop'),
-            part(atlas, (4.5, 15, 7), (6, 21, 9), 'sage', 'YokeLeft'), part(atlas, (10, 15, 7), (11.5, 21, 9), 'sage', 'YokeRight'),
+    yoke = [part(atlas, (4.5, 14, 6.5), (11.5, 15, 9.5), 'sage', 'YokeBottom', {face: dark_stainless for face in ALL}), part(atlas, (4.5, 21, 6.5), (11.5, 22, 9.5), 'sage', 'YokeTop', {face: dark_stainless for face in ALL}),
+            part(atlas, (4.5, 15, 7), (6, 21, 9), 'sage', 'YokeLeft', {face: dark_stainless for face in ALL}), part(atlas, (10, 15, 7), (11.5, 21, 9), 'sage', 'YokeRight', {face: dark_stainless for face in ALL}),
             part(atlas, (6.6, 15, 6.6), (9.4, 15.25, 9.4), 'cast', 'PackingNut'), part(atlas, (10, 16, 6.6), (11.5, 20, 7), 'brass', 'Scale', {'north': scale})]
     # A disc: the lower and upper halves step out to the flange, which stands 1 px proud with eight bolt heads on top.
     actuator = (dish(atlas, 5, 2, 22, 23, 'LowerDishInner') + dish(atlas, 7, 2.5, 23, 24, 'LowerDishOuter') + dish(atlas, 8, 2.5, 24, 25, 'DishFlange')
