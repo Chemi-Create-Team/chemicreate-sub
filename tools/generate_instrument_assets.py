@@ -110,7 +110,6 @@ BRASS_TONES = ((255, 235, 140), (251, 220, 125), (247, 203, 108), (238, 193, 104
 DULL_BRASS = tuple(tuple(round(c + (o - c) * (.12 + .4 * i / 11)) for c, o in zip(colour, (118, 116, 92))) for i, colour in enumerate(BRASS_TONES))
 CAST_TONES = ((215, 222, 230), (186, 194, 203), (165, 173, 183), (146, 153, 163), (112, 119, 128), (88, 94, 102))
 SAGE_TONES = ((196, 204, 186), (172, 181, 163), (152, 161, 144), (133, 141, 126), (104, 111, 99), (82, 88, 78))
-RUST = ((150, 86, 52), (122, 66, 40))
 SILVER = ((232, 236, 240), (205, 211, 218))
 
 
@@ -122,12 +121,6 @@ def grain(u, v, seed):
 
 def tone(tones, index, u, v, seed):
     return tones[max(0, min(len(tones) - 1, round(index) + grain(u, v, seed)))]
-
-
-def weathered(tones, index, u, v, seed, rust):
-    """A speckled tone with a few rust pixels: about one in `rust`."""
-    h = (u * 2654435761 ^ v * 40503 ^ seed * 97) % rust
-    return RUST[h] if h < 2 else tone(tones, index, u, v, seed)
 
 
 def valve_diaphragm():
@@ -150,12 +143,12 @@ def valve_dish_side():
 
 
 def valve_yoke():
-    """Sage-grey cast iron for the yoke and positioner (u, v 0..11, lighter at the top, a little rust); u 12..13 v 0..3 the brass travel scale with ink ticks;
+    """Sage-grey cast iron for the yoke and positioner (u, v 0..11, lighter at the top); u 12..13 v 0..3 the brass travel scale with ink ticks;
     u 12..15 v 4..8 the positioner's silver name plate in a dark frame."""
     image = Image.new('RGBA', (16, 16))
     for v in range(16):
         for u in range(16):
-            image.putpixel((u, v), weathered(SAGE_TONES, 1 + v / 8, u, v, 4, 37))
+            image.putpixel((u, v), tone(SAGE_TONES, 1 + v / 8, u, v, 4))
     for v in range(4):
         image.putpixel((12, v), INK if v % 2 == 0 else BRASS_EDGE)
         image.putpixel((13, v), BRASS_LT if v % 2 == 0 else BRASS)
@@ -197,11 +190,11 @@ def valve_trim():
 
 
 def valve_body():
-    """The cast globe body, flanges and bonnet: speckled stainless with rust spots, darker with oil toward the bottom (v 12..15)."""
+    """The cast globe body, flanges and bonnet: speckled stainless, darker toward the bottom."""
     image = Image.new('RGBA', (16, 16))
     for v in range(16):
         for u in range(16):
-            image.putpixel((u, v), weathered(CAST_TONES, 2 + v / 10 + (1 if v >= 12 else 0), u, v, 5, 19))
+            image.putpixel((u, v), tone(CAST_TONES, 2 + v / 10, u, v, 5))
     return image
 
 
@@ -287,27 +280,14 @@ def cast(start, end, name, texture='#yoke', uv=None):
 NUT, BOLT, LINE, FITTING = ([10, 1, 12, 2], [10, 0, 12, 2]), ([8, 0, 10, 2], [8, 0, 10, 2]), ([12, 0, 14, 4], [12, 0, 14, 1]), ([14, 0, 16, 2], [14, 0, 16, 2])
 
 
-def nut(x, y, z, name, size=.8, height=.6):
-    return trim((x - size / 2, y, z - size / 2), (x + size / 2, y + height, z + size / 2), *NUT, name)
-
-
-def stud(centre, normal, name):
-    """A 1 px bolt head standing .5 px proud of a face: `centre` is the point on the face, `normal` the face's outward axis (index, sign)."""
-    axis, sign = normal
-    start = [c - .5 for c in centre]
-    end = [c + .5 for c in centre]
-    start[axis], end[axis] = sorted((centre[axis], centre[axis] + sign * .5))
-    return trim(start, end, *BOLT, name)
-
-
 def line(points, name):
-    """A 1 px brass impulse line through `points` (each run along one axis), with a 1.4 px fitting at every end and bend."""
+    """A 1 px brass impulse line through `points` (each run along one axis), with a 1.2 px fitting at every end and bend."""
     parts = []
     for index, (a, b) in enumerate(zip(points, points[1:])):
         start = [min(p, q) - (0 if p != q else .5) for p, q in zip(a, b)]
         end = [max(p, q) + (0 if p != q else .5) for p, q in zip(a, b)]
         parts.append(trim(start, end, *LINE, f'{name}Run{index}'))
-    parts += [trim([c - .7 for c in p], [c + .7 for c in p], *FITTING, f'{name}Fitting{index}') for index, p in enumerate(points)]
+    parts += [trim([c - .6 for c in p], [c + .6 for c in p], *FITTING, f'{name}Fitting{index}') for index, p in enumerate(points)]
     return parts
 
 
@@ -327,37 +307,25 @@ def dish(half, chamfer, lo, hi, side_rows, name):
 
 def stem_elements():
     """Authored at opening 0 (fully down, the spring-closed position) in the pipe-along-X frame; the renderer lifts it by STEM_TRAVEL (2 px) as the diaphragm rises.
-    A 2 px stem from inside the bonnet into the dishes, so it never shows an end; on it the brass connector with the pointer over the travel scale and the
-    feedback lever reaching back to the positioner."""
+    A 2 px stem from inside the bonnet into the dishes, so it never shows an end; on it the brass connector with the pointer over the travel scale."""
     return [trim((7, 12, 7), (9, 23, 9), [0, 0, 2, 11], [2, 0, 4, 2], 'Stem'), trim((6.6, 16.5, 6.6), (9.4, 17.25, 9.4), [4, 0, 7, 2], [4, 4, 7, 7], 'Connector'),
-            trim((9.4, 16.7, 6.3), (10.6, 17.05, 6.6), [4, 0, 5, 1], [4, 4, 5, 5], 'Pointer'),
-            trim((4.5, 16.75, 6.2), (6.6, 17, 6.6), *NUT, 'FeedbackLever')]
+            trim((9.4, 16.7, 6.3), (10.6, 17.05, 6.6), [4, 0, 5, 1], [4, 4, 5, 5], 'Pointer')]
 
 
 def valve_elements():
     """Pipe along X, actuator on +Y; the stainless tube and rims are Create's pipe cross-section in the stainless sprite, so a stainless pipe joins it without a seam.
-    Between two pairs of bolted flange plates a weathered cast globe body bulges to the sides and swells underneath, with a raised flow arrow toward +X on
-    each side. On its bonnet stands a tall open U yoke round the moving stem with a brass travel scale, then a disc-shaped actuator: two dished halves,
-    nearly mirror images, bolted top and bottom round a flange that stands out furthest. A positioner with a name plate and two raised gauges hangs on the -X
-    side of the yoke; brass impulse lines run from it to the lower and upper dishes, across to the +X flange and down to the -X rim."""
+    A plain cast globe body between two flange plates; on its bonnet a tall open U yoke round the moving stem with a brass travel scale, then a disc-shaped
+    actuator whose bolted flange stands out furthest. A positioner with a name plate and two gauges hangs on the -X side of the yoke and feeds the lower dish
+    through one brass impulse line. Kept sparse on purpose: detail that turned the silhouette busy was dropped."""
     textures = {'pipe': PIPE_TEXTURE, 'body': NS + 'block/instrument/valve_body', 'diaphragm': NS + 'block/instrument/valve_diaphragm',
                 'dish_side': NS + 'block/instrument/valve_dish_side', 'yoke': NS + 'block/instrument/valve_yoke', 'trim': TRIM}
     tube = {'from': [0, 4, 4], 'to': [16, 12, 12], 'name': 'Pipe', 'faces': pipe_faces(TUBE_UV)}
     rim_left = {'from': [0, 3, 3], 'to': [2, 13, 13], 'name': 'RimLeft', 'faces': pipe_faces(RIM_UV['west'])}
     rim_right = {'from': [14, 3, 3], 'to': [16, 13, 13], 'name': 'RimRight', 'faces': pipe_faces(RIM_UV['east'])}
-    body = [cast((4.5, 3.5, 3), (11.5, 12.5, 13), 'Body', '#body'), cast((5.5, 4.5, 2), (10.5, 11.5, 14), 'BodyBulge', '#body'),
-            cast((5.5, 2.5, 4), (10.5, 3.5, 12), 'BodyBottom', '#body'), cast((6.5, 1.5, 5), (9.5, 2.5, 11), 'BodyBelly', '#body')]
-    # The flow arrow cast 1 px proud on both bulging sides: a shaft and a stepped head toward +X.
-    for z0, z1, side in ((1, 2, 'North'), (14, 15, 'South')):
-        body += [cast((x0, y0, z0), (x1, y1, z1), f'Arrow{side}{i}', '#body') for i, (x0, y0, x1, y1) in enumerate(((6, 7.5, 8.5, 8.5), (8.5, 6.5, 9.5, 9.5), (9.5, 7.5, 10, 8.5)))]
-    flanges = []
-    for outer, inner, face, sign in (((2, 3), (3, 4.5), 'Left', 1), ((13, 14), (11.5, 13), 'Right', -1)):
-        flanges += [cast((outer[0], 2, 2), (outer[1], 14, 14), f'Flange{face}Pipe', '#body'), cast((inner[0], 2.5, 2.5), (inner[1], 13.5, 13.5), f'Flange{face}Body', '#body')]
-        face_x = inner[1] if sign > 0 else inner[0]
-        flanges += [stud((face_x, y, z), (0, sign), f'Bolt{face}Flange{i}')
-                    for i, (y, z) in enumerate(((3.25, 8), (12.75, 8), (8, 3.25), (8, 12.75), (3.5, 3.5), (3.5, 12.5), (12.5, 3.5), (12.5, 12.5)))]
-    bonnet = [cast((5, 12.5, 5), (11, 13.5, 11), 'Bonnet', '#body'), cast((6, 13.5, 6), (10, 14, 10), 'BonnetNeck', '#body'),
-              *(nut(x, 13.5, z, f'BonnetNut{i}') for i, (x, z) in enumerate(((5.5, 5.5), (10.5, 5.5), (5.5, 10.5), (10.5, 10.5))))]
+    # A plain cast globe body, rounded underneath, between one flat flange plate on each side.
+    body = [cast((4.5, 3.5, 3), (11.5, 12.5, 13), 'Body', '#body'), cast((5.5, 2.5, 4), (10.5, 3.5, 12), 'BodyBottom', '#body')]
+    flanges = [cast((3, 2.5, 2.5), (4.5, 13.5, 13.5), 'FlangeLeft', '#body'), cast((11.5, 2.5, 2.5), (13, 13.5, 13.5), 'FlangeRight', '#body')]
+    bonnet = [cast((5, 12.5, 5), (11, 13.5, 11), 'Bonnet', '#body'), cast((6, 13.5, 6), (10, 14, 10), 'BonnetNeck', '#body')]
     yoke = [cast((4.5, 14, 6.5), (11.5, 15, 9.5), 'YokeBottom'), cast((4.5, 21, 6.5), (11.5, 22, 9.5), 'YokeTop'),
             cast((4.5, 15, 7), (6, 21, 9), 'YokeLeft'), cast((10, 15, 7), (11.5, 21, 9), 'YokeRight'),
             trim((6.6, 15, 6.6), (9.4, 15.25, 9.4), *NUT, 'PackingNut'),
@@ -365,22 +333,20 @@ def valve_elements():
     # A disc: the lower and upper halves step out to the flange, which stands 1 px proud with bolt heads above and below it.
     actuator = (dish(5, 2, 22, 23, (14, 15), 'LowerDishInner') + dish(7, 2.5, 23, 24, (11, 12), 'LowerDishOuter') + dish(8, 2.5, 24, 25, (7, 8), 'DishFlange')
                 + dish(7, 2.5, 25, 26, (4, 5), 'UpperDishOuter') + dish(5, 2, 26, 27, (2, 3), 'UpperDishInner') + dish(3, 1, 27, 27.5, (0, .5), 'DomeCap'))
-    bolts = [(o, s * 7.5) for o in (-2.5, 2.5) for s in (-1, 1)] + [(s * 7.5, o) for o in (-2.5, 2.5) for s in (-1, 1)] + [(a * 6.25, b * 6.25) for a in (-1, 1) for b in (-1, 1)]
-    for y0, y1, side in ((25, 25.5, 'Top'), (23.5, 24, 'Bottom')):
-        actuator += [trim((7.5 + x, y0, 7.5 + z), (8.5 + x, y1, 8.5 + z), *BOLT, f'Bolt{side}{i}') for i, (x, z) in enumerate(bolts)]
+    bolts = [(0, s * 7.5) for s in (-1, 1)] + [(s * 7.5, 0) for s in (-1, 1)] + [(a * 6.25, b * 6.25) for a in (-1, 1) for b in (-1, 1)]
+    actuator += [trim((7.5 + x, 25, 7.5 + z), (8.5 + x, 25.5, 8.5 + z), *BOLT, f'Bolt{i}') for i, (x, z) in enumerate(bolts)]
     plate = [12, 4, 15.5, 9]
     positioner = [cast((1, 15.5, 5.5), (4.5, 20.5, 9.5), 'Positioner', uv={'north': plate, 'south': [plate[2], plate[1], plate[0], plate[3]]})]
     positioner += [box((0, y, 6.25), (1, y + 2, 8.25), '#trim', {'west': [4, 8, 8, 12]} | {face: NUT[0] for face in ALL if face != 'west'}, name=f'Gauge{i}')
                    for i, y in enumerate((15.75, 18.25))]
-    lines = (line([(2.5, 20.5, 7.5), (2.5, 23, 7.5)], 'LineLower') + line([(1.5, 20.5, 9), (1.5, 21.5, 9), (-.5, 21.5, 9), (-.5, 25.5, 9), (1.5, 25.5, 9)], 'LineUpper')
-             + line([(3.5, 15.5, 6), (3.5, 14.5, 6), (12.5, 14.5, 6), (12.5, 13.5, 6)], 'LineAcross') + line([(1.5, 15.5, 8.5), (1.5, 13, 8.5)], 'LineDown'))
+    lines = line([(2.5, 20.5, 7.5), (2.5, 23, 7.5)], 'Line')
     return textures, [tube, rim_left, rim_right] + body + flanges + bonnet + yoke + actuator + positioner + lines
 
 
 def shape_elements():
     """Selection and collision boxes in the same frame: the main parts, without bolts, lines, gauges, arrows and the scale."""
     return [box(part['from'], part['to'], '#parts', None, ALL) for part in valve_elements()[1]
-            if math.prod(b - a for a, b in zip(part['from'], part['to'])) >= 4 and not part['name'].startswith(('Line', 'Bolt', 'Arrow', 'Gauge'))]
+            if math.prod(b - a for a, b in zip(part['from'], part['to'])) >= 4 and not part['name'].startswith(('Line', 'Bolt', 'Gauge'))]
 
 
 VALVE_LAYOUTS = {
