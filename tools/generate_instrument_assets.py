@@ -105,15 +105,17 @@ def canvas():
 
 
 # Valve palettes laid out like Create's smart chute brass (chute_smart / chute_smart_top), the same on every edge so no side looks different:
-# (corner, border, highlight, highlight2, inner ring, fill, thin). Brass is exactly the chute's colours; stainless and sage-grey follow the same layout.
-BRASS_RAMP = ((114, 71, 49), (158, 105, 71), (255, 235, 140), (251, 220, 125), (206, 160, 90), (228, 183, 99), (238, 193, 104))
+# (corner, border, highlight, highlight2, inner ring, fill, thin). Brass takes only the chute's lighter colours (its dark browns read too heavy at this size);
+# stainless and sage-grey follow the same layout, and the stem is a step darker than the stainless.
+BRASS_RAMP = ((191, 142, 85), (206, 160, 90), (255, 235, 140), (251, 220, 125), (228, 183, 99), (238, 193, 104), (247, 203, 108))
 CAST = ((96, 102, 111), (124, 131, 141), (222, 228, 235), (212, 219, 226), (160, 168, 178), (186, 194, 203), (196, 203, 211))
 SAGE = ((84, 90, 80), (108, 116, 103), (200, 208, 190), (190, 198, 180), (140, 149, 133), (166, 175, 157), (176, 185, 167))
-PALETTES = {'cast': CAST, 'sage': SAGE, 'brass': BRASS_RAMP}
+STEM = ((116, 123, 133), (130, 137, 147), (186, 194, 203), (172, 180, 190), (146, 153, 163), (158, 166, 176), (160, 168, 178))
+PALETTES = {'cast': CAST, 'sage': SAGE, 'brass': BRASS_RAMP, 'stem': STEM}
 # chute_smart's brass from light to dark, and the tone indices of its lit top edge row and its shaded bottom row.
 CHUTE = ((255, 235, 140), (251, 220, 125), (247, 203, 108), (238, 193, 104), (228, 183, 99), (215, 170, 94), (206, 160, 90), (191, 142, 85), (175, 121, 79),
          (158, 105, 71), (114, 71, 49))
-CHUTE_UPPER, CHUTE_LOWER = (2, 1, 0, 0, 1, 1, 0, 1, 0, 2, 0, 2), (6, 5, 5, 8, 4, 4, 4, 4, 8, 5, 6, 7)
+CHUTE_UPPER, CHUTE_LOWER = (2, 1, 0, 0, 1, 1, 0, 1, 0, 2, 0, 2), (4, 3, 3, 5, 2, 2, 2, 2, 5, 3, 4, 4)
 ATLAS_SIZE = 128  # texels; uv units are sixteenths of it, so 8 texels a uv unit and a face of w px takes w texels (16x, like every block texture)
 
 
@@ -267,9 +269,9 @@ def dish(atlas, half, chamfer, lo, hi, name):
         return lambda w, h: [[ring_colour(BRASS_RAMP, depth(x0 + u + .5, (z0 + h - v - .5) if down else (z0 + v + .5)), u, v) for u in range(w)] for v in range(h)]
 
     # The rims step through the chute's own edge rows along their length, dark where two facets meet: its bright top row above the flange and
-    # on it, its shaded bottom row on the lower half.
+    # on it, a lighter take on its shaded bottom row on the lower half.
     sequence = CHUTE_LOWER if hi <= 24 else CHUTE_UPPER
-    side = lambda w, h: [[CHUTE[9] if w >= 3 and u in (0, w - 1) else CHUTE[sequence[u % len(sequence)]] for u in range(w)] for _ in range(h)]
+    side = lambda w, h: [[CHUTE[6] if w >= 3 and u in (0, w - 1) else CHUTE[sequence[u % len(sequence)]] for u in range(w)] for _ in range(h)]
     parts = []
     for index, (x0, x1, z0, z1) in enumerate(((-half, half, -inner, inner), (-inner, inner, inner, half), (-inner, inner, -half, -inner))):
         start, end = (8 + x0, lo, 8 + z0), (8 + x1, hi, 8 + z1)
@@ -296,7 +298,7 @@ def pattern(rows, colours):
 def stem_elements(atlas):
     """Authored at opening 0 (fully down, the spring-closed position) in the pipe-along-X frame; the renderer lifts it by STEM_TRAVEL (2 px) as the diaphragm rises.
     A 2 px stem from inside the bonnet into the dishes, so it never shows an end, the brass connector and its pointer."""
-    return [part(atlas, (7, 12, 7), (9, 23, 9), 'cast', 'Stem'), part(atlas, (6.6, 16.5, 6.6), (9.4, 17.25, 9.4), 'brass', 'Connector'),
+    return [part(atlas, (7, 12, 7), (9, 23, 9), 'stem', 'Stem'), part(atlas, (6.6, 16.5, 6.6), (9.4, 17.25, 9.4), 'brass', 'Connector'),
             part(atlas, (9.4, 16.7, 6.3), (10.6, 17.05, 6.6), 'brass', 'Pointer')]
 
 
