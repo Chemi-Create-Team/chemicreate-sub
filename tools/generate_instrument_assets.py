@@ -161,7 +161,7 @@ COPPER_TONES = ((227, 130, 108), (214, 123, 91), (194, 107, 76), (178, 98, 71), 
 def valve_trim():
     """The small metal parts, two texels a pixel so a 1 px part still shows a lit and a shaded side: u 0..1 the polished stem (lit and shaded column, v along
     it), u 2..3 v 0..1 its ends; u 4..6 the brass stem connector (v 0..1 its sides, a dark clamp bolt in the middle; v 4..6 its top); u 8..9 v 0..1 a domed
-    brass rivet; u 10..11 v 0..1 a stainless nut; u 12..13 v 0..3 the copper air line; u 8..15 v 4..7 the dark groove between the dishes."""
+    brass rivet; u 10..11 v 0..1 a stainless nut; u 12..13 v 0..3 the copper air line."""
     image = Image.new('RGBA', (16, 16))
     for v in range(16):
         image.putpixel((0, v), tone(CAST_TONES, 0, 0, v, 6))
@@ -180,9 +180,6 @@ def valve_trim():
     for v in range(4):
         image.putpixel((12, v), tone(COPPER_TONES, 1, 12, v, 7))
         image.putpixel((13, v), tone(COPPER_TONES, 3, 13, v, 7))
-    for v in range(4, 8):
-        for u in range(8, 16):
-            image.putpixel((u, v), tone(BRASS_TONES, 10.6, u, v, 8))
     return image
 
 
@@ -317,8 +314,8 @@ def stem_elements():
 def valve_elements():
     """Pipe along X, actuator on +Y; the stainless tube and rims are Create's pipe cross-section in the stainless sprite, so a stainless pipe joins it without a seam.
     Between two riveted flange plates a cast globe body bulges to the sides and rounds underneath, with a flow arrow toward +X. On its bonnet stands an open
-    U yoke (two posts and two beams) round the moving stem with a brass travel scale, then two stacked octagonal brass dishes split by a dark groove, the upper
-    one domed and the lower one riveted all round. A positioner with two gauges hangs on the yoke and feeds the lower dish through a 1 px copper line."""
+    U yoke (two posts and two beams) round the moving stem with a brass travel scale, then octagonal brass dishes: a narrower lower dish, a wide flange bolted
+    all round and an upper dish rising into a dome. A positioner with two gauges hangs on the yoke and feeds the lower dish through a 1 px copper line."""
     textures = {'pipe': PIPE_TEXTURE, 'body': NS + 'block/instrument/valve_body', 'diaphragm': NS + 'block/instrument/valve_diaphragm',
                 'yoke': NS + 'block/instrument/valve_yoke', 'trim': TRIM}
     tube = {'from': [0, 4, 4], 'to': [16, 12, 12], 'name': 'Pipe', 'faces': pipe_faces(TUBE_UV)}
@@ -338,17 +335,15 @@ def valve_elements():
             cast((4.5, 15, 7), (6, 18, 9), 'YokeLeft'), cast((10, 15, 7), (11.5, 18, 9), 'YokeRight'),
             trim((6.6, 15, 6.6), (9.4, 15.25, 9.4), *NUT, 'PackingNut'),
             cast((10, 15, 6.6), (11.5, 18, 7), 'Scale', uv={'north': [12, 0, 13.5, 3]})]
-    # Rivets round the lower dish: two on each flat side and one on each cut corner.
-    rivets = [rivet((8 + o, 20, 8 + s * 6), (2, s), f'DishRivetZ{i}') for i, (o, s) in enumerate((o, s) for o in (-2, 2) for s in (-1, 1))]
-    rivets += [rivet((8 + s * 6, 20, 8 + o), (0, s), f'DishRivetX{i}') for i, (o, s) in enumerate((o, s) for o in (-2, 2) for s in (-1, 1))]
-    rivets += [trim((8 + a * 5 - .5, 19.5, 8 + b * 5 - .5), (8 + a * 5 + .5, 20.5, 8 + b * 5 + .5), *RIVET, f'DishRivetC{i}')
-               for i, (a, b) in enumerate((a, b) for a in (-1, 1) for b in (-1, 1))]
-    actuator = (dish(6, 2, 19, 21, (14, 16), 'LowerDish') + [trim(p['from'], p['to'], [8, 4, 16, 5], [8, 4, 16, 8], 'Groove' + p['name'][-1])
-                                                            for p in dish(5.5, 1.8, 21, 22, (14, 15), 'g')]
-                + dish(6, 2, 22, 23.5, (12, 13.5), 'UpperDish') + dish(4.5, 1.5, 23.5, 24.5, (13, 14), 'Dome') + dish(2.5, 1, 24.5, 25, (13, 13.5), 'DomeCap') + rivets)
+    # Bolts round the top of the flange ring, outside the upper dish: two on each flat side and one at each cut corner.
+    bolts = [(o, s * 6) for o in (-2, 2) for s in (-1, 1)] + [(s * 6, o) for o in (-2, 2) for s in (-1, 1)] + [(a * 4.8, b * 4.8) for a in (-1, 1) for b in (-1, 1)]
+    rivets = [trim((7.5 + x, 22, 7.5 + z), (8.5 + x, 22.5, 8.5 + z), *RIVET, f'FlangeBolt{i}') for i, (x, z) in enumerate(bolts)]
+    # The lower dish narrows under the wide bolted flange; above it the upper dish rises into the dome.
+    actuator = (dish(5, 2, 19, 21, (14, 16), 'LowerDish') + dish(6.5, 2, 21, 22, (13, 14), 'DishFlange') + dish(5.5, 1.8, 22, 23.5, (12, 13.5), 'UpperDish')
+                + dish(4.5, 1.5, 23.5, 24.5, (13, 14), 'Dome') + dish(2.5, 1, 24.5, 25, (13, 13.5), 'DomeCap') + rivets)
     positioner = [cast((11.5, 15, 5), (15.5, 19, 8), 'Positioner', uv={'north': [12, 4, 16, 8]}),
                   trim((14.5, 19, 6), (15.5, 20.5, 7), [12, 0, 14, 3], [12, 0, 14, 1], 'AirLineUp'),
-                  trim((14, 19.5, 6), (14.5, 20.5, 7), [12, 0, 14, 2], [12, 0, 14, 1], 'AirLineIn')]
+                  trim((13, 19.5, 6), (14.5, 20.5, 7), [12, 0, 14, 2], [12, 0, 14, 1], 'AirLineIn')]
     return textures, [tube, rim_left, rim_right] + body + flanges + bonnet + yoke + actuator + positioner
 
 
