@@ -215,7 +215,45 @@
         13,
         13
       ],
+      "name": "Housing",
       "faces": {
+        "south": {
+          "texture": "#housing",
+          "uv": [
+            13,
+            3,
+            3,
+            13
+          ]
+        },
+        "north": {
+          "texture": "#housing",
+          "uv": [
+            3,
+            3,
+            13,
+            13
+          ]
+        },
+        "up": {
+          "texture": "#housing",
+          "uv": [
+            13,
+            3,
+            3,
+            13
+          ]
+        },
+        "down": {
+          "texture": "#housing",
+          "uv": [
+            3,
+            3,
+            13,
+            13
+          ],
+          "rotation": 180
+        },
         "east": {
           "texture": "#housing_end",
           "uv": [
@@ -233,252 +271,148 @@
             13,
             13
           ]
-        },
-        "up": {
-          "texture": "#housing",
-          "uv": [
-            3,
-            3,
-            13,
-            13
-          ]
-        },
-        "down": {
-          "texture": "#housing",
-          "uv": [
-            3,
-            3,
-            13,
-            13
-          ]
-        },
-        "south": {
-          "texture": "#housing",
-          "uv": [
-            3,
-            3,
-            13,
-            13
-          ]
-        },
-        "north": {
-          "texture": "#housing",
-          "uv": [
-            3,
-            3,
-            13,
-            13
-          ]
         }
-      },
-      "name": "Housing"
+      }
     },
     {
       "from": [
-        5,
-        13,
-        6.5
+        4.5,
+        11.85,
+        4.5
       ],
       "to": [
-        6.5,
-        14.5,
-        9.5
+        11.5,
+        17.85,
+        11.5
       ],
+      "name": "FilterHousing",
       "faces": {
-        "east": {
-          "texture": "#housing",
-          "uv": [
-            6,
-            4,
-            9,
-            5.5
-          ]
-        },
-        "west": {
-          "texture": "#housing",
-          "uv": [
-            6,
-            4,
-            9,
-            5.5
-          ]
-        },
         "up": {
-          "texture": "#housing",
-          "uv": [
-            6,
-            6,
-            7,
-            9
-          ]
-        },
-        "down": {
-          "texture": "#housing",
-          "uv": [
-            6,
-            6,
-            7,
-            9
-          ]
-        },
-        "south": {
-          "texture": "#housing",
-          "uv": [
-            6,
-            4,
-            7,
-            5.5
-          ]
-        },
-        "north": {
-          "texture": "#housing",
-          "uv": [
-            6,
-            4,
-            7,
-            5.5
-          ]
-        }
-      },
-      "name": "YokeLeft"
-    },
-    {
-      "from": [
-        9.5,
-        13,
-        6.5
-      ],
-      "to": [
-        11,
-        14.5,
-        9.5
-      ],
-      "faces": {
-        "east": {
-          "texture": "#housing",
-          "uv": [
-            6,
-            4,
-            9,
-            5.5
-          ]
-        },
-        "west": {
-          "texture": "#housing",
-          "uv": [
-            6,
-            4,
-            9,
-            5.5
-          ]
-        },
-        "up": {
-          "texture": "#housing",
-          "uv": [
-            6,
-            6,
-            7,
-            9
-          ]
-        },
-        "down": {
-          "texture": "#housing",
-          "uv": [
-            6,
-            6,
-            7,
-            9
-          ]
-        },
-        "south": {
-          "texture": "#housing",
-          "uv": [
-            6,
-            4,
-            7,
-            5.5
-          ]
-        },
-        "north": {
-          "texture": "#housing",
-          "uv": [
-            6,
-            4,
-            7,
-            5.5
-          ]
-        }
-      },
-      "name": "YokeRight"
-    },
-    {
-      "from": [
-        4,
-        14.5,
-        4
-      ],
-      "to": [
-        12,
-        16,
-        12
-      ],
-      "faces": {
-        "east": {
           "texture": "#cap",
           "uv": [
-            4,
-            12,
-            12,
-            14
-          ]
+            1,
+            9,
+            7,
+            15
+          ],
+          "rotation": 270
+        },
+        "south": {
+          "texture": "#cap",
+          "uv": [
+            0,
+            0,
+            6,
+            7
+          ],
+          "rotation": 270
+        },
+        "north": {
+          "texture": "#cap",
+          "uv": [
+            0,
+            0,
+            6,
+            7
+          ],
+          "rotation": 270
         },
         "west": {
           "texture": "#cap",
           "uv": [
-            4,
-            12,
-            12,
-            14
-          ]
+            0,
+            0,
+            6,
+            7
+          ],
+          "rotation": 270
         },
+        "east": {
+          "texture": "#cap",
+          "uv": [
+            0,
+            0,
+            6,
+            7
+          ],
+          "rotation": 270
+        }
+      }
+    },
+    {
+      "from": [
+        3.9,
+        17.85,
+        3.9
+      ],
+      "to": [
+        12.1,
+        20.85,
+        12.1
+      ],
+      "name": "FilterCap",
+      "faces": {
         "up": {
           "texture": "#cap",
           "uv": [
-            4,
-            4,
-            12,
-            12
-          ]
-        },
-        "down": {
-          "texture": "#cap",
-          "uv": [
-            4,
-            4,
-            12,
-            12
-          ]
+            8,
+            8,
+            16,
+            16
+          ],
+          "rotation": 270
         },
         "south": {
           "texture": "#cap",
           "uv": [
-            4,
-            12,
-            12,
-            14
-          ]
+            13,
+            0,
+            16,
+            8
+          ],
+          "rotation": 270
+        },
+        "down": {
+          "texture": "#cap",
+          "uv": [
+            0,
+            8,
+            8,
+            16
+          ],
+          "rotation": 270
         },
         "north": {
           "texture": "#cap",
           "uv": [
-            4,
-            12,
-            12,
-            14
-          ]
+            13,
+            8,
+            16,
+            0
+          ],
+          "rotation": 270
+        },
+        "west": {
+          "texture": "#cap",
+          "uv": [
+            13,
+            8,
+            16,
+            0
+          ],
+          "rotation": 270
+        },
+        "east": {
+          "texture": "#cap",
+          "uv": [
+            13,
+            0,
+            16,
+            8
+          ],
+          "rotation": 270
         }
-      },
-      "name": "Casing"
+      }
     }
   ]
 }

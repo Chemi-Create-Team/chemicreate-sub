@@ -32,7 +32,6 @@ public class ElectrolysisClient {
         net.createplant.client.ElectrodeHeadRenderer.init();
         net.createplant.client.ElectrolysisControllerRenderer.init();
         net.createplant.client.PulsationTubeRenderer.init();
-        net.createplant.client.SmartControlPipeRenderer.init();
         net.createplant.client.InstrumentPanelRenderer.init();
         net.createplant.client.GasHolderRenderer.init();
         net.createplant.client.SprayerItemRenderer.init();
@@ -87,7 +86,6 @@ public class ElectrolysisClient {
         event.registerBlockEntityRenderer(net.createplant.registry.CEElectrolysis.CONTROLLER_ENTITY.get(), net.createplant.client.ElectrolysisControllerRenderer::new);
         event.registerBlockEntityRenderer(CEIsotopeGases.COLD_BOX_ENTITY.get(), com.simibubi.create.content.kinetics.base.KineticBlockEntityRenderer::new);
         event.registerBlockEntityRenderer(net.createplant.registry.CEHeating.REGULATOR_ENTITY.get(),net.createplant.client.FlowRegulatorRenderer::new);
-        event.registerBlockEntityRenderer(net.createplant.registry.CEHeating.SMART_PIPE_ENTITY.get(),net.createplant.client.SmartControlPipeRenderer::new);
         event.registerBlockEntityRenderer(net.createplant.registry.CEHeating.PANEL_ENTITY.get(),net.createplant.client.InstrumentPanelRenderer::new);
         event.registerBlockEntityRenderer(net.createplant.registry.CEGasBell.TANK_ENTITY.get(),net.createplant.client.GasHolderRenderer::new);
         event.registerEntityRenderer(net.createplant.registry.CEGasBell.MOVING_SLEEVE.get(),com.simibubi.create.content.contraptions.render.ContraptionEntityRenderer::new);
