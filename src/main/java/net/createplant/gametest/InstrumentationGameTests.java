@@ -4,6 +4,7 @@ import com.simibubi.create.AllBlocks;
 import com.simibubi.create.content.fluids.tank.FluidTankBlockEntity;
 import com.simibubi.create.content.kinetics.motor.CreativeMotorBlockEntity;
 import net.createplant.CreatePlant;
+import net.createplant.block.InstrumentPanelBlock;
 import net.createplant.block.entity.*;
 import net.createplant.control.*;
 import net.createplant.control.ControlLoop.*;
@@ -135,6 +136,29 @@ public class InstrumentationGameTests {
         float nitrogen=measured.getFluidCompositionRatio(CEFluids.NITROGEN_GAS.get()),oxygen=measured.getFluidCompositionRatio(CEFluids.OXYGEN_GAS.get());
         h.assertTrue(Math.abs(nitrogen-0.78f)<0.01f && Math.abs(oxygen-0.21f)<0.01f && measured.getFluidCompositionRatio(Fluids.WATER)==0,"Air reads 78% nitrogen and 21% oxygen: "+nitrogen+" / "+oxygen);
         h.assertTrue(measured.getFillLevelRatio()>0 && measured.getFillLevelRatio()<=1,"The vessel reports a fill level: "+measured.getFillLevelRatio());
+        h.succeed();
+    }
+
+    @GameTest(template="test_petrochemical")
+    public static void panelFacesStandUprightOnTheirBackSideAndMapEveryZone(GameTestHelper h) {
+        for (var attach:InstrumentPanelBlock.Attach.values()) for (var facing:Direction.Plane.HORIZONTAL) {
+            var state=CEHeating.INSTRUMENT_PANEL.get().defaultBlockState().setValue(InstrumentPanelBlock.ATTACH,attach).setValue(InstrumentPanelBlock.FACING,facing);
+            double depth=(attach==InstrumentPanelBlock.Attach.WALL ? InstrumentPanelBlock.PLATE : InstrumentPanelBlock.CABINET)/16.0;
+            var shape=state.getShape(h.getLevel(),BlockPos.ZERO);
+            var axis=facing.getAxis();var back=facing.getOpposite();
+            boolean behind=back.getAxisDirection()==Direction.AxisDirection.POSITIVE;
+            h.assertTrue(Math.abs(shape.min(axis)-(behind ? 1-depth : 0))<1e-6 && Math.abs(shape.max(axis)-(behind ? 1 : depth))<1e-6,attach+" "+facing+" lies on its back side, "+depth+" deep");
+            h.assertTrue(shape.min(Direction.Axis.Y)==0 && shape.max(Direction.Axis.Y)==1,attach+" "+facing+" is a full-height box");
+            for (var zone:InstrumentPanelBlock.Zone.values()) {
+                var at=InstrumentPanelBlock.local(state,zone.x,zone.y);
+                var pixel=InstrumentPanelBlock.face(state,at);
+                h.assertTrue(Math.abs(pixel[0]-zone.x)<1e-4 && Math.abs(pixel[1]-zone.y)<1e-4 && InstrumentPanelBlock.zone(state,at)==zone,attach+" "+facing+" maps "+zone+" to "+pixel[0]+","+pixel[1]);
+                h.assertTrue(InstrumentPanelBlock.zone(state,at.add(back.getStepX()*.1,0,back.getStepZ()*.1))==null,attach+" "+facing+" ignores hits behind the face plane");
+            }
+            var left=InstrumentPanelBlock.local(state,0,8);var right=InstrumentPanelBlock.local(state,16,8);
+            var toRight=InstrumentPanelBlock.right(state);
+            h.assertTrue(Math.abs((right.x-left.x)*toRight.getStepX()+(right.z-left.z)*toRight.getStepZ()-1)<1e-6,attach+" "+facing+" counts x from the viewer's left");
+        }
         h.succeed();
     }
 }

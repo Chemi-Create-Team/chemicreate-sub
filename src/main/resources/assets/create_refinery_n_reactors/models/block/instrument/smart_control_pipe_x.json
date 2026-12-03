@@ -1,10 +1,11 @@
 {
   "parent": "block/block",
   "textures": {
-    "body": "create_refinery_n_reactors:block/instrument/valve_body",
-    "casing": "create_refinery_n_reactors:block/instrument/valve_casing",
-    "plate": "create_refinery_n_reactors:block/instrument/valve_indicator",
-    "particle": "create_refinery_n_reactors:block/instrument/valve_body",
+    "pipe": "create_refinery_n_reactors:block/instrument/valve_pipe",
+    "flange": "create_refinery_n_reactors:block/instrument/valve_flange",
+    "gauge": "create_refinery_n_reactors:block/instrument/valve_gauge",
+    "gold": "create:block/brass_block",
+    "particle": "create:block/brass_block",
     "parts": "create_refinery_n_reactors:block/instrument/parts"
   },
   "elements": [
@@ -21,22 +22,58 @@
       ],
       "faces": {
         "east": {
-          "texture": "#body"
+          "texture": "#flange",
+          "uv": [
+            3,
+            3,
+            13,
+            13
+          ]
         },
         "west": {
-          "texture": "#body"
+          "texture": "#flange",
+          "uv": [
+            3,
+            3,
+            13,
+            13
+          ]
         },
         "up": {
-          "texture": "#body"
+          "texture": "#flange",
+          "uv": [
+            0,
+            3,
+            2,
+            13
+          ]
         },
         "down": {
-          "texture": "#body"
+          "texture": "#flange",
+          "uv": [
+            0,
+            3,
+            2,
+            13
+          ]
         },
         "south": {
-          "texture": "#body"
+          "texture": "#flange",
+          "uv": [
+            0,
+            3,
+            2,
+            13
+          ]
         },
         "north": {
-          "texture": "#body"
+          "texture": "#flange",
+          "uv": [
+            0,
+            3,
+            2,
+            13
+          ]
         }
       },
       "name": "FlangeLeft"
@@ -54,22 +91,58 @@
       ],
       "faces": {
         "east": {
-          "texture": "#body"
+          "texture": "#flange",
+          "uv": [
+            3,
+            3,
+            13,
+            13
+          ]
         },
         "west": {
-          "texture": "#body"
+          "texture": "#flange",
+          "uv": [
+            3,
+            3,
+            13,
+            13
+          ]
         },
         "up": {
-          "texture": "#body"
+          "texture": "#flange",
+          "uv": [
+            0,
+            3,
+            2,
+            13
+          ]
         },
         "down": {
-          "texture": "#body"
+          "texture": "#flange",
+          "uv": [
+            0,
+            3,
+            2,
+            13
+          ]
         },
         "south": {
-          "texture": "#body"
+          "texture": "#flange",
+          "uv": [
+            0,
+            3,
+            2,
+            13
+          ]
         },
         "north": {
-          "texture": "#body"
+          "texture": "#flange",
+          "uv": [
+            0,
+            3,
+            2,
+            13
+          ]
         }
       },
       "name": "FlangeRight"
@@ -81,263 +154,113 @@
         4
       ],
       "to": [
-        4,
-        12,
-        12
-      ],
-      "faces": {
-        "east": {
-          "texture": "#body"
-        },
-        "west": {
-          "texture": "#body"
-        },
-        "up": {
-          "texture": "#body"
-        },
-        "down": {
-          "texture": "#body"
-        },
-        "south": {
-          "texture": "#body"
-        },
-        "north": {
-          "texture": "#body"
-        }
-      },
-      "name": "PipeLeft"
-    },
-    {
-      "from": [
-        12,
-        4,
-        4
-      ],
-      "to": [
         14,
         12,
         12
       ],
       "faces": {
-        "east": {
-          "texture": "#body"
-        },
-        "west": {
-          "texture": "#body"
-        },
-        "up": {
-          "texture": "#body"
-        },
-        "down": {
-          "texture": "#body"
-        },
-        "south": {
-          "texture": "#body"
-        },
         "north": {
-          "texture": "#body"
-        }
-      },
-      "name": "PipeRight"
-    },
-    {
-      "from": [
-        4,
-        4,
-        4
-      ],
-      "to": [
-        12,
-        10.5,
-        12
-      ],
-      "faces": {
-        "east": {
-          "texture": "#body"
-        },
-        "west": {
-          "texture": "#body"
-        },
-        "up": {
-          "texture": "#body"
-        },
-        "down": {
-          "texture": "#body"
-        },
-        "south": {
-          "texture": "#body"
-        },
-        "north": {
-          "texture": "#body"
-        }
-      },
-      "name": "Body"
-    },
-    {
-      "from": [
-        2,
-        3.75,
-        3.75
-      ],
-      "to": [
-        3,
-        12.25,
-        12.25
-      ],
-      "faces": {
-        "up": {
-          "texture": "#parts",
+          "texture": "#pipe",
           "uv": [
-            9,
-            1,
-            11,
-            3
-          ]
-        },
-        "down": {
-          "texture": "#parts",
-          "uv": [
-            9,
-            1,
-            11,
-            3
-          ]
-        },
-        "north": {
-          "texture": "#parts",
-          "uv": [
-            9,
-            1,
-            11,
-            3
+            2,
+            8,
+            14,
+            16
           ]
         },
         "south": {
-          "texture": "#parts",
+          "texture": "#pipe",
           "uv": [
-            9,
-            1,
-            11,
-            3
+            2,
+            8,
+            14,
+            16
           ]
-        }
-      },
-      "name": "CollarLeft"
-    },
-    {
-      "from": [
-        13,
-        3.75,
-        3.75
-      ],
-      "to": [
-        14,
-        12.25,
-        12.25
-      ],
-      "faces": {
+        },
         "up": {
-          "texture": "#parts",
+          "texture": "#pipe",
           "uv": [
-            9,
-            1,
-            11,
-            3
+            2,
+            0,
+            14,
+            8
           ]
         },
         "down": {
-          "texture": "#parts",
+          "texture": "#pipe",
           "uv": [
-            9,
-            1,
-            11,
-            3
-          ]
-        },
-        "north": {
-          "texture": "#parts",
-          "uv": [
-            9,
-            1,
-            11,
-            3
-          ]
-        },
-        "south": {
-          "texture": "#parts",
-          "uv": [
-            9,
-            1,
-            11,
-            3
+            2,
+            16,
+            14,
+            8
           ]
         }
       },
-      "name": "CollarRight"
+      "name": "Pipe"
     },
     {
       "from": [
         5,
-        10.5,
+        12,
         5
       ],
       "to": [
         11,
-        11.3,
+        13,
         11
       ],
       "faces": {
         "east": {
           "texture": "#parts",
           "uv": [
+            13,
             5,
-            5,
-            7,
+            15,
             7
           ]
         },
         "west": {
           "texture": "#parts",
           "uv": [
+            13,
             5,
-            5,
-            7,
+            15,
             7
           ]
         },
         "up": {
           "texture": "#parts",
           "uv": [
+            13,
             5,
-            5,
-            7,
+            15,
             7
           ]
         },
         "down": {
           "texture": "#parts",
           "uv": [
+            13,
             5,
-            5,
-            7,
+            15,
             7
           ]
         },
         "south": {
           "texture": "#parts",
           "uv": [
+            13,
             5,
-            5,
-            7,
+            15,
             7
           ]
         },
         "north": {
           "texture": "#parts",
           "uv": [
+            13,
             5,
-            5,
-            7,
+            15,
             7
           ]
         }
@@ -346,305 +269,206 @@
     },
     {
       "from": [
-        6.5,
-        11.3,
-        5.2
+        5,
+        13,
+        7.2
       ],
       "to": [
-        9.5,
-        13,
-        6.4
+        6.2,
+        14.5,
+        8.8
       ],
       "faces": {
         "east": {
           "texture": "#parts",
           "uv": [
-            5,
-            5,
-            7,
-            7
+            9,
+            1,
+            11,
+            3
           ]
         },
         "west": {
           "texture": "#parts",
           "uv": [
-            5,
-            5,
-            7,
-            7
+            9,
+            1,
+            11,
+            3
           ]
         },
         "up": {
           "texture": "#parts",
           "uv": [
-            5,
-            5,
-            7,
-            7
+            9,
+            1,
+            11,
+            3
           ]
         },
         "down": {
           "texture": "#parts",
           "uv": [
-            5,
-            5,
-            7,
-            7
+            9,
+            1,
+            11,
+            3
           ]
         },
         "south": {
           "texture": "#parts",
           "uv": [
-            5,
-            5,
-            7,
-            7
+            9,
+            1,
+            11,
+            3
           ]
         },
         "north": {
           "texture": "#parts",
           "uv": [
-            5,
-            5,
-            7,
-            7
+            9,
+            1,
+            11,
+            3
           ]
         }
       },
-      "name": "Yoke"
+      "name": "YokeLeft"
     },
     {
       "from": [
-        6.5,
-        11.3,
-        9.6
-      ],
-      "to": [
-        9.5,
+        9.8,
         13,
-        10.8
-      ],
-      "faces": {
-        "east": {
-          "texture": "#parts",
-          "uv": [
-            5,
-            5,
-            7,
-            7
-          ]
-        },
-        "west": {
-          "texture": "#parts",
-          "uv": [
-            5,
-            5,
-            7,
-            7
-          ]
-        },
-        "up": {
-          "texture": "#parts",
-          "uv": [
-            5,
-            5,
-            7,
-            7
-          ]
-        },
-        "down": {
-          "texture": "#parts",
-          "uv": [
-            5,
-            5,
-            7,
-            7
-          ]
-        },
-        "south": {
-          "texture": "#parts",
-          "uv": [
-            5,
-            5,
-            7,
-            7
-          ]
-        },
-        "north": {
-          "texture": "#parts",
-          "uv": [
-            5,
-            5,
-            7,
-            7
-          ]
-        }
-      },
-      "name": "Yoke"
-    },
-    {
-      "from": [
-        7.25,
-        11.3,
-        1.4
+        7.2
       ],
       "to": [
-        8.75,
-        12,
-        5.2
+        11,
+        14.5,
+        8.8
       ],
       "faces": {
         "east": {
           "texture": "#parts",
           "uv": [
-            13,
-            5,
-            15,
-            7
+            9,
+            1,
+            11,
+            3
           ]
         },
         "west": {
           "texture": "#parts",
           "uv": [
-            13,
-            5,
-            15,
-            7
+            9,
+            1,
+            11,
+            3
           ]
         },
         "up": {
           "texture": "#parts",
           "uv": [
-            13,
-            5,
-            15,
-            7
+            9,
+            1,
+            11,
+            3
           ]
         },
         "down": {
           "texture": "#parts",
           "uv": [
-            13,
-            5,
-            15,
-            7
+            9,
+            1,
+            11,
+            3
           ]
         },
         "south": {
           "texture": "#parts",
           "uv": [
-            13,
-            5,
-            15,
-            7
+            9,
+            1,
+            11,
+            3
           ]
         },
         "north": {
           "texture": "#parts",
           "uv": [
-            13,
-            5,
-            15,
-            7
+            9,
+            1,
+            11,
+            3
           ]
         }
       },
-      "name": "PlateArm"
+      "name": "YokeRight"
     },
     {
       "from": [
         5,
-        10.5,
-        0.8
+        14.5,
+        5
       ],
       "to": [
         11,
-        13.5,
-        1.4
+        15.1,
+        11
       ],
       "faces": {
         "east": {
-          "texture": "#plate"
-        },
-        "west": {
-          "texture": "#plate"
-        },
-        "up": {
-          "texture": "#plate"
-        },
-        "down": {
-          "texture": "#plate"
-        },
-        "south": {
-          "texture": "#plate"
-        },
-        "north": {
-          "texture": "#plate",
+          "texture": "#gold",
           "uv": [
             5,
-            6,
+            4,
             11,
-            9
-          ]
-        }
-      },
-      "name": "IndicatorPlate"
-    },
-    {
-      "from": [
-        2,
-        13,
-        2
-      ],
-      "to": [
-        14,
-        14.2,
-        14
-      ],
-      "faces": {
-        "north": {
-          "texture": "#casing",
-          "uv": [
-            0,
-            7,
-            16,
-            8.2
-          ]
-        },
-        "south": {
-          "texture": "#casing",
-          "uv": [
-            0,
-            7,
-            16,
-            8.2
-          ]
-        },
-        "east": {
-          "texture": "#casing",
-          "uv": [
-            0,
-            7,
-            16,
-            8.2
+            4.600000000000001
           ]
         },
         "west": {
-          "texture": "#casing",
+          "texture": "#gold",
           "uv": [
-            0,
-            7,
-            16,
-            8.2
+            5,
+            4,
+            11,
+            4.600000000000001
           ]
         },
         "up": {
-          "texture": "#casing",
+          "texture": "#gold",
           "uv": [
-            3,
-            3,
-            13,
-            5
+            5,
+            5,
+            11,
+            11
+          ]
+        },
+        "down": {
+          "texture": "#gold",
+          "uv": [
+            5,
+            5,
+            11,
+            11
+          ]
+        },
+        "south": {
+          "texture": "#gold",
+          "uv": [
+            5,
+            4,
+            11,
+            4.600000000000001
+          ]
+        },
+        "north": {
+          "texture": "#gold",
+          "uv": [
+            5,
+            4,
+            11,
+            4.600000000000001
           ]
         }
       },
@@ -652,119 +476,68 @@
     },
     {
       "from": [
-        1.5,
-        14.2,
-        1.5
+        5.5,
+        15.1,
+        5.5
       ],
       "to": [
-        14.5,
-        14.8,
-        14.5
-      ],
-      "faces": {
-        "north": {
-          "texture": "#casing",
-          "uv": [
-            0,
-            0,
-            16,
-            0.6
-          ]
-        },
-        "south": {
-          "texture": "#casing",
-          "uv": [
-            0,
-            0,
-            16,
-            0.6
-          ]
-        },
-        "east": {
-          "texture": "#casing",
-          "uv": [
-            0,
-            0,
-            16,
-            0.6
-          ]
-        },
-        "west": {
-          "texture": "#casing",
-          "uv": [
-            0,
-            0,
-            16,
-            0.6
-          ]
-        },
-        "up": {
-          "texture": "#casing",
-          "uv": [
-            3,
-            3,
-            13,
-            5
-          ]
-        }
-      },
-      "name": "SeamRing"
-    },
-    {
-      "from": [
-        3,
-        14.8,
-        3
-      ],
-      "to": [
-        13,
+        10.5,
         15.6,
-        13
+        10.5
       ],
       "faces": {
-        "north": {
-          "texture": "#casing",
-          "uv": [
-            0,
-            3,
-            16,
-            3.8
-          ]
-        },
-        "south": {
-          "texture": "#casing",
-          "uv": [
-            0,
-            3,
-            16,
-            3.8
-          ]
-        },
         "east": {
-          "texture": "#casing",
+          "texture": "#gold",
           "uv": [
-            0,
-            3,
-            16,
-            3.8
+            5.5,
+            4,
+            10.5,
+            4.500000000000002
           ]
         },
         "west": {
-          "texture": "#casing",
+          "texture": "#gold",
           "uv": [
-            0,
-            3,
-            16,
-            3.8
+            5.5,
+            4,
+            10.5,
+            4.500000000000002
           ]
         },
         "up": {
-          "texture": "#casing",
+          "texture": "#gold",
           "uv": [
-            3,
-            3,
-            13,
-            5
+            5.5,
+            5.5,
+            10.5,
+            10.5
+          ]
+        },
+        "down": {
+          "texture": "#gold",
+          "uv": [
+            5.5,
+            5.5,
+            10.5,
+            10.5
+          ]
+        },
+        "south": {
+          "texture": "#gold",
+          "uv": [
+            5.5,
+            4,
+            10.5,
+            4.500000000000002
+          ]
+        },
+        "north": {
+          "texture": "#gold",
+          "uv": [
+            5.5,
+            4,
+            10.5,
+            4.500000000000002
           ]
         }
       },
@@ -772,63 +545,210 @@
     },
     {
       "from": [
-        5,
+        6.5,
         15.6,
-        5
+        6.5
       ],
       "to": [
-        11,
+        9.5,
         16,
-        11
+        9.5
       ],
       "faces": {
-        "north": {
-          "texture": "#casing",
-          "uv": [
-            0,
-            2,
-            16,
-            2.4
-          ]
-        },
-        "south": {
-          "texture": "#casing",
-          "uv": [
-            0,
-            2,
-            16,
-            2.4
-          ]
-        },
         "east": {
-          "texture": "#casing",
+          "texture": "#gold",
           "uv": [
-            0,
-            2,
-            16,
-            2.4
+            6.5,
+            4,
+            9.5,
+            4.4
           ]
         },
         "west": {
-          "texture": "#casing",
+          "texture": "#gold",
           "uv": [
-            0,
-            2,
-            16,
-            2.4
+            6.5,
+            4,
+            9.5,
+            4.4
           ]
         },
         "up": {
-          "texture": "#casing",
+          "texture": "#gold",
           "uv": [
-            3,
-            3,
-            13,
-            5
+            6.5,
+            6.5,
+            9.5,
+            9.5
+          ]
+        },
+        "down": {
+          "texture": "#gold",
+          "uv": [
+            6.5,
+            6.5,
+            9.5,
+            9.5
+          ]
+        },
+        "south": {
+          "texture": "#gold",
+          "uv": [
+            6.5,
+            4,
+            9.5,
+            4.4
+          ]
+        },
+        "north": {
+          "texture": "#gold",
+          "uv": [
+            6.5,
+            4,
+            9.5,
+            4.4
           ]
         }
       },
       "name": "DiaphragmCap"
+    },
+    {
+      "from": [
+        7.2,
+        12.5,
+        4.5
+      ],
+      "to": [
+        8.8,
+        13.5,
+        5.2
+      ],
+      "faces": {
+        "east": {
+          "texture": "#parts",
+          "uv": [
+            13,
+            5,
+            15,
+            7
+          ]
+        },
+        "west": {
+          "texture": "#parts",
+          "uv": [
+            13,
+            5,
+            15,
+            7
+          ]
+        },
+        "up": {
+          "texture": "#parts",
+          "uv": [
+            13,
+            5,
+            15,
+            7
+          ]
+        },
+        "down": {
+          "texture": "#parts",
+          "uv": [
+            13,
+            5,
+            15,
+            7
+          ]
+        },
+        "south": {
+          "texture": "#parts",
+          "uv": [
+            13,
+            5,
+            15,
+            7
+          ]
+        },
+        "north": {
+          "texture": "#parts",
+          "uv": [
+            13,
+            5,
+            15,
+            7
+          ]
+        }
+      },
+      "name": "GaugeArm"
+    },
+    {
+      "from": [
+        5,
+        10,
+        3.2
+      ],
+      "to": [
+        11,
+        16,
+        4.6
+      ],
+      "faces": {
+        "east": {
+          "texture": "#parts",
+          "uv": [
+            5,
+            5,
+            7,
+            7
+          ]
+        },
+        "west": {
+          "texture": "#parts",
+          "uv": [
+            5,
+            5,
+            7,
+            7
+          ]
+        },
+        "up": {
+          "texture": "#parts",
+          "uv": [
+            5,
+            5,
+            7,
+            7
+          ]
+        },
+        "down": {
+          "texture": "#parts",
+          "uv": [
+            5,
+            5,
+            7,
+            7
+          ]
+        },
+        "south": {
+          "texture": "#parts",
+          "uv": [
+            5,
+            5,
+            7,
+            7
+          ]
+        },
+        "north": {
+          "texture": "#gauge",
+          "uv": [
+            5,
+            5,
+            11,
+            11
+          ]
+        }
+      },
+      "name": "GaugeBezel"
     }
   ]
 }

@@ -2,16 +2,16 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": [
-    " T ",
-    "CRC",
+    " M ",
+    "BRB",
     " P "
   ],
   "key": {
-    "T": {
-      "item": "create:electron_tube"
+    "M": {
+      "item": "create:precision_mechanism"
     },
-    "C": {
-      "item": "create:copper_sheet"
+    "B": {
+      "item": "create:brass_sheet"
     },
     "R": {
       "item": "create_refinery_n_reactors:flow_regulator"

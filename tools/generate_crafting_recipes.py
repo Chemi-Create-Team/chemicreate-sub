@@ -42,9 +42,9 @@ MIDDLE = {
     'relief_scrubber': (['SPS', 'GTG', 'SVS'], {'S': STAINLESS, 'P': item('create:fluid_pipe'), 'G': item('industrial_glass'),
         'T': item('create:fluid_tank'), 'V': item('create:fluid_valve')}, 1),
     'flow_regulator': ([' R ', 'PMP', 'S S'], {'R': item('industrial_resin'), 'S': STAINLESS, 'P': item('create:fluid_pipe'), 'M': PRECISION}, 1),
-    # A flow regulator with an electron tube and copper sheets for the actuator; the panel is sheet iron around a tube, an analog lever and a sight glass.
-    'smart_control_pipe': ([' T ', 'CRC', ' P '], {'T': TUBE, 'C': item('create:copper_sheet'), 'R': item('flow_regulator'), 'P': item('create:fluid_pipe')}, 1),
-    'instrument_panel': (['SSS', 'GTL', 'SRS'], {'S': IRON_SHEET, 'G': item('minecraft:glass_pane'), 'T': TUBE, 'L': item('create:analog_lever'), 'R': item('minecraft:redstone')}, 1),
+    # A flow regulator with a precision mechanism and a brass sheet for the actuator; the panel is a brass-framed board around a tube, a precision mechanism and a sight glass.
+    'smart_control_pipe': ([' M ', 'BRB', ' P '], {'M': PRECISION, 'B': item('create:brass_sheet'), 'R': item('flow_regulator'), 'P': item('create:fluid_pipe')}, 1),
+    'instrument_panel': (['BBB', 'GMT', 'IR '], {'B': item('create:brass_sheet'), 'G': item('minecraft:glass_pane'), 'M': PRECISION, 'T': TUBE, 'I': item('create:brass_ingot'), 'R': item('minecraft:redstone')}, 1),
     'pressure_reducing_valve': ([' B ', 'PVP', ' S '], {'B': item('create:brass_sheet'), 'P': item('stainless_steel_pipe'), 'V': item('create:fluid_valve'), 'S': STAINLESS}, 1),
     'ammonia_separator': (['SPS', 'PTP', 'SPS'], {'S': STAINLESS, 'P': item('create:fluid_pipe'), 'T': item('create:fluid_tank')}, 1),
     'reaction_tower': (['SFS', 'GMG', 'SFS'], {'S': STAINLESS, 'F': item('minecraft:furnace'), 'G': item('minecraft:glass_pane'), 'M': MO}, 1),

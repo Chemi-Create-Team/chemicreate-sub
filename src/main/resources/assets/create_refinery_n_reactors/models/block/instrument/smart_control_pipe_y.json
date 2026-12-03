@@ -1,10 +1,11 @@
 {
   "parent": "block/block",
   "textures": {
-    "body": "create_refinery_n_reactors:block/instrument/valve_body",
-    "casing": "create_refinery_n_reactors:block/instrument/valve_casing",
-    "plate": "create_refinery_n_reactors:block/instrument/valve_indicator",
-    "particle": "create_refinery_n_reactors:block/instrument/valve_body",
+    "pipe": "create_refinery_n_reactors:block/instrument/valve_pipe",
+    "flange": "create_refinery_n_reactors:block/instrument/valve_flange",
+    "gauge": "create_refinery_n_reactors:block/instrument/valve_gauge",
+    "gold": "create:block/brass_block",
+    "particle": "create:block/brass_block",
     "parts": "create_refinery_n_reactors:block/instrument/parts"
   },
   "elements": [
@@ -21,26 +22,62 @@
       ],
       "faces": {
         "up": {
-          "texture": "#body"
+          "texture": "#flange",
+          "uv": [
+            3,
+            3,
+            13,
+            13
+          ]
         },
         "down": {
-          "texture": "#body",
+          "texture": "#flange",
+          "uv": [
+            3,
+            3,
+            13,
+            13
+          ],
           "rotation": 180
         },
         "north": {
-          "texture": "#body",
+          "texture": "#flange",
+          "uv": [
+            0,
+            3,
+            2,
+            13
+          ],
           "rotation": 270
         },
         "south": {
-          "texture": "#body",
+          "texture": "#flange",
+          "uv": [
+            0,
+            3,
+            2,
+            13
+          ],
           "rotation": 270
         },
         "west": {
-          "texture": "#body",
+          "texture": "#flange",
+          "uv": [
+            0,
+            3,
+            2,
+            13
+          ],
           "rotation": 270
         },
         "east": {
-          "texture": "#body",
+          "texture": "#flange",
+          "uv": [
+            0,
+            3,
+            2,
+            13
+          ],
           "rotation": 90
         }
       },
@@ -59,26 +96,62 @@
       ],
       "faces": {
         "up": {
-          "texture": "#body"
+          "texture": "#flange",
+          "uv": [
+            3,
+            3,
+            13,
+            13
+          ]
         },
         "down": {
-          "texture": "#body",
+          "texture": "#flange",
+          "uv": [
+            3,
+            3,
+            13,
+            13
+          ],
           "rotation": 180
         },
         "north": {
-          "texture": "#body",
+          "texture": "#flange",
+          "uv": [
+            0,
+            3,
+            2,
+            13
+          ],
           "rotation": 270
         },
         "south": {
-          "texture": "#body",
+          "texture": "#flange",
+          "uv": [
+            0,
+            3,
+            2,
+            13
+          ],
           "rotation": 270
         },
         "west": {
-          "texture": "#body",
+          "texture": "#flange",
+          "uv": [
+            0,
+            3,
+            2,
+            13
+          ],
           "rotation": 270
         },
         "east": {
-          "texture": "#body",
+          "texture": "#flange",
+          "uv": [
+            0,
+            3,
+            2,
+            13
+          ],
           "rotation": 90
         }
       },
@@ -92,249 +165,80 @@
       ],
       "to": [
         12,
-        4,
+        14,
         12
       ],
       "faces": {
-        "up": {
-          "texture": "#body"
+        "east": {
+          "texture": "#pipe",
+          "uv": [
+            2,
+            8,
+            14,
+            16
+          ],
+          "rotation": 90
         },
-        "down": {
-          "texture": "#body",
-          "rotation": 180
+        "west": {
+          "texture": "#pipe",
+          "uv": [
+            2,
+            8,
+            14,
+            16
+          ],
+          "rotation": 270
         },
         "north": {
-          "texture": "#body",
+          "texture": "#pipe",
+          "uv": [
+            2,
+            0,
+            14,
+            8
+          ],
           "rotation": 270
         },
         "south": {
-          "texture": "#body",
+          "texture": "#pipe",
+          "uv": [
+            2,
+            16,
+            14,
+            8
+          ],
           "rotation": 270
-        },
-        "west": {
-          "texture": "#body",
-          "rotation": 270
-        },
-        "east": {
-          "texture": "#body",
-          "rotation": 90
         }
       },
-      "name": "PipeLeft"
+      "name": "Pipe"
     },
     {
       "from": [
-        4,
-        12,
+        5,
+        5,
+        3
+      ],
+      "to": [
+        11,
+        11,
         4
       ],
-      "to": [
-        12,
-        14,
-        12
-      ],
-      "faces": {
-        "up": {
-          "texture": "#body"
-        },
-        "down": {
-          "texture": "#body",
-          "rotation": 180
-        },
-        "north": {
-          "texture": "#body",
-          "rotation": 270
-        },
-        "south": {
-          "texture": "#body",
-          "rotation": 270
-        },
-        "west": {
-          "texture": "#body",
-          "rotation": 270
-        },
-        "east": {
-          "texture": "#body",
-          "rotation": 90
-        }
-      },
-      "name": "PipeRight"
-    },
-    {
-      "from": [
-        4,
-        4,
-        5.5
-      ],
-      "to": [
-        12,
-        12,
-        12
-      ],
-      "faces": {
-        "up": {
-          "texture": "#body"
-        },
-        "down": {
-          "texture": "#body",
-          "rotation": 180
-        },
-        "north": {
-          "texture": "#body",
-          "rotation": 270
-        },
-        "south": {
-          "texture": "#body",
-          "rotation": 270
-        },
-        "west": {
-          "texture": "#body",
-          "rotation": 270
-        },
-        "east": {
-          "texture": "#body",
-          "rotation": 90
-        }
-      },
-      "name": "Body"
-    },
-    {
-      "from": [
-        3.75,
-        2,
-        3.75
-      ],
-      "to": [
-        12.25,
-        3,
-        12.25
-      ],
-      "faces": {
-        "north": {
-          "texture": "#parts",
-          "uv": [
-            9,
-            1,
-            11,
-            3
-          ],
-          "rotation": 270
-        },
-        "south": {
-          "texture": "#parts",
-          "uv": [
-            9,
-            1,
-            11,
-            3
-          ],
-          "rotation": 270
-        },
-        "east": {
-          "texture": "#parts",
-          "uv": [
-            9,
-            1,
-            11,
-            3
-          ],
-          "rotation": 90
-        },
-        "west": {
-          "texture": "#parts",
-          "uv": [
-            9,
-            1,
-            11,
-            3
-          ],
-          "rotation": 270
-        }
-      },
-      "name": "CollarLeft"
-    },
-    {
-      "from": [
-        3.75,
-        13,
-        3.75
-      ],
-      "to": [
-        12.25,
-        14,
-        12.25
-      ],
-      "faces": {
-        "north": {
-          "texture": "#parts",
-          "uv": [
-            9,
-            1,
-            11,
-            3
-          ],
-          "rotation": 270
-        },
-        "south": {
-          "texture": "#parts",
-          "uv": [
-            9,
-            1,
-            11,
-            3
-          ],
-          "rotation": 270
-        },
-        "east": {
-          "texture": "#parts",
-          "uv": [
-            9,
-            1,
-            11,
-            3
-          ],
-          "rotation": 90
-        },
-        "west": {
-          "texture": "#parts",
-          "uv": [
-            9,
-            1,
-            11,
-            3
-          ],
-          "rotation": 270
-        }
-      },
-      "name": "CollarRight"
-    },
-    {
-      "from": [
-        5,
-        5,
-        4.7
-      ],
-      "to": [
-        11,
-        11,
-        5.5
-      ],
       "faces": {
         "up": {
           "texture": "#parts",
           "uv": [
+            13,
             5,
-            5,
-            7,
+            15,
             7
           ]
         },
         "down": {
           "texture": "#parts",
           "uv": [
+            13,
             5,
-            5,
-            7,
+            15,
             7
           ],
           "rotation": 180
@@ -342,9 +246,9 @@
         "north": {
           "texture": "#parts",
           "uv": [
+            13,
             5,
-            5,
-            7,
+            15,
             7
           ],
           "rotation": 270
@@ -352,9 +256,9 @@
         "south": {
           "texture": "#parts",
           "uv": [
+            13,
             5,
-            5,
-            7,
+            15,
             7
           ],
           "rotation": 270
@@ -362,9 +266,9 @@
         "west": {
           "texture": "#parts",
           "uv": [
+            13,
             5,
-            5,
-            7,
+            15,
             7
           ],
           "rotation": 270
@@ -372,9 +276,9 @@
         "east": {
           "texture": "#parts",
           "uv": [
+            13,
             5,
-            5,
-            7,
+            15,
             7
           ],
           "rotation": 90
@@ -384,525 +288,521 @@
     },
     {
       "from": [
-        9.6,
-        6.5,
-        3
-      ],
-      "to": [
-        10.8,
-        9.5,
-        4.7
-      ],
-      "faces": {
-        "up": {
-          "texture": "#parts",
-          "uv": [
-            5,
-            5,
-            7,
-            7
-          ]
-        },
-        "down": {
-          "texture": "#parts",
-          "uv": [
-            5,
-            5,
-            7,
-            7
-          ],
-          "rotation": 180
-        },
-        "north": {
-          "texture": "#parts",
-          "uv": [
-            5,
-            5,
-            7,
-            7
-          ],
-          "rotation": 270
-        },
-        "south": {
-          "texture": "#parts",
-          "uv": [
-            5,
-            5,
-            7,
-            7
-          ],
-          "rotation": 270
-        },
-        "west": {
-          "texture": "#parts",
-          "uv": [
-            5,
-            5,
-            7,
-            7
-          ],
-          "rotation": 270
-        },
-        "east": {
-          "texture": "#parts",
-          "uv": [
-            5,
-            5,
-            7,
-            7
-          ],
-          "rotation": 90
-        }
-      },
-      "name": "Yoke"
-    },
-    {
-      "from": [
-        5.2,
-        6.5,
-        3
-      ],
-      "to": [
-        6.4,
-        9.5,
-        4.7
-      ],
-      "faces": {
-        "up": {
-          "texture": "#parts",
-          "uv": [
-            5,
-            5,
-            7,
-            7
-          ]
-        },
-        "down": {
-          "texture": "#parts",
-          "uv": [
-            5,
-            5,
-            7,
-            7
-          ],
-          "rotation": 180
-        },
-        "north": {
-          "texture": "#parts",
-          "uv": [
-            5,
-            5,
-            7,
-            7
-          ],
-          "rotation": 270
-        },
-        "south": {
-          "texture": "#parts",
-          "uv": [
-            5,
-            5,
-            7,
-            7
-          ],
-          "rotation": 270
-        },
-        "west": {
-          "texture": "#parts",
-          "uv": [
-            5,
-            5,
-            7,
-            7
-          ],
-          "rotation": 270
-        },
-        "east": {
-          "texture": "#parts",
-          "uv": [
-            5,
-            5,
-            7,
-            7
-          ],
-          "rotation": 90
-        }
-      },
-      "name": "Yoke"
-    },
-    {
-      "from": [
-        10.8,
-        7.25,
-        4
-      ],
-      "to": [
-        14.6,
-        8.75,
-        4.7
-      ],
-      "faces": {
-        "up": {
-          "texture": "#parts",
-          "uv": [
-            13,
-            5,
-            15,
-            7
-          ]
-        },
-        "down": {
-          "texture": "#parts",
-          "uv": [
-            13,
-            5,
-            15,
-            7
-          ],
-          "rotation": 180
-        },
-        "north": {
-          "texture": "#parts",
-          "uv": [
-            13,
-            5,
-            15,
-            7
-          ],
-          "rotation": 270
-        },
-        "south": {
-          "texture": "#parts",
-          "uv": [
-            13,
-            5,
-            15,
-            7
-          ],
-          "rotation": 270
-        },
-        "west": {
-          "texture": "#parts",
-          "uv": [
-            13,
-            5,
-            15,
-            7
-          ],
-          "rotation": 270
-        },
-        "east": {
-          "texture": "#parts",
-          "uv": [
-            13,
-            5,
-            15,
-            7
-          ],
-          "rotation": 90
-        }
-      },
-      "name": "PlateArm"
-    },
-    {
-      "from": [
-        14.6,
+        7.2,
         5,
-        2.5
+        1.5
       ],
       "to": [
-        15.2,
-        11,
-        5.5
+        8.8,
+        6.2,
+        3
       ],
       "faces": {
         "up": {
-          "texture": "#plate"
+          "texture": "#parts",
+          "uv": [
+            9,
+            1,
+            11,
+            3
+          ]
         },
         "down": {
-          "texture": "#plate",
+          "texture": "#parts",
+          "uv": [
+            9,
+            1,
+            11,
+            3
+          ],
           "rotation": 180
         },
         "north": {
-          "texture": "#plate",
+          "texture": "#parts",
+          "uv": [
+            9,
+            1,
+            11,
+            3
+          ],
           "rotation": 270
         },
         "south": {
-          "texture": "#plate",
+          "texture": "#parts",
+          "uv": [
+            9,
+            1,
+            11,
+            3
+          ],
           "rotation": 270
         },
         "west": {
-          "texture": "#plate",
+          "texture": "#parts",
+          "uv": [
+            9,
+            1,
+            11,
+            3
+          ],
           "rotation": 270
         },
         "east": {
-          "texture": "#plate",
+          "texture": "#parts",
           "uv": [
-            5,
-            6,
+            9,
+            1,
             11,
-            9
+            3
           ],
           "rotation": 90
         }
       },
-      "name": "IndicatorPlate"
+      "name": "YokeLeft"
     },
     {
       "from": [
-        2,
-        2,
-        1.8
+        7.2,
+        9.8,
+        1.5
       ],
       "to": [
-        14,
-        14,
+        8.8,
+        11,
         3
       ],
       "faces": {
-        "east": {
-          "texture": "#casing",
-          "uv": [
-            0,
-            7,
-            16,
-            8.2
-          ],
-          "rotation": 90
-        },
-        "west": {
-          "texture": "#casing",
-          "uv": [
-            0,
-            7,
-            16,
-            8.2
-          ],
-          "rotation": 270
-        },
         "up": {
-          "texture": "#casing",
+          "texture": "#parts",
           "uv": [
-            0,
-            7,
-            16,
-            8.2
+            9,
+            1,
+            11,
+            3
           ]
         },
         "down": {
-          "texture": "#casing",
+          "texture": "#parts",
           "uv": [
-            0,
-            7,
-            16,
-            8.2
+            9,
+            1,
+            11,
+            3
           ],
           "rotation": 180
         },
         "north": {
-          "texture": "#casing",
+          "texture": "#parts",
           "uv": [
-            3,
-            3,
-            13,
-            5
+            9,
+            1,
+            11,
+            3
           ],
           "rotation": 270
+        },
+        "south": {
+          "texture": "#parts",
+          "uv": [
+            9,
+            1,
+            11,
+            3
+          ],
+          "rotation": 270
+        },
+        "west": {
+          "texture": "#parts",
+          "uv": [
+            9,
+            1,
+            11,
+            3
+          ],
+          "rotation": 270
+        },
+        "east": {
+          "texture": "#parts",
+          "uv": [
+            9,
+            1,
+            11,
+            3
+          ],
+          "rotation": 90
+        }
+      },
+      "name": "YokeRight"
+    },
+    {
+      "from": [
+        5,
+        5,
+        0.9
+      ],
+      "to": [
+        11,
+        11,
+        1.5
+      ],
+      "faces": {
+        "up": {
+          "texture": "#gold",
+          "uv": [
+            5,
+            4,
+            11,
+            4.600000000000001
+          ]
+        },
+        "down": {
+          "texture": "#gold",
+          "uv": [
+            5,
+            4,
+            11,
+            4.600000000000001
+          ],
+          "rotation": 180
+        },
+        "north": {
+          "texture": "#gold",
+          "uv": [
+            5,
+            5,
+            11,
+            11
+          ],
+          "rotation": 270
+        },
+        "south": {
+          "texture": "#gold",
+          "uv": [
+            5,
+            5,
+            11,
+            11
+          ],
+          "rotation": 270
+        },
+        "west": {
+          "texture": "#gold",
+          "uv": [
+            5,
+            4,
+            11,
+            4.600000000000001
+          ],
+          "rotation": 270
+        },
+        "east": {
+          "texture": "#gold",
+          "uv": [
+            5,
+            4,
+            11,
+            4.600000000000001
+          ],
+          "rotation": 90
         }
       },
       "name": "DiaphragmLower"
     },
     {
       "from": [
-        1.5,
-        1.5,
-        1.2
-      ],
-      "to": [
-        14.5,
-        14.5,
-        1.8
-      ],
-      "faces": {
-        "east": {
-          "texture": "#casing",
-          "uv": [
-            0,
-            0,
-            16,
-            0.6
-          ],
-          "rotation": 90
-        },
-        "west": {
-          "texture": "#casing",
-          "uv": [
-            0,
-            0,
-            16,
-            0.6
-          ],
-          "rotation": 270
-        },
-        "up": {
-          "texture": "#casing",
-          "uv": [
-            0,
-            0,
-            16,
-            0.6
-          ]
-        },
-        "down": {
-          "texture": "#casing",
-          "uv": [
-            0,
-            0,
-            16,
-            0.6
-          ],
-          "rotation": 180
-        },
-        "north": {
-          "texture": "#casing",
-          "uv": [
-            3,
-            3,
-            13,
-            5
-          ],
-          "rotation": 270
-        }
-      },
-      "name": "SeamRing"
-    },
-    {
-      "from": [
-        3,
-        3,
+        5.5,
+        5.5,
         0.4
       ],
       "to": [
-        13,
-        13,
-        1.2
+        10.5,
+        10.5,
+        0.9
       ],
       "faces": {
-        "east": {
-          "texture": "#casing",
-          "uv": [
-            0,
-            3,
-            16,
-            3.8
-          ],
-          "rotation": 90
-        },
-        "west": {
-          "texture": "#casing",
-          "uv": [
-            0,
-            3,
-            16,
-            3.8
-          ],
-          "rotation": 270
-        },
         "up": {
-          "texture": "#casing",
+          "texture": "#gold",
           "uv": [
-            0,
-            3,
-            16,
-            3.8
+            5.5,
+            4,
+            10.5,
+            4.500000000000002
           ]
         },
         "down": {
-          "texture": "#casing",
+          "texture": "#gold",
           "uv": [
-            0,
-            3,
-            16,
-            3.8
+            5.5,
+            4,
+            10.5,
+            4.500000000000002
           ],
           "rotation": 180
         },
         "north": {
-          "texture": "#casing",
+          "texture": "#gold",
           "uv": [
-            3,
-            3,
-            13,
-            5
+            5.5,
+            5.5,
+            10.5,
+            10.5
           ],
           "rotation": 270
+        },
+        "south": {
+          "texture": "#gold",
+          "uv": [
+            5.5,
+            5.5,
+            10.5,
+            10.5
+          ],
+          "rotation": 270
+        },
+        "west": {
+          "texture": "#gold",
+          "uv": [
+            5.5,
+            4,
+            10.5,
+            4.500000000000002
+          ],
+          "rotation": 270
+        },
+        "east": {
+          "texture": "#gold",
+          "uv": [
+            5.5,
+            4,
+            10.5,
+            4.500000000000002
+          ],
+          "rotation": 90
         }
       },
       "name": "DiaphragmUpper"
     },
     {
       "from": [
-        5,
-        5,
+        6.5,
+        6.5,
         0
       ],
       "to": [
-        11,
-        11,
+        9.5,
+        9.5,
         0.4
       ],
       "faces": {
-        "east": {
-          "texture": "#casing",
-          "uv": [
-            0,
-            2,
-            16,
-            2.4
-          ],
-          "rotation": 90
-        },
-        "west": {
-          "texture": "#casing",
-          "uv": [
-            0,
-            2,
-            16,
-            2.4
-          ],
-          "rotation": 270
-        },
         "up": {
-          "texture": "#casing",
+          "texture": "#gold",
           "uv": [
-            0,
-            2,
-            16,
-            2.4
+            6.5,
+            4,
+            9.5,
+            4.4
           ]
         },
         "down": {
-          "texture": "#casing",
+          "texture": "#gold",
           "uv": [
-            0,
-            2,
-            16,
-            2.4
+            6.5,
+            4,
+            9.5,
+            4.4
           ],
           "rotation": 180
         },
         "north": {
-          "texture": "#casing",
+          "texture": "#gold",
           "uv": [
-            3,
-            3,
-            13,
-            5
+            6.5,
+            6.5,
+            9.5,
+            9.5
           ],
           "rotation": 270
+        },
+        "south": {
+          "texture": "#gold",
+          "uv": [
+            6.5,
+            6.5,
+            9.5,
+            9.5
+          ],
+          "rotation": 270
+        },
+        "west": {
+          "texture": "#gold",
+          "uv": [
+            6.5,
+            4,
+            9.5,
+            4.4
+          ],
+          "rotation": 270
+        },
+        "east": {
+          "texture": "#gold",
+          "uv": [
+            6.5,
+            4,
+            9.5,
+            4.4
+          ],
+          "rotation": 90
         }
       },
       "name": "DiaphragmCap"
+    },
+    {
+      "from": [
+        10.8,
+        7.2,
+        2.5
+      ],
+      "to": [
+        11.5,
+        8.8,
+        3.5
+      ],
+      "faces": {
+        "up": {
+          "texture": "#parts",
+          "uv": [
+            13,
+            5,
+            15,
+            7
+          ]
+        },
+        "down": {
+          "texture": "#parts",
+          "uv": [
+            13,
+            5,
+            15,
+            7
+          ],
+          "rotation": 180
+        },
+        "north": {
+          "texture": "#parts",
+          "uv": [
+            13,
+            5,
+            15,
+            7
+          ],
+          "rotation": 270
+        },
+        "south": {
+          "texture": "#parts",
+          "uv": [
+            13,
+            5,
+            15,
+            7
+          ],
+          "rotation": 270
+        },
+        "west": {
+          "texture": "#parts",
+          "uv": [
+            13,
+            5,
+            15,
+            7
+          ],
+          "rotation": 270
+        },
+        "east": {
+          "texture": "#parts",
+          "uv": [
+            13,
+            5,
+            15,
+            7
+          ],
+          "rotation": 90
+        }
+      },
+      "name": "GaugeArm"
+    },
+    {
+      "from": [
+        11.4,
+        5,
+        0
+      ],
+      "to": [
+        12.8,
+        11,
+        6
+      ],
+      "faces": {
+        "up": {
+          "texture": "#parts",
+          "uv": [
+            5,
+            5,
+            7,
+            7
+          ]
+        },
+        "down": {
+          "texture": "#parts",
+          "uv": [
+            5,
+            5,
+            7,
+            7
+          ],
+          "rotation": 180
+        },
+        "north": {
+          "texture": "#parts",
+          "uv": [
+            5,
+            5,
+            7,
+            7
+          ],
+          "rotation": 270
+        },
+        "south": {
+          "texture": "#parts",
+          "uv": [
+            5,
+            5,
+            7,
+            7
+          ],
+          "rotation": 270
+        },
+        "west": {
+          "texture": "#parts",
+          "uv": [
+            5,
+            5,
+            7,
+            7
+          ],
+          "rotation": 270
+        },
+        "east": {
+          "texture": "#gauge",
+          "uv": [
+            5,
+            5,
+            11,
+            11
+          ],
+          "rotation": 90
+        }
+      },
+      "name": "GaugeBezel"
     }
   ]
 }

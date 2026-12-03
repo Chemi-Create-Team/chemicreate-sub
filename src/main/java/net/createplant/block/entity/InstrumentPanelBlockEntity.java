@@ -3,7 +3,6 @@ package net.createplant.block.entity;
 import java.util.List;
 import java.util.Locale;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.math.Axis;
 import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.*;
@@ -55,16 +54,10 @@ public class InstrumentPanelBlockEntity extends SmartBlockEntity implements IHav
     }
     /** The meter circle of the front face is the Value Settings box. */
     private static final class MeterBox extends ValueBoxTransform.Sided {
-        private Direction side(BlockState state) { return state.getValue(InstrumentPanelBlock.ATTACH)==InstrumentPanelBlock.Attach.WALL ? state.getValue(InstrumentPanelBlock.FACING) : Direction.UP; }
         @Override protected Vec3 getSouthLocation() { return Vec3.ZERO; }
         @Override public Vec3 getLocalOffset(LevelAccessor level,BlockPos pos,BlockState state) { var m=InstrumentPanelBlock.Zone.METER;return InstrumentPanelBlock.local(state,m.x,m.y); }
-        /** On the desk the box leans with the face plane: tilted about the panel's own horizontal axis before Create turns it onto the top side. */
         @Override public void rotate(LevelAccessor level,BlockPos pos,BlockState state,PoseStack ms) {
-            direction=side(state);
-            if (direction==Direction.UP) {
-                float yaw=180-state.getValue(InstrumentPanelBlock.FACING).toYRot();
-                ms.mulPose(Axis.YP.rotationDegrees(yaw));ms.mulPose(Axis.XP.rotationDegrees(-InstrumentPanelBlock.TILT));ms.mulPose(Axis.YP.rotationDegrees(-yaw));
-            }
+            direction=state.getValue(InstrumentPanelBlock.FACING);
             super.rotate(level,pos,state,ms);
         }
         @Override public boolean shouldRender(LevelAccessor level,BlockPos pos,BlockState state) { return true; }

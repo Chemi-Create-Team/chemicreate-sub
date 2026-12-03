@@ -27,9 +27,9 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.*;
 
 /**
- * A control panel: a plate on a wall or a slanted desk console on a cabinet, FACING its viewer. Panels side by side with the same facing and
- * attachment join into one board (LEFT and RIGHT are the viewer's sides). The front face is one flat 16 x 16 pixel plane, x from the viewer's
- * left, y from the bottom; on the floor model that plane is tilted back by TILT degrees about its front edge, so y runs up the slope.
+ * A control panel: a brass plate on a wall or an upright floor cabinet, FACING its viewer. Panels side by side with the same facing and
+ * attachment join into one board (LEFT and RIGHT are the viewer's sides). The front face is one flat, vertical 16 x 16 pixel plane,
+ * x from the viewer's left, y from the bottom, set back from the block's front edge by 16 - depth pixels; both attachments share it.
  */
 public class InstrumentPanelBlock extends Block implements IBE<InstrumentPanelBlockEntity> {
     public enum Attach implements StringRepresentable { FLOOR,WALL;@Override public String getSerializedName() { return name().toLowerCase(java.util.Locale.ROOT); } }
@@ -42,25 +42,20 @@ public class InstrumentPanelBlock extends Block implements IBE<InstrumentPanelBl
     public static final DirectionProperty FACING=BlockStateProperties.HORIZONTAL_FACING;
     public static final EnumProperty<Attach> ATTACH=EnumProperty.create("attach",Attach.class);
     public static final BooleanProperty LEFT=BooleanProperty.create("left"),RIGHT=BooleanProperty.create("right");
-    /** Depth of the wall plate and the height of the desk's front edge, in pixels. */
-    public static final int PLATE=4,DESK=9;
-    /** The floor face's tilt from the horizontal, in degrees; the generator's model leans its face plane by the same angle. */
-    public static final float TILT=22.5f;
-    public static final double SIN=Math.sin(Math.toRadians(TILT)),COS=Math.cos(Math.toRadians(TILT));
+    /** Depth of the wall plate and of the floor cabinet, in pixels; the generator's models use the same values. */
+    public static final int PLATE=4,CABINET=12;
     private static final java.util.Map<Attach,EnumMap<Direction,VoxelShape>> SHAPES=new EnumMap<>(Attach.class);
     static {
         for (var attach:Attach.values()) {
             var shapes=new EnumMap<Direction,VoxelShape>(Direction.class);
             for (var facing:Direction.Plane.HORIZONTAL) {
                 // Modelled facing north: the back is the south side.
-                var shape=attach==Attach.WALL ? turn(0,0,16-PLATE,16,16,16,facing) : turn(0,0,14,16,16,16,facing);
-                // ponytail: the cabinet is 2 px steps whose tops meet the face plane at the step's back, so a ray at the plane lands within 1 px of it.
-                if (attach==Attach.FLOOR) for (int z=0;z<14;z+=2) shape=Shapes.or(shape,turn(0,0,z,16,DESK+(z+2)*SIN/COS,z+2,facing));
-                shapes.put(facing,shape.optimize());
+                shapes.put(facing,turn(0,0,16-depth(attach),16,16,16,facing));
             }
             SHAPES.put(attach,shapes);
         }
     }
+    private static int depth(Attach attach) { return attach==Attach.WALL ? PLATE : CABINET; }
     private static VoxelShape turn(double x1,double y1,double z1,double x2,double y2,double z2,Direction facing) {
         for (int i=(facing.get2DDataValue()+2)%4;i>0;i--) { double a=16-z2,b=x1,c=16-z1,d=x2;x1=a;z1=b;x2=c;z2=d; }
         return Block.box(x1,y1,z1,x2,y2,z2);
@@ -88,22 +83,23 @@ public class InstrumentPanelBlock extends Block implements IBE<InstrumentPanelBl
 
     /** The viewer's right-hand direction. */
     public static Direction right(BlockState state) { return state.getValue(FACING).getCounterClockWise(); }
-    /** Front-face pixels (x from the viewer's left, y up) of a point given relative to the block's corner; on the floor model a point off the plane is projected onto it. */
+    /** Front-face pixels (x from the viewer's left, y up) of a point given relative to the block's corner. */
     public static float[] face(BlockState state,Vec3 local) {
-        var facing=state.getValue(FACING);var right=right(state);
+        var right=right(state);
         double dx=local.x-.5,dz=local.z-.5;
-        float u=(float)(8+16*(dx*right.getStepX()+dz*right.getStepZ())),depth=(float)(8+16*(dx*facing.getStepX()+dz*facing.getStepZ())),y=(float)(local.y*16);
-        return new float[]{u,(float)Math.clamp(state.getValue(ATTACH)==Attach.WALL ? y : (16-depth)*COS+(y-DESK)*SIN,0,16)};
+        return new float[]{(float)(8+16*(dx*right.getStepX()+dz*right.getStepZ())),(float)Math.clamp(local.y*16,0,16)};
     }
-    /** The block-local point of a front-face pixel, on the wall plate or the tilted desk plane. */
+    /** The block-local point of a front-face pixel on the face plane. */
     public static Vec3 local(BlockState state,float u,float v) {
         var facing=state.getValue(FACING);var right=right(state);
-        double side=(u-8)/16,depth,y;
-        if (state.getValue(ATTACH)==Attach.WALL) { depth=(PLATE-8)/16.0;y=v/16; } else { depth=(8-v*COS)/16;y=(DESK+v*SIN)/16; }
-        return new Vec3(.5+right.getStepX()*side+facing.getStepX()*depth,y,.5+right.getStepZ()*side+facing.getStepZ()*depth);
+        double side=(u-8)/16,depth=(depth(state.getValue(ATTACH))-8)/16.0;
+        return new Vec3(.5+right.getStepX()*side+facing.getStepX()*depth,v/16.0,.5+right.getStepZ()*side+facing.getStepZ()*depth);
     }
     /** The control under a block-local hit point, or null. */
     public static Zone zone(BlockState state,Vec3 local) {
+        var facing=state.getValue(FACING);
+        // Only the face plane and what stands on it count, not the cabinet's top or sides.
+        if (8-16*((local.x-.5)*facing.getStepX()+(local.z-.5)*facing.getStepZ())>16-depth(state.getValue(ATTACH))+.01) return null;
         var p=face(state,local);
         for (var zone:Zone.values()) if (Math.hypot(p[0]-zone.x,p[1]-zone.y)<=zone.radius) return zone;
         return null;

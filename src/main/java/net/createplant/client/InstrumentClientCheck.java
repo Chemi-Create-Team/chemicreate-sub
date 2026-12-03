@@ -1,5 +1,6 @@
 package net.createplant.client;
 
+import com.simibubi.create.AllBlocks;
 import net.createplant.block.InstrumentPanelBlock;
 import net.createplant.block.entity.InstrumentPanelBlockEntity;
 import net.createplant.block.entity.SmartControlPipeBlockEntity;
@@ -11,6 +12,9 @@ import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.FaceAttachedHorizontalDirectionalBlock;
+import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 
@@ -33,9 +37,11 @@ public final class InstrumentClientCheck {
         Shot.look("valve_x_front", 5, 1.7, -1.5, 3.5, .8, .5, false), Shot.look("valve_x_axis", -1.2, 1.4, .5, 3, .8, .5, false),
         Shot.look("valve_z_close", 5.2, 1.7, 2.3, 3.5, .8, 4.5, false), Shot.look("valve_y_close", 5.2, 1.7, 6.3, 3.5, .8, 8.5, false),
         Shot.look("valve_x_low", 3.5, 1.1, -1.4, 3.5, .8, .5, false),
-        new Shot("panels_front", 13.5, 2.3, 0.6, 0, 35, true), new Shot("panel_dial", 13.5, 1.6, 2.2, 0, 52, true),
-        new Shot("panels_side", 9.8, 1.4, 4.5, -90, 12, true), new Shot("panels_row", 16, 2.8, 0.4, 20, 35, true),
-        new Shot("wall_panel", 17.5, 1.9, 1.6, 0, 12, true), Shot.look("panel_value_box", 13.5, 1.9, 2.8, 13.5, .8, 4.58, true),
+        Shot.look("valve_compare", -6.5, 1.4, -4.8, -6.8, .9, -2.6, false), Shot.look("valve_compare_top", -6.5, 2.6, -4.3, -6.8, 1, -2.6, false),
+        new Shot("panels_front", 13.5, 1.7, -1.6, 0, 6, true), Shot.look("panel_dial", 13.5, 1.5, 1.4, 13.5, 1, 4.2, true),
+        new Shot("panels_side", 9.8, 1.4, 4.5, -90, 12, true), new Shot("panels_row", 16, 2.4, 0.4, 20, 25, true),
+        Shot.look("wall_panel", 17.5, 1.55, 2.7, 17.5, 1.5, 4.5, true), Shot.look("wall_panel_side", 19.4, 1.5, 4.55, 17.5, 1.5, 4.88, true),
+        Shot.look("wall_panel_oblique", 19.4, 1.9, 2.8, 17.6, 1.5, 4.8, true), Shot.look("panel_value_box", 13.5, 1.5, 1.8, 13.5, 1.5, 4.25, true),
         Shot.look("valve_value_box", 3.5, 2.2, -.9, 3.5, 1, .5, false)
     };
 
@@ -112,7 +118,14 @@ public final class InstrumentClientCheck {
             panel(level, origin.offset(12, 0, 4), InstrumentPanelBlock.Attach.FLOOR, "LEVEL", 35, 62, 80, "STABLE");
             panel(level, origin.offset(13, 0, 4), InstrumentPanelBlock.Attach.FLOOR, "TEMP", 600, 410, 45, "ADJUSTING");
             panel(level, origin.offset(14, 0, 4), InstrumentPanelBlock.Attach.FLOOR, "PRESS", 100, 22, 0, "ALARM");
-            for (int x = 16; x <= 18; x++) for (int y = 0; y <= 2; y++) level.setBlock(origin.offset(x, y, 5), Blocks.STONE_BRICKS.defaultBlockState(), Block.UPDATE_ALL);
+            for (int x = 15; x <= 19; x++) for (int y = 0; y <= 3; y++) level.setBlock(origin.offset(x, y, 5), Blocks.STONE_BRICKS.defaultBlockState(), Block.UPDATE_ALL);
+            // Comparison: Create's fluid pipe, the valve and Create's smart fluid pipe in one line.
+            level.setBlockAndUpdate(origin.offset(-8, 0, -3), AllBlocks.FLUID_PIPE.get().defaultBlockState());
+            var compared = origin.offset(-7, 0, -3);
+            level.setBlockAndUpdate(compared, CEHeating.SMART_PIPE.get().defaultBlockState().setValue(BlockStateProperties.AXIS, Direction.Axis.X));
+            if (level.getBlockEntity(compared) instanceof SmartControlPipeBlockEntity valve) valve.setSetting(50);
+            level.setBlockAndUpdate(origin.offset(-6, 0, -3), AllBlocks.SMART_FLUID_PIPE.get().defaultBlockState()
+                .setValue(FaceAttachedHorizontalDirectionalBlock.FACE, AttachFace.FLOOR).setValue(HorizontalDirectionalBlock.FACING, Direction.EAST));
             panel(level, origin.offset(17, 1, 4), InstrumentPanelBlock.Attach.WALL, "RATIO", 70, 30, 100, "STABLE");
             prepared = true;
         } catch (RuntimeException exception) {

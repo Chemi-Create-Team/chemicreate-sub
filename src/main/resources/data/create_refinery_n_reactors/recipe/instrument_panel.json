@@ -2,22 +2,25 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": [
-    "SSS",
-    "GTL",
-    "SRS"
+    "BBB",
+    "GMT",
+    "IR "
   ],
   "key": {
-    "S": {
-      "item": "create:iron_sheet"
+    "B": {
+      "item": "create:brass_sheet"
     },
     "G": {
       "item": "minecraft:glass_pane"
     },
+    "M": {
+      "item": "create:precision_mechanism"
+    },
     "T": {
       "item": "create:electron_tube"
     },
-    "L": {
-      "item": "create:analog_lever"
+    "I": {
+      "item": "create:brass_ingot"
     },
     "R": {
       "item": "minecraft:redstone"

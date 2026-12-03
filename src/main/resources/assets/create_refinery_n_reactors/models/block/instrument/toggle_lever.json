@@ -20,54 +20,54 @@
         "east": {
           "texture": "#parts",
           "uv": [
+            1,
             5,
-            5,
-            7,
+            3,
             7
           ]
         },
         "west": {
           "texture": "#parts",
           "uv": [
+            1,
             5,
-            5,
-            7,
+            3,
             7
           ]
         },
         "up": {
           "texture": "#parts",
           "uv": [
+            1,
             5,
-            5,
-            7,
+            3,
             7
           ]
         },
         "down": {
           "texture": "#parts",
           "uv": [
+            1,
             5,
-            5,
-            7,
+            3,
             7
           ]
         },
         "south": {
           "texture": "#parts",
           "uv": [
+            1,
             5,
-            5,
-            7,
+            3,
             7
           ]
         },
         "north": {
           "texture": "#parts",
           "uv": [
+            1,
             5,
-            5,
-            7,
+            3,
             7
           ]
         }
