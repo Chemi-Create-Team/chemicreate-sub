@@ -104,32 +104,34 @@ def canvas():
 
 
 
-# Valve palettes, each (highlight, light, mid, base, dark, deep). Brass is Create's brass_block ramp: cream-yellow highlights, reddish-brown shadows.
-BRASS_RAMP = ((255, 235, 140), (247, 203, 108), (228, 183, 99), (206, 160, 90), (158, 105, 71), (114, 71, 49))
-CAST = ((222, 228, 235), (196, 203, 211), (178, 186, 195), (160, 168, 178), (124, 131, 141), (96, 102, 111))
-SAGE = ((200, 208, 190), (176, 185, 167), (158, 167, 150), (140, 149, 133), (108, 116, 103), (84, 90, 80))
+# Valve palettes laid out like Create's smart chute brass (chute_smart / chute_smart_top), the same on every edge so no side looks different:
+# (corner, border, highlight, highlight2, inner ring, fill, thin). Brass is exactly the chute's colours; stainless and sage-grey follow the same layout.
+BRASS_RAMP = ((114, 71, 49), (158, 105, 71), (255, 235, 140), (251, 220, 125), (206, 160, 90), (228, 183, 99), (238, 193, 104))
+CAST = ((96, 102, 111), (124, 131, 141), (222, 228, 235), (212, 219, 226), (160, 168, 178), (186, 194, 203), (196, 203, 211))
+SAGE = ((84, 90, 80), (108, 116, 103), (200, 208, 190), (190, 198, 180), (140, 149, 133), (166, 175, 157), (176, 185, 167))
 PALETTES = {'cast': CAST, 'sage': SAGE, 'brass': BRASS_RAMP}
 ATLAS_SIZE = 128  # texels; uv units are sixteenths of it, so 8 texels a uv unit and a face of w px takes w texels (16x, like every block texture)
 
 
+def ring_colour(tones, depth, u, v):
+    """The colour `depth` px in from a face's outline: the dark border, the bright highlight ring, the darker inner ring, then the fill."""
+    corner, border, high, high2, inner, fill, thin = tones
+    return border if depth == 0 else (high, high2)[(u + v) % 2] if depth == 1 else inner if depth == 2 else fill
+
+
 def bevel(tones, face, w, h):
-    """A face lit like Create's metal: no speckle, a gentle top-to-bottom gradient on the sides with a highlight along the top edge and a shadow along the
-    bottom; tops lit, with highlights on their north and west edges and shadows on the south and east; bottoms in the base tone with dark edges."""
-    hi, lt, mid, base, dk, deep = tones
-    grid = [[base] * w for _ in range(h)]
+    """A face framed like Create's brass: a dark border with darker corners, a bright ring inside it, a darker ring, then the fill; symmetric, so the part
+    looks the same from every side. Faces 1 or 2 px across are one thin tone."""
+    corner, *_, thin = tones
+    if min(w, h) <= 2:
+        return [[thin] * w for _ in range(h)]
+    grid = []
     for v in range(h):
+        row = []
         for u in range(w):
-            if face == 'up':
-                colour = lt if v < h / 2 else mid
-                if h >= 3 and w >= 3:
-                    colour = hi if u == 0 or v == 0 else dk if u == w - 1 or v == h - 1 else colour
-            elif face == 'down':
-                colour = dk if h >= 3 and w >= 3 and (u in (0, w - 1) or v in (0, h - 1)) else base
-            else:
-                colour = mid if v < h / 2 else base
-                if h >= 2:
-                    colour = hi if v == 0 else dk if v == h - 1 else colour
-            grid[v][u] = colour
+            depth = min(u, v, w - 1 - u, h - 1 - v)
+            row.append(corner if depth == 0 and (u in (0, w - 1)) and (v in (0, h - 1)) else ring_colour(tones, depth, u, v))
+        grid.append(row)
     return grid
 
 
@@ -238,37 +240,26 @@ def part(atlas, start, end, material, name, paint=None):
     return {'from': list(start), 'to': list(end), 'name': name, 'faces': faces}
 
 
-def dish(atlas, half, chamfer, lo, hi, name, side_tone):
+def dish(atlas, half, chamfer, lo, hi, name):
     """An octagonal brass dish about the block centre, `half` px to each flat side with the corners cut by `chamfer`, standing lo..hi, as three boxes that do not
-    overlap. Their tops are painted by position, so the octagon's outline (highlight to the north-west, shadow to the south-east) runs unbroken across them."""
+    overlap. Their tops and bottoms are painted by position in the chute's ring layout, so the octagon's border and highlight ring run unbroken across them and
+    match on every side; the 1 px rims are the bright thin tone."""
     inner = half - chamfer
 
     def inside(x, z):
         dx, dz = abs(x - 8), abs(z - 8)
         return dx < half and dz < half and dx + dz < 2 * half - chamfer
 
-    def top(x0, z0, down):
-        def painter(w, h):
-            rows = []
-            for v in range(h):
-                row = []
-                for u in range(w):
-                    x, z = x0 + u + .5, (z0 + h - v - .5) if down else (z0 + v + .5)
-                    if down:
-                        row.append(BRASS_RAMP[4] if not all(inside(x + a, z + b) for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))) else BRASS_RAMP[3])
-                    elif not inside(x - 1, z) or not inside(x, z - 1):
-                        row.append(BRASS_RAMP[0])
-                    elif not inside(x + 1, z) or not inside(x, z + 1):
-                        row.append(BRASS_RAMP[5] if half > 6 else BRASS_RAMP[4])
-                    else:
-                        row.append(BRASS_RAMP[0] if half <= 3 else BRASS_RAMP[1] if (x - 8) + (z - 8) < 0 else BRASS_RAMP[2])
-                rows.append(row)
-            return rows
-        return painter
+    def depth(x, z):
+        for k in range(3):
+            if not all(inside(x + a * (k + 1), z + b * (k + 1)) for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+                return k
+        return 3
 
-    # The 1 px rims: the flange catches the light, the upper half sits in it, the lower half turns into the shadow underneath.
-    rim = BRASS_RAMP[1] if side_tone == 'flange' else BRASS_RAMP[2] if side_tone == 'upper' else BRASS_RAMP[4]
-    side = lambda w, h: [[BRASS_RAMP[0] if h >= 2 and v == 0 else rim for u in range(w)] for v in range(h)]
+    def top(x0, z0, down):
+        return lambda w, h: [[ring_colour(BRASS_RAMP, depth(x0 + u + .5, (z0 + h - v - .5) if down else (z0 + v + .5)), u, v) for u in range(w)] for v in range(h)]
+
+    side = lambda w, h: [[BRASS_RAMP[6]] * w for _ in range(h)]
     parts = []
     for index, (x0, x1, z0, z1) in enumerate(((-half, half, -inner, inner), (-inner, inner, inner, half), (-inner, inner, -half, -inner))):
         start, end = (8 + x0, lo, 8 + z0), (8 + x1, hi, 8 + z1)
@@ -294,9 +285,8 @@ def pattern(rows, colours):
 
 def stem_elements(atlas):
     """Authored at opening 0 (fully down, the spring-closed position) in the pipe-along-X frame; the renderer lifts it by STEM_TRAVEL (2 px) as the diaphragm rises.
-    A 2 px polished stem (lit and shaded half) from inside the bonnet into the dishes, so it never shows an end, the brass connector and its pointer."""
-    rod = pattern(['hd'], {'h': CAST[0], 'd': CAST[4]})
-    return [part(atlas, (7, 12, 7), (9, 23, 9), 'cast', 'Stem', {face: rod for face in SIDES}), part(atlas, (6.6, 16.5, 6.6), (9.4, 17.25, 9.4), 'brass', 'Connector'),
+    A 2 px stem from inside the bonnet into the dishes, so it never shows an end, the brass connector and its pointer."""
+    return [part(atlas, (7, 12, 7), (9, 23, 9), 'cast', 'Stem'), part(atlas, (6.6, 16.5, 6.6), (9.4, 17.25, 9.4), 'brass', 'Connector'),
             part(atlas, (9.4, 16.7, 6.3), (10.6, 17.05, 6.6), 'brass', 'Pointer')]
 
 
@@ -312,18 +302,17 @@ def valve_elements(atlas):
     body = [part(atlas, (4.5, 3.5, 3), (11.5, 12.5, 13), 'cast', 'Body'), part(atlas, (5.5, 2.5, 4), (10.5, 3.5, 12), 'cast', 'BodyBottom'),
             part(atlas, (3, 2.5, 2.5), (4.5, 13.5, 13.5), 'cast', 'FlangeLeft'), part(atlas, (11.5, 2.5, 2.5), (13, 13.5, 13.5), 'cast', 'FlangeRight'),
             part(atlas, (5, 12.5, 5), (11, 13.5, 11), 'cast', 'Bonnet'), part(atlas, (6, 13.5, 6), (10, 14, 10), 'cast', 'BonnetNeck')]
-    scale = pattern(['kb', 'ml', 'kb', 'ml'], {'k': INK, 'b': BRASS_RAMP[1], 'm': BRASS_RAMP[4], 'l': BRASS_RAMP[2]})
+    scale = pattern(['kb', 'ml', 'kb', 'ml'], {'k': INK, 'b': BRASS_RAMP[3], 'm': BRASS_RAMP[1], 'l': BRASS_RAMP[5]})
     yoke = [part(atlas, (4.5, 14, 6.5), (11.5, 15, 9.5), 'sage', 'YokeBottom'), part(atlas, (4.5, 21, 6.5), (11.5, 22, 9.5), 'sage', 'YokeTop'),
             part(atlas, (4.5, 15, 7), (6, 21, 9), 'sage', 'YokeLeft'), part(atlas, (10, 15, 7), (11.5, 21, 9), 'sage', 'YokeRight'),
             part(atlas, (6.6, 15, 6.6), (9.4, 15.25, 9.4), 'cast', 'PackingNut'), part(atlas, (10, 16, 6.6), (11.5, 20, 7), 'brass', 'Scale', {'north': scale})]
     # A disc: the lower and upper halves step out to the flange, which stands 1 px proud with eight bolt heads on top.
-    actuator = (dish(atlas, 5, 2, 22, 23, 'LowerDishInner', 'lower') + dish(atlas, 7, 2.5, 23, 24, 'LowerDishOuter', 'lower')
-                + dish(atlas, 8, 2.5, 24, 25, 'DishFlange', 'flange') + dish(atlas, 7, 2.5, 25, 26, 'UpperDishOuter', 'upper')
-                + dish(atlas, 5, 2, 26, 27, 'UpperDishInner', 'upper') + dish(atlas, 3, 1, 27, 27.5, 'DomeCap', 'upper'))
+    actuator = (dish(atlas, 5, 2, 22, 23, 'LowerDishInner') + dish(atlas, 7, 2.5, 23, 24, 'LowerDishOuter') + dish(atlas, 8, 2.5, 24, 25, 'DishFlange')
+                + dish(atlas, 7, 2.5, 25, 26, 'UpperDishOuter') + dish(atlas, 5, 2, 26, 27, 'UpperDishInner') + dish(atlas, 3, 1, 27, 27.5, 'DomeCap'))
     bolts = [(0, s * 7.5) for s in (-1, 1)] + [(s * 7.5, 0) for s in (-1, 1)] + [(a * 6.25, b * 6.25) for a in (-1, 1) for b in (-1, 1)]
     actuator += [part(atlas, (7.5 + x, 25, 7.5 + z), (8.5 + x, 25.5, 8.5 + z), 'brass', f'Bolt{i}') for i, (x, z) in enumerate(bolts)]
-    plate = pattern(['ffff', 'fssf', 'fkkf', 'fssf', 'fkkf', 'ffff'], {'f': SAGE[4], 's': (232, 236, 240), 'k': CAST[4]})
-    gauge = pattern(['bwb', 'wkw', 'bwb'], {'b': BRASS_RAMP[2], 'w': (236, 236, 228), 'k': INK})
+    plate = pattern(['ffff', 'fssf', 'fkkf', 'fssf', 'fkkf', 'ffff'], {'f': SAGE[1], 's': (232, 236, 240), 'k': CAST[1]})
+    gauge = pattern(['bwb', 'wkw', 'bwb'], {'b': BRASS_RAMP[5], 'w': (236, 236, 228), 'k': INK})
     positioner = [part(atlas, (1, 15, 5.5), (4.5, 21, 9.5), 'sage', 'Positioner', {'north': plate, 'south': plate})]
     positioner += [part(atlas, (0, y, 6), (1, y + 3, 9), 'brass', f'Gauge{i}', {'west': gauge}) for i, y in enumerate((15, 18))]
     lines = line(atlas, [(2.5, 21, 7.5), (2.5, 23, 7.5)], 'Line')
