@@ -318,7 +318,7 @@ def valve_elements(atlas):
 def shape_elements():
     """Selection and collision boxes in the same frame: the main parts, without bolts, lines, gauges and the scale."""
     return [box(part['from'], part['to'], '#parts', None, ALL) for part in valve_elements(Atlas())[1]
-            if math.prod(b - a for a, b in zip(part['from'], part['to'])) >= 4 and not part['name'].startswith(('Line', 'Gauge'))] + [box((0, 22, 0), (16, 27.5, 16), '#parts')]
+            if math.prod(b - a for a, b in zip(part['from'], part['to'])) >= 4 and not part['name'].startswith(('Line', 'Gauge'))] + [box((0, 22, 0), (16, 26, 16), '#parts')]
 
 
 # The diaphragm case alone is a lathed OBJ mesh, an octagon in plan; the rest of the valve stays boxes in the atlas.
@@ -327,8 +327,8 @@ DISH_TEXTURE = NS + 'block/instrument/valve_dish'
 
 # chute_smart's gold top band, light to dark (no red, no brown border).
 CHUTE_GOLD = ((255, 235, 140), (251, 220, 125), (247, 203, 108), (238, 193, 104), (228, 183, 99), (215, 170, 94), (206, 160, 90), (191, 142, 85))
-# Gold tone of the case's four bands, bottom to top: darker underneath, the flange sides, the lit top slope, the brightest flat crown.
-DISH_TONES = (5, 3, 1, 0)
+# Gold tone of the case's five bands, bottom to top: the dark flat underside, its slope, the flange sides, the lit top slope, the brightest flat crown.
+DISH_TONES = (6, 5, 3, 1, 0)
 
 
 def dish_texture():
@@ -352,6 +352,8 @@ def dish_obj(rotate):
         normal = [sum((p[(i + 1) % 3] - q[(i + 1) % 3]) * (p[(i + 2) % 3] + q[(i + 2) % 3]) for p, q in zip(points, points[1:] + points[:1])) for i in range(3)]
         if sum(a * b for a, b in zip(normal, outward)) < 0:
             points, uvs = points[::-1], uvs[::-1]
+        while len({tuple(round(c, 5) for c in q) for q in points[:3]}) < 3:  # a fan quad has two corners at its centre: keep them last, so the normal comes from three distinct corners
+            points, uvs = points[1:] + points[:1], uvs[1:] + uvs[:1]
         for point, (u, v) in zip(points, uvs):
             turned = [c + 8 for c in rotate(*(c - 8 for c in point))]
             rows.extend(['v ' + ' '.join(f'{c / 16:.5f}' for c in turned), f'vt {u:.5f} {1 - v:.5f}'])
@@ -369,10 +371,10 @@ def dish_obj(rotate):
                 quad(corners, [(i / sides, v0), ((i + 1) / sides, v0), ((i + 1) / sides, v1), (i / sides, v1)],
                      ((y1 - y0) * math.cos(tm), r0 - r1, (y1 - y0) * math.sin(tm)))
 
-    lathe(8, 8, [(0, 22), (8, 24), (8, 25), (2.5, 27.5), (0, 27.5)], 8)  # 8 sloped faces underneath, the 8 flange sides, 8 sloped faces on top, a flat octagon crown
+    lathe(8, 8, [(0, 22), (3.5, 22), (8, 23.5), (8, 24.5), (3.5, 26), (0, 26)], 8)  # flat octagon underneath, 8 sloped faces, the 8 flange sides, 8 sloped faces, flat octagon crown
     for k in range(8):  # one bolt in each corner of the flange, where its rim is widest
         t = math.tau * (k + .5) / 8
-        lathe(8 + 7.6 * math.cos(t), 8 + 7.6 * math.sin(t), [(0, 25), (.3, 25), (.3, 25.5), (0, 25.5)], 6)
+        lathe(8 + 7.6 * math.cos(t), 8 + 7.6 * math.sin(t), [(0, 24.5), (.3, 24.5), (.3, 25), (0, 25)], 6)
     return '\n'.join(rows) + '\n'
 
 

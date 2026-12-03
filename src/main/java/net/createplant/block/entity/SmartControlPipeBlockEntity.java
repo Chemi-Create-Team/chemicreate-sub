@@ -40,7 +40,7 @@ public class SmartControlPipeBlockEntity extends FlowRegulatorBlockEntity implem
     @Override public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
         super.addBehaviours(behaviours);behaviours.remove(maximum);
         maximum=new ScrollValueBehaviour(Component.translatable(ControlText.KEY+"valve.setting"),this,new ValueBoxTransform.Sided() {
-            @Override protected Vec3 getSouthLocation() { return new Vec3(.5,.5,27.5/16d); }
+            @Override protected Vec3 getSouthLocation() { return new Vec3(.5,.5,26/16d); }
             @Override protected boolean isSideActive(BlockState state,Direction side) { return side==plate(state); }
         }) {
             @Override public boolean isActive() { return link()!=Link.REMOTE; }
