@@ -106,12 +106,11 @@ def canvas():
 
 # Valve palettes laid out like Create's smart chute brass (chute_smart / chute_smart_top), the same on every edge so no side looks different:
 # (corner, border, highlight, highlight2, inner ring, fill, thin). Brass takes only the chute's lighter colours (its dark browns read too heavy at this size);
-# stainless and sage-grey follow the same layout, and the stem is a step darker than the stainless.
+# stainless and sage-grey follow the same layout.
 BRASS_RAMP = ((191, 142, 85), (206, 160, 90), (255, 235, 140), (251, 220, 125), (228, 183, 99), (238, 193, 104), (247, 203, 108))
 CAST = ((96, 102, 111), (124, 131, 141), (222, 228, 235), (212, 219, 226), (160, 168, 178), (186, 194, 203), (196, 203, 211))
 SAGE = ((84, 90, 80), (108, 116, 103), (200, 208, 190), (190, 198, 180), (140, 149, 133), (166, 175, 157), (176, 185, 167))
-STEM = ((116, 123, 133), (130, 137, 147), (186, 194, 203), (172, 180, 190), (146, 153, 163), (158, 166, 176), (160, 168, 178))
-PALETTES = {'cast': CAST, 'sage': SAGE, 'brass': BRASS_RAMP, 'stem': STEM}
+PALETTES = {'cast': CAST, 'sage': SAGE, 'brass': BRASS_RAMP}
 # chute_smart's brass from light to dark, and the tone indices of its lit top edge row and its shaded bottom row.
 CHUTE = ((255, 235, 140), (251, 220, 125), (247, 203, 108), (238, 193, 104), (228, 183, 99), (215, 170, 94), (206, 160, 90), (191, 142, 85), (175, 121, 79),
          (158, 105, 71), (114, 71, 49))
@@ -297,8 +296,12 @@ def pattern(rows, colours):
 
 def stem_elements(atlas):
     """Authored at opening 0 (fully down, the spring-closed position) in the pipe-along-X frame; the renderer lifts it by STEM_TRAVEL (2 px) as the diaphragm rises.
-    A 2 px stem from inside the bonnet into the dishes, so it never shows an end, the brass connector and its pointer."""
-    return [part(atlas, (7, 12, 7), (9, 23, 9), 'stem', 'Stem'), part(atlas, (6.6, 16.5, 6.6), (9.4, 17.25, 9.4), 'brass', 'Connector'),
+    A 2 px stem in darkened stainless from inside the bonnet into the dishes, so it never shows an end, the brass connector and its pointer."""
+    # The stem is the stainless pipe's own tube strip (its middle columns, pixel for pixel along the pipe) darkened to 80 %.
+    sprite = Image.open(ASSETS / 'textures/block/transport/stainless_steel_pipes.png').convert('RGB')
+    dark = lambda x, y: tuple(round(c * .8) for c in sprite.getpixel((x, y)))
+    rod = lambda w, h: [[dark(3 + u % 2, v % 16) for u in range(w)] for v in range(h)]
+    return [part(atlas, (7, 12, 7), (9, 23, 9), 'cast', 'Stem', {face: rod for face in ALL}), part(atlas, (6.6, 16.5, 6.6), (9.4, 17.25, 9.4), 'brass', 'Connector'),
             part(atlas, (9.4, 16.7, 6.3), (10.6, 17.05, 6.6), 'brass', 'Pointer')]
 
 
