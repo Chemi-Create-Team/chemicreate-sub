@@ -122,7 +122,7 @@ public class ThermalFluidTank extends SmartFluidTank {
     }
 
     public int capacityFor(FluidStack result) {
-        return !storedGas(result) ? capacity : (int)Math.clamp(gasCapacity(result)-sharedGas(),0,Integer.MAX_VALUE);
+        return !storedGas(result) ? capacity : (int)Math.clamp(gasCapacity(result)-sharedGas(result),0,Integer.MAX_VALUE);
     }
 
     /** The stored fluid at the temperature and pressure it has once {@code amount} of the resource has joined it. */
@@ -171,13 +171,14 @@ public class ThermalFluidTank extends SmartFluidTank {
         return combined;
     }
     /** Gas held elsewhere in the same volume, such as a working vessel's process buffers. */
-    protected long sharedGas() { return 0; }
+    protected long sharedGas(FluidStack stack) { return 0; }
     /** Storage tanks mix gases; a machine's own buffers keep one gas each. */
     protected boolean mixesGases() { return false; }
     /** Different gases share the tank as one mixture that keeps each component's volume. */
     private int fillGasMixture(FluidStack resource,FluidAction action) {
         if (!isFluidValid(resource) || !net.createplant.mixture.MixtureHelper.isMixableGas(resource)) return 0;
-        long room=gasCapacity(fluid.isEmpty() ? resource : fluid)-getFluidAmount()-sharedGas();
+        var sample=fluid.isEmpty() ? resource : fluid;
+        long room=gasCapacity(sample)-getFluidAmount()-sharedGas(sample);
         int accepted=(int)Math.max(0,Math.min(resource.getAmount(),Math.min(Integer.MAX_VALUE,room)));
         if (accepted==0) return 0;
         FluidStack merged;

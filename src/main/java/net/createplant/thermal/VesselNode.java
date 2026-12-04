@@ -31,6 +31,9 @@ public final class VesselNode implements IThermalNode, IPressureFluidNode, IProc
     public static final double WALL_CONDUCTANCE=25;
     /** The temperature the enthalpy of {@link #getMixture()} is counted from. */
     public static final double REFERENCE_KELVIN=298.15;
+    /** What a lidded vessel or stirred tank holds: only a pressure, no temperature range, and no fluid it refuses. */
+    public static final double VESSEL_RATING_PA=20e5;
+    private static final Rating VESSEL_RATING=new Rating(0,FluidState.MAX_K,VESSEL_RATING_PA);
     private final ThermalFluidTank tank;
     private final @Nullable Rating rating;
     private final @Nullable Level level;
@@ -158,7 +161,7 @@ public final class VesselNode implements IThermalNode, IPressureFluidNode, IProc
         }
         if(be instanceof LiddedVesselBlockEntity part) {
             var owner=part.getControllerBE();
-            return owner!=null && owner.getTank(0) instanceof ThermalFluidTank tank ? new VesselNode(tank,null,owner.getLevel(),owner.getBlockPos()) : null;
+            return owner!=null && owner.getTank(0) instanceof ThermalFluidTank tank ? new VesselNode(tank,VESSEL_RATING,owner.getLevel(),owner.getBlockPos()) : null;
         }
         return null;
     }

@@ -261,10 +261,19 @@ public class LiddedVesselBlockEntity extends ReactorMachineBlockEntity implement
         gasDraws = List.copyOf(draws);
         gasLayers = TankLayers.ordered(vapour);
     }
+    /** Process gas leaves a closed vessel at the vessel's pressure. */
+    @Override protected double gasOutletPascal() { return open() ? 0 : tankInventory.pressure(); }
     /** The gas in the process buffers and waiting to pass through, which shares the vessel's volume with its stored gas. */
     public long gasOutsideStorage() {
         var pass=GasPassThrough.of(this);
         return processGas()+(pass==null ? 0 : pass.gas().getAmount());
+    }
+    /** The same gas in moles, where a mB of steam is a kilogram of water and not a litre of gas. */
+    public double gasOutsideStorageMoles() {
+        double moles=0;
+        for (int i=0;i<PROCESS_TANKS;i++) { var stack=climateFluid(i);if (net.createplant.thermal.FluidState.gas(stack)) moles+=net.createplant.thermal.TankPressure.moles(stack); }
+        var pass=GasPassThrough.of(this);
+        return moles+(pass==null ? 0 : net.createplant.thermal.TankPressure.moles(pass.gas()));
     }
     /** The process gas fits in the vessel's volume beside the stored gas and the gas waiting to pass through. */
     @Override protected int processGasLimit() {
@@ -480,7 +489,11 @@ public class LiddedVesselBlockEntity extends ReactorMachineBlockEntity implement
                 var top=top();
                 ((ServerLevel)level).sendParticles(ParticleTypes.CLOUD,top.getX()+.5,top.getY()+1,top.getZ()+.5,Math.min(12,1+steam/20),.3,.2,.3,.04);
                 if(now%10==0)level.playSound(null,top,SoundEvents.FIRE_EXTINGUISH,SoundSource.BLOCKS,.3f,1.4f);
-            } else storeSteam(steam);
+            } else {
+                storeSteam(steam);
+                // The steam raises the pressure and with it the boiling point, so the next pass boils at the new one.
+                tankInventory.updatePressure();
+            }
         }
         if(result==net.createplant.thermal.TankHeating.CHANGED) {
             onFluidStackChanged(tankInventory.getFluid());changed();

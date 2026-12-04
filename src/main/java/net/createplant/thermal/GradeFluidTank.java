@@ -6,7 +6,6 @@ import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.IMultiBlockEntityContainer;
 import com.simibubi.create.content.fluids.tank.FluidTankBlockEntity;
 import net.createplant.api.fluid.ThermodynamicConstants;
-import net.createplant.chemistry.Moles;
 import net.minecraft.core.Direction;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
@@ -23,7 +22,7 @@ public class GradeFluidTank extends ThermalFluidTank {
     /** An open lidded vessel stands at the atmosphere and holds no pressure. */
     private boolean open(){return owner instanceof net.createplant.block.entity.LiddedVesselBlockEntity vessel && vessel.open();}
     @Override protected int storageRatio(){var grade=TankGrade.of(owner);return grade==null ? 16 : grade.gasRatio();}
-    private double ratingPascal(){if(open())return FluidState.ATMOSPHERIC_PA;var grade=TankGrade.of(owner);return grade==null ? 20e5 : grade.rating.maxPascal();}
+    private double ratingPascal(){if(open())return FluidState.ATMOSPHERIC_PA;var grade=TankGrade.of(owner);return grade==null ? VesselNode.VESSEL_RATING_PA : grade.rating.maxPascal();}
     private double volumeM3(){return volumeCapacity()*ThermodynamicConstants.CUBIC_METRES_PER_MILLIBUCKET;}
     /** The rated pressure's worth of gas at the content's temperature, never colder than ambient: a hotter gas takes fewer mB. */
     @Override protected long gasCapacity(FluidStack stack) {
@@ -32,7 +31,13 @@ public class GradeFluidTank extends ThermalFluidTank {
         return Math.max(0,(long)Math.floor(TankPressure.molesAt(ratingPascal(),kelvin,volumeM3())/TankPressure.molesPerMb(stack)));
     }
     @Override public int gasCapacity(){if(!pressureRated())return super.gasCapacity();return (int)Math.min(Integer.MAX_VALUE,gasCapacity(gasStored() ? fluid : FluidStack.EMPTY));}
-    @Override protected long sharedGas(){return owner instanceof net.createplant.block.entity.LiddedVesselBlockEntity vessel ? vessel.gasOutsideStorage() : 0;}
+    private net.createplant.block.entity.LiddedVesselBlockEntity vessel(){return owner instanceof net.createplant.block.entity.LiddedVesselBlockEntity vessel ? vessel : null;}
+    /** The gas beside the stored gas in the vessel's volume, in mB of the stack: a pressure-rated tank counts it in moles, so a mB of steam is not taken for a litre. */
+    @Override protected long sharedGas(FluidStack stack){
+        var vessel=vessel();
+        if(vessel==null)return 0;
+        return pressureRated() ? (long)Math.ceil(vessel.gasOutsideStorageMoles()/TankPressure.molesPerMb(stack)) : vessel.gasOutsideStorage();
+    }
     @Override protected boolean mixesGases(){return owner instanceof net.createplant.block.entity.LiddedVesselBlockEntity || TankGrade.of(owner)!=null;}
     @Override public boolean isFluidValid(FluidStack stack){var grade=TankGrade.of(owner);return super.isFluidValid(stack) && (grade==null || grade.storable(stack));}
     public boolean gasStored(){return storedGas(fluid);}
@@ -42,11 +47,19 @@ public class GradeFluidTank extends ThermalFluidTank {
         long full=gasCapacity(fluid);
         return full<=0 ? volumeCapacity() : (int)Math.min(volumeCapacity(),Math.round((double)volumeCapacity()*getFluidAmount()/full));
     }
-    /** What presses on the walls: stored gas by nRT/V, a liquid by its vapour pressure, at least the atmosphere. */
+    /**
+     * What presses on the walls: stored gas by nRT/V, a liquid by its vapour pressure, at least the atmosphere. In a closed vessel the gas
+     * outside the stored fluid (boiled steam) sits in the space above the liquid beside the air that was there, so the vessel holds the higher of that and the vapour pressure.
+     */
     public double pressure() {
-        if(fluid.isEmpty() || open())return FluidState.ATMOSPHERIC_PA;
-        if(gasStored())return TankPressure.gasPascal(TankPressure.moles(fluid)+Moles.gas(sharedGas()),kelvin(),volumeM3());
-        return Math.max(FluidState.ATMOSPHERIC_PA,saturation());
+        var vessel=vessel();
+        if(open() || fluid.isEmpty() && vessel==null)return FluidState.ATMOSPHERIC_PA;
+        double moles=vessel==null ? 0 : vessel.gasOutsideStorageMoles();
+        if(gasStored())return TankPressure.gasPascal(TankPressure.moles(fluid)+moles,kelvin(),volumeM3());
+        if(vessel==null)return Math.max(FluidState.ATMOSPHERIC_PA,saturation());
+        double headspace=Math.max(volumeM3()*.05,volumeM3()-getFluidAmount()*ThermodynamicConstants.CUBIC_METRES_PER_MILLIBUCKET);
+        double air=FluidState.ATMOSPHERIC_PA+(moles>0 ? TankPressure.gasPascal(moles,kelvin(),headspace) : 0);
+        return fluid.isEmpty() ? air : Math.max(air,saturation());
     }
     private double saturation() {
         double kelvin=kelvin();

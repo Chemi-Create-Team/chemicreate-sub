@@ -255,7 +255,9 @@ public class ReactorMachineBlockEntity extends KineticBlockEntity {
                 if (!live() || amount<=0 || tanks[bank].isEmpty()) return FluidStack.EMPTY;
                 var gas=processGasContent(bank);if (gas.isEmpty()) return FluidStack.EMPTY;
                 var out=MixtureHelper.portion(gas,Math.min(amount,gas.getAmount()));
+                double pascal=gasOutletPascal();
                 if (action.execute()) { tanks[bank]=MixtureHelper.remainder(gas,out.getAmount());changed(); }
+                if (pascal>0) net.createplant.thermal.FluidState.setPascal(out,pascal);
                 return out;
             }
             @Override public FluidStack drain(FluidStack stack,FluidAction action) { return MixtureTransfer.matches(processGasContent(bank),stack) ? drain(stack.getAmount(),action) : FluidStack.EMPTY; }
@@ -311,6 +313,8 @@ public class ReactorMachineBlockEntity extends KineticBlockEntity {
         }
         changed();
     }
+    /** The pressure the process gas leaves at; 0 keeps the pressure it carries. */
+    protected double gasOutletPascal() { return 0; }
     protected boolean processController() { return true; }
     public float rotationSpeed() { return getSpeed(); }
     public boolean hasProcessContents() { return Arrays.stream(tanks).anyMatch(stack->!stack.isEmpty()) || java.util.stream.IntStream.range(0,CHARGE_SLOTS).anyMatch(slot->!charge.getStackInSlot(slot).isEmpty()); }

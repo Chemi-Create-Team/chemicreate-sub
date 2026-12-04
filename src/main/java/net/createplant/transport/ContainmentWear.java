@@ -11,6 +11,7 @@ import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BehaviourType;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 import net.createplant.api.event.VesselBurstEvent;
+import net.createplant.block.entity.LiddedVesselBlockEntity;
 import net.createplant.registry.CETransport;
 import net.createplant.safety.ToxicGas;
 import net.createplant.thermal.FluidState;
@@ -27,6 +28,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
 
 /**
  * Wear from a fluid that a pipe, pump or tank is not rated for. The fluid is let in; the walls crack over a minute and then burst,
@@ -50,7 +52,7 @@ public final class ContainmentWear extends BlockEntityBehaviour {
                 CETransport.STAINLESS_PIPE_ENTITY.get(), CETransport.STAINLESS_ENCASED_PIPE_ENTITY.get(), CETransport.STAINLESS_GLASS_PIPE_ENTITY.get(),
                 AllBlockEntityTypes.MECHANICAL_PUMP.get(), CETransport.MATERIAL_PUMP_ENTITY.get(),
                 AllBlockEntityTypes.FLUID_TANK.get(), CETransport.CRYOGENIC_TANK_ENTITY.get(), CETransport.GAS_RECEIVER_ENTITY.get(),
-                CETransport.GAS_TANK_CONTAINER_ENTITY.get()))
+                CETransport.GAS_TANK_CONTAINER_ENTITY.get(), CETransport.LIDDED_VESSEL_ENTITY.get(), CETransport.STIRRED_TANK_ENTITY.get()))
             event.forType(type, owner -> event.attach(new ContainmentWear(owner)));
     }
 
@@ -61,7 +63,7 @@ public final class ContainmentWear extends BlockEntityBehaviour {
     @Override public void tick() {
         if (!(getWorld() instanceof ServerLevel level) || ++countdown < INTERVAL) return;
         countdown = 0;
-        if (blockEntity instanceof FluidTankBlockEntity tank && !tank.isController()) return;
+        if (blockEntity instanceof IMultiBlockEntityContainer part && !part.isController()) return;
         FluidStack fluid = FluidStack.EMPTY;
         String next = "";
         if (blockEntity instanceof FluidTankBlockEntity tank) {
@@ -74,6 +76,10 @@ public final class ContainmentWear extends BlockEntityBehaviour {
                 if (PressureNetwork.relieved(level, getPos(), node)) { if (next.equals("pressure")) next = ""; }
                 else if (next.isEmpty()) next = "pressure";
             }
+        } else if (blockEntity instanceof LiddedVesselBlockEntity vessel) {
+            fluid = vessel.getTankInventory().getFluid();
+            var node = VesselNode.of(vessel);
+            if (node != null && node.getPressurePa() > node.getMaxDesignPressurePa() && !PressureNetwork.relieved(level, getPos(), node)) next = "pressure";
         } else {
             var material = PipeMaterial.carrier(blockEntity.getBlockState());
             var transport = blockEntity.getBehaviour(FluidTransportBehaviour.TYPE);
@@ -109,11 +115,11 @@ public final class ContainmentWear extends BlockEntityBehaviour {
     private void burst(ServerLevel level, FluidStack fluid) {
         var cells = cells(level);
         FluidStack contents;
-        if (blockEntity instanceof FluidTankBlockEntity tank) {
-            contents = tank.getTankInventory().getFluid().copy();
-            var node = VesselNode.of(tank);
+        if (blockEntity instanceof IMultiBlockEntityContainer.Fluid vessel && vessel.getTank(0) instanceof FluidTank inventory) {
+            contents = inventory.getFluid().copy();
+            var node = VesselNode.of(blockEntity);
             if (node != null) NeoForge.EVENT_BUS.post(new VesselBurstEvent(level, getPos(), node.getMixture()));
-            tank.getTankInventory().setFluid(FluidStack.EMPTY);
+            inventory.setFluid(FluidStack.EMPTY);
         } else contents = fluid.copyWithAmount(Math.min(fluid.getAmount(), PIPE_LEAK));
         for (var cell : cells) {
             level.destroyBlockProgress(breaker(cell), cell, -1);
@@ -124,7 +130,7 @@ public final class ContainmentWear extends BlockEntityBehaviour {
 
     /** The blocks of this pipe or pump, or of the whole tank this controller runs. */
     private List<BlockPos> cells(ServerLevel level) {
-        if (!(blockEntity instanceof FluidTankBlockEntity tank)) return List.of(getPos());
+        if (!(blockEntity instanceof IMultiBlockEntityContainer tank)) return List.of(getPos());
         var axis = tank.getMainConnectionAxis();
         var across = axis == Direction.Axis.Y ? Direction.Axis.X : Direction.Axis.Y;
         var depth = axis == Direction.Axis.Z ? Direction.Axis.X : Direction.Axis.Z;
