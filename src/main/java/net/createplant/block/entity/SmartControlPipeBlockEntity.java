@@ -120,7 +120,9 @@ public class SmartControlPipeBlockEntity extends FlowRegulatorBlockEntity implem
     @Override public void tick() {
         super.tick();
         if (level!=null && level.isClientSide) { prevShown=shown<0 ? opening : shown;shown=prevShown+(opening-prevShown)*GLIDE;prevFlowShown=flowShown;flowShown+=(flowRate-flowShown)*GLIDE; }
-        if (level==null || level.isClientSide || level.getGameTime()%ControlLoop.PERIOD!=0) return;
+        if (level==null || level.isClientSide) return;
+        net.createplant.thermal.PressureNetwork.track(this);
+        if (level.getGameTime()%ControlLoop.PERIOD!=0) return;
         watchFlow();
         flowRate=Mth.clamp(passed/(float)(BASE_FLOW*ControlLoop.PERIOD),0,1);passed=0;
         target=opening;

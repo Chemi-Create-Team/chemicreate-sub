@@ -133,7 +133,8 @@ public class ElectrolysisPonderPlugin implements PonderPlugin {
         helper.forComponents(CreatePlant.location("flare_tip"),CreatePlant.location("stainless_steel_pipe"))
             .addStoryBoard("plant/flare_stack",FlarePonderScenes::flare);
         helper.forComponents(CreatePlant.location("smart_control_pipe"))
-            .addStoryBoard("plant/smart_control_pipe", InstrumentPonderScenes::valve);
+            .addStoryBoard("plant/smart_control_pipe", InstrumentPonderScenes::valve)
+            .addStoryBoard("plant/smart_control_pipe", InstrumentPonderScenes::equalise);
         helper.forComponents(CreatePlant.location("instrument_panel"))
             .addStoryBoard("plant/instrument_panel", InstrumentPonderScenes::panel);
         helper.forComponents(CreatePlant.location("stainless_boiler"))
@@ -146,6 +147,8 @@ public class ElectrolysisPonderPlugin implements PonderPlugin {
             .addStoryBoard("plant/material_pump", LiddedVesselPonderScenes::sulfur);
         helper.forComponents(CreatePlant.location("lidded_vessel"))
             .addStoryBoard("plant/lidded_vessel_2x2", LiddedVesselPonderScenes::compactVessel);
+        helper.forComponents(CreatePlant.location("lidded_vessel"))
+            .addStoryBoard("plant/lidded_vessel", LiddedVesselPonderScenes::reactions);
         helper.forComponents(CreatePlant.location("vessel_stirrer"), CreatePlant.location("reactor_impeller"), CreatePlant.location("stirred_tank"))
             .addStoryBoard("plant/vessel_internals", LiddedVesselPonderScenes::internals);
         helper.forComponents(CreatePlant.location("stirred_tank"),CreatePlant.location("vessel_stirrer"))

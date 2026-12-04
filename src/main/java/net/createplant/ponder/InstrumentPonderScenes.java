@@ -10,6 +10,7 @@ import net.createmod.ponder.api.scene.SceneBuildingUtil;
 import net.createplant.block.InstrumentPanelBlock;
 import net.createplant.block.entity.InstrumentPanelBlockEntity;
 import net.createplant.block.entity.SmartControlPipeBlockEntity;
+import net.createplant.registry.CEFluids;
 import net.createplant.registry.CEHeating;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -23,7 +24,7 @@ import net.neoforged.neoforge.fluids.FluidStack;
 
 /** Smart control pipe and instrument panel; the scenes set the block entities' saved data directly, as a Ponder world runs no control loop. */
 public final class InstrumentPonderScenes {
-    private static final String PIPE = "ponder.create_refinery_n_reactors.smart_control_pipe.", PANEL = "ponder.create_refinery_n_reactors.instrument_panel.";
+    private static final String PIPE = "ponder.create_refinery_n_reactors.smart_control_pipe.", PRESSURE = "ponder.create_refinery_n_reactors.smart_control_pressure.", PANEL = "ponder.create_refinery_n_reactors.instrument_panel.";
     private static final BlockPos SOURCE = new BlockPos(1, 1, 3), PUMP = new BlockPos(2, 1, 3), VALVE = new BlockPos(3, 1, 3), TANK = new BlockPos(5, 1, 3),
         LEFT = new BlockPos(3, 1, 1), RIGHT = new BlockPos(4, 1, 1), LAMP = new BlockPos(2, 1, 1);
     private InstrumentPonderScenes() { }
@@ -59,6 +60,27 @@ public final class InstrumentPonderScenes {
         scene.world().destroyBlock(TANK);
         valve(scene, nbt -> { nbt.putFloat("opening", 0);nbt.putString("status", "LINK_BROKEN"); });
         say(scene, util, VALVE, PIPE, "failsafe");
+        scene.markAsFinished();
+    }
+
+    public static void equalise(SceneBuilder builder, SceneBuildingUtil util) {
+        var scene = start(builder, util, "smart_control_pressure", PRESSURE);
+        scene.world().hideSection(util.select().position(PUMP), Direction.UP);
+        gas(scene, SOURCE, 64000);
+        gas(scene, TANK, 8000);
+        scene.idle(10);
+        say(scene, util, SOURCE, PRESSURE, "high");
+        say(scene, util, TANK, PRESSURE, "low");
+        pair(scene);
+        say(scene, util, VALVE, PRESSURE, "open");
+        for (int[] step : new int[][] { {52000, 20000}, {43000, 29000}, {38000, 34000}, {36000, 36000} }) {
+            gas(scene, SOURCE, step[0]);
+            gas(scene, TANK, step[1]);
+            scene.idle(25);
+        }
+        say(scene, util, VALVE, PRESSURE, "equal");
+        valve(scene, nbt -> nbt.putFloat("opening", 0));
+        say(scene, util, VALVE, PRESSURE, "closed");
         scene.markAsFinished();
     }
 
@@ -142,6 +164,9 @@ public final class InstrumentPonderScenes {
     private static void outline(CreateSceneBuilder scene, BlockPos pos) { scene.overlay().chaseBoundingBoxOutline(PonderPalette.GREEN, "machine", new AABB(pos), 60); }
     private static void fill(CreateSceneBuilder scene, BlockPos pos, int amount) {
         scene.world().modifyBlockEntity(pos, FluidTankBlockEntity.class, be -> be.getTankInventory().setFluid(amount == 0 ? FluidStack.EMPTY : new FluidStack(Fluids.WATER, amount)));
+    }
+    private static void gas(CreateSceneBuilder scene, BlockPos pos, int amount) {
+        scene.world().modifyBlockEntity(pos, FluidTankBlockEntity.class, be -> be.getTankInventory().setFluid(new FluidStack(CEFluids.NITROGEN_GAS.get(), amount)));
     }
     private static net.createmod.ponder.api.scene.Selection sel(BlockPos pos) { return current.select().position(pos); }
     private static void valve(CreateSceneBuilder scene, java.util.function.Consumer<CompoundTag> edit) {

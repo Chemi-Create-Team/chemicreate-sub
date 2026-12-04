@@ -1,0 +1,9 @@
+{
+  "reactants": {"create_refinery_n_reactors:hydrogen_gas": 1.0, "create_refinery_n_reactors:chlorine": 1.0},
+  "products": {"create_refinery_n_reactors:hydrogen_chloride": 2.0},
+  "rate_orders": {"create_refinery_n_reactors:hydrogen_gas": 1.0, "create_refinery_n_reactors:chlorine": 0.5},
+  "pre_exponential_factor": 1.0e10,
+  "activation_energy_j_per_mol": 145000.0,
+  "reaction_enthalpy_j_per_mol": -184600.0,
+  "min_operating_temp_k": 450.0
+}

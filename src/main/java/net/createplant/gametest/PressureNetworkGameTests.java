@@ -1,0 +1,138 @@
+package net.createplant.gametest;
+
+import java.util.function.Consumer;
+import com.simibubi.create.AllBlocks;
+import com.simibubi.create.content.fluids.tank.FluidTankBlockEntity;
+import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
+import net.createplant.CreatePlant;
+import net.createplant.api.capability.ChemiCreateCapabilities;
+import net.createplant.api.event.NetworkOverpressureEvent;
+import net.createplant.api.event.VesselBurstEvent;
+import net.createplant.block.entity.SmartControlPipeBlockEntity;
+import net.createplant.chemistry.Moles;
+import net.createplant.registry.CEFluids;
+import net.createplant.registry.CEHeating;
+import net.createplant.thermal.FluidState;
+import net.createplant.thermal.TankGrade;
+import net.createplant.transport.ContainmentWear;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.level.block.PipeBlock;
+import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import static net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.*;
+
+@GameTestHolder(CreatePlant.MOD_ID) @PrefixGameTestTemplate(false)
+public final class PressureNetworkGameTests {
+    private static final BlockPos A=new BlockPos(1,2,3),VALVE=new BlockPos(4,2,3),B=new BlockPos(6,2,3),AT=new BlockPos(3,2,3);
+
+    /** Two plain tanks joined by pipes and a smart control valve; A holds 64000 mB of nitrogen (8 atm), B 8000 mB (1 atm). */
+    private static void line(GameTestHelper h) {
+        h.setBlock(A,AllBlocks.FLUID_TANK.get());h.setBlock(B,AllBlocks.FLUID_TANK.get());
+        for(int x:new int[]{2,3,5}) {
+            var state=AllBlocks.FLUID_PIPE.get().defaultBlockState();
+            for(var d:Direction.values())state=state.setValue(PipeBlock.PROPERTY_BY_DIRECTION.get(d),d.getAxis()==Direction.Axis.X);
+            h.setBlock(new BlockPos(x,2,3),state);
+        }
+        h.setBlock(VALVE,CEHeating.SMART_PIPE.get().defaultBlockState().setValue(BlockStateProperties.AXIS,Direction.Axis.X));
+        tank(h,A).getTankInventory().fill(new FluidStack(CEFluids.NITROGEN_GAS.get(),64000),EXECUTE);
+        tank(h,B).getTankInventory().fill(new FluidStack(CEFluids.NITROGEN_GAS.get(),8000),EXECUTE);
+    }
+    private static FluidTankBlockEntity tank(GameTestHelper h,BlockPos at) { return (FluidTankBlockEntity)h.getBlockEntity(at); }
+    private static int amount(GameTestHelper h,BlockPos at) { return tank(h,at).getTankInventory().getFluidAmount(); }
+    private static double pressure(GameTestHelper h,BlockPos at) { return h.getLevel().getCapability(ChemiCreateCapabilities.PRESSURE_FLUID_NODE,h.absolutePos(at),null).getPressurePa(); }
+
+    @GameTest(template="test_petrochemical",timeoutTicks=400)
+    public static void gasTanksJoinedByAnOpenValveEqualiseAndKeepTheirMoles(GameTestHelper h) {
+        line(h);
+        double high=pressure(h,A),low=pressure(h,B);
+        h.assertTrue(high>7*low,"A starts at several times the pressure of B: "+high+" "+low);
+        h.runAfterDelay(300,()->{
+            double a=pressure(h,A),b=pressure(h,B);
+            h.assertTrue(Math.abs(a-b)<0.02*(a+b)/2,"The open valve equalises the two tanks: "+a+" "+b);
+            h.assertTrue(Math.abs(amount(h,A)+amount(h,B)-72000)<=1,"The moles are conserved within 1 mB: "+(amount(h,A)+amount(h,B)));
+            h.succeed();
+        });
+    }
+
+    @GameTest(template="test_petrochemical",timeoutTicks=200)
+    public static void aClosedValveMovesNothing(GameTestHelper h) {
+        line(h);
+        ((SmartControlPipeBlockEntity)h.getBlockEntity(VALVE)).setTargetOpening(0);
+        h.runAfterDelay(100,()->{
+            h.assertTrue(amount(h,A)==64000 && amount(h,B)==8000,"A valve at 0 % keeps the gas where it is: "+amount(h,A)+" "+amount(h,B));
+            h.succeed();
+        });
+    }
+
+    /** A full plain tank (16 atm of nitrogen, rated 20 bar) at 400 K; a gas receiver cannot be pushed past its 200 bar by heat within its 773 K rating. */
+    private static FluidTankBlockEntity hotFullTank(GameTestHelper h) {
+        h.setBlock(AT,AllBlocks.FLUID_TANK.get());
+        var be=tank(h,AT);var inventory=be.getTankInventory();
+        var gas=FluidState.with(new FluidStack(CEFluids.NITROGEN_GAS.get(),inventory.getCapacity()*TankGrade.LIQUID.gasRatio()),400,1e5);
+        h.assertTrue(inventory.fill(gas,EXECUTE)==gas.getAmount(),"The tank takes its full gas load");
+        return be;
+    }
+
+    @GameTest(template="test_petrochemical",timeoutTicks=200)
+    public static void aHeatedFullGasTankPostsTheOverpressureEventAndWears(GameTestHelper h) {
+        var be=hotFullTank(h);var pos=h.absolutePos(AT);
+        int[] events={0};
+        Consumer<NetworkOverpressureEvent> listener=event->{ if(event.getPos().equals(pos))events[0]++; };
+        NeoForge.EVENT_BUS.addListener(listener);
+        h.runAfterDelay(40,()->{
+            NeoForge.EVENT_BUS.unregister(listener);
+            var wear=BlockEntityBehaviour.get(be,ContainmentWear.TYPE);
+            h.assertTrue(events[0]>0,"The tank above its rating posts NetworkOverpressureEvent");
+            h.assertTrue(wear.wear()>0,"and wears: "+wear.wear()+" "+wear.reason());
+            h.succeed();
+        });
+    }
+
+    @GameTest(template="test_petrochemical",timeoutTicks=200)
+    public static void aListenerThatCancelsTheOverpressureEventPreventsTheWear(GameTestHelper h) {
+        h.setBlock(AT,AllBlocks.FLUID_TANK.get());
+        var be=tank(h,AT);var pos=h.absolutePos(AT);
+        h.assertTrue(be.getTankInventory().fill(FluidState.with(new FluidStack(Fluids.WATER,1000),300,30e5),EXECUTE)==1000,"The tank takes water at 30 bar");
+        int[] events={0};
+        boolean[] cancel={false};
+        Consumer<NetworkOverpressureEvent> listener=event->{ if(event.getPos().equals(pos)) {events[0]++;event.setCanceled(cancel[0]);} };
+        NeoForge.EVENT_BUS.addListener(listener);
+        h.runAfterDelay(40,()->{
+            var wear=BlockEntityBehaviour.get(be,ContainmentWear.TYPE);
+            h.assertTrue(events[0]>0 && wear.wear()>0 && wear.reason().equals("pressure"),"Without a cancel the 30 bar tank wears for the pressure: "+events[0]+" "+wear.wear());
+            be.getTankInventory().setFluid(FluidStack.EMPTY);
+            for(int i=0;i<400 && wear.wear()>0;i++)wear.tick();
+            cancel[0]=true;events[0]=0;
+            be.getTankInventory().fill(FluidState.with(new FluidStack(Fluids.WATER,1000),300,30e5),EXECUTE);
+            h.runAfterDelay(40,()->{
+                NeoForge.EVENT_BUS.unregister(listener);
+                h.assertTrue(events[0]>0 && wear.wear()==0,"A cancelled event takes no wear: "+events[0]+" "+wear.wear());
+                h.succeed();
+            });
+        });
+    }
+
+    @GameTest(template="test_petrochemical",timeoutTicks=400)
+    public static void aBurstingTankPostsTheVesselBurstEventWithItsContents(GameTestHelper h) {
+        var be=hotFullTank(h);var pos=h.absolutePos(AT);
+        double expected=Moles.gas(be.getTankInventory().getFluidAmount());
+        double[] released={-1};
+        Consumer<VesselBurstEvent> listener=event->{ if(event.getPos().equals(pos))released[0]=event.getReleased().totalMoles(); };
+        NeoForge.EVENT_BUS.addListener(listener);
+        h.runAfterDelay(2,()->{
+            var wear=BlockEntityBehaviour.get(be,ContainmentWear.TYPE);
+            for(int i=0;i<1300 && h.getBlockState(AT).is(AllBlocks.FLUID_TANK.get());i++)wear.tick();
+            NeoForge.EVENT_BUS.unregister(listener);
+            h.assertTrue(h.getBlockState(AT).isAir(),"The overpressured tank bursts");
+            h.assertTrue(Math.abs(released[0]-expected)<=Moles.gas(1),"VesselBurstEvent carries the released gas: "+released[0]+" of "+expected);
+            h.succeed();
+        });
+    }
+}

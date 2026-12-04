@@ -89,6 +89,10 @@ public class CreatePlant {
         modEventBus.addListener(net.createplant.block.entity.TankCasingBlockEntity::registerCapabilities);
         modEventBus.addListener(net.createplant.block.entity.PlantFluidTankBlockEntity::registerCapabilities);
         modEventBus.addListener(net.createplant.block.entity.SmartControlPipeBlockEntity::registerCapabilities);
+        modEventBus.addListener(net.createplant.thermal.VesselNode::registerCapabilities);
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.createplant.chemistry.ChemicalSpeciesRegistry::attach);
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.createplant.chemistry.ContinuousReactions::attach);
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.createplant.chemistry.ContinuousReactions::onLevelTick);
         net.createplant.registry.CELegacyIds.register(modEventBus);
     }
 

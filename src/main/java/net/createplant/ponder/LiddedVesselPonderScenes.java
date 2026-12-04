@@ -26,6 +26,7 @@ public final class LiddedVesselPonderScenes {
     private static final String LANG = "ponder.create_refinery_n_reactors.lidded_vessel.";
     private static final String COMPACT_LANG = "ponder.create_refinery_n_reactors.lidded_vessel_2x2.";
     private static final String INTERNAL_LANG = "ponder.create_refinery_n_reactors.vessel_internals.";
+    private static final String REACTION_LANG = "ponder.create_refinery_n_reactors.continuous_reactions.";
 
     private LiddedVesselPonderScenes() { }
 
@@ -105,6 +106,32 @@ public final class LiddedVesselPonderScenes {
         scene.idle(20);
         scene.overlay().showControls(util.vector().topOf(top), Pointing.DOWN, 80).withItem(AllItems.GOGGLES.asStack());
         text(scene, util, top, 100, "goggles");
+        scene.markAsFinished();
+    }
+
+    /** A hot gas mixture reacts continuously inside the vessel; the vessel shows no reaction machinery of its own. */
+    public static void reactions(SceneBuilder builder, SceneBuildingUtil util) {
+        CreateSceneBuilder scene = new CreateSceneBuilder(builder);
+        scene.title("continuous_reactions", PonderText.title(REACTION_LANG + "title", "Heated gas mixtures react"));
+        scene.configureBasePlate(0, 0, 6);
+        scene.showBasePlate();
+        BlockPos controller = util.grid().at(1, 1, 1);
+        for (int x = 0; x < 3; x++) for (int z = 0; z < 3; z++) {
+            BlockPos part = controller.offset(x, 0, z);
+            scene.world().modifyBlockEntityNBT(util.select().position(part), LiddedVesselBlockEntity.class, tag -> {
+                if (part.equals(controller)) { tag.remove("Controller");tag.putInt("Size", 3);tag.putInt("Height", 1); }
+                else tag.put("Controller", NbtUtils.writeBlockPos(controller));
+            });
+        }
+        BlockPos top = util.grid().at(2, 1, 2);
+        scene.idle(10);
+        scene.world().showSection(util.select().fromTo(1, 1, 1, 3, 1, 3), Direction.DOWN);
+        reactionText(scene, util, top, 110, "cold");
+        scene.overlay().showControls(util.vector().topOf(top), Pointing.DOWN, 80).withItem(AllItems.GOGGLES.asStack());
+        reactionText(scene, util, top, 110, "hot");
+        scene.effects().emitParticles(new Vec3(2.5, 2, 2.5), scene.effects().simpleParticleEmitter(ParticleTypes.SMOKE, new Vec3(0, .1, 0)), 6, 40);
+        reactionText(scene, util, top, 120, "heat");
+        reactionText(scene, util, top, 110, "data");
         scene.markAsFinished();
     }
 
@@ -194,6 +221,10 @@ public final class LiddedVesselPonderScenes {
 
     private static void text(CreateSceneBuilder scene, SceneBuildingUtil util, BlockPos target, int ticks, String key) {
         PonderText.caption(scene, util.vector().centerOf(target), LANG + key, ticks);
+    }
+
+    private static void reactionText(CreateSceneBuilder scene, SceneBuildingUtil util, BlockPos target, int ticks, String key) {
+        PonderText.caption(scene, util.vector().centerOf(target), REACTION_LANG + key, ticks);
     }
 
     private static void compactText(CreateSceneBuilder scene, SceneBuildingUtil util, BlockPos target, int ticks, String key) {

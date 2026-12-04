@@ -1,0 +1,11 @@
+{
+  "reactants": {"create_refinery_n_reactors:nitrogen_dioxide": 2.0},
+  "products": {"create_refinery_n_reactors:nitric_oxide": 2.0, "create_refinery_n_reactors:oxygen_gas": 1.0},
+  "rate_orders": {"create_refinery_n_reactors:nitrogen_dioxide": 2.0},
+  "pre_exponential_factor": 2.0e6,
+  "activation_energy_j_per_mol": 111000.0,
+  "reaction_enthalpy_j_per_mol": 114100.0,
+  "reversible": true,
+  "equilibrium_pre_exponential": 8.5e8,
+  "min_operating_temp_k": 400.0
+}

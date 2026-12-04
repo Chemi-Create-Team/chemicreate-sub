@@ -25,6 +25,7 @@ public abstract class GradeTankMixin implements net.createplant.block.entity.Tan
     @Inject(method="tick",at=@At("RETURN"))
     private void createPlant$heatContents(CallbackInfo ci) {
         var owner=(FluidTankBlockEntity)(Object)this;var level=owner.getLevel();
+        if(owner.isController())net.createplant.chemistry.ContinuousReactions.track(owner);
         if(net.createplant.block.entity.TankBoiler.applies(owner) && (owner.isController() || createPlant$boiler!=null))createPlant$boiler().tick();
         if(level==null || level.isClientSide() || !owner.isController() || owner.boiler.isActive()
             || (net.createplant.block.entity.TankBoiler.applies(owner) || owner instanceof net.createplant.block.entity.HorizontalTankBlockEntity)

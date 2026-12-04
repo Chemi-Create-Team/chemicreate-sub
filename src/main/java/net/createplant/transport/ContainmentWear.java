@@ -10,9 +10,13 @@ import com.simibubi.create.foundation.blockEntity.IMultiBlockEntityContainer;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BehaviourType;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
+import net.createplant.api.event.VesselBurstEvent;
 import net.createplant.registry.CETransport;
 import net.createplant.safety.ToxicGas;
+import net.createplant.thermal.FluidState;
+import net.createplant.thermal.PressureNetwork;
 import net.createplant.thermal.TankGrade;
+import net.createplant.thermal.VesselNode;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -21,6 +25,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.fluids.FluidStack;
 
 /**
@@ -64,6 +69,11 @@ public final class ContainmentWear extends BlockEntityBehaviour {
             fluid = tank.getTankInventory().getFluid();
             String problem = grade == null || fluid.isEmpty() ? "safe" : grade.incompatibility(fluid);
             if (!problem.equals("safe") && !problem.equals("fluid")) next = problem.equals("corrosion") ? name(grade.attacking(fluid)) : problem;
+            var node = fluid.isEmpty() ? null : VesselNode.of(tank);
+            if (node != null && Math.max(node.getPressurePa(), FluidState.pascal(fluid)) > node.getMaxDesignPressurePa()) {
+                if (PressureNetwork.relieved(level, getPos(), node)) { if (next.equals("pressure")) next = ""; }
+                else if (next.isEmpty()) next = "pressure";
+            }
         } else {
             var material = PipeMaterial.carrier(blockEntity.getBlockState());
             var transport = blockEntity.getBehaviour(FluidTransportBehaviour.TYPE);
@@ -101,6 +111,8 @@ public final class ContainmentWear extends BlockEntityBehaviour {
         FluidStack contents;
         if (blockEntity instanceof FluidTankBlockEntity tank) {
             contents = tank.getTankInventory().getFluid().copy();
+            var node = VesselNode.of(tank);
+            if (node != null) NeoForge.EVENT_BUS.post(new VesselBurstEvent(level, getPos(), node.getMixture()));
             tank.getTankInventory().setFluid(FluidStack.EMPTY);
         } else contents = fluid.copyWithAmount(Math.min(fluid.getAmount(), PIPE_LEAK));
         for (var cell : cells) {

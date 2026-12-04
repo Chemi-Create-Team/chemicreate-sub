@@ -1,0 +1,9 @@
+{
+  "reactants": {"create_refinery_n_reactors:carbon_monoxide": 2.0, "create_refinery_n_reactors:oxygen_gas": 1.0},
+  "products": {"create_refinery_n_reactors:carbon_dioxide": 2.0},
+  "rate_orders": {"create_refinery_n_reactors:carbon_monoxide": 1.0, "create_refinery_n_reactors:oxygen_gas": 0.25},
+  "pre_exponential_factor": 1.0e9,
+  "activation_energy_j_per_mol": 167000.0,
+  "reaction_enthalpy_j_per_mol": -566000.0,
+  "min_operating_temp_k": 700.0
+}

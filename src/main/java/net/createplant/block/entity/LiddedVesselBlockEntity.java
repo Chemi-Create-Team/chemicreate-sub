@@ -420,6 +420,7 @@ public class LiddedVesselBlockEntity extends ReactorMachineBlockEntity implement
         if (level!=null && !level.isClientSide && !internal.isEmpty()) dropInternal();
         super.tick();
         if (level == null || !isController()) return;
+        net.createplant.chemistry.ContinuousReactions.track(this);
         if (!level.isClientSide && !isRemoved() && module()==ReactorModule.NONE && ReactorStructure.loaded(level,worldPosition))
             tickHeatOnlyReactions(height,!tankInventory.isEmpty());
         if (!level.isClientSide && isController() && (heating.boiling() || Math.floorMod(level.getGameTime()+worldPosition.asLong(),net.createplant.thermal.TankHeating.INTERVAL)==0)) heatContents();
