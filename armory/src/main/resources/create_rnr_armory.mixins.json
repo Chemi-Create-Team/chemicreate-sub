@@ -1,0 +1,14 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "net.createplant.armory.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [],
+  "client": [
+    "SteamGunThrustMixin",
+    "SteamHammerSwingMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

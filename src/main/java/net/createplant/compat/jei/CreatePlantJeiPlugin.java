@@ -75,7 +75,7 @@ public class CreatePlantJeiPlugin implements IModPlugin {
             new Kind("helium_refrigeration", "plant/fusion_helium", CEIsotopeGases.COLD_BOX.get(), CEIsotopeGases.COLD_BOX.get(), CEIsotopeGases.REGENERATOR.get()),
             new Kind("ammonia_separator", "chemistry/ammonia_separator", CETransport.AMMONIA_SEPARATOR.get(), CETransport.AMMONIA_SEPARATOR.get(), CETransport.REACTION_TOWER.get()),
             new Kind("process_heating", "plant/ore_recovery", AllBlocks.BLAZE_BURNER.get(), CETransport.LIDDED_VESSEL.get(), AllBlocks.BASIN.get(), AllBlocks.BLAZE_BURNER.get()),
-            new Kind("heat_exchange", "plant/heat_exchanger", CEHeating.TUBE_TANK.get(), CEHeating.TUBE_TANK.get(), CEHeating.JACKET.get()),
+            new Kind("heat_exchange", "plant/heat_exchanger", CEHeating.JACKET.get(), CEHeating.JACKET.get()),
             new Kind("process_cooling", "plant/module_cooling", CEProcessBlocks.COOLER_RADIATOR.get(), CEProcessBlocks.COOLER_RADIATOR.get(), CEProcessBlocks.OPEN_COOLING_RADIATOR.get(), CEProcessBlocks.COOLING_FAN.get()));
         return kinds;
     }
@@ -133,13 +133,16 @@ public class CreatePlantJeiPlugin implements IModPlugin {
         }
         registration.addRecipes(type("stirred_reactor"), reactions(ReactorModule.STIRRED));
         registration.addRecipes(type("tray_reactor"), reactions(ReactorModule.ABSORBER));
-        var sprayer = CEPortableTools.CHEMICAL_SPRAYER.toStack();
-        var filled = sprayer.copy();
-        var fertilizer = f(CEProcessFluids.LIQUID_FERTILIZER.get(), 1000);
-        new net.createplant.item.PortableToolFluidHandler(filled).fill(fertilizer,
-            net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE);
-        registration.addRecipes(type("fertilizer_filling"), List.of(new PlantProcess(
-            List.of(List.of(sprayer)), List.of(fertilizer), List.of(), List.of(filled), List.of(), note("fertilizer_filling"))));
+        var sprayerItem = net.minecraft.core.registries.BuiltInRegistries.ITEM.getOptional(CreatePlant.location("chemical_sprayer"));
+        if (sprayerItem.isPresent()) {
+            var sprayer = sprayerItem.get().getDefaultInstance();
+            var filled = sprayer.copy();
+            var fertilizer = f(CEProcessFluids.LIQUID_FERTILIZER.get(), 1000);
+            new net.createplant.item.PortableToolFluidHandler(filled).fill(fertilizer,
+                net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE);
+            registration.addRecipes(type("fertilizer_filling"), List.of(new PlantProcess(
+                List.of(List.of(sprayer)), List.of(fertilizer), List.of(), List.of(filled), List.of(), note("fertilizer_filling"))));
+        }
         for (var module : List.of(ProcessModule.REACTION_VESSEL, ProcessModule.FRACTION_SEPARATOR, ProcessModule.ABSORPTION_TRAYS)) {
             List<PlantProcess> list = new ArrayList<>();
             for (ProcessRecipe recipe : ProcessRecipe.all()) if (recipe.module() == module && !recipe.id().equals("wash_raw_process_gas")) {

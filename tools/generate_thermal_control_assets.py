@@ -24,19 +24,12 @@ if __name__=='__main__' and '--steel-only' in sys.argv:
 
 sys.path.insert(0,'tools')
 from generate_reactor_assets import A,D,NS,write,element
-from generate_flow_regulator_assets import generate_flow_regulator
 write(A/'blockstates/process_heater.json',{'variants':{f'facing={face},lit={str(lit).lower()}':{'model':NS+'block/process_heater'+('_active' if lit else ''),'y':angle} for face,angle in [('north',0),('east',90),('south',180),('west',270)] for lit in (False,True)}})
-generate_flow_regulator(A,NS,write)
 # Structural parts use the plant's steel block.
 steel_unification(A,D,NS,write)
-new=['flow_regulator']
-for name in new:
- write(D/'loot_table/blocks'/f'{name}.json',{'type':'minecraft:block','pools':[{'rolls':1,'entries':[{'type':'minecraft:item','name':NS+name}],'conditions':[{'condition':'minecraft:survives_explosion'}]}]})
-for filename in ('src/main/resources/data/minecraft/tags/block/mineable/pickaxe.json','src/main/resources/data/create/tags/block/non_movable.json'):
- path=Path(filename);d=json.loads(path.read_text());d['values']=list(dict.fromkeys(d['values']+[NS+n for n in new]));write(path,d)
 for lang,index in [('en_us',0),('ja_jp',1)]:
  path=A/'lang'/f'{lang}.json';d=json.loads(path.read_text())
- labels={'process_heater':('Compact heater','小型加熱器'),'flow_regulator':('Flow regulator','流量調節器')}
+ labels={'process_heater':('Compact heater','小型加熱器')}
  for k,v in labels.items():d['block.create_refinery_n_reactors.'+k]=v[index]
  for k,v in {'flow':('Maximum flow','最大流量'),'flow_readout':('Maximum transfer: %s mB/t','最大転送量：%s mB/t'),'actual_flow':('Processed flow: cold %s / hot %s mB/t','実処理流量：低温側 %s／高温側 %s mB/t')}.items():d['thermal_control.create_refinery_n_reactors.'+k]=v[index]
  for k,v in {
@@ -57,4 +50,4 @@ for lang,index in [('en_us',0),('ja_jp',1)]:
  d['reactor.create_refinery_n_reactors.status.bypass']=('Flowing without heat transfer; check inlet temperatures','通液中・熱移動なし（入口温度を確認してください）')[index]
  d['process.create_refinery_n_reactors.status.bypass']=('Flowing; no additional heating required','通液中・追加の加熱は不要です')[index]
  write(path,d)
-print('Generated the flow regulator, the compact heater states and the thermal-control names')
+print('Generated the compact heater states and the thermal-control names')

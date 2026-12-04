@@ -2,8 +2,8 @@ package net.createplant.client;
 
 import net.createplant.CreatePlant;
 import net.createplant.item.SprayToolItem;
-import net.createplant.registry.CEPortableTools;
 import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.client.resources.model.ModelResourceLocation;
@@ -36,8 +36,8 @@ public final class SprayToolClient {
     }
     @SubscribeEvent public static void setup(FMLClientSetupEvent event) {
         event.enqueueWork(()->{
-            for(var tool:java.util.List.of(CEPortableTools.FIRE_EXTINGUISHER,CEPortableTools.FLAMETHROWER,CEPortableTools.CHEMICAL_SPRAYER))
-                ItemProperties.register(tool.get(),CreatePlant.location("spraying"),(stack,level,entity,seed)->entity!=null && entity.isUsingItem() && entity.getUseItem()==stack ? 1 : 0);
+            for(var id:java.util.List.of("fire_extinguisher","flamethrower","chemical_sprayer"))
+                BuiltInRegistries.ITEM.getOptional(CreatePlant.location(id)).ifPresent(tool->ItemProperties.register(tool,CreatePlant.location("spraying"),(stack,level,entity,seed)->entity!=null && entity.isUsingItem() && entity.getUseItem()==stack ? 1 : 0));
         });
     }
     @SubscribeEvent public static void bake(ModelEvent.ModifyBakingResult event) {

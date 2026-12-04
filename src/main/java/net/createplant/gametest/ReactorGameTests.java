@@ -375,45 +375,6 @@ public class ReactorGameTests {
     }
 
     private static void run(ReactorMachineBlockEntity be,int ticks) { speed(be,32);for (int i=0;i<ticks;i++) be.tickProcess(); }
-    @GameTest(template = "test_reactor")
-    public static void heatedSlimeBlendBecomesTwoCutsAndAReusableCoolant(GameTestHelper h) {
-        var mixer = build(h, ReactorModule.STIRRED, 1);
-        var water = new FluidStack(Fluids.WATER, 1000);
-        var blend = new FluidStack(CEProcessFluids.SLIME_COOLANT_FEED.get(), 1000);
-        h.assertTrue(in(mixer).fill(water, EXECUTE) == 1000
-            && mixer.itemPort().insertItem(0, new ItemStack(Items.SLIME_BALL), false).isEmpty()
-            && mixer.itemPort().insertItem(1, new ItemStack(Items.GLOWSTONE_DUST), false).isEmpty(), "Load the water and both Minecraft ingredients");
-        run(mixer, 120);
-        h.assertTrue(out(mixer).drain(blend, SIMULATE).isEmpty() && in(mixer).getFluidInTank(0).getAmount() == 1000,
-            "The mixture waits for burner heat");
-        heat(mixer, com.simibubi.create.content.processing.recipe.HeatCondition.HEATED);
-        run(mixer, 120);
-        var batch = out(mixer).drain(blend, EXECUTE);
-        h.assertTrue(batch.getAmount() == 1000 && mixer.itemPort().getStackInSlot(0).isEmpty() && mixer.itemPort().getStackInSlot(1).isEmpty(),
-            "A heated batch makes one finite blend and consumes its ingredients");
-
-        var column = DistillationGameTests.build(h.getLevel(), h.absolutePos(BASE.east(6)), 2, 2);
-        h.assertTrue(DistillationGameTests.inlet(column, 1).fill(batch, EXECUTE) == batch.getAmount(), "The two-layer tower accepts the blend");
-        DistillationGameTests.run(column, 90);
-        var recovered = DistillationGameTests.outlet(column, 1).drain(1000, EXECUTE);
-        var coolant = DistillationGameTests.outlet(column, 0).drain(1000, EXECUTE);
-        h.assertTrue(recovered.is(Fluids.WATER) && recovered.getAmount() == 250 && column.stock(0) == 0
-            && coolant.is(CEProcessFluids.SLIME_COOLANT.get()) && coolant.getAmount() == 750, "The top and bottom cuts conserve the full batch");
-
-        var exchanger = ThermalControlGameTests.build(h.getLevel(), h.absolutePos(BASE.east(12)), Direction.NORTH, 2);
-        h.assertTrue(ThermalControlGameTests.tube(exchanger, 0).fill(coolant, EXECUTE) == 750
-            && ThermalControlGameTests.shell(exchanger, 0).fill(net.createplant.thermal.FluidState.with(new FluidStack(Fluids.WATER, 750), 435.65, 8e5), EXECUTE) == 750,
-            "The heat exchanger accepts the refined coolant on its cold side");
-        double heatCoolant = net.createplant.thermal.HeatContent.capacity(coolant), heatWater = net.createplant.thermal.HeatContent.capacity(new FluidStack(Fluids.WATER, 750));
-        double balance = (heatCoolant * net.createplant.thermal.FluidState.kelvin(coolant) + heatWater * 435.65) / (heatCoolant + heatWater);
-        for (int i = 0; i < 25; i++) exchanger.thermal().tick();
-        var warmed = ThermalControlGameTests.tube(exchanger, 1).drain(1000, EXECUTE);
-        var recooled = net.createplant.thermal.FluidState.with(warmed, net.createplant.thermal.FluidState.kelvin(coolant), net.createplant.thermal.FluidState.pascal(warmed));
-        h.assertTrue(warmed.is(CEProcessFluids.SLIME_COOLANT.get()) && warmed.getAmount() == 750 && Math.abs(net.createplant.thermal.FluidState.kelvin(warmed) - balance) < 3
-            && FluidStack.matches(recooled, coolant), "The coolant warms to the parallel-flow heat balance and is the original coolant again at its own temperature: "
-            +net.createplant.thermal.FluidState.kelvin(warmed)+" K, balance "+balance);
-        h.succeed();
-    }
 
     @GameTest(template = "test_reactor")
     public static void filtrationReturnsTheIodineForAnotherRearrangement(GameTestHelper h) {
@@ -499,19 +460,6 @@ public class ReactorGameTests {
         for (int x=0;x<3;x++) for (int z=0;z<3;z++)
             if (x!=1 || z!=1) h.setBlock(BASE.offset(x,3,z),CETransport.STIRRED_TANK.get());
         be.validateStructure();h.assertTrue(be.formed() && be.sections()==2 && ((LiddedVesselBlockEntity)be).getHeight()==3,"An attempted fourth layer leaves the roof drive and three-layer process intact");h.succeed();
-    }
-    @GameTest(template="test_reactor",timeoutTicks=50)
-    public static void heaterRequiresRealHeatAndColumnRequiresColdFeed(GameTestHelper h) {
-        var heat=build(h,ReactorModule.PREHEATER,1);in(heat).fill(new FluidStack(Fluids.WATER,1000),EXECUTE);run(heat,100);
-        h.assertTrue(out(heat).getFluidInTank(0).isEmpty() && in(heat).getFluidInTank(0).getAmount()==1000,"A missing second stream retains the first feed");
-        var hot=heat.thermal().port(2,true,false,true);hot.fill(FluidForm.HOT_SYNTHESIS_MIXTURE.stack(1000),EXECUTE);run(heat,50);
-        var warmed=out(heat).getFluidInTank(0);var cooled=heat.thermal().tank(3).getFluid();
-        // A gas carries a thousandth of the heat of the same volume of water: the gas cools to the water, which keeps its temperature.
-        h.assertTrue(warmed.is(Fluids.WATER) && warmed.getAmount()==1000 && Math.abs(net.createplant.thermal.FluidState.kelvin(warmed)-net.createplant.thermal.FluidState.AMBIENT_K)<1.5
-            && cooled.is(CEProcessFluids.COLD_SYNTHESIS_MIXTURE.get()) && Math.abs(net.createplant.thermal.FluidState.kelvin(cooled)-net.createplant.thermal.FluidState.kelvin(warmed))<1.5,"Two finite rows meet at the temperature their heat balance gives: "
-            +net.createplant.thermal.FluidState.kelvin(warmed)+"/"+cooled.getAmount()+" "+cooled.getHoverName().getString()+" at "+net.createplant.thermal.FluidState.kelvin(cooled));
-        var column=DistillationGameTests.build(h.getLevel(),h.absolutePos(new BlockPos(12,2,4)),2,14);
-        h.assertTrue(DistillationGameTests.inlet(column,2).fill(FluidForm.HOT_SYNTHESIS_MIXTURE.stack(9000),EXECUTE)==0 && DistillationGameTests.inlet(column,2).fill(new FluidStack(CEProcessFluids.COLD_SYNTHESIS_MIXTURE.get(),9000),EXECUTE)==0,"Ammonia mixtures belong in the dedicated gas-liquid separator");h.succeed();
     }
     @GameTest(template="test_reactor",timeoutTicks=50)
     public static void theReactionTowerOxidizesSulfurDioxide(GameTestHelper h) {

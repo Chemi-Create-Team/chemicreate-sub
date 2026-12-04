@@ -34,24 +34,6 @@ public class SprayToolGameTests {
     }
 
     @GameTest(template = "test_reactor")
-    public static void theFlameBurnsAndHitsForDoubleDamage(GameTestHelper h) {
-        var target = sprayAt(h, CEPortableTools.FLAMETHROWER.get(), new FluidStack(Fluids.WATER, 20), false);
-        h.assertTrue(target.isOnFire() && target.getMaxHealth() - target.getHealth() == 4, "The flame sets the target alight and deals 4: " + (target.getMaxHealth() - target.getHealth()));
-        h.succeed();
-    }
-
-    @GameTest(template = "test_reactor")
-    public static void acidHitsHardAndLeavesABurn(GameTestHelper h) {
-        var target = sprayAt(h, CEPortableTools.CHEMICAL_SPRAYER.get(), new FluidStack(CEChlorAlkali.HYDROCHLORIC_ACID.get(), 20), false);
-        h.assertTrue(target.getMaxHealth() - target.getHealth() == 8 && target.hasEffect(CESafety.ACID_BURN), "A direct hit of acid deals 8 and leaves a burn: " + (target.getMaxHealth() - target.getHealth()));
-        float hit = target.getHealth();
-        h.runAfterDelay(45, () -> {
-            h.assertTrue(target.getHealth() < hit, "The burn keeps hurting after the spray");
-            h.succeed();
-        });
-    }
-
-    @GameTest(template = "test_reactor")
     public static void theExtinguisherPutsTheTargetOut(GameTestHelper h) {
         var target = sprayAt(h, CEPortableTools.FIRE_EXTINGUISHER.get(), new FluidStack(Fluids.WATER, 20), true);
         h.assertTrue(!target.isOnFire() && target.getHealth() == target.getMaxHealth(), "Water puts the fire out and does no harm");

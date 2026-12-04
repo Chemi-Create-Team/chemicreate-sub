@@ -56,39 +56,4 @@ public final class IndustrialGasSafetyGameTests {
                 && !h.getBlockState(lamp).getValue(BlockStateProperties.LIT), "The alarm clears when the cloud is gone"))
             .thenSucceed();
     }
-
-    @GameTest(template = "test_reactor")
-    public static void cylinderTransfersInertGasBetweenNativePorts(GameTestHelper h) {
-        var source = new BlockPos(3, 2, 3);
-        var destination = source.east(3);
-        var tank = CETransport.GAS_RECEIVER.get().defaultBlockState().setValue(BlockStateProperties.AXIS, Direction.Axis.X);
-        h.setBlock(source, tank);
-        h.setBlock(destination, tank);
-        var level = h.getLevel();
-        var feed = level.getCapability(Capabilities.FluidHandler.BLOCK, h.absolutePos(source), Direction.WEST);
-        var receiver = level.getCapability(Capabilities.FluidHandler.BLOCK, h.absolutePos(destination), Direction.WEST);
-        var gas = new FluidStack(CEFluids.ARGON_GAS.get(), 4000);
-        h.assertTrue(feed.fill(gas, EXECUTE) == gas.getAmount(), "The source has one full cylinder of inert gas");
-        var player = h.makeMockPlayer(GameType.SURVIVAL);
-        var cylinder = CESafety.GAS_CYLINDER.toStack();
-        var port = cylinder.getCapability(Capabilities.FluidHandler.ITEM);
-        h.assertTrue(port.fill(new FluidStack(CESharedChemicals.SULFUR_DIOXIDE.get(), 1000), EXECUTE) == 0
-            && port.fill(gas, SIMULATE) == 4000 && port.getFluidInTank(0).isEmpty(), "The portable cylinder only accepts inert gas, and simulation is read-only");
-        player.setItemInHand(InteractionHand.MAIN_HAND, cylinder);
-        useCylinder(h, player, source);
-        var carried = player.getItemInHand(InteractionHand.MAIN_HAND).getCapability(Capabilities.FluidHandler.ITEM).getFluidInTank(0);
-        h.assertTrue(carried.is(gas.getFluid()) && carried.getAmount() == 4000 && feed.getFluidInTank(0).isEmpty(),
-            "Right click loads the cylinder and debits the source");
-        useCylinder(h, player, destination);
-        h.assertTrue(receiver.getFluidInTank(0).is(gas.getFluid()) && receiver.getFluidInTank(0).getAmount() == 4000
-            && player.getItemInHand(InteractionHand.MAIN_HAND).getCapability(Capabilities.FluidHandler.ITEM).getFluidInTank(0).isEmpty(),
-            "The second right click puts the same charge in another tank");
-        h.succeed();
-    }
-
-    private static void useCylinder(GameTestHelper h, net.minecraft.world.entity.player.Player player, BlockPos tank) {
-        var absolute = h.absolutePos(tank);
-        player.getItemInHand(InteractionHand.MAIN_HAND).useOn(new UseOnContext(player, InteractionHand.MAIN_HAND,
-            new BlockHitResult(Vec3.atCenterOf(absolute), Direction.WEST, absolute, false)));
-    }
 }

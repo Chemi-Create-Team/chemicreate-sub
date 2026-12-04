@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Prints addon content still present in core (src/main) resources. Exit code 1 on violations.
-Needs nbtlib (PYTHONPATH) to check .nbt files. Addon ids are derived from the registrations in atomics/ and logistics/ Java code."""
+Needs nbtlib (PYTHONPATH) to check .nbt files. Addon ids are derived from the registrations in atomics/, logistics/ and armory/ Java code."""
 import os,re,sys,json,glob
 R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(R)
@@ -9,7 +9,7 @@ lit=re.compile(r'"([a-z][a-z0-9_]*)"')
 call=re.compile(r'\b\w+\(\s*"([a-z][a-z0-9_]*)"')
 def stems():
     s=set()
-    for m in ('src/main','atomics/src/main','logistics/src/main'):
+    for m in ('src/main','atomics/src/main','logistics/src/main','armory/src/main'):
         A=f'{R}/{m}/resources/assets/{NS}/'.replace('main/resources','main/resources')
         for sub in ('blockstates','models/item','textures/item'):
             if os.path.isdir(A+sub):
@@ -36,7 +36,7 @@ def alllit(root):
 
 def derive_ids():
     st=stems(); core=reg('src/main/java'); corelit=alllit('src/main/java'); out={}
-    for n in ('atomics','logistics'):
+    for n in ('atomics','logistics','armory'):
         root=f'{n}/src/main/java'
         regs=reg(root)
         i=(regs|(alllit(root)&st))-core

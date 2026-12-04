@@ -1,7 +1,7 @@
 {
   "display": {
     "icon": {
-      "id": "create_refinery_n_reactors:flow_regulator"
+      "id": "create_refinery_n_reactors:smart_control_pipe"
     },
     "title": {
       "translate": "advancement.create_refinery_n_reactors.guide.instruments"
@@ -15,12 +15,12 @@
   },
   "parent": "create_refinery_n_reactors:guide/pipes",
   "criteria": {
-    "flow_regulator": {
+    "smart_control_pipe": {
       "trigger": "minecraft:inventory_changed",
       "conditions": {
         "items": [
           {
-            "items": "create_refinery_n_reactors:flow_regulator"
+            "items": "create_refinery_n_reactors:smart_control_pipe"
           }
         ]
       }
@@ -28,7 +28,7 @@
   },
   "requirements": [
     [
-      "flow_regulator"
+      "smart_control_pipe"
     ]
   ]
 }

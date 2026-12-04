@@ -41,9 +41,8 @@ MIDDLE = {
     'high_pressure_separator': (['SIS', 'GPG', 'SIS'], {'S': STEEL_INGOT, 'I': IRON_SHEET, 'G': item('gas_tank_container'), 'P': {'tag': 'c:plates/stainless_steel'}}, 1),
     'relief_scrubber': (['SPS', 'GTG', 'SVS'], {'S': STAINLESS, 'P': item('create:fluid_pipe'), 'G': item('industrial_glass'),
         'T': item('create:fluid_tank'), 'V': item('create:fluid_valve')}, 1),
-    'flow_regulator': ([' R ', 'PMP', 'S S'], {'R': item('industrial_resin'), 'S': STAINLESS, 'P': item('create:fluid_pipe'), 'M': PRECISION}, 1),
-    # A flow regulator with a precision mechanism and a brass sheet for the actuator; the panel is a brass-framed board around a tube, a precision mechanism and a sight glass.
-    'smart_control_pipe': ([' M ', 'BRB', ' P '], {'M': PRECISION, 'B': item('create:brass_sheet'), 'R': item('flow_regulator'), 'P': item('create:fluid_pipe')}, 1),
+    # An industrial resin body with a precision mechanism and a brass sheet for the actuator; the panel is a brass-framed board around a tube, a precision mechanism and a sight glass.
+    'smart_control_pipe': ([' M ', 'BRB', ' P '], {'M': PRECISION, 'B': item('create:brass_sheet'), 'R': item('industrial_resin'), 'P': item('create:fluid_pipe')}, 1),
     'instrument_panel': (['BBB', 'GMT', 'IR '], {'B': item('create:brass_sheet'), 'G': item('minecraft:glass_pane'), 'M': PRECISION, 'T': TUBE, 'I': item('create:brass_ingot'), 'R': item('minecraft:redstone')}, 1),
     'pressure_reducing_valve': ([' B ', 'PVP', ' S '], {'B': item('create:brass_sheet'), 'P': item('stainless_steel_pipe'), 'V': item('create:fluid_valve'), 'S': STAINLESS}, 1),
     'ammonia_separator': (['SPS', 'PTP', 'SPS'], {'S': STAINLESS, 'P': item('create:fluid_pipe'), 'T': item('create:fluid_tank')}, 1),

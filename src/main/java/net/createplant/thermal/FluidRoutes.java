@@ -43,7 +43,7 @@ public final class FluidRoutes {
         Queue<BlockPos> queue=new ArrayDeque<>();BlockPos root=start.getPos();parents.put(root,null);queue.add(root);
         while (!queue.isEmpty() && count++<4096) {
             BlockPos at=queue.remove();if (!level.hasChunkAt(at)) continue;
-            if (level.getBlockEntity(at) instanceof net.createplant.block.entity.FlowRegulatorBlockEntity) valves.add(at);
+            if (level.getBlockEntity(at) instanceof net.createplant.block.entity.SmartControlPipeBlockEntity) valves.add(at);
             FluidTransportBehaviour pipe=FluidPropagator.getPipe(level,at);if (pipe==null) continue;
             int inputs=0;for (Direction side:Direction.values()) {var flow=pipe.getFlow(side);if (flow!=null && flow.inbound && flow.complete) inputs++;}
             if (inputs>1) ambiguous.add(at);

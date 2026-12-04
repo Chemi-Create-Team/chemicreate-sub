@@ -175,8 +175,6 @@ public final class SurvivalReachabilityGameTests {
         }
         if (has(items, "cooler_radiator", "cooling_fan")) for (var stream : ThermalStreams.cooledStreams().entrySet())
             if (fluids.contains(stream.getKey())) changed |= fluids.add(stream.getValue());
-        if (has(items, "tube_piped_tank") && fluids.contains(FluidForm.STEAM) && fluids.contains(CEProcessFluids.SLIME_COOLANT.get()))
-            changed |= fluids.add(FluidForm.WARM_SLIME_COOLANT);
         if(has(items,"reciprocating_compressor","reciprocating_cylinder"))for(var fluid:new ArrayList<>(fluids)){
             if(fluid instanceof Fluid substance)changed|=fluids.addAll(stateEntries(net.createplant.thermal.Compression.convert(new FluidStack(substance,1),true)));
             else if(fluid instanceof FluidForm form)changed|=fluids.addAll(stateEntries(net.createplant.thermal.Compression.convert(form.stack(1),true)));
@@ -192,7 +190,7 @@ public final class SurvivalReachabilityGameTests {
         if (fluids.contains(Fluids.WATER)) changed |= fluids.add(FluidForm.STEAM);
         if (has(items, "cooler_radiator", "cooling_fan") && fluids.contains(CEFluids.AMMONIA_GAS.get()))
             changed |= fluids.add(FluidForm.LIQUID_AMMONIA);
-        if (has(items, "tube_piped_tank", "pressure_reducing_valve", "reciprocating_compressor", "reciprocating_cylinder")
+        if (has(items, "pressure_reducing_valve", "reciprocating_compressor", "reciprocating_cylinder")
             && fluids.contains(FluidForm.LIQUID_OXYGEN)) {
             for (Object entry : new ArrayList<>(fluids)) {
                 if (!(entry instanceof Fluid vapour)) continue;

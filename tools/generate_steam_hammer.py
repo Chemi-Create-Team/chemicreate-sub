@@ -3,7 +3,7 @@
 
 from PIL import Image, ImageDraw
 
-from generate_portable_sprayers import A, D, NS, ALLOY, BRASS, COPPER, RED, RUBBER, STEEL, box, octagon, sheet, write
+from generate_portable_sprayers import AA as A, AD as D, NS, ROOT, ALLOY, BRASS, COPPER, RED, RUBBER, STEEL, box, octagon, sheet, write
 from generate_steam_gun import WOOD, sprites as gauge_sprites
 
 
@@ -93,7 +93,7 @@ def effect_icon():
         draw.polygon(((x, y - size), (x + 1, y - 1), (x + size, y), (x + 1, y + 1),
             (x, y + size), (x - 1, y + 1), (x - size, y), (x - 1, y - 1)), fill='#d49a3c', outline='#70502f')
         draw.point((x, y), fill='#ffeea5')
-    icon.save(A / 'textures/mob_effect/dazed.png')
+    icon.save(ROOT / 'src/main/resources/assets' / NS / 'textures/mob_effect/dazed.png')
 
 
 def recipe():

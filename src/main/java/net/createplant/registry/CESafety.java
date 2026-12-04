@@ -9,7 +9,6 @@ import net.createplant.block.GasDetectorBlock;
 import net.createplant.block.GasRecoveryDuctBlock;
 import net.createplant.block.entity.GasRecoveryDuctBlockEntity;
 import net.createplant.cloud.GasCloud;
-import net.createplant.item.GasCylinderItem;
 import net.createplant.item.GasMaskItem;
 import net.createplant.safety.ToxicGasEffect;
 import net.minecraft.core.Holder;
@@ -32,7 +31,6 @@ import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.fluids.BaseFlowingFluid;
 import net.neoforged.neoforge.fluids.FluidType;
-import net.neoforged.neoforge.fluids.SimpleFluidContent;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
@@ -70,10 +68,6 @@ public final class CESafety {
         () -> BlockEntityType.Builder.of(GasRecoveryDuctBlockEntity::new, GAS_RECOVERY_DUCT.get()).build(null));
     public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> RAW_PROCESS_GAS = new PlantFluid(FLUID_TYPES, FLUIDS, "raw_process_gas", 0xFFBFCAD0,
         () -> FluidType.Properties.create().supportsBoating(false), UnaryOperator.identity()).source;
-    public static final DeferredItem<GasCylinderItem> GAS_CYLINDER = ITEMS.register("inert_gas_cylinder",
-        () -> new GasCylinderItem(new Item.Properties().stacksTo(1)));
-    public static final Supplier<DataComponentType<SimpleFluidContent>> CYLINDER_CONTENTS = COMPONENTS.register("cylinder_contents",
-        () -> DataComponentType.<SimpleFluidContent>builder().persistent(SimpleFluidContent.CODEC).networkSynchronized(SimpleFluidContent.STREAM_CODEC).build());
 
     private CESafety() { }
     public static void register(IEventBus bus) {
@@ -88,7 +82,6 @@ public final class CESafety {
     }
 
     private static void capabilities(RegisterCapabilitiesEvent event) {
-        event.registerItem(Capabilities.FluidHandler.ITEM, (stack, context) -> GasCylinderItem.handler(stack), GAS_CYLINDER.get());
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, GAS_RECOVERY_DUCT_ENTITY.get(), GasRecoveryDuctBlockEntity::port);
     }
 }

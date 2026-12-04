@@ -1,10 +1,8 @@
 #!/usr/bin/env python3
-"""The fluid heat exchangers, each a straight run of one casing block: the 2 x 2 and 3 x 3 shell-and-tube exchangers, built of
-tube-piped tanks, and the 1 x 1 jacketed pipe. Writes their block states, models, textures, item models, loot, tags, recipes, names
+"""The fluid heat exchangers, each a straight run of one casing block: the shell-and-tube controllers and the 1 x 1 jacketed pipe. Writes their block states, models, textures, item models, loot, tags, recipes, names
 and Ponder lessons, and removes retired parts. Run from the repository root.
 
-The tube-piped tank is Create's fluid tank model laid on its side, with a tube sheet on each end; its connected textures join the cells
-of one formed exchanger (TubeTankCTBehaviour). A formed jacketed pipe's cell is segment * 13 (ExchangerStructure): segment 0 the first
+A formed jacketed pipe's cell is segment * 13 (ExchangerStructure): segment 0 the first
 end, 1 the middle, 2 the last end, 3 a one-block pipe. Its models are authored lying north: the first end is the south face."""
 import json
 import sys
@@ -13,7 +11,6 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from generate_petrochemical_ponder import OUT, Structure
 from generate_ponder_language import SHARED, generate as ponder_titles
-from generate_refrigeration import exchanger as shell_run
 
 ROOT = Path(__file__).resolve().parents[1]
 A = ROOT / 'src/main/resources/assets/create_refinery_n_reactors'
@@ -24,7 +21,6 @@ JACKET_TEXTURES = {'jacket': NS + 'block/jacketed_pipe/jacket', 'flange': NS + '
                    'pipe': 'create:block/pipes', 'particle': NS + 'block/jacketed_pipe/jacket'}
 RETIRED = ('heat_exchanger_support', 'heat_exchanger_casing', 'heat_exchanger_cover', 'heat_exchanger_tubes', 'heat_exchanger', 'large_heat_exchanger')
 NAMES = {
-    'tube_piped_tank': ('Tube-Piped Tank', 'チューブパイプドタンク', '管束储罐'),
     'heat_exchanger_controller': ('Shell-and-Tube Heat Exchanger Controller', 'シェル＆チューブ式熱交換器の制御部', '管壳式换热器控制部'),
     'large_heat_exchanger_controller': ('Large Shell-and-Tube Heat Exchanger Controller', '大型シェル＆チューブ式熱交換器の制御部', '大型管壳式换热器控制部'),
     'jacketed_pipe': ('Jacketed Pipe', '水冷ジャケット管', '夹套管'),
@@ -32,10 +28,8 @@ NAMES = {
 }
 SIDES = ('north', 'south', 'east', 'west', 'up', 'down')
 ITEMS = {'iron_pipe': ('Iron Pipe', '鉄パイプ', '铁管')}
-# Create's tank models put their top on the positive end of the axis once turned; the tube-piped tank turns the same way.
+# Create's tank models put their top on the positive end of the axis once turned.
 TURNS = {'north': {'x': 270}, 'south': {'x': 270}, 'east': {'x': 270, 'y': 270}, 'west': {'x': 270, 'y': 270}}
-SHELL_CASING = 'tube_piped_tank'
-SHELL_OFFSET = {2: 0, 3: 4}
 PLACES = 13
 
 
@@ -115,62 +109,7 @@ def textures():
     paint('flange', (132, 139, 148, 255), [((156, 163, 172, 255), [(0, 0, 16, 1), (0, 0, 1, 16)]), ((104, 110, 118, 255), [(0, 15, 16, 1), (15, 0, 1, 16)]),
                                            ((118, 125, 134, 255), [(4, 4, 2, 2), (10, 9, 2, 2), (5, 11, 2, 2)])])
     paint('bolt', (198, 204, 211, 255), [((120, 126, 134, 255), [(8, 0, 8, 16), (0, 8, 8, 8)])])
-    tube_sheet()
     iron_pipe()
-
-
-# Create's copper tank colours, from light to dark, and the tube bores.
-COPPER = {'light': (227, 130, 108, 255), 'lit': (214, 123, 91, 255), 'base': (194, 107, 76, 255), 'groove': (154, 80, 56, 255),
-          'dark': (144, 73, 49, 255), 'bore': (92, 48, 32, 255), 'deep': (74, 36, 22, 255)}
-
-
-def rim(x, y, size):
-    """The four-pixel riveted rim round a tank end, lit from the upper left; None inside it."""
-    depth, side = min((y, 'top'), (x, 'left'), (size - 1 - y, 'bottom'), (size - 1 - x, 'right'))
-    along = x if side in ('top', 'bottom') else y
-    if depth == 0: return COPPER['light'] if side in ('top', 'left') else COPPER['dark']
-    if depth == 2 and along % 4 == 2: return COPPER['lit']
-    if depth < 3: return COPPER['base']
-    if depth == 3: return COPPER['groove']
-    return None
-
-
-def sheet_pixel(x, y, size):
-    """A loose tank's end: the tube sheet, tube bores on a four-pixel pitch inside the rim."""
-    edge = rim(x, y, size)
-    if edge: return edge
-    px, py = x % 4, y % 4
-    if px in (1, 2) and py in (1, 2): return COPPER['deep'] if (px, py) == (1, 1) else COPPER['bore']
-    if px == 3 and py in (1, 2) or py == 3 and px in (1, 2): return COPPER['lit']
-    return COPPER['base']
-
-
-def head_pixel(x, y, size):
-    """A formed exchanger's end: the bolted cover over the tube sheet, its plate dished in from the rim."""
-    edge = rim(x, y, size)
-    if edge: return edge
-    depth, side = min((y, 'top'), (x, 'left'), (size - 1 - y, 'bottom'), (size - 1 - x, 'right'))
-    if depth == 5: return COPPER['lit'] if side in ('top', 'left') else COPPER['dark']
-    return COPPER['base']
-
-
-def tube_sheet():
-    """The tank ends, each as a single tile and as a connected sheet in Create's rectangle layout, its 3 x 3 picture in the upper
-    right tiles and the single tile at the lower left; the one-wide strips are never used, as an exchanger is square across.
-    A loose tank shows its tube sheet; a formed exchanger closes both ends with a cover, as the channel heads of a real one."""
-    from PIL import Image
-    folder = A / 'textures/block/tube_piped_tank'
-    folder.mkdir(parents=True, exist_ok=True)
-    for name, pixel in (('tube_sheet', sheet_pixel), ('channel_head', head_pixel)):
-        single = Image.new('RGBA', (16, 16))
-        for x in range(16):
-            for y in range(16): single.putpixel((x, y), pixel(x, y, 16))
-        single.save(folder / f'{name}.png')
-        connected = Image.new('RGBA', (64, 64))
-        for x in range(48):
-            for y in range(48): connected.putpixel((16 + x, y), pixel(x, y, 48))
-        connected.paste(single, (0, 48))
-        connected.save(folder / f'{name}_connected.png')
 
 
 def iron_pipe():
@@ -187,18 +126,8 @@ def iron_pipe():
 
 
 def assets():
-    # Authored standing like Create's tank; turned onto its side, the down face would read upside down and mirrored, so it is turned
-    # half round to keep both tube sheets upright for the connected texture.
-    faces = {side: {'texture': '#end' if side in ('up', 'down') else '#side', 'uv': [0, 0, 16, 16], 'cullface': side} for side in SIDES}
-    faces['down']['rotation'] = 180
-    tank, head = (write_model(path, {'parent': 'minecraft:block/block', 'textures': {
-        'end': NS + f'block/tube_piped_tank/{end}', 'side': 'create:block/fluid_tank', 'particle': 'create:block/fluid_tank'},
-        'elements': [{'from': [0, 0, 0], 'to': [16, 16, 16], 'faces': faces}]}) for path, end in (('tube_piped_tank', 'tube_sheet'), ('tube_piped_tank_formed', 'channel_head')))
-    write(A / 'blockstates' / f'{SHELL_CASING}.json', {'variants': {f'facing={facing},formed={str(formed).lower()}': {'model': head if formed else tank, **turn}
-                                                                   for facing, turn in TURNS.items() for formed in (False, True)}})
     for block in ('heat_exchanger_controller', 'large_heat_exchanger_controller'):
-        write(A / 'blockstates' / f'{block}.json', {'variants': {f'facing={facing}': {'model': head, **turn} for facing, turn in TURNS.items()}})
-    write(A / 'models/item' / f'{SHELL_CASING}.json', {'parent': tank})
+        write(A / 'blockstates' / f'{block}.json', {'variants': {f'facing={facing}': {'model': 'minecraft:block/iron_block', **turn} for facing, turn in TURNS.items()}})
     write(A / 'models/item/iron_pipe.json', {'parent': 'minecraft:item/generated', 'textures': {'layer0': NS + 'item/iron_pipe'}})
     alone = model('jacketed_pipe/single', jacket_cell(3))
     variants = {'formed=false': {'model': alone}}
@@ -225,17 +154,12 @@ def data():
     loot = lambda drop: {'type': 'minecraft:block', 'pools': [{'rolls': 1, 'entries': [{'type': 'minecraft:item', 'name': NS + drop}],
                                                                 'conditions': [{'condition': 'minecraft:survives_explosion'}]}]}
     for block in NAMES:
-        table = loot(SHELL_CASING if 'heat_exchanger' in block else block.removesuffix('_controller'))
+        table = {'type': 'minecraft:block', 'pools': []} if 'heat_exchanger' in block else loot(block.removesuffix('_controller'))
         if block.startswith('jacketed_pipe'):
             table['pools'].append({**table['pools'][0], 'entries': [{'type': 'minecraft:item', 'name': 'create:fluid_pipe'}]})
         write(D / 'create_refinery_n_reactors/loot_table/blocks' / f'{block}.json', table)
     recipes = D / 'create_refinery_n_reactors/recipe'
     write(recipes / 'pressing/iron_pipe.json', {'type': 'create:pressing', 'ingredients': [{'tag': 'c:plates/iron'}], 'results': [{'id': NS + 'iron_pipe'}]})
-    # Any of the plant's liquid and pressure tanks, or Create's own, takes the tube bundle.
-    write(D / 'create_refinery_n_reactors/tags/item/tanks.json', {'values': ['create:fluid_tank'] + [NS + name for name in (
-        'gas_receiver', 'cryogenic_tank')]})
-    write(recipes / f'{SHELL_CASING}.json', {'type': 'minecraft:crafting_shapeless', 'category': 'misc', 'ingredients': [
-        {'tag': NS + 'tanks'}] + [{'item': NS + 'iron_pipe'}] * 4, 'result': {'id': NS + SHELL_CASING, 'count': 1}})
     for tag in (D / 'minecraft/tags/block/mineable/pickaxe.json', D / 'create/tags/block/non_movable.json'):
         current = json.loads(tag.read_text())
         values = [v for v in current['values'] if v.removeprefix(NS) not in RETIRED]
@@ -280,22 +204,6 @@ def save(scene, lesson):
 
 
 def lessons():
-    shell = Structure(11, 5)
-    shell_run(shell, 3, 1, 4, 4)
-    # The tube side along the bottom from west to east through both end faces; the shell side the other way, in at the top of the east
-    # end and out at the west: counterflow.
-    tank(shell, 0, 1, 4); shell.pump(1, 1, 4, 'east'); pipe(shell, 2, 1, 4, 'east', 'west')
-    pipe(shell, 7, 1, 4, 'east', 'west'); shell.pump(8, 1, 4, 'east'); tank(shell, 9, 1, 4)
-    tank(shell, 3, 3, 1); shell.pump(3, 3, 2, 'north'); pipe(shell, 3, 3, 3, 'north', 'south'); pipe(shell, 3, 3, 4, 'north', 'down')
-    pipe(shell, 6, 3, 4, 'north', 'down'); pipe(shell, 6, 3, 3, 'north', 'south'); shell.pump(6, 3, 2, 'south'); tank(shell, 6, 3, 1)
-    save(shell, 'heat_exchanger')
-    large = Structure(11, 6)
-    shell_run(large, 3, 1, 3, 4, 3)
-    tank(large, 0, 1, 3); large.pump(1, 1, 3, 'east'); pipe(large, 2, 1, 3, 'east', 'west')
-    pipe(large, 7, 1, 3, 'east', 'west'); large.pump(8, 1, 3, 'east'); tank(large, 9, 1, 3)
-    tank(large, 3, 4, 0); large.pump(3, 4, 1, 'north'); pipe(large, 3, 4, 2, 'north', 'south'); pipe(large, 3, 4, 3, 'north', 'down')
-    pipe(large, 6, 4, 3, 'north', 'down'); pipe(large, 6, 4, 2, 'north', 'south'); large.pump(6, 4, 1, 'south'); tank(large, 6, 4, 0)
-    save(large, 'large_heat_exchanger')
     jacket = Structure(11, 5)
     for index in range(4):
         segment = 0 if index == 0 else 2 if index == 3 else 1
@@ -308,39 +216,6 @@ def lessons():
     pipe(jacket, 6, 1, 4, 'up', 'south'); pipe(jacket, 6, 1, 5, 'north', 'south'); jacket.pump(6, 1, 6, 'south'); tank(jacket, 6, 1, 7)
     save(jacket, 'jacketed_pipe')
     return {
-        'heat_exchanger': ({'size': 11, 'height': 5, 'scale': .6, 'formed': 'step_1', 'components': [SHELL_CASING]}, [
-            ({'target': [3, 1, 4], 'reveal': [3, 1, 4, 3, 2, 5], 'item': NS + SHELL_CASING},
-             ('Craft tube-piped tanks from a tank and four iron pipes, pressed from iron sheets. Set them 2 × 2 across; they lie along the way you look.',
-              'チューブパイプドタンクは、タンクと鉄パイプ4本（鉄板をプレス）で作ります。断面2×2に置きます。タンクは見ている方向に沿って寝かせて置かれます。',
-              '管束储罐由储罐和4根铁管（用压机压制铁板）合成。摆成2×2截面，储罐沿视线方向横放。')),
-            ({'target': [6, 1, 4], 'reveal': [4, 1, 4, 6, 2, 5]},
-             ('Lay them two to twelve long in a straight run. Only then do the tanks join into one shell, both ends close with a cover over the tubes, and it works as a heat exchanger; a longer run moves more heat.',
-              '一直線に長さ2～12で並べると、初めてタンクの外側がつながって1つの胴になり、両端が管を覆うふたで閉じて、熱交換器として動きます。長いほど多くの熱を移します。',
-              '沿直线排成2～12格长后，储罐外壳才连成一体，两端由盖住管束的端盖封闭，作为换热器工作。越长传热越多。')),
-            ({'target': [2, 1, 4], 'reveal': [0, 1, 0, 10, 4, 10]},
-             ('The tube side flows through the two end covers, the shell side through the top of each end. Send the two streams opposite ways, as here, for counterflow: it cools and heats far better than both flowing the same way.',
-              '管側は両端のふたの面から、胴側は両端の上面から出入りします。ここのように2つの流れを反対向きに流すと対向流になり、同じ向きに流す並流よりずっとよく冷やし、温めます。',
-              '管程从两端端盖进出，壳程从两端顶面进出。像这里一样让两股流体反向流动即为逆流，冷却和加热效果远好于同向流动的并流。')),
-            ({'target': [4, 2, 4], 'speed': 64},
-             ('Heat passes by itself from the hotter stream to the colder. Goggles show both temperatures and the heat moved.',
-              '熱は温度の高い流れから低い流れへ自動で移ります。ゴーグルで両側の温度と移した熱量を確認できます。',
-              '热量自动从较热的流体传向较冷的流体。护目镜可查看两侧温度和传热量。')),
-        ]),
-        'large_heat_exchanger': ({'size': 11, 'height': 6, 'scale': .55, 'formed': 'step_1', 'components': [SHELL_CASING]}, [
-            ({'target': [3, 1, 3], 'reveal': [3, 1, 3, 3, 3, 5], 'item': NS + SHELL_CASING},
-             ('The large exchanger uses the same tube-piped tanks, set 3 × 3 across.',
-              '大型も同じチューブパイプドタンクを、断面3×3に置いて作ります。', '大型换热器使用相同的管束储罐，摆成3×3截面。')),
-            ({'target': [6, 1, 3], 'reveal': [4, 1, 3, 6, 3, 5]},
-             ('It needs at least three in a row, up to twelve, before the tanks join, the ends close and it works. Each block of length moves about twice the heat of the 2 × 2 one.',
-              '3個以上（最大12）並べて初めて外側がつながり、両端がふたで閉じて動きます。長さ1ブロックあたり、2×2の約2倍の熱を移します。',
-              '至少排成3格（最多12格）后外壳才连成一体、两端封闭并工作。每格长度的传热量约为2×2型的两倍。')),
-            ({'target': [2, 1, 3], 'reveal': [0, 1, 0, 10, 5, 10]},
-             ('The tube side flows through the two end covers, the shell side through the top of each end, as on the smaller one; run them opposite ways for counterflow.',
-              '管側は両端のふた、胴側は両端の上面から出入りします。2×2と同じく、反対向きに流すと対向流になります。', '管程从两端端盖进出，壳程从两端顶面进出，与2×2型相同；反向流动即为逆流。')),
-            ({'target': [4, 2, 3], 'speed': 64},
-             ('Use it where a 2 × 2 exchanger twelve blocks long is not enough, such as large cooling or condensing duties.',
-              '長さ12の2×2でも熱交換が足りない、大量の冷却や凝縮に使います。', '用于12格长的2×2型仍不够用的大量冷却或冷凝。')),
-        ]),
         'jacketed_pipe': ({'size': 11, 'height': 5, 'scale': .6, 'formed': 'step_1', 'components': ['jacketed_pipe']}, [
             ({'target': [3, 2, 4], 'reveal': [3, 2, 4, 6, 2, 4], 'item': 'create:fluid_pipe'},
              ('Run an ordinary fluid pipe straight and level where the fluid is to be cooled or heated.',
@@ -370,12 +245,10 @@ def tutorials():
     # The new lessons take the retired rack's place in the catalogue, or keep their own on a later run.
     rebuilt = []
     for entry in catalog:
-        if entry['id'] in ('reactor_plant_preheat', 'heat_exchanger'): rebuilt += list(built.values())
+        if entry['id'] in ('reactor_plant_preheat', 'jacketed_pipe'): rebuilt += list(built.values())
         elif entry['id'] not in built and not entry['id'].startswith('reactor_plant_preheat'): rebuilt.append(entry)
     write(path, rebuilt)
-    titles = {'heat_exchanger': ('Shell-and-tube heat exchanger', 'シェル＆チューブ式熱交換器', '管壳式换热器'),
-              'large_heat_exchanger': ('Large shell-and-tube heat exchanger', '大型シェル＆チューブ式熱交換器', '大型管壳式换热器'),
-              'jacketed_pipe': ('Jacketed pipe', '水冷ジャケット管', '夹套管')}
+    titles = {'jacketed_pipe': ('Jacketed pipe', '水冷ジャケット管', '夹套管')}
     for index, language in enumerate(('en_us', 'ja_jp', 'zh_cn')):
         lang = A / 'lang' / f'{language}.json'
         strings = json.loads(lang.read_text())
@@ -398,4 +271,4 @@ if __name__ == '__main__':
     data()
     retire()
     tutorials()
-    print('Generated the 2 x 2 and 3 x 3 shell-and-tube heat exchangers and the jacketed pipe, their models, lessons and names')
+    print('Generated the jacketed pipe, their models, lessons and names')

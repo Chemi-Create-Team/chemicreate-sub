@@ -98,7 +98,7 @@ public class CraftingRecipeGameTests {
             h.assertTrue(!BuiltInRegistries.BLOCK.containsKey(id) && !BuiltInRegistries.ITEM.containsKey(id) && manager.byKey(id).isEmpty(),
                 "The retired drive has no registered block, item or recipe: " + id);
         }
-        for (String name : List.of("lidded_vessel", "reactor_impeller", "vessel_stirrer", "reactor_separator_core", "large_absorption_tower", "tube_piped_tank", "jacketed_pipe"))
+        for (String name : List.of("lidded_vessel", "reactor_impeller", "vessel_stirrer", "reactor_separator_core", "large_absorption_tower", "jacketed_pipe"))
             h.assertTrue(BuiltInRegistries.ITEM.containsKey(CreatePlant.location(name)), "The current vessel, internal, tower or heat exchanger remains registered: " + name);
         h.assertTrue(manager.byKey(CreatePlant.location("lidded_vessel")).isPresent() && manager.byKey(CreatePlant.location("stirred_tank")).isPresent()
             && manager.byKey(CreatePlant.location("stirred_tank_from_stainless_tank")).isEmpty(), "Storage and stirred tanks have their own recipes");
@@ -261,7 +261,6 @@ public class CraftingRecipeGameTests {
         var manager = h.getLevel().getRecipeManager();
         Map<String, String> materialUses = Map.of(
             "electrolysis_furnace_shell", "zirconia",
-            "flow_regulator", "industrial_resin",
             "fuel_cell", "industrial_resin",
             "relief_scrubber", "industrial_glass");
         for (var use : materialUses.entrySet()) {

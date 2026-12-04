@@ -27,7 +27,7 @@ Minecraft 1.21.1 / NeoForge 向けの Create 6.0.10 アドオンです（リポ�
 
 ### アドオン（開発停止中）
 
-原子炉・核融合・製鉄・蒸気タービンは`atomics/`（`create_rnr_atomics`）、採掘・物流（クァーリー、門型クレーンなど）は`logistics/`（`create_rnr_logistics`）の別ソースセットです。0.6.2から開発を停止しており、既定では本体のみ起動します。ブロックIDは`create_refinery_n_reactors:`のままです。分離の経緯は[docs/split-plan.md](docs/split-plan.md)。関連資料：[RBMK](docs/rbmk-reactor.md)、[核融合炉](docs/FUSION_REACTOR.md)、[製鋼](docs/steelworks.md)、[クァーリー](docs/quarry.md)。本体だけでは重水・ヘリウム・溶鋼などは作れません。
+原子炉・核融合・製鉄・蒸気タービンは`atomics/`（`create_rnr_atomics`）、採掘・物流（クァーリー、門型クレーンなど）は`logistics/`（`create_rnr_logistics`）、火炎放射器・液体噴射器・蒸気銃・蒸気ハンマーは`armory/`（`create_rnr_armory`）の別ソースセットです。0.6.2から開発を停止しており、既定では本体のみ起動します。ブロックIDは`create_refinery_n_reactors:`のままです。分離の経緯は[docs/split-plan.md](docs/split-plan.md)。関連資料：[RBMK](docs/rbmk-reactor.md)、[核融合炉](docs/FUSION_REACTOR.md)、[製鋼](docs/steelworks.md)、[クァーリー](docs/quarry.md)。本体だけでは重水・ヘリウム・溶鋼などは作れません。
 
 ## 始め方
 

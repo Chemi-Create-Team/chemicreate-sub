@@ -1,10 +1,10 @@
-"""Merged view of the core, atomics and logistics resource roots (first root wins for files)."""
+"""Merged view of the core, atomics, logistics and armory resource roots (first root wins for files)."""
 import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 NAMESPACE = 'create_refinery_n_reactors'
-ROOTS = [ROOT / base / 'src/main/resources/assets' / NAMESPACE for base in ('.', 'atomics', 'logistics')]
+ROOTS = [ROOT / base / 'src/main/resources/assets' / NAMESPACE for base in ('.', 'atomics', 'logistics', 'armory')]
 
 
 def find(relative):

@@ -198,68 +198,6 @@ public final class DownstreamMaterialsGameTests {
         h.succeed();
     }
 
-    @GameTest(template = "test_fractionation")
-    public static void phosphateBlendFillsAndTreatsCropsThroughTheNativeSpout(GameTestHelper h) {
-        var basin = basin(h, new BlockPos(9, 3, 4));
-        insert(h, basin.getInputInventory(), CEItems.PHOSPHATE_FERTILIZER.toStack());
-        insert(h, basin.getInputInventory(), CESharedChemicals.BORAX.toStack());
-        fill(h, basin.inputTank.getCapability(), stack(Fluids.WATER, 250));
-        h.assertTrue(BasinRecipe.apply(basin, recipe(h, "mixing/phosphate_compound")), "The basin produces phosphate compound");
-        var compound = take(h, basin.getOutputInventory(), CEItems.PHOSPHATE_COMPOUND.get(), 3);
-
-        var vessel = vessel(h, new BlockPos(4, 3, 4));
-        insert(h, vessel.itemPort(), compound.copyWithCount(1));
-        insert(h, vessel.itemPort(), CEItems.UREA.toStack());
-        insert(h, vessel.itemPort(), CEItems.POTASH.toStack());
-        var port = vessel.port(Direction.NORTH);
-        fill(h, port, stack(net.createplant.thermal.FluidForm.LIQUID_AMMONIA, 100));
-        fill(h, port, stack(Fluids.WATER, 400));
-        tick(vessel);
-        var fertilizer = take(h, port, CEProcessFluids.LIQUID_FERTILIZER.get(), 500);
-        var empty = CEPortableTools.CHEMICAL_SPRAYER.toStack();
-        h.assertTrue(FillingBySpout.canItemBeFilled(h.getLevel(), empty), "Create's spout recognizes its fill capability");
-        int needed = FillingBySpout.getRequiredAmountForItem(h.getLevel(), empty, fertilizer);
-        h.assertTrue(needed == 500, "The spout can transfer the available partial fill, got " + needed);
-        var filled = FillingBySpout.fillItem(h.getLevel(), needed, empty, fertilizer);
-        h.assertTrue(PortableToolFluidHandler.contents(filled).getAmount() == 500, "Native filling retained the full batch");
-
-        var center = new BlockPos(12, 3, 12);
-        for (int x = -1; x <= 1; x++) {
-            for (int z = -1; z <= 1; z++) {
-                var pos = center.offset(x, 0, z);
-                h.setBlock(pos.below(), Blocks.FARMLAND.defaultBlockState().setValue(FarmBlock.MOISTURE, 7));
-                h.setBlock(pos, Blocks.WHEAT);
-            }
-        }
-        var player = h.makeMockPlayer(GameType.SURVIVAL);
-        player.setItemInHand(InteractionHand.MAIN_HAND, filled);
-        var eye = Vec3.atCenterOf(h.absolutePos(center.north(4))).add(0, .6, 0);
-        var target = Vec3.atBottomCenterOf(h.absolutePos(center)).add(0, .1, 0);
-        var delta = target.subtract(eye);
-        float yaw = (float) Math.toDegrees(Math.atan2(-delta.x, delta.z));
-        float pitch = (float) Math.toDegrees(Math.atan2(-delta.y, delta.horizontalDistance()));
-        player.moveTo(eye.x, eye.y - player.getEyeHeight(), eye.z, yaw, pitch);
-        var tool = (SprayToolItem) filled.getItem();
-        tool.use(h.getLevel(), player, InteractionHand.MAIN_HAND);
-
-        int duration = tool.getUseDuration(filled, player);
-        h.setBlock(center.north(2), Blocks.STONE);
-        h.setBlock(center.north(2).above(), Blocks.STONE);
-        tool.onUseTick(h.getLevel(), player, filled, duration);
-        h.assertTrue(PortableToolFluidHandler.contents(filled).getAmount() == 500, "A blocked spray charges nothing");
-        h.setBlock(center.north(2), Blocks.AIR);
-        h.setBlock(center.north(2).above(), Blocks.AIR);
-        tool.onUseTick(h.getLevel(), player, filled, duration);
-        h.assertTrue(PortableToolFluidHandler.contents(filled).getAmount() == 400,
-            "A successful area application costs 100 mB");
-        for (int x = -1; x <= 1; x++)
-            for (int z = -1; z <= 1; z++)
-                h.assertTrue(h.getBlockState(center.offset(x, 0, z)).getValue(CropBlock.AGE) == 1, "All nine crops grow");
-        tool.onUseTick(h.getLevel(), player, filled, duration);
-        h.assertTrue(PortableToolFluidHandler.contents(filled).getAmount() == 400, "Retreating the same plot charges nothing");
-        h.succeed();
-    }
-
     private static FluidStack cut(GameTestHelper h, BlockPos pos, String name, FluidStack feed, int index) {
         var profile = DistillationProfile.fraction(name);
         int height = DistillationProfile.requiredHeight(name);
@@ -285,22 +223,22 @@ public final class DownstreamMaterialsGameTests {
             .setValue(BlazeBurnerBlock.HEAT_LEVEL, BlazeBurnerBlock.HeatLevel.SEETHING));
     }
 
-    private static ReactorMachineBlockEntity vessel(GameTestHelper h, BlockPos pos) {
+    public static ReactorMachineBlockEntity vessel(GameTestHelper h, BlockPos pos) {
         var vessel = ReactorGameTests.assemble(h.getLevel(), h.absolutePos(pos), ReactorModule.STIRRED, 1);
         ReactorGameTests.heat(vessel, HeatCondition.HEATED);
         ReactorGameTests.speed(vessel, 32);
         return vessel;
     }
 
-    private static void tick(ReactorMachineBlockEntity vessel) {
+    public static void tick(ReactorMachineBlockEntity vessel) {
         for (int tick = 0; tick < 200; tick++) vessel.tickProcess();
     }
 
-    private static FluidStack stack(net.createplant.thermal.FluidForm form, int amount) {
+    public static FluidStack stack(net.createplant.thermal.FluidForm form, int amount) {
         return form.stack(amount);
     }
 
-    private static FluidStack take(GameTestHelper h, IFluidHandler port, net.createplant.thermal.FluidForm form, int amount) {
+    public static FluidStack take(GameTestHelper h, IFluidHandler port, net.createplant.thermal.FluidForm form, int amount) {
         var made = port.drain(form.stack(amount + 1), SIMULATE);
         if (made.isEmpty()) {
             for (int tank = 0; tank < port.getTanks(); tank++) {
@@ -315,15 +253,15 @@ public final class DownstreamMaterialsGameTests {
         return port.drain(made, EXECUTE);
     }
 
-    private static FluidStack stack(Fluid fluid, int amount) {
+    public static FluidStack stack(Fluid fluid, int amount) {
         return new FluidStack(fluid, amount);
     }
 
-    private static void fill(GameTestHelper h, IFluidHandler port, FluidStack fluid) {
+    public static void fill(GameTestHelper h, IFluidHandler port, FluidStack fluid) {
         h.assertTrue(port.fill(fluid, EXECUTE) == fluid.getAmount(), "The inlet accepts " + fluid);
     }
 
-    private static FluidStack take(GameTestHelper h, IFluidHandler port, Fluid fluid, int amount) {
+    public static FluidStack take(GameTestHelper h, IFluidHandler port, Fluid fluid, int amount) {
         var request = stack(fluid, amount + 1);
         var made = port.drain(request, SIMULATE);
         if (made.isEmpty()) {
@@ -339,11 +277,11 @@ public final class DownstreamMaterialsGameTests {
         return port.drain(made, EXECUTE);
     }
 
-    private static void insert(GameTestHelper h, IItemHandler port, ItemStack input) {
+    public static void insert(GameTestHelper h, IItemHandler port, ItemStack input) {
         h.assertTrue(ItemHandlerHelper.insertItemStacked(port, input, false).isEmpty(), "The inlet accepts " + input);
     }
 
-    private static ItemStack take(GameTestHelper h, IItemHandler port, Item item, int amount) {
+    public static ItemStack take(GameTestHelper h, IItemHandler port, Item item, int amount) {
         for (int slot = 0; slot < port.getSlots(); slot++) {
             if (!port.getStackInSlot(slot).is(item)) continue;
             var made = port.extractItem(slot, amount + 1, false);
@@ -353,14 +291,14 @@ public final class DownstreamMaterialsGameTests {
         throw new AssertionError("Missing output " + item);
     }
 
-    private static BasinBlockEntity basin(GameTestHelper h, BlockPos pos) {
+    public static BasinBlockEntity basin(GameTestHelper h, BlockPos pos) {
         h.setBlock(pos, AllBlocks.BASIN.get());
         var basin = (BasinBlockEntity) h.getBlockEntity(pos);
         basin.tick();
         return basin;
     }
 
-    private static Recipe<?> recipe(GameTestHelper h, String name) {
+    public static Recipe<?> recipe(GameTestHelper h, String name) {
         return h.getLevel().getRecipeManager().byKey(CreatePlant.location(name)).orElseThrow().value();
     }
 }

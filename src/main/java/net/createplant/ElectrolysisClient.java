@@ -86,7 +86,6 @@ public class ElectrolysisClient {
         event.registerBlockEntityRenderer(net.createplant.registry.CEElectrolysis.HEAD_ENTITY.get(), net.createplant.client.ElectrodeHeadRenderer::new);
         event.registerBlockEntityRenderer(net.createplant.registry.CEElectrolysis.CONTROLLER_ENTITY.get(), net.createplant.client.ElectrolysisControllerRenderer::new);
         event.registerBlockEntityRenderer(CEIsotopeGases.COLD_BOX_ENTITY.get(), com.simibubi.create.content.kinetics.base.KineticBlockEntityRenderer::new);
-        event.registerBlockEntityRenderer(net.createplant.registry.CEHeating.REGULATOR_ENTITY.get(),net.createplant.client.FlowRegulatorRenderer::new);
         event.registerBlockEntityRenderer(net.createplant.registry.CEHeating.SMART_PIPE_ENTITY.get(),net.createplant.client.SmartControlPipeRenderer::new);
         event.registerBlockEntityRenderer(net.createplant.registry.CEHeating.PANEL_ENTITY.get(),net.createplant.client.InstrumentPanelRenderer::new);
         event.registerBlockEntityRenderer(net.createplant.registry.CEGasBell.TANK_ENTITY.get(),net.createplant.client.GasHolderRenderer::new);

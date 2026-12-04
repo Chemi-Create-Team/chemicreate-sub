@@ -216,64 +216,6 @@ public final class GasifierGameTests {
         h.succeed();
     }
 
-    @GameTest(template = "test_fractionation", timeoutTicks = 840)
-    public static void pumpedOutputCanBeCooledAndStored(GameTestHelper h) {
-        var gasifier = build(h);
-        h.assertTrue(gasifier.rebuild(), "Gasifier forms");
-        charge(h, 1, FluidForm.STEAM.stack(250));
-        burner(h, BlazeBurnerBlock.HeatLevel.SMOULDERING);
-        var furnace = BASE.below();
-        h.assertTrue(BlazeBurnerBlock.tryInsert(h.getBlockState(furnace), h.getLevel(), h.absolutePos(furnace),
-            Items.COAL.getDefaultInstance(), false, false, false).getResult().consumesAction(), "The external burner lights with ordinary coal");
-
-        var elbow = OUTLET.above();
-        var pump = elbow.east();
-        var exchanger = ThermalControlGameTests.build(h.getLevel(), h.absolutePos(pump.east(2)), Direction.NORTH, 2);
-        var receivingTube = ThermalControlGameTests.shell(exchanger, 1);
-        h.assertTrue(receivingTube.fill(new FluidStack(Fluids.WATER, 600), EXECUTE) == 600, "The exchanger has finite coolant");
-
-        h.setBlock(elbow, AllBlocks.FLUID_PIPE.getDefaultState()
-            .setValue(FluidPipeBlock.DOWN, true).setValue(FluidPipeBlock.EAST, true));
-        h.setBlock(pump.east(), AllBlocks.FLUID_PIPE.getDefaultState()
-            .setValue(FluidPipeBlock.WEST, true).setValue(FluidPipeBlock.EAST, true));
-        h.setBlock(pump, AllBlocks.MECHANICAL_PUMP.getDefaultState().setValue(PumpBlock.FACING, Direction.EAST));
-        var cog = pump.south();
-        h.setBlock(cog, AllBlocks.COGWHEEL.getDefaultState().setValue(BlockStateProperties.AXIS, Direction.Axis.X));
-        h.setBlock(cog.west(), AllBlocks.CREATIVE_MOTOR.getDefaultState().setValue(BlockStateProperties.FACING, Direction.EAST));
-        ((CreativeMotorBlockEntity) h.getBlockEntity(cog.west())).generatedSpeed.setValue(64);
-
-        var receiver=pump.east(7);
-        int length=net.createplant.block.GasTankContainerBlock.length(1);
-        var container=CETransport.GAS_TANK_CONTAINER.get().defaultBlockState().setValue(net.createplant.block.GasTankContainerBlock.AXIS,Direction.Axis.X);
-        for(int x=0;x<length;x++)h.setBlock(receiver.east(x),container);
-        for(int x:new int[]{4,6})h.setBlock(pump.east(x),AllBlocks.FLUID_PIPE.getDefaultState().setValue(FluidPipeBlock.WEST,true).setValue(FluidPipeBlock.EAST,true));
-        var second=pump.east(5);
-        h.setBlock(second,AllBlocks.MECHANICAL_PUMP.getDefaultState().setValue(PumpBlock.FACING,Direction.EAST));
-        h.setBlock(second.south(),AllBlocks.COGWHEEL.getDefaultState().setValue(BlockStateProperties.AXIS,Direction.Axis.X));
-        h.setBlock(second.south().west(),AllBlocks.CREATIVE_MOTOR.getDefaultState().setValue(BlockStateProperties.FACING,Direction.EAST));
-        ((CreativeMotorBlockEntity)h.getBlockEntity(second.south().west())).generatedSpeed.setValue(64);
-        h.runAfterDelay(5, () -> {
-            var maximum = MachineReadings.read(gasifier, "production_fluid_max");
-            h.assertTrue(maximum != null && maximum.value() == 300 && MachineReadings.productionBottleneck(gasifier).getContents()
-                instanceof net.minecraft.network.chat.contents.TranslatableContents reason && reason.getKey().endsWith(".heat"),
-                "A preheating gasifier shows the single recipe's 300 mB/s wet-gas rating and the heating bottleneck");
-        });
-        // One lit burner warms the furnace body to its reaction temperature in about twelve seconds.
-        h.runAfterDelay(330, () -> {
-            var current = MachineReadings.read(gasifier, "production_fluid");
-            h.assertTrue(current != null && current.value() > 0, "The rolling meter counts the committed gasification batch");
-        });
-        h.runAfterDelay(810, () -> {
-            var current = MachineReadings.read(gasifier, "production_fluid");
-            h.assertTrue(current != null && current.value() == 0, "The old batch ages out of the rolling window");
-            var water=fluid(h,receiver,Direction.DOWN).drain(new FluidStack(Fluids.WATER,600),EXECUTE);
-            var gas=fluid(h,receiver,Direction.WEST).getFluidInTank(0);
-            h.assertTrue(water.is(Fluids.WATER) && water.getAmount()==100,"The second Create pump sends the condensed water into the tank sump: "+water);
-            h.assertTrue(gas.is(CEProcessFluids.WATER_GAS.get()) && gas.getAmount()==500 && gasifier.fluid(2).isEmpty()
-                && FluidHazards.of(gas).kelvin()>=283.15 && FluidHazards.of(gas).kelvin()<373,"The same pump sends the full dry gas volume without mixing the water back in: "+gas);
-            h.succeed();
-        });
-    }
 
     @GameTest(template = "test_fractionation", timeoutTicks = 640)
     public static void pipedGasSuperheatsABlazeBurner(GameTestHelper h) {

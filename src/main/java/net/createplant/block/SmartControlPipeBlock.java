@@ -1,18 +1,25 @@
 package net.createplant.block;
 
+import com.simibubi.create.content.fluids.pipes.AxisPipeBlock;
+import com.simibubi.create.foundation.block.IBE;
 import net.createplant.block.entity.SmartControlPipeBlockEntity;
 import net.createplant.registry.CEHeating;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.InteractionResult;
+import net.minecraft.world.*;
+import net.minecraft.world.item.*;
 import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.*;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
-/** The flow regulator's pipe with a controlled opening; pairing is handled by {@link net.createplant.control.ControlPairing}. */
-public class SmartControlPipeBlock extends FlowRegulatorBlock {
+/** A pipe with a controlled opening; pairing is handled by {@link net.createplant.control.ControlPairing}. */
+public class SmartControlPipeBlock extends AxisPipeBlock implements IBE<SmartControlPipeBlockEntity> {
     public SmartControlPipeBlock(Properties properties) { super(properties); }
-    @Override public Class<net.createplant.block.entity.FlowRegulatorBlockEntity> getBlockEntityClass() { return net.createplant.block.entity.FlowRegulatorBlockEntity.class; }
-    @Override public BlockEntityType<? extends net.createplant.block.entity.FlowRegulatorBlockEntity> getBlockEntityType() { return CEHeating.SMART_PIPE_ENTITY.get(); }
+    @Override public Class<SmartControlPipeBlockEntity> getBlockEntityClass() { return SmartControlPipeBlockEntity.class; }
+    @Override public BlockEntityType<? extends SmartControlPipeBlockEntity> getBlockEntityType() { return CEHeating.SMART_PIPE_ENTITY.get(); }
+    @Override protected ItemInteractionResult useItemOn(ItemStack stack,BlockState state,Level level,BlockPos pos,net.minecraft.world.entity.player.Player player,InteractionHand hand,BlockHitResult hit) { return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION; }
+    @Override public ItemStack getCloneItemStack(BlockState state,net.minecraft.world.phys.HitResult target,LevelReader level,BlockPos pos,net.minecraft.world.entity.player.Player player) { return new ItemStack(this); }
     @Override public net.minecraft.world.phys.shapes.VoxelShape getShape(BlockState state,net.minecraft.world.level.BlockGetter level,BlockPos pos,net.minecraft.world.phys.shapes.CollisionContext context) { return HeatingShapes.smartControlPipe(state.getValue(AXIS)); }
     /** A plain wrench click toggles level and ratio on a valve that controls alone. */
     @Override public InteractionResult onWrenched(BlockState state,UseOnContext context) {

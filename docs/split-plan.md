@@ -4,9 +4,9 @@
 
 分離は実施済み。以下の計画のうち、実際に採った方法と残りをここにまとめる。
 
-- 構成：1つのGradleプロジェクトに3つのソースセット。本体は`src/main`、原子炉・製鉄は`atomics/src/main`、物流・採掘は`logistics/src/main`。`build`で3つのjar（`create-refinery-n-reactors-<版>.jar`、`create_rnr_atomics-<版>.jar`、`create_rnr_logistics-<版>.jar`）ができる。版は3つ共通。
+- 構成：1つのGradleプロジェクトに4つのソースセット。本体は`src/main`、原子炉・製鉄は`atomics/src/main`、物流・採掘は`logistics/src/main`、携行武装は`armory/src/main`。`build`で4つのjar（`create-refinery-n-reactors-<版>.jar`、`create_rnr_atomics-<版>.jar`、`create_rnr_logistics-<版>.jar`、`create_rnr_armory-<版>.jar`）ができる。版は4つ共通。
 - 名前空間：アドオンのブロック・アイテム・流体のIDは`create_refinery_n_reactors:`のまま（Mod IDだけ新しい）。既存ワールドは移行なしで読める。そのため下の「手順3（別名）」は不要になった。lang・`sounds.json`・タグ・`tutorials.json`・`chemistry/*.json`は各jarが自分の分を持ち、読み込み時に統合する（`ResourceStack`）。
-- Javaパッケージ：アドオンは`net.createplant.atomics.*`・`net.createplant.logistics.*`（Modをまたぐ同名パッケージは不可のため）。
+- Javaパッケージ：アドオンは`net.createplant.atomics.*`・`net.createplant.logistics.*`・`net.createplant.armory.*`（Modをまたぐ同名パッケージは不可のため）。
 - 依存の向き：本体はアドオンのクラスを見られない（コンパイラが保証）。データ側は`tools/check_addon_split.py`で確認する。アドオン同士も参照しない。
 - 起動：既定は本体だけ（0.6.2からアドオンは開発停止）。`-Paddons`でアドオンも読み込む。本体だけのGameTestは618件、3つそろえると819件。
 - 本体だけの場合の制限：重水・重水素・ヘリウム（ガス遠心分離機が原子炉側のため）、溶鋼・転炉ガスは作れない。ステンレスインゴットは原子炉側がないときだけ、溶融ステンレスの圧縮（Createのコンパクター）で作れる。施設建設機と`helium_cold_box`のPonderは原子炉側にある。
@@ -22,6 +22,7 @@
 | 本体（化学） | `create_refinery_n_reactors`（今のまま） | Create: Refinery 'n' Reactors | `core/` |
 | 原子炉・製鉄 | `create_rnr_atomics` | Create: Refinery 'n' Reactors - Atomics & Steel | `atomics/` |
 | 物流・採掘 | `create_rnr_logistics` | Create: Refinery 'n' Reactors - Logistics & Mining | `logistics/` |
+| 携行武装 | `create_rnr_armory` | Create: Refinery 'n' Reactors - Armory | `armory/` |
 
 依存の向きは一方通行：**アドオンは本体に依存する。本体はアドオンに一切依存しない**（コード・データ・レシピ・Ponder・JEIのどれでもアドオンの物を参照しない。本体だけで起動・プレイできる）。アドオン同士も依存しない（連携は「両方入っていれば有効」の任意連携にする）。
 
@@ -49,6 +50,9 @@
 
 ### アドオン2：物流・採掘（`create_rnr_logistics`）
 - 産業用アーム、出荷ボード、採石場、発破、リレー計算機
+
+### アドオン3：携行武装（`create_rnr_armory`）
+- 火炎放射器、液体噴射器、蒸気銃、蒸気ハンマー。消火器・パイプ設定器と共通の`SprayToolItem`・`PortableToolFluidHandler`は本体に残る
 
 ### 決定済み（2026-11-28）
 - タービン、冷却塔、ステンレスボイラーは本体。電池・燃料電池・送電鉄塔は本体。農業は本体。

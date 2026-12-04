@@ -7,6 +7,9 @@ ROOT=Path(__file__).resolve().parents[1]
 NS='create_refinery_n_reactors'
 A=ROOT/'src/main/resources/assets'/NS
 D=ROOT/'src/main/resources/data'/NS
+# The flamethrower and liquid sprayer belong to the armory addon; the extinguisher stays in core.
+AA=ROOT/'armory/src/main/resources/assets'/NS
+AD=ROOT/'armory/src/main/resources/data'/NS
 
 def write(path,data):
     path.parent.mkdir(parents=True,exist_ok=True)
@@ -108,7 +111,7 @@ def flamethrower(pressed):
         fill(16,36,22,37,STEEL[1]);fill(16,36,22,36,STEEL[0]);fill(30,32,31,38,STEEL[1]);fill(30,32,30,38,STEEL[0])
         for n in (2,4):fill(16+n,36,16+n,37,YELLOW);fill(30,32+n,31,32+n,YELLOW)
         fill(34,32,36,34,STEEL[1]);fill(34,32,36,32,STEEL[0]);fill(35,33,35,33,STEEL[3]);fill(36,33,36,34,STEEL[2])
-    cells=sheet('flamethrower',{'brass':BRASS,'andesite':ANDESITE,'copper':COPPER,'steel':STEEL,'rubber':RUBBER},sprites)
+    cells=sheet('flamethrower',{'brass':BRASS,'andesite':ANDESITE,'copper':COPPER,'steel':STEEL,'rubber':RUBBER},sprites,AA/'textures/item/portable_sprayers')
     shroud={'east':(16,32),'west':(16,32),'up':(26,32),'down':(26,32)}
     parts=[
         box(cells,'barrel',(7.25,9,-9),(8.75,10.5,1),'steel',sides=('east','west','up','down')),
@@ -147,7 +150,7 @@ def chemical_sprayer(pressed):
                 for across in range(rows):dot(along,across,COPPER[1] if along in (0,4) else COPPER[2] if across==rows-1 else ANDESITE[0] if across==0 else ANDESITE[1])
         for x,inner in ((24,RUBBER[2]),(24+5,ANDESITE[1])):
             fill(x,40,x+3,43,COPPER[1]);fill(x,40,x+3,40,COPPER[0]);fill(x+3,41,x+3,43,COPPER[2]);fill(x+1,41,x+2,42,inner)
-    cells=sheet('chemical_sprayer',{'alloy':ALLOY,'copper':COPPER,'andesite':ANDESITE,'rubber':RUBBER,'brass':BRASS},sprites)
+    cells=sheet('chemical_sprayer',{'alloy':ALLOY,'copper':COPPER,'andesite':ANDESITE,'rubber':RUBBER,'brass':BRASS},sprites,AA/'textures/item/portable_sprayers')
     pipe={'east':(16,32),'west':(16,32),'up':(28,32),'down':(28,32)}
     chamber={'east':(16,36),'west':(16,36),'up':(32,32),'down':(32,32)}
     body={'east':(16,40),'west':(16,40),'up':(36,32),'down':(36,32),'north':(29,40),'south':(29,40)}
@@ -192,7 +195,7 @@ def display(name,grip,upright,aiming):
         'firstperson_righthand':first,'firstperson_lefthand':first,'thirdperson_righthand':held,'thirdperson_lefthand':held}
 
 def models():
-    for old in TEXTURE.glob('*.png'):old.unlink()
+    for old in (*TEXTURE.glob('*.png'),*(AA/'textures/item/portable_sprayers').glob('*.png')):old.unlink()
     for tool in (extinguisher,flamethrower,chemical_sprayer):
         for pressed in (False,True):
             name,parts,grip,upright=tool(pressed)
@@ -200,14 +203,14 @@ def models():
             model={'parent':'minecraft:block/block','textures':{'sheet':sheet_path,'particle':sheet_path},'display':display(name,grip,upright,pressed and not upright),'elements':parts}
             if pressed and name=='flamethrower':model['textures']['flame']='minecraft:block/fire_0'
             if not pressed:model['overrides']=[{'predicate':{NS+':spraying':1},'model':NS+':item/'+name+'_active'}]
-            write(A/'models/item'/f'{name}{"_active" if pressed else ""}.json',model)
+            write((A if name=='fire_extinguisher' else AA)/'models/item'/f'{name}{"_active" if pressed else ""}.json',model)
 
 def recipes():
     write(D/'recipe/fire_extinguisher.json',{'type':'minecraft:crafting_shaped','pattern':[' SL','PTR',' S '],
         'key':{'S':{'item':NS+':stainless_steel_sheet'},'L':{'item':'minecraft:lever'},'P':{'item':'create:fluid_pipe'},
             'T':{'item':'create:fluid_tank'},'R':{'item':'minecraft:red_dye'}},'result':{'id':NS+':fire_extinguisher','count':1}})
     for name,centre in [('flamethrower','minecraft:flint_and_steel'),('chemical_sprayer','create:mechanical_pump')]:
-        write(D/'recipe'/f'{name}.json',{'type':'create:mechanical_crafting','pattern':[' T T ',' SBS ','PMIMP','  G  ','  R  '],
+        write(AD/'recipe'/f'{name}.json',{'type':'create:mechanical_crafting','pattern':[' T T ',' SBS ','PMIMP','  G  ','  R  '],
             'key':{'T':{'item':'create:fluid_tank'},'S':{'item':NS+':stainless_steel_sheet'},'B':{'item':'create:brass_casing'},
                 'P':{'item':'create:fluid_pipe'},'M':{'item':'create:precision_mechanism'},'I':{'item':centre},
                 'G':{'item':'create:cogwheel'},'R':{'item':NS+':synthetic_rubber'}},
@@ -224,7 +227,7 @@ def ponder():
     s.block(4,1,4,'create:depot',waterlogged='false')
     s.block(4,3,4,'create:spout')
     s.save('portable_sprayers')
-    path=A/'ponder/plant/portable_sprayers.nbt';path.parent.mkdir(parents=True,exist_ok=True)
+    path=AA/'ponder/plant/portable_sprayers.nbt';path.parent.mkdir(parents=True,exist_ok=True)
     path.write_bytes((OUT/'portable_sprayers.nbt').read_bytes());(OUT/'portable_sprayers.nbt').unlink()
 
 def acid_burn():

@@ -30,7 +30,8 @@ public final class ExchangerStructure {
             this.width = width; this.min = min; this.max = max; this.sections = sections; this.offset = offset;
         }
 
-        public Block casing() { return this == JACKET ? CEHeating.JACKET.get() : CEHeating.TUBE_TANK.get(); }
+        /** The shell-and-tube casing is retired, so only creative-placed barriers stand in for it and the shell controllers do not form from survival blocks. */
+        public Block casing() { return this == JACKET ? CEHeating.JACKET.get() : net.minecraft.world.level.block.Blocks.BARRIER; }
         public Block controller() {
             return switch (this) {
                 case SHELL -> CEHeating.EXCHANGER_CONTROLLER.get(); case LARGE -> CEHeating.LARGE_EXCHANGER_CONTROLLER.get(); case JACKET -> CEHeating.JACKET_CONTROLLER.get();
@@ -129,14 +130,10 @@ public final class ExchangerStructure {
         return null;
     }
 
-    /** Where a formed shell-and-tube cell sits in its exchanger: segment, across, up and width; null for a loose tank or any other block. */
+    /** Where a shell controller sits in its exchanger: segment, across, up and width; null for any other block. */
     public static int[] cell(BlockState state) {
         if (state.getBlock() instanceof ExchangerControllerBlock controller) return controller.kind == Kind.JACKET ? null : new int[] {0, 0, 0, controller.kind.width};
-        if (!state.is(CEHeating.TUBE_TANK.get()) || !state.getValue(ThermalCasingBlock.FORMED)) return null;
-        int cell = state.getValue(ExchangerCasingBlock.CELL), place = cell % PLACES;
-        Kind kind = place < Kind.LARGE.offset ? Kind.SHELL : Kind.LARGE;
-        int local = place - kind.offset;
-        return new int[] {cell / PLACES, local % kind.width, local / kind.width, kind.width};
+        return null;
     }
 
     /** Whether two blocks are neighbouring cells of the same formed shell-and-tube exchanger, so their tank textures run on into each other. */

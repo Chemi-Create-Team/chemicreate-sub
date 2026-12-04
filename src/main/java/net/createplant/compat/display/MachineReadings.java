@@ -303,7 +303,7 @@ public final class MachineReadings {
                 default -> null;
             };
         }
-        if (be instanceof FlowRegulatorBlockEntity regulator && key.equals("flow_limit")) return new Reading(regulator.effectiveLimit(),0);
+        if (be instanceof SmartControlPipeBlockEntity regulator && key.equals("flow_limit")) return new Reading(regulator.effectiveLimit(),0);
         if (be instanceof FractionatingColumnBlockEntity c) {
             if (key.equals("structure")) return new Reading(c.getHeight(),0);
             if (key.equals("formed")) return new Reading(c.ready() ? 1 : 0,1);

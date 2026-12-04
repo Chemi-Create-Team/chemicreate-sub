@@ -3,7 +3,7 @@
 
 from math import atan2, hypot, pi
 
-from generate_portable_sprayers import A, D, NS, ALLOY, BRASS, COPPER, RED, RUBBER, STEEL, box, octagon, sheet, write
+from generate_portable_sprayers import AA as A, AD as D, NS, ALLOY, BRASS, COPPER, RED, RUBBER, STEEL, box, octagon, sheet, write
 
 WOOD = ('#936351', '#6d4638', '#452d28', '#312325')
 BLADE = ('#ede6dc', '#bcc4c5', '#8c9b9f', '#68787c')

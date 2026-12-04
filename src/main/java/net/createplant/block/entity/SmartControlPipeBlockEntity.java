@@ -2,6 +2,8 @@ package net.createplant.block.entity;
 
 import java.util.List;
 import com.simibubi.create.content.fluids.FluidTransportBehaviour;
+import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
+import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.*;
 import com.simibubi.create.foundation.blockEntity.behaviour.scrollValue.ScrollValueBehaviour;
 import net.createplant.api.capability.*;
@@ -16,20 +18,24 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.*;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import org.jetbrains.annotations.Nullable;
 
-/** A flow regulator whose opening follows a setting, its own level or ratio loop, or an instrument panel's command; the regulator's quota carries the throttling. */
-public class SmartControlPipeBlockEntity extends FlowRegulatorBlockEntity implements ControlReadout,IControlElement,IProcessSensor {
+/** A pipe valve whose opening follows a setting, its own level or ratio loop, or an instrument panel's command; the flow quota carries the throttling. */
+public class SmartControlPipeBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation,ControlReadout,IControlElement,IProcessSensor {
     public static final int BASE_FLOW=128,STALE_TICKS=10,SYNC_TICKS=10;
     /** Fully open at BASE_FLOW mB/t, taken as the flow at the 1 bar reference drop: 128 L/t is 9216 m³/h. */
     public static final double KV=BASE_FLOW*20*ThermodynamicConstants.CUBIC_METRES_PER_MILLIBUCKET*3600;
     /** Share of the gap a client-side displayed value closes per tick. */
     public static final float GLIDE=.25f;
     public enum Link { UNLINKED,LOCAL,REMOTE }
+    public ScrollValueBehaviour maximum;
+    private long usedTick=-1;
+    private int used;
     private BlockPos master,panel;
     private float opening=1,shown=-1,prevShown,commanded,lastSent=1,pv,svShown;
     /** Flow through the valve as a share of BASE_FLOW, sampled each control period and synced for the flow gauge; the client glides its needle toward it. */
@@ -48,7 +54,9 @@ public class SmartControlPipeBlockEntity extends FlowRegulatorBlockEntity implem
 
     public SmartControlPipeBlockEntity(BlockPos pos,BlockState state) { super(CEHeating.SMART_PIPE_ENTITY.get(),pos,state); }
     @Override public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
-        super.addBehaviours(behaviours);behaviours.remove(maximum);
+        behaviours.add(new FluidTransportBehaviour(this) {
+            @Override public boolean canHaveFlowToward(BlockState state,Direction side) { return side.getAxis()==state.getValue(BlockStateProperties.AXIS); }
+        });
         maximum=new ScrollValueBehaviour(Component.translatable(ControlText.KEY+"valve.setting"),this,new ValueBoxTransform.Sided() {
             @Override protected Vec3 getSouthLocation() { return new Vec3(.5,.5,26/16d); }
             @Override protected boolean isSideActive(BlockState state,Direction side) { return side==plate(state); }
@@ -62,6 +70,12 @@ public class SmartControlPipeBlockEntity extends FlowRegulatorBlockEntity implem
         };
         behaviours.add(maximum);
     }
+
+    /** The side of the valve that carries the pointer plate. */
+    public static Direction plate(BlockState state) { return state.getValue(BlockStateProperties.AXIS)==Direction.Axis.Y ? Direction.NORTH : Direction.UP; }
+    public int remaining() { return Math.max(0,effectiveLimit()-(level!=null && usedTick==level.getGameTime() ? used : 0)); }
+    /** What passed in the current or the previous tick (mB/t). */
+    public int flow() { return level!=null && level.getGameTime()-usedTick<=1 ? used : 0; }
 
     public Link link() { return panel!=null ? Link.REMOTE : master!=null ? Link.LOCAL : Link.UNLINKED; }
     public BlockPos master() { return master; }
@@ -79,7 +93,7 @@ public class SmartControlPipeBlockEntity extends FlowRegulatorBlockEntity implem
     public float shownOpening(float partialTicks) { return Mth.lerp(partialTicks,prevShown,shown); }
     public float flowRate() { return flowRate; }
     /** Counts what the quota lets through, so the gauge averages a whole control period instead of sampling one tick. */
-    @Override public void consume(int amount) { super.consume(amount);passed+=amount; }
+    public void consume(int amount) { long now=level.getGameTime();if (usedTick!=now) {usedTick=now;used=0;}used+=amount;setChanged();passed+=amount; }
     public float shownFlow(float partialTicks) { return Mth.lerp(partialTicks,prevFlowShown,flowShown); }
     /** Manual opening in UNLINKED, the level or ratio setting in LOCAL (percent). */
     public int setting() { return link()==Link.LOCAL ? sv : manual; }
@@ -115,8 +129,8 @@ public class SmartControlPipeBlockEntity extends FlowRegulatorBlockEntity implem
         event.registerBlockEntity(ChemiCreateCapabilities.PROCESS_SENSOR,CEHeating.SMART_PIPE_ENTITY.get(),(be,side)->be);
     }
 
-    @Override public int effectiveLimit() { return Math.round(BASE_FLOW*opening); }
-    @Override public float gaugeProgress() { return opening; }
+    public int effectiveLimit() { return Math.round(BASE_FLOW*opening); }
+    public float gaugeProgress() { return opening; }
     @Override public void tick() {
         super.tick();
         if (level!=null && level.isClientSide) { prevShown=shown<0 ? opening : shown;shown=prevShown+(opening-prevShown)*GLIDE;prevFlowShown=flowShown;flowShown+=(flowRate-flowShown)*GLIDE; }
@@ -169,6 +183,7 @@ public class SmartControlPipeBlockEntity extends FlowRegulatorBlockEntity implem
 
     @Override protected void write(CompoundTag tag,HolderLookup.Provider lookup,boolean packet) {
         super.write(tag,lookup,packet);
+        tag.putLong("UsedTick",usedTick);tag.putInt("Used",used);
         if (master!=null) tag.put("targetMultiblockMasterPos",NbtUtils.writeBlockPos(master));
         if (panel!=null) tag.put("linkedPanelPos",NbtUtils.writeBlockPos(panel));
         tag.putFloat("opening",opening);tag.putInt("manual",manual);tag.putInt("sv",sv);tag.putString("mode",mode.name());tag.putString("action",action.name());
@@ -177,6 +192,7 @@ public class SmartControlPipeBlockEntity extends FlowRegulatorBlockEntity implem
     }
     @Override protected void read(CompoundTag tag,HolderLookup.Provider lookup,boolean packet) {
         super.read(tag,lookup,packet);
+        usedTick=tag.getLong("UsedTick");used=Math.max(0,tag.getInt("Used"));
         master=NbtUtils.readBlockPos(tag,"targetMultiblockMasterPos").orElse(null);panel=NbtUtils.readBlockPos(tag,"linkedPanelPos").orElse(null);
         opening=Mth.clamp(tag.contains("opening") ? tag.getFloat("opening") : 1,0,1);lastSent=opening;
         manual=Math.clamp(tag.contains("manual") ? tag.getInt("manual") : 100,0,100);sv=Math.clamp(tag.contains("sv") ? tag.getInt("sv") : 50,0,100);

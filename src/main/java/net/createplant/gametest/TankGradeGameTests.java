@@ -107,7 +107,7 @@ public final class TankGradeGameTests {
             var be = tank(h, block);var port = h.getLevel().getCapability(Capabilities.FluidHandler.BLOCK, h.absolutePos(AT), Direction.UP);
             h.assertTrue(!port.isFluidValid(0, sample) && port.fill(sample, SIMULATE) == 0 && port.fill(sample, EXECUTE) == 0 && be.getTankInventory().isEmpty(), "Component-free JEI samples cannot mutate storage or throw");
         }
-        for (var tool : List.of(CEPortableTools.CHEMICAL_SPRAYER.get(), CEPortableTools.FLAMETHROWER.get(), CEPortableTools.FIRE_EXTINGUISHER.get()))
+        for (var tool : List.of(CEPortableTools.FIRE_EXTINGUISHER.get()))
             h.assertTrue(!tool.accepts(sample), "Spray filters reject invalid JEI samples");
         h.succeed();
     }

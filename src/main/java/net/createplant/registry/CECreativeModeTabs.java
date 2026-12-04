@@ -102,8 +102,8 @@ public class CECreativeModeTabs {
             "hydrocracking_catalyst", "shift_catalyst_core", "iron_ft_catalyst_core", "cobalt_ft_catalyst_core", "zsm5_catalyst_core",
             "cumene_catalyst_core", "platinum_zeolite_core", "water_filter_medium"),
         List.of("nickel_electrode_plate", "asbestos_wrapped_electrode"),
-        List.of("fire_extinguisher", "flamethrower", "chemical_sprayer", "steam_gun", "steam_hammer", "pipe_configurator", "gas_mask",
-            "gas_mask_filter", "inert_gas_cylinder",
+        List.of("fire_extinguisher", "pipe_configurator", "gas_mask",
+            "gas_mask_filter",
             "hazard_helmet", "hazard_chestplate", "hazard_leggings", "hazard_boots", "soap")
     ));
 
@@ -114,11 +114,11 @@ public class CECreativeModeTabs {
             "tank_casing"),
         List.of("nickel_alloy_pipe", "zirconium_pipe", "stainless_steel_pipe", "ceramic_pipe"),
         List.of("nickel_alloy_pump", "zirconium_pump", "stainless_steel_pump"),
-        List.of("pressure_reducing_valve", "relief_scrubber", "gas_detector", "gas_recovery_duct", "flow_regulator", "smart_control_pipe", "instrument_panel"),
+        List.of("pressure_reducing_valve", "relief_scrubber", "gas_detector", "gas_recovery_duct", "smart_control_pipe", "instrument_panel"),
         List.of("stainless_boiler", "cryogenic_tank", "gas_receiver",
             "gas_tank_container", "high_pressure_separator", "gas_holder", "lidded_vessel", "stirred_tank", "ammonia_separator"),
         List.of("large_flywheel", "reciprocating_cylinder", "reciprocating_compressor"),
-        List.of("agricultural_sprayer", "tube_piped_tank", "jacketed_pipe",
+        List.of("agricultural_sprayer", "jacketed_pipe",
             "cooler_radiator", "open_cooling_radiator", "forced_draft_cooler", "cooling_fan", "shrouded_cooling_fan",
             "cryogenic_cold_box_drive", "cryogenic_regenerator"),
         List.of("fractionating_column", "vessel_stirrer", "reactor_impeller", "reactor_separator_core", "large_absorption_tower", "reaction_tower",

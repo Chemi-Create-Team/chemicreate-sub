@@ -13,7 +13,6 @@ ASSETS = ROOT / 'src/main/resources/assets' / MOD_ID
 DATA = ROOT / 'src/main/resources/data' / MOD_ID
 DETECTOR = 'gas_detector'
 FILTER = 'gas_mask_filter'
-CYLINDER = 'inert_gas_cylinder'
 LIQUOR = 'sulfur_scrubber_liquor'
 SCENE = 'industrial_gas_monitor'
 
@@ -75,17 +74,7 @@ def portable_assets():
         draw.line((x, 6, x, 10), fill='#262b2c')
     filter_image.save(ASSETS / f'textures/item/{FILTER}.png')
 
-    cylinder = Image.new('RGBA', (16, 16))
-    draw = ImageDraw.Draw(cylinder)
-    draw.rounded_rectangle((4, 3, 11, 14), radius=2, fill='#3c7774', outline='#243437')
-    draw.line((6, 5, 6, 12), fill='#71aaa7')
-    draw.rectangle((5, 7, 10, 8), fill='#b2bbb4')
-    draw.rectangle((6, 2, 9, 3), fill='#647979', outline='#343c3e')
-    draw.line((6, 1, 9, 1), fill='#b08b56')
-    cylinder.save(ASSETS / f'textures/item/{CYLINDER}.png')
-
-    for item in (FILTER, CYLINDER):
-        generated_item(item)
+    generated_item(FILTER)
     generated_item(LIQUOR + '_bucket', 'neutralized_wastewater_bucket')
     write(ASSETS / f'blockstates/{LIQUOR}.json', {'variants': {'': {'model': 'minecraft:block/water'}}})
 
@@ -104,7 +93,6 @@ def recipes():
         })
 
     shaped(DETECTOR, [' I ', 'IRI', ' C '], {'I': 'create:iron_sheet', 'R': 'minecraft:comparator', 'C': 'create:andesite_casing'})
-    shaped(CYLINDER, [' N ', 'I I', 'III'], {'N': 'create:copper_sheet', 'I': 'create:iron_sheet'})
     shapeless(FILTER, FILTER, ['minecraft:paper', 'minecraft:charcoal', 'minecraft:charcoal'])
     shapeless('gas_mask_regeneration', 'gas_mask', [id_for('gas_mask'), id_for(FILTER)])
     write(DATA / 'recipe/mixing/scrubber_gypsum.json', {
@@ -130,11 +118,9 @@ def storyboard():
     examples = [
         {'target': [2, 1, 2], 'key': 'step_1', 'item': id_for(DETECTOR)},
         {'target': [5, 1, 2], 'key': 'step_2', 'smoke': [1, 1, 2]},
-        {'target': [2, 1, 4], 'key': 'step_3', 'use': id_for(CYLINDER)},
-        {'target': [5, 1, 4], 'key': 'step_4', 'use': id_for(CYLINDER)},
         {'target': [2, 1, 2], 'key': 'step_5', 'item': id_for(FILTER)},
     ]
-    entry = {'id': SCENE, 'size': 7, 'height': 4, 'components': [DETECTOR, FILTER, CYLINDER], 'steps': examples}
+    entry = {'id': SCENE, 'size': 7, 'height': 4, 'components': [DETECTOR, FILTER], 'steps': examples}
     for index, guide in enumerate(guides):
         if guide['id'] == SCENE:
             guides[index] = entry

@@ -109,20 +109,6 @@ public final class ChemicalUiGameTests {
         h.assertTrue(displayedFormula(FluidItemChemistry.formulaLines(waterBottle).getFirst()).getString().equals("H₂O")
             && displayedFormula(FluidItemChemistry.formulaLines(Items.HONEY_BOTTLE.getDefaultInstance()).getFirst()).getString().contains("C₆H₁₂O₆"),
             "Vanilla bottles also show their contents");
-        var sprayer = CEPortableTools.CHEMICAL_SPRAYER.toStack();
-        var methanol = new FluidStack(CEProcessFluids.METHANOL.get(), 250);
-        var mixture = MixtureHelper.merge(new FluidStack(Fluids.WATER, 750), methanol, false);
-        var handler = sprayer.getCapability(Capabilities.FluidHandler.ITEM);
-        h.assertTrue(handler.fill(mixture, EXECUTE) == 1000, "The sprayer holds both liquids");
-        var before = handler.getFluidInTank(0);
-        var contents = FluidItemChemistry.contents(sprayer);
-        var lines = FluidItemChemistry.formulaLines(sprayer);
-        var stored = FluidItemChemistry.storedFluids(sprayer);
-        h.assertTrue(stored.size() == 1 && MixtureHelper.isMixture(stored.getFirst()), "The structure preview receives the original mixture");
-        h.assertTrue(contents.size() == 2 && contents.getFirst().getAmount() == 750 && lines.size() == 2
-            && displayedFormula(lines.getFirst()).getString().equals("H₂O") && displayedFormula(lines.getLast()).getString().equals("CH₃OH"),
-            "The portable container shows every actual mixture constituent by amount");
-        h.assertTrue(FluidStack.matches(handler.getFluidInTank(0), before), "Reading the tooltip preserves the stored mixture");
         h.succeed();
     }
 

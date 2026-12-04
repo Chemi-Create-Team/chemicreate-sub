@@ -25,15 +25,6 @@ public class EquipmentPortsGameTests {
         var master=(RadiatorBlockEntity)level.getBlockEntity(fan.below(3));master.lazyTick();return master.owner();
     }
     @GameTest(template="test_fractionation")
-    public static void exchangerHasNoShaftOrStressAndUsesAnUnpoweredSupport(GameTestHelper h) {
-        var be=ThermalControlGameTests.build(h.getLevel(),h.absolutePos(new BlockPos(6,2,6)),Direction.NORTH,2);
-        var block=(net.createplant.block.ThermalMachineBlock)be.getBlockState().getBlock();
-        for(Direction side:Direction.values()) h.assertTrue(!block.hasShaftTowards(h.getLevel(),be.getBlockPos(),be.getBlockState(),side),"The exchanger cannot connect a shaft");
-        h.assertTrue(be.calculateStressApplied()==0,"Passive heat exchange applies no stress");
-        be.setSpeed(0);int flow=be.thermal().flowPerStep();be.setSpeed(256);
-        h.assertTrue(be.thermal().flowPerStep()==flow,"Obsolete saved rotation cannot boost passive throughput");h.succeed();
-    }
-    @GameTest(template="test_fractionation")
     public static void radiatorHasThreeFixedPortsForEveryFacing(GameTestHelper h) {
         int index=0;
         for(Direction facing:Direction.Plane.HORIZONTAL) {

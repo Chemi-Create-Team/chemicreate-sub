@@ -26,8 +26,6 @@ def exchanger(s, x, y, z, length=3, width=2):
                 at = (x + index, y + up, z + across)
                 if at == (x, y, z):
                     s.block(*at, NS + controller, facing='east', axis='x', lit='false')
-                else:
-                    s.block(*at, NS + 'tube_piped_tank', formed='true', cell=str(segment * 13 + offset + across + width * up), facing='east')
 
 
 def pipe_pressure():

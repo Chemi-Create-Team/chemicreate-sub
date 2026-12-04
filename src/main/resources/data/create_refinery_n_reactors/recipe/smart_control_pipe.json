@@ -14,7 +14,7 @@
       "item": "create:brass_sheet"
     },
     "R": {
-      "item": "create_refinery_n_reactors:flow_regulator"
+      "item": "create_refinery_n_reactors:industrial_resin"
     },
     "P": {
       "item": "create:fluid_pipe"

@@ -13,6 +13,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 A = ROOT / 'src/main/resources/assets/create_refinery_n_reactors'
 D = ROOT / 'src/main/resources/data/create_refinery_n_reactors'
+# The steam tools' steps live in the armory addon.
+ARMORY = {'steam_tools', 'seeing_stars'}
+AA = ROOT / 'armory/src/main/resources/assets/create_refinery_n_reactors'
+AD = ROOT / 'armory/src/main/resources/data/create_refinery_n_reactors'
 NS = 'create_refinery_n_reactors'
 LANGUAGES = ('en_us', 'ja_jp', 'zh_cn')
 TITLE = ('Refinery \'n\' Reactors Manual', 'Refinery \'n\' Reactors 説明書', 'Refinery \'n\' Reactors 说明书')
@@ -75,7 +79,7 @@ STEPS = [
     ('pipes', 'stainless_steel', 'create_refinery_n_reactors:stainless_steel_pipe', 'task', ['create_refinery_n_reactors:stainless_steel_pipe', 'create_refinery_n_reactors:nickel_alloy_pipe', 'create_refinery_n_reactors:zirconium_pipe', 'create_refinery_n_reactors:ceramic_pipe'], ('Process piping', '工程配管', '工艺管道'), ('Craft a stainless steel, nickel alloy, zirconium or ceramic pipe. Ponder: Stainless Steel Pipe', 'ステンレス・ニッケル合金・ジルコニウム・セラミックの管を作る。Ponder：ステンレス鋼管', '合成不锈钢、镍合金、锆或陶瓷管道。思索：不锈钢流体管道')),
     ('tanks', 'stainless_steel', 'create_refinery_n_reactors:cryogenic_tank', 'task', ['create_refinery_n_reactors:cryogenic_tank'], ('Storage tanks', '貯蔵タンク', '储罐'), ('Craft a cryogenic tank.', '保冷タンクを作る。', '合成保冷储罐。')),
     ('boiler', 'tanks', 'create_refinery_n_reactors:stainless_boiler', 'task', ['create_refinery_n_reactors:stainless_boiler'], ('Boiler', 'ボイラー', '锅炉'), ('Craft a stainless boiler. Ponder: Stainless Boiler', 'ステンレスボイラーをクラフトしよう。Ponder：ステンレスボイラー', '合成不锈钢锅炉。思索：不锈钢锅炉')),
-    ('instruments', 'pipes', 'create_refinery_n_reactors:flow_regulator', 'task', ['create_refinery_n_reactors:flow_regulator'], ('Instruments', '計器', '仪表'), ('Craft a flow regulator.', '流量調節器を作る。', '合成流量调节器。')),
+    ('instruments', 'pipes', 'create_refinery_n_reactors:smart_control_pipe', 'task', ['create_refinery_n_reactors:smart_control_pipe'], ('Instruments', '計器', '仪表'), ('Craft a smart control pipe.', 'スマート制御パイプを作る。', '合成智能控制管道。')),
     ('gas_safety', 'stainless_steel', 'create_refinery_n_reactors:gas_mask', 'task', ['create_refinery_n_reactors:gas_mask', 'create_refinery_n_reactors:gas_detector', 'create_refinery_n_reactors:relief_scrubber'], ('Gas safety', 'ガスの安全', '气体安全'), ('Craft a gas mask, gas detector or relief scrubber. Ponder: Gas Mask', 'ガスマスク・ガス検知器・排ガススクラバーのどれかを作る。Ponder：ガスマスク', '合成防毒面具、气体探测器或排气洗涤器。思索：防毒面具')),
     ('cooling', 'power', 'create_refinery_n_reactors:cooler_radiator', 'task', ['create_refinery_n_reactors:cooler_radiator', 'create_refinery_n_reactors:open_cooling_radiator'], ('Cooling', '冷却', '冷却'), ('Craft a cooler radiator.', '冷却器ラジエーターを作る。', '合成冷却器散热器。')),
     ('batteries', 'power', 'create_refinery_n_reactors:lead_acid_battery_casing', 'task', ['create_refinery_n_reactors:lead_acid_battery_casing', 'create_refinery_n_reactors:lithium_ion_battery_casing'], ('Batteries', '蓄電池', '蓄电池'), ('Craft battery casings from stainless sheet, redstone and lead (or lithium carbonate). Ponder: Lead-Acid Battery Casing', '鉛かリチウムの電池ケーシングをクラフトする。Ponder：鉛蓄電池ケーシング', '用不锈钢板、红石和铅（或碳酸锂）合成电池外壳。思索：铅酸蓄电池外壳')),
@@ -151,6 +155,7 @@ def data():
                                      'ingredients': [{'item': 'minecraft:book'}, {'item': 'minecraft:iron_ingot'}],
                                      'result': {'id': 'minecraft:written_book', 'count': 1, 'components': book()}})
     folder = D / 'advancement/guide'
+    armory_folder = AD / 'advancement/guide'
     # Only the steps below are written; guide advancements made by other generators stay.
     for name, parent, icon, frame, items, _, _ in STEPS:
         display = {'icon': {'id': icon}, 'title': {'translate': f'advancement.{NS}.guide.{name}'},
@@ -165,7 +170,7 @@ def data():
             advancement['parent'] = f'{NS}:guide/{parent}'
             advancement['criteria'] = {item.split(':')[-1]: criterion(item) for item in items}
             advancement['requirements'] = [[item.split(':')[-1] for item in items]]
-        write(folder / f'{name}.json', advancement)
+        write((armory_folder if name in ARMORY else folder) / f'{name}.json', advancement)
 
 
 def language():
@@ -177,6 +182,14 @@ def language():
         strings[f'book.{NS}.manual'] = TITLE[index]
         for i, page in enumerate(PAGES): strings[f'book.{NS}.manual.page_{i}'] = page[index]
         for name, _, _, _, _, title, description in STEPS:
+            if name in ARMORY: continue
+            strings[f'advancement.{NS}.guide.{name}'] = title[index]
+            strings[f'advancement.{NS}.guide.{name}.description'] = description[index]
+        write(path, strings)
+        path = AA / 'lang' / f'{code}.json'
+        strings = json.loads(path.read_text())
+        for name, _, _, _, _, title, description in STEPS:
+            if name not in ARMORY: continue
             strings[f'advancement.{NS}.guide.{name}'] = title[index]
             strings[f'advancement.{NS}.guide.{name}.description'] = description[index]
         write(path, strings)

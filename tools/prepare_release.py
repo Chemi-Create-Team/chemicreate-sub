@@ -34,7 +34,8 @@ def release_metadata(tag):
 
 
 ADDONS = {'create_rnr_atomics': 'net/createplant/atomics/CreateRnrAtomics.class',
-          'create_rnr_logistics': 'net/createplant/logistics/CreateRnrLogistics.class'}
+          'create_rnr_logistics': 'net/createplant/logistics/CreateRnrLogistics.class',
+          'create_rnr_armory': 'net/createplant/armory/CreateRnrArmory.class'}
 
 
 def check_jar(jar, config, version):

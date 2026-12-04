@@ -18,7 +18,7 @@ sourceSets.main.compileClasspath += sourceSets.api.output
 sourceSets.main.runtimeClasspath += sourceSets.api.output
 
 // Addon mods: compile against main (and its classpath); main never sees them.
-["atomics", "logistics"].each { addon ->
+["atomics", "logistics", "armory"].each { addon ->
     sourceSets.create(addon) {
         java.srcDir "${addon}/src/main/java"
         resources.srcDir "${addon}/src/main/resources"
@@ -48,6 +48,9 @@ neoForge {
             }
             create_rnr_logistics {
                 sourceSet(sourceSets.logistics)
+            }
+            create_rnr_armory {
+                sourceSet(sourceSets.armory)
             }
         }
     }
@@ -241,7 +244,7 @@ tasks.named("processResources", ProcessResources).configure {
     }
 }
 
-["atomics", "logistics"].each { addon ->
+["atomics", "logistics", "armory"].each { addon ->
     tasks.named("process${addon.capitalize()}Resources", ProcessResources).configure {
         doLast { paginateLang(file("${addon}/src/main/resources"), destinationDir) }
     }
@@ -287,7 +290,7 @@ tasks.named("build") { dependsOn apiJar }
 sourceSets.test.compileClasspath += sourceSets.main.compileClasspath
 sourceSets.test.runtimeClasspath += sourceSets.main.compileClasspath
 
-["atomics", "logistics"].each { addon ->
+["atomics", "logistics", "armory"].each { addon ->
     def addonId = "create_rnr_" + addon
     tasks.named("process" + addon.capitalize() + "Resources", ProcessResources).configure {
         def props = [mod_version: mod_version, mod_authors: mod_authors, mod_license: mod_license,

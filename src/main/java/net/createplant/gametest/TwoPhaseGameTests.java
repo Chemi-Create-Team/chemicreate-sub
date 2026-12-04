@@ -127,36 +127,6 @@ public class TwoPhaseGameTests {
         h.succeed();
     }
 
-    @GameTest(template="test_fractionation",timeoutTicks=180)
-    public static void createPumpCarriesAnExchangerStreamToTheSeparator(GameTestHelper h) {
-        var level=h.getLevel();
-        var at=h.absolutePos(new BlockPos(6,3,6));
-        var exchanger=ThermalControlGameTests.exchanger(level,at,Direction.EAST,2,ExchangerStructure.Kind.SHELL);
-        var separator=HaberBoschGameTests.separator(level,at.east(5).below());
-        var pump=at.east(3);
-        level.setBlock(pump,AllBlocks.MECHANICAL_PUMP.getDefaultState().setValue(BlockStateProperties.FACING,Direction.EAST),3);
-        for(var pos:new BlockPos[]{pump.west(),pump.east()}) {
-            var pipe=AllBlocks.ENCASED_FLUID_PIPE.getDefaultState();
-            for(var direction:Direction.values())pipe=pipe.setValue(PipeBlock.PROPERTY_BY_DIRECTION.get(direction),direction.getAxis()==Direction.Axis.X);
-            level.setBlock(pos,pipe,3);
-        }
-        level.setBlock(pump.north(),AllBlocks.COGWHEEL.getDefaultState().setValue(BlockStateProperties.AXIS,Direction.Axis.X),3);
-        var motor=pump.north().east();
-        level.setBlock(motor,AllBlocks.CREATIVE_MOTOR.getDefaultState().setValue(BlockStateProperties.FACING,Direction.WEST),3);
-        h.runAfterDelay(10,()->{
-            var drive=(CreativeMotorBlockEntity)level.getBlockEntity(motor);
-            drive.generatedSpeed.setValue(128);
-            h.assertTrue(ThermalControlGameTests.tube(exchanger,0).fill(TwoPhase.mark(water(1200),.5),EXECUTE)==1200
-                && ThermalControlGameTests.shell(exchanger,0).fill(new FluidStack(Fluids.WATER,1200),EXECUTE)==1200,
-                "Both real exchanger inlets accept the test streams");
-        });
-        h.runAfterDelay(150,()->{
-            int liquid=separator.water().getAmount(), gas=separator.steam().getAmount();
-            h.assertTrue(liquid+gas==1200 && gas>0 && liquid>gas,
-                "A Create pump preserves mass and both phases after partial cooling: "+liquid+" liquid, "+gas+" steam");
-            h.succeed();
-        });
-    }
 
     private static FluidStack water(int amount) {
         return FluidState.with(new FluidStack(Fluids.WATER,amount),373.15,FluidState.ATMOSPHERIC_PA);

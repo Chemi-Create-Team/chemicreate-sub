@@ -229,146 +229,6 @@
     ]
   },
   {
-    "id": "heat_exchanger",
-    "size": 11,
-    "height": 5,
-    "scale": 0.6,
-    "formed": "step_1",
-    "components": [
-      "tube_piped_tank"
-    ],
-    "steps": [
-      {
-        "key": "step_0",
-        "target": [
-          3,
-          1,
-          4
-        ],
-        "reveal": [
-          3,
-          1,
-          4,
-          3,
-          2,
-          5
-        ],
-        "item": "create_refinery_n_reactors:tube_piped_tank"
-      },
-      {
-        "key": "step_1",
-        "target": [
-          6,
-          1,
-          4
-        ],
-        "reveal": [
-          4,
-          1,
-          4,
-          6,
-          2,
-          5
-        ]
-      },
-      {
-        "key": "step_2",
-        "target": [
-          2,
-          1,
-          4
-        ],
-        "reveal": [
-          0,
-          1,
-          0,
-          10,
-          4,
-          10
-        ]
-      },
-      {
-        "key": "step_3",
-        "target": [
-          4,
-          2,
-          4
-        ],
-        "speed": 64
-      }
-    ]
-  },
-  {
-    "id": "large_heat_exchanger",
-    "size": 11,
-    "height": 6,
-    "scale": 0.55,
-    "formed": "step_1",
-    "components": [
-      "tube_piped_tank"
-    ],
-    "steps": [
-      {
-        "key": "step_0",
-        "target": [
-          3,
-          1,
-          3
-        ],
-        "reveal": [
-          3,
-          1,
-          3,
-          3,
-          3,
-          5
-        ],
-        "item": "create_refinery_n_reactors:tube_piped_tank"
-      },
-      {
-        "key": "step_1",
-        "target": [
-          6,
-          1,
-          3
-        ],
-        "reveal": [
-          4,
-          1,
-          3,
-          6,
-          3,
-          5
-        ]
-      },
-      {
-        "key": "step_2",
-        "target": [
-          2,
-          1,
-          3
-        ],
-        "reveal": [
-          0,
-          1,
-          0,
-          10,
-          5,
-          10
-        ]
-      },
-      {
-        "key": "step_3",
-        "target": [
-          4,
-          2,
-          3
-        ],
-        "speed": 64
-      }
-    ]
-  },
-  {
     "id": "jacketed_pipe",
     "size": 11,
     "height": 5,
@@ -2216,42 +2076,6 @@
     "size": 34,
     "scale": 0.25,
     "height": 5
-  },
-  {
-    "id": "flow_regulation",
-    "size": 11,
-    "height": 7,
-    "scale": 0.58,
-    "components": [
-      "flow_regulator"
-    ],
-    "steps": [
-      {
-        "target": [
-          3,
-          2,
-          4
-        ],
-        "key": "step_0"
-      },
-      {
-        "target": [
-          3,
-          2,
-          4
-        ],
-        "key": "step_1",
-        "wrench": true
-      },
-      {
-        "target": [
-          8,
-          2,
-          3
-        ],
-        "key": "step_2"
-      }
-    ]
   },
   {
     "id": "reactor_plant_stirred",
@@ -7834,8 +7658,7 @@
     "height": 4,
     "components": [
       "gas_detector",
-      "gas_mask_filter",
-      "inert_gas_cylinder"
+      "gas_mask_filter"
     ],
     "steps": [
       {
@@ -7859,24 +7682,6 @@
           1,
           2
         ]
-      },
-      {
-        "target": [
-          2,
-          1,
-          4
-        ],
-        "key": "step_3",
-        "use": "create_refinery_n_reactors:inert_gas_cylinder"
-      },
-      {
-        "target": [
-          5,
-          1,
-          4
-        ],
-        "key": "step_4",
-        "use": "create_refinery_n_reactors:inert_gas_cylinder"
       },
       {
         "target": [

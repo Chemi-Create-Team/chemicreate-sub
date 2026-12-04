@@ -12,9 +12,19 @@ import random
 from pathlib import Path
 
 from PIL import Image, ImageDraw
-from generate_flow_regulator_assets import DIRECTIONS, FACES, write
 
 ROOT = Path(__file__).resolve().parents[1]
+DIRECTIONS = {
+    'east': (1, 0, 0), 'west': (-1, 0, 0), 'up': (0, 1, 0),
+    'down': (0, -1, 0), 'south': (0, 0, 1), 'north': (0, 0, -1),
+}
+FACES = {vector: name for name, vector in DIRECTIONS.items()}
+
+
+def write(path, value):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(value, indent=2, ensure_ascii=False) + '\n')
+
 ASSETS = ROOT / 'src/main/resources/assets/create_refinery_n_reactors'
 TEXTURES = ASSETS / 'textures/block/instrument'
 MODELS = ASSETS / 'models/block/instrument'

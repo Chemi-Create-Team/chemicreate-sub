@@ -59,9 +59,7 @@
     "PipeArmModelMixin",
     "PonderTextWrapMixin",
     "JeiProductionCategoryMixin",
-    "JeiFluidTooltipMixin",
-    "SteamGunThrustMixin",
-    "SteamHammerSwingMixin"
+    "JeiFluidTooltipMixin"
   ],
   "injectors": {
     "defaultRequire": 1

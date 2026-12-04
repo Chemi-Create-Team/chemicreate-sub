@@ -33,7 +33,7 @@ public class CreativeCatalogGameTests {
         base.getDisplayItems().forEach(stack->catalogue.add(stack.getItem()));
         // Each loaded mod has its own tab; no item may be listed by two tabs, and the core tab holds no addon item.
         var addonTabs=new java.util.ArrayList<CreativeModeTab>();
-        for(var mod:List.of("create_rnr_atomics","create_rnr_logistics")) {
+        for(var mod:List.of("create_rnr_atomics","create_rnr_logistics","create_rnr_armory")) {
             var id=net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(mod,"base");
             h.assertTrue(net.neoforged.fml.ModList.get().isLoaded(mod)==BuiltInRegistries.CREATIVE_MODE_TAB.containsKey(id),"Each loaded addon has its tab: "+mod);
             if(!BuiltInRegistries.CREATIVE_MODE_TAB.containsKey(id)) continue;

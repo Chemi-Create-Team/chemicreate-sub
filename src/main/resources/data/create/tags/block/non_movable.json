@@ -2,7 +2,6 @@
   "replace": false,
   "values": [
     "create_refinery_n_reactors:fractionating_column",
-    "create_refinery_n_reactors:flow_regulator",
     "create_refinery_n_reactors:smart_control_pipe",
     "create_refinery_n_reactors:forced_draft_cooler",
     "create_refinery_n_reactors:forced_draft_cooler_part",
@@ -18,7 +17,6 @@
     "create_refinery_n_reactors:jacketed_pipe",
     "create_refinery_n_reactors:jacketed_pipe_controller",
     "create_refinery_n_reactors:large_heat_exchanger_controller",
-    "create_refinery_n_reactors:tube_piped_tank",
     "create_refinery_n_reactors:facility_constructor",
     "create_refinery_n_reactors:electrolysis_electrode_head"
   ]
