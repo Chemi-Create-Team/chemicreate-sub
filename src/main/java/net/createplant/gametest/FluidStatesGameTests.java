@@ -24,4 +24,25 @@ public class FluidStatesGameTests {
         h.assertTrue(FluidStates.preset("no_such_preset") == null && FluidStates.liquidOf(Fluids.WATER) == null && FluidStates.liquidOf(FluidStates.preset("liquid_helium").fluid()).name().equals("liquid_helium"), "Presets are found by name and by liquefiable gas");
         h.succeed();
     }
+
+    @GameTest(template = "test_fractionation")
+    public static void theFluidStatesFacadeRegistersThermalAndTransportProperties(GameTestHelper h) {
+        // minecraft:empty is never carried as a real fluid, so registering it leaves the global tables unchanged for every real one.
+        var spare = Fluids.EMPTY;
+        FluidStates.registerThermal(spare, 300, 0.8, 2100);
+        boolean twice = false;
+        try {
+            FluidStates.registerThermal(spare, 300, 0.8, 2100);
+        } catch (IllegalStateException expected) {
+            twice = true;
+        }
+        h.assertTrue(twice, "registerThermal reaches FluidThermal, which rejects a second registration");
+        FluidStates.registerTransport(Fluids.EMPTY, FluidStates.Corrosion.NONE, false);
+        var p = net.createplant.transport.FluidHazards.nominal(Fluids.EMPTY);
+        h.assertTrue(p.kelvin() == 293.15 && p.pascal() == 101325 && p.corrosion() == net.createplant.transport.FluidHazards.Corrosion.NONE && !p.gas(), "registerTransport stores ambient kelvin and pascal: " + p);
+        for (var c : FluidStates.Corrosion.values()) {
+            h.assertTrue(net.createplant.transport.FluidHazards.Corrosion.valueOf(c.name()) != null, "Corrosion mirrors FluidHazards: " + c);
+        }
+        h.succeed();
+    }
 }

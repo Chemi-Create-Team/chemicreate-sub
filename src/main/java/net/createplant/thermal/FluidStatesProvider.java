@@ -2,6 +2,7 @@ package net.createplant.thermal;
 
 import net.createplant.api.fluid.FluidStates;
 import net.createplant.api.fluid.PhaseState;
+import net.createplant.api.fluid.ThermodynamicConstants;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.material.Fluid;
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -39,6 +40,14 @@ public final class FluidStatesProvider implements FluidStates.Provider {
         return pair==null ? 0 : pair.ratio();
     }
     @Override public Component describe(FluidStack stack) { return FluidThermal.readout(stack); }
+    @Override public void registerThermal(Fluid fluid,double initialKelvin,double kilogramsPerLitre,double joulesPerKilogramKelvin) {
+        FluidThermal.register(fluid,new FluidThermal.Properties(initialKelvin,kilogramsPerLitre,joulesPerKilogramKelvin));
+    }
+    @Override public void registerTransport(Fluid fluid,FluidStates.Corrosion corrosion,boolean gas) {
+        net.createplant.transport.FluidHazards.register(net.minecraft.core.registries.BuiltInRegistries.FLUID.getKey(fluid),
+            new net.createplant.transport.FluidHazards.Properties(ThermodynamicConstants.STANDARD_TEMPERATURE_K,ThermodynamicConstants.STANDARD_PRESSURE_PA,
+                net.createplant.transport.FluidHazards.Corrosion.valueOf(corrosion.name()),gas));
+    }
     @Override @Nullable public FluidStates.Preset preset(String name) {
         for(var form:FluidForm.values())if(form.id().equals(name))return new FormPreset(form);
         return null;

@@ -23,6 +23,9 @@ public final class FluidStates {
         String name();
     }
 
+    /** How a fluid attacks pipes and tanks; decides which transport classes may carry it. */
+    public enum Corrosion { NONE, ACID, HOT_ACID, FLUORIDE, HALOGEN, BASE }
+
     public interface Provider {
         double kelvin(FluidStack stack);
         double pascal(FluidStack stack);
@@ -41,6 +44,8 @@ public final class FluidStates {
         int phaseRatio(FluidStack liquid);
         Component describe(FluidStack stack);
         @Nullable Preset preset(String name);
+        void registerThermal(Fluid fluid,double initialKelvin,double kilogramsPerLitre,double joulesPerKilogramKelvin);
+        void registerTransport(Fluid fluid,Corrosion corrosion,boolean gas);
         @Nullable Preset liquidOf(Fluid fluid);
     }
 
@@ -91,4 +96,8 @@ public final class FluidStates {
     @Nullable public static Preset preset(String name) { return get().preset(name); }
     /** The liquid preset of a gas that can be liquefied, or {@code null}. */
     @Nullable public static Preset liquidOf(Fluid fluid) { return get().liquidOf(fluid); }
+    /** Registers a fluid's initial temperature (K), density (kg/L) and specific heat (J/(kg K)). Call during mod setup, before the fluid is first used; a second registration throws. */
+    public static void registerThermal(Fluid fluid,double initialKelvin,double kilogramsPerLitre,double joulesPerKilogramKelvin) { get().registerThermal(fluid,initialKelvin,kilogramsPerLitre,joulesPerKilogramKelvin); }
+    /** Classifies a fluid for transport at 293.15 K and 101325 Pa. */
+    public static void registerTransport(Fluid fluid,Corrosion corrosion,boolean gas) { get().registerTransport(fluid,corrosion,gas); }
 }
