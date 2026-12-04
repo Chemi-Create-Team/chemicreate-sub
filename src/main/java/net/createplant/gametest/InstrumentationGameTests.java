@@ -60,10 +60,11 @@ public class InstrumentationGameTests {
         input.fill(new FluidStack(Fluids.WATER,6000),EXECUTE);
         var smart=(SmartControlPipeBlockEntity)h.getBlockEntity(valve);smart.setSetting(50);
         h.runAfterDelay(5,()->((CreativeMotorBlockEntity)h.getBlockEntity(motor)).generatedSpeed.setValue(256));
-        int[] previous={0},largest={0};
-        h.onEachTick(()->{int moved=output.getFluidAmount()-previous[0];previous[0]=output.getFluidAmount();largest[0]=Math.max(largest[0],moved);
+        int[] previous={0},largest={0};float[] gauge={0};
+        h.onEachTick(()->{int moved=output.getFluidAmount()-previous[0];previous[0]=output.getFluidAmount();largest[0]=Math.max(largest[0],moved);gauge[0]=Math.max(gauge[0],smart.flowRate());
             h.assertTrue(moved<=64,"Half open lets at most 64 mB/t through: "+moved);if (h.getTick()>=4) h.assertTrue(smart.effectiveLimit()==64,"Opening 0.5 limits to 64 mB/t");});
-        h.runAfterDelay(200,()->{h.assertTrue(output.getFluidAmount()>=500 && largest[0]>0,"The throttled line still flows: "+output.getFluidAmount());h.succeed();});
+        h.runAfterDelay(200,()->{h.assertTrue(output.getFluidAmount()>=500 && largest[0]>0,"The throttled line still flows: "+output.getFluidAmount());
+            h.assertTrue(gauge[0]>0.3f && gauge[0]<=0.51f,"The flow gauge reads the flow through the half-open valve: "+gauge[0]);h.succeed();});
     }
 
     private static FluidTankBlockEntity tank(GameTestHelper h,int eighths) {

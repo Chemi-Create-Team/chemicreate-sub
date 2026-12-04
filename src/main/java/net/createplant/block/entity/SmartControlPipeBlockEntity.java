@@ -28,6 +28,7 @@ public class SmartControlPipeBlockEntity extends FlowRegulatorBlockEntity implem
     private float opening=1,shown=-1,prevShown,commanded,lastSent=1,pv,svShown;
     /** Flow through the valve as a share of BASE_FLOW, sampled each control period and synced for the flow gauge; the client glides its needle toward it. */
     private float flowRate,flowSent,flowShown,prevFlowShown;
+    private int passed;
     private long commandTick=-1000,lastSync;
     private int manual=100,sv=50;
     private Mode mode=Mode.LEVEL;
@@ -69,6 +70,9 @@ public class SmartControlPipeBlockEntity extends FlowRegulatorBlockEntity implem
     @Override public float opening() { return opening; }
     /** The opening the client draws: it glides toward the synced one each client tick and is interpolated between ticks. */
     public float shownOpening(float partialTicks) { return Mth.lerp(partialTicks,prevShown,shown); }
+    public float flowRate() { return flowRate; }
+    /** Counts what the quota lets through, so the gauge averages a whole control period instead of sampling one tick. */
+    @Override public void consume(int amount) { super.consume(amount);passed+=amount; }
     public float shownFlow(float partialTicks) { return Mth.lerp(partialTicks,prevFlowShown,flowShown); }
     /** Manual opening in UNLINKED, the level or ratio setting in LOCAL (percent). */
     public int setting() { return link()==Link.LOCAL ? sv : manual; }
@@ -98,7 +102,7 @@ public class SmartControlPipeBlockEntity extends FlowRegulatorBlockEntity implem
         if (level!=null && level.isClientSide) { prevShown=shown<0 ? opening : shown;shown=prevShown+(opening-prevShown)*GLIDE;prevFlowShown=flowShown;flowShown+=(flowRate-flowShown)*GLIDE; }
         if (level==null || level.isClientSide || level.getGameTime()%ControlLoop.PERIOD!=0) return;
         watchFlow();
-        flowRate=Mth.clamp(flow()/(float)BASE_FLOW,0,1);
+        flowRate=Mth.clamp(passed/(float)(BASE_FLOW*ControlLoop.PERIOD),0,1);passed=0;
         float target=opening;
         switch (link()) {
             case UNLINKED -> { status=Status.STABLE;target=manual/100f;opening=target; }

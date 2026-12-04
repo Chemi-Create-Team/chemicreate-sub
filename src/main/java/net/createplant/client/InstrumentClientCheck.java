@@ -51,6 +51,7 @@ public final class InstrumentClientCheck {
         Shot.look("seam_z", 1.2, 1.9, -9.6, -1.5, .8, -6.5, false),
         Shot.look("valve_close", -5.9, 1.35, -8.4, -6.5, .85, -6.5, false), Shot.look("valve_close_side", -8.3, 1.5, -8.4, -6.5, .85, -6.5, false),
         Shot.look("valve_close_level", -6.9, .95, -8.2, -6.5, .95, -6.5, false), Shot.look("valve_gauges", -6.5, 1.25, -5.7, -6.86, 1.1, -6.4, false),
+        Shot.look("valve_open_0", .4, 1.15, -1.1, .4, 1.05, .4, false), Shot.look("valve_open_50", 3.4, 1.15, -1.1, 3.4, 1.05, .4, false), Shot.look("valve_open_100", 6.4, 1.15, -1.1, 6.4, 1.05, .4, false),
         Shot.look("seam_level_left", -6.0, .5, -7.7, -6.0, .5, -6.5, false), Shot.look("seam_level_right", -7.0, .5, -7.7, -7.0, .5, -6.5, false),
         Shot.look("seam_down", -6.0, 2.0, -7.2, -6.0, .75, -6.5, false), Shot.look("seam_zoom_left", -6.3, 1.1, -8.3, -7, .6, -6.5, false), Shot.look("seam_zoom_right", -6.7, 1.1, -8.3, -6, .6, -6.5, false)
     };
