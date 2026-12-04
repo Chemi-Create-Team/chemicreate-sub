@@ -44,6 +44,24 @@ public class RadiatorTemperatureGameTests {
     static IFluidHandler makeup(GameTestHelper h,BlockPos fan) {
         return h.getLevel().getCapability(Capabilities.FluidHandler.BLOCK,h.absolutePos(fan.below(3).north()),Direction.NORTH);
     }
+    /** Cooling-water feed a wet tower accepts: liquid at 50 C (limit is RadiatorBlockEntity.WET_INLET_MAX_KELVIN). */
+    public static FluidStack warm(int amount){return FluidState.with(FluidForm.WARM_WATER.stack(amount),323.15,FluidState.ATMOSPHERIC_PA);}
+    private static final BlockPos BANK=new BlockPos(3,2,3);
+    /** A three-block forced draft cooler bank (one fan, 64 RPM), inlet at the north end and outlet at the south end. */
+    public static ForcedDraftCoolerBlockEntity bank(GameTestHelper h,BlockPos base,int rpm){return bank(h,base,rpm,3);}
+    public static ForcedDraftCoolerBlockEntity bank(GameTestHelper h,BlockPos base,int rpm,int length){
+        for(int i=0;i<length;i++){
+            var ctx=new net.minecraft.world.item.context.DirectionalPlaceContext(h.getLevel(),h.absolutePos(base.south(i)),Direction.SOUTH,new net.minecraft.world.item.ItemStack(CEForcedDraftCooler.COOLER.get()),Direction.UP);
+            h.assertTrue(((net.minecraft.world.item.BlockItem)ctx.getItemInHand().getItem()).place(ctx).consumesAction(),"Cooler slice placement");
+        }
+        var head=(ForcedDraftCoolerBlockEntity)h.getBlockEntity(base);
+        head.refresh();
+        for(int i=1;i<length;i+=3)((ForcedDraftCoolerBlockEntity)h.getBlockEntity(base.south(i))).setSpeed(rpm);
+        return head;
+    }
+    public static IFluidHandler header(GameTestHelper h,BlockPos pos,Direction side){
+        return h.getLevel().getCapability(Capabilities.FluidHandler.BLOCK,h.absolutePos(pos.above(2)),side);
+    }
     private static void run(RadiatorBlockEntity be){for(int i=0;i<5;i++)be.tick();}
     @GameTest(template="test_fractionation")
     public static void openAndClosedCellsNeedTheirOwnCompleteBody(GameTestHelper h) {
@@ -75,7 +93,7 @@ public class RadiatorTemperatureGameTests {
             boolean open = body == CEProcessBlocks.OPEN_COOLING_RADIATOR.get();
             if (!open) makeup(h,fan).fill(new FluidStack(Fluids.WATER,4000),EXECUTE);
             for (int feed : new int[]{1,25,100,0}) {
-                if (feed > 0) inlet.fill(FluidForm.WARM_WATER.stack(feed),EXECUTE);
+                if (feed > 0) inlet.fill(warm(feed),EXECUTE);
                 run(root);
                 // The open tower also loses its own evaporation from the feed, so a little less than the feed passes.
                 int flow = root.actualFlow();
@@ -83,7 +101,7 @@ public class RadiatorTemperatureGameTests {
                     "Shower flow follows processed mB/t even at unchanged RPM, including starvation");
                 h.assertTrue(part.openSprayFlowMbPerTick() == 0,"Only the open cell controller emits rain");
             }
-            inlet.fill(FluidForm.WARM_WATER.stack(50),EXECUTE);
+            inlet.fill(warm(50),EXECUTE);
             drive.setSpeed(0);
             run(root);
             h.assertTrue(root.openSprayFlowMbPerTick() == 0,"Feed in a stopped tower does not produce a shower");
@@ -233,7 +251,7 @@ public class RadiatorTemperatureGameTests {
         var drive=(CoolingFanBlockEntity)h.getBlockEntity(fan);
         var in=((RadiatorBlockEntity)h.getBlockEntity(fan.below().north())).port(Direction.NORTH);
         var out=((RadiatorBlockEntity)h.getBlockEntity(fan.below(3).south())).port(Direction.SOUTH);
-        for(double temperature:new double[]{4,150,223.15,293.15,298.15,366.9,435.65,573.15,823.15,1073.15}) {
+        for(double temperature:new double[]{4,150,223.15,293.15,298.15,323.15}) {
             drive.setSpeed(0);
             var feed=FluidState.with(new FluidStack(Fluids.LAVA,100),temperature,FluidState.ATMOSPHERIC_PA);
             var saved=be.saveWithoutMetadata(h.getLevel().registryAccess());
@@ -248,13 +266,16 @@ public class RadiatorTemperatureGameTests {
             h.assertTrue(product.getAmount()==100 && (temperature>FluidState.AMBIENT_K+0.5 ? after<temperature-0.001 && after>=FluidState.AMBIENT_K-0.5 : Math.abs(after-temperature)<0.5)
                 && Math.abs(FluidState.pascal(product)-FluidState.ATMOSPHERIC_PA)<1,"The fan cools toward ambient and never below it or warms the cold; pressure and volume stay fixed: "+temperature+" -> "+after);
         }
+        for(double hot:new double[]{333.5,366.9,573.15,1073.15})
+            h.assertTrue(in.fill(FluidState.with(new FluidStack(Fluids.LAVA,100),hot,FluidState.ATMOSPHERIC_PA),SIMULATE)==0,"The wet tower refuses liquid hotter than 60 C: "+hot);
+        h.assertTrue(in.fill(FluidState.with(FluidForm.STEAM.stack(100),435.65,FluidState.ATMOSPHERIC_PA),SIMULATE)==0,"The wet tower refuses steam");
         h.succeed();
     }
     @GameTest(template="test_fractionation")
     public static void aNeighbourDoesNotBoostThroughputAndBackpressureRetainsBothFluids(GameTestHelper h){
         var fan=new BlockPos(5,5,5);var be=cell(h,fan);var inletPart=(RadiatorBlockEntity)h.getBlockEntity(fan.below().north());var in=inletPart.port(Direction.NORTH);var out=((RadiatorBlockEntity)h.getBlockEntity(fan.below(3).south())).port(Direction.SOUTH);
         makeup(h,fan).fill(new FluidStack(Fluids.WATER,32000),EXECUTE);
-        ((CoolingFanBlockEntity)h.getBlockEntity(fan)).setSpeed(64);in.fill(FluidForm.WARM_WATER.stack(1000),EXECUTE);run(be);h.assertTrue(out.drain(1000,EXECUTE).getAmount()==100,"One fan at 64 RPM converts 100 per step");
+        ((CoolingFanBlockEntity)h.getBlockEntity(fan)).setSpeed(64);in.fill(warm(1000),EXECUTE);run(be);h.assertTrue(out.drain(1000,EXECUTE).getAmount()==100,"One fan at 64 RPM converts 100 per step");
         ((CoolingFanBlockEntity)h.getBlockEntity(fan)).setSpeed(128);run(be);h.assertTrue(out.drain(1000,EXECUTE).getAmount()==200,"Doubling fan speed doubles throughput");
         var second=fan.east(3);
         var neighbour=cell(h,second);
@@ -266,9 +287,9 @@ public class RadiatorTemperatureGameTests {
             && out.drain(1000,EXECUTE).getAmount()==100,"An adjacent, unducted cell supplies neither capacity nor RPM");
         for(int i=0;i<1000 && !in.getFluidInTank(0).isEmpty();i++){run(be);out.drain(1000,EXECUTE);}
         h.assertTrue(in.getFluidInTank(0).isEmpty(),"The first feed drains before the capacity check");
-        in.fill(FluidForm.WARM_WATER.stack(32000),EXECUTE);for(int i=0;i<320;i++)run(be);
+        in.fill(warm(32000),EXECUTE);for(int i=0;i<320;i++)run(be);
         int waterBeforeBackpressure=be.sprayWaterAmount();
-        in.fill(FluidForm.WARM_WATER.stack(100),EXECUTE);run(be);
+        in.fill(warm(100),EXECUTE);run(be);
         h.assertTrue(in.getFluidInTank(0).getAmount()==100 && out.getFluidInTank(1).getAmount()==32000
             && be.sprayWaterAmount()==waterBeforeBackpressure,"Full output retains the process stock and the cooling water");
         var old=out;be.loadWithComponents(be.saveWithoutMetadata(h.getLevel().registryAccess()),h.getLevel().registryAccess());be.lazyTick();
@@ -281,11 +302,11 @@ public class RadiatorTemperatureGameTests {
         var in=((RadiatorBlockEntity)h.getBlockEntity(fan.below().north())).port(Direction.NORTH);
         var out=((RadiatorBlockEntity)h.getBlockEntity(fan.below(3).south())).port(Direction.SOUTH);
         var water=makeup(h,fan);
-        var feed=FluidForm.WARM_WATER.stack(100);
-        var makeUpWater=new FluidStack(Fluids.WATER,8);
+        var feed=warm(100);
+        var makeUpWater=new FluidStack(Fluids.WATER,2);
         h.assertTrue(water!=null && water.fill(FluidForm.STEAM.stack(100),EXECUTE)==0 && water.fill(new FluidStack(Fluids.LAVA,100),EXECUTE)==0,
             "Only liquid water goes into the sump");
-        h.assertTrue(water.fill(makeUpWater,SIMULATE)==8 && master.sprayWaterAmount()==0 && water.drain(100,SIMULATE).isEmpty(),
+        h.assertTrue(water.fill(makeUpWater,SIMULATE)==2 && master.sprayWaterAmount()==0 && water.drain(100,SIMULATE).isEmpty(),
             "The makeup port simulates cleanly and does not drain process stock");
         in.fill(feed,EXECUTE);
         ((CoolingFanBlockEntity)h.getBlockEntity(fan)).setSpeed(64);
@@ -293,10 +314,10 @@ public class RadiatorTemperatureGameTests {
         h.assertTrue(!master.spraying() && master.actualFlow()==0 && in.getFluidInTank(0).getAmount()==100,"An empty sump stops cooling");
         water.fill(makeUpWater,EXECUTE);
         double perMb=RadiatorBlockEntity.cooling(feed,FluidState.kelvin(feed)).sprayWaterFor(1);
-        int paid=(int)Math.floor(8/perMb);
+        int paid=(int)Math.floor(2/perMb);
         h.assertTrue(paid>0 && paid<100,"Fixture must have less makeup water than a complete pass needs");
         run(master);
-        h.assertTrue(out.drain(100,EXECUTE).getAmount()==paid && master.sprayWaterAmount()==8-(int)Math.floor(perMb*paid),
+        h.assertTrue(out.drain(100,EXECUTE).getAmount()==paid && master.sprayWaterAmount()==2-(int)Math.floor(perMb*paid),
             "Water availability limits throughput by the heat actually rejected");
         var saved=master.saveWithoutMetadata(h.getLevel().registryAccess());
         h.assertTrue(saved.getDouble("EvaporationCarry")>0,"A fractional mB of evaporation remains in the sump");
@@ -308,7 +329,7 @@ public class RadiatorTemperatureGameTests {
         var outlet=((RadiatorBlockEntity)h.getBlockEntity(fan.below(3).south())).port(Direction.SOUTH);
         run(master);
         int recovered=outlet.drain(100,EXECUTE).getAmount();
-        h.assertTrue(paid+recovered==100 && master.sprayWaterAmount()==16-(int)Math.floor(100*perMb),
+        h.assertTrue(paid+recovered==100 && master.sprayWaterAmount()==4-(int)Math.floor(100*perMb),
             "Two partial passes across reload must charge the same latent heat as the full batch");
         int reserve=master.sprayWaterAmount();
         ((RadiatorBlockEntity)h.getBlockEntity(fan.below().north())).port(Direction.NORTH).fill(new FluidStack(Fluids.WATER,5),EXECUTE);
@@ -365,27 +386,20 @@ public class RadiatorTemperatureGameTests {
         if (water!=null) water.fill(new FluidStack(Fluids.WATER,4000),EXECUTE);
         return tower;
     }
-    @GameTest(template="test_fractionation",timeoutTicks=240)
+    @GameTest(template="test_fractionation")
     public static void manualSeriesPipeCarriesOneCondensedBatchThroughTwoFans(GameTestHelper h) {
-        var firstFan=new BlockPos(7,7,5);
-        var secondFan=new BlockPos(7,5,13);
-        var first=poweredCell(h,firstFan,CEProcessBlocks.COOLER_RADIATOR.get());
-        var second=poweredCell(h,secondFan,CEProcessBlocks.OPEN_COOLING_RADIATOR.get());
-        var feed=((RadiatorBlockEntity)h.getBlockEntity(firstFan.below().north())).port(Direction.NORTH);
-        // Stagger the bases by two blocks, aligning the low first outlet and the high second inlet.
-        var firstOutlet=firstFan.below(3).south();
-        for (int dz=1;dz<=5;dz++) if (dz!=3) pipe(h,firstOutlet.south(dz),Direction.NORTH,Direction.SOUTH);
-        southPump(h,firstOutlet.south(3));
-        var steam=FluidState.with(FluidForm.STEAM.stack(500),435.65,FluidState.ATMOSPHERIC_PA);
-        feed.fill(steam,EXECUTE);
-        h.succeedWhen(()->{
-            var product=second.port(null).getFluidInTank(1);
-            h.assertTrue(product.getAmount()>0 && product.getAmount()<500 && FluidState.liquidWater(product)
-                && FluidState.kelvin(product)<FluidState.boilingKelvin(product,FluidState.ATMOSPHERIC_PA)-0.01 && FluidState.kelvin(product)>=FluidState.AMBIENT_K-0.5,
-                "All steam must condense at the first cell and cool further in the second");
-            h.assertTrue(first.port(null).getFluidInTank(1).isEmpty() && first.sprayWaterAmount()<4000,
-                "Each plumbed stage pays its own evaporative duty");
-        });
+        // Two forced draft banks in series (the batch is carried over by hand): the first condenses, the second cools further.
+        var secondBase=BANK.east(4);
+        var first=bank(h,BANK,64);var second=bank(h,secondBase,64);
+        header(h,BANK,Direction.NORTH).fill(FluidState.with(FluidForm.STEAM.stack(100),435.65,FluidState.ATMOSPHERIC_PA),EXECUTE);
+        first.process();
+        var condensed=header(h,BANK.south(2),Direction.SOUTH).drain(100,EXECUTE);
+        h.assertTrue(condensed.getAmount()==100 && FluidState.liquidWater(condensed),"All steam must condense at the first bank");
+        header(h,secondBase,Direction.NORTH).fill(condensed,EXECUTE);second.process();
+        var product=header(h,secondBase.south(2),Direction.SOUTH).drain(100,EXECUTE);
+        h.assertTrue(product.getAmount()==100 && FluidState.liquidWater(product)
+            && FluidState.kelvin(product)<FluidState.kelvin(condensed)-0.01 && FluidState.kelvin(product)>=FluidState.AMBIENT_K-0.5,"The condensate cools further in the second bank");
+        h.succeed();
     }
 
     @GameTest(template="test_fractionation")
@@ -399,7 +413,7 @@ public class RadiatorTemperatureGameTests {
         h.assertTrue(in!=null && out!=null,"Open tower keeps its inlet and outlet");
         h.assertTrue(in.fill(new FluidStack(Fluids.LAVA,100),SIMULATE)==0,"The open tower refuses non-water fluids");
         ((CoolingFanBlockEntity)h.getBlockEntity(fan)).setSpeed(64);
-        in.fill(FluidForm.WARM_WATER.stack(1000),EXECUTE);
+        in.fill(warm(1000),EXECUTE);
         for (int i=0;i<10;i++) run(open);
         int made=out.drain(1000,EXECUTE).getAmount();
         h.assertTrue(made>0 && made<1000 && open.spraying(),"Cooled output is smaller than the input: the loss evaporated, no make-up needed: "+made+" "+open.spraying()+" "+open.port(null).getFluidInTank(1).getAmount());
@@ -432,32 +446,28 @@ public class RadiatorTemperatureGameTests {
             else pipe(h,branch.east(i),Direction.WEST,Direction.EAST);
         }
         h.runAfterDelay(8,()->((FluidTankBlockEntity)h.getBlockEntity(pump.north()))
-            .getTankInventory().fill(FluidForm.WARM_WATER.stack(1000),EXECUTE));
+            .getTankInventory().fill(warm(1000),EXECUTE));
         h.succeedWhen(()->{
             var a=left.port(null).getFluidInTank(1);
             var b=right.port(null).getFluidInTank(1);
             h.assertTrue(!a.isEmpty() && !b.isEmpty() && a.getAmount()+b.getAmount()<=1000 && a.getAmount()+b.getAmount()>900,
                 "The external tee divides one finite charge between two independent inventories");
-            h.assertTrue(FluidState.kelvin(a)<366.9-0.001 && FluidState.kelvin(b)<366.9-0.001 && Math.abs(FluidState.kelvin(a)-FluidState.kelvin(b))<0.5,
+            h.assertTrue(FluidState.kelvin(a)<323.15-0.001 && FluidState.kelvin(b)<323.15-0.001 && Math.abs(FluidState.kelvin(a)-FluidState.kelvin(b))<0.5,
                 "Both branches cool by one pass");
         });
     }
 
     @GameTest(template="test_fractionation")
     public static void aFanCondensesOrdinarySteamIntoOrdinaryWater(GameTestHelper h){
-        var fan=new BlockPos(5,5,5);var be=cell(h,fan);((CoolingFanBlockEntity)h.getBlockEntity(fan)).setSpeed(128);
-        var in=((RadiatorBlockEntity)h.getBlockEntity(fan.below().north())).port(Direction.NORTH);var out=((RadiatorBlockEntity)h.getBlockEntity(fan.below(3).south())).port(Direction.SOUTH);
-        makeup(h,fan).fill(new FluidStack(Fluids.WATER,1000),EXECUTE);
+        // Steam is a forced draft cooler's job; the wet tower refuses it.
         var steam=FluidState.with(FluidForm.STEAM.stack(1000),435.65,FluidState.ATMOSPHERIC_PA);
-        in.fill(steam,EXECUTE);run(be);var water=out.drain(1000,EXECUTE);
-        h.assertTrue(FluidState.liquidWater(water) && Math.abs(FluidState.kelvin(water)-FluidState.boilingKelvin(water,FluidState.ATMOSPHERIC_PA))<2 && water.getAmount()==200 && in.getFluidInTank(0).getAmount()==800,"A fixed conversion preserves the remaining steam and completed condensate");
-        double evaporated=(1000-be.sprayWaterAmount())*Concentration.JOULES_PER_MB
-            +be.saveWithoutMetadata(h.getLevel().registryAccess()).getDouble("EvaporationCarry");
-        double latent=HeatContent.latent(steam.copyWithAmount(200));
-        var pressurised=FluidState.with(steam,435.65,6e6);
-        double liquidDuty=RadiatorBlockEntity.cooling(pressurised,435.65).sprayWaterFor(200)*Concentration.JOULES_PER_MB;
-        h.assertTrue(latent>0 && evaporated>=latent && evaporated>liquidDuty,
-            "The sump pays for condensation as well as sensible cooling; water at the same temperature under high pressure needs less");
+        var fan=new BlockPos(5,5,5);cell(h,fan);
+        h.assertTrue(((RadiatorBlockEntity)h.getBlockEntity(fan.below().north())).port(Direction.NORTH).fill(steam,SIMULATE)==0,"The wet tower refuses steam");
+        var head=bank(h,BANK.east(8).south(8),128);
+        header(h,BANK.east(8).south(8),Direction.NORTH).fill(steam,EXECUTE);head.process();
+        var water=header(h,BANK.east(8).south(8).south(2),Direction.SOUTH).drain(1000,EXECUTE);
+        h.assertTrue(FluidState.liquidWater(water) && Math.abs(FluidState.kelvin(water)-FluidState.boilingKelvin(water,FluidState.ATMOSPHERIC_PA))<2 && water.getAmount()==200
+            && header(h,BANK.east(8).south(8),Direction.NORTH).getFluidInTank(0).getAmount()==800,"A fixed conversion preserves the remaining steam and completed condensate");
         h.succeed();
     }
 
@@ -479,7 +489,7 @@ public class RadiatorTemperatureGameTests {
             h.assertTrue(cap(h,baseA.north(),Direction.NORTH).fill(new FluidStack(Fluids.WATER,40000),EXECUTE)==40000,"The exposed make-up port fills the shared sump");
             h.assertTrue(a.sprayWaterAmount()==40000 && b.sprayWaterAmount()==40000,"Both cells see the shared sump");
         }
-        h.assertTrue(inlet.fill(FluidForm.WARM_WATER.stack(40000),EXECUTE)==40000,"The shared input holds more than one cell's buffer");
+        h.assertTrue(inlet.fill(warm(40000),EXECUTE)==40000,"The shared input holds more than one cell's buffer");
         var backInlet=cap(h,baseB.south().above(2),Direction.SOUTH);
         h.assertTrue(backInlet!=null && backInlet.getFluidInTank(0).getAmount()==40000,"The far end's inlet reads the same shared input");
         run(a);run(b);
@@ -504,7 +514,7 @@ public class RadiatorTemperatureGameTests {
         cap(h,fanB.below(3).north().above(2),Direction.NORTH).fill(new FluidStack(Fluids.LAVA,500),EXECUTE);
         h.setBlock(fanB,Blocks.AIR);b.lazyTick();
         var a=cell(h,fanA);
-        cap(h,fanA.below(3).north().above(2),Direction.NORTH).fill(FluidForm.WARM_WATER.stack(700),EXECUTE);
+        cap(h,fanA.below(3).north().above(2),Direction.NORTH).fill(warm(700),EXECUTE);
         h.setBlock(fanB,CEProcessBlocks.COOLING_FAN.get());b.lazyTick();a.lazyTick();
         h.assertTrue(b.owner()==b && a.sumpCapacity()==2*RadiatorBlockEntity.SUMP_CAPACITY,"The repaired tower joins the row");
         h.assertTrue(a.storedMb()+b.storedMb()==1200 && b.storedMb()==500,"Joining towers with different fluids keeps both stocks apart");

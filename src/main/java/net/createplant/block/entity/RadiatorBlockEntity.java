@@ -22,7 +22,10 @@ public class RadiatorBlockEntity extends KineticBlockEntity {
     /** Reference condenser flow and buffer size. Each cell owns separate inlet and outlet buffers. */
     public static final int CONDENSER_FLOW=4000, CONDENSER_BUFFER=32000;
     /** Heat the fans take from each mB: one level of water, 1 g x 4.18 J/g/K x 68.75 K. */
-    public static final double JOULES_PER_MB=287,EFFECTIVENESS=.6;
+    public static final double EFFECTIVENESS=.6;
+    /** A wet tower (open or closed) cools cooling water: its fill takes liquid at most 60 C; hotter process fluid goes through an air cooler or a heat exchanger first. */
+    public static final double WET_INLET_MAX_KELVIN=333.15;
+    public static boolean wetFeed(FluidStack s) { return !FluidState.gas(s) && !TwoPhase.is(s) && FluidState.kelvin(s)<=WET_INLET_MAX_KELVIN; }
 
     public static final int SUMP_CAPACITY=32000;
 
@@ -32,7 +35,7 @@ public class RadiatorBlockEntity extends KineticBlockEntity {
     }
 
     /**
-     * One pass closes EFFECTIVENESS of the gap to room temperature (at least 287 J per mB), and a gas loses enough to reach its
+     * One pass closes EFFECTIVENESS of the gap to room temperature, and a gas loses enough to reach its
      * boiling point and condense (steam must be able to condense); it never ends below room temperature. Season changes the flow, not this.
      */
     public static Cooling cooling(FluidStack fluid,double kelvin) {
@@ -43,7 +46,7 @@ public class RadiatorBlockEntity extends KineticBlockEntity {
         var sample=fluid.copyWithAmount(1000);
         double toCondense=quality>0 && Double.isFinite(boiling) ? Math.max(0,kelvin-boiling+.5)*HeatContent.capacity(sample)+HeatContent.latent(sample)*quality : 0;
         double approach=EFFECTIVENESS*Math.max(0,kelvin-ambient)*HeatContent.capacity(sample);
-        var cooled=HeatContent.shift(sample,kelvin,quality,-Math.max(Math.max(JOULES_PER_MB*1000,approach),toCondense),ambient);
+        var cooled=HeatContent.shift(sample,kelvin,quality,-Math.max(approach,toCondense),ambient);
         return new Cooling(cooled,cooled.kelvin());
     }
     private final ThermalFluidTank input=new ThermalFluidTank(CONDENSER_BUFFER,s->changed()),output=new ThermalFluidTank(CONDENSER_BUFFER,s->changed());
@@ -348,6 +351,7 @@ public class RadiatorBlockEntity extends KineticBlockEntity {
             var fluid=g.input.getFluid();
             if(open && !fluid.isEmpty() && !(FluidState.liquidWater(fluid) && !TwoPhase.is(fluid))) { coolingCredit=0;spraying=false;ProductionMonitor.limitedBy(this,"feed");return; }
             if(fluid.isEmpty()) { coolingCredit=0;ProductionMonitor.limitedBy(this,"feed");return; }
+            if(g.input.kelvin()>WET_INLET_MAX_KELVIN || !wetFeed(fluid)) { coolingCredit=0;spraying=false;ProductionMonitor.limitedBy(this,"too_hot");return; }
             double season=SeasonalThermal.cooling(level);
             int maxRpm=com.simibubi.create.infrastructure.config.AllConfigs.server().kinetics.maxRotationSpeed.get();
             int maximum=Math.max(1,(int)(100d*maxRpm/64*season));
@@ -421,7 +425,7 @@ public class RadiatorBlockEntity extends KineticBlockEntity {
                 return i==1 && !inlet ? root.leader().output.getCapacity() : 0;
             }
             @Override public boolean isFluidValid(int i,FluidStack s) {
-                return i==0 && live() && !s.isEmpty() && (inlet && (!open || FluidState.liquidWater(s) && !TwoPhase.is(s)) || makeup && FluidState.liquidWater(s) && !TwoPhase.is(s));
+                return i==0 && live() && !s.isEmpty() && (inlet && wetFeed(s) && (!open || FluidState.liquidWater(s)) || makeup && FluidState.liquidWater(s) && !TwoPhase.is(s));
             }
             @Override public int fill(FluidStack s,FluidAction a) {
                 if (!isFluidValid(0,s)) return 0;

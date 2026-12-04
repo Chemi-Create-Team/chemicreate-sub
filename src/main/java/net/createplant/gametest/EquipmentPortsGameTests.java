@@ -43,7 +43,7 @@ public class EquipmentPortsGameTests {
             ((RadiatorBlockEntity)h.getLevel().getBlockEntity(fan.below(3).relative(facing))).port(facing).fill(new FluidStack(Fluids.WATER,1000),EXECUTE);
             var inlet=a.port(facing);var outlet=b.port(facing.getOpposite());
             h.assertTrue(inlet!=null && outlet!=null && master.port(Direction.UP)==null,"Only central horizontal endpoints accept pipes");
-            var fluid=FluidThermal.at(FluidForm.WARM_WATER.stack(100),400);
+            var fluid=RadiatorTemperatureGameTests.warm(100);
             h.assertTrue(inlet.fill(fluid,SIMULATE)==100 && outlet.fill(fluid,SIMULATE)==0,"Only the fixed feed connection accepts the process fluid");
             inlet.fill(fluid,EXECUTE);h.assertTrue(outlet.fill(fluid,EXECUTE)==0,"Opposing pumps cannot mix raw feed into the output");
             ((CoolingFanBlockEntity)h.getLevel().getBlockEntity(fan)).setSpeed(128);
@@ -68,11 +68,11 @@ public class EquipmentPortsGameTests {
         var master=cell(level,fan,Direction.NORTH);
         var second=cell(level,fan.east(3),Direction.NORTH);
         var old=((RadiatorBlockEntity)level.getBlockEntity(fan.below().north())).port(Direction.NORTH);
-        old.fill(FluidThermal.at(FluidForm.WARM_WATER.stack(50),400),EXECUTE);
+        old.fill(RadiatorTemperatureGameTests.warm(50),EXECUTE);
         ((RadiatorBlockEntity)level.getBlockEntity(fan.below(3).north())).port(Direction.NORTH).fill(new FluidStack(Fluids.WATER,200),EXECUTE);
         ((CoolingFanBlockEntity)level.getBlockEntity(fan)).setSpeed(64);
         for (int tick=0;tick<5;tick++) master.tick();
-        old.fill(FluidForm.WARM_WATER.stack(75),EXECUTE);
+        old.fill(RadiatorTemperatureGameTests.warm(75),EXECUTE);
         int water=master.sprayWaterAmount();
         var saved=master.saveWithoutMetadata(level.registryAccess());
         saved.remove("IndependentCell");
@@ -87,7 +87,7 @@ public class EquipmentPortsGameTests {
         second.loadWithComponents(formerSlave,level.registryAccess());
         second.lazyTick();
         master.lazyTick();
-        h.assertTrue(old.fill(FluidForm.WARM_WATER.stack(1),EXECUTE)==0,"The cached legacy port is retired");
+        h.assertTrue(old.fill(RadiatorTemperatureGameTests.warm(1),EXECUTE)==0,"The cached legacy port is retired");
         var outlet=((RadiatorBlockEntity)level.getBlockEntity(fan.below(3).east())).port(Direction.EAST);
         h.assertTrue(master.owner()==master && master.fanCount()==1 && master.sprayWaterAmount()==water
             && master.port(null).getFluidInTank(0).getAmount()==75 && outlet.drain(100,EXECUTE).getAmount()==50,

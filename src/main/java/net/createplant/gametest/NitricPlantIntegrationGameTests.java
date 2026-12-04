@@ -72,7 +72,7 @@ public final class NitricPlantIntegrationGameTests {
         tower.process(100);
         var hot=ReactionTowerGameTests.port(tower).drain(Integer.MAX_VALUE,EXECUTE);
         h.assertTrue(FluidForm.HOT_SYNTHESIS_MIXTURE.matches(hot) && hot.getAmount()==36000 && tower.layer(0).catalystStack().getDamageValue()==1 && tower.layer(3).catalystStack().getDamageValue()==1,"Four layers run four fixed reactions, each paying one use of its catalyst");
-        var radiator=radiator(level,h.absolutePos(new BlockPos(17,5,3)));
+        var radiator=radiator(h,new BlockPos(17,2,3));
         var cold=cool(h,radiator,hot);h.assertTrue(cold.is(CEProcessFluids.COLD_SYNTHESIS_MIXTURE.get()) && cold.getAmount()==36000,"Fan cooling converts the full hot stream to its cold type");
         var separator=HaberBoschGameTests.separator(level,h.absolutePos(new BlockPos(22,2,18)));
         var sepIn=capability(level,separator.getBlockPos().above(),Direction.NORTH,"separator inlet");
@@ -109,9 +109,16 @@ public final class NitricPlantIntegrationGameTests {
         h.assertTrue(accepted==feed.getAmount() && result.getAmount()==feed.getAmount(),"Compression closes its entire finite ledger");return result;
     }
     private static FluidStack cool(GameTestHelper h,RadiatorPlant radiator,FluidStack input){
-        h.assertTrue(radiator.input().fill(input,EXECUTE)==input.getAmount(),"Radiator accepts the complete hot batch");
-        for(int i=0;i<1000 && !radiator.input().getFluidInTank(0).isEmpty();i++)radiator.owner().tick();
-        var result=radiator.output().drain(Integer.MAX_VALUE,EXECUTE);h.assertTrue(result.getAmount()==input.getAmount(),"Cooling preserves the complete quantity");return result;
+        h.assertTrue(radiator.input().fill(input,EXECUTE)==input.getAmount(),"Cooler accepts the complete hot batch");
+        var result=FluidStack.EMPTY;
+        for(int i=0;i<1000;i++){
+            radiator.owner().process();
+            for(var part=radiator.output().drain(Integer.MAX_VALUE,EXECUTE);!part.isEmpty();part=radiator.output().drain(Integer.MAX_VALUE,EXECUTE)){
+                if(result.isEmpty())result=part;else{h.assertTrue(FluidThermal.compatible(result,part),"Cooled output stays one type");result.grow(part.getAmount());}
+            }
+            if(result.getAmount()==input.getAmount())break;
+        }
+        h.assertTrue(result.getAmount()==input.getAmount(),"Cooling preserves the complete quantity");return result;
     }
 
     private static int electrolyse(GameTestHelper helper, ThermalFluidTank hydrogen, ThermalFluidTank oxygen) {
@@ -130,16 +137,12 @@ public final class NitricPlantIntegrationGameTests {
         helper.assertTrue(waterFed == HYDROGEN * 3 / 2, "Electrolysis water ledger closes");return ticks;
     }
 
-    private static RadiatorPlant radiator(ServerLevel level, BlockPos fan) {
-        for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) for (int y = 0; y < 4; y++)
-            level.setBlock(fan.offset(x, y - 3, z), y < 3 ? CEProcessBlocks.COOLER_RADIATOR.get().defaultBlockState().setValue(net.createplant.block.CoolerRadiatorBlock.FACING,Direction.NORTH)
-                : x == 0 && z == 0 ? CEProcessBlocks.COOLING_FAN.get().defaultBlockState() : CEProcessBlocks.COOLING_FAN_SHROUD.get().defaultBlockState(), 3);
-        var owner = (RadiatorBlockEntity)level.getBlockEntity(fan.below(3));owner.lazyTick();
-        ((CoolingFanBlockEntity)level.getBlockEntity(fan)).setSpeed(128);
-        capability(level,fan.below(3).north(),Direction.NORTH,"radiator makeup").fill(new FluidStack(Fluids.WATER,32000),EXECUTE);
+    /** Hot synthesis and nitric mixtures are above the wet tower's 60 C limit, so a 12-block forced draft cooler bank (4 fans) cools them. */
+    private static RadiatorPlant radiator(GameTestHelper h, BlockPos base) {
+        var owner = RadiatorTemperatureGameTests.bank(h, base, 256, 12);
         return new RadiatorPlant(owner,
-            capability(level, fan.below().north(), Direction.NORTH, "radiator inlet"),
-            capability(level, fan.below(3).south(), Direction.SOUTH, "radiator outlet"));
+            RadiatorTemperatureGameTests.header(h, base, Direction.NORTH),
+            RadiatorTemperatureGameTests.header(h, base.south(11), Direction.SOUTH));
     }
 
 
@@ -168,5 +171,5 @@ public final class NitricPlantIntegrationGameTests {
         ReactorGameTests.speed(machine, 128);for (int i = 0; i < ticks; i++) machine.tickProcess();
     }
 
-    private record RadiatorPlant(RadiatorBlockEntity owner, IFluidHandler input, IFluidHandler output) { }
+    private record RadiatorPlant(net.createplant.block.entity.ForcedDraftCoolerBlockEntity owner, IFluidHandler input, IFluidHandler output) { }
 }

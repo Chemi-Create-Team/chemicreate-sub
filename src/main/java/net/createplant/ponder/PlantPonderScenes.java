@@ -151,8 +151,9 @@ public final class PlantPonderScenes {
     }
 
     private static FluidStack hotTowerFeed() {
-        var oil = new FluidStack(CEPetroFluids.LUBRICATING_OIL.get(), 4000);
-        return FluidState.with(oil, 573.15, FluidState.ATMOSPHERIC_PA);
+        // Wet towers take only warm cooling water (<= 60 C), so the demo feed is 50 C water.
+        var water = new FluidStack(net.minecraft.world.level.material.Fluids.WATER, 4000);
+        return FluidState.with(water, 323.15, FluidState.ATMOSPHERIC_PA);
     }
 
     private static void fillCoolingSupplies(CreateSceneBuilder scene, BlockPos feed, BlockPos water) {

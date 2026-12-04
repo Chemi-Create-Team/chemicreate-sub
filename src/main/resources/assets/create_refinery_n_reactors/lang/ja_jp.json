@@ -1,7 +1,8 @@
 {
   "reactor.create_refinery_n_reactors.status.temperature_delta": "温度差がありません",
   "fluid_state.create_refinery_n_reactors.liquid": "液体",
-  "fluid_state.create_refinery_n_reactors.jei.radiator": "正面3段目に被冷却流体、（密閉式のみ）正面最下段に散水用の水を供給。開放式は補給不要。背面最下段から搬出し、底面中央からファンを駆動。同じ種類の塔を鋼板の壁どうしで隣り合わせに置くとタンクとポートを共有し、接した面のポートは列の露出した端面に移ります。",
+  "fluid_state.create_refinery_n_reactors.jei.radiator": "正面3段目に60 ℃以下の液体、（密閉式のみ）正面最下段に散水用の水を供給。開放式は補給不要。背面最下段から搬出し、底面中央からファンを駆動。それより熱い流体や蒸気は強制通風式エアクーラーか熱交換器へ。同じ種類の塔を鋼板の壁どうしで隣り合わせに置くとタンクとポートを共有し、接した面のポートは列の露出した端面に移ります。",
+  "fluid_state.create_refinery_n_reactors.jei.forced_draft": "強制通風式エアクーラー：高温の液体・蒸気・ガスを空気で冷却し、蒸気を凝縮します。1回の通過で常温との差の60 %を冷やします。",
   "fluid_state.create_refinery_n_reactors.jei.heating": "点火したブレイズバーナーが熱を与え続け、温度は供給熱量を流体の熱容量で割った分だけ上がる",
   "fluid_state.create_refinery_n_reactors.jei.exchange": "並行流は両側を平均温度へ、対向流は相手側の入口温度にほぼ近づける",
   "fluid_state.create_refinery_n_reactors.two_phase": "気液二相（気体 %s/8）",
@@ -185,7 +186,7 @@
   "transport.create_refinery_n_reactors.gas": "気体：CreateポンプでmB単位で輸送",
   "create_refinery_n_reactors.ponder.shared.guide.module_cooling.title": "1. 水冷式冷却塔を1セル組み立てる",
   "create_refinery_n_reactors.ponder.shared.guide.module_cooling.step_1": "屋根にシュラウド付き大型冷却ファンを1個置きます。底面中央の真下から縦シャフトでファンを回します。",
-  "create_refinery_n_reactors.ponder.shared.guide.module_cooling.step_2": "正面の下から3段目、中央の口へ冷やしたい流体をポンプで送ります。",
+  "create_refinery_n_reactors.ponder.shared.guide.module_cooling.step_2": "正面の下から3段目、中央の口へ冷却水（60 ℃以下）をポンプで送ります。 水冷式冷却塔が受け入れるのは60 ℃以下の液体だけです。それより熱い流体の冷却や蒸気の凝縮は、先に強制通風式エアクーラーか熱交換器で行ってください。",
   "create_refinery_n_reactors.ponder.plant_module_cooling.header": "1. 水冷式冷却塔を1セル組み立てる",
   "block.create_refinery_n_reactors.gas_receiver": "脈動抑制管",
   "fluid.create_refinery_n_reactors.synthesis_gas": "合成ガス",
@@ -512,7 +513,7 @@
   "create_refinery_n_reactors.ponder.shared.ammonia_separator.title": "気液分離器",
   "create_refinery_n_reactors.ponder.shared.ammonia_separator.tank": "1×1で2～6段に積みます。1段につき1バッチを同時に処理します。",
   "create_refinery_n_reactors.ponder.shared.ammonia_separator.feed": "冷えた合成混合ガスを上段側面へ送ります。高温の混合ガスは搬入できません。",
-  "create_refinery_n_reactors.ponder.shared.ammonia_separator.cool": "先にファン付きラジエーターか熱交換器で冷却します。分離器には冷却水ジャケットは不要です。",
+  "create_refinery_n_reactors.ponder.shared.ammonia_separator.cool": "先に強制通風式エアクーラーか熱交換器で冷却します。分離器には冷却水ジャケットは不要です。",
   "create_refinery_n_reactors.ponder.shared.ammonia_separator.gas": "上面から加圧循環原料を取り出し、反応塔へ戻します。",
   "create_refinery_n_reactors.ponder.shared.ammonia_separator.liquid": "9000 mBごとに、底面から液体アンモニア1 mB、上面から循環ガス8000 mBを取り出せます。",
   "create_refinery_n_reactors.ponder.shared.ammonia_separator.goggles": "正面のガラス管は液量に応じて下から満たされます。温度・圧力と在庫はゴーグルで確認し、両方の製品を搬出します。",
@@ -2821,8 +2822,9 @@
   "create_refinery_n_reactors.ponder.shared.guide.flywheel_storage.step_4.lesson_pages.0": "染料で色を変えられます。組み替える前に回転を止めます。",
   "create_refinery_n_reactors.ponder.shared.guide.module_cooling.step_1.lesson_pages.count": "1",
   "create_refinery_n_reactors.ponder.shared.guide.module_cooling.step_1.lesson_pages.0": "屋根にシュラウド付き大型冷却ファンを1個置きます。底面中央の真下から縦シャフトでファンを回します。",
-  "create_refinery_n_reactors.ponder.shared.guide.module_cooling.step_2.lesson_pages.count": "1",
-  "create_refinery_n_reactors.ponder.shared.guide.module_cooling.step_2.lesson_pages.0": "正面の下から3段目、中央の口へ冷やしたい流体をポンプで送ります。",
+  "create_refinery_n_reactors.ponder.shared.guide.module_cooling.step_2.lesson_pages.count": "2",
+  "create_refinery_n_reactors.ponder.shared.guide.module_cooling.step_2.lesson_pages.0": "正面の下から3段目、中央の口へ冷却水（60 ℃以下）をポンプで送ります。",
+  "create_refinery_n_reactors.ponder.shared.guide.module_cooling.step_2.lesson_pages.1": "水冷式冷却塔が受け入れるのは60 ℃以下の液体だけです。それより熱い流体の冷却や蒸気の凝縮は、先に強制通風式エアクーラーか熱交換器で行ってください。",
   "create_refinery_n_reactors.ponder.shared.guide.module_cooling.step_0.lesson_pages.count": "1",
   "create_refinery_n_reactors.ponder.shared.guide.module_cooling.step_0.lesson_pages.0": "同じ種類の筐体を3×3で3段積みます。密閉式の内部には銅管コイルがあり、開放式は中が空いた散水室です。",
   "create_refinery_n_reactors.ponder.shared.guide.module_cooling_expansion.step_0.lesson_pages.count": "2",
@@ -4897,5 +4899,6 @@
   "create_refinery_n_reactors.ponder.shared.continuous_reactions.heat.lesson_pages.count": "1",
   "create_refinery_n_reactors.ponder.shared.continuous_reactions.heat.lesson_pages.0": "発熱反応は槽をさらに温め、暴走してタンクが摩耗や破裂に至ることがあります。二酸化窒素の分解のような吸熱反応は槽を冷やし、可逆反応は平衡で落ち着きます。",
   "create_refinery_n_reactors.ponder.shared.continuous_reactions.data.lesson_pages.count": "1",
-  "create_refinery_n_reactors.ponder.shared.continuous_reactions.data.lesson_pages.0": "反応はデータパックのcontinuous_reactionファイルで定義します。触媒が必要な反応は通常のタンクでは進まないため、反応塔を使います。"
+  "create_refinery_n_reactors.ponder.shared.continuous_reactions.data.lesson_pages.0": "反応はデータパックのcontinuous_reactionファイルで定義します。触媒が必要な反応は通常のタンクでは進まないため、反応塔を使います。",
+  "production.create_refinery_n_reactors.limit.too_hot": "60 ℃を超える流体や気体は入れられません：先に空冷器か熱交換器で冷やしてください"
 }

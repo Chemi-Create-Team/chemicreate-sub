@@ -1,7 +1,8 @@
 {
   "reactor.create_refinery_n_reactors.status.temperature_delta": "两条入口流体没有温差",
   "fluid_state.create_refinery_n_reactors.liquid": "液体",
-  "fluid_state.create_refinery_n_reactors.jei.radiator": "从正面第三层输入待冷却流体，（仅密闭式）从正面底层补水，开放式无需补水，从背面底层输出冷却后的流体。由底部驱动风扇。同类型的塔钢板墙面相贴时共用水箱和接口，相贴面的接口会移到整排外露的端面。",
+  "fluid_state.create_refinery_n_reactors.jei.radiator": "从正面第三层输入60 ℃以下的液体，（仅密闭式）从正面底层补水，开放式无需补水，从背面底层输出冷却后的流体。由底部驱动风扇。更热的流体和蒸汽请交给强制通风空冷器或换热器。同类型的塔钢板墙面相贴时共用水箱和接口，相贴面的接口会移到整排外露的端面。",
+  "fluid_state.create_refinery_n_reactors.jei.forced_draft": "强制通风空冷器：输入高温液体、蒸汽或气体，用空气冷却并使蒸汽冷凝。每次通过降低与环境温差的60 %。",
   "fluid_state.create_refinery_n_reactors.jei.heating": "点燃的烈焰人燃烧室持续供热，温度升高量等于供热量除以流体的热容量",
   "fluid_state.create_refinery_n_reactors.jei.exchange": "并流取两侧平均温度，逆流使各股流体接近另一侧入口温度",
   "fluid_state.create_refinery_n_reactors.two_phase": "气液两相（气相 %s/8）",
@@ -1135,7 +1136,7 @@
   "create_refinery_n_reactors.ponder.shared.guide.flywheel_storage.step_4": "染料可改色，调整布局前先停转。",
   "create_refinery_n_reactors.ponder.shared.guide.module_cooling.title": "1. 组装并连接一台湿式冷却塔",
   "create_refinery_n_reactors.ponder.shared.guide.module_cooling.step_1": "屋顶放一个带导流罩的大型冷却风扇。从底面中央正下方接入竖直传动轴，带动风扇。",
-  "create_refinery_n_reactors.ponder.shared.guide.module_cooling.step_2": "将待冷却流体泵入正面自下而上第三层的中央接口。",
+  "create_refinery_n_reactors.ponder.shared.guide.module_cooling.step_2": "将冷却水（60 ℃以下）泵入正面自下而上第三层的中央接口。 湿式冷却塔只接收60 ℃以下的液体。更热的流体的冷却和蒸汽的冷凝，请先在强制通风空冷器或换热器中完成。",
   "create_refinery_n_reactors.ponder.shared.guide.module_cooling.step_0": "用同一种散热器方块叠三层，每层 3×3。闭式塔内是铜管盘管，开式塔内是空旷的喷淋室。",
   "create_refinery_n_reactors.ponder.shared.guide.module_cooling_expansion.step_0": "把同类型的两座塔以相同朝向、钢板墙面贴墙面放置。相贴的面不再有接口，整排共用一个入口罐、一个出口罐和一个喷淋水池，每台风扇的冷却能力会叠加。",
   "create_refinery_n_reactors.ponder.shared.guide.module_cooling_expansion.step_1": "从整排末端外露面的顶层中央接口输入待冷却流体，共用入口罐的容量是单座塔的两倍。",
@@ -1153,7 +1154,7 @@
   "create_refinery_n_reactors.ponder.shared.guide.open_tank.step_5": "空手右键查看容量与内容物，罐壁破损时进行修补。",
   "create_refinery_n_reactors.ponder.shared.ammonia_separator.title": "气液分离器",
   "create_refinery_n_reactors.ponder.shared.ammonia_separator.tank": "搭建1×1、两至六层高的立式筒体。每层同时处理一批。",
-  "create_refinery_n_reactors.ponder.shared.ammonia_separator.cool": "先用风冷散热器或换热器冷却混合气。分离器本身不需要水冷夹套。",
+  "create_refinery_n_reactors.ponder.shared.ammonia_separator.cool": "先用强制通风空冷器或换热器冷却混合气。分离器本身不需要水冷夹套。",
   "create_refinery_n_reactors.ponder.shared.ammonia_separator.gas": "从顶面取出加压循环原料，送回反应塔。",
   "create_refinery_n_reactors.ponder.shared.ammonia_separator.liquid": "每9000 mB原料生成底部1 mB液氨和顶部8000 mB循环气。",
   "create_refinery_n_reactors.ponder.shared.ammonia_separator.goggles": "正面的玻璃液位管随液量从底部上升。用护目镜查看流体温度、压力和库存，保持两个产物出口畅通。",
@@ -2821,8 +2822,9 @@
   "create_refinery_n_reactors.ponder.shared.guide.flywheel_storage.step_4.lesson_pages.0": "染料可改色，调整布局前先停转。",
   "create_refinery_n_reactors.ponder.shared.guide.module_cooling.step_1.lesson_pages.count": "1",
   "create_refinery_n_reactors.ponder.shared.guide.module_cooling.step_1.lesson_pages.0": "屋顶放一个带导流罩的大型冷却风扇。从底面中央正下方接入竖直传动轴，带动风扇。",
-  "create_refinery_n_reactors.ponder.shared.guide.module_cooling.step_2.lesson_pages.count": "1",
-  "create_refinery_n_reactors.ponder.shared.guide.module_cooling.step_2.lesson_pages.0": "将待冷却流体泵入正面自下而上第三层的中央接口。",
+  "create_refinery_n_reactors.ponder.shared.guide.module_cooling.step_2.lesson_pages.count": "2",
+  "create_refinery_n_reactors.ponder.shared.guide.module_cooling.step_2.lesson_pages.0": "将冷却水（60 ℃以下）泵入正面自下而上第三层的中央接口。",
+  "create_refinery_n_reactors.ponder.shared.guide.module_cooling.step_2.lesson_pages.1": "湿式冷却塔只接收60 ℃以下的液体。更热的流体的冷却和蒸汽的冷凝，请先在强制通风空冷器或换热器中完成。",
   "create_refinery_n_reactors.ponder.shared.guide.module_cooling.step_0.lesson_pages.count": "1",
   "create_refinery_n_reactors.ponder.shared.guide.module_cooling.step_0.lesson_pages.0": "用同一种散热器方块叠三层，每层 3×3。闭式塔内是铜管盘管，开式塔内是空旷的喷淋室。",
   "create_refinery_n_reactors.ponder.shared.guide.module_cooling_expansion.step_0.lesson_pages.count": "1",
@@ -4897,5 +4899,6 @@
   "create_refinery_n_reactors.ponder.shared.continuous_reactions.heat.lesson_pages.count": "1",
   "create_refinery_n_reactors.ponder.shared.continuous_reactions.heat.lesson_pages.0": "放热反应会使容器进一步升温，可能失控直至储罐磨损或破裂；二氧化氮分解等吸热反应会使容器降温，可逆反应则会趋于平衡。",
   "create_refinery_n_reactors.ponder.shared.continuous_reactions.data.lesson_pages.count": "1",
-  "create_refinery_n_reactors.ponder.shared.continuous_reactions.data.lesson_pages.0": "反应由数据包的 continuous_reaction 文件定义。需要催化剂的反应不会在普通储罐中进行，请使用反应塔。"
+  "create_refinery_n_reactors.ponder.shared.continuous_reactions.data.lesson_pages.0": "反应由数据包的 continuous_reaction 文件定义。需要催化剂的反应不会在普通储罐中进行，请使用反应塔。",
+  "production.create_refinery_n_reactors.limit.too_hot": "进料超过 60 °C 或不是液体：请先用空冷器或换热器冷却"
 }

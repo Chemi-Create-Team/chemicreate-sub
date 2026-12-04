@@ -234,7 +234,7 @@ public class CreatePlantJeiPlugin implements IModPlugin {
                 var charge=hot.copyWithAmount(batches*coolingStep.consumed());
                 int makeup=(int)Math.ceil(pass.sprayWaterFor(charge.getAmount()));
                 cooling.add(PlantProcess.fluids(makeup>0 ? List.of(charge,f(Fluids.WATER,makeup)) : List.of(charge),
-                    List.of(coolingStep.output(batches)),Component.translatable("fluid_state.create_refinery_n_reactors.jei.radiator")));
+                    List.of(coolingStep.output(batches)),Component.translatable(net.createplant.block.entity.RadiatorBlockEntity.wetFeed(hot)?"fluid_state.create_refinery_n_reactors.jei.radiator":"fluid_state.create_refinery_n_reactors.jei.forced_draft")));
             }
             for(boolean counterflow:List.of(false,true)) {
                 var cold=net.createplant.thermal.FluidState.with(f(Fluids.WATER,1000),260.65,8e5);
