@@ -9,7 +9,7 @@
 | `net.createplant.api` | `ChemiCreateAPI`（`MOD_ID`と`id(path)`） |
 | `...api.capability` | `ChemiCreateCapabilities`と、`IThermalNode`・`IPressureFluidNode`・`IControlElement`・`IProcessSensor` |
 | `...api.event` | `NetworkOverpressureEvent`・`VesselBurstEvent`・`PhaseTransitionEvent` |
-| `...api.fluid` | `FluidMixture`・`PhaseState`・`ThermodynamicConstants` |
+| `...api.fluid` | `FluidMixture`・`PhaseState`・`ThermodynamicConstants`・`FluidStates` |
 | `...api.chemistry` | `ChemicalSpecies`・`ContinuousReaction` |
 
 - `api`は独立したソースセットで、本体のJARにも含まれる。`./gradlew build`で`build/libs/create_refinery_n_reactors-api-<version>.jar`（クラスと`sources/`のソース）を生成する。
@@ -39,6 +39,36 @@
 - `PhaseState`：`GAS`、`LIQUID`、`TWO_PHASE`、`SUPERCRITICAL`。
 - `ChemicalSpecies`：種の物性（モル質量、液密度、Cp、標準生成エンタルピー、アントワン定数A・B・C、臨界温度・圧力、腐食性、毒性）。`vapourPressurePa(K)`と`boilingPointK(Pa)`はアントワン式。
 - `ContinuousReaction`：アレニウス式の反応（`rateConstant(K)`、濃度から速度`rate`、`equilibriumConstant(K)`はファントホッフ式。不可逆はInfinity、`minOperatingTempK`未満は速度0）。
+
+## 流体の状態（`FluidStates`）
+
+`FluidStack`の実温度（K）・実圧力（Pa）と、相・混合の規則を読み書きする静的ファサード。本体が読み込み中に実装（`thermal/FluidStatesProvider`）を一度だけ登録するので、他のMODは本体の読み込み後に呼ぶ（それ以前は`IllegalStateException("RnR not loaded")`）。状態の持ち方は[流体の状態](fluid-states.md)。
+
+| メソッド | 内容 |
+| --- | --- |
+| `kelvin(stack)`・`pascal(stack)` | 実温度・実圧力。状態を持たないスタックは流体の標準値、空は293.15 K・101325 Pa |
+| `gas(stack)`・`phase(stack)` | 自身の温度・圧力での相。`phase`は二相流が`TWO_PHASE`、それ以外は`GAS`か`LIQUID`（`SUPERCRITICAL`は返さない） |
+| `boilingKelvin(stack, pascal)` | その圧力での沸点（K）。沸騰しない圧力では`Double.POSITIVE_INFINITY` |
+| `nominalKelvin(fluid)`・`nominalPascal(fluid)` | 流体の標準状態 |
+| `with(stack, kelvin, pascal)` | 状態を付けたコピー（4〜3000 K、1 kPa〜1 GPaに収める。空は空のまま） |
+| `setKelvin(stack, k)`・`setPascal(stack, p)` | スタックを直接書き換える（標準状態と同じ値はデータを持たない） |
+| `valid(stack)` | 状態データが有効か |
+| `mixable(stored, incoming)` | 温度・圧力の違いを除いて同じスタックか（同じタンクに入れてよいか） |
+| `mix(stored, incoming, amount)` | `stored`に`incoming`を`amount` mB足す（温度・圧力は量で加重平均。`stored`が空なら`incoming`のコピー） |
+| `carryState(product, source)` | `product`に`source`の状態データを引き継ぐ（`product`が自分で持つ温度・圧力は優先） |
+| `phaseRatio(liquid)` | 液1 mBが気体で何mBか。気化する液のプリセットでなければ0 |
+| `describe(stack)` | 温度・圧力・相の表示テキスト |
+| `preset(name)`・`liquidOf(fluid)` | 名前（小文字。`warm_water`・`steam`・`liquid_helium`など）または液化できる気体の液のプリセット。なければ`null` |
+
+`Preset`は`fluid()`・`kelvin()`・`pascal()`・`stack(amount)`・`matches(stack)`・`name()`を持つ。常温・常圧は`ThermodynamicConstants.STANDARD_TEMPERATURE_K`・`STANDARD_PRESSURE_PA`。
+
+```java
+var steam = FluidStates.preset("steam");
+FluidStack out = steam.stack(1000);
+if (FluidStates.gas(out) && FluidStates.kelvin(out) > 500) {
+    FluidStack cooled = FluidStates.with(out, 350, FluidStates.pascal(out));
+}
+```
 
 ## イベント
 

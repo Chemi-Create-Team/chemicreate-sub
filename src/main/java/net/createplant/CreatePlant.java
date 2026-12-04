@@ -15,6 +15,7 @@ public class CreatePlant {
     public static final String MOD_ID = "create_refinery_n_reactors";
 
     public CreatePlant(IEventBus modEventBus, net.neoforged.fml.ModContainer container) {
+        net.createplant.thermal.FluidStatesProvider.install();
         net.createplant.registry.CEMachineSounds.register(modEventBus);
         net.createplant.registry.CEParticles.register(modEventBus);
         container.registerConfig(net.neoforged.fml.config.ModConfig.Type.SERVER, net.createplant.transport.TransportConfig.SPEC);
