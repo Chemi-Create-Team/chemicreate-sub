@@ -38,7 +38,7 @@ public class HorizontalTankBlockEntity extends FluidTankBlockEntity {
     public record BoilerReading(String status, int steamAmount, int steamCapacity, double heatWatts, FluidStack steamSample) { }
 
     public static final int STEAM_CAPACITY = 16_000;
-    private static final double SU_PER_BURNER = 32_768, HIGH_PRESSURE_PA = 60e5;
+    private static final double HIGH_PRESSURE_PA = 60e5;
     private static final double MAX_STORED_HEAT = 400_000;
     private static final IFluidHandler UNAVAILABLE = new FluidTank(0);
     private final ThermalFluidTank steam = new ThermalFluidTank(STEAM_CAPACITY, stack -> setChanged()) { @Override protected int storageRatio() { return 1; } };
@@ -247,7 +247,8 @@ public class HorizontalTankBlockEntity extends FluidTankBlockEntity {
         ProductionMonitor.plan(this, getWidth() * getHeight() * ratedSteamPerHeatLevel() * 2, 0, 0);
     }
 
-    private static double ratedSteamPerHeatLevel() { return SU_PER_BURNER / Steam.workPerMb(steamSample(),false); }
+    /** mB per second of steam one heat level boils. */
+    private static double ratedSteamPerHeatLevel() { return net.createplant.thermal.TankHeating.LIT_WATTS / Steam.joulesPerMb(steamSample()); }
 
     private static FluidStack steamSample() { return Steam.saturated(HIGH_PRESSURE_PA, 1); }
 

@@ -35,10 +35,12 @@ import static net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction
 public final class GasifierBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation {
     private static final int REACTION_TEMPERATURE = 800, SPEED = 10;
     /**
-     * The heat balance of the furnace body: each heat level of the burner below gives 1 MW, the walls lose 1020 W per kelvin above 20 C
-     * (so one lit burner settles at 1000 C), and the body warms by its heat capacity. A batch takes 480 kJ for the endothermic gasification.
+     * The heat balance of the furnace body: each heat level of the burner below gives {@link net.createplant.thermal.TankHeating#LIT_WATTS}
+     * (75 MW), the walls lose 76.5 kW per kelvin above 20 C (so one lit burner settles at 1000 C), and the body warms by its heat capacity
+     * (600 kJ/K). A batch takes 36 MJ for the endothermic gasification. Heat units are kJ (see HeatContent).
      */
-    private static final double THERMAL_MASS = 8000, BURNER_WATTS = 1e6, WALL_WATTS_PER_KELVIN = 1020, BATCH_JOULES = 480_000, TICK_SECONDS = .05;
+    private static final double BURNER_WATTS = net.createplant.thermal.TankHeating.LIT_WATTS, SCALE = BURNER_WATTS / 1e6,
+        THERMAL_MASS = 8000 * SCALE, WALL_WATTS_PER_KELVIN = 1020 * SCALE, BATCH_JOULES = 480_000 * SCALE, TICK_SECONDS = .05;
     /** The gasifier takes water only as steam, at any temperature and pressure above its boiling point; liquid water stays out. */
     private static boolean isSteam(FluidStack stack) {
         return net.createplant.thermal.Steam.is(stack);

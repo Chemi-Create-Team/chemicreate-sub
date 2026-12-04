@@ -73,7 +73,7 @@ public final class InternalTemperatureGameTests {
         var fluids=java.util.List.of(tank.getFluid());
         var heater=new TankHeating();
         boolean held=false,boiled=false;
-        for(int pass=0;pass<12 && !boiled;pass++) {
+        for(int pass=0;pass<80 && !boiled;pass++) {
             heater.tick(fluids,TankHeating.LIT_WATTS,tank::capacityFor,java.util.List.of(tank.heat()));
             boiled=FluidState.gas(tank.getFluid());
             if(!boiled && Math.abs(tank.kelvin()-373.15)<.01)held=true;
@@ -112,9 +112,9 @@ public final class InternalTemperatureGameTests {
         var tank=new ThermalFluidTank(8000,ignored->{});
         tank.fill(water(1000,AMBIENT),EXECUTE);
         var heater=new TankHeating();
-        for(int pass=0;pass<2;pass++)heater.tick(java.util.List.of(tank.getFluid()),TankHeating.LIT_WATTS,tank::capacityFor,java.util.List.of(tank.heat()));
+        for(int pass=0;pass<20;pass++)heater.tick(java.util.List.of(tank.getFluid()),TankHeating.LIT_WATTS,tank::capacityFor,java.util.List.of(tank.heat()));
         double quality=tank.heat().quality(tank.getFluid());
-        h.assertTrue(quality>0 && quality<1 && !FluidState.gas(tank.getFluid()),"Two passes leave the water part way through boiling");
+        h.assertTrue(quality>0 && quality<1 && !FluidState.gas(tank.getFluid()),"Twenty passes leave the water part way through boiling");
         tank.drain(400,EXECUTE);
         h.assertTrue(tank.getFluidAmount()==600 && Math.abs(tank.kelvin()-373.15)<.01 && Math.abs(tank.heat().quality(tank.getFluid())-quality)<1e-9,"A part-way boiling tank keeps its temperature and gas share when some leaves");
         var other=new ThermalFluidTank(8000,ignored->{});
@@ -161,7 +161,7 @@ public final class InternalTemperatureGameTests {
     public static void waterWarmedFromColdBoilsOffWithoutAFirstLump(GameTestHelper h) {
         // The vessel's own schedule: a pass every INTERVAL ticks, and every tick once the heater says the water is boiling or about to.
         var tank=new ThermalFluidTank(16000,ignored->{});
-        tank.fill(new FluidStack(net.minecraft.world.level.material.Fluids.WATER,8000),EXECUTE);
+        tank.fill(new FluidStack(net.minecraft.world.level.material.Fluids.WATER,400),EXECUTE);
         var heater=new TankHeating();heater.boilWater(true);
         int steam=0,biggest=0,last=0;
         for(int tick=1;tick<=400;tick++) {
@@ -171,7 +171,7 @@ public final class InternalTemperatureGameTests {
             int made=heater.takeSteam();steam+=made;biggest=Math.max(biggest,made);
         }
         int steady=(int)Math.ceil(TankHeating.LIT_WATTS/20/Concentration.JOULES_PER_MB);
-        h.assertTrue(steam>0 && tank.getFluidAmount()+steam==8000,"The water boils, a mB of water for a mB of steam");
+        h.assertTrue(steam>0 && tank.getFluidAmount()+steam==400,"The water boils, a mB of water for a mB of steam");
         h.assertTrue(biggest<=steady+1,"No pass gives off more steam than one tick of the burner can boil, even the one that reaches 100 C: "+biggest+" vs "+steady);
         h.succeed();
     }
@@ -179,12 +179,12 @@ public final class InternalTemperatureGameTests {
     @GameTest(template = "test_empty")
     public static void theFractionOfSteamStillOwedSurvivesASaveAndLoad(GameTestHelper h) {
         var lookup=h.getLevel().registryAccess();
-        var water=new FluidStack(net.minecraft.world.level.material.Fluids.WATER,4000);
+        var water=new FluidStack(net.minecraft.world.level.material.Fluids.WATER,1000);
         var heater=new TankHeating();heater.boilWater(true);
         // Bring it to the boil, then turn the burner down so a tick makes a small fraction of a mB and the rest waits in the carry.
-        for(int tick=0;tick<400 && !(heater.boiling() && water.getAmount()<4000);tick++)heater.tick(java.util.List.of(water),TankHeating.LIT_WATTS,ignored->Integer.MAX_VALUE,java.util.List.of(),1);
+        for(int tick=0;tick<400 && !(heater.boiling() && water.getAmount()<1000);tick++)heater.tick(java.util.List.of(water),TankHeating.LIT_WATTS,ignored->Integer.MAX_VALUE,java.util.List.of(),1);
         for(int tick=0;tick<100;tick++) {
-            heater.tick(java.util.List.of(water),TankHeating.LIT_WATTS*0.0007,ignored->Integer.MAX_VALUE,java.util.List.of(),1);
+            heater.tick(java.util.List.of(water),TankHeating.LIT_WATTS*0.01,ignored->Integer.MAX_VALUE,java.util.List.of(),1);
             heater.takeSteam();
         }
         var saved=new net.minecraft.nbt.CompoundTag();heater.write(saved,lookup);
@@ -192,8 +192,8 @@ public final class InternalTemperatureGameTests {
         var copy=water.copy();
         int original=0,reloaded=0;
         for(int tick=0;tick<400;tick++) {
-            heater.tick(java.util.List.of(water),TankHeating.LIT_WATTS*0.0007,ignored->Integer.MAX_VALUE,java.util.List.of(),1);
-            restored.tick(java.util.List.of(copy),TankHeating.LIT_WATTS*0.0007,ignored->Integer.MAX_VALUE,java.util.List.of(),1);
+            heater.tick(java.util.List.of(water),TankHeating.LIT_WATTS*0.01,ignored->Integer.MAX_VALUE,java.util.List.of(),1);
+            restored.tick(java.util.List.of(copy),TankHeating.LIT_WATTS*0.01,ignored->Integer.MAX_VALUE,java.util.List.of(),1);
             original+=heater.takeSteam();reloaded+=restored.takeSteam();
         }
         h.assertTrue(original>0 && original==reloaded && water.getAmount()==copy.getAmount(),"A heater loaded from its save makes the same steam as the one that was saved: "+original+" vs "+reloaded);

@@ -20,7 +20,8 @@ import net.neoforged.neoforge.fluids.FluidStack;
 public final class TankHeating {
     public static final int INTERVAL=10;
     /** Burner power in watts: a lit burner and a superheated one. */
-    public static final double LIT_WATTS=1e6, SUPERHEATED_WATTS=2e6;
+    /** A blaze burner gives 75 MW (in the kW heat units of {@link HeatContent}) per heat level: 27 lit ones under a 3x3x9 tubular boiler make about 40 mB/t of 60 bar steam. */
+    public static final double LIT_WATTS=75_000, SUPERHEATED_WATTS=2*LIT_WATTS;
     /** What a pass did: nothing, only moved the real temperature, or changed the stack (temperature, phase or amount). */
     public static final int NOTHING=0, KELVIN=1, CHANGED=2;
     private final List<HeatContent> own=new ArrayList<>();

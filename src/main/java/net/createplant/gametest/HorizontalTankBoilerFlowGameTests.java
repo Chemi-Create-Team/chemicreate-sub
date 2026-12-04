@@ -106,7 +106,7 @@ public final class HorizontalTankBoilerFlowGameTests {
         h.runAfterDelay(202, () -> {
             var current = MachineReadings.read(outlet, "production_fluid");
             var rated = MachineReadings.read(outlet, "production_fluid_max");
-            double theoretical = 3 * 2 * 32768 / (net.createplant.thermal.Steam.joulesPerMb(net.createplant.thermal.Steam.saturated(60e5, 1)) - 2008);
+            double theoretical = 3 * 2 * net.createplant.thermal.TankHeating.LIT_WATTS / net.createplant.thermal.Steam.joulesPerMb(net.createplant.thermal.Steam.saturated(60e5, 1));
             h.assertTrue(current != null && current.value() > 0 && rated != null && Math.abs(rated.value() - theoretical) < .001,
                 "A noncontroller boiler section shows the observed output and the full structure's heat-limited rating");
             h.assertTrue(MachineReadings.productionBottleneck(outlet).getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents reason

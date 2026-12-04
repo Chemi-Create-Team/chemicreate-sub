@@ -199,7 +199,7 @@ public final class ContinuousReactions {
             if(extent==0)continue;
             for(var side:reaction.reactants().entrySet()) {moles.merge(side.getKey(),-side.getValue()*extent,Double::sum);delta.merge(side.getKey(),-side.getValue()*extent,Double::sum);}
             for(var side:reaction.products().entrySet()) {moles.merge(side.getKey(),side.getValue()*extent,Double::sum);delta.merge(side.getKey(),side.getValue()*extent,Double::sum);}
-            heat-=extent*reaction.reactionEnthalpyJPerMol()*HeatContent.GAME_HEAT_SCALE;
+            heat-=extent*reaction.reactionEnthalpyJPerMol()*HeatContent.HEAT_UNITS_PER_JOULE;
             growth+=extent*(sum(reaction.products())-sum(reaction.reactants()));
         }
         if(delta.isEmpty())return 0;

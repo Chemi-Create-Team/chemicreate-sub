@@ -25,7 +25,7 @@ public final class TankBoiler {
     public interface Holder { TankBoiler createPlant$boiler(); }
 
     public static final int CAPACITY = 16_000;
-    private static final double MAX_HEAT = 400_000, ORDINARY_STEAM_JOULES = 2258, JOULES_PER_BURNER_LEVEL = (4000d / 2008) * ORDINARY_STEAM_JOULES;
+    private static final double MAX_HEAT = 400_000, ORDINARY_STEAM_JOULES = 2258, JOULES_PER_BURNER_LEVEL = net.createplant.thermal.TankHeating.LIT_WATTS / 20;
     private final FluidTankBlockEntity owner;
     private final ThermalFluidTank steam;
     private final IFluidHandler outlet;

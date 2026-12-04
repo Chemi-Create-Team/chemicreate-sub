@@ -131,7 +131,7 @@ public final class HorizontalTankBoilerSizeGameTests {
         }
         h.assertTrue(root.getTankInventory().getFluidAmount() + steamMass == FEED && storedMass(h, axis, width) == FEED,
             "All parallel tube rows share finite water without duplicating or losing mass");
-        near(h, work, width * LENGTH * 2 * 32768 / (joules - 2008) * joules / 20,
+        near(h, work, width * LENGTH * 2 * net.createplant.thermal.TankHeating.LIT_WATTS / 20,
             "The first production step uses the calibrated heat supplied by its individual burners");
         near(h, steamEnergy+credit, work, "Fixed steam cost plus saved rounding credit equals burner heat");
 

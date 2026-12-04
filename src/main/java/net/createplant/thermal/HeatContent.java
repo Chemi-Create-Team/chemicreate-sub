@@ -11,8 +11,11 @@ import net.neoforged.neoforge.fluids.FluidStack;
  * from rounding when the contents were emptied.
  */
 public final class HeatContent {
-    /** Reaction enthalpies (J, physical) times this are game-scale joules: the heat capacities of this mod are 1/1000 of the physical ones. */
-    public static final double GAME_HEAT_SCALE=1e-3;
+    /**
+     * The mod's heat unit is the kilojoule (and heat flow the kilowatt): heat capacities count a mB of water as a litre, so
+     * 1000 mB takes 4180 of them per kelvin, as a real cubic metre takes 4180 kJ. Physical joules times this are heat units.
+     */
+    public static final double HEAT_UNITS_PER_JOULE=1e-3;
     private static final double EPSILON=1e-9, STORED_ERROR=.1, MINIMUM=FluidState.MIN_K, MAXIMUM=FluidState.MAX_K;
     /** What a heating or cooling step produced; {@code left} is the energy the content could not take. */
     public record Outcome(FluidStack stack,boolean structural,double left) { }

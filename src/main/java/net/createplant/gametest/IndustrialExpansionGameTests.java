@@ -79,7 +79,7 @@ public final class IndustrialExpansionGameTests {
         double credit=boiler.saveWithoutMetadata(h.getLevel().registryAccess()).getDouble("TubeHeat");
         double joules=Steam.joulesPerMb(Steam.saturated(60e5, 1));
         h.assertTrue(Math.abs(steam*joules+credit-boiler.heatWatts()/20)<.1,"Fixed steam cost plus rounding credit equals paid heater heat");
-        h.assertTrue(Math.abs(boiler.heatWatts() - 3 * 2 * 32768 / (joules - 2008) * joules) < .1,
+        h.assertTrue(Math.abs(boiler.heatWatts() - 3 * 2 * net.createplant.thermal.TankHeating.LIT_WATTS) < .1,
             "Three superheated burners supply the calibrated heat for their rated steam rate");h.succeed();
     }
 

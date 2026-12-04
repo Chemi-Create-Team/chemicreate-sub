@@ -135,7 +135,7 @@ public final class TurbineIntegrationGameTests {
     }
 
     @GameTest(template = "test_fractionation")
-    public static void twentySevenNormalBurnersSupplyAbout884736Su(GameTestHelper h) { verifyTurbine(h, 9, false); }
+    public static void twentySevenNormalBurnersSupplyAbout403713Su(GameTestHelper h) { verifyTurbine(h, 9, false); }
 
     @GameTest(template = "test_fractionation")
     public static void twentySevenSuperheatedBurnersDoubleTurbineSu(GameTestHelper h) { verifyTurbine(h, 9, true); }
@@ -183,7 +183,8 @@ public final class TurbineIntegrationGameTests {
             totalSU += turbine.calculateAddedStressCapacity() * turbine.getGeneratedSpeed();
             converted += turbine.getSteamCapability().drain(charge, EXECUTE).getAmount();
         }
-        double target = 32_768d * 3 * length * (superheated ? 2 : 1);
+        double joules = Steam.joulesPerMb(Steam.saturated(60e5, 1));
+        double target = TankHeating.LIT_WATTS * (joules - 2008) / joules * 3 * length * (superheated ? 2 : 1);
         h.assertTrue(Math.abs(totalSU / ticks - target) < 50, "Mean Create stress capacity matches the burner count: " + totalSU / ticks + " / " + target);
         h.assertTrue(root.getTankInventory().getFluidAmount() + converted == water, "Boiling and turbine expansion conserve the finite water charge");
 
