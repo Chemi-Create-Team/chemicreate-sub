@@ -42,6 +42,7 @@ Minecraft 1.21.1 / NeoForge 向けの Create 6.0.10 アドオンです（リポ�
 
 流体データマップで、流体の性質を追加・上書きできます（`data/<namespace>/data_maps/fluid/`）。
 
+- [公開API（Java）](docs/api.md)：Capability・イベント・SI単位の規則
 - [`fluid_properties`](docs/api/fluid_properties.md)：流体の物性
 - [`fuel_value`](docs/api/fuel_value.md)：燃料としての価値
 - [`electrowinning`](docs/api/electrowinning.md)：電解採取
