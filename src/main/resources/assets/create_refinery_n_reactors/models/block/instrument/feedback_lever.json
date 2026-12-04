@@ -1,0 +1,80 @@
+{
+  "parent": "block/block",
+  "textures": {
+    "particle": "create_refinery_n_reactors:block/instrument/valve_atlas",
+    "atlas": "create_refinery_n_reactors:block/instrument/valve_atlas",
+    "parts": "create_refinery_n_reactors:block/instrument/parts"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        -0.2,
+        -0.2
+      ],
+      "to": [
+        3.8,
+        0.2,
+        0.2
+      ],
+      "name": "FeedbackLever",
+      "faces": {
+        "north": {
+          "texture": "#atlas",
+          "uv": [
+            12.5,
+            4.125,
+            12.975,
+            4.175
+          ]
+        },
+        "south": {
+          "texture": "#atlas",
+          "uv": [
+            13.125,
+            4.125,
+            13.6,
+            4.175
+          ]
+        },
+        "west": {
+          "texture": "#atlas",
+          "uv": [
+            13.75,
+            4.125,
+            13.8,
+            4.175
+          ]
+        },
+        "east": {
+          "texture": "#atlas",
+          "uv": [
+            14.0,
+            4.125,
+            14.05,
+            4.175
+          ]
+        },
+        "up": {
+          "texture": "#atlas",
+          "uv": [
+            14.25,
+            4.125,
+            14.725,
+            4.175
+          ]
+        },
+        "down": {
+          "texture": "#atlas",
+          "uv": [
+            14.875,
+            4.125,
+            15.35,
+            4.175
+          ]
+        }
+      }
+    }
+  ],
+  "ambientocclusion": false
+}

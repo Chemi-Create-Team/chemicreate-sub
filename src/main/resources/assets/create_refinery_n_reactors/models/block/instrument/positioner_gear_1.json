@@ -1,0 +1,452 @@
+{
+  "parent": "block/block",
+  "textures": {
+    "particle": "create_refinery_n_reactors:block/instrument/valve_atlas",
+    "atlas": "create_refinery_n_reactors:block/instrument/valve_atlas",
+    "parts": "create_refinery_n_reactors:block/instrument/parts"
+  },
+  "elements": [
+    {
+      "from": [
+        -0.9,
+        -0.18,
+        -0.2
+      ],
+      "to": [
+        0.9,
+        0.18,
+        0.2
+      ],
+      "name": "Teeth",
+      "faces": {
+        "north": {
+          "texture": "#atlas",
+          "uv": [
+            2.5,
+            4.375,
+            2.725,
+            4.42
+          ]
+        },
+        "south": {
+          "texture": "#atlas",
+          "uv": [
+            2.875,
+            4.375,
+            3.1,
+            4.42
+          ]
+        },
+        "west": {
+          "texture": "#atlas",
+          "uv": [
+            3.25,
+            4.375,
+            3.3,
+            4.42
+          ]
+        },
+        "east": {
+          "texture": "#atlas",
+          "uv": [
+            3.5,
+            4.375,
+            3.55,
+            4.42
+          ]
+        },
+        "up": {
+          "texture": "#atlas",
+          "uv": [
+            3.75,
+            4.375,
+            3.975,
+            4.425
+          ]
+        },
+        "down": {
+          "texture": "#atlas",
+          "uv": [
+            4.125,
+            4.375,
+            4.35,
+            4.425
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        -0.18,
+        -0.9,
+        -0.2
+      ],
+      "to": [
+        0.18,
+        0.9,
+        0.2
+      ],
+      "name": "Teeth",
+      "faces": {
+        "north": {
+          "texture": "#atlas",
+          "uv": [
+            4.875,
+            3.25,
+            4.92,
+            3.475
+          ]
+        },
+        "south": {
+          "texture": "#atlas",
+          "uv": [
+            5.125,
+            3.25,
+            5.17,
+            3.475
+          ]
+        },
+        "west": {
+          "texture": "#atlas",
+          "uv": [
+            5.375,
+            3.25,
+            5.425,
+            3.475
+          ]
+        },
+        "east": {
+          "texture": "#atlas",
+          "uv": [
+            5.625,
+            3.25,
+            5.675,
+            3.475
+          ]
+        },
+        "up": {
+          "texture": "#atlas",
+          "uv": [
+            4.5,
+            4.375,
+            4.545,
+            4.425
+          ]
+        },
+        "down": {
+          "texture": "#atlas",
+          "uv": [
+            4.75,
+            4.375,
+            4.795,
+            4.425
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        -0.558,
+        -0.558,
+        -0.25
+      ],
+      "to": [
+        0.558,
+        0.558,
+        0.25
+      ],
+      "name": "Hub",
+      "faces": {
+        "north": {
+          "texture": "#atlas",
+          "uv": [
+            5.875,
+            3.25,
+            6.0145,
+            3.3895
+          ]
+        },
+        "south": {
+          "texture": "#atlas",
+          "uv": [
+            6.25,
+            3.25,
+            6.3895,
+            3.3895
+          ]
+        },
+        "west": {
+          "texture": "#atlas",
+          "uv": [
+            6.625,
+            3.25,
+            6.6875,
+            3.3895
+          ]
+        },
+        "east": {
+          "texture": "#atlas",
+          "uv": [
+            6.875,
+            3.25,
+            6.9375,
+            3.3895
+          ]
+        },
+        "up": {
+          "texture": "#atlas",
+          "uv": [
+            5.0,
+            4.375,
+            5.1395,
+            4.4375
+          ]
+        },
+        "down": {
+          "texture": "#atlas",
+          "uv": [
+            5.375,
+            4.375,
+            5.5145,
+            4.4375
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        -0.9,
+        -0.18,
+        -0.2
+      ],
+      "to": [
+        0.9,
+        0.18,
+        0.2
+      ],
+      "name": "Teeth",
+      "faces": {
+        "north": {
+          "texture": "#atlas",
+          "uv": [
+            5.75,
+            4.375,
+            5.975,
+            4.42
+          ]
+        },
+        "south": {
+          "texture": "#atlas",
+          "uv": [
+            6.125,
+            4.375,
+            6.35,
+            4.42
+          ]
+        },
+        "west": {
+          "texture": "#atlas",
+          "uv": [
+            6.5,
+            4.375,
+            6.55,
+            4.42
+          ]
+        },
+        "east": {
+          "texture": "#atlas",
+          "uv": [
+            6.75,
+            4.375,
+            6.8,
+            4.42
+          ]
+        },
+        "up": {
+          "texture": "#atlas",
+          "uv": [
+            7.0,
+            4.375,
+            7.225,
+            4.425
+          ]
+        },
+        "down": {
+          "texture": "#atlas",
+          "uv": [
+            7.375,
+            4.375,
+            7.6,
+            4.425
+          ]
+        }
+      },
+      "rotation": {
+        "origin": [
+          0,
+          0,
+          0
+        ],
+        "axis": "z",
+        "angle": 45
+      }
+    },
+    {
+      "from": [
+        -0.18,
+        -0.9,
+        -0.2
+      ],
+      "to": [
+        0.18,
+        0.9,
+        0.2
+      ],
+      "name": "Teeth",
+      "faces": {
+        "north": {
+          "texture": "#atlas",
+          "uv": [
+            7.125,
+            3.25,
+            7.17,
+            3.475
+          ]
+        },
+        "south": {
+          "texture": "#atlas",
+          "uv": [
+            7.375,
+            3.25,
+            7.42,
+            3.475
+          ]
+        },
+        "west": {
+          "texture": "#atlas",
+          "uv": [
+            7.625,
+            3.25,
+            7.675,
+            3.475
+          ]
+        },
+        "east": {
+          "texture": "#atlas",
+          "uv": [
+            7.875,
+            3.25,
+            7.925,
+            3.475
+          ]
+        },
+        "up": {
+          "texture": "#atlas",
+          "uv": [
+            7.75,
+            4.375,
+            7.795,
+            4.425
+          ]
+        },
+        "down": {
+          "texture": "#atlas",
+          "uv": [
+            8.0,
+            4.375,
+            8.045,
+            4.425
+          ]
+        }
+      },
+      "rotation": {
+        "origin": [
+          0,
+          0,
+          0
+        ],
+        "axis": "z",
+        "angle": 45
+      }
+    },
+    {
+      "from": [
+        -0.558,
+        -0.558,
+        -0.25
+      ],
+      "to": [
+        0.558,
+        0.558,
+        0.25
+      ],
+      "name": "Hub",
+      "faces": {
+        "north": {
+          "texture": "#atlas",
+          "uv": [
+            8.125,
+            3.25,
+            8.2645,
+            3.3895
+          ]
+        },
+        "south": {
+          "texture": "#atlas",
+          "uv": [
+            8.5,
+            3.25,
+            8.6395,
+            3.3895
+          ]
+        },
+        "west": {
+          "texture": "#atlas",
+          "uv": [
+            8.875,
+            3.25,
+            8.9375,
+            3.3895
+          ]
+        },
+        "east": {
+          "texture": "#atlas",
+          "uv": [
+            9.125,
+            3.25,
+            9.1875,
+            3.3895
+          ]
+        },
+        "up": {
+          "texture": "#atlas",
+          "uv": [
+            8.25,
+            4.375,
+            8.3895,
+            4.4375
+          ]
+        },
+        "down": {
+          "texture": "#atlas",
+          "uv": [
+            8.625,
+            4.375,
+            8.7645,
+            4.4375
+          ]
+        }
+      },
+      "rotation": {
+        "origin": [
+          0,
+          0,
+          0
+        ],
+        "axis": "z",
+        "angle": 45
+      }
+    }
+  ],
+  "ambientocclusion": false
+}

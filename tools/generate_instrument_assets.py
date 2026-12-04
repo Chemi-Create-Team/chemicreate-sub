@@ -255,14 +255,51 @@ def part(atlas, start, end, material, name, paint=None):
     return {'from': list(start), 'to': list(end), 'name': name, 'faces': faces}
 
 
+# Create's copper pipe (textures/block/pipes.png, its bright middle columns) and brass casing (brass_casing.png), pixel for pixel.
+COPPER = ((0xd6, 0x7b, 0x5b), (0xe3, 0x82, 0x6c), (0xd6, 0x7b, 0x5b), (0xc8, 0x74, 0x56), (0xe3, 0x82, 0x6c), (0xc2, 0x6b, 0x4c))
+BRASS_CASING = [[tuple(bytes.fromhex(c)) for c in row.split()] for row in (
+    '724731 9e6947 9e6947 9e6947 9e6947 9e6947 9e6947 9e6947 9e6947 9e6947 9e6947 9e6947 9e6947 9e6947 9e6947 592424',
+    '9e6947 cea05a f7cb6c ffeb8c ffeb8c ffeb8c ffeb8c ffeb8c ffeb8c ffeb8c ffeb8c f7cb6c ffeb8c f7cb6c cea05a 724731',
+    '9e6947 f7cb6c 301e0e 301e0e 3a2411 301e0e 3a2411 3a2411 3a2411 3a2411 301e0e 3a2411 301e0e 301e0e ffeb8c 724731',
+    '9e6947 ffeb8c 301e0e 4f3218 53381a 53381a 5a3e1e 5a3e1e 4f3118 53381a 53381a 4f3118 4f3118 301e0e f7cb6c 724731',
+    '9e6947 ffeb8c 3a2411 4f3218 492f17 4f3218 492f17 492f17 442b15 442b15 442b15 492f17 492f17 3a2411 f7cb6c 724731',
+    '9e6947 ffeb8c 301e0e 301e0e 3a2411 301e0e 3a2411 3a2411 3a2411 3a2411 301e0e 3a2411 301e0e 301e0e e4b763 724731',
+    '9e6947 ffeb8c 3a2411 53381a 53381a 5a3e1e 53381a 53381a 53381a 53381a 5a3e1e 5a3e1e 4f3218 3a2411 f7cb6c 724731',
+    '9e6947 ffeb8c 3a2411 492f17 492f17 492f17 442b15 442b15 492f17 442b15 442b15 492f17 492f17 3a2411 e4b763 724731',
+    '9e6947 ffeb8c 3a2411 492f17 442b15 492f17 492f17 492f17 492f17 492f17 492f17 442b15 442b15 3a2411 e4b763 724731',
+    '9e6947 ffeb8c 3a2411 4f3218 4f3218 4f3218 442b15 4f3218 4f3218 4f3218 492f17 4f3218 4f3218 3a2411 cea05a 724731',
+    '9e6947 ffeb8c 291a0c 301e0e 3a2411 301e0e 3a2411 3a2411 3a2411 3a2411 301e0e 3a2411 301e0e 301e0e e4b763 724731',
+    '9e6947 f7cb6c 3a2411 4f3218 53381a 5a3e1e 5a3e1e 53381a 5a3e1e 5a3e1e 53381a 5a3e1e 492f17 3a2411 cea05a 724731',
+    '9e6947 ffeb8c 301e0e 442b15 492f17 492f17 492f17 492e16 442b15 442b15 492f17 492e16 4f3218 301e0e cea05a 724731',
+    '9e6947 f7cb6c 301e0e 301e0e 3a2411 301e0e 3a2411 3a2411 3a2411 3a2411 301e0e 3a2411 301e0e 301e0e cea05a 724731',
+    '9e6947 cea05a f7cb6c f7cb6c e4b763 f7cb6c e4b763 e4b763 cea05a e4b763 cea05a cea05a cea05a cea05a 9e6947 724731',
+    '592424 724731 724731 724731 724731 724731 724731 724731 724731 724731 724731 724731 724731 724731 724731 592424')]
+
+
+def copper(w, h):
+    return [[COPPER[(u + v) % len(COPPER)] for u in range(w)] for v in range(h)]
+
+
+def casing(w, h):
+    """Create's brass casing nine-sliced onto a face: its 2 px frame round the edge, its dark middle tiled inside; a 1 or 2 px face shows the bright rim."""
+    def index(n, size):
+        return (1, 14)[n] if size <= 2 else 0 if n == 0 else 15 if n == size - 1 else 1 if n == 1 else 14 if n == size - 2 else 2 + (n - 2) % 12
+    return [[BRASS_CASING[index(v, h)][index(u, w)] for u in range(w)] for v in range(h)]
+
+
+def solid(colour):
+    return lambda w, h: [[colour] * w for _ in range(h)]
+
+
 def line(atlas, points, name):
-    """A 1 px dark impulse line through `points` (each run along one axis), with a 1.2 px fitting at every end and bend."""
+    """A 1 px copper impulse line through `points` (each run along one axis), a copper elbow at every bend and a brass union nut at both ends."""
     parts = []
     for index, (a, b) in enumerate(zip(points, points[1:])):
         start = [min(p, q) - (0 if p != q else .5) for p, q in zip(a, b)]
         end = [max(p, q) + (0 if p != q else .5) for p, q in zip(a, b)]
-        parts.append(part(atlas, start, end, 'cast', f'{name}Run{index}', {face: chute_dark for face in ALL}))
-    return parts + [part(atlas, [c - .6 for c in p], [c + .6 for c in p], 'cast', f'{name}Fitting{index}', {face: chute_dark for face in ALL}) for index, p in enumerate(points)]
+        parts.append(part(atlas, start, end, 'cast', f'{name}Run{index}', {face: copper for face in ALL}))
+    parts += [part(atlas, [c - .5 for c in p], [c + .5 for c in p], 'cast', f'{name}Elbow{index}', {face: copper for face in ALL}) for index, p in enumerate(points[1:-1])]
+    return parts + [part(atlas, [c - .65 for c in p], [c + .65 for c in p], 'brass', f'{name}Nut{index}') for index, p in enumerate((points[0], points[-1]))]
 
 
 def pattern(rows, colours):
@@ -290,11 +327,34 @@ def stem_elements(atlas):
             part(atlas, (8.8, 16.7, 6.9), (10.6, 17.05, 7.2), 'brass', 'Pointer')]
 
 
+# The positioner's moving parts, each authored about its own pivot at the origin (pixels) for SmartControlPipeRenderer, which places them in the X-axis frame.
+POSITIONER_GEARS = {'positioner_gear_1': (.45, 16.8, .9), 'positioner_gear_2': (2.05, 16.75, .65)}  # centre x, y and tip radius on the window's back plate
+
+
+def gear_elements(atlas, radius):
+    """A small Create-style cog facing +Z: an andesite hub (two squares, one turned 45 degrees) and eight wooden teeth (four bars through the middle)."""
+    wood, hub = solid((0x70, 0x52, 0x2e)), solid((0x7a, 0x7e, 0x7b))
+    out = []
+    for angle in (0, 45):
+        tilt = {'rotation': {'origin': [0, 0, 0], 'axis': 'z', 'angle': angle}} if angle else {}
+        out.append(part(atlas, (-radius, -.18, -.2), (radius, .18, .2), 'cast', 'Teeth', {face: wood for face in ALL}) | tilt)
+        out.append(part(atlas, (-.18, -radius, -.2), (.18, radius, .2), 'cast', 'Teeth', {face: wood for face in ALL}) | tilt)
+        core = radius * .62
+        out.append(part(atlas, (-core, -core, -.25), (core, core, .25), 'cast', 'Hub', {face: hub for face in ALL}) | tilt)
+    return out
+
+
+def positioner_partials(atlas):
+    lever = [part(atlas, (0, -.2, -.2), (3.8, .2, .2), 'brass', 'FeedbackLever')]
+    needle = [part(atlas, (-.08, -.15, -.05), (.08, .85, .05), 'brass', 'Needle'), part(atlas, (-.2, -.2, -.07), (.2, .2, .07), 'brass', 'NeedleHub')]
+    return {'feedback_lever': lever, 'indicator_needle': needle} | {name: gear_elements(atlas, r) for name, (_, _, r) in POSITIONER_GEARS.items()}
+
+
 def valve_elements(atlas):
     """Pipe along X, actuator on +Y; the stainless tube and rims are Create's pipe cross-section in the stainless sprite, so a stainless pipe joins it without a seam.
     A plain cast globe body between two flange plates; on its bonnet a tall open U yoke round the moving stem with a brass travel scale, then a disc-shaped
-    actuator whose bolted flange stands out furthest. A positioner with a name plate and two gauges hangs on the -X side of the yoke and feeds the lower dish
-    through one brass impulse line. Every other face is painted into the valve atlas at one texel a pixel."""
+    actuator whose bolted flange stands out furthest. A brass-cased positioner with a window onto its cogs and indicator hangs on the -X side of the yoke,
+    linked to the stem by a feedback lever, with copper impulse lines to the diaphragm case and the body. Every other face is painted into the valve atlas at one texel a pixel."""
     textures = {'pipe': PIPE_TEXTURE, 'atlas': ATLAS}
     tube = {'from': [0, 4, 4], 'to': [16, 12, 12], 'name': 'Pipe', 'faces': pipe_faces(TUBE_UV)}
     rim_left = {'from': [0, 3, 3], 'to': [2, 13, 13], 'name': 'RimLeft', 'faces': pipe_faces(RIM_UV['west'])}
@@ -307,18 +367,27 @@ def valve_elements(atlas):
             part(atlas, (4.5, 15, 7.5), (5.5, 21, 8.5), 'sage', 'YokeLeft', {face: chute_dark for face in ALL}), part(atlas, (10.5, 15, 7.5), (11.5, 21, 8.5), 'sage', 'YokeRight', {face: chute_dark for face in ALL}),
             part(atlas, (6.6, 15, 6.6), (9.4, 15.25, 9.4), 'cast', 'PackingNut'), part(atlas, (10, 16, 7.2), (11.5, 20, 7.5), 'brass', 'Scale', {'north': scale})]
     # A disc: the lower and upper halves step out to the flange, which stands 1 px proud with eight bolt heads on top.
-    plate = pattern(['ffff', 'fssf', 'fkkf', 'fssf', 'fkkf', 'ffff'], {'f': SAGE[1], 's': (232, 236, 240), 'k': CAST[1]})
-    # Positioner stood 0.5 px off the yoke post on a dark bracket; on its side (facing +Z, across the pipe) two small round gauges like the
-    # electrolysis meters: black bezel and white dial drawn 8x8 texels onto 1.5 px; SmartControlPipeRenderer swings their needles (opening above, flow below).
-    dial = pattern(['sskkkkss', 'skwwwwks', 'kwwwwwwk', 'kwwwwwwk', 'kwwwwwwk', 'kwwwwwwk', 'skwwwwks', 'sskkkkss'], {'s': SAGE[5], 'w': (236, 236, 228), 'k': INK})
-    black = lambda w, h: [[INK] * w for _ in range(h)]
-    positioner = [part(atlas, (0.5, 15, 5.5), (4, 21, 9.5), 'sage', 'Positioner', {'north': plate}),
-                  part(atlas, (4, 16.5, 7.6), (4.5, 19.5, 8.4), 'cast', 'PositionerBracket', {face: chute_dark for face in ALL})]
-    for i, y in enumerate((16, 18.5)):
-        gauge = part(atlas, (1.5, y, 9.5), (3, y + 1.5, 9.65), 'cast', f'Gauge{i}', {face: black for face in ALL})
-        gauge['faces']['south'] = atlas.face(dial, 8, 8)
-        positioner.append(gauge)
-    lines = line(atlas, [(2.5, 21, 7.5), (2.5, 23, 7.5)], 'Line')
+    # The positioner: a brass-casing box (5.5 x 6.5 px) 0.5 px off the yoke post on a dark bracket. Its +Z face, across the pipe, is a 1 px brass frame
+    # round a window onto a dark andesite back plate, where the opening indicator's white dial sits above two meshing cogs (their moving parts are
+    # partials). A brass feedback lever pivots on its pivot boss by the yoke and rides the stem's connector. On the -Z face a small round flow gauge.
+    # Copper impulse lines with brass union nuts run from its top into the diaphragm case and from its bottom to the left flange.
+    dial = pattern(['sskkkkss', 'skwwwwks', 'kwwwwwwk', 'kwwwwwwk', 'kwwwwwwk', 'kwwwwwwk', 'skwwwwks', 'sskkkkss'], {'s': (0x3f, 0x3e, 0x42), 'w': (236, 236, 228), 'k': INK})
+    frame = {face: casing for face in ALL}
+    positioner = [part(atlas, (-1.5, 14.75, 5.5), (4, 21.25, 8.5), 'brass', 'PositionerCase', frame | {'south': chute_dark}),
+                  part(atlas, (-1.5, 14.75, 8.5), (-.5, 21.25, 9.5), 'brass', 'PositionerFrameLeft', frame),
+                  part(atlas, (3, 14.75, 8.5), (4, 21.25, 9.5), 'brass', 'PositionerFrameRight', frame),
+                  part(atlas, (-.5, 14.75, 8.5), (3, 15.75, 9.5), 'brass', 'PositionerFrameBottom', frame),
+                  part(atlas, (-.5, 20.25, 8.5), (3, 21.25, 9.5), 'brass', 'PositionerFrameTop', frame),
+                  part(atlas, (4, 16.5, 7.6), (4.5, 19.5, 8.4), 'cast', 'PositionerBracket', {face: chute_dark for face in ALL}),
+                  part(atlas, (4, 16.5, 6.6), (4.4, 17.25, 7.4), 'brass', 'LeverPivot')]
+    indicator = part(atlas, (.25, 18, 8.5), (2.25, 20, 8.6), 'cast', 'IndicatorDial', {face: solid(INK) for face in ALL})
+    indicator['faces']['south'] = atlas.face(dial, 8, 8)
+    flow = part(atlas, (.5, 17.25, 5.35), (2, 18.75, 5.5), 'cast', 'GaugeFlow', {face: solid(INK) for face in ALL})
+    flow['faces']['north'] = atlas.face(dial, 8, 8)
+    positioner += [indicator, flow]
+    for axle in POSITIONER_GEARS.values():
+        positioner.append(part(atlas, (axle[0] - .2, axle[1] - .2, 8.5), (axle[0] + .2, axle[1] + .2, 8.6), 'cast', 'GearAxle', {face: solid((0x7a, 0x7e, 0x7b)) for face in ALL}))
+    lines = line(atlas, [(-.75, 21.25, 7.5), (-.75, 22.4, 7.5), (.6, 22.4, 7.5)], 'LineCase') + line(atlas, [(2.5, 14.75, 7.5), (2.5, 14.1, 7.5), (3.75, 14.1, 7.5), (3.75, 13.5, 7.5)], 'LineBody')
     return textures, [tube, rim_left, rim_right] + body + yoke + positioner + lines
 
 
@@ -396,6 +465,7 @@ def generate_valve():
     atlas = Atlas()
     textures, elements = valve_elements(atlas)
     stem = stem_elements(atlas)
+    partials = positioner_partials(atlas)
     atlas.bake().save(TEXTURES / 'valve_atlas.png')
     dish_texture()
     (MODELS / 'valve.mtl').write_text('newmtl brass\nmap_Kd #brass\n')
@@ -412,6 +482,8 @@ def generate_valve():
         shapes['smart_control_pipe/' + axis] = [part['from'] + part['to'] for part in turn(shape_elements(), rotate)]
         variants[f'axis={axis}'] = {'model': NS + f'block/instrument/smart_control_pipe_{axis}'}
     write(MODELS / 'valve_stem.json', model({'particle': ATLAS, 'atlas': ATLAS}, stem) | {'ambientocclusion': False})
+    for name, elements in partials.items():
+        write(MODELS / f'{name}.json', model({'particle': ATLAS, 'atlas': ATLAS}, elements) | {'ambientocclusion': False})
     write(shape_path, shapes)
     write(ASSETS / 'blockstates/smart_control_pipe.json', {'variants': variants})
     write(ASSETS / 'models/item/smart_control_pipe.json', {'parent': NS + 'block/instrument/smart_control_pipe_x'})

@@ -15,14 +15,17 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
-/** The actuator stem rises 0..2 px with the valve opening; on the positioner's side the upper gauge's needle shows the opening, the lower one the flow,
- * with the electrolysis meters' needle swinging 50 degrees either side of upright. */
+/** The actuator stem rises 0..2 px with the valve opening. The feedback lever rides the stem's connector from its pivot by the yoke, the positioner's two
+ * cogs turn with the lever (the small one the other way, by the tooth ratio) and its indicator needle shows the opening; the -Z gauge shows the flow. */
 public class SmartControlPipeRenderer extends SafeBlockEntityRenderer<SmartControlPipeBlockEntity> {
     private static final PartialModel STEM = part("valve_stem");
     private static final float STEM_TRAVEL = 2f / 16;
     private static final PartialModel NEEDLE = PartialModel.of(CreatePlant.location("block/electrolysis_cell/needle"));
-    /** Gauge centres on the positioner's +Z side in the X-axis model frame, in pixels: opening above, flow below. */
-    private static final float GAUGE_X = 2.25f, GAUGE_Z = 9.7f, OPENING_Y = 19.25f, FLOW_Y = 16.75f;
+    private static final PartialModel LEVER = part("feedback_lever"), INDICATOR = part("indicator_needle"), GEAR_1 = part("positioner_gear_1"), GEAR_2 = part("positioner_gear_2");
+    /** Pivots in the X-axis model frame, in pixels, as in tools/generate_instrument_assets.py. */
+    private static final float LEVER_X = 4.2f, LEVER_Y = 16.875f, LEVER_Z = 7f, LEVER_LENGTH = 3.8f;
+    private static final float GEAR_Z = 8.85f, GEAR_1_X = .45f, GEAR_1_Y = 16.8f, GEAR_2_X = 2.05f, GEAR_2_Y = 16.75f, GEAR_RATIO = .9f / .65f;
+    private static final float DIAL_X = 1.25f, DIAL_Y = 19f, DIAL_Z = 8.65f, FLOW_X = 1.25f, FLOW_Y = 18f, FLOW_Z = 5.3f;
     private static PartialModel part(String name) { return PartialModel.of(CreatePlant.location("block/instrument/" + name)); }
     public static void init() { }
     public SmartControlPipeRenderer(BlockEntityRendererProvider.Context context) { }
@@ -40,18 +43,30 @@ public class SmartControlPipeRenderer extends SafeBlockEntityRenderer<SmartContr
             default -> { }
         }
         pose.translate(-.5, -.5, -.5);
-        needle(pose, solid, state, OPENING_Y, opening, light);
-        needle(pose, solid, state, FLOW_Y, be.shownFlow(partialTicks), light);
+        float lever = (float) Math.atan2(STEM_TRAVEL * 16 * opening, LEVER_LENGTH);
+        at(pose, LEVER_X, LEVER_Y, LEVER_Z, lever, LEVER, state, solid, light);
+        at(pose, GEAR_1_X, GEAR_1_Y, GEAR_Z, lever * 4, GEAR_1, state, solid, light);
+        at(pose, GEAR_2_X, GEAR_2_Y, GEAR_Z, -lever * 4 * GEAR_RATIO, GEAR_2, state, solid, light);
+        at(pose, DIAL_X, DIAL_Y, DIAL_Z, sweep(opening), INDICATOR, state, solid, light);
+        pose.pushPose();
+        pose.translate(FLOW_X / 16, FLOW_Y / 16, FLOW_Z / 16);
+        pose.mulPose(Axis.YP.rotation(Mth.PI));
+        pose.mulPose(Axis.ZP.rotation(sweep(be.shownFlow(partialTicks))));
+        pose.scale(.3f, .6f / 4, .3f);
+        CachedBuffers.partial(NEEDLE, state).light(light).renderInto(pose, solid);
+        pose.popPose();
         pose.popPose();
     }
 
-    /** One needle about a gauge centre: upright at half scale, 0.6 px long, the electrolysis needle (4 px, authored upright) scaled down. */
-    private static void needle(PoseStack pose, com.mojang.blaze3d.vertex.VertexConsumer buffer, BlockState state, float y, float value, int light) {
+    /** A needle's turn about +Z: 50 degrees left of upright at 0, 50 right at 1, like the electrolysis meters. */
+    private static float sweep(float value) { return (float) Math.toRadians(50 - 100 * Mth.clamp(value, 0, 1)); }
+
+    /** A partial authored about its pivot at the origin, placed at (x, y, z) pixels and turned by `angle` about +Z. */
+    private static void at(PoseStack pose, float x, float y, float z, float angle, PartialModel model, BlockState state, com.mojang.blaze3d.vertex.VertexConsumer buffer, int light) {
         pose.pushPose();
-        pose.translate(GAUGE_X / 16, y / 16, GAUGE_Z / 16);
-        pose.mulPose(Axis.ZP.rotationDegrees(50 - 100 * Mth.clamp(value, 0, 1)));
-        pose.scale(.3f, .6f / 4, .3f);
-        CachedBuffers.partial(NEEDLE, state).light(light).renderInto(pose, buffer);
+        pose.translate(x / 16, y / 16, z / 16);
+        pose.mulPose(Axis.ZP.rotation(angle));
+        CachedBuffers.partial(model, state).light(light).renderInto(pose, buffer);
         pose.popPose();
     }
 
