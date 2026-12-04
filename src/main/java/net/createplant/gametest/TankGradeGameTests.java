@@ -52,11 +52,12 @@ public final class TankGradeGameTests {
     @GameTest(template="test_fractionation")
     public static void waterAndSteamNeverBypassTheMaterialOrFluidFilter(GameTestHelper h) {
         var liquid=tank(h,AllBlocks.FLUID_TANK.get());var port=h.getLevel().getCapability(Capabilities.FluidHandler.BLOCK,h.absolutePos(AT),Direction.UP);
-        var steam=FluidForm.STEAM.stack(1000);
-        h.assertTrue(port.isFluidValid(0,steam) && port.fill(steam,EXECUTE)==1000 && TankGrade.LIQUID.incompatibility(steam).equals("gas"),"A liquid-only tank takes steam at its real port, and is worn by it");
+        // Steam is dense (1 mB is 1 kg), so a rated tank holds little of it: 10 mB fill an 8 m3 tank to about 3 bar at 573 K.
+        var steam=FluidForm.STEAM.stack(10);
+        h.assertTrue(port.isFluidValid(0,steam) && port.fill(steam,EXECUTE)==10 && TankGrade.LIQUID.incompatibility(steam).equals("gas"),"A liquid-only tank takes steam at its real port, and is worn by it");
         var gas=tank(h,CETransport.GAS_RECEIVER.get());
         h.assertTrue(TankGrade.GAS.incompatibility(new FluidStack(Fluids.WATER,1000)).equals("liquid"),"A gas receiver is not rated for water");
-        h.assertTrue(gas.getTankInventory().fill(steam,EXECUTE)==1000 && FluidForm.STEAM.matches(gas.getTankInventory().getFluid()),"Steam stays steam rather than becoming water");
+        h.assertTrue(gas.getTankInventory().fill(steam,EXECUTE)==10 && FluidForm.STEAM.matches(gas.getTankInventory().getFluid()),"Steam stays steam rather than becoming water");
         h.succeed();
     }
 
@@ -123,15 +124,19 @@ public final class TankGradeGameTests {
 
     @GameTest(template="test_fractionation")
     public static void gasCapacityUsesTheTankGradeAndSimulationDoesNotChangeIt(GameTestHelper h) {
-        var blocks=List.of(CEGasBell.TANK.get(),CETransport.GAS_RECEIVER.get());int[] ratios={1,64};
+        // A holder keeps its fixed ratio; a rated receiver takes the gas of its rating: n = pV/RT at the content's temperature.
+        var blocks=List.of(CEGasBell.TANK.get(),CETransport.GAS_RECEIVER.get());
         for(int index=0;index<blocks.size();index++) {
             var be=tank(h,blocks.get(index));var inventory=be.getTankInventory();int volume=inventory.getCapacity();
-            var gas=new FluidStack(CEFluids.NITROGEN_GAS.get(),volume*ratios[index]+1000);
+            var probe=new FluidStack(CEFluids.NITROGEN_GAS.get(),1000);
+            int expected=index==0 ? volume : (int)Math.floor(TankGrade.of(be).rating.maxPascal()*volume*net.createplant.api.fluid.ThermodynamicConstants.CUBIC_METRES_PER_MILLIBUCKET
+                /(net.createplant.api.fluid.ThermodynamicConstants.GAS_CONSTANT*Math.max(FluidState.kelvin(probe),FluidState.AMBIENT_K))/net.createplant.thermal.TankPressure.molesPerMb(probe));
+            var gas=new FluidStack(CEFluids.NITROGEN_GAS.get(),expected+1000);
             var saved=be.saveWithoutMetadata(h.getLevel().registryAccess());
-            h.assertTrue(inventory.fill(gas,SIMULATE)==volume*ratios[index] && be.saveWithoutMetadata(h.getLevel().registryAccess()).equals(saved),"Simulation is read-only at grade "+index);
-            h.assertTrue(inventory.fill(gas,EXECUTE)==volume*ratios[index] && inventory.getCapacity()==volume*ratios[index],"Gas quota follows tank grade "+index);
+            h.assertTrue(inventory.fill(gas,SIMULATE)==expected && be.saveWithoutMetadata(h.getLevel().registryAccess()).equals(saved),"Simulation is read-only at grade "+index+": "+inventory.fill(gas,SIMULATE)+" of "+expected);
+            h.assertTrue(inventory.fill(gas,EXECUTE)==expected && inventory.getCapacity()==expected,"Gas quota follows tank grade "+index);
             saved=be.saveWithoutMetadata(h.getLevel().registryAccess());be.loadWithComponents(saved,h.getLevel().registryAccess());
-            h.assertTrue(be.getTankInventory().getFluidAmount()==volume*ratios[index],"Reload does not multiply gas");
+            h.assertTrue(be.getTankInventory().getFluidAmount()==expected,"Reload does not multiply gas");
             h.assertTrue(be.getTankInventory().fill(gas,EXECUTE)==0,"Full storage rejects excess gas");
         }
         h.succeed();

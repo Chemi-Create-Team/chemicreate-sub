@@ -62,7 +62,7 @@ NeoForgeのゲームバス（`NeoForge.EVENT_BUS`）で受け取る。いずれ�
 | スマート制御バルブ | `PROCESS_SENSOR` | `VOLUME_FLOW_M3S`だけを返す。ほかの量はNaN |
 | Createの流体タンク、このMODのタンク類（`FluidTankBlockEntity`を継承するもの全部。ガスレシーバー、ガスタンクコンテナ、高圧セパレーター、ガスホルダー、極低温タンク、横型タンクなど）と蓋付き容器 | `THERMAL_NODE`・`PRESSURE_FLUID_NODE`・`PROCESS_SENSOR` | 面によらず同じ`VesselNode`を返す。複数ブロックのタンクはどのブロックからでも親（コントローラー）の槽を指す |
 
-`VesselNode`（`thermal/VesselNode`）の値：温度は槽の実温度（空は293.15 K）、熱容量は`HeatContent.capacity`（J/K、ゲーム上の槽のスケール）、熱コンダクタンスは壁の定数25 W/(m²·K)、内容積は容量mB×1e-3 m³、設計圧力は階級（`TankGrade`）の定格（定格なしは`FluidState.MAX_PA`）。液体・空の圧力は液の`pascal`、ガスは理想気体の`n·R·T/V`（nは貯蔵量から。満タンの比16・293.15 Kなら16 atm）。`transferHeat`は沸騰・凝縮の潜熱を含み、4〜3000 Kに収める。`applyMassAndEnthalpyFlow`は種ごとのmolをmBに直して充填・排出し（0方向に丸め、実際のmolを返す）、`deltaEnthalpyJ`は槽の温度で出入りするmolの分を超えて渡す熱として`transferHeat`に渡す。`PROCESS_SENSOR`は`TEMPERATURE_K`・`PRESSURE_PA`・`MOLE_FRACTION`（種のID）を返し、ほかはNaN。
+`VesselNode`（`thermal/VesselNode`）の値：温度は槽の実温度（空は293.15 K）、熱容量は`HeatContent.capacity`（J/K、ゲーム上の槽のスケール）、熱コンダクタンスは壁の定数25 W/(m²·K)、内容積は容量mB×1e-3 m³、設計圧力は階級（`TankGrade`）の定格（定格なしは`FluidState.MAX_PA`）。定格付きタンク（`GradeFluidTank`）の圧力は中身の圧力（`GradeFluidTank.pressure()`。ガスは`n·R·T/V`、液体は飽和蒸気圧で常圧以上、空は常圧。水蒸気は1 mB = 1 kgで数える）。それ以外の槽は、液体・空なら液の`pascal`、ガスなら`n·R·T/V`。`transferHeat`は沸騰・凝縮の潜熱を含み、4〜3000 Kに収める。`applyMassAndEnthalpyFlow`は種ごとのmolをmBに直して充填・排出し（0方向に丸め、実際のmolを返す）、`deltaEnthalpyJ`は槽の温度で出入りするmolの分を超えて渡す熱として`transferHeat`に渡す。`PROCESS_SENSOR`は`TEMPERATURE_K`・`PRESSURE_PA`・`MOLE_FRACTION`（種のID）を返し、ほかはNaN。
 
 mBとmolの換算は`chemistry/Moles`に1か所だけある。液体は`mB×1e-3 m³×密度/モル質量`、ガス（大気圧相当のmB）は`mB×1e-3×101325/(R×293.15)`。
 

@@ -119,7 +119,7 @@ public final class HorizontalTankBoilerFlowGameTests {
         h.runAfterDelay(210, () -> steamMotor.generatedSpeed.setValue(128));
         h.runAfterDelay(222, () -> steamMotor.generatedSpeed.setValue(0));
         h.runAfterDelay(240, () -> {
-            h.assertTrue(stored.getFluidAmount() > pausedAmount[0] && FluidForm.HIGH_PRESSURE_STEAM.matches(stored.getFluid()),
+            h.assertTrue(stored.getFluidAmount() > pausedAmount[0] && net.createplant.thermal.Steam.is(stored.getFluid()),
                 "Restarting the same native pump resumes steam export without replacing the pipe or boiler");
             int converted = charge - source.getFluidAmount() - root.getTankInventory().getFluidAmount();
             h.assertTrue(converted == outlet.steam().getFluidAmount() + stored.getFluidAmount(),

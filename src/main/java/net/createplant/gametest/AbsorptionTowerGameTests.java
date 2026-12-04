@@ -187,6 +187,8 @@ public class AbsorptionTowerGameTests {
     @GameTest(template = "test_reactor")
     public static void aLargeStoreyClickedOnTheDeckStacksOnTheCentre(GameTestHelper h) {
         var level = h.getLevel();var bottom = h.absolutePos(CENTRE);storey(level, bottom, true);
+        // Neighbouring tests can leave blocks (a fusion casing was found here) in the footprint of the next storey; it must start clear.
+        for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) level.setBlock(bottom.above().offset(x, 0, z), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
         var player = h.makeMockPlayer(GameType.SURVIVAL);var stack = CEReactor.LARGE_ABSORPTION_TOWER.asItem().getDefaultInstance();
         player.setItemInHand(InteractionHand.MAIN_HAND, stack);
         var corner = bottom.north().east();

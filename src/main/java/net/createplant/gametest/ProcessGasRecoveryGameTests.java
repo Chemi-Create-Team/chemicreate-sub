@@ -93,7 +93,7 @@ public final class ProcessGasRecoveryGameTests {
             pumpMotor.generatedSpeed.setValue(64);
         }).thenWaitUntil(() -> {
             var recovered = destination.getTankInventory().getFluid();
-            h.assertTrue(FluidForm.STEAM.matches(recovered) && recovered.getAmount() == captured[0] && ductPort.getFluidInTank(0).isEmpty(),
+            h.assertTrue(net.createplant.thermal.Steam.is(recovered) && recovered.getAmount() == captured[0] && ductPort.getFluidInTank(0).isEmpty(),
                 "The native pump delivers the entire charge (" + captured[0] + " mB) to the gas receiver. Received " + recovered.getAmount());
         }).thenSucceed();
     }
@@ -105,7 +105,7 @@ public final class ProcessGasRecoveryGameTests {
         var source = receiver(h, sourceAt);
         var destination = receiver(h, sourceAt.east(3));
         h.setBlock(pipe, AllBlocks.FLUID_PIPE.getDefaultState().setValue(FluidPipeBlock.EAST, true).setValue(FluidPipeBlock.WEST, true));
-        h.assertTrue(source.getTankInventory().fill(FluidForm.HIGH_PRESSURE_STEAM.stack(10000), EXECUTE) == 10000,
+        h.assertTrue(source.getTankInventory().fill(FluidForm.HIGH_PRESSURE_STEAM.stack(500), EXECUTE) == 500,
             "The pipe uses a finite charge of steam");
         pump(h, sourceAt.east()).generatedSpeed.setValue(64);
         var level = h.getLevel();
@@ -116,7 +116,7 @@ public final class ProcessGasRecoveryGameTests {
             h.assertTrue(GasClouds.in(level, new AABB(incident)).isEmpty(), "An intact pipe produces no residue");
             h.setBlock(pipe, Blocks.AIR);
         }).thenWaitUntil(() ->
-            h.assertTrue(FluidForm.STEAM.matches(onlyCloud(h, incident).content()), "The removed pipe leaves a water steam cloud")
+            h.assertTrue(net.createplant.thermal.Steam.is(onlyCloud(h, incident).content()), "The removed pipe leaves a water steam cloud")
         ).thenSucceed();
     }
 

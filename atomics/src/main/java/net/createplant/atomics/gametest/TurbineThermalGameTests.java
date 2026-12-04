@@ -291,13 +291,15 @@ public final class TurbineThermalGameTests {
         l.setBlock(pump.above(),AllBlocks.COGWHEEL.getDefaultState().setValue(BlockStateProperties.AXIS,Direction.Axis.X),3);
         l.setBlock(pump.above().east(),AllBlocks.CREATIVE_MOTOR.getDefaultState().setValue(BlockStateProperties.FACING,Direction.WEST),3);
         ((com.simibubi.create.content.kinetics.motor.CreativeMotorBlockEntity)l.getBlockEntity(pump.above().east())).generatedSpeed.setValue(128);
-        int[] tankMass={-1};
+        int[] tankMass={-1},stored={0};
         hp.thermodynamics().exhaust().setFluid(FluidForm.STEAM.stack(TurbineThermal.CAPACITY));
         h.runAfterDelay(20,()->{
             var tank=(com.simibubi.create.content.fluids.tank.FluidTankBlockEntity)l.getBlockEntity(tankPos);
             com.simibubi.create.api.connectivity.ConnectivityHandler.formMulti(tank);
-            tank.getControllerBE().getTankInventory().fill(FluidForm.STEAM.stack(16000),EXECUTE);
-            tankMass[0]=16000;
+            // Steam is dense: the rated receiver holds only what its pressure rating allows, not the 16000 mB of water it once held as steam.
+            tankMass[0]=tank.getControllerBE().getTankInventory().fill(FluidForm.STEAM.stack(16000),EXECUTE);
+            stored[0]=tankMass[0];
+            h.assertTrue(stored[0]>0,"The receiver takes steam");
         });
         // Held ten mB short of full at a low pressure, the rotor takes ten mB a tick however many faces offer it.
         h.onEachTick(()->{
@@ -308,7 +310,7 @@ public final class TurbineThermalGameTests {
             hp.thermodynamics().input().setFluid(FluidForm.STEAM.stack(hp.thermodynamics().input().getCapacity()-10));
         });
         h.runAfterDelay(150,()->{
-            h.assertTrue(tankMass[0]<16000,"The rotor did take steam through the line");
+            h.assertTrue(tankMass[0]<stored[0],"The rotor did take steam through the line");
             h.succeed();
         });
     }

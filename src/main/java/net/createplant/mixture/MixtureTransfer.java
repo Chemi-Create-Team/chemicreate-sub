@@ -10,7 +10,12 @@ public final class MixtureTransfer {
     private MixtureTransfer() { }
     public static boolean matches(FluidStack stored, FluidStack request) {
         if (MixtureHelper.isMixture(stored) && MixtureHelper.isMixture(request)) return stored.getFluid().isSame(request.getFluid());
-        return FluidStack.isSameFluidSameComponents(stored, request);
+        if (FluidStack.isSameFluidSameComponents(stored, request)) return true;
+        // A tank's gas leaves at the pressure it holds, which changes as it is drawn: a request made of an earlier parcel still names the same fluid.
+        if (stored.isEmpty() || request.isEmpty() || stored.getFluid() != request.getFluid()) return false;
+        var first = stored.copy();var second = request.copy();
+        first.remove(net.createplant.registry.CEThermal.PASCAL.get());second.remove(net.createplant.registry.CEThermal.PASCAL.get());
+        return FluidStack.isSameFluidSameComponents(first, second);
     }
     /** Liquids mix with liquids and gases with gases; the two never share a stack. */
     public static int fill(FluidTank tank, FluidStack resource, FluidAction action, boolean unwrap) {

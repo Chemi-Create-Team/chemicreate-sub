@@ -62,7 +62,9 @@ public class ThermalFluidTank extends SmartFluidTank {
     }
     public int volumeCapacity(){return capacity;}
     /** How much gas at 1 bar the tank holds when it holds gas. */
-    public int gasCapacity(){return (int)Math.min(Integer.MAX_VALUE,(long)capacity*storageRatio());}
+    public int gasCapacity(){return (int)Math.min(Integer.MAX_VALUE,gasCapacity(FluidStack.EMPTY));}
+    /** How much of this gas the whole volume takes, before the gas held elsewhere in it. */
+    protected long gasCapacity(FluidStack stack){return (long)capacity*storageRatio(stack);}
     /** How many mB of gas at 1 bar fill one mB of volume; a tank holds gas up to its pressure rating. */
     protected int storageRatio(){return storageRatio(20e5);}
     /** How many times a gas at {@code pascal} is squeezed into the same volume as at 1.25 bar; at most 64. */
@@ -72,7 +74,7 @@ public class ThermalFluidTank extends SmartFluidTank {
         return Compression.isAir(stack) ? Math.min(rating, Compression.airVolumeRatio(stack)) : rating;
     }
     protected boolean storedGas(FluidStack stack){return !stack.isEmpty() && (net.createplant.mixture.MixtureHelper.isMixture(stack) ? net.createplant.mixture.MixtureHelper.gas(stack) : net.createplant.transport.FluidHazards.of(stack).gas());}
-    @Override public int getCapacity(){return storedGas(fluid) ? (int)Math.min(Integer.MAX_VALUE,(long)capacity*storageRatio(fluid)) : capacity;}
+    @Override public int getCapacity(){return storedGas(fluid) ? (int)Math.min(Integer.MAX_VALUE,gasCapacity(fluid)) : capacity;}
     @Override public int getSpace(){return Math.max(0,getCapacity()-getFluidAmount());}
     @Override public ThermalFluidTank setCapacity(int next){var kept=fluid.copy();super.setCapacity(next);if(storedGas(kept))fluid=kept;return this;}
     /** A two-phase stream enters as its single phase and keeps its gas share as the content's boiling share, at its boiling point. */
@@ -120,7 +122,7 @@ public class ThermalFluidTank extends SmartFluidTank {
     }
 
     public int capacityFor(FluidStack result) {
-        return !storedGas(result) ? capacity : (int)Math.clamp((long)capacity*storageRatio(result)-sharedGas(),0,Integer.MAX_VALUE);
+        return !storedGas(result) ? capacity : (int)Math.clamp(gasCapacity(result)-sharedGas(),0,Integer.MAX_VALUE);
     }
 
     /** The stored fluid at the temperature and pressure it has once {@code amount} of the resource has joined it. */
@@ -175,7 +177,7 @@ public class ThermalFluidTank extends SmartFluidTank {
     /** Different gases share the tank as one mixture that keeps each component's volume. */
     private int fillGasMixture(FluidStack resource,FluidAction action) {
         if (!isFluidValid(resource) || !net.createplant.mixture.MixtureHelper.isMixableGas(resource)) return 0;
-        long room=(long)capacity*storageRatio(fluid.isEmpty() ? resource : fluid)-getFluidAmount()-sharedGas();
+        long room=gasCapacity(fluid.isEmpty() ? resource : fluid)-getFluidAmount()-sharedGas();
         int accepted=(int)Math.max(0,Math.min(resource.getAmount(),Math.min(Integer.MAX_VALUE,room)));
         if (accepted==0) return 0;
         FluidStack merged;

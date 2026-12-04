@@ -86,6 +86,8 @@ public final class MaterialPumpGameTests {
     }
 
     private static void ventSteam(GameTestHelper h, boolean copperPipe) {
+        // A receiver holds steam at its real pressure, and the STEAM form is at most 4.76 bar: 100 mB of steam fill 8 m3 to about 3 bar.
+        int charge = 100;
         var pump = new BlockPos(2, 2, 3);
         var outlet = pump.east(copperPipe ? 2 : 1);
         h.setBlock(outlet, Blocks.STONE);
@@ -95,7 +97,7 @@ public final class MaterialPumpGameTests {
         }
         h.setBlock(pump.west(), CETransport.GAS_RECEIVER.get().defaultBlockState().setValue(PulsationTubeBlock.AXIS, Direction.Axis.X));
         var source = (FluidTankBlockEntity) h.getBlockEntity(pump.west());
-        h.assertTrue(source.getTankInventory().fill(FluidForm.STEAM.stack(500), EXECUTE) == 500, "The source receiver accepts its steam charge");
+        h.assertTrue(source.getTankInventory().fill(FluidForm.STEAM.stack(charge), EXECUTE) == charge, "The source receiver accepts its steam charge");
         h.setBlock(pump, AllBlocks.MECHANICAL_PUMP.getDefaultState().setValue(PumpBlock.FACING, Direction.EAST));
         h.setBlock(pump.south(), AllBlocks.COGWHEEL.getDefaultState().setValue(BlockStateProperties.AXIS, Direction.Axis.X));
         h.setBlock(pump.south().west(), AllBlocks.CREATIVE_MOTOR.getDefaultState().setValue(BlockStateProperties.FACING, Direction.EAST));
@@ -104,20 +106,20 @@ public final class MaterialPumpGameTests {
         if (copperPipe) h.setBlock(pump.east(), AllBlocks.FLUID_PIPE.getDefaultState().setValue(FluidPipeBlock.EAST, true).setValue(FluidPipeBlock.WEST, true));
         var worldOutlet = h.absolutePos(outlet);
         h.runAfterDelay(25, () -> {
-            h.assertTrue(source.getTankInventory().getFluidAmount() == 500 && GasClouds.in(h.getLevel(), new AABB(worldOutlet)).isEmpty(),
+            h.assertTrue(source.getTankInventory().getFluidAmount() == charge && GasClouds.in(h.getLevel(), new AABB(worldOutlet)).isEmpty(),
                 "A blocked outlet holds the charge, remaining=" + source.getTankInventory().getFluidAmount());
             h.setBlock(outlet, Blocks.AIR);
             var end = new OpenEndedPipe(new BlockFace(worldOutlet.west(), Direction.EAST));
             end.manageSource(h.getLevel(), null);
             var handler = end.provideHandler().getCapability();
-            h.assertTrue(handler.fill(FluidForm.STEAM.stack(500), SIMULATE) == 500
+            h.assertTrue(handler.fill(FluidForm.STEAM.stack(charge), SIMULATE) == charge
                 && handler.getFluidInTank(0).isEmpty() && GasClouds.in(h.getLevel(), new AABB(worldOutlet)).isEmpty(),
                 "Simulating a steam outlet produces no clouds or inventory changes");
         });
         h.succeedWhen(() -> {
             var clouds = GasClouds.in(h.getLevel(), new AABB(worldOutlet));
             h.assertTrue(source.getTankInventory().isEmpty() && h.getLevel().getBlockState(worldOutlet).isAir()
-                && clouds.stream().anyMatch(cloud -> cloud.blockPosition().equals(worldOutlet) && FluidForm.STEAM.matches(cloud.content()) && cloud.amount() <= 500),
+                && clouds.stream().anyMatch(cloud -> cloud.blockPosition().equals(worldOutlet) && FluidForm.STEAM.matches(cloud.content()) && cloud.amount() <= charge),
                 "The native pump vents finite steam at the air block without placing a fluid source, remaining=" + source.getTankInventory().getFluidAmount());
         });
     }

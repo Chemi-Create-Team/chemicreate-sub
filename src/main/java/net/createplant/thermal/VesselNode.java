@@ -72,13 +72,13 @@ public final class VesselNode implements IThermalNode, IPressureFluidNode, IProc
     @Override public double getInternalVolumeM3() { return tank.volumeCapacity()*ThermodynamicConstants.CUBIC_METRES_PER_MILLIBUCKET; }
     @Override public double getMaxDesignPressurePa() { return rating==null ? FluidState.MAX_PA : rating.maxPascal(); }
 
-    /** A liquid or empty vessel reports its stack's pressure; stored gas follows n·R·T/V from how much is in it. */
+    /** A rated tank reports the pressure of its contents; any other vessel reports its liquid's stack pressure, and stored gas follows n·R·T/V. */
     @Override public double getPressurePa() {
+        if(tank instanceof GradeFluidTank grade && grade.holdsPressure())return grade.pressure();
         var stack=tank.getFluid();
         if(stack.isEmpty())return FluidState.ATMOSPHERIC_PA;
         if(!tank.storedGas(stack))return FluidState.pascal(stack);
-        double volume=getInternalVolumeM3();
-        return volume<=0 ? FluidState.ATMOSPHERIC_PA : Moles.gas(stack.getAmount())*ThermodynamicConstants.GAS_CONSTANT*getTemperatureKelvin()/volume;
+        return TankPressure.gasPascal(TankPressure.moles(stack),getTemperatureKelvin(),getInternalVolumeM3());
     }
 
     /** Moles by species, with the enthalpy counted as heat capacity · (T − 298.15 K). */

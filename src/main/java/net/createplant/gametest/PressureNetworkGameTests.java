@@ -71,13 +71,20 @@ public final class PressureNetworkGameTests {
         });
     }
 
-    /** A full plain tank (16 atm of nitrogen, rated 20 bar) at 400 K; a gas receiver cannot be pushed past its 200 bar by heat within its 773 K rating. */
+    /** A gas receiver filled to its 200 bar rating with nitrogen, then sealed and heated to 400 K: the gas pressure rises past the rating by itself. */
     private static FluidTankBlockEntity hotFullTank(GameTestHelper h) {
-        h.setBlock(AT,AllBlocks.FLUID_TANK.get());
-        var be=tank(h,AT);var inventory=be.getTankInventory();
-        var gas=FluidState.with(new FluidStack(CEFluids.NITROGEN_GAS.get(),inventory.getCapacity()*TankGrade.LIQUID.gasRatio()),400,1e5);
-        h.assertTrue(inventory.fill(gas,EXECUTE)==gas.getAmount(),"The tank takes its full gas load");
+        h.setBlock(AT,net.createplant.registry.CETransport.GAS_RECEIVER.get());
+        var be=tank(h,AT);
+        heatToOverpressure(h,be);
         return be;
+    }
+
+    private static void heatToOverpressure(GameTestHelper h,FluidTankBlockEntity be) {
+        var inventory=(net.createplant.thermal.GradeFluidTank)be.getTankInventory();
+        var gas=new FluidStack(CEFluids.NITROGEN_GAS.get(),inventory.gasCapacity());
+        h.assertTrue(inventory.fill(gas,EXECUTE)==gas.getAmount(),"The tank takes its full gas load");
+        var hot=inventory.getFluid().copy();FluidState.setKelvin(hot,400);inventory.setFluid(hot);
+        h.assertTrue(inventory.pressure()>TankGrade.GAS.rating.maxPascal(),"Heating the sealed gas raises it above the rating: "+inventory.pressure());
     }
 
     @GameTest(template="test_petrochemical",timeoutTicks=200)
@@ -97,20 +104,18 @@ public final class PressureNetworkGameTests {
 
     @GameTest(template="test_petrochemical",timeoutTicks=200)
     public static void aListenerThatCancelsTheOverpressureEventPreventsTheWear(GameTestHelper h) {
-        h.setBlock(AT,AllBlocks.FLUID_TANK.get());
-        var be=tank(h,AT);var pos=h.absolutePos(AT);
-        h.assertTrue(be.getTankInventory().fill(FluidState.with(new FluidStack(Fluids.WATER,1000),300,30e5),EXECUTE)==1000,"The tank takes water at 30 bar");
+        var be=hotFullTank(h);var pos=h.absolutePos(AT);
         int[] events={0};
         boolean[] cancel={false};
         Consumer<NetworkOverpressureEvent> listener=event->{ if(event.getPos().equals(pos)) {events[0]++;event.setCanceled(cancel[0]);} };
         NeoForge.EVENT_BUS.addListener(listener);
         h.runAfterDelay(40,()->{
             var wear=BlockEntityBehaviour.get(be,ContainmentWear.TYPE);
-            h.assertTrue(events[0]>0 && wear.wear()>0 && wear.reason().equals("pressure"),"Without a cancel the 30 bar tank wears for the pressure: "+events[0]+" "+wear.wear());
+            h.assertTrue(events[0]>0 && wear.wear()>0 && wear.reason().equals("pressure"),"Without a cancel the overheated tank wears for the pressure: "+events[0]+" "+wear.wear());
             be.getTankInventory().setFluid(FluidStack.EMPTY);
             for(int i=0;i<400 && wear.wear()>0;i++)wear.tick();
             cancel[0]=true;events[0]=0;
-            be.getTankInventory().fill(FluidState.with(new FluidStack(Fluids.WATER,1000),300,30e5),EXECUTE);
+            heatToOverpressure(h,be);
             h.runAfterDelay(40,()->{
                 NeoForge.EVENT_BUS.unregister(listener);
                 h.assertTrue(events[0]>0 && wear.wear()==0,"A cancelled event takes no wear: "+events[0]+" "+wear.wear());
@@ -128,7 +133,7 @@ public final class PressureNetworkGameTests {
         NeoForge.EVENT_BUS.addListener(listener);
         h.runAfterDelay(2,()->{
             var wear=BlockEntityBehaviour.get(be,ContainmentWear.TYPE);
-            for(int i=0;i<1300 && h.getBlockState(AT).is(AllBlocks.FLUID_TANK.get());i++)wear.tick();
+            for(int i=0;i<1300 && h.getBlockState(AT).is(net.createplant.registry.CETransport.GAS_RECEIVER.get());i++)wear.tick();
             NeoForge.EVENT_BUS.unregister(listener);
             h.assertTrue(h.getBlockState(AT).isAir(),"The overpressured tank bursts");
             h.assertTrue(Math.abs(released[0]-expected)<=Moles.gas(1),"VesselBurstEvent carries the released gas: "+released[0]+" of "+expected);

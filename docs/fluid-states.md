@@ -122,10 +122,17 @@
 | HOLDER | −123.15 ℃～100 ℃ | 2 bar | 気体 |
 | SEPARATOR | −123.15 ℃～500 ℃ | 200 bar | 液体・気体 |
 
-### 気体の貯蔵比
+### タンクの圧力と気体の容量
 
-- `ThermalFluidTank.storageRatio(pascal)` = `clamp(pascal/1.25e5, 1, 64)`（整数に切り捨て）。`Rating.gasRatio()`は最大圧力に対する同じ値（2 bar→1、20 bar→16、200 bar→64）。
-- 気体の容量は「容量×貯蔵比」。圧縮空気は`Compression.airVolumeRatio`（= 圧力/1 atm、四捨五入、1～64）が小さければそちらを使う。
+対象は定格付きの Create 流体タンクと蓋付き容器の貯蔵タンク（`GradeFluidTank`）。装置内部のバッファー（`storageRatio()`を上書きする`ThermalFluidTank`、ボイラーの蒸気槽、分離器、ガス化炉など）は従来の貯蔵比（`ThermalFluidTank.storageRatio(pascal)` = `clamp(pascal/1.25e5, 1, 64)`）のまま。
+
+- 単位：気体1 mB = 標準状態の1 L = `Moles.gas`のmol。水蒸気だけは1 mB = 1 kg = 1000/18.015 mol。容積は容量mB×1e-3 m³。
+- 気体の圧力は`p = n·R·T/V`（`TankPressure.gasPascal`）。気体の容量は`floor(定格圧力·V / (R·T) / 1 mBのmol)`。`T`は中身の実温度（空なら入れる流体の温度）で、293.15 K未満は293.15 Kとして数える。定格圧力まで入れると満タン。
+- 水蒸気は密度が高いので、同じ定格・容積でも入る量はごくわずか（473.15 K・20 barの8000 mBのタンクで約73 mB）。
+- 密閉したまま加熱すると`T`に比例して圧力が上がり、定格を超えると`ContainmentWear`で傷み、やがて破裂する。容量は`T`が上がるほど小さくなるが、すでに入っている気体は減らない。
+- 液体の圧力は飽和蒸気圧（`TankPressure.saturationPascal`。沸点の式の逆算）で、常圧未満にはならない。冷たい水は1 atm、150 ℃の水は約4.8 bar。
+- 中身の`pressure_pa`は毎tick圧力に追従する（液体は飽和圧のわずか上、気体は飽和圧のわずか下に留め、圧力で相が変わらないようにする）。排出した気体はタンクの圧力を持って出る。
+- ポンプの流量は圧力で変わらない（圧力差による流れはない）。
 
 ## 6. 温度と圧力を変える装置
 

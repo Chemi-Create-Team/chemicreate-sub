@@ -76,7 +76,7 @@ public final class BoilerSteamPumpGameTests {
         var outlet = (HorizontalTankBlockEntity) h.getBlockEntity(hot);
         var stored = roofLine(h, hot, pipe);
         h.runAfterDelay(200, () -> {
-            h.assertTrue(steam.matches(stored.getFluid()) && stored.getFluidAmount() > 0,
+            h.assertTrue(net.createplant.thermal.Steam.is(stored.getFluid()) && stored.getFluidAmount() > 0,
                 "The roof pump sends the boiler's steam along a pipe lying on the boiler: received=" + stored.getFluidAmount() + " boiler=" + outlet.status());
             h.assertTrue(root.boiler.attachedEngines == 0 && !outlet.status().equals("engines"), "A pipe on the boiler is not counted as a steam engine");
             h.assertTrue(stored.getFluidAmount() + outlet.steam().getFluidAmount() + root.getTankInventory().getFluidAmount() == 8000, "The steam keeps the mass of the water it came from");

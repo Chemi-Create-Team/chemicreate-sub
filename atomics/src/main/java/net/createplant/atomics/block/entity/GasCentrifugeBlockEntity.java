@@ -170,7 +170,12 @@ public final class GasCentrifugeBlockEntity extends KineticBlockEntity {
     }
     private static int fill(List<GasCentrifugeBlockEntity> group, int bank, FluidStack fluid, IFluidHandler.FluidAction action) {
         int remaining = fluid.getAmount();
-        for (var be : group) { int n = be.tank(bank).fill(fluid.copyWithAmount(remaining), action);remaining -= n;if (remaining == 0) break; }
+        for (var be : group) {
+            // The buffer is a plain tank that merges only identical stacks, while gas leaves a tank at a pressure that falls as it is drawn: the feed joins at the state already held.
+            var held = be.tank(bank).getFluid();
+            var part = bank == 0 && !held.isEmpty() && net.createplant.thermal.ThermalStreams.accepts(held, fluid) ? held.copyWithAmount(remaining) : fluid.copyWithAmount(remaining);
+            int n = be.tank(bank).fill(part, action);remaining -= n;if (remaining == 0) break;
+        }
         return fluid.getAmount() - remaining;
     }
     private static FluidStack drain(List<GasCentrifugeBlockEntity> group, int bank, FluidStack fluid, int amount, IFluidHandler.FluidAction action) {

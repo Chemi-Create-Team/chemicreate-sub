@@ -54,7 +54,7 @@ public class GasHolderBlockEntity extends FluidTankBlockEntity implements IContr
     private final GasTankDrain sump = new GasTankDrain(() -> { dirty=true;setChanged(); });
 
     public GasHolderBlockEntity(BlockPos pos,BlockState state) { super(CEGasBell.TANK_ENTITY.get(),pos,state); }
-    @Override protected SmartFluidTank createInventory() { return new net.createplant.thermal.GradeFluidTank(getCapacityMultiplier(),this::onFluidStackChanged,this); }
+    @Override protected SmartFluidTank createInventory() { return new net.createplant.thermal.GradeFluidTank(getCapacityMultiplier(),this::onFluidStackChanged,this) { @Override protected boolean pressureRated() { return false; } }; }
     @Override protected void onFluidStackChanged(FluidStack fluid) { dirty=true;setChanged(); }
     @Override public void addBehaviours(List<BlockEntityBehaviour> list) { }
     @Override public void updateBoilerState() { }

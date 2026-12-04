@@ -39,22 +39,21 @@ public class PulsationTubeGameTests {
         var pipe = port(h, AT, Direction.WEST);
         var tank = (net.createplant.thermal.GradeFluidTank) root.getTankInventory();
         int volume = tank.volumeCapacity();
-        var raw = new FluidStack(CEFluids.AIR_GAS.get(), volume * 16);
+        // A tube holds the air its 200 bar rating allows, n = pV/RT, however it arrived: compressed air takes no more room per mB than ambient air.
+        int full = pipe.fill(new FluidStack(CEFluids.AIR_GAS.get(), Integer.MAX_VALUE / 2), SIMULATE);
+        var raw = new FluidStack(CEFluids.AIR_GAS.get(), full + volume);
         var compressed = net.createplant.thermal.Compression.convert(raw, true);
-        h.assertTrue(pipe.fill(raw, EXECUTE) == volume && tank.gasVolume() == volume, "Ambient air uses the whole tube at its physical capacity");
-        pipe.drain(volume, EXECUTE);
-        h.assertTrue(pipe.fill(compressed.copyWithAmount(volume), EXECUTE) == volume && tank.gasVolume() == volume / 8,
-            "The same quantity fills one eighth of the tube when compressed");
-        h.assertTrue(pipe.fill(compressed, SIMULATE) == volume * 7 && tank.getFluidAmount() == volume,
-            "Simulation reports spare capacity without changing stock");
-        h.assertTrue(pipe.fill(compressed, EXECUTE) == volume * 7 && tank.gasVolume() == volume,
-            "A full tube holds eight times as much air at the higher pressure");
-        tank.setFluid(raw.copyWithAmount(volume * 2));
+        h.assertTrue(full > volume * 100 && pipe.fill(raw, SIMULATE) == full && tank.getFluidAmount() == 0, "Simulation reports the rated capacity without changing stock");
+        h.assertTrue(pipe.fill(raw, EXECUTE) == full && tank.gasVolume() == volume, "Ambient air fills the whole tube up to its rating");
+        pipe.drain(full, EXECUTE);
+        h.assertTrue(tank.isEmpty() && pipe.fill(compressed.copyWithAmount(full / 8), EXECUTE) == full / 8 && Math.abs(tank.gasVolume() - volume / 8) <= 1,
+            "An eighth of the stock fills an eighth of the tube");
+        tank.setFluid(raw.copyWithAmount(full + volume));
         var lookup = h.getLevel().registryAccess();
         root.loadWithComponents(root.saveWithoutMetadata(lookup), lookup);
         var restored = port(h, AT, Direction.WEST);
-        h.assertTrue(restored.fill(raw, EXECUTE) == 0 && restored.drain(volume * 2, EXECUTE).getAmount() == volume * 2,
-            "An old over-capacity ambient stock stays recoverable after loading");
+        h.assertTrue(restored.fill(raw, EXECUTE) == 0 && restored.drain(full + volume, EXECUTE).getAmount() == full + volume,
+            "An old over-capacity stock stays recoverable after loading");
         h.succeed();
     }
 

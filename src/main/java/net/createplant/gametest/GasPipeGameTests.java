@@ -1,6 +1,7 @@
 package net.createplant.gametest;
 
 import net.createplant.thermal.FluidForm;
+import net.createplant.thermal.FluidState;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.content.fluids.pipes.FluidPipeBlock;
 import com.simibubi.create.content.fluids.tank.FluidTankBlockEntity;
@@ -23,6 +24,12 @@ public final class GasPipeGameTests {
     private static final BlockPos SOURCE=new BlockPos(1,2,3),DEST=new BlockPos(7,2,3);
     private static FluidTankBlockEntity tank(GameTestHelper h,BlockPos at){h.setBlock(at,CETransport.GAS_RECEIVER.get().defaultBlockState().setValue(net.createplant.block.PulsationTubeBlock.AXIS,Direction.Axis.X));return (FluidTankBlockEntity)h.getBlockEntity(at);}
     private static BlockState pipe(boolean high){return (high ? CETransport.STAINLESS_PIPE.get() : CETransport.NICKEL_ALLOY_PIPE.get()).defaultBlockState().setValue(FluidPipeBlock.EAST,true).setValue(FluidPipeBlock.WEST,true);}
+    /** A receiver holds gas at the pressure of what is in it: shrink the tank so that this much gas sits at the stack's own pressure (floored, so never below it). */
+    private static FluidStack compressed(FluidTankBlockEntity tank,FluidStack gas){
+        double cubicMetres=net.createplant.thermal.TankPressure.moles(gas)*net.createplant.api.fluid.ThermodynamicConstants.GAS_CONSTANT*net.createplant.thermal.FluidState.kelvin(gas)/net.createplant.thermal.FluidState.pascal(gas);
+        ((net.createplant.thermal.GradeFluidTank)tank.getTankInventory()).setCapacity((int)Math.floor(cubicMetres/net.createplant.api.fluid.ThermodynamicConstants.CUBIC_METRES_PER_MILLIBUCKET));
+        return gas;
+    }
     private static CreativeMotorBlockEntity pump(GameTestHelper h,BlockPos at){
         h.setBlock(at,AllBlocks.MECHANICAL_PUMP.getDefaultState().setValue(BlockStateProperties.FACING,Direction.EAST));
         h.setBlock(at.south(),AllBlocks.COGWHEEL.getDefaultState().setValue(BlockStateProperties.AXIS,Direction.Axis.X));
@@ -46,12 +53,14 @@ public final class GasPipeGameTests {
         h.setBlock(SOURCE.east(3),AllBlocks.GLASS_FLUID_PIPE.getDefaultState().setValue(BlockStateProperties.AXIS,Direction.Axis.X));
         h.setBlock(SOURCE.east(4),CETransport.CERAMIC_PIPE.get().defaultBlockState().setValue(FluidPipeBlock.EAST,true).setValue(FluidPipeBlock.WEST,true));
         h.setBlock(SOURCE.east(5),CETransport.CERAMIC_PIPE.get().defaultBlockState().setValue(FluidPipeBlock.EAST,true).setValue(FluidPipeBlock.WEST,true));
-        var gas=FluidForm.COMPRESSED_HYDROGEN.stack(2000);
-        source.getTankInventory().fill(gas,EXECUTE);
+        var gas=compressed(source,FluidForm.COMPRESSED_HYDROGEN.stack(2000));
+        h.assertTrue(source.getTankInventory().fill(gas,EXECUTE)==2000 && FluidForm.COMPRESSED_HYDROGEN.matches(source.getTankInventory().getFluid()),"The receiver holds the charge at high pressure");
+        double stored=FluidState.pascal(source.getTankInventory().getFluid());
         pump(h,SOURCE.east()).generatedSpeed.setValue(64);
         h.succeedWhen(()->{
             var received=dest.getTankInventory().getFluid();
-            h.assertTrue(received.getAmount()==2000 && FluidStack.isSameFluidSameComponents(received,gas) && source.getTankInventory().isEmpty(),
+            // The gas leaves at the pressure of the source, which falls as it empties: the receiver ends with the same gas, at a pressure that never exceeds the start.
+            h.assertTrue(received.getAmount()==2000 && received.is(gas.getFluid()) && FluidState.pascal(received)<=stored && source.getTankInventory().isEmpty(),
                 "Copper, glass, resin and ceramic pipes carry the whole high-pressure charge unchanged");
         });
     }
@@ -61,8 +70,9 @@ public final class GasPipeGameTests {
         h.setBlock(SOURCE.east(2),pipe(true));h.setBlock(SOURCE.east(4),pipe(false));
         h.setBlock(SOURCE.east(3),CEPressure.REDUCER.get().defaultBlockState().setValue(PressureValveBlock.FACING,Direction.EAST).setValue(PressureValveBlock.AXIS,Direction.Axis.X));
         pump(h,SOURCE.east()).generatedSpeed.setValue(64);pump(h,SOURCE.east(5)).generatedSpeed.setValue(64);
-        source.getTankInventory().fill(FluidForm.COMPRESSED_HYDROGEN.stack(2000),EXECUTE);
-        h.runAfterDelay(130,()-> {var out=dest.getTankInventory().getFluid();h.assertTrue(FluidForm.PRESSURISED_HYDROGEN.matches(out) && out.getAmount()==2000 && source.getTankInventory().isEmpty(),"Native pump -> reducer -> native pump preserves 2000 mB and lowers one grade: "+out.getAmount());h.succeed();});
+        source.getTankInventory().fill(compressed(source,FluidForm.COMPRESSED_HYDROGEN.stack(2000)),EXECUTE);
+        double stored=FluidState.pascal(source.getTankInventory().getFluid());
+        h.runAfterDelay(130,()-> {var out=dest.getTankInventory().getFluid();h.assertTrue(out.is(CEFluids.HYDROGEN_GAS.get()) && out.getAmount()==2000 && source.getTankInventory().isEmpty() && FluidState.pascal(out)<=stored/8*(1+1e-3),"Native pump -> reducer -> native pump preserves 2000 mB and lowers one grade: "+out.getAmount()+" at "+FluidState.pascal(out));h.succeed();});
     }
 
     @GameTest(template="test_petrochemical",timeoutTicks=200)
@@ -73,7 +83,7 @@ public final class GasPipeGameTests {
         h.setBlock(SOURCE.east(3),CEPressure.REDUCER.get().defaultBlockState().setValue(PressureValveBlock.FACING,Direction.EAST).setValue(PressureValveBlock.AXIS,Direction.Axis.X));
         var inlet=pump(h,SOURCE.east());var outlet=pump(h,SOURCE.east(5));
         int charge=2048;
-        source.getTankInventory().fill(FluidForm.COMPRESSED_HYDROGEN.stack(charge),EXECUTE);
+        source.getTankInventory().fill(compressed(source,FluidForm.COMPRESSED_HYDROGEN.stack(charge)),EXECUTE);
         h.startSequence().thenIdle(24).thenExecute(()->{
             h.assertTrue(flow(h,2).flowBand()==0 && flow(h,4).flowBand()==0,"Stored pressure alone is silent");
             inlet.generatedSpeed.setValue(64);outlet.generatedSpeed.setValue(64);

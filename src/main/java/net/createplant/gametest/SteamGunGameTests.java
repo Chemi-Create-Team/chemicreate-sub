@@ -51,17 +51,20 @@ public final class SteamGunGameTests {
         h.setBlock(receiver, CETransport.GAS_RECEIVER.get());
         var at = h.absolutePos(receiver);
         var tank = h.getLevel().getCapability(Capabilities.FluidHandler.BLOCK, at, Direction.UP);
-        var steam = FluidForm.STEAM.stack(2500);
-        h.assertTrue(tank != null && tank.fill(steam, EXECUTE) == 2500, "The standard gas receiver stores steam");
+        // Steam is dense (1 mB is 1 kg): a rated receiver holds only what fits its pressure rating, less than the gun's 2000 mB.
+        int stored = tank.fill(FluidForm.STEAM.stack(2500), SIMULATE);
+        h.assertTrue(stored > 0 && stored < 2000, "A receiver holds a limited amount of steam: " + stored);
+        var steam = FluidForm.STEAM.stack(stored);
+        h.assertTrue(tank != null && tank.fill(steam, EXECUTE) == stored, "The standard gas receiver stores steam");
         var empty = FluidUtil.getFluidHandler(player.getMainHandItem()).orElseThrow();
         h.assertTrue(empty.fill(new FluidStack(Fluids.WATER, 1000), EXECUTE) == 0
-            && empty.fill(steam, SIMULATE) == 2000 && empty.getFluidInTank(0).isEmpty(), "The gun accepts steam, and simulations leave it empty");
+            && empty.fill(steam, SIMULATE) == stored && empty.getFluidInTank(0).isEmpty(), "The gun accepts steam, and simulations leave it empty");
         player.setShiftKeyDown(true);
         var hit = new BlockHitResult(Vec3.atCenterOf(at).add(0, .5, 0), Direction.UP, at, false);
         h.assertTrue(player.getMainHandItem().useOn(new UseOnContext(player, InteractionHand.MAIN_HAND, hit)).consumesAction(), "Sneaking use charges the gun");
         var loaded = FluidUtil.getFluidHandler(player.getMainHandItem()).orElseThrow();
-        h.assertTrue(FluidForm.STEAM.matches(loaded.getFluidInTank(0)) && loaded.getFluidInTank(0).getAmount() == 2000
-            && tank.getFluidInTank(0).getAmount() == 500, "The gun's charge and the receiver's remaining steam balance");
+        h.assertTrue(net.createplant.thermal.Steam.is(loaded.getFluidInTank(0)) && loaded.getFluidInTank(0).getAmount() == stored
+            && tank.getFluidInTank(0).isEmpty(), "The gun's charge and the receiver's remaining steam balance");
         h.assertTrue(loaded.fill(FluidForm.HIGH_PRESSURE_STEAM.stack(1000), SIMULATE) == 0, "Different steam grades stay separate");
         h.succeed();
     }

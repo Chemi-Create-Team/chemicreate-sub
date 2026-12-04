@@ -5,6 +5,8 @@ import net.createplant.mixture.MixtureHelper;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.IMultiBlockEntityContainer;
 import com.simibubi.create.content.fluids.tank.FluidTankBlockEntity;
+import net.createplant.api.fluid.ThermodynamicConstants;
+import net.createplant.chemistry.Moles;
 import net.minecraft.core.Direction;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
@@ -12,13 +14,76 @@ import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 /** Rated native tank inventory, including Create's gas merge/split bookkeeping. */
 public class GradeFluidTank extends ThermalFluidTank {
     private final SmartBlockEntity owner;
+    private net.minecraft.world.level.material.Fluid satFluid;
+    private double satKelvin,satPascal;
     public GradeFluidTank(int capacity,Consumer<FluidStack> changed,SmartBlockEntity owner){super(capacity,changed);this.owner=owner;}
+    /** A tank whose gas follows its pressure rating and whose pressure follows its contents; a constant-pressure store (gas holder) says no and keeps the fixed gas ratio. */
+    protected boolean pressureRated(){return true;}
+    public final boolean holdsPressure(){return pressureRated();}
+    /** An open lidded vessel stands at the atmosphere and holds no pressure. */
+    private boolean open(){return owner instanceof net.createplant.block.entity.LiddedVesselBlockEntity vessel && vessel.open();}
     @Override protected int storageRatio(){var grade=TankGrade.of(owner);return grade==null ? 16 : grade.gasRatio();}
+    private double ratingPascal(){if(open())return FluidState.ATMOSPHERIC_PA;var grade=TankGrade.of(owner);return grade==null ? 20e5 : grade.rating.maxPascal();}
+    private double volumeM3(){return volumeCapacity()*ThermodynamicConstants.CUBIC_METRES_PER_MILLIBUCKET;}
+    /** The rated pressure's worth of gas at the content's temperature, never colder than ambient: a hotter gas takes fewer mB. */
+    @Override protected long gasCapacity(FluidStack stack) {
+        if(!pressureRated())return super.gasCapacity(stack);
+        double kelvin=Math.max(fluid.isEmpty() ? FluidState.kelvin(stack) : kelvin(),FluidState.AMBIENT_K);
+        return Math.max(0,(long)Math.floor(TankPressure.molesAt(ratingPascal(),kelvin,volumeM3())/TankPressure.molesPerMb(stack)));
+    }
+    @Override public int gasCapacity(){if(!pressureRated())return super.gasCapacity();return (int)Math.min(Integer.MAX_VALUE,gasCapacity(gasStored() ? fluid : FluidStack.EMPTY));}
     @Override protected long sharedGas(){return owner instanceof net.createplant.block.entity.LiddedVesselBlockEntity vessel ? vessel.gasOutsideStorage() : 0;}
     @Override protected boolean mixesGases(){return owner instanceof net.createplant.block.entity.LiddedVesselBlockEntity || TankGrade.of(owner)!=null;}
     @Override public boolean isFluidValid(FluidStack stack){var grade=TankGrade.of(owner);return super.isFluidValid(stack) && (grade==null || grade.storable(stack));}
     public boolean gasStored(){return storedGas(fluid);}
-    public int gasVolume(){return gasStored() ? (int)Math.min(volumeCapacity(),((long)getFluidAmount()+storageRatio(fluid)-1)/storageRatio(fluid)) : getFluidAmount();}
+    public int gasVolume() {
+        if(!gasStored())return getFluidAmount();
+        if(!pressureRated()){int ratio=storageRatio(fluid);return (int)Math.min(volumeCapacity(),((long)getFluidAmount()+ratio-1)/ratio);}
+        long full=gasCapacity(fluid);
+        return full<=0 ? volumeCapacity() : (int)Math.min(volumeCapacity(),Math.round((double)volumeCapacity()*getFluidAmount()/full));
+    }
+    /** What presses on the walls: stored gas by nRT/V, a liquid by its vapour pressure, at least the atmosphere. */
+    public double pressure() {
+        if(fluid.isEmpty() || open())return FluidState.ATMOSPHERIC_PA;
+        if(gasStored())return TankPressure.gasPascal(TankPressure.moles(fluid)+Moles.gas(sharedGas()),kelvin(),volumeM3());
+        return Math.max(FluidState.ATMOSPHERIC_PA,saturation());
+    }
+    private double saturation() {
+        double kelvin=kelvin();
+        if(satFluid!=fluid.getFluid() || satKelvin!=kelvin){satFluid=fluid.getFluid();satKelvin=kelvin;satPascal=TankPressure.saturationPascal(fluid,kelvin);}
+        return satPascal;
+    }
+    /** The pressure the stack carries: a liquid just above its saturation and a gas just below it, and a stored gas keeps whichever phase the stack already reads as. */
+    private double carried(double pascal) {
+        if(!gasStored())return pascal>FluidState.ATMOSPHERIC_PA && FluidState.phaseSensitive(fluid) ? pascal*1.001 : Math.min(pascal,FluidState.pascal(fluid));
+        if(!FluidState.phaseSensitive(fluid))return pascal;
+        boolean gas=FluidState.gas(fluid);
+        if(FluidState.gas(fluid,kelvin(),pascal)==gas || saturation()<=0)return pascal;
+        return gas ? Math.min(pascal,saturation()*0.999) : Math.max(pascal,saturation()*1.001);
+    }
+    /** Writes the pressure into the stored stack; false when it stays as it was. */
+    private boolean refreshPressure() {
+        var level=owner==null || !pressureRated() ? null : owner.getLevel();
+        double quality=fluid.isEmpty() ? 0 : heat().quality(fluid);
+        if(level==null || level.isClientSide() || fluid.isEmpty() || quality>1e-9 && quality<1-1e-9)return false;
+        double before=FluidState.pascal(fluid),target=carried(pressure());
+        if(Math.abs(target-before)<1)return false;
+        var next=fluid.copy();
+        FluidState.setPascal(next,target);
+        if(FluidState.pascal(next)==before)return false;
+        fluid=next;
+        return true;
+    }
+    /** Called each tick by the controller: the stack follows the pressure, and clients hear of a change of 1 % or one across the rating. */
+    public void updatePressure() {
+        double before=FluidState.pascal(fluid),rating=ratingPascal();
+        if(!refreshPressure())return;
+        owner.setChanged();
+        double after=FluidState.pascal(fluid);
+        if(Math.abs(after-before)>=before*.01 || (before>rating)!=(after>rating))owner.sendData();
+    }
+    @Override protected void onContentsChanged(){refreshPressure();super.onContentsChanged();}
+    @Override public void setFluid(FluidStack stack){super.setFluid(stack);refreshPressure();}
     public boolean absorbGas(FluidStack added) {
         if (!storedGas(added) || !isFluidValid(added)) return false;
         FluidStack combined;
