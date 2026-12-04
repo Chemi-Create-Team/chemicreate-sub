@@ -237,7 +237,7 @@ public final class ForcedDraftCoolerBlockEntity extends KineticBlockEntity {
                 var fluid = slice.hot.getFluid();
                 if (fluid.isEmpty() || available <= 0) continue;
                 var pass = RadiatorBlockEntity.cooling(slice.hot.getFluidInTank(0), slice.hot.kelvin());
-                var change = PhaseChange.transfer(fluid, pass.level(), FluidState.pressure(fluid));
+                var change = PhaseChange.transfer(fluid, pass.kelvin(), FluidState.pascal(fluid));
                 int possible = change.batches(Math.min(available, fluid.getAmount()));
                 int batches = change.fitting(possible, slice.cold, pass.shift().kelvin(), pass.shift().quality());
                 if (batches == 0) {

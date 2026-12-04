@@ -9,6 +9,14 @@ version = mod_version
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
+// Public API: compiled first, shipped inside the core jar and as its own jar for other mods to compile against.
+sourceSets.create("api") {
+    java.srcDir "api/src/main/java"
+    compileClasspath += configurations.compileClasspath
+}
+sourceSets.main.compileClasspath += sourceSets.api.output
+sourceSets.main.runtimeClasspath += sourceSets.api.output
+
 // Addon mods: compile against main (and its classpath); main never sees them.
 ["atomics", "logistics"].each { addon ->
     sourceSets.create(addon) {
@@ -31,6 +39,7 @@ neoForge {
     mods {
         "${mod_id}" {
             sourceSet(sourceSets.main)
+            sourceSet(sourceSets.api)
         }
         // Runs load the core mod alone; -Paddons also loads the paused addons.
         if (project.hasProperty("addons")) {
@@ -265,6 +274,15 @@ def mixtureContentsTest = tasks.register("mixtureContentsTest", JavaExec) {
     javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
 }
 tasks.named("check") { dependsOn mixtureContentsTest }
+
+tasks.named("jar", Jar) { from sourceSets.api.output }
+def apiJar = tasks.register("apiJar", Jar) {
+    from sourceSets.api.output
+    from(sourceSets.api.allJava) { into "sources" }
+    archiveBaseName = mod_id + "-api"
+    destinationDirectory = layout.buildDirectory.dir("libs")
+}
+tasks.named("build") { dependsOn apiJar }
 
 sourceSets.test.compileClasspath += sourceSets.main.compileClasspath
 sourceSets.test.runtimeClasspath += sourceSets.main.compileClasspath

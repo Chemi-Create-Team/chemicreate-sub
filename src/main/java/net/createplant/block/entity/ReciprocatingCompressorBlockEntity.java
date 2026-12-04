@@ -173,7 +173,7 @@ public class ReciprocatingCompressorBlockEntity extends SmartBlockEntity impleme
         var change=Compression.change(inlet.getFluid(),true);
         if(change==null){idle("feed",shaft);return;}
         var converted=change.prototype();
-        double perMb=Math.max(1,net.createplant.transport.FluidHazards.of(converted).pressure().ordinal())/EFFICIENCY;
+        double perMb=Math.max(1,1+Math.log10(net.createplant.transport.FluidHazards.of(converted).pascal()/net.createplant.thermal.FluidState.ATMOSPHERIC_PA))/EFFICIENCY;
         double maxRpm = com.simibubi.create.infrastructure.config.AllConfigs.server().kinetics.maxRotationSpeed.get();
         int maximum = capacityAt(maxRpm, perMb);
         ProductionMonitor.plan(this, maximum * 20d, 0, 0);

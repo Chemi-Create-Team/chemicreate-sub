@@ -88,6 +88,7 @@ public class CreatePlant {
         net.createplant.recipe.StateFluidIngredient.register(modEventBus);
         modEventBus.addListener(net.createplant.block.entity.TankCasingBlockEntity::registerCapabilities);
         modEventBus.addListener(net.createplant.block.entity.PlantFluidTankBlockEntity::registerCapabilities);
+        modEventBus.addListener(net.createplant.block.entity.SmartControlPipeBlockEntity::registerCapabilities);
         net.createplant.registry.CELegacyIds.register(modEventBus);
     }
 

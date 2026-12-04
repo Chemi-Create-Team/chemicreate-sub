@@ -12,7 +12,7 @@ import net.createplant.block.GasifierBlock;
 import net.createplant.recipe.EntrainedGasificationRecipe;
 import net.createplant.registry.CEGasifier;
 import net.createplant.registry.CERecipeTypes;
-import net.createplant.thermal.Grade;
+import net.createplant.thermal.FluidState;
 import net.createplant.thermal.ThermalFluidTank;
 import net.minecraft.core.*;
 import net.minecraft.core.registries.Registries;
@@ -39,10 +39,9 @@ public final class GasifierBlockEntity extends SmartBlockEntity implements IHave
      * (so one lit burner settles at 1000 C), and the body warms by its heat capacity. A batch takes 480 kJ for the endothermic gasification.
      */
     private static final double THERMAL_MASS = 8000, BURNER_WATTS = 1e6, WALL_WATTS_PER_KELVIN = 1020, BATCH_JOULES = 480_000, TICK_SECONDS = .05;
-    /** The gasifier takes water only as steam, in any of the three steam grades; liquid water stays out. The recipe asks for water in its gas phase, which is the same three states. */
+    /** The gasifier takes water only as steam, at any temperature and pressure above its boiling point; liquid water stays out. */
     private static boolean isSteam(FluidStack stack) {
-        return net.createplant.thermal.FluidForm.STEAM.matches(stack) || net.createplant.thermal.FluidForm.HIGH_PRESSURE_STEAM.matches(stack)
-            || net.createplant.thermal.FluidForm.SUPERHEATED_STEAM.matches(stack);
+        return net.createplant.thermal.Steam.is(stack);
     }
     // Tank indices are part of the saved inventory and include recovery-only slots.
     private static final int OXIDIZER = 0, STEAM = 1, GAS = 2, COOLANT_IN = 3, COOLANT_OUT = 4, QUENCH = 5;
@@ -94,9 +93,8 @@ public final class GasifierBlockEntity extends SmartBlockEntity implements IHave
     public boolean formed() { return formed; }
     public Direction front() { return front; }
     public int temperature() { return inventory == null ? 20 : inventory.temperature; }
-    public int heatingStage() {
-        return 1 + Math.clamp((temperature() - 20) * 4 / (REACTION_TEMPERATURE - 20), 0, 4);
-    }
+    public double kelvin() { return temperature() + 273.15; }
+    public static double reactionKelvin() { return REACTION_TEMPERATURE + 273.15; }
     public double progress() { return inventory == null ? 0 : inventory.progress / 10d; }
     public double duration() { return inventory == null ? 0 : inventory.duration / 10d; }
     public String status() { return status; }
@@ -518,7 +516,7 @@ public final class GasifierBlockEntity extends SmartBlockEntity implements IHave
             if (mismatch != null) lines.add(message("check", mismatch.getX(), mismatch.getY(), mismatch.getZ()));
             return true;
         }
-        lines.add(message("heat", Grade.Heat.of(temperature() + 273.15).label()));
+        lines.add(message("heat", FluidState.temperatureText(kelvin())));
         lines.add(message("stock", fluid(GAS).getAmount(), fluid(STEAM).getAmount()));
         return true;
     }

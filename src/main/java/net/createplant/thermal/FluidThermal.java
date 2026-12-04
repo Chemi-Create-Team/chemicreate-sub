@@ -84,7 +84,7 @@ public final class FluidThermal {
         if (PROPERTIES.containsKey(fluid)) throw new IllegalStateException("Register thermal properties before first use");
         PROPERTIES.put(fluid,java.util.Objects.requireNonNull(properties));
     }
-    public static boolean tracked(FluidStack stack) { return stack.has(net.createplant.registry.CEThermal.TEMPERATURE.get()) || stack.has(net.createplant.registry.CEThermal.PRESSURE.get()); }
+    public static boolean tracked(FluidStack stack) { return stack.has(net.createplant.registry.CEThermal.KELVIN.get()) || stack.has(net.createplant.registry.CEThermal.PASCAL.get()); }
     public static boolean valid(FluidStack stack) { return true; }
     public static double kelvin(FluidStack stack) { return net.createplant.transport.FluidHazards.of(stack).kelvin(); }
     public static double heatCapacity(FluidStack stack) {
@@ -94,14 +94,14 @@ public final class FluidThermal {
     public static double energy(FluidStack stack){return heatCapacity(stack)*kelvin(stack); }
     public static FluidStack at(FluidStack source,double ignoredKelvin) { return source; }
     public static void processComponents(FluidStack source,FluidStack product) {
-        var temperature=net.createplant.registry.CEThermal.TEMPERATURE.get();
-        var pressure=net.createplant.registry.CEThermal.PRESSURE.get();
-        Integer intendedTemperature=product.get(temperature), intendedPressure=product.get(pressure);
+        var temperature=net.createplant.registry.CEThermal.KELVIN.get();
+        var pressure=net.createplant.registry.CEThermal.PASCAL.get();
+        Float intendedTemperature=product.get(temperature), intendedPressure=product.get(pressure);
         product.applyComponents(source.getComponentsPatch());
         product.remove(net.createplant.registry.CEThermal.HEAT_GRADE.get());
         product.remove(temperature);product.remove(pressure);
-        if(intendedTemperature!=null)FluidState.setTemperature(product,intendedTemperature);
-        if(intendedPressure!=null)FluidState.setPressure(product,intendedPressure);
+        if(intendedTemperature!=null)FluidState.setKelvin(product,intendedTemperature);
+        if(intendedPressure!=null)FluidState.setPascal(product,intendedPressure);
         product.remove(net.createplant.registry.CEThermal.EXPANDED_STEAM.get());
         product.remove(net.createplant.registry.CEThermal.CONDENSATE.get());
         product.remove(net.createplant.registry.CEThermal.CONCENTRATION.get());
@@ -116,17 +116,15 @@ public final class FluidThermal {
         first.remove(net.createplant.registry.CEThermal.SUSPENDED_IMPURITY.get());second.remove(net.createplant.registry.CEThermal.SUSPENDED_IMPURITY.get());
         first.remove(net.createplant.registry.CEThermal.CONDENSATE.get());second.remove(net.createplant.registry.CEThermal.CONDENSATE.get());
         first.remove(net.createplant.registry.CEThermal.CONCENTRATION.get());second.remove(net.createplant.registry.CEThermal.CONCENTRATION.get());
-        first.remove(net.createplant.registry.CEThermal.TEMPERATURE.get());second.remove(net.createplant.registry.CEThermal.TEMPERATURE.get());
-        first.remove(net.createplant.registry.CEThermal.PRESSURE.get());second.remove(net.createplant.registry.CEThermal.PRESSURE.get());
+        first.remove(net.createplant.registry.CEThermal.KELVIN.get());second.remove(net.createplant.registry.CEThermal.KELVIN.get());
+        first.remove(net.createplant.registry.CEThermal.PASCAL.get());second.remove(net.createplant.registry.CEThermal.PASCAL.get());
         return compatible(first,second);
     }
     public static FluidStack mix(FluidStack stored,FluidStack incoming,int accepted) {
         if (stored.isEmpty() || incoming.isEmpty() || accepted<=0 || accepted>incoming.getAmount() || !mixable(stored,incoming)) throw new IllegalArgumentException("Incompatible fluid mixture");
         var result=stored.copyWithAmount(Math.addExact(stored.getAmount(),accepted));
-        int temperature=FluidState.average(FluidState.temperature(stored),stored.getAmount(),FluidState.temperature(incoming),accepted);
-        int pressure=FluidState.average(FluidState.pressure(stored),stored.getAmount(),FluidState.pressure(incoming),accepted);
-        if(temperature!=FluidState.temperature(result) || result.has(net.createplant.registry.CEThermal.HEAT_GRADE.get()))FluidState.setTemperature(result,temperature);
-        if(pressure!=FluidState.pressure(result))FluidState.setPressure(result,pressure);
+        FluidState.setKelvin(result,FluidState.average(FluidState.kelvin(stored),stored.getAmount(),FluidState.kelvin(incoming),accepted));
+        FluidState.setPascal(result,FluidState.average(FluidState.pascal(stored),stored.getAmount(),FluidState.pascal(incoming),accepted));
         Concentration.set(result,Concentration.mixed(stored,stored.getAmount(),incoming,accepted));
         var condensate=net.createplant.registry.CEThermal.CONDENSATE.get();
         if (!stored.has(condensate) || !incoming.has(condensate)) result.remove(condensate);

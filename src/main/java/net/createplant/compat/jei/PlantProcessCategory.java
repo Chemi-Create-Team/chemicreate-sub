@@ -15,7 +15,7 @@ import mezz.jei.api.recipe.category.IRecipeCategory;
 import net.createplant.CreatePlant;
 import net.createplant.client.SynthesisGuide;
 import net.createplant.registry.CEReciprocating;
-import net.createplant.thermal.Grade;
+import net.createplant.thermal.FluidState;
 import net.createplant.transport.FluidHazards;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -135,12 +135,9 @@ public class PlantProcessCategory implements IRecipeCategory<PlantProcess> {
         graphics.hLine(0, WIDTH - 1, 65, 0xFF9A9A9A);
         scene.draw(graphics, 114, 70, 63, 62);
         metric(graphics, heat, 70, Component.translatable(CONDITION + "heat." + conditions.heat().name().toLowerCase(Locale.ROOT)));
-        Grade.Pressure inputGrade = Grade.Pressure.ATMOSPHERIC;
-        for (var stack : recipe.fluids()) {
-            var grade = FluidHazards.of(stack).pressure();
-            if (grade.compareTo(inputGrade) > 0) inputGrade = grade;
-        }
-        metric(graphics, pressure, 86, inputGrade.label());
+        double inputPressure = FluidState.ATMOSPHERIC_PA;
+        for (var stack : recipe.fluids()) inputPressure = Math.max(inputPressure, FluidState.pascal(stack));
+        metric(graphics, pressure, 86, FluidState.pressureText(inputPressure));
         metric(graphics, clock, 102, Component.translatable(CONDITION + "duration", conditions.ticks()));
         if (recipe.fluids().size() == 2 && recipe.fluids().stream().allMatch(stack -> FluidHazards.of(stack).gas())) {
             int a = recipe.fluids().get(0).getAmount(), b = recipe.fluids().get(1).getAmount();

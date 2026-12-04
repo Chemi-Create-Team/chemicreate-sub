@@ -24,7 +24,7 @@ public class AmmoniaSeparatorBlockEntity extends PlantFluidTankBlockEntity {
     private boolean syncNeeded, separating;
     private Direction front=Direction.NORTH;
     public AmmoniaSeparatorBlockEntity(BlockPos pos,BlockState state){super(pos,state);}
-    private ThermalFluidTank tank(){return new ThermalFluidTank(16000,f->changed()){@Override protected int storageRatio(){return Grade.Pressure.HIGH.storageRatio();}};}
+    private ThermalFluidTank tank(){return new ThermalFluidTank(16000,f->changed()){@Override protected int storageRatio(){return ThermalFluidTank.storageRatio(200e5);}};}
     @Override protected void addVesselBehaviour(List<com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour> behaviours){ }
     @Override public void updateBoilerState(){ }
     @Override public int getMaxWidth(){return 1;}
@@ -97,7 +97,7 @@ public class AmmoniaSeparatorBlockEntity extends PlantFluidTankBlockEntity {
         return taken;
     }
     /** An ordinary separator is rated for pressurised streams only; high-pressure ones such as the RBMK's go to the high-pressure separator. */
-    private static boolean ratedFor(FluidStack stream){return Grade.Pressure.of(FluidState.bar(FluidState.pressure(stream))).compareTo(Grade.Pressure.PRESSURISED)<=0;}
+    private static boolean ratedFor(FluidStack stream){return FluidState.pascal(stream)<=20e5;}
     private void setSeparating(boolean active){if(separating!=active){separating=active;syncNeeded=true;}}
     @Override public void removeController(boolean keepFluids){front=front();portEpoch++;super.removeController(keepFluids);}
     public void vent(){
@@ -118,7 +118,7 @@ public class AmmoniaSeparatorBlockEntity extends PlantFluidTankBlockEntity {
         public boolean isFluidValid(int slot,FluidStack stack){
             if(!live() || mode!=Mode.INLET || slot<0 || slot>2 || stack.isEmpty())return false;
             if(slot==0 && TwoPhase.is(stack))return root.separateStream(stack,IFluidHandler.FluidAction.SIMULATE)>0;
-            if(slot!=0)return !root.chemicalContents() && (slot==1 ? net.createplant.thermal.FluidState.liquidWater(stack) : SteamGrades.of(stack)!=null);
+            if(slot!=0)return !root.chemicalContents() && (slot==1 ? net.createplant.thermal.FluidState.liquidWater(stack) : Steam.is(stack));
             var recipe=recipe(stack);return recipe!=null && root.water.isEmpty() && root.steam.isEmpty() && (root.liquid.isEmpty() || FluidThermal.compatible(root.liquid.getFluid(),root.product(recipe,0,1,stack))) && (root.recycle.isEmpty() || FluidThermal.compatible(root.recycle.getFluid(),root.product(recipe,1,1,stack)));
         }
         public int fill(FluidStack stack,FluidAction action){if(TwoPhase.is(stack))return live() && mode==Mode.INLET ? root.separateStream(stack,action) : 0;for(int slot=0;slot<getTanks();slot++)if(isFluidValid(slot,stack))return input(slot).fill(stack,action);return 0;}

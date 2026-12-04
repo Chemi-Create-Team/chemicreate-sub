@@ -127,7 +127,7 @@ public class WorldLiquidGameTests {
             "A plain bucket cannot recover a corrosive source, including a dispenser");
         ItemStack recovered = block.pickupAlloy(h.getLevel(), pos, h.getLevel().getBlockState(pos));
         FluidStack pickedAcid = FluidUtil.getFluidContained(recovered).orElseThrow();
-        h.assertTrue(FluidState.temperature(pickedAcid)==8,
+        h.assertTrue(Math.abs(FluidState.kelvin(pickedAcid)-FluidState.nominalKelvin(pickedAcid.getFluid()))<.5,
             "An alloy bucket assigns the nominal fluid temperature to a world source");
         FluidStack oil = FluidThermal.at(new FluidStack(CEPetroFluids.NAPHTHA.get(), 1000), 321.15);
         ItemStack oilBucket = CEWorldFluids.bucket(oil);
@@ -135,7 +135,7 @@ public class WorldLiquidGameTests {
         block = (WorldLiquidBlock) h.getLevel().getBlockState(pos).getBlock();
         recovered = block.pickupBlock(null, h.getLevel(), pos, h.getLevel().getBlockState(pos));
         FluidStack pickedOil = FluidUtil.getFluidContained(recovered).orElseThrow();
-        h.assertTrue(FluidState.temperature(pickedOil)==8,
+        h.assertTrue(Math.abs(FluidState.kelvin(pickedOil)-FluidState.nominalKelvin(pickedOil.getFluid()))<.5,
             "Placed oil is recovered at its default temperature");
         h.succeed();
     }
@@ -196,7 +196,7 @@ public class WorldLiquidGameTests {
         activate(h, acidPos);
         FluidStack picked = FluidUtil.getFluidContained(alloy.getItem(0)).orElseThrow();
         h.assertTrue(picked.is(CEChlorAlkali.CAUSTIC_SODA.get())
-            && FluidState.temperature(picked)==8,
+            && Math.abs(FluidState.kelvin(picked)-FluidState.nominalKelvin(picked.getFluid()))<.5,
             "The alloy dispenser recovers an acid source at the nominal fluid temperature");
 
         BlockPos pourPos = waterPos.south(8);
@@ -208,7 +208,7 @@ public class WorldLiquidGameTests {
         activate(h, pourPos);
         FluidStack recovered = FluidUtil.getFluidContained(poured.getItem(0)).orElseThrow();
         h.assertTrue(h.getLevel().getFluidState(pourPos.east()).isEmpty()
-            && FluidState.temperature(recovered)==8,
+            && Math.abs(FluidState.kelvin(recovered)-FluidState.nominalKelvin(recovered.getFluid()))<.5,
             "Dispensing and recovering default-state liquid consumes the world source");
 
         BlockPos wrongPos = waterPos.south(12);

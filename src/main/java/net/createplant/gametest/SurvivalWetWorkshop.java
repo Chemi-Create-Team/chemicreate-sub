@@ -189,7 +189,7 @@ final class SurvivalWetWorkshop {
         int fresh = 0;
         for (int i = 0; i < vessel.displayedFluidSlots(); i++) {
             var stack = vessel.displayedLiquid(i);
-            if (stack.is(slurry) && net.createplant.transport.FluidHazards.of(stack).heat() == net.createplant.thermal.Grade.Heat.AMBIENT)
+            if (stack.is(slurry) && Math.abs(net.createplant.transport.FluidHazards.of(stack).kelvin() - net.createplant.thermal.FluidState.AMBIENT_K) < 30)
                 fresh += stack.getAmount();
         }
         return fresh;

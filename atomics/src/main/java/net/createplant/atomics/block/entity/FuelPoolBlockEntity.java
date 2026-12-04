@@ -206,13 +206,13 @@ public class FuelPoolBlockEntity extends SmartBlockEntity implements IHaveGoggle
             volumeTemperature += pool.water.kelvin() * fluid.getAmount();
             total = total.isEmpty() ? fluid.copy() : FluidThermal.mix(total, fluid, fluid.getAmount());
         }
-        double kelvin = total.isEmpty() ? FluidState.kelvin(FluidState.AMBIENT) : volumeTemperature / total.getAmount();
-        if (!total.isEmpty()) FluidState.setTemperature(total, FluidState.levelFor(total, kelvin, FluidState.pressure(total), false));
+        double kelvin = total.isEmpty() ? FluidState.AMBIENT_K : volumeTemperature / total.getAmount();
+        if (!total.isEmpty()) FluidState.setKelvin(total, FluidState.kelvinInPhase(total, kelvin, FluidState.pascal(total), false));
         return new PoolWater(total, kelvin);
     }
 
     private void storeWater(FluidStack fluid, double kelvin) {
-        if (!fluid.isEmpty()) FluidState.setTemperature(fluid, FluidState.levelFor(fluid, kelvin, FluidState.pressure(fluid), false));
+        if (!fluid.isEmpty()) FluidState.setKelvin(fluid, FluidState.kelvinInPhase(fluid, kelvin, FluidState.pascal(fluid), false));
         water.setFluid(fluid);
         water.heat().set(fluid, kelvin, 0);
         if (fluid.isEmpty()) boilingJoules = 0;

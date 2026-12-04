@@ -21,7 +21,7 @@ public final class TankHeating {
     public static final int INTERVAL=10;
     /** Burner power in watts: a lit burner and a superheated one. */
     public static final double LIT_WATTS=1e6, SUPERHEATED_WATTS=2e6;
-    /** What a pass did: nothing, only moved the real temperature, or changed the stack (level, phase or amount). */
+    /** What a pass did: nothing, only moved the real temperature, or changed the stack (temperature, phase or amount). */
     public static final int NOTHING=0, KELVIN=1, CHANGED=2;
     private final List<HeatContent> own=new ArrayList<>();
     /** Steam made by boiling a solution down, waiting for the vessel to take it; and how much room it has for it. */
@@ -85,7 +85,7 @@ public final class TankHeating {
             var fluid=fluids.get(i);
             if(fluid.isEmpty() || !FluidState.liquidWater(fluid) || TwoPhase.is(fluid))continue;
             var heat=i<external.size() && external.get(i)!=null ? external.get(i) : i<own.size() ? own.get(i) : null;
-            double ceiling=FluidState.boilingKelvin(fluid,FluidState.pressure(fluid));
+            double ceiling=FluidState.boilingKelvin(fluid,FluidState.pascal(fluid));
             if(heat!=null && Double.isFinite(ceiling) && heat.kelvin(fluid)+nextJoules/total>=ceiling)return true;
         }
         return false;
@@ -112,9 +112,9 @@ public final class TankHeating {
             var heat=i<external.size() && external.get(i)!=null ? external.get(i) : i<own.size() ? own.get(i) : null;
             double c=HeatContent.capacity(fluid);
             capacity+=c;
-            energy+=c*(heat==null ? FluidState.kelvin(FluidState.temperature(fluid)) : heat.kelvin(fluid));
+            energy+=c*(heat==null ? FluidState.kelvin(fluid) : heat.kelvin(fluid));
         }
-        return capacity<=0 ? FluidState.kelvin(FluidState.AMBIENT) : energy/capacity;
+        return capacity<=0 ? FluidState.AMBIENT_K : energy/capacity;
     }
 
     private int give(List<FluidStack> fluids,double joules,ToIntFunction<FluidStack> capacity,List<HeatContent> external) {
@@ -130,15 +130,15 @@ public final class TankHeating {
             // A solution alone can only boil its water off: it warms to the boiling point and the rest of the heat takes water away.
             boolean water=boilWater && FluidState.liquidWater(fluid) && !TwoPhase.is(fluid);
             boolean solution=water || boilSolutions && Concentration.applies(fluid);
-            double ceiling=solution ? FluidState.boilingKelvin(fluid,FluidState.pressure(fluid)) : FluidState.kelvin(FluidState.MAX);
-            var outcome=heat.add(fluid,joules*HeatContent.capacity(fluid)/total,0,Double.isFinite(ceiling) ? ceiling : FluidState.kelvin(FluidState.MAX),capacity);
+            double ceiling=solution ? FluidState.boilingKelvin(fluid,FluidState.pascal(fluid)) : FluidState.MAX_K;
+            var outcome=heat.add(fluid,joules*HeatContent.capacity(fluid)/total,0,Double.isFinite(ceiling) ? ceiling : FluidState.MAX_K,capacity);
             var next=outcome.stack();
-            if(next.getAmount()!=fluid.getAmount() || FluidState.temperature(next)!=FluidState.temperature(fluid) || FluidState.gas(next)!=FluidState.gas(fluid)) {
+            if(next.getAmount()!=fluid.getAmount() || Math.abs(FluidState.kelvin(next)-FluidState.kelvin(fluid))>1e-6 || FluidState.pascal(next)!=FluidState.pascal(fluid) || FluidState.gas(next)!=FluidState.gas(fluid)) {
                 fluid.setAmount(next.getAmount());
                 fluid.applyComponents(next.getComponentsPatch());
-                // A level back at the substance's own state is stored by removing the data, which a patch does not carry.
-                FluidState.setTemperature(fluid,FluidState.temperature(next));
-                FluidState.setPressure(fluid,FluidState.pressure(next));
+                // A state back at the substance's own is stored by removing the data, which a patch does not carry.
+                FluidState.setKelvin(fluid,FluidState.kelvin(next));
+                FluidState.setPascal(fluid,FluidState.pascal(next));
                 heat.set(fluid,heat.kelvin(next),heat.quality(next));
                 result=CHANGED;
             } else if(result==NOTHING && (heat.kelvin(fluid)!=before || heat.quality(fluid)!=beforeQuality))result=KELVIN;

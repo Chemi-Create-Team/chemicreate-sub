@@ -282,7 +282,7 @@ final class SurvivalSulfurWorkshop {
         for (int slot = 0; slot < controller.displayedFluidSlots(); slot++) {
             FluidStack gas = controller.displayedGas(slot);
             if (!gas.isEmpty()) contents.add(Map.of("slot", slot, "id", BuiltInRegistries.FLUID.getKey(gas.getFluid()).getPath(),
-                "mb", gas.getAmount(), "heat", FluidHazards.of(gas).heat().name()));
+                "mb", gas.getAmount(), "kelvin", FluidHazards.of(gas).kelvin()));
         }
         return contents;
     }

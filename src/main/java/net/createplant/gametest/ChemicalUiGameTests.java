@@ -17,7 +17,6 @@ import net.createplant.registry.CEPortableTools;
 import net.createplant.registry.CEProcessFluids;
 import net.createplant.registry.CESharedChemicals;
 import net.createplant.registry.CETransport;
-import net.createplant.thermal.Grade;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -58,8 +57,8 @@ public final class ChemicalUiGameTests {
         var acid = new FluidStack(CESharedChemicals.SULFURIC_ACID.get(), 1);
         var info = FluidChemicalRegistry.of(acid);
         h.assertTrue(info.formula().equals("H₂SO₄") && info.hazards().contains(ChemicalHazard.CORROSIVE), "Formula and in-game hazard are separate registered data");
-        var bar = ChemicalReadout.heat(Grade.Heat.COLD, Grade.Heat.HOT, Grade.Heat.VERY_HOT).getString();
-        h.assertTrue(bar.contains("□ ◆ □ ■ ■") && bar.contains("-123"), "Current stage markers remain distinct from the valid range, and the current grade is named with its range");
+        var bar = ChemicalReadout.heat(150, 773.15, 3000).getString();
+        h.assertTrue(bar.contains("-123") && bar.contains("500") && bar.contains("2727") && bar.contains("…"), "The current temperature stays distinct from the valid range, and both are shown in degrees Celsius");
         h.succeed();
     }
 

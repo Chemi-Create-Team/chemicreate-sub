@@ -152,7 +152,7 @@ public final class PlantPonderScenes {
 
     private static FluidStack hotTowerFeed() {
         var oil = new FluidStack(CEPetroFluids.LUBRICATING_OIL.get(), 4000);
-        return FluidState.with(oil, 12, FluidState.NORMAL_PRESSURE);
+        return FluidState.with(oil, 573.15, FluidState.ATMOSPHERIC_PA);
     }
 
     private static void fillCoolingSupplies(CreateSceneBuilder scene, BlockPos feed, BlockPos water) {
@@ -166,8 +166,8 @@ public final class PlantPonderScenes {
         scene.world().modifyBlockEntity(output, FluidTankBlockEntity.class, tank -> {
             var oil = hotTowerFeed();
             for (int i = 0; i < passes; i++) {
-                var cooling = RadiatorBlockEntity.cooling(oil, FluidState.kelvin(FluidState.temperature(oil)));
-                FluidState.setTemperature(oil, cooling.level());
+                var cooling = RadiatorBlockEntity.cooling(oil, FluidState.kelvin(oil));
+                FluidState.setKelvin(oil, cooling.kelvin());
             }
             tank.getTankInventory().setFluid(oil);
         });

@@ -79,6 +79,6 @@ public final class FluidMaterials {
     }
     public static boolean known(Fluid fluid){var data=FluidProperties.of(fluid);if(data!=null && data.material().isPresent())return true;return TABLE.containsKey(key(fluid));}
     public static double boilingOrder(FluidStack stack){var data=FluidProperties.of(stack.getFluid());if(data!=null && data.material().isPresent())return data.material().get().boilingKelvin();return TABLE.getOrDefault(key(stack.getFluid()),new double[]{.028014,373.15})[1];}
-    public static double referenceDensity(Fluid fluid,double kelvin){return FluidHazards.nominal(fluid).bar()*1e5*molarMass(fluid)/(R*kelvin)/1000;}
+    public static double referenceDensity(Fluid fluid,double kelvin){return FluidHazards.nominal(fluid).pascal()*molarMass(fluid)/(R*kelvin)/1000;}
     public static double mass(FluidStack stack){return stack.isEmpty() ? 0 : stack.getAmount()/1000d*FluidThermal.properties(stack).kilogramsPerLitre();}
 }

@@ -15,8 +15,8 @@ import net.createplant.registry.CEReactor;
 import net.createplant.registry.CERecipeTypes;
 import net.createplant.registry.CETransport;
 import net.createplant.thermal.FluidMaterials;
+import net.createplant.thermal.FluidState;
 import net.createplant.thermal.FluidThermal;
-import net.createplant.thermal.Grade;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -152,10 +152,10 @@ public class ReactionTowerBlockEntity extends PlantFluidTankBlockEntity implemen
     public BlockPos ladderBase() { return worldPosition.relative(front.getOpposite()).relative(ladderSide()); }
     public ItemStack catalystStack() { return catalyst; }
     public String status() { return status; }
-    public Grade.Heat heaterGrade() {
+    public double heaterKelvin() {
         var level = heat();
-        return level.isAtLeast(BlazeBurnerBlock.HeatLevel.SEETHING) ? Grade.Heat.VERY_HOT
-            : level.isAtLeast(BlazeBurnerBlock.HeatLevel.KINDLED) ? Grade.Heat.HOT : Grade.Heat.AMBIENT;
+        return level.isAtLeast(BlazeBurnerBlock.HeatLevel.SEETHING) ? 1073.15
+            : level.isAtLeast(BlazeBurnerBlock.HeatLevel.KINDLED) ? 573.15 : FluidState.AMBIENT_K;
     }
     public FluidStack contents(int bank) { return tanks[bank].copy(); }
     public int contentsCapacity(int bank) { return capacity(tanks[bank]); }

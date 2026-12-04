@@ -3,7 +3,7 @@ package net.createplant.item;
 import java.util.List;
 import net.createplant.registry.CEPortableTools;
 import net.createplant.safety.LoadedRay;
-import net.createplant.thermal.SteamGrades;
+import net.createplant.thermal.Steam;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -34,7 +34,7 @@ public final class SteamGunItem extends PortableFluidToolItem {
     public SteamGunItem(Properties properties) { super(properties); }
 
     @Override public int capacity() { return CAPACITY; }
-    @Override public boolean accepts(FluidStack fluid) { return SteamGrades.of(fluid) != null; }
+    @Override public boolean accepts(FluidStack fluid) { return Steam.is(fluid); }
     @Override public int getBarColor(ItemStack stack) { return 0xB8DAE1; }
 
     public static boolean aiming(LivingEntity entity) {

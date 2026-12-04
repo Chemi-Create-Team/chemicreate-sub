@@ -45,7 +45,7 @@ public final class StatefulBuckets {
 
     public static boolean defaultState(FluidStack stack) {
         FluidStack nominal=new FluidStack(stack.getFluid(),1);
-        return FluidState.temperature(stack)==FluidState.temperature(nominal) && FluidState.pressure(stack)==FluidState.pressure(nominal);
+        return Math.abs(FluidState.kelvin(stack)-FluidState.kelvin(nominal))<.5 && Math.abs(FluidState.pascal(stack)/FluidState.pascal(nominal)-1)<.001;
     }
 
     public static ItemStack write(FluidStack fluid,ItemStack item) {

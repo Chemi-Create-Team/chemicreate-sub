@@ -35,7 +35,7 @@ public final class CorrosiveContact {
             || (living.tickCount + living.getId()) % 20 != 0) return;
         boolean acid = harmful(state);
         var type = FluidHazards.of(new FluidStack(state.getType(), 1));
-        boolean hot = type.heat() == net.createplant.thermal.Grade.Heat.VERY_HOT && !type.gas();
+        boolean hot = type.kelvin() > 773.15 && !type.gas();
         boolean lead = LeadPoisoning.lead(new FluidStack(state.getType(), 1));
         if (!acid && !hot && !lead) return;
         var box = living.getBoundingBox();

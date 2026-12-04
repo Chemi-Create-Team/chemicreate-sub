@@ -45,7 +45,7 @@ public class SeasonalPlantGameTests {
         var fluids = List.of(water);
         var heater = new TankHeating();
         for (int n = 0; n < 4; n++) heater.tick(fluids, TankHeating.LIT_WATTS);
-        h.assertTrue(FluidState.temperature(water) > 8 && !FluidState.gas(water), "A kilogram of water on one burner warms but has not boiled away after two seconds");
+        h.assertTrue(FluidState.kelvin(water) > FluidState.nominalKelvin(Fluids.WATER) + .01 && !FluidState.gas(water), "A kilogram of water on one burner warms but has not boiled away after two seconds");
         var saved = new net.minecraft.nbt.CompoundTag();
         heater.write(saved, h.getLevel().registryAccess());
         var restored = new TankHeating();

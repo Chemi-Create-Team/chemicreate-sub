@@ -122,12 +122,12 @@ public final class CreativeTabsClientCheck {
             throw new IllegalStateException("A carried item must keep the native right-click action");
         menu.setCarried(ItemStack.EMPTY);
         waterSlot = slot;
-        configure(mc, Items.WATER_BUCKET, 12, 12);
+        configure(mc, Items.WATER_BUCKET, 573.15, 60e5);
     }
 
     private static void checkFluidPicker(Minecraft mc) {
         var menu = screen.getMenu();
-        take(mc, Items.WATER_BUCKET, 12, 12, true);
+        take(mc, Items.WATER_BUCKET, 573.15, 60e5, true);
         if (!waterSlot.getItem().is(Items.WATER_BUCKET)) throw new IllegalStateException("The picker lost the catalogue scroll position");
         var hotbar = menu.slots.subList(45, 54).stream().filter(slot -> !slot.hasItem()).findFirst().orElseThrow();
         double hotbarX = screen.getGuiLeft() + hotbar.x + 7, hotbarY = screen.getGuiTop() + hotbar.y + 7;
@@ -135,7 +135,7 @@ public final class CreativeTabsClientCheck {
         screen.mouseReleased(hotbarX, hotbarY, 0);
         if (!hotbar.getItem().is(Items.WATER_BUCKET) || !menu.getCarried().isEmpty())
             throw new IllegalStateException("The selected bucket did not reach the hotbar: slot=" + hotbar.getItem() + ", cursor=" + menu.getCarried());
-        assertState(hotbar.getItem(), 12, 12, true);
+        assertState(hotbar.getItem(), 573.15, 60e5, true);
 
         select(CreativeModeTabs.searchTab());
         var nitrogen = CEItems.NITROGEN_GAS_BUCKET.get();
@@ -143,13 +143,13 @@ public final class CreativeTabsClientCheck {
         if (menu.items.stream().filter(stack -> stack.is(nitrogen)).count() != 1)
             throw new IllegalStateException("Search listed more than one nitrogen state or no nitrogen bucket");
         var searchResults = new ArrayList<>(menu.items);
-        configure(mc, nitrogen, 1, 4);
-        take(mc, nitrogen, 1, 4, false);
+        configure(mc, nitrogen, 60, 1e5);
+        take(mc, nitrogen, 60, 1e5, false);
         if (!searchResults.equals(menu.items)) throw new IllegalStateException("The picker lost the creative search query");
         menu.setCarried(ItemStack.EMPTY);
     }
 
-    private static void configure(Minecraft mc, Item bucket, int temperature, int pressure) {
+    private static void configure(Minecraft mc, Item bucket, double kelvin, double pascal) {
         var menu = screen.getMenu();
         var slot = menu.slots.subList(0, 45).stream().filter(s -> s.getItem().is(bucket)).findFirst().orElseThrow();
         double x = screen.getGuiLeft() + slot.x + 7, y = screen.getGuiTop() + slot.y + 7;
@@ -158,31 +158,32 @@ public final class CreativeTabsClientCheck {
         if (!(mc.screen instanceof FluidStatePickerScreen picker))
             throw new IllegalStateException("Right-clicking " + bucket + " did not open the picker");
         var sliders = picker.children().stream().filter(AbstractSliderButton.class::isInstance).map(AbstractSliderButton.class::cast).toList();
-        slide(picker, sliders.get(0), temperature - 1);
+        slide(picker, sliders.get(0), FluidStatePickerScreen.valueOfKelvin(kelvin));
         picker.keyPressed(GLFW.GLFW_KEY_RIGHT, 0, 0);
-        slide(picker, sliders.get(1), pressure);
+        picker.keyPressed(GLFW.GLFW_KEY_LEFT, 0, 0);
+        slide(picker, sliders.get(1), FluidStatePickerScreen.valueOfPascal(pascal));
     }
 
-    private static void take(Minecraft mc, Item bucket, int temperature, int pressure, boolean gas) {
+    private static void take(Minecraft mc, Item bucket, double kelvin, double pascal, boolean gas) {
         var picker = (FluidStatePickerScreen) mc.screen;
         int x = picker.width / 2 - 40, y = picker.height / 2 + 45;
         picker.mouseClicked(x, y, 0);
         mc.screen.mouseReleased(x, y, 0);
         var chosen = screen.getMenu().getCarried();
         if (mc.screen != screen || !chosen.is(bucket)) throw new IllegalStateException("The picker did not return the bucket to the creative cursor");
-        assertState(chosen, temperature, pressure, gas);
+        assertState(chosen, kelvin, pascal, gas);
     }
 
-    private static void slide(FluidStatePickerScreen picker, AbstractSliderButton slider, int level) {
-        double x = slider.getX() + 4 + (slider.getWidth() - 8) * (level / (double) FluidState.MAX);
+    private static void slide(FluidStatePickerScreen picker, AbstractSliderButton slider, double value) {
+        double x = slider.getX() + 4 + (slider.getWidth() - 8) * value;
         double y = slider.getY() + 10;
         picker.mouseClicked(x, y, 0);
         picker.mouseReleased(x, y, 0);
     }
 
-    private static void assertState(ItemStack stack, int temperature, int pressure, boolean gas) {
+    private static void assertState(ItemStack stack, double kelvin, double pascal, boolean gas) {
         var contents = StatefulBuckets.contents(stack, ((BucketItem) stack.getItem()).content);
-        if (FluidState.temperature(contents) != temperature || FluidState.pressure(contents) != pressure || FluidState.gas(contents) != gas)
+        if (Math.abs(FluidState.kelvin(contents) - kelvin) > 8 || Math.abs(Math.log(FluidState.pascal(contents) / pascal)) > .1 || FluidState.gas(contents) != gas)
             throw new IllegalStateException("Unexpected picked fluid state: " + contents);
     }
 

@@ -789,7 +789,7 @@ public class ReactorMachineBlockEntity extends KineticBlockEntity {
     private boolean putFluid(FluidStack[] fluids,FluidStack product) {
         if (!Double.isNaN(productKelvin)) {
             product=product.copy();
-            FluidState.setTemperature(product,FluidState.levelFor(product,productKelvin,FluidState.pressure(product),FluidState.gas(product)));
+            FluidState.setKelvin(product,productKelvin);
         }
         int empty=-1,tank=-1;
         boolean gas=FluidState.gas(product);

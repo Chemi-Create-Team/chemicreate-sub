@@ -1,104 +1,87 @@
 package net.createplant.thermal;
 
+import java.util.Locale;
 import net.createplant.CreatePlant;
+import net.createplant.api.fluid.ThermodynamicConstants;
 import net.createplant.registry.CEThermal;
 import net.createplant.transport.FluidHazards;
 import net.createplant.mixture.MixtureHelper;
 import net.minecraft.network.chat.Component;
 import net.neoforged.neoforge.fluids.FluidStack;
 
-/** Discrete transport state. Fluid identity and recipes never depend on a continuous simulation. */
+/** Continuous transport state in SI: kelvin and pascal on the stack. Unit conversion for players happens only in the texts below. */
 public final class FluidState {
-    public static final int MAX = 16, AMBIENT = 8, NORMAL_PRESSURE = 4;
-    private static final double[] KELVIN = scale(new double[]{4, 223.15, 298.15, 573.15, 1073.15}, false);
-    private static final double[] BAR = scale(new double[]{.1, 1, 8, 60, 300}, true);
+    public static final double AMBIENT_K=ThermodynamicConstants.STANDARD_TEMPERATURE_K, ATMOSPHERIC_PA=ThermodynamicConstants.STANDARD_PRESSURE_PA;
+    /** The range the simulation keeps a fluid in. */
+    public static final double MIN_K=4, MAX_K=3000, MIN_PA=1000, MAX_PA=1e9;
     private static final String TEXT = "fluid_state." + CreatePlant.MOD_ID + ".";
 
     private FluidState() { }
 
-    private static double[] scale(double[] anchors, boolean logarithmic) {
-        double[] levels = new double[MAX+1];
-        for(int band=0;band<anchors.length-1;band++) {
-            double first=anchors[band], next=anchors[band+1];
-            for(int step=0;step<4;step++) {
-                double fraction=step/4d;
-                levels[band*4+step]=logarithmic ? first*Math.pow(next/first,fraction) : first+(next-first)*fraction;
-            }
-        }
-        levels[MAX]=anchors[anchors.length-1];
-        return levels;
+    public static double clampKelvin(double kelvin) { return Double.isFinite(kelvin) ? Math.clamp(kelvin,MIN_K,MAX_K) : AMBIENT_K; }
+    public static double clampPascal(double pascal) { return Double.isFinite(pascal) ? Math.clamp(pascal,MIN_PA,MAX_PA) : ATMOSPHERIC_PA; }
+
+    public static double kelvin(FluidStack stack) {
+        if(stack.isEmpty())return AMBIENT_K;
+        Float kelvin=stack.get(CEThermal.KELVIN.get());
+        return kelvin==null ? nominalKelvin(stack.getFluid()) : kelvin;
     }
 
-    public static int clamp(int level) { return Math.clamp(level,0,MAX); }
-    public static double kelvin(int level) { return KELVIN[clamp(level)]; }
-    public static double bar(int level) { return BAR[clamp(level)]; }
-    public static int temperatureLevel(double kelvin) { return nearest(KELVIN,kelvin); }
-    /** The kelvin range a level stands for: halfway to its neighbours. */
-    public static double lowerBound(int level) { int l=clamp(level); return l==0 ? 0 : (KELVIN[l-1]+KELVIN[l])/2; }
-    public static double upperBound(int level) { int l=clamp(level); return l==MAX ? KELVIN[MAX]*2 : (KELVIN[l]+KELVIN[l+1])/2; }
-    public static int pressureLevel(double bar) { return nearest(BAR,bar); }
-
-    private static int nearest(double[] scale,double value) {
-        for(int i=0;i<MAX;i++)if(value<(scale[i]+scale[i+1])/2)return i;
-        return MAX;
+    public static double pascal(FluidStack stack) {
+        if(stack.isEmpty())return ATMOSPHERIC_PA;
+        Float pascal=stack.get(CEThermal.PASCAL.get());
+        return pascal==null ? nominalPascal(stack.getFluid()) : pascal;
     }
 
-    public static int temperature(FluidStack stack) {
-        if(stack.isEmpty())return AMBIENT;
-        Integer level=stack.get(CEThermal.TEMPERATURE.get());
-        if(level!=null)return clamp(level);
-        Integer legacy=stack.get(CEThermal.HEAT_GRADE.get());
-        return legacy==null ? temperatureLevel(FluidHazards.nominal(stack).kelvin()) : clamp(legacy*4);
-    }
+    public static double nominalKelvin(net.minecraft.world.level.material.Fluid fluid) { return clampKelvin(FluidHazards.nominal(fluid).kelvin()); }
+    public static double nominalPascal(net.minecraft.world.level.material.Fluid fluid) { return clampPascal(FluidHazards.nominal(fluid).pascal()); }
 
-    public static int pressure(FluidStack stack) {
-        if(stack.isEmpty())return NORMAL_PRESSURE;
-        Integer level=stack.get(CEThermal.PRESSURE.get());
-        return level==null ? pressureLevel(FluidHazards.nominal(stack).bar()) : clamp(level);
-    }
+    public static void setKelvin(FluidStack stack,double kelvin) { setKelvin(stack,stack.getFluid(),kelvin); }
+    public static void setPascal(FluidStack stack,double pascal) { setPascal(stack,stack.getFluid(),pascal); }
 
-    public static int nominalTemperature(net.minecraft.world.level.material.Fluid fluid) { return temperatureLevel(FluidHazards.nominal(fluid).kelvin()); }
-    public static int nominalPressure(net.minecraft.world.level.material.Fluid fluid) { return pressureLevel(FluidHazards.nominal(fluid).bar()); }
-
-    public static void setTemperature(FluidStack stack,int level) { setTemperature(stack,stack.getFluid(),level); }
-    public static void setPressure(FluidStack stack,int level) { setPressure(stack,stack.getFluid(),level); }
-
-    /** A pure fluid at its substance's own state carries no state data, so other mods and plain transport see it unchanged. */
-    static void setTemperature(FluidStack stack,net.minecraft.world.level.material.Fluid substance,int level) {
+    /**
+     * A pure fluid at its substance's own state carries no state data, so other mods and plain transport see it unchanged.
+     * Values are stored to 0.01 K and 1 Pa so repeated arithmetic does not split otherwise equal stacks.
+     */
+    static void setKelvin(FluidStack stack,net.minecraft.world.level.material.Fluid substance,double kelvin) {
         if(stack.isEmpty())return;
-        stack.remove(CEThermal.HEAT_GRADE.get());
-        if(!MixtureHelper.isMixture(stack) && clamp(level)==nominalTemperature(substance))stack.remove(CEThermal.TEMPERATURE.get());
-        else stack.set(CEThermal.TEMPERATURE.get(),clamp(level));
+        double value=Math.round(clampKelvin(kelvin)*100)/100d;
+        if(!MixtureHelper.isMixture(stack) && Math.abs(value-nominalKelvin(substance))<0.05)stack.remove(CEThermal.KELVIN.get());
+        else stack.set(CEThermal.KELVIN.get(),(float)value);
     }
 
-    static void setPressure(FluidStack stack,net.minecraft.world.level.material.Fluid substance,int level) {
+    static void setPascal(FluidStack stack,net.minecraft.world.level.material.Fluid substance,double pascal) {
         if(stack.isEmpty())return;
-        if(!MixtureHelper.isMixture(stack) && clamp(level)==nominalPressure(substance))stack.remove(CEThermal.PRESSURE.get());
-        else stack.set(CEThermal.PRESSURE.get(),clamp(level));
+        double value=Math.round(clampPascal(pascal)),nominal=nominalPascal(substance);
+        if(!MixtureHelper.isMixture(stack) && Math.abs(value-nominal)<nominal*1e-3)stack.remove(CEThermal.PASCAL.get());
+        else stack.set(CEThermal.PASCAL.get(),(float)value);
     }
 
-    public static FluidStack with(FluidStack stack,int temperature,int pressure) {
+    public static FluidStack with(FluidStack stack,double kelvin,double pascal) {
         if(stack.isEmpty())return FluidStack.EMPTY;
         var result=stack.copy();
-        setTemperature(result,temperature);
-        setPressure(result,pressure);
+        setKelvin(result,kelvin);
+        setPascal(result,pascal);
         return result;
     }
 
-    public static void migrateGrade(FluidStack stack) {
+    /** Rewrites the discrete state of an old save as kelvin and pascal. */
+    public static void migrateLegacy(FluidStack stack) {
         if(stack.isEmpty())return;
-        Integer legacy=stack.get(CEThermal.HEAT_GRADE.get());
-        if(legacy==null)return;
-        if(!stack.has(CEThermal.TEMPERATURE.get()))setTemperature(stack,legacy*4);
-        else stack.remove(CEThermal.HEAT_GRADE.get());
+        Integer grade=stack.get(CEThermal.HEAT_GRADE.get()),temperature=stack.get(CEThermal.LEGACY_TEMPERATURE.get()),pressure=stack.get(CEThermal.LEGACY_PRESSURE.get());
+        if(grade==null && temperature==null && pressure==null)return;
+        stack.remove(CEThermal.HEAT_GRADE.get());stack.remove(CEThermal.LEGACY_TEMPERATURE.get());stack.remove(CEThermal.LEGACY_PRESSURE.get());
+        if(!stack.has(CEThermal.KELVIN.get()) && (temperature!=null || grade!=null))setKelvin(stack,LegacyFluidLevels.kelvin(temperature!=null ? temperature : grade*4));
+        if(!stack.has(CEThermal.PASCAL.get()) && pressure!=null)setPascal(stack,LegacyFluidLevels.pascal(pressure));
     }
 
-    public static double boilingKelvin(FluidStack stack,int pressure) {
+    /** Clausius-Clapeyron from the normal boiling point. */
+    public static double boilingKelvin(FluidStack stack,double pascal) {
         double normal=FluidMaterials.boilingOrder(stack);
         var data=net.createplant.chemistry.FluidChemicalRegistry.base(stack.getFluid());
         double latent=data==null ? 0 : data.vaporizationHeat();
         if(!Double.isFinite(latent) || latent<=0)latent=88*normal;
-        double inverse=1/normal-FluidMaterials.R*Math.log(bar(pressure))/latent;
+        double inverse=1/normal-FluidMaterials.R*Math.log(clampPascal(pascal)/ATMOSPHERIC_PA)/latent;
         return inverse<=0 ? Double.POSITIVE_INFINITY : 1/inverse;
     }
 
@@ -114,36 +97,33 @@ public final class FluidState {
         return Double.isFinite(latent) && latent>0 ? latent : 88*FluidMaterials.boilingOrder(stack);
     }
 
-    /** The level nearest to a real temperature that is in the wanted phase. */
-    public static int levelFor(FluidStack stack,double kelvin,int pressure,boolean wantGas) {
-        int level=temperatureLevel(kelvin);
-        if(!phaseSensitive(stack))return level;
-        while(wantGas && level<MAX && !gas(stack,level,pressure))level++;
-        while(!wantGas && level>0 && gas(stack,level,pressure))level--;
-        return level;
+    /** The temperature, moved just past the boiling point when needed, at which the stack is in the wanted phase. */
+    public static double kelvinInPhase(FluidStack stack,double kelvin,double pascal,boolean wantGas) {
+        if(!phaseSensitive(stack) || gas(stack,kelvin,pascal)==wantGas)return clampKelvin(kelvin);
+        double boiling=boilingKelvin(stack,pascal);
+        return clampKelvin(wantGas ? boiling+0.5 : boiling-0.5);
     }
 
     public static boolean liquidWater(FluidStack stack) {
         return stack.is(net.minecraft.world.level.material.Fluids.WATER) && !gas(stack);
     }
 
-    public static boolean gas(FluidStack stack) { return gas(stack,temperature(stack),pressure(stack)); }
+    public static boolean gas(FluidStack stack) { return gas(stack,kelvin(stack),pascal(stack)); }
 
-    public static boolean gas(FluidStack stack,int temperature,int pressure) {
+    public static boolean gas(FluidStack stack,double kelvin,double pascal) {
         if(stack.isEmpty())return false;
         if(MixtureHelper.isMixture(stack))return MixtureHelper.gas(stack);
         if(!FluidMaterials.known(stack.getFluid()) && !FluidIdentity.controlled(stack.getFluid()))return FluidHazards.nominal(stack).gas() || stack.getFluidType().isLighterThanAir();
-        return kelvin(temperature)>boilingKelvin(stack,pressure);
+        return kelvin>boilingKelvin(stack,pascal);
     }
 
-    public static int average(int a,int amountA,int b,int amountB) {
+    public static double average(double a,int amountA,double b,int amountB) {
         long total=(long)amountA+amountB;
-        return total<=0 ? a : (int)(((long)a*amountA+(long)b*amountB+total/2)/total);
+        return total<=0 ? a : (a*amountA+b*amountB)/total;
     }
 
     public static Component describe(FluidStack stack) {
-        return Component.translatable(TEXT+"conditions",temperatureName(temperature(stack)),pressureName(pressure(stack)),
-            phaseName(stack));
+        return Component.translatable(TEXT+"conditions",temperatureText(kelvin(stack)),pressureText(pascal(stack)),phaseName(stack));
     }
 
     public static Component phaseName(FluidStack stack) {
@@ -151,17 +131,14 @@ public final class FluidState {
         return Component.translatable(TEXT+(gas(stack) ? "gas" : "liquid"));
     }
 
-    public static Component temperatureName(int value) {
-        return bandName(value, band -> Grade.Heat.values()[band].label());
+    /** Degrees Celsius, whole degrees. */
+    public static Component temperatureText(double kelvin) {
+        return Component.translatable(TEXT+"celsius",String.format(Locale.ROOT,"%.0f",kelvin-ThermodynamicConstants.CELSIUS_OFFSET_K));
     }
 
-    public static Component pressureName(int value) {
-        return bandName(value,band -> Grade.Pressure.values()[band].label());
-    }
-
-    private static Component bandName(int value,java.util.function.IntFunction<Component> anchor) {
-        int level=clamp(value), first=level/4, middle=level%4;
-        if(middle==0)return anchor.apply(first);
-        return Component.translatable(TEXT+"between."+middle,anchor.apply(first),anchor.apply(first+1));
+    /** Bar, with three significant digits below 100 bar. */
+    public static Component pressureText(double pascal) {
+        double bar=pascal/1e5;
+        return Component.translatable(TEXT+"bar",String.format(Locale.ROOT,bar>=100 ? "%.0f" : bar>=10 ? "%.1f" : bar>=1 ? "%.2f" : "%.3f",bar));
     }
 }

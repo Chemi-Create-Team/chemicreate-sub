@@ -21,8 +21,8 @@
         {
           "type": "create_refinery_n_reactors:fluid_state",
           "fluid": "create_refinery_n_reactors:ethyl_chloride",
-          "min_temperature": 9,
-          "max_temperature": 9
+          "min_temperature_k": 330.02,
+          "max_temperature_k": 401.27
         }
       ],
       "amount": 1000

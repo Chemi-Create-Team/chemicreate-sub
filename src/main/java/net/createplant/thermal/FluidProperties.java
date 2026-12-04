@@ -41,10 +41,10 @@ public record FluidProperties(Optional<Thermal> thermal, Optional<Material> mate
         }, c -> c.name().toLowerCase(java.util.Locale.ROOT));
         static final Codec<Hazard> CODEC = RecordCodecBuilder.create(i -> i.group(
             POSITIVE.fieldOf("kelvin").forGetter(h -> h.properties.kelvin()),
-            POSITIVE.fieldOf("bar").forGetter(h -> h.properties.bar()),
+            POSITIVE.fieldOf("bar").forGetter(h -> h.properties.pascal()/1e5),
             CORROSION.optionalFieldOf("corrosion", FluidHazards.Corrosion.NONE).forGetter(h -> h.properties.corrosion()),
             Codec.BOOL.optionalFieldOf("gas", false).forGetter(h -> h.properties.gas()))
-            .apply(i, (k, b, c, g) -> new Hazard(new FluidHazards.Properties(k, b, c, g))));
+            .apply(i, (k, b, c, g) -> new Hazard(new FluidHazards.Properties(k, b*1e5, c, g))));
     }
     public static final Codec<FluidProperties> CODEC = RecordCodecBuilder.create(i -> i.group(
         Thermal.CODEC.optionalFieldOf("thermal").forGetter(FluidProperties::thermal),

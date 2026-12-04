@@ -25,12 +25,12 @@ public final class FluidStateVisuals {
 
     public static int tint(FluidStack stack,int original) {
         if(stack.isEmpty())return original;
-        int temperature=FluidState.temperature(stack);
+        double kelvin=FluidState.kelvin(stack);
         boolean gas=FluidState.gas(stack);
         int rgb=original&0xFFFFFF;
         if(gas && stack.is(net.minecraft.world.level.material.Fluids.WATER))rgb=0xEEF4FF;
-        if(temperature>8)rgb=blend(rgb,0xFF5841,(temperature-8)*.095);
-        if(temperature<8)rgb=blend(rgb,0xF1F9FF,(8-temperature)*.105);
+        if(kelvin>FluidState.AMBIENT_K+5)rgb=blend(rgb,0xFF5841,.76*Math.sqrt(Math.min(1,(kelvin-FluidState.AMBIENT_K-5)/775)));
+        if(kelvin<FluidState.AMBIENT_K-5)rgb=blend(rgb,0xF1F9FF,.84*Math.sqrt(Math.min(1,(FluidState.AMBIENT_K-5-kelvin)/(FluidState.AMBIENT_K-5-FluidState.MIN_K))));
         return (gas ? 140 : original>>>24)<<24 | rgb;
     }
 
@@ -48,7 +48,7 @@ public final class FluidStateVisuals {
     }
 
     public static int luminosity(FluidStack stack,int original) {
-        return stack.isEmpty() ? original : Math.max(original,(FluidState.temperature(stack)-12)*2);
+        return stack.isEmpty() ? original : Math.max(original,(int)((FluidState.kelvin(stack)-573.15)/62.5));
     }
 
     public static boolean hasRenderingExtension(FluidStack stack) {

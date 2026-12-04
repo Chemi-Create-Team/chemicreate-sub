@@ -211,6 +211,6 @@ public record MachineSoundSource(BlockEntity owner, Kind kind, Vec3 position, Gr
             return constructor.state == SchematicannonBlockEntity.State.RUNNING ? Kind.CONSTRUCTOR : null;
         var flow = gasFlow(be);
         if (flow == null || flow.flowBand() == 0) return null;
-        return flow.pressureBand() >= net.createplant.thermal.Grade.Pressure.HIGH.ordinal() ? Kind.HIGH_PRESSURE_GAS : Kind.PRESSURISED_GAS;
+        return flow.highPressure() ? Kind.HIGH_PRESSURE_GAS : Kind.PRESSURISED_GAS;
     }
 }

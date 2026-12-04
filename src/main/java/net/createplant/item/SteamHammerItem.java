@@ -6,7 +6,7 @@ import java.util.Map;
 import net.createplant.CreatePlant;
 import net.createplant.registry.CEPortableTools;
 import net.createplant.safety.LoadedRay;
-import net.createplant.thermal.SteamGrades;
+import net.createplant.thermal.Steam;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -59,7 +59,7 @@ public final class SteamHammerItem extends PortableFluidToolItem {
     }
 
     @Override public int capacity() { return CAPACITY; }
-    @Override public boolean accepts(FluidStack fluid) { return SteamGrades.of(fluid) != null; }
+    @Override public boolean accepts(FluidStack fluid) { return Steam.is(fluid); }
     @Override public int getBarColor(ItemStack stack) { return 0xB8DAE1; }
     @Override public UseAnim getUseAnimation(ItemStack stack) { return UseAnim.BLOCK; }
     @Override public boolean canPerformAction(ItemStack stack, ItemAbility ability) { return ItemAbilities.DEFAULT_SHIELD_ACTIONS.contains(ability); }

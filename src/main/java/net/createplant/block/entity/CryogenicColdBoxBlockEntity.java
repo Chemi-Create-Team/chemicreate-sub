@@ -92,11 +92,8 @@ public class CryogenicColdBoxBlockEntity extends KineticBlockEntity implements I
         if(!net.createplant.thermal.FluidState.gas(input) ||
             !(input.is(CEIsotopeGases.HELIUM_GAS.get()) || input.is(net.createplant.registry.CEFluids.NITROGEN_GAS.get())
                 || input.is(net.createplant.registry.CEFluids.OXYGEN_GAS.get()))) return null;
-        int pressure=net.createplant.thermal.FluidState.pressure(input);
-        for(int level=net.createplant.thermal.FluidState.temperature(input)-1;level>=0;level--) {
-            if(!net.createplant.thermal.FluidState.gas(input,level,pressure))return net.createplant.thermal.PhaseChange.transfer(input,level,pressure);
-        }
-        return null;
+        double pressure=net.createplant.thermal.FluidState.pascal(input),boiling=net.createplant.thermal.FluidState.boilingKelvin(input,pressure);
+        return Double.isFinite(boiling) ? net.createplant.thermal.PhaseChange.transfer(input,net.createplant.thermal.FluidState.clampKelvin(boiling-0.5),pressure) : null;
     }
 
     private void runCycle() {
@@ -121,12 +118,12 @@ public class CryogenicColdBoxBlockEntity extends KineticBlockEntity implements I
         int taken=Math.max(1,Math.min(count,cooled));
         var sample=gas.getFluid().copyWithAmount(recipe.consumed()*taken);
         var liquidProduct=recipe.output(taken);
-        double boil=net.createplant.thermal.FluidState.boilingKelvin(sample,net.createplant.thermal.FluidState.pressure(sample));
+        double boil=net.createplant.thermal.FluidState.boilingKelvin(sample,net.createplant.thermal.FluidState.pascal(sample));
         double toBoil=Math.max(0,gas.kelvin()-boil)*net.createplant.thermal.HeatContent.capacity(sample);
-        double subcool=Math.max(0,boil-net.createplant.thermal.FluidState.kelvin(net.createplant.thermal.FluidState.temperature(liquidProduct)))*net.createplant.thermal.HeatContent.capacity(liquidProduct);
+        double subcool=Math.max(0,boil-net.createplant.thermal.FluidState.kelvin(liquidProduct))*net.createplant.thermal.HeatContent.capacity(liquidProduct);
         double heat=toBoil+net.createplant.thermal.HeatContent.latent(sample)+subcool+taken*workPerLiquid*4d;
         double outlet=Math.min(WATER_LIMIT_KELVIN,water.kelvin()+heat/Math.max(1e-9,net.createplant.thermal.HeatContent.capacity(discharge)));
-        discharge=net.createplant.thermal.FluidState.with(discharge,net.createplant.thermal.FluidState.levelFor(discharge,outlet,net.createplant.thermal.FluidState.pressure(discharge),false),net.createplant.thermal.FluidState.pressure(discharge));
+        discharge=net.createplant.thermal.FluidState.with(discharge,net.createplant.thermal.FluidState.kelvinInPhase(discharge,outlet,net.createplant.thermal.FluidState.pascal(discharge),false),net.createplant.thermal.FluidState.pascal(discharge));
         count=Math.min(count,warm.fill(discharge,SIMULATE)/coolantPerLiquid);
         if(count<=0){status=water.getFluidAmount()<coolantPerLiquid ? "water" : "output";return;}
         lastStressApplied=(float)(count*workPerLiquid*4/Math.abs(getSpeed()));

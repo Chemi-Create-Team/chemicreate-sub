@@ -7,10 +7,11 @@ import net.createplant.registry.CEProcessFluids;
 import net.minecraft.network.chat.Component;
 import net.neoforged.neoforge.fluids.FluidStack;
 
-/** One pressure-grade step, shared by compressors and reducing valves. Gas quantities are stored in atmospheric-equivalent mB. */
+/** One compression step, a factor of 8 in pressure, shared by compressors and reducing valves. Gas quantities are stored in atmospheric-equivalent mB. */
 public final class Compression {
     /** One compression step: 1 mB of the fluid at the lower state and at the state the compressor makes of it. */
     public record Step(FluidStack low, FluidStack high) { }
+    private static final double STEP=8;
     private static List<Step> steps;
     private Compression() { }
     /** Each low-pressure state with the state one compression step makes of it, in compressor order. */
@@ -28,7 +29,7 @@ public final class Compression {
     }
 
     public static int airVolumeRatio(FluidStack stack) {
-        return Grade.Pressure.of(FluidState.bar(FluidState.pressure(stack))).storageRatio();
+        return (int)Math.clamp(Math.round(FluidState.pascal(stack)/FluidState.ATMOSPHERIC_PA),1,64);
     }
 
     public static double airVolume(FluidStack stack) {
@@ -42,9 +43,8 @@ public final class Compression {
 
     public static PhaseChange.Transfer change(FluidStack input, boolean compress) {
         if(input.isEmpty() || !FluidState.gas(input))return null;
-        int current=FluidState.pressure(input);
-        int next=FluidState.clamp(current+(compress ? 4 : -4));
-        return current==next ? null : PhaseChange.transfer(input,FluidState.temperature(input),next);
+        double current=FluidState.pascal(input),next=FluidState.clampPascal(compress ? current*STEP : current/STEP);
+        return current==next ? null : PhaseChange.transfer(input,FluidState.kelvin(input),next);
     }
 
     public static FluidStack convert(FluidStack input,boolean compress) {

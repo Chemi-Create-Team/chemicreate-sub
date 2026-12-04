@@ -45,36 +45,47 @@ public class ThermalControlGameTests {
         return end==0 ? be.horizontalPort(be.members().get(top),Direction.UP)
             : be.horizontalPort(be.members().get(be.members().size()-cells+top),kind==ExchangerStructure.Kind.JACKET ? Direction.DOWN : Direction.UP);
     }
+    /** Outlet kelvins of a hot and a cold stream in counterflow: 0.9 of the difference times the smaller heat capacity moves, whichever stream that is. */
+    private static double[] counterflowOutlets(FluidStack hot,FluidStack cold) {
+        double hotCapacity=FluidThermal.heatCapacity(hot),coldCapacity=FluidThermal.heatCapacity(cold),hotK=FluidState.kelvin(hot),coldK=FluidState.kelvin(cold);
+        double moved=ThermalEquipment.COUNTERFLOW_EFFICIENCY*Math.min(hotCapacity,coldCapacity)*(hotK-coldK);
+        return new double[]{hotK-moved/hotCapacity,coldK+moved/coldCapacity};
+    }
     @GameTest(template="test_reactor")
     public static void automaticExchangeConvertsBothFiniteStreamsWithoutASetting(GameTestHelper h) {
         var be=build(h.getLevel(),h.absolutePos(new BlockPos(5,2,5)),Direction.NORTH,3);
-        be.thermal().tank(0).fill(new FluidStack(Fluids.WATER,1000),EXECUTE);be.thermal().tank(2).fill(FluidState.with(new FluidStack(CEPetroFluids.HEAVY_OIL.get(),300),11,4),EXECUTE);
+        var water=new FluidStack(Fluids.WATER,1000);var oil=FluidState.with(new FluidStack(CEPetroFluids.HEAVY_OIL.get(),300),504.4,1e5);
+        be.thermal().tank(0).fill(water,EXECUTE);be.thermal().tank(2).fill(oil,EXECUTE);
+        // Both inlets are the tank buffers, so the streams flow in parallel and leave at one capacity-weighted temperature.
+        double parallelKelvin=HeatContent.mix(FluidThermal.heatCapacity(water.copyWithAmount(300)),FluidState.kelvin(water),FluidThermal.heatCapacity(oil),FluidState.kelvin(oil));
         for(int i=0;i<5;i++)be.thermal().tick();
-        h.assertTrue(be.thermal().tank(0).getFluidAmount()==700 && FluidState.temperature(be.thermal().tank(1).getFluid())==9 && be.thermal().tank(1).getFluidAmount()==300 && be.thermal().tank(2).isEmpty() && be.thermal().tank(3).getFluidAmount()==300,"Both rows convert the same finite batch count");h.succeed();
+        h.assertTrue(be.thermal().tank(0).getFluidAmount()==700 && Math.abs(FluidState.kelvin(be.thermal().tank(1).getFluid())-parallelKelvin)<1.5 && be.thermal().tank(1).getFluidAmount()==300 && be.thermal().tank(2).isEmpty() && be.thermal().tank(3).getFluidAmount()==300,"Both rows convert the same finite batch count");h.succeed();
     }
     @GameTest(template="test_fractionation")
-    public static void parallelAndCounterflowLevelsAndRate(GameTestHelper h) {
-        for(int heat=0;heat<=16;heat++)for(int cold=0;cold<heat;cold++) {
+    public static void parallelAndCounterflowStatesAndRate(GameTestHelper h) {
+        double[] kelvins={4,223.15,298.15,366.9,435.65,573.15,823.15,1073.15};
+        for(int heat=0;heat<kelvins.length;heat++)for(int cold=0;cold<heat;cold++) {
             // Two liquid streams of the same substance: parallel flow ends at the mean, counterflow moves 0.9 of the difference.
-            var a=FluidState.with(new FluidStack(net.createplant.registry.CEMetals.ZIRCONIUM_SULFATE_SOLUTION.get(),1000),heat,4);var b=FluidState.with(new FluidStack(net.createplant.registry.CEMetals.ZIRCONIUM_SULFATE_SOLUTION.get(),1000),cold,4);
-            double kelvinHot=FluidState.kelvin(heat),kelvinCold=FluidState.kelvin(cold);
+            var a=FluidState.with(new FluidStack(net.createplant.registry.CEMetals.ZIRCONIUM_SULFATE_SOLUTION.get(),1000),kelvins[heat],1e5);var b=FluidState.with(new FluidStack(net.createplant.registry.CEMetals.ZIRCONIUM_SULFATE_SOLUTION.get(),1000),kelvins[cold],1e5);
+            double kelvinHot=kelvins[heat],kelvinCold=kelvins[cold];
             var parallel=ThermalEquipment.exchange(a,kelvinHot,b,kelvinCold,false);
             h.assertTrue(parallel.firstHot() && Math.abs(parallel.first().kelvin()-parallel.second().kelvin())<.01 && parallel.first().kelvin()<=kelvinHot && parallel.second().kelvin()>=kelvinCold,"Parallel flow ends both streams at one temperature without gaining heat");
             var counter=ThermalEquipment.exchange(a,kelvinHot,b,kelvinCold,true);
             h.assertTrue(Math.abs(counter.first().kelvin()-(kelvinHot-.9*(kelvinHot-kelvinCold)))<.01 && Math.abs(counter.second().kelvin()-(kelvinCold+.9*(kelvinHot-kelvinCold)))<.01,"Opposing inlets move 0.9 of the temperature difference");
         }
         var be=build(h.getLevel(),h.absolutePos(new BlockPos(3,2,2)),Direction.NORTH,2);
-        var hot=FluidState.with(new FluidStack(CEPetroFluids.HEAVY_OIL.get(),500),11,4);
-        var cold=FluidState.with(new FluidStack(Fluids.WATER,500),5,8);
+        var hot=FluidState.with(new FluidStack(CEPetroFluids.HEAVY_OIL.get(),500),504.4,1e5);
+        var cold=FluidState.with(new FluidStack(Fluids.WATER,500),241.9,8e5);
         tube(be,0).fill(hot,EXECUTE);
         shell(be,1).fill(cold,EXECUTE);
         for(int i=0;i<5;i++)be.tickProcess();
         var hotResult=tube(be,1).drain(500,EXECUTE);
         var coldResult=shell(be,0).drain(500,EXECUTE);
         // Counterflow moves 0.9 of the difference times the smaller capacity, the oil's: the oil falls to about -5 C, the water rises to about 71 C.
-        h.assertTrue(hotResult.getAmount()==200 && coldResult.getAmount()==200 && FluidState.temperature(hotResult)==6
-            && FluidState.temperature(coldResult)==9 && FluidState.pressure(coldResult)==8,"Actual opposing ports move equal batches with no rate bonus: "
-            +FluidState.temperature(hotResult)+"/"+FluidState.temperature(coldResult));
+        var expected=counterflowOutlets(hot,cold);
+        h.assertTrue(hotResult.getAmount()==200 && coldResult.getAmount()==200 && Math.abs(FluidState.kelvin(hotResult)-expected[0])<1.5
+            && Math.abs(FluidState.kelvin(coldResult)-expected[1])<1.5 && Math.abs(FluidState.pascal(coldResult)/8e5-1)<1e-3,"Actual opposing ports move equal batches with no rate bonus: "
+            +FluidState.kelvin(hotResult)+"/"+FluidState.kelvin(coldResult)+" K, expected "+expected[0]+"/"+expected[1]);
         h.succeed();
     }
 
@@ -84,7 +95,7 @@ public class ThermalControlGameTests {
         var gas=new FluidStack(CEChlorAlkali.CHLORINE.get(),1);
         int ratio=PhaseChange.ratio(gas), amount=2*ratio+17;
         tube(be,0).fill(gas.copyWithAmount(amount),EXECUTE);
-        shell(be,0).fill(FluidState.with(new FluidStack(Fluids.WATER,amount),0,4),EXECUTE);
+        shell(be,0).fill(FluidState.with(new FluidStack(Fluids.WATER,amount),FluidState.MIN_K,1e5),EXECUTE);
         for(int i=0;i<100;i++)be.tickProcess();
         double difference=Math.abs(be.thermal().tank(1).kelvin()-be.thermal().tank(3).kelvin());
         var liquid=tube(be,1).drain(amount,EXECUTE);
@@ -92,9 +103,9 @@ public class ThermalControlGameTests {
         h.assertTrue(liquid.getAmount()==2 && !FluidState.gas(liquid) && coolant.getAmount()==2*ratio
             && be.thermal().tank(0).getFluidAmount()==17 && be.thermal().tank(2).getFluidAmount()==17,
             "Pairwise phase conversion retains both remainders and consumes only complete batches: "+liquid+" / "+coolant);
-        h.assertTrue(FluidState.temperature(liquid)==0 && difference<.01,
-            "The large cold stream cools the two condensed units past boiling to the common outlet temperature: level="
-                +FluidState.temperature(liquid)+", delta="+difference);
+        h.assertTrue(FluidState.kelvin(liquid)<32 && difference<.01,
+            "The large cold stream cools the two condensed units past boiling to the common outlet temperature: kelvin="
+                +FluidState.kelvin(liquid)+", delta="+difference);
         h.succeed();
     }
 
@@ -121,8 +132,8 @@ public class ThermalControlGameTests {
         var saved=be.saveWithoutMetadata(h.getLevel().registryAccess());be.loadWithComponents(saved,h.getLevel().registryAccess());be.validateStructure();near=tube(be,0);far=tube(be,1);
         h.assertTrue(near.drain(100,EXECUTE).getAmount()==83,"Reload retains direction and remaining output");shell(be,1).drain(100,EXECUTE);
         h.assertTrue(near.fill(fluid,EXECUTE)==100,"An empty row can reverse");shell(be,0).fill(FluidForm.WARM_WATER.stack(100),EXECUTE);for(int i=0;i<5;i++)be.tickProcess();
-        var reversed=far.drain(100,EXECUTE);h.assertTrue(reversed.getAmount()==100 && FluidState.temperature(reversed)==8,
-            "Reversal keeps the same recipe and amount: "+reversed+" level="+FluidState.temperature(reversed)+" status="+be.status());h.succeed();
+        var reversed=far.drain(100,EXECUTE);h.assertTrue(reversed.getAmount()==100 && FluidState.kelvin(reversed)>=FluidState.AMBIENT_K-.5 && FluidState.kelvin(reversed)<332.5,
+            "Reversal keeps the same recipe and amount: "+reversed+" kelvin="+FluidState.kelvin(reversed)+" status="+be.status());h.succeed();
     }
     @GameTest(template="test_fractionation",timeoutTicks=600)
     public static void realPumpsOperateAllFourHorizontalExchangerPorts(GameTestHelper h) { rowPumpPlant(h,false,false,true); }
@@ -178,8 +189,8 @@ public class ThermalControlGameTests {
             var be=(ReactorMachineBlockEntity)level.getBlockEntity(base);
             var cold=((FluidTankBlockEntity)level.getBlockEntity(coldProduct)).getTankInventory().getFluid();var hot=((FluidTankBlockEntity)level.getBlockEntity(hotProduct)).getTankInventory().getFluid();
             h.assertTrue(cold.is(Fluids.WATER) && cold.getAmount()==1000 && hot.is(Fluids.WATER) && hot.getAmount()==1000
-                && FluidState.temperature(cold)>=8 && FluidState.temperature(hot)<=9,"Native pump networks use the four real ports without mixing: "
-                +cold.getAmount()+" at "+FluidState.temperature(cold)+" / "+hot.getAmount()+" at "+FluidState.temperature(hot)+" status="+be.status());
+                && FluidState.kelvin(cold)>=FluidState.AMBIENT_K-.5 && FluidState.kelvin(hot)<=FluidForm.WARM_WATER.kelvin()+.5,"Native pump networks use the four real ports without mixing: "
+                +cold.getAmount()+" at "+FluidState.kelvin(cold)+" / "+hot.getAmount()+" at "+FluidState.kelvin(hot)+" status="+be.status());
             h.succeed();
         });
     }

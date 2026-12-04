@@ -60,8 +60,8 @@ public final class PhaseChange {
         }
     }
 
-    public static Transfer transfer(FluidStack fluid,int temperature,int pressure) {
-        FluidStack result=FluidState.with(fluid,temperature,pressure);
+    public static Transfer transfer(FluidStack fluid,double kelvin,double pascal) {
+        FluidStack result=FluidState.with(fluid,kelvin,pascal);
         boolean before=FluidState.gas(fluid), after=FluidState.gas(result);
         int ratio=before==after ? 1 : ratio(fluid);
         if(before && !after && result.is(net.minecraft.world.level.material.Fluids.WATER)) {

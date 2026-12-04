@@ -11,7 +11,6 @@ import net.createplant.compat.display.MachineReadings;
 import net.createplant.block.GasifierBlock;
 import net.createplant.block.entity.GasifierBlockEntity;
 import net.createplant.registry.*;
-import net.createplant.thermal.Grade;
 import net.createplant.transport.FluidHazards;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -169,7 +168,7 @@ public final class GasifierGameTests {
         var gas = fluid(h, OUTLET, Direction.UP).drain(600, EXECUTE);
         var phases=net.createplant.thermal.SteamCondensate.separate(gas,293,Integer.MAX_VALUE);
         h.assertTrue(phases.gas().is(CEProcessFluids.WATER_GAS.get()) && phases.gas().getAmount()==500 && phases.water().getAmount()==100
-            && FluidHazards.of(gas).heat() == Grade.Heat.HOT
+            && FluidHazards.of(gas).kelvin() >= 373 && FluidHazards.of(gas).kelvin() < 773.15
             && FluidHazards.of(gas).gas() && net.createplant.transport.PipeMaterial.COPPER.carries(gas), "The copper outlet delivers 500 mB of hot water gas with 100 mB of steam");
         h.assertTrue(be.itemCount(0) == 1 && inlet.getFluidInTank(0).getAmount() == 250
             && items(h, BASE, Direction.DOWN) == null, "Each batch consumes one coal and 250 mB of steam with no slag");
@@ -271,7 +270,7 @@ public final class GasifierGameTests {
             var gas=fluid(h,receiver,Direction.WEST).getFluidInTank(0);
             h.assertTrue(water.is(Fluids.WATER) && water.getAmount()==100,"The second Create pump sends the condensed water into the tank sump: "+water);
             h.assertTrue(gas.is(CEProcessFluids.WATER_GAS.get()) && gas.getAmount()==500 && gasifier.fluid(2).isEmpty()
-                && FluidHazards.of(gas).heat()==Grade.Heat.AMBIENT,"The same pump sends the full dry gas volume without mixing the water back in: "+gas);
+                && FluidHazards.of(gas).kelvin()>=283.15 && FluidHazards.of(gas).kelvin()<373,"The same pump sends the full dry gas volume without mixing the water back in: "+gas);
             h.succeed();
         });
     }

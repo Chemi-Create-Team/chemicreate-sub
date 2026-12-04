@@ -149,8 +149,8 @@ public class ReciprocatingCompressorGameTests {
         h.runAfterDelay(90, () -> {
             var output = cylinder.outlet().getFluid();
             h.assertTrue(cylinder.inlet().isEmpty() && FluidForm.COMPRESSED_AIR.matches(output)
-                && output.getAmount() == 1000 && net.createplant.thermal.Compression.airVolume(output) == 62.5,
-                "The real shaft converts all 1000 mB of raw air into 62.5 mB of physical compressed volume");
+                && output.getAmount() == 1000 && net.createplant.thermal.Compression.airVolume(output) == 125,
+                "The real shaft converts all 1000 mB of raw air into 125 mB of physical compressed volume");
             h.succeed();
         });
     }

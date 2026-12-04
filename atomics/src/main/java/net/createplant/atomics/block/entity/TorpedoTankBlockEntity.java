@@ -34,8 +34,8 @@ public final class TorpedoTankBlockEntity extends HorizontalTankBlockEntity {
 
     public static boolean accepts(FluidStack stack) {
         return !stack.isEmpty() && stack.is(MOLTEN_METALS) && FluidThermal.valid(stack)
-            && !FluidState.gas(stack) && FluidState.temperature(stack) == FluidState.MAX
-            && FluidState.pressure(stack) == FluidState.NORMAL_PRESSURE;
+            && !FluidState.gas(stack) && FluidState.kelvin(stack) >= 1072.65
+            && Math.abs(FluidState.pascal(stack) - FluidState.ATMOSPHERIC_PA) < .5e5;
     }
 
     @Override protected SmartFluidTank createInventory() {

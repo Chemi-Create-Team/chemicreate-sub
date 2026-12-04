@@ -114,7 +114,7 @@ public class ForcedDraftCoolerGameTests {
         h.succeedWhen(() -> {
             h.assertTrue(Math.abs(cooler(h, fan).getSpeed()) == 64, "Drive shaft should couple even if the motor was installed first");
             h.assertTrue(receiver.getFluidAmount() == 1000, "Recover the entire batch via the outlet pump; stored " + receiver.getFluidAmount() + " mB");
-            h.assertTrue(FluidState.temperature(receiver.getFluid()) < FluidState.temperature(feed), "The product in the remote Create tank must be cooler");
+            h.assertTrue(FluidState.kelvin(receiver.getFluid()) < FluidState.kelvin(feed), "The product in the remote Create tank must be cooler");
         });
     }
 
@@ -232,7 +232,7 @@ public class ForcedDraftCoolerGameTests {
 
     @GameTest(template = "test_fractionation")
     public static void aLongerBankCoolsMoreAtTheSameShaftSpeed(GameTestHelper h) {
-        var hot = FluidState.with(new FluidStack(Fluids.LAVA, 2000), 14, 4);
+        var hot = FluidState.with(new FluidStack(Fluids.LAVA, 2000), 823.15, FluidState.ATMOSPHERIC_PA);
         for (int i = 0; i < 3; i++) slice(h, BASE.south(i), Direction.NORTH);
         var head = cooler(h, BASE);
         head.refresh();
@@ -254,7 +254,7 @@ public class ForcedDraftCoolerGameTests {
         for (int i = 0; i < 3; i++) slice(h, BASE.south(i), Direction.NORTH);
         var head = cooler(h, BASE);
         head.refresh();
-        var feed = FluidState.with(new FluidStack(Fluids.LAVA, 420), 14, 4);
+        var feed = FluidState.with(new FluidStack(Fluids.LAVA, 420), 823.15, FluidState.ATMOSPHERIC_PA);
         h.assertTrue(header(h, BASE, Direction.NORTH).fill(feed, EXECUTE) == 420, "Supply the front header");
         h.getLevel().destroyBlock(h.absolutePos(BASE.east().above(2)), true);
         var drops = h.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(h.absolutePos(BASE)).inflate(4),
@@ -265,7 +265,7 @@ public class ForcedDraftCoolerGameTests {
         h.assertTrue(place(h, BASE, Direction.NORTH, recovered), "The recovered kit can be reinstalled in place");
         head = cooler(h, BASE);
         head.refresh();
-        h.assertTrue(head.hotTank().getFluidAmount() == 420 && FluidState.pressure(head.hotTank().getFluid()) == 4, "Recovered kit keeps the original amount and pressure");
+        h.assertTrue(head.hotTank().getFluidAmount() == 420 && Math.abs(FluidState.pascal(head.hotTank().getFluid()) - FluidState.ATMOSPHERIC_PA) < 1, "Recovered kit keeps the original amount and pressure");
         h.succeed();
     }
 
@@ -276,7 +276,7 @@ public class ForcedDraftCoolerGameTests {
         head.refresh();
         var inlet = header(h, BASE, Direction.NORTH);
         var outlet = header(h, BASE.south(2), Direction.SOUTH);
-        var feed = FluidState.with(new FluidStack(Fluids.LAVA, 1000), 14, 4);
+        var feed = FluidState.with(new FluidStack(Fluids.LAVA, 1000), 823.15, FluidState.ATMOSPHERIC_PA);
         h.assertTrue(inlet != null && outlet != null, "A 3x3x4 unit needs both ports");
         h.assertTrue(inlet.fill(feed, SIMULATE) == 1000 && head.hotTank().isEmpty(), "Probing the inlet must not consume or store fluid");
         h.assertTrue(outlet.fill(feed, EXECUTE) == 0 && inlet.fill(feed, EXECUTE) == 1000, "A pump can feed only the designated hot header");
@@ -294,7 +294,7 @@ public class ForcedDraftCoolerGameTests {
         h.assertTrue(!h.getBlockState(BASE.south().above(3)).getValue(ForcedDraftCoolerBlock.CLOSED), "Removing power opens the louvers");
         head.process();
         var cold = outlet.drain(1000, EXECUTE);
-        h.assertTrue(!cold.isEmpty() && FluidState.temperature(cold) < FluidState.temperature(feed) && FluidState.pressure(cold) == FluidState.pressure(feed), "The rear pipe receives cooler fluid at the original pressure");
+        h.assertTrue(!cold.isEmpty() && FluidState.kelvin(cold) < FluidState.kelvin(feed) && Math.abs(FluidState.pascal(cold) - FluidState.pascal(feed)) < 1, "The rear pipe receives cooler fluid at the original pressure");
         h.assertTrue(head.hotTank().getFluidAmount() + cold.getAmount() == 1000, "Sensible cooling must conserve the entire charge");
         var regs = h.getLevel().registryAccess();
         var saved = head.saveWithoutMetadata(regs);

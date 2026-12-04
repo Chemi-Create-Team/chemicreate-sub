@@ -76,12 +76,15 @@ public class AtomicsJeiPlugin implements IModPlugin {
                     List.of(recipe.result().copy()), List.of(), note("large_pressing"));
             }).toList());
         var expansion = new ArrayList<PlantProcess>();
-        for (var grade : net.createplant.thermal.SteamGrades.values()) for (boolean low : List.of(false,true)) {
-            var feed = grade.stack(1000);
-            if (!low && grade == net.createplant.thermal.SteamGrades.EXHAUST) continue;
-            String key = grade == net.createplant.thermal.SteamGrades.EXHAUST ? "steam_turbine_low_exhaust" : low ? "steam_turbine_low" : "steam_turbine_high";
-            expansion.add(PlantProcess.fluids(List.of(feed), List.of(net.createplant.thermal.SteamGrades.outlet(feed, 1000, low)), note(key, Math.round(grade.workPerMb(low)))));
-        }
+        var water = new net.neoforged.neoforge.fluids.FluidStack(net.minecraft.world.level.material.Fluids.WATER, 1);
+        var feeds = new ArrayList<net.neoforged.neoforge.fluids.FluidStack>();
+        for (double pascal : new double[] {net.createplant.thermal.FluidState.ATMOSPHERIC_PA, 60e5})
+            feeds.add(net.createplant.thermal.Steam.stack(net.createplant.thermal.FluidState.kelvinInPhase(water, 0, pascal, true), pascal, 1000));
+        feeds.add(net.createplant.thermal.Steam.stack(net.createplant.atomics.thermal.TurbineThermal.RATED_KELVIN, net.createplant.atomics.thermal.TurbineThermal.RATED_PASCAL, 1000));
+        var exhaust = net.createplant.thermal.Steam.outlet(feeds.get(0), 1000, false);
+        for (boolean low : List.of(false, true)) for (var feed : feeds)
+            expansion.add(PlantProcess.fluids(List.of(feed), List.of(net.createplant.thermal.Steam.outlet(feed, 1000, low)), note(low ? "steam_turbine_low" : "steam_turbine_high", Math.round(net.createplant.thermal.Steam.workPerMb(feed, low)))));
+        expansion.add(PlantProcess.fluids(List.of(exhaust), List.of(net.createplant.thermal.Steam.outlet(exhaust, 1000, true)), note("steam_turbine_low_exhaust", Math.round(net.createplant.thermal.Steam.workPerMb(exhaust, true)))));
         registration.addRecipes(type("steam_turbine"), expansion);
         registration.addRecipes(type("irradiation_products"), List.of(
             new PlantProcess(List.of(List.of(stack("fuel_rod"), stack("compact_enriched_fuel_rod"), stack("mox_fuel_rod"))), List.of(), List.of(), List.of(stack("spent_fuel_rod")), List.of(), note("spent_fuel")),

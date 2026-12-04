@@ -7,6 +7,7 @@ import net.createplant.block.ExchangerStructure;
 import net.createplant.block.entity.ReactorMachineBlockEntity;
 import net.createplant.registry.CEProcessFluids;
 import net.createplant.thermal.FluidState;
+import net.createplant.thermal.ThermalEquipment;
 import net.minecraft.core.*;
 import net.minecraft.gametest.framework.*;
 import net.minecraft.world.level.material.Fluids;
@@ -26,10 +27,11 @@ public class CounterflowGameTests {
             h.assertTrue(be.thermal().counterflow()==(counter==1),"The actual inlet positions select counterflow in "+face);
             run(be);result[counter]=be.thermal().tank(3).getFluidAmount();
             var water=be.thermal().tank(1).getFluid();var mixture=be.thermal().tank(3).getFluid();
-            // A gas mB holds about a thousandth of a water mB's heat: the gas cools to the water's temperature and the water barely warms.
-            h.assertTrue(water.is(Fluids.WATER) && FluidState.temperature(water)==FluidState.AMBIENT && mixture.is(CEProcessFluids.COLD_SYNTHESIS_MIXTURE.get())
-                && FluidState.temperature(mixture)==FluidState.AMBIENT,"The gas cools to the water and the water keeps its level: "
-                +FluidState.temperature(water)+"/"+FluidState.temperature(mixture));
+            // A gas mB holds about a thousandth of a water mB's heat: the water barely warms; parallel flow brings the gas to the water's temperature, counterflow (efficiency 0.9) leaves it that fraction of the span short.
+            double expected=counter==1 ? FluidState.AMBIENT_K+(1-ThermalEquipment.COUNTERFLOW_EFFICIENCY)*(FluidForm.HOT_SYNTHESIS_MIXTURE.kelvin()-FluidState.AMBIENT_K) : FluidState.AMBIENT_K;
+            h.assertTrue(water.is(Fluids.WATER) && Math.abs(FluidState.kelvin(water)-FluidState.AMBIENT_K)<1.5 && mixture.is(CEProcessFluids.COLD_SYNTHESIS_MIXTURE.get())
+                && Math.abs(FluidState.kelvin(mixture)-expected)<1.5,"The gas cools to its exchanger limit and the water keeps its temperature: "
+                +FluidState.kelvin(water)+"/"+FluidState.kelvin(mixture));
             for(int i=0;i<4;i++)be.thermal().tank(i).setFluid(FluidStack.EMPTY);
         }
         h.assertTrue(result[0]==300 && result[1]==300,"Both arrangements move the same throughput: "+result[0]+"/"+result[1]);h.succeed();

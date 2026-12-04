@@ -39,7 +39,7 @@ public final class ThermalEquipment {
         double kelvin=outletKelvin[row]/100d;
         return Component.translatable("grade.create_refinery_n_reactors.exchange.outlet",
             Component.translatable("grade.create_refinery_n_reactors.exchange."+(coolantRow<0 ? "circuit" : coolantRow==row ? "coolant" : "process")),
-            kelvin==0 ? Component.literal("--") : FluidState.temperatureName(FluidState.temperatureLevel(kelvin)),
+            kelvin==0 ? Component.literal("--") : FluidState.temperatureText(kelvin),
             (row==0 ? lastCold : lastHot)/5d);
     }
     public boolean counterflow(){return rowInlet[0]>=0 && rowInlet[1]>=0 && rowInlet[0]!=rowInlet[1];}
@@ -105,7 +105,7 @@ public final class ThermalEquipment {
     }
 
     /** The outlets of two streams that pass each other; {@code first} is the hotter when {@code firstHot}. */
-    public record Exchange(HeatContent.Shift first,HeatContent.Shift second,int firstLevel,int secondLevel,boolean firstHot) { }
+    public record Exchange(HeatContent.Shift first,HeatContent.Shift second,double firstKelvin,double secondKelvin,boolean firstHot) { }
 
     /**
      * Heat moved per mB of each stream (both take the same amount), counting the latent heat of a stream that boils or condenses on
@@ -130,8 +130,8 @@ public final class ThermalEquipment {
             double low=0, high=limit;
             for(int step=0;step<=32;step++) {
                 double middle=step==0 ? limit : (low+high)/2;
-                if(HeatContent.shift(hot,hotKelvin,hotQuality,-middle,FluidState.kelvin(0)).kelvin()
-                    >HeatContent.shift(cold,coldKelvin,coldQuality,middle,FluidState.kelvin(0)).kelvin()) {
+                if(HeatContent.shift(hot,hotKelvin,hotQuality,-middle,FluidState.MIN_K).kelvin()
+                    >HeatContent.shift(cold,coldKelvin,coldQuality,middle,FluidState.MIN_K).kelvin()) {
                     low=middle;
                     if(step==0)break;
                 }
@@ -147,19 +147,19 @@ public final class ThermalEquipment {
             }
             moved=HeatContent.heatBetween(cold,coldKelvin,(low+high)/2,coldQuality);
         }
-        var shiftA=HeatContent.shift(first.copyWithAmount(1000),kelvinA,qualityA,firstHot ? -moved : moved,FluidState.kelvin(0));
-        var shiftB=HeatContent.shift(second.copyWithAmount(1000),kelvinB,qualityB,firstHot ? moved : -moved,FluidState.kelvin(0));
-        return new Exchange(shiftA,shiftB,outletLevel(first,shiftA),outletLevel(second,shiftB),firstHot);
+        var shiftA=HeatContent.shift(first.copyWithAmount(1000),kelvinA,qualityA,firstHot ? -moved : moved,FluidState.MIN_K);
+        var shiftB=HeatContent.shift(second.copyWithAmount(1000),kelvinB,qualityB,firstHot ? moved : -moved,FluidState.MIN_K);
+        return new Exchange(shiftA,shiftB,outletKelvin(first,shiftA),outletKelvin(second,shiftB),firstHot);
     }
 
-    private static int outletLevel(FluidStack stream,HeatContent.Shift shift) {
+    private static double outletKelvin(FluidStack stream,HeatContent.Shift shift) {
         boolean gas=shift.quality()<=0 || shift.quality()>=1 ? shift.gas() : FluidState.gas(stream);
-        return FluidState.levelFor(stream,shift.kelvin(),FluidState.pressure(stream),gas);
+        return HeatContent.inPhase(stream,shift.kelvin(),gas);
     }
 
     private static boolean boilingBetween(FluidStack stack,double low,double high) {
         if(!FluidState.phaseSensitive(stack))return false;
-        double boiling=FluidState.boilingKelvin(stack,FluidState.pressure(stack));
+        double boiling=FluidState.boilingKelvin(stack,FluidState.pascal(stack));
         return boiling>=low && boiling<=high;
     }
 
@@ -186,9 +186,9 @@ public final class ThermalEquipment {
         var exchange=exchange(first,kelvinA,tanks[0].heat().quality(first),second,kelvinB,tanks[2].heat().quality(second),counterflow());
         boolean firstHot=exchange.firstHot();
         var shiftA=exchange.first();var shiftB=exchange.second();
-        int outA=exchange.firstLevel(), outB=exchange.secondLevel();
-        var changeA=PhaseChange.transfer(first,outA,FluidState.pressure(first));
-        var changeB=PhaseChange.transfer(second,outB,FluidState.pressure(second));
+        double outA=exchange.firstKelvin(), outB=exchange.secondKelvin();
+        var changeA=PhaseChange.transfer(first,outA,FluidState.pascal(first));
+        var changeB=PhaseChange.transfer(second,outB,FluidState.pascal(second));
         long common=(long)changeA.consumed()/gcd(changeA.consumed(),changeB.consumed())*changeB.consumed();
         int rate=flowPerStep();
         ProductionMonitor.plan(owner,rate*8d,0,0);
@@ -218,23 +218,23 @@ public final class ThermalEquipment {
         // Steam in a hot gas that cools to or below boiling leaves as water through the hot row's condensate tank.
         int hotRow=firstHot ? 0 : 1;
         var hotProduct=hotRow==0 ? productA : productB;
-        double hotKelvin=FluidState.kelvin(hotRow==0 ? outA : outB);
+        double hotKelvin=hotRow==0 ? outA : outB;
         var split=SteamCondensate.separate(hotProduct,hotKelvin,condensate[hotRow].getSpace());
-        hotProduct=split.gas().isEmpty() ? split.gas() : FluidState.with(split.gas(),hotRow==0 ? outA : outB,FluidState.pressure(split.gas()));
+        hotProduct=split.gas().isEmpty() ? split.gas() : FluidState.with(split.gas(),hotRow==0 ? outA : outB,FluidState.pascal(split.gas()));
         if(hotProduct.is(CEProcessFluids.WATER_GAS.get()) && hotKelvin<=SteamCondensate.BOILING_KELVIN)hotProduct.set(CEThermal.CONDENSATE.get(),true);
         if(hotRow==0)productA=hotProduct;else productB=hotProduct;
         int amount=batches*quantum;
         tanks[0].drain(amount,EXECUTE);
         tanks[2].drain(amount,EXECUTE);
-        // The outlet buffers take the streams at their real outlet temperature, so rounding to a level loses no heat.
+        // The outlet buffers take the streams at their real outlet temperature, so rounding loses no heat.
         tanks[1].fillAt(productA,shiftA.kelvin(),shiftA.quality(),EXECUTE);
         tanks[3].fillAt(productB,shiftB.kelvin(),shiftB.quality(),EXECUTE);
         if(!split.water().isEmpty())condensate[hotRow].fill(split.water(),EXECUTE);
         credit=credit-amount;
         if(batches<feed)credit=0;
         coolantRow=firstHot ? 1 : 0;
-        outletKelvin[0]=(int)Math.round(FluidState.kelvin(outA)*100);
-        outletKelvin[1]=(int)Math.round(FluidState.kelvin(outB)*100);
+        outletKelvin[0]=(int)Math.round(outA*100);
+        outletKelvin[1]=(int)Math.round(outB*100);
         lastCold=lastHot=amount;
         ProductionMonitor.limitedBy(owner,batches<feed ? "output" : amount<rate ? "feed" : "rated");
         ProductionMonitor.produced(owner,productA.getAmount()+(double)productB.getAmount(),0,0);

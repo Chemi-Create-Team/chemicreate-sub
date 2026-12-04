@@ -29,8 +29,8 @@ public class TwoPhaseGameTests {
     /** A two-phase high-pressure parcel of the given steam quality, the shape the reactor's outlet produces. */
     public static net.neoforged.neoforge.fluids.FluidStack wetStream(int amount,double quality){
         var base=net.createplant.thermal.FluidForm.HIGH_PRESSURE_STEAM.stack(1);
-        int pressure=net.createplant.thermal.FluidState.pressure(base);
-        var liquid=net.createplant.thermal.FluidState.with(base,net.createplant.thermal.FluidState.levelFor(base,net.createplant.thermal.FluidState.boilingKelvin(base,pressure),pressure,false),pressure).copyWithAmount(amount);
+        double pressure=net.createplant.thermal.FluidState.pascal(base);
+        var liquid=net.createplant.thermal.FluidState.with(base,net.createplant.thermal.FluidState.kelvinInPhase(base,net.createplant.thermal.FluidState.boilingKelvin(base,pressure),pressure,false),pressure).copyWithAmount(amount);
         return net.createplant.thermal.TwoPhase.mark(liquid,quality);
     }
     @GameTest(template="test_reactor")
@@ -67,7 +67,7 @@ public class TwoPhaseGameTests {
     @GameTest(template="test_reactor")
     public static void coolingABoilingStreamCondensesItBeforeTheTemperatureFalls(GameTestHelper h) {
         var sample=water(1000);
-        double boil=FluidState.boilingKelvin(sample,4);
+        double boil=FluidState.boilingKelvin(sample,FluidState.ATMOSPHERIC_PA);
         double latent=HeatContent.latent(sample);
         var wet=TwoPhase.mark(sample,.5);
         var cooled=HeatContent.shift(wet,boil,-latent/4);
@@ -82,9 +82,10 @@ public class TwoPhaseGameTests {
 
     @GameTest(template="test_reactor")
     public static void parallelWaterStreamsStopExchangingAtTheirSharedBoilingPoint(GameTestHelper h) {
-        var steam=FluidState.with(water(1000),10,4);
-        var coldWater=FluidState.with(water(1000),7,4);
-        double hot=FluidState.kelvin(10), cold=FluidState.kelvin(7), boil=FluidState.boilingKelvin(steam,4);
+        double hot=435.65, cold=279.4, pascal=1e5;
+        var steam=FluidState.with(water(1000),hot,pascal);
+        var coldWater=FluidState.with(water(1000),cold,pascal);
+        double boil=FluidState.boilingKelvin(steam,pascal);
         double expectedQuality=1-(HeatContent.capacity(coldWater)*(boil-cold)-HeatContent.capacity(steam)*(hot-boil))/HeatContent.latent(steam);
         var exchange=ThermalEquipment.exchange(steam,hot,coldWater,cold,false);
         h.assertTrue(expectedQuality>0 && expectedQuality<1 && Math.abs(exchange.first().quality()-expectedQuality)<1e-6
@@ -158,6 +159,6 @@ public class TwoPhaseGameTests {
     }
 
     private static FluidStack water(int amount) {
-        return FluidState.with(new FluidStack(Fluids.WATER,amount),9,4);
+        return FluidState.with(new FluidStack(Fluids.WATER,amount),373.15,FluidState.ATMOSPHERIC_PA);
     }
 }

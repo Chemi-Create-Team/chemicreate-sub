@@ -9,7 +9,7 @@ import java.util.function.Supplier;
 import net.createplant.CreatePlant;
 import net.createplant.mixture.MixtureHelper;
 import net.createplant.registry.CEProcessFluids;
-import net.createplant.thermal.SteamGrades;
+import net.createplant.thermal.Steam;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.IEventBus;
@@ -52,7 +52,7 @@ public final class WaterGasBurner {
         int volume=0;
         for (var part:MixtureHelper.components(stack)) {
             if (part.is(CEProcessFluids.WATER_GAS.get())) volume+=part.getAmount();
-            else if (SteamGrades.of(part)==null) return 0;
+            else if (!Steam.is(part)) return 0;
         }
         return volume;
     }

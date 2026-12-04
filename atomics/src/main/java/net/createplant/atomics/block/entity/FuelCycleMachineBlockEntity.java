@@ -31,7 +31,7 @@ import net.neoforged.neoforge.items.ItemStackHandler;
 
 public class FuelCycleMachineBlockEntity extends KineticBlockEntity implements IHaveGoggleInformation, net.createplant.block.PlantStructureListener {
     public static final int CAPACITY = 64_000;
-    public static final double OHMS = 96;
+    public static final double OHMS = 96, MELT_KELVIN = 1273.15;
     private final ThermalFluidTank[] tanks = { tank(), tank(), tank(), tank(), tank(), tank() };
     private final ItemStackHandler items = new ItemStackHandler(3) {
         @Override public boolean isItemValid(int slot, ItemStack stack) {
@@ -219,7 +219,7 @@ public class FuelCycleMachineBlockEntity extends KineticBlockEntity implements I
     private static double finite(double value, double fallback, double max) { return Double.isFinite(value) && value >= 0 ? Math.min(value, max) : fallback; }
     @Override public boolean addToGoggleTooltip(List<Component> text, boolean sneaking) {
         text.add(Component.translatable("plant_systems.fuel_cycle.state", Component.translatable("plant_systems.status." + status)));
-        text.add(Component.translatable("plant_systems.fuel_cycle.process", Math.round(progress), (melter() && watts >= 100_000 ? net.createplant.thermal.Grade.Heat.VERY_HOT : net.createplant.thermal.Grade.Heat.AMBIENT).label(), Math.round(watts / 1000)));
+        text.add(Component.translatable("plant_systems.fuel_cycle.process", Math.round(progress), net.createplant.thermal.FluidState.temperatureText(melter() && watts >= 100_000 ? MELT_KELVIN : net.createplant.thermal.FluidState.AMBIENT_K), Math.round(watts / 1000)));
         text.add(Component.translatable("plant_systems.fuel_cycle.inputs", tanks[0].getFluidAmount(), tanks[1].getFluidAmount()));
         text.add(Component.translatable("plant_systems.fuel_cycle.outputs", tanks[2].getFluidAmount(), tanks[3].getFluidAmount(), tanks[4].getFluidAmount(), tanks[5].getFluidAmount(), items.getStackInSlot(2).getCount()));
         return true;

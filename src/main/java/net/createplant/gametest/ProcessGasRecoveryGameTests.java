@@ -177,7 +177,7 @@ public final class ProcessGasRecoveryGameTests {
         GasClouds.release(level, origin, new FluidStack(Fluids.WATER, 1000));
         h.assertTrue(GasClouds.in(level, new AABB(origin)).isEmpty(), "Unregistered water creates no cloud");
         var stack = steam(1000);
-        net.createplant.thermal.FluidState.setTemperature(stack, 12);
+        net.createplant.thermal.FluidState.setKelvin(stack, 573.15);
         GasClouds.release(level, origin, stack);
         var cloud = onlyCloud(h, origin);
         h.assertTrue(cloud.lifetime() == 100 && cloud.volume().size() == 58, "Open sky shortens 600 ticks to 100 and 1000 mB has 58 cells");

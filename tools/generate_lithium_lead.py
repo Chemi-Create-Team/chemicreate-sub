@@ -121,7 +121,7 @@ def blocks():
 
 def oxidant(amount):
     # Compressed air or oxygen; a tag cannot carry the pressure condition.
-    return {'type': 'neoforge:compound', 'children': [{'type': NS + 'fluid_state', 'fluid': NS + 'air_gas', 'min_pressure': 8},
+    return {'type': 'neoforge:compound', 'children': [{'type': NS + 'fluid_state', 'fluid': NS + 'air_gas', 'min_pressure_pa': 800000},
         {'type': 'neoforge:single', 'fluid': NS + 'oxygen_gas'}], 'amount': amount}
 
 

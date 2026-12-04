@@ -33,8 +33,8 @@ public class CoolingTowerBlockEntity extends SmartBlockEntity implements IHaveGo
     private int flow;
     /** Joules of heat the last pass rejected to the air. */
     private double rejected;
-    /** Heat the tower rejects per mB of its rated flow: water at the top of the liquid range cooled to room temperature. */
-    public static final double RATED_JOULES_PER_MB=287.5;
+    /** Heat the tower rejects per mB of its rated flow: warm water (366.9 K) cooled to room temperature (293.15 K): 73.75 K x 4.18 J/g/K, rounded up. */
+    public static final double RATED_JOULES_PER_MB=309;
     private String status = "validating";
     public CoolingTowerBlockEntity(BlockPos pos, BlockState state) { super(CECoolingTower.TOWER_ENTITY.get(), pos, state);fault = pos; }
     private ThermalFluidTank tank() { return new ThermalFluidTank(CAPACITY, stack -> setChanged()); }
@@ -137,11 +137,10 @@ public class CoolingTowerBlockEntity extends SmartBlockEntity implements IHaveGo
         if(net.createplant.thermal.FluidState.liquidWater(hot)) {
             // The tower is rated to reject the heat of its full flow of the hottest liquid water it takes down to room temperature;
             // water already warmer than that takes more of the budget per mB, cooler water less, and none is cooled below ambient.
-            double ambient=net.createplant.thermal.FluidState.kelvin(net.createplant.thermal.FluidState.AMBIENT), kelvin=tanks[0].kelvin();
+            double ambient=net.createplant.thermal.FluidState.AMBIENT_K, kelvin=tanks[0].kelvin();
             double perMb=Math.max(0,kelvin-ambient)*net.createplant.thermal.HeatContent.capacity(hot.copyWithAmount(1000))/1000;
             int allowed=perMb<=0 ? feed : (int)Math.min(feed,Math.floor(maximum*RATED_JOULES_PER_MB/perMb));
-            int level=net.createplant.thermal.FluidState.temperature(hot)>net.createplant.thermal.FluidState.AMBIENT ? net.createplant.thermal.FluidState.AMBIENT : net.createplant.thermal.FluidState.temperature(hot);
-            var change=net.createplant.thermal.PhaseChange.transfer(hot,level,net.createplant.thermal.FluidState.pressure(hot));
+            var change=net.createplant.thermal.PhaseChange.transfer(hot,Math.min(kelvin,ambient),net.createplant.thermal.FluidState.pascal(hot));
             int count=change.fitting(change.batches(allowed),tanks[1]);
             if(count>0) {
                 flow=count*change.consumed();
@@ -166,7 +165,7 @@ public class CoolingTowerBlockEntity extends SmartBlockEntity implements IHaveGo
             @Override public int getTanks() { return 1; }
             @Override public FluidStack getFluidInTank(int tank) { return tank == 0 ? tanks[index].getFluid().copy() : FluidStack.EMPTY; }
             @Override public int getTankCapacity(int tank) { return tank == 0 ? CAPACITY : 0; }
-            @Override public boolean isFluidValid(int tank, FluidStack fluid) { return tank == 0 && (index==0 ? net.createplant.thermal.FluidState.liquidWater(fluid) && net.createplant.thermal.FluidState.temperature(fluid)>net.createplant.thermal.FluidState.AMBIENT : index==2 && net.createplant.thermal.FluidState.liquidWater(fluid)); }
+            @Override public boolean isFluidValid(int tank, FluidStack fluid) { return tank == 0 && (index==0 ? net.createplant.thermal.FluidState.liquidWater(fluid) && net.createplant.thermal.FluidState.kelvin(fluid)>net.createplant.thermal.FluidState.AMBIENT_K+.5 : index==2 && net.createplant.thermal.FluidState.liquidWater(fluid)); }
             @Override public int fill(FluidStack fluid, FluidAction action) { return ready() && isFluidValid(0, fluid) ? tanks[index].fill(fluid, action) : 0; }
             @Override public FluidStack drain(int amount, FluidAction action) { return ready() && index == 1 ? tanks[index].drain(amount, action) : FluidStack.EMPTY; }
             @Override public FluidStack drain(FluidStack fluid, FluidAction action) { return ready() && index == 1 ? tanks[index].drain(fluid, action) : FluidStack.EMPTY; }

@@ -11,7 +11,7 @@
       {
         "fluid": "create_refinery_n_reactors:hydrogen_gas",
         "amount": 250,
-        "condition": {"phase": "gas", "min_pressure": 12}
+        "condition": {"phase": "gas", "min_pressure_pa": 6000000}
       }
     ],
     "outputs": [
@@ -39,7 +39,7 @@
       {
         "fluid": "create_refinery_n_reactors:hydrogen_gas",
         "amount": 500,
-        "condition": {"phase": "gas", "min_pressure": 12}
+        "condition": {"phase": "gas", "min_pressure_pa": 6000000}
       }
     ],
     "outputs": [

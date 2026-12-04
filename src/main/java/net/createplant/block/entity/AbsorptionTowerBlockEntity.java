@@ -10,9 +10,8 @@ import net.createplant.registry.CEProcessFluids;
 import net.createplant.registry.CEReactor;
 import net.createplant.registry.CEThermal;
 import net.createplant.thermal.FluidThermal;
-import net.createplant.thermal.Grade;
+import net.createplant.thermal.Steam;
 import net.createplant.thermal.SteamCondensate;
-import net.createplant.thermal.SteamGrades;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -78,9 +77,9 @@ public class AbsorptionTowerBlockEntity extends StackedReactorBlockEntity {
         if (!MixtureHelper.gas(stack)) return false;
         var components=MixtureHelper.components(stack);
         if (!stack.getOrDefault(CEThermal.CONDENSATE.get(),false)
-            && components.stream().noneMatch(part -> SteamGrades.of(part)!=null || part.getOrDefault(CEThermal.CONDENSATE.get(),false))) return false;
-        return components.stream().anyMatch(part -> SteamGrades.of(part)==null) && components.stream().allMatch(part ->
-            SteamGrades.of(part)!=null || part.is(CEProcessFluids.WATER_GAS.get()) || part.is(CEProcessFluids.CARBON_MONOXIDE.get()) || part.is(CEFluids.HYDROGEN_GAS.get()));
+            && components.stream().noneMatch(part -> Steam.is(part) || part.getOrDefault(CEThermal.CONDENSATE.get(),false))) return false;
+        return components.stream().anyMatch(part -> !Steam.is(part)) && components.stream().allMatch(part ->
+            Steam.is(part) || part.is(CEProcessFluids.WATER_GAS.get()) || part.is(CEProcessFluids.CARBON_MONOXIDE.get()) || part.is(CEFluids.HYDROGEN_GAS.get()));
     }
 
     private SteamCondensate.Split washed(FluidStack feed, int amount) {

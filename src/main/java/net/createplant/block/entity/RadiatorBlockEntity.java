@@ -22,31 +22,29 @@ public class RadiatorBlockEntity extends KineticBlockEntity {
     /** Reference condenser flow and buffer size. Each cell owns separate inlet and outlet buffers. */
     public static final int CONDENSER_FLOW=4000, CONDENSER_BUFFER=32000;
     /** Heat the fans take from each mB: one level of water, 1 g x 4.18 J/g/K x 68.75 K. */
-    public static final double JOULES_PER_MB=287;
+    public static final double JOULES_PER_MB=287,EFFECTIVENESS=.6;
 
     public static final int SUMP_CAPACITY=32000;
 
     /** What one pass of the fans does to a stream. */
-    public record Cooling(HeatContent.Shift shift,int level) {
+    public record Cooling(HeatContent.Shift shift,double kelvin) {
         public double sprayWaterFor(int inputMb) { return Math.max(0,-shift.joules())*inputMb/(1000*Concentration.JOULES_PER_MB); }
     }
 
     /**
-     * Each mB handed to the fans loses at least the heat that takes water down one level, and enough to reach the next level down
-     * when that is more (steam must be able to condense); it never ends below room temperature. Season changes the flow, not this.
+     * One pass closes EFFECTIVENESS of the gap to room temperature (at least 287 J per mB), and a gas loses enough to reach its
+     * boiling point and condense (steam must be able to condense); it never ends below room temperature. Season changes the flow, not this.
      */
     public static Cooling cooling(FluidStack fluid,double kelvin) {
         return cooling(fluid,kelvin,TwoPhase.is(fluid) ? TwoPhase.share(fluid) : FluidState.gas(fluid) ? 1 : 0);
     }
     private static Cooling cooling(FluidStack fluid,double kelvin,double quality) {
-        double ambient=FluidState.kelvin(FluidState.AMBIENT);
+        double ambient=FluidState.AMBIENT_K,boiling=FluidState.boilingKelvin(fluid,FluidState.pascal(fluid));
         var sample=fluid.copyWithAmount(1000);
-        int own=FluidState.temperature(fluid);
-        double toNext=own==0 ? 0 : Math.max(0,kelvin-FluidState.kelvin(own-1))*HeatContent.capacity(sample)
-            +(FluidState.gas(sample)!=FluidState.gas(sample,own-1,FluidState.pressure(sample)) ? HeatContent.latent(sample) : 0);
-        var cooled=HeatContent.shift(sample,kelvin,quality,-Math.max(JOULES_PER_MB*1000,toNext),ambient);
-        int target=kelvin>ambient+.5 ? FluidState.levelFor(fluid,cooled.kelvin(),FluidState.pressure(fluid),cooled.gas()) : own;
-        return new Cooling(cooled,target);
+        double toCondense=quality>0 && Double.isFinite(boiling) ? Math.max(0,kelvin-boiling+.5)*HeatContent.capacity(sample)+HeatContent.latent(sample)*quality : 0;
+        double approach=EFFECTIVENESS*Math.max(0,kelvin-ambient)*HeatContent.capacity(sample);
+        var cooled=HeatContent.shift(sample,kelvin,quality,-Math.max(Math.max(JOULES_PER_MB*1000,approach),toCondense),ambient);
+        return new Cooling(cooled,cooled.kelvin());
     }
     private final ThermalFluidTank input=new ThermalFluidTank(CONDENSER_BUFFER,s->changed()),output=new ThermalFluidTank(CONDENSER_BUFFER,s->changed());
     private BlockPos controller;
@@ -72,7 +70,7 @@ public class RadiatorBlockEntity extends KineticBlockEntity {
     public RadiatorBlockEntity(BlockPos pos,BlockState state) { super(CEProcessBlocks.COOLER_RADIATOR_DRIVE.get(),pos,state);setLazyTickRate(40); }
     private void changed() { setChanged(); }
     public double gasPressure(boolean entering){
-        var root=owner();return root==null ? 1e5 : net.createplant.transport.FluidHazards.of((entering ? root.leader().input : root.leader().output).getFluid()).bar()*1e5;
+        var root=owner();return root==null ? 1e5 : net.createplant.transport.FluidHazards.of((entering ? root.leader().input : root.leader().output).getFluid()).pascal();
     }
     public boolean isInlet() {
         var state=getBlockState();
@@ -358,7 +356,7 @@ public class RadiatorBlockEntity extends KineticBlockEntity {
             if(!open && g.sprayWater<=0){coolingCredit=0;ProductionMonitor.limitedBy(this,"water");return;}
             var pass=cooling(fluid,g.input.kelvin(),g.input.heat().quality(fluid));
             var cooled=pass.shift();
-            var change=PhaseChange.transfer(fluid,pass.level(),FluidState.pressure(fluid));
+            var change=PhaseChange.transfer(fluid,pass.kelvin(),FluidState.pascal(fluid));
             int capacity=Math.max(1,(int)(100*fanRpm/64*season));
             coolingCredit=(int)Math.min((long)capacity+change.consumed()-1,(long)coolingCredit+capacity);
             int feed=change.batches(Math.min(coolingCredit,g.input.getFluidAmount()));

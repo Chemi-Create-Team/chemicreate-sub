@@ -3,7 +3,6 @@ package net.createplant.item;
 import java.util.List;
 import net.createplant.registry.CEProcessFluids;
 import net.createplant.safety.SprayEffects;
-import net.createplant.thermal.Grade;
 import net.createplant.transport.FluidHazards;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -33,7 +32,7 @@ public class SprayToolItem extends PortableFluidToolItem {
     @Override public boolean accepts(FluidStack fluid) {
         if(fluid.isEmpty() || net.createplant.mixture.MixtureHelper.isMixture(fluid) && !net.createplant.mixture.MixtureHelper.isMixableLiquid(fluid))return false;
         var properties=FluidHazards.of(fluid);
-        if(properties.heat().compareTo(Grade.Heat.HOT)>0 || properties.heat()==Grade.Heat.CRYOGENIC)return false;
+        if(properties.kelvin()>773.15 || properties.kelvin()<150)return false;
         boolean gas=properties.gas() || net.createplant.thermal.FluidState.gas(fluid);
         return switch(kind) {
             case EXTINGUISHER -> fluid.is(Fluids.WATER) || fluid.is(CEProcessFluids.CARBON_DIOXIDE.get());

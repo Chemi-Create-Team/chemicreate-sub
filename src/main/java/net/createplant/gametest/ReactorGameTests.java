@@ -402,14 +402,16 @@ public class ReactorGameTests {
 
         var exchanger = ThermalControlGameTests.build(h.getLevel(), h.absolutePos(BASE.east(12)), Direction.NORTH, 2);
         h.assertTrue(ThermalControlGameTests.tube(exchanger, 0).fill(coolant, EXECUTE) == 750
-            && ThermalControlGameTests.shell(exchanger, 0).fill(net.createplant.thermal.FluidState.with(new FluidStack(Fluids.WATER, 750), 10, 8), EXECUTE) == 750,
+            && ThermalControlGameTests.shell(exchanger, 0).fill(net.createplant.thermal.FluidState.with(new FluidStack(Fluids.WATER, 750), 435.65, 8e5), EXECUTE) == 750,
             "The heat exchanger accepts the refined coolant on its cold side");
+        double heatCoolant = net.createplant.thermal.HeatContent.capacity(coolant), heatWater = net.createplant.thermal.HeatContent.capacity(new FluidStack(Fluids.WATER, 750));
+        double balance = (heatCoolant * net.createplant.thermal.FluidState.kelvin(coolant) + heatWater * 435.65) / (heatCoolant + heatWater);
         for (int i = 0; i < 25; i++) exchanger.thermal().tick();
         var warmed = ThermalControlGameTests.tube(exchanger, 1).drain(1000, EXECUTE);
-        var recooled = net.createplant.thermal.FluidState.with(warmed, net.createplant.thermal.FluidState.AMBIENT, net.createplant.thermal.FluidState.pressure(warmed));
-        h.assertTrue(warmed.is(CEProcessFluids.SLIME_COOLANT.get()) && warmed.getAmount() == 750 && net.createplant.thermal.FluidState.temperature(warmed) == 9
-            && FluidStack.matches(recooled, coolant), "The coolant warms to the parallel-flow heat balance and is the original coolant again at ambient: "
-            +net.createplant.thermal.FluidState.temperature(warmed));
+        var recooled = net.createplant.thermal.FluidState.with(warmed, net.createplant.thermal.FluidState.kelvin(coolant), net.createplant.thermal.FluidState.pascal(warmed));
+        h.assertTrue(warmed.is(CEProcessFluids.SLIME_COOLANT.get()) && warmed.getAmount() == 750 && Math.abs(net.createplant.thermal.FluidState.kelvin(warmed) - balance) < 3
+            && FluidStack.matches(recooled, coolant), "The coolant warms to the parallel-flow heat balance and is the original coolant again at its own temperature: "
+            +net.createplant.thermal.FluidState.kelvin(warmed)+" K, balance "+balance);
         h.succeed();
     }
 
@@ -504,10 +506,10 @@ public class ReactorGameTests {
         h.assertTrue(out(heat).getFluidInTank(0).isEmpty() && in(heat).getFluidInTank(0).getAmount()==1000,"A missing second stream retains the first feed");
         var hot=heat.thermal().port(2,true,false,true);hot.fill(FluidForm.HOT_SYNTHESIS_MIXTURE.stack(1000),EXECUTE);run(heat,50);
         var warmed=out(heat).getFluidInTank(0);var cooled=heat.thermal().tank(3).getFluid();
-        // A gas carries a thousandth of the heat of the same volume of water: the gas cools to the water, which keeps its level.
-        h.assertTrue(warmed.is(Fluids.WATER) && warmed.getAmount()==1000 && net.createplant.thermal.FluidState.temperature(warmed)==8
-            && cooled.is(CEProcessFluids.COLD_SYNTHESIS_MIXTURE.get()) && net.createplant.thermal.FluidState.temperature(cooled)==8,"Two finite rows meet at the temperature their heat balance gives: "
-            +net.createplant.thermal.FluidState.temperature(warmed)+"/"+cooled.getAmount()+" "+cooled.getHoverName().getString()+" at "+net.createplant.thermal.FluidState.temperature(cooled));
+        // A gas carries a thousandth of the heat of the same volume of water: the gas cools to the water, which keeps its temperature.
+        h.assertTrue(warmed.is(Fluids.WATER) && warmed.getAmount()==1000 && Math.abs(net.createplant.thermal.FluidState.kelvin(warmed)-net.createplant.thermal.FluidState.AMBIENT_K)<1.5
+            && cooled.is(CEProcessFluids.COLD_SYNTHESIS_MIXTURE.get()) && Math.abs(net.createplant.thermal.FluidState.kelvin(cooled)-net.createplant.thermal.FluidState.kelvin(warmed))<1.5,"Two finite rows meet at the temperature their heat balance gives: "
+            +net.createplant.thermal.FluidState.kelvin(warmed)+"/"+cooled.getAmount()+" "+cooled.getHoverName().getString()+" at "+net.createplant.thermal.FluidState.kelvin(cooled));
         var column=DistillationGameTests.build(h.getLevel(),h.absolutePos(new BlockPos(12,2,4)),2,14);
         h.assertTrue(DistillationGameTests.inlet(column,2).fill(FluidForm.HOT_SYNTHESIS_MIXTURE.stack(9000),EXECUTE)==0 && DistillationGameTests.inlet(column,2).fill(new FluidStack(CEProcessFluids.COLD_SYNTHESIS_MIXTURE.get(),9000),EXECUTE)==0,"Ammonia mixtures belong in the dedicated gas-liquid separator");h.succeed();
     }

@@ -3,32 +3,32 @@ package net.createplant.transport;
 import java.util.EnumSet;
 import java.util.Set;
 import net.createplant.block.MaterialPipeBlock;
-import net.createplant.thermal.Grade;
+import net.createplant.thermal.FluidState;
+import net.createplant.thermal.Rating;
 import net.createplant.transport.FluidHazards.Corrosion;
 import net.minecraft.world.level.block.state.BlockState;
 
 public enum PipeMaterial {
-    COPPER(Grade.Heat.HOT,Grade.Heat.AMBIENT,Grade.Pressure.ATMOSPHERIC),
+    COPPER(283.15,773.15,2e5),
     /** Austenitic stainless stays tough down to cryogenic temperatures and resists acids and alkalis, but not chlorine. */
-    STAINLESS(Grade.Heat.VERY_HOT,Grade.Heat.CRYOGENIC,Grade.Pressure.HIGH,Corrosion.ACID,Corrosion.BASE),
-    NICKEL_ALLOY(Grade.Heat.VERY_HOT,Grade.Heat.COLD,Grade.Pressure.HIGH,Corrosion.ACID,Corrosion.FLUORIDE,Corrosion.HALOGEN,Corrosion.BASE),
-    ZIRCONIUM(Grade.Heat.VERY_HOT,Grade.Heat.COLD,Grade.Pressure.HIGH,Corrosion.ACID,Corrosion.HOT_ACID,Corrosion.BASE),
+    STAINLESS(0,FluidState.MAX_K,200e5,Corrosion.ACID,Corrosion.BASE),
+    NICKEL_ALLOY(150,FluidState.MAX_K,200e5,Corrosion.ACID,Corrosion.FLUORIDE,Corrosion.HALOGEN,Corrosion.BASE),
+    ZIRCONIUM(150,FluidState.MAX_K,200e5,Corrosion.ACID,Corrosion.HOT_ACID,Corrosion.BASE),
     /** Fired clay stoneware: proof against acids, hot ones included, and chlorine, but too brittle for pressure and etched by alkalis. */
-    CERAMIC(Grade.Heat.HOT,Grade.Heat.COLD,Grade.Pressure.ATMOSPHERIC,Corrosion.ACID,Corrosion.HOT_ACID,Corrosion.HALOGEN),
+    CERAMIC(150,773.15,2e5,Corrosion.ACID,Corrosion.HOT_ACID,Corrosion.HALOGEN),
     /** The pressure valves: an alloy body with acid-proof trim. */
-    VALVE(Grade.Heat.VERY_HOT,Grade.Heat.CRYOGENIC,Grade.Pressure.ULTRA_HIGH,Corrosion.ACID,Corrosion.BASE);
+    VALVE(0,FluidState.MAX_K,FluidState.MAX_PA,Corrosion.ACID,Corrosion.BASE);
 
-    /** The hottest and coldest grades and the highest pressure grade the material carries. */
-    public final Grade.Heat hottest, coldest;
-    public final Grade.Pressure strongest;
+    /** The temperature range and highest pressure the material carries. */
+    public final Rating rating;
     /**
      * How many parallel bores a stainless power-station main represents. Four 256 RPM reactor outlet pumps can
      * therefore carry the station flow through the native pump network.
      */
     public static final int MAIN_FLOW=512;
     private final Set<Corrosion> resists=EnumSet.of(Corrosion.NONE);
-    PipeMaterial(Grade.Heat hottest,Grade.Heat coldest,Grade.Pressure strongest,Corrosion... resists) {
-        this.hottest=hottest;this.coldest=coldest;this.strongest=strongest;this.resists.addAll(Set.of(resists));
+    PipeMaterial(double minKelvin,double maxKelvin,double maxPascal,Corrosion... resists) {
+        this.rating=new Rating(minKelvin,maxKelvin,maxPascal);this.resists.addAll(Set.of(resists));
     }
     public boolean resists(Corrosion corrosion) { return resists.contains(corrosion); }
     /** Create's own pipe shapes: the copper ones and the stainless steel family built on them. */
@@ -37,10 +37,7 @@ public enum PipeMaterial {
 
     public String incompatibility(FluidHazards.Properties fluid) {
         if (!resists(fluid.corrosion())) return "corrosion";
-        if (fluid.heat().compareTo(hottest)>0) return "overheat";
-        if (fluid.heat().compareTo(coldest)<0) return "brittle";
-        if (fluid.pressure().compareTo(strongest)>0) return "pressure";
-        return "safe";
+        return switch (rating.verdict(fluid.kelvin(),fluid.pascal())) { case "hot" -> "overheat";case "cold" -> "brittle";case String other -> other; };
     }
     public boolean carries(net.neoforged.neoforge.fluids.FluidStack stack) {
         return problem(stack).equals("safe");
@@ -72,12 +69,8 @@ public enum PipeMaterial {
     }
     public void describe(java.util.List<net.minecraft.network.chat.Component> lines) { describe(lines, net.neoforged.neoforge.fluids.FluidStack.EMPTY, false); }
 
-    /** The rated range as a scale with the carried fluid's level on it, or with Shift as the grade names and their ranges; through goggles no more is shown. */
-    public void describe(java.util.List<net.minecraft.network.chat.Component> lines, net.neoforged.neoforge.fluids.FluidStack contents, boolean sneaking) {
-        if (sneaking) lines.add(net.minecraft.network.chat.Component.translatable("transport.create_refinery_n_reactors.carries",coldest.detail(),hottest.detail(),strongest.detail()));
-        else lines.add(net.createplant.thermal.GradeScale.line(coldest, hottest, strongest, contents.isEmpty() ? -1 : net.createplant.thermal.FluidState.temperature(contents),
-            contents.isEmpty() ? -1 : net.createplant.thermal.FluidState.pressure(contents)));
-    }
+    /** The rated range, with the carried fluid's state against it; through goggles no more is shown. */
+    public void describe(java.util.List<net.minecraft.network.chat.Component> lines, net.neoforged.neoforge.fluids.FluidStack contents, boolean sneaking) { rating.describe(lines, contents); }
     /** An item's lines: the scale, or with Shift the ranges and the corrosive fluids the material holds against. */
     public void tooltip(java.util.List<net.minecraft.network.chat.Component> lines, boolean shift) {
         describe(lines, net.neoforged.neoforge.fluids.FluidStack.EMPTY, shift);

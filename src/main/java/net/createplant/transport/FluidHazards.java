@@ -16,12 +16,10 @@ import net.neoforged.neoforge.fluids.FluidStack;
 public final class FluidHazards {
     /** How a fluid attacks walls: ordinary acids, hot acid leach liquors (stainless steel gives way; zirconium and resin hold), or fluorides (only nickel alloys hold). */
     public enum Corrosion { NONE, ACID, HOT_ACID, FLUORIDE, HALOGEN, BASE }
-    public record Properties(double kelvin, double bar, Corrosion corrosion, boolean gas) {
+    public record Properties(double kelvin, double pascal, Corrosion corrosion, boolean gas) {
         public boolean corrosive() { return corrosion != Corrosion.NONE; }
-        public net.createplant.thermal.Grade.Heat heat() { return net.createplant.thermal.Grade.Heat.of(kelvin); }
-        public net.createplant.thermal.Grade.Pressure pressure() { return net.createplant.thermal.Grade.Pressure.of(bar); }
     }
-    public static final Properties ORDINARY = new Properties(293, 1, Corrosion.NONE, false);
+    public static final Properties ORDINARY = new Properties(293, FluidState.ATMOSPHERIC_PA, Corrosion.NONE, false);
     private static final Map<String, Corrosion> STRONG = Map.ofEntries(Map.entry("aluminium_sulfate_solution", Corrosion.HOT_ACID),
         Map.entry("titanyl_sulfate_solution", Corrosion.HOT_ACID),
         Map.entry("hydrogen_fluoride", Corrosion.FLUORIDE), Map.entry("fluorine", Corrosion.FLUORIDE), Map.entry("uranium_hexafluoride", Corrosion.FLUORIDE),
@@ -32,7 +30,7 @@ public final class FluidHazards {
         Map.entry("sodium_hypochlorite_solution", Corrosion.HALOGEN),
         Map.entry("caustic_soda_solution", Corrosion.BASE), Map.entry("sodium_aluminate_solution", Corrosion.BASE));
     private static final Map<String, Properties> SPECIAL = Map.ofEntries(
-        entry("nitric_acid",293,1,true,false), entry("nitrogen_dioxide",293,1,true,true),
+        entry("nitric_acid",293,1,true,false), entry("nitrogen_dioxide",298,1,true,true),
         entry("dissolved_spent_fuel",293,1,true,false), entry("plutonium_nitrate_solution",293,1,true,false), entry("high_level_raffinate",293,1,true,false),
         entry("phosphoric_acid",293,1,true,false),
         entry("contaminated_gas",293,1,false,true),
@@ -84,23 +82,21 @@ public final class FluidHazards {
         entry("deuterium_gas",293,1,false,true), entry("tritium_gas",293,1,false,true),
         entry("helium_gas",293,1,false,true), entry("helium_recovery_feed",293,1,false,true), entry("liquid_helium",4,1,false,false));
     private static Map.Entry<String, Properties> entry(String id,int k,int bar,boolean acid,boolean gas) {
-        return Map.entry(id,new Properties(k,bar,acid ? STRONG.getOrDefault(id,Corrosion.ACID) : Corrosion.NONE,gas));
+        return Map.entry(id,new Properties(k,bar*1e5,acid ? STRONG.getOrDefault(id,Corrosion.ACID) : Corrosion.NONE,gas));
     }
     public static Properties nominal(FluidStack fluid) {
         if (fluid.isEmpty()) return ORDINARY;
         if (net.createplant.mixture.MixtureHelper.isMixture(fluid)) {
-            long heat=0,pressure=0,amount=0;
+            double heat=0,pressure=0;long amount=0;
             Corrosion corrosion=Corrosion.NONE;
             if(fluid.has(net.createplant.registry.CEMixtures.MIXTURE_CONTENTS.get()))for(var part:net.createplant.mixture.MixtureHelper.components(fluid)) {
-                heat+=(long)FluidState.temperature(part)*part.getAmount();
-                pressure+=(long)FluidState.pressure(part)*part.getAmount();
+                heat+=FluidState.kelvin(part)*part.getAmount();
+                pressure+=FluidState.pascal(part)*part.getAmount();
                 amount+=part.getAmount();
                 var property=nominal(part.getFluid()).corrosion();
                 if(property.ordinal()>corrosion.ordinal())corrosion=property;
             }
-            int temperature=amount==0 ? FluidState.AMBIENT : (int)((heat+amount/2)/amount);
-            int pressureLevel=amount==0 ? FluidState.NORMAL_PRESSURE : (int)((pressure+amount/2)/amount);
-            return new Properties(FluidState.kelvin(temperature),FluidState.bar(pressureLevel),corrosion,net.createplant.mixture.MixtureHelper.gas(fluid));
+            return new Properties(amount==0 ? FluidState.AMBIENT_K : heat/amount,amount==0 ? FluidState.ATMOSPHERIC_PA : pressure/amount,corrosion,net.createplant.mixture.MixtureHelper.gas(fluid));
         }
         return nominal(fluid.getFluid());
     }
@@ -116,11 +112,10 @@ public final class FluidHazards {
         if(fluid.isEmpty())return ORDINARY;
         var properties=nominal(fluid);
         boolean mixture=net.createplant.mixture.MixtureHelper.isMixture(fluid);
-        // A fluid without state data keeps its own temperature and pressure instead of the nearest level's.
-        double kelvin=mixture || fluid.has(net.createplant.registry.CEThermal.TEMPERATURE.get()) || fluid.has(net.createplant.registry.CEThermal.HEAT_GRADE.get())
-            ? FluidState.kelvin(FluidState.temperature(fluid)) : properties.kelvin();
-        double bar=mixture || fluid.has(net.createplant.registry.CEThermal.PRESSURE.get()) ? FluidState.bar(FluidState.pressure(fluid)) : properties.bar();
-        return new Properties(kelvin,bar,properties.corrosion(),FluidState.gas(fluid));
+        // A fluid without state data keeps its own temperature and pressure.
+        double kelvin=mixture || fluid.has(net.createplant.registry.CEThermal.KELVIN.get()) ? FluidState.kelvin(fluid) : properties.kelvin();
+        double pascal=mixture || fluid.has(net.createplant.registry.CEThermal.PASCAL.get()) ? FluidState.pascal(fluid) : properties.pascal();
+        return new Properties(kelvin,pascal,properties.corrosion(),FluidState.gas(fluid));
     }
     public static Properties named(String path) { return SPECIAL.getOrDefault(path,ORDINARY); }
     private static final Map<String, Properties> EXTERNAL = new java.util.concurrent.ConcurrentHashMap<>();

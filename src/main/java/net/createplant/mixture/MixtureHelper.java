@@ -86,15 +86,15 @@ public final class MixtureHelper {
     }
 
     private static void applyAverageState(FluidStack stack,Map<ResourceLocation,FluidStack> parts) {
-        long temperature=0,pressure=0,amount=0;
+        double kelvin=0,pascal=0;long amount=0;
         for(var part:parts.values()) {
-            temperature+=(long)FluidState.temperature(part)*part.getAmount();
-            pressure+=(long)FluidState.pressure(part)*part.getAmount();
+            kelvin+=FluidState.kelvin(part)*part.getAmount();
+            pascal+=FluidState.pascal(part)*part.getAmount();
             amount+=part.getAmount();
         }
         if(amount==0)return;
-        if(!stack.has(CEThermal.TEMPERATURE.get()))FluidState.setTemperature(stack,(int)((temperature+amount/2)/amount));
-        if(!stack.has(CEThermal.PRESSURE.get()))FluidState.setPressure(stack,(int)((pressure+amount/2)/amount));
+        if(!stack.has(CEThermal.KELVIN.get()))FluidState.setKelvin(stack,kelvin/amount);
+        if(!stack.has(CEThermal.PASCAL.get()))FluidState.setPascal(stack,pascal/amount);
     }
 
     public static MixtureData data(FluidStack stack) {
@@ -172,11 +172,11 @@ public final class MixtureHelper {
             patches.put(id, patch);
         }
         var result=createStack(a.merge(b),new MixtureData(patches),unwrap,gas(first));
-        int temperature=FluidState.average(FluidState.temperature(first),first.getAmount(),FluidState.temperature(second),second.getAmount());
-        int pressure=FluidState.average(FluidState.pressure(first),first.getAmount(),FluidState.pressure(second),second.getAmount());
-        if(!isMixture(result) && FluidState.gas(result,temperature,pressure)!=gas(first))
+        double kelvin=FluidState.average(FluidState.kelvin(first),first.getAmount(),FluidState.kelvin(second),second.getAmount());
+        double pascal=FluidState.average(FluidState.pascal(first),first.getAmount(),FluidState.pascal(second),second.getAmount());
+        if(!isMixture(result) && FluidState.gas(result,kelvin,pascal)!=gas(first))
             result=createStack(a.merge(b),new MixtureData(patches),false,gas(first));
-        return FluidState.with(result,temperature,pressure);
+        return FluidState.with(result,kelvin,pascal);
     }
     public static boolean isMixableLiquid(FluidStack stack) {
         return !stack.isEmpty() && !gas(stack) && (!isMixture(stack) || validContents(stack));

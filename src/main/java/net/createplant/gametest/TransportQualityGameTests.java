@@ -47,20 +47,16 @@ public final class TransportQualityGameTests {
         h.succeed();
     }
     @GameTest(template="test_petrochemical")
-    public static void theScaleMarksTheRatedRangeAndTheContentsLevel(GameTestHelper h) {
-        var copper=net.createplant.thermal.GradeScale.temperature(PipeMaterial.COPPER.coldest,PipeMaterial.COPPER.hottest,13);
-        String marks=copper.getString();
-        h.assertTrue(marks.length()==17 && marks.charAt(13)=='●' && marks.charAt(0)=='◆' && marks.charAt(1)=='·' && marks.charAt(16)=='◆',"Seventeen marks, a diamond on each grade, with the contents' level filled in: "+marks);
-        var styles=new java.util.ArrayList<net.minecraft.network.chat.TextColor>();
-        copper.visit((style,text)->{styles.add(style.getColor());return java.util.Optional.empty();},net.minecraft.network.chat.Style.EMPTY);
-        var white=net.minecraft.network.chat.TextColor.fromLegacyFormat(net.minecraft.ChatFormatting.WHITE);
-        h.assertTrue(styles.get(8)==white && styles.get(12)==white && styles.get(4)!=white
-            && styles.get(13)==net.minecraft.network.chat.TextColor.fromLegacyFormat(net.minecraft.ChatFormatting.GREEN),
-            "Copper's ambient-to-hot range is white and a level inside it is green");
-        var hot=net.createplant.thermal.GradeScale.temperature(PipeMaterial.COPPER.coldest,PipeMaterial.COPPER.hottest,16);
-        var last=new net.minecraft.network.chat.TextColor[1];
-        hot.visit((style,text)->{if(text.equals("●"))last[0]=style.getColor();return java.util.Optional.empty();},net.minecraft.network.chat.Style.EMPTY);
-        h.assertTrue(last[0]==net.minecraft.network.chat.TextColor.fromLegacyFormat(net.minecraft.ChatFormatting.RED),"A level outside the range is red");
+    public static void theRatingMarksTheRatedRangeAndTheContentsState(GameTestHelper h) {
+        var rating=PipeMaterial.COPPER.rating;
+        var warm=new java.util.ArrayList<net.minecraft.network.chat.Component>();rating.describe(warm,FluidForm.STEAM.stack(1000));
+        var hot=new java.util.ArrayList<net.minecraft.network.chat.Component>();rating.describe(hot,net.createplant.thermal.FluidState.with(FluidForm.STEAM.stack(1000),1073.15,net.createplant.thermal.FluidState.ATMOSPHERIC_PA));
+        var green=net.minecraft.network.chat.TextColor.fromLegacyFormat(net.minecraft.ChatFormatting.GREEN);
+        var red=net.minecraft.network.chat.TextColor.fromLegacyFormat(net.minecraft.ChatFormatting.RED);
+        h.assertTrue(warm.size()==2 && hot.size()==2 && warm.getFirst().getStyle().getColor()==null && warm.getLast().getStyle().getColor()==green && hot.getLast().getStyle().getColor()==red,
+            "The range line is plain, and the contents' state is green inside the rated range and red outside it: "+warm+" / "+hot);
+        h.assertTrue(rating.verdict(573.15,net.createplant.thermal.FluidState.ATMOSPHERIC_PA).equals("safe") && rating.verdict(1073.15,net.createplant.thermal.FluidState.ATMOSPHERIC_PA).equals("hot") && rating.verdict(150,net.createplant.thermal.FluidState.ATMOSPHERIC_PA).equals("cold")
+            && rating.verdict(573.15,6e6).equals("pressure"),"A state outside the rated temperatures or pressure is named by what it exceeds");
         h.succeed();
     }
     @GameTest(template="test_petrochemical")
@@ -77,8 +73,8 @@ public final class TransportQualityGameTests {
         var chlorine=new FluidStack(net.createplant.registry.CEChlorAlkali.CHLORINE.get(),1000);
         PipeMaterial.STAINLESS.describe(goggles,chlorine,false);
         net.createplant.thermal.TankGrade.of(AllBlocks.FLUID_TANK.get()).describe(goggles,chlorine,false);
-        h.assertTrue(goggles.size()==3 && goggles.stream().noneMatch(line->line.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents key && key.getKey().endsWith(".resistance")),
-            "Goggles show the scales and the tank kind, never the resistance: "+goggles);
+        h.assertTrue(goggles.size()==5 && goggles.stream().filter(line->line.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents key && key.getKey().endsWith(".rating")).count()==2 && goggles.stream().noneMatch(line->line.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents key && key.getKey().endsWith(".resistance")),
+            "Goggles show the scales, the fluid's state against each and the tank kind, never the resistance");
         h.assertTrue(PipeMaterial.STAINLESS.attacking(chlorine)==FluidHazards.Corrosion.HALOGEN && PipeMaterial.NICKEL_ALLOY.attacking(chlorine)==FluidHazards.Corrosion.NONE,
             "Chlorine attacks stainless steel as a halogen and spares nickel alloy");
         h.succeed();

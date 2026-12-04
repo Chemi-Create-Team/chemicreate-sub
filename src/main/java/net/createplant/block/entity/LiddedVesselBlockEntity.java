@@ -76,7 +76,8 @@ public class LiddedVesselBlockEntity extends ReactorMachineBlockEntity implement
     private final FluidStack[] liquidDisplay=new FluidStack[12],gasDisplay=new FluidStack[12];
     private List<FluidStack> liquidLayers = List.of(), gasLayers = List.of();
     private List<GasLayer> gasDraws = List.of();
-    private static final int STORAGE_GAS = -1, PASS_THROUGH_GAS = -2, ATMOSPHERIC = net.createplant.thermal.FluidState.pressureLevel(1);
+    private static final int STORAGE_GAS = -1, PASS_THROUGH_GAS = -2;
+    private static final double ATMOSPHERIC = net.createplant.thermal.FluidState.ATMOSPHERIC_PA;
     private record GasLayer(int bank, FluidStack fluid) { }
     private final net.createplant.thermal.TankHeating heating=new net.createplant.thermal.TankHeating();
     /** The game time of the last heating pass, so a pass made between the regular ones is charged only the ticks since. */
@@ -170,8 +171,8 @@ public class LiddedVesselBlockEntity extends ReactorMachineBlockEntity implement
 
     public float frostLevel() {
         var owner=getControllerBE();if(owner==null)return 0;
-        if(!owner.tankInventory.isEmpty() && net.createplant.transport.FluidHazards.of(owner.tankInventory.getFluid()).heat().ordinal()<=1)return 1;
-        for(int i=0;i<PROCESS_TANKS;i++)if(!owner.climateFluid(i).isEmpty() && net.createplant.transport.FluidHazards.of(owner.climateFluid(i)).heat().ordinal()<=1)return 1;
+        if(!owner.tankInventory.isEmpty() && net.createplant.transport.FluidHazards.of(owner.tankInventory.getFluid()).kelvin()<283.15)return 1;
+        for(int i=0;i<PROCESS_TANKS;i++)if(!owner.climateFluid(i).isEmpty() && net.createplant.transport.FluidHazards.of(owner.climateFluid(i)).kelvin()<283.15)return 1;
         return 0;
     }
     public boolean maintenanceSafe() {
@@ -579,9 +580,9 @@ public class LiddedVesselBlockEntity extends ReactorMachineBlockEntity implement
         var fluid=tankInventory.getFluid();
         if(fluid.isEmpty() || !net.createplant.transport.FluidHazards.of(fluid).gas())return;
         int kept=net.createplant.thermal.FluidMaterials.heavierThanAir(fluid) ? Math.min(fluid.getAmount(),tankInventory.volumeCapacity()) : 0;
-        if(kept==fluid.getAmount() && net.createplant.thermal.FluidState.pressure(fluid)<=ATMOSPHERIC)return;
+        if(kept==fluid.getAmount() && net.createplant.thermal.FluidState.pascal(fluid)<=ATMOSPHERIC*1.01)return;
         var released=tankInventory.drain(fluid.getAmount()-kept,FluidAction.EXECUTE);
-        if(kept>0){var settled=tankInventory.getFluid().copy();net.createplant.thermal.FluidState.setPressure(settled,ATMOSPHERIC);tankInventory.setFluid(settled);}
+        if(kept>0){var settled=tankInventory.getFluid().copy();net.createplant.thermal.FluidState.setPascal(settled,ATMOSPHERIC);tankInventory.setFluid(settled);}
         if(released.isEmpty())return;
         ToxicGas.release(level,top(),released);
         ((ServerLevel)level).sendParticles(ParticleTypes.CLOUD,top().getX()+.5,top().getY()+.5,top().getZ()+.5,8,.3,.3,.3,.05);

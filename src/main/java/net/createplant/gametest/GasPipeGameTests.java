@@ -10,7 +10,6 @@ import net.createplant.CreatePlant;
 import net.createplant.block.PressureValveBlock;
 import net.createplant.block.entity.PipeGasFlow;
 import net.createplant.registry.*;
-import net.createplant.thermal.Grade;
 import net.minecraft.core.*;
 import net.minecraft.gametest.framework.*;
 import net.minecraft.world.level.block.state.BlockState;
@@ -79,8 +78,8 @@ public final class GasPipeGameTests {
             h.assertTrue(flow(h,2).flowBand()==0 && flow(h,4).flowBand()==0,"Stored pressure alone is silent");
             inlet.generatedSpeed.setValue(64);outlet.generatedSpeed.setValue(64);
         }).thenWaitUntil(()->{
-            h.assertTrue(flow(h,2).pressureBand()==Grade.Pressure.HIGH.ordinal() && flow(h,4).pressureBand()==Grade.Pressure.PRESSURISED.ordinal(),
-                "Gas in motion is heard at its actual grade on either side of the reducer");
+            h.assertTrue(flow(h,2).highPressure() && !flow(h,4).highPressure(),
+                "Gas in motion is heard at its actual pressure on either side of the reducer");
             h.assertTrue(flow(h,2).flowBand()>0 && flow(h,4).flowBand()>0,"Both flowing pipes publish an audible band");
             var pipe=h.getBlockEntity(SOURCE.east(2));
             h.assertTrue(pipe.getUpdateTag(h.getLevel().registryAccess()).contains("GasFlow") && !pipe.saveWithoutMetadata(h.getLevel().registryAccess()).contains("GasFlow"),

@@ -6,7 +6,7 @@ import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.fluids.FluidStack;
 
 public final class SteamCondensate {
-    public static final double BOILING_KELVIN = 373.15;
+    public static final double BOILING_KELVIN = 373.15, CONDENSATE_KELVIN = 366.9;
 
     private SteamCondensate() { }
 
@@ -15,8 +15,8 @@ public final class SteamCondensate {
     }
 
     public static boolean vapour(FluidStack stack) {
-        return SteamGrades.of(stack) != null || MixtureHelper.isMixture(stack) && MixtureHelper.gas(stack)
-            && MixtureHelper.components(stack).stream().anyMatch(part -> SteamGrades.of(part) != null);
+        return Steam.is(stack) || MixtureHelper.isMixture(stack) && MixtureHelper.gas(stack)
+            && MixtureHelper.components(stack).stream().anyMatch(part -> Steam.is(part));
     }
 
     public record Split(FluidStack gas, FluidStack water) { }
@@ -27,11 +27,11 @@ public final class SteamCondensate {
         var gasParts = new java.util.ArrayList<FluidStack>();
         int amount = 0;
         for (var part : MixtureHelper.components(source)) {
-            int taken = SteamGrades.of(part) == null ? 0 : Math.min(capacity - amount, part.getAmount());
+            int taken = !Steam.is(part) ? 0 : Math.min(capacity - amount, part.getAmount());
             amount += taken;
             if (taken < part.getAmount()) gasParts.add(part.copyWithAmount(part.getAmount() - taken));
         }
-        boolean dried=amount>0 && gasParts.stream().noneMatch(part -> SteamGrades.of(part)!=null);
+        boolean dried=amount>0 && gasParts.stream().noneMatch(part -> Steam.is(part));
         var gas=FluidStack.EMPTY;
         for (var part:gasParts) {
             if (dried) part.set(CEThermal.CONDENSATE.get(),true);
@@ -40,13 +40,13 @@ public final class SteamCondensate {
         var water = amount == 0 ? FluidStack.EMPTY : new FluidStack(Fluids.WATER, amount);
         if (!water.isEmpty()) {
             water.set(CEThermal.CONDENSATE.get(), true);
-            water = withTemperature(water, Math.min(kelvin, FluidState.kelvin(9)));
+            water = withTemperature(water, Math.min(kelvin, CONDENSATE_KELVIN));
         }
         return new Split(gas, water);
     }
 
     public static FluidStack withTemperature(FluidStack source, double kelvin) {
         if (source.isEmpty()) return source;
-        return FluidState.with(source,FluidState.temperatureLevel(kelvin),FluidState.pressure(source));
+        return FluidState.with(source,kelvin,FluidState.pascal(source));
     }
 }

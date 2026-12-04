@@ -33,13 +33,13 @@ public final class ThermalStreams {
     }
     public static Conversion cooling(FluidStack stack){
         if(stack.isEmpty())return null;
-        if (stack.is(CEProcessFluids.WATER_GAS.get()) && FluidHazards.of(stack).heat().compareTo(Grade.Heat.AMBIENT) > 0)
+        if (stack.is(CEProcessFluids.WATER_GAS.get()) && FluidHazards.of(stack).kelvin() >= 373)
             return new Conversion(1, stack.getFluid(), 1);
         for(var pair:Aliases.COOLED.entrySet())if(pair.getKey().matches(stack))return new Conversion(1,pair.getValue(),1);
         if(FluidForm.HOT_REACTOR_COOLANT.matches(stack))return new Conversion(1,FluidForm.WARM_WATER,1);
         if(FluidForm.PRESSURISED_WATER.matches(stack))return new Conversion(1,FluidForm.WARM_WATER,1);
         for(var coolant:Aliases.LIQUID_COOLANTS)if(coolant.warmed().matches(stack))return new Conversion(1,coolant.cooled(),1);
-        if(SteamGrades.of(stack)!=null)return new Conversion(1,net.minecraft.world.level.material.Fluids.WATER,1);
+        if(Steam.is(stack))return new Conversion(1,net.minecraft.world.level.material.Fluids.WATER,1);
         var pair=FluidState.gas(stack) ? PhaseChange.ofVapour(stack) : null;
         return pair==null || cryogenic(stack) ? null : new Conversion(pair.ratio(),pair.liquid(),1);
     }
@@ -60,16 +60,17 @@ public final class ThermalStreams {
             if(!cryogenic(vapour))inputs.put(net.minecraft.core.registries.BuiltInRegistries.FLUID.getKey(vapour.getFluid()).getPath(),vapour);
         }
         var waterGas=new FluidStack(CEProcessFluids.WATER_GAS.get(),1);
-        FluidState.setTemperature(waterGas,12);
+        FluidState.setKelvin(waterGas,573.15);
         inputs.put("water_gas",waterGas);
         return java.util.List.copyOf(inputs.values());
     }
     public static boolean accepts(FluidStack stack,FluidStack required) {
         if(!FluidThermal.mixable(stack,required) || FluidState.gas(stack)!=FluidState.gas(required))return false;
         var type=required.getFluid();
-        if(FluidIdentity.controlled(type) && FluidState.pressure(required)>FluidState.NORMAL_PRESSURE
-            && FluidState.pressure(stack)<FluidState.pressure(required))return false;
-        if(FluidState.temperature(required)>=12 && FluidState.temperature(stack)<FluidState.temperature(required))return false;
-        return FluidState.temperature(required)>=12 || FluidIdentity.requirement(type).maxTemperature()>=FluidState.temperature(stack);
+        if(FluidIdentity.controlled(type) && FluidState.pascal(required)>FluidState.ATMOSPHERIC_PA
+            && FluidState.pascal(stack)<FluidState.pascal(required)*(1-1e-3))return false;
+        boolean hot=FluidState.kelvin(required)>=573.15;
+        if(hot && FluidState.kelvin(stack)<FluidState.kelvin(required)-.5)return false;
+        return hot || FluidIdentity.requirement(type).maxKelvin()>=FluidState.kelvin(stack);
     }
 }

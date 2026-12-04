@@ -67,7 +67,7 @@ public class PressureValveBlockEntity extends SmartBlockEntity implements IHaveG
         if (level == null || level.isClientSide || waiting || input.isEmpty()) return;
         var change=Compression.change(input.getFluid(),false);
         if(change==null)change=net.createplant.thermal.PhaseChange.transfer(input.getFluid(),
-            net.createplant.thermal.FluidState.temperature(input.getFluid()),net.createplant.thermal.FluidState.pressure(input.getFluid()));
+            net.createplant.thermal.FluidState.kelvin(input.getFluid()),net.createplant.thermal.FluidState.pascal(input.getFluid()));
         int batches=change.fitting(change.batches(input.getFluidAmount()),output);
         if(batches<=0){waiting=true;return;}
         input.drain(batches*change.consumed(),EXECUTE);

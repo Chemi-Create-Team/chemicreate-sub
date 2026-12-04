@@ -108,10 +108,10 @@ public class CreativeCatalogGameTests {
     public static void pickedFluidStateSurvivesTheBucket(GameTestHelper h) {
         var bucket=new net.minecraft.world.item.ItemStack(net.createplant.registry.CEItems.NITROGEN_GAS_BUCKET.get());
         var nominal=net.createplant.item.StatefulBuckets.contents(bucket,((net.minecraft.world.item.BucketItem)bucket.getItem()).content);
-        var picked=FluidState.with(nominal,1,12);
+        var picked=FluidState.with(nominal,70,60e5);
         net.createplant.item.StatefulBuckets.write(picked,bucket);
         var read=net.createplant.item.StatefulBuckets.contents(bucket,((net.minecraft.world.item.BucketItem)bucket.getItem()).content);
-        h.assertTrue(FluidState.temperature(read)==1 && FluidState.pressure(read)==12 && !FluidState.gas(read),"The same nitrogen bucket holds liquid and keeps both chosen values");
+        h.assertTrue(Math.abs(FluidState.kelvin(read)-70)<.5 && Math.abs(FluidState.pascal(read)-60e5)<1 && !FluidState.gas(read),"The same nitrogen bucket holds liquid and keeps both chosen values");
         h.succeed();
     }
 }

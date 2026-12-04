@@ -4,7 +4,7 @@ import net.createplant.registry.CEThermal;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 
-/** A stream that is partly liquid and partly gas (docs/two-phase-flow.md). Temperature and pressure stay rounded to their levels; the phase mix does not. */
+/** A stream that is partly liquid and partly gas (docs/two-phase-flow.md). The phase mix is kept in eighths. */
 public final class TwoPhase {
     /** A stream's own phase is the stack's amount unit. {@code kelvin} is the boiling point the two parts leave at. */
     public record Split(FluidStack liquid,FluidStack gas,double kelvin) { }
@@ -34,19 +34,19 @@ public final class TwoPhase {
     /** Divides {@code units} of the stream into its liquid and gas. What does not convert in whole batches stays in the stream's own phase, so no matter is made. */
     public static Split split(FluidStack stream,int units) {
         var base=plain(stream);
-        int pressure=FluidState.pressure(base);
+        double pressure=FluidState.pascal(base);
         double boil=FluidState.boilingKelvin(base,pressure);
-        if(!Double.isFinite(boil))boil=FluidState.kelvin(FluidState.temperature(base));
-        int liquidLevel=FluidState.levelFor(base,boil,pressure,false), gasLevel=FluidState.levelFor(base,boil,pressure,true);
+        if(!Double.isFinite(boil))boil=FluidState.kelvin(base);
+        double liquidKelvin=HeatContent.inPhase(base,boil,false), gasKelvin=HeatContent.inPhase(base,boil,true);
         double gasShare=share(stream);
         if(!FluidState.gas(base)) {
-            var change=PhaseChange.transfer(base,gasLevel,pressure);
+            var change=PhaseChange.transfer(base,gasKelvin,pressure);
             int batches=change.batches((int)(units*gasShare));
-            return new Split(FluidState.with(base,liquidLevel,pressure).copyWithAmount(units-batches*change.consumed()),change.output(batches),boil);
+            return new Split(FluidState.with(base,liquidKelvin,pressure).copyWithAmount(units-batches*change.consumed()),change.output(batches),boil);
         }
-        var change=PhaseChange.transfer(base,liquidLevel,pressure);
+        var change=PhaseChange.transfer(base,liquidKelvin,pressure);
         int batches=change.batches((int)(units*(1-gasShare)));
-        return new Split(change.output(batches),FluidState.with(base,gasLevel,pressure).copyWithAmount(units-batches*change.consumed()),boil);
+        return new Split(change.output(batches),FluidState.with(base,gasKelvin,pressure).copyWithAmount(units-batches*change.consumed()),boil);
     }
 
     /**

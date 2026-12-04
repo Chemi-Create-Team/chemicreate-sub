@@ -67,14 +67,14 @@ public final class ProcessMeasurement {
             @Override public float getCurrentTemperature() {
                 if (total==0) return AMBIENT_C;
                 double sum=0;
-                for (var stack:stacks) sum+=FluidState.kelvin(FluidState.temperature(stack))*stack.getAmount();
+                for (var stack:stacks) sum+=FluidState.kelvin(stack)*stack.getAmount();
                 return (float)(sum/total-273.15);
             }
             @Override public float getCurrentPressure() {
                 if (total==0) return NORMAL_MPA;
-                double bar=0;
-                for (var stack:stacks) bar=Math.max(bar,FluidState.bar(FluidState.pressure(stack)));
-                return (float)(bar/10);
+                double pascal=0;
+                for (var stack:stacks) pascal=Math.max(pascal,FluidState.pascal(stack));
+                return (float)(pascal/1e6);
             }
         };
     }

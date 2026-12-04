@@ -11,7 +11,8 @@ import net.createplant.block.HorizontalFluidTankBlock;
 import net.createplant.block.entity.HorizontalTankBlockEntity;
 import net.createplant.compat.display.MachineReadings;
 import net.createplant.thermal.FluidThermal;
-import net.createplant.thermal.SteamGrades;
+import net.createplant.thermal.FluidState;
+import net.createplant.thermal.Steam;
 import net.createplant.registry.CETransport;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -60,6 +61,8 @@ public final class HorizontalTankBoilerSizeGameTests {
         h.assertTrue(result.getResult().consumesAction() && fuel.isEmpty(), "A finite fuel item fires this real burner");
     }
 
+    private static boolean isGrade(FluidStack steam, FluidStack grade) { return Steam.is(steam) && Math.abs(FluidState.pascal(steam) - FluidState.pascal(grade)) < 1 && Math.abs(FluidState.kelvin(steam) - FluidState.kelvin(grade)) < .5; }
+
     private static void near(GameTestHelper h, double actual, double expected, String description) {
         h.assertTrue(Double.isFinite(actual) && Math.abs(actual - expected) <= Math.max(.01, Math.abs(expected) * 1e-8),
             description + ": " + actual + " / " + expected);
@@ -79,7 +82,7 @@ public final class HorizontalTankBoilerSizeGameTests {
 
     private static void verify(GameTestHelper h, Direction.Axis axis, int width) {
         var block = CETransport.STAINLESS_BOILER.get();
-        var grade = SteamGrades.HIGH_PRESSURE;
+        var grade = Steam.saturated(60e5, 1);double joules = Steam.joulesPerMb(grade);
         var state = block.defaultBlockState().setValue(HorizontalFluidTankBlock.AXIS, axis);
         for (int along = 0; along < LENGTH; along++) for (int up = 0; up < width; up++) for (int across = 0; across < width; across++)
             h.setBlock(cell(axis, along, up, across), state);
@@ -122,19 +125,19 @@ public final class HorizontalTankBoilerSizeGameTests {
         for (int across = 0; across < width; across++) {
             var terminal = part(h, cell(axis, LENGTH - 1, 0, across));terminal.generateSteam();
             h.assertTrue(terminal.steam().getFluidAmount() > 0, "Every independently heated lower-end tube row produces finite steam");
-            h.assertTrue(SteamGrades.of(terminal.steam().getFluid()) == grade, "The casing selects the steam grade even with superheated burners");
-            steamMass += terminal.steam().getFluidAmount();steamEnergy += terminal.steam().getFluidAmount()*grade.joulesPerMb();work += terminal.heatWatts()/20;
+            h.assertTrue(isGrade(terminal.steam().getFluid(), grade), "The casing selects the steam grade even with superheated burners");
+            steamMass += terminal.steam().getFluidAmount();steamEnergy += terminal.steam().getFluidAmount()*joules;work += terminal.heatWatts()/20;
             credit += terminal.saveWithoutMetadata(level.registryAccess()).getDouble("TubeHeat");
         }
         h.assertTrue(root.getTankInventory().getFluidAmount() + steamMass == FEED && storedMass(h, axis, width) == FEED,
             "All parallel tube rows share finite water without duplicating or losing mass");
-        near(h, work, width * LENGTH * 131.072 * grade.joulesPerMb() / 20,
+        near(h, work, width * LENGTH * 2 * 32768 / (joules - 2008) * joules / 20,
             "The first production step uses the calibrated heat supplied by its individual burners");
         near(h, steamEnergy+credit, work, "Fixed steam cost plus saved rounding credit equals burner heat");
 
         h.assertTrue(output.fill(new FluidStack(Fluids.WATER, 1000), EXECUTE) == 0, "A boiling end outlet gives steam and takes no water");
         int held = hot.steam().getFluidAmount();var preview = output.drain(held, SIMULATE);
-        h.assertTrue(SteamGrades.of(preview) == grade && preview.getAmount() == held && hot.steam().getFluidAmount() == held,
+        h.assertTrue(isGrade(preview, grade) && preview.getAmount() == held && hot.steam().getFluidAmount() == held,
             "An end outlet previews the lower row's retained steam without draining it");
         h.assertTrue(roof.getFluidInTank(0).getAmount() == held && roof.drain(held, SIMULATE).is(preview.getFluid())
             && oppositeEnd.drain(preview, SIMULATE).getAmount() == held,
@@ -156,10 +159,10 @@ public final class HorizontalTankBoilerSizeGameTests {
         h.assertTrue(root.getWidth() == width && root.getHeight() == LENGTH && storedMass(h, axis, width) + exported == FEED,
             "Reload retains all cell owners, dimensions, shared water and separate tube steam");
         double savedEnergy = 0;
-        for (int across = 0; across < width; across++) savedEnergy += part(h, cell(axis, LENGTH - 1, 0, across)).steam().getFluidAmount()*grade.joulesPerMb();
-        near(h, savedEnergy, steamEnergy - preview.getAmount()*grade.joulesPerMb(), "Reload also retains the exact unexported steam energy");
+        for (int across = 0; across < width; across++) savedEnergy += part(h, cell(axis, LENGTH - 1, 0, across)).steam().getFluidAmount()*joules;
+        near(h, savedEnergy, steamEnergy - preview.getAmount()*joules, "Reload also retains the exact unexported steam energy");
 
-        var fullCharge = grade.stack(Integer.MAX_VALUE);
+        var fullCharge = grade.copyWithAmount(Integer.MAX_VALUE);
         int extra = hot.steam().fill(fullCharge, EXECUTE);remaining = root.getTankInventory().getFluidAmount();hot.generateSteam();
         h.assertTrue(hot.status().equals("output") && root.getTankInventory().getFluidAmount() == remaining && hot.heatWatts() == 0,
             "A full lower-end steam row retains the entire shared feed and consumes no more burner work");

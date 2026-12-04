@@ -94,7 +94,7 @@ public class CondenserWaterboxBlockEntity extends SmartBlockEntity implements IH
         watts = 0;
         var rotor = rotor();
         if (!formed || rotor == null) { ProductionMonitor.limitedBy(this, "structure");return; }
-        int maximum = Math.min(845000, (int) (net.createplant.atomics.thermal.TurbineThermal.MAX_FLOW * net.createplant.thermal.SteamGrades.ORDINARY.condenserHeatPerMb() / 20));
+        int maximum = Math.min(845000, (int) (net.createplant.atomics.thermal.TurbineThermal.MAX_FLOW * net.createplant.thermal.Steam.condenserHeatPerMb(net.createplant.thermal.Steam.stack(net.createplant.thermal.FluidState.kelvinInPhase(new FluidStack(net.minecraft.world.level.material.Fluids.WATER, 1), 0, net.createplant.thermal.FluidState.ATMOSPHERIC_PA, true), net.createplant.thermal.FluidState.ATMOSPHERIC_PA, 1)) / 20));
         ProductionMonitor.plan(this, maximum * 20d, 0, 0);
         if (cold.isEmpty() || rotor.thermodynamics().pendingCondenserJoules() <= 0) {
             ProductionMonitor.limitedBy(this, cold.isEmpty() ? "water" : "steam");return;

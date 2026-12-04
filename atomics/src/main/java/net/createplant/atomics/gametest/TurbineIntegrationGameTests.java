@@ -168,7 +168,7 @@ public final class TurbineIntegrationGameTests {
             ends[i] = part(h, BASE.offset(length - 1, 0, i));
             outputs[i] = port(h, BASE.offset(1, 2, i), Direction.UP);
         }
-        var grade = SteamGrades.HIGH_PRESSURE;
+        var grade = FluidState.with(new FluidStack(Fluids.WATER, 1), FluidState.kelvinInPhase(new FluidStack(Fluids.WATER, 1), 0, 60e5, true), 60e5);
         int ticks = 1250, converted = 0;
         double totalSU = 0;
         for (int tick = 0; tick < ticks; tick++) {
@@ -176,7 +176,7 @@ public final class TurbineIntegrationGameTests {
             for (int i = 0; i < ends.length; i++) {
                 ends[i].generateSteam();
                 var steam = outputs[i].drain(Integer.MAX_VALUE, EXECUTE);
-                h.assertTrue(SteamGrades.of(steam) == grade && turbinePort.fill(steam, EXECUTE) == steam.getAmount(), "A roof outlet carries its row's rated steam into the actual turbine inlet");
+                h.assertTrue(Steam.is(steam) && Math.abs(Steam.joulesPerMb(steam) - Steam.joulesPerMb(grade)) < 1 && turbinePort.fill(steam, EXECUTE) == steam.getAmount(), "A roof outlet carries its row's rated steam into the actual turbine inlet");
                 charge += steam.getAmount();
             }
             h.assertTrue(turbine.thermodynamics().step(true, charge) == charge, "The high-pressure rotor expands the whole charge");

@@ -544,8 +544,8 @@ public class FuelChannelBlockEntity extends SmartBlockEntity implements IHaveGog
         if(quality>=1)return FluidForm.HIGH_PRESSURE_STEAM.stack(amount);
         if(quality<=0)return liquidStack(liquidSlot,amount);
         var base=FluidForm.HIGH_PRESSURE_STEAM.stack(1);
-        int pressure=FluidState.pressure(base);
-        var liquid=FluidState.with(base,FluidState.levelFor(base,FluidState.boilingKelvin(base,pressure),pressure,false),pressure).copyWithAmount(amount);
+        double pressure=FluidState.pascal(base);
+        var liquid=FluidState.with(base,FluidState.kelvinInPhase(base,FluidState.boilingKelvin(base,pressure),pressure,false),pressure).copyWithAmount(amount);
         return TwoPhase.mark(liquid,quality);
     }
     /** Water that has not started to boil, by slot: pressurised water, warm water or plain water. */

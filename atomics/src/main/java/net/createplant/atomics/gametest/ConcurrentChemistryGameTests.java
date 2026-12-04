@@ -203,7 +203,7 @@ public class ConcurrentChemistryGameTests {
                                         + " "
                                         + be.status());
                         if (be.module().stress > 0) ReactorGameTests.speed(be, 32);
-                        maxPressure[0] = Math.max(maxPressure[0], (be.displayedFluid(0).isEmpty() ? 0 : net.createplant.transport.FluidHazards.of(be.displayedFluid(0)).pressure().ordinal()));
+                        maxPressure[0] = Math.max(maxPressure[0], (be.displayedFluid(0).isEmpty() ? 0 : net.createplant.transport.FluidHazards.of(be.displayedFluid(0)).pascal() / 1e5));
                         maxTemperature[0] =
                                 Math.max(maxTemperature[0], be.currentBurnerHeat().ordinal());
                     }

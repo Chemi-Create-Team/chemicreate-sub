@@ -5,7 +5,6 @@ import net.createplant.block.GasTankContainerBlock;
 import net.createplant.registry.CETransport;
 import net.createplant.thermal.FluidState;
 import net.createplant.thermal.FluidThermal;
-import net.createplant.thermal.Grade;
 import net.createplant.thermal.ThermalFluidTank;
 import net.createplant.thermal.TwoPhase;
 import net.minecraft.core.BlockPos;
@@ -31,7 +30,7 @@ public class HighPressureSeparatorBlockEntity extends GasTankContainerBlockEntit
     public HighPressureSeparatorBlockEntity(BlockPos pos, BlockState state) { super(CETransport.HIGH_PRESSURE_SEPARATOR_ENTITY.get(), pos, state); }
 
     private ThermalFluidTank buffer() {
-        return new ThermalFluidTank(PER_BLOCK, fluid -> changed()) { @Override protected int storageRatio() { return Grade.Pressure.HIGH.storageRatio(); } };
+        return new ThermalFluidTank(PER_BLOCK, fluid -> changed()) { @Override protected int storageRatio() { return ThermalFluidTank.storageRatio(200e5); } };
     }
 
     private void changed() {

@@ -49,7 +49,7 @@ public final class GasTankDrain {
     }
 
     private static Set<Fluid> drySpecies(FluidStack mixture) {
-        return MixtureHelper.components(mixture).stream().filter(part -> SteamGrades.of(part)==null).map(FluidStack::getFluid).collect(Collectors.toSet());
+        return MixtureHelper.components(mixture).stream().filter(part -> !Steam.is(part)).map(FluidStack::getFluid).collect(Collectors.toSet());
     }
 
     private static FluidStack unmarked(FluidStack stack) {

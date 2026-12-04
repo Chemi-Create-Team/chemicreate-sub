@@ -44,6 +44,10 @@ public final class TurbineThermalGameTests {
         h.succeed();
     }
 
+    private static FluidStack steamAt(double kelvin,double pascal){return Steam.stack(kelvin,pascal,1);}
+    private static FluidStack highSteam(){return Steam.saturated(60e5,1);}
+    private static void closeTo(GameTestHelper h,double a,double b,String why){h.assertTrue(Math.abs(a-b)<=Math.abs(b)*1e-4,why+": "+a+" / "+b);}
+
     public static SteamTurbineBlockEntity[] build(Level l,BlockPos origin){return build(l,origin,new int[]{5,6,7,8,9,13,14,15});}
     /** Rotors tick in the order they are placed. */
     private static SteamTurbineBlockEntity[] build(Level l,BlockPos origin,int[] order){
@@ -61,12 +65,12 @@ public final class TurbineThermalGameTests {
     @GameTest(template="test_fractionation")
     public static void expansionConservesEnergyAndRespondsToVacuumAndTemperature(GameTestHelper h){
         var pair=build(h.getLevel(),h.absolutePos(BlockPos.ZERO));
-        for(var grade:SteamGrades.values()){
+        for(var grade:java.util.List.of(steamAt(573.15,101325),highSteam(),steamAt(1073.15,60e5),Steam.outlet(steamAt(573.15,101325),1,false))){
             var high=pair[0].thermodynamics();var low=pair[1].thermodynamics();high.clear();low.clear();
-            high.input().fill(grade.stack(100),EXECUTE);high.step(true,100);
-            near(h,high.work(),100*grade.workPerMb(false),"High stage work is fixed by grade");
+            high.input().fill(grade.copyWithAmount(100),EXECUTE);high.step(true,100);
+            near(h,high.work(),100*Steam.workPerMb(grade,false),"High stage work is fixed by grade");
             low.input().fill(high.exhaust().drain(100,EXECUTE),EXECUTE);low.step(true,100);
-            near(h,high.work()+low.work()+low.condenserJoules(),100*grade.joulesPerMb(),"Both stages and condenser balance");
+            near(h,high.work()+low.work()+low.condenserJoules(),100*Steam.joulesPerMb(grade),"Both stages and condenser balance");
             h.assertTrue(low.exhaust().getFluid().is(Fluids.WATER) && low.exhaust().getFluidAmount()==100,"Steam returns equal ordinary water");
         }
         h.succeed();
@@ -194,9 +198,10 @@ public final class TurbineThermalGameTests {
         });
         h.runAfterDelay(60,()->{
             var tank=((com.simibubi.create.content.fluids.tank.FluidTankBlockEntity)level.getBlockEntity(tankPos)).getControllerBE();
-            h.assertTrue(tank.getTankInventory().getFluidAmount()==1600,
-                "A 128 RPM pump on an ultra-high-pressure main returns condenser water at the fixed radiator throughput: "
-                    +tank.getTankInventory().getFluidAmount());
+            int condensed=charge.getAmount()-((RadiatorBlockEntity)level.getBlockEntity(fan.below().north())).port(Direction.NORTH).getFluidInTank(0).getAmount(),delivered=tank.getTankInventory().getFluidAmount();
+            // Eight 200 mB passes run in 40 ticks; the pump main needs a few ticks to carry the last passes, so at most two are still on the way.
+            h.assertTrue(condensed==1600 && delivered<=condensed && delivered>=condensed-400,
+                "A 128 RPM pump on an ultra-high-pressure main returns condenser water at the fixed radiator throughput: "+delivered+" of "+condensed);
             h.succeed();
         });
     }
@@ -321,10 +326,10 @@ public final class TurbineThermalGameTests {
             h.assertTrue(hp.thermodynamics().input().isEmpty() && hp.thermodynamics().totalWork()==4_000_000 && lp.thermodynamics().totalWork()>0,
                 "Atmospheric steam produces 250 J/mB at the high stage and its exhaust works in the low stage");
             lp.thermodynamics().exhaust().drain(TurbineThermal.CAPACITY,EXECUTE);
-            hp.thermodynamics().input().fill(reactorSteam(4000),EXECUTE);
+            hp.thermodynamics().input().fill(highSteam().copyWithAmount(4000),EXECUTE);
         });
         h.runAfterDelay(120,()->{
-            h.assertTrue(hp.thermodynamics().totalWork()==6_000_000,"The same stage produces 500 J/mB with the high-pressure charge");
+            closeTo(h,hp.thermodynamics().totalWork(),6_000_000,"The same stage produces 500 J/mB with the high-pressure charge");
             h.succeed();
         });
     }
@@ -380,7 +385,7 @@ public final class TurbineThermalGameTests {
     @GameTest(template="test_fractionation")
     public static void lowPressureFacilityUsesSurfaceCondenserVacuumAndThirtyDegreeDischarge(GameTestHelper h){
         var pair=build(h.getLevel(),h.absolutePos(BlockPos.ZERO));var low=pair[1].thermodynamics();
-        low.input().fill(SteamGrades.EXHAUST.stack(1000),EXECUTE);low.step(true,10);
+        low.input().fill(Steam.outlet(steamAt(573.15,101325),1000,false),EXECUTE);low.step(true,10);
         h.assertTrue(low.exhaust().getFluid().is(Fluids.WATER) && low.exhaust().getFluidAmount()==10 && low.work()==2500 && low.condenserJoules()==17580,"Terminal stage returns ordinary water and fixed work and rejection");h.succeed();
     }
 
@@ -389,20 +394,20 @@ public final class TurbineThermalGameTests {
         var pair = build(h.getLevel(), h.absolutePos(BlockPos.ZERO));
         var high = pair[0].thermodynamics();var low = pair[1].thermodynamics();
         for (var rotor : java.util.List.of(high, low)) {
-            rotor.input().fill(SteamGrades.HIGH_PRESSURE.stack(100), EXECUTE);
+            rotor.input().fill(highSteam().copyWithAmount(100), EXECUTE);
             rotor.step(true, 100);double fullWork = rotor.work();
             rotor.clear();
-            rotor.input().fill(SteamGrades.ORDINARY.stack(100), EXECUTE);
+            rotor.input().fill(steamAt(573.15,101325).copyWithAmount(100), EXECUTE);
             rotor.step(true, 100);
-            near(h, rotor.work(), fullWork / 2, "The same flow of fresh atmospheric steam gives half the high-pressure work");
+            closeTo(h, rotor.work(), fullWork / 2, "The same flow of fresh atmospheric steam gives half the high-pressure work");
         }
-        near(h, low.work() + low.condenserJoules(), 100 * SteamGrades.ORDINARY.joulesPerMb(), "The low stage rejects the remaining heat");
+        near(h, low.work() + low.condenserJoules(), 100 * Steam.joulesPerMb(steamAt(573.15,101325)), "The low stage rejects the remaining heat");
         var lookup = h.getLevel().registryAccess();
         pair[0].loadWithComponents(pair[0].saveWithoutMetadata(lookup), lookup);
         var expanded = high.exhaust().drain(100, EXECUTE);
-        h.assertTrue(SteamGrades.of(expanded) == SteamGrades.EXHAUST, "Saving the exhaust preserves its expansion state");
+        h.assertTrue(Steam.exhaust(expanded) && Steam.is(expanded), "Saving the exhaust preserves its expansion state");
         high.input().fill(expanded, EXECUTE);
-        h.assertTrue(high.input().fill(SteamGrades.ORDINARY.stack(1), SIMULATE) == 0, "Fresh steam does not upgrade spent steam through mixing");
+        h.assertTrue(high.input().fill(steamAt(573.15,101325), SIMULATE) == 0, "Fresh steam does not upgrade spent steam through mixing");
         h.assertTrue(high.step(true, 100) == 100 && high.work() == 0, "Expanded steam passes through a second high stage without generating work");
         h.succeed();
     }

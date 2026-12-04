@@ -63,16 +63,16 @@ public final class FluidRoutes {
     public void observe(Level level,List<BlockPos> path,net.neoforged.neoforge.fluids.FluidStack fluid) {
         if (path.isEmpty()) return;
         var properties = FluidHazards.of(fluid);
-        var pressure = properties.pressure();
-        boolean audible = pressure != Grade.Pressure.ATMOSPHERIC && properties.gas();
-        boolean highPressureSteam = pressure.compareTo(Grade.Pressure.HIGH)>=0 && SteamGrades.of(fluid) != null;
+        double pascal = properties.pascal();
+        boolean audible = pascal >= 2e5 && properties.gas();
+        boolean highPressureSteam = pascal >= 20e5 && Steam.is(fluid);
         for (var at : path) {
             if (!level.hasChunkAt(at)) continue;
             var be = level.getBlockEntity(at);
             if (audible && be instanceof com.simibubi.create.foundation.blockEntity.SmartBlockEntity pipe) {
                 var sound = pipe.getBehaviour(PipeGasFlow.TYPE);
                 if (sound != null) {
-                    sound.observe(level.getGameTime(), pressure, fluid.getAmount());
+                    sound.observe(level.getGameTime(), pascal, fluid.getAmount());
                     if (highPressureSteam) sound.observeHighPressureSteam(level.getGameTime());
                 }
             }

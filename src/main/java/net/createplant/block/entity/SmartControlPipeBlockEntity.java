@@ -4,6 +4,8 @@ import java.util.List;
 import com.simibubi.create.content.fluids.FluidTransportBehaviour;
 import com.simibubi.create.foundation.blockEntity.behaviour.*;
 import com.simibubi.create.foundation.blockEntity.behaviour.scrollValue.ScrollValueBehaviour;
+import net.createplant.api.capability.*;
+import net.createplant.api.fluid.ThermodynamicConstants;
 import net.createplant.control.*;
 import net.createplant.control.ControlLoop.*;
 import net.createplant.registry.CEHeating;
@@ -17,10 +19,14 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.*;
+import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
+import org.jetbrains.annotations.Nullable;
 
 /** A flow regulator whose opening follows a setting, its own level or ratio loop, or an instrument panel's command; the regulator's quota carries the throttling. */
-public class SmartControlPipeBlockEntity extends FlowRegulatorBlockEntity implements ControlReadout {
+public class SmartControlPipeBlockEntity extends FlowRegulatorBlockEntity implements ControlReadout,IControlElement,IProcessSensor {
     public static final int BASE_FLOW=128,STALE_TICKS=10,SYNC_TICKS=10;
+    /** Fully open at BASE_FLOW mB/t, taken as the flow at the 1 bar reference drop: 128 L/t is 9216 m³/h. */
+    public static final double KV=BASE_FLOW*20*ThermodynamicConstants.CUBIC_METRES_PER_MILLIBUCKET*3600;
     /** Share of the gap a client-side displayed value closes per tick. */
     public static final float GLIDE=.25f;
     public enum Link { UNLINKED,LOCAL,REMOTE }
@@ -29,6 +35,7 @@ public class SmartControlPipeBlockEntity extends FlowRegulatorBlockEntity implem
     /** Flow through the valve as a share of BASE_FLOW, sampled each control period and synced for the flow gauge; the client glides its needle toward it. */
     private float flowRate,flowSent,flowShown,prevFlowShown;
     private int passed;
+    private float target=1;
     private long commandTick=-1000,lastSync;
     private int manual=100,sv=50;
     private Mode mode=Mode.LEVEL;
@@ -95,6 +102,19 @@ public class SmartControlPipeBlockEntity extends FlowRegulatorBlockEntity implem
         return level.getBlockEntity(panel) instanceof InstrumentPanelBlockEntity p && worldPosition.equals(p.valvePos()) ? p : null;
     }
 
+    @Override public double getActualOpening() { return opening; }
+    @Override public double getTargetOpening() { return target; }
+    /** Moves the manual setting of an unlinked valve; a linked valve follows its loop or panel instead. */
+    @Override public void setTargetOpening(double ratio) { if (link()==Link.UNLINKED) setSetting((int)Math.round(Mth.clamp(ratio,0,1)*100)); }
+    @Override public double getFlowCoefficientKv() { return KV; }
+    @Override public double measure(Quantity quantity,@Nullable ResourceLocation speciesId) {
+        return quantity==Quantity.VOLUME_FLOW_M3S ? flowRate*BASE_FLOW*20*ThermodynamicConstants.CUBIC_METRES_PER_MILLIBUCKET : Double.NaN;
+    }
+    public static void registerCapabilities(RegisterCapabilitiesEvent event) {
+        event.registerBlockEntity(ChemiCreateCapabilities.CONTROL_ELEMENT,CEHeating.SMART_PIPE_ENTITY.get(),(be,side)->be);
+        event.registerBlockEntity(ChemiCreateCapabilities.PROCESS_SENSOR,CEHeating.SMART_PIPE_ENTITY.get(),(be,side)->be);
+    }
+
     @Override public int effectiveLimit() { return Math.round(BASE_FLOW*opening); }
     @Override public float gaugeProgress() { return opening; }
     @Override public void tick() {
@@ -103,7 +123,7 @@ public class SmartControlPipeBlockEntity extends FlowRegulatorBlockEntity implem
         if (level==null || level.isClientSide || level.getGameTime()%ControlLoop.PERIOD!=0) return;
         watchFlow();
         flowRate=Mth.clamp(passed/(float)(BASE_FLOW*ControlLoop.PERIOD),0,1);passed=0;
-        float target=opening;
+        target=opening;
         switch (link()) {
             case UNLINKED -> { status=Status.STABLE;target=manual/100f;opening=target; }
             case LOCAL -> {

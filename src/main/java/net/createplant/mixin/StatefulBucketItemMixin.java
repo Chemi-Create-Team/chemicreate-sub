@@ -33,7 +33,7 @@ public abstract class StatefulBucketItemMixin extends Item {
         var fluid=StatefulBuckets.contents(stack,content);
         if(StatefulBuckets.defaultState(fluid) && !FluidState.gas(fluid))return name;
         return Component.translatable("fluid_state.create_refinery_n_reactors.bucket",name,
-            FluidState.phaseName(fluid),FluidState.temperatureName(FluidState.temperature(fluid)),FluidState.pressureName(FluidState.pressure(fluid)));
+            FluidState.phaseName(fluid),FluidState.temperatureText(FluidState.kelvin(fluid)),FluidState.pressureText(FluidState.pascal(fluid)));
     }
 
     @Override public ItemStack getCraftingRemainingItem(ItemStack stack) {

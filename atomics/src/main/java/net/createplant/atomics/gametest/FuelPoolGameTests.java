@@ -120,7 +120,7 @@ public final class FuelPoolGameTests {
         build(h, BASE, 2, 2);
         var water = water(h, BASE);
         water.fill(new FluidStack(Fluids.WATER, 32000), EXECUTE);
-        h.assertTrue(water.fill(FluidState.with(new FluidStack(Fluids.WATER, 32000), 9, 4), EXECUTE) == 32000,
+        h.assertTrue(water.fill(FluidState.with(new FluidStack(Fluids.WATER, 32000), 366.9, FluidState.ATMOSPHERIC_PA), EXECUTE) == 32000,
             "Cold and warm water must mix through the same supply port");
         var observed = water.getFluidInTank(0);
         h.assertTrue(observed.is(Fluids.WATER), "The open basin mixes both water streams by their heat capacity");
@@ -194,7 +194,7 @@ public final class FuelPoolGameTests {
     public static void hotPoolRejectsFuelUntilCoolWaterIsSupplied(GameTestHelper h) {
         build(h, BASE, 2, 2);
         var coolant = water(h, BASE);
-        var hot = FluidState.with(new FluidStack(Fluids.WATER, POOL_CAPACITY), 9, 4);
+        var hot = FluidState.with(new FluidStack(Fluids.WATER, POOL_CAPACITY), 366.9, FluidState.ATMOSPHERIC_PA);
         var items = h.getLevel().getCapability(Capabilities.ItemHandler.BLOCK, h.absolutePos(BASE), Direction.DOWN);
         var fresh = CENuclear.FUEL_ROD.toStack();
         h.assertTrue(coolant.fill(hot, EXECUTE) == POOL_CAPACITY && !rack(h, BASE).ready()
@@ -227,7 +227,7 @@ public final class FuelPoolGameTests {
     public static void boilingConsumesFiniteWaterInsteadOfCreatingSteamItems(GameTestHelper h) {
         build(h, BASE, 2, 2);
         var water = water(h, BASE);
-        water.fill(FluidState.with(new FluidStack(Fluids.WATER, POOL_CAPACITY), 9, 4), EXECUTE);
+        water.fill(FluidState.with(new FluidStack(Fluids.WATER, POOL_CAPACITY), 373.14, FluidState.ATMOSPHERIC_PA), EXECUTE);
         for (int x=0; x<2; x++) for (int z=0; z<2; z++) {
             var rack = rack(h, BASE.offset(x, 0, z));
             var saved = rack.saveWithoutMetadata(h.getLevel().registryAccess());

@@ -24,14 +24,14 @@ public final class ThermalClientCheck {
     public static void verify(Minecraft mc) throws java.io.IOException {
         var tank=AllBlockEntityTypes.FLUID_TANK.create(BlockPos.ZERO,AllBlocks.FLUID_TANK.getDefaultState());
         tank.setLevel(mc.level);
-        tank.getTankInventory().fill(FluidState.with(new FluidStack(Fluids.WATER,1000),8,4),EXECUTE);
-        tank.getTankInventory().fill(FluidState.with(new FluidStack(Fluids.WATER,1000),10,4),EXECUTE);
+        tank.getTankInventory().fill(FluidState.with(new FluidStack(Fluids.WATER,1000),298.15,1e5),EXECUTE);
+        tank.getTankInventory().fill(FluidState.with(new FluidStack(Fluids.WATER,1000),350.15,1e5),EXECUTE);
         var tooltip=new ArrayList<Component>();
         tank.addToGoggleTooltip(tooltip,false);
         var lines=tooltip.stream().map(Component::getString).toList();
         var result=tank.getTankInventory().getFluid();
-        if(result.getAmount()!=2000 || FluidState.temperature(result)!=9
-            || lines.stream().noneMatch(line->line.contains(net.createplant.thermal.GradeScale.temperature(net.createplant.thermal.TankGrade.LIQUID.coldest,net.createplant.thermal.TankGrade.LIQUID.hottest,9).getString())))
+        if(result.getAmount()!=2000 || Math.abs(FluidState.kelvin(result)-324.15)>1
+            || lines.stream().noneMatch(line->line.contains(FluidState.temperatureText(FluidState.kelvin(result)).getString())))
             throw new IllegalStateException("Native tank state tooltip failed: "+lines);
         java.nio.file.Files.writeString(mc.gameDirectory.toPath().resolve("thermal-client-result.txt"),String.join("\n",lines));
 
@@ -43,8 +43,8 @@ public final class ThermalClientCheck {
             var player=server.getPlayerList().getPlayer(playerId);
             if(player==null)return;
             BlockPos center=player.blockPosition().offset(0,0,4);
-            var liquid=FluidState.with(new FluidStack(Fluids.WATER,1000),4,4);
-            var gas=FluidState.with(new FluidStack(Fluids.WATER,1000),14,4);
+            var liquid=FluidState.with(new FluidStack(Fluids.WATER,1000),298.15,1e5);
+            var gas=FluidState.with(new FluidStack(Fluids.WATER,1000),823.15,1e5);
             var process=net.createplant.registry.CETransport.GAS_RECEIVER.get();
             for(int side:new int[]{-2,2}) {
                 var sample=side<0 ? liquid : gas;

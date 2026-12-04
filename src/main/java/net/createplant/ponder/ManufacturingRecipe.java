@@ -85,21 +85,21 @@ public record ManufacturingRecipe(List<ItemStack> items, List<FluidStack> fluids
                 : name.equals("exchange_chlorine_ammonia") ? new FluidStack(CEChlorAlkali.CHLORINE.get(), 1) : name.equals("condense_high_pressure_steam") ? FluidForm.HIGH_PRESSURE_STEAM.stack(1) : new FluidStack(CEFluids.AMMONIA_GAS.get(), 1);
             if(name.equals("cool_ammonia") || name.equals("condense_high_pressure_steam")) {
                 boolean high=name.equals("condense_high_pressure_steam");
-                source=net.createplant.thermal.FluidState.with(new FluidStack(Fluids.WATER,1000),high ? 12 : 10,high ? 12 : 4);
-                var step=net.createplant.thermal.PhaseChange.transfer(source,net.createplant.block.entity.RadiatorBlockEntity.cooling(source,net.createplant.thermal.FluidState.kelvin(high ? 12 : 10)).level(),high ? 12 : 4);
+                source=net.createplant.thermal.FluidState.with(new FluidStack(Fluids.WATER,1000),high ? 573.15 : 435.65,high ? 6e6 : net.createplant.thermal.FluidState.ATMOSPHERIC_PA);
+                var step=net.createplant.thermal.PhaseChange.transfer(source,net.createplant.block.entity.RadiatorBlockEntity.cooling(source,net.createplant.thermal.FluidState.kelvin(source)).kelvin(),net.createplant.thermal.FluidState.pascal(source));
                 return new ManufacturingRecipe(List.of(),List.of(source),List.of(),List.of(step.output(step.batches(1000))),
                     ItemStack.EMPTY,ReactorModule.NONE,HeatCondition.NONE);
             }
             var coolant=name.endsWith("_oxygen") ? FluidForm.LIQUID_OXYGEN.stack(1) : FluidForm.LIQUID_AMMONIA.stack(1);
-            if(name.equals("exchange_chlorine_ammonia"))coolant=net.createplant.thermal.FluidState.with(coolant,1,4);
-            int a=net.createplant.thermal.FluidState.temperature(source), b=net.createplant.thermal.FluidState.temperature(coolant);
+            if(name.equals("exchange_chlorine_ammonia"))coolant=net.createplant.thermal.FluidState.with(coolant,58.79,net.createplant.thermal.FluidState.ATMOSPHERIC_PA);
+            double a=net.createplant.thermal.FluidState.kelvin(source), b=net.createplant.thermal.FluidState.kelvin(coolant);
             if(!name.startsWith("exchange_olefins")) {
-                source=net.createplant.thermal.FluidState.with(source,6,4);
-                a=6;
+                source=net.createplant.thermal.FluidState.with(source,260.65,net.createplant.thermal.FluidState.ATMOSPHERIC_PA);
+                a=260.65;
             }
-            var exchange=net.createplant.thermal.ThermalEquipment.exchange(source,net.createplant.thermal.FluidState.kelvin(a),coolant,net.createplant.thermal.FluidState.kelvin(b),false);
-            var hot=net.createplant.thermal.PhaseChange.transfer(source,exchange.firstLevel(),net.createplant.thermal.FluidState.pressure(source));
-            var cold=net.createplant.thermal.PhaseChange.transfer(coolant,exchange.secondLevel(),net.createplant.thermal.FluidState.pressure(coolant));
+            var exchange=net.createplant.thermal.ThermalEquipment.exchange(source,a,coolant,b,false);
+            var hot=net.createplant.thermal.PhaseChange.transfer(source,exchange.first().kelvin(),net.createplant.thermal.FluidState.pascal(source));
+            var cold=net.createplant.thermal.PhaseChange.transfer(coolant,exchange.second().kelvin(),net.createplant.thermal.FluidState.pascal(coolant));
             int amount=hot.consumed()*cold.consumed();
             return new ManufacturingRecipe(List.of(),List.of(source.copyWithAmount(amount),coolant.copyWithAmount(amount)),List.of(),
                 List.of(hot.output(amount/hot.consumed()),cold.output(amount/cold.consumed())), ItemStack.EMPTY,ReactorModule.NONE,HeatCondition.NONE);

@@ -13,7 +13,7 @@ import net.createplant.safety.FlammableGas;
 import net.createplant.cloud.GasClouds;
 import net.createplant.safety.ToxicGas;
 import net.createplant.thermal.FluidMaterials;
-import net.createplant.thermal.SteamGrades;
+import net.createplant.thermal.Steam;
 import net.createplant.thermal.ThermalFluidTank;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -96,7 +96,7 @@ public class FlareTipBlockEntity extends SmartBlockEntity implements IHaveGoggle
     }
 
     private void releaseExhaust(ServerLevel level, FluidStack emitted) {
-        if (SteamGrades.of(emitted) != null) GasClouds.release(level, worldPosition.above(), emitted);
+        if (Steam.is(emitted)) GasClouds.release(level, worldPosition.above(), emitted);
         else ToxicGas.release(level, worldPosition.above(), emitted);
     }
 
@@ -120,7 +120,7 @@ public class FlareTipBlockEntity extends SmartBlockEntity implements IHaveGoggle
             } else {
                 vented+=Math.min(emitted.getAmount(),Long.MAX_VALUE-vented);
                 releaseExhaust(server, emitted);
-                if (SteamGrades.of(emitted) == null) server.sendParticles(ParticleTypes.CLOUD,worldPosition.getX()+.5,worldPosition.getY()+1.3,worldPosition.getZ()+.5,3,.2,.1,.2,.08);
+                if (!Steam.is(emitted)) server.sendParticles(ParticleTypes.CLOUD,worldPosition.getX()+.5,worldPosition.getY()+1.3,worldPosition.getZ()+.5,3,.2,.1,.2,.08);
             }
         }
         if (flame>0) {

@@ -24,7 +24,7 @@
         {
           "type": "create_refinery_n_reactors:fluid_state",
           "fluid": "create_refinery_n_reactors:air_gas",
-          "min_pressure": 8
+          "min_pressure_pa": 800000
         },
         {
           "type": "neoforge:single",

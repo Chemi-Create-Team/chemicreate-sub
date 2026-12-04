@@ -9,7 +9,7 @@ import net.neoforged.neoforge.fluids.FluidStack;
 /** Opt-in tank: preserves all other component distinctions and the native callback/save contract. */
 public class ThermalFluidTank extends SmartFluidTank {
     private final HeatContent heat=new HeatContent();
-    /** The kelvin of the incoming stack during {@link #fillAt}; NaN means the stack's own level. */
+    /** The kelvin of the incoming stack during {@link #fillAt}; NaN means the stack's own. */
     private double entryKelvin=Double.NaN, entryQuality=Double.NaN;
     public ThermalFluidTank(int capacity,Consumer<FluidStack> changed) { super(capacity,changed); }
     /** The real temperature, heat balance and boiling share of the contents. */
@@ -64,7 +64,9 @@ public class ThermalFluidTank extends SmartFluidTank {
     /** How much gas at 1 bar the tank holds when it holds gas. */
     public int gasCapacity(){return (int)Math.min(Integer.MAX_VALUE,(long)capacity*storageRatio());}
     /** How many mB of gas at 1 bar fill one mB of volume; a tank holds gas up to its pressure rating. */
-    protected int storageRatio(){return Grade.Pressure.PRESSURISED.storageRatio();}
+    protected int storageRatio(){return storageRatio(20e5);}
+    /** How many times a gas at {@code pascal} is squeezed into the same volume as at 1.25 bar; at most 64. */
+    public static int storageRatio(double pascal){return (int)Math.clamp(pascal/1.25e5,1,64);}
     protected int storageRatio(FluidStack stack) {
         int rating = storageRatio();
         return Compression.isAir(stack) ? Math.min(rating, Compression.airVolumeRatio(stack)) : rating;
@@ -80,7 +82,7 @@ public class ThermalFluidTank extends SmartFluidTank {
         var plain=TwoPhase.plain(resource);
         if(Double.isNaN(entryQuality))entryQuality=TwoPhase.share(resource);
         if(Double.isNaN(entryKelvin)) {
-            double boil=FluidState.boilingKelvin(plain,FluidState.pressure(plain));
+            double boil=FluidState.boilingKelvin(plain,FluidState.pascal(plain));
             if(Double.isFinite(boil))entryKelvin=boil;
         }
         try { return fillSingle(plain,action); } finally { entryKelvin=savedKelvin;entryQuality=savedQuality; }
@@ -105,12 +107,11 @@ public class ThermalFluidTank extends SmartFluidTank {
             result=mixed(resource,accepted);
         }
         if(action.execute()) {
-            boolean wasEmpty=fluid.isEmpty();
-            var blend=wasEmpty ? null : heat.blendBoiling(fluid,resource,accepted,entryKelvin,entryQuality,FluidState.pressure(result));
+            boolean wasEmpty=fluid.isEmpty(), stayGas=!wasEmpty && FluidState.gas(fluid) && FluidState.gas(resource);
+            var blend=wasEmpty ? null : heat.blendBoiling(fluid,resource,accepted,entryKelvin,entryQuality,FluidState.pascal(result));
             double kelvin=blend==null ? heat.enter(fluid,resource,accepted,entryKelvin,true) : blend.kelvin();
             fluid=result;
-            int level=FluidState.levelFor(fluid,kelvin,FluidState.pressure(fluid),FluidState.gas(fluid));
-            if(level!=FluidState.temperature(fluid))FluidState.setTemperature(fluid,level);
+            FluidState.setKelvin(fluid,HeatContent.inPhase(fluid,kelvin,blend==null && stayGas || FluidState.gas(fluid)));
             heat.set(fluid,kelvin,blend!=null ? blend.quality() : wasEmpty ? entryQuality : Double.NaN);
             net.createplant.safety.RadiationHooks.get().stamp(fluid);
             onContentsChanged();
@@ -122,50 +123,44 @@ public class ThermalFluidTank extends SmartFluidTank {
         return !storedGas(result) ? capacity : (int)Math.clamp((long)capacity*storageRatio(result)-sharedGas(),0,Integer.MAX_VALUE);
     }
 
-    private int mixedState(FluidStack resource,int amount) {
-        int pressure=FluidState.average(FluidState.pressure(fluid),getFluidAmount(),FluidState.pressure(resource),amount);
-        var blend=heat.blendBoiling(fluid,resource,amount,entryKelvin,entryQuality,pressure);
-        int temperature=blend==null ? FluidState.temperatureLevel(heat.enter(fluid,resource,amount,entryKelvin,false))
-            : boilingLevel(blend,pressure);
-        return temperature*17+pressure;
+    /** The stored fluid at the temperature and pressure it has once {@code amount} of the resource has joined it. */
+    private FluidStack mixedState(FluidStack resource,int amount) {
+        double pascal=FluidState.average(FluidState.pascal(fluid),getFluidAmount(),FluidState.pascal(resource),amount);
+        var blend=heat.blendBoiling(fluid,resource,amount,entryKelvin,entryQuality,pascal);
+        var state=fluid.copy();
+        FluidState.setPascal(state,pascal);
+        if(blend==null)FluidState.setKelvin(state,heat.enter(fluid,resource,amount,entryKelvin,false));
+        else FluidState.setKelvin(state,HeatContent.inPhase(state,blend.kelvin(),blend.quality()>=1 || blend.quality()>0 && FluidState.gas(fluid)));
+        return state;
     }
 
-    private int boilingLevel(HeatContent.BoilingBlend blend,int pressure) {
-        boolean gas=blend.quality()>=1 || blend.quality()>0 && FluidState.gas(fluid);
-        return FluidState.levelFor(fluid,blend.kelvin(),pressure,gas);
+    /** How much of at most {@code maximum} fits when the merged contents have the state of {@code amount}. */
+    private int fitting(FluidStack resource,int amount,long stored,int addedUnit,int ratio) {
+        var result=mixedState(resource,amount);
+        int resultUnit=storedGas(result) ? 1 : ratio;
+        int fit=(int)Math.clamp(((long)capacityFor(result)*resultUnit-stored)/addedUnit,0,amount);
+        long remainder=(stored+(long)fit*addedUnit)%resultUnit;
+        return remainder==0 ? fit : addedUnit==1 ? fit-(int)remainder : 0;
     }
 
-    // Over each interval with the same rounded levels, capacity and conversion units are fixed.
+    // The merged state depends on the amount taken, and so does the capacity once the phase changes; settle on an amount that fits its own state.
     private int mixAmount(FluidStack resource) {
-        int maximum=Math.min(resource.getAmount(),Integer.MAX_VALUE-getFluidAmount());
+        int amount=Math.min(resource.getAmount(),Integer.MAX_VALUE-getFluidAmount());
         int ratio=PhaseChange.ratio(fluid);
-        int storedUnit=storedGas(fluid) ? 1 : ratio;
         int addedUnit=storedGas(resource) ? 1 : ratio;
-        long stored=(long)getFluidAmount()*storedUnit;
-        while(maximum>0) {
-            int state=mixedState(resource,maximum);
-            var result=FluidState.with(fluid,state/17,state%17);
-            int resultUnit=storedGas(result) ? 1 : ratio;
-            int amount=(int)Math.clamp(((long)capacityFor(result)*resultUnit-stored)/addedUnit,0,maximum);
-            long remainder=(stored+(long)amount*addedUnit)%resultUnit;
-            if(remainder!=0)amount=addedUnit==1 ? amount-(int)remainder : 0;
-            if(amount>0 && mixedState(resource,amount)==state)return amount;
-            int low=1,high=maximum;
-            while(low<high) {
-                int middle=(int)((low+(long)high)/2);
-                if(mixedState(resource,middle)==state)high=middle;
-                else low=middle+1;
-            }
-            maximum=low-1;
+        long stored=(long)getFluidAmount()*(storedGas(fluid) ? 1 : ratio);
+        for(int guard=0;guard<8 && amount>0;guard++) {
+            int fit=fitting(resource,amount,stored,addedUnit,ratio);
+            if(fit>=amount)return amount;
+            amount=fit;
         }
         return 0;
     }
 
     private FluidStack mixed(FluidStack resource,int amount) {
         var combined=FluidThermal.mix(fluid,resource,amount);
-        int pressure=FluidState.pressure(combined);
-        var blend=heat.blendBoiling(fluid,resource,amount,entryKelvin,entryQuality,pressure);
-        if(blend!=null)FluidState.setTemperature(combined,boilingLevel(blend,pressure));
+        var state=mixedState(resource,amount);
+        FluidState.setKelvin(combined,FluidState.kelvin(state));FluidState.setPascal(combined,FluidState.pascal(state));
         boolean before=storedGas(fluid), incoming=storedGas(resource), after=storedGas(combined);
         if(before==incoming && incoming==after)return combined;
         int ratio=PhaseChange.ratio(fluid);
@@ -189,8 +184,7 @@ public class ThermalFluidTank extends SmartFluidTank {
         if (action.execute()) {
             double kelvin=heat.enter(fluid,resource,accepted,entryKelvin,true);
             fluid=merged;
-            int level=FluidState.temperatureLevel(kelvin);
-            if(!net.createplant.mixture.MixtureHelper.isMixture(fluid) && level!=FluidState.temperature(fluid))FluidState.setTemperature(fluid,level);
+            if(!net.createplant.mixture.MixtureHelper.isMixture(fluid))FluidState.setKelvin(fluid,kelvin);
             heat.set(fluid,kelvin);
             onContentsChanged();
         }

@@ -186,7 +186,7 @@ public final class MachineReadings {
             case "flare_height" -> new Reading(flare.flameHeight(0),FlareTipBlockEntity.MAX_FLAME);
             case "flare_burnt" -> new Reading(flare.burnt(),0);
             case "flare_vented" -> new Reading(flare.vented(),0);
-            case "fluid_0" -> new Reading(flare.gas().getFluidAmount(),FlareTipBlockEntity.VOLUME*net.createplant.thermal.Grade.Pressure.PRESSURISED.storageRatio());
+            case "fluid_0" -> new Reading(flare.gas().getFluidAmount(),FlareTipBlockEntity.VOLUME*net.createplant.thermal.ThermalFluidTank.storageRatio(20e5));
             default -> null;
         };
         if (original instanceof CryogenicColdBoxBlockEntity box) {

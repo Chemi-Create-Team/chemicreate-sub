@@ -258,7 +258,7 @@ public class ToxicGasGameTests {
             boolean harmful = ToxicGas.strength(stack) >= 0 || net.createplant.safety.FlammableGas.fuel(stack);
             boolean gas = net.createplant.thermal.FluidMaterials.gas(fluid);
             h.assertTrue(!harmful || GasClouds.supported(stack), "A harmful gas has a cloud: " + id);
-            h.assertTrue(!gas || harmful || net.createplant.thermal.SteamGrades.of(stack) != null || HARMLESS.contains(id.getPath())
+            h.assertTrue(!gas || harmful || net.createplant.thermal.Steam.is(stack) || HARMLESS.contains(id.getPath())
                 || id.getPath().equals("raw_process_gas") || id.getPath().equals("contaminated_gas"),
                 "Every gas in the mod is either harmful, known to be harmless, or judged by what it carries: " + id);
             if (harmful) count++;

@@ -72,7 +72,7 @@ public class DriveLessVesselGameTests {
                 && vessel.itemPort().getStackInSlot(0).isEmpty() && vessel.rotationSpeed() == 0,
                 "The stock roof port gives one batch of SO2 without an agitator or a rotation source: " + product.getAmount() + " " + vessel.status()
                     + " tank " + vessel.getTankInventory().getFluid().getAmount() + " " + vessel.getTankInventory().getFluid().getHoverName().getString()
-                    + " lvl " + net.createplant.thermal.FluidState.temperature(vessel.getTankInventory().getFluid()) + " item " + vessel.itemPort().getStackInSlot(0));
+                    + " K " + net.createplant.thermal.FluidState.kelvin(vessel.getTankInventory().getFluid()) + " item " + vessel.itemPort().getStackInSlot(0));
             h.succeed();
         });
     }
@@ -105,7 +105,7 @@ public class DriveLessVesselGameTests {
                     && MixtureHelper.extractContents(remaining).equals(new MixtureContents(expected)),
                     "The batch uses only the needed oxygen and leaves the other gases together, including at full rated capacity: " + vessel.status()
                         + " product " + product.getAmount() + " remaining " + MixtureHelper.extractContents(remaining) + " expected " + expected
-                        + " lvl " + net.createplant.thermal.FluidState.temperature(remaining) + " item " + vessel.itemPort().getStackInSlot(0));
+                        + " K " + net.createplant.thermal.FluidState.kelvin(remaining) + " item " + vessel.itemPort().getStackInSlot(0));
                 var simulated = port.drain(1000, net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.SIMULATE);
                 h.assertTrue(simulated.getAmount() == 1000 && MixtureHelper.extractContents(simulated).equals(new MixtureContents(expected).split(1000).extracted())
                     && port.drain(new FluidStack(CEFluids.OXYGEN_GAS.get(), 1), EXECUTE).isEmpty(),

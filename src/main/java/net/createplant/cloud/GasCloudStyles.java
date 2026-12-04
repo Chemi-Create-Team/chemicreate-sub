@@ -3,7 +3,6 @@ package net.createplant.cloud;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import net.createplant.thermal.FluidForm;
-import net.createplant.thermal.SteamGrades;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.material.Fluid;
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -22,7 +21,7 @@ public final class GasCloudStyles {
         private static Map<String, Style> defaults() {
             var result = new ConcurrentHashMap<String, Style>();
             var steam = new Style(true, 0xF5F8FF, 6);
-            for (var grade : SteamGrades.values()) result.put(id(grade.form()), steam);
+            for (var form : new FluidForm[] {FluidForm.STEAM, FluidForm.HIGH_PRESSURE_STEAM, FluidForm.SUPERHEATED_STEAM}) result.put(id(form), steam);
             return result;
         }
     }

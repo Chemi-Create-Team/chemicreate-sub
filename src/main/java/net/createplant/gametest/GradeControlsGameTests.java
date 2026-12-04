@@ -25,8 +25,8 @@ public final class GradeControlsGameTests {
         var in = valve.port(Direction.WEST);
         var out = valve.port(Direction.EAST);
         var compressed = FluidForm.COMPRESSED_AIR.stack(3200);
-        FluidState.setTemperature(compressed, 12);
-        h.assertTrue(in.fill(compressed, EXECUTE) == 3200 && Compression.airVolume(compressed) == 200, "Compressed stock occupies 200 mB");
+        FluidState.setKelvin(compressed, 573.15);
+        h.assertTrue(in.fill(compressed, EXECUTE) == 3200 && Compression.airVolume(compressed) == 400, "Compressed stock occupies 400 mB");
         valve.tick();
         h.assertTrue(in.fill(compressed, EXECUTE) == 3200, "Replace the first input batch");
         valve.tick();
@@ -34,17 +34,17 @@ public final class GradeControlsGameTests {
             "Only the amount that fits expanded moves");
         var expanded = out.drain(4000, EXECUTE);
         h.assertTrue(expanded.is(CEFluids.AIR_GAS.get()) && Compression.airVolume(expanded) == 4000
-            && FluidState.temperature(expanded) == 12, "Expansion retains the air and its existing temperature");
+            && Math.abs(FluidState.kelvin(expanded) - 573.15) < 0.5, "Expansion retains the air and its existing temperature");
         valve.tick();
         h.assertTrue(in.getFluidInTank(0).isEmpty() && out.drain(4000, EXECUTE).getAmount() == 2400, "Draining the outlet recovers every remaining unit");
         h.succeed();
     }
 
     @GameTest(template="test_petrochemical")
-    public static void compressionAndExpansionChangeExactlyOneGradeAndKeepQuantity(GameTestHelper h) {
+    public static void compressionAndExpansionChangeExactlyOneStageAndKeepQuantity(GameTestHelper h) {
         var stack=new FluidStack(CEFluids.HYDROGEN_GAS.get(),173);
-        for(int i=0;i<2;i++) {stack=Compression.convert(stack,true);h.assertTrue(FluidState.pressure(stack)==FluidState.NORMAL_PRESSURE+4*(i+1) && stack.getAmount()==173,"One compression stage raises one grade; no mass creation");}
-        for(int i=1;i>=0;i--) {stack=Compression.convert(stack,false);h.assertTrue(FluidState.pressure(stack)==FluidState.NORMAL_PRESSURE+4*i && stack.getAmount()==173,"One reducing stage");}
+        for(int i=0;i<2;i++) {stack=Compression.convert(stack,true);h.assertTrue(Math.abs(FluidState.pascal(stack)/(FluidState.nominalPascal(CEFluids.HYDROGEN_GAS.get())*Math.pow(8,i+1))-1)<1e-3 && stack.getAmount()==173,"One compression stage multiplies the pressure by eight; no mass creation");}
+        for(int i=1;i>=0;i--) {stack=Compression.convert(stack,false);h.assertTrue(Math.abs(FluidState.pascal(stack)/(FluidState.nominalPascal(CEFluids.HYDROGEN_GAS.get())*Math.pow(8,i))-1)<1e-3 && stack.getAmount()==173,"One reducing stage");}
         var unknown=new FluidStack(Fluids.WATER,173);h.assertTrue(FluidStack.matches(unknown,Compression.convert(unknown,false)),"Unlisted fluid passes unchanged");h.succeed();
     }
     @GameTest(template="test_petrochemical")

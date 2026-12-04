@@ -373,7 +373,7 @@ public class SteamTurbineBlockEntity extends GeneratingKineticBlockEntity {
         @Override public int getTanks(){return 2;}
         @Override public FluidStack getFluidInTank(int slot){return slot==0 ? FluidStack.EMPTY : slot==1 ? exhaustStream(thermodynamics().exhaust().getFluid()) : FluidStack.EMPTY;}
         @Override public int getTankCapacity(int slot){return net.createplant.atomics.thermal.TurbineThermal.CAPACITY;}
-        @Override public boolean isFluidValid(int slot,FluidStack stack){return slot==0 && net.createplant.thermal.SteamGrades.of(stack)!=null;}
+        @Override public boolean isFluidValid(int slot,FluidStack stack){return slot==0 && net.createplant.thermal.Steam.is(stack);}
         @Override public int fill(FluidStack stack,FluidAction action){return isSteamOperational() && isFluidValid(0,stack) ? thermodynamics().input().fill(stack,action) : 0;}
         @Override public FluidStack drain(FluidStack request,FluidAction action){return request.isEmpty() || !net.createplant.thermal.FluidThermal.compatible(request,getFluidInTank(1)) ? FluidStack.EMPTY : drain(request.getAmount(),action);}
         @Override public FluidStack drain(int amount,FluidAction action){return exhaustStream(thermodynamics().exhaust().drain(amount,action));}

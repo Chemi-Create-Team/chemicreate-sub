@@ -256,7 +256,7 @@ public class LiddedVesselGameTests {
         h.assertTrue(tank.fill(gas, FluidAction.EXECUTE) == volume * 4, "The closed vessel holds compressed carbon dioxide");
         root.toggleLid();
         var left = tank.getFluid();
-        h.assertTrue(left.getAmount() == volume && net.createplant.thermal.FluidState.pressure(left) == net.createplant.thermal.FluidState.pressureLevel(1),
+        h.assertTrue(left.getAmount() == volume && Math.abs(net.createplant.thermal.FluidState.pascal(left) - net.createplant.thermal.FluidState.ATMOSPHERIC_PA) < 1,
             "Opening lets out the compression but carbon dioxide, heavier than air, stays at atmospheric pressure: " + left.getAmount() + " of " + volume);
         root.toggleLid();root.toggleLid();
         h.assertTrue(tank.getFluidAmount() == volume, "Opening again loses none of the settled gas");

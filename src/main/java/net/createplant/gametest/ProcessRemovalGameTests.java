@@ -51,7 +51,7 @@ public class ProcessRemovalGameTests {
     public static void gasBucketRoundTripPreservesGradesAndMixtureData(GameTestHelper h) {
         var gas = new FluidStack(net.createplant.registry.CEGasBell.CONTAMINATED_GAS.get(), 1000);
         gas.set(net.createplant.registry.CEGasBell.GAS_CONTENTS.get(), new net.createplant.chemistry.WasteGas(.002, 1400, .04, 5));
-        net.createplant.thermal.FluidState.setTemperature(gas, 12);
+        net.createplant.thermal.FluidState.setKelvin(gas, 573.15);
         var bucket = FluidUtil.getFilledBucket(gas);
         var loaded = ItemStack.parse(h.getLevel().registryAccess(), bucket.save(h.getLevel().registryAccess())).orElseThrow();
         var handler = FluidUtil.getFluidHandler(loaded).orElseThrow();

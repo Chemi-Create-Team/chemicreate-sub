@@ -2,14 +2,15 @@ package net.createplant.chemistry;
 
 import java.util.Locale;
 import net.createplant.CreatePlant;
-import net.createplant.thermal.Grade;
+import net.createplant.thermal.FluidState;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
 import net.neoforged.neoforge.fluids.FluidStack;
 
 public final class ChemicalReadout {
     public static final String KEY = "chemical_ui." + CreatePlant.MOD_ID + ".";
+
+    private static final double VERY_HOT_K = 773.15;
 
     private ChemicalReadout() { }
 
@@ -37,30 +38,25 @@ public final class ChemicalReadout {
             : Component.translatable(KEY + "amount", name(fluid), number(fluid.getAmount()));
     }
 
-    /** A row of boxes, one per grade: green where the equipment is rated, a diamond at the current grade, then the current grade with its range. */
-    public static Component heat(Grade.Heat current, Grade.Heat minimum, Grade.Heat maximum) {
-        return stage("heat", current.ordinal(), minimum == null ? -1 : minimum.ordinal(), maximum == null ? -1 : maximum.ordinal(), Grade.Heat.values().length, current.detail());
+    /** The current temperature in °C, green inside the rated range (NaN bounds: no range) and gold outside it. */
+    public static Component heat(double kelvin, double minimum, double maximum) {
+        return reading("heat", kelvin, minimum, maximum, FluidState::temperatureText);
     }
 
-    public static Component pressure(Grade.Pressure current, Grade.Pressure minimum, Grade.Pressure maximum) {
-        return stage("pressure", current.ordinal(), minimum == null ? -1 : minimum.ordinal(), maximum == null ? -1 : maximum.ordinal(), Grade.Pressure.values().length, current.detail());
+    public static Component pressure(double pascal, double minimum, double maximum) {
+        return reading("pressure", pascal, minimum, maximum, FluidState::pressureText);
     }
 
-    public static Component processHeat(int stage) {
-        var current = Grade.Heat.values()[Math.clamp(stage - 1, 0, Grade.Heat.values().length - 1)];
-        return heat(current, Grade.Heat.VERY_HOT, Grade.Heat.VERY_HOT);
+    /** A heated process: in range from 500 °C, where the old very hot band began. */
+    public static Component processHeat(double kelvin) {
+        return heat(kelvin, VERY_HOT_K, FluidState.MAX_K);
     }
 
-    private static Component stage(String kind, int current, int minimum, int maximum, int steps, Component label) {
-        MutableComponent bar = Component.empty();
-        for (int i = 0; i < steps; i++) {
-            boolean admissible = minimum >= 0 && i >= minimum && i <= maximum;
-            boolean marker = current == i;
-            var color = admissible ? ChatFormatting.GREEN : marker ? ChatFormatting.GOLD : ChatFormatting.DARK_GRAY;
-            if (i > 0) bar.append(" ");
-            bar.append(Component.literal(marker ? "◆" : admissible ? "■" : "□").withStyle(color));
-        }
-        return Component.translatable(KEY + kind + "_bar", bar, label);
+    private static Component reading(String kind, double current, double minimum, double maximum, java.util.function.DoubleFunction<Component> text) {
+        boolean ranged = !Double.isNaN(minimum) && !Double.isNaN(maximum);
+        var value = Component.empty().append(text.apply(current)).withStyle(!ranged ? ChatFormatting.WHITE : current >= minimum && current <= maximum ? ChatFormatting.GREEN : ChatFormatting.GOLD);
+        var range = ranged ? Component.literal("(").append(text.apply(minimum)).append(" … ").append(text.apply(maximum)).append(")").withStyle(ChatFormatting.GRAY) : Component.empty();
+        return Component.translatable(KEY + kind + "_bar", value, range);
     }
 
     public static Component warning(Component reason) {

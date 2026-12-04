@@ -8,8 +8,6 @@ import net.createplant.registry.CEProcessFluids;
 import net.createplant.registry.CERecipeTypes;
 import net.createplant.registry.CEThermal;
 import net.createplant.mixture.MixtureHelper;
-import net.createplant.thermal.SteamGrades;
-import net.createplant.thermal.Grade;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -46,10 +44,9 @@ public record EntrainedGasificationRecipe(Ingredient ingredient, SizedFluidIngre
     @Override public FluidStack gasResult() { return gasResult.copy(); }
     public FluidStack hotGasResult() {
         var product = gasResult();
-        net.createplant.thermal.FluidState.setTemperature(product,12);
+        net.createplant.thermal.FluidState.setKelvin(product,573.15);
         if (steamCarryover == 0) return product;
-        var steam = SteamGrades.ORDINARY.stack(steamCarryover);
-        net.createplant.thermal.FluidState.setTemperature(steam,12);
+        var steam = net.createplant.thermal.Steam.stack(573.15,net.createplant.thermal.FluidState.ATMOSPHERIC_PA,steamCarryover);
         return MixtureHelper.merge(product, steam, true);
     }
     @Override public NonNullList<Ingredient> getIngredients() { return NonNullList.of(Ingredient.EMPTY, ingredient); }

@@ -26,7 +26,7 @@ import net.neoforged.neoforge.items.ItemStackHandler;
 
 /** A formed electric bath consumes fixed electrical work per ingot. */
 public class ElectrolysisFurnaceBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation {
-    public static final double OHMS = 2, MINIMUM_WATTS = 5000;
+    public static final double OHMS = 2, MINIMUM_WATTS = 5000, ELECTROLYSIS_KELVIN = 1233.15;
     public static final int OXIDE = 0, CARBON = 1, PRODUCT = 2;
     /** Oxide to the metal it gives and the electrical work of one ingot. */
     public record Reduction(Item metal, double joules) { }
@@ -167,7 +167,7 @@ public class ElectrolysisFurnaceBlockEntity extends SmartBlockEntity implements 
     @Override public boolean addToGoggleTooltip(List<Component> text, boolean sneaking) {
         String key = "electrolysis_furnace.create_refinery_n_reactors.";
         text.add(Component.translatable(key + "status." + status));
-        text.add(Component.translatable(key+"bath",(formed && watts>=MINIMUM_WATTS ? net.createplant.thermal.Grade.Heat.VERY_HOT : net.createplant.thermal.Grade.Heat.AMBIENT).label()));
+        text.add(Component.translatable(key+"bath",net.createplant.thermal.FluidState.temperatureText(formed && watts>=MINIMUM_WATTS ? ELECTROLYSIS_KELVIN : net.createplant.thermal.FluidState.AMBIENT_K)));
         text.add(Component.translatable(key + "power", String.format(Locale.ROOT, "%.1f", watts / 1000), String.format(Locale.ROOT, "%.0f", volts())));
         var reduction = reductions().get(inventory.getStackInSlot(OXIDE).getItem());
         if (reduction != null) text.add(Component.translatable(key + "progress", reduction.metal().getDescription(), String.format(Locale.ROOT, "%.0f", Math.min(100, progress * 100 / reduction.joules()))));

@@ -13,7 +13,6 @@ import net.createplant.registry.CETransport;
 import net.createplant.cloud.GasClouds;
 import net.createplant.registry.CEFluids;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.createplant.thermal.Grade;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
@@ -25,7 +24,8 @@ public final class PipeGasFlow extends BlockEntityBehaviour {
     private static final int SILENCE_DELAY = 10;
     private long observed = Long.MIN_VALUE / 2;
     private long steamObserved = Long.MIN_VALUE / 2;
-    private int volume, grade, synced;
+    private int volume, loud, synced;
+    private static final double HIGH_PRESSURE_PA = 20e5;
 
     private PipeGasFlow(SmartBlockEntity pipe) { super(pipe); }
 
@@ -38,15 +38,15 @@ public final class PipeGasFlow extends BlockEntityBehaviour {
     }
 
     @Override public BehaviourType<?> getType() { return TYPE; }
-    public int pressureBand() { return synced >> 3; }
+    public boolean highPressure() { return (synced >> 3) != 0; }
     public int flowBand() { return synced & 7; }
 
-    public void observe(long time, Grade.Pressure pressure, int amount) {
+    public void observe(long time, double pascal, int amount) {
         if (observed != time) {
             observed = time;
-            volume = grade = 0;
+            volume = loud = 0;
         }
-        grade = Math.max(grade, pressure.ordinal());
+        if (pascal >= HIGH_PRESSURE_PA) loud = 1;
         volume += Math.min(128 - volume, amount);
     }
 
@@ -69,7 +69,7 @@ public final class PipeGasFlow extends BlockEntityBehaviour {
         int next = 0;
         if (time - observed < SILENCE_DELAY && volume > 0) {
             int band = volume < 8 ? 1 : volume < 32 ? 2 : volume < 128 ? 3 : 4;
-            next = grade << 3 | band;
+            next = loud << 3 | band;
         } else {
             volume = 0;
         }

@@ -168,7 +168,7 @@ public final class SyntheticFuelsGameTests {
         var mtg = tower(h, new BlockPos(15, 3, 5), CEItems.ZSM5_CATALYST_CORE.toStack());
         ReactionTowerGameTests.heat(mtg);
         var mtgPort = ReactionTowerGameTests.port(mtg);
-        fill(h, mtgPort, net.createplant.thermal.FluidState.with(stack(CEProcessFluids.METHANOL.get(), 250), 13, net.createplant.thermal.FluidState.NORMAL_PRESSURE));
+        fill(h, mtgPort, net.createplant.thermal.FluidState.with(stack(CEProcessFluids.METHANOL.get(), 250), 698.15, net.createplant.thermal.FluidState.ATMOSPHERIC_PA));
         mtg.process(120);
         drain(h, mtgPort, CEProcessFluids.SYNTHETIC_GASOLINE.get(), 110);
         drain(h, mtgPort, Fluids.WATER, 140);
@@ -177,19 +177,19 @@ public final class SyntheticFuelsGameTests {
 
     @GameTest(template = "test_reactor")
     public static void waxHydrocrackingSplitsByTemperature(GameTestHelper h) {
-        var wax = net.createplant.thermal.FluidState.with(stack(CEProcessFluids.MOLTEN_PARAFFIN.get(), 150), 13, net.createplant.thermal.FluidState.NORMAL_PRESSURE);
-        var hot = net.createplant.thermal.FluidState.with(wax, 14, net.createplant.thermal.FluidState.NORMAL_PRESSURE);
+        var wax = net.createplant.thermal.FluidState.with(stack(CEProcessFluids.MOLTEN_PARAFFIN.get(), 150), 698.15, net.createplant.thermal.FluidState.ATMOSPHERIC_PA);
+        var hot = net.createplant.thermal.FluidState.with(wax, 823.15, net.createplant.thermal.FluidState.ATMOSPHERIC_PA);
         var hydrogen = stack(CEFluids.HYDROGEN_GAS.get(), 100);
-        h.assertTrue(accepts("hydrocrack_ft_wax", wax, hydrogen) && !accepts("overcrack_ft_wax", wax, hydrogen), "Wax at level 13 hydrocracks");
-        h.assertTrue(accepts("overcrack_ft_wax", hot, hydrogen) && !accepts("hydrocrack_ft_wax", hot, hydrogen), "Wax at level 14 overcracks");
+        h.assertTrue(accepts("hydrocrack_ft_wax", wax, hydrogen) && !accepts("overcrack_ft_wax", wax, hydrogen), "Wax at 698.15 K hydrocracks");
+        h.assertTrue(accepts("overcrack_ft_wax", hot, hydrogen) && !accepts("hydrocrack_ft_wax", hot, hydrogen), "Wax at 823.15 K overcracks");
         h.succeed();
     }
 
     @GameTest(template = "test_reactor")
     public static void hotMethanolMakesGasolineAndAmbientMethanolStillReforms(GameTestHelper h) {
         var methanol = stack(CEProcessFluids.METHANOL.get(), 250);
-        var hot = net.createplant.thermal.FluidState.with(methanol, 13, net.createplant.thermal.FluidState.NORMAL_PRESSURE);
-        h.assertTrue(accepts("methanol_to_gasoline", hot) && !accepts("methanol_to_gasoline", methanol), "Methanol at level 13 makes gasoline");
+        var hot = net.createplant.thermal.FluidState.with(methanol, 698.15, net.createplant.thermal.FluidState.ATMOSPHERIC_PA);
+        h.assertTrue(accepts("methanol_to_gasoline", hot) && !accepts("methanol_to_gasoline", methanol), "Methanol at 698.15 K makes gasoline");
         h.assertTrue(accepts("reform_methanol", methanol), "Ambient methanol still reforms");
         h.succeed();
     }

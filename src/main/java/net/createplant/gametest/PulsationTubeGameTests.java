@@ -34,7 +34,7 @@ public class PulsationTubeGameTests {
         var be=(PulsationTubeBlockEntity)h.getBlockEntity(at);ConnectivityHandler.formMulti(be);return (PulsationTubeBlockEntity)be.getControllerBE();
     }
     @GameTest(template = "test_fractionation")
-    public static void theSameTubeFitsSixteenTimesAsMuchCompressedAir(GameTestHelper h) {
+    public static void theSameTubeFitsEightTimesAsMuchCompressedAir(GameTestHelper h) {
         var root = row(h, AT, Direction.Axis.X);
         var pipe = port(h, AT, Direction.WEST);
         var tank = (net.createplant.thermal.GradeFluidTank) root.getTankInventory();
@@ -43,12 +43,12 @@ public class PulsationTubeGameTests {
         var compressed = net.createplant.thermal.Compression.convert(raw, true);
         h.assertTrue(pipe.fill(raw, EXECUTE) == volume && tank.gasVolume() == volume, "Ambient air uses the whole tube at its physical capacity");
         pipe.drain(volume, EXECUTE);
-        h.assertTrue(pipe.fill(compressed.copyWithAmount(volume), EXECUTE) == volume && tank.gasVolume() == volume / 16,
-            "The same quantity fills one sixteenth of the tube when compressed");
-        h.assertTrue(pipe.fill(compressed, SIMULATE) == volume * 15 && tank.getFluidAmount() == volume,
+        h.assertTrue(pipe.fill(compressed.copyWithAmount(volume), EXECUTE) == volume && tank.gasVolume() == volume / 8,
+            "The same quantity fills one eighth of the tube when compressed");
+        h.assertTrue(pipe.fill(compressed, SIMULATE) == volume * 7 && tank.getFluidAmount() == volume,
             "Simulation reports spare capacity without changing stock");
-        h.assertTrue(pipe.fill(compressed, EXECUTE) == volume * 15 && tank.gasVolume() == volume,
-            "A full tube holds sixteen times as much air at the higher pressure");
+        h.assertTrue(pipe.fill(compressed, EXECUTE) == volume * 7 && tank.gasVolume() == volume,
+            "A full tube holds eight times as much air at the higher pressure");
         tank.setFluid(raw.copyWithAmount(volume * 2));
         var lookup = h.getLevel().registryAccess();
         root.loadWithComponents(root.saveWithoutMetadata(lookup), lookup);

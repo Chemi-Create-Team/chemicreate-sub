@@ -76,7 +76,7 @@ def assets():
 def fluid(name,amount,tag=False):return {'type':'neoforge:tag' if tag else 'neoforge:single','tag' if tag else 'fluid':name,'amount':amount}
 def oxidant(amount):
     # Compressed air or oxygen; unpressurised air must not feed a stirred vessel whole, so a tag (which carries no state) cannot name it.
-    return {'type':'neoforge:compound','children':[{'type':NS+'fluid_state','fluid':NS+'air_gas','min_pressure':8},{'type':'neoforge:single','fluid':NS+'oxygen_gas'}],'amount':amount}
+    return {'type':'neoforge:compound','children':[{'type':NS+'fluid_state','fluid':NS+'air_gas','min_pressure_pa':800000},{'type':'neoforge:single','fluid':NS+'oxygen_gas'}],'amount':amount}
 def recipes():
  for metal in ('copper','iron','zinc','tin'):
   crushed=NS+'crushed_raw_tin' if metal=='tin' else 'create:crushed_raw_'+metal

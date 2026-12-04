@@ -198,7 +198,7 @@ public final class GoggleSpec {
         // Environment: temperature, pressure and drive.
         var heat = vessel.currentBurnerHeat();
         var temperature = heat == BlazeBurnerBlock.HeatLevel.SEETHING ? "superheated" : heated(vessel) ? "hot" : "ambient";
-        boolean pressurised = stocks.stream().anyMatch(part -> !part.isEmpty() && FluidState.pressure(part) > FluidState.pressureLevel(1));
+        boolean pressurised = stocks.stream().anyMatch(part -> !part.isEmpty() && FluidState.pascal(part) > FluidState.ATMOSPHERIC_PA * 1.01);
         int rpm = Math.round(Math.abs(vessel.rotationSpeed()));
         var environment = line(Component.translatable(K + "environment").getString(), white(Component.translatable(K + "temperature." + temperature).getString()),
             label(" / "), white(Component.translatable(K + "pressure." + (pressurised ? "high" : "normal")).getString()), bar(), label(Component.translatable(K + "power").getString() + ": "),
@@ -290,8 +290,8 @@ public final class GoggleSpec {
         var capacities = new ArrayList<Integer>();
         for (int bank = 0; bank < 4; bank++) { fluids.add(tower.contents(bank)); capacities.add(tower.contentsCapacity(bank)); }
         banks(lines, fluids, capacities, shift);
-        lines.add(line(Component.translatable(K + "environment").getString(), white(tower.heaterGrade().label().getString()), label(" / "),
-            white(net.createplant.thermal.Grade.Pressure.of(tower.pressure()).label().getString())));
+        lines.add(line(Component.translatable(K + "environment").getString(), white(FluidState.temperatureText(tower.heaterKelvin()).getString()), label(" / "),
+            white(FluidState.pressureText(tower.pressure() * 1e6).getString())));
         int[] trays = tower.trayCounts();
         if (trays[0] > 0) lines.add(line(Component.translatable(K + "equipment").getString(), Component.translatable(K + "catalyst", trays[1], trays[0], trays[2]).withStyle(
             reason == Reason.OTHER && status.equals("catalyst") ? ChatFormatting.GOLD : ChatFormatting.WHITE)));
@@ -309,7 +309,7 @@ public final class GoggleSpec {
         var capacities = new ArrayList<Integer>();
         for (int bank : new int[] {2, 1}) { fluids.add(gasifier.fluid(bank)); capacities.add(gasifier.capacity(bank)); }
         banks(lines, fluids, capacities, shift);
-        lines.add(line(Component.translatable(K + "environment").getString(), white(net.createplant.thermal.Grade.Heat.of(gasifier.temperature() + 273.15).label().getString())));
+        lines.add(line(Component.translatable(K + "environment").getString(), white(FluidState.temperatureText(gasifier.kelvin()).getString())));
         return true;
     }
 

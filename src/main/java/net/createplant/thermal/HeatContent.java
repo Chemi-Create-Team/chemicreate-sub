@@ -6,17 +6,16 @@ import net.minecraft.world.level.material.Fluid;
 import net.neoforged.neoforge.fluids.FluidStack;
 
 /**
- * The real temperature of one inventory's contents (docs/internal-temperature.md). The stack itself keeps carrying the 17 levels;
- * this holds the kelvin behind the level, the share of a boiling content that has already changed phase, and the heat left over
+ * The real temperature of one inventory's contents (docs/internal-temperature.md). The stack carries its kelvin to 0.01 K;
+ * this holds the exact kelvin, the share of a boiling content that has already changed phase, and the heat left over
  * from rounding when the contents were emptied.
  */
 public final class HeatContent {
-    private static final double EPSILON=1e-9, MINIMUM=FluidState.kelvin(0), MAXIMUM=FluidState.kelvin(FluidState.MAX);
+    private static final double EPSILON=1e-9, STORED_ERROR=.1, MINIMUM=FluidState.MIN_K, MAXIMUM=FluidState.MAX_K;
     /** What a heating or cooling step produced; {@code left} is the energy the content could not take. */
     public record Outcome(FluidStack stack,boolean structural,double left) { }
 
     private double kelvin=Double.NaN,quality=Double.NaN,residual,lastOutKelvin=Double.NaN,lastOutQuality=Double.NaN;
-    private int level=-1;
     private Fluid fluid;
 
     // ponytail: pure arithmetic on doubles, so the heat balance can be checked without a world.
@@ -31,11 +30,11 @@ public final class HeatContent {
     public static double clampKelvin(double kelvin) { return Math.clamp(kelvin,MINIMUM,MAXIMUM); }
 
     private boolean valid(FluidStack stack) {
-        return !Double.isNaN(kelvin) && !stack.isEmpty() && (fluid==null || fluid==stack.getFluid()) && level==FluidState.temperature(stack);
+        return !Double.isNaN(kelvin) && !stack.isEmpty() && (fluid==null || fluid==stack.getFluid()) && Math.abs(FluidState.kelvin(stack)-kelvin)<STORED_ERROR;
     }
-    /** The real temperature, or the level's own temperature when the contents were changed from outside. */
+    /** The real temperature, or the stack's own temperature when the contents were changed from outside. */
     public double kelvin(FluidStack stack) {
-        return stack.isEmpty() ? FluidState.kelvin(FluidState.AMBIENT) : valid(stack) ? kelvin : FluidState.kelvin(FluidState.temperature(stack));
+        return stack.isEmpty() ? FluidState.AMBIENT_K : valid(stack) ? kelvin : FluidState.kelvin(stack);
     }
     /** Share of the content that is gas: 0 to 1. Only a content at its boiling point holds a value between. */
     public double quality(FluidStack stack) {
@@ -46,17 +45,17 @@ public final class HeatContent {
     public double lastOutKelvin() { return lastOutKelvin; }
     public double lastOutQuality() { return lastOutQuality; }
     public void set(FluidStack stack,double newKelvin,double newQuality) {
-        if(stack.isEmpty()) { kelvin=Double.NaN;quality=Double.NaN;level=-1;fluid=null;return; }
-        kelvin=clampKelvin(newKelvin);quality=newQuality;level=FluidState.temperature(stack);fluid=stack.getFluid();
+        if(stack.isEmpty()) { kelvin=Double.NaN;quality=Double.NaN;fluid=null;return; }
+        kelvin=clampKelvin(newKelvin);quality=newQuality;fluid=stack.getFluid();
     }
     public void set(FluidStack stack,double newKelvin) { set(stack,newKelvin,Double.NaN); }
-    public void forget() { kelvin=Double.NaN;quality=Double.NaN;level=-1;fluid=null;residual=0; }
+    public void forget() { kelvin=Double.NaN;quality=Double.NaN;fluid=null;residual=0; }
     public static double capacity(FluidStack stack) { return FluidThermal.heatCapacity(stack); }
 
     record BoilingBlend(double kelvin,double quality) { }
 
     /** A partly changed phase contributes latent heat as well as sensible heat when another parcel joins it. */
-    BoilingBlend blendBoiling(FluidStack stored,FluidStack incoming,int amount,double incomingKelvin,double incomingQuality,int pressure) {
+    BoilingBlend blendBoiling(FluidStack stored,FluidStack incoming,int amount,double incomingKelvin,double incomingQuality,double pressure) {
         double storedQuality=quality(stored);
         if(!partial(storedQuality) && !partial(incomingQuality))return null;
         double boil=FluidState.boilingKelvin(stored,pressure);
@@ -66,7 +65,7 @@ public final class HeatContent {
         double storedLatent=latent(stored), incomingLatent=latent(portion);
         double totalLatent=storedLatent+incomingLatent, totalCapacity=storedCapacity+incomingCapacity;
         if(totalLatent<=0 || totalCapacity<=0)return null;
-        double incomingTemperature=Double.isNaN(incomingKelvin) ? FluidState.kelvin(FluidState.temperature(incoming)) : incomingKelvin;
+        double incomingTemperature=Double.isNaN(incomingKelvin) ? FluidState.kelvin(incoming) : incomingKelvin;
         double q=Double.isNaN(incomingQuality) ? (FluidState.gas(incoming) ? 1 : 0) : incomingQuality;
         double energy=storedCapacity*(kelvin(stored)-boil)+incomingCapacity*(incomingTemperature-boil)
             +storedLatent*storedQuality+incomingLatent*q;
@@ -77,47 +76,42 @@ public final class HeatContent {
 
     private static boolean partial(double quality) { return quality>EPSILON && quality<1-EPSILON; }
 
-    /** Temperature after {@code amount} mB of {@code incoming} (at {@code incomingKelvin}, or its level's when NaN) joins {@code stored}. */
+    /** Temperature after {@code amount} mB of {@code incoming} (at {@code incomingKelvin}, or its own when NaN) joins {@code stored}. */
     public double enter(FluidStack stored,FluidStack incoming,int amount,double incomingKelvin,boolean commit) {
-        double ti=Double.isNaN(incomingKelvin) ? FluidState.kelvin(FluidState.temperature(incoming)) : incomingKelvin;
+        double ti=Double.isNaN(incomingKelvin) ? FluidState.kelvin(incoming) : incomingKelvin;
         double ci=capacity(incoming.copyWithAmount(amount));
         boolean empty=stored.isEmpty();
         double cs=empty ? 0 : capacity(stored), ts=empty ? 0 : kelvin(stored);
         double energy=cs*ts+ci*ti+(empty ? residual : 0), total=cs+ci;
         double t=total<=0 ? ti : energy/total;
-        if(empty) {
-            int own=FluidState.temperature(incoming);
-            t=Math.clamp(t,Math.min(ti,FluidState.lowerBound(own)),Math.max(ti,FluidState.upperBound(own)));
-        }
         t=clampKelvin(t);
         if(commit && empty)residual=total<=0 ? residual : energy-total*t;
         return t;
     }
 
-    /** Called after {@code out} left {@code before}; moves the remaining contents to the temperature that keeps the heat balance. Returns whether their level changed. */
+    /** Called after {@code out} left {@code before}; moves the remaining contents to the temperature that keeps the heat balance. Returns whether their temperature changed. */
     public boolean leave(FluidStack before,FluidStack out,FluidStack left) {
-        double all=capacity(before), tAll=kelvin(before), cOut=capacity(out), tOut=FluidState.kelvin(FluidState.temperature(out));
+        double all=capacity(before), tAll=kelvin(before), cOut=capacity(out), tOut=FluidState.kelvin(out);
         double q=quality(before);
         // Part way through boiling or condensing, what leaves is the same mix of liquid and gas at the boiling point, so the rest
         // keeps its temperature and its share, and the share of the latent heat that leaves is the share of the amount.
         if(partial(q))tOut=tAll;
         lastOutKelvin=tAll;lastOutQuality=q;
         if(left.isEmpty()) {
-            int own=FluidState.temperature(before);
-            residual=cap(residual+all*tAll-cOut*tOut,all*(FluidState.upperBound(own)-FluidState.lowerBound(own))/2);
-            kelvin=Double.NaN;quality=Double.NaN;level=-1;fluid=null;
+            residual=cap(residual+all*tAll-cOut*tOut,all*.005);
+            kelvin=Double.NaN;quality=Double.NaN;fluid=null;
             return false;
         }
         double t=clampKelvin(remainder(all,tAll,cOut,tOut,capacity(left)));
         if(Double.isNaN(t))t=tAll;
-        // A liquid never ends above its boiling point or a gas below it; rounding the stream to a level cannot push it there.
+        // A liquid never ends above its boiling point or a gas below it.
         if(FluidState.phaseSensitive(left)) {
-            double boil=FluidState.boilingKelvin(left,FluidState.pressure(left));
+            double boil=FluidState.boilingKelvin(left,FluidState.pascal(left));
             if(Double.isFinite(boil))t=FluidState.gas(left) ? Math.max(t,boil) : Math.min(t,boil);
         }
-        int next=FluidState.levelFor(left,t,FluidState.pressure(left),FluidState.gas(left));
-        boolean changed=next!=FluidState.temperature(left);
-        if(changed)FluidState.setTemperature(left,next);
+        double stored=FluidState.kelvin(left);
+        FluidState.setKelvin(left,inPhase(left,t,FluidState.gas(left)));
+        boolean changed=Math.abs(FluidState.kelvin(left)-stored)>1e-6;
         set(left,t,q);
         return changed;
     }
@@ -127,23 +121,28 @@ public final class HeatContent {
         return molar<=0 ? 0 : mass/molar*FluidState.latentMolar(stack);
     }
 
-    private static FluidStack relevel(FluidStack stack,double t,boolean gas) {
-        int next=FluidState.levelFor(stack,t,FluidState.pressure(stack),gas);
-        if(next==FluidState.temperature(stack))return stack;
-        var result=stack.copy();FluidState.setTemperature(result,next);return result;
+    /** The temperature the stack stores for a real {@code t}: on the wanted side of its boiling point, which 0.01 K rounding could otherwise cross. */
+    static double inPhase(FluidStack stack,double t,boolean gas) {
+        if(!FluidState.phaseSensitive(stack))return t;
+        double boil=FluidState.boilingKelvin(stack,FluidState.pascal(stack));
+        return !Double.isFinite(boil) ? t : gas ? Math.max(t,boil+.01) : Math.min(t,boil-.01);
+    }
+
+    private static FluidStack retemper(FluidStack stack,double t,boolean gas) {
+        var result=stack.copy();FluidState.setKelvin(result,inPhase(stack,t,gas));return result;
     }
 
     private static FluidStack convert(FluidStack stack,double t,boolean toGas,ToIntFunction<FluidStack> room) {
-        int pressure=FluidState.pressure(stack);
-        var change=PhaseChange.transfer(stack,FluidState.levelFor(stack,t,pressure,toGas),pressure);
+        double pascal=FluidState.pascal(stack);
+        var change=PhaseChange.transfer(stack,inPhase(stack,t,toGas),pascal);
         int batches=change.batches(stack.getAmount());
         if(batches*change.consumed()!=stack.getAmount() || (long)batches*change.produced()>room.applyAsInt(change.prototype()))return null;
         var result=stack.copy();
         result.setAmount(batches*change.produced());
         result.applyComponents(change.prototype().getComponentsPatch());
-        // A level back at the substance's own state is stored by removing the data, which a patch does not carry.
-        FluidState.setTemperature(result,FluidState.temperature(change.prototype()));
-        FluidState.setPressure(result,FluidState.pressure(change.prototype()));
+        // A state back at the substance's own is stored by removing the data, which a patch does not carry.
+        FluidState.setKelvin(result,FluidState.kelvin(change.prototype()));
+        FluidState.setPascal(result,FluidState.pascal(change.prototype()));
         return result;
     }
 
@@ -160,7 +159,7 @@ public final class HeatContent {
             double c=capacity(stack);
             if(c<=0)break;
             boolean heating=joules>0;
-            double boil=FluidState.phaseSensitive(stack) ? FluidState.boilingKelvin(stack,FluidState.pressure(stack)) : Double.POSITIVE_INFINITY;
+            double boil=FluidState.phaseSensitive(stack) ? FluidState.boilingKelvin(stack,FluidState.pascal(stack)) : Double.POSITIVE_INFINITY;
             boolean returningToOwnPhase=heating ? gas && q<1-EPSILON : !gas && q>EPSILON;
             boolean boiling=boil>floor && boil<ceiling && (heating!=gas || returningToOwnPhase);
             double stop=boiling ? boil : heating ? ceiling : floor;
@@ -168,7 +167,7 @@ public final class HeatContent {
                 double step=Math.min(Math.abs(joules)/c,Math.abs(stop-t));
                 t+=heating ? step : -step;
                 joules-=Math.signum(joules)*step*c;
-                stack=relevel(stack,t,gas);
+                stack=retemper(stack,t,gas);
                 continue;
             }
             if(!boiling)break;
@@ -234,18 +233,17 @@ public final class HeatContent {
     public void write(CompoundTag tag) {
         if(!Double.isNaN(kelvin)) {
             tag.putDouble("Kelvin",kelvin);
-            tag.putInt("Level",level);
             if(!Double.isNaN(quality))tag.putDouble("Quality",quality);
         }
         if(residual!=0)tag.putDouble("ResidualHeat",residual);
     }
 
-    /** The saved temperature applies to whatever is in the inventory while its level is still the saved one. */
+    /** The saved temperature applies to whatever is in the inventory while its stack still carries it; an old "Level" is ignored. */
     public void read(CompoundTag tag) {
         forget();
         if(tag.contains("ResidualHeat") && Double.isFinite(tag.getDouble("ResidualHeat")))residual=tag.getDouble("ResidualHeat");
         if(tag.contains("Kelvin") && Double.isFinite(tag.getDouble("Kelvin"))) {
-            kelvin=clampKelvin(tag.getDouble("Kelvin"));level=tag.getInt("Level");
+            kelvin=clampKelvin(tag.getDouble("Kelvin"));
             quality=tag.contains("Quality") && Double.isFinite(tag.getDouble("Quality")) ? Math.clamp(tag.getDouble("Quality"),0,1) : Double.NaN;
         }
     }

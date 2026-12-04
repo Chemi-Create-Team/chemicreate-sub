@@ -15,27 +15,26 @@ import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.fluids.FluidStack;
 
 public enum TankGrade {
-    STANDARD(Grade.Heat.COLD, Grade.Heat.HOT, Grade.Pressure.PRESSURISED, Kind.ALL),
-    LIQUID(Grade.Heat.COLD, Grade.Heat.HOT, Grade.Pressure.PRESSURISED, Kind.LIQUID),
-    REFRACTORY(Grade.Heat.VERY_HOT, Grade.Heat.VERY_HOT, Grade.Pressure.ATMOSPHERIC, Kind.LIQUID),
-    GAS(Grade.Heat.COLD, Grade.Heat.HOT, Grade.Pressure.HIGH, Kind.GAS),
-    STAINLESS(Grade.Heat.COLD, Grade.Heat.VERY_HOT, Grade.Pressure.PRESSURISED, Kind.LIQUID, FluidHazards.Corrosion.ACID, FluidHazards.Corrosion.HALOGEN, FluidHazards.Corrosion.BASE),
-    CRYOGENIC(Grade.Heat.CRYOGENIC, Grade.Heat.AMBIENT, Grade.Pressure.PRESSURISED, Kind.LIQUID),
-    OPEN(Grade.Heat.COLD, Grade.Heat.AMBIENT, Grade.Pressure.ATMOSPHERIC, Kind.LIQUID),
-    HOLDER(Grade.Heat.COLD, Grade.Heat.AMBIENT, Grade.Pressure.ATMOSPHERIC, Kind.GAS),
-    SEPARATOR(Grade.Heat.COLD, Grade.Heat.HOT, Grade.Pressure.HIGH, Kind.ALL);
+    STANDARD(150, 773.15, 20e5, Kind.ALL),
+    LIQUID(150, 773.15, 20e5, Kind.LIQUID),
+    REFRACTORY(773.15, FluidState.MAX_K, 2e5, Kind.LIQUID),
+    GAS(150, 773.15, 200e5, Kind.GAS),
+    STAINLESS(150, FluidState.MAX_K, 20e5, Kind.LIQUID, FluidHazards.Corrosion.ACID, FluidHazards.Corrosion.HALOGEN, FluidHazards.Corrosion.BASE),
+    CRYOGENIC(0, 373, 20e5, Kind.LIQUID),
+    OPEN(150, 373, 2e5, Kind.LIQUID),
+    HOLDER(150, 373, 2e5, Kind.GAS),
+    SEPARATOR(150, 773.15, 200e5, Kind.ALL);
 
     private enum Kind { ALL, LIQUID, GAS }
-    public final Grade.Heat coldest, hottest;
-    public final Grade.Pressure pressure;
+    public final Rating rating;
     private final Kind kind;
     private final Set<FluidHazards.Corrosion> resistance;
 
-    TankGrade(Grade.Heat coldest, Grade.Heat hottest, Grade.Pressure pressure, Kind kind, FluidHazards.Corrosion... resistance) {
-        this.coldest=coldest;this.hottest=hottest;this.pressure=pressure;this.kind=kind;this.resistance=Set.of(resistance);
+    TankGrade(double minKelvin, double maxKelvin, double maxPascal, Kind kind, FluidHazards.Corrosion... resistance) {
+        this.rating=new Rating(minKelvin,maxKelvin,maxPascal);this.kind=kind;this.resistance=Set.of(resistance);
     }
 
-    public int gasRatio() { return pressure.storageRatio(); }
+    public int gasRatio() { return rating.gasRatio(); }
     public boolean accepts(FluidStack stack) { return incompatibility(stack).equals("safe"); }
     /** Whether the tank can hold the fluid at all; a fluid it is not rated for still goes in and wears it (see ContainmentWear). */
     public boolean storable(FluidStack stack) { return !incompatibility(stack).equals("fluid"); }
@@ -49,17 +48,14 @@ public enum TankGrade {
         if (kind==Kind.GAS && !gas) return "liquid";
         if (kind==Kind.LIQUID && gas) return "gas";
         if (properties.corrosion()!=FluidHazards.Corrosion.NONE && !resistance.contains(properties.corrosion())) return "corrosion";
-        if (properties.heat().compareTo(coldest)<0) return "cold";
-        if (properties.heat().compareTo(hottest)>0) return "hot";
-        return properties.pressure().compareTo(pressure)>0 ? "pressure" : "safe";
+        return rating.verdict(properties.kelvin(),properties.pascal());
     }
 
     public void describe(List<Component> lines) { describe(lines, net.neoforged.neoforge.fluids.FluidStack.EMPTY, false); }
 
-    /** The rated range as a scale with the contents' level on it, or with Shift as the grade names, and whether it holds liquids or gases. */
+    /** The rated range and whether it holds liquids or gases, and with contents their state, green inside the rating and red outside it. */
     public void describe(List<Component> lines, net.neoforged.neoforge.fluids.FluidStack contents, boolean sneaking) {
-        if (sneaking) lines.add(Component.translatable("grade.create_refinery_n_reactors.tank.range",coldest.label(),hottest.label(),pressure.label()));
-        else lines.add(GradeScale.line(coldest, hottest, pressure, contents.isEmpty() ? -1 : FluidState.temperature(contents), contents.isEmpty() ? -1 : FluidState.pressure(contents)));
+        rating.describe(lines,contents);
         lines.add(Component.translatable("grade.create_refinery_n_reactors.tank.kind."+kind.name().toLowerCase(java.util.Locale.ROOT)));
     }
 

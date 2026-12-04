@@ -24,11 +24,12 @@ import org.lwjgl.glfw.GLFW;
 public final class FluidStatePickerScreen extends Screen {
     public static final String TEXT = "gui." + CreatePlant.MOD_ID + ".fluid_state.";
     private static final int SLIDER_WIDTH = 244;
+    private static final double MAX_KELVIN = 1500, KEY_STEP = .01;
     private final CreativeModeInventoryScreen parent;
     private final Runnable restoreCatalogue;
     private final ItemStack bucket;
     private final FluidStack nominal;
-    private int temperature, pressure;
+    private double kelvin, pascal;
     private ItemStack preview;
     private Component phase;
 
@@ -38,8 +39,8 @@ public final class FluidStatePickerScreen extends Screen {
         this.restoreCatalogue = restoreCatalogue;
         this.bucket = bucket;
         nominal = contents;
-        temperature = FluidState.temperature(contents);
-        pressure = FluidState.pressure(contents);
+        kelvin = FluidState.kelvin(contents);
+        pascal = FluidState.pascal(contents);
         updatePreview();
     }
 
@@ -71,7 +72,7 @@ public final class FluidStatePickerScreen extends Screen {
     }
 
     private void updatePreview() {
-        var fluid = FluidState.with(nominal, temperature, pressure);
+        var fluid = FluidState.with(nominal, kelvin, pascal);
         preview = bucket.copyWithCount(1);
         preview.remove(CEWorldFluids.BUCKET_CONTENTS.get());
         StatefulBuckets.write(fluid, preview);
@@ -101,35 +102,38 @@ public final class FluidStatePickerScreen extends Screen {
 
     @Override public boolean isPauseScreen() { return false; }
 
-    /** A 17-step slider over the fluid state levels, 0 to 16. */
+    /** Temperature is linear from the lowest kelvin to MAX_KELVIN, pressure logarithmic over the whole range, both in whole units. */
+    public static double kelvinAt(double value) { return Math.round(FluidState.MIN_K + value * (MAX_KELVIN - FluidState.MIN_K)); }
+
+    public static double pascalAt(double value) { return Math.round(FluidState.MIN_PA * Math.pow(FluidState.MAX_PA / FluidState.MIN_PA, value)); }
+
+    public static double valueOfKelvin(double kelvin) { return Mth.clamp((kelvin - FluidState.MIN_K) / (MAX_KELVIN - FluidState.MIN_K), 0, 1); }
+
+    public static double valueOfPascal(double pascal) { return Mth.clamp(Math.log(pascal / FluidState.MIN_PA) / Math.log(FluidState.MAX_PA / FluidState.MIN_PA), 0, 1); }
+
     private final class StateSlider extends AbstractSliderButton {
         private final boolean heat;
 
         StateSlider(int x, int y, boolean heat) {
-            super(x, y, SLIDER_WIDTH, 20, Component.empty(), (heat ? temperature : pressure) / (double) FluidState.MAX);
+            super(x, y, SLIDER_WIDTH, 20, Component.empty(), heat ? valueOfKelvin(kelvin) : valueOfPascal(pascal));
             this.heat = heat;
             updateMessage();
         }
 
-        private int level() { return Mth.clamp(Math.round((float) (value * FluidState.MAX)), 0, FluidState.MAX); }
-
         @Override protected void updateMessage() {
-            int level = level();
             setMessage(Component.translatable(TEXT + (heat ? "temperature" : "pressure"),
-                heat ? FluidState.temperatureName(level) : FluidState.pressureName(level)));
+                heat ? FluidState.temperatureText(kelvinAt(value)) : FluidState.pressureText(pascalAt(value))));
         }
 
         @Override protected void applyValue() {
-            int level = level();
-            value = level / (double) FluidState.MAX;
-            if (heat) temperature = level;
-            else pressure = level;
+            if (heat) kelvin = kelvinAt(value);
+            else pascal = pascalAt(value);
             updatePreview();
         }
 
         @Override public boolean keyPressed(int key, int scanCode, int modifiers) {
             if (key != GLFW.GLFW_KEY_LEFT && key != GLFW.GLFW_KEY_RIGHT) return super.keyPressed(key, scanCode, modifiers);
-            value = FluidState.clamp(level() + (key == GLFW.GLFW_KEY_LEFT ? -1 : 1)) / (double) FluidState.MAX;
+            value = Mth.clamp(value + (key == GLFW.GLFW_KEY_LEFT ? -KEY_STEP : KEY_STEP), 0, 1);
             applyValue();
             updateMessage();
             return true;

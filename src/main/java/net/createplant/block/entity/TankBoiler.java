@@ -7,7 +7,7 @@ import java.util.List;
 import net.createplant.block.TankCells;
 import net.createplant.registry.CEProcessFluids;
 import net.createplant.thermal.FluidThermal;
-import net.createplant.thermal.SteamGrades;
+import net.createplant.thermal.Steam;
 import net.createplant.thermal.ThermalFluidTank;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -25,7 +25,7 @@ public final class TankBoiler {
     public interface Holder { TankBoiler createPlant$boiler(); }
 
     public static final int CAPACITY = 16_000;
-    private static final double MAX_HEAT = 400_000, JOULES_PER_HEAT_LEVEL = (4000d / 2008) * SteamGrades.ORDINARY.joulesPerMb();
+    private static final double MAX_HEAT = 400_000, ORDINARY_STEAM_JOULES = 2258, JOULES_PER_BURNER_LEVEL = (4000d / 2008) * ORDINARY_STEAM_JOULES;
     private final FluidTankBlockEntity owner;
     private final ThermalFluidTank steam;
     private final IFluidHandler outlet;
@@ -84,10 +84,10 @@ public final class TankBoiler {
         var meter = ProductionMonitor.of(owner);
         var feed = owner.getTankInventory().getFluid();
         boolean tracked = net.createplant.thermal.FluidState.liquidWater(feed) || meter != null && meter.read(ProductionMonitor.Output.FLUID) != null;
-        if (tracked) ProductionMonitor.plan(owner, Math.min(MAX_HEAT, owner.getWidth() * owner.getWidth() * JOULES_PER_HEAT_LEVEL * 2) * 20 / SteamGrades.ORDINARY.joulesPerMb(), 0, 0);
+        if (tracked) ProductionMonitor.plan(owner, Math.min(MAX_HEAT, owner.getWidth() * owner.getWidth() * JOULES_PER_BURNER_LEVEL * 2) * 20 / ORDINARY_STEAM_JOULES, 0, 0);
         boil();
         if (tracked) ProductionMonitor.limitedBy(owner, switch (status) {
-            case "running", "working" -> heatWatts < owner.getWidth() * owner.getWidth() * JOULES_PER_HEAT_LEVEL * 40 ? "heat" : "rated";
+            case "running", "working" -> heatWatts < owner.getWidth() * owner.getWidth() * JOULES_PER_BURNER_LEVEL * 40 ? "heat" : "rated";
             default -> status;
         });
         if (!previous.equals(status) || amount != steam.getFluidAmount()) owner.sendData();
@@ -102,7 +102,7 @@ public final class TankBoiler {
         if (!net.createplant.thermal.FluidState.liquidWater(water)) { status = "water"; return; }
         // An unheated tank looks under itself again once a second.
         if (status.equals("heat") && Math.floorMod(level.getGameTime() + owner.getBlockPos().asLong(), 20) != 0) return;
-        var sample = SteamGrades.ORDINARY.stack(1);
+        var sample = Steam.stack(net.createplant.thermal.FluidState.kelvinInPhase(new FluidStack(Fluids.WATER, 1), 0, net.createplant.thermal.FluidState.ATMOSPHERIC_PA, true), net.createplant.thermal.FluidState.ATMOSPHERIC_PA, 1);
         FluidThermal.processComponents(water, sample);
         if (steam.fill(sample, IFluidHandler.FluidAction.SIMULATE) != 1) { status = "output"; return; }
         double[] provided = {0};
@@ -110,20 +110,19 @@ public final class TankBoiler {
             var burner = cell.below();
             if (!level.hasChunkAt(burner)) return;
             float available = BoilerHeater.findHeat(level, burner, level.getBlockState(burner));
-            if (available > 0) provided[0] += Math.min(Math.max(0, MAX_HEAT - heatJoules - provided[0]), available * JOULES_PER_HEAT_LEVEL);
+            if (available > 0) provided[0] += Math.min(Math.max(0, MAX_HEAT - heatJoules - provided[0]), available * JOULES_PER_BURNER_LEVEL);
         });
         if (provided[0] <= 0) { status = "heat"; return; }
         heatJoules += provided[0];
         heatWatts = provided[0] * 20;
-        int amount = Math.min(feed.getFluidAmount(), (int) Math.floor(heatJoules / SteamGrades.ORDINARY.joulesPerMb()));
+        int amount = Math.min(feed.getFluidAmount(), (int) Math.floor(heatJoules / Steam.joulesPerMb(sample)));
         amount = Math.min(amount, steam.fill(sample.copyWithAmount(amount), IFluidHandler.FluidAction.SIMULATE));
         owner.setChanged();
         if (amount <= 0) { status = "working"; return; }
         feed.drain(amount, IFluidHandler.FluidAction.EXECUTE);
-        // Steam leaves the water at its boiling point, whatever level the grade rounds it to.
-        double boiling = net.createplant.thermal.FluidState.boilingKelvin(sample, net.createplant.thermal.FluidState.pressure(sample));
-        ProductionMonitor.produced(owner, steam.fillAt(sample.copyWithAmount(amount), Double.isFinite(boiling) ? boiling : net.createplant.thermal.FluidState.kelvin(net.createplant.thermal.FluidState.temperature(sample)), IFluidHandler.FluidAction.EXECUTE), 0, 0);
-        heatJoules -= amount * SteamGrades.ORDINARY.joulesPerMb();
+        double boiling = net.createplant.thermal.FluidState.boilingKelvin(sample, net.createplant.thermal.FluidState.pascal(sample));
+        ProductionMonitor.produced(owner, steam.fillAt(sample.copyWithAmount(amount), Double.isFinite(boiling) ? boiling : net.createplant.thermal.FluidState.kelvin(sample), IFluidHandler.FluidAction.EXECUTE), 0, 0);
+        heatJoules -= amount * Steam.joulesPerMb(sample);
         status = "running";
     }
 

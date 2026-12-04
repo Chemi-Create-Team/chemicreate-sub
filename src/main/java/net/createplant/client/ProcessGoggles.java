@@ -22,7 +22,7 @@ import net.createplant.block.entity.ReactorMachineBlockEntity;
 import net.createplant.chemistry.ChemicalReadout;
 import net.createplant.mixture.MixtureGoggleHelper;
 import net.createplant.compat.display.MachineReadings;
-import net.createplant.thermal.Grade;
+import net.createplant.thermal.FluidState;
 import net.createplant.thermal.TankGrade;
 import net.createplant.thermal.TankLayers;
 import net.createplant.transport.FluidHazards;
@@ -206,18 +206,18 @@ public final class ProcessGoggles {
         Component heat = null, pressure = null;
         if (owner instanceof ReactionTowerBlockEntity tower) {
             var recipe = tower.recipe();
-            if (recipe != null && recipe.requiredHeat() != HeatCondition.NONE) heat = ChemicalReadout.heat(tower.heaterGrade(), minimum(recipe.requiredHeat()), Grade.Heat.VERY_HOT);
-            pressure = ChemicalReadout.pressure(Grade.Pressure.of(tower.pressure()), null, null);
+            if (recipe != null && recipe.requiredHeat() != HeatCondition.NONE) heat = Component.translatable(ChemicalReadout.KEY + "heat_value", FluidState.temperatureText(tower.heaterKelvin()), FluidState.temperatureText(minimum(recipe.requiredHeat())));
+            pressure = Component.translatable(ChemicalReadout.KEY + "pressure_value", FluidState.pressureText(tower.pressure() * 1e6));
         } else if (owner instanceof GasifierBlockEntity gas && gas.formed()) {
-            heat = ChemicalReadout.processHeat(gas.heatingStage());
+            heat = Component.translatable(ChemicalReadout.KEY + "heat_value", FluidState.temperatureText(gas.kelvin()), FluidState.temperatureText(GasifierBlockEntity.reactionKelvin()));
         } else if (stock != null && !rated(source, owner)) {
             return net.createplant.thermal.FluidState.describe(stock.fluid);
         }
         return heat == null ? pressure : pressure == null ? heat : Component.empty().append(heat).append("   ").append(pressure);
     }
 
-    private static Grade.Heat minimum(HeatCondition heat) {
-        return heat == HeatCondition.SUPERHEATED ? Grade.Heat.VERY_HOT : Grade.Heat.HOT;
+    private static double minimum(HeatCondition heat) {
+        return heat == HeatCondition.SUPERHEATED ? 1073.15 : 573.15;
     }
 
     private static Component stopped(BlockEntity machine) {
@@ -227,12 +227,12 @@ public final class ProcessGoggles {
         if (machine instanceof ReactionTowerBlockEntity tower) {
             var status = tower.status();
             var recipe = status.equals("heat") || status.equals("catalyst") ? tower.recipe() : null;
-            if (recipe != null && status.equals("heat")) return Component.translatable(key + "heat_short", tower.heaterGrade().ordinal() + 1, minimum(recipe.requiredHeat()).ordinal() + 1);
+            if (recipe != null && status.equals("heat")) return Component.translatable(key + "heat_short", FluidState.temperatureText(tower.heaterKelvin()), FluidState.temperatureText(minimum(recipe.requiredHeat())));
             if (recipe != null && status.equals("catalyst") && recipe.catalyst() != Items.AIR) return Component.translatable(key + "catalyst_missing", recipe.catalyst().getDescription());
             if (status.equals("output")) return Component.translatable(key + "output_full");
             return BLOCKED.contains(status) ? Component.translatable("reaction_tower.create_refinery_n_reactors.status." + status) : null;
         }
-        if (machine instanceof GasifierBlockEntity gas && gas.status().equals("preheat")) return Component.translatable(key + "heat_short", gas.heatingStage(), 5);
+        if (machine instanceof GasifierBlockEntity gas && gas.status().equals("preheat")) return Component.translatable(key + "heat_short", FluidState.temperatureText(gas.kelvin()), FluidState.temperatureText(GasifierBlockEntity.reactionKelvin()));
         var status = MachineReadings.status(machine);
         if (!(status.getContents() instanceof TranslatableContents contents)) return null;
         var id = contents.getKey();

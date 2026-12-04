@@ -88,11 +88,10 @@ final class SynthesisProcesses {
                 if(example.isEmpty())throw new IllegalArgumentException("Impossible fluid condition for "+id);
                 return example;
             }
-            int temperature=GsonHelper.getAsInt(entry,"temperature",FluidState.temperature(stack));
-            int pressure=GsonHelper.getAsInt(entry,"pressure",FluidState.pressure(stack));
-            if(temperature!=FluidState.clamp(temperature) || pressure!=FluidState.clamp(pressure))
-                throw new IllegalArgumentException("Fluid state is outside 0–16 for "+id);
-            return temperature==FluidState.temperature(stack) && pressure==FluidState.pressure(stack) ? stack : FluidState.with(stack,temperature,pressure);
+            double kelvin=GsonHelper.getAsDouble(entry,"temperature_k",FluidState.kelvin(stack)),pascal=GsonHelper.getAsDouble(entry,"pressure_pa",FluidState.pascal(stack));
+            if(kelvin!=FluidState.clampKelvin(kelvin) || pascal!=FluidState.clampPascal(pascal))
+                throw new IllegalArgumentException("Fluid state is outside the supported range for "+id);
+            return FluidState.with(stack,kelvin,pascal);
         }).toList();
     }
 }
