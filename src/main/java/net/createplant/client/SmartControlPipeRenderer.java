@@ -15,15 +15,18 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
-/** The actuator stem rises 0..2 px with the valve opening. The feedback lever rides the stem's connector from its pivot by the yoke, the positioner's two
- * cogs turn with the lever (the small one the other way, by the tooth ratio) and its indicator needle shows the opening; the -Z gauge shows the flow. */
+/** The actuator stem rises 0..2 px with the valve opening, its clamp carrying a pin. A link rod joins that pin to the pin of a crank on the positioner's
+ * bearing; the crank angle is solved from the two pins' circles, so the stem's travel turns the crank, and the positioner's two cogs turn with the crank
+ * (the small one the other way, by the tooth ratio). Its indicator needle shows the opening; the -Z gauge shows the flow. */
 public class SmartControlPipeRenderer extends SafeBlockEntityRenderer<SmartControlPipeBlockEntity> {
     private static final PartialModel STEM = part("valve_stem");
     private static final float STEM_TRAVEL = 2f / 16;
     private static final PartialModel NEEDLE = PartialModel.of(CreatePlant.location("block/electrolysis_cell/needle"));
-    private static final PartialModel LEVER = part("feedback_lever"), INDICATOR = part("indicator_needle"), GEAR_1 = part("positioner_gear_1"), GEAR_2 = part("positioner_gear_2");
+    private static final PartialModel CRANK = part("positioner_crank"), ROD = part("feedback_lever"), INDICATOR = part("indicator_needle"), GEAR_1 = part("positioner_gear_1"), GEAR_2 = part("positioner_gear_2");
     /** Pivots in the X-axis model frame, in pixels, as in tools/generate_instrument_assets.py. */
-    private static final float LEVER_X = 4.2f, LEVER_Y = 16.875f, LEVER_Z = 7f, LEVER_LENGTH = 3.8f;
+    private static final float SHAFT_X = 4.8f, SHAFT_Y = 15.6f, CRANK_Z = 6.35f, CRANK_LENGTH = 1.2f, PIN_X = 8f, PIN_Y = 16.85f, ROD_Z = 6.1f, ROD_LENGTH = 3.372f;
+    /** The crank's angle at half opening; the cogs turn by the crank's swing from it. */
+    private static final float CRANK_MID = crank(.5f);
     private static final float GEAR_Z = 8.85f, GEAR_1_X = .45f, GEAR_1_Y = 16.8f, GEAR_2_X = 2.05f, GEAR_2_Y = 16.75f, GEAR_RATIO = .9f / .65f;
     private static final float DIAL_X = 1.25f, DIAL_Y = 19f, DIAL_Z = 8.65f, FLOW_X = 1.25f, FLOW_Y = 18f, FLOW_Z = 5.3f;
     private static PartialModel part(String name) { return PartialModel.of(CreatePlant.location("block/instrument/" + name)); }
@@ -43,10 +46,13 @@ public class SmartControlPipeRenderer extends SafeBlockEntityRenderer<SmartContr
             default -> { }
         }
         pose.translate(-.5, -.5, -.5);
-        float lever = (float) Math.atan2(STEM_TRAVEL * 16 * opening, LEVER_LENGTH);
-        at(pose, LEVER_X, LEVER_Y, LEVER_Z, lever, LEVER, state, solid, light);
-        at(pose, GEAR_1_X, GEAR_1_Y, GEAR_Z, lever * 4, GEAR_1, state, solid, light);
-        at(pose, GEAR_2_X, GEAR_2_Y, GEAR_Z, -lever * 4 * GEAR_RATIO, GEAR_2, state, solid, light);
+        float crank = crank(opening), pinY = PIN_Y + STEM_TRAVEL * 16 * opening;
+        float px = SHAFT_X + CRANK_LENGTH * Mth.cos(crank), py = SHAFT_Y + CRANK_LENGTH * Mth.sin(crank);
+        at(pose, SHAFT_X, SHAFT_Y, CRANK_Z, crank, CRANK, state, solid, light);
+        at(pose, px, py, ROD_Z, (float) Math.atan2(pinY - py, PIN_X - px), ROD, state, solid, light);
+        float swing = (crank - CRANK_MID) * 3;
+        at(pose, GEAR_1_X, GEAR_1_Y, GEAR_Z, swing, GEAR_1, state, solid, light);
+        at(pose, GEAR_2_X, GEAR_2_Y, GEAR_Z, -swing * GEAR_RATIO, GEAR_2, state, solid, light);
         at(pose, DIAL_X, DIAL_Y, DIAL_Z, sweep(opening), INDICATOR, state, solid, light);
         pose.pushPose();
         pose.translate(FLOW_X / 16, FLOW_Y / 16, FLOW_Z / 16);
@@ -56,6 +62,14 @@ public class SmartControlPipeRenderer extends SafeBlockEntityRenderer<SmartContr
         CachedBuffers.partial(NEEDLE, state).light(light).renderInto(pose, solid);
         pose.popPose();
         pose.popPose();
+    }
+
+    /** The crank angle (radians from +X) that puts its pin a rod's length from the clamp pin: the upper crossing of the two circles. */
+    static float crank(float opening) {
+        double dx = PIN_X - SHAFT_X, dy = PIN_Y + STEM_TRAVEL * 16 * opening - SHAFT_Y, d = Math.hypot(dx, dy);
+        double a = (CRANK_LENGTH * CRANK_LENGTH - ROD_LENGTH * ROD_LENGTH + d * d) / (2 * d), h = Math.sqrt(Math.max(0, CRANK_LENGTH * CRANK_LENGTH - a * a));
+        double x = a * dx / d - h * dy / d, y = a * dy / d + h * dx / d;
+        return (float) Math.atan2(y, x);
     }
 
     /** A needle's turn about +Z: 50 degrees left of upright at 0, 50 right at 1, like the electrolysis meters. */

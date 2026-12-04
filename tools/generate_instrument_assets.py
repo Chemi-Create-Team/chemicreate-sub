@@ -38,6 +38,7 @@ SWATCHES = {'black': BLACK, 'red': RED, 'brass': BRASS, 'brass_hi': BRASS_HI, 'b
 AXES = {'up': ((1, 0, 0), (0, 0, 1)), 'down': ((1, 0, 0), (0, 0, -1)), 'north': ((-1, 0, 0), (0, -1, 0)),
         'south': ((1, 0, 0), (0, -1, 0)), 'west': ((0, 0, 1), (0, -1, 0)), 'east': ((0, 0, -1), (0, -1, 0))}
 ALL = tuple(DIRECTIONS)
+FINE = 2  # texels a pixel for the linkage, clamp and positioner internals (32x)
 
 
 def flat(name):
@@ -111,11 +112,13 @@ def canvas():
 BRASS_RAMP = ((191, 142, 85), (206, 160, 90), (255, 235, 140), (251, 220, 125), (228, 183, 99), (238, 193, 104), (247, 203, 108))
 CAST = ((96, 102, 111), (124, 131, 141), (222, 228, 235), (212, 219, 226), (160, 168, 178), (186, 194, 203), (196, 203, 211))
 SAGE = ((84, 90, 80), (108, 116, 103), (200, 208, 190), (190, 198, 180), (140, 149, 133), (166, 175, 157), (176, 185, 167))
-PALETTES = {'cast': CAST, 'sage': SAGE, 'brass': BRASS_RAMP}
+# Create's andesite alloy / axis greys in the same (corner, border, highlight, highlight2, inner ring, fill, thin) layout.
+ANDESITE = ((76, 79, 76), (90, 93, 90), (150, 156, 152), (140, 146, 142), (105, 110, 105), (121, 126, 123), (130, 135, 132))
+PALETTES = {'andesite': ANDESITE, 'cast': CAST, 'sage': SAGE, 'brass': BRASS_RAMP}
 # chute_smart's brass from light to dark.
 CHUTE = ((255, 235, 140), (251, 220, 125), (247, 203, 108), (238, 193, 104), (228, 183, 99), (215, 170, 94), (206, 160, 90), (191, 142, 85), (175, 121, 79),
          (158, 105, 71), (114, 71, 49))
-ATLAS_SIZE = 128  # texels; uv units are sixteenths of it, so 8 texels a uv unit and a face of w px takes w texels (16x, like every block texture)
+ATLAS_SIZE = 256  # texels; uv units are sixteenths of it, so a face of w px takes w texels (16x, like every block texture), or w x density for fine parts
 
 
 def ring_colour(tones, depth, u, v):
@@ -154,9 +157,10 @@ class Atlas:
     def __init__(self):
         self.faces = []
 
-    def face(self, painter, w, h):
+    def face(self, painter, w, h, density=1):
+        """A face w x h px painted at `density` texels a pixel (2 = 32x, 4 = 64x) for fine parts."""
         entry = {'texture': '#atlas'}
-        self.faces.append((entry, painter, w, h))
+        self.faces.append((entry, painter, w * density, h * density))
         return entry
 
     def bake(self):
@@ -245,13 +249,13 @@ def pipe_faces(uv):
 SIDES = ('north', 'south', 'west', 'east')
 
 
-def part(atlas, start, end, material, name, paint=None):
+def part(atlas, start, end, material, name, paint=None, density=1):
     """A cuboid whose every face gets its own atlas rectangle; `material` is a palette name, `paint` maps a face to a painter (w, h) -> rows for special faces."""
     size = [b - a for a, b in zip(start, end)]
     faces = {}
     for face, (i, j) in FACE_SIZE.items():
         painter = (paint or {}).get(face) or (lambda w, h, face=face: bevel(PALETTES[material], face, w, h))
-        faces[face] = atlas.face(painter, size[i], size[j])
+        faces[face] = atlas.face(painter, size[i], size[j], density)
     return {'from': list(start), 'to': list(end), 'name': name, 'faces': faces}
 
 
@@ -320,11 +324,23 @@ def chute_dark(w, h):
     return [[tuple(bytes.fromhex(CHUTE_DARK[v % 4][u % 14])) for u in range(w)] for v in range(h)]
 
 
+# Where the link rod's stem-end pin sits at opening 0, in the X-axis frame (pixels); SmartControlPipeRenderer uses the same numbers.
+CLAMP_PIN = (8, 16.85, 6.1)
+
+
 def stem_elements(atlas):
     """Authored at opening 0 (fully down, the spring-closed position) in the pipe-along-X frame; the renderer lifts it by STEM_TRAVEL (2 px) as the diaphragm rises.
-    A 2 px stem in darkened stainless from inside the bonnet into the dishes, so it never shows an end, the brass connector and its pointer."""
-    return [part(atlas, (7.6, 12, 7.6), (8.4, 23, 8.4), 'cast', 'Stem', {face: chute_dark for face in ALL}), part(atlas, (7.2, 16.5, 7.2), (8.8, 17.25, 8.8), 'brass', 'Connector'),
-            part(atlas, (8.8, 16.7, 6.9), (10.6, 17.05, 7.2), 'brass', 'Pointer')]
+    The stem in the chute's dark grey; an andesite clamp gripping it from both sides with two bolts through, a lug forward (-Z) carrying the link rod's
+    pin, and a brass arrow pointer reaching the travel scale."""
+    x, y, z = CLAMP_PIN
+    bolt = lambda bx: [part(atlas, (bx - .25, 16.6, 7.05), (bx + .25, 17.1, 7.2), 'cast', 'ClampBolt', {face: solid((0xc8, 0xcc, 0xc8)) for face in ALL}, FINE)]
+    arrow = part(atlas, (10.05, y - .2, 6.95), (10.45, y + .2, 7.2), 'brass', 'PointerTip', None, FINE) | {'rotation': {'origin': [10.25, y, 7], 'axis': 'z', 'angle': 45}}
+    return ([part(atlas, (7.6, 12, 7.6), (8.4, 23, 8.4), 'cast', 'Stem', {face: chute_dark for face in ALL}),
+             part(atlas, (6.7, 16.35, 7.2), (7.6, 17.35, 8.8), 'andesite', 'ClampJawLeft', None, FINE),
+             part(atlas, (8.4, 16.35, 7.2), (9.3, 17.35, 8.8), 'andesite', 'ClampJawRight', None, FINE),
+             part(atlas, (7.4, 16.45, 6.4), (8.6, 17.25, 7.2), 'andesite', 'ClampLug', None, FINE),
+             part(atlas, (9.3, y - .1, 7.0), (10.1, y + .1, 7.2), 'brass', 'PointerArm', None, FINE), arrow]
+            + bolt(7.15) + bolt(8.85))
 
 
 # The positioner's moving parts, each authored about its own pivot at the origin (pixels) for SmartControlPipeRenderer, which places them in the X-axis frame.
@@ -337,17 +353,53 @@ def gear_elements(atlas, radius):
     out = []
     for angle in (0, 45):
         tilt = {'rotation': {'origin': [0, 0, 0], 'axis': 'z', 'angle': angle}} if angle else {}
-        out.append(part(atlas, (-radius, -.18, -.2), (radius, .18, .2), 'cast', 'Teeth', {face: wood for face in ALL}) | tilt)
-        out.append(part(atlas, (-.18, -radius, -.2), (.18, radius, .2), 'cast', 'Teeth', {face: wood for face in ALL}) | tilt)
-        core = radius * .62
-        out.append(part(atlas, (-core, -core, -.25), (core, core, .25), 'cast', 'Hub', {face: hub for face in ALL}) | tilt)
+        out.append(part(atlas, (-radius, -.18, -.2), (radius, .18, .2), 'cast', 'Teeth', {face: wood for face in ALL}, FINE) | tilt)
+        out.append(part(atlas, (-.18, -radius, -.2), (.18, radius, .2), 'cast', 'Teeth', {face: wood for face in ALL}, FINE) | tilt)
+        core = radius * .5
+        out.append(part(atlas, (-core, -core, -.25), (core, core, .25), 'cast', 'Hub', {face: hub for face in ALL}, FINE) | tilt)
     return out
 
 
+# The crank on the positioner's bearing and the link rod from its pin to the clamp's pin (pixels); the renderer solves their angles.
+CRANK_SHAFT, CRANK_LENGTH, ROD_LENGTH = (4.8, 15.6, 6.35), 1.2, 3.372  # chosen so the crank turns one way through the whole travel (98 to 52 degrees)
+
+
+def pin(atlas, x, y, z0, z1):
+    """A round-ish joint pin along Z: two squares, one turned 45 degrees, in bright andesite."""
+    silver = {face: solid((0xc8, 0xcc, 0xc8)) for face in ALL}
+    return [part(atlas, (x - .14, y - .14, z0), (x + .14, y + .14, z1), 'cast', 'Pin', silver, 4) | ({'rotation': {'origin': [x, y, z0], 'axis': 'z', 'angle': a}} if a else {}) for a in (0, 45)]
+
+
+def slotted(length, slot_from):
+    """A brass plate's broad face, 3 texels high: lit top edge, a dark slot along the middle from `slot_from` (share of the length) to near the end, shaded bottom."""
+    def paint(w, h):
+        rows = []
+        for v in range(h):
+            row = []
+            for u in range(w):
+                if v == 0: row.append(BRASS_RAMP[2])
+                elif v == h - 1: row.append(BRASS_RAMP[1])
+                elif slot_from * w <= u < w - 2: row.append((0x3a, 0x24, 0x11))
+                else: row.append(BRASS_RAMP[5])
+            rows.append(row)
+        return rows
+    return paint
+
+
 def positioner_partials(atlas):
-    lever = [part(atlas, (0, -.2, -.2), (3.8, .2, .2), 'brass', 'FeedbackLever')]
-    needle = [part(atlas, (-.08, -.15, -.05), (.08, .85, .05), 'brass', 'Needle'), part(atlas, (-.2, -.2, -.07), (.2, .2, .07), 'brass', 'NeedleHub')]
-    return {'feedback_lever': lever, 'indicator_needle': needle} | {name: gear_elements(atlas, r) for name, (_, _, r) in POSITIONER_GEARS.items()}
+    plate = lambda length, slot: {face: slotted(length, slot) for face in ('north', 'south')}
+    # Link rod: a flat plate from the crank pin (origin) along +X to the clamp pin, slotted toward the stem end, a step-down neck, pins at both ends.
+    rod = [part(atlas, (-.3, -.3, -.12), (ROD_LENGTH * .55, .3, .12), 'brass', 'RodPlate', plate(1, 2), 4),
+           part(atlas, (ROD_LENGTH * .55, -.22, -.1), (ROD_LENGTH + .3, .22, .1), 'brass', 'RodSlotted', plate(1, .15), 4)]
+    rod += pin(atlas, 0, 0, -.25, .2) + pin(atlas, ROD_LENGTH, 0, -.25, .35)
+    # Crank: a teardrop - a broad boss on the shaft tapering to a small eye at the pin, offset CRANK_LENGTH along +X.
+    crank = [part(atlas, (-.4, -.4, -.12), (.4, .4, .12), 'brass', 'CrankBoss', None, 4) | {'rotation': {'origin': [0, 0, 0], 'axis': 'z', 'angle': 45}},
+             part(atlas, (0, -.25, -.1), (CRANK_LENGTH, .25, .1), 'brass', 'CrankArm', None, 4),
+             part(atlas, (CRANK_LENGTH - .2, -.2, -.12), (CRANK_LENGTH + .2, .2, .12), 'brass', 'CrankEye', None, 4)]
+    crank += pin(atlas, 0, 0, -.25, .25)
+    needle = [part(atlas, (-.08, -.15, -.05), (.08, .85, .05), 'brass', 'Needle', None, 4), part(atlas, (-.2, -.2, -.07), (.2, .2, .07), 'brass', 'NeedleHub', None, 4)]
+    return ({'feedback_lever': rod, 'positioner_crank': crank, 'indicator_needle': needle}
+            | {name: gear_elements(atlas, r) for name, (_, _, r) in POSITIONER_GEARS.items()})
 
 
 def valve_elements(atlas):
@@ -362,10 +414,24 @@ def valve_elements(atlas):
     body = [part(atlas, (4.5, 3.5, 3), (11.5, 12.5, 13), 'cast', 'Body'), part(atlas, (5.5, 2.5, 4), (10.5, 3.5, 12), 'cast', 'BodyBottom'),
             part(atlas, (3, 2.5, 2.5), (4.5, 13.5, 13.5), 'cast', 'FlangeLeft'), part(atlas, (11.5, 2.5, 2.5), (13, 13.5, 13.5), 'cast', 'FlangeRight'),
             part(atlas, (5, 12.5, 5), (11, 13.5, 11), 'cast', 'Bonnet'), part(atlas, (6, 13.5, 6), (10, 14, 10), 'cast', 'BonnetNeck')]
-    scale = pattern(['kb', 'ml', 'kb', 'ml'], {'k': INK, 'b': BRASS_RAMP[3], 'm': BRASS_RAMP[1], 'l': BRASS_RAMP[5]})
+    def scale(w, h):
+        """The travel scale at 64x: a dark andesite plate, white major ticks at 0, 50 and 100 % (where the pointer stands), silver minor ticks at 25 and 75 %,
+        all running in from the stem side: the north face's u runs toward -X, so its last texel column is at x = 10, next to the pointer."""
+        out = []
+        for v in range(h):
+            yy = 20 - (v + .5) / 4
+            row = []
+            for u in range(w):
+                near = w - 1 - u  # texels from the stem-side edge
+                major = any(abs(yy - (CLAMP_PIN[1] + t)) < .13 for t in (0, 1, 2))
+                minor = any(abs(yy - (CLAMP_PIN[1] + t)) < .13 for t in (.5, 1.5))
+                row.append((236, 236, 228) if major and near < 5 else (0xb4, 0xb8, 0xb4) if minor and near < 3 else
+                           (0x59, 0x58, 0x58) if u == 0 or v in (0, h - 1) else (0x3f, 0x3e, 0x42))
+            out.append(row)
+        return out
     yoke = [part(atlas, (4.5, 14, 6.5), (11.5, 15, 9.5), 'sage', 'YokeBottom', {face: chute_dark for face in ALL}), part(atlas, (4.5, 21, 6.5), (11.5, 22, 9.5), 'sage', 'YokeTop', {face: chute_dark for face in ALL}),
             part(atlas, (4.5, 15, 7.5), (5.5, 21, 8.5), 'sage', 'YokeLeft', {face: chute_dark for face in ALL}), part(atlas, (10.5, 15, 7.5), (11.5, 21, 8.5), 'sage', 'YokeRight', {face: chute_dark for face in ALL}),
-            part(atlas, (6.6, 15, 6.6), (9.4, 15.25, 9.4), 'cast', 'PackingNut'), part(atlas, (10, 16, 7.2), (11.5, 20, 7.5), 'brass', 'Scale', {'north': scale})]
+            part(atlas, (6.6, 15, 6.6), (9.4, 15.25, 9.4), 'cast', 'PackingNut'), part(atlas, (10, 16, 7.2), (11.5, 20, 7.5), 'andesite', 'Scale', {'north': scale}, 4)]
     # A disc: the lower and upper halves step out to the flange, which stands 1 px proud with eight bolt heads on top.
     # The positioner: a brass-casing box (5.5 x 6.5 px) 0.5 px off the yoke post on a dark bracket. Its +Z face, across the pipe, is a 1 px brass frame
     # round a window onto a dark andesite back plate, where the opening indicator's white dial sits above two meshing cogs (their moving parts are
@@ -379,7 +445,7 @@ def valve_elements(atlas):
                   part(atlas, (-.5, 14.75, 8.5), (3, 15.75, 9.5), 'brass', 'PositionerFrameBottom', frame),
                   part(atlas, (-.5, 20.25, 8.5), (3, 21.25, 9.5), 'brass', 'PositionerFrameTop', frame),
                   part(atlas, (4, 16.5, 7.6), (4.5, 19.5, 8.4), 'cast', 'PositionerBracket', {face: chute_dark for face in ALL}),
-                  part(atlas, (4, 16.5, 6.6), (4.4, 17.25, 7.4), 'brass', 'LeverPivot')]
+                  part(atlas, (4, 15.1, 6.5), (5.4, 16.3, 7.6), 'andesite', 'CrankBearing', None, FINE)]
     indicator = part(atlas, (.25, 18, 8.5), (2.25, 20, 8.6), 'cast', 'IndicatorDial', {face: solid(INK) for face in ALL})
     indicator['faces']['south'] = atlas.face(dial, 8, 8)
     flow = part(atlas, (.5, 17.25, 5.35), (2, 18.75, 5.5), 'cast', 'GaugeFlow', {face: solid(INK) for face in ALL})
