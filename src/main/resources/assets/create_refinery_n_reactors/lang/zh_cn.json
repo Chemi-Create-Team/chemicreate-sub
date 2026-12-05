@@ -4751,7 +4751,7 @@
   "create_refinery_n_reactors.ponder.shared.guide.fluid_heat_exchanger.step_1": "排好后自动成型，第一个方块变为控制部，整排作为一台换热器工作。",
   "create_refinery_n_reactors.ponder.shared.guide.fluid_heat_exchanger.step_2": "管程流体从两端端面进出，保持自身压力。",
   "create_refinery_n_reactors.ponder.shared.guide.fluid_heat_exchanger.step_3": "壳程流体从第一个方块顶面和最后一个方块顶面进出，同样保持自身压力。",
-  "create_refinery_n_reactors.ponder.shared.guide.fluid_heat_exchanger.step_4": "两股流体从相反两端进入为逆流，换热最充分；从同一端进入为并流。每侧流量200 mB/t。",
+  "create_refinery_n_reactors.ponder.shared.guide.fluid_heat_exchanger.step_4": "两股流体从相反两端进入为逆流，换热最充分；从同一端进入为并流。两股流体互相独立流动，每侧各自最多流过200 mB/t（气体按实际体积计）。水量充足时蒸汽完全冷凝、水只略微升温；水量很少时蒸汽只部分冷凝。",
   "create_refinery_n_reactors.ponder.shared.guide.fluid_heat_exchanger.step_5": "越长越接近理想换热：水对水2个约56%，12个约88%。",
   "create_refinery_n_reactors.ponder.shared.guide.fluid_heat_exchanger.step_6": "蒸汽在其压力对应的饱和温度下冷凝：60 bar蒸汽约在542 K冷凝并释放潜热。",
   "create_refinery_n_reactors.ponder.shared.guide.fluid_heat_exchanger.step_7": "超过200 bar的流体和不锈钢不耐的腐蚀性流体会被端口拒收。",
@@ -4765,7 +4765,7 @@
   "create_refinery_n_reactors.ponder.shared.guide.fluid_heat_exchanger.step_3.lesson_pages.count": "1",
   "create_refinery_n_reactors.ponder.shared.guide.fluid_heat_exchanger.step_3.lesson_pages.0": "壳程流体从第一个方块顶面和最后一个方块顶面进出，同样保持自身压力。",
   "create_refinery_n_reactors.ponder.shared.guide.fluid_heat_exchanger.step_4.lesson_pages.count": "1",
-  "create_refinery_n_reactors.ponder.shared.guide.fluid_heat_exchanger.step_4.lesson_pages.0": "两股流体从相反两端进入为逆流，换热最充分；从同一端进入为并流。每侧流量200 mB/t。",
+  "create_refinery_n_reactors.ponder.shared.guide.fluid_heat_exchanger.step_4.lesson_pages.0": "两股流体从相反两端进入为逆流，换热最充分；从同一端进入为并流。两股流体互相独立流动，每侧各自最多流过200 mB/t（气体按实际体积计）。水量充足时蒸汽完全冷凝、水只略微升温；水量很少时蒸汽只部分冷凝。",
   "create_refinery_n_reactors.ponder.shared.guide.fluid_heat_exchanger.step_5.lesson_pages.count": "1",
   "create_refinery_n_reactors.ponder.shared.guide.fluid_heat_exchanger.step_5.lesson_pages.0": "越长越接近理想换热：水对水2个约56%，12个约88%。",
   "create_refinery_n_reactors.ponder.shared.guide.fluid_heat_exchanger.step_6.lesson_pages.count": "1",
@@ -4773,6 +4773,6 @@
   "create_refinery_n_reactors.ponder.shared.guide.fluid_heat_exchanger.step_7.lesson_pages.count": "1",
   "create_refinery_n_reactors.ponder.shared.guide.fluid_heat_exchanger.step_7.lesson_pages.0": "超过200 bar的流体和不锈钢不耐的腐蚀性流体会被端口拒收。",
   "create_refinery_n_reactors.ponder.shared.guide.fluid_heat_exchanger.step_3.lesson_pages.1": "壳程流体从第一个方块顶面和最后一个方块顶面进出，同样保持自身压力。",
-  "create_refinery_n_reactors.ponder.shared.guide.fluid_heat_exchanger.step_4.lesson_pages.1": "两股流体从相反两端进入为逆流，换热最充分；从同一端进入为并流。每侧流量200 mB/t。",
+  "create_refinery_n_reactors.ponder.shared.guide.fluid_heat_exchanger.step_4.lesson_pages.1": "两股流体从相反两端进入为逆流，换热最充分；从同一端进入为并流。两股流体互相独立流动，每侧各自最多流过200 mB/t（气体按实际体积计）。水量充足时蒸汽完全冷凝、水只略微升温；水量很少时蒸汽只部分冷凝。",
   "block.create_refinery_n_reactors.fluid_heat_exchanger": "流体换热器"
 }

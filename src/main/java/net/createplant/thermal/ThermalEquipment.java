@@ -26,7 +26,7 @@ public final class ThermalEquipment {
     private final int[] rowInlet={-1,-1};
     private final int[] outletKelvin={0,0};
     private int coolantRow=-1;
-    private int clock,lastCold,lastHot,credit;
+    private int clock,lastCold,lastHot,creditA,creditB;
     public ThermalEquipment(ReactorMachineBlockEntity owner) {
         this.owner=owner;
         for(int i=0;i<4;i++)tanks[i]=new ThermalFluidTank(8000,f->owner.thermalChanged()) {
@@ -113,17 +113,18 @@ public final class ThermalEquipment {
     public record Exchange(HeatContent.Shift first,HeatContent.Shift second,double firstKelvin,double secondKelvin,boolean firstHot) { }
 
     /**
-     * Heat moved per mB of each stream (both take the same amount), counting the latent heat of a stream that boils or condenses on
-     * the way: parallel flow ends both at one temperature, counterflow moves 0.9 of the most either stream could give or take
-     * between the two inlet temperatures. For streams that keep their phase these are {@code C1C2/(C1+C2)·ΔT} and {@code 0.9·Cmin·ΔT}.
+     * The outlets of 1000 mB of each stream, counting the latent heat of a stream that boils or condenses on the way: parallel flow
+     * ends both at one temperature, counterflow moves 0.9 of the most either stream could give or take between the two inlet
+     * temperatures. For streams that keep their phase these are {@code C1C2/(C1+C2)·ΔT} and {@code 0.9·Cmin·ΔT}.
      */
     public static Exchange exchange(FluidStack first,double kelvinA,FluidStack second,double kelvinB,boolean counterflow) {
-        return exchange(first,kelvinA,TwoPhase.shareOrPhase(first),second,kelvinB,TwoPhase.shareOrPhase(second),counterflow,Double.NaN,0);
+        return exchange(first,kelvinA,TwoPhase.shareOrPhase(first),1000,second,kelvinB,TwoPhase.shareOrPhase(second),1000,counterflow,Double.NaN);
     }
 
-    private static Exchange exchange(FluidStack first,double kelvinA,double qualityA,FluidStack second,double kelvinB,double qualityB,boolean counterflow,double areaM2,double flowMb) {
+    /** The same for {@code amountA} mB of the first and {@code amountB} mB of the second stream, which pass independently of each other. */
+    private static Exchange exchange(FluidStack first,double kelvinA,double qualityA,int amountA,FluidStack second,double kelvinB,double qualityB,int amountB,boolean counterflow,double areaM2) {
         boolean firstHot=kelvinA>kelvinB;
-        var hot=(firstHot ? first : second).copyWithAmount(1000);var cold=(firstHot ? second : first).copyWithAmount(1000);
+        var hot=(firstHot ? first : second).copyWithAmount(firstHot ? amountA : amountB);var cold=(firstHot ? second : first).copyWithAmount(firstHot ? amountB : amountA);
         double hotKelvin=Math.max(kelvinA,kelvinB), coldKelvin=Math.min(kelvinA,kelvinB);
         double hotQuality=firstHot ? qualityA : qualityB, coldQuality=firstHot ? qualityB : qualityA;
         double limit=Math.min(HeatContent.heatBetween(hot,hotKelvin,coldKelvin,hotQuality),HeatContent.heatBetween(cold,coldKelvin,hotKelvin,coldQuality));
@@ -152,15 +153,15 @@ public final class ThermalEquipment {
             }
             moved=HeatContent.heatBetween(cold,coldKelvin,(low+high)/2,coldQuality);
         }
-        if(!Double.isNaN(areaM2))moved=Math.min(moved,effectiveness(hot,hotKelvin,hotQuality,cold,coldKelvin,coldQuality,counterflow,areaM2,flowMb)*limit);
-        var shiftA=HeatContent.shift(first.copyWithAmount(1000),kelvinA,qualityA,firstHot ? -moved : moved,FluidState.MIN_K);
-        var shiftB=HeatContent.shift(second.copyWithAmount(1000),kelvinB,qualityB,firstHot ? moved : -moved,FluidState.MIN_K);
+        if(!Double.isNaN(areaM2))moved=Math.min(moved,effectiveness(hot,hotKelvin,hotQuality,cold,coldKelvin,coldQuality,counterflow,areaM2)*limit);
+        var shiftA=HeatContent.shift(first.copyWithAmount(amountA),kelvinA,qualityA,firstHot ? -moved : moved,FluidState.MIN_K);
+        var shiftB=HeatContent.shift(second.copyWithAmount(amountB),kelvinB,qualityB,firstHot ? moved : -moved,FluidState.MIN_K);
         return new Exchange(shiftA,shiftB,outletKelvin(first,shiftA),outletKelvin(second,shiftB),firstHot);
     }
 
-    /** The ε-NTU effectiveness of a tube bundle of {@code areaM2} for the flow of one step. */
-    private static double effectiveness(FluidStack hot,double hotKelvin,double hotQuality,FluidStack cold,double coldKelvin,double coldQuality,boolean counterflow,double areaM2,double flowMb) {
-        double span=hotKelvin-coldKelvin, scale=flowMb/1000/STEP_SECONDS/span;
+    /** The ε-NTU effectiveness of a tube bundle of {@code areaM2} for the amounts of {@code hot} and {@code cold} that pass in one step. */
+    private static double effectiveness(FluidStack hot,double hotKelvin,double hotQuality,FluidStack cold,double coldKelvin,double coldQuality,boolean counterflow,double areaM2) {
+        double scale=1/STEP_SECONDS/(hotKelvin-coldKelvin);
         double hotRate=HeatContent.heatBetween(hot,hotKelvin,coldKelvin,hotQuality)*scale, coldRate=HeatContent.heatBetween(cold,coldKelvin,hotKelvin,coldQuality)*scale;
         double min=Math.min(hotRate,coldRate), max=Math.max(hotRate,coldRate);
         if(min<=0)return 0;
@@ -188,9 +189,16 @@ public final class ThermalEquipment {
         return boiling>=low && boiling<=high;
     }
 
-    private static int gcd(int a,int b) {
-        while(b!=0) { int next=a%b; a=b; b=next; }
-        return a;
+    /** mB of {@code stream} that may pass in one step: the rated flow, which for a gas counts standard mB of the actual volume the bore passes. */
+    private int streamRate(FluidStack stream){return net.createplant.transport.GasTransport.scale(flowPerStep(),stream);}
+    /** A gas that condenses needs a whole batch, which may be more than one step's flow, so unused flow accumulates up to one batch beyond the rate. */
+    private static int allowance(int credit,int rate,FluidStack stream) {
+        long batch=FluidState.gas(stream) ? PhaseChange.ratio(stream) : 1;
+        return (int)Math.min(Integer.MAX_VALUE,Math.min(batch+rate-1,credit+(long)rate));
+    }
+    /** What a stream of {@code amount} mB passes after whole batches (and, if it keeps its phase, the rate) are taken. */
+    private static int whole(PhaseChange.Transfer change,int amount,int rate) {
+        return change.batches(change.consumed()>1 ? amount : Math.min(amount,rate))*change.consumed();
     }
 
     public void tick() {
@@ -198,49 +206,47 @@ public final class ThermalEquipment {
         lastCold=lastHot=0;
         FluidStack first=tanks[0].getFluid(), second=tanks[2].getFluid();
         if(first.isEmpty() || second.isEmpty()) {
-            credit=0;
+            creditA=creditB=0;
             owner.thermalStatus("two_streams",false);
             return;
         }
         double kelvinA=tanks[0].kelvin(), kelvinB=tanks[2].kelvin();
         if(Math.abs(kelvinA-kelvinB)<MINIMUM_DELTA) {
-            credit=0;
+            creditA=creditB=0;
             owner.thermalStatus("temperature_delta",false);
             return;
         }
         boolean shell=tubeAndShell();
-        var exchange=exchange(first,kelvinA,tanks[0].heat().quality(first),second,kelvinB,tanks[2].heat().quality(second),counterflow(),shell ? TUBE_AREA*owner.sections() : Double.NaN,shell ? Math.min(flowPerStep(),Math.min(first.getAmount(),second.getAmount())) : 0);
+        int rateA=streamRate(first), rateB=streamRate(second);
+        int allowA=allowance(creditA,rateA,first), allowB=allowance(creditB,rateB,second);
+        int amountA=Math.min(allowA,first.getAmount()), amountB=Math.min(allowB,second.getAmount());
+        double qualityA=tanks[0].heat().quality(first), qualityB=tanks[2].heat().quality(second);
+        ProductionMonitor.plan(owner,flowPerStep()*8d,0,0);
+        // Whole batches and the room in the outlet buffers shrink the amounts, which changes the outlets: repeat until both settle.
+        Exchange exchange;
+        PhaseChange.Transfer changeA, changeB;
+        boolean limited=false;
+        for(int pass=0;;pass++) {
+            exchange=exchange(first,kelvinA,qualityA,amountA,second,kelvinB,qualityB,amountB,counterflow(),shell ? TUBE_AREA*owner.sections() : Double.NaN);
+            changeA=PhaseChange.transfer(first,exchange.firstKelvin(),FluidState.pascal(first));
+            changeB=PhaseChange.transfer(second,exchange.secondKelvin(),FluidState.pascal(second));
+            var shiftA=exchange.first();var shiftB=exchange.second();
+            int wholeA=whole(changeA,amountA,rateA), wholeB=whole(changeB,amountB,rateB);
+            int fitA=changeA.fitting(wholeA/changeA.consumed(),stack->tanks[1].fillAt(stack,shiftA.kelvin(),shiftA.quality(),SIMULATE))*changeA.consumed();
+            int fitB=changeB.fitting(wholeB/changeB.consumed(),stack->tanks[3].fillAt(stack,shiftB.kelvin(),shiftB.quality(),SIMULATE))*changeB.consumed();
+            limited|=fitA<wholeA || fitB<wholeB;
+            if(fitA==amountA && fitB==amountB)break;
+            if(fitA==0 || fitB==0 || pass==3) {
+                creditA=allowA;creditB=allowB;
+                owner.thermalStatus(limited ? "output" : "materials",false);
+                return;
+            }
+            amountA=fitA;amountB=fitB;
+        }
         boolean firstHot=exchange.firstHot();
         var shiftA=exchange.first();var shiftB=exchange.second();
         double outA=exchange.firstKelvin(), outB=exchange.secondKelvin();
-        var changeA=PhaseChange.transfer(first,outA,FluidState.pascal(first));
-        var changeB=PhaseChange.transfer(second,outB,FluidState.pascal(second));
-        long common=(long)changeA.consumed()/gcd(changeA.consumed(),changeB.consumed())*changeB.consumed();
-        int rate=flowPerStep();
-        ProductionMonitor.plan(owner,rate*8d,0,0);
-        if(common>Math.min(first.getAmount(),second.getAmount())) {
-            credit=0;
-            owner.thermalStatus("materials",false);
-            return;
-        }
-        int quantum=(int)common;
-        credit=(int)Math.min(Integer.MAX_VALUE,Math.min(quantum+(long)rate-1,credit+(long)rate));
-        int feed=Math.min(credit,Math.min(first.getAmount(),second.getAmount()))/quantum;
-        if(feed==0) {
-            owner.thermalStatus("materials",false);
-            return;
-        }
-        int unitA=quantum/changeA.consumed(), unitB=quantum/changeB.consumed();
-        int limitA=changeA.fitting(Math.min(changeA.batches(first.getAmount()),feed*unitA),
-            stack->tanks[1].fillAt(stack,shiftA.kelvin(),shiftA.quality(),SIMULATE))/unitA;
-        int limitB=changeB.fitting(Math.min(changeB.batches(second.getAmount()),feed*unitB),
-            stack->tanks[3].fillAt(stack,shiftB.kelvin(),shiftB.quality(),SIMULATE))/unitB;
-        int batches=Math.min(limitA,limitB);
-        if(batches==0) {
-            owner.thermalStatus("output",false);
-            return;
-        }
-        FluidStack productA=changeA.output(batches*unitA), productB=changeB.output(batches*unitB);
+        FluidStack productA=changeA.output(amountA/changeA.consumed()), productB=changeB.output(amountB/changeB.consumed());
         // Steam in a hot gas that cools to or below boiling leaves as water through the hot row's condensate tank.
         int hotRow=firstHot ? 0 : 1;
         var hotProduct=hotRow==0 ? productA : productB;
@@ -251,20 +257,19 @@ public final class ThermalEquipment {
         hotProduct=split.gas().isEmpty() ? split.gas() : FluidState.with(split.gas(),hotRow==0 ? outA : outB,FluidState.pascal(split.gas()));
         if(hotProduct.is(CEProcessFluids.WATER_GAS.get()) && hotKelvin<=SteamCondensate.BOILING_KELVIN)hotProduct.set(CEThermal.CONDENSATE.get(),true);
         if(hotRow==0)productA=hotProduct;else productB=hotProduct;
-        int amount=batches*quantum;
-        tanks[0].drain(amount,EXECUTE);
-        tanks[2].drain(amount,EXECUTE);
+        tanks[0].drain(amountA,EXECUTE);
+        tanks[2].drain(amountB,EXECUTE);
         // The outlet buffers take the streams at their real outlet temperature, so rounding loses no heat.
         tanks[1].fillAt(productA,shiftA.kelvin(),shiftA.quality(),EXECUTE);
         tanks[3].fillAt(productB,shiftB.kelvin(),shiftB.quality(),EXECUTE);
         if(!split.water().isEmpty())condensate[hotRow].fill(split.water(),EXECUTE);
-        credit=credit-amount;
-        if(batches<feed)credit=0;
+        creditA=limited || changeA.consumed()==1 ? 0 : Math.min(allowA,first.getAmount())-amountA;
+        creditB=limited || changeB.consumed()==1 ? 0 : Math.min(allowB,second.getAmount())-amountB;
         coolantRow=firstHot ? 1 : 0;
         outletKelvin[0]=(int)Math.round(outA*100);
         outletKelvin[1]=(int)Math.round(outB*100);
-        lastCold=lastHot=amount;
-        ProductionMonitor.limitedBy(owner,batches<feed ? "output" : amount<rate ? "feed" : "rated");
+        lastCold=amountA;lastHot=amountB;
+        ProductionMonitor.limitedBy(owner,limited ? "output" : amountA<rateA || amountB<rateB ? "feed" : "rated");
         ProductionMonitor.produced(owner,productA.getAmount()+(double)productB.getAmount(),0,0);
         owner.thermalStatus("exchange",true);
         owner.thermalChanged();

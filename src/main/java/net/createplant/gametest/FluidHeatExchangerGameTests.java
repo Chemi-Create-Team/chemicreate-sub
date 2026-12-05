@@ -95,7 +95,7 @@ public class FluidHeatExchangerGameTests {
     public static void steamUnderPressureCondensesAtItsOwnBoilingPointAndKeepsBothPressures(GameTestHelper h) {
         var water=Fluids.WATER;
         double bar60=60e5, bar5=5e5;
-        // The streams move equal volumes, and a batch of steam weighs a gram against the litres of cold water it meets.
+        // A batch of steam weighs a kilogram against the 1000 mB of cold water one step passes, and the two streams take their own amounts.
         int ratio=net.createplant.thermal.Steam.ratio();
         var steam=FluidState.with(new FluidStack(water,ratio),600,bar60);
         var be=run(h,0,2);
@@ -110,6 +110,83 @@ public class FluidHeatExchangerGameTests {
         h.assertTrue(Math.abs(FluidState.pascal(condensate)-bar60)<bar60*.01,"The condensate keeps 60 bar: "+FluidState.pascal(condensate));
         var coldOut=ThermalControlGameTests.shell(be,0).getFluidInTank(0);
         h.assertTrue(!coldOut.isEmpty() && Math.abs(FluidState.pascal(coldOut)-bar5)<bar5*.01,"The cold side keeps its own 5 bar: "+(coldOut.isEmpty() ? 0 : FluidState.pascal(coldOut)));
+        h.succeed();
+    }
+
+    private static final double STEAM=400;
+
+    /** One step of {@code hotMb} hot water against {@code coldMb} cold water; returns the hot and cold outlet temperatures. */
+    private static double[] flows(ReactorMachineBlockEntity be,int hotMb,int coldMb) {
+        var water=Fluids.WATER;
+        return step(be,stack(water,HOT,FluidState.nominalPascal(water)).copyWithAmount(hotMb),stack(water,COLD,FluidState.nominalPascal(water)).copyWithAmount(coldMb));
+    }
+
+    /** Counterflow ε of the textbook for the capacity-rate ratio {@code ratio} (Cmin/Cmax) at {@code units} transfer units. */
+    private static double counterflowEffectiveness(double units,double ratio) {
+        if (1-ratio<1e-9) return units/(1+units);
+        double decay=Math.exp(-units*(1-ratio));
+        return (1-decay)/(1-ratio*decay);
+    }
+
+    @GameTest(template="test_fractionation")
+    public static void unequalLiquidFlowsGiveTheTextbookCounterflowOutlets(GameTestHelper h) {
+        var equal=flows(run(h,0,2),1000,1000);
+        double base=effectiveness(equal,HOT,COLD), span=HOT-COLD;
+        h.assertTrue(base>.05 && base<.85,"The short exchanger leaves room above its equal-flow effectiveness: "+base);
+        double units=base/(1-base);
+        // A quarter of the water in the tube: the tube stream is Cmin with a quarter of the capacity rate, so four times the transfer units.
+        var thin=flows(run(h,1,2),250,1000);
+        double expected=Math.min(ThermalEquipment.COUNTERFLOW_EFFICIENCY,counterflowEffectiveness(units*4,.25));
+        double hotDrop=HOT-thin[0], coldRise=thin[1]-COLD;
+        h.assertTrue(Math.abs(hotDrop/span-expected)<.01,"The hot quarter flow drops by the textbook share of the difference: "+hotDrop/span+" against "+expected);
+        h.assertTrue(Math.abs(coldRise*4-hotDrop)<.01*hotDrop,"The four times larger stream warms a quarter as much, so the heat is kept: "+coldRise+" against "+hotDrop);
+        // The same flows the other way round: now the shell stream is Cmin.
+        var thick=flows(run(h,2,2),1000,250);
+        double coldShare=(thick[1]-COLD)/span, hotShare=(HOT-thick[0])/span;
+        h.assertTrue(Math.abs(coldShare-expected)<.01 && Math.abs(hotShare*4-coldShare)<.01*coldShare,"The cold quarter flow rises by the same share: "+coldShare+" against "+expected+", hot drop "+hotShare);
+        h.succeed();
+    }
+
+    /** One kilogram of steam (a whole batch) against {@code waterMb} of water at {@code pascal}, run until the tube outlet holds something. */
+    private static ReactorMachineBlockEntity steamAgainst(GameTestHelper h,int lane,int waterMb,double pascal) {
+        var water=Fluids.WATER;
+        var be=run(h,lane,12);
+        ThermalControlGameTests.tube(be,0).fill(FluidState.with(new FluidStack(water,Steam.ratio()),STEAM,FluidState.ATMOSPHERIC_PA),EXECUTE);
+        ThermalControlGameTests.shell(be,1).fill(FluidState.with(new FluidStack(water,waterMb),COLD,pascal),EXECUTE);
+        for (int tick=0;tick<100 && ThermalControlGameTests.tube(be,1).getFluidInTank(0).isEmpty();tick++) be.thermal().tick();
+        return be;
+    }
+
+    @GameTest(template="test_fractionation")
+    public static void aLittleSteamCondensesFullyInThirtyTimesMoreWaterWhichWarmsOnlySlightly(GameTestHelper h) {
+        var water=Fluids.WATER;
+        var steam=FluidState.with(new FluidStack(water,Steam.ratio()),STEAM,FluidState.ATMOSPHERIC_PA);
+        var cold=FluidState.with(new FluidStack(water,30),COLD,FluidState.ATMOSPHERIC_PA);
+        var be=steamAgainst(h,0,30,FluidState.ATMOSPHERIC_PA);
+        var out=ThermalControlGameTests.tube(be,1).getFluidInTank(0);
+        var warmed=be.thermal().tank(3);
+        h.assertTrue(out.is(water) && out.getAmount()==1 && FluidState.liquidWater(out),"The kilogram of steam leaves as one mB of water: "+out);
+        double rise=warmed.kelvin()-COLD, given=HeatContent.heatBetween(steam,STEAM,FluidState.kelvin(out)), taken=HeatContent.heatBetween(cold,COLD,warmed.kelvin());
+        h.assertTrue(warmed.getFluidAmount()==30 && rise>5 && rise<(STEAM-COLD)/4,"The thirty times larger stream warms only slightly: "+rise+" K");
+        h.assertTrue(Math.abs(given-taken)<=.005*given,"The heat the steam gives is the heat the water takes: "+given+" against "+taken);
+        h.succeed();
+    }
+
+    @GameTest(template="test_fractionation")
+    public static void withVeryLittleWaterTheSteamOnlyPartlyCondensesAtSaturation(GameTestHelper h) {
+        var water=Fluids.WATER;
+        double bar5=5e5;
+        // The steam stream passes its own rate (a litre-based 1000 mB of standard volume, fewer mB at this temperature) while the two mB of water pass whole.
+        var steam=FluidState.with(new FluidStack(water,net.createplant.transport.GasTransport.scale(1000,FluidState.with(new FluidStack(water,Steam.ratio()),STEAM,FluidState.ATMOSPHERIC_PA))),STEAM,FluidState.ATMOSPHERIC_PA);
+        var cold=FluidState.with(new FluidStack(water,2),COLD,bar5);
+        var be=steamAgainst(h,0,2,bar5);
+        var out=ThermalControlGameTests.tube(be,1).getFluidInTank(0);
+        var warmed=be.thermal().tank(3);
+        double boiling=FluidState.boilingKelvin(steam,FluidState.ATMOSPHERIC_PA), share=be.thermal().tank(1).heat().quality(out);
+        h.assertTrue(out.is(water) && FluidState.gas(out) && out.getAmount()==steam.getAmount() && share>0 && share<1 && Math.abs(FluidState.kelvin(out)-boiling)<.5,
+            "Two mB of water cannot condense the steam it meets: wet steam at its boiling point, "+out+" at "+FluidState.kelvin(out)+" K, gas share "+share);
+        double given=HeatContent.heatBetween(steam,STEAM,boiling)+HeatContent.latent(steam)*(1-share), taken=HeatContent.heatBetween(cold,COLD,warmed.kelvin());
+        h.assertTrue(warmed.getFluidAmount()==2 && Math.abs(given-taken)<=.005*given,"The heat the steam gives, its sensible heat and the share it condensed, is the heat the water takes: "+given+" against "+taken);
         h.succeed();
     }
 
