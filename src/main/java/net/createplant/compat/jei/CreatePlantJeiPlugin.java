@@ -75,7 +75,7 @@ public class CreatePlantJeiPlugin implements IModPlugin {
             new Kind("helium_refrigeration", "plant/fusion_helium", CEIsotopeGases.COLD_BOX.get(), CEIsotopeGases.COLD_BOX.get(), CEIsotopeGases.REGENERATOR.get()),
             new Kind("ammonia_separator", "chemistry/ammonia_separator", CETransport.AMMONIA_SEPARATOR.get(), CETransport.AMMONIA_SEPARATOR.get(), CETransport.REACTION_TOWER.get()),
             new Kind("process_heating", "plant/ore_recovery", AllBlocks.BLAZE_BURNER.get(), CETransport.LIDDED_VESSEL.get(), AllBlocks.BASIN.get(), AllBlocks.BLAZE_BURNER.get()),
-            new Kind("heat_exchange", "plant/heat_exchanger", CEHeating.JACKET.get(), CEHeating.JACKET.get()),
+            new Kind("heat_exchange", "plant/fluid_heat_exchanger", CEHeating.FLUID_EXCHANGER.get(), CEHeating.FLUID_EXCHANGER.get()),
             new Kind("process_cooling", "plant/module_cooling", CEProcessBlocks.COOLER_RADIATOR.get(), CEProcessBlocks.COOLER_RADIATOR.get(), CEProcessBlocks.OPEN_COOLING_RADIATOR.get(), CEProcessBlocks.COOLING_FAN.get()));
         return kinds;
     }

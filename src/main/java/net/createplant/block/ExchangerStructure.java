@@ -13,15 +13,15 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 
 /**
- * The fluid heat exchangers, each a horizontal run of one casing block: the shell-and-tube exchanger, tube-piped tanks 2 x 2 across
- * and 2 to 12 long, the large one, the same tanks 3 x 3 across and 3 to 12 long, and the jacketed pipe, 1 x 1 across and 1 to 8 long.
+ * The fluid heat exchangers, each a horizontal run of one casing block: the shell-and-tube exchanger, 1 x 1 across and 2 to 12 long,
+ * the retired large one, 3 x 3 across, and the jacketed pipe, 1 x 1 across and 1 to 8 long.
  * A complete run turns one end's bottom casing into its controller.
  * The tube side (the jacketed pipe's core) flows in and out of the two end faces; the shell side (its jacket) through the top of
  * the first end slice and the top of the last (the jacketed pipe: the bottom of the last).
  */
 public final class ExchangerStructure {
     public enum Kind {
-        SHELL(2, 2, 12, 1, 0), LARGE(3, 3, 12, 2, 4), JACKET(1, 1, 8, 1, 0);
+        SHELL(1, 2, 12, 1, 0), LARGE(3, 3, 12, 2, 4), JACKET(1, 1, 8, 1, 0);
 
         /** Tube sections per block of length: the large shell holds about twice the tubes of the 2 x 2 one. {@code offset} is the first place of its cells. */
         public final int width, min, max, sections, offset;
@@ -30,8 +30,8 @@ public final class ExchangerStructure {
             this.width = width; this.min = min; this.max = max; this.sections = sections; this.offset = offset;
         }
 
-        /** The shell-and-tube casing is retired, so only creative-placed barriers stand in for it and the shell controllers do not form from survival blocks. */
-        public Block casing() { return this == JACKET ? CEHeating.JACKET.get() : net.minecraft.world.level.block.Blocks.BARRIER; }
+        /** The large shell-and-tube casing is retired, so only creative-placed barriers stand in for it. */
+        public Block casing() { return this == JACKET ? CEHeating.JACKET.get() : this == SHELL ? CEHeating.FLUID_EXCHANGER.get() : net.minecraft.world.level.block.Blocks.BARRIER; }
         public Block controller() {
             return switch (this) {
                 case SHELL -> CEHeating.EXCHANGER_CONTROLLER.get(); case LARGE -> CEHeating.LARGE_EXCHANGER_CONTROLLER.get(); case JACKET -> CEHeating.JACKET_CONTROLLER.get();
@@ -155,7 +155,7 @@ public final class ExchangerStructure {
      */
     public static void changed(Level level, BlockPos pos, Block casing) {
         if (level.isClientSide) return;
-        Kind[] kinds = casing == CEHeating.JACKET.get() ? new Kind[] {Kind.JACKET} : new Kind[] {Kind.LARGE, Kind.SHELL};
+        Kind[] kinds = casing == CEHeating.JACKET.get() ? new Kind[] {Kind.JACKET} : new Kind[] {Kind.SHELL};
         int width = kinds[0].width, max = kinds[0].max;
         for (Direction.Axis axis : new Direction.Axis[] {Direction.Axis.X, Direction.Axis.Z}) {
             Direction along = Direction.fromAxisAndDirection(axis, Direction.AxisDirection.POSITIVE);

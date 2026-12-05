@@ -3554,31 +3554,6 @@
     "ja_jp": "Shift＋レンチ右クリックで中身をパージします。通常のレンチ操作は窓の切り替えです。",
     "zh_cn": "潜行持扳手右键可吹扫清空，普通扳手操作切换观察窗。"
   },
-  "guide.heat_exchanger.title": {
-    "en_us": "Shell-and-tube heat exchanger",
-    "ja_jp": "シェル＆チューブ式熱交換器",
-    "zh_cn": "管壳式换热器"
-  },
-  "guide.heat_exchanger.step_0": {
-    "en_us": "Place tube-piped tanks in a vertical 2×2 cross-section. Align them with the intended flow direction.",
-    "ja_jp": "チューブパイプドタンクを縦2×2に置きます。流したい方向へ向きをそろえます。",
-    "zh_cn": "将管束罐摆成竖直2×2截面，朝向与流向一致。"
-  },
-  "guide.heat_exchanger.step_1": {
-    "en_us": "Extend the assembly to 2–12 blocks long. The shell and end covers join automatically.",
-    "ja_jp": "長さ2～12マスに並べます。外装と両端のふたが自動でつながります。",
-    "zh_cn": "沿直线延长至2～12格，外壳及两端盖自动连接。"
-  },
-  "guide.heat_exchanger.step_2": {
-    "en_us": "Connect the tube end faces and shell top ports. Equal amounts pass through both circuits, regardless of which fluid enters each side.",
-    "ja_jp": "管側は両端の端面、胴側は両端の上面へ接続します。流体はどちら側でもよく、両系統を同量ずつ処理します。",
-    "zh_cn": "连接管侧端面与壳侧顶部。两路可以注入任意流体，按相同的量处理。"
-  },
-  "guide.heat_exchanger.step_3": {
-    "en_us": "Parallel flow ends both streams at one temperature. Counterflow moves more heat, so the cold stream can leave hotter than the hot stream. Goggles show both outlets.",
-    "ja_jp": "並行流では両方の流れが同じ温度になります。対向流はより多くの熱を移すので、冷たい側が熱い側より高い温度で出ることもあります。ゴーグルで両方の出口を確認できます。",
-    "zh_cn": "并流时两股流体最终温度相同。逆流能传递更多热量，冷流体出口温度可以高于热流体。护目镜可查看两个出口。"
-  },
   "guide.jacketed_pipe.title": {
     "en_us": "Jacketed pipe",
     "ja_jp": "水冷ジャケット管",
@@ -3599,35 +3574,10 @@
     "ja_jp": "処理する流体は中心の管を端から端へ流れます。冷却水は最初のブロックの上面からジャケットへ入り、最後のブロックの下面から出ます。",
     "zh_cn": "工艺流体沿内管从一端流到另一端。冷却水从第一格顶面进入夹套，从最后一格底面流出。"
   },
-  "guide.large_heat_exchanger.title": {
-    "en_us": "Large shell-and-tube heat exchanger",
-    "ja_jp": "大型シェル＆チューブ式熱交換器",
-    "zh_cn": "大型管壳式换热器"
-  },
-  "guide.large_heat_exchanger.step_0": {
-    "en_us": "The large exchanger uses the same tube-piped tanks, set 3 × 3 across.",
-    "ja_jp": "大型も同じチューブパイプドタンクを、断面3×3に置いて作ります。",
-    "zh_cn": "大型换热器使用相同的管束储罐，摆成3×3截面。"
-  },
-  "guide.large_heat_exchanger.step_1": {
-    "en_us": "Extend the 3×3 assembly to 3–12 blocks long. Use it when the smaller exchanger cannot transfer enough heat.",
-    "ja_jp": "3×3断面で長さ3～12マスにします。小型で冷却が足りないときに使います。",
-    "zh_cn": "将3×3截面延长至3～12格，小型换热器冷却不足时使用。"
-  },
-  "guide.large_heat_exchanger.step_2": {
-    "en_us": "The tube side flows through the two end covers, the shell side through the top of each end, as on the smaller one; run them opposite ways for counterflow.",
-    "ja_jp": "管側は両端のふた、胴側は両端の上面から出入りします。2×2と同じく、反対向きに流すと対向流になります。",
-    "zh_cn": "管程从两端端盖进出，壳程从两端顶面进出，与2×2型相同；反向流动即为逆流。"
-  },
   "guide.jacketed_pipe.step_3": {
     "en_us": "The two streams move in equal batches. The direction determines whether both are averaged or approach each other’s inlet temperature.",
     "ja_jp": "両系統を同量ずつ処理します。並行流と対向流では、出口温度の変わり方が異なります。",
     "zh_cn": "两路等量处理。并流和逆流的出口温度计算方式不同。"
-  },
-  "guide.large_heat_exchanger.step_3": {
-    "en_us": "Length and cross section set throughput. Counterflow changes outlet temperature without increasing the flow rate.",
-    "ja_jp": "長さと断面で処理量が決まります。対向流にすると出口温度が変わりますが、流量は変わりません。",
-    "zh_cn": "长度和截面决定处理量。逆流改变出口温度，流量不变。"
   },
   "guide.pipe_pressure.step_0": {
     "en_us": "Feed a fluid with the required pressure grade and check the pipe pressure gauge. The burner heats fluid; it does not raise its pressure grade.",
@@ -5183,5 +5133,50 @@
     "en_us": "With N, P and K all present, every effect gets stronger: two growth stages per step and a sure bonus of 2–3. NPK fertilizer, or a mix of single fertilizers, gives the best result.",
     "ja_jp": "N・P・Kがそろうと全ての効果が強まり、1回2段階の成長と確実な2～3個の追加収穫になります。NPK肥料か単体肥料の組み合わせが最良です。",
     "zh_cn": "N、P、K 齐备时所有效果增强：每次生长两个阶段，并必定额外获得 2～3 个产物。复合肥或多种单一肥料组合效果最佳。"
+  },
+  "guide.fluid_heat_exchanger.title": {
+    "en_us": "Fluid heat exchanger",
+    "ja_jp": "流体熱交換器",
+    "zh_cn": "流体换热器"
+  },
+  "guide.fluid_heat_exchanger.step_0": {
+    "en_us": "Lay 2 to 12 fluid heat exchangers in one straight line along one axis.",
+    "ja_jp": "流体熱交換器を一直線に2～12個並べます。",
+    "zh_cn": "将2～12个流体换热器沿同一方向排成直线。"
+  },
+  "guide.fluid_heat_exchanger.step_1": {
+    "en_us": "The line forms by itself: the first block becomes the controller and the run works as one exchanger.",
+    "ja_jp": "並べ終えると自動で組み上がり、最初のブロックが制御部になって全体で1台の熱交換器になります。",
+    "zh_cn": "排好后自动成型，第一个方块变为控制部，整排作为一台换热器工作。"
+  },
+  "guide.fluid_heat_exchanger.step_2": {
+    "en_us": "The tube stream flows in and out through the two end faces. It keeps its own pressure.",
+    "ja_jp": "管側の流体は両端の端面から出入りします。管側は自分の圧力を保ちます。",
+    "zh_cn": "管程流体从两端端面进出，保持自身压力。"
+  },
+  "guide.fluid_heat_exchanger.step_3": {
+    "en_us": "The shell stream goes through the top of the first block and the top of the last. It also keeps its own pressure.",
+    "ja_jp": "胴側の流体は最初のブロックの上面と最後のブロックの上面を通ります。胴側も自分の圧力を保ちます。",
+    "zh_cn": "壳程流体从第一个方块顶面和最后一个方块顶面进出，同样保持自身压力。"
+  },
+  "guide.fluid_heat_exchanger.step_4": {
+    "en_us": "Streams entering at opposite ends make counterflow, which exchanges the most. Entering at the same end is parallel flow. Each side carries 200 mB/t.",
+    "ja_jp": "両側が反対の端から入ると対向流になり、最も多く熱を交換します。同じ端から入れると並行流です。各側は200 mB/tを流します。",
+    "zh_cn": "两股流体从相反两端进入为逆流，换热最充分；从同一端进入为并流。每侧流量200 mB/t。"
+  },
+  "guide.fluid_heat_exchanger.step_5": {
+    "en_us": "The longer the run, the closer it comes to the ideal exchange: water against water reaches about 56% at 2 blocks and 88% at 12.",
+    "ja_jp": "長いほど理想の熱交換に近づきます。水と水では2個で約56%、12個で約88%です。",
+    "zh_cn": "越长越接近理想换热：水对水2个约56%，12个约88%。"
+  },
+  "guide.fluid_heat_exchanger.step_6": {
+    "en_us": "Steam condenses at its own saturation temperature: 60 bar steam condenses at about 542 K and gives up its latent heat.",
+    "ja_jp": "蒸気はその圧力の飽和温度で凝縮します。60 barの蒸気は約542 Kで凝縮し、潜熱を放出します。",
+    "zh_cn": "蒸汽在其压力对应的饱和温度下冷凝：60 bar蒸汽约在542 K冷凝并释放潜热。"
+  },
+  "guide.fluid_heat_exchanger.step_7": {
+    "en_us": "The ports refuse fluid over 200 bar and corrosives that stainless steel does not resist.",
+    "ja_jp": "200 barを超える流体と、ステンレス鋼が耐えられない腐食性の流体は、ポートが受け付けません。",
+    "zh_cn": "超过200 bar的流体和不锈钢不耐的腐蚀性流体会被端口拒收。"
   }
 }

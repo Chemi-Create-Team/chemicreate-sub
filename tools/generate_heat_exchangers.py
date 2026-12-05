@@ -21,7 +21,8 @@ JACKET_TEXTURES = {'jacket': NS + 'block/jacketed_pipe/jacket', 'flange': NS + '
                    'pipe': 'create:block/pipes', 'particle': NS + 'block/jacketed_pipe/jacket'}
 RETIRED = ('heat_exchanger_support', 'heat_exchanger_casing', 'heat_exchanger_cover', 'heat_exchanger_tubes', 'heat_exchanger', 'large_heat_exchanger')
 NAMES = {
-    'heat_exchanger_controller': ('Shell-and-Tube Heat Exchanger Controller', 'シェル＆チューブ式熱交換器の制御部', '管壳式换热器控制部'),
+    'fluid_heat_exchanger': ('Fluid Heat Exchanger', '流体熱交換器', '流体换热器'),
+    'heat_exchanger_controller': ('Fluid Heat Exchanger Controller', '流体熱交換器の制御部', '流体换热器控制器'),
     'large_heat_exchanger_controller': ('Large Shell-and-Tube Heat Exchanger Controller', '大型シェル＆チューブ式熱交換器の制御部', '大型管壳式换热器控制部'),
     'jacketed_pipe': ('Jacketed Pipe', '水冷ジャケット管', '夹套管'),
     'jacketed_pipe_controller': ('Jacketed Pipe Controller', '水冷ジャケット管の制御部', '夹套管控制部'),
@@ -154,7 +155,7 @@ def data():
     loot = lambda drop: {'type': 'minecraft:block', 'pools': [{'rolls': 1, 'entries': [{'type': 'minecraft:item', 'name': NS + drop}],
                                                                 'conditions': [{'condition': 'minecraft:survives_explosion'}]}]}
     for block in NAMES:
-        table = {'type': 'minecraft:block', 'pools': []} if 'heat_exchanger' in block else loot(block.removesuffix('_controller'))
+        table = {'type': 'minecraft:block', 'pools': []} if block == 'large_heat_exchanger_controller' else loot('fluid_heat_exchanger' if block == 'heat_exchanger_controller' else block.removesuffix('_controller'))
         if block.startswith('jacketed_pipe'):
             table['pools'].append({**table['pools'][0], 'entries': [{'type': 'minecraft:item', 'name': 'create:fluid_pipe'}]})
         write(D / 'create_refinery_n_reactors/loot_table/blocks' / f'{block}.json', table)
@@ -215,6 +216,17 @@ def lessons():
     tank(jacket, 3, 3, 7); jacket.pump(3, 3, 6, 'north'); pipe(jacket, 3, 3, 5, 'north', 'south'); pipe(jacket, 3, 3, 4, 'south', 'down')
     pipe(jacket, 6, 1, 4, 'up', 'south'); pipe(jacket, 6, 1, 5, 'north', 'south'); jacket.pump(6, 1, 6, 'south'); tank(jacket, 6, 1, 7)
     save(jacket, 'jacketed_pipe')
+    fluid = Structure(12, 5)
+    for index in range(6):
+        at = (3 + index, 2, 5)
+        if index == 0: fluid.block(*at, NS + 'heat_exchanger_controller', facing='east', axis='x', lit='false')
+        else: fluid.block(*at, NS + 'fluid_heat_exchanger', formed='true', cell=str((0 if index == 0 else 2 if index == 5 else 1) * PLACES), facing='east')
+    # Tube side through the end faces, flowing east; shell side in at the top of the last block and out at the first: counterflow.
+    tank(fluid, 0, 2, 5); fluid.pump(1, 2, 5, 'east'); pipe(fluid, 2, 2, 5, 'east', 'west')
+    pipe(fluid, 9, 2, 5, 'east', 'west'); fluid.pump(10, 2, 5, 'east'); tank(fluid, 11, 2, 5)
+    pipe(fluid, 3, 3, 5, 'down', 'north'); fluid.pump(3, 3, 4, 'north'); tank(fluid, 3, 3, 3)
+    pipe(fluid, 8, 3, 5, 'down', 'north'); fluid.pump(8, 3, 4, 'south'); tank(fluid, 8, 3, 3)
+    save(fluid, 'fluid_heat_exchanger')
     return {
         'jacketed_pipe': ({'size': 11, 'height': 5, 'scale': .6, 'formed': 'step_1', 'components': ['jacketed_pipe']}, [
             ({'target': [3, 2, 4], 'reveal': [3, 2, 4, 6, 2, 4], 'item': 'create:fluid_pipe'},
@@ -233,6 +245,40 @@ def lessons():
              ('Heat passes by itself from the hotter stream to the colder, with no power or setting.',
               '熱は温度の高い流れから低い流れへ自動で移ります。動力も設定も要りません。', '热量自动从较热的流体传向较冷的流体，无需动力或设定。')),
         ]),
+        'fluid_heat_exchanger': ({'size': 12, 'height': 5, 'scale': .6, 'formed': 'step_1', 'components': ['fluid_heat_exchanger']}, [
+            ({'target': [3, 2, 5], 'reveal': [3, 2, 5, 8, 2, 5], 'item': NS + 'fluid_heat_exchanger'},
+             ('Lay 2 to 12 fluid heat exchangers in one straight line along one axis.',
+              '流体熱交換器を一直線に2～12個並べます。',
+              '将2～12个流体换热器沿同一方向排成直线。')),
+            ({'target': [3, 2, 5]},
+             ('The line forms by itself: the first block becomes the controller and the run works as one exchanger.',
+              '並べ終えると自動で組み上がり、最初のブロックが制御部になって全体で1台の熱交換器になります。',
+              '排好后自动成型，第一个方块变为控制部，整排作为一台换热器工作。')),
+            ({'target': [2, 2, 5], 'reveal': [0, 1, 0, 11, 4, 11]},
+             ('The tube stream flows in and out through the two end faces. It keeps its own pressure.',
+              '管側の流体は両端の端面から出入りします。管側は自分の圧力を保ちます。',
+              '管程流体从两端端面进出，保持自身压力。')),
+            ({'target': [8, 3, 5]},
+             ('The shell stream goes through the top of the first block and the top of the last. It also keeps its own pressure.',
+              '胴側の流体は最初のブロックの上面と最後のブロックの上面を通ります。胴側も自分の圧力を保ちます。',
+              '壳程流体从第一个方块顶面和最后一个方块顶面进出，同样保持自身压力。')),
+            ({'target': [3, 2, 5], 'speed': 64},
+             ('Streams entering at opposite ends make counterflow, which exchanges the most. Entering at the same end is parallel flow. Each side carries 200 mB/t.',
+              '両側が反対の端から入ると対向流になり、最も多く熱を交換します。同じ端から入れると並行流です。各側は200 mB/tを流します。',
+              '两股流体从相反两端进入为逆流，换热最充分；从同一端进入为并流。每侧流量200 mB/t。')),
+            ({'target': [6, 2, 5]},
+             ('The longer the run, the closer it comes to the ideal exchange: water against water reaches about 56% at 2 blocks and 88% at 12.',
+              '長いほど理想の熱交換に近づきます。水と水では2個で約56%、12個で約88%です。',
+              '越长越接近理想换热：水对水2个约56%，12个约88%。')),
+            ({'target': [3, 3, 5]},
+             ('Steam condenses at its own saturation temperature: 60 bar steam condenses at about 542 K and gives up its latent heat.',
+              '蒸気はその圧力の飽和温度で凝縮します。60 barの蒸気は約542 Kで凝縮し、潜熱を放出します。',
+              '蒸汽在其压力对应的饱和温度下冷凝：60 bar蒸汽约在542 K冷凝并释放潜热。')),
+            ({'target': [8, 3, 5]},
+             ('The ports refuse fluid over 200 bar and corrosives that stainless steel does not resist.',
+              '200 barを超える流体と、ステンレス鋼が耐えられない腐食性の流体は、ポートが受け付けません。',
+              '超过200 bar的流体和不锈钢不耐的腐蚀性流体会被端口拒收。')),
+        ]),
     }
 
 
@@ -240,6 +286,7 @@ def tutorials():
     path = A / 'ponder/tutorials.json'
     catalog = json.loads(path.read_text())
     texts = lessons()
+    titles = {'jacketed_pipe': ('Jacketed pipe', '水冷ジャケット管', '夹套管'), 'fluid_heat_exchanger': ('Fluid heat exchanger', '流体熱交換器', '流体换热器')}
     built = {lesson: {'id': lesson, **extra, 'steps': [{'key': f'step_{i}', **step} for i, (step, _) in enumerate(steps)]}
              for lesson, (extra, steps) in texts.items()}
     # The new lessons take the retired rack's place in the catalogue, or keep their own on a later run.
@@ -248,11 +295,18 @@ def tutorials():
         if entry['id'] in ('reactor_plant_preheat', 'jacketed_pipe'): rebuilt += list(built.values())
         elif entry['id'] not in built and not entry['id'].startswith('reactor_plant_preheat'): rebuilt.append(entry)
     write(path, rebuilt)
-    titles = {'jacketed_pipe': ('Jacketed pipe', '水冷ジャケット管', '夹套管')}
+    # The Ponder text's source is tools/data/ponder_lessons.json, which generate_ponder_language reads; the retired exchangers' guides go.
+    source = ROOT / 'tools/data/ponder_lessons.json'
+    guides = {k: v for k, v in json.loads(source.read_text()).items() if not k.startswith(('guide.heat_exchanger.', 'guide.large_heat_exchanger.'))}
+    for lesson, (_, steps) in texts.items():
+        if lesson == 'jacketed_pipe': continue
+        guides[f'guide.{lesson}.title'] = dict(zip(('en_us', 'ja_jp', 'zh_cn'), titles[lesson]))
+        for i, (_, text) in enumerate(steps): guides[f'guide.{lesson}.step_{i}'] = dict(zip(('en_us', 'ja_jp', 'zh_cn'), text))
+    write(source, guides)
     for index, language in enumerate(('en_us', 'ja_jp', 'zh_cn')):
         lang = A / 'lang' / f'{language}.json'
         strings = json.loads(lang.read_text())
-        for key in [k for k in strings if 'reactor_plant_preheat' in k]: del strings[key]
+        for key in [k for k in strings if 'reactor_plant_preheat' in k or k.startswith(SHARED + 'guide.heat_exchanger.') or k.startswith(SHARED + 'guide.large_heat_exchanger.')]: del strings[key]
         for name in RETIRED: strings.pop('block.' + NS.replace(':', '.') + name, None)
         for name, names in NAMES.items(): strings['block.' + NS.replace(':', '.') + name] = names[index]
         for name, names in ITEMS.items(): strings['item.' + NS.replace(':', '.') + name] = names[index]

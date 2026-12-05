@@ -35,6 +35,8 @@ MIDDLE = {
     'open_cooling_radiator': (['ACA', 'CPC', 'ACA'], {'A': tag('c:plates/aluminum'), 'C': BARS, 'P': item('create:fluid_pipe')}, 8),
     # A copper pipe inside a sheet-iron jacket.
     'jacketed_pipe': (['ICI', 'I I', 'ICI'], {'I': IRON_SHEET, 'C': item('create:copper_sheet')}, 3),
+    # A bundle of stainless tubes in a stainless shell, with a copper sheet tube-sheet between them.
+    'fluid_heat_exchanger': (['SPS', 'PCP', 'SPS'], {'S': STAINLESS, 'P': item('stainless_steel_pipe'), 'C': item('create:copper_sheet')}, 1),
     # A gas receiver's shell in a steel container frame.
     'gas_tank_container': (['SIS', 'IGI', 'SIS'], {'S': STEEL_INGOT, 'I': IRON_SHEET, 'G': item('gas_receiver')}, 4),
     # Two gas tank containers and a pressure tank, braced for the RBMK's wet steam.

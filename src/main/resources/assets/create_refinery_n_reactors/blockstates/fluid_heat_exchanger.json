@@ -1,0 +1,18 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "create_refinery_n_reactors:block/fluid_heat_exchanger"
+    },
+    "facing=south": {
+      "model": "create_refinery_n_reactors:block/fluid_heat_exchanger"
+    },
+    "facing=east": {
+      "model": "create_refinery_n_reactors:block/fluid_heat_exchanger",
+      "y": 90
+    },
+    "facing=west": {
+      "model": "create_refinery_n_reactors:block/fluid_heat_exchanger",
+      "y": 90
+    }
+  }
+}

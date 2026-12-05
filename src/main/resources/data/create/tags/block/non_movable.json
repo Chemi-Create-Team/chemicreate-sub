@@ -13,6 +13,7 @@
     "create_refinery_n_reactors:electrolysis_furnace_busbar",
     "create_refinery_n_reactors:electrolysis_cell",
     "create_refinery_n_reactors:electrolysis_cell_controller",
+    "create_refinery_n_reactors:fluid_heat_exchanger",
     "create_refinery_n_reactors:heat_exchanger_controller",
     "create_refinery_n_reactors:jacketed_pipe",
     "create_refinery_n_reactors:jacketed_pipe_controller",

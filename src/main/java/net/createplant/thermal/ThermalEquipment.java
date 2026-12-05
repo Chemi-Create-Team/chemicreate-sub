@@ -18,6 +18,9 @@ public final class ThermalEquipment {
     private final ReactorMachineBlockEntity owner;
     /** Share of the best-case heat that opposing flow moves, and the smallest temperature difference worth exchanging. */
     public static final double COUNTERFLOW_EFFICIENCY=.9, MINIMUM_DELTA=.5;
+    /** The fluid heat exchanger: mB per step through its bore, m² of tube surface per block (about 120 tubes of 19 mm, 1 m long) and film coefficients in W/m²K. */
+    public static final int SHELL_FLOW=1000;
+    public static final double TUBE_AREA=7, BOILING_FILM=10000, LIQUID_FILM=3000, GAS_FILM=100, STEP_SECONDS=.25;
     private final ThermalFluidTank[] tanks=new ThermalFluidTank[4];
     private final ThermalFluidTank[] condensate=new ThermalFluidTank[2];
     private final int[] rowInlet={-1,-1};
@@ -33,7 +36,9 @@ public final class ThermalEquipment {
     }
     public int coldFlow(){return lastCold;}
     public int hotFlow(){return lastHot;}
-    public int flowPerStep(){return owner.sections()*100;}
+    /** ponytail: a rated flow and constant film coefficients; the bore, not the length, limits throughput, and no fouling or pressure drop is modelled. */
+    private boolean tubeAndShell(){return owner.exchanger()==net.createplant.block.ExchangerStructure.Kind.SHELL;}
+    public int flowPerStep(){return tubeAndShell() ? SHELL_FLOW : owner.sections()*100;}
     public void stop(){lastCold=lastHot=0;}
     public Component outletReading(int row) {
         double kelvin=outletKelvin[row]/100d;
@@ -87,7 +92,7 @@ public final class ThermalEquipment {
                 if (drainingWater()) return slot==0 ? condensate[row].getFluidInTank(0).copy() : slot==1 ? tanks[index+1].getFluidInTank(0).copy() : FluidStack.EMPTY;
                 return slot==0 ? tanks[index+(rowInlet[row]==end ? 0 : 1)].getFluidInTank(0).copy() : FluidStack.EMPTY;
             }
-            @Override public boolean isFluidValid(int slot,FluidStack fluid) { return slot==0 && valid() && input() && supported(fluid) && tanks[index].isFluidValid(fluid); }
+            @Override public boolean isFluidValid(int slot,FluidStack fluid) { return slot==0 && valid() && input() && supported(fluid) && (!tubeAndShell() || net.createplant.transport.PipeMaterial.STAINLESS.carries(fluid)) && tanks[index].isFluidValid(fluid); }
             @Override public int fill(FluidStack fluid,FluidAction action) {
                 if (!isFluidValid(0,fluid)) return 0;
                 int accepted=tanks[index].fill(fluid,action);
@@ -113,10 +118,10 @@ public final class ThermalEquipment {
      * between the two inlet temperatures. For streams that keep their phase these are {@code C1C2/(C1+C2)·ΔT} and {@code 0.9·Cmin·ΔT}.
      */
     public static Exchange exchange(FluidStack first,double kelvinA,FluidStack second,double kelvinB,boolean counterflow) {
-        return exchange(first,kelvinA,TwoPhase.shareOrPhase(first),second,kelvinB,TwoPhase.shareOrPhase(second),counterflow);
+        return exchange(first,kelvinA,TwoPhase.shareOrPhase(first),second,kelvinB,TwoPhase.shareOrPhase(second),counterflow,Double.NaN,0);
     }
 
-    private static Exchange exchange(FluidStack first,double kelvinA,double qualityA,FluidStack second,double kelvinB,double qualityB,boolean counterflow) {
+    private static Exchange exchange(FluidStack first,double kelvinA,double qualityA,FluidStack second,double kelvinB,double qualityB,boolean counterflow,double areaM2,double flowMb) {
         boolean firstHot=kelvinA>kelvinB;
         var hot=(firstHot ? first : second).copyWithAmount(1000);var cold=(firstHot ? second : first).copyWithAmount(1000);
         double hotKelvin=Math.max(kelvinA,kelvinB), coldKelvin=Math.min(kelvinA,kelvinB);
@@ -147,9 +152,29 @@ public final class ThermalEquipment {
             }
             moved=HeatContent.heatBetween(cold,coldKelvin,(low+high)/2,coldQuality);
         }
+        if(!Double.isNaN(areaM2))moved=Math.min(moved,effectiveness(hot,hotKelvin,hotQuality,cold,coldKelvin,coldQuality,counterflow,areaM2,flowMb)*limit);
         var shiftA=HeatContent.shift(first.copyWithAmount(1000),kelvinA,qualityA,firstHot ? -moved : moved,FluidState.MIN_K);
         var shiftB=HeatContent.shift(second.copyWithAmount(1000),kelvinB,qualityB,firstHot ? moved : -moved,FluidState.MIN_K);
         return new Exchange(shiftA,shiftB,outletKelvin(first,shiftA),outletKelvin(second,shiftB),firstHot);
+    }
+
+    /** The ε-NTU effectiveness of a tube bundle of {@code areaM2} for the flow of one step. */
+    private static double effectiveness(FluidStack hot,double hotKelvin,double hotQuality,FluidStack cold,double coldKelvin,double coldQuality,boolean counterflow,double areaM2,double flowMb) {
+        double span=hotKelvin-coldKelvin, scale=flowMb/1000/STEP_SECONDS/span;
+        double hotRate=HeatContent.heatBetween(hot,hotKelvin,coldKelvin,hotQuality)*scale, coldRate=HeatContent.heatBetween(cold,coldKelvin,hotKelvin,coldQuality)*scale;
+        double min=Math.min(hotRate,coldRate), max=Math.max(hotRate,coldRate);
+        if(min<=0)return 0;
+        double u=1/(1/film(hot,hotKelvin,hotQuality,coldKelvin,hotKelvin)+1/film(cold,coldKelvin,coldQuality,coldKelvin,hotKelvin));
+        double units=u*areaM2/min, ratio=min/max;
+        if(!counterflow)return (1-Math.exp(-units*(1+ratio)))/(1+ratio);
+        if(1-ratio<1e-9)return units/(1+units);
+        double decay=Math.exp(-units*(1-ratio));
+        return (1-decay)/(1-ratio*decay);
+    }
+
+    private static double film(FluidStack stream,double kelvin,double quality,double low,double high) {
+        if(quality>0 && quality<1 || boilingBetween(stream,low,high))return BOILING_FILM;
+        return FluidState.gas(stream,kelvin,FluidState.pascal(stream)) ? GAS_FILM : LIQUID_FILM;
     }
 
     private static double outletKelvin(FluidStack stream,HeatContent.Shift shift) {
@@ -183,7 +208,8 @@ public final class ThermalEquipment {
             owner.thermalStatus("temperature_delta",false);
             return;
         }
-        var exchange=exchange(first,kelvinA,tanks[0].heat().quality(first),second,kelvinB,tanks[2].heat().quality(second),counterflow());
+        boolean shell=tubeAndShell();
+        var exchange=exchange(first,kelvinA,tanks[0].heat().quality(first),second,kelvinB,tanks[2].heat().quality(second),counterflow(),shell ? TUBE_AREA*owner.sections() : Double.NaN,shell ? Math.min(flowPerStep(),Math.min(first.getAmount(),second.getAmount())) : 0);
         boolean firstHot=exchange.firstHot();
         var shiftA=exchange.first();var shiftB=exchange.second();
         double outA=exchange.firstKelvin(), outB=exchange.secondKelvin();
@@ -219,7 +245,9 @@ public final class ThermalEquipment {
         int hotRow=firstHot ? 0 : 1;
         var hotProduct=hotRow==0 ? productA : productB;
         double hotKelvin=hotRow==0 ? outA : outB;
-        var split=SteamCondensate.separate(hotProduct,hotKelvin,condensate[hotRow].getSpace());
+        var hotInlet=hotRow==0 ? first : second;
+        var split=shell ? SteamCondensate.separate(hotProduct,hotKelvin,FluidState.boilingKelvin(hotInlet,FluidState.pascal(hotInlet)),condensate[hotRow].getSpace())
+            : SteamCondensate.separate(hotProduct,hotKelvin,condensate[hotRow].getSpace());
         hotProduct=split.gas().isEmpty() ? split.gas() : FluidState.with(split.gas(),hotRow==0 ? outA : outB,FluidState.pascal(split.gas()));
         if(hotProduct.is(CEProcessFluids.WATER_GAS.get()) && hotKelvin<=SteamCondensate.BOILING_KELVIN)hotProduct.set(CEThermal.CONDENSATE.get(),true);
         if(hotRow==0)productA=hotProduct;else productB=hotProduct;

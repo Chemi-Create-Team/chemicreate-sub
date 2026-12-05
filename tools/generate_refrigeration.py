@@ -15,17 +15,13 @@ def pipe(s, x, y, z, name, *sides):
     s.block(x, y, z, name, **{side: str(side in sides).lower() for side in SIDES}, waterlogged='false')
 
 
-def exchanger(s, x, y, z, length=3, width=2):
-    """A formed shell-and-tube exchanger of tube-piped tanks, 2 x 2 or 3 x 3 across, lying east from its controller at (x, y, z): the
-    tube side opens at the west and east end faces, the shell side on the top of each end (ExchangerStructure)."""
-    controller, offset = ('heat_exchanger_controller', 0) if width == 2 else ('large_heat_exchanger_controller', 4)
+def exchanger(s, x, y, z, length=3):
+    """A formed fluid heat exchanger lying east from its controller at (x, y, z): the tube side opens at the west and east end faces,
+    the shell side on the top of each end (ExchangerStructure)."""
     for index in range(length):
         segment = 0 if index == 0 else 2 if index == length - 1 else 1
-        for across in range(width):
-            for up in range(width):
-                at = (x + index, y + up, z + across)
-                if at == (x, y, z):
-                    s.block(*at, NS + controller, facing='east', axis='x', lit='false')
+        if index == 0: s.block(x, y, z, NS + 'heat_exchanger_controller', facing='east', axis='x', lit='false')
+        else: s.block(x + index, y, z, NS + 'fluid_heat_exchanger', formed='true', cell=str(segment * 13), facing='east')
 
 
 def pipe_pressure():

@@ -215,8 +215,9 @@ def simple_units():
     from generate_refrigeration import exchanger
     scene = ponder.Structure(11, 7)
     exchanger(scene, 4, 1, 5)
-    # The tube side through the end faces at the bottom, the shell side down into the top of each end.
+    # The tube side through the end faces, the shell side down through a riser into the top of each end.
     pipe(scene, 3, 1, 5, 'east', 'west');pipe(scene, 7, 1, 5, 'east', 'west')
+    for x in (4, 6): scene.block(x, 2, 5, NS + 'stainless_steel_pipe', waterlogged='false', **{side: str(side in ('up', 'down')).lower() for side in ponder.DIRECTIONS})
     for x, sides in ((4, ('down', 'west')), (3, ('east', 'west')), (6, ('down', 'east')), (7, ('east', 'west'))):
         scene.block(x, 3, 5, NS + 'stainless_steel_pipe', waterlogged='false', **{side: str(side in sides).lower() for side in ponder.DIRECTIONS})
     for y in (1, 3):

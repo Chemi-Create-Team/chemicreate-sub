@@ -292,6 +292,100 @@
     ]
   },
   {
+    "id": "fluid_heat_exchanger",
+    "size": 12,
+    "height": 5,
+    "scale": 0.6,
+    "formed": "step_1",
+    "components": [
+      "fluid_heat_exchanger"
+    ],
+    "steps": [
+      {
+        "key": "step_0",
+        "target": [
+          3,
+          2,
+          5
+        ],
+        "reveal": [
+          3,
+          2,
+          5,
+          8,
+          2,
+          5
+        ],
+        "item": "create_refinery_n_reactors:fluid_heat_exchanger"
+      },
+      {
+        "key": "step_1",
+        "target": [
+          3,
+          2,
+          5
+        ]
+      },
+      {
+        "key": "step_2",
+        "target": [
+          2,
+          2,
+          5
+        ],
+        "reveal": [
+          0,
+          1,
+          0,
+          11,
+          4,
+          11
+        ]
+      },
+      {
+        "key": "step_3",
+        "target": [
+          8,
+          3,
+          5
+        ]
+      },
+      {
+        "key": "step_4",
+        "target": [
+          3,
+          2,
+          5
+        ],
+        "speed": 64
+      },
+      {
+        "key": "step_5",
+        "target": [
+          6,
+          2,
+          5
+        ]
+      },
+      {
+        "key": "step_6",
+        "target": [
+          3,
+          3,
+          5
+        ]
+      },
+      {
+        "key": "step_7",
+        "target": [
+          8,
+          3,
+          5
+        ]
+      }
+    ]
+  },
+  {
     "id": "open_tank",
     "components": [
       "tank_casing"

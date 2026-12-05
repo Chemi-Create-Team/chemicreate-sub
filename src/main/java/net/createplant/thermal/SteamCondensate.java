@@ -23,7 +23,16 @@ public final class SteamCondensate {
 
     /** Steam and water use the same mB basis as the turbine. The caller chooses how much space is available for water. */
     public static Split separate(FluidStack source, double kelvin, int capacity) {
-        if (capacity <= 0 || kelvin > BOILING_KELVIN || !vapour(source)) return new Split(source, FluidStack.EMPTY);
+        var split = separate(source, kelvin, BOILING_KELVIN, capacity);
+        if (split.water().isEmpty()) return split;
+        var water = new FluidStack(Fluids.WATER, split.water().getAmount());
+        water.set(CEThermal.CONDENSATE.get(), true);
+        return new Split(split.gas(), withTemperature(water, Math.min(kelvin, CONDENSATE_KELVIN)));
+    }
+
+    /** As above for steam under pressure: it condenses at {@code boilingKelvin}, its saturation temperature, and the water leaves just under its own saturation temperature at the steam's pressure. */
+    public static Split separate(FluidStack source, double kelvin, double boilingKelvin, int capacity) {
+        if (capacity <= 0 || kelvin > boilingKelvin || !vapour(source)) return new Split(source, FluidStack.EMPTY);
         var gasParts = new java.util.ArrayList<FluidStack>();
         int amount = 0;
         for (var part : MixtureHelper.components(source)) {
@@ -40,7 +49,10 @@ public final class SteamCondensate {
         var water = amount == 0 ? FluidStack.EMPTY : new FluidStack(Fluids.WATER, amount);
         if (!water.isEmpty()) {
             water.set(CEThermal.CONDENSATE.get(), true);
-            water = withTemperature(water, Math.min(kelvin, CONDENSATE_KELVIN));
+            double pascal = FluidState.pascal(source);
+            // Water's own saturation curve decides its phase in a tank, so it leaves just under that, not under the steam's.
+            double saturated = Math.min(boilingKelvin, FluidState.boilingKelvin(FluidState.with(water, boilingKelvin, pascal), pascal));
+            water = FluidState.with(water, Math.min(kelvin, Math.floor(saturated * 100 - 1) / 100), pascal);
         }
         return new Split(gas, water);
     }
