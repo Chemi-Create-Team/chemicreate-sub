@@ -2346,8 +2346,8 @@
   },
   "guide.manufacturing_ammonia.step_3": {
     "en_us": "Open a reaction tower's roof hatch, put iron catalyst onto its trays and close it. Pump the compressed feed into a bottom-layer side, heat it from below and collect the hot mixture from the other bottom side.\n%s → %s",
-    "ja_jp": "反応塔の天井ハッチを開けて反応棚段に鉄触媒を入れ、閉じます。加圧原料を最下段の側面へ送り、下から加熱して、反対側の最下段側面から高温混合ガスを取り出します。\n%s → %s",
-    "zh_cn": "打开反应塔顶部舱口，在塔板上放入铁催化剂后关闭。把加压原料泵入最底层侧面，从下方加热，从另一侧底层取出高温混合气。\n%s → %s"
+    "ja_jp": "反応塔の天井ハッチを開けて反応棚段にミッタッシュ触媒を入れ、閉じます。加圧原料を最下段の側面へ送り、下から加熱して、反対側の最下段側面から高温混合ガスを取り出します。\n%s → %s",
+    "zh_cn": "打开反应塔顶部舱口，在塔板上放入米塔施催化剂后关闭。把加压原料泵入最底层侧面，从下方加热，从另一侧底层取出高温混合气。\n%s → %s"
   },
   "guide.manufacturing_ammonia.step_4": {
     "en_us": "Feed water to the lower spray sump and cool the product gas before separation. Recycle unreacted gas and add fresh hydrogen and nitrogen.",
@@ -2366,8 +2366,8 @@
   },
   "guide.manufacturing_nitric_fertilizer.step_1": {
     "en_us": "Put an oxidation catalyst onto a reaction tower's trays. Feed ammonia and oxygen into a bottom-layer side; collect the hot mixture from the bottom layer.\n%s → %s",
-    "ja_jp": "反応塔の反応棚段に酸化触媒を入れます。アンモニアと酸素を最下段の側面へ送り、高温混合物を最下段から回収します。\n%s → %s",
-    "zh_cn": "在反应塔塔板上放入氧化催化剂。把氨和氧送入最底层侧面，从最底层回收高温混合物。\n%s → %s"
+    "ja_jp": "反応塔の反応棚段に白金担持アルミナ触媒を入れます。アンモニアと酸素を最下段の側面へ送り、高温混合物を最下段から回収します。\n%s → %s",
+    "zh_cn": "在反应塔塔板上放入铂/氧化铝催化剂。把氨和氧送入最底层侧面，从最底层回收高温混合物。\n%s → %s"
   },
   "guide.manufacturing_nitric_fertilizer.step_2": {
     "en_us": "Supply water at the front bottom port and hot mixture at the third tier on the same face. Pump the cooled stream from the rear bottom outlet to the separation tower.",
@@ -2416,8 +2416,8 @@
   },
   "guide.manufacturing_sulfuric_acid.step_3": {
     "en_us": "Send the gas to a reaction tower holding an oxidation catalyst. It needs no rotation.\n%s → %s",
-    "ja_jp": "気体を酸化触媒入りの反応塔へ送ります。回転は要りません。\n%s → %s",
-    "zh_cn": "把气体送入装有氧化催化剂的反应塔，无需旋转。\n%s → %s"
+    "ja_jp": "気体を白金担持アルミナ触媒入りの反応塔へ送ります。回転は要りません。\n%s → %s",
+    "zh_cn": "把气体送入装有铂/氧化铝催化剂的反应塔，无需旋转。\n%s → %s"
   },
   "guide.manufacturing_sulfuric_acid.step_4": {
     "en_us": "Absorb the sulfur trioxide into water in an absorption tower: gas at the bottom, water at the top. Recover the acid into a corrosion-resistant tank.\n%s → %s",
@@ -2506,7 +2506,7 @@
   },
   "guide.manufacturing_petrochemical_feedstocks.step_4": {
     "en_us": "Load a cracking catalyst into a reaction tower. Feed hot naphtha and water into a bottom-layer side; recover the hot olefin mixture from the bottom layer.\n%s → %s",
-    "ja_jp": "反応塔に分解触媒を入れます。高温ナフサと水を最下段の側面へ送り、高温オレフィン混合物を最下段から回収します。\n%s → %s",
+    "ja_jp": "反応塔にUSY型ゼオライト触媒を入れます。高温ナフサと水を最下段の側面へ送り、高温オレフィン混合物を最下段から回収します。\n%s → %s",
     "zh_cn": "向反应塔装入裂化催化剂，从底层侧面送入热石脑油和水，从底层回收热烯烃混合物。\n%s → %s"
   },
   "guide.manufacturing_petrochemical_feedstocks.step_5": {
@@ -2641,8 +2641,8 @@
   },
   "guide.manufacturing_fuel_refining.step_5": {
     "en_us": "For heavy oil, use the hydrocracking catalyst and high-pressure hydrogen.\n%s → %s",
-    "ja_jp": "重油には水素化分解触媒と高圧水素を使います。\n%s → %s",
-    "zh_cn": "重油使用加氢裂化催化剂和高压氢气。\n%s → %s"
+    "ja_jp": "重油にはニッケルモリブデン・ゼオライト触媒と高圧水素を使います。\n%s → %s",
+    "zh_cn": "重油使用镍钼分子筛催化剂和高压氢气。\n%s → %s"
   },
   "guide.manufacturing_fuel_refining.step_6": {
     "en_us": "Refill the lower sump as spray water evaporates. Send the cooled hydrocracker effluent to the separation tower.",
@@ -2661,8 +2661,8 @@
   },
   "guide.manufacturing_antifreeze.step_1": {
     "en_us": "Supply preheated ethylene and oxygen to a reaction tower holding an oxidation catalyst.\n%s → %s",
-    "ja_jp": "予熱済みのエチレンと酸素を、酸化触媒入りの反応塔へ供給します。\n%s → %s",
-    "zh_cn": "向装有氧化催化剂的反应塔供给预热乙烯与氧气。\n%s → %s"
+    "ja_jp": "予熱済みのエチレンと酸素を、白金担持アルミナ触媒入りの反応塔へ供給します。\n%s → %s",
+    "zh_cn": "向装有铂/氧化铝催化剂的反应塔供给预热乙烯与氧气。\n%s → %s"
   },
   "guide.manufacturing_antifreeze.step_2": {
     "en_us": "Heat ethylene oxide with water in a stirred tank to obtain ethylene glycol.\n%s → %s",
@@ -3011,17 +3011,17 @@
   },
   "guide.manufacturing_catalysts.step_1": {
     "en_us": "Prepare the iron catalyst for ammonia synthesis and put the cartridge onto a reaction tower's tray.\n%s → %s",
-    "ja_jp": "アンモニア合成用の鉄触媒を製作し、反応塔の反応棚段へ装荷します。\n%s → %s",
-    "zh_cn": "制作氨合成用铁催化剂，并装到反应塔的塔板上。\n%s → %s"
+    "ja_jp": "アンモニア合成用のミッタッシュ触媒を製作し、反応塔の反応棚段へ装荷します。\n%s → %s",
+    "zh_cn": "制作氨合成用米塔施催化剂，并装到反应塔的塔板上。\n%s → %s"
   },
   "guide.manufacturing_catalysts.step_2": {
     "en_us": "Prepare the oxidation cartridge for sulfur, nitrogen and ethylene-oxide production.\n%s → %s",
-    "ja_jp": "硫黄・窒素系の酸化や酸化エチレン製造に使う酸化触媒を製作します。\n%s → %s",
-    "zh_cn": "制作硫、氮系氧化和环氧乙烷生产所用氧化催化剂。\n%s → %s"
+    "ja_jp": "硫黄・窒素系の酸化や酸化エチレン製造に使う白金担持アルミナ触媒を製作します。\n%s → %s",
+    "zh_cn": "制作硫、氮系氧化和环氧乙烷生产所用铂/氧化铝催化剂。\n%s → %s"
   },
   "guide.manufacturing_catalysts.step_3": {
     "en_us": "Make the cracking cartridge for the oil-to-olefin stage.\n%s → %s",
-    "ja_jp": "石油からオレフィンを作る工程用の分解触媒を製作します。\n%s → %s",
+    "ja_jp": "石油からオレフィンを作る工程用のUSY型ゼオライト触媒を製作します。\n%s → %s",
     "zh_cn": "制作石油制烯烃阶段所用裂化催化剂。\n%s → %s"
   },
   "guide.manufacturing_catalysts.step_4": {
@@ -3036,13 +3036,13 @@
   },
   "guide.manufacturing_catalysts.step_6": {
     "en_us": "The heavy-oil branch uses the hydrocracking cartridge. Check the recipe and pressure of the process before loading it.\n%s → %s",
-    "ja_jp": "重油の分解には水素化分解触媒を使います。装荷する前に工程の原料と必要圧力を確認します。\n%s → %s",
-    "zh_cn": "重油裂化支路使用加氢裂化催化剂，装入前确认工序原料与所需压力。\n%s → %s"
+    "ja_jp": "重油の分解にはニッケルモリブデン・ゼオライト触媒を使います。装荷する前に工程の原料と必要圧力を確認します。\n%s → %s",
+    "zh_cn": "重油裂化支路使用镍钼分子筛催化剂，装入前确认工序原料与所需压力。\n%s → %s"
   },
   "guide.manufacturing_catalysts.step_7": {
     "en_us": "Recover a worn cartridge and use its matching regeneration recipe. The iron example here restores the cartridge for reuse.\n%s → %s",
-    "ja_jp": "劣化したカートリッジを回収し、対応する再生レシピを使います。この鉄触媒の例では、再生して同じ用途へ戻せます。\n%s → %s",
-    "zh_cn": "回收磨损芯盒并使用相应再生配方，此铁催化剂示例再生后可重复使用。\n%s → %s"
+    "ja_jp": "劣化したカートリッジを回収し、対応する再生レシピを使います。このミッタッシュ触媒の例では、再生して同じ用途へ戻せます。\n%s → %s",
+    "zh_cn": "回收磨损芯盒并使用相应再生配方，此米塔施催化剂示例再生后可重复使用。\n%s → %s"
   },
   "guide.manufacturing_catalysts.title": {
     "en_us": "Making and regenerating catalyst cartridges",
@@ -3056,8 +3056,8 @@
   },
   "guide.manufacturing_mining_explosives.step_2": {
     "en_us": "Compress synthesis feed and heat the iron-catalyst reaction tower. Cool and separate its mixture to recover liquid ammonia.\n%s → %s",
-    "ja_jp": "合成原料を圧縮し、鉄触媒入りの反応塔を加熱します。生成ガスを冷却・分離して液体アンモニアを回収します。\n%s → %s",
-    "zh_cn": "压缩合成原料并加热装有铁催化剂的反应塔，将产物冷却、分离后回收液氨。\n%s → %s"
+    "ja_jp": "合成原料を圧縮し、ミッタッシュ触媒入りの反応塔を加熱します。生成ガスを冷却・分離して液体アンモニアを回収します。\n%s → %s",
+    "zh_cn": "压缩合成原料并加热装有米塔施催化剂的反应塔，将产物冷却、分离后回收液氨。\n%s → %s"
   },
   "guide.manufacturing_mining_explosives.title": {
     "en_us": "From hydrogen and nitrogen to gunpowder",
@@ -3286,8 +3286,8 @@
   },
   "guide.manufacturing_carbon_oxides.step_2": {
     "en_us": "Load an oxidation catalyst into a reaction tower. Supply CO and oxygen at a bottom-layer side and collect CO2 from the bottom layer.\n%s → %s",
-    "ja_jp": "反応塔に酸化触媒を入れます。COと酸素を最下段の側面へ送り、CO2を最下段から回収します。\n%s → %s",
-    "zh_cn": "向反应塔装入氧化催化剂，从底层侧面供给CO和氧气，从底层回收CO2。\n%s → %s"
+    "ja_jp": "反応塔に白金担持アルミナ触媒を入れます。COと酸素を最下段の側面へ送り、CO2を最下段から回収します。\n%s → %s",
+    "zh_cn": "向反应塔装入铂/氧化铝催化剂，从底层侧面供给CO和氧气，从底层回收CO2。\n%s → %s"
   },
   "guide.manufacturing_carbon_oxides.title": {
     "en_us": "Recover carbon monoxide and make carbon dioxide",
@@ -4756,8 +4756,8 @@
   },
   "downstream_materials.recycle": {
     "en_us": "Load a platinum–zeolite core. Superheat the tower and feed molten wax or heavy oil with compressed hydrogen.",
-    "ja_jp": "白金・ゼオライト触媒コアを入れます。反応塔を超加熱し、溶融ワックスか残渣油を圧縮水素とともに送ります。",
-    "zh_cn": "装入铂–沸石催化剂芯。超加热反应塔，送入熔融石蜡或重油与压缩氢气。"
+    "ja_jp": "白金担持ゼオライト触媒コアを入れます。反応塔を超加熱し、溶融ワックスか残渣油を圧縮水素とともに送ります。",
+    "zh_cn": "装入铂/分子筛催化剂芯。超加热反应塔，送入熔融石蜡或重油与压缩氢气。"
   },
   "downstream_materials.outlet": {
     "en_us": "Send synthetic naphtha and light gas back to fractionation, using separate outlets or filters.",
@@ -4771,8 +4771,8 @@
   },
   "downstream_materials.phenolic": {
     "en_us": "Use a cumene core and an oxidation core in separate stages. The phenol from this line feeds a sealed stirred vessel for phenolic resin.",
-    "ja_jp": "クメン触媒と酸化触媒を別工程で使います。取り出したフェノールを密閉撹拌容器に送り、フェノール樹脂を作ります。",
-    "zh_cn": "分段使用异丙苯催化剂芯和氧化催化剂芯。将分离的苯酚送到密闭搅拌容器制取酚醛树脂。"
+    "ja_jp": "固体リン酸触媒と白金担持アルミナ触媒を別工程で使います。取り出したフェノールを密閉撹拌容器に送り、フェノール樹脂を作ります。",
+    "zh_cn": "分段使用固体磷酸催化剂芯和铂/氧化铝催化剂芯。将分离的苯酚送到密闭搅拌容器制取酚醛树脂。"
   },
   "downstream_materials.rubber": {
     "en_us": "Fractionate BTX for benzene and naphtha for butadiene. Follow the styrene and rubber recipes with R and U in JEI.",

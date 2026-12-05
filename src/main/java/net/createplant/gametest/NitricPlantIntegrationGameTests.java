@@ -67,7 +67,7 @@ public final class NitricPlantIntegrationGameTests {
         var feedCompressor=compressor(level,h.absolutePos(new BlockPos(15,3,3)));
         var feed=compress(h,feedCompressor,synthesis.drain(SYNTHESIS,EXECUTE));
         h.assertTrue(FluidForm.COMPRESSED_SYNTHESIS_FEED.matches(feed) && feed.getAmount()==SYNTHESIS,"Synthesis compression preserves amount and changes grade");
-        var tower=ReactionTowerGameTests.tower(level,h.absolutePos(new BlockPos(16,2,18)),4,CEItems.IRON_CATALYST.toStack());ReactionTowerGameTests.heat(tower);
+        var tower=ReactionTowerGameTests.tower(level,h.absolutePos(new BlockPos(16,2,18)),4,CEItems.IRON_CATALYST.toStack());ReactionTowerGameTests.heat(tower,com.simibubi.create.content.processing.burner.BlazeBurnerBlock.HeatLevel.SEETHING);
         h.assertTrue(ReactionTowerGameTests.port(tower).fill(feed,EXECUTE)==40000,"The reaction tower accepts four compressed batches");
         ReactionTowerGameTests.pressurise(tower,FluidForm.HOT_SYNTHESIS_MIXTURE.stack(1));
         tower.process(100);

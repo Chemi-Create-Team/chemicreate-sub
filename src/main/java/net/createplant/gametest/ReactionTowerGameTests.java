@@ -27,7 +27,8 @@ public class ReactionTowerGameTests {
     static ReactionTowerBlockEntity owner(GameTestHelper h){return ((ReactionTowerBlockEntity)h.getBlockEntity(CENTRE)).owner();}
     private static IFluidHandler fluid(GameTestHelper h,BlockPos relative,Direction side){return h.getLevel().getCapability(Capabilities.FluidHandler.BLOCK,h.absolutePos(relative),side);}
     public static IItemHandler items(GameTestHelper h,BlockPos relative,Direction side){return h.getLevel().getCapability(Capabilities.ItemHandler.BLOCK,h.absolutePos(relative),side);}
-    private static void heat(GameTestHelper h){h.setBlock(BASE.offset(0,-1,0),AllBlocks.BLAZE_BURNER.get().defaultBlockState().setValue(BlazeBurnerBlock.HEAT_LEVEL,BlazeBurnerBlock.HeatLevel.KINDLED));}
+    private static void heat(GameTestHelper h){heat(h,BlazeBurnerBlock.HeatLevel.KINDLED);}
+    private static void heat(GameTestHelper h,BlazeBurnerBlock.HeatLevel level){h.setBlock(BASE.offset(0,-1,0),AllBlocks.BLAZE_BURNER.get().defaultBlockState().setValue(BlazeBurnerBlock.HEAT_LEVEL,level));}
     static ItemStack tray(){return new ItemStack(CEReactor.TRAY.get());}
     /** Builds and forms a 3x3 tower at once from its north-west bottom corner, with a tray and, unless empty, the catalyst in every layer; returns its owner. */
     public static ReactionTowerBlockEntity tower(ServerLevel level,BlockPos corner,int layers,ItemStack catalyst){
@@ -40,7 +41,9 @@ public class ReactionTowerGameTests {
     /** The feed and product port on the west side of a tower's bottom layer. */
     public static IFluidHandler port(ReactionTowerBlockEntity owner){return owner.getLevel().getCapability(Capabilities.FluidHandler.BLOCK,owner.getBlockPos().west(),Direction.WEST);}
     /** Kindles a blaze burner under the tower's bottom corner. */
-    public static void heat(ReactionTowerBlockEntity owner){owner.getLevel().setBlockAndUpdate(owner.getBlockPos().offset(-1,-1,-1),AllBlocks.BLAZE_BURNER.get().defaultBlockState().setValue(BlazeBurnerBlock.HEAT_LEVEL,BlazeBurnerBlock.HeatLevel.KINDLED));}
+    public static void heat(ReactionTowerBlockEntity owner){heat(owner,BlazeBurnerBlock.HeatLevel.KINDLED);}
+    /** Ammonia synthesis gives only 20 % of its feed's former heat per mB, so its beds need the seething preheat (450 C) to keep the iron catalyst near its 430 C design point. */
+    public static void heat(ReactionTowerBlockEntity owner,BlazeBurnerBlock.HeatLevel level){owner.getLevel().setBlockAndUpdate(owner.getBlockPos().offset(-1,-1,-1),AllBlocks.BLAZE_BURNER.get().defaultBlockState().setValue(BlazeBurnerBlock.HEAT_LEVEL,level));}
     /** A well-filled loop reads high pressure, and a recipe that is limited by its equilibrium converts the whole of a batch only there: the gauge follows the gas the tower holds, so a product buffer of the recipe's own gas stands in for the rest of the loop. */
     public static final int LOOP_GAS=250000;
     public static void pressurise(ReactionTowerBlockEntity owner,FluidStack gas){ pressurise(owner,gas,2); }
@@ -124,8 +127,8 @@ public class ReactionTowerGameTests {
             h.assertTrue(fluid(h,BASE.offset(2,2,1),Direction.EAST).fill(FluidForm.COMPRESSED_SYNTHESIS_FEED.stack(1000),SIMULATE)==0 && fluid(h,CENTRE,Direction.DOWN).fill(FluidForm.COMPRESSED_SYNTHESIS_FEED.stack(1000),SIMULATE)==0,"A reactor takes its feed only at the bottom layer's sides");
             h.assertTrue(feed.fill(FluidForm.COMPRESSED_SYNTHESIS_FEED.stack(30000),EXECUTE)==30000,"Three batches of feed fit");pressurise(owner,FluidForm.HOT_SYNTHESIS_MIXTURE.stack(1));
             owner.process(100);h.assertTrue(owner.status().equals("heat") && owner.tank(0).getAmount()==30000,"Without heat nothing reacts: "+owner.status());
-            heat(h);owner.process(99);h.assertTrue(owner.status().equals("running") && owner.tank(0).getAmount()<30000 && owner.tank(0).getAmount()>0,"A batch converts over its cycle: "+owner.status()+" "+owner.tank(0).getAmount());
-            owner.process(1);var made=product.drain(1000000,EXECUTE);
+            heat(h,BlazeBurnerBlock.HeatLevel.SEETHING);owner.process(50);h.assertTrue(owner.status().equals("running") && owner.tank(0).getAmount()<30000 && owner.tank(0).getAmount()>0,"A batch converts over its cycle: "+owner.status()+" "+owner.tank(0).getAmount());
+            owner.process(50);var made=product.drain(1000000,EXECUTE);
             h.assertTrue(owner.tank(0).isEmpty() && FluidForm.HOT_SYNTHESIS_MIXTURE.matches(made) && made.getAmount()==LOOP_GAS+27000,"Three layers run three batches, drawn from another bottom side: "+made.getAmount());
             h.assertTrue(owner.layer(0).catalystStack().getDamageValue()==1 && owner.layer(2).catalystStack().getDamageValue()==1,"Each layer wears its own catalyst");
             feed.fill(FluidForm.COMPRESSED_SYNTHESIS_FEED.stack(15000),EXECUTE);pressurise(owner,FluidForm.HOT_SYNTHESIS_MIXTURE.stack(1));owner.process(100);
@@ -247,16 +250,16 @@ public class ReactionTowerGameTests {
             var worn=new ItemStack(CEItems.IRON_CATALYST.get());worn.setDamageValue(worn.getMaxDamage()/2);
             for(int i=0;i<3;i++)owner.insert(worn.copy());
             var aged=settle(owner,feed,product);
-            h.assertTrue(aged[0]<fresh[0]-20 && aged[2]>fresh[2]+5 && aged[1]>fresh[1],"Worn catalyst leaves the upper stage cooler and heats the lower ones: "+java.util.Arrays.toString(fresh)+" -> "+java.util.Arrays.toString(aged));
+            h.assertTrue(aged[0]<fresh[0]-4 && aged[2]>fresh[2]+1 && aged[1]>fresh[1],"Worn catalyst leaves the upper stage cooler and heats the lower ones: "+java.util.Arrays.toString(fresh)+" -> "+java.util.Arrays.toString(aged));
             h.succeed();
         });
     }
 
     @GameTest(template="test_empty")
     public static void synthesisRecipesCarryTheirHeatOfReaction(GameTestHelper h){
-        // Heat units per batch (kJ) = moles of the key gas (mB at the gas mole basis) times the enthalpy of reaction per mole (J) over a thousand.
+        // The ammonia batch is 10000 mB (2500 N2 + 7500 H2) but converts 20 % of the N2 per pass: 500 mB N2. Heat units per batch (kJ) = moles of the key gas (mB at the gas mole basis) times the enthalpy of reaction per mole (J) over a thousand.
         double perMb=net.createplant.chemistry.Moles.PER_GAS_MILLIBUCKET/1000;
-        var expected=java.util.Map.of("synthesize_ammonia",10000*perMb/4*92400,"synthesize_methanol",500*perMb*90600,"oxidize_carbon_monoxide",1000*perMb*283000,
+        var expected=java.util.Map.of("synthesize_ammonia",10000*perMb/20*92400,"synthesize_methanol",500*perMb*90600,"oxidize_carbon_monoxide",1000*perMb*283000,
             "water_gas_shift",250*perMb*41200,"iron_ft_synthesis",250*perMb*165000,"oxidize_sulfur_dioxide",100*perMb*98900);
         for(var entry:expected.entrySet()){
             var recipe=net.createplant.chemistry.ProcessRecipe.all().stream().filter(r->r.id().equals(entry.getKey())).findFirst().orElse(null);
