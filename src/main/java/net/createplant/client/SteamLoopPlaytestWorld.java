@@ -61,6 +61,9 @@ public final class SteamLoopPlaytestWorld {
     private static final int WINDOW_TICKS = Integer.getInteger("createplant.steamLoopSeconds", 180) * 20, WARMUP_TICKS = System.getProperty("createplant.steamLoopReload") != null ? 400 : 1200;
     /** Set to the name of a saved world to open it and run the same measurements on it, instead of building a new one; nothing is saved. */
     private static final String RELOAD = System.getProperty("createplant.steamLoopReload");
+    /** Overview shots of a reloaded world: "x,y,z,yaw,pitch" views separated by ";", saved to screenshots/steam-loop-N.png with the HUD hidden. */
+    private static final String[] SHOTS = System.getProperty("createplant.steamLoopShots", "").isEmpty() ? new String[0] : System.getProperty("createplant.steamLoopShots").split(";");
+    private static int shot, shotTicks;
     private static final int LOOP_RPM = PlaytestPlant.RPM;
     private static final BlockPos BOILER = new BlockPos(0, G + 1, 0), EXCHANGER = new BlockPos(12, G + 1, 0), TOWER = new BlockPos(34, G, 0);
     private static final BlockPos HOT_LINE_END = TOWER.offset(3, 1, -8);
@@ -110,6 +113,23 @@ public final class SteamLoopPlaytestWorld {
                         failure = error.toString();
                     }
                 });
+            } else if (phase == 2 && shot < SHOTS.length) {
+                if (++shotTicks == 1) {
+                    double[] v = java.util.Arrays.stream(SHOTS[shot].split(",")).mapToDouble(Double::parseDouble).toArray();
+                    mc.options.hideGui = true;
+                    var server = mc.getSingleplayerServer();
+                    server.execute(() -> {
+                        var player = server.getPlayerList().getPlayers().getFirst();
+                        player.getAbilities().flying = true;
+                        player.onUpdateAbilities();
+                        player.teleportTo(server.overworld(), v[0], v[1], v[2], (float) v[3], (float) v[4]);
+                    });
+                } else if (shotTicks > 100) {
+                    net.minecraft.client.Screenshot.grab(mc.gameDirectory, "steam-loop-" + shot + ".png", mc.getMainRenderTarget(), message -> { });
+                    shot++;
+                    shotTicks = 0;
+                    if (shot == SHOTS.length) mc.stop();
+                }
             } else if (phase == 2) {
                 if (failure != null) throw new IllegalStateException(failure);
                 if (!done) return;
