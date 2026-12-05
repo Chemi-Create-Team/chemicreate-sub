@@ -25,7 +25,7 @@ public final class TankBoiler {
     public interface Holder { TankBoiler createPlant$boiler(); }
 
     public static final int CAPACITY = 16_000;
-    private static final double MAX_HEAT = 400_000, ORDINARY_STEAM_JOULES = 2258, JOULES_PER_BURNER_LEVEL = net.createplant.thermal.TankHeating.LIT_WATTS / 20;
+    private static final double MAX_HEAT = 400_000, ORDINARY_STEAM_JOULES = Steam.SATURATED_J * Steam.KG_PER_MB, JOULES_PER_BURNER_LEVEL = net.createplant.thermal.TankHeating.LIT_WATTS / 20;
     private final FluidTankBlockEntity owner;
     private final ThermalFluidTank steam;
     private final IFluidHandler outlet;
@@ -34,11 +34,11 @@ public final class TankBoiler {
 
     public TankBoiler(FluidTankBlockEntity owner) {
         this.owner = owner;
-        steam = new ThermalFluidTank(CAPACITY, stack -> owner.setChanged()) { @Override protected int storageRatio() { return 1; } };
+        steam = new ThermalFluidTank(CAPACITY, stack -> owner.setChanged());
         outlet = new IFluidHandler() {
             @Override public int getTanks() { return 1; }
             @Override public FluidStack getFluidInTank(int tank) { return tank == 0 ? steam.getFluid().copy() : FluidStack.EMPTY; }
-            @Override public int getTankCapacity(int tank) { return tank == 0 ? CAPACITY : 0; }
+            @Override public int getTankCapacity(int tank) { return tank == 0 ? steam.gasCapacity() : 0; }
             @Override public boolean isFluidValid(int tank, FluidStack stack) { return false; }
             @Override public int fill(FluidStack stack, FluidAction action) { return 0; }
             @Override public FluidStack drain(int amount, FluidAction action) { return owner.isRemoved() ? FluidStack.EMPTY : steam.drain(amount, action); }
@@ -115,14 +115,19 @@ public final class TankBoiler {
         if (provided[0] <= 0) { status = "heat"; return; }
         heatJoules += provided[0];
         heatWatts = provided[0] * 20;
-        int amount = Math.min(feed.getFluidAmount(), (int) Math.floor(heatJoules / Steam.joulesPerMb(sample)));
-        amount = Math.min(amount, steam.fill(sample.copyWithAmount(amount), IFluidHandler.FluidAction.SIMULATE));
+        int ratio = Steam.ratio();
+        double boiling = net.createplant.thermal.FluidState.boilingKelvin(sample, net.createplant.thermal.FluidState.pascal(sample));
+        double kelvin = Double.isFinite(boiling) ? boiling : net.createplant.thermal.FluidState.kelvin(sample);
+        int boiled = Math.min(feed.getFluidAmount(), (int) Math.floor(heatJoules / (Steam.joulesPerMb(sample) * ratio)));
+        int amount = Math.min(boiled * ratio, steam.fillAt(sample.copyWithAmount(boiled * ratio), kelvin, IFluidHandler.FluidAction.SIMULATE)) / ratio * ratio;
         owner.setChanged();
         if (amount <= 0) { status = "working"; return; }
-        feed.drain(amount, IFluidHandler.FluidAction.EXECUTE);
-        double boiling = net.createplant.thermal.FluidState.boilingKelvin(sample, net.createplant.thermal.FluidState.pascal(sample));
-        ProductionMonitor.produced(owner, steam.fillAt(sample.copyWithAmount(amount), Double.isFinite(boiling) ? boiling : net.createplant.thermal.FluidState.kelvin(sample), IFluidHandler.FluidAction.EXECUTE), 0, 0);
-        heatJoules -= amount * Steam.joulesPerMb(sample);
+        // Only the water that became steam leaves the feed, so what the buffer takes is exactly what boiled.
+        int made = steam.fillAt(sample.copyWithAmount(amount), kelvin, IFluidHandler.FluidAction.EXECUTE) / ratio * ratio;
+        if (made <= 0) { status = "output"; return; }
+        feed.drain(made / ratio, IFluidHandler.FluidAction.EXECUTE);
+        ProductionMonitor.produced(owner, made, 0, 0);
+        heatJoules -= made * Steam.joulesPerMb(sample);
         status = "running";
     }
 

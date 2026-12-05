@@ -6,6 +6,7 @@ import com.mojang.authlib.GameProfile;
 import java.util.UUID;
 import net.createplant.CreatePlant;
 import net.createplant.armory.item.SteamHammerAction;
+import net.createplant.armory.item.SteamHammerItem;
 import net.createplant.registry.CEPortableTools;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
@@ -51,7 +52,7 @@ public final class SteamHammerGameTests {
 
     @GameTest(template = "test_reactor")
     public static void poweredSwingSpendsOneDoseAndHitsAfterTheBoost(GameTestHelper h) {
-        var player = fighter(h, 500);
+        var player = fighter(h, 2 * SteamHammerItem.STEAM_PER_SWING);
         h.assertTrue(player.getMainHandItem().getAttributeModifiers().modifiers().stream().anyMatch(entry ->
             entry.attribute().equals(Attributes.ATTACK_DAMAGE) && entry.slot().test(EquipmentSlot.MAINHAND) && entry.modifier().amount() == 44),
             "The hammer adds 44 damage to the player's base point in the main hand");
@@ -63,7 +64,7 @@ public final class SteamHammerGameTests {
         double originalSpeed = target.getAttributeValue(Attributes.MOVEMENT_SPEED), startZ = target.getZ();
         SteamHammerAction.SWING.handle(player);
         SteamHammerAction.SWING.handle(player);
-        h.assertTrue(player.swinging && player.getDeltaMovement().z > .7 && tank.getFluidInTank(0).getAmount() == 250 && target.getHealth() == 100,
+        h.assertTrue(player.swinging && player.getDeltaMovement().z > .7 && tank.getFluidInTank(0).getAmount() == SteamHammerItem.STEAM_PER_SWING && target.getHealth() == 100,
             "One steam dose starts a forward boost and a wind-up before damage");
         h.runAfterDelay(7, () -> {
             h.assertTrue(target.getHealth() == 55 && (target.getZ() > startZ || target.getDeltaMovement().z > 0)
@@ -92,10 +93,10 @@ public final class SteamHammerGameTests {
         SteamHammerAction.SWING.handle(player);
         h.assertTrue(!player.swinging && player.getDeltaMovement().lengthSqr() == 0, "An empty hammer does not boost or swing");
         var tank = FluidUtil.getFluidHandler(player.getMainHandItem()).orElseThrow();
-        tank.fill(FluidForm.STEAM.stack(250), EXECUTE);
+        tank.fill(FluidForm.STEAM.stack(SteamHammerItem.STEAM_PER_SWING), EXECUTE);
         player.addEffect(new MobEffectInstance(CEPortableTools.DAZED, 14));
         SteamHammerAction.SWING.handle(player);
-        h.assertTrue(!player.swinging && tank.getFluidInTank(0).getAmount() == 250, "A stunned player cannot swing the hammer");
+        h.assertTrue(!player.swinging && tank.getFluidInTank(0).getAmount() == SteamHammerItem.STEAM_PER_SWING, "A stunned player cannot swing the hammer");
         player.removeEffect(CEPortableTools.DAZED);
         h.setBlock(new BlockPos(2, 3, 3), Blocks.STONE);
         SteamHammerAction.SWING.handle(player);
@@ -108,13 +109,13 @@ public final class SteamHammerGameTests {
 
     @GameTest(template = "test_reactor")
     public static void raisedGuardBlocksFrontDamageAndConsumesNoSteam(GameTestHelper h) {
-        var player = fighter(h, 250);
+        var player = fighter(h, SteamHammerItem.STEAM_PER_SWING);
         var hammer = player.getMainHandItem();
         hammer.use(h.getLevel(), player, InteractionHand.MAIN_HAND);
         player.raiseGuard();
         h.assertTrue(player.isBlocking(), "Right-click starts native shield-equivalent guarding");
         SteamHammerAction.SWING.handle(player);
-        h.assertTrue(!player.swinging && FluidUtil.getFluidHandler(hammer).orElseThrow().getFluidInTank(0).getAmount() == 250,
+        h.assertTrue(!player.swinging && FluidUtil.getFluidHandler(hammer).orElseThrow().getFluidInTank(0).getAmount() == SteamHammerItem.STEAM_PER_SWING,
             "A raised guard prevents attacking and consumes no charge");
 
         var defender = h.spawn(EntityType.IRON_GOLEM, new BlockPos(4, 2, 2));

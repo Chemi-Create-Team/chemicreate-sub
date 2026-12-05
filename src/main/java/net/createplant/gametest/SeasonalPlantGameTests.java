@@ -51,7 +51,7 @@ public class SeasonalPlantGameTests {
         var restored = new TankHeating();
         restored.read(saved, h.getLevel().registryAccess());
         for (int n = 0; n < 4; n++) restored.tick(fluids, TankHeating.LIT_WATTS);
-        h.assertTrue(FluidState.gas(water) && water.getAmount() == 80, "Heating resumes after reload and the water boils with no volume change");
+        h.assertTrue(FluidState.gas(water) && water.getAmount() == 80 * net.createplant.thermal.Steam.ratio(), "Heating resumes after reload and the water boils to its whole steam");
         h.succeed();
     }
 

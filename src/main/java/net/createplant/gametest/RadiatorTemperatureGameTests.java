@@ -391,13 +391,15 @@ public class RadiatorTemperatureGameTests {
         // Two forced draft banks in series (the batch is carried over by hand): the first condenses, the second cools further.
         var secondBase=BANK.east(4);
         var first=bank(h,BANK,64);var second=bank(h,secondBase,64);
-        header(h,BANK,Direction.NORTH).fill(FluidState.with(FluidForm.STEAM.stack(100),435.65,FluidState.ATMOSPHERIC_PA),EXECUTE);
-        first.process();
+        // A fan passes 100 mB of gas a step, so steam condenses in whole batches of the ratio as the passes add up.
+        int ratio=Steam.ratio();
+        header(h,BANK,Direction.NORTH).fill(FluidState.with(FluidForm.STEAM.stack(2*ratio),435.65,FluidState.ATMOSPHERIC_PA),EXECUTE);
+        for(int pass=0;pass<2*ratio/100+2;pass++)first.process();
         var condensed=header(h,BANK.south(2),Direction.SOUTH).drain(100,EXECUTE);
-        h.assertTrue(condensed.getAmount()==100 && FluidState.liquidWater(condensed),"All steam must condense at the first bank");
+        h.assertTrue(condensed.getAmount()==2 && FluidState.liquidWater(condensed),"All steam must condense at the first bank");
         header(h,secondBase,Direction.NORTH).fill(condensed,EXECUTE);second.process();
         var product=header(h,secondBase.south(2),Direction.SOUTH).drain(100,EXECUTE);
-        h.assertTrue(product.getAmount()==100 && FluidState.liquidWater(product)
+        h.assertTrue(product.getAmount()==2 && FluidState.liquidWater(product)
             && FluidState.kelvin(product)<FluidState.kelvin(condensed)-0.01 && FluidState.kelvin(product)>=FluidState.AMBIENT_K-0.5,"The condensate cools further in the second bank");
         h.succeed();
     }
@@ -460,14 +462,17 @@ public class RadiatorTemperatureGameTests {
     @GameTest(template="test_fractionation")
     public static void aFanCondensesOrdinarySteamIntoOrdinaryWater(GameTestHelper h){
         // Steam is a forced draft cooler's job; the wet tower refuses it.
-        var steam=FluidState.with(FluidForm.STEAM.stack(1000),435.65,FluidState.ATMOSPHERIC_PA);
+        int ratio=Steam.ratio();
+        var steam=FluidState.with(FluidForm.STEAM.stack(10*ratio),435.65,FluidState.ATMOSPHERIC_PA);
         var fan=new BlockPos(5,5,5);cell(h,fan);
         h.assertTrue(((RadiatorBlockEntity)h.getBlockEntity(fan.below().north())).port(Direction.NORTH).fill(steam,SIMULATE)==0,"The wet tower refuses steam");
         var head=bank(h,BANK.east(8).south(8),128);
-        header(h,BANK.east(8).south(8),Direction.NORTH).fill(steam,EXECUTE);head.process();
+        header(h,BANK.east(8).south(8),Direction.NORTH).fill(steam,EXECUTE);
+        // Seven 200 mB passes carry over to one whole batch of the ratio.
+        for(int pass=0;pass<ratio/200+1;pass++)head.process();
         var water=header(h,BANK.east(8).south(8).south(2),Direction.SOUTH).drain(1000,EXECUTE);
-        h.assertTrue(FluidState.liquidWater(water) && Math.abs(FluidState.kelvin(water)-FluidState.boilingKelvin(water,FluidState.ATMOSPHERIC_PA))<2 && water.getAmount()==200
-            && header(h,BANK.east(8).south(8),Direction.NORTH).getFluidInTank(0).getAmount()==800,"A fixed conversion preserves the remaining steam and completed condensate");
+        h.assertTrue(FluidState.liquidWater(water) && Math.abs(FluidState.kelvin(water)-FluidState.boilingKelvin(water,FluidState.ATMOSPHERIC_PA))<2 && water.getAmount()==1
+            && header(h,BANK.east(8).south(8),Direction.NORTH).getFluidInTank(0).getAmount()==9*ratio,"A fixed conversion preserves the remaining steam and completed condensate");
         h.succeed();
     }
 

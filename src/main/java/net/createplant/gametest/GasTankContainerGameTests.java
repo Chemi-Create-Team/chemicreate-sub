@@ -83,8 +83,8 @@ public class GasTankContainerGameTests {
         var side=world.getCapability(Capabilities.FluidHandler.BLOCK,at,Direction.NORTH);
         var drain=world.getCapability(Capabilities.FluidHandler.BLOCK,at,Direction.DOWN);
         var wet=net.createplant.mixture.MixtureHelper.merge(new FluidStack(CEFluids.NITROGEN_GAS.get(),500),
-            FluidForm.STEAM.stack(100),true);
-        h.assertTrue(side!=null && drain!=null && side.fill(wet,FluidAction.EXECUTE)==600,"Wet gas enters the tank as one mixture");
+            FluidForm.STEAM.stack(100*net.createplant.thermal.Steam.ratio()),true);
+        h.assertTrue(side!=null && drain!=null && side.fill(wet,FluidAction.EXECUTE)==wet.getAmount(),"Wet gas enters the tank as one mixture");
         h.runAfterDelay(24,()-> {
             var water=new FluidStack(net.minecraft.world.level.material.Fluids.WATER,100);
             h.assertTrue(drain.drain(water,FluidAction.SIMULATE).getAmount()==100 &&

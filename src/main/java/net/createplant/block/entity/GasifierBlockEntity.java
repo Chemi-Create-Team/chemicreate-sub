@@ -46,6 +46,8 @@ public final class GasifierBlockEntity extends SmartBlockEntity implements IHave
         return net.createplant.thermal.Steam.is(stack);
     }
     // Tank indices are part of the saved inventory and include recovery-only slots.
+    /** The steam buffer holds the 8,000 kg it always did, counted in mB of steam. The gas outlet holds the 16,000 mB it always did, and with it the 100 kg of steam that rides out with each of its 26 batches. */
+    private static final int STEAM_BUFFER = net.createplant.thermal.Steam.mb(8000), GAS_BUFFER = 16000 + 16000 / 600 * net.createplant.thermal.Steam.mb(100);
     private static final int OXIDIZER = 0, STEAM = 1, GAS = 2, COOLANT_IN = 3, COOLANT_OUT = 4, QUENCH = 5;
 
     private BlockPos controller;
@@ -59,7 +61,7 @@ public final class GasifierBlockEntity extends SmartBlockEntity implements IHave
     private Inventory inventory;
 
     private final class Inventory {
-        final ThermalFluidTank[] tanks = { tank(8000), tank(8000), tank(16000), tank(8000), tank(8000), tank(4000) };
+        final ThermalFluidTank[] tanks = { tank(8000), tank(STEAM_BUFFER), tank(GAS_BUFFER), tank(8000), tank(8000), tank(4000) };
         final ItemStackHandler items = new ItemStackHandler(4) {
             @Override protected void onContentsChanged(int slot) { changed(); }
         };

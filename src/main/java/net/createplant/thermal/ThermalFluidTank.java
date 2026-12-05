@@ -131,7 +131,8 @@ public class ThermalFluidTank extends SmartFluidTank {
         var blend=heat.blendBoiling(fluid,resource,amount,entryKelvin,entryQuality,pascal);
         var state=fluid.copy();
         FluidState.setPascal(state,pascal);
-        if(blend==null)FluidState.setKelvin(state,heat.enter(fluid,resource,amount,entryKelvin,false));
+        // A gas joining a gas stays gas, as it does once it is stored, so a stream at its boiling point never reads as condensing here.
+        if(blend==null)FluidState.setKelvin(state,FluidState.gas(fluid) && FluidState.gas(resource) ? HeatContent.inPhase(state,heat.enter(fluid,resource,amount,entryKelvin,false),true) : heat.enter(fluid,resource,amount,entryKelvin,false));
         else FluidState.setKelvin(state,HeatContent.inPhase(state,blend.kelvin(),blend.quality()>=1 || blend.quality()>0 && FluidState.gas(fluid)));
         return state;
     }

@@ -6,19 +6,16 @@ import net.neoforged.neoforge.fluids.FluidStack;
 
 /** The pressure of gas sealed in a tank: nRT/V from how much is in it, and a liquid's vapour pressure from its temperature. */
 public final class TankPressure {
-    /** One mB of water vapour is one kilogram of water. */
-    private static final double WATER_MOLES_PER_MB=1000/18.015;
-
     private TankPressure() { }
 
-    /** mol in one mB of the gas: a litre at standard conditions, except water vapour, which is a kilogram. */
-    public static double molesPerMb(FluidStack gas) { return Steam.is(gas) ? WATER_MOLES_PER_MB : Moles.PER_GAS_MILLIBUCKET; }
+    /** mol in one mB of the gas: a litre at standard conditions, water vapour included. */
+    public static double molesPerMb(FluidStack gas) { return Moles.PER_GAS_MILLIBUCKET; }
     public static double moles(FluidStack gas) { return gas.getAmount()*molesPerMb(gas); }
 
     /** One component's share of a gas mixture's pressure. */
     public record Partial(FluidStack part,double pascal,double fraction) { }
 
-    /** Partial pressure of each component, P_i=(n_i/n_total)·P, the largest first; steam counts as its water moles. */
+    /** Partial pressure of each component, P_i=(n_i/n_total)·P, the largest first. */
     public static java.util.List<Partial> partialPascals(FluidStack mixture,double totalPascal) {
         var parts=net.createplant.mixture.MixtureHelper.components(mixture);
         double total=0;

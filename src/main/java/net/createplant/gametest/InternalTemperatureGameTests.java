@@ -68,7 +68,8 @@ public final class InternalTemperatureGameTests {
 
     @GameTest(template = "test_empty")
     public static void aBoilingTankHoldsItsBoilingPointUntilTheLatentHeatIsIn(GameTestHelper h) {
-        var tank=new ThermalFluidTank(8000,ignored->{});
+        // Room for the steam of a litre of water: a mB of water boils to the generic ratio of mB of steam.
+        var tank=new ThermalFluidTank(100_000,ignored->{});
         tank.fill(water(1000,AMBIENT),EXECUTE);
         var fluids=java.util.List.of(tank.getFluid());
         var heater=new TankHeating();
@@ -78,7 +79,7 @@ public final class InternalTemperatureGameTests {
             boiled=FluidState.gas(tank.getFluid());
             if(!boiled && Math.abs(tank.kelvin()-373.15)<.01)held=true;
         }
-        h.assertTrue(held && boiled && tank.getFluidAmount()==1000,"The water waits at 100 C and then turns to steam");
+        h.assertTrue(held && boiled && tank.getFluidAmount()==1000*Steam.ratio(),"The water waits at 100 C and then turns to steam");
         h.succeed();
     }
 
@@ -131,7 +132,7 @@ public final class InternalTemperatureGameTests {
         var fluids=java.util.List.of(solution);
         int steam=0;
         for(int pass=0;pass<400;pass++){heater.tick(fluids,TankHeating.SUPERHEATED_WATTS);steam+=heater.takeSteam();}
-        h.assertTrue(steam>0 && solution.getAmount()==1000-steam,"Every mB of steam is a mB less solution");
+        h.assertTrue(steam>0 && steam%Steam.ratio()==0 && solution.getAmount()==1000-steam/Steam.ratio(),"Every ratio of mB of steam is a mB less solution");
         h.assertTrue(Concentration.permille(solution)>=1980 && solution.getAmount()<=505,"The solution ends at about twice its strength in half the volume");
         var room=new TankHeating();var again=new FluidStack(net.createplant.registry.CEMetals.COPPER_SULFATE_SOLUTION.get(),1000);
         room.steamRoom(0);for(int pass=0;pass<50;pass++)room.tick(java.util.List.of(again),TankHeating.SUPERHEATED_WATTS);
@@ -152,8 +153,8 @@ public final class InternalTemperatureGameTests {
             heater.tick(java.util.List.of(tank.getFluid()),TankHeating.LIT_WATTS,tank::capacityFor,java.util.List.of(tank.heat()),1);
             int made=heater.takeSteam();steam+=made;biggest=Math.max(biggest,made);
         }
-        h.assertTrue(tank.getFluidAmount()==0 && steam==1000,"All the water leaves as steam, a mB of water for a mB of steam");
-        h.assertTrue(biggest<=(int)Math.ceil(TankHeating.LIT_WATTS/20/Concentration.JOULES_PER_MB)+1,"No tick gives off more steam than the heat of that tick can boil");
+        h.assertTrue(tank.getFluidAmount()==0 && steam==1000*Steam.ratio(),"All the water leaves as steam, a mB of water for the ratio of mB of steam");
+        h.assertTrue(biggest<=((int)Math.ceil(TankHeating.LIT_WATTS/20/Concentration.JOULES_PER_MB)+1)*Steam.ratio(),"No tick gives off more steam than the heat of that tick can boil");
         h.succeed();
     }
 
@@ -171,8 +172,8 @@ public final class InternalTemperatureGameTests {
             int made=heater.takeSteam();steam+=made;biggest=Math.max(biggest,made);
         }
         int steady=(int)Math.ceil(TankHeating.LIT_WATTS/20/Concentration.JOULES_PER_MB);
-        h.assertTrue(steam>0 && tank.getFluidAmount()+steam==400,"The water boils, a mB of water for a mB of steam");
-        h.assertTrue(biggest<=steady+1,"No pass gives off more steam than one tick of the burner can boil, even the one that reaches 100 C: "+biggest+" vs "+steady);
+        h.assertTrue(steam>0 && steam%Steam.ratio()==0 && tank.getFluidAmount()+steam/Steam.ratio()==400,"The water boils, a mB of water for the ratio of mB of steam");
+        h.assertTrue(biggest<=(steady+1)*Steam.ratio(),"No pass gives off more steam than one tick of the burner can boil, even the one that reaches 100 C: "+biggest+" vs "+steady);
         h.succeed();
     }
 

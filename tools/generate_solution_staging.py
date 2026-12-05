@@ -31,7 +31,7 @@ ITEMS = {
 }
 REASON = 'Solid left when its solution is boiled down; heated further it dehydrates and decomposes.'
 
-# solution: (mB per batch, solid left behind, steam mB). Only solutions with a non-volatile solute leave a solid; acids,
+# solution: (mB per batch, solid left behind, steam kg). Only solutions with a non-volatile solute leave a solid; acids,
 # organics, hypochlorite and the radioactive wastes are left alone.
 EVAPORATION = {
     'zirconium_sulfate_solution': (500, 'zirconium_sulfate_hydrate', 400),
@@ -65,9 +65,12 @@ def out_item(name, count=1):
     return {'id': name if ':' in name else NS + name, **({'count': count} if count > 1 else {})}
 
 
+STEAM_MB_PER_KG = 1335  # steam counts like every gas: a litre per mB, so a kilogram of water is 1335 mB (Steam.mb in the code)
+
+
 def out_fluid(name, amount):
-    if name == 'steam':  # steam is water at a raised temperature, not a registered fluid
-        return {'id': 'minecraft:water', 'amount': amount,
+    if name == 'steam':  # steam is water at a raised temperature, not a registered fluid; amounts here are kilograms
+        return {'id': 'minecraft:water', 'amount': amount * STEAM_MB_PER_KG,
                 'components': {NS + 'temperature_k': 573.15, NS + 'pressure_pa': 101325}}
     return {'id': NS + name, 'amount': amount}
 

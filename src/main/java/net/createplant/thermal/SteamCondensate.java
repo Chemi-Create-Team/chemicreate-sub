@@ -21,7 +21,7 @@ public final class SteamCondensate {
 
     public record Split(FluidStack gas, FluidStack water) { }
 
-    /** Steam and water use the same mB basis as the turbine. The caller chooses how much space is available for water. */
+    /** Steam condenses to water at {@link Steam#ratio()} mB per mB, whole mB of water only; what is left of a mB of water stays steam. The caller chooses how much space is available for water. */
     public static Split separate(FluidStack source, double kelvin, int capacity) {
         var split = separate(source, kelvin, BOILING_KELVIN, capacity);
         if (split.water().isEmpty()) return split;
@@ -34,9 +34,10 @@ public final class SteamCondensate {
     public static Split separate(FluidStack source, double kelvin, double boilingKelvin, int capacity) {
         if (capacity <= 0 || kelvin > boilingKelvin || !vapour(source)) return new Split(source, FluidStack.EMPTY);
         var gasParts = new java.util.ArrayList<FluidStack>();
-        int amount = 0;
+        int amount = 0, ratio = Steam.ratio();
         for (var part : MixtureHelper.components(source)) {
-            int taken = !Steam.is(part) ? 0 : Math.min(capacity - amount, part.getAmount());
+            int taken = !Steam.is(part) ? 0 : (int) Math.min((long) capacity * ratio - amount, part.getAmount());
+            taken -= taken % ratio;
             amount += taken;
             if (taken < part.getAmount()) gasParts.add(part.copyWithAmount(part.getAmount() - taken));
         }
@@ -46,7 +47,7 @@ public final class SteamCondensate {
             if (dried) part.set(CEThermal.CONDENSATE.get(),true);
             gas=MixtureHelper.merge(gas,part,true);
         }
-        var water = amount == 0 ? FluidStack.EMPTY : new FluidStack(Fluids.WATER, amount);
+        var water = amount == 0 ? FluidStack.EMPTY : new FluidStack(Fluids.WATER, amount / ratio);
         if (!water.isEmpty()) {
             water.set(CEThermal.CONDENSATE.get(), true);
             double pascal = FluidState.pascal(source);

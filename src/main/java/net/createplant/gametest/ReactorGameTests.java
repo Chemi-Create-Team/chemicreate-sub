@@ -136,7 +136,7 @@ public class ReactorGameTests {
         var stock=lines.stream().map(net.minecraft.network.chat.Component::getString).toList();
         h.assertTrue(stock.stream().anyMatch(line->line.contains(new FluidStack(sulfate,1).getHoverName().getString()) && line.contains("495 mB"))
             && stock.stream().anyMatch(line->line.contains(new FluidStack(acid,1).getHoverName().getString()) && line.contains("200 mB"))
-            && stock.stream().anyMatch(line->line.contains(FluidForm.STEAM.stack(1).getHoverName().getString()) && line.contains("4 mB")),
+            && stock.stream().anyMatch(line->line.contains(FluidForm.STEAM.stack(1).getHoverName().getString()) && line.contains(String.format(java.util.Locale.ROOT,"%,d mB",4*net.createplant.thermal.Steam.ratio()))),
             "The unshifted goggles show all liquid and gas amounts together: "+stock);
         h.assertTrue(goggleItem(lines,"item_input",new ItemStack(zircon)) && goggleItem(lines,"item_output",new ItemStack(Items.SAND)),
             "The unshifted goggles show both charge and product items");
@@ -194,7 +194,7 @@ public class ReactorGameTests {
         h.succeedWhen(()->{
             var output=h.getLevel().getCapability(Capabilities.ItemHandler.BLOCK,pos,Direction.WEST);
             var crystals=output.getStackInSlot(vessel.inputItemSlots());
-            h.assertTrue(crystals.is(CEMetals.ZIRCONIUM_SULFATE_HYDRATE.get()) && crystals.getCount()==2 && gasProducts(vessel)==800,
+            h.assertTrue(crystals.is(CEMetals.ZIRCONIUM_SULFATE_HYDRATE.get()) && crystals.getCount()==2 && gasProducts(vessel)==800*net.createplant.thermal.Steam.ratio(),
                 "The superheated, rotating vessel produces two hydrate crystals and 800 mB of steam: "+crystals+", "+vessel.status());
             h.assertTrue(output.extractItem(vessel.inputItemSlots(),2,false).getCount()==2,"The crystals can be taken from the normal item outlet");
         });
@@ -227,7 +227,7 @@ public class ReactorGameTests {
         vessel.validateStructure();
         run(vessel, 100);
         h.assertTrue(vessel.displayedItem(slot + 1).is(CEMetals.ZIRCONIUM_SULFATE_HYDRATE.get())
-            && vessel.displayedItem(slot + 1).getCount() == 2 && gasProducts(vessel) == 800
+            && vessel.displayedItem(slot + 1).getCount() == 2 && gasProducts(vessel) == 800*net.createplant.thermal.Steam.ratio()
             && products(vessel).getOrDefault(sulfate, 0) == 0
             && vessel.getTankInventory().getFluidAmount() == 1000
             && in(vessel).getFluidInTank(0).getAmount() == 200 && vessel.displayedItem(0).getCount() == 1,
@@ -247,7 +247,7 @@ public class ReactorGameTests {
         heat(vessel, com.simibubi.create.content.processing.recipe.HeatCondition.SUPERHEATED);
         run(vessel, 100);
         h.assertTrue(vessel.displayedItem(vessel.inputItemSlots()).is(CEMetals.ZIRCONIUM_SULFATE_HYDRATE.get())
-            && gasProducts(vessel) == 400 && vessel.getTankInventory().getFluidAmount() == 1000,
+            && gasProducts(vessel) == 400*net.createplant.thermal.Steam.ratio() && vessel.getTankInventory().getFluidAmount() == 1000,
             "The mixed tank yields the hydrate and uses only the sulfate: " + vessel.status() + ", " + products(vessel));
         h.succeed();
     }
@@ -325,22 +325,22 @@ public class ReactorGameTests {
         heat(vessel,com.simibubi.create.content.processing.recipe.HeatCondition.SUPERHEATED);
         run(vessel,1);
         int output=vessel.inputItemSlots();
-        h.assertTrue(vessel.getTankInventory().getFluidAmount()==247 && gasProducts(vessel)==4
+        h.assertTrue(vessel.getTankInventory().getFluidAmount()==247 && gasProducts(vessel)==4*net.createplant.thermal.Steam.ratio()
             && vessel.displayedItem(output).isEmpty(),"The first tick uses 3 mB at double concentration and already makes 4 mB of steam: "
             +vessel.getTankInventory().getFluid()+", "+products(vessel)+", "+vessel.status());
         run(vessel,36);
-        h.assertTrue(vessel.getTankInventory().getFluidAmount()==157 && gasProducts(vessel)==148,
+        h.assertTrue(vessel.getTankInventory().getFluidAmount()==157 && gasProducts(vessel)==148*net.createplant.thermal.Steam.ratio(),
             "Per-tick rounding carries the extra half dose forward");
         var saved=vessel.saveWithoutMetadata(h.getLevel().registryAccess());
         vessel.loadWithComponents(saved,h.getLevel().registryAccess());vessel.validateStructure();
         speed(vessel,0);vessel.tickProcess();
-        h.assertTrue(vessel.getTankInventory().getFluidAmount()==157 && gasProducts(vessel)==148 && !vessel.running(),
+        h.assertTrue(vessel.getTankInventory().getFluidAmount()==157 && gasProducts(vessel)==148*net.createplant.thermal.Steam.ratio() && !vessel.running(),
             "An undriven reloaded vessel retains both feed and products");
         run(vessel,62);
-        h.assertTrue(vessel.getTankInventory().getFluidAmount()==2 && gasProducts(vessel)==396
+        h.assertTrue(vessel.getTankInventory().getFluidAmount()==2 && gasProducts(vessel)==396*net.createplant.thermal.Steam.ratio()
             && vessel.displayedItem(output).isEmpty(),"The reloaded batch reaches tick 99 without an early solid product or another charge");
         run(vessel,1);
-        h.assertTrue(vessel.getTankInventory().isEmpty() && gasProducts(vessel)==400
+        h.assertTrue(vessel.getTankInventory().isEmpty() && gasProducts(vessel)==400*net.createplant.thermal.Steam.ratio()
             && vessel.displayedItem(output).is(CEMetals.ZIRCONIUM_SULFATE_HYDRATE.get()) && vessel.displayedItem(output).getCount()==1,
             "Exactly 250 mB of concentrate makes the promised steam and one hydrate at completion");
         h.succeed();
@@ -369,7 +369,7 @@ public class ReactorGameTests {
             && feed.fill(new FluidStack(solution,500),EXECUTE)==500,"Start a second charge without mixing the product stocks");
         heat(bath,com.simibubi.create.content.processing.recipe.HeatCondition.HEATED);
         run(bath,105);
-        h.assertTrue(inventory.extractItem(product,1,false).is(CEMetals.SODIUM_ALUMINATE_CRYSTALS.get()) && gasProducts(bath)==400,
+        h.assertTrue(inventory.extractItem(product,1,false).is(CEMetals.SODIUM_ALUMINATE_CRYSTALS.get()) && gasProducts(bath)==400*net.createplant.thermal.Steam.ratio(),
             "Ordinary heat still evaporates the solution to its crystals and steam");
         h.succeed();
     }
@@ -437,12 +437,12 @@ public class ReactorGameTests {
         heat(be,com.simibubi.create.content.processing.recipe.HeatCondition.HEATED);run(be,40);
         var saved=be.saveWithoutMetadata(h.getLevel().registryAccess());
         be.loadWithComponents(saved,h.getLevel().registryAccess());be.validateStructure();
-        h.assertTrue(be.progress()==40 && in(be).getFluidInTank(0).getAmount()==300 && gasProducts(be)==160,"Save and load preserve paid progress and both fluid amounts");
+        h.assertTrue(be.progress()==40 && in(be).getFluidInTank(0).getAmount()==300 && gasProducts(be)==160*net.createplant.thermal.Steam.ratio(),"Save and load preserve paid progress and both fluid amounts");
         var port=in(be);h.setBlock(BASE.offset(1,0,0),Blocks.AIR);
         h.assertTrue(port.fill(new FluidStack(feed,100),EXECUTE)==0,"A cached port stops on dismantling");
         h.setBlock(BASE.offset(1,0,0),CETransport.STIRRED_TANK.get());be.validateStructure();
         h.assertTrue(port.fill(new FluidStack(feed,100),EXECUTE)==0 && in(be).getFluidInTank(0).getAmount()==300,"Old ports remain retired after reforming; buffered feed remains");
-        run(be,60);h.assertTrue(gasProducts(be)==400 && be.displayedItem(be.inputItemSlots()).getCount()==1,"A resumed batch completes exactly once");
+        run(be,60);h.assertTrue(gasProducts(be)==400*net.createplant.thermal.Steam.ratio() && be.displayedItem(be.inputItemSlots()).getCount()==1,"A resumed batch completes exactly once");
         var outlet=out(be);h.setBlock(BASE,Blocks.AIR);h.assertTrue(outlet.drain(1000,EXECUTE).isEmpty(),"Removed machines cannot be drained through stale references");h.succeed();
     }
     @GameTest(template="test_reactor",timeoutTicks=50)

@@ -268,7 +268,7 @@ public class LiddedVesselBlockEntity extends ReactorMachineBlockEntity implement
         var pass=GasPassThrough.of(this);
         return processGas()+(pass==null ? 0 : pass.gas().getAmount());
     }
-    /** The same gas in moles, where a mB of steam is a kilogram of water and not a litre of gas. */
+    /** The same gas in moles. */
     public double gasOutsideStorageMoles() {
         double moles=0;
         for (int i=0;i<PROCESS_TANKS;i++) { var stack=climateFluid(i);if (net.createplant.thermal.FluidState.gas(stack)) moles+=net.createplant.thermal.TankPressure.moles(stack); }

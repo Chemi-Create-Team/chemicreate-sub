@@ -26,7 +26,7 @@ import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
 
 public final class SteamGunItem extends PortableFluidToolItem {
-    public static final int CAPACITY = 2000, STEAM_PER_SHOT = 250;
+    public static final int CAPACITY = Steam.mb(2000), STEAM_PER_SHOT = Steam.mb(250);
     public static final int SHOT_DAMAGE = 32, BAYONET_DAMAGE = 6;
     private static final int SHOT_DELAY = 20, BAYONET_DELAY = 13, DRY_DELAY = 5;
     private static final double SHOT_RANGE = 32;

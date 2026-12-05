@@ -21,7 +21,8 @@ import static net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction
 
 /** One rotor's finite inventories, steam-dependent work, wear and condenser budget. */
 public final class TurbineThermal {
-    public static final int CAPACITY=16000,MAX_FLOW=4096;
+    /** The rotor buffers and the rated flow, 16,000 kg and 4,096 kg per tick of steam, in mB. */
+    public static final int CAPACITY=Steam.mb(16000),MAX_FLOW=Steam.mb(4096);
     public static final double RATED_KELVIN=1073.15,RATED_PASCAL=60e5,MAX_J=12000000,CONDENSER_HEAT_CAPACITY=4000000000d,WEAR_LIMIT=10000000000d;
     private final SteamTurbineBlockEntity owner;
     private final ThermalFluidTank input,exhaust;
@@ -67,7 +68,9 @@ public final class TurbineThermal {
         if(perMb>0)n=Math.min(n,(int)Math.floor(MAX_J/perMb));
         n=Math.min(n,(int)Math.min(Integer.MAX_VALUE,Math.floor((WEAR_LIMIT-wear)/Steam.wearPerMb(steam))));
         if(lowPressure())n=Math.min(n,(int)Math.floor((CONDENSER_HEAT_CAPACITY-pendingCondenserJoules)/Steam.condenserHeatPerMb(steam)));
-        return Math.min(n,exhaust.fill(Steam.outlet(steam,n,lowPressure()),SIMULATE));
+        int ratio=lowPressure() ? Steam.ratio() : 1;
+        n-=n%ratio;
+        return Math.min(n,exhaust.fill(Steam.outlet(steam,n,lowPressure()),SIMULATE)*ratio);
     }
     /** A read-only preview lets loaded generators start before any steam is spent. */
     public double capacityWork(){
@@ -92,7 +95,7 @@ public final class TurbineThermal {
         if(n<=0){status=lowPressure() && CONDENSER_HEAT_CAPACITY-pendingCondenserJoules<condenserHeat ? "condenser" : "output";return 0;}
         var result=Steam.outlet(steam,n,lowPressure());input.drain(n,EXECUTE);exhaust.fill(result,EXECUTE);
         work=n*Steam.workPerMb(steam,lowPressure());totalWork+=work;wear+=n*Steam.wearPerMb(steam);
-        if(lowPressure()){condenserJoules=n*condenserHeat;pendingCondenserJoules+=condenserJoules;totalCondenserJoules+=condenserJoules;totalCondensate+=n;}
+        if(lowPressure()){condenserJoules=n*condenserHeat;pendingCondenserJoules+=condenserJoules;totalCondenserJoules+=condenserJoules;totalCondensate+=result.getAmount();}
         ProductionMonitor.produced(owner, result.getAmount(), 0, work);
         status=work>0 ? "running" : "pass";owner.thermalChanged();return n;
     }

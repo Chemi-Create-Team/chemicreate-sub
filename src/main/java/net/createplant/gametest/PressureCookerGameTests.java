@@ -100,6 +100,7 @@ public class PressureCookerGameTests {
     private static LiddedVesselBlockEntity overheatedCooker(GameTestHelper h) {
         var vessel = cooker(h, false);
         var hot = vessel.getTankInventory().getFluid().copy();
+        FluidState.setPascal(hot, VesselNode.VESSEL_RATING_PA * 1.31);
         FluidState.setKelvin(hot, saturationKelvin(VesselNode.VESSEL_RATING_PA * 1.3));
         vessel.getTankInventory().setFluid(hot);
         h.assertTrue(((GradeFluidTank) vessel.getTankInventory()).pressure() > VesselNode.VESSEL_RATING_PA, "The closed vessel is above its 20 bar rating");

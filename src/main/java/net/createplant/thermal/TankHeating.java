@@ -25,7 +25,7 @@ public final class TankHeating {
     /** What a pass did: nothing, only moved the real temperature, or changed the stack (temperature, phase or amount). */
     public static final int NOTHING=0, KELVIN=1, CHANGED=2;
     private final List<HeatContent> own=new ArrayList<>();
-    /** Steam made by boiling a solution down, waiting for the vessel to take it; and how much room it has for it. */
+    /** Steam made by boiling a solution down, waiting for the vessel to take it, in mB of steam; and how much room it has for it. */
     private int steam, steamRoom=Integer.MAX_VALUE;
     private double steamCarry;
 
@@ -153,14 +153,14 @@ public final class TankHeating {
 
     private boolean boilOff(FluidStack fluid,double joules,boolean water) {
         double wanted=steamCarry+joules/Concentration.JOULES_PER_MB;
-        int limit=Math.min(water ? fluid.getAmount() : Concentration.removable(fluid),steamRoom-steam);
+        int ratio=Steam.ratio(),limit=Math.min(water ? fluid.getAmount() : Concentration.removable(fluid),(steamRoom-steam)/ratio);
         int taken=(int)Math.min(Math.floor(wanted),Math.max(0,limit));
         // What the strength or the room does not allow is lost to the air; what is only a part of a mB waits for the next pass.
         steamCarry=taken<Math.floor(wanted) ? 0 : wanted-taken;
         if(taken<=0)return false;
         if(water)fluid.shrink(taken);
         else Concentration.boilOff(fluid,taken);
-        steam+=taken;
+        steam+=taken*ratio;
         return true;
     }
 

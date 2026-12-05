@@ -1,6 +1,7 @@
 package net.createplant.gametest;
 
 import net.createplant.thermal.FluidForm;
+import net.createplant.thermal.Steam;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.content.fluids.pipes.FluidPipeBlock;
 import com.simibubi.create.content.fluids.pump.PumpBlock;
@@ -34,6 +35,8 @@ import static net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction
 public final class GasifierGameTests {
     private static final BlockPos BASE = new BlockPos(5, 2, 5);
     private static final BlockPos INLET = BASE.north(), TOP = BASE.above(5), OUTLET = TOP.north();
+    /** One batch takes 250 kg of steam and gives 500 mB of water gas with 100 kg of steam riding out; the hot gas holds 26 batches. */
+    private static final int BATCH_STEAM = Steam.mb(250), BATCH_GAS = 500 + Steam.mb(100), GAS_BUFFER = 16000 + 16000 / 600 * Steam.mb(100);
 
     private static GasifierBlockEntity build(GameTestHelper h) {
         for (int y = 0; y < 6; y++) for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++)
@@ -78,10 +81,10 @@ public final class GasifierGameTests {
     static FluidStack makeWaterGas(GameTestHelper h, int batches) {
         var gasifier = build(h);
         h.assertTrue(gasifier.rebuild(), "The 3x3x6 gasifier forms before feeding the synthesis line");
-        charge(h, batches, FluidForm.STEAM.stack(250 * batches));
+        charge(h, batches, FluidForm.STEAM.stack(BATCH_STEAM * batches));
         burner(h, BlazeBurnerBlock.HeatLevel.KINDLED);
-        for (int tick = 0; tick < 4000 && gasifier.fluid(2).getAmount() < 600 * batches; tick++) gasifier.tick();
-        return fluid(h, OUTLET, Direction.UP).drain(600 * batches + 1, EXECUTE);
+        for (int tick = 0; tick < 4000 && gasifier.fluid(2).getAmount() < BATCH_GAS * batches; tick++) gasifier.tick();
+        return fluid(h, OUTLET, Direction.UP).drain(BATCH_GAS * batches + 1, EXECUTE);
     }
 
     @GameTest(template = "test_petrochemical")
@@ -99,8 +102,8 @@ public final class GasifierGameTests {
             && fluid(h, TOP, Direction.UP) == null && fluid(h, BASE.north().east(), Direction.NORTH) == null,
             "Only the base inlets and the outlet have fluid capabilities");
         var gas = fluid(h, OUTLET, Direction.UP);
-        h.assertTrue(gas.getTankCapacity(0) == 16000 && gas.fill(new FluidStack(CEFluids.OXYGEN_GAS.get(), 250), EXECUTE) == 0,
-            "The front of the roof is a 16000 mB output only");
+        h.assertTrue(gas.getTankCapacity(0) == GAS_BUFFER && gas.fill(new FluidStack(CEFluids.OXYGEN_GAS.get(), 250), EXECUTE) == 0,
+            "The front of the roof is an output only, 16000 mB of gas and the steam of 26 batches");
         var input = fluid(h, INLET, Direction.NORTH);
         h.assertTrue(input.fill(new FluidStack(Fluids.WATER, 250), EXECUTE) == 0
             && fluid(h, BASE.west(), Direction.WEST).fill(FluidForm.STEAM.stack(250), EXECUTE) == 250,
@@ -143,13 +146,13 @@ public final class GasifierGameTests {
         var be = build(h);
         h.assertTrue(be.rebuild(), "Gasifier forms");
         var inlet = fluid(h, INLET, Direction.NORTH);
-        var steam = FluidForm.STEAM.stack(9000);
-        h.assertTrue(inlet.getTanks() == 1 && inlet.fill(steam, SIMULATE) == 8000 && inlet.getFluidInTank(0).isEmpty(),
-            "The steam tank holds 8000 mB and simulation leaves it empty");
+        var steam = FluidForm.STEAM.stack(Steam.mb(9000));
+        h.assertTrue(inlet.getTanks() == 1 && inlet.fill(steam, SIMULATE) == Steam.mb(8000) && inlet.getFluidInTank(0).isEmpty(),
+            "The steam tank holds 8000 kg and simulation leaves it empty");
         h.assertTrue(inlet.fill(new FluidStack(CEFluids.OXYGEN_GAS.get(), 250), EXECUTE) == 0
                 && inlet.fill(FluidForm.COMPRESSED_AIR.stack(250), EXECUTE) == 0,
             "The inlet rejects both former oxidizers");
-        charge(h, 2, steam.copyWithAmount(500));
+        charge(h, 2, steam.copyWithAmount(2 * BATCH_STEAM));
         h.assertTrue(inlet.drain(250, SIMULATE).isEmpty() && fluid(h, BASE.west(), Direction.WEST).drain(250, SIMULATE).isEmpty(),
             "A fresh gasifier gives nothing back through its inlets");
         burner(h, BlazeBurnerBlock.HeatLevel.SMOULDERING);
@@ -165,13 +168,13 @@ public final class GasifierGameTests {
         h.assertTrue(be.fluid(2).isEmpty() && h.getBlockState(BASE.above(3).south()).getValue(GasifierBlock.LIT),
             "Thirty-nine hot ticks are insufficient, and the red-hot bed lights the sight glasses");
         ticks(be, 1);
-        var gas = fluid(h, OUTLET, Direction.UP).drain(600, EXECUTE);
+        var gas = fluid(h, OUTLET, Direction.UP).drain(Integer.MAX_VALUE, EXECUTE);
         var phases=net.createplant.thermal.SteamCondensate.separate(gas,293,Integer.MAX_VALUE);
         h.assertTrue(phases.gas().is(CEProcessFluids.WATER_GAS.get()) && phases.gas().getAmount()==500 && phases.water().getAmount()==100
             && FluidHazards.of(gas).kelvin() >= 373 && FluidHazards.of(gas).kelvin() < 773.15
-            && FluidHazards.of(gas).gas() && net.createplant.transport.PipeMaterial.COPPER.carries(gas), "The copper outlet delivers 500 mB of hot water gas with 100 mB of steam");
-        h.assertTrue(be.itemCount(0) == 1 && inlet.getFluidInTank(0).getAmount() == 250
-            && items(h, BASE, Direction.DOWN) == null, "Each batch consumes one coal and 250 mB of steam with no slag");
+            && FluidHazards.of(gas).gas() && net.createplant.transport.PipeMaterial.COPPER.carries(gas), "The copper outlet delivers 500 mB of hot water gas with 100 kg of steam");
+        h.assertTrue(be.itemCount(0) == 1 && inlet.getFluidInTank(0).getAmount() == BATCH_STEAM
+            && items(h, BASE, Direction.DOWN) == null, "Each batch consumes one coal and 250 kg of steam with no slag");
         h.succeed();
     }
 
@@ -179,7 +182,7 @@ public final class GasifierGameTests {
     public static void lossOfExternalHeatPausesBatch(GameTestHelper h) {
         var be = build(h);
         h.assertTrue(be.rebuild(), "Gasifier forms");
-        charge(h, 1, FluidForm.SUPERHEATED_STEAM.stack(250));
+        charge(h, 1, FluidForm.SUPERHEATED_STEAM.stack(BATCH_STEAM));
         burner(h, BlazeBurnerBlock.HeatLevel.KINDLED);
         heatUp(h, be);
         ticks(be, 12);
@@ -188,12 +191,12 @@ public final class GasifierGameTests {
         burner(h, BlazeBurnerBlock.HeatLevel.SMOULDERING);
         ticks(be, 30);
         h.assertTrue(be.status().equals("heat_required") && be.progress() == progress
-            && be.itemCount(0) == 1 && be.fluid(1).getAmount() == 250 && be.fluid(2).isEmpty(),
+            && be.itemCount(0) == 1 && be.fluid(1).getAmount() == BATCH_STEAM && be.fluid(2).isEmpty(),
             "A hot chamber still pauses immediately when its external heat stops");
         burner(h, BlazeBurnerBlock.HeatLevel.KINDLED);
         heatUp(h, be);
         ticks(be, 26);
-        h.assertTrue(be.fluid(2).getAmount() == 600 && be.itemCount(0) == 0 && be.fluid(1).isEmpty(),
+        h.assertTrue(be.fluid(2).getAmount() == BATCH_GAS && be.itemCount(0) == 0 && be.fluid(1).isEmpty(),
             "Restoring heat completes the same batch exactly once");
         h.succeed();
     }
@@ -202,26 +205,26 @@ public final class GasifierGameTests {
     public static void blockedOutputPreservesFeed(GameTestHelper h) {
         var be = build(h);
         h.assertTrue(be.rebuild(), "Gasifier forms");
-        charge(h, 33, FluidForm.HIGH_PRESSURE_STEAM.stack(8000));
+        charge(h, 33, FluidForm.HIGH_PRESSURE_STEAM.stack(Steam.mb(8000)));
         burner(h, BlazeBurnerBlock.HeatLevel.KINDLED);
         for (int tick = 0; tick < 12000 && !be.status().equals("gas_output"); tick++) be.tick();
-        fluid(h, INLET, Direction.NORTH).fill(FluidForm.HIGH_PRESSURE_STEAM.stack(250), EXECUTE);
+        fluid(h, INLET, Direction.NORTH).fill(FluidForm.HIGH_PRESSURE_STEAM.stack(BATCH_STEAM), EXECUTE);
         ticks(be, 40);
-        h.assertTrue(be.status().equals("gas_output") && be.fluid(2).getAmount() == 15600
-            && be.itemCount(0) == 7 && be.fluid(1).getAmount() == 1750, "A full tank pauses with feed intact");
-        fluid(h, OUTLET, Direction.UP).drain(600, EXECUTE);
+        h.assertTrue(be.status().equals("gas_output") && be.fluid(2).getAmount() == 26 * BATCH_GAS
+            && be.itemCount(0) == 7 && be.fluid(1).getAmount() == 7 * BATCH_STEAM, "A full tank pauses with feed intact");
+        fluid(h, OUTLET, Direction.UP).drain(BATCH_GAS, EXECUTE);
         ticks(be, 40);
-        h.assertTrue(be.fluid(2).getAmount() == 15600 && be.itemCount(0) == 6 && be.fluid(1).getAmount() == 1500,
+        h.assertTrue(be.fluid(2).getAmount() == 26 * BATCH_GAS && be.itemCount(0) == 6 && be.fluid(1).getAmount() == 6 * BATCH_STEAM,
             "Freeing one batch of space restarts production");
         h.succeed();
     }
 
 
-    @GameTest(template = "test_fractionation", timeoutTicks = 640)
+    @GameTest(template = "test_fractionation", timeoutTicks = 2400)
     public static void pipedGasSuperheatsABlazeBurner(GameTestHelper h) {
         var gasifier = build(h);
         h.assertTrue(gasifier.rebuild(), "Gasifier forms");
-        charge(h, 2, FluidForm.STEAM.stack(500));
+        charge(h, 2, FluidForm.STEAM.stack(2 * BATCH_STEAM));
         burner(h, BlazeBurnerBlock.HeatLevel.SMOULDERING);
         h.assertTrue(BlazeBurnerBlock.tryInsert(h.getBlockState(BASE.below()), h.getLevel(), h.absolutePos(BASE.below()),
             Items.COAL.getDefaultInstance(), false, false, false).getResult().consumesAction(), "The furnace's own burner lights with coal");
@@ -229,8 +232,9 @@ public final class GasifierGameTests {
         var pump = elbow.east();
         var fed = pump.east(2);
         h.setBlock(fed, AllBlocks.BLAZE_BURNER.getDefaultState().setValue(BlazeBurnerBlock.HEAT_LEVEL, BlazeBurnerBlock.HeatLevel.SMOULDERING));
-        h.setBlock(elbow, AllBlocks.FLUID_PIPE.getDefaultState().setValue(FluidPipeBlock.DOWN, true).setValue(FluidPipeBlock.EAST, true));
-        h.setBlock(pump.east(), AllBlocks.FLUID_PIPE.getDefaultState().setValue(FluidPipeBlock.WEST, true).setValue(FluidPipeBlock.EAST, true));
+        // The gas rides with 100 kg of steam to each 500 mB of fuel, a volume only a stainless main carries to the burner in time.
+        h.setBlock(elbow, CETransport.STAINLESS_PIPE.get().defaultBlockState().setValue(FluidPipeBlock.DOWN, true).setValue(FluidPipeBlock.EAST, true));
+        h.setBlock(pump.east(), CETransport.STAINLESS_PIPE.get().defaultBlockState().setValue(FluidPipeBlock.WEST, true).setValue(FluidPipeBlock.EAST, true));
         h.setBlock(pump, AllBlocks.MECHANICAL_PUMP.getDefaultState().setValue(PumpBlock.FACING, Direction.EAST));
         var cog = pump.south();
         h.setBlock(cog, AllBlocks.COGWHEEL.getDefaultState().setValue(BlockStateProperties.AXIS, Direction.Axis.X));
@@ -238,11 +242,10 @@ public final class GasifierGameTests {
         ((CreativeMotorBlockEntity) h.getBlockEntity(cog.west())).generatedSpeed.setValue(64);
         h.assertTrue(fluid(h, fed, Direction.DOWN) != null && fluid(h, fed, Direction.UP) == null,
             "The burner takes the gas through its sides and its bottom, but not its top");
-        h.runAfterDelay(610, () -> {
-            h.assertTrue(gasifier.fluid(2).isEmpty() && gasifier.itemCount(0) == 0, "Both batches left the furnace");
+        h.succeedWhen(() -> {
+            h.assertTrue(gasifier.fluid(2).isEmpty() && gasifier.itemCount(0) == 0, "Both batches left the furnace: gas=" + gasifier.fluid(2).getAmount() + " " + gasifier.status());
             h.assertTrue(h.getBlockState(fed).getValue(BlazeBurnerBlock.HEAT_LEVEL) == BlazeBurnerBlock.HeatLevel.SEETHING,
-                "1000 mB pumped through Create's copper pipe superheats the burner: " + h.getBlockState(fed).getValue(BlazeBurnerBlock.HEAT_LEVEL));
-            h.succeed();
+                "1000 mB of water gas pumped through a stainless pipe superheats the burner: " + h.getBlockState(fed).getValue(BlazeBurnerBlock.HEAT_LEVEL));
         });
     }
 
@@ -256,7 +259,7 @@ public final class GasifierGameTests {
     public static void preservedControllerAndLegacyRecovery(GameTestHelper h) {
         var be = build(h);
         h.assertTrue(be.rebuild(), "Gasifier forms");
-        charge(h, 1, FluidForm.STEAM.stack(250));
+        charge(h, 1, FluidForm.STEAM.stack(BATCH_STEAM));
         var lookup = h.getLevel().registryAccess();
         var saved = be.saveWithoutMetadata(lookup);
         var data = saved.getCompound("Gasifier");
@@ -289,9 +292,9 @@ public final class GasifierGameTests {
         h.assertTrue(restored.rebuild(), "The reassembled bottom centre restores the controller");
         burner(h, BlazeBurnerBlock.HeatLevel.KINDLED);
         heatUp(h, restored);
-        h.assertTrue(restored.status().equals("gas_output") && restored.itemCount(0) == 1 && restored.fluid(1).getAmount() == 250,
+        h.assertTrue(restored.status().equals("gas_output") && restored.itemCount(0) == 1 && restored.fluid(1).getAmount() == BATCH_STEAM,
             "Old synthesis gas blocks the outlet without changing composition or consuming feed");
-        var oldGas = fluid(h, OUTLET, Direction.UP).drain(16000, EXECUTE);
+        var oldGas = fluid(h, OUTLET, Direction.UP).drain(GAS_BUFFER, EXECUTE);
         h.assertTrue(oldGas.is(CEProcessFluids.SYNTHESIS_GAS.get()) && oldGas.getAmount() == 2000, "Legacy product is recoverable");
         var oldOxidizer = fluid(h, INLET, Direction.NORTH).drain(8000, EXECUTE);
         h.assertTrue(oldOxidizer.is(CEFluids.OXYGEN_GAS.get()) && oldOxidizer.getAmount() == 900
@@ -302,7 +305,7 @@ public final class GasifierGameTests {
             && items(h, BASE.north(), Direction.NORTH).extractItem(2, 64, false).is(CEGasifier.SLAG.get()),
             "Saved coolants and pending slag are recoverable");
         ticks(restored, 40);
-        h.assertTrue(net.createplant.thermal.SteamCondensate.vapour(restored.fluid(2)) && restored.fluid(2).getAmount() == 600,
+        h.assertTrue(net.createplant.thermal.SteamCondensate.vapour(restored.fluid(2)) && restored.fluid(2).getAmount() == BATCH_GAS,
             "The migrated furnace makes the new gas when the old output is cleared");
         h.succeed();
     }

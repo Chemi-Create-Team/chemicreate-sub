@@ -85,9 +85,9 @@ public record ManufacturingRecipe(List<ItemStack> items, List<FluidStack> fluids
                 : name.equals("exchange_chlorine_ammonia") ? new FluidStack(CEChlorAlkali.CHLORINE.get(), 1) : name.equals("condense_high_pressure_steam") ? FluidForm.HIGH_PRESSURE_STEAM.stack(1) : new FluidStack(CEFluids.AMMONIA_GAS.get(), 1);
             if(name.equals("cool_ammonia") || name.equals("condense_high_pressure_steam")) {
                 boolean high=name.equals("condense_high_pressure_steam");
-                source=net.createplant.thermal.FluidState.with(new FluidStack(Fluids.WATER,1000),high ? 573.15 : 435.65,high ? 6e6 : net.createplant.thermal.FluidState.ATMOSPHERIC_PA);
+                source=net.createplant.thermal.FluidState.with(new FluidStack(Fluids.WATER,net.createplant.thermal.Steam.mb(1000)),high ? 573.15 : 435.65,high ? 6e6 : net.createplant.thermal.FluidState.ATMOSPHERIC_PA);
                 var step=net.createplant.thermal.PhaseChange.transfer(source,net.createplant.block.entity.RadiatorBlockEntity.cooling(source,net.createplant.thermal.FluidState.kelvin(source)).kelvin(),net.createplant.thermal.FluidState.pascal(source));
-                return new ManufacturingRecipe(List.of(),List.of(source),List.of(),List.of(step.output(step.batches(1000))),
+                return new ManufacturingRecipe(List.of(),List.of(source),List.of(),List.of(step.output(step.batches(source.getAmount()))),
                     ItemStack.EMPTY,ReactorModule.NONE,HeatCondition.NONE);
             }
             var coolant=name.endsWith("_oxygen") ? FluidForm.LIQUID_OXYGEN.stack(1) : FluidForm.LIQUID_AMMONIA.stack(1);
@@ -111,7 +111,7 @@ public record ManufacturingRecipe(List<ItemStack> items, List<FluidStack> fluids
                 List.of(conversion.result(source, 1), FluidForm.WARM_WATER.stack(50)), ItemStack.EMPTY, ReactorModule.NONE, HeatCondition.NONE);
         }
         if (name.equals("tube_steam")) return new ManufacturingRecipe(List.of(), List.of(new FluidStack(Fluids.WATER, 1000)),
-            List.of(), List.of(FluidForm.HIGH_PRESSURE_STEAM.stack(1000)), ItemStack.EMPTY, ReactorModule.NONE, HeatCondition.HEATED);
+            List.of(), List.of(FluidForm.HIGH_PRESSURE_STEAM.stack(net.createplant.thermal.Steam.mb(1000))), ItemStack.EMPTY, ReactorModule.NONE, HeatCondition.HEATED);
         if (name.equals("haber_bosch")) {
             var display=net.createplant.compat.jei.PlantProcess.ammoniaSynthesis().getFirst();
             return new ManufacturingRecipe(List.of(),display.fluids(),List.of(),display.fluidResults(),

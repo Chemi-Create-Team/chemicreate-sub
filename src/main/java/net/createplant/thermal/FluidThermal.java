@@ -66,7 +66,6 @@ public final class FluidThermal {
             return liquid==null ? nominalProperties(stack.getFluid()) : nominalProperties(liquid);
         }
         var type=stack.getFluid();
-        if(stack.is(net.minecraft.world.level.material.Fluids.WATER)){var liquid=nominalProperties(type);return new Properties(liquid.initialKelvin(),liquid.kilogramsPerLitre(),vapourCp(type));}
         if(net.createplant.mixture.MixtureHelper.isMixture(stack))return mixture(stack);
         if(FluidMaterials.gas(type))return nominalProperties(type);
         // A substance that is a liquid at its own state, boiled here: the same mass spread over its gas volume, as the phase change counts it.

@@ -243,9 +243,10 @@ public class ReactionTowerGameTests {
 
     @GameTest(template="test_empty")
     public static void synthesisRecipesCarryTheirHeatOfReaction(GameTestHelper h){
-        // J per batch = moles of the key gas (mB / 22,414) times the enthalpy of reaction per mole.
-        var expected=java.util.Map.of("synthesize_ammonia",10000/22414d/4*92400,"synthesize_methanol",500/22414d*90600,"oxidize_carbon_monoxide",1000/22414d*283000,
-            "water_gas_shift",250/22414d*41200,"iron_ft_synthesis",250/22414d*165000,"oxidize_sulfur_dioxide",100/22414d*98900);
+        // Heat units per batch (kJ) = moles of the key gas (mB at the gas mole basis) times the enthalpy of reaction per mole (J) over a thousand.
+        double perMb=net.createplant.chemistry.Moles.PER_GAS_MILLIBUCKET/1000;
+        var expected=java.util.Map.of("synthesize_ammonia",10000*perMb/4*92400,"synthesize_methanol",500*perMb*90600,"oxidize_carbon_monoxide",1000*perMb*283000,
+            "water_gas_shift",250*perMb*41200,"iron_ft_synthesis",250*perMb*165000,"oxidize_sulfur_dioxide",100*perMb*98900);
         for(var entry:expected.entrySet()){
             var recipe=net.createplant.chemistry.ProcessRecipe.all().stream().filter(r->r.id().equals(entry.getKey())).findFirst().orElse(null);
             h.assertTrue(recipe!=null && Math.abs(recipe.reactionHeat()-entry.getValue())<=entry.getValue()*.01+1,entry.getKey()+" gives its enthalpy of reaction: "+(recipe==null ? "missing" : recipe.reactionHeat())+" vs "+entry.getValue());

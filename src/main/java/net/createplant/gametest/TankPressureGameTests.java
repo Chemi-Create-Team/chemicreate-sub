@@ -59,11 +59,11 @@ public final class TankPressureGameTests {
     }
 
     @GameTest(template="test_fractionation")
-    public static void steamIsDenseSoATankHoldsLittleOfIt(GameTestHelper h) {
+    public static void steamFillsATankLikeAnyOtherGas(GameTestHelper h) {
         var be=tank(h);var inventory=(GradeFluidTank)be.getTankInventory();
         var steam=FluidState.with(FluidForm.STEAM.stack(1000),473.15,1e5);
         double volume=inventory.volumeCapacity()*ThermodynamicConstants.CUBIC_METRES_PER_MILLIBUCKET;
-        long expected=(long)Math.floor(rating(be)*volume/(ThermodynamicConstants.GAS_CONSTANT*473.15)/(1000/18.015));
+        long expected=(long)Math.floor(rating(be)*volume/(ThermodynamicConstants.GAS_CONSTANT*473.15)/net.createplant.chemistry.Moles.PER_GAS_MILLIBUCKET);
         h.assertTrue(Math.abs(inventory.capacityFor(steam)-expected)<=1,"Steam capacity "+inventory.capacityFor(steam)+" vs "+expected);
         int taken=inventory.fill(steam.copyWithAmount(100000),EXECUTE);
         h.assertTrue(Math.abs(taken-expected)<=1,"The tank takes only that much steam: "+taken);

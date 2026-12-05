@@ -6,6 +6,7 @@ import com.mojang.authlib.GameProfile;
 import java.util.UUID;
 import net.createplant.CreatePlant;
 import net.createplant.armory.item.SteamGunAction;
+import net.createplant.armory.item.SteamGunItem;
 import net.createplant.registry.CETransport;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -49,9 +50,9 @@ public final class SteamGunGameTests {
         h.setBlock(receiver, CETransport.GAS_RECEIVER.get());
         var at = h.absolutePos(receiver);
         var tank = h.getLevel().getCapability(Capabilities.FluidHandler.BLOCK, at, Direction.UP);
-        // Steam is dense (1 mB is 1 kg): a rated receiver holds only what fits its pressure rating, less than the gun's 2000 mB.
-        int stored = tank.fill(FluidForm.STEAM.stack(2500), SIMULATE);
-        h.assertTrue(stored > 0 && stored < 2000, "A receiver holds a limited amount of steam: " + stored);
+        // A rated receiver holds only what fits its pressure rating, less than the gun's 2000 kg of steam.
+        int stored = tank.fill(FluidForm.STEAM.stack(SteamGunItem.CAPACITY), SIMULATE);
+        h.assertTrue(stored > 0 && stored < SteamGunItem.CAPACITY, "A receiver holds a limited amount of steam: " + stored);
         var steam = FluidForm.STEAM.stack(stored);
         h.assertTrue(tank != null && tank.fill(steam, EXECUTE) == stored, "The standard gas receiver stores steam");
         var empty = FluidUtil.getFluidHandler(player.getMainHandItem()).orElseThrow();
@@ -74,17 +75,17 @@ public final class SteamGunGameTests {
         var behind = h.spawn(EntityType.IRON_GOLEM, new BlockPos(2, 2, 10));
         var held = player.getMainHandItem();
         var tank = FluidUtil.getFluidHandler(held).orElseThrow();
-        tank.fill(FluidForm.STEAM.stack(750), EXECUTE);
+        tank.fill(FluidForm.STEAM.stack(3 * SteamGunItem.STEAM_PER_SHOT), EXECUTE);
         var shot = new SteamGunAction(false);
         shot.handle(player);
         shot.handle(player);
         h.assertTrue(!player.isUsingItem() && target.getHealth() == 68 && behind.getHealth() == 100, "A shot from the hip hits the nearest target for 32 damage");
-        h.assertTrue(tank.getFluidInTank(0).getAmount() == 500, "The cooldown blocks a second charge in the same tick");
+        h.assertTrue(tank.getFluidInTank(0).getAmount() == 2 * SteamGunItem.STEAM_PER_SHOT, "The cooldown blocks a second charge in the same tick");
         for (int tick = 0; tick < 20; tick++) player.getCooldowns().tick();
         target.invulnerableTime = 0;
         held.use(h.getLevel(), player, InteractionHand.MAIN_HAND);
         shot.handle(player);
-        h.assertTrue(player.isUsingItem() && target.getHealth() == 36 && behind.getHealth() == 100 && tank.getFluidInTank(0).getAmount() == 250,
+        h.assertTrue(player.isUsingItem() && target.getHealth() == 36 && behind.getHealth() == 100 && tank.getFluidInTank(0).getAmount() == SteamGunItem.STEAM_PER_SHOT,
             "Aimed fire has the same damage and consumes one charge");
         for (int tick = 0; tick < 20; tick++) player.getCooldowns().tick();
         h.setBlock(new BlockPos(2, 3, 4), Blocks.STONE);

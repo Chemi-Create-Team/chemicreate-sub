@@ -32,7 +32,7 @@ public final class SteamGunPonderScenes {
         scene.world().showSection(util.select().fromTo(0, 1, 0, 6, 3, 6), Direction.DOWN);
         var gun = CEArmory.STEAM_GUN.toStack();
         scene.world().modifyBlockEntity(RECEIVER, PulsationTubeBlockEntity.class,
-            receiver -> receiver.getTankInventory().setFluid(FluidForm.STEAM.stack(6000)));
+            receiver -> receiver.getTankInventory().setFluid(FluidForm.STEAM.stack(net.createplant.thermal.Steam.mb(6000))));
         scene.overlay().showControls(util.vector().topOf(RECEIVER), Pointing.DOWN, 95).whileSneaking().rightClick().withItem(gun.copy());
         PonderText.caption(scene, util.vector().topOf(RECEIVER), KEY + "refill", 100);
         new PortableToolFluidHandler(gun).fill(FluidForm.STEAM.stack(SteamGunItem.CAPACITY), FluidAction.EXECUTE);

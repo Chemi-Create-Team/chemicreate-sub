@@ -39,7 +39,7 @@ public final class ThermalStreams {
         if(FluidForm.HOT_REACTOR_COOLANT.matches(stack))return new Conversion(1,FluidForm.WARM_WATER,1);
         if(FluidForm.PRESSURISED_WATER.matches(stack))return new Conversion(1,FluidForm.WARM_WATER,1);
         for(var coolant:Aliases.LIQUID_COOLANTS)if(coolant.warmed().matches(stack))return new Conversion(1,coolant.cooled(),1);
-        if(Steam.is(stack))return new Conversion(1,net.minecraft.world.level.material.Fluids.WATER,1);
+        if(Steam.is(stack))return new Conversion(Steam.ratio(),net.minecraft.world.level.material.Fluids.WATER,1);
         var pair=FluidState.gas(stack) ? PhaseChange.ofVapour(stack) : null;
         return pair==null || cryogenic(stack) ? null : new Conversion(pair.ratio(),pair.liquid(),1);
     }

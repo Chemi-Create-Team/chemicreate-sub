@@ -15,7 +15,7 @@
     },
     {
       "id": "minecraft:water",
-      "amount": 400,
+      "amount": 534000,
       "components": {
         "create_refinery_n_reactors:temperature_k": 573.15,
         "create_refinery_n_reactors:pressure_pa": 101325

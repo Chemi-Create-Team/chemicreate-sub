@@ -7,10 +7,10 @@
     "type": "create_refinery_n_reactors:fluid_state",
     "fluid": "minecraft:water",
     "phase": "gas",
-    "amount": 250
+    "amount": 333750
   },
   "duration": 40,
-  "steam_carryover": 100,
+  "steam_carryover": 133500,
   "gas_result": {
     "fluid": "create_refinery_n_reactors:water_gas",
     "amount": 500

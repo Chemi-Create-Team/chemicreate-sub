@@ -30,7 +30,7 @@ public class TwoPhaseGameTests {
     public static net.neoforged.neoforge.fluids.FluidStack wetStream(int amount,double quality){
         var base=net.createplant.thermal.FluidForm.HIGH_PRESSURE_STEAM.stack(1);
         double pressure=net.createplant.thermal.FluidState.pascal(base);
-        var liquid=net.createplant.thermal.FluidState.with(base,net.createplant.thermal.FluidState.kelvinInPhase(base,net.createplant.thermal.FluidState.boilingKelvin(base,pressure),pressure,false),pressure).copyWithAmount(amount);
+        var liquid=net.createplant.thermal.FluidState.with(base,net.createplant.thermal.FluidState.kelvinInPhase(base,net.createplant.thermal.FluidState.boilingKelvin(base,pressure)-.01,pressure,false),pressure).copyWithAmount(amount);
         return net.createplant.thermal.TwoPhase.mark(liquid,quality);
     }
     @GameTest(template="test_reactor")
@@ -40,8 +40,8 @@ public class TwoPhaseGameTests {
         var out=tank.drain(400,EXECUTE);
         h.assertTrue(out.getAmount()==400 && TwoPhase.is(out) && TwoPhase.share(out)==.5,"A half-boiled content leaves with half its share as gas: "+out);
         var split=TwoPhase.split(out,400);
-        h.assertTrue(split.gas().getAmount()+split.liquid().getAmount()==400 && FluidState.gas(split.gas()) && !FluidState.gas(split.liquid())
-            && split.gas().getAmount()==200,"The separator gets 200 mB of gas and 200 mB of liquid, none made or lost: "+split);
+        h.assertTrue(split.liquid().getAmount()+split.gas().getAmount()/net.createplant.thermal.Steam.ratio()==400 && FluidState.gas(split.gas()) && !FluidState.gas(split.liquid())
+            && split.gas().getAmount()==200*net.createplant.thermal.Steam.ratio(),"The separator gets 200 mB of liquid and the steam of the other 200 mB, none made or lost: "+split);
         h.succeed();
     }
 
@@ -86,11 +86,12 @@ public class TwoPhaseGameTests {
         var steam=FluidState.with(water(1000),hot,pascal);
         var coldWater=FluidState.with(water(1000),cold,pascal);
         double boil=FluidState.boilingKelvin(steam,pascal);
-        double expectedQuality=1-(HeatContent.capacity(coldWater)*(boil-cold)-HeatContent.capacity(steam)*(hot-boil))/HeatContent.latent(steam);
         var exchange=ThermalEquipment.exchange(steam,hot,coldWater,cold,false);
-        h.assertTrue(expectedQuality>0 && expectedQuality<1 && Math.abs(exchange.first().quality()-expectedQuality)<1e-6
-            && exchange.second().quality()==0 && Math.abs(exchange.second().kelvin()-boil)<1e-4,
-            "The steam partially condenses and the coolant stays liquid when their temperatures first match: "+exchange);
+        // The streams meet as equal volumes, and a litre of steam is under a gram of water: it condenses at once and both leave at one temperature below the boiling point.
+        h.assertTrue(exchange.first().quality()==0 && !exchange.first().gas() && exchange.second().quality()==0
+            && Math.abs(exchange.first().kelvin()-exchange.second().kelvin())<1e-4 && exchange.first().kelvin()>cold && exchange.first().kelvin()<boil
+            && Math.abs(exchange.first().joules()+exchange.second().joules())<1e-6,
+            "The steam condenses and both streams stop exchanging at one temperature, the heat one gives the other takes: "+exchange);
         h.succeed();
     }
 
@@ -108,9 +109,9 @@ public class TwoPhaseGameTests {
         var gas=level.getCapability(Capabilities.FluidHandler.BLOCK,at.above(),Direction.UP);
         h.assertTrue(liquid!=null && gas!=null,"The separator exposes a bottom and top outlet");
         var drainedLiquid=liquid.drain(2000,EXECUTE);
-        var drainedGas=gas.drain(2000,EXECUTE);
+        var drainedGas=gas.drain(Integer.MAX_VALUE,EXECUTE);
         h.assertTrue(drainedLiquid.getAmount()==900 && FluidState.liquidWater(drainedLiquid)
-            && drainedGas.getAmount()==300 && FluidState.gas(drainedGas)
+            && drainedGas.getAmount()==300*net.createplant.thermal.Steam.ratio() && FluidState.gas(drainedGas)
             && !TwoPhase.is(drainedGas) && !TwoPhase.is(drainedLiquid),"Both single phases leave their own outlet");
         h.succeed();
     }

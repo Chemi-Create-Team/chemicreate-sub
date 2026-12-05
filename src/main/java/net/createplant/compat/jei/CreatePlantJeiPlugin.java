@@ -200,8 +200,8 @@ public class CreatePlantJeiPlugin implements IModPlugin {
         registration.addRecipes(type("helium_refrigeration"),liquefaction);
         registration.addRecipes(type("cell_electrolysis"), List.of(PlantProcess.fluids(List.of(f(CEIsotopeGases.HEAVY_WATER.get(), ElectrolysisProcess.WATER_PER_PLATE * ticks)),
             List.of(f(CEIsotopeGases.DEUTERIUM_GAS.get(), 2 * ticks), f(CEFluids.OXYGEN_GAS.get(), ticks)), note("electrolysis", ticks, energy))));
-        var ordinarySteam = net.createplant.thermal.Steam.stack(373.15,net.createplant.thermal.FluidState.ATMOSPHERIC_PA,1000);
-        var highPressureSteam = net.createplant.thermal.Steam.stack(548.7,60e5,1000);
+        var ordinarySteam = net.createplant.thermal.Steam.stack(373.15,net.createplant.thermal.FluidState.ATMOSPHERIC_PA,net.createplant.thermal.Steam.mb(1000));
+        var highPressureSteam = net.createplant.thermal.Steam.stack(548.7,60e5,net.createplant.thermal.Steam.mb(1000));
         var water = List.of(f(Fluids.WATER,1000));
         var burner = AllBlocks.BLAZE_BURNER.asStack();
         var generation = List.of(
@@ -226,8 +226,8 @@ public class CreatePlantJeiPlugin implements IModPlugin {
             if(batches>0)heating.add(PlantProcess.fluids(List.of(sample.copyWithAmount(batches*transfer.consumed())),
                 List.of(transfer.output(batches)),Component.translatable("fluid_state.create_refinery_n_reactors.jei.heating")));
         }
-        for(var hot:List.of(f(FluidForm.WARM_WATER,1000),f(FluidForm.STEAM,1000),
-            f(FluidForm.HIGH_PRESSURE_STEAM,1000),f(FluidForm.HOT_NITRIC_OXIDE_MIXTURE,1000),
+        for(var hot:List.of(f(FluidForm.WARM_WATER,1000),f(FluidForm.STEAM,net.createplant.thermal.Steam.mb(1000)),
+            f(FluidForm.HIGH_PRESSURE_STEAM,net.createplant.thermal.Steam.mb(1000)),f(FluidForm.HOT_NITRIC_OXIDE_MIXTURE,1000),
             f(FluidForm.WARM_SLIME_COOLANT,1000))) {
             double kelvin=net.createplant.thermal.FluidState.kelvin(hot), pascal=net.createplant.thermal.FluidState.pascal(hot);
             var pass=net.createplant.block.entity.RadiatorBlockEntity.cooling(hot,kelvin);
@@ -244,8 +244,8 @@ public class CreatePlantJeiPlugin implements IModPlugin {
                 var exchange=net.createplant.thermal.ThermalEquipment.exchange(hot,kelvin,cold,260.65,counterflow);
                 var a=net.createplant.thermal.PhaseChange.transfer(hot,exchange.first().kelvin(),pascal);
                 var b=net.createplant.thermal.PhaseChange.transfer(cold,exchange.second().kelvin(),8e5);
-                if(1000%a.consumed()!=0 || 1000%b.consumed()!=0)continue;
-                exchanges.add(PlantProcess.fluids(List.of(hot,cold),List.of(a.output(a.batches(1000)),b.output(b.batches(1000))),
+                if(hot.getAmount()%a.consumed()!=0 || 1000%b.consumed()!=0)continue;
+                exchanges.add(PlantProcess.fluids(List.of(hot,cold),List.of(a.output(a.batches(hot.getAmount())),b.output(b.batches(1000))),
                     Component.translatable("fluid_state.create_refinery_n_reactors.jei.exchange")));
             }
         }

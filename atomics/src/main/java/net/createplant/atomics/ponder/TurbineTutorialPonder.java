@@ -28,7 +28,7 @@ public final class TurbineTutorialPonder implements PlantPonderScenes.Extension 
     @Override public void step(CreateSceneBuilder scene, SceneBuildingUtil util, PlantTutorialCatalog.Tutorial tutorial, PlantTutorialCatalog.Step step, BlockPos target, Selection factory) {
         if (!step.key().equals("step_2")) return;
         scene.world().modifyBlockEntity(new BlockPos(17, 5, 10), SteamTurbineBlockEntity.class, rotor -> {
-            rotor.thermodynamics().input().fill(net.createplant.thermal.FluidThermal.at(FluidForm.STEAM.stack(1000), 750), IFluidHandler.FluidAction.EXECUTE);
+            rotor.thermodynamics().input().fill(net.createplant.thermal.FluidThermal.at(FluidForm.STEAM.stack(net.createplant.thermal.Steam.mb(1000)), 750), IFluidHandler.FluidAction.EXECUTE);
             rotor.thermodynamics().step(true, 64);
         });
         scene.world().setKineticSpeed(util.select().fromTo(2, 5, 10, 19, 5, 10), 256);

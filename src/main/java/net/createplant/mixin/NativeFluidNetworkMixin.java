@@ -21,6 +21,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public class NativeFluidNetworkMixin {
     @Shadow Level world;
     @Shadow BlockFace start;
+    @Shadow FluidStack fluid;
     @Shadow List<Pair<BlockFace,FlowSource>> targets;
     @Unique private final Map<BlockPos,Integer> createPlant$reserved=new HashMap<>();
     @Unique private final Map<Object,Integer> createPlant$promised=new IdentityHashMap<>();
@@ -33,6 +34,11 @@ public class NativeFluidNetworkMixin {
             for(var side:net.minecraft.core.Direction.values())multiplier=Math.max(multiplier,createPlant$bores(at.relative(side)));
         }
         original.call(network,speed*multiplier);
+    }
+    /** 配管は気体を実体積で運ぶ: tick ごとに今運んでいる気体の圧力・温度で標準 mB に換算する(液体は 1)。 */
+    @WrapOperation(method="tick",at=@At(value="FIELD",target="Lcom/simibubi/create/content/fluids/FluidNetwork;transferSpeed:I",opcode=org.objectweb.asm.Opcodes.GETFIELD))
+    private int createPlant$gasVolume(FluidNetwork network,Operation<Integer> original){
+        return net.createplant.transport.GasTransport.scale(original.call(network),fluid);
     }
     @Unique private int createPlant$bores(BlockPos at){if(!world.hasChunkAt(at))return 1;var state=world.getBlockState(at);return net.createplant.transport.PipeMaterial.pipe(state)==net.createplant.transport.PipeMaterial.STAINLESS ? net.createplant.transport.PipeMaterial.MAIN_FLOW : 1;}
     @Inject(method="reset",at=@At("HEAD"))

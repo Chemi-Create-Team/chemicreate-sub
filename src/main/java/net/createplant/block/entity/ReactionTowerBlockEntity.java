@@ -53,8 +53,8 @@ public class ReactionTowerBlockEntity extends PlantFluidTankBlockEntity implemen
     public static final int VOLUME_PER_LAYER = 2000;
     /** Gauge scales: a full feed buffer reads 25 MPa; beds stand at the heat source's temperature and rise by the reaction heat, at most 600 degrees. */
     public static final float FULL_PRESSURE = 25, MAX_PRESSURE = 30, AMBIENT = 20, BED_RISE = 150, MAX_TEMPERATURE = 600;
-    /** The heat per mB of feed (J) at which the beds rise by {@link #BED_RISE}: ammonia synthesis, 10,305 J for a 10,000 mB batch. */
-    private static final double REFERENCE_JOULES_PER_MB = 1.0305;
+    /** The heat per mB of feed (J) at which the beds rise by {@link #BED_RISE}: ammonia synthesis, about 9,600 heat units for a 10,000 mB batch. */
+    private static final double REFERENCE_JOULES_PER_MB = net.createplant.chemistry.Moles.PER_GAS_MILLIBUCKET * 92400 / 4 / 1000;
     /** Rate constant of a fresh third of the tower: most of a fresh tower's conversion, and so its heat, comes in the first beds the gas meets. */
     private static final float FRESH_THIRD_RATE = 1.6f;
     private static List<ProcessRecipe> recipes;

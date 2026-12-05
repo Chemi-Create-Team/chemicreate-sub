@@ -98,7 +98,7 @@ public class PulsationTubeGameTests {
         for(int x=0;x<3;x++){var part=(PulsationTubeBlockEntity)h.getBlockEntity(AT.east(x));var owner=part.getControllerBE();if(counted.add(owner.getBlockPos()))total+=owner.getTankInventory().getFluidAmount();}
         h.assertTrue(total==36000,"Splitting for rotation preserves all compressed gas");h.succeed();
     }
-    @GameTest(template="test_fractionation",timeoutTicks=250)
+    @GameTest(template="test_fractionation",timeoutTicks=3000)
     public static void twoNativePumpsMoveFiniteGasThroughTheTubeWithoutLoss(GameTestHelper h){
         var source=new BlockPos(1,2,5);var tube=new BlockPos(4,2,5);var target=new BlockPos(9,2,5);row(h,tube,Direction.Axis.X);
         h.setBlock(source,CETransport.GAS_RECEIVER.get().defaultBlockState().setValue(PulsationTubeBlock.AXIS,Direction.Axis.X));h.setBlock(target,CETransport.GAS_RECEIVER.get().defaultBlockState().setValue(PulsationTubeBlock.AXIS,Direction.Axis.X));

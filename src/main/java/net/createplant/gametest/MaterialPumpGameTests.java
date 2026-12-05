@@ -102,7 +102,7 @@ public final class MaterialPumpGameTests {
         h.setBlock(pump.south(), AllBlocks.COGWHEEL.getDefaultState().setValue(BlockStateProperties.AXIS, Direction.Axis.X));
         h.setBlock(pump.south().west(), AllBlocks.CREATIVE_MOTOR.getDefaultState().setValue(BlockStateProperties.FACING, Direction.EAST));
         var motor = (CreativeMotorBlockEntity) h.getBlockEntity(pump.south().west());
-        motor.generatedSpeed.setValue(64);
+        motor.generatedSpeed.setValue(4);
         if (copperPipe) h.setBlock(pump.east(), AllBlocks.FLUID_PIPE.getDefaultState().setValue(FluidPipeBlock.EAST, true).setValue(FluidPipeBlock.WEST, true));
         var worldOutlet = h.absolutePos(outlet);
         h.runAfterDelay(25, () -> {

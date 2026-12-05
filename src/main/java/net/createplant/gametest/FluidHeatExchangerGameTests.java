@@ -95,15 +95,18 @@ public class FluidHeatExchangerGameTests {
     public static void steamUnderPressureCondensesAtItsOwnBoilingPointAndKeepsBothPressures(GameTestHelper h) {
         var water=Fluids.WATER;
         double bar60=60e5, bar5=5e5;
-        var steam=stack(water,600,bar60);
+        // The streams move equal volumes, and a batch of steam weighs a gram against the litres of cold water it meets.
+        int ratio=net.createplant.thermal.Steam.ratio();
+        var steam=FluidState.with(new FluidStack(water,ratio),600,bar60);
         var be=run(h,0,2);
         double boiling=FluidState.boilingKelvin(steam,bar60);
-        double[] out;
-        out=step(be,steam,stack(water,COLD,bar5));
+        ThermalControlGameTests.tube(be,0).fill(steam,EXECUTE);
+        ThermalControlGameTests.shell(be,1).fill(FluidState.with(new FluidStack(water,ratio),COLD,bar5),EXECUTE);
+        for (int tick=0;tick<200 && ThermalControlGameTests.tube(be,1).getFluidInTank(0).isEmpty();tick++) be.thermal().tick();
         var condensate=ThermalControlGameTests.tube(be,1).getFluidInTank(0);
         h.assertTrue(boiling>535 && boiling<555,"Water boils near 542 K at 60 bar: "+boiling);
-        h.assertTrue(condensate.is(Fluids.WATER) && condensate.getAmount()==1000,"The steam leaves wet at saturation: one litre of cold water cannot take all its latent heat");
-        h.assertTrue(Math.abs(FluidState.kelvin(condensate)-boiling)<.05,"It condenses at its saturation temperature, not 373 K: "+FluidState.kelvin(condensate));
+        h.assertTrue(condensate.is(Fluids.WATER) && condensate.getAmount()==1 && FluidState.liquidWater(condensate),"The steam leaves as water, a mB of it for a ratio of mB of steam");
+        h.assertTrue(FluidState.kelvin(condensate)<=boiling+.05,"It condenses at or under its saturation temperature at 60 bar: "+FluidState.kelvin(condensate));
         h.assertTrue(Math.abs(FluidState.pascal(condensate)-bar60)<bar60*.01,"The condensate keeps 60 bar: "+FluidState.pascal(condensate));
         var coldOut=ThermalControlGameTests.shell(be,0).getFluidInTank(0);
         h.assertTrue(!coldOut.isEmpty() && Math.abs(FluidState.pascal(coldOut)-bar5)<bar5*.01,"The cold side keeps its own 5 bar: "+(coldOut.isEmpty() ? 0 : FluidState.pascal(coldOut)));

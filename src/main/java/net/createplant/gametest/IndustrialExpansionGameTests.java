@@ -74,7 +74,7 @@ public final class IndustrialExpansionGameTests {
         port(h, BASE, Direction.NORTH).fill(feed, FluidAction.EXECUTE);double initial = FluidThermal.energy(root.getTankInventory().getFluid());
         boiler.generateSteam();
         int water = root.getTankInventory().getFluidAmount(), steam = boiler.steam().getFluidAmount();
-        h.assertTrue(steam > 0 && water + steam == 1000, "Tube steam keeps water-equivalent mass: " + water + "+" + steam);
+        h.assertTrue(steam > 0 && steam % Steam.ratio() == 0 && water + steam / Steam.ratio() == 1000, "Tube steam keeps water-equivalent mass: " + water + "+" + steam);
         h.assertTrue(highPressure(boiler.steam().getFluid()), "Superheated burners retain the boiler’s high-pressure steam");
         double credit=boiler.saveWithoutMetadata(h.getLevel().registryAccess()).getDouble("TubeHeat");
         double joules=Steam.joulesPerMb(Steam.saturated(60e5, 1));

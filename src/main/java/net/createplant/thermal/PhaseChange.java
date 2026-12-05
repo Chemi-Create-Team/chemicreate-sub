@@ -25,7 +25,6 @@ public final class PhaseChange {
 
     public static int ratio(FluidStack stack) {
         for (var pair : PAIRS) if (stack.getFluid() == pair.vapour().get()) return pair.ratio();
-        if (stack.is(net.minecraft.world.level.material.Fluids.WATER)) return 1;
         var type = stack.getFluid();
         var nominal = FluidThermal.nominalProperties(type);
         double referenceGas = FluidMaterials.gasDensity(type);

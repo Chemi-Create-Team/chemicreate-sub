@@ -473,14 +473,21 @@ public class FusionGameTests {
             for(int rotor=0;rotor<3;rotor++){
                 var high=((SteamTurbineBlockEntity)level.getBlockEntity(helper.absolutePos(new BlockPos(13+rotor,4,10)))).thermodynamics();
                 var low=((SteamTurbineBlockEntity)level.getBlockEntity(helper.absolutePos(new BlockPos(5+rotor,4,10)))).thermodynamics();
-                var steam=gas.drain(20000,FluidAction.SIMULATE);n=high.input().fill(steam,FluidAction.SIMULATE);high.input().fill(gas.drain(n,FluidAction.EXECUTE),FluidAction.EXECUTE);
+                var steam=gas.drain(net.createplant.thermal.Steam.mb(20000),FluidAction.SIMULATE);n=high.input().fill(steam,FluidAction.SIMULATE);high.input().fill(gas.drain(n,FluidAction.EXECUTE),FluidAction.EXECUTE);
                 high.step(true,TurbineThermal.MAX_FLOW);var exhaust=high.exhaust().drain(TurbineThermal.MAX_FLOW,FluidAction.SIMULATE);n=low.input().fill(exhaust,FluidAction.SIMULATE);low.input().fill(high.exhaust().drain(n,FluidAction.EXECUTE),FluidAction.EXECUTE);
                 low.step(true,TurbineThermal.MAX_FLOW);work+=high.work()+low.work();rejected+=low.removeCondenserHeat(Double.MAX_VALUE);condensate+=low.exhaust().drain(Integer.MAX_VALUE,FluidAction.EXECUTE).getAmount();
             }
         }
         long stock=controller.coolantIn().getAmount()+controller.coolantOut().getAmount()+separator.feed().getAmount()+separator.liquid().getAmount()+separator.recycle().getAmount();
-        for(int x:new int[]{5,6,7,8,9,13,14,15}){var rotor=(SteamTurbineBlockEntity)level.getBlockEntity(helper.absolutePos(new BlockPos(x,4,10)));stock+=rotor.thermodynamics().input().getFluidAmount()+rotor.thermodynamics().exhaust().getFluidAmount();}
-        helper.assertTrue(supplied==returned+condensate+stock,"All finite coolant, separated water, steam and condensate balance: "+supplied+" / "+(returned+condensate+stock));
+        // Steam is counted in its own mB and stands for its condensate: whole batches of the ratio.
+        long steam=separator.steam().getAmount();
+        if(net.createplant.thermal.Steam.is(separator.recycle())){steam+=separator.recycle().getAmount();stock-=separator.recycle().getAmount();}
+        for(int x:new int[]{5,6,7,8,9,13,14,15}){
+            var rotor=(SteamTurbineBlockEntity)level.getBlockEntity(helper.absolutePos(new BlockPos(x,4,10)));
+            for(var tank:java.util.List.of(rotor.thermodynamics().input(),rotor.thermodynamics().exhaust())){if(net.createplant.thermal.Steam.is(tank.getFluid()))steam+=tank.getFluidAmount();else stock+=tank.getFluidAmount();}
+        }
+        int ratio=net.createplant.thermal.Steam.ratio();
+        helper.assertTrue(steam%ratio==0 && supplied==returned+condensate+stock+steam/ratio,"All finite coolant, separated water, steam and condensate balance: "+supplied+" / "+(returned+condensate+stock+steam/(double)ratio));
         helper.assertTrue(controller.fusionWatts()==400000000 && !controller.emergency() && hot>0 && condensate>0 && work>0 && rejected>0,"The 80 percent furnace supplies both stages without a pressure stall");
         console.emergency(player,false);helper.assertTrue(controller.emergency(),"Physical desk emergency command reaches the operating reactor");
         LOGGER.info("THERMAL C fusion boundary: supplied={}, hot={}, returned={}, condensate={}, shaftJ={}, rejectedJ={}, blanketK={}",supplied,hot,returned,condensate,work,rejected,controller.blanketKelvin());helper.succeed();

@@ -37,6 +37,8 @@ import static net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction
 public final class HorizontalTankBoilerSizeGameTests {
     public static final BlockPos BASE = new BlockPos(6, 3, 6);
     private static final int LENGTH = 5, FEED = 7000;
+
+    private static long feedMass() { return (long) FEED * Steam.ratio(); }
     private HorizontalTankBoilerSizeGameTests() { }
 
     private static BlockPos cell(Direction.Axis axis, int along, int up, int across) {
@@ -68,14 +70,15 @@ public final class HorizontalTankBoilerSizeGameTests {
             description + ": " + actual + " / " + expected);
     }
 
-    private static int storedMass(GameTestHelper h, Direction.Axis axis, int width) {
-        int stored = 0;var owners = new HashSet<BlockPos>();
+    /** The mass of all steam and water, counted in mB of steam: a mB of water is {@link Steam#ratio()} of them. */
+    private static long storedMass(GameTestHelper h, Direction.Axis axis, int width) {
+        long stored = 0;var owners = new HashSet<BlockPos>();
         for (int along = 0; along < LENGTH; along++) for (int up = 0; up < width; up++) for (int across = 0; across < width; across++) {
             var be = h.getLevel().getBlockEntity(h.absolutePos(cell(axis, along, up, across)));
             if (!(be instanceof HorizontalTankBlockEntity section)) continue;
             stored += section.steam().getFluidAmount();
             var owner = section.getControllerBE();
-            if (owner != null && owners.add(owner.getBlockPos())) stored += owner.getTankInventory().getFluidAmount();
+            if (owner != null && owners.add(owner.getBlockPos())) stored += (long) owner.getTankInventory().getFluidAmount() * Steam.ratio();
         }
         return stored;
     }
@@ -117,7 +120,7 @@ public final class HorizontalTankBoilerSizeGameTests {
             && output.drain(1, SIMULATE).isEmpty() && inlet.drain(1, SIMULATE).isEmpty(),
             "After ignition, cached steam outlets and the feed face cannot export water before the first steam tick");
         part(h, cell(axis, LENGTH - 1, 1, 0)).generateSteam();
-        h.assertTrue(root.getTankInventory().getFluidAmount() == FEED && storedMass(h, axis, width) == FEED,
+        h.assertTrue(root.getTankInventory().getFluidAmount() == FEED && storedMass(h, axis, width) == feedMass(),
             "An upper wall cell does not duplicate the heated lower row's production");
 
         double work = 0, steamEnergy = 0, credit = 0;
@@ -129,7 +132,7 @@ public final class HorizontalTankBoilerSizeGameTests {
             steamMass += terminal.steam().getFluidAmount();steamEnergy += terminal.steam().getFluidAmount()*joules;work += terminal.heatWatts()/20;
             credit += terminal.saveWithoutMetadata(level.registryAccess()).getDouble("TubeHeat");
         }
-        h.assertTrue(root.getTankInventory().getFluidAmount() + steamMass == FEED && storedMass(h, axis, width) == FEED,
+        h.assertTrue((long) root.getTankInventory().getFluidAmount() * Steam.ratio() + steamMass == feedMass() && storedMass(h, axis, width) == feedMass(),
             "All parallel tube rows share finite water without duplicating or losing mass");
         near(h, work, width * LENGTH * 2 * net.createplant.thermal.TankHeating.LIT_WATTS / 20,
             "The first production step uses the calibrated heat supplied by its individual burners");
@@ -144,7 +147,7 @@ public final class HorizontalTankBoilerSizeGameTests {
             "A remote roof inlet and the opposite end look up the same lower row's buffer");
         int exported = output.drain(preview, EXECUTE).getAmount();
         h.assertTrue(exported == held && output.drain(held, EXECUTE).isEmpty() && roof.drain(1, EXECUTE).isEmpty()
-            && oppositeEnd.drain(1, EXECUTE).isEmpty() && storedMass(h, axis, width) + exported == FEED,
+            && oppositeEnd.drain(1, EXECUTE).isEmpty() && storedMass(h, axis, width) + exported == feedMass(),
             "Draining one outlet empties the same row at all three ports and never falls through to water");
         var drain = port(h, end, Direction.DOWN);int remaining = root.getTankInventory().getFluidAmount();
         var drainPreview = drain.drain(1, SIMULATE);
@@ -156,7 +159,7 @@ public final class HorizontalTankBoilerSizeGameTests {
             var section = part(h, cell(axis, along, up, across));var saved = section.saveWithoutMetadata(level.registryAccess());
             section.loadWithComponents(saved, level.registryAccess());
         }
-        h.assertTrue(root.getWidth() == width && root.getHeight() == LENGTH && storedMass(h, axis, width) + exported == FEED,
+        h.assertTrue(root.getWidth() == width && root.getHeight() == LENGTH && storedMass(h, axis, width) + exported == feedMass(),
             "Reload retains all cell owners, dimensions, shared water and separate tube steam");
         double savedEnergy = 0;
         for (int across = 0; across < width; across++) savedEnergy += part(h, cell(axis, LENGTH - 1, 0, across)).steam().getFluidAmount()*joules;
@@ -171,17 +174,17 @@ public final class HorizontalTankBoilerSizeGameTests {
         h.assertTrue(hot.status().equals("heat") && root.getTankInventory().getFluidAmount() == remaining && hot.steam().isEmpty(),
             "Removing the end superheater burner stops this row before consuming any feed");
         firedBurner(h, end.below());hot.generateSteam();
-        h.assertTrue(hot.steam().getFluidAmount() > 0 && storedMass(h, axis, width) + exported == FEED + extra,
+        h.assertTrue(hot.steam().getFluidAmount() > 0 && storedMass(h, axis, width) + exported == feedMass() + extra,
             "Refuelling resumes the same formed row without duplicating the finite feed or retained charge");
 
         for (int up = 0; up < width; up++) for (int across = 0; across < width; across++) h.setBlock(cell(axis, 2, up, across), Blocks.AIR);
-        int splitMass = storedMass(h, axis, width);
+        long splitMass = storedMass(h, axis, width);
         for (int across = 0; across < width; across++) {
             var terminal = part(h, cell(axis, LENGTH - 1, 0, across));int retained = terminal.steam().getFluidAmount();terminal.generateSteam();
             h.assertTrue(terminal.steam().getFluidAmount() >= retained,
                 "Removing a complete middle section splits the tank; each remainder keeps its steam");
         }
-        h.assertTrue(storedMass(h, axis, width) == splitMass && splitMass + exported == FEED + extra,
+        h.assertTrue(storedMass(h, axis, width) == splitMass && splitMass + exported == feedMass() + extra,
             "Splitting and stopping preserve the surviving water and steam inventories");h.succeed();
     }
 

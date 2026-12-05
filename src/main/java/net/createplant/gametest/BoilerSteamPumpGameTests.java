@@ -79,7 +79,8 @@ public final class BoilerSteamPumpGameTests {
             h.assertTrue(net.createplant.thermal.Steam.is(stored.getFluid()) && stored.getFluidAmount() > 0,
                 "The roof pump sends the boiler's steam along a pipe lying on the boiler: received=" + stored.getFluidAmount() + " boiler=" + outlet.status());
             h.assertTrue(root.boiler.attachedEngines == 0 && !outlet.status().equals("engines"), "A pipe on the boiler is not counted as a steam engine");
-            h.assertTrue(stored.getFluidAmount() + outlet.steam().getFluidAmount() + root.getTankInventory().getFluidAmount() == 8000, "The steam keeps the mass of the water it came from");
+            int steamMb = stored.getFluidAmount() + outlet.steam().getFluidAmount(), ratio = net.createplant.thermal.Steam.ratio();
+            h.assertTrue(steamMb % ratio == 0 && steamMb / ratio + root.getTankInventory().getFluidAmount() == 8000, "The steam keeps the mass of the water it came from");
             h.succeed();
         });
     }
@@ -113,7 +114,8 @@ public final class BoilerSteamPumpGameTests {
             h.assertTrue(FluidForm.STEAM.matches(stored.getFluid()) && stored.getFluidAmount() > 0,
                 "A pump on the roof of Create's tank boiler moves ordinary steam through a gas pipe lying on the roof: received=" + stored.getFluidAmount());
             h.assertTrue(!controller.boiler.isActive(), "Pipes on the tank are never counted as steam engines");
-            h.assertTrue(stored.getFluidAmount() + boiler.steam().getFluidAmount() + controller.getTankInventory().getFluidAmount() == 8000,
+            int steamMb = stored.getFluidAmount() + boiler.steam().getFluidAmount(), ratio = net.createplant.thermal.Steam.ratio();
+            h.assertTrue(steamMb % ratio == 0 && steamMb / ratio + controller.getTankInventory().getFluidAmount() == 8000,
                 "Feed water equals the steam in the boiler plus the steam received");
             h.succeed();
         });

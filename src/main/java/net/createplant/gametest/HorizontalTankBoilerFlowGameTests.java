@@ -89,11 +89,11 @@ public final class HorizontalTankBoilerFlowGameTests {
         h.setBlock(steamPump.south(), AllBlocks.COGWHEEL.getDefaultState().setValue(BlockStateProperties.AXIS, Direction.Axis.X));
         var steamMotor = motor(h, steamPump.south().west(), Direction.EAST);
 
-        int[] pausedAmount = {-1};
+        int[] pausedAmount = {-1}, vented = {0};
         h.onEachTick(() -> {
-            int total = source.getFluidAmount() + root.getTankInventory().getFluidAmount() + stored.getFluidAmount();
-            for (int section = 0; section < 3; section++) total += ((HorizontalTankBlockEntity) h.getBlockEntity(base.east(section))).steam().getFluidAmount();
-            h.assertTrue(total == charge, "Every native transport tick conserves the finite charge of water and steam: " + total);
+            int total = source.getFluidAmount() + root.getTankInventory().getFluidAmount(), steamMb = stored.getFluidAmount() + vented[0], ratio = net.createplant.thermal.Steam.ratio();
+            for (int section = 0; section < 3; section++) steamMb += ((HorizontalTankBlockEntity) h.getBlockEntity(base.east(section))).steam().getFluidAmount();
+            h.assertTrue(steamMb % ratio == 0 && total + steamMb / ratio == charge, "Every native transport tick conserves the finite charge of water and steam: " + total + " + " + steamMb + " mB steam");
         });
         h.runAfterDelay(5, () -> feedMotor.generatedSpeed.setValue(128));
         h.runAfterDelay(175, () -> {
@@ -103,6 +103,11 @@ public final class HorizontalTankBoilerFlowGameTests {
         });
         h.runAfterDelay(180, () -> steamMotor.generatedSpeed.setValue(128));
         h.runAfterDelay(192, () -> steamMotor.generatedSpeed.setValue(0));
+        // A pump moves only its pipe volume of gas, so the end cell's buffer of 60 bar steam is full by now and the boiler waits on its output. Take what is in it out of the system, counted below, so that the heat limit shows.
+        h.runAfterDelay(199, () -> {
+            h.assertTrue(stored.getFluidAmount() > 0, "The first pump run delivered steam");
+            vented[0] += outlet.steam().drain(Integer.MAX_VALUE, EXECUTE).getAmount();
+        });
         h.runAfterDelay(202, () -> {
             var current = MachineReadings.read(outlet, "production_fluid");
             var rated = MachineReadings.read(outlet, "production_fluid_max");
@@ -122,7 +127,7 @@ public final class HorizontalTankBoilerFlowGameTests {
             h.assertTrue(stored.getFluidAmount() > pausedAmount[0] && net.createplant.thermal.Steam.is(stored.getFluid()),
                 "Restarting the same native pump resumes steam export without replacing the pipe or boiler");
             int converted = charge - source.getFluidAmount() - root.getTankInventory().getFluidAmount();
-            h.assertTrue(converted == outlet.steam().getFluidAmount() + stored.getFluidAmount(),
+            h.assertTrue(converted * net.createplant.thermal.Steam.ratio() == outlet.steam().getFluidAmount() + stored.getFluidAmount() + vented[0],
                 "Feedwater reduction equals the boiler's steam plus the complete receiver water/steam mass");
             h.assertTrue((outlet.steam().isEmpty() || FluidForm.HIGH_PRESSURE_STEAM.matches(outlet.steam().getFluid())) && !outlet.isRemoved() && !receiverOwner.isRemoved(),
                 "The fired boiler maintains its high-pressure outlet and the heat-resistant receiver remains intact");

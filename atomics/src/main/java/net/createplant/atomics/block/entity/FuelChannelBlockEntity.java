@@ -541,11 +541,12 @@ public class FuelChannelBlockEntity extends SmartBlockEntity implements IHaveGog
      */
     public static FluidStack outletStack(int amount,double quality,int liquidSlot){
         if(amount<=0)return FluidStack.EMPTY;
-        if(quality>=1)return FluidForm.HIGH_PRESSURE_STEAM.stack(amount);
         if(quality<=0)return liquidStack(liquidSlot,amount);
         var base=FluidForm.HIGH_PRESSURE_STEAM.stack(1);
         double pressure=FluidState.pascal(base);
-        var liquid=FluidState.with(base,FluidState.kelvinInPhase(base,FluidState.boilingKelvin(base,pressure),pressure,false),pressure).copyWithAmount(amount);
+        var liquid=FluidState.with(base,FluidState.kelvinInPhase(base,FluidState.boilingKelvin(base,pressure)-.01,pressure,false),pressure).copyWithAmount(amount);
+        // A hundredth of a kelvin under the boiling point keeps the stored temperature on the liquid side. The amount is water mass, so all-steam is the same parcel with the whole of it to boil: a mB of steam is not a mB of water.
+        if(quality>=1){liquid.set(net.createplant.registry.CEThermal.VAPOUR.get(),8);return liquid;}
         return TwoPhase.mark(liquid,quality);
     }
     /** Water that has not started to boil, by slot: pressurised water, warm water or plain water. */

@@ -34,10 +34,10 @@ public record EntrainedGasificationRecipe(Ingredient ingredient, SizedFluidIngre
         SizedFluidIngredient.FLAT_CODEC.fieldOf("steam").forGetter(EntrainedGasificationRecipe::steam),
         Codec.intRange(1, 72000).fieldOf("duration").forGetter(EntrainedGasificationRecipe::duration),
         GAS.fieldOf("gas_result").forGetter(EntrainedGasificationRecipe::gasResult),
-        Codec.intRange(0, 16000).optionalFieldOf("steam_carryover", 0).forGetter(EntrainedGasificationRecipe::steamCarryover)
+        Codec.intRange(0, Integer.MAX_VALUE).optionalFieldOf("steam_carryover", 0).forGetter(EntrainedGasificationRecipe::steamCarryover)
     ).apply(instance, EntrainedGasificationRecipe::new)).validate(recipe ->
-        recipe.steamCarryover() + recipe.gasResult.getAmount() <= 16000 && recipe.steamCarryover() <= recipe.steam().amount()
-            ? DataResult.success(recipe) : DataResult.error(() -> "Steam carryover exceeds the gas product or steam feed"));
+        recipe.steamCarryover() <= recipe.steam().amount()
+            ? DataResult.success(recipe) : DataResult.error(() -> "Steam carryover exceeds the steam feed"));
     private static final StreamCodec<RegistryFriendlyByteBuf, EntrainedGasificationRecipe> STREAM =
         ByteBufCodecs.fromCodecWithRegistries(CODEC.codec());
 

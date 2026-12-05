@@ -176,17 +176,17 @@ public final class TurbineIntegrationGameTests {
             for (int i = 0; i < ends.length; i++) {
                 ends[i].generateSteam();
                 var steam = outputs[i].drain(Integer.MAX_VALUE, EXECUTE);
-                h.assertTrue(Steam.is(steam) && Math.abs(Steam.joulesPerMb(steam) - Steam.joulesPerMb(grade)) < 1 && turbinePort.fill(steam, EXECUTE) == steam.getAmount(), "A roof outlet carries its row's rated steam into the actual turbine inlet");
+                h.assertTrue(Steam.is(steam) && Math.abs(Steam.joulesPerMb(steam) - Steam.joulesPerMb(grade)) * Steam.MB_PER_KG < 1 && turbinePort.fill(steam, EXECUTE) == steam.getAmount(), "A roof outlet carries its row's rated steam into the actual turbine inlet");
                 charge += steam.getAmount();
             }
             h.assertTrue(turbine.thermodynamics().step(true, charge) == charge, "The high-pressure rotor expands the whole charge");
             totalSU += turbine.calculateAddedStressCapacity() * turbine.getGeneratedSpeed();
             converted += turbine.getSteamCapability().drain(charge, EXECUTE).getAmount();
         }
-        double joules = Steam.joulesPerMb(Steam.saturated(60e5, 1));
+        double joules = Steam.joulesPerMb(Steam.saturated(60e5, 1)) * Steam.MB_PER_KG;
         double target = TankHeating.LIT_WATTS * (joules - 2008) / joules * 3 * length * (superheated ? 2 : 1);
         h.assertTrue(Math.abs(totalSU / ticks - target) < 50, "Mean Create stress capacity matches the burner count: " + totalSU / ticks + " / " + target);
-        h.assertTrue(root.getTankInventory().getFluidAmount() + converted == water, "Boiling and turbine expansion conserve the finite water charge");
+        h.assertTrue(root.getTankInventory().getFluidAmount() + converted / Steam.ratio() == water, "Boiling and turbine expansion conserve the finite water charge");
 
         var header = part(h, BASE.above(2));
         ends[2].generateSteam();

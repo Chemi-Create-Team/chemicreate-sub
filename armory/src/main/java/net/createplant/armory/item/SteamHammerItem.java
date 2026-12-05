@@ -45,7 +45,7 @@ import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
 
 @EventBusSubscriber(modid = CreateRnrArmory.MOD_ID)
 public final class SteamHammerItem extends PortableFluidToolItem {
-    public static final int CAPACITY = 2000, STEAM_PER_SWING = 250, DAMAGE = 45;
+    public static final int CAPACITY = Steam.mb(2000), STEAM_PER_SWING = Steam.mb(250), DAMAGE = 45;
     private static final int WINDUP_TICKS = 3, LAST_IMPACT_TICK = 6, DAZE_TICKS = 14, SLOWNESS_TICKS = 80, SLOWNESS_AMPLIFIER = 4;
     private static final String TOOLTIP = "tooltip.create_refinery_n_reactors.steam_hammer.";
     private final Map<ServerPlayer, Swing> swings = new HashMap<>();

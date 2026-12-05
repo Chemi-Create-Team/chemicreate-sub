@@ -37,10 +37,11 @@ public class HighPressureSeparatorGameTests {
         h.assertTrue(TwoPhase.is(wet) && inlet.fill(wet, SIMULATE) == 1000 && gas.getFluidInTank(0).isEmpty() && liquid.getFluidInTank(0).isEmpty(),
             "The inlet previews the whole wet parcel without storing it");
         h.assertTrue(inlet.fill(wet, EXECUTE) == 1000, "The inlet takes the whole parcel");
-        var steam = gas.drain(2000, EXECUTE);
+        h.assertTrue(gas.getFluidInTank(0).getAmount() > 0 && liquid.getFluidInTank(0).getAmount() > 0, "Both buffers hold their phase after the split: gas=" + gas.getFluidInTank(0) + " liquid=" + liquid.getFluidInTank(0));
+        var steam = gas.drain(Integer.MAX_VALUE, EXECUTE);
         var water = liquid.drain(2000, EXECUTE);
         h.assertTrue(steam.getAmount() > 0 && FluidState.gas(steam) && !TwoPhase.is(steam) && water.getAmount() > 0 && !FluidState.gas(water) && !TwoPhase.is(water)
-            && steam.getAmount() + water.getAmount() == 1000, "Steam leaves the top and water the bottom, one mB of each phase for each mB of the parcel: " + steam + " " + water);
+            && steam.getAmount() / net.createplant.thermal.Steam.ratio() + water.getAmount() == 1000 && steam.getAmount() % net.createplant.thermal.Steam.ratio() == 0, "Steam leaves the top and water the bottom, the steam of each mB of the parcel that boiled: " + steam + " " + water);
         h.succeed();
     }
 

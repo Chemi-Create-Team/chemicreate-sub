@@ -37,16 +37,17 @@ import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
 public class HorizontalTankBlockEntity extends FluidTankBlockEntity {
     public record BoilerReading(String status, int steamAmount, int steamCapacity, double heatWatts, FluidStack steamSample) { }
 
+    /** The volume of one end cell's steam space in mB; it holds {@link #steamCapacity()} mB of the 60 bar steam it boils. */
     public static final int STEAM_CAPACITY = 16_000;
     private static final double HIGH_PRESSURE_PA = 60e5;
     private static final double MAX_STORED_HEAT = 400_000;
     private static final IFluidHandler UNAVAILABLE = new FluidTank(0);
-    private final ThermalFluidTank steam = new ThermalFluidTank(STEAM_CAPACITY, stack -> setChanged()) { @Override protected int storageRatio() { return 1; } };
+    private final ThermalFluidTank steam = new ThermalFluidTank(STEAM_CAPACITY, stack -> setChanged()) { @Override protected int storageRatio() { return steamStorageRatio(); } };
     private final LerpedFloat tubeGauge = LerpedFloat.linear().startWithValue(0);
     private final IFluidHandler steamOutlet = new IFluidHandler() {
         @Override public int getTanks() { return 1; }
         @Override public FluidStack getFluidInTank(int tank) { return tank == 0 ? steam.getFluid().copy() : FluidStack.EMPTY; }
-        @Override public int getTankCapacity(int tank) { return tank == 0 ? STEAM_CAPACITY : 0; }
+        @Override public int getTankCapacity(int tank) { return tank == 0 ? steamCapacity() : 0; }
         @Override public boolean isFluidValid(int tank, FluidStack stack) { return false; }
         @Override public int fill(FluidStack stack, FluidAction action) { return 0; }
         @Override public FluidStack drain(int amount, FluidAction action) { return isRemoved() ? FluidStack.EMPTY : steam.drain(amount, action); }
@@ -229,7 +230,7 @@ public class HorizontalTankBlockEntity extends FluidTankBlockEntity {
             var end = endCell(rowEnd(across));
             if (end != null) steamAmount += end.steam.getFluidAmount();
         }
-        int percent = Math.round(100f * steamAmount / (width * STEAM_CAPACITY));
+        int percent = Math.round(100f * steamAmount / (width * steamCapacity()));
         if (tubeMode != active || percent != tubeGaugePercent) {
             tubeMode = active;
             tubeGaugePercent = percent;
@@ -246,6 +247,10 @@ public class HorizontalTankBlockEntity extends FluidTankBlockEntity {
     private void planProduction() {
         ProductionMonitor.plan(this, getWidth() * getHeight() * ratedSteamPerHeatLevel() * 2, 0, 0);
     }
+
+    private static int steamStorageRatio() { return Steam.storageRatio(HIGH_PRESSURE_PA); }
+
+    public static int steamCapacity() { return STEAM_CAPACITY * steamStorageRatio(); }
 
     /** mB per second of steam one heat level boils. */
     private static double ratedSteamPerHeatLevel() { return net.createplant.thermal.TankHeating.LIT_WATTS / Steam.joulesPerMb(steamSample()); }
@@ -297,18 +302,22 @@ public class HorizontalTankBlockEntity extends FluidTankBlockEntity {
         }
         heatJoules += provided;
         heatWatts = provided * 20;
-        int amount = Math.min(feed.getFluidAmount(), (int) Math.floor(heatJoules / joulesPerMb));
-        amount = Math.min(amount, steam.fill(sample.copyWithAmount(amount), IFluidHandler.FluidAction.SIMULATE));
+        int ratio = Steam.ratio();
+        double boiling = net.createplant.thermal.FluidState.boilingKelvin(sample, net.createplant.thermal.FluidState.pascal(sample));
+        double kelvin = Double.isFinite(boiling) ? boiling : net.createplant.thermal.FluidState.kelvin(sample);
+        int boiled = Math.min(feed.getFluidAmount(), (int) Math.floor(heatJoules / (joulesPerMb * ratio)));
+        int amount = Math.min(boiled * ratio, steam.fillAt(sample.copyWithAmount(boiled * ratio), kelvin, IFluidHandler.FluidAction.SIMULATE)) / ratio * ratio;
         if (amount <= 0) {
             status = "working";
             if (provided > 0) setChanged();
             return;
         }
         root.planProduction();
-        feed.drain(amount, IFluidHandler.FluidAction.EXECUTE);
-        double boiling = net.createplant.thermal.FluidState.boilingKelvin(sample, net.createplant.thermal.FluidState.pascal(sample));
-        ProductionMonitor.produced(root, steam.fillAt(sample.copyWithAmount(amount), Double.isFinite(boiling) ? boiling : net.createplant.thermal.FluidState.kelvin(sample), IFluidHandler.FluidAction.EXECUTE), 0, 0);
-        heatJoules = Math.min(MAX_STORED_HEAT, heatJoules - amount * joulesPerMb);
+        // Only the water that became steam leaves the feed, so what the buffer takes is exactly what boiled.
+        int made = steam.fillAt(sample.copyWithAmount(amount), kelvin, IFluidHandler.FluidAction.EXECUTE) / ratio * ratio;
+        feed.drain(made / ratio, IFluidHandler.FluidAction.EXECUTE);
+        ProductionMonitor.produced(root, made, 0, 0);
+        heatJoules = Math.min(MAX_STORED_HEAT, heatJoules - made * joulesPerMb);
         status = "running";
         setChanged();
     }
@@ -329,7 +338,7 @@ public class HorizontalTankBlockEntity extends FluidTankBlockEntity {
             watts += cell.heatWatts;
             if (sample.isEmpty() && !cell.steam.isEmpty()) sample = cell.steam.getFluid().copy();
         }
-        return new BoilerReading(state, held, root.getWidth() * STEAM_CAPACITY, watts, sample);
+        return new BoilerReading(state, held, root.getWidth() * steamCapacity(), watts, sample);
     }
 
     private static int statusPriority(String state) {

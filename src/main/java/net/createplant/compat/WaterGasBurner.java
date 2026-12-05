@@ -57,6 +57,11 @@ public final class WaterGasBurner {
         return volume;
     }
 
+    /** A slice that is all steam, alone or as a mixture of steam parts. */
+    private static boolean steamOnly(FluidStack stack) {
+        return Steam.is(stack) || MixtureHelper.isMixture(stack) && MixtureHelper.gas(stack) && MixtureHelper.components(stack).stream().allMatch(Steam::is);
+    }
+
     private record Inlet(BlazeBurnerBlockEntity burner) implements IFluidHandler {
         private int pending() {
             return burner.getExistingData(PENDING).orElse(0);
@@ -68,13 +73,14 @@ public final class WaterGasBurner {
             return getTankCapacity(tank) == 0 ? FluidStack.EMPTY : new FluidStack(CEProcessFluids.WATER_GAS.get(), pending());
         }
         @Override public boolean isFluidValid(int tank, FluidStack stack) {
-            return getTankCapacity(tank) != 0 && fuelVolume(stack)>0;
+            return getTankCapacity(tank) != 0 && (fuelVolume(stack)>0 || steamOnly(stack));
         }
 
         @Override public int fill(FluidStack stack, FluidAction action) {
             if (stack.isEmpty() || !available(burner) || burner.getLevel().isClientSide) return 0;
             int dry=fuelVolume(stack);
-            if (dry<=0) return 0;
+            // Steam rides with the fuel gas by the thousand to the mB, so a small slice of it can be steam alone; the burner lets that go as it does the steam in a mixture.
+            if (dry<=0) return steamOnly(stack) ? stack.getAmount() : 0;
             int held = pending();
             int accepted = (int)Math.min(stack.getAmount(),(long)(CHARGE-held)*stack.getAmount()/dry);
             int consumed=fuelVolume(MixtureHelper.portion(stack,accepted));

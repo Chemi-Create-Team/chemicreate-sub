@@ -71,7 +71,7 @@
     ],
     "catalyst": "create_refinery_n_reactors:shift_catalyst_core",
     "heat": "HEATED",
-    "reaction_heat": 460
+    "reaction_heat": 428
   },
   {
     "id": "iron_ft_synthesis",
@@ -107,7 +107,7 @@
     ],
     "catalyst": "create_refinery_n_reactors:iron_ft_catalyst_core",
     "heat": "HEATED",
-    "reaction_heat": 1840
+    "reaction_heat": 1715
   },
   {
     "id": "cobalt_ft_synthesis",
@@ -143,7 +143,7 @@
     ],
     "catalyst": "create_refinery_n_reactors:cobalt_ft_catalyst_core",
     "heat": "HEATED",
-    "reaction_heat": 1840
+    "reaction_heat": 1715
   },
   {
     "id": "hydrocrack_ft_wax",
