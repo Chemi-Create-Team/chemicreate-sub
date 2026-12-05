@@ -67,6 +67,8 @@ public class ReactionTowerBlockEntity extends PlantFluidTankBlockEntity implemen
     private int progress, clock, wearCursor;
     /** How far through its current batch the catalytic reaction has converted, 0 up to 1: feed is converted a little every tick. */
     private double flow;
+    /** Kinetics of the running recipe at the beds' temperature and the loop pressure (docs/reaction-kinetics.md): the speed against the recipe's own time, and the share of a batch that reacts before equilibrium stops it. Kept by the owner. */
+    private float rateFactor = 1, conversion = 1, bedKelvin = (float) FluidState.AMBIENT_K, bedBar = 1;
     private boolean syncNeeded, glazed, hatchOpen;
     /** 0 closed to 1 fully open, eased on the client. Kept by the owner. */
     private final LerpedFloat lid = LerpedFloat.linear().startWithValue(0);
@@ -385,7 +387,7 @@ public class ReactionTowerBlockEntity extends PlantFluidTankBlockEntity implemen
         if (!status.equals("running")) return;
         cycle = recipe.ticks();
         // Feed is converted a little every tick, at most what the working layers do in these ticks, never more than the feed and the product room allow.
-        double f = (separator ? layers() : working.size()) * (double) ticks / recipe.ticks();
+        double f = (separator ? layers() : working.size()) * (double) ticks / recipe.ticks() * rateFactor * conversion;
         for (int i = 0; i < recipe.inputs().size(); i++) f = Math.min(f, net.createplant.chemistry.ReactionFlow.feedLimit(recipe.inputs().get(i).getAmount(), flow, tanks[i].getAmount()));
         for (int i = 0; i < recipe.outputs().size(); i++) f = Math.min(f, net.createplant.chemistry.ReactionFlow.roomLimit(recipe.outputs().get(i).getAmount(), flow, capacity(recipe.outputs().get(i)) - tanks[2 + i].getAmount()));
         if (f <= 1e-9) return;
@@ -574,19 +576,20 @@ public class ReactionTowerBlockEntity extends PlantFluidTankBlockEntity implemen
         int layers = layers();
         float[] targets = new float[MAX_LAYERS];
         java.util.Arrays.fill(targets, inlet);
+        var thermo = running == null ? null : net.createplant.chemistry.ReactionThermochemistry.of(running.id());
+        rateFactor = 1;conversion = 1;
         if (running != null) {
-            double remaining = 1, rate = FRESH_THIRD_RATE * 3.0 / layers;
             // A recipe with a heat of reaction heats its beds in proportion to the heat each mB of its feed gives; one without keeps the standard rise.
             double feed = running.inputs().stream().mapToInt(FluidStack::getAmount).sum();
             double rise = running.reactionHeat() > 0 && feed > 0 ? BED_RISE * running.reactionHeat() / feed / REFERENCE_JOULES_PER_MB : BED_RISE;
-            for (int y = layers - 1; y >= 0; y--) {
-                var layer = layer(y);
-                double activity = layer == null || !layer.tray ? 0 : running.catalyst() == Items.AIR ? 1 : !layer.catalyst.is(running.catalyst()) || spent(layer.catalyst) ? 0
-                    : 1 - (double) layer.catalyst.getDamageValue() / layer.catalyst.getMaxDamage();
-                double converted = remaining * (1 - Math.exp(-rate * activity));
-                remaining -= converted;
-                targets[y] = (float) Math.min(MAX_TEMPERATURE, inlet + rise * converted * layers / 3);
+            bedBar = pressureTarget * 10 + 1.01325f;
+            // The heat follows the share that reacts, and the equilibrium follows the temperature: a few damped rounds settle the pair.
+            for (int round = 0; round < (thermo != null && thermo.reversible() ? 6 : 1); round++) {
+                bedKelvin = (float) (bedTargets(running, targets, inlet, rise * conversion, layers) + 273.15);
+                if (thermo == null) break;
+                conversion = (float) (round == 0 ? thermo.conversion(bedKelvin, bedBar) : (conversion + thermo.conversion(bedKelvin, bedBar)) / 2);
             }
+            if (thermo != null) rateFactor = (float) thermo.rateFactor(bedKelvin);
         }
         float settle = 1 - (float) Math.exp(-ticks / 60.0), quick = 1 - (float) Math.exp(-ticks / 20.0);
         float before = pressure;
@@ -599,6 +602,26 @@ public class ReactionTowerBlockEntity extends PlantFluidTankBlockEntity implemen
         }
         if (moved) changed();
     }
+    /** Fills the beds' target temperatures for a rise, from the top down as the gas meets them, and returns their mean over the working beds in degrees Celsius. */
+    private double bedTargets(ProcessRecipe running, float[] targets, float inlet, double rise, int layers) {
+        double remaining = 1, rate = FRESH_THIRD_RATE * 3.0 / layers, sum = 0;
+        int beds = 0;
+        for (int y = layers - 1; y >= 0; y--) {
+            var layer = layer(y);
+            double activity = layer == null || !layer.tray ? 0 : running.catalyst() == Items.AIR ? 1 : !layer.catalyst.is(running.catalyst()) || spent(layer.catalyst) ? 0
+                : 1 - (double) layer.catalyst.getDamageValue() / layer.catalyst.getMaxDamage();
+            double converted = remaining * (1 - Math.exp(-rate * activity));
+            remaining -= converted;
+            targets[y] = (float) Math.min(MAX_TEMPERATURE, inlet + rise * converted * layers / 3);
+            if (activity > 0) { sum += targets[y];beds++; }
+        }
+        return beds == 0 ? inlet : sum / beds;
+    }
+    /** The kinetics the goggles read: speed against the recipe's own time, the share of a batch that reacts, and the beds' temperature in kelvin and pressure in bar. */
+    public float rateFactor() { return rateFactor; }
+    public float conversion() { return conversion; }
+    public float bedKelvin() { return bedKelvin; }
+    public float bedBar() { return bedBar; }
     private boolean feedShort(ProcessRecipe recipe) {
         for (int i = 0; i < recipe.inputs().size(); i++) if (tanks[i].isEmpty()) return true;
         return false;
@@ -750,6 +773,7 @@ public class ReactionTowerBlockEntity extends PlantFluidTankBlockEntity implemen
         if (!catalyst.isEmpty()) tag.put("Catalyst", catalyst.save(lookup));
         if (!status.equals("unformed") || progress > 0) { tag.putString("TowerStatus", status);tag.putInt("TowerProgress", progress); }
         if (glazed) tag.putBoolean("Glazed", true);
+        if (rateFactor != 1 || conversion != 1) { tag.putFloat("RateFactor", rateFactor);tag.putFloat("Conversion", conversion);tag.putFloat("BedKelvin", bedKelvin);tag.putFloat("BedBar", bedBar); }
         if (hatchOpen) tag.putBoolean("HatchOpen", true);
         if (pressure > 0) tag.putFloat("Pressure", pressure);
         for (int y = 0; y < MAX_LAYERS; y++) if (temperatures[y] != AMBIENT) tag.putFloat("Temperature" + y, temperatures[y]);
@@ -768,6 +792,10 @@ public class ReactionTowerBlockEntity extends PlantFluidTankBlockEntity implemen
         status = tag.contains("TowerStatus") ? tag.getString("TowerStatus") : "unformed";
         progress = Math.max(0, tag.getInt("TowerProgress"));
         glazed = tag.getBoolean("Glazed");
+        rateFactor = tag.contains("RateFactor") ? tag.getFloat("RateFactor") : 1;
+        conversion = tag.contains("Conversion") ? tag.getFloat("Conversion") : 1;
+        bedKelvin = tag.contains("BedKelvin") ? tag.getFloat("BedKelvin") : (float) FluidState.AMBIENT_K;
+        bedBar = tag.contains("BedBar") ? tag.getFloat("BedBar") : 1;
         hatchOpen = tag.getBoolean("HatchOpen");
         pressure = Math.clamp(tag.getFloat("Pressure"), 0, MAX_PRESSURE);
         for (int y = 0; y < MAX_LAYERS; y++) temperatures[y] = tag.contains("Temperature" + y) ? tag.getFloat("Temperature" + y) : AMBIENT;

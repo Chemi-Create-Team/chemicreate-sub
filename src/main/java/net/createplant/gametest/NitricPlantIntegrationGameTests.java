@@ -69,9 +69,11 @@ public final class NitricPlantIntegrationGameTests {
         h.assertTrue(FluidForm.COMPRESSED_SYNTHESIS_FEED.matches(feed) && feed.getAmount()==SYNTHESIS,"Synthesis compression preserves amount and changes grade");
         var tower=ReactionTowerGameTests.tower(level,h.absolutePos(new BlockPos(16,2,18)),4,CEItems.IRON_CATALYST.toStack());ReactionTowerGameTests.heat(tower);
         h.assertTrue(ReactionTowerGameTests.port(tower).fill(feed,EXECUTE)==40000,"The reaction tower accepts four compressed batches");
+        ReactionTowerGameTests.pressurise(tower,FluidForm.HOT_SYNTHESIS_MIXTURE.stack(1));
         tower.process(100);
         var hot=ReactionTowerGameTests.port(tower).drain(Integer.MAX_VALUE,EXECUTE);
-        h.assertTrue(FluidForm.HOT_SYNTHESIS_MIXTURE.matches(hot) && hot.getAmount()==36000 && tower.layer(0).catalystStack().getDamageValue()==1 && tower.layer(3).catalystStack().getDamageValue()==1,"Four layers run four fixed reactions, each paying one use of its catalyst");
+        h.assertTrue(FluidForm.HOT_SYNTHESIS_MIXTURE.matches(hot) && hot.getAmount()==ReactionTowerGameTests.LOOP_GAS+36000 && tower.layer(0).catalystStack().getDamageValue()==1 && tower.layer(3).catalystStack().getDamageValue()==1,"Four layers run four fixed reactions, each paying one use of its catalyst");
+        hot.shrink(ReactionTowerGameTests.LOOP_GAS);
         var radiator=radiator(h,new BlockPos(17,2,3));
         var cold=cool(h,radiator,hot);h.assertTrue(cold.is(CEProcessFluids.COLD_SYNTHESIS_MIXTURE.get()) && cold.getAmount()==36000,"Fan cooling converts the full hot stream to its cold type");
         var separator=HaberBoschGameTests.separator(level,h.absolutePos(new BlockPos(22,2,18)));

@@ -29,4 +29,15 @@ public record ContinuousReaction(ResourceLocation id,Map<ResourceLocation,Double
     public double equilibriumConstant(double temperatureK) {
         return reversible ? equilibriumPreExponential*Math.exp(-reactionEnthalpyJPerMol/(ThermodynamicConstants.GAS_CONSTANT*temperatureK)) : Double.POSITIVE_INFINITY;
     }
+
+    /** Arrhenius rate at T relative to the rate at T_ref: exp(Ea/R · (1/T_ref − 1/T)); the A cancels. */
+    public static double arrheniusFactor(double activationEnergyJPerMol,double temperatureK,double referenceK) {
+        return Math.exp(activationEnergyJPerMol/ThermodynamicConstants.GAS_CONSTANT*(1/referenceK-1/temperatureK));
+    }
+
+    /** Dimensionless K = exp(−ΔG/RT) from the standard ΔH and ΔS at 298.15 K and a mean ΔCp (J/(mol·K)) over the range; ΔG = ΔH + ΔCp(T−T0) − T(ΔS + ΔCp ln(T/T0)). */
+    public static double equilibriumConstant(double enthalpyJPerMol,double entropyJPerMolK,double heatCapacityJPerMolK,double temperatureK) {
+        double t0=298.15,gibbs=enthalpyJPerMol+heatCapacityJPerMolK*(temperatureK-t0)-temperatureK*(entropyJPerMolK+heatCapacityJPerMolK*Math.log(temperatureK/t0));
+        return Math.exp(-gibbs/(ThermodynamicConstants.GAS_CONSTANT*temperatureK));
+    }
 }

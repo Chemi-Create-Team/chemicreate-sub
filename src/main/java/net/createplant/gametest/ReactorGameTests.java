@@ -608,9 +608,13 @@ public class ReactorGameTests {
                     if (accepted!=input.getAmount()) failures.add(recipe.id()+": tower took "+accepted+" of "+input.getAmount()+" "+input.getFluid());
                 }
                 burner(h,recipe.requiredHeat());
-                tower.process(recipe.ticks());
+                // A reaction that stops at its equilibrium needs a well-filled loop (a gas buffer stands in for it) and passes the feed over the beds until it has reacted.
+                var thermo=net.createplant.chemistry.ReactionThermochemistry.of(recipe.id());
+                boolean padded=thermo!=null && thermo.reversible() && recipe.outputs().size()==1;
+                if (padded) ReactionTowerGameTests.pressurise(tower,FluidForm.HOT_SYNTHESIS_MIXTURE.stack(1),3);
+                for (int pass=0;pass<(padded ? 60 : 1) && (pass==0 || !tower.tank(0).isEmpty());pass++) tower.process(recipe.ticks());
                 var made=new HashMap<net.minecraft.world.level.material.Fluid,Integer>();
-                for (int i=2;i<4;i++) if (!tower.tank(i).isEmpty()) made.merge(tower.tank(i).getFluid(),tower.tank(i).getAmount(),Integer::sum);
+                for (int i=2;i<(padded ? 3 : 4);i++) if (!tower.tank(i).isEmpty()) made.merge(tower.tank(i).getFluid(),tower.tank(i).getAmount(),Integer::sum);
                 var expected=new HashMap<net.minecraft.world.level.material.Fluid,Integer>();
                 for (FluidStack output:recipe.outputs()) expected.merge(output.getFluid(),output.getAmount(),Integer::sum);
                 if (!made.equals(expected)) failures.add(recipe.id()+": tower made "+made+" status "+tower.status());

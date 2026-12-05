@@ -442,15 +442,19 @@ public class ReactorMachineBlockEntity extends KineticBlockEntity {
         double ratedRate = ProductionMonitor.batchRate(1, sections, recipe.ticks(), module().stress == 0 ? 1 : 4);
         ProductionMonitor.plan(this, ProductionMonitor.fluids(recipe.outputs()) * ratedRate, 0, 0);
         if (!recipe.heatAllowed(currentBurnerHeat())) { setStatus("heat",false);return; }
-        double speed=Math.min(4,rpm/32f), wanted=sections*speed/recipe.ticks(), moving=supplyFraction(recipe,wanted);
+        var thermo=net.createplant.chemistry.ReactionThermochemistry.of(recipe.id());
+        double kelvin=tanks[0].isEmpty() ? net.createplant.thermal.FluidState.AMBIENT_K : net.createplant.thermal.FluidState.kelvin(tanks[0]);
+        double bar=tanks[0].isEmpty() ? 1 : net.createplant.thermal.FluidState.pascal(tanks[0])/1e5;
+        double speed=Math.min(4,rpm/32f), wanted=sections*speed/recipe.ticks()*(thermo==null ? 1 : thermo.rateFactor(kelvin)), moving=supplyFraction(recipe,wanted);
         if (moving<=0) { recipeDirty=true;setStatus(gasBlocked ? "gas_full" : "materials",false);return; }
+        double converting=thermo==null ? moving : moving*thermo.conversion(kelvin,bar);
         if (!batch.equals(recipe.id())) { batch=recipe.id();flow=0; }
         scale=Math.max(1,(int)Math.ceil(moving*recipe.ticks()/speed));
         cycleTicks=recipe.ticks();
         if(recipe.requiredHeat()!=com.simibubi.create.content.processing.recipe.HeatCondition.NONE && takeBurnerHeat(recipe.requiredHeat()==com.simibubi.create.content.processing.recipe.HeatCondition.SUPERHEATED ? 600 : 150)<(recipe.requiredHeat()==com.simibubi.create.content.processing.recipe.HeatCondition.SUPERHEATED ? 600 : 150)){setStatus("heat",false);return;}
         ProductionMonitor.limitedBy(this, moving < wanted*.999 ? "throughput" : module().stress != 0 && rpm < 128 ? "speed" : "rated");
         setStatus("running",true);
-        convert(recipe,moving);
+        convert(recipe,converting);
         progress=(float)(flow*cycleTicks);setChanged();
         if (clock%10==0) syncNeeded=true;
     }

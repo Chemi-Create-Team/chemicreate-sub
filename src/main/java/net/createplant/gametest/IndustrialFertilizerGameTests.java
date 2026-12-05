@@ -59,7 +59,9 @@ public final class IndustrialFertilizerGameTests {
         tower.process(120);
         h.assertTrue(tower.status().equals("heat") && tower.tank(2).isEmpty(), "The catalytic tower does not synthesize cold methanol");
         ReactionTowerGameTests.heat(tower);
-        tower.process(120);
+        // Methanol synthesis stops at its equilibrium: in a well-filled loop (a gas buffer stands in for it) the feed keeps passing the beds until it has reacted.
+        ReactionTowerGameTests.pressurise(tower, FluidForm.HOT_SYNTHESIS_MIXTURE.stack(1), 3);
+        for (int i = 0; i < 60 && !tower.tank(0).isEmpty(); i++) tower.process(120);
         var methanol = drain(h, towerPort, CEProcessFluids.METHANOL.get(), 500);
         var basin = basin(h, HeatCondition.NONE);
         var input = basin.inputTank.getCapability();

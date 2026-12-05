@@ -45,8 +45,9 @@ public final class SyntheticFuelsGameTests {
         var ftPort = ReactionTowerGameTests.port(ft);
         fill(h, ftPort, stack(net.createplant.thermal.FluidForm.PRESSURISED_CARBON_MONOXIDE, 250));
         fill(h, ftPort, stack(net.createplant.thermal.FluidForm.PRESSURISED_HYDROGEN, 500));
-        ft.process(139);
+        ft.process(5);
         h.assertTrue(ft.tank(0).getAmount() < 250 && ft.tank(0).getAmount() > 0, "Iron FT converts its feed over the cycle: " + ft.tank(0).getAmount());
+        ft.process(135);
         ft.process(1);
         drain(h, ftPort, CEProcessFluids.SYNTHETIC_CRUDE_OIL.get(), 500);
         drain(h, ftPort, Fluids.WATER, 125);

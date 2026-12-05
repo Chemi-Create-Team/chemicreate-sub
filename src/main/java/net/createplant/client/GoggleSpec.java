@@ -292,6 +292,9 @@ public final class GoggleSpec {
         banks(lines, fluids, capacities, shift);
         lines.add(line(Component.translatable(K + "environment").getString(), white(FluidState.temperatureText(tower.heaterKelvin()).getString()), label(" / "),
             white(FluidState.pressureText(tower.pressure() * 1e6).getString())));
+        var thermo = recipe == null ? null : net.createplant.chemistry.ReactionThermochemistry.of(recipe.id());
+        if (thermo != null && status.equals("running")) lines.add(line(Component.translatable(K + "kinetics").getString(), white(Component.translatable(K + (thermo.reversible() ? "kinetics_equilibrium" : "kinetics_rate"),
+            Math.round(tower.bedKelvin() - 273.15f), Math.round(tower.bedBar()), String.format("%.0f", tower.conversion() * 100), String.format("%.2g", tower.rateFactor())).getString())));
         int[] trays = tower.trayCounts();
         if (trays[0] > 0) lines.add(line(Component.translatable(K + "equipment").getString(), Component.translatable(K + "catalyst", trays[1], trays[0], trays[2]).withStyle(
             reason == Reason.OTHER && status.equals("catalyst") ? ChatFormatting.GOLD : ChatFormatting.WHITE)));

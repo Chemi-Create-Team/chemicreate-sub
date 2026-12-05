@@ -41,6 +41,14 @@ public class ReactionTowerGameTests {
     public static IFluidHandler port(ReactionTowerBlockEntity owner){return owner.getLevel().getCapability(Capabilities.FluidHandler.BLOCK,owner.getBlockPos().west(),Direction.WEST);}
     /** Kindles a blaze burner under the tower's bottom corner. */
     public static void heat(ReactionTowerBlockEntity owner){owner.getLevel().setBlockAndUpdate(owner.getBlockPos().offset(-1,-1,-1),AllBlocks.BLAZE_BURNER.get().defaultBlockState().setValue(BlazeBurnerBlock.HEAT_LEVEL,BlazeBurnerBlock.HeatLevel.KINDLED));}
+    /** A well-filled loop reads high pressure, and a recipe that is limited by its equilibrium converts the whole of a batch only there: the gauge follows the gas the tower holds, so a product buffer of the recipe's own gas stands in for the rest of the loop. */
+    public static final int LOOP_GAS=250000;
+    public static void pressurise(ReactionTowerBlockEntity owner,FluidStack gas){ pressurise(owner,gas,2); }
+    /** The same in the product buffer {@code slot} (2 or 3); a recipe with one product leaves slot 3 free for any gas. */
+    public static void pressurise(ReactionTowerBlockEntity owner,FluidStack gas,int slot){
+        var registries=owner.getLevel().registryAccess();var tag=owner.saveWithoutMetadata(registries);
+        tag.put("TowerTank"+slot,gas.copyWithAmount(LOOP_GAS).save(registries));owner.loadWithComponents(tag,registries);
+    }
     /** Fits a tray and the given catalyst into each of the first layers. */
     static void load(ReactionTowerBlockEntity owner,int layers,ItemStack catalyst){for(int i=0;i<layers;i++){owner.insert(tray());if(!catalyst.isEmpty())owner.insert(catalyst.copy());}}
 
@@ -114,16 +122,16 @@ public class ReactionTowerGameTests {
             var owner=owner(h);load(owner,3,new ItemStack(CEItems.IRON_CATALYST.get()));
             var feed=fluid(h,BASE.offset(2,0,1),Direction.EAST);var product=fluid(h,BASE.offset(0,0,1),Direction.WEST);
             h.assertTrue(fluid(h,BASE.offset(2,2,1),Direction.EAST).fill(FluidForm.COMPRESSED_SYNTHESIS_FEED.stack(1000),SIMULATE)==0 && fluid(h,CENTRE,Direction.DOWN).fill(FluidForm.COMPRESSED_SYNTHESIS_FEED.stack(1000),SIMULATE)==0,"A reactor takes its feed only at the bottom layer's sides");
-            h.assertTrue(feed.fill(FluidForm.COMPRESSED_SYNTHESIS_FEED.stack(30000),EXECUTE)==30000,"Three batches of feed fit");
+            h.assertTrue(feed.fill(FluidForm.COMPRESSED_SYNTHESIS_FEED.stack(30000),EXECUTE)==30000,"Three batches of feed fit");pressurise(owner,FluidForm.HOT_SYNTHESIS_MIXTURE.stack(1));
             owner.process(100);h.assertTrue(owner.status().equals("heat") && owner.tank(0).getAmount()==30000,"Without heat nothing reacts: "+owner.status());
             heat(h);owner.process(99);h.assertTrue(owner.status().equals("running") && owner.tank(0).getAmount()<30000 && owner.tank(0).getAmount()>0,"A batch converts over its cycle: "+owner.status()+" "+owner.tank(0).getAmount());
             owner.process(1);var made=product.drain(1000000,EXECUTE);
-            h.assertTrue(owner.tank(0).isEmpty() && FluidForm.HOT_SYNTHESIS_MIXTURE.matches(made) && made.getAmount()==27000,"Three layers run three batches, drawn from another bottom side: "+made.getAmount());
+            h.assertTrue(owner.tank(0).isEmpty() && FluidForm.HOT_SYNTHESIS_MIXTURE.matches(made) && made.getAmount()==LOOP_GAS+27000,"Three layers run three batches, drawn from another bottom side: "+made.getAmount());
             h.assertTrue(owner.layer(0).catalystStack().getDamageValue()==1 && owner.layer(2).catalystStack().getDamageValue()==1,"Each layer wears its own catalyst");
-            feed.fill(FluidForm.COMPRESSED_SYNTHESIS_FEED.stack(15000),EXECUTE);owner.process(100);
+            feed.fill(FluidForm.COMPRESSED_SYNTHESIS_FEED.stack(15000),EXECUTE);pressurise(owner,FluidForm.HOT_SYNTHESIS_MIXTURE.stack(1));owner.process(100);
             int wear=0;for(int layer=0;layer<3;layer++)wear+=owner.layer(layer).catalystStack().getDamageValue();
             // Conversion is continuous: one and a half batches of feed go straight through, and only the batch that completes wears a bed.
-            h.assertTrue(owner.tank(0).isEmpty() && fluid(h,CENTRE,Direction.DOWN).drain(1000000,SIMULATE).getAmount()==13500 && wear==4,
+            h.assertTrue(owner.tank(0).isEmpty() && fluid(h,CENTRE,Direction.DOWN).drain(1000000,SIMULATE).getAmount()==LOOP_GAS+13500 && wear==4,
                 "One and a half batches convert continuously and the completed batch wears one more bed: "+owner.tank(0).getAmount()+" left, wear "+wear);
             owner.process(100);h.assertTrue(owner.status().equals("no_feed"),"With its feed used up the reactor waits: "+owner.status());
             h.succeed();
@@ -160,13 +168,16 @@ public class ReactionTowerGameTests {
         h.runAfterDelay(10,()->{
             heat(h);var owner=owner(h);var worn=new ItemStack(CEItems.IRON_CATALYST.get());worn.setDamageValue(worn.getMaxDamage()-1);load(owner,1,worn);
             fluid(h,BASE.offset(2,0,1),Direction.EAST).fill(FluidForm.COMPRESSED_SYNTHESIS_FEED.stack(20000),EXECUTE);
-            owner.process(100);owner.process(100);
-            h.assertTrue(owner.tank(0).getAmount()==10000 && owner.status().equals("catalyst"),"The last batch spends the catalyst and the tower stops: "+owner.status());
+            pressurise(owner,FluidForm.HOT_SYNTHESIS_MIXTURE.stack(1));
+            // One hot bed runs faster than its recipe's own time, so the batch is taken in small steps: it ends within a step of the first batch.
+            for(int i=0;i<80 && !owner.status().equals("catalyst");i++)owner.process(5);
+            int left=owner.tank(0).getAmount();
+            h.assertTrue(left>=7000 && left<=10000 && owner.status().equals("catalyst"),"The last batch spends the catalyst and the tower stops: "+owner.status()+" "+left);
             var spent=items(h,CENTRE.above(2),Direction.UP).extractItem(0,1,false);
             h.assertTrue(spent.is(CEItems.IRON_CATALYST.get()) && owner.layer(0).catalystStack().isEmpty() && owner.layer(0).hasTray(),"A funnel takes the spent catalyst out and leaves the tray");
             h.assertTrue(worn.getMaxDamage()==CEItems.CATALYST_BATCHES && h.getLevel().getRecipeManager().byKey(CreatePlant.location("iron_catalyst_regeneration")).isPresent() && !spent.isRepairable(),"A catalyst lasts "+CEItems.CATALYST_BATCHES+" batches and comes back with metal, not by joining two worn ones");
             var saved=owner.saveWithoutMetadata(h.getLevel().registryAccess());owner.loadWithComponents(saved,h.getLevel().registryAccess());
-            h.assertTrue(owner.tank(0).getAmount()==10000,"The feed survives a reload");
+            h.assertTrue(owner.tank(0).getAmount()==left,"The feed survives a reload");
             h.succeed();
         });
     }
