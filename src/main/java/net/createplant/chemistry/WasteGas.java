@@ -16,7 +16,7 @@ import net.neoforged.neoforge.fluids.FluidStack;
 /** Reference-volume properties survive dilution, draining and transfer of a contaminated stream. */
 public record WasteGas(double density,double heatCapacity,double molarMass,int hazards) {
     public static final int FUEL=1,OXIDIZER=2;
-    public static final WasteGas DEFAULT=new WasteGas(.00125,1040,.028014,0);
+    public static final WasteGas DEFAULT=new WasteGas(Moles.PER_GAS_MILLIBUCKET*.028014,1040,.028014,0);
     public static final Codec<WasteGas> CODEC=RecordCodecBuilder.create(i->i.group(
         Codec.doubleRange(1e-9,100).fieldOf("density").forGetter(WasteGas::density),
         Codec.doubleRange(1,100000).fieldOf("heat_capacity").forGetter(WasteGas::heatCapacity),

@@ -72,7 +72,7 @@ public final class FluidThermal {
         // A substance that is a liquid at its own state, boiled here: the same mass spread over its gas volume, as the phase change counts it.
         return BOILED.computeIfAbsent(type,fluid->{
             var liquid=nominalProperties(fluid);
-            return new Properties(liquid.initialKelvin(),liquid.kilogramsPerLitre()/PhaseChange.ratio(stack.copyWithAmount(1)),vapourCp(fluid));
+            return new Properties(liquid.initialKelvin(),FluidMaterials.gasDensity(fluid),vapourCp(fluid));
         });
     }
     /** A gas mixture holds the summed heat capacity of its parts: their total mass over its volume, at their mass-weighted cp. */
@@ -97,8 +97,9 @@ public final class FluidThermal {
             if (id.getNamespace().equals(net.createplant.CreatePlant.MOD_ID) && initial==293) initial=293.15;
             if (id.getNamespace().equals("minecraft") && (name.equals("water") || name.equals("flowing_water"))) return new Properties(293.15,1,4180);
             double[] material=(id.getNamespace().equals(net.createplant.CreatePlant.MOD_ID) || id.getNamespace().equals("createdieselgenerators")) ? MATERIALS.get(name.startsWith("flowing_") ? name.substring(8) : name) : null;
-            if (material!=null) return new Properties(initial,material[0],material[1]);
-            if (FluidMaterials.gas(fluid)) return new Properties(initial,FluidMaterials.referenceDensity(fluid,initial),gasCp(fluid));
+            boolean steam=name.endsWith("steam");
+            if (material!=null) return new Properties(initial,FluidMaterials.gas(fluid) && !steam ? FluidMaterials.gasDensity(fluid) : material[0],material[1]);
+            if (FluidMaterials.gas(fluid)) return new Properties(initial,steam ? FluidMaterials.referenceDensity(fluid,initial) : FluidMaterials.gasDensity(fluid),gasCp(fluid));
             return new Properties(initial,Math.clamp(Math.abs(fluid.getFluidType().getDensity())/1000d,.000001,100),1000);
         });
     }

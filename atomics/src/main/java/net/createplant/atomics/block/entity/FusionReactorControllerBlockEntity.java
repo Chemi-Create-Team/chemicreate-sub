@@ -20,6 +20,7 @@ import net.createplant.atomics.fusion.FusionStructure;
 import net.createplant.atomics.registry.CEFusion;
 import net.createplant.safety.ToxicGas;
 import net.createplant.thermal.FluidThermal;
+import net.createplant.thermal.PhaseChange;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -54,7 +55,7 @@ public class FusionReactorControllerBlockEntity extends SmartBlockEntity impleme
     public static final int LIQUID_HELIUM_CAPACITY = 64_000;
     public static final int HELIUM_EXHAUST_CAPACITY = 64_000_000;
     public static final int COOLANT_CAPACITY = 1_200_000;
-    public static final int HELIUM_VOLUME_RATIO = 753;
+    public static int heliumVolumeRatio() { return PhaseChange.ratio(new FluidStack(CEIsotopeGases.HELIUM_GAS.get(), 1)); }
     public static final double MIN_PLASMA_HEATING_WATTS = 40_000_000;
     private static final double BLANKET_HEAT_CAPACITY = 500_000_000;
     private static final double BLANKET_TRIP_KELVIN = 650;
@@ -271,7 +272,7 @@ public class FusionReactorControllerBlockEntity extends SmartBlockEntity impleme
     }
 
     private void coolMagnets() {
-        boolean cooling = cryogenicCommand && !liquidHelium.isEmpty() && heliumExhaust.getAmount() <= HELIUM_EXHAUST_CAPACITY - HELIUM_VOLUME_RATIO;
+        boolean cooling = cryogenicCommand && !liquidHelium.isEmpty() && heliumExhaust.getAmount() <= HELIUM_EXHAUST_CAPACITY - heliumVolumeRatio();
         if (!cooling) {
             coilKelvin = Math.min(293.15, coilKelvin + .001 + FusionPhysics.magnetCharge(magnetJoules) * .001);
             return;
@@ -294,11 +295,11 @@ public class FusionReactorControllerBlockEntity extends SmartBlockEntity impleme
     }
 
     private int boilHelium(int requested) {
-        int room = (HELIUM_EXHAUST_CAPACITY - heliumExhaust.getAmount()) / HELIUM_VOLUME_RATIO;
+        int room = (HELIUM_EXHAUST_CAPACITY - heliumExhaust.getAmount()) / heliumVolumeRatio();
         int amount = Math.min(requested, Math.min(liquidHelium.getAmount(), room));
         if (amount <= 0) return 0;
         liquidHelium = shrink(liquidHelium, amount);
-        FluidStack gas = FluidThermal.at(new FluidStack(CEIsotopeGases.HELIUM_GAS.get(), amount * HELIUM_VOLUME_RATIO), 293.15);
+        FluidStack gas = FluidThermal.at(new FluidStack(CEIsotopeGases.HELIUM_GAS.get(), amount * heliumVolumeRatio()), 293.15);
         heliumExhaust = FluidThermal.add(heliumExhaust, gas, gas.getAmount());
         setChanged();
         return amount;

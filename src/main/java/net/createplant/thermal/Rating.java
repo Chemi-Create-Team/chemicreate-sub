@@ -14,6 +14,7 @@ public record Rating(double minKelvin,double maxKelvin,double maxPascal) {
     public void describe(List<Component> lines,net.neoforged.neoforge.fluids.FluidStack contents) {
         describe(lines);
         if(!contents.isEmpty())lines.add(FluidState.describe(contents).copy().withStyle(verdict(FluidState.kelvin(contents),FluidState.pascal(contents)).equals("safe") ? ChatFormatting.GREEN : ChatFormatting.RED));
+        net.createplant.mixture.MixtureGoggleHelper.appendPartials(lines,contents);
     }
     public void describe(List<Component> lines) {
         lines.add(Component.translatable("fluid_state."+CreatePlant.MOD_ID+".rating",FluidState.temperatureText(minKelvin),FluidState.temperatureText(maxKelvin),FluidState.pressureText(maxPascal)));

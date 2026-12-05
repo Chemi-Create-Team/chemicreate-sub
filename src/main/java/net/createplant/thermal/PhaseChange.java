@@ -28,7 +28,7 @@ public final class PhaseChange {
         if (stack.is(net.minecraft.world.level.material.Fluids.WATER)) return 1;
         var type = stack.getFluid();
         var nominal = FluidThermal.nominalProperties(type);
-        double referenceGas = FluidMaterials.molarMass(type) * 100 / (FluidMaterials.R * 298.15);
+        double referenceGas = FluidMaterials.gasDensity(type);
         double liquidDensity = FluidMaterials.gas(type) ? 1 : nominal.kilogramsPerLitre();
         return (int)Math.clamp(Math.round(liquidDensity / referenceGas),1,1_000_000);
     }

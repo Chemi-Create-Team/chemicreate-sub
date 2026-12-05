@@ -24,16 +24,16 @@ public class CarbonOxideGameTests {
     public static void oxygenAndCoAreConsumedOnlyAfterACompleteCatalyticBatch(GameTestHelper h) {
         var tower=ReactionTowerGameTests.tower(h.getLevel(),h.absolutePos(new BlockPos(4,2,4)),3,CEItems.OXIDATION_CATALYST.toStack());
         var input=ReactionTowerGameTests.port(tower);var output=ReactionTowerGameTests.port(tower);
-        var co=new FluidStack(CEProcessFluids.CARBON_MONOXIDE.get(),1000);var oxygen=new FluidStack(CEFluids.OXYGEN_GAS.get(),465);
+        var co=new FluidStack(CEProcessFluids.CARBON_MONOXIDE.get(),1000);var oxygen=new FluidStack(CEFluids.OXYGEN_GAS.get(),500);
         h.assertTrue(input.fill(co,SIMULATE)==1000 && input.getFluidInTank(0).isEmpty(),"A preview cannot create CO stock");
         h.assertTrue(input.fill(co,EXECUTE)==1000,"The bottom side accepts a finite CO feed");
         tower.process(220);
         h.assertTrue(output.drain(1000,SIMULATE).isEmpty(),"CO alone cannot produce CO2");
-        h.assertTrue(input.fill(oxygen,EXECUTE)==465,"Oxygen must be supplied");
+        h.assertTrue(input.fill(oxygen,EXECUTE)==500,"Oxygen must be supplied");
         tower.process(100);
         var request=new FluidStack(CEProcessFluids.CARBON_DIOXIDE.get(),2000);
         var preview=output.drain(request,SIMULATE);var product=output.drain(request,EXECUTE);
-        h.assertTrue(preview.getAmount()==1000 && product.getAmount()==1000,"A paid 1000 CO + 465 O2 batch yields 1000 CO2 at the bottom of the reaction tower");
+        h.assertTrue(preview.getAmount()==1000 && product.getAmount()==1000,"A paid 1000 CO + 500 O2 batch yields 1000 CO2 at the bottom of the reaction tower");
         tower.process(100);
         h.assertTrue(output.drain(request,EXECUTE).isEmpty(),"No free repeat batch");
         double mass=FluidMaterials.mass(co)+FluidMaterials.mass(oxygen);

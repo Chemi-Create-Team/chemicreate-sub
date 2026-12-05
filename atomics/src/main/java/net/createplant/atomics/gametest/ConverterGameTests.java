@@ -133,7 +133,7 @@ public final class ConverterGameTests {
         insert(raw, CEItems.QUICKLIME.get(), 4);
         if (metalFeed(helper).fill(desulfurized(), EXECUTE) != 6_400) throw new IllegalStateException("The liquid inlet rejected hot metal");
         IFluidHandler lance = fluids(helper, ConverterStructure.lance(ORIGIN, FACING), Direction.UP);
-        FluidStack oxygen = liquid ? net.createplant.thermal.FluidForm.LIQUID_OXYGEN.stack(92) : new FluidStack(CEFluids.OXYGEN_GAS.get(), 64_000);
+        FluidStack oxygen = liquid ? net.createplant.thermal.FluidForm.LIQUID_OXYGEN.stack(Math.ceilDiv(64_000, net.createplant.thermal.PhaseChange.ratio(new FluidStack(CEFluids.OXYGEN_GAS.get(), 1)))) : new FluidStack(CEFluids.OXYGEN_GAS.get(), 64_000);
         if (lance.fill(oxygen, EXECUTE) != oxygen.getAmount()) throw new IllegalStateException("Converter rejected oxygen charge");
     }
 
@@ -232,7 +232,7 @@ public final class ConverterGameTests {
         converter.runProcess(800);
         helper.assertTrue(products(converter) == 8 && metalTap(helper).getFluidInTank(0).getAmount() == 6_400
             && converter.gasOutput().getFluidAmount() == 128_000
-            && converter.gasInput().isEmpty(), "92 mB liquid oxygen supplies the same charge without duplication");
+            && converter.gasInput().isEmpty(), "The liquid-oxygen equivalent supplies the same charge without duplication");
         helper.succeed();
     }
 

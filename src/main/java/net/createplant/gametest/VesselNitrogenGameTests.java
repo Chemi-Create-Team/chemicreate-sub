@@ -16,6 +16,7 @@ import net.createplant.registry.CEProcessFluids;
 import net.createplant.registry.CETransport;
 import net.createplant.thermal.FluidMaterials;
 import net.createplant.thermal.FluidThermal;
+import net.createplant.thermal.PhaseChange;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
@@ -42,11 +43,13 @@ public class VesselNitrogenGameTests {
         } finally { }
         DistillationGameTests.run(owner, 10 * DistillationProfile.CYCLE_TICKS + 5);
         int initial = owner.stock(DistillationProfile.NITROGEN);
+        int ratio = PhaseChange.ratio(new FluidStack(CEFluids.NITROGEN_GAS.get(), 1));
+        int afterTake = initial - 100 - 3 * ratio, wholeLiquid = afterTake / ratio, leftover = afterTake - wholeLiquid * ratio;
         var outlet = DistillationGameTests.outlet(owner, 13);
         h.assertTrue(initial == 7800 && owner.stock(DistillationProfile.AIR) == 0 && outlet.getTanks() == 2
             && outlet.getFluidInTank(0).is(CEFluids.NITROGEN_GAS.get()) && outlet.getFluidInTank(0).getAmount() == initial
-            && FluidForm.LIQUID_NITROGEN.matches(outlet.getFluidInTank(1)) && outlet.getFluidInTank(1).getAmount() == 12,
-            "The nitrogen outlet advertises gas and floor(stock / 646) liquid without duplicating its stored material");
+            && FluidForm.LIQUID_NITROGEN.matches(outlet.getFluidInTank(1)) && outlet.getFluidInTank(1).getAmount() == initial / ratio,
+            "The nitrogen outlet advertises gas and floor(stock / ratio) liquid without duplicating its stored material");
         var liquidRequest = FluidForm.LIQUID_NITROGEN.stack(3);
         var preview = outlet.drain(liquidRequest, SIMULATE);
         h.assertTrue(preview.getAmount() == 3 && FluidForm.LIQUID_NITROGEN.matches(preview)
@@ -55,8 +58,8 @@ public class VesselNitrogenGameTests {
         var liquid = outlet.drain(liquidRequest, EXECUTE);
         var gas = outlet.drain(100, EXECUTE);
         h.assertTrue(liquid.getAmount() == 3 && gas.is(CEFluids.NITROGEN_GAS.get()) && gas.getAmount() == 100
-            && owner.stock(DistillationProfile.NITROGEN) == 5762 && outlet.getFluidInTank(1).getAmount() == 8,
-            "Taking three liquid mB debits exactly 1938 gas mB; taking gas then debits the same stock once");
+            && owner.stock(DistillationProfile.NITROGEN) == afterTake && outlet.getFluidInTank(1).getAmount() == wholeLiquid,
+            "Taking three liquid mB debits exactly three ratios of gas mB; taking gas then debits the same stock once");
 
         BlockPos smart = base.above(13).north(), pump = smart.north(), receiver = pump.north(), cog = pump.east(), motor = cog.south();
         h.setBlock(smart, AllBlocks.SMART_FLUID_PIPE.getDefaultState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH));
@@ -74,7 +77,7 @@ public class VesselNitrogenGameTests {
             "A real fluid container can hold the liquid-nitrogen filter sample");
         h.runAfterDelay(5, () -> ((CreativeMotorBlockEntity) h.getBlockEntity(motor)).generatedSpeed.setValue(128));
         h.runAfterDelay(40, () -> {
-            h.assertTrue(stored.getFluid().isEmpty() && owner.stock(DistillationProfile.NITROGEN) == 5762,
+            h.assertTrue(stored.getFluid().isEmpty() && owner.stock(DistillationProfile.NITROGEN) == afterTake,
                 "A mismatched native smart-pipe filter cannot drain either phase from the column");
             boolean accepted = selection.setFilter(sample);
             var current = DistillationGameTests.outlet(owner, 13);
@@ -93,16 +96,16 @@ public class VesselNitrogenGameTests {
             var received = stored.getFluid();
             var live = DistillationGameTests.outlet(owner, 13);
             int remaining = owner.stock(DistillationProfile.NITROGEN);
-            h.assertTrue(FluidForm.LIQUID_NITROGEN.matches(received) && received.getAmount() == 8 && remaining == 594
-                && live.getFluidInTank(1).isEmpty() && live.getFluidInTank(0).getAmount() == 594,
+            h.assertTrue(FluidForm.LIQUID_NITROGEN.matches(received) && received.getAmount() == wholeLiquid && remaining == leftover
+                && live.getFluidInTank(1).isEmpty() && live.getFluidInTank(0).getAmount() == leftover,
                 "An outlet-mounted smart pipe and real Create pump extract only whole liquid mB and retain the gas remainder: stock=" + remaining
                     + ", destination=" + received + ", filter=" + selection.getFilter());
             double initialMass = FluidMaterials.mass(new FluidStack(CEFluids.NITROGEN_GAS.get(), initial));
             double finalMass = FluidMaterials.mass(gas) + FluidMaterials.mass(liquid) + FluidMaterials.mass(received)
                 + FluidMaterials.mass(new FluidStack(CEFluids.NITROGEN_GAS.get(), remaining));
-            h.assertTrue(remaining + gas.getAmount() + (liquid.getAmount() + received.getAmount()) * 646 == initial
-                && Math.abs(finalMass - initialMass) < initialMass * 1e-9 && sampleContainer.getFluidInTank(0).getAmount() == 1000,
-                "Mixed gas/liquid recovery preserves exact nitrogen mass, integer stock and the unchanged filter sample");
+            h.assertTrue(remaining + gas.getAmount() + (liquid.getAmount() + received.getAmount()) * ratio == initial
+                && Math.abs(finalMass - initialMass) < initialMass * 1e-3 && sampleContainer.getFluidInTank(0).getAmount() == 1000,
+                "Mixed gas/liquid recovery preserves nitrogen mass to the whole-number ratio's rounding (693.4 rounds to 693), integer stock and the unchanged filter sample");
             h.succeed();
         });
     }

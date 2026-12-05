@@ -17,9 +17,17 @@ public final class MixtureGoggleHelper {
         for (var component : sorted) lines.add(Component.translatable("mixture.create_refinery_n_reactors.component", component.getHoverName(), component.getAmount(), String.format(Locale.ROOT, "%.1f", component.getAmount() * 100d / total)));
         return List.copyOf(lines);
     }
+    /** One indented line per component of a gas mixture: its partial pressure and mole fraction. */
+    public static void appendPartials(List<Component> lines, FluidStack stack) {
+        if (stack.isEmpty() || !MixtureHelper.composite(stack) || !net.createplant.thermal.FluidState.gas(stack)) return;
+        for (var partial : net.createplant.thermal.TankPressure.partialPascals(stack, net.createplant.thermal.FluidState.pascal(stack)))
+            lines.add(Component.translatable("mixture.create_refinery_n_reactors.partial", ChemicalReadout.name(partial.part()),
+                net.createplant.thermal.FluidState.pressureText(partial.pascal()), String.format(Locale.ROOT, "%.1f", partial.fraction() * 100)));
+    }
     public static void appendSummary(List<Component> lines, FluidStack stack) {
         var full = describe(stack);if (full.isEmpty()) return;
         lines.add(full.getFirst().copy().append(" · ").append(net.createplant.thermal.FluidState.describe(stack)));
+        appendPartials(lines, stack);
         lines.addAll(full.subList(1, full.size()));
     }
 
@@ -41,7 +49,7 @@ public final class MixtureGoggleHelper {
         lines.clear();
         lines.add(Component.translatable("mixture.create_refinery_n_reactors.gas_layers", String.format(Locale.ROOT, "%,d", total), String.format(Locale.ROOT, "%,d", capacity)));
         var state=layers.size()==1 ? layers.getFirst() : null;
-        if(state!=null)lines.add(net.createplant.thermal.FluidState.describe(state));
+        if(state!=null){lines.add(net.createplant.thermal.FluidState.describe(state));appendPartials(lines,state);}
         for(var gas:merged)lines.add(share(ChemicalReadout.name(gas),gas.getAmount(),total));
         return true;
     }

@@ -63,7 +63,7 @@ public class FusionGameTests {
         helper.assertTrue(coolant < FusionPhysics.RATED_COOLANT_MB_PER_TICK,
             "The 200-250 C coolant rating removes the default 400 MW setpoint and 40 MW house load: " + coolant + " mB/t");
         helper.assertTrue(PhaseChange.ofLiquid(FluidForm.LIQUID_HELIUM.stack(1)).ratio()
-            == FusionReactorControllerBlockEntity.HELIUM_VOLUME_RATIO, "One liquid-helium mB expands to 753 gas mB");
+            == FusionReactorControllerBlockEntity.heliumVolumeRatio(), "One liquid-helium mB expands to its phase-change gas mB");
         helper.assertTrue(FusionStructure.count(FusionStructure.Role.CASING) > 20
             && FusionStructure.count(FusionStructure.Role.COIL) == 48
             && FusionStructure.count(FusionStructure.Role.BLANKET) > 20,
