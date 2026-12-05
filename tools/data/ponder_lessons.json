@@ -2780,9 +2780,9 @@
     "zh_cn": "在搅拌槽中超加热锆石与硫酸。\n%s → %s"
   },
   "guide.manufacturing_zirconium.step_3": {
-    "en_us": "Solution left in the stirred tank forms hydrate when heated and stirred. Or pipe it into a second tank. Use a funnel to collect the hydrate.\n%s → %s",
-    "ja_jp": "槽に残った硫酸ジルコニウム溶液は、そのまま加熱と攪拌を続けると水和物になります。配管で別の槽に送っても作れます。水和物はファンネルで取り出します。\n%s → %s",
-    "zh_cn": "槽内留下的硫酸锆溶液继续加热和搅拌即可结晶。也可通过管道送到另一个搅拌槽。用漏斗取出水合物。\n%s → %s"
+    "en_us": "Solution left in the stirred tank forms hydrate when heated and stirred. Or pipe it into a second tank. Use a funnel to collect the hydrate. The steam leaves through the tank's gas outlet pipe; if nothing draws it off, the pressure builds until the tank is full and the batch waits.\n%s → %s",
+    "ja_jp": "槽に残った硫酸ジルコニウム溶液は、そのまま加熱と攪拌を続けると水和物になります。配管で別の槽に送っても作れます。水和物はファンネルで取り出します。出る蒸気は槽の気体の出口から配管で抜きます。抜かないと槽の圧力が上がり、満杯になると止まります。\n%s → %s",
+    "zh_cn": "槽内留下的硫酸锆溶液继续加热和搅拌即可结晶。也可通过管道送到另一个搅拌槽。用漏斗取出水合物。蒸汽经槽的气体出口管道排出；若不抽走，压力会升高，槽满后停止。\n%s → %s"
   },
   "guide.manufacturing_zirconium.step_4": {
     "en_us": "Feed the hydrate into a heated stirred tank. Route the zirconyl sulfate to calcining.\n%s → %s",

@@ -692,24 +692,28 @@ public class ReactorMachineBlockEntity extends KineticBlockEntity {
         gasBlocked=false;outputBlocked=false;
         ItemStack[] items=items();FluidStack[] fluids=mixingFluids();
         int count=0;
-        while (count<parallel && runBatch(recipe,items,fluids,recipe.getRollableResultsAsItemStacks(),reuseLiquidProducts)) count++;
+        while (count<parallel && runBatch(recipe,items,fluids,recipe.getRollableResultsAsItemStacks(),reuseLiquidProducts,module()==ReactorModule.STIRRED)) count++;
         return count;
     }
     /** Takes one batch out of the given stacks and puts its products in; false when it does not fit, the stacks then being spoilt. */
     private boolean runBatch(StandardProcessingRecipe<RecipeInput> recipe,ItemStack[] items,FluidStack[] fluids,List<ItemStack> products) {
-        return runBatch(recipe,items,fluids,products,false);
+        return runBatch(recipe,items,fluids,products,false,false);
     }
-    private boolean runBatch(StandardProcessingRecipe<RecipeInput> recipe,ItemStack[] items,FluidStack[] fluids,List<ItemStack> products,boolean reuseLiquidProducts) {
+    private boolean runBatch(StandardProcessingRecipe<RecipeInput> recipe,ItemStack[] items,FluidStack[] fluids,List<ItemStack> products,boolean reuseLiquidProducts,boolean venting) {
         var consumed=takeItems(recipe,items);
         if (consumed==null) return false;
         for (var ingredient:recipe.getFluidIngredients())
             if (withdrawFluid(recipe instanceof PressureReactionRecipe,reuseLiquidProducts,ingredient,(long)ingredient.amount()*Concentration.NORMAL,fluids)>0) return false;
         if (!putItems(items,batchProducts(recipe,consumed,products))) { outputBlocked=true;return false; }
         productsAtContents(heatOfReaction(recipe));
-        try { for (FluidStack template:recipe.getFluidResults()) if (!putFluid(fluids,template)) { outputBlocked=true;return false; } }
+        try { for (FluidStack template:recipe.getFluidResults()) if (!(venting && vapour(template)) && !putFluid(fluids,template)) { outputBlocked=true;return false; } }
         finally { productKelvin=Double.NaN; }
         if (gasIn(fluids)>batchGasLimit()) { gasBlocked=true;return false; }
         return true;
+    }
+    /** A gas that is a liquid at ambient conditions, such as steam: boiled off, so a stirred batch lets it out a little every tick instead of needing room for all of it before it starts. */
+    private static boolean vapour(FluidStack product) {
+        return FluidState.gas(product) && !FluidState.gas(product,FluidState.AMBIENT_K,FluidState.ATMOSPHERIC_PA);
     }
 
     private static List<ItemStack> takeItems(StandardProcessingRecipe<RecipeInput> recipe,ItemStack[] items) {
