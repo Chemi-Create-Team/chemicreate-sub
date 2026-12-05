@@ -30,7 +30,7 @@ import static net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction
 public class PressureCookerGameTests {
     private static final BlockPos BASE = new BlockPos(4, 3, 4);
     /** Four seething burners boil a mB of steam off every few ticks: by now the pressure is well above an atmosphere and the water is still more than half there. */
-    private static final int HEATED_TICKS = 60;
+    private static final int HEATED_TICKS = 200;
 
     /** A 2x2 vessel of 1000 mB of water over four lit burners, the lid closed unless {@code open}. */
     private static LiddedVesselBlockEntity cooker(GameTestHelper h, boolean open) {
@@ -43,6 +43,10 @@ public class PressureCookerGameTests {
         }
         var vessel = (LiddedVesselBlockEntity) ((LiddedVesselBlockEntity) h.getBlockEntity(BASE)).getControllerBE();
         h.assertTrue(vessel.getTankInventory().fill(new FluidStack(Fluids.WATER, 1000), EXECUTE) == 1000, "The vessel takes the water");
+        // A burner now gives 15 times less heat, so the water starts warm and the burners only have to finish the job in the allowed ticks.
+        var warm = vessel.getTankInventory().getFluid().copy();
+        FluidState.setKelvin(warm, 370);
+        vessel.getTankInventory().setFluid(warm);
         if (open) vessel.toggleLid();
         h.assertTrue(vessel.open() == open, "The lid is " + (open ? "open" : "closed"));
         return vessel;

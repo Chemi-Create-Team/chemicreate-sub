@@ -44,13 +44,13 @@ public class SeasonalPlantGameTests {
         var water = new FluidStack(Fluids.WATER, 80);
         var fluids = List.of(water);
         var heater = new TankHeating();
-        for (int n = 0; n < 4; n++) heater.tick(fluids, TankHeating.LIT_WATTS);
+        for (int n = 0; n < 60; n++) heater.tick(fluids, TankHeating.LIT_WATTS);
         h.assertTrue(FluidState.kelvin(water) > FluidState.nominalKelvin(Fluids.WATER) + .01 && !FluidState.gas(water), "Eighty mB of water on one burner warms but has not boiled away after two seconds");
         var saved = new net.minecraft.nbt.CompoundTag();
         heater.write(saved, h.getLevel().registryAccess());
         var restored = new TankHeating();
         restored.read(saved, h.getLevel().registryAccess());
-        for (int n = 0; n < 4; n++) restored.tick(fluids, TankHeating.LIT_WATTS);
+        for (int n = 0; n < 60; n++) restored.tick(fluids, TankHeating.LIT_WATTS);
         h.assertTrue(FluidState.gas(water) && water.getAmount() == 80 * net.createplant.thermal.Steam.ratio(), "Heating resumes after reload and the water boils to its whole steam");
         h.succeed();
     }

@@ -176,20 +176,23 @@ public final class TurbineIntegrationGameTests {
             for (int i = 0; i < ends.length; i++) {
                 ends[i].generateSteam();
                 var steam = outputs[i].drain(Integer.MAX_VALUE, EXECUTE);
-                h.assertTrue(Steam.is(steam) && Math.abs(Steam.joulesPerMb(steam) - Steam.joulesPerMb(grade)) * Steam.MB_PER_KG < 1 && turbinePort.fill(steam, EXECUTE) == steam.getAmount(), "A roof outlet carries its row's rated steam into the actual turbine inlet");
+                // A burner now gives 15 times less heat, so a row boils a mB of water only every few ticks and a tick may carry no steam at all.
+                h.assertTrue(steam.isEmpty() || Steam.is(steam) && Math.abs(Steam.joulesPerMb(steam) - Steam.joulesPerMb(grade)) * Steam.MB_PER_KG < 1 && turbinePort.fill(steam, EXECUTE) == steam.getAmount(), "A roof outlet carries its row's rated steam into the actual turbine inlet");
                 charge += steam.getAmount();
             }
             h.assertTrue(turbine.thermodynamics().step(true, charge) == charge, "The high-pressure rotor expands the whole charge");
             totalSU += turbine.calculateAddedStressCapacity() * turbine.getGeneratedSpeed();
             converted += turbine.getSteamCapability().drain(charge, EXECUTE).getAmount();
         }
+        h.assertTrue(converted > 0, "The boiler steamed the turbine over the run");
         double joules = Steam.joulesPerMb(Steam.saturated(60e5, 1)) * Steam.MB_PER_KG;
         double target = TankHeating.LIT_WATTS * (joules - 2008) / joules * 3 * length * (superheated ? 2 : 1);
         h.assertTrue(Math.abs(totalSU / ticks - target) < 50, "Mean Create stress capacity matches the burner count: " + totalSU / ticks + " / " + target);
         h.assertTrue(root.getTankInventory().getFluidAmount() + converted / Steam.ratio() == water, "Boiling and turbine expansion conserve the finite water charge");
 
         var header = part(h, BASE.above(2));
-        ends[2].generateSteam();
+        // One tick of a burner no longer boils a whole mB, so step each row until it has steam again.
+        for (var end : ends) for (int tick = 0; tick < 15 && end.steam().isEmpty(); tick++) end.generateSteam();
         h.setBlock(BASE.offset(length - 1, -1, 2), AllBlocks.BLAZE_BURNER.getDefaultState());
         ends[2].generateSteam();
         h.assertTrue(ends[2].status().equals("heat") && !ends[2].steam().isEmpty(), "The stopped last row retains steam while the other rows run");

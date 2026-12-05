@@ -36,7 +36,7 @@ public final class GasifierBlockEntity extends SmartBlockEntity implements IHave
     private static final int REACTION_TEMPERATURE = 800, SPEED = 10;
     /**
      * The heat balance of the furnace body: each heat level of the burner below gives {@link net.createplant.thermal.TankHeating#LIT_WATTS}
-     * (75 MW), the walls lose 76.5 kW per kelvin above 20 C (so one lit burner settles at 1000 C), and the body warms by its heat capacity
+     * (5 MW), the walls lose 5.1 kW per kelvin above 20 C (so one lit burner settles at 1000 C), and the body warms by its heat capacity
      * (600 kJ/K). A batch takes 36 MJ for the endothermic gasification. Heat units are kJ (see HeatContent).
      */
     private static final double BURNER_WATTS = net.createplant.thermal.TankHeating.LIT_WATTS, SCALE = BURNER_WATTS / 1e6,

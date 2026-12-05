@@ -44,6 +44,16 @@ public final class IndustrialExpansionGameTests {
         return (HorizontalTankBlockEntity) ((HorizontalTankBlockEntity) h.getBlockEntity(origin)).getControllerBE();
     }
 
+    /** Heat one tick of a burner gives is 15 times less than it was, so a boiler gets that many ticks where one used to do. */
+    private static final int BURNER_TICKS = 15;
+
+    /** Whether any of the ticks made steam, as the last one may only be heating up for the next mB. */
+    private static boolean boil(HorizontalTankBlockEntity cell) {
+        boolean ran = false;
+        for (int i = 0; i < BURNER_TICKS; i++) { cell.generateSteam();ran |= cell.status().equals("running"); }
+        return ran;
+    }
+
     private static void burner(GameTestHelper h, BlockPos pos, boolean superheated) {
         h.setBlock(pos.below(), AllBlocks.BLAZE_BURNER.getDefaultState().setValue(BlazeBurnerBlock.HEAT_LEVEL,
             superheated ? BlazeBurnerBlock.HeatLevel.SEETHING : BlazeBurnerBlock.HeatLevel.KINDLED));
@@ -58,11 +68,11 @@ public final class IndustrialExpansionGameTests {
     public static void horizontalTanksBoilAtAnyLengthAlongBothHorizontalAxes(GameTestHelper h) {
         var shortBoiler = boiler(h, BASE, Direction.Axis.X, 2);burner(h, BASE, true);burner(h, BASE.east(), true);
         port(h, BASE, Direction.NORTH).fill(new FluidStack(Fluids.WATER, 1000), FluidAction.EXECUTE);
-        var shortEnd = (HorizontalTankBlockEntity) h.getBlockEntity(BASE.east());shortEnd.generateSteam();
-        h.assertTrue(shortBoiler.getHeight() == 2 && shortEnd.steam().getFluidAmount() > 0 && shortEnd.status().equals("running"), "Two heated cells already boil water");
+        var shortEnd = (HorizontalTankBlockEntity) h.getBlockEntity(BASE.east());boolean ran = boil(shortEnd);
+        h.assertTrue(shortBoiler.getHeight() == 2 && shortEnd.steam().getFluidAmount() > 0 && ran, "Two heated cells already boil water");
         var z = boiler(h, new BlockPos(3, 2, 8), Direction.Axis.Z, 3);burner(h, new BlockPos(3, 2, 10), false);
         port(h, new BlockPos(3, 2, 8), Direction.WEST).fill(new FluidStack(Fluids.WATER, 1000), FluidAction.EXECUTE);
-        var zEnd = (HorizontalTankBlockEntity) h.getBlockEntity(new BlockPos(3, 2, 10));zEnd.generateSteam();
+        var zEnd = (HorizontalTankBlockEntity) h.getBlockEntity(new BlockPos(3, 2, 10));boil(zEnd);
         h.assertTrue(z.getHeight() == 3 && highPressure(zEnd.steam().getFluid()), "A tank along Z boils at its south end");h.succeed();
     }
 
@@ -72,13 +82,13 @@ public final class IndustrialExpansionGameTests {
         var boiler = (HorizontalTankBlockEntity) h.getBlockEntity(BASE.east(2));
         var feed = FluidThermal.at(new FluidStack(Fluids.WATER, 1000), 293.15);
         port(h, BASE, Direction.NORTH).fill(feed, FluidAction.EXECUTE);double initial = FluidThermal.energy(root.getTankInventory().getFluid());
-        boiler.generateSteam();
+        boil(boiler);
         int water = root.getTankInventory().getFluidAmount(), steam = boiler.steam().getFluidAmount();
         h.assertTrue(steam > 0 && steam % Steam.ratio() == 0 && water + steam / Steam.ratio() == 1000, "Tube steam keeps water-equivalent mass: " + water + "+" + steam);
         h.assertTrue(highPressure(boiler.steam().getFluid()), "Superheated burners retain the boiler’s high-pressure steam");
         double credit=boiler.saveWithoutMetadata(h.getLevel().registryAccess()).getDouble("TubeHeat");
         double joules=Steam.joulesPerMb(Steam.saturated(60e5, 1));
-        h.assertTrue(Math.abs(steam*joules+credit-boiler.heatWatts()/20)<.1,"Fixed steam cost plus rounding credit equals paid heater heat");
+        h.assertTrue(Math.abs(steam*joules+credit-BURNER_TICKS*boiler.heatWatts()/20)<.1,"Fixed steam cost plus rounding credit equals paid heater heat");
         h.assertTrue(Math.abs(boiler.heatWatts() - 3 * 2 * net.createplant.thermal.TankHeating.LIT_WATTS) < .1,
             "Three superheated burners supply the calibrated heat for their rated steam rate");h.succeed();
     }
@@ -89,7 +99,7 @@ public final class IndustrialExpansionGameTests {
         var boiler = (HorizontalTankBlockEntity) h.getBlockEntity(BASE.east(2));
         port(h, BASE, Direction.NORTH).fill(new FluidStack(Fluids.WATER, 1000), FluidAction.EXECUTE);
         boiler.steam().fill(FluidForm.SUPERHEATED_STEAM.stack(1000),FluidAction.EXECUTE);
-        boiler.generateSteam();
+        boil(boiler);
         var mixed = boiler.steam().getFluid();
         // Steam is water in its gas state, so leftover superheated steam and new steam share the buffer at their weighted average.
         h.assertTrue(mixed.is(Fluids.WATER) && mixed.getAmount() > 1000 && root.getTankInventory().getFluidAmount() < 1000
@@ -110,7 +120,7 @@ public final class IndustrialExpansionGameTests {
         h.assertTrue(FluidPipeBlock.canConnectTo(level, absolute, level.getBlockState(absolute), Direction.SOUTH)
             && FluidPipeBlock.canConnectTo(level, absolute, level.getBlockState(absolute), Direction.DOWN), "Stock Create pipes recognize both feed and steam ports");
         h.assertTrue(feed.fill(new FluidStack(Fluids.WATER, 1000), FluidAction.SIMULATE) == 1000 && root.getTankInventory().isEmpty(), "Simulated feed fill cannot add water");
-        feed.fill(new FluidStack(Fluids.WATER, 1000), FluidAction.EXECUTE);boiler.generateSteam();
+        feed.fill(new FluidStack(Fluids.WATER, 1000), FluidAction.EXECUTE);boil(boiler);
         h.assertTrue(output.fill(new FluidStack(Fluids.WATER, 1000), FluidAction.EXECUTE) == 0
             && feed.fill(new FluidStack(Fluids.LAVA, 1000), FluidAction.EXECUTE) == 0, "The boiling outlet rejects filling and the water keeps lava out");
         int held = boiler.steam().getFluidAmount();var preview = output.drain(held, FluidAction.SIMULATE);
@@ -134,7 +144,7 @@ public final class IndustrialExpansionGameTests {
     public static void localTubeSteamSurvivesReloadAndDoesNotDriveCreatesVirtualBoiler(GameTestHelper h) {
         var root = boiler(h, BASE, Direction.Axis.X, 3);BlockPos hot = BASE.east(2);burner(h, hot, true);burner(h, BASE, true);burner(h, BASE.east(), true);
         port(h, BASE, Direction.NORTH).fill(new FluidStack(Fluids.WATER, 1000), FluidAction.EXECUTE);
-        var part = (HorizontalTankBlockEntity) h.getBlockEntity(hot);part.generateSteam();
+        var part = (HorizontalTankBlockEntity) h.getBlockEntity(hot);boil(part);
         h.assertTrue(root.steam().isEmpty() && part.steam().getFluidAmount() > 0, "Only the heated section owns this finite steam charge");
         h.assertTrue(highPressure(part.steam().getFluid()),
             "A non-controller steam section reports its own high-pressure steam");
@@ -160,7 +170,7 @@ public final class IndustrialExpansionGameTests {
         BlockPos end = BASE.east(2);
         for (int x = 0; x < 3; x++) burner(h, BASE.east(x), true);
         port(h, BASE, Direction.NORTH).fill(new FluidStack(Fluids.WATER, 1000), FluidAction.EXECUTE);
-        var hot = (HorizontalTankBlockEntity) h.getBlockEntity(end);hot.generateSteam();
+        var hot = (HorizontalTankBlockEntity) h.getBlockEntity(end);boil(hot);
         h.assertTrue(h.getLevel().getBlockState(h.absolutePos(end.above())).is(CETransport.STAINLESS_BOILER.get()),
             "The upper tank row occupies the cell above the steam-producing lower row");
         var outlet = port(h, end, Direction.EAST);var preview = outlet.drain(1000, FluidAction.SIMULATE);

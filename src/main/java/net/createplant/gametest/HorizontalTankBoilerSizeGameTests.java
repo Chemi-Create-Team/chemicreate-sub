@@ -37,6 +37,8 @@ import static net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction
 public final class HorizontalTankBoilerSizeGameTests {
     public static final BlockPos BASE = new BlockPos(6, 3, 6);
     private static final int LENGTH = 5, FEED = 7000;
+    /** A burner gives 15 times less heat per tick than it did, so a row is stepped that many ticks where one used to do. */
+    private static final int BURNER_TICKS = 15;
 
     private static long feedMass() { return (long) FEED * Steam.ratio(); }
     private HorizontalTankBoilerSizeGameTests() { }
@@ -126,15 +128,16 @@ public final class HorizontalTankBoilerSizeGameTests {
         double work = 0, steamEnergy = 0, credit = 0;
         int steamMass = 0;
         for (int across = 0; across < width; across++) {
-            var terminal = part(h, cell(axis, LENGTH - 1, 0, across));terminal.generateSteam();
+            var terminal = part(h, cell(axis, LENGTH - 1, 0, across));
+            for (int tick = 0; tick < BURNER_TICKS; tick++) { terminal.generateSteam();work += terminal.heatWatts()/20; }
             h.assertTrue(terminal.steam().getFluidAmount() > 0, "Every independently heated lower-end tube row produces finite steam");
             h.assertTrue(isGrade(terminal.steam().getFluid(), grade), "The casing selects the steam grade even with superheated burners");
-            steamMass += terminal.steam().getFluidAmount();steamEnergy += terminal.steam().getFluidAmount()*joules;work += terminal.heatWatts()/20;
+            steamMass += terminal.steam().getFluidAmount();steamEnergy += terminal.steam().getFluidAmount()*joules;
             credit += terminal.saveWithoutMetadata(level.registryAccess()).getDouble("TubeHeat");
         }
         h.assertTrue((long) root.getTankInventory().getFluidAmount() * Steam.ratio() + steamMass == feedMass() && storedMass(h, axis, width) == feedMass(),
             "All parallel tube rows share finite water without duplicating or losing mass");
-        near(h, work, width * LENGTH * 2 * net.createplant.thermal.TankHeating.LIT_WATTS / 20,
+        near(h, work, BURNER_TICKS * width * LENGTH * 2 * net.createplant.thermal.TankHeating.LIT_WATTS / 20,
             "The first production step uses the calibrated heat supplied by its individual burners");
         near(h, steamEnergy+credit, work, "Fixed steam cost plus saved rounding credit equals burner heat");
 
@@ -173,7 +176,7 @@ public final class HorizontalTankBoilerSizeGameTests {
         h.setBlock(end.below(), Blocks.AIR);hot.generateSteam();
         h.assertTrue(hot.status().equals("heat") && root.getTankInventory().getFluidAmount() == remaining && hot.steam().isEmpty(),
             "Removing the end superheater burner stops this row before consuming any feed");
-        firedBurner(h, end.below());hot.generateSteam();
+        firedBurner(h, end.below());for (int tick = 0; tick < BURNER_TICKS; tick++) hot.generateSteam();
         h.assertTrue(hot.steam().getFluidAmount() > 0 && storedMass(h, axis, width) + exported == feedMass() + extra,
             "Refuelling resumes the same formed row without duplicating the finite feed or retained charge");
 
