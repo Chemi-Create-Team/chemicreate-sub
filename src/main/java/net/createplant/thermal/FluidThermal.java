@@ -34,7 +34,31 @@ public final class FluidThermal {
         Map.entry("deuterium_gas",new double[]{.000168,7200}),Map.entry("tritium_gas",new double[]{.000251,4800}),
         Map.entry("helium_gas",new double[]{.000166,5190}),Map.entry("liquid_helium",new double[]{.125,5200}),
         Map.entry("sulfuric_acid",new double[]{1.84,1380}),Map.entry("aluminium_sulfate_solution",new double[]{1.3,3300}),Map.entry("brine",new double[]{1.2,3300}),Map.entry("sodium_hypochlorite_solution",new double[]{1.1,3600}),Map.entry("chlorine",new double[]{.0032,480}),Map.entry("liquid_chlorine",new double[]{1.5616,960}),Map.entry("caustic_soda_solution",new double[]{1.33,3300}),Map.entry("sodium_aluminate_solution",new double[]{1.35,3200}),Map.entry("hydrogen_chloride",new double[]{.00164,800}),Map.entry("hydrochloric_acid",new double[]{1.18,2500}),Map.entry("ethylene_dichloride",new double[]{1.25,1300}),Map.entry("vinyl_chloride",new double[]{.0028,860}),Map.entry("liquid_vinyl_chloride",new double[]{.91,1150}),Map.entry("liquid_sulfur_dioxide",new double[]{1.4588025337,1360}),Map.entry("liquid_propylene",new double[]{.6140899580,2200}),Map.entry("titanyl_sulfate_solution",new double[]{1.4,3000}),Map.entry("zirconium_sulfate_solution",new double[]{1.35,3100}),Map.entry("nitric_acid",new double[]{1.51,1710}));
+    /** Ideal-gas cp, J/kg·K at about 298 K and 1 atm, of the named gases that have no MATERIALS row (NIST WebBook molar cp over molar mass); mixtures by Kay's rule on their constituents. */
+    private static final Map<String,Double> GAS_CP=Map.ofEntries(
+        Map.entry("nitrogen_dioxide",809d),Map.entry("nitric_oxide",994d),
+        Map.entry("steam",2080d),Map.entry("high_pressure_steam",2080d),Map.entry("superheated_steam",2080d),
+        Map.entry("compressed_air",1005d),Map.entry("air_gas",1005d),Map.entry("hot_nitric_oxide_mixture",1005d),Map.entry("cold_nitric_oxide_mixture",1005d),
+        Map.entry("pressurised_hydrogen",14300d),Map.entry("compressed_hydrogen",14300d),
+        Map.entry("argon_gas",520d),Map.entry("other_gases",520d),
+        Map.entry("ethyl_chloride",972d),Map.entry("ethylene",1530d),Map.entry("propylene",1528d),Map.entry("butadiene",1471d),
+        Map.entry("synthesis_gas",3395d),Map.entry("compressed_synthesis_feed",3395d),Map.entry("water_gas",1931d),Map.entry("purified_syngas",1931d),
+        Map.entry("pressurised_carbon_monoxide",1040d),Map.entry("hydrogen_sulfide",1003d),Map.entry("ethylene_oxide",1090d),
+        Map.entry("sulfur_dioxide",623d),Map.entry("sulfur_trioxide",633d),Map.entry("hydrogen_fluoride",1457d),Map.entry("fluorine",824d),
+        Map.entry("uranium_hexafluoride",474d),Map.entry("enriched_uranium_hexafluoride",474d),Map.entry("compact_enriched_uranium_hexafluoride",474d),Map.entry("depleted_uranium_hexafluoride",474d));
+    /** Ideal-gas cp of the vapour of each liquid that can boil, J/kg·K at about 298-400 K and 1 atm; a liquid not listed uses the molar rule. */
+    private static final Map<String,Double> VAPOUR_CP=Map.ofEntries(
+        Map.entry("water",2080d),Map.entry("warm_water",2080d),Map.entry("wastewater",2080d),Map.entry("deuterium_depleted_water",2080d),Map.entry("heavy_water",1710d),
+        Map.entry("ethanol",1424d),Map.entry("methanol",1375d),Map.entry("benzene",1055d),Map.entry("toluene",1124d),Map.entry("xylene",1180d),Map.entry("hexane",1660d),
+        Map.entry("liquid_ammonia",2060d),Map.entry("liquid_nitrogen",1040d),Map.entry("liquid_oxygen",918d),Map.entry("liquid_helium",5190d),
+        Map.entry("liquid_chlorine",478d),Map.entry("liquid_vinyl_chloride",860d),Map.entry("liquid_sulfur_dioxide",623d),Map.entry("liquid_propylene",1528d),
+        Map.entry("ethylene_dichloride",795d),Map.entry("ethylene_glycol",1385d),Map.entry("nitric_acid",850d));
     private FluidThermal() { }
+    private static String name(Fluid fluid) { return BuiltInRegistries.FLUID.getKey(fluid).getPath().replaceFirst("^flowing_",""); }
+    /** cp of a gas by name, else the molar rule cp = 4R/M (a polyatomic ideal gas). */
+    private static double gasCp(Fluid fluid) { return GAS_CP.getOrDefault(name(fluid),4*FluidMaterials.R/FluidMaterials.molarMass(fluid)); }
+    /** cp of a liquid's vapour, else the molar rule cp = 4R/M. */
+    private static double vapourCp(Fluid fluid) { return VAPOUR_CP.getOrDefault(name(fluid),4*FluidMaterials.R/FluidMaterials.molarMass(fluid)); }
     public static synchronized Properties properties(FluidStack stack) {
         if (net.createplant.chemistry.WasteGas.contaminated(stack)) {var gas=net.createplant.chemistry.WasteGas.of(stack);return new Properties(293.15,gas.density(),gas.heatCapacity());}
         if(!FluidState.gas(stack)) {
@@ -42,12 +66,20 @@ public final class FluidThermal {
             return liquid==null ? nominalProperties(stack.getFluid()) : nominalProperties(liquid);
         }
         var type=stack.getFluid();
-        if(FluidMaterials.gas(type) || stack.is(net.minecraft.world.level.material.Fluids.WATER) || net.createplant.mixture.MixtureHelper.isMixture(stack))return nominalProperties(type);
+        if(stack.is(net.minecraft.world.level.material.Fluids.WATER)){var liquid=nominalProperties(type);return new Properties(liquid.initialKelvin(),liquid.kilogramsPerLitre(),vapourCp(type));}
+        if(net.createplant.mixture.MixtureHelper.isMixture(stack))return mixture(stack);
+        if(FluidMaterials.gas(type))return nominalProperties(type);
         // A substance that is a liquid at its own state, boiled here: the same mass spread over its gas volume, as the phase change counts it.
         return BOILED.computeIfAbsent(type,fluid->{
             var liquid=nominalProperties(fluid);
-            return new Properties(liquid.initialKelvin(),liquid.kilogramsPerLitre()/PhaseChange.ratio(stack.copyWithAmount(1)),liquid.joulesPerKilogramKelvin());
+            return new Properties(liquid.initialKelvin(),liquid.kilogramsPerLitre()/PhaseChange.ratio(stack.copyWithAmount(1)),vapourCp(fluid));
         });
+    }
+    /** A gas mixture holds the summed heat capacity of its parts: their total mass over its volume, at their mass-weighted cp. */
+    private static Properties mixture(FluidStack stack) {
+        double mass=0,capacity=0;
+        for(var part:net.createplant.mixture.MixtureHelper.partsOrNone(stack)){var p=properties(part);double m=part.getAmount()/1000d*p.kilogramsPerLitre();mass+=m;capacity+=m*p.joulesPerKilogramKelvin();}
+        return mass>0 ? new Properties(nominalProperties(stack.getFluid()).initialKelvin(),mass/(stack.getAmount()/1000d),capacity/mass) : nominalProperties(stack.getFluid());
     }
     private static final Map<Fluid,Properties> BOILED=new IdentityHashMap<>();
     private static final Map<Fluid,Properties> DATA=new IdentityHashMap<>();
@@ -66,7 +98,7 @@ public final class FluidThermal {
             if (id.getNamespace().equals("minecraft") && (name.equals("water") || name.equals("flowing_water"))) return new Properties(293.15,1,4180);
             double[] material=(id.getNamespace().equals(net.createplant.CreatePlant.MOD_ID) || id.getNamespace().equals("createdieselgenerators")) ? MATERIALS.get(name.startsWith("flowing_") ? name.substring(8) : name) : null;
             if (material!=null) return new Properties(initial,material[0],material[1]);
-            if (FluidMaterials.gas(fluid)) return new Properties(initial,FluidMaterials.referenceDensity(fluid,initial),1000);
+            if (FluidMaterials.gas(fluid)) return new Properties(initial,FluidMaterials.referenceDensity(fluid,initial),gasCp(fluid));
             return new Properties(initial,Math.clamp(Math.abs(fluid.getFluidType().getDensity())/1000d,.000001,100),1000);
         });
     }

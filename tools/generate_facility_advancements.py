@@ -27,7 +27,6 @@ FACILITIES = {
     'lidded_vessel': ('lidded_vessel', 'task', (('Lid on', 'Close a lidded vessel.'), ('ふたをしめて', '蓋付き容器を完成させよう。'), ('盖上盖子', '建成一个带盖容器。'))),
     'absorption_tower': ('large_absorption_tower', 'task', (('Scrubbed clean', 'Stack an absorption tower.'), ('洗い落とす塔', '吸収塔を積み上げよう。'), ('洗净之塔', '建成一座吸收塔。'))),
     'heat_exchanger': ('heat_exchanger_controller', 'task', (('Heat, handed over', 'Assemble a heat exchanger.'), ('熱のバトン', '熱交換器を組み立てよう。'), ('热量交接', '建成一台换热器。'))),
-    'large_heat_exchanger': ('large_heat_exchanger_controller', 'task', (('Bigger shell, more heat', 'Assemble a large heat exchanger.'), ('大きな胴、大きな熱', '大型熱交換器を組み立てよう。'), ('大壳大热', '建成一台大型换热器。'))),
     'jacketed_pipe': ('jacketed_pipe_controller', 'task', (('Coat for a pipe', 'Assemble a jacketed pipe.'), ('管のコート', 'ジャケット管を組み立てよう。'), ('管子的外套', '建成一段夹套管。'))),
     'cooling_tower': ('natural_draft_cooling_tower', 'goal', (('Plume on the horizon', 'Finish a natural-draft cooling tower.'), ('地平線の白煙', '自然通風式冷却塔を完成させよう。'), ('天际的白烟', '建成一座自然通风冷却塔。'))),
     'condenser': ('condenser_waterbox', 'task', (('Back to water', 'Build a condenser.'), ('もう一度、水へ', '復水器を建てよう。'), ('重归于水', '建成一台冷凝器。'))),

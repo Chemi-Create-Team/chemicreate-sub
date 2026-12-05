@@ -14,34 +14,33 @@ import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 
 /**
  * The fluid heat exchangers, each a horizontal run of one casing block: the shell-and-tube exchanger, 1 x 1 across and 2 to 12 long,
- * the retired large one, 3 x 3 across, and the jacketed pipe, 1 x 1 across and 1 to 8 long.
+ * and the jacketed pipe, 1 x 1 across and 1 to 8 long.
  * A complete run turns one end's bottom casing into its controller.
  * The tube side (the jacketed pipe's core) flows in and out of the two end faces; the shell side (its jacket) through the top of
  * the first end slice and the top of the last (the jacketed pipe: the bottom of the last).
  */
 public final class ExchangerStructure {
     public enum Kind {
-        SHELL(1, 2, 12, 1, 0), LARGE(3, 3, 12, 2, 4), JACKET(1, 1, 8, 1, 0);
+        SHELL(1, 2, 12, 1), JACKET(1, 1, 8, 1);
 
-        /** Tube sections per block of length: the large shell holds about twice the tubes of the 2 x 2 one. {@code offset} is the first place of its cells. */
-        public final int width, min, max, sections, offset;
+        /** Tube sections per block of length. */
+        public final int width, min, max, sections;
 
-        Kind(int width, int min, int max, int sections, int offset) {
-            this.width = width; this.min = min; this.max = max; this.sections = sections; this.offset = offset;
+        Kind(int width, int min, int max, int sections) {
+            this.width = width; this.min = min; this.max = max; this.sections = sections;
         }
 
-        /** The large shell-and-tube casing is retired, so only creative-placed barriers stand in for it. */
-        public Block casing() { return this == JACKET ? CEHeating.JACKET.get() : this == SHELL ? CEHeating.FLUID_EXCHANGER.get() : net.minecraft.world.level.block.Blocks.BARRIER; }
+        public Block casing() { return this == JACKET ? CEHeating.JACKET.get() : CEHeating.FLUID_EXCHANGER.get(); }
         public Block controller() {
             return switch (this) {
-                case SHELL -> CEHeating.EXCHANGER_CONTROLLER.get(); case LARGE -> CEHeating.LARGE_EXCHANGER_CONTROLLER.get(); case JACKET -> CEHeating.JACKET_CONTROLLER.get();
+                case SHELL -> CEHeating.EXCHANGER_CONTROLLER.get(); case JACKET -> CEHeating.JACKET_CONTROLLER.get();
             };
         }
     }
 
     /**
      * Casing cells: the segment along the run (0 first end, 1 middle, 2 last end, 3 a one-block jacketed pipe) times 13, plus the place
-     * across it: across + width * up, after the 2 x 2 shell's four places for the 3 x 3 one, so a cell alone tells its exchanger's size.
+     * across it: across + width * up.
      */
     public static final int SEGMENTS = 4, PLACES = 13;
 
@@ -52,13 +51,13 @@ public final class ExchangerStructure {
     /** The block at {@code across} (0 or 1 sideways) and {@code up} of the slice whose controller-side bottom block is {@code origin}. */
     private static BlockPos cell(BlockPos origin, Direction along, int across, int up) { return origin.relative(along.getClockWise(), across).above(up); }
 
-    /** Whether the slice is all casings lying along the run; {@code growing} also takes in a 2 x 2 exchanger's controller for a 3 x 3 one. */
-    private static boolean slice(Level level, BlockPos origin, Direction along, Kind kind, BlockPos controller, boolean growing) {
+    /** Whether the slice is all casings lying along the run. */
+    private static boolean slice(Level level, BlockPos origin, Direction along, Kind kind, BlockPos controller) {
         for (int across = 0; across < kind.width; across++) for (int up = 0; up < kind.width; up++) {
             BlockPos pos = cell(origin, along, across, up);
             if (!level.hasChunkAt(pos)) return false;
             BlockState state = level.getBlockState(pos);
-            boolean casing = (state.is(kind.casing()) || growing && kind == Kind.LARGE && state.is(Kind.SHELL.controller()))
+            boolean casing = state.is(kind.casing())
                 && state.getValue(ThermalCasingBlock.FACING).getAxis() == along.getAxis();
             if (!casing && !pos.equals(controller)) return false;
         }
@@ -66,9 +65,9 @@ public final class ExchangerStructure {
     }
 
     /** How many complete slices follow {@code origin} in {@code direction}, up to {@code limit}. */
-    private static int run(Level level, BlockPos origin, Direction direction, Direction along, Kind kind, BlockPos controller, int limit, boolean growing) {
+    private static int run(Level level, BlockPos origin, Direction direction, Direction along, Kind kind, BlockPos controller, int limit) {
         int count = 0;
-        while (count < limit && slice(level, origin.relative(direction, count + 1), along, kind, controller, growing)) count++;
+        while (count < limit && slice(level, origin.relative(direction, count + 1), along, kind, controller)) count++;
         return count;
     }
 
@@ -76,8 +75,8 @@ public final class ExchangerStructure {
         Level level = be.getLevel();
         BlockPos controller = be.getBlockPos();
         Direction along = along(be);
-        if (!slice(level, controller, along, kind, controller, false)) return new ReactorStructure.Result(0, List.of(), controller, "jacket");
-        int back = run(level, controller, along.getOpposite(), along, kind, controller, kind.max, false), ahead = run(level, controller, along, along, kind, controller, kind.max, false);
+        if (!slice(level, controller, along, kind, controller)) return new ReactorStructure.Result(0, List.of(), controller, "jacket");
+        int back = run(level, controller, along.getOpposite(), along, kind, controller, kind.max), ahead = run(level, controller, along, along, kind, controller, kind.max);
         int length = back + 1 + ahead;
         BlockPos first = controller.relative(along.getOpposite(), back);
         if (length < kind.min || length > kind.max) return new ReactorStructure.Result(0, List.of(), first, "thermal_length");
@@ -109,7 +108,7 @@ public final class ExchangerStructure {
             if (!state.is(kind.casing())) continue;
             int[] place = place(be, pos, members, kind);
             int segment = length == 1 ? 3 : place[0] == 0 ? 0 : place[0] == length - 1 ? 2 : 1;
-            BlockState formed = state.setValue(ThermalCasingBlock.FORMED, true).setValue(ExchangerCasingBlock.CELL, segment * PLACES + kind.offset + place[1])
+            BlockState formed = state.setValue(ThermalCasingBlock.FORMED, true).setValue(ExchangerCasingBlock.CELL, segment * PLACES + place[1])
                 .setValue(ThermalCasingBlock.FACING, along);
             if (formed != state) level.setBlock(pos, formed, Block.UPDATE_CLIENTS);
             if (level.getBlockEntity(pos) instanceof ThermalPartBlockEntity proxy) proxy.assign(be.getBlockPos());
@@ -151,7 +150,7 @@ public final class ExchangerStructure {
 
     /**
      * After a casing is placed or removed: exchangers along its line check themselves again, and a complete run of casings with no
-     * controller yet gets one at its first end's bottom corner. Tube-piped tanks try the 3 x 3 exchanger before the 2 x 2 one.
+     * controller yet gets one at its first end's bottom corner.
      */
     public static void changed(Level level, BlockPos pos, Block casing) {
         if (level.isClientSide) return;
@@ -180,55 +179,18 @@ public final class ExchangerStructure {
         for (Direction along : new Direction[] {facing, facing.getOpposite()}) {
             for (int across = 0; across < kind.width; across++) for (int up = 0; up < kind.width; up++) {
                 BlockPos origin = pos.relative(along.getClockWise(), -across).below(up);
-                if (!slice(level, origin, along, kind, null, true)) continue;
-                BlockPos first = origin.relative(along.getOpposite(), run(level, origin, along.getOpposite(), along, kind, null, kind.max, true));
-                int length = 1 + run(level, first, along, along, kind, null, kind.max, true);
-                if (length < kind.min || length > kind.max || !alone(level, first, along, kind, length)
+                if (!slice(level, origin, along, kind, null)) continue;
+                BlockPos first = origin.relative(along.getOpposite(), run(level, origin, along.getOpposite(), along, kind, null, kind.max));
+                int length = 1 + run(level, first, along, along, kind, null, kind.max);
+                if (length < kind.min || length > kind.max
                     || controlled(level, first.relative(along.getOpposite()), along, kind) || controlled(level, first.relative(along, length), along, kind)) continue;
-                List<BlockPos> smaller = smaller(level, first, along, kind, length);
-                if (owned(level, first, along, kind, length, smaller)) continue;
-                if (!smaller.isEmpty()) {
-                    // A 2 x 2 exchanger inside the new 3 x 3 run gives its controller back as a tank; that tank forms the larger one.
-                    BlockPos shell = smaller.getFirst();
-                    level.setBlock(shell, kind.casing().defaultBlockState().setValue(ThermalCasingBlock.FACING, level.getBlockState(shell).getValue(ThermalMachineBlock.FACING)), Block.UPDATE_ALL);
-                    return true;
-                }
+                if (owned(level, first, along, kind, length)) continue;
                 level.setBlock(first, kind.controller().defaultBlockState().setValue(ThermalMachineBlock.FACING, along)
                     .setValue(ReactorMachineBlock.AXIS, along.getAxis()), Block.UPDATE_ALL);
                 return true;
             }
         }
         return false;
-    }
-
-    /**
-     * Whether no loose tank lies beside the run's cross-section: a run that is part of a wider block of tanks is a larger exchanger
-     * still being built, not a smaller one. Tanks that a formed exchanger holds do not count, so exchangers may stand side by side.
-     */
-    private static boolean alone(Level level, BlockPos first, Direction along, Kind kind, int length) {
-        if (kind.width == 1) return true;
-        for (int index = 0; index < length; index++) {
-            BlockPos origin = first.relative(along, index);
-            for (int edge = 0; edge < kind.width; edge++)
-                for (BlockPos pos : new BlockPos[] {cell(origin, along, -1, edge), cell(origin, along, kind.width, edge), cell(origin, along, edge, -1), cell(origin, along, edge, kind.width)}) {
-                    BlockState state = level.getBlockState(pos);
-                    if (state.is(kind.casing()) && state.getValue(ThermalCasingBlock.FACING).getAxis() == along.getAxis()
-                        && !(level.getBlockEntity(pos) instanceof ThermalPartBlockEntity proxy && proxy.owner() != null && proxy.owner().owns(pos))) return false;
-                }
-        }
-        return true;
-    }
-
-    /** The 2 x 2 exchangers' controllers inside a run of the 3 x 3 one. */
-    private static List<BlockPos> smaller(Level level, BlockPos first, Direction along, Kind kind, int length) {
-        List<BlockPos> found = new ArrayList<>();
-        if (kind != Kind.LARGE) return found;
-        for (int index = 0; index < length; index++)
-            for (int across = 0; across < kind.width; across++) for (int up = 0; up < kind.width; up++) {
-                BlockPos pos = cell(first.relative(along, index), along, across, up);
-                if (level.getBlockState(pos).is(Kind.SHELL.controller())) found.add(pos);
-            }
-        return found;
     }
 
     /** Whether the slice at {@code origin} holds an exchanger's controller, which then takes the new casings into its run. */
@@ -238,12 +200,11 @@ public final class ExchangerStructure {
         return false;
     }
 
-    /** Whether any casing of the run already belongs to an exchanger other than the smaller ones it takes in, which then takes the new casing itself. */
-    private static boolean owned(Level level, BlockPos first, Direction along, Kind kind, int length, List<BlockPos> smaller) {
+    /** Whether any casing of the run already belongs to an exchanger, which then takes the new casing itself. */
+    private static boolean owned(Level level, BlockPos first, Direction along, Kind kind, int length) {
         for (int index = 0; index < length; index++)
             for (int across = 0; across < kind.width; across++) for (int up = 0; up < kind.width; up++)
-                if (level.getBlockEntity(cell(first.relative(along, index), along, across, up)) instanceof ThermalPartBlockEntity proxy && proxy.owner() != null
-                    && !smaller.contains(proxy.owner().getBlockPos()))
+                if (level.getBlockEntity(cell(first.relative(along, index), along, across, up)) instanceof ThermalPartBlockEntity proxy && proxy.owner() != null)
                     return true;
         return false;
     }

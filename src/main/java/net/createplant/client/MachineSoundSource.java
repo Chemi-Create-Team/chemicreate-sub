@@ -31,7 +31,7 @@ public record MachineSoundSource(BlockEntity owner, Kind kind, Vec3 position, Gr
         public static final Kind SUMP_RAIN = new Kind(CEMachineSounds.SUMP_RAIN, .65f, 12);
         
         public static final Kind BOILER = new Kind(CEMachineSounds.BOILER, .22f); public static final Kind COLDBOX = new Kind(CEMachineSounds.COLDBOX, .22f);
-        public static final Kind SHELL_EXCHANGER = new Kind(CEMachineSounds.SHELL_EXCHANGER, .16f); public static final Kind LARGE_EXCHANGER = new Kind(CEMachineSounds.LARGE_EXCHANGER, .19f);
+        public static final Kind SHELL_EXCHANGER = new Kind(CEMachineSounds.SHELL_EXCHANGER, .16f);
         public static final Kind JACKET = new Kind(CEMachineSounds.JACKET, .15f); public static final Kind ABSORBER = new Kind(CEMachineSounds.ABSORBER, .18f);
         public static final Kind PACKED_TOWER = new Kind(CEMachineSounds.PACKED_TOWER, .19f); public static final Kind REACTION_TOWER = new Kind(CEMachineSounds.REACTION_TOWER, .20f);
         public static final Kind VERTICAL_SEPARATOR = new Kind(CEMachineSounds.VERTICAL_SEPARATOR, .17f); public static final Kind SEPARATOR_DRUM = new Kind(CEMachineSounds.SEPARATOR_DRUM, .17f);
@@ -172,7 +172,6 @@ public record MachineSoundSource(BlockEntity owner, Kind kind, Vec3 position, Gr
             var exchanger = reactor.exchanger();
             if (exchanger != null) return switch (exchanger) {
                 case SHELL -> Kind.SHELL_EXCHANGER;
-                case LARGE -> Kind.LARGE_EXCHANGER;
                 case JACKET -> Kind.JACKET;
             };
             return switch (reactor.module()) {

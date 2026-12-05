@@ -1,6 +1,8 @@
 package net.createplant.gametest;
 
 import net.createplant.CreatePlant;
+import net.createplant.registry.CEFluids;
+import net.createplant.thermal.FluidState;
 import net.createplant.thermal.FluidThermal;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.*;
@@ -26,6 +28,20 @@ public final class FluidPropertiesGameTests {
         h.assertTrue(water.kilogramsPerLitre() == 1 && water.joulesPerKilogramKelvin() == 4180, "water " + water);
         var lava = FluidThermal.properties(new FluidStack(Fluids.LAVA, 1000));
         h.assertTrue(lava.kilogramsPerLitre() == 3 && lava.joulesPerKilogramKelvin() == 1000, "lava " + lava);
+        h.succeed();
+    }
+
+    @GameTest(template = "test_empty")
+    public static void gasesUseTheirRealSpecificHeat(GameTestHelper h) {
+        double nitrogen = FluidThermal.properties(new FluidStack(CEFluids.NITROGEN_GAS.get(), 1000)).joulesPerKilogramKelvin();
+        h.assertTrue(nitrogen == 1040, "nitrogen " + nitrogen);
+        double argon = FluidThermal.properties(new FluidStack(CEFluids.ARGON_GAS.get(), 1000)).joulesPerKilogramKelvin();
+        h.assertTrue(argon == 520, "argon had no row and used 1000: " + argon);
+        var steam = FluidState.with(new FluidStack(Fluids.WATER, 1000), 400, FluidState.ATMOSPHERIC_PA);
+        h.assertTrue(FluidState.gas(steam), "water at 400 K and 1 atm is steam");
+        double vapour = FluidThermal.properties(steam).joulesPerKilogramKelvin();
+        h.assertTrue(vapour == 2080, "water vapour " + vapour);
+        h.assertTrue(FluidThermal.properties(new FluidStack(Fluids.WATER, 1000)).joulesPerKilogramKelvin() == 4180, "liquid water keeps 4180");
         h.succeed();
     }
 }

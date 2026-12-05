@@ -15,7 +15,6 @@ public final class CEHeating {
     /** The stainless shell-and-tube exchanger's pipe, 2 to 12 long; a complete run turns its first block into the controller. */
     public static final DeferredBlock<ExchangerCasingBlock> FLUID_EXCHANGER=BLOCKS.registerBlock("fluid_heat_exchanger",ExchangerCasingBlock::new,properties());
     public static final DeferredBlock<ExchangerControllerBlock> EXCHANGER_CONTROLLER=BLOCKS.registerBlock("heat_exchanger_controller",p->new ExchangerControllerBlock(p,ExchangerStructure.Kind.SHELL),properties());
-    public static final DeferredBlock<ExchangerControllerBlock> LARGE_EXCHANGER_CONTROLLER=BLOCKS.registerBlock("large_heat_exchanger_controller",p->new ExchangerControllerBlock(p,ExchangerStructure.Kind.LARGE),tank());
     public static final DeferredBlock<ExchangerControllerBlock> JACKET_CONTROLLER=BLOCKS.registerBlock("jacketed_pipe_controller",p->new ExchangerControllerBlock(p,ExchangerStructure.Kind.JACKET),properties());
     public static final DeferredBlock<SmartControlPipeBlock> SMART_PIPE=BLOCKS.registerBlock("smart_control_pipe",SmartControlPipeBlock::new,properties());
     public static final DeferredBlock<InstrumentPanelBlock> INSTRUMENT_PANEL=BLOCKS.registerBlock("instrument_panel",InstrumentPanelBlock::new,properties());

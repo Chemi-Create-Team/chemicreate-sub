@@ -19,11 +19,10 @@ NS = 'create_refinery_n_reactors:'
 FACINGS = (('north', 0), ('east', 90), ('south', 180), ('west', 270))
 JACKET_TEXTURES = {'jacket': NS + 'block/jacketed_pipe/jacket', 'flange': NS + 'block/jacketed_pipe/flange', 'bolt': NS + 'block/jacketed_pipe/bolt',
                    'pipe': 'create:block/pipes', 'particle': NS + 'block/jacketed_pipe/jacket'}
-RETIRED = ('heat_exchanger_support', 'heat_exchanger_casing', 'heat_exchanger_cover', 'heat_exchanger_tubes', 'heat_exchanger', 'large_heat_exchanger')
+RETIRED = ('heat_exchanger_support', 'heat_exchanger_casing', 'heat_exchanger_cover', 'heat_exchanger_tubes', 'heat_exchanger')
 NAMES = {
     'fluid_heat_exchanger': ('Fluid Heat Exchanger', '流体熱交換器', '流体换热器'),
     'heat_exchanger_controller': ('Fluid Heat Exchanger Controller', '流体熱交換器の制御部', '流体换热器控制器'),
-    'large_heat_exchanger_controller': ('Large Shell-and-Tube Heat Exchanger Controller', '大型シェル＆チューブ式熱交換器の制御部', '大型管壳式换热器控制部'),
     'jacketed_pipe': ('Jacketed Pipe', '水冷ジャケット管', '夹套管'),
     'jacketed_pipe_controller': ('Jacketed Pipe Controller', '水冷ジャケット管の制御部', '夹套管控制部'),
 }
@@ -127,8 +126,7 @@ def iron_pipe():
 
 
 def assets():
-    for block in ('heat_exchanger_controller', 'large_heat_exchanger_controller'):
-        write(A / 'blockstates' / f'{block}.json', {'variants': {f'facing={facing}': {'model': 'minecraft:block/iron_block', **turn} for facing, turn in TURNS.items()}})
+    write(A / 'blockstates/heat_exchanger_controller.json', {'variants': {f'facing={facing}': {'model': 'minecraft:block/iron_block', **turn} for facing, turn in TURNS.items()}})
     write(A / 'models/item/iron_pipe.json', {'parent': 'minecraft:item/generated', 'textures': {'layer0': NS + 'item/iron_pipe'}})
     alone = model('jacketed_pipe/single', jacket_cell(3))
     variants = {'formed=false': {'model': alone}}
@@ -155,7 +153,7 @@ def data():
     loot = lambda drop: {'type': 'minecraft:block', 'pools': [{'rolls': 1, 'entries': [{'type': 'minecraft:item', 'name': NS + drop}],
                                                                 'conditions': [{'condition': 'minecraft:survives_explosion'}]}]}
     for block in NAMES:
-        table = {'type': 'minecraft:block', 'pools': []} if block == 'large_heat_exchanger_controller' else loot('fluid_heat_exchanger' if block == 'heat_exchanger_controller' else block.removesuffix('_controller'))
+        table = loot('fluid_heat_exchanger' if block == 'heat_exchanger_controller' else block.removesuffix('_controller'))
         if block.startswith('jacketed_pipe'):
             table['pools'].append({**table['pools'][0], 'entries': [{'type': 'minecraft:item', 'name': 'create:fluid_pipe'}]})
         write(D / 'create_refinery_n_reactors/loot_table/blocks' / f'{block}.json', table)
@@ -173,7 +171,7 @@ def retire():
         for path in (A / 'blockstates' / f'{name}.json', A / 'models/item' / f'{name}.json',
                      D / 'create_refinery_n_reactors/recipe' / f'{name}.json', D / 'create_refinery_n_reactors/loot_table/blocks' / f'{name}.json'):
             path.unlink(missing_ok=True)
-    for folder in ('heat_exchanger', 'large_heat_exchanger', 'thermal_control/exchanger_core', 'thermal_control/exchanger_roof', 'thermal_control/exchanger_support', 'thermal_control/assembled_cover',
+    for folder in ('heat_exchanger', 'thermal_control/exchanger_core', 'thermal_control/exchanger_roof', 'thermal_control/exchanger_support', 'thermal_control/assembled_cover',
                    'reactor/preheater/core', 'reactor/preheater/head', 'reactor/preheater/jacket', 'reactor/preheater/support', 'reactor/preheater'):
         directory = A / 'models/block' / folder
         for path in directory.glob('*.json'):
@@ -297,7 +295,7 @@ def tutorials():
     write(path, rebuilt)
     # The Ponder text's source is tools/data/ponder_lessons.json, which generate_ponder_language reads; the retired exchangers' guides go.
     source = ROOT / 'tools/data/ponder_lessons.json'
-    guides = {k: v for k, v in json.loads(source.read_text()).items() if not k.startswith(('guide.heat_exchanger.', 'guide.large_heat_exchanger.'))}
+    guides = {k: v for k, v in json.loads(source.read_text()).items() if not k.startswith(('guide.heat_exchanger.',))}
     for lesson, (_, steps) in texts.items():
         if lesson == 'jacketed_pipe': continue
         guides[f'guide.{lesson}.title'] = dict(zip(('en_us', 'ja_jp', 'zh_cn'), titles[lesson]))
@@ -306,7 +304,7 @@ def tutorials():
     for index, language in enumerate(('en_us', 'ja_jp', 'zh_cn')):
         lang = A / 'lang' / f'{language}.json'
         strings = json.loads(lang.read_text())
-        for key in [k for k in strings if 'reactor_plant_preheat' in k or k.startswith(SHARED + 'guide.heat_exchanger.') or k.startswith(SHARED + 'guide.large_heat_exchanger.')]: del strings[key]
+        for key in [k for k in strings if 'reactor_plant_preheat' in k or k.startswith(SHARED + 'guide.heat_exchanger.')]: del strings[key]
         for name in RETIRED: strings.pop('block.' + NS.replace(':', '.') + name, None)
         for name, names in NAMES.items(): strings['block.' + NS.replace(':', '.') + name] = names[index]
         for name, names in ITEMS.items(): strings['item.' + NS.replace(':', '.') + name] = names[index]

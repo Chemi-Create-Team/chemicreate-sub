@@ -34,7 +34,6 @@ PROFILES = {
     'boiler': (37, .04, .75, 3.5, .32, 'bubbles'),
     'coldbox': (248, .14, .64, 9, .32, 'air'),
     'shell_exchanger': (98, .10, .45, 2, .12, 'liquid'),
-    'large_exchanger': (47, .15, .63, 1.5, .20, 'liquid'),
     'jacket': (205, .15, .37, 4.5, .10, 'liquid'),
     'absorber': (119, .06, .55, 6.5, .60, 'bubbles'),
     'packed_tower': (275, .08, .54, 5.5, .37, 'air'),

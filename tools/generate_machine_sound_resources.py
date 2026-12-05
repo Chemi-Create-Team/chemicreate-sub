@@ -21,7 +21,6 @@ TEXTS = {
     'boiler': ('Boiler water boils', 'ボイラーの水が沸騰する', '锅炉中的水在沸腾'),
     'coldbox': ('Cryogenic cold box runs', '極低温分離装置が作動する', '深冷分离装置正在运行'),
     'shell_exchanger': ('Fluid runs through the shell-and-tube exchanger', 'シェル＆チューブ熱交換器に流体が流れる', '流体流过管壳式换热器'),
-    'large_exchanger': ('Fluid rushes through the large heat exchanger', '大型熱交換器に流体が流れる', '流体流过大型换热器'),
     'jacket': ('Fluid circulates in the jacketed exchanger', 'ジャケット式熱交換器に流体が流れる', '流体在夹套式换热器内循环'),
     'absorber': ('Gas bubbles through the absorption vessel', '吸収槽でガスが泡立つ', '气体在吸收槽中鼓泡'),
     'packed_tower': ('Fluid trickles through the absorption tower', '吸収塔の内部を液体が流れる', '液体流过吸收塔'),
