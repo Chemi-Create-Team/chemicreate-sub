@@ -1,0 +1,12 @@
+// Builds the steam boiler / fluid heat exchanger / wet cooling tower loop world, checks both loops for a few minutes and leaves the game open
+// (add -PsteamLoopClose=true to quit after saving; -Dcreateplant.steamLoopReload=<save name> opens a saved world and measures it). The cooling tower is in the atomics addon, so -Paddons is needed:
+//   ./gradlew -Paddons -I docs/playtests/steam-loop-playtest.gradle runClient
+// The world is saved under run/saves/createplant-steam-loop-<time>/ and the result in run/steam-loop-playtest-result.json.
+allprojects {
+    afterEvaluate {
+        extensions.getByName('neoForge').runs.named('client') {
+            systemProperty 'createplant.steamLoopPlaytest', 'true'
+            if (project.hasProperty('steamLoopClose')) systemProperty 'createplant.steamLoopPlaytestClose', 'true'
+        }
+    }
+}
