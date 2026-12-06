@@ -75,7 +75,7 @@ public final class TurbomachineShowcaseWorld {
 
     private static void build(ServerLevel level) {
         BlockPos c = new BlockPos(0, G + 1, 0);
-        // the model faces north (-z): front eye at z -1.5, outlets on the east column (x 1), shaft out of the west face of the bottom row
+        // the model faces north (-z): front eye at z -1.5, outlets on the east column (x 1); a pipe into the front eye, a shaft into the back eye
         level.setBlock(c, CEProcessBlocks.CENTRIFUGAL_TURBOMACHINE.get().defaultBlockState().setValue(net.createplant.block.CentrifugalTurbomachineBlock.FACING, Direction.NORTH), 3);
         for (int dz : new int[] {-1, 1}) {
             for (int y = G + 3; y <= G + 5; y++) pipe(level, new BlockPos(1, y, dz), Direction.UP, Direction.DOWN);
@@ -85,12 +85,10 @@ public final class TurbomachineShowcaseWorld {
         }
         for (int i = 2; i <= 5; i++) {
             pipe(level, new BlockPos(0, G + 1, -i), Direction.NORTH, Direction.SOUTH);
-            pipe(level, new BlockPos(0, G + 1, i), Direction.NORTH, Direction.SOUTH);
+            level.setBlock(new BlockPos(0, G + 1, i), AllBlocks.SHAFT.getDefaultState().setValue(BlockStateProperties.AXIS, Direction.Axis.Z), 3);
         }
         level.setBlock(new BlockPos(0, G + 1, -6), AllBlocks.FLUID_TANK.getDefaultState(), 3);
-        level.setBlock(new BlockPos(0, G + 1, 6), AllBlocks.FLUID_TANK.getDefaultState(), 3);
-        level.setBlock(new BlockPos(-2, G, 0), AllBlocks.SHAFT.getDefaultState().setValue(BlockStateProperties.AXIS, Direction.Axis.X), 3);
-        level.setBlock(new BlockPos(-3, G, 0), AllBlocks.CREATIVE_MOTOR.getDefaultState().setValue(BlockStateProperties.FACING, Direction.EAST), 3);
+        level.setBlock(new BlockPos(0, G + 1, 6), AllBlocks.CREATIVE_MOTOR.getDefaultState().setValue(BlockStateProperties.FACING, Direction.NORTH), 3);
     }
 
     private static void pipe(ServerLevel level, BlockPos pos, Direction a, Direction b) {

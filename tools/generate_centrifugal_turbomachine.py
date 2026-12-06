@@ -3,8 +3,8 @@ pedestals between them. Built from cubes turned in 22.5 degree steps, like Creat
 
 The model belongs to the centre block of a 3x3x3 footprint (pixels relative to that block, 16 per block, -16..32 on every axis):
   ground y -16; shaft axis x 8 / y 8 along z (1.5 blocks above the ground)
-  volutes about 2 blocks across, centred on z -8 and z 24; discharge flanges flush with the top y 32 over x 16..32
-  eyes (axial nozzles) flush with the front face z -16 and the back face z 32; Create shaft stub out of the west face x -16
+  volutes, full rings 2.5 blocks across,, centred on z -8 and z 24; discharge flanges flush with the top y 32 over x 16..32
+  eyes (axial square ports) flush with the front face z -16 and the back face z 32: a pipe on one, a Create shaft into the other
 """
 import json
 import math
@@ -74,19 +74,16 @@ def rim(axis, centre, inward):
 def volute(zc, outboard):
     """One volute centred on zc; its eye opens on the block face outboard (-1 = z -16, +1 = z 32)."""
     steps = 16
+    outer, rc = 20, 6                                                # a full ring; its outer wall at x 28 is the discharge pipe's
     for i in range(steps):
-        t = (i + .5) / steps                                         # how far round, for the size
         theta = 360 * i / steps                                      # turned only in the 22.5 degree steps block models allow
-        outer = 12.8 + 7.2 * t                                       # grows until its outer wall meets the discharge pipe's at x 28
-        rc = 2.6 + 5.4 * t
-        rr = outer - rc
         a = math.radians(theta)
-        c = (AX + rr * math.cos(a), AY + rr * math.sin(a), zc)
+        c = (AX + (outer - rc) * math.cos(a), AY + (outer - rc) * math.sin(a), zc)
         chord = outer * math.tan(math.pi / steps) + 1.2
-        turned(c, (rc, chord, min(rc * .72, 6.5)), 'alloy', 'z', theta)
-        turned(c, (rc * .72, chord, min(rc, 6.5)), 'alloy', 'z', theta)
-    # Discharge: a straight square pipe (Create's 8 px bore) rising tangentially from the scroll to the top face, with a 10 px rim.
-    cube((20, 2, zc - 4), (28, 30, zc + 4), 'alloy')
+        turned(c, (rc, chord, rc * .72), 'alloy', 'z', theta)
+        turned(c, (rc * .72, chord, rc), 'alloy', 'z', theta)
+    # Discharge: a straight square pipe (Create's 8 px bore) sunk into the ring's east side and rising to the top face, with a 10 px rim.
+    cube((20, AY, zc - 4), (28, 30, zc + 4), 'alloy')
     rim('y', (24, 31, zc), -1)
     # Side walls inside the scroll ring; the eye is the same square pipe with its rim on the block face.
     disc('z', (AX, AY, zc), 10.5, 4, 'alloy')
@@ -103,10 +100,6 @@ def build():
         disc('z', (AX, AY, z), 8.5, 1, 'alloy')
     for z0 in (-1, 13):                                              # bearing pedestals down to the ground
         cube((2, -16, z0), (14, AY - 6, z0 + 4), 'casing')
-    # Gearbox under the bearing housing between the pedestals; the Create shaft comes in through the west face of the
-    # bottom-left block (x -16, y -8, z 8) and turns the machine.
-    cube((1, -16, 3), (15, 1.5, 13), 'gearbox')
-    cube((-16, -10, 6), (1, -6, 10), 'axis')
     for e in elements:
         for v in e['from'] + e['to']:
             assert -16 <= v <= 32, e
@@ -114,8 +107,7 @@ def build():
 
 def main():
     build()
-    textures = {'alloy': 'create:block/andesite_block', 'casing': 'create:block/andesite_casing', 'gearbox': 'create:block/gearbox',
-                'axis': 'create:block/axis', 'bore': 'minecraft:block/black_concrete', 'particle': 'create:block/andesite_block'}
+    textures = {'alloy': 'create:block/andesite_block', 'casing': 'create:block/andesite_casing', 'bore': 'minecraft:block/black_concrete', 'particle': 'create:block/andesite_block'}
     folder = ASSETS / 'models' / FOLDER
     folder.mkdir(parents=True, exist_ok=True)
     for old in folder.glob('*'):
