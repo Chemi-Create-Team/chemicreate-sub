@@ -28,7 +28,7 @@ import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 /** The controller of a centrifugal turbomachine: the turning eye drives it. Gas entering the other eye leaves at the discharge at a pressure ratio set by the rotor speed (compressor); gas entering the discharge leaves one step lower at that eye, cooled by the work the shaft network takes, and the shaft gets that work back (expansion turbine). */
 public class CentrifugalTurbomachineBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation {
     public static final int MIN_RPM = 16, INLET_VOLUME = 1000, OUTLET_VOLUME = 250;
-    public static final double FLOW_PER_RPM = .5, WATTS_PER_SU = LargeFlywheelBlockEntity.WATTS_PER_SU;
+    public static final double FLOW_PER_RPM = .05, WATTS_PER_SU = LargeFlywheelBlockEntity.WATTS_PER_SU;
     public static final double MAX_RATIO = 16, MIN_RATIO = 1.05, SLIP = .9, ETA_C = .8, ETA_MAX = .85, V_OPT = .7;
     // ponytail: Create speeds are about 50 times slower than real turbomachines, so the effective rotor tip radius is game-scaled; 128 RPM then compresses air about eight-fold.
     public static final double ROTOR_RADIUS = 43;
