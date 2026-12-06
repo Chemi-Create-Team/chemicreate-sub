@@ -1,0 +1,15 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "painted": "create_refinery_n_reactors:block/gas_compressor/painted",
+    "satin": "create_refinery_n_reactors:block/gas_compressor/satin",
+    "cast": "create_refinery_n_reactors:block/gas_compressor/cast",
+    "steel": "create_refinery_n_reactors:block/gas_compressor/steel",
+    "base": "create_refinery_n_reactors:block/gas_compressor/base",
+    "particle": "create_refinery_n_reactors:block/gas_compressor/painted"
+  },
+  "loader": "neoforge:obj",
+  "model": "create_refinery_n_reactors:models/block/centrifugal_turbomachine/body.obj",
+  "automatic_culling": false,
+  "flip_v": true
+}
