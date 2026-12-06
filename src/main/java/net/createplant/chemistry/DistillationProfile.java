@@ -59,8 +59,7 @@ public final class DistillationProfile {
     }
     /** Gas mB that carry the mass of one mB of the slot's liquid. */
     public static int gasPerLiquid(int slot) {
-        double liquid=FluidThermal.properties(liquid(slot).stack(1)).kilogramsPerLitre(),gas=FluidThermal.properties(stack(slot,1)).kilogramsPerLitre();
-        return (int)Math.round(liquid/gas);
+        return net.createplant.thermal.PhaseChange.ofLiquid(liquid(slot).stack(1)).ratio();
     }
     /** The 1-based outlet number of a layer, or 0 when it has none. */
     public static int outlet(int layer) { return number(OUTLET_LAYERS,layer); }
