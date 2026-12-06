@@ -5165,19 +5165,19 @@
     "zh_cn": "压缩气体从侧面一列的上层两格向上排出，两格输出相同。"
   },
   "centrifugal_turbomachine.running": {
-    "en_us": "Each pass multiplies the pressure by eight and keeps the gas temperature. Faster rotation moves more gas.",
-    "ja_jp": "1回の圧縮で圧力が8倍になり、ガスの温度は保たれます。回転が速いほど多くのガスを送れます。",
-    "zh_cn": "每次压缩使压力升高为8倍，气体温度保持不变。转速越高，输送的气体越多。"
+    "en_us": "The pressure ratio grows with the rotation speed: about eight at 128 RPM for air, at most sixteen. The gas keeps its temperature. Faster rotation also moves more gas.",
+    "ja_jp": "圧力比は回転が速いほど大きくなり、空気では128 RPMで約8倍、最大16倍です。ガスの温度は保たれます。回転が速いほど多くのガスも送れます。",
+    "zh_cn": "压力比随转速升高而增大：空气在128 RPM时约为8倍，最高16倍。气体温度保持不变。转速越高，输送的气体也越多。"
   },
   "centrifugal_turbomachine.expander": {
-    "en_us": "Feed compressed gas into a top discharge instead and the machine becomes an expansion turbine. The gas drops one pressure step and leaves the other eye much colder.",
-    "ja_jp": "圧縮ガスを上段の吐出口へ送ると、機械は膨張タービンになります。ガスは圧力が1段下がり、駆動していない側のアイからかなり冷えて出ます。",
-    "zh_cn": "改为向顶部排出口输入压缩气体，机器就成为膨胀透平。气体压力降低一级，并从非驱动端的叶轮眼排出，温度大幅下降。"
+    "en_us": "Feed compressed gas into a top discharge instead and the machine becomes an expansion turbine. The gas drops one pressure step and cools best when the rotor turns near its optimal speed.",
+    "ja_jp": "圧縮ガスを上段の吐出口へ送ると、機械は膨張タービンになります。ガスは圧力が1段下がり、ローターが最適な回転数に近いときにもっとも冷えて、駆動していない側のアイから出ます。",
+    "zh_cn": "改为向顶部排出口输入压缩气体，机器就成为膨胀透平。气体压力降低一级，转子转速接近最佳转速时降温最多，并从非驱动端的叶轮眼排出。"
   },
   "centrifugal_turbomachine.expander_power": {
-    "en_us": "The expanding gas gives power back: the drive eye lowers the stress load of the network. The mode follows the port the gas enters and changes only once the output side is empty.",
-    "ja_jp": "膨張するガスは動力を返し、駆動側のアイがネットワークの応力負荷を減らします。モードはガスを入れた口で決まり、出力側が空になってから切り替わります。",
-    "zh_cn": "膨胀的气体会返还动力：驱动端会减小网络的应力负载。模式由气体进入的端口决定，只有输出侧为空后才会切换。"
+    "en_us": "The expanding gas gives power back only as far as the shaft network takes it: the drive eye lowers the stress load, and with no other load on the network the gas is only throttled and does not cool. The mode follows the port the gas enters and changes only once the output side is empty.",
+    "ja_jp": "膨張するガスは、軸のネットワークが受け取れる分だけ動力を返します。駆動側のアイが応力負荷を減らし、ほかに負荷がなければガスは絞られるだけで冷えません。モードはガスを入れた口で決まり、出力側が空になってから切り替わります。",
+    "zh_cn": "膨胀的气体只会返还轴网络实际吸收的那部分动力：驱动端会减小网络的应力负载；网络上没有其他负载时，气体只是节流，不会降温。模式由气体进入的端口决定，只有输出侧为空后才会切换。"
   },
   "centrifugal_turbomachine.setting": {
     "en_us": "Goggles show the status, the gas inside and the flow, and why the machine stopped.",

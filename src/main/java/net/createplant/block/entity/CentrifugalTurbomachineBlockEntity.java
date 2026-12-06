@@ -6,6 +6,7 @@ import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 import net.createplant.block.CentrifugalTurbomachineBlock;
+import net.createplant.chemistry.Moles;
 import net.createplant.registry.CETurbomachine;
 import net.createplant.thermal.Compression;
 import net.createplant.thermal.FluidMaterials;
@@ -24,17 +25,20 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 
-/** The controller of a centrifugal turbomachine: the turning eye drives it. Gas entering the other eye leaves one pressure step higher at the discharge (compressor); gas entering the discharge leaves one step lower and colder at that eye, and the shaft gets work back (expansion turbine). */
+/** The controller of a centrifugal turbomachine: the turning eye drives it. Gas entering the other eye leaves at the discharge at a pressure ratio set by the rotor speed (compressor); gas entering the discharge leaves one step lower at that eye, cooled by the work the shaft network takes, and the shaft gets that work back (expansion turbine). */
 public class CentrifugalTurbomachineBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation {
     public static final int MIN_RPM = 16, INLET_VOLUME = 1000, OUTLET_VOLUME = 250;
-    public static final double EFFICIENCY = .68, ISENTROPIC = .8, FLOW_PER_RPM = .5, WATTS_PER_RPM = 96;
+    public static final double FLOW_PER_RPM = .5, WATTS_PER_SU = LargeFlywheelBlockEntity.WATTS_PER_SU;
+    public static final double MAX_RATIO = 16, MIN_RATIO = 1.05, SLIP = .9, ETA_C = .8, ETA_MAX = .85, V_OPT = .7;
+    // ponytail: Create speeds are about 50 times slower than real turbomachines, so the effective rotor tip radius is game-scaled; 128 RPM then compresses air about eight-fold.
+    public static final double ROTOR_RADIUS = 43;
     /** The eye-side tank is {@code inlet}: the compressor's feed or the expander's product. The discharge-side tank is {@code outlet}: the compressor's product or the expander's feed. */
     private final ThermalFluidTank inlet = new ThermalFluidTank(INLET_VOLUME, f -> changed()), outlet = new ThermalFluidTank(OUTLET_VOLUME, f -> changed());
     private final IFluidHandler[] intake = {intakePort(0), intakePort(1)};
     private final IFluidHandler discharge = dischargePort();
     private String status = "speed";
     private int flow, pressureCredit;
-    private double work, load;
+    private double work, load, ratio, efficiency, available;
     private boolean dirty, suppressDrop, expand;
     private long lastSync = -20;
 
@@ -48,7 +52,16 @@ public class CentrifugalTurbomachineBlockEntity extends SmartBlockEntity impleme
 
     public int flow() { return flow; }
 
+    /** The shaft power in watts: what the compressor takes, or what the expander's shaft network takes from it. */
     public double work() { return work; }
+
+    /** The pressure ratio of the last compression pass. */
+    public double ratio() { return ratio; }
+
+    /** The rotor efficiency of the last expansion pass, and the power in watts it could give the shaft. */
+    public double efficiency() { return efficiency; }
+
+    public double available() { return available; }
 
     /** The mode latch: gas entering a discharge makes the machine an expansion turbine, gas entering an eye a compressor. */
     public boolean expanding() { return expand; }
@@ -165,60 +178,81 @@ public class CentrifugalTurbomachineBlockEntity extends SmartBlockEntity impleme
         pass(drive, !expand);
     }
 
-    private static int capacityAt(double rpm, double work) {
-        return Math.min(Math.max(1, (int) (rpm * FLOW_PER_RPM)), (int) (rpm * WATTS_PER_RPM / 20 / work));
+    private static int capacityAt(double rpm) { return Math.max(1, (int) (rpm * FLOW_PER_RPM)); }
+
+    /** The adiabatic exponent g = cp / (cp - R/M) of the gas. */
+    private static double gamma(FluidStack gas, double cp) {
+        return Math.clamp(cp / (cp - FluidMaterials.R / FluidMaterials.molarMass(gas)), 1.05, 1.67);
     }
 
-    private static double perMb(FluidStack high) {
-        return Math.max(1, 1 + Math.log10(net.createplant.transport.FluidHazards.of(high).pascal() / FluidState.ATMOSPHERIC_PA)) / EFFICIENCY;
+    /** The gas leaves the expander colder by the work the shaft takes per kilogram; the work the shaft does not take is throttled away. */
+    private static double cooled(double kelvin, double cp, double perKilogram, double demand, double massFlow) {
+        return FluidState.clampKelvin(kelvin - Math.min(perKilogram, demand / massFlow) / cp);
     }
 
-    /** Isentropic expansion with the adiabatic exponent g = cp / (cp - R/M) of the gas: T2 = T1 (1 - eta (1 - r^-((g-1)/g))). */
-    private static double expandedKelvin(FluidStack gas, double kelvin, double ratio) {
-        double cp = FluidThermal.properties(gas).joulesPerKilogramKelvin();
-        double gamma = Math.clamp(cp / (cp - FluidMaterials.R / FluidMaterials.molarMass(gas)), 1.05, 1.67);
-        return FluidState.clampKelvin(kelvin * (1 - ISENTROPIC * (1 - Math.pow(ratio, -(gamma - 1) / gamma))));
-    }
-
-    /** One pressure step up (eye tank to discharge tank) or down (discharge tank to eye tank, which cools the gas and returns shaft work). */
+    /** One pressure step up (eye tank to discharge tank, the ratio set by the rotor tip speed) or down (discharge tank to eye tank, which cools the gas by the work the shaft takes). */
     private void pass(CentrifugalTurbomachineEyeBlockEntity drive, boolean compress) {
         var feedTank = compress ? inlet : outlet;
         var product = compress ? outlet : inlet;
         double rpm = Math.abs(drive.getSpeed());
         if (feedTank.isEmpty()) { pressureCredit = 0; idle(rpm < MIN_RPM ? "speed" : "feed", drive); return; }
-        var step = Compression.change(feedTank.getFluid(), compress);
+        var gas = feedTank.getFluid();
+        var step = Compression.change(gas, compress);
         if (step == null) { idle("feed", drive); return; }
-        // Compression changes the pressure level only: the gas leaves at the real temperature it came in at. Expansion leaves at the isentropic temperature, which may condense it.
-        double kelvin = feedTank.kelvin();
-        var change = step;
-        if (!compress) {
-            kelvin = expandedKelvin(feedTank.getFluid(), kelvin, FluidState.pascal(feedTank.getFluid()) / FluidState.pascal(step.prototype()));
-            change = PhaseChange.transfer(feedTank.getFluid(), kelvin, FluidState.pascal(step.prototype()));
-        }
-        double perMb = perMb(compress ? step.prototype() : feedTank.getFluid());
         double maxRpm = com.simibubi.create.infrastructure.config.AllConfigs.server().kinetics.maxRotationSpeed.get();
-        int maximum = capacityAt(maxRpm, perMb);
+        int maximum = capacityAt(maxRpm);
         ProductionMonitor.plan(this, maximum * 20d, 0, 0);
         if (rpm < MIN_RPM) { idle("speed", drive); return; }
-        int capacity = capacityAt(rpm, perMb);
+        double kelvin = feedTank.kelvin(), p1 = FluidState.pascal(gas);
+        double cp = FluidThermal.properties(gas).joulesPerKilogramKelvin();
+        double exponent = 1 - 1 / gamma(gas, cp);
+        double tip = 2 * Math.PI * ROTOR_RADIUS * rpm / 60;
+        double massPerMb = Moles.PER_GAS_MILLIBUCKET * FluidMaterials.molarMass(gas) * 20;
+        double pressureRatio = 1, specific = 0, drop = 0, demand = 0, eta = 0;
+        var change = step;
+        if (compress) {
+            // Compression changes the pressure level only: the gas leaves at the real temperature it came in at, the heat of compression being taken away by the casing.
+            pressureRatio = Math.clamp(Math.pow(1 + ETA_C * SLIP * tip * tip / (cp * kelvin), 1 / exponent), 1, MAX_RATIO);
+            if (pressureRatio < MIN_RATIO) { pressureCredit = 0; idle("speed", drive); return; }
+            specific = cp * kelvin * (Math.pow(pressureRatio, exponent) - 1) / ETA_C;
+            change = PhaseChange.transfer(gas, kelvin, FluidState.clampPascal(p1 * pressureRatio));
+        } else {
+            // Expansion leaves at the temperature the work taken by the shaft network allows, which may condense the gas.
+            drop = cp * kelvin * (1 - Math.pow(FluidState.pascal(step.prototype()) / p1, exponent));
+            if (!(drop > 0)) { idle("feed", drive); return; }
+            eta = ETA_MAX * Math.max(0, 1 - Math.pow(tip / Math.sqrt(2 * drop) / V_OPT - 1, 2));
+            demand = drive.demand() * WATTS_PER_SU;
+        }
+        int capacity = capacityAt(rpm);
         pressureCredit = (int) Math.min(capacity + (long) change.consumed() - 1, pressureCredit + (long) capacity);
         int feed = Math.min(feedTank.getFluidAmount(), pressureCredit);
+        if (!compress) {
+            kelvin = cooled(kelvin, cp, eta * drop, demand, feed * massPerMb);
+            change = PhaseChange.transfer(gas, kelvin, FluidState.pascal(step.prototype()));
+        }
         int available = change.batches(feed);
         if (available == 0) { idle("feed", drive); return; }
         int batches = change.fitting(available, product, kelvin, Double.NaN);
         int n = batches * change.consumed();
         if (n <= 0) { idle("output", drive); return; }
-        // The expander gives back the isentropic share of the ideal work as a negative stress impact: Create only counts capacity from speed sources.
-        double shaft = compress ? n * perMb : n * perMb * EFFICIENCY * ISENTROPIC;
-        load = (compress ? shaft : -shaft) * 20 / Math.max(1, rpm);
+        double massFlow = n * massPerMb;
+        if (compress) work = massFlow * specific;
+        else {
+            if (n < feed) kelvin = cooled(FluidState.kelvin(gas), cp, eta * drop, demand, massFlow);
+            this.available = massFlow * eta * drop;
+            work = Math.min(this.available, demand);
+        }
+        // The expander gives back the work its shaft network takes as a negative stress impact: Create only counts capacity from speed sources.
+        load = (compress ? work : -work) / WATTS_PER_SU / rpm;
         drive.setLoad((float) load);
-        if (compress && drive.isOverStressed()) { status = "power"; ProductionMonitor.limitedBy(this, status); return; }
+        if (compress && drive.isOverStressed()) { work = 0; status = "power"; ProductionMonitor.limitedBy(this, status); return; }
+        ratio = pressureRatio;
+        efficiency = eta;
         pressureCredit -= n;
         feedTank.drain(n, IFluidHandler.FluidAction.EXECUTE);
         ProductionMonitor.produced(this, product.fillAt(change.output(batches), kelvin, IFluidHandler.FluidAction.EXECUTE), 0, 0);
         ProductionMonitor.limitedBy(this, n < feed ? "output" : feed < capacity ? "feed" : capacity < maximum ? "speed" : "rated");
         flow = n;
-        work = shaft;
         status = compress ? "running" : "expanding";
     }
 
@@ -242,8 +276,13 @@ public class CentrifugalTurbomachineBlockEntity extends SmartBlockEntity impleme
         text.add(Component.translatable(key + "contents", feedTank.getFluidAmount(), product.getFluidAmount(), product.isEmpty() ? Component.translatable(key + "empty") : product.getFluid().getHoverName()));
         if (Compression.isAir(product.getFluid())) text.add(Compression.airVolumeLabel(product.getFluid()));
         else if (Compression.isAir(feedTank.getFluid())) text.add(Compression.airVolumeLabel(feedTank.getFluid()));
-        if (expand) text.add(Component.translatable(key + "recovered", String.format(Locale.ROOT, "%.2f", work * 20 / 1000)));
-        else text.add(Component.translatable("gas_compression.create_refinery_n_reactors.flow", flow, String.format(Locale.ROOT, "%.2f", work * 20)));
+        if (expand) {
+            text.add(Component.translatable(key + "efficiency", String.format(Locale.ROOT, "%.0f", efficiency * 100)));
+            text.add(Component.translatable(key + "recovered", String.format(Locale.ROOT, "%.2f", work / 1000), String.format(Locale.ROOT, "%.2f", available / 1000)));
+        } else {
+            text.add(Component.translatable(key + "ratio", String.format(Locale.ROOT, "%.2f", ratio)));
+            text.add(Component.translatable("gas_compression.create_refinery_n_reactors.flow", flow, String.format(Locale.ROOT, "%.2f", work / 1000)));
+        }
         return true;
     }
 
@@ -256,6 +295,9 @@ public class CentrifugalTurbomachineBlockEntity extends SmartBlockEntity impleme
         tag.putString("Status", status);
         tag.putInt("Flow", flow);
         tag.putDouble("Work", work);
+        tag.putDouble("Ratio", ratio);
+        tag.putDouble("Efficiency", efficiency);
+        tag.putDouble("Available", available);
     }
 
     @Override protected void read(CompoundTag tag, HolderLookup.Provider lookup, boolean clientPacket) {
@@ -267,5 +309,8 @@ public class CentrifugalTurbomachineBlockEntity extends SmartBlockEntity impleme
         status = tag.getString("Status");
         flow = tag.getInt("Flow");
         work = tag.getDouble("Work");
+        ratio = tag.getDouble("Ratio");
+        efficiency = tag.getDouble("Efficiency");
+        available = tag.getDouble("Available");
     }
 }

@@ -42,7 +42,7 @@ public class LargeFlywheelBlockEntity extends GeneratingKineticBlockEntity {
     // Create: New Age default: 1 SU used for 1 tick = 0.029296875 FE.
     // Treating 1 FE as 1 joule gives 0.5859375 watts per continuously used SU.
     private static final double NEW_AGE_ENERGY_PER_SU_TICK = 0.029296875;
-    private static final double WATTS_PER_SU = NEW_AGE_ENERGY_PER_SU_TICK * TICKS_PER_SECOND;
+    static final double WATTS_PER_SU = NEW_AGE_ENERGY_PER_SU_TICK * TICKS_PER_SECOND;
     private static final double CHARGE_EFFICIENCY = 0.95;
     private static final double DISCHARGE_EFFICIENCY = 0.95;
     private static final double BEARING_DRAG_COEFFICIENT_NM_S = 18.0;

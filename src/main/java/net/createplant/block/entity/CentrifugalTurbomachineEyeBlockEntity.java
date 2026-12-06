@@ -32,6 +32,15 @@ public class CentrifugalTurbomachineEyeBlockEntity extends KineticBlockEntity {
         if (hasNetwork()) getOrCreateNetwork().updateStressFor(this, calculateStressApplied());
     }
 
+    /** The shaft power in stress units that the rest of this eye's network draws, so the machine's own load never feeds back. */
+    public double demand() {
+        if (!hasNetwork()) return 0;
+        var network = getOrCreateNetwork();
+        double total = 0;
+        for (var member : network.members.keySet()) if (member != this) total += network.getActualStressOf(member);
+        return Math.max(0, total);
+    }
+
     @Override public float calculateStressApplied() { return lastStressApplied = load; }
 
     @Override public boolean addToGoggleTooltip(List<Component> text, boolean sneaking) {

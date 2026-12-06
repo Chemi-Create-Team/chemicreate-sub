@@ -1,5 +1,6 @@
 package net.createplant.gametest;
 
+import com.mojang.logging.LogUtils;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllItems;
 import com.simibubi.create.content.kinetics.base.DirectionalKineticBlock;
@@ -31,9 +32,11 @@ import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import org.slf4j.Logger;
 
 @GameTestHolder(CreatePlant.MOD_ID) @PrefixGameTestTemplate(false)
 public class CentrifugalTurbomachineGameTests {
+    private static final Logger LOGGER = LogUtils.getLogger();
     private static final BlockPos CENTRE = new BlockPos(10, 3, 10);  // the template floor is at y 1, so the bottom layer is y 2
 
     private static FluidStack air(int amount) { return FluidThermal.at(new FluidStack(CEFluids.AIR_GAS.get(), amount), 300); }
@@ -72,9 +75,11 @@ public class CentrifugalTurbomachineGameTests {
         return machine;
     }
 
+    private static double ratio(net.createplant.thermal.ThermalFluidTank outlet) { return FluidState.pascal(outlet.getFluid()) / FluidState.pascal(air(1)); }
+
     private static void assertCompressed(GameTestHelper h, BlockPos centre, Direction facing, int driveEye, CentrifugalTurbomachineBlockEntity machine) {
         var outlet = machine.outlet();
-        h.assertTrue(FluidForm.COMPRESSED_AIR.matches(outlet.getFluid()) && !outlet.isEmpty(), "Compressed air appears in the outlet: " + machine.status());
+        h.assertTrue(net.createplant.thermal.Compression.isAir(outlet.getFluid()) && !outlet.isEmpty() && ratio(outlet) > 7 && ratio(outlet) < 9, "Compressed air appears in the outlet at about eight times the pressure: " + machine.status() + " " + ratio(outlet));
         h.assertTrue(Math.abs(outlet.kelvin() - net.createplant.thermal.FluidState.kelvin(air(1))) < .5, "The compressed air keeps the inlet temperature: " + outlet.kelvin());
         h.assertTrue(machine.inlet().getFluidAmount() + outlet.getFluidAmount() == 1000, "No gas is lost to compression");
         var drive = (com.simibubi.create.content.kinetics.base.KineticBlockEntity) h.getLevel().getBlockEntity(cell(h, centre, facing, 0, 0, driveEye == 0 ? -1 : 1));
@@ -183,22 +188,62 @@ public class CentrifugalTurbomachineGameTests {
     private static CentrifugalTurbomachineBlockEntity expander(GameTestHelper h, BlockPos centre, Direction facing, int driveEye, int rpm) {
         var machine = build(h, centre, facing);
         drive(h, centre, facing, driveEye, rpm);
+        feed(h, centre, facing, 1000);
+        return machine;
+    }
+
+    private static void feed(GameTestHelper h, BlockPos centre, Direction facing, int amount) {
         var discharge = h.getLevel().getCapability(Capabilities.FluidHandler.BLOCK, cell(h, centre, facing, 1, 1, 1), Direction.UP);
-        h.assertTrue(discharge != null && discharge.fill(FluidThermal.at(FluidForm.COMPRESSED_AIR.stack(1000), 300), FluidAction.EXECUTE) == 1000, "A discharge takes compressed gas");
+        h.assertTrue(discharge != null && discharge.fill(FluidThermal.at(FluidForm.COMPRESSED_AIR.stack(amount), 300), FluidAction.EXECUTE) == amount, "A discharge takes compressed gas");
+    }
+
+    /** Two encased fans on a gearbox in place of the drive's shaft: a fixed stress load on the shaft network. */
+    private static void load(GameTestHelper h, BlockPos centre, Direction facing, int eye) {
+        int z = eye == 0 ? -2 : 2;
+        BlockPos gearbox = cell(h, centre, facing, 0, 0, z);
+        h.getLevel().setBlock(gearbox, AllBlocks.GEARBOX.getDefaultState().setValue(RotatedPillarKineticBlock.AXIS, Direction.Axis.Y), 3);
+        for (int side : new int[] {-1, 1}) {
+            BlockPos fan = cell(h, centre, facing, side, 0, z);
+            Direction out = Direction.getNearest(fan.getX() - gearbox.getX(), 0, fan.getZ() - gearbox.getZ());
+            h.getLevel().setBlock(fan, AllBlocks.ENCASED_FAN.getDefaultState().setValue(DirectionalKineticBlock.FACING, out), 3);
+        }
+    }
+
+    /** An expander whose shaft network is settled before the gas arrives; the fans load the network when asked. */
+    private static CentrifugalTurbomachineBlockEntity settled(GameTestHelper h, BlockPos centre, Direction facing, int driveEye, int rpm, int amount, boolean loaded) {
+        var machine = build(h, centre, facing);
+        drive(h, centre, facing, driveEye, rpm);
+        if (loaded) load(h, centre, facing, driveEye);
+        h.runAfterDelay(10, () -> feed(h, centre, facing, amount));
         return machine;
     }
 
     @GameTest(template = "test_fractionation", timeoutTicks = 100)
-    public static void compressedAirFedToADischargeExpandsAndCools(GameTestHelper h) {
+    public static void compressorPressureRatioRisesWithTheRotationSpeed(GameTestHelper h) {
+        BlockPos east = new BlockPos(8, 3, 16), west = new BlockPos(22, 3, 16), south = new BlockPos(16, 3, 6);
+        var slow = scenario(h, east, Direction.EAST, 1, 64);
+        var medium = scenario(h, west, Direction.WEST, 1, 128);
+        var fast = scenario(h, south, Direction.SOUTH, 1, 256);
+        h.runAfterDelay(40, () -> {
+            double a = ratio(slow.outlet()), b = ratio(medium.outlet()), c = ratio(fast.outlet());
+            LOGGER.info("TURBO_DATA compressor_ratio_air rpm64={} rpm128={} rpm256={}", a, b, c);
+            h.assertTrue(a > 1.2 && a < b && b < c, "A faster rotor compresses more: " + a + " " + b + " " + c);
+            h.assertTrue(b >= 7 && b <= 9, "Air at 128 RPM is compressed about eight-fold: " + b);
+            h.assertTrue(c <= CentrifugalTurbomachineBlockEntity.MAX_RATIO + .01, "The ratio is capped: " + c);
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = "test_fractionation", timeoutTicks = 100)
+    public static void compressedAirFedToADischargeExpandsOneStepDown(GameTestHelper h) {
         var machine = expander(h, CENTRE, Direction.NORTH, 1, 128);
         h.runAfterDelay(40, () -> {
             var eye = machine.inlet();
-            double ideal = 300 - .8 * 300 * (1 - Math.pow(8, -1 / 3.5));
             h.assertTrue(machine.expanding(), "Gas entering a discharge makes it an expansion turbine");
             h.assertTrue(net.createplant.thermal.Compression.isAir(eye.getFluid()) && !eye.isEmpty(), "Air leaves at the free eye one grade lower: " + machine.status());
             h.assertTrue(Math.abs(FluidState.pascal(eye.getFluid()) * 8 - FluidState.pascal(FluidForm.COMPRESSED_AIR.stack(1))) < 1, "One pressure step down: " + FluidState.pascal(eye.getFluid()));
             h.assertTrue(eye.getFluidAmount() + machine.outlet().getFluidAmount() == 1000, "No gas is lost to expansion");
-            h.assertTrue(Math.abs(eye.kelvin() - ideal) < 6 && eye.kelvin() < 250, "The gas leaves near the isentropic " + ideal + " K (adiabatic exponent 1.4): " + eye.kelvin());
+            h.assertTrue(eye.kelvin() <= FluidState.AMBIENT_K + .5, "Expansion never heats the gas: " + eye.kelvin());
             var free = eyePort(h, CENTRE, Direction.NORTH, 0);
             h.assertTrue(free != null && free.drain(1, FluidAction.SIMULATE).getAmount() == 1, "The free eye gives the expanded gas");
             h.succeed();
@@ -206,13 +251,74 @@ public class CentrifugalTurbomachineGameTests {
     }
 
     @GameTest(template = "test_fractionation", timeoutTicks = 100)
+    public static void anExpanderOnAnUnloadedNetworkDoesNotCool(GameTestHelper h) {
+        var machine = settled(h, CENTRE, Direction.NORTH, 1, 128, 1000, false);
+        h.runAfterDelay(30, () -> {
+            h.assertTrue(machine.expanding() && !machine.inlet().isEmpty(), "It expands: " + machine.status());
+            h.assertTrue(Math.abs(machine.inlet().kelvin() - FluidState.AMBIENT_K) < 1, "No other member takes shaft work, so the gas is only throttled: " + machine.inlet().kelvin());
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = "test_fractionation", timeoutTicks = 100)
+    public static void anExpanderCoolsAsFarAsTheShaftNetworkTakesWork(GameTestHelper h) {
+        var machine = settled(h, CENTRE, Direction.NORTH, 1, 128, 1, true);
+        h.runAfterDelay(30, () -> {
+            double cooled = FluidState.AMBIENT_K - machine.inlet().kelvin();
+            var eye = (net.createplant.block.entity.CentrifugalTurbomachineEyeBlockEntity) h.getLevel().getBlockEntity(cell(h, CENTRE, Direction.NORTH, 0, 0, 1));
+            LOGGER.info("TURBO_DATA expander_cooling_loaded_K={} available_W={} demand_SU={} taken_W={}", cooled, machine.available(), eye.demand(), machine.work());
+            h.assertTrue(machine.expanding() && machine.inlet().getFluidAmount() == 1, "It expands: " + machine.status());
+            h.assertTrue(cooled > 5, "The fans on the shaft take work, so the gas cools: " + cooled);
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = "test_fractionation", timeoutTicks = 100)
+    public static void expanderEfficiencyPeaksAtTheOptimalRotationSpeed(GameTestHelper h) {
+        BlockPos east = new BlockPos(8, 3, 16), west = new BlockPos(22, 3, 16), south = new BlockPos(16, 3, 6), north = new BlockPos(16, 3, 22);
+        var slow = expander(h, east, Direction.EAST, 1, 16);
+        var best = expander(h, west, Direction.WEST, 1, 81);
+        var fast = expander(h, south, Direction.SOUTH, 1, 256);
+        var middle = expander(h, north, Direction.NORTH, 1, 128);
+        h.runAfterDelay(40, () -> {
+            LOGGER.info("TURBO_DATA expander_efficiency rpm16={} rpm81={} rpm128={} rpm256={}", slow.efficiency(), best.efficiency(), middle.efficiency(), fast.efficiency());
+            h.assertTrue(best.efficiency() > .8 && best.efficiency() > middle.efficiency(), "The rotor is most efficient near its optimal speed: " + best.efficiency());
+            h.assertTrue(best.efficiency() > slow.efficiency() && slow.efficiency() > 0, "Slower is worse: " + slow.efficiency());
+            h.assertTrue(best.efficiency() > fast.efficiency(), "Faster is worse: " + fast.efficiency());
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = "test_fractionation", timeoutTicks = 100)
     public static void expandingGasReturnsShaftPowerToTheNetwork(GameTestHelper h) {
-        var machine = expander(h, CENTRE, Direction.NORTH, 1, 128);
-        h.runAfterDelay(6, () -> {
+        var machine = settled(h, CENTRE, Direction.NORTH, 1, 128, 1000, true);
+        h.runAfterDelay(16, () -> {
             var drive = (com.simibubi.create.content.kinetics.base.KineticBlockEntity) h.getLevel().getBlockEntity(cell(h, CENTRE, Direction.NORTH, 0, 0, 1));
             h.assertTrue(machine.work() > 0 && machine.status().equals("expanding"), "It expands: " + machine.status());
             h.assertTrue(drive.calculateStressApplied() < 0, "The drive eye has a negative stress impact: " + drive.calculateStressApplied());
             h.assertTrue(drive.hasNetwork() && drive.getOrCreateNetwork().getActualStressOf(drive) < 0, "The network counts the recovered power");
+            h.assertTrue(machine.work() < machine.available(), "The shaft takes only what the fans draw: " + machine.work() + " of " + machine.available());
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = "test_fractionation", timeoutTicks = 100)
+    public static void expandingGasGivesBackLessEnergyThanCompressingItTook(GameTestHelper h) {
+        BlockPos west = new BlockPos(22, 3, 16);
+        var compressor = scenario(h, CENTRE, Direction.NORTH, 1, 128);
+        var turbine = settled(h, west, Direction.WEST, 1, 128, 1000, true);
+        var compressorDrive = (com.simibubi.create.content.kinetics.base.KineticBlockEntity) h.getLevel().getBlockEntity(cell(h, CENTRE, Direction.NORTH, 0, 0, 1));
+        var turbineDrive = (com.simibubi.create.content.kinetics.base.KineticBlockEntity) h.getLevel().getBlockEntity(cell(h, west, Direction.WEST, 0, 0, 1));
+        double[] seen = new double[6];
+        h.onEachTick(() -> {
+            if (seen[0] == 0 && compressor.flow() > 0) { seen[0] = compressorDrive.calculateStressApplied() * 128; seen[1] = compressor.flow(); }
+            if (seen[2] == 0 && turbine.flow() > 0) { seen[2] = -turbineDrive.calculateStressApplied() * 128; seen[3] = turbine.available() / CentrifugalTurbomachineBlockEntity.WATTS_PER_SU; seen[4] = turbine.flow(); }
+        });
+        h.runAfterDelay(40, () -> {
+            LOGGER.info("TURBO_DATA energy compressor_SU={} expander_returned_SU={} compressor_SU_per_mB={} expander_available_SU_per_mB={}", seen[0], seen[2], seen[0] / seen[1], seen[3] / seen[4]);
+            h.assertTrue(seen[0] > 0 && seen[2] > 0, "Both machines run: " + compressor.status() + " " + turbine.status());
+            h.assertTrue(seen[0] > seen[2], "The compressor draws more shaft power than the expander returns: " + seen[0] + " vs " + seen[2]);
+            h.assertTrue(seen[0] / seen[1] > seen[3] / seen[4], "Per mB the expansion cannot recover what the compression took: " + seen[0] / seen[1] + " vs " + seen[3] / seen[4]);
             h.succeed();
         });
     }
