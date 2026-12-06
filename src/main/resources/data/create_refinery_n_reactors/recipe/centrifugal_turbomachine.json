@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ASA",
+    "PGP",
+    "ASA"
+  ],
+  "key": {
+    "A": { "item": "create:andesite_casing" },
+    "S": { "item": "create:shaft" },
+    "P": { "item": "create:fluid_pipe" },
+    "G": { "item": "create:gearbox" }
+  },
+  "result": { "id": "create_refinery_n_reactors:centrifugal_turbomachine", "count": 1 }
+}

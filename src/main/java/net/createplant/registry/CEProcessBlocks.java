@@ -4,6 +4,7 @@ import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import java.util.*;
 import java.util.function.Supplier;
 import net.createplant.CreatePlant;
+import net.createplant.block.CentrifugalTurbomachineBlock;
 import net.createplant.block.CoolerRadiatorBlock;
 import net.createplant.block.CoolingFanBlock;
 import net.createplant.block.CoolingFanShroudBlock;
@@ -23,7 +24,9 @@ public final class CEProcessBlocks {
     public static final DeferredBlock<CoolerRadiatorBlock> OPEN_COOLING_RADIATOR = BLOCKS.registerBlock("open_cooling_radiator", CoolerRadiatorBlock::new, BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).noOcclusion());
     public static final DeferredBlock<CoolingFanBlock> COOLING_FAN = BLOCKS.registerBlock("cooling_fan", CoolingFanBlock::new, BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).noOcclusion());
     public static final DeferredBlock<CoolingFanShroudBlock> COOLING_FAN_SHROUD = BLOCKS.registerBlock("cooling_fan_shroud", CoolingFanShroudBlock::new, BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).noOcclusion().dynamicShape().forceSolidOn());
+    public static final DeferredBlock<CentrifugalTurbomachineBlock> CENTRIFUGAL_TURBOMACHINE = BLOCKS.registerBlock("centrifugal_turbomachine", CentrifugalTurbomachineBlock::new, BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).noOcclusion());
     static {
+        ITEMS.registerSimpleBlockItem(CENTRIFUGAL_TURBOMACHINE);
         ITEMS.registerSimpleBlockItem(COOLER_RADIATOR);
         ITEMS.registerSimpleBlockItem(OPEN_COOLING_RADIATOR);
         ITEMS.registerSimpleBlockItem(COOLING_FAN);

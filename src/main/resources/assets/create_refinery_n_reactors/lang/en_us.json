@@ -4778,5 +4778,6 @@
   "create_refinery_n_reactors.ponder.shared.guide.fluid_heat_exchanger.step_6.lesson_pages.0": "Steam condenses at its own saturation temperature: 60 bar steam condenses at about 542 K and gives up its latent heat.",
   "create_refinery_n_reactors.ponder.shared.guide.fluid_heat_exchanger.step_7.lesson_pages.count": "1",
   "create_refinery_n_reactors.ponder.shared.guide.fluid_heat_exchanger.step_7.lesson_pages.0": "The ports refuse fluid over 200 bar and corrosives that stainless steel does not resist.",
-  "block.create_refinery_n_reactors.fluid_heat_exchanger": "Fluid Heat Exchanger"
+  "block.create_refinery_n_reactors.fluid_heat_exchanger": "Fluid Heat Exchanger",
+  "block.create_refinery_n_reactors.centrifugal_turbomachine": "Centrifugal Turbomachine"
 }

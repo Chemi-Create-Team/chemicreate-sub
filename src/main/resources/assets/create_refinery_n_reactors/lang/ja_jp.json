@@ -4778,5 +4778,6 @@
   "create_refinery_n_reactors.ponder.shared.guide.fluid_heat_exchanger.step_7.lesson_pages.count": "1",
   "create_refinery_n_reactors.ponder.shared.guide.fluid_heat_exchanger.step_7.lesson_pages.0": "200 barを超える流体と、ステンレス鋼が耐えられない腐食性の流体は、ポートが受け付けません。",
   "create_refinery_n_reactors.ponder.shared.guide.fluid_heat_exchanger.step_3.lesson_pages.1": "胴側の流体は最初のブロックの上面と最後のブロックの上面を通ります。胴側も自分の圧力を保ちます。",
-  "block.create_refinery_n_reactors.fluid_heat_exchanger": "流体熱交換器"
+  "block.create_refinery_n_reactors.fluid_heat_exchanger": "流体熱交換器",
+  "block.create_refinery_n_reactors.centrifugal_turbomachine": "遠心式ターボ機械"
 }
