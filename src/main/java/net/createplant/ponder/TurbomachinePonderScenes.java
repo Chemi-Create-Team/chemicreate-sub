@@ -9,7 +9,7 @@ import net.createmod.ponder.api.scene.SceneBuildingUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 
-/** Placing, driving and feeding the 3x3x3 centrifugal turbomachine. */
+/** Placing, driving and feeding the 3x3x3 centrifugal turbomachine, as a compressor or an expansion turbine. */
 public final class TurbomachinePonderScenes {
     private static final String LANG = "ponder.create_refinery_n_reactors.centrifugal_turbomachine.";
 
@@ -53,6 +53,11 @@ public final class TurbomachinePonderScenes {
 
         scene.world().setKineticSpeed(util.select().everywhere(), 64);
         text(scene, util, centre, 130, "running");
+
+        scene.overlay().showOutline(PonderPalette.OUTPUT, "expander", outlets, 100);
+        text(scene, util, centre.east().above().north(), 130, "expander");
+        scene.overlay().showOutline(PonderPalette.BLUE, "expander_power", shaft, 100);
+        text(scene, util, backEye.south(), 130, "expander_power");
 
         scene.overlay().showControls(util.vector().topOf(centre.above()), Pointing.DOWN, 40).withItem(AllItems.GOGGLES.asStack());
         text(scene, util, centre, 130, "setting");

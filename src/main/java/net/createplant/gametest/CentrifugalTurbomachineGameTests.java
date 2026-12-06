@@ -13,6 +13,7 @@ import net.createplant.registry.CEFluids;
 import net.createplant.registry.CEProcessBlocks;
 import net.createplant.registry.CETurbomachine;
 import net.createplant.thermal.FluidForm;
+import net.createplant.thermal.FluidState;
 import net.createplant.thermal.FluidThermal;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -174,6 +175,68 @@ public class CentrifugalTurbomachineGameTests {
             assertCompressed(h, east, Direction.EAST, 1, a);
             assertCompressed(h, west, Direction.WEST, 0, b);
             assertCompressed(h, south, Direction.SOUTH, 1, c);
+            h.succeed();
+        });
+    }
+
+    /** A machine with the drive on one eye and 1000 mB of compressed air fed to a discharge. */
+    private static CentrifugalTurbomachineBlockEntity expander(GameTestHelper h, BlockPos centre, Direction facing, int driveEye, int rpm) {
+        var machine = build(h, centre, facing);
+        drive(h, centre, facing, driveEye, rpm);
+        var discharge = h.getLevel().getCapability(Capabilities.FluidHandler.BLOCK, cell(h, centre, facing, 1, 1, 1), Direction.UP);
+        h.assertTrue(discharge != null && discharge.fill(FluidThermal.at(FluidForm.COMPRESSED_AIR.stack(1000), 300), FluidAction.EXECUTE) == 1000, "A discharge takes compressed gas");
+        return machine;
+    }
+
+    @GameTest(template = "test_fractionation", timeoutTicks = 100)
+    public static void compressedAirFedToADischargeExpandsAndCools(GameTestHelper h) {
+        var machine = expander(h, CENTRE, Direction.NORTH, 1, 128);
+        h.runAfterDelay(40, () -> {
+            var eye = machine.inlet();
+            double ideal = 300 - .8 * 300 * (1 - Math.pow(8, -1 / 3.5));
+            h.assertTrue(machine.expanding(), "Gas entering a discharge makes it an expansion turbine");
+            h.assertTrue(net.createplant.thermal.Compression.isAir(eye.getFluid()) && !eye.isEmpty(), "Air leaves at the free eye one grade lower: " + machine.status());
+            h.assertTrue(Math.abs(FluidState.pascal(eye.getFluid()) * 8 - FluidState.pascal(FluidForm.COMPRESSED_AIR.stack(1))) < 1, "One pressure step down: " + FluidState.pascal(eye.getFluid()));
+            h.assertTrue(eye.getFluidAmount() + machine.outlet().getFluidAmount() == 1000, "No gas is lost to expansion");
+            h.assertTrue(Math.abs(eye.kelvin() - ideal) < 6 && eye.kelvin() < 250, "The gas leaves near the isentropic " + ideal + " K (adiabatic exponent 1.4): " + eye.kelvin());
+            var free = eyePort(h, CENTRE, Direction.NORTH, 0);
+            h.assertTrue(free != null && free.drain(1, FluidAction.SIMULATE).getAmount() == 1, "The free eye gives the expanded gas");
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = "test_fractionation", timeoutTicks = 100)
+    public static void expandingGasReturnsShaftPowerToTheNetwork(GameTestHelper h) {
+        var machine = expander(h, CENTRE, Direction.NORTH, 1, 128);
+        h.runAfterDelay(6, () -> {
+            var drive = (com.simibubi.create.content.kinetics.base.KineticBlockEntity) h.getLevel().getBlockEntity(cell(h, CENTRE, Direction.NORTH, 0, 0, 1));
+            h.assertTrue(machine.work() > 0 && machine.status().equals("expanding"), "It expands: " + machine.status());
+            h.assertTrue(drive.calculateStressApplied() < 0, "The drive eye has a negative stress impact: " + drive.calculateStressApplied());
+            h.assertTrue(drive.hasNetwork() && drive.getOrCreateNetwork().getActualStressOf(drive) < 0, "The network counts the recovered power");
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = "test_fractionation", timeoutTicks = 100)
+    public static void aModeSwitchWaitsUntilTheOutputIsEmpty(GameTestHelper h) {
+        var compressor = scenario(h, CENTRE, Direction.NORTH, 1, 128);
+        var other = new BlockPos(22, 3, 16);
+        var turbine = expander(h, other, Direction.WEST, 0, 128);
+        h.runAfterDelay(40, () -> {
+            var discharge = h.getLevel().getCapability(Capabilities.FluidHandler.BLOCK, cell(h, CENTRE, Direction.NORTH, 1, 1, 1), Direction.UP);
+            var compressed = FluidThermal.at(FluidForm.COMPRESSED_AIR.stack(10), 300);
+            h.assertTrue(!compressor.expanding() && !compressor.outlet().isEmpty(), "The compressor holds product");
+            h.assertTrue(discharge.fill(compressed, FluidAction.SIMULATE) == 0 && discharge.fill(compressed, FluidAction.EXECUTE) == 0 && !compressor.expanding(), "A discharge fill is refused while the compressed product is present");
+            discharge.drain(1000, FluidAction.EXECUTE);
+            h.assertTrue(discharge.fill(compressed, FluidAction.EXECUTE) == 10 && compressor.expanding(), "It switches to expansion once the product is gone");
+
+            var free = eyePort(h, other, Direction.WEST, 1);
+            var turning = eyePort(h, other, Direction.WEST, 0);
+            h.assertTrue(turbine.expanding() && !turbine.inlet().isEmpty(), "The expander holds product");
+            h.assertTrue(free.fill(air(10), FluidAction.SIMULATE) == 0 && free.fill(air(10), FluidAction.EXECUTE) == 0 && turbine.expanding(), "An eye fill is refused while the expanded product is present");
+            h.assertTrue(turning.fill(air(10), FluidAction.SIMULATE) == 0 && turning.drain(1, FluidAction.SIMULATE).isEmpty(), "The turning eye refuses gas in both modes");
+            h.assertTrue(!free.drain(1000, FluidAction.EXECUTE).isEmpty(), "The product can be drained");
+            h.assertTrue(free.fill(air(10), FluidAction.EXECUTE) == 10 && !turbine.expanding(), "It switches back to compression once the product is gone");
             h.succeed();
         });
     }

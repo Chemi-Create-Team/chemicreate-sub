@@ -12,7 +12,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 
-/** A discharge cell: the top face gives the machine's compressed gas to a pipe. */
+/** A discharge cell: the top face gives the machine's compressed gas to a pipe, or takes the gas the expansion turbine expands. */
 public class CentrifugalTurbomachineOutletBlockEntity extends BlockEntity implements IHaveGoggleInformation {
     public CentrifugalTurbomachineOutletBlockEntity(BlockPos pos, BlockState state) { super(CETurbomachine.OUTLET_ENTITY.get(), pos, state); }
 
@@ -28,7 +28,7 @@ public class CentrifugalTurbomachineOutletBlockEntity extends BlockEntity implem
     @Override public boolean addToGoggleTooltip(List<Component> text, boolean sneaking) {
         var machine = machine();
         if (machine == null) return false;
-        text.add(Component.translatable("turbomachine.create_refinery_n_reactors.outlet"));
+        text.add(Component.translatable("turbomachine.create_refinery_n_reactors." + (machine.expanding() ? "feed_port" : "outlet")));
         return machine.addToGoggleTooltip(text, sneaking);
     }
 }

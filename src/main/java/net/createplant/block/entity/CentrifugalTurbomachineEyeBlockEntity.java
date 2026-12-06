@@ -10,7 +10,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 
-/** An eye of the turbomachine: its outer face takes a Create shaft or a gas pipe. The turning eye is the drive and carries the machine's stress load. */
+/** An eye of the turbomachine: its outer face takes a Create shaft or a gas pipe. The turning eye is the drive and carries the machine's stress load, negative while the machine expands gas and returns shaft work. */
 public class CentrifugalTurbomachineEyeBlockEntity extends KineticBlockEntity {
     private float load;
 

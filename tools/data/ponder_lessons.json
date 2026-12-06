@@ -5169,6 +5169,16 @@
     "ja_jp": "1回の圧縮で圧力が8倍になり、ガスの温度は保たれます。回転が速いほど多くのガスを送れます。",
     "zh_cn": "每次压缩使压力升高为8倍，气体温度保持不变。转速越高，输送的气体越多。"
   },
+  "centrifugal_turbomachine.expander": {
+    "en_us": "Feed compressed gas into a top discharge instead and the machine becomes an expansion turbine. The gas drops one pressure step and leaves the other eye much colder.",
+    "ja_jp": "圧縮ガスを上段の吐出口へ送ると、機械は膨張タービンになります。ガスは圧力が1段下がり、駆動していない側のアイからかなり冷えて出ます。",
+    "zh_cn": "改为向顶部排出口输入压缩气体，机器就成为膨胀透平。气体压力降低一级，并从非驱动端的叶轮眼排出，温度大幅下降。"
+  },
+  "centrifugal_turbomachine.expander_power": {
+    "en_us": "The expanding gas gives power back: the drive eye lowers the stress load of the network. The mode follows the port the gas enters and changes only once the output side is empty.",
+    "ja_jp": "膨張するガスは動力を返し、駆動側のアイがネットワークの応力負荷を減らします。モードはガスを入れた口で決まり、出力側が空になってから切り替わります。",
+    "zh_cn": "膨胀的气体会返还动力：驱动端会减小网络的应力负载。模式由气体进入的端口决定，只有输出侧为空后才会切换。"
+  },
   "centrifugal_turbomachine.setting": {
     "en_us": "Goggles show the status, the gas inside and the flow, and why the machine stopped.",
     "ja_jp": "ゴーグルで状態・内部のガス・流量と停止理由を見られます。",
