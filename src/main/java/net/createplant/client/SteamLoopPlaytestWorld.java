@@ -78,9 +78,9 @@ public final class SteamLoopPlaytestWorld {
     /** Overview shots of a reloaded world: "x,y,z,yaw,pitch" views separated by ";", saved to screenshots/steam-loop-N.png with the HUD hidden. */
     private static final String[] SHOTS = System.getProperty("createplant.steamLoopShots", "").isEmpty() ? new String[0] : System.getProperty("createplant.steamLoopShots").split(";");
     private static int shot, shotTicks;
-    private static final int PUMP_RPM = 256, FAN_RPM = Integer.getInteger("createplant.steamLoopFanRpm", 128);
-    private static final int BOILER_LENGTH = 9, BOILER_WATER = 150_000, TOWER_WATER = 120_000, EXCHANGERS = 3, EXCHANGER_LENGTH = 12, CELLS = 4;
-    private static final int[] TOWER_Z = {-3, -7};
+    private static final int PUMP_RPM = 256, FAN_RPM = Integer.getInteger("createplant.steamLoopFanRpm", 256);
+    private static final int BOILER_LENGTH = 9, BOILER_WATER = 150_000, TOWER_WATER = 120_000, EXCHANGERS = 6, EXCHANGER_LENGTH = 12, CELLS = 4;
+    private static final int[] TOWER_Z = {-3, -7, -11, -15};
     private static final int EXCHANGER_X = 14, EXCHANGER_Z = 7, TOWER_X = 14;
     private static final BlockPos BOILER = new BlockPos(-2, G + 1, 7);
     private static final Map<String, Object> REPORT = new LinkedHashMap<>();
@@ -101,6 +101,8 @@ public final class SteamLoopPlaytestWorld {
     private static Field inputField, outputField;
     private static int lastWater = -1, startWater, minWater = Integer.MAX_VALUE, maxWater, maxSteam, startStore, ratio;
     private static final long[] RETURNED = new long[SEGMENTS], BOILED = new long[SEGMENTS], FLOWED = new long[SEGMENTS];
+    private static final List<Integer> SECOND_STEAM = new ArrayList<>();
+    private static long madeTicks, madeSecond;
     private static double heatSum, flowSum, towerInSum, towerOutSum, maxTowerIn, exchangerInSum, exchangerOutSum, maxExchangerOut;
     private static long heatSamples, flowSamples, towerSamples, exchangerSamples;
     private static final double[] STEAM_FLOW = new double[EXCHANGERS], COOLANT_FLOW = new double[EXCHANGERS], LEAK_PEAK = new double[EXCHANGERS];
@@ -177,7 +179,7 @@ public final class SteamLoopPlaytestWorld {
     }
 
 
-    private static BlockPos exchanger(int i) { return new BlockPos(EXCHANGER_X, G, EXCHANGER_Z + 3 * i); }
+    private static BlockPos exchanger(int i) { return new BlockPos(EXCHANGER_X, G, EXCHANGER_Z + 2 * i); }
 
     private static BlockPos towerCell(int row, int cell) { return new BlockPos(TOWER_X + 3 * cell, G + 2, TOWER_Z[row]); }
 
@@ -208,13 +210,13 @@ public final class SteamLoopPlaytestWorld {
         for (int row = 0; row < TOWER_Z.length; row++) tower(level, row);
         attach(level);
 
-        // Steam: each of the boiler's three rows has its own east-face outlet, pump and exchanger, so every row condenses its own 45 MW.
-        for (int i = 0; i < EXCHANGERS; i++) {
-            int z = exchanger(i).getZ();
-            BlockPos port = new BlockPos(7, G + 1 + i, 7 + i);
-            pump(port.east(1 + i), Direction.EAST);
-            int turn = i == 1 ? 11 : 12;
-            lay(Direction.EAST, Direction.EAST, port, new BlockPos(turn, G + 1 + i, 7 + i), new BlockPos(turn, G + 1 + i, z), new BlockPos(turn, G, z), new BlockPos(13, G, z));
+        // Steam: each of the boiler's three rows has its own east-face outlet and pump, and its line splits to two exchangers, so every row condenses its own 45 MW.
+        for (int row = 0; row < 3; row++) {
+            int za = exchanger(2 * row).getZ(), zb = exchanger(2 * row + 1).getZ(), turn = row == 1 ? 11 : 12;
+            BlockPos port = new BlockPos(7, G + 1 + row, 7 + row);
+            pump(port.east(1 + row), Direction.EAST);
+            lay(Direction.EAST, Direction.EAST, port, new BlockPos(turn, G + 1 + row, 7 + row), new BlockPos(turn, G + 1 + row, za), new BlockPos(turn, G, za), new BlockPos(13, G, za));
+            lay(null, Direction.EAST, new BlockPos(turn, G + 1 + row, za), new BlockPos(turn, G + 1 + row, zb), new BlockPos(turn, G, zb), new BlockPos(13, G, zb));
         }
         // Condensate: a pump at each tube outlet, one header, and a return line to the boiler's south face with a pump every 14 blocks.
         int lastZ = exchanger(EXCHANGERS - 1).getZ();
@@ -235,6 +237,7 @@ public final class SteamLoopPlaytestWorld {
             lay(Direction.UP, null, new BlockPos(14, G + 1, z), new BlockPos(14, G + 3, z));
         }
         pump(new BlockPos(14, G + 3, 2), Direction.NORTH);
+        pump(new BlockPos(12, G + 4, -6), Direction.NORTH);
         int lastRow = TOWER_Z[TOWER_Z.length - 1];
         lay(null, null, new BlockPos(14, G + 3, lastZ), new BlockPos(14, G + 3, 1), new BlockPos(12, G + 3, 1), new BlockPos(12, G + 4, 1), new BlockPos(12, G + 4, lastRow));
         for (int zc : TOWER_Z) lay(null, Direction.EAST, new BlockPos(12, G + 4, zc));
@@ -243,6 +246,7 @@ public final class SteamLoopPlaytestWorld {
             pump(new BlockPos(26, G + 2, zc), Direction.EAST);
             lay(Direction.EAST, null, new BlockPos(25, G + 2, zc), new BlockPos(27, G + 2, zc));
         }
+        pump(new BlockPos(27, G + 2, -9), Direction.SOUTH);
         pump(new BlockPos(27, G + 2, 3), Direction.SOUTH);
         lay(null, null, new BlockPos(27, G + 2, lastRow), new BlockPos(27, G + 2, lastZ));
         for (int i = 0; i < EXCHANGERS; i++) {
@@ -266,11 +270,11 @@ public final class SteamLoopPlaytestWorld {
         plant.sign(new BlockPos(29, G, 8), "冷却水(塔→熱交換器)");
         plant.sign(new BlockPos(11, G, -2), "温水(熱交換器→塔)→");
         plant.sign(new BlockPos(19, G, TOWER_Z[0] + 3), "水冷式冷却塔(開放式) 3x4x12");
-        plant.sign(new BlockPos(19, G, TOWER_Z[1] - 3), "水冷式冷却塔(開放式) 3x4x12");
+        plant.sign(new BlockPos(19, G, TOWER_Z[TOWER_Z.length - 1] - 3), "水冷式冷却塔(開放式) 3x4x12");
 
         player.setItemSlot(EquipmentSlot.HEAD, AllItems.GOGGLES.asStack());
         player.getInventory().setItem(1, AllItems.WRENCH.asStack());
-        BlockPos spawn = new BlockPos(14, G, 26);
+        BlockPos spawn = new BlockPos(14, G, lastZ + 8);
         player.teleportTo(level, spawn.getX() + .5, spawn.getY(), spawn.getZ() + .5, 180, 5);
         player.setRespawnPosition(Level.OVERWORLD, spawn, 180, true, false);
         level.setDefaultSpawnPos(spawn, 180);
@@ -448,9 +452,17 @@ public final class SteamLoopPlaytestWorld {
         minWater = Math.min(minWater, water);
         maxWater = Math.max(maxWater, water);
         double heat = 0;
+        int made = 0;
         for (var end : ENDS) {
             steam += end.steam().getFluidAmount();
             heat += end.heatWatts();
+            made += end.steamMade();
+        }
+        if (made > 0) madeTicks++;
+        madeSecond += made;
+        if (since % 20 == 19) {
+            SECOND_STEAM.add((int) madeSecond);
+            madeSecond = 0;
         }
         maxSteam = Math.max(maxSteam, steam);
         heatSum += heat;
@@ -495,7 +507,7 @@ public final class SteamLoopPlaytestWorld {
         int end = boiler.getTankInventory().getFluidAmount(), store = 0;
         for (int row = 0; row < TOWER_Z.length; row++) store += rowTank(row, true).getFluidAmount() + rowTank(row, false).getFluidAmount();
         double megawatts = heatSamples == 0 ? 0 : heatSum / heatSamples / 1000;
-        double kilojoulesPerKg = Steam.joulesPerMb(Steam.saturated(60e5, 1)) * ratio;
+        double kilojoulesPerKg = HorizontalTankBlockEntity.boilJoulesPerMb(boiler.getTankInventory().getFluid(), Steam.saturated(60e5, 1)) * ratio;
         double[] steamKg = new double[EXCHANGERS], coolant = new double[EXCHANGERS], rowFlow = new double[TOWER_Z.length];
         double totalSteamKg = 0, totalCoolant = 0, peakLeak = 0;
         for (int i = 0; i < EXCHANGERS; i++) {
@@ -514,6 +526,7 @@ public final class SteamLoopPlaytestWorld {
         REPORT.put("series", SERIES);
         REPORT.put("boilerWaterMb", Map.of("start", startWater, "end", end, "min", minWater, "max", maxWater));
         REPORT.put("boilerSteamPeakMb", maxSteam);
+        REPORT.put("steamMadePerSecondMb", Map.of("min", SECOND_STEAM.stream().mapToInt(Integer::intValue).min().orElse(0), "max", SECOND_STEAM.stream().mapToInt(Integer::intValue).max().orElse(0), "ticksWithSteam", madeTicks + "/" + WINDOW_TICKS));
         REPORT.put("boilerHeatMegawatts", round(megawatts));
         REPORT.put("steamMadeWaterMbPerSecondFromHeat", round(megawatts * 1000 / kilojoulesPerKg));
         REPORT.put("steamMadeWaterMbPerSecondFromLevel", round(boiled / seconds));
@@ -532,13 +545,14 @@ public final class SteamLoopPlaytestWorld {
         REPORT.put("towerOutletC", celsius(towerSamples == 0 ? 0 : towerOutSum / towerSamples));
         REPORT.put("towerWaterStoreMb", Map.of("start", startStore, "end", store, "lossMbPerSecond", round((startStore - store) / seconds)));
         REPORT.put("heatRemovedByCoolantMegawatts", round(totalCoolant * 4.18 * (exchangerOutSum - exchangerInSum) / Math.max(1, exchangerSamples) / 1000));
-        check(megawatts > 0.9 * 135 && maxSteam > 0, "ボイラーが135 MWの90%以上で蒸気を作っていない");
+        check(megawatts > 0.9 * 135 && madeTicks > 0, "ボイラーが135 MWの90%以上で蒸気を作っていない");
         check(totalSteamKg > 0.9 * megawatts * 1000 / kilojoulesPerKg, "熱交換器が蒸気の全量を凝縮していない");
         check(peakLeak == 0, "凝縮しきれない蒸気が熱交換器から出ている");
         check(Math.abs(end - startWater) <= Math.max(300, startWater / 50) && minWater >= startWater * 19 / 20, "復水がボイラーに戻らず水位が保てていない");
         check(maxTowerIn <= 333.15, "冷却塔の入口が60℃を超えた");
         for (int i = 0; i < EXCHANGERS; i++) check(steamKg[i] > 0 && coolant[i] > 0, "熱交換器" + i + "が動いていない");
         for (int row = 0; row < TOWER_Z.length; row++) check(rowFlow[row] > 0, "冷却塔" + row + "に水が流れていない");
+        check(madeTicks == WINDOW_TICKS, "ボイラーが蒸気を作らないtickがある");
         for (int i = 0; i < SEGMENTS; i++) check(RETURNED[i] > 0 && BOILED[i] > 0 && FLOWED[i] > 0, "区間" + i + "で流れが止まった");
         try {
             for (var cell : PIPES.keySet()) {

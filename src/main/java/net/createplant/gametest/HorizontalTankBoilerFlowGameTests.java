@@ -93,7 +93,7 @@ public final class HorizontalTankBoilerFlowGameTests {
         h.onEachTick(() -> {
             int total = source.getFluidAmount() + root.getTankInventory().getFluidAmount(), steamMb = stored.getFluidAmount() + vented[0], ratio = net.createplant.thermal.Steam.ratio();
             for (int section = 0; section < 3; section++) steamMb += ((HorizontalTankBlockEntity) h.getBlockEntity(base.east(section))).steam().getFluidAmount();
-            h.assertTrue(steamMb % ratio == 0 && total + steamMb / ratio == charge, "Every native transport tick conserves the finite charge of water and steam: " + total + " + " + steamMb + " mB steam");
+            h.assertTrue(total + Math.ceilDiv(steamMb, ratio) == charge, "Every native transport tick conserves the finite charge of water and steam, the boiler holding the last water mB until its steam has used it up: " + total + " + " + steamMb + " mB steam");
         });
         h.runAfterDelay(5, () -> feedMotor.generatedSpeed.setValue(128));
         h.runAfterDelay(175, () -> {
@@ -127,8 +127,8 @@ public final class HorizontalTankBoilerFlowGameTests {
             h.assertTrue(stored.getFluidAmount() > pausedAmount[0] && net.createplant.thermal.Steam.is(stored.getFluid()),
                 "Restarting the same native pump resumes steam export without replacing the pipe or boiler");
             int converted = charge - source.getFluidAmount() - root.getTankInventory().getFluidAmount();
-            h.assertTrue(converted * net.createplant.thermal.Steam.ratio() == outlet.steam().getFluidAmount() + stored.getFluidAmount() + vented[0],
-                "Feedwater reduction equals the boiler's steam plus the complete receiver water/steam mass");
+            h.assertTrue(converted == Math.ceilDiv(outlet.steam().getFluidAmount() + stored.getFluidAmount() + vented[0], net.createplant.thermal.Steam.ratio()),
+                "Feedwater reduction equals the boiler's steam plus the complete receiver water/steam mass, to the last water mB");
             h.assertTrue((outlet.steam().isEmpty() || FluidForm.HIGH_PRESSURE_STEAM.matches(outlet.steam().getFluid())) && !outlet.isRemoved() && !receiverOwner.isRemoved(),
                 "The fired boiler maintains its high-pressure outlet and the heat-resistant receiver remains intact");
             h.succeed();

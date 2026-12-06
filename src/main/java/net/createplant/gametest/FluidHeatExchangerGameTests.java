@@ -65,11 +65,11 @@ public class FluidHeatExchangerGameTests {
     @GameTest(template="test_fractionation")
     public static void aLongerExchangerBringsTheOutletsNearerTheIdealAndKeepsTheHeat(GameTestHelper h) {
         var water=Fluids.WATER;
-        var hot=stack(water,HOT,FluidState.nominalPascal(water)); var cold=stack(water,COLD,FluidState.nominalPascal(water));
+        var hot=stack(water,HOT,FluidState.nominalPascal(water)).copyWithAmount(THIN); var cold=stack(water,COLD,FluidState.nominalPascal(water)).copyWithAmount(THIN);
         var shortRun=run(h,0,2); var shortOut=step(shortRun,hot,cold);
         var longRun=run(h,1,12); var longOut=step(longRun,hot,cold);
         double shortE=effectiveness(shortOut,HOT,COLD), longE=effectiveness(longOut,HOT,COLD);
-        h.assertTrue(shortOut[2]==1000 && longOut[2]==1000,"A step moves the rated 1000 mB however long the exchanger is: "+shortOut[2]+" "+longOut[2]);
+        h.assertTrue(shortOut[2]==THIN && longOut[2]==THIN,"A step moves the whole stream however long the exchanger is: "+shortOut[2]+" "+longOut[2]);
         h.assertTrue(longE>shortE+.05 && longE<=.9+1e-6 && shortE>0,"The longer exchanger is nearer the ideal: "+shortE+" "+longE);
         double given=HeatContent.heatBetween(hot,HOT,longOut[0]), taken=HeatContent.heatBetween(cold,COLD,longOut[1]);
         h.assertTrue(Math.abs(given-taken)<=.01*given,"The heat is kept: "+given+" "+taken);
@@ -85,9 +85,10 @@ public class FluidHeatExchangerGameTests {
         var gasStack=stack(nitrogen,HOT,FluidState.nominalPascal(nitrogen));
         var gasOut=step(run(h,1,12),gasStack,cold);
         double waterE=effectiveness(waterOut,HOT,COLD), gasE=effectiveness(gasOut,HOT,COLD);
-        // ponytail: a gas mB carries so little heat that its stream is Cmin with a huge NTU, so ε stays at the ideal cap; the 100 W/m²K film shows in the heat moved instead.
+        // The exchanger's UA limits the heat of either stream, so the gas film shows in the heat moved by the share of the overall coefficients.
+        double gasToWater=1/(1/ThermalEquipment.GAS_FILM+1/ThermalEquipment.LIQUID_FILM)/(1/(2/ThermalEquipment.LIQUID_FILM));
         double gasHeat=HeatContent.heatBetween(gasStack.copyWithAmount((int)gasOut[2]),HOT,gasOut[0]), waterHeat=HeatContent.heatBetween(stack(water,HOT,FluidState.nominalPascal(water)).copyWithAmount((int)waterOut[2]),HOT,waterOut[0]);
-        h.assertTrue(gasOut[2]>0 && gasHeat<waterHeat*.01,"Gas against water moves far less heat: "+gasHeat+" J against "+waterHeat+" J");
+        h.assertTrue(gasOut[2]>0 && gasHeat<waterHeat*gasToWater,"Gas against water moves far less heat: "+gasHeat+" J against "+waterHeat+" J");
         h.succeed();
     }
 
@@ -114,6 +115,8 @@ public class FluidHeatExchangerGameTests {
     }
 
     private static final double STEAM=400;
+    /** mB per step of a stream whose capacity rate is about the 126 kW/K of a 12-long exchanger's UA, so the transfer units are near one rather than a hundredth. */
+    private static final int THIN=8;
 
     /** One step of {@code hotMb} hot water against {@code coldMb} cold water; returns the hot and cold outlet temperatures. */
     private static double[] flows(ReactorMachineBlockEntity be,int hotMb,int coldMb) {
@@ -130,18 +133,18 @@ public class FluidHeatExchangerGameTests {
 
     @GameTest(template="test_fractionation")
     public static void unequalLiquidFlowsGiveTheTextbookCounterflowOutlets(GameTestHelper h) {
-        var equal=flows(run(h,0,2),1000,1000);
+        var equal=flows(run(h,0,12),THIN,THIN);
         double base=effectiveness(equal,HOT,COLD), span=HOT-COLD;
         h.assertTrue(base>.05 && base<.85,"The short exchanger leaves room above its equal-flow effectiveness: "+base);
         double units=base/(1-base);
         // A quarter of the water in the tube: the tube stream is Cmin with a quarter of the capacity rate, so four times the transfer units.
-        var thin=flows(run(h,1,2),250,1000);
+        var thin=flows(run(h,1,12),THIN/4,THIN);
         double expected=Math.min(ThermalEquipment.COUNTERFLOW_EFFICIENCY,counterflowEffectiveness(units*4,.25));
         double hotDrop=HOT-thin[0], coldRise=thin[1]-COLD;
         h.assertTrue(Math.abs(hotDrop/span-expected)<.01,"The hot quarter flow drops by the textbook share of the difference: "+hotDrop/span+" against "+expected);
         h.assertTrue(Math.abs(coldRise*4-hotDrop)<.01*hotDrop,"The four times larger stream warms a quarter as much, so the heat is kept: "+coldRise+" against "+hotDrop);
         // The same flows the other way round: now the shell stream is Cmin.
-        var thick=flows(run(h,2,2),1000,250);
+        var thick=flows(run(h,2,12),THIN,THIN/4);
         double coldShare=(thick[1]-COLD)/span, hotShare=(HOT-thick[0])/span;
         h.assertTrue(Math.abs(coldShare-expected)<.01 && Math.abs(hotShare*4-coldShare)<.01*coldShare,"The cold quarter flow rises by the same share: "+coldShare+" against "+expected+", hot drop "+hotShare);
         h.succeed();

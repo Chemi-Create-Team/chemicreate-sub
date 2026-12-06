@@ -84,10 +84,10 @@ public final class IndustrialExpansionGameTests {
         port(h, BASE, Direction.NORTH).fill(feed, FluidAction.EXECUTE);double initial = FluidThermal.energy(root.getTankInventory().getFluid());
         boil(boiler);
         int water = root.getTankInventory().getFluidAmount(), steam = boiler.steam().getFluidAmount();
-        h.assertTrue(steam > 0 && steam % Steam.ratio() == 0 && water + steam / Steam.ratio() == 1000, "Tube steam keeps water-equivalent mass: " + water + "+" + steam);
+        h.assertTrue(steam > 0 && water + Math.ceilDiv(steam, Steam.ratio()) == 1000, "Tube steam keeps water-equivalent mass, to the last water mB: " + water + "+" + steam);
         h.assertTrue(highPressure(boiler.steam().getFluid()), "Superheated burners retain the boiler’s high-pressure steam");
         double credit=boiler.saveWithoutMetadata(h.getLevel().registryAccess()).getDouble("TubeHeat");
-        double joules=Steam.joulesPerMb(Steam.saturated(60e5, 1));
+        double joules=HorizontalTankBlockEntity.boilJoulesPerMb(feed, Steam.saturated(60e5, 1));
         h.assertTrue(Math.abs(steam*joules+credit-BURNER_TICKS*boiler.heatWatts()/20)<.1,"Fixed steam cost plus rounding credit equals paid heater heat");
         h.assertTrue(Math.abs(boiler.heatWatts() - 3 * 2 * net.createplant.thermal.TankHeating.LIT_WATTS) < .1,
             "Three superheated burners supply the calibrated heat for their rated steam rate");h.succeed();

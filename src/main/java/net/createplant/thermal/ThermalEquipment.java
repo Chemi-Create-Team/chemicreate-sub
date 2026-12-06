@@ -166,7 +166,8 @@ public final class ThermalEquipment {
         double min=Math.min(hotRate,coldRate), max=Math.max(hotRate,coldRate);
         if(min<=0)return 0;
         double u=1/(1/film(hot,hotKelvin,hotQuality,coldKelvin,hotKelvin)+1/film(cold,coldKelvin,coldQuality,coldKelvin,hotKelvin));
-        double units=u*areaM2/min, ratio=min/max;
+        // The film coefficients are W/m2K and the rates kJ/s/K (kW/K): divide by 1000 so the units match.
+        double units=u*areaM2/1000/min, ratio=min/max;
         if(!counterflow)return (1-Math.exp(-units*(1+ratio)))/(1+ratio);
         if(1-ratio<1e-9)return units/(1+units);
         double decay=Math.exp(-units*(1-ratio));

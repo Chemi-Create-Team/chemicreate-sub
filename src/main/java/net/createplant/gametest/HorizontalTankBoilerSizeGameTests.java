@@ -72,13 +72,13 @@ public final class HorizontalTankBoilerSizeGameTests {
             description + ": " + actual + " / " + expected);
     }
 
-    /** The mass of all steam and water, counted in mB of steam: a mB of water is {@link Steam#ratio()} of them. */
+    /** The mass of all steam and water, counted in mB of steam: a mB of water is {@link Steam#ratio()} of them. Water a boiler has taken but not yet turned into steam counts too. */
     private static long storedMass(GameTestHelper h, Direction.Axis axis, int width) {
         long stored = 0;var owners = new HashSet<BlockPos>();
         for (int along = 0; along < LENGTH; along++) for (int up = 0; up < width; up++) for (int across = 0; across < width; across++) {
             var be = h.getLevel().getBlockEntity(h.absolutePos(cell(axis, along, up, across)));
             if (!(be instanceof HorizontalTankBlockEntity section)) continue;
-            stored += section.steam().getFluidAmount();
+            stored += section.steam().getFluidAmount() + section.saveWithoutMetadata(h.getLevel().registryAccess()).getInt("TubePaid");
             var owner = section.getControllerBE();
             if (owner != null && owners.add(owner.getBlockPos())) stored += (long) owner.getTankInventory().getFluidAmount() * Steam.ratio();
         }
@@ -87,7 +87,7 @@ public final class HorizontalTankBoilerSizeGameTests {
 
     private static void verify(GameTestHelper h, Direction.Axis axis, int width) {
         var block = CETransport.STAINLESS_BOILER.get();
-        var grade = Steam.saturated(60e5, 1);double joules = Steam.joulesPerMb(grade);
+        var grade = Steam.saturated(60e5, 1);
         var state = block.defaultBlockState().setValue(HorizontalFluidTankBlock.AXIS, axis);
         for (int along = 0; along < LENGTH; along++) for (int up = 0; up < width; up++) for (int across = 0; across < width; across++)
             h.setBlock(cell(axis, along, up, across), state);
@@ -106,6 +106,7 @@ public final class HorizontalTankBoilerSizeGameTests {
         var roof = port(h, cell(axis, 1, width - 1, 0), Direction.UP);
         var oppositeEnd = port(h, cell(axis, 0, width - 1, 0), endFace.getOpposite());
         var feed = FluidThermal.at(new FluidStack(Fluids.WATER, FEED), 293.15);
+        double joules = HorizontalTankBlockEntity.boilJoulesPerMb(feed, grade);
         h.assertTrue(inlet.fill(feed, SIMULATE) == FEED && root.getTankInventory().isEmpty(), "The lower end side previews a shared feed fill without consuming water");
         h.assertTrue(inlet.fill(feed, EXECUTE) == FEED && root.getTankInventory().getFluidAmount() == FEED,
             "Water inserted through the remote lower end reaches the real shared controller");
@@ -126,7 +127,7 @@ public final class HorizontalTankBoilerSizeGameTests {
             "An upper wall cell does not duplicate the heated lower row's production");
 
         double work = 0, steamEnergy = 0, credit = 0;
-        int steamMass = 0;
+        int steamMass = 0, paid = 0;
         for (int across = 0; across < width; across++) {
             var terminal = part(h, cell(axis, LENGTH - 1, 0, across));
             for (int tick = 0; tick < BURNER_TICKS; tick++) { terminal.generateSteam();work += terminal.heatWatts()/20; }
@@ -134,8 +135,9 @@ public final class HorizontalTankBoilerSizeGameTests {
             h.assertTrue(isGrade(terminal.steam().getFluid(), grade), "The casing selects the steam grade even with superheated burners");
             steamMass += terminal.steam().getFluidAmount();steamEnergy += terminal.steam().getFluidAmount()*joules;
             credit += terminal.saveWithoutMetadata(level.registryAccess()).getDouble("TubeHeat");
+            paid += terminal.saveWithoutMetadata(level.registryAccess()).getInt("TubePaid");
         }
-        h.assertTrue((long) root.getTankInventory().getFluidAmount() * Steam.ratio() + steamMass == feedMass() && storedMass(h, axis, width) == feedMass(),
+        h.assertTrue((long) root.getTankInventory().getFluidAmount() * Steam.ratio() + steamMass + paid == feedMass() && storedMass(h, axis, width) == feedMass(),
             "All parallel tube rows share finite water without duplicating or losing mass");
         near(h, work, BURNER_TICKS * width * LENGTH * 2 * net.createplant.thermal.TankHeating.LIT_WATTS / 20,
             "The first production step uses the calibrated heat supplied by its individual burners");
@@ -169,9 +171,11 @@ public final class HorizontalTankBoilerSizeGameTests {
         near(h, savedEnergy, steamEnergy - preview.getAmount()*joules, "Reload also retains the exact unexported steam energy");
 
         var fullCharge = grade.copyWithAmount(Integer.MAX_VALUE);
-        int extra = hot.steam().fill(fullCharge, EXECUTE);remaining = root.getTankInventory().getFluidAmount();hot.generateSteam();
-        h.assertTrue(hot.status().equals("output") && root.getTankInventory().getFluidAmount() == remaining && hot.heatWatts() == 0,
-            "A full lower-end steam row retains the entire shared feed and consumes no more burner work");
+        int extra = hot.steam().fill(fullCharge, EXECUTE);remaining = root.getTankInventory().getFluidAmount();
+        double kept = hot.saveWithoutMetadata(level.registryAccess()).getDouble("TubeHeat");hot.generateSteam();
+        double heldNow = hot.saveWithoutMetadata(level.registryAccess()).getDouble("TubeHeat");
+        h.assertTrue(hot.status().equals("output") && root.getTankInventory().getFluidAmount() == remaining && hot.heatWatts() > 0 && Math.abs(heldNow - kept - hot.heatWatts() / 20) < 1e-6,
+            "A full lower-end steam row retains the entire shared feed and keeps the burner work of the tick instead of discarding it");
         exported += output.drain(Integer.MAX_VALUE, EXECUTE).getAmount();
         h.setBlock(end.below(), Blocks.AIR);hot.generateSteam();
         h.assertTrue(hot.status().equals("heat") && root.getTankInventory().getFluidAmount() == remaining && hot.steam().isEmpty(),

@@ -41,6 +41,7 @@
     "MixtureStackMixin",
     "MixtureTankMixin",
     "MixturePipeConnectionMixin",
+    "PipeFlowCollisionMixin",
     "MixtureFlowSourceMixin",
     "CreativeTankMixtureMixin"
   ],

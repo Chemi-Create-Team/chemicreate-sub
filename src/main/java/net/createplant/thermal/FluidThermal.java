@@ -140,6 +140,15 @@ public final class FluidThermal {
         product.remove(net.createplant.registry.CEThermal.VAPOUR.get());
     }
     public static boolean compatible(FluidStack a,FluidStack b) { return FluidStack.isSameFluidSameComponents(a,b); }
+    /** Whether two parcels meeting in a pipe junction are one stream: mixtures of one fluid, or non-mixtures of one phase that differ only in kelvin, pascal or vapour share. */
+    public static boolean sameStream(FluidStack a,FluidStack b) {
+        boolean mixtures=net.createplant.mixture.MixtureHelper.isMixture(a);
+        if(mixtures!=net.createplant.mixture.MixtureHelper.isMixture(b))return false;
+        if(mixtures)return a.getFluid().isSame(b.getFluid());
+        var first=a.copy();var second=b.copy();
+        first.remove(net.createplant.registry.CEThermal.VAPOUR.get());second.remove(net.createplant.registry.CEThermal.VAPOUR.get());
+        return FluidState.gas(a)==FluidState.gas(b) && mixable(first,second);
+    }
     public static boolean mixable(FluidStack a,FluidStack b) {
         if(compatible(a,b))return true;
         if(a.isEmpty() || b.isEmpty() || a.getFluid()!=b.getFluid())return false;

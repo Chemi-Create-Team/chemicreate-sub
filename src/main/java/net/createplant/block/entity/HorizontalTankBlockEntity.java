@@ -58,6 +58,7 @@ public class HorizontalTankBlockEntity extends FluidTankBlockEntity {
     private int tubeGaugePercent;
     private HorizontalBoilerData tubeTooltip;
     private double heatJoules, heatWatts;
+    private int paidSteam, steamMade;
     private String status = "heat";
 
     public static HorizontalTankBlockEntity stainless(BlockPos pos, BlockState state) { return new HorizontalTankBlockEntity(CETransport.STAINLESS_BOILER_ENTITY.get(), pos, state); }
@@ -114,6 +115,7 @@ public class HorizontalTankBlockEntity extends FluidTankBlockEntity {
     public ThermalFluidTank steam() { return steam; }
     public double heatWatts() { return heatWatts; }
     public String status() { return status; }
+    public int steamMade() { return steamMade; }
 
     protected final HorizontalTankBlockEntity owner() {
         if (isRemoved() || level == null || !level.hasChunkAt(getController())) return null;
@@ -255,6 +257,17 @@ public class HorizontalTankBlockEntity extends FluidTankBlockEntity {
     /** mB per second of steam one heat level boils. */
     private static double ratedSteamPerHeatLevel() { return net.createplant.thermal.TankHeating.LIT_WATTS / Steam.joulesPerMb(steamSample()); }
 
+    /**
+     * Heat that turns the feed, at its own temperature, into one mB of saturated steam at boiler pressure: the sensible heat up to the
+     * boiling point plus the latent heat, on the same HeatContent basis a condenser gives back, so a boiler-condenser loop neither makes nor loses energy.
+     */
+    public static double boilJoulesPerMb(FluidStack water, FluidStack steam) {
+        var liquid = net.createplant.thermal.FluidState.with(new FluidStack(water.getFluid(), 1), net.createplant.thermal.FluidState.kelvin(water), HIGH_PRESSURE_PA);
+        double boiling = net.createplant.thermal.FluidState.boilingKelvin(liquid, HIGH_PRESSURE_PA), feed = net.createplant.thermal.FluidState.kelvin(water);
+        double sensible = Double.isFinite(boiling) && feed < boiling - .01 ? net.createplant.thermal.HeatContent.heatBetween(liquid, feed, boiling - .01) : 0;
+        return (sensible + net.createplant.thermal.HeatContent.latent(liquid)) / Steam.ratio();
+    }
+
     private static FluidStack steamSample() { return Steam.saturated(HIGH_PRESSURE_PA, 1); }
 
     private void reportProduction() {
@@ -278,6 +291,7 @@ public class HorizontalTankBlockEntity extends FluidTankBlockEntity {
 
     public void generateSteam() {
         heatWatts = 0;
+        steamMade = 0;
         var root = owner();
         if (root == null) { status = "structure"; return; }
         int along = getMainConnectionAxis().choose(worldPosition.getX() - root.getBlockPos().getX(), 0, worldPosition.getZ() - root.getBlockPos().getZ());
@@ -288,10 +302,9 @@ public class HorizontalTankBlockEntity extends FluidTankBlockEntity {
         if (root.boiler.attachedEngines > 0) { status = "engines"; return; }
         if (!(heatBelow(worldPosition) > 0)) { status = "heat"; return; }
         var sample = steamSample();
-        double joulesPerMb = Steam.joulesPerMb(sample);
-        double joulesPerBurnerTick = ratedSteamPerHeatLevel() * joulesPerMb / 20;
+        double joulesPerBurnerTick = net.createplant.thermal.TankHeating.LIT_WATTS / 20;
+        double joulesPerMb = boilJoulesPerMb(water, sample);
         FluidThermal.processComponents(water, sample);
-        if (steam.fill(sample, IFluidHandler.FluidAction.SIMULATE) != 1) { status = "output"; return; }
         double provided = 0;
         for (int section = 0; section <= along; section++) {
             var burner = getMainConnectionAxis() == Direction.Axis.X ? worldPosition.offset(section - along, -1, 0) : worldPosition.offset(0, -1, section - along);
@@ -300,24 +313,29 @@ public class HorizontalTankBlockEntity extends FluidTankBlockEntity {
             if (available <= 0) continue;
             provided += joulesPerBurnerTick * Math.min(available, 2);
         }
-        heatJoules += provided;
+        // The heat is kept, up to the cap, while the buffer is full, so the boiler slows to what is drawn and boils the rest as soon as there is room.
+        heatJoules = Math.min(MAX_STORED_HEAT, heatJoules + provided);
         heatWatts = provided * 20;
+        if (steam.fill(sample, IFluidHandler.FluidAction.SIMULATE) != 1) { status = "output"; setChanged(); return; }
         int ratio = Steam.ratio();
         double boiling = net.createplant.thermal.FluidState.boilingKelvin(sample, net.createplant.thermal.FluidState.pascal(sample));
         double kelvin = Double.isFinite(boiling) ? boiling : net.createplant.thermal.FluidState.kelvin(sample);
-        int boiled = Math.min(feed.getFluidAmount(), (int) Math.floor(heatJoules / (joulesPerMb * ratio)));
-        int amount = Math.min(boiled * ratio, steam.fillAt(sample.copyWithAmount(boiled * ratio), kelvin, IFluidHandler.FluidAction.SIMULATE)) / ratio * ratio;
+        // Steam is made in mB every tick; the feed gives up a whole mB of water once the steam already made has used up the last one.
+        int boilable = (int) Math.min(heatJoules / joulesPerMb, (long) feed.getFluidAmount() * ratio + paidSteam);
+        int amount = Math.min(boilable, steam.fillAt(sample.copyWithAmount(boilable), kelvin, IFluidHandler.FluidAction.SIMULATE));
         if (amount <= 0) {
             status = "working";
-            if (provided > 0) setChanged();
+            setChanged();
             return;
         }
         root.planProduction();
-        // Only the water that became steam leaves the feed, so what the buffer takes is exactly what boiled.
-        int made = steam.fillAt(sample.copyWithAmount(amount), kelvin, IFluidHandler.FluidAction.EXECUTE) / ratio * ratio;
-        feed.drain(made / ratio, IFluidHandler.FluidAction.EXECUTE);
+        int made = steam.fillAt(sample.copyWithAmount(amount), kelvin, IFluidHandler.FluidAction.EXECUTE);
+        int drained = Math.max(0, Math.ceilDiv(made - paidSteam, ratio));
+        feed.drain(drained, IFluidHandler.FluidAction.EXECUTE);
+        paidSteam += drained * ratio - made;
+        steamMade = made;
         ProductionMonitor.produced(root, made, 0, 0);
-        heatJoules = Math.min(MAX_STORED_HEAT, heatJoules - made * joulesPerMb);
+        heatJoules -= made * joulesPerMb;
         status = "running";
         setChanged();
     }
@@ -387,6 +405,7 @@ public class HorizontalTankBlockEntity extends FluidTankBlockEntity {
         tag.put("TubeSteam", steam.writeToNBT(lookup, new CompoundTag()));
         tag.putDouble("TubeHeat", heatJoules);
         tag.putDouble("TubeWatts", heatWatts);
+        tag.putInt("TubePaid", paidSteam);
         tag.putString("TubeStatus", status);
         if (packet && isController()) {
             tag.putBoolean("TubeMode", tubeMode);
@@ -399,6 +418,7 @@ public class HorizontalTankBlockEntity extends FluidTankBlockEntity {
         steam.readFromNBT(lookup, tag.getCompound("TubeSteam"));
         heatJoules = Double.isFinite(tag.getDouble("TubeHeat")) ? Math.clamp(tag.getDouble("TubeHeat"), 0, MAX_STORED_HEAT) : 0;
         heatWatts = Math.max(0, tag.getDouble("TubeWatts"));
+        paidSteam = Math.max(0, tag.getInt("TubePaid"));
         status = tag.contains("TubeStatus") ? tag.getString("TubeStatus") : "heat";
         if (packet || isVirtual()) {
             tubeMode = tag.getBoolean("TubeMode");

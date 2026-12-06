@@ -80,7 +80,7 @@ public final class BoilerSteamPumpGameTests {
                 "The roof pump sends the boiler's steam along a pipe lying on the boiler: received=" + stored.getFluidAmount() + " boiler=" + outlet.status());
             h.assertTrue(root.boiler.attachedEngines == 0 && !outlet.status().equals("engines"), "A pipe on the boiler is not counted as a steam engine");
             int steamMb = stored.getFluidAmount() + outlet.steam().getFluidAmount(), ratio = net.createplant.thermal.Steam.ratio();
-            h.assertTrue(steamMb % ratio == 0 && steamMb / ratio + root.getTankInventory().getFluidAmount() == 8000, "The steam keeps the mass of the water it came from");
+            h.assertTrue(Math.ceilDiv(steamMb, ratio) + root.getTankInventory().getFluidAmount() == 8000, "The steam keeps the mass of the water it came from, to the last water mB");
             h.succeed();
         });
     }

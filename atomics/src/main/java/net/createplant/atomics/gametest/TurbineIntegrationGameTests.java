@@ -186,9 +186,13 @@ public final class TurbineIntegrationGameTests {
         }
         h.assertTrue(converted > 0, "The boiler steamed the turbine over the run");
         double joules = Steam.joulesPerMb(Steam.saturated(60e5, 1)) * Steam.MB_PER_KG;
-        double target = TankHeating.LIT_WATTS * (joules - 2008) / joules * 3 * length * (superheated ? 2 : 1);
+        // The heat of a kg of steam is what boiling the feed takes; the work of a kg is what the turbine takes out of the game's 2508 kJ/kg.
+        double boiling = HorizontalTankBlockEntity.boilJoulesPerMb(root.getTankInventory().getFluid(), grade) * Steam.ratio();
+        double target = TankHeating.LIT_WATTS * (joules - 2008) / boiling * 3 * length * (superheated ? 2 : 1);
         h.assertTrue(Math.abs(totalSU / ticks - target) < 50, "Mean Create stress capacity matches the burner count: " + totalSU / ticks + " / " + target);
-        h.assertTrue(root.getTankInventory().getFluidAmount() + converted / Steam.ratio() == water, "Boiling and turbine expansion conserve the finite water charge");
+        int paid = 0;
+        for (var end : ends) paid += end.saveWithoutMetadata(h.getLevel().registryAccess()).getInt("TubePaid");
+        h.assertTrue(root.getTankInventory().getFluidAmount() + (converted + paid) / Steam.ratio() == water, "Boiling and turbine expansion conserve the finite water charge, counting the water a row has taken for steam it has not made yet");
 
         var header = part(h, BASE.above(2));
         // One tick of a burner no longer boils a whole mB, so step each row until it has steam again.
