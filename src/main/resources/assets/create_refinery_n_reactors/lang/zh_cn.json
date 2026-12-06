@@ -4796,5 +4796,6 @@
   "create_refinery_n_reactors.ponder.shared.centrifugal_turbomachine.setting.lesson_pages.0": "护目镜可查看状态、内部气体、流量以及停机原因。",
   "create_refinery_n_reactors.ponder.shared.centrifugal_turbomachine.remove.lesson_pages.count": "1",
   "create_refinery_n_reactors.ponder.shared.centrifugal_turbomachine.remove.lesson_pages.0": "潜行时用扳手，或破坏任意一格，即可拆除整台机器并掉落一个物品。",
-  "create_refinery_n_reactors.ponder.shared.centrifugal_turbomachine.remove.lesson_pages.1": "潜行时用扳手，或破坏任意一格，即可拆除整台机器并掉落一个物品。"
+  "create_refinery_n_reactors.ponder.shared.centrifugal_turbomachine.remove.lesson_pages.1": "潜行时用扳手，或破坏任意一格，即可拆除整台机器并掉落一个物品。",
+  "block.create_refinery_n_reactors.direct_contact_cooler": "直接接触式冷却塔"
 }

@@ -51,6 +51,7 @@ public class ElectrolysisClient {
         if (Boolean.getBoolean("createplant.batteryPlaytest")) NeoForge.EVENT_BUS.addListener(net.createplant.client.BatteryPlaytestWorld::tick);
         if (Boolean.getBoolean("createplant.steamLoopPlaytest")) NeoForge.EVENT_BUS.addListener(net.createplant.client.SteamLoopPlaytestWorld::tick);
         if (Boolean.getBoolean("createplant.liquidNitrogenPlaytest")) NeoForge.EVENT_BUS.addListener(net.createplant.client.LiquidNitrogenPlaytestWorld::tick);
+        if (Boolean.getBoolean("createplant.coolerShowcase")) NeoForge.EVENT_BUS.addListener(net.createplant.client.DirectContactCoolerShowcaseWorld::tick);
         if (Boolean.getBoolean("createplant.turbomachineShowcase")) NeoForge.EVENT_BUS.addListener(net.createplant.client.TurbomachineShowcaseWorld::tick);
         NeoForge.EVENT_BUS.addListener(net.createplant.client.GasCloudRenderer::renderGroundMist);
         NeoForge.EVENT_BUS.addListener(net.createplant.client.GasCloudRenderer::fogColor);

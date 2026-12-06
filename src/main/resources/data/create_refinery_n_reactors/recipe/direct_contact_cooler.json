@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BPB",
+    "BGB",
+    "BPB"
+  ],
+  "key": {
+    "B": {
+      "item": "create_refinery_n_reactors:stainless_steel_block"
+    },
+    "P": {
+      "item": "create:fluid_pipe"
+    },
+    "G": {
+      "item": "create:fluid_tank"
+    }
+  },
+  "result": {
+    "id": "create_refinery_n_reactors:direct_contact_cooler",
+    "count": 1
+  }
+}

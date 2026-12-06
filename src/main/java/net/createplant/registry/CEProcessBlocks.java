@@ -25,7 +25,9 @@ public final class CEProcessBlocks {
     public static final DeferredBlock<CoolingFanBlock> COOLING_FAN = BLOCKS.registerBlock("cooling_fan", CoolingFanBlock::new, BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).noOcclusion());
     public static final DeferredBlock<CoolingFanShroudBlock> COOLING_FAN_SHROUD = BLOCKS.registerBlock("cooling_fan_shroud", CoolingFanShroudBlock::new, BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).noOcclusion().dynamicShape().forceSolidOn());
     public static final DeferredBlock<CentrifugalTurbomachineBlock> CENTRIFUGAL_TURBOMACHINE = BLOCKS.registerBlock("centrifugal_turbomachine", CentrifugalTurbomachineBlock::new, CETurbomachine.properties());
+    public static final DeferredBlock<net.createplant.block.DirectContactCoolerBlock> DIRECT_CONTACT_COOLER = BLOCKS.registerBlock("direct_contact_cooler", net.createplant.block.DirectContactCoolerBlock::new, BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).noOcclusion());
     static {
+        ITEMS.registerSimpleBlockItem(DIRECT_CONTACT_COOLER);
         ITEMS.registerItem("centrifugal_turbomachine", properties -> new net.createplant.block.CentrifugalTurbomachineItem(CENTRIFUGAL_TURBOMACHINE.get(), properties));
         ITEMS.registerSimpleBlockItem(COOLER_RADIATOR);
         ITEMS.registerSimpleBlockItem(OPEN_COOLING_RADIATOR);

@@ -1,0 +1,64 @@
+{
+  "variants": {
+    "facing=north,section=bottom": {
+      "model": "create_refinery_n_reactors:block/direct_contact_cooler/bottom"
+    },
+    "facing=north,section=inlet": {
+      "model": "create_refinery_n_reactors:block/direct_contact_cooler/inlet"
+    },
+    "facing=north,section=middle": {
+      "model": "create_refinery_n_reactors:block/direct_contact_cooler/middle"
+    },
+    "facing=north,section=top": {
+      "model": "create_refinery_n_reactors:block/direct_contact_cooler/top"
+    },
+    "facing=east,section=bottom": {
+      "model": "create_refinery_n_reactors:block/direct_contact_cooler/bottom",
+      "y": 90
+    },
+    "facing=east,section=inlet": {
+      "model": "create_refinery_n_reactors:block/direct_contact_cooler/inlet",
+      "y": 90
+    },
+    "facing=east,section=middle": {
+      "model": "create_refinery_n_reactors:block/direct_contact_cooler/middle",
+      "y": 90
+    },
+    "facing=east,section=top": {
+      "model": "create_refinery_n_reactors:block/direct_contact_cooler/top",
+      "y": 90
+    },
+    "facing=south,section=bottom": {
+      "model": "create_refinery_n_reactors:block/direct_contact_cooler/bottom",
+      "y": 180
+    },
+    "facing=south,section=inlet": {
+      "model": "create_refinery_n_reactors:block/direct_contact_cooler/inlet",
+      "y": 180
+    },
+    "facing=south,section=middle": {
+      "model": "create_refinery_n_reactors:block/direct_contact_cooler/middle",
+      "y": 180
+    },
+    "facing=south,section=top": {
+      "model": "create_refinery_n_reactors:block/direct_contact_cooler/top",
+      "y": 180
+    },
+    "facing=west,section=bottom": {
+      "model": "create_refinery_n_reactors:block/direct_contact_cooler/bottom",
+      "y": 270
+    },
+    "facing=west,section=inlet": {
+      "model": "create_refinery_n_reactors:block/direct_contact_cooler/inlet",
+      "y": 270
+    },
+    "facing=west,section=middle": {
+      "model": "create_refinery_n_reactors:block/direct_contact_cooler/middle",
+      "y": 270
+    },
+    "facing=west,section=top": {
+      "model": "create_refinery_n_reactors:block/direct_contact_cooler/top",
+      "y": 270
+    }
+  }
+}

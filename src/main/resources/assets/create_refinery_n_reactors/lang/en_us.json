@@ -4797,5 +4797,6 @@
   "create_refinery_n_reactors.ponder.shared.centrifugal_turbomachine.setting.lesson_pages.0": "Goggles show the status, the gas inside and the flow, and why the machine stopped.",
   "create_refinery_n_reactors.ponder.shared.centrifugal_turbomachine.remove.lesson_pages.count": "2",
   "create_refinery_n_reactors.ponder.shared.centrifugal_turbomachine.remove.lesson_pages.0": "Sneak with a wrench, or break any part, to remove the whole machine.",
-  "create_refinery_n_reactors.ponder.shared.centrifugal_turbomachine.remove.lesson_pages.1": "It drops one item."
+  "create_refinery_n_reactors.ponder.shared.centrifugal_turbomachine.remove.lesson_pages.1": "It drops one item.",
+  "block.create_refinery_n_reactors.direct_contact_cooler": "Direct Contact Cooler"
 }

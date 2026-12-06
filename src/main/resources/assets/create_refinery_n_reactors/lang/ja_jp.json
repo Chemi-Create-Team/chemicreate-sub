@@ -4797,5 +4797,6 @@
   "create_refinery_n_reactors.ponder.shared.centrifugal_turbomachine.setting.lesson_pages.0": "ゴーグルで状態・内部のガス・流量と停止理由を見られます。",
   "create_refinery_n_reactors.ponder.shared.centrifugal_turbomachine.remove.lesson_pages.count": "1",
   "create_refinery_n_reactors.ponder.shared.centrifugal_turbomachine.remove.lesson_pages.0": "レンチをスニーク操作するか、どれか1マスを壊すと機械全体が外れ、アイテムを1個落とします。",
-  "create_refinery_n_reactors.ponder.shared.centrifugal_turbomachine.remove.lesson_pages.1": "レンチをスニーク操作するか、どれか1マスを壊すと機械全体が外れ、アイテムを1個落とします。"
+  "create_refinery_n_reactors.ponder.shared.centrifugal_turbomachine.remove.lesson_pages.1": "レンチをスニーク操作するか、どれか1マスを壊すと機械全体が外れ、アイテムを1個落とします。",
+  "block.create_refinery_n_reactors.direct_contact_cooler": "水洗冷却塔"
 }
