@@ -5,7 +5,6 @@ top = cooling water in + cold gas out on the roof. Instruments (thermometers by 
 show what the machine is doing.
 """
 import json
-import random
 from pathlib import Path
 from PIL import Image
 
@@ -14,75 +13,151 @@ ASSETS = ROOT / 'src/main/resources/assets/create_refinery_n_reactors'
 MOD = 'create_refinery_n_reactors:'
 NAME = 'direct_contact_cooler'
 LO, HI = -14, 30                       # shell faces, 2 px inside the 3x3 so the ports end flush with it
-TEX = {'shell': MOD + 'block/' + NAME + '/shell', 'shell_edge': MOD + 'block/' + NAME + '/shell_edge',
-       'roof': MOD + 'block/' + NAME + '/roof', 'band': MOD + 'block/' + NAME + '/band', 'steel': MOD + 'block/stainless_steel_block',
-       'dial': MOD + 'block/' + NAME + '/dial', 'thermo': MOD + 'block/' + NAME + '/thermometer', 'bore': 'minecraft:block/black_concrete',
-       'particle': MOD + 'block/' + NAME + '/shell'}
+T = lambda n: MOD + 'block/' + NAME + '/' + n
+TEX = {n: T(n) for n in ('shell', 'shell_edge', 'base', 'base_edge', 'roof_corner', 'roof_edge', 'roof_centre', 'flange', 'dial')}
+TEX.update({'thermo': T('thermometer'), 'steel': T('flange'), 'bore': 'minecraft:block/black_concrete', 'particle': T('shell')})
+
+
+# Create's texture rules (learned from Create's fluid tank, casings, gauges and Diesel Generators' distillation tank): a few
+# hand-picked shades per material with warm highlights and cool shadows, 2 px bevelled frames (light top-left, dark bottom-right),
+# rivets as a highlight + shadow pixel pair, a soft vertical sheen instead of noise, and stainless straps at the joints.
+PAINT = [(255, 253, 244), (241, 240, 234), (226, 228, 228), (205, 210, 215), (172, 180, 192), (124, 132, 150)]   # white paint ramp
+STEEL = [(236, 240, 244), (206, 212, 220), (170, 178, 190), (132, 140, 156), (96, 102, 120), (62, 66, 82)]       # stainless ramp
+CREAM, INK, RED = (244, 236, 214), (52, 48, 56), (204, 58, 50)
+
+
+def px(im, x, y, c):
+    if 0 <= x < im.width and 0 <= y < im.height:
+        im.putpixel((x, y), tuple(c) + (255,))
+
+
+def sheen(im, ramp, x0, x1, y0, y1):
+    """Create's vertical sheen: a lighter stripe a third in, darkening to the right."""
+    w = x1 - x0
+    for x in range(x0, x1):
+        t = (x - x0) / max(1, w - 1)
+        c = ramp[1] if t < .15 else ramp[0] if t < .4 else ramp[1] if t < .7 else ramp[2]
+        for y in range(y0, y1):
+            px(im, x, y, c)
+
+
+def strap(im, y):
+    """A stainless strap three pixels tall, as on Create tanks with bands."""
+    for x in range(im.width):
+        px(im, x, y, STEEL[0]); px(im, x, y + 1, STEEL[2]); px(im, x, y + 2, STEEL[4])
+        if x % 5 == 2: px(im, x, y + 1, STEEL[0]); px(im, x + 1, y + 1, STEEL[4])
+
+
+def frame_left(im, y0, y1):
+    for y in range(y0, y1):
+        px(im, 0, y, PAINT[5]); px(im, 1, y, PAINT[0]); px(im, 2, y, PAINT[3])
+    for y in range(y0 + 2, y1 - 1, 5):
+        px(im, 1, y, STEEL[0]); px(im, 1, y + 1, STEEL[4])
+
+
+def side(edge, base):
+    im = Image.new('RGBA', (16, 16))
+    sheen(im, PAINT, 0, 16, 0, 16)
+    for y in range(16):
+        px(im, 15, y, PAINT[3])                      # plate seam: shadow side
+        px(im, 0, y, PAINT[0] if not edge else PAINT[5])
+    # One raised panel per section face, drawn across the three columns like Create's connected tank: the edge tiles carry its
+    # side with the corner rivets, the middle tile only its top and bottom lines.
+    x0, y0, y1 = (4 if edge else 0), 5, (12 if base else 14)
+    for x in range(x0, 16):
+        px(im, x, y0, PAINT[0]); px(im, x, y1, PAINT[4])
+    if edge:
+        for y in range(y0, y1 + 1):
+            px(im, x0, y, PAINT[0]); px(im, x0 + 1, y, PAINT[2])
+        for y in (y0 + 2, y1 - 2):
+            px(im, x0 + 3, y, PAINT[0]); px(im, x0 + 4, y + 1, PAINT[5])
+    strap(im, 0)
+    if base: strap(im, 13)
+    if edge: frame_left(im, 3, 13 if base else 16)
+    return im
+
+
+def roof(kind):
+    im = Image.new('RGBA', (16, 16))
+    for x in range(16):
+        for y in range(16):
+            px(im, x, y, PAINT[1] if (x + y) % 11 > 2 else PAINT[0])       # the diagonal sheen of Create's tank tops
+    if kind in ('edge', 'corner'):
+        for x in range(16):
+            px(im, x, 0, PAINT[5]); px(im, x, 1, PAINT[0]); px(im, x, 2, PAINT[3])
+    if kind == 'corner':
+        for y in range(16):
+            px(im, 0, y, PAINT[5]); px(im, 1, y, PAINT[0]); px(im, 2, y, PAINT[3])
+        px(im, 1, 1, PAINT[5])
+    if kind in ('edge', 'corner'):
+        for x in range(4, 16, 5):
+            px(im, x, 1, STEEL[0]); px(im, x + 1, 1, STEEL[4])
+    if kind == 'centre':                                                  # a bolted manway
+        for x in range(4, 12):
+            for y in range(4, 12):
+                px(im, x, y, STEEL[1] if x < 11 and y < 11 else STEEL[3])
+        for x in range(4, 12):
+            px(im, x, 4, STEEL[0]); px(im, 4, x, STEEL[0]); px(im, x, 11, STEEL[4]); px(im, 11, x, STEEL[4])
+        for x, y in ((5, 5), (9, 5), (5, 9), (9, 9)):
+            px(im, x, y, STEEL[0]); px(im, x + 1, y + 1, STEEL[5])
+    return im
+
+
+def bevel(im, ramp, x0, y0, x1, y1):
+    for x in range(x0, x1):
+        px(im, x, y0, ramp[0]); px(im, x, y1 - 1, ramp[4])
+    for y in range(y0, y1):
+        px(im, x0, y, ramp[0]); px(im, x1 - 1, y, ramp[4])
+    px(im, x1 - 1, y0, ramp[2]); px(im, x0, y1 - 1, ramp[2])
 
 
 def textures():
     folder = ASSETS / 'textures/block' / NAME
     folder.mkdir(parents=True, exist_ok=True)
-    rnd = random.Random(7)
-    white = lambda: tuple(min(255, c + rnd.randint(-4, 3)) for c in (240, 242, 244)) + (255,)
-    band, rivet, rivet_hi, seam = (170, 175, 181, 255), (128, 133, 140, 255), (214, 218, 222, 255), (206, 209, 213, 255)
-
-    def shell(edge):
-        im = Image.new('RGBA', (16, 16))
-        for x in range(16):
-            for y in range(16):
-                im.putpixel((x, y), white())
-        for x in range(16):                                  # the section joint: a grey band with rivets along the top
-            im.putpixel((x, 0), band); im.putpixel((x, 1), band)
-            if x % 4 == 1: im.putpixel((x, 1), rivet); im.putpixel((x, 0), rivet_hi)
-        im.putpixel((15, 15), seam)
-        for y in range(2, 16):
-            im.putpixel((15, y), seam)                       # plate seam
-            if edge:
-                im.putpixel((0, y), (196, 200, 205, 255))
-                if y % 4 == 3: im.putpixel((1, y), rivet); im.putpixel((1, y - 1), rivet_hi)
-        return im
-
-    shell(False).save(folder / 'shell.png')
-    shell(True).save(folder / 'shell_edge.png')
-    roof = Image.new('RGBA', (16, 16))
-    for x in range(16):
-        for y in range(16):
-            roof.putpixel((x, y), white())
-    for i in range(16):
-        for p in ((i, 0), (0, i)):
-            roof.putpixel(p, seam)
-    roof.save(folder / 'roof.png')
-    b = Image.new('RGBA', (16, 16), band)
-    for x in range(16):
-        if x % 4 == 1: b.putpixel((x, 7), rivet); b.putpixel((x, 6), rivet_hi)
-    b.save(folder / 'band.png')
-    # Dial: stainless ring, white face, scale ticks, red needle.
-    d = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
-    for x in range(16):
-        for y in range(16):
-            r = ((x - 7.5) ** 2 + (y - 7.5) ** 2) ** .5
-            if r < 6: d.putpixel((x, y), (246, 246, 240, 255))
-            elif r < 8: d.putpixel((x, y), (150, 156, 162, 255) if r < 7 else (112, 118, 126, 255))
-    for p in ((3, 9), (4, 5), (7, 3), (11, 5), (12, 9)):
-        d.putpixel(p, (40, 40, 40, 255))
-    for p in ((7, 8), (8, 7), (9, 6), (10, 5)):
-        d.putpixel(p, (200, 30, 30, 255))
-    d.putpixel((7, 7), (40, 40, 40, 255)); d.putpixel((8, 8), (40, 40, 40, 255))
-    d.save(folder / 'dial.png')
-    # Thermometer: stainless case, white scale, red column and bulb.
-    t = Image.new('RGBA', (16, 16), (150, 156, 162, 255))
-    for y in range(1, 15):
-        for x in range(5, 11):
-            t.putpixel((x, y), (246, 246, 240, 255))
-    for y in range(2, 14, 2):
-        t.putpixel((5, y), (40, 40, 40, 255))
-    for y in range(5, 13):
-        t.putpixel((8, y), (200, 30, 30, 255))
+    for old in folder.glob('*.png'):
+        old.unlink()
+    side(False, False).save(folder / 'shell.png')
+    side(True, False).save(folder / 'shell_edge.png')
+    side(False, True).save(folder / 'base.png')
+    side(True, True).save(folder / 'base_edge.png')
+    for kind in ('corner', 'edge', 'centre'):
+        roof(kind).save(folder / ('roof_' + kind + '.png'))
+    flange = Image.new('RGBA', (16, 16))
+    sheen(flange, STEEL, 0, 16, 0, 16)
+    bevel(flange, STEEL, 0, 0, 16, 16)
+    bevel(flange, STEEL, 1, 1, 15, 15)
+    for x, y in ((3, 3), (11, 3), (3, 11), (11, 11)):
+        px(flange, x, y, STEEL[0]); px(flange, x + 1, y + 1, STEEL[5])
+    flange.save(folder / 'flange.png')
+    # Gauge in the manner of Create's boiler gauge: a bevelled stainless frame, a cream face, a blue-yellow-red arc and a dark needle.
+    dial = Image.new('RGBA', (16, 16))
+    sheen(dial, STEEL, 0, 16, 0, 16)
+    bevel(dial, STEEL, 0, 0, 16, 16)
+    for x in range(2, 14):
+        for y in range(2, 14):
+            px(dial, x, y, CREAM)
+    bevel(dial, [(255, 250, 236), 0, (226, 214, 186), 0, (196, 182, 150)], 2, 2, 14, 14)
+    for x, c in ((3, (80, 120, 200)), (4, (80, 120, 200)), (5, (120, 170, 120)), (6, (230, 200, 80)), (7, (230, 200, 80)), (8, (236, 150, 60)),
+                 (9, (236, 150, 60)), (10, RED), (11, RED), (12, RED)):
+        px(dial, x, 4 if 5 <= x <= 10 else 5, c)
+    for x, y in ((7, 11), (7, 10), (8, 9), (8, 8), (9, 7), (9, 6)):
+        px(dial, x, y, INK)
+    px(dial, 6, 11, STEEL[3]); px(dial, 8, 11, STEEL[3])
+    dial.save(folder / 'dial.png')
+    thermo = Image.new('RGBA', (16, 16))
+    sheen(thermo, STEEL, 0, 16, 0, 16)
+    bevel(thermo, STEEL, 4, 0, 12, 16)
+    for y in range(2, 14):
+        for x in range(6, 10):
+            px(thermo, x, y, CREAM)
+        if y % 2 == 0: px(thermo, 6, y, INK)
+    for y in range(5, 12):
+        px(thermo, 8, y, RED)
     for x in range(7, 10):
-        for y in range(12, 14):
-            t.putpixel((x, y), (200, 30, 30, 255))
-    t.save(folder / 'thermometer.png')
+        for y in range(11, 14):
+            px(thermo, x, y, RED)
+    px(thermo, 7, 11, (240, 140, 120))
+    thermo.save(folder / 'thermometer.png')
 
 
 def face(tex, uv):
@@ -99,31 +174,38 @@ def all_faces(lo, hi, tex):
                   'west': face(tex, [0, 0, sz, sy]), 'up': face(tex, [0, 0, sx, sz]), 'down': face(tex, [0, 0, sx, sz])})
 
 
-def shell(top_y, roof):
-    """The four walls in 16 px columns so the plate texture tiles 1:1; the outer columns carry the riveted edge."""
+def shell(top_y, roof, base):
+    """The four walls in tile-wide columns so the plate texture tiles 1:1, like a connected Create tank: the outer columns carry
+    the riveted frame on the outer side, every column the stainless strap at the joint (and at the foot of the bottom section)."""
     cols = [(LO, 0), (0, 16), (16, HI)]
     h = top_y
+    plain, edge = ('base', 'base_edge') if base else ('shell', 'shell_edge')
+
+    def uv(i, low_is_left):
+        w = cols[i][1] - cols[i][0]
+        if i == 1: return face(plain, [0, 0, 16, h])
+        left = (i == 0) == low_is_left            # this column is on the viewer's left: frame on the left of the tile
+        return face(edge, [0, 0, w, h] if left else [w, 0, 0, h])
+
     for i, (a, b) in enumerate(cols):
-        w = b - a
-        edge = 'shell_edge' if i != 1 else 'shell'
-        u0 = 16 - w if i == 0 else 0
-        # north and south walls (x columns), west and east walls (z columns)
-        cube((a, 0, LO), (b, h, HI), {
-            'north': face(edge, [u0, 0, u0 + w, h] if i != 2 else [16, 0, 16 - w, h]),
-            'south': face(edge, [16, 0, 16 - w, h] if i == 0 else [u0, 0, u0 + w, h]),
-        })
-        cube((LO, 0, a), (HI, h, b), {
-            'west': face(edge, [u0, 0, u0 + w, h] if i != 2 else [16, 0, 16 - w, h]),
-            'east': face(edge, [16, 0, 16 - w, h] if i == 0 else [u0, 0, u0 + w, h]),
-        })
+        cube((a, 0, LO), (b, h, HI), {'north': uv(i, False), 'south': uv(i, True)})
+        cube((LO, 0, a), (HI, h, b), {'west': uv(i, True), 'east': uv(i, False)})
     if roof:
-        cube((LO, top_y - .01, LO), (HI, top_y, HI), {'up': face('roof', [0, 0, 16, 16])})
-        all_faces((LO - 1, top_y - 1, LO - 1), (HI + 1, top_y, HI + 1), 'band')      # the roof lip
+        # Nine roof tiles: framed corners and edges turned to face out, a bolted manway in the middle.
+        for i, (x0, x1) in enumerate(cols):
+            for j, (z0, z1) in enumerate(cols):
+                w, d = x1 - x0, z1 - z0
+                if i == 1 and j == 1: f = face('roof_centre', [0, 0, 16, 16])
+                elif i != 1 and j != 1:
+                    f = face('roof_corner', [0, 0, 14, 14]); f['rotation'] = {(0, 0): 0, (2, 0): 90, (2, 2): 180, (0, 2): 270}[(i, j)]
+                else:
+                    f = face('roof_edge', [0, 0, 16, 14]); f['rotation'] = {(1, 0): 0, (2, 1): 90, (1, 2): 180, (0, 1): 270}[(i, j)]
+                cube((x0, top_y - .01, z0), (x1, top_y, z1), {'up': f})
 
 
 def port_north(y):
     """A Create-pipe port (6 px bore in a 10 px stainless frame) flush with the north face of the 3x3, on a stainless pad."""
-    all_faces((1, y - 7, LO - .5), (15, y + 7, LO), 'steel')
+    cube((1, y - 7, LO - .5), (15, y + 7, LO), {'north': face('flange', [1, 1, 15, 15]), 'east': face('flange', [0, 0, .5, 14]), 'west': face('flange', [0, 0, .5, 14]), 'up': face('flange', [0, 0, 14, .5]), 'down': face('flange', [0, 0, 14, .5])})
     for (x0, x1), (y0, y1) in (((3, 5), (-5, 5)), ((11, 13), (-5, 5)), ((5, 11), (-5, -3)), ((5, 11), (3, 5))):
         all_faces((x0, y + y0, -16), (x1, y + y1, LO - .5), 'steel')
     all_faces((5, y - 3, -15), (11, y + 3, LO - .5), 'bore')
@@ -151,14 +233,14 @@ def gauge(x, y):
 def section(kind):
     elements.clear()
     if kind == 'top':
-        shell(13, True)
+        shell(13, True, False)
         port_top(14)
         port_north(6)
         thermometer(18, 2)                      # cooling water in
         thermometer(-9, 2)                      # cold gas out
         gauge(-5, 3)                            # vessel pressure
     else:
-        shell(16, False)
+        shell(16, False, kind == 'bottom')
         if kind == 'bottom':
             port_north(8)
             thermometer(18, 4)                  # hot water out
@@ -167,7 +249,7 @@ def section(kind):
             thermometer(18, 4)                  # compressed gas in
             gauge(-9, 5)                        # inlet pressure
     if kind == 'bottom':
-        cube((LO, 0, LO), (HI, .01, HI), {'down': face('roof', [0, 0, 16, 16])})
+        cube((LO, 0, LO), (HI, .01, HI), {'down': face('flange', [0, 0, 16, 16])})
     for e in elements:
         for v in e['from'] + e['to']:
             assert -16 <= v <= 32, e
