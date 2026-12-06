@@ -94,12 +94,12 @@ public final class FertilizerPlaytestWorld {
     // The front of the plant: wood to hydrogen.
     private static final BlockPos GASIFIER = new BlockPos(OX + 0, Y + 1, 0);
     // Air: a nozzle, a compressor and the air separation column.
-    private static final BlockPos NOZZLE = new BlockPos(OX + 28, Y + 2, -4), AIR_CYLINDER = new BlockPos(OX + 32, Y + 3, -4), AIR_COLUMN = new BlockPos(OX + 38, Y, -12);
+    private static final BlockPos NOZZLE = new BlockPos(OX + 28, Y + 2, -4), AIR_COMPRESSOR = new BlockPos(OX + 32, Y + 3, -4), AIR_COLUMN = new BlockPos(OX + 38, Y, -12);
     // Water electrolysis for oxygen and hydrogen, and the sulfur cycle.
     private static final BlockPos WATER_CELL = new BlockPos(OX + 52, Y + 1, 4), SO2_VESSEL = new BlockPos(OX + 62, Y + 2, -2), SO2_TOWER = new BlockPos(OX + 65, Y + 2, -12);
     private static final BlockPos ACID_CELL = new BlockPos(OX + 76, Y + 1, -12), PHOSPHORIC = new BlockPos(OX + 86, Y + 2, -6);
     // Ammonia: synthesis gas, its compressor, the converter and the separator.
-    private static final BlockPos SYNGAS_VESSEL = new BlockPos(OX + 98, Y + 2, -6), FEED_CYLINDER = new BlockPos(OX + 105, Y + 3, -10), CONVERTER = new BlockPos(OX + 110, Y + 2, -14);
+    private static final BlockPos SYNGAS_VESSEL = new BlockPos(OX + 98, Y + 2, -6), FEED_COMPRESSOR = new BlockPos(OX + 105, Y + 3, -10), CONVERTER = new BlockPos(OX + 110, Y + 2, -14);
     private static final BlockPos COOLER = new BlockPos(OX + 116, Y, -10), SEPARATOR = new BlockPos(OX + 126, Y + 2, -12);
     // Carbon dioxide, urea, phosphate fertilizer, potash and the NPK mixer.
     private static final BlockPos CALCINER = new BlockPos(OX + 110, Y + 3, 24), UREA = new BlockPos(OX + 118, Y + 3, 24), PHOSPHATE = new BlockPos(OX + 124, Y + 3, 30);
@@ -207,14 +207,15 @@ public final class FertilizerPlaytestWorld {
 
         // Nitrogen from air.
         put(level, NOZZLE, AllBlocks.NOZZLE.getDefaultState().setValue(BlockStateProperties.FACING, Direction.UP));
-        plant.compressor(AIR_CYLINDER);
+        plant.compressor(AIR_COMPRESSOR);
         BlockPos intake = NOZZLE.below();
         plant.route(Direction.DOWN, intake, List.of(intake.below(), intake.below().south(2), intake.below().south(2).atY(Y + 9),
-            new BlockPos(AIR_CYLINDER.getX(), Y + 9, intake.getZ() + 2), new BlockPos(AIR_CYLINDER.getX(), Y + 9, AIR_CYLINDER.getZ()), AIR_CYLINDER.above()), Direction.DOWN);
+            new BlockPos(AIR_COMPRESSOR.getX(), Y + 9, intake.getZ() + 2), new BlockPos(AIR_COMPRESSOR.getX(), Y + 9, PlaytestPlant.suction(AIR_COMPRESSOR).getZ()),
+            PlaytestPlant.suction(AIR_COMPRESSOR)), Direction.SOUTH);
         var air = plant.column(AIR_COLUMN, "air");
-        BlockPos airInlet = air.getBlockPos().offset(2, 2, 0), discharge = AIR_CYLINDER.below();
-        plant.route(Direction.DOWN, discharge, List.of(discharge.below(), discharge.below().south(3), discharge.below().south(3).atY(Y + 11),
-            new BlockPos(airInlet.getX(), Y + 11, discharge.getZ() + 3), new BlockPos(airInlet.getX(), Y + 11, airInlet.getZ()), airInlet), Direction.WEST);
+        BlockPos airInlet = air.getBlockPos().offset(2, 2, 0), discharge = PlaytestPlant.discharge(AIR_COMPRESSOR);
+        plant.route(Direction.UP, discharge, List.of(discharge.atY(Y + 11), new BlockPos(airInlet.getX(), Y + 11, discharge.getZ()),
+            new BlockPos(airInlet.getX(), Y + 11, airInlet.getZ()), airInlet), Direction.WEST);
         BlockPos oxygenCut = air.getBlockPos().offset(0, 0, -1), argonCut = air.getBlockPos().offset(0, 9, -1), nitrogenCut = air.getBlockPos().offset(0, 13, -1);
         var liquidOxygen = plant.route(Direction.NORTH, oxygenCut, List.of(oxygenCut.north(2), oxygenCut.north(2).west(2)), Direction.WEST);
         plant.store(liquidOxygen.getLast(), Direction.WEST, "液体酸素", false);
@@ -235,7 +236,7 @@ public final class FertilizerPlaytestWorld {
 
         // The dioxide into the bottom of an absorption tower with water on top; the sulfurous acid from its underside to the acid cell.
         AbsorptionTowerGameTests.tower(level, SO2_TOWER, 4, true);
-        BlockPos so2Out = SO2_VESSEL.offset(1, 2, 1), towerIn = SO2_TOWER.west(2);
+        BlockPos so2Out = SO2_VESSEL.offset(1, 2, 2), towerIn = SO2_TOWER.west(2);
         plant.route(Direction.UP, so2Out, List.of(so2Out.above(), new BlockPos(so2Out.getX(), so2Out.getY() + 1, towerIn.getZ()), new BlockPos(towerIn.getX(), so2Out.getY() + 1, towerIn.getZ()),
             towerIn), Direction.EAST);
         BlockPos towerTop = SO2_TOWER.above(3);
@@ -280,17 +281,18 @@ public final class FertilizerPlaytestWorld {
             new BlockPos(SYNGAS_VESSEL.getX() + 3, nitrogenCut.getY(), SYNGAS_VESSEL.getZ() + 1), new BlockPos(SYNGAS_VESSEL.getX() + 3, SYNGAS_VESSEL.getY(), SYNGAS_VESSEL.getZ() + 1)), Direction.WEST);
 
         // The synthesis gas, compressed, to the converter; its hot gas through a water-cooled exchanger to the separator, whose unreacted gas goes back.
-        plant.compressor(FEED_CYLINDER, 256);
-        BlockPos synOut = SYNGAS_VESSEL.offset(1, 2, 1);
-        plant.route(Direction.UP, synOut, List.of(synOut.above(), new BlockPos(synOut.getX(), synOut.getY() + 1, FEED_CYLINDER.getZ()),
-            new BlockPos(FEED_CYLINDER.getX(), synOut.getY() + 1, FEED_CYLINDER.getZ()), FEED_CYLINDER.above()), Direction.DOWN);
+        plant.compressor(FEED_COMPRESSOR, 256);
+        BlockPos synOut = SYNGAS_VESSEL.offset(1, 2, 2);
+        BlockPos feedSuction = PlaytestPlant.suction(FEED_COMPRESSOR);
+        plant.route(Direction.UP, synOut, List.of(synOut.above(), new BlockPos(synOut.getX(), synOut.getY() + 1, feedSuction.getZ()),
+            new BlockPos(feedSuction.getX(), synOut.getY() + 1, feedSuction.getZ()), feedSuction), Direction.SOUTH);
         // Six layers convert six batches at once; each pass makes only a little ammonia.
         var converter = ReactionTowerGameTests.tower(level, CONVERTER, 6, ItemStack.EMPTY);
         for (int i = 0; i < 6; i++) converter.insert(CEItems.IRON_CATALYST.toStack());
         plant.burner(converter.getBlockPos().offset(-1, -1, -1), BlazeBurnerBlock.HeatLevel.KINDLED);
-        BlockPos feedIn = converter.getBlockPos().west(2), feedOut = FEED_CYLINDER.below();
-        plant.route(Direction.DOWN, feedOut, List.of(feedOut.below(), new BlockPos(feedOut.getX(), feedOut.getY() - 1, feedIn.getZ()),
-            new BlockPos(feedIn.getX(), feedOut.getY() - 1, feedIn.getZ()), feedIn), Direction.EAST);
+        BlockPos feedIn = converter.getBlockPos().west(2), feedOut = PlaytestPlant.discharge(FEED_COMPRESSOR);
+        plant.route(Direction.UP, feedOut, List.of(feedOut.east(), feedOut.east().atY(Y + 1), new BlockPos(feedOut.getX() + 1, Y + 1, feedIn.getZ()),
+            new BlockPos(feedIn.getX(), Y + 1, feedIn.getZ()), feedIn), Direction.EAST);
         // The converter's product leaves a bottom side still hot, passes the tubes of a water-cooled exchanger and goes to the separator.
         var cooler = ThermalControlGameTests.build(level, COOLER, Direction.NORTH, 3);
         var along = cooler.getBlockState().getValue(net.createplant.block.ThermalMachineBlock.FACING);
@@ -319,7 +321,7 @@ public final class FertilizerPlaytestWorld {
         feeder(level, CALCINER.offset(1, 0, -1), Direction.SOUTH, Items.CALCITE, "方解石");
         output(level, CALCINER.offset(2, -1, 2), "生石灰");
         vessel(level, UREA, HeatCondition.HEATED);
-        BlockPos co2Out = CALCINER.offset(1, 2, 1), ureaGas = UREA.offset(1, 0, -1);
+        BlockPos co2Out = CALCINER.offset(1, 2, 2), ureaGas = UREA.offset(1, 0, -1);
         plant.route(Direction.UP, co2Out, List.of(co2Out.above(), new BlockPos(co2Out.getX(), co2Out.getY() + 1, ureaGas.getZ()), new BlockPos(ureaGas.getX(), co2Out.getY() + 1, ureaGas.getZ()), ureaGas), Direction.SOUTH);
         BlockPos liquid = SEPARATOR.below(), ureaLiquid = UREA.offset(-1, 0, 1);
         plant.route(Direction.DOWN, liquid, List.of(liquid.west(), liquid.west().atY(Y + 9), new BlockPos(liquid.getX() - 1, Y + 9, ureaLiquid.getZ()), new BlockPos(ureaLiquid.getX(), Y + 9, ureaLiquid.getZ()),
@@ -338,7 +340,7 @@ public final class FertilizerPlaytestWorld {
 
         plant.driveAll();
         plant.sign(NOZZLE.offset(-1, -2, 1), "空気取入口");
-        plant.sign(AIR_CYLINDER.offset(0, -3, 2), "空気圧縮機");
+        plant.sign(AIR_COMPRESSOR.offset(0, -3, 2), "空気圧縮機");
         plant.sign(AIR_COLUMN.offset(-1, 0, 2), "空気分離塔");
         plant.sign(WATER_CELL.offset(-2, -1, 2), "水の電解（酸素・水素）");
         plant.sign(SO2_VESSEL.offset(-1, -2, 4), "硫黄の燃焼（SO2）");
@@ -347,7 +349,7 @@ public final class FertilizerPlaytestWorld {
         plant.sign(PHOSPHORIC.offset(-1, -2, 4), "リン酸");
         plant.sign(PHOSPHATE.offset(-1, -3, 4), "リン酸肥料");
         plant.sign(SYNGAS_VESSEL.offset(-1, -2, 4), "合成ガス");
-        plant.sign(FEED_CYLINDER.offset(0, -3, 2), "合成ガス圧縮機");
+        plant.sign(FEED_COMPRESSOR.offset(0, -3, 2), "合成ガス圧縮機");
         plant.sign(CONVERTER.offset(-1, -2, 4), "アンモニア合成塔");
         plant.sign(COOLER.offset(0, 0, 3), "冷却器");
         plant.sign(SEPARATOR.offset(1, -2, 1), "アンモニア分離器");
@@ -357,12 +359,12 @@ public final class FertilizerPlaytestWorld {
         plant.sign(NPK_BASIN.offset(-1, -1, -1), "NPK肥料");
     }
 
-    /** A 3x3 stainless tank two layers high over its stirrer, a cogwheel turning the stirrer from the north on a motor, and a burner for the heat. */
+    /** A 3x3 stainless tank two layers high with its stirrer on the roof, a cogwheel turning the stirrer from the west under a motor, and a burner for the heat. */
     private static ReactorMachineBlockEntity vessel(ServerLevel level, BlockPos base, HeatCondition heat) {
         var vessel = ReactorGameTests.assemble(level, base, ReactorModule.STIRRED, 2);
-        BlockPos stirrer = base.offset(1, -1, 1), cog = stirrer.north();
+        BlockPos stirrer = base.offset(1, 2, 1), cog = stirrer.west();
         put(level, cog, AllBlocks.COGWHEEL.getDefaultState().setValue(BlockStateProperties.AXIS, Direction.Axis.Y));
-        plant.motor(cog.below(), Direction.UP);
+        plant.motor(cog.above(), Direction.DOWN);
         if (heat != HeatCondition.NONE)
             plant.burner(base.below(), heat == HeatCondition.SUPERHEATED ? BlazeBurnerBlock.HeatLevel.SEETHING : BlazeBurnerBlock.HeatLevel.KINDLED);
         return vessel;

@@ -14,15 +14,13 @@ import java.util.Map;
 import java.util.function.Consumer;
 import net.createplant.block.CoolingFanShroudBlock;
 import net.createplant.block.PulsationTubeBlock;
-import net.createplant.block.ReciprocatingCompressorBlock;
+import net.createplant.block.CentrifugalTurbomachineBlock;
+import net.createplant.block.entity.CentrifugalTurbomachineBlockEntity;
 import net.createplant.block.entity.CoolingFanBlockEntity;
 import net.createplant.block.entity.RadiatorBlockEntity;
-import net.createplant.block.entity.ReciprocatingCompressorBlockEntity;
-import net.createplant.block.entity.ReciprocatingCylinderBlockEntity;
 import net.createplant.registry.CEProcessBlocks;
 import net.createplant.registry.CEProcessFluids;
 import net.createplant.registry.CEFluids;
-import net.createplant.registry.CEReciprocating;
 import net.createplant.registry.CETransport;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.SoundInstance;
@@ -221,13 +219,12 @@ final class SoundClientCheck {
                 }
                 case COMPRESSOR_SLOW, COMPRESSOR_FAST -> {
                     boolean slow = stage == Stage.COMPRESSOR_SLOW;
-                    if (!(mc.level.getBlockEntity(owner) instanceof ReciprocatingCompressorBlockEntity compressor)
-                        || compressor.connectedSides() != 3 || compressor.driveShaft() == null
-                        || Math.abs(compressor.driveShaft().getSpeed()) != (slow ? 16 : 128) || !playing(mc)) return false;
+                    if (!(mc.level.getBlockEntity(owner) instanceof CentrifugalTurbomachineBlockEntity machine)
+                        || machine.rpm() != (slow ? 16 : 128) || !playing(mc)) return false;
                     var strike = MachineSounds.instance(owner);
                     if (strike == previous || !slow && strike.getPitch() <= slowStrikePitch) return false;
                     require(!strike.isLooping() && strike.getLocation().equals(MachineSoundSource.Kind.COMPRESSOR.event.get().getLocation())
-                        && MachineSounds.activeCount() == 1, "A paired compressor must use a single managed voice with discrete strokes");
+                        && MachineSounds.activeCount() == 1, "A turbomachine must use a single managed voice with discrete strokes");
                     previous = strike;
                     if (compressorStrikeTick == -1) { compressorStrikeTick = ticks;return false; }
                     int interval = ticks - compressorStrikeTick;
@@ -242,8 +239,8 @@ final class SoundClientCheck {
                         require(fastStrikeVolume > slowStrikeVolume, "Slow compressor strokes must be quieter");
                         RESULTS.put("compressor_speed_changes_pitch_and_volume", true);
                         server(mc, level -> {
-                            var cylinder = (ReciprocatingCylinderBlockEntity) level.getBlockEntity(owner.east(2));
-                            require(cylinder.inlet().fill(new FluidStack(CEFluids.AIR_GAS.get(), 1000), FluidAction.EXECUTE) == 1000,
+                            var loaded = (CentrifugalTurbomachineBlockEntity) level.getBlockEntity(owner);
+                            require(loaded.inlet().fill(new FluidStack(CEFluids.AIR_GAS.get(), 1000), FluidAction.EXECUTE) == 1000,
                                 "The sound fixture must accept its test gas");
                         });
                         next(Stage.COMPRESSOR_LOADED);
@@ -292,11 +289,9 @@ final class SoundClientCheck {
     }
 
     private static void compressorLine(ServerLevel level) {
-        motor = owner.south(2);
-        level.setBlock(owner, CEReciprocating.COMPRESSOR.get().defaultBlockState().setValue(ReciprocatingCompressorBlock.OPPOSED, true), Block.UPDATE_ALL);
-        level.setBlock(owner.west(2), CEReciprocating.CYLINDER.get().defaultBlockState(), Block.UPDATE_ALL);
-        level.setBlock(owner.east(2), CEReciprocating.CYLINDER.get().defaultBlockState(), Block.UPDATE_ALL);
-        level.setBlock(owner.south(), AllBlocks.SHAFT.getDefaultState().setValue(RotatedPillarKineticBlock.AXIS, Direction.Axis.Z), Block.UPDATE_ALL);
+        motor = owner.south(3);
+        CentrifugalTurbomachineBlock.place(level, owner, Direction.NORTH);
+        level.setBlock(owner.south(2), AllBlocks.SHAFT.getDefaultState().setValue(RotatedPillarKineticBlock.AXIS, Direction.Axis.Z), Block.UPDATE_ALL);
         level.setBlock(motor, AllBlocks.CREATIVE_MOTOR.getDefaultState().setValue(DirectionalKineticBlock.FACING, Direction.NORTH), Block.UPDATE_ALL);
         ((CreativeMotorBlockEntity) level.getBlockEntity(motor)).generatedSpeed.setValue(16);
     }

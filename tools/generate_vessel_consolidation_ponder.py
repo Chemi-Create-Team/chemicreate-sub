@@ -100,7 +100,7 @@ TEXT.update({
  'fractionating_column_binary.outputs': ('The upper north outlet draws nitric oxide, the lower one water. One 250 mB batch gives 100 mB nitric oxide and 150 mB water. Keep the lines isolated.','北面の上段から一酸化窒素、下段から水を回収します。250 mBあたり100 mBと150 mBです。配管は合流させません。','上层北面出一氧化氮，下层出水。每批250 mB产出100 mB一氧化氮和150 mB水。管线保持独立。'),
  'fractionating_column_air.title': ('Air separation still needs fourteen layers','空気分離は14段で組む','空气分离仍需十四层'),
  'fractionating_column_air.build': ('Build a 2×2, fourteen-layer air column. Short towers cannot separate air.','空気分離は2×2・14段で組みます。短い塔では動きません。','空气分离须搭建2×2、十四层塔，短塔无法工作。'),
- 'fractionating_column_air.feed': ('Use the filter, reciprocating compressor and radiator upstream. Feed air at 6 bar or more and no warmer than 40 °C into the east face of layer 3.','上流でフィルター・往復式圧縮機・ラジエーターを使います。6 bar以上・40 ℃以下の空気を東面3段目へ送ります。','上游使用过滤器、往复式压缩机和散热器，将不低于6 bar、不高于40 ℃的空气送入第三层东面。'),
+ 'fractionating_column_air.feed': ('Use the filter, centrifugal turbomachine and radiator upstream. Feed air at 6 bar or more and no warmer than 40 °C into the east face of layer 3.','上流でフィルター・遠心式ターボ機械・ラジエーターを使います。6 bar以上・40 ℃以下の空気を東面3段目へ送ります。','上游使用过滤器、离心式透平机械和散热器，将不低于6 bar、不高于40 ℃的空气送入第三层东面。'),
  'fractionating_column_air.outputs': ('North outlets give nitrogen at layer 14, argon at 10 and liquid oxygen at 1. Collect them separately.','北面の14段目が窒素、10段目がアルゴン、1段目が液体酸素です。別々の配管で回収します。','北面14层出氮气、10层出氩气、1层出液氧，分别接管回收。'),
 })
 

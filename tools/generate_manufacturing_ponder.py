@@ -203,14 +203,12 @@ def simple_units():
         scene.block(5, y, z, 'create:fluid_tank', bottom='true', top='true', shape='window')
     units['cooling'] = (scene, (5, 4, 3), (5, 4, 2), (5, 2, 6))
 
-    scene = ponder.Structure(7, 6)
-    compressor(scene, 2, 2, 3)
-    pipe(scene, 2, 3, 3, 'up', 'down');pipe(scene, 2, 4, 3, 'west', 'down')
-    motor_pump(scene, 1, 4, 3, 'east')
-    scene.block(0, 4, 3, 'create:nozzle', facing='west')
-    pipe(scene, 2, 1, 3, 'up', 'west');motor_pump(scene, 1, 1, 3, 'west')
-    scene.block(0, 1, 3, NS + 'gas_receiver', axis='x', bottom='true', top='true', shape='plain')
-    units['compressor'] = (scene, (3, 2, 3), (2, 3, 3), (2, 1, 3))
+    scene = ponder.Structure(9, 6)
+    compressor(scene, 4, 2, 4)
+    scene.pump(4, 2, 2, 'south')
+    scene.block(4, 2, 1, 'create:nozzle', facing='north')
+    scene.pump(5, 4, 3, 'up');scene.pump(5, 4, 5, 'up')
+    units['compressor'] = (scene, (4, 2, 4), (4, 2, 2), (5, 4, 3))
 
     from generate_refrigeration import exchanger
     scene = ponder.Structure(11, 7)
@@ -229,10 +227,15 @@ def simple_units():
 
 
 def compressor(scene, x, y, z):
-    scene.block(x, y, z, NS + 'reciprocating_cylinder')
-    scene.block(x + 1, y, z, NS + 'reciprocating_compressor', face='wall', facing='east', waterlogged='false')
-    for dz in (-1, 0, 1): scene.block(x + 3, y, z + dz, NS + 'reciprocating_drive_shaft' if dz == 0 else 'create:shaft', axis='z', waterlogged='false')
-    scene.block(x + 3, y, z - 2, 'create:creative_motor', facing='south')
+    """The centrifugal turbomachine facing north with its centre at (x, y, z), a shaft and motor at the south eye."""
+    scene.block(x, y, z, NS + 'centrifugal_turbomachine', facing='north')
+    for right in (-1, 0, 1):
+        for up in (-1, 0, 1):
+            for back in (-1, 0, 1):
+                if (right, up, back) != (0, 0, 0):
+                    scene.block(x + right, y + up, z + back, NS + 'centrifugal_turbomachine_part', facing='north', x=str(right + 1), y=str(up + 1), z=str(back + 1))
+    scene.block(x, y, z + 2, 'create:shaft', axis='z', waterlogged='false')
+    scene.block(x, y, z + 3, 'create:creative_motor', facing='north')
 
 
 def radiator(scene, x, z):
@@ -377,9 +380,9 @@ def generate(selected=None):
 # Shared utilities and bulk chemicals.
 route('air', ('Separating industrial gases from air', '空気から工業用ガスを分離する', '从空气分离工业气体'),
     ['stainless_steel_pump', 'air_gas_bucket', 'nitrogen_gas_bucket', 'oxygen_gas_bucket', 'oxygen_gas_bucket', 'argon_gas_bucket', 'nitrogen_gas_bucket'], [
-    step('crafting', 'stainless_steel_pump', 'Fit a Create Nozzle facing open air and run a pump into the top of the compressor.', 'Createのノズルを空気に向け、回転するポンプで圧縮機の上面へ空気を送ります。', '让 Create 喷嘴的开口朝向空气，再用泵从压缩机顶部送入空气。'),
-    step('compressor', None, 'Mount the engine on the cylinder and drive its crank shaft two blocks out. Air enters the cylinder top and compressed gas leaves the bottom. Set pressure with a wrench.', 'シリンダーに駆動部を付け、2マス先のクランク軸へ回転を入力します。空気はシリンダー上面から入り、圧縮後は下面へ出ます。レンチで圧力を設定します。', '把驱动部装在气缸上，驱动两格外的曲轴。空气从气缸顶面进入，压缩后从底面排出，用扳手设定压力。', 'air_gas_bucket'),
-    step('compressor', None, 'Cool the hot compressor discharge in a driven radiator. The fractionation feed must remain at least 6 bar and no warmer than 40 °C.', '圧縮後の熱い空気を駆動したラジエーターで冷やします。分留塔へ6 bar以上・40℃以下で送ります。', '用有动力的散热器冷却压缩后的空气，以至少6 bar、最高40℃送入分馏塔。', 'air_gas_bucket'),
+    step('crafting', 'stainless_steel_pump', 'Fit a Create Nozzle facing open air and run a pump into one eye of the turbomachine.', 'Createのノズルを空気に向け、回転するポンプで遠心式ターボ機械の吸込口へ空気を送ります。', '让 Create 喷嘴的开口朝向空气，再用泵向离心式透平机械的一个吸气口送入空气。'),
+    step('compressor', None, 'Turn the other eye with a Create shaft. Compressed air leaves upward from the two top cells of the side column.', 'もう一方の吸込口をCreateシャフトで回します。加圧空気は側面の列の上段2マスから上向きに出ます。', '用 Create 传动轴驱动另一个吸气口，压缩空气从侧面一列的上层两格向上排出。', 'air_gas_bucket'),
+    step('compressor', None, 'Cool the hot turbomachine discharge in a driven radiator. The fractionation feed must remain at least 6 bar and no warmer than 40 °C.', '圧縮後の熱い空気を駆動したラジエーターで冷やします。分留塔へ6 bar以上・40℃以下で送ります。', '用有动力的散热器冷却压缩后的空气，以至少6 bar、最高40℃送入分馏塔。', 'air_gas_bucket'),
     step('column', 'operation:air_separation', 'Build 2×2×14 and feed the east side of layer three. North outlets: liquid oxygen at 1, Ar at 10, N2 at 14. Amounts are gas-equivalent.', '2×2・14段に組み、東面3段目から給気します。北面出口は1段目が液体酸素、10段目がAr、14段目がN2です。量は気体換算です。', '搭建2×2×14塔，第三层东面进气，北面第一层出液氧、第十层Ar、第十四层N2，数量为气体当量。'),
     step('heat_exchanger', 'operation:exchange_olefins_oxygen', 'Warm the collected liquid oxygen in a heat exchanger when gaseous oxygen is required. Store cold products in cryogenic tanks and pipes. Keep every tower outlet available.', '酸素の気体が必要なら、液体酸素を熱交換器で温めて気化させます。低温の製品は極低温タンクと配管へ送り、分留塔の全出口を確保します。', '需要氧气时用换热器加热液氧使其气化，低温产品使用低温储罐与管道，保持塔的全部出口畅通。', 'oxygen_gas_bucket'),
     step('cold_box', 'operation:liquefy_nitrogen', 'Run nitrogen and cold He through the tube side and the shell side of the exchanger. Use cryogenic pipes for liquid nitrogen and return the He for recovery.', '熱交換器の管側と胴側へ窒素と低温Heを分けて流します。液体窒素は保冷配管へ、Heは回収側へ戻します。', '换热器管程与壳程分别通氮气和低温He，液氮用低温管线回收，He送回回收侧。', 'nitrogen_gas_bucket'),

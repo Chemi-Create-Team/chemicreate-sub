@@ -3,14 +3,13 @@ package net.createplant.gametest;
 import com.simibubi.create.AllBlocks;
 import net.createplant.CreatePlant;
 import net.createplant.block.ReliefScrubberBlock;
+import net.createplant.block.entity.CentrifugalTurbomachineBlockEntity;
 import net.createplant.block.entity.ReliefScrubberBlockEntity;
-import net.createplant.block.entity.ReciprocatingCylinderBlockEntity;
 import net.createplant.chemistry.ReactorModule;
 import net.createplant.registry.CEChlorAlkali;
 import net.createplant.registry.CECompressor;
 import net.createplant.registry.CEFluids;
 import net.createplant.registry.CEProcessFluids;
-import net.createplant.registry.CEReciprocating;
 import net.createplant.registry.CESafety;
 import net.createplant.cloud.GasCloud;
 import net.createplant.cloud.GasClouds;
@@ -275,14 +274,14 @@ public class ToxicGasGameTests {
     private static int indoorLifetime(int amount) { return Math.min(2400, 400 + amount / 5); }
 
     @GameTest(template = "test_reactor", timeoutTicks = 40)
-    public static void dismantlingAReciprocatingCylinderLetsToxicContentsOut(GameTestHelper h) {
-        BlockPos cylinder = new BlockPos(8, 2, 8);
-        h.setBlock(cylinder, CEReciprocating.CYLINDER.get());
-        var reciprocating = (ReciprocatingCylinderBlockEntity) h.getBlockEntity(cylinder);
-        reciprocating.outlet().fill(new FluidStack(CEChlorAlkali.CHLORINE.get(), 250), EXECUTE);
-        reciprocating.release();
-        h.assertTrue(clouds(h).stream().anyMatch(cloud -> cloud.blockPosition().closerThan(h.absolutePos(cylinder), 2)),
-            "A dismantled reciprocating cylinder releases its chlorine as a toxic cloud");
+    public static void dismantlingATurbomachineLetsToxicContentsOut(GameTestHelper h) {
+        BlockPos centre = new BlockPos(8, 3, 8);
+        net.createplant.block.CentrifugalTurbomachineBlock.place(h.getLevel(), h.absolutePos(centre), Direction.NORTH);
+        var machine = (CentrifugalTurbomachineBlockEntity) h.getBlockEntity(centre);
+        machine.outlet().fill(new FluidStack(CEChlorAlkali.CHLORINE.get(), 250), EXECUTE);
+        machine.release();
+        h.assertTrue(clouds(h).stream().anyMatch(cloud -> cloud.blockPosition().closerThan(h.absolutePos(centre), 2)),
+            "A dismantled turbomachine releases its chlorine as a toxic cloud");
         h.succeed();
     }
 

@@ -3,9 +3,8 @@
   "values": [
     "create_refinery_n_reactors:pressure_reducing_valve",
     "create_refinery_n_reactors:stainless_steel_pipe",
-    "create_refinery_n_reactors:reciprocating_cylinder",
-    "create_refinery_n_reactors:reciprocating_compressor",
-    "create_refinery_n_reactors:reciprocating_drive_shaft",
+    "create_refinery_n_reactors:centrifugal_turbomachine",
+    "create_refinery_n_reactors:centrifugal_turbomachine_part",
     "create_refinery_n_reactors:bauxite_ore",
     "create_refinery_n_reactors:pentlandite_ore",
     "create_refinery_n_reactors:ilmenite_ore",

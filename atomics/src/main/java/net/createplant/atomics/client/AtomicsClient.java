@@ -44,7 +44,7 @@ public class AtomicsClient {
         ClientQualityCheck.register(new ClientQualityCheck.AddonCheck("createplant.radiationClientCheck", 90, RadiationClientCheck::start, RadiationClientCheck::tick, ClientQualityCheck.Finish.SHOW));
         ClientQualityCheck.register(new ClientQualityCheck.AddonCheck("createplant.craneClientCheck", 17, CraneClientCheck::start, CraneClientCheck::tick, ClientQualityCheck.Finish.SHOW));
         ClientQualityCheck.register(new ClientQualityCheck.AddonCheck("createplant.fuelPoolClientCheck", 16, FuelPoolClientCheck::start, FuelPoolClientCheck::tick, ClientQualityCheck.Finish.SHOW));
-        ClientQualityCheck.register(new ClientQualityCheck.AddonCheck("createplant.reactorConsoleClientCheck", 19, ReactorConsoleClientCheck::start, ReactorConsoleClientCheck::tick, ClientQualityCheck.Finish.THEN_RECIPROCATING));
+        ClientQualityCheck.register(new ClientQualityCheck.AddonCheck("createplant.reactorConsoleClientCheck", 19, ReactorConsoleClientCheck::start, ReactorConsoleClientCheck::tick, ClientQualityCheck.Finish.SHOW));
         ClientQualityCheck.register(new ClientQualityCheck.AddonCheck("createplant.fusionClientCheck", 22, FusionClientCheck::start, FusionClientCheck::tick, ClientQualityCheck.Finish.SHOW));
         ClientQualityCheck.register(new ClientQualityCheck.AddonCheck("createplant.converterClientCheck", 23, ConverterClientCheck::start, ConverterClientCheck::tick, ClientQualityCheck.Finish.STOP));
         ClientQualityCheck.register(new ClientQualityCheck.AddonCheck("createplant.continuousFactoryClientCheck", 35, ContinuousFactoryClientCheck::start, ContinuousFactoryClientCheck::tick, ClientQualityCheck.Finish.SHOW));

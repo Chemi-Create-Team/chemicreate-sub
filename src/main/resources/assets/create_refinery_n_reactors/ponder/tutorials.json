@@ -3003,9 +3003,9 @@
     "components": [
       "air_gas_bucket",
       "argon_gas_bucket",
-      "stainless_steel_pump",
       "nitrogen_gas_bucket",
-      "oxygen_gas_bucket"
+      "oxygen_gas_bucket",
+      "stainless_steel_pump"
     ],
     "steps": [
       {
@@ -3041,30 +3041,30 @@
       {
         "key": "step_2",
         "target": [
-          3,
+          4,
           2,
-          3
+          4
         ],
         "item": "create_refinery_n_reactors:air_gas_bucket",
         "process": {
           "kind": "compressor",
           "recipe": null,
           "offset": 32,
-          "width": 7,
+          "width": 9,
           "height": 6,
           "machine": [
-            3,
+            4,
             2,
-            3
+            4
           ],
           "input": [
+            4,
             2,
-            3,
-            3
+            2
           ],
           "output": [
-            2,
-            1,
+            5,
+            4,
             3
           ]
         }
@@ -3072,30 +3072,30 @@
       {
         "key": "step_3",
         "target": [
-          3,
+          4,
           2,
-          3
+          4
         ],
         "item": "create_refinery_n_reactors:air_gas_bucket",
         "process": {
           "kind": "compressor",
           "recipe": null,
           "offset": 32,
-          "width": 7,
+          "width": 9,
           "height": 6,
           "machine": [
-            3,
+            4,
             2,
-            3
+            4
           ],
           "input": [
+            4,
             2,
-            3,
-            3
+            2
           ],
           "output": [
-            2,
-            1,
+            5,
+            4,
             3
           ]
         }

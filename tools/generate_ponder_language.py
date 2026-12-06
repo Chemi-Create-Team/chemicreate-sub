@@ -5,7 +5,7 @@ import json
 import re
 ASSETS=Path(__file__).resolve().parents[1]/'src/main/resources/assets/create_refinery_n_reactors'
 SHARED='create_refinery_n_reactors.ponder.shared.'
-HEADERS={'pulsation_tube':'pulsation_tube.title','turbine_multiblock': 'turbine_multiblock.title', 'ammonia_separator': 'ammonia_separator.title', 'reciprocating_compressor': 'reciprocating_compressor.title', 'world_liquids': 'world_liquids.title', 'gas_bell': 'gas_bell.title', 'fractionating_column': 'fractionating_column.title'}
+HEADERS={'pulsation_tube':'pulsation_tube.title','turbine_multiblock': 'turbine_multiblock.title', 'ammonia_separator': 'ammonia_separator.title', 'world_liquids': 'world_liquids.title', 'gas_bell': 'gas_bell.title', 'fractionating_column': 'fractionating_column.title'}
 
 HEADERS.update({scene: scene + '.title' for scene in (
     'transmission_tower', 'entrained_gasifier', 'wet_processing', 'two_phase_separation', 'chemical_mixtures', 'seasonal_thermal', 'ore_recovery', 'electrowinning', 'material_pump', 'vault_hatch', 'portable_sprayers', 'steam_gun', 'steam_hammer', 'steel_forging', 'fluorite_sources', 'radiation_measurement', 'radiation_decontamination', 'rbmk_core', 'rbmk_control_rods', 'gantry_crane', 'fuel_pool', 'crane_refuelling', 'rbmk_control_room',
@@ -20,6 +20,7 @@ HEADERS.update({scene: scene + '.title' for scene in ('downstream_materials', 'l
 HEADERS.update({scene: scene + '.title' for scene in ('agricultural_sprayer_bearing', 'agricultural_sprayer_gantry', 'agricultural_sprayer_stationary')})
 HEADERS['stainless_casting'] = 'stainless_casting.title'
 HEADERS['forced_draft_cooler'] = 'forced_draft_cooler.title'
+HEADERS['centrifugal_turbomachine'] = 'centrifugal_turbomachine.title'
 
 def generate():
  lessons=json.loads((Path(__file__).parent/'data/ponder_lessons.json').read_text())

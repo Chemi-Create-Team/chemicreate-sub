@@ -19,15 +19,15 @@ public final class ClientQualityCheck {
     // cached bitmap glyphs; that is unrelated to the asset/translation check.
     private static final String[] LANGUAGES={System.getProperty("createplant.clientQualityLanguage","ja_jp")};
     private static int language,target;
-    private static String[] TARGETS=System.getProperty("createplant.clientQualityTargets","reciprocating_compressor,fractionating_column,reactor_separator_core,cooling_fan").split(",");
+    private static String[] TARGETS=System.getProperty("createplant.clientQualityTargets","centrifugal_turbomachine,fractionating_column,reactor_separator_core,cooling_fan").split(",");
     private static final Set<String> scenes=new TreeSet<>();
     private ClientQualityCheck() { }
 
     public interface Step { void run(Minecraft mc) throws Exception; }
     public interface Tick { boolean run(Minecraft mc) throws Exception; }
     public interface PonderCheck { void run(Minecraft mc,String scene) throws Exception; }
-    /** What follows a finished addon check: its own screenshot target, a stop, or the reciprocating compressor check when that is switched on. */
-    public enum Finish { SHOW, STOP, THEN_RECIPROCATING }
+    /** What follows a finished addon check: its own screenshot target or a stop. */
+    public enum Finish { SHOW, STOP }
     /** A dev check an addon owns: it starts under its system property and then runs in its own phase. */
     public record AddonCheck(String property,int phase,Step start,Tick tick,Finish finish) { }
 
@@ -42,10 +42,6 @@ public final class ClientQualityCheck {
         switch (finish) {
             case SHOW -> show(mc);
             case STOP -> mc.stop();
-            case THEN_RECIPROCATING -> {
-                if (Boolean.getBoolean("createplant.reciprocatingClientCheck")) { ReciprocatingClientCheck.start(mc);ticks=0;phase=14; }
-                else show(mc);
-            }
         }
     }
     public static void tick(ClientTickEvent.Post event) {
@@ -87,10 +83,6 @@ public final class ClientQualityCheck {
         }
         if (phase==15) {
             try { if (HorizontalTankClientCheck.tick(mc)) mc.stop(); } catch (Exception exception) { fail(mc,exception); }
-            return;
-        }
-        if (phase==14) {
-            try { if (ReciprocatingClientCheck.tick(mc)) mc.stop(); } catch (Exception exception) { fail(mc,exception); }
             return;
         }
         if (phase==24) {
@@ -248,7 +240,6 @@ public final class ClientQualityCheck {
                 if (Boolean.getBoolean("createplant.tankClientCheck")) { TankClientCheck.start(mc);ticks=0;phase=8;return; }
                 if (Boolean.getBoolean("createplant.finFanClientCheck")) { FinFanClientCheck.start(mc);ticks=0;phase=11;return; }
                 if (Boolean.getBoolean("createplant.horizontalTankClientCheck")) { HorizontalTankClientCheck.start(mc);ticks=0;phase=15;return; }
-                if (Boolean.getBoolean("createplant.reciprocatingClientCheck") && !Boolean.getBoolean("createplant.reactorConsoleClientCheck")) { ReciprocatingClientCheck.start(mc);ticks=0;phase=14;return; }
                 if (Boolean.getBoolean("createplant.ironPipeClientCheck")) { StainlessPipeClientCheck.start(mc);ticks=0;phase=12;return; }
                 if (Boolean.getBoolean("createplant.loadClientCheck")) { LoadClientCheck.start(mc);ticks=0;phase=20;return; }
                 if (Boolean.getBoolean("createplant.vesselWorldClientCheck")) { VesselWorldClientCheck.start(mc);ticks=0;phase=24;return; }

@@ -2,15 +2,29 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": [
-    "ASA",
-    "PGP",
-    "ASA"
+    "THT",
+    "GCG",
+    "TPT"
   ],
   "key": {
-    "A": { "item": "create:andesite_casing" },
-    "S": { "item": "create:shaft" },
-    "P": { "item": "create:fluid_pipe" },
-    "G": { "item": "create:gearbox" }
+    "T": {
+      "item": "create_refinery_n_reactors:steel_block"
+    },
+    "H": {
+      "item": "create:shaft"
+    },
+    "G": {
+      "tag": "create_refinery_n_reactors:industrial_gaskets"
+    },
+    "C": {
+      "item": "create:brass_casing"
+    },
+    "P": {
+      "item": "create:precision_mechanism"
+    }
   },
-  "result": { "id": "create_refinery_n_reactors:centrifugal_turbomachine", "count": 1 }
+  "result": {
+    "id": "create_refinery_n_reactors:centrifugal_turbomachine",
+    "count": 1
+  }
 }

@@ -14,7 +14,7 @@ import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.recipe.category.IRecipeCategory;
 import net.createplant.CreatePlant;
 import net.createplant.client.SynthesisGuide;
-import net.createplant.registry.CEReciprocating;
+import net.createplant.registry.CEProcessBlocks;
 import net.createplant.thermal.FluidState;
 import net.createplant.transport.FluidHazards;
 import net.minecraft.client.Minecraft;
@@ -41,7 +41,7 @@ public class PlantProcessCategory implements IRecipeCategory<PlantProcess> {
         this.icon = gui.createDrawableItemLike(icon);
         arrow = gui.getRecipeArrow();
         heat = gui.createDrawableItemLike(AllBlocks.BLAZE_BURNER.get());
-        pressure = gui.createDrawableItemLike(CEReciprocating.COMPRESSOR.get());
+        pressure = gui.createDrawableItemLike(CEProcessBlocks.CENTRIFUGAL_TURBOMACHINE.get());
         clock = gui.createDrawableItemLike(Items.CLOCK);
         ratio = gui.createDrawableItemLike(Items.COMPARATOR);
     }

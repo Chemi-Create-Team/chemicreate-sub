@@ -56,7 +56,7 @@ public class CreativeCatalogGameTests {
             &&before(order,"aluminum_ingot","gas_mask"),"Materials run from liquid and gas buckets through ores, powders and metals to wearables: "+order);
         var sections=((net.createplant.registry.SectionedCreativeTab)base).sections().stream().map(section->section.key()).toList();
         h.assertTrue(sections.equals(List.of("equipment","materials","construction")),"Only equipment/tools, materials/fluids and construction headings are displayed");
-                check(h,catalogue,List.of("lidded_vessel","electrolysis_cell","electrolysis_cell_controller","fuel_cell","reactor_impeller","reciprocating_compressor","gas_holder","diorite_casing","large_flywheel"));
+                check(h,catalogue,List.of("lidded_vessel","electrolysis_cell","electrolysis_cell_controller","fuel_cell","reactor_impeller","centrifugal_turbomachine","gas_holder","diorite_casing","large_flywheel"));
         check(h,catalogue,List.of("uranium_ore","iron_catalyst","fuel_rod","asbestos_wrapped_electrode","hydrogen_gas_bucket","empty_waste_canister","vitrified_waste_canister","gas_mask","serpentinite"));
         for(String id:List.of("ammonia_oxidizer","catalytic_cracker","distillation_tower","asbestos_mesh","electrolyzer","gas_holder_anchor","gas_holder_guide_rail"))
             h.assertTrue(!BuiltInRegistries.ITEM.containsKey(CreatePlant.location(id)),"Retired equipment stays unregistered: "+id);

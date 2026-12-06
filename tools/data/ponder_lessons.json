@@ -829,46 +829,6 @@
     "ja_jp": "正面のガラス管は液量に応じて下から満たされます。等級と在庫はゴーグルで確認し、両方の製品を搬出します。",
     "zh_cn": "正面的玻璃液位管随液量从底部上升。用护目镜查看流体等级和库存，保持两个产物出口畅通。"
   },
-  "reciprocating_compressor.title": {
-    "en_us": "Reciprocating compressor",
-    "ja_jp": "往復式コンプレッサー",
-    "zh_cn": "往复式压缩机"
-  },
-  "reciprocating_compressor.cylinder": {
-    "en_us": "Leave one block between each cylinder and the drive. An 8×8 px guide appears in each gap.",
-    "ja_jp": "各シリンダーと駆動部の間を1マス空けます。空いたマスに断面8×8 pxの角筒が付きます。",
-    "zh_cn": "气缸与驱动部之间留一格。空格中会出现截面为8×8像素的导向套。"
-  },
-  "reciprocating_compressor.engine": {
-    "en_us": "Line up three drives along their shafts, all facing the same way.",
-    "ja_jp": "同じ向きの駆動部を、シャフトの軸に沿って3台並べます。",
-    "zh_cn": "沿传动轴的方向排列三台驱动部，保持朝向一致。"
-  },
-  "reciprocating_compressor.shaft": {
-    "en_us": "Run all three rows from the Create shaft at the rear.",
-    "ja_jp": "最後尾のCreateシャフト1本で3列を駆動します。",
-    "zh_cn": "用最后一列后方的机械动力传动轴驱动三列。"
-  },
-  "reciprocating_compressor.pipes": {
-    "en_us": "Pump gas into the top of each cylinder. Draw compressed gas from underneath.",
-    "ja_jp": "各シリンダーの上面からガスを送り、下面から圧縮ガスを取り出します。",
-    "zh_cn": "从每个气缸的顶部泵入气体，从底部抽取压缩气体。"
-  },
-  "reciprocating_compressor.rotate": {
-    "en_us": "Wrench a top hatch to see its crank. The cylinders compress at 16 RPM or more.",
-    "ja_jp": "上面の点検蓋をレンチで切り替えると、クランクが見えます。圧縮は16 RPM以上で行います。",
-    "zh_cn": "用扳手切换顶盖可查看曲轴。转速达到16 RPM时开始压缩。"
-  },
-  "reciprocating_compressor.running_sound": {
-    "en_us": "At low speed, the compressor knocks softly with longer pauses.",
-    "ja_jp": "低速では、圧縮機の打音が小さくなり、間隔が広がります。",
-    "zh_cn": "低速运转时，压缩机的冲击声更轻，间隔更长。"
-  },
-  "reciprocating_compressor.setting": {
-    "en_us": "Goggles show the connected cylinders and why the drive stopped. Each stage raises gas pressure by four levels.",
-    "ja_jp": "ゴーグルで接続数と停止理由を見られます。ガスの圧力は1段で4レベル上がります。",
-    "zh_cn": "用护目镜查看连接的气缸数和停机原因。每级将气体压力提高四档。"
-  },
   "guide.flow_regulation.title": {
     "en_us": "Flow regulator",
     "ja_jp": "流量調節器",
@@ -2285,14 +2245,14 @@
     "zh_cn": "小型炉燃料须将浓缩气再离心一次，再按相同流程制粉、冲压、烧结，仅用于三层燃料部。"
   },
   "guide.manufacturing_air.step_1": {
-    "en_us": "Fit a Create Nozzle facing open air and run a pump into the top of the compressor.\n%s → %s",
-    "ja_jp": "Createのノズルを空気に向け、回転するポンプで圧縮機の上面へ空気を送ります。\n%s → %s",
-    "zh_cn": "让 Create 喷嘴的开口朝向空气，再用泵从压缩机顶部送入空气。\n%s → %s"
+    "en_us": "Fit a Create Nozzle facing open air and run a pump into one eye of the turbomachine.\n%s → %s",
+    "ja_jp": "Createのノズルを空気に向け、回転するポンプで遠心式ターボ機械の吸込口へ空気を送ります。\n%s → %s",
+    "zh_cn": "让 Create 喷嘴的开口朝向空气，再用泵向离心式透平机械的一个吸气口送入空气。\n%s → %s"
   },
   "guide.manufacturing_air.step_2": {
-    "en_us": "Fit the drive to the cylinder and turn its crank two blocks away. Air enters above and compressed air exits below.",
-    "ja_jp": "シリンダーへ駆動部を付け、2マス先のクランクを回します。上から空気を入れ、下から加圧空気を出します。",
-    "zh_cn": "把驱动端装到气缸上，驱动两格外的曲轴，上方进空气，下方排加压空气。"
+    "en_us": "Turn the other eye with a Create shaft. Compressed air leaves upward from the two top cells of the side column.",
+    "ja_jp": "もう一方の吸込口をCreateシャフトで回します。加圧空気は側面の列の上段2マスから上向きに出ます。",
+    "zh_cn": "用 Create 传动轴驱动另一个吸气口，压缩空气从侧面一列的上层两格向上排出。"
   },
   "guide.manufacturing_air.step_3": {
     "en_us": "One compression stage makes compressed air. Pump it into the column without temperature or pressure settings.",
@@ -3325,9 +3285,9 @@
     "zh_cn": "用机械冲压机把颗粒压制成耐热密封垫。\n%s → %s"
   },
   "guide.manufacturing_resin_water_loop.step_6": {
-    "en_us": "Use the gaskets in high-voltage conductors for cable spools. They also fit the reciprocating cylinder and compressor recipes.\n%s → %s",
-    "ja_jp": "耐熱パッキンは高圧ケーブル導体に使えます。往復式シリンダーと往復式コンプレッサーのレシピにも使えます。\n%s → %s",
-    "zh_cn": "耐热密封垫可用于制作电缆卷筒所需的高压导体，也适用于往复式气缸与压缩机的配方。\n%s → %s"
+    "en_us": "Use the gaskets in high-voltage conductors for cable spools. They also fit the centrifugal turbomachine recipe.\n%s → %s",
+    "ja_jp": "耐熱パッキンは高圧ケーブル導体に使えます。遠心式ターボ機械のレシピにも使えます。\n%s → %s",
+    "zh_cn": "耐热密封垫可用于制作电缆卷筒所需的高压导体，也适用于离心式涡轮机械的配方。\n%s → %s"
   },
   "guide.converter.title": {
     "en_us": "Making steel in a converter",
@@ -4710,9 +4670,9 @@
     "zh_cn": "打开舱口，放入塔板和变换催化剂。加热塔体，并从底层侧面送入水和部分一氧化碳。"
   },
   "synthetic_reactions.compress": {
-    "en_us": "Collect the extra hydrogen and carbon dioxide at the bottom. Use separate compressors on the remaining CO and the combined hydrogen.",
-    "ja_jp": "追加の水素と二酸化炭素は底段から取り出します。残した一酸化炭素と合流させた水素を別々の圧縮機で加圧します。",
-    "zh_cn": "在底层收集新增氢气与二氧化碳。用各自的压缩机给剩余一氧化碳和合并后的氢气加压。"
+    "en_us": "Collect the extra hydrogen and carbon dioxide at the bottom. Use a separate centrifugal turbomachine for the remaining CO and the combined hydrogen.",
+    "ja_jp": "追加の水素と二酸化炭素は底段から取り出します。残した一酸化炭素と合流させた水素をそれぞれ別の遠心式ターボ機械で加圧します。",
+    "zh_cn": "在底层收集新增氢气与二氧化碳。用各自的离心式透平机械给剩余一氧化碳和合并后的氢气加压。"
   },
   "synthetic_reactions.ft": {
     "en_us": "Use a heated tower with iron FT cores and a 1:2 CO to H₂ charge. Two filtered pumps draw off crude and light gas separately.",
@@ -5178,5 +5138,50 @@
     "en_us": "The ports refuse fluid over 200 bar and corrosives that stainless steel does not resist.",
     "ja_jp": "200 barを超える流体と、ステンレス鋼が耐えられない腐食性の流体は、ポートが受け付けません。",
     "zh_cn": "超过200 bar的流体和不锈钢不耐的腐蚀性流体会被端口拒收。"
+  },
+  "centrifugal_turbomachine.machine": {
+    "en_us": "Placing the item builds a 3×3×3 machine with the clicked block as its bottom middle. All 27 cells must be free.",
+    "ja_jp": "アイテムを置くと3×3×3の機械が組み上がります。クリックした位置が最下段の中央になり、27マスすべてが空いている必要があります。",
+    "zh_cn": "放置物品即可组装出3×3×3的机器，点击位置为最下层中央，27格必须全部为空。"
+  },
+  "centrifugal_turbomachine.eyes": {
+    "en_us": "The two ends are the eyes. Each takes a Create shaft or a gas pipe on its outer face.",
+    "ja_jp": "両端が吸込口（アイ）です。外側の面にCreateのシャフトかガス配管をつなげます。",
+    "zh_cn": "两端是吸入口（叶轮眼），外侧面可连接机械动力传动轴或气体管道。"
+  },
+  "centrifugal_turbomachine.shaft": {
+    "en_us": "The eye with a Create shaft is the drive and compresses at 16 RPM or more. Either eye works, so the machine can be mirrored.",
+    "ja_jp": "Createシャフトをつないだ側が駆動側で、16 RPM以上で圧縮します。どちらの側でも使えるので、左右反転して置けます。",
+    "zh_cn": "接上传动轴的一侧是驱动端，转速达到16 RPM以上才会压缩。两端都可以，因此可以镜像放置。"
+  },
+  "centrifugal_turbomachine.inlet": {
+    "en_us": "Feed gas into the other eye with a pipe or pump.",
+    "ja_jp": "反対側の吸込口へ配管やポンプでガスを送ります。",
+    "zh_cn": "用管道或泵向另一端的吸入口输送气体。"
+  },
+  "centrifugal_turbomachine.outlet": {
+    "en_us": "Compressed gas leaves upward from the two top cells of the side column. Both give the same output.",
+    "ja_jp": "圧縮ガスは側面の列の上段2マスから上向きに出ます。どちらも同じ出力です。",
+    "zh_cn": "压缩气体从侧面一列的上层两格向上排出，两格输出相同。"
+  },
+  "centrifugal_turbomachine.running": {
+    "en_us": "Each pass multiplies the pressure by eight and keeps the gas temperature. Faster rotation moves more gas.",
+    "ja_jp": "1回の圧縮で圧力が8倍になり、ガスの温度は保たれます。回転が速いほど多くのガスを送れます。",
+    "zh_cn": "每次压缩使压力升高为8倍，气体温度保持不变。转速越高，输送的气体越多。"
+  },
+  "centrifugal_turbomachine.setting": {
+    "en_us": "Goggles show the status, the gas inside and the flow, and why the machine stopped.",
+    "ja_jp": "ゴーグルで状態・内部のガス・流量と停止理由を見られます。",
+    "zh_cn": "护目镜可查看状态、内部气体、流量以及停机原因。"
+  },
+  "centrifugal_turbomachine.remove": {
+    "en_us": "Sneak with a wrench, or break any part, to remove the whole machine. It drops one item.",
+    "ja_jp": "レンチをスニーク操作するか、どれか1マスを壊すと機械全体が外れ、アイテムを1個落とします。",
+    "zh_cn": "潜行时用扳手，或破坏任意一格，即可拆除整台机器并掉落一个物品。"
+  },
+  "centrifugal_turbomachine.title": {
+    "en_us": "Centrifugal turbomachine",
+    "ja_jp": "遠心式ターボ機械",
+    "zh_cn": "离心式透平机械"
   }
 }

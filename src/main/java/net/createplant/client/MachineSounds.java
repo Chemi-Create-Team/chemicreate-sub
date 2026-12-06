@@ -6,7 +6,7 @@ import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import net.createplant.block.entity.ReciprocatingCompressorBlockEntity;
+import net.createplant.block.entity.CentrifugalTurbomachineBlockEntity;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
@@ -180,9 +180,9 @@ public final class MachineSounds {
             if (source.owner().getLevel() != level || source.position().distanceToSqr(listener) > source.range() * source.range()) return false;
             float rpm = source.compressorRpm();
             if (rpm <= 0) return false;
-            var compressor = (ReciprocatingCompressorBlockEntity) source.owner();
-            // Each connected cylinder strikes once per revolution, with an audio-rate cap for fast modded shafts.
-            phase += Math.min(.5, rpm * Integer.bitCount(compressor.connectedSides()) / 1200d);
+            var compressor = (CentrifugalTurbomachineBlockEntity) source.owner();
+            // Each of the two volutes beats once per revolution, with an audio-rate cap for fast modded shafts.
+            phase += Math.min(.5, rpm * 2 / 1200d);
             if (phase >= 1) {
                 phase -= 1;
                 float speed = Mth.sqrt(Mth.clamp(rpm / 192, 0, 1));

@@ -9,6 +9,7 @@ import com.simibubi.create.content.processing.basin.BasinBlockEntity;
 import com.simibubi.create.content.processing.burner.BlazeBurnerBlock;
 import net.createplant.CreatePlant;
 import net.createplant.chemistry.ElectrolysisProcess;
+import net.createplant.block.CentrifugalTurbomachineBlock;
 import net.createplant.block.entity.*;
 import net.createplant.chemistry.DistillationProfile;
 import net.createplant.chemistry.ReactorModule;
@@ -43,7 +44,7 @@ public final class NitricPlantIntegrationGameTests {
         var level=h.getLevel();var hydrogen=new ThermalFluidTank(8000,f->{});var oxygen=new ThermalFluidTank(4000,f->{});
         int electrolysisTicks=electrolyse(h,hydrogen,oxygen);
         h.assertTrue(hydrogen.getFluidAmount()==HYDROGEN && oxygen.getFluidAmount()==HYDROGEN/2,"Paid water electrolysis gives the finite 2:1 gas feed");
-        var airCompressor=compressor(level,h.absolutePos(new BlockPos(9,3,3)));
+        var airCompressor=compressor(level,h.absolutePos(new BlockPos(9,3,6)));
         BlockPos intake=h.absolutePos(new BlockPos(13,2,2));
         level.setBlock(intake.below(),CETransport.STAINLESS_PIPE.get().defaultBlockState(),3);
         level.setBlock(intake,AllBlocks.NOZZLE.getDefaultState().setValue(NozzleBlock.FACING,Direction.UP),3);
@@ -64,7 +65,7 @@ public final class NitricPlantIntegrationGameTests {
         h.assertTrue(mixing.fill(hydrogen.drain(HYDROGEN,EXECUTE),EXECUTE)==HYDROGEN && mixing.fill(nitrogen.copyWithAmount(NITROGEN),EXECUTE)==NITROGEN,"The real stirred vessel accepts hydrogen and nitrogen");nitrogen.shrink(NITROGEN);
         var synthesis=new ThermalFluidTank(8000,f->{});
         for(int i=0;i<10;i++){run(mixer,105);var parcel=mixing.drain(new FluidStack(CEProcessFluids.SYNTHESIS_GAS.get(),4000),EXECUTE);h.assertTrue(parcel.getAmount()==4000 && synthesis.fill(parcel,EXECUTE)==4000,"Four stages mix four real batches");}
-        var feedCompressor=compressor(level,h.absolutePos(new BlockPos(15,3,3)));
+        var feedCompressor=compressor(level,h.absolutePos(new BlockPos(8,3,13)));
         var feed=compress(h,feedCompressor,synthesis.drain(SYNTHESIS,EXECUTE));
         h.assertTrue(FluidForm.COMPRESSED_SYNTHESIS_FEED.matches(feed) && feed.getAmount()==SYNTHESIS,"Synthesis compression preserves amount and changes grade");
         var tower=ReactionTowerGameTests.tower(level,h.absolutePos(new BlockPos(16,2,18)),4,CEItems.IRON_CATALYST.toStack());ReactionTowerGameTests.heat(tower,com.simibubi.create.content.processing.burner.BlazeBurnerBlock.HeatLevel.SEETHING);
@@ -101,11 +102,13 @@ public final class NitricPlantIntegrationGameTests {
         LOGGER.info("NITRIC_PLANT_GRADE_DATA electrolysis_ticks={} water_mB=45000 hydrogen_mB=30000 oxygen_mB=15000 air_mB=14000 nitrogen_mB=10920 nitrogen_excess_mB={} synthesis_mB=40000 hot_mix_mB=36000 liquid_ammonia_mB=4 synthesis_recycle_mB={} ammonia_mB=3736 ammonia_excess_mB={} reaction_water_mB={} nitric_acid_mB={} nitric_oxide_recycle_mB={} oxygen_excess_mB={}",electrolysisTicks,nitrogen.getAmount(),recycle.getAmount(),ammonia.getAmount(),reactionWater.getAmount(),acid.getAmount(),monoxide.getAmount(),oxygen.getFluidAmount());h.succeed();
     }
     private static FluidStack compress(GameTestHelper h,CompressionStage stage,FluidStack feed){
-        ((com.simibubi.create.content.kinetics.base.KineticBlockEntity)h.getLevel().getBlockEntity(stage.engine().shaftPos())).setSpeed(256);
-        var input=capability(h.getLevel(),stage.cylinder().getBlockPos(),Direction.UP,"compressor inlet");var output=capability(h.getLevel(),stage.cylinder().getBlockPos(),Direction.DOWN,"compressor outlet");
+        var centre=stage.machine().getBlockPos();
+        ((com.simibubi.create.content.kinetics.base.KineticBlockEntity)h.getLevel().getBlockEntity(CentrifugalTurbomachineBlock.cell(centre,Direction.NORTH,0,0,1))).setSpeed(256);
+        var input=capability(h.getLevel(),CentrifugalTurbomachineBlock.cell(centre,Direction.NORTH,0,0,-1),Direction.NORTH,"compressor inlet");
+        var output=capability(h.getLevel(),CentrifugalTurbomachineBlock.cell(centre,Direction.NORTH,1,1,-1),Direction.UP,"compressor outlet");
         var result=FluidStack.EMPTY;int accepted=0;
-        for(int i=0;i<10000 && (accepted<feed.getAmount() || !stage.cylinder().inlet().isEmpty() || !stage.cylinder().outlet().isEmpty());i++){
-            accepted+=input.fill(feed.copyWithAmount(feed.getAmount()-accepted),EXECUTE);stage.engine().tick();var parcel=output.drain(Integer.MAX_VALUE,EXECUTE);
+        for(int i=0;i<10000 && (accepted<feed.getAmount() || !stage.machine().inlet().isEmpty() || !stage.machine().outlet().isEmpty());i++){
+            accepted+=input.fill(feed.copyWithAmount(feed.getAmount()-accepted),EXECUTE);stage.machine().tick();var parcel=output.drain(Integer.MAX_VALUE,EXECUTE);
             if(!parcel.isEmpty()){if(result.isEmpty())result=parcel;else{h.assertTrue(FluidThermal.compatible(result,parcel),"Compressor output type stays consistent");result.grow(parcel.getAmount());}}
         }
         h.assertTrue(accepted==feed.getAmount() && result.getAmount()==feed.getAmount(),"Compression closes its entire finite ledger");return result;
@@ -148,19 +151,15 @@ public final class NitricPlantIntegrationGameTests {
     }
 
 
-    private record CompressionStage(ReciprocatingCylinderBlockEntity cylinder,ReciprocatingCompressorBlockEntity engine) { }
+    private record CompressionStage(CentrifugalTurbomachineBlockEntity machine) { }
 
-    private static CompressionStage compressor(ServerLevel level,BlockPos cylinder) {
-        level.setBlock(cylinder,CEReciprocating.CYLINDER.get().defaultBlockState(),3);
-        level.setBlock(cylinder.south(),CEReciprocating.COMPRESSOR.get().defaultBlockState()
-            .setValue(net.createplant.block.ReciprocatingCompressorBlock.FACE,net.minecraft.world.level.block.state.properties.AttachFace.WALL)
-            .setValue(net.createplant.block.ReciprocatingCompressorBlock.FACING,Direction.SOUTH),3);
-        var engine=(ReciprocatingCompressorBlockEntity)level.getBlockEntity(cylinder.south());
-        level.setBlock(engine.shaftPos(),AllBlocks.SHAFT.getDefaultState().setValue(com.simibubi.create.content.kinetics.simpleRelays.ShaftBlock.AXIS,Direction.Axis.X),3);
-        engine.attachShaft();
-        level.setBlock(engine.shaftPos().west(),AllBlocks.CREATIVE_MOTOR.getDefaultState().setValue(com.simibubi.create.content.kinetics.base.DirectionalKineticBlock.FACING,Direction.EAST),3);
-        ((com.simibubi.create.content.kinetics.motor.CreativeMotorBlockEntity)level.getBlockEntity(engine.shaftPos().west())).generatedSpeed.setValue(256);
-        return new CompressionStage((ReciprocatingCylinderBlockEntity)level.getBlockEntity(cylinder),engine);
+    /** A turbomachine facing north: gas enters its north eye and leaves upward; a creative motor turns the south eye through a shaft. */
+    private static CompressionStage compressor(ServerLevel level,BlockPos centre) {
+        CentrifugalTurbomachineBlock.place(level,centre,Direction.NORTH);
+        level.setBlock(centre.south(2),AllBlocks.SHAFT.getDefaultState().setValue(com.simibubi.create.content.kinetics.simpleRelays.ShaftBlock.AXIS,Direction.Axis.Z),3);
+        level.setBlock(centre.south(3),AllBlocks.CREATIVE_MOTOR.getDefaultState().setValue(com.simibubi.create.content.kinetics.base.DirectionalKineticBlock.FACING,Direction.NORTH),3);
+        ((com.simibubi.create.content.kinetics.motor.CreativeMotorBlockEntity)level.getBlockEntity(centre.south(3))).generatedSpeed.setValue(256);
+        return new CompressionStage((CentrifugalTurbomachineBlockEntity)level.getBlockEntity(centre));
     }
 
     private static IFluidHandler capability(ServerLevel level, BlockPos pos, Direction side, String name) {

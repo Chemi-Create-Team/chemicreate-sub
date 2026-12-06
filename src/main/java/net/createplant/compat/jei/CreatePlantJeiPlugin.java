@@ -65,7 +65,7 @@ public class CreatePlantJeiPlugin implements IModPlugin {
             new Kind("steam_generation", "plant/horizontal_tank", CETransport.STAINLESS_BOILER.get(), CETransport.STAINLESS_BOILER.get(), AllBlocks.FLUID_TANK.get(), AllBlocks.BLAZE_BURNER.get()),
             new Kind("fuel_cell", "plant/fuel_cell", CEFuelCell.FUEL_CELL.get(), CEFuelCell.FUEL_CELL.get()),
             new Kind("electrolysis_furnace", "plant/electrolysis_furnace", CEFurnace.BUSBAR.get(), CEFurnace.BUSBAR.get(), CEFurnace.SHELL.get(), CEFurnace.ANODE.get()),
-            new Kind("gas_compression", "chemistry/reciprocating_compressor", CEReciprocating.COMPRESSOR.get(), CEReciprocating.COMPRESSOR.get(), CEReciprocating.CYLINDER.get()),
+            new Kind("gas_compression", "chemistry/centrifugal_turbomachine", CEProcessBlocks.CENTRIFUGAL_TURBOMACHINE.get(), CEProcessBlocks.CENTRIFUGAL_TURBOMACHINE.get()),
             new Kind("haber_bosch", "plant/reaction_tower", CETransport.REACTION_TOWER.get(), CETransport.REACTION_TOWER.get(), CEReactor.TRAY.get(), CEItems.IRON_CATALYST.get()),
             new Kind("absorption_tower", "plant/large_absorption_tower", CEReactor.LARGE_ABSORPTION_TOWER.get(), CEReactor.LARGE_ABSORPTION_TOWER.get()),
             new Kind("entrained_gasification", "plant/entrained_gasifier", CEGasifier.GASIFIER.get(), CEGasifier.GASIFIER.get(), AllBlocks.BLAZE_BURNER.get()),
@@ -186,7 +186,7 @@ public class CreatePlantJeiPlugin implements IModPlugin {
         registration.addRecipes(type("gas_compression"), net.createplant.thermal.Compression.steps().stream().map(step -> {
             boolean air = step.low().is(CEFluids.AIR_GAS.get());
             int amount = air ? 1600 : 1000;
-            int speed = net.createplant.block.entity.ReciprocatingCompressorBlockEntity.MIN_RPM;
+            int speed = net.createplant.block.entity.CentrifugalTurbomachineBlockEntity.MIN_RPM;
             return PlantProcess.fluids(List.of(step.low().copyWithAmount(amount)), List.of(step.high().copyWithAmount(amount)),
                 air ? note("air_compression", speed, amount, amount / net.createplant.thermal.ThermalFluidTank.storageRatio(20e5))
                     : note("compression", speed));

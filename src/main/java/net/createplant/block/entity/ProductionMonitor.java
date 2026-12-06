@@ -52,7 +52,7 @@ public final class ProductionMonitor extends BlockEntityBehaviour {
         return switch (id.getPath()) {
             case "stainless_boiler", "entrained_gasifier", "lidded_vessel", "reactor_machine", "reaction_tower", "ammonia_separator", "fractionating_column",
                 "electrolysis_cell_controller", "electrolysis_furnace", "wet_process_drive", "gas_centrifuge", "cubic_press", "cryogenic_cold_box",
-                "steam_turbine", "reciprocating_compressor", "fuel_cell", "natural_draft_cooling_tower", "condenser_waterbox",
+                "steam_turbine", "centrifugal_turbomachine", "fuel_cell", "natural_draft_cooling_tower", "condenser_waterbox",
                 "fuel_cycle_machine", "converter_trunnion_bearing", "cooler_radiator", "open_cooling_radiator",
                 "absorption_tower", "fusion_reactor_controller", "reactor_fuel_channel", "gas_recovery_duct" -> true;
             default -> false;

@@ -45,8 +45,8 @@ TEXTS = {
     f'jei.{K}.note.haber_bosch': ('Feed: H2 3 : N2 1 gas, compressed once. Heat: %s', '原料＝水素3：窒素1の合成ガスを1段圧縮。熱：%s',
                                   '原料＝氢3：氮1合成气压缩一级。热：%s'),
     f'jei.{K}.gas_compression': ('Gas Compression', 'ガスの圧縮', '气体压缩'),
-    f'jei.{K}.note.compression': ('One pressure step in the reciprocating compressor at %s RPM or more. The amount stays the same.',
-                                  '往復式圧縮機で圧力を1段上げる。%s RPM以上。量は変わらない。', '在往复式压缩机中升高一级压力，需%s RPM以上，量不变。'),
+    f'jei.{K}.note.compression': ('One pressure step in the centrifugal turbomachine at %s RPM or more. The amount stays the same.',
+                                  '遠心式ターボ機械で圧力を1段上げる。%s RPM以上。量は変わらない。', '在离心式透平机械中升高一级压力，需%s RPM以上，量不变。'),
     f'reaction_tower.{K}.contents': ('Feed %s mB | Product %s mB | Batch %s/%s ticks', '原料 %s mB | 製品 %s mB | バッチ %s／%s tick', '原料 %s mB | 产物 %s mB | 批次 %s／%s tick'),
 }
 # Left from the pile-packed Haber-Bosch tower this one replaces.

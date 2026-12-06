@@ -10,6 +10,7 @@ import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import com.simibubi.create.content.kinetics.motor.CreativeMotorBlockEntity;
 import com.simibubi.create.content.processing.burner.BlazeBurnerBlock;
 import com.simibubi.create.content.processing.burner.BlazeBurnerBlockEntity;
+import net.createplant.block.CentrifugalTurbomachineBlock;
 import net.createplant.registry.CETransport;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -69,24 +70,26 @@ public final class PlaytestPlant {
         return cuts;
     }
 
-    /** A reciprocating compressor: the cylinder, its engine on the east side, the crank shaft beyond and a motor turning it. Suction is above the cylinder, discharge below. */
-    public void compressor(BlockPos cylinder) { compressor(cylinder, RPM); }
+    /** A centrifugal turbomachine facing north on {@code centre}: gas goes into the north eye from {@link #suction}, a motor turns the south eye through a shaft, and compressed gas leaves upward through {@link #discharge}. */
+    public void compressor(BlockPos centre) { compressor(centre, RPM); }
 
-    public void compressor(BlockPos cylinder, int rpm) {
-        put(cylinder, net.createplant.registry.CEReciprocating.CYLINDER.get().defaultBlockState());
-        var state = net.createplant.registry.CEReciprocating.COMPRESSOR.get().defaultBlockState()
-            .setValue(net.createplant.block.ReciprocatingCompressorBlock.FACE, net.minecraft.world.level.block.state.properties.AttachFace.WALL)
-            .setValue(net.createplant.block.ReciprocatingCompressorBlock.FACING, Direction.EAST);
-        BlockPos enginePos = cylinder.east();
-        put(enginePos, state);
-        BlockPos shaft = net.createplant.block.ReciprocatingCompressorBlock.shaftPos(state, enginePos);
-        put(shaft, AllBlocks.SHAFT.getDefaultState().setValue(BlockStateProperties.AXIS, net.createplant.block.ReciprocatingCompressorBlock.shaftAxis(state)));
-        ((net.createplant.block.entity.ReciprocatingCompressorBlockEntity) level.getBlockEntity(enginePos)).attachShaft();
-        Direction along = Direction.get(Direction.AxisDirection.NEGATIVE, net.createplant.block.ReciprocatingCompressorBlock.shaftAxis(state));
-        motor(shaft.relative(along), along.getOpposite(), rpm);
-        for (int y = ground; y < cylinder.getY(); y++) if (level.getBlockState(new BlockPos(enginePos.getX(), y, enginePos.getZ())).isAir())
-            put(new BlockPos(enginePos.getX(), y, enginePos.getZ()), Blocks.SMOOTH_STONE.defaultBlockState());
+    public void compressor(BlockPos centre, int rpm) {
+        CentrifugalTurbomachineBlock.place(level, centre, Direction.NORTH);
+        BlockPos shaft = centre.south(2);
+        put(shaft, AllBlocks.SHAFT.getDefaultState().setValue(BlockStateProperties.AXIS, Direction.Axis.Z));
+        motor(shaft.south(), Direction.NORTH, rpm);
+        for (int y = ground; y < centre.getY() - 1; y++) if (level.getBlockState(new BlockPos(centre.getX(), y, centre.getZ())).isAir())
+            put(new BlockPos(centre.getX(), y, centre.getZ()), Blocks.SMOOTH_STONE.defaultBlockState());
     }
+
+    /** The last cell of a line into the turbomachine on {@code centre}; the line enters it through {@code SOUTH}. */
+    public static BlockPos suction(BlockPos centre) { return centre.north(2); }
+
+    /** The turbomachine's discharge cell, whose top face gives the compressed gas. */
+    public static BlockPos outlet(BlockPos centre) { return centre.east().above().north(); }
+
+    /** The first cell of a line from the turbomachine on {@code centre}; the line leaves it through {@code UP}. */
+    public static BlockPos discharge(BlockPos centre) { return outlet(centre).above(); }
 
     /** Fits every pump laid so far with its cog and motor; called once the lines are laid so the drives keep clear of them. */
     public void driveAll() { for (BlockPos pump : PUMPS) drive(pump); }

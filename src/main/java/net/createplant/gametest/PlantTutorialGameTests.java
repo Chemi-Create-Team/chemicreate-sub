@@ -65,7 +65,7 @@ public final class PlantTutorialGameTests {
         var issues = new java.util.ArrayList<String>();
         for (String path : java.util.List.of(
             "chemistry/ammonia_separator",
-            "chemistry/reciprocating_compressor",
+            "chemistry/centrifugal_turbomachine",
             "crane/crane_refuelling",
             "crane/gantry_crane",
             "crane/quarry_frame",

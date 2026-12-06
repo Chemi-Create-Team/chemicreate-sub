@@ -193,7 +193,6 @@ public final class ManufacturingPonderScenes {
                 if (complete) scene.world().setBlock(at.west(), Blocks.AIR.defaultBlockState(), false);
                 else scene.world().restoreBlocks(util.select().position(at.west()));
             }
-            case "compressor" -> scene.world().modifyBlockEntity(at.relative(Direction.EAST, 2), net.createplant.block.entity.ReciprocatingShaftBlockEntity.class, shaft -> shaft.bind(at));
             case "cooling", "heat_exchanger" -> {
                 if (process.kind().equals("cooling")) {
                     var sump = absolute(process, new int[]{5, 2, 4});
@@ -222,7 +221,7 @@ public final class ManufacturingPonderScenes {
                     tag.putBoolean("Formed",true);tag.putString("Status",complete ? "feed" : "running");
                 });
             }
-            case "heating" -> { }
+            case "heating", "compressor" -> { }
             default -> {
                 var addon = ADDON_KINDS.get(process.kind());
                 if (addon == null) throw new IllegalArgumentException("Unknown manufacturing equipment " + process.kind());
