@@ -1,161 +1,152 @@
-"""OBJ model of the centrifugal turbomachine: one casing that compresses (flow in at the eye) or expands (flow in at the top nozzle).
+"""OBJ model of the centrifugal turbomachine: a shaft with a volute at each end (compander layout). Either volute compresses when
+gas comes in at its eye and expands when gas comes in at its top nozzle; the model is the same either way.
 
-Block units, origin at the corner of the controller block (the one the shaft axis passes through, on the ground).
-Footprint x -1..2 (3 wide), z 0..2 (2 deep), y 0..3:
-  y 0.0-0.5  base skid and legs
-  y 0.5-2.5  volute casing, about 2 blocks across, shaft axis at x 0.5 / y 1.5 along z
-  y 2.5-3.0  discharge nozzle and flange, top face flush with y 3.0 over block column x 1..2, z 0..1
-The axial eye (inlet for the compressor) has its flange flush with the front face z 0; the shaft stub ends at the back face z 2.
+Block units, origin at the corner of the controller block (the front volute's eye block, on the ground). Footprint x -1..2, y 0..3, z 0..3.
+  shaft axis x 0.5 / y 1.5 along z; volutes about 2 blocks across (y 0.5-2.5) centred on z 0.5 and z 2.5
+  discharge nozzles rise tangentially to flanges flush with y 3.0 over block column x 1..2 (z 0..1 and z 2..3)
+  eyes (axial nozzles) end flush with the front face z 0 and the back face z 3
+  the shaft input (Create shaft) leaves the bearing housing through the west face x -1 at y 1.5, z 1.5
+Faces are flat polygons on plain colours, read like Create's crushing wheel rather than pixel art.
 """
 import json
 import math
 from pathlib import Path
+from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / 'src/main/resources/assets/create_refinery_n_reactors'
 MOD = 'create_refinery_n_reactors:'
 FOLDER = 'block/centrifugal_turbomachine/'
-TEXTURES = {name: MOD + 'block/gas_compressor/' + name for name in ('painted', 'satin', 'cast', 'steel', 'base')}
-TEXTURES['particle'] = TEXTURES['painted']
-AX, AY = .5, 1.5                       # shaft axis
-Z0, Z1 = .15, .85                      # volute width along the shaft
-TONGUE, GROWTH = .84, .16              # volute radius grows from the tongue to the outlet over one turn
-DUCT_TOP = 2.75                        # top of the discharge duct; the flange sits on it up to y 3
+COLOURS = {'casing': (178, 184, 190), 'flange': (140, 146, 152), 'housing': (120, 126, 134), 'dark': (52, 56, 62), 'brass': (190, 150, 70)}
+TEXTURES = {name: MOD + FOLDER + name for name in COLOURS}
+TEXTURES['particle'] = TEXTURES['casing']
+AX, AY = .5, 1.5
+TAU = math.tau
 
 
 class Mesh:
     def __init__(self):
-        self.rows = ['mtllib turbomachine.mtl']
+        self.rows = ['mtllib turbomachine.mtl', 'vt 0.1 0.1', 'vt 0.9 0.1', 'vt 0.9 0.9', 'vt 0.1 0.9']
         self.v = 0
-        self.vt = 0
         self.faces = 0
+        self.material = None
 
     def vertex(self, p):
         self.v += 1
-        self.rows.append('v %.5f %.5f %.5f' % p)
+        self.rows.append('v %.5f %.5f %.5f' % tuple(p))
         return self.v
 
-    def face(self, points, material):
-        """One planar polygon (3+ points, counter-clockwise seen from outside) with its UV projected along its normal and fitted to 0..1."""
-        if self.rows[-1] != 'usemtl ' + material and not self.rows[-1].startswith('f '):
-            pass
-        self.rows.append('usemtl ' + material)
-        a, b, c = points[0], points[1], points[2]
-        n = cross(sub(b, a), sub(c, a))
-        axis = max(range(3), key=lambda i: abs(n[i]))
-        keep = [i for i in range(3) if i != axis]
-        uv = [(p[keep[0]], p[keep[1]]) for p in points]
-        u0, v0 = min(u for u, _ in uv), min(v for _, v in uv)
-        span = max(1, max(u for u, _ in uv) - u0, max(v for _, v in uv) - v0)
-        ids = [self.vertex(p) for p in points]
-        tex = []
-        for u, v in uv:
-            self.vt += 1
-            self.rows.append('vt %.5f %.5f' % ((u - u0) / span, (v - v0) / span))
-            tex.append(self.vt)
-        self.rows.append('f ' + ' '.join('%d/%d' % (i, t) for i, t in zip(ids, tex)))
+    def face(self, ids, material):
+        if material != self.material:
+            self.rows.append('usemtl ' + material)
+            self.material = material
+        self.rows.append('f ' + ' '.join('%d/%d' % (i, 1 + k % 4) for k, i in enumerate(ids)))
         self.faces += 1
 
-    def box(self, lo, hi, material):
-        x0, y0, z0 = lo
-        x1, y1, z1 = hi
-        P = lambda x, y, z: (x, y, z)
-        self.face([P(x0, y0, z0), P(x0, y1, z0), P(x1, y1, z0), P(x1, y0, z0)], material)  # -z
-        self.face([P(x0, y0, z1), P(x1, y0, z1), P(x1, y1, z1), P(x0, y1, z1)], material)  # +z
-        self.face([P(x0, y0, z0), P(x0, y0, z1), P(x0, y1, z1), P(x0, y1, z0)], material)  # -x
-        self.face([P(x1, y0, z0), P(x1, y1, z0), P(x1, y1, z1), P(x1, y0, z1)], material)  # +x
-        self.face([P(x0, y0, z0), P(x1, y0, z0), P(x1, y0, z1), P(x0, y0, z1)], material)  # -y
-        self.face([P(x0, y1, z0), P(x0, y1, z1), P(x1, y1, z1), P(x1, y1, z0)], material)  # +y
-
-    def prism(self, outline, z0, z1, material, centre=None):
-        """Extrudes an x-y outline (counter-clockwise) from z0 to z1; caps are fans from centre (the outline must be star-shaped about it) or one polygon."""
-        n = len(outline)
-        for i in range(n):
-            (xa, ya), (xb, yb) = outline[i], outline[(i + 1) % n]
-            self.face([(xa, ya, z0), (xb, yb, z0), (xb, yb, z1), (xa, ya, z1)], material)
-        if centre is None:
-            self.face([(x, y, z1) for x, y in outline], material)
-            self.face([(x, y, z0) for x, y in reversed(outline)], material)
-        else:
-            cx, cy = centre
+    def loft(self, rings, material, caps=(True, True)):
+        """Joins rings of equal size into a tube; caps close the first and last ring with a fan."""
+        ids = [[self.vertex(p) for p in ring] for ring in rings]
+        n = len(rings[0])
+        for a, b in zip(ids, ids[1:]):
             for i in range(n):
-                (xa, ya), (xb, yb) = outline[i], outline[(i + 1) % n]
-                self.face([(cx, cy, z1), (xa, ya, z1), (xb, yb, z1)], material)
-                self.face([(cx, cy, z0), (xb, yb, z0), (xa, ya, z0)], material)
+                j = (i + 1) % n
+                self.face([a[i], a[j], b[j], b[i]], material)
+        for ring, ring_ids, reverse, cap in ((rings[0], ids[0], True, caps[0]), (rings[-1], ids[-1], False, caps[1])):
+            if not cap:
+                continue
+            centre = self.vertex([sum(p[k] for p in ring) / n for k in range(3)])
+            for i in range(n):
+                tri = [centre, ring_ids[i], ring_ids[(i + 1) % n]]
+                self.face(tri[::-1] if reverse else tri, material)
 
-    def cylinder_z(self, cx, cy, r, z0, z1, material, sides=16):
-        ring = [(cx + r * math.cos(math.tau * (i + .5) / sides), cy + r * math.sin(math.tau * (i + .5) / sides)) for i in range(sides)]
-        self.prism(ring, z0, z1, material, centre=(cx, cy))
+    def disc_z(self, r, z0, z1, material, sides=24, cx=AX, cy=AY):
+        ring = lambda z: [(cx + r * math.cos(TAU * (i + .5) / sides), cy + r * math.sin(TAU * (i + .5) / sides), z) for i in range(sides)]
+        self.loft([ring(z0), ring(z1)], material)
 
-    def cylinder_y(self, cx, cz, r, y0, y1, material, sides=16):
-        ring = [(cx + r * math.cos(math.tau * (i + .5) / sides), cz - r * math.sin(math.tau * (i + .5) / sides)) for i in range(sides)]
-        n = len(ring)
-        for i in range(n):
-            (xa, za), (xb, zb) = ring[i], ring[(i + 1) % n]
-            self.face([(xa, y0, za), (xa, y1, za), (xb, y1, zb), (xb, y0, zb)], material)
-            self.face([(cx, y1, cz), (xb, y1, zb), (xa, y1, za)], material)
-            self.face([(cx, y0, cz), (xa, y0, za), (xb, y0, zb)], material)
+    def disc_x(self, r, x0, x1, material, cy, cz, sides=16):
+        ring = lambda x: [(x, cy + r * math.sin(TAU * (i + .5) / sides), cz + r * math.cos(TAU * (i + .5) / sides)) for i in range(sides)]
+        self.loft([ring(x1), ring(x0)], material)
+
+    def disc_y(self, r, y0, y1, material, cx, cz, sides=24):
+        ring = lambda y: [(cx + r * math.cos(TAU * (i + .5) / sides), y, cz - r * math.sin(TAU * (i + .5) / sides)) for i in range(sides)]
+        self.loft([ring(y0), ring(y1)], material)
+
+    def box(self, lo, hi, material):
+        (x0, y0, z0), (x1, y1, z1) = lo, hi
+        self.loft([[(x0, y0, z), (x1, y0, z), (x1, y1, z), (x0, y1, z)] for z in (z0, z1)], material)
+
+    def bolts_z(self, radius, z0, z1, count, cx=AX, cy=AY, size=.035):
+        for i in range(count):
+            a = TAU * (i + .5) / count
+            x, y = cx + radius * math.cos(a), cy + radius * math.sin(a)
+            self.box((x - size, y - size, z0), (x + size, y + size, z1), 'dark')
+
+    def bolts_y(self, radius, y0, y1, count, cx, cz, size=.035):
+        for i in range(count):
+            a = TAU * (i + .5) / count
+            x, z = cx + radius * math.cos(a), cz + radius * math.sin(a)
+            self.box((x - size, y0, z - size), (x + size, y1, z + size), 'dark')
 
 
-def sub(a, b): return tuple(x - y for x, y in zip(a, b))
-def cross(a, b): return (a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0])
+def section(centre, direction, radius, zc, sides=12):
+    """A ring of the swept tube: perpendicular to its in-plane direction, spanning the outward normal and z."""
+    dx, dy = direction
+    length = math.hypot(dx, dy)
+    nx, ny = dy / length, -dx / length                                  # outward for a counter-clockwise path
+    return [(centre[0] + radius * math.cos(TAU * i / sides) * nx, centre[1] + radius * math.cos(TAU * i / sides) * ny,
+             zc + radius * math.sin(TAU * i / sides)) for i in range(sides)]
 
 
-def volute_radius(theta):
-    return TONGUE + GROWTH * theta / math.tau
+def volute(m, zc, outboard):
+    """One volute centred on zc; its eye faces outboard (-1 = toward z 0, +1 = toward z 3)."""
+    steps = 40
+    path = []
+    for i in range(steps + 1):                                          # scroll: once round counter-clockwise from the tongue on the +x side
+        t = TAU * i / steps
+        rc = .16 + .26 * t / TAU                                        # tube radius grows toward the outlet
+        rr = .80 + .20 * t / TAU - rc                                   # outer edge grows from 0.80 to 1.00
+        path.append(((AX + rr * math.cos(t), AY + rr * math.sin(t)), (-math.sin(t), math.cos(t)), rc))
+    end_x, end_r = path[-1][0][0], path[-1][2]
+    for k in range(1, 9):                                               # discharge: up and outward to the grid column x 1.5, narrowing to the nozzle
+        s = k / 8
+        x = end_x + (1.5 - end_x) * (3 * s * s - 2 * s * s * s)
+        y = AY + s * (2.62 - AY)
+        dxds = (1.5 - end_x) * (6 * s - 6 * s * s)
+        path.append(((x, y), (dxds, 2.62 - AY), end_r + (.3 - end_r) * s))
+    rings = [section(c, d, r, zc) for c, d, r in path]
+    m.loft(rings, 'casing')
+    m.disc_y(.3, 2.6, 2.875, 'casing', 1.5, zc)                         # nozzle neck
+    m.disc_y(.44, 2.875, 3.0, 'flange', 1.5, zc)                        # flange, top face flush with y 3
+    m.bolts_y(.37, 2.85, 2.875, 8, 1.5, zc)
+    m.disc_y(.2, 2.995, 3.0, 'dark', 1.5, zc)                           # bore
+    # Front and back walls of the scroll's inner disc, the eye nozzle and its flange.
+    face = zc + outboard * .3
+    m.disc_z(.72, min(zc, face), max(zc, face), 'casing', sides=28)
+    m.disc_z(.72, min(zc, zc - outboard * .3), max(zc, zc - outboard * .3), 'housing', sides=28)
+    edge = zc + outboard * .5                                           # the block face
+    m.disc_z(.32, min(face, edge - outboard * .08), max(face, edge - outboard * .08), 'casing')
+    m.disc_z(.44, min(edge, edge - outboard * .08), max(edge, edge - outboard * .08), 'flange')
+    m.bolts_z(.37, min(edge - outboard * .08, edge - outboard * .1), max(edge - outboard * .08, edge - outboard * .1), 8)
+    m.disc_z(.22, min(edge, edge - outboard * .005), max(edge, edge - outboard * .005), 'dark')
 
 
 def build():
     m = Mesh()
-    # Volute scroll: a spiral from the tongue (theta 0, +x side) once round counter-clockwise (seen from the eye) to the outlet.
-    steps = 48
-    spiral = [(AX + volute_radius(t) * math.cos(t), AY + volute_radius(t) * math.sin(t))
-              for t in (math.tau * i / steps for i in range(steps + 1))]
-    m.prism(spiral[:-1] + [spiral[-1]], Z0, Z1, 'painted', centre=(AX, AY))
-    # Discharge diffuser: rises tangentially from the end of the scroll, its outer wall flaring out, to the nozzle.
-    inner, outer_end = AX + TONGUE, AX + TONGUE + GROWTH
-    duct = [(inner, AY), (outer_end, AY), (AX + 1.25, AY + .7), (AX + 1.25, DUCT_TOP), (inner, DUCT_TOP)]
-    m.prism(duct, Z0, Z1, 'painted')
-    nozzle_x, nozzle_z = 1.5, .5
-    m.cylinder_y(nozzle_x, nozzle_z, .3, DUCT_TOP - .1, 2.875, 'satin')
-    m.cylinder_y(nozzle_x, nozzle_z, .42, 2.875, 3.0, 'steel')                     # discharge flange, flush with y 3
-    for i in range(8):                                                             # flange bolts
-        a = math.tau * (i + .5) / 8
-        bx, bz = nozzle_x + .35 * math.cos(a), nozzle_z + .35 * math.sin(a)
-        m.box((bx - .03, 2.85, bz - .03), (bx + .03, 2.875, bz + .03), 'cast')
-    # Split line ribs round the scroll and on the diffuser.
-    rib = [(AX + (volute_radius(t) + .04) * math.cos(t), AY + (volute_radius(t) + .04) * math.sin(t))
-           for t in (math.tau * i / steps for i in range(steps + 1))]
-    m.prism(rib, .46, .54, 'cast', centre=(AX, AY))
-    # Eye (axial inlet): shroud, nozzle and flange flush with the front face.
-    m.cylinder_z(AX, AY, .6, .08, Z0, 'satin')
-    m.cylinder_z(AX, AY, .34, .08, .1, 'satin')
-    m.cylinder_z(AX, AY, .45, .02, .08, 'steel')
-    for i in range(8):
-        a = math.tau * (i + .5) / 8
-        m.box((AX + .38 * math.cos(a) - .03, AY + .38 * math.sin(a) - .03, 0), (AX + .38 * math.cos(a) + .03, AY + .38 * math.sin(a) + .03, .02), 'cast')
-    m.cylinder_z(AX, AY, .26, .015, .02, 'cast')                                   # dark bore of the eye
-    # Back cover, bearing housing, coupling and shaft stub to the back face.
-    m.cylinder_z(AX, AY, .62, Z1, .95, 'satin')
-    m.cylinder_z(AX, AY, .28, .95, 1.7, 'cast')
-    for i in range(6):                                                             # cooling fins on the bearing housing
-        z = 1.05 + i * .11
-        m.cylinder_z(AX, AY, .34, z, z + .04, 'cast')
-    m.cylinder_z(AX, AY, .36, 1.7, 1.8, 'steel')
-    m.box((AX - .125, AY - .125, 1.8), (AX + .125, AY + .125, 2.0), 'steel')
-    # Base skid (y 0-0.125), legs under the scroll and a pedestal under the bearing, up to the casing.
-    for x in (-.55, 1.35):
-        m.box((x, 0, .05), (x + .2, .125, 1.95), 'base')
-    for z in (.1, 1.75):
-        m.box((-.55, 0, z), (1.55, .125, z + .15), 'base')
-    m.box((-.55, 0, .7), (1.55, .125, .85), 'base')
-    m.box((-.55, 0, 1.275), (1.55, .125, 1.425), 'base')                            # under the bearing pedestal
-    for x in (-.15, 1.0):
-        y_top = AY - math.sqrt(max(0, volute_radius(math.atan2(-1, x - AX) % math.tau) ** 2 - (x + .075 - AX) ** 2)) + .06
-        m.box((x, .125, Z0 + .05), (x + .15, y_top, Z1 - .05), 'base')
-        m.box((x - .05, .125, Z0), (x + .2, .2, Z1), 'base')                       # foot plate
-    m.box((AX - .2, .125, 1.1), (AX + .2, AY - .22, 1.6), 'base')
-    m.box((AX - .3, .125, 1.05), (AX + .3, .2, 1.65), 'base')
+    volute(m, .5, -1)
+    volute(m, 2.5, 1)
+    # Bearing housing between the volutes, with bolted end flanges and a split band.
+    m.disc_z(.46, .78, 2.22, 'housing', sides=20)
+    for z in (.78, 2.12):
+        m.disc_z(.56, z, z + .1, 'flange', sides=20)
+        m.bolts_z(.52, z - .02 if z < 1 else z + .1, z if z < 1 else z + .12, 10)
+    m.disc_z(.5, 1.45, 1.55, 'flange', sides=20)
+    # Gearbox on the west side driving the shaft, with the Create shaft stub to the west face (x -1).
+    m.box((-.3, 1.15, 1.2), (.1, 1.85, 1.8), 'housing')
+    m.disc_x(.2, -.45, -.3, 'flange', 1.5, 1.5)
+    m.box((-1.0, 1.375, 1.375), (-.45, 1.625, 1.625), 'brass')
+    # Lube oil lines along the housing.
+    m.box((.34, 1.93, .9), (.4, 1.99, 2.1), 'brass')
+    m.box((.6, 1.93, .9), (.66, 1.99, 2.1), 'brass')
     return m
 
 
@@ -164,9 +155,13 @@ def main():
     folder = ASSETS / 'models' / FOLDER
     folder.mkdir(parents=True, exist_ok=True)
     (folder / 'body.obj').write_text('\n'.join(m.rows) + '\n')
-    (folder / 'turbomachine.mtl').write_text(''.join('newmtl %s\nmap_Kd #%s\n' % (n, n) for n in ('painted', 'satin', 'cast', 'steel', 'base')))
+    (folder / 'turbomachine.mtl').write_text(''.join('newmtl %s\nmap_Kd #%s\n' % (n, n) for n in COLOURS))
     (folder / 'body.json').write_text(json.dumps({'parent': 'minecraft:block/block', 'textures': TEXTURES, 'loader': 'neoforge:obj',
         'model': MOD + 'models/' + FOLDER + 'body.obj', 'automatic_culling': False, 'flip_v': True}, indent=2) + '\n')
+    textures = ASSETS / 'textures' / FOLDER
+    textures.mkdir(parents=True, exist_ok=True)
+    for name, colour in COLOURS.items():                                # plain colours: the faces and the light do the shading
+        Image.new('RGBA', (16, 16), colour + (255,)).save(textures / (name + '.png'))
     print('faces', m.faces)
 
 
