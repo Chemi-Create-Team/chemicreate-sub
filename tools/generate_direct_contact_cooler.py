@@ -4,8 +4,10 @@ Sections (facing north, ports on the north face of the 3x3): bottom = hot water 
 top = cooling water in + cold gas out on the roof. Instruments (thermometers by each port, pressure gauges on the gas sections)
 show what the machine is doing.
 """
+import io
 import json
-import random
+import os
+import zipfile
 from pathlib import Path
 from PIL import Image
 
@@ -15,8 +17,8 @@ MOD = 'create_refinery_n_reactors:'
 NAME = 'direct_contact_cooler'
 LO, HI = -14, 30                       # shell faces, 2 px inside the 3x3 so the ports end flush with it
 T = lambda n: MOD + 'block/' + NAME + '/' + n
-TEX = {n: T(n) for n in ('shell', 'shell_edge', 'band', 'band_edge', 'base', 'base_edge', 'roof_corner', 'roof_edge', 'roof_centre', 'flange', 'dial')}
-TEX.update({'thermo': T('thermometer'), 'steel': T('flange'), 'bore': 'minecraft:block/black_concrete', 'particle': T('shell')})
+TEX = {n: T(n) for n in [p + c + r for p in ('side_', 'roof_') for c in 'lmr' for r in 'tmb'] + ['flange', 'dial']}
+TEX.update({'thermo': T('thermometer'), 'steel': T('flange'), 'bore': 'minecraft:block/black_concrete', 'particle': T('side_mm')})
 
 
 # Create's texture rules (learned from Create's fluid tank, casings, gauges and Diesel Generators' distillation tank): a few
@@ -43,76 +45,27 @@ def sheen(im, ramp, x0, x1, y0, y1):
             px(im, x, y, c)
 
 
-def strap(im, y):
-    """A stainless strap three pixels tall, as on Create tanks with bands."""
-    for x in range(im.width):
-        px(im, x, y, STEEL[0]); px(im, x, y + 1, STEEL[3])
-        if x % 6 == 3: px(im, x, y, (250, 252, 255)); px(im, x, y + 1, STEEL[4])
-
-
-def frame_left(im, y0, y1):
-    for y in range(y0, y1):
-        px(im, 0, y, PAINT[4]); px(im, 1, y, PAINT[0]); px(im, 2, y, PAINT[2])
-    for y in range(y0 + 1, y1 - 1, 7):
-        px(im, 1, y, STEEL[0]); px(im, 1, y + 1, STEEL[4])
-
-
-def brushed(im, edge, seed):
-    """Brushed metal: irregular faint vertical grain (no repeating stripe), a broad highlight a third in from the edge tile's
-    outer side, and a few faint stains; the middle tile carries no sheen so the three columns read as one plate."""
-    rnd = random.Random(seed)
-    grain = [rnd.choice((0, 0, 0, 1, 1, -1)) for _ in range(16)]
-    for x in range(16):
-        light = (2.2 - abs(x - 5) * .45) if edge else (x - 8) * -.06   # the cylinder-ish highlight near the corner
-        for y in range(16):
-            v = 2.6 - (max(0, light) if edge else light) * .9 - grain[x] * .5 + rnd.choice((0, 0, 0, .5, -.5))
-            i = max(0.0, min(4.0, v))
-            lo, hi = PAINT[int(i)], PAINT[min(5, int(i) + 1)]
-            f = i - int(i)
-            px(im, x, y, tuple(round(lo[k] + (hi[k] - lo[k]) * f) for k in range(3)))
-    for _ in range(3):
-        x, y = rnd.randrange(16), rnd.randrange(16)
-        px(im, x, y, PAINT[3])
-
-
-def side(edge, band):
-    """band: None, 'top' (a strap a few pixels under the section top, off the block joint) or 'foot' (a strap above the foot)."""
-    im = Image.new('RGBA', (16, 16))
-    brushed(im, edge, 11 if edge else 5)
-    if edge:
-        frame_left(im, 0, 16)
-    if band == 'top': strap(im, 4)
-    if band == 'foot':
-        strap(im, 11)
-        for x in range(16):
-            px(im, x, 15, PAINT[4])
+def create_tank(sheet):
+    """A tile sheet of Create's own fluid tank (its connected-texture sheet: columns single/left/middle/right, rows
+    top/middle/bottom/single), recoloured from copper to white stainless by mapping each pixel's brightness onto PAINT."""
+    jar = next(Path(os.environ.get('GRADLE_USER_HOME', Path.home() / '.gradle')).glob(
+        'caches/modules-2/files-2.1/maven.modrinth/create/*/*/create-*.jar'))
+    with zipfile.ZipFile(jar) as z:
+        im = Image.open(io.BytesIO(z.read('assets/create/textures/block/' + sheet + '.png'))).convert('RGBA')
+    lum = lambda c: .299 * c[0] + .587 * c[1] + .114 * c[2]
+    xy = [(x, y) for y in range(im.height) for x in range(im.width)]
+    seen = [lum(im.getpixel(p)) for p in xy if im.getpixel(p)[3]]
+    lo, hi = min(seen), max(seen)
+    ramp = PAINT[::-1]
+    for p in xy:
+        c = im.getpixel(p)
+        if not c[3]: continue
+        t = (lum(c) - lo) / (hi - lo) * (len(ramp) - 1)
+        i = min(int(t), len(ramp) - 2)
+        a, b = ramp[i], ramp[i + 1]
+        im.putpixel(p, tuple(round(a[k] + (b[k] - a[k]) * (t - i)) for k in range(3)) + (c[3],))
     return im
 
-
-def roof(kind):
-    im = Image.new('RGBA', (16, 16))
-    for x in range(16):
-        for y in range(16):
-            px(im, x, y, PAINT[2] if (x + y) % 13 > 3 else PAINT[1])       # the diagonal sheen of Create's tank tops
-    if kind in ('edge', 'corner'):
-        for x in range(16):
-            px(im, x, 0, PAINT[4]); px(im, x, 1, PAINT[0]); px(im, x, 2, PAINT[2])
-    if kind == 'corner':
-        for y in range(16):
-            px(im, 0, y, PAINT[4]); px(im, 1, y, PAINT[0]); px(im, 2, y, PAINT[2])
-        px(im, 1, 1, PAINT[4])
-    if kind in ('edge', 'corner'):
-        for x in range(4, 16, 5):
-            px(im, x, 1, STEEL[0]); px(im, x + 1, 1, STEEL[4])
-    if kind == 'centre':                                                  # a bolted manway
-        for x in range(4, 12):
-            for y in range(4, 12):
-                px(im, x, y, STEEL[1] if x < 11 and y < 11 else STEEL[3])
-        for x in range(4, 12):
-            px(im, x, 4, STEEL[0]); px(im, 4, x, STEEL[0]); px(im, x, 11, STEEL[4]); px(im, 11, x, STEEL[4])
-        for x, y in ((5, 5), (9, 5), (5, 9), (9, 9)):
-            px(im, x, y, STEEL[0]); px(im, x + 1, y + 1, STEEL[5])
-    return im
 
 
 def bevel(im, ramp, x0, y0, x1, y1):
@@ -128,11 +81,11 @@ def textures():
     folder.mkdir(parents=True, exist_ok=True)
     for old in folder.glob('*.png'):
         old.unlink()
-    for name, band in (('shell', None), ('band', 'top'), ('base', 'foot')):
-        side(False, band).save(folder / (name + '.png'))
-        side(True, band).save(folder / (name + '_edge.png'))
-    for kind in ('corner', 'edge', 'centre'):
-        roof(kind).save(folder / ('roof_' + kind + '.png'))
+    for sheet, prefix in (('fluid_tank_connected', 'side_'), ('fluid_tank_top_connected', 'roof_')):
+        im = create_tank(sheet)
+        for c, col in enumerate('lmr'):
+            for r, row in enumerate('tmb'):
+                im.crop((16 + c * 16, r * 16, 32 + c * 16, r * 16 + 16)).save(folder / (prefix + col + row + '.png'))
     flange = Image.new('RGBA', (16, 16))
     sheen(flange, STEEL, 0, 16, 0, 16)
     bevel(flange, STEEL, 0, 0, 16, 16)
@@ -185,32 +138,27 @@ def all_faces(lo, hi, tex):
                   'west': face(tex, [0, 0, sz, sy]), 'up': face(tex, [0, 0, sx, sz]), 'down': face(tex, [0, 0, sx, sz])})
 
 
-def shell(top_y, roof, skin):
-    """The four walls in tile-wide columns so the plate texture tiles 1:1, like a connected Create tank: the outer columns carry
-    the riveted frame on the outer side, every column the stainless strap at the joint (and at the foot of the bottom section)."""
+def shell(top_y, roof, row):
+    """The four walls in tile-wide columns so Create's tank tiles map 1:1 (the tower reads as one connected Create tank):
+    row is the tile row, t/m/b for the top, middle and bottom sections; the outer columns keep their framed outer 14 px."""
     cols = [(LO, 0), (0, 16), (16, HI)]
     h = top_y
-    plain, edge = skin, skin + '_edge'
 
     def uv(i, low_is_left):
+        col = 'lmr'[i] if low_is_left else 'rml'[i]           # the viewer's left column takes Create's left tile
         w = cols[i][1] - cols[i][0]
-        if i == 1: return face(plain, [0, 0, 16, h])
-        left = (i == 0) == low_is_left            # this column is on the viewer's left: frame on the left of the tile
-        return face(edge, [0, 0, w, h] if left else [w, 0, 0, h])
+        u = 0 if col != 'r' else 16 - w
+        return face('side_' + col + row, [u, 0, u + w, h])
 
     for i, (a, b) in enumerate(cols):
         cube((a, 0, LO), (b, h, HI), {'north': uv(i, False), 'south': uv(i, True)})
         cube((LO, 0, a), (HI, h, b), {'west': uv(i, True), 'east': uv(i, False)})
     if roof:
-        # Nine roof tiles: framed corners and edges turned to face out, a bolted manway in the middle.
+        # Create's 3x3 tank top: column by x (west to east), row by z (north to south), outer tiles keep their outer 14 px.
         for i, (x0, x1) in enumerate(cols):
             for j, (z0, z1) in enumerate(cols):
-                w, d = x1 - x0, z1 - z0
-                if i == 1 and j == 1: f = face('roof_centre', [0, 0, 16, 16])
-                elif i != 1 and j != 1:
-                    f = face('roof_corner', [0, 0, 14, 14]); f['rotation'] = {(0, 0): 0, (2, 0): 90, (2, 2): 180, (0, 2): 270}[(i, j)]
-                else:
-                    f = face('roof_edge', [0, 0, 16, 14]); f['rotation'] = {(1, 0): 0, (2, 1): 90, (1, 2): 180, (0, 1): 270}[(i, j)]
+                u, v = (2 if i == 2 else 0), (2 if j == 2 else 0)
+                f = face('roof_' + 'lmr'[i] + 'tmb'[j], [u, v, u + x1 - x0, v + z1 - z0])
                 cube((x0, top_y - .01, z0), (x1, top_y, z1), {'up': f})
 
 
@@ -244,14 +192,14 @@ def gauge(x, y):
 def section(kind):
     elements.clear()
     if kind == 'top':
-        shell(13, True, 'band')
+        shell(13, True, 't')
         port_top(14)
         port_north(6)
         thermometer(18, 2)                      # cooling water in
         thermometer(-9, 2)                      # cold gas out
         gauge(-5, 3)                            # vessel pressure
     else:
-        shell(16, False, {'bottom': 'base', 'inlet': 'band'}.get(kind, 'shell'))
+        shell(16, False, 'b' if kind == 'bottom' else 'm')
         if kind == 'bottom':
             port_north(8)
             thermometer(18, 4)                  # hot water out

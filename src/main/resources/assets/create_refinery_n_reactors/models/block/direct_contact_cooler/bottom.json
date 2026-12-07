@@ -1,20 +1,29 @@
 {
  "textures": {
-  "shell": "create_refinery_n_reactors:block/direct_contact_cooler/shell",
-  "shell_edge": "create_refinery_n_reactors:block/direct_contact_cooler/shell_edge",
-  "band": "create_refinery_n_reactors:block/direct_contact_cooler/band",
-  "band_edge": "create_refinery_n_reactors:block/direct_contact_cooler/band_edge",
-  "base": "create_refinery_n_reactors:block/direct_contact_cooler/base",
-  "base_edge": "create_refinery_n_reactors:block/direct_contact_cooler/base_edge",
-  "roof_corner": "create_refinery_n_reactors:block/direct_contact_cooler/roof_corner",
-  "roof_edge": "create_refinery_n_reactors:block/direct_contact_cooler/roof_edge",
-  "roof_centre": "create_refinery_n_reactors:block/direct_contact_cooler/roof_centre",
+  "side_lt": "create_refinery_n_reactors:block/direct_contact_cooler/side_lt",
+  "side_lm": "create_refinery_n_reactors:block/direct_contact_cooler/side_lm",
+  "side_lb": "create_refinery_n_reactors:block/direct_contact_cooler/side_lb",
+  "side_mt": "create_refinery_n_reactors:block/direct_contact_cooler/side_mt",
+  "side_mm": "create_refinery_n_reactors:block/direct_contact_cooler/side_mm",
+  "side_mb": "create_refinery_n_reactors:block/direct_contact_cooler/side_mb",
+  "side_rt": "create_refinery_n_reactors:block/direct_contact_cooler/side_rt",
+  "side_rm": "create_refinery_n_reactors:block/direct_contact_cooler/side_rm",
+  "side_rb": "create_refinery_n_reactors:block/direct_contact_cooler/side_rb",
+  "roof_lt": "create_refinery_n_reactors:block/direct_contact_cooler/roof_lt",
+  "roof_lm": "create_refinery_n_reactors:block/direct_contact_cooler/roof_lm",
+  "roof_lb": "create_refinery_n_reactors:block/direct_contact_cooler/roof_lb",
+  "roof_mt": "create_refinery_n_reactors:block/direct_contact_cooler/roof_mt",
+  "roof_mm": "create_refinery_n_reactors:block/direct_contact_cooler/roof_mm",
+  "roof_mb": "create_refinery_n_reactors:block/direct_contact_cooler/roof_mb",
+  "roof_rt": "create_refinery_n_reactors:block/direct_contact_cooler/roof_rt",
+  "roof_rm": "create_refinery_n_reactors:block/direct_contact_cooler/roof_rm",
+  "roof_rb": "create_refinery_n_reactors:block/direct_contact_cooler/roof_rb",
   "flange": "create_refinery_n_reactors:block/direct_contact_cooler/flange",
   "dial": "create_refinery_n_reactors:block/direct_contact_cooler/dial",
   "thermo": "create_refinery_n_reactors:block/direct_contact_cooler/thermometer",
   "steel": "create_refinery_n_reactors:block/direct_contact_cooler/flange",
   "bore": "minecraft:block/black_concrete",
-  "particle": "create_refinery_n_reactors:block/direct_contact_cooler/shell"
+  "particle": "create_refinery_n_reactors:block/direct_contact_cooler/side_mm"
  },
  "elements": [
   {
@@ -31,12 +40,12 @@
    "faces": {
     "north": {
      "uv": [
-      14,
+      2,
       0,
-      0,
+      16,
       16
      ],
-     "texture": "#base_edge"
+     "texture": "#side_rb"
     },
     "south": {
      "uv": [
@@ -45,7 +54,7 @@
       14,
       16
      ],
-     "texture": "#base_edge"
+     "texture": "#side_lb"
     }
    }
   },
@@ -68,16 +77,16 @@
       14,
       16
      ],
-     "texture": "#base_edge"
+     "texture": "#side_lb"
     },
     "east": {
      "uv": [
-      14,
+      2,
       0,
-      0,
+      16,
       16
      ],
-     "texture": "#base_edge"
+     "texture": "#side_rb"
     }
    }
   },
@@ -100,7 +109,7 @@
       16,
       16
      ],
-     "texture": "#base"
+     "texture": "#side_mb"
     },
     "south": {
      "uv": [
@@ -109,7 +118,7 @@
       16,
       16
      ],
-     "texture": "#base"
+     "texture": "#side_mb"
     }
    }
   },
@@ -132,7 +141,7 @@
       16,
       16
      ],
-     "texture": "#base"
+     "texture": "#side_mb"
     },
     "east": {
      "uv": [
@@ -141,7 +150,7 @@
       16,
       16
      ],
-     "texture": "#base"
+     "texture": "#side_mb"
     }
    }
   },
@@ -164,16 +173,16 @@
       14,
       16
      ],
-     "texture": "#base_edge"
+     "texture": "#side_lb"
     },
     "south": {
      "uv": [
-      14,
+      2,
       0,
-      0,
+      16,
       16
      ],
-     "texture": "#base_edge"
+     "texture": "#side_rb"
     }
    }
   },
@@ -191,12 +200,12 @@
    "faces": {
     "west": {
      "uv": [
-      14,
+      2,
       0,
-      0,
+      16,
       16
      ],
-     "texture": "#base_edge"
+     "texture": "#side_rb"
     },
     "east": {
      "uv": [
@@ -205,7 +214,7 @@
       14,
       16
      ],
-     "texture": "#base_edge"
+     "texture": "#side_lb"
     }
    }
   },
