@@ -2,6 +2,8 @@
  "textures": {
   "shell": "create_refinery_n_reactors:block/direct_contact_cooler/shell",
   "shell_edge": "create_refinery_n_reactors:block/direct_contact_cooler/shell_edge",
+  "band": "create_refinery_n_reactors:block/direct_contact_cooler/band",
+  "band_edge": "create_refinery_n_reactors:block/direct_contact_cooler/band_edge",
   "base": "create_refinery_n_reactors:block/direct_contact_cooler/base",
   "base_edge": "create_refinery_n_reactors:block/direct_contact_cooler/base_edge",
   "roof_corner": "create_refinery_n_reactors:block/direct_contact_cooler/roof_corner",
@@ -34,7 +36,7 @@
       0,
       16
      ],
-     "texture": "#shell_edge"
+     "texture": "#band_edge"
     },
     "south": {
      "uv": [
@@ -43,7 +45,7 @@
       14,
       16
      ],
-     "texture": "#shell_edge"
+     "texture": "#band_edge"
     }
    }
   },
@@ -66,7 +68,7 @@
       14,
       16
      ],
-     "texture": "#shell_edge"
+     "texture": "#band_edge"
     },
     "east": {
      "uv": [
@@ -75,7 +77,7 @@
       0,
       16
      ],
-     "texture": "#shell_edge"
+     "texture": "#band_edge"
     }
    }
   },
@@ -98,7 +100,7 @@
       16,
       16
      ],
-     "texture": "#shell"
+     "texture": "#band"
     },
     "south": {
      "uv": [
@@ -107,7 +109,7 @@
       16,
       16
      ],
-     "texture": "#shell"
+     "texture": "#band"
     }
    }
   },
@@ -130,7 +132,7 @@
       16,
       16
      ],
-     "texture": "#shell"
+     "texture": "#band"
     },
     "east": {
      "uv": [
@@ -139,7 +141,7 @@
       16,
       16
      ],
-     "texture": "#shell"
+     "texture": "#band"
     }
    }
   },
@@ -162,7 +164,7 @@
       14,
       16
      ],
-     "texture": "#shell_edge"
+     "texture": "#band_edge"
     },
     "south": {
      "uv": [
@@ -171,7 +173,7 @@
       0,
       16
      ],
-     "texture": "#shell_edge"
+     "texture": "#band_edge"
     }
    }
   },
@@ -194,7 +196,7 @@
       0,
       16
      ],
-     "texture": "#shell_edge"
+     "texture": "#band_edge"
     },
     "east": {
      "uv": [
@@ -203,7 +205,7 @@
       14,
       16
      ],
-     "texture": "#shell_edge"
+     "texture": "#band_edge"
     }
    }
   },

@@ -2,6 +2,8 @@
  "textures": {
   "shell": "create_refinery_n_reactors:block/direct_contact_cooler/shell",
   "shell_edge": "create_refinery_n_reactors:block/direct_contact_cooler/shell_edge",
+  "band": "create_refinery_n_reactors:block/direct_contact_cooler/band",
+  "band_edge": "create_refinery_n_reactors:block/direct_contact_cooler/band_edge",
   "base": "create_refinery_n_reactors:block/direct_contact_cooler/base",
   "base_edge": "create_refinery_n_reactors:block/direct_contact_cooler/base_edge",
   "roof_corner": "create_refinery_n_reactors:block/direct_contact_cooler/roof_corner",

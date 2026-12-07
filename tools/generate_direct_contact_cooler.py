@@ -5,6 +5,7 @@ top = cooling water in + cold gas out on the roof. Instruments (thermometers by 
 show what the machine is doing.
 """
 import json
+import random
 from pathlib import Path
 from PIL import Image
 
@@ -14,14 +15,15 @@ MOD = 'create_refinery_n_reactors:'
 NAME = 'direct_contact_cooler'
 LO, HI = -14, 30                       # shell faces, 2 px inside the 3x3 so the ports end flush with it
 T = lambda n: MOD + 'block/' + NAME + '/' + n
-TEX = {n: T(n) for n in ('shell', 'shell_edge', 'base', 'base_edge', 'roof_corner', 'roof_edge', 'roof_centre', 'flange', 'dial')}
+TEX = {n: T(n) for n in ('shell', 'shell_edge', 'band', 'band_edge', 'base', 'base_edge', 'roof_corner', 'roof_edge', 'roof_centre', 'flange', 'dial')}
 TEX.update({'thermo': T('thermometer'), 'steel': T('flange'), 'bore': 'minecraft:block/black_concrete', 'particle': T('shell')})
 
 
 # Create's texture rules (learned from Create's fluid tank, casings, gauges and Diesel Generators' distillation tank): a few
 # hand-picked shades per material with warm highlights and cool shadows, 2 px bevelled frames (light top-left, dark bottom-right),
 # rivets as a highlight + shadow pixel pair, a soft vertical sheen instead of noise, and stainless straps at the joints.
-PAINT = [(255, 253, 244), (241, 240, 234), (226, 228, 228), (205, 210, 215), (172, 180, 192), (124, 132, 150)]   # white paint ramp
+# Light brushed stainless, not paint: cool grey with a slight blue cast, warm only in the brightest highlight.
+PAINT = [(226, 229, 232), (200, 206, 213), (181, 188, 197), (162, 170, 181), (136, 144, 158), (110, 118, 133)]
 STEEL = [(236, 240, 244), (206, 212, 220), (170, 178, 190), (132, 140, 156), (96, 102, 120), (62, 66, 82)]       # stainless ramp
 CREAM, INK, RED = (244, 236, 214), (52, 48, 56), (204, 58, 50)
 
@@ -44,36 +46,46 @@ def sheen(im, ramp, x0, x1, y0, y1):
 def strap(im, y):
     """A stainless strap three pixels tall, as on Create tanks with bands."""
     for x in range(im.width):
-        px(im, x, y, STEEL[0]); px(im, x, y + 1, STEEL[2]); px(im, x, y + 2, STEEL[4])
-        if x % 5 == 2: px(im, x, y + 1, STEEL[0]); px(im, x + 1, y + 1, STEEL[4])
+        px(im, x, y, STEEL[0]); px(im, x, y + 1, STEEL[3])
+        if x % 6 == 3: px(im, x, y, (250, 252, 255)); px(im, x, y + 1, STEEL[4])
 
 
 def frame_left(im, y0, y1):
     for y in range(y0, y1):
-        px(im, 0, y, PAINT[5]); px(im, 1, y, PAINT[0]); px(im, 2, y, PAINT[3])
-    for y in range(y0 + 2, y1 - 1, 5):
+        px(im, 0, y, PAINT[4]); px(im, 1, y, PAINT[0]); px(im, 2, y, PAINT[2])
+    for y in range(y0 + 1, y1 - 1, 7):
         px(im, 1, y, STEEL[0]); px(im, 1, y + 1, STEEL[4])
 
 
-def side(edge, base):
+def brushed(im, edge, seed):
+    """Brushed metal: irregular faint vertical grain (no repeating stripe), a broad highlight a third in from the edge tile's
+    outer side, and a few faint stains; the middle tile carries no sheen so the three columns read as one plate."""
+    rnd = random.Random(seed)
+    grain = [rnd.choice((0, 0, 0, 1, 1, -1)) for _ in range(16)]
+    for x in range(16):
+        light = (2.2 - abs(x - 5) * .45) if edge else (x - 8) * -.06   # the cylinder-ish highlight near the corner
+        for y in range(16):
+            v = 2.6 - (max(0, light) if edge else light) * .9 - grain[x] * .5 + rnd.choice((0, 0, 0, .5, -.5))
+            i = max(0.0, min(4.0, v))
+            lo, hi = PAINT[int(i)], PAINT[min(5, int(i) + 1)]
+            f = i - int(i)
+            px(im, x, y, tuple(round(lo[k] + (hi[k] - lo[k]) * f) for k in range(3)))
+    for _ in range(3):
+        x, y = rnd.randrange(16), rnd.randrange(16)
+        px(im, x, y, PAINT[3])
+
+
+def side(edge, band):
+    """band: None, 'top' (a strap a few pixels under the section top, off the block joint) or 'foot' (a strap above the foot)."""
     im = Image.new('RGBA', (16, 16))
-    sheen(im, PAINT, 0, 16, 0, 16)
-    for y in range(16):
-        px(im, 15, y, PAINT[3])                      # plate seam: shadow side
-        px(im, 0, y, PAINT[0] if not edge else PAINT[5])
-    # One raised panel per section face, drawn across the three columns like Create's connected tank: the edge tiles carry its
-    # side with the corner rivets, the middle tile only its top and bottom lines.
-    x0, y0, y1 = (4 if edge else 0), 5, (12 if base else 14)
-    for x in range(x0, 16):
-        px(im, x, y0, PAINT[0]); px(im, x, y1, PAINT[4])
+    brushed(im, edge, 11 if edge else 5)
     if edge:
-        for y in range(y0, y1 + 1):
-            px(im, x0, y, PAINT[0]); px(im, x0 + 1, y, PAINT[2])
-        for y in (y0 + 2, y1 - 2):
-            px(im, x0 + 3, y, PAINT[0]); px(im, x0 + 4, y + 1, PAINT[5])
-    strap(im, 0)
-    if base: strap(im, 13)
-    if edge: frame_left(im, 3, 13 if base else 16)
+        frame_left(im, 0, 16)
+    if band == 'top': strap(im, 4)
+    if band == 'foot':
+        strap(im, 11)
+        for x in range(16):
+            px(im, x, 15, PAINT[4])
     return im
 
 
@@ -81,14 +93,14 @@ def roof(kind):
     im = Image.new('RGBA', (16, 16))
     for x in range(16):
         for y in range(16):
-            px(im, x, y, PAINT[1] if (x + y) % 11 > 2 else PAINT[0])       # the diagonal sheen of Create's tank tops
+            px(im, x, y, PAINT[2] if (x + y) % 13 > 3 else PAINT[1])       # the diagonal sheen of Create's tank tops
     if kind in ('edge', 'corner'):
         for x in range(16):
-            px(im, x, 0, PAINT[5]); px(im, x, 1, PAINT[0]); px(im, x, 2, PAINT[3])
+            px(im, x, 0, PAINT[4]); px(im, x, 1, PAINT[0]); px(im, x, 2, PAINT[2])
     if kind == 'corner':
         for y in range(16):
-            px(im, 0, y, PAINT[5]); px(im, 1, y, PAINT[0]); px(im, 2, y, PAINT[3])
-        px(im, 1, 1, PAINT[5])
+            px(im, 0, y, PAINT[4]); px(im, 1, y, PAINT[0]); px(im, 2, y, PAINT[2])
+        px(im, 1, 1, PAINT[4])
     if kind in ('edge', 'corner'):
         for x in range(4, 16, 5):
             px(im, x, 1, STEEL[0]); px(im, x + 1, 1, STEEL[4])
@@ -116,10 +128,9 @@ def textures():
     folder.mkdir(parents=True, exist_ok=True)
     for old in folder.glob('*.png'):
         old.unlink()
-    side(False, False).save(folder / 'shell.png')
-    side(True, False).save(folder / 'shell_edge.png')
-    side(False, True).save(folder / 'base.png')
-    side(True, True).save(folder / 'base_edge.png')
+    for name, band in (('shell', None), ('band', 'top'), ('base', 'foot')):
+        side(False, band).save(folder / (name + '.png'))
+        side(True, band).save(folder / (name + '_edge.png'))
     for kind in ('corner', 'edge', 'centre'):
         roof(kind).save(folder / ('roof_' + kind + '.png'))
     flange = Image.new('RGBA', (16, 16))
@@ -174,12 +185,12 @@ def all_faces(lo, hi, tex):
                   'west': face(tex, [0, 0, sz, sy]), 'up': face(tex, [0, 0, sx, sz]), 'down': face(tex, [0, 0, sx, sz])})
 
 
-def shell(top_y, roof, base):
+def shell(top_y, roof, skin):
     """The four walls in tile-wide columns so the plate texture tiles 1:1, like a connected Create tank: the outer columns carry
     the riveted frame on the outer side, every column the stainless strap at the joint (and at the foot of the bottom section)."""
     cols = [(LO, 0), (0, 16), (16, HI)]
     h = top_y
-    plain, edge = ('base', 'base_edge') if base else ('shell', 'shell_edge')
+    plain, edge = skin, skin + '_edge'
 
     def uv(i, low_is_left):
         w = cols[i][1] - cols[i][0]
@@ -233,14 +244,14 @@ def gauge(x, y):
 def section(kind):
     elements.clear()
     if kind == 'top':
-        shell(13, True, False)
+        shell(13, True, 'band')
         port_top(14)
         port_north(6)
         thermometer(18, 2)                      # cooling water in
         thermometer(-9, 2)                      # cold gas out
         gauge(-5, 3)                            # vessel pressure
     else:
-        shell(16, False, kind == 'bottom')
+        shell(16, False, {'bottom': 'base', 'inlet': 'band'}.get(kind, 'shell'))
         if kind == 'bottom':
             port_north(8)
             thermometer(18, 4)                  # hot water out
