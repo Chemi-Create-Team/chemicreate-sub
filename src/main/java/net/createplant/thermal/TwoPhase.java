@@ -4,15 +4,18 @@ import net.createplant.registry.CEThermal;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 
-/** A stream that is partly liquid and partly gas (docs/two-phase-flow.md). The phase mix is kept in eighths. */
+/** A stream that is partly liquid and partly gas (docs/two-phase-flow.md). The phase mix is kept in 64ths (the component id still says eighths, its old unit). */
 public final class TwoPhase {
     /** A stream's own phase is the stack's amount unit. {@code kelvin} is the boiling point the two parts leave at. */
     public record Split(FluidStack liquid,FluidStack gas,double kelvin) { }
 
+    /** Resolution of the gas share: fine enough for the few percent of liquid an expander or JT valve makes. */
+    public static final int STEPS=64;
+
     private TwoPhase() { }
 
     public static boolean is(FluidStack stack) { return !stack.isEmpty() && stack.has(CEThermal.VAPOUR.get()); }
-    public static double share(FluidStack stack) { return stack.getOrDefault(CEThermal.VAPOUR.get(),0)/8d; }
+    public static double share(FluidStack stack) { return stack.getOrDefault(CEThermal.VAPOUR.get(),0)/(double)STEPS; }
     static double shareOrPhase(FluidStack stack) { return is(stack) ? share(stack) : FluidState.gas(stack) ? 1 : 0; }
 
     public static FluidStack plain(FluidStack stack) {
@@ -25,9 +28,9 @@ public final class TwoPhase {
     /** Marks a stream that is still changing phase, with the nearest representable gas share. */
     public static FluidStack mark(FluidStack out,double quality) {
         if(out.isEmpty() || !(quality>0 && quality<1) || !FluidState.phaseSensitive(out))return out;
-        int eighths=Math.clamp((int)Math.round(quality*8),1,7);
+        int steps=Math.clamp((int)Math.round(quality*STEPS),1,STEPS-1);
         var result=out.copy();
-        result.set(CEThermal.VAPOUR.get(),eighths);
+        result.set(CEThermal.VAPOUR.get(),steps);
         return result;
     }
 

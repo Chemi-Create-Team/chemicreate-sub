@@ -24,7 +24,7 @@ public class DistillationGameTests {
         var last=(FractionatingColumnBlockEntity)level.getBlockEntity(origin.offset(width-1,height-1,width-1));last.rebuild();
         return last.getControllerBE();
     }
-    private static IFluidHandler port(FractionatingColumnBlockEntity owner,int x,int y,int z,Direction side) {
+    static IFluidHandler port(FractionatingColumnBlockEntity owner,int x,int y,int z,Direction side) {
         return ((FractionatingColumnBlockEntity)owner.getLevel().getBlockEntity(owner.getBlockPos().offset(x,y,z))).port(side);
     }
     /** The inlet on the east face: layer 3 takes compressed, cooled air. */
@@ -35,7 +35,7 @@ public class DistillationGameTests {
     /** Fills compressed, cooled air as a pump from an 8 bar vessel would. */
     private static int fill(IFluidHandler feed,int amount,IFluidHandler.FluidAction action) {
         try {
-            return feed.fill(net.createplant.thermal.FluidThermal.at(FluidForm.COMPRESSED_AIR.stack(amount),300),action);
+            return feed.fill(net.createplant.thermal.FluidState.with(new FluidStack(CEFluids.AIR_GAS.get(),amount),100,130000),action);
         } finally { }
     }
     @GameTest(template="test_fractionation",timeoutTicks=100)
@@ -61,7 +61,7 @@ public class DistillationGameTests {
             for (int layer=0;layer<14;layer++) {
                 boolean in=layer==2,out=layer==0 || layer==9 || layer==13;
                 h.assertTrue((inlet(owner,layer)!=null)==in && (outlet(owner,layer)!=null)==out,"Layer "+(layer+1)+" has the expected ports");
-                h.assertTrue(port(owner,(w-1)/2,layer,w-1,Direction.SOUTH)==null && port(owner,0,layer,(w-1)/2,Direction.WEST)==null && port(owner,(w-1)/2,layer,(w-1)/2,Direction.UP)==null,"No other face exposes a port");
+                h.assertTrue(port(owner,(w-1)/2,layer,w-1,Direction.SOUTH)==null && (port(owner,0,layer,(w-1)/2,Direction.WEST)==null)!=(owner.airMode() && w<=2 && (layer==0 || layer==13)) && port(owner,(w-1)/2,layer,(w-1)/2,Direction.UP)==null,"No other face exposes a port (in air mode the west face of the outlet cell draws the liquid)");
             }
             run(owner,20);long scans=owner.structureScans();run(owner,200);h.assertTrue(owner.structureScans()==scans,"Waiting ticks reuse the structure cache");
         }
@@ -87,14 +87,13 @@ public class DistillationGameTests {
         var feed=inlet(owner,2);
         h.assertTrue(fill(feed,1000,SIMULATE)==1000 && owner.stock(DistillationProfile.AIR)==0,"Simulating the feed does not fill the hold-up");
         h.assertTrue(feed.fill(new FluidStack(CEFluids.NITROGEN_GAS.get(),1000),EXECUTE)==0,"The air inlet takes only air");
-        h.assertTrue(fill(feed,4000,EXECUTE)==4000,"Compressed air enters at layer 3");
+        h.assertTrue(fill(feed,4000,EXECUTE)==4000,"Cold dry air enters at layer 3");
         run(owner,4*DistillationProfile.CYCLE_TICKS+5);
         h.assertTrue(owner.stock(DistillationProfile.AIR)==0,"Four batches consume exactly 4000 mB of air");
-        // 4 x 210 mB of oxygen is held as gas; liquid oxygen leaves 1 mB for every gasPerLiquid mB, and the rest waits.
-        int per=DistillationProfile.gasPerLiquid(DistillationProfile.OXYGEN);
+        // Gas feed brings no liquid credit: oxygen leaves as cold vapour, never as liquid.
+        h.assertTrue(outlet(owner,0).drain(FluidForm.LIQUID_OXYGEN.stack(1000),EXECUTE).isEmpty(),"Gaseous feed gives no liquid oxygen");
         var oxygen=outlet(owner,0).drain(1000,EXECUTE);
-        h.assertTrue(FluidForm.LIQUID_OXYGEN.matches(oxygen) && oxygen.getAmount()==840/per && owner.stock(DistillationProfile.OXYGEN)==840%per,
-            "Layer 1 gives liquid oxygen with the mass of the oxygen in the air: "+oxygen+", "+owner.stock(DistillationProfile.OXYGEN)+" mB of gas left");
+        h.assertTrue(oxygen.is(CEFluids.OXYGEN_GAS.get()) && oxygen.getAmount()==840,"Layer 1 gives the oxygen in the air as cold vapour: "+oxygen);
         var argon=outlet(owner,9).drain(1000,EXECUTE);
         h.assertTrue(argon.is(CEFluids.ARGON_GAS.get()) && argon.getAmount()==40,"Layer 10 gives crude argon: "+argon);
         var nitrogen=outlet(owner,13).drain(10000,EXECUTE);
@@ -110,7 +109,7 @@ public class DistillationGameTests {
         h.assertTrue(owner.stock(DistillationProfile.AIR)==0 && outlet(owner,13).drain(1000,EXECUTE).getAmount()==780,"One fixed air batch is separated");h.succeed();
     }
     @GameTest(template="test_fractionation",timeoutTicks=200)
-    public static void aPumpFeedsCompressedAirFromATankIntoTheColdBox(GameTestHelper h) {
+    public static void aPumpFeedsColdDryAirFromATankIntoTheColumn(GameTestHelper h) {
         var owner=build(h.getLevel(),h.absolutePos(new BlockPos(5,2,5)),2,14);
         BlockPos pump=new BlockPos(7,4,5),tank=new BlockPos(8,4,5),motor=new BlockPos(8,4,6);
         h.setBlock(tank,CETransport.GAS_RECEIVER.get().defaultBlockState().setValue(PulsationTubeBlock.AXIS,Direction.Axis.X));
@@ -118,7 +117,7 @@ public class DistillationGameTests {
         h.setBlock(new BlockPos(7,4,6),com.simibubi.create.AllBlocks.COGWHEEL.getDefaultState().setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.AXIS,Direction.Axis.X));
         h.setBlock(motor,com.simibubi.create.AllBlocks.CREATIVE_MOTOR.getDefaultState().setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING,Direction.WEST));
         var stored=((com.simibubi.create.content.fluids.tank.FluidTankBlockEntity)h.getBlockEntity(tank)).getTankInventory();
-        stored.fill(net.createplant.thermal.FluidThermal.at(FluidForm.COMPRESSED_AIR.stack(80000),300),EXECUTE);
+        stored.fill(net.createplant.thermal.FluidState.with(new FluidStack(CEFluids.AIR_GAS.get(),80000),100,130000),EXECUTE);
         h.runAfterDelay(5,()->((com.simibubi.create.content.kinetics.motor.CreativeMotorBlockEntity)h.getBlockEntity(motor)).generatedSpeed.setValue(64));
         h.succeedWhen(()->{
             var nitrogen=outlet(owner,13);

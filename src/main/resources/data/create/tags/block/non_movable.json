@@ -17,6 +17,8 @@
     "create_refinery_n_reactors:jacketed_pipe",
     "create_refinery_n_reactors:jacketed_pipe_controller",
     "create_refinery_n_reactors:facility_constructor",
-    "create_refinery_n_reactors:electrolysis_electrode_head"
+    "create_refinery_n_reactors:electrolysis_electrode_head",
+    "create_refinery_n_reactors:molecular_sieve_adsorber",
+    "create_refinery_n_reactors:molecular_sieve_adsorber_part"
   ]
 }

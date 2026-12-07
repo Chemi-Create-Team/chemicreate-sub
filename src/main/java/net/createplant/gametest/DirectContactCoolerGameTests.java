@@ -1,0 +1,76 @@
+package net.createplant.gametest;
+
+import net.createplant.CreatePlant;
+import net.createplant.block.DirectContactCoolerBlock;
+import net.createplant.block.DirectContactCoolerBlock.Section;
+import net.createplant.registry.CEFluids;
+import net.createplant.registry.CEProcessBlocks;
+import net.createplant.thermal.AirImpurities;
+import net.createplant.thermal.FluidState;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.material.Fluids;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import static net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE;
+
+@GameTestHolder(CreatePlant.MOD_ID)
+@PrefixGameTestTemplate(false)
+public final class DirectContactCoolerGameTests {
+    private DirectContactCoolerGameTests() { }
+
+    private static void stack(GameTestHelper h, BlockPos base, int height) {
+        for (int i = 0; i < height; i++) h.setBlock(base.above(i), CEProcessBlocks.DIRECT_CONTACT_COOLER.get().defaultBlockState().setValue(DirectContactCoolerBlock.FACING, Direction.NORTH));
+    }
+
+    private static IFluidHandler port(GameTestHelper h, BlockPos pos, Direction side) {
+        return h.getLevel().getCapability(Capabilities.FluidHandler.BLOCK, h.absolutePos(pos), side);
+    }
+
+    @GameTest(template = "test_fractionation", timeoutTicks = 160)
+    public static void coolsAndSaturatesGas(GameTestHelper h) {
+        var base = new BlockPos(2, 2, 2);
+        stack(h, base, 4);
+        var gasIn = port(h, base.above(1), Direction.NORTH); var waterIn = port(h, base.above(3), Direction.NORTH);
+        h.assertTrue(gasIn != null && waterIn != null, "ports " + gasIn + " " + waterIn + " " + h.getBlockState(base.above(1)) + h.getBlockState(base.above(3)));
+        h.assertTrue(port(h, base.above(2), Direction.NORTH) == null, "middle has no port");
+        h.assertTrue(gasIn.fill(new FluidStack(Fluids.WATER, 100), EXECUTE) == 0, "gas inlet takes no water");
+        var air = AirImpurities.with(FluidState.with(new FluidStack(CEFluids.AIR_GAS.get(), 2000), 420, 6e5), AirImpurities.AMBIENT);
+        h.assertTrue(gasIn.fill(air, EXECUTE) > 0, "gas in");
+        h.assertTrue(waterIn.fill(FluidState.with(new FluidStack(Fluids.WATER, 2000), 293.15, 101325), EXECUTE) > 0, "water in");
+        h.runAfterDelay(60, () -> {
+            var gas = port(h, base.above(3), Direction.UP).drain(100, IFluidHandler.FluidAction.SIMULATE);
+            h.assertTrue(!gas.isEmpty() && gas.getFluid() == CEFluids.AIR_GAS.get(), "gas out: " + gas);
+            h.assertTrue(Math.abs(FluidState.kelvin(gas) - 296) <= 1.5, "gas out K " + FluidState.kelvin(gas));
+            h.assertTrue(Math.abs(FluidState.pascal(gas) - 6e5) <= 3e4, "gas out Pa " + FluidState.pascal(gas));
+            double expected = AirImpurities.saturationWaterPpm(296.15, 6e5);
+            h.assertTrue(Math.abs(AirImpurities.of(gas).waterPpm() - expected) <= expected * .05, "ppm " + AirImpurities.of(gas).waterPpm() + " vs " + expected);
+            var water = port(h, base, Direction.NORTH).drain(100, IFluidHandler.FluidAction.SIMULATE);
+            h.assertTrue(water.getFluid() == Fluids.WATER && FluidState.kelvin(water) > 293.15 && FluidState.kelvin(water) < 415, "water out " + water + " K " + FluidState.kelvin(water));
+            h.assertTrue(port(h, base, Direction.EAST) == null && port(h, base.above(3), Direction.SOUTH) == null, "other faces closed");
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = "test_fractionation")
+    public static void sectionsFollowTheStack(GameTestHelper h) {
+        var base = new BlockPos(2, 2, 2);
+        stack(h, base, 5);
+        expect(h, base, Section.BOTTOM, Section.INLET, Section.MIDDLE, Section.MIDDLE, Section.TOP);
+        h.setBlock(base.above(4), Blocks.AIR);
+        expect(h, base, Section.BOTTOM, Section.INLET, Section.MIDDLE, Section.TOP);
+        h.setBlock(base.above(1), Blocks.AIR);
+        expect(h, base.above(2), Section.BOTTOM, Section.TOP);
+        h.succeed();
+    }
+
+    private static void expect(GameTestHelper h, BlockPos base, Section... sections) {
+        for (int i = 0; i < sections.length; i++) h.assertTrue(h.getBlockState(base.above(i)).getValue(DirectContactCoolerBlock.SECTION) == sections[i], "section " + i + " is " + h.getBlockState(base.above(i)).getValue(DirectContactCoolerBlock.SECTION));
+    }
+}

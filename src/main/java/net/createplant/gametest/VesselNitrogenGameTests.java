@@ -37,19 +37,22 @@ public class VesselNitrogenGameTests {
     public static void finiteColumnStockFeedsLiquidNitrogenThroughANativeSmartPipe(GameTestHelper h) {
         BlockPos base = new BlockPos(8, 2, 8);
         var owner = DistillationGameTests.build(h.getLevel(), h.absolutePos(base), 2, 14);
-        try {
-            h.assertTrue(DistillationGameTests.inlet(owner, 2).fill(FluidThermal.at(FluidForm.COMPRESSED_AIR.stack(10000), 300), EXECUTE) == 10000,
-                "Ten real compressed-air batches enter the fourteen-layer air separator");
-        } finally { }
-        DistillationGameTests.run(owner, 10 * DistillationProfile.CYCLE_TICKS + 5);
+        // Only liquid feed brings liquid credit: 14 mB of dry liquid air plus 5000 mB of cold dry gaseous air, so the nitrogen leaves as both phases.
+        int airRatio = PhaseChange.ofLiquid(FluidForm.LIQUID_AIR.stack(1)).ratio(), liquidFed = 14 * airRatio, fed = liquidFed + 5000, batches = fed / 1000;
+        h.assertTrue(DistillationGameTests.inlet(owner, 2).fill(FluidForm.LIQUID_AIR.stack(14), EXECUTE) == 14
+            && DistillationGameTests.inlet(owner, 2).fill(net.createplant.thermal.FluidState.with(new FluidStack(CEFluids.AIR_GAS.get(), 5000), 100, 130000), EXECUTE) == 5000,
+            "Liquid and cold gaseous air enter the fourteen-layer air separator");
+        DistillationGameTests.run(owner, (batches + 1) * DistillationProfile.CYCLE_TICKS + 5);
         int initial = owner.stock(DistillationProfile.NITROGEN);
         int ratio = PhaseChange.ratio(new FluidStack(CEFluids.NITROGEN_GAS.get(), 1));
-        int afterTake = initial - 100 - 3 * ratio, wholeLiquid = afterTake / ratio, leftover = afterTake - wholeLiquid * ratio;
+        // Nitrogen held against the liquid credit is liquid and the gas nozzle leaves it; drawing liquid spends the credit.
+        int reserve = Math.min(initial, liquidFed), afterTake = initial - 100 - 3 * ratio, creditAfter = reserve - 3 * ratio, wholeLiquid = creditAfter / ratio,
+            leftover = afterTake - wholeLiquid * ratio, fraction = creditAfter - wholeLiquid * ratio;
         var outlet = DistillationGameTests.outlet(owner, 13);
-        h.assertTrue(initial == 7800 && owner.stock(DistillationProfile.AIR) == 0 && outlet.getTanks() == 2
-            && outlet.getFluidInTank(0).is(CEFluids.NITROGEN_GAS.get()) && outlet.getFluidInTank(0).getAmount() == initial
-            && FluidForm.LIQUID_NITROGEN.matches(outlet.getFluidInTank(1)) && outlet.getFluidInTank(1).getAmount() == initial / ratio,
-            "The nitrogen outlet advertises gas and floor(stock / ratio) liquid without duplicating its stored material");
+        h.assertTrue(Math.abs(initial - 0.78 * fed) <= 2 && owner.stock(DistillationProfile.AIR) == 0 && outlet.getTanks() == 2
+            && outlet.getFluidInTank(0).is(CEFluids.NITROGEN_GAS.get()) && outlet.getFluidInTank(0).getAmount() == initial - reserve
+            && FluidForm.LIQUID_NITROGEN.matches(outlet.getFluidInTank(1)) && outlet.getFluidInTank(1).getAmount() == reserve / ratio,
+            "The nitrogen outlet advertises gas and liquid without duplicating its stored material: initial="+initial+" batches="+batches+" air="+owner.stock(DistillationProfile.AIR)+" fed="+fed+" tanks="+outlet.getTanks()+" liquid="+outlet.getFluidInTank(1)+" gas="+outlet.getFluidInTank(0));
         var liquidRequest = FluidForm.LIQUID_NITROGEN.stack(3);
         var preview = outlet.drain(liquidRequest, SIMULATE);
         h.assertTrue(preview.getAmount() == 3 && FluidForm.LIQUID_NITROGEN.matches(preview)
@@ -97,11 +100,11 @@ public class VesselNitrogenGameTests {
             var live = DistillationGameTests.outlet(owner, 13);
             int remaining = owner.stock(DistillationProfile.NITROGEN);
             h.assertTrue(FluidForm.LIQUID_NITROGEN.matches(received) && received.getAmount() == wholeLiquid && remaining == leftover
-                && live.getFluidInTank(1).isEmpty() && live.getFluidInTank(0).getAmount() == leftover,
-                "An outlet-mounted smart pipe and real Create pump extract only whole liquid mB and retain the gas remainder: stock=" + remaining
+                && live.getFluidInTank(1).isEmpty() && live.getFluidInTank(0).getAmount() == leftover - fraction,
+                "An outlet-mounted smart pipe and real Create pump extract only whole liquid mB; the gas nozzle shows the stock less the unspent liquid fraction: stock=" + remaining
                     + ", destination=" + received + ", filter=" + selection.getFilter());
             double initialMass = FluidMaterials.mass(new FluidStack(CEFluids.NITROGEN_GAS.get(), initial));
-            double finalMass = FluidMaterials.mass(gas) + FluidMaterials.mass(liquid) + FluidMaterials.mass(received)
+            double finalMass = FluidMaterials.mass(new FluidStack(CEFluids.NITROGEN_GAS.get(), gas.getAmount())) + FluidMaterials.mass(liquid) + FluidMaterials.mass(received)
                 + FluidMaterials.mass(new FluidStack(CEFluids.NITROGEN_GAS.get(), remaining));
             h.assertTrue(remaining + gas.getAmount() + (liquid.getAmount() + received.getAmount()) * ratio == initial
                 && Math.abs(finalMass - initialMass) < initialMass * 1e-3 && sampleContainer.getFluidInTank(0).getAmount() == 1000,

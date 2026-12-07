@@ -13,6 +13,7 @@ import net.createplant.thermal.FluidMaterials;
 import net.createplant.thermal.FluidState;
 import net.createplant.thermal.FluidThermal;
 import net.createplant.thermal.PhaseChange;
+import net.createplant.thermal.Throttle;
 import net.createplant.thermal.ThermalFluidTank;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -228,17 +229,23 @@ public class CentrifugalTurbomachineBlockEntity extends SmartBlockEntity impleme
         int feed = Math.min(feedTank.getFluidAmount(), pressureCredit);
         if (!compress) {
             kelvin = cooled(kelvin, cp, eta * drop, demand, feed * massPerMb);
-            change = PhaseChange.transfer(gas, kelvin, FluidState.pascal(step.prototype()));
+            change = Throttle.transfer(gas, kelvin, FluidState.pascal(step.prototype()));
         }
         int available = change.batches(feed);
         if (available == 0) { idle("feed", drive); return; }
-        int batches = change.fitting(available, product, kelvin, Double.NaN);
+        if (!compress) kelvin = Throttle.kelvin(change);
+        double quality = compress ? Double.NaN : Throttle.quality(change.prototype());
+        int batches = change.fitting(available, product, kelvin, quality);
         int n = batches * change.consumed();
         if (n <= 0) { idle("output", drive); return; }
         double massFlow = n * massPerMb;
         if (compress) work = massFlow * specific;
         else {
-            if (n < feed) kelvin = cooled(FluidState.kelvin(gas), cp, eta * drop, demand, massFlow);
+            if (n < feed) {
+                change = Throttle.transfer(gas, cooled(FluidState.kelvin(gas), cp, eta * drop, demand, massFlow), FluidState.pascal(step.prototype()));
+                kelvin = Throttle.kelvin(change);
+                quality = Throttle.quality(change.prototype());
+            }
             this.available = massFlow * eta * drop;
             work = Math.min(this.available, demand);
         }
@@ -250,7 +257,7 @@ public class CentrifugalTurbomachineBlockEntity extends SmartBlockEntity impleme
         efficiency = eta;
         pressureCredit -= n;
         feedTank.drain(n, IFluidHandler.FluidAction.EXECUTE);
-        ProductionMonitor.produced(this, product.fillAt(change.output(batches), kelvin, IFluidHandler.FluidAction.EXECUTE), 0, 0);
+        ProductionMonitor.produced(this, product.fillAt(change.output(batches), kelvin, quality, IFluidHandler.FluidAction.EXECUTE), 0, 0);
         ProductionMonitor.limitedBy(this, n < feed ? "output" : feed < capacity ? "feed" : capacity < maximum ? "speed" : "rated");
         flow = n;
         status = compress ? "running" : "expanding";

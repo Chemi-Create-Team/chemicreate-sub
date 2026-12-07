@@ -14,7 +14,7 @@ public final class PhaseChange {
         public int ratio(){return (int)Math.round(FluidThermal.nominalProperties(liquid).kilogramsPerLitre()/FluidThermal.nominalProperties(vapour.get()).kilogramsPerLitre());}
     }
     private static final List<Pair> PAIRS = List.of(new Pair(CEFluids.AMMONIA_GAS, FluidForm.LIQUID_AMMONIA),
-        new Pair(CEFluids.OXYGEN_GAS, FluidForm.LIQUID_OXYGEN), new Pair(CEFluids.NITROGEN_GAS, FluidForm.LIQUID_NITROGEN), new Pair(CEChlorAlkali.CHLORINE, FluidForm.LIQUID_CHLORINE),
+        new Pair(CEFluids.OXYGEN_GAS, FluidForm.LIQUID_OXYGEN), new Pair(CEFluids.NITROGEN_GAS, FluidForm.LIQUID_NITROGEN), new Pair(CEFluids.AIR_GAS, FluidForm.LIQUID_AIR), new Pair(CEChlorAlkali.CHLORINE, FluidForm.LIQUID_CHLORINE),
         new Pair(CESharedChemicals.SULFUR_DIOXIDE, FluidForm.LIQUID_SULFUR_DIOXIDE), new Pair(CEChlorAlkali.VINYL_CHLORIDE, FluidForm.LIQUID_VINYL_CHLORIDE),
         new Pair(CEPetroFluids.PROPYLENE, FluidForm.LIQUID_PROPYLENE),
         new Pair(CEIsotopeGases.HELIUM_GAS, FluidForm.LIQUID_HELIUM));

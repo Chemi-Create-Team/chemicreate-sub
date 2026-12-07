@@ -30,6 +30,9 @@ public class FractionatingColumnBlockEntity extends SmartBlockEntity implements 
     private float progress;
     private double exactFlow;
     private int scale;
+    /** Gas-equivalent mB of the air fed as liquid; only this much of the products may leave as LN2/LOX. */
+    /** Liquid fed, in gas-equivalent mB; fractional so the few percent of liquid in small two-phase parcels add up. */
+    private double credit;
     private String localRecipe="air",activeRecipe="air";
     private int compatibleCapacity;
     private List<FractionatingColumnBlockEntity> members=List.of();
@@ -208,7 +211,7 @@ public class FractionatingColumnBlockEntity extends SmartBlockEntity implements 
     }
     private void adoptRecipe(String recipe) {
         if(activeRecipe.equals(recipe))return;
-        activeRecipe=recipe;progress=0;scale=0;inventoryDirty=true;epoch++;syncNeeded=true;setChanged();
+        activeRecipe=recipe;credit=0;progress=0;scale=0;inventoryDirty=true;epoch++;syncNeeded=true;setChanged();
         refreshPorts();
     }
     private void refreshPorts() {
@@ -296,6 +299,11 @@ public class FractionatingColumnBlockEntity extends SmartBlockEntity implements 
         if (side==Direction.EAST && x==owner.width-1 && z==(owner.width-1)/2) {
             if(y==DistillationProfile.feedLayer(owner.height))return new Port(owner,0,true,false);
         }
+        // The west face of the outlet cell draws the liquid (LN2 from the top condenser, LOX from the sump), so gas and liquid leave by separate nozzles.
+        if (side==Direction.WEST && z==0 && x==0 && owner.airMode() && owner.height==DistillationProfile.HEIGHT) {
+            int outlet=DistillationProfile.outlet(y),slot=outlet>0 ? DistillationProfile.outletSlot(outlet) : 0;
+            if (slot==DistillationProfile.NITROGEN || slot==DistillationProfile.OXYGEN) return new Port(owner,slot,false,true,true);
+        }
         if (side==Direction.NORTH && z==0 && x==(owner.width-1)/2) {
             if(owner.airMode()){int outlet=owner.height==DistillationProfile.HEIGHT ? DistillationProfile.outlet(y) : 0;if(outlet>0)return new Port(owner,DistillationProfile.outletSlot(outlet),false,true);}
             else {var recipe=DistillationProfile.fraction(owner.activeRecipe);int slot=recipe==null ? 0 : DistillationProfile.fractionSlot(y,owner.height,recipe.outputs().size());if(slot>0)return new Port(owner,slot,false,true);}
@@ -337,7 +345,7 @@ public class FractionatingColumnBlockEntity extends SmartBlockEntity implements 
     @Override protected void write(CompoundTag tag,HolderLookup.Provider lookup,boolean packet) {
         super.write(tag,lookup,packet);if (controller!=null) tag.putLong("Controller",controller.asLong());
         tag.putInt("Width",width);tag.putInt("Height",height);tag.putFloat("Progress",progress);tag.putInt("Scale",scale);
-        tag.putIntArray("Held",held);
+        tag.putIntArray("Held",held);tag.putDouble("Credit",credit);
         tag.putString("LocalRecipe",localRecipe);tag.putString("ActiveRecipe",activeRecipe);
         if (packet) { refreshStocks();tag.putIntArray("Stocks",stocks);tag.putInt("Capacity",capacity());tag.putString("Status",status);tag.putBoolean("Valid",valid);tag.putBoolean("Running",running); }
     }
@@ -345,63 +353,100 @@ public class FractionatingColumnBlockEntity extends SmartBlockEntity implements 
         super.read(tag,lookup,packet);controller=tag.contains("Controller") ? BlockPos.of(tag.getLong("Controller")) : null;
         width=Math.clamp(tag.getInt("Width"),1,3);height=Math.clamp(tag.getInt("Height"),1,DistillationProfile.HEIGHT);
         float savedProgress=tag.getFloat("Progress");progress=Float.isFinite(savedProgress) ? Math.clamp(savedProgress,0,DistillationProfile.CYCLE_TICKS) : 0;scale=Math.clamp(tag.getInt("Scale"),0,9);
-        int[] saved=tag.getIntArray("Held");
+        int[] saved=tag.getIntArray("Held");credit=Math.max(0,tag.getDouble("Credit"));
         localRecipe=tag.contains("LocalRecipe") ? tag.getString("LocalRecipe") : "air";activeRecipe=tag.contains("ActiveRecipe") ? tag.getString("ActiveRecipe") : "air";
         for (int i=0;i<SLOTS;i++) held[i]=i<saved.length ? Math.clamp(saved[i],0,DistillationProfile.BUFFER_PER_BLOCK) : 0;
         if (packet) { int[] values=tag.getIntArray("Stocks");if (values.length==SLOTS) System.arraycopy(values,0,stocks,0,SLOTS);compatibleCapacity=tag.contains("Capacity") ? tag.getInt("Capacity") : width*width*height*DistillationProfile.BUFFER_PER_BLOCK;status=tag.getString("Status");valid=tag.getBoolean("Valid");running=tag.getBoolean("Running");inventoryDirty=false; }
         else { valid=false;geometryDirty=true;inventoryDirty=true;connectivityPending=true; }
     }
     /**
-     * Air pumped in compressed and cooled is liquefied in the column's own cold box, as in a real air separation unit; 1000 mB of it
-     * is one batch. The pressure is that of the vessel it is pumped from.
+     * The column only separates: its air feed is dry (no water or CO2 to freeze) and already cold, either a gas at or below 120 K,
+     * liquid air, or a two-phase stream, as left by the main heat exchanger and the expansion valve. 1000 gas mB of it is one batch.
      */
-    public static boolean compressedAir(FluidStack stack) { return FluidForm.COMPRESSED_AIR.matches(stack); }
-    public static final double COLD_BOX_KELVIN=313.15, COLD_BOX_PA=6e5;
-    private class Port implements IFluidHandler {
+    public static boolean airFeed(FluidStack stack) {
+        if(stack.isEmpty() || !stack.is(CEFluids.AIR_GAS.get()) || !net.createplant.thermal.AirImpurities.dry(stack))return false;
+        return net.createplant.thermal.TwoPhase.is(stack) || FluidForm.LIQUID_AIR.matches(stack) || net.createplant.thermal.FluidState.kelvin(stack)<=120;
+    }
+    private static int airRatio() { return net.createplant.thermal.PhaseChange.ofLiquid(FluidForm.LIQUID_AIR.stack(1)).ratio(); }
+    private static int nitrogenRatio() { return net.createplant.thermal.PhaseChange.ofLiquid(FluidForm.LIQUID_NITROGEN.stack(1)).ratio(); }
+    /** Cold gaseous product leaving the column top: nitrogen 80 K (just above its 79.2 K boiling point there), argon 87 K, oxygen 90 K, at the column's ~130 kPa. */
+    public static FluidStack cold(int slot,int amount) {
+        return net.createplant.thermal.FluidState.with(new FluidStack(DistillationProfile.fluid(slot),amount),slot==DistillationProfile.NITROGEN ? 80 : slot==DistillationProfile.ARGON ? 87 : 90,130000);
+    }
+    /** Liquid credit, never more than the gas-equivalent still in the column. */
+    private double credit() { return Math.min(credit,stock(DistillationProfile.AIR)+stock(DistillationProfile.OXYGEN)+stock(DistillationProfile.NITROGEN)); }
+    /** The liquid credit can leave as either LOX or LN2, whichever nozzle draws it first; the gas nozzles never take the part held as liquid. */
+    /** Gas-equivalent of a product held back as liquid: gas draws leave it, so small liquid fractions build up to whole mB. */
+    private int liquidReserve(int index) { return airMode() && (index==DistillationProfile.OXYGEN || index==DistillationProfile.NITROGEN) ? (int)Math.min(stock(index),credit()) : 0; }
+    private int oxygenLiquidGas() { int per=DistillationProfile.gasPerLiquid(DistillationProfile.OXYGEN);return (int)Math.min(stock(DistillationProfile.OXYGEN),credit())/per*per; }
+    private int nitrogenLiquid() { return (int)Math.min(stock(DistillationProfile.NITROGEN),credit())/nitrogenRatio(); }
+        private class Port implements IFluidHandler {
         private final FractionatingColumnBlockEntity owner;
         private final int slot,generation;
-        private final boolean input,output;
-        Port(FractionatingColumnBlockEntity owner,int slot,boolean input,boolean output) { this.owner=owner;this.slot=slot;this.input=input;this.output=output;generation=owner.epoch; }
+        private final boolean input,output,liquidOnly;
+        Port(FractionatingColumnBlockEntity owner,int slot,boolean input,boolean output) { this(owner,slot,input,output,false); }
+        /** liquidOnly: an air-mode product port showing only its liquid tank (tank 1 of the two-tank port) as its single tank. */
+        Port(FractionatingColumnBlockEntity owner,int slot,boolean input,boolean output,boolean liquidOnly) { this.owner=owner;this.slot=slot;this.input=input;this.output=output;this.liquidOnly=liquidOnly;generation=owner.epoch; }
+        private FluidStack liquidRequest(int amount) { return (slot==DistillationProfile.NITROGEN ? FluidForm.LIQUID_NITROGEN : FluidForm.LIQUID_OXYGEN).stack(amount); }
         private boolean live() { return !isRemoved() && getControllerBE()==owner && generation==owner.epoch && owner.ready(); }
-        @Override public int getTanks() { return slot<0 ? SLOTS : output && owner.airMode() && slot==DistillationProfile.NITROGEN ? 2 : 1; }
-        @Override public int getTankCapacity(int tank) { return tank<0 || tank>=getTanks() ? 0 : owner.airMode() && slot==DistillationProfile.NITROGEN && tank==1 ? owner.capacity()/nitrogenRatio() : owner.capacity(); }
+        @Override public int getTanks() { return liquidOnly ? 1 : slot<0 ? SLOTS : output && owner.airMode() && (slot==DistillationProfile.NITROGEN || slot==DistillationProfile.OXYGEN) ? 2 : 1; }
+        @Override public int getTankCapacity(int tank) { if (liquidOnly) tank=tank==0 ? 1 : -1;return tank<0 || tank>=getTanks() ? 0 : owner.airMode() && tank==1 && slot==DistillationProfile.NITROGEN ? owner.capacity()/nitrogenRatio() : owner.airMode() && tank==1 && slot==DistillationProfile.OXYGEN ? owner.capacity()/DistillationProfile.gasPerLiquid(slot) : owner.capacity(); }
         @Override public FluidStack getFluidInTank(int tank) {
             if (isRemoved() || generation!=owner.epoch || tank<0 || tank>=getTanks()) return FluidStack.EMPTY;
+            if (liquidOnly) tank=1;
             if (owner.airMode() && slot==DistillationProfile.NITROGEN && tank==1) {
-                int amount=owner.stock(slot)/nitrogenRatio();return amount==0 ? FluidStack.EMPTY : net.createplant.thermal.FluidThermal.at(FluidForm.LIQUID_NITROGEN.stack(amount),77.36);
+                int amount=owner.nitrogenLiquid();return amount==0 ? FluidStack.EMPTY : net.createplant.thermal.FluidThermal.at(FluidForm.LIQUID_NITROGEN.stack(amount),77.36);
+            }
+            if (owner.airMode() && slot==DistillationProfile.OXYGEN && tank==1) {
+                int amount=owner.oxygenLiquidGas()/DistillationProfile.gasPerLiquid(slot);return amount==0 ? FluidStack.EMPTY : net.createplant.thermal.FluidThermal.at(FluidForm.LIQUID_OXYGEN.stack(amount),90.2);
             }
             int index=slot<0 ? tank : slot,amount=owner.stock(index);
-            // Oxygen is held as gas but leaves as liquid: only whole liquid mB show, the rest waits in the column.
-            if (owner.airMode() && index==DistillationProfile.OXYGEN) amount/=DistillationProfile.gasPerLiquid(index);
+            // A product held against the liquid credit is liquid; the rest is cold vapour.
+            amount-=owner.liquidReserve(index);
             var template=template(owner.activeRecipe,index);
-            return amount==0 || template.isEmpty() ? FluidStack.EMPTY : owner.airMode() && index==DistillationProfile.OXYGEN ? DistillationProfile.liquid(index).stack(amount) : template.copyWithAmount(amount);
+            return amount==0 || template.isEmpty() ? FluidStack.EMPTY : owner.airMode() && index>DistillationProfile.AIR ? cold(index,amount) : template.copyWithAmount(amount);
         }
-        private String recipeFor(FluidStack stack) { var fraction=DistillationProfile.fraction(stack);return compressedAir(stack) ? "air" : fraction==null ? "" : fraction.id(); }
+        private String recipeFor(FluidStack stack) { var fraction=DistillationProfile.fraction(stack);return airFeed(stack) ? "air" : fraction==null ? "" : fraction.id(); }
         @Override public boolean isFluidValid(int tank,FluidStack stack) {
             if(!input || tank!=0 || !live() || slot!=0 || stack.isEmpty() || !net.createplant.thermal.FluidThermal.valid(stack))return false;
             String recipe=recipeFor(stack);return !recipe.isEmpty() && owner.height>=DistillationProfile.requiredHeight(recipe) && (recipe.equals(owner.activeRecipe) || owner.totalStored()==0);
         }
         @Override public int fill(FluidStack stack,FluidAction action) {
             if (!isFluidValid(0,stack)) return 0;
-            int n=Math.min(stack.getAmount(),Math.max(0,owner.capacity()-owner.stock(slot)));
-            if (n>0 && action.execute() && !level.isClientSide()) {owner.adoptRecipe(recipeFor(stack));owner.move(slot,n);}return n;
+            boolean split=net.createplant.thermal.TwoPhase.is(stack),liquid=!split && FluidForm.LIQUID_AIR.matches(stack);
+            int per=liquid ? airRatio() : 1,n=Math.min(stack.getAmount(),Math.max(0,owner.capacity()-owner.stock(slot))/per);
+            if (n>0 && action.execute() && !level.isClientSide()) {
+                owner.adoptRecipe(recipeFor(stack));double base=owner.credit();
+                owner.credit=base+(n*per*(split ? 1-net.createplant.thermal.TwoPhase.share(stack) : liquid ? 1 : 0));owner.move(slot,n*per);
+            }return n;
         }
-        private boolean leaves(FluidStack request) { return owner.airMode() && slot==DistillationProfile.OXYGEN ? DistillationProfile.liquid(slot).matches(request) : request.is(template(owner.activeRecipe,slot).getFluid()); }
+        private boolean leaves(FluidStack request) {
+            if (!owner.airMode()) return request.is(template(owner.activeRecipe,slot).getFluid());
+            return request.is(DistillationProfile.fluid(slot)) && !FluidForm.LIQUID_OXYGEN.matches(request) && !FluidForm.LIQUID_NITROGEN.matches(request);
+        }
         @Override public FluidStack drain(FluidStack request,FluidAction action) {
-            if (output && owner.airMode() && slot==DistillationProfile.NITROGEN && FluidForm.LIQUID_NITROGEN.matches(request)) {
-                if (!live() || request.isEmpty()) return FluidStack.EMPTY;
-                int amount=Math.min(request.getAmount(),owner.stock(slot)/nitrogenRatio());if (amount==0) return FluidStack.EMPTY;
-                if (action.execute() && !level.isClientSide()) owner.move(slot,-amount*nitrogenRatio());
-                return net.createplant.thermal.FluidThermal.at(FluidForm.LIQUID_NITROGEN.stack(amount),77.36);
+            if (!output || !live() || request.isEmpty()) return FluidStack.EMPTY;
+            if (liquidOnly && !(slot==DistillationProfile.NITROGEN ? FluidForm.LIQUID_NITROGEN : FluidForm.LIQUID_OXYGEN).matches(request)) return FluidStack.EMPTY;
+            if (owner.airMode() && slot==DistillationProfile.NITROGEN && FluidForm.LIQUID_NITROGEN.matches(request))
+                return liquid(request.getAmount(),owner.nitrogenLiquid(),nitrogenRatio(),FluidForm.LIQUID_NITROGEN,77.36,action);
+            if (owner.airMode() && slot==DistillationProfile.OXYGEN && FluidForm.LIQUID_OXYGEN.matches(request)) {
+                int per=DistillationProfile.gasPerLiquid(slot);return liquid(request.getAmount(),owner.oxygenLiquidGas()/per,per,FluidForm.LIQUID_OXYGEN,90.2,action);
             }
-            return output && leaves(request) ? drain(request.getAmount(),action) : FluidStack.EMPTY;
+            return leaves(request) ? drain(request.getAmount(),action) : FluidStack.EMPTY;
         }
-        private int nitrogenRatio() { return net.createplant.thermal.PhaseChange.ofLiquid(FluidForm.LIQUID_NITROGEN.stack(1)).ratio(); }
+        /** Liquid leaves by debiting the stock and the liquid credit by the same gas-equivalent. */
+        private FluidStack liquid(int amount,int available,int per,FluidForm form,double kelvin,FluidAction action) {
+            int n=Math.min(amount,available);if (n<=0) return FluidStack.EMPTY;
+            if (action.execute() && !level.isClientSide()) {owner.credit=Math.max(0,owner.credit()-n*per);owner.move(slot,-n*per);}
+            return net.createplant.thermal.FluidThermal.at(form.stack(n),kelvin);
+        }
         @Override public FluidStack drain(int amount,FluidAction action) {
             if (!output || !live() || amount<=0) return FluidStack.EMPTY;
-            int per=owner.airMode() && slot==DistillationProfile.OXYGEN ? DistillationProfile.gasPerLiquid(slot) : 1;
-            int n=Math.min(amount,owner.stock(slot)/per);if (n==0) return FluidStack.EMPTY;
-            if (action.execute() && !level.isClientSide()) owner.move(slot,-n*per);return owner.airMode() && slot==DistillationProfile.OXYGEN ? DistillationProfile.liquid(slot).stack(n) : new FluidStack(template(owner.activeRecipe,slot).getFluid(),n);
+            if (liquidOnly) return drain(liquidRequest(amount),action);
+            int have=owner.stock(slot)-owner.liquidReserve(slot);
+            int n=Math.min(amount,have);if (n<=0) return FluidStack.EMPTY;
+            if (action.execute() && !level.isClientSide()) owner.move(slot,-n);
+            return owner.airMode() ? cold(slot,n) : new FluidStack(template(owner.activeRecipe,slot).getFluid(),n);
         }
     }
     /** The column's slots through its all-slot port: the sided ports only show one fraction each, and each reports the whole column as its capacity. */

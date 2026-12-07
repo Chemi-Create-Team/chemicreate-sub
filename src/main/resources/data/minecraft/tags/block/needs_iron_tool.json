@@ -36,6 +36,8 @@
     "create_refinery_n_reactors:spodumene_ore",
     "create_refinery_n_reactors:galena_ore",
     "create_refinery_n_reactors:deepslate_spodumene_ore",
-    "create_refinery_n_reactors:deepslate_galena_ore"
+    "create_refinery_n_reactors:deepslate_galena_ore",
+    "create_refinery_n_reactors:molecular_sieve_adsorber",
+    "create_refinery_n_reactors:molecular_sieve_adsorber_part"
   ]
 }

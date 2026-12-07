@@ -7,7 +7,10 @@ import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
 import net.createplant.block.PressureValveBlock;
 import net.createplant.registry.CEPressure;
 import net.createplant.thermal.Compression;
+import net.createplant.thermal.FluidState;
 import net.createplant.thermal.FluidThermal;
+import net.createplant.thermal.PhaseChange;
+import net.createplant.thermal.Throttle;
 import net.createplant.transport.FluidHazards;
 import net.createplant.transport.PipeMaterial;
 import net.minecraft.core.*;
@@ -65,9 +68,15 @@ public class PressureValveBlockEntity extends SmartBlockEntity implements IHaveG
     @Override public void tick() {
         super.tick();
         if (level == null || level.isClientSide || waiting || input.isEmpty()) return;
-        var change=Compression.change(input.getFluid(),false);
-        if(change==null)change=net.createplant.thermal.PhaseChange.transfer(input.getFluid(),
-            net.createplant.thermal.FluidState.kelvin(input.getFluid()),net.createplant.thermal.FluidState.pascal(input.getFluid()));
+        var fluid=input.getFluid();
+        var change=Compression.change(fluid,false);
+        if(change==null)change=PhaseChange.transfer(fluid,FluidState.kelvin(fluid),FluidState.pascal(fluid));
+        else if(FluidState.gas(fluid)) {
+            // A real gas cools as it is throttled; below its boiling point part of the stream condenses.
+            double p2=FluidState.pascal(change.prototype());
+            var out=Throttle.flash(change.prototype(),Throttle.outletKelvin(fluid,FluidState.kelvin(fluid),FluidState.pascal(fluid),p2),p2,1);
+            change=new PhaseChange.Transfer(out,change.consumed(),change.produced());
+        }
         int batches=change.fitting(change.batches(input.getFluidAmount()),output);
         if(batches<=0){waiting=true;return;}
         input.drain(batches*change.consumed(),EXECUTE);

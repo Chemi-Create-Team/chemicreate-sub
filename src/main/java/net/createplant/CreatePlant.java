@@ -79,6 +79,7 @@ public class CreatePlant {
         net.createplant.registry.CEPressureInfrastructure.register(modEventBus);
         net.createplant.registry.CEForcedDraftCooler.register(modEventBus);
         net.createplant.registry.CETurbomachine.register(modEventBus);
+        net.createplant.registry.CEAirSeparation.register(modEventBus);
         net.createplant.registry.CECarbonization.register(modEventBus);
         net.createplant.registry.CEVault.register(modEventBus);
         net.createplant.registry.CEAssembly.register(modEventBus);
@@ -88,6 +89,7 @@ public class CreatePlant {
         CERecipeTypes.register(modEventBus);
         net.createplant.recipe.StateFluidIngredient.register(modEventBus);
         modEventBus.addListener(net.createplant.block.entity.TankCasingBlockEntity::registerCapabilities);
+        modEventBus.addListener(net.createplant.block.entity.DirectContactCoolerBlockEntity::registerCapabilities);
         modEventBus.addListener(net.createplant.block.entity.PlantFluidTankBlockEntity::registerCapabilities);
         modEventBus.addListener(net.createplant.block.entity.SmartControlPipeBlockEntity::registerCapabilities);
         modEventBus.addListener(net.createplant.thermal.VesselNode::registerCapabilities);

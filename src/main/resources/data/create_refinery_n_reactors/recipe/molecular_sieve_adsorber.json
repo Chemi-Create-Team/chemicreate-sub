@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "TCT",
+    "PVP",
+    "PEP"
+  ],
+  "key": {
+    "T": { "item": "create:fluid_tank" },
+    "C": { "item": "create:brass_casing" },
+    "V": { "item": "create:fluid_valve" },
+    "P": { "tag": "c:plates/stainless_steel" },
+    "E": { "item": "create:electron_tube" }
+  },
+  "result": {
+    "id": "create_refinery_n_reactors:molecular_sieve_adsorber",
+    "count": 1
+  }
+}

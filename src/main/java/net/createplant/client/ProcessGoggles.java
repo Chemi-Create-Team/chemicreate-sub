@@ -57,7 +57,7 @@ public final class ProcessGoggles {
 
     private static final Set<String> BLOCKED = Set.of("heat", "preheat", "heat_required", "pressure", "catalyst", "mixed", "hatch", "structure",
         "no_feed", "temperature_delta", "feed", "input", "output", "products_full", "gas_output", "power", "no_power", "speed", "no_speed", "overstressed", "rpm",
-        "blocked", "fouled", "redstone", "coolant", "no_coolant", "voltage", "incomplete", "unformed", "unloaded");
+        "blocked", "fouled", "frozen", "redstone", "coolant", "no_coolant", "voltage", "incomplete", "unformed", "unloaded");
     private static final Direction[] FACES = Direction.values();
 
     private ProcessGoggles() { }

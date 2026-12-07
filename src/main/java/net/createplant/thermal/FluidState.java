@@ -127,7 +127,7 @@ public final class FluidState {
     }
 
     public static Component phaseName(FluidStack stack) {
-        if(TwoPhase.is(stack))return Component.translatable(TEXT+"two_phase",stack.getOrDefault(CEThermal.VAPOUR.get(),0));
+        if(TwoPhase.is(stack))return Component.translatable(TEXT+"two_phase",Math.round(TwoPhase.share(stack)*100));
         return Component.translatable(TEXT+(gas(stack) ? "gas" : "liquid"));
     }
 

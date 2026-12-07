@@ -26,6 +26,9 @@ public final class ThermalEquipment {
     private final int[] rowInlet={-1,-1};
     private final int[] outletKelvin={0,0};
     private int coolantRow=-1;
+    /** Frost (water ice + dry ice, in amount_mB*ppm/1e6) plugging the passages; the flow shrinks to nothing at FROST_LIMIT. */
+    public static final double FROST_LIMIT=200;
+    private double frost;
     private int clock,lastCold,lastHot,creditA,creditB;
     public ThermalEquipment(ReactorMachineBlockEntity owner) {
         this.owner=owner;
@@ -33,6 +36,13 @@ public final class ThermalEquipment {
             @Override protected boolean mixesGases() { return true; }
         };
         for(int i=0;i<2;i++)condensate[i]=new ThermalFluidTank(8000,f->owner.thermalChanged());
+    }
+    public double frost(){return frost;}
+    public void setFrost(double value){frost=Math.max(0,value);}
+    public Component frostReading(){return Component.translatable("grade.create_refinery_n_reactors.exchange.frost",String.format("%.0f",Math.min(100,frost/FROST_LIMIT*100)));}
+    /** Frost point of CO2 (K) from Clausius-Clapeyron for sublimation, anchored at 194.7 K / 101325 Pa. */
+    public static double co2FrostKelvin(int co2Ppm,double pascal) {
+        return 1/(1/194.7-8.314/25200*Math.log(Math.max(1e-9,co2Ppm*1e-6*pascal)/101325));
     }
     public int coldFlow(){return lastCold;}
     public int hotFlow(){return lastHot;}
@@ -205,6 +215,9 @@ public final class ThermalEquipment {
     public void tick() {
         if(++clock%5!=0)return;
         lastCold=lastHot=0;
+        // Deriming: with no stream colder than 273 K the frost sublimates or melts away with the warm flow (1 per tick, this runs every 5th).
+        boolean freezing=(!tanks[0].isEmpty() && tanks[0].kelvin()<273.15) || (!tanks[2].isEmpty() && tanks[2].kelvin()<273.15);
+        if(!freezing && frost>0){frost=Math.max(0,frost-5);owner.thermalChanged();}
         FluidStack first=tanks[0].getFluid(), second=tanks[2].getFluid();
         if(first.isEmpty() || second.isEmpty()) {
             creditA=creditB=0;
@@ -218,7 +231,13 @@ public final class ThermalEquipment {
             return;
         }
         boolean shell=tubeAndShell();
-        int rateA=streamRate(first), rateB=streamRate(second);
+        double open=Math.max(0,1-frost/FROST_LIMIT);
+        if(open<=0) {
+            creditA=creditB=0;
+            owner.thermalStatus("frozen",false);
+            return;
+        }
+        int rateA=(int)(streamRate(first)*open), rateB=(int)(streamRate(second)*open);
         int allowA=allowance(creditA,rateA,first), allowB=allowance(creditB,rateB,second);
         int amountA=Math.min(allowA,first.getAmount()), amountB=Math.min(allowB,second.getAmount());
         double qualityA=tanks[0].heat().quality(first), qualityB=tanks[2].heat().quality(second);
@@ -257,6 +276,17 @@ public final class ThermalEquipment {
             : SteamCondensate.separate(hotProduct,hotKelvin,condensate[hotRow].getSpace());
         hotProduct=split.gas().isEmpty() ? split.gas() : FluidState.with(split.gas(),hotRow==0 ? outA : outB,FluidState.pascal(split.gas()));
         if(hotProduct.is(CEProcessFluids.WATER_GAS.get()) && hotKelvin<=SteamCondensate.BOILING_KELVIN)hotProduct.set(CEThermal.CONDENSATE.get(),true);
+        // Air cooled with water or CO2 in it: what exceeds the outlet's capacity leaves the gas. Below 273.15 K water deposits as frost (above it
+        // it condenses as a few microlitres of liquid, dropped without a tank); CO2 deposits as dry ice below its frost point.
+        if(hotProduct.is(CEFluids.AIR_GAS.get()) && !hotProduct.isEmpty() && !AirImpurities.of(hotInlet).equals(AirImpurities.NONE)) {
+            var in=AirImpurities.of(hotInlet);double pascal=FluidState.pascal(hotInlet);
+            int water=Math.min(in.waterPpm(),AirImpurities.saturationWaterPpm(hotKelvin,pascal));
+            int co2=in.co2Ppm()>0 && hotKelvin<co2FrostKelvin(in.co2Ppm(),pascal) ? 0 : in.co2Ppm();
+            int hotAmount=hotRow==0 ? amountA : amountB;
+            if(hotKelvin<273.15)frost+=hotAmount*(in.waterPpm()-water)/1e6;
+            frost+=hotAmount*(in.co2Ppm()-co2)/1e6;
+            hotProduct=AirImpurities.with(hotProduct,new AirImpurities.Content(water,co2));
+        }
         if(hotRow==0)productA=hotProduct;else productB=hotProduct;
         tanks[0].drain(amountA,EXECUTE);
         tanks[2].drain(amountB,EXECUTE);
@@ -278,6 +308,7 @@ public final class ThermalEquipment {
     public void write(CompoundTag tag, HolderLookup.Provider lookup) {
         tag.putIntArray("RowInlets",rowInlet);
         for(int i=0;i<tanks.length;i++)tag.put("Buffer"+i,tanks[i].writeToNBT(lookup,new CompoundTag()));
+        tag.putDouble("Frost",frost);
         tag.putInt("LastCold",lastCold);
         tag.putInt("LastHot",lastHot);
         tag.putIntArray("OutletCentikelvin",outletKelvin);
@@ -296,6 +327,7 @@ public final class ThermalEquipment {
             condensate[row].readFromNBT(lookup,tag.getCompound("Condensate"+row));
         }
         for(int i=0;i<tanks.length;i++)tanks[i].readFromNBT(lookup,tag.getCompound("Buffer"+i));
+        frost=Math.max(0,tag.getDouble("Frost"));
         lastCold=Math.max(0,tag.getInt("LastCold"));
         lastHot=Math.max(0,tag.getInt("LastHot"));
         coolantRow=tag.contains("CoolantRow") ? Math.clamp(tag.getInt("CoolantRow"),-1,1) : -1;
@@ -310,6 +342,7 @@ public final class ThermalEquipment {
         for(var tank:condensate)tank.setFluid(FluidStack.EMPTY);
         java.util.Arrays.fill(outletKelvin,0);
         coolantRow=-1;
+        frost=0;
         stop();
     }
 }

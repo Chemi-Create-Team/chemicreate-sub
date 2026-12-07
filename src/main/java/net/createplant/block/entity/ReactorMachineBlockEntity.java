@@ -1071,6 +1071,7 @@ public class ReactorMachineBlockEntity extends KineticBlockEntity {
             if (horizontal()) {
                 text.add(thermal().exchangeMode());
                 for(int row=0;row<2;row++)text.add(thermal().outletReading(row));
+                if(thermal().frost()>0)text.add(thermal().frostReading());
                 return true;
             }
             structureTooltip(text);

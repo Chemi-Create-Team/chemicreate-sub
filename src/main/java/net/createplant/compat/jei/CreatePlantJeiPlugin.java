@@ -216,7 +216,7 @@ public class CreatePlantJeiPlugin implements IModPlugin {
             int slot = DistillationProfile.PRODUCT[i], amount = DistillationProfile.PRODUCT_AMOUNT[i] * airBatches;
             fractions.add(slot == DistillationProfile.OXYGEN ? f(DistillationProfile.liquid(slot), amount / perLiquid) : f(DistillationProfile.fluid(slot), amount));
         }
-        var air=List.of(f(FluidForm.COMPRESSED_AIR,DistillationProfile.AIR_BATCH*airBatches));
+        var air=List.of(f(FluidForm.LIQUID_AIR,DistillationProfile.AIR_BATCH*airBatches/net.createplant.thermal.PhaseChange.ofLiquid(FluidForm.LIQUID_AIR.stack(1)).ratio()));
         registration.addRecipes(type("fractionating_column"),List.of(PlantProcess.fluids(air,fractions,note("air_separation",DistillationProfile.CYCLE_TICKS,perLiquid))));
         List<PlantProcess> heating=new ArrayList<>(), cooling=new ArrayList<>(), exchanges=new ArrayList<>();
         for(var fluid:List.of(Fluids.WATER,CEPetroFluids.CRUDE_OIL.get(),CEProcessFluids.SLIME_COOLANT.get())) {

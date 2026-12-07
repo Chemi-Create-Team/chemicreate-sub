@@ -125,7 +125,7 @@ public record ManufacturingRecipe(List<ItemStack> items, List<FluidStack> fluids
                 ItemStack.EMPTY, ReactorModule.NONE, HeatCondition.NONE);
         }
         if (name.equals("air_separation")) {
-            return new ManufacturingRecipe(List.of(), List.of(FluidForm.COMPRESSED_AIR.stack(DistillationProfile.AIR_BATCH)), List.of(),
+            return new ManufacturingRecipe(List.of(), List.of(FluidForm.LIQUID_AIR.stack(1)), List.of(),
                 List.of(FluidForm.LIQUID_OXYGEN.stack(DistillationProfile.PRODUCT_AMOUNT[0]),
                     new FluidStack(CEFluids.ARGON_GAS.get(), DistillationProfile.PRODUCT_AMOUNT[1]), new FluidStack(CEFluids.NITROGEN_GAS.get(), DistillationProfile.PRODUCT_AMOUNT[2])),
                 ItemStack.EMPTY, ReactorModule.NONE, HeatCondition.NONE);

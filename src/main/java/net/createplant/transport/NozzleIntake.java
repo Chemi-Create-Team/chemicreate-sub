@@ -52,7 +52,7 @@ public final class NozzleIntake {
                 return FluidStack.EMPTY;
             var opening = pos.relative(mouth);
             return !level.isOutsideBuildHeight(opening) && level.hasChunkAt(opening) && level.getBlockState(opening).isAir()
-                ? new FluidStack(CEFluids.AIR_GAS.get(), Math.min(amount, MAX_DRAW)) : FluidStack.EMPTY;
+                ? net.createplant.thermal.AirImpurities.with(new FluidStack(CEFluids.AIR_GAS.get(), Math.min(amount, MAX_DRAW)), net.createplant.thermal.AirImpurities.AMBIENT) : FluidStack.EMPTY;
         }
     }
 }

@@ -38,5 +38,7 @@ public final class CEProcessBlocks {
         BlockEntityType.Builder.of(CoolingFanBlockEntity::new, COOLING_FAN.get()).build(null));
     public static final Supplier<BlockEntityType<net.createplant.block.entity.RadiatorBlockEntity>> COOLER_RADIATOR_DRIVE = TYPES.register("cooler_radiator", () ->
         BlockEntityType.Builder.of(net.createplant.block.entity.RadiatorBlockEntity::new, COOLER_RADIATOR.get(), OPEN_COOLING_RADIATOR.get()).build(null));
+    public static final Supplier<BlockEntityType<net.createplant.block.entity.DirectContactCoolerBlockEntity>> DIRECT_CONTACT_COOLER_ENTITY = TYPES.register("direct_contact_cooler", () ->
+        BlockEntityType.Builder.of(net.createplant.block.entity.DirectContactCoolerBlockEntity::new, DIRECT_CONTACT_COOLER.get()).build(null));
     public static void register(IEventBus bus) { BLOCKS.register(bus); ITEMS.register(bus); TYPES.register(bus); }
 }

@@ -28,7 +28,7 @@ public final class FluidThermal {
         Map.entry("hot_hydrocracker_effluent",new double[]{.8,2150}),Map.entry("cooled_hydrocracker_effluent",new double[]{.8,2150}),Map.entry("cooled_hydrotreater_effluent",new double[]{.83,2100}),
         Map.entry("gasoline",new double[]{.74,2200}),Map.entry("naphtha",new double[]{.75,2200}),
         Map.entry("hydrogen_gas",new double[]{.000084,14300}),Map.entry("oxygen_gas",new double[]{.00143,918}),
-        Map.entry("nitrogen_gas",new double[]{.00125,1040}),Map.entry("liquid_nitrogen",new double[]{.8075,2040}),Map.entry("wastewater",new double[]{1,4180}),Map.entry("heavy_water",new double[]{1.1056,4210}),Map.entry("deuterium_depleted_water",new double[]{1,4180}),Map.entry("helium_recovery_feed",new double[]{.000437,2000}),Map.entry("ammonia_gas",new double[]{.00073,2060}),
+        Map.entry("nitrogen_gas",new double[]{.00125,1040}),Map.entry("liquid_nitrogen",new double[]{.8075,2040}),Map.entry("liquid_air",new double[]{.875,1970}),Map.entry("wastewater",new double[]{1,4180}),Map.entry("heavy_water",new double[]{1.1056,4210}),Map.entry("deuterium_depleted_water",new double[]{1,4180}),Map.entry("helium_recovery_feed",new double[]{.000437,2000}),Map.entry("ammonia_gas",new double[]{.00073,2060}),
         Map.entry("converter_gas",new double[]{.0011644,1040}),
         Map.entry("carbon_monoxide",new double[]{.0011644,1040}),Map.entry("carbon_dioxide",new double[]{.00182935,844}),
         Map.entry("deuterium_gas",new double[]{.000168,7200}),Map.entry("tritium_gas",new double[]{.000251,4800}),
@@ -50,7 +50,7 @@ public final class FluidThermal {
     private static final Map<String,Double> VAPOUR_CP=Map.ofEntries(
         Map.entry("water",2080d),Map.entry("warm_water",2080d),Map.entry("wastewater",2080d),Map.entry("deuterium_depleted_water",2080d),Map.entry("heavy_water",1710d),
         Map.entry("ethanol",1424d),Map.entry("methanol",1375d),Map.entry("benzene",1055d),Map.entry("toluene",1124d),Map.entry("xylene",1180d),Map.entry("hexane",1660d),
-        Map.entry("liquid_ammonia",2060d),Map.entry("liquid_nitrogen",1040d),Map.entry("liquid_oxygen",918d),Map.entry("liquid_helium",5190d),
+        Map.entry("liquid_ammonia",2060d),Map.entry("liquid_nitrogen",1040d),Map.entry("liquid_air",1005d),Map.entry("liquid_oxygen",918d),Map.entry("liquid_helium",5190d),
         Map.entry("liquid_chlorine",478d),Map.entry("liquid_vinyl_chloride",860d),Map.entry("liquid_sulfur_dioxide",623d),Map.entry("liquid_propylene",1528d),
         Map.entry("ethylene_dichloride",795d),Map.entry("ethylene_glycol",1385d),Map.entry("nitric_acid",850d));
     private FluidThermal() { }
@@ -157,6 +157,7 @@ public final class FluidThermal {
         first.remove(net.createplant.registry.CEThermal.SUSPENDED_IMPURITY.get());second.remove(net.createplant.registry.CEThermal.SUSPENDED_IMPURITY.get());
         first.remove(net.createplant.registry.CEThermal.CONDENSATE.get());second.remove(net.createplant.registry.CEThermal.CONDENSATE.get());
         first.remove(net.createplant.registry.CEThermal.CONCENTRATION.get());second.remove(net.createplant.registry.CEThermal.CONCENTRATION.get());
+        first.remove(net.createplant.registry.CEThermal.AIR_IMPURITIES.get());second.remove(net.createplant.registry.CEThermal.AIR_IMPURITIES.get());
         first.remove(net.createplant.registry.CEThermal.KELVIN.get());second.remove(net.createplant.registry.CEThermal.KELVIN.get());
         first.remove(net.createplant.registry.CEThermal.PASCAL.get());second.remove(net.createplant.registry.CEThermal.PASCAL.get());
         return compatible(first,second);
@@ -167,6 +168,7 @@ public final class FluidThermal {
         FluidState.setKelvin(result,FluidState.average(FluidState.kelvin(stored),stored.getAmount(),FluidState.kelvin(incoming),accepted));
         FluidState.setPascal(result,FluidState.average(FluidState.pascal(stored),stored.getAmount(),FluidState.pascal(incoming),accepted));
         Concentration.set(result,Concentration.mixed(stored,stored.getAmount(),incoming,accepted));
+        AirImpurities.mixInto(result,stored,incoming,accepted);
         var condensate=net.createplant.registry.CEThermal.CONDENSATE.get();
         if (!stored.has(condensate) || !incoming.has(condensate)) result.remove(condensate);
         var impurity=net.createplant.registry.CEThermal.SUSPENDED_IMPURITY.get();
@@ -188,6 +190,8 @@ public final class FluidThermal {
         int impurity=stack.getOrDefault(net.createplant.registry.CEThermal.SUSPENDED_IMPURITY.get(),0);
         if(impurity>0)result=result.copy().append(" · ").append(Component.translatable("wet_process.create_refinery_n_reactors.impurity",impurity/10d));
         if(Concentration.permille(stack)>Concentration.NORMAL)result=result.copy().append(" · ").append(Component.translatable("fluid_state.create_refinery_n_reactors.concentration",String.format("%.1f",Concentration.factor(stack))));
+        var air=AirImpurities.of(stack);
+        if(!air.equals(AirImpurities.Content.NONE))result=result.copy().append(" · ").append(Component.translatable("fluid_state.create_refinery_n_reactors.air_impurities",air.waterPpm(),air.co2Ppm()));
         return result;
     }
 }

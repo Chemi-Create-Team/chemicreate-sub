@@ -136,7 +136,7 @@ public final class GoggleSpec {
     /** The kind of stop a machine's status word means; anything else is shown with its own text. */
     private static Reason classify(String status) {
         return switch (status) {
-            case "fouled", "blocked" -> Reason.MAINTENANCE;
+            case "fouled", "blocked", "frozen" -> Reason.MAINTENANCE;
             case "hatch", "lid" -> Reason.HATCH;
             case "output", "gas_output", "gas_full", "products_full" -> Reason.OUTPUT;
             case "feed", "no_feed", "idle", "input" -> Reason.FEED;
