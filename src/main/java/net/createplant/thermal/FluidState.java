@@ -136,9 +136,10 @@ public final class FluidState {
         return Component.translatable(TEXT+"celsius",String.format(Locale.ROOT,"%.0f",kelvin-ThermodynamicConstants.CELSIUS_OFFSET_K));
     }
 
-    /** Bar, with three significant digits below 100 bar. */
+    /** Absolute pressure in kPa below 1 MPa, otherwise MPa, with three significant digits (whole kPa from 100 kPa). */
     public static Component pressureText(double pascal) {
-        double bar=pascal/1e5;
-        return Component.translatable(TEXT+"bar",String.format(Locale.ROOT,bar>=100 ? "%.0f" : bar>=10 ? "%.1f" : bar>=1 ? "%.2f" : "%.3f",bar));
+        boolean mega=pascal>=1e6;
+        double value=mega ? pascal/1e6 : pascal/1e3;
+        return Component.translatable(TEXT+(mega ? "mpa" : "kpa"),String.format(Locale.ROOT,value>=100 ? "%.0f" : value>=10 ? "%.1f" : value>=1 ? "%.2f" : "%.3f",value));
     }
 }
