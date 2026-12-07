@@ -1,0 +1,81 @@
+package net.createplant.gametest;
+
+import com.simibubi.create.AllBlocks;
+import com.simibubi.create.content.processing.burner.BlazeBurnerBlock;
+import net.createplant.CreatePlant;
+import net.createplant.block.HorizontalFluidTankBlock;
+import net.createplant.block.SmartBoilerControllerBlock;
+import net.createplant.block.entity.HorizontalTankBlockEntity;
+import net.createplant.block.entity.SmartBoilerControllerBlockEntity;
+import net.createplant.registry.CEPressure;
+import net.createplant.registry.CETransport;
+import net.createplant.thermal.FluidState;
+import net.createplant.thermal.FluidThermal;
+import net.createplant.thermal.Steam;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.level.material.Fluids;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import static net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE;
+import static net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.SIMULATE;
+
+@GameTestHolder(CreatePlant.MOD_ID)
+@PrefixGameTestTemplate(false)
+public final class SmartBoilerControllerGameTests {
+    private SmartBoilerControllerGameTests() { }
+
+    private static void firedBurner(GameTestHelper h, BlockPos under) {
+        h.setBlock(under, AllBlocks.BLAZE_BURNER.getDefaultState().setValue(BlazeBurnerBlock.HEAT_LEVEL, BlazeBurnerBlock.HeatLevel.SMOULDERING));
+        var burner = (com.simibubi.create.content.processing.burner.BlazeBurnerBlockEntity) h.getBlockEntity(under);
+        var tag = burner.saveWithoutMetadata(h.getLevel().registryAccess());tag.putInt("fuelLevel", 1);tag.putInt("burnTimeRemaining", 4000);
+        burner.loadWithComponents(tag, h.getLevel().registryAccess());burner.updateBlockState();
+    }
+
+    /** A three-cell stainless boiler over lit burners, filled with hot water; returns its controller cell. */
+    private static HorizontalTankBlockEntity boiler(GameTestHelper h, BlockPos base) {
+        var state = CETransport.STAINLESS_BOILER.get().defaultBlockState().setValue(HorizontalFluidTankBlock.AXIS, Direction.Axis.X);
+        for (int section = 0; section < 3; section++) { h.setBlock(base.east(section), state);firedBurner(h, base.east(section).below()); }
+        var root = (HorizontalTankBlockEntity) ((HorizontalTankBlockEntity) h.getBlockEntity(base)).getControllerBE();
+        root.getTankInventory().fill(FluidThermal.at(new FluidStack(Fluids.WATER, 4000), 360), EXECUTE);
+        return root;
+    }
+
+    private static IFluidHandler port(GameTestHelper h, BlockPos pos, Direction side) {
+        return h.getLevel().getCapability(Capabilities.FluidHandler.BLOCK, h.absolutePos(pos), side);
+    }
+
+    @GameTest(template = "test_fractionation", timeoutTicks = 400)
+    public static void controllerSetsTheBoilingPressureAndGivesTheSteam(GameTestHelper h) {
+        BlockPos base = new BlockPos(6, 3, 8), fitted = base.east().above();
+        var root = boiler(h, base);
+        h.setBlock(fitted, CEPressure.BOILER_CONTROLLER.get().defaultBlockState().setValue(SmartBoilerControllerBlock.FACING, Direction.UP));
+        var controller = (SmartBoilerControllerBlockEntity) h.getBlockEntity(fitted);
+        controller.setTargetPascal(1e6);
+        h.assertTrue(controller.boiler() == root, "The controller finds the boiler behind its flange");
+        h.assertTrue(port(h, fitted, Direction.NORTH) == null, "Only the front face is a port");
+        // Steam boiled before the controller first ticked is mixed in at 6 MPa; empty it, as a changed setting blends in over time.
+        h.runAfterDelay(5, () -> root.drainSteam(Integer.MAX_VALUE, EXECUTE));
+        h.runAfterDelay(120, () -> {
+            var front = port(h, fitted, Direction.UP);
+            var steam = front.drain(Integer.MAX_VALUE, EXECUTE);
+            h.assertTrue(Steam.is(steam) && steam.getAmount() > 0, "Steam leaves through the front: " + steam);
+            h.assertTrue(Math.abs(FluidState.pascal(steam) - 1e6) < 1e4, "It is at the set 1 MPa: " + FluidState.pascal(steam));
+            double boiling = FluidState.boilingKelvin(steam, 1e6);
+            h.assertTrue(Math.abs(FluidState.kelvin(steam) - boiling) < 2 && boiling > 450 && boiling < 457, "It is saturated near 180 C: " + FluidState.kelvin(steam));
+            h.assertTrue(front.fill(new FluidStack(Fluids.WATER, 100), SIMULATE) == 0, "The port takes nothing in");
+            // Without the controller the boiler goes back to its rated 6 MPa.
+            h.setBlock(fitted, net.minecraft.world.level.block.Blocks.AIR);
+            h.runAfterDelay(80, () -> {
+                var rated = root.drainSteam(Integer.MAX_VALUE, SIMULATE);
+                h.assertTrue(Steam.is(rated) && FluidState.pascal(rated) > 5e6, "Unheld, the boiler makes 6 MPa steam again: " + FluidState.pascal(rated));
+                h.succeed();
+            });
+        });
+    }
+}

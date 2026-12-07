@@ -92,6 +92,7 @@
     "create_refinery_n_reactors:cooling_fan",
     "create_refinery_n_reactors:cooling_fan_shroud",
     "create_refinery_n_reactors:centrifugal_turbomachine",
-    "create_refinery_n_reactors:direct_contact_cooler"
+    "create_refinery_n_reactors:direct_contact_cooler",
+    "create_refinery_n_reactors:smart_boiler_controller"
   ]
 }

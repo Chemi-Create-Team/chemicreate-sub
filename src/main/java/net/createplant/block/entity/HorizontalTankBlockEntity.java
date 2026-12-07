@@ -59,6 +59,10 @@ public class HorizontalTankBlockEntity extends FluidTankBlockEntity {
     private HorizontalBoilerData tubeTooltip;
     private double heatJoules, heatWatts;
     private int paidSteam, steamMade;
+    /** The pressure a smart boiler controller holds the boiler at, kept by the controller ticking; it lapses back to the rated 6 MPa without one.
+     * ponytail: the steam space stays sized for 6 MPa steam at any setting; size it by the held pressure if low settings need less room. */
+    private double heldPascal;
+    private long heldUntil = -1;
     private String status = "heat";
 
     public static HorizontalTankBlockEntity stainless(BlockPos pos, BlockState state) { return new HorizontalTankBlockEntity(CETransport.STAINLESS_BOILER_ENTITY.get(), pos, state); }
@@ -255,7 +259,7 @@ public class HorizontalTankBlockEntity extends FluidTankBlockEntity {
     public static int steamCapacity() { return STEAM_CAPACITY * steamStorageRatio(); }
 
     /** mB per second of steam one heat level boils. */
-    private static double ratedSteamPerHeatLevel() { return net.createplant.thermal.TankHeating.LIT_WATTS / Steam.joulesPerMb(steamSample()); }
+    private double ratedSteamPerHeatLevel() { return net.createplant.thermal.TankHeating.LIT_WATTS / Steam.joulesPerMb(steamSample()); }
 
     /**
      * Heat that turns the feed, at its own temperature, into one mB of saturated steam at boiler pressure: the sensible heat up to the
@@ -268,7 +272,35 @@ public class HorizontalTankBlockEntity extends FluidTankBlockEntity {
         return (sensible + net.createplant.thermal.HeatContent.latent(liquid)) / Steam.ratio();
     }
 
-    private static FluidStack steamSample() { return Steam.saturated(HIGH_PRESSURE_PA, 1); }
+    private FluidStack steamSample() { return Steam.saturated(boilerPascal(), 1); }
+
+    public static final double RATED_PA = HIGH_PRESSURE_PA;
+
+    /** Called on the controller cell by a smart boiler controller every tick it is fitted. */
+    public void holdPressure(double pascal) {
+        heldPascal = Math.clamp(pascal, 0, HIGH_PRESSURE_PA);
+        heldUntil = level.getGameTime() + 2;
+    }
+
+    /** The pressure this boiler boils at: its controller's setting, or the rated 6 MPa. */
+    public double boilerPascal() {
+        var root = owner();
+        return root != null && level != null && level.getGameTime() <= root.heldUntil ? root.heldPascal : HIGH_PRESSURE_PA;
+    }
+
+    /** Steam from every row's end cell, for a controller fitted anywhere on the boiler (call on the controller cell). */
+    public FluidStack drainSteam(int amount, IFluidHandler.FluidAction action) {
+        FluidStack taken = FluidStack.EMPTY;
+        for (int across = 0; across < width && amount > 0; across++) {
+            var end = endCell(rowEnd(across));
+            if (end == null || end.steam.isEmpty() || !taken.isEmpty() && !FluidThermal.compatible(taken, end.steam.getFluid())) continue;
+            var part = end.steamOutlet.drain(amount, action);
+            if (part.isEmpty()) continue;
+            amount -= part.getAmount();
+            taken = taken.isEmpty() ? part : taken.copyWithAmount(taken.getAmount() + part.getAmount());
+        }
+        return taken;
+    }
 
     private void reportProduction() {
         var meter = ProductionMonitor.of(this);

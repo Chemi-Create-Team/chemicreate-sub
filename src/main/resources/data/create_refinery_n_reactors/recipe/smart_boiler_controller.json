@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " E ",
+    "PBP",
+    " S "
+  ],
+  "key": {
+    "E": {
+      "item": "create:electron_tube"
+    },
+    "P": {
+      "item": "create_refinery_n_reactors:stainless_steel_pipe"
+    },
+    "B": {
+      "item": "create:brass_casing"
+    },
+    "S": {
+      "tag": "c:plates/stainless_steel"
+    }
+  },
+  "result": {
+    "id": "create_refinery_n_reactors:smart_boiler_controller",
+    "count": 1
+  }
+}

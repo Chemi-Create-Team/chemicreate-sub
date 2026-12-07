@@ -63,6 +63,41 @@ public final class HorizontalTankPonderScenes {
         scene.markAsFinished();
     }
 
+    /** The same boiler, fired and filled, with a smart boiler controller on its roof setting the pressure it boils at. */
+    public static void controller(SceneBuilder builder, SceneBuildingUtil util) {
+        CreateSceneBuilder scene = new CreateSceneBuilder(builder);
+        scene.title("smart_boiler_controller", PonderText.title(LANG + "controller_title", "Smart Boiler Controller"));
+        scene.configureBasePlate(0, 0, 9);
+        scene.scaleSceneView(.8f);
+        scene.showBasePlate();
+        BlockPos root = util.grid().at(2, 2, 3);
+        for (int x = 0; x < 4; x++) for (int y = 0; y < 2; y++) for (int z = 0; z < 2; z++) {
+            BlockPos part = root.offset(x, y, z);
+            scene.world().modifyBlockEntityNBT(util.select().position(part), FluidTankBlockEntity.class, tag -> {
+                if (part.equals(root)) { tag.remove("Controller");tag.putInt("Size", 2);tag.putInt("Height", 4);tag.putBoolean("TubeMode", true);tag.putInt("TubeGauge", 35); }
+                else tag.put("Controller", NbtUtils.writeBlockPos(root));
+            });
+        }
+        var burners = util.select().fromTo(2, 1, 3, 5, 1, 4);
+        scene.world().modifyBlocks(burners,state->state.setValue(com.simibubi.create.content.processing.burner.BlazeBurnerBlock.HEAT_LEVEL,com.simibubi.create.content.processing.burner.BlazeBurnerBlock.HeatLevel.KINDLED),false);
+        scene.world().showSection(util.select().fromTo(2, 1, 3, 5, 3, 4).add(util.select().position(3, 2, 2)), Direction.DOWN);
+        scene.idle(15);
+
+        // On the west end, where the storyboard's steam pipe starts; the pipe beyond it then takes the steam.
+        BlockPos fitted = util.grid().at(1, 2, 3);
+        scene.world().setBlock(fitted, net.createplant.registry.CEPressure.BOILER_CONTROLLER.get().defaultBlockState()
+            .setValue(net.createplant.block.SmartBoilerControllerBlock.FACING, Direction.WEST), false);
+        scene.world().showSection(util.select().position(fitted), Direction.EAST);
+        text(scene, util, fitted, 120, "controller_place");
+        scene.world().showSection(util.select().position(0, 2, 3), Direction.EAST);
+
+        scene.overlay().showControls(util.vector().blockSurface(fitted, Direction.UP), Pointing.DOWN, 80).rightClick();
+        text(scene, util, fitted, 140, "controller_target");
+        scene.overlay().showControls(util.vector().topOf(fitted), Pointing.DOWN, 80).withItem(AllItems.GOGGLES.asStack());
+        text(scene, util, fitted, 120, "controller_rated");
+        scene.markAsFinished();
+    }
+
     private static void text(CreateSceneBuilder scene, SceneBuildingUtil util, BlockPos target, int ticks, String key) {
         PonderText.caption(scene, util.vector().centerOf(target), LANG + key, ticks);
     }

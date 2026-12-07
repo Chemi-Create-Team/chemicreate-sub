@@ -4799,5 +4799,21 @@
   "create_refinery_n_reactors.ponder.shared.centrifugal_turbomachine.remove.lesson_pages.count": "1",
   "create_refinery_n_reactors.ponder.shared.centrifugal_turbomachine.remove.lesson_pages.0": "レンチをスニーク操作するか、どれか1マスを壊すと機械全体が外れ、アイテムを1個落とします。",
   "create_refinery_n_reactors.ponder.shared.centrifugal_turbomachine.remove.lesson_pages.1": "レンチをスニーク操作するか、どれか1マスを壊すと機械全体が外れ、アイテムを1個落とします。",
-  "block.create_refinery_n_reactors.direct_contact_cooler": "水洗冷却塔"
+  "block.create_refinery_n_reactors.direct_contact_cooler": "水洗冷却塔",
+  "block.create_refinery_n_reactors.smart_boiler_controller": "スマートボイラーコントローラー",
+  "smart_boiler_controller.create_refinery_n_reactors.target": "目標圧力（MPa）",
+  "smart_boiler_controller.create_refinery_n_reactors.target_line": "目標 %s・沸点 %s",
+  "smart_boiler_controller.create_refinery_n_reactors.no_boiler": "フランジをステンレスボイラーに取り付けてください",
+  "smart_boiler_controller.create_refinery_n_reactors.idle": "ボイラーは沸騰していません",
+  "create_refinery_n_reactors.ponder.shared.horizontal_tank.controller_title": "スマートボイラーコントローラー",
+  "create_refinery_n_reactors.ponder.shared.horizontal_tank.controller_place": "スマートボイラーコントローラーはステンレスボイラーのどの面にも取り付けられます。全列の蒸気が正面から出ます。",
+  "create_refinery_n_reactors.ponder.shared.horizontal_tank.controller_place.lesson_pages.count": "1",
+  "create_refinery_n_reactors.ponder.shared.horizontal_tank.controller_place.lesson_pages.0": "スマートボイラーコントローラーはステンレスボイラーのどの面にも取り付けられます。全列の蒸気が正面から出ます。",
+  "create_refinery_n_reactors.ponder.shared.horizontal_tank.controller_target": "側面で目標圧力を0.2～6.0 MPaに設定します。ボイラーはその圧力の飽和蒸気を作ります。低くすると低い温度で沸騰し、同じ熱でより多くの蒸気ができます。高くすると蒸気は高温になり、取り出せる仕事が増えます。",
+  "create_refinery_n_reactors.ponder.shared.horizontal_tank.controller_target.lesson_pages.count": "1",
+  "create_refinery_n_reactors.ponder.shared.horizontal_tank.controller_target.lesson_pages.0": "側面で目標圧力を0.2～6.0 MPaに設定します。ボイラーはその圧力の飽和蒸気を作ります。低くすると低い温度で沸騰し、同じ熱でより多くの蒸気ができます。高くすると蒸気は高温になり、取り出せる仕事が増えます。",
+  "create_refinery_n_reactors.ponder.shared.horizontal_tank.controller_rated": "コントローラーがないとき、ボイラーは定格の6 MPaで運転します。",
+  "create_refinery_n_reactors.ponder.shared.horizontal_tank.controller_rated.lesson_pages.count": "1",
+  "create_refinery_n_reactors.ponder.shared.horizontal_tank.controller_rated.lesson_pages.0": "コントローラーがないとき、ボイラーは定格の6 MPaで運転します。",
+  "create_refinery_n_reactors.ponder.smart_boiler_controller.header": "スマートボイラーコントローラー"
 }

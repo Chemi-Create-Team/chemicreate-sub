@@ -91,6 +91,17 @@ public final class DirectContactCoolerShowcaseWorld {
         pipe(level, new BlockPos(0, G + 9, -1), Direction.SOUTH, Direction.NORTH);
         pipe(level, new BlockPos(0, G + 9, -2), Direction.SOUTH, Direction.NORTH);
         level.setBlock(new BlockPos(0, G + 9, -3), AllBlocks.FLUID_TANK.getDefaultState(), 3);
+        // A three-cell stainless boiler over burners at x 5..7 with smart boiler controllers on its roof and north side, steam piped up.
+        var boiler = net.createplant.registry.CETransport.STAINLESS_BOILER.get().defaultBlockState().setValue(net.createplant.block.HorizontalFluidTankBlock.AXIS, Direction.Axis.X);
+        for (int x = 5; x <= 7; x++) {
+            level.setBlock(new BlockPos(x, G + 1, 0), AllBlocks.BLAZE_BURNER.getDefaultState(), 3);
+            level.setBlock(new BlockPos(x, G + 2, 0), boiler, 3);
+        }
+        var controller = net.createplant.registry.CEPressure.BOILER_CONTROLLER.get().defaultBlockState();
+        level.setBlock(new BlockPos(6, G + 3, 0), controller.setValue(net.createplant.block.SmartBoilerControllerBlock.FACING, Direction.UP), 3);
+        level.setBlock(new BlockPos(5, G + 2, -1), controller.setValue(net.createplant.block.SmartBoilerControllerBlock.FACING, Direction.NORTH), 3);
+        pipe(level, new BlockPos(6, G + 4, 0), Direction.UP, Direction.DOWN);
+        pipe(level, new BlockPos(5, G + 2, -2), Direction.NORTH, Direction.SOUTH);
     }
 
     private static void pipe(ServerLevel level, BlockPos pos, Direction a, Direction b) {

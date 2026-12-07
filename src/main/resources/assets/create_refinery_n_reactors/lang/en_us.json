@@ -4799,5 +4799,21 @@
   "create_refinery_n_reactors.ponder.shared.centrifugal_turbomachine.remove.lesson_pages.count": "2",
   "create_refinery_n_reactors.ponder.shared.centrifugal_turbomachine.remove.lesson_pages.0": "Sneak with a wrench, or break any part, to remove the whole machine.",
   "create_refinery_n_reactors.ponder.shared.centrifugal_turbomachine.remove.lesson_pages.1": "It drops one item.",
-  "block.create_refinery_n_reactors.direct_contact_cooler": "Direct Contact Cooler"
+  "block.create_refinery_n_reactors.direct_contact_cooler": "Direct Contact Cooler",
+  "block.create_refinery_n_reactors.smart_boiler_controller": "Smart Boiler Controller",
+  "smart_boiler_controller.create_refinery_n_reactors.target": "Target pressure (MPa)",
+  "smart_boiler_controller.create_refinery_n_reactors.target_line": "Target %s · boils at %s",
+  "smart_boiler_controller.create_refinery_n_reactors.no_boiler": "Fit the flange on a stainless boiler",
+  "smart_boiler_controller.create_refinery_n_reactors.idle": "The boiler is not boiling",
+  "create_refinery_n_reactors.ponder.shared.horizontal_tank.controller_title": "Smart Boiler Controller",
+  "create_refinery_n_reactors.ponder.shared.horizontal_tank.controller_place": "Fit a Smart Boiler Controller on any face of a stainless boiler. Steam from every row leaves through its front.",
+  "create_refinery_n_reactors.ponder.shared.horizontal_tank.controller_place.lesson_pages.count": "1",
+  "create_refinery_n_reactors.ponder.shared.horizontal_tank.controller_place.lesson_pages.0": "Fit a Smart Boiler Controller on any face of a stainless boiler. Steam from every row leaves through its front.",
+  "create_refinery_n_reactors.ponder.shared.horizontal_tank.controller_target": "Set the target pressure on its side, 0.2 to 6.0 MPa. The boiler makes saturated steam at that pressure: lower settings boil cooler and make more steam from the same heat, higher settings give hotter steam with more work in it.",
+  "create_refinery_n_reactors.ponder.shared.horizontal_tank.controller_target.lesson_pages.count": "1",
+  "create_refinery_n_reactors.ponder.shared.horizontal_tank.controller_target.lesson_pages.0": "Set the target pressure on its side, 0.2 to 6.0 MPa. The boiler makes saturated steam at that pressure: lower settings boil cooler and make more steam from the same heat, higher settings give hotter steam with more work in it.",
+  "create_refinery_n_reactors.ponder.shared.horizontal_tank.controller_rated": "Without a controller the boiler runs at its rated 6 MPa.",
+  "create_refinery_n_reactors.ponder.shared.horizontal_tank.controller_rated.lesson_pages.count": "1",
+  "create_refinery_n_reactors.ponder.shared.horizontal_tank.controller_rated.lesson_pages.0": "Without a controller the boiler runs at its rated 6 MPa.",
+  "create_refinery_n_reactors.ponder.smart_boiler_controller.header": "Smart Boiler Controller"
 }

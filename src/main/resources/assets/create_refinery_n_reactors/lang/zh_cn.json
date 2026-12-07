@@ -4798,5 +4798,21 @@
   "create_refinery_n_reactors.ponder.shared.centrifugal_turbomachine.remove.lesson_pages.count": "1",
   "create_refinery_n_reactors.ponder.shared.centrifugal_turbomachine.remove.lesson_pages.0": "潜行时用扳手，或破坏任意一格，即可拆除整台机器并掉落一个物品。",
   "create_refinery_n_reactors.ponder.shared.centrifugal_turbomachine.remove.lesson_pages.1": "潜行时用扳手，或破坏任意一格，即可拆除整台机器并掉落一个物品。",
-  "block.create_refinery_n_reactors.direct_contact_cooler": "直接接触式冷却塔"
+  "block.create_refinery_n_reactors.direct_contact_cooler": "直接接触式冷却塔",
+  "block.create_refinery_n_reactors.smart_boiler_controller": "智能锅炉控制器",
+  "smart_boiler_controller.create_refinery_n_reactors.target": "目标压力（MPa）",
+  "smart_boiler_controller.create_refinery_n_reactors.target_line": "目标 %s·沸点 %s",
+  "smart_boiler_controller.create_refinery_n_reactors.no_boiler": "请将法兰装在不锈钢锅炉上",
+  "smart_boiler_controller.create_refinery_n_reactors.idle": "锅炉未在沸腾",
+  "create_refinery_n_reactors.ponder.shared.horizontal_tank.controller_title": "智能锅炉控制器",
+  "create_refinery_n_reactors.ponder.shared.horizontal_tank.controller_place": "智能锅炉控制器可装在不锈钢锅炉的任意一面。各排的蒸汽都从其正面流出。",
+  "create_refinery_n_reactors.ponder.shared.horizontal_tank.controller_place.lesson_pages.count": "1",
+  "create_refinery_n_reactors.ponder.shared.horizontal_tank.controller_place.lesson_pages.0": "智能锅炉控制器可装在不锈钢锅炉的任意一面。各排的蒸汽都从其正面流出。",
+  "create_refinery_n_reactors.ponder.shared.horizontal_tank.controller_target": "在侧面设定目标压力，0.2～6.0 MPa。锅炉产生该压力下的饱和蒸汽：设定越低，沸点越低，同样的热量产生更多蒸汽；设定越高，蒸汽越热，可做的功越多。",
+  "create_refinery_n_reactors.ponder.shared.horizontal_tank.controller_target.lesson_pages.count": "1",
+  "create_refinery_n_reactors.ponder.shared.horizontal_tank.controller_target.lesson_pages.0": "在侧面设定目标压力，0.2～6.0 MPa。锅炉产生该压力下的饱和蒸汽：设定越低，沸点越低，同样的热量产生更多蒸汽；设定越高，蒸汽越热，可做的功越多。",
+  "create_refinery_n_reactors.ponder.shared.horizontal_tank.controller_rated": "没有控制器时，锅炉按额定6 MPa运行。",
+  "create_refinery_n_reactors.ponder.shared.horizontal_tank.controller_rated.lesson_pages.count": "1",
+  "create_refinery_n_reactors.ponder.shared.horizontal_tank.controller_rated.lesson_pages.0": "没有控制器时，锅炉按额定6 MPa运行。",
+  "create_refinery_n_reactors.ponder.smart_boiler_controller.header": "智能锅炉控制器"
 }
