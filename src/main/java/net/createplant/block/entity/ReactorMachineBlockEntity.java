@@ -776,10 +776,19 @@ public class ReactorMachineBlockEntity extends KineticBlockEntity {
         return owed;
     }
 
+    /** A liquefied gas drawn into a reaction that takes the gas (not the liquid phase) boils in the vessel at once, so what it gives is its gas equivalent and the surplus stays in the vessel as gas instead of being lost in the rounding of whole liquid mB. */
+    private static FluidStack boiledOff(SizedFluidIngredient ingredient,FluidStack feed) {
+        var pair=FluidState.gas(feed) ? null : net.createplant.thermal.PhaseChange.ofLiquid(feed);
+        if (pair==null || pair.ratio()<=1) return feed;
+        var gas=FluidState.with(feed.copyWithAmount((int)Math.min(Integer.MAX_VALUE,(long)feed.getAmount()*pair.ratio())),FluidState.AMBIENT_K,FluidState.ATMOSPHERIC_PA);
+        return FluidState.gas(gas) && ingredient.ingredient().test(gas) ? gas : feed;
+    }
+
     private static long withdrawFrom(int tank,boolean mixedFeed,SizedFluidIngredient ingredient,long owed,FluidStack[] fluids) {
         var feed=fluids[tank];
         if (feed.isEmpty()) return owed;
         if (ingredient.ingredient().test(feed)) {
+            feed=fluids[tank]=boiledOff(ingredient,feed);
             int strength=Concentration.permille(feed);
             int take=(int)Math.min((owed+strength-1)/strength,feed.getAmount());
             fluids[tank]=MixtureHelper.remainder(feed,take);

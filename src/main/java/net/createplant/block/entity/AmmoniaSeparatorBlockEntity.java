@@ -88,7 +88,7 @@ public class AmmoniaSeparatorBlockEntity extends PlantFluidTankBlockEntity {
     }
     /** A stream that is both liquid and gas is split here: liquid to the bottom outlet, gas to the top. Returns the amount of the stream taken. */
     private int separateStream(FluidStack stream,IFluidHandler.FluidAction action){
-        if(!ready() || !ratedFor(stream) || !feed.isEmpty() || progress>0)return 0;
+        if(!ready() || !ratedFor(stream))return 0; // a stream splits on arrival, beside any single-phase feed waiting for its batch
         boolean isWater=stream.is(Fluids.WATER);
         if(isWater ? chemicalContents() : !water.isEmpty() || !steam.isEmpty())return 0;
         var liquidTank=isWater ? water : liquid;var gasTank=isWater ? steam : recycle;

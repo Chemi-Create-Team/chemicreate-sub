@@ -72,6 +72,10 @@ public final class LiquidNitrogenPlaytestWorld {
     public static BlockPos ORIGIN = BlockPos.ZERO;
     /** Three compressor trains at 256 RPM (12.8 mB/t each), eleven expanders and eleven brake compressors on one shaft at 72 RPM, the vent and product levels in percent. */
     private static final int TRAINS = 3, TRAIN_RPM = 256, EXPANDERS = 11, BRAKES = 11, SHAFT_RPM = 72, LEVEL_PERCENT = 20, REGEN_PERCENT = 25;
+    /** {@code createplant.gunpowderPlaytest}: the air plant feeds a Haber-Bosch, Ostwald and gunpowder plant ({@link GunpowderPlant}), and the run lasts until gunpowder is made. */
+    private static final boolean GUNPOWDER = Boolean.getBoolean("createplant.gunpowderPlaytest");
+    private static final int GUNPOWDER_LIMIT = Integer.getInteger("createplant.gunpowderTicks", 72_000);
+    private static String airVerdict, airSummary;
     private static PlaytestPlant plant;
     private static ServerLevel world;
     private static volatile String failure, verdict;
@@ -337,6 +341,7 @@ public final class LiquidNitrogenPlaytestWorld {
         if (EXPANDERS > 1) { manifold(xe + 1, xe + 4 * (EXPANDERS - 1) - 1, 1, 6, S, xe + 4, true); tee(at(xe + 4 * (EXPANDERS - 1), 1, 6), Direction.WEST); }
         plant.motor(at(xl + 1, 1, zr + 3), W, SHAFT_RPM);
 
+        if (GUNPOWDER) GunpowderPlant.build(plant, level, nitrogenTank);
         plant.driveAll();
         if (player != null) {
             player.teleportTo(level, xp + 20, Y, 30, 180, 0);
@@ -404,6 +409,18 @@ public final class LiquidNitrogenPlaytestWorld {
     /** One server tick of the plant: the chain is logged every LOG_TICKS and the liquid nitrogen is measured once the column has left its cooldown. */
     public static void step() {
         serverTicks++;
+        if (GUNPOWDER) {
+            GunpowderPlant.step(serverTicks, LOG, TAG);
+            if (airVerdict != null) {
+                int powder = GunpowderPlant.gunpowder();
+                if (powder == 0 && serverTicks < GUNPOWDER_LIMIT) return;
+                // The gunpowder plant draws the nitrogen tank, so the air plant's own steady-rise check no longer applies; its figures stay in the line.
+                verdict = (powder > 0 ? "VERIFIED: " + powder + " gunpowder from air at t=" + serverTicks + " (" + serverTicks / 20 + " s); "
+                    : "FAILED: " + powder + " gunpowder by t=" + serverTicks + "; ") + airSummary + GunpowderPlant.status();
+                done = true;
+                return;
+            }
+        }
         var coolerPort = world.getCapability(Capabilities.FluidHandler.BLOCK, coolerTop, Direction.UP);
         if (coolerPort != null && !coolerPort.getFluidInTank(0).isEmpty()) lastCooler = coolerPort.getFluidInTank(0).copy();
         if (world.getBlockEntity(sieve) instanceof MolecularSieveAdsorberBlockEntity ads && !ads.dryTank().isEmpty()) lastDry = ads.dryTank().getFluid().copy();
@@ -433,8 +450,10 @@ public final class LiquidNitrogenPlaytestWorld {
         int oxygen = plant.amount(oxygenTank, null, null);
         String summary = String.format("liquid nitrogen %.3f mB/s (%d mB in the tank), liquid oxygen %.3f mB/s (%d mB in the tank) over %.0f s after the column left its cooldown at t=%d (%d s)%s",
             made / seconds, stored, (oxygen - startOxygen) / seconds, oxygen, seconds, leftCooldown, leftCooldown / 20, stages());
+        airSummary = summary;
         verdict = made > 0 && steady ? "VERIFIED: " + summary : "FAILED: no continuous liquid nitrogen from air: " + summary;
         plant.requireNoWear();
+        if (GUNPOWDER) { airVerdict = verdict; verdict = null; return; }
         done = true;
     }
 

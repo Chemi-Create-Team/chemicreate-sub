@@ -72,7 +72,7 @@ public final class TankHeating {
         while(own.size()<fluids.size())own.add(new HeatContent());
         boiling=false;
         if(watts<=0)return NOTHING;
-        int result=give(fluids,watts*ticks/20d,capacity,external);
+        int result=give(fluids,watts*ticks/20d,capacity,external,watts>LIT_WATTS ? SEETHING_K : KINDLED_K);
         // Water one ordinary pass from its boiling point is passed tick by tick from now on, so the pass that crosses it holds at most one tick of surplus heat, not ten.
         if(!boiling && boilWater)boiling=nearBoiling(fluids,watts*INTERVAL/20d,external);
         return result;
@@ -118,7 +118,12 @@ public final class TankHeating {
         return capacity<=0 ? FluidState.AMBIENT_K : energy/capacity;
     }
 
-    private int give(List<FluidStack> fluids,double joules,ToIntFunction<FluidStack> capacity,List<HeatContent> external) {
+    /** What a blaze burner can bring a gas to (as in the reaction tower's heater): kindled and seething. A hotter gas is not heated further. */
+    public static final double KINDLED_K=573.15, SEETHING_K=1073.15;
+
+    private int give(List<FluidStack> fluids,double joules,ToIntFunction<FluidStack> capacity,List<HeatContent> external) { return give(fluids,joules,capacity,external,FluidState.MAX_K); }
+
+    private int give(List<FluidStack> fluids,double joules,ToIntFunction<FluidStack> capacity,List<HeatContent> external,double burnerKelvin) {
         double total=0;
         for(var fluid:fluids)if(!fluid.isEmpty())total+=HeatContent.capacity(fluid);
         if(total<=0)return NOTHING;
@@ -131,7 +136,7 @@ public final class TankHeating {
             // A solution alone can only boil its water off: it warms to the boiling point and the rest of the heat takes water away.
             boolean water=boilWater && FluidState.liquidWater(fluid) && !TwoPhase.is(fluid);
             boolean solution=water || boilSolutions && Concentration.applies(fluid);
-            double ceiling=solution ? FluidState.boilingKelvin(fluid,FluidState.pascal(fluid)) : FluidState.MAX_K;
+            double ceiling=solution ? FluidState.boilingKelvin(fluid,FluidState.pascal(fluid)) : FluidState.gas(fluid) || FluidState.phaseSensitive(fluid) && FluidState.boilingKelvin(fluid,FluidState.pascal(fluid))<burnerKelvin ? burnerKelvin : FluidState.MAX_K;
             var outcome=heat.add(fluid,joules*HeatContent.capacity(fluid)/total,0,Double.isFinite(ceiling) ? ceiling : FluidState.MAX_K,capacity);
             var next=outcome.stack();
             if(next.getAmount()!=fluid.getAmount() || Math.abs(FluidState.kelvin(next)-FluidState.kelvin(fluid))>1e-6 || FluidState.pascal(next)!=FluidState.pascal(fluid) || FluidState.gas(next)!=FluidState.gas(fluid)) {

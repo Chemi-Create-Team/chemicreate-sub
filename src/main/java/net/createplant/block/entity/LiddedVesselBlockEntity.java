@@ -76,6 +76,8 @@ public class LiddedVesselBlockEntity extends ReactorMachineBlockEntity implement
     private final FluidStack[] liquidDisplay=new FluidStack[12],gasDisplay=new FluidStack[12];
     private List<FluidStack> liquidLayers = List.of(), gasLayers = List.of();
     private List<GasLayer> gasDraws = List.of();
+    /** Input banks whose gas was boiled off a liquefied gas by the burner: with nothing to react it leaves through the roof like any vessel gas. */
+    private int boiledBanks;
     private static final int STORAGE_GAS = -1, PASS_THROUGH_GAS = -2;
     private static final double ATMOSPHERIC = net.createplant.thermal.FluidState.ATMOSPHERIC_PA;
     private record GasLayer(int bank, FluidStack fluid) { }
@@ -241,10 +243,11 @@ public class LiddedVesselBlockEntity extends ReactorMachineBlockEntity implement
         var draws = new ArrayList<GasLayer>();
         var vapour = new ArrayList<FluidStack>();
         for (int i = 0; i < PROCESS_TANKS; i++) {
+            if (processGasContent(i).isEmpty()) boiledBanks &= ~(1 << i);
             var gas = gasDisplay[i == THIRD_FEED ? 10 : i];
             if (!gas.isEmpty()) {
                 // Reactant gases wait for their batch; only products and stored gas leave through the outlets.
-                if (!inputTank(i)) draws.add(new GasLayer(i, gas));
+                if (!inputTank(i) || (boiledBanks>>i&1)!=0) draws.add(new GasLayer(i, gas));
                 vapour.add(gas);
             }
         }
@@ -482,7 +485,10 @@ public class LiddedVesselBlockEntity extends ReactorMachineBlockEntity implement
         long now=level.getGameTime();
         int ticks=lastHeated==Long.MIN_VALUE ? net.createplant.thermal.TankHeating.INTERVAL : (int)Math.clamp(now-lastHeated,1,net.createplant.thermal.TankHeating.INTERVAL);
         lastHeated=now;
+        var liquefied=new boolean[PROCESS_TANKS];
+        for(int i=0;i<PROCESS_TANKS;i++){var f=fluids.get(i+1);liquefied[i]=!f.isEmpty() && !net.createplant.thermal.FluidState.gas(f) && net.createplant.thermal.PhaseChange.ofLiquid(f)!=null;}
         int result=heating.tick(fluids,net.createplant.thermal.TankHeating.burnerWatts(level,base),ignored->Integer.MAX_VALUE,heat,ticks);
+        for(int i=0;i<PROCESS_TANKS;i++) if(liquefied[i] && net.createplant.thermal.FluidState.gas(fluids.get(i+1))) boiledBanks|=1<<i;
         int steam=heating.takeSteam();
         if(steam>0) {
             if(open()) {
