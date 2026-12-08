@@ -16,12 +16,13 @@ public class AirColumnGameTests {
     private static FluidStack air(int amount,double kelvin,double pascal) { return FluidState.with(new FluidStack(CEFluids.AIR_GAS.get(),amount),kelvin,pascal); }
 
     @GameTest(template="test_fractionation",timeoutTicks=100)
-    public static void warmOrWetAirIsRejected(GameTestHelper h) {
+    public static void wetAirIsRejectedAndWarmDryAirIsAccepted(GameTestHelper h) {
         var owner=DistillationGameTests.build(h.getLevel(),h.absolutePos(new BlockPos(5,2,5)),2,14);
         var feed=DistillationGameTests.inlet(owner,2);
-        h.assertTrue(feed.fill(air(1000,300,8e5),EXECUTE)==0,"Warm compressed air is rejected");
+        h.assertTrue(feed.fill(air(1000,300,8e5),EXECUTE)==1000,"Warm dry air is accepted as cooldown air");
+        h.assertTrue(feed.fill(AirImpurities.with(air(1000,300,8e5),AirImpurities.AMBIENT),EXECUTE)==0,"Wet warm air is rejected");
         h.assertTrue(feed.fill(AirImpurities.with(air(1000,100,130000),AirImpurities.AMBIENT),EXECUTE)==0,"Wet cold air is rejected");
-        h.assertTrue(owner.stock(DistillationProfile.AIR)==0,"Nothing entered");h.succeed();
+        h.assertTrue(owner.stock(DistillationProfile.AIR)==1000,"Only the warm dry air is held");h.succeed();
     }
     @GameTest(template="test_fractionation",timeoutTicks=300)
     public static void coldGasGivesColdProductsAndNoLiquid(GameTestHelper h) {

@@ -2,38 +2,30 @@ package net.createplant.client;
 
 import java.util.Arrays;
 import java.util.List;
-import com.simibubi.create.content.kinetics.base.RotatedPillarKineticBlock;
-import com.simibubi.create.content.processing.burner.BlazeBurnerBlock;
-import net.createplant.block.CentrifugalTurbomachineBlock;
-import net.createplant.block.DirectContactCoolerBlock;
-import net.createplant.block.ExchangerStructure;
-import net.createplant.block.MolecularSieveAdsorberBlock;
-import net.createplant.block.entity.MolecularSieveAdsorberBlockEntity;
-import net.createplant.block.entity.ReactorMachineBlockEntity;
-import net.createplant.gametest.ThermalControlGameTests;
-import net.createplant.registry.CEFluids;
-import net.createplant.registry.CEProcessBlocks;
-import net.createplant.thermal.AirImpurities;
-import net.createplant.thermal.FluidState;
-import net.createplant.thermal.TwoPhase;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.material.Fluids;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import com.jesz.createdieselgenerators.CDGBlocks;
-import com.jesz.createdieselgenerators.content.tools.FueledToolItem;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllItems;
 import com.simibubi.create.content.fluids.pipes.EncasedPipeBlock;
-import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
-import com.simibubi.create.foundation.blockEntity.behaviour.filtering.FilteringBehaviour;
+import com.simibubi.create.content.processing.burner.BlazeBurnerBlock;
 import net.createplant.CreatePlant;
+import net.createplant.block.CentrifugalTurbomachineBlock;
+import net.createplant.block.DirectContactCoolerBlock;
+import net.createplant.block.MolecularSieveAdsorberBlock;
+import net.createplant.block.PlateFinHeatExchangerBlock;
 import net.createplant.block.entity.CentrifugalTurbomachineBlockEntity;
 import net.createplant.block.entity.FractionatingColumnBlockEntity;
+import net.createplant.block.entity.MolecularSieveAdsorberBlockEntity;
 import net.createplant.chemistry.DistillationProfile;
+import net.createplant.block.entity.SmartControlPipeBlockEntity;
+import net.createplant.control.ControlLinking;
+import net.createplant.registry.CEAirSeparation;
+import net.createplant.registry.CEHeating;
+import net.createplant.registry.CEFluids;
+import net.createplant.registry.CEPressure;
+import net.createplant.registry.CEProcessBlocks;
 import net.createplant.registry.CETransport;
-import net.createplant.thermal.FluidForm;
-import net.createplant.thermal.FluidThermal;
-import net.createplant.thermal.PhaseChange;
+import net.createplant.thermal.AirImpurities;
+import net.createplant.thermal.FluidState;
+import net.createplant.thermal.TwoPhase;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -42,15 +34,17 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.WorldDataConfiguration;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.PipeBlock;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
+import net.minecraft.world.level.material.Fluids;
+import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
@@ -60,10 +54,11 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Opt-in creative flat world with a liquid nitrogen plant: two nozzles draw air, two centrifugal turbomachines (128 RPM) compress it into one line,
- * a fractionating column (air mode) separates it and liquefies its nitrogen in its own cold box, and the liquid nitrogen is taken from the nitrogen outlet
- * through a smart pipe filtered to liquid nitrogen and a pump into a cryogenic tank; liquid oxygen and crude argon go to their own tanks.
- * {@code -Dcreateplant.liquidNitrogenPlaytest} builds it, runs it for a few minutes while the rates are measured and saves the world;
+ * Opt-in creative flat world with a real air separation plant that makes liquid nitrogen from atmospheric air with no creative cold fluid:
+ * nozzle, three compressor trains (256 RPM), direct contact cooler, molecular sieve, plate-fin main heat exchanger, eleven expansion turbines braked by compressors on one shaft network
+ * and fractionating column; the LN2 draw and the N2 vent are level-controlled by smart control pipes. The plant cools itself down: the column passes warm air through to the
+ * nitrogen return until the feed is cold, then separates.
+ * {@code -Dcreateplant.liquidNitrogenPlaytest} builds it, runs it while the rates are measured and saves the world;
  * add {@code -Dcreateplant.liquidNitrogenPlaytestClose} to quit after that. {@code createplant.liquidNitrogenShots} takes "x,y,z,yaw,pitch" views separated by ";",
  * saved to screenshots/liquid-nitrogen-N.png with the HUD hidden once the world is saved.
  */
@@ -71,23 +66,23 @@ public final class LiquidNitrogenPlaytestWorld {
     private static final Logger LOG = LoggerFactory.getLogger(LiquidNitrogenPlaytestWorld.class);
     private static final String TAG = "LIQUID NITROGEN";
     private static final String WORLD = "createplant-liquid-nitrogen-" + System.currentTimeMillis();
-    private static final int Y = -60, RPM = 128, LOG_TICKS = Integer.getInteger("createplant.liquidNitrogenLog", 200);
-    private static final int WARMUP_TICKS = Integer.getInteger("createplant.liquidNitrogenWarmup", 3600), WINDOW_TICKS = Integer.getInteger("createplant.liquidNitrogenSeconds", 180) * 20;
+    private static final int Y = -60, LOG_TICKS = 200, COOLDOWN_LIMIT = 9000, CHECK_TICKS = 2400, WINDOW_TICKS = Integer.getInteger("createplant.liquidNitrogenSeconds", 300) * 20;
     private static final String[] SHOTS = System.getProperty("createplant.liquidNitrogenShots", "").isEmpty() ? new String[0] : System.getProperty("createplant.liquidNitrogenShots").split(";");
     /** Where the plant stands: the player's world at the origin, a far corner of the test world for the probe. */
     public static BlockPos ORIGIN = BlockPos.ZERO;
-    private static final int BOOSTER_RPM = Integer.getInteger("createplant.liquidNitrogenBooster", 50), COLD_KELVIN = Integer.getInteger("createplant.liquidNitrogenColdKelvin", 125), SECOND_RPM = Integer.getInteger("createplant.liquidNitrogenSecond", 128), COLD_PUMP_RPM = Integer.getInteger("createplant.liquidNitrogenColdPump", 2), BOOT_TICKS = Integer.getInteger("createplant.liquidNitrogenBoot", 2400);
-    private static final boolean DEBUG = Boolean.getBoolean("createplant.liquidNitrogenDebug");
+    /** Three compressor trains at 256 RPM (12.8 mB/t each), eleven expanders and eleven brake compressors on one shaft at 72 RPM, the vent and product levels in percent. */
+    private static final int TRAINS = 3, TRAIN_RPM = 256, EXPANDERS = 11, BRAKES = 11, SHAFT_RPM = 72, LEVEL_PERCENT = 20, REGEN_PERCENT = 25;
     private static PlaytestPlant plant;
     private static ServerLevel world;
     private static volatile String failure, verdict;
     private static volatile boolean done;
     private static int phase, ticks, shot, shotTicks;
-    private static long serverTicks;
-    private static BlockPos nitrogenTank = BlockPos.ZERO, oxygenTank, stage1, stage2, boost, expander, coolerTop, sieve, columnPos, bootTank;
-    private static ReactorMachineBlockEntity[] exchangers;
-    private static FluidStack lastCooler = FluidStack.EMPTY, lastDry = FluidStack.EMPTY, lastExp = FluidStack.EMPTY;
-    private static double startNitrogen, startOxygen;
+    private static long serverTicks, leftCooldown = -1;
+    private static BlockPos nitrogenTank = BlockPos.ZERO, coolerTop, sieve, columnPos, exchanger, draw, vent;
+    private static BlockPos[] trains, expanders;
+    private static FluidStack lastCooler = FluidStack.EMPTY, lastDry = FluidStack.EMPTY;
+    private static int startNitrogen, lastNitrogen;
+    private static boolean steady = true;
 
     private LiquidNitrogenPlaytestWorld() { }
 
@@ -164,9 +159,29 @@ public final class LiquidNitrogenPlaytestWorld {
             : state.setValue(PipeBlock.PROPERTY_BY_DIRECTION.get(side), true));
     }
 
-    private static void pillar(BlockPos centre) {
-        for (int y = ORIGIN.getY() + Y; y < centre.getY() - 1; y++) if (world.getBlockState(new BlockPos(centre.getX(), y, centre.getZ())).isAir())
-            plant.put(new BlockPos(centre.getX(), y, centre.getZ()), Blocks.SMOOTH_STONE.defaultBlockState());
+    /** A stainless manifold running east along x0..x1 at height dy and depth z: every 4th cell from {@code tapX} also opens toward {@code tap}, and a pump stands between two taps about every 10 cells. */
+    private static void manifold(int x0, int x1, int dy, int z, Direction tap, int tapX, boolean openEnd) {
+        int sincePump = 0;
+        for (int x = x0; x <= x1; x++) {
+            boolean isTap = x >= tapX && (x - tapX) % 4 == 0, end = x == x1 && !openEnd;
+            BlockPos cell = at(x, dy, z);
+            if (++sincePump >= 10 && !isTap && !end && (x - tapX) % 4 == 2) {
+                plant.put(cell, stainlessPump().setValue(BlockStateProperties.FACING, Direction.EAST));
+                plant.PUMPS.add(cell);
+                sincePump = 0;
+            } else {
+                var state = CETransport.STAINLESS_PIPE.get().defaultBlockState();
+                for (Direction side : Direction.values())
+                    state = state.setValue(PipeBlock.PROPERTY_BY_DIRECTION.get(side), side == Direction.WEST || side == Direction.EAST && !end || isTap && side == tap);
+                plant.put(cell, state);
+            }
+            plant.LINES.add(cell);
+        }
+    }
+
+    /** A turbomachine facing north on a stone pillar; its shaft is laid by the caller. */
+    private static void turbo(BlockPos centre) {
+        CentrifugalTurbomachineBlock.place(world, centre, Direction.NORTH);
     }
 
     private static void creative(BlockPos pos, FluidStack stack) {
@@ -174,13 +189,18 @@ public final class LiquidNitrogenPlaytestWorld {
         if (!stack.isEmpty()) plant.supply(pos, stack);
     }
 
-    /** A pump on the west face of a column outlet cell (liquid only) and a cryogenic tank (two high) after it; returns the lower tank block. */
+    /** A stainless pump on the west face of a column outlet cell (liquid only), a smart control pipe that holds the level of the cryogenic tank (two high) behind it; returns the lower tank block. */
     private static BlockPos liquidTo(BlockPos cell, BlockPos sign, String name) {
         plant.put(cell, stainlessPump().setValue(BlockStateProperties.FACING, Direction.WEST));
         plant.PUMPS.add(cell);
-        BlockPos tank = cell.west();
+        draw = cell.west();
+        plant.put(draw, CEHeating.SMART_PIPE.get().defaultBlockState().setValue(BlockStateProperties.AXIS, Direction.Axis.X));
+        BlockPos tank = draw.west();
         plant.put(tank, CETransport.CRYOGENIC_TANK.get().defaultBlockState());
         plant.put(tank.above(), CETransport.CRYOGENIC_TANK.get().defaultBlockState());
+        var valve = (SmartControlPipeBlockEntity) world.getBlockEntity(draw);
+        if (!ControlLinking.linkLocal(valve, tank)) throw new IllegalStateException("The LN2 draw valve cannot pair with the cryogenic tank");
+        valve.setSetting(LEVEL_PERCENT);
         plant.sign(sign, name);
         return tank;
     }
@@ -202,91 +222,122 @@ public final class LiquidNitrogenPlaytestWorld {
         level.setDayTime(6000);
         plant = new PlaytestPlant(level, ORIGIN.getY() + Y);
         world = level;
+        serverTicks = 0;
+        leftCooldown = -1;
         var S = Direction.SOUTH;
         var N = Direction.NORTH;
+        var E = Direction.EAST;
+        var W = Direction.WEST;
+        int last = 8 + 4 * (TRAINS - 1), xc = last + 8, xs = xc + 8, xp = xs + 12, xcol = xp + 4 * Math.max(EXPANDERS, 4) - 4;
 
-        // 1. Air intake and the two main-air compressor stages (128 RPM, x8 each: 0.8 MPa, then 6.5 MPa).
-        BlockPos nozzle = at(4, 2, 0), c1 = at(8, 3, 0), c2 = at(16, 3, 0);
-        plant.put(nozzle, AllBlocks.NOZZLE.getDefaultState().setValue(BlockStateProperties.FACING, Direction.UP));
-        plant.compressor(c1, RPM);
-        plant.compressor(c2, SECOND_RPM);
-        plant.route(Direction.DOWN, at(4, 1, 0), List.of(at(4, 0, 0), at(4, 0, 2), at(4, 9, 2), at(8, 9, 2), at(8, 9, -2), at(8, 3, -2)), S);
-        plant.route(Direction.UP, PlaytestPlant.discharge(c1), List.of(at(9, 11, -1), at(16, 11, -1), at(16, 11, -2), at(16, 3, -2)), S);
+        // 1. One nozzle, a suction header and TRAINS parallel compressors (256 RPM, x16: 1.6 MPa, 12.8 mB/t each); their discharges join in one header.
+        plant.put(at(2, 2, -3), AllBlocks.NOZZLE.getDefaultState().setValue(BlockStateProperties.FACING, Direction.UP));
+        plant.route(Direction.DOWN, at(2, 1, -3), List.of(at(last, 1, -3)), S);
+        trains = new BlockPos[TRAINS];
+        for (int i = 0; i < TRAINS; i++) {
+            int x = 8 + 4 * i;
+            trains[i] = at(x, 1, 0);
+            plant.compressor(trains[i], TRAIN_RPM);
+            if (i < TRAINS - 1) tee(at(x, 1, -3), S);
+            plant.route(S, at(x, 1, -2), List.of(), S);
+        }
+        plant.route(Direction.UP, PlaytestPlant.discharge(trains[0]), List.of(at(9, 6, -1), at(xc - 4, 6, -1), at(xc - 4, 6, -4), at(xc - 4, 1, -4), at(xc, 1, -4), at(xc, 1, -1)), S, 2);
+        for (int i = 1; i < TRAINS; i++) {
+            int x = 9 + 4 * i;
+            plant.route(Direction.UP, PlaytestPlant.discharge(trains[i]), List.of(at(x, 5, -1)), Direction.UP);
+            tee(at(x, 6, -1), Direction.DOWN);
+        }
 
         // 2. Direct contact cooler (six high): cooling water from a creative tank at ambient, the warm water into one that voids it.
-        BlockPos cooler = at(26, 0, 0);
+        BlockPos cooler = at(xc, 0, 0);
         var sections = new DirectContactCoolerBlock.Section[] {DirectContactCoolerBlock.Section.BOTTOM, DirectContactCoolerBlock.Section.INLET, DirectContactCoolerBlock.Section.MIDDLE,
             DirectContactCoolerBlock.Section.MIDDLE, DirectContactCoolerBlock.Section.MIDDLE, DirectContactCoolerBlock.Section.TOP};
         for (int i = 0; i < sections.length; i++) plant.put(cooler.above(i), CEProcessBlocks.DIRECT_CONTACT_COOLER.get().defaultBlockState()
             .setValue(DirectContactCoolerBlock.FACING, N).setValue(DirectContactCoolerBlock.SECTION, sections[i]));
-        plant.route(N, at(26, 0, -1), List.of(at(26, 0, -4)), N);
-        creative(at(26, 0, -5), FluidStack.EMPTY);
-        plant.route(S, at(26, 5, -4), List.of(at(26, 5, -1)), S);
-        creative(at(26, 5, -5), FluidState.with(new FluidStack(Fluids.WATER, 1000), 293.15, 101325));
-        plant.route(Direction.UP, PlaytestPlant.discharge(c2), List.of(at(17, 5, -3), at(17, 1, -3), at(26, 1, -3), at(26, 1, -1)), S);
+        plant.route(N, at(xc, 0, -1), List.of(at(xc, 0, -4)), N);
+        creative(at(xc, 0, -5), FluidStack.EMPTY);
+        plant.route(S, at(xc, 5, -4), List.of(at(xc, 5, -1)), S);
+        creative(at(xc, 5, -5), FluidState.with(new FluidStack(Fluids.WATER, 1000), 293.15, 101325));
         coolerTop = cooler.above(5);
 
-        // 3. Molecular sieve adsorber over a blaze burner (regeneration heat): wet air in at the top front, dry air out at the bottom front.
-        sieve = at(40, 3, 0);
+        // 3. Molecular sieve adsorber over a blaze burner (regeneration heat): wet air in at the top front, dry air out at the bottom front, the vent beside the top.
+        sieve = at(xs, 3, 0);
         MolecularSieveAdsorberBlock.place(level, sieve, N);
-        plant.burner(at(40, 1, 0), BlazeBurnerBlock.HeatLevel.KINDLED);
-        plant.put(at(40, 0, 0), Blocks.SMOOTH_STONE.defaultBlockState());
-        plant.route(Direction.UP, at(26, 6, 0), List.of(at(26, 8, 0), at(40, 8, 0), at(40, 8, -1), at(40, 4, -1)), S);
+        plant.burner(at(xs, 1, 0), BlazeBurnerBlock.HeatLevel.KINDLED);
+        plant.put(at(xs, 0, 0), Blocks.SMOOTH_STONE.defaultBlockState());
+        plant.route(Direction.UP, at(xc, 6, 0), List.of(at(xc, 8, 0), at(xs, 8, 0), at(xs, 8, -1), at(xs, 4, -1)), S);
+        plant.route(Direction.UP, at(xs, 5, 0), List.of(at(xs + 4, 5, 0)), E);
+        creative(at(xs + 5, 5, 0), FluidStack.EMPTY);
 
-        // 4. Booster compressor (64 RPM) and expansion turbine on one shaft network: a gearbox between them, one creative motor.
-        BlockPos c3 = at(50, 3, -12), exp = at(50, 3, -8);
-        CentrifugalTurbomachineBlock.place(level, c3, N);
-        CentrifugalTurbomachineBlock.place(level, exp, N);
-        pillar(c3);
-        pillar(exp);
-        plant.put(at(50, 3, -10), AllBlocks.GEARBOX.getDefaultState().setValue(RotatedPillarKineticBlock.AXIS, Direction.Axis.Y));
-        plant.motor(at(51, 3, -10), Direction.WEST, BOOSTER_RPM);
-        plant.route(N, at(40, 2, -1), List.of(at(40, 2, -14), at(40, 3, -14), at(50, 3, -14)), S);
-        boost = c3;
-        expander = exp;
-        stage1 = c1;
-        stage2 = c2;
+        // 4. The main heat exchanger (plate-fin, four high, feed on its south face) stands high on a pillar beside the column's nitrogen outlet so that the returns are short: the
+        // dry air enters at the warm top and leaves at the cold bottom; the cold nitrogen returns on its west face and the cold oxygen on its east face, bottom to top.
+        int yp = 10;
+        exchanger = at(xp, yp + 3, -8);
+        for (int y = 0; y < yp; y++) plant.put(at(xp, y, -8), Blocks.SMOOTH_STONE.defaultBlockState());
+        for (int i = 0; i < 4; i++) plant.put(at(xp, yp + i, -8), CEAirSeparation.PLATE_FIN_HEAT_EXCHANGER.get().defaultBlockState().setValue(PlateFinHeatExchangerBlock.FACING, S)
+            .setValue(PlateFinHeatExchangerBlock.SECTION, i == 0 ? PlateFinHeatExchangerBlock.Section.BOTTOM : i == 3 ? PlateFinHeatExchangerBlock.Section.TOP : PlateFinHeatExchangerBlock.Section.MIDDLE));
+        plant.route(N, at(xs, 2, -1), List.of(at(xs, 2, -6), at(xs, yp + 3, -6), at(xp, yp + 3, -6), at(xp, yp + 3, -7)), N);
 
-        // 5. The main exchanger (12 long): the air enters at its east end and leaves at the west end next to the turbine; the cold vapour flows the other way.
-        BlockPos e1 = at(56, 3, -10);
-        exchangers = new ReactorMachineBlockEntity[] {ThermalControlGameTests.exchanger(level, e1, Direction.EAST, 12, ExchangerStructure.Kind.SHELL)};
-        for (BlockPos end : new BlockPos[] {e1, e1.east(11)}) for (int y = ORIGIN.getY() + Y; y < end.getY(); y++) plant.put(new BlockPos(end.getX(), y, end.getZ()), Blocks.SMOOTH_STONE.defaultBlockState());
-        plant.route(Direction.UP, PlaytestPlant.discharge(c3), List.of(at(68, 5, -13), at(68, 5, -10), at(68, 3, -10)), Direction.WEST);
-        plant.route(Direction.WEST, at(55, 3, -10), List.of(at(55, 6, -10), at(51, 6, -10), at(51, 6, -9), at(51, 5, -9)), Direction.DOWN);
-
-        // 6. The expander's two-phase outlet (a few percent liquid air) feeds the column directly; the column's liquid credit adds the small parcels up.
-        var column = plant.column(at(52, 0, 0), "air");
+        // 5. The column and its products. Nitrogen (top) and oxygen (bottom) leave through the north face and return through the exchanger; argon is vented.
+        var column = plant.column(at(xcol, 0, 0), "air");
         columnPos = column.getBlockPos();
-        plant.route(S, at(50, 3, -6), List.of(at(50, 3, -4), at(55, 3, -4), at(55, 3, 0), at(55, 2, 0), at(54, 2, 0)), Direction.WEST, 1);
-        // Products: the north face of an outlet cell gives cold gas, its west face only the liquid. Liquid oxygen and nitrogen go into cryogenic tanks west of the column.
-        oxygenTank = liquidTo(at(51, 0, 0), at(49, 0, 0), "液体酸素");
-        nitrogenTank = liquidTo(at(51, 13, 0), at(49, 0, -1), "液体窒素");
-        for (int y = 2; y < 13; y++) plant.put(at(50, y, 0), Blocks.SMOOTH_STONE.defaultBlockState());
-        gasToVoid(at(52, 0, -1));
-        gasToVoid(at(52, 9, -1));
-        plant.put(at(52, 13, -1), stainlessPump().setValue(BlockStateProperties.FACING, N));
-        plant.PUMPS.add(at(52, 13, -1));
+        column.setColumnKelvin(293.15); // the test builder hands over a cold column: this one starts as warm as the air
+        plant.put(at(xcol, 13, -1), stainlessPump().setValue(BlockStateProperties.FACING, N));
+        plant.PUMPS.add(at(xcol, 13, -1));
+        plant.route(N, at(xcol, 13, -2), List.of(at(xcol, 13, -4), at(xp - 3, 13, -4), at(xp - 3, yp, -4), at(xp - 3, yp, -8), at(xp - 1, yp, -8)), E);
+        plant.put(at(xcol, 0, -1), stainlessPump().setValue(BlockStateProperties.FACING, N));
+        plant.PUMPS.add(at(xcol, 0, -1));
+        plant.route(N, at(xcol, 0, -2), List.of(at(xcol, 0, -5), at(xp + 3, 0, -5), at(xp + 3, yp, -5), at(xp + 3, yp, -8), at(xp + 1, yp, -8)), W);
+        gasToVoid(at(xcol, 9, -1));
+        nitrogenTank = liquidTo(at(xcol - 1, 13, 0), at(xcol - 4, 0, 0), "液体窒素");
+        for (int y = 0; y < 13; y++) plant.put(at(xcol - 3, y, 0), Blocks.SMOOTH_STONE.defaultBlockState());
 
-        // 7. The column's cold nitrogen is the cold stream of the main exchanger (counter-current to the air); the warm gas regenerates the adsorber, the rest vents.
-        plant.route(N, at(52, 13, -2), List.of(at(52, 13, -11), at(56, 13, -11), at(56, 7, -11), at(56, 7, -10), at(56, 4, -10)), Direction.DOWN);
-        plant.route(Direction.UP, at(67, 4, -10), List.of(at(67, 8, -10), at(44, 8, -10), at(44, 8, -3)), S);
-        creative(at(44, 8, -2), FluidStack.EMPTY);
-        tee(at(44, 8, -10), Direction.DOWN);
-        plant.route(Direction.DOWN, at(44, 7, -10), List.of(at(44, 3, -10), at(44, 3, 3), at(40, 3, 3), at(40, 3, 1)), N);
+        // 6. The warm returns: the nitrogen feeds the sieve's regeneration (and the rest vents), the oxygen vents.
+        plant.route(W, at(xp - 1, yp + 3, -8), List.of(at(xp - 5, yp + 3, -8), at(xp - 5, 9, -8), at(xp - 5, 9, 3), at(xs, 9, 3), at(xs, 3, 3), at(xs, 3, 1)), N);
+        tee(at(xp - 3, yp + 3, -8), N);
+        vent = at(xp - 3, yp + 3, -9);
+        plant.put(vent, CEHeating.SMART_PIPE.get().defaultBlockState().setValue(BlockStateProperties.AXIS, Direction.Axis.Z));
+        plant.route(N, at(xp - 3, yp + 3, -10), List.of(at(xp - 3, yp + 3, -12)), N);
+        creative(at(xp - 3, yp + 3, -13), FluidStack.EMPTY);
+        var ventValve = (SmartControlPipeBlockEntity) world.getBlockEntity(vent);
+        if (!ControlLinking.linkLocal(ventValve, sieve)) throw new IllegalStateException("The regeneration vent valve cannot pair with the sieve");
+        ventValve.setSetting(REGEN_PERCENT);
+        plant.route(E, at(xp + 1, yp + 3, -8), List.of(at(xp + 4, yp + 3, -8)), E);
+        creative(at(xp + 5, yp + 3, -8), FluidStack.EMPTY);
 
-        // Cooldown: a creative tank of cold dry air joins the return line at the cold end of the exchanger until the cycle has cooled itself down; then it is emptied.
-        bootTank = at(62, 7, -10);
-        var cold = FluidState.with(new FluidStack(CEFluids.NITROGEN_GAS.get(), 1000), COLD_KELVIN, 3.7e5);
-        plant.route(Direction.WEST, at(61, 7, -10), List.of(at(57, 7, -10)), Direction.WEST);
-        tee(at(56, 7, -10), Direction.EAST);
-        creative(bootTank, cold);
+        // 7. Expansion: the cold air (0.8 MPa) goes through EXPANDERS turbines (64 RPM, near their best efficiency) to the column's atmospheric pressure. Their shaft is one network with
+        // BRAKES compressors that take the shaft work (air from nozzles into voids): that work is what really cools the gas, so the plant makes its own cold.
+        int xe = xcol + 2 - 4 * (EXPANDERS - 1), zr = 14, ze = zr - 2;
+        plant.route(S, at(xp, yp, -7), List.of(at(xp, yp, 9), at(xp, 6, 9), at(xp, 6, zr - 1)), E, 5);
+        manifold(xp + 1, xe + 4 * (EXPANDERS - 1) + 1, 6, zr - 1, Direction.DOWN, xe + 1, false);
+        expanders = new BlockPos[EXPANDERS];
+        int xl = xe + 4 * (EXPANDERS + BRAKES) - 4;
+        for (int i = 0; i < EXPANDERS + BRAKES; i++) {
+            int x = xe + 4 * i;
+            BlockPos c = at(x, 1, zr);
+            turbo(c);
+            plant.put(at(x, 1, zr + 2), AllBlocks.SHAFT.getDefaultState().setValue(BlockStateProperties.AXIS, Direction.Axis.Z));
+            plant.put(at(x, 1, zr + 3), AllBlocks.GEARBOX.getDefaultState().setValue(BlockStateProperties.AXIS, Direction.Axis.Y));
+            if (i < EXPANDERS + BRAKES - 1) for (int k = 1; k <= 3; k++) plant.put(at(x + k, 1, zr + 3), AllBlocks.SHAFT.getDefaultState().setValue(BlockStateProperties.AXIS, Direction.Axis.X));
+            if (i < EXPANDERS) {
+                expanders[i] = c;
+                plant.route(Direction.DOWN, at(x + 1, 5, zr - 1), List.of(at(x + 1, 3, zr - 1)), Direction.DOWN);
+                if (i == EXPANDERS - 1) plant.route(N, at(x, 1, ze), List.of(at(x, 1, 0), at(x, 2, 0)), W, 2);
+                else if (i == 0) plant.route(N, at(x, 1, ze), List.of(at(x, 1, 6)), E);
+                else plant.route(N, at(x, 1, ze), List.of(at(x, 1, 7)), N);
+            } else {
+                plant.put(at(x, 2, zr - 7), AllBlocks.NOZZLE.getDefaultState().setValue(BlockStateProperties.FACING, Direction.UP));
+                plant.route(Direction.DOWN, at(x, 1, zr - 7), List.of(at(x, 1, ze)), S);
+                plant.route(Direction.UP, at(x + 1, 3, zr - 1), List.of(at(x + 1, 5, zr - 1)), Direction.UP);
+                creative(at(x + 1, 6, zr - 1), FluidStack.EMPTY);
+            }
+        }
+        if (EXPANDERS > 1) { manifold(xe + 1, xe + 4 * (EXPANDERS - 1) - 1, 1, 6, S, xe + 4, true); tee(at(xe + 4 * (EXPANDERS - 1), 1, 6), Direction.WEST); }
+        plant.motor(at(xl + 1, 1, zr + 3), W, SHAFT_RPM);
 
         plant.driveAll();
-        // A pump moves rpm/2 mB per tick: the nitrogen outlet's pump is turned slowly so that it draws less cold gas than the column makes. The column then keeps a stock of cold nitrogen,
-        // which is what its liquid credit is counted against, and the cold stream through the exchanger stays steady.
-        for (BlockPos[] drive : plant.DRIVES) if (drive[0].equals(at(52, 13, -1))) ((com.simibubi.create.content.kinetics.motor.CreativeMotorBlockEntity) world.getBlockEntity(drive[1])).generatedSpeed.setValue(COLD_PUMP_RPM);
         if (player != null) {
-            player.teleportTo(level, 30, Y, 12, 180, 0);
+            player.teleportTo(level, xp + 20, Y, 30, 180, 0);
             player.setItemSlot(EquipmentSlot.HEAD, AllItems.GOGGLES.asStack());
             player.setItemSlot(EquipmentSlot.MAINHAND, AllItems.WRENCH.asStack());
         }
@@ -301,52 +352,40 @@ public final class LiquidNitrogenPlaytestWorld {
         return s;
     }
 
+    private static FluidStack port(BlockPos pos, Direction side) {
+        var handler = world.getCapability(Capabilities.FluidHandler.BLOCK, pos, side);
+        return handler == null || handler.getTanks() == 0 ? FluidStack.EMPTY : handler.getFluidInTank(0);
+    }
+
     /** One line per stage of the chain. */
     public static String stages() {
-        var a = (CentrifugalTurbomachineBlockEntity) world.getBlockEntity(stage1);
-        var b = (CentrifugalTurbomachineBlockEntity) world.getBlockEntity(stage2);
-        var c = (CentrifugalTurbomachineBlockEntity) world.getBlockEntity(boost);
-        var x = (CentrifugalTurbomachineBlockEntity) world.getBlockEntity(expander);
-        var cooler = world.getCapability(Capabilities.FluidHandler.BLOCK, coolerTop, Direction.UP);
         var ads = (MolecularSieveAdsorberBlockEntity) world.getBlockEntity(sieve);
         var col = (FractionatingColumnBlockEntity) world.getBlockEntity(columnPos);
         var sb = new StringBuilder();
-        sb.append("\n  compressor 1 ").append(a.status()).append(" ratio ").append(String.format("%.2f", a.ratio())).append(" flow ").append(a.flow()).append(" | ").append(state(a.outlet().getFluid()));
-        sb.append("\n  compressor 2 ").append(b.status()).append(" ratio ").append(String.format("%.2f", b.ratio())).append(" flow ").append(b.flow()).append(" | ").append(state(b.outlet().getFluid()));
+        int flow = 0;
+        for (BlockPos t : trains) flow += ((CentrifugalTurbomachineBlockEntity) world.getBlockEntity(t)).flow();
+        var first = (CentrifugalTurbomachineBlockEntity) world.getBlockEntity(trains[0]);
+        sb.append("\n  compressors  ").append(first.status()).append(" ratio ").append(String.format("%.2f", first.ratio())).append(" flow ").append(flow).append(" mB/t of ").append(trains.length).append(" | ").append(state(first.outlet().getFluid()));
         sb.append("\n  cooler out   ").append(state(lastCooler));
         sb.append("\n  adsorber     ").append(ads.status()).append(" bed ").append(ads.activeBed() == 0 ? "A" : "B").append(" load ").append(Math.round(ads.load(0))).append("/").append(Math.round(ads.load(1)))
-            .append(" ").append(ads.bed(0)).append("/").append(ads.bed(1)).append(" regen flow ").append(ads.regenFlow()).append(" | dry ").append(state(lastDry));
-        sb.append("\n  booster      ").append(c.status()).append(" ratio ").append(String.format("%.2f", c.ratio())).append(" flow ").append(c.flow()).append(String.format(" work %.0f W", c.work())).append(" | ").append(state(c.outlet().getFluid()));
-        for (int i = 0; i < exchangers.length; i++) sb.append("\n  exchanger ").append(i + 1).append("  ").append(exchangers[i].status()).append(" frost ").append(String.format("%.1f", exchangers[i].thermal().frost())).append(" moved ").append(exchangers[i].thermal().coldFlow()).append("/").append(exchangers[i].thermal().hotFlow())
-            .append(" | air in ").append(state(exchangers[i].thermal().tank(0).getFluid())).append(" | N2 in ").append(state(exchangers[i].thermal().tank(2).getFluid())).append(" | air out ").append(state(exchangers[i].thermal().tank(1).getFluid())).append(" | N2 out ").append(state(exchangers[i].thermal().tank(3).getFluid()));
-        sb.append("\n  expander     ").append(x.status()).append(" eff ").append(String.format("%.2f", x.efficiency())).append(" flow ").append(x.flow()).append(String.format(" work %.0f W of %.0f W", x.work(), x.available())).append(" | ").append(state(x.inlet().getFluid())).append(" | last out ").append(state(lastExp));
-        sb.append("\n  column       ").append(col.status()).append(" air ").append(col.stock(DistillationProfile.AIR)).append(" O2 ").append(col.stock(DistillationProfile.OXYGEN)).append(" N2 ").append(col.stock(DistillationProfile.NITROGEN)).append(" Ar ").append(col.stock(DistillationProfile.ARGON));
-        sb.append("\n  cold-start N2 tanks ").append(plant.amount(bootTank, null, null)).append(" mB");
-        if (DEBUG) {
-            var idle = new StringBuilder();
-            for (BlockPos pump : plant.PUMPS) if (world.getBlockEntity(pump) instanceof com.simibubi.create.content.kinetics.base.KineticBlockEntity k && k.getSpeed() == 0) idle.append(' ').append(pump.subtract(ORIGIN).toShortString());
-            sb.append("\n  pumps standing still:").append(idle);
-            var port = world.getCapability(Capabilities.FluidHandler.BLOCK, columnPos.offset(0, 13, 0), Direction.NORTH);
-            sb.append("\n  N2 outlet port: ").append(port == null ? "none" : port.getTanks() + " tanks, drain(100) = " + state(port.drain(100, IFluidHandler.FluidAction.SIMULATE)) + ", tank0 " + state(port.getFluidInTank(0)) + ", tank1 " + state(port.getFluidInTank(1)));
-            BlockPos[] watch = {at(61, 7, -10), at(60, 7, -10), at(57, 7, -10), at(56, 7, -10), at(56, 6, -10), at(56, 4, -10), at(56, 7, -11), at(52, 13, -2), at(50, 3, -6), at(50, 3, -5), at(55, 2, 0), at(54, 2, 0)};
-            for (int k = 0; k < watch.length; k++) {
-                BlockPos cell = watch[k];
-                sb.append("\n    line ").append(cell.subtract(ORIGIN).toShortString()).append(' ').append(world.getBlockState(cell).getBlock().getDescriptionId().replace("block.create_refinery_n_reactors.", ""));
-                if (world.getBlockEntity(cell) instanceof com.simibubi.create.foundation.blockEntity.SmartBlockEntity smart && smart.getBehaviour(com.simibubi.create.content.fluids.FluidTransportBehaviour.TYPE) instanceof com.simibubi.create.content.fluids.FluidTransportBehaviour fb) for (Direction d : Direction.values()) {
-                    var conn = fb.getConnection(d);
-                    if (conn != null) sb.append(" ").append(d.getName()).append(conn.hasFlow() ? "(flow " + state(conn.getProvidedFluid()) + ")" : "(-)");
-                }
-            }
-            for (BlockPos cell : plant.LINES) {
-                var f = world.getCapability(Capabilities.FluidHandler.BLOCK, cell, null);
-                if (f != null && f.getTanks() > 0 && !f.getFluidInTank(0).isEmpty() && cell.getX() - ORIGIN.getX() >= 44) sb.append("\n    ").append(cell.subtract(ORIGIN).toShortString()).append(' ').append(state(f.getFluidInTank(0)));
-            }
-        }
-        if (world.getBlockEntity(at(52, 13, -1)) instanceof com.simibubi.create.content.kinetics.base.KineticBlockEntity pump) sb.append("\n  cold pump    ").append(pump.getSpeed()).append(" RPM");
-        var broken = new StringBuilder();
-        for (BlockPos cell : plant.LINES) if (world.getBlockState(cell).isAir()) broken.append(' ').append(cell.subtract(ORIGIN).toShortString());
-        if (!broken.isEmpty()) sb.append("\n  BROKEN LINES").append(broken);
-        sb.append("\n  tanks        LN2 ").append(plant.amount(nitrogenTank, null, null)).append(" mB, LOX ").append(plant.amount(oxygenTank, null, null)).append(" mB");
+            .append(" ").append(ads.bed(0)).append("/").append(ads.bed(1)).append(" regen tank ").append(state(ads.regenTank().getFluid())).append(" flow ").append(ads.regenFlow()).append(" | dry ").append(state(lastDry));
+        var bottom = exchanger.below(3);
+        var tip = new java.util.ArrayList<net.minecraft.network.chat.Component>();
+        ((net.createplant.block.entity.PlateFinHeatExchangerBlockEntity) world.getBlockEntity(exchanger)).addToGoggleTooltip(tip, false);
+        sb.append("\n  exchanger    feed in ").append(state(port(exchanger, Direction.SOUTH))).append(" | feed out ").append(state(port(bottom, Direction.SOUTH)));
+        sb.append("\n               N2 in ").append(state(port(bottom, Direction.WEST))).append(" | N2 out ").append(state(port(exchanger, Direction.WEST)));
+        sb.append("\n               O2 in ").append(state(port(bottom, Direction.EAST))).append(" | O2 out ").append(state(port(exchanger, Direction.EAST)));
+        sb.append("\n               ").append(tip.size() > 1 ? tip.get(1).getString() : "").append(" | ").append(tip.size() > 5 ? tip.get(5).getString() : "").append(" | ").append(tip.size() > 6 ? tip.get(6).getString() : "");
+        int expanded = 0; double eta = 0, work = 0;
+        for (BlockPos e : expanders) { var m = (CentrifugalTurbomachineBlockEntity) world.getBlockEntity(e); expanded += m.flow(); eta += m.efficiency() / expanders.length; work += m.work(); }
+        sb.append("\n  expanders    ").append(expanded).append(" mB/t of ").append(expanders.length).append(", eta ").append(String.format("%.2f", eta)).append(", ").append(Math.round(work / 1000)).append(" kW | out ").append(state(port(expanders[0].north(2), Direction.SOUTH)));
+        var valve = (net.createplant.block.entity.SmartControlPipeBlockEntity) world.getBlockEntity(draw);
+        sb.append("\n  column       ").append(col.status()).append(" ").append(String.format("%.0f", col.columnKelvin())).append("K air ").append(col.stock(DistillationProfile.AIR)).append(" O2 ").append(col.stock(DistillationProfile.OXYGEN))
+            .append(" N2 ").append(col.stock(DistillationProfile.NITROGEN)).append(" Ar ").append(col.stock(DistillationProfile.ARGON));
+        sb.append("\n  LN2 draw     level ").append(String.format("%.2f", valve.pv())).append("% opening ").append(String.format("%.2f", valve.opening())).append(" flow ").append(valve.flow()).append(" ").append(valve.status());
+        var ventValve = (SmartControlPipeBlockEntity) world.getBlockEntity(vent);
+        sb.append("\n  N2 vent      regen level ").append(String.format("%.2f", ventValve.pv())).append("% opening ").append(String.format("%.2f", ventValve.opening())).append(" flow ").append(ventValve.flow()).append(" ").append(ventValve.status());
+        sb.append("\n  tank         LN2 ").append(plant.amount(nitrogenTank, null, null)).append(" mB");
         return sb.toString();
     }
 
@@ -358,31 +397,38 @@ public final class LiquidNitrogenPlaytestWorld {
         }
     }
 
-    /** One server tick of the plant: the cooldown tank is emptied after BOOT_TICKS, the chain is logged and measured. */
+    /** One server tick of the plant: the chain is logged every LOG_TICKS and the liquid nitrogen is measured once the column has left its cooldown. */
     public static void step() {
         serverTicks++;
         var coolerPort = world.getCapability(Capabilities.FluidHandler.BLOCK, coolerTop, Direction.UP);
         if (coolerPort != null && !coolerPort.getFluidInTank(0).isEmpty()) lastCooler = coolerPort.getFluidInTank(0).copy();
         if (world.getBlockEntity(sieve) instanceof MolecularSieveAdsorberBlockEntity ads && !ads.dryTank().isEmpty()) lastDry = ads.dryTank().getFluid().copy();
-        if (world.getBlockEntity(expander) instanceof CentrifugalTurbomachineBlockEntity xe && !xe.inlet().isEmpty()) lastExp = xe.inlet().getFluidInTank(0).copy();
         if (serverTicks == 5 || serverTicks == 40) plant.correctDrives((pos, speed) -> speed < 0);
-        if (serverTicks == BOOT_TICKS) {
-            plant.supply(bootTank, FluidStack.EMPTY);
-            LOG.info("{} cooldown nitrogen switched off at t={}{}", TAG, serverTicks, stages());
-        }
-        long measured = serverTicks - WARMUP_TICKS;
-        if (measured == 0) {
-            startNitrogen = plant.amount(nitrogenTank, null, null);
-            startOxygen = plant.amount(oxygenTank, null, null);
+        var col = (FractionatingColumnBlockEntity) world.getBlockEntity(columnPos);
+        if (leftCooldown < 0 && col.status().equals("running")) {
+            leftCooldown = serverTicks;
+            LOG.info("{} column left its cooldown at t={} ({} s){}", TAG, serverTicks, serverTicks / 20, stages());
         }
         if (serverTicks % LOG_TICKS == 0) LOG.info("{} t={}{}", TAG, serverTicks, stages());
-        if (measured < WINDOW_TICKS) return;
-        double seconds = WINDOW_TICKS / 20.0;
+        if (leftCooldown < 0) {
+            if (serverTicks < COOLDOWN_LIMIT) return;
+            verdict = "FAILED: the column never left its cooldown within " + serverTicks + " ticks" + stages();
+            plant.requireNoWear();
+            done = true;
+            return;
+        }
+        long measured = serverTicks - leftCooldown;
         int stored = plant.amount(nitrogenTank, null, null);
-        double made = stored - startNitrogen, lox = plant.amount(oxygenTank, null, null) - startOxygen;
-        String summary = String.format("liquid nitrogen %.3f mB/s (%d mB in the tank), liquid oxygen %.3f mB/s over %.0f s after the cooldown nitrogen was switched off at t=%d%s",
-            made / seconds, stored, lox / seconds, seconds, BOOT_TICKS, stages());
-        verdict = serverTicks > BOOT_TICKS && made > 0 ? "VERIFIED: " + summary : "FAILED: no liquid nitrogen was made from air: " + summary;
+        if (measured == 0) startNitrogen = lastNitrogen = stored;
+        if (measured > 0 && measured % CHECK_TICKS == 0) {
+            steady &= stored > lastNitrogen;
+            lastNitrogen = stored;
+        }
+        if (measured < WINDOW_TICKS) return;
+        double seconds = WINDOW_TICKS / 20.0, made = stored - startNitrogen;
+        String summary = String.format("liquid nitrogen %.3f mB/s (%d mB in the tank) over %.0f s after the column left its cooldown at t=%d (%d s)%s",
+            made / seconds, stored, seconds, leftCooldown, leftCooldown / 20, stages());
+        verdict = made > 0 && steady ? "VERIFIED: " + summary : "FAILED: no continuous liquid nitrogen from air: " + summary;
         plant.requireNoWear();
         done = true;
     }

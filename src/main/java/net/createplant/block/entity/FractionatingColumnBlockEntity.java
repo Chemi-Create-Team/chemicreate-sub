@@ -33,6 +33,9 @@ public class FractionatingColumnBlockEntity extends SmartBlockEntity implements 
     /** Gas-equivalent mB of the air fed as liquid; only this much of the products may leave as LN2/LOX. */
     /** Liquid fed, in gas-equivalent mB; fractional so the few percent of liquid in small two-phase parcels add up. */
     private double credit;
+    /** Air mode: the column's temperature, the feed's mixed into the trays' thermal mass. Above COLD_KELVIN it is still cooling down and its products leave at this temperature. */
+    private double columnKelvin=293.15;
+    private static final double COLD_KELVIN=120,THERMAL_MASS=4000;
     private String localRecipe="air",activeRecipe="air";
     private int compatibleCapacity;
     private List<FractionatingColumnBlockEntity> members=List.of();
@@ -201,7 +204,7 @@ public class FractionatingColumnBlockEntity extends SmartBlockEntity implements 
         if (level.hasNeighborSignal(worldPosition)) { setStatus("redstone",false);return; }
         boolean active=airMode() ? separate() : fractionate();
         // A continuous column stops with feed left only when a product has no room.
-        setStatus(active ? "running" : stock(0)>0 ? "products_full" : "feed",active);
+        if(active && airMode() && cooling())setStatus("cooldown",true);else setStatus(active ? "running" : stock(0)>0 ? "products_full" : "feed",active);
         if (active) { setChanged();syncNeeded=true; }
     }
     private int totalStored() {int total=0;for(var part:members)for(int n:part.held)total+=n;return total;}
@@ -211,7 +214,7 @@ public class FractionatingColumnBlockEntity extends SmartBlockEntity implements 
     }
     private void adoptRecipe(String recipe) {
         if(activeRecipe.equals(recipe))return;
-        activeRecipe=recipe;credit=0;progress=0;scale=0;inventoryDirty=true;epoch++;syncNeeded=true;setChanged();
+        activeRecipe=recipe;credit=0;columnKelvin=293.15;progress=0;scale=0;inventoryDirty=true;epoch++;syncNeeded=true;setChanged();
         refreshPorts();
     }
     private void refreshPorts() {
@@ -330,6 +333,7 @@ public class FractionatingColumnBlockEntity extends SmartBlockEntity implements 
         var owner=getControllerBE();if(owner==null){text.add(Component.translatable(KEY+"status.unloaded"));return true;}
         text.add(Component.translatable(KEY+"status."+owner.status));
         text.add(Component.translatable(KEY+"size",owner.width,owner.width,owner.height,owner.requiredHeight()));
+        if(owner.airMode())text.add(Component.translatable(KEY+"cooldown",Math.round(owner.columnKelvin),owner.totalStored()));
         text.add(Component.translatable(KEY+"progress",Math.round(owner.progress),owner.cycleTicks()));
         var fraction=DistillationProfile.fraction(owner.activeRecipe);
         int layer=worldPosition.getY()-owner.worldPosition.getY(),inlet=layer==DistillationProfile.feedLayer(owner.height) ? 1 : 0;
@@ -345,7 +349,7 @@ public class FractionatingColumnBlockEntity extends SmartBlockEntity implements 
     @Override protected void write(CompoundTag tag,HolderLookup.Provider lookup,boolean packet) {
         super.write(tag,lookup,packet);if (controller!=null) tag.putLong("Controller",controller.asLong());
         tag.putInt("Width",width);tag.putInt("Height",height);tag.putFloat("Progress",progress);tag.putInt("Scale",scale);
-        tag.putIntArray("Held",held);tag.putDouble("Credit",credit);
+        tag.putIntArray("Held",held);tag.putDouble("ColumnKelvin",columnKelvin);tag.putDouble("Credit",credit);
         tag.putString("LocalRecipe",localRecipe);tag.putString("ActiveRecipe",activeRecipe);
         if (packet) { refreshStocks();tag.putIntArray("Stocks",stocks);tag.putInt("Capacity",capacity());tag.putString("Status",status);tag.putBoolean("Valid",valid);tag.putBoolean("Running",running); }
     }
@@ -353,7 +357,7 @@ public class FractionatingColumnBlockEntity extends SmartBlockEntity implements 
         super.read(tag,lookup,packet);controller=tag.contains("Controller") ? BlockPos.of(tag.getLong("Controller")) : null;
         width=Math.clamp(tag.getInt("Width"),1,3);height=Math.clamp(tag.getInt("Height"),1,DistillationProfile.HEIGHT);
         float savedProgress=tag.getFloat("Progress");progress=Float.isFinite(savedProgress) ? Math.clamp(savedProgress,0,DistillationProfile.CYCLE_TICKS) : 0;scale=Math.clamp(tag.getInt("Scale"),0,9);
-        int[] saved=tag.getIntArray("Held");credit=Math.max(0,tag.getDouble("Credit"));
+        int[] saved=tag.getIntArray("Held");columnKelvin=tag.contains("ColumnKelvin") ? tag.getDouble("ColumnKelvin") : 293.15;credit=Math.max(0,tag.getDouble("Credit"));
         localRecipe=tag.contains("LocalRecipe") ? tag.getString("LocalRecipe") : "air";activeRecipe=tag.contains("ActiveRecipe") ? tag.getString("ActiveRecipe") : "air";
         for (int i=0;i<SLOTS;i++) held[i]=i<saved.length ? Math.clamp(saved[i],0,DistillationProfile.BUFFER_PER_BLOCK) : 0;
         if (packet) { int[] values=tag.getIntArray("Stocks");if (values.length==SLOTS) System.arraycopy(values,0,stocks,0,SLOTS);compatibleCapacity=tag.contains("Capacity") ? tag.getInt("Capacity") : width*width*height*DistillationProfile.BUFFER_PER_BLOCK;status=tag.getString("Status");valid=tag.getBoolean("Valid");running=tag.getBoolean("Running");inventoryDirty=false; }
@@ -367,11 +371,22 @@ public class FractionatingColumnBlockEntity extends SmartBlockEntity implements 
         if(stack.isEmpty() || !stack.is(CEFluids.AIR_GAS.get()) || !net.createplant.thermal.AirImpurities.dry(stack))return false;
         return net.createplant.thermal.TwoPhase.is(stack) || FluidForm.LIQUID_AIR.matches(stack) || net.createplant.thermal.FluidState.kelvin(stack)<=120;
     }
+    /** Dry gaseous air warmer than 120 K, as at start-up: it warms (or slowly cools) the column; products leave at the column's temperature until it is cold. */
+    public static boolean cooldownFeed(FluidStack stack) {
+        return !stack.isEmpty() && stack.is(CEFluids.AIR_GAS.get()) && net.createplant.thermal.AirImpurities.dry(stack) && !net.createplant.thermal.TwoPhase.is(stack) && !FluidForm.LIQUID_AIR.matches(stack) && net.createplant.thermal.FluidState.kelvin(stack)>120;
+    }
+    public void setColumnKelvin(double kelvin) { columnKelvin=kelvin;setChanged(); }
+    public double columnKelvin() { return columnKelvin; }
+    private boolean cooling() { return columnKelvin>COLD_KELVIN; }
+    /** A gaseous product: saturated vapour once the column is cold, else at the column's temperature (no cold is made from warm feed). */
+    private FluidStack product(int slot,int amount) { var cold=cold(slot,amount);return cooling() ? net.createplant.thermal.FluidState.with(cold,Math.max(columnKelvin,net.createplant.thermal.FluidState.kelvin(cold)),130000) : cold; }
     private static int airRatio() { return net.createplant.thermal.PhaseChange.ofLiquid(FluidForm.LIQUID_AIR.stack(1)).ratio(); }
     private static int nitrogenRatio() { return net.createplant.thermal.PhaseChange.ofLiquid(FluidForm.LIQUID_NITROGEN.stack(1)).ratio(); }
-    /** Cold gaseous product leaving the column top: nitrogen 80 K (just above its 79.2 K boiling point there), argon 87 K, oxygen 90 K, at the column's ~130 kPa. */
+    /** Cold gaseous product leaving the column at its ~130 kPa. */
     public static FluidStack cold(int slot,int amount) {
-        return net.createplant.thermal.FluidState.with(new FluidStack(DistillationProfile.fluid(slot),amount),slot==DistillationProfile.NITROGEN ? 80 : slot==DistillationProfile.ARGON ? 87 : 90,130000);
+        // Saturated vapour: just above each product's boiling point at the column pressure (N2 ~80 K, Ar ~91 K, O2 ~94 K), so it pipes as gas.
+        var stack=new FluidStack(DistillationProfile.fluid(slot),amount);
+        return net.createplant.thermal.FluidState.with(stack,net.createplant.thermal.FluidState.kelvinInPhase(stack,0,130000,true),130000);
     }
     /** Liquid credit, never more than the gas-equivalent still in the column. */
     private double credit() { return Math.min(credit,stock(DistillationProfile.AIR)+stock(DistillationProfile.OXYGEN)+stock(DistillationProfile.NITROGEN)); }
@@ -404,9 +419,9 @@ public class FractionatingColumnBlockEntity extends SmartBlockEntity implements 
             // A product held against the liquid credit is liquid; the rest is cold vapour.
             amount-=owner.liquidReserve(index);
             var template=template(owner.activeRecipe,index);
-            return amount==0 || template.isEmpty() ? FluidStack.EMPTY : owner.airMode() && index>DistillationProfile.AIR ? cold(index,amount) : template.copyWithAmount(amount);
+            return amount==0 || template.isEmpty() ? FluidStack.EMPTY : owner.airMode() && index>DistillationProfile.AIR ? owner.product(index,amount) : template.copyWithAmount(amount);
         }
-        private String recipeFor(FluidStack stack) { var fraction=DistillationProfile.fraction(stack);return airFeed(stack) ? "air" : fraction==null ? "" : fraction.id(); }
+        private String recipeFor(FluidStack stack) { var fraction=DistillationProfile.fraction(stack);return airFeed(stack) || cooldownFeed(stack) ? "air" : fraction==null ? "" : fraction.id(); }
         @Override public boolean isFluidValid(int tank,FluidStack stack) {
             if(!input || tank!=0 || !live() || slot!=0 || stack.isEmpty() || !net.createplant.thermal.FluidThermal.valid(stack))return false;
             String recipe=recipeFor(stack);return !recipe.isEmpty() && owner.height>=DistillationProfile.requiredHeight(recipe) && (recipe.equals(owner.activeRecipe) || owner.totalStored()==0);
@@ -417,7 +432,11 @@ public class FractionatingColumnBlockEntity extends SmartBlockEntity implements 
             int per=liquid ? airRatio() : 1,n=Math.min(stack.getAmount(),Math.max(0,owner.capacity()-owner.stock(slot))/per);
             if (n>0 && action.execute() && !level.isClientSide()) {
                 owner.adoptRecipe(recipeFor(stack));double base=owner.credit();
-                owner.credit=base+(n*per*(split ? 1-net.createplant.thermal.TwoPhase.share(stack) : liquid ? 1 : 0));owner.move(slot,n*per);
+                // The feed's temperature mixes into the column (trays and packing count as THERMAL_MASS gas-mB); liquid fed into a warm column just boils off.
+                double mass=Math.max(THERMAL_MASS,owner.totalStored());
+                owner.columnKelvin=(owner.columnKelvin*mass+net.createplant.thermal.FluidState.kelvin(stack)*n*per)/(mass+n*per);
+                if (!owner.cooling()) owner.credit=base+(n*per*(split ? 1-net.createplant.thermal.TwoPhase.share(stack) : liquid ? 1 : 0));
+                owner.move(slot,n*per);
             }return n;
         }
         private boolean leaves(FluidStack request) {
@@ -446,7 +465,7 @@ public class FractionatingColumnBlockEntity extends SmartBlockEntity implements 
             int have=owner.stock(slot)-owner.liquidReserve(slot);
             int n=Math.min(amount,have);if (n<=0) return FluidStack.EMPTY;
             if (action.execute() && !level.isClientSide()) owner.move(slot,-n);
-            return owner.airMode() ? cold(slot,n) : new FluidStack(template(owner.activeRecipe,slot).getFluid(),n);
+            return owner.airMode() ? owner.product(slot,n) : new FluidStack(template(owner.activeRecipe,slot).getFluid(),n);
         }
     }
     /** The column's slots through its all-slot port: the sided ports only show one fraction each, and each reports the whole column as its capacity. */

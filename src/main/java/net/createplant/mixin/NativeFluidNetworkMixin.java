@@ -53,9 +53,15 @@ public class NativeFluidNetworkMixin {
     @WrapOperation(method="tick",at=@At(value="INVOKE",target="Lnet/neoforged/neoforge/fluids/FluidStack;isSameFluidSameComponents(Lnet/neoforged/neoforge/fluids/FluidStack;Lnet/neoforged/neoforge/fluids/FluidStack;)Z"))
     private boolean createPlant$mixtureFlow(FluidStack a,FluidStack b,Operation<Boolean> original){
         if(net.createplant.mixture.MixtureHelper.isMixture(a) && net.createplant.mixture.MixtureHelper.isMixture(b) || original.call(a,b))return true;
-        // A tank's gas leaves at its own pressure, which falls as it is drawn: parcels that differ only in kelvin or pascal are one stream, as in the pipes.
-        return !net.createplant.mixture.MixtureHelper.isMixture(a) && !net.createplant.mixture.MixtureHelper.isMixture(b) && net.createplant.thermal.FluidState.gas(a)==net.createplant.thermal.FluidState.gas(b)
-            && net.createplant.thermal.FluidThermal.mixable(a,b);
+        // A tank's gas leaves at its own pressure, which falls as it is drawn, and a boiling stream's vapour share changes as it is drawn: parcels that differ only in kelvin, pascal or vapour share are one stream, as in the pipes.
+        // next to a smart pipe with a fluid filter, pure liquid and pure gas stay two streams: the pump takes what the filter lets through, never the other phase
+        return net.createplant.thermal.FluidThermal.sameStream(a,b) && (net.createplant.thermal.FluidState.gas(a)==net.createplant.thermal.FluidState.gas(b) || !createPlant$filtered());
+    }
+    @Unique private boolean createPlant$filtered(){
+        for(var at:List.of(start.getPos(),start.getConnectedPos()))for(var side:net.minecraft.core.Direction.values())
+            if(world.getBlockEntity(at.relative(side)) instanceof com.simibubi.create.foundation.blockEntity.SmartBlockEntity smart
+                && smart.getBehaviour(com.simibubi.create.foundation.blockEntity.behaviour.filtering.FilteringBehaviour.TYPE) instanceof com.simibubi.create.foundation.blockEntity.behaviour.filtering.FilteringBehaviour filter && !filter.getFilter().isEmpty())return true;
+        return false;
     }
     @Unique private int createPlant$budget(int requested){
         int total=0;var reserved=new HashMap<BlockPos,Integer>();

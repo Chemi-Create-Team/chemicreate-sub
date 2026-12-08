@@ -28,12 +28,19 @@ public final class CEAirSeparation {
     public static final Supplier<BlockEntityType<MolecularSieveAdsorberPartBlockEntity>> PART_ENTITY = TYPES.register("molecular_sieve_adsorber_part",
         () -> BlockEntityType.Builder.of(MolecularSieveAdsorberPartBlockEntity::new, PART.get()).build(null));
 
+    public static final DeferredBlock<net.createplant.block.PlateFinHeatExchangerBlock> PLATE_FIN_HEAT_EXCHANGER = BLOCKS.registerBlock("plate_fin_heat_exchanger", net.createplant.block.PlateFinHeatExchangerBlock::new,
+        net.minecraft.world.level.block.state.BlockBehaviour.Properties.ofFullCopy(net.minecraft.world.level.block.Blocks.IRON_BLOCK).noOcclusion());
+    public static final DeferredItem<net.minecraft.world.item.BlockItem> PLATE_FIN_ITEM = ITEMS.registerSimpleBlockItem(PLATE_FIN_HEAT_EXCHANGER);
+    public static final Supplier<BlockEntityType<net.createplant.block.entity.PlateFinHeatExchangerBlockEntity>> PLATE_FIN_ENTITY = TYPES.register("plate_fin_heat_exchanger",
+        () -> BlockEntityType.Builder.of(net.createplant.block.entity.PlateFinHeatExchangerBlockEntity::new, PLATE_FIN_HEAT_EXCHANGER.get()).build(null));
+
     private CEAirSeparation() { }
 
     public static void register(IEventBus bus) {
         BLOCKS.register(bus);
         ITEMS.register(bus);
         TYPES.register(bus);
+        bus.addListener(net.createplant.block.entity.PlateFinHeatExchangerBlockEntity::registerCapabilities);
         bus.addListener((net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent event) -> {
             event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, CONTROLLER_ENTITY.get(), MolecularSieveAdsorberBlockEntity::port);
             event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, PART_ENTITY.get(), MolecularSieveAdsorberPartBlockEntity::port);

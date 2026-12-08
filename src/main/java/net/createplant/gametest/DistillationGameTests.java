@@ -22,7 +22,8 @@ public class DistillationGameTests {
     public static FractionatingColumnBlockEntity build(ServerLevel level,BlockPos origin,int width,int height) {
         for (int y=0;y<height;y++) for (int x=0;x<width;x++) for (int z=0;z<width;z++) level.setBlock(origin.offset(x,y,z),CEDistillation.COLUMN.get().defaultBlockState(),3);
         var last=(FractionatingColumnBlockEntity)level.getBlockEntity(origin.offset(width-1,height-1,width-1));last.rebuild();
-        return last.getControllerBE();
+        // Air-mode tests start from a column already at operating temperature; ColumnCooldownGameTests covers the warm start.
+        var owner=last.getControllerBE();if (owner!=null) owner.setColumnKelvin(80);return owner;
     }
     static IFluidHandler port(FractionatingColumnBlockEntity owner,int x,int y,int z,Direction side) {
         return ((FractionatingColumnBlockEntity)owner.getLevel().getBlockEntity(owner.getBlockPos().offset(x,y,z))).port(side);
@@ -104,7 +105,7 @@ public class DistillationGameTests {
     @GameTest(template="test_fractionation",timeoutTicks=100)
     public static void compressedCooledAirIsLiquefiedInTheColdBox(GameTestHelper h) {
         var owner=build(h.getLevel(),h.absolutePos(new BlockPos(5,2,5)),2,14);var feed=inlet(owner,2);
-        h.assertTrue(feed.fill(new FluidStack(CEFluids.AIR_GAS.get(),1000),EXECUTE)==0,"Atmospheric air is rejected");
+        h.assertTrue(feed.fill(net.createplant.thermal.AirImpurities.with(new FluidStack(CEFluids.AIR_GAS.get(),1000),net.createplant.thermal.AirImpurities.AMBIENT),EXECUTE)==0,"Atmospheric wet air is rejected");
         h.assertTrue(fill(feed,1000,EXECUTE)==1000,"Typed compressed air is accepted");run(owner,DistillationProfile.CYCLE_TICKS+5);
         h.assertTrue(owner.stock(DistillationProfile.AIR)==0 && outlet(owner,13).drain(1000,EXECUTE).getAmount()==780,"One fixed air batch is separated");h.succeed();
     }

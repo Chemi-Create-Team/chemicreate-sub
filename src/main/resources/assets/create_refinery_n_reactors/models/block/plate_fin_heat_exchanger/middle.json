@@ -1,0 +1,150 @@
+{
+ "textures": {
+  "vt": "create_refinery_n_reactors:block/plate_fin_heat_exchanger/core_t",
+  "vm": "create_refinery_n_reactors:block/plate_fin_heat_exchanger/core_m",
+  "vb": "create_refinery_n_reactors:block/plate_fin_heat_exchanger/core_b",
+  "dome": "create_refinery_n_reactors:block/plate_fin_heat_exchanger/dome",
+  "alu": "create_refinery_n_reactors:block/plate_fin_heat_exchanger/flange",
+  "hdr": "create_refinery_n_reactors:block/plate_fin_heat_exchanger/header",
+  "pipe": "create:block/pipes",
+  "particle": "create_refinery_n_reactors:block/plate_fin_heat_exchanger/core_m"
+ },
+ "elements": [
+  {
+   "from": [
+    1.5,
+    0,
+    1.5
+   ],
+   "to": [
+    14.5,
+    16,
+    14.5
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      1.5,
+      0,
+      14.5,
+      16
+     ],
+     "texture": "#vm"
+    },
+    "south": {
+     "uv": [
+      1.5,
+      0,
+      14.5,
+      16
+     ],
+     "texture": "#vm"
+    },
+    "east": {
+     "uv": [
+      1.5,
+      0,
+      14.5,
+      16
+     ],
+     "texture": "#vm"
+    },
+    "west": {
+     "uv": [
+      1.5,
+      0,
+      14.5,
+      16
+     ],
+     "texture": "#vm"
+    },
+    "up": {
+     "uv": [
+      1.5,
+      1.5,
+      14.5,
+      14.5
+     ],
+     "texture": "#vm"
+    },
+    "down": {
+     "uv": [
+      1.5,
+      1.5,
+      14.5,
+      14.5
+     ],
+     "texture": "#vm"
+    }
+   }
+  },
+  {
+   "from": [
+    1,
+    7,
+    1
+   ],
+   "to": [
+    15,
+    9,
+    15
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      1,
+      0,
+      15,
+      2
+     ],
+     "texture": "#alu"
+    },
+    "south": {
+     "uv": [
+      1,
+      0,
+      15,
+      2
+     ],
+     "texture": "#alu"
+    },
+    "east": {
+     "uv": [
+      1,
+      0,
+      15,
+      2
+     ],
+     "texture": "#alu"
+    },
+    "west": {
+     "uv": [
+      1,
+      0,
+      15,
+      2
+     ],
+     "texture": "#alu"
+    },
+    "up": {
+     "uv": [
+      1,
+      1,
+      15,
+      15
+     ],
+     "texture": "#alu"
+    },
+    "down": {
+     "uv": [
+      1,
+      1,
+      15,
+      15
+     ],
+     "texture": "#alu"
+    }
+   }
+  }
+ ]
+}

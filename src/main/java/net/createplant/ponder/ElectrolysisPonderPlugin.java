@@ -135,6 +135,8 @@ public class ElectrolysisPonderPlugin implements PonderPlugin {
             .addStoryBoard("plant/horizontal_tank", HorizontalTankPonderScenes::controller);
         helper.forComponents(CreatePlant.location("molecular_sieve_adsorber"))
             .addStoryBoard("chemistry/molecular_sieve_adsorber", MolecularSieveAdsorberPonderScenes::adsorber);
+        helper.forComponents(CreatePlant.location("plate_fin_heat_exchanger"))
+            .addStoryBoard("chemistry/plate_fin_heat_exchanger", PlateFinHeatExchangerPonderScenes::exchanger);
         helper.forComponents(CreatePlant.location("direct_contact_cooler"))
             .addStoryBoard("chemistry/direct_contact_cooler", DirectContactCoolerPonderScenes::cooler);
         helper.forComponents(ResourceLocation.fromNamespaceAndPath("create", "nozzle"))

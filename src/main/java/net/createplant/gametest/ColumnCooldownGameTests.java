@@ -1,0 +1,51 @@
+package net.createplant.gametest;
+
+import com.simibubi.create.AllBlocks;
+import com.simibubi.create.content.fluids.tank.FluidTankBlockEntity;
+import com.simibubi.create.content.kinetics.motor.CreativeMotorBlockEntity;
+import net.createplant.CreatePlant;
+import net.createplant.chemistry.DistillationProfile;
+import net.createplant.registry.*;
+import net.createplant.thermal.*;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.gametest.framework.*;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.gametest.*;
+import static net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE;
+
+/** Start-up: warm dry air is taken in and its products leave at the column's temperature (no cold made from warm feed) until cold feed has cooled the column. */
+@GameTestHolder(CreatePlant.MOD_ID) @PrefixGameTestTemplate(false)
+public class ColumnCooldownGameTests {
+    private static FluidStack air(int amount,double kelvin) { return FluidState.with(new FluidStack(CEFluids.AIR_GAS.get(),amount),kelvin,130000); }
+
+    @GameTest(template="test_fractionation",timeoutTicks=100)
+    public static void warmDryAirLeavesWarm(GameTestHelper h) {
+        var owner=DistillationGameTests.build(h.getLevel(),h.absolutePos(new BlockPos(5,2,5)),2,14);owner.setColumnKelvin(293.15);
+        h.assertTrue(DistillationGameTests.inlet(owner,2).fill(air(3000,300),EXECUTE)==3000,"Warm dry air is accepted");
+        DistillationGameTests.run(owner,10);
+        h.assertTrue(owner.status().equals("cooldown"),"Status: "+owner.status());
+        DistillationGameTests.run(owner,2*DistillationProfile.CYCLE_TICKS);
+        var top=DistillationGameTests.outlet(owner,13);
+        var n2=top.drain(5000,EXECUTE);
+        h.assertTrue(n2.is(CEFluids.NITROGEN_GAS.get()) && n2.getAmount()==2340 && FluidState.kelvin(n2)>290,"Nitrogen leaves at the warm column's temperature: "+n2+" "+FluidState.kelvin(n2));
+        h.assertTrue(DistillationGameTests.port(owner,0,13,0,net.minecraft.core.Direction.WEST).drain(100,EXECUTE).isEmpty(),"No liquid");h.succeed();
+    }
+    @GameTest(template="test_fractionation",timeoutTicks=100)
+    public static void wetWarmAirIsStillRejected(GameTestHelper h) {
+        var owner=DistillationGameTests.build(h.getLevel(),h.absolutePos(new BlockPos(5,2,5)),2,14);owner.setColumnKelvin(293.15);
+        var feed=DistillationGameTests.inlet(owner,2);
+        h.assertTrue(feed.fill(AirImpurities.with(air(1000,300),AirImpurities.AMBIENT),EXECUTE)==0,"Wet warm air is rejected");
+        h.assertTrue(DistillationGameTests.outlet(owner,13).getFluidInTank(0).isEmpty(),"Nothing entered");h.succeed();
+    }
+    @GameTest(template="test_fractionation",timeoutTicks=100)
+    public static void coldFeedCoolsTheColumn(GameTestHelper h) {
+        var owner=DistillationGameTests.build(h.getLevel(),h.absolutePos(new BlockPos(5,2,5)),2,14);owner.setColumnKelvin(293.15);
+        var feed=DistillationGameTests.inlet(owner,2);
+        h.assertTrue(feed.fill(air(1000,300),EXECUTE)==1000 && feed.fill(air(40000,100),EXECUTE)==40000,"Warm then plenty of cold air enter");
+        DistillationGameTests.run(owner,11*DistillationProfile.CYCLE_TICKS+5);
+        var nitrogen=DistillationGameTests.outlet(owner,13).drain(100000,EXECUTE);
+        h.assertTrue(!owner.status().equals("cooldown") && nitrogen.is(CEFluids.NITROGEN_GAS.get()) && Math.abs(FluidState.kelvin(nitrogen)-80)<1,"The cooled column gives 80 K nitrogen: "+owner.status()+" "+nitrogen+" "+FluidState.kelvin(nitrogen));h.succeed();
+    }
+}

@@ -1,0 +1,49 @@
+{
+  "variants": {
+    "facing=north,section=bottom": {
+      "model": "create_refinery_n_reactors:block/plate_fin_heat_exchanger/bottom"
+    },
+    "facing=north,section=middle": {
+      "model": "create_refinery_n_reactors:block/plate_fin_heat_exchanger/middle"
+    },
+    "facing=north,section=top": {
+      "model": "create_refinery_n_reactors:block/plate_fin_heat_exchanger/top"
+    },
+    "facing=east,section=bottom": {
+      "model": "create_refinery_n_reactors:block/plate_fin_heat_exchanger/bottom",
+      "y": 90
+    },
+    "facing=east,section=middle": {
+      "model": "create_refinery_n_reactors:block/plate_fin_heat_exchanger/middle",
+      "y": 90
+    },
+    "facing=east,section=top": {
+      "model": "create_refinery_n_reactors:block/plate_fin_heat_exchanger/top",
+      "y": 90
+    },
+    "facing=south,section=bottom": {
+      "model": "create_refinery_n_reactors:block/plate_fin_heat_exchanger/bottom",
+      "y": 180
+    },
+    "facing=south,section=middle": {
+      "model": "create_refinery_n_reactors:block/plate_fin_heat_exchanger/middle",
+      "y": 180
+    },
+    "facing=south,section=top": {
+      "model": "create_refinery_n_reactors:block/plate_fin_heat_exchanger/top",
+      "y": 180
+    },
+    "facing=west,section=bottom": {
+      "model": "create_refinery_n_reactors:block/plate_fin_heat_exchanger/bottom",
+      "y": 270
+    },
+    "facing=west,section=middle": {
+      "model": "create_refinery_n_reactors:block/plate_fin_heat_exchanger/middle",
+      "y": 270
+    },
+    "facing=west,section=top": {
+      "model": "create_refinery_n_reactors:block/plate_fin_heat_exchanger/top",
+      "y": 270
+    }
+  }
+}

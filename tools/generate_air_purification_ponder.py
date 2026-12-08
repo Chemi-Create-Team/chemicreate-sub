@@ -18,3 +18,8 @@ adsorber.block(3, 1, 3, 'create:blaze_burner', facing='north', blaze='smoulderin
 for x in (2, 4):
     adsorber.block(x, 1, 3, 'create:andesite_casing')
 adsorber.save('molecular_sieve_adsorber')
+
+pfhx = Structure(7, 6)
+for y, section in enumerate(('bottom', 'middle', 'middle', 'top'), 1):
+    pfhx.block(3, y, 3, NS + 'plate_fin_heat_exchanger', facing='north', section=section)
+pfhx.save('plate_fin_heat_exchanger')

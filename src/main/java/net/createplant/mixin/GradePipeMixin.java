@@ -16,9 +16,8 @@ abstract class GradePipeMixin {
     @com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation(method = "tick", at = @At(value = "INVOKE", target = "Lnet/neoforged/neoforge/fluids/FluidStack;isSameFluidSameComponents(Lnet/neoforged/neoforge/fluids/FluidStack;Lnet/neoforged/neoforge/fluids/FluidStack;)Z"))
     private boolean createPlant$carrierFlow(FluidStack a, FluidStack b, com.llamalad7.mixinextras.injector.wrapoperation.Operation<Boolean> original) {
         if (net.createplant.mixture.MixtureHelper.isMixture(a) && net.createplant.mixture.MixtureHelper.isMixture(b) || original.call(a, b)) return true;
-        // Two parcels that differ only in kelvin or pascal (or an impurity share) are one stream to Create's pipes, which would otherwise stall on every small difference.
-        return !net.createplant.mixture.MixtureHelper.isMixture(a) && !net.createplant.mixture.MixtureHelper.isMixture(b) && net.createplant.thermal.FluidState.gas(a) == net.createplant.thermal.FluidState.gas(b)
-            && net.createplant.thermal.FluidThermal.mixable(a, b);
+        // Two parcels that differ only in kelvin, pascal, vapour share or an impurity share are one stream to Create's pipes, which would otherwise stall on every small difference.
+        return net.createplant.thermal.FluidThermal.sameStream(a, b);
     }
 
     @Inject(method = "canPullFluidFrom", at = @At("HEAD"), cancellable = true)

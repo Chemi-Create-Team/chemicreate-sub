@@ -28,7 +28,10 @@ public final class ProcessMeasurement {
 
     /** The machine's own bounding box when it keeps one (a Create tank's covers the whole structure), else its block. */
     public static net.minecraft.world.phys.AABB bounds(net.minecraft.world.level.block.entity.BlockEntity be) {
-        return be instanceof com.simibubi.create.foundation.blockEntity.CachedRenderBBBlockEntity cached ? cached.getRenderBoundingBox() : new net.minecraft.world.phys.AABB(be.getBlockPos());
+        // getRenderBoundingBox is client-only in Create 6 (NoSuchMethodError on the server), so a multiblock's box comes from its size.
+        var pos=be.getBlockPos();
+        return be instanceof com.simibubi.create.foundation.blockEntity.IMultiBlockEntityContainer multi && multi.isController()
+            ? new net.minecraft.world.phys.AABB(pos).expandTowards(multi.getWidth()-1,multi.getHeight()-1,multi.getWidth()-1) : new net.minecraft.world.phys.AABB(pos);
     }
 
     /** Null when the chunk is unloaded, nothing is there, the machine is not formed, or it holds no fluid tank. */
