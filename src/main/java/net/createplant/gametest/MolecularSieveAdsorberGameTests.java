@@ -112,6 +112,20 @@ public class MolecularSieveAdsorberGameTests {
         });
     }
 
+    @GameTest(template = "test_fractionation", timeoutTicks = 100)
+    public static void nitrogenJoinsLeftoverCooldownAirAsRegenerationGas(GameTestHelper h) {
+        var machine = build(h);
+        machine.setBed(0, Bed.ADSORBING, 0);
+        machine.setBed(1, Bed.HEATING, 100);
+        var inlet = port(h, 1, 1, FACING.getOpposite());
+        h.assertTrue(inlet.fill(FluidState.with(new FluidStack(CEFluids.AIR_GAS.get(), 2000), 450, 1.2e5), FluidAction.EXECUTE) == 2000, "Dry air enters");
+        h.assertTrue(inlet.fill(FluidState.with(new FluidStack(CEFluids.NITROGEN_GAS.get(), 2000), 450, 1.2e5), FluidAction.EXECUTE) == 2000, "Nitrogen joins the leftover air");
+        h.runAfterDelay(30, () -> {
+            h.assertTrue(machine.load(1) < 100, "The mixture regenerates the bed: " + machine.load(1) + " " + machine.status());
+            h.succeed();
+        });
+    }
+
     private static int count(net.minecraft.world.level.Level level, BlockPos centre) {
         int cells = 0;
         for (BlockPos pos : BlockPos.betweenClosed(centre.offset(-1, -1, -1), centre.offset(1, 1, 1)))

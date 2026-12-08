@@ -119,7 +119,8 @@ public class PlateFinHeatExchangerBlockEntity extends SmartBlockEntity implement
         if (na + nb == 0 || nh == 0) {
             // With only one side flowing the passages still pass gas, just with no duty, once that side's header is half full:
             // a plant starting up is never blocked by its own exchanger, while a stream arriving in pump bursts waits for its partner.
-            if (feedIn.getFluidAmount() < TANK / 2) nh = 0;
+            // The feed passes from a quarter full: a column that holds its first products back as reflux must still be fed.
+            if (feedIn.getFluidAmount() < TANK / 4) nh = 0;
             if (aIn.getFluidAmount() < TANK / 2) na = 0;
             if (bIn.getFluidAmount() < TANK / 2) nb = 0;
             if (nh > 0) { var through = feed.copyWithAmount(nh); feedOut.fillAt(through, feedIn.kelvin(), EXECUTE); feedIn.drain(nh, EXECUTE); flowFeed = nh * 20; feedOutK = feedIn.kelvin(); liquid = 0; }

@@ -2165,9 +2165,9 @@
     "zh_cn": "仅经压缩的空气因水分·CO₂超标而被拒收。先经直接接触冷却塔急冷除湿、分子筛吸附器干燥，再送入东面。"
   },
   "fractionating_column.air_ports": {
-    "en_us": "North outlets give oxygen at layer 1, argon at 10 and nitrogen at 14; keep the lines separate. Liquid nitrogen and oxygen come only from air precooled below 120 K and leave through dedicated west nozzles.",
-    "ja_jp": "北面は1段目が酸素、10段目がアルゴン、14段目が窒素で、配管を分けて回収します。液体窒素と液体酸素は120 K以下に予冷した空気からのみ得られ、西面の専用ノズルから出ます。",
-    "zh_cn": "北面第1层出氧气、第10层出氩气、第14层出氮气，各自独立回收。液氮和液氧只来自预冷至120 K以下的空气，从西面专用喷嘴流出。"
+    "en_us": "North outlets give oxygen at layer 1, argon at 10 and nitrogen at 14; keep the lines separate. Separation runs only on liquid-nitrogen reflux from air precooled below 120 K, and liquid products leave through dedicated west nozzles.",
+    "ja_jp": "北面は1段目が酸素、10段目がアルゴン、14段目が窒素で、配管を分けて回収します。分離は120 K以下に予冷した空気の液分による液体窒素の還流でのみ進み、液体製品は西面の専用ノズルから出ます。",
+    "zh_cn": "北面第1层出氧气、第10层出氩气、第14层出氮气，各自独立回收。分离只靠预冷至120 K以下空气的液相形成的液氮回流进行，液态产品从西面专用喷嘴流出。"
   },
   "fractionating_column.observe": {
     "en_us": "Use goggles to check the required height and each outlet's contents.",
@@ -3180,9 +3180,9 @@
     "zh_cn": "仅经压缩的空气因水分·CO₂超标而被拒收。先经直接接触冷却塔急冷除湿、分子筛吸附器干燥，再送入东面。"
   },
   "fractionating_column_air.outputs": {
-    "en_us": "North outlets give nitrogen at layer 14, argon at 10 and oxygen at 1. Dry air that is not precooled still yields gaseous products in cooldown operation.",
-    "ja_jp": "北面の14段目が窒素、10段目がアルゴン、1段目が酸素です。予冷していない乾燥空気でも、冷却運転で気体の製品が得られます。",
-    "zh_cn": "北面14层出氮气、10层出氩气、1层出氧气。未预冷的干燥空气在冷却运行中也能产出气态产品。"
+    "en_us": "North outlets give nitrogen at layer 14, argon at 10 and oxygen at 1. Separation needs a column below 120 K holding liquid-nitrogen reflux; until then unseparated air leaves layer 14.",
+    "ja_jp": "北面の14段目が窒素、10段目がアルゴン、1段目が酸素です。分離には120 K以下の塔と液体窒素の還流が必須で、それまでは未分離の空気が14段目から出ます。",
+    "zh_cn": "北面14层出氮气、10层出氩气、1层出氧气。分离必须塔温低于120 K并有液氮回流，在此之前未分离的空气从第14层流出。"
   },
   "helium_cold_box.title": {
     "en_us": "Cryogenic liquefaction and its connections",

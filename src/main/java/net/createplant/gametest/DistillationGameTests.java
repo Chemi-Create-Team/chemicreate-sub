@@ -33,6 +33,11 @@ public class DistillationGameTests {
     /** An outlet on the north face: layer 1 gives liquid oxygen, layer 10 crude argon and layer 14 nitrogen. */
     public static IFluidHandler outlet(FractionatingColumnBlockEntity owner,int layer) { return port(owner,(owner.getWidth()-1)/2,layer,0,Direction.NORTH); }
     public static void run(FractionatingColumnBlockEntity owner,int ticks) { for (int t=0;t<ticks;t++) owner.tick(); }
+    /** Gives the cold column its nitrogen reflux: 2 mB of liquid air through the inlet, separated, then every gas product drawn so only the liquid reserve stays. */
+    public static void reflux(FractionatingColumnBlockEntity owner) {
+        inlet(owner,2).fill(FluidForm.LIQUID_AIR.stack(2),EXECUTE);run(owner,3*DistillationProfile.CYCLE_TICKS+5);
+        for (int layer:new int[]{0,9,13}) outlet(owner,layer).drain(1000000,EXECUTE);
+    }
     /** Fills compressed, cooled air as a pump from an 8 bar vessel would. */
     private static int fill(IFluidHandler feed,int amount,IFluidHandler.FluidAction action) {
         try {
@@ -84,7 +89,7 @@ public class DistillationGameTests {
     }
     @GameTest(template="test_fractionation",timeoutTicks=600)
     public static void airSplitsIntoTheAirCompositionAtThreeOutletsAndKeepsItsMass(GameTestHelper h) {
-        var owner=build(h.getLevel(),h.absolutePos(new BlockPos(5,2,5)),2,14);
+        var owner=build(h.getLevel(),h.absolutePos(new BlockPos(5,2,5)),2,14);reflux(owner);
         var feed=inlet(owner,2);
         h.assertTrue(fill(feed,1000,SIMULATE)==1000 && owner.stock(DistillationProfile.AIR)==0,"Simulating the feed does not fill the hold-up");
         h.assertTrue(feed.fill(new FluidStack(CEFluids.NITROGEN_GAS.get(),1000),EXECUTE)==0,"The air inlet takes only air");
@@ -104,7 +109,7 @@ public class DistillationGameTests {
     }
     @GameTest(template="test_fractionation",timeoutTicks=100)
     public static void compressedCooledAirIsLiquefiedInTheColdBox(GameTestHelper h) {
-        var owner=build(h.getLevel(),h.absolutePos(new BlockPos(5,2,5)),2,14);var feed=inlet(owner,2);
+        var owner=build(h.getLevel(),h.absolutePos(new BlockPos(5,2,5)),2,14);reflux(owner);var feed=inlet(owner,2);
         h.assertTrue(feed.fill(net.createplant.thermal.AirImpurities.with(new FluidStack(CEFluids.AIR_GAS.get(),1000),net.createplant.thermal.AirImpurities.AMBIENT),EXECUTE)==0,"Atmospheric wet air is rejected");
         h.assertTrue(fill(feed,1000,EXECUTE)==1000,"Typed compressed air is accepted");run(owner,DistillationProfile.CYCLE_TICKS+5);
         h.assertTrue(owner.stock(DistillationProfile.AIR)==0 && outlet(owner,13).drain(1000,EXECUTE).getAmount()==780,"One fixed air batch is separated");h.succeed();
@@ -127,16 +132,17 @@ public class DistillationGameTests {
     }
     @GameTest(template="test_fractionation",timeoutTicks=150)
     public static void fourParallelAirBatchesConserveVolume(GameTestHelper h) {
-        var owner=build(h.getLevel(),h.absolutePos(new BlockPos(5,2,5)),2,14);
+        var owner=build(h.getLevel(),h.absolutePos(new BlockPos(5,2,5)),2,14);reflux(owner);
+        int held=owner.stock(DistillationProfile.OXYGEN)+owner.stock(DistillationProfile.ARGON)+owner.stock(DistillationProfile.NITROGEN);
         h.assertTrue(owner.batchCapacity()==4 && fill(inlet(owner,2),4000,EXECUTE)==4000,"The 2×2 tower admits four parallel batches");
         run(owner,DistillationProfile.CYCLE_TICKS+5);
-        int total=owner.stock(DistillationProfile.OXYGEN)+owner.stock(DistillationProfile.ARGON)+owner.stock(DistillationProfile.NITROGEN);
+        int total=owner.stock(DistillationProfile.OXYGEN)+owner.stock(DistillationProfile.ARGON)+owner.stock(DistillationProfile.NITROGEN)-held;
         h.assertTrue(total==4000 && owner.stock(DistillationProfile.AIR)==0,"Four parallel batches conserve all supplied air");h.succeed();
     }
     @GameTest(template="test_fractionation",timeoutTicks=100)
     public static void fullOutputsAndRedstoneConsumeNothing(GameTestHelper h) {
         var owner=build(h.getLevel(),h.absolutePos(new BlockPos(5,2,5)),2,14);
-        int maximum=owner.capacity()/780;
+        reflux(owner);int maximum=(owner.capacity()-owner.stock(DistillationProfile.NITROGEN))/780;
         // The column separates continuously: it fills its nitrogen buffer to the brim and keeps the air it has no room for.
         for (int batch=0;batch<=maximum;batch++) { fill(inlet(owner,2),1000,EXECUTE);run(owner,DistillationProfile.CYCLE_TICKS+5); }
         int nitrogen=owner.stock(DistillationProfile.NITROGEN), air=owner.stock(DistillationProfile.AIR);

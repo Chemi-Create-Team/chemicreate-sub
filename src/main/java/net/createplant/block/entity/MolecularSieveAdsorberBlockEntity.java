@@ -33,7 +33,7 @@ public class MolecularSieveAdsorberBlockEntity extends SmartBlockEntity implemen
     public static final double CAPACITY = 600, SWITCH_AT = .9, STRIP_PER_MB = .5, HOT_KELVIN = 423, CO2_WEIGHT = 25;
     /** Share of the stripped load that is water (ambient air: 11500 ppm water against 25 x 420 ppm weighted CO2). */
     private static final double WATER_SHARE = 11500 / (11500 + CO2_WEIGHT * 420);
-    private final ThermalFluidTank feed = tank(), dry = tank(), regen = tank(), vent = tank();
+    private final ThermalFluidTank feed = tank(), dry = tank(), regen = mixingTank(), vent = mixingTank();
     private final IFluidHandler feedPort = port(feed, true), dryPort = port(dry, false), regenPort = port(regen, true), ventPort = port(vent, false);
     private final Bed[] beds = {Bed.ADSORBING, Bed.STANDBY};
     private final double[] load = new double[2];
@@ -44,6 +44,8 @@ public class MolecularSieveAdsorberBlockEntity extends SmartBlockEntity implemen
     public MolecularSieveAdsorberBlockEntity(BlockPos pos, BlockState state) { super(CEAirSeparation.CONTROLLER_ENTITY.get(), pos, state); }
 
     private ThermalFluidTank tank() { return new ThermalFluidTank(TANK_VOLUME, f -> setChanged()); }
+    /** Cooldown air and the later nitrogen-rich waste share the regeneration side as one dry gas mixture. */
+    private ThermalFluidTank mixingTank() { return new ThermalFluidTank(TANK_VOLUME, f -> setChanged()) { @Override protected boolean mixesGases() { return true; } }; }
 
     private IFluidHandler port(ThermalFluidTank tank, boolean intake) {
         return LiveMachinePorts.fluid(this, new IFluidHandler() {
@@ -109,6 +111,8 @@ public class MolecularSieveAdsorberBlockEntity extends SmartBlockEntity implemen
 
     private boolean regenGasUsable() {
         var gas = regen.getFluid();
+        if (net.createplant.mixture.MixtureHelper.isMixture(gas)) return net.createplant.mixture.MixtureHelper.components(gas).stream().allMatch(part ->
+            part.is(CEFluids.NITROGEN_GAS.get()) || part.is(CEFluids.OXYGEN_GAS.get()) || part.is(net.createplant.registry.CEMixtures.OTHER_GASES.get()));
         return !gas.isEmpty() && AirImpurities.dry(gas) && (gas.is(CEFluids.NITROGEN_GAS.get()) || Compression.isAir(gas));
     }
 

@@ -25,15 +25,19 @@ public class AirColumnGameTests {
         h.assertTrue(owner.stock(DistillationProfile.AIR)==1000,"Only the warm dry air is held");h.succeed();
     }
     @GameTest(template="test_fractionation",timeoutTicks=300)
-    public static void coldGasGivesColdProductsAndNoLiquid(GameTestHelper h) {
+    public static void coldGasWithoutRefluxLeavesAsColdAir(GameTestHelper h) {
         var owner=DistillationGameTests.build(h.getLevel(),h.absolutePos(new BlockPos(5,2,5)),2,14);
         h.assertTrue(DistillationGameTests.inlet(owner,2).fill(air(4000,100,130000),EXECUTE)==4000,"Dry air at 100 K enters");
         DistillationGameTests.run(owner,4*DistillationProfile.CYCLE_TICKS+5);
         var top=DistillationGameTests.outlet(owner,13);var bottom=DistillationGameTests.outlet(owner,0);
-        h.assertTrue(top.getFluidInTank(1).isEmpty() && top.drain(FluidForm.LIQUID_NITROGEN.stack(1000),EXECUTE).isEmpty(),"No liquid nitrogen without liquid feed");
-        h.assertTrue(bottom.getFluidInTank(1).isEmpty() && bottom.drain(FluidForm.LIQUID_OXYGEN.stack(1000),EXECUTE).isEmpty(),"No liquid oxygen without liquid feed");
+        h.assertTrue(owner.status().equals("no_reflux") && top.getFluidInTank(1).isEmpty() && top.drain(FluidForm.LIQUID_NITROGEN.stack(1000),EXECUTE).isEmpty(),"No liquid nitrogen without liquid feed");
+        h.assertTrue(bottom.getFluidInTank(1).isEmpty() && bottom.getFluidInTank(0).isEmpty(),"Nothing separates without reflux");
+        var passed=top.drain(10000,EXECUTE);
+        h.assertTrue(passed.is(CEFluids.AIR_GAS.get()) && passed.getAmount()==4000 && FluidState.kelvin(passed)<=120,"The top gives the cold air unseparated: "+passed+" "+FluidState.kelvin(passed));
+        DistillationGameTests.reflux(owner);DistillationGameTests.inlet(owner,2).fill(air(4000,100,130000),EXECUTE);
+        DistillationGameTests.run(owner,4*DistillationProfile.CYCLE_TICKS+5);
         var nitrogen=top.drain(10000,EXECUTE);var oxygen=bottom.drain(10000,EXECUTE);
-        h.assertTrue(nitrogen.getAmount()==3120 && Math.abs(FluidState.kelvin(nitrogen)-80)<1,"The top gives cold gaseous nitrogen: "+nitrogen+" "+FluidState.kelvin(nitrogen));
+        h.assertTrue(nitrogen.is(CEFluids.NITROGEN_GAS.get()) && nitrogen.getAmount()==3120 && Math.abs(FluidState.kelvin(nitrogen)-80)<1,"With reflux the top gives cold gaseous nitrogen: "+nitrogen+" "+FluidState.kelvin(nitrogen));
         h.assertTrue(oxygen.getAmount()==840 && FluidState.kelvin(oxygen)<100,"The bottom gives cold oxygen vapour: "+oxygen);h.succeed();
     }
     @GameTest(template="test_fractionation",timeoutTicks=400)

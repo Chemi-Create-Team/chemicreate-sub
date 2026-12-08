@@ -39,6 +39,7 @@ public class VesselNitrogenGameTests {
         var owner = DistillationGameTests.build(h.getLevel(), h.absolutePos(base), 2, 14);
         // Only liquid feed brings liquid credit: 14 mB of dry liquid air plus 5000 mB of cold dry gaseous air, so the nitrogen leaves as both phases.
         int airRatio = PhaseChange.ofLiquid(FluidForm.LIQUID_AIR.stack(1)).ratio(), liquidFed = 14 * airRatio, fed = liquidFed + 5000, batches = fed / 1000;
+        DistillationGameTests.reflux(owner);int held = owner.stock(DistillationProfile.NITROGEN);
         h.assertTrue(DistillationGameTests.inlet(owner, 2).fill(FluidForm.LIQUID_AIR.stack(14), EXECUTE) == 14
             && DistillationGameTests.inlet(owner, 2).fill(net.createplant.thermal.FluidState.with(new FluidStack(CEFluids.AIR_GAS.get(), 5000), 100, 130000), EXECUTE) == 5000,
             "Liquid and cold gaseous air enter the fourteen-layer air separator");
@@ -46,12 +47,12 @@ public class VesselNitrogenGameTests {
         int initial = owner.stock(DistillationProfile.NITROGEN);
         int ratio = PhaseChange.ratio(new FluidStack(CEFluids.NITROGEN_GAS.get(), 1));
         // Nitrogen held against its liquid credit (the nitrogen part of the liquid air fed) is liquid and the gas nozzle leaves it; drawing liquid spends the credit.
-        int reserve = (int) Math.min(initial, liquidFed * 780 / 1000.0), afterTake = initial - 100 - 3 * ratio, creditAfter = reserve - 3 * ratio, wholeLiquid = creditAfter / ratio,
+        int reserve = (int) Math.min(initial, held + liquidFed * 780 / 1000.0), afterTake = initial - 100 - 3 * ratio, creditAfter = reserve - 3 * ratio, wholeLiquid = (creditAfter - ratio) / ratio,
             leftover = afterTake - wholeLiquid * ratio, fraction = creditAfter - wholeLiquid * ratio;
         var outlet = DistillationGameTests.outlet(owner, 13);
-        h.assertTrue(Math.abs(initial - 0.78 * fed) <= 2 && owner.stock(DistillationProfile.AIR) == 0 && outlet.getTanks() == 2
+        h.assertTrue(Math.abs(initial - held - 0.78 * fed) <= 2 && owner.stock(DistillationProfile.AIR) == 0 && outlet.getTanks() == 2
             && outlet.getFluidInTank(0).is(CEFluids.NITROGEN_GAS.get()) && outlet.getFluidInTank(0).getAmount() == initial - reserve
-            && FluidForm.LIQUID_NITROGEN.matches(outlet.getFluidInTank(1)) && outlet.getFluidInTank(1).getAmount() == reserve / ratio,
+            && FluidForm.LIQUID_NITROGEN.matches(outlet.getFluidInTank(1)) && outlet.getFluidInTank(1).getAmount() == (reserve - ratio) / ratio,
             "The nitrogen outlet advertises gas and liquid without duplicating its stored material: initial="+initial+" batches="+batches+" air="+owner.stock(DistillationProfile.AIR)+" fed="+fed+" tanks="+outlet.getTanks()+" liquid="+outlet.getFluidInTank(1)+" gas="+outlet.getFluidInTank(0));
         var liquidRequest = FluidForm.LIQUID_NITROGEN.stack(3);
         var preview = outlet.drain(liquidRequest, SIMULATE);

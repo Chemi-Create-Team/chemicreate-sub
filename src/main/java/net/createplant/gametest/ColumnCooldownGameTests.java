@@ -21,7 +21,7 @@ public class ColumnCooldownGameTests {
     private static FluidStack air(int amount,double kelvin) { return FluidState.with(new FluidStack(CEFluids.AIR_GAS.get(),amount),kelvin,130000); }
 
     @GameTest(template="test_fractionation",timeoutTicks=100)
-    public static void warmDryAirLeavesWarm(GameTestHelper h) {
+    public static void warmDryAirLeavesUnseparatedAsAir(GameTestHelper h) {
         var owner=DistillationGameTests.build(h.getLevel(),h.absolutePos(new BlockPos(5,2,5)),2,14);owner.setColumnKelvin(293.15);
         h.assertTrue(DistillationGameTests.inlet(owner,2).fill(air(3000,300),EXECUTE)==3000,"Warm dry air is accepted");
         DistillationGameTests.run(owner,10);
@@ -29,7 +29,7 @@ public class ColumnCooldownGameTests {
         DistillationGameTests.run(owner,2*DistillationProfile.CYCLE_TICKS);
         var top=DistillationGameTests.outlet(owner,13);
         var n2=top.drain(5000,EXECUTE);
-        h.assertTrue(n2.is(CEFluids.NITROGEN_GAS.get()) && n2.getAmount()==2340 && FluidState.kelvin(n2)>290,"Nitrogen leaves at the warm column's temperature: "+n2+" "+FluidState.kelvin(n2));
+        h.assertTrue(n2.is(CEFluids.AIR_GAS.get()) && n2.getAmount()==3000 && FluidState.kelvin(n2)>290,"Air leaves unseparated at the warm column's temperature: "+n2+" "+FluidState.kelvin(n2));
         h.assertTrue(DistillationGameTests.port(owner,0,13,0,net.minecraft.core.Direction.WEST).drain(100,EXECUTE).isEmpty(),"No liquid");h.succeed();
     }
     @GameTest(template="test_fractionation",timeoutTicks=100)
@@ -42,12 +42,15 @@ public class ColumnCooldownGameTests {
         h.assertTrue(owner.status().equals("wet_feed"),"Goggles name the wet feed: "+owner.status());h.succeed();
     }
     @GameTest(template="test_fractionation",timeoutTicks=100)
-    public static void coldFeedCoolsTheColumn(GameTestHelper h) {
+    public static void coldFeedCoolsTheColumnAndLiquidGivesNitrogen(GameTestHelper h) {
         var owner=DistillationGameTests.build(h.getLevel(),h.absolutePos(new BlockPos(5,2,5)),2,14);owner.setColumnKelvin(293.15);
         var feed=DistillationGameTests.inlet(owner,2);
         h.assertTrue(feed.fill(air(1000,300),EXECUTE)==1000 && feed.fill(air(40000,100),EXECUTE)==40000,"Warm then plenty of cold air enter");
         DistillationGameTests.run(owner,11*DistillationProfile.CYCLE_TICKS+5);
+        var cold=DistillationGameTests.outlet(owner,13).drain(100000,EXECUTE);
+        h.assertTrue(owner.status().equals("no_reflux") && owner.columnKelvin()<=120 && cold.is(CEFluids.AIR_GAS.get()),"The cooled column still has no reflux and passes cold air: "+owner.status()+" "+cold);
+        DistillationGameTests.reflux(owner);DistillationGameTests.inlet(owner,2).fill(air(1000,100),EXECUTE);DistillationGameTests.run(owner,DistillationProfile.CYCLE_TICKS+5);
         var nitrogen=DistillationGameTests.outlet(owner,13).drain(100000,EXECUTE);
-        h.assertTrue(!owner.status().equals("cooldown") && nitrogen.is(CEFluids.NITROGEN_GAS.get()) && Math.abs(FluidState.kelvin(nitrogen)-80)<1,"The cooled column gives 80 K nitrogen: "+owner.status()+" "+nitrogen+" "+FluidState.kelvin(nitrogen));h.succeed();
+        h.assertTrue(nitrogen.is(CEFluids.NITROGEN_GAS.get()) && Math.abs(FluidState.kelvin(nitrogen)-80)<1,"Liquid feed gives the cooled column reflux and 80 K nitrogen: "+owner.status()+" "+nitrogen+" "+FluidState.kelvin(nitrogen));h.succeed();
     }
 }
