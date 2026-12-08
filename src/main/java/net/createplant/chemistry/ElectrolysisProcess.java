@@ -18,6 +18,10 @@ import net.neoforged.neoforge.fluids.FluidStack;
 /** The existing electrolysis batches, driven by electrical work in the filter press. */
 public record ElectrolysisProcess(Fluid feed, int input, Fluid cathode, int cathodeAmount, Fluid anode, int soda,
     Item metal, int metalAmount, Fluid recovered, int recoveredAmount, double cycleWork) {
+    /** Caustic soda and recovered acid share the anolyte bank, which the controller checks for one product at a time. */
+    public ElectrolysisProcess {
+        if (soda > 0 && recoveredAmount > 0) throw new IllegalArgumentException("soda and recovered acid share one bank");
+    }
     public ElectrolysisProcess(Fluid feed, int input, Fluid cathode, int cathodeAmount, Fluid anode, int soda) {
         this(feed, input, cathode, cathodeAmount, anode, soda, Items.AIR, 0, Fluids.EMPTY, 0, JOULES_PER_PLATE);
     }
