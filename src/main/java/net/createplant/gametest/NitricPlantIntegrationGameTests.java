@@ -55,12 +55,14 @@ public final class NitricPlantIntegrationGameTests {
         var compressedAir=compress(h,airCompressor,air);
         h.assertTrue(FluidForm.COMPRESSED_AIR.matches(compressedAir) && compressedAir.getAmount()==14000,"One compressor raises air by one grade without a pressure reserve");
         var column=DistillationGameTests.build(level,h.absolutePos(new BlockPos(2,2,2)),2,14);
+        DistillationGameTests.reflux(column); // the column separates only on liquid-nitrogen reflux, which stays in it
+        int reflux=column.stock(DistillationProfile.NITROGEN),refluxOxygen=column.stock(DistillationProfile.OXYGEN);
         h.assertTrue(DistillationGameTests.inlet(column,2).fill(net.createplant.thermal.FluidState.with(new FluidStack(CEFluids.AIR_GAS.get(),14000),100,130000),EXECUTE)==14000,"The air column accepts dry pre-cooled air");
         for(int i=0;i<5;i++)DistillationGameTests.run(column,105);
         var nitrogen=DistillationGameTests.outlet(column,13).drain(Integer.MAX_VALUE,EXECUTE);
         var liquidOxygen=DistillationGameTests.outlet(column,0).drain(Integer.MAX_VALUE,EXECUTE);
         var argon=DistillationGameTests.outlet(column,9).drain(Integer.MAX_VALUE,EXECUTE);
-        h.assertTrue(nitrogen.getAmount()==10920 && argon.getAmount()==140 && liquidOxygen.getAmount()+column.stock(DistillationProfile.OXYGEN)==2940,"Air separation preserves the 78:1:21 product ledger");
+        h.assertTrue(nitrogen.getAmount()+column.stock(DistillationProfile.NITROGEN)-reflux==10920 && argon.getAmount()==140 && liquidOxygen.getAmount()+column.stock(DistillationProfile.OXYGEN)-refluxOxygen==2940,"Air separation preserves the 78:1:21 product ledger: N2 "+nitrogen.getAmount()+"+"+column.stock(DistillationProfile.NITROGEN)+"-"+reflux+" Ar "+argon.getAmount()+" O2 "+liquidOxygen.getAmount()+"+"+column.stock(DistillationProfile.OXYGEN)+"-"+refluxOxygen);
         var mixer=ReactorGameTests.assemble(level,h.absolutePos(new BlockPos(11,2,20)),ReactorModule.STIRRED,4);var mixing=mixer.port(Direction.NORTH);
         h.assertTrue(mixing.fill(hydrogen.drain(HYDROGEN,EXECUTE),EXECUTE)==HYDROGEN && mixing.fill(nitrogen.copyWithAmount(NITROGEN),EXECUTE)==NITROGEN,"The real stirred vessel accepts hydrogen and nitrogen");nitrogen.shrink(NITROGEN);
         var synthesis=new ThermalFluidTank(8000,f->{});
