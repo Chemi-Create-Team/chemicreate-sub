@@ -21,7 +21,5 @@ public class JeiFluidTooltipMixin {
         ITypedIngredient<?> typed, CallbackInfo callback) {
         if (!(typed.getIngredient() instanceof FluidStack fluid)) return;
         tooltip.addAll(FluidItemTooltips.describeFluid(fluid));
-        var diagram = FluidItemTooltips.fluidDiagram(fluid);
-        if (diagram != null) tooltip.add(diagram);
     }
 }
