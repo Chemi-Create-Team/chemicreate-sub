@@ -45,8 +45,8 @@ public class VesselNitrogenGameTests {
         DistillationGameTests.run(owner, (batches + 1) * DistillationProfile.CYCLE_TICKS + 5);
         int initial = owner.stock(DistillationProfile.NITROGEN);
         int ratio = PhaseChange.ratio(new FluidStack(CEFluids.NITROGEN_GAS.get(), 1));
-        // Nitrogen held against the liquid credit is liquid and the gas nozzle leaves it; drawing liquid spends the credit.
-        int reserve = Math.min(initial, liquidFed), afterTake = initial - 100 - 3 * ratio, creditAfter = reserve - 3 * ratio, wholeLiquid = creditAfter / ratio,
+        // Nitrogen held against its liquid credit (the nitrogen part of the liquid air fed) is liquid and the gas nozzle leaves it; drawing liquid spends the credit.
+        int reserve = (int) Math.min(initial, liquidFed * 780 / 1000.0), afterTake = initial - 100 - 3 * ratio, creditAfter = reserve - 3 * ratio, wholeLiquid = creditAfter / ratio,
             leftover = afterTake - wholeLiquid * ratio, fraction = creditAfter - wholeLiquid * ratio;
         var outlet = DistillationGameTests.outlet(owner, 13);
         h.assertTrue(Math.abs(initial - 0.78 * fed) <= 2 && owner.stock(DistillationProfile.AIR) == 0 && outlet.getTanks() == 2

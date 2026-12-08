@@ -78,10 +78,10 @@ public final class LiquidNitrogenPlaytestWorld {
     private static volatile boolean done;
     private static int phase, ticks, shot, shotTicks;
     private static long serverTicks, leftCooldown = -1;
-    private static BlockPos nitrogenTank = BlockPos.ZERO, coolerTop, sieve, columnPos, exchanger, draw, vent;
+    private static BlockPos nitrogenTank = BlockPos.ZERO, coolerTop, sieve, columnPos, exchanger, draw, vent, oxygenTank, oxygenDraw;
     private static BlockPos[] trains, expanders;
     private static FluidStack lastCooler = FluidStack.EMPTY, lastDry = FluidStack.EMPTY;
-    private static int startNitrogen, lastNitrogen;
+    private static int startNitrogen, lastNitrogen, startOxygen;
     private static boolean steady = true;
 
     private LiquidNitrogenPlaytestWorld() { }
@@ -289,8 +289,10 @@ public final class LiquidNitrogenPlaytestWorld {
         plant.PUMPS.add(at(xcol, 0, -1));
         plant.route(N, at(xcol, 0, -2), List.of(at(xcol, 0, -5), at(xp + 3, 0, -5), at(xp + 3, yp, -5), at(xp + 3, yp, -8), at(xp + 1, yp, -8)), W);
         gasToVoid(at(xcol, 9, -1));
+        oxygenTank = liquidTo(at(xcol - 1, 0, 0), at(xcol - 4, 1, 0), "液体酸素");
+        oxygenDraw = draw;
         nitrogenTank = liquidTo(at(xcol - 1, 13, 0), at(xcol - 4, 0, 0), "液体窒素");
-        for (int y = 0; y < 13; y++) plant.put(at(xcol - 3, y, 0), Blocks.SMOOTH_STONE.defaultBlockState());
+        for (int y = 2; y < 13; y++) plant.put(at(xcol - 3, y, 0), Blocks.SMOOTH_STONE.defaultBlockState());
 
         // 6. The warm returns: the nitrogen feeds the sieve's regeneration (and the rest vents), the oxygen vents.
         plant.route(W, at(xp - 1, yp + 3, -8), List.of(at(xp - 5, yp + 3, -8), at(xp - 5, 9, -8), at(xp - 5, 9, 3), at(xs, 9, 3), at(xs, 3, 3), at(xs, 3, 1)), N);
@@ -385,7 +387,9 @@ public final class LiquidNitrogenPlaytestWorld {
         sb.append("\n  LN2 draw     level ").append(String.format("%.2f", valve.pv())).append("% opening ").append(String.format("%.2f", valve.opening())).append(" flow ").append(valve.flow()).append(" ").append(valve.status());
         var ventValve = (SmartControlPipeBlockEntity) world.getBlockEntity(vent);
         sb.append("\n  N2 vent      regen level ").append(String.format("%.2f", ventValve.pv())).append("% opening ").append(String.format("%.2f", ventValve.opening())).append(" flow ").append(ventValve.flow()).append(" ").append(ventValve.status());
-        sb.append("\n  tank         LN2 ").append(plant.amount(nitrogenTank, null, null)).append(" mB");
+        var loxValve = (SmartControlPipeBlockEntity) world.getBlockEntity(oxygenDraw);
+        sb.append("\n  LOX draw     level ").append(String.format("%.2f", loxValve.pv())).append("% opening ").append(String.format("%.2f", loxValve.opening())).append(" flow ").append(loxValve.flow()).append(" ").append(loxValve.status());
+        sb.append("\n  tank         LN2 ").append(plant.amount(nitrogenTank, null, null)).append(" mB, LOX ").append(plant.amount(oxygenTank, null, null)).append(" mB");
         return sb.toString();
     }
 
@@ -419,15 +423,16 @@ public final class LiquidNitrogenPlaytestWorld {
         }
         long measured = serverTicks - leftCooldown;
         int stored = plant.amount(nitrogenTank, null, null);
-        if (measured == 0) startNitrogen = lastNitrogen = stored;
+        if (measured == 0) { startNitrogen = lastNitrogen = stored; startOxygen = plant.amount(oxygenTank, null, null); }
         if (measured > 0 && measured % CHECK_TICKS == 0) {
             steady &= stored > lastNitrogen;
             lastNitrogen = stored;
         }
         if (measured < WINDOW_TICKS) return;
         double seconds = WINDOW_TICKS / 20.0, made = stored - startNitrogen;
-        String summary = String.format("liquid nitrogen %.3f mB/s (%d mB in the tank) over %.0f s after the column left its cooldown at t=%d (%d s)%s",
-            made / seconds, stored, seconds, leftCooldown, leftCooldown / 20, stages());
+        int oxygen = plant.amount(oxygenTank, null, null);
+        String summary = String.format("liquid nitrogen %.3f mB/s (%d mB in the tank), liquid oxygen %.3f mB/s (%d mB in the tank) over %.0f s after the column left its cooldown at t=%d (%d s)%s",
+            made / seconds, stored, (oxygen - startOxygen) / seconds, oxygen, seconds, leftCooldown, leftCooldown / 20, stages());
         verdict = made > 0 && steady ? "VERIFIED: " + summary : "FAILED: no continuous liquid nitrogen from air: " + summary;
         plant.requireNoWear();
         done = true;
