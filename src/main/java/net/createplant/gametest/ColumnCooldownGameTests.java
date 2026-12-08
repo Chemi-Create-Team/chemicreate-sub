@@ -37,7 +37,9 @@ public class ColumnCooldownGameTests {
         var owner=DistillationGameTests.build(h.getLevel(),h.absolutePos(new BlockPos(5,2,5)),2,14);owner.setColumnKelvin(293.15);
         var feed=DistillationGameTests.inlet(owner,2);
         h.assertTrue(feed.fill(AirImpurities.with(air(1000,300),AirImpurities.AMBIENT),EXECUTE)==0,"Wet warm air is rejected");
-        h.assertTrue(DistillationGameTests.outlet(owner,13).getFluidInTank(0).isEmpty(),"Nothing entered");h.succeed();
+        h.assertTrue(DistillationGameTests.outlet(owner,13).getFluidInTank(0).isEmpty(),"Nothing entered");
+        DistillationGameTests.run(owner,5);
+        h.assertTrue(owner.status().equals("wet_feed"),"Goggles name the wet feed: "+owner.status());h.succeed();
     }
     @GameTest(template="test_fractionation",timeoutTicks=100)
     public static void coldFeedCoolsTheColumn(GameTestHelper h) {

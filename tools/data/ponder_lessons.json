@@ -2160,14 +2160,14 @@
     "zh_cn": "更换原料前排空原料和所有产物。任一出口满载会暂停整批；底部控制器接收红石停机。"
   },
   "fractionating_column.air": {
-    "en_us": "Compress air one grade and feed compressed air into the 2×2, 14-layer column.",
-    "ja_jp": "空気を一段圧縮し、加圧空気を2×2・14段の塔へ送ります。",
-    "zh_cn": "将空气压缩一级，把加压空气送入2×2、十四层塔。"
+    "en_us": "Raw compressed air is refused: its moisture and CO₂ load is excessive. Quench it in a direct contact cooler and dry it in a molecular sieve adsorber, then feed the east face.",
+    "ja_jp": "圧縮しただけの空気は、水分・CO₂過多で塔に受け入れられません。直接接触冷却塔で急冷・除湿し、分子ふるい吸着器で乾燥させてから東面へ送ります。",
+    "zh_cn": "仅经压缩的空气因水分·CO₂超标而被拒收。先经直接接触冷却塔急冷除湿、分子筛吸附器干燥，再送入东面。"
   },
   "fractionating_column.air_ports": {
-    "en_us": "For air, collect liquid oxygen at layer 1, argon at 10 and nitrogen at 14 on the north face. Keep the three pipes separate.",
-    "ja_jp": "空気分離の北面は1段目が液体酸素、10段目がアルゴン、14段目が窒素です。配管を分けて回収します。",
-    "zh_cn": "空气分离时北侧第1层取液氧、第10层取氩、第14层取氮，各自独立回收。"
+    "en_us": "North outlets give oxygen at layer 1, argon at 10 and nitrogen at 14; keep the lines separate. Liquid nitrogen and oxygen come only from air precooled below 120 K and leave through dedicated west nozzles.",
+    "ja_jp": "北面は1段目が酸素、10段目がアルゴン、14段目が窒素で、配管を分けて回収します。液体窒素と液体酸素は120 K以下に予冷した空気からのみ得られ、西面の専用ノズルから出ます。",
+    "zh_cn": "北面第1层出氧气、第10层出氩气、第14层出氮气，各自独立回收。液氮和液氧只来自预冷至120 K以下的空气，从西面专用喷嘴流出。"
   },
   "fractionating_column.observe": {
     "en_us": "Use goggles to check the required height and each outlet's contents.",
@@ -3075,9 +3075,9 @@
     "zh_cn": "向槽内供应水和液氮，制冰配方生成冰和氮气。\n%s → %s"
   },
   "guide.manufacturing_steel.step_7": {
-    "en_us": "Superheat iron, ferrochrome and nickel in a basin. Cast the molten stainless steel and roll the slabs to make ingots.\n%s → %s",
-    "ja_jp": "鉢で鉄・フェロクロム・ニッケルを超過熱します。溶融ステンレスを鋳造し、スラブを圧延します。\n%s → %s",
-    "zh_cn": "在工作盆中超级加热铁、铬铁和镍，将熔融不锈钢铸成板坯再轧成钢锭。\n%s → %s"
+    "en_us": "Superheat iron, ferrochrome and nickel in a basin. Compact the molten stainless steel under a press into ingots.\n%s → %s",
+    "ja_jp": "鉢で鉄・フェロクロム・ニッケルを超過熱します。溶融ステンレスをプレスで圧縮し、インゴットにします。\n%s → %s",
+    "zh_cn": "在工作盆中超级加热铁、铬铁和镍，再用压机将熔融不锈钢压实成锭。\n%s → %s"
   },
   "electrolysis_cell.title": {
     "en_us": "Filter-press electrolysis cells",
@@ -3175,14 +3175,14 @@
     "zh_cn": "空气分离须搭建2×2、十四层塔，短塔无法工作。"
   },
   "fractionating_column_air.feed": {
-    "en_us": "Compress air one grade and feed compressed air into the 2×2, 14-layer column.",
-    "ja_jp": "空気を一段圧縮し、加圧空気を2×2・14段の塔へ送ります。",
-    "zh_cn": "将空气压缩一级，把加压空气送入2×2、十四层塔。"
+    "en_us": "Raw compressed air is refused: its moisture and CO₂ load is excessive. Quench it in a direct contact cooler and dry it in a molecular sieve adsorber, then feed the east face.",
+    "ja_jp": "圧縮しただけの空気は、水分・CO₂過多で塔に受け入れられません。直接接触冷却塔で急冷・除湿し、分子ふるい吸着器で乾燥させてから東面へ送ります。",
+    "zh_cn": "仅经压缩的空气因水分·CO₂超标而被拒收。先经直接接触冷却塔急冷除湿、分子筛吸附器干燥，再送入东面。"
   },
   "fractionating_column_air.outputs": {
-    "en_us": "North outlets give nitrogen at layer 14, argon at 10 and liquid oxygen at 1. Collect them separately.",
-    "ja_jp": "北面の14段目が窒素、10段目がアルゴン、1段目が液体酸素です。別々の配管で回収します。",
-    "zh_cn": "北面14层出氮气、10层出氩气、1层出液氧，分别接管回收。"
+    "en_us": "North outlets give nitrogen at layer 14, argon at 10 and oxygen at 1. Dry air that is not precooled still yields gaseous products in cooldown operation.",
+    "ja_jp": "北面の14段目が窒素、10段目がアルゴン、1段目が酸素です。予冷していない乾燥空気でも、冷却運転で気体の製品が得られます。",
+    "zh_cn": "北面14层出氮气、10层出氩气、1层出氧气。未预冷的干燥空气在冷却运行中也能产出气态产品。"
   },
   "helium_cold_box.title": {
     "en_us": "Cryogenic liquefaction and its connections",

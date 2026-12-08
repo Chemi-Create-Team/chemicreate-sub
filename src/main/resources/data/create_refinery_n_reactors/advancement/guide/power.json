@@ -9,7 +9,7 @@
     "description": {
       "translate": "advancement.create_refinery_n_reactors.guide.power.description"
     },
-    "frame": "goal",
+    "frame": "challenge",
     "show_toast": true,
     "announce_to_chat": false
   },

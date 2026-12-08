@@ -43,6 +43,8 @@ public class FractionatingColumnBlockEntity extends SmartBlockEntity implements 
     private int width=1,height=1,epoch,clock;
     private boolean connectivityPending=true,geometryDirty=true,inventoryDirty=true,valid,syncNeeded=true,running;
     private String status="height";
+    /** Game time a pipe last offered air still carrying water or CO2, which the column refuses. */
+    private long wetOffered=-100;
     private long structureScans;
     public FractionatingColumnBlockEntity(BlockPos pos,BlockState state) {
         super(CEDistillation.COLUMN_ENTITY.get(),pos,state);setLazyTickRate(20);
@@ -204,7 +206,7 @@ public class FractionatingColumnBlockEntity extends SmartBlockEntity implements 
         if (level.hasNeighborSignal(worldPosition)) { setStatus("redstone",false);return; }
         boolean active=airMode() ? separate() : fractionate();
         // A continuous column stops with feed left only when a product has no room.
-        if(active && airMode() && cooling())setStatus("cooldown",true);else setStatus(active ? "running" : stock(0)>0 ? "products_full" : "feed",active);
+        if(active && airMode() && cooling())setStatus("cooldown",true);else setStatus(active ? "running" : stock(0)>0 ? "products_full" : level.getGameTime()-wetOffered<40 ? "wet_feed" : "feed",active);
         if (active) { setChanged();syncNeeded=true; }
     }
     private int totalStored() {int total=0;for(var part:members)for(int n:part.held)total+=n;return total;}
@@ -317,6 +319,7 @@ public class FractionatingColumnBlockEntity extends SmartBlockEntity implements 
         if (!work) ProductionMonitor.limitedBy(this, switch (value) {
             case "products_full" -> "output";
             case "redstone", "feed" -> value;
+            case "wet_feed" -> "feed";
             default -> "structure";
         });
         if (status.equals(value) && running==work) return;status=value;running=work;syncNeeded=true;setChanged();
@@ -430,7 +433,10 @@ public class FractionatingColumnBlockEntity extends SmartBlockEntity implements 
             String recipe=recipeFor(stack);return !recipe.isEmpty() && owner.height>=DistillationProfile.requiredHeight(recipe) && (recipe.equals(owner.activeRecipe) || owner.totalStored()==0);
         }
         @Override public int fill(FluidStack stack,FluidAction action) {
-            if (!isFluidValid(0,stack)) return 0;
+            if (!isFluidValid(0,stack)) {
+                if (input && slot==0 && !level.isClientSide() && stack.is(CEFluids.AIR_GAS.get()) && !net.createplant.thermal.AirImpurities.dry(stack)) owner.wetOffered=level.getGameTime();
+                return 0;
+            }
             boolean split=net.createplant.thermal.TwoPhase.is(stack),liquid=!split && FluidForm.LIQUID_AIR.matches(stack);
             int per=liquid ? airRatio() : 1,n=Math.min(stack.getAmount(),Math.max(0,owner.capacity()-owner.stock(slot))/per);
             if (n>0 && action.execute() && !level.isClientSide()) {
