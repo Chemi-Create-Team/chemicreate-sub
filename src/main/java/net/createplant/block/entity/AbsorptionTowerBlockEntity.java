@@ -27,10 +27,14 @@ import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 public class AbsorptionTowerBlockEntity extends StackedReactorBlockEntity {
     public static final int MAX_STOREYS = 8;
     private long lastWash = Long.MIN_VALUE;
+    /** Steam (gas mB) taken out of washed gas that is still short of a whole mB of water: it stays as droplets in the packing until it is. */
+    private int heldSteam;
 
     public AbsorptionTowerBlockEntity(BlockPos pos, BlockState state) { super(CEReactor.ABSORPTION_ENTITY.get(), pos, state); }
 
     @Override public ReactorModule module() { return ReactorModule.TOWER; }
+    @Override protected void write(net.minecraft.nbt.CompoundTag tag, net.minecraft.core.HolderLookup.Provider lookup, boolean packet) { super.write(tag, lookup, packet); if (heldSteam > 0) tag.putInt("HeldSteam", heldSteam); }
+    @Override protected void read(net.minecraft.nbt.CompoundTag tag, net.minecraft.core.HolderLookup.Provider lookup, boolean packet) { super.read(tag, lookup, packet); heldSteam = tag.getInt("HeldSteam"); }
     @Override protected int minStoreys() { return ReactorModule.TOWER.minSections; }
     @Override protected int maxSections() { return MAX_STOREYS; }
     @Override public float rotationSpeed() { return formed() ? 32 : 0; }
@@ -82,13 +86,36 @@ public class AbsorptionTowerBlockEntity extends StackedReactorBlockEntity {
             Steam.is(part) || part.is(CEProcessFluids.WATER_GAS.get()) || part.is(CEProcessFluids.CARBON_MONOXIDE.get()) || part.is(CEFluids.HYDROGEN_GAS.get()));
     }
 
-    private SteamCondensate.Split washed(FluidStack feed, int amount) {
-        var split=SteamCondensate.separate(MixtureHelper.portion(feed,amount),FluidThermal.kelvin(feed),Integer.MAX_VALUE);
+    /** The washed gas, the water and the steam still held short of a whole mB of water. */
+    private record Wash(SteamCondensate.Split split, int held) { }
+
+    private SteamCondensate.Split washed(FluidStack feed, int amount) { return wash(feed, amount).split(); }
+
+    /** The cold water condenses all the steam: whole mB of water leave, the rest of a mB is held until more steam makes it whole. */
+    private Wash wash(FluidStack feed, int amount) {
+        var portion=MixtureHelper.portion(feed,amount);
+        var steam=MixtureHelper.components(portion).stream().filter(Steam::is).findFirst().orElse(FluidStack.EMPTY);
+        if (heldSteam>0 && !steam.isEmpty()) portion=MixtureHelper.merge(portion,steam.copyWithAmount(heldSteam),true);
+        var split=SteamCondensate.separate(portion,FluidThermal.kelvin(feed),Integer.MAX_VALUE);
+        int held=steam.isEmpty() ? heldSteam : 0;
+        if (!steam.isEmpty()) {
+            var dry=FluidStack.EMPTY;
+            for (var part:MixtureHelper.components(split.gas())) {
+                if (Steam.is(part)) { held+=part.getAmount();continue; }
+                part.set(CEThermal.CONDENSATE.get(),true);
+                dry=MixtureHelper.merge(dry,part,true);
+            }
+            split=new SteamCondensate.Split(dry,split.water());
+        }
+        return new Wash(washed(split,FluidThermal.kelvin(feed)),held);
+    }
+
+    private static SteamCondensate.Split washed(SteamCondensate.Split split, double kelvin) {
         var product=split.gas().copy();
         if (product.is(CEProcessFluids.WATER_GAS.get())) {
             var clean=new FluidStack(CEProcessFluids.PURIFIED_SYNGAS.get(),product.getAmount());
             FluidThermal.processComponents(product,clean);
-            product=SteamCondensate.withTemperature(clean,FluidThermal.kelvin(feed));
+            product=SteamCondensate.withTemperature(clean,kelvin);
         }
         if (MixtureHelper.isMixture(product)) {
             product=FluidStack.EMPTY;
@@ -131,6 +158,7 @@ public class AbsorptionTowerBlockEntity extends StackedReactorBlockEntity {
                 }
                 if (!hasWashCapacity(output)) return 0;
                 if (action.execute()) {
+                    heldSteam=wash(feed,amount).held();
                     storeProcessOutput(2,output.water(),action);storeProcessOutput(3,output.gas(),action);
                     lastWash=level.getGameTime();
                 }

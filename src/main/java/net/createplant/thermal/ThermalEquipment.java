@@ -252,6 +252,9 @@ public final class ThermalEquipment {
             changeB=PhaseChange.transfer(second,exchange.secondKelvin(),FluidState.pascal(second));
             var shiftA=exchange.first();var shiftB=exchange.second();
             int wholeA=whole(changeA,amountA,rateA), wholeB=whole(changeB,amountB,rateB);
+            // Cut back to the rate, a stream that kept its phase may now condense and need a whole batch: give it that batch from its credit instead of nothing.
+            if(wholeA==0 && amountA<changeA.consumed() && changeA.consumed()<=Math.min(allowA,first.getAmount()) && pass<3){amountA=changeA.consumed();continue;}
+            if(wholeB==0 && amountB<changeB.consumed() && changeB.consumed()<=Math.min(allowB,second.getAmount()) && pass<3){amountB=changeB.consumed();continue;}
             int fitA=changeA.fitting(wholeA/changeA.consumed(),stack->tanks[1].fillAt(stack,shiftA.kelvin(),shiftA.quality(),SIMULATE))*changeA.consumed();
             int fitB=changeB.fitting(wholeB/changeB.consumed(),stack->tanks[3].fillAt(stack,shiftB.kelvin(),shiftB.quality(),SIMULATE))*changeB.consumed();
             limited|=fitA<wholeA || fitB<wholeB;

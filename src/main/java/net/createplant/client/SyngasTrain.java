@@ -11,6 +11,7 @@ import net.createplant.gametest.ThermalControlGameTests;
 import net.createplant.registry.CEGasifier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.level.block.PipeBlock;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -72,7 +73,10 @@ final class SyngasTrain {
         plant.put(coolant, AllBlocks.CREATIVE_FLUID_TANK.getDefaultState());
         plant.route(Direction.DOWN, shellIn.above(2), List.of(shellIn), Direction.DOWN);
         var warm = plant.route(Direction.UP, shellOut, List.of(shellOut.above(2), shellOut.above(2).south(3), shellOut.south(3).atY(ground + 1)), Direction.SOUTH);
-        plant.store(warm.getLast(), Direction.SOUTH, "冷却水（蒸気）", PlaytestPlant.Kind.GAS);
+        // Once-through cooling water: the warmed water (or its steam) drains away, as the creative supply never runs dry.
+        var end = level.getBlockState(warm.getLast());
+        if (end.hasProperty(PipeBlock.PROPERTY_BY_DIRECTION.get(Direction.SOUTH))) plant.put(warm.getLast(), end.setValue(PipeBlock.PROPERTY_BY_DIRECTION.get(Direction.SOUTH), true));
+        plant.put(warm.getLast().relative(Direction.SOUTH), AllBlocks.CREATIVE_FLUID_TANK.getDefaultState());
         // The cooled stream is washed in an absorption tower: the condensate leaves its underside, the clean syngas its top storey.
         AbsorptionTowerGameTests.tower(level, washer, 4, true);
         BlockPos washIn = washer.west(2), washTop = washer.above(3).north(2), washUnder = washer.below();

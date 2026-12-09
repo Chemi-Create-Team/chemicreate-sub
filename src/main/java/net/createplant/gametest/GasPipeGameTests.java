@@ -75,7 +75,7 @@ public final class GasPipeGameTests {
         h.runAfterDelay(130,()-> {var out=dest.getTankInventory().getFluid();h.assertTrue(out.is(CEFluids.HYDROGEN_GAS.get()) && out.getAmount()==2000 && source.getTankInventory().isEmpty() && FluidState.pascal(out)<=stored/8*(1+1e-3),"Native pump -> reducer -> native pump preserves 2000 mB and lowers one grade: "+out.getAmount()+" at "+FluidState.pascal(out));h.succeed();});
     }
 
-    @GameTest(template="test_petrochemical",timeoutTicks=200)
+    @GameTest(template="test_petrochemical",timeoutTicks=600)
     public static void gasFlowSoundFollowsTwoPressuresAndStopsWhenTheSupplyRunsOut(GameTestHelper h){
         var source=tank(h,SOURCE);var dest=tank(h,DEST);
         h.setBlock(SOURCE.east(2),AllBlocks.FLUID_PIPE.getDefaultState().setValue(FluidPipeBlock.EAST,true).setValue(FluidPipeBlock.WEST,true));
@@ -86,7 +86,8 @@ public final class GasPipeGameTests {
         source.getTankInventory().fill(compressed(source,FluidForm.COMPRESSED_HYDROGEN.stack(charge)),EXECUTE);
         h.startSequence().thenIdle(24).thenExecute(()->{
             h.assertTrue(flow(h,2).flowBand()==0 && flow(h,4).flowBand()==0,"Stored pressure alone is silent");
-            inlet.generatedSpeed.setValue(64);outlet.generatedSpeed.setValue(64);
+            // The inlet pump turns slowly so the high-pressure side keeps flowing while the reducer's low-pressure side runs.
+            inlet.generatedSpeed.setValue(8);outlet.generatedSpeed.setValue(64);
         }).thenWaitUntil(()->{
             h.assertTrue(flow(h,2).highPressure() && !flow(h,4).highPressure(),
                 "Gas in motion is heard at its actual pressure on either side of the reducer");
