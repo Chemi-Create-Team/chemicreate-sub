@@ -288,7 +288,7 @@ public final class BatteryPlaytestWorld {
         var top = T.above(3);
         // Water from a tank above runs down onto the top storey's centre.
         plant.route(Direction.DOWN, top.above(3), List.of(top.above()), Direction.DOWN);
-        tank(top.above(4), "water");
+        tank(top.above(4), "minecraft:water");
         // Unabsorbed gas leaves a straight side of the top storey for a store.
         var off = straight(top.north(), Direction.NORTH, top.north(5));
         plant.store(off.getLast(), Direction.NORTH, "未吸収ガス", PlaytestPlant.Kind.ANY);
