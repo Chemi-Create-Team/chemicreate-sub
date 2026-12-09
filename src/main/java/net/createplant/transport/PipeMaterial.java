@@ -21,11 +21,6 @@ public enum PipeMaterial {
 
     /** The temperature range and highest pressure the material carries. */
     public final Rating rating;
-    /**
-     * How many parallel bores a stainless power-station main represents. Four 256 RPM reactor outlet pumps can
-     * therefore carry the station flow through the native pump network.
-     */
-    public static final int MAIN_FLOW=512;
     private final Set<Corrosion> resists=EnumSet.of(Corrosion.NONE);
     PipeMaterial(double minKelvin,double maxKelvin,double maxPascal,Corrosion... resists) {
         this.rating=new Rating(minKelvin,maxKelvin,maxPascal);this.resists.addAll(Set.of(resists));

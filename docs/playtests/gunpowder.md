@@ -4,7 +4,7 @@
 
 [テストワールド ZIP](gunpowder-world.zip)（ワールド名「Create-Plant liquid nitrogen plant」。液体窒素プラントの北、z=-30 から -63 が火薬プラントです）
 
-検証（`-Dcreateplant.liquidNitrogenPlaytest=true -Dcreateplant.gunpowderPlaytest=true`）: 常温の空気から始めて t=8911（445 s）で火薬 14 個、VERIFIED。最初の火薬は t≈8200。
+検証（`-Dcreateplant.liquidNitrogenPlaytest=true -Dcreateplant.gunpowderPlaytest=true`）: 常温の空気から始めて t=8029（401 s）で最初の火薬 2 個、VERIFIED（0.39.8、配管はクリエイト標準の流量）。窒素は液体窒素プラントの約0.057 mB/s で決まるので、その後の生産はこの速さに合わせて続きます。
 
 ## 構成（地面は y=-60）
 

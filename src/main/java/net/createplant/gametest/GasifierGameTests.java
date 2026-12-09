@@ -220,7 +220,7 @@ public final class GasifierGameTests {
     }
 
 
-    @GameTest(template = "test_fractionation", timeoutTicks = 2400)
+    @GameTest(template = "test_fractionation", timeoutTicks = 6000)
     public static void pipedGasSuperheatsABlazeBurner(GameTestHelper h) {
         var gasifier = build(h);
         h.assertTrue(gasifier.rebuild(), "Gasifier forms");
@@ -232,14 +232,14 @@ public final class GasifierGameTests {
         var pump = elbow.east();
         var fed = pump.east(2);
         h.setBlock(fed, AllBlocks.BLAZE_BURNER.getDefaultState().setValue(BlazeBurnerBlock.HEAT_LEVEL, BlazeBurnerBlock.HeatLevel.SMOULDERING));
-        // The gas rides with 100 kg of steam to each 500 mB of fuel, a volume only a stainless main carries to the burner in time.
+        // The gas rides with 100 kg of steam to each 500 mB of fuel, a volume a pump at full speed carries to the burner in time.
         h.setBlock(elbow, CETransport.STAINLESS_PIPE.get().defaultBlockState().setValue(FluidPipeBlock.DOWN, true).setValue(FluidPipeBlock.EAST, true));
         h.setBlock(pump.east(), CETransport.STAINLESS_PIPE.get().defaultBlockState().setValue(FluidPipeBlock.WEST, true).setValue(FluidPipeBlock.EAST, true));
         h.setBlock(pump, AllBlocks.MECHANICAL_PUMP.getDefaultState().setValue(PumpBlock.FACING, Direction.EAST));
         var cog = pump.south();
         h.setBlock(cog, AllBlocks.COGWHEEL.getDefaultState().setValue(BlockStateProperties.AXIS, Direction.Axis.X));
         h.setBlock(cog.west(), AllBlocks.CREATIVE_MOTOR.getDefaultState().setValue(BlockStateProperties.FACING, Direction.EAST));
-        ((CreativeMotorBlockEntity) h.getBlockEntity(cog.west())).generatedSpeed.setValue(64);
+        ((CreativeMotorBlockEntity) h.getBlockEntity(cog.west())).generatedSpeed.setValue(256);
         h.assertTrue(fluid(h, fed, Direction.DOWN) != null && fluid(h, fed, Direction.UP) == null,
             "The burner takes the gas through its sides and its bottom, but not its top");
         h.succeedWhen(() -> {

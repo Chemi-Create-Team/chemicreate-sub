@@ -209,7 +209,7 @@ public class CentrifugalTurbomachineBlockEntity extends SmartBlockEntity impleme
         double exponent = 1 - 1 / gamma(gas, cp);
         double tip = 2 * Math.PI * ROTOR_RADIUS * rpm / 60;
         double massPerMb = Moles.PER_GAS_MILLIBUCKET * FluidMaterials.molarMass(gas) * 20;
-        double pressureRatio = 1, specific = 0, drop = 0, demand = 0, eta = 0;
+        double pressureRatio = 1, specific = 0, drop = 0, demand = 0, eta = 0, wet = 0;
         var change = step;
         if (compress) {
             // Compression changes the pressure level only: the gas leaves at the real temperature it came in at, the heat of compression being taken away by the casing.
@@ -228,7 +228,9 @@ public class CentrifugalTurbomachineBlockEntity extends SmartBlockEntity impleme
         pressureCredit = (int) Math.min(capacity + (long) change.consumed() - 1, pressureCredit + (long) capacity);
         int feed = Math.min(feedTank.getFluidAmount(), pressureCredit);
         if (!compress) {
-            kelvin = cooled(kelvin, cp, eta * drop, demand, feed * massPerMb);
+            // A two-phase feed brings its liquid along: its latent heat is cold the outlet keeps, so the outlet's liquid share counts it on top of the shaft work.
+            wet = net.createplant.thermal.TwoPhase.is(feedTank.getFluidInTank(0)) ? (1 - net.createplant.thermal.TwoPhase.share(feedTank.getFluidInTank(0))) * FluidState.latentMolar(gas) / FluidMaterials.molarMass(gas) / cp : 0;
+            kelvin = cooled(kelvin - wet, cp, eta * drop, demand, feed * massPerMb);
             change = Throttle.transfer(gas, kelvin, FluidState.pascal(step.prototype()));
         }
         int available = change.batches(feed);
@@ -242,7 +244,7 @@ public class CentrifugalTurbomachineBlockEntity extends SmartBlockEntity impleme
         if (compress) work = massFlow * specific;
         else {
             if (n < feed) {
-                change = Throttle.transfer(gas, cooled(FluidState.kelvin(gas), cp, eta * drop, demand, massFlow), FluidState.pascal(step.prototype()));
+                change = Throttle.transfer(gas, cooled(FluidState.kelvin(gas) - wet, cp, eta * drop, demand, massFlow), FluidState.pascal(step.prototype()));
                 kelvin = Throttle.kelvin(change);
                 quality = Throttle.quality(change.prototype());
             }

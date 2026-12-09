@@ -70,8 +70,8 @@ public final class LiquidNitrogenPlaytestWorld {
     private static final String[] SHOTS = System.getProperty("createplant.liquidNitrogenShots", "").isEmpty() ? new String[0] : System.getProperty("createplant.liquidNitrogenShots").split(";");
     /** Where the plant stands: the player's world at the origin, a far corner of the test world for the probe. */
     public static BlockPos ORIGIN = BlockPos.ZERO;
-    /** Three compressor trains at 256 RPM (12.8 mB/t each), eleven expanders and eleven brake compressors on one shaft at 72 RPM, the vent and product levels in percent. */
-    private static final int TRAINS = 3, TRAIN_RPM = 256, EXPANDERS = 11, BRAKES = 11, SHAFT_RPM = 72, LEVEL_PERCENT = 20, REGEN_PERCENT = 25;
+    /** Three compressor trains at 220 RPM (11 mB/t each, still pressure ratio 16), eleven expanders and eleven brake compressors on one shaft at 60 RPM (3 mB/t each, near their best efficiency): the expanders take all the feed, so no cooled air piles up ahead of them. Then the vent and product levels in percent. */
+    private static final int TRAINS = 3, TRAIN_RPM = 220, EXPANDERS = 11, BRAKES = 11, SHAFT_RPM = 60, LEVEL_PERCENT = 20, REGEN_PERCENT = 25;
     /** {@code createplant.gunpowderPlaytest}: the air plant feeds a Haber-Bosch, Ostwald and gunpowder plant ({@link GunpowderPlant}), and the run lasts until gunpowder is made. */
     private static final boolean GUNPOWDER = Boolean.getBoolean("createplant.gunpowderPlaytest");
     private static final int GUNPOWDER_LIMIT = Integer.getInteger("createplant.gunpowderTicks", 72_000);
