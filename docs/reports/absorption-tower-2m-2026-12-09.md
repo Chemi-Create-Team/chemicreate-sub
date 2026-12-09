@@ -73,3 +73,9 @@
   on the lower storey) so that two storeys meet in one thick riveted band.
 - Checked in game: in the sulfur cycle playtest client (VERIFIED) with a temporary free-standing four-storey tower and screenshots, since
   reverted. Gametests were rerun.
+
+## 0.41.2: longer diagonal faces
+
+- `CHAMFER` went from 6 to 8 px in `tools/absorption_tower_shell.py` and `LargeAbsorptionTowerRingBlock`: diagonal faces are now 8·√2 ≈ 11.3 px,
+  straight faces 16 px (still the shorter ones are the diagonals, as asked originally). The shell texture's panels were re-laid out to
+  16 + 12 px so nothing stretches. Checked in game with the same temporary screenshot setup, reverted afterwards; gametests rerun.

@@ -13,7 +13,7 @@ A = ROOT / 'src/main/resources/assets' / NS
 TEX = f'{NS}:block/absorption_tower/'
 MODELS = A / 'models/block/absorption_tower'
 # Half width and chamfer of the shell in pixels, centre-relative; the diagonal faces are CHAMFER·√2 long, the straight ones 2·(HALF-CHAMFER).
-HALF, CHAMFER = 16, 6
+HALF, CHAMFER = 16, 8
 
 
 def write(path, value):
@@ -47,17 +47,17 @@ def octagon(half, chamfer, y0, y1, side, top=None, bottom=None):
     return out
 
 
-# shell.png, 32 × 32, one texel per model pixel: the straight panel at (0,0) 20 × 16, the diagonal panel at (20,0) 9 × 16,
-# the band at (0,16) 22 × 2 straight and (22,16) 10 × 2 diagonal, a plain plate for the cap at (0,20) 32 × 4.
+# shell.png, 32 × 32, one texel per model pixel: the straight panel at (0,0) 16 × 16, the diagonal panel at (16,0) 12 × 16,
+# the band rows at (0,16) straight and (16,16) diagonal, a plain plate for the cap at (0,20) 32 × 4.
 def panel(kind, width):
     if kind == 'flat': return {'texture': '#shell', 'uv': [0, 0, r(width / 2), 8]}
-    return {'texture': '#shell', 'uv': [10, 0, r(10 + width / 2), 8]}
+    return {'texture': '#shell', 'uv': [8, 0, r(8 + width / 2), 8]}
 
 
 def band(kind, width, row=8):
     # Row 8 is the upper half of a joint (lit edge), row 9 the lower half (rivets over a shadow line).
     if kind == 'flat': return {'texture': '#shell', 'uv': [0, row, r(width / 2), row + 1]}
-    return {'texture': '#shell', 'uv': [11, row, r(11 + width / 2), row + 1]}
+    return {'texture': '#shell', 'uv': [8, row, r(8 + width / 2), row + 1]}
 
 
 def body():
@@ -114,19 +114,19 @@ def streak(x, y):
 def textures():
     img = Image.new('RGBA', (32, 32), (0, 0, 0, 0))
     def put(x, y, c): img.putpixel((x, y), c if len(c) == 4 else c + (255,))
-    # Panels: straight 20 × 16 at (0,0), diagonal 9 × 16 at (20,0). The bands cover rows 0-1 and 14-15.
-    for x0, wd, tone in ((0, 20, 0), (20, 9, -10)):
+    # Panels: straight 16 × 16 at (0,0), diagonal 12 × 16 at (16,0). The bands cover rows 0-1 and 14-15.
+    for x0, wd, tone in ((0, 16, 0), (16, 12, -10)):
         for y in range(16):
             for x in range(wd):
                 c = shade(PLATE, tone + streak(x0 + x, y) - (y > 9) * 4)
                 # Facet edges read as a soft bevel; only the plate seam is a dark line.
                 if x == 0: c = shade(c, 12)
                 elif x == wd - 1: c = shade(c, -22)
-                if wd == 20 and x == 10: c = SEAM + (255,)
-                if wd == 20 and x == 11: c = shade(PLATE, 16)
+                if wd == 16 and x == 8: c = SEAM + (255,)
+                if wd == 16 and x == 9: c = shade(PLATE, 16)
                 put(x0 + x, y, c)
-            if wd == 20 and y in (2, 13):
-                for sx in (4, 15):
+            if wd == 16 and y in (2, 13):
+                for sx in (3, 12):
                     put(x0 + sx, y, LIT); put(x0 + sx, y + 1, SEAM)
     # Joint band, 4 rows: lit top edge and plain face (upper storey), riveted face and shadow line (lower storey).
     for x in range(32):

@@ -18,7 +18,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  */
 public class LargeAbsorptionTowerRingBlock extends ColumnRingBlock implements IBE<ColumnRingBlockEntity> {
     /** Half the shell's width and the corner chamfer, in pixels from the centre block's middle. */
-    static final double HALF = 16, CHAMFER = 6;
+    static final double HALF = 16, CHAMFER = 8;
 
     public LargeAbsorptionTowerRingBlock(Properties properties) { super(properties); }
 
