@@ -71,6 +71,23 @@ public final class PlaytestPlant {
     }
 
     /** A centrifugal turbomachine facing north on {@code centre}: gas goes into the north eye from {@link #suction}, a motor turns the south eye through a shaft, and compressed gas leaves upward through {@link #discharge}. */
+    /** A reciprocating compressor: the cylinder, its engine on the east side, the crank shaft beyond and a motor turning it. Suction is above the cylinder, discharge below. */
+    public void reciprocating(BlockPos cylinder) {
+        put(cylinder, net.createplant.registry.CEReciprocating.CYLINDER.get().defaultBlockState());
+        var state = net.createplant.registry.CEReciprocating.COMPRESSOR.get().defaultBlockState()
+            .setValue(net.createplant.block.ReciprocatingCompressorBlock.FACE, net.minecraft.world.level.block.state.properties.AttachFace.WALL)
+            .setValue(net.createplant.block.ReciprocatingCompressorBlock.FACING, Direction.EAST);
+        BlockPos enginePos = cylinder.east();
+        put(enginePos, state);
+        BlockPos shaft = net.createplant.block.ReciprocatingCompressorBlock.shaftPos(state, enginePos);
+        put(shaft, AllBlocks.SHAFT.getDefaultState().setValue(BlockStateProperties.AXIS, net.createplant.block.ReciprocatingCompressorBlock.shaftAxis(state)));
+        ((net.createplant.block.entity.ReciprocatingCompressorBlockEntity) level.getBlockEntity(enginePos)).attachShaft();
+        Direction along = Direction.get(Direction.AxisDirection.NEGATIVE, net.createplant.block.ReciprocatingCompressorBlock.shaftAxis(state));
+        motor(shaft.relative(along), along.getOpposite(), RPM);
+        for (int y = ground; y < cylinder.getY(); y++) if (level.getBlockState(new BlockPos(enginePos.getX(), y, enginePos.getZ())).isAir())
+            put(new BlockPos(enginePos.getX(), y, enginePos.getZ()), Blocks.SMOOTH_STONE.defaultBlockState());
+    }
+
     public void compressor(BlockPos centre) { compressor(centre, RPM); }
 
     public void compressor(BlockPos centre, int rpm) {

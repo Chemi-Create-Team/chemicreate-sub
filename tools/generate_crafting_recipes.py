@@ -28,6 +28,8 @@ MIDDLE = {
     # Stainless tray storeys with sight glasses.
     'large_absorption_tower': (['SSS', 'G G', 'SSS'], {'S': STAINLESS, 'G': item('minecraft:glass')}, 1),
     'centrifugal_turbomachine': (['THT', 'GCG', 'TPT'], {'T': STEEL, 'H': item('create:shaft'), 'G': GASKET, 'C': item('create:brass_casing'), 'P': PRECISION}, 1),
+    'reciprocating_compressor': (['THT', 'GCG', 'TPT'], {'T': STEEL, 'H': item('create:shaft'), 'G': GASKET, 'C': item('create:brass_casing'), 'P': item('create:large_cogwheel')}, 1),
+    'reciprocating_cylinder': (['IGI', 'SCS', 'IGI'], {'I': item('minecraft:iron_ingot'), 'G': GASKET, 'S': STAINLESS, 'C': item('create:copper_casing')}, 1),
     # Aluminium fins on copper tubes.
     # Aluminium fins on copper tubes, as in real fin-fan coolers.
     'cooler_radiator': (['ACA', 'CPC', 'ACA'], {'A': tag('c:plates/aluminum'), 'C': tag('c:plates/copper'), 'P': item('create:fluid_pipe')}, 8),

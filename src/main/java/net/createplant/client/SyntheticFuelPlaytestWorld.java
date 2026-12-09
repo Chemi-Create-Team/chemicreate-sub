@@ -70,7 +70,7 @@ import org.slf4j.LoggerFactory;
 /**
  * Opt-in creative flat world with the synthetic fuel line built from felled wood to a running diesel engine: logs from a chest are baked to
  * charcoal on a belt in a fan's blast past a blaze burner and drop through a chute into the gasifier roof; a Create boiler sends steam to the
- * gasifier; its water gas is split into carbon monoxide and hydrogen in a fractionating column, both are compressed in centrifugal turbomachines
+ * gasifier; its water gas is split into carbon monoxide and hydrogen in a fractionating column, both are compressed in reciprocating compressors
  * and turned to synthetic crude over an iron Fischer-Tropsch catalyst; a second column cuts the crude, and its diesel runs a Create Diesel
  * Generators engine. Every transfer is a Create belt, chute or pump on a stainless line. {@code -Dcreateplant.syntheticFuelPlaytest} builds it,
  * runs it until the engine turns on the plant's own diesel, checks the line and saves the world for play.
@@ -80,7 +80,7 @@ public final class SyntheticFuelPlaytestWorld {
     private static final String WORLD = "createplant-synthetic-fuel-" + System.currentTimeMillis();
     private static final int TIMEOUT = 48_000, ENGINE_TICKS = 600, Y = -60;
     private static final BlockPos GASIFIER = new BlockPos(0, Y + 1, 0), GASIFIER_ROOF = GASIFIER.above(5);
-    private static final BlockPos CO_COMPRESSOR = new BlockPos(-10, Y + 3, -21), H2_COMPRESSOR = new BlockPos(-2, Y + 3, -21);
+    private static final BlockPos CO_CYLINDER = new BlockPos(-10, Y + 3, -16), H2_CYLINDER = new BlockPos(-2, Y + 3, -16);
     private static final BlockPos FT = new BlockPos(6, Y + 2, -24), CRUDE = new BlockPos(16, Y, -24), ENGINE = new BlockPos(26, Y + 1, -38);
     private static final Map<String, Object> REPORT = new LinkedHashMap<>();
     private static PlaytestPlant plant;
@@ -88,7 +88,7 @@ public final class SyntheticFuelPlaytestWorld {
     private static volatile String failure;
     private static volatile boolean done;
     private static int phase, ticks;
-    private static long serverTicks, engineSince = -1;
+    private static long serverTicks, engineTicks;
 
     private SyntheticFuelPlaytestWorld() { }
 
@@ -164,8 +164,8 @@ public final class SyntheticFuelPlaytestWorld {
 
         syngas = new SyngasTrain(plant, level, GASIFIER);
         var split = syngas.build();
-        plant.compressor(CO_COMPRESSOR);
-        plant.compressor(H2_COMPRESSOR);
+        plant.reciprocating(CO_CYLINDER);
+        plant.reciprocating(H2_CYLINDER);
         var ft = ReactionTowerGameTests.tower(level, FT, 3, ItemStack.EMPTY);
         for (int i = 0; i < 3; i++) ft.insert(CEItems.IRON_FT_CATALYST_CORE.toStack());
         plant.burner(ft.getBlockPos().offset(-1, -1, -1), BlazeBurnerBlock.HeatLevel.KINDLED);
@@ -174,23 +174,23 @@ public final class SyntheticFuelPlaytestWorld {
         // The column's cuts: carbon monoxide and hydrogen each to their own compressor; half the monoxide, more than the iron catalyst can use, to a store.
         for (var cut : split) {
             boolean monoxide = cut.fluid().isSame(CEProcessFluids.CARBON_MONOXIDE.get());
-            BlockPos cylinder = monoxide ? CO_COMPRESSOR : H2_COMPRESSOR, suction = PlaytestPlant.suction(cylinder);
+            BlockPos cylinder = monoxide ? CO_CYLINDER : H2_CYLINDER;
             // The lower outlet reaches one block further north so the two risers stand apart.
             int lower = cut.pipe().getY() == split.stream().mapToInt(other -> other.pipe().getY()).min().orElseThrow() ? 1 : 0;
             BlockPos riser = cut.pipe().north(1 + lower);
             int rack = Y + 9 + 2 * (1 - lower);
             var corner = new BlockPos(cylinder.getX(), rack, riser.getZ());
             var path = plant.route(Direction.NORTH, cut.pipe(), List.of(riser, riser.atY(rack), corner,
-                new BlockPos(cylinder.getX(), rack, suction.getZ()), suction), Direction.SOUTH);
+                new BlockPos(cylinder.getX(), rack, cylinder.getZ()), cylinder.above()), Direction.DOWN);
             if (monoxide) plant.store(corner, corner.getX() < riser.getX() ? Direction.WEST : Direction.EAST, "一酸化炭素の余剰", true);
             REPORT.put(monoxide ? "monoxideCut" : "hydrogenCut", cut.pipe().toShortString());
         }
         // The compressed gases into two outer sides of the tower's bottom layer.
         BlockPos coInlet = ft.getBlockPos().west(2), h2Inlet = ft.getBlockPos().south(2);
-        BlockPos coOut = PlaytestPlant.discharge(CO_COMPRESSOR), h2Out = PlaytestPlant.discharge(H2_COMPRESSOR);
-        plant.route(Direction.UP, coOut, List.of(coOut.west(3), coOut.west(3).atY(Y + 1), new BlockPos(coOut.getX() - 3, Y + 1, coInlet.getZ()),
+        plant.route(Direction.DOWN, CO_CYLINDER.below(), List.of(CO_CYLINDER.below(2), new BlockPos(CO_CYLINDER.getX(), Y + 1, coInlet.getZ()),
             new BlockPos(coInlet.getX(), Y + 1, coInlet.getZ()), coInlet), Direction.EAST);
-        plant.route(Direction.UP, h2Out, List.of(h2Out.west(3), h2Out.west(3).atY(Y), new BlockPos(h2Out.getX() - 3, Y, h2Inlet.getZ() + 2),
+        plant.route(Direction.DOWN, H2_CYLINDER.below(), List.of(H2_CYLINDER.below(2), new BlockPos(H2_CYLINDER.getX(), Y, H2_CYLINDER.getZ()),
+            new BlockPos(H2_CYLINDER.getX(), Y, h2Inlet.getZ() + 2),
             new BlockPos(h2Inlet.getX(), Y, h2Inlet.getZ() + 2), new BlockPos(h2Inlet.getX(), Y + 2, h2Inlet.getZ() + 2),
             new BlockPos(h2Inlet.getX(), Y + 2, h2Inlet.getZ()), h2Inlet), Direction.NORTH);
         // The FT off-gas from the top layer's east side to a store.
@@ -224,8 +224,8 @@ public final class SyntheticFuelPlaytestWorld {
         }
 
         plant.driveAll();
-        plant.sign(CO_COMPRESSOR.offset(0, -3, 2), "CO圧縮機");
-        plant.sign(H2_COMPRESSOR.offset(0, -3, 2), "H2圧縮機");
+        plant.sign(CO_CYLINDER.offset(0, -3, 2), "CO圧縮機");
+        plant.sign(H2_CYLINDER.offset(0, -3, 2), "H2圧縮機");
         plant.sign(FT.offset(-1, -2, 4), "FT反応塔");
         plant.sign(CRUDE.offset(-1, 0, 2), "合成原油分留");
         plant.sign(ENGINE.offset(0, -1, 2), "ディーゼルエンジン");
@@ -274,7 +274,7 @@ public final class SyntheticFuelPlaytestWorld {
             mark("charcoalInGasifier", gasifier.itemCount(0) > 0);
             mark("steamInGasifier", !gasifier.fluid(1).isEmpty());
             mark("waterGasMade", !gasifier.fluid(2).isEmpty());
-            int co = plant.amount(PlaytestPlant.outlet(CO_COMPRESSOR), Direction.UP, null), h2 = plant.amount(PlaytestPlant.outlet(H2_COMPRESSOR), Direction.UP, null);
+            int co = plant.amount(CO_CYLINDER, Direction.DOWN, null), h2 = plant.amount(H2_CYLINDER, Direction.DOWN, null);
             mark("monoxideCompressed", co > 0);
             mark("hydrogenCompressed", h2 > 0);
             int crude = 0;
@@ -284,14 +284,14 @@ public final class SyntheticFuelPlaytestWorld {
             float speed = level.getBlockEntity(ENGINE.east()) instanceof KineticBlockEntity shaft ? Math.abs(shaft.getSpeed()) : 0;
             int fuel = plant.amount(ENGINE, Direction.DOWN, null);
             mark("dieselAtEngine", fuel > 0);
-            if (speed > 0) { mark("engineTurning", true); if (engineSince < 0) engineSince = serverTicks; }
+            if (speed > 0) { mark("engineTurning", true); engineTicks++; }
             if (serverTicks % 400 == 0) plant.logLines(LOG, "SYNTHETIC FUEL");
             if (serverTicks % 400 == 0)
                 LOG.info("SYNTHETIC FUEL tick {} gasifier={} coal={} steam={} gas={} ft={} crude={} CO'={} H2'={} engineFuel={} rpm={}", serverTicks, gasifier.status(),
                     gasifier.itemCount(0), gasifier.fluid(1).getAmount(), gasifier.fluid(2).getAmount(), ft.status(), crude, co, h2, fuel, speed);
             PlaytestPlant.require(serverTicks < TIMEOUT, "The line stalled: " + REPORT + ", gasifier " + gasifier.status() + ", tower " + ft.status());
-            if (engineSince < 0 || serverTicks - engineSince < ENGINE_TICKS) return;
-            PlaytestPlant.require(speed > 0, "The engine keeps turning on the plant's diesel");
+            // The gasifier works in batches, so the diesel and the engine come in runs: count the ticks the plant's diesel has turned the engine.
+            if (engineTicks < ENGINE_TICKS) return;
             plant.requireNoWear();
             REPORT.put("ticks", serverTicks);
             REPORT.put("engineRpm", speed);

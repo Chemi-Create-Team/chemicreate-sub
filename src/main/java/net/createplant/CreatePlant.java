@@ -79,6 +79,7 @@ public class CreatePlant {
         net.createplant.registry.CEPressureInfrastructure.register(modEventBus);
         net.createplant.registry.CEForcedDraftCooler.register(modEventBus);
         net.createplant.registry.CETurbomachine.register(modEventBus);
+        net.createplant.registry.CEReciprocating.register(modEventBus);
         net.createplant.registry.CEAirSeparation.register(modEventBus);
         net.createplant.registry.CECarbonization.register(modEventBus);
         net.createplant.registry.CEVault.register(modEventBus);

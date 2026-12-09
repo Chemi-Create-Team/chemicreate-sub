@@ -1,6 +1,9 @@
 {
   "replace": false,
   "values": [
+    "create_refinery_n_reactors:reciprocating_cylinder",
+    "create_refinery_n_reactors:reciprocating_compressor",
+    "create_refinery_n_reactors:reciprocating_drive_shaft",
     "create_refinery_n_reactors:diorite_casing",
     "create_refinery_n_reactors:industrial_glass",
     "create_refinery_n_reactors:gas_receiver",

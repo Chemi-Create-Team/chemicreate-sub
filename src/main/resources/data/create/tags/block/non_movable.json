@@ -1,6 +1,9 @@
 {
   "replace": false,
   "values": [
+    "create_refinery_n_reactors:reciprocating_cylinder",
+    "create_refinery_n_reactors:reciprocating_compressor",
+    "create_refinery_n_reactors:reciprocating_drive_shaft",
     "create_refinery_n_reactors:fractionating_column",
     "create_refinery_n_reactors:smart_control_pipe",
     "create_refinery_n_reactors:forced_draft_cooler",
