@@ -79,3 +79,10 @@
 - `CHAMFER` went from 6 to 8 px in `tools/absorption_tower_shell.py` and `LargeAbsorptionTowerRingBlock`: diagonal faces are now 8·√2 ≈ 11.3 px,
   straight faces 16 px (still the shorter ones are the diagonals, as asked originally). The shell texture's panels were re-laid out to
   16 + 12 px so nothing stretches. Checked in game with the same temporary screenshot setup, reverted afterwards; gametests rerun.
+
+## 0.41.3: dark halo on the ground
+
+- Cause: the ring cell's shape depends on the world, and the state's cached collision shape is computed without one, so it fell back to a
+  full block. Minecraft then treated every ring cell as a solid cube for lighting (shade brightness 0.2, light block 1), which drew a dark
+  ambient-occlusion halo on the ground around the tower (probe: ring cells `shade=0.2 full=true`, sky light 14 under them).
+- Fix: `LargeAbsorptionTowerRingBlock` returns shade brightness 1 and lets sky light through. Checked in game: the halo is gone; gametests rerun.
