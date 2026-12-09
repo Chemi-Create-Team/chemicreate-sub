@@ -63,3 +63,13 @@
 - 角のマスの当たり判定は面取りの近似（3段）。
 
 コミット：このレポートと同じコミット。
+
+## 0.41.1: stainless pipe stubs and closer textures
+
+- The port stubs are now Create's own pipe pieces (tube and the rim of an unconnected pipe end) in the stainless steel pipe textures, with a
+  cutout render type like Create's pipes. The tower's own pipe, flange and pipe-end textures are gone.
+- `shell.png` was redrawn after the reference: bright plate with diagonal glare, softly bevelled facet edges, one seam per straight side,
+  rivet pairs next to the bands, and a four-row joint band (lit top edge and plain face on the upper storey, rivets over a dark shadow line
+  on the lower storey) so that two storeys meet in one thick riveted band.
+- Checked in game: in the sulfur cycle playtest client (VERIFIED) with a temporary free-standing four-storey tower and screenshots, since
+  reverted. Gametests were rerun.

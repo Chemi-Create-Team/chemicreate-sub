@@ -5,196 +5,125 @@
   "particle": "create_refinery_n_reactors:block/absorption_tower/shell",
   "shell": "create_refinery_n_reactors:block/absorption_tower/shell",
   "deck": "create_refinery_n_reactors:block/absorption_tower/deck",
-  "pipe": "create_refinery_n_reactors:block/absorption_tower/pipe",
-  "flange": "create_refinery_n_reactors:block/absorption_tower/flange",
-  "pipe_end": "create_refinery_n_reactors:block/absorption_tower/pipe_end"
+  "pipe": "create_refinery_n_reactors:block/transport/stainless_steel_pipes"
  },
  "elements": [
   {
    "from": [
-    4.5,
-    4.5,
-    -16
+    4,
+    4,
+    -14
    ],
    "to": [
-    11.5,
-    11.5,
-    -7.5
+    12,
+    12,
+    -8
    ],
    "faces": {
     "east": {
-     "texture": "#pipe",
      "uv": [
       0,
-      4.5,
-      8,
-      11.5
-     ]
+      0,
+      4,
+      2
+     ],
+     "rotation": 90,
+     "texture": "#pipe"
     },
     "west": {
-     "texture": "#pipe",
      "uv": [
       0,
-      4.5,
-      8,
-      11.5
-     ]
+      2,
+      4,
+      0
+     ],
+     "rotation": 90,
+     "texture": "#pipe"
     },
     "up": {
-     "texture": "#pipe",
      "uv": [
-      4.5,
       0,
-      11.5,
-      8
-     ]
+      2,
+      4,
+      0
+     ],
+     "rotation": 180,
+     "texture": "#pipe"
     },
     "down": {
-     "texture": "#pipe",
      "uv": [
-      4.5,
       0,
-      11.5,
-      8
-     ]
-    },
-    "north": {
-     "texture": "#pipe_end",
-     "uv": [
-      4.5,
-      4.5,
-      11.5,
-      11.5
-     ]
+      0,
+      4,
+      2
+     ],
+     "rotation": 180,
+     "texture": "#pipe"
     }
    }
   },
   {
    "from": [
-    3.5,
-    3.5,
+    3,
+    3,
     -16
    ],
    "to": [
-    12.5,
-    12.5,
+    13,
+    13,
     -14
    ],
    "faces": {
-    "east": {
-     "texture": "#flange",
+    "north": {
      "uv": [
-      0,
-      3.5,
-      2,
-      12.5
-     ]
+      11,
+      11,
+      16,
+      16
+     ],
+     "texture": "#pipe",
+     "cullface": "north"
+    },
+    "east": {
+     "uv": [
+      10.5,
+      11,
+      9.5,
+      16
+     ],
+     "texture": "#pipe"
     },
     "west": {
-     "texture": "#flange",
      "uv": [
-      0,
-      3.5,
-      2,
-      12.5
-     ]
+      9.5,
+      16,
+      10.5,
+      11
+     ],
+     "texture": "#pipe"
     },
     "up": {
-     "texture": "#flange",
      "uv": [
-      3.5,
-      0,
-      12.5,
-      2
-     ]
+      10.5,
+      11,
+      9.5,
+      16
+     ],
+     "rotation": 270,
+     "texture": "#pipe"
     },
     "down": {
-     "texture": "#flange",
      "uv": [
-      3.5,
-      0,
-      12.5,
-      2
-     ]
-    },
-    "north": {
-     "texture": "#pipe_end",
-     "uv": [
-      3.5,
-      3.5,
-      12.5,
-      12.5
-     ]
-    },
-    "south": {
-     "texture": "#flange",
-     "uv": [
-      3.5,
-      3.5,
-      12.5,
-      12.5
-     ]
-    }
-   }
-  },
-  {
-   "from": [
-    3.5,
-    3.5,
-    -10
-   ],
-   "to": [
-    12.5,
-    12.5,
-    -8.5
-   ],
-   "faces": {
-    "east": {
-     "texture": "#flange",
-     "uv": [
-      0,
-      3.5,
-      1.5,
-      12.5
-     ]
-    },
-    "west": {
-     "texture": "#flange",
-     "uv": [
-      0,
-      3.5,
-      1.5,
-      12.5
-     ]
-    },
-    "up": {
-     "texture": "#flange",
-     "uv": [
-      3.5,
-      0,
-      12.5,
-      1.5
-     ]
-    },
-    "down": {
-     "texture": "#flange",
-     "uv": [
-      3.5,
-      0,
-      12.5,
-      1.5
-     ]
-    },
-    "north": {
-     "texture": "#flange",
-     "uv": [
-      3.5,
-      3.5,
-      12.5,
-      12.5
-     ]
+      9.5,
+      16,
+      10.5,
+      11
+     ],
+     "rotation": 270,
+     "texture": "#pipe"
     }
    }
   }
- ]
+ ],
+ "render_type": "minecraft:cutout"
 }

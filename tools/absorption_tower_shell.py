@@ -54,16 +54,17 @@ def panel(kind, width):
     return {'texture': '#shell', 'uv': [10, 0, r(10 + width / 2), 8]}
 
 
-def band(kind, width):
-    if kind == 'flat': return {'texture': '#shell', 'uv': [0, 8, r(width / 2), 9]}
-    return {'texture': '#shell', 'uv': [11, 8, r(11 + width / 2), 9]}
+def band(kind, width, row=8):
+    # Row 8 is the upper half of a joint (lit edge), row 9 the lower half (rivets over a shadow line).
+    if kind == 'flat': return {'texture': '#shell', 'uv': [0, row, r(width / 2), row + 1]}
+    return {'texture': '#shell', 'uv': [11, row, r(11 + width / 2), row + 1]}
 
 
 def body():
     elements = octagon(HALF, CHAMFER, 0, 16, panel, '#deck', '#deck')
     # The flange halves at the storey's top and bottom, one pixel proud; two storeys meet in one riveted band.
-    for y0, y1 in ((0, 2), (14, 16)):
-        elements += octagon(HALF + 1, CHAMFER + 1 - math.sqrt(2) + 1, y0, y1, band, '#deck', '#deck')
+    for y0, y1, row in ((0, 2, 8), (14, 16, 9)):
+        elements += octagon(HALF + 1, CHAMFER + 1 - math.sqrt(2) + 1, y0, y1, lambda kind, width: band(kind, width, row), '#deck', '#deck')
     return elements
 
 
@@ -82,91 +83,81 @@ def base():
 
 
 def stub():
-    """The half pipe on the north side, from the shell out to the ring cell's outer face, with Create's pipe rim at its end."""
-    def faces(u0, v0, u1, v1, along):
-        f = {d: {'texture': '#pipe', 'uv': [u0, v0, u1, v1]} for d in ('east', 'west', 'up', 'down')}
-        f.update({d: {'texture': '#pipe', 'uv': [4, 4, 12, 12]} for d in ('north', 'south')})
-        return f
-    return [
-        {'from': [4.5, 4.5, -16], 'to': [11.5, 11.5, -7.5], 'faces': {**{d: {'texture': '#pipe', 'uv': [0, 4.5, 8, 11.5]} for d in ('east', 'west')},
-            **{d: {'texture': '#pipe', 'uv': [4.5, 0, 11.5, 8]} for d in ('up', 'down')}, 'north': {'texture': '#pipe_end', 'uv': [4.5, 4.5, 11.5, 11.5]}}},
-        {'from': [3.5, 3.5, -16], 'to': [12.5, 12.5, -14], 'faces': {**{d: {'texture': '#flange', 'uv': [0, 3.5, 2, 12.5]} for d in ('east', 'west')},
-            **{d: {'texture': '#flange', 'uv': [3.5, 0, 12.5, 2]} for d in ('up', 'down')}, 'north': {'texture': '#pipe_end', 'uv': [3.5, 3.5, 12.5, 12.5]}, 'south': {'texture': '#flange', 'uv': [3.5, 3.5, 12.5, 12.5]}}},
-        {'from': [3.5, 3.5, -10], 'to': [12.5, 12.5, -8.5], 'faces': {**{d: {'texture': '#flange', 'uv': [0, 3.5, 1.5, 12.5]} for d in ('east', 'west')},
-            **{d: {'texture': '#flange', 'uv': [3.5, 0, 12.5, 1.5]} for d in ('up', 'down')}, 'north': {'texture': '#flange', 'uv': [3.5, 3.5, 12.5, 12.5]}}},
-    ]
+    """The half pipe on the north side, from the shell out to the ring cell's outer face: Create's pipe pieces in the stainless steel pipe's
+    textures: a tube out of the shell ending in the rim of an unconnected Create pipe, where the next pipe joins."""
+    def tube(z0, z1):
+        return {'from': [4, 4, z0], 'to': [12, 12, z1], 'faces': {
+            'east': {'uv': [0, 0, 4, 2], 'rotation': 90, 'texture': '#pipe'}, 'west': {'uv': [0, 2, 4, 0], 'rotation': 90, 'texture': '#pipe'},
+            'up': {'uv': [0, 2, 4, 0], 'rotation': 180, 'texture': '#pipe'}, 'down': {'uv': [0, 0, 4, 2], 'rotation': 180, 'texture': '#pipe'}}}
+    rim = {'from': [3, 3, -16], 'to': [13, 13, -14], 'faces': {
+        'north': {'uv': [11, 11, 16, 16], 'texture': '#pipe', 'cullface': 'north'}, 'east': {'uv': [10.5, 11, 9.5, 16], 'texture': '#pipe'},
+        'west': {'uv': [9.5, 16, 10.5, 11], 'texture': '#pipe'}, 'up': {'uv': [10.5, 11, 9.5, 16], 'rotation': 270, 'texture': '#pipe'},
+        'down': {'uv': [9.5, 16, 10.5, 11], 'rotation': 270, 'texture': '#pipe'}}}
+    return [tube(-14, -8), rim]
 
 
-# Light galvanised steel, after the reference: bright plate, darker seams, raised rivets with a lit top-left.
-PLATE = (196, 201, 205)
-SEAM, RIVET_LIT, RIVET_DARK, EDGE = (128, 134, 139), (238, 241, 243), (112, 117, 122), (150, 156, 161)
+# After the reference: smooth, bright steel plate with glossy diagonal streaks, softly bevelled edges, one seam down the middle of each
+# straight side, rivets in a row just inside each band, and bands with a lit top edge and evenly spaced rivets.
+PLATE = (204, 207, 210)
+OUTLINE, SEAM, LIT, SHADOW = (92, 96, 100), (136, 140, 144), (236, 238, 240), (150, 154, 158)
 
 
 def shade(c, d): return tuple(max(0, min(255, v + d)) for v in c[:3]) + (255,)
 
 
+def streak(x, y):
+    """Glossy diagonal glare: two bands slanting up to the right, the second one thinner."""
+    t = (x + y * .55) % 22
+    return 22 if 4 <= t < 6.5 else 10 if t < 7.5 and t >= 3 else 16 if 13 <= t < 14.5 else 0
+
+
 def textures():
     img = Image.new('RGBA', (32, 32), (0, 0, 0, 0))
     def put(x, y, c): img.putpixel((x, y), c if len(c) == 4 else c + (255,))
-    def rivet(x, y): put(x, y, RIVET_LIT); put(x + 1, y, shade(PLATE, -10)) if x + 1 < 32 else None
-    # Straight panel 20 × 16: two panels split by a seam in the middle, seams at the edges, a soft diagonal sheen.
-    for x0, wd in ((0, 20), (20, 9)):
+    # Panels: straight 20 × 16 at (0,0), diagonal 9 × 16 at (20,0). The bands cover rows 0-1 and 14-15.
+    for x0, wd, tone in ((0, 20, 0), (20, 9, -10)):
         for y in range(16):
             for x in range(wd):
-                sheen = 14 if 3 <= (x + y * .6) % 11 <= 5 else 7 if (x + y * .6) % 11 in (2, 6) else 0
-                c = shade(PLATE, sheen - (y // 4) % 2 * 2 + ((x * 7 + y * 3) % 5 == 0) * -4)
-                if x in (0, wd - 1) or (wd == 20 and x == 10): c = shade(SEAM, 8 if x == 0 else 0)
-                elif wd == 20 and x in (1, 9, 11): c = shade(c, -12)
+                c = shade(PLATE, tone + streak(x0 + x, y) - (y > 9) * 4)
+                # Facet edges read as a soft bevel; only the plate seam is a dark line.
+                if x == 0: c = shade(c, 12)
+                elif x == wd - 1: c = shade(c, -22)
+                if wd == 20 and x == 10: c = SEAM + (255,)
+                if wd == 20 and x == 11: c = shade(PLATE, 16)
                 put(x0 + x, y, c)
-            # Rivets run down both sides of each seam.
-            if wd == 20 and y % 4 == 1:
-                for sx in (2, 8, 12, 17): rivet(x0 + sx, y)
-    # Band: rivets every 4 px on a slightly darker strip, lit top row.
-    for y in range(16, 18):
-        for x in range(32):
-            c = shade(PLATE, 18 if y == 16 else -18)
-            if y == 16 and x % 4 == 2: c = RIVET_LIT + (255,)
-            if y == 17 and x % 4 == 2: c = RIVET_DARK + (255,)
-            put(x, y, c)
-    # Cap plate.
+            if wd == 20 and y in (2, 13):
+                for sx in (4, 15):
+                    put(x0 + sx, y, LIT); put(x0 + sx, y + 1, SEAM)
+    # Joint band, 4 rows: lit top edge and plain face (upper storey), riveted face and shadow line (lower storey).
+    for x in range(32):
+        put(x, 16, LIT + (255,))
+        put(x, 17, shade(PLATE, 8))
+        put(x, 18, LIT + (255,) if x % 4 == 2 else shade(PLATE, 2))
+        put(x, 19, OUTLINE + (255,) if x % 4 != 2 else shade(PLATE, -40))
+    # Cap sides: plain plate with an outline at the bottom.
     for y in range(20, 24):
-        for x in range(32): put(x, y, shade(PLATE, 10 - 6 * (y - 20) + ((x * 5 + y) % 7 == 0) * -4))
+        for x in range(32): put(x, y, shade(PLATE, 8) if y < 23 else OUTLINE + (255,))
     img.save(A / 'textures/block/absorption_tower/shell.png')
 
     deck = Image.new('RGBA', (32, 32))
     for y in range(32):
         for x in range(32):
             dx, dz = x + .5 - 16, y + .5 - 16
-            c = shade(PLATE, 6 + ((x * 3 + y * 5) % 7 == 0) * -5)
+            c = shade(PLATE, 14 + streak(x, y) // 2)
             h = math.hypot(dx, dz)
-            if 3.5 < h < 4.6: c = shade(SEAM, 0)
-            elif h <= 3.5: c = shade(PLATE, -6 if dx + dz > 0 else 10)
+            if 3.5 < h < 4.6: c = OUTLINE + (255,)
+            elif h <= 3.5: c = shade(PLATE, -4 if dx + dz > 0 else 18)
             deck.putpixel((x, y), c)
     deck.save(A / 'textures/block/absorption_tower/deck.png')
 
-    pipe = Image.new('RGBA', (16, 16))
-    for y in range(16):
-        for x in range(16):
-            # Shaded across the tube so it reads round.
-            t = abs(y + .5 - 8) / 8
-            pipe.putpixel((x, y), shade(PLATE, int(12 - 40 * t * t)))
-    pipe.save(A / 'textures/block/absorption_tower/pipe.png')
-    flange = Image.new('RGBA', (16, 16))
-    for y in range(16):
-        for x in range(16): flange.putpixel((x, y), shade(EDGE, 10 if (x + y) % 5 == 0 else 0))
-    flange.save(A / 'textures/block/absorption_tower/flange.png')
-    end = Image.new('RGBA', (16, 16))
-    for y in range(16):
-        for x in range(16):
-            h = math.hypot(x + .5 - 8, y + .5 - 8)
-            end.putpixel((x, y), (38, 40, 42, 255) if h < 3.2 else shade(EDGE, -10) if h < 3.8 else shade(EDGE, 8))
-    end.save(A / 'textures/block/absorption_tower/pipe_end.png')
-
 
 def models():
-    tex = {'particle': TEX + 'shell', 'shell': TEX + 'shell', 'deck': TEX + 'deck', 'pipe': TEX + 'pipe', 'flange': TEX + 'flange', 'pipe_end': TEX + 'pipe_end'}
+    tex = {'particle': TEX + 'shell', 'shell': TEX + 'shell', 'deck': TEX + 'deck', 'pipe': f'{NS}:block/transport/stainless_steel_pipes'}
     for name, elements in (('body', body()), ('cap', cap()), ('base', base()), ('stub', stub())):
-        write(MODELS / (name + '.json'), {'parent': 'minecraft:block/block', 'ambientocclusion': False, 'textures': tex, 'elements': elements})
+        model = {'parent': 'minecraft:block/block', 'ambientocclusion': False, 'textures': tex, 'elements': elements}
+        # The pipe textures have see-through pixels, as on Create's own pipes.
+        if name == 'stub': model['render_type'] = 'minecraft:cutout'
+        write(MODELS / (name + '.json'), model)
     # The item shows a whole top storey.
     write(MODELS / 'large_absorption_tower.json', {'parent': 'minecraft:block/block', 'ambientocclusion': False, 'textures': tex, 'elements': body() + cap()})
     model = lambda n: f'{NS}:block/absorption_tower/{n}'

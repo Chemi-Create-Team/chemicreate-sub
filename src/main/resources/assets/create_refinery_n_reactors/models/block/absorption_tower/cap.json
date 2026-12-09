@@ -5,9 +5,7 @@
   "particle": "create_refinery_n_reactors:block/absorption_tower/shell",
   "shell": "create_refinery_n_reactors:block/absorption_tower/shell",
   "deck": "create_refinery_n_reactors:block/absorption_tower/deck",
-  "pipe": "create_refinery_n_reactors:block/absorption_tower/pipe",
-  "flange": "create_refinery_n_reactors:block/absorption_tower/flange",
-  "pipe_end": "create_refinery_n_reactors:block/absorption_tower/pipe_end"
+  "pipe": "create_refinery_n_reactors:block/transport/stainless_steel_pipes"
  },
  "elements": [
   {
