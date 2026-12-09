@@ -77,16 +77,16 @@ final class SyngasTrain {
         var end = level.getBlockState(warm.getLast());
         if (end.hasProperty(PipeBlock.PROPERTY_BY_DIRECTION.get(Direction.SOUTH))) plant.put(warm.getLast(), end.setValue(PipeBlock.PROPERTY_BY_DIRECTION.get(Direction.SOUTH), true));
         plant.put(warm.getLast().relative(Direction.SOUTH), AllBlocks.CREATIVE_FLUID_TANK.getDefaultState());
-        // The cooled stream is washed in an absorption tower: the condensate leaves its underside, the clean syngas its top storey.
-        AbsorptionTowerGameTests.tower(level, washer, 4, true);
-        BlockPos washIn = washer.west(2), washTop = washer.above(3).north(2), washUnder = washer.below();
+        // The cooled stream is washed in an absorption tower: the condensate leaves its bottom storey's west port, the clean syngas its top storey's.
+        AbsorptionTowerGameTests.tower(level, washer, 4, Direction.WEST);
+        BlockPos washIn = washer.above().west(2), washTop = washer.above(3).west(2), washOut = washer.west(2);
         BlockPos clear = tubeOut.relative(along, 2);
         plant.route(along, tubeOut, List.of(clear, clear.atY(washIn.getY()), new BlockPos(clear.getX(), washIn.getY(), washIn.getZ()), washIn), Direction.EAST);
         BlockPos inlet = plant.inlet(column, SPLIT);
         int cooledRack = ground + 8;
-        plant.route(Direction.NORTH, washTop, List.of(washTop.north(), washTop.north().atY(cooledRack), new BlockPos(washTop.getX(), cooledRack, inlet.getZ()),
+        plant.route(Direction.WEST, washTop, List.of(washTop.north(), washTop.north().atY(cooledRack), new BlockPos(washTop.getX(), cooledRack, inlet.getZ()),
             new BlockPos(inlet.getX(), cooledRack, inlet.getZ()), inlet), Direction.WEST);
-        var drain = plant.route(Direction.DOWN, washUnder, List.of(washUnder.below(), washUnder.below().east(3)), Direction.EAST);
+        var drain = plant.route(Direction.WEST, washOut, List.of(washOut.below(2), washOut.below(2).east(5)), Direction.EAST);
         plant.store(drain.getLast(), Direction.EAST, "洗浄塔の排水", PlaytestPlant.Kind.ANY);
         plant.sign(beltStart.offset(0, 0, 3), "原木→木炭");
         plant.sign(gasifier.offset(-2, -1, 2), "ガス化炉");

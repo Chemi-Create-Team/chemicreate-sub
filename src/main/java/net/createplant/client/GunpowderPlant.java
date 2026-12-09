@@ -163,14 +163,14 @@ final class GunpowderPlant {
                 creative(at.north().west(4), false);
             } else plant.route(Direction.NORTH, at, List.of(z(at, dioxideIn.getZ()), dioxideIn.atY(at.getY()), dioxideIn), Direction.EAST, 1);
         }
-        AbsorptionTowerGameTests.tower(level, ABSORBER, 4, true);
-        BlockPos dioxideOut = dioxide.getBlockPos().east(2), absorberIn = ABSORBER.west(2);
-        plant.route(Direction.EAST, dioxideOut, List.of(absorberIn), Direction.EAST);
+        AbsorptionTowerGameTests.tower(level, ABSORBER, 4, Direction.WEST);
+        BlockPos dioxideOut = dioxide.getBlockPos().east(2), absorberIn = ABSORBER.above().west(2);
+        plant.route(Direction.EAST, dioxideOut, List.of(dioxideOut.above(), absorberIn), Direction.EAST);
         BlockPos absorberTop = ABSORBER.above(3);
         creative(absorberTop.above(4), true);
         plant.route(Direction.DOWN, absorberTop.above(3), List.of(absorberTop.above()), Direction.DOWN);
-        BlockPos offgas = absorberTop.north(2), recycleNo = dioxide.getBlockPos().south(2);
-        plant.route(Direction.NORTH, offgas, List.of(offgas.north(), offgas.north().atY(Y + 12), new BlockPos(offgas.getX(), Y + 12, recycleNo.getZ() + 2),
+        BlockPos offgas = absorberTop.west(2), recycleNo = dioxide.getBlockPos().south(2);
+        plant.route(Direction.WEST, offgas, List.of(offgas.north(), offgas.north().atY(Y + 12), new BlockPos(offgas.getX(), Y + 12, recycleNo.getZ() + 2),
             new BlockPos(recycleNo.getX(), Y + 12, recycleNo.getZ() + 2), new BlockPos(recycleNo.getX(), Y + 12, recycleNo.getZ()), recycleNo), Direction.NORTH);
 
         // The electrolysis oxygen to both towers' north ports.
@@ -184,8 +184,8 @@ final class GunpowderPlant {
 
         // Ammonia and nitric acid to ammonium nitrate; hoppers carry it to the gunpowder mixer, which also takes charcoal and sulfur.
         vessel(NITRATE, HeatCondition.NONE);
-        BlockPos acid = ABSORBER.below(), nitrateAcid = NITRATE.offset(1, 0, -1);
-        plant.route(Direction.DOWN, acid, List.of(acid.atY(Y), new BlockPos(acid.getX(), Y, nitrateAcid.getZ()), new BlockPos(nitrateAcid.getX(), Y, nitrateAcid.getZ()), nitrateAcid),
+        BlockPos acid = ABSORBER.west(2), nitrateAcid = NITRATE.offset(1, 0, -1);
+        plant.route(Direction.WEST, acid, List.of(acid.atY(Y), new BlockPos(acid.getX(), Y, nitrateAcid.getZ()), new BlockPos(nitrateAcid.getX(), Y, nitrateAcid.getZ()), nitrateAcid),
             Direction.SOUTH);
         plant.put(BASIN.below(), Blocks.SMOOTH_STONE.defaultBlockState());
         plant.put(BASIN, AllBlocks.BASIN.getDefaultState().setValue(BasinBlock.FACING, Direction.EAST));

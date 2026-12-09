@@ -1,7 +1,65 @@
 {
-  "variants": {
-    "": {
-      "model": "create_refinery_n_reactors:block/absorption_tower/large_absorption_tower"
-    }
+ "multipart": [
+  {
+   "apply": {
+    "model": "create_refinery_n_reactors:block/absorption_tower/body"
+   }
+  },
+  {
+   "when": {
+    "part": "top"
+   },
+   "apply": {
+    "model": "create_refinery_n_reactors:block/absorption_tower/cap"
+   }
+  },
+  {
+   "when": {
+    "part": "bottom"
+   },
+   "apply": {
+    "model": "create_refinery_n_reactors:block/absorption_tower/base"
+   }
+  },
+  {
+   "when": {
+    "part": "bottom|inlet|top",
+    "facing": "north"
+   },
+   "apply": {
+    "model": "create_refinery_n_reactors:block/absorption_tower/stub",
+    "y": 0
+   }
+  },
+  {
+   "when": {
+    "part": "bottom|inlet|top",
+    "facing": "east"
+   },
+   "apply": {
+    "model": "create_refinery_n_reactors:block/absorption_tower/stub",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "part": "bottom|inlet|top",
+    "facing": "south"
+   },
+   "apply": {
+    "model": "create_refinery_n_reactors:block/absorption_tower/stub",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "part": "bottom|inlet|top",
+    "facing": "west"
+   },
+   "apply": {
+    "model": "create_refinery_n_reactors:block/absorption_tower/stub",
+    "y": 270
+   }
   }
+ ]
 }

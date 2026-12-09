@@ -2,6 +2,7 @@ package net.createplant.block.entity;
 
 import java.util.ArrayList;
 import java.util.List;
+import net.createplant.block.LargeAbsorptionTowerBlock;
 import net.createplant.chemistry.ReactorModule;
 import net.createplant.mixture.GasMixturePort;
 import net.createplant.mixture.MixtureHelper;
@@ -63,18 +64,23 @@ public class AbsorptionTowerBlockEntity extends StackedReactorBlockEntity {
     }
 
     /**
-     * Pipes join only the centre and the four straight-side blocks of the octagon, never its diagonal corners. At the bottom storey their sides
-     * take gas and give liquid and their undersides give liquid; at the top storey their sides give spent gas and their tops take water.
+     * The tower joins pipes only at its half pipes, all on the FACING side, and at the top of its top storey: the bottom storey gives the wash
+     * liquid, the storey above it takes the gas, the top storey gives the spent gas and takes water on top. No other face connects.
      */
     @Override protected IFluidHandler storeyPort(StackedReactorBlockEntity bottom, BlockPos cell, Direction side) {
-        int x = cell.getX() - worldPosition.getX(), z = cell.getZ() - worldPosition.getZ();
-        if (x != 0 && z != 0) return null;
-        if (side == Direction.DOWN) return this == bottom ? bottom.processPort(2, 1, false, true) : null;
-        if (side == Direction.UP) return top() ? bottom.processPort(1, 1, true, false) : null;
-        if (x == 0 && z == 0 || side != Direction.fromDelta(x, 0, z)) return null;
-        if (this == bottom) return washingInlet(GasMixturePort.inlet(LiddedVesselBlockEntity.combined(
-            bottom.processPort(0, 1, true, false), bottom.processPort(2, 1, false, true)), bottom));
-        return top() ? GasMixturePort.outlet(bottom.processPort(3, 1, false, true), bottom) : null;
+        // The level's state, not the cached one: restacking changes PART and FACING without replacing this block entity.
+        var state = level == null ? getBlockState() : level.getBlockState(worldPosition);
+        if (!state.hasProperty(LargeAbsorptionTowerBlock.PART)) return null;
+        var part = state.getValue(LargeAbsorptionTowerBlock.PART);
+        if (cell.equals(worldPosition)) return side == Direction.UP && part == LargeAbsorptionTowerBlock.Part.TOP ? bottom.processPort(1, 1, true, false) : null;
+        var facing = state.getValue(LargeAbsorptionTowerBlock.FACING);
+        if (side != facing || !cell.equals(worldPosition.relative(facing))) return null;
+        return switch (part) {
+            case BOTTOM -> bottom.processPort(2, 1, false, true);
+            case INLET -> washingInlet(GasMixturePort.inlet(bottom.processPort(0, 1, true, false), bottom));
+            case TOP -> GasMixturePort.outlet(bottom.processPort(3, 1, false, true), bottom);
+            case MIDDLE -> null;
+        };
     }
 
     private static boolean washedFeed(FluidStack stack) {

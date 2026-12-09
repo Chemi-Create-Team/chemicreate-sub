@@ -29,10 +29,10 @@ public final class AbsorptionTowerPonderScenes {
         PonderText.build(scene, util, 4, 2, 4, 6, 4, 6, Direction.DOWN);
         caption(scene, util, LARGE, bottom.above(2), "same");
         PonderText.build(scene, util, 7, 1, 5, 9, 1, 5, Direction.WEST);
-        PonderText.build(scene, util, 1, 1, 5, 3, 1, 5, Direction.EAST);
+        PonderText.build(scene, util, 7, 2, 5, 9, 2, 5, Direction.WEST);
         PonderText.build(scene, util, 7, 4, 5, 9, 4, 5, Direction.WEST);
         PonderText.build(scene, util, 5, 5, 5, 5, 7, 5, Direction.DOWN);
-        caption(scene, util, LARGE, util.grid().at(6, 1, 5), "ring");
+        caption(scene, util, LARGE, util.grid().at(6, 2, 5), "ring");
         scene.overlay().showControls(util.vector().topOf(top), Pointing.DOWN, 50).withItem(AllItems.GOGGLES.asStack());
         caption(scene, util, LARGE, top, "observe");
         var wash = new net.neoforged.neoforge.fluids.FluidStack(CEChlorAlkali.CAUSTIC_SODA.get(), 1000);

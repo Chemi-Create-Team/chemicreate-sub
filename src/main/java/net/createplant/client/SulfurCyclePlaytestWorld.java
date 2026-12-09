@@ -83,7 +83,7 @@ public final class SulfurCyclePlaytestWorld {
     private static final String WORLD = "createplant-sulfur-cycle-" + System.currentTimeMillis();
     private static final int RPM = 256, PRODUCT_TARGET = 1_000, TIMEOUT = 12_000, GROUND = -60;
     private static final BlockPos TOWER = new BlockPos(0, -58, 0), TOP = TOWER.above(3);
-    private static final BlockPos SO2_SUPPLY = TOWER.west(5), WATER_SUPPLY = TOP.above(3), OFF_GAS = TOP.north(4);
+    private static final BlockPos SO2_SUPPLY = TOWER.above().west(5), WATER_SUPPLY = TOP.above(3), OFF_GAS = TOP.west(2).north(3);
     private static final BlockPos CELL = TOWER.south(8), PANEL = CELL.north().above(), HYDROGEN = CELL.west(3), ACID = CELL.south(3);
     private static final BlockPos BRUSH = CELL.offset(4, 1, -3), ROTOR = BRUSH.east();
     private static final Map<String, Object> REPORT = new LinkedHashMap<>();
@@ -146,25 +146,30 @@ public final class SulfurCyclePlaytestWorld {
         level.getGameRules().getRule(GameRules.RULE_WEATHER_CYCLE).set(false, server);
         level.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, server);
         level.setDayTime(6000);
-        AbsorptionTowerGameTests.tower(level, TOWER, 4, true);
+        AbsorptionTowerGameTests.tower(level, TOWER, 4, Direction.WEST);
 
-        // Sulfur dioxide into a straight side of the bottom storey; the diagonal corners take no pipe.
+        // Sulfur dioxide into the west inlet port, one storey above the bottom.
         tank(level, SO2_SUPPLY);
         line(level, SO2_SUPPLY.east(), Direction.EAST, Direction.WEST);
         pump(level, SO2_SUPPLY.east(2), Direction.EAST, Direction.UP, Direction.WEST);
-        line(level, SO2_SUPPLY.east(3), Direction.EAST, Direction.WEST);
+        // It sits right over the acid outlet's pipe, so it is encased to stay shut upward and downward.
+        encased(level, SO2_SUPPLY.east(3), Direction.EAST, Direction.WEST);
         // Water onto the top of the top storey's centre.
         tank(level, WATER_SUPPLY);
         pump(level, WATER_SUPPLY.below(), Direction.DOWN, Direction.NORTH, Direction.UP);
         line(level, WATER_SUPPLY.below(2), Direction.UP, Direction.DOWN);
-        // Unabsorbed gas leaves a straight side of the top storey.
-        line(level, TOP.north(2), Direction.NORTH, Direction.SOUTH);
-        pump(level, TOP.north(3), Direction.NORTH, Direction.UP, Direction.NORTH);
+        // Unabsorbed gas leaves the top storey's west port and turns north.
+        line(level, TOP.west(2), Direction.EAST, Direction.NORTH);
+        line(level, TOP.west(2).north(), Direction.NORTH, Direction.SOUTH);
+        pump(level, TOP.west(2).north(2), Direction.NORTH, Direction.UP, Direction.NORTH);
         put(level, OFF_GAS, com.simibubi.create.AllBlocks.FLUID_TANK.get().defaultBlockState());
 
-        // Sulfurous acid from the tower's underside to the cell's input below it.
+        // Sulfurous acid from the bottom storey's west port, under the tower, to the cell's input below it.
         BlockPos under = TOWER.below();
-        line(level, under, Direction.UP, Direction.SOUTH);
+        encased(level, TOWER.west(2), Direction.EAST, Direction.DOWN);
+        line(level, under.west(2), Direction.UP, Direction.EAST);
+        line(level, under.west(), Direction.WEST, Direction.EAST);
+        line(level, under, Direction.WEST, Direction.SOUTH);
         for (int z = 1; z < 8; z++)
             if (z == 4) pump(level, under.south(z), Direction.SOUTH, Direction.UP, Direction.SOUTH);
             else line(level, under.south(z), Direction.NORTH, Direction.SOUTH);
@@ -222,7 +227,7 @@ public final class SulfurCyclePlaytestWorld {
             var cell = (ElectrolysisControllerBlockEntity) level.getBlockEntity(CELL.north());
             require(tower != null && cell != null, "The generated world was left before the checks finished");
             peakVolts = Math.max(peakVolts, cell.volts());
-            int sulfurous = amount(level, TOWER, Direction.DOWN, CESharedChemicals.SULFUROUS_ACID.get());
+            int sulfurous = amount(level, TOWER.west(), Direction.WEST, CESharedChemicals.SULFUROUS_ACID.get());
             if (sulfurous > 0) REPORT.putIfAbsent("sulfurousAcidAtTick", serverTicks);
             if (cell.stored(0) > 0) REPORT.putIfAbsent("cellFedAtTick", serverTicks);
             int hydrogen = amount(level, HYDROGEN, Direction.EAST, CEFluids.HYDROGEN_GAS.get());
@@ -299,6 +304,14 @@ public final class SulfurCyclePlaytestWorld {
     private static void line(ServerLevel level, BlockPos pos, Direction... sides) {
         BlockState state = CETransport.STAINLESS_PIPE.get().defaultBlockState();
         for (Direction side : Direction.values()) state = state.setValue(PipeBlock.PROPERTY_BY_DIRECTION.get(side), List.of(sides).contains(side));
+        put(level, pos, state);
+        LINES.add(pos);
+    }
+
+    /** A stainless encased pipe open on the given sides only, which Create does not join to a pipe beside it. */
+    private static void encased(ServerLevel level, BlockPos pos, Direction... sides) {
+        BlockState state = CETransport.STAINLESS_ENCASED_PIPE.get().defaultBlockState();
+        for (Direction side : Direction.values()) state = state.setValue(com.simibubi.create.content.fluids.pipes.EncasedPipeBlock.FACING_TO_PROPERTY_MAP.get(side), List.of(sides).contains(side));
         put(level, pos, state);
         LINES.add(pos);
     }

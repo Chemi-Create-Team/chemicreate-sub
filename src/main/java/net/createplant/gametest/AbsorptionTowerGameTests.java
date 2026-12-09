@@ -36,16 +36,25 @@ public class AbsorptionTowerGameTests {
     private static final BlockPos CENTRE = new BlockPos(5, 2, 5);
 
     /** One storey: its center and the eight ring cells pointing in towards it. */
-    public static void storey(ServerLevel level, BlockPos centre, boolean large) {
-        level.setBlock(centre, CEReactor.LARGE_ABSORPTION_TOWER.get().defaultBlockState(), 3);
+    public static void storey(ServerLevel level, BlockPos centre, boolean large) { storey(level, centre, Direction.NORTH); }
+
+    /** One storey whose half pipes face {@code facing}; a storey set on another takes the tower's side as it restacks. */
+    public static void storey(ServerLevel level, BlockPos centre, Direction facing) {
+        level.setBlock(centre, CEReactor.LARGE_ABSORPTION_TOWER.get().defaultBlockState().setValue(net.createplant.block.LargeAbsorptionTowerBlock.FACING, facing), 3);
         for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) if (x != 0 || z != 0)
             level.setBlock(centre.offset(x, 0, z), CEReactor.LARGE_ABSORPTION_RING.get().defaultBlockState().setValue(ColumnRingBlock.FACING,
                 ColumnSectionBlock.ringFacing(x, z)), 3);
     }
 
     /** A tower of the given storeys whose bottom storey stands at {@code centre}, returned validated. */
-    public static AbsorptionTowerBlockEntity tower(ServerLevel level, BlockPos centre, int storeys, boolean large) {
-        for (int y = 0; y < storeys; y++) storey(level, centre.above(y), large);
+    public static AbsorptionTowerBlockEntity tower(ServerLevel level, BlockPos centre, int storeys, boolean large) { return tower(level, centre, storeys, Direction.NORTH); }
+
+    /**
+     * A tower whose half pipes face {@code facing}: from {@code centre.relative(facing)} the bottom storey gives the wash liquid, the one above
+     * takes the gas and the top storey gives the spent gas, each through its {@code facing} face; water enters the top storey's centre from above.
+     */
+    public static AbsorptionTowerBlockEntity tower(ServerLevel level, BlockPos centre, int storeys, Direction facing) {
+        for (int y = 0; y < storeys; y++) storey(level, centre.above(y), facing);
         var tower = (AbsorptionTowerBlockEntity) level.getBlockEntity(centre);tower.validateStructure();return tower;
     }
 
@@ -74,37 +83,51 @@ public class AbsorptionTowerGameTests {
     @GameTest(template = "test_reactor", timeoutTicks = 40)
     public static void gasEntersBelowWaterAboveAndEachOutletGivesOnlyItsProduct(GameTestHelper h) {
         var tower = tower(h, 4, false);var bottom = tower.getBlockPos();var top = bottom.above(3);
-        var gasIn = port(h, bottom.east(), Direction.EAST);var waterIn = port(h, top, Direction.UP);
-        h.assertTrue(gasIn.fill(new FluidStack(Fluids.WATER, 100), SIMULATE) == 0 && waterIn.fill(new FluidStack(CEOstwaldFluids.NITROGEN_DIOXIDE.get(), 300), SIMULATE) == 0,
-            "Water goes in only at the top and gas only at the bottom");
-        h.assertTrue(port(h, bottom.above().east(), Direction.EAST) == null && port(h, bottom.above(), Direction.DOWN) == null, "The middle storeys have no port");
-        h.assertTrue(port(h, bottom.east(), Direction.DOWN).fill(new FluidStack(CEOstwaldFluids.NITROGEN_DIOXIDE.get(), 300), SIMULATE) == 0
-            && port(h, bottom.north().east(), Direction.DOWN) == null && port(h, top.north().east(), Direction.UP) == null,
-            "The underside only gives liquid, and the diagonal corners have no underside or top port");
-        h.assertTrue(port(h, bottom.north().east(), Direction.NORTH) == null && port(h, bottom.north().east(), Direction.EAST) == null
-            && port(h, top.south().west(), Direction.WEST) == null, "The diagonal faces of the octagon have no port");
-        h.assertTrue(port(h, bottom, Direction.EAST) == null && port(h, bottom.east(), Direction.NORTH) == null
-            && port(h, top.east(), Direction.UP).fill(new FluidStack(Fluids.WATER, 100), SIMULATE) == 100
-            && port(h, top.east(), Direction.EAST).fill(new FluidStack(Fluids.WATER, 100), SIMULATE) == 0, "Water enters through the tops of the top storey, not its sides");
-        h.assertTrue(gasIn.fill(new FluidStack(CEOstwaldFluids.NITROGEN_DIOXIDE.get(), 300), EXECUTE) == 300 && waterIn.fill(new FluidStack(Fluids.WATER, 100), EXECUTE) == 100,
-            "Nitrogen dioxide and water enter their own ends");
+        var no2 = new FluidStack(CEOstwaldFluids.NITROGEN_DIOXIDE.get(), 300);var water = new FluidStack(Fluids.WATER, 100);
+        var gasIn = port(h, bottom.above().north(), Direction.NORTH);var waterIn = port(h, top, Direction.UP);
+        var liquidOut = port(h, bottom.north(), Direction.NORTH);var gasOut = port(h, top.north(), Direction.NORTH);
+        h.assertTrue(gasIn != null && waterIn != null && liquidOut != null && gasOut != null, "Each of the four ports exists");
+        h.assertTrue(gasIn.fill(water, SIMULATE) == 0 && gasIn.fill(no2, SIMULATE) == 300 && waterIn.fill(no2, SIMULATE) == 0 && waterIn.fill(water, SIMULATE) == 100,
+            "Gas goes in at the inlet storey and water at the top");
+        h.assertTrue(liquidOut.fill(no2, SIMULATE) == 0 && liquidOut.fill(water, SIMULATE) == 0 && gasOut.fill(no2, SIMULATE) == 0 && gasOut.fill(water, SIMULATE) == 0,
+            "The outlets take nothing");
+        for (var d : Direction.values()) {
+            if (d != Direction.NORTH) h.assertTrue(port(h, bottom.north(), d) == null && port(h, bottom.above().north(), d) == null && port(h, top.north(), d) == null,
+                "The port cells only have their port on the facing side: " + d);
+            if (d != Direction.NORTH) h.assertTrue(port(h, bottom.relative(d), d) == null && port(h, bottom.above().relative(d), d) == null && port(h, top.relative(d), d) == null,
+                "The other straight ring sides have no port: " + d);
+            if (d != Direction.UP) h.assertTrue(port(h, top, d) == null, "The top centre only takes water from above: " + d);
+            h.assertTrue(port(h, bottom.above(2).north(), d) == null && port(h, bottom.above(2), d) == null && port(h, bottom.above(), d) == null, "The middle storeys have no port: " + d);
+        }
+        h.assertTrue(port(h, bottom, Direction.DOWN) == null && port(h, bottom.north(), Direction.DOWN) == null && port(h, bottom.south(), Direction.DOWN) == null
+            && port(h, bottom.east(), Direction.DOWN) == null && port(h, bottom.west(), Direction.DOWN) == null, "Nothing leaves under the bottom storey");
+        for (var y : new BlockPos[] {bottom, bottom.above(), top}) for (var d : Direction.values())
+            h.assertTrue(port(h, y.north().east(), d) == null && port(h, y.south().west(), d) == null && port(h, y.north().west(), d) == null && port(h, y.south().east(), d) == null,
+                "The corners have no port: " + d);
+        h.assertTrue(port(h, top.north(), Direction.UP) == null && port(h, top.east(), Direction.UP) == null, "The ring tops of the top storey take no water");
+        h.assertTrue(gasIn.fill(no2, EXECUTE) == 300 && waterIn.fill(water, EXECUTE) == 100, "Nitrogen dioxide and water enter their own ends");
         run(tower, 101);
-        var acid = port(h, bottom.west(), Direction.WEST).drain(new FluidStack(CEFluids.NITRIC_ACID.get(), 150), EXECUTE);
-        acid.grow(port(h, bottom.south(), Direction.DOWN).drain(new FluidStack(CEFluids.NITRIC_ACID.get(), 1000), EXECUTE).getAmount());
-        var monoxide = port(h, top.north(), Direction.NORTH).drain(new FluidStack(CEOstwaldFluids.NITRIC_OXIDE.get(), 1000), EXECUTE);
-        h.assertTrue(acid.getAmount() == 200 && monoxide.getAmount() == 100, "Nitric acid leaves at the bottom's sides and underside, and the unabsorbed nitric oxide at the top");
-        h.assertTrue(port(h, bottom.west(), Direction.WEST).drain(new FluidStack(CEOstwaldFluids.NITRIC_OXIDE.get(), 1000), SIMULATE).isEmpty(), "The bottom never gives the top's gas");
+        var acid = liquidOut.drain(new FluidStack(CEFluids.NITRIC_ACID.get(), 1000), EXECUTE);
+        var monoxide = gasOut.drain(new FluidStack(CEOstwaldFluids.NITRIC_OXIDE.get(), 1000), EXECUTE);
+        h.assertTrue(acid.getAmount() == 200 && monoxide.getAmount() == 100, "Nitric acid leaves at the bottom outlet and the unabsorbed nitric oxide at the top");
+        h.assertTrue(liquidOut.drain(new FluidStack(CEOstwaldFluids.NITRIC_OXIDE.get(), 1000), SIMULATE).isEmpty() && gasOut.drain(new FluidStack(CEFluids.NITRIC_ACID.get(), 1000), SIMULATE).isEmpty(),
+            "Each outlet gives only its own product");
+        var bottomState = h.getLevel().getBlockState(bottom);
+        h.getLevel().setBlock(bottom, bottomState.setValue(net.createplant.block.LargeAbsorptionTowerBlock.FACING, Direction.EAST), 3);
+        h.assertTrue(port(h, bottom.east(), Direction.EAST) != null && port(h, bottom.above().east(), Direction.EAST) != null && port(h, top.east(), Direction.EAST) != null
+            && port(h, bottom.north(), Direction.NORTH) == null && port(h, bottom.above().north(), Direction.NORTH) == null && port(h, top.north(), Direction.NORTH) == null,
+            "Turning the tower to the east moves its ports to the east side");
         h.succeed();
     }
 
     @GameTest(template = "test_reactor", timeoutTicks = 40)
     public static void hydrogenChlorideBecomesHydrochloricAcidAndAFullOutletStopsTheTower(GameTestHelper h) {
         var tower = tower(h, 4, false);var bottom = tower.getBlockPos();var top = bottom.above(3);
-        var gasIn = port(h, bottom.south(), Direction.SOUTH);var waterIn = port(h, top, Direction.UP);
+        var gasIn = port(h, bottom.above().north(), Direction.NORTH);var out = port(h, bottom.north(), Direction.NORTH);var waterIn = port(h, top, Direction.UP);
         gasIn.fill(new FluidStack(CEChlorAlkali.HYDROGEN_CHLORIDE.get(), 500), EXECUTE);waterIn.fill(new FluidStack(Fluids.WATER, 500), EXECUTE);run(tower, 101);
-        h.assertTrue(gasIn.drain(new FluidStack(CEChlorAlkali.HYDROCHLORIC_ACID.get(), 10000), SIMULATE).getAmount() == 1000, "500 mB hydrogen chloride and 500 mB water give 1000 mB hydrochloric acid");
+        h.assertTrue(out.drain(new FluidStack(CEChlorAlkali.HYDROCHLORIC_ACID.get(), 10000), SIMULATE).getAmount() == 1000, "500 mB hydrogen chloride and 500 mB water give 1000 mB hydrochloric acid");
         for (int i = 0; i < 8; i++) { gasIn.fill(new FluidStack(CEChlorAlkali.HYDROGEN_CHLORIDE.get(), 500), EXECUTE);waterIn.fill(new FluidStack(Fluids.WATER, 500), EXECUTE);run(tower, 101); }
-        h.assertTrue(gasIn.drain(new FluidStack(CEChlorAlkali.HYDROCHLORIC_ACID.get(), 100000), SIMULATE).getAmount() == 8000
+        h.assertTrue(out.drain(new FluidStack(CEChlorAlkali.HYDROCHLORIC_ACID.get(), 100000), SIMULATE).getAmount() == 8000
             && tower.port(Direction.NORTH).getFluidInTank(1).getAmount() == 500, "A full acid buffer keeps the next feed untouched");
         h.succeed();
     }
@@ -112,7 +135,7 @@ public class AbsorptionTowerGameTests {
     @GameTest(template = "test_reactor", timeoutTicks = 40)
     public static void sulfurTrioxideBecomesSulfuricAcid(GameTestHelper h) {
         var tower = tower(h, 4, false);var bottom = tower.getBlockPos();
-        port(h, bottom.north(), Direction.NORTH).fill(new FluidStack(CESharedChemicals.SULFUR_TRIOXIDE.get(), 500), EXECUTE);
+        port(h, bottom.above().north(), Direction.NORTH).fill(new FluidStack(CESharedChemicals.SULFUR_TRIOXIDE.get(), 500), EXECUTE);
         port(h, bottom.above(3), Direction.UP).fill(new FluidStack(Fluids.WATER, 500), EXECUTE);run(tower, 101);
         h.assertTrue(port(h, bottom.north(), Direction.NORTH).drain(new FluidStack(CESharedChemicals.SULFURIC_ACID.get(), 10000), SIMULATE).getAmount() == 500,
             "Two 250 mB batches run in parallel: 500 mB sulfur trioxide and water give 500 mB sulfuric acid");
@@ -122,7 +145,7 @@ public class AbsorptionTowerGameTests {
     @GameTest(template = "test_reactor", timeoutTicks = 40)
     public static void sulfurDioxideBecomesSulfurousAcid(GameTestHelper h) {
         var tower = tower(h, 4, false);var bottom = tower.getBlockPos();
-        port(h, bottom.north(), Direction.NORTH).fill(new FluidStack(CESharedChemicals.SULFUR_DIOXIDE.get(), 500), EXECUTE);
+        port(h, bottom.above().north(), Direction.NORTH).fill(new FluidStack(CESharedChemicals.SULFUR_DIOXIDE.get(), 500), EXECUTE);
         port(h, bottom.above(3), Direction.UP).fill(new FluidStack(Fluids.WATER, 500), EXECUTE);run(tower, 101);
         h.assertTrue(port(h, bottom.north(), Direction.NORTH).drain(new FluidStack(CESharedChemicals.SULFUROUS_ACID.get(), 10000), SIMULATE).getAmount() == 500,
             "Two 250 mB batches run in parallel: 500 mB sulfur dioxide and water give 500 mB sulfurous acid");
@@ -132,9 +155,9 @@ public class AbsorptionTowerGameTests {
     @GameTest(template = "test_reactor", timeoutTicks = 300)
     public static void aTowerLeftToTickAbsorbsSulfurDioxideIntoSulfurousAcid(GameTestHelper h) {
         var tower = tower(h, 4, true);var bottom = tower.getBlockPos();
-        h.assertTrue(port(h, bottom.east(), Direction.EAST).fill(new FluidStack(CESharedChemicals.SULFUR_DIOXIDE.get(), 250), EXECUTE) == 250
+        h.assertTrue(port(h, bottom.above().north(), Direction.NORTH).fill(new FluidStack(CESharedChemicals.SULFUR_DIOXIDE.get(), 250), EXECUTE) == 250
             && port(h, bottom.above(3), Direction.UP).fill(new FluidStack(Fluids.WATER, 250), EXECUTE) == 250, "The tower takes sulfur dioxide below and water above");
-        h.succeedWhen(() -> h.assertTrue(port(h, bottom, Direction.DOWN).drain(new FluidStack(CESharedChemicals.SULFUROUS_ACID.get(), 1000), SIMULATE).getAmount() == 250,
+        h.succeedWhen(() -> h.assertTrue(port(h, bottom.north(), Direction.NORTH).drain(new FluidStack(CESharedChemicals.SULFUROUS_ACID.get(), 1000), SIMULATE).getAmount() == 250,
             "The tower runs on its own ticks and makes sulfurous acid: " + tower.status()));
     }
 
@@ -145,13 +168,14 @@ public class AbsorptionTowerGameTests {
         var top = bottom.above(3);
         var gas = new FluidStack(CESharedChemicals.SULFUR_DIOXIDE.get(), 250);
         var wash = new FluidStack(CEChlorAlkali.CAUSTIC_SODA.get(), 250);
-        var inlet = port(h, bottom.east(), Direction.EAST);
-        var topPort = port(h, top.west(), Direction.WEST);
+        var inlet = port(h, bottom.above().north(), Direction.NORTH);
+        var outlet = port(h, bottom.north(), Direction.NORTH);
+        var topPort = port(h, top.north(), Direction.NORTH);
         h.assertTrue(inlet.fill(gas, EXECUTE) == 250 && inlet.fill(wash, SIMULATE) == 0 && topPort.fill(gas, SIMULATE) == 0 && topPort.fill(wash, SIMULATE) == 0,
-            "Only the bottom ring takes exhaust, and the top ring takes no wash liquid");
+            "Only the inlet storey takes exhaust, and the top outlet takes no wash liquid");
         h.assertTrue(port(h, top, Direction.UP).fill(wash, EXECUTE) == 250, "A formed tower accepts caustic wash at the top of its centre");
         run(tower, 101);
-        var recovered = inlet.drain(500, EXECUTE);
+        var recovered = outlet.drain(500, EXECUTE);
         h.assertTrue(recovered.is(CEWaterTreatment.SULFUR_SCRUBBER_LIQUOR.get()) && recovered.getAmount() == 500
             && topPort.drain(500, SIMULATE).isEmpty(), "A finite batch is captured as sulfur scrubber liquor with no exhaust at the top");
         h.assertTrue(net.createplant.cloud.GasClouds.in(h.getLevel(), new net.minecraft.world.phys.AABB(bottom).inflate(6)).isEmpty(), "Washing the closed feed creates no gas cloud");
@@ -172,12 +196,12 @@ public class AbsorptionTowerGameTests {
     public static void theLargeTowerTakesPipesAtItsRingAndRunsLikeTheSmallOne(GameTestHelper h) {
         var tower = tower(h, 4, true);var bottom = tower.getBlockPos();var top = bottom.above(3);
         h.assertTrue(tower.formed() && tower.sections() == 4 && tower.calculateStressApplied() == 0, "Four large storeys form the tower");
-        var gasIn = port(h, bottom.east(), Direction.EAST);var waterIn = port(h, top, Direction.UP);
-        h.assertTrue(gasIn != null && waterIn != null && port(h, bottom.above().east(), Direction.EAST) == null, "The ring hands on its storey's ports, and the middle storeys have none");
-        h.assertTrue(gasIn.fill(new FluidStack(Fluids.WATER, 100), SIMULATE) == 0, "The bottom ring takes no water");
+        var gasIn = port(h, bottom.above().north(), Direction.NORTH);var waterIn = port(h, top, Direction.UP);
+        h.assertTrue(gasIn != null && waterIn != null && port(h, bottom.above(2).north(), Direction.NORTH) == null, "The ring hands on its storey's ports, and the middle storeys have none");
+        h.assertTrue(gasIn.fill(new FluidStack(CEOstwaldFluids.NITROGEN_DIOXIDE.get(), 300), SIMULATE) == 300, "The inlet takes gas");
         gasIn.fill(new FluidStack(CEOstwaldFluids.NITROGEN_DIOXIDE.get(), 300), EXECUTE);waterIn.fill(new FluidStack(Fluids.WATER, 100), EXECUTE);run(tower, 101);
-        h.assertTrue(port(h, bottom.south(), Direction.SOUTH).drain(new FluidStack(CEFluids.NITRIC_ACID.get(), 1000), EXECUTE).getAmount() == 200
-            && port(h, top.west(), Direction.WEST).drain(new FluidStack(CEOstwaldFluids.NITRIC_OXIDE.get(), 1000), EXECUTE).getAmount() == 100,
+        h.assertTrue(port(h, bottom.north(), Direction.NORTH).drain(new FluidStack(CEFluids.NITRIC_ACID.get(), 1000), EXECUTE).getAmount() == 200
+            && port(h, top.north(), Direction.NORTH).drain(new FluidStack(CEOstwaldFluids.NITRIC_OXIDE.get(), 1000), EXECUTE).getAmount() == 100,
             "Nitric acid leaves the bottom ring and nitric oxide the top ring");
         var saved = tower.saveWithoutMetadata(h.getLevel().registryAccess());tower.loadWithComponents(saved, h.getLevel().registryAccess());tower.validateStructure();run(tower, 101);
         h.assertTrue(tower.port(Direction.NORTH).getFluidInTank(2).isEmpty(), "A reloaded tower makes nothing without feed");

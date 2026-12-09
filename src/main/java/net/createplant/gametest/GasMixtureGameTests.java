@@ -181,14 +181,14 @@ public class GasMixtureGameTests {
         // Create attaches the pass-through buffer when the block entity first ticks.
         h.runAfterDelay(2, () -> {
             var feed = mixture(CESharedChemicals.SULFUR_DIOXIDE.get(), 250, CEFluids.NITROGEN_GAS.get(), 950);
-            var inlet = level.getCapability(Capabilities.FluidHandler.BLOCK, bottom.east(), Direction.EAST);
+            var inlet = level.getCapability(Capabilities.FluidHandler.BLOCK, bottom.above().north(), Direction.NORTH);
             h.assertTrue(inlet.fill(feed, EXECUTE) == 1200, "The bottom takes the whole 1200 mB of burner gas");
             h.assertTrue(level.getCapability(Capabilities.FluidHandler.BLOCK, top, Direction.UP).fill(new FluidStack(Fluids.WATER, 250), EXECUTE) == 250, "Water enters at the top");
-            var offgas = level.getCapability(Capabilities.FluidHandler.BLOCK, top.west(), Direction.WEST);
+            var offgas = level.getCapability(Capabilities.FluidHandler.BLOCK, top.north(), Direction.NORTH);
             h.assertTrue(offgas.getFluidInTank(0).is(CEFluids.NITROGEN_GAS.get()) && offgas.getFluidInTank(0).getAmount() == 950,
                 "The nitrogen the tower does not absorb waits at the top outlet as pure nitrogen");
             h.succeedWhen(() -> {
-                var acid = level.getCapability(Capabilities.FluidHandler.BLOCK, bottom, Direction.DOWN).drain(new FluidStack(CESharedChemicals.SULFUROUS_ACID.get(), 1000), SIMULATE);
+                var acid = level.getCapability(Capabilities.FluidHandler.BLOCK, bottom.north(), Direction.NORTH).drain(new FluidStack(CESharedChemicals.SULFUROUS_ACID.get(), 1000), SIMULATE);
                 h.assertTrue(acid.getAmount() == 250, "The sulfur dioxide taken from the mixture becomes sulfurous acid: " + tower.status());
                 h.assertTrue(offgas.drain(2000, EXECUTE).getAmount() == 950, "All the nitrogen leaves at the top");
             });

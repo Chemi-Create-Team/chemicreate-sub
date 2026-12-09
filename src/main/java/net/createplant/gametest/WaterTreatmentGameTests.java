@@ -79,9 +79,9 @@ public final class WaterTreatmentGameTests {
         var filter = vessel(h, filtration);
         var tower = AbsorptionTowerGameTests.tower(h.getLevel(), h.absolutePos(resin.east(7)), 4, true);
         BlockPos bottom = tower.getBlockPos();
-        var vaporIn = h.getLevel().getCapability(Capabilities.FluidHandler.BLOCK, bottom.west(), Direction.WEST);
+        var vaporIn = h.getLevel().getCapability(Capabilities.FluidHandler.BLOCK, bottom.above().north(), Direction.NORTH);
         var washIn = h.getLevel().getCapability(Capabilities.FluidHandler.BLOCK, bottom.above(3), Direction.UP);
-        var washOut = h.getLevel().getCapability(Capabilities.FluidHandler.BLOCK, bottom.east(), Direction.EAST);
+        var washOut = h.getLevel().getCapability(Capabilities.FluidHandler.BLOCK, bottom.north(), Direction.NORTH);
         h.assertTrue(vaporIn != null && washIn != null && washOut != null, "Use the formed tower's Create-compatible gas, water and liquid connections");
 
         var vaporType = CEWaterTreatment.RESIN_PROCESS_VAPOR.get();

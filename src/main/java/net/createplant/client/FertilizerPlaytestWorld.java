@@ -234,19 +234,20 @@ public final class FertilizerPlaytestWorld {
         plant.route(Direction.EAST, anode, List.of(anode.east(), anode.east().atY(Y + 13), new BlockPos(SO2_VESSEL.getX() - 1, Y + 13, anode.getZ()),
             new BlockPos(SO2_VESSEL.getX() - 1, Y + 13, SO2_VESSEL.getZ() + 1), new BlockPos(SO2_VESSEL.getX() - 1, SO2_VESSEL.getY(), SO2_VESSEL.getZ() + 1)), Direction.EAST);
 
-        // The dioxide into the bottom of an absorption tower with water on top; the sulfurous acid from its underside to the acid cell.
-        AbsorptionTowerGameTests.tower(level, SO2_TOWER, 4, true);
-        BlockPos so2Out = SO2_VESSEL.offset(1, 2, 2), towerIn = SO2_TOWER.west(2);
-        plant.route(Direction.UP, so2Out, List.of(so2Out.above(), new BlockPos(so2Out.getX(), so2Out.getY() + 1, towerIn.getZ()), new BlockPos(towerIn.getX(), so2Out.getY() + 1, towerIn.getZ()),
-            towerIn), Direction.EAST);
+        // The dioxide into the bottom of an absorption tower with water on top; the sulfurous acid from its bottom storey's west port to the acid cell.
+        AbsorptionTowerGameTests.tower(level, SO2_TOWER, 4, Direction.WEST);
+        BlockPos so2Out = SO2_VESSEL.offset(1, 2, 2), towerIn = SO2_TOWER.above().west(2);
+        // Down to the inlet one block short of the tower's row, so the riser stays clear of the spent-gas line above it.
+        plant.route(Direction.UP, so2Out, List.of(so2Out.above(), new BlockPos(so2Out.getX(), so2Out.getY() + 1, towerIn.getZ() + 1), new BlockPos(towerIn.getX(), so2Out.getY() + 1, towerIn.getZ() + 1),
+            towerIn.south(), towerIn), Direction.EAST);
         BlockPos towerTop = SO2_TOWER.above(3);
         put(level, towerTop.above(4), AllBlocks.CREATIVE_FLUID_TANK.getDefaultState());
         plant.route(Direction.DOWN, towerTop.above(3), List.of(towerTop.above()), Direction.DOWN);
-        var offgas = plant.route(Direction.NORTH, towerTop.north(2), List.of(towerTop.north(4)), Direction.NORTH);
+        var offgas = plant.route(Direction.WEST, towerTop.west(2), List.of(towerTop.west(2).north(4)), Direction.NORTH);
         plant.store(offgas.getLast(), Direction.NORTH, "未吸収ガス", true);
         cell(level, ACID_CELL);
-        BlockPos under = SO2_TOWER.below();
-        plant.route(Direction.DOWN, under, List.of(under.below(), new BlockPos(ACID_CELL.getX(), Y, under.getZ()), ACID_CELL.below()), Direction.UP);
+        BlockPos acidOut = SO2_TOWER.west(2);
+        plant.route(Direction.WEST, acidOut, List.of(acidOut.atY(Y), new BlockPos(ACID_CELL.getX(), Y, acidOut.getZ()), ACID_CELL.below()), Direction.UP);
 
         // Sulfuric acid, water and bone meal to phosphoric acid in a heated stirred tank; its gypsum to a chest.
         var phosphoric = vessel(level, PHOSPHORIC, HeatCondition.HEATED);

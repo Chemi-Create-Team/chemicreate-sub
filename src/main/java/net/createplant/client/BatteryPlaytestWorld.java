@@ -284,16 +284,16 @@ public final class BatteryPlaytestWorld {
 
     /** The sulfur cycle: sulfur dioxide into the tower, water on top, sulfurous acid under it to the cell, hydrogen to a receiver, sulfuric acid to a tank. */
     private static void sulfur(ServerLevel level) {
-        AbsorptionTowerGameTests.tower(level, T, 4, true);
+        AbsorptionTowerGameTests.tower(level, T, 4, Direction.WEST);
         var top = T.above(3);
         // Water from a tank above runs down onto the top storey's centre.
         plant.route(Direction.DOWN, top.above(3), List.of(top.above()), Direction.DOWN);
         tank(top.above(4), "minecraft:water");
-        // Unabsorbed gas leaves a straight side of the top storey for a store.
-        var off = straight(top.north(), Direction.NORTH, top.north(5));
+        // Unabsorbed gas leaves the top storey's west port and turns north for a store.
+        var off = plant.route(Direction.WEST, top.west(2), List.of(top.west(2).north(5)), Direction.NORTH);
         plant.store(off.getLast(), Direction.NORTH, "未吸収ガス", PlaytestPlant.Kind.ANY);
-        // Sulfurous acid from the underside to the cell's input below it.
-        plant.route(Direction.DOWN, T.below(), List.of(T.below().south(8)), Direction.UP);
+        // Sulfurous acid from the bottom storey's west port, under the tower, to the cell's input below it.
+        plant.route(Direction.WEST, T.west(2), List.of(T.west(2).below(), T.below(), T.below().south(8)), Direction.UP);
         cell(level, CELL, 400, CELL.offset(4, 0, -1));
         plant.put(CELL.west(5), CETransport.GAS_RECEIVER.get().defaultBlockState().setValue(PulsationTubeBlock.AXIS, Direction.Axis.X));
         straight(CELL, Direction.WEST, CELL.west(4));
@@ -312,8 +312,9 @@ public final class BatteryPlaytestWorld {
         vessel(level, r1, BlazeBurnerBlock.HeatLevel.KINDLED);
         intake(level, r1.west(), Direction.EAST, List.of(stack("galena", 64)));
         straight(tank(mid(r1, Direction.WEST).west(6), "oxygen_gas"), Direction.EAST, mid(r1, Direction.WEST).west());
-        // The sulfur dioxide to the absorption tower's west side.
-        straight(mid(r1, Direction.EAST), Direction.EAST, T.west(2));
+        // The sulfur dioxide to the absorption tower's west inlet, one storey up.
+        var gas = mid(r1, Direction.EAST).east();
+        plant.route(Direction.EAST, gas, List.of(gas.above(), T.above().west(2)), Direction.EAST);
         // The sinter drops by hopper into the reduction vessel, one layer lower.
         var r2 = new BlockPos(-14, -59, 2);
         vessel(level, r2, BlazeBurnerBlock.HeatLevel.SEETHING);

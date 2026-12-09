@@ -216,11 +216,11 @@ public final class ProcessGasRecoveryGameTests {
             "An existing duct can still deliver its saved legacy contents");
         var base = h.absolutePos(duct.east(4));
         AbsorptionTowerGameTests.tower(level, base, 4, true);
-        h.assertTrue(port(h, base.east(), Direction.EAST).fill(recovered, EXECUTE) == 250
+        h.assertTrue(port(h, base.above().north(), Direction.NORTH).fill(recovered, EXECUTE) == 250
             && port(h, base.above(3), Direction.UP).fill(new FluidStack(Fluids.WATER, 250), EXECUTE) == 250,
             "The absorption tower still takes the legacy stream and water");
         h.succeedWhen(() -> {
-            var wash = port(h, base.east(), Direction.EAST);
+            var wash = port(h, base.north(), Direction.NORTH);
             h.assertTrue(wash != null && wash.drain(250, SIMULATE).is(CEWaterTreatment.NEUTRALIZED_WASTEWATER.get()),
                 "Legacy gas is converted into neutralized wastewater");
         });
