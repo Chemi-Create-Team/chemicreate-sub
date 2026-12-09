@@ -72,8 +72,13 @@ public final class TransportQualityGameTests {
         var goggles=new java.util.ArrayList<net.minecraft.network.chat.Component>();
         var chlorine=new FluidStack(net.createplant.registry.CEChlorAlkali.CHLORINE.get(),1000);
         PipeMaterial.STAINLESS.describe(goggles,chlorine,false);
+        h.assertTrue(goggles.size()==2 && goggles.getFirst().getString().equals(chlorine.getHoverName().getString())
+            && goggles.getLast().getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents state && state.getKey().endsWith(".conditions"),
+            "A pipe's goggles show only the carried fluid, named even when pure, and its state: "+goggles);
+        var empty=new java.util.ArrayList<net.minecraft.network.chat.Component>();PipeMaterial.STAINLESS.describe(empty,FluidStack.EMPTY,false);
+        h.assertTrue(empty.isEmpty(),"An empty pipe shows no lines");
         net.createplant.thermal.TankGrade.of(AllBlocks.FLUID_TANK.get()).describe(goggles,chlorine,false);
-        h.assertTrue(goggles.size()==5 && goggles.stream().filter(line->line.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents key && key.getKey().endsWith(".rating")).count()==2 && goggles.stream().noneMatch(line->line.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents key && key.getKey().endsWith(".resistance")),
+        h.assertTrue(goggles.size()==5 && goggles.stream().filter(line->line.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents key && key.getKey().endsWith(".rating")).count()==1 && goggles.stream().noneMatch(line->line.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents key && key.getKey().endsWith(".resistance")),
             "Goggles show the scales, the fluid's state against each and the tank kind, never the resistance");
         h.assertTrue(PipeMaterial.STAINLESS.attacking(chlorine)==FluidHazards.Corrosion.HALOGEN && PipeMaterial.NICKEL_ALLOY.attacking(chlorine)==FluidHazards.Corrosion.NONE,
             "Chlorine attacks stainless steel as a halogen and spares nickel alloy");

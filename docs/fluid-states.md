@@ -92,7 +92,7 @@
 
 ### 定格（`thermal/Rating`）
 
-`Rating(minKelvin,maxKelvin,maxPascal)`。`verdict(kelvin,pascal)`は、下限未満で`cold`、上限超で`hot`、最大圧力超で`pressure`、それ以外は`safe`。範囲外の中身は従来どおり損傷する（`ContainmentWear`）。ゴーグルとアイテムの説明は「-123 ℃ … 500 ℃、最大20.0 bar」の形で、中身の状態は範囲内が緑、範囲外が赤（`FluidState.temperatureText`/`pressureText`）。
+`Rating(minKelvin,maxKelvin,maxPascal)`。`verdict(kelvin,pascal)`は、下限未満で`cold`、上限超で`hot`、最大圧力超で`pressure`、それ以外は`safe`。範囲外の中身は従来どおり損傷する（`ContainmentWear`）。タンクのゴーグルとアイテムの説明は「-123 ℃ … 500 ℃、最大20.0 bar」の形で、中身の状態は範囲内が緑、範囲外が赤（`FluidState.temperatureText`/`pressureText`）。配管のゴーグルは定格を出さず、流れている流体の名前（純物質も）、温度・圧力・相（定格内が緑、外が赤）、混合気体なら成分ごとの分圧だけを示す。流れがなければ何も出さない。
 
 旧5等級の境界との対応は、温度は極低温<150 K、低温<283.15 K、常温<373 K、高温<773.15 K、それ以上が超高温。圧力は真空<0.5 bar、常圧<2 bar、加圧<20 bar、高圧<200 bar、それ以上が超高圧。
 

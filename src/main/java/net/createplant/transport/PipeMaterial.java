@@ -62,13 +62,19 @@ public enum PipeMaterial {
         if (state.getBlock() instanceof net.createplant.block.MaterialPumpBlock pump) return pump.material();
         return state.is(com.simibubi.create.AllBlocks.MECHANICAL_PUMP.get()) ? COPPER : null;
     }
-    public void describe(java.util.List<net.minecraft.network.chat.Component> lines) { describe(lines, net.neoforged.neoforge.fluids.FluidStack.EMPTY, false); }
+    public void describe(java.util.List<net.minecraft.network.chat.Component> lines) { rating.describe(lines); }
 
-    /** The rated range, with the carried fluid's state against it; through goggles no more is shown. */
-    public void describe(java.util.List<net.minecraft.network.chat.Component> lines, net.neoforged.neoforge.fluids.FluidStack contents, boolean sneaking) { rating.describe(lines, contents); }
+    /** Through goggles, only the carried fluid: its name, then its temperature, pressure and phase (red outside this pipe's rating), then a gas mixture's partial pressures. Nothing when it carries none. */
+    public void describe(java.util.List<net.minecraft.network.chat.Component> lines, net.neoforged.neoforge.fluids.FluidStack contents, boolean sneaking) {
+        if (contents.isEmpty()) return;
+        lines.add(contents.getHoverName());
+        lines.add(net.createplant.thermal.FluidState.describe(contents).copy().withStyle(rating.verdict(net.createplant.thermal.FluidState.kelvin(contents), net.createplant.thermal.FluidState.pascal(contents)).equals("safe")
+            ? net.minecraft.ChatFormatting.GREEN : net.minecraft.ChatFormatting.RED));
+        net.createplant.mixture.MixtureGoggleHelper.appendPartials(lines, contents);
+    }
     /** An item's lines: the scale, or with Shift the ranges and the corrosive fluids the material holds against. */
     public void tooltip(java.util.List<net.minecraft.network.chat.Component> lines, boolean shift) {
-        describe(lines, net.neoforged.neoforge.fluids.FluidStack.EMPTY, shift);
+        rating.describe(lines);
         if (shift) lines.add(FluidHazards.resistance(resists));
     }
     /** The corrosion that attacks this material in a fluid, from its worst constituent for a mixture; NONE when the material holds. */

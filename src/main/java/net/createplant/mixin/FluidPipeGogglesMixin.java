@@ -14,6 +14,6 @@ abstract class FluidPipeGogglesMixin implements IHaveGoggleInformation {
         if (material == null) return false;
         material.describe(lines, PipeMaterial.contents((FluidPipeBlockEntity) (Object) this), sneaking);
         net.createplant.transport.ContainmentWear.addWarning((FluidPipeBlockEntity) (Object) this, lines);
-        return true;
+        return !lines.isEmpty();
     }
 }
