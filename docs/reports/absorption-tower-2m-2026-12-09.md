@@ -87,7 +87,6 @@
   ambient-occlusion halo on the ground around the tower (probe: ring cells `shade=0.2 full=true`, sky light 14 under them).
 - Fix: `LargeAbsorptionTowerRingBlock` returns shade brightness 1 and lets sky light through. Checked in game: the halo is gone; gametests rerun.
 
-## 0.42.1: regular octagon
+## 0.42.2: back to 0.42.0's shape
 
-- `CHAMFER = 2·HALF/(2+√2)` ≈ 9.37 px in `tools/absorption_tower_shell.py` and `LargeAbsorptionTowerRingBlock`: diagonal and straight
-  faces are both 13.25 px. Shell texture panels are now 14 + 14 px. Checked in game (temporary screenshots, reverted); gametests rerun.
+- The regular octagon of 0.42.1 was reverted on request: chamfer 8 px again (straight 16 px, diagonal ≈ 11.3 px).
