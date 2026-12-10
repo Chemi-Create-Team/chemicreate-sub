@@ -235,13 +235,6 @@ public final class PlantPonderScenes {
     /** The look a multiblock part has as placed, before the structure forms; the structure NBT keeps the formed look. */
     private static BlockState placed(BlockState state) {
         if (state.getBlock() instanceof net.createplant.block.GasTankContainerBlock) return state.setValue(net.createplant.block.GasTankContainerBlock.SIZE, 0);
-        if (state.is(net.createplant.registry.CEHeating.JACKET.get()) || state.is(net.createplant.registry.CEHeating.JACKET_CONTROLLER.get())) {
-            var axis = state.getValue(ThermalCasingBlock.FACING).getAxis();
-            var pipe = com.simibubi.create.AllBlocks.FLUID_PIPE.getDefaultState();
-            for (Direction side : Direction.values())
-                pipe = pipe.setValue(net.minecraft.world.level.block.PipeBlock.PROPERTY_BY_DIRECTION.get(side), side.getAxis() == axis);
-            return pipe;
-        }
         if (state.hasProperty(ThermalCasingBlock.FORMED)) return state.setValue(ThermalCasingBlock.FORMED, false);
         if (state.getBlock() instanceof net.createplant.block.ExchangerControllerBlock controller)
             return controller.kind.casing().defaultBlockState().setValue(ThermalCasingBlock.FACING, state.getValue(net.createplant.block.ThermalMachineBlock.FACING));

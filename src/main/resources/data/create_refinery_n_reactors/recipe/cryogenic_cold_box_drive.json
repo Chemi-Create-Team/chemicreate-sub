@@ -19,7 +19,7 @@
       "item": "create:shaft"
     },
     "H": {
-      "item": "create_refinery_n_reactors:jacketed_pipe"
+      "item": "create_refinery_n_reactors:fluid_heat_exchanger"
     },
     "G": {
       "item": "create:cogwheel"

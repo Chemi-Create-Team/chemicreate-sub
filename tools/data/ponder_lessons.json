@@ -3514,31 +3514,6 @@
     "ja_jp": "Shift＋レンチ右クリックで中身をパージします。通常のレンチ操作は窓の切り替えです。",
     "zh_cn": "潜行持扳手右键可吹扫清空，普通扳手操作切换观察窗。"
   },
-  "guide.jacketed_pipe.title": {
-    "en_us": "Jacketed pipe",
-    "ja_jp": "水冷ジャケット管",
-    "zh_cn": "夹套管"
-  },
-  "guide.jacketed_pipe.step_0": {
-    "en_us": "Run an ordinary fluid pipe straight and level where the fluid is to be cooled or heated.",
-    "ja_jp": "冷却・加熱したい場所に、普通の液体パイプを水平に真っすぐ通します。",
-    "zh_cn": "在需要冷却或加热的位置，水平笔直地铺设普通流体管道。"
-  },
-  "guide.jacketed_pipe.step_1": {
-    "en_us": "Use a jacket on a straight horizontal pipe. Connect 1–8 jackets in one line.",
-    "ja_jp": "水平な直管にジャケットを右クリックで付けます。一直線に1～8個つなげます。",
-    "zh_cn": "对水平直管右击安装夹套，沿直线连接1～8个。"
-  },
-  "guide.jacketed_pipe.step_2": {
-    "en_us": "The process fluid runs through the core from end to end. Cooling water enters the jacket at the top of the first block and leaves at the bottom of the last.",
-    "ja_jp": "処理する流体は中心の管を端から端へ流れます。冷却水は最初のブロックの上面からジャケットへ入り、最後のブロックの下面から出ます。",
-    "zh_cn": "工艺流体沿内管从一端流到另一端。冷却水从第一格顶面进入夹套，从最后一格底面流出。"
-  },
-  "guide.jacketed_pipe.step_3": {
-    "en_us": "The two streams move in equal batches. The direction determines whether both are averaged or approach each other’s inlet temperature.",
-    "ja_jp": "両系統を同量ずつ処理します。並行流と対向流では、出口温度の変わり方が異なります。",
-    "zh_cn": "两路等量处理。并流和逆流的出口温度计算方式不同。"
-  },
   "guide.pipe_pressure.step_0": {
     "en_us": "Feed a fluid with the required pressure grade and check the pipe pressure gauge. The burner heats fluid; it does not raise its pressure grade.",
     "ja_jp": "必要な圧力等級の流体を送り、配管の圧力計で確認します。バーナーによる加熱は温度等級を変え、圧力等級は上げません。",

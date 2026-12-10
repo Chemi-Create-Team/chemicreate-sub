@@ -44,7 +44,7 @@ public final class CEReactor {
     static {
         ITEMS.register("large_absorption_tower",()->new ColumnStoreyItem(LARGE_ABSORPTION_TOWER.get(),new Item.Properties()));
     }
-    public static final Supplier<BlockEntityType<ReactorMachineBlockEntity>> ENTITY=TYPES.register("reactor_machine",()->BlockEntityType.Builder.of(ReactorMachineBlockEntity::new,CEHeating.EXCHANGER_CONTROLLER.get(),CEHeating.JACKET_CONTROLLER.get(),CEHeating.TUBULAR_REACTOR_CONTROLLER.get()).build(null));
+    public static final Supplier<BlockEntityType<ReactorMachineBlockEntity>> ENTITY=TYPES.register("reactor_machine",()->BlockEntityType.Builder.of(ReactorMachineBlockEntity::new,CEHeating.EXCHANGER_CONTROLLER.get(),CEHeating.TUBULAR_REACTOR_CONTROLLER.get()).build(null));
     public static final Supplier<BlockEntityType<AbsorptionTowerBlockEntity>> ABSORPTION_ENTITY=TYPES.register("absorption_tower",()->BlockEntityType.Builder.of(AbsorptionTowerBlockEntity::new,LARGE_ABSORPTION_TOWER.get()).build(null));
     public static final Supplier<BlockEntityType<ColumnRingBlockEntity>> RING_ENTITY=TYPES.register("large_absorption_tower_ring",()->BlockEntityType.Builder.of(ColumnRingBlockEntity::new,LARGE_ABSORPTION_RING.get()).build(null));
     public static void register(IEventBus bus) { BLOCKS.register(bus);ITEMS.register(bus);TYPES.register(bus);bus.addListener(CEReactor::capabilities); }

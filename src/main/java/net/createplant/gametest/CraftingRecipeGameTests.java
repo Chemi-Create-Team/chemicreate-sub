@@ -98,7 +98,7 @@ public class CraftingRecipeGameTests {
             h.assertTrue(!BuiltInRegistries.BLOCK.containsKey(id) && !BuiltInRegistries.ITEM.containsKey(id) && manager.byKey(id).isEmpty(),
                 "The retired drive has no registered block, item or recipe: " + id);
         }
-        for (String name : List.of("lidded_vessel", "reactor_impeller", "vessel_stirrer", "reactor_separator_core", "large_absorption_tower", "jacketed_pipe"))
+        for (String name : List.of("lidded_vessel", "reactor_impeller", "vessel_stirrer", "reactor_separator_core", "large_absorption_tower"))
             h.assertTrue(BuiltInRegistries.ITEM.containsKey(CreatePlant.location(name)), "The current vessel, internal, tower or heat exchanger remains registered: " + name);
         h.assertTrue(manager.byKey(CreatePlant.location("lidded_vessel")).isPresent() && manager.byKey(CreatePlant.location("stirred_tank")).isPresent()
             && manager.byKey(CreatePlant.location("stirred_tank_from_stainless_tank")).isEmpty(), "Storage and stirred tanks have their own recipes");

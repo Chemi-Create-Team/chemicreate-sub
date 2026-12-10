@@ -48,10 +48,6 @@
     "subtitle": "subtitles.create_refinery_n_reactors.machine.shell_exchanger",
     "sounds": [{ "name": "create_refinery_n_reactors:machine/shell_exchanger", "attenuation_distance": 32 }]
   },
-  "machine.jacket": {
-    "subtitle": "subtitles.create_refinery_n_reactors.machine.jacket",
-    "sounds": [{ "name": "create_refinery_n_reactors:machine/jacket", "attenuation_distance": 32 }]
-  },
   "machine.absorber": {
     "subtitle": "subtitles.create_refinery_n_reactors.machine.absorber",
     "sounds": [{ "name": "create_refinery_n_reactors:machine/absorber", "attenuation_distance": 32 }]

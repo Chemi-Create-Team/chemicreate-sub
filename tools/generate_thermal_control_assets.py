@@ -39,13 +39,13 @@ for lang,index in [('en_us',0),('ja_jp',1)]:
   'automatic':('Automatic two-stream exchange | conductance: %s W/K','二系統の温度と流量で自動熱交換｜伝熱性能：%s W/K'),
   'consumption':('Fuel consumption: %s mB/t','燃料消費：%s mB/t'),
   'heater_ports':('Feed %s side, low ↔ outlet %s side, high: either flow direction | fuel: front, bottom left | shaft and power terminals: burner','原料%s面の下段↔出口%s面の上段：流入方向は自動｜燃料：正面の下段左｜シャフトと電源端子：正面下段中央のバーナー'),
-  'exchanger_ports':('Tube side: both end faces | shell side: the top of each end (jacketed pipe: top of the first, bottom of the last) | each side picks its own flow direction','管側：両端の面｜胴側：両端の上面（ジャケット管は最初の上面と最後の下面）｜流入方向はそれぞれ自動判定'),
+  'exchanger_ports':('Tube side: both end faces | shell side: the top of each end | each side picks its own flow direction','管側：両端の面｜胴側：両端の上面｜流入方向はそれぞれ自動判定'),
  }.items():d['thermal_control.create_refinery_n_reactors.'+k]=v[index]
  d['heating.create_refinery_n_reactors.working']=('Heating hold-up: %s (%s mB)','加熱中の保持流体：%s（%s mB）')[index]
  d['thermal_control.create_refinery_n_reactors.row_flow']=('Processed flow: tube side %s / shell side %s mB/t','実処理流量：管側 %s／胴側 %s mB/t')[index]
  for i,label in enumerate([('Tube inlet','管側入口'),('Tube outlet','管側出口'),('Shell inlet','胴側入口'),('Shell outlet','胴側出口')]):d['thermal_control.create_refinery_n_reactors.row_buffer_'+str(i)]=label[index]+': %s / %s mB'
  d['reactor.create_refinery_n_reactors.status.two_streams']=('Supply fluid to both independent streams','独立した二系統へ流体を供給してください')[index]
- d['reactor.create_refinery_n_reactors.status.thermal_length']=('Lay the casings in a straight run: 2 to 12 for the shell-and-tube exchanger, 1 to 8 for the jacketed pipe','外装を一直線に並べてください（シェル＆チューブ式は2～12、ジャケット管は1～8）')[index]
+ d['reactor.create_refinery_n_reactors.status.thermal_length']=('Lay the casings in a straight run: 2 to 12 for the shell-and-tube exchanger','外装を一直線に並べてください（シェル＆チューブ式は2～12）')[index]
  d['reactor.create_refinery_n_reactors.status.shared']=('A structural part already belongs to another machine','他の設備と構造部品を共有できません')[index]
  d['reactor.create_refinery_n_reactors.status.bypass']=('Flowing without heat transfer; check inlet temperatures','通液中・熱移動なし（入口温度を確認してください）')[index]
  d['process.create_refinery_n_reactors.status.bypass']=('Flowing; no additional heating required','通液中・追加の加熱は不要です')[index]

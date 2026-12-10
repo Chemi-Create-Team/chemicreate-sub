@@ -229,69 +229,6 @@
     ]
   },
   {
-    "id": "jacketed_pipe",
-    "size": 11,
-    "height": 5,
-    "scale": 0.6,
-    "formed": "step_1",
-    "components": [
-      "jacketed_pipe"
-    ],
-    "steps": [
-      {
-        "key": "step_0",
-        "target": [
-          3,
-          2,
-          4
-        ],
-        "reveal": [
-          3,
-          2,
-          4,
-          6,
-          2,
-          4
-        ],
-        "item": "create:fluid_pipe"
-      },
-      {
-        "key": "step_1",
-        "target": [
-          4,
-          2,
-          4
-        ],
-        "use": "create_refinery_n_reactors:jacketed_pipe"
-      },
-      {
-        "key": "step_2",
-        "target": [
-          2,
-          2,
-          4
-        ],
-        "reveal": [
-          0,
-          1,
-          0,
-          10,
-          4,
-          10
-        ]
-      },
-      {
-        "key": "step_3",
-        "target": [
-          4,
-          2,
-          4
-        ],
-        "speed": 64
-      }
-    ]
-  },
-  {
     "id": "fluid_heat_exchanger",
     "size": 12,
     "height": 5,

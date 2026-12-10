@@ -14,17 +14,16 @@ import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 
 /**
  * The fluid heat exchangers, each a horizontal run of one casing block: the shell-and-tube exchanger, 1 x 1 across and 2 to 12 long,
- * the jacketed pipe, 1 x 1 across and 1 to 8 long, and the tubular reactor (PFR), a shell-and-tube exchanger whose tube-side stream reacts
+ * and the tubular reactor (PFR), a shell-and-tube exchanger whose tube-side stream reacts
  * on its way through (see {@link net.createplant.thermal.ThermalEquipment}), 2 to 12 high: it only stands upright, as real multitubular
  * reactors do, its tube side in at the bottom face and out at the top (or the other way), its shell side through the faces its casings
  * look towards on the bottom and top blocks.
  * A complete run turns one end's bottom casing into its controller.
- * The tube side (the jacketed pipe's core) flows in and out of the two end faces; the shell side (its jacket) through the top of
- * the first end slice and the top of the last (the jacketed pipe: the bottom of the last).
+ * The tube side flows in and out of the two end faces; the shell side through the top of the first end slice and the top of the last.
  */
 public final class ExchangerStructure {
     public enum Kind {
-        SHELL(1, 2, 12, 1, false), JACKET(1, 1, 8, 1, false), REACTOR(1, 2, 12, 1, true);
+        SHELL(1, 2, 12, 1, false), REACTOR(1, 2, 12, 1, true);
 
         /** Tube sections per block of length. */
         public final int width, min, max, sections;
@@ -37,19 +36,19 @@ public final class ExchangerStructure {
 
         public Block casing() {
             return switch (this) {
-                case SHELL -> CEHeating.FLUID_EXCHANGER.get(); case JACKET -> CEHeating.JACKET.get(); case REACTOR -> CEHeating.TUBULAR_REACTOR.get();
+                case SHELL -> CEHeating.FLUID_EXCHANGER.get(); case REACTOR -> CEHeating.TUBULAR_REACTOR.get();
             };
         }
         public Block controller() {
             return switch (this) {
-                case SHELL -> CEHeating.EXCHANGER_CONTROLLER.get(); case JACKET -> CEHeating.JACKET_CONTROLLER.get();
+                case SHELL -> CEHeating.EXCHANGER_CONTROLLER.get();
                 case REACTOR -> CEHeating.TUBULAR_REACTOR_CONTROLLER.get();
             };
         }
     }
 
     /**
-     * Casing cells: the segment along the run (0 first end, 1 middle, 2 last end, 3 a one-block jacketed pipe) times 13, plus the place
+     * Casing cells: the segment along the run (0 first end, 1 middle, 2 last end, 3 a one-block run) times 13, plus the place
      * across it: across + width * up.
      */
     public static final int SEGMENTS = 4, PLACES = 13;
@@ -143,8 +142,7 @@ public final class ExchangerStructure {
         if (last && side == along) return be.thermal().rowPort(0, 1);
         Direction shell = shellSide(be);
         if (first && top && side == shell) return be.thermal().rowPort(1, 0);
-        Direction lastJacket = kind == Kind.JACKET ? Direction.DOWN : shell;
-        if (last && (kind == Kind.JACKET || top) && side == lastJacket) return be.thermal().rowPort(1, 1);
+        if (last && top && side == shell) return be.thermal().rowPort(1, 1);
         return null;
     }
 

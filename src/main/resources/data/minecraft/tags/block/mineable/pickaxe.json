@@ -58,8 +58,6 @@
     "create_refinery_n_reactors:heat_exchanger_controller",
     "create_refinery_n_reactors:tubular_reactor",
     "create_refinery_n_reactors:tubular_reactor_controller",
-    "create_refinery_n_reactors:jacketed_pipe",
-    "create_refinery_n_reactors:jacketed_pipe_controller",
     "create_refinery_n_reactors:gas_tank_container",
     "create_refinery_n_reactors:vault_hatch",
     "create_refinery_n_reactors:facility_constructor",

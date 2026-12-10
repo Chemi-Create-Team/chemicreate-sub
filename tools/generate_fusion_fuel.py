@@ -39,8 +39,8 @@ def shaped(name, pattern, keys):
 
 def assets():
     shaped('lithium_target_rod', [' S ', ' B ', ' S '], {'S': NS + 'stainless_steel_sheet', 'B': NS + 'lithium_lead_blanket_cartridge'})
-    shaped('cryogenic_regenerator', ['CNC', 'THT', 'CNC'], {'C': 'create:copper_sheet', 'N': NS + 'nickel_sheet', 'T': NS + 'cryogenic_tank', 'H': NS + 'jacketed_pipe'})
-    shaped('cryogenic_cold_box_drive', ['SCS', 'PMH', 'SGS'], {'S': NS + 'stainless_steel_sheet', 'C': 'create:copper_sheet', 'P': 'create:precision_mechanism', 'M': 'create:shaft', 'H': NS + 'jacketed_pipe', 'G': 'create:cogwheel'})
+    shaped('cryogenic_regenerator', ['CNC', 'THT', 'CNC'], {'C': 'create:copper_sheet', 'N': NS + 'nickel_sheet', 'T': NS + 'cryogenic_tank', 'H': NS + 'fluid_heat_exchanger'})
+    shaped('cryogenic_cold_box_drive', ['SCS', 'PMH', 'SGS'], {'S': NS + 'stainless_steel_sheet', 'C': 'create:copper_sheet', 'P': 'create:precision_mechanism', 'M': 'create:shaft', 'H': NS + 'fluid_heat_exchanger', 'G': 'create:cogwheel'})
     recipe('extract_irradiated_lithium', [{'item': NS + 'irradiated_lithium_target_rod'}], [output(NS + 'tritium_gas', 1000), output(NS + 'helium_gas', 2000), {'id': NS + 'stainless_steel_sheet'}], 'superheated')
     recipe('recover_geological_helium', [{'item': NS + 'uraninite'}, fluid('minecraft:water', 250)], [output(NS + 'helium_recovery_feed', 16000), {'id': NS + 'uranium_trioxide'}], 'superheated')
     recipe('reuse_deuterium_depleted_water', [fluid(NS + 'deuterium_depleted_water', 1000)], [output('minecraft:water', 1000)], 'none')

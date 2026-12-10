@@ -47,12 +47,11 @@ public final class ThermalEquipment {
     public int coldFlow(){return lastCold;}
     public int hotFlow(){return lastHot;}
     /** ponytail: a rated flow and constant film coefficients; the bore, not the length, limits throughput, and no fouling or pressure drop is modelled. */
-    private boolean tubeAndShell(){return owner.exchanger()==net.createplant.block.ExchangerStructure.Kind.SHELL || reactor();}
     /** The tubular reactor (PFR), whose tube-side stream (row 0) reacts on its way through. */
     private boolean reactor(){return owner.exchanger()==net.createplant.block.ExchangerStructure.Kind.REACTOR;}
     /** mB of tube volume per block of a tubular reactor: half the block, the rest is shell, tube sheets and heads. */
     public static final int REACTOR_TUBE_VOLUME=500;
-    public int flowPerStep(){return tubeAndShell() ? SHELL_FLOW : owner.sections()*100;}
+    public int flowPerStep(){return SHELL_FLOW;}
     public void stop(){lastCold=lastHot=0;}
     public Component outletReading(int row) {
         double kelvin=outletKelvin[row]/100d;
@@ -106,7 +105,7 @@ public final class ThermalEquipment {
                 if (drainingWater()) return slot==0 ? condensate[row].getFluidInTank(0).copy() : slot==1 ? tanks[index+1].getFluidInTank(0).copy() : FluidStack.EMPTY;
                 return slot==0 ? tanks[index+(rowInlet[row]==end ? 0 : 1)].getFluidInTank(0).copy() : FluidStack.EMPTY;
             }
-            @Override public boolean isFluidValid(int slot,FluidStack fluid) { return slot==0 && valid() && input() && supported(fluid) && (!tubeAndShell() || net.createplant.transport.PipeMaterial.STAINLESS.carries(fluid)) && tanks[index].isFluidValid(fluid); }
+            @Override public boolean isFluidValid(int slot,FluidStack fluid) { return slot==0 && valid() && input() && supported(fluid) && net.createplant.transport.PipeMaterial.STAINLESS.carries(fluid) && tanks[index].isFluidValid(fluid); }
             @Override public int fill(FluidStack fluid,FluidAction action) {
                 if (!isFluidValid(0,fluid)) return 0;
                 int accepted=tanks[index].fill(fluid,action);
@@ -240,7 +239,6 @@ public final class ThermalEquipment {
             owner.thermalStatus("temperature_delta",false);
             return;
         }
-        boolean shell=tubeAndShell();
         double open=Math.max(0,1-frost/FROST_LIMIT);
         if(open<=0) {
             creditA=creditB=0;
@@ -257,7 +255,7 @@ public final class ThermalEquipment {
         PhaseChange.Transfer changeA, changeB;
         boolean limited=false;
         for(int pass=0;;pass++) {
-            exchange=exchange(first,kelvinA,qualityA,amountA,second,kelvinB,qualityB,amountB,counterflow(),shell ? TUBE_AREA*owner.sections() : Double.NaN);
+            exchange=exchange(first,kelvinA,qualityA,amountA,second,kelvinB,qualityB,amountB,counterflow(),TUBE_AREA*owner.sections());
             changeA=PhaseChange.transfer(first,exchange.firstKelvin(),FluidState.pascal(first));
             changeB=PhaseChange.transfer(second,exchange.secondKelvin(),FluidState.pascal(second));
             var shiftA=exchange.first();var shiftB=exchange.second();
@@ -285,8 +283,7 @@ public final class ThermalEquipment {
         var hotProduct=hotRow==0 ? productA : productB;
         double hotKelvin=hotRow==0 ? outA : outB;
         var hotInlet=hotRow==0 ? first : second;
-        var split=shell ? SteamCondensate.separate(hotProduct,hotKelvin,FluidState.boilingKelvin(hotInlet,FluidState.pascal(hotInlet)),condensate[hotRow].getSpace())
-            : SteamCondensate.separate(hotProduct,hotKelvin,condensate[hotRow].getSpace());
+        var split=SteamCondensate.separate(hotProduct,hotKelvin,FluidState.boilingKelvin(hotInlet,FluidState.pascal(hotInlet)),condensate[hotRow].getSpace());
         hotProduct=split.gas().isEmpty() ? split.gas() : FluidState.with(split.gas(),hotRow==0 ? outA : outB,FluidState.pascal(split.gas()));
         if(hotProduct.is(CEProcessFluids.WATER_GAS.get()) && hotKelvin<=SteamCondensate.BOILING_KELVIN)hotProduct.set(CEThermal.CONDENSATE.get(),true);
         // Air cooled with water or CO2 in it: what exceeds the outlet's capacity leaves the gas. Below 273.15 K water deposits as frost (above it

@@ -35,16 +35,16 @@ public class ThermalControlGameTests {
         var be=(ReactorMachineBlockEntity)level.getBlockEntity(first);
         be.validateStructure();return be;
     }
-    /** The tube side (a jacketed pipe's core) at the first or last end face. */
+    /** The tube side at the first or last end face. */
     public static net.neoforged.neoforge.fluids.capability.IFluidHandler tube(ReactorMachineBlockEntity be,int end) {
         Direction along=ExchangerStructure.along(be);int cells=be.exchanger().width*be.exchanger().width;
         return end==0 ? be.horizontalPort(be.members().getFirst(),along.getOpposite()) : be.horizontalPort(be.members().get(be.members().size()-cells),along);
     }
-    /** The shell side (a jacketed pipe's jacket) on the top of the first end, and the top (the jacket: bottom) of the last. */
+    /** The shell side on the top of the first end and the top of the last. */
     public static net.neoforged.neoforge.fluids.capability.IFluidHandler shell(ReactorMachineBlockEntity be,int end) {
         var kind=be.exchanger();int top=kind.width-1,cells=kind.width*kind.width;
         Direction side=ExchangerStructure.shellSide(be);
         return end==0 ? be.horizontalPort(be.members().get(top),side)
-            : be.horizontalPort(be.members().get(be.members().size()-cells+top),kind==ExchangerStructure.Kind.JACKET ? Direction.DOWN : side);
+            : be.horizontalPort(be.members().get(be.members().size()-cells+top),side);
     }
 }
