@@ -86,3 +86,8 @@
   full block. Minecraft then treated every ring cell as a solid cube for lighting (shade brightness 0.2, light block 1), which drew a dark
   ambient-occlusion halo on the ground around the tower (probe: ring cells `shade=0.2 full=true`, sky light 14 under them).
 - Fix: `LargeAbsorptionTowerRingBlock` returns shade brightness 1 and lets sky light through. Checked in game: the halo is gone; gametests rerun.
+
+## 0.42.1: regular octagon
+
+- `CHAMFER = 2·HALF/(2+√2)` ≈ 9.37 px in `tools/absorption_tower_shell.py` and `LargeAbsorptionTowerRingBlock`: diagonal and straight
+  faces are both 13.25 px. Shell texture panels are now 14 + 14 px. Checked in game (temporary screenshots, reverted); gametests rerun.

@@ -13,7 +13,9 @@ A = ROOT / 'src/main/resources/assets' / NS
 TEX = f'{NS}:block/absorption_tower/'
 MODELS = A / 'models/block/absorption_tower'
 # Half width and chamfer of the shell in pixels, centre-relative; the diagonal faces are CHAMFER·√2 long, the straight ones 2·(HALF-CHAMFER).
-HALF, CHAMFER = 16, 8
+HALF = 16
+# A regular octagon: the diagonal faces (CHAMFER·√2) as long as the straight ones (2·(HALF-CHAMFER)), 13.25 px each.
+CHAMFER = 2 * HALF / (2 + math.sqrt(2))
 
 
 def write(path, value):
@@ -47,7 +49,7 @@ def octagon(half, chamfer, y0, y1, side, top=None, bottom=None):
     return out
 
 
-# shell.png, 32 × 32, one texel per model pixel: the straight panel at (0,0) 16 × 16, the diagonal panel at (16,0) 12 × 16,
+# shell.png, 32 × 32, one texel per model pixel: the straight panel at (0,0) 14 × 16, the diagonal panel at (16,0) 14 × 16,
 # the band rows at (0,16) straight and (16,16) diagonal, a plain plate for the cap at (0,20) 32 × 4.
 def panel(kind, width):
     if kind == 'flat': return {'texture': '#shell', 'uv': [0, 0, r(width / 2), 8]}
@@ -114,19 +116,19 @@ def streak(x, y):
 def textures():
     img = Image.new('RGBA', (32, 32), (0, 0, 0, 0))
     def put(x, y, c): img.putpixel((x, y), c if len(c) == 4 else c + (255,))
-    # Panels: straight 16 × 16 at (0,0), diagonal 12 × 16 at (16,0). The bands cover rows 0-1 and 14-15.
-    for x0, wd, tone in ((0, 16, 0), (16, 12, -10)):
+    # Panels: straight 14 × 16 at (0,0), diagonal 14 × 16 at (16,0). The bands cover rows 0-1 and 14-15.
+    for x0, wd, tone, straight in ((0, 14, 0, True), (16, 14, -10, False)):
         for y in range(16):
             for x in range(wd):
                 c = shade(PLATE, tone + streak(x0 + x, y) - (y > 9) * 4)
                 # Facet edges read as a soft bevel; only the plate seam is a dark line.
                 if x == 0: c = shade(c, 12)
                 elif x == wd - 1: c = shade(c, -22)
-                if wd == 16 and x == 8: c = SEAM + (255,)
-                if wd == 16 and x == 9: c = shade(PLATE, 16)
+                if straight and x == 7: c = SEAM + (255,)
+                if straight and x == 8: c = shade(PLATE, 16)
                 put(x0 + x, y, c)
-            if wd == 16 and y in (2, 13):
-                for sx in (3, 12):
+            if straight and y in (2, 13):
+                for sx in (3, 10):
                     put(x0 + sx, y, LIT); put(x0 + sx, y + 1, SEAM)
     # Joint band, 4 rows: lit top edge and plain face (upper storey), riveted face and shadow line (lower storey).
     for x in range(32):
