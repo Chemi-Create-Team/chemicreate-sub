@@ -1,0 +1,18 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "create_refinery_n_reactors:block/tubular_reactor"
+    },
+    "facing=south": {
+      "model": "create_refinery_n_reactors:block/tubular_reactor"
+    },
+    "facing=east": {
+      "model": "create_refinery_n_reactors:block/tubular_reactor",
+      "y": 90
+    },
+    "facing=west": {
+      "model": "create_refinery_n_reactors:block/tubular_reactor",
+      "y": 90
+    }
+  }
+}

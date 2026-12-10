@@ -56,6 +56,8 @@
     "create_refinery_n_reactors:steel_block",
     "create_refinery_n_reactors:fluid_heat_exchanger",
     "create_refinery_n_reactors:heat_exchanger_controller",
+    "create_refinery_n_reactors:tubular_reactor",
+    "create_refinery_n_reactors:tubular_reactor_controller",
     "create_refinery_n_reactors:jacketed_pipe",
     "create_refinery_n_reactors:jacketed_pipe_controller",
     "create_refinery_n_reactors:gas_tank_container",

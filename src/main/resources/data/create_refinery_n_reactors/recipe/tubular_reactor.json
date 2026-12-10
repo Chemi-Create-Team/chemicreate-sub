@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " T ",
+    "PXP",
+    " P "
+  ],
+  "key": {
+    "X": {
+      "item": "create_refinery_n_reactors:fluid_heat_exchanger"
+    },
+    "P": {
+      "tag": "c:plates/stainless_steel"
+    },
+    "T": {
+      "item": "create_refinery_n_reactors:stainless_steel_pipe"
+    }
+  },
+  "result": {
+    "id": "create_refinery_n_reactors:tubular_reactor",
+    "count": 1
+  }
+}

@@ -165,7 +165,7 @@ public record MachineSoundSource(BlockEntity owner, Kind kind, Vec3 position, Gr
             if (!reactor.formed() || !reactor.running()) return null;
             var exchanger = reactor.exchanger();
             if (exchanger != null) return switch (exchanger) {
-                case SHELL -> Kind.SHELL_EXCHANGER;
+                case SHELL, REACTOR -> Kind.SHELL_EXCHANGER;
                 case JACKET -> Kind.JACKET;
             };
             return switch (reactor.module()) {

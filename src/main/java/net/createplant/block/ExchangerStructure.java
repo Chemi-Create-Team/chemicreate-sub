@@ -14,14 +14,15 @@ import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 
 /**
  * The fluid heat exchangers, each a horizontal run of one casing block: the shell-and-tube exchanger, 1 x 1 across and 2 to 12 long,
- * and the jacketed pipe, 1 x 1 across and 1 to 8 long.
+ * the jacketed pipe, 1 x 1 across and 1 to 8 long, and the tubular reactor (PFR), a shell-and-tube exchanger whose tube-side stream reacts
+ * on its way through (see {@link net.createplant.thermal.ThermalEquipment}), 2 to 12 long.
  * A complete run turns one end's bottom casing into its controller.
  * The tube side (the jacketed pipe's core) flows in and out of the two end faces; the shell side (its jacket) through the top of
  * the first end slice and the top of the last (the jacketed pipe: the bottom of the last).
  */
 public final class ExchangerStructure {
     public enum Kind {
-        SHELL(1, 2, 12, 1), JACKET(1, 1, 8, 1);
+        SHELL(1, 2, 12, 1), JACKET(1, 1, 8, 1), REACTOR(1, 2, 12, 1);
 
         /** Tube sections per block of length. */
         public final int width, min, max, sections;
@@ -30,10 +31,15 @@ public final class ExchangerStructure {
             this.width = width; this.min = min; this.max = max; this.sections = sections;
         }
 
-        public Block casing() { return this == JACKET ? CEHeating.JACKET.get() : CEHeating.FLUID_EXCHANGER.get(); }
+        public Block casing() {
+            return switch (this) {
+                case SHELL -> CEHeating.FLUID_EXCHANGER.get(); case JACKET -> CEHeating.JACKET.get(); case REACTOR -> CEHeating.TUBULAR_REACTOR.get();
+            };
+        }
         public Block controller() {
             return switch (this) {
                 case SHELL -> CEHeating.EXCHANGER_CONTROLLER.get(); case JACKET -> CEHeating.JACKET_CONTROLLER.get();
+                case REACTOR -> CEHeating.TUBULAR_REACTOR_CONTROLLER.get();
             };
         }
     }
@@ -154,7 +160,7 @@ public final class ExchangerStructure {
      */
     public static void changed(Level level, BlockPos pos, Block casing) {
         if (level.isClientSide) return;
-        Kind[] kinds = casing == CEHeating.JACKET.get() ? new Kind[] {Kind.JACKET} : new Kind[] {Kind.SHELL};
+        Kind[] kinds = java.util.Arrays.stream(Kind.values()).filter(kind -> kind.casing() == casing).toArray(Kind[]::new);
         int width = kinds[0].width, max = kinds[0].max;
         for (Direction.Axis axis : new Direction.Axis[] {Direction.Axis.X, Direction.Axis.Z}) {
             Direction along = Direction.fromAxisAndDirection(axis, Direction.AxisDirection.POSITIVE);

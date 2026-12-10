@@ -5139,6 +5139,41 @@
     "ja_jp": "200 barを超える流体と、ステンレス鋼が耐えられない腐食性の流体は、ポートが受け付けません。",
     "zh_cn": "超过200 bar的流体和不锈钢不耐的腐蚀性流体会被端口拒收。"
   },
+  "guide.tubular_reactor.title": {
+    "en_us": "Tubular reactor (PFR)",
+    "ja_jp": "管型反応器 (PFR)",
+    "zh_cn": "管式反应器 (PFR)"
+  },
+  "guide.tubular_reactor.step_0": {
+    "en_us": "Lay 2 to 12 tubular reactors in one straight line along one axis.",
+    "ja_jp": "管型反応器を一直線に2～12個並べます。",
+    "zh_cn": "将2～12个管式反应器沿同一方向排成直线。"
+  },
+  "guide.tubular_reactor.step_1": {
+    "en_us": "The line forms by itself: the first block becomes the controller and the whole line works as one reactor.",
+    "ja_jp": "並べると自動で組み上がり、最初のブロックがコントローラーになって全体で1つの反応器として働きます。",
+    "zh_cn": "排好后自动成型，第一个方块变为控制部，整排作为一台反应器工作。"
+  },
+  "guide.tubular_reactor.step_2": {
+    "en_us": "The feed flows in through one end face and out of the other. It reacts only while it is in the tubes, by the continuous reactions it can undergo at its temperature.",
+    "ja_jp": "原料は片方の端面から入り、反対の端面から出ます。管の中にいる間だけ、その温度で起こる連続反応が進みます。",
+    "zh_cn": "原料从一端端面流入，从另一端流出。只有在管内停留期间，才会按其温度发生连续反应。"
+  },
+  "guide.tubular_reactor.step_3": {
+    "en_us": "A coolant or heating medium goes through the shell, in at the top of the first block and out at the top of the last. It carries off the reaction heat, or warms a feed that only reacts hot.",
+    "ja_jp": "冷却材や熱媒は胴側を通り、最初のブロックの上面から入って最後のブロックの上面から出ます。反応熱を取り除いたり、高温でしか反応しない原料を温めたりします。",
+    "zh_cn": "冷却剂或热媒走壳程，从第一个方块顶面进入，从最后一个方块顶面流出。它可带走反应热，或加热只在高温下反应的原料。"
+  },
+  "guide.tubular_reactor.step_4": {
+    "en_us": "With nothing in the shell the reactor still runs adiabatically: an exothermic reaction heats its own stream.",
+    "ja_jp": "胴側が空でも断熱反応器として動き、発熱反応は自分の流れを加熱します。",
+    "zh_cn": "壳程为空时反应器以绝热方式运行，放热反应会加热自身物流。"
+  },
+  "guide.tubular_reactor.step_5": {
+    "en_us": "Each block holds 500 mB of tubes. The stream stays in them for their volume over its flow, so a longer reactor or a slower feed converts more.",
+    "ja_jp": "1ブロックあたり管の容積は500 mBです。滞留時間は管の容積÷流量なので、長い反応器や遅い流れほど多く反応します。",
+    "zh_cn": "每个方块的管容积为500 mB。停留时间为管容积除以流量，因此反应器越长或流量越小，转化越多。"
+  },
   "centrifugal_turbomachine.machine": {
     "en_us": "Placing the item builds a 3×3×3 machine with the clicked block as its bottom middle. All 27 cells must be free.",
     "ja_jp": "アイテムを置くと3×3×3の機械が組み上がります。クリックした位置が最下段の中央になり、27マスすべてが空いている必要があります。",

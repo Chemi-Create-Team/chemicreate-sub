@@ -47,7 +47,11 @@ public final class ThermalEquipment {
     public int coldFlow(){return lastCold;}
     public int hotFlow(){return lastHot;}
     /** ponytail: a rated flow and constant film coefficients; the bore, not the length, limits throughput, and no fouling or pressure drop is modelled. */
-    private boolean tubeAndShell(){return owner.exchanger()==net.createplant.block.ExchangerStructure.Kind.SHELL;}
+    private boolean tubeAndShell(){return owner.exchanger()==net.createplant.block.ExchangerStructure.Kind.SHELL || reactor();}
+    /** The tubular reactor (PFR), whose tube-side stream (row 0) reacts on its way through. */
+    private boolean reactor(){return owner.exchanger()==net.createplant.block.ExchangerStructure.Kind.REACTOR;}
+    /** mB of tube volume per block of a tubular reactor: half the block, the rest is shell, tube sheets and heads. */
+    public static final int REACTOR_TUBE_VOLUME=500;
     public int flowPerStep(){return tubeAndShell() ? SHELL_FLOW : owner.sections()*100;}
     public void stop(){lastCold=lastHot=0;}
     public Component outletReading(int row) {
@@ -219,6 +223,12 @@ public final class ThermalEquipment {
         boolean freezing=(!tanks[0].isEmpty() && tanks[0].kelvin()<273.15) || (!tanks[2].isEmpty() && tanks[2].kelvin()<273.15);
         if(!freezing && frost>0){frost=Math.max(0,frost-5);owner.thermalChanged();}
         FluidStack first=tanks[0].getFluid(), second=tanks[2].getFluid();
+        // Without a shell-side medium the tubular reactor still runs, adiabatically.
+        if(reactor() && !first.isEmpty() && second.isEmpty()) {
+            creditA=creditB=0;
+            adiabatic(first);
+            return;
+        }
         if(first.isEmpty() || second.isEmpty()) {
             creditA=creditB=0;
             owner.thermalStatus("two_streams",false);
@@ -291,16 +301,22 @@ public final class ThermalEquipment {
             hotProduct=AirImpurities.with(hotProduct,new AirImpurities.Content(water,co2));
         }
         if(hotRow==0)productA=hotProduct;else productB=hotProduct;
+        var tube=reactor() ? react(productA,shiftA.kelvin(),shiftA.quality(),rateA) : new Reacted(productA,shiftA.kelvin(),shiftA.quality());
+        if(tanks[1].fillAt(tube.stack(),tube.kelvin(),tube.quality(),SIMULATE)<tube.stack().getAmount()) {
+            creditA=creditB=0;
+            owner.thermalStatus("output",false);
+            return;
+        }
         tanks[0].drain(amountA,EXECUTE);
         tanks[2].drain(amountB,EXECUTE);
         // The outlet buffers take the streams at their real outlet temperature, so rounding loses no heat.
-        tanks[1].fillAt(productA,shiftA.kelvin(),shiftA.quality(),EXECUTE);
+        tanks[1].fillAt(tube.stack(),tube.kelvin(),tube.quality(),EXECUTE);
         tanks[3].fillAt(productB,shiftB.kelvin(),shiftB.quality(),EXECUTE);
         if(!split.water().isEmpty())condensate[hotRow].fill(split.water(),EXECUTE);
         creditA=limited || changeA.consumed()==1 ? 0 : Math.min(allowA,first.getAmount())-amountA;
         creditB=limited || changeB.consumed()==1 ? 0 : Math.min(allowB,second.getAmount())-amountB;
         coolantRow=firstHot ? 1 : 0;
-        outletKelvin[0]=(int)Math.round(outA*100);
+        outletKelvin[0]=(int)Math.round(tube.kelvin()*100);
         outletKelvin[1]=(int)Math.round(outB*100);
         lastCold=amountA;lastHot=amountB;
         ProductionMonitor.limitedBy(owner,limited ? "output" : amountA<rateA || amountB<rateB ? "feed" : "rated");
@@ -308,6 +324,48 @@ public final class ThermalEquipment {
         owner.thermalStatus("exchange",true);
         owner.thermalChanged();
     }
+    /** A tube-side batch after its pass through the reactor's tubes: what it became, its outlet temperature and vapour quality. */
+    private record Reacted(FluidStack stack,double kelvin,double quality) { }
+
+    /**
+     * The batch reacts by the datapack's continuous reactions while it stays in the tubes: their volume over the batch's actual volume flow.
+     * ponytail: the heat exchange and the reaction run one after the other on the whole batch (exchange first, then the reaction adiabatically),
+     * not along the length; slicing the tubes into cells that each exchange and react would give the real temperature profile and hot spot.
+     */
+    private Reacted react(FluidStack batch,double kelvin,double quality,int rate) {
+        if(batch.isEmpty())return new Reacted(batch,kelvin,quality);
+        // A gas batch is counted in standard mB; at the bore's rate it fills flowPerStep mB of the tubes, so its actual volume scales the same way.
+        int volume=(int)Math.max(1,(long)batch.getAmount()*flowPerStep()/Math.max(1,rate));
+        var tube=new ThermalFluidTank(Math.max(batch.getAmount()*4,8000),f->{}) {
+            @Override protected boolean mixesGases() { return true; }
+            @Override public int volumeCapacity() { return volume; }
+        };
+        tube.fillAt(batch,kelvin,quality,EXECUTE);
+        double seconds=REACTOR_TUBE_VOLUME*owner.sections()/(volume/STEP_SECONDS);
+        net.createplant.chemistry.ContinuousReactions.step(new VesselNode(tube,null,owner.getLevel(),owner.getBlockPos()),seconds);
+        var out=tube.getFluid();
+        return new Reacted(out,tube.kelvin(),tube.heat().quality(out));
+    }
+
+    /** The tubular reactor with nothing in its shell: the stream passes at the rated flow and reacts with its own heat. */
+    private void adiabatic(FluidStack first) {
+        int rate=streamRate(first), amount=Math.min(rate,first.getAmount());
+        var tube=react(first.copyWithAmount(amount),tanks[0].kelvin(),tanks[0].heat().quality(first),rate);
+        if(tanks[1].fillAt(tube.stack(),tube.kelvin(),tube.quality(),SIMULATE)<tube.stack().getAmount()) {
+            owner.thermalStatus("output",false);
+            return;
+        }
+        tanks[0].drain(amount,EXECUTE);
+        tanks[1].fillAt(tube.stack(),tube.kelvin(),tube.quality(),EXECUTE);
+        outletKelvin[0]=(int)Math.round(tube.kelvin()*100);
+        lastCold=amount;lastHot=0;
+        ProductionMonitor.plan(owner,flowPerStep()*8d,0,0);
+        ProductionMonitor.limitedBy(owner,amount<rate ? "feed" : "rated");
+        ProductionMonitor.produced(owner,tube.stack().getAmount(),0,0);
+        owner.thermalStatus("exchange",true);
+        owner.thermalChanged();
+    }
+
     public void write(CompoundTag tag, HolderLookup.Provider lookup) {
         tag.putIntArray("RowInlets",rowInlet);
         for(int i=0;i<tanks.length;i++)tag.put("Buffer"+i,tanks[i].writeToNBT(lookup,new CompoundTag()));
