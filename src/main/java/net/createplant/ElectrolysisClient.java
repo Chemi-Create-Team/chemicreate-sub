@@ -104,6 +104,7 @@ public class ElectrolysisClient {
         event.registerBlockEntityRenderer(net.createplant.registry.CETransport.STAINLESS_BOILER_ENTITY.get(), net.createplant.client.HorizontalTankRenderer::new);
         event.registerBlockEntityRenderer(net.createplant.registry.CETransport.LIDDED_VESSEL_ENTITY.get(), net.createplant.client.LiddedVesselRenderer::new);
         event.registerBlockEntityRenderer(net.createplant.registry.CETransport.STIRRED_TANK_ENTITY.get(), net.createplant.client.LiddedVesselRenderer::new);
+        event.registerBlockEntityRenderer(net.createplant.registry.CETransport.COVERED_STIRRED_TANK_ENTITY.get(), net.createplant.client.LiddedVesselRenderer::new);
         event.registerBlockEntityRenderer(net.createplant.registry.CEReactor.STIRRER_ENTITY.get(), net.createplant.client.VesselStirrerRenderer::new);
         event.registerBlockEntityRenderer(net.createplant.registry.CETransport.REACTION_TOWER_ENTITY.get(), net.createplant.client.ReactionTowerRenderer::new);
         event.registerBlockEntityRenderer(net.createplant.registry.CETransport.AMMONIA_SEPARATOR_ENTITY.get(), net.createplant.client.AmmoniaSeparatorRenderer::new);

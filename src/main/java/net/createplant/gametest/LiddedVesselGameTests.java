@@ -34,18 +34,20 @@ public class LiddedVesselGameTests {
         for (int x = 0; x < width; x++) for (int z = 0; z < width; z++) h.setBlock(BASE.offset(x, 0, z), CETransport.LIDDED_VESSEL.get().defaultBlockState());
     }
 
-    private static void stirredSquare(GameTestHelper h, int width, int layers) {
-        for (int y = 0; y < layers; y++) for (int x = 0; x < width; x++) for (int z = 0; z < width; z++) h.setBlock(BASE.offset(x, y, z), CETransport.STIRRED_TANK.get().defaultBlockState());
+    private static void stirredSquare(GameTestHelper h, int width, int layers) { stirredSquare(h, width, layers, CETransport.COVERED_STIRRED_TANK.get()); }
+
+    private static void stirredSquare(GameTestHelper h, int width, int layers, net.minecraft.world.level.block.Block block) {
+        for (int y = 0; y < layers; y++) for (int x = 0; x < width; x++) for (int z = 0; z < width; z++) h.setBlock(BASE.offset(x, y, z), block.defaultBlockState());
     }
 
     @GameTest(template = "test_fractionation", timeoutTicks = 100)
     public static void aStirredTankIsABoreWithoutItsStirrerCatchesThrownItemsAndStopsAtThreeHigh(GameTestHelper h) {
-        stirredSquare(h, 3, 4);
+        stirredSquare(h, 3, 4, CETransport.STIRRED_TANK.get());
         var root = root(h, BASE);
         h.assertTrue(root.getWidth() == 3 && root.getHeight() == LiddedVesselBlockEntity.STIRRED_MAX_HEIGHT && root(h, BASE.above(3)).getHeight() == 1, "A stirred tank stands at most three blocks high");
-        h.assertTrue(root.bored() && root.openTop() && !root.open() && !root.stirred(), "A 3x3 stirred tank has its open octagonal bore before any stirrer is fitted");
+        h.assertTrue(root.bored() && root.openTop() && root.open() && !root.stirred(), "A 3x3 stirred tank has its open octagonal bore before any stirrer is fitted");
         root.toggleLid();
-        h.assertTrue(!root.open(), "The bore has no hatch to toggle");
+        h.assertTrue(root.open(), "The bore has no hatch to toggle");
         int capacity = root.getTankInventory().getCapacity();
         h.assertTrue(capacity == 105000 && capacity < 9 * 3 * LiddedVesselBlockEntity.getCapacityMultiplier(), "The round bore holds less than the square blocks round it: " + capacity);
         var items = root.itemPort();
@@ -58,7 +60,7 @@ public class LiddedVesselGameTests {
         h.getLevel().addFreshEntity(thrown);
         h.runAfterDelay(60, () -> {
             h.assertTrue(thrown.isRemoved() && items.getStackInSlot(0).is(net.minecraft.world.item.Items.IRON_INGOT) && items.getStackInSlot(0).getCount() == 5, "An item thrown into the bore lands in the item slots: " + items.getStackInSlot(0));
-            stirredSquare(h, 2, 1);
+            stirredSquare(h, 2, 1, CETransport.STIRRED_TANK.get());
             h.succeed();
         });
     }
@@ -150,7 +152,7 @@ public class LiddedVesselGameTests {
         var itemPort = level.getCapability(Capabilities.ItemHandler.BLOCK, sidePos, Direction.EAST);
         h.assertTrue(itemPort != null && itemPort.extractItem(0, 64, false).getCount() == 3, "The old item charge is recoverable through a funnel");
 
-        h.setBlock(BASE.offset(3, 0, 0), CETransport.STIRRED_TANK.get().defaultBlockState());
+        h.setBlock(BASE.offset(3, 0, 0), CETransport.COVERED_STIRRED_TANK.get().defaultBlockState());
         h.assertTrue(root(h, BASE).getWidth() == 3 && root(h, BASE.offset(3, 0, 0)).getWidth() == 1, "A stirred tank never merges with a stainless tank beside it");
         h.succeed();
     }
@@ -261,5 +263,26 @@ public class LiddedVesselGameTests {
         root.toggleLid();root.toggleLid();
         h.assertTrue(tank.getFluidAmount() == volume, "Opening again loses none of the settled gas");
         h.succeed();
+    }
+
+    @GameTest(template = "test_fractionation", timeoutTicks = 200)
+    public static void theOpenStirredTankLetsItsGasOutAndTheCoveredOneKeepsIt(GameTestHelper h) {
+        stirredSquare(h, 3, 2, CETransport.STIRRED_TANK.get());
+        var open = root(h, BASE);
+        h.assertTrue(open.bored() && open.open() && !open.covered(), "The plain stirred tank's bore is open to the air");
+        int volume = ((net.createplant.thermal.GradeFluidTank) open.getTankInventory()).volumeCapacity();
+        open.getTankInventory().fill(FluidThermal.at(new FluidStack(CEFluids.NITROGEN_GAS.get(), volume), 293.15), FluidAction.EXECUTE);
+        h.assertTrue(open.getTankInventory().getFluidAmount() > 0, "Nitrogen goes into the open tank");
+        var coveredBase = BASE.offset(4, 0, 0);
+        for (int y = 0; y < 2; y++) for (int x = 0; x < 3; x++) for (int z = 0; z < 3; z++) h.setBlock(coveredBase.offset(x, y, z), CETransport.COVERED_STIRRED_TANK.get().defaultBlockState());
+        var covered = root(h, coveredBase);
+        h.assertTrue(covered.bored() && covered.covered() && !covered.open() && !covered.openTop(), "The covered tank's roof closes the bore");
+        h.assertTrue(covered.getTankInventory().fill(FluidThermal.at(new FluidStack(CEFluids.NITROGEN_GAS.get(), volume * 2), 293.15), FluidAction.EXECUTE) == volume * 2,
+            "The covered tank holds compressed nitrogen");
+        h.runAfterDelay(net.createplant.thermal.TankHeating.INTERVAL + 5, () -> {
+            h.assertTrue(open.getTankInventory().isEmpty(), "Nitrogen, lighter than air, drifts out of the open bore: " + open.getTankInventory().getFluidAmount());
+            h.assertTrue(covered.getTankInventory().getFluidAmount() == volume * 2, "The covered tank loses none of its gas");
+            h.succeed();
+        });
     }
 }

@@ -52,7 +52,7 @@ public class LiddedVesselRenderer extends SafeBlockEntityRenderer<LiddedVesselBl
         TextureAtlasSprite top = atlas.apply(CreatePlant.location("block/reactor/silver/top")), under = atlas.apply(CreatePlant.location("block/reactor/steel")),
             edge = atlas.apply(CreatePlant.location("block/lidded_vessel/internal/steel")), fitting = atlas.apply(CreatePlant.location("block/reactor/silver/frame"));
         // The bored 3x3 roof uses the same sheet layout with the hatch panel replaced by a rim around the bore.
-        TextureAtlasSprite joined = width == 3 ? be.bored() ? atlas.apply(CreatePlant.location("block/lidded_vessel/stirred_cap")) : PlantTankModels.VESSEL_CAP.getTarget() : width == 2 ? atlas.apply(CreatePlant.location("block/lidded_vessel/top_2")) : top;
+        TextureAtlasSprite joined = width == 3 ? be.bored() ? atlas.apply(CreatePlant.location(be.covered() ? "block/lidded_vessel/stirred_cap_covered" : "block/lidded_vessel/stirred_cap")) : PlantTankModels.VESSEL_CAP.getTarget() : width == 2 ? atlas.apply(CreatePlant.location("block/lidded_vessel/top_2")) : top;
         VertexConsumer vc = buffer.getBuffer(RenderType.solid());
         float span = width * 16, middle = span / 2;
         boolean bored = be.bored();
@@ -71,7 +71,7 @@ public class LiddedVesselRenderer extends SafeBlockEntityRenderer<LiddedVesselBl
         box(vc, ms, middle - 2, -1, span - 7, middle + 2, 0, span - 3, fitting, fitting, edge, light, overlay);
         box(vc, ms, middle - 3, -2, span - 6, middle + 3, -1, span - 4, edge, edge, fitting, light, overlay);
         if (bored) {
-            LiddedVesselInterior.boreRoof(ms, vc, height, edge, joined, light, overlay);
+            LiddedVesselInterior.boreRoof(ms, vc, height, edge, joined, be.covered(), light, overlay);
             renderContents(be, width, height, ms, buffer, light, overlay);
             return;
         }

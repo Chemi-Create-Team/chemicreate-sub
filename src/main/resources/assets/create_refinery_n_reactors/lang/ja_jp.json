@@ -2647,6 +2647,7 @@
   "advancement.create_refinery_n_reactors.guide.ferrochrome": "3 フェロクロム",
   "advancement.create_refinery_n_reactors.guide.ferrochrome.description": "クロム鉄鉱2個と炭素粉2個を超加熱の鉢で混ぜる。Ponder：フェロクロム",
   "block.create_refinery_n_reactors.stirred_tank": "撹拌槽",
+  "block.create_refinery_n_reactors.covered_stirred_tank": "蓋付き撹拌槽",
   "block.create_refinery_n_reactors.forced_draft_cooler": "押込通風式空冷式熱交換器",
   "block.create_refinery_n_reactors.forced_draft_cooler_part": "押込通風式空冷式熱交換器の構成部",
   "cooler.create_refinery_n_reactors.incomplete": "同じ向きで直線に並べ、長さを3・6・9・12のいずれかにしてください",

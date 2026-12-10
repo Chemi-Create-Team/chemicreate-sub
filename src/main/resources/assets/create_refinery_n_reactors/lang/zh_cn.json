@@ -2647,6 +2647,7 @@
   "advancement.create_refinery_n_reactors.guide.ferrochrome": "3 铬铁",
   "advancement.create_refinery_n_reactors.guide.ferrochrome.description": "在超级加热的工作盆中混合2个铬铁矿和2份碳粉。思索：铬铁",
   "block.create_refinery_n_reactors.stirred_tank": "搅拌槽",
+  "block.create_refinery_n_reactors.covered_stirred_tank": "带盖搅拌槽",
   "block.create_refinery_n_reactors.forced_draft_cooler": "鼓风式空冷换热器",
   "block.create_refinery_n_reactors.forced_draft_cooler_part": "鼓风式空冷换热器部件",
   "cooler.create_refinery_n_reactors.incomplete": "朝同一方向排成直线，共需3、6、9或12节完整部件",

@@ -92,6 +92,7 @@
     "create_refinery_n_reactors:lithium_ion_battery_terminal",
     "create_refinery_n_reactors:high_pressure_separator",
     "create_refinery_n_reactors:stirred_tank",
+    "create_refinery_n_reactors:covered_stirred_tank",
     "create_refinery_n_reactors:cooling_fan",
     "create_refinery_n_reactors:cooling_fan_shroud",
     "create_refinery_n_reactors:centrifugal_turbomachine",

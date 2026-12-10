@@ -112,7 +112,7 @@ public class LiddedVesselBlock extends com.simibubi.create.content.kinetics.base
     }
     /** Open shapes by outer walls, with and without the floor of the bottom layer. */
     private static final VoxelShape[] OPEN_SHAPES = new VoxelShape[32];
-    private static final VoxelShape[][] STIRRED_SHAPES = new VoxelShape[2][9];
+    private static final VoxelShape[][] STIRRED_SHAPES = new VoxelShape[4][9];
 
     static {
         for (int walls = 0; walls < 32; walls++) {
@@ -126,6 +126,9 @@ public class LiddedVesselBlock extends com.simibubi.create.content.kinetics.base
         for (int x = 0; x < 3; x++) for (int z = 0; z < 3; z++) {
             STIRRED_SHAPES[0][x * 3 + z] = stirredShape(x, z, false);
             STIRRED_SHAPES[1][x * 3 + z] = stirredShape(x, z, true);
+            // The covered tank's top layer closes the bore with a 2 px lid plate.
+            for (int bottom = 0; bottom < 2; bottom++)
+                STIRRED_SHAPES[2 + bottom][x * 3 + z] = addBoreWall(STIRRED_SHAPES[bottom][x * 3 + z], x, z, 14, 16, 0).optimize();
         }
         for (Hatch hatch : new Hatch[] {Hatch.NW, Hatch.NE, Hatch.SW, Hatch.SE}) {
             int[] b = hatch.box();
@@ -182,7 +185,8 @@ public class LiddedVesselBlock extends com.simibubi.create.content.kinetics.base
             var owner = cell.getControllerBE();
             if (owner != null && owner.bored()) {
                 int x = pos.getX() - owner.getBlockPos().getX(), z = pos.getZ() - owner.getBlockPos().getZ();
-                if (x >= 0 && x < 3 && z >= 0 && z < 3) return STIRRED_SHAPES[state.getValue(BOTTOM) ? 1 : 0][x * 3 + z];
+                boolean lid = owner.covered() && pos.getY() == owner.getBlockPos().getY() + owner.getHeight() - 1;
+                if (x >= 0 && x < 3 && z >= 0 && z < 3) return STIRRED_SHAPES[(state.getValue(BOTTOM) ? 1 : 0) + (lid ? 2 : 0)][x * 3 + z];
             }
         }
         Hatch hatch = state.getValue(HATCH);
@@ -209,7 +213,7 @@ public class LiddedVesselBlock extends com.simibubi.create.content.kinetics.base
 
     /** Like a basin, items thrown into the bore land in the tank's item slots. */
     private static void catchItem(LiddedVesselBlockEntity owner, net.minecraft.world.entity.item.ItemEntity item) {
-        if (!owner.bored() || !item.isAlive()) return;
+        if (!owner.bored() || owner.covered() || !item.isAlive()) return;
         var origin = owner.getBlockPos();
         double x = (item.getX() - origin.getX() - 1.5) * 16, z = (item.getZ() - origin.getZ() - 1.5) * 16;
         if (octagonal(x, z) >= BORE_RADIUS || item.getY() >= origin.getY() + owner.getHeight()) return;

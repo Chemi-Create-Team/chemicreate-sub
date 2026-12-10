@@ -361,7 +361,7 @@ def octagon_corners(state):
     state['multipart'] = parts
 
 
-def stirred_cap():
+def stirred_cap(covered=False):
     """The 3x3 stirred tank's roof: the stainless cap sheet's joined 48 px square redrawn as the octagonal ring between the 40 px bore and the shell.
 
     Only the 48 px joined cap (sheet x 16..64, y 0..48) changes, measured like the octagons (see octagon_corners): the dark bore, a rolled rim
@@ -380,11 +380,14 @@ def stirred_cap():
             for k in range(min(run, 48 - x)):
                 px = x + k
                 r = octagonal(px + .5 - 24, y + .5 - 24)
-                colour = (grey(0) if r < 20 else grey(7, -48) if r < 20.8 else grey(2) if r < 21.6
+                bolt = any(math.hypot(px + .5 - 24 - 18.5 * math.cos(k8 * math.pi / 4 + math.pi / 8), y + .5 - 24 - 18.5 * math.sin(k8 * math.pi / 4 + math.pi / 8)) < 1 for k8 in range(8))
+                colour = ((grey(6, -30) if bolt else grey(1) if r >= 17 else grey(2) if r >= 16 else grey(level, rng.choice((0, 0, 2, -2))))
+                          if covered and r < 20 else grey(0) if r < 20 else grey(7, -48) if r < 20.8 else grey(2) if r < 21.6
                           else grey(1) if r >= 23.2 else grey(level, rng.choice((0, 0, 2, -2))))
                 sheet.putpixel((16 + px, y), colour)
             x += run
-    sheet.save(A / 'textures/block/lidded_vessel/stirred_cap.png')
+    # The covered tank's lid plate: a flange bolted round the bore and plain plate inside it.
+    sheet.save(A / f"textures/block/lidded_vessel/{'stirred_cap_covered' if covered else 'stirred_cap'}.png")
 
 
 if __name__ == '__main__':
@@ -399,4 +402,5 @@ if __name__ == '__main__':
     lining_texture()
     stirred_tank()
     stirred_cap()
+    stirred_cap(True)
     names()

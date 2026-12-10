@@ -149,7 +149,7 @@ public final class GoggleSpec {
     }
 
     private static Reason reason(LiddedVesselBlockEntity vessel) {
-        if (vessel.open()) return Reason.HATCH;
+        if (vessel.open() && !vessel.bored()) return Reason.HATCH;
         return classify(vessel.status());
     }
 

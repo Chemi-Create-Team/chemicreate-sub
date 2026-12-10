@@ -2647,6 +2647,7 @@
   "advancement.create_refinery_n_reactors.guide.ferrochrome": "3. Ferrochrome",
   "advancement.create_refinery_n_reactors.guide.ferrochrome.description": "Superheat 2 chromite and 2 carbon powder in a basin. Ponder: Ferrochrome",
   "block.create_refinery_n_reactors.stirred_tank": "Stirred Tank",
+  "block.create_refinery_n_reactors.covered_stirred_tank": "Covered Stirred Tank",
   "block.create_refinery_n_reactors.forced_draft_cooler": "Forced-Draft Air Cooler",
   "block.create_refinery_n_reactors.forced_draft_cooler_part": "Forced-Draft Air Cooler Section",
   "cooler.create_refinery_n_reactors.incomplete": "Align 3, 6, 9 or 12 complete sections in a straight row, facing the same way",

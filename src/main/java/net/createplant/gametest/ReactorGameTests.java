@@ -32,17 +32,20 @@ import static net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction
 public class ReactorGameTests {
     private static final BlockPos BASE=new BlockPos(4,2,4);
 
-    public static ReactorMachineBlockEntity assemble(ServerLevel level,BlockPos base,ReactorModule kind,int sections) {
+    public static ReactorMachineBlockEntity assemble(ServerLevel level,BlockPos base,ReactorModule kind,int sections) { return assemble(level,base,kind,sections,CETransport.COVERED_STIRRED_TANK.get()); }
+    /** The same with the given kind of stirred tank: the covered one keeps its gas, the plain one is open to the air. */
+    static ReactorMachineBlockEntity assemble(ServerLevel level,BlockPos base,ReactorModule kind,int sections,net.minecraft.world.level.block.Block tank) {
         if (kind==ReactorModule.PREHEATER) return ThermalControlGameTests.build(level,base,Direction.NORTH,sections);
         if (kind==ReactorModule.TOWER) return AbsorptionTowerGameTests.tower(level,base.offset(1,0,1),sections,false);
         // Fit the stirrer on a tank at least two layers high.
-        for (int y=1;y<=Math.max(sections,LiddedVesselBlockEntity.IMPELLER_LAYERS);y++) layer(level,base,y);
+        for (int y=1;y<=Math.max(sections,LiddedVesselBlockEntity.IMPELLER_LAYERS);y++) layer(level,base,y,tank);
         stir(level,base);
         var be=(ReactorMachineBlockEntity)level.getBlockEntity(base);be.validateStructure();return be;
     }
     /** One 3x3 layer of a stainless tank. */
-    public static void layer(ServerLevel level,BlockPos base,int y) {
-        for (int x=0;x<3;x++) for (int z=0;z<3;z++) level.setBlock(base.offset(x,y-1,z),CETransport.STIRRED_TANK.get().defaultBlockState(),3);
+    public static void layer(ServerLevel level,BlockPos base,int y) { layer(level,base,y,CETransport.COVERED_STIRRED_TANK.get()); }
+    static void layer(ServerLevel level,BlockPos base,int y,net.minecraft.world.level.block.Block tank) {
+        for (int x=0;x<3;x++) for (int z=0;z<3;z++) level.setBlock(base.offset(x,y-1,z),tank.defaultBlockState(),3);
     }
     /** Install the stirrer on the roof of the 3x3 tank whose controller is at base. */
     public static void stir(ServerLevel level,BlockPos base) {
@@ -163,7 +166,7 @@ public class ReactorGameTests {
 
     @GameTest(template = "test_reactor", timeoutTicks = 180)
     public static void superheatedVesselCrystallizesSulfatePouredThroughTheOpenTop(GameTestHelper h) {
-        var vessel=(LiddedVesselBlockEntity)build(h,ReactorModule.STIRRED,2);
+        var vessel=(LiddedVesselBlockEntity)assemble(h.getLevel(),h.absolutePos(BASE),ReactorModule.STIRRED,2,CETransport.STIRRED_TANK.get());
         var pos=vessel.getBlockPos();
         h.assertTrue(vessel.getTankInventory().fill(new FluidStack(Fluids.WATER,1000),EXECUTE)==1000,
             "The vessel still has water in the storage compartment from before the stirrer was fitted");
@@ -194,8 +197,8 @@ public class ReactorGameTests {
         h.succeedWhen(()->{
             var output=h.getLevel().getCapability(Capabilities.ItemHandler.BLOCK,pos,Direction.WEST);
             var crystals=output.getStackInSlot(vessel.inputItemSlots());
-            h.assertTrue(crystals.is(CEMetals.ZIRCONIUM_SULFATE_HYDRATE.get()) && crystals.getCount()==2 && gasProducts(vessel)==800*net.createplant.thermal.Steam.ratio(),
-                "The superheated, rotating vessel produces two hydrate crystals and 800 mB of steam: "+crystals+", "+vessel.status());
+            h.assertTrue(crystals.is(CEMetals.ZIRCONIUM_SULFATE_HYDRATE.get()) && crystals.getCount()==2 && gasProducts(vessel)==0,
+                "The superheated, rotating vessel produces two hydrate crystals and its steam leaves through the open bore: "+crystals+", "+vessel.status());
             h.assertTrue(output.extractItem(vessel.inputItemSlots(),2,false).getCount()==2,"The crystals can be taken from the normal item outlet");
         });
     }
@@ -274,7 +277,7 @@ public class ReactorGameTests {
 
     @GameTest(template = "test_reactor")
     public static void vesselBucketPickupConservesTheOutOfRatingSulfate(GameTestHelper h) {
-        var vessel=(LiddedVesselBlockEntity)build(h,ReactorModule.STIRRED,2);
+        var vessel=(LiddedVesselBlockEntity)assemble(h.getLevel(),h.absolutePos(BASE),ReactorModule.STIRRED,2,CETransport.STIRRED_TANK.get());
         var sulfate=new FluidStack(CEMetals.TITANYL_SULFATE_SOLUTION.get(),1500);
         h.assertTrue(vessel.getTankInventory().fill(sulfate,EXECUTE)==1500,"The vessel contains the sulfate solution");
         var player=h.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
@@ -440,7 +443,7 @@ public class ReactorGameTests {
         h.assertTrue(be.progress()==40 && in(be).getFluidInTank(0).getAmount()==300 && gasProducts(be)==160*net.createplant.thermal.Steam.ratio(),"Save and load preserve paid progress and both fluid amounts");
         var port=in(be);h.setBlock(BASE.offset(1,0,0),Blocks.AIR);
         h.assertTrue(port.fill(new FluidStack(feed,100),EXECUTE)==0,"A cached port stops on dismantling");
-        h.setBlock(BASE.offset(1,0,0),CETransport.STIRRED_TANK.get());be.validateStructure();
+        h.setBlock(BASE.offset(1,0,0),CETransport.COVERED_STIRRED_TANK.get());be.validateStructure();
         h.assertTrue(port.fill(new FluidStack(feed,100),EXECUTE)==0 && in(be).getFluidInTank(0).getAmount()==300,"Old ports remain retired after reforming; buffered feed remains");
         run(be,60);h.assertTrue(gasProducts(be)==400*net.createplant.thermal.Steam.ratio() && be.displayedItem(be.inputItemSlots()).getCount()==1,"A resumed batch completes exactly once");
         var outlet=out(be);h.setBlock(BASE,Blocks.AIR);h.assertTrue(outlet.drain(1000,EXECUTE).isEmpty(),"Removed machines cannot be drained through stale references");h.succeed();
@@ -458,7 +461,7 @@ public class ReactorGameTests {
         h.assertTrue(be.status().equals("output"),"A full product buffer is reported as a full output, not as a missing recipe: "+be.status());
         out(be).drain(1000,EXECUTE);run(be,300);h.assertTrue(in(be).getFluidInTank(0).isEmpty() && out(be).getFluidInTank(0).getAmount()==batches*1000,"Making room permits exactly one further batch");
         for (int x=0;x<3;x++) for (int z=0;z<3;z++)
-            if (x!=1 || z!=1) h.setBlock(BASE.offset(x,3,z),CETransport.STIRRED_TANK.get());
+            if (x!=1 || z!=1) h.setBlock(BASE.offset(x,3,z),CETransport.COVERED_STIRRED_TANK.get());
         be.validateStructure();h.assertTrue(be.formed() && be.sections()==2 && ((LiddedVesselBlockEntity)be).getHeight()==3,"An attempted fourth layer leaves the roof drive and three-layer process intact");h.succeed();
     }
     @GameTest(template="test_reactor",timeoutTicks=50)
@@ -684,7 +687,7 @@ public class ReactorGameTests {
         var owner=((LiddedVesselBlockEntity)level.getBlockEntity(base)).getControllerBE();owner.validateStructure();
         h.assertTrue(owner.module()==ReactorModule.NONE && !owner.formed(),"A one-layer tank stays plain storage with a roof stirrer");
         level.removeBlock(owner.stirrerPos(),false);
-        layer(level,base,2);
+        layer(level,base,2,CETransport.STIRRED_TANK.get());
         owner=((LiddedVesselBlockEntity)level.getBlockEntity(base)).getControllerBE();
         level.setBlock(base.offset(1,-1,1), CEReactor.STIRRER.get().defaultBlockState(), 3);
         owner.validateStructure();
@@ -704,7 +707,7 @@ public class ReactorGameTests {
             "The 40 px opening extends into the neighbouring roof block while keeping its outer rim");
         var port=level.getCapability(Capabilities.FluidHandler.BLOCK,base.offset(2,0,1),Direction.EAST);
         h.assertTrue(port!=null && port.getTanks()==10,"Every vessel wall reaches three feed buffers, five product buffers and two physical storage phases");
-        for (Direction face:Direction.values()) h.assertTrue(!CETransport.STIRRED_TANK.get().hasShaftTowards(level,owner.stirrerPos().below(),level.getBlockState(owner.stirrerPos().below()),face),
+        for (Direction face:Direction.values()) h.assertTrue(!CETransport.COVERED_STIRRED_TANK.get().hasShaftTowards(level,owner.stirrerPos().below(),level.getBlockState(owner.stirrerPos().below()),face),
             "The tank itself takes no shaft");
         owner.toggleLid();
         speed(owner,32);h.assertTrue(owner.rotationSpeed()==32,"The tank turns at its stirrer's speed");
@@ -718,7 +721,7 @@ public class ReactorGameTests {
     @GameTest(template="test_reactor",timeoutTicks=50)
     public static void aTwoByTwoVesselOnlyStoresAndDropsAnOldInternal(GameTestHelper h) {
         var level=h.getLevel();var base=h.absolutePos(BASE);
-        for (int y=0;y<2;y++) for (int x=0;x<2;x++) for (int z=0;z<2;z++) level.setBlock(base.offset(x,y,z),CETransport.STIRRED_TANK.get().defaultBlockState(),3);
+        for (int y=0;y<2;y++) for (int x=0;x<2;x++) for (int z=0;z<2;z++) level.setBlock(base.offset(x,y,z),CETransport.COVERED_STIRRED_TANK.get().defaultBlockState(),3);
         var owner=((LiddedVesselBlockEntity)level.getBlockEntity(base)).getControllerBE();
         h.assertTrue(owner.getWidth()==2 && owner.getHeight()==2,"Eight blocks form a 2x2 vessel two high");
         stir(level,base);owner.validateStructure();

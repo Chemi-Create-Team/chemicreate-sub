@@ -101,6 +101,13 @@ public final class CETransport {
     static { ITEMS.register("stirred_tank",()->new net.createplant.item.LiddedVesselItem(STIRRED_TANK.get(),new net.minecraft.world.item.Item.Properties())); }
     public static final Supplier<BlockEntityType<net.createplant.block.entity.LiddedVesselBlockEntity>> STIRRED_TANK_ENTITY=TYPES.register("stirred_tank",()->
         BlockEntityType.Builder.of((pos,state)->new net.createplant.block.entity.LiddedVesselBlockEntity(CETransport.STIRRED_TANK_ENTITY.get(),pos,state),STIRRED_TANK.get()).build(null));
+    // The covered stirred tank: a stirred tank whose 3x3 roof is closed by a plate round the stirrer's shaft, so its gas stays in. Its own type keeps it
+    // from joining an open one.
+    public static final DeferredBlock<net.createplant.block.StirredTankBlock> COVERED_STIRRED_TANK=BLOCKS.registerBlock("covered_stirred_tank",net.createplant.block.StirredTankBlock::covered,
+        BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).noOcclusion().sound(SoundType.NETHERITE_BLOCK).dynamicShape());
+    static { ITEMS.register("covered_stirred_tank",()->new net.createplant.item.LiddedVesselItem(COVERED_STIRRED_TANK.get(),new net.minecraft.world.item.Item.Properties())); }
+    public static final Supplier<BlockEntityType<net.createplant.block.entity.LiddedVesselBlockEntity>> COVERED_STIRRED_TANK_ENTITY=TYPES.register("covered_stirred_tank",()->
+        BlockEntityType.Builder.of((pos,state)->new net.createplant.block.entity.LiddedVesselBlockEntity(CETransport.COVERED_STIRRED_TANK_ENTITY.get(),pos,state),COVERED_STIRRED_TANK.get()).build(null));
     /** Legacy storable gases and every process gas flagged in the transport table. */
     public static boolean gas(FluidStack stack) { return net.createplant.thermal.FluidState.gas(stack); }
     private static DeferredBlock<MaterialPipeBlock> pipe(String id,PipeMaterial material) {

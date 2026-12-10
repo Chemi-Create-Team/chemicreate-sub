@@ -248,7 +248,7 @@ public class LiddedVesselPlacementGameTests {
             // A stirred tank stands at most three high.
             int layers = width == 3 ? 3 : 4;
             // Only a stirred tank stirs, so the 3x3 case is built as one.
-            for (int y = 0; y < layers; y++) square(h, BASE.above(y), width, hinge, width == 3 ? CETransport.STIRRED_TANK.get() : CETransport.LIDDED_VESSEL.get());
+            for (int y = 0; y < layers; y++) square(h, BASE.above(y), width, hinge, width == 3 ? CETransport.COVERED_STIRRED_TANK.get() : CETransport.LIDDED_VESSEL.get());
             var owner = root(h, BASE);owner.toggleWindows();
             if (width == 3) ReactorGameTests.stir(h.getLevel(), h.absolutePos(BASE));
             owner.validateStructure();

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "create_refinery_n_reactors:stirred_tank"
+    },
+    {
+      "tag": "c:plates/stainless_steel"
+    }
+  ],
+  "result": {
+    "id": "create_refinery_n_reactors:covered_stirred_tank",
+    "count": 1
+  }
+}

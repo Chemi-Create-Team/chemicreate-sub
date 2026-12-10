@@ -102,7 +102,7 @@ final class LiddedVesselInterior {
     }
 
     /** The roof from the bore out to the octagonal shell; its top continues the 3x3 cap sheet, so the roof reads as that top with the bore cut in it. */
-    static void boreRoof(PoseStack ms, VertexConsumer vc, int height, TextureAtlasSprite steel, TextureAtlasSprite cap, int light, int overlay) {
+    static void boreRoof(PoseStack ms, VertexConsumer vc, int height, TextureAtlasSprite steel, TextureAtlasSprite cap, boolean lid, int light, int overlay) {
         Ring rim = DISH[DISH.length - 1];
         float top = height * 16;
         var pose = ms.last();
@@ -111,6 +111,11 @@ final class LiddedVesselInterior {
             for (Point p : new Point[] {a, b, B, A}) capVertex(vc, pose, cap, p, top, light, overlay);
             horizontal(vc, pose, steel, b, a, A, B, top - 2, -1, light, overlay);
             strip(vc, pose, steel, a, b, a, b, top - 2, top, 0, (ARC[i + 1] - ARC[i]) / 16, 0, .125f, 0, 0, -1, -1, 0, -1, light, overlay);
+            // The covered tank's lid: the bore of the cap sheet is drawn as a bolted plate, and its underside closes the tank.
+            if (lid) {
+                for (Point p : new Point[] {Point.CENTRE, b, a, a}) capVertex(vc, pose, cap, p, top, light, overlay);
+                horizontal(vc, pose, steel, Point.CENTRE, a, b, b, top - 2, -1, light, overlay);
+            }
         }
     }
 

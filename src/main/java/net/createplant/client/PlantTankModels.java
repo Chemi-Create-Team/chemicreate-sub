@@ -28,7 +28,7 @@ public final class PlantTankModels {
         wrap(event,net.createplant.registry.CEGasBell.TANK.get(),GAS_HOLDER);
         for (var state:CETransport.LIDDED_VESSEL.get().getStateDefinition().getPossibleStates())
             event.getModels().computeIfPresent(BlockModelShaper.stateToModelLocation(state),(location,model)->new com.simibubi.create.foundation.block.connected.CTModel(new LiddedVesselWindowModel(model),new LiddedVesselCTBehaviour(SEPARATOR_TANK[0],VESSEL_CAP)));
-        for (var state:CETransport.STIRRED_TANK.get().getStateDefinition().getPossibleStates())
+        for (var state:java.util.stream.Stream.of(CETransport.STIRRED_TANK.get(),CETransport.COVERED_STIRRED_TANK.get()).flatMap(block->block.getStateDefinition().getPossibleStates().stream()).toList())
             event.getModels().computeIfPresent(BlockModelShaper.stateToModelLocation(state),(location,model)->new com.simibubi.create.foundation.block.connected.CTModel(new LiddedVesselWindowModel(model),new LiddedVesselCTBehaviour(STIRRED_SIDE,VESSEL_CAP,true)));
     }
     private static void horizontal(ModelEvent.ModifyBakingResult event,Block block,CTSpriteShiftEntry side,CTSpriteShiftEntry top,CTSpriteShiftEntry inner) {

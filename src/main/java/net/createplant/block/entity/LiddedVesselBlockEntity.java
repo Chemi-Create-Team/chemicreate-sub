@@ -95,16 +95,27 @@ public class LiddedVesselBlockEntity extends ReactorMachineBlockEntity implement
 
     private static boolean open(BlockState state) { return state.hasProperty(LiddedVesselBlock.OPEN) && state.getValue(LiddedVesselBlock.OPEN); }
 
-    /** The hinged storage hatch, used by the storage pressure and pipe rules. */
-    public boolean open() { return !bored() && open(state()); }
+    /**
+     * Open to the air, used by the storage pressure, gas and pipe rules: a vessel's hinged hatch when it is open, and a formed stirred tank's bore
+     * unless the tank is the covered one. An open vessel holds no gas above atmospheric pressure (see {@link #vent()}).
+     */
+    public boolean open() { return bored() ? !covered() : open(state()); }
 
-    /** The round bore is always open for manual loading. */
-    public boolean openTop() { return bored() || open(state()); }
+    /** The open bore takes items by hand; the covered tank's roof does not. */
+    public boolean openTop() { return bored() ? !covered() : open(state()); }
 
-    /** Only a 3x3 stirred tank has the round open bore, with or without its stirrer; smaller ones are plain tanks. */
+    /** Either kind of stirred tank. */
+    public static boolean stirredType(net.minecraft.world.level.block.entity.BlockEntityType<?> type) {
+        return type == CETransport.STIRRED_TANK_ENTITY.get() || type == CETransport.COVERED_STIRRED_TANK_ENTITY.get();
+    }
+
+    /** The covered stirred tank, whose roof closes the bore round the stirrer's shaft. */
+    public boolean covered() { return getType() == CETransport.COVERED_STIRRED_TANK_ENTITY.get(); }
+
+    /** Only a 3x3 stirred tank (either kind) has the octagonal bore, with or without its stirrer; smaller ones are plain tanks. */
     public boolean bored() {
         var owner = level == null ? this : getControllerBE();
-        return owner != null && owner.getType() == CETransport.STIRRED_TANK_ENTITY.get() && owner.width == 3;
+        return owner != null && stirredType(owner.getType()) && owner.width == 3;
     }
 
     /** Like a mechanical mixer over a basin: bits of the charge and splashes of the liquid swirl at the surface while a batch runs. */
@@ -139,7 +150,7 @@ public class LiddedVesselBlockEntity extends ReactorMachineBlockEntity implement
     }
 
     /** A stirred tank holds up to four stacks of feed, like a basin. */
-    @Override protected int feedSlots() { return getType() == CETransport.STIRRED_TANK_ENTITY.get() ? 4 : super.feedSlots(); }
+    @Override protected int feedSlots() { return stirredType(getType()) ? 4 : super.feedSlots(); }
 
     /** The drawn liquid in a bored tank tops out at 80 % of the bore, leaving headspace. */
     public float displayedFillScale() { return bored() ? .8f : 1; }
@@ -153,7 +164,7 @@ public class LiddedVesselBlockEntity extends ReactorMachineBlockEntity implement
 
     private int capacity(int blocks) {
         blocks = Math.max(1, blocks);
-        return getType() == CETransport.STIRRED_TANK_ENTITY.get() && blocks % 9 == 0 ? boreCapacity(blocks / 9) : blocks * getCapacityMultiplier();
+        return stirredType(getType()) && blocks % 9 == 0 ? boreCapacity(blocks / 9) : blocks * getCapacityMultiplier();
     }
 
     public Direction hinge() { return state().hasProperty(LiddedVesselBlock.HINGE) ? state().getValue(LiddedVesselBlock.HINGE) : Direction.NORTH; }
@@ -283,6 +294,8 @@ public class LiddedVesselBlockEntity extends ReactorMachineBlockEntity implement
         return Math.max(0,batchGasLimit()-(tankInventory.gasStored() ? tankInventory.getFluidAmount() : 0));
     }
     @Override protected int batchGasLimit() {
+        // An open vessel does not hold its process gas: whatever it makes drifts out of the top (see vent()).
+        if (open()) return Integer.MAX_VALUE;
         var pass=GasPassThrough.of(this);
         return Math.max(0,tankInventory.gasCapacity()-(pass==null ? 0 : pass.gas().getAmount()));
     }
@@ -364,7 +377,7 @@ public class LiddedVesselBlockEntity extends ReactorMachineBlockEntity implement
         var previous = checkedStirrer;
         var at = stirrerPos();
         // Only a stirred tank stirs; a stirrer on a stainless tank stays idle.
-        boolean found = getType() == CETransport.STIRRED_TANK_ENTITY.get() && isController() && width == 3 && height >= IMPELLER_LAYERS && level.hasChunkAt(at) && level.getBlockState(at).is(CEReactor.STIRRER.get());
+        boolean found = stirredType(getType()) && isController() && width == 3 && height >= IMPELLER_LAYERS && level.hasChunkAt(at) && level.getBlockState(at).is(CEReactor.STIRRER.get());
         if (found != stirrer) {
             stirrer = found;
             sendData();
@@ -423,7 +436,7 @@ public class LiddedVesselBlockEntity extends ReactorMachineBlockEntity implement
 
     /** A stirred tank stands at most three blocks high. */
     public static final int STIRRED_MAX_HEIGHT = 3;
-    @Override public int getMaxLength(Direction.Axis axis, int width) { return axis == Direction.Axis.Y ? getType() == CETransport.STIRRED_TANK_ENTITY.get() ? STIRRED_MAX_HEIGHT : ReactorStructure.MAX_SECTIONS : getMaxWidth(); }
+    @Override public int getMaxLength(Direction.Axis axis, int width) { return axis == Direction.Axis.Y ? stirredType(getType()) ? STIRRED_MAX_HEIGHT : ReactorStructure.MAX_SECTIONS : getMaxWidth(); }
 
     @Override public void tick() {
         if (level != null && !level.isClientSide && updateConnectivity && isController()) {
@@ -675,7 +688,7 @@ public class LiddedVesselBlockEntity extends ReactorMachineBlockEntity implement
             tankInventory.readFromNBT(lookup, tag.getCompound("TankContent"));
             if (tankInventory.getSpace() < 0) tankInventory.drain(-tankInventory.getSpace(), FluidAction.EXECUTE);
         }
-        stirrer = getType() == CETransport.STIRRED_TANK_ENTITY.get() && tag.getBoolean("Stirrer");
+        stirrer = stirredType(getType()) && tag.getBoolean("Stirrer");
         super.read(tag, lookup, clientPacket);
         if(!clientPacket)heating.read(tag,lookup);
         if (clientPacket) fluidLevel.chase(getFillState(), .5, LerpedFloat.Chaser.EXP);
@@ -688,7 +701,7 @@ public class LiddedVesselBlockEntity extends ReactorMachineBlockEntity implement
 
     /** Once a stirred process forms, pipes and funnels on any face reach its buffers as well as the vessel's storage tank. */
     public static void register(RegisterCapabilitiesEvent event) {
-        for (var type : java.util.List.of(CETransport.LIDDED_VESSEL_ENTITY.get(), CETransport.STIRRED_TANK_ENTITY.get())) register(event, type);
+        for (var type : java.util.List.of(CETransport.LIDDED_VESSEL_ENTITY.get(), CETransport.STIRRED_TANK_ENTITY.get(), CETransport.COVERED_STIRRED_TANK_ENTITY.get())) register(event, type);
     }
 
     private static void register(RegisterCapabilitiesEvent event, net.minecraft.world.level.block.entity.BlockEntityType<LiddedVesselBlockEntity> type) {
