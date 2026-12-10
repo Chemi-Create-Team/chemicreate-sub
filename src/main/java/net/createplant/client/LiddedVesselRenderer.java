@@ -55,7 +55,7 @@ public class LiddedVesselRenderer extends SafeBlockEntityRenderer<LiddedVesselBl
         VertexConsumer vc = buffer.getBuffer(RenderType.solid());
         float span = width * 16, middle = span / 2;
         boolean bored = be.bored();
-        // Only the stirred tank has the round bore; the stainless tank keeps the square inside of an ordinary tank.
+        // Only the stirred tank has the octagonal bore; the stainless tank keeps the square inside of an ordinary tank.
         if (bored) {
             var inner = atlas.apply(CreatePlant.location("block/lidded_vessel/internal/lining"));
             LiddedVesselInterior.lining(ms, vc, height, windowMask(be, height), true, inner, light, overlay);
@@ -70,12 +70,7 @@ public class LiddedVesselRenderer extends SafeBlockEntityRenderer<LiddedVesselBl
         box(vc, ms, middle - 2, -1, span - 7, middle + 2, 0, span - 3, fitting, fitting, edge, light, overlay);
         box(vc, ms, middle - 3, -2, span - 6, middle + 3, -1, span - 4, edge, edge, fitting, light, overlay);
         if (bored) {
-            float half = LiddedVesselInterior.ROOF_INSERT_HALF;
-            ms.pushPose();
-            ms.translate(0, height - 1, 0);
-            squarePlate(vc, ms, span, middle - half, middle + half, joined, under, light, overlay);
-            ms.popPose();
-            LiddedVesselInterior.roundRoof(ms, vc, height, edge, joined, light, overlay);
+            LiddedVesselInterior.boreRoof(ms, vc, height, edge, joined, light, overlay);
             renderContents(be, width, height, ms, buffer, light, overlay);
             return;
         }

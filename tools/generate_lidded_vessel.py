@@ -382,6 +382,7 @@ def stirred_tank():
         cell = model.split('/')[-1]
         write(A / f'models/block/stirred_tank/{cell}.json', {'parent': model, 'textures': {'side': STIRRED, 'particle': STIRRED}})
         part['apply']['model'] = f'{NS}:block/stirred_tank/{cell}'
+    octagon_corners(state)
     write(A / 'blockstates/stirred_tank.json', state)
     write(A / 'models/item/stirred_tank.json', {'parent': f'{NS}:item/lidded_vessel', 'textures': {'side': STIRRED, 'particle': STIRRED}})
     write(D / 'loot_table/blocks/stirred_tank.json', {'type': 'minecraft:block', 'pools': [{'rolls': 1,
@@ -397,30 +398,103 @@ def stirred_tank():
         tag.write_bytes((json.dumps(values, ensure_ascii=False, indent=2).replace('\n', newline) + newline).encode('utf-8'))
 
 
-def stirred_cap():
-    """The 3x3 stirred tank's roof: the stainless cap sheet with its hatch panel and braces swapped for plain plate around the 40 px bore.
+# The formed 3x3 stirred tank is a regular octagon: shell apothem 24 px, 2 px walls, flat faces on the middle cells (each running 1.94 px
+# into the corner cells) and a diagonal across each corner cell. Corner models are drawn for the north-west cell and turned for the others.
+OCT_TAN = math.tan(math.pi / 8)
+OCT_EDGE = 24 - 24 * OCT_TAN          # where a flat face meets the diagonal, from the corner cell's outer edges
+CORNERS = (('north', 'west', 0), ('north', 'east', 90), ('south', 'east', 180), ('south', 'west', 270))
 
-    Only the 48 px joined cap (sheet x 16..64, y 0..48) changes; the riveted outer frame stays, a rolled rim rings the bore
-    and a rivet sits in each corner left between the rim and the frame."""
+
+def r4(v): return round(v, 4)
+
+
+def corner_cell(bottom):
+    """The north-west corner of the octagon: the diagonal wall, the two short ends of the flat faces and, in the bottom layer, the floor."""
+    edge = r4(OCT_EDGE)
+    # The wall's middle line lies 1 px in from the outer diagonal x + z = OCT_EDGE; it runs the diagonal's full length.
+    c = r4((OCT_EDGE + math.sqrt(2)) / 2)
+    half = r4(24 * OCT_TAN)
+    def wall_faces(extra):
+        faces = {'north': {'texture': '#side', 'uv': [0, 0, 16, 16]}, 'south': {'texture': '#inner'}, 'up': {'texture': '#rim'}}
+        faces.update(extra)
+        return faces
+    down = {'down': {'texture': '#bottom'}} if bottom else {}
+    elements = [{'from': [r4(c - half), 0, r4(c - 1)], 'to': [r4(c + half), 16, r4(c + 1)], 'rotation': {'angle': 45, 'axis': 'y', 'origin': [c, 8, c]},
+                 'faces': wall_faces(down)}]
+    # The flat faces' last 1.94 px: the panel's frame edge, so each face reads as its own framed plate.
+    elements.append({'from': [edge, 0, 0], 'to': [16, 16, 2], 'faces': {'north': {'texture': '#side', 'uv': [0, 0, r4(16 - edge), 16], 'cullface': 'north'},
+        'south': {'texture': '#inner'}, 'up': {'texture': '#rim'}, **down}})
+    elements.append({'from': [0, 0, edge], 'to': [2, 16, 16], 'faces': {'west': {'texture': '#side', 'uv': [edge, 0, 16, 16], 'cullface': 'west'},
+        'east': {'texture': '#inner'}, 'up': {'texture': '#rim'}, **down}})
+    if bottom:
+        # The floor inside the diagonal as a fine staircase whose steps all stay behind the wall.
+        line, step = OCT_EDGE + 1.4, 1.25
+        x = 0.0
+        while x < 16:
+            z = max(0.0, line - x)
+            elements.append({'from': [r4(x), 0, r4(z)], 'to': [16, 2, 16], 'faces': {'up': {'texture': '#floor'}, 'down': {'texture': '#bottom', 'cullface': 'down'}}})
+            x += step
+    return {'parent': 'minecraft:block/block', 'textures': {**TEXTURES, 'side': STIRRED, 'particle': STIRRED}, 'elements': elements}
+
+
+def diagonal_ladder():
+    """The ladder of ladder() on the north-west diagonal, 1 px off its middle."""
+    o = r4(OCT_EDGE / 2)
+    boxes = [([-4, 0, -1, -2, 16, 0], 'rail'), ([2, 0, -1, 4, 16, 0], 'rail')] + [([-2, y, -1, 2, y + 1, 0], 'rung') for y in (2, 6, 10, 14)]
+    elements = []
+    for b, t in boxes:
+        box = [r4(o + b[0]), b[1], r4(o + b[2]), r4(o + b[3]), b[4], r4(o + b[5])]
+        elements.append({'from': box[:3], 'to': box[3:], 'rotation': {'angle': 45, 'axis': 'y', 'origin': [o, 8, o]},
+                         'faces': {face: surface([b[0] + 8, b[1], b[2] + 1, b[3] + 8, b[4], b[5] + 1], face, t)['faces'][face] for face in ('north', 'south', 'west', 'east', 'up', 'down')}})
+    return {'parent': 'minecraft:block/block', 'textures': {'rail': S + 'frame', 'rung': S + 'trim', 'particle': S + 'frame'}, 'elements': elements}
+
+
+def octagon_corners(state):
+    """In a formed 3x3 tank (drive) the corner cells and the ladder take the octagon's diagonal instead of the square corner."""
+    for bottom in (True, False):
+        write(A / f'models/block/stirred_tank/corner{"" if bottom else "_upper"}.json', corner_cell(bottom))
+    write(A / 'models/block/stirred_tank/ladder_diagonal.json', diagonal_ladder())
+    corner_masks = {(a, b) for a, b, _ in CORNERS}
+    parts = []
+    for part in state['multipart']:
+        when = part['when']
+        outer = {face for face in SIDES if when.get(face) == 'true'}
+        is_corner = '/cell_' in part['apply']['model'] and any(outer == {a, b} for a, b in corner_masks)
+        if is_corner or when.get('ladder') == 'true': when['drive'] = 'false'
+        parts.append(part)
+    for bottom in (True, False):
+        for a, b, turn in CORNERS:
+            when = {'drive': 'true', 'bottom': str(bottom).lower(), **{face: str(face in (a, b)).lower() for face in SIDES}}
+            parts.append({'when': when, 'apply': {'model': f'{NS}:block/stirred_tank/corner{"" if bottom else "_upper"}', 'y': turn}})
+    # The ladder stands on the corner cell along the hinge (see LiddedVesselBlockEntity.ladder): north -> NW, east -> NE, south -> SE, west -> SW.
+    for hinge, turn in (('north', 0), ('east', 90), ('south', 180), ('west', 270)):
+        parts.append({'when': {'drive': 'true', 'ladder': 'true', 'facing': hinge}, 'apply': {'model': f'{NS}:block/stirred_tank/ladder_diagonal', 'y': turn}})
+    state['multipart'] = parts
+
+
+def stirred_cap():
+    """The 3x3 stirred tank's roof: the stainless cap sheet's joined 48 px square redrawn as the octagonal ring between the 40 px bore and the shell.
+
+    Only the 48 px joined cap (sheet x 16..64, y 0..48) changes, measured like the octagons (see octagon_corners): the dark bore, a rolled rim
+    round it, plain plate, and a darker edge along the shell; the corners outside the shell are never drawn."""
     rng = random.Random(41)
     sheet = Image.open(ROOT / 'tools/data/lidded_vessel_cap_connected.png').convert('RGBA')
     def grey(level, shift=0):
         g = GREY[level] + shift
         return g, g + 4, g + 4, 255
+    def octagonal(dx, dy):
+        return max(abs(dx), abs(dy), (abs(dx) + abs(dy)) / math.sqrt(2))
     for y in range(48):
         x = 0
         while x < 48:
             run, level = rng.randint(3, 8), rng.choice((4, 4, 4, 5, 3))
             for k in range(min(run, 48 - x)):
-                px, r = x + k, math.hypot(x + k + .5 - 24, y + .5 - 24)
-                if min(px, y, 47 - px, 47 - y) <= 4 and r >= 22: continue  # outer frame
-                colour = (grey(0) if r < 21 else grey(7, -48) if r < 22 else grey(2) if r < 23
-                          else grey(level, rng.choice((0, 0, 2, -2))))
+                px = x + k
+                r = octagonal(px + .5 - 24, y + .5 - 24)
+                colour = (grey(0) if r < 20 else grey(7, -48) if r < 20.8 else grey(2) if r < 21.6
+                          else grey(1) if r >= 23.2 else grey(level, rng.choice((0, 0, 2, -2))))
                 sheet.putpixel((16 + px, y), colour)
             x += run
-    for cx, cy in (7, 7), (40, 7), (7, 40), (40, 40):
-        sheet.putpixel((16 + cx, cy), grey(7)); sheet.putpixel((17 + cx, cy), grey(5))
-        sheet.putpixel((16 + cx, cy + 1), grey(2)); sheet.putpixel((17 + cx, cy + 1), grey(0))
     sheet.save(A / 'textures/block/lidded_vessel/stirred_cap.png')
 
 

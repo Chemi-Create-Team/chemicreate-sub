@@ -1,0 +1,111 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "create_refinery_n_reactors:block/tank/stirred_tank",
+    "floor": "create_refinery_n_reactors:block/lidded_vessel/internal/lining",
+    "bottom": "create_refinery_n_reactors:block/tank/ammonia_separator_top",
+    "inner": "create_refinery_n_reactors:block/lidded_vessel/internal/lining",
+    "rim": "create_refinery_n_reactors:block/lidded_vessel/internal/steel",
+    "side": "create_refinery_n_reactors:block/tank/stirred_tank"
+  },
+  "elements": [
+    {
+      "from": [
+        -2.2046,
+        0,
+        6.7365
+      ],
+      "to": [
+        17.6776,
+        16,
+        8.7365
+      ],
+      "rotation": {
+        "angle": 45,
+        "axis": "y",
+        "origin": [
+          7.7365,
+          8,
+          7.7365
+        ]
+      },
+      "faces": {
+        "north": {
+          "texture": "#side",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#inner"
+        },
+        "up": {
+          "texture": "#rim"
+        }
+      }
+    },
+    {
+      "from": [
+        14.0589,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        2
+      ],
+      "faces": {
+        "north": {
+          "texture": "#side",
+          "uv": [
+            0,
+            0,
+            1.9411,
+            16
+          ],
+          "cullface": "north"
+        },
+        "south": {
+          "texture": "#inner"
+        },
+        "up": {
+          "texture": "#rim"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        14.0589
+      ],
+      "to": [
+        2,
+        16,
+        16
+      ],
+      "faces": {
+        "west": {
+          "texture": "#side",
+          "uv": [
+            14.0589,
+            0,
+            16,
+            16
+          ],
+          "cullface": "west"
+        },
+        "east": {
+          "texture": "#inner"
+        },
+        "up": {
+          "texture": "#rim"
+        }
+      }
+    }
+  ]
+}

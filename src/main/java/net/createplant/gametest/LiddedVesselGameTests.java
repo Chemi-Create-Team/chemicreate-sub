@@ -43,7 +43,7 @@ public class LiddedVesselGameTests {
         stirredSquare(h, 3, 4);
         var root = root(h, BASE);
         h.assertTrue(root.getWidth() == 3 && root.getHeight() == LiddedVesselBlockEntity.STIRRED_MAX_HEIGHT && root(h, BASE.above(3)).getHeight() == 1, "A stirred tank stands at most three blocks high");
-        h.assertTrue(root.bored() && root.openTop() && !root.open() && !root.stirred(), "A 3x3 stirred tank has its open round bore before any stirrer is fitted");
+        h.assertTrue(root.bored() && root.openTop() && !root.open() && !root.stirred(), "A 3x3 stirred tank has its open octagonal bore before any stirrer is fitted");
         root.toggleLid();
         h.assertTrue(!root.open(), "The bore has no hatch to toggle");
         int capacity = root.getTankInventory().getCapacity();

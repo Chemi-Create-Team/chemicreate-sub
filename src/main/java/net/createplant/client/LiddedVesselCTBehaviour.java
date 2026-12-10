@@ -16,8 +16,12 @@ import net.minecraft.world.level.block.state.BlockState;
  */
 public class LiddedVesselCTBehaviour extends ConnectedTextureBehaviour.Base {
     private final CTSpriteShiftEntry side, cap;
+    /** The stirred tank's octagon: each of its eight faces is a panel of its own, joined only up and down. */
+    private final boolean facets;
 
-    public LiddedVesselCTBehaviour(CTSpriteShiftEntry side, CTSpriteShiftEntry cap) { this.side = side;this.cap = cap; }
+    public LiddedVesselCTBehaviour(CTSpriteShiftEntry side, CTSpriteShiftEntry cap) { this(side, cap, false); }
+
+    public LiddedVesselCTBehaviour(CTSpriteShiftEntry side, CTSpriteShiftEntry cap, boolean facets) { this.side = side;this.cap = cap;this.facets = facets; }
 
     @Override public CTSpriteShiftEntry getShift(BlockState state, Direction direction, TextureAtlasSprite sprite) {
         if (direction.getAxis() == Direction.Axis.Y)
@@ -27,6 +31,7 @@ public class LiddedVesselCTBehaviour extends ConnectedTextureBehaviour.Base {
     }
 
     @Override public boolean connectsTo(BlockState state, BlockState other, BlockAndTintGetter reader, BlockPos pos, BlockPos otherPos, Direction face) {
+        if (facets && state.getValue(LiddedVesselBlock.DRIVE) && face.getAxis() != Direction.Axis.Y && pos.getY() == otherPos.getY()) return false;
         return state.getBlock() == other.getBlock() && ConnectivityHandler.isConnected(reader, pos, otherPos);
     }
 }

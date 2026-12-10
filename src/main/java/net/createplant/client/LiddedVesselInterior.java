@@ -14,10 +14,9 @@ import net.neoforged.neoforge.fluids.FluidStack;
 /** Shared cross-sections for the stainless lining, sight tunnels and fluid inside a three-wide tank. */
 final class LiddedVesselInterior {
     static final float FLOOR = LiddedVesselBlock.DISH_FLOOR_HEIGHT, SHOULDER = LiddedVesselBlock.DISH_RIM_HEIGHT, CENTRE = 24;
-    static final float ROOF_INSERT_HALF = LiddedVesselBlock.BORE_RADIUS + 1;
     static final Direction[] WINDOW_FACES = {Direction.EAST, Direction.SOUTH, Direction.WEST, Direction.NORTH};
     private static final int SIDES = 32, PER_QUADRANT = SIDES / 4;
-    private static final float WINDOW_HALF = 4, SHELL_RADIUS = 22, FLUID_INSET = .06f;
+    private static final float WINDOW_HALF = 4, SHELL_RADIUS = 22, SHELL_APOTHEM = 24, FLUID_INSET = .06f;
     private static final Ring[] DISH = new Ring[(int) (SHOULDER - FLOOR) + 1];
     private static final float[] ARC = arc();
 
@@ -28,25 +27,22 @@ final class LiddedVesselInterior {
             float slope = i == 0 ? 5 : (LiddedVesselBlock.boreRadius(y + 1) - LiddedVesselBlock.boreRadius(y - 1)) / 2;
             if (i == DISH.length - 1) slope = 0;
             var points = new Point[SIDES];
-            double edge = Math.asin(WINDOW_HALF / radius);
-            for (int segment = 0; segment < SIDES; segment++) {
-                int cardinal = ((segment + 4) / PER_QUADRANT) % 4;
-                int offset = (segment + 4) % PER_QUADRANT - 4;
-                float angle = (float) (cardinal * Math.PI / 2 + windowAngle(edge, offset));
-                float x = (float) Math.cos(angle), z = (float) Math.sin(angle);
-                points[segment] = new Point(radius * x, radius * z, x, z);
-            }
+            for (int segment = 0; segment < SIDES; segment++) points[segment] = onBore(radius, segment);
             DISH[i] = new Ring(FLOOR + i, points, slope);
         }
     }
 
     private LiddedVesselInterior() { }
 
-    // Each notch ends exactly at +/-4 px across its own wall, including on the curved dish.
-    private static double windowAngle(double edge, int offset) {
-        int distance = Math.abs(offset);
-        double angle = distance <= 2 ? edge * distance / 2 : edge + (Math.PI / 4 - edge) * (distance - 2) / 2;
-        return Math.copySign(angle, offset);
+    // The bore is a regular octagon with its flat faces towards the tank's sides, measured by its apothem. Each quadrant has eight points:
+    // the face's middle, the window notch's half and edge (+/-4 px on the upright wall), the corner at 22.5 degrees, and the next diagonal's middle.
+    private static Point onBore(float radius, int segment) {
+        int cardinal = ((segment + 4) / PER_QUADRANT) % 4, offset = (segment + 4) % PER_QUADRANT - 4, distance = Math.abs(offset);
+        // On the small dish rings the face is narrower than the notch, so the notch points stay on the face.
+        double edge = Math.min(Math.atan(WINDOW_HALF / radius), Math.PI / 12);
+        double angle = cardinal * Math.PI / 2 + Math.copySign(distance == 0 ? 0 : distance == 1 ? edge / 2 : distance == 2 ? edge : distance == 3 ? Math.PI / 8 : Math.PI / 4, offset);
+        double face = Math.round(angle / (Math.PI / 4)) * (Math.PI / 4), reach = radius / Math.cos(angle - face);
+        return new Point((float) (reach * Math.cos(angle)), (float) (reach * Math.sin(angle)), (float) Math.cos(face), (float) Math.sin(face));
     }
 
     private static Ring ring(float y) {
@@ -105,13 +101,13 @@ final class LiddedVesselInterior {
         }
     }
 
-    /** The roof round the bore; its top continues the stainless tank's 3x3 cap sheet, so the roof reads as that top with a round hole cut in it. */
-    static void roundRoof(PoseStack ms, VertexConsumer vc, int height, TextureAtlasSprite steel, TextureAtlasSprite cap, int light, int overlay) {
+    /** The roof from the bore out to the octagonal shell; its top continues the 3x3 cap sheet, so the roof reads as that top with the bore cut in it. */
+    static void boreRoof(PoseStack ms, VertexConsumer vc, int height, TextureAtlasSprite steel, TextureAtlasSprite cap, int light, int overlay) {
         Ring rim = DISH[DISH.length - 1];
         float top = height * 16;
         var pose = ms.last();
         for (int i = 0; i < SIDES; i++) {
-            Point a = rim.at(i), b = rim.at(i + 1), A = a.toSquare(ROOF_INSERT_HALF), B = b.toSquare(ROOF_INSERT_HALF);
+            Point a = rim.at(i), b = rim.at(i + 1), A = a.scaled(SHELL_APOTHEM / LiddedVesselBlock.BORE_RADIUS), B = b.scaled(SHELL_APOTHEM / LiddedVesselBlock.BORE_RADIUS);
             for (Point p : new Point[] {a, b, B, A}) capVertex(vc, pose, cap, p, top, light, overlay);
             horizontal(vc, pose, steel, b, a, A, B, top - 2, -1, light, overlay);
             strip(vc, pose, steel, a, b, a, b, top - 2, top, 0, (ARC[i + 1] - ARC[i]) / 16, 0, .125f, 0, 0, -1, -1, 0, -1, light, overlay);
@@ -186,9 +182,10 @@ final class LiddedVesselInterior {
     // Texture seams are measured on the upright wall and carried down the bowl.
     private static float[] arc() {
         var distances = new float[SIDES + 1];
-        double edge = Math.asin(WINDOW_HALF / LiddedVesselBlock.BORE_RADIUS);
-        for (int i = 0; i <= SIDES; i++)
-            distances[i] = (float) (((i + 4) / PER_QUADRANT * Math.PI / 2 + windowAngle(edge, (i + 4) % PER_QUADRANT - 4)) * LiddedVesselBlock.BORE_RADIUS);
+        for (int i = 1; i <= SIDES; i++) {
+            Point a = onBore(LiddedVesselBlock.BORE_RADIUS, i - 1), b = onBore(LiddedVesselBlock.BORE_RADIUS, i);
+            distances[i] = distances[i - 1] + (float) Math.hypot(b.x() - a.x(), b.z() - a.z());
+        }
         return distances;
     }
 
@@ -271,6 +268,7 @@ final class LiddedVesselInterior {
         Point lerp(Point other, float t) { return new Point(mix(x, other.x, t), mix(z, other.z, t), mix(nx, other.nx, t), mix(nz, other.nz, t)); }
         Point toShell(Direction face) { return face.getAxis() == Direction.Axis.X ? new Point(SHELL_RADIUS * face.getStepX(), z, 0, 0) : new Point(x, SHELL_RADIUS * face.getStepZ(), 0, 0); }
         Point toSquare(float radius) { float scale = radius / Math.max(Math.abs(x), Math.abs(z)); return new Point(x * scale, z * scale, 0, 0); }
+        Point scaled(float factor) { return new Point(x * factor, z * factor, 0, 0); }
         Point inset(float amount) { return new Point(x - nx * amount, z - nz * amount, nx, nz); }
     }
 }

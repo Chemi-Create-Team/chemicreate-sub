@@ -42,7 +42,8 @@
         "north": "true",
         "east": "true",
         "south": "false",
-        "west": "false"
+        "west": "false",
+        "drive": "false"
       },
       "apply": {
         "model": "create_refinery_n_reactors:block/stirred_tank/cell_ne"
@@ -78,7 +79,8 @@
         "north": "false",
         "east": "true",
         "south": "true",
-        "west": "false"
+        "west": "false",
+        "drive": "false"
       },
       "apply": {
         "model": "create_refinery_n_reactors:block/stirred_tank/cell_es"
@@ -114,7 +116,8 @@
         "north": "true",
         "east": "false",
         "south": "false",
-        "west": "true"
+        "west": "true",
+        "drive": "false"
       },
       "apply": {
         "model": "create_refinery_n_reactors:block/stirred_tank/cell_nw"
@@ -150,7 +153,8 @@
         "north": "false",
         "east": "false",
         "south": "true",
-        "west": "true"
+        "west": "true",
+        "drive": "false"
       },
       "apply": {
         "model": "create_refinery_n_reactors:block/stirred_tank/cell_sw"
@@ -234,7 +238,8 @@
         "north": "true",
         "east": "true",
         "south": "false",
-        "west": "false"
+        "west": "false",
+        "drive": "false"
       },
       "apply": {
         "model": "create_refinery_n_reactors:block/stirred_tank/cell_ne_upper"
@@ -270,7 +275,8 @@
         "north": "false",
         "east": "true",
         "south": "true",
-        "west": "false"
+        "west": "false",
+        "drive": "false"
       },
       "apply": {
         "model": "create_refinery_n_reactors:block/stirred_tank/cell_es_upper"
@@ -306,7 +312,8 @@
         "north": "true",
         "east": "false",
         "south": "false",
-        "west": "true"
+        "west": "true",
+        "drive": "false"
       },
       "apply": {
         "model": "create_refinery_n_reactors:block/stirred_tank/cell_nw_upper"
@@ -342,7 +349,8 @@
         "north": "false",
         "east": "false",
         "south": "true",
-        "west": "true"
+        "west": "true",
+        "drive": "false"
       },
       "apply": {
         "model": "create_refinery_n_reactors:block/stirred_tank/cell_sw_upper"
@@ -387,7 +395,8 @@
     {
       "when": {
         "ladder": "true",
-        "facing": "east"
+        "facing": "east",
+        "drive": "false"
       },
       "apply": {
         "model": "create_refinery_n_reactors:block/lidded_vessel/ladder",
@@ -397,7 +406,8 @@
     {
       "when": {
         "ladder": "true",
-        "facing": "south"
+        "facing": "south",
+        "drive": "false"
       },
       "apply": {
         "model": "create_refinery_n_reactors:block/lidded_vessel/ladder",
@@ -407,7 +417,8 @@
     {
       "when": {
         "ladder": "true",
-        "facing": "west"
+        "facing": "west",
+        "drive": "false"
       },
       "apply": {
         "model": "create_refinery_n_reactors:block/lidded_vessel/ladder",
@@ -417,10 +428,167 @@
     {
       "when": {
         "ladder": "true",
-        "facing": "north"
+        "facing": "north",
+        "drive": "false"
       },
       "apply": {
         "model": "create_refinery_n_reactors:block/lidded_vessel/ladder",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "drive": "true",
+        "bottom": "true",
+        "north": "true",
+        "east": "false",
+        "south": "false",
+        "west": "true"
+      },
+      "apply": {
+        "model": "create_refinery_n_reactors:block/stirred_tank/corner",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "drive": "true",
+        "bottom": "true",
+        "north": "true",
+        "east": "true",
+        "south": "false",
+        "west": "false"
+      },
+      "apply": {
+        "model": "create_refinery_n_reactors:block/stirred_tank/corner",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "drive": "true",
+        "bottom": "true",
+        "north": "false",
+        "east": "true",
+        "south": "true",
+        "west": "false"
+      },
+      "apply": {
+        "model": "create_refinery_n_reactors:block/stirred_tank/corner",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "drive": "true",
+        "bottom": "true",
+        "north": "false",
+        "east": "false",
+        "south": "true",
+        "west": "true"
+      },
+      "apply": {
+        "model": "create_refinery_n_reactors:block/stirred_tank/corner",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "drive": "true",
+        "bottom": "false",
+        "north": "true",
+        "east": "false",
+        "south": "false",
+        "west": "true"
+      },
+      "apply": {
+        "model": "create_refinery_n_reactors:block/stirred_tank/corner_upper",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "drive": "true",
+        "bottom": "false",
+        "north": "true",
+        "east": "true",
+        "south": "false",
+        "west": "false"
+      },
+      "apply": {
+        "model": "create_refinery_n_reactors:block/stirred_tank/corner_upper",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "drive": "true",
+        "bottom": "false",
+        "north": "false",
+        "east": "true",
+        "south": "true",
+        "west": "false"
+      },
+      "apply": {
+        "model": "create_refinery_n_reactors:block/stirred_tank/corner_upper",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "drive": "true",
+        "bottom": "false",
+        "north": "false",
+        "east": "false",
+        "south": "true",
+        "west": "true"
+      },
+      "apply": {
+        "model": "create_refinery_n_reactors:block/stirred_tank/corner_upper",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "drive": "true",
+        "ladder": "true",
+        "facing": "north"
+      },
+      "apply": {
+        "model": "create_refinery_n_reactors:block/stirred_tank/ladder_diagonal",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "drive": "true",
+        "ladder": "true",
+        "facing": "east"
+      },
+      "apply": {
+        "model": "create_refinery_n_reactors:block/stirred_tank/ladder_diagonal",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "drive": "true",
+        "ladder": "true",
+        "facing": "south"
+      },
+      "apply": {
+        "model": "create_refinery_n_reactors:block/stirred_tank/ladder_diagonal",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "drive": "true",
+        "ladder": "true",
+        "facing": "west"
+      },
+      "apply": {
+        "model": "create_refinery_n_reactors:block/stirred_tank/ladder_diagonal",
         "y": 270
       }
     }

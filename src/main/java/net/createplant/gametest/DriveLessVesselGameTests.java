@@ -288,7 +288,7 @@ public class DriveLessVesselGameTests {
     }
 
     @GameTest(template = "test_reactor", timeoutTicks = 40)
-    public static void everyModuleKeepsSquareCornersWithoutHorizontalShafts(GameTestHelper h) {
+    public static void everyModuleHasOctagonalCornersWithoutHorizontalShafts(GameTestHelper h) {
         var block = CETransport.STIRRED_TANK.get();
         int index = 0;
         for (var module : new ReactorModule[] {ReactorModule.STIRRED}) {
@@ -298,9 +298,11 @@ public class DriveLessVesselGameTests {
             int[] corners=new int[]{0,2};
             for (int x : corners) for (int z : corners) {
                 BlockPos pos = base.offset(x, 0, z);var state = h.getBlockState(pos);var absolute = h.absolutePos(pos);
-                double outsideX = x == 0 ? .0625 : .9375, outsideZ = z == 0 ? .0625 : .9375;
-                h.assertTrue(state.getCollisionShape(h.getLevel(), absolute).toAabbs().stream()
-                    .anyMatch(box -> box.contains(outsideX, .95, outsideZ)), "The cylindrical interior keeps the outer square corner");
+                // The octagon cuts the square's corner away; its diagonal wall runs across the cell (about 7.7 px in from both outer edges).
+                double outsideX = x == 0 ? .0625 : .9375, outsideZ = z == 0 ? .0625 : .9375, wallX = x == 0 ? .48 : .52, wallZ = z == 0 ? .48 : .52;
+                var boxes = state.getCollisionShape(h.getLevel(), absolute).toAabbs();
+                h.assertTrue(boxes.stream().noneMatch(box -> box.contains(outsideX, .95, outsideZ)), "The octagonal shell leaves the outer square corner open");
+                h.assertTrue(boxes.stream().anyMatch(box -> box.contains(wallX, .95, wallZ)), "The octagon's diagonal wall crosses the corner cell");
                 for (Direction face : new Direction[] {x == 0 ? Direction.WEST : Direction.EAST, z == 0 ? Direction.NORTH : Direction.SOUTH}) {
                     h.assertTrue(!block.hasShaftTowards(h.getLevel(), absolute, state.setValue(LiddedVesselBlock.AXIS, face.getAxis()), face),
                         "No outer wall exposes a horizontal shaft, including saved horizontal-axis states");

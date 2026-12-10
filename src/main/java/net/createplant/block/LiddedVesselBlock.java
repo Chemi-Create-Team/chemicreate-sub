@@ -73,6 +73,18 @@ public class LiddedVesselBlock extends com.simibubi.create.content.kinetics.base
     public static final int DISH_FLOOR_HEIGHT = 2, DISH_RIM_HEIGHT = 10, BORE_RADIUS = 20;
     private static final float[] DISH_RADII = {7.1f, 11.2f, 14.1f, 15.6f, 17.1f, 18.2f, 19.1f, 19.8f, BORE_RADIUS};
 
+    /** The stirred tank's shell: a regular octagon round the 3x3 with its flat faces on the tank's sides, measured by its apothem in pixels. */
+    public static final int SHELL_APOTHEM = 24;
+
+    /** Distance from the tank's axis measured like the octagonal bore and shell: a point is inside one of apothem r when this is below r. */
+    public static double octagonal(double x, double z) {
+        double ax = Math.abs(x), az = Math.abs(z);
+        return Math.max(Math.max(ax, az), (ax + az) / Math.sqrt(2));
+    }
+
+    /** Half the width of an octagon of the given apothem at a distance across from its axis. */
+    private static double octagonHalf(double apothem, double across) { return Math.max(0, Math.min(apothem, apothem * Math.sqrt(2) - Math.abs(across))); }
+
     public static float boreRadius(int y) {
         return DISH_RADII[Math.clamp(y - DISH_FLOOR_HEIGHT, 0, DISH_RADII.length - 1)];
     }
@@ -123,22 +135,29 @@ public class LiddedVesselBlock extends com.simibubi.create.content.kinetics.base
     }
 
     private static VoxelShape stirredShape(int cellX, int cellZ, boolean bottom) {
-        VoxelShape shape = bottom ? Block.box(0, 0, 0, 16, DISH_FLOOR_HEIGHT, 16) : Shapes.empty();
+        VoxelShape shape = Shapes.empty();
         if (bottom) {
+            shape = addBoreWall(shape, cellX, cellZ, 0, DISH_FLOOR_HEIGHT, 0);
             for (int y = DISH_FLOOR_HEIGHT; y < DISH_RIM_HEIGHT; y++)
                 shape = addBoreWall(shape, cellX, cellZ, y, y + 1, boreRadius(y));
         }
         return addBoreWall(shape, cellX, cellZ, bottom ? DISH_RIM_HEIGHT : 0, 16, BORE_RADIUS).optimize();
     }
 
+    /** The wall between an octagonal bore of the given apothem (0 for a solid floor) and the octagonal shell, one pixel row at a time. */
     private static VoxelShape addBoreWall(VoxelShape shape, int cellX, int cellZ, int y, int top, float radius) {
         for (int z = 0; z < 16; z++) {
             double dz = cellZ * 16 + z + .5 - 24;
-            double half = Math.sqrt(Math.max(0, radius * radius - dz * dz));
+            double half = radius <= 0 || Math.abs(dz) >= radius ? 0 : octagonHalf(radius, dz), outer = octagonHalf(SHELL_APOTHEM, dz);
+            int shellLeft = Math.clamp((int) Math.round(24 - outer) - cellX * 16, 0, 16), shellRight = Math.clamp((int) Math.round(24 + outer) - cellX * 16, 0, 16);
+            if (half == 0) {
+                if (shellLeft < shellRight) shape = Shapes.or(shape, Block.box(shellLeft, y, z, shellRight, top, z + 1));
+                continue;
+            }
             int left = Math.clamp((int) Math.round(24 - half) - cellX * 16, 0, 16);
             int right = Math.clamp((int) Math.round(24 + half) - cellX * 16, 0, 16);
-            if (left > 0) shape = Shapes.or(shape, Block.box(0, y, z, left, top, z + 1));
-            if (right < 16) shape = Shapes.or(shape, Block.box(right, y, z, 16, top, z + 1));
+            if (shellLeft < left) shape = Shapes.or(shape, Block.box(shellLeft, y, z, left, top, z + 1));
+            if (right < shellRight) shape = Shapes.or(shape, Block.box(right, y, z, shellRight, top, z + 1));
         }
         return shape;
     }
@@ -183,18 +202,17 @@ public class LiddedVesselBlock extends com.simibubi.create.content.kinetics.base
             var origin = owner.getBlockPos();
             double x = (living.getX() - origin.getX() - 1.5) * 16, z = (living.getZ() - origin.getZ() - 1.5) * 16;
             int y = (int) Math.floor((living.getY() - origin.getY()) * 16);
-            float radius = boreRadius(y);
-            if (x * x + z * z >= radius * radius || y > DISH_FLOOR_HEIGHT + owner.getFillState() * owner.displayedFillScale() * (owner.getHeight() * 16 - 4)) return;
+            if (octagonal(x, z) >= boreRadius(y) || y > DISH_FLOOR_HEIGHT + owner.getFillState() * owner.displayedFillScale() * (owner.getHeight() * 16 - 4)) return;
         } else if (!state.getValue(OPEN) || state.getValue(HATCH) == Hatch.NONE) return;
         net.createplant.safety.CorrosiveContact.soak(living, owner.getTankInventory().getFluid());
     }
 
-    /** Like a basin, items thrown into the round bore land in the tank's item slots. */
+    /** Like a basin, items thrown into the bore land in the tank's item slots. */
     private static void catchItem(LiddedVesselBlockEntity owner, net.minecraft.world.entity.item.ItemEntity item) {
         if (!owner.bored() || !item.isAlive()) return;
         var origin = owner.getBlockPos();
         double x = (item.getX() - origin.getX() - 1.5) * 16, z = (item.getZ() - origin.getZ() - 1.5) * 16;
-        if (x * x + z * z >= BORE_RADIUS * BORE_RADIUS || item.getY() >= origin.getY() + owner.getHeight()) return;
+        if (octagonal(x, z) >= BORE_RADIUS || item.getY() >= origin.getY() + owner.getHeight()) return;
         var inventory = owner.itemPort();
         if (inventory == null) return;
         var rest = net.neoforged.neoforge.items.ItemHandlerHelper.insertItemStacked(inventory, item.getItem().copy(), false);
