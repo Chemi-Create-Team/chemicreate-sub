@@ -96,143 +96,31 @@ BRASS = (68, 51, 32), (102, 76, 39), (145, 110, 54), (186, 148, 76), (214, 182, 
 PELLET = (60, 40, 32), (87, 54, 38), (117, 76, 49), (144, 102, 67)
 
 
-def impeller_parts(y, shaft_start, shaft_end):
-    """A 10 px disk and four radial plates standing across its rim."""
-    parts = [
-        ([7, shaft_start, 7, 9, shaft_end, 9], 'shaft', 'shaft'),
-        ([6, y - 2, 6, 10, y + 2, 10], 'brass', 'brass'),
-    ]
-    for z in range(3, 13):
-        limit = max(abs(z - 8), abs(z + 1 - 8))
-        half_width = 1 if limit == 5 else math.isqrt(25 - limit ** 2)
-        parts.insert(0, ([8 - half_width, y, z, 8 + half_width, y + 1, z + 1], 'steel', 'steel'))
-    for x, z, X, Z in ((11, 7, 15, 8), (8, 11, 9, 15), (1, 8, 5, 9), (7, 1, 8, 5)):
-        parts.append(([x, y - 2, z, X, y + 2, Z], 'steel', 'steel'))
-    return parts
-
-
-def internal_textures():
-    """Machined steel, cast fittings and catalyst grains, all at 16 px per block."""
-    out = A / 'textures/block/lidded_vessel/internal'
-    out.mkdir(parents=True, exist_ok=True)
-    rng = random.Random(41)
-    for name in ('steel', 'basket', 'basket_rim', 'pellets', 'shaft', 'brass', 'tray', 'tray_edge'):
-        im = Image.new('RGBA', (16, 16))
-        palette = PELLET if name == 'pellets' else BRASS if name == 'brass' else STEEL
-        patches = [[rng.choice((1, 2, 2, 2, 3)) for _ in range(8)] for _ in range(8)]
-        for y in range(16):
-            for x in range(16):
-                shade = patches[y // 2][x // 2]
-                if name == 'pellets':
-                    shade = min(3, shade)
-                elif name == 'shaft':
-                    shade = (1, 2, 3, 5, 4, 3, 2, 1)[x // 2]
-                    if y in (0, 15): shade = 1
-                elif name in ('basket', 'basket_rim', 'tray_edge'):
-                    if x == 0 or y == 0: shade = 4
-                    elif x == 15 or y == 15: shade = 0
-                elif name == 'tray':
-                    if x % 6 in (2, 3) and y % 6 in (2, 3): shade = 1
-                    elif x % 6 == 4 and y % 6 in (2, 3): shade = 4
-                elif name == 'brass':
-                    if x == 0 or y == 0: shade = 4
-                    elif x == 15 or y == 15: shade = 0
-                im.putpixel((x, y), palette[shade] + (255,))
-        im.save(out / f'{name}.png')
-
-
-def shell_connected():
-    """Create's RECTANGLE sheet from the silver plate: where a block of the same vessel is beside it, the plate's dark edge columns and its top or bottom band
-    give way to the grooved panel, so the frame and bands run only round the whole face."""
-    shell = Image.open(A / 'textures/block/reactor/silver/shell.png').convert('RGBA')
-    sheet = Image.new('RGBA', (64, 64))
-    def tile(left, right, up, down):
-        im = Image.new('RGBA', (16, 16))
-        for y in range(16):
-            sy = y
-            if up and y <= 4: sy = 7 + y % 2
-            if down and y >= 11: sy = 7 + y % 2
-            for x in range(16):
-                sx = x
-                if left and x <= 3: sx = 4 + x % 4
-                if right and x >= 12: sx = 8 + x % 4
-                im.putpixel((x, y), shell.getpixel((sx, sy)))
-        return im
-    # Columns: one block wide, then the left, middle and right of a wider face; rows: the top, middle and bottom of a taller face, then one block high.
-    for tx, (left, right) in enumerate(((False, False), (False, True), (True, True), (True, False))):
-        for ty, (up, down) in enumerate(((False, True), (True, True), (True, False), (False, False))):
-            sheet.paste(tile(left, right, up, down), (tx * 16, ty * 16))
-    target = A / 'textures/block/lidded_vessel/shell_connected.png'
-    if target.exists():
-        with Image.open(target) as previous:
-            if previous.size == sheet.size and previous.convert('RGBA').tobytes() == sheet.tobytes():
-                return
-    target.parent.mkdir(parents=True, exist_ok=True)
-    sheet.save(target)
-
-
-def top_textures():
-    """The two-wide joined plate; three-wide caps use the shared tank connected sprites."""
-    out = A / 'textures/block/lidded_vessel'
-    out.mkdir(parents=True, exist_ok=True)
-    field = ((112, 115, 114, 255), (122, 125, 123, 255), (132, 135, 133, 255), (143, 146, 143, 255))
-    dark, edge, light, shade = (52, 57, 55, 255), (86, 93, 89, 255), (190, 197, 190, 255), (99, 107, 101, 255)
-    patches = ('11212120', '12322111', '22101212', '11213221', '21122113', '12321221', '22111212', '11232121')
-    for width in (2,):
-        size = width * 16
-        h0, h1 = size // 2 - 8, size // 2 + 8
-        image = Image.new('RGBA', (size, size))
-        for y in range(size):
-            for x in range(size):
-                colour = field[int(patches[(y // 2) % 8][(x // 2) % 8])]
-                if x in (2, size - 3) or y in (2, size - 3): colour = dark
-                elif x == 3 or y == 3: colour = light
-                elif x == size - 4 or y == size - 4: colour = shade
-                if h0 - 2 <= x <= h1 + 1 and h0 - 2 <= y <= h1 + 1:
-                    if x in (h0 - 2, h1 + 1) or y in (h0 - 2, h1 + 1): colour = dark
-                    elif x == h0 - 1 or y == h0 - 1: colour = light
-                    elif x == h1 or y == h1: colour = edge
-                image.putpixel((x, y), colour)
-        image.save(out / f'top_{width}.png')
-
-
-def window_texture():
-    out = A / 'textures/block/lidded_vessel/window_frost.png'
-    out.parent.mkdir(parents=True, exist_ok=True)
-    frost = Image.new('RGBA', (16, 16))
-    for y in range(16):
-        for x in range(16):
-            edge = min(x, y, 15 - x, 15 - y)
-            if edge < 2: frost.putpixel((x, y), (183, 211, 215, 160 if edge == 0 else 95))
-            elif (x + y) % 9 == 0 or (x - y) % 11 == 0: frost.putpixel((x, y), (214, 231, 228, 90))
-    frost.save(out.with_name('window_frost.png'))
-    sludge = Image.new('RGBA', (16, 16), (65, 59, 44, 255))
-    palette = ((54, 51, 41, 255), (76, 66, 47, 255), (87, 76, 52, 255), (61, 60, 47, 255))
-    rng = random.Random(2906)
-    for y in range(0, 16, 2):
-        for x in range(0, 16, 2):
-            colour = rng.choice(palette)
-            for dy in range(2):
-                for dx in range(2): sludge.putpixel((x + dx, y + dy), colour)
-    sludge.save(out.with_name('sludge.png'))
-    atlas_path = ROOT / 'src/main/resources/assets/minecraft/atlases/blocks.json'
-    atlas = json.loads(atlas_path.read_text())
-    for name in ('window_frost', 'sludge'):
-        source = {'type': 'single', 'resource': f'{NS}:block/lidded_vessel/{name}'}
-        if source not in atlas['sources']: atlas['sources'].append(source)
-    write(atlas_path, atlas)
-
-
-def surface(bounds, face, material):
-    x, y, z, X, Y, Z = bounds
-    uv = {'north': [16 - X, 16 - Y, 16 - x, 16 - y], 'south': [x, 16 - Y, X, 16 - y], 'west': [z, 16 - Y, Z, 16 - y], 'east': [16 - Z, 16 - Y, 16 - z, 16 - y],
-          'up': [x, z, X, Z], 'down': [x, 16 - Z, X, 16 - z]}[face]
-    shift = -16 * (min(uv[0], uv[2]) // 16)
-    uv = [v + shift if i % 2 == 0 else v for i, v in enumerate(uv)]
-    if face in ('up', 'down'):
-        shift = -16 * (min(uv[1], uv[3]) // 16)
-        uv = [v + shift if i % 2 == 1 else v for i, v in enumerate(uv)]
-    return {'from': [x, y, z], 'to': [X, Y, Z], 'faces': {face: {'uv': uv, 'texture': '#' + material}}}
+def pitched_impeller(y, shaft=None):
+    """A four-blade pitched-paddle impeller, after the stirred tank photo: a clamp collar on the shaft, a flat arm out of it on each side
+    and a rectangular blade plate bolted to each arm, tilted 45 degrees about the arm so every blade leads the same way as it turns.
+    Blades reach 11 px from the axis (22 px across, about half the 40 px bore), are 4 px wide and 1 px thick; the centre is at y."""
+    tex = {'steel': f'{NS}:block/lidded_vessel/internal/steel', 'shaft': f'{NS}:block/lidded_vessel/internal/shaft',
+           'brass': f'{NS}:block/lidded_vessel/internal/brass', 'particle': f'{NS}:block/lidded_vessel/internal/steel'}
+    def box(a, b, material, rotation=None):
+        size = [b[i] - a[i] for i in range(3)]
+        dims = {'north': (size[0], size[1]), 'south': (size[0], size[1]), 'west': (size[2], size[1]), 'east': (size[2], size[1]),
+                'up': (size[0], size[2]), 'down': (size[0], size[2])}
+        element = {'from': a, 'to': b, 'faces': {face: {'texture': '#' + material, 'uv': [0, 0, min(16, w), min(16, h)]} for face, (w, h) in dims.items()}}
+        if rotation: element['rotation'] = rotation
+        return element
+    lo, hi = y - .5, y + .5
+    elements = [box([7, shaft[0], 7], [9, shaft[1], 9], 'shaft')] if shaft else []
+    # The split clamp collar with a bolt head on each arm's side.
+    elements += [box([6, y - 2, 6], [10, y + 2, 10], 'steel'), box([5.5, y + 1, 5.5], [10.5, y + 2, 10.5], 'steel')]
+    elements += [box([10, lo, 7.5], [12, hi, 8.5], 'steel'), box([4, lo, 7.5], [6, hi, 8.5], 'steel'),
+                 box([7.5, lo, 10], [8.5, hi, 12], 'steel'), box([7.5, lo, 4], [8.5, hi, 6], 'steel')]
+    # Turning a blade on +x by 90 degrees about y gives the others: +z turns about z by +45, -x about x by -45, -z about z by -45.
+    elements += [box([11, lo, 6], [19, hi, 10], 'steel', {'angle': 45, 'axis': 'x', 'origin': [15, y, 8]}),
+                 box([-3, lo, 6], [5, hi, 10], 'steel', {'angle': -45, 'axis': 'x', 'origin': [1, y, 8]}),
+                 box([6, lo, 11], [10, hi, 19], 'steel', {'angle': 45, 'axis': 'z', 'origin': [8, y, 15]}),
+                 box([6, lo, -3], [10, hi, 5], 'steel', {'angle': -45, 'axis': 'z', 'origin': [8, y, 1]})]
+    return {'parent': 'minecraft:block/block', 'textures': tex, 'elements': elements}
 
 
 def internal_model(parts):
@@ -271,9 +159,10 @@ def internal_model(parts):
 
 
 def internals():
-    for name, parts in (('reactor_impeller', impeller_parts(8, 3, 13)),
-                        ('reactor_impeller_wide', impeller_parts(12, 10, 16))):
-        write(A / f'models/block/lidded_vessel/internal/{name}.json', internal_model(parts))
+    # The item, the stirred tank's lower impeller with its shaft up to the next block, and the blades alone for the upper impeller.
+    write(A / 'models/block/lidded_vessel/internal/reactor_impeller.json', pitched_impeller(8, (2, 14)))
+    write(A / 'models/block/lidded_vessel/internal/reactor_impeller_wide.json', pitched_impeller(14, (11, 16)))
+    write(A / 'models/block/lidded_vessel/internal/reactor_impeller_blades.json', pitched_impeller(8))
     display = {
         'gui': {'rotation': [30, 225, 0], 'translation': [0, 0, 0], 'scale': [.8, .8, .8]},
         'ground': {'rotation': [0, 0, 0], 'translation': [0, 3, 0], 'scale': [.65, .65, .65]},

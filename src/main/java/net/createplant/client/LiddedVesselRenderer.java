@@ -33,7 +33,8 @@ import net.neoforged.neoforge.client.model.pipeline.VertexConsumerWrapper;
  */
 public class LiddedVesselRenderer extends SafeBlockEntityRenderer<LiddedVesselBlockEntity> {
     private static final float WALL = 2, MAX_ANGLE = 105;
-    private static final PartialModel IMPELLER = PartialModel.of(CreatePlant.location("block/lidded_vessel/internal/reactor_impeller_wide"));
+    private static final PartialModel IMPELLER = PartialModel.of(CreatePlant.location("block/lidded_vessel/internal/reactor_impeller_wide")),
+        UPPER_IMPELLER = PartialModel.of(CreatePlant.location("block/lidded_vessel/internal/reactor_impeller_blades"));
     private final Map<LiddedVesselBlockEntity, Swirl> swirls = new WeakHashMap<>();
     private static final class Swirl { float time, angle; }
     private static final PartialModel BEARING = PartialModel.of(CreatePlant.location("block/lidded_vessel/shaft_bearing")),
@@ -185,6 +186,11 @@ public class LiddedVesselRenderer extends SafeBlockEntityRenderer<LiddedVesselBl
         CachedBuffers.partial(BEARING, be.getBlockState()).light(light).renderInto(ms, vc);
         ms.translate(0, .25 - height, 0);
         CachedBuffers.partial(IMPELLER, be.getBlockState()).rotateCentered(angle, Direction.UP).light(light).renderInto(ms, vc);
+        // A second set of blades on the same shaft higher up, as in a tall stirred tank, kept clear of the roof.
+        ms.pushPose();
+        ms.translate(0, (Math.min(height * 16 - 8, 29) - 8) / 16f, 0);
+        CachedBuffers.partial(UPPER_IMPELLER, be.getBlockState()).rotateCentered(angle, Direction.UP).light(light).renderInto(ms, vc);
+        ms.popPose();
         ms.translate(.5, 0, .5);
         ms.mulPose(Axis.YP.rotation(angle));
         ms.translate(-.5, 0, -.5);
