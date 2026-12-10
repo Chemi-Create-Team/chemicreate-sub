@@ -21,7 +21,6 @@ public final class CEGasifier {
     public static final DeferredBlock<GasifierBlock> GASIFIER = BLOCKS.registerBlock("steam_gasifier", GasifierBlock::new,
         BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).strength(4).lightLevel(state -> state.getValue(GasifierBlock.LIT) ? 9 : 0));
     static { ITEMS.registerSimpleBlockItem(GASIFIER); }
-    public static final DeferredItem<Item> SLAG = ITEMS.registerSimpleItem("glassy_slag");
     public static final Supplier<BlockEntityType<GasifierBlockEntity>> PART = ENTITIES.register("entrained_gasifier",
         () -> BlockEntityType.Builder.of(GasifierBlockEntity::new, GASIFIER.get()).build(null));
     private CEGasifier() { }

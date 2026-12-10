@@ -52,7 +52,8 @@ public final class ContainmentWear extends BlockEntityBehaviour {
                 CETransport.STAINLESS_PIPE_ENTITY.get(), CETransport.STAINLESS_ENCASED_PIPE_ENTITY.get(), CETransport.STAINLESS_GLASS_PIPE_ENTITY.get(),
                 AllBlockEntityTypes.MECHANICAL_PUMP.get(), CETransport.MATERIAL_PUMP_ENTITY.get(),
                 AllBlockEntityTypes.FLUID_TANK.get(), CETransport.CRYOGENIC_TANK_ENTITY.get(), CETransport.GAS_RECEIVER_ENTITY.get(),
-                CETransport.GAS_TANK_CONTAINER_ENTITY.get(), CETransport.LIDDED_VESSEL_ENTITY.get(), CETransport.STIRRED_TANK_ENTITY.get(), CETransport.COVERED_STIRRED_TANK_ENTITY.get()))
+                CETransport.GAS_TANK_CONTAINER_ENTITY.get(), CETransport.LIDDED_VESSEL_ENTITY.get(), CETransport.STIRRED_TANK_ENTITY.get(), CETransport.COVERED_STIRRED_TANK_ENTITY.get(),
+                net.createplant.registry.CEPressure.VALVE_ENTITY.get()))
             event.forType(type, owner -> event.attach(new ContainmentWear(owner)));
     }
 
@@ -80,6 +81,10 @@ public final class ContainmentWear extends BlockEntityBehaviour {
             fluid = vessel.getTankInventory().getFluid();
             var node = VesselNode.of(vessel);
             if (node != null && node.getPressurePa() > node.getMaxDesignPressurePa() && !PressureNetwork.relieved(level, getPos(), node)) next = "pressure";
+        } else if (blockEntity instanceof net.createplant.block.entity.PressureValveBlockEntity valve) {
+            fluid = valve.inlet();
+            String problem = PipeMaterial.VALVE.problem(fluid);
+            if (!problem.equals("safe")) next = problem.equals("corrosion") ? name(PipeMaterial.VALVE.attacking(fluid)) : problem;
         } else {
             var material = PipeMaterial.carrier(blockEntity.getBlockState());
             var transport = blockEntity.getBehaviour(FluidTransportBehaviour.TYPE);

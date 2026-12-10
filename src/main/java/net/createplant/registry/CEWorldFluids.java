@@ -56,8 +56,8 @@ public final class CEWorldFluids {
 
     private CEWorldFluids() { }
 
-    static Entry define(String name, int color, Supplier<? extends Fluid> fluid) {
-        Supplier<? extends Item> bucket = switch (name) {
+    static Entry define(String name, int color, Supplier<? extends Fluid> fluid, boolean noBucket) {
+        Supplier<? extends Item> bucket = noBucket ? null : switch (name) {
             case "heavy_oil" -> () -> CEItems.HEAVY_OIL_BUCKET.get();
             case "naphtha" -> () -> CEItems.NAPHTHA_BUCKET.get();
             case "lubricating_oil" -> () -> CEItems.LUBRICATING_OIL_BUCKET.get();
@@ -89,7 +89,7 @@ public final class CEWorldFluids {
 
     public static ItemStack bucket(FluidStack fluid) {
         if (fluid.isEmpty()) return ItemStack.EMPTY;
-        for (Entry entry : ENTRIES) if (entry.fluid().get().isSame(fluid.getFluid())) {
+        for (Entry entry : ENTRIES) if (entry.bucket() != null && entry.fluid().get().isSame(fluid.getFluid())) {
             ItemStack result = new ItemStack(entry.bucket().get());
             result.set(BUCKET_CONTENTS.get(), BucketFluidContents.of(fluid));
             return result;
@@ -107,7 +107,7 @@ public final class CEWorldFluids {
     public static void registerCapabilities(RegisterCapabilitiesEvent event) {
         List<Item> items = new ArrayList<>();
         items.add(EMPTY_ALLOY_BUCKET.get());
-        for (Entry entry : ENTRIES) items.add(entry.bucket().get());
+        for (Entry entry : ENTRIES) if (entry.bucket() != null) items.add(entry.bucket().get());
         event.registerItem(Capabilities.FluidHandler.ITEM, (stack, context) -> new ProcessBucketWrapper(stack), items.toArray(Item[]::new));
         event.registerItem(Capabilities.FluidHandler.ITEM, (stack, context) -> new net.createplant.item.StainlessBucketWrapper(stack), STAINLESS_BUCKET.get());
     }
@@ -122,7 +122,7 @@ public final class CEWorldFluids {
                         ? consumeWithRemainder(source, stack, bucket.emptyBucket(stack)) : super.execute(source, stack);
                 }
             };
-            for (Entry entry : ENTRIES) DispenserBlock.registerBehavior(entry.bucket().get(), filled);
+            for (Entry entry : ENTRIES) if (entry.bucket() != null) DispenserBlock.registerBehavior(entry.bucket().get(), filled);
             DispenseItemBehavior ordinary = DispenserBlock.DISPENSER_REGISTRY.get(Items.BUCKET);
             DefaultDispenseItemBehavior empty = new DefaultDispenseItemBehavior() {
                 @Override protected ItemStack execute(BlockSource source, ItemStack stack) {

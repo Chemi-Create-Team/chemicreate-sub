@@ -134,7 +134,7 @@ public final class PressureNetwork {
             double perPa=ThermodynamicConstants.GAS_CONSTANT*(t[up]/v[up]+t[down]/v[down]);
             double half=drop/perPa/2/Math.max(degree[up],degree[down]);
             double mol=Math.min(Math.min(byValve,half),n[up]);
-            moved[e]=drop>0 ? mol : -mol;
+            moved[e]=up==edgeA[e] ? mol : -mol;
         }
         return moved;
     }

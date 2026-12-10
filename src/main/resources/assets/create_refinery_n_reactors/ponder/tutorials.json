@@ -4284,7 +4284,6 @@
     "size": 11,
     "height": 7,
     "components": [
-      "cooled_olefins_bucket",
       "createdieselgenerators:crude_oil_bucket",
       "createdieselgenerators:gasoline_bucket",
       "ethylene_bucket",
@@ -4429,7 +4428,6 @@
           4,
           3
         ],
-        "item": "create_refinery_n_reactors:cooled_olefins_bucket",
         "process": {
           "kind": "cooling",
           "recipe": null,
@@ -4491,7 +4489,6 @@
     "size": 11,
     "height": 8,
     "components": [
-      "cooled_olefins_bucket",
       "createdieselgenerators:crude_oil_bucket",
       "createdieselgenerators:gasoline_bucket",
       "ethylene_bucket",
@@ -5022,8 +5019,6 @@
     "size": 11,
     "height": 7,
     "components": [
-      "cooled_hydrocracker_effluent_bucket",
-      "cooled_hydrotreater_effluent_bucket",
       "createdieselgenerators:diesel_bucket",
       "heavy_oil_bucket",
       "low_sulfur_diesel_bucket"
@@ -5097,7 +5092,6 @@
           4,
           3
         ],
-        "item": "create_refinery_n_reactors:cooled_hydrotreater_effluent_bucket",
         "process": {
           "kind": "cooling",
           "recipe": null,
@@ -5188,7 +5182,6 @@
           4,
           3
         ],
-        "item": "create_refinery_n_reactors:cooled_hydrocracker_effluent_bucket",
         "process": {
           "kind": "cooling",
           "recipe": null,
@@ -5404,7 +5397,6 @@
           1,
           5
         ],
-        "item": "create_refinery_n_reactors:cooled_olefins_bucket",
         "process": {
           "kind": "heat_exchanger",
           "recipe": "operation:exchange_olefins_ammonia",
@@ -8051,81 +8043,6 @@
           "output": [
             7,
             1,
-            5
-          ]
-        }
-      }
-    ]
-  },
-  {
-    "id": "manufacturing_methylphosphonate",
-    "family": "methylphosphonate",
-    "size": 11,
-    "height": 7,
-    "components": [
-      "crude_methylphosphonate_bucket",
-      "dimethyl_methylphosphonate_bucket",
-      "iodine",
-      "trimethyl_phosphite_bucket",
-      "stirred_tank"
-    ],
-    "steps": [
-      {
-        "key": "step_1",
-        "target": [
-          4,
-          2,
-          4
-        ],
-        "process": {
-          "kind": "vessel",
-          "recipe": "create_refinery_n_reactors:pressure_reaction/trimethyl_phosphite_rearrangement",
-          "offset": 0,
-          "width": 11,
-          "height": 7,
-          "machine": [
-            4,
-            2,
-            4
-          ],
-          "input": [
-            3,
-            2,
-            5
-          ],
-          "output": [
-            5,
-            2,
-            7
-          ]
-        }
-      },
-      {
-        "key": "step_2",
-        "target": [
-          4,
-          2,
-          4
-        ],
-        "process": {
-          "kind": "vessel",
-          "recipe": "create_refinery_n_reactors:pressure_reaction/methylphosphonate_filtration",
-          "offset": 0,
-          "width": 11,
-          "height": 7,
-          "machine": [
-            4,
-            2,
-            4
-          ],
-          "input": [
-            3,
-            2,
-            5
-          ],
-          "output": [
-            7,
-            2,
             5
           ]
         }

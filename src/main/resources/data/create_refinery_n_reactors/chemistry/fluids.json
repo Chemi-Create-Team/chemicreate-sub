@@ -311,12 +311,6 @@
     "hazards": [],
     "aqueous": true
   },
-  "crude_methylphosphonate": {
-    "formula": "C₃H₉O₃P + …",
-    "hazards": [
-      "TOXIC"
-    ]
-  },
   "cumene": {
     "formula": "C₉H₁₂",
     "hazards": [
@@ -346,12 +340,6 @@
     "formula": "H₂O + …",
     "hazards": [],
     "aqueous": true
-  },
-  "dimethyl_methylphosphonate": {
-    "formula": "C₃H₉O₃P",
-    "hazards": [
-      "FLAMMABLE"
-    ]
   },
   "electroenergetics:plant_oil": {
     "formula": "C₃H₅(OCOR)₃ + …",
@@ -692,12 +680,6 @@
     "hazards": [
       "FLAMMABLE",
       "TOXIC"
-    ]
-  },
-  "trimethyl_phosphite": {
-    "formula": "C₃H₉O₃P",
-    "hazards": [
-      "FLAMMABLE"
     ]
   },
   "tritium_gas": {

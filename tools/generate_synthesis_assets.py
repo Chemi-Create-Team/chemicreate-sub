@@ -61,4 +61,3 @@ if __name__ == '__main__':
     bucket('molten_salt', '#d9c595', '#f4e6c8')
     bucket('molten_sodium', '#98a0ac', '#c9ced6')
     bucket_image('ethyl_chloride_bucket', 0xFFE6EEF0)
-    bucket_image('lead_exhaust_bucket', 0xFF7A7D80)

@@ -43,14 +43,12 @@ public final class SurvivalReachabilityGameTests {
     /** Recipe-internal stock and wood created directly in the world are not inventory goals. */
     private static final Set<String> NON_GOALS = Set.of("charred_wood");
     /** The contaminated stream, lead exhaust (only from burning engines) and the feedstock for rearrangement are supplied externally. */
-    private static final Set<String> CREATIVE_ONLY = Set.of("contaminated_gas_bucket", "iodine", "trimethyl_phosphite_bucket",
-        "crude_methylphosphonate_bucket", "dimethyl_methylphosphonate_bucket",
-        "lead_exhaust_bucket");
+    private static final Set<String> CREATIVE_ONLY = Set.of("iodine");
     // Keep items recovered from old machines out of the new-world production audit.
-    private static final Set<String> LEGACY_ONLY = Set.of("glassy_slag", "raw_process_gas_bucket", "superheated_steam_bucket");
+    private static final Set<String> LEGACY_ONLY = Set.of("raw_process_gas_bucket", "superheated_steam_bucket");
 
     /** Made only by machines of the Atomics addon (converter, gas centrifuge, fuel cycle); the audit skips them while it is absent. */
-    private static final Set<String> ATOMICS_SOURCED = Set.of("converter_gas_bucket", "molten_steel_bucket", "heavy_water_bucket", "deuterium_depleted_water_bucket",
+    private static final Set<String> ATOMICS_SOURCED = Set.of("converter_gas_bucket", "heavy_water_bucket", "deuterium_depleted_water_bucket",
         "deuterium_gas_bucket", "tritium_gas_bucket", "helium_gas_bucket", "helium_recovery_feed_bucket", "uranyl_nitrate_hydrate", "plutonium_nitrate_crystals");
 
     private SurvivalReachabilityGameTests() { }

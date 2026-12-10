@@ -12,7 +12,6 @@ import net.createplant.thermal.FluidThermal;
 import net.createplant.thermal.PhaseChange;
 import net.createplant.thermal.Throttle;
 import net.createplant.transport.FluidHazards;
-import net.createplant.transport.PipeMaterial;
 import net.minecraft.core.*;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -25,13 +24,16 @@ import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
 import static net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE;
 
 public class PressureValveBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation {
-    private final FluidTank input = new FluidTank(4000, stack -> PipeMaterial.VALVE.carries(stack));
+    /** Takes any fluid; one its body is not rated for wears it through (see ContainmentWear). */
+    private final FluidTank input = new FluidTank(4000);
     private final FluidTank output = new FluidTank(4000);
     /** Set when the outlet took nothing; any port transfer clears it. */
     private boolean waiting;
 
     public PressureValveBlockEntity(BlockPos pos, BlockState state) { super(CEPressure.VALVE_ENTITY.get(), pos, state); }
     @Override public void addBehaviours(List<BlockEntityBehaviour> list) { }
+
+    public FluidStack inlet() { return input.getFluid(); }
 
     public IFluidHandler port(Direction side) {
         Direction facing = getBlockState().getValue(PressureValveBlock.FACING);
@@ -102,6 +104,7 @@ public class PressureValveBlockEntity extends SmartBlockEntity implements IHaveG
         text.add(Component.translatable("grade.create_refinery_n_reactors.reducer"));
         if (!output.isEmpty()) text.add(FluidThermal.readout(output.getFluid()));
         if (Compression.isAir(output.getFluid())) text.add(Compression.airVolumeLabel(output.getFluid()));
+        net.createplant.transport.ContainmentWear.addWarning(this, text);
         return true;
     }
     public static void registerCapabilities(RegisterCapabilitiesEvent event) {

@@ -92,7 +92,7 @@ public class ReactorMachineBlockEntity extends KineticBlockEntity {
 
     /** A charge already paid for; keep its recipe quantities and rolled products through a save or reload. */
     private record StirredBatch(HeatCondition heat, boolean mixedFeed, boolean reuseLiquidProducts, double joules, double expectedItems, List<SizedFluidIngredient> inputs,
-        List<FluidStack> fluids, List<ItemStack> items) {
+        List<FluidStack> fluids, List<ItemStack> items, List<ItemStack> paid) {
         private static final Codec<StirredBatch> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             HeatCondition.CODEC.fieldOf("heat").forGetter(StirredBatch::heat),
             Codec.BOOL.fieldOf("mixed_gas").forGetter(StirredBatch::mixedFeed),
@@ -101,7 +101,8 @@ public class ReactorMachineBlockEntity extends KineticBlockEntity {
             Codec.DOUBLE.fieldOf("expected_items").forGetter(StirredBatch::expectedItems),
             SizedFluidIngredient.FLAT_CODEC.listOf().fieldOf("inputs").forGetter(StirredBatch::inputs),
             FluidStack.CODEC.listOf().fieldOf("fluids").forGetter(StirredBatch::fluids),
-            ItemStack.CODEC.listOf().fieldOf("items").forGetter(StirredBatch::items)
+            ItemStack.CODEC.listOf().fieldOf("items").forGetter(StirredBatch::items),
+            ItemStack.OPTIONAL_CODEC.listOf().optionalFieldOf("paid",List.of()).forGetter(StirredBatch::paid)
         ).apply(instance, StirredBatch::new));
     }
     public ReactorMachineBlockEntity(BlockPos pos,BlockState state) {
@@ -540,7 +541,7 @@ public class ReactorMachineBlockEntity extends KineticBlockEntity {
             batch=id;scale=available;cycleTicks=duration;
             boolean reuseLiquidProducts=mayReuseProducts(recipe) && batches(recipe,parallel,false)<available;
             return advanceStirredBatch(new StirredBatch(recipe.getRequiredHeat(),pressureReaction,reuseLiquidProducts,joules,itemCount,
-                List.copyOf(recipe.getFluidIngredients()),List.copyOf(recipe.getFluidResults()),products),contents,heat,rpm,parallel);
+                List.copyOf(recipe.getFluidIngredients()),List.copyOf(recipe.getFluidResults()),products,paidItems(contents)),contents,heat,rpm,parallel);
         }
         if (!batch.equals(id) || scale<=0 || scale>available || progress==0 && scale!=available) { batch=id;scale=available;progress=0; }
         cycleTicks=duration;
@@ -564,6 +565,17 @@ public class ReactorMachineBlockEntity extends KineticBlockEntity {
     }
 
     /** Move one slice of a paid charge. A blocked slice leaves both the buffers and its rounding credit untouched. */
+    private List<ItemStack> paidItems(ItemStack[] left) {
+        var paid=new ArrayList<ItemStack>();
+        for (int slot=0;slot<CHARGE_SLOTS;slot++) {
+            var before=charge.getStackInSlot(slot);
+            if (before.isEmpty()) continue;
+            var used=before.copy();
+            if (ItemStack.isSameItemSameComponents(before,left[slot])) used.shrink(left[slot].getCount());
+            if (!used.isEmpty()) paid.add(used);
+        }
+        return paid;
+    }
     private boolean advanceStirredBatch(StirredBatch active,ItemStack[] newCharge,HeatLevel heat,float rpm,int parallel) {
         boolean starting=newCharge!=null;
         double ratedRate=ProductionMonitor.batchRate(1,parallel,cycleTicks,4);
@@ -1062,6 +1074,7 @@ public class ReactorMachineBlockEntity extends KineticBlockEntity {
     public void dismantle() {
         if (level.isClientSide()) return;
         formed=false;dirty=true;epoch++;ReactorStructure.release(level,members);members=List.of();
+        if (stirredBatch!=null) for (var paid:stirredBatch.paid()) Containers.dropItemStack(level,worldPosition.getX(),worldPosition.getY(),worldPosition.getZ(),paid.copy());
         stirredBatch=null;
         for (int slot=0;slot<CHARGE_SLOTS;slot++) Containers.dropItemStack(level,worldPosition.getX(),worldPosition.getY(),worldPosition.getZ(),charge.extractItem(slot,64,false));
         boolean thermalVent=module()==ReactorModule.PREHEATER && thermal().hasFluid();

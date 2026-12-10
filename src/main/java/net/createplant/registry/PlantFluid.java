@@ -23,6 +23,9 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 
 /** A fluid type with its source and flowing forms, drawn with the tinted water textures. */
 public final class PlantFluid {
+    /** Internal process streams: they have no bucket item, so neither fluid type nor flowing fluid names one. */
+    public static final java.util.Set<String> NO_BUCKET = java.util.Set.of("contaminated_gas", "lead_exhaust", "cold_nitric_oxide_mixture",
+        "cold_synthesis_mixture", "cooled_hydrocracker_effluent", "cooled_hydrotreater_effluent", "cooled_olefins", "molten_steel");
     private static final List<PlantFluid> ALL = new ArrayList<>();
     final DeferredHolder<FluidType, FluidType> type;
     public final DeferredHolder<Fluid, BaseFlowingFluid.Source> source;
@@ -36,6 +39,7 @@ public final class PlantFluid {
         this.color = color;
         type = types.register(name, () -> new FluidType(typeProperties.get().descriptionId("fluid." + CreatePlant.MOD_ID + "." + name).canConvertToSource(false)) {
             @Override public ItemStack getBucket(FluidStack stack) {
+                if (bucket == null) return ItemStack.EMPTY;
                 if (world != null) return CEWorldFluids.bucket(stack);
                 var result = new ItemStack(bucket.get());
                 result.set(CEWorldFluids.BUCKET_CONTENTS.get(), net.createplant.item.BucketFluidContents.of(stack));
@@ -45,14 +49,15 @@ public final class PlantFluid {
         source = fluids.register(name, () -> new BaseFlowingFluid.Source(configure(fluidProperties)));
         flowing = fluids.register("flowing_" + name,
             () -> new BaseFlowingFluid.Flowing(configure(fluidProperties)));
-        world = FluidHazards.named(name).gas() ? null : CEWorldFluids.define(name, color, source);
-        bucket = world == null ? CEGasBuckets.define(name, source) : world.bucket();
+        boolean noBucket = NO_BUCKET.contains(name);
+        world = FluidHazards.named(name).gas() ? null : CEWorldFluids.define(name, color, source, noBucket);
+        bucket = noBucket ? null : world == null ? CEGasBuckets.define(name, source) : world.bucket();
         ALL.add(this);
     }
 
     private BaseFlowingFluid.Properties configure(UnaryOperator<BaseFlowingFluid.Properties> configure) {
         BaseFlowingFluid.Properties properties = configure.apply(properties());
-        properties.bucket(bucket);
+        if (bucket != null) properties.bucket(bucket);
         if (world != null) properties.block(world.block());
         return properties;
     }

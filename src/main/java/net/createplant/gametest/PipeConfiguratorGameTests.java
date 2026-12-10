@@ -69,8 +69,6 @@ public final class PipeConfiguratorGameTests {
                 && FluidPipeBlock.isOpenAt(h.getBlockState(center), Direction.WEST), "The north and west outlets stay open");
             h.setBlock(center.above(), Blocks.STONE);
             h.setBlock(center.above(), Blocks.AIR);
-            h.setBlock(center.east(), Blocks.AIR);
-            h.setBlock(center.east(), pipe(Direction.WEST, Direction.EAST));
         });
         h.runAfterDelay(10, () -> {
             assertClosed(h, center, Direction.EAST);
@@ -81,6 +79,9 @@ public final class PipeConfiguratorGameTests {
             h.assertTrue(!PipeConnections.isClosed(world, pos, Direction.EAST)
                 && FluidPipeBlock.isOpenAt(h.getBlockState(center), Direction.EAST)
                 && FluidPipeBlock.isOpenAt(h.getBlockState(center.east()), Direction.WEST), "Both ends return to native flow");
+            h.assertTrue(PipeConnections.toggle(world, pos, Direction.EAST), "The joint can be cut again");
+            h.setBlock(center.east(), Blocks.AIR);
+            h.assertTrue(!PipeConnections.isClosed(world, pos, Direction.EAST), "Breaking a pipe forgets its cut joints");
             h.succeed();
         });
     }

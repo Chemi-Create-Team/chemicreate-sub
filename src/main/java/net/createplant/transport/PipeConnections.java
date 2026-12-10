@@ -85,6 +85,14 @@ public final class PipeConnections extends SavedData {
         return state;
     }
 
+    /** A joint cut beside a block that is no longer a pipe is forgotten, so a pipe laid there later connects again. Encasing keeps it: the encased pipe is still a pipe. */
+    public static void changed(net.neoforged.neoforge.event.level.BlockEvent.NeighborNotifyEvent event) {
+        if (!(event.getLevel() instanceof ServerLevel server) || pipe(event.getState())) return;
+        var data = get(server);
+        if (data.closed.isEmpty()) return;
+        for (Direction side : SIDES) data.set(event.getPos(), side, false);
+    }
+
     public static boolean canToggle(Level world, BlockPos pos, Direction side) {
         BlockPos other = pos.relative(side);
         if (!loaded(world, pos) || !loaded(world, other) || !world.getWorldBorder().isWithinBounds(other)) return false;

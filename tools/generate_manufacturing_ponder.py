@@ -297,8 +297,7 @@ def column_unit(height,air,single_cut=False):
 def unit_key(stage):
     if stage['recipe'] == NS + 'pressure_reaction/flame_retardant_pellet':
         return 'resin_vessel'
-    if stage['recipe'] in (NS + 'pressure_reaction/trimethyl_phosphite_rearrangement', NS + 'pressure_reaction/methylphosphonate_filtration',
-                           NS + 'pressure_reaction/prepare_slime_coolant'):
+    if stage['recipe'] == NS + 'pressure_reaction/prepare_slime_coolant':
         return 'liquid_vessel'
     if stage['recipe'] == 'process:wash_resin_process_vapor':
         return 'resin_absorber'
@@ -451,12 +450,12 @@ route('chlor_alkali', ('From salt to chlorine, soda and cleaning products', '塩
 ])
 
 route('petrochemical_feedstocks', ('Polymers 1 — oil to separated feedstocks', '樹脂の製造1　原油から原料ガスまで', '树脂制造1　原油到分离原料'),
-    ['createdieselgenerators:crude_oil_bucket', 'createdieselgenerators:gasoline_bucket', 'naphtha_bucket', 'lubricating_oil_bucket', 'naphtha_bucket', 'cooled_olefins_bucket', 'ethylene_bucket', 'propylene_bucket'], [
+    ['createdieselgenerators:crude_oil_bucket', 'createdieselgenerators:gasoline_bucket', 'naphtha_bucket', 'lubricating_oil_bucket', 'naphtha_bucket', 'ethylene_bucket', 'propylene_bucket'], [
     step('heating', None, 'Heat crude oil in a lidded vessel before distillation. The tower accepts crude at 620 K or above.', 'ふた付き槽で原油を予熱します。分留塔は620 K以上の原油を受け入れます。', '在带盖槽内预热原油，分馏塔接受620 K以上的原油。', 'createdieselgenerators:crude_oil_bucket'),
     step('column', 'process:distill_crude', 'Crude oil needs a 2×2 column at least five layers high. In this 14-layer example, feed east at layer three and collect each north outlet separately.', '原油は2×2・最低5段で分留します。図の14段塔では東面3段目へ送り、北面の各出口を別タンクへつなぎます。', '原油使用2×2、至少五层塔。图示十四层塔从第三层东面供料，北侧各出口分别接罐。'),
     step('heating', None, 'Heat ordinary naphtha in a lidded vessel to 720 K. Supply cracking water separately.', '通常のナフサをふた付き槽で720 Kまで加熱し、分解用の水を別配管から供給します。', '将普通石脑油在带盖槽内加热至720 K，另一路供给裂解所需的水。', 'naphtha_bucket'),
     step('catalytic', 'process:crack_naphtha', 'Load a cracking catalyst into a reaction tower. Feed hot naphtha and water into a bottom-layer side; recover the hot olefin mixture from the bottom layer.', '反応塔に分解触媒を入れます。高温ナフサと水を最下段の側面へ送り、高温オレフィン混合物を最下段から回収します。', '向反应塔装入裂化催化剂，从底层侧面送入热石脑油和水，从底层回收热烯烃混合物。'),
-    step('cooling', None, 'Cool the hot mixture before the next separation. Collect the cooled stream from the opposite side port and send it to the tower.', '高温混合物を次の分離前に冷やします。反対側の側面口から冷却後の流れを取り出し、分留塔へ送ります。', '下一次分离前冷却热混合物，从对侧侧面口回收冷却流并送入分馏塔。', 'cooled_olefins_bucket'),
+    step('cooling', None, 'Cool the hot mixture before the next separation. Collect the cooled stream from the opposite side port and send it to the tower.', '高温混合物を次の分離前に冷やします。反対側の側面口から冷却後の流れを取り出し、分留塔へ送ります。', '下一次分离前冷却热混合物，从对侧侧面口回收冷却流并送入分馏塔。'),
     step('column', 'process:separate_olefins', 'Separate the cold olefins into ethylene and propylene. These feeds continue to the second chapter of this polymer family.', '冷却済みのオレフィンをエチレンとプロピレンへ分けます。この系列の次の章で、樹脂と成形品へ進みます。', '把冷烯烃分为乙烯和丙烯，接着在本系列下一章制成树脂和成型品。'),
 ], family='polymers')
 
@@ -489,13 +488,13 @@ route('pvc', ('From chlorine and ethylene to PVC', '塩素とエチレンからP
 ])
 
 route('fuel_refining', ('Refining diesel and cracking heavy oil', '軽油を脱硫し重油から燃料を回収する', '柴油脱硫与重油加氢裂化'),
-    ['createdieselgenerators:diesel_bucket', 'heavy_oil_bucket', 'createdieselgenerators:diesel_bucket', 'cooled_hydrotreater_effluent_bucket', 'low_sulfur_diesel_bucket', 'heavy_oil_bucket', 'cooled_hydrocracker_effluent_bucket'], [
+    ['createdieselgenerators:diesel_bucket', 'heavy_oil_bucket', 'createdieselgenerators:diesel_bucket', 'low_sulfur_diesel_bucket', 'heavy_oil_bucket'], [
     step('heating', None, 'Heat ordinary diesel to 623 K or heavy oil to 673 K in a lidded vessel.', '通常の軽油は623 K、重油は673 Kまでふた付き槽で加熱します。', '在带盖槽内将普通柴油加热至623 K，或将重油加热至673 K。', 'createdieselgenerators:diesel_bucket'),
     step('catalytic', 'process:hydrotreat_diesel', 'Load the hydrotreating catalyst into a reaction tower and supply high-pressure hydrogen with the diesel.', '反応塔に水素化処理触媒を入れ、軽油と高圧水素を供給します。', '向反应塔装入加氢处理催化剂，与柴油一起供给高压氢。'),
-    step('cooling', None, 'Cool the hot hydrotreater effluent before fractionation. Keep cooling and all product outlets available.', '高温の脱硫反応液を分留前に冷やし、冷却と全生成物の出口を維持します。', '分馏前冷却高温脱硫反应液，保持冷却与全部产物出口畅通。', 'cooled_hydrotreater_effluent_bucket'),
+    step('cooling', None, 'Cool the hot hydrotreater effluent before fractionation. Keep cooling and all product outlets available.', '高温の脱硫反応液を分留前に冷やし、冷却と全生成物の出口を維持します。', '分馏前冷却高温脱硫反应液，保持冷却与全部产物出口畅通。'),
     step('column', 'process:separate_hydrotreater_effluent', 'The tower recovers low-sulfur diesel, hydrogen sulfide and unused hydrogen. Return hydrogen to the feed and sulfur gas to the sulfur-recovery family.', '分留塔で低硫黄軽油・硫化水素・未反応水素を回収します。水素は原料へ、硫化水素は硫黄回収の系列へ戻します。', '分馏塔回收低硫柴油、硫化氢和未反应氢，氢返回进料，硫化氢送至硫回收系列。'),
     step('catalytic', 'process:hydrocrack_heavy_oil', 'For heavy oil, change to the hydrocracking catalyst and supply hydrogen at 50 bar or more.', '重油には水素化分解触媒を使い、50 bar以上の水素を供給します。', '重油使用加氢裂化催化剂，并供给至少50 bar的氢。'),
-    step('cooling', None, 'Cool the hydrocracker effluent for the separation tower.', '水素化分解反応液を冷やして分留塔へ送ります。', '冷却加氢裂化反应液后送往分馏塔。', 'cooled_hydrocracker_effluent_bucket'),
+    step('cooling', None, 'Cool the hydrocracker effluent for the separation tower.', '水素化分解反応液を冷やして分留塔へ送ります。', '冷却加氢裂化反应液后送往分馏塔。'),
     step('column', 'process:separate_hydrocracker_effluent', 'Recover extra low-sulfur diesel and naphtha. Route naphtha into the polymer feedstock family and recover both gas products.', '追加の低硫黄軽油とナフサを回収します。ナフサは樹脂原料の系列へ送り、2種類の気体も回収します。', '回收更多低硫柴油与石脑油，石脑油送入树脂原料系列，同时回收两种气体产物。'),
 ])
 
@@ -509,7 +508,7 @@ route('antifreeze', ('Coolants 1 — making antifreeze', '冷媒の製造1　不
 route('refrigeration', ('Coolants 2 — refrigeration and ice', '冷媒の製造2　冷凍サイクルと製氷', '冷媒制造2　制冷循环与制冰'),
     ['chlorine_bucket', 'sulfur_dioxide_bucket', 'vinyl_chloride_bucket', 'propylene_bucket'], [
     step('cooling', 'operation:cool_ammonia', 'Compress ammonia, reject the compression heat and condense it in the radiator. Observe the actual high-side pressure with a gauge.', 'アンモニアを圧縮し、圧縮熱を捨ててラジエーターで液化します。高圧側の実際の圧力を計器で確認します。', '压缩氨，排出压缩热并在散热器中液化，用仪表查看高压侧实际压力。', 'ammonia_gas_bucket'),
-    step('heat_exchanger', 'operation:exchange_olefins_ammonia', 'Pass the liquid through the pressure-reducing valve. Expansion lowers its boiling point. The cold side evaporates in a heat exchanger while cooling the separate antifreeze loop.', '液体を減圧弁へ通すと、圧力低下で沸点が下がります。冷媒を熱交換器で蒸発させ、別系統の不凍液から熱を奪います。', '液体经减压阀降压后沸点下降，在换热器中蒸发，吸收独立防冻液回路的热量。', 'cooled_olefins_bucket'),
+    step('heat_exchanger', 'operation:exchange_olefins_ammonia', 'Pass the liquid through the pressure-reducing valve. Expansion lowers its boiling point. The cold side evaporates in a heat exchanger while cooling the separate antifreeze loop.', '液体を減圧弁へ通すと、圧力低下で沸点が下がります。冷媒を熱交換器で蒸発させ、別系統の不凍液から熱を奪います。', '液体经减压阀降压后沸点下降，在换热器中蒸发，吸收独立防冻液回路的热量。'),
     step('cooling', 'operation:cool_ammonia', 'Return ammonia vapour to the compressor and warm antifreeze to the exchanger. Use separate pipes so the two fluids keep their identities.', 'アンモニア蒸気を圧縮機へ、温まった不凍液を熱交換器へ戻します。2つの流体は別配管で循環させます。', '氨蒸气返回压缩机，升温的防冻液返回换热器，两种流体分别循环。', 'ammonia_gas_bucket'),
     step('heat_exchanger', 'operation:exchange_chlorine_ammonia', 'Send cold antifreeze through one side of the exchanger and the gas through the other. If it does not liquefy, check pressure and coolant temperature.', '冷やした不凍液を熱交換器の片側へ、液化したいガスをもう片側へ流します。液化しなければ圧力と冷媒温度を確認します。', '换热器一侧通冷防冻液，另一侧通待液化气，未液化时检查压力与冷媒温度。', 'chlorine_bucket'),
     step('vessel', 'pressure_reaction/freeze_water', 'Cool a water-filled stirred vessel with a cooling source to make ice.', '水入りの撹拌槽を、冷熱源で冷やして氷を作ります。', '用冷源冷却盛水搅拌槽以制冰。'),
@@ -677,12 +676,6 @@ route('resin_water_loop', ('Making flame-retardant pellets and reusing water', '
     step('vessel', 'pressure_reaction/washwater_filtration'),
     step('pressing', 'pressing/heat_resistant_gasket'),
     step('crafting', 'high_voltage_conductor'),
-])
-
-route('methylphosphonate', ('Making dimethyl methylphosphonate', 'メチルホスホン酸ジメチルを作る', '制备甲基膦酸二甲酯'),
-    ['iodine', 'trimethyl_phosphite_bucket', 'crude_methylphosphonate_bucket', 'dimethyl_methylphosphonate_bucket'], [
-    step('vessel', 'pressure_reaction/trimethyl_phosphite_rearrangement'),
-    step('vessel', 'pressure_reaction/methylphosphonate_filtration', output_at=(7, 2, 5)),
 ])
 
 route('slime_coolant', ('Making slime coolant', 'スライム冷却液を作る', '制备史莱姆冷却液'),

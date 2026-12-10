@@ -58,8 +58,7 @@
       "converter_trunnion_bearing",
       "silica_refractory_bricks",
       "converter_shell",
-      "steel_block",
-      "molten_steel_bucket"
+      "steel_block"
     ],
     "steps": [
       {
@@ -112,8 +111,7 @@
           6
         ],
         "key": "step_5",
-        "speed": 32,
-        "item": "create_refinery_n_reactors:molten_steel_bucket"
+        "speed": 32
       },
       {
         "target": [

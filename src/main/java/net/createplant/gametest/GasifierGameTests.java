@@ -268,7 +268,6 @@ public final class GasifierGameTests {
         saveTank(h, data, 3, new FluidStack(Fluids.WATER, 300));
         saveTank(h, data, 4, FluidForm.WARM_WATER.stack(150));
         saveTank(h, data, 5, new FluidStack(Fluids.WATER, 50));
-        data.put("HotSlag", CEGasifier.SLAG.toStack().save(lookup));
         be.invalidateStructure(false);
         be.loadWithComponents(saved, lookup);
         h.assertTrue(be.rebuild(), "Saved layout still forms");
@@ -301,9 +300,8 @@ public final class GasifierGameTests {
             && fluid(h, INLET, Direction.NORTH).getTanks() == 1, "Emptying the legacy oxidizer exposes just the steam inlet");
         h.assertTrue(fluid(h, BASE.west(), Direction.WEST).drain(8000, EXECUTE).getAmount() == 300
             && fluid(h, BASE.east(), Direction.EAST).drain(8000, EXECUTE).getAmount() == 150
-            && fluid(h, BASE.south(), Direction.SOUTH).drain(4000, EXECUTE).getAmount() == 50
-            && items(h, BASE.north(), Direction.NORTH).extractItem(2, 64, false).is(CEGasifier.SLAG.get()),
-            "Saved coolants and pending slag are recoverable");
+            && fluid(h, BASE.south(), Direction.SOUTH).drain(4000, EXECUTE).getAmount() == 50,
+            "Saved coolants are recoverable");
         ticks(restored, 40);
         h.assertTrue(net.createplant.thermal.SteamCondensate.vapour(restored.fluid(2)) && restored.fluid(2).getAmount() == BATCH_GAS,
             "The migrated furnace makes the new gas when the old output is cleared");

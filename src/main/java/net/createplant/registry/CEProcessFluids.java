@@ -33,9 +33,6 @@ public final class CEProcessFluids {
     public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> CARBON_MONOXIDE = stream("carbon_monoxide");
     public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> CARBON_DIOXIDE = stream("carbon_dioxide");
     public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> COOLED_HYDROCRACKER_EFFLUENT = stream("cooled_hydrocracker_effluent");
-    public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> TRIMETHYL_PHOSPHITE = stream("trimethyl_phosphite", 0xFFC7C4AC);
-    public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> CRUDE_METHYLPHOSPHONATE = stream("crude_methylphosphonate", 0xFF8F748C);
-    public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> DIMETHYL_METHYLPHOSPHONATE = stream("dimethyl_methylphosphonate", 0xFFBDD6D7);
     public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> SLIME_COOLANT_FEED = stream("slime_coolant_feed", 0xFF729649);
     public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> SLIME_COOLANT = stream("slime_coolant", 0xFF409D86);
     public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> METHANOL = stream("methanol", 0xCCD9EAE9);

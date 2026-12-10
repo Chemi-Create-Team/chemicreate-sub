@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import net.createplant.CreatePlant;
 import net.createplant.registry.CECreativeModeTabs;
+import net.createplant.registry.PlantFluid;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.*;
 import net.minecraft.world.item.*;
@@ -31,6 +32,7 @@ public class ProcessRemovalGameTests {
             if (!id.getNamespace().equals(CreatePlant.MOD_ID) || !(fluid instanceof FlowingFluid flowing) || flowing.getSource() != fluid) continue;
             // Carriers and air's trace gases exist only as parts of a mixture, with no container of their own.
             if (fluid instanceof net.createplant.mixture.MixtureFluid || fluid == net.createplant.registry.CEMixtures.OTHER_GASES.get()) continue;
+            if (PlantFluid.NO_BUCKET.contains(id.getPath())) { h.assertTrue(fluid.getBucket() == Items.AIR && FluidUtil.getFilledBucket(new FluidStack(fluid, 1000)).isEmpty(), "Internal stream has no bucket: " + id); continue; }
             // Retired state entries fill their substance's bucket with the matching state.
             var stack = FluidUtil.getFilledBucket(new FluidStack(fluid, 1000));
             boolean listed = tabs.stream().anyMatch(t -> t.getDisplayItems().stream().anyMatch(entry -> entry.is(stack.getItem())));
@@ -44,21 +46,6 @@ public class ProcessRemovalGameTests {
         }
         java.nio.file.Files.writeString(java.nio.file.Path.of("creative-fluid-buckets.json"), new com.google.gson.GsonBuilder().setPrettyPrinting().create().toJson(java.util.Map.of("checked", checked, "missing", missing)));
         h.assertTrue(missing.isEmpty(), "All plant fluids have an actual container in the creative tab: " + missing);
-        h.succeed();
-    }
-
-    @GameTest(template = "test_empty")
-    public static void gasBucketRoundTripPreservesGradesAndMixtureData(GameTestHelper h) {
-        var gas = new FluidStack(net.createplant.registry.CEGasBell.CONTAMINATED_GAS.get(), 1000);
-        gas.set(net.createplant.registry.CEGasBell.GAS_CONTENTS.get(), new net.createplant.chemistry.WasteGas(.002, 1400, .04, 5));
-        net.createplant.thermal.FluidState.setKelvin(gas, 573.15);
-        var bucket = FluidUtil.getFilledBucket(gas);
-        var loaded = ItemStack.parse(h.getLevel().registryAccess(), bucket.save(h.getLevel().registryAccess())).orElseThrow();
-        var handler = FluidUtil.getFluidHandler(loaded).orElseThrow();
-        var preview = handler.drain(1000, net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.SIMULATE);
-        h.assertTrue(FluidStack.isSameFluidSameComponents(preview, gas) && FluidUtil.getFluidContained(loaded).orElseThrow().getAmount() == 1000, "Saving and simulating the container retain its mixture and heat grade without consuming it");
-        var actual = handler.drain(1000, net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE);
-        h.assertTrue(FluidStack.isSameFluidSameComponents(actual, gas) && actual.getAmount() == 1000 && handler.getContainer().is(Items.BUCKET), "Native draining returns the same finite gas and one empty bucket");
         h.succeed();
     }
 

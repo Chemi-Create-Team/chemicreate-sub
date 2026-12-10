@@ -53,8 +53,6 @@
   {"smiles":"CC(C)c1ccccc1","fluids":["cumene"]},
   {"smiles":"Oc1ccccc1","fluids":["phenol"]},
   {"smiles":"Clc1ccccc1","fluids":["chlorobenzene"]},
-  {"smiles":"COP(OC)OC","fluids":["trimethyl_phosphite"]},
-  {"smiles":"CP(=O)(OC)OC","fluids":["dimethyl_methylphosphonate"]},
   {"smiles":"CCCCOP(=O)(OCCCC)OCCCC","fluids":["tributyl_phosphate"]},
   {"smiles":"F[U](F)(F)(F)(F)F","fluids":["uranium_hexafluoride","compact_enriched_uranium_hexafluoride","depleted_uranium_hexafluoride","enriched_uranium_hexafluoride"]},
   {"smiles":"[Na+].[Cl-]","fluids":["brine"]},

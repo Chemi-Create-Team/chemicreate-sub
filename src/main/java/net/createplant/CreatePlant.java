@@ -53,6 +53,7 @@ public class CreatePlant {
         net.createplant.registry.CESafety.register(modEventBus);
         net.createplant.registry.CEFurnace.register(modEventBus);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.createplant.event.PlantStructureEvents::changed);
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.createplant.transport.PipeConnections::changed);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.createplant.event.PlantStructureEvents::unloaded);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.createplant.event.FacilityAchievements::tick);
         net.createplant.registry.CEWaterTreatment.register(modEventBus);

@@ -149,7 +149,9 @@ public final class ContinuousReactions {
 
     /** Runs the reactions of the vessel's contents for {@code seconds}, in sub-steps. */
     public static void step(VesselNode node,double seconds) {
-        for(double left=seconds;left>1e-9;) {
+        // ponytail: past MAX_SUBSTEPS the rest of the period is dropped, so a very fast reaction runs slower than its rate law; an implicit solver would lift that.
+        double left=seconds;
+        for(int i=0;i<MAX_SUBSTEPS && left>1e-9;i++) {
             double used=substep(node,left);
             if(!(used>0))return;
             left-=used;
