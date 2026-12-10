@@ -40,14 +40,14 @@ public final class SteelworksGameTests {
             "The superheated press recipe consumes sand and lime and yields four bricks");
 
         var casting = basin(helper, new BlockPos(14, 4, 5), HeatLevel.NONE);
-        insert(casting, new ItemStack(CEItems.STEEL_INGOT.get(), 8));
-        helper.assertTrue(BasinRecipe.apply(casting, recipe(helper, "compacting/cast_steel_slab")),
-            "The existing mechanical press can compact steel ingots into a slab with no extra heat");
+        insert(casting, new ItemStack(CEItems.STAINLESS_STEEL_INGOT.get(), 8));
+        helper.assertTrue(BasinRecipe.apply(casting, recipe(helper, "compacting/cast_stainless_steel_slab")),
+            "The existing mechanical press can compact stainless steel ingots into a slab with no extra heat");
         var cast = casting.getOutputInventory().getStackInSlot(0);
-        var rolling = (ContinuousFactoryRecipe) recipe(helper, "continuous_processing/thick_steel_plate");
-        helper.assertTrue(cast.is(CEConverter.CAST_STEEL_SLAB.get())
+        var rolling = (ContinuousFactoryRecipe) recipe(helper, "continuous_processing/thick_stainless_plate");
+        helper.assertTrue(cast.is(CEConverter.CAST_STAINLESS_STEEL_SLAB.get())
             && rolling.matches(new SingleRecipeInput(cast), helper.getLevel())
-            && rolling.result().is(CEContinuousFactory.THICK_STEEL_PLATE.get()), "The slab goes directly into the tandem mill");
+            && rolling.result().is(CEContinuousFactory.THICK_STAINLESS_PLATE.get()), "The slab goes directly into the tandem mill");
         helper.succeed();
     }
 

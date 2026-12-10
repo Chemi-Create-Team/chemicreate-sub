@@ -13,7 +13,7 @@
   "heat": 0,
   "starting_thickness": 0.58,
   "auxiliary": {
-    "item": "create_refinery_n_reactors:steel_block",
+    "item": "create_refinery_n_reactors:stainless_steel_block",
     "count": 2
   }
 }

@@ -569,13 +569,10 @@ route('molybdenum', ('From molybdenite to molybdenum', '輝水鉛鉱からモリ
     step('vessel', 'pressure_reaction/molybdenum_ingot', 'Reduce the oxide with hydrogen to obtain molybdenum. Keep an oxide branch for the blue pigment family.', '酸化物を水素で還元してモリブデンを得ます。酸化物の一部は青色顔料の系列へ送ります。', '用氢还原氧化物制钼，留一支氧化物供蓝色颜料系列。'),
 ])
 
-route('steel', ('From iron feed to steel and stainless steel', '鉄原料から鋼鉄とステンレス鋼を作る', '从铁原料制钢与不锈钢'),
-    ['carbon_powder', 'unprocessed_steel', 'heated_unfinished_steel', 'steel_ingot', 'steel_block', 'stainless_steel_ingot', 'stainless_steel_sheet', 'stainless_steel_block'], [
-    step('crushing', 'crushing/carbon_powder_from_coal', 'Crush coal into carbon powder. One coal supplies the carbon for four iron ingots.', '石炭を破砕して炭素粉を作ります。石炭1個分の炭素粉で鉄インゴット4個を加工できます。', '粉碎煤得到碳粉。1份煤的碳粉可加工4个铁锭。'),
+route('steel', ('From iron feed to stainless steel', '鉄原料からステンレス鋼を作る', '从铁原料制取不锈钢'),
+    ['carbon_powder', 'stainless_steel_ingot', 'stainless_steel_sheet', 'stainless_steel_block'], [
+    step('crushing', 'crushing/carbon_powder_from_coal', 'Crush coal into carbon powder. One coal makes one carbon powder, the reductant for ferrochrome.', '石炭を破砕して炭素粉を作ります。石炭1個から炭素粉1個ができ、フェロクロムの還元に使います。', '粉碎煤得到碳粉。1份煤得到1份碳粉，用于冶炼铬铁。'),
     step('crushing', 'crushing/carbon_powder_from_charcoal', 'Charcoal works the same way in Crushing Wheels: one charcoal gives one carbon powder. A Millstone turns both fuels into dye instead.', '木炭も粉砕ホイールで炭素粉1個になります。石臼では石炭・木炭とも染料になるため使えません。', '木炭同样可用粉碎轮制得1份碳粉。磨石会把煤和木炭磨成染料，不能用于此步。'),
-    step('mixing', 'mixing/unprocessed_steel', 'Superheat the burner with a Blaze Cake. Mix four iron ingots and one carbon powder in the basin to obtain four steel workpieces; ordinary heat cannot run this recipe.', 'ブレイズケーキでバーナーを超加熱します。鉢で鉄インゴット4個と炭素粉1個を混ぜ、中間素材4個を作ります。通常の加熱では作れません。', '用烈焰蛋糕超级加热燃烧室，搅拌4个铁锭与1份碳粉，得到4份钢中间材料；普通加热无法加工。'),
-    step('pressing', 'sequenced_assembly/steel_ingot', 'Pass each workpiece through a Mechanical Press five times. Four workpieces yield exactly four steel ingots; intermediate passes retain their assembly progress.', '中間素材をそれぞれメカニカルプレスへ5回通します。4個の中間素材から鋼鉄インゴット計4個になり、加工途中は進捗を保持します。', '每份中间材料经过动力压机五次。4份材料共得4个钢锭，加工中保留组装进度。'),
-    step('crafting', 'steel_block', 'Compress steel ingots into a steel block for equipment frames and vessel walls. Craft the block back into ingots when needed; Create industrial iron remains a separate decorative material.', '鋼鉄インゴットを圧縮し、設備の骨組みや槽の壁に使う鋼鉄ブロックにします。ブロックはインゴットへ戻せ、Createの鋼材ブロックとは別の素材です。', '将钢锭压成钢块用于设备框架与容器壁，也可拆回钢锭；Create工业铁块为独立的装饰材料。'),
     step('mixing', 'mixing/stainless_steel_from_ferrochrome', 'Superheat iron, ferrochrome and nickel in a basin to make stainless steel ingots.', '鉢で鉄・フェロクロム・ニッケルを超過熱し、ステンレス鋼インゴットを作ります。', '在工作盆中超级加热铁、铬铁和镍，得到不锈钢锭。'),
     step('pressing', 'pressing/stainless_steel_sheet', 'Press the recovered stainless steel into sheets for chemical vessels and corrosion-resistant equipment.', '回収したステンレス鋼を板にプレスし、化学槽や耐食設備へ使います。', '把回收不锈钢压成板，用于化学容器与耐腐蚀设备。'),
 ])

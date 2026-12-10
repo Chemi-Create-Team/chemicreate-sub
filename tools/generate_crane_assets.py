@@ -492,7 +492,7 @@ def ponder():
     for x in range(10, 14):
         for z in range(5, 9):
             if x in (10, 13) or z in (5, 8):
-                for y in range(8, cap_y + 1): s.block(x, y, z, NS + 'steel_block')
+                for y in range(8, cap_y + 1): s.block(x, y, z, NS + 'stainless_steel_block')
             else: s.block(x, 8, z, NS + 'fuel_pool')
     for x in (2, 15):
         for z in (2, 12):

@@ -2,11 +2,11 @@
   "machine": "rolling_mill",
   "type": "create_refinery_n_reactors:continuous_processing",
   "feed": {
-    "item": "create_refinery_n_reactors:steel_ingot",
+    "tag": "c:ingots/stainless_steel",
     "count": 3
   },
   "result": {
-    "id": "create_refinery_n_reactors:steel_rail_stock",
+    "id": "create_refinery_n_reactors:stainless_rail_stock",
     "count": 6
   },
   "work": 400,

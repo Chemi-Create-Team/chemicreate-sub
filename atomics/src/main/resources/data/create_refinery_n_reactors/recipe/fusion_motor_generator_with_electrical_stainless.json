@@ -11,7 +11,7 @@
       "item": "create:copper_sheet"
     },
     "E": {
-      "item": "create_refinery_n_reactors:electrical_steel_sheet"
+      "item": "create_refinery_n_reactors:electrical_stainless_sheet"
     },
     "P": {
       "item": "create:precision_mechanism"

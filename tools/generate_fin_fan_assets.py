@@ -496,7 +496,7 @@ def shroud():
             lining.putalpha(deck.getchannel('A'))
             lining.save(P / f'fan_deck_lining_{part}.png')
         textures = {'wall': C+'fan_shroud_wall', 'lining': C+'stainless', 'sheet': F+'exhaust_cowl',
-                    'hem': NS+'block/steel_block', 'deck': C+f'fan_deck_{part}',
+                    'hem': NS+'block/stainless_steel_block', 'deck': C+f'fan_deck_{part}',
                     'deck_lining': F+f'fan_deck_lining_{part}', 'particle': C+'fan_shroud_wall'}
         write(A / f'models/block/cooling_fan_shroud/{part}.json', model(textures, elements, render_type='minecraft:cutout'))
 

@@ -19,21 +19,21 @@ public final class ContinuousFactoryPonderScenes {
     private ContinuousFactoryPonderScenes() { }
 
     public static void kiln(SceneBuilder builder, SceneBuildingUtil util) { show(builder, util, FactoryKind.KILN, 10, new ItemStack(Items.CALCITE)); }
-    public static void mill(SceneBuilder builder, SceneBuildingUtil util) { show(builder, util, FactoryKind.MILL, 10, CEMetals.STEEL_BLOCK.toStack()); }
+    public static void mill(SceneBuilder builder, SceneBuildingUtil util) { show(builder, util, FactoryKind.MILL, 10, CEMetals.STAINLESS_STEEL_BLOCK.toStack()); }
     public static void winder(SceneBuilder builder, SceneBuildingUtil util) { show(builder, util, FactoryKind.WINDER, 6, CEMetals.ENAMELLED_COPPER_WIRE.toStack()); }
 
     /** One rolled product: what goes in (and the side material), the line it needs, the speed match, the product and its use. */
     public record Rolled(String id, int stands, String feed, int feedCount, String auxiliary, int auxiliaryCount, int count, String use) { }
 
     public static final java.util.List<Rolled> ROLLED = java.util.List.of(
-        new Rolled("thick_steel_plate", 2, "cast_steel_slab", 1, null, 0, 3, "reactor_top_cap"),
-        new Rolled("stainless_clad_plate", 2, "thick_steel_plate", 1, "stainless_steel_sheet", 1, 2, "fusion_vacuum_vessel"),
+        new Rolled("thick_stainless_plate", 2, "cast_stainless_steel_slab", 1, null, 0, 3, "reactor_top_cap"),
+        new Rolled("stainless_clad_plate", 2, "thick_stainless_plate", 1, "stainless_steel_sheet", 1, 2, "fusion_vacuum_vessel"),
         new Rolled("lead_sheet", 2, "lead_ingot", 1, null, 0, 2, "biological_shield"),
         new Rolled("zircaloy_cladding_tube", 3, "zirconium_ingot", 3, "nickel_ingot", 1, 8, "fuel_rod"),
         new Rolled("titanium_sheet", 3, "titanium_block", 1, null, 0, 12, "low_pressure_turbine_blade"),
         new Rolled("copper_foil", 4, "minecraft:copper_block", 1, null, 0, 12, "lithium_ion_battery_casing"),
         new Rolled("aluminum_foil", 4, "aluminum_ingot", 4, null, 0, 12, "lithium_ion_battery_casing"),
-        new Rolled("electrical_steel_sheet", 4, "steel_block", 1, "minecraft:quartz", 2, 6, "fusion_motor_generator"),
+        new Rolled("electrical_stainless_sheet", 4, "stainless_steel_block", 1, "minecraft:quartz", 2, 6, "fusion_motor_generator"),
         new Rolled("gold_foil", 5, "minecraft:gold_block", 1, null, 0, 32, "cryogenic_tank"),
         new Rolled("stainless_steel_ingot", 3, "cast_stainless_steel_slab", 1, null, 0, 8, "stainless_steel_sheet"));
 

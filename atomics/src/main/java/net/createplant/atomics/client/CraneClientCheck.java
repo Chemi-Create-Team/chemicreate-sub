@@ -79,7 +79,7 @@ public final class CraneClientCheck {
         }
         for (int x = 10; x <= 13; x++) for (int z = 5; z <= 8; z++) {
             boolean wall = x == 10 || x == 13 || z == 5 || z == 8;
-            if (wall) for (int y = 8; y <= 8 + FuelPoolStructure.DEPTH; y++) level.setBlock(at(x, y, z), CEMetals.STEEL_BLOCK.get().getBlock().defaultBlockState(), 3);
+            if (wall) for (int y = 8; y <= 8 + FuelPoolStructure.DEPTH; y++) level.setBlock(at(x, y, z), CEMetals.STAINLESS_STEEL_BLOCK.get().getBlock().defaultBlockState(), 3);
             else level.setBlock(at(x, 8, z), CENuclear.FUEL_POOL.get().defaultBlockState(), 3);
         }
         var coolant = level.getCapability(Capabilities.FluidHandler.BLOCK, at(11, 8, 6), Direction.DOWN);

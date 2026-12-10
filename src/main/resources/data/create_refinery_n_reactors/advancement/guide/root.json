@@ -12,7 +12,7 @@
     "frame": "task",
     "show_toast": true,
     "announce_to_chat": false,
-    "background": "create_refinery_n_reactors:textures/block/steel_block.png"
+    "background": "create_refinery_n_reactors:textures/block/stainless_steel_block.png"
   },
   "criteria": {
     "joined": {

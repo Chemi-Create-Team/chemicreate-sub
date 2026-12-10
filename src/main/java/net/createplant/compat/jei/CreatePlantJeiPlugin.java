@@ -55,7 +55,6 @@ public class CreatePlantJeiPlugin implements IModPlugin {
 
     private static List<Kind> kinds() {
         if (kinds == null) kinds = List.of(
-            new Kind("forging_byproducts", "plant/steel_forging", CEItems.STEEL_SLAG.get(), CEItems.PIG_IRON.get()),
             new Kind("stirred_reactor", "plant/reactor_plant_stirred", CEReactor.STIRRER.get(), CETransport.STIRRED_TANK.get(), CETransport.COVERED_STIRRED_TANK.get(), CEReactor.STIRRER.get(), AllBlocks.BLAZE_BURNER.get()),
             new Kind("tray_reactor", "plant/uranium_preparation", CEReactor.TRAY.get(), CETransport.REACTION_TOWER.get(), CEReactor.TRAY.get(), AllBlocks.BLAZE_BURNER.get()),
             new Kind("reaction_vessel", "plant/reaction_tower", CEReactor.TRAY.get(), CETransport.REACTION_TOWER.get(), CEReactor.TRAY.get()),
@@ -127,7 +126,6 @@ public class CreatePlantJeiPlugin implements IModPlugin {
                     note("entrained_gasification", recipe.duration())).withFluidOptions(List.of(steam)));
             }).toList());
         registration.addRecipes(type("clarifying"), ordinaryRoutesFirst(wetReactions(CERecipeTypes.CLARIFYING)));
-        registration.addRecipes(type("forging_byproducts"), List.of(new PlantProcess(List.of(List.of(CEItems.PIG_IRON.toStack())), List.of(), List.of(), List.of(CEItems.STEEL_INGOT.toStack(), CEItems.STEEL_SLAG.toStack()), List.of(), note("forging_byproducts"))));
         if (Minecraft.getInstance().level != null) {
             registration.addRecipes(type("cell_electrolysis"), ElectrolysisProcess.all().stream().filter(ElectrolysisProcess::electrowinning).map(recipe -> new PlantProcess(List.of(), List.of(f(recipe.feed(), recipe.input())), List.of(), List.of(new ItemStack(recipe.metal(), recipe.metalAmount())), List.of(f(recipe.recovered(), recipe.recoveredAmount())), note(recipe.metalAmount() == 4 ? "electrowinning_sx" : "electrowinning", Math.round(recipe.cycleWork() / 1000)))).toList());
         }

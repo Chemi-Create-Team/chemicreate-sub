@@ -910,9 +910,9 @@
     "zh_cn": "敞口乏燃料池"
   },
   "fuel_pool.structure": {
-    "en_us": "Lay 2–9 by 2–9 rack tiles. Enclose them in steel-block walls, 23 blocks high from the rack floor, leaving the 22 blocks above each rack empty.",
-    "ja_jp": "ラックを縦横2～9枚の長方形に並べ、床と同じ高さから23段の鋼鉄ブロックで囲みます。ラックの上22ブロックは空けてください。",
-    "zh_cn": "铺设2–9×2–9格格架，用钢块围成从格架底面起高23格的池壁，各格架上方22格留空。"
+    "en_us": "Lay 2–9 by 2–9 rack tiles. Enclose them in stainless-steel-block walls, 23 blocks high from the rack floor, leaving the 22 blocks above each rack empty.",
+    "ja_jp": "ラックを縦横2～9枚の長方形に並べ、床と同じ高さから23段のステンレス鋼ブロックで囲みます。ラックの上22ブロックは空けてください。",
+    "zh_cn": "铺设2–9×2–9格格架，用不锈钢块围成从格架底面起高23格的池壁，各格架上方22格留空。"
   },
   "fuel_pool.water": {
     "en_us": "Supply water beneath the racks, at least 22,000 mB per rack.",
@@ -2815,34 +2815,19 @@
     "zh_cn": "从辉钼矿制取钼"
   },
   "guide.manufacturing_steel.step_1": {
-    "en_us": "Crush coal into carbon powder. One coal supplies the carbon for four iron ingots.\n%s → %s",
-    "ja_jp": "石炭を破砕して炭素粉を作ります。石炭1個分の炭素粉で鉄インゴット4個を加工できます。\n%s → %s",
-    "zh_cn": "粉碎煤得到碳粉。1份煤的碳粉可加工4个铁锭。\n%s → %s"
+    "en_us": "Crush coal into carbon powder. One coal makes one carbon powder, the reductant for ferrochrome.\n%s → %s",
+    "ja_jp": "石炭を破砕して炭素粉を作ります。石炭1個から炭素粉1個ができ、フェロクロムの還元に使います。\n%s → %s",
+    "zh_cn": "粉碎煤得到碳粉。1份煤得到1份碳粉，用于冶炼铬铁。\n%s → %s"
   },
   "guide.manufacturing_steel.step_2": {
     "en_us": "Charcoal works the same way in Crushing Wheels: one charcoal gives one carbon powder. A Millstone turns both fuels into dye instead.\n%s → %s",
     "ja_jp": "木炭も粉砕ホイールで炭素粉1個になります。石臼では石炭・木炭とも染料になるため使えません。\n%s → %s",
     "zh_cn": "木炭同样可用粉碎轮制得1份碳粉。磨石会把煤和木炭磨成染料，不能用于此步。\n%s → %s"
   },
-  "guide.manufacturing_steel.step_3": {
-    "en_us": "Superheat the burner with a Blaze Cake. Mix four iron ingots and one carbon powder in the basin to obtain four steel workpieces; ordinary heat cannot run this recipe.\n%s → %s",
-    "ja_jp": "ブレイズケーキでバーナーを超加熱します。鉢で鉄インゴット4個と炭素粉1個を混ぜ、中間素材4個を作ります。通常の加熱では作れません。\n%s → %s",
-    "zh_cn": "用烈焰蛋糕超级加热燃烧室，搅拌4个铁锭与1份碳粉，得到4份钢中间材料；普通加热无法加工。\n%s → %s"
-  },
-  "guide.manufacturing_steel.step_4": {
-    "en_us": "Pass each workpiece through a Mechanical Press five times. Four workpieces yield exactly four steel ingots; intermediate passes retain their assembly progress.\n%s → %s",
-    "ja_jp": "中間素材をそれぞれメカニカルプレスへ5回通します。4個の中間素材から鋼鉄インゴット計4個になり、加工途中は進捗を保持します。\n%s → %s",
-    "zh_cn": "每份中间材料经过动力压机五次。4份材料共得4个钢锭，加工中保留组装进度。\n%s → %s"
-  },
-  "guide.manufacturing_steel.step_5": {
-    "en_us": "Compact steel ingots into steel blocks for frames and vessel walls. Unpack them when ingots are needed.\n%s → %s",
-    "ja_jp": "鋼鉄インゴットをブロックにまとめ、架台や槽の壁へ使います。必要ならインゴットへ戻せます。\n%s → %s",
-    "zh_cn": "将钢锭压成钢块，用于机架与槽壁，也可还原为钢锭。\n%s → %s"
-  },
   "guide.manufacturing_steel.title": {
-    "en_us": "From iron feed to steel and stainless steel",
-    "ja_jp": "鉄原料から鋼鉄とステンレス鋼を作る",
-    "zh_cn": "从铁原料制钢与不锈钢"
+    "en_us": "From iron feed to stainless steel",
+    "ja_jp": "鉄原料からステンレス鋼を作る",
+    "zh_cn": "从铁原料制取不锈钢"
   },
   "guide.manufacturing_pigments.step_1": {
     "en_us": "Combine iron and water in a basin to prepare the black iron-oxide pigment.\n%s → %s",
@@ -3045,7 +3030,7 @@
     "zh_cn": "把回收氦原料送入1×1转子槽，顶部取氦，侧面取分离出的氮。\n%s → %s"
   },
   "guide.manufacturing_liquid_helium.step_2": {
-    "en_us": "Build a 3×3×3 steel shell with a central regenerator and front drive. Connect He above, 32 RPM or more at the shaft, and cooling water on the left.",
+    "en_us": "Build a 3×3×3 stainless steel shell with a central regenerator and front drive. Connect He above, 32 RPM or more at the shaft, and cooling water on the left.",
     "ja_jp": "中央に再生器、正面に駆動部を置き、3×3×3で囲みます。上へHe、軸へ32 RPM以上、左へ冷却水を送ります。",
     "zh_cn": "中央放再生器、正面放驱动部，围成3×3×3。顶部送He，轴输入至少32 RPM，左侧送冷却水。"
   },
@@ -3069,7 +3054,7 @@
     "ja_jp": "水と液体窒素を槽へ入れます。製氷レシピで氷と窒素ガスを作ります。\n%s → %s",
     "zh_cn": "向槽内供应水和液氮，制冰配方生成冰和氮气。\n%s → %s"
   },
-  "guide.manufacturing_steel.step_6": {
+  "guide.manufacturing_steel.step_3": {
     "en_us": "Superheat iron, ferrochrome and nickel in a basin to make stainless steel ingots.\n%s → %s",
     "ja_jp": "鉢で鉄・フェロクロム・ニッケルを超過熱し、ステンレス鋼インゴットを作ります。\n%s → %s",
     "zh_cn": "在工作盆中超级加热铁、铬铁和镍，得到不锈钢锭。\n%s → %s"
@@ -3185,14 +3170,14 @@
     "zh_cn": "低温液化器的组装与连接"
   },
   "helium_cold_box.base": {
-    "en_us": "Build the bottom 3×3 layer from steel blocks. The jacket is three layers high.",
-    "ja_jp": "鋼鉄ブロックで3×3の底を作ります。外殻は3段の高さです。",
-    "zh_cn": "用钢块铺3×3底层，外壳共三层。"
+    "en_us": "Build the bottom 3×3 layer from stainless steel blocks. The jacket is three layers high.",
+    "ja_jp": "ステンレス鋼ブロックで3×3の底を作ります。外殻は3段の高さです。",
+    "zh_cn": "用不锈钢块铺3×3底层，外壳共三层。"
   },
   "helium_cold_box.core": {
-    "en_us": "Place one cryogenic regenerator at the exact centre. Complete the other 26 positions with steel blocks.",
-    "ja_jp": "ちょうど中央に極低温再生器を1個置き、残る26マスを鋼鉄ブロックで埋めます。",
-    "zh_cn": "正中心放一个低温回热器，其余26格填钢块。"
+    "en_us": "Place one cryogenic regenerator at the exact centre. Complete the other 26 positions with stainless steel blocks.",
+    "ja_jp": "ちょうど中央に極低温再生器を1個置き、残る26マスをステンレス鋼ブロックで埋めます。",
+    "zh_cn": "正中心放一个低温回热器，其余26格填不锈钢块。"
   },
   "helium_cold_box.drive": {
     "en_us": "Fit the cold-box drive outside a face centre, with its shaft pointing outward. Feed at least 32 RPM through that shaft.",
@@ -3344,45 +3329,10 @@
     "ja_jp": "石けんを使うか清水に入り、皮膚と服を洗います。汚染面も石けんで洗えますが、排水先と脱いだ服は隔離してください。",
     "zh_cn": "用肥皂或清水清洗皮肤与衣物，也可用肥皂清洗污染表面；隔离排水和脱下的脏衣。"
   },
-  "guide.manufacturing_steel.step_7": {
+  "guide.manufacturing_steel.step_4": {
     "en_us": "Press the recovered stainless steel into sheets for chemical vessels and corrosion-resistant equipment.\n%s → %s",
     "ja_jp": "回収したステンレス鋼を板にプレスし、化学槽や耐食設備へ使います。\n%s → %s",
     "zh_cn": "把回收不锈钢压成板，用于化学容器与耐腐蚀设备。\n%s → %s"
-  },
-  "steel_forging.title": {
-    "en_us": "Forge steel along a belt",
-    "ja_jp": "ベルトラインで鋼鉄を鍛造する",
-    "zh_cn": "在传送带上锻造钢"
-  },
-  "steel_forging.pig": {
-    "en_us": "Mix one iron ingot and one charcoal in a heated Basin to make pig iron.",
-    "ja_jp": "加熱した鉢で鉄インゴット1個と木炭1個を混ぜ、銑鉄を作ります。",
-    "zh_cn": "在加热的工作盆中混合1个铁锭和1个木炭，制成生铁。"
-  },
-  "steel_forging.press": {
-    "en_us": "Feed pig iron onto the belt. The first press starts the heated unfinished steel.",
-    "ja_jp": "銑鉄をベルトへ入れ、最初のプレスで赤熱した未完成鋼にします。",
-    "zh_cn": "将生铁送上传送带，第一次锻压开始炽热钢坯的加工。"
-  },
-  "steel_forging.heat": {
-    "en_us": "Blow air through lava to reheat it. Iron bars contain the lava; slow the belt so heating finishes.",
-    "ja_jp": "溶岩を通した風で再加熱します。鉄格子で溶岩を止め、加工が終わる速さまでベルトを落とします。",
-    "zh_cn": "用穿过熔岩的气流重新加热。用铁栏杆挡住熔岩，并降低带速以完成加热。"
-  },
-  "steel_forging.fold": {
-    "en_us": "Use a second press to fold the hot steel. Heating twice cannot replace this press.",
-    "ja_jp": "2台目のプレスで折り返します。加熱だけを繰り返しても工程は進みません。",
-    "zh_cn": "用第二台压机折叠热钢，反复加热不能代替这次锻压。"
-  },
-  "steel_forging.repeat": {
-    "en_us": "Repeat press, reheat and fold three times: nine operations. Unfinished work keeps its saved progress.",
-    "ja_jp": "プレス・再加熱・折り返しを3周、計9工程行います。途中で保管しても進捗は残ります。",
-    "zh_cn": "锻压、再加热和折叠重复3轮，共9步。中途储存会保留进度。"
-  },
-  "steel_forging.output": {
-    "en_us": "Collect one steel ingot. Only the final fold has a 25% chance of extra slag; leave room for both.",
-    "ja_jp": "鋼鉄インゴットを1個回収します。最後の折り返しでだけ25%のスラグが別に出るので、両方の収納を用意します。",
-    "zh_cn": "回收1个钢锭。只有最后一次折叠有25%的概率额外产出炉渣，请为两者留出空间。"
   },
   "fluorite_sources.title": {
     "en_us": "Make fluorite with fans or mixing",
@@ -3900,9 +3850,9 @@
     "zh_cn": "请使用专用搅拌槽来搅拌原料。"
   },
   "vessel_internals.install": {
-    "en_us": "Use a crafting table with one Stainless Tank, seven Steel Ingots and one Shaft. Build the tank 3×3 and mount the stirrer on its roof centre. Drive it with a cogwheel alongside it.",
-    "ja_jp": "作業台でステンレスタンク1個、鋼鉄インゴット7個、シャフト1本から作ります。 撹拌槽を3×3に組み、天面中央に撹拌機を置きます。横の歯車をかみ合わせて駆動します。",
-    "zh_cn": "用工作台将1个不锈钢罐、7个钢锭和1根传动杆合成为搅拌槽。 将搅拌槽搭成3×3，在顶部中央安装搅拌器，通过侧面啮合的齿轮驱动。"
+    "en_us": "Use a crafting table with one Stainless Tank, seven Stainless Steel Ingots and one Shaft. Build the tank 3×3 and mount the stirrer on its roof centre. Drive it with a cogwheel alongside it.",
+    "ja_jp": "作業台でステンレスタンク1個、ステンレス鋼インゴット7個、シャフト1本から作ります。 撹拌槽を3×3に組み、天面中央に撹拌機を置きます。横の歯車をかみ合わせて駆動します。",
+    "zh_cn": "用工作台将1个不锈钢罐、7个不锈钢锭和1根传动杆合成为搅拌槽。 将搅拌槽搭成3×3，在顶部中央安装搅拌器，通过侧面啮合的齿轮驱动。"
   },
   "vessel_basin.impeller": {
     "en_us": "Mount the stirrer on a stirred tank at least two layers high. You can load it through the open top.",

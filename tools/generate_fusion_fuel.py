@@ -108,7 +108,7 @@ def texts():
     tr('cold_box.' + NS[:-1] + '.output', 'Liquid He: %s mB / shaft: %s kW', '液体He: %s mB / 軸入力: %s kW', '液氦: %s mB / 轴功率: %s kW')
     tr('fusion_fuel.create_refinery_n_reactors.targets', 'Targets: %s exposed / %s ready / %s%%', 'ターゲット: 照射中%s本 / 完了%s本 / %s%%', '靶棒: 辐照%s根 / 完成%s根 / %s%%')
     states = {
-        'structure': ('Needs a 3x3x3 steel-block jacket and central regenerator', '鋼鉄ブロック3×3×3の断熱箱と中央の再生熱交換器が必要'),
+        'structure': ('Needs a 3x3x3 stainless-steel-block jacket and central regenerator', 'ステンレス鋼ブロック3×3×3の断熱箱と中央の再生熱交換器が必要'),
         'unloaded': ('Cold box chunk unloaded', 'コールドボックスのチャンクが未ロード'),
         'speed': ('Supply at least 32 RPM and enough stress capacity', '32 RPM以上の回転と応力容量が必要'),
         'redstone': ('Stopped by redstone', 'レッドストーンで停止中'),

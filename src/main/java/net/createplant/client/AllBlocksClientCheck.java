@@ -151,7 +151,7 @@ public final class AllBlocksClientCheck {
         int zBase = joinedPanelPage * PAGE_SPACING;
         for (int x = -3; x <= 17; x++) for (int z = -4; z <= 4; z++)
             level.setBlock(origin.offset(x, -1, zBase + z), Blocks.SMOOTH_STONE.defaultBlockState(), Block.UPDATE_CLIENTS);
-        String[] ids = {"stainless_steel_block", "titanium_block", "industrial_iron_block", "steel_block"};
+        String[] ids = {"stainless_steel_block", "titanium_block", "industrial_iron_block"};
         List<JoinedPanel> panels = new ArrayList<>();
         for (int column = 0; column < ids.length; column++) {
             boolean reference = column == 2;

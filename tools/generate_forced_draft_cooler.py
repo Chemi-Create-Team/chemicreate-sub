@@ -22,7 +22,7 @@ MATERIALS = {
     "galvanized": NS + BASE + "galvanized",
     "tube": NS + BASE + "finned_tube",
     "blade": NS + BASE + "blade",
-    "hub_steel": NS + "block/steel_block",
+    "hub_steel": NS + "block/stainless_steel_block",
     "copper": "create:block/copper_casing",
     "iron": NS + "block/chemical/cast_iron",
     "frame": NS + "block/chemical/fan_shroud_wall",

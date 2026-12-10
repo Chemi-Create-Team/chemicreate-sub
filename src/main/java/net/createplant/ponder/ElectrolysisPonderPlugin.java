@@ -51,8 +51,6 @@ public class ElectrolysisPonderPlugin implements PonderPlugin {
             helper.forComponents(tutorial.components().stream().map(name -> name.contains(":") ? ResourceLocation.parse(name) : CreatePlant.location(name)).toArray(ResourceLocation[]::new))
                 .addStoryBoard(tutorial.storyboard(), (scene, util) -> PlantPonderScenes.show(scene, util, tutorial));
         }
-        helper.forComponents(CreatePlant.location("pig_iron"), CreatePlant.location("heated_unfinished_steel"), CreatePlant.location("steel_ingot"), CreatePlant.location("steel_slag"))
-            .addStoryBoard("plant/steel_forging", ForgingPonderScenes::steel);
         helper.forComponents(CreatePlant.location("fluorite"))
             .addStoryBoard("plant/fluorite_sources", ForgingPonderScenes::fluorite);
         helper.forComponents(CreatePlant.location("gas_receiver")).addStoryBoard("plant/pulsation_tube",PulsationTubePonderScenes::tube);

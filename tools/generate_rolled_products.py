@@ -51,9 +51,9 @@ def gold(d):  # thin crumpled foil
 
 # product: (stands, burner) — burner 'smouldering' is a burner that is out (cold rolling)
 PRODUCTS = {
-    'thick_steel_plate': (2, 'kindled'), 'stainless_clad_plate': (2, 'kindled'), 'lead_sheet': (2, 'smouldering'),
+    'thick_stainless_plate': (2, 'kindled'), 'stainless_clad_plate': (2, 'kindled'), 'lead_sheet': (2, 'smouldering'),
     'zircaloy_cladding_tube': (3, 'kindled'), 'titanium_sheet': (3, 'seething'),
-    'copper_foil': (4, 'kindled'), 'aluminum_foil': (4, 'kindled'), 'electrical_steel_sheet': (4, 'smouldering'),
+    'copper_foil': (4, 'kindled'), 'aluminum_foil': (4, 'kindled'), 'electrical_stainless_sheet': (4, 'smouldering'),
     'gold_foil': (5, 'kindled'), 'stainless_steel_ingot': (3, 'kindled'),
 }
 
@@ -85,7 +85,7 @@ def ponder(name, stands, burner):
 
 if __name__ == '__main__':
     for product, (stands, burner) in PRODUCTS.items(): ponder(product, stands, burner)
-    item('electrical_steel_sheet', electrical)
+    item('electrical_stainless_sheet', electrical)
     item('stainless_clad_plate', clad)
     item('lead_sheet', lead)
     item('gold_foil', gold)

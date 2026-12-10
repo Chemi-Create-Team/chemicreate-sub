@@ -2,15 +2,15 @@
   "machine": "rolling_mill",
   "type": "create_refinery_n_reactors:continuous_processing",
   "feed": {
-    "item": "create_refinery_n_reactors:steel_block",
+    "tag": "create_refinery_n_reactors:plate_rolling_stock",
     "count": 1
   },
   "result": {
-    "id": "create_refinery_n_reactors:steel_h_beam",
+    "id": "create_refinery_n_reactors:thick_stainless_plate",
     "count": 3
   },
   "work": 400,
   "heat": 1,
-  "starting_thickness": 0.67,
-  "min_stands": 4
+  "starting_thickness": 0.78,
+  "max_stands": 2
 }

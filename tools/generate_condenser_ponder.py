@@ -36,7 +36,7 @@ for x in range(9, 12):
 for y in range(1, 6):
     for z in range(2, 5):
         if (y, z) != (3, 3):
-            s.block(12, y, z, NS + 'steel_block')
+            s.block(12, y, z, NS + 'stainless_steel_block')
 pipe(s, 12, 3, 3, 'east', 'west')
 s.save('steam_condenser')
 (A / 'ponder/plant/steam_condenser.nbt').write_bytes((OUT / 'steam_condenser.nbt').read_bytes())

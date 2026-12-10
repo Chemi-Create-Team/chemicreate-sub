@@ -93,8 +93,7 @@ public class CECreativeModeTabs {
             "sodium_bicarbonate", "sodium_carbonate", "lithium_carbonate", "lead_sinter", "urea", "potash", "potassium_mineral_powder", "phosphate_mineral_powder", "magnesium_mineral_powder", "calcium_mineral_powder", "magnesium_sulfate", "phosphate_fertilizer", "npk_fertilizer",
             "pvc_resin", "cement_clinker", "ground_clinker", "cement_powder", "water_treatment_flocculant", "flocculant", "treatment_sludge", "tailings_mud",
             "iodine", "charred_wood"),
-        List.of("carbon_powder", "unprocessed_steel", "pig_iron", "heated_unfinished_steel", "steel_slag", "steel_ingot", "steel_block",
-            "ferrochrome", "aluminum_ingot", "lead_ingot", "tin_ingot", "sodium_lead_alloy", "nickel_ingot", "titanium_ingot", "zirconium_ingot", "chromium_ingot", "molybdenum_ingot",
+        List.of("carbon_powder", "ferrochrome", "aluminum_ingot", "lead_ingot", "tin_ingot", "sodium_lead_alloy", "nickel_ingot", "titanium_ingot", "zirconium_ingot", "chromium_ingot", "molybdenum_ingot",
             "stainless_steel_ingot", "aluminum_sheet", "nickel_sheet", "titanium_sheet", "stainless_steel_sheet", "iron_pipe",
             "unfired_ceramic_pipe", "zircaloy_cladding_tube"),
         List.of("polyethylene", "polypropylene", "synthetic_rubber", "industrial_resin", "plastic_sheet", "rubber_gasket", "flame_retardant_pellet",
@@ -197,7 +196,7 @@ public class CECreativeModeTabs {
         if (item == CEWorldFluids.EMPTY_ALLOY_BUCKET.get() || item == CEWorldFluids.STAINLESS_BUCKET.get() || item instanceof GasBucketItem
             || item instanceof BucketItem bucket && bucket.content != Fluids.EMPTY) return "materials";
         String path = BuiltInRegistries.ITEM.getKey(item).getPath();
-        if (EQUIPMENT_GROUPS.getFirst().contains(path) || path.equals("steel_block")) return "construction";
+        if (EQUIPMENT_GROUPS.getFirst().contains(path)) return "construction";
         for (int i = 1; i < EQUIPMENT_GROUPS.size(); i++) if (EQUIPMENT_GROUPS.get(i).contains(path)) return "equipment";
         if (MATERIAL_GROUPS.getLast().contains(path)) return "equipment";
         for (var group : MATERIAL_GROUPS) if (group.contains(path)) return "materials";
@@ -211,7 +210,6 @@ public class CECreativeModeTabs {
         if (item instanceof GasBucketItem) return -3;
         if (item instanceof BucketItem bucket && bucket.content != Fluids.EMPTY) return -2;
         String path = path(item);
-        if (path.equals("steel_block")) return 0;
         for (int i = 0; i < EQUIPMENT_GROUPS.size(); i++) if (EQUIPMENT_GROUPS.get(i).contains(path)) return i;
         for (int i = 0; i < MATERIAL_GROUPS.size(); i++) if (MATERIAL_GROUPS.get(i).contains(path)) return 100 + i;
         return -5;

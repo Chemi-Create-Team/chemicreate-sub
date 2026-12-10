@@ -28,7 +28,11 @@ public final class CELegacyIds {
         Map.entry("large_gas_pump", "stainless_steel_pump"), Map.entry("resin_pump", "stainless_steel_pump"), Map.entry("pvc_pump", "stainless_steel_pump"),
         // The reaction tower's catalyst basket became the reaction tray, which holds the catalyst as well as solid feed.
         Map.entry("reactor_catalyst_basket", "reactor_separator_core"),
-        Map.entry("clarifier_basin_wall", "tank_casing"));
+        Map.entry("clarifier_basin_wall", "tank_casing"),
+        // Plain steel was removed; every use became stainless steel, so saved steel stays as its stainless counterpart.
+        Map.entry("steel_ingot", "stainless_steel_ingot"), Map.entry("steel_block", "stainless_steel_block"), Map.entry("cast_steel_slab", "cast_stainless_steel_slab"),
+        Map.entry("electrical_steel_sheet", "electrical_stainless_sheet"), Map.entry("steel_core_aluminum_cable", "stainless_core_aluminum_cable"),
+        Map.entry("steel_rail_stock", "stainless_rail_stock"), Map.entry("thick_steel_plate", "thick_stainless_plate"));
 
     private CELegacyIds() { }
 

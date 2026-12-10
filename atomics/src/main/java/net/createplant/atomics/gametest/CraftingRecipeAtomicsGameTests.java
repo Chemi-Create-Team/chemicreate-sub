@@ -28,7 +28,7 @@ import static net.createplant.gametest.SurvivalReachabilityGameTests.has;
 @GameTestHolder(CreatePlant.MOD_ID) @PrefixGameTestTemplate(false)
 public class CraftingRecipeAtomicsGameTests {
     @GameTest(template = "test_reactor")
-    public static void steelUsesPuddlingWhileIndustrialIronKeepsItsStandardRecipe(GameTestHelper h) {
+    public static void puddlingIsRemovedWhileIndustrialIronKeepsItsStandardRecipe(GameTestHelper h) {
         var manager = h.getLevel().getRecipeManager();
         var access = h.getLevel().registryAccess();
         var industrialIron = AllBlocks.INDUSTRIAL_IRON_BLOCK.asItem();
@@ -39,22 +39,8 @@ public class CraftingRecipeAtomicsGameTests {
         h.assertTrue(manager.byKey(ResourceLocation.parse("create:weathered_iron_block_from_ingots_iron_stonecutting")).isPresent()
             && manager.byKey(CreatePlant.location("sequenced_assembly/industrial_iron_block")).isEmpty(),
             "Create's weathered recipe is restored and the replaced industrial-iron assembly is removed");
-        var unpacking = CreatePlant.location("steel_ingot_from_steel_block");
-        var makers = manager.getRecipes().stream()
-            .filter(holder -> holder.value().getResultItem(access).is(CEItems.STEEL_INGOT.get()) && !holder.id().equals(unpacking))
-            .toList();
-        h.assertTrue(makers.size() == 3, "Steel has carbon mixing, forging and cast-slab production recipes: "
-            + makers.stream().map(RecipeHolder::id).toList());
-        var assembly = makers.stream().filter(holder -> holder.id().equals(
-            CreatePlant.location("sequenced_assembly/steel_ingot"))).findFirst().orElseThrow();
-        h.assertTrue(assembly.value().getType() == AllRecipeTypes.SEQUENCED_ASSEMBLY.getType(),
-            "The small-batch route is the five-pass carbon-steel assembly");
         for (String suffix : List.of("", "_with_flux")) for (String feed : List.of("iron_ore", "raw_iron"))
             h.assertTrue(manager.byKey(CreatePlant.location("mixing/puddled_iron_from_" + feed + suffix)).isEmpty(), "Puddling recipes are removed");
-        var mixing = (com.simibubi.create.content.kinetics.mixer.MixingRecipe) manager.byKey(CreatePlant.location("mixing/unprocessed_steel")).orElseThrow().value();
-        h.assertTrue(mixing.getIngredients().stream().filter(ingredient -> ingredient.test(Items.IRON_INGOT.getDefaultInstance())).count() == 4
-            && contains(mixing, CEItems.CARBON_POWDER.get()) && mixing.getResultItem(access).is(CEItems.UNPROCESSED_STEEL.get()) && mixing.getResultItem(access).getCount() == 4
-            && mixing.getRequiredHeat() == com.simibubi.create.content.processing.recipe.HeatCondition.SUPERHEATED, "Four iron ingots and carbon powder make four workpieces only with superheating");
 
         var removed = CreatePlant.location("industrial_steel_stock");
         h.assertTrue(!BuiltInRegistries.ITEM.containsKey(removed), "The obsolete industrial steel stock is not registered");

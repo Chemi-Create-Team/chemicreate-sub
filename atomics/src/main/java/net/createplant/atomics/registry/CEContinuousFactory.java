@@ -48,16 +48,15 @@ public final class CEContinuousFactory {
     public static final DeferredBlock<Block> KILN_STACK = BLOCKS.registerBlock("rotary_kiln_exhaust", net.createplant.atomics.block.KilnExhaustBlock::new, properties().noOcclusion());
     public static final DeferredItem<Item> SCRAP = ITEMS.registerSimpleItem("deformed_workpiece");
     public static final DeferredItem<Item> LOOSE_WINDING = ITEMS.registerSimpleItem("loose_winding");
-    public static final DeferredItem<Item> THICK_STEEL_PLATE = ITEMS.registerSimpleItem("thick_steel_plate");
-    public static final DeferredItem<Item> STEEL_H_BEAM = ITEMS.registerSimpleItem("steel_h_beam");
-    public static final DeferredItem<Item> STEEL_RAIL_STOCK = ITEMS.registerSimpleItem("steel_rail_stock");
+    public static final DeferredItem<Item> THICK_STAINLESS_PLATE = ITEMS.registerSimpleItem("thick_stainless_plate");
+    public static final DeferredItem<Item> STAINLESS_RAIL_STOCK = ITEMS.registerSimpleItem("stainless_rail_stock");
     public static final DeferredItem<Item> COPPER_FOIL = ITEMS.registerSimpleItem("copper_foil");
     public static final DeferredItem<Item> ALUMINUM_FOIL = ITEMS.registerSimpleItem("aluminum_foil");
-    public static final DeferredItem<Item> ELECTRICAL_STEEL_SHEET = ITEMS.registerSimpleItem("electrical_steel_sheet");
+    public static final DeferredItem<Item> ELECTRICAL_STAINLESS_SHEET = ITEMS.registerSimpleItem("electrical_stainless_sheet");
     public static final DeferredItem<Item> STAINLESS_CLAD_PLATE = ITEMS.registerSimpleItem("stainless_clad_plate");
     public static final DeferredItem<Item> LEAD_SHEET = ITEMS.registerSimpleItem("lead_sheet");
     public static final DeferredItem<Item> GOLD_FOIL = ITEMS.registerSimpleItem("gold_foil");
-    public static final DeferredItem<Item> STEEL_CORE_CABLE = ITEMS.registerSimpleItem("steel_core_aluminum_cable");
+    public static final DeferredItem<Item> STAINLESS_CORE_CABLE = ITEMS.registerSimpleItem("stainless_core_aluminum_cable");
     public static final DeferredItem<Item> WIRE_ROPE = ITEMS.registerSimpleItem("heavy_wire_rope");
 
     public static final Supplier<BlockEntityType<ContinuousFactoryBlockEntity>> CONTROLLER_ENTITY = TYPES.register("continuous_factory",

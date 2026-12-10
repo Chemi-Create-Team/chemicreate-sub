@@ -15,7 +15,7 @@ public final class SurvivalProgressionGameTests {
     private SurvivalProgressionGameTests() { }
 
     @GameTest(template = "test_fusion", timeoutTicks = 80000)
-    public static void waterwheelWorkshopMakesSteelThenStainlessSheets(GameTestHelper h) {
+    public static void waterwheelWorkshopMakesStainlessSheets(GameTestHelper h) {
         var workshop = new SurvivalMetalsWorkshop(h.getLevel(), h.absolutePos(BlockPos.ZERO));
         h.onEachTick(() -> {
             try {

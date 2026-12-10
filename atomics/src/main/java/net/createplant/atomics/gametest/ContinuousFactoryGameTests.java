@@ -108,7 +108,7 @@ public class ContinuousFactoryGameTests {
     @GameTest(template = "test_wet_processing", timeoutTicks = 165)
     public static void tandemMillMakesAPlateWithCounterRotatingColliders(GameTestHelper h) {
         var machine = mill(h, 30, 40);
-        insert(h, machine, Direction.UP, net.createplant.atomics.registry.CEConverter.CAST_STEEL_SLAB.toStack());
+        insert(h, machine, Direction.UP, net.createplant.atomics.registry.CEConverter.CAST_STAINLESS_STEEL_SLAB.toStack());
         h.runAfterDelay(43, () -> {
             var rolls = bodies(h).stream().filter(body -> body.geometry() == FactoryGeometry.ROLLER).toList();
             h.assertTrue(rolls.size() == 4, "Two stands each create both roller contraptions");
@@ -118,22 +118,22 @@ public class ContinuousFactoryGameTests {
             h.assertTrue(slab.getContraption().bounds.getYsize() < .78, "The collision box thins together with the moving slab");
         });
         h.runAfterDelay(146, () -> {
-            h.assertTrue(count(h, CONTROL.south(7), CEContinuousFactory.THICK_STEEL_PLATE.get()) == 3, "Aligned stands stamp the expected steel plates");
+            h.assertTrue(count(h, CONTROL.south(7), CEContinuousFactory.THICK_STAINLESS_PLATE.get()) == 3, "Aligned stands stamp the expected stainless plates");
             h.succeed();
         });
     }
 
-    /** The same stock becomes a different product with the number of stands and the burner: plate or beam, sheet or foil, hot or cold. */
+    /** The same stock becomes a different product with the number of stands and the burner: plate or sheet, sheet or foil, hot or cold. */
     @GameTest(template = "test_wet_processing")
     public static void standCountAndBurnerChooseTheRolledProduct(GameTestHelper h) {
-        var steel = CEMetals.STEEL_BLOCK.toStack();
+        var steel = CEMetals.STAINLESS_STEEL_BLOCK.toStack();
         var quartz = new ItemStack(Items.QUARTZ, 2);
-        h.assertTrue(rolled(h, steel, ItemStack.EMPTY, 2, 1).is(CEContinuousFactory.THICK_STEEL_PLATE.get()), "Two hot stands roll plate");
-        h.assertTrue(rolled(h, steel, ItemStack.EMPTY, 4, 1).is(CEContinuousFactory.STEEL_H_BEAM.get()), "Four hot stands roll beam");
-        h.assertTrue(rolled(h, steel, quartz, 4, 0).is(CEContinuousFactory.ELECTRICAL_STEEL_SHEET.get()), "Four cold stands with silicon roll electrical steel");
-        h.assertTrue(rolled(h, steel, quartz, 4, 1).is(CEContinuousFactory.STEEL_H_BEAM.get()), "A lit burner never cold-rolls");
+        h.assertTrue(rolled(h, steel, ItemStack.EMPTY, 2, 1).is(CEContinuousFactory.THICK_STAINLESS_PLATE.get()), "Two hot stands roll plate");
+        h.assertTrue(ContinuousFactoryBlockEntity.pick(candidates(h, steel, ItemStack.EMPTY), 4, 1) == null, "Four hot stands cannot roll a block: the plate needs two or three");
+        h.assertTrue(rolled(h, steel, quartz, 4, 0).is(CEContinuousFactory.ELECTRICAL_STAINLESS_SHEET.get()), "Four cold stands with silicon roll electrical stainless sheet");
+        h.assertTrue(ContinuousFactoryBlockEntity.pick(candidates(h, steel, quartz), 4, 1) == null, "A lit burner never cold-rolls");
         var waiting = ContinuousFactoryBlockEntity.pick(candidates(h, steel, ItemStack.EMPTY), 2, 0);
-        h.assertTrue(waiting != null && waiting.heat() > 0, "Cold steel on two stands waits for heat instead of finding another product");
+        h.assertTrue(waiting != null && waiting.heat() > 0, "Cold stainless steel on two stands waits for heat instead of finding another product");
         var copper = new ItemStack(Items.COPPER_BLOCK);
         h.assertTrue(rolled(h, copper, ItemStack.EMPTY, 3, 1).is(com.simibubi.create.AllItems.COPPER_SHEET.get()), "Few stands roll copper sheet");
         h.assertTrue(rolled(h, copper, ItemStack.EMPTY, 5, 1).is(CEContinuousFactory.COPPER_FOIL.get()), "Many stands roll copper foil");
@@ -141,12 +141,12 @@ public class ContinuousFactoryGameTests {
         h.assertTrue(ContinuousFactoryBlockEntity.pick(candidates(h, gold, ItemStack.EMPTY), 4, 1) == null, "Gold foil needs the full five stands");
         h.assertTrue(rolled(h, gold, ItemStack.EMPTY, 5, 1).getCount() == 32, "Five stands beat gold into foil");
         h.assertTrue(rolled(h, new ItemStack(CEMetals.LEAD_INGOT.get()), ItemStack.EMPTY, 2, 0).is(CEContinuousFactory.LEAD_SHEET.get()), "Soft lead rolls cold");
-        h.assertTrue(rolled(h, new ItemStack(CEContinuousFactory.THICK_STEEL_PLATE.get()), new ItemStack(CEItems.STAINLESS_STEEL_SHEET.get()), 2, 1)
+        h.assertTrue(rolled(h, new ItemStack(CEContinuousFactory.THICK_STAINLESS_PLATE.get()), new ItemStack(CEItems.STAINLESS_STEEL_SHEET.get()), 2, 1)
             .is(CEContinuousFactory.STAINLESS_CLAD_PLATE.get()), "A stainless sheet on a thick plate bonds into clad plate");
         h.succeed();
     }
 
-    /** Zircaloy allows only 6% speed error: a ratio that steel would forgive buckles the tube stock. */
+    /** Zircaloy allows only 6% speed error: a ratio that stainless steel would forgive buckles the tube stock. */
     @GameTest(template = "test_wet_processing", timeoutTicks = 140)
     public static void zircaloyBucklesWhereSteelIsForgiven(GameTestHelper h) {
         var machine = mill(h, 30, 37);
@@ -165,7 +165,7 @@ public class ContinuousFactoryGameTests {
         var machine = mill(h, 30, 40);
         var side = h.getLevel().getCapability(Capabilities.ItemHandler.BLOCK, machine.getBlockPos(), Direction.WEST);
         h.assertTrue(side != null && side.insertItem(0, new ItemStack(Items.DIRT), true).getCount() == 1, "Dirt is refused at the side port");
-        h.assertTrue(side.insertItem(0, new ItemStack(Items.QUARTZ, 2), true).isEmpty(), "Quartz for electrical steel is accepted");
+        h.assertTrue(side.insertItem(0, new ItemStack(Items.QUARTZ, 2), true).isEmpty(), "Quartz for electrical stainless sheet is accepted");
         h.succeed();
     }
 
@@ -205,10 +205,10 @@ public class ContinuousFactoryGameTests {
 
     private static void checkMillFault(GameTestHelper h, int second, String expected, int scrap) {
         var machine = mill(h, 30, second);
-        insert(h, machine, Direction.UP, CEMetals.STEEL_BLOCK.toStack());
+        insert(h, machine, Direction.UP, CEMetals.STAINLESS_STEEL_BLOCK.toStack());
         h.runAfterDelay(120, () -> {
             h.assertTrue(machine.status().equals(expected), "Wrong RPM ratio trips the matching fault: " + machine.status());
-            h.assertTrue(count(h, CONTROL.south(7), CEContinuousFactory.THICK_STEEL_PLATE.get()) == 0
+            h.assertTrue(count(h, CONTROL.south(7), CEContinuousFactory.THICK_STAINLESS_PLATE.get()) == 0
                 && count(h, CONTROL.south(7), CEContinuousFactory.SCRAP.get()) == scrap, "Fault cannot output a good plate");
             h.assertTrue(bodies(h).stream().anyMatch(p -> p.geometry() == FactoryGeometry.BUCKLED_SLAB) == "buckled".equals(expected),
                 "Only the buckled failure has a retained, bent collision body");

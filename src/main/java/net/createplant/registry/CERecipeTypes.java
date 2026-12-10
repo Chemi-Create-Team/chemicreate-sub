@@ -21,11 +21,7 @@ public enum CERecipeTypes implements IRecipeTypeInfo, StringRepresentable {
     CLARIFYING("clarifying", () -> new StandardProcessingRecipe.Serializer<>(net.createplant.recipe.ClarifyingRecipe::new)),
     ENTRAINED_GASIFICATION("entrained_gasification", net.createplant.recipe.EntrainedGasificationRecipe.Serializer::new),
     PRESSURE_REACTION("pressure_reaction", PressureReactionRecipe.Serializer::new),
-    SPRAYING("spraying", net.createplant.recipe.SprayingRecipe.Serializer::new),
-    FORGING_BLASTING("forging_blasting", () -> new StandardProcessingRecipe.Serializer<>(net.createplant.recipe.ForgingBlastingRecipe::new));
-
-    public static final java.util.function.Supplier<RecipeSerializer<?>> FORGING_PRESSING_SERIALIZER = Registers.SERIALIZERS.register("forging_pressing",
-        () -> new StandardProcessingRecipe.Serializer<>(net.createplant.recipe.ForgingPressingRecipe::new));
+    SPRAYING("spraying", net.createplant.recipe.SprayingRecipe.Serializer::new);
 
     private final ResourceLocation id;
     private final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<?>> serializer;

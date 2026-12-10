@@ -69,10 +69,6 @@ public final class ClientQualityCheck {
             try { if (MineralClientCheck.tick(mc)) show(mc); } catch (Exception exception) { fail(mc,exception); }
             return;
         }
-        if (phase==91) {
-            try { if (ForgingClientCheck.tick(mc)) show(mc); } catch (Exception exception) { fail(mc,exception); }
-            return;
-        }
         if (phase==8) {
             try { if (TankClientCheck.tick(mc)) mc.stop(); } catch (Exception exception) { fail(mc,exception); }
             return;
@@ -229,7 +225,6 @@ public final class ClientQualityCheck {
                 }
                 if (Boolean.getBoolean("createplant.creativeTabsClientCheck")) { CreativeTabsClientCheck.start(mc);ticks=0;phase=96;return; }
                 if (Boolean.getBoolean("createplant.mineralClientCheck")) { MineralClientCheck.start(mc);ticks=0;phase=92;return; }
-                if (Boolean.getBoolean("createplant.forgingClientCheck")) { ForgingClientCheck.start(mc);ticks=0;phase=91;return; }
                 if (Boolean.getBoolean("createplant.thermalClientCheck")) {
                     ThermalClientCheck.verify(mc);
                     if (Boolean.getBoolean("createplant.fluidStatePreview")) { mc.setScreen(null);phase=95;return; }

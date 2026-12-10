@@ -13,7 +13,7 @@
     "show_toast": true,
     "announce_to_chat": false
   },
-  "parent": "create_refinery_n_reactors:guide/steel",
+  "parent": "create_refinery_n_reactors:guide/root",
   "criteria": {
     "nickel_ingot": {
       "trigger": "minecraft:inventory_changed",

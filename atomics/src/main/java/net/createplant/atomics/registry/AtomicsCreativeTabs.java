@@ -31,8 +31,8 @@ public final class AtomicsCreativeTabs {
         CECreativeModeTabs.insertBefore("bauxite", "uraninite");
         CECreativeModeTabs.insertAfter("cement_powder", "borosilicate_glass_frit");
         CECreativeModeTabs.insertAfter("stainless_steel_sheet",
-            "large_iron_plate", "cast_steel_slab", "cast_stainless_steel_slab", "thick_steel_plate", "steel_h_beam", "steel_rail_stock",
-            "copper_foil", "aluminum_foil", "electrical_steel_sheet", "stainless_clad_plate", "lead_sheet", "gold_foil", "steel_core_aluminum_cable",
+            "large_iron_plate", "cast_stainless_steel_slab", "thick_stainless_plate", "stainless_rail_stock",
+            "copper_foil", "aluminum_foil", "electrical_stainless_sheet", "stainless_clad_plate", "lead_sheet", "gold_foil", "stainless_core_aluminum_cable",
             "heavy_wire_rope", "deformed_workpiece", "loose_winding");
         CECreativeModeTabs.addGroupAfter("asbestos_wrapped_electrode",
             "yellowcake", "uranium_trioxide", "uranium_dioxide", "uranium_tetrafluoride", "enriched_uranium_dioxide", "green_uranium_pellet",

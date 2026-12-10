@@ -84,7 +84,7 @@ public final class FuelPoolStructure {
                 cursor.set(x, y, z);
                 if (!level.hasChunkAt(cursor)) return failure(level, cells, "unloaded", cursor);
                 var state = level.getBlockState(cursor);
-                if (wall ? !state.is(CEMetals.STEEL_BLOCK.get().getBlock()) : y > start.getY() && !state.isAir())
+                if (wall ? !state.is(CEMetals.STAINLESS_STEEL_BLOCK.get().getBlock()) : y > start.getY() && !state.isAir())
                     return failure(level, cells, wall ? "wall" : "blocked", cursor);
             }
         }

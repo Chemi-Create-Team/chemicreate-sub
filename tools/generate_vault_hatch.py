@@ -69,7 +69,7 @@ for face, x, y in [('north', 0, 0), ('east', 0, 90), ('south', 0, 180), ('west',
 write(A / 'blockstates/vault_hatch.json', {'variants': variants})
 write(A / 'models/item/vault_hatch.json', {'parent': NS + ':block/vault_hatch'})
 write(D / 'recipe/vault_hatch.json', {'type': 'minecraft:crafting_shaped', 'pattern': [' A ', 'STS', ' S '],
-    'key': {'A': {'item': 'create:andesite_alloy'}, 'S': {'item': NS + ':steel_ingot'}, 'T': {'item': 'minecraft:iron_trapdoor'}},
+    'key': {'A': {'item': 'create:andesite_alloy'}, 'S': {'tag': 'c:ingots/stainless_steel'}, 'T': {'item': 'minecraft:iron_trapdoor'}},
     'result': {'id': NS + ':vault_hatch', 'count': 1}})
 write(D / 'loot_table/blocks/vault_hatch.json', {'type': 'minecraft:block', 'pools': [{'rolls': 1,
     'entries': [{'type': 'minecraft:item', 'name': NS + ':vault_hatch'}],

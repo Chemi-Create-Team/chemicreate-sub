@@ -6358,13 +6358,9 @@
     "height": 13,
     "components": [
       "carbon_powder",
-      "heated_unfinished_steel",
       "stainless_steel_block",
       "stainless_steel_ingot",
-      "stainless_steel_sheet",
-      "steel_block",
-      "steel_ingot",
-      "unprocessed_steel"
+      "stainless_steel_sheet"
     ],
     "steps": [
       {
@@ -6436,96 +6432,6 @@
         ],
         "process": {
           "kind": "mixing",
-          "recipe": "create_refinery_n_reactors:mixing/unprocessed_steel",
-          "offset": 32,
-          "width": 11,
-          "height": 8,
-          "machine": [
-            5,
-            2,
-            5
-          ],
-          "input": [
-            5,
-            2,
-            4
-          ],
-          "output": [
-            5,
-            2,
-            5
-          ]
-        }
-      },
-      {
-        "key": "step_4",
-        "target": [
-          5,
-          3,
-          5
-        ],
-        "process": {
-          "kind": "pressing",
-          "recipe": "create_refinery_n_reactors:sequenced_assembly/steel_ingot",
-          "offset": 64,
-          "width": 11,
-          "height": 6,
-          "machine": [
-            5,
-            3,
-            5
-          ],
-          "input": [
-            5,
-            1,
-            5
-          ],
-          "output": [
-            5,
-            1,
-            5
-          ]
-        }
-      },
-      {
-        "key": "step_5",
-        "target": [
-          5,
-          1,
-          5
-        ],
-        "process": {
-          "kind": "crafting",
-          "recipe": "create_refinery_n_reactors:steel_block",
-          "offset": 96,
-          "width": 11,
-          "height": 4,
-          "machine": [
-            5,
-            1,
-            5
-          ],
-          "input": [
-            3,
-            1,
-            5
-          ],
-          "output": [
-            7,
-            1,
-            5
-          ]
-        }
-      },
-      {
-        "key": "step_6",
-        "target": [
-          5,
-          2,
-          5
-        ],
-        "process": {
-          "kind": "mixing",
           "recipe": "create_refinery_n_reactors:mixing/stainless_steel_from_ferrochrome",
           "offset": 32,
           "width": 11,
@@ -6548,7 +6454,7 @@
         }
       },
       {
-        "key": "step_7",
+        "key": "step_4",
         "target": [
           5,
           3,

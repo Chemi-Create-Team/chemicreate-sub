@@ -12,8 +12,8 @@ A = ROOT / 'assets' / NS[:-1]
 D = ROOT / 'data' / NS[:-1]
 FACTORIES = ('rotary_kiln', 'rolling_mill', 'coil_winder')
 BLOCKS = FACTORIES + ('rolling_stand', 'winder_brake', 'continuous_factory_outlet', 'continuous_factory_frame', 'rotary_kiln_exhaust')
-ITEMS = ('deformed_workpiece', 'loose_winding', 'thick_steel_plate', 'steel_h_beam', 'steel_rail_stock', 'copper_foil',
-         'aluminum_foil', 'steel_core_aluminum_cable', 'heavy_wire_rope')
+ITEMS = ('deformed_workpiece', 'loose_winding', 'thick_stainless_plate', 'stainless_rail_stock', 'copper_foil',
+         'aluminum_foil', 'stainless_core_aluminum_cable', 'heavy_wire_rope')
 
 
 def write(path, value):
@@ -93,7 +93,7 @@ def assets():
     for name in ITEMS:
         image=Image.new('RGBA',(16,16))
         draw=ImageDraw.Draw(image)
-        var = {'copper_foil':'#c38b5f','aluminum_foil':'#b7c2c5','loose_winding':'#a6734b','steel_core_aluminum_cable':'#9ba9ad'}.get(name,'#8b9699')
+        var = {'copper_foil':'#c38b5f','aluminum_foil':'#b7c2c5','loose_winding':'#a6734b','stainless_core_aluminum_cable':'#9ba9ad'}.get(name,'#8b9699')
         if 'wire' in name or 'cable' in name or 'winding' in name:
             draw.ellipse((1,3,13,13), outline='#373b3c', width=4)
             draw.ellipse((2,3,13,12), outline=var, width=2)
@@ -118,9 +118,9 @@ def shaped(name, block, pattern, keys, count=1):
 
 
 def recipes():
-    steel = NS+'steel_ingot'
+    steel = NS+'stainless_steel_ingot'
     casing = 'create:brass_casing'
-    base = {'S':NS+'steel_block', 'F':NS+'continuous_factory_frame', 'B':casing, 'A':'create:shaft', 'C':'create:cogwheel'}
+    base = {'S':NS+'stainless_steel_block', 'F':NS+'continuous_factory_frame', 'B':casing, 'A':'create:shaft', 'C':'create:cogwheel'}
     shaped('continuous_factory_frame',NS+'continuous_factory_frame',['ISI','SPS','ISI'],{'I':'create:iron_sheet','S':steel,'P':base['S']},8)
     shaped('continuous_factory_outlet',NS+'continuous_factory_outlet',['FCF',' A '],{'F':base['F'],'C':'create:chute','A':base['A']})
     shaped('rotary_kiln_exhaust',NS+'rotary_kiln_exhaust',[' S ','SPS',' F '],{'S':steel,'P':NS+'stainless_steel_pipe','F':base['F']})
@@ -142,17 +142,16 @@ def recipes():
     process('roast_pentlandite',kiln,(NS+'pentlandite',1),(NS+'nickel_oxide',1),400,1)
     for catalyst in ('iron_catalyst','oxidation_catalyst'):
         process('restore_'+catalyst,kiln,(NS+catalyst,1),(NS+catalyst,1),640,2,damage=1)
-    process('thick_steel_plate',mill,(NS+'steel_block',1),(NS+'thick_steel_plate',3),400,1,.78)
-    process('steel_h_beam',mill,(NS+'stainless_steel_block',1),(NS+'steel_h_beam',3),400,1,.67)
-    process('steel_rail_stock',mill,(steel,3),(NS+'steel_rail_stock',6),400,1,.68)
+    process('thick_stainless_plate',mill,(NS+'stainless_steel_block',1),(NS+'thick_stainless_plate',3),400,1,.78)
+    process('stainless_rail_stock',mill,(steel,3),(NS+'stainless_rail_stock',6),400,1,.68)
     process('copper_foil',mill,('minecraft:copper_block',1),(NS+'copper_foil',12),400,1,.29)
     process('aluminum_foil',mill,(NS+'aluminum_ingot',4),(NS+'aluminum_foil',12),400,1,.27)
     process('wind_toroidal_coil',wind,(NS+'enamelled_copper_wire',16),(NS+'fusion_toroidal_field_coil',8),380,aux=(casing,2))
-    process('wind_poloidal_coil',wind,(NS+'enamelled_copper_wire',16),(NS+'fusion_central_solenoid',8),380,aux=(NS+'steel_block',2))
-    process('strand_steel_core_cable',wind,(NS+'aluminum_sheet',8),(NS+'steel_core_aluminum_cable',8),340,aux=(steel,2))
+    process('wind_poloidal_coil',wind,(NS+'enamelled_copper_wire',16),(NS+'fusion_central_solenoid',8),380,aux=(NS+'stainless_steel_block',2))
+    process('strand_stainless_core_cable',wind,(NS+'aluminum_sheet',8),(NS+'stainless_core_aluminum_cable',8),340,aux=(steel,2))
     process('strand_heavy_wire_rope',wind,(steel,8),(NS+'heavy_wire_rope',4),380,aux=('minecraft:iron_ingot',2))
-    shaped('rail_from_rolled_stock','minecraft:rail',['R R','RSR','R R'],{'R':NS+'steel_rail_stock','S':'minecraft:stick'},24)
-    shaped('cable_from_steel_core',NS+'high_voltage_cable',[' R ','CCC',' R '],{'R':NS+'rubber_gasket','C':NS+'steel_core_aluminum_cable'},6)
+    shaped('rail_from_rolled_stock','minecraft:rail',['R R','RSR','R R'],{'R':NS+'stainless_rail_stock','S':'minecraft:stick'},24)
+    shaped('cable_from_stainless_core',NS+'high_voltage_cable',[' R ','CCC',' R '],{'R':NS+'rubber_gasket','C':NS+'stainless_core_aluminum_cable'},6)
     shaped('pulley_from_heavy_wire_rope','create:rope_pulley',[' A ','BRB',' S '],
            {'A':'create:shaft','B':casing,'R':NS+'heavy_wire_rope','S':steel})
 

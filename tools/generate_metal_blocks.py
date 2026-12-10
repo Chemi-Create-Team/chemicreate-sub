@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Steel, stainless steel and titanium blocks: textures, models, loot, recipes, tags, their Sable mass and translations. Run from the repository root.
+"""Stainless steel and titanium blocks: textures, models, loot, recipes, tags, their Sable mass and translations. Run from the repository root.
 
 Stainless steel is a bright, brushed plate in a darker frame with four bolts; titanium a grid of four darker blue-grey plates
 welded edge to edge. In Create: Deep Seas both are pressure hulls (compat/deepseas);
@@ -11,7 +11,6 @@ from minecraft_style import grain
 from generate_reactor_assets import A, D, NS, write
 
 BLOCKS = {
-    'steel_block': ('steel', 'c:ingots/steel', 4.0, ('Block of Steel', '鋼鉄ブロック', '钢块')),
     'stainless_steel_block': ('stainless_steel', 'c:ingots/stainless_steel', 4.0, ('Block of Stainless Steel', 'ステンレス鋼ブロック', '不锈钢块')),
     'titanium_block': ('titanium', 'c:ingots/titanium', 2.3, ('Block of Titanium', 'チタンブロック', '钛块')),
 }
@@ -41,26 +40,8 @@ def titanium(x, y):
     return shade((132, 140, 154), light + grain('titanium_block', x, y, 2))
 
 
-def steel(x, y):
-    if x == 15 or y == 15: return shade((25, 27, 30))
-    if x == 0 or y == 0: return shade((53, 56, 60))
-    if x == 1 or y == 1: return shade((125, 130, 135))
-    if x == 14 or y == 14: return shade((39, 42, 46))
-    bolt = ((82, 126, 49), (112, 31, 86), (40, 76, 55))
-    for cx, cy in ((3, 3), (12, 3), (3, 12), (12, 12)):
-        if abs(x - cx) <= 1 and abs(y - cy) <= 1:
-            return shade((bolt[y - cy + 1][x - cx + 1],) * 3)
-    if x == 2 or y == 2: return shade((34, 37, 41))
-    if x == 13 or y == 13: return shade((89, 94, 99))
-    reflection = ((2, 3, 4, 2, 1, 1), (3, 5, 3, 2, 0, 1), (3, 3, 2, 0, 1, 2),
-                  (2, 2, 0, 0, 2, 3), (1, 0, 0, 2, 3, 3), (1, 0, 1, 2, 3, 2))
-    value = (48, 60, 72, 84, 96, 108)[reflection[(y - 2) // 2][(x - 2) // 2]]
-    if (x, y) in ((5, 5), (6, 5), (9, 10), (10, 10)): value = 108
-    return shade((value, value + 3, value + 7))
-
-
 def textures(selected=None):
-    for name, pixel in (('steel_block', steel), ('stainless_steel_block', stainless), ('titanium_block', titanium)):
+    for name, pixel in (('stainless_steel_block', stainless), ('titanium_block', titanium)):
         if selected and name not in selected: continue
         im = Image.new('RGBA', (16, 16)); p = im.load()
         for y in range(16):
@@ -107,4 +88,4 @@ def translations(selected=None):
 
 if __name__ == '__main__':
     textures(); data(); translations()
-    print('Generated the steel, stainless steel and titanium blocks')
+    print('Generated the stainless steel and titanium blocks')

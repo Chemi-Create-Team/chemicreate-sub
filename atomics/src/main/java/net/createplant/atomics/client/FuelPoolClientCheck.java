@@ -36,7 +36,7 @@ public final class FuelPoolClientCheck {
                 if (outside) {
                     level.setBlock(origin.offset(x, 15, z), AllBlocks.INDUSTRIAL_IRON_BLOCK.getDefaultState(), 3);
                     if (x == -3 || x == 7 || z == -3 || z == 9) level.setBlock(origin.offset(x, 16, z), Blocks.IRON_BARS.defaultBlockState(), 3);
-                } else if (wall) for (int y = 0; y <= 15; y++) level.setBlock(origin.offset(x, y, z), CEMetals.STEEL_BLOCK.get().getBlock().defaultBlockState(), 3);
+                } else if (wall) for (int y = 0; y <= 15; y++) level.setBlock(origin.offset(x, y, z), CEMetals.STAINLESS_STEEL_BLOCK.get().getBlock().defaultBlockState(), 3);
                 else level.setBlock(origin.offset(x, 0, z), CENuclear.FUEL_POOL.get().defaultBlockState(), 3);
             }
             var coolant = level.getCapability(Capabilities.FluidHandler.BLOCK, origin, Direction.DOWN);

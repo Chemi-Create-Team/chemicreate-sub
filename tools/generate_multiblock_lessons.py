@@ -7,12 +7,12 @@ ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / 'src/main/resources/assets/create_refinery_n_reactors'
 TEXT = {
     'title': ('Assembling and supplying a helium cold box', 'ヘリウム液化器の組立と接続', '氦液化冷箱的组装与连接'),
-    'base': ('Build the bottom 3×3 layer from steel blocks. The jacket is three layers high.',
-             '鋼鉄ブロックで3×3の底を作ります。外殻は3段の高さです。',
-             '用钢块铺3×3底层，外壳共三层。'),
-    'core': ('Place one cryogenic regenerator at the exact centre. Complete the other 26 positions with steel blocks.',
-             'ちょうど中央に極低温再生器を1個置き、残る26マスを鋼鉄ブロックで埋めます。',
-             '正中心放一个低温回热器，其余26格填钢块。'),
+    'base': ('Build the bottom 3×3 layer from stainless steel blocks. The jacket is three layers high.',
+             'ステンレス鋼ブロックで3×3の底を作ります。外殻は3段の高さです。',
+             '用不锈钢块铺3×3底层，外壳共三层。'),
+    'core': ('Place one cryogenic regenerator at the exact centre. Complete the other 26 positions with stainless steel blocks.',
+             'ちょうど中央に極低温再生器を1個置き、残る26マスをステンレス鋼ブロックで埋めます。',
+             '正中心放一个低温回热器，其余26格填不锈钢块。'),
     'drive': ('Fit the cold-box drive outside a face centre, with its shaft pointing outward. Feed at least 32 RPM through that shaft.',
               '外側の面中央に液化器の駆動部を付け、軸を外へ向けます。この軸へ32 RPM以上を入力します。',
               '在外表面中心安装冷箱驱动部，轴朝外，并从此轴输入至少32 RPM。'),

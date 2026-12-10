@@ -106,8 +106,6 @@ public final class ManufacturingPonderGameTests {
     @GameTest(template = "test_petrochemical")
     public static void quantitiesChancesAndAssemblyRepetitionsMatchTheLiveRecipes(GameTestHelper helper) {
         var level = helper.getLevel();
-        var steel = ManufacturingRecipe.resolve(level, CreatePlant.MOD_ID + ":sequenced_assembly/steel_ingot");
-        helper.assertTrue(steel.cycles() == 5 && !steel.intermediate().isEmpty(), "The same steel workpiece receives five presses");
         var recipes = level.getRecipeManager().getRecipes().stream().filter(holder -> holder.value().getType() == AllRecipeTypes.CRUSHING.getType()
             && holder.value().getIngredients().getFirst().test(Items.NETHERRACK.getDefaultInstance())).toList();
         helper.assertTrue(recipes.size() == 1, "Netherrack has exactly one matching crushing recipe");

@@ -30,15 +30,18 @@ public final class LegacyNamespaceGameTests {
     @GameTest(template = "test_reactor")
     public static void oldIdsLoadAsTheCurrentObjects(GameTestHelper h) {
         h.assertTrue(BuiltInRegistries.BLOCK.get(ResourceLocation.parse(old("tank_casing"))) == CEBlocks.TANK_CASING.get()
-            && BuiltInRegistries.ITEM.get(ResourceLocation.parse(old("steel_ingot"))) == CEItems.STEEL_INGOT.get()
+            && BuiltInRegistries.ITEM.get(ResourceLocation.parse(old("stainless_steel_ingot"))) == CEItems.STAINLESS_STEEL_INGOT.get()
             && BuiltInRegistries.BLOCK_ENTITY_TYPE.get(ResourceLocation.parse(old("tank_casing"))) == CEBlockEntityTypes.TANK_CASING.get(),
             "Old block, item, fluid and block entity ids resolve to the current ones");
         var lookup = h.getLevel().registryAccess();
         var state = new CompoundTag();state.putString("Name", old("tank_casing"));
         h.assertTrue(NbtUtils.readBlockState(lookup.lookupOrThrow(Registries.BLOCK), state).is(CEBlocks.TANK_CASING.get()), "A chunk palette entry with the old id is the block");
-        var item = new CompoundTag();item.putString("id", old("steel_ingot"));item.putInt("count", 5);
+        var item = new CompoundTag();item.putString("id", old("stainless_steel_ingot"));item.putInt("count", 5);
         var stack = ItemStack.parseOptional(lookup, item);
-        h.assertTrue(stack.is(CEItems.STEEL_INGOT.get()) && stack.getCount() == 5, "A saved stack with the old id keeps its item and count: " + stack);
+        h.assertTrue(stack.is(CEItems.STAINLESS_STEEL_INGOT.get()) && stack.getCount() == 5, "A saved stack with the old id keeps its item and count: " + stack);
+        var plain = new CompoundTag();plain.putString("id", old("steel_ingot"));plain.putInt("count", 3);
+        var plainStack = ItemStack.parseOptional(lookup, plain);
+        h.assertTrue(plainStack.is(CEItems.STAINLESS_STEEL_INGOT.get()) && plainStack.getCount() == 3, "A saved stack of the removed plain steel ingot loads as stainless steel: " + plainStack);
         var fluid = new CompoundTag();fluid.putString("id", old("nitrogen_gas"));fluid.putInt("amount", 250);
         var saved = FluidStack.parseOptional(lookup, fluid);
         h.assertTrue(saved.is(net.createplant.registry.CEFluids.NITROGEN_GAS.get()) && saved.getAmount() == 250, "A saved fluid with the old id keeps its fluid and amount: " + saved);

@@ -38,7 +38,7 @@ public class AtomicsPonderPlugin implements PonderPlugin {
             .addStoryBoard("plant/large_press", LargePressPonderScenes::press);
         helper.forComponents(CreatePlant.location("rotary_kiln"), CreatePlant.location("rotary_kiln_exhaust"), CreatePlant.location("continuous_factory_frame"), CreatePlant.location("continuous_factory_outlet"))
             .addStoryBoard("plant/rotary_kiln", ContinuousFactoryPonderScenes::kiln);
-        helper.forComponents(CreatePlant.location("rolling_mill"), CreatePlant.location("rolling_stand"), CreatePlant.location("thick_steel_plate"),
+        helper.forComponents(CreatePlant.location("rolling_mill"), CreatePlant.location("rolling_stand"), CreatePlant.location("thick_stainless_plate"),
             CreatePlant.location("cast_stainless_steel_slab"))
             .addStoryBoard("plant/rolling_mill", ContinuousFactoryPonderScenes::mill);
         for (var product : ContinuousFactoryPonderScenes.ROLLED) helper.forComponents(CreatePlant.location(product.id()))

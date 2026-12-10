@@ -5,7 +5,7 @@
     "wall": "create_refinery_n_reactors:block/chemical/fan_shroud_wall",
     "lining": "create_refinery_n_reactors:block/chemical/stainless",
     "sheet": "create_refinery_n_reactors:block/fin_fan/exhaust_cowl",
-    "hem": "create_refinery_n_reactors:block/steel_block",
+    "hem": "create_refinery_n_reactors:block/stainless_steel_block",
     "deck": "create_refinery_n_reactors:block/chemical/fan_deck_side",
     "deck_lining": "create_refinery_n_reactors:block/fin_fan/fan_deck_lining_side",
     "particle": "create_refinery_n_reactors:block/chemical/fan_shroud_wall"

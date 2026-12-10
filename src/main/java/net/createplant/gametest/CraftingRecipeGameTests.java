@@ -160,14 +160,14 @@ public class CraftingRecipeGameTests {
             var matches = manager.getRecipesFor(RecipeType.CRAFTING, grid(holder.value()), h.getLevel());
             h.assertTrue(matches.size() == 1 && matches.get(0).id().equals(holder.id()), holder.id() + " shares its grid with " + matches.stream().map(RecipeHolder::id).toList());
         }
-        var steel = item("steel_ingot").getDefaultInstance();
+        var steel = item("stainless_steel_ingot").getDefaultInstance();
         var input = CraftingInput.of(3, 3, List.of(
             steel, AllBlocks.SHAFT.asStack(), steel,
             steel, item("lidded_vessel").getDefaultInstance(), steel,
             steel, steel, steel));
         var recipe = manager.getRecipeFor(RecipeType.CRAFTING, input, h.getLevel());
         h.assertTrue(recipe.isPresent() && recipe.get().id().equals(CreatePlant.location("stirred_tank")),
-            "The crafting table matches the stirred tank with seven steel ingots, one stainless tank, and one shaft");
+            "The crafting table matches the stirred tank with seven stainless steel ingots, one stainless tank, and one shaft");
         var result = recipe.orElseThrow().value().assemble(input, h.getLevel().registryAccess());
         h.assertTrue(result.is(item("stirred_tank")) && result.getCount() == 1, "The crafting table yields one stirred tank");
         h.succeed();
@@ -182,26 +182,26 @@ public class CraftingRecipeGameTests {
         h.succeed();
     }
     @GameTest(template = "test_petrochemical")
-    public static void steelCompressionAndEquipmentRecipesStaySeparateFromIndustrialIron(GameTestHelper h) {
+    public static void stainlessCompressionAndEquipmentRecipesStaySeparateFromIndustrialIron(GameTestHelper h) {
         var manager = h.getLevel().getRecipeManager();
         var access = h.getLevel().registryAccess();
-        var packed = manager.byKey(CreatePlant.location("steel_block")).orElseThrow().value();
-        var unpacked = manager.byKey(CreatePlant.location("steel_ingot_from_steel_block")).orElseThrow().value();
-        h.assertTrue(packed.getIngredients().size() == 9 && packed.getIngredients().stream().allMatch(ingredient -> ingredient.test(CEItems.STEEL_INGOT.toStack()))
-            && packed.getResultItem(access).is(CEMetals.STEEL_BLOCK.get()) && packed.getResultItem(access).getCount() == 1
-            && contains(unpacked, CEMetals.STEEL_BLOCK.get()) && unpacked.getResultItem(access).is(CEItems.STEEL_INGOT.get())
-            && unpacked.getResultItem(access).getCount() == 9, "Nine steel ingots pack into one block and unpack without loss");
+        var packed = manager.byKey(CreatePlant.location("stainless_steel_block")).orElseThrow().value();
+        var unpacked = manager.byKey(CreatePlant.location("stainless_steel_ingot_from_stainless_steel_block")).orElseThrow().value();
+        h.assertTrue(packed.getIngredients().size() == 9 && packed.getIngredients().stream().allMatch(ingredient -> ingredient.test(CEItems.STAINLESS_STEEL_INGOT.toStack()))
+            && packed.getResultItem(access).is(CEMetals.STAINLESS_STEEL_BLOCK.get()) && packed.getResultItem(access).getCount() == 1
+            && contains(unpacked, CEMetals.STAINLESS_STEEL_BLOCK.get()) && unpacked.getResultItem(access).is(CEItems.STAINLESS_STEEL_INGOT.get())
+            && unpacked.getResultItem(access).getCount() == 9, "Nine stainless steel ingots pack into one block and unpack without loss");
         var ingotUses = Set.of("fuel_pool");
         var blockUses = Set.of("high_pressure_turbine_casing",
             "large_flywheel", "centrifugal_turbomachine");
         for (var holder : manager.getRecipes()) {
-            if (ours(holder)) h.assertTrue(!contains(holder.value(), AllBlocks.INDUSTRIAL_IRON_BLOCK.asItem()), "Plant recipes must use steel instead of decorative industrial iron: " + holder.id());
-            if (ingotUses.contains(holder.id().getPath())) h.assertTrue(contains(holder.value(), CEItems.STEEL_INGOT.get()), "Small parts use steel ingots: " + holder.id());
-            if (blockUses.contains(holder.id().getPath())) h.assertTrue(contains(holder.value(), CEMetals.STEEL_BLOCK.get()), "Frames and housings use steel blocks: " + holder.id());
+            if (ours(holder)) h.assertTrue(!contains(holder.value(), AllBlocks.INDUSTRIAL_IRON_BLOCK.asItem()), "Plant recipes must use stainless steel instead of decorative industrial iron: " + holder.id());
+            if (ingotUses.contains(holder.id().getPath())) h.assertTrue(contains(holder.value(), CEItems.STAINLESS_STEEL_INGOT.get()), "Small parts use stainless steel ingots: " + holder.id());
+            if (blockUses.contains(holder.id().getPath())) h.assertTrue(contains(holder.value(), CEMetals.STAINLESS_STEEL_BLOCK.get()), "Frames and housings use stainless steel blocks: " + holder.id());
         }
         var magnet = manager.byKey(ResourceLocation.parse("electroenergetics:crafting/magnet_block")).orElseThrow().value();
         h.assertTrue(magnet.getIngredients().stream().filter(ingredient -> ingredient.test(AllBlocks.INDUSTRIAL_IRON_BLOCK.asStack())).count() == 4
-            && contains(magnet, AllItems.ANDESITE_ALLOY.get()) && !contains(magnet, CEItems.STEEL_INGOT.get())
+            && contains(magnet, AllItems.ANDESITE_ALLOY.get()) && !contains(magnet, CEItems.STAINLESS_STEEL_INGOT.get())
             && BuiltInRegistries.ITEM.getKey(magnet.getResultItem(access).getItem()).toString().equals("electroenergetics:magnet")
             && magnet.getResultItem(access).getCount() == 4,
             "The CEE magnet retains its native four-industrial-iron-block recipe and four-magnet output");

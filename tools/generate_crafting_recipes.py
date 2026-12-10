@@ -19,7 +19,7 @@ def item(id): return {'item': id if ':' in id else NS + id}
 def tag(id): return {'tag': id}
 
 
-STEEL = item('steel_block'); STEEL_INGOT = item('steel_ingot'); STAINLESS = tag('c:plates/stainless_steel'); PRECISION = item('create:precision_mechanism')
+STEEL = item('stainless_steel_block'); STAINLESS_INGOT = tag('c:ingots/stainless_steel'); STAINLESS = tag('c:plates/stainless_steel'); PRECISION = item('create:precision_mechanism')
 TUBE = item('create:electron_tube'); GASKET = tag(NS + 'industrial_gaskets'); BARS = item('minecraft:iron_bars'); IRON_SHEET = item('create:iron_sheet')
 AL, NI, TI, ZR, CR, MO = (tag('c:ingots/' + m) for m in ('aluminum', 'nickel', 'titanium', 'zirconium', 'chromium', 'molybdenum'))
 
@@ -37,9 +37,9 @@ MIDDLE = {
     # A bundle of stainless tubes in a stainless shell, with a copper sheet tube-sheet between them.
     'fluid_heat_exchanger': (['SPS', 'PCP', 'SPS'], {'S': STAINLESS, 'P': item('stainless_steel_pipe'), 'C': item('create:copper_sheet')}, 1),
     # A gas receiver's shell in a steel container frame.
-    'gas_tank_container': (['SIS', 'IGI', 'SIS'], {'S': STEEL_INGOT, 'I': IRON_SHEET, 'G': item('gas_receiver')}, 4),
+    'gas_tank_container': (['SIS', 'IGI', 'SIS'], {'S': STAINLESS_INGOT, 'I': IRON_SHEET, 'G': item('gas_receiver')}, 4),
     # Two gas tank containers and a pressure tank, braced for the RBMK's wet steam.
-    'high_pressure_separator': (['SIS', 'GPG', 'SIS'], {'S': STEEL_INGOT, 'I': IRON_SHEET, 'G': item('gas_tank_container'), 'P': {'tag': 'c:plates/stainless_steel'}}, 1),
+    'high_pressure_separator': (['SIS', 'GPG', 'SIS'], {'S': STAINLESS_INGOT, 'I': IRON_SHEET, 'G': item('gas_tank_container'), 'P': {'tag': 'c:plates/stainless_steel'}}, 1),
     'relief_scrubber': (['SPS', 'GTG', 'SVS'], {'S': STAINLESS, 'P': item('create:fluid_pipe'), 'G': item('industrial_glass'),
         'T': item('create:fluid_tank'), 'V': item('create:fluid_valve')}, 1),
     # An industrial resin body with a precision mechanism and a brass sheet for the actuator; the panel is a brass-framed board around a tube, a precision mechanism and a sight glass.

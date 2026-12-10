@@ -8,7 +8,7 @@
   ],
   "key": {
     "I": {
-      "tag": "c:ingots/steel"
+      "tag": "c:ingots/stainless_steel"
     },
     "S": {
       "item": "create:shaft"

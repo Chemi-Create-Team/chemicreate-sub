@@ -27,14 +27,13 @@ import static net.createplant.gametest.SurvivalWorkshop.*;
 
 public final class SurvivalMetalsWorkshop {
     private final ServerLevel level;
-    private final BlockPos origin, steelMixer, steelBurner, steelMill, steelDepot, steelChest;
-    private final OutputGate steelGate, cakeGate;
+    private final BlockPos origin, heatBurner;
+    private final OutputGate cakeGate;
     private final BlockPos cakeCrusher, cakeCrushOutput, cakePress, cakeSpout, cakePump, cakeDepot, cakeInput, cakeLava;
-    private final BlockPos deployer, ironOre;
+    private final BlockPos deployer;
     private final Map<String, Object> measurements = new LinkedHashMap<>();
     private final long start;
     private long heatedAt = -1;
-    private int steel, pressPass;
     private boolean charged;
     private SurvivalAlloyWorkshop alloy;
     private SulfurCrushingProbe sulfur;
@@ -44,26 +43,8 @@ public final class SurvivalMetalsWorkshop {
     public SurvivalMetalsWorkshop(ServerLevel level, BlockPos origin) {
         this.level = level;
         this.origin = origin;
-        var steelBasin = at(20, 12, 18);
-        steelMixer = mixer(steelBasin);
-        steelBurner = steelBasin.below();
-        burner(level, steelBurner);
-        steelMill = mill(at(12, 16, 18));
-        hopperPath(steelMill.east().below(), steelBasin.south().above());
-        hopper(steelBasin.south(), Direction.NORTH);
-        var ironFurnace = at(20, 16, 13);
-        furnace(ironFurnace);
-        ironOre = ironFurnace.above();
-        hopperPath(ironFurnace.below(), steelBasin.north().above());
-        hopper(steelBasin.north(), Direction.SOUTH);
-        var steelMixExit = basinOut(steelBasin);
-        steelDepot = at(28, 8, 18);
-        press(steelDepot);
-        hopper(steelMixExit.below(), Direction.NORTH);
-        hopperPath(steelMixExit.below().north(), steelDepot.north().above());
-        hopper(steelDepot.north(), Direction.SOUTH);
-        steelChest = steelDepot.below(2);
-        steelGate = pressExit(steelDepot, steelDepot.north());
+        heatBurner = at(20, 11, 18);
+        burner(level, heatBurner);
 
         cakeCrusher = at(5, 29, 6);
         cakeCrushOutput = crusher(cakeCrusher);
@@ -91,7 +72,7 @@ public final class SurvivalMetalsWorkshop {
         cakePump = lava.south(2);
         liquidLine(lava, cakeSpout, cakePump);
 
-        deployer = installDeployer(steelBurner);
+        deployer = installDeployer(heatBurner);
         cakeGate = pressExit(cakeDepot, cakeDepot.west());
         routeFuel(deployer);
         start = level.getGameTime();
@@ -124,18 +105,11 @@ public final class SurvivalMetalsWorkshop {
             return false;
         }
         if (!charged && time >= 150) {
-            measurements.put("mill_rpm", rpm(level, steelMill));
-            measurements.put("mixer_rpm", rpm(level, steelMixer));
-            measurements.put("press_rpm", rpm(level, steelDepot.above(2)));
             measurements.put("cake_press_rpm", rpm(level, cakePress));
             measurements.put("spout_pump_rpm", rpm(level, cakePump));
             measurements.put("deployer_rpm", rpm(level, deployer));
-            check(rpm(level, steelMill) == 8 && rpm(level, steelMixer) == 32
-                && rpm(level, steelDepot.above(2)) == 32 && rpm(level, cakePress) == 32
-                && rpm(level, cakePump) == 8 && rpm(level, deployer) == 8, "Water-wheel speeds: " + measurements + ", wheels="
-                    + wheelState(steelMill.below().west(), Direction.NORTH) + ", " + wheelState(steelMixer.offset(-4,-2,-2), Direction.NORTH)
-                    + ", " + wheelState(steelDepot.offset(-3,0,-2), Direction.NORTH) + ", " + wheelState(cakePress.offset(-3,-2,-2), Direction.NORTH)
-                    + ", " + wheelState(deployer.east(2), Direction.SOUTH));
+            check(rpm(level, cakePress) == 32 && rpm(level, cakePump) == 8 && rpm(level, deployer) == 8, "Water-wheel speeds: " + measurements + ", wheels="
+                    + wheelState(cakePress.offset(-3,-2,-2), Direction.NORTH) + ", " + wheelState(deployer.east(2), Direction.SOUTH));
             var crusherState = level.getBlockState(cakeCrusher);
             check(crusherState.is(AllBlocks.CRUSHING_WHEEL_CONTROLLER.get())
                 && crusherState.getValue(CrushingWheelControllerBlock.VALID)
@@ -143,10 +117,7 @@ public final class SurvivalMetalsWorkshop {
                 "The crushing wheels must turn into their chute: " + crusherState);
             measurements.put("crushing_wheel_rpm", rpm(level, cakeCrusher.north()));
             chargeCake();
-            raw(steelMill.above(), Items.COAL, 3);
-            raw(ironOre, Items.RAW_IRON, 12);
-            raw(ironOre.below().east(), Items.COAL, 2);
-            fuel(level, steelBurner, Items.COAL, BlazeBurnerBlock.HeatLevel.KINDLED);
+            fuel(level, heatBurner, Items.COAL, BlazeBurnerBlock.HeatLevel.KINDLED);
             charged = true;
             measurements.put("raw_feed_at", time);
         }
@@ -158,36 +129,20 @@ public final class SurvivalMetalsWorkshop {
         observe(cakeDepot.below(2), AllItems.BLAZE_CAKE.get(), "cake_chest_at", time);
         observe(deployer, AllItems.BLAZE_CAKE.get(), "cake_deployer_at", time);
         release(cakeGate, AllItems.BLAZE_CAKE.get());
-        release(steelGate, CEItems.STEEL_INGOT.get());
-        var heat = level.getBlockState(steelBurner).getValue(BlazeBurnerBlock.HEAT_LEVEL);
+        var heat = level.getBlockState(heatBurner).getValue(BlazeBurnerBlock.HEAT_LEVEL);
         if (heatedAt < 0 && heat == BlazeBurnerBlock.HeatLevel.SEETHING) {
             heatedAt = time;
             measurements.put("deployer_fired_cake_at", time);
         }
-        var pressInput = items(level, steelDepot, Direction.UP).getStackInSlot(0);
-        var sequence = pressInput.get(com.simibubi.create.AllDataComponents.SEQUENCED_ASSEMBLY);
-        if (steel == 0 && sequence != null && sequence.step() > pressPass) {
-            pressPass = sequence.step();
-            measurements.put("steel_press_" + pressPass + "_at", time);
-        }
-        int count = total(items(level, steelChest, Direction.UP), CEItems.STEEL_INGOT.get());
-        if (count > steel) {
-            steel = count;
-            measurements.put("steel_" + count + "_at", time);
-        }
-        if (steel == 12) {
-            check(heatedAt >= 0 && pressPass == 4, "The first workpiece must go through all five presses");
-            measurements.put("steel_mixer_batches", 3);
-            measurements.put("steel_qualified", true);
+        if (heatedAt >= 0) {
             alloy = new SurvivalAlloyWorkshop(level, origin, this);
             return false;
         }
         if (time >= 15000) {
-            var pressMaterials = items(level, steelDepot, Direction.UP);
-            check(false, "Workshop stalled: " + measurements + ", steel tray=" + pressMaterials.getStackInSlot(0)
+            check(false, "Workshop stalled: " + measurements
                 + ", cake tray=" + items(level, cakeDepot, Direction.UP).getStackInSlot(0)
                 + ", spout=" + fluids(level, cakeSpout, Direction.NORTH).getFluidInTank(0)
-                + ", burner=" + heat + ", steel basin=" + inventories(steelMixer.below(2))
+                + ", burner=" + heat
                 + ", cake basin=" + inventories(cakePress.below(2)) + ", cake chest=" + inventories(cakeDepot.below(2))
                 + ", deployer=" + inventories(deployer) + ", fuel blockers=" + fuelContents());
         }

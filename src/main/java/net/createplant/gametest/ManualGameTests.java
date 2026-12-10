@@ -11,7 +11,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 @GameTestHolder(CreatePlant.MOD_ID) @PrefixGameTestTemplate(false)
 public class ManualGameTests {
-    private static final String[] GUIDE = {"root", "dispatch", "steel", "vessel", "electrolysis", "sulfuric_acid", "leaching", "zirconia", "aluminum", "nickel",
+    private static final String[] GUIDE = {"root", "dispatch", "vessel", "electrolysis", "sulfuric_acid", "leaching", "zirconia", "aluminum", "nickel",
         "stainless_steel", "power", "nuclear", "fusion", "plastic", "compressor", "fertilizer", "mining"};
 
     /** Guide steps an addon ships, with an item that shows the addon is installed. */

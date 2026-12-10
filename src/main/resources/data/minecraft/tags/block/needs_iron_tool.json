@@ -27,7 +27,6 @@
     "create_refinery_n_reactors:gas_holder",
     "create_refinery_n_reactors:electrolysis_cell",
     "create_refinery_n_reactors:electrolysis_cell_controller",
-    "create_refinery_n_reactors:steel_block",
     "create_refinery_n_reactors:cassiterite_ore",
     "create_refinery_n_reactors:deepslate_cassiterite_ore",
     "create_refinery_n_reactors:electrolysis_electrode_head",

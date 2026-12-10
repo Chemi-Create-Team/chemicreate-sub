@@ -17,7 +17,7 @@
       "item": "create_refinery_n_reactors:heavy_wire_rope"
     },
     "S": {
-      "item": "create_refinery_n_reactors:steel_ingot"
+      "tag": "c:ingots/stainless_steel"
     }
   },
   "result": {

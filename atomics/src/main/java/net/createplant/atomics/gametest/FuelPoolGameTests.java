@@ -34,7 +34,7 @@ public final class FuelPoolGameTests {
     public static void build(GameTestHelper h, BlockPos base, int width, int length) {
         for (int x = -1; x <= width; x++) for (int z = -1; z <= length; z++) {
             boolean wall = x == -1 || x == width || z == -1 || z == length;
-            if (wall) for (int y = 0; y <= FuelPoolStructure.DEPTH; y++) h.setBlock(base.offset(x, y, z), CEMetals.STEEL_BLOCK.get().getBlock());
+            if (wall) for (int y = 0; y <= FuelPoolStructure.DEPTH; y++) h.setBlock(base.offset(x, y, z), CEMetals.STAINLESS_STEEL_BLOCK.get().getBlock());
             else h.setBlock(base.offset(x, 0, z), CENuclear.FUEL_POOL.get());
         }
     }
@@ -144,7 +144,7 @@ public final class FuelPoolGameTests {
         h.setBlock(wall, Blocks.AIR);
         h.assertTrue(!rack(h, BASE).ready() && handler.fill(new FluidStack(Fluids.WATER, 1), EXECUTE) == 0, "A retained capability immediately stops accepting through a breached wall");
         h.assertTrue(rack(h, BASE).slot(0) == FuelPoolBlockEntity.SPENT, "The stored rod survives the breach");
-        h.setBlock(wall, CEMetals.STEEL_BLOCK.get().getBlock());
+        h.setBlock(wall, CEMetals.STAINLESS_STEEL_BLOCK.get().getBlock());
         h.assertTrue(water(h, BASE).getFluidInTank(0).getAmount() == POOL_CAPACITY && rack(h, BASE).ready(), "Repair restores the same pool without generating water");
         h.setBlock(BASE.above(4), Blocks.STONE);
         h.assertTrue(!rack(h, BASE).ready(), "A blocked rod column prevents fuel handling");

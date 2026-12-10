@@ -33,7 +33,6 @@
     "LivingEntityMixin",
     "FertilizedCropChangesMixin",
     "CreateCropDropsMixin",
-    "ForgingBlastingMixin",
     "DieselMountedCapacityMixin",
     "DieselLeadExhaustMixin",
     "FluidTankAccess",

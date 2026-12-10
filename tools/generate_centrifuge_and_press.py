@@ -205,7 +205,7 @@ for name in ('gas_centrifuge','cubic_press'):
     write(A/f'models/item/{name}.json',{'parent':NS+f'block/{name}/item'})
     write(D/f'loot_table/blocks/{name}.json',{'type':'minecraft:block','pools':[{'rolls':1,'entries':[{'type':'minecraft:item','name':NS+name}],'conditions':[{'condition':'minecraft:survives_explosion'}]+([{'condition':'minecraft:block_state_property','block':NS+name,'properties':{'half':'lower'}}]if name=='gas_centrifuge'else[])}]})
     write(D/f'recipe/{name}.json',{'type':'create:mechanical_crafting','pattern':['SSS','TMT','SHS'],
-        'key':{'S':{'tag':'c:plates/stainless_steel'},'T':({'tag':'c:ingots/titanium'}if name=='gas_centrifuge'else{'item':NS+'steel_block'}),'M':{'item':'create:precision_mechanism'if name=='gas_centrifuge'else'create:mechanical_press'},'H':{'item':'create:shaft'}},'result':{'id':NS+name},'accept_mirrored':True})
+        'key':{'S':{'tag':'c:plates/stainless_steel'},'T':({'tag':'c:ingots/titanium'}if name=='gas_centrifuge'else{'item':NS+'stainless_steel_block'}),'M':{'item':'create:precision_mechanism'if name=='gas_centrifuge'else'create:mechanical_press'},'H':{'item':'create:shaft'}},'result':{'id':NS+name},'accept_mirrored':True})
 for catalyst,chance,ticks in (('nickel',.75,400),('iron',.5,600)):
     write(D/f'recipe/cubic_pressing/synthetic_diamond{"_iron"if catalyst=="iron"else""}.json',{'type':NS+'cubic_pressing','ingredients':[{'item':NS+'reactor_graphite'},{'tag':'c:ingots/'+catalyst}],
         'results':[{'id':'minecraft:diamond'},{'id':NS+'nickel_ingot'if catalyst=='nickel'else'minecraft:iron_ingot','chance':chance}],'processing_time':ticks,'heat_requirement':'superheated'})

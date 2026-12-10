@@ -63,7 +63,7 @@ public class CryogenicColdBoxBlockEntity extends KineticBlockEntity implements I
             BlockPos pos = body(x, y, z);
             if (!level.hasChunkAt(pos)) { status = "unloaded";return false; }
             boolean centre = x == 0 && y == 0 && z == 2;
-            if (!level.getBlockState(pos).is(centre ? CEIsotopeGases.REGENERATOR.get() : CEMetals.STEEL_BLOCK.get().getBlock())) { status = "structure";return false; }
+            if (!level.getBlockState(pos).is(centre ? CEIsotopeGases.REGENERATOR.get() : CEMetals.STAINLESS_STEEL_BLOCK.get().getBlock())) { status = "structure";return false; }
         }
         return true;
     }

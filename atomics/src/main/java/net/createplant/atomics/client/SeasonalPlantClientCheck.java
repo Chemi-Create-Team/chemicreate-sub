@@ -54,7 +54,7 @@ public final class SeasonalPlantClientCheck {
                 }
                 if (net.createplant.thermal.SeasonalThermal.available()) level.getServer().getCommands().performPrefixedCommand(level.getServer().createCommandSourceStack().withLevel(level), "season set mid_winter");
                 var player = level.getServer().getPlayerList().getPlayer(mc.player.getUUID());player.getAbilities().flying = true;player.onUpdateAbilities();player.connection.teleport(19, 90, -45, 0, -10);
-                player.getInventory().setItem(0, CEItems.STEEL_INGOT.toStack());player.getInventory().setItem(1, CEItems.ALUMINUM_INGOT.toStack());player.getInventory().setItem(2, CEItems.NICKEL_INGOT.toStack());
+                player.getInventory().setItem(0, CEItems.STAINLESS_STEEL_INGOT.toStack());player.getInventory().setItem(1, CEItems.ALUMINUM_INGOT.toStack());player.getInventory().setItem(2, CEItems.NICKEL_INGOT.toStack());
                 built = true;level.getServer().getPlayerList().broadcastSystemMessage(net.minecraft.network.chat.Component.literal("SEASONAL_PLANT_FIXTURE_READY"), false);
             });
         }

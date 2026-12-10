@@ -10,7 +10,7 @@
       "item": "create:andesite_alloy"
     },
     "S": {
-      "item": "create_refinery_n_reactors:steel_ingot"
+      "tag": "c:ingots/stainless_steel"
     },
     "T": {
       "item": "minecraft:iron_trapdoor"

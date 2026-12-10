@@ -40,7 +40,7 @@ public class FusionFuelGameTests {
         h.setBlock(BOX, CEIsotopeGases.COLD_BOX.get().defaultBlockState().setValue(CryogenicColdBoxBlock.HORIZONTAL_FACING, Direction.NORTH));
         var be = (CryogenicColdBoxBlockEntity)h.getBlockEntity(BOX);
         for (int x = -1; x <= 1; x++) for (int y = -1; y <= 1; y++) for (int z = 1; z <= 3; z++)
-            h.getLevel().setBlock(be.body(x, y, z), (x == 0 && y == 0 && z == 2 ? CEIsotopeGases.REGENERATOR.get() : CEMetals.STEEL_BLOCK.get().getBlock()).defaultBlockState(), 3);
+            h.getLevel().setBlock(be.body(x, y, z), (x == 0 && y == 0 && z == 2 ? CEIsotopeGases.REGENERATOR.get() : CEMetals.STAINLESS_STEEL_BLOCK.get().getBlock()).defaultBlockState(), 3);
         be.setSpeed(256);be.step();
         return be;
     }

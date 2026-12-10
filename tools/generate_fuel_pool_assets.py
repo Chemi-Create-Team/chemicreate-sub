@@ -48,7 +48,7 @@ TEXT = {
  'fuel_pool.create_refinery_n_reactors.water': ('Water %s / %s mB | %s', '水：%s / %s mB｜%s'),
  'fuel_pool.create_refinery_n_reactors.fault': ('Check structure at %s, %s, %s', '構造を確認：%s, %s, %s'),
  'fuel_pool.create_refinery_n_reactors.status.size': ('Arrange 2–9 by 2–9 rack tiles', 'ラックを縦横2～9枚の長方形に並べてください'),
- 'fuel_pool.create_refinery_n_reactors.status.wall': ('Enclose with steel blocks, 23 blocks tall', '鋼鉄ブロックで高さ23の壁を囲んでください'),
+ 'fuel_pool.create_refinery_n_reactors.status.wall': ('Enclose with stainless steel blocks, 23 blocks tall', 'ステンレス鋼ブロックで高さ23の壁を囲んでください'),
  'fuel_pool.create_refinery_n_reactors.status.blocked': ('Remove the obstruction above the racks', 'ラックの上22ブロックの障害物を除いてください'),
  'fuel_pool.create_refinery_n_reactors.status.unloaded': ('Waiting for the entire basin to load', '水槽全体のチャンク読込を待機中'),
  'fuel_pool.create_refinery_n_reactors.status.water': ('Low water: supply 22,000 mB per rack', '水位不足：ラック1枚につき22,000 mB以上必要'),
@@ -62,7 +62,7 @@ TEXT = {
  'display.create_refinery_n_reactors.pool_temperature': ('Pool water temperature (°C)', '燃料プール：水温（℃）'),
  'create_refinery_n_reactors.ponder.fuel_pool.header': ('An open spent fuel pool', '開放型の使用済み燃料プール'),
  'create_refinery_n_reactors.ponder.shared.fuel_pool.title': ('An open spent fuel pool', '開放型の使用済み燃料プール'),
- 'create_refinery_n_reactors.ponder.shared.fuel_pool.structure': ('Lay 2–9 by 2–9 rack tiles. Enclose them in steel-block walls, 23 blocks high from the rack floor, leaving the 22 blocks above each rack empty.', 'ラックを縦横2～9枚の長方形に並べ、床と同じ高さから23段の鋼鉄ブロックで囲みます。ラックの上22ブロックは空けてください。'),
+ 'create_refinery_n_reactors.ponder.shared.fuel_pool.structure': ('Lay 2–9 by 2–9 rack tiles. Enclose them in stainless-steel-block walls, 23 blocks high from the rack floor, leaving the 22 blocks above each rack empty.', 'ラックを縦横2～9枚の長方形に並べ、床と同じ高さから23段のステンレス鋼ブロックで囲みます。ラックの上22ブロックは空けてください。'),
  'create_refinery_n_reactors.ponder.shared.fuel_pool.water': ('Supply water beneath the racks, at least 22,000 mB per rack.', 'ラック下面へ水を送り、1枚につき22,000 mB以上を確保します。'),
  'create_refinery_n_reactors.ponder.shared.fuel_pool.rods': ('Each rack stores four fuel assemblies. Use the crane to load and unload them.', 'ラック1枚に燃料棒を4本保管できます。クレーンで出し入れします。'),
  'create_refinery_n_reactors.ponder.shared.fuel_pool.cooling': ('Spent rods warm the coolant. Pump warm water through external cooling and return it below 90 °C. Low water or a broken wall stops loading without deleting stored rods.', '使用済み燃料の熱を外部の冷却設備へ循環して逃がします。水温90 ℃以上・水位不足・壁の破損で装荷が止まります。保管中の燃料は残ります。'),
@@ -71,7 +71,7 @@ TEXT = {
 
 
 def recipes():
-    write(D / 'recipe/fuel_pool.json', {'type': 'minecraft:crafting_shaped', 'pattern': ['S S', 'SSS', 'III'], 'key': {'S': {'item': 'create:iron_sheet'}, 'I': {'item': NS + 'steel_ingot'}}, 'result': {'id': NS + 'fuel_pool', 'count': 2}})
+    write(D / 'recipe/fuel_pool.json', {'type': 'minecraft:crafting_shaped', 'pattern': ['S S', 'SSS', 'III'], 'key': {'S': {'item': 'create:iron_sheet'}, 'I': {'tag': 'c:ingots/stainless_steel'}}, 'result': {'id': NS + 'fuel_pool', 'count': 2}})
 
 
 def generate():
@@ -87,7 +87,7 @@ def generate():
         for z in range(2, 8):
             wall = x in (2, 7) or z in (2, 7)
             if wall:
-                for y in range(4, 27): s.block(x, y, z, NS + 'steel_block')
+                for y in range(4, 27): s.block(x, y, z, NS + 'stainless_steel_block')
             else: s.block(x, 4, z, NS + 'fuel_pool')
     def pipe(x, y, z, *connections):
         properties = {side: str(side in connections).lower() for side in ('north', 'south', 'east', 'west', 'up', 'down')}

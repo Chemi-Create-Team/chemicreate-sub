@@ -114,7 +114,7 @@ public final class ContinuousFactoryClientCheck {
         var machine = (ContinuousFactoryBlockEntity) level.getBlockEntity(controller(row));
         switch (KIND[row]) {
             case KILN -> machine.inlet(Direction.UP).insertItem(0, new ItemStack(Items.CALCITE, 48), false);
-            case MILL -> machine.inlet(Direction.UP).insertItem(0, CEMetals.STEEL_BLOCK.toStack(48), false);
+            case MILL -> machine.inlet(Direction.UP).insertItem(0, CEMetals.STAINLESS_STEEL_BLOCK.toStack(48), false);
             case WINDER -> {
                 machine.inlet(Direction.UP).insertItem(0, CEMetals.ENAMELLED_COPPER_WIRE.toStack(64), false);
                 machine.inlet(Direction.WEST).insertItem(0, com.simibubi.create.AllBlocks.BRASS_CASING.asStack(32), false);

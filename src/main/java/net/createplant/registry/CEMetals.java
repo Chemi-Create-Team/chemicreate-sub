@@ -43,7 +43,6 @@ public final class CEMetals {
         }
     }
     /** Nine-ingot blocks; stainless steel and titanium also serve as Deep Seas pressure hulls (see compat/deepseas). */
-    public static final DeferredItem<BlockItem> STEEL_BLOCK = metalBlock("steel_block");
     public static final DeferredItem<BlockItem> STAINLESS_STEEL_BLOCK = metalBlock("stainless_steel_block");
     public static final DeferredItem<BlockItem> TITANIUM_BLOCK = metalBlock("titanium_block");
     public static final DeferredItem<Item> ALUMINA = ITEMS.registerSimpleItem("alumina");

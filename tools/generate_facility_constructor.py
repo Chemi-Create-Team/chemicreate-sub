@@ -55,7 +55,7 @@ def main():
     write(A / 'blockstates/facility_constructor.json', {'variants': {f'facing={facing}': {'model': NS + ':block/facility_constructor', 'y': rotation}
         for facing, rotation in [('south', 0), ('west', 90), ('north', 180), ('east', 270)]}})
     write(D / NS / 'recipe/facility_constructor.json', {'type': 'minecraft:crafting_shaped', 'pattern': [' B ', 'SCS', ' A '],
-        'key': {'B': {'item': 'create:brass_sheet'}, 'S': {'item': NS + ':steel_ingot'}, 'C': {'item': 'create:schematicannon'}, 'A': {'item': 'create:precision_mechanism'}},
+        'key': {'B': {'item': 'create:brass_sheet'}, 'S': {'tag': 'c:ingots/stainless_steel'}, 'C': {'item': 'create:schematicannon'}, 'A': {'item': 'create:precision_mechanism'}},
         'result': {'id': NS + ':facility_constructor', 'count': 1}})
     write(D / NS / 'loot_table/blocks/facility_constructor.json', {'type': 'minecraft:block', 'pools': [{'rolls': 1,
         'entries': [{'type': 'minecraft:item', 'name': NS + ':facility_constructor'}], 'conditions': [{'condition': 'minecraft:survives_explosion'}]}]})

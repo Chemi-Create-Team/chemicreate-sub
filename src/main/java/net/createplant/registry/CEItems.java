@@ -170,12 +170,6 @@ public class CEItems {
         () -> new Item(new Item.Properties())
     );
     public static final DeferredItem<Item> CARBON_POWDER = ITEMS.registerSimpleItem("carbon_powder");
-    public static final DeferredItem<Item> UNPROCESSED_STEEL = ITEMS.registerSimpleItem("unprocessed_steel");
-    public static final DeferredItem<Item> PIG_IRON = ITEMS.registerSimpleItem("pig_iron");
-    public static final DeferredItem<com.simibubi.create.content.processing.sequenced.SequencedAssemblyItem> HEATED_UNFINISHED_STEEL = ITEMS.register("heated_unfinished_steel",
-        () -> new com.simibubi.create.content.processing.sequenced.SequencedAssemblyItem(new Item.Properties().fireResistant()));
-    public static final DeferredItem<Item> STEEL_SLAG = ITEMS.registerSimpleItem("steel_slag");
-    public static final DeferredItem<Item> STEEL_INGOT = ITEMS.registerSimpleItem("steel_ingot");
     public static final DeferredItem<Item> STAINLESS_STEEL_INGOT = ITEMS.register(
         "stainless_steel_ingot",
         () -> new Item(new Item.Properties())

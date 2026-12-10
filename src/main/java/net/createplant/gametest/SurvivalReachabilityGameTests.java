@@ -197,7 +197,7 @@ public final class SurvivalReachabilityGameTests {
             }
         }
         if (has(items, "cryogenic_cold_box_drive", "cryogenic_regenerator")
-            && items.contains(CEMetals.STEEL_BLOCK.get())
+            && items.contains(CEMetals.STAINLESS_STEEL_BLOCK.get())
             && items.contains(com.simibubi.create.AllBlocks.SHAFT.asItem())
             && fluids.contains(Fluids.WATER) && fluids.contains(CEIsotopeGases.HELIUM_GAS.get()))
             changed |= fluids.add(FluidForm.LIQUID_HELIUM);
