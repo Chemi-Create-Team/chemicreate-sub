@@ -81,8 +81,9 @@ public class CECreativeModeTabs {
     private static final List<List<String>> MATERIAL_GROUPS = new java.util.concurrent.CopyOnWriteArrayList<>(List.of(
         List.of("bauxite_ore", "deepslate_bauxite_ore", "pentlandite_ore", "deepslate_pentlandite_ore", "ilmenite_ore", "deepslate_ilmenite_ore",
             "zircon_ore", "deepslate_zircon_ore", "chromite_ore", "deepslate_chromite_ore", "molybdenite_ore", "deepslate_molybdenite_ore",
-            "spodumene_ore", "deepslate_spodumene_ore", "galena_ore", "deepslate_galena_ore", "halite_ore", "deepslate_halite_ore"),
-        List.of("bauxite", "pentlandite", "ilmenite", "zircon", "chromite", "molybdenite", "spodumene", "galena", "fluorite", "borax", "gypsum",
+            "spodumene_ore", "deepslate_spodumene_ore", "galena_ore", "deepslate_galena_ore", "cassiterite_ore", "deepslate_cassiterite_ore",
+            "halite_ore", "deepslate_halite_ore"),
+        List.of("bauxite", "pentlandite", "ilmenite", "zircon", "chromite", "molybdenite", "spodumene", "galena", "cassiterite", "crushed_raw_tin", "fluorite", "borax", "gypsum",
             "asbestos"),
         List.of("salt", "sulfur_dust", "alumina", "titanium_dioxide", "zirconia", "zirconium_sulfate_hydrate", "zirconyl_sulfate",
             "titanyl_sulfate_hydrate", "aluminium_sulfate_hydrate", "iron_sulfate_hydrate", "copper_sulfate_crystals", "zinc_sulfate_hydrate",
@@ -90,14 +91,16 @@ public class CECreativeModeTabs {
             "caustic_soda_flakes", "ammonium_chloride_crystals", "nickel_oxide", "molybdenum_trioxide", "chromium_oxide", "iron_oxide_red",
             "nickel_titanium_yellow", "molybdenum_blue", "triiron_tetroxide_pile", "ammonium_nitrate", "ammonium_sulfate", "quicklime",
             "sodium_bicarbonate", "sodium_carbonate", "lithium_carbonate", "lead_sinter", "urea", "potash", "potassium_mineral_powder", "phosphate_mineral_powder", "magnesium_mineral_powder", "calcium_mineral_powder", "magnesium_sulfate", "phosphate_fertilizer", "npk_fertilizer",
-            "pvc_resin", "cement_clinker", "ground_clinker", "cement_powder", "water_treatment_flocculant", "treatment_sludge", "charred_wood"),
+            "pvc_resin", "cement_clinker", "ground_clinker", "cement_powder", "water_treatment_flocculant", "flocculant", "treatment_sludge", "tailings_mud",
+            "iodine", "charred_wood"),
         List.of("carbon_powder", "unprocessed_steel", "pig_iron", "heated_unfinished_steel", "steel_slag", "steel_ingot", "steel_block",
-            "ferrochrome", "aluminum_ingot", "lead_ingot", "sodium_lead_alloy", "nickel_ingot", "titanium_ingot", "zirconium_ingot", "chromium_ingot", "molybdenum_ingot",
+            "ferrochrome", "aluminum_ingot", "lead_ingot", "tin_ingot", "sodium_lead_alloy", "nickel_ingot", "titanium_ingot", "zirconium_ingot", "chromium_ingot", "molybdenum_ingot",
             "stainless_steel_ingot", "aluminum_sheet", "nickel_sheet", "titanium_sheet", "stainless_steel_sheet", "iron_pipe",
             "unfired_ceramic_pipe", "zircaloy_cladding_tube"),
         List.of("polyethylene", "polypropylene", "synthetic_rubber", "industrial_resin", "plastic_sheet", "rubber_gasket", "flame_retardant_pellet",
             "heat_resistant_gasket", "paraffin_wax", "phenolic_resin", "phenolic_board", "phosphate_compound",
-            "heat_resistant_coating", "fire_resistant_conductor", "fire_resistant_cable"),
+            "heat_resistant_coating", "enamelled_copper_wire", "fire_resistant_conductor", "fire_resistant_cable", "high_voltage_conductor",
+            "high_voltage_cable"),
         List.of("iron_catalyst", "oxidation_catalyst", "cracking_catalyst", "polymerization_catalyst", "hydrotreating_catalyst",
             "hydrocracking_catalyst", "shift_catalyst_core", "iron_ft_catalyst_core", "cobalt_ft_catalyst_core", "zsm5_catalyst_core",
             "cumene_catalyst_core", "platinum_zeolite_core", "water_filter_medium"),
@@ -112,19 +115,22 @@ public class CECreativeModeTabs {
         List.of("industrial_concrete", "industrial_concrete_slab", "industrial_concrete_stairs", "corrosion_resistant_floor",
             "corrosion_resistant_floor_slab", "molded_polymer", "industrial_glass", "stainless_steel_block", "titanium_block", "diorite_casing",
             "tank_casing"),
-        List.of("nickel_alloy_pipe", "zirconium_pipe", "stainless_steel_pipe", "ceramic_pipe"),
-        List.of("nickel_alloy_pump", "zirconium_pump", "stainless_steel_pump"),
-        List.of("pressure_reducing_valve", "relief_scrubber", "gas_detector", "gas_recovery_duct", "smart_control_pipe", "instrument_panel", "smart_boiler_controller"),
-        List.of("stainless_boiler", "cryogenic_tank", "gas_receiver",
-            "gas_tank_container", "high_pressure_separator", "gas_holder", "lidded_vessel", "stirred_tank", "covered_stirred_tank", "ammonia_separator"),
-        List.of("large_flywheel", "reciprocating_cylinder", "reciprocating_compressor"),
-        List.of("agricultural_sprayer", "fluid_heat_exchanger", "tubular_reactor",
-            "cooler_radiator", "open_cooling_radiator", "forced_draft_cooler", "cooling_fan", "shrouded_cooling_fan", "centrifugal_turbomachine", "direct_contact_cooler", "molecular_sieve_adsorber", "plate_fin_heat_exchanger",
-            "cryogenic_cold_box_drive", "cryogenic_regenerator"),
-        List.of("fractionating_column", "vessel_stirrer", "reactor_impeller", "reactor_separator_core", "large_absorption_tower", "reaction_tower",
-            "electrolysis_cell", "electrolysis_electrode_head", "electrolysis_cell_controller", "electrolysis_furnace_shell",
+        // Pipework, then control and safety, storage, vessels and reactors, separation, heat transfer, machinery, electrochemistry and power.
+        List.of("stainless_steel_pipe", "nickel_alloy_pipe", "zirconium_pipe", "ceramic_pipe", "stainless_steel_pump", "nickel_alloy_pump", "zirconium_pump"),
+        List.of("pressure_reducing_valve", "smart_control_pipe", "instrument_panel", "smart_boiler_controller", "gas_detector", "relief_scrubber",
+            "gas_recovery_duct", "flare_tip"),
+        List.of("stainless_boiler", "cryogenic_tank", "gas_receiver", "gas_tank_container", "gas_holder"),
+        List.of("lidded_vessel", "stirred_tank", "covered_stirred_tank", "vessel_stirrer", "reactor_impeller", "reactor_separator_core",
+            "tubular_reactor", "reaction_tower", "steam_gasifier"),
+        List.of("fractionating_column", "large_absorption_tower", "high_pressure_separator", "ammonia_separator", "molecular_sieve_adsorber",
+            "clarifier_center_drive", "clarifier_feed_port", "overflow_weir", "underflow_drain"),
+        List.of("fluid_heat_exchanger", "plate_fin_heat_exchanger", "direct_contact_cooler", "cooler_radiator", "open_cooling_radiator",
+            "forced_draft_cooler", "cooling_fan", "shrouded_cooling_fan", "cryogenic_cold_box_drive", "cryogenic_regenerator"),
+        List.of("large_flywheel", "reciprocating_cylinder", "reciprocating_compressor", "centrifugal_turbomachine"),
+        List.of("electrolysis_cell", "electrolysis_electrode_head", "electrolysis_cell_controller", "electrolysis_furnace_shell",
             "electrolysis_furnace_anode", "electrolysis_furnace_busbar", "fuel_cell", "lead_acid_battery_casing", "lead_acid_battery_terminal",
-            "lithium_ion_battery_casing", "lithium_ion_battery_terminal", "flare_tip"),
+            "lithium_ion_battery_casing", "lithium_ion_battery_terminal", "transmission_tower"),
+        List.of("agricultural_sprayer"),
         List.of("facility_constructor", "vault_hatch")
     ));
 
@@ -157,16 +163,29 @@ public class CECreativeModeTabs {
                 else if (item instanceof BucketItem bucket && bucket.content != Fluids.EMPTY) liquids.add(item);
                 else if (!(item instanceof BlockItem) == materials) rest.add(item);
             });
+        for (var group : groups) group.forEach(output::accept);
+        rest.forEach(output::accept);
         if (materials) {
             output.accept(CEWorldFluids.EMPTY_ALLOY_BUCKET.get());
             output.accept(CEWorldFluids.STAINLESS_BUCKET.get());
             output.accept(Items.WATER_BUCKET);
+            liquids.sort(java.util.Comparator.comparingInt(CECreativeModeTabs::liquidFamily).thenComparing(CECreativeModeTabs::path));
             liquids.forEach(output::accept);
             output.accept(com.jesz.createdieselgenerators.CDGFluids.CRUDE_OIL.getBucket().get());
+            gases.sort(java.util.Comparator.comparing(CECreativeModeTabs::path));
             gases.forEach(output::accept);
         }
-        for (var group : groups) group.forEach(output::accept);
-        rest.forEach(output::accept);
+    }
+
+    private static String path(Item item) { return BuiltInRegistries.ITEM.getKey(item).getPath(); }
+
+    /** ponytail: bucket families read from the id (acids, aqueous streams, organics, melts); a fluid category on the registry would replace the guess. */
+    private static int liquidFamily(Item item) {
+        String path = path(item);
+        if (path.contains("acid")) return 0;
+        if (path.matches(".*(solution|slurry|liquor|emulsion|brine|electrolyte|water|extractant|fertilizer|pesticide|protectant|coolant|antifreeze).*")) return 1;
+        if (path.startsWith("molten_") || path.contains("hot_metal")) return 3;
+        return 2;
     }
 
     private static Item item(String path) {
@@ -183,6 +202,19 @@ public class CECreativeModeTabs {
         if (MATERIAL_GROUPS.getLast().contains(path)) return "equipment";
         for (var group : MATERIAL_GROUPS) if (group.contains(path)) return "materials";
         return item instanceof BlockItem ? "equipment" : "materials";
+    }
+
+    /** Which display group an item belongs to; the tab starts a new row when it changes. */
+    static int group(Item item) {
+        if (isExtra(item)) return -4;
+        if (item == CEWorldFluids.EMPTY_ALLOY_BUCKET.get() || item == CEWorldFluids.STAINLESS_BUCKET.get()) return -1;
+        if (item instanceof GasBucketItem) return -3;
+        if (item instanceof BucketItem bucket && bucket.content != Fluids.EMPTY) return -2;
+        String path = path(item);
+        if (path.equals("steel_block")) return 0;
+        for (int i = 0; i < EQUIPMENT_GROUPS.size(); i++) if (EQUIPMENT_GROUPS.get(i).contains(path)) return i;
+        for (int i = 0; i < MATERIAL_GROUPS.size(); i++) if (MATERIAL_GROUPS.get(i).contains(path)) return 100 + i;
+        return -5;
     }
 
     private static final java.util.Map<String, Integer> ADDED_AFTER = new java.util.HashMap<>();

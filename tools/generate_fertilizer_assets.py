@@ -25,17 +25,10 @@ def pile(name, points, palette, seed):
 
 
 def bucket(name, pool, highlight):
-    sprite = Image.new('RGBA', (16, 16))
-    draw = ImageDraw.Draw(sprite)
-    draw.polygon([(2, 5), (5, 3), (11, 3), (13, 5), (12, 12), (10, 14),
-                  (5, 14), (3, 12)], '#343b3d')
-    draw.polygon([(3, 6), (12, 6), (11, 12), (10, 13), (5, 13), (4, 11)], '#7d898a')
-    draw.line([(5, 7), (6, 12), (9, 12)], '#b1b8b6')
-    draw.line([(11, 7), (10, 12)], '#565f62')
-    draw.polygon([(3, 5), (5, 4), (11, 4), (12, 5), (10, 6), (5, 6)], pool)
-    draw.line([(5, 4), (10, 4)], highlight)
-    draw.line([(2, 6), (3, 9), (5, 10), (8, 10), (10, 8)], '#c2c8c2')
-    sprite.save(TEXTURES / (name + '_bucket.png'))
+    """The vanilla bucket silhouette, like every other liquid bucket."""
+    from generate_world_liquids import bucket_image, fluid_entries
+    entry = next(entry for entry in fluid_entries() if entry['name'] == name)
+    bucket_image(name + '_bucket', entry['color'] | 0xff000000, entry['corrosive'])
 
 
 def fertilizer_scene():

@@ -47,7 +47,13 @@ public class SectionedCreativeTab extends CreativeModeTab {
                             CreatePlant.location(
                                     "textures/gui/creative/" + group.getKey() + ".png")));
             for (int i = 0; i < 9; i++) items.add(ItemStack.EMPTY);
-            items.addAll(group.getValue());
+            Integer last = null;
+            for (var stack : group.getValue()) {
+                int kind = CECreativeModeTabs.group(stack.getItem());
+                if (last != null && kind != last) while (items.size() % 9 != 0) items.add(ItemStack.EMPTY);
+                last = kind;
+                items.add(stack);
+            }
             while (items.size() % 9 != 0) items.add(ItemStack.EMPTY);
         }
         layoutItems = List.copyOf(items);
