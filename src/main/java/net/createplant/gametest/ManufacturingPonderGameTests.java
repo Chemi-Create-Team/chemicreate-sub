@@ -129,7 +129,7 @@ public final class ManufacturingPonderGameTests {
         }
         var alloy = ManufacturingRecipe.resolve(level, CreatePlant.MOD_ID + ":mixing/stainless_steel_ingot");
         helper.assertTrue(alloy.items().stream().mapToInt(net.minecraft.world.item.ItemStack::getCount).sum() == 10
-            && alloy.fluidProducts().getFirst().getAmount() == 600, "Repeated ingredients retain alloy batch quantities");
+            && alloy.products().getFirst().is(CEItems.STAINLESS_STEEL_INGOT.get()) && alloy.products().getFirst().getCount() == 6, "Repeated ingredients retain alloy batch quantities");
         helper.succeed();
     }
 

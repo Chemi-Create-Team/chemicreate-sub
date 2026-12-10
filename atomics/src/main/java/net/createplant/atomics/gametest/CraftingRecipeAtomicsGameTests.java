@@ -17,7 +17,6 @@ import static net.createplant.gametest.CraftingRecipeGameTests.*;
 import com.simibubi.create.content.kinetics.mixer.MixingRecipe;
 import com.simibubi.create.content.processing.recipe.HeatCondition;
 import java.util.List;
-import net.createplant.atomics.recipe.ConverterRecipe;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.item.Items;
@@ -29,7 +28,7 @@ import static net.createplant.gametest.SurvivalReachabilityGameTests.has;
 @GameTestHolder(CreatePlant.MOD_ID) @PrefixGameTestTemplate(false)
 public class CraftingRecipeAtomicsGameTests {
     @GameTest(template = "test_reactor")
-    public static void steelUsesPuddlingAndConverterWhileIndustrialIronKeepsItsStandardRecipe(GameTestHelper h) {
+    public static void steelUsesPuddlingWhileIndustrialIronKeepsItsStandardRecipe(GameTestHelper h) {
         var manager = h.getLevel().getRecipeManager();
         var access = h.getLevel().registryAccess();
         var industrialIron = AllBlocks.INDUSTRIAL_IRON_BLOCK.asItem();
@@ -43,7 +42,6 @@ public class CraftingRecipeAtomicsGameTests {
         var unpacking = CreatePlant.location("steel_ingot_from_steel_block");
         var makers = manager.getRecipes().stream()
             .filter(holder -> holder.value().getResultItem(access).is(CEItems.STEEL_INGOT.get()) && !holder.id().equals(unpacking))
-            .filter(holder -> !(holder.value() instanceof net.createplant.atomics.recipe.ConverterRecipe charge) || !charge.legacy())
             .toList();
         h.assertTrue(makers.size() == 3, "Steel has carbon mixing, forging and cast-slab production recipes: "
             + makers.stream().map(RecipeHolder::id).toList());
@@ -51,12 +49,6 @@ public class CraftingRecipeAtomicsGameTests {
             CreatePlant.location("sequenced_assembly/steel_ingot"))).findFirst().orElseThrow();
         h.assertTrue(assembly.value().getType() == AllRecipeTypes.SEQUENCED_ASSEMBLY.getType(),
             "The small-batch route is the five-pass carbon-steel assembly");
-        var charge = (net.createplant.atomics.recipe.ConverterRecipe) manager.byKey(CreatePlant.location("converter/refine_hot_metal"))
-            .orElseThrow().value();
-        h.assertTrue(charge.itemIngredients().size() == 2 && charge.itemIngredients().get(0).count() == 8
-            && charge.itemIngredients().get(1).count() == 4 && contains(charge, Items.IRON_INGOT) && contains(charge, CEItems.QUICKLIME.get())
-            && charge.metalIngredient().orElseThrow().amount() == 6_400 && charge.metalResult().getAmount() == 6_400,
-            "Bulk steel consumes pretreated hot metal, iron and quicklime and is tapped as a liquid");
         for (String suffix : List.of("", "_with_flux")) for (String feed : List.of("iron_ore", "raw_iron"))
             h.assertTrue(manager.byKey(CreatePlant.location("mixing/puddled_iron_from_" + feed + suffix)).isEmpty(), "Puddling recipes are removed");
         var mixing = (com.simibubi.create.content.kinetics.mixer.MixingRecipe) manager.byKey(CreatePlant.location("mixing/unprocessed_steel")).orElseThrow().value();

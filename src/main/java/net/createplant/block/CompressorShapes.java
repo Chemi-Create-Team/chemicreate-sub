@@ -5,7 +5,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-/** Turns the authored collision boxes of cast fittings and converter shells. */
+/** Turns the authored collision boxes of cast fittings. */
 public final class CompressorShapes {
     private CompressorShapes() { }
     public static VoxelShape of(double[][] boxes, Direction facing) {

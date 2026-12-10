@@ -48,7 +48,7 @@ public final class SurvivalReachabilityGameTests {
     private static final Set<String> LEGACY_ONLY = Set.of("raw_process_gas_bucket", "superheated_steam_bucket");
 
     /** Made only by machines of the Atomics addon (converter, gas centrifuge, fuel cycle); the audit skips them while it is absent. */
-    private static final Set<String> ATOMICS_SOURCED = Set.of("converter_gas_bucket", "heavy_water_bucket", "deuterium_depleted_water_bucket",
+    private static final Set<String> ATOMICS_SOURCED = Set.of("heavy_water_bucket", "deuterium_depleted_water_bucket",
         "deuterium_gas_bucket", "tritium_gas_bucket", "helium_gas_bucket", "helium_recovery_feed_bucket", "uranyl_nitrate_hydrate", "plutonium_nitrate_crystals");
 
     private SurvivalReachabilityGameTests() { }

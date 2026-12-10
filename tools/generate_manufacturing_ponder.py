@@ -20,7 +20,6 @@ TEMPLATES = {
     'centrifuge': ('plant/gas_centrifuge', (2, 2, 3), (2, 2, 3), (2, 3, 3)),
     'separator': ('chemistry/ammonia_separator', (2, 2, 2), (5, 4, 2), (2, 1, 2)),
     'furnace': ('plant/electrolysis_furnace', (5, 3, 2), (5, 3, 2), (5, 3, 2)),
-    'converter': ('plant/converter', (1, 6, 6), (4, 7, 6), (5, 4, 6)),
     'carbonization': ('template/wood_carbonization', (2, 1, 2), (1, 1, 2), (4, 1, 2)),
     'cold_box': ('template/helium_cold_box', (4, 2, 3), (4, 3, 3), (4, 1, 3)),
 }
@@ -260,18 +259,18 @@ def load_units():
         (TEMPLATE_DATA / (kind + '.nbt')).unlink()
     heights={'operation:air_separation':14,'process:separate_nitric_oxide':2,
         'process:distill_crude':5,'process:separate_olefins':2,'process:separate_hydrotreater_effluent':3,
-        'process:separate_hydrocracker_effluent':4,'process:recover_carbon_monoxide':2,'process:distill_slime_coolant':2}
+        'process:separate_hydrocracker_effluent':4,'process:distill_slime_coolant':2}
     for recipe,height in heights.items():
-        scene=column_unit(height,recipe=='operation:air_separation',recipe=='process:recover_carbon_monoxide')
+        scene=column_unit(height,recipe=='operation:air_separation')
         old=ponder.OUT;ponder.OUT=TEMPLATE_DATA;scene.save('_column');ponder.OUT=old
         units['column:'+recipe]=(nbtlib.load(TEMPLATE_DATA/'_column.nbt'),(5,1,5),(7,min(3,height),5),(5,height,4))
         (TEMPLATE_DATA/'_column.nbt').unlink()
     return units
 
 
-def column_unit(height,air,single_cut=False):
+def column_unit(height,air):
     scene=ponder.Structure(11,height+2)
-    layers=(1,10,14) if air else (height,) if single_cut else tuple(range(1,height+1))
+    layers=(1,10,14) if air else tuple(range(1,height+1))
     for y in range(1,height+1):
         for x in range(2):
             for z in range(2):
@@ -558,9 +557,9 @@ route('chromium', ('From chromite to chromium', 'クロム鉄鉱からクロム�
     ['chromite_ore', 'deepslate_chromite_ore', 'chromite', 'ferrochrome', 'chromium_ingot'], [
     step('crushing', 'crushing/chromite_ore', 'Crush chromite ore into the mineral feed.', 'クロム鉄鉱石を粉砕して鉱物原料にします。', '粉碎铬铁矿石取得矿物原料。'),
     step('mixing', 'mixing/ferrochrome', "Superheat two chromite with two carbon powder in a basin. The ore's iron stays in the metal, giving ferrochrome.", '超加熱した鉢で、クロム鉄鉱2個と炭素粉2個を混ぜます。鉱石の鉄は金属に残り、フェロクロムになります。', '在超级加热的工作盆中混合2个铬铁矿与2份碳粉。矿石中的铁留在金属里，得到铬铁。'),
-    step('mixing', 'mixing/stainless_steel_from_ferrochrome', 'Superheat six iron ingots, two ferrochrome and one nickel to make 600 mB of molten stainless steel.', '鉄インゴット6個・フェロクロム2個・ニッケル1個を超過熱して、溶融ステンレス600 mBを作ります。', '超级加热6个铁锭、2个铬铁和1个镍，得到600 mB熔融不锈钢。'),
+    step('mixing', 'mixing/stainless_steel_from_ferrochrome', 'Superheat six iron ingots, two ferrochrome and one nickel to make six stainless steel ingots.', '鉄インゴット6個・フェロクロム2個・ニッケル1個を超過熱して、ステンレス鋼インゴット6個を作ります。', '超级加热6个铁锭、2个铬铁和1个镍，得到6个不锈钢锭。'),
     step('vessel', 'pressure_reaction/chromium_ingot', 'For parts that need pure chromium, use thermite with aluminium in a superheated stainless impeller vessel. Recover chromium, iron and alumina.', '純粋なクロムが要る部品には、ステンレス鋼の撹拌槽でアルミニウムと超加熱するテルミット法を使います。クロム・鉄・アルミナを回収します。', '需要纯铬的部件，在不锈钢搅拌槽中与铝超级加热进行铝热还原，回收铬、铁和氧化铝。'),
-    step('mixing', 'mixing/stainless_steel_ingot', 'Pure chromium also makes molten stainless steel. Cast it in a basin and roll the slabs to obtain ingots.', '純粋なクロムからも溶融ステンレスを作れます。鉢とプレスで鋳造し、スラブを圧延するとインゴットになります。', '纯铬也可炼出熔融不锈钢。在工作盆中铸成板坯，再轧成钢锭。'),
+    step('mixing', 'mixing/stainless_steel_ingot', 'Pure chromium also makes stainless steel: superheat seven iron ingots, two chromium and one nickel in a basin to obtain six ingots.', '純粋なクロムからもステンレス鋼を作れます。鉢で鉄インゴット7個・クロム2個・ニッケル1個を超過熱するとインゴット6個になります。', '纯铬也可炼出不锈钢：在工作盆中超级加热7个铁锭、2个铬锭和1个镍，得到6个不锈钢锭。'),
 ])
 
 route('molybdenum', ('From molybdenite to molybdenum', '輝水鉛鉱からモリブデンを作る', '从辉钼矿制取钼'),
@@ -577,9 +576,7 @@ route('steel', ('From iron feed to steel and stainless steel', '鉄原料から�
     step('mixing', 'mixing/unprocessed_steel', 'Superheat the burner with a Blaze Cake. Mix four iron ingots and one carbon powder in the basin to obtain four steel workpieces; ordinary heat cannot run this recipe.', 'ブレイズケーキでバーナーを超加熱します。鉢で鉄インゴット4個と炭素粉1個を混ぜ、中間素材4個を作ります。通常の加熱では作れません。', '用烈焰蛋糕超级加热燃烧室，搅拌4个铁锭与1份碳粉，得到4份钢中间材料；普通加热无法加工。'),
     step('pressing', 'sequenced_assembly/steel_ingot', 'Pass each workpiece through a Mechanical Press five times. Four workpieces yield exactly four steel ingots; intermediate passes retain their assembly progress.', '中間素材をそれぞれメカニカルプレスへ5回通します。4個の中間素材から鋼鉄インゴット計4個になり、加工途中は進捗を保持します。', '每份中间材料经过动力压机五次。4份材料共得4个钢锭，加工中保留组装进度。'),
     step('crafting', 'steel_block', 'Compress steel ingots into a steel block for equipment frames and vessel walls. Craft the block back into ingots when needed; Create industrial iron remains a separate decorative material.', '鋼鉄インゴットを圧縮し、設備の骨組みや槽の壁に使う鋼鉄ブロックにします。ブロックはインゴットへ戻せ、Createの鋼材ブロックとは別の素材です。', '将钢锭压成钢块用于设备框架与容器壁，也可拆回钢锭；Create工业铁块为独立的装饰材料。'),
-    step('converter', 'converter/refine_hot_metal', 'For bulk steel, blow oxygen through desulfurized hot metal, iron and quicklime. Tilt to tap molten steel.', '大量製造では脱硫溶銑・鉄・生石灰を転炉で酸素吹錬し、炉体を傾けて溶鋼を取り出します。', '批量制钢时，用氧气吹炼脱硫铁水、铁和生石灰，再倾转出钢水。'),
-    step('mixing', 'mixing/stainless_steel_from_ferrochrome', 'Superheat iron, ferrochrome and nickel in a basin. Cast the molten stainless steel and roll the slabs to make ingots.', '鉢で鉄・フェロクロム・ニッケルを超過熱します。溶融ステンレスを鋳造し、スラブを圧延します。', '在工作盆中超级加热铁、铬铁和镍，将熔融不锈钢铸成板坯再轧成钢锭。'),
-    step('converter', 'converter/aod_stainless_steel', 'The bulk stainless route uses the converter with its argon/oxygen blend. Keep the separate exhaust path available.', '大量のステンレス鋼は転炉とアルゴン・酸素の混合ガスで作ります。別系統の排ガス経路も確保します。', '批量不锈钢用转炉和氩氧混合气制造，同时保持独立排气通路畅通。'),
+    step('mixing', 'mixing/stainless_steel_from_ferrochrome', 'Superheat iron, ferrochrome and nickel in a basin to make stainless steel ingots.', '鉢で鉄・フェロクロム・ニッケルを超過熱し、ステンレス鋼インゴットを作ります。', '在工作盆中超级加热铁、铬铁和镍，得到不锈钢锭。'),
     step('pressing', 'pressing/stainless_steel_sheet', 'Press the recovered stainless steel into sheets for chemical vessels and corrosion-resistant equipment.', '回収したステンレス鋼を板にプレスし、化学槽や耐食設備へ使います。', '把回收不锈钢压成板，用于化学容器与耐腐蚀设备。'),
 ])
 
@@ -663,8 +660,7 @@ route('liquid_helium', ('From recovered helium to liquid-helium circulation', '�
 ])
 
 route('carbon_oxides', ('Recover carbon monoxide and make carbon dioxide', '一酸化炭素を回収して二酸化炭素を作る', '回收一氧化碳并制取二氧化碳'),
-    ['gas_receiver', 'converter_shell', 'oxidation_catalyst'], [
-    step('column', 'process:recover_carbon_monoxide', 'Recover CO from converter gas in a 2×2 column at least two layers high. In this 14-layer example, feed layer three and collect at the top.', '転炉ガスを2×2・最低2段の分留塔へ送るとCOを回収できます。図の14段塔では3段目に入れ、最上段から取ります。', '转炉煤气用2×2、至少两层分馏塔回收CO，图示十四层塔从第三层进料、顶层取出。'),
+    ['gas_receiver', 'oxidation_catalyst'], [
     step('catalytic', 'process:oxidize_carbon_monoxide', 'Load an oxidation catalyst into a reaction tower. Supply CO and oxygen at a bottom-layer side and collect CO2 from the bottom layer.', '反応塔に酸化触媒を入れます。COと酸素を最下段の側面へ送り、CO2を最下段から回収します。', '向反应塔装入氧化催化剂，从底层侧面供给CO和氧气，从底层回收CO2。'),
 ])
 

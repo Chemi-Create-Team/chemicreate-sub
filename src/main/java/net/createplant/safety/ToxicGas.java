@@ -45,7 +45,7 @@ public final class ToxicGas {
         // Tritium's external beta dose is small; this weakest cloud represents inhaled/internal contamination after a breach.
         Map.entry("tritium_gas", new Gas(0, false, null)),
         Map.entry("hydrogen_sulfide", new Gas(1, true, null)), Map.entry("chlorine", new Gas(1, true, 0x9EC41C)), Map.entry("liquid_chlorine", new Gas(1, true, 0x9EC41C)),
-        Map.entry("converter_gas", new Gas(1, false, null)), Map.entry("carbon_monoxide", new Gas(1, false, null)),
+        Map.entry("carbon_monoxide", new Gas(1, false, null)),
         Map.entry("water_gas", new Gas(1, false, null)), Map.entry("purified_syngas", new Gas(1, false, null)),
         Map.entry("pressurised_carbon_monoxide", new Gas(1, false, null)),
         Map.entry("nitrogen_dioxide", new Gas(1, true, 0xA66E48)), Map.entry("sulfur_trioxide", new Gas(1, true, 0xE0DCC8)),

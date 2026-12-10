@@ -23,7 +23,6 @@ public final class AtomicsReadings implements MachineReadings.Addon {
         MachineReadings.registerOwner(FusionMotorGeneratorBlockEntity.class, FusionMotorGeneratorBlockEntity::controller);
         MachineReadings.registerOwner(FusionFluidPortBlockEntity.class, AtomicsReadings::fusionController);
         MachineReadings.registerOwner(FusionVacuumPumpBlockEntity.class, AtomicsReadings::fusionController);
-        MachineReadings.registerOwner(ConverterShellBlockEntity.class, ConverterShellBlockEntity::controller);
         MachineReadings.registerOwner(FuelChannelBlockEntity.class, AtomicsReadings::reactorController);
         MachineReadings.registerOwner(RodCapBlockEntity.class, AtomicsReadings::reactorController);
         MachineReadings.registerOwner(CoolingTowerPortBlockEntity.class, CoolingTowerPortBlockEntity::owner);
@@ -165,29 +164,6 @@ public final class AtomicsReadings implements MachineReadings.Addon {
                 default -> null;
             };
         }
-        if (be instanceof ConverterTrunnionBearingBlockEntity converter) {
-            switch (key) {
-                case "formed": return new Reading(converter.formed() ? 1 : 0, 1);
-                case "structure": return new Reading(converter.formed() ? net.createplant.atomics.block.ConverterStructure.cells().size() : 0,
-                    net.createplant.atomics.block.ConverterStructure.cells().size());
-                case "progress": return new Reading(converter.progress(), 800);
-                case "converter_angle": return new Reading(converter.angle(), ConverterTrunnionBearingBlockEntity.MAX_ANGLE);
-                case "converter_input_gas": return new Reading(converter.gasInput().getFluidAmount(), ConverterTrunnionBearingBlockEntity.GAS_INPUT_CAPACITY);
-                case "converter_offgas": return new Reading(converter.gasOutput().getFluidAmount(), ConverterTrunnionBearingBlockEntity.GAS_OUTPUT_CAPACITY);
-                case "converter_items_in": {
-                    int count = 0;
-                    for (int slot = 0; slot < ConverterTrunnionBearingBlockEntity.INPUT_SLOTS; slot++) count += converter.inventory().getStackInSlot(slot).getCount();
-                    return new Reading(count, ConverterTrunnionBearingBlockEntity.INPUT_SLOTS * 64);
-                }
-                case "converter_items_out": {
-                    int count = 0;
-                    for (int slot = ConverterTrunnionBearingBlockEntity.INPUT_SLOTS;
-                         slot < ConverterTrunnionBearingBlockEntity.INPUT_SLOTS + ConverterTrunnionBearingBlockEntity.OUTPUT_SLOTS; slot++)
-                        count += converter.inventory().getStackInSlot(slot).getCount();
-                    return new Reading(count, ConverterTrunnionBearingBlockEntity.OUTPUT_SLOTS * 64);
-                }
-            }
-        }
         if(be instanceof FuelChannelBlockEntity lead && lead.core()!=null && lead.core().formed()) {
             var core=lead.core();
             switch(key) {
@@ -269,8 +245,6 @@ public final class AtomicsReadings implements MachineReadings.Addon {
         if (be instanceof CondenserWaterboxBlockEntity condenser) return Component.translatable("plant_systems.status." + condenser.status());
         if (be instanceof SteamTurbineBlockEntity turbine) return Component.translatable("turbine.create_refinery_n_reactors." + turbine.thermodynamics().status());
         if (be instanceof FuelCycleMachineBlockEntity machine) return Component.translatable("plant_systems.status." + machine.status());
-        if (be instanceof ConverterTrunnionBearingBlockEntity converter)
-            return Component.translatable("converter.create_refinery_n_reactors.status." + converter.status());
         if (be instanceof FuelChannelBlockEntity lead && lead.core()!=null) return Component.translatable("reactor_core.create_refinery_n_reactors.status."+lead.core().status());
         if (be instanceof RodCapBlockEntity cap && cap.column()!=null && cap.column().formedCore()!=null)
             return Component.translatable("reactor_core.create_refinery_n_reactors.status."+cap.column().formedCore().status());

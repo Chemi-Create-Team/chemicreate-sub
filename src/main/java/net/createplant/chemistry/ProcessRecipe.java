@@ -55,7 +55,6 @@ public record ProcessRecipe(String id, ProcessModule module, int ticks,
 
         private static List<ProcessRecipe> legacy() {
             return List.of(
-            r("recover_carbon_monoxide",FRACTION_SEPARATOR,60,List.of(f(CEFluids.CONVERTER_GAS.get(),1000)),List.of(f(CEProcessFluids.CARBON_MONOXIDE.get(),1000))),
             r("separate_water_gas",FRACTION_SEPARATOR,80,List.of(f(CEProcessFluids.WATER_GAS.get(),1000)),
                 List.of(f(CEProcessFluids.CARBON_MONOXIDE.get(),500),f(CEFluids.HYDROGEN_GAS.get(),500))),
             r("synthesize_methanol",REACTION_VESSEL,120,List.of(f(CEProcessFluids.CARBON_MONOXIDE.get(),500),f(FluidForm.COMPRESSED_HYDROGEN,500)),

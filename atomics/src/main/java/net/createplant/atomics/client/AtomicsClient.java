@@ -33,7 +33,6 @@ public class AtomicsClient {
     private static final MachineSoundSource.Kind FUSION = new MachineSoundSource.Kind(AtomicsSounds.FUSION_DRIVE, 0.27f);
     private static final MachineSoundSource.Kind WASTE_MELTER = new MachineSoundSource.Kind(AtomicsSounds.WASTE_MELTER, 0.2f);
     private static final MachineSoundSource.Kind SOLVENT_EXTRACTOR = new MachineSoundSource.Kind(AtomicsSounds.SOLVENT_EXTRACTOR, 0.19f);
-    private static final MachineSoundSource.Kind CONVERTER = new MachineSoundSource.Kind(AtomicsSounds.CONVERTER, 0.29f);
     private static final MachineSoundSource.Kind CRANE = new MachineSoundSource.Kind(AtomicsSounds.CRANE_DRIVE, 0.23f);
     private static final MachineSoundSource.Kind FUSION_CRANE = new MachineSoundSource.Kind(AtomicsSounds.FUSION_CRANE, 0.24f);
 
@@ -46,7 +45,6 @@ public class AtomicsClient {
         ClientQualityCheck.register(new ClientQualityCheck.AddonCheck("createplant.fuelPoolClientCheck", 16, FuelPoolClientCheck::start, FuelPoolClientCheck::tick, ClientQualityCheck.Finish.SHOW));
         ClientQualityCheck.register(new ClientQualityCheck.AddonCheck("createplant.reactorConsoleClientCheck", 19, ReactorConsoleClientCheck::start, ReactorConsoleClientCheck::tick, ClientQualityCheck.Finish.SHOW));
         ClientQualityCheck.register(new ClientQualityCheck.AddonCheck("createplant.fusionClientCheck", 22, FusionClientCheck::start, FusionClientCheck::tick, ClientQualityCheck.Finish.SHOW));
-        ClientQualityCheck.register(new ClientQualityCheck.AddonCheck("createplant.converterClientCheck", 23, ConverterClientCheck::start, ConverterClientCheck::tick, ClientQualityCheck.Finish.STOP));
         ClientQualityCheck.register(new ClientQualityCheck.AddonCheck("createplant.continuousFactoryClientCheck", 35, ContinuousFactoryClientCheck::start, ContinuousFactoryClientCheck::tick, ClientQualityCheck.Finish.SHOW));
         ClientQualityCheck.register(new ClientQualityCheck.AddonCheck("createplant.whiteThemeWorldCheck", 25, WhiteThemeWorldClientCheck::start, WhiteThemeWorldClientCheck::tick, ClientQualityCheck.Finish.SHOW));
         ClientQualityCheck.registerPonderCheck((mc, scene) -> {
@@ -58,13 +56,6 @@ public class AtomicsClient {
                             throw new IllegalStateException("Incomplete turbine Ponder at " + entry.getKey());
             }
             if (Boolean.getBoolean("createplant.craneClientCheck") || Boolean.getBoolean("createplant.cranePonderCheck")) CraneClientCheck.verifyPonder(mc);
-            if (!Boolean.getBoolean("createplant.clientQualityExpectConverterTilt") || !scene.equals("converter_shell")) return;
-            // Seeking restores the independent section transform, but does not replay
-            // instantaneous block-entity mutations. The captured frame verifies the pose.
-            if (!(mc.screen instanceof net.createmod.ponder.foundation.ui.PonderUI ui)
-                || !(ui.getActiveScene().getWorld().getBlockEntity(new net.minecraft.core.BlockPos(1, 6, 6))
-                    instanceof net.createplant.atomics.block.entity.ConverterTrunnionBearingBlockEntity))
-                throw new IllegalStateException("The converter Ponder is missing its trunnion bearing");
         });
         MachineSoundSource.register(CoolingTowerBlockEntity.class, tower -> tower.formed() && tower.watts() > 0 ? COOLING_TOWER : null);
         MachineSoundSource.register(CondenserWaterboxBlockEntity.class, condenser -> condenser.formed() && condenser.watts() > 0 ? CONDENSER : null);
@@ -78,8 +69,6 @@ public class AtomicsClient {
         MachineSoundSource.register(FuelCycleMachineBlockEntity.class, cycle ->
             !cycle.formed() ? null : cycle.status().equals("vitrifying") ? WASTE_MELTER
                 : cycle.status().equals("extracting") ? SOLVENT_EXTRACTOR : null);
-        MachineSoundSource.register(ConverterTrunnionBearingBlockEntity.class, converter ->
-            converter.formed() && (converter.status().equals("blowing") || converter.isRunning() && !converter.tilted()) ? CONVERTER : null);
         MachineSoundSource.register(CraneDriveBlockEntity.class, crane ->
             crane.structure() != null && crane.working() ? (crane.fusion() ? FUSION_CRANE : CRANE) : null);
         MachineSoundSource.register(FusionMotorGeneratorBlockEntity.class, motor -> motor.electricalWatts() > 0 ? MachineSoundSource.Kind.MOTOR_GENERATOR : null);
@@ -125,7 +114,6 @@ public class AtomicsClient {
     }
 
     private static void clientSetup(FMLClientSetupEvent event) {
-        net.createplant.atomics.ponder.ConverterPonderScenes.register();
         net.createplant.atomics.ponder.TurbineTutorialPonder.register();
         event.enqueueWork(() -> net.createmod.ponder.foundation.PonderIndex.addPlugin(new net.createplant.atomics.ponder.AtomicsPonderPlugin()));
         event.enqueueWork(() -> dev.engine_room.flywheel.lib.visualization.SimpleEntityVisualizer.builder(net.createplant.atomics.registry.CEContinuousFactory.BODY_ENTITY.get())
@@ -139,8 +127,6 @@ public class AtomicsClient {
             .factory(com.simibubi.create.content.kinetics.base.SingleAxisRotatingVisual::shaft).skipVanillaRender(be -> false).apply());
         event.enqueueWork(() -> dev.engine_room.flywheel.lib.visualization.SimpleBlockEntityVisualizer.builder(net.createplant.atomics.registry.CEFusion.VACUUM_PUMP_ENTITY.get())
             .factory(com.simibubi.create.content.kinetics.base.SingleAxisRotatingVisual::shaft).skipVanillaRender(be -> true).apply());
-        event.enqueueWork(() -> dev.engine_room.flywheel.lib.visualization.SimpleBlockEntityVisualizer.builder(net.createplant.atomics.registry.CEConverter.TRUNNION_ENTITY.get())
-            .factory(com.simibubi.create.content.contraptions.bearing.BearingVisual::new).skipVanillaRender(be -> true).apply());
     }
 
 
@@ -196,7 +182,6 @@ public class AtomicsClient {
         event.registerBlockEntityRenderer(net.createplant.atomics.registry.CENuclear.REACTOR_CONSOLE_DISPLAY_ENTITY.get(), net.createplant.atomics.client.ReactorConsoleDisplayRenderer::new);
         event.registerBlockEntityRenderer(net.createplant.atomics.registry.CENuclear.SHIELD_DRIVE_ENTITY.get(), com.simibubi.create.content.kinetics.base.KineticBlockEntityRenderer::new);
         event.registerBlockEntityRenderer(net.createplant.atomics.registry.CECrane.DRIVE_ENTITY.get(), net.createplant.atomics.client.CraneRenderer::new);
-        event.registerBlockEntityRenderer(net.createplant.atomics.registry.CEConverter.TRUNNION_ENTITY.get(), com.simibubi.create.content.contraptions.bearing.BearingRenderer::new);
         event.registerBlockEntityRenderer(net.createplant.atomics.registry.CEFusion.CONTROLLER_ENTITY.get(), net.createplant.atomics.client.FusionReactorRenderer::new);
         event.registerBlockEntityRenderer(net.createplant.atomics.registry.CEFuelCycle.MACHINE_ENTITY.get(), net.createplant.atomics.client.FuelCycleMachineRenderer::new);
         event.registerBlockEntityRenderer(net.createplant.atomics.registry.CEFusion.VACUUM_PUMP_ENTITY.get(), com.simibubi.create.content.kinetics.base.KineticBlockEntityRenderer::new);

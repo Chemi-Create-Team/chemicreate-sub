@@ -41,17 +41,10 @@ public class AtomicsPonderPlugin implements PonderPlugin {
         helper.forComponents(CreatePlant.location("rolling_mill"), CreatePlant.location("rolling_stand"), CreatePlant.location("thick_steel_plate"),
             CreatePlant.location("cast_stainless_steel_slab"))
             .addStoryBoard("plant/rolling_mill", ContinuousFactoryPonderScenes::mill);
-        helper.forComponents(CreatePlant.location("torpedo_tank"), CreatePlant.location("silica_refractory_bricks"),
-            CreatePlant.location("cast_steel_slab"), CreatePlant.location("molten_pig_iron_bucket"))
-            .addStoryBoard("plant/torpedo_car", SteelworksPonderScenes::torpedo);
-        helper.forComponents(CreatePlant.location("stainless_steel_ingot"), CreatePlant.location("molten_stainless_steel_bucket"),
-            CreatePlant.location("ferrochrome"), CreatePlant.location("cast_stainless_steel_slab"),
-            CreatePlant.location("stainless_steel_sheet"), CreatePlant.location("stainless_steel_block"))
-            .addStoryBoard("plant/stainless_casting", SteelworksPonderScenes::stainless);
         for (var product : ContinuousFactoryPonderScenes.ROLLED) helper.forComponents(CreatePlant.location(product.id()))
             .addStoryBoard("plant/rolled_" + product.id(), (scene, util) -> ContinuousFactoryPonderScenes.rolled(scene, util, product));
         // Every stainless item leads to the rolling step that finally makes the ingots.
-        helper.forComponents(CreatePlant.location("cast_stainless_steel_slab"), CreatePlant.location("molten_stainless_steel_bucket"),
+        helper.forComponents(CreatePlant.location("cast_stainless_steel_slab"),
                 CreatePlant.location("stainless_steel_sheet"), CreatePlant.location("stainless_steel_block"))
             .addStoryBoard("plant/rolled_stainless_steel_ingot", (scene, util) -> ContinuousFactoryPonderScenes.rolled(scene, util,
                 ContinuousFactoryPonderScenes.ROLLED.getLast()));

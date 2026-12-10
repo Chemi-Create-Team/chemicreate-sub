@@ -25,7 +25,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 public final class PlantFluid {
     /** Internal process streams: they have no bucket item, so neither fluid type nor flowing fluid names one. */
     public static final java.util.Set<String> NO_BUCKET = java.util.Set.of("contaminated_gas", "lead_exhaust", "cold_nitric_oxide_mixture",
-        "cold_synthesis_mixture", "cooled_hydrocracker_effluent", "cooled_hydrotreater_effluent", "cooled_olefins", "molten_steel");
+        "cold_synthesis_mixture", "cooled_hydrocracker_effluent", "cooled_hydrotreater_effluent", "cooled_olefins");
     private static final List<PlantFluid> ALL = new ArrayList<>();
     final DeferredHolder<FluidType, FluidType> type;
     public final DeferredHolder<Fluid, BaseFlowingFluid.Source> source;

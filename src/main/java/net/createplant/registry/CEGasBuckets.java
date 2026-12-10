@@ -18,7 +18,6 @@ public final class CEGasBuckets {
             case "oxygen_gas" -> () -> CEItems.OXYGEN_GAS_BUCKET.get();
             case "nitrogen_gas" -> () -> CEItems.NITROGEN_GAS_BUCKET.get();
             case "argon_gas" -> () -> CEItems.ARGON_GAS_BUCKET.get();
-            case "converter_gas" -> () -> CEItems.CONVERTER_GAS_BUCKET.get();
             case "air_gas" -> () -> CEItems.AIR_GAS_BUCKET.get();
             case "ammonia_gas" -> () -> CEItems.AMMONIA_GAS_BUCKET.get();
             case "ethylene" -> () -> CEItems.ETHYLENE_BUCKET.get();

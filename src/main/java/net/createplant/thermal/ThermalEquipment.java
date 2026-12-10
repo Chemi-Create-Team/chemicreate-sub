@@ -65,11 +65,6 @@ public final class ThermalEquipment {
     public static double fuelValue(FluidStack stack) {
         double mapped=FuelValues.of(stack.getFluid());
         if (mapped>0) return mapped;
-        if (stack.is(CEFluids.CONVERTER_GAS.get())) {
-            // CO + 1/2 O2 -> CO2: 283 kJ/mol. Gas mB use this mod's one-bar reference density.
-            double kgPerMb = FluidThermal.properties(stack).kilogramsPerLitre() / 1000d;
-            return kgPerMb / FluidMaterials.molarMass(stack) * 283_000;
-        }
         return 0;
     }
     public ThermalFluidTank tank(int index) { return tanks[index]; }

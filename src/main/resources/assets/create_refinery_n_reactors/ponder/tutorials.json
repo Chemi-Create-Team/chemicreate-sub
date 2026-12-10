@@ -6518,7 +6518,7 @@
         }
       },
       {
-        "key": "step_7",
+        "key": "step_6",
         "target": [
           5,
           2,
@@ -6548,7 +6548,7 @@
         }
       },
       {
-        "key": "step_9",
+        "key": "step_7",
         "target": [
           5,
           3,
@@ -7692,36 +7692,6 @@
     "steps": [
       {
         "key": "step_1",
-        "target": [
-          5,
-          1,
-          5
-        ],
-        "process": {
-          "kind": "column",
-          "recipe": "process:recover_carbon_monoxide",
-          "offset": 0,
-          "width": 11,
-          "height": 4,
-          "machine": [
-            5,
-            1,
-            5
-          ],
-          "input": [
-            7,
-            2,
-            5
-          ],
-          "output": [
-            5,
-            2,
-            4
-          ]
-        }
-      },
-      {
-        "key": "step_2",
         "target": [
           4,
           2,

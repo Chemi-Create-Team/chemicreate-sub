@@ -3,9 +3,7 @@ package net.createplant.atomics.gametest;
 import net.createplant.gametest.SurvivalReachabilityGameTests;
 import static net.createplant.gametest.SurvivalReachabilityGameTests.has;
 
-import java.util.Arrays;
 import java.util.Set;
-import net.createplant.atomics.recipe.ConverterRecipe;
 import net.createplant.atomics.recipe.ContinuousFactoryRecipe;
 import net.createplant.atomics.recipe.CubicPressRecipe;
 import net.createplant.atomics.recipe.FuelCycleRecipe;
@@ -17,20 +15,13 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.level.material.Fluids;
-import net.neoforged.neoforge.fluids.FluidStack;
 
 /** The Atomics & Steel part of the survival reachability audit; loaded by name, so the audit runs without the addon too. */
 final class AtomicsSurvivalExtension implements SurvivalReachabilityGameTests.Extension {
     static { SurvivalReachabilityGameTests.EXTENSIONS.add(new AtomicsSurvivalExtension()); }
 
-    private static boolean gasInput(ConverterRecipe recipe, Set<Object> reached) {
-        for (FluidStack choice : recipe.gasIngredient().getFluids()) if (SurvivalReachabilityGameTests.has(reached, choice)) return true;
-        return false;
-    }
     @Override public Boolean equipment(Recipe<?> recipe, Set<Item> reached) {
         if (recipe instanceof CubicPressRecipe) return has(reached, "cubic_press");
-        if (recipe instanceof ConverterRecipe converter)
-            return !converter.legacy() && has(reached, "converter_shell", "converter_trunnion_bearing", "silica_refractory_bricks");
         if (recipe instanceof ContinuousFactoryRecipe continuous)
             return has(reached, continuous.machine().id, "continuous_factory_outlet", "continuous_factory_frame")
                 && switch (continuous.machine()) {
@@ -43,10 +34,6 @@ final class AtomicsSurvivalExtension implements SurvivalReachabilityGameTests.Ex
                 "vitrification_melter", "vitrification_refractory_shell", "vitrification_electrode");
         return null;
     }
-    @Override public boolean blocked(Recipe<?> recipe, Set<Item> items, Set<Object> fluids) {
-        return recipe instanceof ConverterRecipe converter && (!gasInput(converter, fluids) || converter.metalIngredient()
-            .filter(metal -> Arrays.stream(metal.getFluids()).noneMatch(stack -> fluids.contains(stack.getFluid()))).isPresent());
-    }
     @Override public boolean produces(Recipe<?> recipe, Set<Item> items, Set<Object> fluids) {
         boolean changed = false;
         if (recipe instanceof ContinuousFactoryRecipe continuous)
@@ -54,10 +41,6 @@ final class AtomicsSurvivalExtension implements SurvivalReachabilityGameTests.Ex
                 case KILN, MILL -> items.add(CEContinuousFactory.SCRAP.get());
                 case WINDER -> items.add(CEContinuousFactory.LOOSE_WINDING.get());
             };
-        if (recipe instanceof ConverterRecipe converter) {
-            if (!converter.byproduct().isEmpty()) changed |= fluids.add(converter.byproduct().getFluid());
-            if (!converter.metalResult().isEmpty()) changed |= fluids.add(converter.metalResult().getFluid());
-        }
         return changed;
     }
     @Override public boolean fixed(Set<Item> items, Set<Object> fluids) {

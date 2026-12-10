@@ -184,7 +184,7 @@ public class CECreativeModeTabs {
         String path = path(item);
         if (path.contains("acid")) return 0;
         if (path.matches(".*(solution|slurry|liquor|emulsion|brine|electrolyte|water|extractant|fertilizer|pesticide|protectant|coolant|antifreeze).*")) return 1;
-        if (path.startsWith("molten_") || path.contains("hot_metal")) return 3;
+        if (path.startsWith("molten_")) return 3;
         return 2;
     }
 

@@ -15,8 +15,7 @@ def tagged(name, count):
 
 
 def mixing():
-    # AOD refining needs argon, which Create's open basins refuse, and ten metal inputs, more than a stirred reactor recipe takes;
-    # it belongs to the converter (docs/specs/oxygen-converter.md).
+    # AOD refining is retired with the converter.
     for old in ('mixing', 'pressure_reaction'): (D / f'recipe/{old}/stainless_steel_ingot_aod.json').unlink(missing_ok=True)
     from generate_carbon_steel import recipes as carbon_steel_recipes
     carbon_steel_recipes()

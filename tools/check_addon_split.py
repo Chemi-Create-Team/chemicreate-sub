@@ -62,7 +62,7 @@ adv={}
 for a in ids:
     for p in glob.glob(f'{a}/src/main/resources/data/{NS}/advancement/**/*.json',recursive=True):
         adv[os.path.relpath(p,f'{a}/src/main/resources/data/{NS}/advancement')[:-5].replace('/','.')]=a
-ATOM_PREFIX=['reactor_control_console','reactor_core','fusion_reactor','fusion_motor_generator','fusion_console','converter','continuous_factory','cubic_press','centrifuge','fuel_pool','large_press','radiation']
+ATOM_PREFIX=['reactor_control_console','reactor_core','fusion_reactor','fusion_motor_generator','fusion_console','continuous_factory','cubic_press','centrifuge','fuel_pool','large_press','radiation']
 LOG_PREFIX=['arm','relay_computer','industrial_dispatch']
 def owner(k):
     m=re.match(r'^(.*?)\.?'+NS+r'\.(.*)$',k)
@@ -94,10 +94,9 @@ def owner(k):
     if pre=='plant_systems.fuel_cycle': return 'atomics'
     if pre in('control_rod_link','control_rod_controller'): return 'atomics'
     if pre=='death.attack' and 'radiation' in rest: return 'atomics'
-    if pre=='gui.assembly.exception' and re.match(r'(converter|torpedo)',rest): return 'atomics'
     if pre=='facility' and seg[0] in('rbmk','fusion'): return 'atomics'
     if pre=='display' and re.match(r'(reactor_|rod_|crane_|pool_|fusion_|converter_|console_|cascade_)',rest): return 'atomics'
-    if pre=='jei' and seg[0] in('coil_winder',) or (pre=='jei' and rest in('note.coil_winder','note.converter','note.stands','note.rpm_tolerance','note.centrifuge_stages','note.spent_control','note.spent_divertor')): return 'atomics'
+    if pre=='jei' and seg[0] in('coil_winder',) or (pre=='jei' and rest in('note.coil_winder','note.stands','note.rpm_tolerance','note.centrifuge_stages','note.spent_control','note.spent_divertor')): return 'atomics'
     if pre=='process' and rest in('recipe.enrich_uranium','recipe.enrich_compact_uranium'): return 'atomics'
     if pre=='plant_systems' and rest in('status.extracting','status.vitrifying'): return 'atomics'
     if pre=='production' and rest in('limit.stages','limit.vacuum','limit.cryogenic','limit.magnets','limit.maintenance','limit.safety','limit.reactor_load','limit.upright','limit.tap'): return 'atomics'
@@ -111,7 +110,7 @@ def owner(k):
             if n2 in('arm_assembly','industrial_delivery'): return 'logistics'
     if pre=='subtitles' and seg[0]=='machine':
         n=seg[1]
-        return {'fusion_drive':'atomics','fusion_crane':'atomics','crane_drive':'atomics','centrifuge':'atomics','cubic_press':'atomics','converter':'atomics','waste_melter':'atomics','solvent_extractor':'atomics','quarry':'logistics','dispatch':'logistics'}.get(n)
+        return {'fusion_drive':'atomics','fusion_crane':'atomics','crane_drive':'atomics','centrifuge':'atomics','cubic_press':'atomics','waste_melter':'atomics','solvent_extractor':'atomics','quarry':'logistics','dispatch':'logistics'}.get(n)
     if pre=='subtitles' and seg[0]=='relay': return 'logistics'
     if pre=='display' and seg[0] in('dispatch_completed','dispatch_order'): return 'logistics'
     return None

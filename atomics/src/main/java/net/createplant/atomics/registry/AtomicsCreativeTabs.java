@@ -44,9 +44,7 @@ public final class AtomicsCreativeTabs {
             "spent_fuel_rod", "spent_control_rod", "chopped_spent_fuel", "spent_cladding_hulls", "spent_blanket_cartridge", "irradiated_cartridge",
             "spent_divertor_cassette", "empty_waste_canister", "vitrified_waste_canister");
         CECreativeModeTabs.insertAfter("industrial_glass", "silica_refractory_bricks", "zirconia_refractory_bricks");
-        CECreativeModeTabs.insertAfter("stainless_boiler", "torpedo_tank");
         CECreativeModeTabs.insertAfter("reactor_impeller", "gas_centrifuge", "cubic_press", "large_mechanical_press", "large_depot");
-        CECreativeModeTabs.insertAfter("electrolysis_furnace_busbar", "converter_shell", "converter_trunnion_bearing");
         CECreativeModeTabs.insertBefore("facility_constructor", "crane_drive", "fusion_crane_drive");
         CECreativeModeTabs.addGroupAfter("flare_tip",
             "reactor_graphite", "reactor_fuel_channel", "reactor_fuel_channel_tube", "reactor_top_cap", "reactor_feed_bundle", "biological_shield",

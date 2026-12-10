@@ -2785,9 +2785,9 @@
     "zh_cn": "在超级加热的工作盆中混合2个铬铁矿与1份碳粉。矿石中的铁留在金属里，得到铬铁。\n%s → %s"
   },
   "guide.manufacturing_chromium.step_3": {
-    "en_us": "Superheat six iron ingots, two ferrochrome and one nickel to make 600 mB of molten stainless steel.\n%s → %s",
-    "ja_jp": "鉄インゴット6個・フェロクロム2個・ニッケル1個を超過熱して、溶融ステンレス600 mBを作ります。\n%s → %s",
-    "zh_cn": "超级加热6个铁锭、2个铬铁和1个镍，得到600 mB熔融不锈钢。\n%s → %s"
+    "en_us": "Superheat six iron ingots, two ferrochrome and one nickel to make six stainless steel ingots.\n%s → %s",
+    "ja_jp": "鉄インゴット6個・フェロクロム2個・ニッケル1個を超過熱して、ステンレス鋼インゴット6個を作ります。\n%s → %s",
+    "zh_cn": "超级加热6个铁锭、2个铬铁和1个镍，得到6个不锈钢锭。\n%s → %s"
   },
   "guide.manufacturing_chromium.title": {
     "en_us": "From chromite to chromium",
@@ -2838,11 +2838,6 @@
     "en_us": "Compact steel ingots into steel blocks for frames and vessel walls. Unpack them when ingots are needed.\n%s → %s",
     "ja_jp": "鋼鉄インゴットをブロックにまとめ、架台や槽の壁へ使います。必要ならインゴットへ戻せます。\n%s → %s",
     "zh_cn": "将钢锭压成钢块，用于机架与槽壁，也可还原为钢锭。\n%s → %s"
-  },
-  "guide.manufacturing_steel.step_6": {
-    "en_us": "For bulk steel, build the complete tilting converter, supply the shown iron charge and oxygen, and recover the steel ingots after blowing.\n%s → %s",
-    "ja_jp": "大量製造では傾動できる転炉を完成させ、表示された鉄原料と酸素を供給し、吹錬後に鋼鉄インゴットを回収します。\n%s → %s",
-    "zh_cn": "批量制钢时组装完整可倾转转炉，供给所示铁料与氧，吹炼后回收钢锭。\n%s → %s"
   },
   "guide.manufacturing_steel.title": {
     "en_us": "From iron feed to steel and stainless steel",
@@ -3074,10 +3069,10 @@
     "ja_jp": "水と液体窒素を槽へ入れます。製氷レシピで氷と窒素ガスを作ります。\n%s → %s",
     "zh_cn": "向槽内供应水和液氮，制冰配方生成冰和氮气。\n%s → %s"
   },
-  "guide.manufacturing_steel.step_7": {
-    "en_us": "Superheat iron, ferrochrome and nickel in a basin. Compact the molten stainless steel under a press into ingots.\n%s → %s",
-    "ja_jp": "鉢で鉄・フェロクロム・ニッケルを超過熱します。溶融ステンレスをプレスで圧縮し、インゴットにします。\n%s → %s",
-    "zh_cn": "在工作盆中超级加热铁、铬铁和镍，再用压机将熔融不锈钢压实成锭。\n%s → %s"
+  "guide.manufacturing_steel.step_6": {
+    "en_us": "Superheat iron, ferrochrome and nickel in a basin to make stainless steel ingots.\n%s → %s",
+    "ja_jp": "鉢で鉄・フェロクロム・ニッケルを超過熱し、ステンレス鋼インゴットを作ります。\n%s → %s",
+    "zh_cn": "在工作盆中超级加热铁、铬铁和镍，得到不锈钢锭。\n%s → %s"
   },
   "electrolysis_cell.title": {
     "en_us": "Filter-press electrolysis cells",
@@ -3240,11 +3235,6 @@
     "zh_cn": "先按专用Ponder组装11×11托卡马克，再在其上方搭建独立起重机，可在顶面任意位置作业。"
   },
   "guide.manufacturing_carbon_oxides.step_1": {
-    "en_us": "Feed converter gas into east layer 2 of a 2×2, two-layer tower. Recover CO from the top north port.\n%s → %s",
-    "ja_jp": "転炉ガスを2×2・2段の東面上段へ送ります。北面の上段からCOを回収します。\n%s → %s",
-    "zh_cn": "将转炉煤气送入2×2、2层塔的东侧上层，从北侧上层回收CO。\n%s → %s"
-  },
-  "guide.manufacturing_carbon_oxides.step_2": {
     "en_us": "Load an oxidation catalyst into a reaction tower. Supply CO and oxygen at a bottom-layer side and collect CO2 from the bottom layer.\n%s → %s",
     "ja_jp": "反応塔に白金担持アルミナ触媒を入れます。COと酸素を最下段の側面へ送り、CO2を最下段から回収します。\n%s → %s",
     "zh_cn": "向反应塔装入铂/氧化铝催化剂，从底层侧面供给CO和氧气，从底层回收CO2。\n%s → %s"
@@ -3288,51 +3278,6 @@
     "en_us": "Use the gaskets in high-voltage conductors for cable spools. They also fit the centrifugal turbomachine recipe.\n%s → %s",
     "ja_jp": "耐熱パッキンは高圧ケーブル導体に使えます。遠心式ターボ機械のレシピにも使えます。\n%s → %s",
     "zh_cn": "耐热密封垫可用于制作电缆卷筒所需的高压导体，也适用于离心式涡轮机械的配方。\n%s → %s"
-  },
-  "guide.converter.title": {
-    "en_us": "Making steel in a converter",
-    "ja_jp": "転炉で鋼を作る",
-    "zh_cn": "用转炉炼钢"
-  },
-  "guide.converter.step_1": {
-    "en_us": "Build the 9 by 9, eleven-block-high Create girder frame. Fit the powered trunnion bearing on the left and the passive bearing on the opposite side.",
-    "ja_jp": "底面9×9・高さ11ブロックのCreate鉄骨架台を組み、左に動力付きトラニオン軸受、反対側に従動軸受を取り付けます。",
-    "zh_cn": "搭建占地9×9、高11格的Create金属梁框架，在左侧安装动力耳轴轴承，在另一侧安装从动轴承。"
-  },
-  "guide.converter.step_2": {
-    "en_us": "Build the stepped vessel from steel blocks. Line its four inner courses and mouth with zirconia refractory bricks; the centre remains hollow.",
-    "ja_jp": "段付きの炉体外殻を鋼鉄ブロックで組み、内側4段と炉口をジルコニア耐火レンガで覆います。中央は空洞のままです。",
-    "zh_cn": "用钢块搭建阶梯状炉壳，再用氧化锆耐火砖铺设四层内衬和炉口，中央保持中空。"
-  },
-  "guide.converter.step_3": {
-    "en_us": "Use Super Glue to connect every vessel block, including both steel trunnions. Missing, incorrect, unglued or extra attached blocks prevent assembly.",
-    "ja_jp": "両側の鋼製トラニオンを含む炉体すべてを超粘着剤で接着します。不足・素材違い・未接着・余計な接着ブロックがあると組み立てられません。",
-    "zh_cn": "用强力胶连接炉体的全部方块，包括两侧钢制耳轴。缺块、材料错误、未粘合或粘连多余方块都会阻止组装。"
-  },
-  "guide.converter.step_4": {
-    "en_us": "While upright, load iron through the chute and oxygen through the lance. Check the charge and products in JEI.",
-    "ja_jp": "直立中にシュートから鉄原料、ランスから酸素を入れます。配合と生成量はJEIで確認します。",
-    "zh_cn": "直立时从溜槽投入铁料、从氧枪送氧。配比及产量见JEI。"
-  },
-  "guide.converter.step_5": {
-    "en_us": "Drive forward to tilt the glued vessel to 60° and extract steel. Reverse to return upright.",
-    "ja_jp": "正転で炉体を60°傾け、鋼を取り出します。逆転で直立へ戻します。",
-    "zh_cn": "正转使炉体倾斜至60°并取出钢，反转回到直立位置。"
-  },
-  "guide.converter.step_6": {
-    "en_us": "Route excess converter gas to an ignited flare tip.",
-    "ja_jp": "余った転炉ガスは、着火したフレアスタック先端部へ送ります。",
-    "zh_cn": "将多余转炉煤气送往已点火的火炬头。"
-  },
-  "guide.converter.step_7": {
-    "en_us": "Return upright for AOD refining. Supply argon and the alloy ingredients shown in JEI to make stainless steel.",
-    "ja_jp": "AOD精錬は直立へ戻して行います。アルゴンとJEIの合金原料を入れ、ステンレス鋼を作ります。",
-    "zh_cn": "AOD精炼需回到直立。投入氩气及JEI所示合金原料，生产不锈钢。"
-  },
-  "guide.manufacturing_steel.step_8": {
-    "en_us": "The bulk stainless route uses the converter with its argon/oxygen blend. Keep the separate exhaust path available.\n%s → %s",
-    "ja_jp": "大量のステンレス鋼は転炉とアルゴン・酸素の混合ガスで作ります。別系統の排ガス経路も確保します。\n%s → %s",
-    "zh_cn": "批量不锈钢用转炉和氩氧混合气制造，同时保持独立排气通路畅通。\n%s → %s"
   },
   "guide.manufacturing_fluorine.step_1": {
     "en_us": "Crush calcite with Crushing Wheels to collect fluorite (50%) and bone meal. A Millstone gives only bone meal.\n%s → %s",
@@ -3399,7 +3344,7 @@
     "ja_jp": "石けんを使うか清水に入り、皮膚と服を洗います。汚染面も石けんで洗えますが、排水先と脱いだ服は隔離してください。",
     "zh_cn": "用肥皂或清水清洗皮肤与衣物，也可用肥皂清洗污染表面；隔离排水和脱下的脏衣。"
   },
-  "guide.manufacturing_steel.step_9": {
+  "guide.manufacturing_steel.step_7": {
     "en_us": "Press the recovered stainless steel into sheets for chemical vessels and corrosion-resistant equipment.\n%s → %s",
     "ja_jp": "回収したステンレス鋼を板にプレスし、化学槽や耐食設備へ使います。\n%s → %s",
     "zh_cn": "把回收不锈钢压成板，用于化学容器与耐腐蚀设备。\n%s → %s"
@@ -4260,9 +4205,9 @@
     "zh_cn": "需要纯铬的部件，在不锈钢搅拌槽中与铝超级加热进行铝热还原，回收铬、铁和氧化铝。\n%s → %s"
   },
   "guide.manufacturing_chromium.step_5": {
-    "en_us": "Pure chromium also makes molten stainless steel. Cast it in a basin and roll the slabs to obtain ingots.\n%s → %s",
-    "ja_jp": "純粋なクロムからも溶融ステンレスを作れます。鉢とプレスで鋳造し、スラブを圧延するとインゴットになります。\n%s → %s",
-    "zh_cn": "纯铬也可炼出熔融不锈钢。在工作盆中铸成板坯，再轧成钢锭。\n%s → %s"
+    "en_us": "Pure chromium also makes stainless steel: superheat seven iron ingots, two chromium and one nickel in a basin to obtain six ingots.\n%s → %s",
+    "ja_jp": "純粋なクロムからもステンレス鋼を作れます。鉢で鉄インゴット7個・クロム2個・ニッケル1個を超過熱するとインゴット6個になります。\n%s → %s",
+    "zh_cn": "纯铬也可炼出不锈钢：在工作盆中超级加热7个铁锭、2个铬锭和1个镍，得到6个不锈钢锭。\n%s → %s"
   },
   "entrained_gasifier.title": {
     "en_us": "Steam Gasifier",
@@ -4923,26 +4868,6 @@
     "en_us": "A higher circuit voltage charges the bank; a full bank leaves the charging circuit. If it stops, check the box, the electrolyte and the wiring.",
     "ja_jp": "回路の電圧が高いと充電され、満充電になると充電回路から切れます。止まったときは直方体・電解液・配線を確認します。",
     "zh_cn": "电路电压更高时会充电，充满后会断开充电电路。若停止工作，请检查长方体、电解液和接线。"
-  },
-  "stainless_casting.title": {
-    "en_us": "Mixing and casting stainless steel",
-    "ja_jp": "ステンレスの溶融と鋳造",
-    "zh_cn": "熔炼与铸造不锈钢"
-  },
-  "stainless_casting.mix": {
-    "en_us": "Superheat six iron ingots, two ferrochrome or chromium and one nickel ingot. The mixer makes 600 mB of molten stainless steel.",
-    "ja_jp": "鉄インゴット6個、フェロクロムかクロム2個、ニッケル1個を超過熱します。ミキサーで溶融ステンレス600 mBを作ります。",
-    "zh_cn": "超级加热6个铁锭、2个铬铁或铬锭和1个镍锭。动力搅拌器每批产出600 mB熔融不锈钢。"
-  },
-  "stainless_casting.pump": {
-    "en_us": "A stainless pump sends the molten alloy into the basin under a mechanical press.",
-    "ja_jp": "ステンレス製ポンプで、メカニカルプレスの下にある鉢へ溶湯を送ります。",
-    "zh_cn": "使用不锈钢泵把熔融金属送至机械压力机下方的工作盆。"
-  },
-  "stainless_casting.cast": {
-    "en_us": "Cast 800 mB into one slab. Feed it through a heated tandem rolling mill to obtain eight stainless steel ingots.",
-    "ja_jp": "溶湯800 mBをスラブ1個に鋳造します。加熱した連続圧延ラインへ送り、ステンレス鋼インゴット8個にします。",
-    "zh_cn": "将800 mB熔融不锈钢铸成1块板坯。在加热的串列轧机中将板坯轧成8个不锈钢锭。"
   },
   "forced_draft_cooler.title": {
     "en_us": "Cooling fluids with a forced-draft fan",

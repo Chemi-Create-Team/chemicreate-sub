@@ -18,7 +18,6 @@ import net.createplant.chemistry.ProcessModule;
 import net.createplant.chemistry.ProcessRecipe;
 import net.createplant.atomics.factory.FactoryKind;
 import net.createplant.atomics.recipe.ContinuousFactoryRecipe;
-import net.createplant.atomics.recipe.ConverterRecipe;
 import net.createplant.atomics.recipe.LargePressingRecipe;
 import net.createplant.registry.*;
 import net.createplant.atomics.registry.*;
@@ -49,7 +48,6 @@ public class AtomicsJeiPlugin implements IModPlugin {
             new Kind("rolling_mill", "plant/rolling_mill", CEContinuousFactory.MILL.get(), CEContinuousFactory.MILL.get(), CEContinuousFactory.STAND.get()),
             new Kind("coil_winder", "plant/coil_winder", CEContinuousFactory.WINDER.get(), CEContinuousFactory.WINDER.get(), CEContinuousFactory.BRAKE.get()),
             new Kind("gas_centrifuge", "plant/gas_centrifuge", CEHighStressMachines.CENTRIFUGE.get(), CEHighStressMachines.CENTRIFUGE.get()),
-            new Kind("converter", "plant/converter", CEConverter.SHELL.get(), CEConverter.SHELL.get()),
             new Kind("solvent_extraction", "plant/fuel_cycle", CEFuelCycle.EXTRACTION_COLUMN.get(), CEFuelCycle.EXTRACTION_COLUMN.get()),
             new Kind("vitrification", "plant/fuel_cycle", CEFuelCycle.MELTER.get(), CEFuelCycle.MELTER.get()));
         return kinds;
@@ -97,7 +95,6 @@ public class AtomicsJeiPlugin implements IModPlugin {
                 return new PlantProcess(recipe.getIngredients().stream().map(ingredient -> Arrays.asList(ingredient.getItems())).toList(), List.of(), List.of(),
                     recipe.getRollableResultsAsItemStacks(), List.of(), note("cubic_pressing", recipe.getProcessingDuration(), Math.round(recipe.getRollableResults().size() > 1 ? recipe.getRollableResults().get(1).getChance() * 100 : 0)));
             }).toList());
-        registration.addRecipes(type("converter"), ordinaryRoutesFirst(converterReactions()));
         registration.addRecipes(type("solvent_extraction"), ordinaryRoutesFirst(fuelCycleReactions(CEAtomicsRecipeTypes.SOLVENT_EXTRACTION)));
         registration.addRecipes(type("vitrification"), ordinaryRoutesFirst(fuelCycleReactions(CEAtomicsRecipeTypes.VITRIFICATION)));
         List<PlantProcess> centrifuge = new ArrayList<>();
@@ -136,29 +133,6 @@ public class AtomicsJeiPlugin implements IModPlugin {
                 recipe.getFluidIngredients().stream().map(ingredient -> ingredient.getFluids()[0]).toList(), List.of(),
                 recipe.getRollableResults().stream().map(ProcessingOutput::getStack).toList(), recipe.getFluidResults(), note(type.getId().getPath(), recipe.getProcessingDuration())).withFluidOptions(recipe.getFluidIngredients().stream().map(ingredient->Arrays.asList(ingredient.getFluids())).toList());
         }).toList();
-    }
-
-    /** Converter recipes retain their large ingredient counts instead of expanding them into crafting-grid duplicates. */
-    private static List<PlantProcess> converterReactions() {
-        List<PlantProcess> list = new ArrayList<>();
-        var level = Minecraft.getInstance().level;
-        if (level == null) return list;
-        for (RecipeHolder<ConverterRecipe> holder : level.getRecipeManager().getAllRecipesFor(
-            CEAtomicsRecipeTypes.CONVERTER.<net.minecraft.world.item.crafting.RecipeInput, ConverterRecipe>getType())) {
-            ConverterRecipe recipe = holder.value();
-            if (recipe.legacy()) continue;
-            List<List<ItemStack>> items = recipe.itemIngredients().stream()
-                .map(ingredient -> Arrays.asList(ingredient.getItems())).toList();
-            List<List<FluidStack>> options = new ArrayList<>();
-            options.add(Arrays.asList(recipe.gasIngredient().getFluids()));
-            recipe.metalIngredient().ifPresent(ingredient -> options.add(Arrays.asList(ingredient.getFluids())));
-            List<FluidStack> fluids = options.stream().map(List::getFirst).toList();
-            List<FluidStack> fluidResults = java.util.stream.Stream.of(recipe.metalResult(), recipe.byproduct())
-                .filter(fluid -> !fluid.isEmpty()).toList();
-            list.add(new PlantProcess(items, fluids, List.of(), List.of(recipe.result()), fluidResults,
-                note("converter", recipe.duration())).withFluidOptions(options));
-        }
-        return list;
     }
 
     @Override

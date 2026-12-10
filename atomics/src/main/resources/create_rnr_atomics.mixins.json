@@ -10,8 +10,7 @@
     "RadiationFluidIdentityMixin",
     "RadiationFluidMixMixin",
     "RadiationInventoryChangesMixin",
-    "RadiationItemStorageMixin",
-    "TorpedoContraptionMixin"
+    "RadiationItemStorageMixin"
   ],
   "injectors": {
     "defaultRequire": 1

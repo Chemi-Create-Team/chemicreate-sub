@@ -76,16 +76,15 @@ public class CarbonSteelGameTests {
                 boolean spent = true;for (int slot = 0; slot < input.getSlots(); slot++) spent &= input.getStackInSlot(slot).isEmpty();
                 h.assertTrue(made == step.count() && spent, step.recipe() + " spends its whole charge for " + step.count() + " " + step.product());
             }
-            // The alloy comes out molten; casting it is the next step, rolling (ContinuousFactory) the one after.
             var input = basin.getInputInventory();
             for (int slot = 0; slot < input.getSlots(); slot++) input.extractItem(slot, 64, false);
             ItemStack[] charge = {new ItemStack(iron, 6), new ItemStack(ferrochrome, 2), new ItemStack(nickel)};
             for (int slot = 0; slot < charge.length; slot++) input.insertItem(slot, charge[slot], false);
             var alloy = (MixingRecipe) h.getLevel().getRecipeManager().byKey(CreatePlant.location("mixing/stainless_steel_from_ferrochrome")).orElseThrow().value();
             h.assertTrue(BasinRecipe.apply(basin, alloy), "The basin melts stainless steel");
-            var molten = basin.getTanks().getSecond().getPrimaryHandler().getFluid();
-            h.assertTrue(molten.is(net.createplant.registry.CEProcessFluids.MOLTEN_STAINLESS_STEEL.get()) && molten.getAmount() == 600,
-                "Nine ingots of charge make 600 mB of molten stainless steel, not ingots: " + molten.getAmount() + " " + stainless);
+            var output = basin.getOutputInventory();int made = 0;
+            for (int slot = 0; slot < output.getSlots(); slot++) if (output.getStackInSlot(slot).is(stainless)) made += output.getStackInSlot(slot).getCount();
+            h.assertTrue(made == 6, "Nine ingots of charge make six stainless steel ingots: " + made);
             h.succeed();
         });
     }

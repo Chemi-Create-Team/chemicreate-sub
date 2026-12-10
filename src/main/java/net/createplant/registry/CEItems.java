@@ -212,12 +212,6 @@ public class CEItems {
             .craftRemainder(Items.BUCKET)
             .stacksTo(1))
     );
-    public static final DeferredItem<GasBucketItem> CONVERTER_GAS_BUCKET = ITEMS.register(
-        "converter_gas_bucket",
-        () -> new GasBucketItem(CEFluids.CONVERTER_GAS.get(), new Item.Properties()
-            .craftRemainder(Items.BUCKET)
-            .stacksTo(1))
-    );
     public static final DeferredItem<GasBucketItem> AIR_GAS_BUCKET = ITEMS.register(
         "air_gas_bucket",
         () -> new GasBucketItem(CEFluids.AIR_GAS.get(), new Item.Properties()

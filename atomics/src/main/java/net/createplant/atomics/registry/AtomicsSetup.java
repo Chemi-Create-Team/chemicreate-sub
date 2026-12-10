@@ -4,7 +4,6 @@ import net.createplant.registry.CECreativeModeTabs;
 import net.createplant.atomics.assembly.AtomicsAssemblyPlans;
 import net.createplant.atomics.block.FusionFluidPortBlock;
 import net.createplant.block.ProcessPorts;
-import net.createplant.atomics.block.entity.ConverterShellBlockEntity;
 import net.createplant.atomics.block.entity.CraneDriveBlockEntity;
 import net.createplant.atomics.block.entity.CubicPressBlockEntity;
 import net.createplant.atomics.block.entity.FuelCycleMachineBlockEntity;
@@ -13,8 +12,6 @@ import net.createplant.atomics.block.entity.FusionFluidPortBlockEntity;
 import net.createplant.atomics.block.entity.FusionReactorControllerBlockEntity;
 import net.createplant.atomics.block.entity.ReactorControlConsoleBlockEntity;
 import net.createplant.atomics.block.entity.RodCapBlockEntity;
-import net.createplant.atomics.block.entity.TorpedoTankBlockEntity;
-import net.createplant.atomics.block.entity.ConverterTrunnionBearingBlockEntity;
 import net.createplant.atomics.chemistry.AtomicsProcessRecipes;
 import net.createplant.atomics.compat.electro.AtomicsElectroDevices;
 import net.createplant.control.RelayTargets;
@@ -45,10 +42,8 @@ public final class AtomicsSetup {
             };
         });
         ProcessPorts.registerTopHatch(RodCapBlockEntity.class);
-        for (var type : java.util.List.of(ConverterShellBlockEntity.class, CubicPressBlockEntity.class, FuelCycleMachineBlockEntity.class, FuelPoolBlockEntity.class))
+        for (var type : java.util.List.of(CubicPressBlockEntity.class, FuelCycleMachineBlockEntity.class, FuelPoolBlockEntity.class))
             ProcessPorts.registerItemPorts(type);
-        TankGrade.register(TorpedoTankBlockEntity.class, CEConverter.TORPEDO_TANK::get, TankGrade.REFRACTORY);
-        GasPassThrough.register(CEConverter.TRUNNION_ENTITY::get);
         GasPassThrough.register(CEFusion.CONTROLLER_ENTITY::get);
         GasPassThrough.register(CEFuelCycle.MACHINE_ENTITY::get);
         GasPassThrough.register(CEHighStressMachines.CENTRIFUGE_ENTITY::get);
@@ -59,7 +54,6 @@ public final class AtomicsSetup {
         FacilityAchievements.register("vitrification", FuelCycleMachineBlockEntity.class, FuelCycleMachineBlockEntity::formed);
         FacilityAchievements.register("fuel_pool", FuelPoolBlockEntity.class, FuelPoolBlockEntity::built);
         FacilityAchievements.register("fusion_reactor", FusionReactorControllerBlockEntity.class, FusionReactorControllerBlockEntity::formed);
-        FacilityAchievements.register("converter", ConverterTrunnionBearingBlockEntity.class, ConverterTrunnionBearingBlockEntity::formed);
         FacilityAchievements.register("crane", CraneDriveBlockEntity.class, CraneDriveBlockEntity::built);
         FacilityAchievements.register("reactor_control_room", ReactorControlConsoleBlockEntity.class, ReactorControlConsoleBlockEntity::stationComplete);
         AtomicsElectroDevices.register(bus);

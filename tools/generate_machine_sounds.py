@@ -46,7 +46,6 @@ PROFILES = {
     'condenser': (124, .06, .75, 2.5, .25, 'air'),
     'waste_melter': (53, .16, .62, 4, .28, 'electric'),
     'solvent_extractor': (107, .23, .40, 3.5, .42, 'liquid'),
-    'converter': (51, .09, .93, 5, .24, 'fire'),
     'fuel_cell': (192, .17, .40, 9.5, .18, 'electric'),
     'fusion_crane': (195, .27, .25, 3, .26, 'rotor'),
     'quarry': (55, .30, .46, 6.5, .43, 'piston'),

@@ -28,10 +28,6 @@ public class CreateRnrAtomics {
         net.createplant.atomics.registry.CETurbine.register(modEventBus);
         net.createplant.atomics.registry.CECoolingTower.register(modEventBus);
         net.createplant.atomics.registry.AtomicsSounds.register(modEventBus);
-        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.createplant.atomics.block.ConverterStructure::changed);
-        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.createplant.atomics.block.ConverterStructure::chunkLoaded);
-        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.createplant.atomics.block.ConverterStructure::chunkUnloaded);
-        net.createplant.atomics.ponder.ConverterRecipeSnapshot.register();
         net.createplant.atomics.compat.display.AtomicsReadings.register();
         if (FMLEnvironment.dist.isClient()) net.createplant.atomics.client.AtomicsClient.init(modEventBus);
     }

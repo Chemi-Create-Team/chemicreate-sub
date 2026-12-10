@@ -29,7 +29,6 @@ public final class FluidThermal {
         Map.entry("gasoline",new double[]{.74,2200}),Map.entry("naphtha",new double[]{.75,2200}),
         Map.entry("hydrogen_gas",new double[]{.000084,14300}),Map.entry("oxygen_gas",new double[]{.00143,918}),
         Map.entry("nitrogen_gas",new double[]{.00125,1040}),Map.entry("liquid_nitrogen",new double[]{.8075,2040}),Map.entry("liquid_air",new double[]{.875,1970}),Map.entry("wastewater",new double[]{1,4180}),Map.entry("heavy_water",new double[]{1.1056,4210}),Map.entry("deuterium_depleted_water",new double[]{1,4180}),Map.entry("helium_recovery_feed",new double[]{.000437,2000}),Map.entry("ammonia_gas",new double[]{.00073,2060}),
-        Map.entry("converter_gas",new double[]{.0011644,1040}),
         Map.entry("carbon_monoxide",new double[]{.0011644,1040}),Map.entry("carbon_dioxide",new double[]{.00182935,844}),
         Map.entry("deuterium_gas",new double[]{.000168,7200}),Map.entry("tritium_gas",new double[]{.000251,4800}),
         Map.entry("helium_gas",new double[]{.000166,5190}),Map.entry("liquid_helium",new double[]{.125,5200}),

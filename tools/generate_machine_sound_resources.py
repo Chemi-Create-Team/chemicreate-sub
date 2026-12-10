@@ -33,7 +33,6 @@ TEXTS = {
     'condenser': ('Steam condenses in the condenser', '復水器で蒸気が凝縮する', '蒸汽在凝汽器内冷凝'),
     'waste_melter': ('Waste melter hums', '廃棄物溶融炉が低く唸る', '废料熔炉低鸣'),
     'solvent_extractor': ('Solvent extraction mixers turn', '溶媒抽出機が液を混ぜる', '溶剂萃取机正在搅拌'),
-    'converter': ('Converter roars', '転炉の内部が轟く', '转炉内传来轰鸣'),
     'fuel_cell': ('Fuel cell generates power', '燃料電池の発電音', '燃料电池正在发电'),
     'fusion_crane': ('Fusion service crane moves', '核融合炉保守クレーンが動く', '聚变堆检修起重机移动'),
     'quarry': ('Quarry drills and moves', 'クァーリーの掘削機構が動く', '采石机正在掘进'),

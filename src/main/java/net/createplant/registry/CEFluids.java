@@ -53,14 +53,6 @@ public class CEFluids {
     public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> ARGON_GAS = ARGON.source;
     private static final DeferredBlock<LiquidBlock> ARGON_GAS_BLOCK = block("argon_gas", ARGON);
 
-    private static final PlantFluid CONVERTER = new PlantFluid(FLUID_TYPES, FLUIDS, "converter_gas", 0x99B7BCAF,
-        () -> gas(1, 20, 0.02D).canPushEntity(false),
-        fluid -> fluid.block(CEFluids.CONVERTER_GAS_BLOCK).bucket(CEItems.CONVERTER_GAS_BUCKET)
-            .slopeFindDistance(6).levelDecreasePerBlock(1).tickRate(4));
-    public static final DeferredHolder<FluidType, FluidType> CONVERTER_GAS_TYPE = CONVERTER.type;
-    public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> CONVERTER_GAS = CONVERTER.source;
-    private static final DeferredBlock<LiquidBlock> CONVERTER_GAS_BLOCK = block("converter_gas", CONVERTER);
-
     private static final PlantFluid AIR = new PlantFluid(FLUID_TYPES, FLUIDS, "air_gas", 0x66D6E4F0,
         () -> gas(3, 20, 0.02D).canPushEntity(false),
         fluid -> fluid.block(CEFluids.AIR_GAS_BLOCK).bucket(CEItems.AIR_GAS_BUCKET)

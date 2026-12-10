@@ -4,7 +4,6 @@ import com.simibubi.create.content.processing.recipe.StandardProcessingRecipe;
 import com.simibubi.create.foundation.recipe.IRecipeTypeInfo;
 
 import net.createplant.CreatePlant;
-import net.createplant.atomics.recipe.ConverterRecipe;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
@@ -22,8 +21,7 @@ public enum CEAtomicsRecipeTypes implements IRecipeTypeInfo, StringRepresentable
     VITRIFICATION("vitrification", () -> new StandardProcessingRecipe.Serializer<>(p -> new net.createplant.atomics.recipe.FuelCycleRecipe(CEAtomicsRecipeTypes.valueOf("VITRIFICATION"), p))),
     CUBIC_PRESSING("cubic_pressing", () -> new StandardProcessingRecipe.Serializer<>(net.createplant.atomics.recipe.CubicPressRecipe::new)),
     LARGE_PRESSING("large_pressing", net.createplant.atomics.recipe.LargePressingRecipe.Serializer::new),
-    CONTINUOUS_PROCESSING("continuous_processing", net.createplant.atomics.recipe.ContinuousFactoryRecipe.Serializer::new),
-    CONVERTER("converter", ConverterRecipe.Serializer::new);
+    CONTINUOUS_PROCESSING("continuous_processing", net.createplant.atomics.recipe.ContinuousFactoryRecipe.Serializer::new);
 
     private final ResourceLocation id;
     private final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<?>> serializer;

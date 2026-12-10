@@ -27,10 +27,6 @@
     "subtitle": "subtitles.create_refinery_n_reactors.machine.solvent_extractor",
     "sounds": [{ "name": "create_refinery_n_reactors:machine/solvent_extractor", "attenuation_distance": 32 }]
   },
-  "machine.converter": {
-    "subtitle": "subtitles.create_refinery_n_reactors.machine.converter",
-    "sounds": [{ "name": "create_refinery_n_reactors:machine/converter", "attenuation_distance": 32 }]
-  },
   "machine.fusion_crane": {
     "subtitle": "subtitles.create_refinery_n_reactors.machine.fusion_crane",
     "sounds": [{ "name": "create_refinery_n_reactors:machine/fusion_crane", "attenuation_distance": 32 }]

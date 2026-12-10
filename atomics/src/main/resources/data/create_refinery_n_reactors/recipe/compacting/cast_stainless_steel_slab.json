@@ -2,9 +2,28 @@
   "type": "create:compacting",
   "ingredients": [
     {
-      "type": "neoforge:single",
-      "fluid": "create_refinery_n_reactors:molten_stainless_steel",
-      "amount": 800
+      "item": "create_refinery_n_reactors:stainless_steel_ingot"
+    },
+    {
+      "item": "create_refinery_n_reactors:stainless_steel_ingot"
+    },
+    {
+      "item": "create_refinery_n_reactors:stainless_steel_ingot"
+    },
+    {
+      "item": "create_refinery_n_reactors:stainless_steel_ingot"
+    },
+    {
+      "item": "create_refinery_n_reactors:stainless_steel_ingot"
+    },
+    {
+      "item": "create_refinery_n_reactors:stainless_steel_ingot"
+    },
+    {
+      "item": "create_refinery_n_reactors:stainless_steel_ingot"
+    },
+    {
+      "item": "create_refinery_n_reactors:stainless_steel_ingot"
     }
   ],
   "results": [
