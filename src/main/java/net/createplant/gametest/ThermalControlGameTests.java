@@ -30,19 +30,21 @@ public class ThermalControlGameTests {
     /** Places a run of exchanger casings lying along {@code along}, as a player would; its controller is then at {@code first}. */
     public static ReactorMachineBlockEntity exchanger(net.minecraft.world.level.Level level,BlockPos first,Direction along,int length,ExchangerStructure.Kind kind) {
         for (int index=0;index<length;index++) for (int across=0;across<kind.width;across++) for (int up=0;up<kind.width;up++)
-            level.setBlock(first.relative(along,index).relative(along.getClockWise(),across).above(up),kind.casing().defaultBlockState().setValue(ThermalCasingBlock.FACING,along),3);
+            level.setBlock(along.getAxis().isVertical() ? first.relative(along,index) : first.relative(along,index).relative(along.getClockWise(),across).above(up),
+                kind.casing().defaultBlockState().setValue(ThermalCasingBlock.FACING,along.getAxis().isVertical() ? Direction.NORTH : along),3);
         var be=(ReactorMachineBlockEntity)level.getBlockEntity(first);
         be.validateStructure();return be;
     }
     /** The tube side (a jacketed pipe's core) at the first or last end face. */
     public static net.neoforged.neoforge.fluids.capability.IFluidHandler tube(ReactorMachineBlockEntity be,int end) {
-        Direction along=be.getBlockState().getValue(ThermalMachineBlock.FACING);int cells=be.exchanger().width*be.exchanger().width;
+        Direction along=ExchangerStructure.along(be);int cells=be.exchanger().width*be.exchanger().width;
         return end==0 ? be.horizontalPort(be.members().getFirst(),along.getOpposite()) : be.horizontalPort(be.members().get(be.members().size()-cells),along);
     }
     /** The shell side (a jacketed pipe's jacket) on the top of the first end, and the top (the jacket: bottom) of the last. */
     public static net.neoforged.neoforge.fluids.capability.IFluidHandler shell(ReactorMachineBlockEntity be,int end) {
         var kind=be.exchanger();int top=kind.width-1,cells=kind.width*kind.width;
-        return end==0 ? be.horizontalPort(be.members().get(top),Direction.UP)
-            : be.horizontalPort(be.members().get(be.members().size()-cells+top),kind==ExchangerStructure.Kind.JACKET ? Direction.DOWN : Direction.UP);
+        Direction side=ExchangerStructure.shellSide(be);
+        return end==0 ? be.horizontalPort(be.members().get(top),side)
+            : be.horizontalPort(be.members().get(be.members().size()-cells+top),kind==ExchangerStructure.Kind.JACKET ? Direction.DOWN : side);
     }
 }

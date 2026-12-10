@@ -1,6 +1,6 @@
 """The tubular reactor (PFR): the fluid heat exchanger's model and texture, modified.
 
-The exchanger's end face (a tube sheet with open tubes) shows the tubes packed with catalyst pellets, a coolant ring belt runs round the
+It stands upright. The exchanger's end face (a tube sheet with open tubes) shows the tubes packed with catalyst pellets, a coolant ring belt runs round the
 middle of each block and a thermowell sticks out of the top, for the thermocouple that watches the hot spot along the tubes.
 Writes the texture, the block and item models and the two blockstates (the controller looks like a casing)."""
 import json
@@ -67,8 +67,10 @@ def model():
                                 ('up', 'north', 'south', 'east', 'west'), False))
     (A / f'models/block/{NAME}.json').write_text(json.dumps(base, indent=2) + '\n')
     (A / f'models/item/{NAME}.json').write_text(json.dumps({'parent': f'create_refinery_n_reactors:block/{NAME}'}, indent=2) + '\n')
-    variants = {f'facing={f}': {'model': f'create_refinery_n_reactors:block/{NAME}', **({'y': 90} if f in ('east', 'west') else {})}
-                for f in ('north', 'south', 'east', 'west')}
+    # The reactor only stands upright: x 90 turns the model's end faces to the bottom and top and its thermowell to the north, then y turns
+    # the thermowell (and the shell-side nozzles, see ExchangerStructure.shellSide) the way the casing faces.
+    variants = {f'facing={f}': {'model': f'create_refinery_n_reactors:block/{NAME}', 'x': 90, **({'y': y} if y else {})}
+                for f, y in (('north', 0), ('east', 90), ('south', 180), ('west', 270))}
     for block in (NAME, f'{NAME}_controller'):
         (A / f'blockstates/{block}.json').write_text(json.dumps({'variants': variants}, indent=2) + '\n')
 

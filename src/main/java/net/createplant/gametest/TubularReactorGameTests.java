@@ -28,7 +28,7 @@ public class TubularReactorGameTests {
     private static BlockPos at(GameTestHelper h, int lane) { return h.absolutePos(new BlockPos(1, 2, 1 + lane * 3)); }
 
     private static ReactorMachineBlockEntity reactor(GameTestHelper h, int lane, int length) {
-        return ThermalControlGameTests.exchanger(h.getLevel(), at(h, lane), Direction.EAST, length, ExchangerStructure.Kind.REACTOR);
+        return ThermalControlGameTests.exchanger(h.getLevel(), at(h, lane), Direction.UP, length, ExchangerStructure.Kind.REACTOR);
     }
 
     /** 160 mB of carbon monoxide and 80 mB of oxygen into the tubes at the given temperature, less than one step's flow; one exchanger step; the outlet. */
@@ -48,6 +48,12 @@ public class TubularReactorGameTests {
         h.assertTrue(be.formed() && be.getBlockState().is(CEHeating.TUBULAR_REACTOR_CONTROLLER.get()) && be.members().size() == 4 && be.sections() == 4, "Four tubular reactors form one");
         var drops = Block.getDrops(be.getBlockState(), h.getLevel(), be.getBlockPos(), be).stream().map(net.minecraft.world.item.ItemStack::getItem).toList();
         h.assertTrue(drops.contains(CEHeating.TUBULAR_REACTOR.get().asItem()), "The controller drops a tubular reactor");
+        h.assertTrue(be.getBlockPos().equals(at(h, 0)) && be.members().getLast().equals(at(h, 0).above(3)), "The column forms upright with its controller at the bottom");
+        var lying = at(h, 2);
+        for (int index = 0; index < 4; index++)
+            h.getLevel().setBlock(lying.east(index), CEHeating.TUBULAR_REACTOR.get().defaultBlockState().setValue(net.createplant.block.ThermalCasingBlock.FACING, Direction.EAST), 3);
+        for (int index = 0; index < 4; index++)
+            h.assertTrue(!(h.getLevel().getBlockEntity(lying.east(index)) instanceof ReactorMachineBlockEntity), "A lying run of tubular reactors does not form");
         h.succeed();
     }
 

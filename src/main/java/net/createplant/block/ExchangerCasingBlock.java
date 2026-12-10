@@ -19,6 +19,10 @@ public class ExchangerCasingBlock extends ThermalCasingBlock {
     }
 
     @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) { builder.add(FORMED, CELL, FACING); }
-    @Override public BlockState getStateForPlacement(BlockPlaceContext context) { return defaultBlockState().setValue(FACING, context.getHorizontalDirection()); }
+    /** The upright tubular reactor turns its thermowell and shell nozzles towards the player who places it. */
+    @Override public BlockState getStateForPlacement(BlockPlaceContext context) {
+        Direction look = context.getHorizontalDirection();
+        return defaultBlockState().setValue(FACING, this == net.createplant.registry.CEHeating.TUBULAR_REACTOR.get() ? look.getOpposite() : look);
+    }
     @Override protected void changed(Level level, BlockPos pos) { ExchangerStructure.changed(level, pos, this); }
 }

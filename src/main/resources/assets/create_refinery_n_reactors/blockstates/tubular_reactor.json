@@ -1,18 +1,23 @@
 {
   "variants": {
     "facing=north": {
-      "model": "create_refinery_n_reactors:block/tubular_reactor"
-    },
-    "facing=south": {
-      "model": "create_refinery_n_reactors:block/tubular_reactor"
+      "model": "create_refinery_n_reactors:block/tubular_reactor",
+      "x": 90
     },
     "facing=east": {
       "model": "create_refinery_n_reactors:block/tubular_reactor",
+      "x": 90,
       "y": 90
+    },
+    "facing=south": {
+      "model": "create_refinery_n_reactors:block/tubular_reactor",
+      "x": 90,
+      "y": 180
     },
     "facing=west": {
       "model": "create_refinery_n_reactors:block/tubular_reactor",
-      "y": 90
+      "x": 90,
+      "y": 270
     }
   }
 }

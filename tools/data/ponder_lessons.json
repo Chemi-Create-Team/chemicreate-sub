@@ -5145,24 +5145,24 @@
     "zh_cn": "管式反应器 (PFR)"
   },
   "guide.tubular_reactor.step_0": {
-    "en_us": "Lay 2 to 12 tubular reactors in one straight line along one axis.",
-    "ja_jp": "管型反応器を一直線に2～12個並べます。",
-    "zh_cn": "将2～12个管式反应器沿同一方向排成直线。"
+    "en_us": "Stack 2 to 12 tubular reactors in one upright column. It only stands upright; lying in a row they do not form.",
+    "ja_jp": "管型反応器を縦に2～12個積み上げます。縦置き専用で、横に並べても組み上がりません。",
+    "zh_cn": "将2～12个管式反应器竖直叠成一列。只能竖直放置，横向排列不会成型。"
   },
   "guide.tubular_reactor.step_1": {
-    "en_us": "The line forms by itself: the first block becomes the controller and the whole line works as one reactor.",
-    "ja_jp": "並べると自動で組み上がり、最初のブロックがコントローラーになって全体で1つの反応器として働きます。",
-    "zh_cn": "排好后自动成型，第一个方块变为控制部，整排作为一台反应器工作。"
+    "en_us": "The column forms by itself: the bottom block becomes the controller and the whole column works as one reactor.",
+    "ja_jp": "積むと自動で組み上がり、一番下のブロックがコントローラーになって全体で1つの反応器として働きます。",
+    "zh_cn": "叠好后自动成型，最下面的方块变为控制部，整列作为一台反应器工作。"
   },
   "guide.tubular_reactor.step_2": {
-    "en_us": "The feed flows in through one end face and out of the other. It reacts only while it is in the tubes, by the continuous reactions it can undergo at its temperature.",
-    "ja_jp": "原料は片方の端面から入り、反対の端面から出ます。管の中にいる間だけ、その温度で起こる連続反応が進みます。",
-    "zh_cn": "原料从一端端面流入，从另一端流出。只有在管内停留期间，才会按其温度发生连续反应。"
+    "en_us": "The feed flows in through the bottom face and out of the top (or the other way). It reacts only while it is in the tubes, by the continuous reactions it can undergo at its temperature.",
+    "ja_jp": "原料は底面から入り、上面から出ます（逆向きも可）。管の中にいる間だけ、その温度で起こる連続反応が進みます。",
+    "zh_cn": "原料从底面流入、从顶面流出（也可反向）。只有在管内停留期间，才会按其温度发生连续反应。"
   },
   "guide.tubular_reactor.step_3": {
-    "en_us": "A coolant or heating medium goes through the shell, in at the top of the first block and out at the top of the last. It carries off the reaction heat, or warms a feed that only reacts hot.",
-    "ja_jp": "冷却材や熱媒は胴側を通り、最初のブロックの上面から入って最後のブロックの上面から出ます。反応熱を取り除いたり、高温でしか反応しない原料を温めたりします。",
-    "zh_cn": "冷却剂或热媒走壳程，从第一个方块顶面进入，从最后一个方块顶面流出。它可带走反应热，或加热只在高温下反应的原料。"
+    "en_us": "A coolant or heating medium goes through the shell, by the side the casings face (the thermowell side) on the bottom and top blocks. It carries off the reaction heat, or warms a feed that only reacts hot.",
+    "ja_jp": "冷却材や熱媒は胴側を通り、一番下と一番上のブロックの、ケーシングが向いている側面（温度計の側）から出入りします。反応熱を取り除いたり、高温でしか反応しない原料を温めたりします。",
+    "zh_cn": "冷却剂或热媒走壳程，从最下面和最上面方块朝向的侧面（温度计一侧）进出。它可带走反应热，或加热只在高温下反应的原料。"
   },
   "guide.tubular_reactor.step_4": {
     "en_us": "With nothing in the shell the reactor still runs adiabatically: an exothermic reaction heats its own stream.",
