@@ -29,7 +29,6 @@ NAMES = {
 SIDES = ('north', 'south', 'east', 'west', 'up', 'down')
 ITEMS = {'iron_pipe': ('Iron Pipe', '鉄パイプ', '铁管')}
 # Create's tank models put their top on the positive end of the axis once turned.
-TURNS = {'north': {'x': 270}, 'south': {'x': 270}, 'east': {'x': 270, 'y': 270}, 'west': {'x': 270, 'y': 270}}
 PLACES = 13
 
 
@@ -126,7 +125,9 @@ def iron_pipe():
 
 
 def assets():
-    write(A / 'blockstates/heat_exchanger_controller.json', {'variants': {f'facing={facing}': {'model': 'minecraft:block/iron_block', **turn} for facing, turn in TURNS.items()}})
+    # The controller looks like the exchanger's other blocks.
+    write(A / 'blockstates/heat_exchanger_controller.json', {'variants': {f'facing={facing}': {'model': NS + 'block/fluid_heat_exchanger', **({'y': 90} if facing in ('east', 'west') else {})}
+                                                                       for facing in ('north', 'south', 'east', 'west')}})
     write(A / 'models/item/iron_pipe.json', {'parent': 'minecraft:item/generated', 'textures': {'layer0': NS + 'item/iron_pipe'}})
     alone = model('jacketed_pipe/single', jacket_cell(3))
     variants = {'formed=false': {'model': alone}}
