@@ -670,6 +670,49 @@
         "model": "create_refinery_n_reactors:block/cooler_radiator/water_port",
         "y": 270
       }
+    },
+    {
+      "when": {
+        "section": "bottom|middle|top",
+        "cell_x": "0",
+        "cell_z": "2"
+      },
+      "apply": {
+        "model": "create_refinery_n_reactors:block/cooler_radiator/corner_post"
+      }
+    },
+    {
+      "when": {
+        "section": "bottom|middle|top",
+        "cell_x": "0",
+        "cell_z": "0"
+      },
+      "apply": {
+        "model": "create_refinery_n_reactors:block/cooler_radiator/corner_post",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "section": "bottom|middle|top",
+        "cell_x": "2",
+        "cell_z": "0"
+      },
+      "apply": {
+        "model": "create_refinery_n_reactors:block/cooler_radiator/corner_post",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "section": "bottom|middle|top",
+        "cell_x": "2",
+        "cell_z": "2"
+      },
+      "apply": {
+        "model": "create_refinery_n_reactors:block/cooler_radiator/corner_post",
+        "y": 270
+      }
     }
   ]
 }

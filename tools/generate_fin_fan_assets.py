@@ -429,8 +429,9 @@ def exhaust_rim(corner):
     for deg in ((22.5, 45, 67.5) if corner else (0,)):
         for inside, outside, bottom, top, material in (
             (17.65, 19.8, 9.85, 10.9, 'hem'),
-            (17.85, 19.05, 10.85, 15, 'sheet'),
-            (17.65, 19.55, 14.95, 15.98, 'hem'),
+            # The stack rises 8px above the shroud so it reads as an exhaust stack from the side.
+            (17.85, 19.05, 10.85, 23, 'sheet'),
+            (17.65, 19.55, 22.95, 23.98, 'hem'),
         ):
             angle = math.radians(deg)
             r = (inside + outside) / 2

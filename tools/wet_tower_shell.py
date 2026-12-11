@@ -46,22 +46,20 @@ def generate(models, sprites, ns, draw, save_texture, box, model, write):
     def blades(levels):
         slats = []
         for y in levels:
-            p = edge(.57,15.43,y-.18,y+.18,.12,1.95,'slat')
+            # Full block width so the slats run on across neighbouring blocks.
+            p = edge(0,16,y-.18,y+.18,.12,1.95,'slat')
             p['rotation'] = {'angle':45, 'axis':'x', 'origin':[8,y,14.965]}
             slats.append(p)
         return slats
 
     for name, levels in (('intake_full',(1,3,5,7,9,11,13,15)),('intake_sill',(7,9,11,13,15))):
-        parts = blades(levels)
-        for u1,u2 in ((0,.68),(15.32,16)):
-            parts.append(edge(u1,u2,0,16,.08,1.95,'zinc'))
-        store(name,parts)
+        store(name,blades(levels))
+    # One post per vertical tower edge instead of one at every block seam.
+    store('corner_post',[box((0,0,14.6),(1.4,16,16),{f:'zinc' for f in ('north','south','east','west','up','down')})])
 
     def end_wall(low):
-        parts = [edge(0,16,low,16,.6,1.15,'sheet',('north','south'))]
-        for x in (3.25,11.25):
-            parts.append(edge(x,x+.85,low,16,.22,.61,'zinc',('west','east','south')))
-        return parts
+        # A plain sheet: the connected texture draws one panel across the 3x3 face.
+        return [edge(0,16,low,16,.6,1.15,'sheet',('north','south'))]
     store('end_sheet',end_wall(0))
     store('end_sill',end_wall(6.75))
     store('intake_base',[edge(0,16,y1,y2,d1,d2,mat,('north','south','up','down'))
@@ -89,4 +87,6 @@ def skins(ns):
         for section,end,intake in (('bottom','end_sill','intake_sill'),('middle|top','end_sheet','intake_full')):
             add(section,'cooler_radiator/'+end,angle,**{cell:edge,'facing':same_axis})
             add(section,'cooler_radiator/'+intake,angle,**{cell:edge,'facing':across})
+    for cx,cz,angle in (('0','2',0),('0','0',90),('2','0',180),('2','2',270)):
+        add('bottom|middle|top','cooler_radiator/corner_post',angle,cell_x=cx,cell_z=cz)
     return pieces

@@ -20,9 +20,14 @@ def rnd(*a):
     h^=h>>13;h=(h*0x5bd1e995)&0xffffffff;h^=h>>15
     return h%1000/1000
 def wood(x,y,seed=0):
-    # vertical grain: 4px planks, dark seam column, 2-4px vertical runs shifting the tone by one step
+    # vertical grain: 4px planks, dark seam column, 2-4px vertical runs shifting the tone by one step;
+    # each plank is cut by a butt joint every 16-32px at a staggered height, so a tall connected face
+    # does not turn into endless stripes
     if x%4==0: return WOOD[1] if rnd(x,y//3,seed)<0.7 else WOOD[2]
-    base=[3,4,5][int(rnd(x//4,seed)*3)]+(1 if x%4==2 else 0)
+    p=x//4; length=(16,24,32)[int(rnd(p,seed,7)*3)]; off=int(rnd(p,seed,8)*32)
+    seg=(y+off)//length
+    if (y+off)%length==0: return WOOD[1]
+    base=[3,4,5][int(rnd(p,seg,seed)*3)]+(1 if x%4==2 else 0)
     run=(y+int(rnd(x,seed,1)*4))//3
     d=rnd(x,run,seed,2); base+=(-1 if d<0.25 else 1 if d>0.8 else 0)
     return WOOD[max(1,min(6,base))]
@@ -39,14 +44,20 @@ def casing(size,seed=0):
             im.putpixel((x,y),(*c,255))
     return im
 def louver():
+    # slats are thin rotated boxes that sample a 1-2px slice of this sheet: keep every row a lit
+    # alloy tone (the recess shade comes from the gaps between slats, not from the texture)
     im=Image.new('RGBA',(16,16))
     for y in range(16):
         for x in range(16):
-            r=y%4
-            c=[AND[11],AND[10],AND[9],AND[4]][r]                                 # lit slat face -> recess in frame grey, never black
-            if r in(1,2) and rnd(x//3,y,4)<0.18: c=AND[[11,10,9][r]-1]           # short horizontal streaks
-            if x in(0,15) and r!=3: c=AND[7]
+            c=AND[11] if y%2==0 else AND[10]
+            if rnd(x//3,y,4)<0.15: c=AND[9]
             im.putpixel((x,y),(*c,255))
+    return im
+def band():
+    """Top shroud band: frame only above and below, so neighbouring blocks join into one band."""
+    im=casing(16,3)
+    for y in range(2,14):
+        for x in (0,1,14,15): im.putpixel((x,y),(*wood(x,y,3),255))
     return im
 def alloy(base,size=16,lit_top=False,seed=0):
     im=Image.new('RGBA',(size,size))
@@ -75,7 +86,7 @@ if __name__=='__main__':
     jobs={
         'fin_fan/wet_end_sheet':lambda:casing(16,1),
         'fin_fan/wet_end_sheet_connected':lambda:casing(48,2),
-        'chemical/fan_shroud_wall':lambda:casing(16,3),
+        'chemical/fan_shroud_wall':band,
         'chemical/fan_deck_side':lambda:casing(16,4),
         'chemical/fan_deck_corner':lambda:casing(16,5),
         'fin_fan/wet_louver':louver,
