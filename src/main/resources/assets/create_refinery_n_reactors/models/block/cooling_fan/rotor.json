@@ -4,7 +4,7 @@
     "axis": "create:block/axis",
     "axis_top": "create:block/axis_top",
     "particle": "create_refinery_n_reactors:block/chemical/fan_hub",
-    "lining": "create_refinery_n_reactors:block/chemical/stainless"
+    "lining": "create_refinery_n_reactors:block/fin_fan/tower_stainless"
   },
   "elements": [
     {

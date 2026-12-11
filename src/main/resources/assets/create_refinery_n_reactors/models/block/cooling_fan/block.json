@@ -4,7 +4,7 @@
   "textures": {
     "cast_iron": "create_refinery_n_reactors:block/chemical/fan_hub",
     "particle": "create_refinery_n_reactors:block/chemical/fan_hub",
-    "lining": "create_refinery_n_reactors:block/chemical/stainless"
+    "lining": "create_refinery_n_reactors:block/fin_fan/tower_stainless"
   },
   "elements": [
     {

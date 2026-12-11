@@ -7,7 +7,7 @@
     "slat": "create_refinery_n_reactors:block/fin_fan/wet_louver",
     "frame": "create_refinery_n_reactors:block/fin_fan/wet_case_steel",
     "zinc": "create_refinery_n_reactors:block/fin_fan/wet_zinc",
-    "bolt": "create_refinery_n_reactors:block/chemical/stainless"
+    "bolt": "create_refinery_n_reactors:block/fin_fan/tower_stainless"
   },
   "elements": [
     {

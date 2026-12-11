@@ -118,3 +118,21 @@ The block layout is unchanged: 3 radiator layers plus the fan/shroud layer. Only
 - Checks:
   - Core gametests: 671 pass.
   - finFanClientCheck side view matches the 0.48.1 look.
+
+## 0.49.2 — 外面テクスチャをオーナー提供の絵に差し替え
+
+- The owner supplied a contact sheet of the exterior textures. Each tile was resampled to its native size (median of each pixel cell), and the original alpha was kept.
+- Replaced textures:
+  - `fin_fan/`: wet_end_sheet(_connected), wet_louver, wet_zinc, wet_case_steel, exhaust_cowl
+  - `chemical/`: fan_shroud_wall, fan_deck_side, fan_deck_corner, fan_blade
+- `fan_shroud_wall` and `fan_blade` are also used by forced_draft_cooler, so it changes with them.
+- `stainless` and `stainless_steel_block` are shared by many other blocks. The tower got its own copies instead:
+  - `fin_fan/tower_stainless`
+  - `fin_fan/tower_hem`
+- The tower models were repointed to these copies:
+  - cooler_radiator: end_sheet, end_sill, intake_*
+  - cooling_fan: rotor, blade, block
+  - cooling_fan_shroud: side, corner
+- fan_hub, wet_frame, process_copper and water_band were unchanged in the sheet, so they were kept byte-identical.
+- Generators (`create_style_cooler.py`, `generate_fin_fan_assets.py`, `wet_tower_shell.py`) would overwrite these textures and must not be rerun.
+- Check: finFanClientCheck screenshots 0 and 1.
