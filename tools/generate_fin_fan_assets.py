@@ -478,9 +478,22 @@ def shroud():
             element['faces'][s]['cullface'] = s
         return element
     def lowered(elements):
+        # The stack foot drops onto the plate; its top stays at the old 23.98 height,
+        # so the sheet is split in two courses to keep the texture unstretched.
+        out = []
         for e in elements:
-            e['from'][1] -= 9; e['to'][1] -= 9
-        return elements
+            if any(f['texture'] == '#sheet' for f in e['faces'].values()):
+                lo = e['from'][1] - 9; mid = round((lo + 23) / 2, 4)
+                for a, b in ((lo, mid), (mid, 23)):
+                    n = copy.deepcopy(e); n['from'][1] = a; n['to'][1] = b
+                    for f in n['faces'].values():
+                        if f['texture'] == '#sheet': f['uv'][3] = round(b - a, 4)
+                    out.append(n)
+            elif e['from'][1] < 20:
+                e['from'][1] -= 9; e['to'][1] -= 9; out.append(e)
+            else:
+                out.append(e)
+        return out
     side = [plate(('north',))] + lowered(exhaust_rim(False))
     # Each beam runs from the hub to the stack wall.
     side += [box((7.46,.1,4.5),(8.54,1.57,16),{s:'wall' for s in SIDES}),
@@ -489,10 +502,17 @@ def shroud():
     for part, elements in (('side', side), ('corner', corner)):
         with Image.open(T / 'stainless.png') as steel, Image.open(T / f'fan_deck_{part}.png') as deck:
             lining = steel.convert('RGBA')
-            lining.putalpha(deck.getchannel('A'))
+            # Open the plate inside the stack so the fan draws through to the drift eliminators below.
+            hx = 8 if part == 'side' else 24
+            plate_top = deck.convert('RGBA')
+            for u in range(16):
+                for v in range(16):
+                    if (u+.5-hx)**2 + (v+.5-24)**2 < 17.8**2: plate_top.putpixel((u, v), (0, 0, 0, 0))
+            plate_top.save(P / f'fan_top_plate_{part}.png')
+            lining.putalpha(plate_top.getchannel('A'))
             lining.save(P / f'fan_deck_lining_{part}.png')
         textures = {'wall': C+'fan_shroud_wall', 'lining': C+'stainless', 'sheet': F+'exhaust_cowl',
-                    'hem': NS+'block/stainless_steel_block', 'deck': C+f'fan_deck_{part}',
+                    'hem': NS+'block/stainless_steel_block', 'deck': F+f'fan_top_plate_{part}',
                     'deck_lining': F+f'fan_deck_lining_{part}', 'particle': C+'fan_shroud_wall'}
         write(A / f'models/block/cooling_fan_shroud/{part}.json', model(textures, elements, render_type='minecraft:cutout'))
 

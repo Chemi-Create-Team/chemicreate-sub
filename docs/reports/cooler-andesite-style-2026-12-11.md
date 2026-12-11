@@ -57,3 +57,12 @@
 - Checks:
   - Core gametests: 671 pass.
   - finFanClientCheck screenshots 0–2 were inspected.
+
+## 0.48.5 — ファン筒の高さ復元と開口
+
+- The stack foot stays on the tier-3 top plate. Its top is back at the old height, 23.98, and the sheet runs from 1.85 to 23. It is split into two 10.6 px courses so the texture does not stretch.
+- The top plate is now open inside the stack, radius 17.8 px around the hub. The new textures `fin_fan/fan_top_plate_{side,corner}` cut the hole by alpha, and `fan_deck_lining_*` gets the same hole. Looking through the fan you now see the drift eliminators inside tier 3.
+- `generate_fin_fan_assets.py` `shroud()` was updated to match. It was not rerun.
+- Checks:
+  - Core gametests: 671 pass.
+  - finFanClientCheck screenshots 0 and 2 were inspected.
