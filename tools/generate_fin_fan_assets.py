@@ -478,21 +478,18 @@ def shroud():
             element['faces'][s]['cullface'] = s
         return element
     def lowered(elements):
-        # The stack foot drops onto the plate; its top stays at the old 23.98 height,
-        # so the sheet is split in two courses to keep the texture unstretched.
+        # The stack is a short 6 px collar standing on the plate: foot hem, sheet to y 6, top hem at 5.95.
         out = []
         for e in elements:
             if any(f['texture'] == '#sheet' for f in e['faces'].values()):
-                lo = e['from'][1] - 9; mid = round((lo + 23) / 2, 4)
-                for a, b in ((lo, mid), (mid, 23)):
-                    n = copy.deepcopy(e); n['from'][1] = a; n['to'][1] = b
-                    for f in n['faces'].values():
-                        if f['texture'] == '#sheet': f['uv'][3] = round(b - a, 4)
-                    out.append(n)
+                e['from'][1] -= 9; e['to'][1] = 6.0
+                for f in e['faces'].values():
+                    if f['texture'] == '#sheet': f['uv'][3] = round(6 - e['from'][1], 4)
             elif e['from'][1] < 20:
-                e['from'][1] -= 9; e['to'][1] -= 9; out.append(e)
+                e['from'][1] -= 9; e['to'][1] -= 9
             else:
-                out.append(e)
+                d = e['from'][1] - 5.95; e['from'][1] -= d; e['to'][1] -= d
+            out.append(e)
         return out
     side = [plate(('north',))] + lowered(exhaust_rim(False))
     # Each beam runs from the hub to the stack wall.

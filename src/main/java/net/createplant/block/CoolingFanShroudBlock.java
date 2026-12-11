@@ -46,7 +46,7 @@ public class CoolingFanShroudBlock extends Block implements com.simibubi.create.
             int dx = x + 1 - (corner ? 24 : 8);
             int inner = northEdge(17.5, dx);
             int outer = northEdge(20, dx);
-            if (outer < inner) shape = Shapes.or(shape, rotated(new double[]{x,1,outer,x+2,16,inner}, facing));
+            if (outer < inner) shape = Shapes.or(shape, rotated(new double[]{x,1,outer,x+2,7,inner}, facing));
         }
         return shape;
     }

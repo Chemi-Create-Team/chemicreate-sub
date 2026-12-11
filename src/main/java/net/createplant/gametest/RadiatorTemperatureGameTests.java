@@ -220,8 +220,8 @@ public class RadiatorTemperatureGameTests {
         }
         var northSide = CoolingFanShroudBlock.around(shroud,0,1);
         var roof = northSide.getCollisionShape(h.getLevel(),absolute).toAabbs();
-        h.assertTrue(roof.stream().anyMatch(box -> box.contains(.5,.9,.33))
-            && roof.stream().noneMatch(box -> box.contains(.5,.9,.1) || box.contains(.5,.9,.8)),
+        h.assertTrue(roof.stream().anyMatch(box -> box.contains(.5,.3,.33))
+            && roof.stream().noneMatch(box -> box.contains(.5,.3,.1) || box.contains(.5,.3,.8)),
             "The raised exhaust rim belongs around the opening and keeps its throat and outer deck clear");
         var hub = CEProcessBlocks.COOLING_FAN.get().defaultBlockState().getCollisionShape(h.getLevel(),absolute).toAabbs();
         h.assertTrue(hub.stream().anyMatch(box -> box.contains(.125,.0625,.5))

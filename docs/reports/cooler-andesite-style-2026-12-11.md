@@ -66,3 +66,17 @@
 - Checks:
   - Core gametests: 671 pass.
   - finFanClientCheck screenshots 0 and 2 were inspected.
+
+## 0.48.6 — ファン筒を6pxに
+
+- The stack is now a short collar about 6 px tall on the top plate:
+  - foot hem at 0.85–1.9
+  - one sheet course from 1.85 to 6
+  - top hem at 5.95–6.98
+- The stack-wall collision slices end at y 7.
+- The gametest rim probe moved from y 0.9 to y 0.3.
+- `generate_fin_fan_assets.py` `lowered()` was updated to match. It was not rerun.
+- Known issue: the fan blades sit at y 7–8 in the fan block, so they now stand just above the collar rim.
+- Checks:
+  - Core gametests: 671 pass.
+  - finFanClientCheck screenshots 0 and 1 were inspected.
