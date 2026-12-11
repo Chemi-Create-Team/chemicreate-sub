@@ -45,3 +45,15 @@
 - **ジェネレータ**
   - wet_tower_shell.py と generate_fin_fan_assets.py にも同じ変更を入れた。
   - ジェネレータはテクスチャも描き直すので、実行したら create_style_cooler.py をもう一度かける。
+
+## 0.48.4 — 3段本体＋ファン筒
+
+- The cooling fan shroud no longer draws a 4th tier. The skirt band (y 0–9), the deck and rim (y 9–11) and the side bracket are gone.
+- Each shroud cell is now a flat 1 px top plate (`fan_deck_*` on top). It acts as the top of tier 3. The round exhaust stack stands directly on it at y 0.85–15.98, which is the old cowl moved down 9 px.
+- The fan rotor (y 7–8 blades) now sits inside the stack, so the tower reads as a 3×3×3 body with a fan stack on top.
+- `CoolingFanShroudBlock` shapes match: the plate plus the sliced stack wall (y 1–16), with the radial struts on side cells.
+- `tools/generate_fin_fan_assets.py` `shroud()` was updated to emit the same models. It was not rerun, because rerunning it would overwrite the restyled textures.
+- `RadiatorTemperatureGameTests.adjoiningRoofShroudsKeepSeparateExhaustRims` now checks the top-plate edges instead of the removed skirt.
+- Checks:
+  - Core gametests: 671 pass.
+  - finFanClientCheck screenshots 0–2 were inspected.

@@ -469,28 +469,23 @@ def shroud():
         return (81, 89, 93) if x%8 else (72, 80, 84)
     save_texture(draw('exhaust_cowl', (16,16), cowl_plate, 1.5), P / 'exhaust_cowl.png')
 
-    rim_top = ('wall', [0, 0, 16, 2])
-    def skirt(f, t, faces, edge):
-        element = box(f, t, faces)
-        for face in element['faces'].values():
-            face['cullface'] = edge
+    # Layer four is only the flat top plate of the third tier; the round stack stands on it around the fan.
+    def plate(walls):
+        faces = {'up': ('deck', [0,0,16,16]), 'down': ('deck_lining', [0,16,16,0])}
+        faces.update({s: ('wall' if s in walls else 'lining', [0,0,16,1]) for s in ('north','south','east','west')})
+        element = box((0,0,0), (16,1,16), faces)
+        for s in walls + ('down',):
+            element['faces'][s]['cullface'] = s
         return element
-
-    north = skirt((0,0,0), (16,9,3), {'north':('wall',[0,4,16,13]), 'south':'lining', 'down':'lining'}, 'north')
-    west = skirt((0,0,0), (3,9,16), {'west':('wall',[0,4,16,13]), 'east':'lining'}, 'west')
-    west_foot = skirt((0,0,3), (3,0,16), {'down':'lining'}, 'west')
-    side = [north,
-            box((0,9,0), (16,11,4), {'up':'deck', 'north':rim_top, 'south':'lining', 'down':'lining'}, ('north','up')),
-            box((0,9,4), (16,10,16), {'up':'deck', 'down':('deck_lining',[0,16,16,4])})] + exhaust_rim(False)
-    # Each beam runs from the hub to a lug on the inner face of the skirt.
+    def lowered(elements):
+        for e in elements:
+            e['from'][1] -= 9; e['to'][1] -= 9
+        return elements
+    side = [plate(('north',))] + lowered(exhaust_rim(False))
+    # Each beam runs from the hub to the stack wall.
     side += [box((7.46,.1,4.5),(8.54,1.57,16),{s:'wall' for s in SIDES}),
-             box((7.1,1.57,4.5),(8.9,2,16),{s:'lining' for s in SIDES}),
-             box((6.55,0,3),(9.45,2.5,4.5),{s:'hem' for s in SIDES})]
-    corner = [north, west, west_foot,
-              box((0,9,0), (16,11,4), {'up':'deck', 'north':rim_top, 'west':('wall',[0,0,4,2]), 'south':'lining', 'down':'lining'},
-                  ('north','west','up')),
-              box((0,9,4), (4,11,16), {'up':'deck', 'west':('wall',[4,0,16,2]), 'east':'lining', 'down':'lining'}, ('west','up')),
-              box((4,9,4), (16,10,16), {'up':'deck', 'down':('deck_lining',[4,16,16,4])})] + exhaust_rim(True)
+             box((7.1,1.57,4.5),(8.9,2,16),{s:'lining' for s in SIDES})]
+    corner = [plate(('north','west'))] + lowered(exhaust_rim(True))
     for part, elements in (('side', side), ('corner', corner)):
         with Image.open(T / 'stainless.png') as steel, Image.open(T / f'fan_deck_{part}.png') as deck:
             lining = steel.convert('RGBA')

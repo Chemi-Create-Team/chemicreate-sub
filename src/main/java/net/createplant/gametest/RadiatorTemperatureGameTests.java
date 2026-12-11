@@ -233,14 +233,14 @@ public class RadiatorTemperatureGameTests {
         h.setBlock(centre,corner);
         h.setBlock(centre.north(),CoolingFanShroudBlock.around(shroud,1,-1));
         var boxes = corner.getCollisionShape(h.getLevel(),absolute).toAabbs();
-        h.assertTrue(boxes.stream().anyMatch(box -> box.contains(.5,.5,.08))
-            && boxes.stream().anyMatch(box -> box.contains(.08,.5,.5))
+        h.assertTrue(boxes.stream().anyMatch(box -> box.contains(.5,.03,.08))
+            && boxes.stream().anyMatch(box -> box.contains(.08,.03,.5))
             && Block.shouldRenderFace(corner,h.getLevel(),absolute,Direction.WEST,absolute.west()),
-            "Both faces of an adjoining corner keep their own skirt");
+            "Both edges of an adjoining corner keep their own top plate");
         h.setBlock(centre.north(),CoolingFanShroudBlock.around(shroud,0,1));
-        h.assertTrue(corner.getCollisionShape(h.getLevel(),absolute).toAabbs().stream().anyMatch(box -> box.contains(.5,.5,.08))
+        h.assertTrue(corner.getCollisionShape(h.getLevel(),absolute).toAabbs().stream().anyMatch(box -> box.contains(.5,.03,.08))
             && Block.shouldRenderFace(corner,h.getLevel(),absolute,Direction.NORTH,absolute.north()),
-            "A neighbouring skirt facing away must not open the seam");
+            "A neighbouring plate facing away must not open the seam");
         h.succeed();
     }
     @GameTest(template="test_fractionation")
