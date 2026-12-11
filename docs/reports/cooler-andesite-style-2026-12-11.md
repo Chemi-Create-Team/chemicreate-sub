@@ -136,3 +136,25 @@ The block layout is unchanged: 3 radiator layers plus the fan/shroud layer. Only
 - fan_hub, wet_frame, process_copper and water_band were unchanged in the sheet, so they were kept byte-identical.
 - Generators (`create_style_cooler.py`, `generate_fin_fan_assets.py`, `wet_tower_shell.py`) would overwrite these textures and must not be rerun.
 - Check: finFanClientCheck screenshots 0 and 1.
+
+## 0.49.3 — 参考画像（明るい亜鉛メッキ調）に寄せる
+
+- Target: the owner's reference render, a bright galvanised steel look with one riveted panel per block in the top band.
+- Brightened with `v' = 1.7v − 12`, alpha kept:
+  - `fin_fan/`: wet_end_sheet(_connected), wet_zinc, wet_case_steel
+  - `chemical/`: fan_deck_side, fan_deck_corner
+- `exhaust_cowl`: `1.3v + 7`.
+- `fan_shroud_wall` was redrawn as one framed panel per block:
+  - a highlight on the left and top edges
+  - a seam shadow on the right and bottom
+  - two rivets
+- `wet_louver`: every row is now identical, with a diagonal sheen, so all slats read the same.
+- Known issue: groups of louvre slat up-faces still render darker.
+  - Recolouring the slat faces showed these are lit faces, not other geometry.
+  - None of these changed the result, and all were reverted:
+    - model-level `ambientocclusion: false`
+    - per-element `neoforge_data.ambient_occlusion`
+    - `getShadeBrightness = 1`
+    - `getLightBlock = 0` with `propagatesSkylightDown`
+  - Cause not yet found.
+- Check: finFanClientCheck screenshots 0 and 1.
