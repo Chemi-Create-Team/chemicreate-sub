@@ -31,12 +31,29 @@ public class CoolingFanShroudBlock extends Block implements com.simibubi.create.
     static {
         for (Direction facing : Direction.Plane.HORIZONTAL) {
             for (int corner = 0; corner <= 1; corner++) {
-                // Lower half is the top of the louvred shell, then the andesite alloy band and the top plate.
-                VoxelShape shape = Shapes.or(box(0,0,0,16,8,16), box(0,15,0,16,16,16), rotated(new double[]{0,8,0,16,15,1}, facing));
-                if (corner == 1) shape = Shapes.or(shape, rotated(new double[]{0,8,0,1,15,16}, facing));
+                VoxelShape shape = Shapes.or(roofShape(corner == 1, facing), rotated(new double[]{0,0,0,16,9,3}, facing));
+                if (corner == 1) shape = Shapes.or(shape, rotated(new double[]{0,0,0,3,9,16}, facing));
+                else shape = Shapes.or(shape, rotated(new double[]{7.46,.1,4.5,8.54,1.57,16}, facing),
+                    rotated(new double[]{7.1,1.57,4.5,8.9,2,16}, facing), rotated(new double[]{6.55,0,3,9.45,2.5,4.5}, facing));
                 SHAPES[corner][facing.get2DDataValue()] = shape;
             }
         }
+    }
+    private static VoxelShape roofShape(boolean corner, Direction facing) {
+        VoxelShape shape = rotated(new double[]{0,9,0,16,11,4}, facing);
+        if (corner) shape = Shapes.or(shape, rotated(new double[]{0,9,4,4,11,16}, facing));
+        // Slice the circular deck cut-out and raised lip at two model pixels per slice.
+        for (int x = 0; x < 16; x += 2) {
+            int dx = x + 1 - (corner ? 24 : 8);
+            int inner = northEdge(17.5, dx);
+            int outer = northEdge(20, dx);
+            if (inner > 0) shape = Shapes.or(shape, rotated(new double[]{x,9,0,x+2,10,inner}, facing));
+            if (outer < inner) shape = Shapes.or(shape, rotated(new double[]{x,10,outer,x+2,16,inner}, facing));
+        }
+        return shape;
+    }
+    private static int northEdge(double radius, int dx) {
+        return (int) Math.min(16, Math.round(24 - Math.sqrt(Math.max(0, radius*radius-dx*dx))));
     }
     public CoolingFanShroudBlock(Properties properties) {
         super(properties);

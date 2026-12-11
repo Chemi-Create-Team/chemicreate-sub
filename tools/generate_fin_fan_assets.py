@@ -429,9 +429,8 @@ def exhaust_rim(corner):
     for deg in ((22.5, 45, 67.5) if corner else (0,)):
         for inside, outside, bottom, top, material in (
             (17.65, 19.8, 9.85, 10.9, 'hem'),
-            # The stack rises 8px above the shroud so it reads as an exhaust stack from the side.
-            (17.85, 19.05, 10.85, 23, 'sheet'),
-            (17.65, 19.55, 22.95, 23.98, 'hem'),
+            (17.85, 19.05, 10.85, 15, 'sheet'),
+            (17.65, 19.55, 14.95, 15.98, 'hem'),
         ):
             angle = math.radians(deg)
             r = (inside + outside) / 2
@@ -469,47 +468,35 @@ def shroud():
         return (81, 89, 93) if x%8 else (72, 80, 84)
     save_texture(draw('exhaust_cowl', (16,16), cowl_plate, 1.5), P / 'exhaust_cowl.png')
 
-    # Layer four is only the flat top plate of the third tier; the round stack stands on it around the fan.
-    def plate(walls):
-        faces = {'up': ('deck', [0,0,16,16]), 'down': ('deck_lining', [0,16,16,0])}
-        faces.update({s: ('wall' if s in walls else 'lining', [0,0,16,1]) for s in ('north','south','east','west')})
-        element = box((0,0,0), (16,1,16), faces)
-        for s in walls + ('down',):
-            element['faces'][s]['cullface'] = s
+    rim_top = ('wall', [0, 0, 16, 2])
+    def skirt(f, t, faces, edge):
+        element = box(f, t, faces)
+        for face in element['faces'].values():
+            face['cullface'] = edge
         return element
-    def lowered(elements):
-        # The stack is a short 6 px collar standing on the plate: foot hem, sheet to y 6, top hem at 5.95.
-        out = []
-        for e in elements:
-            if any(f['texture'] == '#sheet' for f in e['faces'].values()):
-                e['from'][1] -= 9; e['to'][1] = 6.0
-                for f in e['faces'].values():
-                    if f['texture'] == '#sheet': f['uv'][3] = round(6 - e['from'][1], 4)
-            elif e['from'][1] < 20:
-                e['from'][1] -= 9; e['to'][1] -= 9
-            else:
-                d = e['from'][1] - 5.95; e['from'][1] -= d; e['to'][1] -= d
-            out.append(e)
-        return out
-    side = [plate(('north',))] + lowered(exhaust_rim(False))
-    # Each beam runs from the hub to the stack wall.
+
+    north = skirt((0,0,0), (16,9,3), {'north':('wall',[0,4,16,13]), 'south':'lining', 'down':'lining'}, 'north')
+    west = skirt((0,0,0), (3,9,16), {'west':('wall',[0,4,16,13]), 'east':'lining'}, 'west')
+    west_foot = skirt((0,0,3), (3,0,16), {'down':'lining'}, 'west')
+    side = [north,
+            box((0,9,0), (16,11,4), {'up':'deck', 'north':rim_top, 'south':'lining', 'down':'lining'}, ('north','up')),
+            box((0,9,4), (16,10,16), {'up':'deck', 'down':('deck_lining',[0,16,16,4])})] + exhaust_rim(False)
+    # Each beam runs from the hub to a lug on the inner face of the skirt.
     side += [box((7.46,.1,4.5),(8.54,1.57,16),{s:'wall' for s in SIDES}),
-             box((7.1,1.57,4.5),(8.9,2,16),{s:'lining' for s in SIDES})]
-    corner = [plate(('north','west'))] + lowered(exhaust_rim(True))
+             box((7.1,1.57,4.5),(8.9,2,16),{s:'lining' for s in SIDES}),
+             box((6.55,0,3),(9.45,2.5,4.5),{s:'hem' for s in SIDES})]
+    corner = [north, west, west_foot,
+              box((0,9,0), (16,11,4), {'up':'deck', 'north':rim_top, 'west':('wall',[0,0,4,2]), 'south':'lining', 'down':'lining'},
+                  ('north','west','up')),
+              box((0,9,4), (4,11,16), {'up':'deck', 'west':('wall',[4,0,16,2]), 'east':'lining', 'down':'lining'}, ('west','up')),
+              box((4,9,4), (16,10,16), {'up':'deck', 'down':('deck_lining',[4,16,16,4])})] + exhaust_rim(True)
     for part, elements in (('side', side), ('corner', corner)):
         with Image.open(T / 'stainless.png') as steel, Image.open(T / f'fan_deck_{part}.png') as deck:
             lining = steel.convert('RGBA')
-            # Open the plate inside the stack so the fan draws through to the drift eliminators below.
-            hx = 8 if part == 'side' else 24
-            plate_top = deck.convert('RGBA')
-            for u in range(16):
-                for v in range(16):
-                    if (u+.5-hx)**2 + (v+.5-24)**2 < 17.8**2: plate_top.putpixel((u, v), (0, 0, 0, 0))
-            plate_top.save(P / f'fan_top_plate_{part}.png')
-            lining.putalpha(plate_top.getchannel('A'))
+            lining.putalpha(deck.getchannel('A'))
             lining.save(P / f'fan_deck_lining_{part}.png')
         textures = {'wall': C+'fan_shroud_wall', 'lining': C+'stainless', 'sheet': F+'exhaust_cowl',
-                    'hem': NS+'block/stainless_steel_block', 'deck': F+f'fan_top_plate_{part}',
+                    'hem': NS+'block/stainless_steel_block', 'deck': C+f'fan_deck_{part}',
                     'deck_lining': F+f'fan_deck_lining_{part}', 'particle': C+'fan_shroud_wall'}
         write(A / f'models/block/cooling_fan_shroud/{part}.json', model(textures, elements, render_type='minecraft:cutout'))
 

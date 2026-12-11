@@ -6,79 +6,123 @@
     "lining": "create_refinery_n_reactors:block/chemical/stainless",
     "sheet": "create_refinery_n_reactors:block/fin_fan/exhaust_cowl",
     "hem": "create_refinery_n_reactors:block/stainless_steel_block",
-    "deck": "create_refinery_n_reactors:block/fin_fan/fan_top_plate_side",
+    "deck": "create_refinery_n_reactors:block/chemical/fan_deck_side",
     "deck_lining": "create_refinery_n_reactors:block/fin_fan/fan_deck_lining_side",
-    "particle": "create_refinery_n_reactors:block/chemical/fan_shroud_wall",
-    "band": "create:block/andesite_block"
+    "particle": "create_refinery_n_reactors:block/chemical/fan_shroud_wall"
   },
   "elements": [
     {
       "from": [
         0,
-        8,
+        0,
         0
       ],
       "to": [
         16,
-        15,
-        1
+        9,
+        3
       ],
       "faces": {
         "north": {
           "uv": [
             0,
-            1,
+            4,
             16,
-            8
+            13
           ],
-          "texture": "#band",
+          "texture": "#wall",
           "cullface": "north"
         },
         "south": {
           "uv": [
             0,
-            1,
+            7,
             16,
-            8
+            16
           ],
-          "texture": "#band"
+          "texture": "#lining",
+          "cullface": "north"
         },
-        "east": {
+        "down": {
           "uv": [
             0,
-            1,
+            13,
             16,
-            8
+            16
           ],
-          "texture": "#band"
-        },
-        "west": {
-          "uv": [
-            0,
-            1,
-            16,
-            8
-          ],
-          "texture": "#band"
+          "texture": "#lining",
+          "cullface": "north"
         }
       }
     },
     {
       "from": [
         0,
-        15,
+        9,
         0
       ],
       "to": [
         16,
-        16,
-        16
+        11,
+        4
       ],
       "faces": {
         "up": {
           "uv": [
             0,
             0,
+            16,
+            4
+          ],
+          "texture": "#deck",
+          "cullface": "up"
+        },
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            2
+          ],
+          "texture": "#wall",
+          "cullface": "north"
+        },
+        "south": {
+          "uv": [
+            0,
+            5,
+            16,
+            7
+          ],
+          "texture": "#lining"
+        },
+        "down": {
+          "uv": [
+            0,
+            12,
+            16,
+            16
+          ],
+          "texture": "#lining"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        9,
+        4
+      ],
+      "to": [
+        16,
+        10,
+        16
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            4,
             16,
             16
           ],
@@ -89,58 +133,21 @@
             0,
             16,
             16,
-            0
+            4
           ],
           "texture": "#deck_lining"
-        },
-        "north": {
-          "uv": [
-            0,
-            0,
-            16,
-            1
-          ],
-          "texture": "#wall",
-          "cullface": "north"
-        },
-        "south": {
-          "uv": [
-            0,
-            0,
-            16,
-            1
-          ],
-          "texture": "#lining"
-        },
-        "east": {
-          "uv": [
-            0,
-            0,
-            16,
-            1
-          ],
-          "texture": "#lining"
-        },
-        "west": {
-          "uv": [
-            0,
-            0,
-            16,
-            1
-          ],
-          "texture": "#lining"
         }
       }
     },
     {
       "from": [
         4.0615,
-        15.85,
+        9.85,
         4.2
       ],
       "to": [
         11.9385,
-        16.9,
+        10.9,
         6.35
       ],
       "faces": {
@@ -185,12 +192,12 @@
     {
       "from": [
         4.2107,
-        16.85,
+        10.85,
         4.95
       ],
       "to": [
         11.7893,
-        21.0,
+        15,
         6.15
       ],
       "faces": {
@@ -235,12 +242,12 @@
     {
       "from": [
         4.1113,
-        20.95,
+        14.95,
         4.45
       ],
       "to": [
         11.8887,
-        21.98,
+        15.98,
         6.35
       ],
       "faces": {
@@ -285,12 +292,12 @@
     {
       "from": [
         7.46,
-        15.1,
+        0.1,
         4.5
       ],
       "to": [
         8.54,
-        16.57,
+        1.57,
         16
       ],
       "faces": {
@@ -353,12 +360,12 @@
     {
       "from": [
         7.1,
-        16.57,
+        1.57,
         4.5
       ],
       "to": [
         8.9,
-        17,
+        2,
         16
       ],
       "faces": {
@@ -415,6 +422,74 @@
             11.5
           ],
           "texture": "#lining"
+        }
+      }
+    },
+    {
+      "from": [
+        6.55,
+        0,
+        3
+      ],
+      "to": [
+        9.45,
+        2.5,
+        4.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            6.550000000000001,
+            13.5,
+            9.45,
+            16
+          ],
+          "texture": "#hem"
+        },
+        "south": {
+          "uv": [
+            6.55,
+            13.5,
+            9.45,
+            16
+          ],
+          "texture": "#hem"
+        },
+        "east": {
+          "uv": [
+            11.5,
+            13.5,
+            13,
+            16
+          ],
+          "texture": "#hem"
+        },
+        "west": {
+          "uv": [
+            3,
+            13.5,
+            4.5,
+            16
+          ],
+          "texture": "#hem"
+        },
+        "up": {
+          "uv": [
+            6.55,
+            3,
+            9.45,
+            4.5
+          ],
+          "texture": "#hem"
+        },
+        "down": {
+          "uv": [
+            6.55,
+            11.5,
+            9.45,
+            13
+          ],
+          "texture": "#hem"
         }
       }
     }

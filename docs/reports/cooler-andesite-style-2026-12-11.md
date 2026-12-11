@@ -104,3 +104,17 @@ The block layout is unchanged: 3 radiator layers plus the fan/shroud layer. Only
 - Checks:
   - Core gametests: 671 pass.
   - finFanClientCheck screenshots 0–7 were inspected.
+
+## 0.49.1 — 冷却塔の見た目を 0.48.1 に戻す
+
+- Owner request: every cooling tower visual change from 0.48.2 to 0.49.0 is reverted to the 0.48.1 state (313ff386). This covers:
+  - models, blockstates and textures
+  - `CoolingFanShroudBlock` shapes
+  - `RadiatorRenderer`
+  - `RadiatorTemperatureGameTests`
+  - the generator sources
+- The files added in that period were deleted (stone_base, corner_post, the fan_top_plate textures).
+- `tools/create_style_cooler.py` and this report are kept for reference.
+- Checks:
+  - Core gametests: 671 pass.
+  - finFanClientCheck side view matches the 0.48.1 look.

@@ -220,10 +220,9 @@ public class RadiatorTemperatureGameTests {
         }
         var northSide = CoolingFanShroudBlock.around(shroud,0,1);
         var roof = northSide.getCollisionShape(h.getLevel(),absolute).toAabbs();
-        h.assertTrue(roof.stream().anyMatch(box -> box.contains(.5,.3,.5))
-            && roof.stream().anyMatch(box -> box.contains(.5,.97,.1))
-            && roof.stream().noneMatch(box -> box.contains(.5,.75,.8)),
-            "The shell top, band and top plate are solid while the space under the plate stays open");
+        h.assertTrue(roof.stream().anyMatch(box -> box.contains(.5,.9,.33))
+            && roof.stream().noneMatch(box -> box.contains(.5,.9,.1) || box.contains(.5,.9,.8)),
+            "The raised exhaust rim belongs around the opening and keeps its throat and outer deck clear");
         var hub = CEProcessBlocks.COOLING_FAN.get().defaultBlockState().getCollisionShape(h.getLevel(),absolute).toAabbs();
         h.assertTrue(hub.stream().anyMatch(box -> box.contains(.125,.0625,.5))
             && roof.stream().anyMatch(box -> box.contains(.5,.0625,.8))
@@ -234,14 +233,14 @@ public class RadiatorTemperatureGameTests {
         h.setBlock(centre,corner);
         h.setBlock(centre.north(),CoolingFanShroudBlock.around(shroud,1,-1));
         var boxes = corner.getCollisionShape(h.getLevel(),absolute).toAabbs();
-        h.assertTrue(boxes.stream().anyMatch(box -> box.contains(.5,.03,.08))
-            && boxes.stream().anyMatch(box -> box.contains(.08,.03,.5))
+        h.assertTrue(boxes.stream().anyMatch(box -> box.contains(.5,.5,.08))
+            && boxes.stream().anyMatch(box -> box.contains(.08,.5,.5))
             && Block.shouldRenderFace(corner,h.getLevel(),absolute,Direction.WEST,absolute.west()),
-            "Both edges of an adjoining corner keep their own top plate");
+            "Both faces of an adjoining corner keep their own skirt");
         h.setBlock(centre.north(),CoolingFanShroudBlock.around(shroud,0,1));
-        h.assertTrue(corner.getCollisionShape(h.getLevel(),absolute).toAabbs().stream().anyMatch(box -> box.contains(.5,.03,.08))
+        h.assertTrue(corner.getCollisionShape(h.getLevel(),absolute).toAabbs().stream().anyMatch(box -> box.contains(.5,.5,.08))
             && Block.shouldRenderFace(corner,h.getLevel(),absolute,Direction.NORTH,absolute.north()),
-            "A neighbouring plate facing away must not open the seam");
+            "A neighbouring skirt facing away must not open the seam");
         h.succeed();
     }
     @GameTest(template="test_fractionation")
