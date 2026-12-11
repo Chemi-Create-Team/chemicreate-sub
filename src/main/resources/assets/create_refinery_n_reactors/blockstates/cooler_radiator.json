@@ -713,6 +713,14 @@
         "model": "create_refinery_n_reactors:block/cooler_radiator/corner_post",
         "y": 270
       }
+    },
+    {
+      "when": {
+        "section": "bottom"
+      },
+      "apply": {
+        "model": "create_refinery_n_reactors:block/cooler_radiator/stone_base"
+      }
     }
   ]
 }

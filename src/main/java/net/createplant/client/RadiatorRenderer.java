@@ -54,7 +54,8 @@ public final class RadiatorRenderer extends SafeBlockEntityRenderer<RadiatorBloc
         KineticBlockEntityRenderer.renderRotatingBuffer(be, CachedBuffers.partial(AllPartialModels.SHAFT, state), pose, metal, light);
         if (section != CoolerRadiatorBlock.Section.BOTTOM) return;
         pose.pushPose();
-        pose.translate(.5, 0, .5);
+        // The shell is drawn half a block up, above the smooth stone base.
+        pose.translate(.5, 8 * PIXEL, .5);
         pose.mulPose(Axis.YP.rotationDegrees(-direction.toYRot()));
         pose.translate(-.5, 0, -.5);
         var master = be.owner();

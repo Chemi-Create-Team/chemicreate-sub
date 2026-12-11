@@ -80,3 +80,27 @@
 - Checks:
   - Core gametests: 671 pass.
   - finFanClientCheck screenshots 0 and 1 were inspected.
+
+## 0.49.0 — 本体4マス（石台座＋3マス＋安山岩合金帯）
+
+The block layout is unchanged: 3 radiator layers plus the fan/shroud layer. Only the visuals moved, so the tower reads as 4 blocks: 0.5 smooth stone, 3 louvred/wood shell, 0.5 andesite alloy, then the plate and stack.
+
+- Shell models moved up 8 px (`y += 8`), with `up` and `down` cullfaces removed:
+  - corner_post, end_sheet, end_sill, formed_drive, intake_base, intake_cap, intake_full, intake_sill
+  - open_riser, open_shower, open_sump, process_bundle, spray_header, sump_floor, sump_riser
+- These models are shared by the closed and open towers, so both towers change.
+- `central_port` and `water_port` stay where they were, so pipes still meet them at the block centre. In `process_bundle`, the port stubs (elements 1021 and 1033) stay level with the ports, and their risers (1020 and 1032) were stretched to reach the raised header.
+- New model `cooler_radiator/stone_base` (smooth stone slab, y 0–8) is added on every `section=bottom` cell of both blockstates.
+- Shroud side and corner models:
+  - New outer walls at y 8–15 textured `create:block/andesite_block`.
+  - The plate and the 6 px stack moved up 15 px.
+- Fan models moved so the fan sits inside the stack:
+  - cooling_fan `block` (cage) +15.
+  - `rotor` and `blade` +11, putting the blades at y 18–19.
+- `RadiatorRenderer` moves the sump water and spray drops up 8 px.
+- `CoolingFanShroudBlock` collision: lower half solid, band walls, top plate.
+- The gametest rim probe was updated to match.
+- Generators were not updated. They still emit the unshifted shell: `wet_tower_shell.py` and `generate_fin_fan_assets.py`.
+- Checks:
+  - Core gametests: 671 pass.
+  - finFanClientCheck screenshots 0–7 were inspected.

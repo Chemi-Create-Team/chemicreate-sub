@@ -8,18 +8,70 @@
     "hem": "create_refinery_n_reactors:block/stainless_steel_block",
     "deck": "create_refinery_n_reactors:block/fin_fan/fan_top_plate_side",
     "deck_lining": "create_refinery_n_reactors:block/fin_fan/fan_deck_lining_side",
-    "particle": "create_refinery_n_reactors:block/chemical/fan_shroud_wall"
+    "particle": "create_refinery_n_reactors:block/chemical/fan_shroud_wall",
+    "band": "create:block/andesite_block"
   },
   "elements": [
     {
       "from": [
         0,
-        0,
+        8,
         0
       ],
       "to": [
         16,
-        1,
+        15,
+        1
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            1,
+            16,
+            8
+          ],
+          "texture": "#band",
+          "cullface": "north"
+        },
+        "south": {
+          "uv": [
+            0,
+            1,
+            16,
+            8
+          ],
+          "texture": "#band"
+        },
+        "east": {
+          "uv": [
+            0,
+            1,
+            16,
+            8
+          ],
+          "texture": "#band"
+        },
+        "west": {
+          "uv": [
+            0,
+            1,
+            16,
+            8
+          ],
+          "texture": "#band"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        15,
+        0
+      ],
+      "to": [
+        16,
+        16,
         16
       ],
       "faces": {
@@ -39,8 +91,7 @@
             16,
             0
           ],
-          "texture": "#deck_lining",
-          "cullface": "down"
+          "texture": "#deck_lining"
         },
         "north": {
           "uv": [
@@ -84,12 +135,12 @@
     {
       "from": [
         4.0615,
-        0.85,
+        15.85,
         4.2
       ],
       "to": [
         11.9385,
-        1.9,
+        16.9,
         6.35
       ],
       "faces": {
@@ -134,12 +185,12 @@
     {
       "from": [
         4.2107,
-        1.85,
+        16.85,
         4.95
       ],
       "to": [
         11.7893,
-        6.0,
+        21.0,
         6.15
       ],
       "faces": {
@@ -184,12 +235,12 @@
     {
       "from": [
         4.1113,
-        5.95,
+        20.95,
         4.45
       ],
       "to": [
         11.8887,
-        6.98,
+        21.98,
         6.35
       ],
       "faces": {
@@ -234,12 +285,12 @@
     {
       "from": [
         7.46,
-        0.1,
+        15.1,
         4.5
       ],
       "to": [
         8.54,
-        1.57,
+        16.57,
         16
       ],
       "faces": {
@@ -302,12 +353,12 @@
     {
       "from": [
         7.1,
-        1.57,
+        16.57,
         4.5
       ],
       "to": [
         8.9,
-        2,
+        17,
         16
       ],
       "faces": {

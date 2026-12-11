@@ -31,27 +31,12 @@ public class CoolingFanShroudBlock extends Block implements com.simibubi.create.
     static {
         for (Direction facing : Direction.Plane.HORIZONTAL) {
             for (int corner = 0; corner <= 1; corner++) {
-                VoxelShape shape = stackShape(corner == 1, facing);
-                if (corner == 0) shape = Shapes.or(shape, rotated(new double[]{7.46,.1,4.5,8.54,1.57,16}, facing),
-                    rotated(new double[]{7.1,1.57,4.5,8.9,2,16}, facing));
+                // Lower half is the top of the louvred shell, then the andesite alloy band and the top plate.
+                VoxelShape shape = Shapes.or(box(0,0,0,16,8,16), box(0,15,0,16,16,16), rotated(new double[]{0,8,0,16,15,1}, facing));
+                if (corner == 1) shape = Shapes.or(shape, rotated(new double[]{0,8,0,1,15,16}, facing));
                 SHAPES[corner][facing.get2DDataValue()] = shape;
             }
         }
-    }
-    /** Flat top plate of the third tier with the round fan stack standing on it. */
-    private static VoxelShape stackShape(boolean corner, Direction facing) {
-        VoxelShape shape = box(0,0,0,16,1,16);
-        // Slice the circular stack wall at two model pixels per slice.
-        for (int x = 0; x < 16; x += 2) {
-            int dx = x + 1 - (corner ? 24 : 8);
-            int inner = northEdge(17.5, dx);
-            int outer = northEdge(20, dx);
-            if (outer < inner) shape = Shapes.or(shape, rotated(new double[]{x,1,outer,x+2,7,inner}, facing));
-        }
-        return shape;
-    }
-    private static int northEdge(double radius, int dx) {
-        return (int) Math.min(16, Math.round(24 - Math.sqrt(Math.max(0, radius*radius-dx*dx))));
     }
     public CoolingFanShroudBlock(Properties properties) {
         super(properties);
