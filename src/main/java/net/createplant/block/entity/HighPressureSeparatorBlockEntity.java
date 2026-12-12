@@ -1,7 +1,6 @@
 package net.createplant.block.entity;
 
 import java.util.List;
-import net.createplant.block.HighPressureSeparatorBlock;
 import net.createplant.registry.CETransport;
 import net.createplant.thermal.FluidState;
 import net.createplant.thermal.FluidThermal;
@@ -28,30 +27,6 @@ public class HighPressureSeparatorBlockEntity extends GasTankContainerBlockEntit
     private final ThermalFluidTank liquid = buffer(), gas = buffer();
 
     public HighPressureSeparatorBlockEntity(BlockPos pos, BlockState state) { super(CETransport.HIGH_PRESSURE_SEPARATOR_ENTITY.get(), pos, state); }
-
-    @Override public int getMaxWidth() { return 3; }
-    @Override public int getMaxLength(Direction.Axis axis, int width) { return axis == getMainConnectionAxis() ? HighPressureSeparatorBlock.length(width) : getMaxWidth(); }
-
-    @Override public boolean complete() {
-        BlockState state = level == null ? getBlockState() : level.getBlockState(worldPosition);
-        return state.hasProperty(HighPressureSeparatorBlock.SIZE) && state.getValue(HighPressureSeparatorBlock.SIZE) > 0;
-    }
-
-    @Override protected BlockState shaped(BlockState state) {
-        int size = height == HighPressureSeparatorBlock.length(width) ? width : 0, cell = 0;
-        if (size > 0) {
-            BlockPos controller = getController();
-            int across = getMainConnectionAxis() == Direction.Axis.Z ? worldPosition.getX() - controller.getX() : controller.getZ() + width - 1 - worldPosition.getZ();
-            cell = across + width * (worldPosition.getY() - controller.getY());
-        }
-        return state.setValue(HighPressureSeparatorBlock.SIZE, size).setValue(HighPressureSeparatorBlock.CELL, cell);
-    }
-
-    @Override protected void incompleteLine(List<Component> tooltip) {
-        var controller = getControllerBE();
-        int width = controller == null ? 1 : controller.getWidth();
-        tooltip.add(Component.translatable("goggles.create_refinery_n_reactors.gas_tank_container.incomplete", width, width, HighPressureSeparatorBlock.length(width)));
-    }
 
     private ThermalFluidTank buffer() {
         return new ThermalFluidTank(PER_BLOCK, fluid -> changed()) { @Override protected int storageRatio() { return ThermalFluidTank.storageRatio(200e5); } };
@@ -99,7 +74,7 @@ public class HighPressureSeparatorBlockEntity extends GasTankContainerBlockEntit
         var root = root();
         if (root == null) return null;
         int layer = worldPosition.getY() - root.worldPosition.getY();
-        if (side == Direction.UP) return layer == root.getWidth() - 1 ? new Port(root, Mode.GAS) : null;
+        if (side == Direction.UP) return layer == (root.getMainConnectionAxis() == Direction.Axis.Y ? root.getHeight() : root.getWidth()) - 1 ? new Port(root, Mode.GAS) : null;
         if (side == Direction.DOWN) return layer == 0 ? new Port(root, Mode.LIQUID) : null;
         return new Port(root, Mode.INLET);
     }

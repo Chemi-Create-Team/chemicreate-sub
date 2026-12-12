@@ -2508,7 +2508,7 @@
   "goggles.create_refinery_n_reactors.high_pressure_separator.incomplete": "Not a finished separator: %s × %s across needs exactly %s blocks in a row",
   "create_refinery_n_reactors.ponder.shared.guide.high_pressure_separator.title": "High-pressure Separator",
   "create_refinery_n_reactors.ponder.shared.guide.high_pressure_separator.step_0": "The RBMK gives out wet steam: water and steam in one stream. Only a high-pressure separator takes it. The ordinary gas-liquid separator is rated for pressurised streams, not for this one.",
-  "create_refinery_n_reactors.ponder.shared.guide.high_pressure_separator.step_1": "It is built like a gas tank container: 1 × 1 two long, 2 × 2 five long, 3 × 3 seven long. Anything else stays a set of single blocks that take nothing.",
+  "create_refinery_n_reactors.ponder.shared.guide.high_pressure_separator.step_1": "It is built like a gas tank container: any square section from 1 × 1 to 5 × 5, at any length, lying or upright. On an upright one, a block placed on top fills the whole layer.",
   "create_refinery_n_reactors.ponder.shared.guide.high_pressure_separator.step_2": "Pipe the reactor outlet into a side face. The steam leaves from the top row, the water from the bottom row. Goggles show how much of each it holds.",
   "create_refinery_n_reactors.ponder.plant_high_pressure_separator.header": "High-pressure Separator",
   "grade.create_refinery_n_reactors.high_pressure_separator": "Liquid %s mB | gas %s mB",

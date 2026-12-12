@@ -2508,7 +2508,7 @@
   "goggles.create_refinery_n_reactors.high_pressure_separator.incomplete": "未完成：%s×%s截面需正好排成%s格",
   "create_refinery_n_reactors.ponder.shared.guide.high_pressure_separator.title": "高压气液分离器",
   "create_refinery_n_reactors.ponder.shared.guide.high_pressure_separator.step_0": "RBMK排出水汽混合的湿蒸汽，只有高压气液分离器能接收。普通气液分离器只适用于加压流体，承受不了这个压力。",
-  "create_refinery_n_reactors.ponder.shared.guide.high_pressure_separator.step_1": "结构与气体罐式集装箱相同：1×1长2格、2×2长5格、3×3长7格。其他排列保持为单个方块，不接收任何流体。",
+  "create_refinery_n_reactors.ponder.shared.guide.high_pressure_separator.step_1": "结构与气体罐式集装箱相同：1×1到5×5的正方形截面均可，长度不限，可横放也可竖放。在竖放的顶上放一个方块，会自动铺满同样截面的一层。",
   "create_refinery_n_reactors.ponder.shared.guide.high_pressure_separator.step_2": "把反应堆出口接到侧面。蒸汽从最上排顶面排出，水从最下排底面排出，护目镜可查看各自的存量。",
   "create_refinery_n_reactors.ponder.plant_high_pressure_separator.header": "高压气液分离器",
   "grade.create_refinery_n_reactors.high_pressure_separator": "液体 %s mB | 气体 %s mB",

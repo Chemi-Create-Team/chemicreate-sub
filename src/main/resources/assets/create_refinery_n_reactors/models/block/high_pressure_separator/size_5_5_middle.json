@@ -1,0 +1,75 @@
+{
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
+  "textures": {
+    "shell": "create_refinery_n_reactors:block/high_pressure_separator/shell",
+    "head": "create_refinery_n_reactors:block/high_pressure_separator/head",
+    "particle": "create_refinery_n_reactors:block/high_pressure_separator/shell"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        7.431,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "west": {
+          "texture": "#shell",
+          "uv": [
+            0,
+            0,
+            16,
+            8.569
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        4.112,
+        1.153,
+        0
+      ],
+      "to": [
+        15.308,
+        17.721,
+        16
+      ],
+      "faces": {
+        "up": {
+          "texture": "#shell",
+          "uv": [
+            4.112,
+            0,
+            15.308,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#shell",
+          "uv": [
+            4.112,
+            0,
+            15.308,
+            16
+          ]
+        }
+      },
+      "rotation": {
+        "angle": -45,
+        "axis": "z",
+        "origin": [
+          9.71,
+          9.437,
+          8.0
+        ]
+      }
+    }
+  ]
+}

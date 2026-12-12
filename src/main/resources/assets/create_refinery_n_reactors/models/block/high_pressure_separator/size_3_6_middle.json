@@ -2,79 +2,137 @@
   "parent": "minecraft:block/block",
   "ambientocclusion": false,
   "textures": {
-    "frame": "create_refinery_n_reactors:block/high_pressure_separator/frame",
-    "casting": "create_refinery_n_reactors:block/high_pressure_separator/casting",
     "shell": "create_refinery_n_reactors:block/high_pressure_separator/shell",
     "head": "create_refinery_n_reactors:block/high_pressure_separator/head",
-    "particle": "create_refinery_n_reactors:block/high_pressure_separator/frame"
+    "particle": "create_refinery_n_reactors:block/high_pressure_separator/shell"
   },
   "elements": [
     {
       "from": [
         0,
-        14,
+        0,
         0
       ],
       "to": [
-        2,
+        16,
+        1.941,
+        16
+      ],
+      "faces": {
+        "west": {
+          "texture": "#shell",
+          "uv": [
+            0,
+            14.059,
+            16,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        14.059,
+        0,
+        0
+      ],
+      "to": [
+        16,
         16,
         16
       ],
       "faces": {
-        "north": {
-          "texture": "#frame",
-          "uv": [
-            8.0,
-            8.0,
-            9.0,
-            9.0
-          ]
-        },
-        "south": {
-          "texture": "#frame",
-          "uv": [
-            8.0,
-            8.0,
-            9.0,
-            9.0
-          ]
-        },
-        "east": {
-          "texture": "#frame",
-          "uv": [
-            0.0,
-            0.0,
-            8.0,
-            1.0
-          ]
-        },
-        "west": {
-          "texture": "#frame",
-          "uv": [
-            0.0,
-            0.0,
-            8.0,
-            1.0
-          ]
-        },
         "up": {
-          "texture": "#frame",
+          "texture": "#shell",
           "uv": [
-            0.0,
-            8.0,
-            1.0,
-            16.0
+            14.059,
+            0,
+            16,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        1.931,
+        -3.082,
+        0
+      ],
+      "to": [
+        12.022,
+        6.859,
+        16
+      ],
+      "faces": {
+        "up": {
+          "texture": "#shell",
+          "uv": [
+            1.931,
+            0,
+            12.022,
+            16
           ]
         },
         "down": {
-          "texture": "#frame",
+          "texture": "#shell",
           "uv": [
-            0.0,
-            8.0,
-            1.0,
-            16.0
+            1.931,
+            0,
+            12.022,
+            16
           ]
         }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "z",
+        "origin": [
+          6.976,
+          1.888,
+          8.0
+        ]
+      }
+    },
+    {
+      "from": [
+        9.066,
+        4.053,
+        0
+      ],
+      "to": [
+        19.157,
+        13.994,
+        16
+      ],
+      "faces": {
+        "up": {
+          "texture": "#shell",
+          "uv": [
+            9.066,
+            0,
+            16,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#shell",
+          "uv": [
+            9.066,
+            0,
+            16,
+            16
+          ]
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "z",
+        "origin": [
+          14.112,
+          9.024,
+          8.0
+        ]
       }
     }
   ]

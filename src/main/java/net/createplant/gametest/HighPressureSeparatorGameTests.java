@@ -1,7 +1,7 @@
 package net.createplant.gametest;
 
 import net.createplant.CreatePlant;
-import net.createplant.block.HighPressureSeparatorBlock;
+import net.createplant.block.GasTankContainerBlock;
 import net.createplant.registry.CETransport;
 import net.createplant.thermal.FluidState;
 import net.createplant.thermal.TwoPhase;
@@ -17,16 +17,17 @@ import static net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction
 
 @GameTestHolder(CreatePlant.MOD_ID) @PrefixGameTestTemplate(false)
 public class HighPressureSeparatorGameTests {
-    private static BlockPos lay(GameTestHelper h, int width) {
+    private static BlockPos lay(GameTestHelper h, int width, int length, Direction.Axis axis) {
         var first = new BlockPos(2, 2, 2);
-        var state = CETransport.HIGH_PRESSURE_SEPARATOR.get().defaultBlockState().setValue(HighPressureSeparatorBlock.AXIS, Direction.Axis.X);
-        for (int x = 0; x < HighPressureSeparatorBlock.length(width); x++) for (int y = 0; y < width; y++) for (int z = 0; z < width; z++) h.setBlock(first.offset(x, y, z), state);
+        var state = CETransport.HIGH_PRESSURE_SEPARATOR.get().defaultBlockState().setValue(GasTankContainerBlock.RUN_AXIS, axis);
+        for (int i = 0; i < length; i++) for (int p = 0; p < width; p++) for (int q = 0; q < width; q++)
+            h.setBlock(axis == Direction.Axis.Y ? first.offset(p, i, q) : first.offset(i, p, q), state);
         return first;
     }
 
     @GameTest(template = "test_fractionation")
     public static void theSeparatorSplitsTheReactorsWetStreamIntoWaterAndSteam(GameTestHelper h) {
-        var first = lay(h, 1);
+        var first = lay(h, 1, 2, Direction.Axis.X);
         var level = h.getLevel();
         var at = h.absolutePos(first);
         var inlet = level.getCapability(Capabilities.FluidHandler.BLOCK, at, Direction.NORTH);
@@ -46,11 +47,14 @@ public class HighPressureSeparatorGameTests {
     }
 
     @GameTest(template = "test_fractionation")
-    public static void onlyAFinishedSeparatorTakesAStream(GameTestHelper h) {
-        var state = CETransport.HIGH_PRESSURE_SEPARATOR.get().defaultBlockState().setValue(HighPressureSeparatorBlock.AXIS, Direction.Axis.X);
-        var at = new BlockPos(2, 2, 2);
-        for (int x = 0; x < 3; x++) for (int y = 0; y < 2; y++) for (int z = 0; z < 2; z++) h.setBlock(at.offset(x, y, z), state);
-        h.assertTrue(h.getLevel().getCapability(Capabilities.FluidHandler.BLOCK, h.absolutePos(at), Direction.NORTH) == null, "A 2 x 2 run three long is no separator and takes nothing");
-        h.succeed();
+    public static void anUprightSeparatorLetsSteamOutOfItsTopLayer(GameTestHelper h) {
+        var first = lay(h, 2, 3, Direction.Axis.Y);
+        h.runAfterDelay(2, () -> {
+            var level = h.getLevel();
+            h.assertTrue(level.getCapability(Capabilities.FluidHandler.BLOCK, h.absolutePos(first.above(2)), Direction.UP) != null, "The top layer of an upright 2 x 2 x 3 has the steam outlet");
+            h.assertTrue(level.getCapability(Capabilities.FluidHandler.BLOCK, h.absolutePos(first.above()), Direction.UP) == null, "A middle layer has none");
+            h.assertTrue(level.getCapability(Capabilities.FluidHandler.BLOCK, h.absolutePos(first), Direction.DOWN) != null, "The bottom layer has the water outlet");
+            h.succeed();
+        });
     }
 }

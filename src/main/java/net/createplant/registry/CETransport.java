@@ -66,7 +66,7 @@ public final class CETransport {
     // The gas tank container's frame around a high-pressure separator shell: splits the RBMK's wet steam into water and steam.
     public static final DeferredBlock<net.createplant.block.HighPressureSeparatorBlock> HIGH_PRESSURE_SEPARATOR=BLOCKS.registerBlock("high_pressure_separator",net.createplant.block.HighPressureSeparatorBlock::new,
         BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).noOcclusion().sound(SoundType.NETHERITE_BLOCK));
-    static { ITEMS.registerSimpleBlockItem(HIGH_PRESSURE_SEPARATOR); }
+    static { ITEMS.registerItem("high_pressure_separator",p->new net.createplant.item.GasTankContainerItem(HIGH_PRESSURE_SEPARATOR.get(),p)); }
     public static final Supplier<BlockEntityType<net.createplant.block.entity.HighPressureSeparatorBlockEntity>> HIGH_PRESSURE_SEPARATOR_ENTITY=TYPES.register("high_pressure_separator",()->
         BlockEntityType.Builder.of(net.createplant.block.entity.HighPressureSeparatorBlockEntity::new,HIGH_PRESSURE_SEPARATOR.get()).build(null));
     // A riveted iron-grey Create-style tank body for the separator.

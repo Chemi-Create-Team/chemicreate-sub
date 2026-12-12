@@ -2508,7 +2508,7 @@
   "goggles.create_refinery_n_reactors.high_pressure_separator.incomplete": "未完成：断面%s×%sは長さちょうど%s個で完成します",
   "create_refinery_n_reactors.ponder.shared.guide.high_pressure_separator.title": "高圧気液分離機",
   "create_refinery_n_reactors.ponder.shared.guide.high_pressure_separator.step_0": "RBMKは水と蒸気が混ざった湿り蒸気を出します。これを受け取れるのは高圧気液分離機だけです。ふつうの気液分離器は加圧の流れまでが定格で、この圧力には耐えません。",
-  "create_refinery_n_reactors.ponder.shared.guide.high_pressure_separator.step_1": "ガスタンクコンテナと同じ作りで、1×1は長さ2、2×2は長さ5、3×3は長さ7です。それ以外の並びは1個ずつのままで、何も受け付けません。",
+  "create_refinery_n_reactors.ponder.shared.guide.high_pressure_separator.step_1": "ガスタンクコンテナと同じ作りで、断面1×1〜5×5の正方形なら長さは自由、横置きも縦置きもできます。縦置きの上に1個置くと、同じ断面の1段がまとめて置かれます。",
   "create_refinery_n_reactors.ponder.shared.guide.high_pressure_separator.step_2": "原子炉の出口を側面へつなぎます。蒸気は最上段の上面から、水は最下段の下面から出ます。ゴーグルでそれぞれの量を確認できます。",
   "create_refinery_n_reactors.ponder.plant_high_pressure_separator.header": "高圧気液分離機",
   "grade.create_refinery_n_reactors.high_pressure_separator": "液体 %s mB | 気体 %s mB",

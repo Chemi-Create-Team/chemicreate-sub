@@ -1,0 +1,252 @@
+{
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
+  "textures": {
+    "shell": "create_refinery_n_reactors:block/high_pressure_separator/shell",
+    "head": "create_refinery_n_reactors:block/high_pressure_separator/head",
+    "particle": "create_refinery_n_reactors:block/high_pressure_separator/shell"
+  },
+  "elements": [
+    {
+      "from": [
+        9.641,
+        -4.686,
+        6
+      ],
+      "to": [
+        18.477,
+        8.569,
+        10
+      ],
+      "faces": {
+        "up": {
+          "texture": "#shell",
+          "uv": [
+            9.641,
+            6,
+            16,
+            10
+          ]
+        },
+        "down": {
+          "texture": "#shell",
+          "uv": [
+            9.641,
+            6,
+            16,
+            10
+          ]
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "z",
+        "origin": [
+          14.059,
+          1.941,
+          8.0
+        ]
+      }
+    },
+    {
+      "from": [
+        9.641,
+        -4.686,
+        4.0
+      ],
+      "to": [
+        18.477,
+        8.569,
+        6.0
+      ],
+      "faces": {
+        "up": {
+          "texture": "#head",
+          "uv": [
+            9.641,
+            10.0,
+            16,
+            12.0
+          ]
+        },
+        "down": {
+          "texture": "#head",
+          "uv": [
+            9.641,
+            10.0,
+            16,
+            12.0
+          ]
+        },
+        "north": {
+          "texture": "#head",
+          "uv": [
+            9.641,
+            7.431,
+            16,
+            16
+          ]
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "z",
+        "origin": [
+          14.059,
+          1.941,
+          5.0
+        ]
+      }
+    },
+    {
+      "from": [
+        10.6,
+        -5.172,
+        2.0
+      ],
+      "to": [
+        19.058,
+        7.514,
+        4.0
+      ],
+      "faces": {
+        "up": {
+          "texture": "#head",
+          "uv": [
+            10.6,
+            12.0,
+            16,
+            14.0
+          ]
+        },
+        "down": {
+          "texture": "#head",
+          "uv": [
+            10.6,
+            12.0,
+            16,
+            14.0
+          ]
+        },
+        "north": {
+          "texture": "#head",
+          "uv": [
+            10.6,
+            8.486,
+            16,
+            16
+          ]
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "z",
+        "origin": [
+          14.829,
+          1.171,
+          3.0
+        ]
+      }
+    },
+    {
+      "from": [
+        9.641,
+        -4.686,
+        10.0
+      ],
+      "to": [
+        18.477,
+        8.569,
+        12.0
+      ],
+      "faces": {
+        "up": {
+          "texture": "#head",
+          "uv": [
+            9.641,
+            4.0,
+            16,
+            6.0
+          ]
+        },
+        "down": {
+          "texture": "#head",
+          "uv": [
+            9.641,
+            4.0,
+            16,
+            6.0
+          ]
+        },
+        "south": {
+          "texture": "#head",
+          "uv": [
+            9.641,
+            7.431,
+            16,
+            16
+          ]
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "z",
+        "origin": [
+          14.059,
+          1.941,
+          11.0
+        ]
+      }
+    },
+    {
+      "from": [
+        10.6,
+        -5.172,
+        12.0
+      ],
+      "to": [
+        19.058,
+        7.514,
+        14.0
+      ],
+      "faces": {
+        "up": {
+          "texture": "#head",
+          "uv": [
+            10.6,
+            2.0,
+            16,
+            4.0
+          ]
+        },
+        "down": {
+          "texture": "#head",
+          "uv": [
+            10.6,
+            2.0,
+            16,
+            4.0
+          ]
+        },
+        "south": {
+          "texture": "#head",
+          "uv": [
+            10.6,
+            8.486,
+            16,
+            16
+          ]
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "z",
+        "origin": [
+          14.829,
+          1.171,
+          13.0
+        ]
+      }
+    }
+  ]
+}
