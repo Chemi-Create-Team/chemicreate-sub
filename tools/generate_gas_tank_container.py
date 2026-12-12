@@ -89,8 +89,8 @@ def octagon(width, a, b, apothem, z0, z1, side, end):
     return shapes
 
 
-# The dished head's profile: fractions of its depth and the octagon's scale there, on an ellipse, from the shell to the flat crown.
-HEAD_PROFILE = [(t, math.sqrt(1 - (t / 1.15) ** 2)) for t in (0, .3, .55, .78, 1)]
+# The head's profile: fractions of its depth and the octagon's scale there. One straight slant from the shell to the flat crown.
+HEAD_PROFILE = [(0, 1), (1, .5)]
 
 
 def depth_of(width, first, last):
