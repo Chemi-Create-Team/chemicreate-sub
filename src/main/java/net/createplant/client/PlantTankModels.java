@@ -13,7 +13,7 @@ import net.neoforged.neoforge.client.event.ModelEvent;
 /** Connected textures for the plant tanks, applied through Create's tank model. */
 public final class PlantTankModels {
     private static final CTSpriteShiftEntry[] SEPARATOR_TANK=shifts("ammonia_separator"), REACTION=shifts("reaction_tower"),
-        CRYOGENIC=shifts("cryogenic_tank"), GAS_HOLDER=shifts("gas_holder");
+        CRYOGENIC=shifts("cryogenic_tank"), GAS_HOLDER=shifts("gas_holder"), IRON=shifts("iron_tank");
     /** The stirred tank's side: the stainless tank's middle panel stretched across the whole face. */
     private static final CTSpriteShiftEntry STIRRED_SIDE=shift("stirred_tank");
     /** The iron-grey Create tank sheet is shared by these steel pressure-vessel end plates. */
@@ -25,6 +25,7 @@ public final class PlantTankModels {
         horizontal(event,CETransport.STAINLESS_BOILER.get(),SEPARATOR_TANK[0],SEPARATOR_TANK[1],SEPARATOR_TANK[2]);
         wrap(event,CETransport.REACTION_TOWER.get(),REACTION);
         wrap(event,CETransport.CRYOGENIC_TANK.get(),CRYOGENIC);
+        wrap(event,CETransport.IRON_TANK.get(),IRON);
         wrap(event,net.createplant.registry.CEGasBell.TANK.get(),GAS_HOLDER);
         for (var state:CETransport.LIDDED_VESSEL.get().getStateDefinition().getPossibleStates())
             event.getModels().computeIfPresent(BlockModelShaper.stateToModelLocation(state),(location,model)->new com.simibubi.create.foundation.block.connected.CTModel(new LiddedVesselWindowModel(model),new LiddedVesselCTBehaviour(SEPARATOR_TANK[0],VESSEL_CAP)));

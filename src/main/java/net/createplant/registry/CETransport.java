@@ -89,6 +89,8 @@ public final class CETransport {
     // Any liquid or gas: the vacuum-jacketed cryogenic tank keeps its contents' temperature.
     public static final DeferredBlock<PlantFluidTankBlock> CRYOGENIC_TANK=tank("cryogenic_tank",()->CETransport.CRYOGENIC_TANK_ENTITY.get(),stack->true);
     public static final Supplier<BlockEntityType<PlantFluidTankBlockEntity>> CRYOGENIC_TANK_ENTITY=tankEntity("cryogenic_tank",CRYOGENIC_TANK);
+    public static final DeferredBlock<PlantFluidTankBlock> IRON_TANK=tank("iron_tank",()->CETransport.IRON_TANK_ENTITY.get(),stack->true);
+    public static final Supplier<BlockEntityType<PlantFluidTankBlockEntity>> IRON_TANK_ENTITY=tankEntity("iron_tank",IRON_TANK);
     // Create's tank, up to four blocks high, with a hinged lid that opens it into a basin.
     public static final DeferredBlock<net.createplant.block.LiddedVesselBlock> LIDDED_VESSEL=BLOCKS.registerBlock("lidded_vessel",net.createplant.block.LiddedVesselBlock::new,
         BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).noOcclusion().sound(SoundType.NETHERITE_BLOCK).dynamicShape());

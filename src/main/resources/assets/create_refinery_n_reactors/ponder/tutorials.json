@@ -2581,6 +2581,7 @@
     "height": 4,
     "components": [
       "cryogenic_tank",
+      "iron_tank",
       "gas_receiver"
     ],
     "steps": [
@@ -2623,6 +2624,14 @@
           4
         ],
         "key": "step_7"
+      },
+      {
+        "target": [
+          7,
+          2,
+          4
+        ],
+        "key": "step_8"
       }
     ]
   },
