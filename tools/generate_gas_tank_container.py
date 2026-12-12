@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The gas tank container: a bare steel tank of regular octagonal section with a dished head at each end. Any square section from
-1 x 1 to 5 x 5 forms a tank, at any length, lying along X or Z or standing upright. Writes its textures, models for every width, place
+1 x 1 to 5 x 5 forms a tank, at any length, lying along X or Z or standing upright. Writes its models for every width, place
 across and end, the block state, item model, loot, tags and the Ponder scene and catalog entry. Its names and step texts live in the
 language files, which are edited by hand. Run from the repository root.
 
@@ -24,29 +24,13 @@ BLOCK = 'gas_tank_container'
 TEXTURES = 'gas_tank_container'  # the folder the models take their shell and head from; blocks built on this tank share it
 WIDTHS = range(1, 6)
 ENDS = {'single': (True, True), 'first': (True, False), 'middle': (False, False), 'last': (False, True)}
-STEEL = {'shine': (125, 130, 135, 255), 'light': (84, 87, 91, 255), 'base': (72, 75, 79, 255), 'dark': (60, 63, 67, 255), 'weld': (34, 37, 41, 255)}
+# The shell and head textures (32 x 32, textures/block/gas_tank_container/) are drawn by hand and not written here.
 TAN = math.tan(math.pi / 8)
 
 
 def write(path, value):
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(value, ensure_ascii=False, indent=2) + '\n')
-
-
-def textures():
-    """The shell: steel plate with a seam along each block's edges, so the plates of a tank meet at the block grid. The head is one
-    flat steel, so the overlapping pieces of an end never disagree."""
-    from PIL import Image, ImageDraw
-    folder = A / 'textures/block' / BLOCK
-    for old in folder.glob('*.png'): old.unlink()
-    folder.mkdir(parents=True, exist_ok=True)
-    image = Image.new('RGBA', (16, 16), STEEL['base'])
-    fill = lambda x0, y0, x1, y1, colour: ImageDraw.Draw(image).rectangle((x0, y0, x1, y1), fill=colour)
-    for sx, sy, length in ((3, 3, 3), (9, 5, 4), (4, 10, 2), (10, 12, 3)):
-        fill(sx, sy, sx + length - 1, sy, STEEL['light']); fill(sx + 1, sy + 1, sx + length, sy + 1, STEEL['dark'])
-    fill(0, 0, 15, 0, STEEL['weld']); fill(0, 0, 0, 15, STEEL['weld']); fill(1, 1, 15, 1, STEEL['shine']); fill(1, 1, 1, 15, STEEL['shine'])
-    image.save(folder / 'shell.png')
-    Image.new('RGBA', (16, 16), STEEL['light']).save(folder / 'head.png')
 
 
 def uv(lo, hi):
@@ -98,7 +82,9 @@ def octagon(width, a, b, apothem, z0, z1, side, end):
             lx, ly, piece = px - ox, py - oy, s1 - s0
             faces = {'up': side, 'down': side}
             if end: faces[end] = 'head'
-            shapes.append(box((lx - piece / 2, ly - thick / 2, z0), (lx + piece / 2, ly + thick / 2, z1), faces,
+            # On an end, the slanted plate's face sits a hair behind the flat bars' face, so where they overlap the bars show, not a flicker.
+            n0, n1 = (z0 + .01 if end == 'north' else z0), (z1 - .01 if end == 'south' else z1)
+            shapes.append(box((lx - piece / 2, ly - thick / 2, n0), (lx + piece / 2, ly + thick / 2, n1), faces,
                               {'angle': -45 if sx == sy else 45, 'axis': 'z', 'origin': [round(lx, 3), round(ly, 3), round((z0 + z1) / 2, 3)]}))
     return shapes
 
@@ -203,8 +189,7 @@ def tutorials():
 
 
 if __name__ == '__main__':
-    textures()
     assets()
     data()
     tutorials()
-    print('Generated the gas tank container: textures, models for each width, place and end, block state, loot and its lesson')
+    print('Generated the gas tank container: models for each width, place and end, block state, loot and its lesson')
