@@ -1,8 +1,7 @@
 """Block models and textures of the direct contact cooler (水洗冷却塔): a white-painted 3x3 tank shell (drawn from the centre cell,
 pixels -16..32 across, inset 2 px) stacked in sections, the stainless pressure vessel inside fully covered; only its nozzles show.
 Sections (facing north, ports on the north face of the 3x3): bottom = hot water out, inlet = compressed gas in, middle = plain,
-top = cooling water in + cold gas out on the roof. Instruments (thermometers by each port, pressure gauges on the gas sections)
-show what the machine is doing.
+top = cooling water in + cold gas out on the roof. No instruments are drawn on the shell.
 """
 import io
 import json
@@ -17,8 +16,8 @@ MOD = 'create_refinery_n_reactors:'
 NAME = 'direct_contact_cooler'
 LO, HI = -14, 30                       # shell faces, 2 px inside the 3x3 so the ports end flush with it
 T = lambda n: MOD + 'block/' + NAME + '/' + n
-TEX = {n: T(n) for n in [p + c + r for p in ('side_', 'roof_') for c in 'lmr' for r in 'tmb'] + ['flange', 'dial']}
-TEX.update({'thermo': T('thermometer'), 'steel': T('flange'), 'bore': 'minecraft:block/black_concrete', 'particle': T('side_mm')})
+TEX = {n: T(n) for n in [p + c + r for p in ('side_', 'roof_') for c in 'lmr' for r in 'tmb'] + ['flange']}
+TEX.update({'steel': T('flange'), 'bore': 'minecraft:block/black_concrete', 'particle': T('side_mm')})
 
 
 # Create's texture rules (learned from Create's fluid tank, casings, gauges and Diesel Generators' distillation tank): a few
@@ -108,20 +107,6 @@ def textures():
         px(dial, x, y, INK)
     px(dial, 6, 11, STEEL[3]); px(dial, 8, 11, STEEL[3])
     dial.save(folder / 'dial.png')
-    thermo = Image.new('RGBA', (16, 16))
-    sheen(thermo, STEEL, 0, 16, 0, 16)
-    bevel(thermo, STEEL, 4, 0, 12, 16)
-    for y in range(2, 14):
-        for x in range(6, 10):
-            px(thermo, x, y, CREAM)
-        if y % 2 == 0: px(thermo, 6, y, INK)
-    for y in range(5, 12):
-        px(thermo, 8, y, RED)
-    for x in range(7, 10):
-        for y in range(11, 14):
-            px(thermo, x, y, RED)
-    px(thermo, 7, 11, (240, 140, 120))
-    thermo.save(folder / 'thermometer.png')
 
 
 def face(tex, uv):
@@ -177,36 +162,18 @@ def port_top(y):
     all_faces((5, y, 5), (11, 15, 11), 'bore')
 
 
-def thermometer(x, y):
-    all_faces((x + 1, y - 1, LO - .5), (x + 2, y, LO), 'steel')                       # its pocket in the shell
-    cube((x, y, LO - 1), (x + 3, y + 8, LO), {'north': face('thermo', [5, 0, 11, 16]), 'east': face('steel', [0, 0, 1, 8]),
-                                             'west': face('steel', [0, 0, 1, 8]), 'up': face('steel', [0, 0, 3, 1]), 'down': face('steel', [0, 0, 3, 1])})
-
-
-def gauge(x, y):
-    all_faces((x + 2.5, y - 2, LO - 1), (x + 3.5, y, LO), 'steel')                    # the stem
-    cube((x, y, LO - 1.5), (x + 6, y + 6, LO - .5), {'north': face('dial', [0, 0, 16, 16]), 'east': face('steel', [0, 0, 1, 6]),
-                                                    'west': face('steel', [0, 0, 1, 6]), 'up': face('steel', [0, 0, 6, 1]), 'down': face('steel', [0, 0, 6, 1])})
-
-
 def section(kind):
     elements.clear()
     if kind == 'top':
         shell(13, True, 't')
         port_top(14)
         port_north(6)
-        thermometer(18, 2)                      # cooling water in
-        thermometer(-9, 2)                      # cold gas out
-        gauge(-5, 3)                            # vessel pressure
     else:
         shell(16, False, 'b' if kind == 'bottom' else 'm')
         if kind == 'bottom':
             port_north(8)
-            thermometer(18, 4)                  # hot water out
         elif kind == 'inlet':
             port_north(8)
-            thermometer(18, 4)                  # compressed gas in
-            gauge(-9, 5)                        # inlet pressure
     if kind == 'bottom':
         cube((LO, 0, LO), (HI, .01, HI), {'down': face('flange', [0, 0, 16, 16])})
     for e in elements:

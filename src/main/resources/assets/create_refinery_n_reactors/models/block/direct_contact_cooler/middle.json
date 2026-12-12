@@ -19,8 +19,6 @@
   "roof_rm": "create_refinery_n_reactors:block/direct_contact_cooler/roof_rm",
   "roof_rb": "create_refinery_n_reactors:block/direct_contact_cooler/roof_rb",
   "flange": "create_refinery_n_reactors:block/direct_contact_cooler/flange",
-  "dial": "create_refinery_n_reactors:block/direct_contact_cooler/dial",
-  "thermo": "create_refinery_n_reactors:block/direct_contact_cooler/thermometer",
   "steel": "create_refinery_n_reactors:block/direct_contact_cooler/flange",
   "bore": "minecraft:block/black_concrete",
   "particle": "create_refinery_n_reactors:block/direct_contact_cooler/side_mm"
