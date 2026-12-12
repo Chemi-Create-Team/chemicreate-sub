@@ -51,7 +51,18 @@ def textures():
 
 
 def box(lo, hi, texture, faces=('north', 'south', 'east', 'west', 'up', 'down'), angle=0):
-    element = {'from': lo, 'to': hi, 'faces': {side: {'texture': '#' + texture} for side in faces}}
+    def span(a, b):  # auto UV past 0..16 samples neighbouring atlas sprites, so wrap it into the sprite
+        if b - a >= 16: return [0, 16]
+        shift = math.floor(a / 16) * 16
+        a, b = a - shift, b - shift
+        return [a, b] if b <= 16 else [16 - (b - a), 16]
+
+    def uv(side):
+        if side in ('up', 'down'): u, v = span(lo[0], hi[0]), span(lo[2], hi[2])
+        elif side in ('north', 'south'): u, v = span(lo[0], hi[0]), span(16 - hi[1], 16 - lo[1])
+        else: u, v = span(lo[2], hi[2]), span(16 - hi[1], 16 - lo[1])
+        return [round(u[0], 4), round(v[0], 4), round(u[1], 4), round(v[1], 4)]
+    element = {'from': lo, 'to': hi, 'faces': {side: {'uv': uv(side), 'texture': '#' + texture} for side in faces}}
     if angle: element['rotation'] = {'origin': [8, 8, 8], 'axis': 'y', 'angle': angle, 'rescale': False}
     return element
 

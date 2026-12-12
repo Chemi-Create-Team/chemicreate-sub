@@ -27,13 +27,24 @@ public class AmmoniaSeparatorBlock extends PlantFluidTankBlock {
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
     private static final VoxelShape[] SHAPES = new VoxelShape[4];
     static {
+        // Matches the 24 px octagonal drum (radius 12) and its stepped heads; may overhang the block by 4 px.
         for (int ends = 0; ends < 4; ends++) {
             double low = (ends & 1) != 0 ? 4 : 0, high = (ends & 2) != 0 ? 12 : 16;
-            var body = Shapes.or(Block.box(1, low, 5, 15, high, 11), Block.box(5, low, 1, 11, high, 15), Block.box(3, low, 3, 13, high, 13));
-            if ((ends & 1) != 0) body = Shapes.or(body, Block.box(3, 2, 3, 13, 4, 13), Block.box(5, 1, 5, 11, 2, 11), Block.box(4, 0, 4, 12, 1, 12));
-            if ((ends & 2) != 0) body = Shapes.or(body, Block.box(3, 12, 3, 13, 14, 13), Block.box(5, 14, 5, 11, 15, 11), Block.box(4, 15, 4, 12, 16, 12));
+            var body = octagon(12, low, high);
+            if ((ends & 1) != 0) body = Shapes.or(body, octagon(12 * 5.5 / 7, 2.5, 4), octagon(12 * 4 / 7, 1, 2.5), Block.box(4, 0, 4, 12, 1, 12));
+            if ((ends & 2) != 0) body = Shapes.or(body, octagon(12 * 5.5 / 7, 12, 13.5), octagon(12 * 4 / 7, 13.5, 15), Block.box(4, 15, 4, 12, 16, 12));
             SHAPES[ends] = body.optimize();
         }
+    }
+    /** Octagon centred on the block with flat-to-centre radius r, approximated by four boxes per quadrant. */
+    private static VoxelShape octagon(double r, double low, double high) {
+        double diagonal = r * Math.sqrt(2);
+        VoxelShape result = Shapes.empty();
+        for (int step = 0; step <= 3; step++) {
+            double a = r - step * (r - diagonal / 2) / 3, b = diagonal - a;
+            result = Shapes.or(result, Block.box(8 - a, low, 8 - b, 8 + a, high, 8 + b), Block.box(8 - b, low, 8 - a, 8 + b, high, 8 + a));
+        }
+        return result;
     }
     public AmmoniaSeparatorBlock(Properties properties, Supplier<? extends BlockEntityType<? extends PlantFluidTankBlockEntity>> type) {
         super(properties, type, stack -> false);
