@@ -35,9 +35,9 @@ TEXTS = {
     'step_2': ('Heavy gas settles in low areas and spills out when it reaches the rim. Light gas gathers higher up. Walls and closed doors contain both.',
         '重いガスは低い所にたまり、縁まで満たされるとあふれます。 軽いガスは上に集まります。どちらも壁や閉じたドアで止まります。',
         '重气体在低处聚集，达到边缘后才溢出。 轻气体聚集在高处。墙壁和关闭的门会挡住这两种气体。'),
-    'step_3': ('Breathing inside a toxic cloud poisons you. Coloured gases show as mist; colourless ones such as carbon monoxide are unseen, so check with a gas detector.',
-        '有毒な雲の中で息をすると毒を受けます。色のあるガスはもやとして見えますが、一酸化炭素のような無色のガスは見えないので、ガス検知器で確かめます。',
-        '在有毒气云中呼吸会中毒。有颜色的气体呈雾状可见，一氧化碳等无色气体看不见，请用气体检测器确认。'),
+    'step_3': ('Breathing inside a toxic cloud poisons you. Coloured gases show as mist; colourless ones such as carbon monoxide are unseen.',
+        '有毒な雲の中で息をすると毒を受けます。色のあるガスはもやとして見えますが、一酸化炭素のような無色のガスは見えません。',
+        '在有毒气云中呼吸会中毒。有颜色的气体呈雾状可见，一氧化碳等无色气体看不见。'),
     'step_4': ('A worn gas mask filters poison. Dense heavy gas drains your air. Craft the mask with a fresh carbon filter to restore its filter.',
         '頭に着けたガスマスクが毒をろ過します。重いガスが濃い場所では息が減ります。 作業台で新品の活性炭フィルターを組み合わせて残量を回復します。',
         '佩戴防毒面具可过滤毒气。浓重气体会消耗氧气。 将面具与新的活性炭滤芯合成可恢复剩余滤量。'),
@@ -55,14 +55,14 @@ TEXTS = {
         '向洗涤器供给烧碱，用护目镜检查余量。它处理酸性气体，氨需另行处理。'),
 }
 # Step 2 lets chlorine out of the failed PVC pipe and step 5 clears the cloud (PlantPonderScenes.toxicGas).
-STEPS = [([2, 2, 3], {'item': 'create:fluid_tank'}), ([4, 1, 3], {}), ([4, 1, 3], {'item': NS + 'gas_detector'}),
+STEPS = [([2, 2, 3], {'item': 'create:fluid_tank'}), ([4, 1, 3], {}), ([4, 1, 3], {}),
     ([2, 2, 3], {'item': NS + 'gas_mask'}), ([4, 1, 3], {'item': 'minecraft:torch'}), ([3, 2, 3], {}),
     ([3, 3, 3], {'item': NS + 'relief_scrubber'}), ([3, 3, 3], {})]
 
 path = A / 'ponder/tutorials.json'
 raw = path.read_bytes().decode('utf-8'); newline = '\r\n' if '\r\n' in raw else '\n'
 data = json.loads(raw)
-entry = {'id': ID, 'size': 7, 'height': 4, 'components': ['gas_mask', 'relief_scrubber', 'gas_detector'],
+entry = {'id': ID, 'size': 7, 'height': 4, 'components': ['gas_mask', 'relief_scrubber'],
     'steps': [{'target': target, 'key': f'step_{i + 1}', **extra} for i, (target, extra) in enumerate(STEPS)]}
 for index, tutorial in enumerate(data):
     if tutorial['id'] == ID: data[index] = entry; break

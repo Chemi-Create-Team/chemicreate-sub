@@ -1330,9 +1330,9 @@
     "zh_cn": "重气体在低处聚集，达到边缘后才溢出。 轻气体聚集在高处。墙壁和关闭的门会挡住这两种气体。"
   },
   "guide.toxic_gas.step_3": {
-    "en_us": "Breathing inside a toxic cloud poisons you. Coloured gases show as mist; colourless ones such as carbon monoxide are unseen, so check with a gas detector.",
-    "ja_jp": "有毒な雲の中で息をすると毒を受けます。色のあるガスはもやとして見えますが、一酸化炭素のような無色のガスは見えないので、ガス検知器で確かめます。",
-    "zh_cn": "在有毒气云中呼吸会中毒。有颜色的气体呈雾状可见，一氧化碳等无色气体看不见，请用气体检测器确认。"
+    "en_us": "Breathing inside a toxic cloud poisons you. Coloured gases show as mist; colourless ones such as carbon monoxide are unseen.",
+    "ja_jp": "有毒な雲の中で息をすると毒を受けます。色のあるガスはもやとして見えますが、一酸化炭素のような無色のガスは見えません。",
+    "zh_cn": "在有毒气云中呼吸会中毒。有颜色的气体呈雾状可见，一氧化碳等无色气体看不见。"
   },
   "guide.toxic_gas.step_4": {
     "en_us": "A worn gas mask filters poison. Dense heavy gas drains your air. Craft the mask with a fresh carbon filter to restore its filter.",
@@ -4258,71 +4258,6 @@
     "en_us": "Pump spent wash liquid out at the bottom. Recover gypsum from sulfur scrubber liquor in a Basin with calcite.",
     "ja_jp": "洗浄後の液は最下段から取り出します。硫黄系の洗浄液は鉢で方解石と混ぜ、石膏を回収できます。",
     "zh_cn": "从底层抽出洗涤废液。将含硫洗涤液和方解石在搅拌盆中混合可回收石膏。"
-  },
-  "guide.industrial_gas_monitor.title": {
-    "en_us": "Monitoring industrial gas",
-    "ja_jp": "工場のガスを監視する",
-    "zh_cn": "监测工厂气体"
-  },
-  "guide.industrial_gas_monitor.step_1": {
-    "en_us": "Put a detector near equipment that can leak. It senses nearby hazardous gas clouds.",
-    "ja_jp": "漏れを監視したい設備の近くにガス検知器を置きます。周囲の危険なガス雲を検知します。",
-    "zh_cn": "在可能泄漏的设备旁放置气体探测器。它会感应附近的危险气云。"
-  },
-  "guide.industrial_gas_monitor.step_2": {
-    "en_us": "Connect redstone to a lamp. The detector gives a stronger signal near a gas cloud and clears when it disperses.",
-    "ja_jp": "レッドストーンで警報ランプにつなげます。ガス雲に近いほど信号が強くなり、雲が消えると停止します。",
-    "zh_cn": "用红石连接警报灯。越近气云信号越强，气云消散后信号归零。"
-  },
-  "guide.industrial_gas_monitor.step_3": {
-    "en_us": "Right-click a tank with the empty cylinder to take nitrogen, argon or helium.",
-    "ja_jp": "空のボンベでタンクを右クリックすると、窒素・アルゴン・ヘリウムを取り出せます。",
-    "zh_cn": "手持空瓶右击储罐，可抽取氮气、氩气或氦气。"
-  },
-  "guide.industrial_gas_monitor.step_4": {
-    "en_us": "Use the filled cylinder on the receiving tank to transfer its gas.",
-    "ja_jp": "充填したボンベで受け取り側のタンクを右クリックして移送します。",
-    "zh_cn": "使用已充气的气瓶右击接收罐即可转移气体。"
-  },
-  "guide.industrial_gas_monitor.step_5": {
-    "en_us": "Wear a gas mask for breathing protection.",
-    "ja_jp": "吸入対策にはガスマスクを装備します。",
-    "zh_cn": "佩戴防毒面具防止吸入。"
-  },
-  "guide.process_gas_recovery.title": {
-    "en_us": "Detect and recover steam mist",
-    "ja_jp": "水蒸気のもやの検知と回収",
-    "zh_cn": "检测和回收蒸汽雾"
-  },
-  "guide.process_gas_recovery.step_1": {
-    "en_us": "Breaking a high-pressure steam pipe leaves a white mist that rises inside the room.",
-    "ja_jp": "高圧蒸気管が破損すると白いもやが出て、部屋の天井側に広がります。",
-    "zh_cn": "高压蒸汽管道破裂后会出现白雾，向室内上方扩散。"
-  },
-  "guide.process_gas_recovery.step_2": {
-    "en_us": "A closed door keeps the steam mist on this side.",
-    "ja_jp": "ドアを閉めている間、もやは手前で止まります。",
-    "zh_cn": "门关闭时，蒸汽雾停留在这一侧。"
-  },
-  "guide.process_gas_recovery.step_3": {
-    "en_us": "Open the door to connect the rooms. The mist can spread through on its next update.",
-    "ja_jp": "ドアを開けると部屋がつながり、次の更新でもやが向こうへ広がります。",
-    "zh_cn": "打开门连接两个房间，蒸汽雾会在下次更新时扩散到另一侧。"
-  },
-  "guide.process_gas_recovery.step_4": {
-    "en_us": "A detector reads nearby mist through the open passage. Its comparator output can drive a warning lamp.",
-    "ja_jp": "検知器は空気が通る範囲のもやを読み取ります。コンパレーター経由で警報ランプを点灯できます。",
-    "zh_cn": "探测器感应通路附近的雾。比较器输出可以点亮警报灯。"
-  },
-  "guide.process_gas_recovery.step_5": {
-    "en_us": "Run the downward-facing fan above the duct at 32 RPM or faster. Pump recovered steam out through the round nozzle.",
-    "ja_jp": "ダクトの真上の下向きファンを32 RPM以上で回します。回収した蒸気は丸いノズルからポンプで搬出できます。",
-    "zh_cn": "让风管正上方朝下的风机以至少32 RPM运转。用泵从圆形接口输出回收的蒸汽。"
-  },
-  "guide.process_gas_recovery.step_6": {
-    "en_us": "Steam mist dissipates much faster under a clear sky.",
-    "ja_jp": "上が開けている場所では、蒸気のもやは早く薄まります。",
-    "zh_cn": "蒸汽雾在露天处消散得更快。"
   },
   "guide.create_boiler_steam.title": {
     "en_us": "Boil steam in a Create tank",

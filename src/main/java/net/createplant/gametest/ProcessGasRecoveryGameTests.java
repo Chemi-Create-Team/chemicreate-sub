@@ -6,8 +6,6 @@ import com.simibubi.create.content.fluids.pipes.FluidPipeBlock;
 import com.simibubi.create.content.fluids.tank.FluidTankBlockEntity;
 import com.simibubi.create.content.kinetics.motor.CreativeMotorBlockEntity;
 import net.createplant.CreatePlant;
-import net.createplant.block.GasDetectorBlock;
-import net.createplant.block.GasRecoveryDuctBlock;
 import net.createplant.block.PulsationTubeBlock;
 import net.createplant.block.entity.FlareTipBlockEntity;
 import net.createplant.registry.CEFlare;
@@ -40,64 +38,6 @@ import static net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction
 
 @GameTestHolder(CreatePlant.MOD_ID) @PrefixGameTestTemplate(false)
 public final class ProcessGasRecoveryGameTests {
-    @GameTest(template = "test_reactor", timeoutTicks = 420)
-    public static void fanRecoversFiniteSteamBehindAnOpenIntake(GameTestHelper h) {
-        var duct = new BlockPos(4, 2, 5);
-        var barrier = duct.west(2);
-        var site = h.absolutePos(duct.west(3));
-        h.setBlock(duct, CESafety.GAS_RECOVERY_DUCT.get().defaultBlockState().setValue(GasRecoveryDuctBlock.OUTLET, Direction.EAST));
-        h.setBlock(duct.above(), AllBlocks.ENCASED_FAN.getDefaultState().setValue(BlockStateProperties.FACING, Direction.DOWN));
-        var fanMotor = motor(h, duct.above(2), Direction.DOWN);
-        var destination = receiver(h, duct.east(2));
-        var pumpMotor = pump(h, duct.east());
-        int[] captured = {0};
-        var ductPort = port(h, h.absolutePos(duct), Direction.EAST);
-        h.assertTrue(ductPort != null && port(h, h.absolutePos(duct), Direction.WEST) == null
-            && port(h, h.absolutePos(duct), Direction.UP) == null && ductPort.fill(steam(1000), SIMULATE) == 0, "Only the nozzle exposes a drain-only port");
-        // Enclose the exhaust on all sides except the duct intake.
-        var room = duct.west(3);
-        for (var side : Direction.values()) if (side != Direction.EAST) h.setBlock(room.relative(side), Blocks.STONE);
-        h.setBlock(barrier, Blocks.STONE);
-        GasClouds.release(h.getLevel(), site, steam(1000));
-
-        h.startSequence().thenIdle(20).thenExecute(() -> {
-            h.assertTrue(ductPort.getFluidInTank(0).isEmpty(), "An unpowered duct cannot recover gas");
-            fanMotor.generatedSpeed.setValue(64);
-        }).thenIdle(20).thenExecute(() -> {
-            h.assertTrue(ductPort.getFluidInTank(0).isEmpty(), "Recovery does not pull through a wall");
-            h.setBlock(barrier, Blocks.AIR);
-        }).thenExecute(() -> {
-            var cloud = onlyCloud(h, site);
-            var differentGrade = FluidForm.HIGH_PRESSURE_STEAM.stack(150);
-            int before = cloud.amount();
-            h.assertTrue(GasClouds.collect(h.getLevel(), site, differentGrade, 250).isEmpty() && cloud.amount() == before,
-                "A nonempty buffer cannot recover a different steam grade");
-            var recovered = GasClouds.collect(h.getLevel(), site, steam(1), 10);
-            h.assertTrue(recovered.getAmount() == 10 && cloud.amount() == before - 10, "Recovery debits water steam once");
-        }).thenWaitUntil(() -> {
-            var stored = ductPort.getFluidInTank(0);
-            h.assertTrue(FluidForm.STEAM.matches(stored) && stored.getAmount() > 250 && stored.getAmount() <= 990
-                && GasClouds.in(h.getLevel(), new AABB(site)).isEmpty(), "The powered duct collects the remaining finite charge");
-        }).thenExecute(() -> {
-            var blockEntity = h.getBlockEntity(duct);
-            var registry = h.getLevel().registryAccess();
-            int stored = ductPort.getFluidInTank(0).getAmount();
-            h.assertTrue(ductPort.drain(250, SIMULATE).getAmount() == 250 && ductPort.getFluidInTank(0).getAmount() == stored,
-                "Polling the duct does not consume the contents");
-            var drops = Block.getDrops(h.getBlockState(duct), h.getLevel(), h.absolutePos(duct), blockEntity);
-            var storedContents = drops.size() == 1 ? drops.getFirst().get(DataComponents.BLOCK_ENTITY_DATA) : null;
-            h.assertTrue(storedContents != null && !storedContents.isEmpty(), "A mined duct keeps its recovered gas in the dropped item");
-            blockEntity.loadWithComponents(blockEntity.saveWithoutMetadata(registry), registry);
-            h.assertTrue(ductPort.getFluidInTank(0).getAmount() == stored, "The installed duct retains its contents through NBT reload");
-            captured[0] = stored;
-            pumpMotor.generatedSpeed.setValue(64);
-        }).thenWaitUntil(() -> {
-            var recovered = destination.getTankInventory().getFluid();
-            h.assertTrue(net.createplant.thermal.Steam.is(recovered) && recovered.getAmount() == captured[0] && ductPort.getFluidInTank(0).isEmpty(),
-                "The native pump delivers the entire charge (" + captured[0] + " mB) to the gas receiver. Received " + recovered.getAmount());
-        }).thenSucceed();
-    }
-
     @GameTest(template = "test_petrochemical", timeoutTicks = 170)
     public static void removingAPipeWithHighPressureSteamTriggersAnIncident(GameTestHelper h) {
         var sourceAt = new BlockPos(1, 2, 3);
@@ -196,33 +136,6 @@ public final class ProcessGasRecoveryGameTests {
             h.assertTrue(max.size() == 512 && max.bounds().getXsize() <= 17 && max.bounds().getYsize() <= 9 && max.bounds().getZsize() <= 17,
                 "Even the largest cloud stays inside the fixed box");
             h.succeed();
-        });
-    }
-
-    @GameTest(template = "test_reactor", timeoutTicks = 140)
-    public static void legacyDuctChargeStillWashesInTheAbsorptionTower(GameTestHelper h) {
-        var duct = new BlockPos(3, 2, 5);
-        var level = h.getLevel();
-        h.setBlock(duct, CESafety.GAS_RECOVERY_DUCT.get());
-        var entity = h.getBlockEntity(duct);
-        var stored = new net.neoforged.neoforge.fluids.capability.templates.FluidTank(4000);
-        stored.fill(new FluidStack(CESafety.RAW_PROCESS_GAS.get(), 250), EXECUTE);
-        var tag = entity.saveWithoutMetadata(level.registryAccess());
-        tag.put("Buffer", stored.writeToNBT(level.registryAccess(), new net.minecraft.nbt.CompoundTag()));
-        entity.loadWithComponents(tag, level.registryAccess());
-        var outlet = port(h, h.absolutePos(duct), Direction.NORTH);
-        var recovered = outlet.drain(250, EXECUTE);
-        h.assertTrue(recovered.is(CESafety.RAW_PROCESS_GAS.get()) && recovered.getAmount() == 250,
-            "An existing duct can still deliver its saved legacy contents");
-        var base = h.absolutePos(duct.east(4));
-        AbsorptionTowerGameTests.tower(level, base, 4, true);
-        h.assertTrue(port(h, base.above().north(), Direction.NORTH).fill(recovered, EXECUTE) == 250
-            && port(h, base.above(3), Direction.UP).fill(new FluidStack(Fluids.WATER, 250), EXECUTE) == 250,
-            "The absorption tower still takes the legacy stream and water");
-        h.succeedWhen(() -> {
-            var wash = port(h, base.north(), Direction.NORTH);
-            h.assertTrue(wash != null && wash.drain(250, SIMULATE).is(CEWaterTreatment.NEUTRALIZED_WASTEWATER.get()),
-                "Legacy gas is converted into neutralized wastewater");
         });
     }
 

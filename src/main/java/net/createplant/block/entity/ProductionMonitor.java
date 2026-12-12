@@ -54,7 +54,7 @@ public final class ProductionMonitor extends BlockEntityBehaviour {
                 "electrolysis_cell_controller", "electrolysis_furnace", "wet_process_drive", "gas_centrifuge", "cubic_press", "cryogenic_cold_box",
                 "steam_turbine", "centrifugal_turbomachine", "fuel_cell", "natural_draft_cooling_tower", "condenser_waterbox",
                 "fuel_cycle_machine", "cooler_radiator", "open_cooling_radiator",
-                "absorption_tower", "fusion_reactor_controller", "reactor_fuel_channel", "gas_recovery_duct" -> true;
+                "absorption_tower", "fusion_reactor_controller", "reactor_fuel_channel" -> true;
             default -> false;
         };
     }

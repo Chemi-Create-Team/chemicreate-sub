@@ -178,22 +178,6 @@ public class ToxicGasGameTests {
     }
 
     @GameTest(template = "test_reactor", timeoutTicks = 60)
-    public static void aDetectorSensesAnUnseenGasButNotThroughAWall(GameTestHelper h) {
-        BlockPos corner = new BlockPos(6, 2, 6);
-        room(h, corner, 3, 3, 3);
-        BlockPos inside = corner.offset(2, 0, 2), outside = corner.offset(4, 0, 1);
-        h.setBlock(inside, CESafety.GAS_DETECTOR.get());
-        h.setBlock(outside, CESafety.GAS_DETECTOR.get());
-        ToxicGas.release(h.getLevel(), h.absolutePos(corner), gas(CEProcessFluids.CARBON_MONOXIDE.get(), 1000));
-        h.assertTrue(clouds(h).size() == 1 && clouds(h).getFirst().style().color() == null, "Carbon monoxide makes a single cloud that is not drawn");
-        h.runAfterDelay(40, () -> {
-            h.assertTrue(h.getBlockState(inside).getValue(net.createplant.block.GasDetectorBlock.POWER) > 0
-                && h.getBlockState(outside).getValue(net.createplant.block.GasDetectorBlock.POWER) == 0, "The detector in the room senses it; one behind the wall does not");
-            h.succeed();
-        });
-    }
-
-    @GameTest(template = "test_reactor", timeoutTicks = 60)
     public static void burntGasStillPoisonsButNoLongerBurnsAndOldCloudsFade(GameTestHelper h) {
         BlockPos corner = new BlockPos(6, 2, 6);
         room(h, corner, 3, 3, 3);

@@ -25,16 +25,6 @@
         ]
       }
     },
-    "gas_detector": {
-      "trigger": "minecraft:inventory_changed",
-      "conditions": {
-        "items": [
-          {
-            "items": "create_refinery_n_reactors:gas_detector"
-          }
-        ]
-      }
-    },
     "relief_scrubber": {
       "trigger": "minecraft:inventory_changed",
       "conditions": {
@@ -49,7 +39,6 @@
   "requirements": [
     [
       "gas_mask",
-      "gas_detector",
       "relief_scrubber"
     ]
   ]

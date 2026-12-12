@@ -80,7 +80,6 @@ public final class PlantPonderScenes {
             }
             if (step.key().equals(tutorial.formed())) scene.world().restoreBlocks(factory);
             if (extension != null) extension.step(scene, util, tutorial, step, target, factory);
-            if (tutorial.id().equals("process_gas_recovery")) steamRecovery(scene, util, step.key(), target);
             if (tutorial.id().equals("gas_pipes") && step.key().equals("step_5")) {
                 scene.world().destroyBlock(target);
                 scene.world().createEntity(world -> GasCloud.preview(world, target, FluidForm.STEAM.stack(1000)));
@@ -195,39 +194,6 @@ public final class PlantPonderScenes {
                     new FluidStack(net.createplant.registry.CEChlorAlkali.CHLORINE.get(), 1000)));
             }
             case "step_5" -> scene.world().modifyEntities(GasCloud.class, GasCloud::discard);
-            default -> { }
-        }
-    }
-
-    private static void steamRecovery(CreateSceneBuilder scene, SceneBuildingUtil util, String step, BlockPos target) {
-        switch (step) {
-            case "step_1" -> {
-                scene.world().destroyBlock(target);
-                scene.world().createEntity(world -> GasCloud.preview(world, target, FluidForm.STEAM.stack(1100)));
-            }
-            case "step_3" -> {
-                scene.world().modifyBlocks(util.select().fromTo(target, target.above()),
-                    state -> state.setValue(BlockStateProperties.OPEN, true), false);
-                scene.world().modifyEntities(GasCloud.class, cloud -> cloud.refreshPreview(1100));
-            }
-            case "step_4" -> {
-                scene.world().modifyBlock(target.west(2), state -> state.setValue(BlockStateProperties.POWER, 12), false);
-                scene.world().modifyBlock(target.west(), state -> state.setValue(BlockStateProperties.POWERED, true), false);
-                scene.world().modifyBlock(target, state -> state.setValue(BlockStateProperties.LIT, true), false);
-            }
-            case "step_5" -> {
-                scene.world().modifyBlock(target.below(), state -> state.setValue(net.createplant.block.GasRecoveryDuctBlock.ACTIVE, true), false);
-                scene.world().modifyEntities(GasCloud.class, cloud -> cloud.refreshPreview(550));
-            }
-            case "step_6" -> {
-                scene.world().setBlocks(util.select().fromTo(1, 4, 3, 5, 4, 7), Blocks.AIR.defaultBlockState(), false);
-                scene.world().modifyEntities(GasCloud.class, cloud -> cloud.refreshPreview(200));
-                scene.idle(25);
-                scene.world().modifyEntities(GasCloud.class, cloud -> cloud.refreshPreview(50));
-                scene.idle(20);
-                scene.world().modifyEntities(GasCloud.class, GasCloud::discard);
-                scene.world().modifyBlock(new BlockPos(7, 1, 4), state -> state.setValue(BlockStateProperties.LIT, false), false);
-            }
             default -> { }
         }
     }
