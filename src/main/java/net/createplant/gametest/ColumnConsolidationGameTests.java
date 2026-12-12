@@ -33,12 +33,12 @@ public class ColumnConsolidationGameTests {
     }
     @GameTest(template="test_fractionation",timeoutTicks=240)
     public static void aNativePumpCarriesHotCrudeThroughTheModeChange(GameTestHelper h) {
-        var owner=DistillationGameTests.build(h.getLevel(),h.absolutePos(new BlockPos(5,2,5)),2,5);
-        var pump=new BlockPos(8,4,5);var source=new BlockPos(9,4,5);var cog=pump.south();var motor=cog.west();
+        var owner=DistillationGameTests.build(h.getLevel(),h.absolutePos(new BlockPos(5,2,5)),1,5);
+        var pump=new BlockPos(7,4,5);var source=new BlockPos(8,4,5);var cog=pump.south();var motor=cog.west();
         h.setBlock(source,com.simibubi.create.AllBlocks.FLUID_TANK.get());
         var pipe=net.createplant.registry.CETransport.STAINLESS_PIPE.get().defaultBlockState();
         for(var side:Direction.values())pipe=pipe.setValue(com.simibubi.create.content.fluids.pipes.FluidPipeBlock.PROPERTY_BY_DIRECTION.get(side),side.getAxis()==Direction.Axis.X);
-        h.setBlock(new BlockPos(7,4,5),pipe);
+        h.setBlock(new BlockPos(6,4,5),pipe);
         h.setBlock(pump,com.simibubi.create.AllBlocks.MECHANICAL_PUMP.getDefaultState().setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING,Direction.WEST));
         h.setBlock(cog,com.simibubi.create.AllBlocks.COGWHEEL.getDefaultState().setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.AXIS,Direction.Axis.X));
         h.setBlock(motor,com.simibubi.create.AllBlocks.CREATIVE_MOTOR.getDefaultState().setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING,Direction.EAST));
@@ -66,10 +66,10 @@ public class ColumnConsolidationGameTests {
         }
         var owner=(FractionatingColumnBlockEntity)h.getBlockEntity(origin.offset(8,1,13));owner.rebuild();
         var recipe=DistillationProfile.fraction("distill_crude");
-        var source=((com.simibubi.create.content.fluids.tank.FluidTankBlockEntity)h.getBlockEntity(origin.offset(13,3,13))).getTankInventory();
+        var source=((com.simibubi.create.content.fluids.tank.FluidTankBlockEntity)h.getBlockEntity(origin.offset(12,3,13))).getTankInventory();
         source.fill(feed(recipe,4),EXECUTE);
         h.runAfterDelay(5,()->{
-            ((com.simibubi.create.content.kinetics.motor.CreativeMotorBlockEntity)h.getBlockEntity(origin.offset(12,2,13))).generatedSpeed.setValue(64);
+            ((com.simibubi.create.content.kinetics.motor.CreativeMotorBlockEntity)h.getBlockEntity(origin.offset(11,2,13))).generatedSpeed.setValue(64);
             for(int i=0;i<5;i++)((com.simibubi.create.content.kinetics.motor.CreativeMotorBlockEntity)h.getBlockEntity(origin.offset(9,5-i,12-2*i))).generatedSpeed.setValue(64);
         });
         h.succeedWhen(()->{
@@ -87,7 +87,7 @@ public class ColumnConsolidationGameTests {
         int index=0;
         for(var process:ProcessRecipe.all())if(process.module()==ProcessModule.FRACTION_SEPARATOR) {
             var recipe=DistillationProfile.fraction(process.id());
-            var owner=DistillationGameTests.build(h.getLevel(),h.absolutePos(fractionPosition(index++)),2,14);
+            var owner=DistillationGameTests.build(h.getLevel(),h.absolutePos(fractionPosition(index++)),1,14);
             var input=feed(recipe,1);var inlet=DistillationGameTests.inlet(owner,2);
             h.assertTrue(inlet.fill(input,SIMULATE)==input.getAmount() && owner.recipeId().equals("air") && owner.stock(0)==0,"A chemical feed preview does not change column mode or stocks");
             h.assertTrue(inlet.fill(input,EXECUTE)==input.getAmount() && owner.recipeId().equals(recipe.id()),"The existing tower accepts the former tray process: "+recipe.id());
@@ -106,19 +106,19 @@ public class ColumnConsolidationGameTests {
         h.succeed();
     }
     @GameTest(template="test_fractionation")
-    public static void chemicalCutsRunAtTheirMinimumHeightAtTwoByTwo(GameTestHelper h) {
+    public static void chemicalCutsRunAtTheirMinimumHeightInAOneBlockColumn(GameTestHelper h) {
         int index=0;
         for(var process:ProcessRecipe.all())if(process.module()==ProcessModule.FRACTION_SEPARATOR) {
             var recipe=DistillationProfile.fraction(process.id());int height=DistillationProfile.requiredHeight(recipe.id());
-            int width=2;
+            int width=1,batches=4;
             var owner=DistillationGameTests.build(h.getLevel(),h.absolutePos(fractionPosition(index++)),width,height);
-            var inlet=DistillationGameTests.inlet(owner,DistillationProfile.feedLayer(height));var input=feed(recipe,width*width);
+            var inlet=DistillationGameTests.inlet(owner,DistillationProfile.feedLayer(height));var input=feed(recipe,batches);
             h.assertTrue(inlet.fill(input,SIMULATE)==input.getAmount() && owner.recipeId().equals("air"),"Preview leaves the empty short tower unselected");
             h.assertTrue(inlet.fill(input,EXECUTE)==input.getAmount(),"A "+height+"-layer tower accepts "+recipe.id());
             DistillationGameTests.run(owner,recipe.ticks()+10);
             for(int slot=1;slot<=recipe.outputs().size();slot++) {
                 int layer=DistillationProfile.fractionLayer(slot,height,recipe.outputs().size());
-                var expected=recipe.outputs().get(slot-1).copyWithAmount(recipe.outputs().get(slot-1).getAmount()*width*width);
+                var expected=recipe.outputs().get(slot-1).copyWithAmount(recipe.outputs().get(slot-1).getAmount()*batches);
                 var output=DistillationGameTests.outlet(owner,layer);
                 h.assertTrue(output!=null && output.drain(expected,SIMULATE).getAmount()==expected.getAmount(),"Each compact cut has its own real output port");
                 h.assertTrue(output.drain(expected,EXECUTE).getAmount()==expected.getAmount() && owner.stock(slot)==0,"A cut is emitted exactly once");
@@ -132,7 +132,7 @@ public class ColumnConsolidationGameTests {
         int index=0;
         for(var process:ProcessRecipe.all())if(process.module()==ProcessModule.FRACTION_SEPARATOR) {
             var recipe=DistillationProfile.fraction(process.id());int minimum=DistillationProfile.requiredHeight(recipe.id());
-            var owner=DistillationGameTests.build(h.getLevel(),h.absolutePos(fractionPosition(index++)),2,minimum-1);
+            var owner=DistillationGameTests.build(h.getLevel(),h.absolutePos(fractionPosition(index++)),1,minimum-1);
             var inlet=DistillationGameTests.inlet(owner,DistillationProfile.feedLayer(minimum-1));
             h.assertTrue(inlet==null || inlet.fill(feed(recipe,1),EXECUTE)==0,"An undersized tower cannot accept this recipe");
             for(int height=minimum;height<=14;height++) {
@@ -152,7 +152,7 @@ public class ColumnConsolidationGameTests {
     }
     @GameTest(template="test_fractionation")
     public static void hotCrudeIsRequiredAndResidualProductsPreventChangingFeed(GameTestHelper h) {
-        var owner=DistillationGameTests.build(h.getLevel(),h.absolutePos(new BlockPos(5,2,5)),2,14);
+        var owner=DistillationGameTests.build(h.getLevel(),h.absolutePos(new BlockPos(5,2,5)),1,14);
         var inlet=DistillationGameTests.inlet(owner,2);
         h.assertTrue(inlet.fill(new FluidStack(CEPetroFluids.CRUDE_OIL.get(),1000),EXECUTE)==0,"Cold crude cannot bypass its existing 620 K heating requirement");
         h.assertTrue(inlet.fill(FluidThermal.at(FluidForm.PREHEATED_CRUDE_OIL.stack(1000),650),EXECUTE)==1000,"Heated crude selects distillation");
@@ -164,7 +164,7 @@ public class ColumnConsolidationGameTests {
     }
     @GameTest(template="test_fractionation")
     public static void chemicalStockAndProgressSurviveARealControllerNbtReload(GameTestHelper h) {
-        var at=h.absolutePos(new BlockPos(5,2,5));var owner=DistillationGameTests.build(h.getLevel(),at,2,5);var recipe=DistillationProfile.fraction("distill_crude");
+        var at=h.absolutePos(new BlockPos(5,2,5));var owner=DistillationGameTests.build(h.getLevel(),at,1,5);var recipe=DistillationProfile.fraction("distill_crude");
         DistillationGameTests.inlet(owner,2).fill(feed(recipe,2),EXECUTE);DistillationGameTests.run(owner,50);
         // The column distils continuously, so halfway through the cycle part of the feed is already a product.
         int feedLeft=owner.stock(0), made=owner.stock(1);
@@ -179,42 +179,35 @@ public class ColumnConsolidationGameTests {
     }
     @GameTest(template="test_fractionation")
     public static void breakingAndRepairingAnEmptyTopCellKeepsChemicalFeedInItsCells(GameTestHelper h) {
-        var at=h.absolutePos(new BlockPos(5,2,5));var owner=DistillationGameTests.build(h.getLevel(),at,2,14);
+        var at=h.absolutePos(new BlockPos(5,2,5));var owner=DistillationGameTests.build(h.getLevel(),at,1,14);
         DistillationGameTests.inlet(owner,2).fill(feed(DistillationProfile.fraction("distill_crude"),2),EXECUTE);
-        h.getLevel().removeBlock(at.offset(1,13,1),false);
+        h.getLevel().removeBlock(at.offset(0,13,0),false);
         int total=0;
-        for(int y=0;y<14;y++)for(int x=0;x<2;x++)for(int z=0;z<2;z++)if(h.getLevel().getBlockEntity(at.offset(x,y,z)) instanceof FractionatingColumnBlockEntity part) {
+        for(int y=0;y<14;y++)for(int x=0;x<1;x++)for(int z=0;z<1;z++)if(h.getLevel().getBlockEntity(at.offset(x,y,z)) instanceof FractionatingColumnBlockEntity part) {
             var data=part.saveWithoutMetadata(h.getLevel().registryAccess());for(int n:data.getIntArray("Held"))total+=n;
         }
         h.assertTrue(total==2000,"Structure splitting keeps the feed in the cells that actually contain it");
-        h.getLevel().setBlock(at.offset(1,13,1),CEDistillation.COLUMN.get().defaultBlockState(),3);
-        ((FractionatingColumnBlockEntity)h.getLevel().getBlockEntity(at.offset(1,13,1))).rebuild();
+        h.getLevel().setBlock(at.offset(0,13,0),CEDistillation.COLUMN.get().defaultBlockState(),3);
+        ((FractionatingColumnBlockEntity)h.getLevel().getBlockEntity(at.offset(0,13,0))).rebuild();
         var restored=((FractionatingColumnBlockEntity)h.getLevel().getBlockEntity(at)).getControllerBE();
         h.assertTrue(restored.ready() && restored.stock(0)==2000 && restored.recipeId().equals("distill_crude"),"Repair regroups the same finite chemical inventory and process");h.succeed();
     }
     @GameTest(template="test_fractionation")
-    public static void unsupportedExpansionAndReloadPreserveFeedUntilTwoByTwoIsRestored(GameTestHelper h) {
-        var at=h.absolutePos(new BlockPos(5,2,5));var owner=DistillationGameTests.build(h.getLevel(),at,2,5);
+    public static void aNeighbouringColumnStaysSeparateAndTheFeedSurvivesReload(GameTestHelper h) {
+        var at=h.absolutePos(new BlockPos(5,2,5));var owner=DistillationGameTests.build(h.getLevel(),at,1,5);
         var recipe=DistillationProfile.fraction("distill_crude");
         DistillationGameTests.inlet(owner,2).fill(feed(recipe,2),EXECUTE);
-        var stale=DistillationGameTests.inlet(owner,2);var outlet=DistillationGameTests.outlet(owner,4);
-        for(int y=0;y<5;y++)for(int x=0;x<3;x++)for(int z=0;z<3;z++)if(x==2 || z==2)
+        for(int y=0;y<5;y++)for(int x=1;x<3;x++)for(int z=0;z<3;z++)
             h.getLevel().setBlock(at.offset(x,y,z),CEDistillation.COLUMN.get().defaultBlockState(),3);
         ((FractionatingColumnBlockEntity)h.getLevel().getBlockEntity(at.offset(2,4,2))).rebuild();
         owner=((FractionatingColumnBlockEntity)h.getLevel().getBlockEntity(at)).getControllerBE();
-        h.assertTrue(!owner.ready() && owner.getWidth()==3 && stale.fill(feed(recipe,1),EXECUTE)==0 && outlet.drain(1000,EXECUTE).isEmpty(),"Expanding to 3×3 disables processing and stale ports");
+        h.assertTrue(!owner.status().equals("width") && owner.getWidth()==1 && owner.getBlockPos().equals(at) && owner.stock(0)==2000,"Columns built beside it never merge into a wider column: "+owner.ready()+" "+owner.getWidth()+" "+owner.getBlockPos()+" "+at+" "+owner.stock(0)+" "+owner.status());
         var lookup=h.getLevel().registryAccess();owner.loadWithComponents(owner.saveWithoutMetadata(lookup),lookup);owner.rebuild();
-        DistillationGameTests.run(owner,300);int total=0;
-        for(int y=0;y<5;y++)for(int x=0;x<3;x++)for(int z=0;z<3;z++) {
-            var part=(FractionatingColumnBlockEntity)h.getLevel().getBlockEntity(at.offset(x,y,z));
-            for(int amount:part.saveWithoutMetadata(lookup).getIntArray("Held"))total+=amount;
-        }
-        h.assertTrue(total==2000 && !owner.ready(),"Reloading an unsupported tower keeps all paid feed without running it");
-        for(int y=0;y<5;y++)for(int x=0;x<3;x++)for(int z=0;z<3;z++)if(x==2 || z==2)h.getLevel().removeBlock(at.offset(x,y,z),false);
-        ((FractionatingColumnBlockEntity)h.getLevel().getBlockEntity(at.offset(1,4,1))).rebuild();
+        for(int y=0;y<5;y++)for(int x=1;x<3;x++)for(int z=0;z<3;z++)h.getLevel().removeBlock(at.offset(x,y,z),false);
+        ((FractionatingColumnBlockEntity)h.getLevel().getBlockEntity(at.offset(0,4,0))).rebuild();
         var restored=((FractionatingColumnBlockEntity)h.getLevel().getBlockEntity(at)).getControllerBE();
-        h.assertTrue(restored.ready() && restored.getWidth()==2 && restored.stock(0)==2000,"Removing the empty extension restores the same finite feed");
+        h.assertTrue(restored.ready() && restored.getWidth()==1 && restored.stock(0)==2000,"The reloaded column keeps the same finite feed");
         DistillationGameTests.run(restored,110);int products=0;for(int slot=1;slot<6;slot++)products+=restored.stock(slot);
-        h.assertTrue(restored.stock(0)==0 && products==2000,"The restored 2×2 tower processes each paid batch once");h.succeed();
+        h.assertTrue(restored.stock(0)==0 && products==2000,"The column processes each paid batch once");h.succeed();
     }
 }

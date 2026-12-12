@@ -17,7 +17,7 @@ public class AirColumnGameTests {
 
     @GameTest(template="test_fractionation",timeoutTicks=100)
     public static void wetAirIsRejectedAndWarmDryAirIsAccepted(GameTestHelper h) {
-        var owner=DistillationGameTests.build(h.getLevel(),h.absolutePos(new BlockPos(5,2,5)),2,14);
+        var owner=DistillationGameTests.build(h.getLevel(),h.absolutePos(new BlockPos(5,2,5)),1,14);
         var feed=DistillationGameTests.inlet(owner,2);
         h.assertTrue(feed.fill(air(1000,300,8e5),EXECUTE)==1000,"Warm dry air is accepted as cooldown air");
         h.assertTrue(feed.fill(AirImpurities.with(air(1000,300,8e5),AirImpurities.AMBIENT),EXECUTE)==0,"Wet warm air is rejected");
@@ -26,7 +26,7 @@ public class AirColumnGameTests {
     }
     @GameTest(template="test_fractionation",timeoutTicks=300)
     public static void coldGasWithoutRefluxLeavesAsColdAir(GameTestHelper h) {
-        var owner=DistillationGameTests.build(h.getLevel(),h.absolutePos(new BlockPos(5,2,5)),2,14);
+        var owner=DistillationGameTests.build(h.getLevel(),h.absolutePos(new BlockPos(5,2,5)),1,14);
         h.assertTrue(DistillationGameTests.inlet(owner,2).fill(air(4000,100,130000),EXECUTE)==4000,"Dry air at 100 K enters");
         DistillationGameTests.run(owner,4*DistillationProfile.CYCLE_TICKS+5);
         var top=DistillationGameTests.outlet(owner,13);var bottom=DistillationGameTests.outlet(owner,0);
@@ -42,7 +42,7 @@ public class AirColumnGameTests {
     }
     @GameTest(template="test_fractionation",timeoutTicks=400)
     public static void liquidAirGivesLiquidProductsUpToTheLiquidFed(GameTestHelper h) {
-        var owner=DistillationGameTests.build(h.getLevel(),h.absolutePos(new BlockPos(5,2,5)),2,14);
+        var owner=DistillationGameTests.build(h.getLevel(),h.absolutePos(new BlockPos(5,2,5)),1,14);
         int ratio=PhaseChange.ofLiquid(FluidForm.LIQUID_AIR.stack(1)).ratio(),fed=14;
         h.assertTrue(DistillationGameTests.inlet(owner,2).fill(FluidForm.LIQUID_AIR.stack(fed),EXECUTE)==fed,"Dry liquid air enters");
         DistillationGameTests.run(owner,(fed*ratio/1000+1)*DistillationProfile.CYCLE_TICKS+5);

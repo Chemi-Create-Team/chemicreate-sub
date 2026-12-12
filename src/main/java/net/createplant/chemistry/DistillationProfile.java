@@ -11,8 +11,8 @@ import net.neoforged.neoforge.fluids.FluidStack;
  * so that mass is kept, every slot counts gas mB: liquid oxygen leaving is converted at its density ratio.
  */
 public final class DistillationProfile {
-    // Detect three-wide groups as a whole so they cannot hide an operating two-wide subset.
-    public static final int MAX_WIDTH=3, REQUIRED_WIDTH=2, HEIGHT=14, BUFFER_PER_BLOCK=1000, CYCLE_TICKS=100, AIR_BATCH=1000;
+    // A column is one block wide (drawn as a 40 px octagon); each block does the work of the former 2x2 layer: four batches, 4000 mB buffers.
+    public static final int MAX_WIDTH=1, REQUIRED_WIDTH=1, BATCHES=4, HEIGHT=14, BUFFER_PER_BLOCK=4000, CYCLE_TICKS=100, AIR_BATCH=1000;
     public static final int AIR=0, OXYGEN=1, ARGON=2, NITROGEN=3, SLOTS=6;
     public static final int[] PRODUCT={OXYGEN,ARGON,NITROGEN}, PRODUCT_AMOUNT={210,10,780};
     private static final int[] OUTLET_SLOTS={OXYGEN,ARGON,NITROGEN}, OUTLET_LAYERS={0,9,13};

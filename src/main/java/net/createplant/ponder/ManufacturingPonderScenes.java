@@ -340,14 +340,11 @@ public final class ManufacturingPonderScenes {
             int slot = air ? net.createplant.chemistry.DistillationProfile.outlet(index)
                 : net.createplant.chemistry.DistillationProfile.fractionSlot(index,height,recipe==null ? 0 : recipe.fluidProducts().size());
             int active = recipe != null && slot <= recipe.fluidProducts().size() ? slot : 0;
-            for(int x=0;x<2;x++)for(int z=0;z<2;z++) {
-                int cut=x==0 && z==0 ? active : 0;
-                scene.world().modifyBlock(at.offset(x,layer,z), state -> state.setValue(FractionatingColumnBlock.CUT, cut), false);
-            }
+            scene.world().modifyBlock(at.above(layer), state -> state.setValue(FractionatingColumnBlock.CUT, active), false);
         }
         scene.world().modifyBlockEntity(at, FractionatingColumnBlockEntity.class, be -> {
             var lookup = be.getLevel().registryAccess();var tag = be.writeClient(new CompoundTag(), lookup);
-            tag.putBoolean("Valid", true);tag.putInt("Width", 2);tag.putInt("Height", height);tag.putInt("Capacity", height*4000);
+            tag.putBoolean("Valid", true);tag.putInt("Width", 1);tag.putInt("Height", height);tag.putInt("Capacity", height*4000);
             tag.putString("ActiveRecipe", air ? "air" : process.recipe().substring(8));tag.putString("Status", complete ? "waiting" : "running");
             int[] stocks = new int[6];
             if (complete && recipe != null) for (int slot = 0; slot < recipe.fluidProducts().size(); slot++) stocks[slot + 1] = recipe.fluidProducts().get(slot).getAmount();

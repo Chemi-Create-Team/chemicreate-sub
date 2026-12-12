@@ -45,29 +45,34 @@ public class DistillationGameTests {
         } finally { }
     }
     @GameTest(template="test_fractionation",timeoutTicks=100)
-    public static void onlyTwoByTwoCrossSectionsFormWithTheSpecifiedPorts(GameTestHelper h) {
+    public static void onlyOneBlockWideColumnsFormWithTheSpecifiedPorts(GameTestHelper h) {
         for (int w=1;w<=3;w++) {
             BlockPos origin=h.absolutePos(new BlockPos(w*8,2,4));var owner=build(h.getLevel(),origin,w,13);
-            h.assertTrue(owner.ready()==(w==2) && (w!=2 || fill(inlet(owner,2),1000,EXECUTE)==0),"Thirteen layers can hold chemical fractions but must reject air in a "+w+"x"+w+" column");
-            for (int x=0;x<w;x++) for (int z=0;z<w;z++) h.getLevel().setBlock(origin.offset(x,13,z),CEDistillation.COLUMN.get().defaultBlockState(),3);
-            ((FractionatingColumnBlockEntity)h.getLevel().getBlockEntity(origin.offset(w-1,13,w-1))).rebuild();
-            owner=((FractionatingColumnBlockEntity)h.getLevel().getBlockEntity(origin)).getControllerBE();
-            if(w!=2) {
-                h.assertTrue(!owner.ready() && owner.status().equals("width"),"Only 2×2 may operate: "+w);
-                for(int y=0;y<14;y++)for(int x=0;x<w;x++)for(int z=0;z<w;z++)for(var side:Direction.values())
-                    h.assertTrue(port(owner,x,y,z,side)==null,"An unsupported cross-section exposes no fluid ports");
-                run(owner,200);h.assertTrue(!owner.ready(),"Ticking cannot reactivate an unsupported cross-section");continue;
+            if(w!=1) {
+                // Side-by-side columns never merge: every block column is its own one-wide column.
+                var controllers=new java.util.HashSet<BlockPos>();
+                for(int x=0;x<w;x++)for(int z=0;z<w;z++){
+                    var part=(FractionatingColumnBlockEntity)h.getLevel().getBlockEntity(origin.offset(x,12,z));part.rebuild();var c=part.getControllerBE();
+                    h.assertTrue(c.getWidth()==1 && c.getHeight()==13 && c.getBlockPos().getX()==origin.getX()+x && c.getBlockPos().getZ()==origin.getZ()+z,"Adjacent columns stay separate one-wide columns: "+w);
+                    controllers.add(c.getBlockPos());
+                }
+                h.assertTrue(controllers.size()==w*w,"Each block column has its own controller");
+                continue;
             }
-            h.assertTrue(owner.getWidth()==w && owner.getHeight()==14 && owner.ready(),"The fourteenth layer forms the "+w+"x"+w+" column: "+owner.status());
-            h.assertTrue(owner.batchCapacity()==w*w,"Area determines simultaneous batches");
-            BlockPos air=origin.offset(w-1,2,(w-1)/2);
+            h.assertTrue(owner.ready() && fill(inlet(owner,2),1000,EXECUTE)==0,"Thirteen layers can hold chemical fractions but must reject air in a "+w+"x"+w+" column");
+            h.getLevel().setBlock(origin.offset(0,13,0),CEDistillation.COLUMN.get().defaultBlockState(),3);
+            ((FractionatingColumnBlockEntity)h.getLevel().getBlockEntity(origin.offset(0,13,0))).rebuild();
+            owner=((FractionatingColumnBlockEntity)h.getLevel().getBlockEntity(origin)).getControllerBE();
+            h.assertTrue(owner.getWidth()==w && owner.getHeight()==14 && owner.ready(),"The fourteenth layer forms the column: "+owner.status());
+            h.assertTrue(owner.batchCapacity()==4,"The one-wide column runs four simultaneous batches");
+            BlockPos air=origin.offset(0,2,0);
             h.assertTrue(FluidPipeBlock.canConnectTo(h.getLevel(),air,h.getLevel().getBlockState(air),Direction.WEST)
                 && !FluidPipeBlock.canConnectTo(h.getLevel(),air,h.getLevel().getBlockState(air),Direction.EAST)
                 && !FluidPipeBlock.canConnectTo(h.getLevel(),air,h.getLevel().getBlockState(air),Direction.DOWN),"Create pipes recognize the east inlet and reject the other faces of its layer");
             for (int layer=0;layer<14;layer++) {
                 boolean in=layer==2,out=layer==0 || layer==9 || layer==13;
                 h.assertTrue((inlet(owner,layer)!=null)==in && (outlet(owner,layer)!=null)==out,"Layer "+(layer+1)+" has the expected ports");
-                h.assertTrue(port(owner,(w-1)/2,layer,w-1,Direction.SOUTH)==null && (port(owner,0,layer,(w-1)/2,Direction.WEST)==null)!=(owner.airMode() && w<=2 && (layer==0 || layer==13)) && port(owner,(w-1)/2,layer,(w-1)/2,Direction.UP)==null,"No other face exposes a port (in air mode the west face of the outlet cell draws the liquid)");
+                h.assertTrue(port(owner,0,layer,0,Direction.SOUTH)==null && (port(owner,0,layer,0,Direction.WEST)==null)!=(owner.airMode() && (layer==0 || layer==13)) && port(owner,0,layer,0,Direction.UP)==null,"No other face exposes a port (in air mode the west face of the outlet cell draws the liquid)");
             }
             run(owner,20);long scans=owner.structureScans();run(owner,200);h.assertTrue(owner.structureScans()==scans,"Waiting ticks reuse the structure cache");
         }
@@ -75,7 +80,7 @@ public class DistillationGameTests {
     }
     @GameTest(template="test_fractionation",timeoutTicks=150)
     public static void anExtraLayerStopsTheColumnAndRemovingItRecovers(GameTestHelper h) {
-        int w=2;
+        int w=1;
         BlockPos origin=h.absolutePos(new BlockPos(w*8,2,4));var owner=build(h.getLevel(),origin,w,14);
         h.assertTrue(owner.ready(),"A complete column is valid for width "+w);
         IFluidHandler stale=inlet(owner,2);
@@ -89,7 +94,7 @@ public class DistillationGameTests {
     }
     @GameTest(template="test_fractionation",timeoutTicks=600)
     public static void airSplitsIntoTheAirCompositionAtThreeOutletsAndKeepsItsMass(GameTestHelper h) {
-        var owner=build(h.getLevel(),h.absolutePos(new BlockPos(5,2,5)),2,14);reflux(owner);
+        var owner=build(h.getLevel(),h.absolutePos(new BlockPos(5,2,5)),1,14);reflux(owner);
         var feed=inlet(owner,2);
         h.assertTrue(fill(feed,1000,SIMULATE)==1000 && owner.stock(DistillationProfile.AIR)==0,"Simulating the feed does not fill the hold-up");
         h.assertTrue(feed.fill(new FluidStack(CEFluids.NITROGEN_GAS.get(),1000),EXECUTE)==0,"The air inlet takes only air");
@@ -109,18 +114,18 @@ public class DistillationGameTests {
     }
     @GameTest(template="test_fractionation",timeoutTicks=100)
     public static void compressedCooledAirIsLiquefiedInTheColdBox(GameTestHelper h) {
-        var owner=build(h.getLevel(),h.absolutePos(new BlockPos(5,2,5)),2,14);reflux(owner);var feed=inlet(owner,2);
+        var owner=build(h.getLevel(),h.absolutePos(new BlockPos(5,2,5)),1,14);reflux(owner);var feed=inlet(owner,2);
         h.assertTrue(feed.fill(net.createplant.thermal.AirImpurities.with(new FluidStack(CEFluids.AIR_GAS.get(),1000),net.createplant.thermal.AirImpurities.AMBIENT),EXECUTE)==0,"Atmospheric wet air is rejected");
         h.assertTrue(fill(feed,1000,EXECUTE)==1000,"Typed compressed air is accepted");run(owner,DistillationProfile.CYCLE_TICKS+5);
         h.assertTrue(owner.stock(DistillationProfile.AIR)==0 && outlet(owner,13).drain(1000,EXECUTE).getAmount()==780,"One fixed air batch is separated");h.succeed();
     }
     @GameTest(template="test_fractionation",timeoutTicks=200)
     public static void aPumpFeedsColdDryAirFromATankIntoTheColumn(GameTestHelper h) {
-        var owner=build(h.getLevel(),h.absolutePos(new BlockPos(5,2,5)),2,14);
-        BlockPos pump=new BlockPos(7,4,5),tank=new BlockPos(8,4,5),motor=new BlockPos(8,4,6);
+        var owner=build(h.getLevel(),h.absolutePos(new BlockPos(5,2,5)),1,14);
+        BlockPos pump=new BlockPos(6,4,5),tank=new BlockPos(7,4,5),motor=new BlockPos(7,4,6);
         h.setBlock(tank,CETransport.GAS_RECEIVER.get().defaultBlockState().setValue(PulsationTubeBlock.AXIS,Direction.Axis.X));
         h.setBlock(pump,com.simibubi.create.AllBlocks.MECHANICAL_PUMP.getDefaultState().setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING,Direction.WEST));
-        h.setBlock(new BlockPos(7,4,6),com.simibubi.create.AllBlocks.COGWHEEL.getDefaultState().setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.AXIS,Direction.Axis.X));
+        h.setBlock(new BlockPos(6,4,6),com.simibubi.create.AllBlocks.COGWHEEL.getDefaultState().setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.AXIS,Direction.Axis.X));
         h.setBlock(motor,com.simibubi.create.AllBlocks.CREATIVE_MOTOR.getDefaultState().setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING,Direction.WEST));
         var stored=((com.simibubi.create.content.fluids.tank.FluidTankBlockEntity)h.getBlockEntity(tank)).getTankInventory();
         stored.fill(net.createplant.thermal.FluidState.with(new FluidStack(CEFluids.AIR_GAS.get(),80000),100,130000),EXECUTE);
@@ -132,7 +137,7 @@ public class DistillationGameTests {
     }
     @GameTest(template="test_fractionation",timeoutTicks=150)
     public static void fourParallelAirBatchesConserveVolume(GameTestHelper h) {
-        var owner=build(h.getLevel(),h.absolutePos(new BlockPos(5,2,5)),2,14);reflux(owner);
+        var owner=build(h.getLevel(),h.absolutePos(new BlockPos(5,2,5)),1,14);reflux(owner);
         int held=owner.stock(DistillationProfile.OXYGEN)+owner.stock(DistillationProfile.ARGON)+owner.stock(DistillationProfile.NITROGEN);
         h.assertTrue(owner.batchCapacity()==4 && fill(inlet(owner,2),4000,EXECUTE)==4000,"The 2×2 tower admits four parallel batches");
         run(owner,DistillationProfile.CYCLE_TICKS+5);
@@ -141,7 +146,7 @@ public class DistillationGameTests {
     }
     @GameTest(template="test_fractionation",timeoutTicks=100)
     public static void fullOutputsAndRedstoneConsumeNothing(GameTestHelper h) {
-        var owner=build(h.getLevel(),h.absolutePos(new BlockPos(5,2,5)),2,14);
+        var owner=build(h.getLevel(),h.absolutePos(new BlockPos(5,2,5)),1,14);
         reflux(owner);int maximum=(owner.capacity()-owner.stock(DistillationProfile.NITROGEN))/780;
         // The column separates continuously: it fills its nitrogen buffer to the brim and keeps the air it has no room for.
         for (int batch=0;batch<=maximum;batch++) { fill(inlet(owner,2),1000,EXECUTE);run(owner,DistillationProfile.CYCLE_TICKS+5); }
@@ -157,7 +162,7 @@ public class DistillationGameTests {
     }
     @GameTest(template="test_fractionation",timeoutTicks=100)
     public static void reloadKeepsStockAndProgressWithoutDuplicatingABatch(GameTestHelper h) {
-        var owner=build(h.getLevel(),h.absolutePos(new BlockPos(5,2,5)),2,14);
+        var owner=build(h.getLevel(),h.absolutePos(new BlockPos(5,2,5)),1,14);
         fill(inlet(owner,2),1200,EXECUTE);run(owner,50);
         int[] before={owner.stock(DistillationProfile.AIR),owner.stock(DistillationProfile.OXYGEN),owner.stock(DistillationProfile.NITROGEN)};
         var saved=owner.saveWithoutMetadata(h.getLevel().registryAccess());owner.loadWithComponents(saved,h.getLevel().registryAccess());owner.rebuild();
@@ -172,7 +177,7 @@ public class DistillationGameTests {
         h.succeed();
     }
     @GameTest(template="test_fractionation")
-    public static void rectangularColumnsCannotHideAnOperatingTwoByTwoSubset(GameTestHelper h) {
+    public static void rectangularColumnsAreIndependentOneBlockColumns(GameTestHelper h) {
         int index=0;
         for(int[] size:new int[][]{{1,2},{2,3},{3,2}}) {
             var at=h.absolutePos(new BlockPos(3+index++*8,2,5));
@@ -181,8 +186,8 @@ public class DistillationGameTests {
             for(int y=0;y<5;y++)for(int x=0;x<size[0];x++)for(int z=0;z<size[1];z++)
                 ((FractionatingColumnBlockEntity)h.getLevel().getBlockEntity(at.offset(x,y,z))).rebuild();
             for(int y=0;y<5;y++)for(int x=0;x<size[0];x++)for(int z=0;z<size[1];z++) {
-                var part=(FractionatingColumnBlockEntity)h.getLevel().getBlockEntity(at.offset(x,y,z));
-                h.assertTrue(!part.getControllerBE().ready(),"A connected rectangular extension cannot leave an operating 2×2 subset");
+                var part=(FractionatingColumnBlockEntity)h.getLevel().getBlockEntity(at.offset(x,y,z));var c=part.getControllerBE();
+                h.assertTrue(c.getWidth()==1 && c.getBlockPos().getX()==at.getX()+x && c.getBlockPos().getZ()==at.getZ()+z,"A rectangular block group splits into independent one-wide columns");
             }
         }
         h.succeed();

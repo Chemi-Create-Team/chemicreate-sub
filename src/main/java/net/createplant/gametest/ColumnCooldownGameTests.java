@@ -22,7 +22,7 @@ public class ColumnCooldownGameTests {
 
     @GameTest(template="test_fractionation",timeoutTicks=100)
     public static void warmDryAirLeavesUnseparatedAsAir(GameTestHelper h) {
-        var owner=DistillationGameTests.build(h.getLevel(),h.absolutePos(new BlockPos(5,2,5)),2,14);owner.setColumnKelvin(293.15);
+        var owner=DistillationGameTests.build(h.getLevel(),h.absolutePos(new BlockPos(5,2,5)),1,14);owner.setColumnKelvin(293.15);
         h.assertTrue(DistillationGameTests.inlet(owner,2).fill(air(3000,300),EXECUTE)==3000,"Warm dry air is accepted");
         DistillationGameTests.run(owner,10);
         h.assertTrue(owner.status().equals("cooldown"),"Status: "+owner.status());
@@ -34,7 +34,7 @@ public class ColumnCooldownGameTests {
     }
     @GameTest(template="test_fractionation",timeoutTicks=100)
     public static void wetWarmAirIsStillRejected(GameTestHelper h) {
-        var owner=DistillationGameTests.build(h.getLevel(),h.absolutePos(new BlockPos(5,2,5)),2,14);owner.setColumnKelvin(293.15);
+        var owner=DistillationGameTests.build(h.getLevel(),h.absolutePos(new BlockPos(5,2,5)),1,14);owner.setColumnKelvin(293.15);
         var feed=DistillationGameTests.inlet(owner,2);
         h.assertTrue(feed.fill(AirImpurities.with(air(1000,300),AirImpurities.AMBIENT),EXECUTE)==0,"Wet warm air is rejected");
         h.assertTrue(DistillationGameTests.outlet(owner,13).getFluidInTank(0).isEmpty(),"Nothing entered");
@@ -43,7 +43,7 @@ public class ColumnCooldownGameTests {
     }
     @GameTest(template="test_fractionation",timeoutTicks=100)
     public static void coldFeedCoolsTheColumnAndLiquidGivesNitrogen(GameTestHelper h) {
-        var owner=DistillationGameTests.build(h.getLevel(),h.absolutePos(new BlockPos(5,2,5)),2,14);owner.setColumnKelvin(293.15);
+        var owner=DistillationGameTests.build(h.getLevel(),h.absolutePos(new BlockPos(5,2,5)),1,14);owner.setColumnKelvin(293.15);
         var feed=DistillationGameTests.inlet(owner,2);
         h.assertTrue(feed.fill(air(1000,300),EXECUTE)==1000 && feed.fill(air(40000,100),EXECUTE)==40000,"Warm then plenty of cold air enter");
         DistillationGameTests.run(owner,11*DistillationProfile.CYCLE_TICKS+5);

@@ -146,14 +146,14 @@ public final class PlantTutorialGameTests {
             if(!state.getString("Name").equals(CreatePlant.MOD_ID+":fractionating_column"))continue;
             var pos=cell.getList("pos",Tag.TAG_INT);var at=new net.minecraft.core.BlockPos(pos.getInt(0),pos.getInt(1),pos.getInt(2));
             var data=cell.getCompound("nbt");var owner=data.contains("Controller") ? net.minecraft.core.BlockPos.of(data.getLong("Controller")) : at;
-            if(!state.getCompound("Properties").getString("width").equals("2") || data.getInt("Width")!=2)
-                issues.add(context+": a fractionator lesson must use the operating 2×2 cross-section");
+            if(!state.getCompound("Properties").getString("width").equals("1") || data.getInt("Width")!=1)
+                issues.add(context+": a fractionator lesson must use the operating one-block-wide column");
             int height=data.getInt("Height");heights.putIfAbsent(owner,height);columns.merge(owner,1,Integer::sum);
-            if(height<2 || height>14 || at.getX()<owner.getX() || at.getX()>owner.getX()+1 || at.getZ()<owner.getZ() || at.getZ()>owner.getZ()+1 || at.getY()<owner.getY() || at.getY()>=owner.getY()+height)
+            if(height<2 || height>14 || at.getX()!=owner.getX() || at.getZ()!=owner.getZ() || at.getY()<owner.getY() || at.getY()>=owner.getY()+height)
                 issues.add(context+": fractionator cell/controller coordinates are inconsistent");
         }
-        for(var column:columns.entrySet())if(column.getValue()!=4*heights.get(column.getKey()))
-            issues.add(context+": a fractionator lesson has an incomplete 2×2 layer");
+        for(var column:columns.entrySet())if(column.getValue()!=heights.get(column.getKey()))
+            issues.add(context+": a fractionator lesson has a missing layer");
         return issues;
     }
 }

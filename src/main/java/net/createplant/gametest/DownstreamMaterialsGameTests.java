@@ -201,7 +201,7 @@ public final class DownstreamMaterialsGameTests {
     private static FluidStack cut(GameTestHelper h, BlockPos pos, String name, FluidStack feed, int index) {
         var profile = DistillationProfile.fraction(name);
         int height = DistillationProfile.requiredHeight(name);
-        var column = DistillationGameTests.build(h.getLevel(), h.absolutePos(pos), 2, height);
+        var column = DistillationGameTests.build(h.getLevel(), h.absolutePos(pos), 1, height);
         fill(h, DistillationGameTests.inlet(column, DistillationProfile.feedLayer(height)), feed);
         DistillationGameTests.run(column, profile.ticks() + 10);
         var output = profile.outputs().get(index);

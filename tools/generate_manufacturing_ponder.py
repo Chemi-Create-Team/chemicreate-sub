@@ -263,7 +263,7 @@ def load_units():
     for recipe,height in heights.items():
         scene=column_unit(height,recipe=='operation:air_separation')
         old=ponder.OUT;ponder.OUT=TEMPLATE_DATA;scene.save('_column');ponder.OUT=old
-        units['column:'+recipe]=(nbtlib.load(TEMPLATE_DATA/'_column.nbt'),(5,1,5),(7,min(3,height),5),(5,height,4))
+        units['column:'+recipe]=(nbtlib.load(TEMPLATE_DATA/'_column.nbt'),(5,1,5),(6,min(3,height),5),(5,height,4))
         (TEMPLATE_DATA/'_column.nbt').unlink()
     return units
 
@@ -272,14 +272,12 @@ def column_unit(height,air):
     scene=ponder.Structure(11,height+2)
     layers=(1,10,14) if air else tuple(range(1,height+1))
     for y in range(1,height+1):
-        for x in range(2):
-            for z in range(2):
-                tags=[ponder.string('id',NS+'fractionating_column'),ponder.named(3,'Width',ponder.integer(2)),
-                    ponder.named(3,'Height',ponder.integer(height))]
-                if x or z or y!=1:tags.append(ponder.named(4,'Controller',struct.pack('>q',(5<<38)|(5<<12)|1)))
-                scene.block(5+x,y,5+z,NS+'fractionating_column',nbt=tags,width='2',cell=str(z*3+x),cut='0',
-                    inlet=str(int(x==1 and z==0 and y==min(3,height))),
-                    section='base' if y==1 else 'top' if y==height else 'service' if y==2 else 'body')
+        tags=[ponder.string('id',NS+'fractionating_column'),ponder.named(3,'Width',ponder.integer(1)),
+            ponder.named(3,'Height',ponder.integer(height))]
+        if y!=1:tags.append(ponder.named(4,'Controller',struct.pack('>q',(5<<38)|(5<<12)|1)))
+        scene.block(5,y,5,NS+'fractionating_column',nbt=tags,width='1',cell='0',cut='0',
+            inlet=str(int(y==min(3,height))),
+            section='base' if y==1 else 'top' if y==height else 'service' if y==2 else 'body')
     for index,y in enumerate(layers):
         scene.filter(5,y,4,'north');motor_pump(scene,5,y,3,'north')
         scene.filter(5,y,2,'north')
@@ -287,9 +285,9 @@ def column_unit(height,air):
         if z==0:scene.filter(5,y,1,'north')
         scene.block(5,y,z,'create:fluid_tank',bottom='true',top='true',shape='window')
     y=min(3,height)
-    pipe(scene,7,y,5,'east','west');motor_pump(scene,8,y,5,'west')
-    scene.block(10,y,5,'create:fluid_tank',bottom='true',top='true',shape='window')
-    pipe(scene,9,y,5,'east','west')
+    pipe(scene,6,y,5,'east','west');motor_pump(scene,7,y,5,'west')
+    scene.block(9,y,5,'create:fluid_tank',bottom='true',top='true',shape='window')
+    pipe(scene,8,y,5,'east','west')
     return scene
 
 
@@ -381,7 +379,7 @@ route('air', ('Separating industrial gases from air', '空気から工業用ガ�
     step('crafting', 'stainless_steel_pump', 'Fit a Create Nozzle facing open air and run a pump into one eye of the turbomachine.', 'Createのノズルを空気に向け、回転するポンプで遠心式ターボ機械の吸込口へ空気を送ります。', '让 Create 喷嘴的开口朝向空气，再用泵向离心式透平机械的一个吸气口送入空气。'),
     step('compressor', None, 'Turn the other eye with a Create shaft. Compressed air leaves upward from the two top cells of the side column.', 'もう一方の吸込口をCreateシャフトで回します。加圧空気は側面の列の上段2マスから上向きに出ます。', '用 Create 传动轴驱动另一个吸气口，压缩空气从侧面一列的上层两格向上排出。', 'air_gas_bucket'),
     step('compressor', None, 'Cool the hot turbomachine discharge in a driven radiator. The fractionation feed must remain at least 6 bar and no warmer than 40 °C.', '圧縮後の熱い空気を駆動したラジエーターで冷やします。分留塔へ6 bar以上・40℃以下で送ります。', '用有动力的散热器冷却压缩后的空气，以至少6 bar、最高40℃送入分馏塔。', 'air_gas_bucket'),
-    step('column', 'operation:air_separation', 'Build 2×2×14 and feed the east side of layer three. North outlets: liquid oxygen at 1, Ar at 10, N2 at 14. Amounts are gas-equivalent.', '2×2・14段に組み、東面3段目から給気します。北面出口は1段目が液体酸素、10段目がAr、14段目がN2です。量は気体換算です。', '搭建2×2×14塔，第三层东面进气，北面第一层出液氧、第十层Ar、第十四层N2，数量为气体当量。'),
+    step('column', 'operation:air_separation', 'Stack 14 layers one block wide and feed the east side of layer three. North outlets: liquid oxygen at 1, Ar at 10, N2 at 14. Amounts are gas-equivalent.', '2×2・14段に組み、東面3段目から給気します。北面出口は1段目が液体酸素、10段目がAr、14段目がN2です。量は気体換算です。', '搭建2×2×14塔，第三层东面进气，北面第一层出液氧、第十层Ar、第十四层N2，数量为气体当量。'),
     step('heat_exchanger', 'operation:exchange_olefins_oxygen', 'Warm the collected liquid oxygen in a heat exchanger when gaseous oxygen is required. Store cold products in cryogenic tanks and pipes. Keep every tower outlet available.', '酸素の気体が必要なら、液体酸素を熱交換器で温めて気化させます。低温の製品は極低温タンクと配管へ送り、分留塔の全出口を確保します。', '需要氧气时用换热器加热液氧使其气化，低温产品使用低温储罐与管道，保持塔的全部出口畅通。', 'oxygen_gas_bucket'),
     step('cold_box', 'operation:liquefy_nitrogen', 'Run nitrogen and cold He through the tube side and the shell side of the exchanger. Use cryogenic pipes for liquid nitrogen and return the He for recovery.', '熱交換器の管側と胴側へ窒素と低温Heを分けて流します。液体窒素は保冷配管へ、Heは回収側へ戻します。', '换热器管程与壳程分别通氮气和低温He，液氮用低温管线回收，He送回回收侧。', 'nitrogen_gas_bucket'),
 ])
@@ -405,7 +403,7 @@ route('nitric_fertilizer', ('From ammonia to nitric acid and fertilizers', 'ア�
     ['nitric_oxide_bucket', 'nitrogen_dioxide_bucket', 'nitric_acid_bucket', 'ammonium_nitrate', 'ammonium_sulfate'], [
     step('catalytic', 'process:oxidize_ammonia', "Load an oxidation catalyst into a reaction tower's baskets. Feed ammonia and oxygen into a bottom-layer side; collect the hot mixture from the bottom layer.", '反応塔のバスケットに酸化触媒を入れます。アンモニアと酸素を最下段の側面へ送り、高温混合物を最下段から回収します。', '向反应塔的篮中装入氧化催化剂，从底层侧面送入氨和氧，从底层回收高温混合物。'),
     step('cooling', None, 'Cool that mixture in a driven radiator before feeding the tower. Collect the cooled mixture from the opposite side outlet.', '混合物を駆動したラジエーターで冷やして分留塔へ送ります。冷却後の混合物を反対側の側面出口へ取り出します。', '用有动力的散热器冷却混合物后送塔，从对侧侧面出口取出冷却后的混合物。', None),
-    step('column', 'process:separate_nitric_oxide', 'A 2×2, 2-layer tower can separate this mixture into nitric oxide and water. This example keeps the existing 14-layer tower. Route the nitric oxide to its next oxidation step.', '一酸化窒素と水の分離には2×2・最低2段あれば十分です。図は既設の14段塔です。一酸化窒素を次の酸化工程へ送ります。', '一氧化氮和水需2×2截面、最低2层即可分离，图示沿用现有14层塔。将一氧化氮送入下一氧化工序。'),
+    step('column', 'process:separate_nitric_oxide', 'A one-block-wide, 2-layer tower can separate this mixture into nitric oxide and water. This example keeps the existing 14-layer tower. Route the nitric oxide to its next oxidation step.', '一酸化窒素と水の分離には2×2・最低2段あれば十分です。図は既設の14段塔です。一酸化窒素を次の酸化工程へ送ります。', '一氧化氮和水需2×2截面、最低2层即可分离，图示沿用现有14层塔。将一氧化氮送入下一氧化工序。'),
     step('catalytic', 'process:oxidize_nitric_oxide', 'Feed nitric oxide and oxygen into a reaction tower to obtain nitrogen dioxide. It needs the baskets but no catalyst.', '反応塔で一酸化窒素と酸素から二酸化窒素を作ります。バスケットは要りますが、触媒は要りません。', '在反应塔中用一氧化氮与氧气制取二氧化氮。需要篮，但不需要催化剂。'),
     step('absorber', 'process:absorb_nitric_acid', 'Stack an absorption tower four to eight storeys high: NO2 in at the bottom, water at the top. Collect acid at the bottom; return the NO from the top to oxidation.', '吸収塔を4～8段積み、NO2を下、水を上から入れます。硝酸は下から回収し、上から出るNOを酸化側へ戻します。', '吸收塔堆叠4～8节，NO2从下、水从上送入。硝酸从下部回收，顶部排出的NO返回氧化工序。'),
     step('vessel', 'pressure_reaction/ammonium_nitrate', 'Mix the recovered nitric acid with ammonia in an impeller vessel to make ammonium nitrate. Extract the solid through a funnel.', '回収した硝酸を撹拌翼入り槽でアンモニアと反応させ、硝酸アンモニウムをファンネルで取り出します。', '在搅拌槽中用硝酸与氨制取硝酸铵，经漏斗取出固体。'),
@@ -451,7 +449,7 @@ route('chlor_alkali', ('From salt to chlorine, soda and cleaning products', '塩
 route('petrochemical_feedstocks', ('Polymers 1 — oil to separated feedstocks', '樹脂の製造1　原油から原料ガスまで', '树脂制造1　原油到分离原料'),
     ['createdieselgenerators:crude_oil_bucket', 'createdieselgenerators:gasoline_bucket', 'naphtha_bucket', 'lubricating_oil_bucket', 'naphtha_bucket', 'ethylene_bucket', 'propylene_bucket'], [
     step('heating', None, 'Heat crude oil in a lidded vessel before distillation. The tower accepts crude at 620 K or above.', 'ふた付き槽で原油を予熱します。分留塔は620 K以上の原油を受け入れます。', '在带盖槽内预热原油，分馏塔接受620 K以上的原油。', 'createdieselgenerators:crude_oil_bucket'),
-    step('column', 'process:distill_crude', 'Crude oil needs a 2×2 column at least five layers high. In this 14-layer example, feed east at layer three and collect each north outlet separately.', '原油は2×2・最低5段で分留します。図の14段塔では東面3段目へ送り、北面の各出口を別タンクへつなぎます。', '原油使用2×2、至少五层塔。图示十四层塔从第三层东面供料，北侧各出口分别接罐。'),
+    step('column', 'process:distill_crude', 'Crude oil needs a column at least five layers high. In this 14-layer example, feed east at layer three and collect each north outlet separately.', '原油は2×2・最低5段で分留します。図の14段塔では東面3段目へ送り、北面の各出口を別タンクへつなぎます。', '原油使用2×2、至少五层塔。图示十四层塔从第三层东面供料，北侧各出口分别接罐。'),
     step('heating', None, 'Heat ordinary naphtha in a lidded vessel to 720 K. Supply cracking water separately.', '通常のナフサをふた付き槽で720 Kまで加熱し、分解用の水を別配管から供給します。', '将普通石脑油在带盖槽内加热至720 K，另一路供给裂解所需的水。', 'naphtha_bucket'),
     step('catalytic', 'process:crack_naphtha', 'Load a cracking catalyst into a reaction tower. Feed hot naphtha and water into a bottom-layer side; recover the hot olefin mixture from the bottom layer.', '反応塔に分解触媒を入れます。高温ナフサと水を最下段の側面へ送り、高温オレフィン混合物を最下段から回収します。', '向反应塔装入裂化催化剂，从底层侧面送入热石脑油和水，从底层回收热烯烃混合物。'),
     step('cooling', None, 'Cool the hot mixture before the next separation. Collect the cooled stream from the opposite side port and send it to the tower.', '高温混合物を次の分離前に冷やします。反対側の側面口から冷却後の流れを取り出し、分留塔へ送ります。', '下一次分离前冷却热混合物，从对侧侧面口回收冷却流并送入分馏塔。'),

@@ -163,7 +163,7 @@ public class FractionatingColumnBlockEntity extends SmartBlockEntity implements 
     }
     public boolean ready() { return valid && isController() && !geometryDirty && !connectivityPending && !isRemoved() && level!=null && loaded(1); }
     public long structureScans() { return structureScans; }
-    public int batchCapacity() { return width*width; }
+    public int batchCapacity() { return DistillationProfile.BATCHES*width*width; }
     public int capacity() { refreshStocks();return compatibleCapacity; }
     public boolean airMode() { return activeRecipe.equals("air"); }
     public String recipeId() { return activeRecipe; }

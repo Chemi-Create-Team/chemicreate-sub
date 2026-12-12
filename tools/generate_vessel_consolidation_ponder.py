@@ -48,18 +48,16 @@ def structures():
         scene = Structure(17,height+3)
         packed = (8 << 38) | (13 << 12) | 1
         for y in range(height):
-            for x in range(2):
-                for z in range(2):
-                    data=[string('id',NS+'fractionating_column'),named(3,'Width',integer(2)),named(3,'Height',integer(height))]
-                    if x or y or z:data.append(named(4,'Controller',struct.pack('>q',packed)))
-                    scene.block(8+x,y+1,13+z,NS+'fractionating_column',nbt=data,width='2',cell=str(z*3+x),
-                        section='base' if y==0 else 'top' if y==height-1 else 'service' if y==1 else 'body',
-                        inlet='1' if x==1 and z==0 and y==min(2,height-1) else '0',cut='0')
+            data=[string('id',NS+'fractionating_column'),named(3,'Width',integer(1)),named(3,'Height',integer(height))]
+            if y:data.append(named(4,'Controller',struct.pack('>q',packed)))
+            scene.block(8,y+1,13,NS+'fractionating_column',nbt=data,width='1',cell='0',
+                section='base' if y==0 else 'top' if y==height-1 else 'service' if y==1 else 'body',
+                inlet='1' if y==min(2,height-1) else '0',cut='0')
         inlet=1+min(2,height-1)
-        for x in (10,12):rated_pipe(scene,x,inlet,13,'stainless_steel_pipe','east','west')
-        scene.pump(11,inlet,13,'west');scene.block(13,inlet,13,'create:fluid_tank',bottom='true',top='true',shape='plain')
-        scene.block(11,inlet-1,13,'create:cogwheel',axis='x',waterlogged='false')
-        scene.block(12,inlet-1,13,'create:creative_motor',facing='west')
+        for x in (9,11):rated_pipe(scene,x,inlet,13,'stainless_steel_pipe','east','west')
+        scene.pump(10,inlet,13,'west');scene.block(12,inlet,13,'create:fluid_tank',bottom='true',top='true',shape='plain')
+        scene.block(10,inlet-1,13,'create:cogwheel',axis='x',waterlogged='false')
+        scene.block(11,inlet-1,13,'create:creative_motor',facing='west')
         layers=(13,9,0) if height==14 else tuple(range(height-1,-1,-1))
         for i,layer in enumerate(layers):
             y=layer+1;pump=11-2*i;tank=9-2*i

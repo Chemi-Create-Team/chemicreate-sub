@@ -155,9 +155,9 @@ public final class ManufacturingPonderGameTests {
                     var origin = new net.minecraft.core.BlockPos(process.offset() + 5, 1, 5);
                     long cells = blocks.entrySet().stream().filter(entry -> entry.getValue().getString("Name").equals(CreatePlant.MOD_ID + ":fractionating_column")
                         && entry.getKey().getX() >= process.offset() && entry.getKey().getX() < process.offset() + process.width()).count();
-                    helper.assertTrue(cells == 4L * height, "Every column layer is exactly 2×2: " + id);
+                    helper.assertTrue(cells == height, "Every column layer is exactly one block: " + id);
                     int inlet = net.createplant.chemistry.DistillationProfile.feedLayer(height);
-                    helper.assertTrue(blocks.get(origin.east().above(inlet)).getCompound("Properties").getString("inlet").equals("1"), "Feed uses the real east port: " + id);
+                    helper.assertTrue(blocks.get(origin.above(inlet)).getCompound("Properties").getString("inlet").equals("1"), "Feed uses the real east port: " + id);
                     int cuts = air ? 3 : net.createplant.chemistry.DistillationProfile.fraction(id).outputs().size();
                     for (int slot = 1; slot <= cuts; slot++) {
                         int layer = air ? new int[]{0, 9, 13}[slot - 1]

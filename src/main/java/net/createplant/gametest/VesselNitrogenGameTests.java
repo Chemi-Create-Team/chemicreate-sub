@@ -36,7 +36,7 @@ public class VesselNitrogenGameTests {
     @GameTest(template = "test_fractionation", timeoutTicks = 260)
     public static void finiteColumnStockFeedsLiquidNitrogenThroughANativeSmartPipe(GameTestHelper h) {
         BlockPos base = new BlockPos(8, 2, 8);
-        var owner = DistillationGameTests.build(h.getLevel(), h.absolutePos(base), 2, 14);
+        var owner = DistillationGameTests.build(h.getLevel(), h.absolutePos(base), 1, 14);
         // Only liquid feed brings liquid credit: 14 mB of dry liquid air plus 5000 mB of cold dry gaseous air, so the nitrogen leaves as both phases.
         int airRatio = PhaseChange.ofLiquid(FluidForm.LIQUID_AIR.stack(1)).ratio(), liquidFed = 14 * airRatio, fed = liquidFed + 5000, batches = fed / 1000;
         DistillationGameTests.reflux(owner);int held = owner.stock(DistillationProfile.NITROGEN);

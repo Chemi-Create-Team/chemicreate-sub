@@ -42,7 +42,7 @@ public final class IndustrialFertilizerGameTests {
 
     @GameTest(template = "test_fractionation")
     public static void waterGasPowersMethanolAndAntifreezeProduction(GameTestHelper h) {
-        var column = DistillationGameTests.build(h.getLevel(), h.absolutePos(BASE), 2, 2);
+        var column = DistillationGameTests.build(h.getLevel(), h.absolutePos(BASE), 1, 2);
         var gasifierOutput = FluidThermal.at(new FluidStack(CEProcessFluids.WATER_GAS.get(), 2000), 473);
         h.assertTrue(DistillationGameTests.inlet(column, 1).fill(gasifierOutput, EXECUTE) == 2000,
             "The column accepts the gasifier's hot output");

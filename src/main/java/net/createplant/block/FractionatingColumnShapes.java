@@ -32,7 +32,7 @@ public final class FractionatingColumnShapes {
     }
     private FractionatingColumnShapes() { }
     public static VoxelShape of(BlockState state) {
-        int w=state.getValue(FractionatingColumnBlock.WIDTH),c=state.getValue(FractionatingColumnBlock.CELL);
-        return SHAPES.get(w+"_"+(Math.min(c/3,w-1)*3+Math.min(c%3,w-1))+"_"+state.getValue(FractionatingColumnBlock.SECTION).getSerializedName()+(state.getValue(FractionatingColumnBlock.CUT)>0 ? "_out" : state.getValue(FractionatingColumnBlock.INLET)>0 ? "_in" : ""));
+        // Columns are one block wide; the unused WIDTH/CELL values share the one-block shapes.
+        return SHAPES.get("1_0_"+state.getValue(FractionatingColumnBlock.SECTION).getSerializedName()+(state.getValue(FractionatingColumnBlock.CUT)>0 ? "_out" : state.getValue(FractionatingColumnBlock.INLET)>0 ? "_in" : ""));
     }
 }

@@ -112,7 +112,7 @@ public final class SyntheticFuelsGameTests {
     private static java.util.List<FluidStack> cuts(GameTestHelper h, BlockPos pos, FluidStack feed, String id) {
         var fraction = DistillationProfile.fraction(id);
         int height = DistillationProfile.requiredHeight(id);
-        var column = DistillationGameTests.build(h.getLevel(), h.absolutePos(pos), 2, height);
+        var column = DistillationGameTests.build(h.getLevel(), h.absolutePos(pos), 1, height);
         fill(h, DistillationGameTests.inlet(column, DistillationProfile.feedLayer(height)), feed);
         DistillationGameTests.run(column, fraction.ticks() + 10);
         var products = new java.util.ArrayList<FluidStack>();

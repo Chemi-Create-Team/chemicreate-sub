@@ -17,7 +17,7 @@ public final class FractionationPonderScenes {
     private FractionationPonderScenes() { }
     public static void column(SceneBuilder builder,SceneBuildingUtil util) {
         var scene=begin(builder,"fractionating_column",5);
-        PonderText.build(scene,util,8,1,13,9,5,14,Direction.DOWN);
+        PonderText.build(scene,util,8,1,13,8,5,13,Direction.DOWN);
         text(scene,util,OWNER,"fractionating_column.base");
         text(scene,util,OWNER.above(3),"fractionating_column.build");
         input(scene,util,5);text(scene,util,OWNER.east().above(2),"fractionating_column.feed");
@@ -33,7 +33,7 @@ public final class FractionationPonderScenes {
     }
     public static void binary(SceneBuilder builder,SceneBuildingUtil util) {
         var scene=begin(builder,"fractionating_column_binary",2);
-        PonderText.build(scene,util,8,1,13,9,2,14,Direction.DOWN);
+        PonderText.build(scene,util,8,1,13,8,2,13,Direction.DOWN);
         text(scene,util,OWNER,"fractionating_column_binary.build");
         input(scene,util,2);text(scene,util,OWNER.east().above(),"fractionating_column_binary.feed");
         preview(scene,2,"separate_nitric_oxide",false);output(scene,util,1,0);output(scene,util,0,1);
@@ -46,7 +46,7 @@ public final class FractionationPonderScenes {
         int height = 5;
         String recipe = "distill_synthetic_crude";
         var scene = begin(builder, "synthetic_fractionation", height);
-        PonderText.build(scene, util, 8, 1, 13, 9, height, 14, Direction.DOWN);
+        PonderText.build(scene, util, 8, 1, 13, 8, height, 13, Direction.DOWN);
         input(scene, util, height);
         text(scene, util, OWNER.east().above(2), "synthetic_fractionation.feed");
         preview(scene, height, recipe, false);
@@ -62,7 +62,7 @@ public final class FractionationPonderScenes {
     }
     public static void air(SceneBuilder builder,SceneBuildingUtil util) {
         var scene=begin(builder,"fractionating_column_air",14);
-        PonderText.build(scene,util,8,1,13,9,14,14,Direction.DOWN);
+        PonderText.build(scene,util,8,1,13,8,14,13,Direction.DOWN);
         text(scene,util,OWNER.above(7),"fractionating_column_air.build");
         input(scene,util,14);text(scene,util,OWNER.east().above(2),"fractionating_column_air.feed");
         preview(scene,14,"air",false);output(scene,util,13,0);output(scene,util,9,1);output(scene,util,0,2);
@@ -76,8 +76,8 @@ public final class FractionationPonderScenes {
     }
     private static void input(CreateSceneBuilder scene,SceneBuildingUtil util,int height) {
         int y=1+DistillationProfile.feedLayer(height);
-        PonderText.build(scene,util,10,y-1,13,13,y,13,Direction.WEST);
-        scene.world().setKineticSpeed(util.select().fromTo(10,y-1,13,13,y,13),64);
+        PonderText.build(scene,util,9,y-1,13,12,y,13,Direction.WEST);
+        scene.world().setKineticSpeed(util.select().fromTo(9,y-1,13,12,y,13),64);
     }
     private static void output(CreateSceneBuilder scene,SceneBuildingUtil util,int layer,int index) {
         int y=layer+1;
@@ -88,14 +88,11 @@ public final class FractionationPonderScenes {
         var fraction=DistillationProfile.fraction(recipe);int cuts=fraction==null ? 0 : fraction.outputs().size();
         for(int y=0;y<height;y++) {
             int slot=fraction==null ? DistillationProfile.outlet(y) : DistillationProfile.fractionSlot(y,height,cuts);
-            for(int x=0;x<2;x++)for(int z=0;z<2;z++) {
-                int cut=x==0 && z==0 ? slot : 0;
-                scene.world().modifyBlock(OWNER.offset(x,y,z),state->state.setValue(FractionatingColumnBlock.CUT,cut),false);
-            }
+            scene.world().modifyBlock(OWNER.above(y),state->state.setValue(FractionatingColumnBlock.CUT,slot),false);
         }
         scene.world().modifyBlockEntity(OWNER,FractionatingColumnBlockEntity.class,be->{
             var lookup=be.getLevel().registryAccess();var tag=be.writeClient(new CompoundTag(),lookup);
-            tag.putString("ActiveRecipe",recipe);tag.putBoolean("Valid",true);tag.putInt("Width",2);tag.putInt("Height",height);tag.putInt("Capacity",height*4000);
+            tag.putString("ActiveRecipe",recipe);tag.putBoolean("Valid",true);tag.putInt("Width",1);tag.putInt("Height",height);tag.putInt("Capacity",height*4000);
             int[] stocks=new int[6];
             if(stocked) {
                 if(fraction==null){stocks[1]=840;stocks[2]=40;stocks[3]=3120;}
