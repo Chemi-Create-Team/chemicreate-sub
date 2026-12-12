@@ -186,6 +186,9 @@ def cell_model(width, a, b, first, last):
 def assets():
     texture = NS + f'block/{TEXTURES}/'
     textures_of = {'shell': texture + 'shell', 'head': texture + 'head', 'particle': texture + 'shell'}
+    if BLOCK == 'gas_tank_container':  # the gas tank wears the stainless tank's side and top
+        stainless = NS + 'block/tank/ammonia_separator'
+        textures_of = {'shell': stainless, 'head': stainless + '_top', 'particle': stainless}
     folder = A / f'models/block/{BLOCK}'
     for old in folder.glob('*.json'): old.unlink()
     heads = A / 'models/block/gas_tank_container/heads'

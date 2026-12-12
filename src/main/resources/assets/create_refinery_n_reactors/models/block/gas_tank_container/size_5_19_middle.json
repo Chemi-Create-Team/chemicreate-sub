@@ -2,9 +2,9 @@
   "parent": "minecraft:block/block",
   "ambientocclusion": false,
   "textures": {
-    "shell": "create_refinery_n_reactors:block/gas_tank_container/shell",
-    "head": "create_refinery_n_reactors:block/gas_tank_container/head",
-    "particle": "create_refinery_n_reactors:block/gas_tank_container/shell"
+    "shell": "create_refinery_n_reactors:block/tank/ammonia_separator",
+    "head": "create_refinery_n_reactors:block/tank/ammonia_separator_top",
+    "particle": "create_refinery_n_reactors:block/tank/ammonia_separator"
   },
   "elements": [
     {
