@@ -108,13 +108,10 @@ def model(bottom, top):
         for radius, a, b in ((SHELL * 5.5 / 7, 12, 13.5), (SHELL * 4 / 7, 13.5, 15)):
             elements += octagon(radius, a if end else 16-b, b if end else 16-a, 'cap')
         elements += flange(end)
-    o, f = 8 - SHELL - 1, 8 + SHELL  # just outside the shell's flat sides
-    if top:
-        for lo, hi in (([4, 6, o], [12, 14, o + 1]), ([4, 6, f], [12, 14, f + 1]), ([o, 6, 4], [o + 1, 14, 12]), ([f, 6, 4], [f + 1, 14, 12])):
-            elements.append(box(lo, hi, 'cap'))
-    elements += [box([6, 0, o], [7, 16, o + 1], 'frame'), box([9, 0, o], [10, 16, o + 1], 'frame'),
-                 box([7, 0, o], [9, 1, o + 1], 'frame'), box([7, 15, o], [9, 16, o + 1], 'frame'),
-                 box([7, 1, o + .94], [9, 15, o + 1], 'recess'), box([7, 1, o], [9, 15, o + .94], 'glass')]
+    o = 8 - SHELL - .5  # the sight glass sits on the north flat, standing only half a pixel proud of the shell
+    elements += [box([6, low, o], [7, high, o + 1], 'frame'), box([9, low, o], [10, high, o + 1], 'frame'),
+                 box([7, low, o], [9, low + 1, o + 1], 'frame'), box([7, high - 1, o], [9, high, o + 1], 'frame'),
+                 box([7, low + 1, o + .94], [9, high - 1, o + 1], 'recess'), box([7, low + 1, o], [9, high - 1, o + .94], 'glass')]
     return {'parent': 'minecraft:block/block', 'render_type': 'minecraft:cutout_mipped', 'textures': TEXTURES, 'elements': elements}
 
 
