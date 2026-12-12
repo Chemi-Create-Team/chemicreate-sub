@@ -14,7 +14,7 @@
       "item": "create:shaft"
     },
     "T": {
-      "item": "create_refinery_n_reactors:lidded_vessel"
+      "item": "create_refinery_n_reactors:iron_tank"
     }
   },
   "result": {

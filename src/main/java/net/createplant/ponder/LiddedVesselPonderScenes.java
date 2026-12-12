@@ -37,7 +37,7 @@ public final class LiddedVesselPonderScenes {
         scene.showBasePlate();
         var tank = new BlockPos(3, 2, 3);
         var heat = com.simibubi.create.content.processing.burner.BlazeBurnerBlock.HEAT_LEVEL;
-        scene.world().setBlock(tank, CETransport.LIDDED_VESSEL.get().defaultBlockState(), false);
+        scene.world().setBlock(tank, CETransport.STIRRED_TANK.get().defaultBlockState(), false);
         scene.world().setBlock(tank.below(), com.simibubi.create.AllBlocks.BLAZE_BURNER.getDefaultState().setValue(heat,
             com.simibubi.create.content.processing.burner.BlazeBurnerBlock.HeatLevel.SEETHING), false);
         scene.world().setBlock(tank.above(), CETransport.STAINLESS_PIPE.get().defaultBlockState()
@@ -152,7 +152,7 @@ public final class LiddedVesselPonderScenes {
         compactText(scene, util, controller, 100, "base");
 
         scene.overlay().showControls(util.vector().topOf(controller), Pointing.DOWN, 45).rightClick()
-            .withItem(CETransport.LIDDED_VESSEL.get().asItem().getDefaultInstance());
+            .withItem(CETransport.STIRRED_TANK.get().asItem().getDefaultInstance());
         scene.idle(15);
         scene.world().modifyBlockEntityNBT(util.select().position(controller), LiddedVesselBlockEntity.class, tag -> tag.putInt("Height", 2));
         scene.world().modifyBlocks(lower, state -> state.setValue(LiddedVesselBlock.HATCH, LiddedVesselBlock.Hatch.NONE), false);

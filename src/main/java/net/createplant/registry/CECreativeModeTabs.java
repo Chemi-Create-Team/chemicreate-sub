@@ -119,7 +119,7 @@ public class CECreativeModeTabs {
         List.of("pressure_reducing_valve", "smart_control_pipe", "instrument_panel", "smart_boiler_controller", "relief_scrubber",
             "flare_tip"),
         List.of("stainless_boiler", "cryogenic_tank", "iron_tank", "gas_receiver", "gas_tank_container", "gas_holder"),
-        List.of("lidded_vessel", "stirred_tank", "covered_stirred_tank", "vessel_stirrer", "reactor_impeller", "reactor_separator_core",
+        List.of("stirred_tank", "covered_stirred_tank", "vessel_stirrer", "reactor_impeller", "reactor_separator_core",
             "tubular_reactor", "reaction_tower", "steam_gasifier"),
         List.of("fractionating_column", "large_absorption_tower", "high_pressure_separator", "ammonia_separator", "molecular_sieve_adsorber",
             "clarifier_center_drive", "clarifier_feed_port", "overflow_weir", "underflow_drain"),

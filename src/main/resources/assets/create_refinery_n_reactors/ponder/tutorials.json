@@ -2189,7 +2189,6 @@
     "id": "reactor_plant_stirred",
     "components": [
       "reactor_impeller",
-      "lidded_vessel",
       "stirred_tank"
     ],
     "size": 9,

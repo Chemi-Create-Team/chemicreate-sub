@@ -1,7 +1,7 @@
 {
   "display": {
     "icon": {
-      "id": "create_refinery_n_reactors:lidded_vessel"
+      "id": "create_refinery_n_reactors:stirred_tank"
     },
     "title": {
       "translate": "advancement.create_refinery_n_reactors.guide.root"

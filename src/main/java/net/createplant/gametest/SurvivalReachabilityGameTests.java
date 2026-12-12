@@ -45,7 +45,7 @@ public final class SurvivalReachabilityGameTests {
     /** The contaminated stream, lead exhaust (only from burning engines) and the feedstock for rearrangement are supplied externally. */
     private static final Set<String> CREATIVE_ONLY = Set.of("iodine");
     // Keep items recovered from old machines out of the new-world production audit.
-    private static final Set<String> LEGACY_ONLY = Set.of("raw_process_gas_bucket", "superheated_steam_bucket");
+    private static final Set<String> LEGACY_ONLY = Set.of("raw_process_gas_bucket", "superheated_steam_bucket", "lidded_vessel");
 
     /** Made only by machines of the Atomics addon (converter, gas centrifuge, fuel cycle); the audit skips them while it is absent. */
     private static final Set<String> ATOMICS_SOURCED = Set.of("heavy_water_bucket", "deuterium_depleted_water_bucket",
@@ -98,7 +98,7 @@ public final class SurvivalReachabilityGameTests {
     private static boolean equipmentFor(Recipe<?> recipe, Set<Item> reached) {
         for (var extension : EXTENSIONS) { var handled = extension.equipment(recipe, reached); if (handled != null) return handled; }
         if (recipe instanceof PressureReactionRecipe reaction)
-            return reaction.module()==net.createplant.chemistry.ReactorModule.ABSORBER ? has(reached, "reaction_tower", "reactor_separator_core") : has(reached, "lidded_vessel", "vessel_stirrer");
+            return reaction.module()==net.createplant.chemistry.ReactorModule.ABSORBER ? has(reached, "reaction_tower", "reactor_separator_core") : has(reached, "stirred_tank", "vessel_stirrer");
         if (recipe instanceof net.createplant.recipe.ClarifyingRecipe) return has(reached, "clarifier_center_drive", "tank_casing", "clarifier_feed_port");
         if (recipe instanceof net.createplant.recipe.EntrainedGasificationRecipe)
             return reached.contains(com.simibubi.create.AllBlocks.BLAZE_BURNER.asItem())
@@ -144,7 +144,7 @@ public final class SurvivalReachabilityGameTests {
         if (module == ProcessModule.ABSORPTION_TRAYS) return has(reached, "large_absorption_tower");
         if (module == ProcessModule.GAS_CENTRIFUGE) return has(reached, "gas_centrifuge");
         if (module == ProcessModule.REACTION_VESSEL || module == ProcessModule.CATALYST_UNIT) return has(reached, "reaction_tower", "reactor_separator_core");
-        return module == ProcessModule.STIRRED_REACTOR && has(reached, "lidded_vessel", "vessel_stirrer");
+        return module == ProcessModule.STIRRED_REACTOR && has(reached, "stirred_tank", "vessel_stirrer");
     }
     private static boolean addFixedProcesses(Set<Item> items, Set<Object> fluids) {
         boolean changed = false;
@@ -201,7 +201,7 @@ public final class SurvivalReachabilityGameTests {
             && items.contains(com.simibubi.create.AllBlocks.SHAFT.asItem())
             && fluids.contains(Fluids.WATER) && fluids.contains(CEIsotopeGases.HELIUM_GAS.get()))
             changed |= fluids.add(FluidForm.LIQUID_HELIUM);
-        if (has(items, "lidded_vessel", "vessel_stirrer") && items.contains(com.simibubi.create.AllBlocks.BLAZE_BURNER.asItem())
+        if (has(items, "stirred_tank", "vessel_stirrer") && items.contains(com.simibubi.create.AllBlocks.BLAZE_BURNER.asItem())
             && fluids.contains(Fluids.WATER) && fluids.contains(CESharedChemicals.SULFURIC_ACID.get()))
             changed |= fluids.add(CEProcessFluids.WASTEWATER.get());
         return changed;

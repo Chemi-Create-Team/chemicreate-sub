@@ -1,7 +1,7 @@
 {
   "display": {
     "icon": {
-      "id": "create_refinery_n_reactors:lidded_vessel"
+      "id": "create_refinery_n_reactors:stirred_tank"
     },
     "title": {
       "translate": "advancement.create_refinery_n_reactors.guide.vessel"
@@ -15,12 +15,12 @@
   },
   "parent": "create_refinery_n_reactors:guide/stainless_steel",
   "criteria": {
-    "lidded_vessel": {
+    "stirred_tank": {
       "trigger": "minecraft:inventory_changed",
       "conditions": {
         "items": [
           {
-            "items": "create_refinery_n_reactors:lidded_vessel"
+            "items": "create_refinery_n_reactors:stirred_tank"
           }
         ]
       }
@@ -28,7 +28,7 @@
   },
   "requirements": [
     [
-      "lidded_vessel"
+      "stirred_tank"
     ]
   ]
 }

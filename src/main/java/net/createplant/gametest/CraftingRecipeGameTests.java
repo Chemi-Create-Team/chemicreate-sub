@@ -36,7 +36,7 @@ public class CraftingRecipeGameTests {
     private static final List<String> ADVANCED = List.of("large_flywheel", "high_pressure_turbine_blade",
         "low_pressure_turbine_blade", "cooling_fan", "gas_centrifuge", "cubic_press");
     /** Everything the metal refining needs: stirred tank, reaction trays with the oxidation catalyst, absorption tower, electrolyzer and electrolysis furnace. */
-    private static final List<String> REFINING = List.of("reactor_impeller", "vessel_stirrer", "reactor_separator_core", "lidded_vessel", "large_absorption_tower",
+    private static final List<String> REFINING = List.of("reactor_impeller", "vessel_stirrer", "reactor_separator_core", "stirred_tank", "large_absorption_tower",
         "oxidation_catalyst", "iron_catalyst", "electrolysis_cell", "electrolysis_cell_controller", "electrolysis_electrode_head", "asbestos_wrapped_electrode", "electrolysis_furnace_shell", "electrolysis_furnace_anode", "electrolysis_furnace_busbar",
         "sulfur_dust", "stainless_steel_pipe");
 
@@ -100,8 +100,8 @@ public class CraftingRecipeGameTests {
         }
         for (String name : List.of("lidded_vessel", "reactor_impeller", "vessel_stirrer", "reactor_separator_core", "large_absorption_tower"))
             h.assertTrue(BuiltInRegistries.ITEM.containsKey(CreatePlant.location(name)), "The current vessel, internal, tower or heat exchanger remains registered: " + name);
-        h.assertTrue(manager.byKey(CreatePlant.location("lidded_vessel")).isPresent() && manager.byKey(CreatePlant.location("stirred_tank")).isPresent()
-            && manager.byKey(CreatePlant.location("stirred_tank_from_stainless_tank")).isEmpty(), "Storage and stirred tanks have their own recipes");
+        h.assertTrue(manager.byKey(CreatePlant.location("lidded_vessel")).isEmpty() && manager.byKey(CreatePlant.location("iron_tank")).isPresent() && manager.byKey(CreatePlant.location("stirred_tank")).isPresent()
+            && manager.byKey(CreatePlant.location("stirred_tank_from_stainless_tank")).isEmpty(), "The stainless tank is retired; iron and stirred tanks have their own recipes");
         h.succeed();
     }
     @GameTest(template = "test_reactor")
@@ -163,11 +163,11 @@ public class CraftingRecipeGameTests {
         var steel = item("stainless_steel_ingot").getDefaultInstance();
         var input = CraftingInput.of(3, 3, List.of(
             steel, AllBlocks.SHAFT.asStack(), steel,
-            steel, item("lidded_vessel").getDefaultInstance(), steel,
+            steel, item("iron_tank").getDefaultInstance(), steel,
             steel, steel, steel));
         var recipe = manager.getRecipeFor(RecipeType.CRAFTING, input, h.getLevel());
         h.assertTrue(recipe.isPresent() && recipe.get().id().equals(CreatePlant.location("stirred_tank")),
-            "The crafting table matches the stirred tank with seven stainless steel ingots, one stainless tank, and one shaft");
+            "The crafting table matches the stirred tank with seven stainless steel ingots, one iron tank, and one shaft");
         var result = recipe.orElseThrow().value().assemble(input, h.getLevel().registryAccess());
         h.assertTrue(result.is(item("stirred_tank")) && result.getCount() == 1, "The crafting table yields one stirred tank");
         h.succeed();
@@ -284,7 +284,7 @@ public class CraftingRecipeGameTests {
         // The tower comes from iron, glass and bars, so sulfuric acid, and with it the aluminium, chromium and stainless steel of
         // later equipment, never waits for nitric acid. Molybdenum for the stainless pipework is made without nitric acid too.
         List<String> bootstrap = List.of(
-            "large_absorption_tower", "lidded_vessel", "pressing/stainless_steel_sheet", "mixing/stainless_steel_ingot",
+            "large_absorption_tower", "iron_tank", "stirred_tank", "pressing/stainless_steel_sheet", "mixing/stainless_steel_ingot",
             "pressure_reaction/nickel_oxide", "pressure_reaction/nickel_ingot", "pressure_reaction/chromium_ingot",
             "pressure_reaction/molybdenum_trioxide", "pressure_reaction/molybdenum_ingot",
             "pressure_reaction/sodium_aluminate_solution", "pressure_reaction/alumina_from_sodium_aluminate_solution",

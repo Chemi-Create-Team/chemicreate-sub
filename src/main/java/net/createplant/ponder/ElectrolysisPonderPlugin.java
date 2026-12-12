@@ -143,25 +143,25 @@ public class ElectrolysisPonderPlugin implements PonderPlugin {
             .addStoryBoard("chemistry/direct_contact_cooler", DirectContactCoolerPonderScenes::cooler);
         helper.forComponents(ResourceLocation.fromNamespaceAndPath("create", "nozzle"))
             .addStoryBoard("plant/material_pump", (scene,util)->MaterialPumpPonderScenes.pump(scene,util,"stainless_steel",true));
-        helper.forComponents(CreatePlant.location("lidded_vessel"))
+        helper.forComponents(CreatePlant.location("stirred_tank"))
             .addStoryBoard("plant/lidded_vessel", LiddedVesselPonderScenes::vessel);
-        helper.forComponents(CreatePlant.location("lidded_vessel"), CreatePlant.location("sulfur_dioxide_bucket"))
+        helper.forComponents(CreatePlant.location("stirred_tank"), CreatePlant.location("sulfur_dioxide_bucket"))
             .addStoryBoard("plant/material_pump", LiddedVesselPonderScenes::sulfur);
-        helper.forComponents(CreatePlant.location("lidded_vessel"))
+        helper.forComponents(CreatePlant.location("stirred_tank"))
             .addStoryBoard("plant/lidded_vessel_2x2", LiddedVesselPonderScenes::compactVessel);
-        helper.forComponents(CreatePlant.location("lidded_vessel"))
+        helper.forComponents(CreatePlant.location("stirred_tank"))
             .addStoryBoard("plant/lidded_vessel", LiddedVesselPonderScenes::reactions);
         helper.forComponents(CreatePlant.location("vessel_stirrer"), CreatePlant.location("reactor_impeller"), CreatePlant.location("stirred_tank"))
             .addStoryBoard("plant/vessel_internals", LiddedVesselPonderScenes::internals);
         helper.forComponents(CreatePlant.location("stirred_tank"),CreatePlant.location("covered_stirred_tank"),CreatePlant.location("vessel_stirrer"))
             .addStoryBoard("plant/vessel_basin",VesselBasinPonderScenes::basin);
-        helper.forComponents(CreatePlant.location("lidded_vessel"))
+        helper.forComponents(CreatePlant.location("stirred_tank"))
             .addStoryBoard("plant/vessel_maintenance",VesselBasinPonderScenes::maintenance);
 
 
 
 
-        helper.forComponents(CreatePlant.location("lidded_vessel"), com.simibubi.create.AllBlocks.FLUID_TANK.getId(), CreatePlant.location("antifreeze_bucket"))
+        helper.forComponents(CreatePlant.location("stirred_tank"), com.simibubi.create.AllBlocks.FLUID_TANK.getId(), CreatePlant.location("antifreeze_bucket"))
             .addStoryBoard("plant/chemical_mixtures", MixturePonderScenes::mixing);
     }
 }
