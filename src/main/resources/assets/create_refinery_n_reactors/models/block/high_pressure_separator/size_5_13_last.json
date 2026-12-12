@@ -22,7 +22,7 @@
       "parent": "minecraft:block/block",
       "ambientocclusion": false,
       "loader": "neoforge:obj",
-      "model": "create_refinery_n_reactors:models/block/gas_tank_container/heads/size_5_13_last.obj",
+      "model": "create_refinery_n_reactors:models/block/high_pressure_separator/heads/size_5_13_last.obj",
       "flip_v": true,
       "automatic_culling": false,
       "textures": {

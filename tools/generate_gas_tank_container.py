@@ -62,7 +62,7 @@ def octagon(width, a, b, apothem, z0, z1, side, end):
         if lo[0] >= hi[0] or lo[1] >= hi[1]: continue
         bound = {'east': x1 - ox, 'west': x0 - ox, 'up': y1 - oy, 'down': y0 - oy}
         faces = {s: side for s in outer if 0 <= bound[s] <= 16 and abs((hi if s in ('east', 'up') else lo)['xyz'.index('x' if s in ('east', 'west') else 'y')] - bound[s]) < 1e-6}
-        if end: faces[end] = 'head'
+        for e in end: faces[e] = 'head'
         if faces: shapes.append(box(lo, hi, faces))
     # The slanted sides: a plate as long as a side and as thick as the corner it fills, its outer face on the octagon.
     length, thick = 2 * half, (apothem - half) / math.sqrt(2)
@@ -81,20 +81,21 @@ def octagon(width, a, b, apothem, z0, z1, side, end):
             if not (ox <= px < ox + 16 and oy <= py < oy + 16): continue
             lx, ly, piece = px - ox, py - oy, s1 - s0
             faces = {'up': side, 'down': side}
-            if end: faces[end] = 'head'
+            for e in end: faces[e] = 'head'
             # On an end, the slanted plate's face sits a hair behind the flat bars' face, so where they overlap the bars show, not a flicker.
-            n0, n1 = (z0 + .01 if end == 'north' else z0), (z1 - .01 if end == 'south' else z1)
+            n0, n1 = (z0 + .01 if 'north' in end else z0), (z1 - .01 if 'south' in end else z1)
             shapes.append(box((lx - piece / 2, ly - thick / 2, n0), (lx + piece / 2, ly + thick / 2, n1), faces,
                               {'angle': -45 if sx == sy else 45, 'axis': 'z', 'origin': [round(lx, 3), round(ly, 3), round((z0 + z1) / 2, 3)]}))
     return shapes
 
 
 # The head's profile: fractions of its depth and the octagon's scale there. One straight slant from the shell to the flat crown.
-HEAD_PROFILE = [(0, 1), (1, .5)]
+HEAD_PROFILE = [(0, 1), (.5, .93), (1, .8)]
+FLAT = False  # True: no dished heads, the shell ends in flat octagonal faces
 
 
 def depth_of(width, first, last):
-    return min(4 * width, 6 if first and last else 13)
+    return 0 if FLAT else min(2 * width, 6 if first and last else 13)
 
 
 def head_faces(width, base, depth, outward):
@@ -180,7 +181,8 @@ def cell_model(width, a, b, first, last):
     """The block's share of the shell as model elements; the heads are an OBJ beside it."""
     depth = depth_of(width, first, last)
     z0, z1 = (depth if first else 0), (16 - depth if last else 16)
-    return octagon(width, a, b, 8 * width, z0, z1, 'shell', None)
+    ends = (('north',) if first else ()) + (('south',) if last else ()) if FLAT else ()
+    return octagon(width, a, b, 8 * width, z0, z1, 'shell', ends)
 
 
 def assets():
@@ -191,7 +193,7 @@ def assets():
         textures_of = {'shell': stainless, 'head': stainless + '_top', 'particle': stainless}
     folder = A / f'models/block/{BLOCK}'
     for old in folder.glob('*.json'): old.unlink()
-    heads = A / 'models/block/gas_tank_container/heads'
+    heads = A / f'models/block/{BLOCK}/heads'
     for old in heads.glob('*.obj'): old.unlink()
     heads.mkdir(parents=True, exist_ok=True)
     (heads / 'head.mtl').write_text('newmtl head\nmap_Kd #head\n')
@@ -204,7 +206,7 @@ def assets():
             (heads / f'{name}.obj').write_text(head)
             write(folder / f'{name}.json', {'parent': 'minecraft:block/block', 'ambientocclusion': False, 'loader': 'neoforge:composite',
                 'textures': textures_of, 'children': {'shell': shell, 'head': {'parent': 'minecraft:block/block', 'ambientocclusion': False,
-                'loader': 'neoforge:obj', 'model': NS + f'models/block/gas_tank_container/heads/{name}.obj', 'flip_v': True,
+                'loader': 'neoforge:obj', 'model': NS + f'models/block/{BLOCK}/heads/{name}.obj', 'flip_v': True,
                 'automatic_culling': False, 'textures': textures_of}}})
         return NS + f'block/{BLOCK}/{name}'
     models = {}
@@ -213,7 +215,7 @@ def assets():
             for ends, (first, last) in ENDS.items():
                 a, b = cell % width, cell // width
                 models[width, cell, ends] = model(f'size_{width}_{cell}_{ends}', cell_model(width, a, b, first, last),
-                                                  head_obj(width, a, b, first, last) if first or last else None)
+                                                  head_obj(width, a, b, first, last) if (first or last) and not FLAT else None)
     loose = models[1, 0, 'single']
     variants = {}
     for axis, turn in (('z', {}), ('x', {'y': 270}), ('y', {'x': 90})):
