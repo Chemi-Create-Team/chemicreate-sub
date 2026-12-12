@@ -73,8 +73,14 @@ public class HighPressureSeparatorBlockEntity extends GasTankContainerBlockEntit
     private IFluidHandler port(Direction side) {
         var root = root();
         if (root == null) return null;
+        if (onHead(side)) return null;
         int layer = worldPosition.getY() - root.worldPosition.getY();
-        if (side == Direction.UP) return layer == (root.getMainConnectionAxis() == Direction.Axis.Y ? root.getHeight() : root.getWidth()) - 1 ? new Port(root, Mode.GAS) : null;
+        // An upright separator has its heads top and bottom, so its outlets are the sides of its top and bottom layers.
+        if (root.getMainConnectionAxis() == Direction.Axis.Y) {
+            if (side == null) return new Port(root, Mode.INLET);
+            return layer == root.getHeight() - 1 ? new Port(root, Mode.GAS) : layer == 0 ? new Port(root, Mode.LIQUID) : new Port(root, Mode.INLET);
+        }
+        if (side == Direction.UP) return layer == root.getWidth() - 1 ? new Port(root, Mode.GAS) : null;
         if (side == Direction.DOWN) return layer == 0 ? new Port(root, Mode.LIQUID) : null;
         return new Port(root, Mode.INLET);
     }

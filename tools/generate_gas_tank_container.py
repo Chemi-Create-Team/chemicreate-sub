@@ -21,6 +21,7 @@ A = ROOT / 'src/main/resources/assets/create_refinery_n_reactors'
 D = ROOT / 'src/main/resources/data'
 NS = 'create_refinery_n_reactors:'
 BLOCK = 'gas_tank_container'
+TEXTURES = 'gas_tank_container'  # the folder the models take their shell and head from; blocks built on this tank share it
 WIDTHS = range(1, 6)
 ENDS = {'single': (True, True), 'first': (True, False), 'middle': (False, False), 'last': (False, True)}
 STEEL = {'shine': (125, 130, 135, 255), 'light': (84, 87, 91, 255), 'base': (72, 75, 79, 255), 'dark': (60, 63, 67, 255), 'weld': (34, 37, 41, 255)}
@@ -125,7 +126,7 @@ def cell_model(width, a, b, first, last):
 
 
 def assets():
-    texture = NS + f'block/{BLOCK}/'
+    texture = NS + f'block/{TEXTURES}/'
     textures_of = {'shell': texture + 'shell', 'head': texture + 'head', 'particle': texture + 'shell'}
     folder = A / f'models/block/{BLOCK}'
     for old in folder.glob('*.json'): old.unlink()

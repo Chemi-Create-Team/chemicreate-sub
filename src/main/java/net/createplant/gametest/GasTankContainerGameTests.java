@@ -128,4 +128,36 @@ public class GasTankContainerGameTests {
             h.succeed();
         });
     }
+
+    @GameTest(template = "test_fractionation")
+    public static void aTankRunsThreeBlocksPerWidthAndTakesNoPipeOnItsHeads(GameTestHelper h) {
+        var first = new BlockPos(1, 2, 1);
+        run(h, first, 1, 4);
+        var level = h.getLevel();
+        var root = ((FluidTankBlockEntity) level.getBlockEntity(h.absolutePos(first))).getControllerBE();
+        h.assertTrue(root.getHeight() == 3, "A 1 x 1 tank is at most 3 long: " + root.getHeight());
+        h.assertTrue(level.getCapability(Capabilities.FluidHandler.BLOCK, h.absolutePos(first), Direction.WEST) == null
+            && level.getCapability(Capabilities.FluidHandler.BLOCK, h.absolutePos(first.east(2)), Direction.EAST) == null, "No pipe connects to a dished head");
+        h.assertTrue(level.getCapability(Capabilities.FluidHandler.BLOCK, h.absolutePos(first), Direction.NORTH) != null
+            && level.getCapability(Capabilities.FluidHandler.BLOCK, h.absolutePos(first.east()), Direction.UP) != null, "The shell takes pipes");
+        h.succeed();
+    }
+
+    @GameTest(template = "test_fractionation")
+    public static void aSliceFillsInOneGoAtTheEndOfAWideLyingTank(GameTestHelper h) {
+        var first = new BlockPos(1, 2, 1);
+        run(h, first, 2, 2);
+        var end = first.offset(2, 1, 0);
+        var state = CETransport.GAS_TANK_CONTAINER.get().defaultBlockState().setValue(GasTankContainerBlock.RUN_AXIS, Direction.Axis.X);
+        h.runAfterDelay(3, () -> {
+            h.setBlock(end, state);
+            int placed = GasTankContainerItem.fillLayer(h.getLevel(), h.absolutePos(end), state, 64);
+            h.assertTrue(placed == 3, "The rest of the end slice is filled: " + placed);
+            h.runAfterDelay(3, () -> {
+                var root = ((FluidTankBlockEntity) h.getLevel().getBlockEntity(h.absolutePos(first))).getControllerBE();
+                h.assertTrue(root.getWidth() == 2 && root.getHeight() == 3, "The tank is 2 x 2 and one longer: " + root.getWidth() + "x" + root.getHeight());
+                h.succeed();
+            });
+        });
+    }
 }

@@ -47,13 +47,18 @@ public class HighPressureSeparatorGameTests {
     }
 
     @GameTest(template = "test_fractionation")
-    public static void anUprightSeparatorLetsSteamOutOfItsTopLayer(GameTestHelper h) {
+    public static void anUprightSeparatorUsesItsSidesAndNotItsHeads(GameTestHelper h) {
         var first = lay(h, 2, 3, Direction.Axis.Y);
         h.runAfterDelay(2, () -> {
             var level = h.getLevel();
-            h.assertTrue(level.getCapability(Capabilities.FluidHandler.BLOCK, h.absolutePos(first.above(2)), Direction.UP) != null, "The top layer of an upright 2 x 2 x 3 has the steam outlet");
-            h.assertTrue(level.getCapability(Capabilities.FluidHandler.BLOCK, h.absolutePos(first.above()), Direction.UP) == null, "A middle layer has none");
-            h.assertTrue(level.getCapability(Capabilities.FluidHandler.BLOCK, h.absolutePos(first), Direction.DOWN) != null, "The bottom layer has the water outlet");
+            var top = level.getCapability(Capabilities.FluidHandler.BLOCK, h.absolutePos(first.above(2)), Direction.NORTH);
+            var middle = level.getCapability(Capabilities.FluidHandler.BLOCK, h.absolutePos(first.above()), Direction.NORTH);
+            var bottom = level.getCapability(Capabilities.FluidHandler.BLOCK, h.absolutePos(first), Direction.NORTH);
+            var wet = TwoPhaseGameTests.wetStream(1000, .5);
+            h.assertTrue(middle != null && middle.fill(wet, SIMULATE) == 1000 && top != null && top.fill(wet, SIMULATE) == 0 && bottom != null && bottom.fill(wet, SIMULATE) == 0,
+                "An upright separator takes its stream into a middle layer's side; its top and bottom layer sides are outlets");
+            h.assertTrue(level.getCapability(Capabilities.FluidHandler.BLOCK, h.absolutePos(first.above(2)), Direction.UP) == null
+                && level.getCapability(Capabilities.FluidHandler.BLOCK, h.absolutePos(first), Direction.DOWN) == null, "Its dished heads take no pipe");
             h.succeed();
         });
     }

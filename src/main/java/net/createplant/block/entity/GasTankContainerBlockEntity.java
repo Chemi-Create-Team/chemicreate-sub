@@ -8,6 +8,7 @@ import net.createplant.block.TankCells;
 import net.createplant.registry.CETransport;
 import net.createplant.thermal.GasTankDrain;
 import net.createplant.thermal.ThermalFluidTank;
+import com.simibubi.create.content.fluids.tank.FluidTankBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -34,6 +35,22 @@ public class GasTankContainerBlockEntity extends HorizontalTankBlockEntity {
     protected GasTankContainerBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) { super(type, pos, state); }
 
     @Override public int getMaxWidth() { return 5; }
+
+    /** A tank runs at most three blocks per block of width: 1 x 1 up to 3 long, 2 x 2 up to 6, 3 x 3 up to 9. */
+    @Override public int getMaxLength(Direction.Axis axis, int width) { return axis == getMainConnectionAxis() ? 3 * width : getMaxWidth(); }
+
+    /** Whether {@code side} of this block is on one of the tank's dished heads, where no pipe connects. */
+    public boolean onHead(Direction side) {
+        BlockState state = getBlockState();
+        return side != null && side.getAxis() == getMainConnectionAxis()
+            && state.getValue(side.getAxisDirection() == Direction.AxisDirection.NEGATIVE ? FluidTankBlock.BOTTOM : FluidTankBlock.TOP);
+    }
+
+    /** Whether {@code side} of this block drains the sump: the underside of a lying tank's bottom row, or a side of an upright tank's bottom layer. */
+    protected boolean drainSide(Direction side, BlockPos root) {
+        if (side == null || worldPosition.getY() != root.getY()) return false;
+        return getMainConnectionAxis() == Direction.Axis.Y ? side.getAxis().isHorizontal() : side == Direction.DOWN;
+    }
 
 
     @Override protected SmartFluidTank createInventory() {
@@ -109,8 +126,8 @@ public class GasTankContainerBlockEntity extends HorizontalTankBlockEntity {
     public static void registerCapabilities(RegisterCapabilitiesEvent event) {
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, CETransport.GAS_TANK_CONTAINER_ENTITY.get(), (be, side) -> {
             var root=be.drainOwner();
-            if (root==null) return null;
-            boolean bottom=side==Direction.DOWN && be.worldPosition.getY()==root.worldPosition.getY();
+            if (root==null || be.onHead(side)) return null;
+            boolean bottom=be.drainSide(side,root.worldPosition);
             return GasTankDrain.port(be.fluidCapability,bottom,()->{var owner=be.drainOwner();return owner==null ? null : owner.sump;});
         });
     }
