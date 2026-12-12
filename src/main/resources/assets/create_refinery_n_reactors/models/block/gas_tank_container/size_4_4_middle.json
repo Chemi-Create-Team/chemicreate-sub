@@ -1,0 +1,75 @@
+{
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
+  "textures": {
+    "shell": "create_refinery_n_reactors:block/gas_tank_container/shell",
+    "head": "create_refinery_n_reactors:block/gas_tank_container/head",
+    "particle": "create_refinery_n_reactors:block/gas_tank_container/shell"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        2.745,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "west": {
+          "texture": "#shell",
+          "uv": [
+            0,
+            0,
+            16,
+            13.255
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        3.264,
+        -2.267,
+        0
+      ],
+      "to": [
+        12.251,
+        10.988,
+        16
+      ],
+      "faces": {
+        "up": {
+          "texture": "#shell",
+          "uv": [
+            3.264,
+            0,
+            12.251,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#shell",
+          "uv": [
+            3.264,
+            0,
+            12.251,
+            16
+          ]
+        }
+      },
+      "rotation": {
+        "angle": -45,
+        "axis": "z",
+        "origin": [
+          7.757,
+          4.36,
+          8.0
+        ]
+      }
+    }
+  ]
+}

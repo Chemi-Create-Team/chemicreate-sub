@@ -33,9 +33,7 @@ public class GasTankContainerBlockEntity extends HorizontalTankBlockEntity {
 
     protected GasTankContainerBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) { super(type, pos, state); }
 
-    @Override public int getMaxWidth() { return 3; }
-
-    @Override public int getMaxLength(Direction.Axis axis, int width) { return axis == getMainConnectionAxis() ? GasTankContainerBlock.length(width) : getMaxWidth(); }
+    @Override public int getMaxWidth() { return 5; }
 
 
     @Override protected SmartFluidTank createInventory() {
@@ -54,17 +52,18 @@ public class GasTankContainerBlockEntity extends HorizontalTankBlockEntity {
     }
 
     /**
-     * Each part carries its tank's width and length; a tank of a container size gives its parts that width and their place across it.
-     * The model's across axis runs east for a tank along Z and north for one along X, as the block state turns it.
+     * Each part carries its tank's width and its place across it, in the model's coordinates: the run along local Z, across along X (a) and Y (b).
+     * The block state turns the model: axis Z as is, axis X by y 270, axis Y by x 90.
      */
     @Override protected BlockState shaped(BlockState state) {
-        int size = height == GasTankContainerBlock.length(width) ? width : 0, cell = 0;
-        if (size > 0) {
-            BlockPos controller = getController();
-            int across = getMainConnectionAxis() == Direction.Axis.Z ? worldPosition.getX() - controller.getX() : controller.getZ() + width - 1 - worldPosition.getZ();
-            cell = across + width * (worldPosition.getY() - controller.getY());
+        BlockPos c = getController(), p = worldPosition;
+        int a, b;
+        switch (getMainConnectionAxis()) {
+            case Z -> { a = p.getX() - c.getX(); b = p.getY() - c.getY(); }
+            case X -> { a = c.getZ() + width - 1 - p.getZ(); b = p.getY() - c.getY(); }
+            default -> { a = p.getX() - c.getX(); b = c.getZ() + width - 1 - p.getZ(); }
         }
-        return state.setValue(GasTankContainerBlock.SIZE, size).setValue(GasTankContainerBlock.CELL, cell);
+        return state.setValue(GasTankContainerBlock.SIZE, width).setValue(GasTankContainerBlock.CELL, a + width * b);
     }
 
     @Override public void notifyMultiUpdated() {
@@ -73,15 +72,14 @@ public class GasTankContainerBlockEntity extends HorizontalTankBlockEntity {
     }
 
     @Override public boolean addToGoggleTooltip(List<Component> tooltip, boolean sneaking) {
-        if (!complete()) {
-            var controller = getControllerBE();
-            int width = controller == null ? 1 : controller.getWidth();
-            tooltip.add(Component.translatable("goggles.create_refinery_n_reactors.gas_tank_container.incomplete", width, width, GasTankContainerBlock.length(width)));
-        }
+        if (!complete()) incompleteLine(tooltip);
         boolean shown=super.addToGoggleTooltip(tooltip,sneaking);
         addDrainReadout(tooltip,false);
         return shown || !complete();
     }
+
+    /** What the goggles say of a run that is not yet a tank; a gas tank is always one. */
+    protected void incompleteLine(List<Component> tooltip) { }
 
     public void addDrainReadout(List<Component> tooltip, boolean composition) {
         var owner=drainOwner();
@@ -94,6 +92,8 @@ public class GasTankContainerBlockEntity extends HorizontalTankBlockEntity {
 
     @Override public void tick() {
         super.tick();
+        // Create forms no multiblock around a lone block, so it shapes itself: a 1 x 1 x 1 run is a tank of size 1.
+        if (level!=null && !level.isClientSide && isController() && width==1 && height==1 && getBlockState().hasProperty(GasTankContainerBlock.SIZE) && !complete()) notifyMultiUpdated();
         if (level!=null && !level.isClientSide && isController() && complete() && Math.floorMod(level.getGameTime()+worldPosition.asLong(),20)==0)
             sump.collect((ThermalFluidTank)getTankInventory());
     }

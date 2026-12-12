@@ -2686,24 +2686,24 @@
         "target": [
           2,
           1,
-          3
+          1
         ],
         "reveal": [
-          2,
+          1,
           1,
           1,
           8,
           3,
-          8
+          7
         ],
         "item": "create_refinery_n_reactors:gas_tank_container"
       },
       {
         "key": "step_1",
         "target": [
-          8,
-          2,
-          7
+          7,
+          3,
+          6
         ]
       },
       {
@@ -2711,7 +2711,7 @@
         "target": [
           3,
           1,
-          1
+          3
         ]
       }
     ]

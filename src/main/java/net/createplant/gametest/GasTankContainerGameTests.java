@@ -4,6 +4,7 @@ import net.createplant.thermal.FluidForm;
 import com.simibubi.create.content.fluids.tank.FluidTankBlockEntity;
 import net.createplant.CreatePlant;
 import net.createplant.block.GasTankContainerBlock;
+import net.createplant.item.GasTankContainerItem;
 import net.createplant.registry.CEFluids;
 import net.createplant.registry.CETransport;
 import net.createplant.thermal.FluidThermal;
@@ -21,7 +22,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 public class GasTankContainerGameTests {
     /** Lays a run of containers east from {@code first}, {@code width} across and {@code length} long. */
     private static void run(GameTestHelper h, BlockPos first, int width, int length) {
-        var state = CETransport.GAS_TANK_CONTAINER.get().defaultBlockState().setValue(GasTankContainerBlock.AXIS, Direction.Axis.X);
+        var state = CETransport.GAS_TANK_CONTAINER.get().defaultBlockState().setValue(GasTankContainerBlock.RUN_AXIS, Direction.Axis.X);
         for (int x = 0; x < length; x++) for (int y = 0; y < width; y++) for (int z = 0; z < width; z++) h.setBlock(first.offset(x, y, z), state);
     }
 
@@ -29,26 +30,59 @@ public class GasTankContainerGameTests {
 
     private static boolean open(GameTestHelper h, BlockPos pos) { return h.getLevel().getCapability(Capabilities.FluidHandler.BLOCK, h.absolutePos(pos), Direction.UP) != null; }
 
+    private static int cell(GameTestHelper h, BlockPos pos) { return h.getBlockState(pos).getValue(GasTankContainerBlock.CELL); }
+
+    private static void stand(GameTestHelper h, BlockPos first, int width, int height) {
+        var state = CETransport.GAS_TANK_CONTAINER.get().defaultBlockState().setValue(GasTankContainerBlock.RUN_AXIS, Direction.Axis.Y);
+        for (int x = 0; x < width; x++) for (int y = 0; y < height; y++) for (int z = 0; z < width; z++) h.setBlock(first.offset(x, y, z), state);
+    }
+
     @GameTest(template = "test_fractionation")
-    public static void onlyTheContainerSizesFormAGasTank(GameTestHelper h) {
-        int z = 1;
-        for (int width = 1; width <= 3; width++) {
-            var first = new BlockPos(1, 2, z);
-            int length = GasTankContainerBlock.length(width);
-            run(h, first, width, length);
-            var far = first.offset(length - 1, width - 1, width - 1);
-            var root = ((FluidTankBlockEntity) h.getLevel().getBlockEntity(h.absolutePos(first))).getControllerBE();
-            h.assertTrue(size(h, first) == width && size(h, far) == width && open(h, first) && open(h, far),
-                "A " + width + " x " + width + " run " + length + " long is one finished tank open to pipes at every block: " + size(h, first) + "/" + size(h, far) + " " + open(h, first) + " " + root.getWidth() + "x" + root.getHeight());
-            h.assertTrue(root.getWidth() == width && root.getHeight() == length, "The tank holds the whole run: " + root.getWidth() + "x" + root.getHeight());
-            z += width + 1;
+    public static void anySquareRunFormsAGasTank(GameTestHelper h) {
+        var one = new BlockPos(1, 2, 1);
+        run(h, one, 1, 1);
+        var wide = new BlockPos(1, 2, 4);
+        run(h, wide, 2, 6);
+        var far = wide.offset(5, 1, 1);
+        var root = ((FluidTankBlockEntity) h.getLevel().getBlockEntity(h.absolutePos(wide))).getControllerBE();
+        h.assertTrue(size(h, wide) == 2 && size(h, far) == 2 && open(h, far) && root.getWidth() == 2 && root.getHeight() == 6, "A 2 x 2 x 6 run along X is one tank of size 2");
+        var cells = new java.util.HashSet<Integer>();
+        for (int y = 0; y < 2; y++) for (int z = 0; z < 2; z++) cells.add(cell(h, wide.offset(0, y, z)));
+        h.assertTrue(cells.equals(java.util.Set.of(0, 1, 2, 3)) && cell(h, wide.offset(0, 0, 1)) == 0 && cell(h, wide.offset(0, 1, 0)) == 3, "Cells follow a + size * b in model coordinates: " + cells);
+        h.runAfterDelay(3, () -> {
+            h.assertTrue(size(h, one) == 1 && open(h, one), "A single block is a 1 wide tank");
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = "test_fractionation")
+    public static void anUprightFiveByFiveTankHasDistinctCells(GameTestHelper h) {
+        var first = new BlockPos(0, 1, 0);
+        stand(h, first, 5, 2);
+        var cells = new java.util.HashSet<Integer>();
+        for (int x = 0; x < 5; x++) for (int z = 0; z < 5; z++) {
+            var pos = first.offset(x, 1, z);
+            h.assertTrue(size(h, pos) == 5, "Every block of the tank has size 5");
+            cells.add(cell(h, pos));
         }
-        var short2 = new BlockPos(1, 2, 12);
-        run(h, short2, 2, 3);
-        h.assertTrue(size(h, short2) == 0 && !open(h, short2), "A 2 x 2 run three long is no tank and takes no pipes");
-        run(h, new BlockPos(1, 6, 1), 1, 1);
-        h.assertTrue(size(h, new BlockPos(1, 6, 1)) == 0 && !open(h, new BlockPos(1, 6, 1)), "A single block is no tank");
+        h.assertTrue(cells.size() == 25 && cells.stream().allMatch(c -> c >= 0 && c < 25), "A 5 x 5 layer has 25 distinct cells: " + cells);
         h.succeed();
+    }
+
+    @GameTest(template = "test_fractionation")
+    public static void aLayerFillsInOneGoOnTopOfAWideUprightTank(GameTestHelper h) {
+        var first = new BlockPos(1, 1, 1);
+        stand(h, first, 3, 2);
+        var top = first.offset(1, 2, 1);
+        var state = CETransport.GAS_TANK_CONTAINER.get().defaultBlockState().setValue(GasTankContainerBlock.RUN_AXIS, Direction.Axis.Y);
+        h.setBlock(top, state);
+        int placed = GasTankContainerItem.fillLayer(h.getLevel(), h.absolutePos(top), state, 64);
+        h.assertTrue(placed == 8, "The rest of the layer is filled: " + placed);
+        h.runAfterDelay(3, () -> {
+            var root = ((FluidTankBlockEntity) h.getLevel().getBlockEntity(h.absolutePos(first))).getControllerBE();
+            h.assertTrue(root.getWidth() == 3 && root.getHeight() == 3 && size(h, top) == 3, "The tank is 3 x 3 and one higher: " + root.getWidth() + "x" + root.getHeight());
+            h.succeed();
+        });
     }
 
     @GameTest(template = "test_fractionation")
@@ -63,7 +97,7 @@ public class GasTankContainerGameTests {
         var removed = h.getBlockState(last);
         h.setBlock(last, net.minecraft.world.level.block.Blocks.AIR);
         h.runAfterDelay(3, () -> {
-            h.assertTrue(size(h, first) == 0 && !open(h, first), "Without one block the run is no longer a tank");
+            h.assertTrue(((FluidTankBlockEntity) h.getLevel().getBlockEntity(h.absolutePos(first))).getControllerBE().getHeight() == 4, "Without one block the run is a shorter tank");
             h.setBlock(last, removed.setValue(GasTankContainerBlock.SIZE, 0));
             h.runAfterDelay(3, () -> {
                 var root = ((FluidTankBlockEntity) h.getLevel().getBlockEntity(h.absolutePos(first))).getControllerBE();
@@ -77,7 +111,7 @@ public class GasTankContainerGameTests {
     @GameTest(template = "test_fractionation")
     public static void wetGasLeavesDrainWaterAtTheBottom(GameTestHelper h) {
         var first=new BlockPos(2,2,2);
-        run(h,first,1,GasTankContainerBlock.length(1));
+        run(h,first,1,2);
         var world=h.getLevel();
         var at=h.absolutePos(first);
         var side=world.getCapability(Capabilities.FluidHandler.BLOCK,at,Direction.NORTH);

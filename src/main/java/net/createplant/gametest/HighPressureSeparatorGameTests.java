@@ -1,7 +1,7 @@
 package net.createplant.gametest;
 
 import net.createplant.CreatePlant;
-import net.createplant.block.GasTankContainerBlock;
+import net.createplant.block.HighPressureSeparatorBlock;
 import net.createplant.registry.CETransport;
 import net.createplant.thermal.FluidState;
 import net.createplant.thermal.TwoPhase;
@@ -19,8 +19,8 @@ import static net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction
 public class HighPressureSeparatorGameTests {
     private static BlockPos lay(GameTestHelper h, int width) {
         var first = new BlockPos(2, 2, 2);
-        var state = CETransport.HIGH_PRESSURE_SEPARATOR.get().defaultBlockState().setValue(GasTankContainerBlock.AXIS, Direction.Axis.X);
-        for (int x = 0; x < GasTankContainerBlock.length(width); x++) for (int y = 0; y < width; y++) for (int z = 0; z < width; z++) h.setBlock(first.offset(x, y, z), state);
+        var state = CETransport.HIGH_PRESSURE_SEPARATOR.get().defaultBlockState().setValue(HighPressureSeparatorBlock.AXIS, Direction.Axis.X);
+        for (int x = 0; x < HighPressureSeparatorBlock.length(width); x++) for (int y = 0; y < width; y++) for (int z = 0; z < width; z++) h.setBlock(first.offset(x, y, z), state);
         return first;
     }
 
@@ -47,7 +47,7 @@ public class HighPressureSeparatorGameTests {
 
     @GameTest(template = "test_fractionation")
     public static void onlyAFinishedSeparatorTakesAStream(GameTestHelper h) {
-        var state = CETransport.HIGH_PRESSURE_SEPARATOR.get().defaultBlockState().setValue(GasTankContainerBlock.AXIS, Direction.Axis.X);
+        var state = CETransport.HIGH_PRESSURE_SEPARATOR.get().defaultBlockState().setValue(HighPressureSeparatorBlock.AXIS, Direction.Axis.X);
         var at = new BlockPos(2, 2, 2);
         for (int x = 0; x < 3; x++) for (int y = 0; y < 2; y++) for (int z = 0; z < 2; z++) h.setBlock(at.offset(x, y, z), state);
         h.assertTrue(h.getLevel().getCapability(Capabilities.FluidHandler.BLOCK, h.absolutePos(at), Direction.NORTH) == null, "A 2 x 2 run three long is no separator and takes nothing");

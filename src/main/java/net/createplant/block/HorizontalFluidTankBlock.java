@@ -22,26 +22,33 @@ public class HorizontalFluidTankBlock extends FluidTankBlock {
     public HorizontalFluidTankBlock(Properties properties, Supplier<? extends BlockEntityType<? extends FluidTankBlockEntity>> type) {
         super(properties, false);
         this.type = type;
-        registerDefaultState(defaultBlockState().setValue(AXIS, Direction.Axis.X));
+        registerDefaultState(defaultBlockState().setValue(axisProperty(), Direction.Axis.X));
+    }
+
+    /** The block state property holding the run's axis; a block that may stand upright overrides it. */
+    public EnumProperty<Direction.Axis> axisProperty() { return AXIS; }
+
+    public static Direction.Axis axisOf(BlockState state) {
+        return state.getBlock() instanceof HorizontalFluidTankBlock block ? state.getValue(block.axisProperty()) : Direction.Axis.X;
     }
 
     @Override public BlockEntityType<? extends FluidTankBlockEntity> getBlockEntityType() { return type.get(); }
 
     @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         super.createBlockStateDefinition(builder);
-        builder.add(AXIS);
+        builder.add(axisProperty());
     }
 
     /** A tank placed against another horizontal tank continues its length; otherwise it lies along the way the player faces. */
     @Override public BlockState getStateForPlacement(BlockPlaceContext context) {
         var player = context.getPlayer();
         BlockState against = context.getLevel().getBlockState(context.getClickedPos().relative(context.getClickedFace().getOpposite()));
-        if (against.is(this) && (player == null || !player.isShiftKeyDown())) return defaultBlockState().setValue(AXIS, against.getValue(AXIS));
-        return defaultBlockState().setValue(AXIS, context.getHorizontalDirection().getAxis());
+        if (against.is(this) && (player == null || !player.isShiftKeyDown())) return defaultBlockState().setValue(axisProperty(), against.getValue(axisProperty()));
+        return defaultBlockState().setValue(axisProperty(), axisProperty() == AXIS ? context.getHorizontalDirection().getAxis() : context.getNearestLookingDirection().getAxis());
     }
 
     @Override public BlockState rotate(BlockState state, Rotation rotation) {
-        return rotation == Rotation.CLOCKWISE_90 || rotation == Rotation.COUNTERCLOCKWISE_90 ? state.setValue(AXIS, state.getValue(AXIS) == Direction.Axis.X ? Direction.Axis.Z : Direction.Axis.X) : state;
+        return rotation == Rotation.CLOCKWISE_90 || rotation == Rotation.COUNTERCLOCKWISE_90 ? state.setValue(axisProperty(), switch (state.getValue(axisProperty())) { case X -> Direction.Axis.Z; case Z -> Direction.Axis.X; default -> Direction.Axis.Y; }) : state;
     }
 
     @Override public BlockState mirror(BlockState state, Mirror mirror) { return state; }

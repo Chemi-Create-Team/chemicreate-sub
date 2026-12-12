@@ -60,7 +60,7 @@ public final class CETransport {
     // A gas tank in a container frame, formed only at the container sizes.
     public static final DeferredBlock<net.createplant.block.GasTankContainerBlock> GAS_TANK_CONTAINER=BLOCKS.registerBlock("gas_tank_container",net.createplant.block.GasTankContainerBlock::new,
         BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).noOcclusion().sound(SoundType.NETHERITE_BLOCK));
-    static { ITEMS.registerSimpleBlockItem(GAS_TANK_CONTAINER); }
+    static { ITEMS.registerItem("gas_tank_container",p->new net.createplant.item.GasTankContainerItem(GAS_TANK_CONTAINER.get(),p)); }
     public static final Supplier<BlockEntityType<net.createplant.block.entity.GasTankContainerBlockEntity>> GAS_TANK_CONTAINER_ENTITY=TYPES.register("gas_tank_container",()->
         BlockEntityType.Builder.of(net.createplant.block.entity.GasTankContainerBlockEntity::new,GAS_TANK_CONTAINER.get()).build(null));
     // The gas tank container's frame around a high-pressure separator shell: splits the RBMK's wet steam into water and steam.

@@ -81,7 +81,7 @@ public class HorizontalTankBlockEntity extends FluidTankBlockEntity {
     protected BlockState shaped(BlockState state) { return state; }
     @Override public Direction.Axis getMainConnectionAxis() {
         BlockState state = getBlockState();
-        return state.getBlock() instanceof HorizontalFluidTankBlock ? state.getValue(HorizontalFluidTankBlock.AXIS) : Direction.Axis.X;
+        return HorizontalFluidTankBlock.axisOf(state);
     }
 
     @Override public int getMaxLength(Direction.Axis axis, int width) { return axis == getMainConnectionAxis() ? getMaxHeight() : getMaxWidth(); }

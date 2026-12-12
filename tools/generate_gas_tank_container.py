@@ -1,31 +1,30 @@
 #!/usr/bin/env python3
-"""The gas tank container: a horizontal octagonal steel gas tank held in an open andesite-alloy container frame, formed only at the container sizes
-(1 x 1 and 2 long, 2 x 2 and 5 long, 3 x 3 and 7 long). Writes its textures, models, block state, item model, loot, tags, names and
-Ponder lesson. Run from the repository root.
+"""The gas tank container: a bare steel tank of regular octagonal section with a dished head at each end. Any square section from
+1 x 1 to 5 x 5 forms a tank, at any length, lying along X or Z or standing upright. Writes its textures, models for every width, place
+across and end, the block state, item model, loot, tags and the Ponder scene and catalog entry. Its names and step texts live in the
+language files, which are edited by hand. Run from the repository root.
 
-Models are authored with the run along Z, north being the tank's first (lowest) end, and across along X; the block state turns a tank
-along X by 270 degrees. Every block of a finished tank draws its share of the frame. The tank itself and the end braces are drawn
-whole, slice by slice, by one block of each slice, the middle one, or for 2 x 2 the first, reaching into its neighbours; a loose block
-draws a closed one-block container."""
+Models are authored with the run along Z, north (z = 0) being the tank's first end, and the section across X (a) and Y (b); the block
+state turns a tank along X by y = 270 and an upright one by x = 90, so its first end is at the bottom. cell = a + size * b. Every block
+draws the part of the octagon that lies in it; the four slanted sides are plates turned 45 degrees, cut into short pieces, each drawn
+by the block its middle lies in."""
 import json
+import math
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from generate_petrochemical_ponder import OUT, Structure, integer, named, string
-from generate_ponder_language import SHARED, generate as ponder_titles
 
 ROOT = Path(__file__).resolve().parents[1]
 A = ROOT / 'src/main/resources/assets/create_refinery_n_reactors'
 D = ROOT / 'src/main/resources/data'
 NS = 'create_refinery_n_reactors:'
 BLOCK = 'gas_tank_container'
-LENGTHS = {1: 2, 2: 5, 3: 7}
-SIDES = ('north', 'south', 'east', 'west', 'up', 'down')
-NAMES = ('Gas Tank Container', 'ガスタンクコンテナ', '气体罐式集装箱')
-INCOMPLETE = ('Not a finished tank: %s × %s across needs exactly %s blocks in a row', '未完成：断面%s×%sは長さちょうど%s個で完成します',
-              '未完成：%s×%s截面需正好排成%s格')
+WIDTHS = range(1, 6)
 ENDS = {'single': (True, True), 'first': (True, False), 'middle': (False, False), 'last': (False, True)}
+STEEL = {'shine': (125, 130, 135, 255), 'light': (84, 87, 91, 255), 'base': (72, 75, 79, 255), 'dark': (60, 63, 67, 255), 'weld': (34, 37, 41, 255)}
+TAN = math.tan(math.pi / 8)
 
 
 def write(path, value):
@@ -33,168 +32,121 @@ def write(path, value):
     path.write_text(json.dumps(value, ensure_ascii=False, indent=2) + '\n')
 
 
-FRAME = {'light': (154, 164, 157, 255), 'base': (130, 135, 132, 255), 'dark': (96, 99, 95, 255), 'seam': (80, 83, 81, 255)}
-CASTING = {'light': (112, 117, 112, 255), 'base': (96, 99, 95, 255), 'dark': (73, 76, 74, 255), 'hole': (23, 25, 26, 255)}
-STEEL = {'shine': (125, 130, 135, 255), 'light': (84, 87, 91, 255), 'base': (72, 75, 79, 255), 'dark': (60, 63, 67, 255), 'weld': (34, 37, 41, 255)}
-# Pixel origins inside the sheets: a beam's faces pick the strip that runs their way, the shell's faces the weld that runs theirs.
-BEAM_ALONG, BEAM_UPRIGHT, BEAM_END, BRACE = (0, 0), (0, 16), (16, 16), (0, 4)
-SHELL_SIDE, SHELL_TOP, WELD = (0, 0), (24, 0), 8
-SHEET = {'frame': 32, 'brace': 32, 'casting': 16, 'shell': 48, 'head': 48}
-
-
 def textures():
-    """Andesite-alloy frame beams and corner castings, and the bare steel shell with one girth weld per block and its dished heads.
-    Everything is lit from the upper left and drawn at one pixel per model pixel."""
+    """The shell: steel plate with a seam along each block's edges, so the plates of a tank meet at the block grid. The head is one
+    flat steel, so the overlapping pieces of an end never disagree."""
     from PIL import Image, ImageDraw
     folder = A / 'textures/block' / BLOCK
     for old in folder.glob('*.png'): old.unlink()
     folder.mkdir(parents=True, exist_ok=True)
-    def sheet(name, base):
-        image = Image.new('RGBA', (SHEET[name], SHEET[name]), base)
-        return image, lambda x0, y0, x1, y1, colour: ImageDraw.Draw(image).rectangle((x0, y0, x1, y1), fill=colour)
-
-    image, fill = sheet('frame', FRAME['base'])
-    fill(0, 0, 15, 0, FRAME['light']); fill(0, 0, 0, 1, FRAME['seam']); fill(1, 0, 1, 1, FRAME['light'])
-    fill(6, 1, 8, 1, FRAME['dark']); fill(12, 1, 13, 1, FRAME['dark'])
-    fill(0, 16, 0, 31, FRAME['light']); fill(0, 16, 1, 16, FRAME['seam']); fill(0, 17, 1, 17, FRAME['light'])
-    fill(1, 22, 1, 24, FRAME['dark']); fill(1, 28, 1, 29, FRAME['dark'])
-    fill(0, 4, 15, 4, FRAME['light']); fill(0, 5, 15, 5, FRAME['dark']); fill(4, 5, 7, 5, FRAME['base']); fill(11, 5, 12, 5, FRAME['base'])
-    fill(16, 16, 17, 16, FRAME['light']); fill(16, 17, 16, 17, FRAME['light']); fill(17, 17, 17, 17, FRAME['dark'])
-    image.save(folder / 'frame.png')
-
-    image, fill = sheet('casting', CASTING['base'])
-    fill(0, 0, 2, 0, CASTING['light']); fill(0, 0, 0, 2, CASTING['light'])
-    fill(2, 1, 2, 2, CASTING['dark']); fill(1, 2, 2, 2, CASTING['dark']); fill(1, 1, 1, 1, CASTING['hole'])
-    image.save(folder / 'casting.png')
-
-    image, fill = sheet('shell', STEEL['base'])
-    x, y = SHELL_SIDE
-    for sx, sy, length in ((1, 2, 3), (10, 4, 4), (3, 9, 2), (11, 12, 3), (2, 15, 4), (10, 19, 3), (4, 21, 2)):
-        fill(x + sx, y + sy, x + sx + length - 1, y + sy, STEEL['light']); fill(x + sx + 1, y + sy + 1, x + sx + length, y + sy + 1, STEEL['dark'])
-    fill(x + WELD - 1, y, x + WELD - 1, y + 23, STEEL['shine']); fill(x + WELD, y, x + WELD, y + 23, STEEL['weld'])
-    x, y = SHELL_TOP
-    for sx, sy, length in ((2, 1, 3), (5, 10, 4), (9, 3, 2), (13, 11, 3), (16, 2, 4), (19, 10, 3), (21, 4, 2)):
-        fill(x + sx, y + sy, x + sx, y + sy + length - 1, STEEL['light']); fill(x + sx + 1, y + sy + 1, x + sx + 1, y + sy + length, STEEL['dark'])
-    fill(x, y + WELD - 1, x + 23, y + WELD - 1, STEEL['shine']); fill(x, y + WELD, x + 23, y + WELD, STEEL['weld'])
+    image = Image.new('RGBA', (16, 16), STEEL['base'])
+    fill = lambda x0, y0, x1, y1, colour: ImageDraw.Draw(image).rectangle((x0, y0, x1, y1), fill=colour)
+    for sx, sy, length in ((3, 3, 3), (9, 5, 4), (4, 10, 2), (10, 12, 3)):
+        fill(sx, sy, sx + length - 1, sy, STEEL['light']); fill(sx + 1, sy + 1, sx + length, sy + 1, STEEL['dark'])
+    fill(0, 0, 15, 0, STEEL['weld']); fill(0, 0, 0, 15, STEEL['weld']); fill(1, 1, 15, 1, STEEL['shine']); fill(1, 1, 1, 15, STEEL['shine'])
     image.save(folder / 'shell.png')
-
-    # The head stays one flat steel outside its middle, so the eight overlapping pieces of an end never disagree.
-    image, fill = sheet('head', STEEL['base'])
-    for py in range(19, 29):
-        for px in range(19, 29):
-            distance = ((px - 23.5) ** 2 + (py - 23.5) ** 2) ** .5
-            if 3 <= distance < 4: fill(px, py, px, py, STEEL['weld'] if px + py >= 47 else STEEL['shine'])
-    fill(23, 23, 24, 24, STEEL['dark']); fill(23, 23, 23, 23, STEEL['shine']); fill(24, 23, 24, 23, STEEL['light']); fill(23, 24, 23, 24, STEEL['light'])
-    image.save(folder / 'head.png')
+    Image.new('RGBA', (16, 16), STEEL['light']).save(folder / 'head.png')
 
 
-def element(lo, hi, texture, rotation=None, centre=None):
-    """A box whose faces show their sheet at one pixel per model pixel. Beams and the shell place the pattern by their position along
-    the run, so seams and welds repeat once a block; an end face with a centre shows the head around the tank's axis."""
+def uv(lo, hi):
+    """A face's area of the sheet: its place within the block, so the pattern runs on across neighbouring blocks."""
+    return [round(min(16, max(0, c)), 3) for c in (lo[0], 16 - hi[1], hi[0], 16 - lo[1])] if hi[0] - lo[0] <= 16 else [0, 0, 16, 16]
+
+
+def box(lo, hi, faces, rotation=None):
     assert all(-16 <= c <= 32 for c in (*lo, *hi)), (lo, hi)
-    size = [b - a for a, b in zip(lo, hi)]
-    face = {'north': (0, 1), 'south': (0, 1), 'east': (2, 1), 'west': (2, 1), 'up': (0, 2), 'down': (0, 2)}
-    faces = {}
-    for side, (u, v) in face.items():
-        sheet, du, dv = texture, size[u], size[v]
-        if texture == 'casting': area = (0, 0, 3, 3)
-        elif texture == 'brace': area = (*BRACE, BRACE[0] + du, BRACE[1] + dv)
-        elif texture == 'frame':
-            x, y = BEAM_ALONG if du > dv else BEAM_UPRIGHT if dv > du else BEAM_END
-            start = lo[u] % 16 if du > dv else lo[v] % 16 if dv > du else 0
-            area = (x + start, y, x + start + du, y + dv) if du > dv else (x, y + start, x + du, y + start + dv)
-        elif side in ('north', 'south'):
-            sheet = 'head'
-            area = (lo[0] - centre[0] + 24, centre[1] + 24 - hi[1], hi[0] - centre[0] + 24, centre[1] + 24 - lo[1]) if centre else (0, 0, du, dv)
-        elif side in ('east', 'west'): area = (SHELL_SIDE[0] + lo[2], SHELL_SIDE[1], SHELL_SIDE[0] + hi[2], SHELL_SIDE[1] + min(24, dv))
-        else: area = (SHELL_TOP[0], SHELL_TOP[1] + lo[2], SHELL_TOP[0] + min(24, du), SHELL_TOP[1] + hi[2])
-        faces[side] = {'texture': '#' + ('frame' if sheet == 'brace' else sheet), 'uv': [round(c * 16 / SHEET[sheet], 3) for c in area]}
-    shape = {'from': [round(c, 3) for c in lo], 'to': [round(c, 3) for c in hi], 'faces': faces}
+    out = {}
+    for side, texture in faces.items():
+        a, b = {'north': (0, 1), 'south': (0, 1), 'east': (2, 1), 'west': (2, 1), 'up': (0, 2), 'down': (0, 2)}[side]
+        out[side] = {'texture': '#' + texture, 'uv': uv((lo[a], lo[b]), (hi[a], hi[b]))}
+    shape = {'from': [round(c, 3) for c in lo], 'to': [round(c, 3) for c in hi], 'faces': out}
     if rotation: shape['rotation'] = rotation
     return shape
 
 
-def clipped(lo, hi, texture):
-    """The part of a box, given across the whole tank's section, that lies in this block; None if none does."""
-    lo, hi = [max(0, c) for c in lo], [min(16, c) for c in hi]
-    return element(lo, hi, texture) if all(a < b for a, b in zip(lo, hi)) else None
-
-
-def octagon(cx, cy, apothem, z0, z1, texture):
-    """An octagonal prism along Z: two crossed bars for the flat sides and four plates turned 45 degrees for the slanted ones."""
-    half = apothem * 0.41421356
-    shapes = [element((cx - apothem, cy - half, z0), (cx + apothem, cy + half, z1), texture, centre=(cx, cy)),
-              element((cx - half, cy - apothem, z0), (cx + half, cy + apothem, z1), texture, centre=(cx, cy))]
-    thick = apothem / 2
-    reach = (apothem - thick / 2) * 0.70710678
+def octagon(width, a, b, apothem, z0, z1, side, end):
+    """The part of an octagonal prism round the section's middle, from z0 to z1, that block (a, b) of a width-wide section draws.
+    side is the texture of its outer sides, end the face ('north' or 'south') its end shows, if any."""
+    centre, half = 8 * width, apothem * TAN
+    ox, oy = 16 * a, 16 * b
+    shapes = []
+    for (x0, x1, y0, y1), outer in (((centre - apothem, centre + apothem, centre - half, centre + half), ('east', 'west')),
+                                    ((centre - half, centre + half, centre - apothem, centre + apothem), ('up', 'down'))):
+        lo = [max(0, x0 - ox), max(0, y0 - oy), z0]
+        hi = [min(16, x1 - ox), min(16, y1 - oy), z1]
+        if lo[0] >= hi[0] or lo[1] >= hi[1]: continue
+        bound = {'east': x1 - ox, 'west': x0 - ox, 'up': y1 - oy, 'down': y0 - oy}
+        faces = {s: side for s in outer if 0 <= bound[s] <= 16 and abs((hi if s in ('east', 'up') else lo)['xyz'.index('x' if s in ('east', 'west') else 'y')] - bound[s]) < 1e-6}
+        if end: faces[end] = 'head'
+        if faces: shapes.append(box(lo, hi, faces))
+    # The slanted sides: a plate as long as a side and as thick as the corner it fills, its outer face on the octagon.
+    length, thick = 2 * half, (apothem - half) / math.sqrt(2)
+    pieces = max(1, math.ceil(length / 12))
     for sx, sy in ((1, 1), (-1, 1), (-1, -1), (1, -1)):
-        px, py = cx + sx * reach, cy + sy * reach
-        shapes.append(element((px - half, py - thick / 2, z0), (px + half, py + thick / 2, z1), texture,
-                              {'angle': -45 if sx == sy else 45, 'axis': 'z', 'origin': [round(px, 3), round(py, 3), (z0 + z1) / 2]}))
+        mid = (apothem + half) / 2
+        ex, ey = sx * mid, sy * mid
+        dx, dy = -sx / math.sqrt(2), sy / math.sqrt(2)
+        nx, ny = sx / math.sqrt(2), sy / math.sqrt(2)
+        for i in range(pieces):
+            # The two end pieces reach a little past the octagon's corners, so no crack opens where they meet the flat sides.
+            s0 = length * (i / pieces - .5) - (.15 if i == 0 else 0)
+            s1 = length * ((i + 1) / pieces - .5) + (.15 if i == pieces - 1 else 0)
+            px = centre + ex + dx * (s0 + s1) / 2 - nx * thick / 2
+            py = centre + ey + dy * (s0 + s1) / 2 - ny * thick / 2
+            if not (ox <= px < ox + 16 and oy <= py < oy + 16): continue
+            lx, ly, piece = px - ox, py - oy, s1 - s0
+            faces = {'up': side, 'down': side}
+            if end: faces[end] = 'head'
+            shapes.append(box((lx - piece / 2, ly - thick / 2, z0), (lx + piece / 2, ly + thick / 2, z1), faces,
+                              {'angle': -45 if sx == sy else 45, 'axis': 'z', 'origin': [round(lx, 3), round(ly, 3), round((z0 + z1) / 2, 3)]}))
     return shapes
 
 
-def braces(cx, cy, span, z0, z1, ox, oy):
-    """The end's diagonal plates, a diamond from the middle of each side of the frame, each plate in two halves to keep within a model."""
-    left, right, low, high = ox + 3, ox + span - 3, oy + 3, oy + span - 3
+def head(width, a, b, apothem, base, depth, outward):
+    """A dished head: steps of octagon narrowing on an ellipse from the shell at {@code base} out {@code depth} along {@code outward}."""
+    steps = max(2, round(depth / 2))
     shapes = []
-    for (ax, ay), (bx, by) in (((cx, low), (right, cy)), ((right, cy), (cx, high)), ((cx, high), (left, cy)), ((left, cy), (cx, low))):
-        angle = 45 if (bx - ax) * (by - ay) > 0 else -45
-        length = ((bx - ax) ** 2 + (by - ay) ** 2) ** .5 / 2
-        for t in (.25, .75):
-            mx, my = ax + (bx - ax) * t, ay + (by - ay) * t
-            shapes.append(element((mx - length / 2, my - .75, z0), (mx + length / 2, my + .75, z1), 'brace',
-                                  {'angle': angle, 'axis': 'z', 'origin': [round(mx, 3), round(my, 3), (z0 + z1) / 2]}))
+    for k in range(steps):
+        near, far = depth * k / steps, depth * (k + 1) / steps
+        radius = apothem * math.sqrt(1 - (near / (depth * 1.15)) ** 2)  # the first step is the shell itself, so no gap opens into it
+        z0, z1 = (base - far, base - near) if outward < 0 else (base + near, base + far)
+        shapes += octagon(width, a, b, radius, z0, z1, 'head', 'north' if outward < 0 else 'south')
     return shapes
 
 
-def cell_model(width, across, up, first, last):
-    """One block of a finished tank {@code width} across, at {@code across}, {@code up} in its section, first or last along the run."""
-    span, ox, oy = 16 * width, -16 * across, -16 * up
-    shapes = []
-    for x0, x1 in ((0, 2), (span - 2, span)):
-        for y0, y1 in ((0, 2), (span - 2, span)):
-            shapes.append(clipped((ox + x0, oy + y0, 0), (ox + x1, oy + y1, 16), 'frame'))
-    for at, z0, z1 in ((first, 0, 2), (last, 14, 16)):
-        if not at: continue
-        for y0, y1 in ((0, 2), (span - 2, span)):
-            shapes.append(clipped((ox + 2, oy + y0, z0), (ox + span - 2, oy + y1, z1), 'frame'))
-        for x0, x1 in ((0, 2), (span - 2, span)):
-            shapes.append(clipped((ox + x0, oy + 2, z0), (ox + x1, oy + span - 2, z1), 'frame'))
-        for x0, x1 in ((-.2, 3), (span - 3, span + .2)):
-            for y0, y1 in ((-.2, 3), (span - 3, span + .2)):
-                shapes.append(clipped((ox + x0, oy + y0, z0 - .2 if z0 == 0 else z0 - 1), (ox + x1, oy + y1, z1 + .2 if z1 == 16 else z1 + 1), 'casting'))
-    if (across, up) == ((width - 1) // 2, (width - 1) // 2):
-        cx, cy, apothem = ox + span / 2, oy + span / 2, span / 2 - 3
-        shapes += octagon(cx, cy, apothem, 3 if first else 0, 13 if last else 16, 'shell')
-        if first: shapes += octagon(cx, cy, apothem - 2, 1.5, 3, 'shell') + braces(cx, cy, span, .5, 1.5, ox, oy)
-        if last: shapes += octagon(cx, cy, apothem - 2, 13, 14.5, 'shell') + braces(cx, cy, span, 14.5, 15.5, ox, oy)
-    return [shape for shape in shapes if shape]
+def cell_model(width, a, b, first, last):
+    apothem = 8 * width
+    depth = min(4 * width, 6 if first and last else 13)
+    z0, z1 = (depth if first else 0), (16 - depth if last else 16)
+    shapes = octagon(width, a, b, apothem, z0, z1, 'shell', None)
+    if first: shapes += head(width, a, b, apothem, z0, depth, -1)
+    if last: shapes += head(width, a, b, apothem, z1, depth, 1)
+    return shapes
 
 
 def assets():
     texture = NS + f'block/{BLOCK}/'
-    textures_of = {'frame': texture + 'frame', 'casting': texture + 'casting', 'shell': texture + 'shell', 'head': texture + 'head', 'particle': texture + 'frame'}
+    textures_of = {'shell': texture + 'shell', 'head': texture + 'head', 'particle': texture + 'shell'}
     folder = A / f'models/block/{BLOCK}'
     for old in folder.glob('*.json'): old.unlink()
     def model(name, shapes):
         # Shapes reach into the neighbouring blocks, where ambient occlusion would darken them by blocks they do not touch.
         write(folder / f'{name}.json', {'parent': 'minecraft:block/block', 'ambientocclusion': False, 'textures': textures_of, 'elements': shapes})
         return NS + f'block/{BLOCK}/{name}'
-    loose = model('loose', cell_model(1, 0, 0, True, True))
     models = {}
-    for width in (1, 2, 3):
+    for width in WIDTHS:
         for cell in range(width * width):
             for ends, (first, last) in ENDS.items():
                 models[width, cell, ends] = model(f'size_{width}_{cell}_{ends}', cell_model(width, cell % width, cell // width, first, last))
+    loose = models[1, 0, 'single']
     variants = {}
-    for axis, turn in (('z', {}), ('x', {'y': 270})):
-        for size in range(4):
-            for cell in range(9):
+    for axis, turn in (('z', {}), ('x', {'y': 270}), ('y', {'x': 90})):
+        for size in range(6):
+            for cell in range(25):
                 for bottom in (False, True):
                     for top in (False, True):
                         ends = 'single' if bottom and top else 'first' if bottom else 'last' if top else 'middle'
-                        path = loose if size == 0 else models[size, cell if cell < size * size else 0, ends]
+                        path = models[max(1, size), cell if cell < size * size else 0, ends if size else 'single']
                         key = f'axis={axis},bottom={str(bottom).lower()},cell={cell},size={size},top={str(top).lower()}'
                         variants[key] = {'model': path, **turn}
     write(A / f'blockstates/{BLOCK}.json', {'variants': variants})
@@ -210,63 +162,43 @@ def data():
     write(tag, current)
 
 
-def tank(scene, first, width):
-    """A finished container tank lying east from {@code first}, its block entities naming the controller at the first end's corner."""
-    x0, y0, z0 = first
-    length = LENGTHS[width]
-    for x in range(length):
-        for y in range(width):
-            for z in range(width):
-                at = (x0 + x, y0 + y, z0 + z)
+def tank(scene, first, width, length, axis):
+    """A finished tank from {@code first} running length blocks along +axis, its block entities naming the controller at that corner."""
+    run = 'xyz'.index(axis)
+    for i in range(length):
+        for p in range(width):
+            for q in range(width):
+                offset = [0, 0, 0]
+                offset[run] = i
+                cross = [k for k in range(3) if k != run]
+                offset[cross[0]], offset[cross[1]] = p, q
+                at = tuple(f + o for f, o in zip(first, offset))
+                dx, dy, dz = offset
+                a, b = {'z': (dx, dy), 'x': (width - 1 - dz, dy), 'y': (dx, width - 1 - dz)}[axis]
                 nbt = [string('id', NS + BLOCK), named(11, 'LastKnownPos', b''.join(integer(c) for c in (3, *at)))]
-                nbt += [named(3, 'Size', integer(width)), named(3, 'Height', integer(length))] if at == first else \
+                nbt += [named(3, 'Size', integer(width)), named(3, 'Height', integer(length))] if at == tuple(first) else \
                     [named(11, 'Controller', b''.join(integer(c) for c in (3, *first)))]
-                scene.block(*at, NS + BLOCK, nbt=nbt, axis='x', size=str(width), cell=str(width - 1 - z + width * y), bottom=str(x == 0).lower(),
-                            top=str(x == length - 1).lower(), shape='plain')
+                scene.block(*at, NS + BLOCK, nbt=nbt, axis=axis, size=str(width), cell=str(a + width * b), bottom=str(i == 0).lower(),
+                            top=str(i == length - 1).lower(), shape='plain')
 
 
 def lesson():
     scene = Structure(11, 5)
-    tank(scene, (2, 1, 1), 1)
-    tank(scene, (2, 1, 3), 2)
-    tank(scene, (2, 1, 6), 3)
+    tank(scene, (1, 1, 1), 1, 3, 'x')
+    tank(scene, (1, 1, 3), 2, 4, 'x')
+    tank(scene, (6, 1, 5), 3, 3, 'y')
     scene.save(BLOCK)
     (A / f'ponder/plant/{BLOCK}.nbt').write_bytes((OUT / f'{BLOCK}.nbt').read_bytes())
     (OUT / f'{BLOCK}.nbt').unlink()
-    steps = [
-        ({'target': [2, 1, 3], 'reveal': [2, 1, 1, 8, 3, 8], 'item': NS + BLOCK},
-         ('Gas tank containers lie along the way you look. Loose blocks, or a run of any other size, stay single blocks that take no gas.',
-          'ガスタンクコンテナは見ている方向に沿って寝かせて置かれます。並べただけのブロックや、決まった大きさでない並びは、1個ずつのままでガスを受け付けません。',
-          '气体罐式集装箱沿视线方向横放。单独的方块或尺寸不对的排列保持为单个方块，不接收气体。')),
-        ({'target': [8, 2, 7]},
-         ('Only the container sizes form a tank: 1 × 1 two long, 2 × 2 five long, 3 × 3 seven long. Then the frames join and the blocks become one gas tank.',
-          '決まった大きさだけがタンクになります：1×1は長さ2、2×2は長さ5、3×3は長さ7。そろうとフレームがつながり、1つのガスタンクになります。',
-          '只有规定尺寸才能成罐：1×1长2格、2×2长5格、3×3长7格。凑齐后框架连成一体，成为一个气罐。')),
-        ({'target': [3, 1, 1]},
-         ('It holds gases only and is rated at 50 bar, like the gas receiver. Pipes connect to any face; goggles show what a run still needs.',
-          'ガスだけを入れられ、定格はガスレシーバーと同じ50 barです。配管はどの面にもつながります。ゴーグルで未完成の並びに足りない長さを確認できます。',
-          '只能装气体，额定压力与气体储罐相同为50 bar。管道可接任意面；护目镜可查看未完成排列还缺多长。')),
-    ]
+    steps = [{'target': [2, 1, 1], 'reveal': [1, 1, 1, 8, 3, 7], 'item': NS + BLOCK}, {'target': [7, 3, 6]}, {'target': [3, 1, 3]}]
     return {'id': BLOCK, 'size': 11, 'height': 5, 'scale': .55, 'formed': 'step_1', 'components': [BLOCK],
-            'steps': [{'key': f'step_{i}', **step} for i, (step, _) in enumerate(steps)]}, steps
+            'steps': [{'key': f'step_{i}', **step} for i, step in enumerate(steps)]}
 
 
 def tutorials():
     path = A / 'ponder/tutorials.json'
     catalog = json.loads(path.read_text())
-    entry, steps = lesson()
-    rebuilt = [e for e in catalog if e['id'] != BLOCK]
-    rebuilt.insert(next(i for i, e in enumerate(rebuilt) if e['id'] == 'tank_materials') + 1, entry)
-    write(path, rebuilt)
-    for index, language in enumerate(('en_us', 'ja_jp', 'zh_cn')):
-        lang = A / 'lang' / f'{language}.json'
-        strings = json.loads(lang.read_text())
-        strings[f'block.{NS[:-1]}.{BLOCK}'] = NAMES[index]
-        strings[f'goggles.{NS[:-1]}.{BLOCK}.incomplete'] = INCOMPLETE[index]
-        strings[SHARED + f'guide.{BLOCK}.title'] = NAMES[index]
-        for i, (_, text) in enumerate(steps): strings[SHARED + f'guide.{BLOCK}.step_{i}'] = text[index]
-        write(lang, strings)
-    ponder_titles()
+    write(path, [lesson() if e['id'] == BLOCK else e for e in catalog])
 
 
 if __name__ == '__main__':
@@ -274,4 +206,4 @@ if __name__ == '__main__':
     assets()
     data()
     tutorials()
-    print('Generated the gas tank container: textures, models for each size and place, block state, loot, names and its lesson')
+    print('Generated the gas tank container: textures, models for each width, place and end, block state, loot and its lesson')

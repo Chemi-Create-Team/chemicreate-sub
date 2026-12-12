@@ -261,7 +261,7 @@ public final class PlaytestPlant {
         // A gas tank container takes pipes only at its ends, so it lies along the pipe; a vertical end takes a stainless tank instead.
         if (kind == Kind.GAS && side.getAxis() == Direction.Axis.Y) kind = Kind.ANY;
         var tank = switch (kind) {
-            case GAS -> CETransport.GAS_TANK_CONTAINER.get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_AXIS, side.getAxis());
+            case GAS -> CETransport.GAS_TANK_CONTAINER.get().defaultBlockState().setValue(BlockStateProperties.AXIS, side.getAxis());
             case LIQUID -> AllBlocks.FLUID_TANK.getDefaultState();
             case ANY -> com.simibubi.create.AllBlocks.FLUID_TANK.get().defaultBlockState();
         };

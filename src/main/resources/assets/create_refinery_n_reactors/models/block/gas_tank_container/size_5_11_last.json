@@ -1,0 +1,287 @@
+{
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
+  "textures": {
+    "shell": "create_refinery_n_reactors:block/gas_tank_container/shell",
+    "head": "create_refinery_n_reactors:block/gas_tank_container/head",
+    "particle": "create_refinery_n_reactors:block/gas_tank_container/shell"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        3.0
+      ],
+      "to": [
+        16,
+        16,
+        5.167
+      ],
+      "faces": {
+        "south": {
+          "texture": "#head",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        7.431,
+        0,
+        3.0
+      ],
+      "to": [
+        16,
+        16,
+        5.167
+      ],
+      "faces": {
+        "south": {
+          "texture": "#head",
+          "uv": [
+            7.431,
+            0,
+            16,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        5.167
+      ],
+      "to": [
+        16,
+        16,
+        7.333
+      ],
+      "faces": {
+        "south": {
+          "texture": "#head",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        7.606,
+        0,
+        5.167
+      ],
+      "to": [
+        16,
+        16,
+        7.333
+      ],
+      "faces": {
+        "south": {
+          "texture": "#head",
+          "uv": [
+            7.606,
+            0,
+            16,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        7.333
+      ],
+      "to": [
+        16,
+        16,
+        9.5
+      ],
+      "faces": {
+        "south": {
+          "texture": "#head",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        8.143,
+        0,
+        7.333
+      ],
+      "to": [
+        16,
+        16,
+        9.5
+      ],
+      "faces": {
+        "south": {
+          "texture": "#head",
+          "uv": [
+            8.143,
+            0,
+            16,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        9.5
+      ],
+      "to": [
+        16,
+        16,
+        11.667
+      ],
+      "faces": {
+        "south": {
+          "texture": "#head",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        9.079,
+        0,
+        9.5
+      ],
+      "to": [
+        16,
+        16,
+        11.667
+      ],
+      "faces": {
+        "south": {
+          "texture": "#head",
+          "uv": [
+            9.079,
+            0,
+            16,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        11.667
+      ],
+      "to": [
+        16,
+        16,
+        13.833
+      ],
+      "faces": {
+        "south": {
+          "texture": "#head",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        10.5,
+        0,
+        11.667
+      ],
+      "to": [
+        16,
+        16,
+        13.833
+      ],
+      "faces": {
+        "south": {
+          "texture": "#head",
+          "uv": [
+            10.5,
+            0,
+            16,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        13.833
+      ],
+      "to": [
+        16,
+        16,
+        16.0
+      ],
+      "faces": {
+        "south": {
+          "texture": "#head",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        12.582,
+        0,
+        13.833
+      ],
+      "to": [
+        16,
+        16,
+        16.0
+      ],
+      "faces": {
+        "south": {
+          "texture": "#head",
+          "uv": [
+            12.582,
+            0,
+            16,
+            16
+          ]
+        }
+      }
+    }
+  ]
+}
