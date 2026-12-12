@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""One-wide knockout drum: octagonal shell, stepped heads, real port seats and a sight glass.
+"""One-wide knockout drum, 24 px across: octagonal shell, stepped heads, real port seats and a sight glass.
 
 The two original ammonia_separator plates remain the uranium asset generator's inputs.
 The lidded vessel's shared cap sheet is owned by tools/data, independently of this drum.
@@ -84,21 +84,26 @@ def flange(top):
     return result
 
 
+# The drum is 24 px across (radius 12), reaching 4 px past its block on each side.
+SHELL = 12
+
+
 def model(bottom, top):
     low, high = (4 if bottom else 0), (12 if top else 16)
-    elements = octagon(7, low, high, 'shell', caps=False)
-    elements += octagon(8, low, low+1, 'frame') + octagon(8, high-1, high, 'frame')
+    elements = octagon(SHELL, low, high, 'shell', caps=False)
+    elements += octagon(SHELL + 1, low, low+1, 'frame') + octagon(SHELL + 1, high-1, high, 'frame')
     for end, present in ((False, bottom), (True, top)):
         if not present: continue
-        for radius, a, b in ((5.5, 12, 13.5), (4, 13.5, 15)):
+        for radius, a, b in ((SHELL * 5.5 / 7, 12, 13.5), (SHELL * 4 / 7, 13.5, 15)):
             elements += octagon(radius, a if end else 16-b, b if end else 16-a, 'cap')
         elements += flange(end)
+    o, f = 8 - SHELL - 1, 8 + SHELL  # just outside the shell's flat sides
     if top:
-        for lo, hi in (([4, 6, 0], [12, 14, 1]), ([4, 6, 15], [12, 14, 16]), ([0, 6, 4], [1, 14, 12]), ([15, 6, 4], [16, 14, 12])):
+        for lo, hi in (([4, 6, o], [12, 14, o + 1]), ([4, 6, f], [12, 14, f + 1]), ([o, 6, 4], [o + 1, 14, 12]), ([f, 6, 4], [f + 1, 14, 12])):
             elements.append(box(lo, hi, 'cap'))
-    elements += [box([6, 0, 0], [7, 16, 1], 'frame'), box([9, 0, 0], [10, 16, 1], 'frame'),
-                 box([7, 0, 0], [9, 1, 1], 'frame'), box([7, 15, 0], [9, 16, 1], 'frame'),
-                 box([7, 1, .94], [9, 15, 1], 'recess'), box([7, 1, 0], [9, 15, .94], 'glass')]
+    elements += [box([6, 0, o], [7, 16, o + 1], 'frame'), box([9, 0, o], [10, 16, o + 1], 'frame'),
+                 box([7, 0, o], [9, 1, o + 1], 'frame'), box([7, 15, o], [9, 16, o + 1], 'frame'),
+                 box([7, 1, o + .94], [9, 15, o + 1], 'recess'), box([7, 1, o], [9, 15, o + .94], 'glass')]
     return {'parent': 'minecraft:block/block', 'render_type': 'minecraft:cutout_mipped', 'textures': TEXTURES, 'elements': elements}
 
 
