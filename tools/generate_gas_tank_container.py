@@ -89,26 +89,98 @@ def octagon(width, a, b, apothem, z0, z1, side, end):
     return shapes
 
 
-def head(width, a, b, apothem, base, depth, outward):
-    """A dished head: steps of octagon narrowing on an ellipse from the shell at {@code base} out {@code depth} along {@code outward}."""
-    steps = max(2, round(depth / 2))
-    shapes = []
-    for k in range(steps):
-        near, far = depth * k / steps, depth * (k + 1) / steps
-        radius = apothem * math.sqrt(1 - (near / (depth * 1.15)) ** 2)  # the first step is the shell itself, so no gap opens into it
-        z0, z1 = (base - far, base - near) if outward < 0 else (base + near, base + far)
-        shapes += octagon(width, a, b, radius, z0, z1, 'head', 'north' if outward < 0 else 'south')
-    return shapes
+# The dished head's profile: fractions of its depth and the octagon's scale there, on an ellipse, from the shell to the flat crown.
+HEAD_PROFILE = [(t, math.sqrt(1 - (t / 1.15) ** 2)) for t in (0, .3, .55, .78, 1)]
+
+
+def depth_of(width, first, last):
+    return min(4 * width, 6 if first and last else 13)
+
+
+def head_faces(width, base, depth, outward):
+    """The dished head as flat faces, in section pixels: rings of octagon on the profile joined by slanted quads, closed by the crown.
+    Each face is (points, outward normal)."""
+    centre, radius = 8 * width, 8 * width / math.cos(math.pi / 8)
+    rings = []
+    for t, scale in HEAD_PROFILE:
+        z = base + outward * depth * t
+        rings.append([(centre + radius * scale * math.cos(math.pi / 8 + k * math.pi / 4),
+                       centre + radius * scale * math.sin(math.pi / 8 + k * math.pi / 4), z) for k in range(8)])
+    faces = []
+    for low, high in zip(rings, rings[1:]):
+        for k in range(8):
+            quad = [low[k], low[(k + 1) % 8], high[(k + 1) % 8], high[k]]
+            n = normal(quad)
+            mid = [sum(c) / 4 for c in zip(*quad)]
+            away = (mid[0] - centre, mid[1] - centre, (mid[2] - base) * outward)
+            if n[0] * away[0] + n[1] * away[1] + n[2] * outward * abs(away[2]) < 0: n = tuple(-c for c in n)
+            faces.append((quad, n))
+    faces.append((rings[-1], (0, 0, outward)))
+    return faces
+
+
+def normal(points):
+    """A polygon's unit normal by Newell's method, which holds when a clipped polygon has points in a line."""
+    n = [0.0, 0.0, 0.0]
+    for i, (x0, y0, z0) in enumerate(points):
+        x1, y1, z1 = points[(i + 1) % len(points)]
+        n[0] += (y0 - y1) * (z0 + z1); n[1] += (z0 - z1) * (x0 + x1); n[2] += (x0 - x1) * (y0 + y1)
+    length = math.sqrt(sum(c * c for c in n)) or 1
+    return tuple(c / length for c in n)
+
+
+def clip(points, axis, bound, keep_above):
+    """Sutherland-Hodgman: the part of a polygon on one side of a plane across one section axis."""
+    inside = lambda p: p[axis] >= bound if keep_above else p[axis] <= bound
+    out = []
+    for i, cur in enumerate(points):
+        prev = points[i - 1]
+        if inside(cur):
+            if not inside(prev): out.append(cross(prev, cur, axis, bound))
+            out.append(cur)
+        elif inside(prev): out.append(cross(prev, cur, axis, bound))
+    return out
+
+
+def cross(p, q, axis, bound):
+    f = (bound - p[axis]) / (q[axis] - p[axis])
+    return tuple(a + (b - a) * f for a, b in zip(p, q))
+
+
+def head_obj(width, a, b, first, last):
+    """The block's share of its dished heads as an OBJ in block units: every face clipped to the block's column, wound to face outward."""
+    depth = depth_of(width, first, last)
+    faces = []
+    if first: faces += head_faces(width, depth, depth, -1)
+    if last: faces += head_faces(width, 16 - depth, depth, 1)
+    ox, oy = 16 * a, 16 * b
+    lines = ['mtllib head.mtl', 'usemtl head']
+    count = normals = 0
+    for points, facing in faces:
+        for axis, bound, above in ((0, ox, True), (0, ox + 16, False), (1, oy, True), (1, oy + 16, False)):
+            points = clip(points, axis, bound, above)
+            if len(points) < 3: break
+        if len(points) < 3: continue
+        local = [((x - ox) / 16, (y - oy) / 16, z / 16) for x, y, z in points]
+        if sum(c * f for c, f in zip(normal(local), facing)) < 0: local.reverse()
+        if abs(sum(c * f for c, f in zip(normal(local), facing))) < .5: continue  # no area left after the cut
+        lines.append('vn %.5f %.5f %.5f' % facing)
+        normals += 1
+        base = count
+        for x, y, z in local:
+            lines.append('v %.5f %.5f %.5f' % (x, y, z))
+            lines.append('vt %.5f %.5f' % (x, y))
+        count += len(local)
+        for i in range(1, len(local) - 1):
+            lines.append('f ' + ' '.join(f'{base + j + 1}/{base + j + 1}/{normals}' for j in (0, i, i + 1)))
+    return '\n'.join(lines) + '\n'
 
 
 def cell_model(width, a, b, first, last):
-    apothem = 8 * width
-    depth = min(4 * width, 6 if first and last else 13)
+    """The block's share of the shell as model elements; the heads are an OBJ beside it."""
+    depth = depth_of(width, first, last)
     z0, z1 = (depth if first else 0), (16 - depth if last else 16)
-    shapes = octagon(width, a, b, apothem, z0, z1, 'shell', None)
-    if first: shapes += head(width, a, b, apothem, z0, depth, -1)
-    if last: shapes += head(width, a, b, apothem, z1, depth, 1)
-    return shapes
+    return octagon(width, a, b, 8 * width, z0, z1, 'shell', None)
 
 
 def assets():
@@ -116,15 +188,29 @@ def assets():
     textures_of = {'shell': texture + 'shell', 'head': texture + 'head', 'particle': texture + 'shell'}
     folder = A / f'models/block/{BLOCK}'
     for old in folder.glob('*.json'): old.unlink()
-    def model(name, shapes):
+    heads = A / 'models/block/gas_tank_container/heads'
+    for old in heads.glob('*.obj'): old.unlink()
+    heads.mkdir(parents=True, exist_ok=True)
+    (heads / 'head.mtl').write_text('newmtl head\nmap_Kd #head\n')
+    def model(name, shapes, head=None):
         # Shapes reach into the neighbouring blocks, where ambient occlusion would darken them by blocks they do not touch.
-        write(folder / f'{name}.json', {'parent': 'minecraft:block/block', 'ambientocclusion': False, 'textures': textures_of, 'elements': shapes})
+        shell = {'parent': 'minecraft:block/block', 'ambientocclusion': False, 'textures': textures_of, 'elements': shapes}
+        if head is None: write(folder / f'{name}.json', shell)
+        else:
+            # The dished heads are smooth faces, which elements cannot slant two ways, so an OBJ draws them beside the shell's elements.
+            (heads / f'{name}.obj').write_text(head)
+            write(folder / f'{name}.json', {'parent': 'minecraft:block/block', 'ambientocclusion': False, 'loader': 'neoforge:composite',
+                'textures': textures_of, 'children': {'shell': shell, 'head': {'parent': 'minecraft:block/block', 'ambientocclusion': False,
+                'loader': 'neoforge:obj', 'model': NS + f'models/block/gas_tank_container/heads/{name}.obj', 'flip_v': True,
+                'automatic_culling': False, 'textures': textures_of}}})
         return NS + f'block/{BLOCK}/{name}'
     models = {}
     for width in WIDTHS:
         for cell in range(width * width):
             for ends, (first, last) in ENDS.items():
-                models[width, cell, ends] = model(f'size_{width}_{cell}_{ends}', cell_model(width, cell % width, cell // width, first, last))
+                a, b = cell % width, cell // width
+                models[width, cell, ends] = model(f'size_{width}_{cell}_{ends}', cell_model(width, a, b, first, last),
+                                                  head_obj(width, a, b, first, last) if first or last else None)
     loose = models[1, 0, 'single']
     variants = {}
     for axis, turn in (('z', {}), ('x', {'y': 270}), ('y', {'x': 90})):

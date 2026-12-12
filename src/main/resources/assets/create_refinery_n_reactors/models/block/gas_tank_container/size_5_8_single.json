@@ -1,628 +1,77 @@
 {
   "parent": "minecraft:block/block",
   "ambientocclusion": false,
+  "loader": "neoforge:composite",
   "textures": {
     "shell": "create_refinery_n_reactors:block/gas_tank_container/shell",
     "head": "create_refinery_n_reactors:block/gas_tank_container/head",
     "particle": "create_refinery_n_reactors:block/gas_tank_container/shell"
   },
-  "elements": [
-    {
-      "from": [
-        8.904,
-        -6.711,
-        6
-      ],
-      "to": [
-        19.949,
-        9.858,
-        10
-      ],
-      "faces": {
-        "up": {
-          "texture": "#shell",
-          "uv": [
+  "children": {
+    "shell": {
+      "parent": "minecraft:block/block",
+      "ambientocclusion": false,
+      "textures": {
+        "shell": "create_refinery_n_reactors:block/gas_tank_container/shell",
+        "head": "create_refinery_n_reactors:block/gas_tank_container/head",
+        "particle": "create_refinery_n_reactors:block/gas_tank_container/shell"
+      },
+      "elements": [
+        {
+          "from": [
             8.904,
-            6,
-            16,
+            -6.711,
+            6
+          ],
+          "to": [
+            19.949,
+            9.858,
             10
-          ]
-        },
-        "down": {
-          "texture": "#shell",
-          "uv": [
-            8.904,
-            6,
-            16,
-            10
-          ]
+          ],
+          "faces": {
+            "up": {
+              "texture": "#shell",
+              "uv": [
+                8.904,
+                6,
+                16,
+                10
+              ]
+            },
+            "down": {
+              "texture": "#shell",
+              "uv": [
+                8.904,
+                6,
+                16,
+                10
+              ]
+            }
+          },
+          "rotation": {
+            "angle": 45,
+            "axis": "z",
+            "origin": [
+              14.426,
+              1.574,
+              8.0
+            ]
+          }
         }
-      },
-      "rotation": {
-        "angle": 45,
-        "axis": "z",
-        "origin": [
-          14.426,
-          1.574,
-          8.0
-        ]
-      }
+      ]
     },
-    {
-      "from": [
-        0,
-        7.431,
-        4.0
-      ],
-      "to": [
-        16,
-        16,
-        6.0
-      ],
-      "faces": {
-        "north": {
-          "texture": "#head",
-          "uv": [
-            0,
-            0,
-            16,
-            8.569
-          ]
-        }
-      }
-    },
-    {
-      "from": [
-        0,
-        0,
-        4.0
-      ],
-      "to": [
-        8.569,
-        16,
-        6.0
-      ],
-      "faces": {
-        "north": {
-          "texture": "#head",
-          "uv": [
-            0,
-            0,
-            8.569,
-            16
-          ]
-        }
-      }
-    },
-    {
-      "from": [
-        8.904,
-        -6.711,
-        4.01
-      ],
-      "to": [
-        19.949,
-        9.858,
-        6.0
-      ],
-      "faces": {
-        "up": {
-          "texture": "#head",
-          "uv": [
-            8.904,
-            10.0,
-            16,
-            11.99
-          ]
-        },
-        "down": {
-          "texture": "#head",
-          "uv": [
-            8.904,
-            10.0,
-            16,
-            11.99
-          ]
-        },
-        "north": {
-          "texture": "#head",
-          "uv": [
-            8.904,
-            6.142,
-            16,
-            16
-          ]
-        }
-      },
-      "rotation": {
-        "angle": 45,
-        "axis": "z",
-        "origin": [
-          14.426,
-          1.574,
-          5.0
-        ]
-      }
-    },
-    {
-      "from": [
-        0,
-        8.143,
-        2.0
-      ],
-      "to": [
-        16,
-        16,
-        4.0
-      ],
-      "faces": {
-        "north": {
-          "texture": "#head",
-          "uv": [
-            0,
-            0,
-            16,
-            7.857
-          ]
-        }
-      }
-    },
-    {
-      "from": [
-        0,
-        0,
-        2.0
-      ],
-      "to": [
-        7.857,
-        16,
-        4.0
-      ],
-      "faces": {
-        "north": {
-          "texture": "#head",
-          "uv": [
-            0,
-            0,
-            7.857,
-            16
-          ]
-        }
-      }
-    },
-    {
-      "from": [
-        8.178,
-        -5.392,
-        2.01
-      ],
-      "to": [
-        18.749,
-        10.465,
-        4.0
-      ],
-      "faces": {
-        "up": {
-          "texture": "#head",
-          "uv": [
-            8.178,
-            12.0,
-            16,
-            13.99
-          ]
-        },
-        "down": {
-          "texture": "#head",
-          "uv": [
-            8.178,
-            12.0,
-            16,
-            13.99
-          ]
-        },
-        "north": {
-          "texture": "#head",
-          "uv": [
-            8.178,
-            5.535,
-            16,
-            16
-          ]
-        }
-      },
-      "rotation": {
-        "angle": 45,
-        "axis": "z",
-        "origin": [
-          13.464,
-          2.536,
-          3.0
-        ]
-      }
-    },
-    {
-      "from": [
-        0,
-        10.5,
-        0.0
-      ],
-      "to": [
-        16,
-        16,
-        2.0
-      ],
-      "faces": {
-        "north": {
-          "texture": "#head",
-          "uv": [
-            0,
-            0,
-            16,
-            5.5
-          ]
-        }
-      }
-    },
-    {
-      "from": [
-        0,
-        0,
-        0.0
-      ],
-      "to": [
-        5.5,
-        16,
-        2.0
-      ],
-      "faces": {
-        "north": {
-          "texture": "#head",
-          "uv": [
-            0,
-            0,
-            5.5,
-            16
-          ]
-        }
-      }
-    },
-    {
-      "from": [
-        5.773,
-        -1.024,
-        0.01
-      ],
-      "to": [
-        14.774,
-        12.477,
-        2.0
-      ],
-      "faces": {
-        "up": {
-          "texture": "#head",
-          "uv": [
-            5.773,
-            14.0,
-            14.774,
-            15.99
-          ]
-        },
-        "down": {
-          "texture": "#head",
-          "uv": [
-            5.773,
-            14.0,
-            14.774,
-            15.99
-          ]
-        },
-        "north": {
-          "texture": "#head",
-          "uv": [
-            5.773,
-            3.523,
-            14.774,
-            16
-          ]
-        }
-      },
-      "rotation": {
-        "angle": 45,
-        "axis": "z",
-        "origin": [
-          10.274,
-          5.726,
-          1.0
-        ]
-      }
-    },
-    {
-      "from": [
-        0,
-        7.431,
-        10.0
-      ],
-      "to": [
-        16,
-        16,
-        12.0
-      ],
-      "faces": {
-        "south": {
-          "texture": "#head",
-          "uv": [
-            0,
-            0,
-            16,
-            8.569
-          ]
-        }
-      }
-    },
-    {
-      "from": [
-        0,
-        0,
-        10.0
-      ],
-      "to": [
-        8.569,
-        16,
-        12.0
-      ],
-      "faces": {
-        "south": {
-          "texture": "#head",
-          "uv": [
-            0,
-            0,
-            8.569,
-            16
-          ]
-        }
-      }
-    },
-    {
-      "from": [
-        8.904,
-        -6.711,
-        10.0
-      ],
-      "to": [
-        19.949,
-        9.858,
-        11.99
-      ],
-      "faces": {
-        "up": {
-          "texture": "#head",
-          "uv": [
-            8.904,
-            4.01,
-            16,
-            6.0
-          ]
-        },
-        "down": {
-          "texture": "#head",
-          "uv": [
-            8.904,
-            4.01,
-            16,
-            6.0
-          ]
-        },
-        "south": {
-          "texture": "#head",
-          "uv": [
-            8.904,
-            6.142,
-            16,
-            16
-          ]
-        }
-      },
-      "rotation": {
-        "angle": 45,
-        "axis": "z",
-        "origin": [
-          14.426,
-          1.574,
-          11.0
-        ]
-      }
-    },
-    {
-      "from": [
-        0,
-        8.143,
-        12.0
-      ],
-      "to": [
-        16,
-        16,
-        14.0
-      ],
-      "faces": {
-        "south": {
-          "texture": "#head",
-          "uv": [
-            0,
-            0,
-            16,
-            7.857
-          ]
-        }
-      }
-    },
-    {
-      "from": [
-        0,
-        0,
-        12.0
-      ],
-      "to": [
-        7.857,
-        16,
-        14.0
-      ],
-      "faces": {
-        "south": {
-          "texture": "#head",
-          "uv": [
-            0,
-            0,
-            7.857,
-            16
-          ]
-        }
-      }
-    },
-    {
-      "from": [
-        8.178,
-        -5.392,
-        12.0
-      ],
-      "to": [
-        18.749,
-        10.465,
-        13.99
-      ],
-      "faces": {
-        "up": {
-          "texture": "#head",
-          "uv": [
-            8.178,
-            2.01,
-            16,
-            4.0
-          ]
-        },
-        "down": {
-          "texture": "#head",
-          "uv": [
-            8.178,
-            2.01,
-            16,
-            4.0
-          ]
-        },
-        "south": {
-          "texture": "#head",
-          "uv": [
-            8.178,
-            5.535,
-            16,
-            16
-          ]
-        }
-      },
-      "rotation": {
-        "angle": 45,
-        "axis": "z",
-        "origin": [
-          13.464,
-          2.536,
-          13.0
-        ]
-      }
-    },
-    {
-      "from": [
-        0,
-        10.5,
-        14.0
-      ],
-      "to": [
-        16,
-        16,
-        16.0
-      ],
-      "faces": {
-        "south": {
-          "texture": "#head",
-          "uv": [
-            0,
-            0,
-            16,
-            5.5
-          ]
-        }
-      }
-    },
-    {
-      "from": [
-        0,
-        0,
-        14.0
-      ],
-      "to": [
-        5.5,
-        16,
-        16.0
-      ],
-      "faces": {
-        "south": {
-          "texture": "#head",
-          "uv": [
-            0,
-            0,
-            5.5,
-            16
-          ]
-        }
-      }
-    },
-    {
-      "from": [
-        5.773,
-        -1.024,
-        14.0
-      ],
-      "to": [
-        14.774,
-        12.477,
-        15.99
-      ],
-      "faces": {
-        "up": {
-          "texture": "#head",
-          "uv": [
-            5.773,
-            0.01,
-            14.774,
-            2.0
-          ]
-        },
-        "down": {
-          "texture": "#head",
-          "uv": [
-            5.773,
-            0.01,
-            14.774,
-            2.0
-          ]
-        },
-        "south": {
-          "texture": "#head",
-          "uv": [
-            5.773,
-            3.523,
-            14.774,
-            16
-          ]
-        }
-      },
-      "rotation": {
-        "angle": 45,
-        "axis": "z",
-        "origin": [
-          10.274,
-          5.726,
-          15.0
-        ]
+    "head": {
+      "parent": "minecraft:block/block",
+      "ambientocclusion": false,
+      "loader": "neoforge:obj",
+      "model": "create_refinery_n_reactors:models/block/gas_tank_container/heads/size_5_8_single.obj",
+      "flip_v": true,
+      "automatic_culling": false,
+      "textures": {
+        "shell": "create_refinery_n_reactors:block/gas_tank_container/shell",
+        "head": "create_refinery_n_reactors:block/gas_tank_container/head",
+        "particle": "create_refinery_n_reactors:block/gas_tank_container/shell"
       }
     }
-  ]
+  }
 }
