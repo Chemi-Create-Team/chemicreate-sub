@@ -44,6 +44,9 @@ def box(lo, hi, faces, rotation=None):
     for side, texture in faces.items():
         a, b = {'north': (0, 1), 'south': (0, 1), 'east': (2, 1), 'west': (2, 1), 'up': (0, 2), 'down': (0, 2)}[side]
         out[side] = {'texture': '#' + texture, 'uv': uv((lo[a], lo[b]), (hi[a], hi[b]))}
+        if side in ('east', 'west') and texture == 'shell':
+            # Turned a quarter so the sheet's vertical runs along the tank, as on the up, down and slanted faces.
+            out[side] = {'texture': '#shell', 'uv': uv((lo[1], lo[2]), (hi[1], hi[2])), 'rotation': 90}
     shape = {'from': [round(c, 3) for c in lo], 'to': [round(c, 3) for c in hi], 'faces': out}
     if rotation: shape['rotation'] = rotation
     return shape
