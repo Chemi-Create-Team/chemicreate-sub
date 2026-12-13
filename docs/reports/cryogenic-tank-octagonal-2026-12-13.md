@@ -33,3 +33,9 @@ strokes and broken rim highlights; strips and saddles get calmer broken runs. Ch
 
 Request: the grey beads on the octagon's corners should be close to the body colour. `tank_band.png` is redrawn in the
 shell's light greys (190/207 brushed runs, 173 edge); the nozzle and valve bodies share it. Checked in game.
+
+## 0.52.37: no top fittings, whiter
+
+Request: drop the gauge and the top protrusions, and make the whole tank whiter. The nozzle, safety valve and gauge are
+removed from the generator (the drain under the shell stays) and `tank_gauge.png` is deleted; models regenerated. Every
+cryogenic tank texture is lifted one step brighter per palette shade (94→140 … 226→248), keeping its painted runs. Checked in game.

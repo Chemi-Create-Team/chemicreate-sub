@@ -11,7 +11,6 @@
     "brass": "create_refinery_n_reactors:block/cryogenic_tank/tank_flange",
     "frame": "create_refinery_n_reactors:block/cryogenic_tank/tank_frame",
     "casing": "create_refinery_n_reactors:block/cryogenic_tank/tank_saddle",
-    "gauge": "create_refinery_n_reactors:block/cryogenic_tank/tank_gauge",
     "particle": "create_refinery_n_reactors:block/cryogenic_tank/tank_shell"
   },
   "children": {
@@ -27,7 +26,6 @@
         "brass": "create_refinery_n_reactors:block/cryogenic_tank/tank_flange",
         "frame": "create_refinery_n_reactors:block/cryogenic_tank/tank_frame",
         "casing": "create_refinery_n_reactors:block/cryogenic_tank/tank_saddle",
-        "gauge": "create_refinery_n_reactors:block/cryogenic_tank/tank_gauge",
         "particle": "create_refinery_n_reactors:block/cryogenic_tank/tank_shell"
       },
       "elements": [
@@ -509,7 +507,6 @@
         "brass": "create_refinery_n_reactors:block/cryogenic_tank/tank_flange",
         "frame": "create_refinery_n_reactors:block/cryogenic_tank/tank_frame",
         "casing": "create_refinery_n_reactors:block/cryogenic_tank/tank_saddle",
-        "gauge": "create_refinery_n_reactors:block/cryogenic_tank/tank_gauge",
         "particle": "create_refinery_n_reactors:block/cryogenic_tank/tank_shell"
       }
     }

@@ -228,7 +228,7 @@ def piece(width, a, b, lo, hi, texture, faces=SIX, uvs=None):
 
 def vessel(width, a, b, z0, z1, first, last, upright):
     """The cryogenic tank: a regular octagonal shell of big plates, a bead along every edge where two plates meet with rivets beside it,
-    a bolted flange where each head joins and, lying down, two steel saddles, a gas nozzle, a safety valve, a gauge and a drain."""
+    a bolted flange where each head joins and, lying down, two steel saddles and a drain."""
     c, A = 8 * width, 8 * width - INSET
     h = A * TAN
     P = lambda lo, hi, t, **k: piece(width, a, b, lo, hi, t, **k)
@@ -272,25 +272,6 @@ def vessel(width, a, b, z0, z1, first, last, upright):
             out += P((2 * c - xb, INSET, s0), (2 * c - xa, top, s1), 'casing')
         out += P((X0 - 2, INSET, s0 - .5), (X0, c - h, s1 + .5), 'casing')
         out += P((2 * c - X0, INSET, s0 - .5), (2 * c - X0 + 2, c - h, s1 + .5), 'casing')
-    top = c + A
-    def nozzle(z):
-        return (P((c - 2.5, top - .5, z - 2.5), (c + 2.5, top + .5, z + 2.5), 'band') +
-                P((c - 1.5, top + .5, z - 1.5), (c + 1.5, top + 4, z + 1.5), 'band') +
-                P((c - 2.5, top + 4, z - 2.5), (c + 2.5, top + 5, z + 2.5), 'brass'))
-    def safety(z):
-        dial = {f: [0, 0, 16, 16] for f in ('east', 'west')}
-        rim = {f: [0, 0, 1, 16] for f in ('north', 'south', 'up', 'down')}
-        return (P((c - 2, top - .5, z - 2), (c + 2, top + .5, z + 2), 'band') +
-                P((c - 1.5, top + .5, z - 1.5), (c + 1.5, top + 3, z + 1.5), 'band') +
-                P((c - 2, top + 3, z - 2), (c + 2, top + 3.5, z + 2), 'brass') +
-                P((c - 1, top + 3.5, z - 1), (c + 1, top + 6.5, z + 1), 'band') +
-                P((c - 1.5, top + 6.5, z - 1.5), (c + 1.5, top + 7.5, z + 1.5), 'brass') +
-                P((c - .5, top + .5, z + 3), (c + .5, top + 3, z + 4), 'frame') +  # the gauge on its stem beside the valve
-                P((c - .5, top + 3, z + 1.5), (c + .5, top + 7, z + 5.5), 'gauge', uvs={**dial, **rim}))
-    if first and last:
-        if ze - zs >= 10: out += nozzle(zs + 3) + safety(ze - 5)
-    elif first: out += nozzle((zs + ze) / 2)
-    elif last: out += safety((zs + ze) / 2 - 1)
     if first and not last and saddles and saddles[0][0] - zs >= 4:  # the drain, under the shell between the flange and the saddle
         d = zs + 2
         out += P((c - 1.5, INSET - .5, d - 1.5), (c + 1.5, INSET, d + 1.5), 'band')
@@ -305,7 +286,7 @@ def assets():
     if BLOCK == 'cryogenic_tank':  # the cryogenic tank wears white paint and silver steel; the high-pressure separator keeps shell/head
         textures_of = {'shell': texture + 'tank_shell', 'head': texture + 'tank_head', 'rim': texture + 'tank_head_rim',
                        'crown': texture + 'tank_head_crown', 'band': texture + 'tank_band', 'brass': texture + 'tank_flange',
-                       'frame': texture + 'tank_frame', 'casing': texture + 'tank_saddle', 'gauge': texture + 'tank_gauge',
+                       'frame': texture + 'tank_frame', 'casing': texture + 'tank_saddle',
                        'particle': texture + 'tank_shell'}
     folder = A / f'models/block/{BLOCK}'
     for old in folder.glob('*.json'): old.unlink()
