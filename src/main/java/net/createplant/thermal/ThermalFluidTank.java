@@ -62,16 +62,17 @@ public class ThermalFluidTank extends SmartFluidTank {
     }
     public int volumeCapacity(){return capacity;}
     /** How much gas at 1 bar the tank holds when it holds gas. */
-    public int gasCapacity(){return (int)Math.min(Integer.MAX_VALUE,gasCapacity(FluidStack.EMPTY));}
-    /** How much of this gas the whole volume takes, before the gas held elsewhere in it. */
-    protected long gasCapacity(FluidStack stack){return (long)capacity*storageRatio(stack);}
-    /** How many mB of gas at 1 bar fill one mB of volume; a tank holds gas up to its pressure rating. */
-    protected int storageRatio(){return storageRatio(20e5);}
-    /** How many times a gas at {@code pascal} is squeezed into the same volume as at 1.25 bar; at most 64. */
-    public static int storageRatio(double pascal){return (int)Math.clamp(pascal/1.25e5,1,64);}
-    protected int storageRatio(FluidStack stack) {
-        int rating = storageRatio();
-        return Compression.isAir(stack) ? Math.min(rating, Compression.airVolumeRatio(stack)) : rating;
+    public int gasCapacity(){return (int)Math.min(Integer.MAX_VALUE,gasCapacity(storedGas(fluid) ? fluid : FluidStack.EMPTY));}
+    /** How much of this gas the whole volume takes, before the gas held elsewhere in it: the rated pressure's worth by pV=nRT at the content's temperature, never colder than ambient, so a hotter gas takes fewer mB. */
+    protected long gasCapacity(FluidStack stack){
+        double kelvin=fluid.isEmpty() ? FluidState.kelvin(stack) : kelvin();
+        return Math.max(0,(long)Math.floor(capacity*gasPerVolume(ratingPascal(),kelvin)));
+    }
+    /** The pressure the tank holds its gas at; a machine says its working pressure. */
+    protected double ratingPascal(){return VesselNode.VESSEL_RATING_PA;}
+    /** mB of gas (1 mB = 1 L at 1 atm, 20 °C) one mB of volume holds at {@code pascal} and {@code kelvin}, never colder than ambient. */
+    public static double gasPerVolume(double pascal,double kelvin){
+        return TankPressure.molesAt(pascal,Math.max(kelvin,FluidState.AMBIENT_K),net.createplant.api.fluid.ThermodynamicConstants.CUBIC_METRES_PER_MILLIBUCKET)/net.createplant.chemistry.Moles.PER_GAS_MILLIBUCKET;
     }
     protected boolean storedGas(FluidStack stack){return !stack.isEmpty() && (net.createplant.mixture.MixtureHelper.isMixture(stack) ? net.createplant.mixture.MixtureHelper.gas(stack) : net.createplant.transport.FluidHazards.of(stack).gas());}
     @Override public int getCapacity(){return storedGas(fluid) ? (int)Math.min(Integer.MAX_VALUE,gasCapacity(fluid)) : capacity;}

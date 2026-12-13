@@ -33,7 +33,6 @@ public enum TankGrade {
         this.rating=new Rating(minKelvin,maxKelvin,maxPascal);this.kind=kind;this.resistance=Set.of(resistance);
     }
 
-    public int gasRatio() { return rating.gasRatio(); }
     public boolean accepts(FluidStack stack) { return incompatibility(stack).equals("safe"); }
     /** Whether the tank can hold the fluid at all; a fluid it is not rated for still goes in and wears it (see ContainmentWear). */
     public boolean storable(FluidStack stack) { return !incompatibility(stack).equals("fluid"); }

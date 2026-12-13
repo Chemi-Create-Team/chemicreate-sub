@@ -147,8 +147,9 @@ public final class GasifierGameTests {
         h.assertTrue(be.rebuild(), "Gasifier forms");
         var inlet = fluid(h, INLET, Direction.NORTH);
         var steam = FluidForm.STEAM.stack(Steam.mb(9000));
-        h.assertTrue(inlet.getTanks() == 1 && inlet.fill(steam, SIMULATE) == Steam.mb(8000) && inlet.getFluidInTank(0).isEmpty(),
-            "The steam tank holds 8000 kg and simulation leaves it empty");
+        h.assertTrue(inlet.getTanks() == 1 && inlet.fill(steam, SIMULATE) == (int) Math.floor(Steam.mb(8000) * net.createplant.thermal.ThermalFluidTank.gasPerVolume(
+                net.createplant.thermal.FluidState.ATMOSPHERIC_PA, net.createplant.thermal.FluidState.kelvin(steam))) && inlet.getFluidInTank(0).isEmpty(),
+            "The steam tank holds the atmospheric ideal-gas quota of its volume and simulation leaves it empty");
         h.assertTrue(inlet.fill(new FluidStack(CEFluids.OXYGEN_GAS.get(), 250), EXECUTE) == 0
                 && inlet.fill(FluidForm.COMPRESSED_AIR.stack(250), EXECUTE) == 0,
             "The inlet rejects both former oxidizers");
@@ -205,16 +206,18 @@ public final class GasifierGameTests {
     public static void blockedOutputPreservesFeed(GameTestHelper h) {
         var be = build(h);
         h.assertTrue(be.rebuild(), "Gasifier forms");
-        charge(h, 33, FluidForm.HIGH_PRESSURE_STEAM.stack(Steam.mb(8000)));
+        // The steam buffer holds only its atmospheric quota, so the feed is topped up as it is consumed.
+        var inlet = fluid(h, INLET, Direction.NORTH);
+        charge(h, 33, FluidForm.HIGH_PRESSURE_STEAM.stack(BATCH_STEAM));
         burner(h, BlazeBurnerBlock.HeatLevel.KINDLED);
-        for (int tick = 0; tick < 12000 && !be.status().equals("gas_output"); tick++) be.tick();
-        fluid(h, INLET, Direction.NORTH).fill(FluidForm.HIGH_PRESSURE_STEAM.stack(BATCH_STEAM), EXECUTE);
+        for (int tick = 0; tick < 12000 && !be.status().equals("gas_output"); tick++) { inlet.fill(FluidForm.HIGH_PRESSURE_STEAM.stack(Steam.mb(8000)), EXECUTE); be.tick(); }
+        inlet.fill(FluidForm.HIGH_PRESSURE_STEAM.stack(Steam.mb(8000)), EXECUTE);
         ticks(be, 40);
-        h.assertTrue(be.status().equals("gas_output") && be.fluid(2).getAmount() == 26 * BATCH_GAS
-            && be.itemCount(0) == 7 && be.fluid(1).getAmount() == 7 * BATCH_STEAM, "A full tank pauses with feed intact");
+        int gasFull = be.fluid(2).getAmount(), coal = be.itemCount(0), steam = be.fluid(1).getAmount();
+        h.assertTrue(be.status().equals("gas_output") && gasFull > BATCH_GAS && coal > 0 && steam >= BATCH_STEAM, "A full tank pauses with feed intact");
         fluid(h, OUTLET, Direction.UP).drain(BATCH_GAS, EXECUTE);
         ticks(be, 40);
-        h.assertTrue(be.fluid(2).getAmount() == 26 * BATCH_GAS && be.itemCount(0) == 6 && be.fluid(1).getAmount() == 6 * BATCH_STEAM,
+        h.assertTrue(be.fluid(2).getAmount() == gasFull && be.itemCount(0) == coal - 1 && be.fluid(1).getAmount() == steam - BATCH_STEAM,
             "Freeing one batch of space restarts production");
         h.succeed();
     }

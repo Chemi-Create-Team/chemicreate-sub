@@ -18,7 +18,8 @@ public class GasStorageGameTests {
     @GameTest(template="test_fractionation")
     public static void compressedGasStorageSeparatesReferenceQuotaFromPhysicalVolume(GameTestHelper h) {
         var tank=new ThermalFluidTank(1000,f->{});tank.fill(gas(12000),EXECUTE);
-        h.assertTrue(tank.getFluidAmount()==12000 && tank.getCapacity()==16000 && tank.volumeCapacity()==1000,"Compressed stock and physical vessel volume use distinct units");
+        int quota=(int)Math.floor(1000*ThermalFluidTank.gasPerVolume(net.createplant.thermal.VesselNode.VESSEL_RATING_PA,net.createplant.thermal.FluidState.kelvin(gas(1))));
+        h.assertTrue(tank.getFluidAmount()==12000 && tank.getCapacity()==quota && tank.volumeCapacity()==1000,"Compressed stock and physical vessel volume use distinct units");
         int before=tank.getFluidAmount();tank.setCapacity(500);
         h.assertTrue(tank.getFluidAmount()==before && tank.fill(gas(1),EXECUTE)==0,"Shrinking retains finite gas stock and rejects additional filling until space returns");h.succeed();
     }

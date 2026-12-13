@@ -129,8 +129,8 @@ public final class TankGradeGameTests {
         for(int index=0;index<blocks.size();index++) {
             var be=tank(h,blocks.get(index));var inventory=be.getTankInventory();int volume=inventory.getCapacity();
             var probe=new FluidStack(CEFluids.NITROGEN_GAS.get(),1000);
-            int expected=index==0 ? volume : (int)Math.floor(TankGrade.of(be).rating.maxPascal()*volume*net.createplant.api.fluid.ThermodynamicConstants.CUBIC_METRES_PER_MILLIBUCKET
-                /(net.createplant.api.fluid.ThermodynamicConstants.GAS_CONSTANT*Math.max(FluidState.kelvin(probe),FluidState.AMBIENT_K))/net.createplant.thermal.TankPressure.molesPerMb(probe));
+            double pascal=index==0 ? net.createplant.block.entity.GasHolderBlockEntity.PRESSURE : TankGrade.of(be).rating.maxPascal();
+            int expected=(int)Math.floor(volume*net.createplant.thermal.ThermalFluidTank.gasPerVolume(pascal,FluidState.kelvin(probe)));
             var gas=new FluidStack(CEFluids.NITROGEN_GAS.get(),expected+1000);
             var saved=be.saveWithoutMetadata(h.getLevel().registryAccess());
             h.assertTrue(inventory.fill(gas,SIMULATE)==expected && be.saveWithoutMetadata(h.getLevel().registryAccess()).equals(saved),"Simulation is read-only at grade "+index+": "+inventory.fill(gas,SIMULATE)+" of "+expected);

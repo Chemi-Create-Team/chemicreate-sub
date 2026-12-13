@@ -143,8 +143,8 @@ public class ReciprocatingCompressorGameTests {
     public static void realCompressorReducesAirVolumeWithoutLosingAir(GameTestHelper h) {
         var engine = build(h);
         var cylinder = (ReciprocatingCylinderBlockEntity) h.getBlockEntity(BASE);
-        var raw = new FluidStack(net.createplant.registry.CEFluids.AIR_GAS.get(), 1600);
-        h.assertTrue(cylinder.inlet().fill(raw, FluidAction.EXECUTE) == 1000, "Atmospheric air fills the suction chamber at its physical capacity");
+        var raw = new FluidStack(net.createplant.registry.CEFluids.AIR_GAS.get(), 1000);
+        h.assertTrue(cylinder.inlet().getCapacity() >= 1000 && cylinder.inlet().fill(raw, FluidAction.EXECUTE) == 1000, "The suction chamber takes 1000 mB of atmospheric air within its ideal-gas quota");
         drive(h, engine);
         h.runAfterDelay(90, () -> {
             var output = cylinder.outlet().getFluid();

@@ -9,7 +9,6 @@ import net.minecraft.network.chat.Component;
 public record Rating(double minKelvin,double maxKelvin,double maxPascal) {
     public String verdict(double kelvin,double pascal) { return kelvin<minKelvin ? "cold" : kelvin>maxKelvin ? "hot" : pascal>maxPascal ? "pressure" : "safe"; }
     /** How many times a gas is compressed into the same volume at the highest rated pressure. */
-    public int gasRatio() { return (int)Math.clamp(maxPascal/1.25e5,1,64); }
     /** The range, then the contents' state in green inside it and red outside it. */
     public void describe(List<Component> lines,net.neoforged.neoforge.fluids.FluidStack contents) {
         describe(lines);

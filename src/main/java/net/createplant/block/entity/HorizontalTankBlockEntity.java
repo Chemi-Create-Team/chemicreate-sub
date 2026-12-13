@@ -42,7 +42,7 @@ public class HorizontalTankBlockEntity extends FluidTankBlockEntity {
     private static final double HIGH_PRESSURE_PA = 60e5;
     private static final double MAX_STORED_HEAT = 400_000;
     private static final IFluidHandler UNAVAILABLE = new FluidTank(0);
-    private final ThermalFluidTank steam = new ThermalFluidTank(STEAM_CAPACITY, stack -> setChanged()) { @Override protected int storageRatio() { return steamStorageRatio(); } };
+    private final ThermalFluidTank steam = new ThermalFluidTank(STEAM_CAPACITY, stack -> setChanged()) { @Override protected double ratingPascal() { return HIGH_PRESSURE_PA; } };
     private final LerpedFloat tubeGauge = LerpedFloat.linear().startWithValue(0);
     private final IFluidHandler steamOutlet = new IFluidHandler() {
         @Override public int getTanks() { return 1; }

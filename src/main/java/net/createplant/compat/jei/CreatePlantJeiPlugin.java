@@ -186,7 +186,7 @@ public class CreatePlantJeiPlugin implements IModPlugin {
             int amount = air ? 1600 : 1000;
             int speed = net.createplant.block.entity.CentrifugalTurbomachineBlockEntity.MIN_RPM;
             return PlantProcess.fluids(List.of(step.low().copyWithAmount(amount)), List.of(step.high().copyWithAmount(amount)),
-                air ? note("air_compression", speed, amount, amount / net.createplant.thermal.ThermalFluidTank.storageRatio(20e5))
+                air ? note("air_compression", speed, amount, (int)Math.round(amount / net.createplant.thermal.ThermalFluidTank.gasPerVolume(20e5, net.createplant.thermal.FluidState.AMBIENT_K)))
                     : note("compression", speed));
         }).toList());
         registration.addRecipes(type("haber_bosch"), PlantProcess.ammoniaSynthesis());

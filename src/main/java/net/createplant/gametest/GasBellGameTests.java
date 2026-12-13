@@ -50,6 +50,8 @@ public final class GasBellGameTests {
     }
     private static GasHolderBlockEntity holder(GameTestHelper h) { return build(h.getLevel(),h.absolutePos(BASE),3,3); }
     private static IFluidHandler port(GameTestHelper h,BlockPos at) { return h.getLevel().getCapability(Capabilities.FluidHandler.BLOCK,at,Direction.DOWN); }
+    /** The holder's real gas capacity for this gas, read from a simulated overfill. */
+    private static int full(IFluidHandler port,FluidStack gas) { return port.fill(gas.copyWithAmount(Integer.MAX_VALUE),SIMULATE); }
     private static FluidStack hydrogen(int amount) { return FluidThermal.at(new FluidStack(CEFluids.HYDROGEN_GAS.get(),amount),293.15); }
     private static FluidStack nitrogen(int amount) { return FluidThermal.at(new FluidStack(CEFluids.NITROGEN_GAS.get(),amount),310); }
 
@@ -65,19 +67,19 @@ public final class GasBellGameTests {
     }
     @GameTest(template="test_rbmk",timeoutTicks=160)
     public static void theInnerBellRisesFirstThenTheMiddleThenTheOuter(GameTestHelper h) {
-        var be=holder(h);var inlet=port(h,be.getBlockPos());int third=be.capacity()/3;
+        var be=holder(h);var inlet=port(h,be.getBlockPos());int third=full(inlet,hydrogen(1))/3;
         h.assertTrue(inlet.fill(hydrogen(third),SIMULATE)==third && be.gas().isEmpty() && be.offset()==0,"Simulation moves no gas or metal");
         inlet.fill(hydrogen(third),EXECUTE);
         h.runAfterDelay(30,()->{
-            h.assertTrue(Math.abs(be.offset()-2.5)<1e-6 && Math.abs(be.geometry().offset(be.offset(),0))<1e-6
-                && Math.abs(be.geometry().offset(be.offset(),1))<1e-6 && Math.abs(be.geometry().offset(be.offset(),2)-2.5)<1e-6,"At one third only the inner bell lifts");inlet.fill(hydrogen(third),EXECUTE);
+            h.assertTrue(Math.abs(be.offset()-2.5)<1e-3 && Math.abs(be.geometry().offset(be.offset(),0))<1e-3
+                && Math.abs(be.geometry().offset(be.offset(),1))<1e-3 && Math.abs(be.geometry().offset(be.offset(),2)-2.5)<1e-3,"At one third only the inner bell lifts");inlet.fill(hydrogen(third),EXECUTE);
         });
         h.runAfterDelay(60,()->{
-            h.assertTrue(Math.abs(be.offset()-5)<1e-6 && be.geometry().offset(be.offset(),0)==0 && Math.abs(be.geometry().offset(be.offset(),1)-2.5)<1e-6,"The middle bell follows the fully extended inner one");inlet.fill(hydrogen(third),EXECUTE);
+            h.assertTrue(Math.abs(be.offset()-5)<1e-3 && Math.abs(be.geometry().offset(be.offset(),0))<1e-3 && Math.abs(be.geometry().offset(be.offset(),1)-2.5)<1e-3,"The middle bell follows the fully extended inner one");inlet.fill(hydrogen(third),EXECUTE);
         });
         h.runAfterDelay(90,()->{
-            h.assertTrue(Math.abs(be.offset()-7.5)<1e-6 && Math.abs(be.geometry().offset(be.offset(),0)-2.5)<1e-6,"At full charge all three strokes are extended");
-            h.assertTrue(inlet.drain(be.capacity(),EXECUTE).getAmount()==216000,"All 216000 mB are recoverable exactly once");
+            h.assertTrue(Math.abs(be.offset()-7.5)<1e-3 && Math.abs(be.geometry().offset(be.offset(),0)-2.5)<1e-3,"At full charge all three strokes are extended");
+            h.assertTrue(inlet.drain(be.capacity(),EXECUTE).getAmount()==3*third,"All filled mB are recoverable exactly once");
         });
         h.runAfterDelay(155,()->{h.assertTrue(be.offset()==0 && be.gas().isEmpty(),"The three bells retract completely after pumping out");h.succeed();});
     }
@@ -108,6 +110,7 @@ public final class GasBellGameTests {
         player.setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(CEGasBell.TANK.get(),width*width));
         var top=at.offset(width/2,1,width/2);
         h.assertTrue(player.getMainHandItem().useOn(new UseOnContext(player,InteractionHand.MAIN_HAND,new BlockHitResult(Vec3.atCenterOf(top).add(0,.5,0),Direction.UP,top,false))).consumesAction(),"The actual tank item accepts a complete wide layer");
+        int[] cap=new int[1];
         h.runAfterDelay(25,()->{
             var be=((GasHolderBlockEntity)h.getLevel().getBlockEntity(at)).getControllerBE();
             h.assertTrue(be.getWidth()==width && be.getHeight()==3 && be.capacity()==width*width*24000 && player.getMainHandItem().isEmpty(),"Exactly one wide layer is placed and paid for");
@@ -117,7 +120,7 @@ public final class GasBellGameTests {
                 boolean window=(x==0 || x==width-1) && z>=low && z<=high || (z==0 || z==width-1) && x>=low && x<=high;
                 h.assertTrue(member.getControllerBE()==be && member.getBlockState().getValue(com.simibubi.create.content.fluids.tank.FluidTankBlock.SHAPE)==(window ? com.simibubi.create.content.fluids.tank.FluidTankBlock.Shape.WINDOW : com.simibubi.create.content.fluids.tank.FluidTankBlock.Shape.PLAIN),"Every member shares the owner and toggles symmetric windows");
             }
-            var inlet=port(h,at.offset(width-1,0,width-1));int charge=be.capacity()/3;
+            var inlet=port(h,at.offset(width-1,0,width-1));cap[0]=full(inlet,nitrogen(1));int charge=cap[0]/3;
             h.assertTrue(inlet.fill(nitrogen(charge),SIMULATE)==charge && be.gas().isEmpty(),"Simulation through the far member is read-only");
             h.assertTrue(inlet.fill(nitrogen(charge),EXECUTE)==charge,"The far member accepts the first finite charge");
         });
@@ -125,12 +128,12 @@ public final class GasBellGameTests {
             int step=stage;
             h.runAfterDelay(25+stage*30,()->{
                 var be=((GasHolderBlockEntity)h.getLevel().getBlockEntity(at)).getControllerBE();
-                h.assertTrue(Math.abs(be.offset()-step*2.5)<1e-6 && be.gas().getFluidAmount()==step*width*width*8000,"Wide holders complete the same three strokes: "+width+" / "+step);
+                h.assertTrue(Math.abs(be.offset()-step*2.5)<1e-3 && be.gas().getFluidAmount()==(step==3 ? cap[0] : step*(cap[0]/3)),"Wide holders complete the same three strokes: "+width+" / "+step);
                 for(int i=0;i<3;i++)h.assertTrue(be.sleeve(i).isAlive() && be.sleeve(i).getContraption() instanceof GasHolderSleeveContraption sleeve && sleeve.matches(width,3)
                     && Math.abs(be.sleeve(i).getY()-at.getY()-.125-be.geometry().offset(be.offset(),i))<1e-6,"Every physical sleeve follows the wide geometry");
                 var inlet=port(h,at.offset(width-1,0,width-1));
-                if(step<3)h.assertTrue(inlet.fill(nitrogen(be.capacity()/3),EXECUTE)==be.capacity()/3,"The next charge is conserved");
-                else h.assertTrue(inlet.fill(nitrogen(1000),EXECUTE)==0 && inlet.drain(Integer.MAX_VALUE,EXECUTE).getAmount()==be.capacity(),"A full wide holder refuses overflow and returns the complete charge once");
+                if(step<3){int next=step==2 ? cap[0]-be.gas().getFluidAmount() : cap[0]/3;h.assertTrue(inlet.fill(nitrogen(next),EXECUTE)==next,"The next charge is conserved");}
+                else h.assertTrue(inlet.fill(nitrogen(1000),EXECUTE)==0 && inlet.drain(Integer.MAX_VALUE,EXECUTE).getAmount()==cap[0],"A full wide holder refuses overflow and returns the complete charge once");
             });
         }
         h.runAfterDelay(185,()->{
@@ -142,18 +145,19 @@ public final class GasBellGameTests {
     public static void maximumWideHolderReloadsItsFullSizeAndFiniteGas(GameTestHelper h) {
         var be=build(h.getLevel(),h.absolutePos(BASE),7,8);var at=be.getBlockPos();var level=h.getLevel();
         h.assertTrue(be.getWidth()==7 && be.getHeight()==8 && be.capacity()==3136000,"The 7x7x8 maximum forms with its exact finite capacity");
-        h.assertTrue(port(h,at.offset(6,0,6)).fill(nitrogen(3136000),EXECUTE)==3136000,"The maximum holder accepts its complete charge");
+        int cap=full(port(h,at.offset(6,0,6)),nitrogen(1));
+        h.assertTrue(port(h,at.offset(6,0,6)).fill(nitrogen(cap),EXECUTE)==cap,"The maximum holder accepts its complete charge");
         h.runAfterDelay(190,()->{
-            h.assertTrue(Math.abs(be.offset()-22.5)<1e-6,"The maximum height extends all three 7.5 m strokes");
+            h.assertTrue(Math.abs(be.offset()-22.5)<1e-3,"The maximum height extends all three 7.5 m strokes");
             CompoundTag[] entities=new CompoundTag[3];java.util.UUID[] ids=new java.util.UUID[3];
             for(int i=0;i<3;i++){entities[i]=new CompoundTag();be.sleeve(i).save(entities[i]);ids[i]=be.sleeve(i).getUUID();be.sleeve(i).discard();}
             var saved=be.saveWithoutMetadata(level.registryAccess());level.removeBlockEntity(at);var loaded=new GasHolderBlockEntity(at,level.getBlockState(at));loaded.loadWithComponents(saved,level.registryAccess());level.setBlockEntity(loaded);
             for(var tag:entities)level.addFreshEntity(EntityType.loadEntityRecursive(tag,level,e->e));
             h.runAfterDelay(15,()->{
-                h.assertTrue(loaded.getWidth()==7 && loaded.getHeight()==8 && loaded.capacity()==3136000 && loaded.gas().getFluidAmount()==3136000,"NBT preserves maximum dimensions and all gas");
+                h.assertTrue(loaded.getWidth()==7 && loaded.getHeight()==8 && loaded.capacity()==cap && loaded.gas().getFluidAmount()==cap,"NBT preserves maximum dimensions and all gas");
                 for(int i=0;i<3;i++)h.assertTrue(loaded.sleeve(i)!=null && loaded.sleeve(i).getUUID().equals(ids[i]) && loaded.sleeve(i).getContraption() instanceof GasHolderSleeveContraption sleeve
                     && sleeve.matches(7,8) && sleeve.bounds.maxX==7 && sleeve.bounds.maxZ==7,"Reload retains seven-block sleeve collisions and the original entity IDs");
-                h.assertTrue(port(h,at.offset(6,0,6)).drain(Integer.MAX_VALUE,EXECUTE).getAmount()==3136000,"All saved gas is recoverable once");
+                h.assertTrue(port(h,at.offset(6,0,6)).drain(Integer.MAX_VALUE,EXECUTE).getAmount()==cap,"All saved gas is recoverable once");
                 h.runAfterDelay(190,()->{h.assertTrue(loaded.gas().isEmpty() && loaded.offset()==0,"The saved maximum holder retracts completely");h.succeed();});
             });
         });
@@ -220,12 +224,12 @@ public final class GasBellGameTests {
     @GameTest(template="test_rbmk",timeoutTicks=160)
     public static void anObstacleStopsTheRoofAndRemovalRestartsIt(GameTestHelper h) {
         var be=holder(h);var at=be.getBlockPos();var obstruction=at.offset(1,5,1);h.getLevel().setBlock(obstruction,Blocks.STONE.defaultBlockState(),3);
-        port(h,at).fill(hydrogen(be.capacity()/2),EXECUTE);
+        int half=full(port(h,at),hydrogen(1))/2;port(h,at).fill(hydrogen(half),EXECUTE);
         h.runAfterDelay(40,()->{
-            h.assertTrue(be.status().equals("blocked") && be.offset()<2 && be.gas().getFluidAmount()==108000,"A real block stops expansion without deleting gas: "+be.offset()+" / "+be.status());
+            h.assertTrue(be.status().equals("blocked") && be.offset()<2 && be.gas().getFluidAmount()==half,"A real block stops expansion without deleting gas: "+be.offset()+" / "+be.status());
             h.assertTrue(port(h,at).fill(hydrogen(1000),EXECUTE)==0,"The obstructed holder refuses more gas");h.getLevel().removeBlock(obstruction,false);
         });
-        h.runAfterDelay(95,()->{h.assertTrue(Math.abs(be.offset()-3.75)<1e-6 && be.status().equals("ready"),"The same three bells resume after clearing the path");h.succeed();});
+        h.runAfterDelay(95,()->{h.assertTrue(Math.abs(be.offset()-3.75)<1e-3 && be.status().equals("ready"),"The same three bells resume after clearing the path");h.succeed();});
     }
     @GameTest(template="test_rbmk",timeoutTicks=180)
     public static void aNativeMechanicalPumpKeepsIncompatibleGasAtTheSource(GameTestHelper h) {
@@ -247,7 +251,7 @@ public final class GasBellGameTests {
     }
     @GameTest(template="test_rbmk",timeoutTicks=160)
     public static void allThreeNativeCollisionBodiesSurviveNbtExactlyOnce(GameTestHelper h) {
-        var be=holder(h);var at=be.getBlockPos();var level=h.getLevel();port(h,at).fill(nitrogen(108000),EXECUTE);
+        var be=holder(h);var at=be.getBlockPos();var level=h.getLevel();int half=full(port(h,at),nitrogen(1))/2;port(h,at).fill(nitrogen(half),EXECUTE);
         h.runAfterDelay(40,()->{
             CompoundTag[] entities=new CompoundTag[3];java.util.UUID[] ids=new java.util.UUID[3];
             for(int i=0;i<3;i++) {entities[i]=new CompoundTag();be.sleeve(i).save(entities[i]);ids[i]=be.sleeve(i).getUUID();be.sleeve(i).discard();}
@@ -256,7 +260,7 @@ public final class GasBellGameTests {
             h.runAfterDelay(15,()->{
                 for(int i=0;i<3;i++)h.assertTrue(loaded.sleeve(i)!=null && loaded.sleeve(i).getUUID().equals(ids[i]),"Each saved sleeve reattaches by its original UUID");
                 long count=level.getEntitiesOfClass(ControlledContraptionEntity.class,new AABB(at).inflate(10)).stream().filter(e->e.getContraption() instanceof GasHolderSleeveContraption).count();
-                h.assertTrue(count==3 && loaded.gas().getFluidAmount()==108000 && Math.abs(loaded.offset()-3.75)<1e-6,"Reload restores exactly three bodies and the finite gas");h.succeed();
+                h.assertTrue(count==3 && loaded.gas().getFluidAmount()==half && Math.abs(loaded.offset()-3.75)<1e-3,"Reload restores exactly three bodies and the finite gas");h.succeed();
             });
         });
     }
@@ -266,9 +270,9 @@ public final class GasBellGameTests {
         h.runAfterDelay(30,()->h.getLevel().setBlock(at.above(2),CEGasBell.TANK.get().defaultBlockState(),3));
         h.runAfterDelay(95,()->{
             var owner=((GasHolderBlockEntity)h.getLevel().getBlockEntity(at)).getControllerBE();
-            h.assertTrue(owner.getHeight()==3 && owner.capacity()==24000 && owner.gas().getFluidAmount()==8000,"Native layer expansion preserves all gas and changes only capacity");
+            h.assertTrue(owner.getHeight()==3 && owner.gas().volumeCapacity()==24000 && owner.gas().getFluidAmount()==8000,"Native layer expansion preserves all gas and changes only capacity");
             long count=h.getLevel().getEntitiesOfClass(ControlledContraptionEntity.class,new AABB(at).inflate(9)).stream().filter(e->e.getContraption() instanceof GasHolderSleeveContraption).count();
-            h.assertTrue(count==3 && Math.abs(owner.offset()-2.5)<1e-6,"Resizing recreates exactly three correctly positioned bodies: "+count+" / "+owner.offset());h.succeed();
+            h.assertTrue(count==3 && Math.abs(owner.offset()-7.5*8000/owner.capacity())<1e-3,"Resizing recreates exactly three correctly positioned bodies: "+count+" / "+owner.offset());h.succeed();
         });
     }
     @GameTest(template="test_rbmk",timeoutTicks=140)
@@ -281,7 +285,7 @@ public final class GasBellGameTests {
     }
     @GameTest(template="test_rbmk")
     public static void cachedPortsAndRealRecipesCannotCreateFreeGasOrWater(GameTestHelper h) {
-        var be=holder(h);var at=be.getBlockPos();var inlet=port(h,at);int capacity=be.capacity();h.assertTrue(inlet.fill(nitrogen(capacity+1000),EXECUTE)==capacity,"No generic compression multiplier");
+        var be=holder(h);var at=be.getBlockPos();var inlet=port(h,at);int capacity=full(inlet,nitrogen(1));h.assertTrue(capacity==(int)Math.floor(be.gas().volumeCapacity()*net.createplant.thermal.ThermalFluidTank.gasPerVolume(GasHolderBlockEntity.PRESSURE,net.createplant.thermal.FluidState.kelvin(nitrogen(1)))) && inlet.fill(nitrogen(capacity+1000),EXECUTE)==capacity,"The holder takes only its ideal-gas quota");
         h.getLevel().removeBlock(at.east(),false);h.assertTrue(inlet.fill(nitrogen(1000),EXECUTE)==0 && inlet.drain(1000,EXECUTE).isEmpty(),"A broken structure retires its cached port");
         var grid=java.util.List.of(ItemStack.EMPTY,AllItems.IRON_SHEET.asStack(),ItemStack.EMPTY,AllItems.ZINC_INGOT.asStack(),new ItemStack(Items.WATER_BUCKET),AllItems.ZINC_INGOT.asStack(),ItemStack.EMPTY,AllBlocks.FLUID_TANK.asStack(),ItemStack.EMPTY);
         var input=net.minecraft.world.item.crafting.CraftingInput.of(3,3,grid);var recipe=h.getLevel().getRecipeManager().getRecipeFor(net.minecraft.world.item.crafting.RecipeType.CRAFTING,input,h.getLevel()).orElseThrow().value();

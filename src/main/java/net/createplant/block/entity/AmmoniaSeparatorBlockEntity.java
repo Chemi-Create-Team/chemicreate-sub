@@ -24,7 +24,7 @@ public class AmmoniaSeparatorBlockEntity extends PlantFluidTankBlockEntity {
     private boolean syncNeeded, separating;
     private Direction front=Direction.NORTH;
     public AmmoniaSeparatorBlockEntity(BlockPos pos,BlockState state){super(pos,state);}
-    private ThermalFluidTank tank(){return new ThermalFluidTank(16000,f->changed()){@Override protected int storageRatio(){return ThermalFluidTank.storageRatio(200e5);}};}
+    private ThermalFluidTank tank(){return new ThermalFluidTank(16000,f->changed()){@Override protected double ratingPascal(){return 200e5;}};}
     @Override protected void addVesselBehaviour(List<com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour> behaviours){ }
     @Override public void updateBoilerState(){ }
     @Override public int getMaxWidth(){return 1;}

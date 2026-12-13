@@ -33,7 +33,7 @@ public class ElectrolysisCellBlockEntity extends SmartBlockEntity implements IHa
     private BlockPos controller;
     private boolean dirty;
     public final List<ThermalFluidTank> tanks = java.util.stream.IntStream.range(0, 4).<ThermalFluidTank>mapToObj(index -> new ThermalFluidTank(CAPACITY, fluid -> changed()) {
-        @Override protected int storageRatio() { return 1; }
+        @Override protected double ratingPascal() { return net.createplant.thermal.FluidState.ATMOSPHERIC_PA; }
     }).toList();
     public ElectrolysisCellBlockEntity(BlockPos pos, BlockState state) { super(CEElectrolysis.CELL_ENTITY.get(), pos, state); }
     @Override public void addBehaviours(List<BlockEntityBehaviour> behaviours) { }

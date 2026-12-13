@@ -79,7 +79,7 @@ public final class GasifierBlockEntity extends SmartBlockEntity implements IHave
     @Override public void addBehaviours(List<BlockEntityBehaviour> behaviours) { }
     private ThermalFluidTank tank(int capacity) {
         return new ThermalFluidTank(capacity, stack -> changed()) {
-            @Override protected int storageRatio() { return 1; }
+            @Override protected double ratingPascal() { return net.createplant.thermal.FluidState.ATMOSPHERIC_PA; }
         };
     }
     private void changed() {

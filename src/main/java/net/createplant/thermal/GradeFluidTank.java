@@ -21,16 +21,8 @@ public class GradeFluidTank extends ThermalFluidTank {
     public final boolean holdsPressure(){return pressureRated();}
     /** An open stirred tank stands at the atmosphere and holds no pressure. */
     private boolean open(){return owner instanceof net.createplant.block.entity.StirredTankBlockEntity vessel && vessel.open();}
-    @Override protected int storageRatio(){var grade=TankGrade.of(owner);return grade==null ? 16 : grade.gasRatio();}
-    private double ratingPascal(){if(open())return FluidState.ATMOSPHERIC_PA;var grade=TankGrade.of(owner);return grade==null ? VesselNode.VESSEL_RATING_PA : grade.rating.maxPascal();}
+    @Override protected double ratingPascal(){if(open())return FluidState.ATMOSPHERIC_PA;var grade=TankGrade.of(owner);return grade==null ? VesselNode.VESSEL_RATING_PA : grade.rating.maxPascal();}
     private double volumeM3(){return volumeCapacity()*ThermodynamicConstants.CUBIC_METRES_PER_MILLIBUCKET;}
-    /** The rated pressure's worth of gas at the content's temperature, never colder than ambient: a hotter gas takes fewer mB. */
-    @Override protected long gasCapacity(FluidStack stack) {
-        if(!pressureRated())return super.gasCapacity(stack);
-        double kelvin=Math.max(fluid.isEmpty() ? FluidState.kelvin(stack) : kelvin(),FluidState.AMBIENT_K);
-        return Math.max(0,(long)Math.floor(TankPressure.molesAt(ratingPascal(),kelvin,volumeM3())/TankPressure.molesPerMb(stack)));
-    }
-    @Override public int gasCapacity(){if(!pressureRated())return super.gasCapacity();return (int)Math.min(Integer.MAX_VALUE,gasCapacity(gasStored() ? fluid : FluidStack.EMPTY));}
     private net.createplant.block.entity.StirredTankBlockEntity vessel(){return owner instanceof net.createplant.block.entity.StirredTankBlockEntity vessel ? vessel : null;}
     /** The gas beside the stored gas in the vessel's volume, in mB of the stack: a pressure-rated tank counts it in moles, so a mB of steam is not taken for a litre. */
     @Override protected long sharedGas(FluidStack stack){
@@ -43,7 +35,6 @@ public class GradeFluidTank extends ThermalFluidTank {
     public boolean gasStored(){return storedGas(fluid);}
     public int gasVolume() {
         if(!gasStored())return getFluidAmount();
-        if(!pressureRated()){int ratio=storageRatio(fluid);return (int)Math.min(volumeCapacity(),((long)getFluidAmount()+ratio-1)/ratio);}
         long full=gasCapacity(fluid);
         return full<=0 ? volumeCapacity() : (int)Math.min(volumeCapacity(),Math.round((double)volumeCapacity()*getFluidAmount()/full));
     }

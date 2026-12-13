@@ -118,3 +118,12 @@ texture; no per-pixel jitter. Heads stay seamless. Checked in game.
 ## 0.52.49 — loose cooling tower blocks in white
 
 - A loose (unformed) closed or open water cooling tower block used the old brown fin panels and dark end panels. Its model (`models/block/cooler_radiator.json`, which `open_cooling_radiator` inherits) now wears the formed tower's white panels: `wet_end_sheet` on the ends, `wet_louver` on the sides, `wet_zinc` underneath; the top grille is unchanged. `tools/generate_fin_fan_assets.py` was updated to match (not run). Checked in client.
+
+## 0.52.50 ガスの貯蔵量を理想気体の計算に統一
+
+- `ThermalFluidTank` の固定倍率（`storageRatio`：耐圧 ÷ 1.25 bar、1〜64倍、空気は圧縮倍率で上限）を廃止。全タンクで `容積 × p/(R·T) ÷ 1 mB あたりのモル数` を使う（温度は中身の温度、常温未満は常温）。各タンクは `ratingPascal()` で圧力だけを決める（既定 20 bar）。
+- `GradeFluidTank` の重複した計算を削除し、等級の圧力を返すだけにした。`Rating.gasRatio`/`TankGrade.gasRatio` を削除。
+- ガスホルダーは実物と同じくベルの重さで決まる 1.02 bar（`GasHolderBlockEntity.PRESSURE`）で計算。等級の耐圧 2 bar はそのまま。
+- 気液分離機 200 bar、電解槽・ガス化炉 1 気圧、横置きタンクの蒸気 60 bar。フレアの表示と JEI の空気圧縮の注記も同じ式。
+- 常温の目安：20 bar 16倍→約19.7倍、200 bar 64倍→約197倍、ガスホルダー 1倍→約1.01倍。熱いガスほど少なく入る。
+- ゲームテストの期待値を新しい式から計算するよう更新（665件成功）。
