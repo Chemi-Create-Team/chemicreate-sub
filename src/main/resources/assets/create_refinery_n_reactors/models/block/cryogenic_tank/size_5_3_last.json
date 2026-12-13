@@ -9,7 +9,6 @@
     "crown": "create_refinery_n_reactors:block/cryogenic_tank/tank_head_crown",
     "band": "create_refinery_n_reactors:block/cryogenic_tank/tank_band",
     "brass": "create_refinery_n_reactors:block/cryogenic_tank/tank_flange",
-    "frame": "create_refinery_n_reactors:block/cryogenic_tank/tank_frame",
     "casing": "create_refinery_n_reactors:block/cryogenic_tank/tank_saddle",
     "particle": "create_refinery_n_reactors:block/cryogenic_tank/tank_shell"
   },
@@ -24,7 +23,6 @@
         "crown": "create_refinery_n_reactors:block/cryogenic_tank/tank_head_crown",
         "band": "create_refinery_n_reactors:block/cryogenic_tank/tank_band",
         "brass": "create_refinery_n_reactors:block/cryogenic_tank/tank_flange",
-        "frame": "create_refinery_n_reactors:block/cryogenic_tank/tank_frame",
         "casing": "create_refinery_n_reactors:block/cryogenic_tank/tank_saddle",
         "particle": "create_refinery_n_reactors:block/cryogenic_tank/tank_shell"
       },
@@ -195,74 +193,6 @@
         },
         {
           "from": [
-            0.944,
-            0,
-            4
-          ],
-          "to": [
-            1.944,
-            0.5,
-            5
-          ],
-          "faces": {
-            "north": {
-              "texture": "#frame",
-              "uv": [
-                0,
-                0,
-                1.0,
-                0.5
-              ]
-            },
-            "south": {
-              "texture": "#frame",
-              "uv": [
-                0,
-                0,
-                1.0,
-                0.5
-              ]
-            },
-            "east": {
-              "texture": "#frame",
-              "uv": [
-                0,
-                0,
-                1,
-                0.5
-              ]
-            },
-            "west": {
-              "texture": "#frame",
-              "uv": [
-                0,
-                0,
-                1,
-                0.5
-              ]
-            },
-            "up": {
-              "texture": "#frame",
-              "uv": [
-                0,
-                0,
-                1.0,
-                1
-              ]
-            },
-            "down": {
-              "texture": "#frame",
-              "uv": [
-                0,
-                0,
-                1.0,
-                1
-              ]
-            }
-          }
-        },
-        {
-          "from": [
             6.99,
             1.25,
             0
@@ -395,7 +325,6 @@
         "crown": "create_refinery_n_reactors:block/cryogenic_tank/tank_head_crown",
         "band": "create_refinery_n_reactors:block/cryogenic_tank/tank_band",
         "brass": "create_refinery_n_reactors:block/cryogenic_tank/tank_flange",
-        "frame": "create_refinery_n_reactors:block/cryogenic_tank/tank_frame",
         "casing": "create_refinery_n_reactors:block/cryogenic_tank/tank_saddle",
         "particle": "create_refinery_n_reactors:block/cryogenic_tank/tank_shell"
       }

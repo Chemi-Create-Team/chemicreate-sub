@@ -9,7 +9,6 @@
     "crown": "create_refinery_n_reactors:block/cryogenic_tank/tank_head_crown",
     "band": "create_refinery_n_reactors:block/cryogenic_tank/tank_band",
     "brass": "create_refinery_n_reactors:block/cryogenic_tank/tank_flange",
-    "frame": "create_refinery_n_reactors:block/cryogenic_tank/tank_frame",
     "casing": "create_refinery_n_reactors:block/cryogenic_tank/tank_saddle",
     "particle": "create_refinery_n_reactors:block/cryogenic_tank/tank_shell"
   },
@@ -24,7 +23,6 @@
         "crown": "create_refinery_n_reactors:block/cryogenic_tank/tank_head_crown",
         "band": "create_refinery_n_reactors:block/cryogenic_tank/tank_band",
         "brass": "create_refinery_n_reactors:block/cryogenic_tank/tank_flange",
-        "frame": "create_refinery_n_reactors:block/cryogenic_tank/tank_frame",
         "casing": "create_refinery_n_reactors:block/cryogenic_tank/tank_saddle",
         "particle": "create_refinery_n_reactors:block/cryogenic_tank/tank_shell"
       },
@@ -125,210 +123,6 @@
               ]
             }
           }
-        },
-        {
-          "from": [
-            15.5,
-            2.032,
-            8
-          ],
-          "to": [
-            16,
-            3.032,
-            9
-          ],
-          "faces": {
-            "north": {
-              "texture": "#frame",
-              "uv": [
-                0,
-                0,
-                0.5,
-                1.0
-              ]
-            },
-            "south": {
-              "texture": "#frame",
-              "uv": [
-                0,
-                0,
-                0.5,
-                1.0
-              ]
-            },
-            "east": {
-              "texture": "#frame",
-              "uv": [
-                0,
-                0,
-                1,
-                1.0
-              ]
-            },
-            "west": {
-              "texture": "#frame",
-              "uv": [
-                0,
-                0,
-                1,
-                1.0
-              ]
-            },
-            "up": {
-              "texture": "#frame",
-              "uv": [
-                0,
-                0,
-                0.5,
-                1
-              ]
-            },
-            "down": {
-              "texture": "#frame",
-              "uv": [
-                0,
-                0,
-                0.5,
-                1
-              ]
-            }
-          }
-        },
-        {
-          "from": [
-            15.5,
-            7.5,
-            8
-          ],
-          "to": [
-            16,
-            8.5,
-            9
-          ],
-          "faces": {
-            "north": {
-              "texture": "#frame",
-              "uv": [
-                0,
-                0,
-                0.5,
-                1.0
-              ]
-            },
-            "south": {
-              "texture": "#frame",
-              "uv": [
-                0,
-                0,
-                0.5,
-                1.0
-              ]
-            },
-            "east": {
-              "texture": "#frame",
-              "uv": [
-                0,
-                0,
-                1,
-                1.0
-              ]
-            },
-            "west": {
-              "texture": "#frame",
-              "uv": [
-                0,
-                0,
-                1,
-                1.0
-              ]
-            },
-            "up": {
-              "texture": "#frame",
-              "uv": [
-                0,
-                0,
-                0.5,
-                1
-              ]
-            },
-            "down": {
-              "texture": "#frame",
-              "uv": [
-                0,
-                0,
-                0.5,
-                1
-              ]
-            }
-          }
-        },
-        {
-          "from": [
-            15.5,
-            12.968,
-            8
-          ],
-          "to": [
-            16,
-            13.968,
-            9
-          ],
-          "faces": {
-            "north": {
-              "texture": "#frame",
-              "uv": [
-                0,
-                0,
-                0.5,
-                1.0
-              ]
-            },
-            "south": {
-              "texture": "#frame",
-              "uv": [
-                0,
-                0,
-                0.5,
-                1.0
-              ]
-            },
-            "east": {
-              "texture": "#frame",
-              "uv": [
-                0,
-                0,
-                1,
-                1.0
-              ]
-            },
-            "west": {
-              "texture": "#frame",
-              "uv": [
-                0,
-                0,
-                1,
-                1.0
-              ]
-            },
-            "up": {
-              "texture": "#frame",
-              "uv": [
-                0,
-                0,
-                0.5,
-                1
-              ]
-            },
-            "down": {
-              "texture": "#frame",
-              "uv": [
-                0,
-                0,
-                0.5,
-                1
-              ]
-            }
-          }
         }
       ]
     },
@@ -346,7 +140,6 @@
         "crown": "create_refinery_n_reactors:block/cryogenic_tank/tank_head_crown",
         "band": "create_refinery_n_reactors:block/cryogenic_tank/tank_band",
         "brass": "create_refinery_n_reactors:block/cryogenic_tank/tank_flange",
-        "frame": "create_refinery_n_reactors:block/cryogenic_tank/tank_frame",
         "casing": "create_refinery_n_reactors:block/cryogenic_tank/tank_saddle",
         "particle": "create_refinery_n_reactors:block/cryogenic_tank/tank_shell"
       }

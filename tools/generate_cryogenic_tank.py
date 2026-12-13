@@ -227,8 +227,8 @@ def piece(width, a, b, lo, hi, texture, faces=SIX, uvs=None):
 
 
 def vessel(width, a, b, z0, z1, first, last, upright):
-    """The cryogenic tank: a regular octagonal shell of big plates, a bead along every edge where two plates meet with rivets beside it,
-    a bolted flange where each head joins and, lying down, two steel saddles and a drain."""
+    """The cryogenic tank: a regular octagonal shell of big plates, a bead along every edge where two plates meet,
+    a flange where each head joins and, lying down, two steel saddles and a drain."""
     c, A = 8 * width, 8 * width - INSET
     h = A * TAN
     P = lambda lo, hi, t, **k: piece(width, a, b, lo, hi, t, **k)
@@ -238,23 +238,12 @@ def vessel(width, a, b, z0, z1, first, last, upright):
     for on, f0 in ((first, z0), (last, z1 - F)):
         if not on: continue
         out += octagon(width, a, b, A + 1.5, f0, f0 + F, 'brass', ('north', 'south'))
-        for t in (-.6, 0, .6):  # bolts on the flange's four flat sides
-            m = c + t * h
-            for lo, hi in (((c + A + 1.5, m - .5), (c + A + 2, m + .5)), ((c - A - 2, m - .5), (c - A - 1.5, m + .5)),
-                           ((m - .5, c + A + 1.5), (m + .5, c + A + 2)), ((m - .5, c - A - 2), (m + .5, c - A - 1.5))):
-                out += P((lo[0], lo[1], f0 + 1), (hi[0], hi[1], f0 + 2), 'frame')
     if ze > zs:
         for vx, vy in ((A, h), (h, A)):
             for sx in (1, -1):
-                for sy in (1, -1):  # the bead on the edge, then rivets on the flat plate beside it
+                for sy in (1, -1):  # the bead on the edge
                     x, y = c + sx * vx, c + sy * vy
                     out += P((x - .75, y - .75, zs), (x + .75, y + .75, ze), 'band', uvs={f: [0, 0, 1.5, 16] for f in SIX})
-                    for zr in (8,):
-                        if zs + .5 <= zr - .5 and zr + .5 <= ze - .5:
-                            if vx == A: out += P((x + sx * (0 if sx > 0 else .5) - (.5 if sx < 0 else 0), y - sy * 2.5 - .5, zr - .5),
-                                                (x + sx * (.5 if sx > 0 else 0) + (0 if sx < 0 else 0), y - sy * 2.5 + .5, zr + .5), 'frame')
-                            else: out += P((x - sx * 2.5 - .5, y + (0 if sy > 0 else -.5), zr - .5),
-                                           (x - sx * 2.5 + .5, y + (.5 if sy > 0 else 0), zr + .5), 'frame')
     if upright: return out
     # Saddles: one near each end, set back from the head towards the middle; a single block has one in its middle.
     if first and last: saddles = [((zs + ze) / 2 - 2.5, (zs + ze) / 2 + 2.5)]
@@ -286,7 +275,7 @@ def assets():
     if BLOCK == 'cryogenic_tank':  # the cryogenic tank wears white paint and silver steel; the high-pressure separator keeps shell/head
         textures_of = {'shell': texture + 'tank_shell', 'head': texture + 'tank_head', 'rim': texture + 'tank_head_rim',
                        'crown': texture + 'tank_head_crown', 'band': texture + 'tank_band', 'brass': texture + 'tank_flange',
-                       'frame': texture + 'tank_frame', 'casing': texture + 'tank_saddle',
+                       'casing': texture + 'tank_saddle',
                        'particle': texture + 'tank_shell'}
     folder = A / f'models/block/{BLOCK}'
     for old in folder.glob('*.json'): old.unlink()

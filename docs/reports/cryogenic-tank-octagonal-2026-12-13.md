@@ -45,3 +45,8 @@ cryogenic tank texture is lifted one step brighter per palette shade (94→140 �
 Request: remove the cross pattern on the dished heads. Each block's piece of a head repeated the plate texture's bevelled
 edges, which drew a cross where the blocks met. `tank_head`, `tank_head_crown` and `tank_head_rim` are now seamless painted
 fills with no edge rim. Checked in game (2×2 head seen end-on).
+
+## 0.52.39: no rivets or bolts
+
+Request: remove the little voxel bumps. The rivets beside the edge beads and the bolts on the flanges are removed from the
+generator, `tank_frame.png` (used only by them) is deleted, and the models are regenerated. Checked in game.

@@ -9,7 +9,6 @@
     "crown": "create_refinery_n_reactors:block/cryogenic_tank/tank_head_crown",
     "band": "create_refinery_n_reactors:block/cryogenic_tank/tank_band",
     "brass": "create_refinery_n_reactors:block/cryogenic_tank/tank_flange",
-    "frame": "create_refinery_n_reactors:block/cryogenic_tank/tank_frame",
     "casing": "create_refinery_n_reactors:block/cryogenic_tank/tank_saddle",
     "particle": "create_refinery_n_reactors:block/cryogenic_tank/tank_shell"
   },
@@ -24,7 +23,6 @@
         "crown": "create_refinery_n_reactors:block/cryogenic_tank/tank_head_crown",
         "band": "create_refinery_n_reactors:block/cryogenic_tank/tank_band",
         "brass": "create_refinery_n_reactors:block/cryogenic_tank/tank_flange",
-        "frame": "create_refinery_n_reactors:block/cryogenic_tank/tank_frame",
         "casing": "create_refinery_n_reactors:block/cryogenic_tank/tank_saddle",
         "particle": "create_refinery_n_reactors:block/cryogenic_tank/tank_shell"
       },
@@ -109,7 +107,6 @@
         "crown": "create_refinery_n_reactors:block/cryogenic_tank/tank_head_crown",
         "band": "create_refinery_n_reactors:block/cryogenic_tank/tank_band",
         "brass": "create_refinery_n_reactors:block/cryogenic_tank/tank_flange",
-        "frame": "create_refinery_n_reactors:block/cryogenic_tank/tank_frame",
         "casing": "create_refinery_n_reactors:block/cryogenic_tank/tank_saddle",
         "particle": "create_refinery_n_reactors:block/cryogenic_tank/tank_shell"
       }
