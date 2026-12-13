@@ -3,12 +3,12 @@
   "render_type": "minecraft:cutout",
   "ambientocclusion": false,
   "textures": {
-    "particle": "create_refinery_n_reactors:block/chemical/radiator_fins",
-    "fin": "create_refinery_n_reactors:block/fin_fan/radiator_fin_panel",
-    "side": "create_refinery_n_reactors:block/fin_fan/radiator_side_panel",
-    "end": "create_refinery_n_reactors:block/fin_fan/radiator_end_panel",
+    "particle": "create_refinery_n_reactors:block/fin_fan/wet_end_sheet",
+    "fin": "create_refinery_n_reactors:block/fin_fan/wet_louver",
+    "side": "create_refinery_n_reactors:block/fin_fan/wet_louver",
+    "end": "create_refinery_n_reactors:block/fin_fan/wet_end_sheet",
     "grille": "create_refinery_n_reactors:block/chemical/radiator_grille",
-    "base": "create_refinery_n_reactors:block/chemical/radiator_top"
+    "base": "create_refinery_n_reactors:block/fin_fan/wet_zinc"
   },
   "elements": [
     {

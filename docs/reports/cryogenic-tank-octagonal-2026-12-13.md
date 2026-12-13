@@ -114,3 +114,7 @@ texture; no per-pixel jitter. Heads stay seamless. Checked in game.
 - High-pressure separator removed: block, block entity, item, models, block state, Ponder lesson and scene, recipe, loot, advancement, lang keys, gametests, its generator and its `gas_tank_container` textures; the now unused `CryogenicTankItem` too. Old blocks and items map to `ammonia_separator` by alias.
 - The gas-liquid separator (`ammonia_separator`) no longer refuses streams above 20 bar, so it splits the RBMK's wet steam into water and steam. Its Ponder text `reactor_split` (en/ja/zh) says so; `TwoPhaseGameTests` now checks that it takes and splits that stream.
 - Gametests: 665/665 pass.
+
+## 0.52.49 — loose cooling tower blocks in white
+
+- A loose (unformed) closed or open water cooling tower block used the old brown fin panels and dark end panels. Its model (`models/block/cooler_radiator.json`, which `open_cooling_radiator` inherits) now wears the formed tower's white panels: `wet_end_sheet` on the ends, `wet_louver` on the sides, `wet_zinc` underneath; the top grille is unchanged. `tools/generate_fin_fan_assets.py` was updated to match (not run). Checked in client.

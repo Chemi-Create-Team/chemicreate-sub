@@ -331,9 +331,9 @@ def radiators():
     from wet_radiator_core import packed_core
     packed_core(P, F, material, solid, box, save_model)
 
-    # A loose casing retains the original finned-panel icon.
-    loose_material = {'particle': C+'radiator_fins', 'fin': F+'radiator_fin_panel', 'side': F+'radiator_side_panel',
-                      'end': F+'radiator_end_panel', 'grille': C+'radiator_grille', 'base': C+'radiator_top'}
+    # A loose casing wears the formed tower's white panels: end sheets on its ends, louvres on its sides, zinc underneath.
+    loose_material = {'particle': F+'wet_end_sheet', 'fin': F+'wet_louver', 'side': F+'wet_louver',
+                      'end': F+'wet_end_sheet', 'grille': C+'radiator_grille', 'base': F+'wet_zinc'}
     loose = []
     for normal,back,mat,f,t in (
         ('north','south','end',(0,0,0),(16,16,.25)),('south','north','end',(0,0,15.75),(16,16,16)),
