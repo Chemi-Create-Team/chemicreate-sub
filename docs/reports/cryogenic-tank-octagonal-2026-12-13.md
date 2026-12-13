@@ -82,3 +82,10 @@ texture; no per-pixel jitter. Heads stay seamless. Checked in game.
 - The 2×2 pipe stub uses `block/transport/stainless_steel_pipes` instead of Create's copper `pipes` texture.
 - The Ponder scene's pipes are `stainless_steel_pipe` instead of `create:fluid_pipe`.
 - Checked in client with stainless pipes on the side and top of a 2×2 tank.
+
+## 0.52.44 — upright legs and longer runs
+
+- Upright tanks get four legs on the slanted plates of their bottom block (casing texture, foot plate at the ground), scaled with the section.
+- Maximum run: 1×1 = 5, 2×2 = 12, 3×3 = 15 blocks (`SizedCryogenicTankBlockEntity.getMaxLength`). Ponder texts (en/ja/zh) updated.
+- Gametest: the 1×1 run test now expects 5 from a row of 6. 665/665 pass.
+- Checked in client: upright 1×1×5, 2×2×12 and 3×3×15 each form one tank with legs.

@@ -244,7 +244,16 @@ def vessel(width, a, b, z0, z1, first, last, upright):
                 for sy in (1, -1):  # the bead on the edge
                     x, y = c + sx * vx, c + sy * vy
                     out += P((x - .75, y - .75, zs), (x + .75, y + .75, ze), 'band', uvs={f: [0, 0, 1.5, 16] for f in SIX})
-    if upright: return out
+    if upright:
+        if first:  # standing, four legs on the slanted plates carry the bottom flange down to the ground
+            s = .5 + .75 * width
+            d = A / 2 ** .5 + s
+            for sx in (1, -1):
+                for sy in (1, -1):
+                    x, y = c + sx * d, c + sy * d
+                    out += P((x - s, y - s, 0), (x + s, y + s, zs + 5), 'casing')
+                    out += P((x - s - .5, y - s - .5, 0), (x + s + .5, y + s + .5, 1), 'casing')
+        return out
     # Saddles: one near each end, set back from the head towards the middle; a single block has one in its middle.
     if first and last: saddles = [((zs + ze) / 2 - 2.5, (zs + ze) / 2 + 2.5)]
     else:  # on a wide tank the head leaves little shell in the end block, so the saddle may reach in under the flange

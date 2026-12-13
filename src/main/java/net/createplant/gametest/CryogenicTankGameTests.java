@@ -53,13 +53,13 @@ public class CryogenicTankGameTests {
     }
 
     @GameTest(template = "test_fractionation")
-    public static void aTankRunsThreeBlocksPerWidthAndTakesNoPipeOnItsHeads(GameTestHelper h) {
+    public static void aOneByOneTankRunsFiveBlocksAndTakesNoPipeOnItsHeads(GameTestHelper h) {
         var first = new BlockPos(1, 2, 1);
-        run(h, first, 1, 4);
+        run(h, first, 1, 6);
         var level = h.getLevel();
-        h.assertTrue(root(h, first).getHeight() == 3, "A 1 x 1 tank is at most 3 long: " + root(h, first).getHeight());
+        h.assertTrue(root(h, first).getHeight() == 5, "A 1 x 1 tank is at most 5 long: " + root(h, first).getHeight());
         h.assertTrue(level.getCapability(Capabilities.FluidHandler.BLOCK, h.absolutePos(first), Direction.WEST) == null
-            && level.getCapability(Capabilities.FluidHandler.BLOCK, h.absolutePos(first.east(2)), Direction.EAST) == null, "No pipe connects to a dished head");
+            && level.getCapability(Capabilities.FluidHandler.BLOCK, h.absolutePos(first.east(4)), Direction.EAST) == null, "No pipe connects to a dished head");
         h.assertTrue(level.getCapability(Capabilities.FluidHandler.BLOCK, h.absolutePos(first), Direction.NORTH) != null
             && level.getCapability(Capabilities.FluidHandler.BLOCK, h.absolutePos(first.east()), Direction.UP) != null, "The shell takes pipes");
         h.succeed();
