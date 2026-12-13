@@ -19,8 +19,10 @@ public class CryogenicTankBlock extends HorizontalFluidTankBlock {
     public static final IntegerProperty CELL = IntegerProperty.create("cell", 0, 24);
     public static final EnumProperty<Direction.Axis> RUN_AXIS = BlockStateProperties.AXIS;
 
-    public CryogenicTankBlock(Properties properties) {
-        super(properties, CETransport.CRYOGENIC_TANK_ENTITY);
+    public CryogenicTankBlock(Properties properties) { this(properties, CETransport.CRYOGENIC_TANK_ENTITY); }
+
+    public CryogenicTankBlock(Properties properties, java.util.function.Supplier<? extends net.minecraft.world.level.block.entity.BlockEntityType<? extends com.simibubi.create.content.fluids.tank.FluidTankBlockEntity>> type) {
+        super(properties, type);
         registerDefaultState(defaultBlockState().setValue(SIZE, 0).setValue(CELL, 0));
     }
 

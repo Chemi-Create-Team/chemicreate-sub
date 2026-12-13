@@ -97,7 +97,7 @@ public enum TankGrade {
         if (block==com.simibubi.create.AllBlocks.FLUID_TANK.get() || block==CETransport.IRON_TANK.get()) return LIQUID;
         if (block==CETransport.GAS_RECEIVER.get()) return GAS;
         if (block==CETransport.HIGH_PRESSURE_SEPARATOR.get()) return SEPARATOR;
-        if (block==CETransport.CRYOGENIC_TANK.get()) return CRYOGENIC;
+        if (block instanceof net.createplant.block.SizedCryogenicTankBlock) return CRYOGENIC;
         if (block==net.createplant.registry.CEGasBell.TANK.get()) return HOLDER;
         if (block==net.createplant.registry.CEBlocks.TANK_CASING.get()) return OPEN;
         return null;

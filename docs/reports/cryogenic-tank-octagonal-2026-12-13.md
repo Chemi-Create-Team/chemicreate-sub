@@ -63,3 +63,16 @@ the flange is bevelled (light above, shaded below); the saddles are a plain beve
 Request: 0.52.40 became flatter; keep Create-style noise. The 0.52.40 light and shade stays as the base, and Create-style
 painted strokes (runs of 2–5 px along the grain, one shade lighter or darker than the base beneath) are laid over every
 texture; no per-pixel jitter. Heads stay seamless. Checked in game.
+
+## 0.52.42 — 1×1 / 2×2 / 3×3 sized tanks
+
+- The multi-width cryogenic tank is replaced by three blocks: `cryogenic_tank` (1×1), `cryogenic_tank_2x2`, `cryogenic_tank_3x3`. Each is one block row along its axis; the block draws the whole octagonal section centred on itself.
+- 2×2 / 3×3 place invisible `cryogenic_tank_shell` blocks in the 8 surrounding cells (collision, pipe ports). Breaking a shell breaks the core; removing the core clears its shells.
+- Only the 4 edge shells take pipes, on their outward face. Corners and the dished heads take none.
+- 2×2: a pipe stub is drawn from the body to a pipe touching an edge shell (`pipe=true` state).
+- Capacity per block is span² × the 1×1 block; a run joins up to 3×span blocks.
+- Placement: a sized tank rests against the clicked face (its core goes one cell out); clicking a tank's end continues the run.
+- Recipes: 4 × 1×1 → 2×2, 9 × 1×1 → 3×3.
+- Ponder `cryogenic_tank` rewritten for the three sizes.
+- Gametests: CryogenicTankGameTests rewritten (shells, capacity, side-shell capability, pipe stub); the water audit skips the shell (a lone shell removes itself). 665/665 pass.
+- Visual check in client: lying 1×1/2×2/3×3, upright 2×2, pipes on side and top of 2×2.

@@ -96,6 +96,9 @@
     "create_refinery_n_reactors:molecular_sieve_adsorber",
     "create_refinery_n_reactors:molecular_sieve_adsorber_part",
     "create_refinery_n_reactors:plate_fin_heat_exchanger",
-    "create_refinery_n_reactors:cryogenic_tank"
+    "create_refinery_n_reactors:cryogenic_tank",
+    "create_refinery_n_reactors:cryogenic_tank_2x2",
+    "create_refinery_n_reactors:cryogenic_tank_3x3",
+    "create_refinery_n_reactors:cryogenic_tank_shell"
   ]
 }

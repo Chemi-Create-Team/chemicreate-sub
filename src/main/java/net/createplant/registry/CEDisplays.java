@@ -25,7 +25,7 @@ public final class CEDisplays {
             }
             DisplaySource.BY_BLOCK.add(CETransport.STIRRED_TANK.get(),MIXTURE.get());DisplaySource.BY_BLOCK.add(CETransport.COVERED_STIRRED_TANK.get(),MIXTURE.get());
             DisplaySource.BY_BLOCK.add(com.simibubi.create.AllBlocks.FLUID_TANK.get(),MIXTURE.get());
-            for(var block:java.util.List.of(CETransport.CRYOGENIC_TANK.get()))DisplaySource.BY_BLOCK.add(block,MIXTURE.get());
+            for(var block:java.util.List.of(CETransport.CRYOGENIC_TANK.get(),CETransport.CRYOGENIC_TANK_2X2.get(),CETransport.CRYOGENIC_TANK_3X3.get()))DisplaySource.BY_BLOCK.add(block,MIXTURE.get());
             DisplaySource.BY_BLOCK.add(com.simibubi.create.AllBlocks.FLUID_TANK.get(),MACHINE.get());
             DisplaySource.BY_BLOCK.add(com.simibubi.create.AllBlocks.BASIN.get(),MACHINE.get());
             DisplaySource.BY_BLOCK_ENTITY.add(com.simibubi.create.AllBlockEntityTypes.SMART_FLUID_PIPE.get(),MACHINE.get());

@@ -58,11 +58,17 @@ public final class CETransport {
     public static final Supplier<BlockEntityType<net.createplant.block.entity.HorizontalTankBlockEntity>> STAINLESS_BOILER_ENTITY=TYPES.register("stainless_boiler",()->
         BlockEntityType.Builder.of(net.createplant.block.entity.HorizontalTankBlockEntity::stainless,STAINLESS_BOILER.get()).build(null));
     // The vacuum-jacketed cryogenic tank: an octagonal pressure vessel lying on saddles, formed only at the container sizes.
-    public static final DeferredBlock<net.createplant.block.CryogenicTankBlock> CRYOGENIC_TANK=BLOCKS.registerBlock("cryogenic_tank",net.createplant.block.CryogenicTankBlock::new,
-        BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).noOcclusion().sound(SoundType.NETHERITE_BLOCK));
-    static { ITEMS.registerItem("cryogenic_tank",p->new net.createplant.item.CryogenicTankItem(CRYOGENIC_TANK.get(),p)); }
-    public static final Supplier<BlockEntityType<net.createplant.block.entity.CryogenicTankBlockEntity>> CRYOGENIC_TANK_ENTITY=TYPES.register("cryogenic_tank",()->
-        BlockEntityType.Builder.of(net.createplant.block.entity.CryogenicTankBlockEntity::new,CRYOGENIC_TANK.get()).build(null));
+    public static final DeferredBlock<net.createplant.block.SizedCryogenicTankBlock> CRYOGENIC_TANK=cryogenic("cryogenic_tank",1,()->CETransport.CRYOGENIC_TANK_ENTITY.get());
+    public static final Supplier<BlockEntityType<net.createplant.block.entity.SizedCryogenicTankBlockEntity>> CRYOGENIC_TANK_ENTITY=cryogenicEntity("cryogenic_tank",()->CETransport.CRYOGENIC_TANK_ENTITY.get(),CRYOGENIC_TANK);
+    public static final DeferredBlock<net.createplant.block.SizedCryogenicTankBlock> CRYOGENIC_TANK_2X2=cryogenic("cryogenic_tank_2x2",2,()->CETransport.CRYOGENIC_TANK_2X2_ENTITY.get());
+    public static final Supplier<BlockEntityType<net.createplant.block.entity.SizedCryogenicTankBlockEntity>> CRYOGENIC_TANK_2X2_ENTITY=cryogenicEntity("cryogenic_tank_2x2",()->CETransport.CRYOGENIC_TANK_2X2_ENTITY.get(),CRYOGENIC_TANK_2X2);
+    public static final DeferredBlock<net.createplant.block.SizedCryogenicTankBlock> CRYOGENIC_TANK_3X3=cryogenic("cryogenic_tank_3x3",3,()->CETransport.CRYOGENIC_TANK_3X3_ENTITY.get());
+    public static final Supplier<BlockEntityType<net.createplant.block.entity.SizedCryogenicTankBlockEntity>> CRYOGENIC_TANK_3X3_ENTITY=cryogenicEntity("cryogenic_tank_3x3",()->CETransport.CRYOGENIC_TANK_3X3_ENTITY.get(),CRYOGENIC_TANK_3X3);
+    // The cells round a 2 x 2 or 3 x 3 cryogenic tank's blocks: its body and its pipe ports.
+    public static final DeferredBlock<net.createplant.block.CryogenicTankShellBlock> CRYOGENIC_TANK_SHELL=BLOCKS.registerBlock("cryogenic_tank_shell",net.createplant.block.CryogenicTankShellBlock::new,
+        BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).noOcclusion().noLootTable().pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK).sound(SoundType.NETHERITE_BLOCK));
+    public static final Supplier<BlockEntityType<net.minecraft.world.level.block.entity.BlockEntity>> CRYOGENIC_TANK_SHELL_ENTITY=TYPES.register("cryogenic_tank_shell",()->
+        BlockEntityType.Builder.<net.minecraft.world.level.block.entity.BlockEntity>of((pos,state)->new net.minecraft.world.level.block.entity.BlockEntity(CETransport.CRYOGENIC_TANK_SHELL_ENTITY.get(),pos,state){},CRYOGENIC_TANK_SHELL.get()).build(null));
     // The cryogenic tank's octagonal vessel as a high-pressure separator: splits the RBMK's wet steam into water and steam.
     public static final DeferredBlock<net.createplant.block.HighPressureSeparatorBlock> HIGH_PRESSURE_SEPARATOR=BLOCKS.registerBlock("high_pressure_separator",net.createplant.block.HighPressureSeparatorBlock::new,
         BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).noOcclusion().sound(SoundType.NETHERITE_BLOCK));
@@ -89,6 +95,15 @@ public final class CETransport {
     // Any liquid or gas: the vacuum-jacketed cryogenic tank keeps its contents' temperature.
     public static final DeferredBlock<PlantFluidTankBlock> IRON_TANK=tank("iron_tank",()->CETransport.IRON_TANK_ENTITY.get(),stack->true);
     public static final Supplier<BlockEntityType<PlantFluidTankBlockEntity>> IRON_TANK_ENTITY=tankEntity("iron_tank",IRON_TANK);
+    /** A cryogenic tank of section span x span, the octagonal vessel centred on one row of blocks. */
+    private static DeferredBlock<net.createplant.block.SizedCryogenicTankBlock> cryogenic(String name,int span,Supplier<? extends BlockEntityType<? extends com.simibubi.create.content.fluids.tank.FluidTankBlockEntity>> type) {
+        var block=BLOCKS.registerBlock(name,p->new net.createplant.block.SizedCryogenicTankBlock(p,span,type),BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).noOcclusion().sound(SoundType.NETHERITE_BLOCK));
+        ITEMS.registerItem(name,p->new net.createplant.item.SizedCryogenicTankItem(block.get(),p));
+        return block;
+    }
+    private static Supplier<BlockEntityType<net.createplant.block.entity.SizedCryogenicTankBlockEntity>> cryogenicEntity(String name,Supplier<BlockEntityType<net.createplant.block.entity.SizedCryogenicTankBlockEntity>> self,DeferredBlock<net.createplant.block.SizedCryogenicTankBlock> block) {
+        return TYPES.register(name,()->BlockEntityType.Builder.of((pos,state)->new net.createplant.block.entity.SizedCryogenicTankBlockEntity(self.get(),pos,state),block.get()).build(null));
+    }
     // Old worlds: the retired "lidded_vessel" block becomes the stirred tank.
     static {
         BLOCKS.addAlias(CreatePlant.location("lidded_vessel"),CreatePlant.location("stirred_tank"));

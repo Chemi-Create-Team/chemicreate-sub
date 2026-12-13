@@ -2684,9 +2684,10 @@
     "size": 11,
     "height": 5,
     "scale": 0.55,
-    "formed": "step_1",
     "components": [
-      "cryogenic_tank"
+      "cryogenic_tank",
+      "cryogenic_tank_2x2",
+      "cryogenic_tank_3x3"
     ],
     "steps": [
       {
@@ -2700,26 +2701,60 @@
           1,
           1,
           1,
-          8,
           3,
-          7
+          1,
+          1
         ],
         "item": "create_refinery_n_reactors:cryogenic_tank"
       },
       {
         "key": "step_1",
         "target": [
-          7,
+          2,
           3,
-          6
-        ]
+          4
+        ],
+        "reveal": [
+          1,
+          1,
+          3,
+          4,
+          3,
+          5
+        ],
+        "item": "create_refinery_n_reactors:cryogenic_tank_2x2"
       },
       {
         "key": "step_2",
         "target": [
-          3,
+          8,
+          4,
+          8
+        ],
+        "reveal": [
+          7,
           1,
-          3
+          7,
+          9,
+          3,
+          9
+        ],
+        "item": "create_refinery_n_reactors:cryogenic_tank_3x3"
+      },
+      {
+        "key": "step_3",
+        "target": [
+          2,
+          2,
+          6
+        ],
+        "reveal": [
+          2,
+          2,
+          6,
+          2,
+          2,
+          7
         ]
       }
     ]

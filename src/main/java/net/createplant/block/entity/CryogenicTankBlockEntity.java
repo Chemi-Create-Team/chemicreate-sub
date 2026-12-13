@@ -30,8 +30,6 @@ public class CryogenicTankBlockEntity extends HorizontalTankBlockEntity {
         if (level != null && !level.isClientSide) sendData();
     });
 
-    public CryogenicTankBlockEntity(BlockPos pos, BlockState state) { this(CETransport.CRYOGENIC_TANK_ENTITY.get(), pos, state); }
-
     protected CryogenicTankBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) { super(type, pos, state); }
 
     @Override public int getMaxWidth() { return 5; }
@@ -103,7 +101,7 @@ public class CryogenicTankBlockEntity extends HorizontalTankBlockEntity {
         if (owner!=null) owner.sump.addReadout(tooltip,composition);
     }
 
-    private CryogenicTankBlockEntity drainOwner() {
+    CryogenicTankBlockEntity drainOwner() {
         return complete() && !isRemoved() && getControllerBE() instanceof CryogenicTankBlockEntity owner ? owner : null;
     }
 
@@ -124,11 +122,18 @@ public class CryogenicTankBlockEntity extends HorizontalTankBlockEntity {
     }
 
     public static void registerCapabilities(RegisterCapabilitiesEvent event) {
-        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, CETransport.CRYOGENIC_TANK_ENTITY.get(), (be, side) -> {
-            var root=be.drainOwner();
-            if (root==null || be.onHead(side)) return null;
-            boolean bottom=be.drainSide(side,root.worldPosition);
-            return GasTankDrain.port(be.fluidCapability,bottom,()->{var owner=be.drainOwner();return owner==null ? null : owner.sump;});
+        for (var type : java.util.List.of(CETransport.CRYOGENIC_TANK_ENTITY.get(), CETransport.CRYOGENIC_TANK_2X2_ENTITY.get(), CETransport.CRYOGENIC_TANK_3X3_ENTITY.get()))
+            event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, type, (be, side) -> {
+                var root=be.drainOwner();
+                if (root==null || be.onHead(side)) return null;
+                boolean bottom=be.drainSide(side,root.worldPosition);
+                return GasTankDrain.port(be.fluidCapability,bottom,()->{var owner=be.drainOwner();return owner==null ? null : owner.sump;});
+            });
+        // A shell cell beside a wide tank's flat side passes its outer face to the tank block it belongs to.
+        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, CETransport.CRYOGENIC_TANK_SHELL_ENTITY.get(), (be, side) -> {
+            var state=be.getBlockState();
+            if (be.getLevel()==null || side==null || side!=net.createplant.block.CryogenicTankShellBlock.outward(state)) return null;
+            return be.getLevel().getCapability(Capabilities.FluidHandler.BLOCK, net.createplant.block.CryogenicTankShellBlock.core(be.getBlockPos(),state), side);
         });
     }
 }

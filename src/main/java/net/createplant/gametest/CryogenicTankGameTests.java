@@ -4,7 +4,7 @@ import net.createplant.thermal.FluidForm;
 import com.simibubi.create.content.fluids.tank.FluidTankBlockEntity;
 import net.createplant.CreatePlant;
 import net.createplant.block.CryogenicTankBlock;
-import net.createplant.item.CryogenicTankItem;
+import net.createplant.block.CryogenicTankShellBlock;
 import net.createplant.registry.CEFluids;
 import net.createplant.registry.CETransport;
 import net.createplant.thermal.FluidThermal;
@@ -22,90 +22,13 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 public class CryogenicTankGameTests {
     /** Lays a run of containers east from {@code first}, {@code width} across and {@code length} long. */
     private static void run(GameTestHelper h, BlockPos first, int width, int length) {
-        var state = CETransport.CRYOGENIC_TANK.get().defaultBlockState().setValue(CryogenicTankBlock.RUN_AXIS, Direction.Axis.X);
-        for (int x = 0; x < length; x++) for (int y = 0; y < width; y++) for (int z = 0; z < width; z++) h.setBlock(first.offset(x, y, z), state);
+        var block = width == 3 ? CETransport.CRYOGENIC_TANK_3X3 : width == 2 ? CETransport.CRYOGENIC_TANK_2X2 : CETransport.CRYOGENIC_TANK;
+        var state = block.get().defaultBlockState().setValue(CryogenicTankBlock.RUN_AXIS, Direction.Axis.X);
+        for (int x = 0; x < length; x++) h.setBlock(first.offset(x, 0, 0), state);
     }
 
-    private static int size(GameTestHelper h, BlockPos pos) { return h.getBlockState(pos).getValue(CryogenicTankBlock.SIZE); }
-
-    private static boolean open(GameTestHelper h, BlockPos pos) { return h.getLevel().getCapability(Capabilities.FluidHandler.BLOCK, h.absolutePos(pos), Direction.UP) != null; }
-
-    private static int cell(GameTestHelper h, BlockPos pos) { return h.getBlockState(pos).getValue(CryogenicTankBlock.CELL); }
-
-    private static void stand(GameTestHelper h, BlockPos first, int width, int height) {
-        var state = CETransport.CRYOGENIC_TANK.get().defaultBlockState().setValue(CryogenicTankBlock.RUN_AXIS, Direction.Axis.Y);
-        for (int x = 0; x < width; x++) for (int y = 0; y < height; y++) for (int z = 0; z < width; z++) h.setBlock(first.offset(x, y, z), state);
-    }
-
-    @GameTest(template = "test_fractionation")
-    public static void anySquareRunFormsAGasTank(GameTestHelper h) {
-        var one = new BlockPos(1, 2, 1);
-        run(h, one, 1, 1);
-        var wide = new BlockPos(1, 2, 4);
-        run(h, wide, 2, 6);
-        var far = wide.offset(5, 1, 1);
-        var root = ((FluidTankBlockEntity) h.getLevel().getBlockEntity(h.absolutePos(wide))).getControllerBE();
-        h.assertTrue(size(h, wide) == 2 && size(h, far) == 2 && open(h, far) && root.getWidth() == 2 && root.getHeight() == 6, "A 2 x 2 x 6 run along X is one tank of size 2");
-        var cells = new java.util.HashSet<Integer>();
-        for (int y = 0; y < 2; y++) for (int z = 0; z < 2; z++) cells.add(cell(h, wide.offset(0, y, z)));
-        h.assertTrue(cells.equals(java.util.Set.of(0, 1, 2, 3)) && cell(h, wide.offset(0, 0, 1)) == 0 && cell(h, wide.offset(0, 1, 0)) == 3, "Cells follow a + size * b in model coordinates: " + cells);
-        h.runAfterDelay(3, () -> {
-            h.assertTrue(size(h, one) == 1 && open(h, one), "A single block is a 1 wide tank");
-            h.succeed();
-        });
-    }
-
-    @GameTest(template = "test_fractionation")
-    public static void anUprightFiveByFiveTankHasDistinctCells(GameTestHelper h) {
-        var first = new BlockPos(0, 1, 0);
-        stand(h, first, 5, 2);
-        var cells = new java.util.HashSet<Integer>();
-        for (int x = 0; x < 5; x++) for (int z = 0; z < 5; z++) {
-            var pos = first.offset(x, 1, z);
-            h.assertTrue(size(h, pos) == 5, "Every block of the tank has size 5");
-            cells.add(cell(h, pos));
-        }
-        h.assertTrue(cells.size() == 25 && cells.stream().allMatch(c -> c >= 0 && c < 25), "A 5 x 5 layer has 25 distinct cells: " + cells);
-        h.succeed();
-    }
-
-    @GameTest(template = "test_fractionation")
-    public static void aLayerFillsInOneGoOnTopOfAWideUprightTank(GameTestHelper h) {
-        var first = new BlockPos(1, 1, 1);
-        stand(h, first, 3, 2);
-        var top = first.offset(1, 2, 1);
-        var state = CETransport.CRYOGENIC_TANK.get().defaultBlockState().setValue(CryogenicTankBlock.RUN_AXIS, Direction.Axis.Y);
-        h.setBlock(top, state);
-        int placed = CryogenicTankItem.fillLayer(h.getLevel(), h.absolutePos(top), state, 64);
-        h.assertTrue(placed == 8, "The rest of the layer is filled: " + placed);
-        h.runAfterDelay(3, () -> {
-            var root = ((FluidTankBlockEntity) h.getLevel().getBlockEntity(h.absolutePos(first))).getControllerBE();
-            h.assertTrue(root.getWidth() == 3 && root.getHeight() == 3 && size(h, top) == 3, "The tank is 3 x 3 and one higher: " + root.getWidth() + "x" + root.getHeight());
-            h.succeed();
-        });
-    }
-
-    @GameTest(template = "test_fractionation")
-    public static void aFinishedTankHoldsAnyFluidAndFormsAgainWhenRepaired(GameTestHelper h) {
-        var first = new BlockPos(2, 2, 2);
-        run(h, first, 2, 5);
-        var handler = h.getLevel().getCapability(Capabilities.FluidHandler.BLOCK, h.absolutePos(first.east(2)), Direction.NORTH);
-        h.assertTrue(handler != null && handler.fill(new FluidStack(net.createplant.registry.CEPetroFluids.DIESEL.get(), 1000), FluidAction.SIMULATE) == 1000, "A liquid goes in too");
-        var gas = FluidThermal.at(new FluidStack(CEFluids.NITROGEN_GAS.get(), 4000), 293.15);
-        h.assertTrue(handler.fill(gas, FluidAction.EXECUTE) == 4000, "Nitrogen goes in");
-        var last = first.offset(4, 1, 1);
-        var removed = h.getBlockState(last);
-        h.setBlock(last, net.minecraft.world.level.block.Blocks.AIR);
-        h.runAfterDelay(3, () -> {
-            h.assertTrue(((FluidTankBlockEntity) h.getLevel().getBlockEntity(h.absolutePos(first))).getControllerBE().getHeight() == 4, "Without one block the run is a shorter tank");
-            h.setBlock(last, removed.setValue(CryogenicTankBlock.SIZE, 0));
-            h.runAfterDelay(3, () -> {
-                var root = ((FluidTankBlockEntity) h.getLevel().getBlockEntity(h.absolutePos(first))).getControllerBE();
-                h.assertTrue(size(h, first) == 2 && open(h, first) && root.getTankInventory().getFluidAmount() == 4000 - 4000 / 20,
-                    "Putting the block back finishes the tank again, keeping all the gas but the removed block's share, as Create's tanks do: " + root.getTankInventory().getFluidAmount());
-                h.succeed();
-            });
-        });
+    private static FluidTankBlockEntity root(GameTestHelper h, BlockPos pos) {
+        return ((FluidTankBlockEntity) h.getLevel().getBlockEntity(h.absolutePos(pos))).getControllerBE();
     }
 
     @GameTest(template = "test_fractionation")
@@ -134,8 +57,7 @@ public class CryogenicTankGameTests {
         var first = new BlockPos(1, 2, 1);
         run(h, first, 1, 4);
         var level = h.getLevel();
-        var root = ((FluidTankBlockEntity) level.getBlockEntity(h.absolutePos(first))).getControllerBE();
-        h.assertTrue(root.getHeight() == 3, "A 1 x 1 tank is at most 3 long: " + root.getHeight());
+        h.assertTrue(root(h, first).getHeight() == 3, "A 1 x 1 tank is at most 3 long: " + root(h, first).getHeight());
         h.assertTrue(level.getCapability(Capabilities.FluidHandler.BLOCK, h.absolutePos(first), Direction.WEST) == null
             && level.getCapability(Capabilities.FluidHandler.BLOCK, h.absolutePos(first.east(2)), Direction.EAST) == null, "No pipe connects to a dished head");
         h.assertTrue(level.getCapability(Capabilities.FluidHandler.BLOCK, h.absolutePos(first), Direction.NORTH) != null
@@ -144,18 +66,48 @@ public class CryogenicTankGameTests {
     }
 
     @GameTest(template = "test_fractionation")
-    public static void aSliceFillsInOneGoAtTheEndOfAWideLyingTank(GameTestHelper h) {
-        var first = new BlockPos(1, 2, 1);
-        run(h, first, 2, 2);
-        var end = first.offset(2, 1, 0);
-        var state = CETransport.CRYOGENIC_TANK.get().defaultBlockState().setValue(CryogenicTankBlock.RUN_AXIS, Direction.Axis.X);
+    public static void aWideTankStandsOnOneCentreBlockAndHoldsSpanSquaredPerBlock(GameTestHelper h) {
+        var core = new BlockPos(2, 3, 3);
+        run(h, core, 2, 4);
+        var small = new BlockPos(2, 1, 6);
+        run(h, small, 1, 3);
         h.runAfterDelay(3, () -> {
-            h.setBlock(end, state);
-            int placed = CryogenicTankItem.fillLayer(h.getLevel(), h.absolutePos(end), state, 64);
-            h.assertTrue(placed == 3, "The rest of the end slice is filled: " + placed);
+            for (int x = 0; x < 4; x++) for (int dy = -1; dy <= 1; dy++) for (int dz = -1; dz <= 1; dz++) if (dy != 0 || dz != 0)
+                h.assertBlockPresent(CETransport.CRYOGENIC_TANK_SHELL.get(), core.offset(x, dy, dz));
+            var wide = root(h, core);
+            h.assertTrue(wide.getHeight() == 4, "A 2 x 2 run of four centre blocks is one tank: " + wide.getHeight());
+            int one = root(h, small).getTankInventory().getCapacity() / 3;
+            h.assertTrue(wide.getTankInventory().getCapacity() == one * 4 * 4, "Each 2 x 2 block holds four times a 1 x 1 block: " + wide.getTankInventory().getCapacity());
+            h.setBlock(core, net.minecraft.world.level.block.Blocks.AIR);
             h.runAfterDelay(3, () -> {
-                var root = ((FluidTankBlockEntity) h.getLevel().getBlockEntity(h.absolutePos(first))).getControllerBE();
-                h.assertTrue(root.getWidth() == 2 && root.getHeight() == 3, "The tank is 2 x 2 and one longer: " + root.getWidth() + "x" + root.getHeight());
+                for (int dy = -1; dy <= 1; dy++) for (int dz = -1; dz <= 1; dz++)
+                    h.assertBlockNotPresent(CETransport.CRYOGENIC_TANK_SHELL.get(), core.offset(0, dy, dz));
+                h.assertBlockPresent(CETransport.CRYOGENIC_TANK_SHELL.get(), core.offset(1, 1, 0));
+                h.succeed();
+            });
+        });
+    }
+
+    @GameTest(template = "test_fractionation")
+    public static void aWideTankTakesPipesOnItsSideShellsAndGrowsAStubToThem(GameTestHelper h) {
+        var core = new BlockPos(2, 3, 3);
+        run(h, core, 2, 2);
+        var level = h.getLevel();
+        var side = core.north();
+        h.assertTrue(CryogenicTankShellBlock.outward(h.getBlockState(side)) == Direction.NORTH, "The north edge faces north");
+        h.assertTrue(level.getCapability(Capabilities.FluidHandler.BLOCK, h.absolutePos(side), Direction.NORTH) != null, "A pipe can fill the tank through its side shell");
+        h.assertTrue(level.getCapability(Capabilities.FluidHandler.BLOCK, h.absolutePos(side), Direction.WEST) == null
+            && level.getCapability(Capabilities.FluidHandler.BLOCK, h.absolutePos(core.north().above()), Direction.NORTH) == null, "Heads and corners take no pipe");
+        var pipe = com.simibubi.create.AllBlocks.FLUID_PIPE.get().defaultBlockState()
+            .setValue(net.minecraft.world.level.block.PipeBlock.NORTH, true).setValue(net.minecraft.world.level.block.PipeBlock.SOUTH, true)
+            .setValue(net.minecraft.world.level.block.PipeBlock.EAST, false).setValue(net.minecraft.world.level.block.PipeBlock.WEST, false)
+            .setValue(net.minecraft.world.level.block.PipeBlock.UP, false).setValue(net.minecraft.world.level.block.PipeBlock.DOWN, false);
+        h.setBlock(side.north(), pipe);
+        h.runAfterDelay(3, () -> {
+            h.assertTrue(h.getBlockState(side).getValue(CryogenicTankShellBlock.PIPE), "The tank reaches out to the pipe");
+            h.setBlock(side.north(), net.minecraft.world.level.block.Blocks.AIR);
+            h.runAfterDelay(3, () -> {
+                h.assertTrue(!h.getBlockState(side).getValue(CryogenicTankShellBlock.PIPE), "The stub goes when the pipe goes");
                 h.succeed();
             });
         });

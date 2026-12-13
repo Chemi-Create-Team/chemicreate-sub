@@ -27,7 +27,8 @@ public final class WaterResistanceGameTests {
         List<Block> candidates=BuiltInRegistries.BLOCK.stream()
             .filter(block->CreatePlant.MOD_ID.equals(BuiltInRegistries.BLOCK.getKey(block).getNamespace()))
             .filter(block->!(block instanceof LiquidBlock) && !block.defaultBlockState().canOcclude()
-                && !BuiltInRegistries.BLOCK.getKey(block).getPath().endsWith("_turbine_end"))
+                && !BuiltInRegistries.BLOCK.getKey(block).getPath().endsWith("_turbine_end")
+                && !(block instanceof net.createplant.block.CryogenicTankShellBlock))  // a lone shell removes itself: it only lives around a tank core
             .sorted(Comparator.comparing(block->BuiltInRegistries.BLOCK.getKey(block).toString())).toList();
         h.assertTrue(candidates.size()>=50,"The audit covers every non-occluding Create-Plant block: "+candidates.size());
         h.assertTrue(candidates.size()<=162,"The two-layer audit must fit inside the 32x8x32 structure: "+candidates.size());

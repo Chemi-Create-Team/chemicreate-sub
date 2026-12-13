@@ -322,6 +322,162 @@ def assets():
     write(A / f'models/item/{BLOCK}.json', {'parent': loose})
 
 
+SIZED = {1: 'cryogenic_tank', 2: 'cryogenic_tank_2x2', 3: 'cryogenic_tank_3x3'}  # the cryogenic tanks' fixed sections and their blocks
+
+
+def section_heads(span, first, last):
+    """A whole span x span section's dished heads as one OBJ centred on the middle block: each cell's share keeps its own 0..1 texture
+    coordinates (beyond them the atlas would show other sprites) and is moved to its place around the block."""
+    depth = depth_of(span, first, last)
+    faces = []
+    if first: faces += head_faces(span, depth, depth, -1)
+    if last: faces += head_faces(span, 16 - depth, depth, 1)
+    off = 8 * (span - 1)
+    lines = ['mtllib head.mtl']
+    count = normals = 0
+    material = None
+    for a in range(span):
+        for b in range(span):
+            ox, oy = 16 * a, 16 * b
+            for points, facing, mat in faces:
+                for axis, bound, above in ((0, ox, True), (0, ox + 16, False), (1, oy, True), (1, oy + 16, False)):
+                    points = clip(points, axis, bound, above)
+                    if len(points) < 3: break
+                if len(points) < 3: continue
+                local = [((x - ox) / 16, (y - oy) / 16, z / 16) for x, y, z in points]
+                if sum(c * f for c, f in zip(normal(local), facing)) < 0: local.reverse()
+                if abs(sum(c * f for c, f in zip(normal(local), facing))) < .5: continue
+                if mat != material:
+                    lines.append(f'usemtl {mat}')
+                    material = mat
+                lines.append('vn %.5f %.5f %.5f' % facing)
+                normals += 1
+                base = count
+                for x, y, z in local:
+                    lines.append('v %.5f %.5f %.5f' % (x + (ox - off) / 16, y + (oy - off) / 16, z))
+                    lines.append('vt %.5f %.5f' % (x, y))
+                count += len(local)
+                for i in range(1, len(local) - 1):
+                    lines.append('f ' + ' '.join(f'{base + j + 1}/{base + j + 1}/{normals}' for j in (0, i, i + 1)))
+    return '\n'.join(lines) + '\n'
+
+
+def section_elements(span, first, last, upright):
+    """Every cell's share of the shell, moved so the section is centred on the middle block (models reach at most one block out)."""
+    off = 8 * (span - 1)
+    out = []
+    for a in range(span):
+        for b in range(span):
+            dx, dy = 16 * a - off, 16 * b - off
+            for e in cell_model(span, a, b, first, last, upright):
+                e = json.loads(json.dumps(e))
+                for key in ('from', 'to'):
+                    e[key] = [round(e[key][0] + dx, 3), round(e[key][1] + dy, 3), e[key][2]]
+                if 'rotation' in e:
+                    o = e['rotation']['origin']
+                    e['rotation']['origin'] = [round(o[0] + dx, 3), round(o[1] + dy, 3), o[2]]
+                assert all(-16 <= c <= 32 for c in e['from'] + e['to']), e
+                out.append(e)
+    if span == 2 and not upright:
+        # A 2 x 2 section ends halfway down the block below, so its saddles carry on down to the ground under the cells round it.
+        for e in list(out):
+            if e['from'][1] == -8 and all(f['texture'] == '#casing' for f in e['faces'].values()):
+                size = [e['to'][k] - e['from'][k] for k in range(3)]
+                out.append({'from': [e['from'][0], -16, e['from'][2]], 'to': [e['to'][0], -8, e['to'][2]], 'faces': {f: {'texture': '#casing',
+                    'uv': [0, 0, round(min(16, size[0 if f in ('north', 'south', 'up', 'down') else 2]), 3),
+                           round(min(16, 8 if f not in ('up', 'down') else size[2]), 3)]} for f in SIX}})
+    return out
+
+
+PIPE_SIDES = {'east': {'rotation': 90}, 'west': {'rotation': 90, 'flip': True}, 'up': {'rotation': 180, 'flip': True}, 'down': {'rotation': 180}}
+
+
+def pipe_stub():
+    """The short pipe a 2 x 2 tank's shell cell shows when a pipe meets its outer face: from that face (north) in to the shell, 10 px."""
+    shapes = []
+    for z0, z1 in ((0, 4), (4, 8), (8, 10)):
+        faces = {}
+        for f, how in PIPE_SIDES.items():
+            v = (z1 - z0) / 2
+            faces[f] = {'texture': '#pipe', 'uv': [0, v, 4, 0] if how.get('flip') else [0, 0, 4, v], 'rotation': how['rotation']}
+        shapes.append({'from': [4, 4, z0], 'to': [12, 12, z1], 'faces': faces})
+    shapes.append({'from': [3, 3, 8.5], 'to': [13, 13, 10], 'faces': {f: {'texture': '#brass'} for f in SIX if f != 'south'}})
+    return shapes
+
+
+def sized_assets():
+    """Models and block states of the three fixed-section cryogenic tanks and of the shell cells round the wider two."""
+    texture = NS + f'block/{TEXTURES}/'
+    textures_of = {'shell': texture + 'tank_shell', 'head': texture + 'tank_head', 'rim': texture + 'tank_head_rim',
+                   'crown': texture + 'tank_head_crown', 'band': texture + 'tank_band', 'brass': texture + 'tank_flange',
+                   'casing': texture + 'tank_saddle', 'particle': texture + 'tank_shell'}
+    folder = A / 'models/block/cryogenic_tank'
+    heads = folder / 'heads'
+    for old in list(folder.glob('*.json')) + list(heads.glob('*.obj')): old.unlink()
+    heads.mkdir(parents=True, exist_ok=True)
+    (heads / 'head.mtl').write_text(''.join(f'newmtl {m}\nmap_Kd #{m}\n' for m in ('head', 'rim', 'crown')))
+    def model(name, shapes, head):
+        shell = {'parent': 'minecraft:block/block', 'ambientocclusion': False, 'textures': textures_of, 'elements': shapes}
+        if head is None: write(folder / f'{name}.json', shell)
+        else:
+            (heads / f'{name}.obj').write_text(head)
+            write(folder / f'{name}.json', {'parent': 'minecraft:block/block', 'ambientocclusion': False, 'loader': 'neoforge:composite',
+                'textures': textures_of, 'children': {'shell': shell, 'head': {'parent': 'minecraft:block/block', 'ambientocclusion': False,
+                'loader': 'neoforge:obj', 'model': NS + f'models/block/cryogenic_tank/heads/{name}.obj', 'flip_v': True,
+                'automatic_culling': False, 'textures': textures_of}}})
+        return NS + f'block/cryogenic_tank/{name}'
+    for span, block in SIZED.items():
+        models = {}
+        for ends, (first, last) in ENDS.items():
+            head = section_heads(span, first, last) if first or last else None
+            for upright in (False, True):
+                models[ends, upright] = model(f'{span}x{span}_{ends}' + ('_upright' if upright else ''), section_elements(span, first, last, upright), head)
+        variants = {}
+        for axis, turn in (('z', {}), ('x', {'y': 270}), ('y', {'x': 90})):
+            for bottom in (False, True):
+                for top in (False, True):
+                    ends = 'single' if bottom and top else 'first' if bottom else 'last' if top else 'middle'
+                    variants[f'axis={axis},bottom={str(bottom).lower()},top={str(top).lower()}'] = {'model': models[ends, axis == 'y'], **turn}
+        write(A / f'blockstates/{block}.json', {'variants': variants})
+        scale = round(.625 / span, 4)
+        write(A / f'models/item/{block}.json', {'parent': models['single', False], 'display': {
+            'gui': {'rotation': [30, 225, 0], 'scale': [scale] * 3},
+            'ground': {'translation': [0, 3, 0], 'scale': [round(.25 / span, 4)] * 3},
+            'fixed': {'scale': [round(.5 / span, 4)] * 3},
+            'thirdperson_righthand': {'rotation': [75, 45, 0], 'translation': [0, 2.5, 0], 'scale': [round(.375 / span, 4)] * 3},
+            'firstperson_righthand': {'rotation': [0, 45, 0], 'scale': [round(.4 / span, 4)] * 3},
+            'firstperson_lefthand': {'rotation': [0, 225, 0], 'scale': [round(.4 / span, 4)] * 3}}})
+    write(folder / 'shell_cell.json', {'textures': {'particle': textures_of['shell']}, 'elements': []})
+    write(folder / 'pipe_stub.json', {'textures': {'pipe': 'create:block/pipes', 'brass': textures_of['brass'], 'particle': textures_of['shell']},
+                                      'elements': pipe_stub()})
+    across = {'x': ('up', 'south'), 'y': ('east', 'south'), 'z': ('east', 'up')}
+    opposite = {'up': 'down', 'south': 'north', 'east': 'west'}
+    turn = {'north': {}, 'south': {'y': 180}, 'east': {'y': 90}, 'west': {'y': 270}, 'up': {'x': 270}, 'down': {'x': 90}}
+    variants = {}
+    for axis in 'xyz':
+        for u in range(3):
+            for v in range(3):
+                du, dv = u - 1, v - 1
+                out = None if (du == 0) == (dv == 0) else (across[axis][0] if du > 0 else opposite[across[axis][0]]) if du else \
+                    (across[axis][1] if dv > 0 else opposite[across[axis][1]])
+                for size in (2, 3):
+                    for pipe in (False, True):
+                        key = f'axis={axis},pipe={str(pipe).lower()},size={size},u={u},v={v}'
+                        variants[key] = {'model': NS + 'block/cryogenic_tank/pipe_stub', **turn[out]} if pipe and out and size == 2 else \
+                            {'model': NS + 'block/cryogenic_tank/shell_cell'}
+    write(A / 'blockstates/cryogenic_tank_shell.json', {'variants': variants})
+
+
+def sized_data():
+    for block in SIZED.values():
+        write(D / f'create_refinery_n_reactors/loot_table/blocks/{block}.json', {'type': 'minecraft:block', 'pools': [{'rolls': 1,
+            'entries': [{'type': 'minecraft:item', 'name': NS + block}], 'conditions': [{'condition': 'minecraft:survives_explosion'}]}]})
+    tag = D / 'minecraft/tags/block/mineable/pickaxe.json'
+    current = json.loads(tag.read_text())
+    current['values'] = list(dict.fromkeys(current['values'] + [NS + b for b in SIZED.values()] + [NS + 'cryogenic_tank_shell']))
+    write(tag, current)
+
+
 def data():
     write(D / f'create_refinery_n_reactors/loot_table/blocks/{BLOCK}.json', {'type': 'minecraft:block', 'pools': [{'rolls': 1,
         'entries': [{'type': 'minecraft:item', 'name': NS + BLOCK}], 'conditions': [{'condition': 'minecraft:survives_explosion'}]}]})
@@ -364,14 +520,56 @@ def lesson():
             'steps': [{'key': f'step_{i}', **step} for i, step in enumerate(steps)]}
 
 
+def sized_tank(scene, span, core, length, axis, piped=()):
+    """A fixed-section cryogenic tank running length blocks along +axis from core, with its shell cells; piped lists the shell cells
+    (as u, v) whose outer face meets a pipe."""
+    run = 'xyz'.index(axis)
+    across = {'x': (1, 2), 'y': (0, 2), 'z': (0, 1)}[axis]
+    block = SIZED[span]
+    for i in range(length):
+        at = list(core)
+        at[run] += i
+        nbt = [string('id', NS + block), named(11, 'LastKnownPos', b''.join(integer(c) for c in (3, *at)))]
+        nbt += [named(3, 'Size', integer(1)), named(3, 'Height', integer(length))] if i == 0 else \
+            [named(11, 'Controller', b''.join(integer(c) for c in (3, *core)))]
+        scene.block(*at, NS + block, nbt=nbt, axis=axis, size='1', cell='0', bottom=str(i == 0).lower(), top=str(i == length - 1).lower(), shape='plain')
+        if span < 2: continue
+        for u in range(3):
+            for v in range(3):
+                if u == 1 and v == 1: continue
+                cell = list(at)
+                cell[across[0]] += u - 1
+                cell[across[1]] += v - 1
+                scene.block(*cell, NS + 'cryogenic_tank_shell', nbt=[string('id', NS + 'cryogenic_tank_shell')], axis=axis, u=str(u), v=str(v),
+                            size=str(span), pipe=str((i, u, v) in piped).lower())
+
+
+def sized_lesson():
+    scene = Structure(11, 5)
+    sized_tank(scene, 1, (1, 1, 1), 3, 'x')
+    sized_tank(scene, 2, (1, 2, 4), 4, 'x', piped={(1, 1, 2)})
+    sized_tank(scene, 3, (8, 1, 8), 3, 'y')
+    for z in (6, 7):  # a pipe meeting the 2 x 2 tank's side, where the tank runs a short pipe out to it
+        scene.block(2, 2, z, 'create:fluid_pipe', north='true', south='true', east='false', west='false', up='false', down='false', waterlogged='false')
+    scene.save(BLOCK)
+    (A / f'ponder/plant/{BLOCK}.nbt').write_bytes((OUT / f'{BLOCK}.nbt').read_bytes())
+    (OUT / f'{BLOCK}.nbt').unlink()
+    steps = [{'target': [2, 1, 1], 'reveal': [1, 1, 1, 3, 1, 1], 'item': NS + 'cryogenic_tank'},
+             {'target': [2, 3, 4], 'reveal': [1, 1, 3, 4, 3, 5], 'item': NS + 'cryogenic_tank_2x2'},
+             {'target': [8, 4, 8], 'reveal': [7, 1, 7, 9, 3, 9], 'item': NS + 'cryogenic_tank_3x3'},
+             {'target': [2, 2, 6], 'reveal': [2, 2, 6, 2, 2, 7]}]
+    return {'id': BLOCK, 'size': 11, 'height': 5, 'scale': .55, 'components': list(SIZED.values()),
+            'steps': [{'key': f'step_{i}', **step} for i, step in enumerate(steps)]}
+
+
 def tutorials():
     path = A / 'ponder/tutorials.json'
     catalog = json.loads(path.read_text())
-    write(path, [lesson() if e['id'] == BLOCK else e for e in catalog])
+    write(path, [(sized_lesson() if BLOCK == 'cryogenic_tank' else lesson()) if e['id'] == BLOCK else e for e in catalog])
 
 
 if __name__ == '__main__':
-    assets()
-    data()
+    sized_assets()
+    sized_data()
     tutorials()
-    print('Generated the cryogenic tank: models for each width, place and end, block state, loot and its lesson')
+    print('Generated the cryogenic tanks (1 x 1, 2 x 2, 3 x 3) and their shell cells: models, block states, loot and their lesson')

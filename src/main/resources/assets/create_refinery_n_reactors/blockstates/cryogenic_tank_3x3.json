@@ -1,0 +1,48 @@
+{
+  "variants": {
+    "axis=z,bottom=false,top=false": {
+      "model": "create_refinery_n_reactors:block/cryogenic_tank/3x3_middle"
+    },
+    "axis=z,bottom=false,top=true": {
+      "model": "create_refinery_n_reactors:block/cryogenic_tank/3x3_last"
+    },
+    "axis=z,bottom=true,top=false": {
+      "model": "create_refinery_n_reactors:block/cryogenic_tank/3x3_first"
+    },
+    "axis=z,bottom=true,top=true": {
+      "model": "create_refinery_n_reactors:block/cryogenic_tank/3x3_single"
+    },
+    "axis=x,bottom=false,top=false": {
+      "model": "create_refinery_n_reactors:block/cryogenic_tank/3x3_middle",
+      "y": 270
+    },
+    "axis=x,bottom=false,top=true": {
+      "model": "create_refinery_n_reactors:block/cryogenic_tank/3x3_last",
+      "y": 270
+    },
+    "axis=x,bottom=true,top=false": {
+      "model": "create_refinery_n_reactors:block/cryogenic_tank/3x3_first",
+      "y": 270
+    },
+    "axis=x,bottom=true,top=true": {
+      "model": "create_refinery_n_reactors:block/cryogenic_tank/3x3_single",
+      "y": 270
+    },
+    "axis=y,bottom=false,top=false": {
+      "model": "create_refinery_n_reactors:block/cryogenic_tank/3x3_middle_upright",
+      "x": 90
+    },
+    "axis=y,bottom=false,top=true": {
+      "model": "create_refinery_n_reactors:block/cryogenic_tank/3x3_last_upright",
+      "x": 90
+    },
+    "axis=y,bottom=true,top=false": {
+      "model": "create_refinery_n_reactors:block/cryogenic_tank/3x3_first_upright",
+      "x": 90
+    },
+    "axis=y,bottom=true,top=true": {
+      "model": "create_refinery_n_reactors:block/cryogenic_tank/3x3_single_upright",
+      "x": 90
+    }
+  }
+}
