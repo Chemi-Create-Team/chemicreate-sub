@@ -6,6 +6,8 @@
     "shell": "create_refinery_n_reactors:block/gas_tank_container/tank_shell",
     "head": "create_refinery_n_reactors:block/gas_tank_container/tank_head",
     "band": "create_refinery_n_reactors:block/gas_tank_container/tank_band",
+    "frame": "create_refinery_n_reactors:block/gas_tank_container/tank_frame",
+    "gauge": "create_refinery_n_reactors:block/gas_tank_container/tank_gauge",
     "particle": "create_refinery_n_reactors:block/gas_tank_container/tank_shell"
   },
   "children": {
@@ -16,19 +18,21 @@
         "shell": "create_refinery_n_reactors:block/gas_tank_container/tank_shell",
         "head": "create_refinery_n_reactors:block/gas_tank_container/tank_head",
         "band": "create_refinery_n_reactors:block/gas_tank_container/tank_band",
+        "frame": "create_refinery_n_reactors:block/gas_tank_container/tank_frame",
+        "gauge": "create_refinery_n_reactors:block/gas_tank_container/tank_gauge",
         "particle": "create_refinery_n_reactors:block/gas_tank_container/tank_shell"
       },
       "elements": [
         {
           "from": [
             0,
-            2.745,
+            3.159,
             8
           ],
           "to": [
             16,
             16,
-            11
+            9.5
           ],
           "faces": {
             "north": {
@@ -37,7 +41,7 @@
                 0,
                 0,
                 16,
-                13.255
+                12.841
               ]
             },
             "south": {
@@ -46,7 +50,7 @@
                 0,
                 0,
                 16,
-                13.255
+                12.841
               ]
             }
           }
@@ -58,9 +62,9 @@
             8
           ],
           "to": [
-            13.255,
+            12.841,
             16,
-            11
+            9.5
           ],
           "faces": {
             "north": {
@@ -68,7 +72,7 @@
               "uv": [
                 0,
                 0,
-                13.255,
+                12.841,
                 16
               ]
             },
@@ -77,7 +81,7 @@
               "uv": [
                 0,
                 0,
-                13.255,
+                12.841,
                 16
               ]
             }
@@ -96,6 +100,8 @@
         "shell": "create_refinery_n_reactors:block/gas_tank_container/tank_shell",
         "head": "create_refinery_n_reactors:block/gas_tank_container/tank_head",
         "band": "create_refinery_n_reactors:block/gas_tank_container/tank_band",
+        "frame": "create_refinery_n_reactors:block/gas_tank_container/tank_frame",
+        "gauge": "create_refinery_n_reactors:block/gas_tank_container/tank_gauge",
         "particle": "create_refinery_n_reactors:block/gas_tank_container/tank_shell"
       }
     }

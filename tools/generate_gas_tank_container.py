@@ -94,6 +94,7 @@ def octagon(width, a, b, apothem, z0, z1, side, end):
 
 # The head's profile: fractions of its depth and the octagon's scale there. One straight slant from the shell to the flat crown.
 HEAD_PROFILE = [(0, 1), (.5, .93), (1, .8)]
+GAS_HEAD = [(0, 1), (.3, .97), (.6, .9), (.85, .8), (1, .68)]  # the gas tank's deeper, rounder head
 FLAT = False  # True: no dished heads, the shell ends in flat octagonal faces
 
 
@@ -104,9 +105,9 @@ def depth_of(width, first, last):
 def head_faces(width, base, depth, outward):
     """The dished head as flat faces, in section pixels: rings of octagon on the profile joined by slanted quads, closed by the crown.
     Each face is (points, outward normal)."""
-    centre, radius = 8 * width, 8 * width / math.cos(math.pi / 8)
+    centre, radius = 8 * width, (8 * width - (INSET if gas() else 0)) / math.cos(math.pi / 8)
     rings = []
-    for t, scale in HEAD_PROFILE:
+    for t, scale in (GAS_HEAD if gas() else HEAD_PROFILE):
         z = base + outward * depth * t
         rings.append([(centre + radius * scale * math.cos(math.pi / 8 + k * math.pi / 4),
                        centre + radius * scale * math.sin(math.pi / 8 + k * math.pi / 4), z) for k in range(8)])
@@ -180,51 +181,116 @@ def head_obj(width, a, b, first, last):
     return '\n'.join(lines) + '\n'
 
 
-def cell_model(width, a, b, first, last):
+def gas():
+    return BLOCK == 'gas_tank_container' and not FLAT
+
+
+INSET = 2  # the gas tank's shell sits this far inside its blocks, which leaves room for flanges, seams and the saddles' base plates
+SIX = ('north', 'south', 'east', 'west', 'up', 'down')
+
+
+def cell_model(width, a, b, first, last, upright=False):
     """The block's share of the shell as model elements; the heads are an OBJ beside it."""
     depth = depth_of(width, first, last)
     z0, z1 = (depth if first else 0), (16 - depth if last else 16)
     ends = (('north',) if first else ()) + (('south',) if last else ()) if FLAT else ()
-    if BLOCK != 'gas_tank_container' or FLAT: return octagon(width, a, b, 8 * width, z0, z1, 'shell', ends)
-    # The gas tank's shell sits two pixels in; forged collars where it meets the heads and a strap a little further stand out to full size.
-    raised = []
-    strap = z1 - z0 >= 10 and not (first and last)
-    if first: raised += [(z0, z0 + 3)] + ([(z0 + 5, z0 + 7)] if strap else [])
-    if last: raised += [(z1 - 3, z1)] + ([(z1 - 7, z1 - 5)] if strap else [])
-    raised.sort()
-    shapes, at = [], z0
-    for lo, hi in raised:
-        if lo > at: shapes += octagon(width, a, b, 8 * width - 2, at, lo, 'shell', ())
-        shapes += octagon(width, a, b, 8 * width, lo, hi, 'band', ('north', 'south'))
-        if lo - at >= 6: shapes += panels(width, a, b, at + 1.5, lo - 1.5)
-        at = hi
-    if at < z1: shapes += octagon(width, a, b, 8 * width - 2, at, z1, 'shell', ())
-    if z1 - at >= 6: shapes += panels(width, a, b, at + 1.5, z1 - 1.5)
-    return shapes
+    if not gas(): return octagon(width, a, b, 8 * width, z0, z1, 'shell', ends)
+    return vessel(width, a, b, z0, z1, first, last, upright)
 
 
-def panels(width, a, b, z0, z1):
-    """A plate standing a pixel proud of each of the four flat sides of the inset shell, from z0 to z1, the part in block (a, b).
-    Its edges show the darker band steel; edges cut by the block's own sides are left open, the neighbour draws on."""
-    centre, inner = 8 * width, 8 * width - 2
-    half = inner * TAN - 1
+def piece(width, a, b, lo, hi, texture, faces=SIX, uvs=None):
+    """A box given in section pixels, cut to block (a, b); a block on the outside of the section may reach one block beyond it.
+    Faces on a cut side are dropped, the neighbour draws on. uvs maps a face to its patch of the texture."""
     ox, oy = 16 * a, 16 * b
-    out = []
-    for axis, sign in ((0, 1), (0, -1), (1, 1), (1, -1)):
-        across = 1 - axis
-        o_run, o_across = (ox, oy) if axis == 0 else (oy, ox)
-        n0, n1 = sorted((centre + sign * inner, centre + sign * (inner + 1)))
-        c0, c1 = max(centre - half, o_across), min(centre + half, o_across + 16)
-        if not (o_run <= n0 and n1 <= o_run + 16) or c0 >= c1: continue
-        lo, hi = [0, 0, z0], [0, 0, z1]
-        lo[axis], hi[axis] = n0 - o_run, n1 - o_run
-        lo[across], hi[across] = c0 - o_across, c1 - o_across
-        outer = ('east' if sign > 0 else 'west') if axis == 0 else ('up' if sign > 0 else 'down')
-        sides = ('up', 'down') if axis == 0 else ('east', 'west')
-        faces = {outer: 'shell', 'north': 'band', 'south': 'band'}
-        if c1 == centre + half: faces[sides[0]] = 'band'
-        if c0 == centre - half: faces[sides[1]] = 'band'
-        out.append(box(lo, hi, faces))
+    bx = (ox - (16 if a == 0 else 0), ox + 16 + (16 if a == width - 1 else 0))
+    by = (oy - (16 if b == 0 else 0), oy + 16 + (16 if b == width - 1 else 0))
+    l = [max(lo[0], bx[0]), max(lo[1], by[0]), lo[2]]
+    h = [min(hi[0], bx[1]), min(hi[1], by[1]), hi[2]]
+    if l[0] >= h[0] or l[1] >= h[1]: return []
+    keep = set(faces)
+    if l[0] > lo[0]: keep.discard('west')
+    if h[0] < hi[0]: keep.discard('east')
+    if l[1] > lo[1]: keep.discard('down')
+    if h[1] < hi[1]: keep.discard('up')
+    size = [h[k] - l[k] for k in range(3)]
+    out = {}
+    for f in SIX:
+        if f not in keep: continue
+        du, dv = {'north': (0, 1), 'south': (0, 1), 'east': (2, 1), 'west': (2, 1), 'up': (0, 2), 'down': (0, 2)}[f]
+        out[f] = {'texture': '#' + texture, 'uv': (uvs or {}).get(f, [0, 0, round(min(16, size[du]), 3), round(min(16, size[dv]), 3)])}
+    return [{'from': [round(l[0] - ox, 3), round(l[1] - oy, 3), round(l[2], 3)],
+             'to': [round(h[0] - ox, 3), round(h[1] - oy, 3), round(h[2], 3)], 'faces': out}]
+
+
+def vessel(width, a, b, z0, z1, first, last, upright):
+    """The gas tank: a regular octagonal shell of big plates, a bead along every edge where two plates meet with rivets beside it,
+    a bolted flange where each head joins and, lying down, two steel saddles, a gas nozzle, a safety valve, a gauge and a drain."""
+    c, A = 8 * width, 8 * width - INSET
+    h = A * TAN
+    P = lambda lo, hi, t, **k: piece(width, a, b, lo, hi, t, **k)
+    out = octagon(width, a, b, A, z0, z1, 'shell', ())
+    zs, ze = z0 + (1.5 if first else 0), z1 - (1.5 if last else 0)  # the shell between the flanges
+    for on, f0 in ((first, z0), (last, z1 - 1.5)):
+        if not on: continue
+        out += octagon(width, a, b, A + 1, f0, f0 + 1.5, 'band', ('north', 'south'))
+        for t in (-.6, 0, .6):  # bolts on the flange's four flat sides
+            m = c + t * h
+            for lo, hi in (((c + A + 1, m - .5), (c + A + 1.5, m + .5)), ((c - A - 1.5, m - .5), (c - A - 1, m + .5)),
+                           ((m - .5, c + A + 1), (m + .5, c + A + 1.5)), ((m - .5, c - A - 1.5), (m + .5, c - A - 1))):
+                out += P((lo[0], lo[1], f0 + .25), (hi[0], hi[1], f0 + 1.25), 'frame')
+    if ze > zs:
+        for vx, vy in ((A, h), (h, A)):
+            for sx in (1, -1):
+                for sy in (1, -1):  # the bead on the edge, then rivets on the flat plate beside it
+                    x, y = c + sx * vx, c + sy * vy
+                    out += P((x - .75, y - .75, zs), (x + .75, y + .75, ze), 'band', uvs={f: [0, 0, 1.5, 16] for f in SIX})
+                    for zr in (8,):
+                        if zs + .5 <= zr - .5 and zr + .5 <= ze - .5:
+                            if vx == A: out += P((x + sx * (0 if sx > 0 else .5) - (.5 if sx < 0 else 0), y - sy * 2.5 - .5, zr - .5),
+                                                (x + sx * (.5 if sx > 0 else 0) + (0 if sx < 0 else 0), y - sy * 2.5 + .5, zr + .5), 'frame')
+                            else: out += P((x - sx * 2.5 - .5, y + (0 if sy > 0 else -.5), zr - .5),
+                                           (x - sx * 2.5 + .5, y + (.5 if sy > 0 else 0), zr + .5), 'frame')
+    if upright: return out
+    # Saddles: one near each end, set back from the head towards the middle; a single block has one in its middle.
+    if first and last: saddles = [((zs + ze) / 2 - 2, (zs + ze) / 2 + 2)]
+    else: saddles = ([(max(zs + .5, ze - 5), ze - 1)] if first else []) + ([(zs + 1, min(ze - .5, zs + 5))] if last else [])
+    X1, X0 = c - h, c - A  # where the bottom plate ends and where the side plate begins, on the left
+    steps = max(2, round((A - h) / 2))
+    for s0, s1 in saddles:
+        if s1 - s0 < 2: continue
+        out += P((1, 0, s0 - 1), (16 * width - 1, 1, s1 + 1), 'frame')
+        out += P((X1 - 1, 1, s0 - .5), (2 * c - X1 + 1, INSET, s1 + .5), 'band')
+        for i in range(steps):  # the cradle steps up under each lower slanted plate
+            xa, xb = X1 - (i + 1) * (A - h) / steps, X1 - i * (A - h) / steps
+            top = INSET + (X1 - xb)
+            out += P((xa, 1, s0), (xb, top, s1), 'frame')
+            out += P((2 * c - xb, 1, s0), (2 * c - xa, top, s1), 'frame')
+        out += P((X0 - 1.5, 1, s0), (X0, c - h, s1), 'frame')  # the horns that hold the sides
+        out += P((2 * c - X0, 1, s0), (2 * c - X0 + 1.5, c - h, s1), 'frame')
+    top = c + A
+    def nozzle(z):
+        return (P((c - 2.5, top - .5, z - 2.5), (c + 2.5, top + .5, z + 2.5), 'band') +
+                P((c - 1.5, top + .5, z - 1.5), (c + 1.5, top + 4, z + 1.5), 'band') +
+                P((c - 2.5, top + 4, z - 2.5), (c + 2.5, top + 5, z + 2.5), 'frame'))
+    def safety(z):
+        dial = {f: [0, 0, 16, 16] for f in ('east', 'west')}
+        rim = {f: [0, 0, 1, 16] for f in ('north', 'south', 'up', 'down')}
+        return (P((c - 2, top - .5, z - 2), (c + 2, top + .5, z + 2), 'band') +
+                P((c - 1.5, top + .5, z - 1.5), (c + 1.5, top + 3, z + 1.5), 'band') +
+                P((c - 2, top + 3, z - 2), (c + 2, top + 3.5, z + 2), 'frame') +
+                P((c - 1, top + 3.5, z - 1), (c + 1, top + 6.5, z + 1), 'band') +
+                P((c - 1.5, top + 6.5, z - 1.5), (c + 1.5, top + 7.5, z + 1.5), 'frame') +
+                P((c - .5, top + .5, z + 3), (c + .5, top + 3, z + 4), 'frame') +  # the gauge on its stem beside the valve
+                P((c - .5, top + 3, z + 1.5), (c + .5, top + 7, z + 5.5), 'gauge', uvs={**dial, **rim}))
+    if first and last:
+        if ze - zs >= 10: out += nozzle(zs + 3) + safety(ze - 5)
+    elif first: out += nozzle((zs + ze) / 2)
+    elif last: out += safety((zs + ze) / 2 - 1)
+    if first and not last and saddles and saddles[0][0] - zs >= 4:  # the drain, under the shell between the flange and the saddle
+        d = zs + 2
+        out += P((c - 1.5, INSET - .5, d - 1.5), (c + 1.5, INSET, d + 1.5), 'band')
+        out += P((c - 1, 0, d - 1), (c + 1, INSET - .5, d + 1), 'band')
+        out += P((c - 1.5, .5, d - 1.5), (c + 1.5, 1.5, d + 1.5), 'frame')
     return out
 
 
@@ -233,7 +299,7 @@ def assets():
     textures_of = {'shell': texture + 'shell', 'head': texture + 'head', 'particle': texture + 'shell'}
     if BLOCK == 'gas_tank_container':  # the gas tank wears its own silver shell; the high-pressure separator keeps shell/head
         textures_of = {'shell': texture + 'tank_shell', 'head': texture + 'tank_head', 'band': texture + 'tank_band',
-                       'particle': texture + 'tank_shell'}
+                       'frame': texture + 'tank_frame', 'gauge': texture + 'tank_gauge', 'particle': texture + 'tank_shell'}
     folder = A / f'models/block/{BLOCK}'
     for old in folder.glob('*.json'): old.unlink()
     heads = A / f'models/block/{BLOCK}/heads'
@@ -257,8 +323,13 @@ def assets():
         for cell in range(width * width):
             for ends, (first, last) in ENDS.items():
                 a, b = cell % width, cell // width
-                models[width, cell, ends] = model(f'size_{width}_{cell}_{ends}', cell_model(width, a, b, first, last),
-                                                  head_obj(width, a, b, first, last) if (first or last) and not FLAT else None)
+                head = head_obj(width, a, b, first, last) if (first or last) and not FLAT else None
+                lying = cell_model(width, a, b, first, last)
+                models[width, cell, ends] = model(f'size_{width}_{cell}_{ends}', lying, head)
+                standing = cell_model(width, a, b, first, last, True)
+                # Standing, the tank has no saddles or fittings on its side; only blocks that carry them need a model of their own.
+                models[width, cell, ends, 'y'] = models[width, cell, ends] if standing == lying else \
+                    model(f'size_{width}_{cell}_{ends}_upright', standing, head)
     loose = models[1, 0, 'single']
     variants = {}
     for axis, turn in (('z', {}), ('x', {'y': 270}), ('y', {'x': 90})):
@@ -267,7 +338,7 @@ def assets():
                 for bottom in (False, True):
                     for top in (False, True):
                         ends = 'single' if bottom and top else 'first' if bottom else 'last' if top else 'middle'
-                        path = models[max(1, size), cell if cell < size * size else 0, ends if size else 'single']
+                        path = models[(max(1, size), cell if cell < size * size else 0, ends if size else 'single') + (('y',) if axis == 'y' else ())]
                         key = f'axis={axis},bottom={str(bottom).lower()},cell={cell},size={size},top={str(top).lower()}'
                         variants[key] = {'model': path, **turn}
     write(A / f'blockstates/{BLOCK}.json', {'variants': variants})

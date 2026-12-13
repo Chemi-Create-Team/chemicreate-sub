@@ -4201,403 +4201,403 @@
       "y": 270
     },
     "axis=y,bottom=false,cell=0,size=0,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=0,size=0,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=0,size=0,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=0,size=0,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=1,size=0,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=1,size=0,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=1,size=0,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=1,size=0,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=2,size=0,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=2,size=0,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=2,size=0,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=2,size=0,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=3,size=0,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=3,size=0,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=3,size=0,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=3,size=0,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=4,size=0,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=4,size=0,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=4,size=0,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=4,size=0,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=5,size=0,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=5,size=0,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=5,size=0,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=5,size=0,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=6,size=0,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=6,size=0,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=6,size=0,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=6,size=0,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=7,size=0,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=7,size=0,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=7,size=0,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=7,size=0,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=8,size=0,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=8,size=0,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=8,size=0,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=8,size=0,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=9,size=0,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=9,size=0,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=9,size=0,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=9,size=0,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=10,size=0,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=10,size=0,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=10,size=0,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=10,size=0,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=11,size=0,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=11,size=0,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=11,size=0,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=11,size=0,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=12,size=0,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=12,size=0,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=12,size=0,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=12,size=0,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=13,size=0,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=13,size=0,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=13,size=0,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=13,size=0,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=14,size=0,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=14,size=0,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=14,size=0,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=14,size=0,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=15,size=0,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=15,size=0,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=15,size=0,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=15,size=0,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=16,size=0,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=16,size=0,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=16,size=0,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=16,size=0,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=17,size=0,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=17,size=0,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=17,size=0,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=17,size=0,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=18,size=0,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=18,size=0,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=18,size=0,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=18,size=0,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=19,size=0,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=19,size=0,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=19,size=0,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=19,size=0,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=20,size=0,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=20,size=0,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=20,size=0,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=20,size=0,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=21,size=0,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=21,size=0,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=21,size=0,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=21,size=0,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=22,size=0,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=22,size=0,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=22,size=0,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=22,size=0,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=23,size=0,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=23,size=0,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=23,size=0,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=23,size=0,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=24,size=0,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=24,size=0,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=24,size=0,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=24,size=0,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=0,size=1,top=false": {
@@ -4605,15 +4605,15 @@
       "x": 90
     },
     "axis=y,bottom=false,cell=0,size=1,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_last",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_last_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=0,size=1,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_first",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_first_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=0,size=1,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=1,size=1,top=false": {
@@ -4621,15 +4621,15 @@
       "x": 90
     },
     "axis=y,bottom=false,cell=1,size=1,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_last",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_last_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=1,size=1,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_first",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_first_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=1,size=1,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=2,size=1,top=false": {
@@ -4637,15 +4637,15 @@
       "x": 90
     },
     "axis=y,bottom=false,cell=2,size=1,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_last",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_last_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=2,size=1,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_first",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_first_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=2,size=1,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=3,size=1,top=false": {
@@ -4653,15 +4653,15 @@
       "x": 90
     },
     "axis=y,bottom=false,cell=3,size=1,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_last",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_last_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=3,size=1,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_first",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_first_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=3,size=1,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=4,size=1,top=false": {
@@ -4669,15 +4669,15 @@
       "x": 90
     },
     "axis=y,bottom=false,cell=4,size=1,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_last",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_last_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=4,size=1,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_first",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_first_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=4,size=1,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=5,size=1,top=false": {
@@ -4685,15 +4685,15 @@
       "x": 90
     },
     "axis=y,bottom=false,cell=5,size=1,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_last",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_last_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=5,size=1,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_first",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_first_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=5,size=1,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=6,size=1,top=false": {
@@ -4701,15 +4701,15 @@
       "x": 90
     },
     "axis=y,bottom=false,cell=6,size=1,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_last",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_last_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=6,size=1,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_first",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_first_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=6,size=1,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=7,size=1,top=false": {
@@ -4717,15 +4717,15 @@
       "x": 90
     },
     "axis=y,bottom=false,cell=7,size=1,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_last",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_last_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=7,size=1,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_first",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_first_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=7,size=1,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=8,size=1,top=false": {
@@ -4733,15 +4733,15 @@
       "x": 90
     },
     "axis=y,bottom=false,cell=8,size=1,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_last",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_last_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=8,size=1,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_first",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_first_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=8,size=1,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=9,size=1,top=false": {
@@ -4749,15 +4749,15 @@
       "x": 90
     },
     "axis=y,bottom=false,cell=9,size=1,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_last",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_last_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=9,size=1,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_first",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_first_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=9,size=1,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=10,size=1,top=false": {
@@ -4765,15 +4765,15 @@
       "x": 90
     },
     "axis=y,bottom=false,cell=10,size=1,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_last",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_last_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=10,size=1,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_first",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_first_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=10,size=1,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=11,size=1,top=false": {
@@ -4781,15 +4781,15 @@
       "x": 90
     },
     "axis=y,bottom=false,cell=11,size=1,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_last",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_last_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=11,size=1,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_first",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_first_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=11,size=1,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=12,size=1,top=false": {
@@ -4797,15 +4797,15 @@
       "x": 90
     },
     "axis=y,bottom=false,cell=12,size=1,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_last",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_last_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=12,size=1,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_first",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_first_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=12,size=1,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=13,size=1,top=false": {
@@ -4813,15 +4813,15 @@
       "x": 90
     },
     "axis=y,bottom=false,cell=13,size=1,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_last",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_last_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=13,size=1,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_first",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_first_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=13,size=1,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=14,size=1,top=false": {
@@ -4829,15 +4829,15 @@
       "x": 90
     },
     "axis=y,bottom=false,cell=14,size=1,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_last",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_last_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=14,size=1,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_first",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_first_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=14,size=1,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=15,size=1,top=false": {
@@ -4845,15 +4845,15 @@
       "x": 90
     },
     "axis=y,bottom=false,cell=15,size=1,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_last",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_last_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=15,size=1,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_first",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_first_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=15,size=1,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=16,size=1,top=false": {
@@ -4861,15 +4861,15 @@
       "x": 90
     },
     "axis=y,bottom=false,cell=16,size=1,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_last",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_last_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=16,size=1,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_first",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_first_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=16,size=1,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=17,size=1,top=false": {
@@ -4877,15 +4877,15 @@
       "x": 90
     },
     "axis=y,bottom=false,cell=17,size=1,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_last",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_last_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=17,size=1,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_first",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_first_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=17,size=1,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=18,size=1,top=false": {
@@ -4893,15 +4893,15 @@
       "x": 90
     },
     "axis=y,bottom=false,cell=18,size=1,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_last",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_last_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=18,size=1,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_first",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_first_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=18,size=1,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=19,size=1,top=false": {
@@ -4909,15 +4909,15 @@
       "x": 90
     },
     "axis=y,bottom=false,cell=19,size=1,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_last",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_last_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=19,size=1,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_first",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_first_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=19,size=1,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=20,size=1,top=false": {
@@ -4925,15 +4925,15 @@
       "x": 90
     },
     "axis=y,bottom=false,cell=20,size=1,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_last",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_last_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=20,size=1,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_first",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_first_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=20,size=1,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=21,size=1,top=false": {
@@ -4941,15 +4941,15 @@
       "x": 90
     },
     "axis=y,bottom=false,cell=21,size=1,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_last",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_last_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=21,size=1,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_first",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_first_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=21,size=1,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=22,size=1,top=false": {
@@ -4957,15 +4957,15 @@
       "x": 90
     },
     "axis=y,bottom=false,cell=22,size=1,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_last",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_last_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=22,size=1,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_first",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_first_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=22,size=1,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=23,size=1,top=false": {
@@ -4973,15 +4973,15 @@
       "x": 90
     },
     "axis=y,bottom=false,cell=23,size=1,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_last",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_last_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=23,size=1,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_first",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_first_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=23,size=1,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=24,size=1,top=false": {
@@ -4989,15 +4989,15 @@
       "x": 90
     },
     "axis=y,bottom=false,cell=24,size=1,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_last",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_last_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=24,size=1,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_first",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_first_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=24,size=1,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_1_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=0,size=2,top=false": {
@@ -5005,15 +5005,15 @@
       "x": 90
     },
     "axis=y,bottom=false,cell=0,size=2,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_last",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_last_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=0,size=2,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_first",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_first_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=0,size=2,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=1,size=2,top=false": {
@@ -5021,15 +5021,15 @@
       "x": 90
     },
     "axis=y,bottom=false,cell=1,size=2,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_1_last",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_1_last_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=1,size=2,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_1_first",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_1_first_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=1,size=2,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_1_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_1_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=2,size=2,top=false": {
@@ -5037,11 +5037,11 @@
       "x": 90
     },
     "axis=y,bottom=false,cell=2,size=2,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_2_last",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_2_last_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=2,size=2,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_2_first",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_2_first_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=2,size=2,top=true": {
@@ -5053,11 +5053,11 @@
       "x": 90
     },
     "axis=y,bottom=false,cell=3,size=2,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_3_last",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_3_last_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=3,size=2,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_3_first",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_3_first_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=3,size=2,top=true": {
@@ -5069,15 +5069,15 @@
       "x": 90
     },
     "axis=y,bottom=false,cell=4,size=2,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_last",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_last_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=4,size=2,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_first",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_first_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=4,size=2,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=5,size=2,top=false": {
@@ -5085,15 +5085,15 @@
       "x": 90
     },
     "axis=y,bottom=false,cell=5,size=2,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_last",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_last_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=5,size=2,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_first",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_first_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=5,size=2,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=6,size=2,top=false": {
@@ -5101,15 +5101,15 @@
       "x": 90
     },
     "axis=y,bottom=false,cell=6,size=2,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_last",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_last_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=6,size=2,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_first",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_first_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=6,size=2,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=7,size=2,top=false": {
@@ -5117,15 +5117,15 @@
       "x": 90
     },
     "axis=y,bottom=false,cell=7,size=2,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_last",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_last_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=7,size=2,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_first",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_first_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=7,size=2,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=8,size=2,top=false": {
@@ -5133,15 +5133,15 @@
       "x": 90
     },
     "axis=y,bottom=false,cell=8,size=2,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_last",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_last_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=8,size=2,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_first",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_first_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=8,size=2,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=9,size=2,top=false": {
@@ -5149,15 +5149,15 @@
       "x": 90
     },
     "axis=y,bottom=false,cell=9,size=2,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_last",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_last_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=9,size=2,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_first",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_first_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=9,size=2,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=10,size=2,top=false": {
@@ -5165,15 +5165,15 @@
       "x": 90
     },
     "axis=y,bottom=false,cell=10,size=2,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_last",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_last_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=10,size=2,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_first",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_first_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=10,size=2,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=11,size=2,top=false": {
@@ -5181,15 +5181,15 @@
       "x": 90
     },
     "axis=y,bottom=false,cell=11,size=2,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_last",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_last_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=11,size=2,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_first",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_first_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=11,size=2,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=12,size=2,top=false": {
@@ -5197,15 +5197,15 @@
       "x": 90
     },
     "axis=y,bottom=false,cell=12,size=2,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_last",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_last_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=12,size=2,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_first",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_first_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=12,size=2,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=13,size=2,top=false": {
@@ -5213,15 +5213,15 @@
       "x": 90
     },
     "axis=y,bottom=false,cell=13,size=2,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_last",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_last_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=13,size=2,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_first",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_first_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=13,size=2,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=14,size=2,top=false": {
@@ -5229,15 +5229,15 @@
       "x": 90
     },
     "axis=y,bottom=false,cell=14,size=2,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_last",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_last_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=14,size=2,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_first",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_first_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=14,size=2,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=15,size=2,top=false": {
@@ -5245,15 +5245,15 @@
       "x": 90
     },
     "axis=y,bottom=false,cell=15,size=2,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_last",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_last_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=15,size=2,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_first",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_first_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=15,size=2,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=16,size=2,top=false": {
@@ -5261,15 +5261,15 @@
       "x": 90
     },
     "axis=y,bottom=false,cell=16,size=2,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_last",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_last_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=16,size=2,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_first",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_first_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=16,size=2,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=17,size=2,top=false": {
@@ -5277,15 +5277,15 @@
       "x": 90
     },
     "axis=y,bottom=false,cell=17,size=2,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_last",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_last_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=17,size=2,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_first",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_first_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=17,size=2,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=18,size=2,top=false": {
@@ -5293,15 +5293,15 @@
       "x": 90
     },
     "axis=y,bottom=false,cell=18,size=2,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_last",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_last_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=18,size=2,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_first",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_first_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=18,size=2,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=19,size=2,top=false": {
@@ -5309,15 +5309,15 @@
       "x": 90
     },
     "axis=y,bottom=false,cell=19,size=2,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_last",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_last_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=19,size=2,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_first",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_first_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=19,size=2,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=20,size=2,top=false": {
@@ -5325,15 +5325,15 @@
       "x": 90
     },
     "axis=y,bottom=false,cell=20,size=2,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_last",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_last_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=20,size=2,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_first",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_first_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=20,size=2,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=21,size=2,top=false": {
@@ -5341,15 +5341,15 @@
       "x": 90
     },
     "axis=y,bottom=false,cell=21,size=2,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_last",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_last_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=21,size=2,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_first",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_first_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=21,size=2,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=22,size=2,top=false": {
@@ -5357,15 +5357,15 @@
       "x": 90
     },
     "axis=y,bottom=false,cell=22,size=2,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_last",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_last_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=22,size=2,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_first",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_first_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=22,size=2,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=23,size=2,top=false": {
@@ -5373,15 +5373,15 @@
       "x": 90
     },
     "axis=y,bottom=false,cell=23,size=2,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_last",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_last_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=23,size=2,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_first",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_first_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=23,size=2,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=24,size=2,top=false": {
@@ -5389,15 +5389,15 @@
       "x": 90
     },
     "axis=y,bottom=false,cell=24,size=2,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_last",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_last_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=24,size=2,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_first",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_first_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=24,size=2,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_2_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=0,size=3,top=false": {
@@ -5405,15 +5405,15 @@
       "x": 90
     },
     "axis=y,bottom=false,cell=0,size=3,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_3_0_last",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_3_0_last_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=0,size=3,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_3_0_first",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_3_0_first_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=0,size=3,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_3_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_3_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=1,size=3,top=false": {
@@ -5421,15 +5421,15 @@
       "x": 90
     },
     "axis=y,bottom=false,cell=1,size=3,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_3_1_last",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_3_1_last_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=1,size=3,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_3_1_first",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_3_1_first_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=1,size=3,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_3_1_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_3_1_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=2,size=3,top=false": {
@@ -5437,15 +5437,15 @@
       "x": 90
     },
     "axis=y,bottom=false,cell=2,size=3,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_3_2_last",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_3_2_last_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=2,size=3,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_3_2_first",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_3_2_first_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=2,size=3,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_3_2_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_3_2_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=3,size=3,top=false": {
@@ -5517,11 +5517,11 @@
       "x": 90
     },
     "axis=y,bottom=false,cell=7,size=3,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_3_7_last",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_3_7_last_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=7,size=3,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_3_7_first",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_3_7_first_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=7,size=3,top=true": {
@@ -5549,15 +5549,15 @@
       "x": 90
     },
     "axis=y,bottom=false,cell=9,size=3,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_3_0_last",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_3_0_last_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=9,size=3,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_3_0_first",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_3_0_first_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=9,size=3,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_3_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_3_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=10,size=3,top=false": {
@@ -5565,15 +5565,15 @@
       "x": 90
     },
     "axis=y,bottom=false,cell=10,size=3,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_3_0_last",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_3_0_last_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=10,size=3,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_3_0_first",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_3_0_first_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=10,size=3,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_3_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_3_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=11,size=3,top=false": {
@@ -5581,15 +5581,15 @@
       "x": 90
     },
     "axis=y,bottom=false,cell=11,size=3,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_3_0_last",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_3_0_last_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=11,size=3,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_3_0_first",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_3_0_first_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=11,size=3,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_3_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_3_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=12,size=3,top=false": {
@@ -5597,15 +5597,15 @@
       "x": 90
     },
     "axis=y,bottom=false,cell=12,size=3,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_3_0_last",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_3_0_last_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=12,size=3,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_3_0_first",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_3_0_first_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=12,size=3,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_3_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_3_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=13,size=3,top=false": {
@@ -5613,15 +5613,15 @@
       "x": 90
     },
     "axis=y,bottom=false,cell=13,size=3,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_3_0_last",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_3_0_last_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=13,size=3,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_3_0_first",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_3_0_first_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=13,size=3,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_3_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_3_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=14,size=3,top=false": {
@@ -5629,15 +5629,15 @@
       "x": 90
     },
     "axis=y,bottom=false,cell=14,size=3,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_3_0_last",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_3_0_last_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=14,size=3,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_3_0_first",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_3_0_first_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=14,size=3,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_3_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_3_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=15,size=3,top=false": {
@@ -5645,15 +5645,15 @@
       "x": 90
     },
     "axis=y,bottom=false,cell=15,size=3,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_3_0_last",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_3_0_last_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=15,size=3,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_3_0_first",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_3_0_first_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=15,size=3,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_3_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_3_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=16,size=3,top=false": {
@@ -5661,15 +5661,15 @@
       "x": 90
     },
     "axis=y,bottom=false,cell=16,size=3,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_3_0_last",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_3_0_last_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=16,size=3,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_3_0_first",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_3_0_first_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=16,size=3,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_3_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_3_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=17,size=3,top=false": {
@@ -5677,15 +5677,15 @@
       "x": 90
     },
     "axis=y,bottom=false,cell=17,size=3,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_3_0_last",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_3_0_last_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=17,size=3,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_3_0_first",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_3_0_first_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=17,size=3,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_3_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_3_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=18,size=3,top=false": {
@@ -5693,15 +5693,15 @@
       "x": 90
     },
     "axis=y,bottom=false,cell=18,size=3,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_3_0_last",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_3_0_last_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=18,size=3,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_3_0_first",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_3_0_first_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=18,size=3,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_3_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_3_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=19,size=3,top=false": {
@@ -5709,15 +5709,15 @@
       "x": 90
     },
     "axis=y,bottom=false,cell=19,size=3,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_3_0_last",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_3_0_last_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=19,size=3,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_3_0_first",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_3_0_first_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=19,size=3,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_3_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_3_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=20,size=3,top=false": {
@@ -5725,15 +5725,15 @@
       "x": 90
     },
     "axis=y,bottom=false,cell=20,size=3,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_3_0_last",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_3_0_last_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=20,size=3,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_3_0_first",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_3_0_first_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=20,size=3,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_3_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_3_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=21,size=3,top=false": {
@@ -5741,15 +5741,15 @@
       "x": 90
     },
     "axis=y,bottom=false,cell=21,size=3,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_3_0_last",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_3_0_last_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=21,size=3,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_3_0_first",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_3_0_first_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=21,size=3,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_3_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_3_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=22,size=3,top=false": {
@@ -5757,15 +5757,15 @@
       "x": 90
     },
     "axis=y,bottom=false,cell=22,size=3,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_3_0_last",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_3_0_last_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=22,size=3,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_3_0_first",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_3_0_first_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=22,size=3,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_3_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_3_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=23,size=3,top=false": {
@@ -5773,15 +5773,15 @@
       "x": 90
     },
     "axis=y,bottom=false,cell=23,size=3,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_3_0_last",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_3_0_last_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=23,size=3,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_3_0_first",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_3_0_first_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=23,size=3,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_3_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_3_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=24,size=3,top=false": {
@@ -5789,15 +5789,15 @@
       "x": 90
     },
     "axis=y,bottom=false,cell=24,size=3,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_3_0_last",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_3_0_last_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=24,size=3,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_3_0_first",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_3_0_first_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=24,size=3,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_3_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_3_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=0,size=4,top=false": {
@@ -5805,15 +5805,15 @@
       "x": 90
     },
     "axis=y,bottom=false,cell=0,size=4,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_4_0_last",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_4_0_last_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=0,size=4,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_4_0_first",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_4_0_first_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=0,size=4,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_4_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_4_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=1,size=4,top=false": {
@@ -5821,15 +5821,15 @@
       "x": 90
     },
     "axis=y,bottom=false,cell=1,size=4,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_4_1_last",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_4_1_last_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=1,size=4,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_4_1_first",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_4_1_first_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=1,size=4,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_4_1_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_4_1_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=2,size=4,top=false": {
@@ -5837,15 +5837,15 @@
       "x": 90
     },
     "axis=y,bottom=false,cell=2,size=4,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_4_2_last",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_4_2_last_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=2,size=4,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_4_2_first",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_4_2_first_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=2,size=4,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_4_2_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_4_2_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=3,size=4,top=false": {
@@ -5853,15 +5853,15 @@
       "x": 90
     },
     "axis=y,bottom=false,cell=3,size=4,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_4_3_last",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_4_3_last_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=3,size=4,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_4_3_first",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_4_3_first_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=3,size=4,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_4_3_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_4_3_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=4,size=4,top=false": {
@@ -5869,15 +5869,15 @@
       "x": 90
     },
     "axis=y,bottom=false,cell=4,size=4,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_4_4_last",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_4_4_last_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=4,size=4,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_4_4_first",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_4_4_first_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=4,size=4,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_4_4_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_4_4_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=5,size=4,top=false": {
@@ -5917,15 +5917,15 @@
       "x": 90
     },
     "axis=y,bottom=false,cell=7,size=4,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_4_7_last",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_4_7_last_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=7,size=4,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_4_7_first",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_4_7_first_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=7,size=4,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_4_7_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_4_7_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=8,size=4,top=false": {
@@ -6013,11 +6013,11 @@
       "x": 90
     },
     "axis=y,bottom=false,cell=13,size=4,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_4_13_last",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_4_13_last_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=13,size=4,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_4_13_first",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_4_13_first_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=13,size=4,top=true": {
@@ -6029,11 +6029,11 @@
       "x": 90
     },
     "axis=y,bottom=false,cell=14,size=4,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_4_14_last",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_4_14_last_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=14,size=4,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_4_14_first",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_4_14_first_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=14,size=4,top=true": {
@@ -6061,15 +6061,15 @@
       "x": 90
     },
     "axis=y,bottom=false,cell=16,size=4,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_4_0_last",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_4_0_last_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=16,size=4,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_4_0_first",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_4_0_first_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=16,size=4,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_4_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_4_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=17,size=4,top=false": {
@@ -6077,15 +6077,15 @@
       "x": 90
     },
     "axis=y,bottom=false,cell=17,size=4,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_4_0_last",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_4_0_last_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=17,size=4,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_4_0_first",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_4_0_first_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=17,size=4,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_4_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_4_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=18,size=4,top=false": {
@@ -6093,15 +6093,15 @@
       "x": 90
     },
     "axis=y,bottom=false,cell=18,size=4,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_4_0_last",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_4_0_last_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=18,size=4,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_4_0_first",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_4_0_first_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=18,size=4,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_4_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_4_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=19,size=4,top=false": {
@@ -6109,15 +6109,15 @@
       "x": 90
     },
     "axis=y,bottom=false,cell=19,size=4,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_4_0_last",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_4_0_last_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=19,size=4,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_4_0_first",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_4_0_first_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=19,size=4,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_4_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_4_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=20,size=4,top=false": {
@@ -6125,15 +6125,15 @@
       "x": 90
     },
     "axis=y,bottom=false,cell=20,size=4,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_4_0_last",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_4_0_last_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=20,size=4,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_4_0_first",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_4_0_first_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=20,size=4,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_4_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_4_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=21,size=4,top=false": {
@@ -6141,15 +6141,15 @@
       "x": 90
     },
     "axis=y,bottom=false,cell=21,size=4,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_4_0_last",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_4_0_last_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=21,size=4,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_4_0_first",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_4_0_first_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=21,size=4,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_4_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_4_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=22,size=4,top=false": {
@@ -6157,15 +6157,15 @@
       "x": 90
     },
     "axis=y,bottom=false,cell=22,size=4,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_4_0_last",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_4_0_last_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=22,size=4,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_4_0_first",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_4_0_first_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=22,size=4,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_4_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_4_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=23,size=4,top=false": {
@@ -6173,15 +6173,15 @@
       "x": 90
     },
     "axis=y,bottom=false,cell=23,size=4,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_4_0_last",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_4_0_last_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=23,size=4,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_4_0_first",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_4_0_first_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=23,size=4,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_4_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_4_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=24,size=4,top=false": {
@@ -6189,15 +6189,15 @@
       "x": 90
     },
     "axis=y,bottom=false,cell=24,size=4,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_4_0_last",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_4_0_last_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=24,size=4,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_4_0_first",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_4_0_first_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=24,size=4,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_4_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_4_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=0,size=5,top=false": {
@@ -6205,15 +6205,15 @@
       "x": 90
     },
     "axis=y,bottom=false,cell=0,size=5,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_5_0_last",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_5_0_last_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=0,size=5,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_5_0_first",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_5_0_first_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=0,size=5,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_5_0_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_5_0_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=1,size=5,top=false": {
@@ -6221,15 +6221,15 @@
       "x": 90
     },
     "axis=y,bottom=false,cell=1,size=5,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_5_1_last",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_5_1_last_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=1,size=5,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_5_1_first",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_5_1_first_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=1,size=5,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_5_1_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_5_1_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=2,size=5,top=false": {
@@ -6237,15 +6237,15 @@
       "x": 90
     },
     "axis=y,bottom=false,cell=2,size=5,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_5_2_last",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_5_2_last_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=2,size=5,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_5_2_first",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_5_2_first_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=2,size=5,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_5_2_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_5_2_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=3,size=5,top=false": {
@@ -6253,15 +6253,15 @@
       "x": 90
     },
     "axis=y,bottom=false,cell=3,size=5,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_5_3_last",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_5_3_last_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=3,size=5,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_5_3_first",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_5_3_first_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=3,size=5,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_5_3_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_5_3_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=4,size=5,top=false": {
@@ -6269,15 +6269,15 @@
       "x": 90
     },
     "axis=y,bottom=false,cell=4,size=5,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_5_4_last",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_5_4_last_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=4,size=5,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_5_4_first",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_5_4_first_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=4,size=5,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_5_4_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_5_4_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=5,size=5,top=false": {
@@ -6285,15 +6285,15 @@
       "x": 90
     },
     "axis=y,bottom=false,cell=5,size=5,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_5_5_last",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_5_5_last_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=5,size=5,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_5_5_first",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_5_5_first_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=5,size=5,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_5_5_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_5_5_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=6,size=5,top=false": {
@@ -6349,15 +6349,15 @@
       "x": 90
     },
     "axis=y,bottom=false,cell=9,size=5,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_5_9_last",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_5_9_last_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=9,size=5,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_5_9_first",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_5_9_first_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=9,size=5,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_5_9_single",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_5_9_single_upright",
       "x": 90
     },
     "axis=y,bottom=false,cell=10,size=5,top=false": {
@@ -6557,11 +6557,11 @@
       "x": 90
     },
     "axis=y,bottom=false,cell=22,size=5,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_5_22_last",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_5_22_last_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=22,size=5,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_5_22_first",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_5_22_first_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=22,size=5,top=true": {

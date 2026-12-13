@@ -1,0 +1,145 @@
+{
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
+  "loader": "neoforge:composite",
+  "textures": {
+    "shell": "create_refinery_n_reactors:block/gas_tank_container/tank_shell",
+    "head": "create_refinery_n_reactors:block/gas_tank_container/tank_head",
+    "band": "create_refinery_n_reactors:block/gas_tank_container/tank_band",
+    "frame": "create_refinery_n_reactors:block/gas_tank_container/tank_frame",
+    "gauge": "create_refinery_n_reactors:block/gas_tank_container/tank_gauge",
+    "particle": "create_refinery_n_reactors:block/gas_tank_container/tank_shell"
+  },
+  "children": {
+    "shell": {
+      "parent": "minecraft:block/block",
+      "ambientocclusion": false,
+      "textures": {
+        "shell": "create_refinery_n_reactors:block/gas_tank_container/tank_shell",
+        "head": "create_refinery_n_reactors:block/gas_tank_container/tank_head",
+        "band": "create_refinery_n_reactors:block/gas_tank_container/tank_band",
+        "frame": "create_refinery_n_reactors:block/gas_tank_container/tank_frame",
+        "gauge": "create_refinery_n_reactors:block/gas_tank_container/tank_gauge",
+        "particle": "create_refinery_n_reactors:block/gas_tank_container/tank_shell"
+      },
+      "elements": [
+        {
+          "from": [
+            11.038,
+            8.967,
+            0
+          ],
+          "to": [
+            19.322,
+            21.393,
+            8
+          ],
+          "faces": {
+            "up": {
+              "texture": "#shell",
+              "uv": [
+                11.038,
+                8,
+                16,
+                16
+              ]
+            },
+            "down": {
+              "texture": "#shell",
+              "uv": [
+                11.038,
+                8,
+                16,
+                16
+              ]
+            }
+          },
+          "rotation": {
+            "angle": -45,
+            "axis": "z",
+            "origin": [
+              15.18,
+              15.18,
+              4.0
+            ]
+          }
+        },
+        {
+          "from": [
+            10.339,
+            8.199,
+            6.51
+          ],
+          "to": [
+            18.9,
+            21.04,
+            7.99
+          ],
+          "faces": {
+            "up": {
+              "texture": "#band",
+              "uv": [
+                10.339,
+                8.01,
+                16,
+                9.49
+              ]
+            },
+            "down": {
+              "texture": "#band",
+              "uv": [
+                10.339,
+                8.01,
+                16,
+                9.49
+              ]
+            },
+            "north": {
+              "texture": "#head",
+              "uv": [
+                10.339,
+                0,
+                16,
+                7.801
+              ]
+            },
+            "south": {
+              "texture": "#head",
+              "uv": [
+                10.339,
+                0,
+                16,
+                7.801
+              ]
+            }
+          },
+          "rotation": {
+            "angle": -45,
+            "axis": "z",
+            "origin": [
+              14.62,
+              14.62,
+              7.25
+            ]
+          }
+        }
+      ]
+    },
+    "head": {
+      "parent": "minecraft:block/block",
+      "ambientocclusion": false,
+      "loader": "neoforge:obj",
+      "model": "create_refinery_n_reactors:models/block/gas_tank_container/heads/size_4_0_last_upright.obj",
+      "flip_v": true,
+      "automatic_culling": false,
+      "textures": {
+        "shell": "create_refinery_n_reactors:block/gas_tank_container/tank_shell",
+        "head": "create_refinery_n_reactors:block/gas_tank_container/tank_head",
+        "band": "create_refinery_n_reactors:block/gas_tank_container/tank_band",
+        "frame": "create_refinery_n_reactors:block/gas_tank_container/tank_frame",
+        "gauge": "create_refinery_n_reactors:block/gas_tank_container/tank_gauge",
+        "particle": "create_refinery_n_reactors:block/gas_tank_container/tank_shell"
+      }
+    }
+  }
+}
