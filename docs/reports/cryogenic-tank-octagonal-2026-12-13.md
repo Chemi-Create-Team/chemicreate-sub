@@ -89,3 +89,9 @@ texture; no per-pixel jitter. Heads stay seamless. Checked in game.
 - Maximum run: 1×1 = 5, 2×2 = 12, 3×3 = 15 blocks (`SizedCryogenicTankBlockEntity.getMaxLength`). Ponder texts (en/ja/zh) updated.
 - Gametest: the 1×1 run test now expects 5 from a row of 6. 665/665 pass.
 - Checked in client: upright 1×1×5, 2×2×12 and 3×3×15 each form one tank with legs.
+
+## 0.52.45 — upright legs carry the bottom head
+
+- Standing, the bottom head is lifted off the ground (`lift_of`: 4 px for 1×1, 6 px for 2×2/3×3; 4 px for a single upright block, whose heads are then 2 px deep).
+- The four legs stand under the head's rim on the diagonals, from the ground up to the flange, instead of on the shell's sides.
+- Only resource models changed (upright first/single models and head OBJs). Checked in client: upright 1×1×5, 2×2×12, 3×3×15 and single blocks.

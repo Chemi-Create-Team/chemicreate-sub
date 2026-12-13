@@ -98,7 +98,13 @@ GAS_HEAD = [(0, 1), (.3, .97), (.6, .9), (.85, .8), (1, .68)]  # the cryogenic t
 FLAT = False  # True: no dished heads, the shell ends in flat octagonal faces
 
 
-def depth_of(width, first, last):
+def lift_of(width, first, last, upright):
+    """How far an upright tank's bottom head stands off the ground on its legs."""
+    return 0 if not (upright and first) else 4 if last else {1: 4, 2: 6}.get(width, 6)
+
+
+def depth_of(width, first, last, upright=False):
+    if upright and first and last: return 2  # a single upright block keeps room for its legs
     return 0 if FLAT else min(2 * width, 6 if first and last else 13)
 
 
@@ -195,8 +201,8 @@ SIX = ('north', 'south', 'east', 'west', 'up', 'down')
 
 def cell_model(width, a, b, first, last, upright=False):
     """The block's share of the shell as model elements; the heads are an OBJ beside it."""
-    depth = depth_of(width, first, last)
-    z0, z1 = (depth if first else 0), (16 - depth if last else 16)
+    depth = depth_of(width, first, last, upright)
+    z0, z1 = (depth + lift_of(width, first, last, upright) if first else 0), (16 - depth if last else 16)
     ends = (('north',) if first else ()) + (('south',) if last else ()) if FLAT else ()
     if not gas(): return octagon(width, a, b, 8 * width, z0, z1, 'shell', ends)
     return vessel(width, a, b, z0, z1, first, last, upright)
@@ -245,13 +251,13 @@ def vessel(width, a, b, z0, z1, first, last, upright):
                     x, y = c + sx * vx, c + sy * vy
                     out += P((x - .75, y - .75, zs), (x + .75, y + .75, ze), 'band', uvs={f: [0, 0, 1.5, 16] for f in SIX})
     if upright:
-        if first:  # standing, four legs on the slanted plates carry the bottom flange down to the ground
+        if first:  # standing, the bottom head rests on four legs set under its rim on the diagonals, reaching up to the flange
             s = .5 + .75 * width
-            d = A / 2 ** .5 + s
+            d = (A + 1.5) / 2 ** .5 - s
             for sx in (1, -1):
                 for sy in (1, -1):
                     x, y = c + sx * d, c + sy * d
-                    out += P((x - s, y - s, 0), (x + s, y + s, zs + 5), 'casing')
+                    out += P((x - s, y - s, 0), (x + s, y + s, z0), 'casing')
                     out += P((x - s - .5, y - s - .5, 0), (x + s + .5, y + s + .5, 1), 'casing')
         return out
     # Saddles: one near each end, set back from the head towards the middle; a single block has one in its middle.
@@ -334,12 +340,12 @@ def assets():
 SIZED = {1: 'cryogenic_tank', 2: 'cryogenic_tank_2x2', 3: 'cryogenic_tank_3x3'}  # the cryogenic tanks' fixed sections and their blocks
 
 
-def section_heads(span, first, last):
+def section_heads(span, first, last, upright=False):
     """A whole span x span section's dished heads as one OBJ centred on the middle block: each cell's share keeps its own 0..1 texture
     coordinates (beyond them the atlas would show other sprites) and is moved to its place around the block."""
-    depth = depth_of(span, first, last)
+    depth = depth_of(span, first, last, upright)
     faces = []
-    if first: faces += head_faces(span, depth, depth, -1)
+    if first: faces += head_faces(span, depth + lift_of(span, first, last, upright), depth, -1)
     if last: faces += head_faces(span, 16 - depth, depth, 1)
     off = 8 * (span - 1)
     lines = ['mtllib head.mtl']
@@ -438,8 +444,8 @@ def sized_assets():
     for span, block in SIZED.items():
         models = {}
         for ends, (first, last) in ENDS.items():
-            head = section_heads(span, first, last) if first or last else None
             for upright in (False, True):
+                head = section_heads(span, first, last, upright) if first or last else None
                 models[ends, upright] = model(f'{span}x{span}_{ends}' + ('_upright' if upright else ''), section_elements(span, first, last, upright), head)
         variants = {}
         for axis, turn in (('z', {}), ('x', {'y': 270}), ('y', {'x': 90})):
