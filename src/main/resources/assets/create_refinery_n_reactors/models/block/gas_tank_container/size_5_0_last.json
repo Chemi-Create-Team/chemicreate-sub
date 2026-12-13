@@ -30,7 +30,194 @@
         "gauge": "create_refinery_n_reactors:block/gas_tank_container/tank_gauge",
         "particle": "create_refinery_n_reactors:block/gas_tank_container/tank_shell"
       },
-      "elements": []
+      "elements": [
+        {
+          "from": [
+            0,
+            0,
+            0
+          ],
+          "to": [
+            16,
+            2,
+            6.5
+          ],
+          "faces": {
+            "north": {
+              "texture": "#casing",
+              "uv": [
+                0,
+                0,
+                16,
+                2
+              ]
+            },
+            "south": {
+              "texture": "#casing",
+              "uv": [
+                0,
+                0,
+                16,
+                2
+              ]
+            },
+            "west": {
+              "texture": "#casing",
+              "uv": [
+                0,
+                0,
+                6.5,
+                2
+              ]
+            },
+            "up": {
+              "texture": "#casing",
+              "uv": [
+                0,
+                0,
+                16,
+                6.5
+              ]
+            },
+            "down": {
+              "texture": "#casing",
+              "uv": [
+                0,
+                0,
+                16,
+                6.5
+              ]
+            }
+          }
+        },
+        {
+          "from": [
+            2,
+            2,
+            1
+          ],
+          "to": [
+            13.13,
+            13.13,
+            5.5
+          ],
+          "faces": {
+            "north": {
+              "texture": "#casing",
+              "uv": [
+                0,
+                0,
+                11.13,
+                11.13
+              ]
+            },
+            "south": {
+              "texture": "#casing",
+              "uv": [
+                0,
+                0,
+                11.13,
+                11.13
+              ]
+            },
+            "east": {
+              "texture": "#casing",
+              "uv": [
+                0,
+                0,
+                4.5,
+                11.13
+              ]
+            },
+            "west": {
+              "texture": "#casing",
+              "uv": [
+                0,
+                0,
+                4.5,
+                11.13
+              ]
+            },
+            "up": {
+              "texture": "#casing",
+              "uv": [
+                0,
+                0,
+                11.13,
+                4.5
+              ]
+            },
+            "down": {
+              "texture": "#casing",
+              "uv": [
+                0,
+                0,
+                11.13,
+                4.5
+              ]
+            }
+          }
+        },
+        {
+          "from": [
+            0,
+            2,
+            0.5
+          ],
+          "to": [
+            2,
+            16,
+            6.0
+          ],
+          "faces": {
+            "north": {
+              "texture": "#casing",
+              "uv": [
+                0,
+                0,
+                2,
+                14
+              ]
+            },
+            "south": {
+              "texture": "#casing",
+              "uv": [
+                0,
+                0,
+                2,
+                14
+              ]
+            },
+            "east": {
+              "texture": "#casing",
+              "uv": [
+                0,
+                0,
+                5.5,
+                14
+              ]
+            },
+            "west": {
+              "texture": "#casing",
+              "uv": [
+                0,
+                0,
+                5.5,
+                14
+              ]
+            },
+            "down": {
+              "texture": "#casing",
+              "uv": [
+                0,
+                0,
+                2,
+                5.5
+              ]
+            }
+          }
+        }
+      ]
     },
     "head": {
       "parent": "minecraft:block/block",

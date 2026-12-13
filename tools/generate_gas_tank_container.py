@@ -258,7 +258,8 @@ def vessel(width, a, b, z0, z1, first, last, upright):
     if upright: return out
     # Saddles: one near each end, set back from the head towards the middle; a single block has one in its middle.
     if first and last: saddles = [((zs + ze) / 2 - 2.5, (zs + ze) / 2 + 2.5)]
-    else: saddles = ([(max(zs + 1.5, ze - 6), ze - 1)] if first else []) + ([(zs + 1, min(ze - 1.5, zs + 6))] if last else [])
+    else:  # on a wide tank the head leaves little shell in the end block, so the saddle may reach in under the flange
+        saddles = ([(max(z0 + .5, ze - 6), ze - 1)] if first else []) + ([(zs + 1, min(z1 - .5, zs + 6))] if last else [])
     X1, X0 = c - h, c - A  # where the bottom plate ends and where the side plate begins, on the left
     for s0, s1 in saddles:
         if s1 - s0 < 2: continue

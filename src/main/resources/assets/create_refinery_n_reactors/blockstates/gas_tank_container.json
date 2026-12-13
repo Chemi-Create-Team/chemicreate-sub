@@ -6205,11 +6205,11 @@
       "x": 90
     },
     "axis=y,bottom=false,cell=0,size=5,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_5_0_last",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_5_0_last_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=0,size=5,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_5_0_first",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_5_0_first_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=0,size=5,top=true": {
@@ -6221,11 +6221,11 @@
       "x": 90
     },
     "axis=y,bottom=false,cell=1,size=5,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_5_1_last",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_5_1_last_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=1,size=5,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_5_1_first",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_5_1_first_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=1,size=5,top=true": {
@@ -6237,11 +6237,11 @@
       "x": 90
     },
     "axis=y,bottom=false,cell=2,size=5,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_5_2_last",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_5_2_last_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=2,size=5,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_5_2_first",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_5_2_first_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=2,size=5,top=true": {
@@ -6253,11 +6253,11 @@
       "x": 90
     },
     "axis=y,bottom=false,cell=3,size=5,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_5_3_last",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_5_3_last_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=3,size=5,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_5_3_first",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_5_3_first_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=3,size=5,top=true": {
@@ -6269,11 +6269,11 @@
       "x": 90
     },
     "axis=y,bottom=false,cell=4,size=5,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_5_4_last",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_5_4_last_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=4,size=5,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_5_4_first",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_5_4_first_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=4,size=5,top=true": {
@@ -6285,11 +6285,11 @@
       "x": 90
     },
     "axis=y,bottom=false,cell=5,size=5,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_5_5_last",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_5_5_last_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=5,size=5,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_5_5_first",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_5_5_first_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=5,size=5,top=true": {
@@ -6349,11 +6349,11 @@
       "x": 90
     },
     "axis=y,bottom=false,cell=9,size=5,top=true": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_5_9_last",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_5_9_last_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=9,size=5,top=false": {
-      "model": "create_refinery_n_reactors:block/gas_tank_container/size_5_9_first",
+      "model": "create_refinery_n_reactors:block/gas_tank_container/size_5_9_first_upright",
       "x": 90
     },
     "axis=y,bottom=true,cell=9,size=5,top=true": {
