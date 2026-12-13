@@ -4,17 +4,19 @@
   "textures": {
     "shell": "create_refinery_n_reactors:block/gas_tank_container/tank_shell",
     "head": "create_refinery_n_reactors:block/gas_tank_container/tank_head",
+    "band": "create_refinery_n_reactors:block/gas_tank_container/tank_band",
+    "wheel": "create:block/brass_block",
     "particle": "create_refinery_n_reactors:block/gas_tank_container/tank_shell"
   },
   "elements": [
     {
       "from": [
         0,
-        0,
+        2,
         0
       ],
       "to": [
-        13.255,
+        12.426,
         16,
         16
       ],
@@ -24,7 +26,7 @@
           "uv": [
             0,
             0,
-            13.255,
+            12.426,
             16
           ]
         }
@@ -32,31 +34,31 @@
     },
     {
       "from": [
-        7.146,
-        1.13,
+        6.692,
+        3.056,
         0
       ],
       "to": [
-        16.133,
-        14.385,
+        15.126,
+        15.483,
         16
       ],
       "faces": {
         "up": {
           "texture": "#shell",
           "uv": [
-            7.146,
+            6.692,
             0,
-            16,
+            15.126,
             16
           ]
         },
         "down": {
           "texture": "#shell",
           "uv": [
-            7.146,
+            6.692,
             0,
-            16,
+            15.126,
             16
           ]
         }
@@ -65,8 +67,8 @@
         "angle": 45,
         "axis": "z",
         "origin": [
-          11.64,
-          7.757,
+          10.909,
+          9.269,
           8.0
         ]
       }

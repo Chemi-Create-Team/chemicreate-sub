@@ -4,18 +4,20 @@
   "textures": {
     "shell": "create_refinery_n_reactors:block/gas_tank_container/tank_shell",
     "head": "create_refinery_n_reactors:block/gas_tank_container/tank_head",
+    "band": "create_refinery_n_reactors:block/gas_tank_container/tank_band",
+    "wheel": "create:block/brass_block",
     "particle": "create_refinery_n_reactors:block/gas_tank_container/tank_shell"
   },
   "elements": [
     {
       "from": [
-        0,
+        2,
         0,
         0
       ],
       "to": [
         16,
-        1.941,
+        1.113,
         16
       ],
       "faces": {
@@ -24,7 +26,7 @@
           "uv": [
             0,
             0,
-            1.941,
+            1.113,
             16
           ],
           "rotation": 90
@@ -33,20 +35,20 @@
     },
     {
       "from": [
-        14.059,
+        14.887,
         0,
         0
       ],
       "to": [
         16,
-        16,
+        14,
         16
       ],
       "faces": {
         "up": {
           "texture": "#shell",
           "uv": [
-            14.059,
+            14.887,
             0,
             16,
             16
@@ -56,31 +58,31 @@
     },
     {
       "from": [
-        1.931,
-        -3.082,
+        3.759,
+        -3.497,
         0
       ],
       "to": [
-        12.022,
-        6.859,
+        13.022,
+        5.616,
         16
       ],
       "faces": {
         "up": {
           "texture": "#shell",
           "uv": [
-            1.931,
+            3.759,
             0,
-            12.022,
+            13.022,
             16
           ]
         },
         "down": {
           "texture": "#shell",
           "uv": [
-            1.931,
+            3.759,
             0,
-            12.022,
+            13.022,
             16
           ]
         }
@@ -89,28 +91,28 @@
         "angle": 45,
         "axis": "z",
         "origin": [
-          6.976,
-          1.888,
+          8.391,
+          1.06,
           8.0
         ]
       }
     },
     {
       "from": [
-        9.066,
-        4.053,
+        10.309,
+        3.053,
         0
       ],
       "to": [
-        19.157,
-        13.994,
+        19.572,
+        12.166,
         16
       ],
       "faces": {
         "up": {
           "texture": "#shell",
           "uv": [
-            9.066,
+            10.309,
             0,
             16,
             16
@@ -119,7 +121,7 @@
         "down": {
           "texture": "#shell",
           "uv": [
-            9.066,
+            10.309,
             0,
             16,
             16
@@ -130,8 +132,8 @@
         "angle": 45,
         "axis": "z",
         "origin": [
-          14.112,
-          9.024,
+          14.94,
+          7.609,
           8.0
         ]
       }
