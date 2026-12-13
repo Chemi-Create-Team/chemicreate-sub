@@ -13,6 +13,6 @@ public class LivingEntityMixin {
     @Inject(method="onClimbable",at=@At("HEAD"),cancellable=true)
     private void createPlant$columnLadder(CallbackInfoReturnable<Boolean> cir) {
         var entity=(LivingEntity)(Object)this;
-        if (!entity.isSpectator() && ColumnLadder.isLadderAt(entity.level(),entity.blockPosition())) cir.setReturnValue(true);
+        if (!entity.isSpectator() && ColumnLadder.isLadderAt(entity.level(),entity.blockPosition(),entity.getX())) cir.setReturnValue(true);
     }
 }

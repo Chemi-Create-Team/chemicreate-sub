@@ -88,7 +88,7 @@ public class AmmoniaSeparatorBlockEntity extends PlantFluidTankBlockEntity {
     }
     /** A stream that is both liquid and gas is split here: liquid to the bottom outlet, gas to the top. Returns the amount of the stream taken. */
     private int separateStream(FluidStack stream,IFluidHandler.FluidAction action){
-        if(!ready() || !ratedFor(stream))return 0; // a stream splits on arrival, beside any single-phase feed waiting for its batch
+        if(!ready())return 0; // a stream splits on arrival, beside any single-phase feed waiting for its batch
         boolean isWater=stream.is(Fluids.WATER);
         if(isWater ? chemicalContents() : !water.isEmpty() || !steam.isEmpty())return 0;
         var liquidTank=isWater ? water : liquid;var gasTank=isWater ? steam : recycle;
@@ -96,8 +96,6 @@ public class AmmoniaSeparatorBlockEntity extends PlantFluidTankBlockEntity {
         if(taken>0 && action.execute())changed();
         return taken;
     }
-    /** An ordinary separator is rated for pressurised streams only; high-pressure ones such as the RBMK's go to the high-pressure separator. */
-    private static boolean ratedFor(FluidStack stream){return FluidState.pascal(stream)<=20e5;}
     private void setSeparating(boolean active){if(separating!=active){separating=active;syncNeeded=true;}}
     @Override public void removeController(boolean keepFluids){front=front();portEpoch++;super.removeController(keepFluids);}
     public void vent(){

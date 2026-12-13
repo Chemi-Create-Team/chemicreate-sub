@@ -69,12 +69,6 @@ public final class CETransport {
         BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).noOcclusion().noLootTable().pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK).sound(SoundType.NETHERITE_BLOCK));
     public static final Supplier<BlockEntityType<net.minecraft.world.level.block.entity.BlockEntity>> CRYOGENIC_TANK_SHELL_ENTITY=TYPES.register("cryogenic_tank_shell",()->
         BlockEntityType.Builder.<net.minecraft.world.level.block.entity.BlockEntity>of((pos,state)->new net.minecraft.world.level.block.entity.BlockEntity(CETransport.CRYOGENIC_TANK_SHELL_ENTITY.get(),pos,state){},CRYOGENIC_TANK_SHELL.get()).build(null));
-    // The cryogenic tank's octagonal vessel as a high-pressure separator: splits the RBMK's wet steam into water and steam.
-    public static final DeferredBlock<net.createplant.block.HighPressureSeparatorBlock> HIGH_PRESSURE_SEPARATOR=BLOCKS.registerBlock("high_pressure_separator",net.createplant.block.HighPressureSeparatorBlock::new,
-        BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).noOcclusion().sound(SoundType.NETHERITE_BLOCK));
-    static { ITEMS.registerItem("high_pressure_separator",p->new net.createplant.item.CryogenicTankItem(HIGH_PRESSURE_SEPARATOR.get(),p)); }
-    public static final Supplier<BlockEntityType<net.createplant.block.entity.HighPressureSeparatorBlockEntity>> HIGH_PRESSURE_SEPARATOR_ENTITY=TYPES.register("high_pressure_separator",()->
-        BlockEntityType.Builder.of(net.createplant.block.entity.HighPressureSeparatorBlockEntity::new,HIGH_PRESSURE_SEPARATOR.get()).build(null));
     // A riveted iron-grey Create-style tank body for the separator.
     public static final DeferredBlock<net.createplant.block.AmmoniaSeparatorBlock> AMMONIA_SEPARATOR=BLOCKS.registerBlock("ammonia_separator",p->new net.createplant.block.AmmoniaSeparatorBlock(p,()->CETransport.AMMONIA_SEPARATOR_ENTITY.get()),
         BlockBehaviour.Properties.ofFullCopy(Blocks.COPPER_BLOCK).noOcclusion());
@@ -109,6 +103,9 @@ public final class CETransport {
         BLOCKS.addAlias(CreatePlant.location("lidded_vessel"),CreatePlant.location("stirred_tank"));
         ITEMS.addAlias(CreatePlant.location("lidded_vessel"),CreatePlant.location("stirred_tank"));
         TYPES.addAlias(CreatePlant.location("lidded_vessel"),CreatePlant.location("stirred_tank"));
+        // The high-pressure separator was removed: the ordinary gas-liquid separator now takes the RBMK's wet steam.
+        BLOCKS.addAlias(CreatePlant.location("high_pressure_separator"),CreatePlant.location("ammonia_separator"));
+        ITEMS.addAlias(CreatePlant.location("high_pressure_separator"),CreatePlant.location("ammonia_separator"));
         BLOCKS.addAlias(CreatePlant.location("gas_tank_container"),CreatePlant.location("cryogenic_tank"));
         ITEMS.addAlias(CreatePlant.location("gas_tank_container"),CreatePlant.location("cryogenic_tank"));
         TYPES.addAlias(CreatePlant.location("gas_tank_container"),CreatePlant.location("cryogenic_tank"));

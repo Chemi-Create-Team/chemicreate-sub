@@ -20,7 +20,11 @@ public final class ColumnLadder {
 
     private ColumnLadder() { }
 
-    public static boolean isLadderAt(Level level, BlockPos entityPos) {
+    public static boolean isLadderAt(Level level, BlockPos entityPos) { return isLadderAt(level, entityPos, entityPos.getX() + .5); }
+
+    /** x is the climber's: the column is drawn 40 px wide on its one block, so its ladder stands 13 px out into the block west of it and a
+     * player against it is two blocks west of the column. */
+    public static boolean isLadderAt(Level level, BlockPos entityPos, double x) {
         for (Direction side : Iterate.horizontalDirections) {
             BlockPos at = entityPos.relative(side);
             if (!level.hasChunkAt(at)) continue;
@@ -33,12 +37,16 @@ public final class ColumnLadder {
                     && owner.ladderBase().atY(at.getY()).equals(at)) return true;
             }
         }
-        BlockPos wall = entityPos.east();
-        if (!level.hasChunkAt(wall)) return false;
-        BlockState state = level.getBlockState(wall);
-        return state.getBlock() instanceof FractionatingColumnBlock
-            && state.getValue(FractionatingColumnBlock.SECTION) != FractionatingColumnBlock.Section.BASE
-            && state.getValue(FractionatingColumnBlock.CELL) == (state.getValue(FractionatingColumnBlock.WIDTH) - 1) * 3;
+        for (int reach = 1; reach <= 2; reach++) {
+            BlockPos wall = entityPos.east(reach);
+            if (!level.hasChunkAt(wall)) continue;
+            BlockState state = level.getBlockState(wall);
+            if (state.getBlock() instanceof FractionatingColumnBlock
+                && state.getValue(FractionatingColumnBlock.SECTION) != FractionatingColumnBlock.Section.BASE
+                && state.getValue(FractionatingColumnBlock.CELL) == (state.getValue(FractionatingColumnBlock.WIDTH) - 1) * 3
+                && x > wall.getX() - 1.25) return true;  // the ladder's outer face is 13/16 out, a player 0.3 wide; a little slack
+        }
+        return false;
     }
 
     /** Vanilla's step sound comes from the block under the feet, so the climbing sound of Create's andesite ladder is played here. */
@@ -46,7 +54,7 @@ public final class ColumnLadder {
         var player = event.getEntity();
         if (player.level().isClientSide()) return;
         var data = player.getPersistentData();
-        if (!isLadderAt(player.level(), player.blockPosition()) || player.isSpectator()) { data.remove(CLIMBED); return; }
+        if (!isLadderAt(player.level(), player.blockPosition(), player.getX()) || player.isSpectator()) { data.remove(CLIMBED); return; }
         double moved = data.contains(CLIMBED) ? Math.abs(player.getY() - data.getDouble(LAST_Y)) : 0;
         data.putDouble(LAST_Y, player.getY());
         double total = data.getDouble(CLIMBED) + moved;

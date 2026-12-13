@@ -117,8 +117,6 @@ src/main/resources/assets/create_refinery_n_reactors/textures/block/gas_receiver
 src/main/resources/assets/create_refinery_n_reactors/textures/block/gas_tank_container/casting.png
 src/main/resources/assets/create_refinery_n_reactors/textures/block/gas_tank_container/frame.png
 src/main/resources/assets/create_refinery_n_reactors/textures/block/heating/steel.png
-src/main/resources/assets/create_refinery_n_reactors/textures/block/high_pressure_separator/casting.png
-src/main/resources/assets/create_refinery_n_reactors/textures/block/high_pressure_separator/frame.png
 src/main/resources/assets/create_refinery_n_reactors/textures/block/stirred_tank/cap_connected.png
 src/main/resources/assets/create_refinery_n_reactors/textures/block/stirred_tank/internal/lining.png
 src/main/resources/assets/create_refinery_n_reactors/textures/block/stirred_tank/shell_connected.png

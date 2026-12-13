@@ -61,7 +61,6 @@ public class CreatePlant {
         net.createplant.registry.CEElectrolysis.register(modEventBus);
         modEventBus.addListener(net.createplant.block.entity.HorizontalTankBlockEntity::registerCapabilities);
         modEventBus.addListener(net.createplant.block.entity.CryogenicTankBlockEntity::registerCapabilities);
-        modEventBus.addListener(net.createplant.block.entity.HighPressureSeparatorBlockEntity::registerCapabilities);
         net.createplant.registry.CEReactor.register(modEventBus);
         net.createplant.registry.CEHeating.register(modEventBus);
         net.createplant.registry.CETransmission.register(modEventBus);

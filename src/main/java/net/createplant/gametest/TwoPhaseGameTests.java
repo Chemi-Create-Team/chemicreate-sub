@@ -117,14 +117,14 @@ public class TwoPhaseGameTests {
     }
 
     @GameTest(template="test_fractionation")
-    public static void theOrdinarySeparatorRefusesAHighPressureWetStream(GameTestHelper h) {
+    public static void theOrdinarySeparatorSplitsTheRbmksHighPressureWetStream(GameTestHelper h) {
         var level=h.getLevel();
         var at=h.absolutePos(new BlockPos(4,2,4));
         var separator=HaberBoschGameTests.separator(level,at);
         var inlet=level.getCapability(Capabilities.FluidHandler.BLOCK,at.above(),Direction.NORTH);
         var wet=wetStream(1000,.5);
-        h.assertTrue(inlet!=null && TwoPhase.is(wet) && inlet.fill(wet,SIMULATE)==0 && inlet.fill(wet,EXECUTE)==0 && separator.water().isEmpty() && separator.steam().isEmpty(),
-            "A pressurised-rated separator takes no RBMK wet steam");
+        h.assertTrue(inlet!=null && TwoPhase.is(wet) && inlet.fill(wet,EXECUTE)==1000 && !separator.water().isEmpty() && !separator.steam().isEmpty(),
+            "The gas-liquid separator takes the RBMK's wet steam and splits it into water and steam");
         h.succeed();
     }
 

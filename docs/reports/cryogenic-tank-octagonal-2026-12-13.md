@@ -107,3 +107,10 @@ texture; no per-pixel jitter. Heads stay seamless. Checked in game.
 ## 0.52.47 — column palette from the covered stirred tank
 
 - The palette source meant was the covered stirred tank's old shell (`lidded_vessel/shell_connected.png`, first commit to 0.48.1), not the stainless steel tank. `tools/generate_column_textures.py` now ramps 80 / 98 / 121 / 142 / 160 / 224 neutral greys from it; the column's `plate`, `edge`, `frame`, `steel` were regenerated. Checked in client.
+
+## 0.52.48 — column ladder climbable again; high-pressure separator removed
+
+- Column ladder: since 0.52.8 the column is drawn as a 40 px octagon on one block, so its ladder stands 13 px out into the block west of it and a player against it is two blocks west of the column; `ColumnLadder.isLadderAt` only looked one block east. It now looks one and two blocks east and takes the climber's x (`isLadderAt(level, pos, x)`, used by `LivingEntityMixin` and the climbing sound), climbing when the player is within 1.25 blocks west of the column block. New gametest `theLadderOutOnTheWideOctagonIsClimbedFromTwoBlocksWest`.
+- High-pressure separator removed: block, block entity, item, models, block state, Ponder lesson and scene, recipe, loot, advancement, lang keys, gametests, its generator and its `gas_tank_container` textures; the now unused `CryogenicTankItem` too. Old blocks and items map to `ammonia_separator` by alias.
+- The gas-liquid separator (`ammonia_separator`) no longer refuses streams above 20 bar, so it splits the RBMK's wet steam into water and steam. Its Ponder text `reactor_split` (en/ja/zh) says so; `TwoPhaseGameTests` now checks that it takes and splits that stream.
+- Gametests: 665/665 pass.

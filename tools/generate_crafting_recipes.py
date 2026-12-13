@@ -38,7 +38,6 @@ MIDDLE = {
     'fluid_heat_exchanger': (['SPS', 'PCP', 'SPS'], {'S': STAINLESS, 'P': item('stainless_steel_pipe'), 'C': item('create:copper_sheet')}, 1),
     # A gas receiver's shell in a steel container frame.
     # Two gas tank containers and a pressure tank, braced for the RBMK's wet steam.
-    'high_pressure_separator': (['SIS', 'GPG', 'SIS'], {'S': STAINLESS_INGOT, 'I': IRON_SHEET, 'G': item('gas_receiver'), 'P': {'tag': 'c:plates/stainless_steel'}}, 1),
     'relief_scrubber': (['SPS', 'GTG', 'SVS'], {'S': STAINLESS, 'P': item('create:fluid_pipe'), 'G': item('industrial_glass'),
         'T': item('create:fluid_tank'), 'V': item('create:fluid_valve')}, 1),
     # An industrial resin body with a precision mechanism and a brass sheet for the actuator; the panel is a brass-framed board around a tube, a precision mechanism and a sight glass.

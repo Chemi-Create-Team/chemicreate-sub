@@ -35,4 +35,17 @@ public class ColumnLadderGameTests {
         h.assertTrue(!player.onClimbable(), "Air is not climbable");
         h.succeed();
     }
+
+    @GameTest(template = "test_fractionation")
+    public static void theLadderOutOnTheWideOctagonIsClimbedFromTwoBlocksWest(GameTestHelper h) {
+        var player = h.makeMockPlayer(GameType.SURVIVAL);
+        BlockPos column = new BlockPos(6, 2, 4);
+        cell(h, column, 1, 0, Section.BODY);
+        var at = h.absolutePos(column);
+        player.setPos(at.getX() - .75 - .3, at.getY(), at.getZ() + .5);
+        h.assertTrue(player.onClimbable(), "A player pressed against the ladder, 13 px out from the column's block, can climb it");
+        player.setPos(at.getX() - 1.7, at.getY(), at.getZ() + .5);
+        h.assertTrue(!player.onClimbable(), "Standing well back from the ladder does not climb");
+        h.succeed();
+    }
 }

@@ -24,7 +24,7 @@ BLOCK = 'cryogenic_tank'
 TEXTURES = 'cryogenic_tank'  # the folder the models take their shell and head from; blocks built on this tank share it
 WIDTHS = range(1, 6)
 ENDS = {'single': (True, True), 'first': (True, False), 'middle': (False, False), 'last': (False, True)}
-# The textures (textures/block/cryogenic_tank/, and gas_tank_container/ for the separator) are drawn by hand and not written here.
+# The textures (textures/block/cryogenic_tank/) are drawn by hand and not written here.
 TAN = math.tan(math.pi / 8)
 
 
