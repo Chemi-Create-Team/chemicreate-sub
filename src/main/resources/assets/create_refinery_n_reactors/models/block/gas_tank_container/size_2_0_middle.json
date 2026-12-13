@@ -5,7 +5,6 @@
     "shell": "create_refinery_n_reactors:block/gas_tank_container/tank_shell",
     "head": "create_refinery_n_reactors:block/gas_tank_container/tank_head",
     "band": "create_refinery_n_reactors:block/gas_tank_container/tank_band",
-    "wheel": "create:block/brass_block",
     "particle": "create_refinery_n_reactors:block/gas_tank_container/tank_shell"
   },
   "elements": [
@@ -95,6 +94,107 @@
           8.151,
           8.0
         ]
+      }
+    },
+    {
+      "from": [
+        1,
+        11.201,
+        1.5
+      ],
+      "to": [
+        2,
+        16,
+        14.5
+      ],
+      "faces": {
+        "west": {
+          "texture": "#shell",
+          "uv": [
+            11.201,
+            1.5,
+            16,
+            14.5
+          ],
+          "rotation": 90
+        },
+        "north": {
+          "texture": "#band",
+          "uv": [
+            1,
+            0,
+            2,
+            4.799
+          ]
+        },
+        "south": {
+          "texture": "#band",
+          "uv": [
+            1,
+            0,
+            2,
+            4.799
+          ]
+        },
+        "down": {
+          "texture": "#band",
+          "uv": [
+            1,
+            1.5,
+            2,
+            14.5
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        11.201,
+        1,
+        1.5
+      ],
+      "to": [
+        16,
+        2,
+        14.5
+      ],
+      "faces": {
+        "down": {
+          "texture": "#shell",
+          "uv": [
+            11.201,
+            1.5,
+            16,
+            14.5
+          ]
+        },
+        "north": {
+          "texture": "#band",
+          "uv": [
+            11.201,
+            14,
+            16,
+            15
+          ]
+        },
+        "south": {
+          "texture": "#band",
+          "uv": [
+            11.201,
+            14,
+            16,
+            15
+          ]
+        },
+        "west": {
+          "texture": "#band",
+          "uv": [
+            1.5,
+            14,
+            14.5,
+            15
+          ]
+        }
       }
     }
   ]

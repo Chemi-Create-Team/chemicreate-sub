@@ -196,28 +196,35 @@ def cell_model(width, a, b, first, last):
     for lo, hi in raised:
         if lo > at: shapes += octagon(width, a, b, 8 * width - 2, at, lo, 'shell', ())
         shapes += octagon(width, a, b, 8 * width, lo, hi, 'band', ('north', 'south'))
+        if lo - at >= 6: shapes += panels(width, a, b, at + 1.5, lo - 1.5)
         at = hi
     if at < z1: shapes += octagon(width, a, b, 8 * width - 2, at, z1, 'shell', ())
-    if last and a == width // 2 and b == width // 2: shapes += valve(8 * width - 16 * a, 8 * width - 16 * b, 16)
+    if z1 - at >= 6: shapes += panels(width, a, b, at + 1.5, z1 - 1.5)
     return shapes
 
 
-def part(lo, hi, texture, u=(4, 4, 12, 12)):
-    """A small fitting standing off the tank: every face shows the same patch of its texture."""
-    return {'from': [round(c, 3) for c in lo], 'to': [round(c, 3) for c in hi],
-            'faces': {f: {'texture': '#' + texture, 'uv': list(u)} for f in ('north', 'south', 'east', 'west', 'up', 'down')}}
-
-
-def valve(cx, cy, crown):
-    """The cylinder valve on the last head's crown: a forged boss, a stem and a brass handwheel with a cross of spokes."""
-    z = lambda d: crown + d
-    out = [part((cx - 3.5, cy - 3.5, z(-.5)), (cx + 3.5, cy + 3.5, z(1.5)), 'band'),
-           part((cx - 2.5, cy - 2.5, z(1.5)), (cx + 2.5, cy + 2.5, z(3.5)), 'band', (5, 5, 11, 11)),
-           part((cx - 1, cy - 1, z(3.5)), (cx + 1, cy + 1, z(5.5)), 'band', (7, 7, 9, 9)),
-           part((cx - .75, cy - 5, z(5.5)), (cx + .75, cy + 5, z(6.5)), 'wheel', (7, 3, 9, 13)),
-           part((cx - 5, cy - .75, z(5.5)), (cx + 5, cy + .75, z(6.5)), 'wheel', (3, 7, 13, 9))]
-    for x0, y0, x1, y1 in ((-5, 4, 5, 5.25), (-5, -5.25, 5, -4), (-5.25, -5, -4, 5), (4, -5, 5.25, 5)):
-        out.append(part((cx + x0, cy + y0, z(5.3)), (cx + x1, cy + y1, z(6.7)), 'wheel', (2, 2, 14, 3)))
+def panels(width, a, b, z0, z1):
+    """A plate standing a pixel proud of each of the four flat sides of the inset shell, from z0 to z1, the part in block (a, b).
+    Its edges show the darker band steel; edges cut by the block's own sides are left open, the neighbour draws on."""
+    centre, inner = 8 * width, 8 * width - 2
+    half = inner * TAN - 1
+    ox, oy = 16 * a, 16 * b
+    out = []
+    for axis, sign in ((0, 1), (0, -1), (1, 1), (1, -1)):
+        across = 1 - axis
+        o_run, o_across = (ox, oy) if axis == 0 else (oy, ox)
+        n0, n1 = sorted((centre + sign * inner, centre + sign * (inner + 1)))
+        c0, c1 = max(centre - half, o_across), min(centre + half, o_across + 16)
+        if not (o_run <= n0 and n1 <= o_run + 16) or c0 >= c1: continue
+        lo, hi = [0, 0, z0], [0, 0, z1]
+        lo[axis], hi[axis] = n0 - o_run, n1 - o_run
+        lo[across], hi[across] = c0 - o_across, c1 - o_across
+        outer = ('east' if sign > 0 else 'west') if axis == 0 else ('up' if sign > 0 else 'down')
+        sides = ('up', 'down') if axis == 0 else ('east', 'west')
+        faces = {outer: 'shell', 'north': 'band', 'south': 'band'}
+        if c1 == centre + half: faces[sides[0]] = 'band'
+        if c0 == centre - half: faces[sides[1]] = 'band'
+        out.append(box(lo, hi, faces))
     return out
 
 
@@ -226,7 +233,7 @@ def assets():
     textures_of = {'shell': texture + 'shell', 'head': texture + 'head', 'particle': texture + 'shell'}
     if BLOCK == 'gas_tank_container':  # the gas tank wears its own silver shell; the high-pressure separator keeps shell/head
         textures_of = {'shell': texture + 'tank_shell', 'head': texture + 'tank_head', 'band': texture + 'tank_band',
-                       'wheel': 'create:block/brass_block', 'particle': texture + 'tank_shell'}
+                       'particle': texture + 'tank_shell'}
     folder = A / f'models/block/{BLOCK}'
     for old in folder.glob('*.json'): old.unlink()
     heads = A / f'models/block/{BLOCK}/heads'
