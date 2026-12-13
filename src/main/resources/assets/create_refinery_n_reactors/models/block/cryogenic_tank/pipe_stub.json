@@ -1,6 +1,6 @@
 {
   "textures": {
-    "pipe": "create:block/pipes",
+    "pipe": "create_refinery_n_reactors:block/transport/stainless_steel_pipes",
     "brass": "create_refinery_n_reactors:block/cryogenic_tank/tank_flange",
     "particle": "create_refinery_n_reactors:block/cryogenic_tank/tank_shell"
   },

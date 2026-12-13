@@ -76,3 +76,9 @@ texture; no per-pixel jitter. Heads stay seamless. Checked in game.
 - Ponder `cryogenic_tank` rewritten for the three sizes.
 - Gametests: CryogenicTankGameTests rewritten (shells, capacity, side-shell capability, pipe stub); the water audit skips the shell (a lone shell removes itself). 665/665 pass.
 - Visual check in client: lying 1×1/2×2/3×3, upright 2×2, pipes on side and top of 2×2.
+
+## 0.52.43 — stainless pipe stub
+
+- The 2×2 pipe stub uses `block/transport/stainless_steel_pipes` instead of Create's copper `pipes` texture.
+- The Ponder scene's pipes are `stainless_steel_pipe` instead of `create:fluid_pipe`.
+- Checked in client with stainless pipes on the side and top of a 2×2 tank.
