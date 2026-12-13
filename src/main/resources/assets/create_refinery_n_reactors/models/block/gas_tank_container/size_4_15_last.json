@@ -5,8 +5,12 @@
   "textures": {
     "shell": "create_refinery_n_reactors:block/gas_tank_container/tank_shell",
     "head": "create_refinery_n_reactors:block/gas_tank_container/tank_head",
+    "rim": "create_refinery_n_reactors:block/gas_tank_container/tank_head_rim",
+    "crown": "create_refinery_n_reactors:block/gas_tank_container/tank_head_crown",
     "band": "create_refinery_n_reactors:block/gas_tank_container/tank_band",
+    "brass": "create_refinery_n_reactors:block/gas_tank_container/tank_brass",
     "frame": "create_refinery_n_reactors:block/gas_tank_container/tank_frame",
+    "casing": "create:block/andesite_casing",
     "gauge": "create_refinery_n_reactors:block/gas_tank_container/tank_gauge",
     "particle": "create_refinery_n_reactors:block/gas_tank_container/tank_shell"
   },
@@ -17,8 +21,12 @@
       "textures": {
         "shell": "create_refinery_n_reactors:block/gas_tank_container/tank_shell",
         "head": "create_refinery_n_reactors:block/gas_tank_container/tank_head",
+        "rim": "create_refinery_n_reactors:block/gas_tank_container/tank_head_rim",
+        "crown": "create_refinery_n_reactors:block/gas_tank_container/tank_head_crown",
         "band": "create_refinery_n_reactors:block/gas_tank_container/tank_band",
+        "brass": "create_refinery_n_reactors:block/gas_tank_container/tank_brass",
         "frame": "create_refinery_n_reactors:block/gas_tank_container/tank_frame",
+        "casing": "create:block/andesite_casing",
         "gauge": "create_refinery_n_reactors:block/gas_tank_container/tank_gauge",
         "particle": "create_refinery_n_reactors:block/gas_tank_container/tank_shell"
       },
@@ -66,40 +74,40 @@
         },
         {
           "from": [
-            -2.9,
-            -5.04,
-            6.51
+            -2.688,
+            -4.863,
+            5.01
           ],
           "to": [
-            5.661,
-            7.801,
+            6.01,
+            8.185,
             7.99
           ],
           "faces": {
             "up": {
-              "texture": "#band",
+              "texture": "#brass",
               "uv": [
                 0,
                 8.01,
-                5.661,
-                9.49
+                6.01,
+                10.99
               ]
             },
             "down": {
-              "texture": "#band",
+              "texture": "#brass",
               "uv": [
                 0,
                 8.01,
-                5.661,
-                9.49
+                6.01,
+                10.99
               ]
             },
             "north": {
               "texture": "#head",
               "uv": [
                 0,
-                8.199,
-                5.661,
+                7.815,
+                6.01,
                 16
               ]
             },
@@ -107,8 +115,8 @@
               "texture": "#head",
               "uv": [
                 0,
-                8.199,
-                5.661,
+                7.815,
+                6.01,
                 16
               ]
             }
@@ -117,9 +125,9 @@
             "angle": -45,
             "axis": "z",
             "origin": [
-              1.38,
-              1.38,
-              7.25
+              1.661,
+              1.661,
+              6.5
             ]
           }
         }
@@ -135,8 +143,12 @@
       "textures": {
         "shell": "create_refinery_n_reactors:block/gas_tank_container/tank_shell",
         "head": "create_refinery_n_reactors:block/gas_tank_container/tank_head",
+        "rim": "create_refinery_n_reactors:block/gas_tank_container/tank_head_rim",
+        "crown": "create_refinery_n_reactors:block/gas_tank_container/tank_head_crown",
         "band": "create_refinery_n_reactors:block/gas_tank_container/tank_band",
+        "brass": "create_refinery_n_reactors:block/gas_tank_container/tank_brass",
         "frame": "create_refinery_n_reactors:block/gas_tank_container/tank_frame",
+        "casing": "create:block/andesite_casing",
         "gauge": "create_refinery_n_reactors:block/gas_tank_container/tank_gauge",
         "particle": "create_refinery_n_reactors:block/gas_tank_container/tank_shell"
       }

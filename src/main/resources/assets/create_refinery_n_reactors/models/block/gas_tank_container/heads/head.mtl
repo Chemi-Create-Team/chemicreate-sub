@@ -1,2 +1,6 @@
 newmtl head
 map_Kd #head
+newmtl rim
+map_Kd #rim
+newmtl crown
+map_Kd #crown

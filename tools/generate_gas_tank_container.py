@@ -119,8 +119,8 @@ def head_faces(width, base, depth, outward):
             mid = [sum(c) / 4 for c in zip(*quad)]
             away = (mid[0] - centre, mid[1] - centre, (mid[2] - base) * outward)
             if n[0] * away[0] + n[1] * away[1] + n[2] * outward * abs(away[2]) < 0: n = tuple(-c for c in n)
-            faces.append((quad, n))
-    faces.append((rings[-1], (0, 0, outward)))
+            faces.append((quad, n, 'rim' if gas() and low is rings[0] else 'head'))
+    faces.append((rings[-1], (0, 0, outward), 'crown' if gas() else 'head'))
     return faces
 
 
@@ -159,9 +159,10 @@ def head_obj(width, a, b, first, last):
     if first: faces += head_faces(width, depth, depth, -1)
     if last: faces += head_faces(width, 16 - depth, depth, 1)
     ox, oy = 16 * a, 16 * b
-    lines = ['mtllib head.mtl', 'usemtl head']
+    lines = ['mtllib head.mtl']
     count = normals = 0
-    for points, facing in faces:
+    material = None
+    for points, facing, mat in faces:
         for axis, bound, above in ((0, ox, True), (0, ox + 16, False), (1, oy, True), (1, oy + 16, False)):
             points = clip(points, axis, bound, above)
             if len(points) < 3: break
@@ -169,6 +170,9 @@ def head_obj(width, a, b, first, last):
         local = [((x - ox) / 16, (y - oy) / 16, z / 16) for x, y, z in points]
         if sum(c * f for c, f in zip(normal(local), facing)) < 0: local.reverse()
         if abs(sum(c * f for c, f in zip(normal(local), facing))) < .5: continue  # no area left after the cut
+        if mat != material:
+            lines.append(f'usemtl {mat}')
+            material = mat
         lines.append('vn %.5f %.5f %.5f' % facing)
         normals += 1
         base = count
@@ -229,15 +233,16 @@ def vessel(width, a, b, z0, z1, first, last, upright):
     h = A * TAN
     P = lambda lo, hi, t, **k: piece(width, a, b, lo, hi, t, **k)
     out = octagon(width, a, b, A, z0, z1, 'shell', ())
-    zs, ze = z0 + (1.5 if first else 0), z1 - (1.5 if last else 0)  # the shell between the flanges
-    for on, f0 in ((first, z0), (last, z1 - 1.5)):
+    F = 3  # the brass flange where a head joins: long and proud enough to outline the tank's ends, as on Create's tanks
+    zs, ze = z0 + (F if first else 0), z1 - (F if last else 0)  # the shell between the flanges
+    for on, f0 in ((first, z0), (last, z1 - F)):
         if not on: continue
-        out += octagon(width, a, b, A + 1, f0, f0 + 1.5, 'band', ('north', 'south'))
+        out += octagon(width, a, b, A + 1.5, f0, f0 + F, 'brass', ('north', 'south'))
         for t in (-.6, 0, .6):  # bolts on the flange's four flat sides
             m = c + t * h
-            for lo, hi in (((c + A + 1, m - .5), (c + A + 1.5, m + .5)), ((c - A - 1.5, m - .5), (c - A - 1, m + .5)),
-                           ((m - .5, c + A + 1), (m + .5, c + A + 1.5)), ((m - .5, c - A - 1.5), (m + .5, c - A - 1))):
-                out += P((lo[0], lo[1], f0 + .25), (hi[0], hi[1], f0 + 1.25), 'frame')
+            for lo, hi in (((c + A + 1.5, m - .5), (c + A + 2, m + .5)), ((c - A - 2, m - .5), (c - A - 1.5, m + .5)),
+                           ((m - .5, c + A + 1.5), (m + .5, c + A + 2)), ((m - .5, c - A - 2), (m + .5, c - A - 1.5))):
+                out += P((lo[0], lo[1], f0 + 1), (hi[0], hi[1], f0 + 2), 'frame')
     if ze > zs:
         for vx, vy in ((A, h), (h, A)):
             for sx in (1, -1):
@@ -252,34 +257,33 @@ def vessel(width, a, b, z0, z1, first, last, upright):
                                            (x - sx * 2.5 + .5, y + (.5 if sy > 0 else 0), zr + .5), 'frame')
     if upright: return out
     # Saddles: one near each end, set back from the head towards the middle; a single block has one in its middle.
-    if first and last: saddles = [((zs + ze) / 2 - 2, (zs + ze) / 2 + 2)]
-    else: saddles = ([(max(zs + .5, ze - 5), ze - 1)] if first else []) + ([(zs + 1, min(ze - .5, zs + 5))] if last else [])
+    if first and last: saddles = [((zs + ze) / 2 - 2.5, (zs + ze) / 2 + 2.5)]
+    else: saddles = ([(max(zs + 1.5, ze - 6), ze - 1)] if first else []) + ([(zs + 1, min(ze - 1.5, zs + 6))] if last else [])
     X1, X0 = c - h, c - A  # where the bottom plate ends and where the side plate begins, on the left
-    steps = max(2, round((A - h) / 2))
     for s0, s1 in saddles:
         if s1 - s0 < 2: continue
-        out += P((1, 0, s0 - 1), (16 * width - 1, 1, s1 + 1), 'frame')
-        out += P((X1 - 1, 1, s0 - .5), (2 * c - X1 + 1, INSET, s1 + .5), 'band')
-        for i in range(steps):  # the cradle steps up under each lower slanted plate
-            xa, xb = X1 - (i + 1) * (A - h) / steps, X1 - i * (A - h) / steps
+        # A blocky andesite cradle: a slab under the tank, two big steps up under each lower slanted plate and a post at each side.
+        out += P((0, 0, s0 - 1), (16 * width, INSET, s1 + 1), 'casing')
+        mid = (X0 + X1) / 2
+        for xa, xb in ((mid, X1), (X0, mid)):
             top = INSET + (X1 - xb)
-            out += P((xa, 1, s0), (xb, top, s1), 'frame')
-            out += P((2 * c - xb, 1, s0), (2 * c - xa, top, s1), 'frame')
-        out += P((X0 - 1.5, 1, s0), (X0, c - h, s1), 'frame')  # the horns that hold the sides
-        out += P((2 * c - X0, 1, s0), (2 * c - X0 + 1.5, c - h, s1), 'frame')
+            out += P((xa, INSET, s0), (xb, top, s1), 'casing')
+            out += P((2 * c - xb, INSET, s0), (2 * c - xa, top, s1), 'casing')
+        out += P((X0 - 2, INSET, s0 - .5), (X0, c - h, s1 + .5), 'casing')
+        out += P((2 * c - X0, INSET, s0 - .5), (2 * c - X0 + 2, c - h, s1 + .5), 'casing')
     top = c + A
     def nozzle(z):
         return (P((c - 2.5, top - .5, z - 2.5), (c + 2.5, top + .5, z + 2.5), 'band') +
                 P((c - 1.5, top + .5, z - 1.5), (c + 1.5, top + 4, z + 1.5), 'band') +
-                P((c - 2.5, top + 4, z - 2.5), (c + 2.5, top + 5, z + 2.5), 'frame'))
+                P((c - 2.5, top + 4, z - 2.5), (c + 2.5, top + 5, z + 2.5), 'brass'))
     def safety(z):
         dial = {f: [0, 0, 16, 16] for f in ('east', 'west')}
         rim = {f: [0, 0, 1, 16] for f in ('north', 'south', 'up', 'down')}
         return (P((c - 2, top - .5, z - 2), (c + 2, top + .5, z + 2), 'band') +
                 P((c - 1.5, top + .5, z - 1.5), (c + 1.5, top + 3, z + 1.5), 'band') +
-                P((c - 2, top + 3, z - 2), (c + 2, top + 3.5, z + 2), 'frame') +
+                P((c - 2, top + 3, z - 2), (c + 2, top + 3.5, z + 2), 'brass') +
                 P((c - 1, top + 3.5, z - 1), (c + 1, top + 6.5, z + 1), 'band') +
-                P((c - 1.5, top + 6.5, z - 1.5), (c + 1.5, top + 7.5, z + 1.5), 'frame') +
+                P((c - 1.5, top + 6.5, z - 1.5), (c + 1.5, top + 7.5, z + 1.5), 'brass') +
                 P((c - .5, top + .5, z + 3), (c + .5, top + 3, z + 4), 'frame') +  # the gauge on its stem beside the valve
                 P((c - .5, top + 3, z + 1.5), (c + .5, top + 7, z + 5.5), 'gauge', uvs={**dial, **rim}))
     if first and last:
@@ -290,7 +294,7 @@ def vessel(width, a, b, z0, z1, first, last, upright):
         d = zs + 2
         out += P((c - 1.5, INSET - .5, d - 1.5), (c + 1.5, INSET, d + 1.5), 'band')
         out += P((c - 1, 0, d - 1), (c + 1, INSET - .5, d + 1), 'band')
-        out += P((c - 1.5, .5, d - 1.5), (c + 1.5, 1.5, d + 1.5), 'frame')
+        out += P((c - 1.5, .5, d - 1.5), (c + 1.5, 1.5, d + 1.5), 'brass')
     return out
 
 
@@ -298,14 +302,16 @@ def assets():
     texture = NS + f'block/{TEXTURES}/'
     textures_of = {'shell': texture + 'shell', 'head': texture + 'head', 'particle': texture + 'shell'}
     if BLOCK == 'gas_tank_container':  # the gas tank wears its own silver shell; the high-pressure separator keeps shell/head
-        textures_of = {'shell': texture + 'tank_shell', 'head': texture + 'tank_head', 'band': texture + 'tank_band',
-                       'frame': texture + 'tank_frame', 'gauge': texture + 'tank_gauge', 'particle': texture + 'tank_shell'}
+        textures_of = {'shell': texture + 'tank_shell', 'head': texture + 'tank_head', 'rim': texture + 'tank_head_rim',
+                       'crown': texture + 'tank_head_crown', 'band': texture + 'tank_band', 'brass': texture + 'tank_brass',
+                       'frame': texture + 'tank_frame', 'casing': 'create:block/andesite_casing', 'gauge': texture + 'tank_gauge',
+                       'particle': texture + 'tank_shell'}
     folder = A / f'models/block/{BLOCK}'
     for old in folder.glob('*.json'): old.unlink()
     heads = A / f'models/block/{BLOCK}/heads'
     for old in heads.glob('*.obj'): old.unlink()
     heads.mkdir(parents=True, exist_ok=True)
-    (heads / 'head.mtl').write_text('newmtl head\nmap_Kd #head\n')
+    (heads / 'head.mtl').write_text(''.join(f'newmtl {m}\nmap_Kd #{m}\n' for m in (('head', 'rim', 'crown') if gas() else ('head',))))
     def model(name, shapes, head=None):
         # Shapes reach into the neighbouring blocks, where ambient occlusion would darken them by blocks they do not touch.
         shell = {'parent': 'minecraft:block/block', 'ambientocclusion': False, 'textures': textures_of, 'elements': shapes}
