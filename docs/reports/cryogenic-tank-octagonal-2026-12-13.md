@@ -22,3 +22,9 @@ Request: use the iron tank's outer colours and fix the odd pattern. The random 1
 (94/118/150/173/190/207/226): the shell has smooth stripes running along the tank like the iron tank's body, the heads are
 lit plates with a shaded rim, beads/flanges/bolts are plain bevelled strips, and the saddles are a bevelled frame with stripes.
 Checked in game next to an iron tank.
+
+## 0.52.35: hand-painted feel
+
+Request: too straight, missing Create's painted noise. Same iron palette, but each shell stripe is broken into short runs a
+shade lighter or darker with a few highlight and scuff pixels (brushed metal as Create paints it); heads get short brush
+strokes and broken rim highlights; strips and saddles get calmer broken runs. Checked in game.
