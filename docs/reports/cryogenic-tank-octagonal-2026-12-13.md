@@ -28,3 +28,8 @@ Checked in game next to an iron tank.
 Request: too straight, missing Create's painted noise. Same iron palette, but each shell stripe is broken into short runs a
 shade lighter or darker with a few highlight and scuff pixels (brushed metal as Create paints it); heads get short brush
 strokes and broken rim highlights; strips and saddles get calmer broken runs. Checked in game.
+
+## 0.52.36: corner beads in the shell colour
+
+Request: the grey beads on the octagon's corners should be close to the body colour. `tank_band.png` is redrawn in the
+shell's light greys (190/207 brushed runs, 173 edge); the nozzle and valve bodies share it. Checked in game.
