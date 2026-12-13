@@ -95,3 +95,11 @@ texture; no per-pixel jitter. Heads stay seamless. Checked in game.
 - Standing, the bottom head is lifted off the ground (`lift_of`: 4 px for 1×1, 6 px for 2×2/3×3; 4 px for a single upright block, whose heads are then 2 px deep).
 - The four legs stand under the head's rim on the diagonals, from the ground up to the flange, instead of on the shell's sides.
 - Only resource models changed (upright first/single models and head OBJs). Checked in client: upright 1×1×5, 2×2×12, 3×3×15 and single blocks.
+
+## 0.52.46 — stirred tank placed by its middle, column in recoloured tank textures
+
+- Stirred tank (`StirredTankItem`): placed on its own (not onto a vessel's top or bottom), the block becomes the middle of a 3×3 layer, which is laid in one click and rests against the clicked face. It uses one item per block and fails, spending nothing, if the layer is blocked or the stack is short. Sneaking still places one block; placing onto an existing vessel still fills its layer.
+- Gametests: `aSingleVesselAndSidePlacementStaySingleBlockOperations` now expects a side click with two items to fail (it starts a 3×3 layer); new `aVesselPlacedOnItsOwnLaysAThreeByThreeLayerRoundItsMiddle`. 666/666 pass.
+- Ponder text `stirred_tank_vessel.place` (en/ja/zh) describes the 3×3 placement.
+- Fractionating column: `plate`, `edge`, `frame`, `steel` are now the cryogenic tank's `tank_shell`, `tank_band`, `tank_saddle`, `tank_head`, recoloured by `tools/generate_column_textures.py` with the palette of the stainless steel tank texture used from the first commit to 0.48.1 (122/146/168/222/236 tones). `port`, `deck`, `cut_*` are unchanged.
+- Checked in client: a six-block column.

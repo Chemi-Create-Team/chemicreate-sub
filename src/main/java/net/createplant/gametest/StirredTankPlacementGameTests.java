@@ -180,8 +180,20 @@ public class StirredTankPlacementGameTests {
         var player = holding(h, GameType.SURVIVAL, InteractionHand.MAIN_HAND, stack);
         h.assertTrue(place(h, player, InteractionHand.MAIN_HAND, BASE, Direction.UP).consumesAction() && stack.getCount() == 2
             && root(h, BASE).getWidth() == 1 && root(h, BASE).getHeight() == 2, "A 1x1 column grows by only one block");
-        h.assertTrue(place(h, player, InteractionHand.MAIN_HAND, BASE, Direction.EAST).consumesAction() && stack.getCount() == 1
-            && h.getBlockState(BASE.east()).is(CETransport.COVERED_STIRRED_TANK.get()), "Clicking a side places one vessel without invoking vertical bulk placement");
+        h.assertTrue(place(h, player, InteractionHand.MAIN_HAND, BASE, Direction.EAST) == InteractionResult.FAIL && stack.getCount() == 2
+            && !h.getBlockState(BASE.east()).is(CETransport.COVERED_STIRRED_TANK.get()), "Clicking a side starts a new 3x3 layer, which two items cannot fill");
+        h.succeed();
+    }
+
+    @GameTest(template = "test_fractionation")
+    public static void aVesselPlacedOnItsOwnLaysAThreeByThreeLayerRoundItsMiddle(GameTestHelper h) {
+        var stack = new ItemStack(CETransport.COVERED_STIRRED_TANK.get(), 10);
+        var player = holding(h, GameType.SURVIVAL, InteractionHand.MAIN_HAND, stack);
+        var middle = BASE.offset(1, 0, 1);
+        h.setBlock(middle.below(), Blocks.STONE);
+        h.assertTrue(place(h, player, InteractionHand.MAIN_HAND, middle.below(), Direction.UP).consumesAction() && stack.getCount() == 1
+            && vessels(h, BASE, 3) == 9, "One click on the ground places a whole 3x3 layer round the block clicked, using nine items");
+        h.assertTrue(root(h, middle).getWidth() == 3 && root(h, middle).getHeight() == 1, "The layer is one 3x3 vessel");
         h.succeed();
     }
 
