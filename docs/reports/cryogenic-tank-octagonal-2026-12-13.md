@@ -50,3 +50,10 @@ fills with no edge rim. Checked in game (2×2 head seen end-on).
 
 Request: remove the little voxel bumps. The rivets beside the edge beads and the bolts on the flanges are removed from the
 generator, `tank_frame.png` (used only by them) is deleted, and the models are regenerated. Checked in game.
+
+## 0.52.40: Create-style light and shade instead of noise
+
+Request: too flat; shade it like Create rather than random noise. All random jitter is gone. The shell is lit as one rounded
+panel per block (175 at the edges to 250 in the middle, like Create's tanks) with a few placed highlight/shadow strokes; the
+heads step from a shaded rim (196) to the head (226) and a bright crown (248); beads have a lit face beside a shaded one;
+the flange is bevelled (light above, shaded below); the saddles are a plain bevelled frame. Checked in game.
