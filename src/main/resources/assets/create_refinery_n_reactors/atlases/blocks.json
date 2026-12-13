@@ -12,7 +12,7 @@
     },
     {
       "type": "single",
-      "resource": "create_refinery_n_reactors:block/lidded_vessel/stirred_cap"
+      "resource": "create_refinery_n_reactors:block/stirred_tank/stirred_cap"
     }
   ]
 }

@@ -141,7 +141,7 @@ public final class TransportQualityGameTests {
     }
     @GameTest(template="test_petrochemical",timeoutTicks=150)
     public static void createPumpAddsBrineToWaterInStainlessStorage(GameTestHelper h) {
-        h.setBlock(SOURCE,CETransport.LIDDED_VESSEL.get());h.setBlock(TARGET,CETransport.LIDDED_VESSEL.get());
+        h.setBlock(SOURCE,CETransport.COVERED_STIRRED_TANK.get());h.setBlock(TARGET,CETransport.COVERED_STIRRED_TANK.get());
         h.setBlock(PIPE,straight(AllBlocks.FLUID_PIPE.getDefaultState()));
         h.setBlock(PUMP,AllBlocks.MECHANICAL_PUMP.getDefaultState().setValue(BlockStateProperties.FACING,Direction.EAST));
         h.setBlock(new BlockPos(2,2,4),AllBlocks.COGWHEEL.getDefaultState().setValue(BlockStateProperties.AXIS,Direction.Axis.X));

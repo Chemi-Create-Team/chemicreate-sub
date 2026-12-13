@@ -409,7 +409,7 @@ def plumbing(s, x, y, z):
 RING = {'reveal': [3, 1, 3, 5, 2, 5]}
 STEPS = {
     'reactor_plant_stirred': ('stirred', 2, ((1, 0), (-1, 0)), ('Building a stirred reactor', '撹拌反応槽を組み立てる'), [
-        ([4, 2, 4], 'Build a 3x3 lidded vessel and put an impeller into every layer. The vessel itself becomes the stirred reactor; Blaze Burners underneath heat reactions that need it. The square shell stays the same for every internal.',
+        ([4, 2, 4], 'Build a 3x3 stirred tank and put an impeller into every layer. The vessel itself becomes the stirred reactor; Blaze Burners underneath heat reactions that need it. The square shell stays the same for every internal.',
          '3×3のふた付き槽を組み、各段に撹拌翼を入れると、槽自身が撹拌反応槽になります。加熱が必要な反応は槽の下のブレイズバーナーで加熱します。内部部品を入れても四角い外形を保ちます。', RING),
         ([4, 3, 4], 'Stack the vessel one to four layers high and put an impeller into every layer; every stage runs one batch at a time.', '槽を1～4段に積み、各段に撹拌翼を入れます。1段ごとに1バッチを同時に処理します。', {'reveal': [3, 3, 3, 5, 4, 5]}),
         ([4, 3, 4], 'Keep the hatch shut.', 'ハッチは閉じておきます。', {'reveal': [3, 3, 3, 5, 3, 5]}),
@@ -435,7 +435,7 @@ def ponder():
         if t['id'] in STEPS:
             kind, sections, _, _, steps = STEPS[t['id']]
             t['height'] = sections + 5
-            t['components'] = COMPONENTS[kind] + ['lidded_vessel']
+            t['components'] = COMPONENTS[kind] + ['stirred_tank_vessel']
             t['steps'] = [{'target': target, 'key': f'step_{i}', **extra} for i, (target, _, _, extra) in enumerate(steps)]
     write(catalog, tutorials)
 

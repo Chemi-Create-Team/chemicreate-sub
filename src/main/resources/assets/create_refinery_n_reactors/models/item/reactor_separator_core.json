@@ -1,5 +1,5 @@
 {
-  "parent": "create_refinery_n_reactors:block/lidded_vessel/internal/reactor_separator_core_wide",
+  "parent": "create_refinery_n_reactors:block/stirred_tank/parts/internal/reactor_separator_core_wide",
   "display": {
     "gui": {
       "rotation": [

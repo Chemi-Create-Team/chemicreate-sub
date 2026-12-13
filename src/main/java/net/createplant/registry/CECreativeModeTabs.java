@@ -42,7 +42,7 @@ public class CECreativeModeTabs {
             .withTabFactory(SectionedCreativeTab::new)
             .hideTitle()
             .title(Component.translatable("itemGroup.create_refinery_n_reactors.base"))
-            .icon(() -> CETransport.LIDDED_VESSEL.asItem().getDefaultInstance())
+            .icon(() -> CETransport.STIRRED_TANK.asItem().getDefaultInstance())
             .displayItems((parameters, output) -> display(only(output, CreatePlant.MOD_ID)))
             .build()
     );

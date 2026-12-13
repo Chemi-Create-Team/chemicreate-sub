@@ -1,7 +1,7 @@
 package net.createplant.client;
 
 import net.createmod.ponder.foundation.ui.PonderUI;
-import net.createplant.block.entity.LiddedVesselBlockEntity;
+import net.createplant.block.entity.StirredTankBlockEntity;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -18,12 +18,12 @@ final class VesselClientCheck {
         if (mc.font.split(note,178).size()>2) throw new IllegalStateException("Vessel recipe note does not fit its two-line area: "+note.getString());
         var world = ui.getActiveScene().getWorld();
         for (String name : new String[]{"window_frost", "sludge"}) {
-            var sprite = mc.getTextureAtlas(net.minecraft.world.inventory.InventoryMenu.BLOCK_ATLAS).apply(net.createplant.CreatePlant.location("block/lidded_vessel/"+name));
+            var sprite = mc.getTextureAtlas(net.minecraft.world.inventory.InventoryMenu.BLOCK_ATLAS).apply(net.createplant.CreatePlant.location("block/stirred_tank/"+name));
             if (sprite.contents().name().equals(net.minecraft.client.renderer.texture.MissingTextureAtlasSprite.getLocation()))
                 throw new IllegalStateException("Missing vessel material: "+name);
         }
         var pos = new BlockPos(3, 2, 3);
-        if (!(world.getBlockEntity(pos) instanceof LiddedVesselBlockEntity vessel) || !vessel.windowsEnabled())
+        if (!(world.getBlockEntity(pos) instanceof StirredTankBlockEntity vessel) || !vessel.windowsEnabled())
             throw new IllegalStateException("Vessel inspection windows are not enabled");
         verifyWindowQuads(mc, world, vessel);
         boolean fluid = false, item = false;
@@ -36,17 +36,17 @@ final class VesselClientCheck {
             throw new IllegalStateException("Cold vessel lesson has no temperature-driven frost");
     }
 
-    static void verifyWindowQuads(Minecraft mc, net.minecraft.world.level.BlockAndTintGetter world, LiddedVesselBlockEntity vessel) {
+    static void verifyWindowQuads(Minecraft mc, net.minecraft.world.level.BlockAndTintGetter world, StirredTankBlockEntity vessel) {
         int openings = 0;
         for (int layer = 0; layer < vessel.getHeight(); layer++) for (int x = 0; x < vessel.getWidth(); x++) for (int z = 0; z < vessel.getWidth(); z++) {
             var cellPos = vessel.getBlockPos().offset(x, layer, z);
-            if (!(world.getBlockEntity(cellPos) instanceof LiddedVesselBlockEntity cell)) throw new IllegalStateException("Missing vessel cell");
-            var profile = LiddedVesselWindowModel.profile(cell);
+            if (!(world.getBlockEntity(cellPos) instanceof StirredTankBlockEntity cell)) throw new IllegalStateException("Missing vessel cell");
+            var profile = StirredTankWindowModel.profile(cell);
             var state = cell.getBlockState();
             var model = mc.getBlockRenderer().getBlockModel(state);
             var data = model.getModelData(world, cellPos, state, ModelData.EMPTY);
             for (var opening : profile.openings()) {
-                if (vessel.getWidth() == 3 && layer == 0 && opening.box().minY < net.createplant.block.LiddedVesselBlock.DISH_RIM_HEIGHT / 16d)
+                if (vessel.getWidth() == 3 && layer == 0 && opening.box().minY < net.createplant.block.StirredTankBlock.DISH_RIM_HEIGHT / 16d)
                     throw new IllegalStateException("A window overlaps the tapered floor at " + cellPos);
                 openings++;
                 int axis = opening.face().getAxis().ordinal(), u = axis == 0 ? 2 : 0;

@@ -5,8 +5,8 @@ import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllSpriteShifts;
 import com.simibubi.create.content.fluids.tank.FluidTankBlockEntity;
 import com.simibubi.create.foundation.block.connected.CTSpriteShiftEntry;
-import net.createplant.block.LiddedVesselBlock;
-import net.createplant.block.entity.LiddedVesselBlockEntity;
+import net.createplant.block.StirredTankBlock;
+import net.createplant.block.entity.StirredTankBlockEntity;
 import net.createplant.registry.CEProcessFluids;
 import net.createplant.registry.CEReactor;
 import net.createplant.registry.CETransport;
@@ -63,11 +63,11 @@ final class VesselWorldClientCheck {
                 for (int x = -1; x <= (DRIVE_VIEW ? 24 : 18); x++) for (int z = -1; z <= 3; z++)
                     level.setBlock(new BlockPos(x, y - (DRIVE_VIEW ? 7 : 1), z), Blocks.SMOOTH_STONE.defaultBlockState(), Block.UPDATE_ALL);
                 // Inspect the left-side ladders and the tank windows from the same front view.
-                var state = CETransport.LIDDED_VESSEL.get().defaultBlockState().setValue(LiddedVesselBlock.HINGE, Direction.NORTH);
+                var state = CETransport.STIRRED_TANK.get().defaultBlockState().setValue(StirredTankBlock.HINGE, Direction.NORTH);
                 for (int i = 0; i < origins.length; i++) {
                     int width = i == 3 ? 3 : 2;
                     for (int dy = 0; dy < 2; dy++) for (int x = 0; x < width; x++) for (int z = 0; z < width; z++)
-                        level.setBlock(origins[i].offset(x, dy, z), i == 3 ? CETransport.STIRRED_TANK.get().defaultBlockState().setValue(LiddedVesselBlock.HINGE, Direction.NORTH) : state, Block.UPDATE_ALL);
+                        level.setBlock(origins[i].offset(x, dy, z), i == 3 ? CETransport.STIRRED_TANK.get().defaultBlockState().setValue(StirredTankBlock.HINGE, Direction.NORTH) : state, Block.UPDATE_ALL);
                 }
                 if (DRIVE_VIEW) for (int dy = 0; dy < 2; dy++) for (int x = 0; x < 3; x++) for (int z = 0; z < 3; z++)
                     level.setBlock(reference.offset(x, dy, z), AllBlocks.FLUID_TANK.getDefaultState(), Block.UPDATE_ALL);
@@ -142,7 +142,7 @@ final class VesselWorldClientCheck {
     }
 
     private static void prepare(ServerLevel level, BlockPos origin, int index) {
-        if (!(level.getBlockEntity(origin) instanceof LiddedVesselBlockEntity vessel))
+        if (!(level.getBlockEntity(origin) instanceof StirredTankBlockEntity vessel))
             throw new IllegalStateException("Missing vessel at " + origin);
         var owner = vessel.getControllerBE();
         if (owner == null || owner.getWidth() != (index == 3 ? 3 : 2) || owner.getHeight() != 2)
@@ -172,8 +172,8 @@ final class VesselWorldClientCheck {
             int expected = capIndex(mc, reference.offset(x, 0, z), Direction.DOWN, AllSpriteShifts.FLUID_TANK_TOP);
             if (actual != expected) throw new IllegalStateException("Bottom cap differs from Create at " + x + "," + z + ": " + actual + "/" + expected);
             int top = capIndex(mc, reference.offset(x, 1, z), Direction.UP, AllSpriteShifts.FLUID_TANK_TOP);
-            if (LiddedVesselRenderer.capTextureIndex(x, z) != top)
-                throw new IllegalStateException("Top cap differs from Create at " + x + "," + z + ": " + LiddedVesselRenderer.capTextureIndex(x, z) + "/" + top);
+            if (StirredTankRenderer.capTextureIndex(x, z) != top)
+                throw new IllegalStateException("Top cap differs from Create at " + x + "," + z + ": " + StirredTankRenderer.capTextureIndex(x, z) + "/" + top);
         }
         LoggerFactory.getLogger(VesselWorldClientCheck.class).info("VESSEL CAPS CLIENT: all nine top and bottom tiles match the native Create 3x3 tank");
     }
@@ -197,21 +197,21 @@ final class VesselWorldClientCheck {
     private static void verify(Minecraft mc) {
         for (int i = 0; i < origins.length; i++) {
             var origin = origins[i];
-            if (!(mc.level.getBlockEntity(origin) instanceof LiddedVesselBlockEntity vessel))
+            if (!(mc.level.getBlockEntity(origin) instanceof StirredTankBlockEntity vessel))
                 throw new IllegalStateException("Client is missing vessel " + i);
             var owner = vessel.getControllerBE();boolean windowed = i > 0;
             if (owner == null || owner.getWidth() != (i == 3 ? 3 : 2) || owner.getHeight() != 2 || owner.formed() != (i == 3) || i == 3 && owner.sections() != 2)
                 throw new IllegalStateException("Client vessel structure has not synchronized: " + i + (owner == null ? " no owner" : " " + owner.getWidth() + "x" + owner.getHeight() + " formed=" + owner.formed() + " sections=" + owner.sections()));
             int width = owner.getWidth();
             for (int y = 0; y < 2; y++) for (int x = 0; x < width; x++) for (int z = 0; z < width; z++) {
-                if (!(mc.level.getBlockEntity(origin.offset(x, y, z)) instanceof LiddedVesselBlockEntity cell) || cell.windowsEnabled() != windowed)
+                if (!(mc.level.getBlockEntity(origin.offset(x, y, z)) instanceof StirredTankBlockEntity cell) || cell.windowsEnabled() != windowed)
                     throw new IllegalStateException("Client window flags disagree for vessel " + i);
-                if (cell.getBlockState().getValue(LiddedVesselBlock.LADDER) != (x == 0 && z == 0))
+                if (cell.getBlockState().getValue(StirredTankBlock.LADDER) != (x == 0 && z == 0))
                     throw new IllegalStateException("The ladder is not at the left end of the left wall: " + i);
             }
             for (int y = 0; y < 2; y++) for (int x = 0; x < width; x++) for (int z = 0; z < width; z++) {
                 var pos = origin.offset(x, y, z);var state = mc.level.getBlockState(pos);
-                if (CETransport.LIDDED_VESSEL.get().hasShaftTowards(mc.level, pos, state, Direction.DOWN))
+                if (CETransport.STIRRED_TANK.get().hasShaftTowards(mc.level, pos, state, Direction.DOWN))
                     throw new IllegalStateException("The vessel casing exposes an external shaft at " + pos);
             }
             if (i == 3) {

@@ -27,7 +27,7 @@ import net.createplant.block.WetProcessStructure;
 import net.createplant.block.entity.BatteryTerminalBlockEntity;
 import net.createplant.block.entity.ElectrolysisControllerBlockEntity;
 import net.createplant.block.entity.ElectrolysisFurnaceBlockEntity;
-import net.createplant.block.entity.LiddedVesselBlockEntity;
+import net.createplant.block.entity.StirredTankBlockEntity;
 import net.createplant.block.entity.WetProcessBlockEntity;
 import net.createplant.chemistry.ReactorModule;
 import net.createplant.compat.electro.FurnaceBusbarBlock;
@@ -377,16 +377,16 @@ public final class BatteryPlaytestWorld {
         var b1 = new BlockPos(-12, -58, 12);
         for (int layer = 1; layer <= 2; layer++) ReactorGameTests.layer(level, b1, layer);
         straight(ACID, Direction.WEST, mid(b1, Direction.EAST).east());
-        ((LiddedVesselBlockEntity) level.getBlockEntity(b1)).toggleLid();
+        ((StirredTankBlockEntity) level.getBlockEntity(b1)).toggleLid();
         plant.sign(b1.north(2), "硫酸の槽：ハッチを開けてある");
         var b2 = new BlockPos(-26, -58, 12);
         var b3 = new BlockPos(-38, -58, 12);
         for (int layer = 1; layer <= 2; layer++) { ReactorGameTests.layer(level, b2, layer);ReactorGameTests.layer(level, b3, layer); }
         LATER.add(new Object[] {"苛性ソーダ・水の槽", (Part) l -> {
-            var alkali = (LiddedVesselBlockEntity) ((LiddedVesselBlockEntity) l.getBlockEntity(b2)).getControllerBE();
+            var alkali = (StirredTankBlockEntity) ((StirredTankBlockEntity) l.getBlockEntity(b2)).getControllerBE();
             alkali.getTankInventory().fill(new FluidStack(fluid("caustic_soda_solution"), 8000), IFluidHandler.FluidAction.EXECUTE);
             alkali.toggleLid();
-            var water = (LiddedVesselBlockEntity) ((LiddedVesselBlockEntity) l.getBlockEntity(b3)).getControllerBE();
+            var water = (StirredTankBlockEntity) ((StirredTankBlockEntity) l.getBlockEntity(b3)).getControllerBE();
             water.getTankInventory().fill(new FluidStack(net.minecraft.world.level.material.Fluids.WATER, 8000), IFluidHandler.FluidAction.EXECUTE);
             water.toggleLid();
         }});

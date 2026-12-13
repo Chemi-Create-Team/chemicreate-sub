@@ -9,7 +9,7 @@ import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
 import com.simibubi.create.content.equipment.goggles.GoggleOverlayRenderer;
 import java.util.List;
 import net.createplant.block.entity.AbsorptionTowerBlockEntity;
-import net.createplant.block.entity.LiddedVesselBlockEntity;
+import net.createplant.block.entity.StirredTankBlockEntity;
 import net.createplant.client.ProcessGoggles;
 import net.createplant.registry.CEReactor;
 import net.minecraft.client.gui.GuiGraphics;
@@ -41,7 +41,7 @@ public class GoggleOverlayMixin {
     private static int createPlant$fitWidth(GuiGraphics graphics, Operation<Integer> original, @Local(name = "be") BlockEntity source,
         @Local(name = "tooltipTextWidth") int textWidth, @Local(name = "tooltipHeight") int textHeight, @Share("tooltipScale") LocalFloatRef scale) {
         int width = original.call(graphics);
-        boolean stirred = source instanceof LiddedVesselBlockEntity vessel && vessel.stirred();
+        boolean stirred = source instanceof StirredTankBlockEntity vessel && vessel.stirred();
         if (!stirred && !(source instanceof AbsorptionTowerBlockEntity) && (source == null || !source.getBlockState().is(CEReactor.LARGE_ABSORPTION_RING.get()))) return width;
         float fit = Math.min(1, (float) width / (textWidth + 40));
         if (stirred) fit = Math.min(fit, (float) graphics.guiHeight() / (textHeight + 40));

@@ -205,7 +205,7 @@ public class ReactorMachineBlockEntity extends KineticBlockEntity {
 
     public IFluidHandler processRecoveryPort() {
         return new IFluidHandler() {
-            private boolean live() { return !isRemoved() && (!(ReactorMachineBlockEntity.this instanceof LiddedVesselBlockEntity vessel) || vessel.isController()); }
+            private boolean live() { return !isRemoved() && (!(ReactorMachineBlockEntity.this instanceof StirredTankBlockEntity vessel) || vessel.isController()); }
             @Override public int getTanks() { return tanks.length; }
             @Override public FluidStack getFluidInTank(int slot) { return live() && slot>=0 && slot<tanks.length ? tanks[slot].copy() : FluidStack.EMPTY; }
             @Override public int getTankCapacity(int slot) { return slot>=0 && slot<tanks.length ? tankCapacity(tanks[slot]) : 0; }
@@ -231,7 +231,7 @@ public class ReactorMachineBlockEntity extends KineticBlockEntity {
         if (bank<0 || bank>=tanks.length || isRemoved() || !tanks[bank].isEmpty() && processGasContent(bank).isEmpty() || tanks[bank].isEmpty() && (!inputTank(bank) || !ready())) return null;
         FluidStack initial=processGasContent(bank);int generation=epoch;
         return new IFluidHandler() {
-            private boolean live() { return !isRemoved() && generation==epoch && (!(ReactorMachineBlockEntity.this instanceof LiddedVesselBlockEntity vessel) || vessel.isController() && !vessel.open()); }
+            private boolean live() { return !isRemoved() && generation==epoch && (!(ReactorMachineBlockEntity.this instanceof StirredTankBlockEntity vessel) || vessel.isController() && !vessel.open()); }
             @Override public int getTanks() { return 1; }
             @Override public FluidStack getFluidInTank(int slot) { return slot==0 && live() ? processGasContent(bank) : FluidStack.EMPTY; }
             @Override public int getTankCapacity(int slot) { return slot==0 ? tankCapacity(tanks[bank]) : 0; }
@@ -281,7 +281,7 @@ public class ReactorMachineBlockEntity extends KineticBlockEntity {
     /** Any part of a formed fluid heat exchanger gives out the ice it has frozen; the ice remains owned by its controller. */
 
     /** Every face of a vertical vessel takes feed and gives products; the reaction charge is reached the same way. */
-    public IItemHandler itemPort() { return module()==ReactorModule.STIRRED || module()==ReactorModule.NONE && this instanceof LiddedVesselBlockEntity ? chargePort : null; }
+    public IItemHandler itemPort() { return module()==ReactorModule.STIRRED || module()==ReactorModule.NONE && this instanceof StirredTankBlockEntity ? chargePort : null; }
     /** A vertical process vessel must be closed to run. */
     protected boolean vesselOpen() { return false; }
     /** Nothing but the main liquid is in the vessel: no other feed and no charge. */
@@ -648,8 +648,8 @@ public class ReactorMachineBlockEntity extends KineticBlockEntity {
     /** Electric replacements withdraw paid heat; ordinary burners keep their existing heat budget. */
     public double takeBurnerHeat(double requested) {
         if (!(requested>0)) return 0;
-        int width=this instanceof LiddedVesselBlockEntity vessel ? vessel.getWidth() : 3;
-        BlockPos floor=this instanceof LiddedVesselBlockEntity ? worldPosition.below() : worldPosition.offset(-1,0,-1);
+        int width=this instanceof StirredTankBlockEntity vessel ? vessel.getWidth() : 3;
+        BlockPos floor=this instanceof StirredTankBlockEntity ? worldPosition.below() : worldPosition.offset(-1,0,-1);
         double supplied=0;
         for (int x=0;x<width;x++) for (int z=0;z<width;z++) {
             BlockPos at=floor.offset(x,0,z);
@@ -663,8 +663,8 @@ public class ReactorMachineBlockEntity extends KineticBlockEntity {
     /** The hottest heater under the vessel footprint. */
     private com.simibubi.create.content.processing.burner.BlazeBurnerBlock.HeatLevel burnerHeat() {
         var heat=com.simibubi.create.content.processing.burner.BlazeBurnerBlock.HeatLevel.NONE;
-        int width=this instanceof LiddedVesselBlockEntity vessel ? vessel.getWidth() : 3;
-        BlockPos floor=this instanceof LiddedVesselBlockEntity ? worldPosition.below() : worldPosition.offset(-1,0,-1);
+        int width=this instanceof StirredTankBlockEntity vessel ? vessel.getWidth() : 3;
+        BlockPos floor=this instanceof StirredTankBlockEntity ? worldPosition.below() : worldPosition.offset(-1,0,-1);
         for (int x=0;x<width;x++) for (int z=0;z<width;z++) {
             if (!this.level.hasChunkAt(floor.offset(x,0,z))) continue;
             var level=com.simibubi.create.content.processing.basin.BasinBlockEntity.getHeatLevelOf(this.level.getBlockState(floor.offset(x,0,z)));
@@ -987,7 +987,7 @@ public class ReactorMachineBlockEntity extends KineticBlockEntity {
     private class ChargePort implements IItemHandler {
         @Override public int getSlots() { return CHARGE_SLOTS; }
         @Override public ItemStack getStackInSlot(int slot) { return charge.getStackInSlot(slot); }
-        private boolean available() { return !isRemoved() && level!=null && (!(ReactorMachineBlockEntity.this instanceof LiddedVesselBlockEntity vessel) || vessel.isController()) && (module()==ReactorModule.NONE || module()==ReactorModule.STIRRED || ready()); }
+        private boolean available() { return !isRemoved() && level!=null && (!(ReactorMachineBlockEntity.this instanceof StirredTankBlockEntity vessel) || vessel.isController()) && (module()==ReactorModule.NONE || module()==ReactorModule.STIRRED || ready()); }
         @Override public ItemStack insertItem(int slot,ItemStack stack,boolean simulate) { return isItemValid(slot,stack) && available() ? charge.insertItem(slot,stack,simulate) : stack; }
         @Override public ItemStack extractItem(int slot,int amount,boolean simulate) { return slot>=0 && slot<CHARGE_SLOTS && (module()==ReactorModule.NONE || module()==ReactorModule.STIRRED || !formed || slot>=FEED_SLOTS) && available() ? charge.extractItem(slot,amount,simulate) : ItemStack.EMPTY; }
         @Override public int getSlotLimit(int slot) { return charge.getSlotLimit(slot); }
@@ -1024,7 +1024,7 @@ public class ReactorMachineBlockEntity extends KineticBlockEntity {
         }
         return count;
     }
-    /** How much gas the process may hold in all its buffers together; a lidded vessel bounds it by its volume. */
+    /** How much gas the process may hold in all its buffers together; a stirred tank bounds it by its volume. */
     protected int processGasLimit() { return Integer.MAX_VALUE; }
     protected int batchGasLimit() { return processGasLimit(); }
     private static long gasIn(FluidStack[] fluids) { long total=0;for (var fluid:fluids) if (net.createplant.thermal.FluidState.gas(fluid)) total+=fluid.getAmount();return total; }

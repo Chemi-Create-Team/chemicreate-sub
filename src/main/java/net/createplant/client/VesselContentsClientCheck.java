@@ -2,8 +2,8 @@ package net.createplant.client;
 
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.content.kinetics.motor.CreativeMotorBlockEntity;
-import net.createplant.block.LiddedVesselBlock;
-import net.createplant.block.entity.LiddedVesselBlockEntity;
+import net.createplant.block.StirredTankBlock;
+import net.createplant.block.entity.StirredTankBlockEntity;
 import net.createplant.chemistry.ReactorModule;
 import net.createplant.registry.CEReactor;
 import net.createplant.registry.CETransport;
@@ -41,7 +41,7 @@ final class VesselContentsClientCheck {
                 var level=server.overworld();level.setDayTime(6000);
                 for(int x=-1;x<=18;x++)for(int z=-1;z<=3;z++)level.setBlock(new BlockPos(x,y-2,z),Blocks.SMOOTH_STONE.defaultBlockState(),Block.UPDATE_ALL);
                 for(var origin:origins)for(int dy=0;dy<2;dy++)for(int x=0;x<3;x++)for(int z=0;z<3;z++)
-                    level.setBlock(origin.offset(x,dy,z),CETransport.STIRRED_TANK.get().defaultBlockState().setValue(LiddedVesselBlock.HINGE,Direction.NORTH),Block.UPDATE_ALL);
+                    level.setBlock(origin.offset(x,dy,z),CETransport.STIRRED_TANK.get().defaultBlockState().setValue(StirredTankBlock.HINGE,Direction.NORTH),Block.UPDATE_ALL);
                 var player=server.getPlayerList().getPlayer(id);player.getAbilities().flying=true;player.onUpdateAbilities();
                 player.connection.teleport(9,y+4,24,180,10);
                 ready=1;
@@ -71,7 +71,7 @@ final class VesselContentsClientCheck {
             try {
                 var level=server.overworld();
                 for(int i=0;i<origins.length;i++) {
-                    var origin=origins[i];var owner=((LiddedVesselBlockEntity)level.getBlockEntity(origin)).getControllerBE();
+                    var origin=origins[i];var owner=((StirredTankBlockEntity)level.getBlockEntity(origin)).getControllerBE();
                     if(stage==1){
                         level.setBlock(owner.stirrerPos(), CEReactor.STIRRER.get().defaultBlockState(), 3);
                         owner.validateStructure();owner.toggleWindows();
@@ -104,7 +104,7 @@ final class VesselContentsClientCheck {
 
     private static void verify(Minecraft mc,double expected) {
         for(int i=0;i<origins.length;i++) {
-            var owner=((LiddedVesselBlockEntity)mc.level.getBlockEntity(origins[i])).getControllerBE();
+            var owner=((StirredTankBlockEntity)mc.level.getBlockEntity(origins[i])).getControllerBE();
             if(owner==null || owner.getWidth()!=3 || owner.getHeight()!=2 || !owner.formed() || owner.module()!=ReactorModule.STIRRED || !owner.openTop())
                 throw new IllegalStateException("Stirrer, dimensions or roof opening did not synchronize: "+origins[i]);
             long amount=0;for(int slot=0;slot<owner.displayedFluidSlots();slot++)amount+=owner.displayedLiquid(slot).getAmount();

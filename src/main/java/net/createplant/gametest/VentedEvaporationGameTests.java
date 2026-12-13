@@ -2,7 +2,7 @@ package net.createplant.gametest;
 
 import com.simibubi.create.content.processing.burner.BlazeBurnerBlockEntity;
 import net.createplant.CreatePlant;
-import net.createplant.block.entity.LiddedVesselBlockEntity;
+import net.createplant.block.entity.StirredTankBlockEntity;
 import net.createplant.chemistry.ReactorModule;
 import net.createplant.registry.CEChlorAlkali;
 import net.createplant.registry.CEMetals;
@@ -28,29 +28,29 @@ public class VentedEvaporationGameTests {
     private static final int FEED = 500, STEAM_KG = 400;
     private static final int BATCHES = 4;
 
-    private static LiddedVesselBlockEntity evaporator(GameTestHelper h) {
-        var vessel = (LiddedVesselBlockEntity) ReactorGameTests.assemble(h.getLevel(), h.absolutePos(BASE), ReactorModule.STIRRED, 1);
+    private static StirredTankBlockEntity evaporator(GameTestHelper h) {
+        var vessel = (StirredTankBlockEntity) ReactorGameTests.assemble(h.getLevel(), h.absolutePos(BASE), ReactorModule.STIRRED, 1);
         h.assertTrue(ReactorGameTests.in(vessel).fill(new FluidStack(CEChlorAlkali.SODIUM_ALUMINATE.get(), FEED * BATCHES), EXECUTE) == FEED * BATCHES, "The vessel takes the liquor");
         ReactorGameTests.heat(vessel, com.simibubi.create.content.processing.recipe.HeatCondition.HEATED);
         ((BlazeBurnerBlockEntity) h.getLevel().getBlockEntity(vessel.getBlockPos().below())).isCreative = true;
         return vessel;
     }
 
-    private static int steamIn(LiddedVesselBlockEntity vessel) {
+    private static int steamIn(StirredTankBlockEntity vessel) {
         int steam = 0;
-        for (int i = 0; i < LiddedVesselBlockEntity.PROCESS_TANKS; i++) if (Steam.is(vessel.processGasContent(i))) steam += vessel.processGasContent(i).getAmount();
+        for (int i = 0; i < StirredTankBlockEntity.PROCESS_TANKS; i++) if (Steam.is(vessel.processGasContent(i))) steam += vessel.processGasContent(i).getAmount();
         return steam;
     }
 
-    private static int crystals(LiddedVesselBlockEntity vessel) {
+    private static int crystals(StirredTankBlockEntity vessel) {
         var items = vessel.itemPort();
         return items.getStackInSlot(vessel.inputItemSlots()).is(CEMetals.SODIUM_ALUMINATE_CRYSTALS.get()) ? items.getStackInSlot(vessel.inputItemSlots()).getCount() : 0;
     }
 
     /** The liquor not yet boiled: the feed buffers and the vessel's own tank, in mB. */
-    private static int liquor(LiddedVesselBlockEntity vessel) {
+    private static int liquor(StirredTankBlockEntity vessel) {
         int left = vessel.getTankInventory().getFluidAmount();
-        for (int i = 0; i < LiddedVesselBlockEntity.PROCESS_TANKS; i++) if (vessel.processLiquidContent(i).is(CEChlorAlkali.SODIUM_ALUMINATE.get())) left += vessel.processLiquidContent(i).getAmount();
+        for (int i = 0; i < StirredTankBlockEntity.PROCESS_TANKS; i++) if (vessel.processLiquidContent(i).is(CEChlorAlkali.SODIUM_ALUMINATE.get())) left += vessel.processLiquidContent(i).getAmount();
         return left;
     }
 

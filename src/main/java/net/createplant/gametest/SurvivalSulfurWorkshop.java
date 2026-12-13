@@ -8,7 +8,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import net.createplant.CreatePlant;
-import net.createplant.block.entity.LiddedVesselBlockEntity;
+import net.createplant.block.entity.StirredTankBlockEntity;
 import net.createplant.registry.CEFluids;
 import net.createplant.registry.CEItems;
 import net.createplant.registry.CEReactor;
@@ -128,7 +128,7 @@ final class SurvivalSulfurWorkshop {
             phase = 1;
             return false;
         }
-        var controller = entity(level, vessel, LiddedVesselBlockEntity.class);
+        var controller = entity(level, vessel, StirredTankBlockEntity.class);
         if (phase == 1) {
             if (sulfurChest == null || now - built < 20) return false;
             wet.prepare();
@@ -268,7 +268,7 @@ final class SurvivalSulfurWorkshop {
         wheel(level, drive.north(2), Direction.EAST);
     }
 
-    static int gas(LiddedVesselBlockEntity controller, Fluid fluid) {
+    static int gas(StirredTankBlockEntity controller, Fluid fluid) {
         int amount = 0;
         for (int slot = 0; slot < controller.displayedFluidSlots(); slot++) {
             var stack = controller.displayedGas(slot);
@@ -277,7 +277,7 @@ final class SurvivalSulfurWorkshop {
         return amount;
     }
 
-    private List<Map<String, Object>> gasBuffers(LiddedVesselBlockEntity controller) {
+    private List<Map<String, Object>> gasBuffers(StirredTankBlockEntity controller) {
         var contents = new ArrayList<Map<String, Object>>();
         for (int slot = 0; slot < controller.displayedFluidSlots(); slot++) {
             FluidStack gas = controller.displayedGas(slot);

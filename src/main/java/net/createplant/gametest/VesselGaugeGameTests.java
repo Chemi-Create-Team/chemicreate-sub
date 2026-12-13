@@ -2,7 +2,7 @@ package net.createplant.gametest;
 
 import java.util.ArrayList;
 import net.createplant.CreatePlant;
-import net.createplant.block.entity.LiddedVesselBlockEntity;
+import net.createplant.block.entity.StirredTankBlockEntity;
 import net.createplant.compat.display.MachineReadings;
 import net.createplant.chemistry.ReactorModule;
 import net.createplant.registry.CEReactor;
@@ -36,9 +36,9 @@ import net.neoforged.neoforge.items.ItemStackHandler;
 @GameTestHolder(CreatePlant.MOD_ID) @PrefixGameTestTemplate(false)
 public class VesselGaugeGameTests {
     private static final BlockPos BASE=new BlockPos(5,3,5), TAP=BASE.west();
-    private static LiddedVesselBlockEntity vessel(GameTestHelper h) {
-        for(int x=0;x<2;x++)for(int z=0;z<2;z++)h.setBlock(BASE.offset(x,0,z),CETransport.LIDDED_VESSEL.get());
-        var owner=((LiddedVesselBlockEntity)h.getBlockEntity(BASE)).getControllerBE();
+    private static StirredTankBlockEntity vessel(GameTestHelper h) {
+        for(int x=0;x<2;x++)for(int z=0;z<2;z++)h.setBlock(BASE.offset(x,0,z),CETransport.COVERED_STIRRED_TANK.get());
+        var owner=((StirredTankBlockEntity)h.getBlockEntity(BASE)).getControllerBE();
         owner.getTankInventory().fill(FluidThermal.at(new FluidStack(Fluids.WATER,4000),400),FluidAction.EXECUTE);
         return owner;
     }

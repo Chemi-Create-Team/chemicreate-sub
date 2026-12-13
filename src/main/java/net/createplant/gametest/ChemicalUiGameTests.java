@@ -4,7 +4,7 @@ import com.google.gson.JsonParser;
 import java.util.HashMap;
 import net.createplant.CreatePlant;
 import net.createplant.block.ProcessPorts;
-import net.createplant.block.entity.LiddedVesselBlockEntity;
+import net.createplant.block.entity.StirredTankBlockEntity;
 import net.createplant.chemistry.ChemicalReadout;
 import net.createplant.chemistry.FluidChemicalRegistry;
 import net.createplant.chemistry.FluidChemicalRegistry.ChemicalHazard;
@@ -138,8 +138,8 @@ public final class ChemicalUiGameTests {
     public static void aBareHandPurgesOnlyAnExposedDrain(GameTestHelper h) {
         var relative = new BlockPos(5, 4, 5);
         var pos = h.absolutePos(relative);
-        h.setBlock(relative, CETransport.LIDDED_VESSEL.get());
-        var vessel = (LiddedVesselBlockEntity) h.getBlockEntity(relative);
+        h.setBlock(relative, CETransport.COVERED_STIRRED_TANK.get());
+        var vessel = (StirredTankBlockEntity) h.getBlockEntity(relative);
         vessel.getTankInventory().setFluid(new FluidStack(Fluids.WATER, 700));
         h.assertTrue(ProcessPorts.at(vessel, Direction.DOWN) == ProcessPorts.Kind.DRAIN, "The down-facing physical port is identified as a drain");
         var player = h.makeMockPlayer(GameType.SURVIVAL);

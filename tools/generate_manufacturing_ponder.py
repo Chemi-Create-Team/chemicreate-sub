@@ -137,7 +137,7 @@ def simple_units():
     units['resin_absorber'] = (scene, (5, 1, 5), (7, 1, 5), (3, 1, 5))
 
     scene = ponder.Structure(11, 7)
-    scene.block(5, 2, 5, NS + 'lidded_vessel', bottom='true', hatch='none', open='false', drive='false', axis='y', facing='north', ladder='true', north='true', south='true', east='true', west='true')
+    scene.block(5, 2, 5, NS + 'stirred_tank', bottom='true', hatch='none', open='false', drive='false', axis='y', facing='north', ladder='true', north='true', south='true', east='true', west='true')
     scene.burner(5, 1, 5)
     units['heating'] = (scene, (5, 2, 5), (5, 2, 5), (5, 3, 5))
 
@@ -246,7 +246,7 @@ def radiator(scene, x, z):
 def load_units():
     units = {}
     scene = ponder.Structure(11, 7)
-    scene.block(5, 2, 5, NS + 'lidded_vessel', bottom='true', hatch='none', open='false', drive='false', axis='y', facing='north', ladder='true', north='true', south='true', east='true', west='true')
+    scene.block(5, 2, 5, NS + 'stirred_tank', bottom='true', hatch='none', open='false', drive='false', axis='y', facing='north', ladder='true', north='true', south='true', east='true', west='true')
     scene.burner(5, 1, 5)
     units['heating'] = (scene, (5, 2, 5), (5, 2, 5), (5, 3, 5))
 
@@ -448,9 +448,9 @@ route('chlor_alkali', ('From salt to chlorine, soda and cleaning products', '塩
 
 route('petrochemical_feedstocks', ('Polymers 1 — oil to separated feedstocks', '樹脂の製造1　原油から原料ガスまで', '树脂制造1　原油到分离原料'),
     ['createdieselgenerators:crude_oil_bucket', 'createdieselgenerators:gasoline_bucket', 'naphtha_bucket', 'lubricating_oil_bucket', 'naphtha_bucket', 'ethylene_bucket', 'propylene_bucket'], [
-    step('heating', None, 'Heat crude oil in a lidded vessel before distillation. The tower accepts crude at 620 K or above.', 'ふた付き槽で原油を予熱します。分留塔は620 K以上の原油を受け入れます。', '在带盖槽内预热原油，分馏塔接受620 K以上的原油。', 'createdieselgenerators:crude_oil_bucket'),
+    step('heating', None, 'Heat crude oil in a stirred tank before distillation. The tower accepts crude at 620 K or above.', 'ふた付き槽で原油を予熱します。分留塔は620 K以上の原油を受け入れます。', '在带盖槽内预热原油，分馏塔接受620 K以上的原油。', 'createdieselgenerators:crude_oil_bucket'),
     step('column', 'process:distill_crude', 'Crude oil needs a column at least five layers high. In this 14-layer example, feed east at layer three and collect each north outlet separately.', '原油は2×2・最低5段で分留します。図の14段塔では東面3段目へ送り、北面の各出口を別タンクへつなぎます。', '原油使用2×2、至少五层塔。图示十四层塔从第三层东面供料，北侧各出口分别接罐。'),
-    step('heating', None, 'Heat ordinary naphtha in a lidded vessel to 720 K. Supply cracking water separately.', '通常のナフサをふた付き槽で720 Kまで加熱し、分解用の水を別配管から供給します。', '将普通石脑油在带盖槽内加热至720 K，另一路供给裂解所需的水。', 'naphtha_bucket'),
+    step('heating', None, 'Heat ordinary naphtha in a stirred tank to 720 K. Supply cracking water separately.', '通常のナフサをふた付き槽で720 Kまで加熱し、分解用の水を別配管から供給します。', '将普通石脑油在带盖槽内加热至720 K，另一路供给裂解所需的水。', 'naphtha_bucket'),
     step('catalytic', 'process:crack_naphtha', 'Load a cracking catalyst into a reaction tower. Feed hot naphtha and water into a bottom-layer side; recover the hot olefin mixture from the bottom layer.', '反応塔に分解触媒を入れます。高温ナフサと水を最下段の側面へ送り、高温オレフィン混合物を最下段から回収します。', '向反应塔装入裂化催化剂，从底层侧面送入热石脑油和水，从底层回收热烯烃混合物。'),
     step('cooling', None, 'Cool the hot mixture before the next separation. Collect the cooled stream from the opposite side port and send it to the tower.', '高温混合物を次の分離前に冷やします。反対側の側面口から冷却後の流れを取り出し、分留塔へ送ります。', '下一次分离前冷却热混合物，从对侧侧面口回收冷却流并送入分馏塔。'),
     step('column', 'process:separate_olefins', 'Separate the cold olefins into ethylene and propylene. These feeds continue to the second chapter of this polymer family.', '冷却済みのオレフィンをエチレンとプロピレンへ分けます。この系列の次の章で、樹脂と成形品へ進みます。', '把冷烯烃分为乙烯和丙烯，接着在本系列下一章制成树脂和成型品。'),
@@ -458,7 +458,7 @@ route('petrochemical_feedstocks', ('Polymers 1 — oil to separated feedstocks',
 
 route('polymers', ('Polymers 2 — pellets, resin and finished products', '樹脂の製造2　樹脂粒から成形品まで', '树脂制造2　树脂粒到成品'),
     ['molten_polyethylene_bucket', 'molten_polypropylene_bucket', 'polyethylene', 'polypropylene', 'plastic_sheet', 'industrial_resin', 'industrial_glass'], [
-    step('heating', None, 'Heat ordinary ethylene or propylene in a lidded vessel to 480 K before polymerization.', '通常のエチレンかプロピレンをふた付き槽で480 Kまで加熱して重合します。', '在带盖槽内将普通乙烯或丙烯加热至480 K后聚合。', None),
+    step('heating', None, 'Heat ordinary ethylene or propylene in a stirred tank to 480 K before polymerization.', '通常のエチレンかプロピレンをふた付き槽で480 Kまで加熱して重合します。', '在带盖槽内将普通乙烯或丙烯加热至480 K后聚合。', None),
     step('catalytic', 'process:polymerize_ethylene', "Load a polymerization catalyst into a reaction tower's baskets and collect molten polyethylene from the bottom layer.", '反応塔のバスケットに重合触媒を入れ、溶融ポリエチレンを最下段から回収します。', '向反应塔的篮中装入聚合催化剂，从底层回收熔融聚乙烯。'),
     step('catalytic', 'process:polymerize_propylene', 'The matching propylene feed gives molten polypropylene in the same type of equipment. Keep the two production batches separate.', '対応するプロピレン原料では、同じ形式の設備で溶融ポリプロピレンを作れます。2種類の製造バッチを分けて扱います。', '丙烯原料可在同类设备中制得熔融聚丙烯，两种批次分别处理。'),
     step('mixing', 'mixing/polyethylene_from_melt', 'Quench the polyethylene melt with water in a basin and recover the warm water alongside the solid polymer.', '鉢でポリエチレンの溶融物を水と混ぜ、固形の樹脂と温排水を回収します。', '在工作盆中用水冷却聚乙烯熔体，回收固体树脂与温排水。'),
@@ -486,7 +486,7 @@ route('pvc', ('From chlorine and ethylene to PVC', '塩素とエチレンからP
 
 route('fuel_refining', ('Refining diesel and cracking heavy oil', '軽油を脱硫し重油から燃料を回収する', '柴油脱硫与重油加氢裂化'),
     ['createdieselgenerators:diesel_bucket', 'heavy_oil_bucket', 'createdieselgenerators:diesel_bucket', 'low_sulfur_diesel_bucket', 'heavy_oil_bucket'], [
-    step('heating', None, 'Heat ordinary diesel to 623 K or heavy oil to 673 K in a lidded vessel.', '通常の軽油は623 K、重油は673 Kまでふた付き槽で加熱します。', '在带盖槽内将普通柴油加热至623 K，或将重油加热至673 K。', 'createdieselgenerators:diesel_bucket'),
+    step('heating', None, 'Heat ordinary diesel to 623 K or heavy oil to 673 K in a stirred tank.', '通常の軽油は623 K、重油は673 Kまでふた付き槽で加熱します。', '在带盖槽内将普通柴油加热至623 K，或将重油加热至673 K。', 'createdieselgenerators:diesel_bucket'),
     step('catalytic', 'process:hydrotreat_diesel', 'Load the hydrotreating catalyst into a reaction tower and supply high-pressure hydrogen with the diesel.', '反応塔に水素化処理触媒を入れ、軽油と高圧水素を供給します。', '向反应塔装入加氢处理催化剂，与柴油一起供给高压氢。'),
     step('cooling', None, 'Cool the hot hydrotreater effluent before fractionation. Keep cooling and all product outlets available.', '高温の脱硫反応液を分留前に冷やし、冷却と全生成物の出口を維持します。', '分馏前冷却高温脱硫反应液，保持冷却与全部产物出口畅通。'),
     step('column', 'process:separate_hydrotreater_effluent', 'The tower recovers low-sulfur diesel, hydrogen sulfide and unused hydrogen. Return hydrogen to the feed and sulfur gas to the sulfur-recovery family.', '分留塔で低硫黄軽油・硫化水素・未反応水素を回収します。水素は原料へ、硫化水素は硫黄回収の系列へ戻します。', '分馏塔回收低硫柴油、硫化氢和未反应氢，氢返回进料，硫化氢送至硫回收系列。'),

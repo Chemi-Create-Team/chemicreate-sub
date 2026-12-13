@@ -4,7 +4,7 @@ import json
 import math
 from pathlib import Path
 from PIL import Image
-from generate_lidded_vessel import internal_model
+from generate_stirred_tank_vessel import internal_model
 
 ROOT=Path(__file__).resolve().parents[1]
 A=ROOT/'src/main/resources/assets/create_refinery_n_reactors'

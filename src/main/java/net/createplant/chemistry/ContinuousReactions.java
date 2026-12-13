@@ -22,7 +22,7 @@ import net.createplant.api.chemistry.ContinuousReaction;
 import net.createplant.api.event.PhaseTransitionEvent;
 import net.createplant.api.fluid.FluidMixture;
 import net.createplant.api.fluid.PhaseState;
-import net.createplant.block.entity.LiddedVesselBlockEntity;
+import net.createplant.block.entity.StirredTankBlockEntity;
 import net.createplant.thermal.HeatContent;
 import net.createplant.thermal.VesselNode;
 import net.minecraft.core.BlockPos;
@@ -128,7 +128,7 @@ public final class ContinuousReactions {
         for(var it=vessels.iterator();it.hasNext();) {
             var vessel=it.next();
             if(vessel.isRemoved()) {it.remove();LAST.remove(vessel);continue;}
-            boolean controller=vessel instanceof FluidTankBlockEntity tank ? tank.isController() : vessel instanceof LiddedVesselBlockEntity lidded && lidded.isController();
+            boolean controller=vessel instanceof FluidTankBlockEntity tank ? tank.isController() : vessel instanceof StirredTankBlockEntity lidded && lidded.isController();
             var node=controller ? VesselNode.of(vessel) : null;
             if(node==null)continue;
             step(node,PERIOD/20d);

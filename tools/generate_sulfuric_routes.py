@@ -3,7 +3,7 @@
 Sulfur also burns in air, as in a real sulfur burner, so the cold route needs no electrolysis oxygen: air is a mixture
 (MixtureHelper.airContents), so the vessel takes its oxygen and lets its nitrogen and other gases through to the gas outlet.
 
-The first runs in a lidded vessel with an impeller: iron dissolved in the water carries oxygen to the dissolved sulfur dioxide, 2 SO2 + O2 + 2 H2O ->
+The first runs in a stirred tank with an impeller: iron dissolved in the water carries oxygen to the dissolved sulfur dioxide, 2 SO2 + O2 + 2 H2O ->
 2 H2SO4. The iron stays in the acid as iron sulfate, so a nugget or a pinch of iron oxide goes in with every batch. Air works as well as oxygen;
 its nitrogen bubbles out through the vessel's gas outlet. The second is the hybrid sulfur cycle: the absorption tower makes sulfurous acid, which the cell splits into hydrogen and
 sulfuric acid (its absorption and cell recipes are in ProcessRecipe and ElectrolysisProcess). Run from the repository root.

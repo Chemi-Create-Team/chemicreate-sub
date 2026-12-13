@@ -8,7 +8,7 @@ import com.simibubi.create.content.fluids.pump.PumpBlock;
 import com.simibubi.create.content.fluids.tank.FluidTankBlockEntity;
 import com.simibubi.create.content.kinetics.motor.CreativeMotorBlockEntity;
 import net.createplant.CreatePlant;
-import net.createplant.block.entity.LiddedVesselBlockEntity;
+import net.createplant.block.entity.StirredTankBlockEntity;
 import net.createplant.mixture.*;
 import net.createplant.registry.*;
 import net.minecraft.core.*;
@@ -90,8 +90,8 @@ public class MixtureGameTests {
 
     @GameTest(template = "test_fractionation", timeoutTicks = 300)
     public static void realNativePumpAndBranchesConserveAwkwardComponentVolumes(GameTestHelper h) {
-        var at = new BlockPos(1, 2, 3);h.setBlock(at, CETransport.LIDDED_VESSEL.get());
-        var source = (LiddedVesselBlockEntity) h.getBlockEntity(at);source.getTankInventory().fill(new FluidStack(Fluids.WATER, 333), EXECUTE);
+        var at = new BlockPos(1, 2, 3);h.setBlock(at, CETransport.COVERED_STIRRED_TANK.get());
+        var source = (StirredTankBlockEntity) h.getBlockEntity(at);source.getTankInventory().fill(new FluidStack(Fluids.WATER, 333), EXECUTE);
         source.getTankInventory().fill(new FluidStack(BuiltInRegistries.FLUID.get(ANTIFREEZE), 333), EXECUTE);source.getTankInventory().fill(new FluidStack(BuiltInRegistries.FLUID.get(ETHANOL), 334), EXECUTE);
         same(h, awkward(), source.getTankInventory().getFluid());
         for (int x = 2; x <= 6; x++) h.setBlock(new BlockPos(x, 2, 3), AllBlocks.FLUID_PIPE.getDefaultState().setValue(FluidPipeBlock.EAST, true).setValue(FluidPipeBlock.WEST, true));
@@ -112,11 +112,11 @@ public class MixtureGameTests {
         });
     }
     @GameTest(template = "test_reactor")
-    public static void nativeAndLiddedMultiblocksSplitAndRejoinTheirExactComponentLedgers(GameTestHelper h) {
-        for (boolean lidded : new boolean[]{false, true}) {
-            var base = new BlockPos(lidded ? 9 : 3, 2, 3);
-            h.setBlock(base, lidded ? CETransport.LIDDED_VESSEL.get() : AllBlocks.FLUID_TANK.get());
-            h.setBlock(base.above(), lidded ? CETransport.LIDDED_VESSEL.get() : AllBlocks.FLUID_TANK.get());
+    public static void nativeAndCoveredStirredMultiblocksSplitAndRejoinTheirExactComponentLedgers(GameTestHelper h) {
+        for (boolean covered : new boolean[]{false, true}) {
+            var base = new BlockPos(covered ? 9 : 3, 2, 3);
+            h.setBlock(base, covered ? CETransport.COVERED_STIRRED_TANK.get() : AllBlocks.FLUID_TANK.get());
+            h.setBlock(base.above(), covered ? CETransport.COVERED_STIRRED_TANK.get() : AllBlocks.FLUID_TANK.get());
             var block = (net.minecraft.world.level.block.entity.BlockEntity & com.simibubi.create.foundation.blockEntity.IMultiBlockEntityContainer.Fluid) h.getBlockEntity(base);ConnectivityHandler.formMulti(block);
             var container = (com.simibubi.create.foundation.blockEntity.IMultiBlockEntityContainer.Fluid) block;
             h.assertTrue(container.getHeight() == 2, "Two storeys form the actual tank");
@@ -128,7 +128,7 @@ public class MixtureGameTests {
                 var part = (com.simibubi.create.foundation.blockEntity.IMultiBlockEntityContainer.Fluid) h.getBlockEntity(at);
                 combined = combined.merge(MixtureHelper.extractContents(part.getTank(0).getFluid()));
             }
-            h.assertTrue(combined.equals(original), "Splitting keeps complementary component shares: " + lidded + " / " + combined);
+            h.assertTrue(combined.equals(original), "Splitting keeps complementary component shares: " + covered + " / " + combined);
             ConnectivityHandler.formMulti(block);same(h, original, container.getTank(0).getFluid());
         }
         h.succeed();
@@ -136,8 +136,8 @@ public class MixtureGameTests {
 
     @GameTest(template = "test_reactor")
     public static void gogglesDisplayLinksAndTransportRatingsReadAllConstituents(GameTestHelper h) {
-        var at = new BlockPos(3, 3, 3);h.setBlock(at, CETransport.LIDDED_VESSEL.get());
-        var vessel = (LiddedVesselBlockEntity) h.getBlockEntity(at);
+        var at = new BlockPos(3, 3, 3);h.setBlock(at, CETransport.COVERED_STIRRED_TANK.get());
+        var vessel = (StirredTankBlockEntity) h.getBlockEntity(at);
         var mixture = new MixtureContents(Map.of(WATER, 400, ANTIFREEZE, 300, ETHANOL, 200, ResourceLocation.fromNamespaceAndPath("createdieselgenerators", "plant_oil"), 100));
         vessel.getTankInventory().fill(MixtureHelper.createStack(mixture, false), EXECUTE);
         var lines = new ArrayList<net.minecraft.network.chat.Component>();vessel.addToGoggleTooltip(lines, false);
@@ -155,8 +155,8 @@ public class MixtureGameTests {
     @GameTest(template = "test_reactor")
     public static void anEmptyTankAndItsOutletsGiveTheWholeGasMixture(GameTestHelper h) {
         var at = new BlockPos(3, 3, 3);
-        h.setBlock(at, CETransport.LIDDED_VESSEL.get());
-        var vessel = (LiddedVesselBlockEntity) h.getBlockEntity(at);
+        h.setBlock(at, CETransport.COVERED_STIRRED_TANK.get());
+        var vessel = (StirredTankBlockEntity) h.getBlockEntity(at);
         var level = h.getLevel();
         var pos = h.absolutePos(at);
         var top = level.getCapability(Capabilities.FluidHandler.BLOCK, pos, Direction.UP);
@@ -187,8 +187,8 @@ public class MixtureGameTests {
     @GameTest(template = "test_reactor")
     public static void settledLiquidsShowAndDrainTheSameLayerOrder(GameTestHelper h) {
         var at = new BlockPos(3, 3, 3);
-        h.setBlock(at, CETransport.LIDDED_VESSEL.get());
-        var vessel = (LiddedVesselBlockEntity) h.getBlockEntity(at);
+        h.setBlock(at, CETransport.COVERED_STIRRED_TANK.get());
+        var vessel = (StirredTankBlockEntity) h.getBlockEntity(at);
         var alcohol = BuiltInRegistries.FLUID.get(ETHANOL);
         vessel.getTankInventory().fill(new FluidStack(alcohol, 400), EXECUTE);
         vessel.getTankInventory().fill(new FluidStack(Fluids.WATER, 600), EXECUTE);

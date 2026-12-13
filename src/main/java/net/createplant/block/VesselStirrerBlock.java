@@ -13,7 +13,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * The stirrer of a stainless tank: it stands on the top centre of a 3x3 tank two or more layers high and, like Create's mechanical mixer,
+ * The stirrer of a stirred tank: it stands on the top centre of a 3x3 tank two or more layers high and, like Create's mechanical mixer,
  * is turned by cogwheels meshing with the gear round its middle. It turns the turbine inside the tank.
  */
 public class VesselStirrerBlock extends KineticBlock implements IBE<VesselStirrerBlockEntity>, ICogWheel {

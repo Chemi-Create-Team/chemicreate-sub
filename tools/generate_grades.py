@@ -96,7 +96,7 @@ for index, code in enumerate(('en_us', 'ja_jp', 'zh_cn')):
         'plant_systems.tower.power',
         'plant_systems.status.coolant_warm',
         'pipe_gauge.create_refinery_n_reactors.vessel_tap',
-        'lidded_vessel.create_refinery_n_reactors.thermal',
+        'stirred_tank_vessel.create_refinery_n_reactors.thermal',
         'tubular_boiler.create_refinery_n_reactors.outlet',
         'pipe_gauge.create_refinery_n_reactors.analog',
         'flare.create_refinery_n_reactors.pressure',

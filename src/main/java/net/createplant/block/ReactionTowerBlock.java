@@ -38,7 +38,7 @@ public class ReactionTowerBlock extends PlantFluidTankBlock {
     public static final BooleanProperty WINDOW = BooleanProperty.create("window");
     /** Wall, floor and roof thickness, in pixels. */
     public static final int WALL = 6, FLOOR = 2, ROOF = 2;
-    /** The roof hatch's opening across the 48 px tower, matching a 3x3 lidded vessel's 22 px hatch. */
+    /** The roof hatch's opening across the 48 px tower, matching a 3x3 stirred tank's 22 px hatch. */
     public static final int HATCH_MIN = 13, HATCH_MAX = 35;
     /** Outline shapes by outer walls and by whether this is the bottom layer, which has the floor, and the top layer, which has the roof. */
     private static final VoxelShape[] SHAPES = new VoxelShape[64];

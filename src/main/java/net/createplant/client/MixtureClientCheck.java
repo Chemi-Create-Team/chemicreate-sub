@@ -10,7 +10,7 @@ import com.simibubi.create.content.fluids.pump.PumpBlock;
 import com.simibubi.create.content.fluids.tank.FluidTankBlockEntity;
 import com.simibubi.create.content.kinetics.motor.CreativeMotorBlockEntity;
 import net.createplant.CreatePlant;
-import net.createplant.block.entity.LiddedVesselBlockEntity;
+import net.createplant.block.entity.StirredTankBlockEntity;
 import net.createplant.mixture.*;
 import net.createplant.registry.CETransport;
 import net.minecraft.client.Minecraft;
@@ -60,8 +60,8 @@ public final class MixtureClientCheck {
             mc.getSingleplayerServer().execute(() -> {
                 var level = mc.getSingleplayerServer().overworld();level.setDayTime(6000);level.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DAYLIGHT).set(false, level.getServer());
                 for (int x = -3; x <= 12; x++) for (int z = -3; z <= 5; z++) level.setBlock(new BlockPos(x, 79, z), Blocks.SMOOTH_STONE.defaultBlockState(), 2);
-                for (int y = 0; y < 2; y++) for (int x = 0; x < 2; x++) for (int z = 0; z < 2; z++) level.setBlock(SOURCE.offset(x, y, z), CETransport.LIDDED_VESSEL.get().defaultBlockState(), 3);
-                var vessel = (LiddedVesselBlockEntity) level.getBlockEntity(SOURCE);ConnectivityHandler.formMulti(vessel);vessel = vessel.getControllerBE();vessel.toggleWindows();
+                for (int y = 0; y < 2; y++) for (int x = 0; x < 2; x++) for (int z = 0; z < 2; z++) level.setBlock(SOURCE.offset(x, y, z), CETransport.STIRRED_TANK.get().defaultBlockState(), 3);
+                var vessel = (StirredTankBlockEntity) level.getBlockEntity(SOURCE);ConnectivityHandler.formMulti(vessel);vessel = vessel.getControllerBE();vessel.toggleWindows();
                 for (var entry : EXPECTED.amounts().entrySet()) vessel.getTankInventory().fill(new FluidStack(BuiltInRegistries.FLUID.get(entry.getKey()), entry.getValue()), EXECUTE);
                 for (int y = 0; y < 2; y++) level.setBlock(TARGET.above(y), AllBlocks.FLUID_TANK.getDefaultState(), 3);
                 ConnectivityHandler.formMulti((FluidTankBlockEntity) level.getBlockEntity(TARGET));
@@ -70,13 +70,13 @@ public final class MixtureClientCheck {
                 level.setBlock(MOTOR.east(), AllBlocks.COGWHEEL.getDefaultState().setValue(BlockStateProperties.AXIS, Direction.Axis.X), 3);level.setBlock(MOTOR, AllBlocks.CREATIVE_MOTOR.getDefaultState().setValue(BlockStateProperties.FACING, Direction.EAST), 3);
                 ((CreativeMotorBlockEntity) level.getBlockEntity(MOTOR)).generatedSpeed.setValue(0);
                 var player = level.getServer().getPlayerList().getPlayer(mc.player.getUUID());player.getAbilities().flying = true;player.onUpdateAbilities();player.connection.teleport(4, 83, -10, 0, 10);
-                player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, AllItems.GOGGLES.asStack());player.getInventory().setItem(0, new net.minecraft.world.item.ItemStack(CETransport.LIDDED_VESSEL.get()));
+                player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, AllItems.GOGGLES.asStack());player.getInventory().setItem(0, new net.minecraft.world.item.ItemStack(CETransport.STIRRED_TANK.get()));
                 vessel.sendData();built = true;
                 org.slf4j.LoggerFactory.getLogger(MixtureClientCheck.class).info("MIXTURE FIXTURE READY: finite 10000 mB; P starts the native pump");
             });
         }
         if (phase == 3 && built && ++ticks % 10 == 0) mc.getSingleplayerServer().execute(() -> {
-            var level = mc.getSingleplayerServer().overworld();var from = ((LiddedVesselBlockEntity) level.getBlockEntity(SOURCE)).getControllerBE();var to = ((FluidTankBlockEntity) level.getBlockEntity(TARGET)).getControllerBE();
+            var level = mc.getSingleplayerServer().overworld();var from = ((StirredTankBlockEntity) level.getBlockEntity(SOURCE)).getControllerBE();var to = ((FluidTankBlockEntity) level.getBlockEntity(TARGET)).getControllerBE();
             if (from.getTankInventory().isEmpty() && MixtureHelper.extractContents(to.getTankInventory().getFluid()).equals(EXPECTED)) transferred = true;
         });
         if (phase == 3 && transferred) phase = 4;

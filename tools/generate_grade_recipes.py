@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Type conversions in the existing Create mixer and lidded vessel."""
+"""Type conversions in the existing Create mixer and stirred tank."""
 import json
 from pathlib import Path
 

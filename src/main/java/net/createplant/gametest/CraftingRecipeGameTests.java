@@ -98,10 +98,10 @@ public class CraftingRecipeGameTests {
             h.assertTrue(!BuiltInRegistries.BLOCK.containsKey(id) && !BuiltInRegistries.ITEM.containsKey(id) && manager.byKey(id).isEmpty(),
                 "The retired drive has no registered block, item or recipe: " + id);
         }
-        for (String name : List.of("lidded_vessel", "reactor_impeller", "vessel_stirrer", "reactor_separator_core", "large_absorption_tower"))
+        for (String name : List.of("stirred_tank", "reactor_impeller", "vessel_stirrer", "reactor_separator_core", "large_absorption_tower"))
             h.assertTrue(BuiltInRegistries.ITEM.containsKey(CreatePlant.location(name)), "The current vessel, internal, tower or heat exchanger remains registered: " + name);
-        h.assertTrue(manager.byKey(CreatePlant.location("lidded_vessel")).isEmpty() && manager.byKey(CreatePlant.location("iron_tank")).isPresent() && manager.byKey(CreatePlant.location("stirred_tank")).isPresent()
-            && manager.byKey(CreatePlant.location("stirred_tank_from_stainless_tank")).isEmpty(), "The stainless tank is retired; iron and stirred tanks have their own recipes");
+        h.assertTrue(manager.byKey(CreatePlant.location("iron_tank")).isPresent() && manager.byKey(CreatePlant.location("stirred_tank")).isPresent()
+            && manager.byKey(CreatePlant.location("stirred_tank_from_stainless_tank")).isEmpty(), "Iron and stirred tanks have their own recipes");
         h.succeed();
     }
     @GameTest(template = "test_reactor")

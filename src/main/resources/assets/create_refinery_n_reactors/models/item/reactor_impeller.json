@@ -1,5 +1,5 @@
 {
-  "parent": "create_refinery_n_reactors:block/lidded_vessel/internal/reactor_impeller",
+  "parent": "create_refinery_n_reactors:block/stirred_tank/parts/internal/reactor_impeller",
   "display": {
     "gui": {
       "rotation": [

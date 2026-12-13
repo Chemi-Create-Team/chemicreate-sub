@@ -29,7 +29,7 @@ public final class WetProcessPonderScenes {
         scene.world().showSection(util.select().fromTo(7, 3, 2, 7, 3, 5), Direction.SOUTH);
         caption(scene, util, leach, "inlets");
         scene.world().setKineticSpeed(util.select().fromTo(4, 1, 5, 6, 3, 7), 64);
-        scene.world().modifyBlockEntity(leach, net.createplant.block.entity.LiddedVesselBlockEntity.class, be -> {
+        scene.world().modifyBlockEntity(leach, net.createplant.block.entity.StirredTankBlockEntity.class, be -> {
             be.getTankInventory().fill(new FluidStack(CEWetProcessing.SLURRIES.get("copper_leach_slurry").get(), 6000), net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE);
         });
         caption(scene, util, leach, "stir");

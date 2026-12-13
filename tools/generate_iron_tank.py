@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""The iron tank's models: Create's fluid tank models with 2 px walls like the stainless tank, the walls' inward faces wearing the
-stainless tank's side. Reads the models from the Create jar given as the first argument. Run from the repository root."""
+"""The iron tank's models: Create's fluid tank models with 2 px walls like the stirred tank, the walls' inward faces wearing the
+the stirred tank's side. Reads the models from the Create jar given as the first argument. Run from the repository root."""
 import json
 import sys
 import zipfile

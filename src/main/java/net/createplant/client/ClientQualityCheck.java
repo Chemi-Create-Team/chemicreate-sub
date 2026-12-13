@@ -154,7 +154,7 @@ public final class ClientQualityCheck {
     private static void verifyTargetState(Minecraft mc) {
         if (Boolean.getBoolean("createplant.wetProcessingClientCheck")) {
             var world=((PonderUI)mc.screen).getActiveScene().getWorld();
-            if (!(world.getBlockEntity(new net.minecraft.core.BlockPos(4,2,5)) instanceof net.createplant.block.entity.LiddedVesselBlockEntity vessel)
+            if (!(world.getBlockEntity(new net.minecraft.core.BlockPos(4,2,5)) instanceof net.createplant.block.entity.StirredTankBlockEntity vessel)
                 || !(world.getBlockEntity(new net.minecraft.core.BlockPos(17,5,13)) instanceof net.createplant.block.entity.WetProcessBlockEntity machine)
                 || !machine.formed() || machine.width()!=14 || machine.height()!=4 || machine.tanks[0].isEmpty() || vessel.getTankInventory().isEmpty())
                 throw new IllegalStateException("Wet process Ponder must show a filled stirred vessel and a circular clarifier");

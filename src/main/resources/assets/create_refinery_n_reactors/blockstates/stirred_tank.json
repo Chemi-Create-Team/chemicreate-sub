@@ -399,7 +399,7 @@
         "drive": "false"
       },
       "apply": {
-        "model": "create_refinery_n_reactors:block/lidded_vessel/ladder",
+        "model": "create_refinery_n_reactors:block/stirred_tank/parts/ladder",
         "y": 0
       }
     },
@@ -410,7 +410,7 @@
         "drive": "false"
       },
       "apply": {
-        "model": "create_refinery_n_reactors:block/lidded_vessel/ladder",
+        "model": "create_refinery_n_reactors:block/stirred_tank/parts/ladder",
         "y": 90
       }
     },
@@ -421,7 +421,7 @@
         "drive": "false"
       },
       "apply": {
-        "model": "create_refinery_n_reactors:block/lidded_vessel/ladder",
+        "model": "create_refinery_n_reactors:block/stirred_tank/parts/ladder",
         "y": 180
       }
     },
@@ -432,7 +432,7 @@
         "drive": "false"
       },
       "apply": {
-        "model": "create_refinery_n_reactors:block/lidded_vessel/ladder",
+        "model": "create_refinery_n_reactors:block/stirred_tank/parts/ladder",
         "y": 270
       }
     },

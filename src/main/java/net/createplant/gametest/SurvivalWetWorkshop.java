@@ -7,7 +7,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import net.createplant.CreatePlant;
-import net.createplant.block.entity.LiddedVesselBlockEntity;
+import net.createplant.block.entity.StirredTankBlockEntity;
 import net.createplant.registry.CEFluids;
 import net.createplant.registry.CEItems;
 import net.createplant.registry.CEMetals;
@@ -117,9 +117,9 @@ final class SurvivalWetWorkshop {
     }
 
     boolean tick() {
-        var reactor = entity(level, acid, LiddedVesselBlockEntity.class);
-        var mixer = entity(level, leach, LiddedVesselBlockEntity.class);
-        var burner = entity(level, sulfur, LiddedVesselBlockEntity.class);
+        var reactor = entity(level, acid, StirredTankBlockEntity.class);
+        var mixer = entity(level, leach, StirredTankBlockEntity.class);
+        var burner = entity(level, sulfur, StirredTankBlockEntity.class);
         long now = level.getGameTime();
         var acidFluid = CEMetals.DILUTE_SULFURIC_ACID.get();
         int acidStock = liquid(reactor, acidFluid);
@@ -185,7 +185,7 @@ final class SurvivalWetWorkshop {
         return false;
     }
 
-    private int oldestFreshSlurry(LiddedVesselBlockEntity vessel, Fluid slurry) {
+    private int oldestFreshSlurry(StirredTankBlockEntity vessel, Fluid slurry) {
         int fresh = 0;
         for (int i = 0; i < vessel.displayedFluidSlots(); i++) {
             var stack = vessel.displayedLiquid(i);
@@ -197,7 +197,7 @@ final class SurvivalWetWorkshop {
 
     private int count(BlockPos chest, Item item) { return total(items(level, chest, Direction.UP), item); }
 
-    static int liquid(LiddedVesselBlockEntity vessel, Fluid fluid) {
+    static int liquid(StirredTankBlockEntity vessel, Fluid fluid) {
         int total = 0;
         for (int i = 0; i < vessel.displayedFluidSlots(); i++) {
             var stack = vessel.displayedLiquid(i);

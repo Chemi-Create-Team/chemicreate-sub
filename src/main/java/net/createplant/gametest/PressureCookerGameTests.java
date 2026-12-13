@@ -6,7 +6,7 @@ import java.util.function.Consumer;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 import net.createplant.CreatePlant;
 import net.createplant.api.event.NetworkOverpressureEvent;
-import net.createplant.block.entity.LiddedVesselBlockEntity;
+import net.createplant.block.entity.StirredTankBlockEntity;
 import net.createplant.registry.CETransport;
 import net.createplant.thermal.FluidState;
 import net.createplant.thermal.GradeFluidTank;
@@ -33,15 +33,15 @@ public class PressureCookerGameTests {
     private static final int HEATED_TICKS = 200;
 
     /** A 2x2 vessel of 1000 mB of water over four lit burners, the lid closed unless {@code open}. */
-    private static LiddedVesselBlockEntity cooker(GameTestHelper h, boolean open) {
+    private static StirredTankBlockEntity cooker(GameTestHelper h, boolean open) {
         for (int x = 0; x < 2; x++) for (int z = 0; z < 2; z++) {
             var pos = BASE.offset(x, 0, z);
-            h.setBlock(pos, CETransport.LIDDED_VESSEL.get());
+            h.setBlock(pos, CETransport.COVERED_STIRRED_TANK.get());
             var burner = AllBlocks.BLAZE_BURNER.getDefaultState().setValue(BlazeBurnerBlock.HEAT_LEVEL, BlazeBurnerBlock.HeatLevel.SMOULDERING);
             h.setBlock(pos.below(), burner);
             BlazeBurnerBlock.tryInsert(burner, h.getLevel(), h.absolutePos(pos.below()), com.simibubi.create.AllItems.BLAZE_CAKE.asStack(), false, false, false);
         }
-        var vessel = (LiddedVesselBlockEntity) ((LiddedVesselBlockEntity) h.getBlockEntity(BASE)).getControllerBE();
+        var vessel = (StirredTankBlockEntity) ((StirredTankBlockEntity) h.getBlockEntity(BASE)).getControllerBE();
         h.assertTrue(vessel.getTankInventory().fill(new FluidStack(Fluids.WATER, 1000), EXECUTE) == 1000, "The vessel takes the water");
         // A burner now gives 15 times less heat, so the water starts warm and the burners only have to finish the job in the allowed ticks.
         var warm = vessel.getTankInventory().getFluid().copy();
@@ -52,9 +52,9 @@ public class PressureCookerGameTests {
         return vessel;
     }
 
-    private static int steam(LiddedVesselBlockEntity vessel) {
+    private static int steam(StirredTankBlockEntity vessel) {
         int steam = 0;
-        for (int i = 0; i < LiddedVesselBlockEntity.PROCESS_TANKS; i++) if (Steam.is(vessel.processGasContent(i))) steam += vessel.processGasContent(i).getAmount();
+        for (int i = 0; i < StirredTankBlockEntity.PROCESS_TANKS; i++) if (Steam.is(vessel.processGasContent(i))) steam += vessel.processGasContent(i).getAmount();
         return steam;
     }
 
@@ -101,7 +101,7 @@ public class PressureCookerGameTests {
     }
 
     /** The burners keep the sealed water boiling; it starts already hot enough to stand above the 20 bar rating on its saturation curve. */
-    private static LiddedVesselBlockEntity overheatedCooker(GameTestHelper h) {
+    private static StirredTankBlockEntity overheatedCooker(GameTestHelper h) {
         var vessel = cooker(h, false);
         var hot = vessel.getTankInventory().getFluid().copy();
         FluidState.setPascal(hot, VesselNode.VESSEL_RATING_PA * 1.31);

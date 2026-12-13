@@ -80,12 +80,12 @@ public class WorldLiquidGameTests {
     }
 
     @GameTest(template = "test_empty")
-    public static void stainlessBucketsHoldWhatAStainlessTankHoldsAndStayStainless(GameTestHelper h) {
+    public static void stainlessBucketsHoldWhatAStirredTankHoldsAndStayStainless(GameTestHelper h) {
         var empty = FluidUtil.getFluidHandler(CEWorldFluids.STAINLESS_BUCKET.toStack()).orElseThrow();
         var hotAcid = new FluidStack(net.minecraft.core.registries.BuiltInRegistries.FLUID.get(CreatePlant.location("titanyl_sulfate_solution")), 1000);
         var steam = FluidState.with(new FluidStack(net.minecraft.world.level.material.Fluids.WATER, 1000), 14, 4);
         h.assertTrue(empty.fill(hotAcid, SIMULATE) == 0 && empty.fill(steam, SIMULATE) == 0,
-            "Hot acids and gases that a stainless tank is not rated for do not go in");
+            "Hot acids and gases that a stirred tank is not rated for do not go in");
         var containers = new ItemStack(CEWorldFluids.STAINLESS_BUCKET.get(), 2);
         h.assertTrue(com.simibubi.create.content.fluids.transfer.GenericItemFilling.getRequiredAmountForItem(h.getLevel(),containers,hotAcid)==-1
             && containers.getCount()==2 && hotAcid.getAmount()==1000,"Create filling skips a sulfate the stainless bucket cannot take");

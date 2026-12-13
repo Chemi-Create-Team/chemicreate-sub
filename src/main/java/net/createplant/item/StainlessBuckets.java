@@ -7,7 +7,7 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.FluidUtil;
 
-/** The stainless steel bucket holds what a stainless tank is rated for; a bucket filled from it is marked and empties back into it. */
+/** The stainless steel bucket holds what a stirred tank is rated for; a bucket filled from it is marked and empties back into it. */
 public final class StainlessBuckets {
     private StainlessBuckets() { }
 

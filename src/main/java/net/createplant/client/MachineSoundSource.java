@@ -130,7 +130,7 @@ public record MachineSoundSource(BlockEntity owner, Kind kind, Vec3 position, Gr
         var placed = place(be);
         if (placed != null) position = placed;
         else if (kind == Kind.SUMP_RAIN) position = position.add(0, -3, 0);
-        else if (be instanceof LiddedVesselBlockEntity vessel)
+        else if (be instanceof StirredTankBlockEntity vessel)
             position = Vec3.atLowerCornerOf(be.getBlockPos()).add(vessel.getWidth() / 2d, vessel.getHeight() / 2d, vessel.getWidth() / 2d);
         else if (be instanceof WetProcessBlockEntity clarifier) position = position.add(0, (1 - clarifier.height()) * .5, 0);
         else if (be instanceof ReactionTowerBlockEntity tower) position = position.add(0, (tower.layers() - 1) * .5, 0);
@@ -160,7 +160,7 @@ public record MachineSoundSource(BlockEntity owner, Kind kind, Vec3 position, Gr
         if (be instanceof FlareTipBlockEntity flare) return flare.burning() ? Kind.FLARE : null;
         if (be instanceof HorizontalTankBlockEntity boiler) return boiler.status().equals("running") ? Kind.BOILER : null;
         if (be instanceof CryogenicColdBoxBlockEntity box) return box.formed() && box.watts() > 0 ? Kind.COLDBOX : null;
-        if (be instanceof LiddedVesselBlockEntity vessel && !vessel.isController()) return null;
+        if (be instanceof StirredTankBlockEntity vessel && !vessel.isController()) return null;
         if (be instanceof ReactorMachineBlockEntity reactor) {
             if (!reactor.formed() || !reactor.running()) return null;
             var exchanger = reactor.exchanger();

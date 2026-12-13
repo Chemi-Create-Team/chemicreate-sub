@@ -10,7 +10,7 @@ import net.createplant.api.capability.IThermalNode;
 import net.createplant.api.fluid.FluidMixture;
 import net.createplant.api.fluid.PhaseState;
 import net.createplant.api.fluid.ThermodynamicConstants;
-import net.createplant.block.entity.LiddedVesselBlockEntity;
+import net.createplant.block.entity.StirredTankBlockEntity;
 import net.createplant.chemistry.ChemicalSpeciesRegistry;
 import net.createplant.chemistry.Moles;
 import net.createplant.mixture.MixtureHelper;
@@ -31,7 +31,7 @@ public final class VesselNode implements IThermalNode, IPressureFluidNode, IProc
     public static final double WALL_CONDUCTANCE=25;
     /** The temperature the enthalpy of {@link #getMixture()} is counted from. */
     public static final double REFERENCE_KELVIN=298.15;
-    /** What a lidded vessel or stirred tank holds: only a pressure, no temperature range, and no fluid it refuses. */
+    /** What a stirred tank or stirred tank holds: only a pressure, no temperature range, and no fluid it refuses. */
     public static final double VESSEL_RATING_PA=20e5;
     private static final Rating VESSEL_RATING=new Rating(0,FluidState.MAX_K,VESSEL_RATING_PA);
     private final ThermalFluidTank tank;
@@ -153,13 +153,13 @@ public final class VesselNode implements IThermalNode, IPressureFluidNode, IProc
         };
     }
 
-    /** The node of the tank behind a block entity (a Create tank part or a lidded vessel), or null when it holds no thermal inventory. */
+    /** The node of the tank behind a block entity (a Create tank part or a stirred tank), or null when it holds no thermal inventory. */
     public static @Nullable VesselNode of(BlockEntity be) {
         if(be instanceof FluidTankBlockEntity part) {
             var owner=part.getControllerBE();
             return owner!=null && owner.getTankInventory() instanceof ThermalFluidTank tank ? new VesselNode(tank,rating(owner),owner.getLevel(),owner.getBlockPos()) : null;
         }
-        if(be instanceof LiddedVesselBlockEntity part) {
+        if(be instanceof StirredTankBlockEntity part) {
             var owner=part.getControllerBE();
             return owner!=null && owner.getTank(0) instanceof ThermalFluidTank tank ? new VesselNode(tank,VESSEL_RATING,owner.getLevel(),owner.getBlockPos()) : null;
         }
@@ -171,13 +171,13 @@ public final class VesselNode implements IThermalNode, IPressureFluidNode, IProc
         return grade==null ? null : grade.rating;
     }
 
-    /** Gives every Create tank and lidded vessel block entity (this mod's tanks included) the thermal, pressure and sensor capabilities. */
+    /** Gives every Create tank and stirred tank block entity (this mod's tanks included) the thermal, pressure and sensor capabilities. */
     public static void registerCapabilities(RegisterCapabilitiesEvent event) {
         var done=new java.util.HashSet<BlockEntityType<?>>();
         for(var block:BuiltInRegistries.BLOCK) {
             if(!(block instanceof com.simibubi.create.foundation.block.IBE<?> ibe))continue;
             var owner=ibe.getBlockEntityClass();
-            if(!FluidTankBlockEntity.class.isAssignableFrom(owner) && !LiddedVesselBlockEntity.class.isAssignableFrom(owner))continue;
+            if(!FluidTankBlockEntity.class.isAssignableFrom(owner) && !StirredTankBlockEntity.class.isAssignableFrom(owner))continue;
             BlockEntityType<?> type=ibe.getBlockEntityType();
             if(!done.add(type))continue;
             event.registerBlockEntity(ChemiCreateCapabilities.THERMAL_NODE,type,(be,side)->of(be));

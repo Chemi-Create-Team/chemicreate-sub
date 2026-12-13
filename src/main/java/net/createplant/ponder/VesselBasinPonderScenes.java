@@ -11,8 +11,8 @@ import net.createmod.ponder.api.scene.SceneBuilder;
 import net.createmod.ponder.api.scene.SceneBuildingUtil;
 import com.simibubi.create.foundation.ponder.CreateSceneBuilder;
 import net.createplant.CreatePlant;
-import net.createplant.block.LiddedVesselBlock;
-import net.createplant.block.entity.LiddedVesselBlockEntity;
+import net.createplant.block.StirredTankBlock;
+import net.createplant.block.entity.StirredTankBlockEntity;
 import net.createplant.registry.CEChlorAlkali;
 import net.createplant.registry.CEProcessFluids;
 import net.createplant.thermal.FluidThermal;
@@ -40,7 +40,7 @@ public final class VesselBasinPonderScenes {
     private VesselBasinPonderScenes() { }
 
     public static void basin(SceneBuilder builder,SceneBuildingUtil util) {
-        var scene=begin(builder,"vessel_basin",BASIN,"Mixing and heating in a lidded vessel");
+        var scene=begin(builder,"vessel_basin",BASIN,"Mixing and heating in a stirred tank");
         clientState(scene,OWNER,tag->tag.putBoolean("Stirrer",false));
         PonderText.build(scene, util, 3,2,3,5,3,5, Direction.DOWN);
         text(scene,util,OWNER,BASIN,"assemble",110);
@@ -90,10 +90,10 @@ public final class VesselBasinPonderScenes {
         text(scene,util,GAUGE,MAINTENANCE,"pressure",140);
         text(scene,util,OWNER,MAINTENANCE,"boiling",180);
         scene.overlay().showControls(util.vector().topOf(TOP.east()),Pointing.DOWN,50).rightClick();
-        scene.world().modifyBlocks(util.select().fromTo(3,2,3,5,3,5),state->state.setValue(LiddedVesselBlock.OPEN,true),false);
+        scene.world().modifyBlocks(util.select().fromTo(3,2,3,5,3,5),state->state.setValue(StirredTankBlock.OPEN,true),false);
         storedFluid(scene,FluidStack.EMPTY);
         text(scene,util,OWNER,MAINTENANCE,"hatch",160);
-        scene.world().modifyBlocks(util.select().fromTo(3,2,3,5,3,5),state->state.setValue(LiddedVesselBlock.OPEN,false),false);
+        scene.world().modifyBlocks(util.select().fromTo(3,2,3,5,3,5),state->state.setValue(StirredTankBlock.OPEN,false),false);
         scene.overlay().showControls(util.vector().centerOf(OWNER.below()),Pointing.RIGHT,45).rightClick().withItem(new ItemStack(Items.ICE));
         PonderText.build(scene, util, 3,1,2,3,2,2, Direction.SOUTH);
         scene.world().modifyBlockEntity(COOLANT,FluidTankBlockEntity.class,be->be.getTankInventory().fill(
@@ -127,7 +127,7 @@ public final class VesselBasinPonderScenes {
         scene.world().setKineticSpeed(util.select().position(4,1,0).add(util.select().position(4,1,7)),running ? -64 : 0);
     }
     private static void contents(CreateSceneBuilder scene,boolean internal,boolean running) {
-        scene.world().modifyBlockEntity(OWNER,LiddedVesselBlockEntity.class,be->{
+        scene.world().modifyBlockEntity(OWNER,StirredTankBlockEntity.class,be->{
             var lookup=be.getLevel().registryAccess();var tag=be.writeClient(new CompoundTag(),lookup);
             var items=new ItemStackHandler(13);items.setStackInSlot(0,bauxite(8));
             if(running)items.setStackInSlot(9,new ItemStack(Items.IRON_NUGGET,3));
@@ -137,7 +137,7 @@ public final class VesselBasinPonderScenes {
             tag.remove("Internal");tag.putBoolean("Stirrer",internal);
             tag.putBoolean("Formed",internal);tag.putBoolean("Running",running);tag.putBoolean("Windows",true);
             tag.putInt("DisplayedHeat",running ? BlazeBurnerBlock.HeatLevel.KINDLED.ordinal() : BlazeBurnerBlock.HeatLevel.NONE.ordinal());
-            tag.putInt("Sections",LiddedVesselBlockEntity.IMPELLER_LAYERS);tag.putInt("Scale",1);tag.putInt("CycleTicks",100);tag.putFloat("Progress",40);
+            tag.putInt("Sections",StirredTankBlockEntity.IMPELLER_LAYERS);tag.putInt("Scale",1);tag.putInt("CycleTicks",100);tag.putFloat("Progress",40);
             tag.putString("Batch",CreatePlant.location("pressure_reaction/sodium_aluminate_solution").toString());tag.putString("Status",running ? "running" : "speed");
             be.readClient(tag,lookup);
         });
@@ -146,14 +146,14 @@ public final class VesselBasinPonderScenes {
         coldContents(scene,dirt,wastewater,false);
     }
     private static void coldContents(CreateSceneBuilder scene,int dirt,int wastewater,boolean cryogenic) {
-        scene.world().modifyBlockEntity(OWNER,LiddedVesselBlockEntity.class,be->{
+        scene.world().modifyBlockEntity(OWNER,StirredTankBlockEntity.class,be->{
             var lookup=be.getLevel().registryAccess();var tag=be.writeClient(new CompoundTag(),lookup);
             var items=new ItemStackHandler(13);items.setStackInSlot(0,new ItemStack(Items.ICE,2));tag.put("Charge",items.serializeNBT(lookup));
             for(int i=0;i<7;i++)tag.remove("Tank"+i);
             tag.put("TankContent",storage(FluidThermal.at(cryogenic ? FluidForm.LIQUID_NITROGEN.stack(6000)
                 : new FluidStack(Fluids.WATER,10000-wastewater),cryogenic ? 77.36 : 293.15),lookup));
             tag.remove("Internal");tag.putBoolean("Stirrer",false);
-            tag.putBoolean("Windows",true);tag.putBoolean("Formed",false);tag.putBoolean("Running",false);tag.putInt("Sections",LiddedVesselBlockEntity.IMPELLER_LAYERS);
+            tag.putBoolean("Windows",true);tag.putBoolean("Formed",false);tag.putBoolean("Running",false);tag.putInt("Sections",StirredTankBlockEntity.IMPELLER_LAYERS);
             tag.putInt("DisplayedHeat",BlazeBurnerBlock.HeatLevel.NONE.ordinal());tag.putString("Status","idle");
             be.readClient(tag,lookup);
         });
@@ -166,7 +166,7 @@ public final class VesselBasinPonderScenes {
         clientState(scene,OWNER,tag->tag.put("TankContent",storage(water,scene.world().getHolderLookupProvider())));
     }
     private static void clientState(CreateSceneBuilder scene,BlockPos pos,Consumer<CompoundTag> change) {
-        scene.world().modifyBlockEntity(pos,LiddedVesselBlockEntity.class,be->{var lookup=be.getLevel().registryAccess();var tag=be.writeClient(new CompoundTag(),lookup);change.accept(tag);be.readClient(tag,lookup);});
+        scene.world().modifyBlockEntity(pos,StirredTankBlockEntity.class,be->{var lookup=be.getLevel().registryAccess();var tag=be.writeClient(new CompoundTag(),lookup);change.accept(tag);be.readClient(tag,lookup);});
     }
     private static void text(CreateSceneBuilder scene,SceneBuildingUtil util,BlockPos pos,String prefix,String key,int ticks) {
         PonderText.caption(scene, util.vector().centerOf(pos), prefix+key, ticks);

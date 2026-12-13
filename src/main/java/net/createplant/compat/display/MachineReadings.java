@@ -87,7 +87,7 @@ public final class MachineReadings {
             && part.getLevel().hasChunkAt(part.owner())) return part.getLevel().getBlockEntity(part.owner());
         if (be instanceof StackedReactorBlockEntity column) return column.bottomStorey();
         if (be instanceof ElectrolysisControllerBlockEntity control) return control.master();
-        if (be instanceof LiddedVesselBlockEntity vessel) return vessel.getControllerBE();
+        if (be instanceof StirredTankBlockEntity vessel) return vessel.getControllerBE();
         if (be instanceof ForcedDraftCoolerPortBlockEntity port) be = port.slice();
         if (be instanceof ForcedDraftCoolerBlockEntity cooler) {
             var front = cooler.owner();
@@ -124,12 +124,12 @@ public final class MachineReadings {
         if (be instanceof ElectrolysisControllerBlockEntity control) return Component.translatable("electrolysis.status." + control.status());
         if (be instanceof ForcedDraftCoolerBlockEntity cooler) return cooler.statusText();
         if(be instanceof ReliefScrubberBlockEntity scrubber)return Component.translatable("scrubber.create_refinery_n_reactors.status."+scrubber.status());
-        if (be instanceof LiddedVesselBlockEntity vessel) {
-            if (vessel.module()==net.createplant.chemistry.ReactorModule.NONE) return Component.translatable("lidded_vessel.create_refinery_n_reactors.lid." + (vessel.open() ? "open" : "closed"));
+        if (be instanceof StirredTankBlockEntity vessel) {
+            if (vessel.module()==net.createplant.chemistry.ReactorModule.NONE) return Component.translatable("stirred_tank_vessel.create_refinery_n_reactors.lid." + (vessel.open() ? "open" : "closed"));
         }
         if (be instanceof ReactorMachineBlockEntity r) return Component.translatable("reactor.create_refinery_n_reactors.status."+r.status());
         if (be instanceof FractionatingColumnBlockEntity c) return Component.translatable("distillation.create_refinery_n_reactors.status."+c.status());
-        if (be instanceof LiddedVesselBlockEntity vessel) return Component.translatable("lidded_vessel.create_refinery_n_reactors.lid." + (vessel.open() ? "open" : "closed"));
+        if (be instanceof StirredTankBlockEntity vessel) return Component.translatable("stirred_tank_vessel.create_refinery_n_reactors.lid." + (vessel.open() ? "open" : "closed"));
         for (var addon : ADDONS) {
             var text = addon.statusOwned(original, be);
             if (text != null) return text;
@@ -228,7 +228,7 @@ public final class MachineReadings {
             default -> null;
         };
         var level=be.getLevel();var pos=be.getBlockPos();
-        if (be instanceof LiddedVesselBlockEntity vessel) {
+        if (be instanceof StirredTankBlockEntity vessel) {
             switch (key) {
                 case "structure": return new Reading(vessel.getHeight(),net.createplant.block.ReactorStructure.MAX_SECTIONS);
                 case "vessel_fouling": return new Reading(0,100); // vessels no longer foul; the measurement keeps its place for saved display links

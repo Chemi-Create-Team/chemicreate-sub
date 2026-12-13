@@ -13,7 +13,7 @@ NS = 'create_refinery_n_reactors:'
 ID = 'toxic_gas'
 
 s = Structure(7, 4)
-# A stainless tank of chlorine with a relief valve, its dedicated scrubber and a pipe that could fail.
+# A stirred tank of chlorine with a relief valve, its dedicated scrubber and a pipe that could fail.
 for y in (1, 2): s.block(2, y, 3, 'create:fluid_tank', bottom=str(y == 1).lower(), top=str(y == 2).lower(), shape='window')
 s.block(3, 2, 3, 'create:fluid_valve', facing='up', axis_along_first='false', enabled='true', waterlogged='false')
 s.block(3, 3, 3, NS + 'relief_scrubber', facing='north', active='true')

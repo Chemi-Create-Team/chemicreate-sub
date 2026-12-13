@@ -1540,9 +1540,9 @@
     "zh_cn": "按温度、压力和耐腐蚀等级选择储罐。不适合的流体无法进入，储罐不会破裂。"
   },
   "guide.tank_materials.step_2": {
-    "en_us": "Stainless tanks store acid-resistant liquids, through very hot and pressurised grades. They reject all gases and fluorides.",
+    "en_us": "Stirred tanks store acid-resistant liquids, through very hot and pressurised grades. They reject all gases and fluorides.",
     "ja_jp": "ステンレス鋼タンクは酸に耐える液体用で、超高温・加圧まで対応します。気体やフッ化物は入りません。",
-    "zh_cn": "不锈钢罐储存耐酸液体，支持超高温和加压。拒绝所有气体及氟化物。"
+    "zh_cn": "搅拌槽储存耐酸液体，支持超高温和加压。拒绝所有气体及氟化物。"
   },
   "guide.tank_materials.step_3": {
     "en_us": "Use cryogenic tanks for liquefied gases. They accept cryogenic through ambient grades.",
@@ -1744,62 +1744,62 @@
     "ja_jp": "通常運転で両部品が損耗し、プラズマ異常停止で追加損傷。使用済み部品は駆動部の搬出ファンネルから回収します。",
     "zh_cn": "正常运行会磨损这两种部件；意外的等离子体跳闸会造成更大损伤。用过的部件会从驱动器的输出漏斗送出。"
   },
-  "lidded_vessel.title": {
-    "en_us": "Stainless Tank",
-    "ja_jp": "ステンレスタンク",
-    "zh_cn": "不锈钢罐"
+  "stirred_tank_vessel.title": {
+    "en_us": "Stirred Tank",
+    "ja_jp": "撹拌槽",
+    "zh_cn": "搅拌槽"
   },
-  "lidded_vessel.place": {
+  "stirred_tank_vessel.place": {
     "en_us": "Place vessels in a square up to 3×3, then stack up to four layers. Hold a full layer of blocks to extend the top in one click. The ladder is at the far end of the left wall as you face the tank.",
     "ja_jp": "平面を最大3×3、高さ4段まで組みます。1段分の槽を持って上へ置くと、まとめて増設できます。正面から見て左の側面、その奥側の端にはしごがあります。",
     "zh_cn": "底面最大3×3，可叠至4层。手持一整层数量的槽块，点击顶部即可整层扩建。面朝罐体正面时，梯子位于左侧壁的远端。"
   },
-  "lidded_vessel.pipes": {
+  "stirred_tank_vessel.pipes": {
     "en_us": "Connect pipes to the sides or top. Pipes over the hatch work only while it is closed.",
     "ja_jp": "パイプは側面と上面へつなぎます。ハッチ上のパイプは、閉じているときだけ使えます。",
     "zh_cn": "管道连接侧面或顶部，检修口正上方管道仅在关盖时工作。"
   },
-  "lidded_vessel.open": {
+  "stirred_tank_vessel.open": {
     "en_us": "Empty-hand right-click opens the hatch for bucket filling and draining.",
     "ja_jp": "空手右クリックでハッチを開け、バケツで中身を出し入れできます。",
     "zh_cn": "空手右键打开检修口，可用桶注入或取出内容物。"
   },
-  "lidded_vessel.blowout": {
+  "stirred_tank_vessel.blowout": {
     "en_us": "Opening the hatch releases the gas above atmospheric pressure. Gases lighter than air escape; heavier ones such as chlorine or carbon dioxide settle and stay. Toxic releases spread as a cloud.",
     "ja_jp": "ハッチを開くと、常圧を超える分のガスを放出します。空気より軽い気体は抜けますが、塩素や二酸化炭素など空気より重い気体は底にたまって残ります。有毒なガスはガス雲になります。",
     "zh_cn": "打开舱口会排出高于常压的气体。比空气轻的气体会逸出，氯气、二氧化碳等比空气重的气体会沉积并留在罐内。有毒气体会形成气云。"
   },
-  "lidded_vessel.goggles": {
+  "stirred_tank_vessel.goggles": {
     "en_us": "Goggles list all gas constituents. Draw light gas from the top and heavy gas from the bottom of a gas-filled vessel.",
     "ja_jp": "ゴーグルで気体の全成分を確認できます。気体を入れた槽は、上から軽い気体、下から重い気体を取り出せます。",
     "zh_cn": "护目镜列出全部气体成分。装有气体的槽顶部抽取轻气体，底部抽取重气体。"
   },
-  "lidded_vessel_2x2.title": {
+  "stirred_tank_vessel_2x2.title": {
     "en_us": "Stacking a storage-only 2x2 vessel",
     "ja_jp": "タンク専用の2×2槽を積む",
     "zh_cn": "堆叠并驱动2×2带盖槽"
   },
-  "lidded_vessel_2x2.base": {
+  "stirred_tank_vessel_2x2.base": {
     "en_us": "Place four vessels in a 2×2 square. They form one storage tank. The ladder is at the far end of the left wall as you face the tank.",
     "ja_jp": "ふた付き槽4個を2×2に置きます。1つの貯蔵タンクにつながります。正面から見て左の側面、その奥側の端にはしごがあります。",
     "zh_cn": "将四个带盖槽摆成2×2，形成一个储罐。面朝罐体正面时，梯子位于左侧壁的远端。"
   },
-  "lidded_vessel_2x2.stack": {
+  "stirred_tank_vessel_2x2.stack": {
     "en_us": "Hold at least four vessels and place on top to add a complete layer. Sneak to place one block at a time.",
     "ja_jp": "槽を4個以上持って上へ置くと1段まとめて増設できます。スニークで1個ずつ置きます。",
     "zh_cn": "手持至少四个槽块点击顶部，整层扩建。潜行时逐个放置。"
   },
-  "lidded_vessel_2x2.hatch": {
+  "stirred_tank_vessel_2x2.hatch": {
     "en_us": "Use an empty hand to open the hatch. Holding a vessel places blocks instead.",
     "ja_jp": "空手でハッチを開きます。槽を持っているときは増設になります。",
     "zh_cn": "空手打开舱盖。手持槽块时优先扩建。"
   },
-  "lidded_vessel_2x2.top": {
+  "stirred_tank_vessel_2x2.top": {
     "en_us": "The lid joins across the whole tank. Only the central hatch opens.",
     "ja_jp": "ふたは槽全体でつながります。開くのは中央のハッチです。",
     "zh_cn": "顶盖覆盖整个储罐并连接成一体。只有中央舱盖可打开。"
   },
-  "lidded_vessel_2x2.window": {
+  "stirred_tank_vessel_2x2.window": {
     "en_us": "Wrench a side to switch the inspection windows for the whole vessel. Stored fluids and items are visible through them. This does not change the hatch.",
     "ja_jp": "側面をレンチで右クリックすると、槽全体を点検窓へ切り替えます。液体・アイテムが見え、ハッチは変わりません。",
     "zh_cn": "用扳手点击侧面，切换整个槽体的观察窗。可透过窗口看到流体和物品，检修口不受影响。"
@@ -1859,7 +1859,7 @@
     "ja_jp": "窒素ガスを動力付きコールドボックスで液化します。液体窒素は保冷タンクへ入れます。",
     "zh_cn": "用有动力的冷箱液化氮气，将液氮存入低温储罐。"
   },
-  "lidded_vessel.window": {
+  "stirred_tank_vessel.window": {
     "en_us": "Use a wrench on the side to toggle tank windows. View the fluid, items and impellers without opening the hatch.",
     "ja_jp": "側面レンチで槽全体を窓に切り替えます。ハッチを開けずに流体・アイテム・撹拌翼を確認できます。",
     "zh_cn": "用扳手点击侧面切换整个罐的观察窗，无需打开舱口即可查看流体、物品和叶轮。"
@@ -1905,8 +1905,8 @@
     "zh_cn": "腐蚀性流体使用合金桶。也可通过Create注液器和分液池装卸。"
   },
   "world_liquids.stainless": {
-    "en_us": "A stainless steel bucket is made like a bucket, from stainless steel ingots. It holds the liquids a stainless tank holds.",
-    "ja_jp": "ステンレスバケツは、鉄の代わりにステンレス鋼インゴットでバケツと同じように作ります。ステンレスタンクに入る液体を入れられます。",
+    "en_us": "A stainless steel bucket is made like a bucket, from stainless steel ingots. It holds the liquids a stirred tank holds.",
+    "ja_jp": "ステンレスバケツは、鉄の代わりにステンレス鋼インゴットでバケツと同じように作ります。撹拌槽に入る液体を入れられます。",
     "zh_cn": "不锈钢桶的做法与桶相同，只是把铁锭换成不锈钢锭。它能装不锈钢储罐可装的液体。"
   },
   "world_liquids.stainless_fill": {
@@ -3844,15 +3844,15 @@
     "ja_jp": "吸収塔",
     "zh_cn": "吸收塔"
   },
-  "lidded_vessel.internals": {
+  "stirred_tank_vessel.internals": {
     "en_us": "Use a dedicated Stirred Tank to mix ingredients.",
     "ja_jp": "原料の撹拌には専用の撹拌槽を使います。",
     "zh_cn": "请使用专用搅拌槽来搅拌原料。"
   },
   "vessel_internals.install": {
-    "en_us": "Use a crafting table with one Stainless Tank, seven Stainless Steel Ingots and one Shaft. Build the tank 3×3 and mount the stirrer on its roof centre. Drive it with a cogwheel alongside it.",
-    "ja_jp": "作業台でステンレスタンク1個、ステンレス鋼インゴット7個、シャフト1本から作ります。 撹拌槽を3×3に組み、天面中央に撹拌機を置きます。横の歯車をかみ合わせて駆動します。",
-    "zh_cn": "用工作台将1个不锈钢罐、7个不锈钢锭和1根传动杆合成为搅拌槽。 将搅拌槽搭成3×3，在顶部中央安装搅拌器，通过侧面啮合的齿轮驱动。"
+    "en_us": "Use a crafting table with one Iron Tank, seven Stainless Steel Ingots and one Shaft. Build the tank 3×3 and mount the stirrer on its roof centre. Drive it with a cogwheel alongside it.",
+    "ja_jp": "作業台で鉄のタンク1個、ステンレス鋼インゴット7個、シャフト1本から作ります。 撹拌槽を3×3に組み、天面中央に撹拌機を置きます。横の歯車をかみ合わせて駆動します。",
+    "zh_cn": "用工作台将1个铁储罐、7个不锈钢锭和1根传动杆合成为搅拌槽。 将搅拌槽搭成3×3，在顶部中央安装搅拌器，通过侧面啮合的齿轮驱动。"
   },
   "vessel_basin.impeller": {
     "en_us": "Mount the stirrer on a stirred tank at least two layers high. You can load it through the open top.",
@@ -3869,7 +3869,7 @@
     "ja_jp": "撹拌槽",
     "zh_cn": "搅拌槽"
   },
-  "lidded_vessel_2x2.internals": {
+  "stirred_tank_vessel_2x2.internals": {
     "en_us": "Use a dedicated Stirred Tank to mix ingredients.",
     "ja_jp": "原料の撹拌には専用の撹拌槽を使います。",
     "zh_cn": "请使用专用搅拌槽来搅拌原料。"
@@ -3895,7 +3895,7 @@
     "zh_cn": "反应塔"
   },
   "reaction_tower.layers": {
-    "en_us": "Stack reaction towers 3x3 and three to twelve layers high. Like a lidded vessel, the tower is hollow inside its walls. The ladder is at the far end of the left wall as you face the tower.",
+    "en_us": "Stack reaction towers 3x3 and three to twelve layers high. Like a stirred tank, the tower is hollow inside its walls. The ladder is at the far end of the left wall as you face the tower.",
     "ja_jp": "反応塔を3×3で3～12段積みます。ふた付き槽と同じく、壁の内側は空洞です。正面から見て左の側面、その奥側の端にはしごがあります。",
     "zh_cn": "将反应塔按3×3叠成3～12层。与带盖釜相同，壁内是空的。面朝反应塔正面时，梯子位于左侧壁的远端。"
   },
@@ -4070,12 +4070,12 @@
     "zh_cn": "湿法浸出与低速沉降"
   },
   "wet_processing.build": {
-    "en_us": "Fit a stirrer to the roof of the lidded vessel and heat it from below.",
+    "en_us": "Fit a stirrer to the roof of the stirred tank and heat it from below.",
     "ja_jp": "ふた付き槽の天面中央に撹拌機を取り付け、下から加熱します。",
     "zh_cn": "在带盖罐顶部安装搅拌器，从下面加热。"
   },
   "wet_processing.ore": {
-    "en_us": "Feed crushed iron, copper, zinc or tin, or galena for lead, through a funnel into the lidded vessel. Gold has no chemical route.",
+    "en_us": "Feed crushed iron, copper, zinc or tin, or galena for lead, through a funnel into the stirred tank. Gold has no chemical route.",
     "ja_jp": "ふた付き槽へファンネルで砕いた鉄・銅・亜鉛・錫（鉛は方鉛鉱）を投入。金は対象外です。",
     "zh_cn": "用漏斗向带盖槽投入粉碎铁、铜、锌或锡（铅用方铅矿），金不支持此路线。"
   },
@@ -4085,7 +4085,7 @@
     "zh_cn": "下层液体口供给稀硫酸，上层工艺气体口供给压缩空气或氧气。"
   },
   "wet_processing.stir": {
-    "en_us": "Heat and stir: 3 crushed ores + 750 mB acid + 250 mB oxidant produce 4000 mB slurry in the lidded vessel.",
+    "en_us": "Heat and stir: 3 crushed ores + 750 mB acid + 250 mB oxidant produce 4000 mB slurry in the stirred tank.",
     "ja_jp": "加熱しながら撹拌すると、砕いた鉱石3個＋希硫酸750 mB＋酸化用気体250 mBからスラリー4000 mBを生成します。",
     "zh_cn": "加热搅拌：3份粉碎矿石＋750 mB酸＋250 mB氧化气体生成4000 mB矿浆。"
   },
@@ -4639,17 +4639,17 @@
     "ja_jp": "ステンレスボイラー",
     "zh_cn": "不锈钢锅炉"
   },
-  "lidded_vessel.sulfur_title": {
-    "en_us": "Sulfur dioxide in a stainless tank",
-    "ja_jp": "ステンレスタンクで二酸化硫黄を作る",
-    "zh_cn": "用不锈钢罐制取二氧化硫"
+  "stirred_tank_vessel.sulfur_title": {
+    "en_us": "Sulfur dioxide in a stirred tank",
+    "ja_jp": "撹拌槽で二酸化硫黄を作る",
+    "zh_cn": "用搅拌槽制取二氧化硫"
   },
-  "lidded_vessel.sulfur_feed": {
-    "en_us": "Feed in sulfur dust through a funnel and air through the top pipe. Keep the stainless tank closed.",
-    "ja_jp": "ファンネルから硫黄粉を入れ、上面の配管から空気を送ります。 ステンレスタンクのふたは閉じます。",
-    "zh_cn": "用漏斗加入硫粉，从顶面管道送入空气。 盖好不锈钢罐。"
+  "stirred_tank_vessel.sulfur_feed": {
+    "en_us": "Feed in sulfur dust through a funnel and air through the top pipe. Keep the stirred tank closed.",
+    "ja_jp": "ファンネルから硫黄粉を入れ、上面の配管から空気を送ります。 撹拌槽のふたは閉じます。",
+    "zh_cn": "用漏斗加入硫粉，从顶面管道送入空气。 盖好搅拌槽。"
   },
-  "lidded_vessel.sulfur_heat": {
+  "stirred_tank_vessel.sulfur_heat": {
     "en_us": "Superheat the tank and pump the sulfur dioxide out at the lower side. The unreacted gases stay mixed and can leave through the top.",
     "ja_jp": "下から超加熱し、二酸化硫黄を下側の側面からポンプで取り出します。 反応後に残った気体は混合したまま上面から搬出できます。",
     "zh_cn": "从底部超热，再用泵从下侧导出二氧化硫。 剩余气体保持混合，可从顶面排出。"

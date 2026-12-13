@@ -16,7 +16,7 @@ import net.createplant.block.entity.GasifierBlockEntity;
 import net.createplant.block.entity.GasHolderBlockEntity;
 import net.createplant.block.entity.GasTankContainerBlockEntity;
 import net.createplant.block.entity.HorizontalTankBlockEntity;
-import net.createplant.block.entity.LiddedVesselBlockEntity;
+import net.createplant.block.entity.StirredTankBlockEntity;
 import net.createplant.block.entity.ReactionTowerBlockEntity;
 import net.createplant.block.entity.ReactorMachineBlockEntity;
 import net.createplant.chemistry.ChemicalReadout;
@@ -80,7 +80,7 @@ public final class ProcessGoggles {
         if (owner == null) return;
         if (owner instanceof HorizontalTankBlockEntity tank && tank.hasBoilerGauge()) return;
         if (owner instanceof ReactorMachineBlockEntity reactor && reactor.horizontal()) return;
-        if (source instanceof LiddedVesselBlockEntity && owner instanceof LiddedVesselBlockEntity vessel) {
+        if (source instanceof StirredTankBlockEntity && owner instanceof StirredTankBlockEntity vessel) {
             GoggleSpec.vessel(vessel, lines, sneaking);
             return;
         }

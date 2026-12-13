@@ -33,8 +33,8 @@ import net.neoforged.neoforge.client.model.pipeline.VertexConsumerWrapper;
  * in front of it.
  */
 public class ReactionTowerRenderer extends SafeBlockEntityRenderer<ReactionTowerBlockEntity> {
-    /** The reaction tray drawn for a 3x3 stainless tank, narrowed to the tower's thicker walls. */
-    private static final PartialModel TRAY = PartialModel.of(CreatePlant.location("block/lidded_vessel/internal/reactor_separator_core_wide"));
+    /** The reaction tray drawn for a 3x3 stirred tank, narrowed to the tower's thicker walls. */
+    private static final PartialModel TRAY = PartialModel.of(CreatePlant.location("block/stirred_tank/parts/internal/reactor_separator_core_wide"));
     private static final float INSET = ReactionTowerBlock.WALL / 16f, FLOOR = ReactionTowerBlock.FLOOR / 16f, ROOF = ReactionTowerBlock.ROOF / 16f, TRAY_SCALE = (48 - 2 * ReactionTowerBlock.WALL) / 44f;
     /**
      * Where items lie on a tray: the top of its lower plate in the layer, how thick each item in a heap lies, and the places across it, the middle one
@@ -53,7 +53,7 @@ public class ReactionTowerRenderer extends SafeBlockEntityRenderer<ReactionTower
         GAUGE_DIAL = PartialModel.of(CreatePlant.location("block/reaction_tower/gauge_dial"));
     private static final int PRESSURE_NEEDLE = 0xFF6A5A;
     private static final PartialModel HATCH = PartialModel.of(CreatePlant.location("block/reaction_tower/hatch")),
-        LADDER = PartialModel.of(CreatePlant.location("block/lidded_vessel/ladder"));
+        LADDER = PartialModel.of(CreatePlant.location("block/stirred_tank/parts/ladder"));
     private static final float HATCH_HINGE = (ReactionTowerBlock.HATCH_MIN - 16) / 16f, HATCH_ANGLE = 105;
 
     public static void init() { }

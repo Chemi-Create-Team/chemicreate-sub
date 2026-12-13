@@ -25,7 +25,7 @@ public class ElectrolysisClient {
         net.createplant.client.WetProcessRenderer.init();
         net.createplant.client.ReciprocatingCompressorRenderer.init();
         net.createplant.client.ReactorMachineRenderer.init();
-        net.createplant.client.LiddedVesselRenderer.init();
+        net.createplant.client.StirredTankRenderer.init();
         net.createplant.client.HorizontalTankRenderer.init();
         net.createplant.client.ReactionTowerRenderer.init();
         net.createplant.client.ElectrolysisCellRenderer.init();
@@ -103,9 +103,8 @@ public class ElectrolysisClient {
         event.registerBlockEntityRenderer(net.createplant.registry.CETransport.CRYOGENIC_TANK_ENTITY.get(), com.simibubi.create.content.fluids.tank.FluidTankRenderer::new);
         event.registerBlockEntityRenderer(net.createplant.registry.CETransport.IRON_TANK_ENTITY.get(), com.simibubi.create.content.fluids.tank.FluidTankRenderer::new);
         event.registerBlockEntityRenderer(net.createplant.registry.CETransport.STAINLESS_BOILER_ENTITY.get(), net.createplant.client.HorizontalTankRenderer::new);
-        event.registerBlockEntityRenderer(net.createplant.registry.CETransport.LIDDED_VESSEL_ENTITY.get(), net.createplant.client.LiddedVesselRenderer::new);
-        event.registerBlockEntityRenderer(net.createplant.registry.CETransport.STIRRED_TANK_ENTITY.get(), net.createplant.client.LiddedVesselRenderer::new);
-        event.registerBlockEntityRenderer(net.createplant.registry.CETransport.COVERED_STIRRED_TANK_ENTITY.get(), net.createplant.client.LiddedVesselRenderer::new);
+        event.registerBlockEntityRenderer(net.createplant.registry.CETransport.STIRRED_TANK_ENTITY.get(), net.createplant.client.StirredTankRenderer::new);
+        event.registerBlockEntityRenderer(net.createplant.registry.CETransport.COVERED_STIRRED_TANK_ENTITY.get(), net.createplant.client.StirredTankRenderer::new);
         event.registerBlockEntityRenderer(net.createplant.registry.CEReactor.STIRRER_ENTITY.get(), net.createplant.client.VesselStirrerRenderer::new);
         event.registerBlockEntityRenderer(net.createplant.registry.CETransport.REACTION_TOWER_ENTITY.get(), net.createplant.client.ReactionTowerRenderer::new);
         event.registerBlockEntityRenderer(net.createplant.registry.CETransport.AMMONIA_SEPARATOR_ENTITY.get(), net.createplant.client.AmmoniaSeparatorRenderer::new);

@@ -45,7 +45,7 @@ public final class SurvivalReachabilityGameTests {
     /** The contaminated stream, lead exhaust (only from burning engines) and the feedstock for rearrangement are supplied externally. */
     private static final Set<String> CREATIVE_ONLY = Set.of("iodine");
     // Keep items recovered from old machines out of the new-world production audit.
-    private static final Set<String> LEGACY_ONLY = Set.of("raw_process_gas_bucket", "superheated_steam_bucket", "lidded_vessel");
+    private static final Set<String> LEGACY_ONLY = Set.of("raw_process_gas_bucket", "superheated_steam_bucket");
 
     /** Made only by machines of the Atomics addon (converter, gas centrifuge, fuel cycle); the audit skips them while it is absent. */
     private static final Set<String> ATOMICS_SOURCED = Set.of("heavy_water_bucket", "deuterium_depleted_water_bucket",

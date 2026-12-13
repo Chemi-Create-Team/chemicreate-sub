@@ -19,8 +19,8 @@ public class GradeFluidTank extends ThermalFluidTank {
     /** A tank whose gas follows its pressure rating and whose pressure follows its contents; a constant-pressure store (gas holder) says no and keeps the fixed gas ratio. */
     protected boolean pressureRated(){return true;}
     public final boolean holdsPressure(){return pressureRated();}
-    /** An open lidded vessel stands at the atmosphere and holds no pressure. */
-    private boolean open(){return owner instanceof net.createplant.block.entity.LiddedVesselBlockEntity vessel && vessel.open();}
+    /** An open stirred tank stands at the atmosphere and holds no pressure. */
+    private boolean open(){return owner instanceof net.createplant.block.entity.StirredTankBlockEntity vessel && vessel.open();}
     @Override protected int storageRatio(){var grade=TankGrade.of(owner);return grade==null ? 16 : grade.gasRatio();}
     private double ratingPascal(){if(open())return FluidState.ATMOSPHERIC_PA;var grade=TankGrade.of(owner);return grade==null ? VesselNode.VESSEL_RATING_PA : grade.rating.maxPascal();}
     private double volumeM3(){return volumeCapacity()*ThermodynamicConstants.CUBIC_METRES_PER_MILLIBUCKET;}
@@ -31,14 +31,14 @@ public class GradeFluidTank extends ThermalFluidTank {
         return Math.max(0,(long)Math.floor(TankPressure.molesAt(ratingPascal(),kelvin,volumeM3())/TankPressure.molesPerMb(stack)));
     }
     @Override public int gasCapacity(){if(!pressureRated())return super.gasCapacity();return (int)Math.min(Integer.MAX_VALUE,gasCapacity(gasStored() ? fluid : FluidStack.EMPTY));}
-    private net.createplant.block.entity.LiddedVesselBlockEntity vessel(){return owner instanceof net.createplant.block.entity.LiddedVesselBlockEntity vessel ? vessel : null;}
+    private net.createplant.block.entity.StirredTankBlockEntity vessel(){return owner instanceof net.createplant.block.entity.StirredTankBlockEntity vessel ? vessel : null;}
     /** The gas beside the stored gas in the vessel's volume, in mB of the stack: a pressure-rated tank counts it in moles, so a mB of steam is not taken for a litre. */
     @Override protected long sharedGas(FluidStack stack){
         var vessel=vessel();
         if(vessel==null)return 0;
         return pressureRated() ? (long)Math.ceil(vessel.gasOutsideStorageMoles()/TankPressure.molesPerMb(stack)) : vessel.gasOutsideStorage();
     }
-    @Override protected boolean mixesGases(){return owner instanceof net.createplant.block.entity.LiddedVesselBlockEntity || TankGrade.of(owner)!=null;}
+    @Override protected boolean mixesGases(){return owner instanceof net.createplant.block.entity.StirredTankBlockEntity || TankGrade.of(owner)!=null;}
     @Override public boolean isFluidValid(FluidStack stack){var grade=TankGrade.of(owner);return super.isFluidValid(stack) && (grade==null || grade.storable(stack));}
     public boolean gasStored(){return storedGas(fluid);}
     public int gasVolume() {
@@ -116,7 +116,7 @@ public class GradeFluidTank extends ThermalFluidTank {
         return super.fill(incoming,action);
     }
     private boolean layersLiquids(FluidStack incoming) {
-        if (owner instanceof net.createplant.block.entity.LiddedVesselBlockEntity vessel)
+        if (owner instanceof net.createplant.block.entity.StirredTankBlockEntity vessel)
             return !vessel.stirred() || TankGrade.STAINLESS.accepts(incoming);
         return false;
     }

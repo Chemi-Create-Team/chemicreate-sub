@@ -31,11 +31,11 @@ public final class CEReactor {
     private static final DeferredRegister<BlockEntityType<?>> TYPES=DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE,CreatePlant.MOD_ID);
     /** Fitted in each layer of the reaction tower: it holds the layer's catalyst, or the solid feed of a heated gas-solid reaction. */
     public static final DeferredItem<Item> TRAY=ITEMS.registerSimpleItem("reactor_separator_core");
-    /** What the stirrer under a stainless tank is built from. */
+    /** What the stirrer under a stirred tank is built from. */
     public static final DeferredItem<Item> IMPELLER=ITEMS.registerSimpleItem("reactor_impeller");
     private static BlockBehaviour.Properties properties() { return BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).noOcclusion(); }
     private static BlockBehaviour.Properties steel() { return BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).strength(5,1200).sound(SoundType.NETHERITE_BLOCK).noOcclusion(); }
-    /** Stands under a 3x3 stainless tank's bottom centre and turns impellers in its two lowest layers. */
+    /** Stands under a 3x3 stirred tank's bottom centre and turns impellers in its two lowest layers. */
     public static final DeferredBlock<VesselStirrerBlock> STIRRER=BLOCKS.registerBlock("vessel_stirrer",VesselStirrerBlock::new,steel());
     static { ITEMS.registerSimpleBlockItem(STIRRER); }
     public static final Supplier<BlockEntityType<VesselStirrerBlockEntity>> STIRRER_ENTITY=TYPES.register("vessel_stirrer",()->BlockEntityType.Builder.of(VesselStirrerBlockEntity::new,STIRRER.get()).build(null));

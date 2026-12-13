@@ -38,23 +38,23 @@ public class ReactorGameTests {
         if (kind==ReactorModule.PREHEATER) return ThermalControlGameTests.build(level,base,Direction.NORTH,sections);
         if (kind==ReactorModule.TOWER) return AbsorptionTowerGameTests.tower(level,base.offset(1,0,1),sections,false);
         // Fit the stirrer on a tank at least two layers high.
-        for (int y=1;y<=Math.max(sections,LiddedVesselBlockEntity.IMPELLER_LAYERS);y++) layer(level,base,y,tank);
+        for (int y=1;y<=Math.max(sections,StirredTankBlockEntity.IMPELLER_LAYERS);y++) layer(level,base,y,tank);
         stir(level,base);
         var be=(ReactorMachineBlockEntity)level.getBlockEntity(base);be.validateStructure();return be;
     }
-    /** One 3x3 layer of a stainless tank. */
+    /** One 3x3 layer of a stirred tank. */
     public static void layer(ServerLevel level,BlockPos base,int y) { layer(level,base,y,CETransport.COVERED_STIRRED_TANK.get()); }
     static void layer(ServerLevel level,BlockPos base,int y,net.minecraft.world.level.block.Block tank) {
         for (int x=0;x<3;x++) for (int z=0;z<3;z++) level.setBlock(base.offset(x,y-1,z),tank.defaultBlockState(),3);
     }
     /** Install the stirrer on the roof of the 3x3 tank whose controller is at base. */
     public static void stir(ServerLevel level,BlockPos base) {
-        var owner = ((LiddedVesselBlockEntity) level.getBlockEntity(base)).getControllerBE();
+        var owner = ((StirredTankBlockEntity) level.getBlockEntity(base)).getControllerBE();
         level.setBlock(owner.stirrerPos(), CEReactor.STIRRER.get().defaultBlockState(), 3);
     }
     /** Drive the roof stirrer through a cogwheel beside it. */
     public static void driveStirrer(GameTestHelper h,BlockPos base) {
-        var owner = ((LiddedVesselBlockEntity) h.getBlockEntity(base)).getControllerBE();
+        var owner = ((StirredTankBlockEntity) h.getBlockEntity(base)).getControllerBE();
         BlockPos cog = base.offset(1, owner.getHeight(), 0), motor = cog.above();
         h.setBlock(cog,AllBlocks.COGWHEEL.getDefaultState().setValue(BlockStateProperties.AXIS,Direction.Axis.Y));
         h.setBlock(motor,AllBlocks.CREATIVE_MOTOR.getDefaultState().setValue(BlockStateProperties.FACING,Direction.DOWN));
@@ -78,7 +78,7 @@ public class ReactorGameTests {
     }
     /** What takes the rotation: a stirred tank's stirrer, or the machine itself. */
     static KineticBlockEntity receiver(ReactorMachineBlockEntity be) {
-        return be instanceof LiddedVesselBlockEntity vessel && vessel.getLevel().getBlockEntity(vessel.stirrerPos()) instanceof VesselStirrerBlockEntity stirrer ? stirrer : be;
+        return be instanceof StirredTankBlockEntity vessel && vessel.getLevel().getBlockEntity(vessel.stirrerPos()) instanceof VesselStirrerBlockEntity stirrer ? stirrer : be;
     }
     public static void speed(ReactorMachineBlockEntity be,float speed) {
         var input=receiver(be);float previous=input.getSpeed();input.setSpeed(speed);input.onSpeedChanged(previous);
@@ -117,7 +117,7 @@ public class ReactorGameTests {
 
     @GameTest(template = "test_reactor")
     public static void breakingAVesselMidBatchRefundsItsSolidIngredients(GameTestHelper h) {
-        var vessel=(LiddedVesselBlockEntity)build(h,ReactorModule.STIRRED,2);
+        var vessel=(StirredTankBlockEntity)build(h,ReactorModule.STIRRED,2);
         heat(vessel,com.simibubi.create.content.processing.recipe.HeatCondition.SUPERHEATED);
         var items=vessel.itemPort();
         var zircon=CEMetals.MINERALS.get("zircon").get();
@@ -137,7 +137,7 @@ public class ReactorGameTests {
 
     @GameTest(template = "test_reactor")
     public static void zirconiumSulfateProcessesEvenWithSolidsAndAcidLeftByThePreviousBatch(GameTestHelper h) {
-        var vessel=(LiddedVesselBlockEntity)build(h,ReactorModule.STIRRED,2);
+        var vessel=(StirredTankBlockEntity)build(h,ReactorModule.STIRRED,2);
         heat(vessel,com.simibubi.create.content.processing.recipe.HeatCondition.SUPERHEATED);
         var items=vessel.itemPort();
         var zircon=CEMetals.MINERALS.get("zircon").get();
@@ -186,7 +186,7 @@ public class ReactorGameTests {
 
     @GameTest(template = "test_reactor", timeoutTicks = 180)
     public static void superheatedVesselCrystallizesSulfatePouredThroughTheOpenTop(GameTestHelper h) {
-        var vessel=(LiddedVesselBlockEntity)assemble(h.getLevel(),h.absolutePos(BASE),ReactorModule.STIRRED,2,CETransport.STIRRED_TANK.get());
+        var vessel=(StirredTankBlockEntity)assemble(h.getLevel(),h.absolutePos(BASE),ReactorModule.STIRRED,2,CETransport.STIRRED_TANK.get());
         var pos=vessel.getBlockPos();
         h.assertTrue(vessel.getTankInventory().fill(new FluidStack(Fluids.WATER,1000),EXECUTE)==1000,
             "The vessel still has water in the storage compartment from before the stirrer was fitted");
@@ -225,7 +225,7 @@ public class ReactorGameTests {
 
     @GameTest(template = "test_reactor")
     public static void zirconiumSulfateCrystallizesInTheVesselThatMadeItAfterReload(GameTestHelper h) {
-        var vessel = (LiddedVesselBlockEntity) build(h, ReactorModule.STIRRED, 2);
+        var vessel = (StirredTankBlockEntity) build(h, ReactorModule.STIRRED, 2);
         heat(vessel, com.simibubi.create.content.processing.recipe.HeatCondition.SUPERHEATED);
         var zircon = CEMetals.MINERALS.get("zircon").get();
         var sulfate = CEMetals.ZIRCONIUM_SULFATE_SOLUTION.get();
@@ -260,7 +260,7 @@ public class ReactorGameTests {
 
     @GameTest(template = "test_reactor")
     public static void superheatedVesselCrystallizesSulfateFromMixedStorage(GameTestHelper h) {
-        var vessel = (LiddedVesselBlockEntity) build(h, ReactorModule.STIRRED, 2);
+        var vessel = (StirredTankBlockEntity) build(h, ReactorModule.STIRRED, 2);
         var port = h.getLevel().getCapability(Capabilities.FluidHandler.BLOCK, vessel.getBlockPos(), Direction.WEST);
         var sulfate = new FluidStack(CEMetals.ZIRCONIUM_SULFATE_SOLUTION.get(), 500);
         h.assertTrue(vessel.getTankInventory().fill(new FluidStack(Fluids.WATER, 1000), EXECUTE) == 1000
@@ -277,7 +277,7 @@ public class ReactorGameTests {
 
     @GameTest(template = "test_reactor")
     public static void stirredStainlessVesselStoresRatedSolutionsAlongsideOtherLiquids(GameTestHelper h) {
-        var vessel=(LiddedVesselBlockEntity)build(h,ReactorModule.STIRRED,2);
+        var vessel=(StirredTankBlockEntity)build(h,ReactorModule.STIRRED,2);
         var port=h.getLevel().getCapability(Capabilities.FluidHandler.BLOCK,vessel.getBlockPos(),Direction.WEST);
         var liquor=new FluidStack(CEMetals.COPPER_SULFATE_SOLUTION.get(),250);
         net.createplant.thermal.Concentration.set(liquor,2000);
@@ -297,7 +297,7 @@ public class ReactorGameTests {
 
     @GameTest(template = "test_reactor")
     public static void vesselBucketPickupConservesTheOutOfRatingSulfate(GameTestHelper h) {
-        var vessel=(LiddedVesselBlockEntity)assemble(h.getLevel(),h.absolutePos(BASE),ReactorModule.STIRRED,2,CETransport.STIRRED_TANK.get());
+        var vessel=(StirredTankBlockEntity)assemble(h.getLevel(),h.absolutePos(BASE),ReactorModule.STIRRED,2,CETransport.STIRRED_TANK.get());
         var sulfate=new FluidStack(CEMetals.TITANYL_SULFATE_SOLUTION.get(),1500);
         h.assertTrue(vessel.getTankInventory().fill(sulfate,EXECUTE)==1500,"The vessel contains the sulfate solution");
         var player=h.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
@@ -324,7 +324,7 @@ public class ReactorGameTests {
 
     @GameTest(template = "test_reactor", timeoutTicks = 160)
     public static void theHeaterDoesNotBoilAwayTheStirredVesselsStoredRecipeFeed(GameTestHelper h) {
-        var vessel=(LiddedVesselBlockEntity)build(h,ReactorModule.STIRRED,2);
+        var vessel=(StirredTankBlockEntity)build(h,ReactorModule.STIRRED,2);
         var sulfate=new FluidStack(CEMetals.ZIRCONIUM_SULFATE_SOLUTION.get(),500);
         h.assertTrue(vessel.getTankInventory().fill(sulfate,EXECUTE)==500,"Put a single exact charge in the main tank inventory");
         heat(vessel,com.simibubi.create.content.processing.recipe.HeatCondition.SUPERHEATED);
@@ -341,7 +341,7 @@ public class ReactorGameTests {
 
     @GameTest(template = "test_reactor")
     public static void aStirredBatchKeepsItsPerTickAmountsWhenStoppedAndReloaded(GameTestHelper h) {
-        var vessel=(LiddedVesselBlockEntity)build(h,ReactorModule.STIRRED,2);
+        var vessel=(StirredTankBlockEntity)build(h,ReactorModule.STIRRED,2);
         var feed=new FluidStack(CEMetals.ZIRCONIUM_SULFATE_SOLUTION.get(),250);
         net.createplant.thermal.Concentration.set(feed,2000);
         vessel.getTankInventory().setFluid(feed);
@@ -377,7 +377,7 @@ public class ReactorGameTests {
 
     @GameTest(template = "test_reactor")
     public static void superheatingSodiumAluminatePrefersAluminaOverEvaporation(GameTestHelper h) {
-        var bath=(LiddedVesselBlockEntity)build(h,ReactorModule.STIRRED,2);
+        var bath=(StirredTankBlockEntity)build(h,ReactorModule.STIRRED,2);
         var solution=net.createplant.registry.CEChlorAlkali.SODIUM_ALUMINATE.get();
         var caustic=net.createplant.registry.CEChlorAlkali.CAUSTIC_SODA.get();
         var feed=in(bath);
@@ -439,7 +439,7 @@ public class ReactorGameTests {
         var be=build(h,ReactorModule.STIRRED,3);heat(be,com.simibubi.create.content.processing.recipe.HeatCondition.HEATED);
         speed(be,32);h.assertTrue(be.sections()==2 && receiver(be).calculateStressApplied()==32 && be.calculateStressApplied()==0,"A three-layer tank still runs two batches, charging 32 SU/RPM to the roof stirrer");
         int room=out(be).getTankCapacity(0),batches=room/1000;
-        h.assertTrue(room==((LiddedVesselBlockEntity)be).getTankInventory().getCapacity(),"Each product buffer holds as much as the stirred tank itself: "+room);
+        h.assertTrue(room==((StirredTankBlockEntity)be).getTankInventory().getCapacity(),"Each product buffer holds as much as the stirred tank itself: "+room);
         for (int i=0;i<batches;i++) { in(be).fill(new FluidStack(net.createplant.registry.CEPetroFluids.PROPYLENE.get(),1000),EXECUTE);in(be).fill(new FluidStack(net.createplant.registry.CEProcessFluids.SYNTHESIS_GAS.get(),1000),EXECUTE);run(be,300); }
         h.assertTrue(out(be).getFluidInTank(0).getAmount()==batches*1000,"Finite liquid output capacity holds exactly its batches");
         in(be).fill(new FluidStack(net.createplant.registry.CEPetroFluids.PROPYLENE.get(),1000),EXECUTE);in(be).fill(new FluidStack(net.createplant.registry.CEProcessFluids.SYNTHESIS_GAS.get(),1000),EXECUTE);run(be,600);
@@ -448,7 +448,7 @@ public class ReactorGameTests {
         out(be).drain(1000,EXECUTE);run(be,300);h.assertTrue(in(be).getFluidInTank(0).isEmpty() && out(be).getFluidInTank(0).getAmount()==batches*1000,"Making room permits exactly one further batch");
         for (int x=0;x<3;x++) for (int z=0;z<3;z++)
             if (x!=1 || z!=1) h.setBlock(BASE.offset(x,3,z),CETransport.COVERED_STIRRED_TANK.get());
-        be.validateStructure();h.assertTrue(be.formed() && be.sections()==2 && ((LiddedVesselBlockEntity)be).getHeight()==3,"An attempted fourth layer leaves the roof drive and three-layer process intact");h.succeed();
+        be.validateStructure();h.assertTrue(be.formed() && be.sections()==2 && ((StirredTankBlockEntity)be).getHeight()==3,"An attempted fourth layer leaves the roof drive and three-layer process intact");h.succeed();
     }
     @GameTest(template="test_reactor",timeoutTicks=50)
     public static void theReactionTowerOxidizesSulfurDioxide(GameTestHelper h) {
@@ -534,7 +534,7 @@ public class ReactorGameTests {
             items.insertItem(0,CEMetals.IRON_OXIDE_RED.toStack(),false);run(reactor,220);
             var key=net.minecraft.core.registries.BuiltInRegistries.FLUID.getKey(CEFluids.NITROGEN_GAS.get());
             int nitrogen=0,acid=0;
-            for (var gas:List.of(net.createplant.mixture.GasPassThrough.of(reactor).gas(),((net.createplant.block.entity.LiddedVesselBlockEntity)reactor).getTankInventory().getFluid()))
+            for (var gas:List.of(net.createplant.mixture.GasPassThrough.of(reactor).gas(),((net.createplant.block.entity.StirredTankBlockEntity)reactor).getTankInventory().getFluid()))
                 nitrogen+=net.createplant.mixture.MixtureHelper.extractContents(gas).amounts().getOrDefault(key,0);
             for (int i=0;i<out(reactor).getTanks();i++) if (out(reactor).getFluidInTank(i).is(CEMetals.DILUTE_SULFURIC_ACID.get())) acid+=out(reactor).getFluidInTank(i).getAmount();
             h.assertTrue(acid==1000 && nitrogen==468,"Air's 126 mB oxygen oxidises the sulfur dioxide; its 468 mB nitrogen waits in the vessel's gas space: "+acid+" "+nitrogen);
@@ -670,11 +670,11 @@ public class ReactorGameTests {
         var level=h.getLevel();var base=h.absolutePos(BASE);
         for (int x=0;x<3;x++) for (int z=0;z<3;z++) level.setBlock(base.offset(x,0,z),CETransport.STIRRED_TANK.get().defaultBlockState(),3);
         stir(level,base);
-        var owner=((LiddedVesselBlockEntity)level.getBlockEntity(base)).getControllerBE();owner.validateStructure();
+        var owner=((StirredTankBlockEntity)level.getBlockEntity(base)).getControllerBE();owner.validateStructure();
         h.assertTrue(owner.module()==ReactorModule.NONE && !owner.formed(),"A one-layer tank stays plain storage with a roof stirrer");
         level.removeBlock(owner.stirrerPos(),false);
         layer(level,base,2,CETransport.STIRRED_TANK.get());
-        owner=((LiddedVesselBlockEntity)level.getBlockEntity(base)).getControllerBE();
+        owner=((StirredTankBlockEntity)level.getBlockEntity(base)).getControllerBE();
         level.setBlock(base.offset(1,-1,1), CEReactor.STIRRER.get().defaultBlockState(), 3);
         owner.validateStructure();
         h.assertTrue(!owner.stirred() && !owner.formed(),"The old bottom position is not a drive input");
@@ -708,13 +708,13 @@ public class ReactorGameTests {
     public static void aTwoByTwoVesselOnlyStoresAndDropsAnOldInternal(GameTestHelper h) {
         var level=h.getLevel();var base=h.absolutePos(BASE);
         for (int y=0;y<2;y++) for (int x=0;x<2;x++) for (int z=0;z<2;z++) level.setBlock(base.offset(x,y,z),CETransport.COVERED_STIRRED_TANK.get().defaultBlockState(),3);
-        var owner=((LiddedVesselBlockEntity)level.getBlockEntity(base)).getControllerBE();
+        var owner=((StirredTankBlockEntity)level.getBlockEntity(base)).getControllerBE();
         h.assertTrue(owner.getWidth()==2 && owner.getHeight()==2,"Eight blocks form a 2x2 vessel two high");
         stir(level,base);owner.validateStructure();
         h.assertTrue(!owner.formed() && owner.module()==ReactorModule.NONE,"A 2x2 tank cannot stir");
         h.assertTrue(!net.minecraft.world.phys.shapes.Shapes.joinIsNotEmpty(level.getBlockState(base).getShape(level,base),
             net.minecraft.world.phys.shapes.Shapes.block(),net.minecraft.world.phys.shapes.BooleanOp.NOT_SAME),"A closed 2x2 vessel keeps its complete square corner");
-        h.assertTrue(level.getBlockState(base.above()).getValue(LiddedVesselBlock.HATCH)==LiddedVesselBlock.Hatch.SE,"The hatch covers the inner quarters of the four top cells");
+        h.assertTrue(level.getBlockState(base.above()).getValue(StirredTankBlock.HATCH)==StirredTankBlock.Hatch.SE,"The hatch covers the inner quarters of the four top cells");
         var port=level.getCapability(Capabilities.FluidHandler.BLOCK,base,Direction.WEST);
         h.assertTrue(port!=null && port.fill(new FluidStack(Fluids.WATER,1000),EXECUTE)==1000 && owner.getTankInventory().getFluidAmount()==1000,"The 2x2 vessel retains its ordinary shared storage tank");
         // A world saved before stirrers had impellers fitted in the tank's layers: they come back out as items.

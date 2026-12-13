@@ -43,9 +43,9 @@ public class GradeConnectivityMixin {
             }
             return;
         }
-        if (!(be instanceof net.createplant.block.entity.LiddedVesselBlockEntity vessel) || be.getLevel()==null) return;
+        if (!(be instanceof net.createplant.block.entity.StirredTankBlockEntity vessel) || be.getLevel()==null) return;
         for (int y=0;y<net.createplant.block.ReactorStructure.MAX_SECTIONS;y++) for (int x=0;x<width;x++) for (int z=0;z<width;z++)
-            if (be.getLevel().hasChunkAt(be.getBlockPos().offset(x,y,z)) && be.getLevel().getBlockEntity(be.getBlockPos().offset(x,y,z)) instanceof net.createplant.block.entity.LiddedVesselBlockEntity part) {
+            if (be.getLevel().hasChunkAt(be.getBlockPos().offset(x,y,z)) && be.getLevel().getBlockEntity(be.getBlockPos().offset(x,y,z)) instanceof net.createplant.block.entity.StirredTankBlockEntity part) {
                 var owner=part.getControllerBE();
                 if (owner!=null && owner!=vessel && owner.blocksControllerMove()) { cir.setReturnValue(0);return; }
             }
@@ -59,7 +59,7 @@ public class GradeConnectivityMixin {
         }
         if(net.createplant.mixture.MixtureHelper.isMixableLiquid(a) && net.createplant.mixture.MixtureHelper.isMixableLiquid(b)
             && (net.createplant.mixture.MixtureHelper.isMixture(a) || net.createplant.mixture.MixtureHelper.isMixture(b)
-                || be instanceof net.createplant.block.entity.LiddedVesselBlockEntity vessel && !vessel.stirred()))return true;
+                || be instanceof net.createplant.block.entity.StirredTankBlockEntity vessel && !vessel.stirred()))return true;
         return original.call(a,b);
     }
     /** Create merges a part's contents by filling the controller at its old size; a compressed gas is taken whole, since the part is emptied next. */

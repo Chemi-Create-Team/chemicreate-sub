@@ -8,7 +8,7 @@ import java.util.List;
 import net.createplant.block.ProcessPorts;
 import net.createplant.block.ProcessPorts.Kind;
 import net.createplant.block.entity.ElectrodeHeadBlockEntity;
-import net.createplant.block.entity.LiddedVesselBlockEntity;
+import net.createplant.block.entity.StirredTankBlockEntity;
 import net.createplant.block.entity.ReactionTowerBlockEntity;
 import net.createplant.chemistry.ChemicalReadout;
 import net.createplant.event.ProcessPortInteraction;
@@ -159,7 +159,7 @@ public final class ProcessPortOverlay {
                     if (!tower.hatchOpen()) return Component.translatable(key + "hatch_open");
                     return Component.translatable(key + (tower.topCatalyst().isEmpty() ? "catalyst_insert" : "catalyst_take"));
                 }
-                if (be instanceof LiddedVesselBlockEntity part && part.getControllerBE() != null && !part.getControllerBE().open()) return Component.translatable(key + "hatch_open");
+                if (be instanceof StirredTankBlockEntity part && part.getControllerBE() != null && !part.getControllerBE().open()) return Component.translatable(key + "hatch_open");
                 return Component.translatable(key + (ProcessPorts.shownItem(be, hit.getDirection()).isEmpty() ? "feed_insert" : "feed_take"));
             }
             if ((kind == Kind.DRAIN || kind == Kind.OUTLET)

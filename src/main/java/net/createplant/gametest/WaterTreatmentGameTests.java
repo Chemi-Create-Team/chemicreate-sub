@@ -9,7 +9,7 @@ import com.simibubi.create.content.processing.burner.BlazeBurnerBlock;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 import com.simibubi.create.foundation.blockEntity.behaviour.filtering.FilteringBehaviour;
 import net.createplant.CreatePlant;
-import net.createplant.block.entity.LiddedVesselBlockEntity;
+import net.createplant.block.entity.StirredTankBlockEntity;
 import net.createplant.chemistry.ReactorModule;
 import net.createplant.cloud.GasClouds;
 import net.createplant.recipe.PressureReactionRecipe;
@@ -44,10 +44,10 @@ import static net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction
 public final class WaterTreatmentGameTests {
     private WaterTreatmentGameTests() { }
 
-    private static LiddedVesselBlockEntity vessel(GameTestHelper h, BlockPos base) {
+    private static StirredTankBlockEntity vessel(GameTestHelper h, BlockPos base) {
         for (int y = 0; y < 2; y++) for (int x = 0; x < 3; x++) for (int z = 0; z < 3; z++) h.setBlock(base.offset(x, y, z), CETransport.COVERED_STIRRED_TANK.get());
         ReactorGameTests.stir(h.getLevel(), h.absolutePos(base));
-        var owner = ((LiddedVesselBlockEntity) h.getBlockEntity(base)).getControllerBE();owner.validateStructure();
+        var owner = ((StirredTankBlockEntity) h.getBlockEntity(base)).getControllerBE();owner.validateStructure();
         h.assertTrue(owner.formed(), "The treatment stage uses an ordinary stirred tank");
         return owner;
     }
@@ -57,15 +57,15 @@ public final class WaterTreatmentGameTests {
         h.assertTrue(port != null, "A treatment stage accepts standard Create fluid transport");return port;
     }
 
-    private static void reagent(GameTestHelper h, LiddedVesselBlockEntity owner, Item item) {
+    private static void reagent(GameTestHelper h, StirredTankBlockEntity owner, Item item) {
         h.assertTrue(owner.itemPort().insertItem(0, new ItemStack(item), false).isEmpty(), "The shared vessel inventory accepts its finite reagent");
     }
 
-    private static void run(LiddedVesselBlockEntity owner, int ticks) {
+    private static void run(StirredTankBlockEntity owner, int ticks) {
         ReactorGameTests.speed(owner, 32);for (int i = 0; i < ticks; i++) owner.tickProcess();
     }
 
-    private static int solids(LiddedVesselBlockEntity owner, Item item) {
+    private static int solids(StirredTankBlockEntity owner, Item item) {
         int amount = 0;var port = owner.itemPort();
         for (int slot = 0; slot < port.getSlots(); slot++) if (port.getStackInSlot(slot).is(item)) amount += port.getStackInSlot(slot).getCount();
         return amount;
@@ -149,7 +149,7 @@ public final class WaterTreatmentGameTests {
         Fluid[] outputs = {CEWaterTreatment.NEUTRALIZED_WASTEWATER.get(), CEWaterTreatment.CLARIFIED_WATER.get(), Fluids.WATER};
         Item[] reagents = {Items.CALCITE, CEWaterTreatment.FLOCCULANT.get(), CEWaterTreatment.FILTER_MEDIUM.get()};
         String[] ids = {"washwater_neutralization", "washwater_precipitation", "washwater_filtration"};
-        LiddedVesselBlockEntity last = null;
+        StirredTankBlockEntity last = null;
         for (int stage = 0; stage < 3; stage++) {
             BlockPos base = new BlockPos(3 + 5 * stage, 3, 5);var owner = vessel(h, base);last = owner;
             var recipe = (PressureReactionRecipe) h.getLevel().getRecipeManager().byKey(CreatePlant.location("pressure_reaction/" + ids[stage])).orElseThrow().value();

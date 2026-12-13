@@ -137,7 +137,7 @@ public class InstrumentationGameTests {
     @GameTest(template="test_petrochemical")
     public static void aRatioReadsTheFractionOfOneFluidInAMixedVessel(GameTestHelper h) {
         var at=new BlockPos(2,2,2);
-        h.setBlock(at,CETransport.LIDDED_VESSEL.get());
+        h.setBlock(at,CETransport.COVERED_STIRRED_TANK.get());
         var port=h.getLevel().getCapability(Capabilities.FluidHandler.BLOCK,h.absolutePos(at),Direction.DOWN);
         h.assertTrue(port.fill(new FluidStack(CEFluids.AIR_GAS.get(),4000),EXECUTE)==4000,"The vessel takes the air");
         var measured=ProcessMeasurement.of(h.getLevel(),h.absolutePos(at));

@@ -2,7 +2,7 @@
 """One-wide knockout drum, 24 px across: octagonal shell, stepped heads, real port seats and a sight glass.
 
 The two original ammonia_separator plates remain the uranium asset generator's inputs.
-The lidded vessel's shared cap sheet is owned by tools/data, independently of this drum.
+The stirred tank's shared cap sheet is owned by tools/data, independently of this drum.
 """
 import math
 from statistics import median
@@ -45,8 +45,8 @@ def textures():
                     if (x, y) in ((7, 3), (7, 8), (7, 13), (8, 5), (8, 10)): value = (201, 227, 231, 255)
                 image.putpixel((x, y), value)
         image.save(folder / f'{kind}.png')
-    shared = ROOT / 'tools/data/lidded_vessel_cap_connected.png'
-    target = A / 'textures/block/lidded_vessel/cap_connected.png'
+    shared = ROOT / 'tools/data/stirred_tank_cap_connected.png'
+    target = A / 'textures/block/stirred_tank/cap_connected.png'
     target.write_bytes(shared.read_bytes())
 
 

@@ -91,25 +91,25 @@ public final class CETransport {
     public static final Supplier<BlockEntityType<PlantFluidTankBlockEntity>> CRYOGENIC_TANK_ENTITY=tankEntity("cryogenic_tank",CRYOGENIC_TANK);
     public static final DeferredBlock<PlantFluidTankBlock> IRON_TANK=tank("iron_tank",()->CETransport.IRON_TANK_ENTITY.get(),stack->true);
     public static final Supplier<BlockEntityType<PlantFluidTankBlockEntity>> IRON_TANK_ENTITY=tankEntity("iron_tank",IRON_TANK);
-    // Create's tank, up to four blocks high, with a hinged lid that opens it into a basin.
-    public static final DeferredBlock<net.createplant.block.LiddedVesselBlock> LIDDED_VESSEL=BLOCKS.registerBlock("lidded_vessel",net.createplant.block.LiddedVesselBlock::new,
-        BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).noOcclusion().sound(SoundType.NETHERITE_BLOCK).dynamicShape());
-    static { ITEMS.register("lidded_vessel",()->new net.createplant.item.LiddedVesselItem(LIDDED_VESSEL.get(),new net.minecraft.world.item.Item.Properties())); }
-    public static final Supplier<BlockEntityType<net.createplant.block.entity.LiddedVesselBlockEntity>> LIDDED_VESSEL_ENTITY=TYPES.register("lidded_vessel",()->
-        BlockEntityType.Builder.of(net.createplant.block.entity.LiddedVesselBlockEntity::new,LIDDED_VESSEL.get()).build(null));
+    // Old worlds: the retired "lidded_vessel" block becomes the stirred tank.
+    static {
+        BLOCKS.addAlias(CreatePlant.location("lidded_vessel"),CreatePlant.location("stirred_tank"));
+        ITEMS.addAlias(CreatePlant.location("lidded_vessel"),CreatePlant.location("stirred_tank"));
+        TYPES.addAlias(CreatePlant.location("lidded_vessel"),CreatePlant.location("stirred_tank"));
+    }
     // The stirred tank: the same 3x3 vessel, the only one that stirs when a stirrer sits on its roof. A separate block entity type keeps it from joining a stainless tank.
     public static final DeferredBlock<net.createplant.block.StirredTankBlock> STIRRED_TANK=BLOCKS.registerBlock("stirred_tank",net.createplant.block.StirredTankBlock::new,
         BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).noOcclusion().sound(SoundType.NETHERITE_BLOCK).dynamicShape());
-    static { ITEMS.register("stirred_tank",()->new net.createplant.item.LiddedVesselItem(STIRRED_TANK.get(),new net.minecraft.world.item.Item.Properties())); }
-    public static final Supplier<BlockEntityType<net.createplant.block.entity.LiddedVesselBlockEntity>> STIRRED_TANK_ENTITY=TYPES.register("stirred_tank",()->
-        BlockEntityType.Builder.of((pos,state)->new net.createplant.block.entity.LiddedVesselBlockEntity(CETransport.STIRRED_TANK_ENTITY.get(),pos,state),STIRRED_TANK.get()).build(null));
+    static { ITEMS.register("stirred_tank",()->new net.createplant.item.StirredTankItem(STIRRED_TANK.get(),new net.minecraft.world.item.Item.Properties())); }
+    public static final Supplier<BlockEntityType<net.createplant.block.entity.StirredTankBlockEntity>> STIRRED_TANK_ENTITY=TYPES.register("stirred_tank",()->
+        BlockEntityType.Builder.of((pos,state)->new net.createplant.block.entity.StirredTankBlockEntity(CETransport.STIRRED_TANK_ENTITY.get(),pos,state),STIRRED_TANK.get()).build(null));
     // The covered stirred tank: a stirred tank whose 3x3 roof is closed by a plate round the stirrer's shaft, so its gas stays in. Its own type keeps it
     // from joining an open one.
     public static final DeferredBlock<net.createplant.block.StirredTankBlock> COVERED_STIRRED_TANK=BLOCKS.registerBlock("covered_stirred_tank",net.createplant.block.StirredTankBlock::covered,
         BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).noOcclusion().sound(SoundType.NETHERITE_BLOCK).dynamicShape());
-    static { ITEMS.register("covered_stirred_tank",()->new net.createplant.item.LiddedVesselItem(COVERED_STIRRED_TANK.get(),new net.minecraft.world.item.Item.Properties())); }
-    public static final Supplier<BlockEntityType<net.createplant.block.entity.LiddedVesselBlockEntity>> COVERED_STIRRED_TANK_ENTITY=TYPES.register("covered_stirred_tank",()->
-        BlockEntityType.Builder.of((pos,state)->new net.createplant.block.entity.LiddedVesselBlockEntity(CETransport.COVERED_STIRRED_TANK_ENTITY.get(),pos,state),COVERED_STIRRED_TANK.get()).build(null));
+    static { ITEMS.register("covered_stirred_tank",()->new net.createplant.item.StirredTankItem(COVERED_STIRRED_TANK.get(),new net.minecraft.world.item.Item.Properties())); }
+    public static final Supplier<BlockEntityType<net.createplant.block.entity.StirredTankBlockEntity>> COVERED_STIRRED_TANK_ENTITY=TYPES.register("covered_stirred_tank",()->
+        BlockEntityType.Builder.of((pos,state)->new net.createplant.block.entity.StirredTankBlockEntity(CETransport.COVERED_STIRRED_TANK_ENTITY.get(),pos,state),COVERED_STIRRED_TANK.get()).build(null));
     /** Legacy storable gases and every process gas flagged in the transport table. */
     public static boolean gas(FluidStack stack) { return net.createplant.thermal.FluidState.gas(stack); }
     private static DeferredBlock<MaterialPipeBlock> pipe(String id,PipeMaterial material) {

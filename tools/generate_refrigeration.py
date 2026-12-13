@@ -27,7 +27,7 @@ def exchanger(s, x, y, z, length=3):
 def pipe_pressure():
     s = Structure(9, 5)
     s.block(1, 1, 4, 'create:blaze_burner', blaze='kindled')
-    s.block(1, 2, 4, NS + 'lidded_vessel')
+    s.block(1, 2, 4, NS + 'stirred_tank')
     pipe(s, 2, 2, 4, 'create:fluid_pipe', 'east', 'west')
     for x in (3, 4): pipe(s, x, 2, 4, NS + 'stainless_steel_pipe', 'east', 'west')
     for y in (1, 2): s.block(5, y, 4, 'create:fluid_tank', bottom=str(y == 1).lower(), top=str(y == 2).lower(), shape='window')

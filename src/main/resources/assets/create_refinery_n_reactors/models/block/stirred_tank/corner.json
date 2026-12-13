@@ -2,10 +2,10 @@
   "parent": "minecraft:block/block",
   "textures": {
     "particle": "create_refinery_n_reactors:block/tank/stirred_tank",
-    "floor": "create_refinery_n_reactors:block/lidded_vessel/internal/lining",
+    "floor": "create_refinery_n_reactors:block/stirred_tank/internal/lining",
     "bottom": "create_refinery_n_reactors:block/tank/ammonia_separator_top",
-    "inner": "create_refinery_n_reactors:block/lidded_vessel/internal/lining",
-    "rim": "create_refinery_n_reactors:block/lidded_vessel/internal/steel",
+    "inner": "create_refinery_n_reactors:block/stirred_tank/internal/lining",
+    "rim": "create_refinery_n_reactors:block/stirred_tank/internal/steel",
     "side": "create_refinery_n_reactors:block/tank/stirred_tank"
   },
   "elements": [

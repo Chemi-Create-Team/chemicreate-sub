@@ -318,7 +318,7 @@ final class GunpowderPlant {
         plant.put(cell, state.setValue(PipeBlock.PROPERTY_BY_DIRECTION.get(side), true));
     }
 
-    /** A 3x3 stainless tank two layers high with its stirrer on the roof, a cogwheel turning the stirrer from the west under a motor, and a burner for the heat. */
+    /** A 3x3 stirred tank two layers high with its stirrer on the roof, a cogwheel turning the stirrer from the west under a motor, and a burner for the heat. */
     private static ReactorMachineBlockEntity vessel(BlockPos base, HeatCondition heat) {
         var vessel = ReactorGameTests.assemble(level, base, ReactorModule.STIRRED, 2);
         BlockPos cog = base.offset(0, 2, 1);

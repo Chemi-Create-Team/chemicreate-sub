@@ -17,8 +17,8 @@ import com.simibubi.create.content.processing.recipe.HeatCondition;
 import com.simibubi.create.content.processing.recipe.ProcessingOutput;
 import com.simibubi.create.content.processing.recipe.ProcessingRecipeParams;
 import net.createplant.CreatePlant;
-import net.createplant.block.LiddedVesselBlock;
-import net.createplant.block.entity.LiddedVesselBlockEntity;
+import net.createplant.block.StirredTankBlock;
+import net.createplant.block.entity.StirredTankBlockEntity;
 import net.createplant.block.entity.ReactorMachineBlockEntity;
 import net.createplant.chemistry.ReactorModule;
 import net.createplant.mixture.MixtureContents;
@@ -81,7 +81,7 @@ public class VesselBasinGameTests {
         ReactorModule[] modules={ReactorModule.STIRRED};
         for (int i=0;i<modules.length;i++) {
             var pos=h.absolutePos(new BlockPos(2+i*5,3,10));
-            var owner=(LiddedVesselBlockEntity)ReactorGameTests.assemble(h.getLevel(),pos,modules[i],2);
+            var owner=(StirredTankBlockEntity)ReactorGameTests.assemble(h.getLevel(),pos,modules[i],2);
             var port=h.getLevel().getCapability(Capabilities.FluidHandler.BLOCK,pos,Direction.NORTH);
             var fluid=Fluids.WATER;
             // Storage and process buffers share the stirred tank's one volume.
@@ -96,20 +96,20 @@ public class VesselBasinGameTests {
         h.succeed();
     }
 
-    private static double liquidFraction(LiddedVesselBlockEntity owner) {
+    private static double liquidFraction(StirredTankBlockEntity owner) {
         long liquid=0;
         for (int slot=0;slot<owner.displayedFluidSlots();slot++) liquid+=owner.displayedLiquid(slot).getAmount();
         return (double)liquid/owner.getDisplayedCapacity();
     }
 
-    private static LiddedVesselBlockEntity square(GameTestHelper h, BlockPos base, int width, int height) {
+    private static StirredTankBlockEntity square(GameTestHelper h, BlockPos base, int width, int height) {
         for (int y = 0; y < height; y++) for (int x = 0; x < width; x++) for (int z = 0; z < width; z++)
             h.setBlock(base.offset(x, y, z), CETransport.COVERED_STIRRED_TANK.get());
-        return ((LiddedVesselBlockEntity) h.getBlockEntity(base)).getControllerBE();
+        return ((StirredTankBlockEntity) h.getBlockEntity(base)).getControllerBE();
     }
 
     /** Mount the stirrer on the tank roof and validate the process. */
-    private static void stir(GameTestHelper h, LiddedVesselBlockEntity owner) {
+    private static void stir(GameTestHelper h, StirredTankBlockEntity owner) {
         h.getLevel().setBlock(owner.stirrerPos(), CEReactor.STIRRER.get().defaultBlockState(), 3);owner.validateStructure();
     }
 
@@ -125,7 +125,7 @@ public class VesselBasinGameTests {
         return count;
     }
 
-    private static String snapshot(LiddedVesselBlockEntity owner) {
+    private static String snapshot(StirredTankBlockEntity owner) {
         var parts = new ArrayList<String>();
         var inventory = owner.itemPort();
         if (inventory != null) for (int i = 0; i < inventory.getSlots(); i++)
@@ -138,7 +138,7 @@ public class VesselBasinGameTests {
     }
 
     /** All the water in the vessel, whatever its state: the heated vessel goes on to preheat its water as feedwater once mixing is done. */
-    private static int water(LiddedVesselBlockEntity owner) {
+    private static int water(StirredTankBlockEntity owner) {
         int total = 0;
         for (int i = 0; i < owner.displayedFluidSlots(); i++) if (owner.displayedFluid(i).is(Fluids.WATER)) total += owner.displayedFluid(i).getAmount();
         return total;
@@ -180,16 +180,16 @@ public class VesselBasinGameTests {
             if (width == 3) ReactorGameTests.stir(h.getLevel(), h.absolutePos(base));
             BlockPos member = base.offset(0, 1, width / 2);
             boolean before = owner.windowsEnabled();
-            var axis = h.getBlockState(member).getValue(LiddedVesselBlock.AXIS);
+            var axis = h.getBlockState(member).getValue(StirredTankBlock.AXIS);
             h.assertTrue(block.onWrenched(h.getBlockState(member), wrench(h, player, member, Direction.WEST)).consumesAction(), "A side wrench changes the windows");
             for (int y = 0; y < 2; y++) for (int x = 0; x < width; x++) for (int z = 0; z < width; z++) {
-                var part = (LiddedVesselBlockEntity) h.getBlockEntity(base.offset(x, y, z));
+                var part = (StirredTankBlockEntity) h.getBlockEntity(base.offset(x, y, z));
                 h.assertTrue(part.windowsEnabled() != before, "Every member shares the selected window mode at width " + width);
                 var saved = part.saveWithoutMetadata(h.getLevel().registryAccess());
                 part.loadWithComponents(saved, h.getLevel().registryAccess());
                 h.assertTrue(part.windowsEnabled() != before, "Window mode survives save/load on each member");
             }
-            h.assertTrue(h.getBlockState(member).getValue(LiddedVesselBlock.AXIS) == axis && owner.getTankInventory().getFluidAmount() == 1000,
+            h.assertTrue(h.getBlockState(member).getValue(StirredTankBlock.AXIS) == axis && owner.getTankInventory().getFluidAmount() == 1000,
                 "Window changes keep the shaft axis and stored water");
             if (width == 3) h.assertTrue(owner.stirred(), "Side wrenching never takes the tank off its stirrer");
             block.onWrenched(h.getBlockState(member), wrench(h, player, member, Direction.WEST));
@@ -258,7 +258,7 @@ public class VesselBasinGameTests {
         int total = 0;
         for (int x = 0; x < 2; x++) for (int z = 0; z < 2; z++) {
             BlockPos at = BASE.offset(x, 0, z);
-            if (!(h.getLevel().getBlockEntity(h.absolutePos(at)) instanceof LiddedVesselBlockEntity part)) continue;
+            if (!(h.getLevel().getBlockEntity(h.absolutePos(at)) instanceof StirredTankBlockEntity part)) continue;
             var owner = part.getControllerBE();
             h.assertTrue(owner != null, "Every surviving member still resolves its inventory controller");
             if (seen.add(owner.getBlockPos())) total += count(items(h, at, Direction.NORTH), item);
@@ -275,7 +275,7 @@ public class VesselBasinGameTests {
             "Two separate diagonal single vessels own distinct ordinary inventories");
         h.setBlock(BASE.east(), CETransport.COVERED_STIRRED_TANK.get());
         h.setBlock(BASE.south(), CETransport.COVERED_STIRRED_TANK.get());
-        var joined = ((LiddedVesselBlockEntity) h.getBlockEntity(BASE)).getControllerBE();
+        var joined = ((StirredTankBlockEntity) h.getBlockEntity(BASE)).getControllerBE();
         h.assertTrue(joined.getWidth() == 2 && count(items(h, BASE, Direction.NORTH), Items.IRON_INGOT) == 7
             && count(items(h, BASE, Direction.NORTH), Items.GOLD_INGOT) == 5
             && accessible(h, Items.IRON_INGOT) == 7 && accessible(h, Items.GOLD_INGOT) == 5,
@@ -339,7 +339,7 @@ public class VesselBasinGameTests {
         try { step.run(); } catch (RuntimeException | Error failure) { removeContainerRecipe(h);throw failure; }
     }
 
-    private static void blockProducts(GameTestHelper h, LiddedVesselBlockEntity owner) {
+    private static void blockProducts(GameTestHelper h, StirredTankBlockEntity owner) {
         var tag = owner.saveWithoutMetadata(h.getLevel().registryAccess());
         var inventory = new ItemStackHandler(13);
         inventory.deserializeNBT(h.getLevel().registryAccess(), tag.getCompound("Charge"));
@@ -407,7 +407,7 @@ public class VesselBasinGameTests {
         return mass;
     }
 
-    private static double connectedHydrogen(GameTestHelper h, LiddedVesselBlockEntity owner, FluidTankBlockEntity source) {
+    private static double connectedHydrogen(GameTestHelper h, StirredTankBlockEntity owner, FluidTankBlockEntity source) {
         double mass = gasMass(source.getTankInventory(), CEFluids.HYDROGEN_GAS.get())
             + gasMass(owner.getTankInventory(), CEFluids.HYDROGEN_GAS.get()) + gasMass(owner.port(Direction.WEST), CEFluids.HYDROGEN_GAS.get());
         return mass;

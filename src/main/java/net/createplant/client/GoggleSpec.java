@@ -6,7 +6,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import net.createplant.CreatePlant;
-import net.createplant.block.entity.LiddedVesselBlockEntity;
+import net.createplant.block.entity.StirredTankBlockEntity;
 import net.createplant.chemistry.FluidChemicalRegistry;
 import net.createplant.mixture.MixtureHelper;
 import net.createplant.thermal.FluidState;
@@ -129,7 +129,7 @@ public final class GoggleSpec {
         stock(lines, parts, capacity, shift);
     }
 
-    // ---- the lidded vessel ---------------------------------------------------------------------------------------------------------
+    // ---- the stirred tank ---------------------------------------------------------------------------------------------------------
 
     private enum Reason { HATCH, DRAIN, MAINTENANCE, OUTPUT, FEED, RECIPE, POWER, HEAT, PRESSURE, OTHER }
 
@@ -148,7 +148,7 @@ public final class GoggleSpec {
         };
     }
 
-    private static Reason reason(LiddedVesselBlockEntity vessel) {
+    private static Reason reason(StirredTankBlockEntity vessel) {
         if (vessel.open() && !vessel.bored()) return Reason.HATCH;
         return classify(vessel.status());
     }
@@ -159,10 +159,10 @@ public final class GoggleSpec {
         return Component.literal(status.replace('_', ' '));
     }
 
-    private static boolean heated(LiddedVesselBlockEntity vessel) { return vessel.currentBurnerHeat().isAtLeast(BlazeBurnerBlock.HeatLevel.KINDLED); }
+    private static boolean heated(StirredTankBlockEntity vessel) { return vessel.currentBurnerHeat().isAtLeast(BlazeBurnerBlock.HeatLevel.KINDLED); }
 
     /** Replaces the lines with the layout for the vessel's controller; a plain storage vessel gets the stock lines alone. */
-    public static void vessel(LiddedVesselBlockEntity vessel, List<Component> lines, boolean shift) {
+    public static void vessel(StirredTankBlockEntity vessel, List<Component> lines, boolean shift) {
         lines.clear();
         var stocks = new ArrayList<FluidStack>();
         boolean stirred = vessel.stirred();
@@ -253,7 +253,7 @@ public final class GoggleSpec {
     public static boolean machine(net.minecraft.world.level.block.entity.BlockEntity owner, List<Component> lines, boolean shift) {
         if (owner instanceof net.createplant.block.entity.ColumnRingBlockEntity ring && ring.storey() != null) owner = ring.storey();
         if (owner instanceof net.createplant.block.entity.StackedReactorBlockEntity stack && stack.bottomStorey() != null) owner = stack.bottomStorey();
-        if (owner instanceof net.createplant.block.entity.ReactorMachineBlockEntity machine && !(owner instanceof LiddedVesselBlockEntity) && machine.exchanger() == null
+        if (owner instanceof net.createplant.block.entity.ReactorMachineBlockEntity machine && !(owner instanceof StirredTankBlockEntity) && machine.exchanger() == null
             && machine.module() != net.createplant.chemistry.ReactorModule.PREHEATER && !machine.horizontal()) return reactor(machine, lines, shift);
         if (owner instanceof net.createplant.block.entity.ReactionTowerBlockEntity tower) return tower(tower, lines, shift);
         if (owner instanceof net.createplant.block.entity.GasifierBlockEntity gasifier) return gasifier(gasifier, lines, shift);

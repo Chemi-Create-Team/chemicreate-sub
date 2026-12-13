@@ -61,13 +61,13 @@ public class GasMixtureGameTests {
     }
 
     @GameTest(template = "test_fractionation", timeoutTicks = 220)
-    public static void aPumpUnderAStainlessTankTransfersWholeAir(GameTestHelper h) {
+    public static void aPumpUnderAStirredTankTransfersWholeAir(GameTestHelper h) {
         var source = AT.above(5);
         var pump = source.below(2);
         var target = pump.below(2);
         var cog = pump.east();
         var motor = cog.above();
-        h.setBlock(source, CETransport.LIDDED_VESSEL.get());
+        h.setBlock(source, CETransport.COVERED_STIRRED_TANK.get());
         h.setBlock(target, CETransport.GAS_RECEIVER.get());
         var outlet = h.getLevel().getCapability(Capabilities.FluidHandler.BLOCK, h.absolutePos(source), Direction.DOWN);
         var air = new FluidStack(CEFluids.AIR_GAS.get(), 4000);
@@ -153,7 +153,7 @@ public class GasMixtureGameTests {
 
     @GameTest(template = "test_reactor")
     public static void aWorkingVesselHoldsNoMoreGasThanItsVolume(GameTestHelper h) {
-        var vessel = (net.createplant.block.entity.LiddedVesselBlockEntity) ReactorGameTests.assemble(h.getLevel(), h.absolutePos(new BlockPos(3, 3, 3)),
+        var vessel = (net.createplant.block.entity.StirredTankBlockEntity) ReactorGameTests.assemble(h.getLevel(), h.absolutePos(new BlockPos(3, 3, 3)),
             net.createplant.chemistry.ReactorModule.STIRRED, 1);
         var port = h.getLevel().getCapability(Capabilities.FluidHandler.BLOCK, vessel.getBlockPos(), Direction.NORTH);
         int limit = ((net.createplant.thermal.ThermalFluidTank) vessel.getTankInventory()).gasCapacity();

@@ -22,7 +22,7 @@ PALETTES = {
     # Vacuum-jacketed cryogenic tank: frost-white aluminium outer shell with dark stainless bands.
     'cryogenic_tank': dict(plate=(214, 222, 228), seam=(196, 205, 212), frame=(84, 92, 102), hi=(242, 246, 248), shadow=(62, 68, 76), rivet=(150, 160, 170)),
 }
-# Brushed stainless shell: only its side and window textures remain, shared by the zirconium pipe collar and the lidded vessel windows.
+# Brushed stainless shell: only its side and window textures remain, shared by the zirconium pipe collar and the stirred tank windows.
 STAINLESS = dict(plate=(168, 175, 184), seam=(146, 153, 162), frame=(122, 129, 138), hi=(222, 228, 234), shadow=(92, 98, 106), rivet=(236, 240, 244))
 # Material pipes: body colours (light edge, dark edge, face, centre band), the flange texture and the half-width of the body.
 PIPES = {

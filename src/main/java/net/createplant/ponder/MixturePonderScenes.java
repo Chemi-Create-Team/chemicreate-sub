@@ -2,7 +2,7 @@ package net.createplant.ponder;
 
 import com.simibubi.create.foundation.ponder.CreateSceneBuilder;
 import net.createmod.ponder.api.scene.*;
-import net.createplant.block.entity.LiddedVesselBlockEntity;
+import net.createplant.block.entity.StirredTankBlockEntity;
 import net.createplant.registry.CEProcessFluids;
 import net.minecraft.core.*;
 import net.minecraft.world.item.Items;
@@ -19,14 +19,14 @@ public final class MixturePonderScenes {
         scene.world().showSection(util.select().fromTo(2, 1, 3, 3, 2, 4), Direction.DOWN);
         PonderText.caption(scene, util.vector().of(3, 2, 4), lang + "vessel", 150);
         var root = new BlockPos(2, 1, 3);
-        scene.world().modifyBlockEntity(root, LiddedVesselBlockEntity.class, be -> {
+        scene.world().modifyBlockEntity(root, StirredTankBlockEntity.class, be -> {
             be.getTankInventory().fill(new FluidStack(Fluids.WATER, 2000), EXECUTE);
             be.getTankInventory().fill(new FluidStack(CEProcessFluids.ANTIFREEZE.get(), 1000), EXECUTE);
         });
         scene.overlay().showControls(util.vector().of(3, 3, 4), net.createmod.catnip.math.Pointing.DOWN, 70).withItem(Items.WATER_BUCKET.getDefaultInstance());
         PonderText.caption(scene, util.vector().of(3, 2, 4), lang + "blend", 160);
         scene.world().showSection(util.select().fromTo(4, 1, 3, 9, 2, 4), Direction.DOWN);scene.world().setKineticSpeed(util.select().fromTo(4, 1, 3, 5, 1, 4), 64);
-        scene.world().modifyBlockEntity(root, LiddedVesselBlockEntity.class, be -> {
+        scene.world().modifyBlockEntity(root, StirredTankBlockEntity.class, be -> {
             var parcel = be.getTankInventory().drain(501, EXECUTE);
             if (be.getLevel().getBlockEntity(new BlockPos(9, 1, 3)) instanceof com.simibubi.create.content.fluids.tank.FluidTankBlockEntity target) target.getTankInventory().fill(parcel, EXECUTE);
         });

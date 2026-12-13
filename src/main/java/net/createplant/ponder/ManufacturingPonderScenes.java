@@ -18,7 +18,7 @@ import net.createplant.block.FractionatingColumnBlock;
 import net.createplant.block.entity.AbsorptionTowerBlockEntity;
 import net.createplant.block.entity.ElectrolysisFurnaceBlockEntity;
 import net.createplant.block.entity.FractionatingColumnBlockEntity;
-import net.createplant.block.entity.LiddedVesselBlockEntity;
+import net.createplant.block.entity.StirredTankBlockEntity;
 import net.createplant.block.entity.ReactionTowerBlockEntity;
 import net.createplant.block.entity.ReactorMachineBlockEntity;
 import net.createplant.chemistry.ElectrolysisProcess;
@@ -266,10 +266,10 @@ public final class ManufacturingPonderScenes {
         }
         for (int layer = 0; layer < layers; layer++) {
             var part = owner.above(layer);
-            scene.world().modifyBlockEntity(part, LiddedVesselBlockEntity.class, be -> {
+            scene.world().modifyBlockEntity(part, StirredTankBlockEntity.class, be -> {
                 var lookup = be.getLevel().registryAccess();var tag = be.writeClient(new CompoundTag(), lookup);
                 tag.remove("Internal");tag.putBoolean("Stirrer", true);
-                tag.putBoolean("Windows", true);tag.putBoolean("Formed", true);tag.putBoolean("Running", !complete);tag.putInt("Sections", LiddedVesselBlockEntity.IMPELLER_LAYERS);
+                tag.putBoolean("Windows", true);tag.putBoolean("Formed", true);tag.putBoolean("Running", !complete);tag.putInt("Sections", StirredTankBlockEntity.IMPELLER_LAYERS);
                 tag.putFloat("Progress", complete ? 0 : 40);tag.putInt("CycleTicks", 100);tag.putInt("Scale", 1);tag.putString("Status", complete ? "idle" : "running");
                 if (part.equals(owner)) {
                     for (int bank = 0; bank < ReactorMachineBlockEntity.PROCESS_TANKS; bank++) tag.remove("Tank" + bank);

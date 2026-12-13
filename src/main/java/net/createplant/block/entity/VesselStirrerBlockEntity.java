@@ -10,15 +10,15 @@ import net.minecraft.world.level.block.state.BlockState;
 public class VesselStirrerBlockEntity extends KineticBlockEntity {
     public VesselStirrerBlockEntity(BlockPos pos, BlockState state) { super(CEReactor.STIRRER_ENTITY.get(), pos, state); }
 
-    /** The stainless tank whose roof this drive is centred on. */
-    public LiddedVesselBlockEntity vessel() {
-        if (level == null || !(level.getBlockEntity(worldPosition.below()) instanceof LiddedVesselBlockEntity part)) return null;
+    /** The stirred tank whose roof this drive is centred on. */
+    public StirredTankBlockEntity vessel() {
+        if (level == null || !(level.getBlockEntity(worldPosition.below()) instanceof StirredTankBlockEntity part)) return null;
         var owner = part.getControllerBE();
         return owner != null && owner.module() == ReactorModule.STIRRED && worldPosition.equals(owner.stirrerPos()) ? owner : null;
     }
 
     @Override public float calculateStressApplied() {
-        return lastStressApplied = vessel() == null ? 0 : ReactorModule.STIRRED.stress * LiddedVesselBlockEntity.IMPELLER_LAYERS;
+        return lastStressApplied = vessel() == null ? 0 : ReactorModule.STIRRED.stress * StirredTankBlockEntity.IMPELLER_LAYERS;
     }
 
     /** Called when the tank below it starts or stops stirring. */

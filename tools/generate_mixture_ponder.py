@@ -10,9 +10,9 @@ def generate():
     for y in (1, 2):
         for x in (2, 3):
             for z in (3, 4):
-                data = [string('id', NS + 'lidded_vessel'), named(1, 'Windows', b'\x01')]
+                data = [string('id', NS + 'stirred_tank'), named(1, 'Windows', b'\x01')]
                 data += [named(3, 'Size', integer(2)), named(3, 'Height', integer(2))] if (x, y, z) == (2, 1, 3) else [named(11, 'Controller', b''.join(integer(v) for v in (3, 2, 1, 3)))]
-                s.block(x, y, z, NS + 'lidded_vessel', nbt=data, drive='false', axis='y', open='false', facing='north', bottom=str(y == 1).lower(),
+                s.block(x, y, z, NS + 'stirred_tank', nbt=data, drive='false', axis='y', open='false', facing='north', bottom=str(y == 1).lower(),
                     hatch=('s' if z == 3 else 'n') + ('e' if x == 2 else 'w') if y == 2 else 'none', ladder='false',
                     north=str(z == 3).lower(), south=str(z == 4).lower(), west=str(x == 2).lower(), east=str(x == 3).lower())
     for x in (4, 6, 7, 8):

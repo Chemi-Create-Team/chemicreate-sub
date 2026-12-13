@@ -251,14 +251,14 @@ public final class PlaytestPlant {
 
     public enum Kind { LIQUID, GAS, ANY }
 
-    /** A two-block store beside a line end that the pipe opens into: a gas tank container for gases, a Create tank for liquids, a stainless tank for either. */
+    /** A two-block store beside a line end that the pipe opens into: a gas tank container for gases, a Create tank for liquids, a stirred tank for either. */
     public void store(BlockPos pipe, Direction side, String name, boolean gas) { store(pipe, side, name, gas ? Kind.GAS : Kind.LIQUID); }
 
     public void store(BlockPos pipe, Direction side, String name, Kind kind) {
         BlockPos at = pipe.relative(side);
         var state = level.getBlockState(pipe);
         if (state.hasProperty(PipeBlock.PROPERTY_BY_DIRECTION.get(side))) put(pipe, state.setValue(PipeBlock.PROPERTY_BY_DIRECTION.get(side), true));
-        // A gas tank container takes pipes only at its ends, so it lies along the pipe; a vertical end takes a stainless tank instead.
+        // A gas tank container takes pipes only at its ends, so it lies along the pipe; a vertical end takes a stirred tank instead.
         if (kind == Kind.GAS && side.getAxis() == Direction.Axis.Y) kind = Kind.ANY;
         var tank = switch (kind) {
             case GAS -> CETransport.GAS_TANK_CONTAINER.get().defaultBlockState().setValue(BlockStateProperties.AXIS, side.getAxis());

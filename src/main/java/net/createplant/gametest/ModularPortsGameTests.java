@@ -39,7 +39,7 @@ public final class ModularPortsGameTests {
     @GameTest(template="test_fractionation")
     public static void hydrogenFluorideGivesHydrogenAndFluorineWithoutWater(GameTestHelper h) {
         var base = new BlockPos(12, 3, 12);
-        var vessel = (LiddedVesselBlockEntity) ReactorGameTests.assemble(h.getLevel(), h.absolutePos(base), net.createplant.chemistry.ReactorModule.STIRRED, 2);
+        var vessel = (StirredTankBlockEntity) ReactorGameTests.assemble(h.getLevel(), h.absolutePos(base), net.createplant.chemistry.ReactorModule.STIRRED, 2);
         h.setBlock(base.below(), AllBlocks.BLAZE_BURNER.getDefaultState().setValue(
             com.simibubi.create.content.processing.burner.BlazeBurnerBlock.HEAT_LEVEL,
             com.simibubi.create.content.processing.burner.BlazeBurnerBlock.HeatLevel.KINDLED));

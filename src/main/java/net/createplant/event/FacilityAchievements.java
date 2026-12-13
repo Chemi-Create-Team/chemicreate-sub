@@ -26,7 +26,7 @@ public final class FacilityAchievements {
         of("high_pressure_separator", HighPressureSeparatorBlockEntity.class, separator -> separator.isController() && separator.complete()),
         of("reaction_tower", ReactionTowerBlockEntity.class, tower -> tower.owner() == tower),
         of("gas_holder", GasHolderBlockEntity.class, GasHolderBlockEntity::formed),
-        of("lidded_vessel", LiddedVesselBlockEntity.class, LiddedVesselBlockEntity::formed),
+        of("stirred_tank", StirredTankBlockEntity.class, StirredTankBlockEntity::formed),
         of("absorption_tower", AbsorptionTowerBlockEntity.class, AbsorptionTowerBlockEntity::formed),
         of("heat_exchanger", ReactorMachineBlockEntity.class, be -> be.formed() && be.getBlockState().is(CEHeating.EXCHANGER_CONTROLLER)),
         of("cold_box", CryogenicColdBoxBlockEntity.class, CryogenicColdBoxBlockEntity::formed),

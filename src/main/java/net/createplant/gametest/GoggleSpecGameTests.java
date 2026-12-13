@@ -4,7 +4,7 @@ import net.createplant.registry.CESharedChemicals;
 import net.createplant.thermal.FluidForm;
 import java.util.ArrayList;
 import net.createplant.CreatePlant;
-import net.createplant.block.entity.LiddedVesselBlockEntity;
+import net.createplant.block.entity.StirredTankBlockEntity;
 import net.createplant.chemistry.ReactorModule;
 import net.createplant.client.GoggleSpec;
 import net.createplant.registry.CEFluids;
@@ -52,7 +52,7 @@ public class GoggleSpecGameTests {
     @GameTest(template = "test_reactor")
     public static void stirredStockListsAllFluidsAndKeepsWaterAndSteamSeparate(GameTestHelper helper) {
         var level = helper.getLevel();
-        var vessel = (LiddedVesselBlockEntity) ReactorGameTests.assemble(level, helper.absolutePos(new BlockPos(4, 2, 4)), ReactorModule.STIRRED, 2);
+        var vessel = (StirredTankBlockEntity) ReactorGameTests.assemble(level, helper.absolutePos(new BlockPos(4, 2, 4)), ReactorModule.STIRRED, 2);
         var saved = vessel.saveWithoutMetadata(level.registryAccess());
         var fluids = new FluidStack[] {new FluidStack(Fluids.WATER, 101), FluidForm.STEAM.stack(102),
             new FluidStack(CEFluids.OXYGEN_GAS.get(), 103), new FluidStack(CEFluids.NITROGEN_GAS.get(), 104),

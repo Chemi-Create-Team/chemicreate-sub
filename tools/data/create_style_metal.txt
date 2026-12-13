@@ -119,11 +119,11 @@ src/main/resources/assets/create_refinery_n_reactors/textures/block/gas_tank_con
 src/main/resources/assets/create_refinery_n_reactors/textures/block/heating/steel.png
 src/main/resources/assets/create_refinery_n_reactors/textures/block/high_pressure_separator/casting.png
 src/main/resources/assets/create_refinery_n_reactors/textures/block/high_pressure_separator/frame.png
-src/main/resources/assets/create_refinery_n_reactors/textures/block/lidded_vessel/cap_connected.png
-src/main/resources/assets/create_refinery_n_reactors/textures/block/lidded_vessel/internal/lining.png
-src/main/resources/assets/create_refinery_n_reactors/textures/block/lidded_vessel/shell_connected.png
-src/main/resources/assets/create_refinery_n_reactors/textures/block/lidded_vessel/stirred_cap_covered.png
-src/main/resources/assets/create_refinery_n_reactors/textures/block/lidded_vessel/top_2.png
+src/main/resources/assets/create_refinery_n_reactors/textures/block/stirred_tank/cap_connected.png
+src/main/resources/assets/create_refinery_n_reactors/textures/block/stirred_tank/internal/lining.png
+src/main/resources/assets/create_refinery_n_reactors/textures/block/stirred_tank/shell_connected.png
+src/main/resources/assets/create_refinery_n_reactors/textures/block/stirred_tank/stirred_cap_covered.png
+src/main/resources/assets/create_refinery_n_reactors/textures/block/stirred_tank/top_2.png
 src/main/resources/assets/create_refinery_n_reactors/textures/block/material_pump/stainless_steel_pump.png
 src/main/resources/assets/create_refinery_n_reactors/textures/block/molecular_sieve_adsorber/vessel_m.png
 src/main/resources/assets/create_refinery_n_reactors/textures/block/petrochemical/refinery_steel.png

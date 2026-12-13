@@ -29,7 +29,7 @@ public final class GasPassThrough extends BlockEntityBehaviour {
     public static void attach(com.simibubi.create.api.event.BlockEntityBehaviourEvent event) {
         for (var type : java.util.stream.Stream.concat(java.util.stream.Stream.<net.minecraft.world.level.block.entity.BlockEntityType<? extends SmartBlockEntity>>of(
                 net.createplant.registry.CEReactor.ENTITY.get(), net.createplant.registry.CEReactor.ABSORPTION_ENTITY.get(),
-                net.createplant.registry.CETransport.LIDDED_VESSEL_ENTITY.get(), net.createplant.registry.CETransport.STIRRED_TANK_ENTITY.get(), net.createplant.registry.CETransport.COVERED_STIRRED_TANK_ENTITY.get(), net.createplant.registry.CETransport.REACTION_TOWER_ENTITY.get(),
+                net.createplant.registry.CETransport.STIRRED_TANK_ENTITY.get(), net.createplant.registry.CETransport.COVERED_STIRRED_TANK_ENTITY.get(), net.createplant.registry.CETransport.REACTION_TOWER_ENTITY.get(),
                 net.createplant.registry.CETransport.AMMONIA_SEPARATOR_ENTITY.get(), net.createplant.registry.CEDistillation.COLUMN_ENTITY.get(),
                 net.createplant.registry.CEElectrolysis.CONTROLLER_ENTITY.get(),
                 net.createplant.registry.CEFuelCell.FUEL_CELL_ENTITY.get(), CEIsotopeGases.COLD_BOX_ENTITY.get(), net.createplant.registry.CECompressor.RELIEF_SCRUBBER_ENTITY.get(),
@@ -60,9 +60,9 @@ public final class GasPassThrough extends BlockEntityBehaviour {
         return result;
     }
 
-    private boolean sharesLayers() { return blockEntity instanceof net.createplant.block.entity.LiddedVesselBlockEntity; }
+    private boolean sharesLayers() { return blockEntity instanceof net.createplant.block.entity.StirredTankBlockEntity; }
     private void changed() {
-        if (blockEntity instanceof net.createplant.block.entity.LiddedVesselBlockEntity vessel) vessel.thermalChanged();
+        if (blockEntity instanceof net.createplant.block.entity.StirredTankBlockEntity vessel) vessel.thermalChanged();
         else blockEntity.setChanged();
     }
 

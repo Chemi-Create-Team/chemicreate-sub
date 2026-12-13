@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate the stainless tank's stirrer: Create's mechanical mixer housing in stainless steel, whose gear round its middle meshes with cogwheels.
+"""Generate the stirred tank's stirrer: Create's mechanical mixer housing in stainless steel, whose gear round its middle meshes with cogwheels.
 Run from the repository root after a Gradle build, which resolves the Create jar the textures are taken from."""
 from pathlib import Path
 import json
@@ -16,7 +16,7 @@ NAMES = {f'block.{K}.{NAME}': ('Tank Stirrer', '撹拌機', '搅拌器')}
 
 
 def steel(name):
-    """A copy of a Create texture with its wood and brass recoloured in the stainless tank's cool steel, keeping the shading."""
+    """A copy of a Create texture with its wood and brass recoloured in the stirred tank's cool steel, keeping the shading."""
     image = create_texture(name, 'RGBA')
     px = image.load()
     for y in range(image.height):
@@ -24,7 +24,7 @@ def steel(name):
             r, g, b, a = px[x, y]
             if a == 0: continue
             grey = .3 * r + .59 * g + .11 * b
-            # Brighter and slightly blue, as the shell of the stainless tank below it.
+            # Brighter and slightly blue, as the shell of the stirred tank below it.
             level = min(255, round(grey * 1.12 + 18))
             px[x, y] = (round(level * .94), round(level * .97), min(255, level + 6), a)
     out = A / f'textures/block/{NAME}/{name}.png'

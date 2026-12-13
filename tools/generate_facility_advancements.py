@@ -24,7 +24,7 @@ FACILITIES = {
     'high_pressure_separator': ('high_pressure_separator', 'task', (('Steam drum', 'Build a high-pressure separator for wet steam.'), ('スチームドラム', '湿り蒸気用の高圧気液分離機を組み上げよう。'), ('汽包', '建成一台处理湿蒸汽的高压气液分离器。'))),
     'reaction_tower': ('reaction_tower', 'task', (('Tower of trays', 'Build a reaction tower with at least three layers.'), ('棚段の塔', '3段以上の反応塔を組み上げよう。'), ('塔盘之塔', '建成至少三层的反应塔。'))),
     'gas_holder': ('gas_holder', 'task', (('A lung for the plant', 'Raise a gas holder.'), ('工場の肺', 'ガスホルダーを建てよう。'), ('工厂之肺', '建起一座储气柜。'))),
-    'lidded_vessel': ('lidded_vessel', 'task', (('Lid on', 'Close a lidded vessel.'), ('ふたをしめて', '蓋付き容器を完成させよう。'), ('盖上盖子', '建成一个带盖容器。'))),
+    'stirred_tank': ('stirred_tank', 'task', (('Lid on', 'Close a stirred tank.'), ('ふたをしめて', '蓋付き容器を完成させよう。'), ('盖上盖子', '建成一个带盖容器。'))),
     'absorption_tower': ('large_absorption_tower', 'task', (('Scrubbed clean', 'Stack an absorption tower.'), ('洗い落とす塔', '吸収塔を積み上げよう。'), ('洗净之塔', '建成一座吸收塔。'))),
     'heat_exchanger': ('heat_exchanger_controller', 'task', (('Heat, handed over', 'Assemble a heat exchanger.'), ('熱のバトン', '熱交換器を組み立てよう。'), ('热量交接', '建成一台换热器。'))),
     'cooling_tower': ('natural_draft_cooling_tower', 'goal', (('Plume on the horizon', 'Finish a natural-draft cooling tower.'), ('地平線の白煙', '自然通風式冷却塔を完成させよう。'), ('天际的白烟', '建成一座自然通风冷却塔。'))),

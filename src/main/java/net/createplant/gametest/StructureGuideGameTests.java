@@ -1,7 +1,7 @@
 package net.createplant.gametest;
 
 import net.createplant.CreatePlant;
-import net.createplant.block.entity.LiddedVesselBlockEntity;
+import net.createplant.block.entity.StirredTankBlockEntity;
 import net.createplant.chemistry.ReactorModule;
 import net.createplant.guide.GuideSelector;
 import net.createplant.guide.ReactorGuide;
@@ -38,7 +38,7 @@ public final class StructureGuideGameTests {
         for (int width = 2; width <= 3; width++) {
             BlockPos origin = BASE.east((width - 2) * 8);
             for (int x = 0; x < width; x++) for (int z = 0; z < width; z++) helper.setBlock(origin.offset(x, 0, z), CETransport.COVERED_STIRRED_TANK.get());
-            var owner = ((LiddedVesselBlockEntity) helper.getBlockEntity(origin)).getControllerBE();
+            var owner = ((StirredTankBlockEntity) helper.getBlockEntity(origin)).getControllerBE();
             helper.assertTrue(guide.anchor(owner) == null && guide.layouts(level, owner.getBlockPos()).isEmpty(), "Plain storage has no process assembly preview at width " + width);
             if (width == 2) {
                 helper.setBlock(origin.offset(1, 1, 1), CEReactor.STIRRER.get());

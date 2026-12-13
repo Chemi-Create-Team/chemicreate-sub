@@ -12,7 +12,7 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 /**
  * The ladder drawn on the west wall of a distillation column, in the south-most cell of that wall on every section but the base, and the one up
- * the left wall of a lidded vessel or reaction tower. Each is climbed from the block beside it, so the climbing check asks the wall.
+ * the left wall of a stirred tank or reaction tower. Each is climbed from the block beside it, so the climbing check asks the wall.
  */
 public final class ColumnLadder {
     private static final String CLIMBED = "createplant_ladder_climbed", LAST_Y = "createplant_ladder_y";
@@ -25,8 +25,8 @@ public final class ColumnLadder {
             BlockPos at = entityPos.relative(side);
             if (!level.hasChunkAt(at)) continue;
             BlockState state = level.getBlockState(at);
-            if (state.getBlock() instanceof LiddedVesselBlock && state.getValue(LiddedVesselBlock.LADDER)
-                && state.getValue(LiddedVesselBlock.HINGE).getClockWise() == side) return true;
+            if (state.getBlock() instanceof StirredTankBlock && state.getValue(StirredTankBlock.LADDER)
+                && state.getValue(StirredTankBlock.HINGE).getClockWise() == side) return true;
             if (state.getBlock() instanceof ReactionTowerBlock && level.getBlockEntity(at) instanceof ReactionTowerBlockEntity part) {
                 var owner = part.owner();
                 if (owner != null && owner.ladderSide().getOpposite() == side

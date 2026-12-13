@@ -11,7 +11,7 @@ import net.createplant.block.entity.ElectrodeHeadBlockEntity;
 import net.createplant.block.entity.FractionatingColumnBlockEntity;
 import net.createplant.block.entity.GasifierBlockEntity;
 import net.createplant.block.entity.HorizontalTankBlockEntity;
-import net.createplant.block.entity.LiddedVesselBlockEntity;
+import net.createplant.block.entity.StirredTankBlockEntity;
 import net.createplant.block.entity.ReactionTowerBlockEntity;
 import net.createplant.block.entity.TankCasingBlockEntity;
 import net.createplant.block.entity.WetProcessPartBlockEntity;
@@ -66,11 +66,11 @@ public final class ProcessPorts {
             if (owner == null) return null;
             return owner.getBlockPos().getY() == pos.getY() ? Kind.INLET : Kind.OUTLET;
         }
-        if (be instanceof LiddedVesselBlockEntity vessel) {
+        if (be instanceof StirredTankBlockEntity vessel) {
             var owner = vessel.getControllerBE();
             if (owner == null) return null;
-            if (face == Direction.UP && state.getValue(LiddedVesselBlock.HATCH) != LiddedVesselBlock.Hatch.NONE) return Kind.HATCH;
-            if (face == Direction.DOWN && state.getValue(LiddedVesselBlock.BOTTOM) && fluid(be, face) != null) return Kind.DRAIN;
+            if (face == Direction.UP && state.getValue(StirredTankBlock.HATCH) != StirredTankBlock.Hatch.NONE) return Kind.HATCH;
+            if (face == Direction.DOWN && state.getValue(StirredTankBlock.BOTTOM) && fluid(be, face) != null) return Kind.DRAIN;
         }
         if (be instanceof ColumnRingBlockEntity && face.getAxis().isHorizontal() && fluid(be, face) != null) {
             var centre = ColumnRingBlock.centre(level, pos, state);

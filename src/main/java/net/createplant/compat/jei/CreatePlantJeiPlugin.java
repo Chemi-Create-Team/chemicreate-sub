@@ -409,7 +409,7 @@ public class CreatePlantJeiPlugin implements IModPlugin {
         if (Boolean.getBoolean("createplant.recipeAvailabilityCheck")) auditAvailability(runtime);
         var legacyGas = net.createplant.registry.CESafety.RAW_PROCESS_GAS.get();
         runtime.getIngredientManager().removeIngredientsAtRuntime(mezz.jei.api.constants.VanillaTypes.ITEM_STACK,
-            List.of(new ItemStack(legacyGas.getBucket()), new ItemStack(CETransport.LIDDED_VESSEL.get()))); // the stainless tank is retired; only the stirred tank builds on it
+            List.of(new ItemStack(legacyGas.getBucket())));
         runtime.getIngredientManager().removeIngredientsAtRuntime(mezz.jei.api.neoforge.NeoForgeTypes.FLUID_STACK,
             List.of(new FluidStack(legacyGas, 1000)));
     }

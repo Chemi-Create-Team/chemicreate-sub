@@ -41,7 +41,7 @@ public final class ProcessMeasurement {
         if (be==null || be.isRemoved()) return null;
         var formed=MachineReadings.read(be,"formed");
         // A vessel is a tank with or without a reactor module; "formed" there only says a module is fitted.
-        if (formed!=null && formed.value()==0 && !(be instanceof net.createplant.block.entity.LiddedVesselBlockEntity)) return null;
+        if (formed!=null && formed.value()==0 && !(be instanceof net.createplant.block.entity.StirredTankBlockEntity)) return null;
         if (be instanceof ProcessMeasurable measurable) return measurable;
         IFluidHandler fluids=level.getCapability(Capabilities.FluidHandler.BLOCK,master,null);
         for (var side:Direction.values()) if (fluids==null) fluids=level.getCapability(Capabilities.FluidHandler.BLOCK,master,side);

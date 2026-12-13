@@ -14,7 +14,7 @@ import generate_petrochemical_ponder as ponder
 REACTION = 'reaction_tower'
 K = 'create_refinery_n_reactors'
 WALL, FLOOR, ROOF = 6, 2, 2
-# The hatch in the middle of the roof, 22 px across, as the lidded vessel's: its span in tower pixels (the tower is 48 px across).
+# The hatch in the middle of the roof, 22 px across, as the stirred tank's: its span in tower pixels (the tower is 48 px across).
 HATCH = (13, 35)  # ReactionTowerBlock.HATCH_MIN, HATCH_MAX
 # The sight glass through the middle block of each side: its opening across the wall and up the block, a thick pane set 2 px into the wall,
 # and a bolted steel flange standing 1 px proud of the shell round it.
@@ -275,7 +275,7 @@ def hatch():
     write(A / f'models/block/{REACTION}/hatch.json', {
         'textures': {'top': NS + 'block/tank/reaction_tower_top', 'inner': NS + 'block/tank/reaction_tower_inner', 'particle': '#top'},
         'elements': [{'from': [lo, 16 - ROOF, lo], 'to': [hi, 16, hi], 'faces': faces}]})
-    write(A / 'models/block/lidded_vessel/hatch.json', {
+    write(A / 'models/block/stirred_tank/parts/hatch.json', {
         'parent': NS + f'block/{REACTION}/hatch',
         'textures': {'top': NS + 'block/tank/ammonia_separator_top', 'inner': NS + 'block/tank/ammonia_separator_inner'}})
 

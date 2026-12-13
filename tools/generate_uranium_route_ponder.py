@@ -79,9 +79,9 @@ SCENES={
     '反応塔へ触媒なしで反応棚段を入れます。最下段の側面のファンネルから焙焼物を入れると棚段にたまります。同じ段へ水素を送り、下のバーナーで加熱します。回転は不要です。',
     '向反应塔装入不放催化剂的反应塔板。从最底层侧面的漏斗投入焙烧物，物料会堆在塔板上；在同一层送入氢气，从下方加热，无需旋转动力。')),
    ([10,2,3],{'item':NS+'uranium_tetrafluoride'},(
-    'Feed uranium dioxide and hydrogen fluoride to a stirred tank: a 3×3 stainless tank two or more layers high over a stirrer. Heat below and turn the cogwheel beside the stirrer at 32 RPM or more.',
-    '撹拌槽（撹拌機の上に3×3・2段以上で組んだステンレスタンク）へ二酸化ウランとフッ化水素を入れます。下から加熱し、撹拌機の横の歯車を32 RPM以上で回します。',
-    '二氧化铀和氟化氢送入搅拌槽（在搅拌器上方搭建3×3、至少两层的不锈钢罐）。底部加热，并以至少32 RPM转动搅拌器旁的齿轮。')),
+    'Feed uranium dioxide and hydrogen fluoride to a stirred tank: a 3×3 tank two or more layers high over a stirrer. Heat below and turn the cogwheel beside the stirrer at 32 RPM or more.',
+    '撹拌槽（撹拌機の上に3×3・2段以上で組んだ槽）へ二酸化ウランとフッ化水素を入れます。下から加熱し、撹拌機の横の歯車を32 RPM以上で回します。',
+    '二氧化铀和氟化氢送入搅拌槽（在搅拌器上方搭建3×3、至少两层的槽）。底部加热，并以至少32 RPM转动搅拌器旁的齿轮。')),
    ([13,2,10],{'item':NS+'gas_receiver'},(
     'Lay green salt on the trays of another reaction tower, feed fluorine and superheat with blue flames. Pump the gas made out of a side of the bottom layer.',
     '別の反応塔の棚段へグリーンソルトを入れ、フッ素を送って青い炎で超加熱します。生成ガスは最下段の側面からポンプで取り出します。',

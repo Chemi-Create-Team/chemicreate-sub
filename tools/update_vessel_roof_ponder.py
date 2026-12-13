@@ -40,7 +40,7 @@ def move_drives(path):
         if state((x, y, z)).get('Name') != NS + 'vessel_stirrer':
             continue
         top = y + 1
-        while state((x, top, z)).get('Name') == NS + 'lidded_vessel':
+        while state((x, top, z)).get('Name') == NS + 'stirred_tank':
             top += 1
         if top - y <= 2:
             continue

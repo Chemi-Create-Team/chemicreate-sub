@@ -87,7 +87,7 @@ public final class PlantPonderScenes {
             if (tutorial.id().equals("toxic_gas")) toxicGas(scene, step.key(), target);
             if (step.speed() != null) {
                 scene.world().setKineticSpeed(factory, step.speed());
-                scene.world().modifyBlockEntityNBT(factory, net.createplant.block.entity.LiddedVesselBlockEntity.class, tag -> tag.putFloat("InputSpeed", step.speed()));
+                scene.world().modifyBlockEntityNBT(factory, net.createplant.block.entity.StirredTankBlockEntity.class, tag -> tag.putFloat("InputSpeed", step.speed()));
             }
             if (tutorial.id().startsWith("module_cooling"))
                 coolingTowerStep(scene, tutorial.id(), step.key());

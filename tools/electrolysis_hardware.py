@@ -79,7 +79,7 @@ def andesite_frame(image, joined):
 
 
 def silver_field(assets):
-    """The grooved middle of the lidded vessel's silver plate, repeating in both directions."""
+    """The grooved middle of the stirred tank's silver plate, repeating in both directions."""
     shell = Image.open(assets / 'textures/block/reactor/silver/shell.png').convert('RGB')
     image = Image.new('RGB', (16, 16))
     for y in range(16):
