@@ -18,11 +18,11 @@ import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 
 /**
- * The gas tank container's tank, rated for high pressure and turned into a gas-liquid separator. A stream that is part liquid and
+ * The cryogenic tank's octagonal vessel, rated for high pressure and turned into a gas-liquid separator. A stream that is part liquid and
  * part gas, such as the RBMK's wet steam, goes in at a side face, the liquid is kept in the bottom row and the gas in the top row. Open to pipes
  * only once the blocks form a tank of a container size.
  */
-public class HighPressureSeparatorBlockEntity extends GasTankContainerBlockEntity {
+public class HighPressureSeparatorBlockEntity extends CryogenicTankBlockEntity {
     private static final int PER_BLOCK = 16000;
     private final ThermalFluidTank liquid = buffer(), gas = buffer();
 

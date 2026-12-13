@@ -200,7 +200,7 @@ public final class PlantPonderScenes {
 
     /** The look a multiblock part has as placed, before the structure forms; the structure NBT keeps the formed look. */
     private static BlockState placed(BlockState state) {
-        if (state.getBlock() instanceof net.createplant.block.GasTankContainerBlock) return state.setValue(net.createplant.block.GasTankContainerBlock.SIZE, 0);
+        if (state.getBlock() instanceof net.createplant.block.CryogenicTankBlock) return state.setValue(net.createplant.block.CryogenicTankBlock.SIZE, 0);
         if (state.hasProperty(ThermalCasingBlock.FORMED)) return state.setValue(ThermalCasingBlock.FORMED, false);
         if (state.getBlock() instanceof net.createplant.block.ExchangerControllerBlock controller)
             return controller.kind.casing().defaultBlockState().setValue(ThermalCasingBlock.FACING, state.getValue(net.createplant.block.ThermalMachineBlock.FACING));

@@ -1,0 +1,17 @@
+{
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
+  "textures": {
+    "shell": "create_refinery_n_reactors:block/cryogenic_tank/tank_shell",
+    "head": "create_refinery_n_reactors:block/cryogenic_tank/tank_head",
+    "rim": "create_refinery_n_reactors:block/cryogenic_tank/tank_head_rim",
+    "crown": "create_refinery_n_reactors:block/cryogenic_tank/tank_head_crown",
+    "band": "create_refinery_n_reactors:block/cryogenic_tank/tank_band",
+    "brass": "create_refinery_n_reactors:block/cryogenic_tank/tank_flange",
+    "frame": "create_refinery_n_reactors:block/cryogenic_tank/tank_frame",
+    "casing": "create_refinery_n_reactors:block/cryogenic_tank/tank_saddle",
+    "gauge": "create_refinery_n_reactors:block/cryogenic_tank/tank_gauge",
+    "particle": "create_refinery_n_reactors:block/cryogenic_tank/tank_shell"
+  },
+  "elements": []
+}

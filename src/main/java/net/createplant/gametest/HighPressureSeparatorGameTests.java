@@ -1,7 +1,7 @@
 package net.createplant.gametest;
 
 import net.createplant.CreatePlant;
-import net.createplant.block.GasTankContainerBlock;
+import net.createplant.block.CryogenicTankBlock;
 import net.createplant.registry.CETransport;
 import net.createplant.thermal.FluidState;
 import net.createplant.thermal.TwoPhase;
@@ -19,7 +19,7 @@ import static net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction
 public class HighPressureSeparatorGameTests {
     private static BlockPos lay(GameTestHelper h, int width, int length, Direction.Axis axis) {
         var first = new BlockPos(2, 2, 2);
-        var state = CETransport.HIGH_PRESSURE_SEPARATOR.get().defaultBlockState().setValue(GasTankContainerBlock.RUN_AXIS, axis);
+        var state = CETransport.HIGH_PRESSURE_SEPARATOR.get().defaultBlockState().setValue(CryogenicTankBlock.RUN_AXIS, axis);
         for (int i = 0; i < length; i++) for (int p = 0; p < width; p++) for (int q = 0; q < width; q++)
             h.setBlock(axis == Direction.Axis.Y ? first.offset(p, i, q) : first.offset(i, p, q), state);
         return first;

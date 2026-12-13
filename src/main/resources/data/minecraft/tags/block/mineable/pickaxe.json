@@ -56,7 +56,6 @@
     "create_refinery_n_reactors:heat_exchanger_controller",
     "create_refinery_n_reactors:tubular_reactor",
     "create_refinery_n_reactors:tubular_reactor_controller",
-    "create_refinery_n_reactors:gas_tank_container",
     "create_refinery_n_reactors:vault_hatch",
     "create_refinery_n_reactors:facility_constructor",
     "create_refinery_n_reactors:nickel_alloy_pump",
@@ -96,6 +95,7 @@
     "create_refinery_n_reactors:smart_boiler_controller",
     "create_refinery_n_reactors:molecular_sieve_adsorber",
     "create_refinery_n_reactors:molecular_sieve_adsorber_part",
-    "create_refinery_n_reactors:plate_fin_heat_exchanger"
+    "create_refinery_n_reactors:plate_fin_heat_exchanger",
+    "create_refinery_n_reactors:cryogenic_tank"
   ]
 }

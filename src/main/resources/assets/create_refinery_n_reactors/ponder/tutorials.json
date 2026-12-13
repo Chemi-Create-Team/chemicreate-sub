@@ -2680,13 +2680,13 @@
     ]
   },
   {
-    "id": "gas_tank_container",
+    "id": "cryogenic_tank",
     "size": 11,
     "height": 5,
     "scale": 0.55,
     "formed": "step_1",
     "components": [
-      "gas_tank_container"
+      "cryogenic_tank"
     ],
     "steps": [
       {
@@ -2704,7 +2704,7 @@
           3,
           7
         ],
-        "item": "create_refinery_n_reactors:gas_tank_container"
+        "item": "create_refinery_n_reactors:cryogenic_tank"
       },
       {
         "key": "step_1",

@@ -34,23 +34,12 @@
           }
         ]
       }
-    },
-    "gas_tank_container": {
-      "trigger": "minecraft:inventory_changed",
-      "conditions": {
-        "items": [
-          {
-            "items": "create_refinery_n_reactors:gas_tank_container"
-          }
-        ]
-      }
     }
   },
   "requirements": [
     [
       "gas_holder",
-      "gas_receiver",
-      "gas_tank_container"
+      "gas_receiver"
     ]
   ]
 }

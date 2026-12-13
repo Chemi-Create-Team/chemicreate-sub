@@ -1,0 +1,16 @@
+# Cryogenic tank becomes the octagonal tank (0.52.33)
+
+Request: give the cryogenic tank the gas tank container's octagonal shape, delete the square cryogenic tank, delete the gas tank container.
+
+- `cryogenic_tank` is now the octagonal horizontal/upright multiblock (former GasTankContainer classes renamed to CryogenicTank*).
+  It takes any fluid (validator open) and is graded `TankGrade.CRYOGENIC`.
+- The square Create-style cryogenic tank (PlantFluidTankBlock, CT textures `tank/cryogenic_tank*`, block models, FluidTankRenderer) is removed.
+- `gas_tank_container` is removed; old worlds map it to `cryogenic_tank` through registry aliases (block, item, block entity).
+  Gas storage is the gas holder and gas receiver; the high-pressure separator recipe takes a gas receiver instead.
+- Textures: `textures/block/cryogenic_tank/` — white shell/heads with 1px variation, silver beads, flanges, bolts and saddles
+  (andesite casing recoloured to steel). `gas_tank_container/shell.png` and `head.png` stay for the high-pressure separator.
+- Generator renamed `tools/generate_cryogenic_tank.py`; the separator generator sets `TEXTURES='gas_tank_container'`.
+  The separator's committed models were left untouched.
+- Ponder: the former gas tank lesson is now the cryogenic tank lesson (nbt regenerated, lang keys renamed in en/ja/zh).
+- Tests: gas-only assertion now checks a liquid is accepted; the Create-style cryogenic forming test is removed;
+  pipe-network tests use the iron tank. 668/668 gametests pass. In-game check: lying 2×2×6, 1×1×3 and upright 1×1×2 render.

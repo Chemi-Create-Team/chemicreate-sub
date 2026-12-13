@@ -258,17 +258,13 @@ public final class PlaytestPlant {
         BlockPos at = pipe.relative(side);
         var state = level.getBlockState(pipe);
         if (state.hasProperty(PipeBlock.PROPERTY_BY_DIRECTION.get(side))) put(pipe, state.setValue(PipeBlock.PROPERTY_BY_DIRECTION.get(side), true));
-        // A gas tank container takes pipes only at its ends, so it lies along the pipe; a vertical end takes a stirred tank instead.
-        if (kind == Kind.GAS && side.getAxis() == Direction.Axis.Y) kind = Kind.ANY;
         var tank = switch (kind) {
-            case GAS -> CETransport.GAS_TANK_CONTAINER.get().defaultBlockState().setValue(BlockStateProperties.AXIS, side.getAxis());
+            case GAS -> CETransport.GAS_RECEIVER.get().defaultBlockState();
             case LIQUID -> AllBlocks.FLUID_TANK.getDefaultState();
             case ANY -> com.simibubi.create.AllBlocks.FLUID_TANK.get().defaultBlockState();
         };
         put(at, tank);
-        // A horizontal gas tank grows four long along its axis; the others stand two high.
-        if (kind == Kind.GAS) for (int i = 1; i < 4; i++) put(at.relative(side, i), tank);
-        else put(at.relative(side == Direction.DOWN ? Direction.DOWN : Direction.UP), tank);
+        put(at.relative(side == Direction.DOWN ? Direction.DOWN : Direction.UP), tank);
         sign(at.relative(side.getAxis() == Direction.Axis.Y ? Direction.NORTH : side.getClockWise()), name);
     }
 

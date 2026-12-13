@@ -5,7 +5,7 @@ import java.util.Set;
 import com.simibubi.create.content.fluids.tank.FluidTankBlockEntity;
 import net.createplant.block.entity.AmmoniaSeparatorBlockEntity;
 import net.createplant.block.entity.GasHolderBlockEntity;
-import net.createplant.block.entity.GasTankContainerBlockEntity;
+import net.createplant.block.entity.CryogenicTankBlockEntity;
 import net.createplant.block.entity.HighPressureSeparatorBlockEntity;
 import net.createplant.block.entity.HorizontalTankBlockEntity;
 import net.createplant.registry.CETransport;
@@ -83,7 +83,7 @@ public enum TankGrade {
         if (owner instanceof AmmoniaSeparatorBlockEntity) return null;
         if (owner instanceof GasHolderBlockEntity) return HOLDER;
         if (owner instanceof HighPressureSeparatorBlockEntity) return SEPARATOR;
-        if (owner instanceof GasTankContainerBlockEntity) return GAS;
+        if (owner instanceof CryogenicTankBlockEntity) return CRYOGENIC;
         for (var addon : ADDON) if (addon.owner.isInstance(owner)) return addon.grade;
         if (owner instanceof HorizontalTankBlockEntity) return LIQUID;
         if (!(owner instanceof FluidTankBlockEntity)) return null;
@@ -95,7 +95,7 @@ public enum TankGrade {
     public static TankGrade of(Block block) {
         for (var addon : ADDON) if (block == addon.block.get()) return addon.grade;
         if (block==com.simibubi.create.AllBlocks.FLUID_TANK.get() || block==CETransport.IRON_TANK.get()) return LIQUID;
-        if (block==CETransport.GAS_RECEIVER.get() || block==CETransport.GAS_TANK_CONTAINER.get()) return GAS;
+        if (block==CETransport.GAS_RECEIVER.get()) return GAS;
         if (block==CETransport.HIGH_PRESSURE_SEPARATOR.get()) return SEPARATOR;
         if (block==CETransport.CRYOGENIC_TANK.get()) return CRYOGENIC;
         if (block==net.createplant.registry.CEGasBell.TANK.get()) return HOLDER;

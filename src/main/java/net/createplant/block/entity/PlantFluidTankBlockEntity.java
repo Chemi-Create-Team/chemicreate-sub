@@ -12,7 +12,6 @@ import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 
 /** Create's tank logic with the owning block's fluid filter applied to the shared multiblock inventory. */
 public class PlantFluidTankBlockEntity extends FluidTankBlockEntity {
-    public boolean insulated() { return getBlockState().is(CETransport.CRYOGENIC_TANK.get()); }
 
     public PlantFluidTankBlockEntity(BlockPos pos, BlockState state) { super(((PlantFluidTankBlock)state.getBlock()).getBlockEntityType(),pos,state); }
     @Override protected SmartFluidTank createInventory() {
@@ -29,7 +28,7 @@ public class PlantFluidTankBlockEntity extends FluidTankBlockEntity {
 
     }
     public static void registerCapabilities(RegisterCapabilitiesEvent event) {
-        PulsationTubeBlockEntity.registerCapabilities(event);register(event,CETransport.CRYOGENIC_TANK_ENTITY.get());register(event,CETransport.IRON_TANK_ENTITY.get());AmmoniaSeparatorBlockEntity.register(event);ReactionTowerBlockEntity.register(event);StirredTankBlockEntity.register(event);
+        PulsationTubeBlockEntity.registerCapabilities(event);register(event,CETransport.IRON_TANK_ENTITY.get());AmmoniaSeparatorBlockEntity.register(event);ReactionTowerBlockEntity.register(event);StirredTankBlockEntity.register(event);
     }
     private static void register(RegisterCapabilitiesEvent event,BlockEntityType<PlantFluidTankBlockEntity> type) {
         // Create sets the handler in the constructor and refreshes it on every connectivity change.

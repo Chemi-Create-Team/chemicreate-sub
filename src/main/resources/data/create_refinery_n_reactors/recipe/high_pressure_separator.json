@@ -14,7 +14,7 @@
       "item": "create:iron_sheet"
     },
     "G": {
-      "item": "create_refinery_n_reactors:gas_tank_container"
+      "item": "create_refinery_n_reactors:gas_receiver"
     },
     "P": {
       "tag": "c:plates/stainless_steel"

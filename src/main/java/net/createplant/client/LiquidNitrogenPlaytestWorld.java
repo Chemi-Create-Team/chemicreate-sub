@@ -200,8 +200,8 @@ public final class LiquidNitrogenPlaytestWorld {
         draw = cell.west();
         plant.put(draw, CEHeating.SMART_PIPE.get().defaultBlockState().setValue(BlockStateProperties.AXIS, Direction.Axis.X));
         BlockPos tank = draw.west();
-        plant.put(tank, CETransport.CRYOGENIC_TANK.get().defaultBlockState());
-        plant.put(tank.above(), CETransport.CRYOGENIC_TANK.get().defaultBlockState());
+        plant.put(tank, CETransport.CRYOGENIC_TANK.get().defaultBlockState().setValue(net.createplant.block.CryogenicTankBlock.RUN_AXIS, Direction.Axis.Y));
+        plant.put(tank.above(), CETransport.CRYOGENIC_TANK.get().defaultBlockState().setValue(net.createplant.block.CryogenicTankBlock.RUN_AXIS, Direction.Axis.Y));
         var valve = (SmartControlPipeBlockEntity) world.getBlockEntity(draw);
         if (!ControlLinking.linkLocal(valve, tank)) throw new IllegalStateException("The LN2 draw valve cannot pair with the cryogenic tank");
         valve.setSetting(LEVEL_PERCENT);

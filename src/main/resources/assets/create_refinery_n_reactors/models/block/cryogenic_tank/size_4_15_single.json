@@ -1,0 +1,216 @@
+{
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
+  "loader": "neoforge:composite",
+  "textures": {
+    "shell": "create_refinery_n_reactors:block/cryogenic_tank/tank_shell",
+    "head": "create_refinery_n_reactors:block/cryogenic_tank/tank_head",
+    "rim": "create_refinery_n_reactors:block/cryogenic_tank/tank_head_rim",
+    "crown": "create_refinery_n_reactors:block/cryogenic_tank/tank_head_crown",
+    "band": "create_refinery_n_reactors:block/cryogenic_tank/tank_band",
+    "brass": "create_refinery_n_reactors:block/cryogenic_tank/tank_flange",
+    "frame": "create_refinery_n_reactors:block/cryogenic_tank/tank_frame",
+    "casing": "create_refinery_n_reactors:block/cryogenic_tank/tank_saddle",
+    "gauge": "create_refinery_n_reactors:block/cryogenic_tank/tank_gauge",
+    "particle": "create_refinery_n_reactors:block/cryogenic_tank/tank_shell"
+  },
+  "children": {
+    "shell": {
+      "parent": "minecraft:block/block",
+      "ambientocclusion": false,
+      "textures": {
+        "shell": "create_refinery_n_reactors:block/cryogenic_tank/tank_shell",
+        "head": "create_refinery_n_reactors:block/cryogenic_tank/tank_head",
+        "rim": "create_refinery_n_reactors:block/cryogenic_tank/tank_head_rim",
+        "crown": "create_refinery_n_reactors:block/cryogenic_tank/tank_head_crown",
+        "band": "create_refinery_n_reactors:block/cryogenic_tank/tank_band",
+        "brass": "create_refinery_n_reactors:block/cryogenic_tank/tank_flange",
+        "frame": "create_refinery_n_reactors:block/cryogenic_tank/tank_frame",
+        "casing": "create_refinery_n_reactors:block/cryogenic_tank/tank_saddle",
+        "gauge": "create_refinery_n_reactors:block/cryogenic_tank/tank_gauge",
+        "particle": "create_refinery_n_reactors:block/cryogenic_tank/tank_shell"
+      },
+      "elements": [
+        {
+          "from": [
+            -3.322,
+            -5.393,
+            6
+          ],
+          "to": [
+            4.962,
+            7.033,
+            10
+          ],
+          "faces": {
+            "up": {
+              "texture": "#shell",
+              "uv": [
+                0,
+                6,
+                4.962,
+                10
+              ]
+            },
+            "down": {
+              "texture": "#shell",
+              "uv": [
+                0,
+                6,
+                4.962,
+                10
+              ]
+            }
+          },
+          "rotation": {
+            "angle": -45,
+            "axis": "z",
+            "origin": [
+              0.82,
+              0.82,
+              8.0
+            ]
+          }
+        },
+        {
+          "from": [
+            -2.688,
+            -4.863,
+            6.01
+          ],
+          "to": [
+            6.01,
+            8.185,
+            8.99
+          ],
+          "faces": {
+            "up": {
+              "texture": "#brass",
+              "uv": [
+                0,
+                7.01,
+                6.01,
+                9.99
+              ]
+            },
+            "down": {
+              "texture": "#brass",
+              "uv": [
+                0,
+                7.01,
+                6.01,
+                9.99
+              ]
+            },
+            "north": {
+              "texture": "#head",
+              "uv": [
+                0,
+                7.815,
+                6.01,
+                16
+              ]
+            },
+            "south": {
+              "texture": "#head",
+              "uv": [
+                0,
+                7.815,
+                6.01,
+                16
+              ]
+            }
+          },
+          "rotation": {
+            "angle": -45,
+            "axis": "z",
+            "origin": [
+              1.661,
+              1.661,
+              7.5
+            ]
+          }
+        },
+        {
+          "from": [
+            -2.688,
+            -4.863,
+            7.01
+          ],
+          "to": [
+            6.01,
+            8.185,
+            9.99
+          ],
+          "faces": {
+            "up": {
+              "texture": "#brass",
+              "uv": [
+                0,
+                6.01,
+                6.01,
+                8.99
+              ]
+            },
+            "down": {
+              "texture": "#brass",
+              "uv": [
+                0,
+                6.01,
+                6.01,
+                8.99
+              ]
+            },
+            "north": {
+              "texture": "#head",
+              "uv": [
+                0,
+                7.815,
+                6.01,
+                16
+              ]
+            },
+            "south": {
+              "texture": "#head",
+              "uv": [
+                0,
+                7.815,
+                6.01,
+                16
+              ]
+            }
+          },
+          "rotation": {
+            "angle": -45,
+            "axis": "z",
+            "origin": [
+              1.661,
+              1.661,
+              8.5
+            ]
+          }
+        }
+      ]
+    },
+    "head": {
+      "parent": "minecraft:block/block",
+      "ambientocclusion": false,
+      "loader": "neoforge:obj",
+      "model": "create_refinery_n_reactors:models/block/cryogenic_tank/heads/size_4_15_single.obj",
+      "flip_v": true,
+      "automatic_culling": false,
+      "textures": {
+        "shell": "create_refinery_n_reactors:block/cryogenic_tank/tank_shell",
+        "head": "create_refinery_n_reactors:block/cryogenic_tank/tank_head",
+        "rim": "create_refinery_n_reactors:block/cryogenic_tank/tank_head_rim",
+        "crown": "create_refinery_n_reactors:block/cryogenic_tank/tank_head_crown",
+        "band": "create_refinery_n_reactors:block/cryogenic_tank/tank_band",
+        "brass": "create_refinery_n_reactors:block/cryogenic_tank/tank_flange",
+        "frame": "create_refinery_n_reactors:block/cryogenic_tank/tank_frame",
+        "casing": "create_refinery_n_reactors:block/cryogenic_tank/tank_saddle",
+        "gauge": "create_refinery_n_reactors:block/cryogenic_tank/tank_gauge",
+        "particle": "create_refinery_n_reactors:block/cryogenic_tank/tank_shell"
+      }
+    }
+  }
+}

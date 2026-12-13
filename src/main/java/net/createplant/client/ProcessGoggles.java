@@ -14,7 +14,7 @@ import net.createplant.block.entity.ElectrolysisCellBlockEntity;
 import net.createplant.block.entity.FractionatingColumnBlockEntity;
 import net.createplant.block.entity.GasifierBlockEntity;
 import net.createplant.block.entity.GasHolderBlockEntity;
-import net.createplant.block.entity.GasTankContainerBlockEntity;
+import net.createplant.block.entity.CryogenicTankBlockEntity;
 import net.createplant.block.entity.HorizontalTankBlockEntity;
 import net.createplant.block.entity.StirredTankBlockEntity;
 import net.createplant.block.entity.ReactionTowerBlockEntity;
@@ -89,7 +89,7 @@ public final class ProcessGoggles {
             var layers = TankLayers.ordered(List.of(fluid));
             if (!fluid.isEmpty() && FluidHazards.of(fluid).gas() && MixtureGoggleHelper.appendGasLayers(new ArrayList<>(), layers, tank.getTankInventory().getCapacity())) {
                 GoggleSpec.storage(lines, layers, tank.getTankInventory().getCapacity(), sneaking);
-                if (tank instanceof GasTankContainerBlockEntity container) container.addDrainReadout(lines,true);
+                if (tank instanceof CryogenicTankBlockEntity container) container.addDrainReadout(lines,true);
                 if (tank instanceof GasHolderBlockEntity holder) holder.addDrainReadout(lines,true);
                 return;
             }
