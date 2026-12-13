@@ -103,3 +103,7 @@ texture; no per-pixel jitter. Heads stay seamless. Checked in game.
 - Ponder text `stirred_tank_vessel.place` (en/ja/zh) describes the 3×3 placement.
 - Fractionating column: `plate`, `edge`, `frame`, `steel` are now the cryogenic tank's `tank_shell`, `tank_band`, `tank_saddle`, `tank_head`, recoloured by `tools/generate_column_textures.py` with the palette of the stainless steel tank texture used from the first commit to 0.48.1 (122/146/168/222/236 tones). `port`, `deck`, `cut_*` are unchanged.
 - Checked in client: a six-block column.
+
+## 0.52.47 — column palette from the covered stirred tank
+
+- The palette source meant was the covered stirred tank's old shell (`lidded_vessel/shell_connected.png`, first commit to 0.48.1), not the stainless steel tank. `tools/generate_column_textures.py` now ramps 80 / 98 / 121 / 142 / 160 / 224 neutral greys from it; the column's `plate`, `edge`, `frame`, `steel` were regenerated. Checked in client.
