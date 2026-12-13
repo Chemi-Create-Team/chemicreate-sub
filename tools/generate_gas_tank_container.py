@@ -191,9 +191,8 @@ def cell_model(width, a, b, first, last):
 def assets():
     texture = NS + f'block/{TEXTURES}/'
     textures_of = {'shell': texture + 'shell', 'head': texture + 'head', 'particle': texture + 'shell'}
-    if BLOCK == 'gas_tank_container':  # the gas tank wears the gas-liquid separator's shell and cap
-        separator = NS + 'block/ammonia_separator/'
-        textures_of = {'shell': separator + 'shell', 'head': separator + 'cap', 'particle': separator + 'shell'}
+    if BLOCK == 'gas_tank_container':  # the gas tank wears its own silver shell; the high-pressure separator keeps shell/head
+        textures_of = {'shell': texture + 'tank_shell', 'head': texture + 'tank_head', 'particle': texture + 'tank_shell'}
     folder = A / f'models/block/{BLOCK}'
     for old in folder.glob('*.json'): old.unlink()
     heads = A / f'models/block/{BLOCK}/heads'

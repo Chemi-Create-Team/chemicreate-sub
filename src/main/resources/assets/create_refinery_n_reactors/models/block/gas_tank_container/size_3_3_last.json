@@ -3,18 +3,18 @@
   "ambientocclusion": false,
   "loader": "neoforge:composite",
   "textures": {
-    "shell": "create_refinery_n_reactors:block/ammonia_separator/shell",
-    "head": "create_refinery_n_reactors:block/ammonia_separator/cap",
-    "particle": "create_refinery_n_reactors:block/ammonia_separator/shell"
+    "shell": "create_refinery_n_reactors:block/gas_tank_container/tank_shell",
+    "head": "create_refinery_n_reactors:block/gas_tank_container/tank_head",
+    "particle": "create_refinery_n_reactors:block/gas_tank_container/tank_shell"
   },
   "children": {
     "shell": {
       "parent": "minecraft:block/block",
       "ambientocclusion": false,
       "textures": {
-        "shell": "create_refinery_n_reactors:block/ammonia_separator/shell",
-        "head": "create_refinery_n_reactors:block/ammonia_separator/cap",
-        "particle": "create_refinery_n_reactors:block/ammonia_separator/shell"
+        "shell": "create_refinery_n_reactors:block/gas_tank_container/tank_shell",
+        "head": "create_refinery_n_reactors:block/gas_tank_container/tank_head",
+        "particle": "create_refinery_n_reactors:block/gas_tank_container/tank_shell"
       },
       "elements": [
         {
@@ -51,9 +51,9 @@
       "flip_v": true,
       "automatic_culling": false,
       "textures": {
-        "shell": "create_refinery_n_reactors:block/ammonia_separator/shell",
-        "head": "create_refinery_n_reactors:block/ammonia_separator/cap",
-        "particle": "create_refinery_n_reactors:block/ammonia_separator/shell"
+        "shell": "create_refinery_n_reactors:block/gas_tank_container/tank_shell",
+        "head": "create_refinery_n_reactors:block/gas_tank_container/tank_head",
+        "particle": "create_refinery_n_reactors:block/gas_tank_container/tank_shell"
       }
     }
   }
