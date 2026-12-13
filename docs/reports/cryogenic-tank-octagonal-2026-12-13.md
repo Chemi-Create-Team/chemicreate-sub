@@ -39,3 +39,9 @@ shell's light greys (190/207 brushed runs, 173 edge); the nozzle and valve bodie
 Request: drop the gauge and the top protrusions, and make the whole tank whiter. The nozzle, safety valve and gauge are
 removed from the generator (the drain under the shell stays) and `tank_gauge.png` is deleted; models regenerated. Every
 cryogenic tank texture is lifted one step brighter per palette shade (94→140 … 226→248), keeping its painted runs. Checked in game.
+
+## 0.52.38: no cross on the heads
+
+Request: remove the cross pattern on the dished heads. Each block's piece of a head repeated the plate texture's bevelled
+edges, which drew a cross where the blocks met. `tank_head`, `tank_head_crown` and `tank_head_rim` are now seamless painted
+fills with no edge rim. Checked in game (2×2 head seen end-on).
