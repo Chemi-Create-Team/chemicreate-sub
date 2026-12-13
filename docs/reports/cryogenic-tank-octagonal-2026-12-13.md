@@ -57,3 +57,9 @@ Request: too flat; shade it like Create rather than random noise. All random jit
 panel per block (175 at the edges to 250 in the middle, like Create's tanks) with a few placed highlight/shadow strokes; the
 heads step from a shaded rim (196) to the head (226) and a bright crown (248); beads have a lit face beside a shaded one;
 the flange is bevelled (light above, shaded below); the saddles are a plain bevelled frame. Checked in game.
+
+## 0.52.41: shading plus Create's painted strokes
+
+Request: 0.52.40 became flatter; keep Create-style noise. The 0.52.40 light and shade stays as the base, and Create-style
+painted strokes (runs of 2–5 px along the grain, one shade lighter or darker than the base beneath) are laid over every
+texture; no per-pixel jitter. Heads stay seamless. Checked in game.
