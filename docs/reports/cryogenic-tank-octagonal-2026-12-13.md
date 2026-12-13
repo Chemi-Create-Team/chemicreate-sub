@@ -14,3 +14,11 @@ Request: give the cryogenic tank the gas tank container's octagonal shape, delet
 - Ponder: the former gas tank lesson is now the cryogenic tank lesson (nbt regenerated, lang keys renamed in en/ja/zh).
 - Tests: gas-only assertion now checks a liquid is accepted; the Create-style cryogenic forming test is removed;
   pipe-network tests use the iron tank. 668/668 gametests pass. In-game check: lying 2×2×6, 1×1×3 and upright 1×1×2 render.
+
+## 0.52.34: iron tank colours
+
+Request: use the iron tank's outer colours and fix the odd pattern. The random 1px speckle is gone; every texture in
+`textures/block/cryogenic_tank/` (except the gauge) is redrawn with the iron tank's neutral grey palette
+(94/118/150/173/190/207/226): the shell has smooth stripes running along the tank like the iron tank's body, the heads are
+lit plates with a shaded rim, beads/flanges/bolts are plain bevelled strips, and the saddles are a bevelled frame with stripes.
+Checked in game next to an iron tank.
