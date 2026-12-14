@@ -258,14 +258,22 @@ public final class PlaytestPlant {
             var source = level.getCapability(Capabilities.FluidHandler.BLOCK, cells.getFirst().relative(from.getOpposite()), from);
             var target = level.getCapability(Capabilities.FluidHandler.BLOCK, cells.getLast().relative(into), into.getOpposite());
             if (source != null && source.getTanks() > 0 && !source.getFluidInTank(0).isEmpty()) log.debug("{} line {} source state {}", tag, r, describe(source.getFluidInTank(0)));
-            log.info("{} line {} {}: source={} target={}", tag, r, cells.getFirst().toShortString(), source == null ? "-" : describeAll(source),
-                target == null ? "- (" + level.getBlockState(cells.getLast().relative(into)).getBlock() + " at " + cells.getLast().relative(into).toShortString() + ")" : describeAll(target));
+            // What the target would take of the first thing the source holds, to see why a stalled line does not move.
+            FluidStack held = FluidStack.EMPTY;
+            for (int t = 0; source != null && held.isEmpty() && t < source.getTanks(); t++) held = source.getFluidInTank(t);
+            String accepts = target == null || held.isEmpty() ? "-" : target.fill(held.copyWithAmount(Math.min(1000, held.getAmount())), net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.SIMULATE) + " mB";
+            log.info("{} line {} {}: source={} target={} accepts={}", tag, r, cells.getFirst().toShortString(), source == null ? "-" : describeAll(source),
+                target == null ? "- (" + level.getBlockState(cells.getLast().relative(into)).getBlock() + " at " + cells.getLast().relative(into).toShortString() + ")" : describeAll(target), accepts);
         }
     }
 
     public static String describeAll(net.neoforged.neoforge.fluids.capability.IFluidHandler handler) {
         var parts = new ArrayList<String>();
-        for (int t = 0; t < handler.getTanks(); t++) parts.add(handler.getFluidInTank(t).isEmpty() ? "-" : handler.getFluidInTank(t).getAmount() + " " + BuiltInRegistries.FLUID.getKey(handler.getFluidInTank(t).getFluid()).getPath());
+        for (int t = 0; t < handler.getTanks(); t++) {
+            var stack = handler.getFluidInTank(t);
+            parts.add(stack.isEmpty() ? "-" : stack.getAmount() + " " + BuiltInRegistries.FLUID.getKey(stack.getFluid()).getPath() + " " + Math.round(net.createplant.thermal.FluidThermal.kelvin(stack)) + "K"
+                + (net.createplant.mixture.MixtureHelper.composite(stack) ? " " + net.createplant.mixture.MixtureHelper.extractContents(stack).amounts() : ""));
+        }
         return parts.toString();
     }
 

@@ -37,7 +37,7 @@ final class SyngasTrain {
     private final ServerLevel level;
     private final int ground;
     final BlockPos gasifier, roof, boiler, water, exchanger, washer, splitter, beltStart;
-    private BlockPos coolant;
+    private BlockPos coolant, caustic;
 
     SyngasTrain(PlaytestPlant plant, ServerLevel level, BlockPos origin) {
         this.plant = plant;
@@ -80,6 +80,11 @@ final class SyngasTrain {
         plant.put(warm.getLast().relative(Direction.SOUTH), AllBlocks.CREATIVE_FLUID_TANK.getDefaultState());
         // The cooled stream is washed in an absorption tower: the condensate leaves its bottom storey's west port, the washed carbon monoxide and hydrogen mixture its top storey's.
         AbsorptionTowerGameTests.tower(level, washer, 4, Direction.WEST);
+        // The caustic soda that takes the carbon dioxide out comes from a creative tank over a line across the tower's roof.
+        caustic = washer.offset(5, -2, 3);
+        plant.put(caustic, AllBlocks.CREATIVE_FLUID_TANK.getDefaultState());
+        plant.route(Direction.WEST, caustic.west(), List.of(caustic.west().atY(washer.getY() + 5), new BlockPos(washer.getX(), washer.getY() + 5, caustic.getZ()),
+            new BlockPos(washer.getX(), washer.getY() + 5, washer.getZ()), washer.above(4)), Direction.DOWN);
         BlockPos washIn = washer.above().west(2), washTop = washer.above(3).west(2), washOut = washer.west(2);
         BlockPos clear = tubeOut.relative(along, 2);
         plant.route(along, tubeOut, List.of(clear, clear.atY(washIn.getY()), new BlockPos(clear.getX(), washIn.getY(), washIn.getZ()), washIn), Direction.EAST);
@@ -102,6 +107,7 @@ final class SyngasTrain {
     void start() {
         plant.supply(water, new FluidStack(Fluids.WATER, 1_000));
         plant.supply(coolant, new FluidStack(Fluids.WATER, 1_000));
+        plant.supply(caustic, new FluidStack(net.createplant.registry.CEChlorAlkali.CAUSTIC_SODA.get(), 1_000));
         gasifierEntity().rebuild();
     }
 

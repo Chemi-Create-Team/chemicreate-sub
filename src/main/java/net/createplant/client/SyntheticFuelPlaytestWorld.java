@@ -161,6 +161,7 @@ public final class SyntheticFuelPlaytestWorld {
         level.getGameRules().getRule(GameRules.RULE_WEATHER_CYCLE).set(false, server);
         level.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, server);
         level.setDayTime(6000);
+        server.tickRateManager().setTickRate(Integer.getInteger("createplant.syntheticFuelTickRate", 20));
 
         syngas = new SyngasTrain(plant, level, GASIFIER);
         var split = syngas.build();
