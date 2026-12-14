@@ -107,7 +107,7 @@ def simple_units():
     scene.pump(4, 6, 4, 'up')
     scene.block(3, 6, 4, 'create:cogwheel', axis='y', waterlogged='false')
     scene.block(3, 5, 4, 'create:creative_motor', facing='up')
-    scene.block(4, 7, 4, NS + 'gas_receiver', axis='y', bottom='true', top='true', shape='plain')
+    scene.block(4, 7, 4, NS + 'gas_holder', axis='y', bottom='true', top='true', shape='plain')
     units['resin_vessel'] = (scene, (4, 2, 4), (3, 2, 5), (7, 2, 5))
 
     scene = ponder.Structure(11, 7)
@@ -127,7 +127,7 @@ def simple_units():
     for y in range(1, 7): ring(scene, 5, y, 5)
     pipe(scene, 7, 1, 5, 'east', 'west')
     motor_pump(scene, 8, 1, 5, 'west')
-    scene.block(9, 1, 5, NS + 'gas_receiver', axis='x', bottom='true', top='true', shape='plain')
+    scene.block(9, 1, 5, NS + 'gas_holder', axis='x', bottom='true', top='true', shape='plain')
     pipe(scene, 3, 1, 5, 'east', 'west')
     motor_pump(scene, 2, 1, 5, 'west')
     scene.block(1, 1, 5, 'create:fluid_tank', bottom='true', top='true', shape='window')
@@ -655,7 +655,7 @@ route('liquid_helium', ('From recovered helium to liquid-helium circulation', '�
 ])
 
 route('carbon_oxides', ('Recover carbon monoxide and make carbon dioxide', '一酸化炭素を回収して二酸化炭素を作る', '回收一氧化碳并制取二氧化碳'),
-    ['gas_receiver', 'oxidation_catalyst'], [
+    ['gas_holder', 'oxidation_catalyst'], [
     step('catalytic', 'process:oxidize_carbon_monoxide', 'Load an oxidation catalyst into a reaction tower. Supply CO and oxygen at a bottom-layer side and collect CO2 from the bottom layer.', '反応塔に酸化触媒を入れます。COと酸素を最下段の側面へ送り、CO2を最下段から回収します。', '向反应塔装入氧化催化剂，从底层侧面供给CO和氧气，从底层回收CO2。'),
 ])
 

@@ -9,7 +9,7 @@
   ],
   "key": {
     "A": {
-      "item": "create_refinery_n_reactors:gas_receiver"
+      "item": "create:fluid_tank"
     },
     "P": {
       "item": "create:fluid_pipe"

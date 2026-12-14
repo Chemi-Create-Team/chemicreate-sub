@@ -111,9 +111,6 @@ src/main/resources/assets/create_refinery_n_reactors/textures/block/furnace/pane
 src/main/resources/assets/create_refinery_n_reactors/textures/block/gas_compressor/painted.png
 src/main/resources/assets/create_refinery_n_reactors/textures/block/gas_compressor/steel.png
 src/main/resources/assets/create_refinery_n_reactors/textures/block/gas_holder/plate.png
-src/main/resources/assets/create_refinery_n_reactors/textures/block/gas_receiver/cap.png
-src/main/resources/assets/create_refinery_n_reactors/textures/block/gas_receiver/frame.png
-src/main/resources/assets/create_refinery_n_reactors/textures/block/gas_receiver/shell.png
 src/main/resources/assets/create_refinery_n_reactors/textures/block/gas_tank_container/casting.png
 src/main/resources/assets/create_refinery_n_reactors/textures/block/gas_tank_container/frame.png
 src/main/resources/assets/create_refinery_n_reactors/textures/block/heating/steel.png

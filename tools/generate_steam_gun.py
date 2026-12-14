@@ -143,7 +143,7 @@ def models():
 def recipe():
     write(D / 'recipe/steam_gun.json', {'type': 'create:mechanical_crafting',
         'pattern': ['  A  ', 'PSBGP', '  MI ', '  W  '],
-        'key': {'A': {'item': NS + ':gas_receiver'}, 'P': {'item': 'create:fluid_pipe'},
+        'key': {'A': {'item': NS + ':gas_holder'}, 'P': {'item': 'create:fluid_pipe'},
             'S': {'item': NS + ':stainless_steel_sheet'}, 'B': {'item': 'create:brass_casing'},
             'G': {'item': 'create:cogwheel'}, 'M': {'item': 'create:precision_mechanism'},
             'I': {'item': 'minecraft:iron_sword'}, 'W': {'tag': 'minecraft:planks'}},
@@ -153,7 +153,7 @@ def recipe():
 def ponder():
     from generate_petrochemical_ponder import OUT, Structure
     scene = Structure(7, 5)
-    scene.block(2, 1, 2, NS + ':gas_receiver', axis='y', bottom='true', top='true', shape='plain')
+    scene.block(2, 1, 2, NS + ':gas_holder', axis='y', bottom='true', top='true', shape='plain')
     scene.block(4, 1, 3, 'create:depot', waterlogged='false')
     scene.block(4, 1, 5, 'minecraft:target', power='0')
     scene.block(4, 2, 5, 'minecraft:target', power='0')

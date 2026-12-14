@@ -27,7 +27,7 @@ import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import static net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE;
 
-/** Datapack reactions in a gas receiver: nothing runs cold, a hot mixture converts with its atoms kept and its heat of reaction, faster when hotter. */
+/** Datapack reactions in a gas tank: nothing runs cold, a hot mixture converts with its atoms kept and its heat of reaction, faster when hotter. */
 @GameTestHolder(CreatePlant.MOD_ID) @PrefixGameTestTemplate(false)
 public class ContinuousReactionGameTests {
     private static final BlockPos AT = new BlockPos(3, 2, 3);
@@ -37,7 +37,7 @@ public class ContinuousReactionGameTests {
 
     private static VesselNode vessel(GameTestHelper h, Object... fluidAndMillibuckets) {
         h.setBlock(AT, Blocks.AIR);
-        h.setBlock(AT, CETransport.GAS_RECEIVER.get());
+        h.setBlock(AT, CETransport.IRON_TANK.get());
         var tank = ((FluidTankBlockEntity) h.getBlockEntity(AT)).getTankInventory();
         for (int i = 0; i < fluidAndMillibuckets.length; i += 2) {
             int amount = (Integer) fluidAndMillibuckets[i + 1];

@@ -2581,7 +2581,7 @@
     "components": [
       "cryogenic_tank",
       "iron_tank",
-      "gas_receiver"
+      "gas_holder"
     ],
     "steps": [
       {
@@ -2773,7 +2773,7 @@
     "components": [
       "stainless_steel_pipe",
       "cryogenic_tank",
-      "gas_receiver"
+      "gas_holder"
     ],
     "steps": [
       {
@@ -7588,7 +7588,7 @@
     "size": 11,
     "height": 7,
     "components": [
-      "gas_receiver",
+      "gas_holder",
       "oxidation_catalyst"
     ],
     "steps": [

@@ -130,16 +130,6 @@ public final class ClientQualityCheck {
         if (phase==2 && mc.getOverlay()!=null) { ticks=0;return; }
         if (phase==2 && Boolean.getBoolean("createplant.separatorDrumClientCheck") && mc.screen instanceof PonderUI ui) ui.coolDownAfterSkip();
         if ((phase==2 || phase==3) && Boolean.getBoolean("createplant.wetProcessingClientCheck") && mc.screen instanceof PonderUI ui) ui.coolDownAfterSkip();
-        if (phase==2 && Boolean.getBoolean("createplant.pulsationTubeClientCheck") && mc.screen instanceof PonderUI ui) ui.coolDownAfterSkip();
-        if (phase==2 && ++ticks>Integer.getInteger("createplant.clientQualityCaptureDelay",35)) {
-            verifyTargetState(mc);
-            try { for (var verify:ADDON_PONDER_CHECKS) verify.run(mc,TARGETS[target].split("@",2)[0]); } catch (Exception exception) { fail(mc,exception);return; }
-            phase=3;
-            if (!Boolean.getBoolean("createplant.clientQualitySkipScreenshots")) Screenshot.grab(mc.gameDirectory,"quality-"+LANGUAGES[language]+"-"+TARGETS[target]+".png",mc.getMainRenderTarget(),message->{ });
-            if (++target<TARGETS.length) { show(mc);return; }
-            target=0;
-            complete(mc);
-        }
     }
     private static void complete(Minecraft mc) {
         phase=3;
@@ -162,16 +152,6 @@ public final class ClientQualityCheck {
                 if (world.getBlockState(cell.pos()) != cell.state()) throw new IllegalStateException("Wet process lesson differs from the real structure at " + cell.pos() + ": " + world.getBlockState(cell.pos()) + " / " + cell.state());
                 else if (!cell.state().isAir() && mc.getBlockRenderer().getBlockModel(cell.state()) == mc.getModelManager().getMissingModel()) throw new IllegalStateException("Missing wet process model at " + cell.pos());
                 else if (world.getBlockEntity(cell.pos()) instanceof net.createplant.block.entity.WetProcessPartBlockEntity part && part.owner() != machine) throw new IllegalStateException("Wet process goggles must resolve the synced drive at " + cell.pos());
-        }
-        if (Boolean.getBoolean("createplant.pulsationTubeClientCheck")) {
-            var world=((PonderUI)mc.screen).getActiveScene().getWorld();var rows=new java.util.ArrayList<Map<String,Object>>();
-            for(var at:java.util.List.of(new net.minecraft.core.BlockPos(3,2,4),new net.minecraft.core.BlockPos(4,2,7),new net.minecraft.core.BlockPos(7,2,7))) {
-                if(!(world.getBlockEntity(at) instanceof net.createplant.block.entity.PulsationTubeBlockEntity tube) || !tube.isController() || tube.getHeight()!=3 || tube.getWidth()!=1)
-                    throw new IllegalStateException("Ponder must show three separate axial tubes");
-                rows.add(Map.of("axis",tube.getMainConnectionAxis().getName(),"length",tube.getHeight(),"gasMb",tube.getTankInventory().getFluidAmount(),"dial",tube.pressureDial()));
-            }
-            try {Files.writeString(mc.gameDirectory.toPath().resolve("pulsation-ponder-result.json"),new GsonBuilder().setPrettyPrinting().create().toJson(rows));}
-            catch(java.io.IOException error){throw new IllegalStateException(error);}
         }
         if (Boolean.getBoolean("createplant.separatorDrumClientCheck")) {
             var scene=((PonderUI)mc.screen).getActiveScene();

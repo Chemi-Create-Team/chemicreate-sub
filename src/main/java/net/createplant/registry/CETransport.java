@@ -81,11 +81,6 @@ public final class CETransport {
     static { ITEMS.register("reaction_tower",()->new net.createplant.item.PlantTankItem(REACTION_TOWER.get(),new net.minecraft.world.item.Item.Properties())); }
     public static final Supplier<BlockEntityType<net.createplant.block.entity.ReactionTowerBlockEntity>> REACTION_TOWER_ENTITY=TYPES.register("reaction_tower",()->
         BlockEntityType.Builder.of(net.createplant.block.entity.ReactionTowerBlockEntity::new,REACTION_TOWER.get()).build(null));
-    public static final DeferredBlock<net.createplant.block.PulsationTubeBlock> GAS_RECEIVER=BLOCKS.registerBlock("gas_receiver",net.createplant.block.PulsationTubeBlock::new,
-        BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).noOcclusion().sound(SoundType.METAL));
-    static { ITEMS.registerSimpleBlockItem(GAS_RECEIVER); }
-    public static final Supplier<BlockEntityType<net.createplant.block.entity.PulsationTubeBlockEntity>> GAS_RECEIVER_ENTITY=TYPES.register("gas_receiver",()->
-        BlockEntityType.Builder.of(net.createplant.block.entity.PulsationTubeBlockEntity::new,GAS_RECEIVER.get()).build(null));
     // Any liquid or gas: the vacuum-jacketed cryogenic tank keeps its contents' temperature.
     public static final DeferredBlock<PlantFluidTankBlock> IRON_TANK=tank("iron_tank",()->CETransport.IRON_TANK_ENTITY.get(),stack->true);
     public static final Supplier<BlockEntityType<PlantFluidTankBlockEntity>> IRON_TANK_ENTITY=tankEntity("iron_tank",IRON_TANK);
@@ -109,6 +104,10 @@ public final class CETransport {
         BLOCKS.addAlias(CreatePlant.location("gas_tank_container"),CreatePlant.location("cryogenic_tank"));
         ITEMS.addAlias(CreatePlant.location("gas_tank_container"),CreatePlant.location("cryogenic_tank"));
         TYPES.addAlias(CreatePlant.location("gas_tank_container"),CreatePlant.location("cryogenic_tank"));
+        // The pulsation damping tube is gone: an old gas receiver becomes the telescoping gas holder.
+        BLOCKS.addAlias(CreatePlant.location("gas_receiver"),CreatePlant.location("gas_holder"));
+        ITEMS.addAlias(CreatePlant.location("gas_receiver"),CreatePlant.location("gas_holder"));
+        TYPES.addAlias(CreatePlant.location("gas_receiver"),CreatePlant.location("gas_holder"));
     }
     // The stirred tank: the same 3x3 vessel, the only one that stirs when a stirrer sits on its roof. A separate block entity type keeps it from joining a stainless tank.
     public static final DeferredBlock<net.createplant.block.StirredTankBlock> STIRRED_TANK=BLOCKS.registerBlock("stirred_tank",net.createplant.block.StirredTankBlock::new,

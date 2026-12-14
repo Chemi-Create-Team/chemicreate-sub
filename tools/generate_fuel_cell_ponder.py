@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Ponder: the fuel cell, fed hydrogen and oxygen from gas receivers, wired to the circuit and giving warm water; English/Japanese captions.
+"""Ponder: the fuel cell, fed hydrogen and oxygen from gas tanks, wired to the circuit and giving warm water; English/Japanese captions.
 Run from the repository root."""
 import json, sys
 sys.path.insert(0, 'tools')
@@ -16,7 +16,7 @@ def pipe(s, name, x, y, z, *sides):
 s = Structure(7, 4)
 s.block(3, 1, 3, NS + 'fuel_cell', facing='north')
 for x in (1, 5):
-    s.block(x, 1, 3, NS + 'gas_receiver', axis='x', bottom='true', top='true', shape='plain')
+    s.block(x, 1, 3, NS + 'gas_holder', axis='x', bottom='true', top='true', shape='plain')
 pipe(s, NS + 'stainless_steel_pipe', 2, 1, 3, 'east', 'west'); pipe(s, NS + 'stainless_steel_pipe', 4, 1, 3, 'east', 'west')
 pipe(s, 'create:fluid_pipe', 3, 1, 4, 'north', 'south')
 s.block(3, 1, 5, 'create:fluid_tank', bottom='true', top='true', shape='window')

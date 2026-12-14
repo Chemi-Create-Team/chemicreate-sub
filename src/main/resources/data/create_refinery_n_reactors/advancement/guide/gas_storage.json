@@ -24,22 +24,11 @@
           }
         ]
       }
-    },
-    "gas_receiver": {
-      "trigger": "minecraft:inventory_changed",
-      "conditions": {
-        "items": [
-          {
-            "items": "create_refinery_n_reactors:gas_receiver"
-          }
-        ]
-      }
     }
   },
   "requirements": [
     [
-      "gas_holder",
-      "gas_receiver"
+      "gas_holder"
     ]
   ]
 }

@@ -1555,14 +1555,14 @@
     "zh_cn": "耐压罐储存最高高温、高压的液体，拒绝气体和腐蚀性流体。"
   },
   "guide.tank_materials.step_5": {
-    "en_us": "Store gases only in damping tubes, gas containers or the gas holder. Liquid tanks, including stainless, pressure and cryogenic tanks, reject gases. Dedicated machine gas ports still accept their process gases.",
-    "ja_jp": "気体の保管は脈動抑制管・ガスコンテナ・ガスホルダーへ。ステンレス・耐圧・保冷などの液体タンクは気体を受け付けません。処理設備の専用気体入口は使えます。",
-    "zh_cn": "气体只能储存在缓冲管、气体集装罐或气柜。包括不锈钢、耐压及低温罐在内的液体罐拒收气体，工艺专用气体入口仍可使用。"
+    "en_us": "Store gases only in the telescoping gas holder. Liquid tanks also take gas, but it wears them. Dedicated machine gas ports still accept their process gases.",
+    "ja_jp": "気体の保管は伸縮式ガスホルダーだけです。液体タンクにも気体は入りますが、定格外なので傷みます。処理設備の専用気体入口は使えます。",
+    "zh_cn": "气体只能储存在伸缩式储气柜中。包括不锈钢、耐压及低温罐在内的液体罐拒收气体，工艺专用气体入口仍可使用。"
   },
   "guide.tank_materials.step_6": {
-    "en_us": "Gas holders store the atmospheric volume; damping tubes and gas containers use the high-pressure storage ratio of 64. Liquid tanks do not gain gas capacity.",
-    "ja_jp": "ガスホルダーの容量は常圧で1倍、脈動抑制管とガスコンテナは高圧等級で64倍です。液体タンクには気体を入れられません。",
-    "zh_cn": "气柜按常压储存1倍体积，缓冲管和气体集装罐按高压等级储存64倍。液体储罐不储气。"
+    "en_us": "The gas holder takes gas at about 1.02 bar: about its own volume at ambient, less when the gas is hot.",
+    "ja_jp": "ガスホルダーは約1.02 barで、常温なら自身の容積ほどの気体が入ります。高温だと入る量は減ります。",
+    "zh_cn": "储气柜约1.02 bar，常温下可存放与自身容积相当的气体，气体越热存得越少。液体储罐不储气。"
   },
   "guide.tank_materials.step_7": {
     "en_us": "Goggles show the accepted grades and corrosion resistance. After a refused insertion, check the rejection reason there.",
@@ -4024,36 +4024,6 @@
     "ja_jp": "亜硫酸を電気分解します。水素は陰極側、硫酸は奥の端面から出て、電力は水の電解の4割で済みます。量は極板1枚・100 tickあたりです。\n%s → %s",
     "zh_cn": "电解亚硫酸：氢气从阴极侧排出，硫酸从远端排出，耗电仅为电解水的四成。数量为每片电极100 tick。\n%s → %s"
   },
-  "pulsation_tube.title": {
-    "en_us": "Pulsation damping tubes",
-    "ja_jp": "脈動抑制管をつなぐ",
-    "zh_cn": "连接脉动缓冲管"
-  },
-  "pulsation_tube.flow": {
-    "en_us": "Place the tube in a gas pipe run, with a pump to feed it and a pump after it to draw gas onward. Pipes connect to the two axial ends.",
-    "ja_jp": "気体配管の途中に置き、手前のポンプで供給し、後ろのポンプで取り出します。配管は軸方向の両端につながります。",
-    "zh_cn": "将缓冲管放在气体管路中，用前后泵供给和抽出气体。流体管只连接轴向两端。"
-  },
-  "pulsation_tube.buffer": {
-    "en_us": "The shared inventory stores gas while inflow and outflow differ. Goggles show its stock and fluid grade; the dial follows the pressure grade.",
-    "ja_jp": "供給と搬出に差がある間、共有在庫が気体を蓄えます。在庫と等級はゴーグル、圧力等級は指針で確認できます。",
-    "zh_cn": "进出流量不同时，共享库存暂存气体。护目镜显示库存与流体等级，指针显示压力等级。"
-  },
-  "pulsation_tube.axes": {
-    "en_us": "Build straight runs along X, Y or Z. Parallel runs and tubes on different axes remain separate.",
-    "ja_jp": "X・Y・Zの各方向へまっすぐつなげられます。横に並べた列や、軸が異なる管は別の在庫になります。",
-    "zh_cn": "可沿X、Y或Z轴直线连接。并排管路与不同轴向的管道拥有独立库存。"
-  },
-  "pulsation_tube.wrench": {
-    "en_us": "Use the wrench to change the axis. Separate the run into branches with ordinary pipes and keep the tube ends clear.",
-    "ja_jp": "レンチで軸を変更できます。分岐は通常の配管で作り、管の両端を空けて接続します。",
-    "zh_cn": "用扳手改变轴向。使用普通流体管分支，保持缓冲管两端可连接。"
-  },
-  "pulsation_tube.liquid": {
-    "en_us": "Create fluid tanks hold liquids only. Send gases and steam to damping tubes or suitably rated gas storage.",
-    "ja_jp": "Createの液体タンクには液体だけが入ります。気体や蒸気は脈動抑制管か、等級に合う気体用の設備へ送ります。",
-    "zh_cn": "Create流体储罐只储存液体。气体与蒸汽应送入缓冲管或相应等级的气体储存设备。"
-  },
   "quarry_frame.pumping": {
     "en_us": "The quarry clears water and lava from each row before digging it.",
     "ja_jp": "クァーリーは各列を掘る前に、水と溶岩を自動で抜きます。",
@@ -4315,9 +4285,9 @@
     "zh_cn": "充填和使用蒸汽枪"
   },
   "steam_gun.refill": {
-    "en_us": "Hold Sneak and right-click the end of a steam receiver. The item bar and tooltip show its charge.",
-    "ja_jp": "蒸気を入れた脈動抑制管の端面を、しゃがみながら右クリックします。アイテムの残量バーと説明欄で充填量を確認できます。",
-    "zh_cn": "潜行时右击装有蒸汽的脉动缓冲管端面。物品进度条和提示会显示余量。"
+    "en_us": "Hold Sneak and right-click the end of a steam-filled gas holder. The item bar and tooltip show its charge.",
+    "ja_jp": "蒸気を入れたガスホルダーの端面を、しゃがみながら右クリックします。アイテムの残量バーと説明欄で充填量を確認できます。",
+    "zh_cn": "潜行时右击装有蒸汽的储气柜端面。物品进度条和提示会显示余量。"
   },
   "steam_gun.aim": {
     "en_us": "Hold the gun in your main hand and keep the use button held to look down the sights.",
@@ -4340,9 +4310,9 @@
     "zh_cn": "充填和使用蒸汽战锤"
   },
   "steam_hammer.charge": {
-    "en_us": "Sneak and use the end of a receiver filled with steam. The item bar and tooltip show the charge.",
-    "ja_jp": "蒸気入りの脈動抑制管の端面を、しゃがみながら右クリックします。残量バーと説明欄で充填量を確認できます。",
-    "zh_cn": "潜行时右击装有蒸汽的脉动缓冲管端面。物品进度条和提示会显示余量。"
+    "en_us": "Sneak and use the end of a gas holder filled with steam. The item bar and tooltip show the charge.",
+    "ja_jp": "蒸気入りのガスホルダーの端面を、しゃがみながら右クリックします。残量バーと説明欄で充填量を確認できます。",
+    "zh_cn": "潜行时右击装有蒸汽的储气柜端面。物品进度条和提示会显示余量。"
   },
   "steam_hammer.swing": {
     "en_us": "Press Attack with the hammer in your main hand. Steam boosts you forward as you swing the head down.",

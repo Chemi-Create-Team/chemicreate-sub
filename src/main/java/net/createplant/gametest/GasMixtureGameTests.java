@@ -46,10 +46,10 @@ public class GasMixtureGameTests {
 
     @GameTest(template = "test_fractionation")
     public static void differentGasesInOneTankBecomeOneMixtureThatDrainsInProportion(GameTestHelper h) {
-        h.setBlock(AT, CETransport.GAS_RECEIVER.get());
+        h.setBlock(AT, CETransport.IRON_TANK.get());
         var tank = ((FluidTankBlockEntity) h.getBlockEntity(AT)).getTankInventory();
         h.assertTrue(tank.fill(new FluidStack(CEFluids.NITROGEN_GAS.get(), 1000), EXECUTE) == 1000
-            && tank.fill(new FluidStack(CEFluids.OXYGEN_GAS.get(), 500), EXECUTE) == 500, "The gas receiver takes nitrogen, then oxygen");
+            && tank.fill(new FluidStack(CEFluids.OXYGEN_GAS.get(), 500), EXECUTE) == 500, "The gas tank takes nitrogen, then oxygen");
         var stored = tank.getFluid();
         h.assertTrue(stored.is(CEMixtures.GAS_MIXTURE.get()) && amountOf(stored, CEFluids.NITROGEN_GAS.get()) == 1000 && amountOf(stored, CEFluids.OXYGEN_GAS.get()) == 500,
             "The two gases share the tank as one gas mixture: " + stored.getComponentsPatch());
@@ -68,7 +68,7 @@ public class GasMixtureGameTests {
         var cog = pump.east();
         var motor = cog.above();
         h.setBlock(source, CETransport.COVERED_STIRRED_TANK.get());
-        h.setBlock(target, CETransport.GAS_RECEIVER.get());
+        h.setBlock(target, CETransport.IRON_TANK.get());
         var outlet = h.getLevel().getCapability(Capabilities.FluidHandler.BLOCK, h.absolutePos(source), Direction.DOWN);
         var air = new FluidStack(CEFluids.AIR_GAS.get(), 4000);
         h.assertTrue(outlet.fill(air, EXECUTE) == 4000 && outlet.getFluidInTank(0).is(CEFluids.AIR_GAS.get()),
@@ -124,7 +124,7 @@ public class GasMixtureGameTests {
 
     @GameTest(template = "test_fractionation")
     public static void airIsAMixtureOfNitrogenOxygenAndOtherGasesInTanksAndMachineInlets(GameTestHelper h) {
-        h.setBlock(AT, CETransport.GAS_RECEIVER.get());
+        h.setBlock(AT, CETransport.IRON_TANK.get());
         var tank = ((FluidTankBlockEntity) h.getBlockEntity(AT)).getTankInventory();
         tank.fill(new FluidStack(CEFluids.AIR_GAS.get(), 1000), EXECUTE);
         tank.fill(new FluidStack(CEFluids.NITROGEN_GAS.get(), 500), EXECUTE);

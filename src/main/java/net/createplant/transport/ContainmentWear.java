@@ -51,7 +51,7 @@ public final class ContainmentWear extends BlockEntityBehaviour {
                 AllBlockEntityTypes.SMART_FLUID_PIPE.get(), CETransport.PIPE.get(),
                 CETransport.STAINLESS_PIPE_ENTITY.get(), CETransport.STAINLESS_ENCASED_PIPE_ENTITY.get(), CETransport.STAINLESS_GLASS_PIPE_ENTITY.get(),
                 AllBlockEntityTypes.MECHANICAL_PUMP.get(), CETransport.MATERIAL_PUMP_ENTITY.get(),
-                AllBlockEntityTypes.FLUID_TANK.get(), CETransport.IRON_TANK_ENTITY.get(), CETransport.GAS_RECEIVER_ENTITY.get(),
+                AllBlockEntityTypes.FLUID_TANK.get(), CETransport.IRON_TANK_ENTITY.get(),
                 CETransport.CRYOGENIC_TANK_ENTITY.get(), CETransport.CRYOGENIC_TANK_2X2_ENTITY.get(), CETransport.CRYOGENIC_TANK_3X3_ENTITY.get(), CETransport.STIRRED_TANK_ENTITY.get(), CETransport.COVERED_STIRRED_TANK_ENTITY.get(),
                 net.createplant.registry.CEPressure.VALVE_ENTITY.get()))
             event.forType(type, owner -> event.attach(new ContainmentWear(owner)));

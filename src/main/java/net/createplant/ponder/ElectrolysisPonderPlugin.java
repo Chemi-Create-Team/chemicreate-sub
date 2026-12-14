@@ -53,7 +53,6 @@ public class ElectrolysisPonderPlugin implements PonderPlugin {
         }
         helper.forComponents(CreatePlant.location("fluorite"))
             .addStoryBoard("plant/fluorite_sources", ForgingPonderScenes::fluorite);
-        helper.forComponents(CreatePlant.location("gas_receiver")).addStoryBoard("plant/pulsation_tube",PulsationTubePonderScenes::tube);
         helper.forComponents(CreatePlant.location("gas_holder"))
             .addStoryBoard("plant/gas_bell",GasBellPonderScenes::bell);
         var liquidContainers = new java.util.ArrayList<ResourceLocation>();

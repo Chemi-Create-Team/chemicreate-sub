@@ -123,7 +123,7 @@ public class DistillationGameTests {
     public static void aPumpFeedsColdDryAirFromATankIntoTheColumn(GameTestHelper h) {
         var owner=build(h.getLevel(),h.absolutePos(new BlockPos(5,2,5)),1,14);
         BlockPos pump=new BlockPos(6,4,5),tank=new BlockPos(7,4,5),motor=new BlockPos(7,4,6);
-        h.setBlock(tank,CETransport.GAS_RECEIVER.get().defaultBlockState().setValue(PulsationTubeBlock.AXIS,Direction.Axis.X));
+        h.setBlock(tank,CETransport.IRON_TANK.get().defaultBlockState());
         h.setBlock(pump,com.simibubi.create.AllBlocks.MECHANICAL_PUMP.getDefaultState().setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING,Direction.WEST));
         h.setBlock(new BlockPos(6,4,6),com.simibubi.create.AllBlocks.COGWHEEL.getDefaultState().setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.AXIS,Direction.Axis.X));
         h.setBlock(motor,com.simibubi.create.AllBlocks.CREATIVE_MOTOR.getDefaultState().setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING,Direction.WEST));

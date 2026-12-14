@@ -112,7 +112,7 @@ public final class ManufacturingPonderScenes {
 
     private static void displayStorage(CreateSceneBuilder scene, SceneBuildingUtil util, BlockPos pos, FluidStack stack, Direction.Axis axis) {
         if (!stack.isEmpty() && net.createplant.transport.FluidHazards.of(stack).gas()) {
-            if (net.createplant.thermal.TankGrade.GAS.accepts(stack)) scene.world().setBlock(pos, CETransport.GAS_RECEIVER.get().defaultBlockState().setValue(net.createplant.block.PulsationTubeBlock.AXIS, axis), false);
+            if (net.createplant.thermal.TankGrade.HOLDER.accepts(stack)) scene.world().setBlock(pos, net.createplant.registry.CEGasBell.TANK.get().defaultBlockState(), false);
             else {
                 var block = net.createplant.transport.FluidHazards.of(stack).corrosion() == net.createplant.transport.FluidHazards.Corrosion.FLUORIDE ? CETransport.NICKEL_ALLOY_PIPE.get() : CETransport.STAINLESS_PIPE.get();
                 var state = block.defaultBlockState();

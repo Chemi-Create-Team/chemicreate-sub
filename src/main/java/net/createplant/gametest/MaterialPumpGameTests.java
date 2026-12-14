@@ -14,7 +14,6 @@ import com.simibubi.create.content.kinetics.fan.NozzleBlock;
 import com.simibubi.create.content.kinetics.motor.CreativeMotorBlockEntity;
 import net.createmod.catnip.math.BlockFace;
 import net.createplant.CreatePlant;
-import net.createplant.block.PulsationTubeBlock;
 import net.createplant.cloud.GasClouds;
 import net.createplant.registry.CEFluids;
 import net.createplant.registry.CETransport;
@@ -52,7 +51,7 @@ public final class MaterialPumpGameTests {
         var source = tank(h, new BlockPos(1, 2, z));
         var destination = tank(h, new BlockPos(7, 2, z));
         if (gas) {
-            h.setBlock(new BlockPos(7, 2, z), CETransport.GAS_RECEIVER.get().defaultBlockState().setValue(net.createplant.block.PulsationTubeBlock.AXIS, Direction.Axis.X));
+            h.setBlock(new BlockPos(7, 2, z), CETransport.IRON_TANK.get().defaultBlockState());
             destination = (FluidTankBlockEntity) h.getBlockEntity(new BlockPos(7, 2, z));
         }
         String id = BuiltInRegistries.BLOCK.getKey(pump).getPath().replace("_pump", "_pipe");
@@ -95,7 +94,7 @@ public final class MaterialPumpGameTests {
             for (var side : Direction.values())
                 if (side.getAxis() != Direction.Axis.X) h.setBlock(pump.east().relative(side), Blocks.STONE);
         }
-        h.setBlock(pump.west(), CETransport.GAS_RECEIVER.get().defaultBlockState().setValue(PulsationTubeBlock.AXIS, Direction.Axis.X));
+        h.setBlock(pump.west(), CETransport.IRON_TANK.get().defaultBlockState());
         var source = (FluidTankBlockEntity) h.getBlockEntity(pump.west());
         h.assertTrue(source.getTankInventory().fill(FluidForm.STEAM.stack(charge), EXECUTE) == charge, "The source receiver accepts its steam charge");
         h.setBlock(pump, AllBlocks.MECHANICAL_PUMP.getDefaultState().setValue(PumpBlock.FACING, Direction.EAST));

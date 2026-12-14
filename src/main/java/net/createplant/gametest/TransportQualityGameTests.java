@@ -247,7 +247,7 @@ public final class TransportQualityGameTests {
     }
     private static void transfer(GameTestHelper h,BlockState pipe,Fluid fluid,FluidStack sample,boolean addon,boolean filter) {
         boolean gas=FluidHazards.of(sample).gas();
-        var storage=gas ? CETransport.GAS_RECEIVER.get().defaultBlockState().setValue(net.createplant.block.PulsationTubeBlock.AXIS,Direction.Axis.X) : AllBlocks.FLUID_TANK.get().defaultBlockState();
+        var storage=gas ? CETransport.IRON_TANK.get().defaultBlockState() : AllBlocks.FLUID_TANK.get().defaultBlockState();
         h.setBlock(SOURCE,storage);h.setBlock(TARGET,storage);
         h.setBlock(PIPE,pipe);h.setBlock(PUMP,AllBlocks.MECHANICAL_PUMP.getDefaultState().setValue(BlockStateProperties.FACING,Direction.EAST));
         h.setBlock(new BlockPos(2,2,4),AllBlocks.COGWHEEL.getDefaultState().setValue(BlockStateProperties.AXIS,Direction.Axis.X));

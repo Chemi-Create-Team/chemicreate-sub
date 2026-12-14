@@ -35,10 +35,9 @@ public final class TankGradeGameTests {
 
     @GameTest(template="test_fractionation")
     public static void everyStorageTankTakesAnUnratedFluidAndNamesTheHazard(GameTestHelper h) {
-        for(var block:List.of(AllBlocks.FLUID_TANK.get(),CETransport.GAS_RECEIVER.get(),CETransport.CRYOGENIC_TANK.get())) {
+        for(var block:List.of(AllBlocks.FLUID_TANK.get(),CETransport.IRON_TANK.get(),CETransport.CRYOGENIC_TANK.get())) {
             var be=tank(h,block);var inventory=be.getTankInventory();
-            // A gas-only tank holds no liquid at all, so it is worn by a corrosive gas instead.
-            var acid=TankGrade.of(be)==TankGrade.GAS ? new FluidStack(CEChlorAlkali.CHLORINE.get(),1000) : new FluidStack(CEFluids.NITRIC_ACID.get(),1000);var hot=FluidState.with(FluidForm.HOT_NITRIC_OXIDE_MIXTURE.stack(1000),1073.15,1e5);
+            var acid=new FluidStack(CEFluids.NITRIC_ACID.get(),1000);var hot=FluidState.with(FluidForm.HOT_NITRIC_OXIDE_MIXTURE.stack(1000),1073.15,1e5);
             h.assertTrue(!TankGrade.of(be).accepts(acid) && inventory.fill(acid,EXECUTE)==1000,"A non-resistant tank still takes a corrosive fluid, which wears it: "+block);
             inventory.setFluid(FluidStack.EMPTY);
             h.assertTrue(!TankGrade.of(be).accepts(hot) && inventory.fill(hot,EXECUTE)==1000,"A tank still takes a very hot gas, which wears it: "+block);
@@ -55,9 +54,8 @@ public final class TankGradeGameTests {
         // Steam is dense (1 mB is 1 kg), so a rated tank holds little of it: 10 mB fill an 8 m3 tank to about 3 bar at 573 K.
         var steam=FluidForm.STEAM.stack(10);
         h.assertTrue(port.isFluidValid(0,steam) && port.fill(steam,EXECUTE)==10 && TankGrade.LIQUID.incompatibility(steam).equals("gas"),"A liquid-only tank takes steam at its real port, and is worn by it");
-        var gas=tank(h,CETransport.GAS_RECEIVER.get());
-        h.assertTrue(TankGrade.GAS.incompatibility(new FluidStack(Fluids.WATER,1000)).equals("liquid"),"A gas receiver is not rated for water");
-        h.assertTrue(gas.getTankInventory().fill(steam,EXECUTE)==10 && FluidForm.STEAM.matches(gas.getTankInventory().getFluid()),"Steam stays steam rather than becoming water");
+        var gas=tank(h,CETransport.IRON_TANK.get());
+        h.assertTrue(gas.getTankInventory().fill(steam,EXECUTE)==10 && FluidForm.STEAM.matches(gas.getTankInventory().getFluid()),"Steam stays steam rather than becoming water in a liquid tank");
         h.succeed();
     }
 
@@ -125,7 +123,7 @@ public final class TankGradeGameTests {
     @GameTest(template="test_fractionation")
     public static void gasCapacityUsesTheTankGradeAndSimulationDoesNotChangeIt(GameTestHelper h) {
         // A holder keeps its fixed ratio; a rated receiver takes the gas of its rating: n = pV/RT at the content's temperature.
-        var blocks=List.of(CEGasBell.TANK.get(),CETransport.GAS_RECEIVER.get());
+        var blocks=List.of(CEGasBell.TANK.get(),CETransport.IRON_TANK.get());
         for(int index=0;index<blocks.size();index++) {
             var be=tank(h,blocks.get(index));var inventory=be.getTankInventory();int volume=inventory.getCapacity();
             var probe=new FluidStack(CEFluids.NITROGEN_GAS.get(),1000);
@@ -144,11 +142,11 @@ public final class TankGradeGameTests {
 
     @GameTest(template="test_fractionation")
     public static void compressedGasSurvivesNativeTankMergeAndSplit(GameTestHelper h) {
-        var be=tank(h,CETransport.GAS_RECEIVER.get());int amount=be.getTankInventory().getCapacity()*64;
+        var be=tank(h,CETransport.IRON_TANK.get());int amount=((net.createplant.thermal.ThermalFluidTank)be.getTankInventory()).gasCapacity();
         be.getTankInventory().fill(new FluidStack(CEFluids.NITROGEN_GAS.get(),amount),EXECUTE);
-        h.setBlock(AT.above(2),CETransport.GAS_RECEIVER.get());var upper=(FluidTankBlockEntity)h.getBlockEntity(AT.above(2));
+        h.setBlock(AT.above(2),CETransport.IRON_TANK.get());var upper=(FluidTankBlockEntity)h.getBlockEntity(AT.above(2));
         upper.getTankInventory().fill(new FluidStack(CEFluids.NITROGEN_GAS.get(),amount),EXECUTE);
-        h.setBlock(AT.above(),CETransport.GAS_RECEIVER.get());ConnectivityHandler.formMulti(be);
+        h.setBlock(AT.above(),CETransport.IRON_TANK.get());ConnectivityHandler.formMulti(be);
         var owner=be.getControllerBE();h.assertTrue(owner.getTankInventory().getFluidAmount()==amount*2,"Merge keeps both full gas stocks");
         ConnectivityHandler.splitMulti(owner);
         int total=0;for(int y=0;y<3;y++)total+=((FluidTankBlockEntity)h.getBlockEntity(AT.above(y))).getTankInventory().getFluidAmount();

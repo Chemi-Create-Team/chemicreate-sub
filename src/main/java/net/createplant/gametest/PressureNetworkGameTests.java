@@ -71,20 +71,20 @@ public final class PressureNetworkGameTests {
         });
     }
 
-    /** A gas receiver filled to its 200 bar rating with nitrogen, then sealed and heated to 400 K: the gas pressure rises past the rating by itself. */
-    private static FluidTankBlockEntity hotFullTank(GameTestHelper h) {
-        h.setBlock(AT,net.createplant.registry.CETransport.GAS_RECEIVER.get());
-        var be=tank(h,AT);
+    /** A tank filled to its rated pressure with nitrogen, then sealed and heated to 400 K: the gas pressure rises past the rating by itself. */
+    private static net.createplant.block.entity.StirredTankBlockEntity hotFullTank(GameTestHelper h) {
+        h.setBlock(AT,net.createplant.registry.CETransport.COVERED_STIRRED_TANK.get());
+        var be=(net.createplant.block.entity.StirredTankBlockEntity)h.getBlockEntity(AT);
         heatToOverpressure(h,be);
         return be;
     }
 
-    private static void heatToOverpressure(GameTestHelper h,FluidTankBlockEntity be) {
+    private static void heatToOverpressure(GameTestHelper h,net.createplant.block.entity.StirredTankBlockEntity be) {
         var inventory=(net.createplant.thermal.GradeFluidTank)be.getTankInventory();
         var gas=new FluidStack(CEFluids.NITROGEN_GAS.get(),inventory.gasCapacity());
         h.assertTrue(inventory.fill(gas,EXECUTE)==gas.getAmount(),"The tank takes its full gas load");
         var hot=inventory.getFluid().copy();FluidState.setKelvin(hot,400);inventory.setFluid(hot);
-        h.assertTrue(inventory.pressure()>TankGrade.GAS.rating.maxPascal(),"Heating the sealed gas raises it above the rating: "+inventory.pressure());
+        h.assertTrue(inventory.pressure()>net.createplant.thermal.VesselNode.VESSEL_RATING_PA,"Heating the sealed gas raises it above the rating: "+inventory.pressure());
     }
 
     @GameTest(template="test_petrochemical",timeoutTicks=200)
@@ -133,7 +133,7 @@ public final class PressureNetworkGameTests {
         NeoForge.EVENT_BUS.addListener(listener);
         h.runAfterDelay(2,()->{
             var wear=BlockEntityBehaviour.get(be,ContainmentWear.TYPE);
-            for(int i=0;i<1300 && h.getBlockState(AT).is(net.createplant.registry.CETransport.GAS_RECEIVER.get());i++)wear.tick();
+            for(int i=0;i<1300 && h.getBlockState(AT).is(net.createplant.registry.CETransport.COVERED_STIRRED_TANK.get());i++)wear.tick();
             NeoForge.EVENT_BUS.unregister(listener);
             h.assertTrue(h.getBlockState(AT).isAir(),"The overpressured tank bursts");
             h.assertTrue(Math.abs(released[0]-expected)<=Moles.gas(1),"VesselBurstEvent carries the released gas: "+released[0]+" of "+expected);

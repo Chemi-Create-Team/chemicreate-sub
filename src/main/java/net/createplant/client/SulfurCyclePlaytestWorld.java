@@ -24,7 +24,6 @@ import net.createplant.CreatePlant;
 import net.createplant.block.ElectrodeHeadBlock;
 import net.createplant.block.ElectrolysisCellBlock;
 import net.createplant.block.ElectrolysisControllerBlock;
-import net.createplant.block.PulsationTubeBlock;
 import net.createplant.block.entity.AbsorptionTowerBlockEntity;
 import net.createplant.block.entity.ElectrolysisControllerBlockEntity;
 import net.createplant.gametest.AbsorptionTowerGameTests;
@@ -182,7 +181,7 @@ public final class SulfurCyclePlaytestWorld {
         // Hydrogen leaves the cathode side, sulfuric acid the far end.
         line(level, CELL.west(), Direction.EAST, Direction.WEST);
         pump(level, CELL.west(2), Direction.WEST, Direction.UP, Direction.WEST);
-        put(level, HYDROGEN, CETransport.GAS_RECEIVER.get().defaultBlockState().setValue(PulsationTubeBlock.AXIS, Direction.Axis.X));
+        put(level, HYDROGEN, net.createplant.registry.CEGasBell.TANK.get().defaultBlockState());
         line(level, CELL.south(), Direction.NORTH, Direction.SOUTH);
         pump(level, CELL.south(2), Direction.SOUTH, Direction.UP, Direction.SOUTH);
         put(level, ACID, com.simibubi.create.AllBlocks.FLUID_TANK.get().defaultBlockState());

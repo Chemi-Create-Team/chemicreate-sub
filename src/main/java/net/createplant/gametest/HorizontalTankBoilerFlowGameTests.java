@@ -77,11 +77,11 @@ public final class HorizontalTankBoilerFlowGameTests {
         h.setBlock(feedPump.east(), AllBlocks.COGWHEEL.getDefaultState().setValue(BlockStateProperties.AXIS, Direction.Axis.Z));
         var feedMotor = motor(h, feedPump.east().north(), Direction.SOUTH);
 
-        for (int x = 0; x < 3; x++) h.setBlock(receiver.east(x), CETransport.GAS_RECEIVER.get().defaultBlockState().setValue(net.createplant.block.PulsationTubeBlock.AXIS, Direction.Axis.X));
+        for (int y = 0; y < 3; y++) h.setBlock(receiver.above(y), CETransport.IRON_TANK.get().defaultBlockState());
         com.simibubi.create.api.connectivity.ConnectivityHandler.formMulti((FluidTankBlockEntity) h.getBlockEntity(receiver));
         var receiverOwner = ((FluidTankBlockEntity) h.getBlockEntity(receiver)).getControllerBE();var stored = receiverOwner.getTankInventory();
         h.assertTrue(receiverOwner.getWidth() == 1 && receiverOwner.getHeight() == 3 && stored.getCapacity() == 24000,
-            "The steam receiver is a genuine axial gas tank, large enough for the finite steam charge");
+            "The steam tank is a genuine three-layer tank, large enough for the finite steam charge");
         pipe(h, outletPipe, roof ? Direction.DOWN : Direction.WEST, Direction.EAST);
         BlockPos steamPump = outletPipe.east();
         h.setBlock(steamPump, AllBlocks.MECHANICAL_PUMP.getDefaultState().setValue(BlockStateProperties.FACING, Direction.EAST));

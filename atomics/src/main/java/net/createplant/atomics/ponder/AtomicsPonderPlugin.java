@@ -64,7 +64,7 @@ public class AtomicsPonderPlugin implements PonderPlugin {
             CreatePlant.location("irradiation_cartridge"), CreatePlant.location("irradiated_cartridge"))
             .addStoryBoard("plant/fusion_maintenance", AtomicsSystemsPonderScenes::maintenance);
         helper.forComponents(CreatePlant.location("gas_centrifuge"),CreatePlant.location("lidded_vessel"),
-                CreatePlant.location("gas_receiver"))
+                CreatePlant.location("gas_holder"))
             .addStoryBoard("plant/gas_centrifuge",HighStressPonderScenes::centrifuge);
         helper.forComponents(
                 CreatePlant.location("reactor_graphite"),

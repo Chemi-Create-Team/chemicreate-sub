@@ -13,7 +13,6 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.function.Consumer;
 import net.createplant.block.CoolingFanShroudBlock;
-import net.createplant.block.PulsationTubeBlock;
 import net.createplant.block.CentrifugalTurbomachineBlock;
 import net.createplant.block.entity.CentrifugalTurbomachineBlockEntity;
 import net.createplant.block.entity.CoolingFanBlockEntity;
@@ -272,7 +271,7 @@ final class SoundClientCheck {
     }
 
     private static void gasLine(ServerLevel level) {
-        var storage = CETransport.GAS_RECEIVER.get().defaultBlockState().setValue(PulsationTubeBlock.AXIS, Direction.Axis.X);
+        var storage = net.createplant.registry.CEGasBell.TANK.get().defaultBlockState();
         level.setBlock(gasSource, storage, Block.UPDATE_ALL);
         level.setBlock(gasSource.east(6), storage, Block.UPDATE_ALL);
         for (int i = 2; i <= 5; i++) {

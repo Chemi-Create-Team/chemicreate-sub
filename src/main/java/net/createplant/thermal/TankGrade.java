@@ -17,7 +17,6 @@ public enum TankGrade {
     STANDARD(150, 773.15, 20e5, Kind.ALL),
     LIQUID(150, 773.15, 20e5, Kind.LIQUID),
     REFRACTORY(773.15, FluidState.MAX_K, 2e5, Kind.LIQUID),
-    GAS(150, 773.15, 200e5, Kind.GAS),
     STAINLESS(150, FluidState.MAX_K, 20e5, Kind.LIQUID, FluidHazards.Corrosion.ACID, FluidHazards.Corrosion.HALOGEN, FluidHazards.Corrosion.BASE),
     CRYOGENIC(0, 373, 20e5, Kind.LIQUID),
     OPEN(150, 373, 2e5, Kind.LIQUID),
@@ -92,7 +91,6 @@ public enum TankGrade {
     public static TankGrade of(Block block) {
         for (var addon : ADDON) if (block == addon.block.get()) return addon.grade;
         if (block==com.simibubi.create.AllBlocks.FLUID_TANK.get() || block==CETransport.IRON_TANK.get()) return LIQUID;
-        if (block==CETransport.GAS_RECEIVER.get()) return GAS;
         if (block instanceof net.createplant.block.SizedCryogenicTankBlock) return CRYOGENIC;
         if (block==net.createplant.registry.CEGasBell.TANK.get()) return HOLDER;
         if (block==net.createplant.registry.CEBlocks.TANK_CASING.get()) return OPEN;

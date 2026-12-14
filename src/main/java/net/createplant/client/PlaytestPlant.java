@@ -259,7 +259,7 @@ public final class PlaytestPlant {
         var state = level.getBlockState(pipe);
         if (state.hasProperty(PipeBlock.PROPERTY_BY_DIRECTION.get(side))) put(pipe, state.setValue(PipeBlock.PROPERTY_BY_DIRECTION.get(side), true));
         var tank = switch (kind) {
-            case GAS -> CETransport.GAS_RECEIVER.get().defaultBlockState();
+            case GAS -> net.createplant.registry.CEGasBell.TANK.get().defaultBlockState();
             case LIQUID -> AllBlocks.FLUID_TANK.getDefaultState();
             case ANY -> com.simibubi.create.AllBlocks.FLUID_TANK.get().defaultBlockState();
         };

@@ -6,7 +6,6 @@ import com.simibubi.create.content.fluids.pipes.FluidPipeBlock;
 import com.simibubi.create.content.fluids.tank.FluidTankBlockEntity;
 import com.simibubi.create.content.kinetics.motor.CreativeMotorBlockEntity;
 import net.createplant.CreatePlant;
-import net.createplant.block.PulsationTubeBlock;
 import net.createplant.block.entity.FlareTipBlockEntity;
 import net.createplant.registry.CEFlare;
 import net.createplant.registry.CEFluids;
@@ -152,7 +151,7 @@ public final class ProcessGasRecoveryGameTests {
     }
 
     private static FluidTankBlockEntity receiver(GameTestHelper h, BlockPos pos) {
-        h.setBlock(pos, CETransport.GAS_RECEIVER.get().defaultBlockState().setValue(PulsationTubeBlock.AXIS, Direction.Axis.X));
+        h.setBlock(pos, CETransport.IRON_TANK.get().defaultBlockState());
         return (FluidTankBlockEntity) h.getBlockEntity(pos);
     }
 

@@ -5,7 +5,6 @@ import com.simibubi.create.content.fluids.pipes.FluidPipeBlock;
 import com.simibubi.create.content.fluids.tank.FluidTankBlockEntity;
 import com.simibubi.create.content.kinetics.motor.CreativeMotorBlockEntity;
 import net.createplant.CreatePlant;
-import net.createplant.block.PulsationTubeBlock;
 import net.createplant.registry.CEFluids;
 import net.createplant.registry.CETransport;
 import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
@@ -28,7 +27,7 @@ public final class GasPipeTransportGameTests {
     private GasPipeTransportGameTests() { }
 
     private static FluidTank receiver(GameTestHelper h, BlockPos at) {
-        h.setBlock(at, CETransport.GAS_RECEIVER.get().defaultBlockState().setValue(PulsationTubeBlock.AXIS, Direction.Axis.X));
+        h.setBlock(at, CETransport.IRON_TANK.get().defaultBlockState());
         return ((FluidTankBlockEntity) h.getBlockEntity(at)).getControllerBE().getTankInventory();
     }
 

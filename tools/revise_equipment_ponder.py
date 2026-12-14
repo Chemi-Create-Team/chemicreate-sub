@@ -27,7 +27,7 @@ for id in ('module_haber','module_refinery','module_polymer'):
   if not lang[k][title].startswith(prefix):lang[k][title]=prefix+lang[k][title]
   step=SHARED+f'guide.{id}.step_1'
   if not lang[k][step].startswith(note):lang[k][step]=note+lang[k][step]
-for code,note in [('en_us',' Liquid tanks, water tanks and gas receivers also place a whole layer from the top: four items for width two, nine for width three. Sneak to place singly.'),('ja_jp',' 液体タンク・冷却水タンク・ガスレシーバーも、上面から幅2なら4個、幅3なら9個を同時設置できます。スニーク中は1個ずつ設置します。')]:
+for code,note in [('en_us',' Liquid tanks, water tanks and gas holders also place a whole layer from the top: four items for width two, nine for width three. Sneak to place singly.'),('ja_jp',' 液体タンク・冷却水タンク・ガスホルダーも、上面から幅2なら4個、幅3なら9個を同時設置できます。スニーク中は1個ずつ設置します。')]:
  key=SHARED+'guide.passive_heat.step_5'
  if key in lang[code] and note not in lang[code][key]:lang[code][key]+=note
 for k,v in lang.items():(A/'lang'/f'{k}.json').write_text(json.dumps(v,ensure_ascii=False,indent=2)+'\n')

@@ -118,7 +118,7 @@ public class CECreativeModeTabs {
         List.of("stainless_steel_pipe", "nickel_alloy_pipe", "zirconium_pipe", "ceramic_pipe", "stainless_steel_pump", "nickel_alloy_pump", "zirconium_pump"),
         List.of("pressure_reducing_valve", "smart_control_pipe", "instrument_panel", "smart_boiler_controller", "relief_scrubber",
             "flare_tip"),
-        List.of("stainless_boiler", "cryogenic_tank", "cryogenic_tank_2x2", "cryogenic_tank_3x3", "iron_tank", "gas_receiver", "gas_holder"),
+        List.of("stainless_boiler", "cryogenic_tank", "cryogenic_tank_2x2", "cryogenic_tank_3x3", "iron_tank", "gas_holder"),
         List.of("stirred_tank", "covered_stirred_tank", "vessel_stirrer", "reactor_impeller", "reactor_separator_core",
             "tubular_reactor", "reaction_tower", "steam_gasifier"),
         List.of("fractionating_column", "large_absorption_tower", "ammonia_separator", "molecular_sieve_adsorber",

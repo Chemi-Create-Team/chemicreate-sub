@@ -49,7 +49,7 @@ public final class BoilerSteamPumpGameTests {
         return state;
     }
 
-    /** A pump on the roof cell at {@code outlet}, then a line that climbs, turns back and runs west along the roof to a gas receiver. */
+    /** A pump on the roof cell at {@code outlet}, then a line that climbs, turns back and runs west along the roof to a gas tank. */
     private static FluidTank roofLine(GameTestHelper h, BlockPos outlet, Block pipe) {
         BlockPos pump = outlet.above();
         h.setBlock(pump, AllBlocks.MECHANICAL_PUMP.getDefaultState().setValue(BlockStateProperties.FACING, Direction.UP));
@@ -61,7 +61,7 @@ public final class BoilerSteamPumpGameTests {
         h.setBlock(pump.west(), pipe(pipe, Direction.UP, Direction.WEST));
         h.setBlock(pump.west(2), pipe(pipe, Direction.EAST, Direction.WEST));
         BlockPos receiver = pump.west(3);
-        h.setBlock(receiver, CETransport.GAS_RECEIVER.get().defaultBlockState().setValue(net.createplant.block.PulsationTubeBlock.AXIS, Direction.Axis.X));
+        h.setBlock(receiver, CETransport.IRON_TANK.get().defaultBlockState());
         return ((FluidTankBlockEntity) h.getBlockEntity(receiver)).getControllerBE().getTankInventory();
     }
 
@@ -111,7 +111,7 @@ public final class BoilerSteamPumpGameTests {
         var boiler = TankBoiler.of(controller);
         var stored = roofLine(h, corner.offset(1, 0, 0), CETransport.STAINLESS_PIPE.get());
         h.runAfterDelay(200, () -> {
-            h.assertTrue(FluidForm.STEAM.matches(stored.getFluid()) && stored.getFluidAmount() > 0,
+            h.assertTrue(net.createplant.thermal.Steam.is(stored.getFluid()) && stored.getFluidAmount() > 0,
                 "A pump on the roof of Create's tank boiler moves ordinary steam through a gas pipe lying on the roof: received=" + stored.getFluidAmount());
             h.assertTrue(!controller.boiler.isActive(), "Pipes on the tank are never counted as steam engines");
             int steamMb = stored.getFluidAmount() + boiler.steam().getFluidAmount(), ratio = net.createplant.thermal.Steam.ratio();

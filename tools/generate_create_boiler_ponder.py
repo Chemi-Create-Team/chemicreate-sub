@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Ponder for Create's standing tank boiler: a tank on a Blaze Burner, a pump on its roof and a pipe to a gas receiver.
+"""Ponder for Create's standing tank boiler: a tank on a Blaze Burner, a pump on its roof and a pipe to a gas holder.
 Writes the structure, the catalogue entry after the pressure basics lesson and the captions. Run from the repository root,
 then run tools/generate_ponder_language.py."""
 import json, sys
@@ -16,7 +16,7 @@ s.pump(4, 3, 4, 'up')
 s.block(4, 4, 4, 'create:fluid_pipe', down='true', west='true', north='false', south='false', up='false', east='false', waterlogged='false')
 for x in (2, 3):
     s.block(x, 4, 4, 'create:fluid_pipe', east='true', west='true', north='false', south='false', up='false', down='false', waterlogged='false')
-s.block(1, 4, 4, NS + 'gas_receiver', axis='x', bottom='true', top='true', shape='plain')
+s.block(1, 4, 4, NS + 'gas_holder', axis='x', bottom='true', top='true', shape='plain')
 s.save(IDENT)
 (A / f'ponder/plant/{IDENT}.nbt').write_bytes((OUT / f'{IDENT}.nbt').read_bytes())
 (OUT / f'{IDENT}.nbt').unlink()
@@ -42,7 +42,7 @@ TEXTS = {
     'step_3': ('While it boils, the roof gives the steam: draw it with a pump on top, like any other fluid. The other faces still take feed water.',
         '沸騰中は天面から蒸気が出ます。ほかの流体と同じく、上に置いたポンプで取り出します。ほかの面からはこれまでどおり給水できます。',
         '沸腾时顶面输出蒸汽，与其他流体一样用顶部的泵抽出。其他面仍可供水。'),
-    'step_4': ('Any pipe carries it, even one lying on the tank. Send it to a turbine, a gas tank or a condenser.',
+    'step_4': ('Any pipe carries it, even one lying on the tank. Send it to a turbine, a gas holder or a condenser.',
         'どの配管でも運べ、タンクに接して通しても構いません。タービン、気体タンク、復水器へ送ります。',
         '任何管道都能输送，贴着储罐铺设也可以。送往汽轮机、气体储罐或冷凝器。'),
 }

@@ -400,7 +400,7 @@ def receiver(s, x, y, z):
 
 
 def plumbing(s, x, y, z):
-    """A pump into the west face of the vessel's bottom layer from a gas receiver, and a pump out of its east face into a tank."""
+    """A pump into the west face of the vessel's bottom layer from a gas holder, and a pump out of its east face into a tank."""
     for side in (-1, 1):
         s.block(x + 2 * side, y - 1, z, 'create:andesite_casing'); s.pump(x + 2 * side, y, z, 'east')
     receiver(s, x - 3, y - 1, z); s.block(x + 3, y - 1, z, 'create:fluid_tank', bottom='true', top='false', shape='plain'); s.block(x + 3, y, z, 'create:fluid_tank', bottom='false', top='true', shape='plain')

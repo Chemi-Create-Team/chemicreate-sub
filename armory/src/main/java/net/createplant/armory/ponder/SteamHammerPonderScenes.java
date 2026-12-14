@@ -5,7 +5,7 @@ import net.createplant.armory.registry.CEArmory;
 import net.createplant.thermal.FluidForm;
 import com.simibubi.create.content.logistics.depot.DepotBlockEntity;
 import com.simibubi.create.foundation.ponder.CreateSceneBuilder;
-import net.createplant.block.entity.PulsationTubeBlockEntity;
+import com.simibubi.create.content.fluids.tank.FluidTankBlockEntity;
 import net.createplant.item.PortableToolFluidHandler;
 import net.createplant.armory.item.SteamHammerItem;
 import net.createmod.catnip.math.Pointing;
@@ -31,7 +31,7 @@ public final class SteamHammerPonderScenes {
         scene.showBasePlate();
         scene.world().showSection(util.select().fromTo(0, 1, 0, 6, 3, 6), Direction.DOWN);
         var hammer = CEArmory.STEAM_HAMMER.toStack();
-        scene.world().modifyBlockEntity(RECEIVER, PulsationTubeBlockEntity.class,
+        scene.world().modifyBlockEntity(RECEIVER, FluidTankBlockEntity.class,
             receiver -> receiver.getTankInventory().setFluid(FluidForm.STEAM.stack(net.createplant.thermal.Steam.mb(6000))));
         scene.overlay().showControls(util.vector().topOf(RECEIVER), Pointing.DOWN, 95).whileSneaking().rightClick().withItem(hammer.copy());
         PonderText.caption(scene, util.vector().topOf(RECEIVER), KEY + "charge", 100);

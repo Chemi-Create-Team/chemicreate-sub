@@ -47,14 +47,14 @@ public final class SteamGunGameTests {
     public static void shiftUseTakesFiniteSteamFromTheReceiver(GameTestHelper h) {
         var player = shooter(h);
         var receiver = new BlockPos(2, 2, 4);
-        h.setBlock(receiver, CETransport.GAS_RECEIVER.get());
+        h.setBlock(receiver, CETransport.IRON_TANK.get());
         var at = h.absolutePos(receiver);
         var tank = h.getLevel().getCapability(Capabilities.FluidHandler.BLOCK, at, Direction.UP);
         // A rated receiver holds only what fits its pressure rating, less than the gun's 2000 kg of steam.
         int stored = tank.fill(FluidForm.STEAM.stack(SteamGunItem.CAPACITY), SIMULATE);
         h.assertTrue(stored > 0 && stored < SteamGunItem.CAPACITY, "A receiver holds a limited amount of steam: " + stored);
         var steam = FluidForm.STEAM.stack(stored);
-        h.assertTrue(tank != null && tank.fill(steam, EXECUTE) == stored, "The standard gas receiver stores steam");
+        h.assertTrue(tank != null && tank.fill(steam, EXECUTE) == stored, "The standard gas tank stores steam");
         var empty = FluidUtil.getFluidHandler(player.getMainHandItem()).orElseThrow();
         h.assertTrue(empty.fill(new FluidStack(Fluids.WATER, 1000), EXECUTE) == 0
             && empty.fill(steam, SIMULATE) == stored && empty.getFluidInTank(0).isEmpty(), "The gun accepts steam, and simulations leave it empty");

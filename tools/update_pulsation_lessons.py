@@ -23,22 +23,6 @@ def normalize(path):
             if 'nbt' in b:b['nbt']['id']=nbtlib.String(NS+'stainless_steel_pipe')
         elif name in (NS+'liquid_tank',NS+'water_tank'):
             replacement=nbtlib.Compound(old);replacement['Name']=nbtlib.String('create:fluid_tank')
-        elif name==NS+'gas_receiver':
-            properties=old.get('Properties',{})
-            if 'axis' in properties:continue
-            replacement=nbtlib.Compound(old);properties=nbtlib.Compound(properties)
-            stacked=any(state((at[0],at[1]+dy,at[2])) is not None and str(state((at[0],at[1]+dy,at[2]))['Name'])==name for dy in (-1,1))
-            if stacked:
-                replacement['Name']=nbtlib.String('create:fluid_tank')
-                if 'nbt' in b:b['nbt']['id']=nbtlib.String('create:fluid_tank')
-            else:
-                axis='y'
-                for delta in OFFSETS:
-                    neighbor=state(tuple(a+d for a,d in zip(at,delta)))
-                    if neighbor is not None and any(word in str(neighbor['Name']) for word in ('pipe','pump','compressor','fuel_cell')):
-                        axis='xyz'[next(i for i,d in enumerate(delta) if d)];break
-                properties['axis']=nbtlib.String(axis);properties['shape']=nbtlib.String('plain')
-            replacement['Properties']=properties
         if replacement is None:continue
         try:index=palette.index(replacement)
         except ValueError:index=len(palette);palette.append(replacement)

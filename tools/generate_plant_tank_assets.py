@@ -171,7 +171,6 @@ def pipe(name, light, dark, face, band, collar, r):
 
 def survival():
     recipes = {
-        'gas_receiver': (['IBI', 'I I', 'IBI'], {'I': {'tag': 'c:plates/iron'}, 'B': {'tag': 'c:plates/brass'}}, 1),
         # Monel: nickel with copper.
         'nickel_alloy_pipe': ([' N ', 'CPC', ' N '], {'N': {'tag': 'c:ingots/nickel'}, 'C': {'tag': 'c:plates/copper'}, 'P': {'item': 'create:fluid_pipe'}}, 4),
         'zirconium_pipe': ([' Z ', 'SPS', ' Z '], {'Z': {'tag': 'c:ingots/zirconium'}, 'S': {'tag': 'c:plates/stainless_steel'}, 'P': {'item': 'create:fluid_pipe'}}, 4),

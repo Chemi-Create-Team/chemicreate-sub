@@ -33,7 +33,7 @@ public class VesselNodeGameTests {
 
     @GameTest(template = "test_fractionation")
     public static void createAndModTanksProvideTheNodeCapabilities(GameTestHelper h) {
-        for (var block : new net.minecraft.world.level.block.Block[] {AllBlocks.FLUID_TANK.get(), CETransport.GAS_RECEIVER.get()}) {
+        for (var block : new net.minecraft.world.level.block.Block[] {AllBlocks.FLUID_TANK.get(), CETransport.IRON_TANK.get()}) {
             h.setBlock(AT, block);
             var pos = h.absolutePos(AT);
             var thermal = h.getLevel().getCapability(ChemiCreateCapabilities.THERMAL_NODE, pos, null);
@@ -84,7 +84,7 @@ public class VesselNodeGameTests {
 
     @GameTest(template = "test_fractionation")
     public static void aGasTankPressureFollowsTheIdealGasLawWithTemperature(GameTestHelper h) {
-        h.setBlock(AT, CETransport.GAS_RECEIVER.get());
+        h.setBlock(AT, CETransport.IRON_TANK.get());
         var pos = h.absolutePos(AT);
         var tank = ((FluidTankBlockEntity) h.getBlockEntity(AT)).getTankInventory();
         var node = h.getLevel().getCapability(ChemiCreateCapabilities.PRESSURE_FLUID_NODE, pos, null);

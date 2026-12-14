@@ -18,18 +18,18 @@ for z, pipe in enumerate(ROWS, 1):
 s.save('pipe_materials')
 (A / 'ponder/plant/pipe_materials.nbt').write_bytes((OUT / 'pipe_materials.nbt').read_bytes())
 (OUT / 'pipe_materials.nbt').unlink()
-TANKS = ('create:fluid_tank', 'create:fluid_tank', NS + 'cryogenic_tank', 'create:fluid_tank', NS + 'gas_receiver')
+TANKS = ('create:fluid_tank', 'create:fluid_tank', NS + 'cryogenic_tank', 'create:fluid_tank', NS + 'gas_holder')
 t = Structure(11, 4)
 for i, tank in enumerate(TANKS):
     for y in (1, 2):
-        t.block(1 + 2 * i, y, 4, tank, bottom=str(y == 1).lower(), top=str(y == 2).lower(), shape='plain' if tank == NS + 'gas_receiver' else 'window', **({'axis': 'y'} if tank == NS + 'gas_receiver' else {}))
+        t.block(1 + 2 * i, y, 4, tank, bottom=str(y == 1).lower(), top=str(y == 2).lower(), shape='plain' if tank == NS + 'gas_holder' else 'window')
 t.save('tank_materials')
 (A / 'ponder/plant/tank_materials.nbt').write_bytes((OUT / 'tank_materials.nbt').read_bytes())
 (OUT / 'tank_materials.nbt').unlink()
 b = Structure(10, 4)
 for y in (1, 2):
     for x, tank in ((1, 'create:fluid_tank'), (6, 'create:fluid_tank'), (8, NS + 'cryogenic_tank')):
-        b.block(x, y, 4, tank, bottom=str(y == 1).lower(), top=str(y == 2).lower(), shape='plain' if tank == NS + 'gas_receiver' else 'window', **({'axis': 'y'} if tank == NS + 'gas_receiver' else {}))
+        b.block(x, y, 4, tank, bottom=str(y == 1).lower(), top=str(y == 2).lower(), shape='plain' if tank == NS + 'gas_holder' else 'window')
 b.block(2, 1, 4, 'create:mechanical_pump', facing='east', waterlogged='false')
 for x in (3, 5): b.block(x, 1, 4, NS + 'stainless_steel_pipe', east='true', west='true', north='false', south='false', up='false', down='false', waterlogged='false')
 b.block(4, 1, 4, 'create:fluid_pipe', east='true', west='true', north='false', south='false', up='false', down='false', waterlogged='false')
@@ -55,9 +55,9 @@ TANK_TEXTS = {
     'step_3': ('Store liquefied gases in cryogenic tanks. Send them to a normal tank or heat exchanger to turn them back into gas.',
         '液化ガスは保冷タンクへ入れます。気体に戻すときは通常タンクか熱交換器へ送ります。',
         '液化气存入低温罐，需要气化时送入普通罐或换热器。'),
-    'step_5': ('The gas receiver holds gases up to 50 bar. The open cylinder tank refuses corrosive fluids.',
-        '気体レシーバーは気体を50 barまで入れられます。開放円筒タンクは腐食性の流体を受け付けません。',
-        '气体储罐可储存最高50 bar的气体。开放圆筒储罐拒绝腐蚀性流体。'),
+    'step_5': ('The gas holder stores gases at about 1 bar. The open cylinder tank refuses corrosive fluids.',
+        'ガスホルダーは気体を約1 barで蓄えます。開放円筒タンクは腐食性の流体を受け付けません。',
+        '储气柜约1 bar储存气体。开放圆筒储罐拒绝腐蚀性流体。'),
     'step_6': ('Avoid touching hot or cold pipes and tanks. Fire resistance protects from heat; leather armour protects from cold.',
         '高温・低温の管やタンクへ直接触れないようにします。熱には耐火、冷気には革防具が有効です。',
         '避免直接接触过热或过冷的管罐，耐火效果防热，皮革护甲防寒。'),
@@ -107,10 +107,10 @@ entries = [
     {'id': 'pipe_materials', 'size': 11, 'height': 3,
      'components': ['stainless_steel_pipe', 'ceramic_pipe', 'nickel_alloy_pipe', 'zirconium_pipe'],
      'steps': [{'target': target, 'key': f'step_{i + 1}', **extra} for i, (target, extra) in enumerate(STEPS)]},
-    {'id': 'tank_materials', 'size': 11, 'height': 4, 'components': ['cryogenic_tank', 'gas_receiver'],
+    {'id': 'tank_materials', 'size': 11, 'height': 4, 'components': ['cryogenic_tank', 'gas_holder'],
      'steps': [{'target': target, 'key': f'step_{i + 1}', **extra} for i, (target, extra) in enumerate(TANK_STEPS)]},
     {'id': 'pressure_basics', 'size': 10, 'height': 4,
-     'components': ['stainless_steel_pipe', 'cryogenic_tank', 'gas_receiver'],
+     'components': ['stainless_steel_pipe', 'cryogenic_tank', 'gas_holder'],
      'steps': [{'target': target, 'key': f'step_{i + 1}', **extra} for i, (target, extra) in enumerate(BASICS_STEPS)]},
 ]
 for entry in entries:

@@ -293,7 +293,7 @@ public final class TurbineThermalGameTests {
     @GameTest(template="test_fractionation",timeoutTicks=200)
     public static void aPumpLineOnTwoCasingFacesLosesNoSteam(GameTestHelper h){
         var l=h.getLevel();var base=h.absolutePos(BlockPos.ZERO);var hp=build(l,base)[0];var tankPos=base.offset(18,2,8);var pump=base.offset(16,6,8);
-        for(int y=0;y<3;y++)l.setBlock(tankPos.above(y),CETransport.GAS_RECEIVER.get().defaultBlockState().setValue(PulsationTubeBlock.AXIS,Direction.Axis.Y),3);
+        for(int y=0;y<3;y++)l.setBlock(tankPos.above(y),CETransport.IRON_TANK.get().defaultBlockState(),3);
         l.setBlock(base.offset(18,5,8),stainless(Direction.DOWN,Direction.UP),3);l.setBlock(base.offset(18,6,8),stainless(Direction.DOWN,Direction.WEST),3);
         for(int x:new int[]{17,15,14})l.setBlock(base.offset(x,6,8),stainless(Direction.EAST,Direction.WEST),3);
         l.setBlock(base.offset(13,6,8),stainless(Direction.EAST,Direction.DOWN),3);l.setBlock(base.offset(13,5,8),stainless(Direction.UP,Direction.DOWN,Direction.SOUTH),3);
