@@ -87,7 +87,7 @@ public final class FractionationPonderScenes {
     private static void preview(CreateSceneBuilder scene,int height,String recipe,boolean stocked) {
         var fraction=DistillationProfile.fraction(recipe);int cuts=fraction==null ? 0 : fraction.outputs().size();
         for(int y=0;y<height;y++) {
-            int slot=fraction==null ? DistillationProfile.outlet(y) : DistillationProfile.fractionSlot(y,height,cuts);
+            int slot=fraction==null ? DistillationProfile.outlet(y,height) : DistillationProfile.fractionSlot(y,height,cuts);
             scene.world().modifyBlock(OWNER.above(y),state->state.setValue(FractionatingColumnBlock.CUT,slot),false);
         }
         scene.world().modifyBlockEntity(OWNER,FractionatingColumnBlockEntity.class,be->{

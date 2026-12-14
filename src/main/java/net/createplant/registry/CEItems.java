@@ -39,6 +39,8 @@ public class CEItems {
         () -> new net.createplant.item.ProcessBucketItem(CEPetroFluids.HEAVY_OIL.get(), new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1)));
     public static final DeferredItem<net.createplant.item.ProcessBucketItem> NAPHTHA_BUCKET = ITEMS.register("naphtha_bucket",
         () -> new net.createplant.item.ProcessBucketItem(CEPetroFluids.NAPHTHA.get(), new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1)));
+    public static final DeferredItem<net.createplant.item.ProcessBucketItem> KEROSENE_BUCKET = ITEMS.register("kerosene_bucket",
+        () -> new net.createplant.item.ProcessBucketItem(CEPetroFluids.KEROSENE.get(), new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1)));
     public static final DeferredItem<net.createplant.item.ProcessBucketItem> LUBRICATING_OIL_BUCKET = ITEMS.register("lubricating_oil_bucket",
         () -> new net.createplant.item.ProcessBucketItem(CEPetroFluids.LUBRICATING_OIL.get(), new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1)));
     public static final DeferredItem<GasBucketItem> ETHYLENE_BUCKET = ITEMS.register("ethylene_bucket",

@@ -94,7 +94,7 @@ public final class NitricPlantIntegrationGameTests {
         var hotNitric=port.drain(FluidForm.HOT_NITRIC_OXIDE_MIXTURE.stack(750),EXECUTE);h.assertTrue(hotNitric.getAmount()==750,"Three oxidation batches produce 750 hot mixture");
         var coldNitric=cool(h,radiator,hotNitric);h.assertTrue(coldNitric.is(CEProcessFluids.COLD_NITRIC_OXIDE_MIXTURE.get()),"The same radiator converts the next stream after draining");
         var nitricColumn=DistillationGameTests.build(level,h.absolutePos(new BlockPos(27,2,27)),1,14);DistillationGameTests.inlet(nitricColumn,2).fill(coldNitric,EXECUTE);DistillationGameTests.run(nitricColumn,65);
-        var nitricOxide=DistillationGameTests.outlet(nitricColumn,13).drain(300,EXECUTE);var reactionWater=DistillationGameTests.outlet(nitricColumn,9).drain(450,EXECUTE);
+        var nitricOxide=DistillationGameTests.outlet(nitricColumn,DistillationProfile.fractionLayer(1,14,2)).drain(300,EXECUTE);var reactionWater=DistillationGameTests.outlet(nitricColumn,DistillationProfile.fractionLayer(2,14,2)).drain(450,EXECUTE);
         h.assertTrue(nitricOxide.getAmount()==300 && reactionWater.getAmount()==450,"Separation preserves all 750 mB");
         port.fill(nitricOxide,EXECUTE);port.fill(oxygen.drain(150,EXECUTE),EXECUTE);oxidizer.process(100);var dioxide=port.drain(new FluidStack(CEOstwaldFluids.NITROGEN_DIOXIDE.get(),300),EXECUTE);
         var absorber=ReactorGameTests.assemble(level,h.absolutePos(new BlockPos(21,2,25)),ReactorModule.TOWER,4);var absorption=absorber.port(Direction.NORTH);

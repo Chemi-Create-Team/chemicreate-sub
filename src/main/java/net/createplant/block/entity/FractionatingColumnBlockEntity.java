@@ -154,7 +154,7 @@ public class FractionatingColumnBlockEntity extends SmartBlockEntity implements 
             if (z==0 && x==(width-1)/2) {
                 var owner=getControllerBE();var fraction=owner==null ? null : DistillationProfile.fraction(owner.activeRecipe);
                 int slot=fraction==null ? 0 : DistillationProfile.fractionSlot(y,height,fraction.outputs().size());
-                cut=fraction==null ? height==DistillationProfile.HEIGHT ? DistillationProfile.outlet(y) : 0 : slot;
+                cut=fraction==null ? DistillationProfile.outlet(y,height) : slot;
             }
             if (x==width-1 && z==(width-1)/2 && y==DistillationProfile.feedLayer(height)) inlet=1;
         }
@@ -306,12 +306,12 @@ public class FractionatingColumnBlockEntity extends SmartBlockEntity implements 
             if(y==DistillationProfile.feedLayer(owner.height))return new Port(owner,0,true,false);
         }
         // The west face of the outlet cell draws the liquid (LN2 from the top condenser, LOX from the sump), so gas and liquid leave by separate nozzles.
-        if (side==Direction.WEST && z==0 && x==0 && owner.airMode() && owner.height==DistillationProfile.HEIGHT) {
-            int outlet=DistillationProfile.outlet(y),slot=outlet>0 ? DistillationProfile.outletSlot(outlet) : 0;
+        if (side==Direction.WEST && z==0 && x==0 && owner.airMode()) {
+            int outlet=DistillationProfile.outlet(y,owner.height),slot=outlet>0 ? DistillationProfile.outletSlot(outlet) : 0;
             if (slot==DistillationProfile.NITROGEN || slot==DistillationProfile.OXYGEN) return new Port(owner,slot,false,true,true);
         }
         if (side==Direction.NORTH && z==0 && x==(owner.width-1)/2) {
-            if(owner.airMode()){int outlet=owner.height==DistillationProfile.HEIGHT ? DistillationProfile.outlet(y) : 0;if(outlet>0)return new Port(owner,DistillationProfile.outletSlot(outlet),false,true);}
+            if(owner.airMode()){int outlet=DistillationProfile.outlet(y,owner.height);if(outlet>0)return new Port(owner,DistillationProfile.outletSlot(outlet),false,true);}
             else {var recipe=DistillationProfile.fraction(owner.activeRecipe);int slot=recipe==null ? 0 : DistillationProfile.fractionSlot(y,owner.height,recipe.outputs().size());if(slot>0)return new Port(owner,slot,false,true);}
         }
         return null;
@@ -341,7 +341,7 @@ public class FractionatingColumnBlockEntity extends SmartBlockEntity implements 
         text.add(Component.translatable(KEY+"progress",Math.round(owner.progress),owner.cycleTicks()));
         var fraction=DistillationProfile.fraction(owner.activeRecipe);
         int layer=worldPosition.getY()-owner.worldPosition.getY(),inlet=layer==DistillationProfile.feedLayer(owner.height) ? 1 : 0;
-        int outlet=owner.airMode() ? owner.height==DistillationProfile.HEIGHT ? DistillationProfile.outlet(layer) : 0 : fraction==null ? 0 : DistillationProfile.fractionSlot(layer,owner.height,fraction.outputs().size());
+        int outlet=owner.airMode() ? DistillationProfile.outlet(layer,owner.height) : fraction==null ? 0 : DistillationProfile.fractionSlot(layer,owner.height,fraction.outputs().size());
         int slot=owner.airMode() && outlet>0 ? DistillationProfile.outletSlot(outlet) : outlet;
         var fluid=template(owner.activeRecipe,slot);
         if(inlet>0 && slot>0 && !fluid.isEmpty())text.add(Component.translatable(KEY+"inout",layer+1,template(owner.activeRecipe,0).getHoverName(),fluid.getHoverName()));

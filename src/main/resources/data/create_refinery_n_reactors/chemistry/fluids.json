@@ -644,6 +644,12 @@
       "FLAMMABLE"
     ]
   },
+  "kerosene": {
+    "formula": "C₁₀H₂₂–C₁₆H₃₄",
+    "hazards": [
+      "FLAMMABLE"
+    ]
+  },
   "lead_chloride_solution": {
     "formula": "PbCl₂ + H₂O",
     "hazards": [],

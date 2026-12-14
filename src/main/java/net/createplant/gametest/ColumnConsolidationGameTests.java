@@ -26,7 +26,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 @GameTestHolder(CreatePlant.MOD_ID) @PrefixGameTestTemplate(false)
 public class ColumnConsolidationGameTests {
-    private static final int[] LAYERS={13,9,6,3,0};
+    private static final int[] LAYERS={24,20,14,8,0};
     private static FluidStack feed(DistillationProfile.Fraction recipe,int batches) {
         var input=recipe.input().copyWithAmount(recipe.input().getAmount()*batches);
         return input.is(CEPetroFluids.CRUDE_OIL.get()) ? FluidThermal.at(input,650) : input;
@@ -87,8 +87,8 @@ public class ColumnConsolidationGameTests {
         int index=0;
         for(var process:ProcessRecipe.all())if(process.module()==ProcessModule.FRACTION_SEPARATOR) {
             var recipe=DistillationProfile.fraction(process.id());
-            var owner=DistillationGameTests.build(h.getLevel(),h.absolutePos(fractionPosition(index++)),1,14);
-            var input=feed(recipe,1);var inlet=DistillationGameTests.inlet(owner,2);
+            var owner=DistillationGameTests.build(h.getLevel(),h.absolutePos(fractionPosition(index++)),1,DistillationProfile.HEIGHT);
+            var input=feed(recipe,1);var inlet=DistillationGameTests.inlet(owner,DistillationProfile.feedLayer(DistillationProfile.HEIGHT));
             h.assertTrue(inlet.fill(input,SIMULATE)==input.getAmount() && owner.recipeId().equals("air") && owner.stock(0)==0,"A chemical feed preview does not change column mode or stocks");
             h.assertTrue(inlet.fill(input,EXECUTE)==input.getAmount() && owner.recipeId().equals(recipe.id()),"The existing tower accepts the former tray process: "+recipe.id());
             h.assertTrue(inlet.fill(input,EXECUTE)==0,"Changing mode invalidates the cached inlet");
@@ -135,7 +135,7 @@ public class ColumnConsolidationGameTests {
             var owner=DistillationGameTests.build(h.getLevel(),h.absolutePos(fractionPosition(index++)),1,minimum-1);
             var inlet=DistillationGameTests.inlet(owner,DistillationProfile.feedLayer(minimum-1));
             h.assertTrue(inlet==null || inlet.fill(feed(recipe,1),EXECUTE)==0,"An undersized tower cannot accept this recipe");
-            for(int height=minimum;height<=14;height++) {
+            for(int height=minimum;height<=DistillationProfile.HEIGHT;height++) {
                 int previous=height;
                 for(int slot=1;slot<=recipe.outputs().size();slot++) {
                     int layer=DistillationProfile.fractionLayer(slot,height,recipe.outputs().size());
@@ -152,15 +152,15 @@ public class ColumnConsolidationGameTests {
     }
     @GameTest(template="test_fractionation")
     public static void hotCrudeIsRequiredAndResidualProductsPreventChangingFeed(GameTestHelper h) {
-        var owner=DistillationGameTests.build(h.getLevel(),h.absolutePos(new BlockPos(5,2,5)),1,14);
-        var inlet=DistillationGameTests.inlet(owner,2);
+        var owner=DistillationGameTests.build(h.getLevel(),h.absolutePos(new BlockPos(5,2,5)),1,DistillationProfile.HEIGHT);
+        int feedLayer=DistillationProfile.feedLayer(DistillationProfile.HEIGHT);var inlet=DistillationGameTests.inlet(owner,feedLayer);
         h.assertTrue(inlet.fill(new FluidStack(CEPetroFluids.CRUDE_OIL.get(),1000),EXECUTE)==0,"Cold crude cannot bypass its existing 620 K heating requirement");
         h.assertTrue(inlet.fill(FluidThermal.at(FluidForm.PREHEATED_CRUDE_OIL.stack(1000),650),EXECUTE)==1000,"Heated crude selects distillation");
         DistillationGameTests.run(owner,110);
-        h.assertTrue(DistillationGameTests.inlet(owner,2).fill(new FluidStack(CEProcessFluids.COOLED_OLEFINS.get(),200),EXECUTE)==0,"Residual fractions keep another feed from changing the outputs");
+        h.assertTrue(DistillationGameTests.inlet(owner,feedLayer).fill(new FluidStack(CEProcessFluids.COOLED_OLEFINS.get(),200),EXECUTE)==0,"Residual fractions keep another feed from changing the outputs");
         for(int layer:LAYERS)DistillationGameTests.outlet(owner,layer).drain(Integer.MAX_VALUE,EXECUTE);
-        h.assertTrue(DistillationGameTests.inlet(owner,2).fill(new FluidStack(CEProcessFluids.COOLED_OLEFINS.get(),200),EXECUTE)==200,"A completely drained tower can run another separation process");
-        h.assertTrue(DistillationGameTests.outlet(owner,13).getFluidInTank(0).isEmpty(),"Changing feed does not manufacture a new product");h.succeed();
+        h.assertTrue(DistillationGameTests.inlet(owner,feedLayer).fill(new FluidStack(CEProcessFluids.COOLED_OLEFINS.get(),200),EXECUTE)==200,"A completely drained tower can run another separation process");
+        h.assertTrue(DistillationGameTests.outlet(owner,LAYERS[0]).getFluidInTank(0).isEmpty(),"Changing feed does not manufacture a new product");h.succeed();
     }
     @GameTest(template="test_fractionation")
     public static void chemicalStockAndProgressSurviveARealControllerNbtReload(GameTestHelper h) {

@@ -26,7 +26,7 @@ public final class FluidThermal {
         Map.entry("methanol",new double[]{.8,2500}),Map.entry("ammonium_chloride_liquor",new double[]{1.05,4000}),Map.entry("low_sulfur_diesel",new double[]{.83,2100}),
         Map.entry("hot_hydrotreater_effluent",new double[]{.83,2100}),
         Map.entry("hot_hydrocracker_effluent",new double[]{.8,2150}),Map.entry("cooled_hydrocracker_effluent",new double[]{.8,2150}),Map.entry("cooled_hydrotreater_effluent",new double[]{.83,2100}),
-        Map.entry("gasoline",new double[]{.74,2200}),Map.entry("naphtha",new double[]{.75,2200}),
+        Map.entry("gasoline",new double[]{.74,2200}),Map.entry("naphtha",new double[]{.75,2200}),Map.entry("kerosene",new double[]{.80,2010}),
         Map.entry("hydrogen_gas",new double[]{.000084,14300}),Map.entry("oxygen_gas",new double[]{.00143,918}),
         Map.entry("nitrogen_gas",new double[]{.00125,1040}),Map.entry("liquid_nitrogen",new double[]{.8075,2040}),Map.entry("liquid_air",new double[]{.875,1970}),Map.entry("wastewater",new double[]{1,4180}),Map.entry("heavy_water",new double[]{1.1056,4210}),Map.entry("deuterium_depleted_water",new double[]{1,4180}),Map.entry("helium_recovery_feed",new double[]{.000437,2000}),Map.entry("ammonia_gas",new double[]{.00073,2060}),
         Map.entry("carbon_monoxide",new double[]{.0011644,1040}),Map.entry("carbon_dioxide",new double[]{.00182935,844}),

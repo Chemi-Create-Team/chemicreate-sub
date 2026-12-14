@@ -26,6 +26,9 @@ public final class CEPetroFluids {
     private static final PlantFluid NAPHTHA_FLUID = fluid("naphtha", false, 730, 600, 0xFFE4D9A2,
         () -> CEItems.NAPHTHA_BUCKET.get());
     public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> NAPHTHA = NAPHTHA_FLUID.source;
+    private static final PlantFluid KEROSENE_FLUID = fluid("kerosene", false, 800, 1500, 0xFFEDE6C4,
+        () -> CEItems.KEROSENE_BUCKET.get());
+    public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> KEROSENE = KEROSENE_FLUID.source;
     private static final PlantFluid LUBRICATING_OIL_FLUID = fluid("lubricating_oil", false, 880, 4000, 0xFFB68A39,
         () -> CEItems.LUBRICATING_OIL_BUCKET.get());
     public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> LUBRICATING_OIL = LUBRICATING_OIL_FLUID.source;

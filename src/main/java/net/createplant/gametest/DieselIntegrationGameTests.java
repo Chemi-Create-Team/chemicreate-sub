@@ -166,7 +166,7 @@ public class DieselIntegrationGameTests {
         var crude=net.createplant.chemistry.DistillationProfile.fraction("distill_crude");
         int diesel=0,gasoline=0,total=0;
         for (var out:crude.outputs()) { total+=out.getAmount(); if (out.is(CEPetroFluids.DIESEL.get())) diesel=out.getAmount(); if (out.is(CEPetroFluids.GASOLINE.get())) gasoline=out.getAmount(); }
-        h.assertTrue(diesel==350 && gasoline==350 && total==crude.input().getAmount(),"Crude gives diesel and gasoline 1:1 like CDG and keeps its volume: "+diesel+"/"+gasoline+"/"+total);h.succeed();
+        h.assertTrue(diesel==250 && gasoline==250 && total==crude.input().getAmount(),"Crude gives diesel and gasoline 1:1 like CDG and keeps its volume: "+diesel+"/"+gasoline+"/"+total);h.succeed();
     }
     @GameTest(template="test_fractionation",timeoutTicks=100)
     public static void nativeAndRefinedGasolineReactIdenticallyToTnt(GameTestHelper h) {

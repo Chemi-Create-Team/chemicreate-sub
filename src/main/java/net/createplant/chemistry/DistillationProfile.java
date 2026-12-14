@@ -6,13 +6,14 @@ import net.minecraft.world.level.material.Fluid;
 import net.neoforged.neoforge.fluids.FluidStack;
 
 /**
- * Air separation column of 14 layers. Air enters at layer 3; the lower column, the condenser between the columns and the upper column
- * split it inside the column into liquid oxygen (layer 1), crude argon (layer 10) and nitrogen (layer 14). Amounts are mB per batch and,
+ * Distillation column of up to 25 layers. Crude oil enters at layer 4 and leaves as heavy oil (layer 1), diesel (9), kerosene (15),
+ * gasoline (21) and naphtha (25). An air column needs 14 layers: air enters at layer 3 and splits into liquid oxygen (bottom),
+ * crude argon (layer 10 of 14, stretched with taller columns) and nitrogen (top). Amounts are mB per batch and,
  * so that mass is kept, every slot counts gas mB: liquid oxygen leaving is converted at its density ratio.
  */
 public final class DistillationProfile {
     // A column is one block wide (drawn as a 40 px octagon); each block does the work of the former 2x2 layer: four batches, 4000 mB buffers.
-    public static final int MAX_WIDTH=1, REQUIRED_WIDTH=1, BATCHES=4, HEIGHT=14, BUFFER_PER_BLOCK=4000, CYCLE_TICKS=100, AIR_BATCH=1000;
+    public static final int MAX_WIDTH=1, REQUIRED_WIDTH=1, BATCHES=4, HEIGHT=25, AIR_HEIGHT=14, BUFFER_PER_BLOCK=4000, CYCLE_TICKS=100, AIR_BATCH=1000;
     public static final int AIR=0, OXYGEN=1, ARGON=2, NITROGEN=3, SLOTS=6;
     public static final int[] PRODUCT={OXYGEN,ARGON,NITROGEN}, PRODUCT_AMOUNT={210,10,780};
     private static final int[] OUTLET_SLOTS={OXYGEN,ARGON,NITROGEN}, OUTLET_LAYERS={0,9,13};
@@ -38,16 +39,20 @@ public final class DistillationProfile {
     public static synchronized java.util.List<Fraction> registered() { return java.util.List.copyOf(REGISTERED); }
     public static Fraction fraction(String id) { return Fractions.ALL.get(id); }
     public static Fraction fraction(FluidStack feed) { return Fractions.ALL.values().stream().filter(r->net.createplant.thermal.ThermalStreams.accepts(feed,r.input())).findFirst().orElse(null); }
-    private static final int[] FRACTION_LAYERS={13,9,6,3,0};
+    private static final int[] FRACTION_LAYERS={24,20,14,8,0};
     public static int requiredHeight(String recipe) {
         var fraction=fraction(recipe);
-        return fraction==null ? HEIGHT : Math.max(2,fraction.outputs().size());
+        return fraction==null ? AIR_HEIGHT : Math.max(2,fraction.outputs().size());
     }
-    public static int feedLayer(int height) { return Math.min(2,height-1); }
-    /** Short towers pack the cuts together; a fourteen-layer tower keeps its original connections. */
+    /** Layer 3 in short towers, layer 4 in a full 25-layer tower. */
+    public static int feedLayer(int height) { return Math.max(Math.min(2,height-1),3*(height-1)/(HEIGHT-1)); }
+    /** Short towers pack the cuts together; a 25-layer tower draws them at layers 25, 21, 15, 9 and 1. */
     public static int fractionLayer(int slot,int height,int cuts) {
         if(slot<1 || slot>cuts || cuts>FRACTION_LAYERS.length || height<Math.max(2,cuts) || height>HEIGHT)return -1;
-        return Math.max(cuts-slot,FRACTION_LAYERS[slot-1]*(height-1)/(HEIGHT-1));
+        // Each cut sits below the one above it and leaves room for the cuts below.
+        int layer=Integer.MAX_VALUE;
+        for(int s=1;s<=slot;s++)layer=Math.max(cuts-s,Math.min(FRACTION_LAYERS[s-1]*(height-1)/(HEIGHT-1),layer-1));
+        return layer;
     }
     public static int fractionSlot(int layer,int height,int cuts) {
         for(int slot=1;slot<=cuts;slot++)if(layer==fractionLayer(slot,height,cuts))return slot;
@@ -62,7 +67,13 @@ public final class DistillationProfile {
         return net.createplant.thermal.PhaseChange.ofLiquid(liquid(slot).stack(1)).ratio();
     }
     /** The 1-based outlet number of a layer, or 0 when it has none. */
-    public static int outlet(int layer) { return number(OUTLET_LAYERS,layer); }
+    public static int outlet(int layer) { return outlet(layer,AIR_HEIGHT); }
+    /** The air outlet number of a layer in a column of {@code height}; a taller column stretches the 14-layer positions, a shorter one has none. */
+    public static int outlet(int layer,int height) {
+        if (height<AIR_HEIGHT) return 0;
+        for (int i=0;i<OUTLET_LAYERS.length;i++) if (OUTLET_LAYERS[i]*(height-1)/(AIR_HEIGHT-1)==layer) return i+1;
+        return 0;
+    }
     public static int inlet(int layer) { return number(INLET_LAYERS,layer); }
     public static int outletSlot(int number) { return OUTLET_SLOTS[number-1]; }
     public static int inletSlot(int number) { return INLET_SLOTS[number-1]; }

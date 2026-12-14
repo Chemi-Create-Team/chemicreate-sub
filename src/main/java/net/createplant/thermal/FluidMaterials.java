@@ -37,7 +37,7 @@ public final class FluidMaterials {
         entry("compressed_synthesis_feed",8.5155,34.5),
         entry("hot_synthesis_mixture",9.79,65.3),entry("cold_synthesis_mixture",9.79,65.3),
         entry("hot_nitric_oxide_mixture",28.9,80),entry("cold_nitric_oxide_mixture",28.9,80),
-        entry("naphtha",110,400),entry("hot_olefins",28.5,175),entry("cooled_olefins",63,300),
+        entry("naphtha",90,340),entry("kerosene",170,470),entry("hot_olefins",28.5,175),entry("cooled_olefins",63,300),
         entry("molten_polyethylene",1000,900),entry("molten_polypropylene",1000,900),
         entry("hot_hydrotreater_effluent",200,520),
         entry("cooled_hydrotreater_effluent",200,520),entry("low_sulfur_diesel",200,520),

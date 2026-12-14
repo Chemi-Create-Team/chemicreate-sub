@@ -60,6 +60,7 @@ public final class CEWorldFluids {
         Supplier<? extends Item> bucket = noBucket ? null : switch (name) {
             case "heavy_oil" -> () -> CEItems.HEAVY_OIL_BUCKET.get();
             case "naphtha" -> () -> CEItems.NAPHTHA_BUCKET.get();
+            case "kerosene" -> () -> CEItems.KEROSENE_BUCKET.get();
             case "lubricating_oil" -> () -> CEItems.LUBRICATING_OIL_BUCKET.get();
             case "nitric_acid" -> () -> CEItems.NITRIC_ACID_BUCKET.get();
             default -> ITEMS.register(name + "_bucket", () -> new ProcessBucketItem(fluid.get(), bucketProperties()));

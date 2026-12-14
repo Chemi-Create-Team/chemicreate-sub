@@ -337,7 +337,7 @@ public final class ManufacturingPonderScenes {
         int height = process.height() - 2;
         for (int layer = 0; layer < height; layer++) {
             int index = layer;
-            int slot = air ? net.createplant.chemistry.DistillationProfile.outlet(index)
+            int slot = air ? net.createplant.chemistry.DistillationProfile.outlet(index,height)
                 : net.createplant.chemistry.DistillationProfile.fractionSlot(index,height,recipe==null ? 0 : recipe.fluidProducts().size());
             int active = recipe != null && slot <= recipe.fluidProducts().size() ? slot : 0;
             scene.world().modifyBlock(at.above(layer), state -> state.setValue(FractionatingColumnBlock.CUT, active), false);

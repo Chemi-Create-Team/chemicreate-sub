@@ -81,15 +81,15 @@ public class DistillationGameTests {
     @GameTest(template="test_fractionation",timeoutTicks=150)
     public static void anExtraLayerStopsTheColumnAndRemovingItRecovers(GameTestHelper h) {
         int w=1;
-        BlockPos origin=h.absolutePos(new BlockPos(w*8,2,4));var owner=build(h.getLevel(),origin,w,14);
+        BlockPos origin=h.absolutePos(new BlockPos(w*8,2,4));var owner=build(h.getLevel(),origin,w,DistillationProfile.HEIGHT);
         h.assertTrue(owner.ready(),"A complete column is valid for width "+w);
-        IFluidHandler stale=inlet(owner,2);
-        for (int x=0;x<w;x++) for (int z=0;z<w;z++) h.getLevel().setBlock(origin.offset(x,14,z),CEDistillation.COLUMN.get().defaultBlockState(),3);
-        ((FractionatingColumnBlockEntity)h.getLevel().getBlockEntity(origin.offset(w-1,14,w-1))).rebuild();
+        IFluidHandler stale=inlet(owner,DistillationProfile.feedLayer(DistillationProfile.HEIGHT));
+        for (int x=0;x<w;x++) for (int z=0;z<w;z++) h.getLevel().setBlock(origin.offset(x,DistillationProfile.HEIGHT,z),CEDistillation.COLUMN.get().defaultBlockState(),3);
+        ((FractionatingColumnBlockEntity)h.getLevel().getBlockEntity(origin.offset(w-1,DistillationProfile.HEIGHT,w-1))).rebuild();
         h.assertTrue(!owner.ready() && fill(stale,100,EXECUTE)==0,"An excessive connected layer stops the column and cached ports");
-        for (int x=0;x<w;x++) for (int z=0;z<w;z++) h.getLevel().setBlock(origin.offset(x,14,z),Blocks.AIR.defaultBlockState(),3);
-        ((FractionatingColumnBlockEntity)h.getLevel().getBlockEntity(origin.offset(w-1,13,w-1))).rebuild();
-        var restored=((FractionatingColumnBlockEntity)h.getLevel().getBlockEntity(origin)).getControllerBE();h.assertTrue(restored.ready() && restored.getHeight()==14,"Removing the excessive layer restores the column");
+        for (int x=0;x<w;x++) for (int z=0;z<w;z++) h.getLevel().setBlock(origin.offset(x,DistillationProfile.HEIGHT,z),Blocks.AIR.defaultBlockState(),3);
+        ((FractionatingColumnBlockEntity)h.getLevel().getBlockEntity(origin.offset(w-1,DistillationProfile.HEIGHT-1,w-1))).rebuild();
+        var restored=((FractionatingColumnBlockEntity)h.getLevel().getBlockEntity(origin)).getControllerBE();h.assertTrue(restored.ready() && restored.getHeight()==DistillationProfile.HEIGHT,"Removing the excessive layer restores the column");
         h.succeed();
     }
     @GameTest(template="test_fractionation",timeoutTicks=600)
@@ -174,6 +174,30 @@ public class DistillationGameTests {
         h.assertTrue(consumed>=1200-before[0] && owner.stock(DistillationProfile.NITROGEN)<=consumed*780/1000 && owner.stock(DistillationProfile.NITROGEN)>=consumed*780/1000-1
             && owner.stock(DistillationProfile.OXYGEN)<=consumed*210/1000 && owner.stock(DistillationProfile.OXYGEN)>=consumed*210/1000-1,
             "Reload keeps the progress and converts the air once: "+consumed+" air to "+owner.stock(DistillationProfile.NITROGEN)+" N2, "+owner.stock(DistillationProfile.OXYGEN)+" O2");
+        h.succeed();
+    }
+    @GameTest(template="test_fractionation",timeoutTicks=200)
+    public static void aFullCrudeTowerDrawsItsCutsAtTheTableLayers(GameTestHelper h) {
+        var recipe=DistillationProfile.fraction("distill_crude");
+        var order=java.util.List.of(CEPetroFluids.NAPHTHA.get(),CEPetroFluids.GASOLINE.get(),CEPetroFluids.KEROSENE.get(),CEPetroFluids.DIESEL.get(),CEPetroFluids.HEAVY_OIL.get());
+        double previous=0;
+        for(int i=0;i<order.size();i++) {
+            var cut=recipe.outputs().get(i);double boiling=net.createplant.thermal.FluidMaterials.boilingOrder(cut);
+            h.assertTrue(cut.is(order.get(i)) && boiling>previous,"Crude cuts sort light to heavy: naphtha < gasoline < kerosene < diesel < heavy oil, got "+cut+" at "+boiling+" K");previous=boiling;
+        }
+        var owner=build(h.getLevel(),h.absolutePos(new BlockPos(5,2,5)),1,DistillationProfile.HEIGHT);
+        h.assertTrue(DistillationProfile.feedLayer(DistillationProfile.HEIGHT)==3,"A full tower takes its feed at layer 3 (the fourth block)");
+        h.assertTrue(inlet(owner,3).fill(net.createplant.thermal.FluidThermal.at(FluidForm.PREHEATED_CRUDE_OIL.stack(1000),650),EXECUTE)==1000,"The inlet at layer 3 takes preheated crude");
+        run(owner,recipe.ticks()+10);
+        int[] layers={24,20,14,8,0};
+        for(int layer=0;layer<DistillationProfile.HEIGHT;layer++) {
+            var port=outlet(owner,layer);
+            int cut=-1;for(int i=0;i<layers.length;i++)if(layers[i]==layer)cut=i;
+            if(cut<0) { h.assertTrue(port==null || port.drain(Integer.MAX_VALUE,SIMULATE).isEmpty(),"Layer "+layer+" has no crude cut");continue; }
+            var expected=recipe.outputs().get(cut);var drawn=port.drain(Integer.MAX_VALUE,EXECUTE);
+            h.assertTrue(drawn.is(expected.getFluid()) && drawn.getAmount()==expected.getAmount(),"Layer "+layer+" draws "+expected+" but gave "+drawn);
+        }
+        for(int slot=0;slot<6;slot++)h.assertTrue(owner.stock(slot)==0,"The whole batch left through the five cuts");
         h.succeed();
     }
     @GameTest(template="test_fractionation")

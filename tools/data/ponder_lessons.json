@@ -2115,9 +2115,9 @@
     "zh_cn": "高压气体流过任何管道都会发出嘶声。接收端使用符合气体等级的储罐。"
   },
   "fractionating_column.title": {
-    "en_us": "Build a five-layer crude fractionation tower",
-    "ja_jp": "5段の原油分留塔を組む",
-    "zh_cn": "搭建五层原油分馏塔"
+    "en_us": "Build a five-layer crude distillation column",
+    "ja_jp": "5段の原油蒸留塔を組む",
+    "zh_cn": "搭建五层原油蒸馏塔"
   },
   "fractionating_column.base": {
     "en_us": "Build every layer as a complete 2×2 square. The example is five layers high; 1×1 and 3×3 cannot operate.",
@@ -2125,9 +2125,9 @@
     "zh_cn": "每层组装完整2×2正方形，原油示例高五层；1×1及3×3不能运行。"
   },
   "fractionating_column.build": {
-    "en_us": "Chemical fractionation uses 2×2 columns, with a minimum of two to five layers. No shaft or tray items are needed.",
-    "ja_jp": "化学分留は2×2・必要な高さは2～5段です。回転動力や棚段アイテムは不要です。",
-    "zh_cn": "化学分馏使用2×2塔，最低高度按配方为2～5层，无需传动轴或棚板物品。"
+    "en_us": "Chemical fractionation uses 2×2 columns, with a minimum of two to five layers and a maximum of 25. No shaft or tray items are needed.",
+    "ja_jp": "化学分留は2×2・必要な高さは2～5段（最大25段）です。回転動力や棚段アイテムは不要です。",
+    "zh_cn": "化学分馏使用2×2塔，最低高度按配方为2～5层，最高25层，无需传动轴或棚板物品。"
   },
   "fractionating_column.feed": {
     "en_us": "Heat crude oil with the preheating recipe, then feed the preheated crude into the column.",
@@ -2135,14 +2135,14 @@
     "zh_cn": "通过原油预热配方，将预热原油送入塔内。"
   },
   "fractionating_column.light": {
-    "en_us": "The north outlet of layer 5 produces gasoline; layer 4 produces naphtha. Keep each product in a separate pipe and tank.",
-    "ja_jp": "北面5段目がガソリン、4段目がナフサです。留分ごとに別の配管・タンクへ送ります。",
-    "zh_cn": "第五层北面出汽油，第四层出石脑油。各馏分使用独立管线和储罐。"
+    "en_us": "The north outlet of layer 5 produces naphtha; layer 4 produces gasoline. Keep each product in a separate pipe and tank.",
+    "ja_jp": "北面5段目がナフサ、4段目がガソリンです。留分ごとに別の配管・タンクへ送ります。",
+    "zh_cn": "第五层北面出石脑油，第四层出汽油。各馏分使用独立管线和储罐。"
   },
   "fractionating_column.middle": {
-    "en_us": "Layer 3 draws diesel; layer 2 draws lubricating oil. Smart pipes keep adjacent outlets isolated instead of joining into a shared pipe.",
-    "ja_jp": "3段目は軽油、2段目は潤滑油。隣り合う出口には軸が固定されたスマートパイプを使い、合流を避けます。",
-    "zh_cn": "第三层出柴油，第二层出润滑油。相邻出口使用固定轴向的智能管道，避免混合。"
+    "en_us": "Layer 3 draws kerosene; layer 2 draws diesel. Smart pipes keep adjacent outlets isolated instead of joining into a shared pipe.",
+    "ja_jp": "3段目は灯油、2段目は軽油。隣り合う出口には軸が固定されたスマートパイプを使い、合流を避けます。",
+    "zh_cn": "第三层出煤油，第二层出柴油。相邻出口使用固定轴向的智能管道，避免混合。"
   },
   "fractionating_column.heavy": {
     "en_us": "Collect heavy oil at layer one. Check JEI for product quantities.",
@@ -2331,8 +2331,8 @@
   },
   "guide.manufacturing_nitric_fertilizer.step_2": {
     "en_us": "Supply water at the front bottom port and hot mixture at the third tier on the same face. Pump the cooled stream from the rear bottom outlet to the separation tower.",
-    "ja_jp": "正面最下段に水、正面の下から3段目に高温混合物を送ります。背面最下段の出口から冷却後の流体を分留塔へ送ります。",
-    "zh_cn": "正面底层补水，正面自下而上第三层接入高温混合物。从背面底层出口将冷却产物泵入分馏塔。"
+    "ja_jp": "正面最下段に水、正面の下から3段目に高温混合物を送ります。背面最下段の出口から冷却後の流体を蒸留塔へ送ります。",
+    "zh_cn": "正面底层补水，正面自下而上第三层接入高温混合物。从背面底层出口将冷却产物泵入蒸馏塔。"
   },
   "guide.manufacturing_nitric_fertilizer.step_3": {
     "en_us": "Build a 2×2, two-layer tower. Take nitric oxide from the upper north port and water from the lower one.\n%s → %s",
@@ -2450,9 +2450,9 @@
     "zh_cn": "从盐制取氯、烧碱与清洁用品"
   },
   "guide.manufacturing_petrochemical_feedstocks.step_1": {
-    "en_us": "Use the heated crude-preheating recipe before the five-layer fractionation tower.",
-    "ja_jp": "加熱による原油予熱レシピを通し、5段の分留塔へ送ります。",
-    "zh_cn": "先用加热配方预热原油，再送入五层分馏塔。"
+    "en_us": "Use the heated crude-preheating recipe before the five-layer distillation column.",
+    "ja_jp": "加熱による原油予熱レシピを通し、5段の蒸留塔へ送ります。",
+    "zh_cn": "先用加热配方预热原油，再送入五层蒸馏塔。"
   },
   "guide.manufacturing_petrochemical_feedstocks.step_2": {
     "en_us": "Build a 2×2, five-layer tower and feed hot crude oil into east layer 3. Pipe each north outlet to its own tank.\n%s → %s",
@@ -2471,8 +2471,8 @@
   },
   "guide.manufacturing_petrochemical_feedstocks.step_5": {
     "en_us": "Pump hot mixture into the third tier on the front and spray water into the bottom port below. Feed the cooled stream from the rear bottom outlet to the separation tower.",
-    "ja_jp": "正面の下から3段目に高温混合物を送り、同じ面の最下段から散水用の水を補います。背面最下段の出口から冷却後の流体を分留塔へ送ります。",
-    "zh_cn": "从正面第三层送入高温混合物，正面底层补充喷淋水。由背面底层出口将冷却产物送入分馏塔。"
+    "ja_jp": "正面の下から3段目に高温混合物を送り、同じ面の最下段から散水用の水を補います。背面最下段の出口から冷却後の流体を蒸留塔へ送ります。",
+    "zh_cn": "从正面第三层送入高温混合物，正面底层补充喷淋水。由背面底层出口将冷却产物送入蒸馏塔。"
   },
   "guide.manufacturing_petrochemical_feedstocks.step_6": {
     "en_us": "Separate the cooled mixture in a 2×2, two-layer tower. Send ethylene and propylene to the next chapter.\n%s → %s",
@@ -2606,8 +2606,8 @@
   },
   "guide.manufacturing_fuel_refining.step_6": {
     "en_us": "Refill the lower sump as spray water evaporates. Send the cooled hydrocracker effluent to the separation tower.",
-    "ja_jp": "散水の蒸発分を下段の水槽へ補います。冷えた水素化分解反応液を分留塔へ送ります。",
-    "zh_cn": "从下层水槽补足蒸发的喷淋水。将冷却后的加氢裂化流出物送入分馏塔。"
+    "ja_jp": "散水の蒸発分を下段の水槽へ補います。冷えた水素化分解反応液を蒸留塔へ送ります。",
+    "zh_cn": "从下层水槽补足蒸发的喷淋水。将冷却后的加氢裂化流出物送入蒸馏塔。"
   },
   "guide.manufacturing_fuel_refining.step_7": {
     "en_us": "Use a 2×2, four-layer tower for the cooled hydrocracker stream. Recover diesel, naphtha and both gases separately.\n%s → %s",
@@ -2991,7 +2991,7 @@
   },
   "guide.manufacturing_mining_explosives.step_1": {
     "en_us": "Mix hydrogen from water electrolysis with nitrogen from air fractionation in a 3:1 ratio.\n%s → %s",
-    "ja_jp": "電解セルの水素と、空気分留塔の窒素を3：1で混ぜ、合成ガスを作ります。\n%s → %s",
+    "ja_jp": "電解セルの水素と、空気蒸留塔の窒素を3：1で混ぜ、合成ガスを作ります。\n%s → %s",
     "zh_cn": "将电解水得到的氢气和空气分馏得到的氮气按3:1混合，制取合成气。\n%s → %s"
   },
   "guide.manufacturing_mining_explosives.step_2": {
@@ -3145,14 +3145,14 @@
     "zh_cn": "上层北面出一氧化氮，下层出水。每批250 mB产出100 mB一氧化氮和150 mB水。管线保持独立。"
   },
   "fractionating_column_air.title": {
-    "en_us": "Air separation still needs fourteen layers",
-    "ja_jp": "空気分離は14段で組む",
-    "zh_cn": "空气分离仍需十四层"
+    "en_us": "Air separation needs fourteen or more layers",
+    "ja_jp": "空気分離は14段以上で組む",
+    "zh_cn": "空气分离至少需十四层"
   },
   "fractionating_column_air.build": {
     "en_us": "Build a 2×2, fourteen-layer air column. Short towers cannot separate air.",
     "ja_jp": "空気分離は2×2・14段で組みます。短い塔では動きません。",
-    "zh_cn": "空气分离须搭建2×2、十四层塔，短塔无法工作。"
+    "zh_cn": "空气分离须搭建2×2、至少十四层的塔，短塔无法工作。"
   },
   "fractionating_column_air.feed": {
     "en_us": "Raw compressed air is refused: its moisture and CO₂ load is excessive. Quench it in a direct contact cooler and dry it in a molecular sieve adsorber, then feed the east face.",
@@ -4276,8 +4276,8 @@
   },
   "guide.manufacturing_slime_coolant.step_2": {
     "en_us": "Pump the blend into the east face of the upper layer of a two-layer 2×2 column. Draw water from the upper north outlet and coolant from the lower north outlet. Return the water to the mixer or another line.\n%s → %s",
-    "ja_jp": "冷却原液を2×2・高さ2段の分留塔の上段東面へ送ります。上段北面の回収水と、下段北面の冷却液を別々のポンプで取り出します。回収水は撹拌槽や別の設備に戻せます。\n%s → %s",
-    "zh_cn": "将冷却原液泵入2×2两层分馏塔的上层东面。用不同的泵从上层北面收水、下层北面收冷却液。回收的水可以送回搅拌容器或其他设备。\n%s → %s"
+    "ja_jp": "冷却原液を2×2・高さ2段の蒸留塔の上段東面へ送ります。上段北面の回収水と、下段北面の冷却液を別々のポンプで取り出します。回収水は撹拌槽や別の設備に戻せます。\n%s → %s",
+    "zh_cn": "将冷却原液泵入2×2两层蒸馏塔的上层东面。用不同的泵从上层北面收水、下层北面收冷却液。回收的水可以送回搅拌容器或其他设备。\n%s → %s"
   },
   "steam_gun.title": {
     "en_us": "Charging and using the steam gun",
@@ -4400,9 +4400,9 @@
     "zh_cn": "在搅拌式带盖容器中加热氯化铵母液与生石灰以回收氨气。排出废水后可继续运行。"
   },
   "fertilizer_industry.methanol": {
-    "en_us": "Separate gasifier water gas in a fractionating column. Feed carbon monoxide and compressed hydrogen into a heated catalytic tower for methanol, then mix it with water for antifreeze.",
-    "ja_jp": "ガス化炉の水性ガスを分留塔で分けます。一酸化炭素と圧縮水素を加熱した触媒反応塔に送り、得られたメタノールを水と混ぜて不凍液を作ります。",
-    "zh_cn": "用分馏塔分离气化炉产生的水煤气。将一氧化碳与压缩氢气送入加热的催化反应塔制取甲醇，再与水混合制成防冻液。"
+    "en_us": "Separate gasifier water gas in a distillation column. Feed carbon monoxide and compressed hydrogen into a heated catalytic tower for methanol, then mix it with water for antifreeze.",
+    "ja_jp": "ガス化炉の水性ガスを蒸留塔で分けます。一酸化炭素と圧縮水素を加熱した触媒反応塔に送り、得られたメタノールを水と混ぜて不凍液を作ります。",
+    "zh_cn": "用蒸馏塔分离气化炉产生的水煤气。将一氧化碳与压缩氢气送入加热的催化反应塔制取甲醇，再与水混合制成防冻液。"
   },
   "entrained_gasifier.syngas": {
     "en_us": "Cool the wet output in a counterflow heat exchanger, then send it to the absorption tower. Recover drain water at the bottom.",
@@ -4421,8 +4421,8 @@
   },
   "synthetic_reactions.separate": {
     "en_us": "The absorption tower produces purified syngas. A two-layer column splits that gas into carbon monoxide and hydrogen.",
-    "ja_jp": "吸収塔で水性ガスを精製します。2段の分留塔で精製ガスを一酸化炭素と水素に分けます。",
-    "zh_cn": "在吸收塔净化水煤气。用两层分馏塔把净化气分成一氧化碳和氢气。"
+    "ja_jp": "吸収塔で水性ガスを精製します。2段の蒸留塔で精製ガスを一酸化炭素と水素に分けます。",
+    "zh_cn": "在吸收塔净化水煤气。用两层蒸馏塔把净化气分成一氧化碳和氢气。"
   },
   "synthetic_reactions.shift": {
     "en_us": "Open the hatch and fit a tray and a shift core. Heat the tower and feed water and some of the CO through its bottom sides.",
