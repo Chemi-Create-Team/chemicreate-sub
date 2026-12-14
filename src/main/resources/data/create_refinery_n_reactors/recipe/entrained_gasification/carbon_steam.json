@@ -7,12 +7,23 @@
     "type": "create_refinery_n_reactors:fluid_state",
     "fluid": "minecraft:water",
     "phase": "gas",
-    "amount": 333750
+    "amount": 375
   },
   "duration": 40,
-  "steam_carryover": 133500,
-  "gas_result": {
-    "fluid": "create_refinery_n_reactors:water_gas",
-    "amount": 500
-  }
+  "steam_carryover": 125,
+  "carbon": 250,
+  "sulfur": [
+    {
+      "ingredient": {
+        "item": "minecraft:coal"
+      },
+      "permille": 10
+    },
+    {
+      "ingredient": {
+        "tag": "c:coal_coke"
+      },
+      "permille": 6
+    }
+  ]
 }

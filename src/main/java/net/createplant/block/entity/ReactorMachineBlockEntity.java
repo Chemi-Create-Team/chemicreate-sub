@@ -353,6 +353,13 @@ public class ReactorMachineBlockEntity extends KineticBlockEntity {
         }
         return accepted;
     }
+    /** What an input tank holds of a fluid, for a wash that takes it directly. */
+    protected int processStock(int slot, net.minecraft.world.level.material.Fluid fluid) { return ready() && inputTank(slot) && tanks[slot].is(fluid) ? tanks[slot].getAmount() : 0; }
+    protected void takeProcessStock(int slot, int amount) {
+        if (amount <= 0 || !inputTank(slot)) return;
+        tanks[slot].shrink(amount);
+        changed();
+    }
     public IFluidHandler port(Direction side) {
         // The controller is one of its machine's cells and hands out that cell's ports.
         if (module()==ReactorModule.PREHEATER) return horizontalPort(worldPosition,side);

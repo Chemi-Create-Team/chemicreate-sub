@@ -52,14 +52,13 @@ public final class SeparatorDrumGameTests {
     }
 
     @GameTest(template="test_fractionation")
-    public static void twoLayersSeparateTwoBatchesInSixtyTicksAndOnlyExposeTheirPorts(GameTestHelper h){
+    public static void aTwoLayerDrumCondensesInOneStepAndOnlyExposesItsPorts(GameTestHelper h){
         var level=h.getLevel();var at=h.absolutePos(new BlockPos(2,2,2));var root=column(level,at,2);
-        var inlet=port(level,at.above(),Direction.NORTH);var cold=new FluidStack(CEProcessFluids.COLD_SYNTHESIS_MIXTURE.get(),18000);
+        var inlet=port(level,at.above(),Direction.NORTH);var cold=HaberBoschGameTests.coldLoop(18000);
         h.assertTrue(inlet.getTankCapacity(0)==32000 && inlet.fill(cold,EXECUTE)==18000,"Each process inventory holds 16000 mB per layer");
-        for(int i=0;i<11;i++)root.process(.25);
-        h.assertTrue(root.liquid().isEmpty() && root.feed().getAmount()==18000,"No batch completes before 60 ticks");root.process(.25);
+        h.assertTrue(root.liquid().isEmpty() && root.feed().getAmount()==18000,"The feed waits for the drum's next step");root.process(.25);
         var liquid=port(level,at,Direction.DOWN).drain(100000,EXECUTE);var gas=port(level,at.above(),Direction.UP).drain(100000,EXECUTE);
-        h.assertTrue(root.feed().isEmpty() && FluidForm.LIQUID_AMMONIA.matches(liquid) && liquid.getAmount()==2 && FluidForm.COMPRESSED_SYNTHESIS_FEED.matches(gas) && gas.getAmount()==16000,"Two layers process exactly two batches in 60 ticks");
+        h.assertTrue(root.feed().isEmpty() && FluidForm.LIQUID_AMMONIA.matches(liquid) && liquid.getAmount()==2000/HaberBoschGameTests.ammoniaRatio() && gas.getAmount()==18000-liquid.getAmount()*HaberBoschGameTests.ammoniaRatio(),"The drum condenses the whole millibuckets of liquid its ammonia makes in one step");
         for(var side:Direction.Plane.HORIZONTAL)h.assertTrue(port(level,at.above(),side)!=null && port(level,at,side)==null,"Only the upper side exposes feed");
         h.assertTrue(port(level,at,Direction.UP)==null && port(level,at.above(),Direction.DOWN)==null,"The interior top and bottom are not ports");
         var single=column(level,at.east(4),1);single.process(1);

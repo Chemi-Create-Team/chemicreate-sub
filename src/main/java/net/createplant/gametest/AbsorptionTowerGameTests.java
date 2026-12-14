@@ -193,6 +193,31 @@ public class AbsorptionTowerGameTests {
     }
 
     @GameTest(template = "test_reactor", timeoutTicks = 40)
+    public static void causticWashTakesOnlyHydrogenSulfideAndCarbonDioxideFromAnyGasMixture(GameTestHelper h) {
+        var tower = tower(h, 4, true);var bottom = tower.getBlockPos();var top = bottom.above(3);
+        var feed = net.createplant.mixture.MixtureHelper.createStack(new net.createplant.mixture.MixtureContents(java.util.Map.of(
+            net.minecraft.core.registries.BuiltInRegistries.FLUID.getKey(net.createplant.registry.CEProcessFluids.CARBON_MONOXIDE.get()), 400,
+            net.minecraft.core.registries.BuiltInRegistries.FLUID.getKey(CEFluids.HYDROGEN_GAS.get()), 1200,
+            net.minecraft.core.registries.BuiltInRegistries.FLUID.getKey(CEFluids.NITROGEN_GAS.get()), 400,
+            net.minecraft.core.registries.BuiltInRegistries.FLUID.getKey(net.createplant.registry.CEProcessFluids.CARBON_DIOXIDE.get()), 300,
+            net.minecraft.core.registries.BuiltInRegistries.FLUID.getKey(net.createplant.registry.CEProcessFluids.HYDROGEN_SULFIDE.get()), 100)), false);
+        h.assertTrue(port(h, top, Direction.UP).fill(new FluidStack(CEChlorAlkali.CAUSTIC_SODA.get(), 250), EXECUTE) == 250, "The top takes caustic soda solution");
+        h.assertTrue(port(h, bottom.above().north(), Direction.NORTH).fill(feed, EXECUTE) == 2400, "The inlet takes the whole mixture");
+        var spent = port(h, top.north(), Direction.NORTH).drain(10000, EXECUTE);
+        var amounts = net.createplant.mixture.MixtureHelper.extractContents(spent).amounts();
+        h.assertTrue(spent.getAmount() == 2000 && amounts.size() == 3
+            && amounts.get(net.minecraft.core.registries.BuiltInRegistries.FLUID.getKey(net.createplant.registry.CEProcessFluids.CARBON_MONOXIDE.get())) == 400
+            && amounts.get(net.minecraft.core.registries.BuiltInRegistries.FLUID.getKey(CEFluids.HYDROGEN_GAS.get())) == 1200
+            && amounts.get(net.minecraft.core.registries.BuiltInRegistries.FLUID.getKey(CEFluids.NITROGEN_GAS.get())) == 400,
+            "The wash leaves the carbon monoxide, hydrogen and nitrogen as they were and no acid gas: " + amounts);
+        var liquor = port(h, bottom.north(), Direction.NORTH).drain(10000, EXECUTE);
+        h.assertTrue(liquor.is(CEWaterTreatment.SULFUR_SCRUBBER_LIQUOR.get()) && liquor.getAmount() == 100
+            && tower.port(Direction.NORTH).getFluidInTank(1).getAmount() == 150, "400 mB of acid gas take 100 mB of the caustic soda and give 100 mB of scrubber liquor: "
+            + liquor.getAmount() + " " + tower.port(Direction.NORTH).getFluidInTank(1).getAmount());
+        h.succeed();
+    }
+
+    @GameTest(template = "test_reactor", timeoutTicks = 40)
     public static void theLargeTowerTakesPipesAtItsRingAndRunsLikeTheSmallOne(GameTestHelper h) {
         var tower = tower(h, 4, true);var bottom = tower.getBlockPos();var top = bottom.above(3);
         h.assertTrue(tower.formed() && tower.sections() == 4 && tower.calculateStressApplied() == 0, "Four large storeys form the tower");

@@ -43,6 +43,7 @@ public final class FluidHazards {
         entry("ethyl_chloride",293,1,false,true), entry("lead_exhaust",293,1,false,true),
         entry("molten_salt",1123,1,false,false), entry("molten_sodium",393,1,false,false),
         entry("ethylene",293,1,false,true), entry("propylene",293,1,false,true),
+        // Legacy fixed-composition syngas fluids (water_gas, purified_syngas, synthesis_gas, cold_synthesis_mixture and their pressure forms) are hidden stock: no recipe makes them, and MixtureHelper reads them as mixtures of their gases.
         entry("synthesis_gas",293,1,false,true), entry("water_gas",293,1,false,true),
         entry("purified_syngas",293,1,false,true), entry("pressurised_carbon_monoxide",293,12,false,true),
         entry("ft_offgas",293,1,false,true), entry("butadiene",293,1,false,true),

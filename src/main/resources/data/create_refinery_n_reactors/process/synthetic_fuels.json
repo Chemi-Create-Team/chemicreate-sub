@@ -1,51 +1,5 @@
 [
   {
-    "id": "purify_water_gas",
-    "machine": "ABSORPTION_TRAYS",
-    "ticks": 100,
-    "inputs": [
-      {
-        "fluid": "create_refinery_n_reactors:water_gas",
-        "amount": 1000
-      },
-      {
-        "fluid": "create_refinery_n_reactors:caustic_soda_solution",
-        "amount": 250
-      }
-    ],
-    "outputs": [
-      {
-        "fluid": "create_refinery_n_reactors:sulfur_scrubber_liquor",
-        "amount": 250
-      },
-      {
-        "fluid": "create_refinery_n_reactors:purified_syngas",
-        "amount": 1000
-      }
-    ]
-  },
-  {
-    "id": "separate_purified_syngas",
-    "machine": "FRACTION_SEPARATOR",
-    "ticks": 80,
-    "inputs": [
-      {
-        "fluid": "create_refinery_n_reactors:purified_syngas",
-        "amount": 1000
-      }
-    ],
-    "outputs": [
-      {
-        "fluid": "create_refinery_n_reactors:carbon_monoxide",
-        "amount": 500
-      },
-      {
-        "fluid": "create_refinery_n_reactors:hydrogen_gas",
-        "amount": 500
-      }
-    ]
-  },
-  {
     "id": "water_gas_shift",
     "machine": "REACTION_VESSEL",
     "ticks": 90,
@@ -124,7 +78,7 @@
       },
       {
         "fluid": "create_refinery_n_reactors:hydrogen_gas",
-        "amount": 750,
+        "amount": 500,
         "condition": {
           "phase": "gas",
           "min_pressure_pa": 800000
@@ -153,7 +107,10 @@
       {
         "fluid": "create_refinery_n_reactors:molten_paraffin",
         "amount": 150,
-        "condition": {"min_temperature_k": 635.65, "max_temperature_k": 760.65}
+        "condition": {
+          "min_temperature_k": 635.65,
+          "max_temperature_k": 760.65
+        }
       },
       {
         "fluid": "create_refinery_n_reactors:hydrogen_gas",
@@ -181,7 +138,9 @@
       {
         "fluid": "create_refinery_n_reactors:molten_paraffin",
         "amount": 150,
-        "condition": {"min_temperature_k": 823.15}
+        "condition": {
+          "min_temperature_k": 823.15
+        }
       },
       {
         "fluid": "create_refinery_n_reactors:hydrogen_gas",
@@ -220,7 +179,10 @@
         "fluid": "create_refinery_n_reactors:synthetic_naphtha",
         "amount": 125
       },
-      {"fluid": "create_refinery_n_reactors:kerosene", "amount": 75},
+      {
+        "fluid": "create_refinery_n_reactors:kerosene",
+        "amount": 75
+      },
       {
         "fluid": "create_refinery_n_reactors:low_sulfur_diesel",
         "amount": 150
@@ -283,7 +245,10 @@
       {
         "fluid": "create_refinery_n_reactors:methanol",
         "amount": 250,
-        "condition": {"min_temperature_k": 635.65, "max_temperature_k": 760.65}
+        "condition": {
+          "min_temperature_k": 635.65,
+          "max_temperature_k": 760.65
+        }
       }
     ],
     "outputs": [
@@ -334,7 +299,10 @@
       {
         "fluid": "create_refinery_n_reactors:hydrogen_chloride",
         "amount": 250,
-        "condition": {"min_temperature_k": 435.65, "max_temperature_k": 504.4}
+        "condition": {
+          "min_temperature_k": 435.65,
+          "max_temperature_k": 504.4
+        }
       }
     ],
     "outputs": [
@@ -358,7 +326,10 @@
       {
         "fluid": "create_refinery_n_reactors:hydrogen_chloride",
         "amount": 250,
-        "condition": {"min_temperature_k": 435.65, "max_temperature_k": 504.4}
+        "condition": {
+          "min_temperature_k": 435.65,
+          "max_temperature_k": 504.4
+        }
       }
     ],
     "outputs": [

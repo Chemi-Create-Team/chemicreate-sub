@@ -319,14 +319,14 @@ public class CreatePlantJeiPlugin implements IModPlugin {
     private static void verifyRecipeTrace(mezz.jei.api.runtime.IJeiRuntime runtime) {
         var manager=runtime.getRecipeManager();
         var focus=runtime.getJeiHelpers().getFocusFactory();
-        var feedFocus=focus.createFocus(mezz.jei.api.recipe.RecipeIngredientRole.INPUT,mezz.jei.api.neoforge.NeoForgeTypes.FLUID_STACK,f(FluidForm.COMPRESSED_SYNTHESIS_FEED,1000));
-        var synthesis=manager.createRecipeLookup(type("haber_bosch")).limitFocus(List.of(feedFocus)).get().toList();
-        if(synthesis.isEmpty() || synthesis.stream().noneMatch(r->r.kept().stream().anyMatch(i->i.is(CEItems.IRON_CATALYST.get()))))throw new IllegalStateException("JEI cannot trace the compressed feed into Haber-Bosch with iron catalyst");
-        var gasFocus=focus.createFocus(mezz.jei.api.recipe.RecipeIngredientRole.INPUT,mezz.jei.api.neoforge.NeoForgeTypes.FLUID_STACK,f(CEProcessFluids.SYNTHESIS_GAS.get(),1000));
-        if(manager.createRecipeLookup(type("gas_compression")).limitFocus(List.of(gasFocus)).get().noneMatch(r->r.fluidResults().stream().anyMatch(f->FluidForm.COMPRESSED_SYNTHESIS_FEED.matches(f))))
-            throw new IllegalStateException("JEI cannot trace synthesis gas through the compressor");
-        var productFocus=focus.createFocus(mezz.jei.api.recipe.RecipeIngredientRole.OUTPUT,mezz.jei.api.neoforge.NeoForgeTypes.FLUID_STACK,f(CEProcessFluids.SYNTHESIS_GAS.get(),1000));
-        if(manager.createRecipeLookup(type("stirred_reactor")).limitFocus(List.of(productFocus)).get().noneMatch(r->r.fluids().stream().anyMatch(f->f.is(CEFluids.HYDROGEN_GAS.get())) && r.fluids().stream().anyMatch(f->f.is(CEFluids.NITROGEN_GAS.get()))))throw new IllegalStateException("JEI has no H2/N2 recipe for synthesis gas");
+        for(var feed:List.of(FluidForm.PRESSURISED_NITROGEN,FluidForm.PRESSURISED_HYDROGEN)) {
+            var feedFocus=focus.createFocus(mezz.jei.api.recipe.RecipeIngredientRole.INPUT,mezz.jei.api.neoforge.NeoForgeTypes.FLUID_STACK,f(feed,1000));
+            var synthesis=manager.createRecipeLookup(type("haber_bosch")).limitFocus(List.of(feedFocus)).get().toList();
+            if(synthesis.isEmpty() || synthesis.stream().noneMatch(r->r.kept().stream().anyMatch(i->i.is(CEItems.IRON_CATALYST.get()))))throw new IllegalStateException("JEI cannot trace "+feed.id()+" into Haber-Bosch with iron catalyst");
+        }
+        var gasFocus=focus.createFocus(mezz.jei.api.recipe.RecipeIngredientRole.INPUT,mezz.jei.api.neoforge.NeoForgeTypes.FLUID_STACK,new net.neoforged.neoforge.fluids.FluidStack(CEFluids.NITROGEN_GAS.get(),1000));
+        if(manager.createRecipeLookup(type("gas_compression")).limitFocus(List.of(gasFocus)).get().noneMatch(r->r.fluidResults().stream().anyMatch(f->FluidForm.PRESSURISED_NITROGEN.matches(f))))
+            throw new IllegalStateException("JEI cannot trace nitrogen through the compressor");
         var counts=new java.util.LinkedHashMap<String,Integer>();
         for(var kind:kinds()) {
             var recipes=manager.createRecipeLookup(kind.type()).get().toList();counts.put(kind.type().getUid().getPath(),recipes.size());
@@ -391,9 +391,6 @@ public class CreatePlantJeiPlugin implements IModPlugin {
             var fluid = net.minecraft.core.registries.BuiltInRegistries.FLUID.get(net.minecraft.resources.ResourceLocation.parse(id.substring(6)));
             checkRuntime.getRecipesGui().show(checkRuntime.getJeiHelpers().getFocusFactory().createFocus(mezz.jei.api.recipe.RecipeIngredientRole.OUTPUT,
                 mezz.jei.api.neoforge.NeoForgeTypes.FLUID_STACK, new net.neoforged.neoforge.fluids.FluidStack(fluid, 1000)));
-        } else if(id.equals("stirred_reactor")) {
-            var focus=checkRuntime.getJeiHelpers().getFocusFactory().createFocus(mezz.jei.api.recipe.RecipeIngredientRole.OUTPUT,mezz.jei.api.neoforge.NeoForgeTypes.FLUID_STACK,f(CEProcessFluids.SYNTHESIS_GAS.get(),1000));
-            checkRuntime.getRecipesGui().show(focus);
         } else checkRuntime.getRecipesGui().showTypes(List.of(type(id)));
     }
     @Override public void onRuntimeUnavailable() {

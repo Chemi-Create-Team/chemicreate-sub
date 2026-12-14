@@ -57,6 +57,7 @@ public final class ReactionTowerPonderScenes {
 
         PonderText.build(scene, util, 0, 1, 4, 2, 2, 4, Direction.EAST);
         caption(scene, util, util.grid().at(2, 2, 4), "feed");
+        caption(scene, util, util.grid().at(2, 2, 4), "mixture");
         PonderText.build(scene, util, 6, 1, 4, 8, 2, 4, Direction.WEST);
         caption(scene, util, util.grid().at(6, 2, 4), "product");
 
@@ -141,7 +142,7 @@ public final class ReactionTowerPonderScenes {
         // A separating tower holds a little liquid ammonia under the recycled feed gas.
         scene.world().modifyBlockEntityNBT(util.select().position(centre), ReactionTowerBlockEntity.class, tag -> {
             tag.put("TowerTank2", fluid(FluidForm.LIQUID_AMMONIA, 4000));
-            tag.put("TowerTank3", fluid(FluidForm.COMPRESSED_SYNTHESIS_FEED, 64000));
+            tag.put("TowerTank3", nitrogenHydrogen(64000));
         });
         PonderText.build(scene, util, 6, 2, 4, 8, 2, 4, Direction.WEST);
         caption(scene, util, SEPARATOR, util.grid().at(6, 2, 4), "liquid");
@@ -155,7 +156,7 @@ public final class ReactionTowerPonderScenes {
 
     public static void synthesis(SceneBuilder builder, SceneBuildingUtil util) {
         var scene = new CreateSceneBuilder(builder);
-        scene.title("synthetic_reactions", PonderText.title(SYNTHESIS + "title", "From water gas to synthetic crude"));
+        scene.title("synthetic_reactions", PonderText.title(SYNTHESIS + "title", "From syngas to synthetic crude"));
         scene.configureBasePlate(0, 0, 9);
         scene.scaleSceneView(.65f);
         scene.showBasePlate();
@@ -243,6 +244,13 @@ public final class ReactionTowerPonderScenes {
     /** A fluid stack as it is saved, for block entity data written without a registry lookup. */
     private static CompoundTag fluid(FluidForm form, int amount) {
         return (CompoundTag) net.neoforged.neoforge.fluids.FluidStack.CODEC.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, form.stack(amount)).getOrThrow();
+    }
+    /** Nitrogen and hydrogen 1 : 3 as one compressed gas mixture, the recycle gas of the ammonia loop. */
+    private static CompoundTag nitrogenHydrogen(int amount) {
+        var ids = BuiltInRegistries.FLUID;
+        var mixture = net.createplant.mixture.MixtureHelper.createStack(new net.createplant.mixture.MixtureContents(java.util.Map.of(
+            ids.getKey(net.createplant.registry.CEFluids.NITROGEN_GAS.get()), amount / 4, ids.getKey(net.createplant.registry.CEFluids.HYDROGEN_GAS.get()), amount - amount / 4)), false);
+        return (CompoundTag) net.neoforged.neoforge.fluids.FluidStack.CODEC.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, net.createplant.thermal.FluidState.with(mixture, 300, 8e5)).getOrThrow();
     }
     private static CompoundTag fluid(Fluid fluid, int amount) {
         var tag = new CompoundTag();

@@ -40,8 +40,9 @@ public final class AbsorptionTowerPonderScenes {
         caption(scene, util, LARGE, top, "wash");
         caption(scene, util, LARGE, bottom, "recover");
         scene.overlay().showControls(util.vector().centerOf(bottom), Pointing.RIGHT, 90)
-            .withItem(net.createplant.registry.CEProcessFluids.WATER_GAS.get().getBucket().getDefaultInstance());
+            .withItem(net.createplant.registry.CEProcessFluids.CARBON_MONOXIDE.get().getBucket().getDefaultInstance());
         caption(scene, util, LARGE, top, "syngas");
+        caption(scene, util, LARGE, top, "acid_gas");
         scene.markAsFinished();
     }
 

@@ -8,7 +8,9 @@ import net.createplant.thermal.FluidThermal;
 import net.createplant.registry.CEThermal;
 import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.resources.ResourceLocation;
+import net.createplant.registry.CEFluids;
 import net.createplant.registry.CEMixtures;
+import net.createplant.registry.CEProcessFluids;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.material.FlowingFluid;
 import net.minecraft.world.level.material.Fluid;
@@ -21,19 +23,37 @@ public final class MixtureHelper {
     public static MixtureContents extractContents(FluidStack stack) {
         if (stack.isEmpty()) return MixtureContents.EMPTY;
         if (isAir(stack)) return airContents(stack.getAmount());
+        if (legacy(stack)) return legacyContents(stack);
         if (!isMixture(stack)) return new MixtureContents(Map.of(BuiltInRegistries.FLUID.getKey(source(stack.getFluid())), stack.getAmount()));
         var contents = stack.get(CEMixtures.MIXTURE_CONTENTS.get());
         if (contents == null || contents.totalAmount() != stack.getAmount()) throw new IllegalArgumentException("Mixture component volume does not match its stack");
         return contents;
     }
     /** Air is a mixture too: 780 nitrogen, 210 oxygen and 10 other gases (argon and the rest) in every 1000 mB. */
-    public static boolean composite(FluidStack stack) { return isMixture(stack) || isAir(stack); }
+    public static boolean composite(FluidStack stack) { return isMixture(stack) || isAir(stack) || legacy(stack); }
     private static boolean isAir(FluidStack stack) { return !stack.isEmpty() && source(stack.getFluid()).isSame(net.createplant.registry.CEFluids.AIR_GAS.get()); }
     public static MixtureContents airContents(int amount) {
         if (amount <= 0) return MixtureContents.EMPTY;
         return new MixtureContents(Map.of(BuiltInRegistries.FLUID.getKey(net.createplant.registry.CEFluids.NITROGEN_GAS.get()), 780,
             BuiltInRegistries.FLUID.getKey(net.createplant.registry.CEFluids.OXYGEN_GAS.get()), 210,
             BuiltInRegistries.FLUID.getKey(CEMixtures.OTHER_GASES.get()), 10)).resized(amount);
+    }
+    private static boolean legacy(FluidStack stack) {
+        if (stack.isEmpty()) return false;
+        var fluid = source(stack.getFluid());
+        return fluid.isSame(CEProcessFluids.WATER_GAS.get()) || fluid.isSame(CEProcessFluids.PURIFIED_SYNGAS.get())
+            || fluid.isSame(CEProcessFluids.SYNTHESIS_GAS.get()) || fluid.isSame(CEProcessFluids.COLD_SYNTHESIS_MIXTURE.get());
+    }
+    /** The four fixed syngas fluids of old worlds are mixtures too: water gas and purified syngas CO 1 : H2 1, synthesis gas N2 1 : H2 3, cold synthesis mixture NH3 1 : N2 2 : H2 6. */
+    private static MixtureContents legacyContents(FluidStack stack) {
+        var fluid = source(stack.getFluid());
+        var carbonMonoxide = BuiltInRegistries.FLUID.getKey(CEProcessFluids.CARBON_MONOXIDE.get());
+        var hydrogen = BuiltInRegistries.FLUID.getKey(CEFluids.HYDROGEN_GAS.get());
+        var nitrogen = BuiltInRegistries.FLUID.getKey(CEFluids.NITROGEN_GAS.get());
+        var parts = fluid.isSame(CEProcessFluids.SYNTHESIS_GAS.get()) ? Map.of(nitrogen, 1, hydrogen, 3)
+            : fluid.isSame(CEProcessFluids.COLD_SYNTHESIS_MIXTURE.get()) ? Map.of(BuiltInRegistries.FLUID.getKey(CEFluids.AMMONIA_GAS.get()), 1, nitrogen, 2, hydrogen, 6)
+            : Map.of(carbonMonoxide, 1, hydrogen, 1);
+        return new MixtureContents(parts).resized(stack.getAmount());
     }
     private static Fluid source(Fluid fluid) { return fluid instanceof FlowingFluid flowing ? flowing.getSource() : fluid; }
     public static FluidStack createStack(MixtureContents contents, boolean unwrapIfPure) {
@@ -101,7 +121,7 @@ public final class MixtureHelper {
         if (stack.isEmpty()) return MixtureData.EMPTY;
         if(isMixture(stack))return stack.getOrDefault(CEMixtures.MIXTURE_DATA.get(),MixtureData.EMPTY).forContents(extractContents(stack));
         var copy = stack.copy();net.createplant.safety.RadiationHooks.get().stamp(copy);
-        if (isAir(stack)) {
+        if (isAir(stack) || legacy(stack)) {
             var patches = new java.util.TreeMap<net.minecraft.resources.ResourceLocation, net.minecraft.core.component.DataComponentPatch>();
             for (var id : extractContents(stack).amounts().keySet()) patches.put(id, copy.getComponentsPatch());
             return new MixtureData(patches);
@@ -115,8 +135,18 @@ public final class MixtureHelper {
     }
     public static java.util.List<FluidStack> components(FluidStack stack) {
         var contents = extractContents(stack);var data = data(stack);
-        return contents.amounts().entrySet().stream().map(entry -> new FluidStack(BuiltInRegistries.FLUID.get(entry.getKey()).builtInRegistryHolder(), entry.getValue(),
-            data.components().getOrDefault(entry.getKey(), net.minecraft.core.component.DataComponentPatch.EMPTY))).toList();
+        // A gas mixture has one temperature and pressure, the carrier's, whatever the components carried when they were mixed.
+        boolean shared = isMixture(stack) && gas(stack);
+        return contents.amounts().entrySet().stream().map(entry -> {
+            var part = new FluidStack(BuiltInRegistries.FLUID.get(entry.getKey()).builtInRegistryHolder(), entry.getValue(),
+                data.components().getOrDefault(entry.getKey(), net.minecraft.core.component.DataComponentPatch.EMPTY));
+            if (shared) {
+                var kelvin = stack.get(CEThermal.KELVIN.get());var pascal = stack.get(CEThermal.PASCAL.get());
+                if (kelvin != null) FluidState.setKelvin(part, kelvin);
+                if (pascal != null) FluidState.setPascal(part, pascal);
+            }
+            return part;
+        }).toList();
     }
 
     /** Removes one selected constituent for reactions and liquid layers, preserving the rest of the parcel. */

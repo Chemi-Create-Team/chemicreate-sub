@@ -3328,7 +3328,8 @@
         ],
         "process": {
           "kind": "vessel",
-          "recipe": "create_refinery_n_reactors:pressure_reaction/synthesis_gas",
+          "feed": "create_refinery_n_reactors:nitrogen_gas_bucket",
+          "recipe": null,
           "offset": 0,
           "width": 11,
           "height": 9,
@@ -3449,7 +3450,8 @@
         ],
         "process": {
           "kind": "separator",
-          "recipe": "process:separate_ammonia",
+          "feed": "create_refinery_n_reactors:ammonia_gas_bucket",
+          "recipe": null,
           "offset": 128,
           "width": 7,
           "height": 7,

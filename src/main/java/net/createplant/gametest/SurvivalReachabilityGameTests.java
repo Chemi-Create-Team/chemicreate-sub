@@ -45,7 +45,7 @@ public final class SurvivalReachabilityGameTests {
     /** The contaminated stream, lead exhaust (only from burning engines) and the feedstock for rearrangement are supplied externally. */
     private static final Set<String> CREATIVE_ONLY = Set.of("iodine");
     // Keep items recovered from old machines out of the new-world production audit.
-    private static final Set<String> LEGACY_ONLY = Set.of("raw_process_gas_bucket", "superheated_steam_bucket");
+    private static final Set<String> LEGACY_ONLY = Set.of("raw_process_gas_bucket", "superheated_steam_bucket", "water_gas_bucket", "purified_syngas_bucket", "synthesis_gas_bucket");
 
     /** Made only by machines of the Atomics addon (converter, gas centrifuge, fuel cycle); the audit skips them while it is absent. */
     private static final Set<String> ATOMICS_SOURCED = Set.of("heavy_water_bucket", "deuterium_depleted_water_bucket",
@@ -134,7 +134,7 @@ public final class SurvivalReachabilityGameTests {
             for (var output : processing.getRollableResults()) if (!output.getStack().isEmpty()) changed |= items.add(output.getStack().getItem());
             for (FluidStack output : processing.getFluidResults()) if (!output.isEmpty()) changed |= fluids.addAll(stateEntries(output));
         }
-        if (recipe instanceof net.createplant.recipe.EntrainedGasificationRecipe gasifier) changed |= fluids.add(gasifier.gasResult().getFluid());
+        if (recipe instanceof net.createplant.recipe.EntrainedGasificationRecipe gasifier) for (var part : net.createplant.mixture.MixtureHelper.components(gasifier.product(new ItemStack(net.minecraft.world.item.Items.COAL), 1073.15))) changed |= fluids.add(part.getFluid());
         for (var extension : EXTENSIONS) changed |= extension.produces(recipe, items, fluids);
         return changed;
     }
@@ -253,8 +253,8 @@ public final class SurvivalReachabilityGameTests {
         } while (changed);
 
         for (var extension : EXTENSIONS) extension.audit(helper, items, fluids);
-        helper.assertTrue(fluids.contains(CEProcessFluids.WATER_GAS.get()) && has(items, "water_gas_bucket"),
-            "Carbon powder, steam and an external burner make the water gas bucket reachable");
+        helper.assertTrue(fluids.contains(CEProcessFluids.CARBON_MONOXIDE.get()) && fluids.contains(net.createplant.registry.CEFluids.HYDROGEN_GAS.get()),
+            "Carbon powder, steam and an external burner make the carbon monoxide and hydrogen of syngas reachable");
         List<String> missing = BuiltInRegistries.ITEM.stream()
             .filter(item -> ours(BuiltInRegistries.ITEM.getKey(item)))
             .map(BuiltInRegistries.ITEM::getKey)

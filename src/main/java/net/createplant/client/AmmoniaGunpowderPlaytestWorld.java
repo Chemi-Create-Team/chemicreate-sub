@@ -61,7 +61,7 @@ import org.slf4j.LoggerFactory;
 /**
  * Opt-in creative flat world with a plant that makes gunpowder from nitrogen and hydrogen, laid out along one line on the ground in process order:
  * liquid nitrogen from a cryogenic tank is evaporated by water in a heat exchanger and water electrolysis gives hydrogen; each gas is kept in a telescoping gas holder;
- * the two are mixed to synthesis gas, compressed and converted over iron to ammonia (Haber-Bosch), cooled, separated and recycled; the ammonia is boiled
+ * the two meet in a gas tank as one nitrogen-hydrogen mixture, compressed and converted over iron to ammonia (Haber-Bosch), chilled with liquid nitrogen until the ammonia condenses, separated and recycled; the ammonia is boiled
  * and burnt over platinum gauze to nitric oxide, cooled, split from its water, oxidised and absorbed as nitric acid (Ostwald); ammonia and acid give
  * ammonium nitrate, which a mixer blends with charcoal and sulfur into gunpowder. It builds on the server, runs at a raised tick rate until gunpowder
  * lies in the product chest, checks the lines and saves the world for play.
@@ -194,14 +194,14 @@ public final class AmmoniaGunpowderPlaytestWorld {
         plant.support(CELL.offset(5, 0, -3));
         GunpowderPlant.creative(CELL.south(3), true);
         // Compression and synthesis.
-        GunpowderPlant.vessel(SYNGAS, HeatCondition.NONE);
+        GunpowderPlant.mixer(plant, level, SYNGAS);
         plant.compressor(COMPRESSOR, 256);
         plant.support(COMPRESSOR.south(2));
         plant.support(COMPRESSOR.south(3));
         var converter = ReactionTowerGameTests.tower(level, CONVERTER, 6, ItemStack.EMPTY);
         for (int i = 0; i < 6; i++) converter.insert(CEItems.IRON_CATALYST.toStack());
         plant.burner(CONVERTER.below(), BlazeBurnerBlock.HeatLevel.KINDLED);
-        exchanger(COOLER);
+        exchanger(COOLER, true);
         HaberBoschGameTests.separator(level, SEPARATOR);
         GunpowderPlant.vessel(EVAPORATOR, HeatCondition.HEATED);
         // Nitric acid.
@@ -229,7 +229,7 @@ public final class AmmoniaGunpowderPlaytestWorld {
         GunpowderPlant.feeder(BASIN.south(), Direction.NORTH, CEItems.SULFUR_DUST.get(), "硫黄");
 
         // Gas storage lines: the liquid nitrogen boils in a shell-and-tube exchanger against water and leaves it as gas at the water's temperature (a tank or vessel
-        // takes no 77 K liquid: it wears), into the nitrogen holder; each holder's gas goes on to the synthesis gas tank.
+        // takes no 77 K liquid: it wears), into the nitrogen holder; each holder's gas goes on to the gas tank where the two meet.
         var liquidNitrogen = line(Direction.EAST, LN2.east(), List.of(EVAPORATOR_N2.west()), Direction.EAST);
         coolerWater(EVAPORATOR_N2);
         line(Direction.EAST, EVAPORATOR_N2.east(3), List.of(at(14, 0, 3), at(14, 0, 2)), Direction.NORTH);
@@ -246,11 +246,12 @@ public final class AmmoniaGunpowderPlaytestWorld {
         line(Direction.EAST, CELL.east(), List.of(at(27, 1, -9), at(27, 0, -9), at(27, 0, -8), split, at(57, 0, -2)), Direction.SOUTH);
         plant.branch(split, Direction.EAST);
         line(Direction.EAST, split.east(), List.of(at(77, 0, -8), at(77, 0, -2)), Direction.SOUTH);
-        // Compression: the two gases meet in the synthesis gas tank; the compressor lifts the mix to the converter's pressure.
+        // Compression: the two gases meet in the gas tank as one mixture; the compressor lifts the mix to the converter's pressure.
         line(Direction.UP, SYNGAS.offset(1, 2, 2), List.of(at(23, 2, 1), at(23, 0, 1), at(23, 0, -2), at(25, 0, -2), at(25, 1, -2)), Direction.SOUTH);
         BlockPos discharge = PlaytestPlant.discharge(COMPRESSOR);
         line(Direction.UP, discharge, List.of(at(29, 3, -1), at(29, 3, 0), at(29, 0, 0)), Direction.EAST);
-        // Synthesis: the hot gas through a water-cooled exchanger to the separator, whose liquid goes on to be boiled and whose unreacted gas goes back.
+        // Synthesis: the hot gas through an exchanger chilled by liquid nitrogen (water cannot cool it below the ammonia's condensing point at this pressure) to the separator,
+        // which condenses the ammonia: the liquid goes on to be boiled and the unreacted nitrogen and hydrogen go back.
         line(Direction.EAST, at(33, 0, 0), List.of(at(36, 0, 0)), Direction.EAST);
         coolerWater(COOLER);
         line(Direction.EAST, COOLER.east(3), List.of(at(40, 0, -1), at(44, 0, -1), SEPARATOR.above().north()), Direction.SOUTH);
@@ -293,10 +294,10 @@ public final class AmmoniaGunpowderPlaytestWorld {
         sign(16, 3, "窒素ガスホルダー");
         sign(17, -7, "水素ガスホルダー");
         sign(22, -6, "電解槽（水素・酸素）");
-        sign(19, 4, "合成ガス槽（窒素＋水素）");
+        sign(19, 4, "混合ガス槽（窒素＋水素）");
         sign(28, 3, "圧縮機");
         sign(31, 3, "アンモニア合成塔");
-        sign(38, 2, "冷却器");
+        sign(38, 2, "冷却器（液体窒素）");
         sign(45, 2, "アンモニア分離器");
         sign(51, 4, "アンモニア蒸発器");
         sign(57, 4, "アンモニア酸化塔");
@@ -325,14 +326,17 @@ public final class AmmoniaGunpowderPlaytestWorld {
         PlaytestPlant.require(holder.formed(), "The gas holder at " + corner.toShortString() + " forms: " + holder.status());
     }
 
-    /** A water-cooled shell-and-tube exchanger of three casings along east from {@code first}, with the pipes to its ends laid by {@link #coolerWater}. */
-    private static void exchanger(BlockPos first) {
+    private static void exchanger(BlockPos first) { exchanger(first, false); }
+
+    /** A shell-and-tube exchanger of three casings along east from {@code first}, cooled by water or when {@code chilled} by liquid nitrogen, with the pipes to its ends laid by {@link #coolerWater}. */
+    private static void exchanger(BlockPos first, boolean chilled) {
         var cooler = ThermalControlGameTests.build(level, first, Direction.NORTH, 3);
         PlaytestPlant.require(cooler.getBlockState().getValue(ThermalMachineBlock.FACING) == Direction.EAST && cooler.members().size() == 3 && cooler.members().contains(first.east(2)), "The cooler's tubes run east: " + cooler.members());
-        GunpowderPlant.creative(first.offset(2, 0, 4), true);
+        GunpowderPlant.creative(first.offset(2, 0, 4), !chilled);
+        if (chilled) GunpowderPlant.LIQUID_NITROGEN.add(first.offset(2, 0, 4));
     }
 
-    /** The cooling water from its creative tank into the shell over the cooler's last casing, and the warmed water from the first to a void. */
+    /** The coolant (water, or liquid nitrogen for a chilled exchanger) from its creative tank into the shell over the cooler's last casing, and what leaves from the first to a void. */
     private static void coolerWater(BlockPos first) {
         BlockPos in = first.offset(2, 0, 3);
         line(Direction.NORTH, in, List.of(in.north(2), in.north(2).above(), in.north(3).above()), Direction.DOWN);
@@ -399,6 +403,7 @@ public final class AmmoniaGunpowderPlaytestWorld {
     /** The plant's water and liquid nitrogen on, the cell wired and started, at the first tick. */
     private static void start() {
         for (BlockPos water : GunpowderPlant.WATER) plant.supply(water, new FluidStack(Fluids.WATER, 1_000));
+        for (BlockPos chill : GunpowderPlant.LIQUID_NITROGEN) plant.supply(chill, FluidForm.LIQUID_NITROGEN.stack(1_000));
         var tank = level.getCapability(Capabilities.FluidHandler.BLOCK, LN2, Direction.EAST);
         PlaytestPlant.require(tank != null && tank.fill(FluidThermal.at(FluidForm.LIQUID_NITROGEN.stack(1_000_000), 77.36), IFluidHandler.FluidAction.EXECUTE) > 0, "The cryogenic tank takes liquid nitrogen");
         LOG.info("AMMONIA GUNPOWDER liquid nitrogen in the cryogenic tank: {} of {} mB", tank.getFluidInTank(0).getAmount(), tank.getTankCapacity(0));
@@ -447,7 +452,7 @@ public final class AmmoniaGunpowderPlaytestWorld {
         var oxidizer = level.getBlockEntity(OXIDIZER.offset(1, 0, 1)) instanceof ReactionTowerBlockEntity t ? t : null;
         var dioxide = level.getBlockEntity(DIOXIDE.offset(1, 0, 1)) instanceof ReactionTowerBlockEntity t ? t : null;
         return "\n  pumps         " + pumps() + "\n  N2 exchanger  " + exchangerOut() + "\n  holders       N2 " + gas(NITROGEN_HOLDER) + " mB, H2 " + gas(HYDROGEN_HOLDER) + " mB"
-            + "\n  syngas        " + GunpowderPlant.tanks(SYNGAS) + "\n  converter     " + (converter == null ? "-" : converter.status()) + " | liquid ammonia " + liquidAmmonia()
+            + "\n  N2+H2 tank    " + GunpowderPlant.tanks(SYNGAS) + "\n  converter     " + (converter == null ? "-" : converter.status()) + " | liquid ammonia " + liquidAmmonia()
             + "\n  evaporator    " + GunpowderPlant.tanks(EVAPORATOR) + "\n  oxidizer      " + (oxidizer == null ? "-" : oxidizer.status()) + " | dioxide " + (dioxide == null ? "-" : dioxide.status())
             + "\n  nitrate       " + GunpowderPlant.tanks(NITRATE) + " | items " + nitrate() + "\n  gunpowder     " + gunpowder();
     }

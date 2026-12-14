@@ -155,6 +155,27 @@ public class ReciprocatingCompressorGameTests {
         });
     }
 
+    @GameTest(template = "test_fractionation", timeoutTicks = 110)
+    public static void realCompressorKeepsTheComponentsOfAMixture(GameTestHelper h) {
+        var engine = build(h);
+        var cylinder = (ReciprocatingCylinderBlockEntity) h.getBlockEntity(BASE);
+        var ids = net.minecraft.core.registries.BuiltInRegistries.FLUID;
+        var feed = net.createplant.mixture.MixtureHelper.createStack(new net.createplant.mixture.MixtureContents(java.util.Map.of(
+            ids.getKey(net.createplant.registry.CEFluids.NITROGEN_GAS.get()), 250, ids.getKey(net.createplant.registry.CEFluids.HYDROGEN_GAS.get()), 750)), false);
+        h.assertTrue(cylinder.inlet().fill(FluidThermal.at(feed, 300), FluidAction.EXECUTE) == 1000, "The suction chamber takes the nitrogen and hydrogen mixture");
+        drive(h, engine);
+        h.runAfterDelay(90, () -> {
+            var output = cylinder.outlet().getFluid();
+            var amounts = net.createplant.mixture.MixtureHelper.extractContents(output).amounts();
+            h.assertTrue(cylinder.inlet().isEmpty() && output.getAmount() == 1000 && amounts.get(ids.getKey(net.createplant.registry.CEFluids.NITROGEN_GAS.get())) == 250
+                && amounts.get(ids.getKey(net.createplant.registry.CEFluids.HYDROGEN_GAS.get())) == 750
+                && Math.abs(net.createplant.thermal.FluidState.pascal(output) - 8e5) < 1
+                && net.createplant.mixture.MixtureHelper.components(output).stream().allMatch(part -> Math.abs(net.createplant.thermal.FluidState.pascal(part) - 8e5) < 1),
+                "The compressor keeps the 1 : 3 mixture and raises it, components included, eight-fold: " + amounts + " " + net.createplant.thermal.FluidState.pascal(output) + " inlet " + cylinder.inlet().getFluidAmount() + " amount " + output.getAmount());
+            h.succeed();
+        });
+    }
+
     @GameTest(template = "test_fractionation", timeoutTicks = 100)
     public static void opposedDriveTogglesTheRoofAndCompressesThroughBothCylinders(GameTestHelper h) {
         var level = h.getLevel();

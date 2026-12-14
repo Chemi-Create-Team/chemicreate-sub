@@ -1,7 +1,6 @@
 package net.createplant.gametest;
 
 import net.createplant.thermal.FluidForm;
-import net.createplant.thermal.Steam;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.content.fluids.pipes.FluidPipeBlock;
 import com.simibubi.create.content.fluids.pump.PumpBlock;
@@ -35,8 +34,8 @@ import static net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction
 public final class GasifierGameTests {
     private static final BlockPos BASE = new BlockPos(5, 2, 5);
     private static final BlockPos INLET = BASE.north(), TOP = BASE.above(5), OUTLET = TOP.north();
-    /** One batch takes 250 kg of steam and gives 500 mB of water gas with 100 kg of steam riding out; the hot gas holds 26 batches. */
-    private static final int BATCH_STEAM = Steam.mb(250), BATCH_GAS = 500 + Steam.mb(100), GAS_BUFFER = 16000 + 16000 / 600 * Steam.mb(100);
+    /** One batch takes 375 mB of steam (1.5 per carbon) and gives 500 mB of CO and H2 (shifted towards CO2, with 3 mB of hydrogen sulfide from coal) and 125 mB of steam riding out; the hot gas holds 26 batches. */
+    private static final int BATCH_STEAM = 375, BATCH_GAS = 503 + 125, STEAM_BUFFER = 16000, GAS_BUFFER = 16000 + 16000 / 600 * 125;
 
     private static GasifierBlockEntity build(GameTestHelper h) {
         for (int y = 0; y < 6; y++) for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++)
@@ -54,8 +53,10 @@ public final class GasifierGameTests {
 
     private static int cell(GameTestHelper h, BlockPos pos) { return h.getBlockState(pos).getValue(GasifierBlock.CELL); }
 
-    private static void charge(GameTestHelper h, int coal, FluidStack steam) {
-        h.assertTrue(items(h, TOP.east(), Direction.UP).insertItem(0, new ItemStack(Items.COAL, coal), false).isEmpty(),
+    private static void charge(GameTestHelper h, int coal, FluidStack steam) { charge(h, new ItemStack(Items.COAL, coal), steam); }
+
+    private static void charge(GameTestHelper h, ItemStack fuel, FluidStack steam) {
+        h.assertTrue(items(h, TOP.east(), Direction.UP).insertItem(0, fuel, false).isEmpty(),
             "The roof accepts coal from item automation");
         h.assertTrue(fluid(h, INLET, Direction.NORTH).fill(steam, EXECUTE) == steam.getAmount(),
             "The base inlet accepts the supplied steam");
@@ -146,8 +147,8 @@ public final class GasifierGameTests {
         var be = build(h);
         h.assertTrue(be.rebuild(), "Gasifier forms");
         var inlet = fluid(h, INLET, Direction.NORTH);
-        var steam = FluidForm.STEAM.stack(Steam.mb(9000));
-        h.assertTrue(inlet.getTanks() == 1 && inlet.fill(steam, SIMULATE) == (int) Math.floor(Steam.mb(8000) * net.createplant.thermal.ThermalFluidTank.gasPerVolume(
+        var steam = FluidForm.STEAM.stack(2 * STEAM_BUFFER);
+        h.assertTrue(inlet.getTanks() == 1 && inlet.fill(steam, SIMULATE) == (int) Math.floor(STEAM_BUFFER * net.createplant.thermal.ThermalFluidTank.gasPerVolume(
                 net.createplant.thermal.FluidState.ATMOSPHERIC_PA, net.createplant.thermal.FluidState.kelvin(steam))) && inlet.getFluidInTank(0).isEmpty(),
             "The steam tank holds the atmospheric ideal-gas quota of its volume and simulation leaves it empty");
         h.assertTrue(inlet.fill(new FluidStack(CEFluids.OXYGEN_GAS.get(), 250), EXECUTE) == 0
@@ -171,11 +172,15 @@ public final class GasifierGameTests {
         ticks(be, 1);
         var gas = fluid(h, OUTLET, Direction.UP).drain(Integer.MAX_VALUE, EXECUTE);
         var phases=net.createplant.thermal.SteamCondensate.separate(gas,293,Integer.MAX_VALUE);
-        h.assertTrue(phases.gas().is(CEProcessFluids.WATER_GAS.get()) && phases.gas().getAmount()==500 && phases.water().getAmount()==100
+        var made = net.createplant.mixture.MixtureHelper.extractContents(phases.gas()).amounts();
+        int carbonDioxide = made.getOrDefault(BuiltInRegistries.FLUID.getKey(CEProcessFluids.CARBON_DIOXIDE.get()), 0);
+        h.assertTrue(phases.gas().is(CEMixtures.GAS_MIXTURE.get()) && phases.gas().getAmount() - made.getOrDefault(BuiltInRegistries.FLUID.getKey(Fluids.WATER), 0)==503 + carbonDioxide && carbonDioxide >= 35 && carbonDioxide <= 52 && made.getOrDefault(BuiltInRegistries.FLUID.getKey(CEProcessFluids.CARBON_MONOXIDE.get()), 0) == 250 - carbonDioxide
+            && made.getOrDefault(BuiltInRegistries.FLUID.getKey(CEProcessFluids.HYDROGEN_SULFIDE.get()), 0) == 3
             && FluidHazards.of(gas).kelvin() >= 373 && FluidHazards.of(gas).kelvin() < 773.15
-            && FluidHazards.of(gas).gas() && net.createplant.transport.PipeMaterial.COPPER.carries(gas), "The copper outlet delivers 500 mB of hot water gas with 100 kg of steam");
+            && FluidHazards.of(gas).gas() && net.createplant.transport.PipeMaterial.STAINLESS.carries(gas) && !net.createplant.transport.PipeMaterial.COPPER.carries(gas),
+            "The hydrogen sulfide of coal corrodes copper, so the stainless outlet delivers the hot CO / H2 / CO2 / H2S mixture of one coal with its steam: " + made + " water " + phases.water().getAmount());
         h.assertTrue(be.itemCount(0) == 1 && inlet.getFluidInTank(0).getAmount() == BATCH_STEAM
-            && items(h, BASE, Direction.DOWN) == null, "Each batch consumes one coal and 250 kg of steam with no slag");
+            && items(h, BASE, Direction.DOWN) == null, "Each batch consumes one coal and 375 mB of steam with no slag");
         h.succeed();
     }
 
@@ -210,8 +215,8 @@ public final class GasifierGameTests {
         var inlet = fluid(h, INLET, Direction.NORTH);
         charge(h, 33, FluidForm.HIGH_PRESSURE_STEAM.stack(BATCH_STEAM));
         burner(h, BlazeBurnerBlock.HeatLevel.KINDLED);
-        for (int tick = 0; tick < 12000 && !be.status().equals("gas_output"); tick++) { inlet.fill(FluidForm.HIGH_PRESSURE_STEAM.stack(Steam.mb(8000)), EXECUTE); be.tick(); }
-        inlet.fill(FluidForm.HIGH_PRESSURE_STEAM.stack(Steam.mb(8000)), EXECUTE);
+        for (int tick = 0; tick < 12000 && !be.status().equals("gas_output"); tick++) { inlet.fill(FluidForm.HIGH_PRESSURE_STEAM.stack(STEAM_BUFFER), EXECUTE); be.tick(); }
+        inlet.fill(FluidForm.HIGH_PRESSURE_STEAM.stack(STEAM_BUFFER), EXECUTE);
         ticks(be, 40);
         int gasFull = be.fluid(2).getAmount(), coal = be.itemCount(0), steam = be.fluid(1).getAmount();
         h.assertTrue(be.status().equals("gas_output") && gasFull > BATCH_GAS && coal > 0 && steam >= BATCH_STEAM, "A full tank pauses with feed intact");
@@ -227,7 +232,8 @@ public final class GasifierGameTests {
     public static void pipedGasSuperheatsABlazeBurner(GameTestHelper h) {
         var gasifier = build(h);
         h.assertTrue(gasifier.rebuild(), "Gasifier forms");
-        charge(h, 2, FluidForm.STEAM.stack(2 * BATCH_STEAM));
+        // Charcoal has no sulfur, so its gas does not corrode the copper pump.
+        charge(h, new ItemStack(Items.CHARCOAL, 2), FluidForm.STEAM.stack(2 * BATCH_STEAM));
         burner(h, BlazeBurnerBlock.HeatLevel.SMOULDERING);
         h.assertTrue(BlazeBurnerBlock.tryInsert(h.getBlockState(BASE.below()), h.getLevel(), h.absolutePos(BASE.below()),
             Items.COAL.getDefaultInstance(), false, false, false).getResult().consumesAction(), "The furnace's own burner lights with coal");
@@ -248,7 +254,7 @@ public final class GasifierGameTests {
         h.succeedWhen(() -> {
             h.assertTrue(gasifier.fluid(2).isEmpty() && gasifier.itemCount(0) == 0, "Both batches left the furnace: gas=" + gasifier.fluid(2).getAmount() + " " + gasifier.status());
             h.assertTrue(h.getBlockState(fed).getValue(BlazeBurnerBlock.HEAT_LEVEL) == BlazeBurnerBlock.HeatLevel.SEETHING,
-                "1000 mB of water gas pumped through a stainless pipe superheats the burner: " + h.getBlockState(fed).getValue(BlazeBurnerBlock.HEAT_LEVEL));
+                "1000 mB of fuel gas pumped through a stainless pipe superheats the burner: " + h.getBlockState(fed).getValue(BlazeBurnerBlock.HEAT_LEVEL));
         });
     }
 

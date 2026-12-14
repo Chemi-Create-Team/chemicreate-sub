@@ -37,6 +37,7 @@ public final class ToxicGas {
     private record Gas(int strength, boolean floor, Integer colour) { }
     private static final Map<String, Gas> GASES = Map.ofEntries(
         Map.entry("ammonia_gas", new Gas(0, false, null)), Map.entry("liquid_ammonia", new Gas(0, false, null)),
+        // Legacy fixed-composition syngas fluids (water_gas, purified_syngas, synthesis_gas, cold_synthesis_mixture and their pressure forms) are hidden stock: no recipe makes them, and MixtureHelper reads them as mixtures of their gases.
         Map.entry("hot_synthesis_mixture", new Gas(0, false, null)), Map.entry("cold_synthesis_mixture", new Gas(0, false, null)),
         Map.entry("sulfur_dioxide", new Gas(0, true, null)), Map.entry("liquid_sulfur_dioxide", new Gas(0, true, null)), Map.entry("hydrogen_chloride", new Gas(0, true, null)),
         Map.entry("vinyl_chloride", new Gas(0, true, null)), Map.entry("liquid_vinyl_chloride", new Gas(0, true, null)), Map.entry("ethylene_oxide", new Gas(0, true, null)),

@@ -274,8 +274,8 @@ public class ToxicGasGameTests {
         BlockPos at = new BlockPos(16, 2, 16);
         var separator = HaberBoschGameTests.separator(h.getLevel(),h.absolutePos(at));
         var port = h.getLevel().getCapability(net.neoforged.neoforge.capabilities.Capabilities.FluidHandler.BLOCK,h.absolutePos(at.above()),Direction.NORTH);
-        h.assertTrue(port.fill(new FluidStack(CEProcessFluids.COLD_SYNTHESIS_MIXTURE.get(), 800), EXECUTE) == 800,
-            "The formed separator holds one batch of ammonia mixture");
+        h.assertTrue(port.fill(HaberBoschGameTests.coldLoop(9000), EXECUTE) == 9000,
+            "The formed separator holds a chilled ammonia loop gas");
         separator.vent();
         h.assertTrue(clouds(h).stream().anyMatch(cloud -> cloud.blockPosition().closerThan(h.absolutePos(at), 2)),
             "Dismantling a separator releases its ammonia-bearing mixture as an irritant cloud");

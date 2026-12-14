@@ -16,12 +16,18 @@ public final class GasMixturePort implements IFluidHandler {
     private final IFluidHandler port;
     private final GasPassThrough through;
     private final net.createplant.block.entity.ReactorMachineBlockEntity reactor;
+    private final net.createplant.block.entity.ReactionTowerBlockEntity tower;
+    private final net.createplant.block.entity.AmmoniaSeparatorBlockEntity separator;
+    private final boolean column;
     private final boolean inlet, outlet;
 
     private GasMixturePort(IFluidHandler port, BlockEntity machine, boolean inlet, boolean outlet) {
         this.port = port;
         this.through = GasPassThrough.of(machine);
         this.reactor = machine instanceof net.createplant.block.entity.ReactorMachineBlockEntity reactor ? reactor : null;
+        this.tower = machine instanceof net.createplant.block.entity.ReactionTowerBlockEntity tower ? tower : null;
+        this.separator = machine instanceof net.createplant.block.entity.AmmoniaSeparatorBlockEntity separator ? separator : null;
+        this.column = machine instanceof net.createplant.block.entity.FractionatingColumnBlockEntity;
         this.inlet = inlet;
         this.outlet = outlet;
     }
@@ -93,6 +99,8 @@ public final class GasMixturePort implements IFluidHandler {
     @Override public int fill(FluidStack resource, FluidAction action) {
         if (!inlet) return outlet ? port.fill(resource, action) : 0;
         if (!MixtureHelper.composite(resource) || !MixtureHelper.isMixableGas(resource)) return port.fill(resource, action);
+        if (separator != null && separator.condenses(resource) && port.fill(resource, FluidAction.SIMULATE) > 0) return port.fill(resource, action);
+        if (column && net.createplant.chemistry.DistillationProfile.mixture(resource) != null && port.fill(resource, FluidAction.SIMULATE) > 0) return port.fill(resource, action);
         if (reactor != null && reactor.usesWhole(resource) && port.fill(resource, FluidAction.SIMULATE) > 0) return port.fill(resource, action);
         var components = MixtureHelper.components(resource);
         if (reactor == null) return fillComponents(resource, components, action);
@@ -101,14 +109,18 @@ public final class GasMixturePort implements IFluidHandler {
         finally { reactor.offer(List.of()); }
     }
 
+    /** The part of each component the machine takes in: all of it, or for a reaction tower what its recipe uses in proportion. */
+    private List<FluidStack> used(List<FluidStack> components) { return tower == null ? components : tower.usable(components); }
+
     private int fillComponents(FluidStack resource, List<FluidStack> components, FluidAction action) {
         double share = 1;
         int unused = 0;
         boolean anyUsed = false;
-        for (var component : components) {
-            int taken = port.fill(component, FluidAction.SIMULATE);
-            if (taken > 0) { anyUsed = true;share = Math.min(share, taken / (double) component.getAmount()); }
-            else unused += component.getAmount();
+        var used = used(components);
+        for (int i = 0; i < components.size(); i++) {
+            int taken = used.get(i).isEmpty() ? 0 : port.fill(used.get(i), FluidAction.SIMULATE);
+            if (taken > 0) { anyUsed = true;share = Math.min(share, taken / (double) used.get(i).getAmount());unused += components.get(i).getAmount() - used.get(i).getAmount(); }
+            else unused += components.get(i).getAmount();
         }
         // Air goes in by its gases wherever the machine uses one of them; a machine that uses none, such as a compressor, takes it as air.
         if ((!anyUsed || unused > 0 && through == null) && !MixtureHelper.isMixture(resource)) return port.fill(resource, action);
@@ -117,9 +129,12 @@ public final class GasMixturePort implements IFluidHandler {
         int accepted = (int) Math.floor(resource.getAmount() * share);
         if (accepted <= 0 || action.simulate()) return Math.max(0, accepted);
         int lost = 0;
-        for (var component : MixtureHelper.components(MixtureHelper.portion(resource, accepted))) {
-            int taken = port.fill(component, FluidAction.SIMULATE) > 0 ? port.fill(component, FluidAction.EXECUTE) : 0;
-            var left = component.copyWithAmount(component.getAmount() - taken);
+        var parts = MixtureHelper.components(MixtureHelper.portion(resource, accepted));
+        var partsUsed = used(parts);
+        for (int i = 0; i < parts.size(); i++) {
+            var part = partsUsed.get(i);
+            int taken = !part.isEmpty() && port.fill(part, FluidAction.SIMULATE) > 0 ? port.fill(part, FluidAction.EXECUTE) : 0;
+            var left = parts.get(i).copyWithAmount(parts.get(i).getAmount() - taken);
             if (left.isEmpty()) continue;
             if (through != null) through.add(left);
             else lost += left.getAmount();

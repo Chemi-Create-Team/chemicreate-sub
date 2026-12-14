@@ -91,12 +91,12 @@ public class ReactorGameTests {
         var vessel=build(h,ReactorModule.STIRRED,2);
         var feed=vessel.port(Direction.NORTH);
         var top=h.getLevel().getCapability(Capabilities.FluidHandler.BLOCK,h.absolutePos(BASE.offset(1,1,1)),Direction.UP);
-        h.assertTrue(feed.fill(new FluidStack(CEFluids.HYDROGEN_GAS.get(),500),EXECUTE)==500 && top!=null && top.drain(1000,SIMULATE).isEmpty(),
-            "Hydrogen waiting for its batch does not leave through the top");
-        feed.fill(new FluidStack(CEFluids.HYDROGEN_GAS.get(),250),EXECUTE);feed.fill(new FluidStack(CEFluids.NITROGEN_GAS.get(),250),EXECUTE);
-        run(vessel,200);
+        h.assertTrue(feed.fill(new FluidStack(CEProcessFluids.HYDROGEN_SULFIDE.get(),500),EXECUTE)==500 && top!=null && top.drain(1000,SIMULATE).isEmpty(),
+            "Hydrogen sulfide waiting for its batch does not leave through the top");
+        feed.fill(new FluidStack(CEFluids.OXYGEN_GAS.get(),750),EXECUTE);heat(vessel,com.simibubi.create.content.processing.recipe.HeatCondition.HEATED);
+        run(vessel,400);
         var out=top.drain(1000,SIMULATE);
-        h.assertTrue(out.is(CEProcessFluids.SYNTHESIS_GAS.get()) && out.getAmount()==1000,"The top gives the synthesis gas made: "+out.getAmount()+" "+out.getFluid());
+        h.assertTrue(out.is(net.createplant.registry.CESharedChemicals.SULFUR_DIOXIDE.get()) && out.getAmount()==500,"The top gives the sulfur dioxide made: "+out.getAmount()+" "+out.getFluid());
         h.succeed();
     }
     @GameTest(template = "test_reactor")
@@ -282,7 +282,7 @@ public class ReactorGameTests {
         var liquor=new FluidStack(CEMetals.COPPER_SULFATE_SOLUTION.get(),250);
         net.createplant.thermal.Concentration.set(liquor,2000);
         h.assertTrue(vessel.getTankInventory().fill(new FluidStack(Fluids.WATER,1000),EXECUTE)==1000
-            && port.fill(new FluidStack(CEFluids.NITROGEN_GAS.get(),200),EXECUTE)==200
+            && port.fill(new FluidStack(CEProcessFluids.HYDROGEN_SULFIDE.get(),200),EXECUTE)==200
             && net.createplant.thermal.TankGrade.STAINLESS.accepts(liquor),"Water is left in storage and another feed is waiting");
         h.assertTrue(port.fill(liquor,SIMULATE)==250 && vessel.getTankInventory().getFluid().is(Fluids.WATER),"A different compatible solution fits without changing a simulated fill");
         h.assertTrue(port.fill(liquor,EXECUTE)==250 && vessel.getTankInventory().getFluidAmount()==1250,"The actual side input stores the solution with the water");
@@ -397,22 +397,27 @@ public class ReactorGameTests {
         h.succeed();
     }
 
+    /** Carbon monoxide and hydrogen 1 : 1, each into the port as its own gas; returns what the port took. */
+    public static int fillSyngas(IFluidHandler port,int amount) {
+        return port.fill(new FluidStack(net.createplant.registry.CEProcessFluids.CARBON_MONOXIDE.get(),amount/2),EXECUTE)+port.fill(new FluidStack(CEFluids.HYDROGEN_GAS.get(),amount-amount/2),EXECUTE);
+    }
+
     private static void run(ReactorMachineBlockEntity be,int ticks) { speed(be,32);for (int i=0;i<ticks;i++) be.tickProcess(); }
 
     @GameTest(template="test_reactor",timeoutTicks=50)
     public static void simulatedHandlersAndExactBatchConservation(GameTestHelper h) {
         var be=build(h,ReactorModule.STIRRED,1);var input=in(be);var output=out(be);
-        var feed=new FluidStack(net.createplant.registry.CEPetroFluids.PROPYLENE.get(),1000);var gas=new FluidStack(net.createplant.registry.CEProcessFluids.PURIFIED_SYNGAS.get(),1000);
+        var feed=new FluidStack(net.createplant.registry.CEPetroFluids.PROPYLENE.get(),1000);
         h.assertTrue(input.fill(feed,SIMULATE)==1000 && input.getFluidInTank(0).isEmpty(),"Simulating fill never stores feed");
         h.assertTrue(!input.isFluidValid(0,new FluidStack(CEFluids.ARGON_GAS.get(),250)),"A gas no stirred recipe uses is not an input to a stirred batch");
-        input.fill(feed,EXECUTE);input.fill(gas,EXECUTE);run(be,120);
+        input.fill(feed,EXECUTE);fillSyngas(input,2000);run(be,120);
         h.assertTrue(input.getFluidInTank(0).getAmount()==1000 && output.getFluidInTank(0).isEmpty(),"Heat is required before consuming inputs");
         heat(be,com.simibubi.create.content.processing.recipe.HeatCondition.HEATED);run(be,300);
         h.assertTrue(input.getFluidInTank(0).isEmpty() && output.getFluidInTank(0).getAmount()==1000,"One batch consumes 1000 mB of each feed and makes exactly 1000 mB of butyraldehyde");
         FluidStack alias=output.getFluidInTank(0);alias.setAmount(1);
         h.assertTrue(output.getFluidInTank(0).getAmount()==1000 && output.drain(250,SIMULATE).getAmount()==250 && output.getFluidInTank(0).getAmount()==1000,"Queries and simulations cannot mutate owned buffers");
         h.assertTrue(input.drain(feed.copyWithAmount(1000),EXECUTE).isEmpty() && output.getFluidInTank(0).getAmount()==1000,"Feed can never be drained back out of any face");
-        input.fill(feed,EXECUTE);input.fill(gas,EXECUTE);h.setBlock(BASE.below(),Blocks.REDSTONE_BLOCK);run(be,100);
+        input.fill(feed,EXECUTE);fillSyngas(input,2000);h.setBlock(BASE.below(),Blocks.REDSTONE_BLOCK);run(be,100);
         h.assertTrue(input.getFluidInTank(0).getAmount()==1000 && be.status().equals("redstone"),"A redstone stop consumes no feed or progress");
         h.setBlock(BASE.below(),Blocks.AIR);speed(be,0);be.tickProcess();
         h.assertTrue(be.status().equals("speed") && input.getFluidInTank(0).getAmount()==1000,"Stopped rotation cannot advance a batch");
@@ -440,9 +445,9 @@ public class ReactorGameTests {
         speed(be,32);h.assertTrue(be.sections()==2 && receiver(be).calculateStressApplied()==32 && be.calculateStressApplied()==0,"A three-layer tank still runs two batches, charging 32 SU/RPM to the roof stirrer");
         int room=out(be).getTankCapacity(0),batches=room/1000;
         h.assertTrue(room==((StirredTankBlockEntity)be).getTankInventory().getCapacity(),"Each product buffer holds as much as the stirred tank itself: "+room);
-        for (int i=0;i<batches;i++) { in(be).fill(new FluidStack(net.createplant.registry.CEPetroFluids.PROPYLENE.get(),1000),EXECUTE);in(be).fill(new FluidStack(net.createplant.registry.CEProcessFluids.PURIFIED_SYNGAS.get(),1000),EXECUTE);run(be,300); }
+        for (int i=0;i<batches;i++) { in(be).fill(new FluidStack(net.createplant.registry.CEPetroFluids.PROPYLENE.get(),1000),EXECUTE);fillSyngas(in(be),2000);run(be,300); }
         h.assertTrue(out(be).getFluidInTank(0).getAmount()==batches*1000,"Finite liquid output capacity holds exactly its batches");
-        in(be).fill(new FluidStack(net.createplant.registry.CEPetroFluids.PROPYLENE.get(),1000),EXECUTE);in(be).fill(new FluidStack(net.createplant.registry.CEProcessFluids.PURIFIED_SYNGAS.get(),1000),EXECUTE);run(be,600);
+        in(be).fill(new FluidStack(net.createplant.registry.CEPetroFluids.PROPYLENE.get(),1000),EXECUTE);fillSyngas(in(be),2000);run(be,600);
         h.assertTrue(in(be).getFluidInTank(0).getAmount()==1000,"A full liquid product buffer consumes no feed");
         h.assertTrue(be.status().equals("output"),"A full product buffer is reported as a full output, not as a missing recipe: "+be.status());
         out(be).drain(1000,EXECUTE);run(be,300);h.assertTrue(in(be).getFluidInTank(0).isEmpty() && out(be).getFluidInTank(0).getAmount()==batches*1000,"Making room permits exactly one further batch");
@@ -463,8 +468,6 @@ public class ReactorGameTests {
     public static void stirredReactorRunsGasReactionsWithItemsAndBurnerHeat(GameTestHelper h) {
         var gas=build(h,ReactorModule.STIRRED,2);
         speed(gas,32);h.assertTrue(gas.formed() && receiver(gas).calculateStressApplied()==32,"Two agitator stages form a stirred reactor of 32 SU/RPM");
-        in(gas).fill(new FluidStack(CEFluids.HYDROGEN_GAS.get(),1500),EXECUTE);in(gas).fill(new FluidStack(CEFluids.NITROGEN_GAS.get(),500),EXECUTE);run(gas,100);
-        h.assertTrue(in(gas).getFluidInTank(0).isEmpty() && in(gas).getFluidInTank(1).isEmpty() && out(gas).getFluidInTank(0).getAmount()==2000,"Two stages mix two batches of hydrogen and nitrogen into 2000 mB of synthesis gas");
         var hot=assemble(h.getLevel(),h.absolutePos(new BlockPos(12,2,4)),ReactorModule.STIRRED,1);
         var items=h.getLevel().getCapability(Capabilities.ItemHandler.BLOCK,hot.getBlockPos().offset(2,0,1),Direction.EAST);
         var jacket=h.getLevel().getCapability(Capabilities.FluidHandler.BLOCK,hot.getBlockPos().offset(0,0,1),Direction.WEST);
@@ -600,7 +603,7 @@ public class ReactorGameTests {
                 // A reaction that stops at its equilibrium needs a well-filled loop (a gas buffer stands in for it) and passes the feed over the beds until it has reacted.
                 var thermo=net.createplant.chemistry.ReactionThermochemistry.of(recipe.id());
                 boolean padded=thermo!=null && thermo.reversible() && recipe.outputs().size()==1;
-                if (padded) ReactionTowerGameTests.pressurise(tower,FluidForm.HOT_SYNTHESIS_MIXTURE.stack(1),3);
+                if (padded) ReactionTowerGameTests.pressurise(tower,FluidForm.HOT_AMMONIA.stack(1),3);
                 for (int pass=0;pass<(padded ? 60 : 1) && (pass==0 || !tower.tank(0).isEmpty());pass++) tower.process(recipe.ticks());
                 var made=new HashMap<net.minecraft.world.level.material.Fluid,Integer>();
                 for (int i=2;i<(padded ? 3 : 4);i++) if (!tower.tank(i).isEmpty()) made.merge(tower.tank(i).getFluid(),tower.tank(i).getAmount(),Integer::sum);

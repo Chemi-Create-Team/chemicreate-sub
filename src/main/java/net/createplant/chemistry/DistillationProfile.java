@@ -37,8 +37,43 @@ public final class DistillationProfile {
         REGISTERED.add(fraction);
     }
     public static synchronized java.util.List<Fraction> registered() { return java.util.List.copyOf(REGISTERED); }
-    public static Fraction fraction(String id) { return Fractions.ALL.get(id); }
-    public static Fraction fraction(FluidStack feed) { return Fractions.ALL.values().stream().filter(r->net.createplant.thermal.ThermalStreams.accepts(feed,r.input())).findFirst().orElse(null); }
+    public static Fraction fraction(String id) { return id.startsWith(MIXTURE) ? MIXTURES.computeIfAbsent(id,DistillationProfile::parseMixture) : Fractions.ALL.get(id); }
+    public static Fraction fraction(FluidStack feed) { return Fractions.ALL.values().stream().filter(r->net.createplant.thermal.ThermalStreams.accepts(feed,r.input())).findFirst().orElseGet(()->mixture(feed)); }
+    /** A gas mixture splits into its components: the id names the composition, one cut for each gas, boiling lowest first, of a batch of {@link #MIXTURE_BATCH} mB. */
+    private static final String MIXTURE="mixture:";
+    private static final int MIXTURE_BATCH=1000, MIXTURE_STEP=50, MIXTURE_TICKS=80;
+    private static final java.util.Map<String,Fraction> MIXTURES=new java.util.concurrent.ConcurrentHashMap<>();
+    /**
+     * The fractionation of a gas mixture that is not air, or null when it has fewer than two or more than five components or is not a mixture of gases. Each component's share is rounded
+     * to {@link #MIXTURE_STEP} mB of the batch (at least one step), so streams that differ by less than that go through the same column fill.
+     */
+    public static Fraction mixture(FluidStack feed) {
+        if(feed.isEmpty() || feed.is(CEFluids.AIR_GAS.get()) || !net.createplant.mixture.MixtureHelper.composite(feed) || !net.createplant.mixture.MixtureHelper.isMixableGas(feed))return null;
+        var contents=net.createplant.mixture.MixtureHelper.extractContents(feed);
+        int total=contents.totalAmount(),steps=MIXTURE_BATCH/MIXTURE_STEP;
+        if(contents.amounts().size()<2 || contents.amounts().size()>SLOTS-1)return null;
+        var units=new java.util.TreeMap<net.minecraft.resources.ResourceLocation,Integer>();
+        int sum=0;
+        for(var entry:contents.amounts().entrySet()){int unit=Math.max(1,(int)Math.round((double)entry.getValue()*steps/total));units.put(entry.getKey(),unit);sum+=unit;}
+        var largest=java.util.Collections.max(units.entrySet(),java.util.Map.Entry.comparingByValue());
+        if(largest.getValue()+steps-sum<1)return null;
+        largest.setValue(largest.getValue()+steps-sum);
+        var id=new StringBuilder(MIXTURE);
+        units.forEach((key,unit)->id.append(id.length()>MIXTURE.length() ? "," : "").append(key).append('*').append(unit*MIXTURE_STEP));
+        return fraction(id.toString());
+    }
+    private static Fraction parseMixture(String id) {
+        try {
+            var amounts=new java.util.TreeMap<net.minecraft.resources.ResourceLocation,Integer>();
+            for(var entry:id.substring(MIXTURE.length()).split(",")){var at=entry.lastIndexOf('*');amounts.put(net.minecraft.resources.ResourceLocation.parse(entry.substring(0,at)),Integer.parseInt(entry.substring(at+1)));}
+            if(amounts.size()<2 || amounts.size()>SLOTS-1)return null;
+            var input=net.createplant.mixture.MixtureHelper.createStack(new net.createplant.mixture.MixtureContents(amounts),false);
+            if(input.isEmpty() || input.getAmount()!=MIXTURE_BATCH || !net.createplant.mixture.MixtureHelper.isMixableGas(input))return null;
+            var outputs=net.createplant.mixture.MixtureHelper.components(input).stream().map(part->new FluidStack(part.getFluid(),part.getAmount()))
+                .sorted(java.util.Comparator.comparingDouble(net.createplant.thermal.FluidMaterials::boilingOrder)).toList();
+            return new Fraction(id,MIXTURE_TICKS,input,outputs);
+        } catch(RuntimeException error) { return null; }
+    }
     private static final int[] FRACTION_LAYERS={24,20,14,8,0};
     public static int requiredHeight(String recipe) {
         var fraction=fraction(recipe);

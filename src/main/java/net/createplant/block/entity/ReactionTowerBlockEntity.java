@@ -271,10 +271,10 @@ public class ReactionTowerBlockEntity extends PlantFluidTankBlockEntity implemen
     private IFluidHandler fluidPort(Direction side) {
         var owner = side == null ? null : owner();
         if (owner == null) return null;
-        if (side == Direction.DOWN && owner == this) return bottomCentre;
+        if (side == Direction.DOWN && owner == this) return net.createplant.mixture.GasMixturePort.outlet(bottomCentre, owner);
         if (!outer(side)) return null;
         int y = worldPosition.getY() - owner.worldPosition.getY();
-        return y == 0 ? net.createplant.mixture.GasMixturePort.inlet(owner.bottomSide, owner)
+        return y == 0 ? net.createplant.mixture.GasMixturePort.both(owner.bottomSide, owner)
             : y == layers() - 1 ? net.createplant.mixture.GasMixturePort.outlet(owner.topSide, owner) : null;
     }
     /** Catalysts through the top; solid feed and products at the outer sides of the bottom layer. */
@@ -327,6 +327,33 @@ public class ReactionTowerBlockEntity extends PlantFluidTankBlockEntity implemen
     public ProcessRecipe recipe() {
         for (var recipe : candidates()) if (feeds(recipe)) return recipe;
         return null;
+    }
+    /**
+     * The part of each gas component of a mixed feed that a recipe the tower can run takes, in the recipe's proportions beside what the feed buffers already hold,
+     * so the scarcest component sets the intake. The rest of the gas passes through. Called on the owner.
+     */
+    public List<FluidStack> usable(List<FluidStack> offered) {
+        var used = new ArrayList<FluidStack>(java.util.Collections.nCopies(offered.size(), FluidStack.EMPTY));
+        for (var recipe : candidates()) {
+            int size = recipe.inputs().size();
+            if (size > 2 || size < 2 && !tanks[1].isEmpty()) continue;
+            int[] source = new int[size];
+            double batches = Double.MAX_VALUE;
+            for (int slot = 0; slot < size && batches > 0; slot++) {
+                source[slot] = -1;
+                for (int i = 0; i < offered.size() && source[slot] < 0; i++)
+                    if (recipe.accepts(slot, offered.get(i)) && (tanks[slot].isEmpty() || FluidThermal.mixable(tanks[slot], offered.get(i)))) source[slot] = i;
+                if (source[slot] < 0 && (tanks[slot].isEmpty() || !recipe.accepts(slot, tanks[slot]))) batches = 0;
+                else batches = Math.min(batches, (tanks[slot].getAmount() + (source[slot] < 0 ? 0 : offered.get(source[slot]).getAmount())) / (double) recipe.inputs().get(slot).getAmount());
+            }
+            if (batches <= 0) continue;
+            for (int slot = 0; slot < size; slot++) if (source[slot] >= 0) {
+                var gas = offered.get(source[slot]);
+                used.set(source[slot], gas.copyWithAmount(Math.clamp((long) Math.floor(batches * recipe.inputs().get(slot).getAmount()) - tanks[slot].getAmount(), 0, gas.getAmount())));
+            }
+            break;
+        }
+        return used;
     }
     private boolean feeds(ProcessRecipe recipe) {
         boolean any = false;

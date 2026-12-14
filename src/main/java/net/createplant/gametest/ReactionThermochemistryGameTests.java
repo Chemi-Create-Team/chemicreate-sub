@@ -69,10 +69,10 @@ public class ReactionThermochemistryGameTests {
             var owner=ReactionTowerGameTests.tower(h.getLevel(),h.absolutePos(new BlockPos(5+run*8,3,5)),3,new ItemStack(CEItems.IRON_CATALYST.get()));
             ReactionTowerGameTests.heat(owner);
             var port=ReactionTowerGameTests.port(owner);
-            h.assertTrue(port.fill(FluidForm.COMPRESSED_SYNTHESIS_FEED.stack(sizes[run]),EXECUTE)==sizes[run],"The feed fits");
+            h.assertTrue(port.fill(ReactionTowerGameTests.synthesisFeed(sizes[run]),EXECUTE)==sizes[run],"The feed fits");
             owner.process(100);
-            int left=owner.tank(0).getAmount(),made=owner.tank(2).getAmount(),used=sizes[run]-left;
-            h.assertTrue(Math.abs(made*10L-used*9L)<=20,"Mass is conserved exactly: "+used+" mB taken, "+made+" made");
+            int left=owner.tank(0).getAmount()+owner.tank(1).getAmount(),made=owner.tank(2).getAmount(),used=sizes[run]-left;
+            h.assertTrue(Math.abs(made*2L-used)<=4,"Mass is conserved exactly: "+used+" mB taken, "+made+" made");
             share[run]=owner.conversion();
             h.assertTrue(share[run]>0 && owner.bedKelvin()>650 && owner.bedBar()>1,"The beds report their conditions: "+owner.bedKelvin()+" K "+owner.bedBar()+" bar");
             if(run==0)h.assertTrue(share[0]<.9 && used>0 && used<sizes[0],"Low pressure converts only part of the batch: "+share[0]+" "+used);
@@ -88,7 +88,7 @@ public class ReactionThermochemistryGameTests {
         for(int run=0;run<2;run++){
             var owner=ReactionTowerGameTests.tower(h.getLevel(),h.absolutePos(new BlockPos(5+run*8,3,5)),3,new ItemStack(CEItems.IRON_CATALYST.get()));
             owner.getLevel().setBlockAndUpdate(owner.getBlockPos().offset(-1,-1,-1),AllBlocks.BLAZE_BURNER.get().defaultBlockState().setValue(BlazeBurnerBlock.HEAT_LEVEL,levels[run]));
-            ReactionTowerGameTests.port(owner).fill(FluidForm.COMPRESSED_SYNTHESIS_FEED.stack(60000),EXECUTE);
+            ReactionTowerGameTests.port(owner).fill(ReactionTowerGameTests.synthesisFeed(60000),EXECUTE);
             owner.process(5);
             share[run]=owner.conversion();
         }

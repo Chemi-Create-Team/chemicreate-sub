@@ -174,7 +174,11 @@ public class FractionatingColumnBlockEntity extends SmartBlockEntity implements 
         var fraction=DistillationProfile.fraction(recipe);
         return fraction==null || slot<0 || slot>fraction.outputs().size() ? FluidStack.EMPTY : slot==0 ? fraction.input() : fraction.outputs().get(slot-1);
     }
-    public FluidStack content(int slot) { var fluid=template(activeRecipe,slot);return fluid.isEmpty() || stock(slot)<=0 ? FluidStack.EMPTY : fluid.copyWithAmount(stock(slot)); }
+    public FluidStack content(int slot) {
+        var fluid=template(activeRecipe,slot);
+        if(fluid.isEmpty() || stock(slot)<=0)return FluidStack.EMPTY;
+        return net.createplant.mixture.MixtureHelper.isMixture(fluid) ? net.createplant.mixture.MixtureHelper.createStack(net.createplant.mixture.MixtureHelper.extractContents(fluid).resized(stock(slot)),net.createplant.mixture.MixtureHelper.data(fluid),false) : fluid.copyWithAmount(stock(slot));
+    }
     public float progress() { return progress; }
     public String status() { return status; }
     public boolean running() { return running; }

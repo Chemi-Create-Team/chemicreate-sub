@@ -18,7 +18,7 @@ public final class Compression {
     public static synchronized List<Step> steps() {
         if(steps==null)steps=List.of(
             new Step(new FluidStack(CEFluids.AIR_GAS.get(),1),FluidForm.COMPRESSED_AIR.stack(1)),
-            new Step(new FluidStack(CEProcessFluids.SYNTHESIS_GAS.get(),1),FluidForm.COMPRESSED_SYNTHESIS_FEED.stack(1)),
+            new Step(new FluidStack(CEFluids.NITROGEN_GAS.get(),1),FluidForm.PRESSURISED_NITROGEN.stack(1)),
             new Step(new FluidStack(CEFluids.HYDROGEN_GAS.get(),1),FluidForm.PRESSURISED_HYDROGEN.stack(1)),
             new Step(FluidForm.PRESSURISED_HYDROGEN.stack(1),FluidForm.COMPRESSED_HYDROGEN.stack(1)),
             new Step(new FluidStack(CEProcessFluids.CARBON_MONOXIDE.get(),1),FluidForm.PRESSURISED_CARBON_MONOXIDE.stack(1)));

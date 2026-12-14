@@ -42,6 +42,26 @@ public final class FractionationPonderScenes {
         text(scene,util,OWNER,"fractionating_column.empty");scene.markAsFinished();
     }
 
+    /** A gas mixture split into its gases: the washed syngas, 40 % carbon monoxide and 60 % hydrogen, into one cut for each. */
+    public static void mixture(SceneBuilder builder, SceneBuildingUtil util) {
+        String recipe = "mixture:create_refinery_n_reactors:carbon_monoxide*400,create_refinery_n_reactors:hydrogen_gas*600";
+        var scene = begin(builder, "fractionating_column_mixture", 2);
+        PonderText.build(scene, util, 8, 1, 13, 8, 2, 13, Direction.DOWN);
+        text(scene, util, OWNER, "fractionating_column_mixture.build");
+        input(scene, util, 2);
+        text(scene, util, OWNER.east().above(), "fractionating_column_mixture.feed");
+        preview(scene, 2, recipe, false);
+        var fraction = DistillationProfile.fraction(recipe);
+        for (int slot = 1; slot <= fraction.outputs().size(); slot++) {
+            int layer = DistillationProfile.fractionLayer(slot, 2, fraction.outputs().size());
+            output(scene, util, layer, 1 - layer);
+        }
+        preview(scene, 2, recipe, true);
+        text(scene, util, OWNER.above(), "fractionating_column_mixture.outputs");
+        text(scene, util, OWNER, "fractionating_column.empty");
+        scene.markAsFinished();
+    }
+
     public static void synthetic(SceneBuilder builder, SceneBuildingUtil util) {
         int height = 5;
         String recipe = "distill_synthetic_crude";

@@ -77,10 +77,9 @@ public final class RecipeVisibilityGameTests {
         }
         h.assertTrue(
                 visited.contains(CEFluids.AMMONIA_GAS.get())
-                        && visited.contains(CEProcessFluids.SYNTHESIS_GAS.get())
                         && visited.contains(CEFluids.HYDROGEN_GAS.get())
                         && visited.contains(CEFluids.NITROGEN_GAS.get()),
-                "Nitric acid and ammonia trace back through synthesis gas to H2 and N2");
+                "Nitric acid and ammonia trace back to H2 and N2");
         var powder =
                 h.getLevel()
                         .getRecipeManager()
@@ -100,15 +99,8 @@ public final class RecipeVisibilityGameTests {
         h.assertTrue(
                 ponder.components().contains("minecraft:gunpowder")
                         && ponder.steps().stream()
-                                .anyMatch(s -> "operation:haber_bosch".equals(s.process().recipe()))
-                        && ponder.steps().stream()
-                                .anyMatch(
-                                        s ->
-                                                s.process()
-                                                        .recipe()
-                                                        .endsWith(
-                                                                "pressure_reaction/synthesis_gas")),
-                "Gunpowder Ponder actually shows the H2/N2 mixing and synthesis steps");
+                                .anyMatch(s -> "operation:haber_bosch".equals(s.process().recipe())),
+                "Gunpowder Ponder actually shows the synthesis step");
         h.succeed();
     }
 
@@ -135,9 +127,9 @@ public final class RecipeVisibilityGameTests {
         var haber = ManufacturingRecipe.resolve(h.getLevel(), "operation:haber_bosch");
         var ammonia = PlantProcess.ammoniaSynthesis().getFirst();
         h.assertTrue(haber.fluids().equals(ammonia.fluids())
-                && FluidForm.COMPRESSED_SYNTHESIS_FEED.matches(haber.fluids().getFirst())
+                && FluidForm.PRESSURISED_NITROGEN.matches(haber.fluids().get(0)) && FluidForm.PRESSURISED_HYDROGEN.matches(haber.fluids().get(1))
                 && haber.catalyst().is(CEItems.IRON_CATALYST.get()),
-            "Ponder and JEI both show the live compressed feed and iron catalyst");
+            "Ponder and JEI both show the live nitrogen and hydrogen feed and iron catalyst");
         h.succeed();
     }
 }

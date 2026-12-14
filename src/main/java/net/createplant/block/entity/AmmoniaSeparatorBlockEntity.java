@@ -3,6 +3,7 @@ package net.createplant.block.entity;
 import java.util.List;
 import net.createplant.chemistry.ProcessModule;
 import net.createplant.chemistry.ProcessRecipe;
+import net.createplant.mixture.MixtureHelper;
 import net.createplant.registry.*;
 import net.createplant.thermal.*;
 import net.minecraft.core.*;
@@ -16,7 +17,7 @@ import net.neoforged.neoforge.capabilities.*;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 
-/** Fixed ammonia/coolant separation and independent graded water/steam pass-through buffers. */
+/** Coolant flashing, condensation of the vapours of a cooled gas mixture, and independent graded water/steam pass-through buffers. */
 public class AmmoniaSeparatorBlockEntity extends PlantFluidTankBlockEntity {
     private final ThermalFluidTank feed=tank(),liquid=tank(),recycle=tank(),water=tank(),steam=tank();
     private double progress;
@@ -43,6 +44,36 @@ public class AmmoniaSeparatorBlockEntity extends PlantFluidTankBlockEntity {
     private static final class Recipes { static final List<ProcessRecipe> ALL=ProcessRecipe.all().stream().filter(r->r.module()==ProcessModule.GAS_LIQUID_SEPARATOR).toList(); }
     public static List<ProcessRecipe> recipes(){return Recipes.ALL;}
     private static ProcessRecipe recipe(FluidStack input){return recipes().stream().filter(r->r.accepts(0,input)).findFirst().orElse(null);}
+    /** The mixture's vapours that condense at the stream's temperature: those with a liquid form whose boiling point at their partial pressure (the stream's pressure times their share of the moles) is above it. */
+    private static List<FluidStack> condensing(FluidStack stream){
+        if(!MixtureHelper.isMixableGas(stream))return List.of();
+        return MixtureHelper.components(stream).stream().filter(part->{
+            var pair=PhaseChange.ofVapour(part);
+            return pair!=null && part.getAmount()>=pair.ratio() && FluidState.kelvin(part)<FluidState.boilingKelvin(part,FluidState.pascal(part)*part.getAmount()/stream.getAmount());
+        }).toList();
+    }
+    /** Whether a gas mixture has a vapour that condenses, so the drum takes it whole and sends what stays gas out of its gas outlet. */
+    public boolean condenses(FluidStack stream){var root=owner();return root!=null && root.takesCondensing(stream);}
+    private boolean takesCondensing(FluidStack stream){return water.isEmpty() && steam.isEmpty() && (feed.isEmpty() || FluidThermal.mixable(feed.getFluid(),stream)) && !condensing(stream).isEmpty();}
+    /** Condenses the vapours of the mixture in the feed to liquid, whole millibuckets of liquid at a time, and moves the rest of the gas to the gas outlet. */
+    private boolean condense(){
+        var stream=feed.getFluid();
+        if(stream.isEmpty() || !water.isEmpty() || !steam.isEmpty())return false;
+        var rest=stream;FluidStack made=FluidStack.EMPTY;
+        for(var part:condensing(stream)){
+            var liquid=part.copyWithAmount(part.getAmount()/PhaseChange.ofVapour(part).ratio());
+            if(!made.isEmpty() && !FluidThermal.compatible(made,liquid))continue;
+            rest=MixtureHelper.removeComponent(rest,part,liquid.getAmount()*PhaseChange.ofVapour(part).ratio()).remaining();
+            made=made.isEmpty() ? liquid : MixtureHelper.merge(made,liquid,true);
+        }
+        if(made.isEmpty() || this.liquid.fill(made,IFluidHandler.FluidAction.SIMULATE)!=made.getAmount() || !rest.isEmpty() && recycle.fill(rest,IFluidHandler.FluidAction.SIMULATE)!=rest.getAmount()){ProductionMonitor.limitedBy(this,"output");return false;}
+        feed.drain(stream.getAmount(),IFluidHandler.FluidAction.EXECUTE);
+        this.liquid.fill(made,IFluidHandler.FluidAction.EXECUTE);
+        if(!rest.isEmpty())recycle.fill(rest,IFluidHandler.FluidAction.EXECUTE);
+        ProductionMonitor.produced(this,made.getAmount()+rest.getAmount(),0,0);
+        changed();
+        return true;
+    }
     private void changed(){syncNeeded=true;setChanged();}
     public FluidStack feed(){return feed.getFluid().copy();}
     public FluidStack liquid(){return liquid.getFluid().copy();}
@@ -70,7 +101,11 @@ public class AmmoniaSeparatorBlockEntity extends PlantFluidTankBlockEntity {
     public void process(double seconds){
         if(!ready() || !Double.isFinite(seconds) || seconds<=0)return;
         var recipe=water.isEmpty() && steam.isEmpty() ? recipe(feed.getFluid()) : null;
-        if(recipe==null){ProductionMonitor.limitedBy(this,"feed");setSeparating(false);return;}
+        if(recipe==null){
+            boolean condensed=condense();
+            if(!condensed)ProductionMonitor.limitedBy(this,"feed");
+            setSeparating(condensed);return;
+        }
         int size=getWidth()*getWidth()*getHeight();
         ProductionMonitor.plan(this,ProductionMonitor.batchRate(ProductionMonitor.fluids(recipe.outputs()),size,((recipe.ticks()+4)/5)*5,1),0,0);
         int feedCount=feed.getFluidAmount()/recipe.inputs().getFirst().getAmount();
@@ -117,6 +152,7 @@ public class AmmoniaSeparatorBlockEntity extends PlantFluidTankBlockEntity {
             if(!live() || mode!=Mode.INLET || slot<0 || slot>2 || stack.isEmpty())return false;
             if(slot==0 && TwoPhase.is(stack))return root.separateStream(stack,IFluidHandler.FluidAction.SIMULATE)>0;
             if(slot!=0)return !root.chemicalContents() && (slot==1 ? net.createplant.thermal.FluidState.liquidWater(stack) : Steam.is(stack));
+            if(root.condenses(stack))return true;
             var recipe=recipe(stack);return recipe!=null && root.water.isEmpty() && root.steam.isEmpty() && (root.liquid.isEmpty() || FluidThermal.compatible(root.liquid.getFluid(),root.product(recipe,0,1,stack))) && (root.recycle.isEmpty() || FluidThermal.compatible(root.recycle.getFluid(),root.product(recipe,1,1,stack)));
         }
         public int fill(FluidStack stack,FluidAction action){if(TwoPhase.is(stack))return live() && mode==Mode.INLET ? root.separateStream(stack,action) : 0;for(int slot=0;slot<getTanks();slot++)if(isFluidValid(slot,stack))return input(slot).fill(stack,action);return 0;}

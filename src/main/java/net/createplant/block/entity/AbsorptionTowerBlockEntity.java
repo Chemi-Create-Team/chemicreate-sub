@@ -6,10 +6,12 @@ import net.createplant.block.LargeAbsorptionTowerBlock;
 import net.createplant.chemistry.ReactorModule;
 import net.createplant.mixture.GasMixturePort;
 import net.createplant.mixture.MixtureHelper;
+import net.createplant.registry.CEChlorAlkali;
 import net.createplant.registry.CEFluids;
 import net.createplant.registry.CEProcessFluids;
 import net.createplant.registry.CEReactor;
 import net.createplant.registry.CEThermal;
+import net.createplant.registry.CEWaterTreatment;
 import net.createplant.thermal.FluidThermal;
 import net.createplant.thermal.Steam;
 import net.createplant.thermal.SteamCondensate;
@@ -77,68 +79,73 @@ public class AbsorptionTowerBlockEntity extends StackedReactorBlockEntity {
         if (side != facing || !cell.equals(worldPosition.relative(facing))) return null;
         return switch (part) {
             case BOTTOM -> bottom.processPort(2, 1, false, true);
-            case INLET -> washingInlet(GasMixturePort.inlet(bottom.processPort(0, 1, true, false), bottom));
+            case INLET -> washingInlet(bottom, GasMixturePort.inlet(bottom.processPort(0, 1, true, false), bottom));
             case TOP -> GasMixturePort.outlet(bottom.processPort(3, 1, false, true), bottom);
             case MIDDLE -> null;
         };
     }
 
+    /** A cold gas the wash takes whole: steam with the gases that do not dissolve into the water, or a gas mixture holding an acid gas for the caustic. */
     private static boolean washedFeed(FluidStack stack) {
         if (!MixtureHelper.gas(stack)) return false;
         var components=MixtureHelper.components(stack);
-        if (!stack.getOrDefault(CEThermal.CONDENSATE.get(),false)
-            && components.stream().noneMatch(part -> Steam.is(part) || part.getOrDefault(CEThermal.CONDENSATE.get(),false))) return false;
-        return components.stream().anyMatch(part -> !Steam.is(part)) && components.stream().allMatch(part ->
-            Steam.is(part) || part.is(CEProcessFluids.WATER_GAS.get()) || part.is(CEProcessFluids.CARBON_MONOXIDE.get()) || part.is(CEFluids.HYDROGEN_GAS.get()));
+        if (!components.stream().allMatch(part -> Steam.is(part) || acid(part) || part.is(CEProcessFluids.CARBON_MONOXIDE.get())
+            || part.is(CEFluids.HYDROGEN_GAS.get()) || part.is(CEFluids.NITROGEN_GAS.get())) || components.stream().allMatch(Steam::is)) return false;
+        return stack.getOrDefault(CEThermal.CONDENSATE.get(),false)
+            || components.stream().anyMatch(part -> Steam.is(part) || part.getOrDefault(CEThermal.CONDENSATE.get(),false))
+            || MixtureHelper.composite(stack) && components.stream().anyMatch(AbsorptionTowerBlockEntity::acid);
     }
 
-    /** The washed gas, the water and the steam still held short of a whole mB of water. */
-    private record Wash(SteamCondensate.Split split, int held) { }
+    /** The acid gases the caustic soda takes out of any mixture: 250 mB of caustic soda solution for each 1000 mB of them, hydrogen sulfide first. */
+    private static boolean acid(FluidStack part) { return part.is(CEProcessFluids.HYDROGEN_SULFIDE.get()) || part.is(CEProcessFluids.CARBON_DIOXIDE.get()); }
+    private static final int ACID_PER_CAUSTIC = 4;
 
-    private SteamCondensate.Split washed(FluidStack feed, int amount) { return wash(feed, amount).split(); }
+    /** The washed gas, the water or scrubber liquor, the steam still held short of a whole mB of water and the caustic soda the acid gases took. */
+    private record Wash(SteamCondensate.Split split, int held, int caustic) { }
 
-    /** The cold water condenses all the steam: whole mB of water leave, the rest of a mB is held until more steam makes it whole. */
-    private Wash wash(FluidStack feed, int amount) {
+    private SteamCondensate.Split washed(StackedReactorBlockEntity bottom, FluidStack feed, int amount) { return wash(bottom, feed, amount).split(); }
+
+    /** The cold water condenses all the steam: whole mB of water leave, the rest of a mB is held until more steam makes it whole. The caustic soda in the tower then takes the acid gases. */
+    private Wash wash(StackedReactorBlockEntity bottom, FluidStack feed, int amount) {
         var portion=MixtureHelper.portion(feed,amount);
         var steam=MixtureHelper.components(portion).stream().filter(Steam::is).findFirst().orElse(FluidStack.EMPTY);
         if (heldSteam>0 && !steam.isEmpty()) portion=MixtureHelper.merge(portion,steam.copyWithAmount(heldSteam),true);
         var split=SteamCondensate.separate(portion,FluidThermal.kelvin(feed),Integer.MAX_VALUE);
         int held=steam.isEmpty() ? heldSteam : 0;
+        var gas=split.gas();
         if (!steam.isEmpty()) {
-            var dry=FluidStack.EMPTY;
+            gas=FluidStack.EMPTY;
             for (var part:MixtureHelper.components(split.gas())) {
                 if (Steam.is(part)) { held+=part.getAmount();continue; }
-                part.set(CEThermal.CONDENSATE.get(),true);
-                dry=MixtureHelper.merge(dry,part,true);
+                gas=MixtureHelper.merge(gas,part,true);
             }
-            split=new SteamCondensate.Split(dry,split.water());
         }
-        return new Wash(washed(split,FluidThermal.kelvin(feed)),held);
-    }
-
-    private static SteamCondensate.Split washed(SteamCondensate.Split split, double kelvin) {
-        var product=split.gas().copy();
-        if (product.is(CEProcessFluids.WATER_GAS.get())) {
-            var clean=new FluidStack(CEProcessFluids.PURIFIED_SYNGAS.get(),product.getAmount());
-            FluidThermal.processComponents(product,clean);
-            product=SteamCondensate.withTemperature(clean,kelvin);
-        }
-        if (MixtureHelper.isMixture(product)) {
-            product=FluidStack.EMPTY;
-            for (var component:MixtureHelper.components(split.gas())) {
-                component.remove(CEThermal.CONDENSATE.get());
-                product=MixtureHelper.merge(product,component,true);
+        int budget=bottom.processStock(1,CEChlorAlkali.CAUSTIC_SODA.get())*ACID_PER_CAUSTIC,removed=0;
+        var parts=new ArrayList<>(MixtureHelper.components(gas));
+        parts.sort(java.util.Comparator.comparing((FluidStack part) -> !part.is(CEProcessFluids.HYDROGEN_SULFIDE.get())));
+        var clean=FluidStack.EMPTY;
+        for (var part:parts) {
+            if (acid(part) && budget>0) {
+                int taken=Math.min(budget,part.getAmount());
+                budget-=taken;removed+=taken;
+                part=part.copyWithAmount(part.getAmount()-taken);
+                if (part.isEmpty()) continue;
             }
-        } else product.remove(CEThermal.CONDENSATE.get());
-        return new SteamCondensate.Split(product,split.water());
+            part.remove(CEThermal.CONDENSATE.get());
+            clean=MixtureHelper.merge(clean,part,true);
+        }
+        int caustic=(removed+ACID_PER_CAUSTIC-1)/ACID_PER_CAUSTIC;
+        var water=split.water();
+        if (caustic>0) water=SteamCondensate.withTemperature(new FluidStack(CEWaterTreatment.SULFUR_SCRUBBER_LIQUOR.get(),caustic+water.getAmount()),FluidThermal.kelvin(feed));
+        return new Wash(new SteamCondensate.Split(clean,water),held,caustic);
     }
 
-    private boolean hasWashCapacity(SteamCondensate.Split output) {
-        return storeProcessOutput(2,output.water(),IFluidHandler.FluidAction.SIMULATE)==output.water().getAmount()
-            && storeProcessOutput(3,output.gas(),IFluidHandler.FluidAction.SIMULATE)==output.gas().getAmount();
+    private boolean hasWashCapacity(StackedReactorBlockEntity bottom, SteamCondensate.Split output) {
+        return bottom.storeProcessOutput(2,output.water(),IFluidHandler.FluidAction.SIMULATE)==output.water().getAmount()
+            && bottom.storeProcessOutput(3,output.gas(),IFluidHandler.FluidAction.SIMULATE)==output.gas().getAmount();
     }
 
-    private IFluidHandler washingInlet(IFluidHandler legacy) {
+    private IFluidHandler washingInlet(StackedReactorBlockEntity bottom, IFluidHandler legacy) {
         int generation=portGeneration();
         return new IFluidHandler() {
             @Override public int getTanks() { return legacy.getTanks(); }
@@ -153,19 +160,20 @@ public class AbsorptionTowerBlockEntity extends StackedReactorBlockEntity {
                 if (level==null || action.execute() && level.isClientSide || generation!=portGeneration() || level.hasNeighborSignal(worldPosition)
                     || !water && FluidThermal.kelvin(feed)>SteamCondensate.BOILING_KELVIN) return 0;
                 if (water) {
-                    int accepted=storeProcessOutput(2,feed,action);
+                    int accepted=bottom.storeProcessOutput(2,feed,action);
                     if (accepted>0 && action.execute()) lastWash=level.getGameTime();
                     return accepted;
                 }
                 int amount=feed.getAmount();
-                var output=washed(feed,amount);
-                while (!hasWashCapacity(output) && amount>1) {
-                    amount/=2;output=washed(feed,amount);
+                var done=wash(bottom,feed,amount);
+                while (!hasWashCapacity(bottom,done.split()) && amount>1) {
+                    amount/=2;done=wash(bottom,feed,amount);
                 }
-                if (!hasWashCapacity(output)) return 0;
+                if (!hasWashCapacity(bottom,done.split())) return 0;
                 if (action.execute()) {
-                    heldSteam=wash(feed,amount).held();
-                    storeProcessOutput(2,output.water(),action);storeProcessOutput(3,output.gas(),action);
+                    heldSteam=done.held();
+                    bottom.takeProcessStock(1,done.caustic());
+                    bottom.storeProcessOutput(2,done.split().water(),action);bottom.storeProcessOutput(3,done.split().gas(),action);
                     lastWash=level.getGameTime();
                 }
                 return amount;

@@ -25,12 +25,13 @@ import net.neoforged.neoforge.fluids.FluidStack;
 
 /**
  * The front of a playtest plant that makes clean syngas from felled wood: logs in a chest are baked to charcoal on a belt in the blast of a row of
- * fans past lit blaze burners and drop through a chute into the gasifier roof; a Create boiler sends steam to the gasifier; the wet water gas is
- * cooled in a water-cooled exchanger, washed in an absorption tower and split into carbon monoxide and hydrogen in a fractionating column.
+ * fans past lit blaze burners and drop through a chute into the gasifier roof; a Create boiler sends steam to the gasifier; the wet syngas, a gas mixture of
+ * carbon monoxide, hydrogen, carbon dioxide, hydrogen sulfide and steam whose shares follow the bed's temperature and steam, is cooled in a water-cooled exchanger,
+ * washed free of the acid gases in an absorption tower and split into carbon monoxide and hydrogen in a fractionating column.
  * Every position is relative to {@code origin}, the gasifier's bottom centre on the ground.
  */
 final class SyngasTrain {
-    static final String SPLIT = "separate_purified_syngas";
+    static final String SPLIT = "mixture:create_refinery_n_reactors:carbon_monoxide*400,create_refinery_n_reactors:hydrogen_gas*600";
     private static final int BELT_RPM = 8;
     private final PlaytestPlant plant;
     private final ServerLevel level;
@@ -58,7 +59,7 @@ final class SyngasTrain {
         charcoal();
         steam();
         var column = plant.column(splitter, SPLIT);
-        // The wet water gas from the front of the gasifier roof through the tubes of a water-cooled exchanger, where its steam condenses.
+        // The wet syngas from the front of the gasifier roof through the tubes of a water-cooled exchanger, where its steam condenses.
         var cooler = ThermalControlGameTests.build(level, exchanger, Direction.NORTH, 3);
         var along = cooler.getBlockState().getValue(net.createplant.block.ThermalMachineBlock.FACING);
         var members = cooler.members();
@@ -77,7 +78,7 @@ final class SyngasTrain {
         var end = level.getBlockState(warm.getLast());
         if (end.hasProperty(PipeBlock.PROPERTY_BY_DIRECTION.get(Direction.SOUTH))) plant.put(warm.getLast(), end.setValue(PipeBlock.PROPERTY_BY_DIRECTION.get(Direction.SOUTH), true));
         plant.put(warm.getLast().relative(Direction.SOUTH), AllBlocks.CREATIVE_FLUID_TANK.getDefaultState());
-        // The cooled stream is washed in an absorption tower: the condensate leaves its bottom storey's west port, the clean syngas its top storey's.
+        // The cooled stream is washed in an absorption tower: the condensate leaves its bottom storey's west port, the washed carbon monoxide and hydrogen mixture its top storey's.
         AbsorptionTowerGameTests.tower(level, washer, 4, Direction.WEST);
         BlockPos washIn = washer.above().west(2), washTop = washer.above(3).west(2), washOut = washer.west(2);
         BlockPos clear = tubeOut.relative(along, 2);
@@ -93,7 +94,7 @@ final class SyngasTrain {
         plant.sign(boiler.offset(0, -1, 3), "ボイラー（蒸気）");
         plant.sign(exchanger.offset(0, 0, 3), "冷却器");
         plant.sign(washer.offset(0, -2, 3), "洗浄塔");
-        plant.sign(splitter.offset(-1, 0, 2), "水性ガス分留");
+        plant.sign(splitter.offset(-1, 0, 2), "合成ガス（CO・H2混合気体）の分留");
         return plant.cuts(column, SPLIT);
     }
 

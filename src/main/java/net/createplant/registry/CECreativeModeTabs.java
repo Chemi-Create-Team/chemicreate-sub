@@ -149,6 +149,9 @@ public class CECreativeModeTabs {
         listed.add(CEWorldFluids.EMPTY_ALLOY_BUCKET.get());
         listed.add(CEWorldFluids.STAINLESS_BUCKET.get());
         listed.add(CESafety.RAW_PROCESS_GAS.get().getBucket());
+        // The four fixed syngas fluids only keep old worlds working: syngas is a mixture now.
+        for (var legacy : List.of(CEProcessFluids.WATER_GAS, CEProcessFluids.PURIFIED_SYNGAS, CEProcessFluids.SYNTHESIS_GAS, CEProcessFluids.COLD_SYNTHESIS_MIXTURE))
+            listed.add(legacy.get().getBucket());
         // Dyed flywheels are made by dyeing the placed yellow one.
         CEItems.LARGE_FLYWHEELS.forEach(item -> listed.add(item.get()));
         var liquids = new ArrayList<Item>();

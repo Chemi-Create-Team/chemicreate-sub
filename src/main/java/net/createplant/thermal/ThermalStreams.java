@@ -13,7 +13,6 @@ public final class ThermalStreams {
     private static class Aliases {
         /** Each hot state of a process stream with the fluid it cools to. */
         static final java.util.Map<FluidForm,Fluid> COOLED=java.util.Map.of(
-            FluidForm.HOT_SYNTHESIS_MIXTURE,CEProcessFluids.COLD_SYNTHESIS_MIXTURE.get(),
             FluidForm.HOT_NITRIC_OXIDE_MIXTURE,CEProcessFluids.COLD_NITRIC_OXIDE_MIXTURE.get(),
             FluidForm.HOT_OLEFINS,CEProcessFluids.COOLED_OLEFINS.get(),
             FluidForm.HOT_HYDROTREATER_EFFLUENT,CEProcessFluids.COOLED_HYDROTREATER_EFFLUENT.get(),

@@ -50,6 +50,7 @@ public final class AmmoniaSeparatorPonderScenes {
         text(scene, util, util.grid().at(4, 4, 2), 110, "feed");
 
         text(scene, util, util.grid().at(4,4,2),140,"cool");
+        text(scene, util, util.grid().at(4,4,2),140,"partial");
 
         scene.world().showSection(gas, Direction.DOWN);
         scene.overlay().showOutline(PonderPalette.OUTPUT, "gas", gas, 110);

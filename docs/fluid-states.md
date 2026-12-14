@@ -50,8 +50,8 @@
 | 空気 | `air_gas`、`compressed_air` |
 | 水素 | `hydrogen_gas`、`pressurised_hydrogen`、`compressed_hydrogen` |
 | 一酸化炭素 | `carbon_monoxide`、`pressurised_carbon_monoxide` |
-| 合成ガス | `synthesis_gas`、`compressed_synthesis_feed` |
-| 合成混合物 | `hot_synthesis_mixture`、`cold_synthesis_mixture` |
+| 合成ガス（旧固定組成・非表示の旧在庫） | `synthesis_gas`、`compressed_synthesis_feed` |
+| 合成混合物（旧固定組成・非表示の旧在庫） | `hot_synthesis_mixture`、`cold_synthesis_mixture` |
 | NO混合物 | `hot_nitric_oxide_mixture`、`cold_nitric_oxide_mixture` |
 | オレフィン | `hot_olefins`、`cooled_olefins` |
 | 水素化処理流出物 | `hot_hydrotreater_effluent`、`cooled_hydrotreater_effluent` |
@@ -61,7 +61,7 @@
 
 - 残すIDは、基本的に旧IDのうち常温・常圧の側（例：`nitrogen_gas`、`air_gas`）。登録名に「gas」が残るものは表示名だけを物質名にする（ID変更による移行を減らすため。要確認）。
 - 旧IDは、読み込み時に「新ID＋温度・圧力」へ読み替える（移行の章）。
-- 圧縮合成原料のように、組成ではなく圧力だけが違うものは、すべて統合の対象。組成が違うもの（合成ガスと合成混合物など）は統合しない。
+- 圧縮合成原料のように、組成ではなく圧力だけが違うものは、すべて統合の対象。組成が違うもの（合成ガスと合成混合物など）は統合しない。なお、これらの旧合成ガス流体は新しいレシピでは作られず、`MixtureHelper` が成分の混合気体として読み替えます（水性ガス・精製合成ガス＝CO:H₂ 1:1、合成ガス＝N₂:H₂ 1:3、冷却合成混合物＝NH₃:N₂:H₂ 1:2:6）。ガス化炉などの合成ガスは、組成が作り方で変わる混合気体（`gas_mixture`）です。
 
 ### 水を`minecraft:water`にまとめることの影響
 

@@ -10,6 +10,7 @@ import java.util.Set;
 import net.createplant.CreatePlant;
 import net.createplant.registry.CECreativeModeTabs;
 import net.createplant.registry.CEItems;
+import net.createplant.registry.CEProcessFluids;
 import net.createplant.thermal.FluidState;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
@@ -48,8 +49,9 @@ public class CreativeCatalogGameTests {
         if(net.neoforged.fml.ModList.get().isLoaded("create_rnr_logistics")) h.assertTrue(addonTabs.stream().anyMatch(t->t.getDisplayItems().stream().anyMatch(stack->stack.is(BuiltInRegistries.ITEM.get(CreatePlant.location("industrial_arm"))))),"Logistics tab has industrial_arm");
         var own=BuiltInRegistries.ITEM.stream().filter(item->BuiltInRegistries.ITEM.getKey(item).getNamespace().equals(CreatePlant.MOD_ID)).toList();
         var dyed=CEItems.LARGE_FLYWHEELS.stream().map(holder->(Item)holder.get()).filter(item->item!=CEItems.LARGE_FLYWHEEL.get()).toList();
-        var retiredBucket = net.createplant.registry.CESafety.RAW_PROCESS_GAS.get().getBucket();
-        for(var item:own) h.assertTrue(catalogue.contains(item) == (!dyed.contains(item) && item != retiredBucket),
+        var retiredBuckets = List.of(net.createplant.registry.CESafety.RAW_PROCESS_GAS.get().getBucket(), CEProcessFluids.WATER_GAS.get().getBucket(),
+            CEProcessFluids.PURIFIED_SYNGAS.get().getBucket(), CEProcessFluids.SYNTHESIS_GAS.get().getBucket());
+        for(var item:own) h.assertTrue(catalogue.contains(item) == (!dyed.contains(item) && !retiredBuckets.contains(item)),
             "Current items appear once, with dyed variants and the legacy gas bucket hidden: "+BuiltInRegistries.ITEM.getKey(item));
         var order=base.getDisplayItems().stream().map(stack->BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath()).toList();
         h.assertTrue(before(order,"sulfuric_acid_bucket","hydrogen_gas_bucket")&&before(order,"salt","aluminum_ingot")

@@ -18,13 +18,13 @@ public class LiquefiedGasFeedGameTests {
     private static final BlockPos BASE=new BlockPos(4,2,4);
     private static String dump(ReactorMachineBlockEntity be){var s=new StringBuilder();for(int i=0;i<4;i++)s.append(i).append('=').append(be.processGasContent(i)).append('/').append(be.processLiquidContent(i)).append(' ');return s.toString();}
     @GameTest(template="test_reactor",timeoutTicks=600)
-    public static void liquidNitrogenFeedsAReactionByItsGasEquivalent(GameTestHelper h){
+    public static void liquidNitrogenFeedsAReactionAndComesOutAsGas(GameTestHelper h){
         var be=ReactorGameTests.assemble(h.getLevel(),h.absolutePos(BASE),ReactorModule.STIRRED,1);var feed=be.port(Direction.NORTH);
-        feed.fill(new FluidStack(CEFluids.HYDROGEN_GAS.get(),3000),EXECUTE);
-        feed.fill(FluidThermal.at(FluidForm.LIQUID_NITROGEN.stack(4),77.36),EXECUTE);
+        feed.fill(new FluidStack(net.minecraft.world.level.material.Fluids.WATER,1000),EXECUTE);
+        feed.fill(FluidThermal.at(FluidForm.LIQUID_NITROGEN.stack(50),77.36),EXECUTE);
         ReactorGameTests.speed(be,128);for(int i=0;i<420;i++)be.tickProcess();
-        int made=0;for(int i=0;i<4;i++){var f=be.processGasContent(i);if(f.is(CEProcessFluids.SYNTHESIS_GAS.get()))made+=f.getAmount();}
-        h.assertTrue(made>=3800 && made<=4000,"Synthesis gas made "+made+" : "+dump(be));h.succeed();
+        int made=0;for(int i=0;i<4;i++){var f=be.processGasContent(i);if(f.is(CEFluids.NITROGEN_GAS.get()))made+=f.getAmount();}
+        h.assertTrue(made==32300,"The 50 mB of liquid nitrogen freeze the water and leave as 32300 mB of nitrogen gas: "+made+" : "+dump(be));h.succeed();
     }
     @GameTest(template="test_reactor",timeoutTicks=600)
     public static void aHeatedVesselBoilsLiquidNitrogenAndReleasesItFromTheRoof(GameTestHelper h){

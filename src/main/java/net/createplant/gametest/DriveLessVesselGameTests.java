@@ -140,7 +140,7 @@ public class DriveLessVesselGameTests {
     public static void aCogwheelTurnsTheStirrerWhichRunsTheTankAndCarriesItsStress(GameTestHelper h) {
         var owner = vessel(h);
         owner.port(Direction.NORTH).fill(new FluidStack(net.createplant.registry.CEPetroFluids.PROPYLENE.get(),1000), EXECUTE);
-        owner.port(Direction.NORTH).fill(new FluidStack(net.createplant.registry.CEProcessFluids.PURIFIED_SYNGAS.get(),1000), EXECUTE);
+        ReactorGameTests.fillSyngas(owner.port(Direction.NORTH), 2000);
         drive(h);
         h.runAfterDelay(330, () -> {
             h.assertTrue(owner.formed() && Math.abs(owner.rotationSpeed()) == 128 && Math.abs(stirrer(h).getSpeed()) == 128,
@@ -156,7 +156,7 @@ public class DriveLessVesselGameTests {
     public static void theTankTakesNoRotationOfItsOwn(GameTestHelper h) {
         var owner = vessel(h);
         owner.port(Direction.NORTH).fill(new FluidStack(net.createplant.registry.CEPetroFluids.PROPYLENE.get(),1000), EXECUTE);
-        owner.port(Direction.NORTH).fill(new FluidStack(net.createplant.registry.CEProcessFluids.PURIFIED_SYNGAS.get(),1000), EXECUTE);
+        ReactorGameTests.fillSyngas(owner.port(Direction.NORTH), 2000);
         // Motors under every block but the stirrer and the corner burner.
         for (int x = 0; x < 3; x++) for (int z = 0; z < 3; z++) if ((x != 1 || z != 1) && (x != 0 || z != 0)) motor(h, BASE.offset(x, -1, z), Direction.UP);
         for (Direction side : Direction.Plane.HORIZONTAL) motor(h, BASE.offset(1, 0, 1).relative(side, 2), side.getOpposite());

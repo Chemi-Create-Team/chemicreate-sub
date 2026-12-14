@@ -63,32 +63,35 @@ public final class NitricPlantIntegrationGameTests {
         var liquidOxygen=DistillationGameTests.outlet(column,0).drain(Integer.MAX_VALUE,EXECUTE);
         var argon=DistillationGameTests.outlet(column,9).drain(Integer.MAX_VALUE,EXECUTE);
         h.assertTrue(nitrogen.getAmount()+column.stock(DistillationProfile.NITROGEN)-reflux==10920 && argon.getAmount()==140 && liquidOxygen.getAmount()+column.stock(DistillationProfile.OXYGEN)-refluxOxygen==2940,"Air separation preserves the 78:1:21 product ledger: N2 "+nitrogen.getAmount()+"+"+column.stock(DistillationProfile.NITROGEN)+"-"+reflux+" Ar "+argon.getAmount()+" O2 "+liquidOxygen.getAmount()+"+"+column.stock(DistillationProfile.OXYGEN)+"-"+refluxOxygen);
-        var mixer=ReactorGameTests.assemble(level,h.absolutePos(new BlockPos(11,2,20)),ReactorModule.STIRRED,4);var mixing=mixer.port(Direction.NORTH);
-        h.assertTrue(mixing.fill(hydrogen.drain(HYDROGEN,EXECUTE),EXECUTE)==HYDROGEN && mixing.fill(nitrogen.copyWithAmount(NITROGEN),EXECUTE)==NITROGEN,"The real stirred vessel accepts hydrogen and nitrogen");nitrogen.shrink(NITROGEN);
-        var synthesis=new ThermalFluidTank(8000,f->{});
-        for(int i=0;i<10;i++){run(mixer,105);var parcel=mixing.drain(new FluidStack(CEProcessFluids.SYNTHESIS_GAS.get(),4000),EXECUTE);h.assertTrue(parcel.getAmount()==4000 && synthesis.fill(parcel,EXECUTE)==4000,"Four stages mix four real batches");}
+        h.assertTrue(HYDROGEN+NITROGEN==SYNTHESIS,"The two gases are the synthesis feed");
+        var synthesis=net.createplant.mixture.MixtureHelper.merge(hydrogen.drain(HYDROGEN,EXECUTE),nitrogen.copyWithAmount(NITROGEN),true);nitrogen.shrink(NITROGEN);
+        h.assertTrue(synthesis.is(CEMixtures.GAS_MIXTURE.get()) && synthesis.getAmount()==SYNTHESIS,"Hydrogen and nitrogen simply mix in one tank or pipe");
         var feedCompressor=compressor(level,h.absolutePos(new BlockPos(8,3,13)));
-        var feed=compress(h,feedCompressor,synthesis.drain(SYNTHESIS,EXECUTE));
-        h.assertTrue(FluidForm.COMPRESSED_SYNTHESIS_FEED.matches(feed) && feed.getAmount()==SYNTHESIS,"Synthesis compression preserves amount and changes grade");
+        double before=net.createplant.thermal.FluidState.pascal(synthesis);
+        var feed=compress(h,feedCompressor,synthesis);
+        h.assertTrue(feed.is(CEMixtures.GAS_MIXTURE.get()) && feed.getAmount()==SYNTHESIS && net.createplant.thermal.FluidState.pascal(feed)>=8*before,"Synthesis compression preserves amount and composition and changes grade: "+feed.getAmount()+" "+net.createplant.thermal.FluidState.pascal(feed)+" "+feed.getFluid());
         var tower=ReactionTowerGameTests.tower(level,h.absolutePos(new BlockPos(16,2,18)),4,CEItems.IRON_CATALYST.toStack());ReactionTowerGameTests.heat(tower,com.simibubi.create.content.processing.burner.BlazeBurnerBlock.HeatLevel.SEETHING);
-        h.assertTrue(ReactionTowerGameTests.port(tower).fill(feed,EXECUTE)==40000,"The reaction tower accepts four compressed batches");
-        ReactionTowerGameTests.pressurise(tower,FluidForm.HOT_SYNTHESIS_MIXTURE.stack(1));
-        tower.process(100);
+        h.assertTrue(ReactionTowerGameTests.port(tower).fill(net.createplant.mixture.MixtureHelper.portion(feed,4000),EXECUTE)==4000,"The reaction tower accepts four compressed batches");
+        ReactionTowerGameTests.pressurise(tower,FluidForm.HOT_AMMONIA.stack(1));
+        tower.process(10);
         var hot=ReactionTowerGameTests.port(tower).drain(Integer.MAX_VALUE,EXECUTE);
-        h.assertTrue(FluidForm.HOT_SYNTHESIS_MIXTURE.matches(hot) && hot.getAmount()==ReactionTowerGameTests.LOOP_GAS+36000 && tower.layer(0).catalystStack().getDamageValue()==1 && tower.layer(3).catalystStack().getDamageValue()==1,"Four layers run four fixed reactions, each paying one use of its catalyst");
+        h.assertTrue(FluidForm.HOT_AMMONIA.matches(hot) && hot.getAmount()==ReactionTowerGameTests.LOOP_GAS+2000 && tower.layer(0).catalystStack().getDamageValue()==1 && tower.layer(3).catalystStack().getDamageValue()==1,"Four layers run four fixed reactions, each paying one use of its catalyst: "+hot.getAmount());
         hot.shrink(ReactionTowerGameTests.LOOP_GAS);
+        // The loop gas that did not react goes round with the ammonia; a chilled loop at 8 bar condenses it (the stream state stands in for a refrigerated cooler).
+        var cold=net.createplant.thermal.FluidState.with(net.createplant.mixture.MixtureHelper.merge(hot,net.createplant.mixture.MixtureHelper.portion(feed,8000),true),230,8e5);
+        h.assertTrue(cold.getAmount()==10000,"The cooled loop gas is the ammonia and its unreacted feed: "+cold.getAmount());
         var radiator=radiator(h,new BlockPos(17,2,3));
-        var cold=cool(h,radiator,hot);h.assertTrue(cold.is(CEProcessFluids.COLD_SYNTHESIS_MIXTURE.get()) && cold.getAmount()==36000,"Fan cooling converts the full hot stream to its cold type");
         var separator=HaberBoschGameTests.separator(level,h.absolutePos(new BlockPos(22,2,18)));
         var sepIn=capability(level,separator.getBlockPos().above(),Direction.NORTH,"separator inlet");
-        h.assertTrue(sepIn.fill(cold,EXECUTE)==36000,"The separator stores the cooled finite feed");for(int i=0;i<24;i++)separator.process(.25);
+        h.assertTrue(sepIn.fill(cold,EXECUTE)==10000,"The separator takes the cooled finite feed");for(int i=0;i<4;i++)separator.process(.25);
         var liquid=capability(level,separator.getBlockPos(),Direction.DOWN,"liquid ammonia").drain(Integer.MAX_VALUE,EXECUTE);
         var recycle=capability(level,separator.getBlockPos().above(),Direction.UP,"recycle gas").drain(Integer.MAX_VALUE,EXECUTE);
-        h.assertTrue(FluidForm.LIQUID_AMMONIA.matches(liquid) && liquid.getAmount()==4 && FluidForm.COMPRESSED_SYNTHESIS_FEED.matches(recycle) && recycle.getAmount()==32000,"The separator yields four liquid ammonia and 32000 recycle, without equilibrium calculations");
+        int ratio=net.createplant.thermal.PhaseChange.ofVapour(new FluidStack(CEFluids.AMMONIA_GAS.get(),1)).ratio();
+        h.assertTrue(FluidForm.LIQUID_AMMONIA.matches(liquid) && liquid.getAmount()==2000/ratio && recycle.getAmount()==10000-liquid.getAmount()*ratio && net.createplant.mixture.MixtureHelper.gas(recycle),"The separator condenses the ammonia and returns the rest of the loop gas: "+liquid.getAmount()+" "+recycle.getAmount());
         var evaporator=ReactorGameTests.assemble(level,h.absolutePos(new BlockPos(11,2,25)),ReactorModule.STIRRED,1);ReactorGameTests.heat(evaporator,com.simibubi.create.content.processing.recipe.HeatCondition.HEATED);var evaporation=evaporator.port(Direction.NORTH);
-        h.assertTrue(evaporation.fill(liquid,EXECUTE)==4,"Liquid ammonia enters the native heated mixing recipe");run(evaporator,420);
+        h.assertTrue(evaporation.fill(liquid,EXECUTE)==2,"Liquid ammonia enters the native heated mixing recipe");run(evaporator,420);
         var ammonia=evaporation.drain(new FluidStack(CEFluids.AMMONIA_GAS.get(),Integer.MAX_VALUE),EXECUTE);
-        h.assertTrue(ammonia.getAmount()==3736,"Heated evaporation produces four finite 934 mB parcels");
+        h.assertTrue(ammonia.getAmount()==1868,"Heated evaporation produces two finite 934 mB parcels");
         var oxidizer=ReactionTowerGameTests.tower(level,h.absolutePos(new BlockPos(26,2,19)),3,CEItems.OXIDATION_CATALYST.toStack());var port=ReactionTowerGameTests.port(oxidizer);
         h.assertTrue(port.fill(ammonia.copyWithAmount(300),EXECUTE)==300 && port.fill(oxygen.drain(375,EXECUTE),EXECUTE)==375,"Ostwald oxidation accepts real ammonia and electrolytic oxygen");ammonia.shrink(300);oxidizer.process(100);
         var hotNitric=port.drain(FluidForm.HOT_NITRIC_OXIDE_MIXTURE.stack(750),EXECUTE);h.assertTrue(hotNitric.getAmount()==750,"Three oxidation batches produce 750 hot mixture");
@@ -101,7 +104,7 @@ public final class NitricPlantIntegrationGameTests {
         h.assertTrue(absorption.fill(dioxide,EXECUTE)==300 && absorption.fill(new FluidStack(Fluids.WATER,100),EXECUTE)==100,"Absorption consumes real dioxide and water");for(int i=0;i<101;i++)absorber.tickProcess();
         var acid=absorption.drain(new FluidStack(CEFluids.NITRIC_ACID.get(),Integer.MAX_VALUE),EXECUTE);var monoxide=absorber.port(Direction.UP).drain(new FluidStack(CEOstwaldFluids.NITRIC_OXIDE.get(),Integer.MAX_VALUE),EXECUTE);
         h.assertTrue(acid.getAmount()==200 && monoxide.getAmount()==100,"Absorption makes 200 nitric acid and 100 nitric oxide for recycle");
-        LOGGER.info("NITRIC_PLANT_GRADE_DATA electrolysis_ticks={} water_mB=45000 hydrogen_mB=30000 oxygen_mB=15000 air_mB=14000 nitrogen_mB=10920 nitrogen_excess_mB={} synthesis_mB=40000 hot_mix_mB=36000 liquid_ammonia_mB=4 synthesis_recycle_mB={} ammonia_mB=3736 ammonia_excess_mB={} reaction_water_mB={} nitric_acid_mB={} nitric_oxide_recycle_mB={} oxygen_excess_mB={}",electrolysisTicks,nitrogen.getAmount(),recycle.getAmount(),ammonia.getAmount(),reactionWater.getAmount(),acid.getAmount(),monoxide.getAmount(),oxygen.getFluidAmount());h.succeed();
+        LOGGER.info("NITRIC_PLANT_GRADE_DATA electrolysis_ticks={} water_mB=45000 hydrogen_mB=30000 oxygen_mB=15000 air_mB=14000 nitrogen_mB=10920 nitrogen_excess_mB={} synthesis_mB=40000 hot_mix_mB=2000 liquid_ammonia_mB=2 synthesis_recycle_mB={} ammonia_mB=1868 ammonia_excess_mB={} reaction_water_mB={} nitric_acid_mB={} nitric_oxide_recycle_mB={} oxygen_excess_mB={}",electrolysisTicks,nitrogen.getAmount(),recycle.getAmount(),ammonia.getAmount(),reactionWater.getAmount(),acid.getAmount(),monoxide.getAmount(),oxygen.getFluidAmount());h.succeed();
     }
     private static FluidStack compress(GameTestHelper h,CompressionStage stage,FluidStack feed){
         var centre=stage.machine().getBlockPos();
@@ -110,8 +113,8 @@ public final class NitricPlantIntegrationGameTests {
         var output=capability(h.getLevel(),CentrifugalTurbomachineBlock.cell(centre,Direction.NORTH,1,1,-1),Direction.UP,"compressor outlet");
         var result=FluidStack.EMPTY;int accepted=0;
         for(int i=0;i<10000 && (accepted<feed.getAmount() || !stage.machine().inlet().isEmpty() || !stage.machine().outlet().isEmpty());i++){
-            accepted+=input.fill(feed.copyWithAmount(feed.getAmount()-accepted),EXECUTE);stage.machine().tick();var parcel=output.drain(Integer.MAX_VALUE,EXECUTE);
-            if(!parcel.isEmpty()){if(result.isEmpty())result=parcel;else{h.assertTrue(FluidThermal.compatible(result,parcel),"Compressor output type stays consistent");result.grow(parcel.getAmount());}}
+            accepted+=input.fill(net.createplant.mixture.MixtureHelper.portion(feed,feed.getAmount()-accepted),EXECUTE);stage.machine().tick();var parcel=output.drain(Integer.MAX_VALUE,EXECUTE);
+            if(!parcel.isEmpty()){if(result.isEmpty())result=parcel;else if(net.createplant.mixture.MixtureHelper.isMixture(parcel))result=net.createplant.mixture.MixtureHelper.merge(result,parcel,true);else{h.assertTrue(FluidThermal.compatible(result,parcel),"Compressor output type stays consistent");result.grow(parcel.getAmount());}}
         }
         h.assertTrue(accepted==feed.getAmount() && result.getAmount()==feed.getAmount(),"Compression closes its entire finite ledger");return result;
     }

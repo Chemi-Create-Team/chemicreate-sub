@@ -83,7 +83,8 @@ public class ElectrolysisPonderPlugin implements PonderPlugin {
                 CreatePlant.location("low_sulfur_diesel_bucket"))
             .addStoryBoard("plant/fractionating_column", FractionationPonderScenes::column);
         helper.forComponents(CreatePlant.location("fractionating_column"))
-            .addStoryBoard("plant/fractionating_column_binary", FractionationPonderScenes::binary);
+            .addStoryBoard("plant/fractionating_column_binary", FractionationPonderScenes::binary)
+            .addStoryBoard("plant/fractionating_column_binary", FractionationPonderScenes::mixture);
         helper.forComponents(CreatePlant.location("fractionating_column"), CreatePlant.location("synthetic_crude_oil_bucket"),
                 CreatePlant.location("synthetic_naphtha_bucket"), CreatePlant.location("ft_offgas_bucket"),
                 CreatePlant.location("molten_paraffin_bucket"))
@@ -114,7 +115,7 @@ public class ElectrolysisPonderPlugin implements PonderPlugin {
             .addStoryBoard("plant/reaction_tower", ReactionTowerPonderScenes::trays);
         helper.forComponents(CreatePlant.location("reaction_tower"), CreatePlant.location("shift_catalyst_core"),
                 CreatePlant.location("iron_ft_catalyst_core"), CreatePlant.location("cobalt_ft_catalyst_core"),
-                CreatePlant.location("zsm5_catalyst_core"), CreatePlant.location("purified_syngas_bucket"),
+                CreatePlant.location("zsm5_catalyst_core"), CreatePlant.location("carbon_monoxide_bucket"),
                 CreatePlant.location("btx_bucket"))
             .addStoryBoard("plant/reaction_tower", ReactionTowerPonderScenes::synthesis);
         helper.forComponents(CreatePlant.location("reaction_tower"), CreatePlant.location("platinum_zeolite_core"),

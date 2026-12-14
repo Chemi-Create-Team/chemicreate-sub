@@ -28,6 +28,7 @@ public final class FluidMaterials {
         entry("nitric_oxide",30.006,121.4),entry("nitrogen_dioxide",46.006,294.3),
         entry("nitric_acid",63.01,356),
         entry("ethylene",28.054,169.4),entry("propylene",42.081,225.4),entry("liquid_propylene",42.081,225.4),// Process mixtures are pseudo-pure components from Kay's rule on their main constituents.
+        // Legacy fixed-composition syngas fluids (water_gas, purified_syngas, synthesis_gas, cold_synthesis_mixture and their pressure forms) are hidden stock: no recipe makes them, and MixtureHelper reads them as mixtures of their gases.
         entry("synthesis_gas",8.5155,34.5),
         entry("water_gas",15.01305,50.959),
         entry("purified_syngas",15.01305,50.959),entry("pressurised_carbon_monoxide",28.0101,81.638),

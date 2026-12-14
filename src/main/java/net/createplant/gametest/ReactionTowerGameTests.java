@@ -52,6 +52,15 @@ public class ReactionTowerGameTests {
         var registries=owner.getLevel().registryAccess();var tag=owner.saveWithoutMetadata(registries);
         tag.put("TowerTank"+slot,gas.copyWithAmount(LOOP_GAS).save(registries));owner.loadWithComponents(tag,registries);
     }
+    /** Nitrogen and hydrogen 1 : 3 as one gas mixture at 8 bar: every 1000 mB is one batch of ammonia synthesis. */
+    public static FluidStack synthesisFeed(int amount){return nitrogenHydrogen(amount,3);}
+    /** {@code amount} mB of nitrogen and hydrogen at 8 bar, {@code hydrogenParts} parts of hydrogen to one of nitrogen. */
+    public static FluidStack nitrogenHydrogen(int amount,int hydrogenParts){
+        int nitrogen=amount/(1+hydrogenParts);
+        var contents=new net.createplant.mixture.MixtureContents(java.util.Map.of(net.minecraft.core.registries.BuiltInRegistries.FLUID.getKey(CEFluids.NITROGEN_GAS.get()),nitrogen,
+            net.minecraft.core.registries.BuiltInRegistries.FLUID.getKey(CEFluids.HYDROGEN_GAS.get()),amount-nitrogen));
+        return net.createplant.thermal.FluidState.with(net.createplant.mixture.MixtureHelper.createStack(contents,false),293.15,8e5);
+    }
     /** Fits a tray and the given catalyst into each of the first layers. */
     static void load(ReactionTowerBlockEntity owner,int layers,ItemStack catalyst){for(int i=0;i<layers;i++){owner.insert(tray());if(!catalyst.isEmpty())owner.insert(catalyst.copy());}}
 
@@ -98,7 +107,7 @@ public class ReactionTowerGameTests {
             h.assertTrue(fluid(h,BASE.offset(0,1,1),Direction.WEST)==null && fluid(h,BASE,Direction.DOWN)==null && fluid(h,BASE.offset(0,0,1),Direction.EAST)==null,"The middle layer, the rest of the underside and inner faces connect nothing");
             h.assertTrue(items(h,CENTRE.above(2),Direction.UP)!=null && items(h,CENTRE,Direction.UP)==null,"Catalysts go in through the top");
             owner.process(5);
-            h.assertTrue(owner.status().equals("no_feed") && fluid(h,BASE.offset(0,0,1),Direction.WEST).fill(FluidForm.COMPRESSED_SYNTHESIS_FEED.stack(1000),SIMULATE)==0,"Without trays the tower takes only what it can separate: "+owner.status());
+            h.assertTrue(owner.status().equals("no_feed") && fluid(h,BASE.offset(0,0,1),Direction.WEST).fill(synthesisFeed(1000),SIMULATE)==0,"Without trays the tower takes only what it can separate: "+owner.status());
             h.setBlock(BASE.offset(0,2,0),net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
             h.runAfterDelay(10,()->{h.assertTrue(owner(h)==null && fluid(h,BASE.offset(0,0,1),Direction.WEST)==null,"A broken tower closes its ports");h.succeed();});
         });
@@ -124,17 +133,17 @@ public class ReactionTowerGameTests {
         h.runAfterDelay(10,()->{
             var owner=owner(h);load(owner,3,new ItemStack(CEItems.IRON_CATALYST.get()));
             var feed=fluid(h,BASE.offset(2,0,1),Direction.EAST);var product=fluid(h,BASE.offset(0,0,1),Direction.WEST);
-            h.assertTrue(fluid(h,BASE.offset(2,2,1),Direction.EAST).fill(FluidForm.COMPRESSED_SYNTHESIS_FEED.stack(1000),SIMULATE)==0 && fluid(h,CENTRE,Direction.DOWN).fill(FluidForm.COMPRESSED_SYNTHESIS_FEED.stack(1000),SIMULATE)==0,"A reactor takes its feed only at the bottom layer's sides");
-            h.assertTrue(feed.fill(FluidForm.COMPRESSED_SYNTHESIS_FEED.stack(30000),EXECUTE)==30000,"Three batches of feed fit");pressurise(owner,FluidForm.HOT_SYNTHESIS_MIXTURE.stack(1));
-            owner.process(100);h.assertTrue(owner.status().equals("heat") && owner.tank(0).getAmount()==30000,"Without heat nothing reacts: "+owner.status());
-            heat(h,BlazeBurnerBlock.HeatLevel.SEETHING);owner.process(50);h.assertTrue(owner.status().equals("running") && owner.tank(0).getAmount()<30000 && owner.tank(0).getAmount()>0,"A batch converts over its cycle: "+owner.status()+" "+owner.tank(0).getAmount());
-            owner.process(50);var made=product.drain(1000000,EXECUTE);
-            h.assertTrue(owner.tank(0).isEmpty() && FluidForm.HOT_SYNTHESIS_MIXTURE.matches(made) && made.getAmount()==LOOP_GAS+27000,"Three layers run three batches, drawn from another bottom side: "+made.getAmount());
+            h.assertTrue(fluid(h,BASE.offset(2,2,1),Direction.EAST).fill(synthesisFeed(1000),SIMULATE)==0 && fluid(h,CENTRE,Direction.DOWN).fill(synthesisFeed(1000),SIMULATE)==0,"A reactor takes its feed only at the bottom layer's sides");
+            h.assertTrue(feed.fill(synthesisFeed(3000),EXECUTE)==3000,"Three batches of feed fit");pressurise(owner,FluidForm.HOT_AMMONIA.stack(1));
+            owner.process(100);h.assertTrue(owner.status().equals("heat") && owner.tank(0).getAmount()==750,"Without heat nothing reacts: "+owner.status());
+            heat(h,BlazeBurnerBlock.HeatLevel.SEETHING);owner.process(5);h.assertTrue(owner.status().equals("running") && owner.tank(0).getAmount()<750 && owner.tank(0).getAmount()>0,"A batch converts over its cycle: "+owner.status()+" "+owner.tank(0).getAmount());
+            owner.process(5);var made=product.drain(1000000,EXECUTE);
+            h.assertTrue(owner.tank(0).isEmpty() && FluidForm.HOT_AMMONIA.matches(made) && made.getAmount()==LOOP_GAS+1500,"Three layers run three batches, drawn from another bottom side: "+made.getAmount());
             h.assertTrue(owner.layer(0).catalystStack().getDamageValue()==1 && owner.layer(2).catalystStack().getDamageValue()==1,"Each layer wears its own catalyst");
-            feed.fill(FluidForm.COMPRESSED_SYNTHESIS_FEED.stack(15000),EXECUTE);pressurise(owner,FluidForm.HOT_SYNTHESIS_MIXTURE.stack(1));owner.process(100);
+            feed.fill(synthesisFeed(1500),EXECUTE);pressurise(owner,FluidForm.HOT_AMMONIA.stack(1));owner.process(100);
             int wear=0;for(int layer=0;layer<3;layer++)wear+=owner.layer(layer).catalystStack().getDamageValue();
             // Conversion is continuous: one and a half batches of feed go straight through, and only the batch that completes wears a bed.
-            h.assertTrue(owner.tank(0).isEmpty() && fluid(h,CENTRE,Direction.DOWN).drain(1000000,SIMULATE).getAmount()==LOOP_GAS+13500 && wear==4,
+            h.assertTrue(owner.tank(0).isEmpty() && fluid(h,CENTRE,Direction.DOWN).drain(1000000,SIMULATE).getAmount()==LOOP_GAS+750 && wear==4,
                 "One and a half batches convert continuously and the completed batch wears one more bed: "+owner.tank(0).getAmount()+" left, wear "+wear);
             owner.process(100);h.assertTrue(owner.status().equals("no_feed"),"With its feed used up the reactor waits: "+owner.status());
             h.succeed();
@@ -146,7 +155,7 @@ public class ReactionTowerGameTests {
         h.runAfterDelay(10,()->{
             var owner=owner(h);load(owner,2,new ItemStack(CEItems.OXIDATION_CATALYST.get()));
             var feed=fluid(h,BASE.offset(1,0,0),Direction.NORTH);
-            h.assertTrue(feed.fill(FluidForm.COMPRESSED_SYNTHESIS_FEED.stack(1000),SIMULATE)==0,"A feed the oxidation catalyst cannot use is refused");
+            h.assertTrue(feed.fill(synthesisFeed(1000),SIMULATE)==0,"A feed the oxidation catalyst cannot use is refused");
             h.assertTrue(feed.fill(new FluidStack(CEFluids.AMMONIA_GAS.get(),200),EXECUTE)==200 && feed.fill(new FluidStack(CEFluids.OXYGEN_GAS.get(),250),EXECUTE)==250,"Both feeds of the reaction share one port");
             owner.process(100);
             var made=fluid(h,BASE.offset(1,0,2),Direction.SOUTH).drain(1000000,EXECUTE);
@@ -159,9 +168,9 @@ public class ReactionTowerGameTests {
         build(h,3);
         h.runAfterDelay(10,()->{
             heat(h);var owner=owner(h);load(owner,3,new ItemStack(CEItems.IRON_CATALYST.get()));var feed=fluid(h,BASE.offset(2,0,1),Direction.EAST);
-            for(int i=0;i<40 && !owner.status().equals("output");i++){feed.fill(FluidForm.COMPRESSED_SYNTHESIS_FEED.stack(30000-owner.tank(0).getAmount()),EXECUTE);owner.process(100);}
+            for(int i=0;i<300 && !owner.status().equals("output");i++){feed.fill(synthesisFeed(30000-owner.tank(0).getAmount()-owner.tank(1).getAmount()),EXECUTE);owner.process(100);}
             int product=owner.tank(2).getAmount(),left=owner.tank(0).getAmount();owner.process(100);
-            h.assertTrue(owner.status().equals("output") && left>=10000 && owner.tank(0).getAmount()==left && owner.tank(2).getAmount()==product,"A full outlet keeps the feed: "+owner.status()+" "+left+" "+product);
+            h.assertTrue(owner.status().equals("output") && left>=250 && owner.tank(0).getAmount()==left && owner.tank(2).getAmount()==product,"A full outlet keeps the feed: "+owner.status()+" "+left+" "+product);
             h.succeed();
         });
     }
@@ -170,12 +179,12 @@ public class ReactionTowerGameTests {
         build(h,3);
         h.runAfterDelay(10,()->{
             heat(h);var owner=owner(h);var worn=new ItemStack(CEItems.IRON_CATALYST.get());worn.setDamageValue(worn.getMaxDamage()-1);load(owner,1,worn);
-            fluid(h,BASE.offset(2,0,1),Direction.EAST).fill(FluidForm.COMPRESSED_SYNTHESIS_FEED.stack(20000),EXECUTE);
-            pressurise(owner,FluidForm.HOT_SYNTHESIS_MIXTURE.stack(1));
+            fluid(h,BASE.offset(2,0,1),Direction.EAST).fill(synthesisFeed(2000),EXECUTE);
+            pressurise(owner,FluidForm.HOT_AMMONIA.stack(1));
             // One hot bed runs faster than its recipe's own time, so the batch is taken in small steps: it ends within a step of the first batch.
-            for(int i=0;i<80 && !owner.status().equals("catalyst");i++)owner.process(5);
+            for(int i=0;i<800 && !owner.status().equals("catalyst");i++)owner.process(1);
             int left=owner.tank(0).getAmount();
-            h.assertTrue(left>=7000 && left<=10000 && owner.status().equals("catalyst"),"The last batch spends the catalyst and the tower stops: "+owner.status()+" "+left);
+            h.assertTrue(left>=200 && left<=250 && owner.status().equals("catalyst"),"The last batch spends the catalyst and the tower stops: "+owner.status()+" "+left);
             var spent=items(h,CENTRE.above(2),Direction.UP).extractItem(0,1,false);
             h.assertTrue(spent.is(CEItems.IRON_CATALYST.get()) && owner.layer(0).catalystStack().isEmpty() && owner.layer(0).hasTray(),"A funnel takes the spent catalyst out and leaves the tray");
             h.assertTrue(worn.getMaxDamage()==CEItems.CATALYST_BATCHES && h.getLevel().getRecipeManager().byKey(CreatePlant.location("iron_catalyst_regeneration")).isPresent() && !spent.isRepairable(),"A catalyst lasts "+CEItems.CATALYST_BATCHES+" batches and comes back with metal, not by joining two worn ones");
@@ -185,21 +194,16 @@ public class ReactionTowerGameTests {
         });
     }
     @GameTest(template="test_fractionation")
-    public static void withoutTraysTheTowerSeparatesBehindItsSightGlasses(GameTestHelper h){
-        build(h,3);
+    public static void withoutTraysTheTowerFlashesBehindItsSightGlasses(GameTestHelper h){
+        build(h,6);
         h.runAfterDelay(10,()->{
-            var owner=owner(h);var bottom=fluid(h,BASE.offset(0,0,1),Direction.WEST);var top=fluid(h,BASE.offset(2,2,1),Direction.EAST);
-            h.assertTrue(bottom.fill(new FluidStack(CEProcessFluids.COLD_SYNTHESIS_MIXTURE.get(),27000),EXECUTE)==27000,"The cold synthesis mixture goes in at the bottom");
-            owner.process(59);
-            h.assertTrue(owner.status().equals("running") && owner.tank(0).getAmount()<27000 && owner.tank(0).getAmount()>0,"The separation proceeds over the batch: "+owner.status()+" "+owner.tank(0).getAmount());
-            h.assertTrue(h.getBlockState(BASE.offset(1,1,0)).getValue(ReactionTowerBlock.WINDOW) && h.getBlockState(BASE.offset(0,2,1)).getValue(ReactionTowerBlock.WINDOW) && !h.getBlockState(BASE).getValue(ReactionTowerBlock.WINDOW),"The sight glasses in the middle of each side open while it separates");
+            var owner=owner(h);var bottom=fluid(h,BASE.offset(0,0,1),Direction.WEST);var top=fluid(h,BASE.offset(2,5,1),Direction.EAST);
+            h.assertTrue(bottom.fill(FluidForm.HOT_REACTOR_COOLANT.stack(12000),EXECUTE)==12000,"The hot reactor coolant goes in at the bottom");
             h.assertTrue(!owner.canInsert(tray()),"No tray goes into a separator that holds fluid");
-            owner.process(1);
-            h.assertTrue(owner.tank(0).isEmpty() && owner.tank(2).getAmount()==3 && owner.tank(3).getAmount()==24000,"Three layers separate three batches: "+owner.tank(2).getAmount()+" "+owner.tank(3).getAmount());
-            h.assertTrue(FluidForm.COMPRESSED_SYNTHESIS_FEED.matches(top.drain(1,SIMULATE)) && FluidForm.LIQUID_AMMONIA.matches(bottom.drain(1000,SIMULATE)),"The gas leaves at the top and the liquid at the bottom");
-            h.assertTrue(bottom.drain(1000,EXECUTE).getAmount()==3 && top.drain(1000000,EXECUTE).getAmount()==24000 && bottom.drain(1000,SIMULATE).isEmpty(),"Each outlet gives only its own phase");
             owner.process(5);
-            h.assertTrue(h.getBlockState(BASE.offset(1,1,0)).getValue(ReactionTowerBlock.WINDOW) && owner.canInsert(tray()),"Empty, it keeps its sight glasses and takes a tray again");
+            h.assertTrue(owner.status().equals("running") && h.getBlockState(BASE.offset(1,1,0)).getValue(ReactionTowerBlock.WINDOW) && h.getBlockState(BASE.offset(0,2,1)).getValue(ReactionTowerBlock.WINDOW) && !h.getBlockState(BASE).getValue(ReactionTowerBlock.WINDOW),"The sight glasses in the middle of each side open while it separates: "+owner.status());
+            h.assertTrue(owner.tank(2).getAmount()>0 && owner.tank(3).getAmount()>0 && FluidForm.HIGH_PRESSURE_STEAM.matches(top.drain(1,SIMULATE)) && FluidForm.PRESSURISED_WATER.matches(bottom.drain(1000,SIMULATE)),"The coolant flashes into water at the bottom and steam at the top as far as the steam buffer allows: "+owner.tank(2).getAmount()+" "+owner.tank(3).getAmount());
+            h.assertTrue(bottom.drain(1000,EXECUTE).getAmount()==1000 && top.drain(1000,EXECUTE).getAmount()==1000 && bottom.drain(1000,SIMULATE).getFluid()==owner.tank(2).getFluid(),"Each outlet gives only its own phase");
             h.succeed();
         });
     }
@@ -232,7 +236,7 @@ public class ReactionTowerGameTests {
     }
     /** Runs the synthesis long enough for the gauges to settle, keeping the feed topped up and the product drawn off; returns the temperatures from the top layer down. */
     private static float[] settle(ReactionTowerBlockEntity owner,IFluidHandler feed,IFluidHandler product){
-        for(int i=0;i<12;i++){feed.fill(FluidForm.COMPRESSED_SYNTHESIS_FEED.stack(30000),EXECUTE);owner.process(100);product.drain(1000000,EXECUTE);}
+        for(int i=0;i<12;i++){feed.fill(synthesisFeed(Math.min(30000,384000-owner.tank(0).getAmount()-owner.tank(1).getAmount())),EXECUTE);owner.process(100);product.drain(1000000,EXECUTE);}
         return new float[]{owner.layerTemperature(2),owner.layerTemperature(1),owner.layerTemperature(0)};
     }
     @GameTest(template="test_fractionation")
@@ -243,7 +247,7 @@ public class ReactionTowerGameTests {
             var feed=fluid(h,BASE.offset(2,0,1),Direction.EAST);var product=fluid(h,BASE.offset(0,0,1),Direction.WEST);
             var fresh=settle(owner,feed,product);
             h.assertTrue(fresh[0]>fresh[1] && fresh[1]>fresh[2] && fresh[2]>=380,"Fresh catalyst runs hottest in the upper stage: "+java.util.Arrays.toString(fresh));
-            feed.fill(FluidForm.COMPRESSED_SYNTHESIS_FEED.stack(ReactionTowerBlockEntity.VOLUME_PER_LAYER*64*3*4/5),EXECUTE);
+            feed.fill(synthesisFeed(ReactionTowerBlockEntity.VOLUME_PER_LAYER*64*3*4/5-owner.tank(0).getAmount()-owner.tank(1).getAmount()),EXECUTE);
             for(int i=0;i<6;i++)owner.process(5);
             h.assertTrue(owner.pressure()>=15 && owner.pressure()<=25,"A well-filled loop reads 15 to 25 MPa: "+owner.pressure());
             for(int i=0;i<3;i++)owner.takeTop();
@@ -257,9 +261,9 @@ public class ReactionTowerGameTests {
 
     @GameTest(template="test_empty")
     public static void synthesisRecipesCarryTheirHeatOfReaction(GameTestHelper h){
-        // The ammonia batch is 10000 mB (2500 N2 + 7500 H2) but converts 20 % of the N2 per pass: 500 mB N2. Heat units per batch (kJ) = moles of the key gas (mB at the gas mole basis) times the enthalpy of reaction per mole (J) over a thousand.
+        // The ammonia batch is 1000 mB (250 N2 + 750 H2) but converts 20 % of the N2 per pass: 50 mB N2. Heat units per batch (kJ) = moles of the key gas (mB at the gas mole basis) times the enthalpy of reaction per mole (J) over a thousand.
         double perMb=net.createplant.chemistry.Moles.PER_GAS_MILLIBUCKET/1000;
-        var expected=java.util.Map.of("synthesize_ammonia",10000*perMb/20*92400,"synthesize_methanol",500*perMb*90600,"oxidize_carbon_monoxide",1000*perMb*283000,
+        var expected=java.util.Map.of("synthesize_ammonia",1000*perMb/20*92400,"synthesize_methanol",250*perMb*90600,"oxidize_carbon_monoxide",1000*perMb*283000,
             "water_gas_shift",250*perMb*41200,"iron_ft_synthesis",250*perMb*165000,"oxidize_sulfur_dioxide",100*perMb*98900);
         for(var entry:expected.entrySet()){
             var recipe=net.createplant.chemistry.ProcessRecipe.all().stream().filter(r->r.id().equals(entry.getKey())).findFirst().orElse(null);

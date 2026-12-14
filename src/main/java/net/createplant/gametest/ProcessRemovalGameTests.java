@@ -36,7 +36,7 @@ public class ProcessRemovalGameTests {
             // Retired state entries fill their substance's bucket with the matching state.
             var stack = FluidUtil.getFilledBucket(new FluidStack(fluid, 1000));
             boolean listed = tabs.stream().anyMatch(t -> t.getDisplayItems().stream().anyMatch(entry -> entry.is(stack.getItem())));
-            if (id.equals(CreatePlant.location("raw_process_gas"))) {
+            if (java.util.Set.of("raw_process_gas", "water_gas", "purified_syngas", "synthesis_gas").contains(id.getPath())) {
                 h.assertTrue(!stack.isEmpty() && !listed, "The legacy gas still has a bucket and is hidden from Creative");
             } else if (stack.isEmpty() || !listed) { missing.add(id.toString());continue; }
             var contained = FluidUtil.getFluidContained(stack).orElse(FluidStack.EMPTY);

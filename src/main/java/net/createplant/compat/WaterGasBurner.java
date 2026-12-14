@@ -9,6 +9,7 @@ import java.util.function.Supplier;
 import net.createplant.CreatePlant;
 import net.createplant.mixture.MixtureHelper;
 import net.createplant.registry.CEProcessFluids;
+import net.createplant.safety.FlammableGas;
 import net.createplant.thermal.Steam;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.ItemStack;
@@ -46,20 +47,17 @@ public final class WaterGasBurner {
             && burner.getHeatLevelFromBlock() != HeatLevel.NONE;
     }
 
+    /** The combustible part of a gas, by its components: what the burner burns, while steam and other gases only ride along. */
     private static int fuelVolume(FluidStack stack) {
-        if (stack.is(CEProcessFluids.WATER_GAS.get())) return stack.getAmount();
-        if (!MixtureHelper.isMixture(stack) || !MixtureHelper.gas(stack)) return 0;
+        if (!MixtureHelper.gas(stack)) return 0;
         int volume=0;
-        for (var part:MixtureHelper.components(stack)) {
-            if (part.is(CEProcessFluids.WATER_GAS.get())) volume+=part.getAmount();
-            else if (!Steam.is(part)) return 0;
-        }
+        for (var part:MixtureHelper.components(stack)) if (FlammableGas.fuel(part)) volume+=part.getAmount();
         return volume;
     }
 
-    /** A slice that is all steam, alone or as a mixture of steam parts. */
+    /** A slice with no fuel in it that rides with the fuel gas: steam, alone or with the other gases of a mixture. */
     private static boolean steamOnly(FluidStack stack) {
-        return Steam.is(stack) || MixtureHelper.isMixture(stack) && MixtureHelper.gas(stack) && MixtureHelper.components(stack).stream().allMatch(Steam::is);
+        return Steam.is(stack) || MixtureHelper.isMixture(stack) && MixtureHelper.gas(stack) && MixtureHelper.components(stack).stream().anyMatch(Steam::is);
     }
 
     private record Inlet(BlazeBurnerBlockEntity burner) implements IFluidHandler {

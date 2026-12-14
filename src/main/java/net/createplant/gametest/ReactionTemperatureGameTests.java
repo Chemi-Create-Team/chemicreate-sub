@@ -38,7 +38,7 @@ public class ReactionTemperatureGameTests {
     @GameTest(template="test_reactor")
     public static void removingHeatStopsAnUnpaidBatchAndReloadDoesNotDuplicateIt(GameTestHelper h){
         var owner=(StirredTankBlockEntity)ReactorGameTests.assemble(h.getLevel(),h.absolutePos(BASE),ReactorModule.STIRRED,1);ReactorGameTests.speed(owner,32);
-        var input=owner.port(Direction.NORTH);input.fill(new FluidStack(net.createplant.registry.CEPetroFluids.PROPYLENE.get(),1000),EXECUTE);input.fill(new FluidStack(net.createplant.registry.CEProcessFluids.PURIFIED_SYNGAS.get(),1000),EXECUTE);
+        var input=owner.port(Direction.NORTH);input.fill(new FluidStack(net.createplant.registry.CEPetroFluids.PROPYLENE.get(),1000),EXECUTE);ReactorGameTests.fillSyngas(input,2000);
         for(int i=0;i<120;i++)owner.tickProcess();
         h.assertTrue(owner.progress()==0 && input.getFluidInTank(0).getAmount()==1000,"No burner consumes no feed");
         h.setBlock(BASE.below(),AllBlocks.BLAZE_BURNER.getDefaultState().setValue(BlazeBurnerBlock.HEAT_LEVEL,HeatLevel.KINDLED));

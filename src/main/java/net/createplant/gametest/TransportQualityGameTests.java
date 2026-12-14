@@ -218,7 +218,7 @@ public final class TransportQualityGameTests {
     }
     @GameTest(template="test_petrochemical",timeoutTicks=250)
     public static void reinforcedPipeCarriesCompressedGasIntoCreateStorage(GameTestHelper h) {
-        transfer(h,straight(CETransport.STAINLESS_PIPE.get().defaultBlockState()),net.createplant.thermal.FluidForm.COMPRESSED_SYNTHESIS_FEED,false,false);
+        transfer(h,straight(CETransport.STAINLESS_PIPE.get().defaultBlockState()),net.createplant.thermal.FluidForm.PRESSURISED_NITROGEN,false,false);
     }
     @GameTest(template="test_petrochemical",timeoutTicks=250)
     public static void stainlessMainCarriesHighPressureGasWithoutWear(GameTestHelper h) {
