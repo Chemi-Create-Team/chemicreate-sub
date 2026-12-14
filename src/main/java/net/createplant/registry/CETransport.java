@@ -6,6 +6,7 @@ import java.util.function.Predicate;
 import net.createplant.block.StainlessEncasedPipeBlock;
 import net.createplant.block.StainlessPipeBlock;
 import net.createplant.block.StainlessGlassPipeBlock;
+import net.createplant.block.StainlessStraightPipeBlock;
 import net.createplant.block.MaterialPipeBlock;
 import net.createplant.block.PlantFluidTankBlock;
 import net.createplant.block.entity.GasOnlyFluidHandler;
@@ -44,13 +45,17 @@ public final class CETransport {
     public static final DeferredBlock<StainlessEncasedPipeBlock> STAINLESS_ENCASED_PIPE=BLOCKS.registerBlock("stainless_steel_encased_pipe",StainlessEncasedPipeBlock::new,
         BlockBehaviour.Properties.ofFullCopy(Blocks.COPPER_BLOCK).noOcclusion().mapColor(MapColor.TERRACOTTA_LIGHT_GRAY));
     public static final DeferredBlock<StainlessGlassPipeBlock> STAINLESS_GLASS_PIPE=BLOCKS.registerBlock("stainless_steel_glass_pipe",StainlessGlassPipeBlock::new,stainlessPipe().noOcclusion());
+    public static final DeferredBlock<StainlessStraightPipeBlock> STAINLESS_STRAIGHT_PIPE=BLOCKS.registerBlock("stainless_steel_straight_pipe",StainlessStraightPipeBlock::new,stainlessPipe().forceSolidOff());
     public static final DeferredItem<net.minecraft.world.item.BlockItem> STAINLESS_PIPE_ITEM=ITEMS.registerSimpleBlockItem(STAINLESS_PIPE);
+    public static final DeferredItem<net.minecraft.world.item.BlockItem> STAINLESS_STRAIGHT_PIPE_ITEM=ITEMS.registerSimpleBlockItem(STAINLESS_STRAIGHT_PIPE);
     public static final Supplier<BlockEntityType<com.simibubi.create.content.fluids.pipes.FluidPipeBlockEntity>> STAINLESS_PIPE_ENTITY=TYPES.register("stainless_steel_pipe",()->
         BlockEntityType.Builder.of((pos,state)->new com.simibubi.create.content.fluids.pipes.FluidPipeBlockEntity(CETransport.STAINLESS_PIPE_ENTITY.get(),pos,state),STAINLESS_PIPE.get()).build(null));
     public static final Supplier<BlockEntityType<com.simibubi.create.content.fluids.pipes.FluidPipeBlockEntity>> STAINLESS_ENCASED_PIPE_ENTITY=TYPES.register("stainless_steel_encased_pipe",()->
         BlockEntityType.Builder.of((pos,state)->new com.simibubi.create.content.fluids.pipes.FluidPipeBlockEntity(CETransport.STAINLESS_ENCASED_PIPE_ENTITY.get(),pos,state),STAINLESS_ENCASED_PIPE.get()).build(null));
     public static final Supplier<BlockEntityType<com.simibubi.create.content.fluids.pipes.StraightPipeBlockEntity>> STAINLESS_GLASS_PIPE_ENTITY=TYPES.register("stainless_steel_glass_pipe",()->
         BlockEntityType.Builder.of((pos,state)->new com.simibubi.create.content.fluids.pipes.StraightPipeBlockEntity(CETransport.STAINLESS_GLASS_PIPE_ENTITY.get(),pos,state),STAINLESS_GLASS_PIPE.get()).build(null));
+    public static final Supplier<BlockEntityType<com.simibubi.create.content.fluids.pipes.StraightPipeBlockEntity>> STAINLESS_STRAIGHT_PIPE_ENTITY=TYPES.register("stainless_steel_straight_pipe",()->
+        BlockEntityType.Builder.of((pos,state)->new com.simibubi.create.content.fluids.pipes.StraightPipeBlockEntity(CETransport.STAINLESS_STRAIGHT_PIPE_ENTITY.get(),pos,state),STAINLESS_STRAIGHT_PIPE.get()).build(null));
     public static final DeferredBlock<net.createplant.block.HorizontalFluidTankBlock> STAINLESS_BOILER=BLOCKS.registerBlock("stainless_boiler",
         p->new net.createplant.block.HorizontalFluidTankBlock(p,()->CETransport.STAINLESS_BOILER_ENTITY.get()),
         BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).noOcclusion().sound(SoundType.METAL));

@@ -4968,5 +4968,30 @@
     "en_us": "Centrifugal turbomachine",
     "ja_jp": "遠心式ターボ機械",
     "zh_cn": "离心式透平机械"
+  },
+  "stainless_straight_pipe.title": {
+    "en_us": "Pipes that only join end to end",
+    "ja_jp": "端どうしでしかつながらない配管",
+    "zh_cn": "只首尾相连的管道"
+  },
+  "stainless_straight_pipe.place": {
+    "en_us": "Place it on a face to give it that face's axis, like a log.",
+    "ja_jp": "置いた面の向きが、原木のようにそのまま軸になります。",
+    "zh_cn": "点击哪个面放置，管道的轴向就与该面一致，和原木一样。"
+  },
+  "stainless_straight_pipe.side": {
+    "en_us": "It connects only along its own axis, so lines laid side by side never join.",
+    "ja_jp": "自分の軸方向にしかつながらないので、並べた配管同士は決して接続しません。",
+    "zh_cn": "它只沿自身轴向连接，并排铺设的管线绝不会相连。"
+  },
+  "stainless_straight_pipe.fluids": {
+    "en_us": "Each line keeps its own fluid, and nothing crosses to the neighbouring line.",
+    "ja_jp": "各ラインは自分の流体だけを運び、隣のラインへ漏れることはありません。",
+    "zh_cn": "每条管线只输送自己的流体，不会渗入相邻管线。"
+  },
+  "stainless_straight_pipe.wrench": {
+    "en_us": "A wrench turns its axis through X, Y and Z, and it never becomes a regular pipe.",
+    "ja_jp": "レンチで軸がX→Y→Zの順に切り替わり、通常のパイプには変わりません。",
+    "zh_cn": "扳手可依次切换其轴向X、Y、Z，它不会变成普通管道。"
   }
 }

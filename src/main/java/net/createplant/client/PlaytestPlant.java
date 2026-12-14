@@ -36,6 +36,8 @@ public final class PlaytestPlant {
     public static final int RPM = 128, PUMP_SPACING = 14;
     public final List<BlockPos> LINES = new ArrayList<>(), PUMPS = new ArrayList<>();
     public final List<BlockPos[]> DRIVES = new ArrayList<>();
+    /** Lays straight runs with the stainless straight pipe, which joins nothing sideways; regular pipes only where a line turns. */
+    public boolean straightRuns;
     public final List<Object[]> ROUTES = new ArrayList<>();
     private final ServerLevel level;
     private final int ground;
@@ -111,6 +113,25 @@ public final class PlaytestPlant {
     /** Fits every pump laid so far with its cog and motor; called once the lines are laid so the drives keep clear of them. */
     public void driveAll() { for (BlockPos pump : PUMPS) drive(pump); }
 
+    /**
+     * Turns a pump through a cog beside it on {@code side}, with the motor beyond the cog along {@code along}. For a vertical pump {@code along} is
+     * {@link Direction#DOWN}: a shaft column runs from the cog to a motor standing on the ground.
+     */
+    public void drive(BlockPos pump, Direction side, Direction along) {
+        var axis = level.getBlockState(pump).getValue(BlockStateProperties.FACING).getAxis();
+        BlockPos cog = pump.relative(side), end = cog.relative(along);
+        require(side.getAxis() != axis && along.getAxis() == axis, "The drive of the pump at " + pump.toShortString() + " turns on the pump's axis");
+        require(level.getBlockState(cog).isAir(), "The cog of the pump at " + pump.toShortString() + " has no room");
+        put(cog, AllBlocks.COGWHEEL.getDefaultState().setValue(BlockStateProperties.AXIS, axis));
+        for (; along == Direction.DOWN && end.getY() > ground; end = end.below()) {
+            require(level.getBlockState(end).isAir(), "The shaft beside the pump at " + pump.toShortString() + " has no room");
+            put(end, AllBlocks.SHAFT.getDefaultState().setValue(BlockStateProperties.AXIS, axis));
+        }
+        require(level.getBlockState(end).isAir(), "The motor of the pump at " + pump.toShortString() + " has no room");
+        motor(end, along.getOpposite());
+        DRIVES.add(new BlockPos[] {pump, end});
+    }
+
     /** A cog or belt train sets each drive's turning direction; reverses the motor of any drive the test says runs backwards. */
     public void correctDrives(BiPredicate<BlockPos, Float> wrongWay) {
         for (BlockPos[] pair : DRIVES) {
@@ -125,6 +146,22 @@ public final class PlaytestPlant {
         for (var pos : LINES) {
             var wear = level.getBlockEntity(pos) instanceof com.simibubi.create.foundation.blockEntity.SmartBlockEntity smart ? smart.getBehaviour(net.createplant.transport.ContainmentWear.TYPE) : null;
             require(wear == null || wear.wear() == 0, "The line at " + pos.toShortString() + " wears: " + wear.reason());
+        }
+    }
+
+    /** Fails on the first line pipe that is open on a side the line does not use, where it would join a neighbour. */
+    public void requireIsolated() {
+        for (var route : ROUTES) {
+            @SuppressWarnings("unchecked") var cells = (List<BlockPos>) route[0];
+            for (int i = 0; i < cells.size(); i++) {
+                BlockState state = level.getBlockState(cells.get(i));
+                Direction back = i == 0 ? ((Direction) route[1]).getOpposite() : direction(cells.get(i), cells.get(i - 1));
+                Direction ahead = i == cells.size() - 1 ? (Direction) route[2] : direction(cells.get(i), cells.get(i + 1));
+                for (Direction side : Direction.values()) {
+                    var open = PipeBlock.PROPERTY_BY_DIRECTION.get(side);
+                    if (state.hasProperty(open)) require(state.getValue(open) == (side == back || side == ahead), "The line at " + cells.get(i).toShortString() + " is " + state + " where it should open only " + back + " and " + ahead);
+                }
+            }
         }
     }
 
@@ -204,11 +241,16 @@ public final class PlaytestPlant {
                 crowded |= LINES.contains(beside) || level.getBlockState(beside).getBlock() instanceof com.simibubi.create.content.fluids.pipes.FluidPipeBlock
                     || level.getCapability(Capabilities.FluidHandler.BLOCK, beside, side.getOpposite()) != null;
             }
+            // Create re-reads the open sides of a regular pipe from its neighbours, and a machine port that opens only once it runs, like the column's, would close it.
+            crowded |= straightRuns && (i == 0 || i == cells.size() - 1);
             // Create's pumps reach 16 blocks, so a long line carries another pump every 14.
             if (i >= pump && back == ahead.getOpposite() && i != cells.size() - 1) {
                 put(cell, BuiltInRegistries.BLOCK.get(net.createplant.CreatePlant.location("stainless_steel_pump")).defaultBlockState().setValue(BlockStateProperties.FACING, ahead));
                 PUMPS.add(cell);
                 pump = i + PUMP_SPACING;
+            }
+            else if (straightRuns && back == ahead.getOpposite()) {
+                put(cell, CETransport.STAINLESS_STRAIGHT_PIPE.get().defaultBlockState().setValue(BlockStateProperties.AXIS, ahead.getAxis()));
             }
             else if (crowded) {
                 BlockState state = CETransport.STAINLESS_ENCASED_PIPE.get().defaultBlockState();
@@ -287,11 +329,14 @@ public final class PlaytestPlant {
     public void put(BlockPos pos, BlockState state) { level.setBlock(pos, state, Block.UPDATE_ALL); }
 
     /** A sign on the ground below the given place, where it stands without support. */
-    public void sign(BlockPos at, String label) {
+    public void sign(BlockPos at, String label) { sign(at, label, 0); }
+
+    /** As above, turned to {@code rotation} sixteenths of a turn from facing south, so it reads from the south at 0, the west at 4, the north at 8 and the east at 12. */
+    public void sign(BlockPos at, String label, int rotation) {
         BlockPos pos = at.atY(ground);
         while (!level.getBlockState(pos).isAir() && pos.getY() < at.getY() + 8) pos = pos.above();
         if (!level.getBlockState(pos).isAir() || !level.getBlockState(pos.below()).isSolid()) return;
-        put(pos, Blocks.OAK_SIGN.defaultBlockState());
+        put(pos, Blocks.OAK_SIGN.defaultBlockState().setValue(BlockStateProperties.ROTATION_16, rotation));
         if (level.getBlockEntity(pos) instanceof SignBlockEntity sign) sign.setText(sign.getFrontText().setMessage(0, Component.literal(label)), true);
     }
 }

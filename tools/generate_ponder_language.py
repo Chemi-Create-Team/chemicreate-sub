@@ -21,6 +21,7 @@ HEADERS.update({scene: scene + '.title' for scene in ('agricultural_sprayer_bear
 HEADERS['stainless_casting'] = 'stainless_casting.title'
 HEADERS['forced_draft_cooler'] = 'forced_draft_cooler.title'
 HEADERS['centrifugal_turbomachine'] = 'centrifugal_turbomachine.title'
+HEADERS['stainless_straight_pipe'] = 'stainless_straight_pipe.title'
 
 def generate():
  lessons=json.loads((Path(__file__).parent/'data/ponder_lessons.json').read_text())

@@ -125,6 +125,8 @@ public class ElectrolysisPonderPlugin implements PonderPlugin {
             .addStoryBoard("chemistry/ammonia_separator", AmmoniaSeparatorPonderScenes::separator);
         helper.forComponents(CreatePlant.location("flare_tip"),CreatePlant.location("stainless_steel_pipe"))
             .addStoryBoard("plant/flare_stack",FlarePonderScenes::flare);
+        helper.forComponents(CreatePlant.location("stainless_steel_straight_pipe"))
+            .addStoryBoard("plant/material_pump", StainlessStraightPipePonderScenes::straight);
         helper.forComponents(CreatePlant.location("smart_control_pipe"))
             .addStoryBoard("plant/smart_control_pipe", InstrumentPonderScenes::valve)
             .addStoryBoard("plant/smart_control_pipe", InstrumentPonderScenes::equalise);

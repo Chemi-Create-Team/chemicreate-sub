@@ -49,13 +49,18 @@ public final class BoilerSteamPumpGameTests {
         return state;
     }
 
-    /** A pump on the roof cell at {@code outlet}, then a line that climbs, turns back and runs west along the roof to a gas tank. */
-    private static FluidTank roofLine(GameTestHelper h, BlockPos outlet, Block pipe) {
+    /** Starts the roof pump at {@code outlet}: a cog beside it turned by a motor above. */
+    private static void drivePump(GameTestHelper h, BlockPos outlet) {
         BlockPos pump = outlet.above();
-        h.setBlock(pump, AllBlocks.MECHANICAL_PUMP.getDefaultState().setValue(BlockStateProperties.FACING, Direction.UP));
         h.setBlock(pump.east(), AllBlocks.COGWHEEL.getDefaultState().setValue(BlockStateProperties.AXIS, Direction.Axis.Y));
         h.setBlock(pump.east().above(), AllBlocks.CREATIVE_MOTOR.getDefaultState().setValue(BlockStateProperties.FACING, Direction.DOWN));
         ((CreativeMotorBlockEntity) h.getBlockEntity(pump.east().above())).generatedSpeed.setValue(128);
+    }
+
+    /** A pump on the roof cell at {@code outlet}, still unpowered, then a line that climbs, turns back and runs west along the roof to a gas tank. */
+    private static FluidTank roofLine(GameTestHelper h, BlockPos outlet, Block pipe) {
+        BlockPos pump = outlet.above();
+        h.setBlock(pump, AllBlocks.MECHANICAL_PUMP.getDefaultState().setValue(BlockStateProperties.FACING, Direction.UP));
         h.setBlock(pump.above(), pipe(pipe, Direction.DOWN, Direction.WEST));
         h.setBlock(pump.above().west(), pipe(pipe, Direction.EAST, Direction.DOWN));
         h.setBlock(pump.west(), pipe(pipe, Direction.UP, Direction.WEST));
@@ -75,6 +80,7 @@ public final class BoilerSteamPumpGameTests {
         root.getTankInventory().fill(new FluidStack(Fluids.WATER, 8000), EXECUTE);
         var outlet = (HorizontalTankBlockEntity) h.getBlockEntity(hot);
         var stored = roofLine(h, hot, pipe);
+        drivePump(h, hot);
         h.runAfterDelay(200, () -> {
             h.assertTrue(net.createplant.thermal.Steam.is(stored.getFluid()) && stored.getFluidAmount() > 0,
                 "The roof pump sends the boiler's steam along a pipe lying on the boiler: received=" + stored.getFluidAmount() + " boiler=" + outlet.status());
@@ -104,21 +110,22 @@ public final class BoilerSteamPumpGameTests {
         return controller;
     }
 
-    @GameTest(template = "test_fractionation", timeoutTicks = 240)
+    @GameTest(template = "test_fractionation", timeoutTicks = 320)
     public static void aPumpOnACreateBoilerRoofSendsOrdinarySteamAlongTheRoof(GameTestHelper h) {
         BlockPos corner = new BlockPos(6, 3, 8);
         var controller = createBoiler(h, corner, 2, true, 8000);
         var boiler = TankBoiler.of(controller);
-        var stored = roofLine(h, corner.offset(1, 0, 0), CETransport.STAINLESS_PIPE.get());
-        h.runAfterDelay(200, () -> {
+        BlockPos outlet = corner.offset(1, 0, 0);
+        var stored = roofLine(h, outlet, CETransport.STAINLESS_PIPE.get());
+        // A cold boiler's roof gives its feed water like any tank, and water in the receiver shuts the steam out, so the pump starts once the boiler holds steam.
+        h.startSequence().thenWaitUntil(() -> h.assertTrue(boiler.steam().getFluidAmount() > 0, "The boiler makes steam")).thenExecute(() -> drivePump(h, outlet)).thenIdle(200).thenExecute(() -> {
             h.assertTrue(net.createplant.thermal.Steam.is(stored.getFluid()) && stored.getFluidAmount() > 0,
                 "A pump on the roof of Create's tank boiler moves ordinary steam through a gas pipe lying on the roof: received=" + stored.getFluidAmount());
             h.assertTrue(!controller.boiler.isActive(), "Pipes on the tank are never counted as steam engines");
             int steamMb = stored.getFluidAmount() + boiler.steam().getFluidAmount(), ratio = net.createplant.thermal.Steam.ratio();
             h.assertTrue(steamMb % ratio == 0 && steamMb / ratio + controller.getTankInventory().getFluidAmount() == 8000,
                 "Feed water equals the steam in the boiler plus the steam received");
-            h.succeed();
-        });
+        }).thenSucceed();
     }
 
     @GameTest(template = "test_fractionation", timeoutTicks = 160)

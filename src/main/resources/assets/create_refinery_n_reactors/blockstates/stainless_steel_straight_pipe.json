@@ -1,0 +1,52 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "create:block/fluid_pipe/lr_y"
+      },
+      "when": {
+        "axis": "x"
+      }
+    },
+    {
+      "apply": {
+        "model": "create:block/fluid_pipe/lr_z"
+      },
+      "when": {
+        "axis": "x"
+      }
+    },
+    {
+      "apply": {
+        "model": "create:block/fluid_pipe/ud_x"
+      },
+      "when": {
+        "axis": "y"
+      }
+    },
+    {
+      "apply": {
+        "model": "create:block/fluid_pipe/ud_z"
+      },
+      "when": {
+        "axis": "y"
+      }
+    },
+    {
+      "apply": {
+        "model": "create:block/fluid_pipe/lr_x"
+      },
+      "when": {
+        "axis": "z"
+      }
+    },
+    {
+      "apply": {
+        "model": "create:block/fluid_pipe/ud_y"
+      },
+      "when": {
+        "axis": "z"
+      }
+    }
+  ]
+}

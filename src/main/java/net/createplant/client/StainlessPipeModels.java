@@ -64,6 +64,7 @@ public final class StainlessPipeModels {
         var casing = new EncasedCTBehaviour(AllSpriteShifts.COPPER_CASING);
         wrap(event, CETransport.STAINLESS_PIPE.get(), model -> new Retextured(PipeAttachmentModel.withAO(model), swap, particle, cache));
         wrap(event, CETransport.STAINLESS_GLASS_PIPE.get(), model -> new Retextured(PipeAttachmentModel.withAO(model), swap, particle, cache));
+        wrap(event, CETransport.STAINLESS_STRAIGHT_PIPE.get(), model -> new Retextured(PipeAttachmentModel.withAO(model), swap, particle, cache));
         wrap(event, CETransport.STAINLESS_ENCASED_PIPE.get(),
             model -> new Retextured(PipeAttachmentModel.withAO(new CTModel(model, casing)), swap, particle, cache));
     }

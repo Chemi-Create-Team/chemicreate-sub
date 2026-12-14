@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "create_refinery_n_reactors:stainless_steel_straight_pipe"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "create_refinery_n_reactors:stainless_steel_pipe"
+  }
+}
