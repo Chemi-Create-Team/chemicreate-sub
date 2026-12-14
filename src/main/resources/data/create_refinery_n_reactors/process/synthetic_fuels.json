@@ -214,15 +214,16 @@
     "outputs": [
       {
         "fluid": "create_refinery_n_reactors:ft_offgas",
-        "amount": 100
+        "amount": 75
       },
       {
         "fluid": "create_refinery_n_reactors:synthetic_naphtha",
-        "amount": 150
+        "amount": 125
       },
+      {"fluid": "create_refinery_n_reactors:kerosene", "amount": 75},
       {
         "fluid": "create_refinery_n_reactors:low_sulfur_diesel",
-        "amount": 175
+        "amount": 150
       },
       {
         "fluid": "create_refinery_n_reactors:molten_paraffin",

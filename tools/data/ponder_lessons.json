@@ -4455,14 +4455,14 @@
     "zh_cn": "分馏合成原油"
   },
   "synthetic_fractionation.feed": {
-    "en_us": "Feed synthetic crude through the east inlet. Four layers are enough; the fifth layer here spreads the outlets.",
-    "ja_jp": "合成原油は東側の入口に送ります。最小4段で稼働し、この例の5段では出口の間隔が広がります。",
-    "zh_cn": "从东侧入口送入合成原油。至少四层即可运转，此处用五层拉开出口间距。"
+    "en_us": "Feed synthetic crude through the east inlet. It needs five layers; a 25-layer tower draws the cuts at layers 25, 21, 15, 9 and 1, like crude oil.",
+    "ja_jp": "合成原油は東側の入口に送ります。最小5段で稼働します。25段の塔では原油と同じく25・21・15・9・1段目から出ます。",
+    "zh_cn": "从东侧入口送入合成原油。至少需要五层；25层的塔与原油一样从第25、21、15、9、1层出料。"
   },
   "synthetic_fractionation.products": {
-    "en_us": "From the highest outlet to the lowest, collect light gas, synthetic naphtha, low-sulfur diesel and molten paraffin.",
-    "ja_jp": "上から順に、軽質ガス、合成ナフサ、低硫黄軽油、溶融パラフィンを回収します。",
-    "zh_cn": "从最高出口到最低出口依次收集轻质气、合成石脑油、低硫柴油和熔融石蜡。"
+    "en_us": "From the highest outlet to the lowest, collect light gas, synthetic naphtha, kerosene, low-sulfur diesel and molten paraffin.",
+    "ja_jp": "上から順に、軽質ガス、合成ナフサ、灯油、低硫黄軽油、溶融パラフィンを回収します。",
+    "zh_cn": "从最高出口到最低出口依次收集轻质气、合成石脑油、煤油、低硫柴油和熔融石蜡。"
   },
   "synthetic_fractionation.uses": {
     "en_us": "Fractionate the light gas for ethylene and propylene. Reform naphtha into BTX, then combine it with ethylene in a sealed vessel for resin.",

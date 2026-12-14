@@ -55,7 +55,7 @@ public final class DownstreamMaterialsGameTests {
     @GameTest(template = "test_fractionation")
     public static void fractionatedWaxAndResidualOilReturnToTheNaphthaLine(GameTestHelper h) {
         var crude = stack(CEProcessFluids.SYNTHETIC_CRUDE_OIL.get(), 1000);
-        var wax = cut(h, new BlockPos(4, 3, 4), "distill_synthetic_crude", crude, 3);
+        var wax = cut(h, new BlockPos(4, 3, 4), "distill_synthetic_crude", crude, 4);
         var corner = new BlockPos(9, 3, 4);
         var tower = ReactionTowerGameTests.tower(h.getLevel(), h.absolutePos(corner), 3, CEItems.PLATINUM_ZEOLITE_CORE.toStack());
         var port = ReactionTowerGameTests.port(tower);
