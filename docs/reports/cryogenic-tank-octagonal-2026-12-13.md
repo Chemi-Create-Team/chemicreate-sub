@@ -159,3 +159,8 @@ texture; no per-pixel jitter. Heads stay seamless. Checked in game.
 - docs/playtests/ammonia-gunpowder-world.zip（-Dcreateplant.ammoniaGunpowderPlaytest=true で再生成）。保冷タンクの液体窒素を流体熱交換器で温めて窒素ガスに、電解槽の水素と別々の伸縮式ガスホルダーにためる→遠心ターボ機械で圧縮→アンモニア合成塔→硝酸→硝酸アンモニウム→ミキサーで火薬。
 - 工程順に一列、設備の間は3マス。占有 95×21、浮いたブロック0、ポンプは全て地面のモーターで駆動。最初の火薬は約100秒。
 - PlaytestPlant の分離塔の幅を現行の1に修正（旧 GunpowderPlant もコンパイルは通る。実行は未確認）。ゲームテスト 665 件成功。
+
+## 0.52.56 アンモニア合成ガスの組成を修正
+
+- synthesis_gas（水素3：窒素1から作る、ハーバー・ボッシュ法の原料）の組成表示が「CO + H₂」になっていたのを「N₂ + H₂」に修正。名前も精製合成ガス（CO + H₂）と区別するため「アンモニア合成ガス」（en: Ammonia Synthesis Gas、zh: 氨合成气）に変更。
+- ブチルアルデヒドのオキソ合成が N₂/H₂ の synthesis_gas を使っていたので、CO + H₂ の精製合成ガス（purified_syngas）に変更。関連テストも同様に変更。ゲームテスト 665 件成功。

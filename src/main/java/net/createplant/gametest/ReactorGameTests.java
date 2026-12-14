@@ -402,7 +402,7 @@ public class ReactorGameTests {
     @GameTest(template="test_reactor",timeoutTicks=50)
     public static void simulatedHandlersAndExactBatchConservation(GameTestHelper h) {
         var be=build(h,ReactorModule.STIRRED,1);var input=in(be);var output=out(be);
-        var feed=new FluidStack(net.createplant.registry.CEPetroFluids.PROPYLENE.get(),1000);var gas=new FluidStack(net.createplant.registry.CEProcessFluids.SYNTHESIS_GAS.get(),1000);
+        var feed=new FluidStack(net.createplant.registry.CEPetroFluids.PROPYLENE.get(),1000);var gas=new FluidStack(net.createplant.registry.CEProcessFluids.PURIFIED_SYNGAS.get(),1000);
         h.assertTrue(input.fill(feed,SIMULATE)==1000 && input.getFluidInTank(0).isEmpty(),"Simulating fill never stores feed");
         h.assertTrue(!input.isFluidValid(0,new FluidStack(CEFluids.ARGON_GAS.get(),250)),"A gas no stirred recipe uses is not an input to a stirred batch");
         input.fill(feed,EXECUTE);input.fill(gas,EXECUTE);run(be,120);
@@ -440,9 +440,9 @@ public class ReactorGameTests {
         speed(be,32);h.assertTrue(be.sections()==2 && receiver(be).calculateStressApplied()==32 && be.calculateStressApplied()==0,"A three-layer tank still runs two batches, charging 32 SU/RPM to the roof stirrer");
         int room=out(be).getTankCapacity(0),batches=room/1000;
         h.assertTrue(room==((StirredTankBlockEntity)be).getTankInventory().getCapacity(),"Each product buffer holds as much as the stirred tank itself: "+room);
-        for (int i=0;i<batches;i++) { in(be).fill(new FluidStack(net.createplant.registry.CEPetroFluids.PROPYLENE.get(),1000),EXECUTE);in(be).fill(new FluidStack(net.createplant.registry.CEProcessFluids.SYNTHESIS_GAS.get(),1000),EXECUTE);run(be,300); }
+        for (int i=0;i<batches;i++) { in(be).fill(new FluidStack(net.createplant.registry.CEPetroFluids.PROPYLENE.get(),1000),EXECUTE);in(be).fill(new FluidStack(net.createplant.registry.CEProcessFluids.PURIFIED_SYNGAS.get(),1000),EXECUTE);run(be,300); }
         h.assertTrue(out(be).getFluidInTank(0).getAmount()==batches*1000,"Finite liquid output capacity holds exactly its batches");
-        in(be).fill(new FluidStack(net.createplant.registry.CEPetroFluids.PROPYLENE.get(),1000),EXECUTE);in(be).fill(new FluidStack(net.createplant.registry.CEProcessFluids.SYNTHESIS_GAS.get(),1000),EXECUTE);run(be,600);
+        in(be).fill(new FluidStack(net.createplant.registry.CEPetroFluids.PROPYLENE.get(),1000),EXECUTE);in(be).fill(new FluidStack(net.createplant.registry.CEProcessFluids.PURIFIED_SYNGAS.get(),1000),EXECUTE);run(be,600);
         h.assertTrue(in(be).getFluidInTank(0).getAmount()==1000,"A full liquid product buffer consumes no feed");
         h.assertTrue(be.status().equals("output"),"A full product buffer is reported as a full output, not as a missing recipe: "+be.status());
         out(be).drain(1000,EXECUTE);run(be,300);h.assertTrue(in(be).getFluidInTank(0).isEmpty() && out(be).getFluidInTank(0).getAmount()==batches*1000,"Making room permits exactly one further batch");

@@ -8,7 +8,7 @@
     },
     {
       "type": "neoforge:single",
-      "fluid": "create_refinery_n_reactors:synthesis_gas",
+      "fluid": "create_refinery_n_reactors:purified_syngas",
       "amount": 1000
     }
   ],

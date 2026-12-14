@@ -629,7 +629,7 @@
     "hazards": []
   },
   "synthesis_gas": {
-    "formula": "CO + H₂",
+    "formula": "N₂ + H₂",
     "hazards": []
   },
   "synthetic_crude_oil": {
