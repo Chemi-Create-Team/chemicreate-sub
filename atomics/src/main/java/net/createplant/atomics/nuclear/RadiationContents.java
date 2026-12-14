@@ -15,8 +15,6 @@ public final class RadiationContents {
     private RadiationContents() {}
 
     public static BlockEntity owner(BlockEntity be) {
-        if (be instanceof net.createplant.block.entity.LiddedVesselBlockEntity vessel)
-            return vessel.getControllerBE();
         if (be instanceof com.simibubi.create.content.fluids.tank.FluidTankBlockEntity tank)
             return tank.getControllerBE();
         if (be instanceof com.simibubi.create.content.logistics.vault.ItemVaultBlockEntity vault)

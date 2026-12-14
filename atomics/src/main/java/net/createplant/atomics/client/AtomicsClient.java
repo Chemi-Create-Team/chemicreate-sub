@@ -46,7 +46,6 @@ public class AtomicsClient {
         ClientQualityCheck.register(new ClientQualityCheck.AddonCheck("createplant.reactorConsoleClientCheck", 19, ReactorConsoleClientCheck::start, ReactorConsoleClientCheck::tick, ClientQualityCheck.Finish.SHOW));
         ClientQualityCheck.register(new ClientQualityCheck.AddonCheck("createplant.fusionClientCheck", 22, FusionClientCheck::start, FusionClientCheck::tick, ClientQualityCheck.Finish.SHOW));
         ClientQualityCheck.register(new ClientQualityCheck.AddonCheck("createplant.continuousFactoryClientCheck", 35, ContinuousFactoryClientCheck::start, ContinuousFactoryClientCheck::tick, ClientQualityCheck.Finish.SHOW));
-        ClientQualityCheck.register(new ClientQualityCheck.AddonCheck("createplant.whiteThemeWorldCheck", 25, WhiteThemeWorldClientCheck::start, WhiteThemeWorldClientCheck::tick, ClientQualityCheck.Finish.SHOW));
         ClientQualityCheck.registerPonderCheck((mc, scene) -> {
             if (scene.endsWith("turbine_unit") && mc.screen instanceof net.createmod.ponder.foundation.ui.PonderUI ui) {
                 var world = ui.getActiveScene().getWorld();

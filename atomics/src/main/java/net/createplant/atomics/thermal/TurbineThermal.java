@@ -33,7 +33,6 @@ public final class TurbineThermal {
     private double previewWork;
     public TurbineThermal(SteamTurbineBlockEntity owner){this.owner=owner;input=tank(true);exhaust=tank(false);}
     private ThermalFluidTank tank(boolean inlet){return new ThermalFluidTank(CAPACITY,s->{previewDirty=true;owner.thermalChanged();}){
-        @Override protected int storageRatio(){return 1;}
         @Override public boolean isFluidValid(FluidStack stack){return Steam.is(stack) || !inlet && stack.is(net.minecraft.world.level.material.Fluids.WATER);}
     };}
     public ThermalFluidTank input(){return input;}
