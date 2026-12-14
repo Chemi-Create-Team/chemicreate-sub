@@ -48,6 +48,7 @@ public class ElectrolysisClient {
         if (Boolean.getBoolean("createplant.sulfurCyclePlaytest")) NeoForge.EVENT_BUS.addListener(net.createplant.client.SulfurCyclePlaytestWorld::tick);
         if (Boolean.getBoolean("createplant.syntheticFuelPlaytest")) NeoForge.EVENT_BUS.addListener(net.createplant.client.SyntheticFuelPlaytestWorld::tick);
         if (Boolean.getBoolean("createplant.oilDistillationPlaytest")) NeoForge.EVENT_BUS.addListener(net.createplant.client.OilDistillationPlaytestWorld::tick);
+        if (Boolean.getBoolean("createplant.ammoniaGunpowderPlaytest")) NeoForge.EVENT_BUS.addListener(net.createplant.client.AmmoniaGunpowderPlaytestWorld::tick);
         if (Boolean.getBoolean("createplant.fertilizerPlaytest")) NeoForge.EVENT_BUS.addListener(net.createplant.client.FertilizerPlaytestWorld::tick);
         if (Boolean.getBoolean("createplant.batteryPlaytest")) NeoForge.EVENT_BUS.addListener(net.createplant.client.BatteryPlaytestWorld::tick);
         if (Boolean.getBoolean("createplant.steamLoopPlaytest")) NeoForge.EVENT_BUS.addListener(net.createplant.client.SteamLoopPlaytestWorld::tick);

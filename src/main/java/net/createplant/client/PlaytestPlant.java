@@ -38,6 +38,11 @@ public final class PlaytestPlant {
     public final List<BlockPos[]> DRIVES = new ArrayList<>();
     /** Lays straight runs with the stainless straight pipe, which joins nothing sideways; regular pipes only where a line turns. */
     public boolean straightRuns;
+    /** Lays no pumps in {@link #route}; {@link #pumpRoutes} fits them once every neighbour stands, where a drive has room. */
+    public boolean deferPumps;
+    /** Cells where a line has been given a branch on purpose, so they open on more than their own two sides. */
+    public final List<BlockPos> branches = new ArrayList<>();
+    private final java.util.Set<List<BlockPos>> pumped = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
     public final List<Object[]> ROUTES = new ArrayList<>();
     private final ServerLevel level;
     private final int ground;
@@ -47,17 +52,17 @@ public final class PlaytestPlant {
         this.ground = ground;
     }
 
-    /** A 2x2 fractionating column of the height its recipe needs, on {@code origin}. */
+    /** A fractionating column of the height its recipe needs, on {@code origin}. */
     public net.createplant.block.entity.FractionatingColumnBlockEntity column(BlockPos origin, String recipe) {
-        var column = net.createplant.gametest.DistillationGameTests.build(level, origin, 2, net.createplant.chemistry.DistillationProfile.requiredHeight(recipe));
-        require(column.ready(), "The column for " + recipe + " forms");
+        var column = net.createplant.gametest.DistillationGameTests.build(level, origin, net.createplant.chemistry.DistillationProfile.REQUIRED_WIDTH, net.createplant.chemistry.DistillationProfile.requiredHeight(recipe));
+        require(column.ready(), "The column for " + recipe + " forms: " + column.status());
         return column;
     }
 
     /** The pipe position east of the column's feed layer. */
     public BlockPos inlet(net.createplant.block.entity.FractionatingColumnBlockEntity column, String recipe) {
         int layer = net.createplant.chemistry.DistillationProfile.feedLayer(net.createplant.chemistry.DistillationProfile.requiredHeight(recipe));
-        return column.getBlockPos().offset(2, layer, 0);
+        return column.getBlockPos().offset(column.getWidth(), layer, 0);
     }
 
     public record Cut(Fluid fluid, BlockPos pipe) { }
@@ -132,6 +137,85 @@ public final class PlaytestPlant {
         DRIVES.add(new BlockPos[] {pump, end});
     }
 
+    /**
+     * Fits the pumps of every route laid with {@link #deferPumps}: the first near the source and one at most every {@code PUMP_SPACING} cells after, each on a
+     * straight cell where a drive fits from the ground. A pump on a level cell stands on the ground and is turned by a cog and a motor beside it; a pump on a
+     * vertical cell by a cog beside it and a shaft column down to a motor on the ground. Routes in {@code levelOnly} take only the first kind, with room for a clutch between the cog and the motor.
+     */
+    public void pumpRoutes(java.util.Collection<List<BlockPos>> levelOnly) {
+        for (var route : ROUTES) {
+            @SuppressWarnings("unchecked") var cells = (List<BlockPos>) route[0];
+            if (!pumped.add(cells)) continue;
+            boolean level = levelOnly.stream().anyMatch(only -> only == cells);
+            int last = -1, size = cells.size();
+            while (last < 0 || size - 1 - last > PUMP_SPACING) {
+                int from = last < 0 ? 1 : last + 6, to = Math.min(last < 0 ? PUMP_SPACING : last + PUMP_SPACING, size - 2), best = -1;
+                for (int i = from; i <= to; i++) {
+                    if (driveFor(cells, i, level) == null) continue;
+                    // The first pump stands as near the source as it can; the others as near to the spacing's end.
+                    best = i;
+                    if (last < 0) break;
+                }
+                require(best > 0, "A pump with a ground drive fits no straight cell of the line " + cells.getFirst().toShortString() + " to " + cells.getLast().toShortString() + " between " + from + " and " + to);
+                var drive = driveFor(cells, best, level);
+                BlockPos cell = cells.get(best);
+                Direction ahead = direction(cell, cells.get(best + 1));
+                put(cell, BuiltInRegistries.BLOCK.get(net.createplant.CreatePlant.location("stainless_steel_pump")).defaultBlockState().setValue(BlockStateProperties.FACING, ahead));
+                PUMPS.add(cell);
+                drive(cell, drive[0], drive[1]);
+                last = best;
+            }
+        }
+    }
+
+    /** The side and direction of a drive that fits the cell as a pump, or null. */
+    private Direction[] driveFor(List<BlockPos> cells, int i, boolean levelOnly) {
+        BlockPos cell = cells.get(i);
+        if (level.getBlockState(cell).getBlock() != CETransport.STAINLESS_STRAIGHT_PIPE.get()) return null;
+        Direction ahead = direction(cell, cells.get(i + 1));
+        if (!freeOfKinetics(cell, null)) return null;
+        for (Direction side : Direction.Plane.HORIZONTAL) {
+            if (side.getAxis() == ahead.getAxis()) continue;
+            BlockPos cog = cell.relative(side);
+            if (!level.getBlockState(cog).isAir() || !freeOfKinetics(cog, cell)) continue;
+            if (ahead.getAxis().isVertical()) {
+                if (levelOnly) continue;
+                BlockPos end = cog.below();
+                boolean room = true;
+                for (; end.getY() >= ground; end = end.below()) room &= level.getBlockState(end).isAir();
+                if (room && cog.getY() > ground) return new Direction[] {side, Direction.DOWN};
+            } else if (cell.getY() == ground) {
+                for (var along : new Direction[] {ahead, ahead.getOpposite()}) {
+                    BlockPos motor = cog.relative(along);
+                    if (level.getBlockState(motor).isAir() && (!levelOnly || level.getBlockState(motor.relative(along)).isAir()) && freeOfKinetics(motor, cog)) return new Direction[] {side, along};
+                }
+            }
+        }
+        return null;
+    }
+
+    /** Whether no kinetic block but {@code allowed} touches the cell, which would join its network. */
+    private boolean freeOfKinetics(BlockPos pos, BlockPos allowed) {
+        for (Direction side : Direction.values()) {
+            BlockPos beside = pos.relative(side);
+            if (!beside.equals(allowed) && level.getBlockEntity(beside) instanceof KineticBlockEntity) return false;
+        }
+        return true;
+    }
+
+    /** Opens a regular pipe of a line on {@code side} as well, for a branch laid or stored there. */
+    public void branch(BlockPos cell, Direction side) {
+        var state = level.getBlockState(cell);
+        require(state.hasProperty(PipeBlock.PROPERTY_BY_DIRECTION.get(side)), "A pipe to branch at " + cell.toShortString() + ": " + state);
+        put(cell, state.setValue(PipeBlock.PROPERTY_BY_DIRECTION.get(side), true));
+        branches.add(cell);
+    }
+
+    /** A column of stone from the floor up to the block below {@code pos}, under a block that would otherwise hang. */
+    public void support(BlockPos pos) {
+        for (int y = ground; y < pos.getY(); y++) if (level.getBlockState(pos.atY(y)).isAir()) put(pos.atY(y), Blocks.SMOOTH_STONE.defaultBlockState());
+    }
+
     /** A cog or belt train sets each drive's turning direction; reverses the motor of any drive the test says runs backwards. */
     public void correctDrives(BiPredicate<BlockPos, Float> wrongWay) {
         for (BlockPos[] pair : DRIVES) {
@@ -154,6 +238,7 @@ public final class PlaytestPlant {
         for (var route : ROUTES) {
             @SuppressWarnings("unchecked") var cells = (List<BlockPos>) route[0];
             for (int i = 0; i < cells.size(); i++) {
+                if (branches.contains(cells.get(i))) continue;
                 BlockState state = level.getBlockState(cells.get(i));
                 Direction back = i == 0 ? ((Direction) route[1]).getOpposite() : direction(cells.get(i), cells.get(i - 1));
                 Direction ahead = i == cells.size() - 1 ? (Direction) route[2] : direction(cells.get(i), cells.get(i + 1));
@@ -244,7 +329,7 @@ public final class PlaytestPlant {
             // Create re-reads the open sides of a regular pipe from its neighbours, and a machine port that opens only once it runs, like the column's, would close it.
             crowded |= straightRuns && (i == 0 || i == cells.size() - 1);
             // Create's pumps reach 16 blocks, so a long line carries another pump every 14.
-            if (i >= pump && back == ahead.getOpposite() && i != cells.size() - 1) {
+            if (!deferPumps && i >= pump && back == ahead.getOpposite() && i != cells.size() - 1) {
                 put(cell, BuiltInRegistries.BLOCK.get(net.createplant.CreatePlant.location("stainless_steel_pump")).defaultBlockState().setValue(BlockStateProperties.FACING, ahead));
                 PUMPS.add(cell);
                 pump = i + PUMP_SPACING;

@@ -69,12 +69,18 @@ final class GunpowderPlant {
         NITRATE = new BlockPos(76, Y + 2, -57), BASIN = new BlockPos(78, Y + 1, -61), CHEST = BASIN.east();
     private static PlaytestPlant plant;
     private static ServerLevel level;
-    private static final List<BlockPos> WATER = new ArrayList<>();
+    static final List<BlockPos> WATER = new ArrayList<>();
     /** The burner's and the nitrate tank's ammonia pumps, each turned through a clutch under a daylight sensor. */
     private static final BlockPos[] TIMED = new BlockPos[2];
     private static BlockPos[] cell;
 
     private GunpowderPlant() { }
+
+    /** Lets another playtest build with this plant's units on its own plant and level. */
+    static void attach(PlaytestPlant p, ServerLevel l) {
+        plant = p;
+        level = l;
+    }
 
 
     /** Builds the plant; {@code nitrogenTank} is the air plant's liquid nitrogen tank, drawn from its top. */
@@ -243,12 +249,12 @@ final class GunpowderPlant {
 
     private static BlockPos z(BlockPos at, int z) { return new BlockPos(at.getX(), at.getY(), z); }
 
-    private static String tanks(BlockPos base) {
+    static String tanks(BlockPos base) {
         var handler = level.getCapability(Capabilities.FluidHandler.BLOCK, base, null);
         return handler == null ? "-" : PlaytestPlant.describeAll(handler);
     }
 
-    private static String items(BlockPos pos) {
+    static String items(BlockPos pos) {
         var handler = level.getCapability(Capabilities.ItemHandler.BLOCK, pos, null);
         if (handler == null) return "-";
         var sb = new StringBuilder();
@@ -256,7 +262,7 @@ final class GunpowderPlant {
         return sb.toString().trim();
     }
 
-    private static int count(BlockPos pos, Item item) {
+    static int count(BlockPos pos, Item item) {
         var handler = level.getCapability(Capabilities.ItemHandler.BLOCK, pos, null);
         int n = 0;
         if (handler != null) for (int i = 0; i < handler.getSlots(); i++) if (handler.getStackInSlot(i).is(item)) n += handler.getStackInSlot(i).getCount();
@@ -284,7 +290,7 @@ final class GunpowderPlant {
     }
 
     /** Puts a clutch between a pump's cog and its motor, the motor one block further out, and a daylight sensor beside the clutch. */
-    private static void clutch(BlockPos pump, boolean inverted) {
+    static void clutch(BlockPos pump, boolean inverted) {
         PlaytestPlant.require(level.getBlockEntity(pump) instanceof com.simibubi.create.content.fluids.pump.PumpBlockEntity, "A pump at " + pump.toShortString());
         for (BlockPos[] drive : plant.DRIVES) {
             if (!drive[0].equals(pump)) continue;
@@ -307,19 +313,19 @@ final class GunpowderPlant {
         throw new IllegalStateException("No drive for the pump at " + pump.toShortString());
     }
 
-    private static void creative(BlockPos pos, boolean water) {
+    static void creative(BlockPos pos, boolean water) {
         plant.put(pos, AllBlocks.CREATIVE_FLUID_TANK.getDefaultState());
         if (water) WATER.add(pos);
     }
 
-    private static void tee(BlockPos cell, Direction side) {
+    static void tee(BlockPos cell, Direction side) {
         var state = level.getBlockState(cell);
         PlaytestPlant.require(state.hasProperty(PipeBlock.PROPERTY_BY_DIRECTION.get(side)), "A pipe to branch at " + cell.toShortString() + ": " + state);
         plant.put(cell, state.setValue(PipeBlock.PROPERTY_BY_DIRECTION.get(side), true));
     }
 
     /** A 3x3 stirred tank two layers high with its stirrer on the roof, a cogwheel turning the stirrer from the west under a motor, and a burner for the heat. */
-    private static ReactorMachineBlockEntity vessel(BlockPos base, HeatCondition heat) {
+    static ReactorMachineBlockEntity vessel(BlockPos base, HeatCondition heat) {
         var vessel = ReactorGameTests.assemble(level, base, ReactorModule.STIRRED, 2);
         BlockPos cog = base.offset(0, 2, 1);
         plant.put(cog, AllBlocks.COGWHEEL.getDefaultState().setValue(BlockStateProperties.AXIS, Direction.Axis.Y));
@@ -329,7 +335,7 @@ final class GunpowderPlant {
     }
 
     /** A chest of raw material over a hopper that feeds it into the block beside. */
-    private static void feeder(BlockPos hopper, Direction into, Item item, String name) {
+    static void feeder(BlockPos hopper, Direction into, Item item, String name) {
         plant.put(hopper, Blocks.HOPPER.defaultBlockState().setValue(HopperBlock.FACING, into));
         plant.put(hopper.above(), Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, into.getOpposite()));
         var chest = (ChestBlockEntity) level.getBlockEntity(hopper.above());
@@ -338,7 +344,7 @@ final class GunpowderPlant {
     }
 
     /** A chain of hoppers, the first under a tank corner, each pointing at the next and the last into {@code target}. */
-    private static void hoppers(List<BlockPos> chain, BlockPos target) {
+    static void hoppers(List<BlockPos> chain, BlockPos target) {
         for (int i = 0; i < chain.size(); i++) {
             BlockPos next = i + 1 < chain.size() ? chain.get(i + 1) : target, at = chain.get(i);
             var facing = Direction.fromDelta(next.getX() - at.getX(), next.getY() - at.getY(), next.getZ() - at.getZ());
@@ -348,7 +354,7 @@ final class GunpowderPlant {
     }
 
     /** An electrolysis cell along Z with its head, a controller panel on the north, and a motor-driven alternator to the east. */
-    private static void cell(BlockPos at) {
+    static void cell(BlockPos at) {
         plant.put(at, CEElectrolysis.CELL.get().defaultBlockState().setValue(ElectrolysisCellBlock.AXIS, Direction.Axis.Z));
         plant.put(at.above(), CEElectrolysis.HEAD.get().defaultBlockState().setValue(ElectrodeHeadBlock.AXIS, Direction.Axis.Z));
         for (int y = 0; y < 2; y++)
@@ -363,7 +369,7 @@ final class GunpowderPlant {
     }
 
     /** Fits the cell's sixteen electrode plates, wires its alternator to the panel and presses START, as a player would. */
-    private static void startCell() {
+    static void startCell() {
         var copper = CEERegistries.WIRE_TYPE.get(ResourceLocation.fromNamespaceAndPath("electroenergetics", "copper"));
         var wiring = InfrastructureSavedData.load(level);
         var player = FakePlayerFactory.getMinecraft(level);

@@ -153,3 +153,9 @@ texture; no per-pixel jitter. Heads stay seamless. Checked in game.
 - ステンレス直線パイプ（stainless_steel_straight_pipe）を追加。軸方向にだけつながり、横の配管とはつながらない不透明のパイプ。置くとクリックした面の軸になり、レンチで X→Y→Z と回る。通常のパイプには変わらない。ステンレスパイプと1対1で相互にクラフト。ポンダーとゲームテスト4件を追加。
 - 石油蒸留プラントのプレイテストワールド（docs/playtests/oil-distillation-world.zip、-Dcreateplant.oilDistillationPlaytest=true で再生成）。CDG原油→ブレイズバーナー上のタンクで573 Kまで予熱→25段蒸留塔→5留分のタンク。配管は塔に沿わせて地面へ下ろし、高い位置のポンプは地面からのシャフトで駆動。占有9×8、高さ25、浮いたブロック0。
 - BoilerSteamPumpGameTests の不安定なテストを修正（ボイラーが蒸気を作る前にポンプが給水を吸っていた競合。蒸気が出てからポンプを回す）。ゲームテスト 665 件成功。
+
+## 0.52.55 ガスホルダー経由のアンモニア→火薬プラントのワールド
+
+- docs/playtests/ammonia-gunpowder-world.zip（-Dcreateplant.ammoniaGunpowderPlaytest=true で再生成）。保冷タンクの液体窒素を流体熱交換器で温めて窒素ガスに、電解槽の水素と別々の伸縮式ガスホルダーにためる→遠心ターボ機械で圧縮→アンモニア合成塔→硝酸→硝酸アンモニウム→ミキサーで火薬。
+- 工程順に一列、設備の間は3マス。占有 95×21、浮いたブロック0、ポンプは全て地面のモーターで駆動。最初の火薬は約100秒。
+- PlaytestPlant の分離塔の幅を現行の1に修正（旧 GunpowderPlant もコンパイルは通る。実行は未確認）。ゲームテスト 665 件成功。
