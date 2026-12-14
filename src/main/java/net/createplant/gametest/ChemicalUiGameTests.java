@@ -49,7 +49,7 @@ public final class ChemicalUiGameTests {
             var id = entry.getKey().location();
             if (id.getNamespace().equals(CreatePlant.MOD_ID)) {
                 var info = FluidChemicalRegistry.base(entry.getValue());
-                h.assertTrue(info != null && !info.formula().isBlank() && !info.formula().matches(".*[0-9].*"), "Chemical information is missing or not subscripted for " + id);
+                h.assertTrue(info != null && !info.formula().isBlank() && !info.formula().matches(".*[A-Za-z)\\]][0-9].*"), "Chemical information is missing or not subscripted for " + id);
             }
         }
         for (var fuel : java.util.List.of(CEPetroFluids.CRUDE_OIL.get(), CEPetroFluids.DIESEL.get(), CEPetroFluids.GASOLINE.get()))

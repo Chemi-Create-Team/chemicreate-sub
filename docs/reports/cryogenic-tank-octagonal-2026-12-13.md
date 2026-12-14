@@ -164,3 +164,7 @@ texture; no per-pixel jitter. Heads stay seamless. Checked in game.
 
 - synthesis_gas（水素3：窒素1から作る、ハーバー・ボッシュ法の原料）の組成表示が「CO + H₂」になっていたのを「N₂ + H₂」に修正。名前も精製合成ガス（CO + H₂）と区別するため「アンモニア合成ガス」（en: Ammonia Synthesis Gas、zh: 氨合成气）に変更。
 - ブチルアルデヒドのオキソ合成が N₂/H₂ の synthesis_gas を使っていたので、CO + H₂ の精製合成ガス（purified_syngas）に変更。関連テストも同様に変更。ゲームテスト 665 件成功。
+
+## 0.52.57 アンモニア合成ガスの組成を N₂ + 3H₂ に
+
+- 組成表示を「N₂ + 3H₂」に。化学式の検査（ChemicalUiGameTests）は数字を一切禁止していたのを、原子の個数（元素記号や括弧の直後の数字）だけ下付きを求めるように変更し、分子の前の係数は使えるようにした。ゲームテスト 665 件成功。
