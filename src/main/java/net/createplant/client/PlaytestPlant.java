@@ -109,6 +109,9 @@ public final class PlaytestPlant {
     /** The last cell of a line into the turbomachine on {@code centre}; the line enters it through {@code SOUTH}. */
     public static BlockPos suction(BlockPos centre) { return centre.north(2); }
 
+    /** The last cell of a line into the turbomachine's second suction nozzle on {@code centre}, above the nozzle cell of the west column; the line enters it through {@code DOWN}. */
+    public static BlockPos nozzle(BlockPos centre) { return centre.west().above(2).north(); }
+
     /** The turbomachine's discharge cell, whose top face gives the compressed gas. */
     public static BlockPos outlet(BlockPos centre) { return centre.east().above().north(); }
 
@@ -261,7 +264,7 @@ public final class PlaytestPlant {
             // What the target would take of the first thing the source holds, to see why a stalled line does not move.
             FluidStack held = FluidStack.EMPTY;
             for (int t = 0; source != null && held.isEmpty() && t < source.getTanks(); t++) held = source.getFluidInTank(t);
-            String accepts = target == null || held.isEmpty() ? "-" : target.fill(held.copyWithAmount(Math.min(1000, held.getAmount())), net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.SIMULATE) + " mB";
+            String accepts = target == null || held.isEmpty() ? "-" : target.fill(net.createplant.mixture.MixtureHelper.portion(held, Math.min(1000, held.getAmount())), net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.SIMULATE) + " mB";
             log.info("{} line {} {}: source={} target={} accepts={}", tag, r, cells.getFirst().toShortString(), source == null ? "-" : describeAll(source),
                 target == null ? "- (" + level.getBlockState(cells.getLast().relative(into)).getBlock() + " at " + cells.getLast().relative(into).toShortString() + ")" : describeAll(target), accepts);
         }

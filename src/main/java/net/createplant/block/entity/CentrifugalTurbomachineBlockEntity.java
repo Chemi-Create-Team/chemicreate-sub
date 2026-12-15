@@ -33,8 +33,8 @@ public class CentrifugalTurbomachineBlockEntity extends SmartBlockEntity impleme
     public static final double MAX_RATIO = 16, MIN_RATIO = 1.05, SLIP = .9, ETA_C = .8, ETA_MAX = .85, V_OPT = .7;
     // ponytail: Create speeds are about 50 times slower than real turbomachines, so the effective rotor tip radius is game-scaled; 128 RPM then compresses air about eight-fold.
     public static final double ROTOR_RADIUS = 43;
-    /** The eye-side tank is {@code inlet}: the compressor's feed or the expander's product. The discharge-side tank is {@code outlet}: the compressor's product or the expander's feed. */
-    private final ThermalFluidTank inlet = new ThermalFluidTank(INLET_VOLUME, f -> changed()), outlet = new ThermalFluidTank(OUTLET_VOLUME, f -> changed());
+    /** The eye-side tank is {@code inlet}: the compressor's feed or the expander's product; it is a suction header, so gases entering at the eye and the nozzle beside it join as one mixture. The discharge-side tank is {@code outlet}: the compressor's product or the expander's feed. */
+    private final ThermalFluidTank inlet = new ThermalFluidTank(INLET_VOLUME, f -> changed()) { @Override protected boolean mixesGases() { return true; } }, outlet = new ThermalFluidTank(OUTLET_VOLUME, f -> changed());
     private final IFluidHandler[] intake = {intakePort(0), intakePort(1)};
     private final IFluidHandler discharge = dischargePort();
     private String status = "speed";

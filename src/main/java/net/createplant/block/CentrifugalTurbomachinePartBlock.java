@@ -29,7 +29,7 @@ import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-/** One of the 26 outer cells of the centrifugal turbomachine. The eye cells carry a shaft and a gas inlet, the two top cells of the east column the outlet. */
+/** One of the 26 outer cells of the centrifugal turbomachine. The eye cells carry a shaft and a gas inlet, the two top cells of the east column the outlet, those of the west column a second suction nozzle. */
 public final class CentrifugalTurbomachinePartBlock extends KineticBlock implements IBE<CentrifugalTurbomachineEyeBlockEntity> {
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
     /** The cell's offset from the centre in the machine's own frame (x to its right, y up, z toward its back), stored 0..2 for -1..1. */
@@ -57,6 +57,9 @@ public final class CentrifugalTurbomachinePartBlock extends KineticBlock impleme
 
     public static boolean isOutlet(BlockState state) { return state.getValue(X) == 2 && state.getValue(Y) == 2 && state.getValue(Z) != 1; }
 
+    /** The suction header's second nozzle on the volute, opposite the discharge: it fills the same suction as the eye on its side. */
+    public static boolean isSuctionBranch(BlockState state) { return state.getValue(X) == 0 && state.getValue(Y) == 2 && state.getValue(Z) != 1; }
+
     /** The face of an eye cell that is open to the outside: the front eye faces forward, the back eye backward. */
     public static Direction outward(BlockState state) {
         return state.getValue(Z) == 0 ? state.getValue(FACING) : state.getValue(FACING).getOpposite();
@@ -68,7 +71,7 @@ public final class CentrifugalTurbomachinePartBlock extends KineticBlock impleme
 
     @Override public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         if (isEye(state)) return new CentrifugalTurbomachineEyeBlockEntity(pos, state);
-        return isOutlet(state) ? new CentrifugalTurbomachineOutletBlockEntity(pos, state) : null;
+        return isOutlet(state) || isSuctionBranch(state) ? new CentrifugalTurbomachineOutletBlockEntity(pos, state) : null;
     }
 
     /** Only the eyes tick; Create's own ticker would cast the plain outlet entity to a smart one. */

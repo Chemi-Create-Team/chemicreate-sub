@@ -1,6 +1,8 @@
 package net.createplant.ponder;
 
+import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllItems;
+import com.simibubi.create.content.kinetics.base.DirectionalKineticBlock;
 import com.simibubi.create.foundation.ponder.CreateSceneBuilder;
 import net.createmod.catnip.math.Pointing;
 import net.createmod.ponder.api.PonderPalette;
@@ -28,6 +30,8 @@ public final class TurbomachinePonderScenes {
         var outlets = util.select().position(6, 3, 4).add(util.select().position(6, 3, 6));
         var shaft = util.select().fromTo(5, 2, 7, 5, 2, 8);
         var inlet = util.select().position(5, 2, 3);
+        var nozzle = util.grid().at(4, 3, 4);
+        var nozzlePump = util.grid().at(4, 4, 4);
         var pumps = util.select().position(6, 4, 4).add(util.select().position(6, 4, 6));
         scene.idle(10);
 
@@ -46,6 +50,11 @@ public final class TurbomachinePonderScenes {
         scene.world().showSection(inlet, Direction.SOUTH);
         scene.overlay().showOutline(PonderPalette.INPUT, "inlet", inlet, 80);
         text(scene, util, frontEye.north(), 120, "inlet");
+
+        scene.world().setBlock(nozzlePump, AllBlocks.MECHANICAL_PUMP.getDefaultState().setValue(DirectionalKineticBlock.FACING, Direction.DOWN), false);
+        scene.world().showSection(util.select().position(nozzlePump), Direction.DOWN);
+        scene.overlay().showOutline(PonderPalette.INPUT, "nozzle", util.select().position(nozzle), 100);
+        text(scene, util, nozzle, 160, "nozzle");
 
         scene.world().showSection(pumps, Direction.DOWN);
         scene.overlay().showOutline(PonderPalette.OUTPUT, "outlets", outlets, 80);

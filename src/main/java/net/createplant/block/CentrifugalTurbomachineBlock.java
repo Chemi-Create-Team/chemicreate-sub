@@ -31,12 +31,13 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public final class CentrifugalTurbomachineBlock extends HorizontalDirectionalBlock implements IBE<CentrifugalTurbomachineBlockEntity>, IWrenchable {
     public static final MapCodec<CentrifugalTurbomachineBlock> CODEC = simpleCodec(CentrifugalTurbomachineBlock::new);
     private static final ThreadLocal<Boolean> REMOVING = ThreadLocal.withInitial(() -> false);
-    /** Solid parts of the model as pixel boxes x0,y0,z0,x1,y1,z1 around the centre cell, facing north: volutes, eyes, discharge ducts, bearing housing, pedestals. */
+    /** Solid parts of the model as pixel boxes x0,y0,z0,x1,y1,z1 around the centre cell, facing north: volutes, eyes, discharge ducts, suction nozzles, bearing housing, pedestals. */
     private static final double[][] MODEL = {
         {-12, -2, -14, 28, 18, -2}, {-2, -12, -14, 18, 28, -2}, {-8, -8, -14, 24, 24, -2},
         {-12, -2, 18, 28, 18, 30}, {-2, -12, 18, 18, 28, 30}, {-8, -8, 18, 24, 24, 30},
         {3, 3, -16, 13, 13, -14}, {3, 3, 30, 13, 13, 32},
         {20, 8, -12, 28, 32, -4}, {19, 30, -13, 29, 32, -3}, {20, 8, 20, 28, 32, 28}, {19, 30, 19, 29, 32, 29},
+        {-12, 8, -12, -4, 32, -4}, {-13, 30, -13, -3, 32, -3}, {-12, 8, 20, -4, 32, 28}, {-13, 30, 19, -3, 32, 29},
         {1, 1, -2.5, 15, 15, 18.5}, {2, -16, -1, 14, 2, 3}, {2, -16, 13, 14, 2, 17}};
     private static final VoxelShape[][] SHAPES = shapes();
 

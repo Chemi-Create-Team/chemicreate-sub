@@ -17,12 +17,12 @@ import net.createplant.block.ElectrodeHeadBlock;
 import net.createplant.block.ElectrolysisCellBlock;
 import net.createplant.block.ElectrolysisControllerBlock;
 import net.createplant.block.entity.AmmoniaSeparatorBlockEntity;
+import net.createplant.block.entity.CentrifugalTurbomachineBlockEntity;
 import net.createplant.block.entity.ElectrolysisControllerBlockEntity;
 import net.createplant.block.entity.ReactionTowerBlockEntity;
 import net.createplant.block.entity.ReactorMachineBlockEntity;
 import net.createplant.chemistry.ReactorModule;
 import net.createplant.gametest.AbsorptionTowerGameTests;
-import net.createplant.gametest.GasBellGameTests;
 import net.createplant.gametest.HaberBoschGameTests;
 import net.createplant.gametest.ReactionTowerGameTests;
 import net.createplant.gametest.ReactorGameTests;
@@ -57,7 +57,7 @@ import org.slf4j.Logger;
 
 /**
  * The chemical half of the gunpowder playtest, built north of the liquid nitrogen plant and fed by its liquid nitrogen.
- * Water electrolysis gives the hydrogen and the oxygen; nitrogen and hydrogen meet in a gas tank as one mixture, which is compressed and converted over iron
+ * Water electrolysis gives the hydrogen and the oxygen; nitrogen and hydrogen join at a compressor's suction as one mixture, which is compressed and converted over iron
  * (Haber-Bosch) to liquid ammonia; the ammonia is boiled, part of it is burnt over the oxidation catalyst (Ostwald), the nitric oxide is split from the reaction
  * water in a column, oxidised to the dioxide and absorbed in water as nitric acid; ammonia and nitric acid give ammonium nitrate, which a mixer blends with
  * charcoal and sulfur into gunpowder.
@@ -66,7 +66,7 @@ final class GunpowderPlant {
     private static final int Y = -60;
     // Ammonia: the fertilizer playtest's proven synthesis loop, moved north of the air plant.
     private static final BlockPos NITROGEN_EVAPORATOR = new BlockPos(44, Y, -30);
-    private static final BlockPos CELL = new BlockPos(20, Y + 1, -30), SYNGAS = new BlockPos(40, Y, -36), FEED_COMPRESSOR = new BlockPos(47, Y + 3, -40),
+    private static final BlockPos CELL = new BlockPos(20, Y + 1, -30), FEED_COMPRESSOR = new BlockPos(47, Y + 3, -40),
         CONVERTER = new BlockPos(52, Y + 2, -44), COOLER = new BlockPos(58, Y, -40), SEPARATOR = new BlockPos(68, Y + 2, -42);
     // Nitric acid and the products.
     private static final BlockPos EVAPORATOR = new BlockPos(76, Y + 2, -49), OXIDIZER = new BlockPos(86, Y + 2, -50), NITRIC_COOLER = new BlockPos(92, Y, -46),
@@ -100,24 +100,20 @@ final class GunpowderPlant {
         plant.route(Direction.NORTH, CELL.south(2), List.of(CELL.south(2).below(), CELL.below()), Direction.UP);
 
         // Nitrogen: the air plant's liquid nitrogen, drawn off its tank, is boiled by water in an exchanger (a gas tank takes no liquid, and a 77 K liquid wears a tank)
-        // and the gas goes into the gas tank where it meets the hydrogen.
-        mixer(plant, level, SYNGAS);
-        BlockPos drawOff = nitrogenTank.above(2), nitrogenIn = new BlockPos(43, SYNGAS.getY(), SYNGAS.getZ() + 1);
+        // and the gas goes to the compressor's eye, where it meets the hydrogen from the nozzle beside it.
+        BlockPos drawOff = nitrogenTank.above(2), feedSuction = PlaytestPlant.suction(FEED_COMPRESSOR), feedNozzle = PlaytestPlant.nozzle(FEED_COMPRESSOR);
         List<BlockPos> liquidNitrogen = new ArrayList<>();
         BlockPos nitrogenOut = cooler(NITROGEN_EVAPORATOR, false, tubeIn -> liquidNitrogen.addAll(plant.route(Direction.UP, drawOff, List.of(drawOff.atY(Y + 22),
             new BlockPos(drawOff.getX(), Y + 22, -16), new BlockPos(tubeIn.getX(), Y + 22, -16), tubeIn.atY(Y + 22), tubeIn), Direction.EAST)));
-        plant.route(Direction.EAST, nitrogenOut, List.of(nitrogenOut.east(2), nitrogenOut.east(2).atY(nitrogenIn.getY()), new BlockPos(nitrogenOut.getX() + 2, nitrogenIn.getY(), nitrogenIn.getZ()),
-            nitrogenIn), Direction.WEST);
+        plant.route(Direction.EAST, nitrogenOut, List.of(nitrogenOut.east(2), z(nitrogenOut.east(2), -35), new BlockPos(43, Y, -35), new BlockPos(43, Y, feedSuction.getZ() - 1),
+            new BlockPos(43, feedSuction.getY(), feedSuction.getZ() - 1), feedSuction.north(), feedSuction), Direction.SOUTH);
         BlockPos cathode = CELL.west();
-        plant.route(Direction.WEST, cathode, List.of(cathode.west(), cathode.west().atY(Y + 21), new BlockPos(cathode.getX() - 1, Y + 21, SYNGAS.getZ() + 2),
-            new BlockPos(SYNGAS.getX() - 1, Y + 21, SYNGAS.getZ() + 2), new BlockPos(SYNGAS.getX() - 1, SYNGAS.getY(), SYNGAS.getZ() + 2)), Direction.EAST);
+        plant.route(Direction.WEST, cathode, List.of(cathode.west(), cathode.west().atY(Y + 21), new BlockPos(cathode.getX() - 1, Y + 21, feedNozzle.getZ()),
+            new BlockPos(feedNozzle.getX(), Y + 21, feedNozzle.getZ()), feedNozzle), Direction.DOWN);
 
         // The nitrogen-hydrogen mixture, compressed, to the converter; its hot gas through an exchanger chilled by liquid nitrogen, so the ammonia condenses in the separator, whose unreacted gas goes back.
         plant.compressor(FEED_COMPRESSOR, 256);
-        BlockPos synOut = SYNGAS.offset(1, 0, -1), feedSuction = PlaytestPlant.suction(FEED_COMPRESSOR);
-        plant.route(Direction.NORTH, synOut, List.of(synOut.atY(Y + 5), new BlockPos(synOut.getX(), Y + 5, feedSuction.getZ()),
-            new BlockPos(feedSuction.getX(), Y + 5, feedSuction.getZ()), feedSuction), Direction.SOUTH);
-        var converter = ReactionTowerGameTests.tower(level, CONVERTER, 6, ItemStack.EMPTY);
+                var converter = ReactionTowerGameTests.tower(level, CONVERTER, 6, ItemStack.EMPTY);
         for (int i = 0; i < 6; i++) converter.insert(CEItems.IRON_CATALYST.toStack());
         plant.burner(converter.getBlockPos().offset(-1, -1, -1), BlazeBurnerBlock.HeatLevel.KINDLED);
         BlockPos feedIn = converter.getBlockPos().west(2), feedOut = PlaytestPlant.discharge(FEED_COMPRESSOR);
@@ -126,7 +122,7 @@ final class GunpowderPlant {
         BlockPos synthesisCold = cooler(COOLER, converter.getBlockPos().east(2), true);
         HaberBoschGameTests.separator(level, SEPARATOR);
         BlockPos coldIn = SEPARATOR.above().north();
-        plant.route(Direction.EAST, synthesisCold, List.of(synthesisCold.east(2), synthesisCold.east(2).atY(coldIn.getY()), new BlockPos(synthesisCold.getX() + 2, coldIn.getY(), coldIn.getZ() - 1),
+        var cold = plant.route(Direction.EAST, synthesisCold, List.of(synthesisCold.east(2), synthesisCold.east(2).atY(coldIn.getY()), new BlockPos(synthesisCold.getX() + 2, coldIn.getY(), coldIn.getZ() - 1),
             new BlockPos(coldIn.getX(), coldIn.getY(), coldIn.getZ() - 1), coldIn), Direction.SOUTH);
         BlockPos recycle = SEPARATOR.above(2), recycleIn = converter.getBlockPos().north(2);
         plant.route(Direction.UP, recycle, List.of(recycle.above(), new BlockPos(recycle.getX(), recycle.getY() + 1, recycleIn.getZ()), new BlockPos(recycleIn.getX(), recycle.getY() + 1, recycleIn.getZ()),
@@ -207,11 +203,11 @@ final class GunpowderPlant {
 
         // The exchanger boils liquid only when little of it meets much water in a pass, so its pump trickles the liquid nitrogen in.
         for (BlockPos[] drive : plant.DRIVES) if (liquidNitrogen.contains(drive[0])) ((com.simibubi.create.content.kinetics.motor.CreativeMotorBlockEntity) level.getBlockEntity(drive[1])).generatedSpeed.setValue(1);
+        turn(plant, level, cold, 256);
 
         plant.sign(CELL.offset(-2, -1, 2), "水の電解（水素）");
         plant.sign(NITROGEN_EVAPORATOR.offset(0, 0, 3), "窒素蒸発器（水で温める）");
-        plant.sign(SYNGAS.offset(-1, 0, 4), "混合ガスホルダー（窒素＋水素）");
-        plant.sign(FEED_COMPRESSOR.offset(0, -3, 2), "窒素・水素の圧縮機");
+        plant.sign(FEED_COMPRESSOR.offset(0, -3, 2), "窒素・水素の圧縮機（吸込みで合流）");
         plant.sign(CONVERTER.offset(-1, -2, 4), "アンモニア合成塔（鉄触媒）");
         plant.sign(COOLER.offset(0, 0, 3), "冷却器（液体窒素）");
         plant.sign(SEPARATOR.offset(1, -2, 1), "アンモニア分離器");
@@ -233,7 +229,7 @@ final class GunpowderPlant {
             startCell();
             drive(level, FEED_COMPRESSOR, 0);
         }
-        if (!compressing && mixed(level, SYNGAS)) {
+        if (!compressing && mixed(level, FEED_COMPRESSOR)) {
             compressing = true;
             drive(level, FEED_COMPRESSOR, 256);
             log.info("{} compressor started at t={}", tag, tick);
@@ -250,7 +246,7 @@ final class GunpowderPlant {
         var converter = level.getBlockEntity(CONVERTER.offset(1, 0, 1)) instanceof ReactionTowerBlockEntity t ? t : null;
         var oxidizer = level.getBlockEntity(OXIDIZER.offset(1, 0, 1)) instanceof ReactionTowerBlockEntity t ? t : null;
         var dioxide = level.getBlockEntity(DIOXIDE.offset(1, 0, 1)) instanceof ReactionTowerBlockEntity t ? t : null;
-        return "\n  N2+H2 holder " + tanks(SYNGAS) + "\n  converter    " + (converter == null ? "-" : converter.status()) + " | separator feed " + (separator == null ? "-" : separator.feed().getAmount())
+        return "\n  converter    " + (converter == null ? "-" : converter.status()) + " | separator feed " + (separator == null ? "-" : separator.feed().getAmount())
             + " NH3 " + (separator == null ? "-" : separator.liquid().getAmount()) + "\n  evaporator   " + tanks(EVAPORATOR) + "\n  oxidizer     " + (oxidizer == null ? "-" : oxidizer.status())
             + " | dioxide " + (dioxide == null ? "-" : dioxide.status()) + "\n  nitrate      " + tanks(NITRATE) + " | items " + count(NITRATE.offset(2, -1, 0), CEItems.AMMONIUM_NITRATE.get())
             + "\n  gunpowder    " + gunpowder() + " (basin " + items(BASIN) + ")";
@@ -307,10 +303,9 @@ final class GunpowderPlant {
         return tubeOut;
     }
 
-    /** A gas holder three wide and two high where the gases meet as one mixture, held at the atmosphere and drawn off in proportion. */
-    static void mixer(PlaytestPlant plant, ServerLevel level, BlockPos base) {
-        var holder = GasBellGameTests.build(level, base, 3, 2);
-        PlaytestPlant.require(holder.formed(), "The gas holder at " + base.toShortString() + " forms: " + holder.status());
+    /** Sets the speed of the motors that turn the pumps of a line. */
+    static void turn(PlaytestPlant plant, ServerLevel level, List<BlockPos> line, int rpm) {
+        for (BlockPos[] drive : plant.DRIVES) if (line.contains(drive[0])) ((com.simibubi.create.content.kinetics.motor.CreativeMotorBlockEntity) level.getBlockEntity(drive[1])).generatedSpeed.setValue(rpm);
     }
 
     /** Turns the motor behind a compressor's shaft to {@code rpm}. */
@@ -318,12 +313,20 @@ final class GunpowderPlant {
         ((com.simibubi.create.content.kinetics.motor.CreativeMotorBlockEntity) level.getBlockEntity(compressor.south(3))).generatedSpeed.setValue(rpm);
     }
 
-    /** Whether the holder holds 10,000 mB or more of a mixture with a fifth nitrogen: a centrifugal stage lifts the first hydrogen alone only about threefold, below what the converter takes, so the compressor starts on the mixture. */
-    static boolean mixed(ServerLevel level, BlockPos holder) {
+    /** Whether both holders hold gas to feed the compressor's suction: the first hydrogen alone only lifts about threefold, below what the converter takes, so the feeds and the compressor start on both gases. */
+    static boolean fed(ServerLevel level, BlockPos nitrogenHolder, BlockPos hydrogenHolder) {
+        return held(level, nitrogenHolder) >= 2_000 && held(level, hydrogenHolder) >= 6_000;
+    }
+
+    private static int held(ServerLevel level, BlockPos holder) {
         var handler = level.getCapability(Capabilities.FluidHandler.BLOCK, holder, Direction.WEST);
-        var stack = handler == null ? FluidStack.EMPTY : handler.getFluidInTank(0);
-        return MixtureHelper.isMixture(stack) && stack.getAmount() >= 10_000
-            && MixtureHelper.extractContents(stack).amounts().getOrDefault(BuiltInRegistries.FLUID.getKey(CEFluids.NITROGEN_GAS.get()), 0) * 5 >= stack.getAmount();
+        return handler == null ? 0 : handler.getFluidInTank(0).getAmount();
+    }
+
+    /** Whether the compressor's suction holds 2,000 mB or more with a fifth nitrogen: hydrogen alone only lifts about threefold, below what the converter takes, so the compressor waits for the nitrogen. */
+    static boolean mixed(ServerLevel level, BlockPos compressor) {
+        var stack = level.getBlockEntity(compressor) instanceof CentrifugalTurbomachineBlockEntity machine ? machine.inlet().getFluid() : FluidStack.EMPTY;
+        return stack.getAmount() >= 2_000 && MixtureHelper.extractContents(stack).amounts().getOrDefault(BuiltInRegistries.FLUID.getKey(CEFluids.NITROGEN_GAS.get()), 0) * 5 >= stack.getAmount();
     }
 
     static void creative(BlockPos pos, boolean water) {

@@ -1,10 +1,15 @@
 package net.createplant.gametest;
 
 import com.simibubi.create.AllBlocks;
+import com.simibubi.create.content.kinetics.base.DirectionalKineticBlock;
+import com.simibubi.create.content.kinetics.base.RotatedPillarKineticBlock;
+import com.simibubi.create.content.kinetics.motor.CreativeMotorBlockEntity;
 import com.simibubi.create.content.processing.burner.BlazeBurnerBlock;
 import java.util.List;
 import net.createplant.CreatePlant;
+import net.createplant.block.CentrifugalTurbomachineBlock;
 import net.createplant.block.PressureValveBlock;
+import net.createplant.block.entity.CentrifugalTurbomachineBlockEntity;
 import net.createplant.block.entity.GasHolderBlockEntity;
 import net.createplant.block.entity.PressureValveBlockEntity;
 import net.createplant.registry.CEPressure;
@@ -34,6 +39,7 @@ import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
 import static net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE;
 
 /** Syngas is a gas mixture: the gasifier's composition, the old fixed syngas fluids as mixtures, the burner and the compressors. */
@@ -282,5 +288,37 @@ public final class SyngasMixtureGameTests {
         h.assertTrue(MixtureHelper.isMixture(out) && out.getAmount() == 4000 && amountOf(out, CEFluids.HYDROGEN_GAS.get()) == 3000 && holder.gas().isEmpty(),
             "It gives the 1 : 3 mixture: " + out);
         h.succeed();
+    }
+
+    @GameTest(template = "test_fractionation", timeoutTicks = 100)
+    public static void theCompressorSuctionJoinsNitrogenAndHydrogenFromTwoPortsAndCompressesTheMixture(GameTestHelper h) {
+        var level = h.getLevel();
+        BlockPos centre = h.absolutePos(new BlockPos(10, 3, 10));
+        Direction facing = Direction.NORTH;
+        CentrifugalTurbomachineBlock.place(level, centre, facing);
+        var machine = (CentrifugalTurbomachineBlockEntity) level.getBlockEntity(centre);
+        var eye = level.getCapability(Capabilities.FluidHandler.BLOCK, CentrifugalTurbomachineBlock.cell(centre, facing, 0, 0, -1), facing);
+        var nozzle = level.getCapability(Capabilities.FluidHandler.BLOCK, CentrifugalTurbomachineBlock.cell(centre, facing, -1, 1, -1), Direction.UP);
+        var backNozzle = level.getCapability(Capabilities.FluidHandler.BLOCK, CentrifugalTurbomachineBlock.cell(centre, facing, -1, 1, 1), Direction.UP);
+        var nitrogen = FluidState.with(new FluidStack(CEFluids.NITROGEN_GAS.get(), 200), 300, FluidState.ATMOSPHERIC_PA);
+        var hydrogen = FluidState.with(new FluidStack(CEFluids.HYDROGEN_GAS.get(), 600), 300, FluidState.ATMOSPHERIC_PA);
+        h.assertTrue(eye != null && nozzle != null && eye.fill(nitrogen, EXECUTE) == 200 && nozzle.fill(hydrogen, EXECUTE) == 600, "The eye takes the nitrogen and the nozzle beside it the hydrogen");
+        var suction = machine.inlet().getFluid();
+        h.assertTrue(MixtureHelper.isMixture(suction) && amountOf(suction, CEFluids.NITROGEN_GAS.get()) == 200 && amountOf(suction, CEFluids.HYDROGEN_GAS.get()) == 600,
+            "The suction holds one 1 : 3 mixture: " + suction);
+        BlockPos shaft = CentrifugalTurbomachineBlock.cell(centre, facing, 0, 0, 2), motor = CentrifugalTurbomachineBlock.cell(centre, facing, 0, 0, 3);
+        level.setBlock(shaft, AllBlocks.SHAFT.getDefaultState().setValue(RotatedPillarKineticBlock.AXIS, facing.getAxis()), 3);
+        level.setBlock(motor, AllBlocks.CREATIVE_MOTOR.getDefaultState().setValue(DirectionalKineticBlock.FACING, facing), 3);
+        ((CreativeMotorBlockEntity) level.getBlockEntity(motor)).generatedSpeed.setValue(256);
+        h.runAfterDelay(30, () -> {
+            var outlet = machine.outlet().getFluid();
+            double ratio = FluidState.pascal(outlet) / FluidState.ATMOSPHERIC_PA;
+            int n2 = amountOf(outlet, CEFluids.NITROGEN_GAS.get()), h2 = amountOf(outlet, CEFluids.HYDROGEN_GAS.get());
+            h.assertTrue(MixtureHelper.isMixture(outlet) && n2 > 0 && Math.abs(h2 - 3 * n2) <= 3, "The outlet is a mixture in the fed 1 : 3 ratio: " + n2 + " N2, " + h2 + " H2");
+            h.assertTrue(n2 + h2 + machine.inlet().getFluidAmount() == 800, "No gas is lost: " + n2 + " + " + h2 + " + " + machine.inlet().getFluidAmount());
+            h.assertTrue(ratio > 10, "The mixture, not hydrogen alone, sets the pressure ratio: " + ratio);
+            h.assertTrue(backNozzle.fill(nitrogen, FluidAction.SIMULATE) == 0, "The nozzle on the driven side stays shut");
+            h.succeed();
+        });
     }
 }

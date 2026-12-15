@@ -3,7 +3,7 @@ pedestals between them. Built from cubes turned in 22.5 degree steps, like Creat
 
 The model belongs to the centre block of a 3x3x3 footprint (pixels relative to that block, 16 per block, -16..32 on every axis):
   ground y -16; shaft axis x 8 / y 8 along z (1.5 blocks above the ground)
-  volutes, full rings 2.5 blocks across,, centred on z -8 and z 24; discharge flanges flush with the top y 32 over x 16..32
+  volutes, full rings 2.5 blocks across,, centred on z -8 and z 24; discharge flanges flush with the top y 32 over x 16..32, suction nozzles over x -16..0
   eyes (axial square ports) flush with the front face z -16 and the back face z 32: a pipe on one, a Create shaft into the other
 """
 import json
@@ -85,6 +85,9 @@ def volute(zc, outboard):
     # Discharge: a straight square pipe (Create's 8 px bore) sunk into the ring's east side and rising to the top face, with a 10 px rim.
     cube((20, AY, zc - 4), (28, 30, zc + 4), 'alloy')
     rim('y', (24, 31, zc), -1)
+    # Suction nozzle: the same pipe on the ring's west side, a second feed into the eye's suction.
+    cube((-12, AY, zc - 4), (-4, 30, zc + 4), 'alloy')
+    rim('y', (-8, 31, zc), -1)
     # Side walls inside the scroll ring; the eye is the same square pipe with its rim on the block face.
     disc('z', (AX, AY, zc), 10.5, 4, 'alloy')
     face = zc + 8 * outboard
