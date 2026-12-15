@@ -32,7 +32,7 @@ import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.items.*;
 import static net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.*;
 
-public final class GasifierBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation {
+public final class GasifierBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation, net.createplant.client.GoggleSpec.Source {
     private static final int REACTION_TEMPERATURE = 800, SPEED = 10;
     /**
      * The heat balance of the furnace body: each heat level of the burner below gives {@link net.createplant.thermal.TankHeating#LIT_WATTS}
@@ -95,6 +95,7 @@ public final class GasifierBlockEntity extends SmartBlockEntity implements IHave
         return null;
     }
     public boolean formed() { return formed; }
+    @Override public net.createplant.client.GoggleSpec.Readout readout() { return net.createplant.client.GoggleSpec.gasifier(this); }
     public Direction front() { return front; }
     public int temperature() { return inventory == null ? 20 : inventory.temperature; }
     public double kelvin() { return temperature() + 273.15; }

@@ -6,6 +6,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import net.createplant.CreatePlant;
+import net.createplant.block.entity.ProductionMonitor;
 import net.createplant.block.entity.StirredTankBlockEntity;
 import net.createplant.chemistry.FluidChemicalRegistry;
 import net.createplant.mixture.MixtureHelper;
@@ -14,6 +15,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.neoforged.neoforge.fluids.FluidStack;
 
 /**
@@ -80,19 +82,7 @@ public final class GoggleSpec {
         long total = present.stream().mapToLong(FluidStack::getAmount).sum();
         var title = Component.translatable(K + "stock").getString();
         var head = (lines.isEmpty() ? Component.empty().append(label(title + ": ")) : line(title)).append(count(total, capacity, shift || all));
-        var components = new ArrayList<FluidStack>();
-        for (var part : present) {
-            if (MixtureHelper.composite(part)) components.addAll(MixtureHelper.components(part));
-            else components.add(part);
-        }
-        var merged = new ArrayList<FluidStack>();
-        for (var part : components) {
-            boolean gas = all && FluidState.gas(part);
-            var same = merged.stream().filter(seen -> seen.getFluid().isSame(part.getFluid()) && (!all || FluidState.gas(seen) == gas)).findFirst();
-            if (same.isPresent()) same.get().grow(part.getAmount());
-            else merged.add(part.copy());
-        }
-        merged.sort(Comparator.comparingInt(FluidStack::getAmount).reversed());
+        var merged = merge(present, all);
         if (merged.size() == 1 && !shift && !all) head.append(label(" (")).append(white(name(merged.getFirst(), false))).append(label(")"));
         lines.add(head);
         if (total <= 0 || merged.size() == 1 && !shift && !all) return;
@@ -109,11 +99,30 @@ public final class GoggleSpec {
         if (shown < merged.size()) lines.add(Component.literal(INDENT + "  ").append(Component.translatable(K + "more", merged.size() - shown)).withStyle(ChatFormatting.DARK_GRAY));
     }
 
+    /** The fluids of the parts with a mixture opened into its components, those of one fluid (and phase, when {@code all}) added up, the largest first. */
+    private static List<FluidStack> merge(List<FluidStack> present, boolean all) {
+        var components = new ArrayList<FluidStack>();
+        for (var part : present) {
+            if (MixtureHelper.composite(part)) components.addAll(MixtureHelper.components(part));
+            else components.add(part);
+        }
+        var merged = new ArrayList<FluidStack>();
+        for (var part : components) {
+            boolean gas = all && FluidState.gas(part);
+            var same = merged.stream().filter(seen -> seen.getFluid().isSame(part.getFluid()) && (!all || FluidState.gas(seen) == gas)).findFirst();
+            if (same.isPresent()) same.get().grow(part.getAmount());
+            else merged.add(part.copy());
+        }
+        merged.sort(Comparator.comparingInt(FluidStack::getAmount).reversed());
+        return merged;
+    }
+
+    /** The amount over the capacity, both in the same unit: buckets from a bucket of content, else mB; Shift always gives mB. */
     private static MutableComponent count(long amount, long capacity, boolean shift) {
-        boolean buckets = !shift && capacity >= 1000 && (amount == 0 || amount >= 1000);
-        var value = white(buckets ? amount == 0 ? "0" : bucketsOf(amount) : amount(amount, shift));
-        if (capacity <= 0) return value;
-        return value.append(label(" / ")).append(label(buckets ? bucketsOf(capacity) + " B" : amount(capacity, shift)));
+        if (capacity <= 0) return white(amount(amount, shift));
+        if (shift) return white(amount(amount, true)).append(label(" / " + amount(capacity, true)));
+        if (amount < 1000) return white(String.format(Locale.ROOT, "%,d", amount)).append(label(String.format(Locale.ROOT, " / %,d mB", capacity)));
+        return white(bucketsOf(amount)).append(label(" / " + bucketsOf(capacity) + " B"));
     }
 
     /** "Running" for a machine that is mid-process, or null. */
@@ -129,7 +138,7 @@ public final class GoggleSpec {
         stock(lines, parts, capacity, shift);
     }
 
-    // ---- the stirred tank ---------------------------------------------------------------------------------------------------------
+    // ---- status words ---------------------------------------------------------------------------------------------------------
 
     private enum Reason { HATCH, DRAIN, MAINTENANCE, OUTPUT, FEED, RECIPE, POWER, HEAT, PRESSURE, OTHER }
 
@@ -148,11 +157,6 @@ public final class GoggleSpec {
         };
     }
 
-    private static Reason reason(StirredTankBlockEntity vessel) {
-        if (vessel.open() && !vessel.bored()) return Reason.HATCH;
-        return classify(vessel.status());
-    }
-
     /** A machine status's own text under the first key that has a translation, else the word itself with its underscores opened. */
     private static Component statusText(String status, String... prefixes) {
         for (var prefix : prefixes) if (Language.getInstance().has(prefix + status)) return Component.translatable(prefix + status);
@@ -160,57 +164,6 @@ public final class GoggleSpec {
     }
 
     private static boolean heated(StirredTankBlockEntity vessel) { return vessel.currentBurnerHeat().isAtLeast(BlazeBurnerBlock.HeatLevel.KINDLED); }
-
-    /** Replaces the lines with the layout for the vessel's controller; a plain storage vessel gets the stock lines alone. */
-    public static void vessel(StirredTankBlockEntity vessel, List<Component> lines, boolean shift) {
-        lines.clear();
-        var stocks = new ArrayList<FluidStack>();
-        boolean stirred = vessel.stirred();
-        if (stirred) {
-            stocks.addAll(vessel.liquidLayers());
-            stocks.addAll(vessel.gasLayers());
-        } else {
-            stocks.add(vessel.getTankInventory().getFluid());
-            for (int slot = 0; slot < vessel.displayedFluidSlots(); slot++) stocks.add(vessel.displayedFluid(slot));
-        }
-        long capacity = vessel.getTankInventory().getCapacity();
-        boolean gasLayers = !stirred && vessel.showGasComposition() && !vessel.gasLayers().isEmpty();
-        var shown = gasLayers ? vessel.gasLayers() : stocks;
-        if (gasLayers) capacity = ((net.createplant.thermal.ThermalFluidTank) vessel.getTankInventory()).gasCapacity();
-        if (vessel.module() == net.createplant.chemistry.ReactorModule.NONE && !vessel.running() && !vessel.status().equals("heat")) {
-            stock(lines, shown, capacity, shift);
-            return;
-        }
-        boolean running = vessel.running();
-        var reason = running ? null : reason(vessel);
-        int percent = running ? Math.round(vessel.progress() * 100 / Math.max(1, vessel.cycleTicks())) : -1;
-        header(lines, null, percent, reason, statusText(vessel.status(), "reactor.create_refinery_n_reactors.status."), heated(vessel));
-        stock(lines, shown, stirred ? 0 : capacity, shift, stirred);
-        if (stirred) {
-            for (int slot = 0; slot < vessel.displayedItemSlots(); slot++) {
-                var item = vessel.displayedItem(slot);
-                if (item.isEmpty()) continue;
-                String role = slot < vessel.inputItemSlots() ? "item_input" : "item_output";
-                lines.add(Component.literal(INDENT).append(Component.translatable("reactor.create_refinery_n_reactors." + role,
-                    item.getHoverName(), item.getCount()).withStyle(ChatFormatting.WHITE)));
-            }
-        }
-        // Environment: temperature, pressure and drive.
-        var heat = vessel.currentBurnerHeat();
-        var temperature = heat == BlazeBurnerBlock.HeatLevel.SEETHING ? "superheated" : heated(vessel) ? "hot" : "ambient";
-        boolean pressurised = stocks.stream().anyMatch(part -> !part.isEmpty() && FluidState.pascal(part) > FluidState.ATMOSPHERIC_PA * 1.01);
-        int rpm = Math.round(Math.abs(vessel.rotationSpeed()));
-        var environment = line(Component.translatable(K + "environment").getString(), white(Component.translatable(K + "temperature." + temperature).getString()),
-            label(" / "), white(Component.translatable(K + "pressure." + (pressurised ? "high" : "normal")).getString()), bar(), label(Component.translatable(K + "power").getString() + ": "),
-            Component.literal(rpm + " RPM").withStyle(reason == Reason.POWER ? ChatFormatting.GOLD : ChatFormatting.WHITE));
-        lines.add(environment);
-        // Equipment: the hatch and, under Shift, the size.
-        var hatchKey = vessel.getWidth() == 1 ? "fixed" : vessel.open() ? "open" : "closed";
-        var equipment = line(Component.translatable(K + "equipment").getString(),
-            Component.translatable(K + "hatch." + hatchKey).withStyle(reason == Reason.HATCH ? ChatFormatting.GOLD : ChatFormatting.WHITE));
-        if (shift) equipment.append(bar()).append(Component.translatable(K + "structure", vessel.getWidth(), vessel.getHeight()).withStyle(ChatFormatting.WHITE));
-        lines.add(equipment);
-    }
 
     private static MutableComponent reasonText(Reason reason, Component other, boolean superheat) {
         return switch (reason) {
@@ -235,103 +188,6 @@ public final class GoggleSpec {
         if (equation != null) lines.add(line(Component.translatable(K + "target").getString(), equation.copy().withStyle(ChatFormatting.WHITE)));
     }
 
-    /** The first filled bank as the stock, the other filled banks as one short line each. */
-    private static void banks(List<Component> lines, List<FluidStack> fluids, List<Integer> capacities, boolean shift) {
-        int first = -1;
-        for (int i = 0; i < fluids.size() && first < 0; i++) if (!fluids.get(i).isEmpty()) first = i;
-        if (first < 0) { stock(lines, List.of(), capacities.isEmpty() ? 0 : capacities.getFirst(), shift); return; }
-        stock(lines, List.of(fluids.get(first)), capacities.get(first), shift);
-        for (int i = first + 1; i < fluids.size(); i++) {
-            if (fluids.get(i).isEmpty()) continue;
-            lines.add(Component.literal(INDENT + "  ").append(white(name(fluids.get(i), shift))).append(label(": ")).append(count(fluids.get(i).getAmount(), capacities.get(i), shift)));
-        }
-    }
-
-    // ---- other machines --------------------------------------------------------------------------------------------------------------
-
-    /** The same layout for a stirred or stacked reactor machine, a reaction tower, a gasifier or a fractionating column; false for anything else. */
-    public static boolean machine(net.minecraft.world.level.block.entity.BlockEntity owner, List<Component> lines, boolean shift) {
-        if (owner instanceof net.createplant.block.entity.ColumnRingBlockEntity ring && ring.storey() != null) owner = ring.storey();
-        if (owner instanceof net.createplant.block.entity.StackedReactorBlockEntity stack && stack.bottomStorey() != null) owner = stack.bottomStorey();
-        if (owner instanceof net.createplant.block.entity.ReactorMachineBlockEntity machine && !(owner instanceof StirredTankBlockEntity) && machine.exchanger() == null
-            && machine.module() != net.createplant.chemistry.ReactorModule.PREHEATER && !machine.horizontal()) return reactor(machine, lines, shift);
-        if (owner instanceof net.createplant.block.entity.ReactionTowerBlockEntity tower) return tower(tower, lines, shift);
-        if (owner instanceof net.createplant.block.entity.GasifierBlockEntity gasifier) return gasifier(gasifier, lines, shift);
-        if (owner instanceof net.createplant.block.entity.FractionatingColumnBlockEntity column) return column(column, lines, shift);
-        return false;
-    }
-
-    private static boolean reactor(net.createplant.block.entity.ReactorMachineBlockEntity machine, List<Component> lines, boolean shift) {
-        boolean running = machine.formed() && machine.running();
-        var reason = running ? null : classify(machine.status());
-        lines.clear();
-        header(lines, machine.batchEmpty() ? null : machine.reactionLabel(), Math.round(machine.progress() * 100 / Math.max(1, machine.cycleTicks())), reason,
-            statusText(machine.status(), "reactor.create_refinery_n_reactors.status.", "reaction_tower.create_refinery_n_reactors.status."), false);
-        var fluids = new ArrayList<FluidStack>();
-        var capacities = new ArrayList<Integer>();
-        for (int slot = 0; slot < machine.displayedFluidSlots(); slot++) { fluids.add(machine.displayedFluid(slot)); capacities.add(machine.getDisplayedCapacity(slot)); }
-        banks(lines, fluids, capacities, shift);
-        int rpm = Math.round(Math.abs(machine.rotationSpeed()));
-        if (rpm > 0 || reason == Reason.POWER) lines.add(line(Component.translatable(K + "environment").getString(), label(Component.translatable(K + "power").getString() + ": "),
-            Component.literal(rpm + " RPM").withStyle(reason == Reason.POWER ? ChatFormatting.GOLD : ChatFormatting.WHITE)));
-        if (shift) lines.add(line(Component.translatable(K + "equipment").getString(), Component.translatable(K + "storeys", machine.sections()).withStyle(ChatFormatting.WHITE)));
-        return true;
-    }
-
-    private static boolean tower(net.createplant.block.entity.ReactionTowerBlockEntity tower, List<Component> lines, boolean shift) {
-        var status = tower.status();
-        var recipe = tower.recipe();
-        var reason = status.equals("running") ? null : classify(status);
-        lines.clear();
-        header(lines, recipe == null ? null : equation(recipe.inputs(), recipe.outputs()), tower.cycleTicks() > 0 ? Math.round(tower.progress() * 100f / tower.cycleTicks()) : -1, reason,
-            statusText(status, "reaction_tower.create_refinery_n_reactors.status.", "reactor.create_refinery_n_reactors.status."),
-            recipe != null && recipe.requiredHeat() == com.simibubi.create.content.processing.recipe.HeatCondition.SUPERHEATED);
-        var fluids = new ArrayList<FluidStack>();
-        var capacities = new ArrayList<Integer>();
-        for (int bank = 0; bank < 4; bank++) { fluids.add(tower.contents(bank)); capacities.add(tower.contentsCapacity(bank)); }
-        banks(lines, fluids, capacities, shift);
-        lines.add(line(Component.translatable(K + "environment").getString(), white(FluidState.temperatureText(tower.heaterKelvin()).getString()), label(" / "),
-            white(FluidState.pressureText(tower.pressure() * 1e6).getString())));
-        var thermo = recipe == null ? null : net.createplant.chemistry.ReactionThermochemistry.of(recipe.id());
-        if (thermo != null && status.equals("running")) lines.add(line(Component.translatable(K + "kinetics").getString(), white(Component.translatable(K + (thermo.reversible() ? "kinetics_equilibrium" : "kinetics_rate"),
-            Math.round(tower.bedKelvin() - 273.15f), FluidState.pressureText(tower.bedBar() * 1e5).getString(), String.format("%.0f", tower.conversion() * 100), String.format("%.2g", tower.rateFactor())).getString())));
-        int[] trays = tower.trayCounts();
-        if (trays[0] > 0) lines.add(line(Component.translatable(K + "equipment").getString(), Component.translatable(K + "catalyst", trays[1], trays[0], trays[2]).withStyle(
-            reason == Reason.OTHER && status.equals("catalyst") ? ChatFormatting.GOLD : ChatFormatting.WHITE)));
-        if (shift) lines.add(line(Component.translatable(K + "equipment").getString(), Component.translatable(K + "storeys", tower.layers()).withStyle(ChatFormatting.WHITE)));
-        return true;
-    }
-
-    private static boolean gasifier(net.createplant.block.entity.GasifierBlockEntity gasifier, List<Component> lines, boolean shift) {
-        var status = gasifier.status();
-        var reason = status.equals("running") ? null : classify(status);
-        lines.clear();
-        header(lines, null, -1, reason, net.createplant.block.entity.GasifierBlockEntity.message(status), true);
-        if (!gasifier.formed()) return true;
-        var fluids = new ArrayList<FluidStack>();
-        var capacities = new ArrayList<Integer>();
-        for (int bank : new int[] {2, 1}) { fluids.add(gasifier.fluid(bank)); capacities.add(gasifier.capacity(bank)); }
-        banks(lines, fluids, capacities, shift);
-        lines.add(line(Component.translatable(K + "environment").getString(), white(FluidState.temperatureText(gasifier.kelvin()).getString())));
-        return true;
-    }
-
-    private static boolean column(net.createplant.block.entity.FractionatingColumnBlockEntity column, List<Component> lines, boolean shift) {
-        var port = lines.isEmpty() ? null : lines.getLast();
-        var status = column.status();
-        var reason = column.running() ? null : classify(status);
-        lines.clear();
-        header(lines, null, column.running() ? Math.round(column.progress() * 100 / Math.max(1, column.cycleTicks())) : -1, reason,
-            statusText(status, "distillation.create_refinery_n_reactors.status."), false);
-        var fluids = new ArrayList<FluidStack>();
-        var capacities = new ArrayList<Integer>();
-        for (int slot = 0; slot < net.createplant.chemistry.DistillationProfile.SLOTS; slot++) { var fluid = column.content(slot); if (!fluid.isEmpty()) { fluids.add(fluid); capacities.add(column.capacity()); } }
-        banks(lines, fluids, capacities, shift);
-        if (shift) lines.add(line(Component.translatable(K + "equipment").getString(), Component.translatable(K + "structure", column.getWidth(), column.getHeight()).withStyle(ChatFormatting.WHITE)));
-        if (port != null) lines.add(Component.literal(INDENT).append(port.copy().withStyle(ChatFormatting.WHITE)));
-        return true;
-    }
-
     /** "A + B → C + D" from the formulas of fluid stacks. */
     public static Component equation(List<FluidStack> in, List<FluidStack> out) {
         return Component.literal(String.join(" + ", in.stream().map(GoggleSpec::formula).toList()) + " → " + String.join(" + ", out.stream().map(GoggleSpec::formula).toList()));
@@ -340,6 +196,231 @@ public final class GoggleSpec {
     static String formula(FluidStack fluid) {
         var info = FluidChemicalRegistry.of(fluid);
         return info == null || info.formula().equals("…") ? fluid.getHoverName().getString() : info.formula();
+    }
+
+    // ---- the unified readout -------------------------------------------------------------------------------------------------------
+
+    /** A machine that gives the goggles one readout; every cell of its multiblock answers with its controller's (see {@link #source}). */
+    public interface Source { Readout readout(); }
+
+    /** The shared status words: what a machine is doing, in one vocabulary and colour. */
+    private enum State {
+        RUNNING("running", ChatFormatting.GREEN), WAITING("waiting", ChatFormatting.YELLOW), STOPPED("stopped", ChatFormatting.GOLD);
+        private final String key;
+        private final ChatFormatting colour;
+        State(String key, ChatFormatting colour) { this.key = key; this.colour = colour; }
+    }
+
+    /** One tank in its fixed place: its parts (all listed when {@code all}), its capacity in mB (0 = unbounded) and the fluid it is meant for while it is empty. */
+    public record Slot(Component label, List<FluidStack> parts, long capacity, FluidStack hint, boolean all) {
+        public static Slot of(Component label, FluidStack fluid, long capacity, FluidStack hint) { return new Slot(label, List.of(fluid), capacity, hint, false); }
+    }
+
+    /**
+     * What every machine reports: status (a machine's status word, classified into the shared states) and the process under way; the tanks; the measured
+     * temperature and absolute pressure in kelvin and pascal (NaN when the machine has none) with the range its process needs; the equipment; and the machine whose
+     * production meter gives the throughput and the hint. A value a machine does not have is shown as "--", never left out.
+     */
+    public record Readout(boolean running, String status, Component statusText, boolean superheat, Component process, int percent, List<Slot> tanks, List<Component> items,
+        double kelvin, double pascal, Component needKelvin, Component needPascal, Component equipment, Component structure, BlockEntity meter) { }
+
+    /** The readout source for an owner, or null when the owner gives none (a plain storage vessel, a heat exchanger, a pipe...). */
+    public static Source source(BlockEntity owner) {
+        if (owner instanceof net.createplant.block.entity.ColumnRingBlockEntity ring && ring.storey() != null) owner = ring.storey();
+        if (owner instanceof net.createplant.block.entity.StackedReactorBlockEntity stack && stack.bottomStorey() != null) owner = stack.bottomStorey();
+        if (owner instanceof net.createplant.block.entity.ReactorMachineBlockEntity machine && (machine.exchanger() != null
+            || machine.module() == net.createplant.chemistry.ReactorModule.PREHEATER || machine.horizontal() || plain(machine))) return null;
+        return owner instanceof Source source ? source : null;
+    }
+
+    private static boolean plain(net.createplant.block.entity.ReactorMachineBlockEntity machine) {
+        return machine instanceof StirredTankBlockEntity vessel && vessel.module() == net.createplant.chemistry.ReactorModule.NONE && !vessel.running() && !vessel.status().equals("heat");
+    }
+
+    /** The same lines whatever the state: status, process, one line per tank, conditions, equipment, throughput and hint. */
+    public static void render(List<Component> lines, Readout readout, boolean shift) {
+        lines.clear();
+        var reason = readout.running() ? null : classify(readout.status());
+        var state = readout.running() ? State.RUNNING : reason == Reason.FEED ? State.WAITING : State.STOPPED;
+        var head = Component.translatable(K + state.key).withStyle(state.colour);
+        if (reason != null) head.append(label(": ")).append(reasonText(reason, readout.statusText(), readout.superheat()).withStyle(state.colour));
+        lines.add(head);
+        var process = line(Component.translatable(K + "process").getString(), readout.process() == null ? dash() : readout.process().copy().withStyle(ChatFormatting.WHITE));
+        if (readout.running() && readout.percent() >= 0) process.append(label(" (" + readout.percent() + "%)"));
+        lines.add(process);
+        for (var slot : readout.tanks()) slot(lines, slot, shift);
+        if (readout.items() != null) {
+            var items = line(Component.translatable(K + "items").getString());
+            if (readout.items().isEmpty()) items.append(dash());
+            for (int i = 0; i < readout.items().size(); i++) items.append(i == 0 ? Component.empty() : label(" · ")).append(readout.items().get(i));
+            lines.add(items);
+        }
+        lines.add(line(Component.translatable(K + "conditions").getString(), measured(readout.kelvin(), FluidState.temperatureText(readout.kelvin()), readout.needKelvin()), bar(),
+            measured(readout.pascal(), FluidState.pressureText(readout.pascal()), readout.needPascal())));
+        var equipment = line(Component.translatable(K + "equipment").getString(), readout.equipment() == null ? dash() : readout.equipment().copy());
+        if (shift && readout.structure() != null) equipment.append(bar()).append(readout.structure().copy().withStyle(ChatFormatting.WHITE));
+        lines.add(equipment);
+        var meter = ProductionMonitor.of(readout.meter());
+        var rates = line(Component.translatable(K + "throughput").getString());
+        boolean any = false;
+        if (meter != null) for (var output : ProductionMonitor.Output.values()) {
+            var rate = meter.read(output);
+            if (rate == null) continue;
+            rates.append(any ? label(" · ") : Component.empty()).append(Component.translatable(K + "rate." + output.name().toLowerCase(Locale.ROOT),
+                rate.current() < 0 ? Component.translatable("production." + CreatePlant.MOD_ID + ".measuring") : Component.literal(rateText(rate.current())), rateText(rate.maximum())).withStyle(ChatFormatting.WHITE));
+            any = true;
+        }
+        lines.add(any ? rates : rates.append(dash()));
+        var hint = line(Component.translatable(K + "hint").getString());
+        lines.add(meter == null || meter.limit().isEmpty() ? hint.append(dash()) : hint.append(Component.translatable("production." + CreatePlant.MOD_ID + ".limit." + meter.limit()).withStyle(ChatFormatting.WHITE)));
+    }
+
+    private static MutableComponent dash() { return white("--"); }
+
+    private static String rateText(double value) { return String.format(Locale.ROOT, "%.2f", value).replaceAll("\\.?0+$", ""); }
+
+    /** A measured value with the range its process needs in brackets, or "--". */
+    private static MutableComponent measured(double value, Component text, Component need) {
+        if (Double.isNaN(value)) return dash();
+        var shown = Component.empty().append(text.copy().withStyle(ChatFormatting.WHITE));
+        return need == null ? shown : shown.append(label(" ")).append(need.copy().withStyle(ChatFormatting.GRAY));
+    }
+
+    /** One tank's line: the amount and capacity in the same unit, then what it holds; a mixture's parts under Shift. */
+    private static void slot(List<Component> lines, Slot slot, boolean shift) {
+        var present = slot.parts().stream().filter(part -> !part.isEmpty()).toList();
+        long total = present.stream().mapToLong(FluidStack::getAmount).sum();
+        var merged = merge(present, slot.all());
+        var head = Component.literal(INDENT).append(slot.label().copy().withStyle(ChatFormatting.GRAY)).append(label(": ")).append(count(total, slot.capacity(), shift || slot.all()));
+        if (!shift && !slot.all()) {
+            var names = merged.isEmpty() ? (slot.hint().isEmpty() ? null : label(name(slot.hint(), false)))
+                : white(String.join(" + ", merged.stream().limit(3).map(part -> name(part, false)).toList()) + (merged.size() > 3 ? " …" : ""));
+            if (names != null) head.append(label(" (")).append(names).append(label(")"));
+        }
+        lines.add(head);
+        if (total <= 0 || !shift && !slot.all()) return;
+        for (var part : merged) {
+            var row = Component.literal(INDENT + "  ").append(white(name(part, true)));
+            if (slot.all() && FluidState.gas(part)) row.append(label(" [")).append(FluidState.phaseName(part).copy().withStyle(ChatFormatting.GRAY)).append(label("]"));
+            lines.add(row.append(label(": ")).append(white(amount(part.getAmount(), true))).append(shift && !slot.all() ? label(" (" + percent(part.getAmount(), total) + ")") : Component.empty()));
+        }
+    }
+
+    private static Slot slot(String key, FluidStack fluid, long capacity) { return Slot.of(Component.translatable(K + "slot." + key), fluid, capacity, FluidStack.EMPTY); }
+
+    private static Slot slot(String key, int number, FluidStack fluid, long capacity, FluidStack hint) { return Slot.of(Component.translatable(K + "slot." + key, number), fluid, capacity, hint); }
+
+    private static Component hatch(boolean problem, String key) { return Component.translatable(K + "hatch." + key).withStyle(problem ? ChatFormatting.GOLD : ChatFormatting.WHITE); }
+
+    private static MutableComponent joined(Component first, Component second) { return Component.empty().append(first).append(label(" · ")).append(second); }
+
+    private static MutableComponent drive(net.createplant.block.entity.ReactorMachineBlockEntity machine, Reason reason) {
+        return Component.translatable(K + "drive", Math.round(Math.abs(machine.rotationSpeed()))).withStyle(reason == Reason.POWER ? ChatFormatting.GOLD : ChatFormatting.WHITE);
+    }
+
+    public static Readout tower(net.createplant.block.entity.ReactionTowerBlockEntity tower) {
+        var status = tower.status();
+        var recipe = tower.shownRecipe();
+        boolean running = status.equals("running");
+        var reason = running ? Reason.OTHER : classify(status);
+        var tanks = new ArrayList<Slot>();
+        for (int bank = 0; bank < 4; bank++) tanks.add(slot(bank < 2 ? "in" : "out", bank % 2 + 1, tower.contents(bank), tower.contentsCapacity(bank), tower.expected(bank)));
+        var heater = Component.translatable(K + "heater", FluidState.temperatureText(tower.heaterKelvin()).getString()).withStyle(reason == Reason.HEAT ? ChatFormatting.GOLD : ChatFormatting.WHITE);
+        if (recipe != null && recipe.requiredHeat() != com.simibubi.create.content.processing.recipe.HeatCondition.NONE)
+            heater.append(label(" ")).append(Component.translatable(K + "need.min", FluidState.temperatureText(recipe.requiredHeat() == com.simibubi.create.content.processing.recipe.HeatCondition.SUPERHEATED ? 1073.15 : 573.15).getString()));
+        int[] trays = tower.trayCounts();
+        MutableComponent equipment = heater;
+        if (trays[0] > 0) equipment = joined(heater, Component.translatable(K + "catalyst", trays[1], trays[0], trays[2]).withStyle(status.equals("catalyst") ? ChatFormatting.GOLD : ChatFormatting.WHITE));
+        return new Readout(running, status, statusText(status, "reaction_tower." + CreatePlant.MOD_ID + ".status.", "reactor." + CreatePlant.MOD_ID + ".status."),
+            recipe != null && recipe.requiredHeat() == com.simibubi.create.content.processing.recipe.HeatCondition.SUPERHEATED, recipe == null ? null : equation(recipe.inputs(), recipe.outputs()),
+            tower.cycleTicks() > 0 ? Math.round(tower.progress() * 100f / tower.cycleTicks()) : -1, tanks, null, tower.getCurrentTemperature() + 273.15, tower.pressure() * 1e6, null, null,
+            equipment, Component.translatable(K + "storeys", tower.layers()), tower);
+    }
+
+    public static Readout reactor(net.createplant.block.entity.ReactorMachineBlockEntity machine) {
+        if (machine instanceof StirredTankBlockEntity vessel) return vessel(vessel);
+        boolean running = machine.formed() && machine.running();
+        var reason = running ? Reason.OTHER : classify(machine.status());
+        var tanks = new ArrayList<Slot>();
+        for (int slot = 0; slot < machine.displayedFluidSlots(); slot++) tanks.add(slot("tank", slot + 1, machine.displayedFluid(slot), machine.getDisplayedCapacity(slot), FluidStack.EMPTY));
+        return new Readout(running, machine.status(), statusText(machine.status(), "reactor." + CreatePlant.MOD_ID + ".status.", "reaction_tower." + CreatePlant.MOD_ID + ".status."), false,
+            machine.batchEmpty() ? null : machine.reactionLabel(), Math.round(machine.progress() * 100 / Math.max(1, machine.cycleTicks())), tanks, null, Double.NaN, Double.NaN, null, null,
+            drive(machine, reason), Component.translatable(K + "storeys", machine.sections()), machine);
+    }
+
+    private static Readout vessel(StirredTankBlockEntity vessel) {
+        boolean running = vessel.running();
+        boolean open = vessel.open() && !vessel.bored();
+        var reason = running ? Reason.OTHER : open ? Reason.HATCH : classify(vessel.status());
+        var tanks = new ArrayList<Slot>();
+        if (vessel.stirred()) {
+            tanks.add(new Slot(Component.translatable(K + "slot.liquid"), vessel.liquidLayers(), 0, FluidStack.EMPTY, true));
+            tanks.add(new Slot(Component.translatable(K + "slot.gas"), vessel.gasLayers(), 0, FluidStack.EMPTY, true));
+        } else tanks.add(new Slot(Component.translatable(K + "stock"), vesselStock(vessel), vesselCapacity(vessel), FluidStack.EMPTY, false));
+        var items = new ArrayList<Component>();
+        for (int slot = 0; slot < vessel.displayedItemSlots(); slot++) {
+            var item = vessel.displayedItem(slot);
+            if (!item.isEmpty()) items.add(Component.translatable("reactor." + CreatePlant.MOD_ID + "." + (slot < vessel.inputItemSlots() ? "item_input" : "item_output"), item.getHoverName(), item.getCount()).withStyle(ChatFormatting.WHITE));
+        }
+        var hatchKey = vessel.getWidth() == 1 ? "fixed" : vessel.open() ? "open" : "closed";
+        return new Readout(running, vessel.status(), statusText(vessel.status(), "reactor." + CreatePlant.MOD_ID + ".status."), heated(vessel), null,
+            running ? Math.round(vessel.progress() * 100 / Math.max(1, vessel.cycleTicks())) : -1, tanks, vessel.stirred() ? items : null,
+            vessel.getCurrentTemperature() + 273.15, vessel.getCurrentPressure() * 1e6, null, null, joined(hatch(reason == Reason.HATCH, hatchKey), drive(vessel, reason)),
+            Component.translatable(K + "structure", vessel.getWidth(), vessel.getHeight()), vessel);
+    }
+
+    private static List<FluidStack> vesselStock(StirredTankBlockEntity vessel) {
+        if (vessel.showGasComposition() && !vessel.gasLayers().isEmpty()) return vessel.gasLayers();
+        var stocks = new ArrayList<FluidStack>();
+        stocks.add(vessel.getTankInventory().getFluid());
+        for (int slot = 0; slot < vessel.displayedFluidSlots(); slot++) stocks.add(vessel.displayedFluid(slot));
+        return stocks;
+    }
+
+    private static long vesselCapacity(StirredTankBlockEntity vessel) {
+        return vessel.showGasComposition() && !vessel.gasLayers().isEmpty() ? ((net.createplant.thermal.ThermalFluidTank) vessel.getTankInventory()).gasCapacity() : vessel.getTankInventory().getCapacity();
+    }
+
+    /** The layout for the vessel's controller; a plain storage vessel gets the stock lines alone. */
+    public static void vessel(StirredTankBlockEntity vessel, List<Component> lines, boolean shift) {
+        if (plain(vessel)) storage(lines, vessel.stirred() ? List.of() : vesselStock(vessel), vesselCapacity(vessel), shift);
+        else render(lines, vessel(vessel), shift);
+    }
+
+    public static Readout gasifier(net.createplant.block.entity.GasifierBlockEntity gasifier) {
+        var status = gasifier.status();
+        boolean running = status.equals("running");
+        var tanks = List.of(slot("steam", gasifier.fluid(1), gasifier.capacity(1)), slot("gas", gasifier.fluid(2), gasifier.capacity(2)));
+        var need = Component.translatable(K + "need.min", FluidState.temperatureText(net.createplant.block.entity.GasifierBlockEntity.reactionKelvin()).getString());
+        return new Readout(running, status, net.createplant.block.entity.GasifierBlockEntity.message(status), true, null,
+            running && gasifier.duration() > 0 ? (int) Math.round(gasifier.progress() * 100 / gasifier.duration()) : -1, tanks, null,
+            gasifier.formed() ? gasifier.kelvin() : Double.NaN, Double.NaN, gasifier.formed() ? need : null, null, null, null, gasifier);
+    }
+
+    public static Readout column(net.createplant.block.entity.FractionatingColumnBlockEntity column) {
+        var tanks = new ArrayList<Slot>();
+        for (int slot = 0; slot < net.createplant.chemistry.DistillationProfile.SLOTS; slot++) {
+            var hint = column.slotFluid(slot);
+            if (!hint.isEmpty()) tanks.add(slot(slot == 0 ? "in" : "out", Math.max(1, slot), column.content(slot), column.capacity(), hint));
+        }
+        return new Readout(column.running(), column.status(), statusText(column.status(), "distillation." + CreatePlant.MOD_ID + ".status."), false, null,
+            column.running() ? Math.round(column.progress() * 100 / Math.max(1, column.cycleTicks())) : -1, tanks, null,
+            column.getCurrentTemperature() + 273.15, column.getCurrentPressure() * 1e6, null, null, null, Component.translatable(K + "structure", column.getWidth(), column.getHeight()), column);
+    }
+
+    public static Readout separator(net.createplant.block.entity.AmmoniaSeparatorBlockEntity separator) {
+        var status = separator.status();
+        boolean running = status.equals("condensing") || status.equals("separating");
+        var stream = separator.feed().isEmpty() ? separator.steam() : separator.feed();
+        boolean refused = stream.isEmpty() && !status.equals("no_feed") && !status.equals("unformed");
+        var tanks = List.of(slot("feed", separator.feed(), separator.capacity()), slot("liquid", separator.liquid().isEmpty() ? separator.water() : separator.liquid(), separator.capacity()),
+            slot("gas", separator.recycle().isEmpty() ? separator.steam() : separator.recycle(), separator.capacity()));
+        var process = status.equals("condensing") && !separator.condensate().isEmpty() ? Component.translatable(K + "job.condensing", formula(separator.condensate()))
+            : status.equals("separating") ? Component.translatable(K + "job.separating") : null;
+        var need = status.equals("warm") && separator.needKelvin() > 0 ? Component.translatable(K + "need.max", FluidState.temperatureText(separator.needKelvin()).getString()) : null;
+        return new Readout(running, status, status.equals("unformed") ? Component.translatable("separator." + CreatePlant.MOD_ID + ".short") : statusText(status, K + "separator."), false, process, -1, tanks, null,
+            refused ? separator.refusedKelvin() : stream.isEmpty() ? Double.NaN : FluidState.kelvin(stream), refused ? separator.refusedPascal() : stream.isEmpty() ? Double.NaN : FluidState.pascal(stream), need, null, null,
+            Component.translatable(K + "structure", separator.getWidth(), separator.getHeight()), separator);
     }
 
     // ---- electrolysis, turbines, fusion, the reactor console and the pipe gauge -----------------------------------------------------------

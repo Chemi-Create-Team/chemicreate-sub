@@ -296,7 +296,9 @@ public final class FertilizerPlaytestWorld {
         put(level, COOLANT, AllBlocks.CREATIVE_FLUID_TANK.getDefaultState());
         plant.route(Direction.DOWN, shellIn.above(2), List.of(shellIn), Direction.DOWN);
         var warm = plant.route(Direction.UP, shellOut, List.of(shellOut.above(2), shellOut.above(2).south(3), shellOut.south(3).atY(Y)), Direction.SOUTH);
-        plant.store(warm.getLast(), Direction.SOUTH, "冷媒の窒素（気化）", PlaytestPlant.Kind.GAS);
+        // The boiled-off nitrogen is far below 0 deg C, which no gas holder is rated for: it drains to a void.
+        GunpowderPlant.tee(warm.getLast(), Direction.SOUTH);
+        GunpowderPlant.creative(warm.getLast().south(), false);
         var separator = HaberBoschGameTests.separator(level, SEPARATOR);
         BlockPos coldIn = SEPARATOR.above().north();
         var cold = plant.route(along, tubeOut, List.of(tubeOut.relative(along, 2), tubeOut.relative(along, 2).atY(coldIn.getY()), new BlockPos(tubeOut.getX() + 2, coldIn.getY(), coldIn.getZ() - 1),

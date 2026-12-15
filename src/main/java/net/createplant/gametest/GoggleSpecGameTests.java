@@ -3,6 +3,7 @@ package net.createplant.gametest;
 import net.createplant.registry.CESharedChemicals;
 import net.createplant.thermal.FluidForm;
 import java.util.ArrayList;
+import java.util.List;
 import net.createplant.CreatePlant;
 import net.createplant.block.entity.StirredTankBlockEntity;
 import net.createplant.chemistry.ReactorModule;
@@ -10,10 +11,14 @@ import net.createplant.client.GoggleSpec;
 import net.createplant.registry.CEFluids;
 import net.createplant.registry.CEMetals;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.material.Fluids;
+import net.createplant.registry.CEItems;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -65,6 +70,77 @@ public class GoggleSpecGameTests {
         var text = tooltip.stream().map(Component::getString).toList();
         for (var fluid : fluids) check(helper, text.stream().anyMatch(line -> line.contains(" " + fluid.getAmount() + " mB")),
             "Every stock has a row in mB without Shift: " + text);
+        helper.succeed();
+    }
+
+    /** The lines of a readout under their labels: what comes before the first colon of every line but the status line. */
+    private static List<String> shape(GoggleSpec.Source machine) {
+        var lines = new ArrayList<Component>();
+        GoggleSpec.render(lines, machine.readout(), false);
+        return lines.stream().skip(1).map(line -> line.getString().split(":", 2)[0].strip()).toList();
+    }
+
+    private static String process(GoggleSpec.Source machine) {
+        var lines = new ArrayList<Component>();
+        GoggleSpec.render(lines, machine.readout(), false);
+        return lines.get(1).getString();
+    }
+
+    /** A tower shows the same lines when empty, mid-batch and between batches, and between batches still names its reaction. */
+    @GameTest(template = "test_fractionation")
+    public static void theTowerReadoutKeepsItsLinesAndItsReaction(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var owner = ReactionTowerGameTests.tower(level, helper.absolutePos(new BlockPos(5, 3, 5)), 3, new ItemStack(CEItems.IRON_CATALYST.get()));
+        ReactionTowerGameTests.heat(owner);
+        var idle = shape(owner);
+        var idleCount = new ArrayList<Component>();
+        GoggleSpec.render(idleCount, owner.readout(), false);
+        check(helper, process(owner).endsWith("--"), "an idle tower has no process: " + process(owner));
+        ReactionTowerGameTests.port(owner).fill(ReactionTowerGameTests.synthesisFeed(30000), IFluidHandler.FluidAction.EXECUTE);
+        owner.process(20);
+        var running = shape(owner);
+        check(helper, owner.status().equals("running") && process(owner).contains("→"), "a running tower names its reaction: " + owner.status() + " " + process(owner));
+        var registries = level.registryAccess();
+        var saved = owner.saveWithoutMetadata(registries);
+        for (int bank = 0; bank < 4; bank++) saved.remove("TowerTank" + bank);
+        saved.putString("TowerStatus", "no_feed");
+        owner.loadWithComponents(saved, registries);
+        var between = shape(owner);
+        check(helper, owner.recipe() == null && process(owner).contains("→"), "between batches the tower still names its reaction: " + process(owner));
+        check(helper, idle.equals(running) && running.equals(between) && idle.size() == idleCount.size() - 1, "the same lines whatever the tower is doing: " + idle + " / " + running + " / " + between);
+        helper.succeed();
+    }
+
+    /** Gas fed at 8 bar makes the tower read 8 bar absolute, and the equilibrium works at that pressure. */
+    @GameTest(template = "test_fractionation")
+    public static void aTowerFedEightBarGasReadsEightBarAbsolute(GameTestHelper helper) {
+        var owner = ReactionTowerGameTests.tower(helper.getLevel(), helper.absolutePos(new BlockPos(5, 3, 5)), 3, new ItemStack(CEItems.IRON_CATALYST.get()));
+        ReactionTowerGameTests.heat(owner);
+        check(helper, Math.abs(owner.pressure() - 0.101325) < 1e-4, "an empty tower reads the atmosphere: " + owner.pressure());
+        ReactionTowerGameTests.port(owner).fill(ReactionTowerGameTests.synthesisFeed(2000), IFluidHandler.FluidAction.EXECUTE);
+        owner.process(200);
+        double pascal = owner.readout().pascal();
+        check(helper, Math.abs(pascal - 8e5) < 8e5 * .03 && Math.abs(owner.bedBar() - 8) < .3, "the tower reads the feed's 8 bar absolute: " + pascal + " Pa, beds " + owner.bedBar() + " bar");
+        helper.succeed();
+    }
+
+    /** A drum says what it is doing: condensing a cold loop, refusing a warm one, waiting without feed. */
+    @GameTest(template = "test_fractionation")
+    public static void theSeparatorSaysWhetherItCondenses(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var at = helper.absolutePos(new BlockPos(4, 2, 4));
+        var drum = HaberBoschGameTests.separator(level, at);
+        var inlet = level.getCapability(net.neoforged.neoforge.capabilities.Capabilities.FluidHandler.BLOCK, at.above(), Direction.NORTH);
+        drum.process(.25);
+        check(helper, drum.status().equals("no_feed") && !drum.readout().running(), "an empty drum waits for feed: " + drum.status());
+        var before = shape(drum);
+        check(helper, inlet.fill(HaberBoschGameTests.loop(9000, 300), IFluidHandler.FluidAction.EXECUTE) == 0, "a warm loop is refused");
+        drum.process(.25);
+        check(helper, drum.status().equals("warm") && drum.readout().needKelvin() != null, "a warm loop is too warm to condense: " + drum.status());
+        check(helper, inlet.fill(HaberBoschGameTests.coldLoop(9000), IFluidHandler.FluidAction.EXECUTE) == 9000, "a cold loop is taken");
+        drum.process(.25);
+        check(helper, drum.status().equals("condensing") && drum.readout().running() && FluidForm.LIQUID_AMMONIA.matches(drum.condensate()), "a cold loop condenses ammonia: " + drum.status());
+        check(helper, shape(drum).equals(before), "the same lines in every state: " + before + " / " + shape(drum));
         helper.succeed();
     }
 

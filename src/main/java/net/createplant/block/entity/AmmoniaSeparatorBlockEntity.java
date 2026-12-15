@@ -18,11 +18,16 @@ import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 
 /** Coolant flashing, condensation of the vapours of a cooled gas mixture, and independent graded water/steam pass-through buffers. */
-public class AmmoniaSeparatorBlockEntity extends PlantFluidTankBlockEntity {
+public class AmmoniaSeparatorBlockEntity extends PlantFluidTankBlockEntity implements net.createplant.client.GoggleSpec.Source {
     private final ThermalFluidTank feed=tank(),liquid=tank(),recycle=tank(),water=tank(),steam=tank();
     private double progress;
     private int clock,portEpoch;
     private boolean syncNeeded, separating;
+    /** What the drum is doing: condensing, separating, no_feed, warm (nothing in the feed is below its boiling point), thin (too little vapour for a whole millibucket of liquid) or output; with the liquid it makes and, when warm, the boiling point it must get below. */
+    private String status="no_feed",refusal="warm";
+    private FluidStack condensate=FluidStack.EMPTY;
+    private float needKelvin,refusedKelvin,refusedPascal;
+    private long workedAt=-1000,refusedAt=-1000,thinAt=-1000;
     private Direction front=Direction.NORTH;
     public AmmoniaSeparatorBlockEntity(BlockPos pos,BlockState state){super(pos,state);}
     private ThermalFluidTank tank(){return new ThermalFluidTank(16000,f->changed()){@Override protected double ratingPascal(){return 200e5;}};}
@@ -53,12 +58,18 @@ public class AmmoniaSeparatorBlockEntity extends PlantFluidTankBlockEntity {
         }).toList();
     }
     /** Whether a gas mixture has a vapour that condenses, so the drum takes it whole and sends what stays gas out of its gas outlet. */
-    public boolean condenses(FluidStack stream){var root=owner();return root!=null && root.takesCondensing(stream);}
+    public boolean condenses(FluidStack stream){
+        var root=owner();if(root==null)return false;
+        boolean takes=root.takesCondensing(stream);
+        if(!takes && root.feed.isEmpty() && root.water.isEmpty() && root.steam.isEmpty())root.refuse(stream); // why a stream is refused, for the goggles
+        return takes;
+    }
     private boolean takesCondensing(FluidStack stream){return water.isEmpty() && steam.isEmpty() && (feed.isEmpty() || FluidThermal.mixable(feed.getFluid(),stream)) && !condensing(stream).isEmpty();}
     /** Condenses the vapours of the mixture in the feed to liquid, whole millibuckets of liquid at a time, and moves the rest of the gas to the gas outlet. */
-    private boolean condense(){
+    private String condense(){
         var stream=feed.getFluid();
-        if(stream.isEmpty() || !water.isEmpty() || !steam.isEmpty())return false;
+        if(stream.isEmpty() || !water.isEmpty() || !steam.isEmpty())return "no_feed";
+        refusedKelvin=(float)FluidState.kelvin(stream);refusedPascal=(float)FluidState.pascal(stream);
         var rest=stream;FluidStack made=FluidStack.EMPTY;
         for(var part:condensing(stream)){
             var liquid=part.copyWithAmount(part.getAmount()/PhaseChange.ofVapour(part).ratio());
@@ -66,14 +77,40 @@ public class AmmoniaSeparatorBlockEntity extends PlantFluidTankBlockEntity {
             rest=MixtureHelper.removeComponent(rest,part,liquid.getAmount()*PhaseChange.ofVapour(part).ratio()).remaining();
             made=made.isEmpty() ? liquid : MixtureHelper.merge(made,liquid,true);
         }
-        if(made.isEmpty() || this.liquid.fill(made,IFluidHandler.FluidAction.SIMULATE)!=made.getAmount() || !rest.isEmpty() && recycle.fill(rest,IFluidHandler.FluidAction.SIMULATE)!=rest.getAmount()){ProductionMonitor.limitedBy(this,"output");return false;}
+        if(made.isEmpty())return refuse(stream);
+        if(this.liquid.fill(made,IFluidHandler.FluidAction.SIMULATE)!=made.getAmount() || !rest.isEmpty() && recycle.fill(rest,IFluidHandler.FluidAction.SIMULATE)!=rest.getAmount())return "output";
         feed.drain(stream.getAmount(),IFluidHandler.FluidAction.EXECUTE);
         this.liquid.fill(made,IFluidHandler.FluidAction.EXECUTE);
         if(!rest.isEmpty())recycle.fill(rest,IFluidHandler.FluidAction.EXECUTE);
         ProductionMonitor.produced(this,made.getAmount()+rest.getAmount(),0,0);
+        condensate=made.copy();
         changed();
-        return true;
+        return "condensing";
     }
+    /** Notes why the drum cannot condense a stream: "warm" when no vapour in it is below its boiling point at its partial pressure (that boiling point of the warmest is what it must get below), "thin" when one is but too little of it makes a whole millibucket of liquid. */
+    private String refuse(FluidStack stream){
+        boolean cold=false;double boiling=0;
+        if(MixtureHelper.isMixableGas(stream))for(var part:MixtureHelper.components(stream)){
+            if(PhaseChange.ofVapour(part)==null)continue;
+            double point=FluidState.boilingKelvin(part,FluidState.pascal(part)*part.getAmount()/stream.getAmount());
+            boiling=Math.max(boiling,point);cold|=FluidState.kelvin(part)<point;
+        }
+        if(boiling<=0)return "no_feed";
+        long now=level.getGameTime();
+        if(cold)thinAt=now;
+        else if(now-thinAt<100)return refusal; // a lone gas of a stream already refused as too thin
+        needKelvin=(float)boiling;refusedKelvin=(float)FluidState.kelvin(stream);refusedPascal=(float)FluidState.pascal(stream);refusedAt=now;refusal=cold ? "thin" : "warm";
+        return refusal;
+    }
+    private void setStatus(String next){if(!status.equals(next)){status=next;syncNeeded=true;}}
+    public String status(){return ready() ? status : "unformed";}
+    public FluidStack condensate(){return condensate.copy();}
+    public float needKelvin(){return needKelvin;}
+    /** The temperature and pressure of the stream the drum last worked on or refused. */
+    public float refusedKelvin(){return refusedKelvin;}
+    public float refusedPascal(){return refusedPascal;}
+    public int capacity(){return volume();}
+    @Override public net.createplant.client.GoggleSpec.Readout readout(){return net.createplant.client.GoggleSpec.separator(getControllerBE() instanceof AmmoniaSeparatorBlockEntity root ? root : this);}
     private void changed(){syncNeeded=true;setChanged();}
     public FluidStack feed(){return feed.getFluid().copy();}
     public FluidStack liquid(){return liquid.getFluid().copy();}
@@ -102,8 +139,14 @@ public class AmmoniaSeparatorBlockEntity extends PlantFluidTankBlockEntity {
         if(!ready() || !Double.isFinite(seconds) || seconds<=0)return;
         var recipe=water.isEmpty() && steam.isEmpty() ? recipe(feed.getFluid()) : null;
         if(recipe==null){
-            boolean condensed=condense();
-            if(!condensed)ProductionMonitor.limitedBy(this,"feed");
+            var result=condense();
+            boolean condensed=result.equals("condensing");
+            if(condensed)workedAt=level.getGameTime();
+            // A stream arrives in batches and a warm one is refused at the port: hold what it last did for a few seconds while the next is on its way: condensing, else the reason a stream was refused.
+            long now=level.getGameTime();
+            var shown=!result.equals("no_feed") ? result : now-workedAt<100 ? "condensing" : now-refusedAt<100 ? refusal : result;
+            setStatus(shown);
+            ProductionMonitor.limitedBy(this,shown.equals("condensing") ? "rated" : shown.equals("no_feed") ? "feed" : shown);
             setSeparating(condensed);return;
         }
         int size=getWidth()*getWidth()*getHeight();
@@ -113,6 +156,7 @@ public class AmmoniaSeparatorBlockEntity extends PlantFluidTankBlockEntity {
         count=Math.min(count,liquid.fill(product(recipe,0,count),IFluidHandler.FluidAction.SIMULATE)/recipe.outputs().get(0).getAmount());
         count=Math.min(count,recycle.fill(product(recipe,1,count),IFluidHandler.FluidAction.SIMULATE)/recipe.outputs().get(1).getAmount());
         ProductionMonitor.limitedBy(this,count<Math.min(size,feedCount) ? "output" : feedCount<size ? "feed" : "rated");
+        setStatus(count>0 ? "separating" : feedCount<=0 ? "no_feed" : "output");
         setSeparating(count>0);
         if(count<=0)return;progress+=Math.min(1,seconds)*20;
         if(progress>=recipe.ticks()){
@@ -164,6 +208,6 @@ public class AmmoniaSeparatorBlockEntity extends PlantFluidTankBlockEntity {
         var source=root.feed.isEmpty() ? root.steam.getFluid() : root.feed.getFluid();if(!source.isEmpty())text.add(FluidThermal.readout(source));
         text.add(Component.translatable("grade.create_refinery_n_reactors.separator",root.feed.getFluidAmount(),root.liquid.getFluidAmount()+root.water.getFluidAmount(),root.recycle.getFluidAmount()+root.steam.getFluidAmount()));return true;
     }
-    @Override public void write(CompoundTag tag,HolderLookup.Provider lookup,boolean packet){super.write(tag,lookup,packet);var tanks=List.of(feed,liquid,recycle,water,steam);var names=List.of("Feed","Liquid","Recycle","SeparatorWater","SeparatorSteam");for(int i=0;i<tanks.size();i++)tag.put(names.get(i),tanks.get(i).writeToNBT(lookup,new CompoundTag()));tag.putDouble("Progress",progress);tag.putString("Front",front.getSerializedName());if(packet)tag.putBoolean("Separating",separating);}
-    @Override public void read(CompoundTag tag,HolderLookup.Provider lookup,boolean packet){super.read(tag,lookup,packet);resize();var tanks=List.of(feed,liquid,recycle,water,steam);var names=List.of("Feed","Liquid","Recycle","SeparatorWater","SeparatorSteam");for(int i=0;i<tanks.size();i++)tanks.get(i).readFromNBT(lookup,tag.getCompound(names.get(i)));var recipe=recipe(feed.getFluid());double saved=tag.getDouble("Progress");progress=recipe!=null && Double.isFinite(saved) ? Math.clamp(saved,0,recipe.ticks()-1) : 0;var side=Direction.byName(tag.getString("Front"));front=side!=null && side.getAxis().isHorizontal() ? side : Direction.NORTH;separating=packet && tag.getBoolean("Separating");portEpoch++;if(level!=null)invalidateCapabilities();}
+    @Override public void write(CompoundTag tag,HolderLookup.Provider lookup,boolean packet){super.write(tag,lookup,packet);var tanks=List.of(feed,liquid,recycle,water,steam);var names=List.of("Feed","Liquid","Recycle","SeparatorWater","SeparatorSteam");for(int i=0;i<tanks.size();i++)tag.put(names.get(i),tanks.get(i).writeToNBT(lookup,new CompoundTag()));tag.putDouble("Progress",progress);tag.putString("Front",front.getSerializedName());if(packet){tag.putBoolean("Separating",separating);tag.putString("Status",status);tag.putFloat("Need",needKelvin);tag.putFloat("RefusedK",refusedKelvin);tag.putFloat("RefusedPa",refusedPascal);if(!condensate.isEmpty())tag.put("Condensate",condensate.save(lookup));}}
+    @Override public void read(CompoundTag tag,HolderLookup.Provider lookup,boolean packet){super.read(tag,lookup,packet);resize();var tanks=List.of(feed,liquid,recycle,water,steam);var names=List.of("Feed","Liquid","Recycle","SeparatorWater","SeparatorSteam");for(int i=0;i<tanks.size();i++)tanks.get(i).readFromNBT(lookup,tag.getCompound(names.get(i)));var recipe=recipe(feed.getFluid());double saved=tag.getDouble("Progress");progress=recipe!=null && Double.isFinite(saved) ? Math.clamp(saved,0,recipe.ticks()-1) : 0;var side=Direction.byName(tag.getString("Front"));front=side!=null && side.getAxis().isHorizontal() ? side : Direction.NORTH;separating=packet && tag.getBoolean("Separating");status=packet && tag.contains("Status") ? tag.getString("Status") : "no_feed";needKelvin=packet ? tag.getFloat("Need") : 0;refusedKelvin=packet ? tag.getFloat("RefusedK") : 0;refusedPascal=packet ? tag.getFloat("RefusedPa") : 0;condensate=packet && tag.contains("Condensate") ? FluidStack.parseOptional(lookup,tag.getCompound("Condensate")) : FluidStack.EMPTY;portEpoch++;if(level!=null)invalidateCapabilities();}
 }

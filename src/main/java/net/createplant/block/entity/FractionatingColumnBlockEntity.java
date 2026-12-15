@@ -22,7 +22,7 @@ import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 
 /** Create owns structural grouping. Every cell retains its own finite process hold-up through merges and splits. */
-public class FractionatingColumnBlockEntity extends SmartBlockEntity implements IMultiBlockEntityContainer, IHaveGoggleInformation, net.createplant.control.ProcessMeasurable {
+public class FractionatingColumnBlockEntity extends SmartBlockEntity implements IMultiBlockEntityContainer, IHaveGoggleInformation, net.createplant.control.ProcessMeasurable, net.createplant.client.GoggleSpec.Source {
     private static final String KEY="distillation.create_refinery_n_reactors.";
     private static final int SLOTS=DistillationProfile.SLOTS, INTERVAL=5;
     private final int[] held=new int[SLOTS];
@@ -181,6 +181,9 @@ public class FractionatingColumnBlockEntity extends SmartBlockEntity implements 
     }
     public float progress() { return progress; }
     public String status() { return status; }
+    @Override public net.createplant.client.GoggleSpec.Readout readout() { return net.createplant.client.GoggleSpec.column(this); }
+    /** The fluid a slot holds or gives for the active recipe, whether or not any is in stock. */
+    public FluidStack slotFluid(int slot) { return template(activeRecipe,slot); }
     public boolean running() { return running; }
     private void refreshStocks() {
         if (!inventoryDirty) return;

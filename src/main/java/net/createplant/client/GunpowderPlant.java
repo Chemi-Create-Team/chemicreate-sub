@@ -316,16 +316,6 @@ final class GunpowderPlant {
         ((com.simibubi.create.content.kinetics.motor.CreativeMotorBlockEntity) level.getBlockEntity(compressor.south(2))).generatedSpeed.setValue(rpm);
     }
 
-    /** Whether both holders hold gas to feed the compressor's suction: the first hydrogen alone only lifts about threefold, below what the converter takes, so the feeds and the compressor start on both gases. */
-    static boolean fed(ServerLevel level, BlockPos nitrogenHolder, BlockPos hydrogenHolder) {
-        return held(level, nitrogenHolder) >= 2_000 && held(level, hydrogenHolder) >= 6_000;
-    }
-
-    private static int held(ServerLevel level, BlockPos holder) {
-        var handler = level.getCapability(Capabilities.FluidHandler.BLOCK, holder, Direction.WEST);
-        return handler == null ? 0 : handler.getFluidInTank(0).getAmount();
-    }
-
     /** Whether the compressor's suction holds 2,000 mB or more with a fifth nitrogen: hydrogen alone only lifts about threefold, below what the converter takes, so the compressor waits for the nitrogen. */
     static boolean mixed(ServerLevel level, BlockPos compressor) {
         var stack = level.getBlockEntity(compressor) instanceof CentrifugalTurbomachineBlockEntity machine ? machine.inlet().getFluid() : FluidStack.EMPTY;

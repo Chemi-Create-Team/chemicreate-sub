@@ -27,6 +27,7 @@ import net.createplant.thermal.TankGrade;
 import net.createplant.thermal.TankLayers;
 import net.createplant.transport.FluidHazards;
 import net.minecraft.client.Minecraft;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
@@ -94,14 +95,16 @@ public final class ProcessGoggles {
                 return;
             }
         }
-        if (GoggleSpec.status(owner, lines, sneaking)) {
-            MachineReadings.appendProduction(source, lines);
+        var readout = source instanceof FluidPipeBlockEntity ? null : GoggleSpec.source(owner);
+        if (readout != null) {
+            // A column's goggles end with the line of the port the cursor is on, which the tooltip already carries.
+            var port = readout instanceof FractionatingColumnBlockEntity && !lines.isEmpty() ? lines.getLast() : null;
+            GoggleSpec.render(lines, readout.readout(), sneaking);
+            if (port != null) lines.add(Component.literal("      ").append(port.copy().withStyle(ChatFormatting.WHITE)));
             return;
         }
-        if (!(source instanceof FluidPipeBlockEntity) && GoggleSpec.machine(owner, lines, sneaking)) {
-            var production = new ArrayList<Component>(4);
-            MachineReadings.appendProduction(source, production);
-            lines.addAll(production);
+        if (GoggleSpec.status(owner, lines, sneaking)) {
+            MachineReadings.appendProduction(source, lines);
             return;
         }
         var stock = stock(source, owner, face);

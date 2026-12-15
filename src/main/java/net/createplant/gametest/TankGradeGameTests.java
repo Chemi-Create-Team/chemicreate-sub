@@ -73,6 +73,13 @@ public final class TankGradeGameTests {
     }
 
     @GameTest(template="test_fractionation")
+    public static void gasHolderRefusesGasBelowZeroCelsius(GameTestHelper h) {
+        var gas=new FluidStack(CEFluids.NITROGEN_GAS.get(),1000);
+        h.assertTrue(TankGrade.HOLDER.incompatibility(FluidState.with(gas,200,1e5)).equals("cold") && !TankGrade.HOLDER.accepts(FluidState.with(gas,200,1e5)),"A water-sealed gas holder refuses nitrogen at 200 K");
+        h.assertTrue(TankGrade.HOLDER.accepts(FluidState.with(gas,290,1e5)),"A gas holder accepts nitrogen at 290 K");h.succeed();
+    }
+
+    @GameTest(template="test_fractionation")
     public static void creativeTankSelectsGasFromABucketAndSuppliesItAfterReload(GameTestHelper h) {
         var be = (CreativeFluidTankBlockEntity) tank(h, AllBlocks.CREATIVE_FLUID_TANK.get());
         var level = h.getLevel();

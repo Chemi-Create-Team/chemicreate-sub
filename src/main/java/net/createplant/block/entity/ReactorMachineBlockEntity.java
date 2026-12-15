@@ -40,7 +40,7 @@ import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
 import net.neoforged.neoforge.items.*;
 
 /** Each machine owns its buffers. Material moves between machines exclusively through standard fluid handlers. */
-public class ReactorMachineBlockEntity extends KineticBlockEntity {
+public class ReactorMachineBlockEntity extends KineticBlockEntity implements net.createplant.client.GoggleSpec.Source {
     public static final int CAPACITY=8000;
     /** Keep the original two feeds and five products at their saved indices; the third feed is appended. */
     public static final int THIRD_FEED=7,PROCESS_TANKS=8;
@@ -124,6 +124,7 @@ public class ReactorMachineBlockEntity extends KineticBlockEntity {
     public void thermalStatus(String value,boolean work) { setStatus(value,work,true); }
     public ReactorModule module() { return ((ReactorMachineBlock)getBlockState().getBlock()).module; }
     public boolean formed() { return formed; }
+    @Override public net.createplant.client.GoggleSpec.Readout readout() { return net.createplant.client.GoggleSpec.reactor(this); }
     public boolean running() { return running; }
     public int sections() { return sections; }
     public float progress() { return module()==ReactorModule.PREHEATER ? (float)Math.min(1,Math.max(thermal().coldFlow(),thermal().hotFlow())/(double)Math.max(1,thermal().flowPerStep()))*cycleTicks : progress; }

@@ -47,12 +47,13 @@ import net.neoforged.neoforge.items.IItemHandler;
  * layer; catalysts go in and spent ones come out through the top. The owner also keeps the readings of the tower's gauges: the loop pressure and the
  * temperature of each layer.
  */
-public class ReactionTowerBlockEntity extends PlantFluidTankBlockEntity implements net.createplant.control.ProcessMeasurable {
+public class ReactionTowerBlockEntity extends PlantFluidTankBlockEntity implements net.createplant.control.ProcessMeasurable, net.createplant.client.GoggleSpec.Source {
     public static final int MIN_LAYERS = 3, MAX_LAYERS = 12;
     /** Liquid each layer adds to every feed and product buffer; gas is held at high pressure, 64 times as much. */
     public static final int VOLUME_PER_LAYER = 2000;
     /** Gauge scales: a full feed buffer reads 25 MPa; beds stand at the heat source's temperature and rise by the reaction heat, at most 600 degrees. */
     public static final float FULL_PRESSURE = 25, MAX_PRESSURE = 30, AMBIENT = 20, BED_RISE = 150, MAX_TEMPERATURE = 600;
+    private static final float ATMOSPHERE = (float) (FluidState.ATMOSPHERIC_PA / 1e6);
     /** The heat per mB of feed (J) at which the beds rise by {@link #BED_RISE}: ammonia synthesis, about 9,600 heat units for a 10,000 mB batch. */
     private static final double REFERENCE_JOULES_PER_MB = net.createplant.chemistry.Moles.PER_GAS_MILLIBUCKET * 92400 / 4 / 1000;
     /** Rate constant of a fresh third of the tower: most of a fresh tower's conversion, and so its heat, comes in the first beds the gas meets. */
@@ -72,8 +73,10 @@ public class ReactionTowerBlockEntity extends PlantFluidTankBlockEntity implemen
     private boolean syncNeeded, glazed, hatchOpen;
     /** 0 closed to 1 fully open, eased on the client. Kept by the owner. */
     private final LerpedFloat lid = LerpedFloat.linear().startWithValue(0);
-    /** Loop pressure in MPa and the temperature of each layer, from the bottom, in degrees Celsius, as the gauges read them. Kept by the owner. */
-    private float pressure;
+    /** Absolute loop pressure in MPa and the temperature of each layer, from the bottom, in degrees Celsius, as the gauges read them. Kept by the owner. */
+    private float pressure = ATMOSPHERE;
+    /** The id of the last recipe the tower ran, so the goggles keep naming it between batches. Kept by the owner. */
+    private String lastRecipe = "";
     private final float[] temperatures = new float[MAX_LAYERS];
     private String status = "unformed";
     /** Kept by the centre block of each layer: whether it has a tray, and the solid feed and products on it. */
@@ -160,7 +163,23 @@ public class ReactionTowerBlockEntity extends PlantFluidTankBlockEntity implemen
             : level.isAtLeast(BlazeBurnerBlock.HeatLevel.KINDLED) ? 573.15 : FluidState.AMBIENT_K;
     }
     public FluidStack contents(int bank) { return tanks[bank].copy(); }
-    public int contentsCapacity(int bank) { return capacity(tanks[bank]); }
+    /** The capacity of a bank; an empty one is sized for the fluid the shown recipe puts there, so a gas bank does not read as a liquid one between batches. */
+    public int contentsCapacity(int bank) { return capacity(tanks[bank].isEmpty() ? expected(bank) : tanks[bank]); }
+    /** The fluid the shown recipe feeds or makes in a bank, or empty. */
+    public FluidStack expected(int bank) {
+        var recipe = shownRecipe();
+        if (recipe == null) return FluidStack.EMPTY;
+        var fluids = bank < 2 ? recipe.inputs() : recipe.outputs();
+        return bank % 2 < fluids.size() ? fluids.get(bank % 2) : FluidStack.EMPTY;
+    }
+    /** The recipe the tower is running, else the last one it ran, else null. */
+    public ProcessRecipe shownRecipe() {
+        var recipe = recipe();
+        if (recipe != null || lastRecipe.isEmpty()) return recipe;
+        for (var candidate : candidates()) if (candidate.id().equals(lastRecipe)) return candidate;
+        return null;
+    }
+    @Override public net.createplant.client.GoggleSpec.Readout readout() { return net.createplant.client.GoggleSpec.tower(this); }
     public int progress() { return progress; }
     public int cycleTicks() { return cycle; }
     /** The trays in the tower, how many hold a working catalyst, and the most batches left in one: {trays, working, life}. */
@@ -393,11 +412,12 @@ public class ReactionTowerBlockEntity extends PlantFluidTankBlockEntity implemen
         if (formed && holdsSolids()) { processSolids(ticks);return; }
         boolean separator = formed && !hasTrays();
         var recipe = formed ? recipe() : null;
+        if (recipe != null && !recipe.id().equals(lastRecipe)) { lastRecipe = recipe.id();changed(); }
         var working = recipe == null || separator ? List.<ReactionTowerBlockEntity>of() : working(recipe.catalyst());
         int batches = separator ? layers() : working.size();
         int feedBatches = batches;
         if (recipe != null) {
-            ProductionMonitor.plan(this, ProductionMonitor.batchRate(ProductionMonitor.fluids(recipe.outputs()), layers(), ((recipe.ticks()+4)/5)*5, 1), 0, 0);
+            ProductionMonitor.plan(this, ProductionMonitor.batchRate(ProductionMonitor.fluids(recipe.outputs()), batches, ((recipe.ticks()+4)/5)*5, 1), 0, 0);
             for (int i = 0; i < recipe.inputs().size(); i++) feedBatches = Math.min(feedBatches, ceilDiv(tanks[i].getAmount(), recipe.inputs().get(i).getAmount()));
             batches = feedBatches;
             for (int i = 0; i < recipe.outputs().size(); i++) {
@@ -604,7 +624,11 @@ public class ReactionTowerBlockEntity extends PlantFluidTankBlockEntity implemen
     private void instruments(int ticks, ProcessRecipe running) {
         long gas = 0;
         for (var tank : tanks) if (!tank.isEmpty() && net.createplant.thermal.FluidState.gas(tank)) gas += tank.getAmount();
-        float pressureTarget = Math.min(MAX_PRESSURE, FULL_PRESSURE * gas / (VOLUME_PER_LAYER * 64f * Math.max(1, layers())));
+        // Absolute pressure: that of the compressed gas the tower holds, raised further by the compression of its own fill above the atmosphere.
+        double streamPascal = 0;
+        for (var tank : tanks) if (!tank.isEmpty() && net.createplant.thermal.FluidState.gas(tank)) streamPascal = Math.max(streamPascal, FluidState.pascal(tank));
+        float fill = ATMOSPHERE + FULL_PRESSURE * gas / (VOLUME_PER_LAYER * 64f * Math.max(1, layers()));
+        float pressureTarget = Math.clamp(Math.max((float) (streamPascal / 1e6), fill), ATMOSPHERE, MAX_PRESSURE);
         var heat = heat();
         float inlet = heat.isAtLeast(BlazeBurnerBlock.HeatLevel.SEETHING) ? 450 : heat.isAtLeast(BlazeBurnerBlock.HeatLevel.KINDLED) ? 380 : AMBIENT;
         int layers = layers();
@@ -616,7 +640,7 @@ public class ReactionTowerBlockEntity extends PlantFluidTankBlockEntity implemen
             // A recipe with a heat of reaction heats its beds in proportion to the heat each mB of its feed gives; one without keeps the standard rise.
             double feed = running.inputs().stream().mapToInt(FluidStack::getAmount).sum();
             double rise = running.reactionHeat() > 0 && feed > 0 ? BED_RISE * running.reactionHeat() / feed / REFERENCE_JOULES_PER_MB : BED_RISE;
-            bedBar = pressureTarget * 10 + 1.01325f;
+            bedBar = pressureTarget * 10;
             // The heat follows the share that reacts, and the equilibrium follows the temperature: a few damped rounds settle the pair.
             for (int round = 0; round < (thermo != null && thermo.reversible() ? 6 : 1); round++) {
                 bedKelvin = (float) (bedTargets(running, targets, inlet, rise * conversion, layers) + 273.15);
@@ -809,7 +833,8 @@ public class ReactionTowerBlockEntity extends PlantFluidTankBlockEntity implemen
         if (glazed) tag.putBoolean("Glazed", true);
         if (rateFactor != 1 || conversion != 1) { tag.putFloat("RateFactor", rateFactor);tag.putFloat("Conversion", conversion);tag.putFloat("BedKelvin", bedKelvin);tag.putFloat("BedBar", bedBar); }
         if (hatchOpen) tag.putBoolean("HatchOpen", true);
-        if (pressure > 0) tag.putFloat("Pressure", pressure);
+        if (pressure != ATMOSPHERE) tag.putFloat("Pressure", pressure);
+        if (!lastRecipe.isEmpty()) tag.putString("LastRecipe", lastRecipe);
         for (int y = 0; y < MAX_LAYERS; y++) if (temperatures[y] != AMBIENT) tag.putFloat("Temperature" + y, temperatures[y]);
         for (int i = 0; i < tanks.length; i++) if (!tanks[i].isEmpty()) tag.put("TowerTank" + i, tanks[i].save(lookup));
     }
@@ -831,7 +856,8 @@ public class ReactionTowerBlockEntity extends PlantFluidTankBlockEntity implemen
         bedKelvin = tag.contains("BedKelvin") ? tag.getFloat("BedKelvin") : (float) FluidState.AMBIENT_K;
         bedBar = tag.contains("BedBar") ? tag.getFloat("BedBar") : 1;
         hatchOpen = tag.getBoolean("HatchOpen");
-        pressure = Math.clamp(tag.getFloat("Pressure"), 0, MAX_PRESSURE);
+        pressure = tag.contains("Pressure") ? Math.clamp(tag.getFloat("Pressure"), ATMOSPHERE, MAX_PRESSURE) : ATMOSPHERE;
+        lastRecipe = tag.getString("LastRecipe");
         for (int y = 0; y < MAX_LAYERS; y++) temperatures[y] = tag.contains("Temperature" + y) ? tag.getFloat("Temperature" + y) : AMBIENT;
         for (int i = 0; i < tanks.length; i++) tanks[i] = tag.contains("TowerTank" + i) ? FluidStack.parseOptional(lookup, tag.getCompound("TowerTank" + i)) : FluidStack.EMPTY;
     }

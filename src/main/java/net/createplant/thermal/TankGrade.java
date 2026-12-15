@@ -20,7 +20,7 @@ public enum TankGrade {
     STAINLESS(150, FluidState.MAX_K, 20e5, Kind.LIQUID, FluidHazards.Corrosion.ACID, FluidHazards.Corrosion.HALOGEN, FluidHazards.Corrosion.BASE),
     CRYOGENIC(0, 373, 20e5, Kind.LIQUID),
     OPEN(150, 373, 2e5, Kind.LIQUID),
-    HOLDER(150, 373, 2e5, Kind.GAS),
+    HOLDER(273.15, 373, 2e5, Kind.GAS),
     SEPARATOR(150, 773.15, 200e5, Kind.ALL);
 
     private enum Kind { ALL, LIQUID, GAS }
