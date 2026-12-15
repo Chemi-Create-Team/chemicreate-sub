@@ -4,6 +4,8 @@
 
 [テストワールド ZIP](wheat-fuel-world.zip)（フォルダー名 `createplant-wheat-fuel`）
 
+**検証版：Create: Refinery 'n' Reactors 0.52.63。**専用サーバーで読み込み、欠落したブロック・ブロックエンティティがないことを確認しました。
+
 ![全体（南西の上空から。奥が小麦畑、手前が燃料プラント）](wheat-fuel-overview.png)
 
 ![収穫機の列（畑の北側から。ホームに戻った樽の梁、手前が収穫機）](wheat-fuel-harvester.png)

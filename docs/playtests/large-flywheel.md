@@ -2,6 +2,8 @@
 
 [テストワールドのZIP](large-flywheel-test-world.zip)
 
+**検証版：Create: Refinery 'n' Reactors 0.52.63。**専用サーバーで読み込み、欠落したブロック・ブロックエンティティがないことを確認しました。
+
 Minecraft 1.21.1、NeoForge 21.1.219、Create 6.0.10 と、大型フライホイールの蓄勢修正 `5424df5` を含む Create: Refinery 'n' Reactors を使用します。依存Modは Create Diesel Generators 1.21.1-1.3.15 と Create: Electro Energetics 1.21.1-1.1.4 です。
 
 ## 開き方と操作

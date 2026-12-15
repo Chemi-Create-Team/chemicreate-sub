@@ -2,6 +2,8 @@
 
 [テストワールドのZIP](compact-rbmk-cee-world.zip)
 
+**検証版：Create: Refinery 'n' Reactors 0.52.63。**専用サーバーで読み込み、欠落したブロック・ブロックエンティティがないことを確認しました。
+
 Minecraft 1.21.1 / NeoForge 21.1.219 / Create 6.0.10 用のクリエイティブワールドです。Create: Refinery 'n' Reactors、Create Diesel Generators 1.21.1-1.3.15、Create: Electro Energetics 1.21.1-1.1.4 を入れてください。ZIPを展開し、`Compact-RBMK-CEE` フォルダーを `saves` に入れて開きます。
 
 ## 起動と停止

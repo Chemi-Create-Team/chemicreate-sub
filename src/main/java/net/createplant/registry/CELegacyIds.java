@@ -29,6 +29,8 @@ public final class CELegacyIds {
         // The reaction tower's catalyst basket became the reaction tray, which holds the catalyst as well as solid feed.
         Map.entry("reactor_catalyst_basket", "reactor_separator_core"),
         Map.entry("clarifier_basin_wall", "tank_casing"),
+        // The tube piped tank was the shell-and-tube exchanger's casing before it was named for its job; its saved cells fit the fluid heat exchanger.
+        Map.entry("tube_piped_tank", "fluid_heat_exchanger"),
         // Plain steel was removed; every use became stainless steel, so saved steel stays as its stainless counterpart.
         Map.entry("steel_ingot", "stainless_steel_ingot"), Map.entry("steel_block", "stainless_steel_block"), Map.entry("cast_steel_slab", "cast_stainless_steel_slab"),
         Map.entry("electrical_steel_sheet", "electrical_stainless_sheet"), Map.entry("steel_core_aluminum_cable", "stainless_core_aluminum_cable"),

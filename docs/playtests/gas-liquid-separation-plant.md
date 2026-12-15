@@ -4,6 +4,8 @@ Minecraft 1.21.1 / NeoForge 21.1.219 / Create 6.0.10 のクリエイティブ用
 
 [テストワールドのZIP](gas-liquid-separation-plant-world.zip)
 
+**検証版：Create: Refinery 'n' Reactors 0.52.63。**専用サーバーで読み込み、欠落したブロック・ブロックエンティティがないことを確認しました。旧ワールドの熱交換器の外殻`tube_piped_tank`は`fluid_heat_exchanger`として、`gas_tank_container`は`cryogenic_tank`として読み込まれます。
+
 ## 操作
 
 1. ZIPを展開し、`Gas-Liquid-Separation-Plant` フォルダーを Minecraft の `saves` に入れます。

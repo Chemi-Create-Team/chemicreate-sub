@@ -2,6 +2,8 @@
 
 [練習用ワールドのZIP](rbmk-refuelling-practice-world.zip)
 
+**検証版：Create: Refinery 'n' Reactors 0.52.63。**専用サーバーで読み込み、欠落したブロック・ブロックエンティティがないことを確認しました。旧ワールドの`steel_block`（2個）は`stainless_steel_block`として読み込まれます。
+
 Minecraft 1.21.1、NeoForge 21.1.219、Create 6.0.10用のクリエイティブワールドです。今回の修正を含む Create: Refinery 'n' Reactors と通常の依存Modを入れてください。ワールドには小型RBMKの燃料チャネル、冷却水92,000 mB入りの2×2プール、回転動力付きの門型クレーンを配置しています。
 
 ## まず1本交換する

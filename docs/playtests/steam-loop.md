@@ -2,6 +2,8 @@
 
 [テストワールド ZIP](steam-loop-world.zip)
 
+**検証版：Create: Refinery 'n' Reactors 0.52.63。**専用サーバーで読み込み、欠落したブロック・ブロックエンティティがないことを確認しました。
+
 ![全体](steam-loop-overview.png)
 
 ![ボイラーと熱交換器の近景](steam-loop-closeup.png)

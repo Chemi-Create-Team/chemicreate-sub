@@ -4,6 +4,8 @@
 
 [テストワールド ZIP](oil-distillation-world.zip)
 
+**検証版：Create: Refinery 'n' Reactors 0.52.63。**専用サーバーで読み込み、欠落したブロック・ブロックエンティティがないことを確認しました。
+
 ![全体（南西から。塔の足元に5つのタンクと予熱器がまとまっています）](oil-distillation-overview.png)
 
 ![足元の近景（留分タンク・予熱器・看板）](oil-distillation-closeup.png)
