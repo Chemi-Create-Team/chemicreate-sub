@@ -23,6 +23,7 @@ public class NativeFluidNetworkMixin {
     @Shadow BlockFace start;
     @Shadow FluidStack fluid;
     @Shadow List<Pair<BlockFace,FlowSource>> targets;
+    @Shadow private PipeConnection get(BlockFace location){throw new AssertionError();}
     @Unique private final Map<BlockPos,Integer> createPlant$reserved=new HashMap<>();
     @Unique private final Map<Object,Integer> createPlant$promised=new IdentityHashMap<>();
     @Unique private final FluidRoutes createPlant$routes=new FluidRoutes();
@@ -46,6 +47,11 @@ public class NativeFluidNetworkMixin {
         // A tank's gas leaves at its own pressure, which falls as it is drawn, and a boiling stream's vapour share changes as it is drawn: parcels that differ only in kelvin, pascal or vapour share are one stream, as in the pipes.
         // next to a smart pipe with a fluid filter, pure liquid and pure gas stay two streams: the pump takes what the filter lets through, never the other phase
         return net.createplant.thermal.FluidThermal.sameStream(a,b) && (net.createplant.thermal.FluidState.gas(a)==net.createplant.thermal.FluidState.gas(b) || !createPlant$filtered());
+    }
+    /** A pump's gas follows the pipes that other gases have joined: their flow carries its fluid among others. */
+    @WrapOperation(method="tick",at=@At(value="INVOKE",target="Lnet/neoforged/neoforge/fluids/FluidStack;isSameFluidSameComponents(Lnet/neoforged/neoforge/fluids/FluidStack;Lnet/neoforged/neoforge/fluids/FluidStack;)Z",ordinal=0))
+    private boolean createPlant$joinedFlow(FluidStack flow,FluidStack pumped,Operation<Boolean> original){
+        return original.call(flow,pumped) || net.createplant.transport.GasJunction.joins(pumped,flow);
     }
     @Unique private boolean createPlant$filtered(){
         for(var at:List.of(start.getPos(),start.getConnectedPos()))for(var side:net.minecraft.core.Direction.values())
@@ -75,6 +81,7 @@ public class NativeFluidNetworkMixin {
     @WrapOperation(method="tick",at=@At(value="INVOKE",target="Lnet/neoforged/neoforge/fluids/capability/IFluidHandler;fill(Lnet/neoforged/neoforge/fluids/FluidStack;Lnet/neoforged/neoforge/fluids/capability/IFluidHandler$FluidAction;)I"))
     private int createPlant$exchange(IFluidHandler target,FluidStack stack,IFluidHandler.FluidAction action,Operation<Integer> original,@Local Pair<BlockFace,FlowSource> pair,@Local(name="toTransfer") int portion){
         if(world.isClientSide || stack.isEmpty())return original.call(target,stack,action);
+        if(!net.createplant.mixture.MixtureHelper.isMixture(stack)){var last=get(pair.getFirst());if(last!=null)stack=net.createplant.transport.GasJunction.component(stack,last.provideOutboundFlow());}
         int prior=action.simulate() ? Math.max(0,stack.getAmount()-portion) : 0;
         var path=createPlant$routes.path(world,start,pair.getFirst());var controls=createPlant$routes.controls(path);
         int allowed=FlowQuota.remaining(world,controls,action.simulate() ? createPlant$reserved : Map.of(),stack.getAmount()-prior);

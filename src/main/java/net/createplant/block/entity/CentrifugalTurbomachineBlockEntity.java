@@ -72,7 +72,7 @@ public class CentrifugalTurbomachineBlockEntity extends KineticBlockEntity imple
     /** Whether this is the expansion turbine (otherwise the compressor). */
     public boolean expanding() { return expand; }
 
-    /** The eye side: the compressor's suction, which its second nozzle shares, or the turbine's exhaust. */
+    /** The eye side: the compressor's suction or the turbine's exhaust. */
     public IFluidHandler intake() { return intake; }
 
     public IFluidHandler discharge() { return discharge; }

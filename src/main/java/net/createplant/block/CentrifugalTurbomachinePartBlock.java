@@ -27,7 +27,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-/** One of the 8 outer cells of the 3x3x1 centrifugal gas compressor or expansion turbine. The top cell of the east column is the discharge (the turbine's inlet); the compressor's top west cell is a second suction nozzle. The eye and the shaft input are on the centre block. */
+/** One of the 8 outer cells of the 3x3x1 centrifugal gas compressor or expansion turbine. The top cell of the east column is the discharge (the turbine's inlet); the compressor takes gas only at the eye. The eye and the shaft input are on the centre block. */
 public final class CentrifugalTurbomachinePartBlock extends KineticBlock implements EntityBlock {
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
     /** The cell's offset from the centre in the machine's own frame (x to its right, y up, z toward its back), stored 0..2 for -1..1. The machine is one cell deep now, so z is always 1; other values are cells of the old 3x3x3 machine, which remove themselves. */
@@ -65,13 +65,10 @@ public final class CentrifugalTurbomachinePartBlock extends KineticBlock impleme
     /** The tangential nozzle of the volute on its top face: the compressor's discharge, the turbine's inlet. */
     public static boolean isDischarge(BlockState state) { return state.getValue(X) == 2 && state.getValue(Y) == 2; }
 
-    /** The suction header's second nozzle on the volute, opposite the discharge: it fills the same suction as the eye. Only the compressor has it. */
-    public static boolean isSuctionBranch(BlockState state) { return state.getValue(X) == 0 && state.getValue(Y) == 2 && !((CentrifugalTurbomachinePartBlock) state.getBlock()).expands; }
-
     @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) { builder.add(FACING, X, Y, Z); }
 
     @Override public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
-        return !isLegacy(state) && (isDischarge(state) || isSuctionBranch(state)) ? new CentrifugalTurbomachinePortBlockEntity(pos, state) : null;
+        return !isLegacy(state) && isDischarge(state) ? new CentrifugalTurbomachinePortBlockEntity(pos, state) : null;
     }
 
     @Override public Direction.Axis getRotationAxis(BlockState state) { return Direction.Axis.Y; }

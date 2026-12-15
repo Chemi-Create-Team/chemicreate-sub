@@ -256,19 +256,22 @@ public final class FertilizerPlaytestWorld {
             new BlockPos(PHOSPHATE.getX() + 1, Y + 17, PHOSPHATE.getZ() - 1), new BlockPos(PHOSPHATE.getX() + 1, PHOSPHATE.getY(), PHOSPHATE.getZ() - 1)), Direction.SOUTH);
         hoppers(level, List.of(PHOSPHATE.offset(0, -1, 2), PHOSPHATE.offset(0, -2, 2), PHOSPHATE.offset(0, -2, 1), PHOSPHATE.offset(0, -2, 0)), NPK_BASIN);
 
-        // Hydrogen from both cells joins into one line to the compressor's suction nozzle, and the nitrogen from the air column goes to its eye: the two meet at the suction as one mixture.
-        BlockPos feedSuction = PlaytestPlant.suction(FEED_COMPRESSOR), feedNozzle = PlaytestPlant.nozzle(FEED_COMPRESSOR);
+        // Hydrogen from both cells joins into one line, and the nitrogen from the air column goes to the compressor's eye: the two meet at a tee in front of it as one mixture.
+        BlockPos feedSuction = PlaytestPlant.suction(FEED_COMPRESSOR);
         BlockPos cathode = WATER_CELL.west();
         var hydrogen = plant.route(Direction.WEST, cathode, List.of(cathode.west(), cathode.west().atY(Y + 21), new BlockPos(cathode.getX() - 1, Y + 21, -4),
-            new BlockPos(feedNozzle.getX(), Y + 21, -4), new BlockPos(feedNozzle.getX(), Y + 21, feedNozzle.getZ()), feedNozzle), Direction.DOWN);
+            new BlockPos(feedSuction.getX(), Y + 21, -4), new BlockPos(feedSuction.getX(), Y + 21, feedSuction.getZ()), feedSuction.above()), Direction.DOWN);
         BlockPos acidCathode = ACID_CELL.west();
         BlockPos join = hydrogen.stream().filter(cell -> cell.getY() == Y + 21 && cell.getZ() == -4 && cell.getX() >= acidCathode.getX() - 1
             && level.getBlockState(cell).hasProperty(net.minecraft.world.level.block.PipeBlock.PROPERTY_BY_DIRECTION.get(Direction.UP))).findFirst().orElseThrow();
         plant.route(Direction.WEST, acidCathode, List.of(acidCathode.west(), acidCathode.west().atY(Y + 23), new BlockPos(acidCathode.getX() - 1, Y + 23, -4),
             new BlockPos(join.getX(), Y + 23, -4), join.above()), Direction.DOWN);
         GunpowderPlant.tee(join, Direction.UP);
-        plant.route(Direction.NORTH, nitrogenCut, List.of(nitrogenCut.north(2), new BlockPos(feedSuction.getX(), nitrogenCut.getY(), nitrogenCut.getZ() - 2),
+        var nitrogenFeed = plant.route(Direction.NORTH, nitrogenCut, List.of(nitrogenCut.north(2), new BlockPos(feedSuction.getX(), nitrogenCut.getY(), nitrogenCut.getZ() - 2),
             new BlockPos(feedSuction.getX(), feedSuction.getY(), nitrogenCut.getZ() - 2), feedSuction), Direction.SOUTH);
+        plant.branch(feedSuction, Direction.UP);
+        plant.nearEnd.add(nitrogenFeed);
+        plant.nearEnd.add(hydrogen);
 
         // The nitrogen-hydrogen mixture, compressed, to the converter; its hot gas through an exchanger chilled by liquid nitrogen to the separator, which condenses the ammonia and sends the unreacted gas back.
         plant.compressor(FEED_COMPRESSOR, 256);

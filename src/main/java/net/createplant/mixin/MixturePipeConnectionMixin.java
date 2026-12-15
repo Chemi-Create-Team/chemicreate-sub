@@ -16,6 +16,21 @@ public class MixturePipeConnectionMixin {
     }
 
     @org.spongepowered.asm.mixin.Shadow java.util.Optional<PipeConnection.Flow> flow;
+    @org.spongepowered.asm.mixin.Unique private FluidStack createPlant$flowing = FluidStack.EMPTY;
+
+    @org.spongepowered.asm.mixin.injection.Inject(method = "manageFlows", at = @At("HEAD"))
+    private void createPlant$noteFlow(net.minecraft.world.level.Level world, net.minecraft.core.BlockPos pos, FluidStack internalFluid, java.util.function.Predicate<FluidStack> extractionPredicate,
+                                      org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable<Boolean> result) {
+        createPlant$flowing = flow.isPresent() ? flow.get().fluid : FluidStack.EMPTY;
+    }
+
+    // A gas stream torn down because the gases that meet at a junction changed (a second gas joined or left): the pumps upstream have walked the old flows, so their networks walk them again.
+    @org.spongepowered.asm.mixin.injection.Inject(method = "manageFlows", at = @At("RETURN"))
+    private void createPlant$walkAgain(net.minecraft.world.level.Level world, net.minecraft.core.BlockPos pos, FluidStack internalFluid, java.util.function.Predicate<FluidStack> extractionPredicate,
+                                       org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable<Boolean> result) {
+        if (!result.getReturnValueZ() || flow.isPresent() || !net.createplant.mixture.MixtureHelper.gas(createPlant$flowing)) return;
+        for (var side : net.minecraft.core.Direction.values()) com.simibubi.create.content.fluids.FluidPropagator.resetAffectedFluidNetworks(world, pos, side);
+    }
 
     // A pump keeps pushing this mod's process streams while their source is drawn dry between ticks (a machine hands its product over in parcels):
     // the stream already in the pipe is not torn down and re-primed again. Create's own fluids keep Create's behaviour.

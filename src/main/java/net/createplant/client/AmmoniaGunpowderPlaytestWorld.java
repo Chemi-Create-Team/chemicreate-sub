@@ -62,7 +62,7 @@ import org.slf4j.LoggerFactory;
 /**
  * Opt-in creative flat world with a plant that makes gunpowder from nitrogen and hydrogen, laid out along one line on the ground in process order:
  * liquid nitrogen from a cryogenic tank is evaporated by water in a heat exchanger and water electrolysis gives hydrogen; each gas is kept in a telescoping gas holder;
- * their pipes join at the compressor's suction (the eye and a nozzle beside it), which takes them as one nitrogen-hydrogen mixture, compresses it and the converter turns it over iron to ammonia (Haber-Bosch), chilled with liquid nitrogen until the ammonia condenses, separated and recycled; the ammonia is boiled
+ * their pipes join at a tee in front of the compressor's eye into one nitrogen-hydrogen mixture, which it takes in, compresses it and the converter turns it over iron to ammonia (Haber-Bosch), chilled with liquid nitrogen until the ammonia condenses, separated and recycled; the ammonia is boiled
  * and burnt over platinum gauze to nitric oxide, cooled, split from its water, oxidised and absorbed as nitric acid (Ostwald); ammonia and acid give
  * ammonium nitrate, which a mixer blends with charcoal and sulfur into gunpowder. It builds on the server, runs at a raised tick rate until gunpowder
  * lies in the product chest, checks the lines and saves the world for play.
@@ -234,7 +234,12 @@ public final class AmmoniaGunpowderPlaytestWorld {
         coolerWater(EVAPORATOR_N2);
         line(Direction.EAST, EVAPORATOR_N2.east(3), List.of(at(18, 0, 3), at(18, 0, 2)), Direction.NORTH);
         nitrogenLine = line(Direction.EAST, at(19, 0, 0), List.of(at(23, 0, 0), at(23, 0, -2), at(25, 0, -2), at(25, 1, -2)), Direction.SOUTH);
-        hydrogenLine = line(Direction.SOUTH, at(19, 0, -7), List.of(at(19, 0, -4), at(24, 0, -4), at(24, 3, -4), at(24, 3, -1)), Direction.DOWN);
+        hydrogenLine = line(Direction.SOUTH, at(19, 0, -7), List.of(at(19, 0, -4), at(25, 0, -4), at(25, 1, -4), at(25, 1, -3)), Direction.SOUTH);
+        // The hydrogen joins the nitrogen at a tee in front of the compressor's eye: one pipe takes the two gases on as a mixture.
+        plant.branch(PlaytestPlant.suction(COMPRESSOR), Direction.NORTH);
+        // Each pump stands near the tee: a pump's pressure runs up to 16 cells into every branch, so a farther one would push its gas back into the other line.
+        plant.nearEnd.add(nitrogenLine);
+        plant.nearEnd.add(hydrogenLine);
         // The cell takes water through its floor and gives hydrogen west and oxygen east.
         line(Direction.NORTH, CELL.south(2), List.of(CELL.south(2).below(), CELL.below()), Direction.UP);
         line(Direction.WEST, CELL.west(), List.of(CELL.west().below(), at(21, 0, -9)), Direction.WEST);
@@ -243,7 +248,7 @@ public final class AmmoniaGunpowderPlaytestWorld {
         line(Direction.EAST, CELL.east(), List.of(at(27, 1, -9), at(27, 0, -9), at(27, 0, -8), split, at(57, 0, -2)), Direction.SOUTH);
         plant.branch(split, Direction.EAST);
         line(Direction.EAST, split.east(), List.of(at(77, 0, -8), at(77, 0, -2)), Direction.SOUTH);
-        // Compression: the nitrogen enters the compressor's eye and the hydrogen its suction nozzle on the volute's west top, so the two join at the suction as one mixture at the atmosphere;
+        // Compression: the nitrogen and the hydrogen join at a tee in front of the compressor's eye into one mixture at the atmosphere;
         // the compressor lifts it, about fourteenfold at 256 RPM, to the converter's pressure.
         line(Direction.UP, PlaytestPlant.discharge(COMPRESSOR), List.of(at(29, 3, -1), at(29, 3, 0), at(29, 0, 0)), Direction.EAST);
         // Synthesis: the hot gas through an exchanger chilled by liquid nitrogen (water cannot cool it below the ammonia's condensing point at this pressure) to the separator,
@@ -292,7 +297,7 @@ public final class AmmoniaGunpowderPlaytestWorld {
         sign(20, 3, "窒素ガスホルダー");
         sign(17, -7, "水素ガスホルダー");
         sign(22, -6, "電解槽（水素・酸素）");
-        sign(28, 3, "圧縮機（吸込みで窒素と水素が合流）");
+        sign(28, 3, "圧縮機（手前のT字で窒素と水素が合流）");
         sign(31, 3, "アンモニア合成塔");
         sign(38, 2, "冷却器（液体窒素）");
         sign(45, 2, "アンモニア分離器");

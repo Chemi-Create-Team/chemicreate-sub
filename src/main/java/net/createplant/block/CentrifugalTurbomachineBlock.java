@@ -38,8 +38,6 @@ public final class CentrifugalTurbomachineBlock extends KineticBlock implements 
         {-12, -2, 3.7, 28, 18, 12.3}, {-2, -12, 3.7, 18, 28, 12.3}, {-8, -8, 3.7, 24, 24, 12.3},
         {3, 3, 0, 13, 13, 4}, {20, 8, 4, 28, 32, 12}, {19, 30, 3, 29, 32, 13},
         {3.5, 3.5, 12, 12.5, 12.5, 14.5}, {1.5, 1.5, 14.5, 14.5, 14.5, 16}, {1, -16, 1, 15, -14, 15}, {4, -14, 3, 12, -12, 13}};
-    /** The compressor's second suction nozzle, opposite the discharge. */
-    private static final double[][] SUCTION_NOZZLE = {{-12, 8, 4, -4, 32, 12}, {-13, 30, 3, -3, 32, 13}};
     private final boolean expands;
     private static final VoxelShape[][][] SHAPES = {shapes(false), shapes(true)};
 
@@ -192,7 +190,7 @@ public final class CentrifugalTurbomachineBlock extends KineticBlock implements 
         var all = new VoxelShape[4][9];
         for (int turns = 0; turns < 4; turns++) {
             var boxes = new ArrayList<double[]>();
-            for (double[][] part : expands ? new double[][][] {MODEL} : new double[][][] {MODEL, SUCTION_NOZZLE}) for (double[] model : part) {
+            for (double[] model : MODEL) {
                 double[] b = model.clone();
                 for (int turn = 0; turn < turns; turn++) b = new double[] {16 - b[5], b[1], b[0], 16 - b[2], b[4], b[3]};
                 boxes.add(b);

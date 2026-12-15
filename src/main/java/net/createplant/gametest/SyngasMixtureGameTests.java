@@ -290,32 +290,35 @@ public final class SyngasMixtureGameTests {
         h.succeed();
     }
 
-    @GameTest(template = "test_fractionation", timeoutTicks = 100)
-    public static void theCompressorSuctionJoinsNitrogenAndHydrogenFromTwoPortsAndCompressesTheMixture(GameTestHelper h) {
+    @GameTest(template = "test_fractionation", timeoutTicks = 400)
+    public static void nitrogenAndHydrogenJoinInAPipeTeeIntoTheCompressorEyeAndAreCompressedAsTheMixture(GameTestHelper h) {
         var level = h.getLevel();
         BlockPos centre = h.absolutePos(new BlockPos(10, 3, 10));
         Direction facing = Direction.NORTH;
         CentrifugalTurbomachineBlock.place(level, centre, facing);
         var machine = (CentrifugalTurbomachineBlockEntity) level.getBlockEntity(centre);
-        var eye = level.getCapability(Capabilities.FluidHandler.BLOCK, CentrifugalTurbomachineBlock.cell(centre, facing, 0, 0), facing);
-        var nozzle = level.getCapability(Capabilities.FluidHandler.BLOCK, CentrifugalTurbomachineBlock.cell(centre, facing, -1, 1), Direction.UP);
-        var nitrogen = FluidState.with(new FluidStack(CEFluids.NITROGEN_GAS.get(), 200), 300, FluidState.ATMOSPHERIC_PA);
-        var hydrogen = FluidState.with(new FluidStack(CEFluids.HYDROGEN_GAS.get(), 600), 300, FluidState.ATMOSPHERIC_PA);
-        h.assertTrue(eye != null && nozzle != null && eye.fill(nitrogen, EXECUTE) == 200 && nozzle.fill(hydrogen, EXECUTE) == 600, "The eye takes the nitrogen and the nozzle beside it the hydrogen");
-        var suction = machine.inlet().getFluid();
-        h.assertTrue(MixtureHelper.isMixture(suction) && amountOf(suction, CEFluids.NITROGEN_GAS.get()) == 200 && amountOf(suction, CEFluids.HYDROGEN_GAS.get()) == 600,
-            "The suction holds one 1 : 3 mixture: " + suction);
+        var rig = GasJunctionGameTests.build(h, new BlockPos(10, 3, 8), Direction.SOUTH,
+            GasJunctionGameTests.gas(CEFluids.NITROGEN_GAS.get(), 1), 101325, 4, GasJunctionGameTests.gas(CEFluids.HYDROGEN_GAS.get(), 1), 101325, 12);
         BlockPos shaft = centre.relative(facing.getOpposite()), motor = shaft.relative(facing.getOpposite());
         level.setBlock(shaft, AllBlocks.SHAFT.getDefaultState().setValue(RotatedPillarKineticBlock.AXIS, facing.getAxis()), 3);
         level.setBlock(motor, AllBlocks.CREATIVE_MOTOR.getDefaultState().setValue(DirectionalKineticBlock.FACING, facing), 3);
         ((CreativeMotorBlockEntity) level.getBlockEntity(motor)).generatedSpeed.setValue(256);
-        h.runAfterDelay(30, () -> {
+        int[] from = new int[3];
+        h.runAfterDelay(150, () -> {
+            var outlet = machine.outlet().getFluid();
+            from[0] = amountOf(outlet, CEFluids.NITROGEN_GAS.get()) + amountOf(machine.inlet().getFluid(), CEFluids.NITROGEN_GAS.get());
+            from[1] = amountOf(outlet, CEFluids.HYDROGEN_GAS.get()) + amountOf(machine.inlet().getFluid(), CEFluids.HYDROGEN_GAS.get());
+        });
+        h.runAfterDelay(300, () -> {
             var outlet = machine.outlet().getFluid();
             double ratio = FluidState.pascal(outlet) / FluidState.ATMOSPHERIC_PA;
             int n2 = amountOf(outlet, CEFluids.NITROGEN_GAS.get()), h2 = amountOf(outlet, CEFluids.HYDROGEN_GAS.get());
-            h.assertTrue(MixtureHelper.isMixture(outlet) && n2 > 0 && Math.abs(h2 - 3 * n2) <= 3, "The outlet is a mixture in the fed 1 : 3 ratio: " + n2 + " N2, " + h2 + " H2");
-            h.assertTrue(n2 + h2 + machine.inlet().getFluidAmount() == 800, "No gas is lost: " + n2 + " + " + h2 + " + " + machine.inlet().getFluidAmount());
-            h.assertTrue(ratio > 10, "The mixture, not hydrogen alone, sets the pressure ratio: " + ratio);
+            int lost = rig.westStart() + rig.eastStart() - rig.west().getFluidAmount() - rig.east().getFluidAmount();
+            int dn2 = n2 + amountOf(machine.inlet().getFluid(), CEFluids.NITROGEN_GAS.get()) - from[0], dh2 = h2 + amountOf(machine.inlet().getFluid(), CEFluids.HYDROGEN_GAS.get()) - from[1];
+            h.assertTrue(MixtureHelper.isMixture(outlet) && n2 > 0 && h2 > 0, "The outlet is one compressed mixture of both gases: " + n2 + " N2, " + h2 + " H2");
+            h.assertTrue(dn2 > 30 && Math.abs(dh2 / (double) dn2 - 3) < .6, "While both flow the compressor takes them in the supplied 1 : 3 ratio: " + dn2 + " N2, " + dh2 + " H2");
+            h.assertTrue(n2 + h2 + machine.inlet().getFluidAmount() == lost, "No gas is lost between the sources and the compressor: " + n2 + " + " + h2 + " + " + machine.inlet().getFluidAmount() + " of " + lost);
+            h.assertTrue(ratio > 6, "The mixture, not hydrogen alone (about threefold), sets the pressure ratio: " + ratio);
             h.succeed();
         });
     }

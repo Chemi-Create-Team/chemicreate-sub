@@ -43,6 +43,9 @@ public final class PlaytestPlant {
     /** Cells where a line has been given a branch on purpose, so they open on more than their own two sides. */
     public final List<BlockPos> branches = new ArrayList<>();
     private final java.util.Set<List<BlockPos>> pumped = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
+    /** Lines whose last pump stands within {@link #CLOSE} cells of their end: a gas line that joins another at a tee, so the pumps' pressure, which runs up to 16 cells into every branch, does not push into the other line. */
+    public final java.util.Set<List<BlockPos>> nearEnd = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
+    private static final int CLOSE = 6;
     public final List<Object[]> ROUTES = new ArrayList<>();
     private final ServerLevel level;
     private final int ground;
@@ -109,9 +112,6 @@ public final class PlaytestPlant {
     /** The last cell of a line into the turbomachine on {@code centre}; the line enters it through {@code SOUTH}. */
     public static BlockPos suction(BlockPos centre) { return centre.north(); }
 
-    /** The last cell of a line into the turbomachine's second suction nozzle on {@code centre}, above the nozzle cell of the west column; the line enters it through {@code DOWN}. */
-    public static BlockPos nozzle(BlockPos centre) { return centre.west().above(2); }
-
     /** The turbomachine's discharge cell, whose top face gives the compressed gas. */
     public static BlockPos outlet(BlockPos centre) { return centre.east().above(); }
 
@@ -149,15 +149,16 @@ public final class PlaytestPlant {
         for (var route : ROUTES) {
             @SuppressWarnings("unchecked") var cells = (List<BlockPos>) route[0];
             if (!pumped.add(cells)) continue;
-            boolean level = levelOnly.stream().anyMatch(only -> only == cells);
+            boolean level = levelOnly.stream().anyMatch(only -> only == cells), near = nearEnd.contains(cells);
             int last = -1, size = cells.size();
-            while (last < 0 || size - 1 - last > PUMP_SPACING) {
+            while (last < 0 || size - 1 - last > (near ? CLOSE : PUMP_SPACING)) {
                 int from = last < 0 ? 1 : last + 6, to = Math.min(last < 0 ? PUMP_SPACING : last + PUMP_SPACING, size - 2), best = -1;
+                // The first pump stands as near the source as it can, unless the line is short enough for it to stand at the end; the others as near to the spacing's end.
+                boolean first = last < 0 && !(near && size - 2 <= PUMP_SPACING);
                 for (int i = from; i <= to; i++) {
                     if (driveFor(cells, i, level) == null) continue;
-                    // The first pump stands as near the source as it can; the others as near to the spacing's end.
                     best = i;
-                    if (last < 0) break;
+                    if (first) break;
                 }
                 require(best > 0, "A pump with a ground drive fits no straight cell of the line " + cells.getFirst().toShortString() + " to " + cells.getLast().toShortString() + " between " + from + " and " + to);
                 var drive = driveFor(cells, best, level);
@@ -168,6 +169,7 @@ public final class PlaytestPlant {
                 drive(cell, drive[0], drive[1]);
                 last = best;
             }
+            require(!near || size - 1 - last <= CLOSE, "The last pump of the line " + cells.getFirst().toShortString() + " to " + cells.getLast().toShortString() + " stands " + (size - 1 - last) + " cells from its end");
         }
     }
 

@@ -2,6 +2,7 @@ package net.createplant.ponder;
 
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllItems;
+import com.simibubi.create.content.fluids.pipes.FluidPipeBlock;
 import com.simibubi.create.content.kinetics.base.DirectionalKineticBlock;
 import com.simibubi.create.foundation.ponder.CreateSceneBuilder;
 import net.createmod.catnip.math.Pointing;
@@ -30,8 +31,6 @@ public final class TurbomachinePonderScenes {
         var discharge = util.grid().at(6, 3, 5);
         var shaft = util.select().fromTo(5, 2, 6, 5, 2, 7);
         var inlet = util.select().position(5, 2, 4);
-        var nozzle = util.grid().at(4, 3, 5);
-        var nozzlePump = util.grid().at(4, 4, 5);
         var dischargePump = util.select().position(6, 4, 5);
         scene.idle(10);
 
@@ -47,10 +46,15 @@ public final class TurbomachinePonderScenes {
         scene.overlay().showOutline(PonderPalette.BLUE, "shaft", shaft, 100);
         text(scene, util, COMPRESSOR, shaftCell.south(), 130, "shaft");
 
-        scene.world().setBlock(nozzlePump, AllBlocks.MECHANICAL_PUMP.getDefaultState().setValue(DirectionalKineticBlock.FACING, Direction.DOWN), false);
-        scene.world().showSection(util.select().position(nozzlePump), Direction.DOWN);
-        scene.overlay().showOutline(PonderPalette.INPUT, "nozzle", util.select().position(nozzle), 100);
-        text(scene, util, COMPRESSOR, nozzle, 160, "nozzle");
+        var tee = util.grid().at(5, 2, 3);
+        scene.world().setBlock(tee, pipe(Direction.WEST, Direction.EAST, Direction.SOUTH), false);
+        scene.world().setBlock(tee.west(), pipe(Direction.WEST, Direction.EAST), false);
+        scene.world().setBlock(tee.east(), pipe(Direction.WEST, Direction.EAST), false);
+        scene.world().setBlock(tee.west(2), AllBlocks.MECHANICAL_PUMP.getDefaultState().setValue(DirectionalKineticBlock.FACING, Direction.EAST), false);
+        scene.world().setBlock(tee.east(2), AllBlocks.MECHANICAL_PUMP.getDefaultState().setValue(DirectionalKineticBlock.FACING, Direction.WEST), false);
+        scene.world().showSection(util.select().fromTo(tee.west(2), tee.east(2)), Direction.DOWN);
+        scene.overlay().showOutline(PonderPalette.INPUT, "junction", util.select().position(tee), 100);
+        text(scene, util, COMPRESSOR, tee, 170, "junction");
 
         scene.world().showSection(dischargePump, Direction.DOWN);
         scene.overlay().showOutline(PonderPalette.OUTPUT, "discharge", util.select().position(discharge), 100);
@@ -109,6 +113,12 @@ public final class TurbomachinePonderScenes {
         scene.overlay().showControls(util.vector().topOf(centre.above()), Pointing.DOWN, 40).rightClick().whileSneaking().withItem(AllItems.WRENCH.asStack());
         text(scene, util, TURBINE, centre, 110, "remove");
         scene.markAsFinished();
+    }
+
+    private static net.minecraft.world.level.block.state.BlockState pipe(Direction... open) {
+        var state = AllBlocks.FLUID_PIPE.getDefaultState();
+        for (Direction side : Direction.values()) state = state.setValue(FluidPipeBlock.PROPERTY_BY_DIRECTION.get(side), java.util.List.of(open).contains(side));
+        return state;
     }
 
     private static void text(CreateSceneBuilder scene, SceneBuildingUtil util, String lang, BlockPos target, int ticks, String key) {

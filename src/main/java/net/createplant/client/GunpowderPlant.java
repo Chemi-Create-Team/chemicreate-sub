@@ -57,7 +57,7 @@ import org.slf4j.Logger;
 
 /**
  * The chemical half of the gunpowder playtest, built north of the liquid nitrogen plant and fed by its liquid nitrogen.
- * Water electrolysis gives the hydrogen and the oxygen; nitrogen and hydrogen join at a compressor's suction as one mixture, which is compressed and converted over iron
+ * Water electrolysis gives the hydrogen and the oxygen; nitrogen and hydrogen join at a tee before a compressor's eye as one mixture, which is compressed and converted over iron
  * (Haber-Bosch) to liquid ammonia; the ammonia is boiled, part of it is burnt over the oxidation catalyst (Ostwald), the nitric oxide is split from the reaction
  * water in a column, oxidised to the dioxide and absorbed in water as nitric acid; ammonia and nitric acid give ammonium nitrate, which a mixer blends with
  * charcoal and sulfur into gunpowder.
@@ -100,16 +100,19 @@ final class GunpowderPlant {
         plant.route(Direction.NORTH, CELL.south(2), List.of(CELL.south(2).below(), CELL.below()), Direction.UP);
 
         // Nitrogen: the air plant's liquid nitrogen, drawn off its tank, is boiled by water in an exchanger (a gas tank takes no liquid, and a 77 K liquid wears a tank)
-        // and the gas goes to the compressor's eye, where it meets the hydrogen from the nozzle beside it.
-        BlockPos drawOff = nitrogenTank.above(2), feedSuction = PlaytestPlant.suction(FEED_COMPRESSOR), feedNozzle = PlaytestPlant.nozzle(FEED_COMPRESSOR);
+        // and the gas goes to the compressor's eye, where it meets the hydrogen at a tee in front of it.
+        BlockPos drawOff = nitrogenTank.above(2), feedSuction = PlaytestPlant.suction(FEED_COMPRESSOR);
         List<BlockPos> liquidNitrogen = new ArrayList<>();
         BlockPos nitrogenOut = cooler(NITROGEN_EVAPORATOR, false, tubeIn -> liquidNitrogen.addAll(plant.route(Direction.UP, drawOff, List.of(drawOff.atY(Y + 22),
             new BlockPos(drawOff.getX(), Y + 22, -16), new BlockPos(tubeIn.getX(), Y + 22, -16), tubeIn.atY(Y + 22), tubeIn), Direction.EAST)));
-        plant.route(Direction.EAST, nitrogenOut, List.of(nitrogenOut.east(2), z(nitrogenOut.east(2), -35), new BlockPos(43, Y, -35), new BlockPos(43, Y, feedSuction.getZ() - 1),
+        var nitrogenFeed = plant.route(Direction.EAST, nitrogenOut, List.of(nitrogenOut.east(2), z(nitrogenOut.east(2), -35), new BlockPos(43, Y, -35), new BlockPos(43, Y, feedSuction.getZ() - 1),
             new BlockPos(43, feedSuction.getY(), feedSuction.getZ() - 1), feedSuction.north(), feedSuction), Direction.SOUTH);
         BlockPos cathode = CELL.west();
-        plant.route(Direction.WEST, cathode, List.of(cathode.west(), cathode.west().atY(Y + 21), new BlockPos(cathode.getX() - 1, Y + 21, feedNozzle.getZ()),
-            new BlockPos(feedNozzle.getX(), Y + 21, feedNozzle.getZ()), feedNozzle), Direction.DOWN);
+        var hydrogenFeed = plant.route(Direction.WEST, cathode, List.of(cathode.west(), cathode.west().atY(Y + 21), new BlockPos(cathode.getX() - 1, Y + 21, feedSuction.getZ()),
+            new BlockPos(feedSuction.getX(), Y + 21, feedSuction.getZ()), feedSuction.above()), Direction.DOWN);
+        plant.branch(feedSuction, Direction.UP);
+        plant.nearEnd.add(nitrogenFeed);
+        plant.nearEnd.add(hydrogenFeed);
 
         // The nitrogen-hydrogen mixture, compressed, to the converter; its hot gas through an exchanger chilled by liquid nitrogen, so the ammonia condenses in the separator, whose unreacted gas goes back.
         plant.compressor(FEED_COMPRESSOR, 256);

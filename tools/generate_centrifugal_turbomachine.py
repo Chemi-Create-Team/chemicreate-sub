@@ -1,11 +1,10 @@
 """Java block models of the centrifugal gas compressor and the expansion turbine: one volute casing, nothing else. Its axial eye opens on the front face, a
-Create shaft joins the flat back face at the rotor centre, and a small foot stands it on the ground. The compressor has a second suction nozzle opposite its
-discharge; the turbine has a flanged exhaust duct and a darker casing. Built from cubes turned in 22.5 degree steps, like Create's crushing wheel, so they are
-plain block model jsons.
+Create shaft joins the flat back face at the rotor centre, and a small foot stands it on the ground. The turbine has a flanged exhaust duct and a darker casing.
+Built from cubes turned in 22.5 degree steps, like Create's crushing wheel, so they are plain block model jsons.
 
 The models belong to the centre block of the 3x3x1 footprint (pixels relative to that block, 16 per block, -16..32 on x and y, 0..16 on z):
   ground y -16; rotor axis x 8 / y 8 along z (1.5 blocks above the ground)
-  volute, a full ring 2.5 blocks across centred on z 8; the discharge (turbine: inlet) flange flush with the top y 32 over x 16..32, the compressor's suction nozzle over x -16..0
+  volute, a full ring 2.5 blocks across centred on z 8; the discharge (turbine: inlet) flange flush with the top y 32 over x 16..32
   eye (axial square port) flush with the front face z 0; the back hub is flush with the back face z 16, where the Create shaft joins
 """
 import json
@@ -74,8 +73,8 @@ def rim(axis, centre, inward):
         cube(f, t, 'bore' if bore else 'alloy')
 
 
-def volute(zc, outboard, suction):
-    """The volute centred on zc; its eye opens on the block face outboard (-1 = z -16, +1 = z 32). The compressor ({suction}) has a second suction nozzle."""
+def volute(zc, outboard):
+    """The volute centred on zc; its eye opens on the block face outboard (-1 = z -16, +1 = z 32)."""
     steps = 16
     outer, rc = 20, 6                                                # a full ring; its outer wall at x 28 is the discharge pipe's
     for i in range(steps):
@@ -88,10 +87,6 @@ def volute(zc, outboard, suction):
     # Discharge: a straight square pipe (Create's 8 px bore) sunk into the ring's east side and rising to the top face, with a 10 px rim.
     cube((20, AY, zc - 4), (28, 30, zc + 4), 'alloy')
     rim('y', (24, 31, zc), -1)
-    if suction:
-        # Suction nozzle: the same pipe on the ring's west side, a second feed into the eye's suction.
-        cube((-12, AY, zc - 4), (-4, 30, zc + 4), 'alloy')
-        rim('y', (-8, 31, zc), -1)
     # Side walls inside the scroll ring; the eye is the same square pipe with its rim on the block face.
     disc('z', (AX, AY, zc), 10.5, 4, 'alloy')
     face = zc + 8 * outboard
@@ -101,7 +96,7 @@ def volute(zc, outboard, suction):
 
 def build(turbine):
     elements.clear()
-    volute(8, -1, not turbine)
+    volute(8, -1)
     if turbine:
         disc('z', (AX, AY, 2.5), 7.5, 1, 'alloy')                    # the exhaust duct's flange around the eye
     disc('z', (AX, AY, 13.25), 4.5, 1.25, 'alloy')                   # back boss
