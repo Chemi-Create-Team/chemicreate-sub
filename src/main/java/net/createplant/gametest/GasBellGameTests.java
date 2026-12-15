@@ -236,9 +236,9 @@ public final class GasBellGameTests {
     public static void aNativeMechanicalPumpKeepsIncompatibleGasAtTheSource(GameTestHelper h) {
         var be=holder(h);var at=be.getBlockPos();var level=h.getLevel();port(h,at).fill(hydrogen(10000),EXECUTE);
         level.setBlock(at.below(),AllBlocks.MECHANICAL_PUMP.getDefaultState().setValue(BlockStateProperties.FACING,Direction.UP),3);level.setBlock(at.below(2),net.createplant.registry.CETransport.IRON_TANK.get().defaultBlockState(),3);
-        var source=((FluidTankBlockEntity)level.getBlockEntity(at.below(2))).getTankInventory();source.fill(nitrogen(16000),EXECUTE);
+        var source=((FluidTankBlockEntity)level.getBlockEntity(at.below(2))).getTankInventory();source.fill(net.createplant.thermal.FluidState.with(nitrogen(8000),500,101325),EXECUTE);
         h.onEachTick(()->((KineticBlockEntity)level.getBlockEntity(at.below())).setSpeed(32));h.runAfterDelay(3,()->((KineticBlockEntity)level.getBlockEntity(at.below())).onSpeedChanged(0));
-        h.runAfterDelay(120,()->{h.assertTrue(source.getFluidAmount()==16000 && be.gas().getFluidAmount()==10000,"Refused inflow stays at the source without loss");h.succeed();});
+        h.runAfterDelay(120,()->{h.assertTrue(source.getFluidAmount()==8000 && be.gas().getFluidAmount()==10000,"Refused inflow stays at the source without loss");h.succeed();});
     }
     @GameTest(template="test_rbmk",timeoutTicks=80)
     public static void anEmptyObstructedHolderDoesNotLatchAfterPurging(GameTestHelper h) {

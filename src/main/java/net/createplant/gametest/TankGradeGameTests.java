@@ -53,20 +53,21 @@ public final class TankGradeGameTests {
         var liquid=tank(h,AllBlocks.FLUID_TANK.get());var port=h.getLevel().getCapability(Capabilities.FluidHandler.BLOCK,h.absolutePos(AT),Direction.UP);
         // Steam is dense (1 mB is 1 kg), so a rated tank holds little of it: 10 mB fill an 8 m3 tank to about 3 bar at 573 K.
         var steam=FluidForm.STEAM.stack(10);
-        h.assertTrue(port.isFluidValid(0,steam) && port.fill(steam,EXECUTE)==10 && TankGrade.LIQUID.incompatibility(steam).equals("gas"),"A liquid-only tank takes steam at its real port, and is worn by it");
+        h.assertTrue(port.isFluidValid(0,steam) && port.fill(steam,EXECUTE)==10 && TankGrade.LIQUID.incompatibility(FluidState.with(steam,573.15,1e5)).equals("safe") && TankGrade.LIQUID.incompatibility(FluidState.with(steam,573.15,3e5)).equals("pressure"),"A liquid tank takes steam at its real port, rated for it up to 2 bar");
         var gas=tank(h,CETransport.IRON_TANK.get());
         h.assertTrue(gas.getTankInventory().fill(steam,EXECUTE)==10 && FluidForm.STEAM.matches(gas.getTankInventory().getFluid()),"Steam stays steam rather than becoming water in a liquid tank");
         h.succeed();
     }
 
     @GameTest(template="test_fractionation")
-    public static void allLiquidStorageTakesGasButIsRatedAgainstIt(GameTestHelper h) {
+    public static void liquidStorageHoldsGasUpToTwoBar(GameTestHelper h) {
         var gas = new FluidStack(CEFluids.HYDROGEN_GAS.get(), 1000);
         for (var block : List.of(AllBlocks.FLUID_TANK.get(), CETransport.IRON_TANK.get())) {
             var be = tank(h, block);
             var port = h.getLevel().getCapability(Capabilities.FluidHandler.BLOCK, h.absolutePos(AT), Direction.UP);
-            h.assertTrue(port.fill(gas, SIMULATE) == 1000 && port.fill(gas, EXECUTE) == 1000 && TankGrade.of(be).incompatibility(gas).equals("gas"),
-                "Liquid storage takes gas through its real handler and is worn by it: " + block);
+            h.assertTrue(port.fill(gas, SIMULATE) == 1000 && port.fill(gas, EXECUTE) == 1000 && TankGrade.of(be).incompatibility(FluidState.with(gas,293.15,2e5)).equals("safe")
+                && TankGrade.of(be).incompatibility(FluidState.with(gas,293.15,2.5e5)).equals("pressure"),
+                "Liquid storage takes gas through its real handler and holds it up to 2 bar: " + block);
         }
         h.succeed();
     }
@@ -127,7 +128,7 @@ public final class TankGradeGameTests {
         for(int index=0;index<blocks.size();index++) {
             var be=tank(h,blocks.get(index));var inventory=be.getTankInventory();int volume=inventory.getCapacity();
             var probe=new FluidStack(CEFluids.NITROGEN_GAS.get(),1000);
-            double pascal=index==0 ? net.createplant.block.entity.GasHolderBlockEntity.PRESSURE : TankGrade.of(be).rating.maxPascal();
+            double pascal=index==0 ? net.createplant.block.entity.GasHolderBlockEntity.PRESSURE : TankGrade.of(be).gasPascal();
             int expected=(int)Math.floor(volume*net.createplant.thermal.ThermalFluidTank.gasPerVolume(pascal,FluidState.kelvin(probe)));
             var gas=new FluidStack(CEFluids.NITROGEN_GAS.get(),expected+1000);
             var saved=be.saveWithoutMetadata(h.getLevel().registryAccess());
@@ -162,7 +163,7 @@ public final class TankGradeGameTests {
             var hot=FluidState.with(FluidForm.HOT_NITRIC_OXIDE_MIXTURE.stack(1000),1073.15,1e5);
             h.assertTrue(be.getTankInventory().fill(hot,EXECUTE)==1000,"The tank takes the very hot gas");
             for(int i=0;i<600;i++)wear.tick();
-            h.assertTrue(wear.wear()==600 && wear.reason().equals("gas") && net.createplant.transport.ContainmentWear.warning(be)!=null && h.getBlockState(AT).is(AllBlocks.FLUID_TANK.get()),
+            h.assertTrue(wear.wear()==600 && wear.reason().equals("hot") && net.createplant.transport.ContainmentWear.warning(be)!=null && h.getBlockState(AT).is(AllBlocks.FLUID_TANK.get()),
                 "Half a minute of wear leaves a cracked tank with a warning: "+wear.wear()+" "+wear.reason());
             be.getTankInventory().setFluid(FluidStack.EMPTY);
             for(int i=0;i<300;i++)wear.tick();

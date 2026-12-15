@@ -32,7 +32,7 @@ import static net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction
 public final class PressureNetworkGameTests {
     private static final BlockPos A=new BlockPos(1,2,3),VALVE=new BlockPos(4,2,3),B=new BlockPos(6,2,3),AT=new BlockPos(3,2,3);
 
-    /** Two plain tanks joined by pipes and a smart control valve; A holds 64000 mB of nitrogen (8 atm), B 8000 mB (1 atm). */
+    /** Two plain tanks joined by pipes and a smart control valve; A holds 12000 mB of nitrogen (1.5 atm), B 1500 mB (0.19 atm). */
     private static void line(GameTestHelper h) {
         h.setBlock(A,AllBlocks.FLUID_TANK.get());h.setBlock(B,AllBlocks.FLUID_TANK.get());
         for(int x:new int[]{2,3,5}) {
@@ -41,8 +41,8 @@ public final class PressureNetworkGameTests {
             h.setBlock(new BlockPos(x,2,3),state);
         }
         h.setBlock(VALVE,CEHeating.SMART_PIPE.get().defaultBlockState().setValue(BlockStateProperties.AXIS,Direction.Axis.X));
-        tank(h,A).getTankInventory().fill(new FluidStack(CEFluids.NITROGEN_GAS.get(),64000),EXECUTE);
-        tank(h,B).getTankInventory().fill(new FluidStack(CEFluids.NITROGEN_GAS.get(),8000),EXECUTE);
+        tank(h,A).getTankInventory().fill(new FluidStack(CEFluids.NITROGEN_GAS.get(),12000),EXECUTE);
+        tank(h,B).getTankInventory().fill(new FluidStack(CEFluids.NITROGEN_GAS.get(),1500),EXECUTE);
     }
     private static FluidTankBlockEntity tank(GameTestHelper h,BlockPos at) { return (FluidTankBlockEntity)h.getBlockEntity(at); }
     private static int amount(GameTestHelper h,BlockPos at) { return tank(h,at).getTankInventory().getFluidAmount(); }
@@ -56,7 +56,7 @@ public final class PressureNetworkGameTests {
         h.runAfterDelay(300,()->{
             double a=pressure(h,A),b=pressure(h,B);
             h.assertTrue(Math.abs(a-b)<0.02*(a+b)/2,"The open valve equalises the two tanks: "+a+" "+b);
-            h.assertTrue(Math.abs(amount(h,A)+amount(h,B)-72000)<=1,"The moles are conserved within 1 mB: "+(amount(h,A)+amount(h,B)));
+            h.assertTrue(Math.abs(amount(h,A)+amount(h,B)-13500)<=1,"The moles are conserved within 1 mB: "+(amount(h,A)+amount(h,B)));
             h.succeed();
         });
     }
@@ -66,7 +66,7 @@ public final class PressureNetworkGameTests {
         line(h);
         ((SmartControlPipeBlockEntity)h.getBlockEntity(VALVE)).setTargetOpening(0);
         h.runAfterDelay(100,()->{
-            h.assertTrue(amount(h,A)==64000 && amount(h,B)==8000,"A valve at 0 % keeps the gas where it is: "+amount(h,A)+" "+amount(h,B));
+            h.assertTrue(amount(h,A)==12000 && amount(h,B)==1500,"A valve at 0 % keeps the gas where it is: "+amount(h,A)+" "+amount(h,B));
             h.succeed();
         });
     }

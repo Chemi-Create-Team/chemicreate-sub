@@ -103,7 +103,7 @@ public class ContinuousReactionGameTests {
     @GameTest(template = "test_fractionation")
     public static void aReversibleReactionSettlesAtItsEquilibriumAndCoolsTheVessel(GameTestHelper h) {
         var no2 = CEOstwaldFluids.NITROGEN_DIOXIDE.get();
-        var node = vessel(h, no2, 8000);
+        var node = vessel(h, no2, 4000);
         heatTo(node, HOT);
         double total = n(node, no2);
         ContinuousReactions.step(node, 20);

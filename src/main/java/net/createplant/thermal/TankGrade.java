@@ -43,17 +43,20 @@ public enum TankGrade {
         }
         var properties=FluidHazards.of(stack);boolean gas=properties.gas();
         if (kind==Kind.GAS && !gas) return "liquid";
-        if (kind==Kind.LIQUID && gas) return "gas";
+        if (kind==Kind.LIQUID && gas && this!=LIQUID) return "gas";
         if (properties.corrosion()!=FluidHazards.Corrosion.NONE && !resistance.contains(properties.corrosion())) return "corrosion";
-        return rating.verdict(properties.kelvin(),properties.pascal());
+        return (gas ? new Rating(rating.minKelvin(),rating.maxKelvin(),gasPascal()) : rating).verdict(properties.kelvin(),properties.pascal());
     }
+
+    /** The pressure a gas may stand at in this tank: a liquid tank (iron or Create's) also holds a gas, up to 2 bar. */
+    public double gasPascal() { return this==LIQUID ? 2e5 : rating.maxPascal(); }
 
     public void describe(List<Component> lines) { describe(lines, net.neoforged.neoforge.fluids.FluidStack.EMPTY, false); }
 
     /** The rated range and whether it holds liquids or gases, and with contents their state, green inside the rating and red outside it. */
     public void describe(List<Component> lines, net.neoforged.neoforge.fluids.FluidStack contents, boolean sneaking) {
         rating.describe(lines,contents);
-        lines.add(Component.translatable("grade.create_refinery_n_reactors.tank.kind."+kind.name().toLowerCase(java.util.Locale.ROOT)));
+        lines.add(Component.translatable("grade.create_refinery_n_reactors.tank.kind."+(this==LIQUID ? "liquid_gas" : kind.name().toLowerCase(java.util.Locale.ROOT))));
     }
 
     /** An item's lines: the scale and what it holds, or with Shift the ranges, what it holds and the corrosive fluids it holds against. */

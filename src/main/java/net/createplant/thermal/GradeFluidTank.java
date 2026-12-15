@@ -22,6 +22,7 @@ public class GradeFluidTank extends ThermalFluidTank {
     /** An open stirred tank stands at the atmosphere and holds no pressure. */
     private boolean open(){return owner instanceof net.createplant.block.entity.StirredTankBlockEntity vessel && vessel.open();}
     @Override protected double ratingPascal(){if(open())return FluidState.ATMOSPHERIC_PA;var grade=TankGrade.of(owner);return grade==null ? VesselNode.VESSEL_RATING_PA : grade.rating.maxPascal();}
+    @Override protected double ratingPascal(FluidStack stack){var grade=TankGrade.of(owner);return !open() && grade!=null && (stack.isEmpty() || storedGas(stack)) ? Math.min(ratingPascal(),grade.gasPascal()) : ratingPascal();}
     private double volumeM3(){return volumeCapacity()*ThermodynamicConstants.CUBIC_METRES_PER_MILLIBUCKET;}
     private net.createplant.block.entity.StirredTankBlockEntity vessel(){return owner instanceof net.createplant.block.entity.StirredTankBlockEntity vessel ? vessel : null;}
     /** The gas beside the stored gas in the vessel's volume, in mB of the stack: a pressure-rated tank counts it in moles, so a mB of steam is not taken for a litre. */
@@ -80,7 +81,7 @@ public class GradeFluidTank extends ThermalFluidTank {
     }
     /** Called each tick by the controller: the stack follows the pressure, and clients hear of a change of 1 % or one across the rating. */
     public void updatePressure() {
-        double before=FluidState.pascal(fluid),rating=ratingPascal();
+        double before=FluidState.pascal(fluid),rating=ratingPascal(fluid);
         if(!refreshPressure())return;
         owner.setChanged();
         double after=FluidState.pascal(fluid);

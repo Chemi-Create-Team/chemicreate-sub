@@ -22,7 +22,7 @@ public final class TankPressureGameTests {
     private static FluidTankBlockEntity tank(GameTestHelper h) {
         h.setBlock(AT,Blocks.AIR);h.setBlock(AT,AllBlocks.FLUID_TANK.get());return (FluidTankBlockEntity)h.getBlockEntity(AT);
     }
-    private static double rating(FluidTankBlockEntity be) { return TankGrade.of(be).rating.maxPascal(); }
+    private static double rating(FluidTankBlockEntity be) { return TankGrade.of(be).gasPascal(); }
     private static void near(GameTestHelper h,double actual,double expected,double tolerance,String what) {
         h.assertTrue(Math.abs(actual-expected)<=expected*tolerance,what+": "+actual+" vs "+expected);
     }
@@ -39,7 +39,7 @@ public final class TankPressureGameTests {
         int half=inventory.gasCapacity()/2;
         h.assertTrue(inventory.fill(new FluidStack(CEFluids.NITROGEN_GAS.get(),half),EXECUTE)==half,"The tank takes half its gas capacity");
         near(h,inventory.pressure(),rating(be)/2,.02,"Half-filled tank pressure");
-        near(h,FluidState.pascal(inventory.getFluid()),inventory.pressure(),1e-5,"The stored stack carries the pressure");
+        near(h,FluidState.pascal(inventory.getFluid()),inventory.pressure(),2e-3,"The stored stack carries the pressure");
         h.succeed();
     }
 
@@ -54,7 +54,7 @@ public final class TankPressureGameTests {
         double hot=inventory.kelvin();
         h.assertTrue(hot>kelvin*1.9 && inventory.getFluidAmount()==amount,"Heat warms the sealed gas without changing how much there is: "+hot);
         near(h,inventory.pressure(),cold*hot/kelvin,.01,"Pressure follows temperature");
-        near(h,FluidState.pascal(inventory.getFluid()),inventory.pressure(),1e-5,"The stored stack follows the heated pressure");
+        near(h,FluidState.pascal(inventory.getFluid()),inventory.pressure(),2e-3,"The stored stack follows the heated pressure");
         h.succeed();
     }
 

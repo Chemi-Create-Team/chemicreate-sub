@@ -1341,6 +1341,7 @@
   "transport.create_refinery_n_reactors.carries": "運べる流体の温度：%s～%s／圧力：%sまで",
   "grade.create_refinery_n_reactors.tank.kind.all": "液体・気体",
   "grade.create_refinery_n_reactors.tank.kind.liquid": "液体専用",
+  "grade.create_refinery_n_reactors.tank.kind.liquid_gas": "液体、気体は2 barまで",
   "grade.create_refinery_n_reactors.tank.kind.gas": "気体専用",
   "transport.create_refinery_n_reactors.wear": "⚠ %s：損傷 %s%%。壊れる前に抜いてください",
   "transport.create_refinery_n_reactors.wear.gas": "気体に非対応",

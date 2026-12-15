@@ -20,7 +20,7 @@ import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import static net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE;
 
-/** 配管は気体を実体積で運ぶ: 同じポンプ回転数で、10 bar の窒素は 1 bar の約 10 倍、586 K なら約半分の標準 mB/tick を運ぶ。水は変わらない。 */
+/** 配管は気体を実体積で運ぶ: 同じポンプ回転数で、1.8 bar の窒素は 1 bar の約 1.8 倍、586 K なら約半分の標準 mB/tick を運ぶ。水は変わらない。 */
 @GameTestHolder(CreatePlant.MOD_ID)
 @PrefixGameTestTemplate(false)
 public final class GasPipeTransportGameTests {
@@ -73,13 +73,13 @@ public final class GasPipeTransportGameTests {
     @GameTest(template = "test_fractionation", timeoutTicks = 200)
     public static void gasMovesByItsActualVolume(GameTestHelper h) {
         var bar = rig(h, new BlockPos(2, 3, 2), nitrogen(293.15), 101325);
-        var tenBar = rig(h, new BlockPos(2, 3, 8), nitrogen(293.15), 1013250);
+        var highBar = rig(h, new BlockPos(2, 3, 8), nitrogen(293.15), 182385);
         var hot = rig(h, new BlockPos(2, 3, 14), nitrogen(586.3), 101325);
         var water = rig(h, new BlockPos(2, 3, 20), new FluidStack(Fluids.WATER, 1000), 0);
         h.runAfterDelay(60, () -> {
-            String log = " bar=" + bar.getAsInt() + " tenBar=" + tenBar.getAsInt() + " hot=" + hot.getAsInt() + " water=" + water.getAsInt();
+            String log = " bar=" + bar.getAsInt() + " highBar=" + highBar.getAsInt() + " hot=" + hot.getAsInt() + " water=" + water.getAsInt();
             h.assertTrue(bar.getAsInt() > 0, "The pump moves gas at all:" + log);
-            h.assertTrue(Math.abs(tenBar.getAsInt() / (double) bar.getAsInt() - 10) < 1.5, "10 bar gas moves about ten times the standard mB:" + log);
+            h.assertTrue(Math.abs(highBar.getAsInt() / (double) bar.getAsInt() - 1.8) < .3, "1.8 bar gas moves about 1.8 times the standard mB:" + log);
             h.assertTrue(Math.abs(hot.getAsInt() / (double) bar.getAsInt() - .5) < .1, "Gas at twice the kelvin moves about half:" + log);
             h.assertTrue(Math.abs(water.getAsInt() - bar.getAsInt()) <= Math.max(2, bar.getAsInt() / 10), "Water moves as before (factor 1):" + log);
             h.succeed();

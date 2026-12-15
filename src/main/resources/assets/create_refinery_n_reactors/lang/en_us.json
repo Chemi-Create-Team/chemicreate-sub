@@ -1341,6 +1341,7 @@
   "transport.create_refinery_n_reactors.carries": "Fluids it carries: %s to %s; pressure up to %s",
   "grade.create_refinery_n_reactors.tank.kind.all": "Liquids and gases",
   "grade.create_refinery_n_reactors.tank.kind.liquid": "Liquids only",
+  "grade.create_refinery_n_reactors.tank.kind.liquid_gas": "Liquids, and gases up to 2 bar",
   "grade.create_refinery_n_reactors.tank.kind.gas": "Gases only",
   "transport.create_refinery_n_reactors.wear": "⚠ %s: wear %s%%. Drain it before it bursts",
   "transport.create_refinery_n_reactors.wear.gas": "Not rated for gas",

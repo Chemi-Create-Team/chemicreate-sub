@@ -73,7 +73,8 @@ public final class VesselNode implements IThermalNode, IPressureFluidNode, IProc
     }
 
     @Override public double getInternalVolumeM3() { return tank.volumeCapacity()*ThermodynamicConstants.CUBIC_METRES_PER_MILLIBUCKET; }
-    @Override public double getMaxDesignPressurePa() { return rating==null ? FluidState.MAX_PA : rating.maxPascal(); }
+    /** A liquid tank holding gas is rated for the gas pressure (2 bar), not its liquid rating. */
+    @Override public double getMaxDesignPressurePa() { return rating==null ? FluidState.MAX_PA : tank instanceof GradeFluidTank grade && grade.gasStored() ? Math.min(rating.maxPascal(),grade.ratingPascal(grade.getFluid())) : rating.maxPascal(); }
 
     /** A rated tank reports the pressure of its contents; any other vessel reports its liquid's stack pressure, and stored gas follows n·R·T/V. */
     @Override public double getPressurePa() {

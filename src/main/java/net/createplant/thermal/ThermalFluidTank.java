@@ -66,10 +66,12 @@ public class ThermalFluidTank extends SmartFluidTank {
     /** How much of this gas the whole volume takes, before the gas held elsewhere in it: the rated pressure's worth by pV=nRT at the content's temperature, never colder than ambient, so a hotter gas takes fewer mB. */
     protected long gasCapacity(FluidStack stack){
         double kelvin=fluid.isEmpty() ? FluidState.kelvin(stack) : kelvin();
-        return Math.max(0,(long)Math.floor(capacity*gasPerVolume(ratingPascal(),kelvin)));
+        return Math.max(0,(long)Math.floor(capacity*gasPerVolume(ratingPascal(stack),kelvin)));
     }
     /** The pressure the tank holds its gas at; a machine says its working pressure. */
     protected double ratingPascal(){return VesselNode.VESSEL_RATING_PA;}
+    /** The pressure the tank holds this fluid at; a liquid tank holds a gas lower. */
+    protected double ratingPascal(FluidStack stack){return ratingPascal();}
     /** mB of gas (1 mB = 1 L at 1 atm, 20 °C) one mB of volume holds at {@code pascal} and {@code kelvin}, never colder than ambient. */
     public static double gasPerVolume(double pascal,double kelvin){
         return TankPressure.molesAt(pascal,Math.max(kelvin,FluidState.AMBIENT_K),net.createplant.api.fluid.ThermodynamicConstants.CUBIC_METRES_PER_MILLIBUCKET)/net.createplant.chemistry.Moles.PER_GAS_MILLIBUCKET;

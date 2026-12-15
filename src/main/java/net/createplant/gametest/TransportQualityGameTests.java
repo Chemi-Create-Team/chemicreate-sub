@@ -97,7 +97,7 @@ public final class TransportQualityGameTests {
         h.assertTrue(water.fill(new FluidStack(Fluids.WATER,1000),IFluidHandler.FluidAction.EXECUTE)==1000
             && water.fill(new FluidStack(CEFluids.HYDROGEN_GAS.get(),1000),IFluidHandler.FluidAction.EXECUTE)==0,"A tank holding water takes no gas on top of it");
         h.assertTrue(liquid.fill(new FluidStack(CEPetroFluids.CRUDE_OIL.get(),1000),IFluidHandler.FluidAction.EXECUTE)==1000
-            && !net.createplant.thermal.TankGrade.LIQUID.accepts(new FluidStack(CEFluids.HYDROGEN_GAS.get(),1000)),"The liquid tank holds oil and is not rated for process gases");
+            && net.createplant.thermal.TankGrade.LIQUID.accepts(new FluidStack(CEFluids.HYDROGEN_GAS.get(),1000)) && !net.createplant.thermal.TankGrade.OPEN.accepts(new FluidStack(CEFluids.HYDROGEN_GAS.get(),1000)),"The liquid tank holds oil and gas up to 2 bar, while a liquid-only casing is not rated for gas");
         h.succeed();
     }
     @GameTest(template="test_petrochemical",timeoutTicks=300)

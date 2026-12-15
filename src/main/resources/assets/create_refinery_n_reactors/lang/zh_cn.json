@@ -1341,6 +1341,7 @@
   "transport.create_refinery_n_reactors.carries": "可输送流体温度：%s～%s／压力：最高%s",
   "grade.create_refinery_n_reactors.tank.kind.all": "液体与气体",
   "grade.create_refinery_n_reactors.tank.kind.liquid": "仅液体",
+  "grade.create_refinery_n_reactors.tank.kind.liquid_gas": "液体，气体最高 2 bar",
   "grade.create_refinery_n_reactors.tank.kind.gas": "仅气体",
   "transport.create_refinery_n_reactors.wear": "⚠ %s：损伤 %s%%，破裂前请排空",
   "transport.create_refinery_n_reactors.wear.gas": "不耐气体",
