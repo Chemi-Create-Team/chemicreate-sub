@@ -37,6 +37,7 @@ import net.createplant.block.entity.ReactionTowerBlockEntity;
 import net.createplant.gametest.AbsorptionTowerGameTests;
 import net.createplant.gametest.ReactionTowerGameTests;
 import net.createplant.gametest.ThermalControlGameTests;
+import net.createplant.mixture.GasPassThrough;
 import net.createplant.registry.CEChlorAlkali;
 import net.createplant.registry.CEGasifier;
 import net.createplant.registry.CEItems;
@@ -83,14 +84,14 @@ import org.slf4j.LoggerFactory;
  * reverses it, a pulse timer starts each round); the barrels collect the drops, and at home a portable storage interface pair hands them over: wheat through a
  * smart chute to a basin under a mechanical press, which packs it into hay bales, seeds through a funnel to a chest. The bales go on a belt through the blast of
  * fans past blaze burners (charcoal by the smelting recipe) and up a ramp into the gasifier roof; from there the plant is the synthetic fuel line: boiler steam,
- * water-cooled exchanger, absorption tower, a fractionating column that splits carbon monoxide from hydrogen, two reciprocating compressors, an iron
- * Fischer-Tropsch tower, a second column and a Create Diesel Generators engine on the diesel. Every structure stands on the floor.
+ * water-cooled exchanger, absorption tower, a reciprocating compressor, an iron
+ * Fischer-Tropsch tower (its tail gas, the surplus carbon monoxide, goes back to the gasifier's burner as fuel), a second column and a Create Diesel Generators engine on the diesel. Every structure stands on the floor.
  * {@code -Dcreateplant.wheatFuelPlaytest} builds it, runs it until the engine turns on the plant's own diesel, checks it and saves the world for play.
  */
 public final class WheatFuelPlaytestWorld {
     private static final Logger LOG = LoggerFactory.getLogger(WheatFuelPlaytestWorld.class);
     private static final String WORLD = "createplant-wheat-fuel-" + System.currentTimeMillis();
-    private static final int TIMEOUT = Integer.getInteger("createplant.wheatFuelTicks", 150_000), ENGINE_TICKS = 600, Y = -60, PLAYTEST_TICK_RATE = 100, RANDOM_TICK_SPEED = 30;
+    private static final int TIMEOUT = Integer.getInteger("createplant.wheatFuelTicks", 150_000), ENGINE_TICKS = Integer.getInteger("createplant.wheatEngineTicks", 6000), Y = -60, PLAYTEST_TICK_RATE = 100, RANDOM_TICK_SPEED = 30;
     /** The field is three chunks wide and four long, from the chunk border at x = 0, z = 0; the contraption's home row lies just south of it. */
     private static final int FIELD_X = 48, FIELD_Z = 64, STROKE = FIELD_Z, BELT_RPM = 8, RAMP_RPM = 16, ROUND_TICKS = Integer.getInteger("createplant.wheatFuelRound", 500);
     /** Water channels every nine blocks keep every farmland block within four of water. */
@@ -100,12 +101,12 @@ public final class WheatFuelPlaytestWorld {
     private static final BlockPos STATIC_PSI = at(PSI_X, 3, FIELD_Z + 3), BASIN = at(PSI_X, 1, FIELD_Z + 4), PRESS = at(PSI_X, 3, FIELD_Z + 4), SEED_CHEST = at(PSI_X + 1, 1, FIELD_Z + 3);
     private static final BlockPos BELT = at(PSI_X + 1, 0, FIELD_Z + 4), BELT_END = at(9, 0, FIELD_Z + 4), RAMP_START = at(10, 0, FIELD_Z + 4), RAMP_END = at(17, 7, FIELD_Z + 4);
     private static final BlockPos GASIFIER = at(19, 1, FIELD_Z + 4), BOILER = at(19, 1, 73), WATER = at(24, 0, 73), COOLER = at(27, 0, 68), WASHER = at(37, 0, 68);
-    private static final BlockPos SPLITTER = at(34, 0, 80), H2_CYLINDER = at(24, 1, 76), CO_CYLINDER = at(24, 1, 82), FT = at(10, 2, 76), CRUDE = at(4, 0, 90);
+    private static final BlockPos CYLINDER = at(29, 1, 76), FT = at(15, 2, 76), CRUDE = at(9, 0, 90);
     private static final Map<String, Object> REPORT = new LinkedHashMap<>();
     private static final Map<String, Integer> PEAK = new LinkedHashMap<>();
     /** Where to stand and what to look at for each screenshot; y counts from the floor. */
     private static final String[] SHOTS = {"overview", "harvester", "baling", "fuel-line", "engine"};
-    private static final double[][] VIEWS = {{-20, 30, 122, 22, 0, 66}, {16, 6, 55, 4, 1, 65}, {-5, 9, 79, 6, 2, 68}, {58, 20, 108, 18, 0, 82}, {-20, 12, 104, -2, 1, 86}};
+    private static final double[][] VIEWS = {{-20, 30, 122, 22, 0, 66}, {16, 6, 55, 4, 1, 65}, {-5, 9, 79, 6, 2, 68}, {50, 14, 100, 20, 0, 80}, {-20, 12, 104, -2, 1, 86}};
     private static PlaytestPlant plant;
     private static ServerLevel level;
     private static final List<BlockPos> BELTS = new ArrayList<>();
@@ -382,7 +383,7 @@ public final class WheatFuelPlaytestWorld {
         gasifier();
         steam();
         gasTrain();
-        syngasSplit();
+        compression();
         synthesis();
         crude();
         plant.pumpRoutes(List.of());
@@ -392,12 +393,10 @@ public final class WheatFuelPlaytestWorld {
         plant.sign(BOILER.offset(-2, -1, 3), "ボイラー（蒸気）");
         plant.sign(COOLER.offset(0, 0, 8), "冷却器");
         plant.sign(WASHER.offset(-3, 0, 6), "洗浄塔（苛性ソーダ）");
-        plant.sign(SPLITTER.offset(1, 0, 3), "合成ガス（CO・H2混合気体）の分留");
-        plant.sign(CO_CYLINDER.offset(0, -1, 3), "CO圧縮機");
-        plant.sign(H2_CYLINDER.offset(0, -1, 3), "H2圧縮機");
+        plant.sign(CYLINDER.offset(0, -1, 3), "合成ガス圧縮機");
         plant.sign(FT.offset(-2, -2, 6), "FT反応塔");
         plant.sign(CRUDE.offset(-1, 0, 6), "合成原油分留");
-        plant.sign(at(-7, 0, 87), "ディーゼルエンジン");
+        plant.sign(at(-2, 0, 87), "ディーゼルエンジン");
     }
 
     private static GasifierBlockEntity gasifierEntity() { return (GasifierBlockEntity) level.getBlockEntity(GASIFIER); }
@@ -405,7 +404,7 @@ public final class WheatFuelPlaytestWorld {
     private static void gasifier() {
         for (int y = 0; y < 6; y++) for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++)
             plant.put(GASIFIER.offset(x, y, z), CEGasifier.GASIFIER.get().defaultBlockState());
-        plant.burner(GASIFIER.below(), BlazeBurnerBlock.HeatLevel.KINDLED);
+        plant.fedBurner(GASIFIER.below());
         PlaytestPlant.require(gasifierEntity().rebuild(), "The gasifier forms");
     }
 
@@ -445,27 +444,18 @@ public final class WheatFuelPlaytestWorld {
     private static final BlockPos CAUSTIC = at(42, 0, 68);
     private static List<BlockPos> upperLine, lowerLine;
 
-    /** The washed gas to the splitter column; its two cuts each to a reciprocating compressor. */
-    private static void syngasSplit() {
-        var column = plant.column(SPLITTER, SyngasTrain.SPLIT);
-        BlockPos top = WASHER.offset(0, 3, 2), inlet = plant.inlet(column, SyngasTrain.SPLIT);
-        line(Direction.SOUTH, top, List.of(at(37, 3, 72), at(37, 0, 72), at(37, 0, 80), at(inlet.getX(), 0, 80), inlet), Direction.WEST);
-        var cuts = new ArrayList<>(plant.cuts(column, SyngasTrain.SPLIT));
-        cuts.sort((a, b) -> b.pipe().getY() - a.pipe().getY());
-        PlaytestPlant.require(cuts.getFirst().fluid().isSame(net.createplant.registry.CEFluids.HYDROGEN_GAS.get()), "The upper cut is the hydrogen: " + cuts);
-        plant.reciprocating(CO_CYLINDER);
-        plant.reciprocating(H2_CYLINDER);
-        for (var cylinder : List.of(CO_CYLINDER, H2_CYLINDER)) {
-            var engine = level.getBlockState(cylinder.east());
-            BlockPos shaft = ReciprocatingCompressorBlock.shaftPos(engine, cylinder.east());
-            plant.support(shaft);
-            plant.support(shaft.north());
-        }
-        line(Direction.NORTH, cuts.get(0).pipe(), List.of(at(34, 1, 74), at(34, 0, 74), at(24, 0, 74), at(24, 2, 74), H2_CYLINDER.above()), Direction.DOWN);
-        line(Direction.NORTH, cuts.get(1).pipe(), List.of(at(24, 0, 79), at(24, 0, 80), at(24, 2, 80), CO_CYLINDER.above()), Direction.DOWN);
+    /** The washed gas, still a mixture, to one reciprocating compressor. */
+    private static void compression() {
+        BlockPos top = WASHER.offset(0, 3, 2);
+        line(Direction.SOUTH, top, List.of(at(37, 3, 72), at(37, 0, 72), at(37, 0, 74), at(29, 0, 74), at(29, 2, 74), CYLINDER.above()), Direction.DOWN);
+        plant.reciprocating(CYLINDER);
+        var engine = level.getBlockState(CYLINDER.east());
+        BlockPos shaft = ReciprocatingCompressorBlock.shaftPos(engine, CYLINDER.east());
+        plant.support(shaft);
+        plant.support(shaft.north());
     }
 
-    /** The compressed gases into the iron Fischer-Tropsch tower, which stands on a plinth over its burners and gives its crude from under its centre. */
+    /** The compressed syngas into the iron Fischer-Tropsch tower, which stands on a plinth over its burners and gives its crude from under its centre. */
     private static void synthesis() {
         var ft = ReactionTowerGameTests.tower(level, FT, 3, ItemStack.EMPTY);
         for (int i = 0; i < 3; i++) ft.insert(CEItems.IRON_FT_CATALYST_CORE.toStack());
@@ -476,21 +466,21 @@ public final class WheatFuelPlaytestWorld {
             plant.put(centre.offset(x, -1, z), net.minecraft.world.level.block.Blocks.SMOOTH_STONE.defaultBlockState());
         }
         plant.burner(centre.offset(-1, -1, -1), BlazeBurnerBlock.HeatLevel.KINDLED);
-        plant.burner(centre.offset(1, -1, 1), BlazeBurnerBlock.HeatLevel.KINDLED);
-        BlockPos coInlet = centre.west(2), h2Inlet = centre.south(2);
-        line(Direction.DOWN, H2_CYLINDER.below(), List.of(at(13, 0, 76), at(13, 0, 80), at(11, 0, 80), at(11, 0, 79), h2Inlet), Direction.NORTH);
-        line(Direction.DOWN, CO_CYLINDER.below(), List.of(at(9, 0, 82), at(9, 0, 79), at(9, 2, 79), coInlet), Direction.EAST);
+        BlockPos inlet = centre.south(2);
+        line(Direction.DOWN, CYLINDER.below(), List.of(at(18, 0, 76), at(18, 0, 80), at(16, 0, 80), at(16, 0, 79), inlet), Direction.NORTH);
+        // The tail gas goes round the tower's north side, down to the floor and through a pressure-reducing valve to the burner under the gasifier, which burns it as fuel.
         BlockPos offgas = centre.offset(2, 2, 0);
-        var off = line(Direction.EAST, offgas, List.of(at(17, 4, 77), at(17, 0, 77)), Direction.SOUTH);
-        plant.store(off.getLast(), Direction.SOUTH, "FTオフガス", true);
+        line(Direction.EAST, offgas, List.of(at(18, 4, 75), at(17, 4, 75), at(17, 0, 75), at(17, 0, 73)), Direction.NORTH);
+        plant.reducer(at(17, 0, 72), Direction.NORTH);
+        line(Direction.NORTH, at(17, 0, 71), List.of(at(17, 0, 69), GASIFIER.below().south()), Direction.NORTH);
         BlockPos under = centre.below();
-        line(Direction.DOWN, under, List.of(at(11, 0, 77), at(8, 0, 77), at(8, 0, 92), at(5, 0, 92), at(5, 0, 90), at(5, 2, 90)), Direction.WEST);
+        line(Direction.DOWN, under, List.of(at(16, 0, 77), at(13, 0, 77), at(13, 0, 92), at(10, 0, 92), at(10, 0, 90), at(10, 2, 90)), Direction.WEST);
     }
 
     /** The second column cuts the crude; the diesel goes on to the engine and the other cuts to stores, each on its own lane from the column's north face. */
     private static void crude() {
         var column = plant.column(CRUDE, "distill_synthetic_crude");
-        PlaytestPlant.require(plant.inlet(column, "distill_synthetic_crude").equals(at(5, 2, 90)), "The crude enters the column's east face");
+        PlaytestPlant.require(plant.inlet(column, "distill_synthetic_crude").equals(at(10, 2, 90)), "The crude enters the column's east face");
         var cuts = new ArrayList<>(plant.cuts(column, "distill_synthetic_crude"));
         cuts.sort((a, b) -> b.pipe().getY() - a.pipe().getY());
         for (var cut : cuts) {
@@ -499,15 +489,15 @@ public final class WheatFuelPlaytestWorld {
             String id = BuiltInRegistries.FLUID.getKey(cut.fluid()).getPath();
             if (cut.fluid().isSame(CEProcessFluids.LOW_SULFUR_DIESEL.get())) {
                 BlockPos fuel = ENGINE.below();
-                line(Direction.NORTH, at, List.of(at(4, layer, 84), at(-2, layer, 84), at(-2, 0, 84), fuel), Direction.UP);
+                line(Direction.NORTH, at, List.of(at(9, layer, 84), at(3, layer, 84), at(3, 0, 84), fuel), Direction.UP);
                 REPORT.put("dieselCut", at.toShortString());
                 continue;
             }
             List<BlockPos> lane = switch (layer) {
-                case 4 -> List.of(at(0, 4, 89), at(0, 0, 89), at(0, 0, 86));
-                case 3 -> List.of(at(2, 3, 89), at(2, 0, 89), at(2, 0, 86));
-                case 2 -> List.of(at(6, 2, 89), at(6, 0, 89), at(6, 0, 86));
-                default -> List.of(at(4, 0, 80));
+                case 4 -> List.of(at(5, 4, 89), at(5, 0, 89), at(5, 0, 86));
+                case 3 -> List.of(at(7, 3, 89), at(7, 0, 89), at(7, 0, 86));
+                case 2 -> List.of(at(11, 2, 89), at(11, 0, 89), at(11, 0, 86));
+                default -> List.of(at(9, 0, 80));
             };
             var cells = line(Direction.NORTH, at, lane, layer == 0 ? Direction.EAST : Direction.NORTH);
             plant.store(cells.getLast(), layer == 0 ? Direction.EAST : Direction.NORTH, label(id), cut.fluid().isSame(CEProcessFluids.FT_OFFGAS.get()));
@@ -515,7 +505,7 @@ public final class WheatFuelPlaytestWorld {
         engine();
     }
 
-    private static final BlockPos ENGINE = at(-8, 1, 84);
+    private static final BlockPos ENGINE = at(-3, 1, 84);
 
     private static void engine() {
         plant.put(ENGINE, BuiltInRegistries.BLOCK.get(ResourceLocation.fromNamespaceAndPath("createdieselgenerators", "diesel_engine")).defaultBlockState()
@@ -631,6 +621,7 @@ public final class WheatFuelPlaytestWorld {
             if (serverTicks == 60) startRounds();
             if (serverTicks < 20) return;
             farm();
+            plant.meterBurner(GASIFIER.below());
             PlaytestPlant.require(serverTicks < TIMEOUT, "The line stalled: " + REPORT + " " + PEAK);
             var gasifier = gasifierEntity();
             var ft = (ReactionTowerBlockEntity) level.getBlockEntity(FT.offset(1, 0, 1));
@@ -638,23 +629,24 @@ public final class WheatFuelPlaytestWorld {
             mark("charcoalInGasifier", gasifier.itemCount(0) > 0);
             mark("steamInGasifier", !gasifier.fluid(1).isEmpty());
             mark("waterGasMade", !gasifier.fluid(2).isEmpty());
-            int co = plant.amount(CO_CYLINDER, Direction.DOWN, null), h2 = plant.amount(H2_CYLINDER, Direction.DOWN, null);
-            mark("monoxideCompressed", co > 0);
-            mark("hydrogenCompressed", h2 > 0);
+            int compressed = plant.amount(CYLINDER, Direction.DOWN, null);
+            mark("syngasCompressed", compressed > 0);
             int crude = 0;
             for (int i = 0; i < 4; i++) if (ft.tank(i).getFluid().isSame(CEProcessFluids.SYNTHETIC_CRUDE_OIL.get())) crude += ft.tank(i).getAmount();
             mark("crudeMade", crude > 0 || REPORT.containsKey("dieselAtEngine"));
             float speed = level.getBlockEntity(ENGINE.west()) instanceof KineticBlockEntity shaft ? Math.abs(shaft.getSpeed()) : 0;
             int fuel = plant.amount(ENGINE, Direction.DOWN, null);
             mark("dieselAtEngine", fuel > 0);
+            var passThrough = GasPassThrough.of(ft);
+            PEAK.merge("towerPassThroughMb", passThrough == null ? 0 : passThrough.gas().getAmount(), Math::max);
             if (speed > 0) {
                 mark("engineTurning", true);
                 engineTicks++;
             }
             if (serverTicks % 400 == 0) {
                 plant.logLines(LOG, "WHEAT FUEL");
-                LOG.info("WHEAT FUEL tick {} gasifier={} coal={} steam={} gas={} ft={} crude={} CO'={} H2'={} engineFuel={} rpm={}", serverTicks, gasifier.status(),
-                    gasifier.itemCount(0), gasifier.fluid(1).getAmount(), gasifier.fluid(2).getAmount(), ft.status(), crude, co, h2, fuel, speed);
+                LOG.info("WHEAT FUEL tick {} gasifier={} coal={} steam={} gas={} ft={} crude={} compressed={} engineFuel={} rpm={}", serverTicks, gasifier.status(),
+                    gasifier.itemCount(0), gasifier.fluid(1).getAmount(), gasifier.fluid(2).getAmount(), ft.status(), crude, compressed, fuel, speed);
             }
             // The gasifier works in batches, so the diesel and the engine come in runs: count the ticks the plant's diesel has turned the engine.
             if (engineTicks < ENGINE_TICKS) return;
@@ -665,6 +657,9 @@ public final class WheatFuelPlaytestWorld {
             REPORT.put("engineTurningTicks", engineTicks);
             REPORT.put("engineRpm", speed);
             REPORT.put("engineFuelMb", fuel);
+            REPORT.put("tailGasBurnedMb", plant.burnerTakenMb());
+            REPORT.put("gasifierBurnerHeat", level.getBlockState(GASIFIER.below()).getValue(BlazeBurnerBlock.HEAT_LEVEL).name());
+                        REPORT.put("towerPassThroughNowMb", passThrough == null ? 0 : passThrough.gas().getAmount());
             REPORT.put("gasifierStatus", gasifier.status());
             REPORT.put("towerStatus", ft.status());
             REPORT.put("matureWheatNow", wheat(7));

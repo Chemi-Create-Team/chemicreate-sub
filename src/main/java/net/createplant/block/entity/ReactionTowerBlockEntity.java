@@ -271,7 +271,8 @@ public class ReactionTowerBlockEntity extends PlantFluidTankBlockEntity implemen
     private IFluidHandler fluidPort(Direction side) {
         var owner = side == null ? null : owner();
         if (owner == null) return null;
-        if (side == Direction.DOWN && owner == this) return net.createplant.mixture.GasMixturePort.outlet(bottomCentre, owner);
+        // Gas that passes through leaves by the top, unless the products are gases that leave the bottom with it.
+        if (side == Direction.DOWN && owner == this) return makesGas() ? net.createplant.mixture.GasMixturePort.outlet(bottomCentre, owner) : bottomCentre;
         if (!outer(side)) return null;
         int y = worldPosition.getY() - owner.worldPosition.getY();
         return y == 0 ? net.createplant.mixture.GasMixturePort.both(owner.bottomSide, owner)
@@ -322,6 +323,12 @@ public class ReactionTowerBlockEntity extends PlantFluidTankBlockEntity implemen
         if (!hasTrays()) return AmmoniaSeparatorBlockEntity.recipes();
         Item type = catalystType(Items.AIR);
         return recipes().stream().filter(recipe -> recipe.catalyst() == type || recipe.catalyst() == Items.AIR).toList();
+    }
+    /** Whether the loaded catalyst's recipes (else the uncatalysed ones) give a gas. */
+    private boolean makesGas() {
+        var all = candidates();
+        var catalysed = all.stream().filter(recipe -> recipe.catalyst() != Items.AIR).toList();
+        return (catalysed.isEmpty() ? all : catalysed).stream().anyMatch(recipe -> recipe.outputs().stream().anyMatch(net.createplant.mixture.MixtureHelper::gas));
     }
     /** The recipe the trays and the feed in the buffers select, or null. */
     public ProcessRecipe recipe() {

@@ -271,7 +271,7 @@ public final class PlaytestPlant {
         var parts = new ArrayList<String>();
         for (int t = 0; t < handler.getTanks(); t++) {
             var stack = handler.getFluidInTank(t);
-            parts.add(stack.isEmpty() ? "-" : stack.getAmount() + " " + BuiltInRegistries.FLUID.getKey(stack.getFluid()).getPath() + " " + Math.round(net.createplant.thermal.FluidThermal.kelvin(stack)) + "K"
+            parts.add(stack.isEmpty() ? "-" : stack.getAmount() + " " + BuiltInRegistries.FLUID.getKey(stack.getFluid()).getPath() + " " + Math.round(net.createplant.thermal.FluidThermal.kelvin(stack)) + "K " + Math.round(net.createplant.thermal.FluidState.pascal(stack) / 1000) + "kPa"
                 + (net.createplant.mixture.MixtureHelper.composite(stack) ? " " + net.createplant.mixture.MixtureHelper.extractContents(stack).amounts() : ""));
         }
         return parts.toString();
@@ -403,10 +403,35 @@ public final class PlaytestPlant {
         sign(at.relative(side.getAxis() == Direction.Axis.Y ? Direction.NORTH : side.getClockWise()), name);
     }
 
+    /** A pressure-reducing valve in a line: the pipe before it opens into its back and the pipe after it leaves through {@code facing}. */
+    public void reducer(BlockPos pos, Direction facing) {
+        put(pos, net.createplant.registry.CEPressure.REDUCER.get().defaultBlockState().setValue(net.createplant.block.PressureValveBlock.FACING, facing)
+            .setValue(net.createplant.block.PressureValveBlock.AXIS, facing.getAxis()));
+    }
+
     public void burner(BlockPos pos, BlazeBurnerBlock.HeatLevel heat) {
         put(pos, AllBlocks.BLAZE_BURNER.getDefaultState().setValue(BlazeBurnerBlock.HEAT_LEVEL, heat));
         if (level.getBlockEntity(pos) instanceof BlazeBurnerBlockEntity burner) burner.isCreative = true;
     }
+
+    private int burnerHeld;
+    private long burnerTaken;
+
+    /** A blaze burner that runs on the fuel gas piped into it: lit with a bucket of water gas to start the plant, it burns what arrives after. */
+    public void fedBurner(BlockPos pos) {
+        put(pos, AllBlocks.BLAZE_BURNER.getDefaultState().setValue(BlazeBurnerBlock.HEAT_LEVEL, BlazeBurnerBlock.HeatLevel.SMOULDERING));
+        var bucket = new net.minecraft.world.item.ItemStack(net.createplant.registry.CEProcessFluids.WATER_GAS.get().getBucket());
+        require(BlazeBurnerBlock.tryInsert(level.getBlockState(pos), level, pos, bucket, true, true, false).getResult().consumesAction(), "The burner at " + pos.toShortString() + " takes its start charge");
+    }
+
+    /** Counts the fuel gas the fed burner at {@code pos} takes in, every tick: what it holds toward its next litre grows with each slice and starts over when the litre is burnt. */
+    public void meterBurner(BlockPos pos) {
+        int held = level.getBlockEntity(pos) instanceof BlazeBurnerBlockEntity burner ? net.createplant.compat.WaterGasBurner.held(burner) : 0;
+        burnerTaken += held >= burnerHeld ? held - burnerHeld : net.neoforged.neoforge.fluids.FluidType.BUCKET_VOLUME - burnerHeld;
+        burnerHeld = held;
+    }
+
+    public long burnerTakenMb() { return burnerTaken; }
 
     public void motor(BlockPos pos, Direction facing) { motor(pos, facing, RPM); }
 

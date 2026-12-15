@@ -76,7 +76,7 @@ public class PressureValveBlockEntity extends SmartBlockEntity implements IHaveG
         else if(FluidState.gas(fluid)) {
             // A real gas cools as it is throttled; below its boiling point part of the stream condenses.
             double p2=FluidState.pascal(change.prototype());
-            var out=Throttle.flash(change.prototype(),Throttle.outletKelvin(fluid,FluidState.kelvin(fluid),FluidState.pascal(fluid),p2),p2,1);
+            var out=Throttle.flash(change.prototype(),Throttle.outletKelvin(fluid,FluidState.kelvin(fluid),FluidState.pascal(fluid),p2),p2,fluid.getAmount());
             change=new PhaseChange.Transfer(out,change.consumed(),change.produced());
         }
         int batches=change.fitting(change.batches(input.getFluidAmount()),output);

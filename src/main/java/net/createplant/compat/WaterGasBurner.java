@@ -60,9 +60,14 @@ public final class WaterGasBurner {
         return Steam.is(stack) || MixtureHelper.isMixture(stack) && MixtureHelper.gas(stack) && MixtureHelper.components(stack).stream().anyMatch(Steam::is);
     }
 
+    /** The fuel gas, in mB, that the burner has taken toward its next litre. */
+    public static int held(BlazeBurnerBlockEntity burner) {
+        return burner.getExistingData(PENDING).orElse(0);
+    }
+
     private record Inlet(BlazeBurnerBlockEntity burner) implements IFluidHandler {
         private int pending() {
-            return burner.getExistingData(PENDING).orElse(0);
+            return held(burner);
         }
 
         @Override public int getTanks() { return 1; }

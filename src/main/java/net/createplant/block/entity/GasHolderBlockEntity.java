@@ -12,9 +12,11 @@ import java.util.Locale;
 import java.util.UUID;
 import net.createplant.block.GasHolderGeometry;
 import net.createplant.chemistry.WasteGas;
+import net.createplant.mixture.MixtureHelper;
 import net.createplant.contraptions.GasHolderSleeveContraption;
 import net.createplant.contraptions.GasHolderSleeveEntity;
 import net.createplant.registry.CEGasBell;
+import net.createplant.safety.FlammableGas;
 import net.createplant.safety.ToxicGas;
 import net.createplant.thermal.FluidMaterials;
 import net.createplant.thermal.FluidThermal;
@@ -24,6 +26,7 @@ import net.createplant.transport.TransportConfig;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -42,6 +45,7 @@ import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 /** Native Create tank connectivity owns one inventory and three finite telescopic collision bodies. */
 public class GasHolderBlockEntity extends FluidTankBlockEntity implements IControlContraption {
     public static final double SPEED=.125,PRESSURE=1.02e5;
+    private static final java.util.Set<String> OXIDISERS=java.util.Set.of("oxygen_gas","air_gas","chlorine");
     private static final String LANG="gas_bell.create_refinery_n_reactors.";
     private final ControlledContraptionEntity[] sleeves=new ControlledContraptionEntity[3];
     private final UUID[] sleeveIds=new UUID[3];
@@ -62,6 +66,9 @@ public class GasHolderBlockEntity extends FluidTankBlockEntity implements IContr
         if (isController() || level==null) return this;
         return level.hasChunkAt(controller) && level.getBlockEntity(controller) instanceof GasHolderBlockEntity owner ? owner : null;
     }
+    /** A gas that burns never joins one that oxidises it: the holder refuses it rather than store a charge that explodes. */
+    private static boolean explosive(FluidStack stored,FluidStack incoming) { return FlammableGas.fuel(stored) && oxidises(incoming) || FlammableGas.fuel(incoming) && oxidises(stored); }
+    private static boolean oxidises(FluidStack gas) { return MixtureHelper.components(gas).stream().anyMatch(part -> OXIDISERS.contains(BuiltInRegistries.FLUID.getKey(part.getFluid()).getPath())); }
     public ThermalFluidTank gas() { return (ThermalFluidTank)tankInventory; }
     public int capacity() { return tankInventory.getCapacity(); }
     public double travel() { return height<2 ? 0 : 3*(height-.5); }
@@ -121,7 +128,7 @@ public class GasHolderBlockEntity extends FluidTankBlockEntity implements IContr
         @Override public int fill(FluidStack incoming,FluidAction action) {
             var o=owner();if (o==null || !o.usable() || o.blocked || action.execute() && level.isClientSide || !isFluidValid(0,incoming)) return 0;
             var stored=o.gas().getFluid();
-            if (!stored.isEmpty() && !FluidThermal.mixable(stored,incoming) && !GasTankDrain.sameGasWithSteam(stored,incoming)) return 0;
+            if (!stored.isEmpty() && (explosive(stored,incoming) || !(MixtureHelper.gas(stored) && MixtureHelper.gas(incoming)) && !FluidThermal.mixable(stored,incoming))) return 0;
             return o.gas().fill(incoming,action);
         }
         @Override public FluidStack drain(int amount,FluidAction action) {

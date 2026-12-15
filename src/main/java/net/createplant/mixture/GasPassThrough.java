@@ -48,7 +48,8 @@ public final class GasPassThrough extends BlockEntityBehaviour {
 
     void add(FluidStack component) {
         if (component.isEmpty()) return;
-        gas = gas.isEmpty() ? component.copy() : MixtureHelper.merge(gas, component, true);
+        var part = MixtureHelper.gasPart(component);
+        gas = gas.isEmpty() ? part : MixtureHelper.merge(gas, part, true);
         changed();
     }
 

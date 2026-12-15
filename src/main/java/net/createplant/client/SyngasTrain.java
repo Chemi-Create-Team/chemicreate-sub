@@ -27,16 +27,15 @@ import net.neoforged.neoforge.fluids.FluidStack;
  * The front of a playtest plant that makes clean syngas from felled wood: logs in a chest are baked to charcoal on a belt in the blast of a row of
  * fans past lit blaze burners and drop through a chute into the gasifier roof; a Create boiler sends steam to the gasifier; the wet syngas, a gas mixture of
  * carbon monoxide, hydrogen, carbon dioxide, hydrogen sulfide and steam whose shares follow the bed's temperature and steam, is cooled in a water-cooled exchanger,
- * washed free of the acid gases in an absorption tower and split into carbon monoxide and hydrogen in a fractionating column.
+ * washed free of the acid gases in an absorption tower; the washed mixture leaves the tower's top, for the plant's own compressor ({@link #build(BlockPos)}).
  * Every position is relative to {@code origin}, the gasifier's bottom centre on the ground.
  */
 final class SyngasTrain {
-    static final String SPLIT = "mixture:create_refinery_n_reactors:carbon_monoxide*400,create_refinery_n_reactors:hydrogen_gas*600";
     private static final int BELT_RPM = 8;
     private final PlaytestPlant plant;
     private final ServerLevel level;
     private final int ground;
-    final BlockPos gasifier, roof, boiler, water, exchanger, washer, splitter, beltStart;
+    final BlockPos gasifier, roof, boiler, water, exchanger, washer, beltStart;
     private BlockPos coolant, caustic;
 
     SyngasTrain(PlaytestPlant plant, ServerLevel level, BlockPos origin) {
@@ -49,16 +48,22 @@ final class SyngasTrain {
         water = origin.offset(-10, 0, 0);
         exchanger = origin.offset(3, -1, -6);
         washer = origin.offset(11, 1, -10);
-        splitter = origin.offset(-2, -1, -10);
         beltStart = new BlockPos(origin.getX() + 9, roof.getY() + 1, roof.getZ() + 1);
     }
 
-    /** Builds the train and returns the column's cuts. */
-    List<PlaytestPlant.Cut> build() {
+    /** Builds the train and leads the washed syngas, still a mixture, into the suction of the reciprocating compressor on {@code cylinder}. */
+    void build(BlockPos cylinder) {
+        BlockPos washTop = washed();
+        int cooledRack = ground + 8;
+        plant.route(Direction.WEST, washTop, List.of(washTop.north(), washTop.north().atY(cooledRack), new BlockPos(washTop.getX(), cooledRack, cylinder.getZ()),
+            new BlockPos(cylinder.getX(), cooledRack, cylinder.getZ()), cylinder.above()), Direction.DOWN);
+    }
+
+    /** Everything up to the absorption tower; returns the cell at the washed gas's outlet on the tower's top storey. */
+    private BlockPos washed() {
         gasifier();
         charcoal();
         steam();
-        var column = plant.column(splitter, SPLIT);
         // The wet syngas from the front of the gasifier roof through the tubes of a water-cooled exchanger, where its steam condenses.
         var cooler = ThermalControlGameTests.build(level, exchanger, Direction.NORTH, 3);
         var along = cooler.getBlockState().getValue(net.createplant.block.ThermalMachineBlock.FACING);
@@ -78,7 +83,7 @@ final class SyngasTrain {
         var end = level.getBlockState(warm.getLast());
         if (end.hasProperty(PipeBlock.PROPERTY_BY_DIRECTION.get(Direction.SOUTH))) plant.put(warm.getLast(), end.setValue(PipeBlock.PROPERTY_BY_DIRECTION.get(Direction.SOUTH), true));
         plant.put(warm.getLast().relative(Direction.SOUTH), AllBlocks.CREATIVE_FLUID_TANK.getDefaultState());
-        // The cooled stream is washed in an absorption tower: the condensate leaves its bottom storey's west port, the washed carbon monoxide and hydrogen mixture its top storey's.
+        // The cooled stream is washed in an absorption tower: the condensate leaves its bottom storey's west port, the washed syngas its top storey's.
         AbsorptionTowerGameTests.tower(level, washer, 4, Direction.WEST);
         // The caustic soda that takes the carbon dioxide out comes from a creative tank over a line across the tower's roof.
         caustic = washer.offset(5, -2, 3);
@@ -88,10 +93,6 @@ final class SyngasTrain {
         BlockPos washIn = washer.above().west(2), washTop = washer.above(3).west(2), washOut = washer.west(2);
         BlockPos clear = tubeOut.relative(along, 2);
         plant.route(along, tubeOut, List.of(clear, clear.atY(washIn.getY()), new BlockPos(clear.getX(), washIn.getY(), washIn.getZ()), washIn), Direction.EAST);
-        BlockPos inlet = plant.inlet(column, SPLIT);
-        int cooledRack = ground + 8;
-        plant.route(Direction.WEST, washTop, List.of(washTop.north(), washTop.north().atY(cooledRack), new BlockPos(washTop.getX(), cooledRack, inlet.getZ()),
-            new BlockPos(inlet.getX(), cooledRack, inlet.getZ()), inlet), Direction.WEST);
         var drain = plant.route(Direction.WEST, washOut, List.of(washOut.below(2), washOut.below(2).east(5)), Direction.EAST);
         plant.store(drain.getLast(), Direction.EAST, "洗浄塔の排水", PlaytestPlant.Kind.ANY);
         plant.sign(beltStart.offset(0, 0, 3), "原木→木炭");
@@ -99,8 +100,7 @@ final class SyngasTrain {
         plant.sign(boiler.offset(0, -1, 3), "ボイラー（蒸気）");
         plant.sign(exchanger.offset(0, 0, 3), "冷却器");
         plant.sign(washer.offset(0, -2, 3), "洗浄塔");
-        plant.sign(splitter.offset(-1, 0, 2), "合成ガス（CO・H2混合気体）の分留");
-        return plant.cuts(column, SPLIT);
+        return washTop;
     }
 
     /** Fills the creative water supplies and lights the gasifier, as a player starting the plant would. */
@@ -124,7 +124,7 @@ final class SyngasTrain {
     private void gasifier() {
         for (int y = 0; y < 6; y++) for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++)
             plant.put(gasifier.offset(x, y, z), CEGasifier.GASIFIER.get().defaultBlockState());
-        plant.burner(gasifier.below(), BlazeBurnerBlock.HeatLevel.KINDLED);
+        plant.fedBurner(gasifier.below());
         PlaytestPlant.require(gasifierEntity().rebuild(), "The gasifier forms");
     }
 

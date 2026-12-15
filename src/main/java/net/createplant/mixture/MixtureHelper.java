@@ -208,6 +208,10 @@ public final class MixtureHelper {
             result=createStack(a.merge(b),new MixtureData(patches),false,gas(first));
         return FluidState.with(result,kelvin,pascal);
     }
+    /** A part of a gas stream as part of a gas mixture, even when cold and alone its own state would read as liquid, so it joins the gas held beside it. */
+    public static FluidStack gasPart(FluidStack part) {
+        return isMixture(part) || gas(part) ? part.copy() : createStack(extractContents(part),data(part),false,true);
+    }
     public static boolean isMixableLiquid(FluidStack stack) {
         return !stack.isEmpty() && !gas(stack) && (!isMixture(stack) || validContents(stack));
     }

@@ -191,9 +191,9 @@ public final class GasBellGameTests {
         h.assertTrue(!be.formed() && be.status().equals("height") && port(h,be.getBlockPos()).fill(hydrogen(1000),EXECUTE)==0,"At least two structural layers are required");h.succeed();
     }
     @GameTest(template="test_rbmk")
-    public static void incompatibleGasIsRefusedWithoutContamination(GameTestHelper h) {
-        var be=holder(h);var inlet=port(h,be.getBlockPos());inlet.fill(hydrogen(10000),EXECUTE);
-        h.assertTrue(inlet.fill(nitrogen(4000),SIMULATE)==0 && inlet.fill(nitrogen(4000),EXECUTE)==0,"Different gas is refused without consuming it");
+    public static void aLiquidIsRefusedWithoutContamination(GameTestHelper h) {
+        var be=holder(h);var inlet=port(h,be.getBlockPos());inlet.fill(hydrogen(10000),EXECUTE);var water=new FluidStack(net.minecraft.world.level.material.Fluids.WATER,4000);
+        h.assertTrue(inlet.fill(water,SIMULATE)==0 && inlet.fill(water,EXECUTE)==0,"A liquid is refused without consuming it");
         h.assertTrue(be.gas().getFluid().is(CEFluids.HYDROGEN_GAS.get()) && be.gas().getFluidAmount()==10000,"Stored gas is unchanged");h.succeed();
     }
     @GameTest(template="test_rbmk")
@@ -204,15 +204,16 @@ public final class GasBellGameTests {
     }
     @GameTest(template="test_rbmk",timeoutTicks=100)
     public static void gasRefusalRemainsSafeAfterReload(GameTestHelper h) {
-        var be=holder(h);var inlet=port(h,be.getBlockPos());inlet.fill(hydrogen(10000),EXECUTE);inlet.fill(nitrogen(5000),EXECUTE);
+        var be=holder(h);var inlet=port(h,be.getBlockPos());inlet.fill(hydrogen(10000),EXECUTE);inlet.fill(new FluidStack(CEFluids.OXYGEN_GAS.get(),5000),EXECUTE);
         var saved=be.saveWithoutMetadata(h.getLevel().registryAccess());be.loadWithComponents(saved,h.getLevel().registryAccess());
         h.runAfterDelay(5,()->{h.assertTrue(be.gas().getFluid().is(CEFluids.HYDROGEN_GAS.get()) && be.gas().getFluidAmount()==10000,"Refused inflow and reload preserve the original gas");h.assertTrue(inlet.fill(new FluidStack(CEFluids.OXYGEN_GAS.get(),1000),EXECUTE)==0 && be.sleeve(2).isAlive(),"Refusal stays safe after reload");h.succeed();});
     }
     @GameTest(template="test_rbmk")
-    public static void gasTypeChangesOnlyAfterTheHolderIsEmpty(GameTestHelper h) {
+    public static void aSecondGasJoinsWhatRemainsAndAFuelRefusesOxygen(GameTestHelper h) {
         var be=holder(h);var inlet=port(h,be.getBlockPos());inlet.fill(hydrogen(1000),EXECUTE);inlet.drain(999,EXECUTE);
-        h.assertTrue(inlet.fill(nitrogen(1000),EXECUTE)==0 && be.gas().getFluidAmount()==1,"Different gas is refused while any previous gas remains");
-        inlet.drain(1,EXECUTE);h.assertTrue(inlet.fill(nitrogen(1000),EXECUTE)==1000,"An empty holder accepts the next gas");h.succeed();
+        h.assertTrue(inlet.fill(nitrogen(1000),EXECUTE)==1000 && be.gas().getFluidAmount()==1001,"A different gas joins the remainder as a mixture");
+        h.assertTrue(inlet.fill(new FluidStack(CEFluids.OXYGEN_GAS.get(),1000),EXECUTE)==0,"A mixture with a fuel in it still refuses oxygen");
+        inlet.drain(1001,EXECUTE);h.assertTrue(be.gas().isEmpty() && inlet.fill(new FluidStack(CEFluids.OXYGEN_GAS.get(),1000),EXECUTE)==1000,"An empty holder accepts the next gas");h.succeed();
     }
     @GameTest(template="test_rbmk")
     public static void nativeShiftWrenchPurgesThroughAnyMember(GameTestHelper h) {

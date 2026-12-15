@@ -79,7 +79,7 @@ import org.slf4j.LoggerFactory;
  * an open vessel for the burn test. The Bayer line feeds bauxite and a finite charge of caustic soda to make alumina for the molten-salt furnace.
  * A second line leaches lead in hydrochloric acid, clarifies it and electrowins it. Other raw materials come from creative tanks
  * (oxygen, water, carbon monoxide, hydrochloric acid, electrolytes) and chests (ores, coal, soda ash).
- * The fertilizer plant of {@link FertilizerPlaytestWorld} (wood to NPK fertilizer, 70 blocks east) is built in the same world.
+ * The fertilizer plant of {@link FertilizerPlaytestWorld} (air, water and minerals to NPK fertilizer, 70 blocks east) is built in the same world.
  * {@code -Dcreateplant.batteryPlaytest} builds it, saves it and stays open for play; add {@code -Dcreateplant.batteryPlaytestClose} to quit after saving.
  * A part that cannot be built is recorded and skipped, so one wrong API leaves the rest standing; the failures are told in chat and the result file.
  * It has not been run by its author: the first run is the verification.

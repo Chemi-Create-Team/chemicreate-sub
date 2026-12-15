@@ -1,6 +1,7 @@
 package net.createplant.thermal;
 
 import net.createplant.chemistry.ChemicalSpeciesRegistry;
+import net.createplant.mixture.MixtureHelper;
 import net.createplant.registry.CEFluids;
 import net.neoforged.neoforge.fluids.FluidStack;
 
@@ -16,6 +17,12 @@ public final class Throttle {
     /** The outlet temperature of a van der Waals gas throttled from p1 to p2: dT/dp = (T (dV/dT)p - V)/cp (-> (2a/(R T) - b)/cp at low pressure), integrated in steps. */
     public static double outletKelvin(FluidStack gas,double kelvin,double p1,double p2) {
         if(!(p1>p2))return kelvin;
+        if(MixtureHelper.isMixture(gas)) {
+            // Ideal-gas mixing: each component drops as it would alone, weighted by its share of the volume.
+            double drop=0;
+            for(var part:MixtureHelper.components(gas))drop+=(kelvin-outletKelvin(part,kelvin,p1,p2))*part.getAmount();
+            return FluidState.clampKelvin(kelvin-drop/gas.getAmount());
+        }
         double tc,pc;
         if(gas.is(CEFluids.AIR_GAS.get())){tc=132.5;pc=3.77e6;}
         else {
@@ -54,6 +61,8 @@ public final class Throttle {
 
     /** The outlet stream: plain gas above the boiling point; below it, the gas at the boiling point marked two-phase with the gas share left after the heat below it went into condensing (the amount stays in gas units, so mass is conserved). */
     public static FluidStack flash(FluidStack gas,double kelvin,double pascal,int amount) {
+        // A mixture is not one pure fluid: it stays gas and keeps its composition.
+        if(MixtureHelper.isMixture(gas))return MixtureHelper.portion(FluidState.with(gas,kelvin,pascal),amount);
         double share=gasShare(gas,kelvin,pascal);
         if(share>=1)return FluidState.with(gas,kelvin,pascal).copyWithAmount(amount);
         double boil=FluidState.boilingKelvin(gas,pascal);

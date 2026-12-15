@@ -33,7 +33,6 @@ import net.createplant.gametest.ReactionTowerGameTests;
 import net.createplant.gametest.ReactorGameTests;
 import net.createplant.gametest.ThermalControlGameTests;
 import net.createplant.registry.CEElectrolysis;
-import net.createplant.registry.CEFluids;
 import net.createplant.registry.CEItems;
 import net.createplant.registry.CEProcessFluids;
 import net.minecraft.client.Minecraft;
@@ -76,9 +75,9 @@ import org.slf4j.LoggerFactory;
 
 /**
  * Opt-in creative flat world with a fertilizer plant built up from raw materials to NPK fertilizer:
- * felled wood is gasified for hydrogen, air is drawn through a nozzle, compressed and separated for nitrogen, water is electrolysed for oxygen
- * and more hydrogen; sulfur burns in that oxygen, its dioxide is absorbed into sulfurous acid and electrolysed to sulfuric acid, which with bone meal
- * gives phosphoric acid and with calcite phosphate fertilizer; hydrogen and nitrogen meet in a gas tank as one mixture, are compressed and turned to ammonia over
+ * air is drawn through a nozzle, compressed and separated for nitrogen, water is electrolysed for oxygen
+ * and hydrogen; sulfur burns in that oxygen, its dioxide is absorbed into sulfurous acid and electrolysed to sulfuric acid, which with bone meal
+ * gives phosphoric acid and with calcite phosphate fertilizer; hydrogen and nitrogen meet in a gas holder as one mixture, are compressed and turned to ammonia over
  * an iron catalyst, chilled with liquid nitrogen and separated with the unreacted gas recycled; calcined calcite gives the carbon dioxide that turns the ammonia into
  * urea; dried kelp gives potash; and a Create mixer blends urea, phosphate fertilizer and potash into NPK fertilizer.
  * Every fluid moves through a Create pump on a stainless line and every item through a hopper, a basin or a chest.
@@ -91,26 +90,24 @@ public final class FertilizerPlaytestWorld {
     private static final int TIMEOUT = 96_000, Y = -60;
     /** The plant stands this far east of the origin, clear of the battery plant when both share one world. */
     static final int OX = 70;
-    // The front of the plant: wood to hydrogen.
-    private static final BlockPos GASIFIER = new BlockPos(OX + 0, Y + 1, 0);
     // Air: a nozzle, a compressor and the air separation column.
-    private static final BlockPos NOZZLE = new BlockPos(OX + 28, Y + 2, -4), AIR_COMPRESSOR = new BlockPos(OX + 32, Y + 3, -4), AIR_COLUMN = new BlockPos(OX + 38, Y, -12);
+    private static final BlockPos NOZZLE = new BlockPos(OX + 0, Y + 2, -4), AIR_COMPRESSOR = new BlockPos(OX + 4, Y + 3, -4), AIR_COLUMN = new BlockPos(OX + 10, Y, -12);
     // Water electrolysis for oxygen and hydrogen, and the sulfur cycle.
-    private static final BlockPos WATER_CELL = new BlockPos(OX + 52, Y + 1, 4), SO2_VESSEL = new BlockPos(OX + 62, Y + 2, -2), SO2_TOWER = new BlockPos(OX + 65, Y + 2, -12);
-    private static final BlockPos ACID_CELL = new BlockPos(OX + 76, Y + 1, -12), PHOSPHORIC = new BlockPos(OX + 86, Y + 2, -6);
-    // Ammonia: the nitrogen-hydrogen gas tank, its compressor, the converter and the separator.
-    private static final BlockPos SYNGAS_VESSEL = new BlockPos(OX + 98, Y + 2, -6), FEED_COMPRESSOR = new BlockPos(OX + 105, Y + 3, -10), CONVERTER = new BlockPos(OX + 110, Y + 2, -14);
-    private static final BlockPos COOLER = new BlockPos(OX + 116, Y, -10), SEPARATOR = new BlockPos(OX + 126, Y + 2, -12);
+    private static final BlockPos WATER_CELL = new BlockPos(OX + 24, Y + 1, 4), SO2_VESSEL = new BlockPos(OX + 34, Y + 2, -2), SO2_TOWER = new BlockPos(OX + 37, Y + 2, -12);
+    private static final BlockPos ACID_CELL = new BlockPos(OX + 48, Y + 1, -12), PHOSPHORIC = new BlockPos(OX + 58, Y + 2, -6);
+    // Ammonia: the nitrogen-hydrogen gas holder, its compressor, the converter and the separator.
+    private static final BlockPos SYNGAS_VESSEL = new BlockPos(OX + 70, Y, -6), FEED_COMPRESSOR = new BlockPos(OX + 77, Y + 3, -10), CONVERTER = new BlockPos(OX + 82, Y + 2, -14);
+    private static final BlockPos COOLER = new BlockPos(OX + 88, Y, -10), SEPARATOR = new BlockPos(OX + 98, Y + 2, -12);
     // Carbon dioxide, urea, phosphate fertilizer, potash and the NPK mixer.
-    private static final BlockPos CALCINER = new BlockPos(OX + 110, Y + 3, 24), UREA = new BlockPos(OX + 118, Y + 3, 24), PHOSPHATE = new BlockPos(OX + 124, Y + 3, 30);
-    private static final BlockPos NPK_BASIN = new BlockPos(OX + 120, Y + 1, 30), POTASH_BASIN = NPK_BASIN.south(), NPK_CHEST = NPK_BASIN.west();
+    private static final BlockPos CALCINER = new BlockPos(OX + 82, Y + 3, 24), UREA = new BlockPos(OX + 90, Y + 3, 24), PHOSPHATE = new BlockPos(OX + 96, Y + 3, 30);
+    private static final BlockPos NPK_BASIN = new BlockPos(OX + 92, Y + 1, 30), POTASH_BASIN = NPK_BASIN.south(), NPK_CHEST = NPK_BASIN.west();
     private static final Map<String, Object> REPORT = new LinkedHashMap<>();
     private static final List<BlockPos[]> CELLS = new ArrayList<>();
     private static BlockPos COOLANT;
     private static PlaytestPlant plant;
-    private static SyngasTrain syngas;
     private static volatile String failure;
     private static volatile boolean done;
+    private static boolean compressing;
     private static int phase, ticks;
     private static long serverTicks;
 
@@ -143,13 +140,13 @@ public final class FertilizerPlaytestWorld {
                 if (!done) return;
                 phase = 3;
                 ticks = 0;
-                view(mc, OX + 60, -30, 40, 200, 35);
+                view(mc, OX + 32, -30, 40, 200, 35);
             } else if (phase == 3 && ++ticks == 60) {
                 net.minecraft.client.Screenshot.grab(mc.gameDirectory, "fertilizer-overview.png", mc.getMainRenderTarget(), message -> { });
-                view(mc, OX + 112, -52, 36, 160, 30);
+                view(mc, OX + 84, -52, 36, 160, 30);
             } else if (phase == 3 && ticks == 120) {
                 net.minecraft.client.Screenshot.grab(mc.gameDirectory, "fertilizer-npk.png", mc.getMainRenderTarget(), message -> { });
-                view(mc, OX + 12.5, Y, 8.5, 150, 15);
+                view(mc, OX + 0.5, Y, 8.5, 150, 15);
                 var server = mc.getSingleplayerServer();
                 server.execute(() -> server.saveEverything(false, true, true));
             } else if (phase == 3 && ticks > 160) {
@@ -184,7 +181,7 @@ public final class FertilizerPlaytestWorld {
         addTo(level);
         player.setItemSlot(EquipmentSlot.HEAD, AllItems.GOGGLES.asStack());
         player.getInventory().setItem(1, AllItems.WRENCH.asStack());
-        BlockPos spawn = new BlockPos(OX + 12, Y, 8);
+        BlockPos spawn = new BlockPos(OX, Y, 8);
         player.teleportTo(level, spawn.getX() + .5, spawn.getY(), spawn.getZ() + .5, 150, 15);
         player.setRespawnPosition(Level.OVERWORLD, spawn, 150, true, false);
         level.setDefaultSpawnPos(spawn, 150);
@@ -196,15 +193,6 @@ public final class FertilizerPlaytestWorld {
         plant = new PlaytestPlant(level, Y);
         NeoForge.EVENT_BUS.addListener(ServerTickEvent.Post.class, FertilizerPlaytestWorld::serverTick);
 
-        // Hydrogen from wood; its carbon monoxide is kept in a store.
-        syngas = new SyngasTrain(plant, level, GASIFIER);
-        BlockPos hydrogenCut = null;
-        for (var cut : syngas.build()) {
-            if (cut.fluid().isSame(CEFluids.HYDROGEN_GAS.get())) { hydrogenCut = cut.pipe(); continue; }
-            var line = plant.route(Direction.NORTH, cut.pipe(), List.of(cut.pipe().north(2), cut.pipe().north(2).west(3)), Direction.WEST);
-            plant.store(line.getLast(), Direction.WEST, "一酸化炭素", true);
-        }
-
         // Nitrogen from air.
         put(level, NOZZLE, AllBlocks.NOZZLE.getDefaultState().setValue(BlockStateProperties.FACING, Direction.UP));
         plant.compressor(AIR_COMPRESSOR);
@@ -213,7 +201,7 @@ public final class FertilizerPlaytestWorld {
             new BlockPos(AIR_COMPRESSOR.getX(), Y + 9, intake.getZ() + 2), new BlockPos(AIR_COMPRESSOR.getX(), Y + 9, PlaytestPlant.suction(AIR_COMPRESSOR).getZ()),
             PlaytestPlant.suction(AIR_COMPRESSOR)), Direction.SOUTH);
         var air = plant.column(AIR_COLUMN, "air");
-        BlockPos airInlet = air.getBlockPos().offset(2, 2, 0), discharge = PlaytestPlant.discharge(AIR_COMPRESSOR);
+        BlockPos airInlet = plant.inlet(air, "air"), discharge = PlaytestPlant.discharge(AIR_COMPRESSOR);
         plant.route(Direction.UP, discharge, List.of(discharge.atY(Y + 11), new BlockPos(airInlet.getX(), Y + 11, discharge.getZ()),
             new BlockPos(airInlet.getX(), Y + 11, airInlet.getZ()), airInlet), Direction.WEST);
         BlockPos oxygenCut = air.getBlockPos().offset(0, 0, -1), argonCut = air.getBlockPos().offset(0, 9, -1), nitrogenCut = air.getBlockPos().offset(0, 13, -1);
@@ -268,10 +256,8 @@ public final class FertilizerPlaytestWorld {
             new BlockPos(PHOSPHATE.getX() + 1, Y + 17, PHOSPHATE.getZ() - 1), new BlockPos(PHOSPHATE.getX() + 1, PHOSPHATE.getY(), PHOSPHATE.getZ() - 1)), Direction.SOUTH);
         hoppers(level, List.of(PHOSPHATE.offset(0, -1, 2), PHOSPHATE.offset(0, -2, 2), PHOSPHATE.offset(0, -2, 1), PHOSPHATE.offset(0, -2, 0)), NPK_BASIN);
 
-        // Hydrogen from the gasifier and both cells, and nitrogen from the air column, to the gas tank where they meet as one mixture.
+        // Hydrogen from both cells, and nitrogen from the air column, to the gas holder where they meet as one mixture.
         GunpowderPlant.mixer(plant, level, SYNGAS_VESSEL);
-        plant.route(Direction.NORTH, hydrogenCut, List.of(hydrogenCut.north(5), hydrogenCut.north(5).atY(Y + 19), new BlockPos(SYNGAS_VESSEL.getX() - 1, Y + 19, hydrogenCut.getZ() - 5),
-            new BlockPos(SYNGAS_VESSEL.getX() - 1, Y + 19, SYNGAS_VESSEL.getZ()), new BlockPos(SYNGAS_VESSEL.getX() - 1, SYNGAS_VESSEL.getY(), SYNGAS_VESSEL.getZ())), Direction.EAST);
         BlockPos cathode = WATER_CELL.west();
         plant.route(Direction.WEST, cathode, List.of(cathode.west(), cathode.west().atY(Y + 21), new BlockPos(cathode.getX() - 1, Y + 21, SYNGAS_VESSEL.getZ() + 2),
             new BlockPos(SYNGAS_VESSEL.getX() - 1, Y + 21, SYNGAS_VESSEL.getZ() + 2), new BlockPos(SYNGAS_VESSEL.getX() - 1, SYNGAS_VESSEL.getY(), SYNGAS_VESSEL.getZ() + 2)), Direction.EAST);
@@ -283,10 +269,10 @@ public final class FertilizerPlaytestWorld {
 
         // The nitrogen-hydrogen mixture, compressed, to the converter; its hot gas through an exchanger chilled by liquid nitrogen to the separator, which condenses the ammonia and sends the unreacted gas back.
         plant.compressor(FEED_COMPRESSOR, 256);
-        BlockPos synOut = SYNGAS_VESSEL.offset(1, 2, 2);
+        BlockPos synOut = SYNGAS_VESSEL.offset(1, 0, -1);
         BlockPos feedSuction = PlaytestPlant.suction(FEED_COMPRESSOR);
-        plant.route(Direction.UP, synOut, List.of(synOut.above(), new BlockPos(synOut.getX(), synOut.getY() + 1, feedSuction.getZ()),
-            new BlockPos(feedSuction.getX(), synOut.getY() + 1, feedSuction.getZ()), feedSuction), Direction.SOUTH);
+        plant.route(Direction.NORTH, synOut, List.of(synOut.atY(Y + 5), new BlockPos(synOut.getX(), Y + 5, feedSuction.getZ()),
+            new BlockPos(feedSuction.getX(), Y + 5, feedSuction.getZ()), feedSuction), Direction.SOUTH);
         // Six layers convert six batches at once; each pass makes only a little ammonia.
         var converter = ReactionTowerGameTests.tower(level, CONVERTER, 6, ItemStack.EMPTY);
         for (int i = 0; i < 6; i++) converter.insert(CEItems.IRON_CATALYST.toStack());
@@ -349,7 +335,7 @@ public final class FertilizerPlaytestWorld {
         plant.sign(ACID_CELL.offset(-2, -1, 2), "亜硫酸の電解（硫酸）");
         plant.sign(PHOSPHORIC.offset(-1, -2, 4), "リン酸");
         plant.sign(PHOSPHATE.offset(-1, -3, 4), "リン酸肥料");
-        plant.sign(SYNGAS_VESSEL.offset(-1, -2, 4), "混合ガス槽（窒素＋水素）");
+        plant.sign(SYNGAS_VESSEL.offset(-1, 0, 4), "混合ガスホルダー（窒素＋水素）");
         plant.sign(FEED_COMPRESSOR.offset(0, -3, 2), "窒素・水素の圧縮機");
         plant.sign(CONVERTER.offset(-1, -2, 4), "アンモニア合成塔");
         plant.sign(COOLER.offset(0, 0, 3), "冷却器");
@@ -443,22 +429,26 @@ public final class FertilizerPlaytestWorld {
         ServerLevel level = event.getServer().overworld();
         try {
             serverTicks++;
-            if (serverTicks == 5 || serverTicks == 40) plant.correctDrives(syngas::wrongWay);
+            if (serverTicks == 5 || serverTicks == 40) plant.correctDrives((pos, speed) -> speed < 0);
             if (serverTicks == 20) {
-                syngas.start();
                 plant.supply(WATER_CELL.south(3), new FluidStack(Fluids.WATER, 1_000));
                 plant.supply(SO2_TOWER.above(7), new FluidStack(Fluids.WATER, 1_000));
                 plant.supply(PHOSPHORIC.offset(-4, 2, 1), new FluidStack(Fluids.WATER, 1_000));
                 plant.supply(COOLANT, net.createplant.thermal.FluidForm.LIQUID_NITROGEN.stack(1_000));
                 startCells(level);
+                GunpowderPlant.drive(level, FEED_COMPRESSOR, 0);
             }
             if (serverTicks < 20) return;
             var converter = (ReactionTowerBlockEntity) level.getBlockEntity(CONVERTER.offset(1, 0, 1));
             var separator = (AmmoniaSeparatorBlockEntity) level.getBlockEntity(SEPARATOR);
             var basin = (BasinBlockEntity) level.getBlockEntity(NPK_BASIN);
             var air = (FractionatingColumnBlockEntity) level.getBlockEntity(AIR_COLUMN);
-            mark("syngasMade", !syngas.gasifierEntity().fluid(2).isEmpty());
             mark("airSeparating", air != null && air.status().equals("running"));
+            if (!compressing && GunpowderPlant.mixed(level, SYNGAS_VESSEL)) {
+                compressing = true;
+                GunpowderPlant.drive(level, FEED_COMPRESSOR, 256);
+            }
+            mark("compressing", compressing);
             mark("liquidAmmonia", separator != null && !separator.liquid().isEmpty());
             int npk = count(level, NPK_CHEST, CEItems.NPK_FERTILIZER.get()) + count(level, NPK_BASIN, CEItems.NPK_FERTILIZER.get());
             mark("npkFertilizer", npk > 0);
@@ -499,14 +489,13 @@ public final class FertilizerPlaytestWorld {
                 }
                 var tower = (net.createplant.block.entity.AbsorptionTowerBlockEntity) level.getBlockEntity(SO2_TOWER);
                 LOG.info("{} SO2 tower status={}", TAG, tower == null ? "-" : tower.status());
-                var gasifier = syngas.gasifierEntity();
                 var mix = level.getCapability(Capabilities.FluidHandler.BLOCK, SYNGAS_VESSEL, null);
                 var nitrogen = new StringBuilder();
                 for (var pos : plant.LINES) if (pos.getY() == Y + 13 && pos.getZ() < -13) {
                     var stack = net.createplant.transport.PipeMaterial.contents(level.getBlockEntity(pos));
                     if (!stack.isEmpty()) nitrogen.append(pos.getX()).append(' ');
                 }
-                LOG.info("{} gasifier={} coal={} gas={} N2+H2 tank={} N2 pipes with gas at x={}", TAG, gasifier.status(), gasifier.itemCount(0), gasifier.fluid(2).getAmount(),
+                LOG.info("{} N2+H2 holder={} N2 pipes with gas at x={}", TAG,
                     mix == null ? "-" : PlaytestPlant.describeAll(mix), nitrogen);
             }
             PlaytestPlant.require(serverTicks < TIMEOUT, "The plant stalled: " + REPORT);

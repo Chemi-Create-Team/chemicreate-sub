@@ -4,11 +4,16 @@ import com.simibubi.create.AllBlocks;
 import com.simibubi.create.content.processing.burner.BlazeBurnerBlock;
 import java.util.List;
 import net.createplant.CreatePlant;
+import net.createplant.block.PressureValveBlock;
+import net.createplant.block.entity.GasHolderBlockEntity;
+import net.createplant.block.entity.PressureValveBlockEntity;
+import net.createplant.registry.CEPressure;
 import net.createplant.mixture.GasMixturePort;
 import net.createplant.mixture.MixtureContents;
 import net.createplant.mixture.MixtureHelper;
 import net.createplant.recipe.EntrainedGasificationRecipe;
 import net.createplant.registry.CEFluids;
+import net.createplant.registry.CEItems;
 import net.createplant.registry.CEMixtures;
 import net.createplant.registry.CEProcessFluids;
 import net.createplant.thermal.Compression;
@@ -214,6 +219,68 @@ public final class SyngasMixtureGameTests {
         h.assertTrue(inputs.size() == 3 && fluids.stream().allMatch(f -> f.getAmount() == 1000)
             && fluids.stream().anyMatch(f -> f.is(CEProcessFluids.CARBON_MONOXIDE.get())) && fluids.stream().anyMatch(f -> f.is(CEFluids.HYDROGEN_GAS.get()))
             && fluids.stream().noneMatch(f -> f.getFluid() == CEProcessFluids.PURIFIED_SYNGAS.get()), "Oxo: propylene + CO + H2 1000 each");
+        h.succeed();
+    }
+
+    @GameTest(template = "test_petrochemical")
+    public static void tailGasMixtureThrottlesThroughTheReducingValveIntoTheBurner(GameTestHelper h) {
+        var at = new BlockPos(2, 2, 2);
+        h.setBlock(at, CEPressure.REDUCER.get().defaultBlockState().setValue(PressureValveBlock.FACING, Direction.EAST).setValue(PressureValveBlock.AXIS, Direction.Axis.X));
+        var valve = (PressureValveBlockEntity) h.getBlockEntity(at);
+        var feed = FluidState.with(mixture(CEProcessFluids.CARBON_MONOXIDE.get(), 500, CEFluids.HYDROGEN_GAS.get(), 300, CEProcessFluids.CARBON_DIOXIDE.get(), 200), 300, 8e5);
+        h.assertTrue(valve.port(Direction.WEST).fill(feed, EXECUTE) == 1000, "The valve takes the tail gas");
+        valve.tick();
+        var out = valve.port(Direction.EAST).drain(4000, IFluidHandler.FluidAction.SIMULATE);
+        h.assertTrue(MixtureHelper.isMixture(out) && out.getAmount() == 1000, "The whole mixture leaves: " + out);
+        h.assertTrue(FluidState.pascal(out) <= GasHolderBlockEntity.PRESSURE && FluidState.kelvin(out) < 300 && FluidState.kelvin(out) > 280,
+            "Outlet " + FluidState.pascal(out) + " Pa " + FluidState.kelvin(out) + " K");
+        h.assertTrue(MixtureHelper.extractContents(out).amounts().equals(MixtureHelper.extractContents(feed).amounts()), "Composition kept: " + MixtureHelper.extractContents(out).amounts());
+        var burnerAt = new BlockPos(5, 2, 5);
+        h.setBlock(burnerAt, AllBlocks.BLAZE_BURNER.getDefaultState().setValue(BlazeBurnerBlock.HEAT_LEVEL, BlazeBurnerBlock.HeatLevel.SMOULDERING));
+        var burner = h.getLevel().getCapability(Capabilities.FluidHandler.BLOCK, h.absolutePos(burnerAt), Direction.DOWN);
+        var drained = valve.port(Direction.EAST).drain(4000, EXECUTE);
+        h.assertTrue(burner.fill(drained, EXECUTE) == 1000 && burner.getFluidInTank(0).getAmount() == 800,
+            "The burner takes the throttled tail gas whole, burns its CO and H2 and lets the CO2 ride: " + burner.getFluidInTank(0).getAmount());
+        h.succeed();
+    }
+
+    @GameTest(template = "test_fractionation")
+    public static void theIronFtTowerRunsOnAWashedCarbonMonoxideHydrogenMixtureAndTheSurplusLeavesTheTop(GameTestHelper h) {
+        var ft = ReactionTowerGameTests.tower(h.getLevel(), h.absolutePos(new BlockPos(5, 3, 5)), 3, CEItems.IRON_FT_CATALYST_CORE.toStack());
+        h.runAfterDelay(5, () -> {
+            ReactionTowerGameTests.heat(ft);
+            var feed = FluidState.with(mixture(CEProcessFluids.CARBON_MONOXIDE.get(), 600, CEFluids.HYDROGEN_GAS.get(), 1000, CEProcessFluids.CARBON_DIOXIDE.get(), 200), 293.15, 2e6);
+            var port = ReactionTowerGameTests.port(ft);
+            int taken = port.fill(feed, EXECUTE);
+            h.assertTrue(taken == 1800, "The tower takes the whole washed mixture: " + taken + " " + ft.tank(0) + " " + ft.tank(1));
+            h.assertTrue(ft.tank(0).getAmount() == 500 && ft.tank(1).getAmount() == 1000,
+                "It takes carbon monoxide and hydrogen 1 : 2, two batches: " + ft.tank(0).getAmount() + " CO " + ft.tank(1).getAmount() + " H2");
+            for (int i = 0; i < 40; i++) ft.process(10);
+            int crude = 0;
+            for (int i = 0; i < 4; i++) if (ft.tank(i).is(CEProcessFluids.SYNTHETIC_CRUDE_OIL.get())) crude += ft.tank(i).getAmount();
+            h.assertTrue(ft.tank(0).isEmpty() && ft.tank(1).isEmpty() && crude == 1000, "The feed is spent into synthetic crude: " + crude + " " + ft.status() + " " + ft.tank(0) + " " + ft.tank(1) + " " + ft.tank(2) + " " + ft.tank(3));
+            var top = h.getLevel().getCapability(Capabilities.FluidHandler.BLOCK, ft.getBlockPos().offset(-1, 2, 0), Direction.WEST);
+            var surplus = MixtureHelper.extractContents(top.drain(Integer.MAX_VALUE, EXECUTE)).amounts();
+            h.assertTrue(surplus.getOrDefault(BuiltInRegistries.FLUID.getKey(CEProcessFluids.CARBON_MONOXIDE.get()), 0) == 100
+                && surplus.getOrDefault(BuiltInRegistries.FLUID.getKey(CEProcessFluids.CARBON_DIOXIDE.get()), 0) == 200 && surplus.size() == 2,
+                "The surplus carbon monoxide and the carbon dioxide leave by the top: " + surplus);
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = "test_rbmk", timeoutTicks = 100)
+    public static void aGasHolderTakesASecondGasAndGivesTheMixture(GameTestHelper h) {
+        var holder = GasBellGameTests.build(h.getLevel(), h.absolutePos(GasBellGameTests.BASE), 3, 3);
+        var port = h.getLevel().getCapability(Capabilities.FluidHandler.BLOCK, holder.getBlockPos(), Direction.DOWN);
+        var nitrogen = FluidState.with(new FluidStack(CEFluids.NITROGEN_GAS.get(), 1000), 293.15, GasHolderBlockEntity.PRESSURE);
+        var hydrogen = FluidState.with(new FluidStack(CEFluids.HYDROGEN_GAS.get(), 3000), 293.15, GasHolderBlockEntity.PRESSURE);
+        h.assertTrue(port.fill(nitrogen, EXECUTE) == 1000 && port.fill(hydrogen, EXECUTE) == 3000, "The holder takes nitrogen, then hydrogen: " + holder.gas().getFluid());
+        var stored = holder.gas().getFluid();
+        h.assertTrue(MixtureHelper.isMixture(stored) && stored.getAmount() == 4000 && amountOf(stored, CEFluids.NITROGEN_GAS.get()) == 1000 && amountOf(stored, CEFluids.HYDROGEN_GAS.get()) == 3000,
+            "One mixture of 1 : 3 is held: " + MixtureHelper.extractContents(stored).amounts());
+        var out = port.drain(4000, EXECUTE);
+        h.assertTrue(MixtureHelper.isMixture(out) && out.getAmount() == 4000 && amountOf(out, CEFluids.HYDROGEN_GAS.get()) == 3000 && holder.gas().isEmpty(),
+            "It gives the 1 : 3 mixture: " + out);
         h.succeed();
     }
 }
