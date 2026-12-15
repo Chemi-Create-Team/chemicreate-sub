@@ -73,7 +73,7 @@ public final class AmmoniaGunpowderPlaytestWorld {
     private static final int TIMEOUT = Integer.getInteger("createplant.ammoniaGunpowderTicks", 200_000), Y = -60, PLAYTEST_TICK_RATE = 100, NITROGEN_RPM = Integer.getInteger("createplant.ammoniaNitrogenRpm", 4), HYDROGEN_RPM = Integer.getInteger("createplant.ammoniaHydrogenRpm", 15), TRICKLE_RPM = Integer.getInteger("createplant.ammoniaTrickleRpm", 1);
     /** Units along the line, west to east; every port row is z=0. A vessel or tower is given by its corner. */
     private static final BlockPos LN2 = at(7, 0, 3), EVAPORATOR_N2 = at(13, 0, 3), NITROGEN_HOLDER = at(16, 0, -1), HYDROGEN_HOLDER = at(18, 0, -10), CELL = at(24, 1, -9),
-        COMPRESSOR = at(25, 1, 0), CONVERTER = at(30, 0, -1), COOLER = at(37, 0, 0), SEPARATOR = at(44, 1, 0), EVAPORATOR = at(50, 0, -1),
+        COMPRESSOR = at(25, 1, -1), CONVERTER = at(30, 0, -1), COOLER = at(37, 0, 0), SEPARATOR = at(44, 1, 0), EVAPORATOR = at(50, 0, -1),
         OXIDIZER = at(56, 0, -1), NITRIC_COOLER = at(63, 0, 0), COLUMN = at(70, 0, -1), DIOXIDE = at(76, 0, -1), ABSORBER = at(84, 0, 0), NITRATE = at(90, 1, -1),
         BASIN = at(95, 0, -1), CHEST = BASIN.east();
     private static final Map<String, Object> REPORT = new LinkedHashMap<>();
@@ -197,8 +197,8 @@ public final class AmmoniaGunpowderPlaytestWorld {
         GunpowderPlant.creative(CELL.south(3), true);
         // Compression and synthesis.
         plant.compressor(COMPRESSOR, 256);
+        plant.support(COMPRESSOR.south());
         plant.support(COMPRESSOR.south(2));
-        plant.support(COMPRESSOR.south(3));
         var converter = ReactionTowerGameTests.tower(level, CONVERTER, 6, ItemStack.EMPTY);
         for (int i = 0; i < 6; i++) converter.insert(CEItems.IRON_CATALYST.toStack());
         plant.burner(CONVERTER.below(), BlazeBurnerBlock.HeatLevel.KINDLED);

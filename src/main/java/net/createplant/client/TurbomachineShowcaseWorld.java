@@ -27,7 +27,7 @@ import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 /** Showcase of the centrifugal gas compressor and the expansion turbine placed side by side in a flat world with Create pipes, motors and tanks around them; the gas tanks are filled so they run.
  *  -Dcreateplant.turbomachineShots "x,y,z,lookX,lookY,lookZ;..." (absolute eye position and look-at point) saves screenshots/turbomachine-N.png, then quits. */
 public final class TurbomachineShowcaseWorld {
-    private static final String DEFAULT_SHOTS = "6,-54,-9,0.5,-58.5,0.5;-7,-50,9,0.5,-58,0.5;-4,-57,-4,0.5,-58.5,0.5;20,-54,-9,14.5,-58.5,0.5;7,-50,9,14.5,-58,0.5;10,-57,-4,14.5,-58.5,0.5";
+    private static final String DEFAULT_SHOTS = "32.5,-54.5,-4.5,28.5,-58.5,0.5;34,-54,5,28.5,-58.5,2;24,-54,6,28.5,-58.5,2;35,-54.5,1,28.5,-58.5,1.5;46.5,-54.5,-4.5,42.5,-58.5,0.5;48,-54,5,42.5,-58.5,2;38,-54,6,42.5,-58.5,2;49,-54.5,1,42.5,-58.5,1.5";
     private static final String[] SHOTS = System.getProperty("createplant.turbomachineShots", DEFAULT_SHOTS).split(";");
     private static final int G = -60;
     private static int phase, ticks, shot;
@@ -78,20 +78,20 @@ public final class TurbomachineShowcaseWorld {
     }
 
     private static void build(ServerLevel level) {
-        machine(level, 0, false);
-        machine(level, 14, true);
+        machine(level, 28, false);
+        machine(level, 42, true);
     }
 
     /** A compressor or expansion turbine facing north at {@code x}: a tank on a pipe at the eye, a pipe up from the discharge (turbine: inlet) to a tank, a shaft and a motor behind it. */
     private static void machine(ServerLevel level, int x, boolean expands) {
         BlockPos c = new BlockPos(x, G + 1, 0);
         net.createplant.block.CentrifugalTurbomachineBlock.place(level, c, Direction.NORTH, expands);
-        for (int y = G + 3; y <= G + 5; y++) pipe(level, new BlockPos(x + 1, y, -1), Direction.UP, Direction.DOWN);
-        pipe(level, new BlockPos(x + 1, G + 6, -1), Direction.DOWN, Direction.EAST);
-        pipe(level, new BlockPos(x + 2, G + 6, -1), Direction.WEST, Direction.EAST);
-        BlockPos high = new BlockPos(x + 3, G + 6, -1);
+        for (int y = G + 3; y <= G + 5; y++) pipe(level, new BlockPos(x + 1, y, 0), Direction.UP, Direction.DOWN);
+        pipe(level, new BlockPos(x + 1, G + 6, 0), Direction.DOWN, Direction.EAST);
+        pipe(level, new BlockPos(x + 2, G + 6, 0), Direction.WEST, Direction.EAST);
+        BlockPos high = new BlockPos(x + 3, G + 6, 0);
         level.setBlock(high, AllBlocks.FLUID_TANK.getDefaultState(), 3);
-        for (int i = 2; i <= 5; i++) {
+        for (int i = 1; i <= 5; i++) {
             pipe(level, new BlockPos(x, G + 1, -i), Direction.NORTH, Direction.SOUTH);
             level.setBlock(new BlockPos(x, G + 1, i), AllBlocks.SHAFT.getDefaultState().setValue(BlockStateProperties.AXIS, Direction.Axis.Z), 3);
         }

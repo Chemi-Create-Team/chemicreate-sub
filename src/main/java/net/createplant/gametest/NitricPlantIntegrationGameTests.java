@@ -108,9 +108,8 @@ public final class NitricPlantIntegrationGameTests {
     }
     private static FluidStack compress(GameTestHelper h,CompressionStage stage,FluidStack feed){
         var centre=stage.machine().getBlockPos();
-        ((com.simibubi.create.content.kinetics.base.KineticBlockEntity)h.getLevel().getBlockEntity(CentrifugalTurbomachineBlock.cell(centre,Direction.NORTH,0,0,1))).setSpeed(256);
-        var input=capability(h.getLevel(),CentrifugalTurbomachineBlock.cell(centre,Direction.NORTH,0,0,-1),Direction.NORTH,"compressor inlet");
-        var output=capability(h.getLevel(),CentrifugalTurbomachineBlock.cell(centre,Direction.NORTH,1,1,-1),Direction.UP,"compressor outlet");
+        var input=capability(h.getLevel(),CentrifugalTurbomachineBlock.cell(centre,Direction.NORTH,0,0),Direction.NORTH,"compressor inlet");
+        var output=capability(h.getLevel(),CentrifugalTurbomachineBlock.cell(centre,Direction.NORTH,1,1),Direction.UP,"compressor outlet");
         var result=FluidStack.EMPTY;int accepted=0;
         for(int i=0;i<10000 && (accepted<feed.getAmount() || !stage.machine().inlet().isEmpty() || !stage.machine().outlet().isEmpty());i++){
             accepted+=input.fill(net.createplant.mixture.MixtureHelper.portion(feed,feed.getAmount()-accepted),EXECUTE);stage.machine().tick();var parcel=output.drain(Integer.MAX_VALUE,EXECUTE);
@@ -158,12 +157,12 @@ public final class NitricPlantIntegrationGameTests {
 
     private record CompressionStage(CentrifugalTurbomachineBlockEntity machine) { }
 
-    /** A turbomachine facing north: gas enters its north eye and leaves upward; a creative motor turns the south eye through a shaft. */
+    /** A turbomachine facing north: gas enters its north eye and leaves upward; a creative motor turns its back face through a shaft. */
     private static CompressionStage compressor(ServerLevel level,BlockPos centre) {
         CentrifugalTurbomachineBlock.place(level,centre,Direction.NORTH);
-        level.setBlock(centre.south(2),AllBlocks.SHAFT.getDefaultState().setValue(com.simibubi.create.content.kinetics.simpleRelays.ShaftBlock.AXIS,Direction.Axis.Z),3);
-        level.setBlock(centre.south(3),AllBlocks.CREATIVE_MOTOR.getDefaultState().setValue(com.simibubi.create.content.kinetics.base.DirectionalKineticBlock.FACING,Direction.NORTH),3);
-        ((com.simibubi.create.content.kinetics.motor.CreativeMotorBlockEntity)level.getBlockEntity(centre.south(3))).generatedSpeed.setValue(256);
+        level.setBlock(centre.south(),AllBlocks.SHAFT.getDefaultState().setValue(com.simibubi.create.content.kinetics.simpleRelays.ShaftBlock.AXIS,Direction.Axis.Z),3);
+        level.setBlock(centre.south(2),AllBlocks.CREATIVE_MOTOR.getDefaultState().setValue(com.simibubi.create.content.kinetics.base.DirectionalKineticBlock.FACING,Direction.NORTH),3);
+        ((com.simibubi.create.content.kinetics.motor.CreativeMotorBlockEntity)level.getBlockEntity(centre.south(2))).generatedSpeed.setValue(256);
         return new CompressionStage((CentrifugalTurbomachineBlockEntity)level.getBlockEntity(centre));
     }
 

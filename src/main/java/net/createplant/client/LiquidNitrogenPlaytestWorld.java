@@ -240,7 +240,7 @@ public final class LiquidNitrogenPlaytestWorld {
         trains = new BlockPos[TRAINS];
         for (int i = 0; i < TRAINS; i++) {
             int x = 8 + 4 * i;
-            trains[i] = at(x, 1, 0);
+            trains[i] = at(x, 1, -1);
             plant.compressor(trains[i], TRAIN_RPM);
             if (i < TRAINS - 1) tee(at(x, 1, -3), S);
             plant.route(S, at(x, 1, -2), List.of(), S);
@@ -321,11 +321,11 @@ public final class LiquidNitrogenPlaytestWorld {
         int xl = xe + 4 * (EXPANDERS + BRAKES) - 4;
         for (int i = 0; i < EXPANDERS + BRAKES; i++) {
             int x = xe + 4 * i;
-            BlockPos c = at(x, 1, zr);
+            BlockPos c = at(x, 1, zr - 1);
             turbo(c, i < EXPANDERS);
-            plant.put(at(x, 1, zr + 2), AllBlocks.SHAFT.getDefaultState().setValue(BlockStateProperties.AXIS, Direction.Axis.Z));
-            plant.put(at(x, 1, zr + 3), AllBlocks.GEARBOX.getDefaultState().setValue(BlockStateProperties.AXIS, Direction.Axis.Y));
-            if (i < EXPANDERS + BRAKES - 1) for (int k = 1; k <= 3; k++) plant.put(at(x + k, 1, zr + 3), AllBlocks.SHAFT.getDefaultState().setValue(BlockStateProperties.AXIS, Direction.Axis.X));
+            plant.put(at(x, 1, zr), AllBlocks.SHAFT.getDefaultState().setValue(BlockStateProperties.AXIS, Direction.Axis.Z));
+            plant.put(at(x, 1, zr + 1), AllBlocks.GEARBOX.getDefaultState().setValue(BlockStateProperties.AXIS, Direction.Axis.Y));
+            if (i < EXPANDERS + BRAKES - 1) for (int k = 1; k <= 3; k++) plant.put(at(x + k, 1, zr + 1), AllBlocks.SHAFT.getDefaultState().setValue(BlockStateProperties.AXIS, Direction.Axis.X));
             if (i < EXPANDERS) {
                 expanders[i] = c;
                 plant.route(Direction.DOWN, at(x + 1, 5, zr - 1), List.of(at(x + 1, 3, zr - 1)), Direction.DOWN);
@@ -341,7 +341,7 @@ public final class LiquidNitrogenPlaytestWorld {
             }
         }
         if (EXPANDERS > 1) { manifold(xe + 1, xe + 4 * (EXPANDERS - 1) - 1, 1, 6, S, xe + 4, true); tee(at(xe + 4 * (EXPANDERS - 1), 1, 6), Direction.WEST); }
-        plant.motor(at(xl + 1, 1, zr + 3), W, SHAFT_RPM);
+        plant.motor(at(xl + 1, 1, zr + 1), W, SHAFT_RPM);
 
         if (GUNPOWDER) GunpowderPlant.build(plant, level, nitrogenTank);
         plant.driveAll();

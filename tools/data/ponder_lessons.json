@@ -4915,29 +4915,29 @@
     "zh_cn": "每个方块的管容积为500 mB。停留时间为管容积除以流量，因此反应器越长或流量越小，转化越多。"
   },
   "centrifugal_compressor.machine": {
-    "en_us": "Placing the item builds a 3×3×3 machine with the clicked block as its bottom middle. All 27 cells must be free. It is one volute casing with its bearing housing on a pedestal.",
-    "ja_jp": "アイテムを置くと3×3×3の機械が組み上がります。クリックした位置が最下段の中央になり、27マスすべてが空いている必要があります。台座に載った1つの渦巻ケーシングと軸受ハウジングでできています。",
-    "zh_cn": "放置物品即可组装出3×3×3的机器，点击位置为最下层中央，27格必须全部为空。它由一个蜗壳和台座上的轴承箱组成。"
+    "en_us": "Placing the item builds a 3×3×1 machine, three wide, three high and one deep, with the clicked block as its bottom middle. All 9 cells must be free. It is a single volute casing on a small foot.",
+    "ja_jp": "アイテムを置くと幅3×高さ3×奥行き1の機械が組み上がります。クリックした位置が最下段の中央になり、9マスすべてが空いている必要があります。小さな脚に載った1つの渦巻ケーシングだけでできています。",
+    "zh_cn": "放置物品即可组装出宽3、高3、深1的机器，点击位置为最下层中央，9格必须全部为空。它只是一个带小底脚的蜗壳。"
   },
   "centrifugal_compressor.eye": {
-    "en_us": "Gas enters at the axial eye on the front face. Feed it with a pipe or pump. The eye only takes gas in.",
-    "ja_jp": "ガスは前面の軸方向の吸込口（アイ）から入ります。配管やポンプで送ります。この口はガスを入れるだけです。",
-    "zh_cn": "气体从正面的轴向吸入口（叶轮眼）进入，用管道或泵输送。该口只进气。"
+    "en_us": "Gas enters at the axial eye on the front face of the centre block. Feed it with a pipe or pump. The eye only takes gas in.",
+    "ja_jp": "ガスは中央ブロックの前面にある軸方向の吸込口（アイ）から入ります。配管やポンプで送ります。この口はガスを入れるだけです。",
+    "zh_cn": "气体从中央方块正面的轴向吸入口（叶轮眼）进入，用管道或泵输送。该口只进气。"
   },
   "centrifugal_compressor.shaft": {
-    "en_us": "The back end takes a Create shaft. The compressor works at 16 RPM or more, and the shaft network carries its load.",
-    "ja_jp": "後端にはCreateのシャフトをつなぎます。16 RPM以上で圧縮し、その負荷は軸のネットワークが負います。",
-    "zh_cn": "后端连接机械动力传动轴。转速达到16 RPM以上才会压缩，其负载由轴网络承担。"
+    "en_us": "A Create shaft, cogwheel or motor joins the back face of the casing directly, at the rotor centre. The compressor works at 16 RPM or more, and the shaft network carries its load.",
+    "ja_jp": "ケーシング背面の中心、ローターの軸の位置に、Createのシャフト・歯車・モーターを直接つなぎます。16 RPM以上で圧縮し、その負荷は軸のネットワークが負います。",
+    "zh_cn": "机械动力的传动轴、齿轮或电机直接连接在蜗壳背面的转子中心。转速达到16 RPM以上才会压缩，其负载由轴网络承担。"
   },
   "centrifugal_compressor.nozzle": {
-    "en_us": "A nozzle on the top of the west column, at the front, is a second suction. A different gas fed here joins the eye's gas as one mixture before compression, as two lines meet at a suction header. The pressure ratio follows the mixture's heat capacity.",
-    "ja_jp": "前面の西側の列の上にあるノズルは2つ目の吸込口です。ここから別のガスを送ると、吸込ヘッダーで2本の配管が合流するように、圧縮の前にアイのガスと1つの混合気体になります。圧力比は混合気体の比熱で決まります。",
-    "zh_cn": "正面西侧一列顶部的喷嘴是第二个吸入口。从这里送入另一种气体，就像两条管线在吸入总管汇合一样，压缩前与叶轮眼的气体混成一种混合气体。压力比取决于混合气体的比热。"
+    "en_us": "A nozzle on top of the west column is a second suction. A different gas fed here joins the eye's gas as one mixture before compression, as two lines meet at a suction header. The pressure ratio follows the mixture's heat capacity.",
+    "ja_jp": "西側の列の上にあるノズルは2つ目の吸込口です。ここから別のガスを送ると、吸込ヘッダーで2本の配管が合流するように、圧縮の前にアイのガスと1つの混合気体になります。圧力比は混合気体の比熱で決まります。",
+    "zh_cn": "西侧一列顶部的喷嘴是第二个吸入口。从这里送入另一种气体，就像两条管线在吸入总管汇合一样，压缩前与叶轮眼的气体混成一种混合气体。压力比取决于混合气体的比热。"
   },
   "centrifugal_compressor.discharge": {
-    "en_us": "Compressed gas leaves upward from the top cell of the east column at the front, the tangential discharge. Gas fed in here is not expanded: this machine only compresses.",
-    "ja_jp": "圧縮ガスは前面の東側の列の最上段、接線方向の吐出口から上向きに出ます。ここへ送ったガスは膨張しません。この機械は圧縮するだけです。",
-    "zh_cn": "压缩气体从正面东侧一列的顶部切向排出口向上排出。从这里送入的气体不会膨胀：这台机器只压缩。"
+    "en_us": "Compressed gas leaves upward from the top cell of the east column, the tangential discharge. Gas fed in here is not expanded: this machine only compresses.",
+    "ja_jp": "圧縮ガスは東側の列の最上段、接線方向の吐出口から上向きに出ます。ここへ送ったガスは膨張しません。この機械は圧縮するだけです。",
+    "zh_cn": "压缩气体从东侧一列的顶部切向排出口向上排出。从这里送入的气体不会膨胀：这台机器只压缩。"
   },
   "centrifugal_compressor.ratio": {
     "en_us": "The pressure ratio grows with the rotation speed: about eight at 128 RPM for air, at most sixteen. A gas with a higher heat capacity is compressed less. The gas leaves at the temperature it came in at, and faster rotation also moves more gas.",
@@ -4960,24 +4960,24 @@
     "zh_cn": "离心式气体压缩机"
   },
   "expansion_turbine.machine": {
-    "en_us": "Placing the item builds a 3×3×3 machine with the clicked block as its bottom middle. All 27 cells must be free. It is one volute casing with its bearing housing on a pedestal.",
-    "ja_jp": "アイテムを置くと3×3×3の機械が組み上がります。クリックした位置が最下段の中央になり、27マスすべてが空いている必要があります。台座に載った1つの渦巻ケーシングと軸受ハウジングでできています。",
-    "zh_cn": "放置物品即可组装出3×3×3的机器，点击位置为最下层中央，27格必须全部为空。它由一个蜗壳和台座上的轴承箱组成。"
+    "en_us": "Placing the item builds a 3×3×1 machine, three wide, three high and one deep, with the clicked block as its bottom middle. All 9 cells must be free. It is a single volute casing on a small foot.",
+    "ja_jp": "アイテムを置くと幅3×高さ3×奥行き1の機械が組み上がります。クリックした位置が最下段の中央になり、9マスすべてが空いている必要があります。小さな脚に載った1つの渦巻ケーシングだけでできています。",
+    "zh_cn": "放置物品即可组装出宽3、高3、深1的机器，点击位置为最下层中央，9格必须全部为空。它只是一个带小底脚的蜗壳。"
   },
   "expansion_turbine.inlet": {
-    "en_us": "High-pressure gas enters at the top cell of the east column at the front, the tangential inlet of the casing. Feed it with a pipe or pump. Gas fed at the exhaust is not compressed: this machine only expands.",
-    "ja_jp": "高圧ガスは前面の東側の列の最上段、ケーシングの接線方向の入口から入ります。配管やポンプで送ります。排気口へ送ったガスは圧縮されません。この機械は膨張させるだけです。",
-    "zh_cn": "高压气体从正面东侧一列的顶部、蜗壳的切向入口进入，用管道或泵输送。从排气口送入的气体不会被压缩：这台机器只膨胀。"
+    "en_us": "High-pressure gas enters at the top cell of the east column, the tangential inlet of the casing. Feed it with a pipe or pump. Gas fed at the exhaust is not compressed: this machine only expands.",
+    "ja_jp": "高圧ガスは東側の列の最上段、ケーシングの接線方向の入口から入ります。配管やポンプで送ります。排気口へ送ったガスは圧縮されません。この機械は膨張させるだけです。",
+    "zh_cn": "高压气体从东侧一列的顶部、蜗壳的切向入口进入，用管道或泵输送。从排气口送入的气体不会被压缩：这台机器只膨胀。"
   },
   "expansion_turbine.exhaust": {
-    "en_us": "The gas leaves at the axial eye on the front face, one pressure step lower and colder. Take it away with a pipe or pump.",
-    "ja_jp": "ガスは前面の軸方向のアイから、圧力が1段下がって冷えた状態で出ます。配管やポンプで取り出します。",
-    "zh_cn": "气体从正面的轴向叶轮眼排出，压力降低一级并且温度更低，用管道或泵取走。"
+    "en_us": "The gas leaves at the axial eye on the front face of the centre block, one pressure step lower and colder. Take it away with a pipe or pump.",
+    "ja_jp": "ガスは中央ブロックの前面の軸方向のアイから、圧力が1段下がって冷えた状態で出ます。配管やポンプで取り出します。",
+    "zh_cn": "气体从中央方块正面的轴向叶轮眼排出，压力降低一级并且温度更低，用管道或泵取走。"
   },
   "expansion_turbine.shaft": {
-    "en_us": "The back end takes a Create shaft, and the turbine runs only while the network turns it at 16 RPM or more. It gives the work back: the drive lowers the stress load of the shaft network.",
-    "ja_jp": "後端にはCreateのシャフトをつなぎます。ネットワークが16 RPM以上で回している間だけ動作します。動力は返され、軸のネットワークの応力負荷が減ります。",
-    "zh_cn": "后端连接机械动力传动轴，只有网络以16 RPM以上带动时涡轮才会运转。它会返还动力：驱动端会减小轴网络的应力负载。"
+    "en_us": "A Create shaft, cogwheel or motor joins the back face of the casing directly, at the rotor centre, and the turbine runs only while the network turns it at 16 RPM or more. It gives the work back: the drive lowers the stress load of the shaft network.",
+    "ja_jp": "ケーシング背面の中心、ローターの軸の位置に、Createのシャフト・歯車・モーターを直接つなぎます。ネットワークが16 RPM以上で回している間だけ動作します。動力は返され、軸のネットワークの応力負荷が減ります。",
+    "zh_cn": "机械动力的传动轴、齿轮或电机直接连接在蜗壳背面的转子中心，只有网络以16 RPM以上带动时涡轮才会运转。它会返还动力：驱动端会减小轴网络的应力负载。"
   },
   "expansion_turbine.cooling": {
     "en_us": "The gas cools by the work the shaft takes, best when the rotor turns near its optimal speed, and it may condense. With no other load on the network the gas is only throttled and does not cool.",

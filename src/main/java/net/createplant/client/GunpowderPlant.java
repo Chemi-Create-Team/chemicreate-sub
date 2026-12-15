@@ -310,7 +310,7 @@ final class GunpowderPlant {
 
     /** Turns the motor behind a compressor's shaft to {@code rpm}. */
     static void drive(ServerLevel level, BlockPos compressor, int rpm) {
-        ((com.simibubi.create.content.kinetics.motor.CreativeMotorBlockEntity) level.getBlockEntity(compressor.south(3))).generatedSpeed.setValue(rpm);
+        ((com.simibubi.create.content.kinetics.motor.CreativeMotorBlockEntity) level.getBlockEntity(compressor.south(2))).generatedSpeed.setValue(rpm);
     }
 
     /** Whether both holders hold gas to feed the compressor's suction: the first hydrogen alone only lifts about threefold, below what the converter takes, so the feeds and the compressor start on both gases. */

@@ -297,16 +297,15 @@ public final class SyngasMixtureGameTests {
         Direction facing = Direction.NORTH;
         CentrifugalTurbomachineBlock.place(level, centre, facing);
         var machine = (CentrifugalTurbomachineBlockEntity) level.getBlockEntity(centre);
-        var eye = level.getCapability(Capabilities.FluidHandler.BLOCK, CentrifugalTurbomachineBlock.cell(centre, facing, 0, 0, -1), facing);
-        var nozzle = level.getCapability(Capabilities.FluidHandler.BLOCK, CentrifugalTurbomachineBlock.cell(centre, facing, -1, 1, -1), Direction.UP);
-        var backNozzle = level.getCapability(Capabilities.FluidHandler.BLOCK, CentrifugalTurbomachineBlock.cell(centre, facing, -1, 1, 1), Direction.UP);
+        var eye = level.getCapability(Capabilities.FluidHandler.BLOCK, CentrifugalTurbomachineBlock.cell(centre, facing, 0, 0), facing);
+        var nozzle = level.getCapability(Capabilities.FluidHandler.BLOCK, CentrifugalTurbomachineBlock.cell(centre, facing, -1, 1), Direction.UP);
         var nitrogen = FluidState.with(new FluidStack(CEFluids.NITROGEN_GAS.get(), 200), 300, FluidState.ATMOSPHERIC_PA);
         var hydrogen = FluidState.with(new FluidStack(CEFluids.HYDROGEN_GAS.get(), 600), 300, FluidState.ATMOSPHERIC_PA);
         h.assertTrue(eye != null && nozzle != null && eye.fill(nitrogen, EXECUTE) == 200 && nozzle.fill(hydrogen, EXECUTE) == 600, "The eye takes the nitrogen and the nozzle beside it the hydrogen");
         var suction = machine.inlet().getFluid();
         h.assertTrue(MixtureHelper.isMixture(suction) && amountOf(suction, CEFluids.NITROGEN_GAS.get()) == 200 && amountOf(suction, CEFluids.HYDROGEN_GAS.get()) == 600,
             "The suction holds one 1 : 3 mixture: " + suction);
-        BlockPos shaft = CentrifugalTurbomachineBlock.cell(centre, facing, 0, 0, 2), motor = CentrifugalTurbomachineBlock.cell(centre, facing, 0, 0, 3);
+        BlockPos shaft = centre.relative(facing.getOpposite()), motor = shaft.relative(facing.getOpposite());
         level.setBlock(shaft, AllBlocks.SHAFT.getDefaultState().setValue(RotatedPillarKineticBlock.AXIS, facing.getAxis()), 3);
         level.setBlock(motor, AllBlocks.CREATIVE_MOTOR.getDefaultState().setValue(DirectionalKineticBlock.FACING, facing), 3);
         ((CreativeMotorBlockEntity) level.getBlockEntity(motor)).generatedSpeed.setValue(256);
@@ -317,7 +316,6 @@ public final class SyngasMixtureGameTests {
             h.assertTrue(MixtureHelper.isMixture(outlet) && n2 > 0 && Math.abs(h2 - 3 * n2) <= 3, "The outlet is a mixture in the fed 1 : 3 ratio: " + n2 + " N2, " + h2 + " H2");
             h.assertTrue(n2 + h2 + machine.inlet().getFluidAmount() == 800, "No gas is lost: " + n2 + " + " + h2 + " + " + machine.inlet().getFluidAmount());
             h.assertTrue(ratio > 10, "The mixture, not hydrogen alone, sets the pressure ratio: " + ratio);
-            h.assertTrue(backNozzle == null, "The compressor has a single suction nozzle, beside the eye");
             h.succeed();
         });
     }

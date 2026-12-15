@@ -288,9 +288,9 @@ final class SoundClientCheck {
     }
 
     private static void compressorLine(ServerLevel level) {
-        motor = owner.south(3);
+        motor = owner.south(2);
         CentrifugalTurbomachineBlock.place(level, owner, Direction.NORTH);
-        level.setBlock(owner.south(2), AllBlocks.SHAFT.getDefaultState().setValue(RotatedPillarKineticBlock.AXIS, Direction.Axis.Z), Block.UPDATE_ALL);
+        level.setBlock(owner.south(), AllBlocks.SHAFT.getDefaultState().setValue(RotatedPillarKineticBlock.AXIS, Direction.Axis.Z), Block.UPDATE_ALL);
         level.setBlock(motor, AllBlocks.CREATIVE_MOTOR.getDefaultState().setValue(DirectionalKineticBlock.FACING, Direction.NORTH), Block.UPDATE_ALL);
         ((CreativeMotorBlockEntity) level.getBlockEntity(motor)).generatedSpeed.setValue(16);
     }

@@ -3,8 +3,7 @@ package net.createplant.block.entity;
 import java.util.List;
 import java.util.Locale;
 import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
-import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
-import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
+import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import net.createplant.block.CentrifugalTurbomachineBlock;
 import net.createplant.chemistry.Moles;
 import net.createplant.registry.CETurbomachine;
@@ -16,6 +15,7 @@ import net.createplant.thermal.PhaseChange;
 import net.createplant.thermal.Throttle;
 import net.createplant.thermal.ThermalFluidTank;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -26,8 +26,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 
-/** The controller of a centrifugal gas compressor or an expansion turbine, by its block: the turning shaft drives it. The compressor takes gas at its eye and nozzle and delivers it at the discharge at a pressure ratio set by the rotor speed; the turbine takes gas at its inlet and lets it out one step lower at the exhaust, cooled by the work the shaft network takes, and gives the shaft that work back. */
-public class CentrifugalTurbomachineBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation {
+/** The controller of a centrifugal gas compressor or an expansion turbine, by its block, in the middle of its 3x3x1 cells: the Create shaft on its back face drives it. The compressor takes gas at its eye and nozzle and delivers it at the discharge at a pressure ratio set by the rotor speed; the turbine takes gas at its inlet and lets it out one step lower at the exhaust, cooled by the work the shaft network takes, and gives the shaft that work back. */
+public class CentrifugalTurbomachineBlockEntity extends KineticBlockEntity implements IHaveGoggleInformation {
     public static final int MIN_RPM = 16, INLET_VOLUME = 1000, OUTLET_VOLUME = 250;
     public static final double FLOW_PER_RPM = .05, WATTS_PER_SU = LargeFlywheelBlockEntity.WATTS_PER_SU;
     public static final double MAX_RATIO = 16, MIN_RATIO = 1.05, SLIP = .9, ETA_C = .8, ETA_MAX = .85, V_OPT = .7;
@@ -40,7 +40,8 @@ public class CentrifugalTurbomachineBlockEntity extends SmartBlockEntity impleme
     private final boolean expand;
     private String status = "speed";
     private int flow, pressureCredit;
-    private double work, load, ratio, efficiency, available;
+    private float load;
+    private double work, ratio, efficiency, available;
     private boolean dirty, suppressDrop;
     private long lastSync = -20;
 
@@ -85,16 +86,29 @@ public class CentrifugalTurbomachineBlockEntity extends SmartBlockEntity impleme
         setChanged();
     }
 
-    private CentrifugalTurbomachineShaftBlockEntity shaft() {
-        BlockPos pos = CentrifugalTurbomachineBlock.cell(worldPosition, getBlockState().getValue(CentrifugalTurbomachineBlock.FACING), 0, 0, 1);
-        return level != null && level.isLoaded(pos) && level.getBlockEntity(pos) instanceof CentrifugalTurbomachineShaftBlockEntity shaft ? shaft : null;
+    /** The speed of the shaft, for the running sound. */
+    public float rpm() { return Math.abs(getSpeed()); }
+
+    /** The eye's fluid port on the front face. */
+    public IFluidHandler eye(Direction side) { return side == getBlockState().getValue(CentrifugalTurbomachineBlock.FACING) ? intake : null; }
+
+    public void setLoad(float next) {
+        if (next == load) return;
+        load = next;
+        if (hasNetwork()) getOrCreateNetwork().updateStressFor(this, calculateStressApplied());
     }
 
-    /** The speed of the shaft, for the running sound. */
-    public float rpm() {
-        var shaft = shaft();
-        return shaft == null ? 0 : Math.abs(shaft.getSpeed());
+    /** The shaft power in stress units that the rest of this shaft's network draws, so the machine's own load never feeds back. */
+    public double demand() {
+        if (!hasNetwork()) return 0;
+        var network = getOrCreateNetwork();
+        double total = 0;
+        for (var member : network.members.keySet()) if (member != this) total += network.getActualStressOf(member);
+        return Math.max(0, total);
     }
+
+    /** The load the machine puts on its shaft network: negative while the expander gives shaft work back. */
+    @Override public float calculateStressApplied() { return lastStressApplied = load; }
 
     private IFluidHandler intakePort() {
         return LiveMachinePorts.fluid(this, new IFluidHandler() {
@@ -122,7 +136,11 @@ public class CentrifugalTurbomachineBlockEntity extends SmartBlockEntity impleme
         });
     }
 
-    @Override public void addBehaviours(List<BlockEntityBehaviour> behaviours) { }
+    /** Old 3x3x3 machines drop the cells in front of and behind their centre layer when they load. */
+    @Override public void initialize() {
+        super.initialize();
+        if (level instanceof ServerLevel server) CentrifugalTurbomachineBlock.removeLegacy(server, worldPosition, getBlockState().getValue(CentrifugalTurbomachineBlock.FACING));
+    }
 
     @Override public void tick() {
         super.tick();
@@ -137,24 +155,21 @@ public class CentrifugalTurbomachineBlockEntity extends SmartBlockEntity impleme
         }
     }
 
-    private void idle(String reason, CentrifugalTurbomachineShaftBlockEntity drive) {
+    private void idle(String reason) {
         status = reason;
         ProductionMonitor.limitedBy(this, reason);
-        load = 0;
-        if (drive != null) drive.setLoad(0);
+        setLoad(0);
     }
 
     private void step() {
         work = 0;
         flow = 0;
-        var drive = shaft();
-        if (drive == null || drive.getSpeed() == 0) {
+        if (getSpeed() == 0) {
             pressureCredit = 0;
-            if (drive != null) drive.setLoad(0);
-            idle("speed", null);
+            idle("speed");
             return;
         }
-        pass(drive, !expand);
+        pass(!expand);
     }
 
     private static int capacityAt(double rpm) { return Math.max(1, (int) (rpm * FLOW_PER_RPM)); }
@@ -170,18 +185,18 @@ public class CentrifugalTurbomachineBlockEntity extends SmartBlockEntity impleme
     }
 
     /** One pressure step up (eye tank to discharge tank, the ratio set by the rotor tip speed) or down (discharge tank to eye tank, which cools the gas by the work the shaft takes). */
-    private void pass(CentrifugalTurbomachineShaftBlockEntity drive, boolean compress) {
+    private void pass(boolean compress) {
         var feedTank = compress ? inlet : outlet;
         var product = compress ? outlet : inlet;
-        double rpm = Math.abs(drive.getSpeed());
-        if (feedTank.isEmpty()) { pressureCredit = 0; idle(rpm < MIN_RPM ? "speed" : "feed", drive); return; }
+        double rpm = Math.abs(getSpeed());
+        if (feedTank.isEmpty()) { pressureCredit = 0; idle(rpm < MIN_RPM ? "speed" : "feed"); return; }
         var gas = feedTank.getFluid();
         var step = Compression.change(gas, compress);
-        if (step == null) { idle("feed", drive); return; }
+        if (step == null) { idle("feed"); return; }
         double maxRpm = com.simibubi.create.infrastructure.config.AllConfigs.server().kinetics.maxRotationSpeed.get();
         int maximum = capacityAt(maxRpm);
         ProductionMonitor.plan(this, maximum * 20d, 0, 0);
-        if (rpm < MIN_RPM) { idle("speed", drive); return; }
+        if (rpm < MIN_RPM) { idle("speed"); return; }
         double kelvin = feedTank.kelvin(), p1 = FluidState.pascal(gas);
         double cp = FluidThermal.properties(gas).joulesPerKilogramKelvin();
         double exponent = 1 - 1 / gamma(gas, cp);
@@ -192,15 +207,15 @@ public class CentrifugalTurbomachineBlockEntity extends SmartBlockEntity impleme
         if (compress) {
             // Compression changes the pressure level only: the gas leaves at the real temperature it came in at, the heat of compression being taken away by the casing.
             pressureRatio = Math.clamp(Math.pow(1 + ETA_C * SLIP * tip * tip / (cp * kelvin), 1 / exponent), 1, MAX_RATIO);
-            if (pressureRatio < MIN_RATIO) { pressureCredit = 0; idle("speed", drive); return; }
+            if (pressureRatio < MIN_RATIO) { pressureCredit = 0; idle("speed"); return; }
             specific = cp * kelvin * (Math.pow(pressureRatio, exponent) - 1) / ETA_C;
             change = PhaseChange.transfer(gas, kelvin, FluidState.clampPascal(p1 * pressureRatio));
         } else {
             // Expansion leaves at the temperature the work taken by the shaft network allows, which may condense the gas.
             drop = cp * kelvin * (1 - Math.pow(FluidState.pascal(step.prototype()) / p1, exponent));
-            if (!(drop > 0)) { idle("feed", drive); return; }
+            if (!(drop > 0)) { idle("feed"); return; }
             eta = ETA_MAX * Math.max(0, 1 - Math.pow(tip / Math.sqrt(2 * drop) / V_OPT - 1, 2));
-            demand = drive.demand() * WATTS_PER_SU;
+            demand = demand() * WATTS_PER_SU;
         }
         int capacity = capacityAt(rpm);
         pressureCredit = (int) Math.min(capacity + (long) change.consumed() - 1, pressureCredit + (long) capacity);
@@ -212,12 +227,12 @@ public class CentrifugalTurbomachineBlockEntity extends SmartBlockEntity impleme
             change = Throttle.transfer(gas, kelvin, FluidState.pascal(step.prototype()));
         }
         int available = change.batches(feed);
-        if (available == 0) { idle("feed", drive); return; }
+        if (available == 0) { idle("feed"); return; }
         if (!compress) kelvin = Throttle.kelvin(change);
         double quality = compress ? Double.NaN : Throttle.quality(change.prototype());
         int batches = change.fitting(available, product, kelvin, quality);
         int n = batches * change.consumed();
-        if (n <= 0) { idle("output", drive); return; }
+        if (n <= 0) { idle("output"); return; }
         double massFlow = n * massPerMb;
         if (compress) work = massFlow * specific;
         else {
@@ -230,9 +245,8 @@ public class CentrifugalTurbomachineBlockEntity extends SmartBlockEntity impleme
             work = Math.min(this.available, demand);
         }
         // The expander gives back the work its shaft network takes as a negative stress impact: Create only counts capacity from speed sources.
-        load = (compress ? work : -work) / WATTS_PER_SU / rpm;
-        drive.setLoad((float) load);
-        if (compress && drive.isOverStressed()) { work = 0; status = "power"; ProductionMonitor.limitedBy(this, status); return; }
+        setLoad((float) ((compress ? work : -work) / WATTS_PER_SU / rpm));
+        if (compress && isOverStressed()) { work = 0; status = "power"; ProductionMonitor.limitedBy(this, status); return; }
         ratio = pressureRatio;
         efficiency = eta;
         pressureCredit -= n;
@@ -254,6 +268,12 @@ public class CentrifugalTurbomachineBlockEntity extends SmartBlockEntity impleme
     }
 
     @Override public boolean addToGoggleTooltip(List<Component> text, boolean sneaking) {
+        boolean machineLines = statusLines(text);
+        return super.addToGoggleTooltip(text, sneaking) || machineLines;
+    }
+
+    /** The machine's own goggle lines, which its port cells show as well. */
+    public boolean statusLines(List<Component> text) {
         String key = "turbomachine.create_refinery_n_reactors.";
         var feedTank = expand ? outlet : inlet;
         var product = expand ? inlet : outlet;

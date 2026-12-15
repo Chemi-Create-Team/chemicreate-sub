@@ -91,12 +91,12 @@ public final class FertilizerPlaytestWorld {
     /** The plant stands this far east of the origin, clear of the battery plant when both share one world. */
     static final int OX = 70;
     // Air: a nozzle, a compressor and the air separation column.
-    private static final BlockPos NOZZLE = new BlockPos(OX + 0, Y + 2, -4), AIR_COMPRESSOR = new BlockPos(OX + 4, Y + 3, -4), AIR_COLUMN = new BlockPos(OX + 10, Y, -12);
+    private static final BlockPos NOZZLE = new BlockPos(OX + 0, Y + 2, -4), AIR_COMPRESSOR = new BlockPos(OX + 4, Y + 3, -5), AIR_COLUMN = new BlockPos(OX + 10, Y, -12);
     // Water electrolysis for oxygen and hydrogen, and the sulfur cycle.
     private static final BlockPos WATER_CELL = new BlockPos(OX + 24, Y + 1, 4), SO2_VESSEL = new BlockPos(OX + 34, Y + 2, -2), SO2_TOWER = new BlockPos(OX + 37, Y + 2, -12);
     private static final BlockPos ACID_CELL = new BlockPos(OX + 48, Y + 1, -12), PHOSPHORIC = new BlockPos(OX + 58, Y + 2, -6);
     // Ammonia: the nitrogen-hydrogen gas holder, its compressor, the converter and the separator.
-    private static final BlockPos FEED_COMPRESSOR = new BlockPos(OX + 77, Y + 3, -10), CONVERTER = new BlockPos(OX + 82, Y + 2, -14);
+    private static final BlockPos FEED_COMPRESSOR = new BlockPos(OX + 77, Y + 3, -11), CONVERTER = new BlockPos(OX + 82, Y + 2, -14);
     private static final BlockPos COOLER = new BlockPos(OX + 88, Y, -10), SEPARATOR = new BlockPos(OX + 98, Y + 2, -12);
     // Carbon dioxide, urea, phosphate fertilizer, potash and the NPK mixer.
     private static final BlockPos CALCINER = new BlockPos(OX + 82, Y + 3, 24), UREA = new BlockPos(OX + 90, Y + 3, 24), PHOSPHATE = new BlockPos(OX + 96, Y + 3, 30);

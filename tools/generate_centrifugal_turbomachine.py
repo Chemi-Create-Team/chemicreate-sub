@@ -1,11 +1,12 @@
-"""Java block models of the centrifugal gas compressor and the expansion turbine: one overhung volute casing with its axial eye at the front, a bearing
-housing behind it on pedestals and the shaft end at the back. The compressor has a second suction nozzle opposite its discharge; the turbine has a flanged exhaust
-duct and a darker casing. Built from cubes turned in 22.5 degree steps, like Create's crushing wheel, so they are plain block model jsons.
+"""Java block models of the centrifugal gas compressor and the expansion turbine: one volute casing, nothing else. Its axial eye opens on the front face, a
+Create shaft joins the flat back face at the rotor centre, and a small foot stands it on the ground. The compressor has a second suction nozzle opposite its
+discharge; the turbine has a flanged exhaust duct and a darker casing. Built from cubes turned in 22.5 degree steps, like Create's crushing wheel, so they are
+plain block model jsons.
 
-The models belong to the centre block of a 3x3x3 footprint (pixels relative to that block, 16 per block, -16..32 on every axis):
-  ground y -16; shaft axis x 8 / y 8 along z (1.5 blocks above the ground)
-  volute, a full ring 2.5 blocks across centred on z -8; the discharge (turbine: inlet) flange flush with the top y 32 over x 16..32, the compressor's suction nozzle over x -16..0
-  eye (axial square port) flush with the front face z -16; the shaft end reaches the back face z 32
+The models belong to the centre block of the 3x3x1 footprint (pixels relative to that block, 16 per block, -16..32 on x and y, 0..16 on z):
+  ground y -16; rotor axis x 8 / y 8 along z (1.5 blocks above the ground)
+  volute, a full ring 2.5 blocks across centred on z 8; the discharge (turbine: inlet) flange flush with the top y 32 over x 16..32, the compressor's suction nozzle over x -16..0
+  eye (axial square port) flush with the front face z 0; the back hub is flush with the back face z 16, where the Create shaft joins
 """
 import json
 import math
@@ -100,22 +101,18 @@ def volute(zc, outboard, suction):
 
 def build(turbine):
     elements.clear()
-    volute(-8, -1, not turbine)
+    volute(8, -1, not turbine)
     if turbine:
-        disc('z', (AX, AY, -13.5), 7.5, 1, 'alloy')                  # the exhaust duct's flange around the eye
-    disc('z', (AX, AY, 10), 7, 12.5, 'alloy')                        # bearing housing behind the volute
-    disc('z', (AX, AY, -3), 8.5, 1.5, 'alloy')                       # flanges of the housing; the front one meets the volute
-    disc('z', (AX, AY, 21.5), 8.5, 1, 'alloy')
-    cube((AX - 2, AY - 2, 22), (AX + 2, AY + 2, 32), 'alloy')       # the shaft end the Create shaft joins
-    disc('z', (AX, AY, 25), 5, 1.5, 'alloy')                         # coupling flange
-    cube((3, -16, -14), (13, -12, 19), 'casing')                     # skid under the whole machine
-    cube((2, -12, -14), (14, -10, -2), 'casing')                     # the volute's foot on the skid
-    for z0 in (1, 15):                                               # bearing pedestals from the skid up to the housing
-        cube((2, -12, z0), (14, AY - 6, z0 + 4), 'casing')
+        disc('z', (AX, AY, 2.5), 7.5, 1, 'alloy')                    # the exhaust duct's flange around the eye
+    disc('z', (AX, AY, 13.25), 4.5, 1.25, 'alloy')                   # back boss
+    disc('z', (AX, AY, 15.25), 6.5, .75, 'alloy')                    # and its flange, flush with the face the Create shaft joins
+    cube((1, -16, 1), (15, -14, 15), 'casing')                       # the foot's pad on the ground
+    cube((4, -14, 3), (12, -12, 13), 'casing')                       # its neck up to the volute's lowest flat
     boxes = [bounds(e) for e in elements]
     for e in elements:
         for v in e['from'] + e['to']:
             assert -16 <= v <= 32, e
+        assert 0 <= bounds(e)[0][2] and bounds(e)[1][2] <= 16, e
     assert len(parts(boxes)) == 1, 'the model has floating parts: %d' % len(parts(boxes))
 
 

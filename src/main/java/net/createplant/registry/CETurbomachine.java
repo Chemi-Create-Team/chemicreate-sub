@@ -4,7 +4,6 @@ import java.util.function.Supplier;
 import net.createplant.CreatePlant;
 import net.createplant.block.CentrifugalTurbomachinePartBlock;
 import net.createplant.block.entity.CentrifugalTurbomachineBlockEntity;
-import net.createplant.block.entity.CentrifugalTurbomachineShaftBlockEntity;
 import net.createplant.block.entity.CentrifugalTurbomachinePortBlockEntity;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.ItemStack;
@@ -25,13 +24,11 @@ public final class CETurbomachine {
     public static final DeferredBlock<CentrifugalTurbomachinePartBlock> TURBINE_PART = BLOCKS.registerBlock("expansion_turbine_part", properties -> new CentrifugalTurbomachinePartBlock(properties, true), properties());
     public static final Supplier<BlockEntityType<CentrifugalTurbomachineBlockEntity>> CONTROLLER_ENTITY = TYPES.register("centrifugal_turbomachine",
         () -> BlockEntityType.Builder.of(CentrifugalTurbomachineBlockEntity::new, CEProcessBlocks.CENTRIFUGAL_COMPRESSOR.get(), CEProcessBlocks.EXPANSION_TURBINE.get()).build(null));
-    public static final Supplier<BlockEntityType<CentrifugalTurbomachineShaftBlockEntity>> SHAFT_ENTITY = TYPES.register("centrifugal_turbomachine_shaft",
-        () -> BlockEntityType.Builder.of(CentrifugalTurbomachineShaftBlockEntity::new, COMPRESSOR_PART.get(), TURBINE_PART.get()).build(null));
     public static final Supplier<BlockEntityType<CentrifugalTurbomachinePortBlockEntity>> PORT_ENTITY = TYPES.register("centrifugal_turbomachine_port",
         () -> BlockEntityType.Builder.of(CentrifugalTurbomachinePortBlockEntity::new, COMPRESSOR_PART.get(), TURBINE_PART.get()).build(null));
 
     static {
-        // Old worlds: the part cells of the old centrifugal turbomachine become the compressor's; their old block entities are dropped on load and made again for the new cell roles.
+        // Old worlds: the part cells of the old centrifugal turbomachine become the compressor's. The cells of the old 3x3x3 machine in front of and behind its centre layer are removed when it loads; the old shaft cell's block entity type is gone and is skipped.
         BLOCKS.addAlias(CreatePlant.location("centrifugal_turbomachine_part"), CreatePlant.location("centrifugal_compressor_part"));
     }
 
@@ -48,6 +45,7 @@ public final class CETurbomachine {
         TYPES.register(bus);
         bus.addListener((net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent event) -> {
             event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, PORT_ENTITY.get(), CentrifugalTurbomachinePortBlockEntity::port);
+            event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, CONTROLLER_ENTITY.get(), CentrifugalTurbomachineBlockEntity::eye);
         });
     }
 }

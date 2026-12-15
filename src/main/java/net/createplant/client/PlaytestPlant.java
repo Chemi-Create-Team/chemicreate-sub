@@ -77,7 +77,7 @@ public final class PlaytestPlant {
         return cuts;
     }
 
-    /** A centrifugal turbomachine facing north on {@code centre}: gas goes into the north eye from {@link #suction}, a motor turns the south eye through a shaft, and compressed gas leaves upward through {@link #discharge}. */
+    /** A centrifugal turbomachine facing north on {@code centre}: gas goes into the eye on the north face from {@link #suction}, a motor turns the south face through a shaft, and compressed gas leaves upward through {@link #discharge}. */
     /** A reciprocating compressor: the cylinder, its engine on the east side, the crank shaft beyond and a motor turning it. Suction is above the cylinder, discharge below. */
     public void reciprocating(BlockPos cylinder) {
         put(cylinder, net.createplant.registry.CEReciprocating.CYLINDER.get().defaultBlockState());
@@ -99,7 +99,7 @@ public final class PlaytestPlant {
 
     public void compressor(BlockPos centre, int rpm) {
         CentrifugalTurbomachineBlock.place(level, centre, Direction.NORTH);
-        BlockPos shaft = centre.south(2);
+        BlockPos shaft = centre.south();
         put(shaft, AllBlocks.SHAFT.getDefaultState().setValue(BlockStateProperties.AXIS, Direction.Axis.Z));
         motor(shaft.south(), Direction.NORTH, rpm);
         for (int y = ground; y < centre.getY() - 1; y++) if (level.getBlockState(new BlockPos(centre.getX(), y, centre.getZ())).isAir())
@@ -107,13 +107,13 @@ public final class PlaytestPlant {
     }
 
     /** The last cell of a line into the turbomachine on {@code centre}; the line enters it through {@code SOUTH}. */
-    public static BlockPos suction(BlockPos centre) { return centre.north(2); }
+    public static BlockPos suction(BlockPos centre) { return centre.north(); }
 
     /** The last cell of a line into the turbomachine's second suction nozzle on {@code centre}, above the nozzle cell of the west column; the line enters it through {@code DOWN}. */
-    public static BlockPos nozzle(BlockPos centre) { return centre.west().above(2).north(); }
+    public static BlockPos nozzle(BlockPos centre) { return centre.west().above(2); }
 
     /** The turbomachine's discharge cell, whose top face gives the compressed gas. */
-    public static BlockPos outlet(BlockPos centre) { return centre.east().above().north(); }
+    public static BlockPos outlet(BlockPos centre) { return centre.east().above(); }
 
     /** The first cell of a line from the turbomachine on {@code centre}; the line leaves it through {@code UP}. */
     public static BlockPos discharge(BlockPos centre) { return outlet(centre).above(); }

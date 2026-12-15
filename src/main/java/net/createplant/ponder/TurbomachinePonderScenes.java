@@ -11,7 +11,7 @@ import net.createmod.ponder.api.scene.SceneBuildingUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 
-/** Placing, driving and feeding the 3x3x3 centrifugal gas compressor and expansion turbine. */
+/** Placing, driving and feeding the 3x3x1 centrifugal gas compressor and expansion turbine. */
 public final class TurbomachinePonderScenes {
     private static final String COMPRESSOR = "ponder.create_refinery_n_reactors.centrifugal_compressor.";
     private static final String TURBINE = "ponder.create_refinery_n_reactors.expansion_turbine.";
@@ -25,15 +25,14 @@ public final class TurbomachinePonderScenes {
         scene.scaleSceneView(.9f);
         scene.showBasePlate();
         var centre = util.grid().at(5, 2, 5);
-        var machine = util.select().fromTo(4, 1, 4, 6, 3, 6);
-        var eye = util.grid().at(5, 2, 4);
+        var machine = util.select().fromTo(4, 1, 5, 6, 3, 5);
         var shaftCell = util.grid().at(5, 2, 6);
-        var discharge = util.grid().at(6, 3, 4);
-        var shaft = util.select().fromTo(5, 2, 7, 5, 2, 8);
-        var inlet = util.select().position(5, 2, 3);
-        var nozzle = util.grid().at(4, 3, 4);
-        var nozzlePump = util.grid().at(4, 4, 4);
-        var dischargePump = util.select().position(6, 4, 4);
+        var discharge = util.grid().at(6, 3, 5);
+        var shaft = util.select().fromTo(5, 2, 6, 5, 2, 7);
+        var inlet = util.select().position(5, 2, 4);
+        var nozzle = util.grid().at(4, 3, 5);
+        var nozzlePump = util.grid().at(4, 4, 5);
+        var dischargePump = util.select().position(6, 4, 5);
         scene.idle(10);
 
         scene.world().showSection(machine, Direction.DOWN);
@@ -41,8 +40,8 @@ public final class TurbomachinePonderScenes {
         text(scene, util, COMPRESSOR, centre, 130, "machine");
 
         scene.world().showSection(inlet, Direction.SOUTH);
-        scene.overlay().showOutline(PonderPalette.INPUT, "eye", util.select().position(eye), 100);
-        text(scene, util, COMPRESSOR, eye.north(), 120, "eye");
+        scene.overlay().showOutline(PonderPalette.INPUT, "eye", util.select().position(centre), 100);
+        text(scene, util, COMPRESSOR, centre.north(), 120, "eye");
 
         scene.world().showSection(shaft, Direction.DOWN);
         scene.overlay().showOutline(PonderPalette.BLUE, "shaft", shaft, 100);
@@ -76,13 +75,12 @@ public final class TurbomachinePonderScenes {
         scene.scaleSceneView(.9f);
         scene.showBasePlate();
         var centre = util.grid().at(5, 2, 5);
-        var machine = util.select().fromTo(4, 1, 4, 6, 3, 6);
-        var eye = util.grid().at(5, 2, 4);
+        var machine = util.select().fromTo(4, 1, 5, 6, 3, 5);
         var shaftCell = util.grid().at(5, 2, 6);
-        var inlet = util.grid().at(6, 3, 4);
-        var shaft = util.select().fromTo(5, 2, 7, 5, 2, 8);
-        var exhaustPump = util.select().position(5, 2, 3);
-        var inletPump = util.select().position(6, 4, 4);
+        var inlet = util.grid().at(6, 3, 5);
+        var shaft = util.select().fromTo(5, 2, 6, 5, 2, 7);
+        var exhaustPump = util.select().position(5, 2, 4);
+        var inletPump = util.select().position(6, 4, 5);
         scene.idle(10);
 
         scene.world().showSection(machine, Direction.DOWN);
@@ -94,8 +92,8 @@ public final class TurbomachinePonderScenes {
         text(scene, util, TURBINE, inlet, 150, "inlet");
 
         scene.world().showSection(exhaustPump, Direction.SOUTH);
-        scene.overlay().showOutline(PonderPalette.OUTPUT, "exhaust", util.select().position(eye), 100);
-        text(scene, util, TURBINE, eye.north(), 120, "exhaust");
+        scene.overlay().showOutline(PonderPalette.OUTPUT, "exhaust", util.select().position(centre), 100);
+        text(scene, util, TURBINE, centre.north(), 120, "exhaust");
 
         scene.world().showSection(shaft, Direction.DOWN);
         scene.overlay().showOutline(PonderPalette.BLUE, "shaft", shaft, 100);

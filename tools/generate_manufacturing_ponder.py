@@ -203,11 +203,11 @@ def simple_units():
     units['cooling'] = (scene, (5, 4, 3), (5, 4, 2), (5, 2, 6))
 
     scene = ponder.Structure(9, 6)
-    compressor(scene, 4, 2, 4)
+    compressor(scene, 4, 2, 3)
     scene.pump(4, 2, 2, 'south')
     scene.block(4, 2, 1, 'create:nozzle', facing='north')
-    scene.pump(5, 4, 3, 'up');scene.pump(5, 4, 5, 'up')
-    units['compressor'] = (scene, (4, 2, 4), (4, 2, 2), (5, 4, 3))
+    scene.pump(5, 4, 3, 'up')
+    units['compressor'] = (scene, (4, 2, 3), (4, 2, 2), (5, 4, 3))
 
     from generate_refrigeration import exchanger
     scene = ponder.Structure(11, 7)
@@ -230,11 +230,10 @@ def compressor(scene, x, y, z):
     scene.block(x, y, z, NS + 'centrifugal_compressor', facing='north')
     for right in (-1, 0, 1):
         for up in (-1, 0, 1):
-            for back in (-1, 0, 1):
-                if (right, up, back) != (0, 0, 0):
-                    scene.block(x + right, y + up, z + back, NS + 'centrifugal_compressor_part', facing='north', x=str(right + 1), y=str(up + 1), z=str(back + 1))
-    scene.block(x, y, z + 2, 'create:shaft', axis='z', waterlogged='false')
-    scene.block(x, y, z + 3, 'create:creative_motor', facing='north')
+            if (right, up) != (0, 0):
+                scene.block(x + right, y + up, z, NS + 'centrifugal_compressor_part', facing='north', x=str(right + 1), y=str(up + 1), z='1')
+    scene.block(x, y, z + 1, 'create:shaft', axis='z', waterlogged='false')
+    scene.block(x, y, z + 2, 'create:creative_motor', facing='north')
 
 
 def radiator(scene, x, z):

@@ -3053,7 +3053,7 @@
         "target": [
           4,
           2,
-          4
+          3
         ],
         "item": "create_refinery_n_reactors:air_gas_bucket",
         "process": {
@@ -3065,7 +3065,7 @@
           "machine": [
             4,
             2,
-            4
+            3
           ],
           "input": [
             4,
@@ -3084,7 +3084,7 @@
         "target": [
           4,
           2,
-          4
+          3
         ],
         "item": "create_refinery_n_reactors:air_gas_bucket",
         "process": {
@@ -3096,7 +3096,7 @@
           "machine": [
             4,
             2,
-            4
+            3
           ],
           "input": [
             4,
