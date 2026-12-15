@@ -50,6 +50,8 @@ public final class TankBoiler {
     /** Only Create's own standing tank boils this way; the horizontal tank and the plant's vessels have their own rules. */
     public static boolean applies(FluidTankBlockEntity tank) { return tank.getType() == AllBlockEntityTypes.FLUID_TANK.get(); }
     public ThermalFluidTank steam() { return steam; }
+    public String status() { return status; }
+    public double watts() { return heatWatts; }
     public boolean boiling() { return !steam.isEmpty() || status.equals("running") || status.equals("working") || status.equals("output"); }
 
     /** The roof of a boiling tank gives its steam; while nothing boils, and on every other face, the tank is a tank. */
@@ -129,13 +131,6 @@ public final class TankBoiler {
         ProductionMonitor.produced(owner, made, 0, 0);
         heatJoules -= made * Steam.joulesPerMb(sample);
         status = "running";
-    }
-
-    public void goggle(List<Component> tooltip) {
-        if (!boiling()) return;
-        tooltip.add(Component.translatable("tubular_boiler." + status));
-        if (!steam.isEmpty()) tooltip.add(FluidThermal.readout(steam.getFluid()));
-        tooltip.add(Component.translatable("tubular_boiler.contents", steam.getFluidAmount(), heatWatts / 1000));
     }
 
     public void write(CompoundTag tag, HolderLookup.Provider lookup) {

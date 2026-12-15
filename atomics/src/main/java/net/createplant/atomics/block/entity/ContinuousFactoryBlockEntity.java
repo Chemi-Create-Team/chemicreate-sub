@@ -1,4 +1,6 @@
 package net.createplant.atomics.block.entity;
+import net.createplant.atomics.compat.display.AtomicsGoggles;
+import net.createplant.client.GoggleSpec;
 import net.createplant.atomics.registry.CEAtomicsRecipeTypes;
 
 import com.simibubi.create.AllBlocks;
@@ -22,7 +24,6 @@ import net.createplant.atomics.factory.FactoryWatch;
 import net.createplant.atomics.recipe.ContinuousFactoryRecipe;
 import net.createplant.atomics.registry.CEContinuousFactory;
 import net.createplant.registry.CERecipeTypes;
-import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -45,7 +46,7 @@ import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemHandlerHelper;
 import net.neoforged.neoforge.items.ItemStackHandler;
 
-public final class ContinuousFactoryBlockEntity extends KineticBlockEntity {
+public final class ContinuousFactoryBlockEntity extends KineticBlockEntity implements GoggleSpec.Source {
     private static final String LANG = "continuous_factory." + CreatePlant.MOD_ID + ".";
     private static final int MAX_BATCHES = 5;
     private final ItemStackHandler input = inventory(2);
@@ -465,21 +466,22 @@ public final class ContinuousFactoryBlockEntity extends KineticBlockEntity {
         if (!stack.isEmpty()) Containers.dropItemStack(level, worldPosition.getX() + .5, worldPosition.getY() + 1, worldPosition.getZ() + .5, stack.copy());
     }
 
-    @Override public boolean addToGoggleTooltip(List<Component> tooltip, boolean sneaking) {
-        if (kind() != FactoryKind.MILL) super.addToGoggleTooltip(tooltip, sneaking);
-        tooltip.add(Component.literal("    ").append(statusText()).withStyle("running".equals(status) ? ChatFormatting.GREEN : ChatFormatting.GOLD));
-        if (syncedLength > 0) tooltip.add(Component.translatable(LANG + "progress", Math.round(progress * 100)));
-        if (kind() == FactoryKind.KILN && syncedLength > 0) tooltip.add(Component.translatable(LANG + "kiln_length", syncedLength - 1, heat));
-        if (kind() == FactoryKind.WINDER) tooltip.add(Component.translatable(LANG + "tension", String.format(Locale.ROOT, "%.2f", tension), Math.round(brake)));
-        if (kind() == FactoryKind.MILL && syncedLength > 0) {
+    @Override public GoggleSpec.Readout readout() {
+        boolean running = status.equals("running");
+        Component text = Component.literal(statusText().getString().replaceFirst("^⚠\\s*", ""));
+        Component equipment = null;
+        if (kind() == FactoryKind.WINDER) equipment = Component.translatable(LANG + "tension", String.format(Locale.ROOT, "%.2f", tension), Math.round(brake));
+        else if (syncedLength > 0 && kind() == FactoryKind.KILN) equipment = Component.translatable(LANG + "kiln_length", syncedLength - 1, heat);
+        else if (syncedLength > 0) {
             StringBuilder rpm = new StringBuilder();
             for (int i = 0; i < (syncedLength - 1) / FactoryLayout.MILL_SPACING; i++) {
                 if (i > 0) rpm.append(" → ");
                 rpm.append(Mth.floor(stageRpm[i]));
             }
-            tooltip.add(Component.translatable(LANG + "speed", rpm.toString()));
+            equipment = Component.translatable(LANG + "speed", rpm.toString());
         }
-        return true;
+        return new GoggleSpec.Readout(running, status.equals("power") ? "drive_power" : status, text, false, running ? text : null,
+            running && syncedLength > 0 ? (int) Math.round(progress * 100) : -1, List.of(), null, Double.NaN, Double.NaN, null, null, equipment, null, null);
     }
 
     @Override protected void write(CompoundTag tag, HolderLookup.Provider lookup, boolean packet) {

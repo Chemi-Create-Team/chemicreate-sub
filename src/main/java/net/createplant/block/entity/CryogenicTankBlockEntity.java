@@ -86,19 +86,10 @@ public class CryogenicTankBlockEntity extends HorizontalTankBlockEntity {
         level.invalidateCapabilities(worldPosition);
     }
 
-    @Override public boolean addToGoggleTooltip(List<Component> tooltip, boolean sneaking) {
-        if (!complete()) incompleteLine(tooltip);
-        boolean shown=super.addToGoggleTooltip(tooltip,sneaking);
-        addDrainReadout(tooltip,false);
-        return shown || !complete();
-    }
-
-    /** What the goggles say of a run that is not yet a tank; a cryogenic tank is always one. */
-    protected void incompleteLine(List<Component> tooltip) { }
-
-    public void addDrainReadout(List<Component> tooltip, boolean composition) {
+    /** The water this tank has drained out of its gas, or null before it is built. */
+    public net.createplant.thermal.ThermalFluidTank drainTank() {
         var owner=drainOwner();
-        if (owner!=null) owner.sump.addReadout(tooltip,composition);
+        return owner==null ? null : owner.sump.water();
     }
 
     CryogenicTankBlockEntity drainOwner() {

@@ -7,6 +7,7 @@ import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.*;
 import com.simibubi.create.foundation.blockEntity.behaviour.scrollValue.ScrollValueBehaviour;
 import net.createplant.block.InstrumentPanelBlock;
+import net.createplant.client.GoggleSpec;
 import net.createplant.control.*;
 import net.createplant.control.ControlLoop.*;
 import net.createplant.registry.CEHeating;
@@ -24,7 +25,7 @@ import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.*;
 
 /** The controller of a panel: reads the paired machine, runs the loop and commands the paired valve. */
-public class InstrumentPanelBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation, ControlReadout {
+public class InstrumentPanelBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation, ControlReadout, GoggleSpec.Source {
     public static final int SYNC_TICKS=10;
     private BlockPos master,valve;
     private Mode mode=Mode.LEVEL;
@@ -151,14 +152,14 @@ public class InstrumentPanelBlockEntity extends SmartBlockEntity implements IHav
         loop.load(tag);
     }
 
-    @Override public boolean addToGoggleTooltip(List<Component> text,boolean sneaking) {
-        var k=ControlText.KEY;
-        text.add(Component.translatable(k+"panel.state",Component.translatable(k+(auto ? "auto" : "manual")),ControlText.mode(mode,action)));
-        if (!linked()) { text.add(Component.translatable(k+"panel.unlinked"));return true; }
-        text.add(Component.translatable(k+"panel.values",ControlText.value(mode,pv),ControlText.value(mode,sv())));
-        text.add(Component.translatable(k+"panel.command",ControlText.percent(opening)));
-        text.add(Component.translatable(k+"status",ControlText.status(status)));
-        text.add(ControlText.machine(level,master));
-        return true;
+    @Override public boolean addToGoggleTooltip(List<Component> text,boolean sneaking) { return true; }
+
+    @Override public GoggleSpec.Readout readout() {
+        var k = ControlText.KEY;
+        boolean linked = linked();
+        boolean running = linked && auto;
+        var process = linked ? GoggleSpec.joined(ControlText.mode(mode, action), Component.translatable(k + "panel.values", ControlText.value(mode, pv), ControlText.value(mode, sv()))) : null;
+        var readout = GoggleSpec.readout(running, linked ? "standby" : "unlinked", Component.translatable(k + "panel.unlinked"), process, -1, List.of(), Double.NaN, Double.NaN, linked ? ControlText.machine(level, master) : null, null);
+        return readout.shown(linked ? GoggleSpec.text("rate.opening", ControlText.percent(opening)) : null, linked ? ControlText.status(status) : null);
     }
 }

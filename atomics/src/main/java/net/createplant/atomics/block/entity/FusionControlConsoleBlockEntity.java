@@ -1,4 +1,6 @@
 package net.createplant.atomics.block.entity;
+import net.createplant.atomics.compat.display.AtomicsGoggles;
+import net.createplant.client.GoggleSpec;
 import net.createplant.atomics.registry.CEAtomicsDisplays;
 
 import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
@@ -28,7 +30,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 
 /** Six hard-wired switches and lamps linked to exactly one tokamak by Create's ordinary Display Link. */
-public class FusionControlConsoleBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation {
+public class FusionControlConsoleBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation, GoggleSpec.Source {
     public static final int WIDTH = 3, DEPTH = 2, MASTER_COLUMN = 1, MASTER_DEPTH = 0;
     private static final int MAX_LINKS = 16;
     private static final String KEY = "fusion_console.create_refinery_n_reactors.";
@@ -220,13 +222,14 @@ public class FusionControlConsoleBlockEntity extends SmartBlockEntity implements
         charge = Finite.of(tag.getDouble("Charge"), 0, 0, 1); plasmaK = Finite.of(tag.getDouble("Plasma"), 0, 0, Double.MAX_VALUE); emergency = tag.getBoolean("Emergency"); quench = tag.getBoolean("Quench");
     }
 
-    @Override public boolean addToGoggleTooltip(List<Component> text, boolean sneaking) {
-        text.add(linked ? Component.translatable(KEY + "goggle.status", Component.translatable("fusion_reactor.create_refinery_n_reactors.status." + status))
-            : Component.translatable(KEY + "link." + (assembled ? linkStatus : "incomplete")));
-        text.add(Component.translatable(KEY + "goggle.power", String.format(Locale.ROOT, "%.1f", power / 1e6), target));
-        text.add(Component.translatable(KEY + "goggle.vacuum", String.format(Locale.ROOT, "%.2e", vacuumPa), String.format(Locale.ROOT, "%.2f", coilK)));
-        text.add(Component.translatable(KEY + (emergency ? "goggle.dump" : "goggle.magnet"), String.format(Locale.ROOT, "%.1f", charge * 100),
-            String.format(Locale.ROOT, "%.1f", plasmaK / 1e6)));
-        return true;
+    @Override public GoggleSpec.Readout readout() {
+        boolean running = linked && status.equals("burning");
+        String word = linked ? status : assembled ? linkStatus : "incomplete";
+        Component text = linked ? Component.translatable("fusion_reactor.create_refinery_n_reactors.status." + status) : Component.translatable(KEY + "link." + word);
+        Component equipment = linked ? AtomicsGoggles.join(Component.translatable(KEY + (emergency ? "goggle.dump" : "goggle.magnet"), String.format(Locale.ROOT, "%.1f", charge * 100), String.format(Locale.ROOT, "%.1f", plasmaK / 1e6)),
+            Component.translatable(KEY + "goggle.vacuum", String.format(Locale.ROOT, "%.2e", vacuumPa), String.format(Locale.ROOT, "%.2f", coilK))) : null;
+        return new GoggleSpec.Readout(running, word, text, false,
+            running ? Component.translatable("readout.create_refinery_n_reactors.fusion", String.format(Locale.ROOT, "%.1f", power / 1e6), target) : null, -1, List.of(), null,
+            linked ? coilK : Double.NaN, linked ? vacuumPa : Double.NaN, null, null, equipment, null, null);
     }
 }

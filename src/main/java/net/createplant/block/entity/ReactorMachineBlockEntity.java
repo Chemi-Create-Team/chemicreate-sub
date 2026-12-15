@@ -1098,12 +1098,6 @@ public class ReactorMachineBlockEntity extends KineticBlockEntity implements net
     @Override public boolean addToGoggleTooltip(List<Component> text,boolean sneaking) {
         try {
             text.add(Component.translatable(KEY+"status."+status));
-            if (horizontal()) {
-                text.add(thermal().exchangeMode());
-                for(int row=0;row<2;row++)text.add(thermal().outletReading(row));
-                if(thermal().frost()>0)text.add(thermal().frostReading());
-                return true;
-            }
             structureTooltip(text);
             if (!formed) text.add(Component.translatable(KEY+"fault",fault.getX(),fault.getY(),fault.getZ()));
             text.add(Component.translatable(KEY+"batch",batchName(),scale,Math.round(progress),cycleTicks()));

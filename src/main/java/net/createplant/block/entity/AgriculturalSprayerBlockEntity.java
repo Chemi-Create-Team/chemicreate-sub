@@ -7,6 +7,7 @@ import java.util.List;
 import net.createplant.CreatePlant;
 import net.createplant.agriculture.AgriculturalSpraying;
 import net.createplant.block.AgriculturalSprayerBlock;
+import net.createplant.client.GoggleSpec;
 import net.createplant.recipe.SprayingRecipe;
 import net.createplant.registry.CEAgriculture;
 import net.minecraft.core.BlockPos;
@@ -27,7 +28,7 @@ import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
 
-public final class AgriculturalSprayerBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation {
+public final class AgriculturalSprayerBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation, GoggleSpec.Source {
     private static final String KEY = "sprayer." + CreatePlant.MOD_ID + ".";
     private static final int CAPACITY = 250;
 
@@ -106,11 +107,13 @@ public final class AgriculturalSprayerBlockEntity extends SmartBlockEntity imple
         components.set(DataComponents.BLOCK_ENTITY_DATA, CustomData.of(data));
     }
 
-    @Override public boolean addToGoggleTooltip(List<Component> text, boolean sneaking) {
-        text.add(Component.translatable(KEY + "supply", tank.getFluidAmount(), CAPACITY));
-        if (!tank.isEmpty()) text.add(tank.getFluid().getHoverName());
-        text.add(Component.translatable(KEY + (level != null && level.hasNeighborSignal(worldPosition) ? "powered" : "idle")));
-        return true;
+    @Override public boolean addToGoggleTooltip(List<Component> text, boolean sneaking) { return true; }
+
+    @Override public GoggleSpec.Readout readout() {
+        boolean powered = level != null && level.hasNeighborSignal(worldPosition);
+        boolean running = powered && !tank.isEmpty();
+        return GoggleSpec.readout(running, powered ? "feed" : "standby", null, running ? GoggleSpec.text("job.spraying") : null, -1, List.of(GoggleSpec.slot("supply", tank.getFluid(), CAPACITY)),
+            GoggleSpec.kelvinOf(tank.getFluid()), GoggleSpec.pascalOf(tank.getFluid()), null, null);
     }
 
     public static void registerCapabilities(RegisterCapabilitiesEvent event) {

@@ -58,7 +58,7 @@ public final class SeparatorDrumGameTests {
         h.assertTrue(inlet.getTankCapacity(0)==32000 && inlet.fill(cold,EXECUTE)==18000,"Each process inventory holds 16000 mB per layer");
         h.assertTrue(root.liquid().isEmpty() && root.feed().getAmount()==18000,"The feed waits for the drum's next step");root.process(.25);
         var liquid=port(level,at,Direction.DOWN).drain(100000,EXECUTE);var gas=port(level,at.above(),Direction.UP).drain(100000,EXECUTE);
-        h.assertTrue(root.feed().isEmpty() && FluidForm.LIQUID_AMMONIA.matches(liquid) && liquid.getAmount()==2000/HaberBoschGameTests.ammoniaRatio() && gas.getAmount()==18000-liquid.getAmount()*HaberBoschGameTests.ammoniaRatio(),"The drum condenses the whole millibuckets of liquid its ammonia makes in one step");
+        h.assertTrue(root.feed().isEmpty() && FluidForm.LIQUID_AMMONIA.matches(liquid) && liquid.getAmount()==2000/HaberBoschGameTests.ammoniaRatio() && gas.getAmount()==18000-liquid.getAmount()*HaberBoschGameTests.ammoniaRatio()-root.held().getAmount() && root.held().getAmount()<HaberBoschGameTests.ammoniaRatio(),"The drum condenses the whole millibuckets of liquid its ammonia makes in one step and holds the remainder");
         for(var side:Direction.Plane.HORIZONTAL)h.assertTrue(port(level,at.above(),side)!=null && port(level,at,side)==null,"Only the upper side exposes feed");
         h.assertTrue(port(level,at,Direction.UP)==null && port(level,at.above(),Direction.DOWN)==null,"The interior top and bottom are not ports");
         var single=column(level,at.east(4),1);single.process(1);
@@ -97,5 +97,21 @@ public final class SeparatorDrumGameTests {
         port(level,at,Direction.DOWN).drain(12000,EXECUTE);h.assertTrue(root.liquidFraction()==.25f,"The gauge falls when bottom water is drained");
         var saved=root.saveWithoutMetadata(level.registryAccess());root.loadWithComponents(saved,level.registryAccess());h.assertTrue(root.liquidFraction()==.25f,"Gauge quantity survives reload");
         port(level,at,Direction.DOWN).drain(12000,EXECUTE);h.assertTrue(root.gaugeLiquid().isEmpty() && root.liquidFraction()==0,"An empty drum leaves empty glass");h.succeed();
+    }
+
+    @GameTest(template="test_fractionation",timeoutTicks=200)
+    public static void aStreamOfSmallParcelsCondensesWholeMillibucketsAndKeepsTheRemainderAcrossReload(GameTestHelper h){
+        var level=h.getLevel();var at=h.absolutePos(new BlockPos(2,2,2));var root=column(level,at,2);
+        int ratio=HaberBoschGameTests.ammoniaRatio(),parcels=200,ammonia=300/9,liquid=0,gas=0;
+        for(int i=0;i<parcels;i++){
+            var parcel=net.createplant.thermal.FluidState.with(HaberBoschGameTests.coldLoop(300),230,13e5);var inlet=port(level,at.above(),Direction.NORTH);var out=port(level,at,Direction.DOWN);var top=port(level,at.above(),Direction.UP);
+            int taken=inlet.fill(parcel,EXECUTE);h.assertTrue(taken==300,"A small parcel is taken whole, however little liquid it makes: parcel "+i);
+            root.process(.25);liquid+=out.drain(100000,EXECUTE).getAmount();gas+=top.drain(100000,EXECUTE).getAmount();
+            if(i==parcels/2-1){root.loadWithComponents(root.saveWithoutMetadata(level.registryAccess()),level.registryAccess());root=(AmmoniaSeparatorBlockEntity)part(level,at).getControllerBE();}
+        }
+        int total=ammonia*parcels;
+        h.assertTrue(liquid==total/ratio,"The stream yields its ammonia's liquid within a millibucket: "+liquid+" of "+total/(double)ratio);
+        h.assertTrue(root.feed().isEmpty() && root.held().getAmount()==total%ratio,"The sub-millibucket remainder is held, and it survived the reload");
+        h.assertTrue(liquid*ratio+root.held().getAmount()+gas==300*parcels,"Condensed vapour, held remainder and passed gas add up to the feed");h.succeed();
     }
 }

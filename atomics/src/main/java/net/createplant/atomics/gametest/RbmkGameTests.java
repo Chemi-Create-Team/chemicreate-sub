@@ -552,18 +552,16 @@ public class RbmkGameTests {
         lead.core().tick();
         ReactorCore reactor = lead.core();
         h.assertTrue(reactor.controlRodCount() == 2, "The formed core indexes both physical control rods separately");
+        var readout = lead.readout();
         var tooltip = new java.util.ArrayList<net.minecraft.network.chat.Component>();
-        lead.addToGoggleTooltip(tooltip, false);
-        var temperature = (net.minecraft.network.chat.contents.TranslatableContents) tooltip.getLast().getContents();
-        h.assertTrue(tooltip.size() == 4 && temperature.getKey().equals("reactor_core.create_refinery_n_reactors.fuel_temperature")
-                && temperature.getArgs().length == 3,
-            "The four-row reactor tooltip exposes fuel centre, requested rod-surface temperature and xenon");
-        tooltip.clear();
-        lead.addToGoggleTooltip(tooltip, true);
-        h.assertTrue(tooltip.size() == 4
-                && ((net.minecraft.network.chat.contents.TranslatableContents) tooltip.getLast().getContents()).getKey()
-                    .equals("reactor_core.create_refinery_n_reactors.fuel"),
-            "Shift replaces the temperature row with inventory without exceeding four rows");
+        var shifted = new java.util.ArrayList<net.minecraft.network.chat.Component>();
+        net.createplant.client.GoggleSpec.render(tooltip, readout, false);
+        net.createplant.client.GoggleSpec.render(shifted, readout, true);
+        h.assertTrue(Double.isFinite(readout.kelvin()) && readout.equipment() != null,
+            "The reactor readout exposes the fuel temperature of the column and the absorber equipment");
+        h.assertTrue(readout.items().size() == 1 && ((net.minecraft.network.chat.contents.TranslatableContents) readout.items().getFirst().getContents()).getKey()
+                .equals("readout.create_refinery_n_reactors.rods") && tooltip.size() == shifted.size(),
+            "Shift adds no row to the reactor tooltip: the fuel inventory is always on its item row");
 
         BlockPos consolePos = new BlockPos(13, 2, 4);
         var north = Direction.NORTH;

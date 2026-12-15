@@ -8,6 +8,7 @@ import com.simibubi.create.foundation.blockEntity.behaviour.scrollValue.ScrollVa
 import java.util.List;
 import java.util.Locale;
 import net.createplant.block.SmartBoilerControllerBlock;
+import net.createplant.client.GoggleSpec;
 import net.createplant.registry.CEPressure;
 import net.createplant.registry.CETransport;
 import net.createplant.thermal.FluidState;
@@ -27,7 +28,7 @@ import net.neoforged.neoforge.fluids.capability.IFluidHandler;
  * Holds the stainless boiler it is fitted on at a set pressure, so the boiler makes saturated steam at that pressure and its boiling
  * temperature, and gives that steam from all rows through its front face.
  */
-public class SmartBoilerControllerBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation {
+public class SmartBoilerControllerBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation, GoggleSpec.Source {
     /** Setting in 0.1 MPa steps (absolute), from just over atmospheric to the boiler's rating. */
     public static final int MIN_TENTHS = 2, MAX_TENTHS = 60;
     private static final String K = "smart_boiler_controller.create_refinery_n_reactors.";
@@ -79,17 +80,18 @@ public class SmartBoilerControllerBlockEntity extends SmartBlockEntity implement
         };
     }
 
-    @Override public boolean addToGoggleTooltip(List<Component> text, boolean sneaking) {
-        text.add(getBlockState().getBlock().getName());
-        var saturated = Steam.saturated(targetPascal(), 1);
-        text.add(Component.translatable(K + "target_line", FluidState.pressureText(targetPascal()), FluidState.temperatureText(FluidState.kelvin(saturated))));
+    @Override public boolean addToGoggleTooltip(List<Component> text, boolean sneaking) { return true; }
+
+    @Override public GoggleSpec.Readout readout() {
         var boiler = boiler();
-        if (boiler == null) { text.add(Component.translatable(K + "no_boiler"));return true; }
-        var reading = boiler.boilerReading();
-        if (reading == null) { text.add(Component.translatable(K + "idle"));return true; }
-        if (!reading.steamSample().isEmpty()) text.add(FluidThermal.readout(reading.steamSample()));
-        text.add(Component.translatable("tubular_boiler.contents", reading.steamAmount(), String.format(Locale.ROOT, "%.2f", reading.heatWatts() / 1e6)));
-        return true;
+        var reading = boiler == null ? null : boiler.boilerReading();
+        var need = GoggleSpec.text("need.target", FluidState.pressureText(targetPascal()).getString());
+        if (reading == null) return GoggleSpec.readout(false, boiler == null ? "unlinked" : "standby", Component.translatable(K + "no_boiler"), null, -1, List.of(GoggleSpec.slot("steam", FluidStack.EMPTY, 0)), Double.NaN, Double.NaN, null, null).needs(null, need);
+        boolean running = reading.status().equals("running");
+        var steam = reading.steamSample().isEmpty() ? FluidStack.EMPTY : reading.steamSample().copyWithAmount(reading.steamAmount());
+        var text = GoggleSpec.why(reading.status(), "tubular_boiler.");
+        return GoggleSpec.readout(running, reading.status(), text, running ? text : null, -1, List.of(GoggleSpec.slot("steam", steam, reading.steamCapacity())), GoggleSpec.kelvinOf(steam), GoggleSpec.pascalOf(steam),
+            GoggleSpec.text("heat", String.format(Locale.ROOT, "%.2f", reading.heatWatts() / 1e6)), boiler).needs(null, need);
     }
 
     public static void registerCapabilities(RegisterCapabilitiesEvent event) {

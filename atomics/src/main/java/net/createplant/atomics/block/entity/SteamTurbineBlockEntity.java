@@ -9,13 +9,14 @@ import net.createplant.atomics.event.*;
 
 import net.createplant.atomics.registry.CETurbine;
 import net.createplant.block.entity.*;
+import net.createplant.atomics.compat.display.AtomicsGoggles;
+import net.createplant.client.GoggleSpec;
 
 import java.util.List;
 import java.util.Locale;
 
 import com.simibubi.create.content.kinetics.KineticNetwork;
 import com.simibubi.create.content.kinetics.base.GeneratingKineticBlockEntity;
-import com.simibubi.create.foundation.utility.CreateLang;
 
 import net.createplant.atomics.block.HighPressureTurbineMultiblock;
 import net.createplant.atomics.block.SteamTurbineBlock;
@@ -24,7 +25,6 @@ import net.createplant.atomics.block.TurbineFacility.FacilityLink;
 import net.createplant.registry.CEBlockEntityTypes;
 import net.createplant.registry.CEBlocks;
 import net.createplant.registry.CEFluids;
-import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -33,12 +33,11 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 
-public class SteamTurbineBlockEntity extends GeneratingKineticBlockEntity {
+public class SteamTurbineBlockEntity extends GeneratingKineticBlockEntity implements GoggleSpec.Source {
     private static final float OUTPUT_SPEED_DIVISOR = 10f;
     private static final int MAX_TURBINE_RPM = 2560;
     private static final float MAX_OUTPUT_SPEED = MAX_TURBINE_RPM / OUTPUT_SPEED_DIVISOR;
@@ -252,16 +251,20 @@ public class SteamTurbineBlockEntity extends GeneratingKineticBlockEntity {
         return (tarbinEndPositive ? 1 : 0) + (tarbinEndNegative ? 1 : 0);
     }
 
-    @Override
-    public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
-        if(unit!=null && unitAssembly().isEmpty()) {
-            tooltip.add(Component.translatable("turbine.create_refinery_n_reactors.sections",net.createplant.atomics.block.TurbineUnit.connectedSections(level,unit).size(),unit.stage().sections()));
-            return true;
-        }
-        tooltip.add(Component.translatable("turbine.create_refinery_n_reactors.state",Component.translatable("turbine.create_refinery_n_reactors."+thermodynamics().status())));
-        tooltip.add(Component.translatable("turbine.create_refinery_n_reactors.power",String.format(Locale.ROOT,"%.0f",thermodynamics().work()*20),formatSpeed(getGeneratedSpeed())));
-        if(!thermodynamics().input().isEmpty())tooltip.add(net.createplant.thermal.FluidThermal.readout(thermodynamics().input().getFluid()));
-        tooltip.add(Component.translatable("turbine.create_refinery_n_reactors.flow",lastSteamInput,thermodynamics().exhaust().getFluidAmount()).append(Component.literal(" | ")).append(Component.translatable("grade.create_refinery_n_reactors.turbine.wear",Math.round(thermodynamics().wear()*100/net.createplant.atomics.thermal.TurbineThermal.WEAR_LIMIT))));return true;
+    @Override public GoggleSpec.Readout readout() {
+        var thermal = thermodynamics();
+        boolean assembling = unit != null && unitAssembly().isEmpty();
+        String status = assembling ? "structure" : thermal.status();
+        boolean running = status.equals("running");
+        Component text = assembling
+            ? Component.translatable("turbine.create_refinery_n_reactors.sections", net.createplant.atomics.block.TurbineUnit.connectedSections(level, unit).size(), unit.stage().sections())
+            : Component.translatable("turbine.create_refinery_n_reactors." + status);
+        var steam = thermal.input().getFluid();
+        return new GoggleSpec.Readout(running, status, text, false,
+            running ? Component.translatable("turbine.create_refinery_n_reactors.process", String.format(Locale.ROOT, "%.1f", thermal.work() * 20 / 1000), formatSpeed(getGeneratedSpeed()), lastSteamInput) : null, -1,
+            List.of(AtomicsGoggles.slot("steam", steam, thermal.input().getCapacity()), AtomicsGoggles.slot("turbine.create_refinery_n_reactors.slot.exhaust", thermal.exhaust().getFluid(), thermal.exhaust().getCapacity())), null,
+            AtomicsGoggles.kelvin(steam), AtomicsGoggles.pascal(steam), null, null,
+            assembling ? null : Component.translatable("grade.create_refinery_n_reactors.turbine.wear", Math.round(thermal.wear() * 100 / net.createplant.atomics.thermal.TurbineThermal.WEAR_LIMIT)), null, this);
     }
 
     public static void registerCapabilities(net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent event) {

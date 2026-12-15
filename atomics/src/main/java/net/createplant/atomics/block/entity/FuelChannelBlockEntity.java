@@ -1,8 +1,11 @@
 package net.createplant.atomics.block.entity;
 
+import net.createplant.atomics.compat.display.AtomicsGoggles;
+import net.createplant.client.GoggleSpec;
 import net.createplant.block.entity.ProductionMonitor;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
@@ -46,7 +49,7 @@ import net.neoforged.neoforge.items.IItemHandler;
  * steam and water through the outward side faces of its edge blocks, so the top faces stay free for loading fuel rods and
  * taking spent ones out. The first column's bottom cell runs the core.
  */
-public class FuelChannelBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation {
+public class FuelChannelBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation, GoggleSpec.Source {
     /** Four channel positions to a block, with 1000 mB of water around each active channel in every core layer. */
     public static final int RODS = ReactorPhysics.RODS_PER_BLOCK, COOLANT_PER_CHANNEL = 1000, COOLANT_PER_CELL = RODS * COOLANT_PER_CHANNEL;
     public static final double ROD_JOULES = 4e9 * ReactorPhysics.CORE_HEIGHT;
@@ -658,34 +661,28 @@ public class FuelChannelBlockEntity extends SmartBlockEntity implements IHaveGog
             .expandTowards(0, -(layout.coreHeight() + layout.displacerLength() + layout.connectorLength()), 0);
     }
 
-    @Override public boolean addToGoggleTooltip(List<Component> tooltip, boolean sneaking) {
+    @Override public GoggleSpec.Readout readout() {
         var lead = leadCore();
         var column = bottom();
         if (lead == null) {
             var origin = column == null ? this : column;
-            tooltip.add(Component.translatable(KEY + "status." + origin.reason));
-            tooltip.add(Component.translatable(KEY + "fault", origin.fault.getX(), origin.fault.getY(), origin.fault.getZ()));
-            return true;
+            return new GoggleSpec.Readout(false, origin.reason, Component.translatable(KEY + "status." + origin.reason), false, null, -1,
+                List.of(AtomicsGoggles.slot("readout.create_refinery_n_reactors.slot.coolant", FluidStack.EMPTY, 0)), List.of(), Double.NaN, Double.NaN, null, null,
+                Component.translatable(KEY + "fault", origin.fault.getX(), origin.fault.getY(), origin.fault.getZ()), null, this);
         }
-        summary(tooltip, lead);
         BlockPos base = column == null ? worldPosition : column.worldPosition;
-        // Keep Create's four-row goggle contract: the normal view shows the requested temperatures, while Shift shows inventory.
-        if (sneaking && lithiumTargets() + irradiatedTargets() > 0) tooltip.add(Component.translatable("fusion_fuel.create_refinery_n_reactors.targets", lithiumTargets(), irradiatedTargets(), percent(targetExposure() / 100)));
-        else if (sneaking) tooltip.add(Component.translatable(KEY + "fuel", fresh(), spent(), fuelChannels(), controlChannels(),
-            lead.columnCoolant(base), percent(lead.columnVoid(base))));
-        else tooltip.add(Component.translatable(KEY + "fuel_temperature", celsius(lead.columnKelvin(base)),
-            celsius(lead.columnSurfaceKelvin(base)), percent(lead.xenon())));
-        return true;
-    }
-
-    /** The three common lines every reactor part shows. */
-    public static void summary(List<Component> tooltip, ReactorCore core) {
-        Component status = Component.translatable(KEY + "status." + core.status());
-        tooltip.add(status);
-        tooltip.add(Component.translatable(KEY + "power", String.format(Locale.ROOT, "%.2f", core.power() / 1e6),
-            String.format(Locale.ROOT, "%+.2f", core.reactivity() / ReactorPhysics.BETA), percent(core.averageVoid())));
-        tooltip.add(Component.translatable(KEY + "core", celsius(core.averageFuelKelvin()), celsius(core.hottestKelvin()),
-            celsius(core.hottestSurfaceKelvin()), percent(core.rodInsertion()), percent(core.xenon()), core.fuelChannels(), core.controlChannels()));
+        String status = lead.status();
+        boolean running = Set.of("critical", "supercritical", "prompt_critical", "unstable").contains(status);
+        Component rods = lithiumTargets() + irradiatedTargets() > 0
+            ? Component.translatable("fusion_fuel.create_refinery_n_reactors.targets", lithiumTargets(), irradiatedTargets(), percent(targetExposure() / 100))
+            : Component.translatable("readout.create_refinery_n_reactors.rods", fresh(), spent());
+        return new GoggleSpec.Readout(running, status, Component.translatable(KEY + "status." + status), false,
+            running ? Component.translatable(KEY + "power", String.format(Locale.ROOT, "%.2f", lead.power() / 1e6), String.format(Locale.ROOT, "%+.2f", lead.reactivity() / ReactorPhysics.BETA), percent(lead.averageVoid())) : null, -1,
+            List.of(AtomicsGoggles.slot("readout.create_refinery_n_reactors.slot.coolant", new FluidStack(Fluids.WATER, lead.columnCoolant(base)), 0)), List.of(rods),
+            lead.columnKelvin(base), Double.NaN, null, null,
+            Component.translatable("readout.create_refinery_n_reactors.core", percent(lead.rodInsertion()), percent(lead.xenon()), lead.fuelChannels(), lead.controlChannels()),
+            Component.translatable("readout.create_refinery_n_reactors.hottest", celsius(lead.hottestKelvin()), celsius(lead.hottestSurfaceKelvin()), percent(lead.columnVoid(base))),
+            controller != null && level != null && level.getBlockEntity(controller) instanceof FuelChannelBlockEntity head ? head : this);
     }
 
     public static String percent(double fraction) { return String.format(Locale.ROOT, "%.1f", fraction * 100); }

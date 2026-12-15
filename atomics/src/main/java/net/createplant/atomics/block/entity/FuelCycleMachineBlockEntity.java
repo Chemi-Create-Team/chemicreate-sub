@@ -1,4 +1,6 @@
 package net.createplant.atomics.block.entity;
+import net.createplant.atomics.compat.display.AtomicsGoggles;
+import net.createplant.client.GoggleSpec;
 import net.createplant.block.entity.ProductionMonitor;
 import net.createplant.atomics.registry.CEAtomicsRecipeTypes;
 
@@ -29,7 +31,7 @@ import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemStackHandler;
 
-public class FuelCycleMachineBlockEntity extends KineticBlockEntity implements IHaveGoggleInformation, net.createplant.block.PlantStructureListener {
+public class FuelCycleMachineBlockEntity extends KineticBlockEntity implements IHaveGoggleInformation, net.createplant.block.PlantStructureListener, GoggleSpec.Source {
     public static final int CAPACITY = 64_000;
     public static final double OHMS = 96, MELT_KELVIN = 1273.15;
     private final ThermalFluidTank[] tanks = { tank(), tank(), tank(), tank(), tank(), tank() };
@@ -217,11 +219,19 @@ public class FuelCycleMachineBlockEntity extends KineticBlockEntity implements I
         watts = packet ? finite(tag.getDouble("Watts"), 0, 2_000_000) : 0;batch = tag.getString("Batch");status = tag.getString("Status");structure = null;
     }
     private static double finite(double value, double fallback, double max) { return Double.isFinite(value) && value >= 0 ? Math.min(value, max) : fallback; }
-    @Override public boolean addToGoggleTooltip(List<Component> text, boolean sneaking) {
-        text.add(Component.translatable("plant_systems.fuel_cycle.state", Component.translatable("plant_systems.status." + status)));
-        text.add(Component.translatable("plant_systems.fuel_cycle.process", Math.round(progress), net.createplant.thermal.FluidState.temperatureText(melter() && watts >= 100_000 ? MELT_KELVIN : net.createplant.thermal.FluidState.AMBIENT_K), Math.round(watts / 1000)));
-        text.add(Component.translatable("plant_systems.fuel_cycle.inputs", tanks[0].getFluidAmount(), tanks[1].getFluidAmount()));
-        text.add(Component.translatable("plant_systems.fuel_cycle.outputs", tanks[2].getFluidAmount(), tanks[3].getFluidAmount(), tanks[4].getFluidAmount(), tanks[5].getFluidAmount(), items.getStackInSlot(2).getCount()));
-        return true;
+    @Override public GoggleSpec.Readout readout() {
+        boolean running = status.equals("extracting") || status.equals("vitrifying");
+        boolean melting = melter() && watts >= 100_000;
+        var product = items.getStackInSlot(2);
+        return new GoggleSpec.Readout(running, status.equals("power") ? "melter_power" : status, Component.translatable("plant_systems.status." + status), false,
+            running ? Component.translatable("plant_systems.status." + status) : null, -1,
+            List.of(AtomicsGoggles.slot("in", 1, tanks[0].getFluid(), CAPACITY), AtomicsGoggles.slot("in", 2, tanks[1].getFluid(), CAPACITY),
+                AtomicsGoggles.slot("out", 1, tanks[2].getFluid(), CAPACITY), AtomicsGoggles.slot("out", 2, tanks[3].getFluid(), CAPACITY),
+                AtomicsGoggles.slot("out", 3, tanks[4].getFluid(), CAPACITY), AtomicsGoggles.slot("out", 4, tanks[5].getFluid(), CAPACITY)),
+            product.isEmpty() ? List.of() : List.of(Component.literal(product.getCount() + "× ").append(product.getHoverName())),
+            melting ? MELT_KELVIN : net.createplant.thermal.FluidState.AMBIENT_K, Double.NaN,
+            melter() ? Component.translatable("goggle_spec.create_refinery_n_reactors.need.min", net.createplant.thermal.FluidState.temperatureText(MELT_KELVIN).getString()) : null, null,
+            melter() ? Component.translatable("readout.create_refinery_n_reactors.power", Math.round(watts / 1000))
+                : Component.translatable("goggle_spec.create_refinery_n_reactors.drive", Math.round(Math.abs(getSpeed()))), null, this);
     }
 }

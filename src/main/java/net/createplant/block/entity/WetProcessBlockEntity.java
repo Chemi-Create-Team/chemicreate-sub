@@ -4,6 +4,7 @@ import java.util.*;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import com.simibubi.create.content.processing.recipe.StandardProcessingRecipe;
 import net.createplant.block.*;
+import net.createplant.client.GoggleSpec;
 import net.createplant.registry.*;
 import net.createplant.thermal.ThermalFluidTank;
 import net.minecraft.core.*;
@@ -20,7 +21,7 @@ import net.neoforged.neoforge.items.*;
 import static net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.*;
 import static net.createplant.block.WetProcessPartBlock.Role.*;
 
-public final class WetProcessBlockEntity extends KineticBlockEntity {
+public final class WetProcessBlockEntity extends KineticBlockEntity implements GoggleSpec.Source {
     public final FluidTank[] tanks = {tank(), tank(), tank()};
     public final ItemStackHandler items = new ItemStackHandler(5) {
         @Override protected void onContentsChanged(int slot) { contentsChanged = true;changed(); }
@@ -271,12 +272,22 @@ public final class WetProcessBlockEntity extends KineticBlockEntity {
     }
     @Override public float calculateStressApplied() { return lastStressApplied = 8; }
     @Override public AABB getRenderBoundingBox() { int radius = Math.max(3, width) / 2;return new AABB(worldPosition.offset(-radius, 1 - height(), -radius)).minmax(new AABB(worldPosition.offset(radius, 1, radius))); }
-    @Override public boolean addToGoggleTooltip(List<Component> lines, boolean sneaking) {
+    @Override public boolean addToGoggleTooltip(List<Component> lines, boolean sneaking) { return true; }
+
+    @Override public GoggleSpec.Readout readout() {
         String key = "wet_process.create_refinery_n_reactors.";
-        lines.add(Component.translatable(key + "dimensions", width, width, height()));
-        lines.add(Component.translatable(key + "status." + status));
-        lines.add(Component.translatable(key + "drive", Math.round(getSpeed()), Math.round(Math.abs(getSpeed()) * 8)));
-        lines.add(Component.translatable(key + "separation", 100 - impurity(getSpeed()) / 10));return true;
+        boolean running = status.equals("clarifying") || status.equals("dirty") || status.equals("turbulent");
+        var slots = List.of(GoggleSpec.slot("feed", tanks[0].getFluid(), capacity()), GoggleSpec.slot("mud", tanks[1].getFluid(), capacity()), GoggleSpec.slot("clear", tanks[2].getFluid(), capacity()));
+        var items = new java.util.ArrayList<Component>();
+        for (int slot = 0; slot < this.items.getSlots(); slot++) {
+            var stack = this.items.getStackInSlot(slot);
+            if (!stack.isEmpty()) items.add(Component.translatable("reactor.create_refinery_n_reactors.item_input", stack.getHoverName(), stack.getCount()));
+        }
+        var shown = tanks[0].isEmpty() ? tanks[2].getFluid() : tanks[0].getFluid();
+        var drive = GoggleSpec.joined(GoggleSpec.text("drive", Math.round(Math.abs(getSpeed()))), Component.translatable(key + "separation", 100 - impurity(getSpeed()) / 10));
+        var text = GoggleSpec.why(status, key + "status.");
+        return GoggleSpec.readout(running, status, text, running ? Component.translatable(key + "status." + status) : null, running && duration > 0 ? (int) Math.min(100, progress * 100 / duration) : -1,
+            slots, GoggleSpec.kelvinOf(shown), GoggleSpec.pascalOf(shown), drive, this).items(items).structure(GoggleSpec.text("structure", width, height()));
     }
     @Override protected void write(CompoundTag tag, HolderLookup.Provider lookup, boolean packet) {
         super.write(tag, lookup, packet);writeContents(tag, lookup);

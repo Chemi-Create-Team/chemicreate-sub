@@ -1,5 +1,7 @@
 package net.createplant.atomics.block.entity;
 
+import net.createplant.atomics.compat.display.AtomicsGoggles;
+import net.createplant.client.GoggleSpec;
 import net.createplant.block.entity.TopFrequencySlot;
 import java.util.List;
 import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
@@ -18,7 +20,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.block.state.BlockState;
 
 /** Sends the highest adjacent 100-step controller setting to top caps on the same two-item frequency. */
-public class ControlRodLinkBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation {
+public class ControlRodLinkBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation, GoggleSpec.Source {
     private LinkBehaviour link;
     private Couple<Frequency> key;
     private int setting;
@@ -70,11 +72,10 @@ public class ControlRodLinkBlockEntity extends SmartBlockEntity implements IHave
         if (level != null && key != null) ControlRodLinks.remove(level, key, worldPosition);
     }
 
-    @Override public boolean addToGoggleTooltip(List<Component> tooltip, boolean sneaking) {
-        tooltip.add(sendingControl
-            ? Component.translatable("control_rod_link.create_refinery_n_reactors.setting", setting)
-            : Component.translatable("control_rod_link.create_refinery_n_reactors.idle"));
-        return true;
+    @Override public GoggleSpec.Readout readout() {
+        return new GoggleSpec.Readout(sendingControl, "no_controller", Component.translatable("control_rod_link.create_refinery_n_reactors.idle"), false,
+            sendingControl ? Component.translatable("control_rod_link.create_refinery_n_reactors.setting", setting) : null, -1, List.of(), null,
+            Double.NaN, Double.NaN, null, null, null, null, null);
     }
 
     @Override protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {

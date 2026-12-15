@@ -1,5 +1,7 @@
 package net.createplant.atomics.block.entity;
 
+import net.createplant.atomics.compat.display.AtomicsGoggles;
+import net.createplant.client.GoggleSpec;
 import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
@@ -7,7 +9,6 @@ import java.util.List;
 import net.createplant.atomics.block.CoolingTowerStructure;
 import net.createplant.atomics.registry.CECoolingTower;
 import net.createplant.block.entity.ProductionMonitor;
-import net.createplant.thermal.FluidThermal;
 import net.createplant.thermal.ThermalFluidTank;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -16,12 +17,11 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 
-public class CoolingTowerBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation, net.createplant.block.PlantStructureListener {
+public class CoolingTowerBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation, net.createplant.block.PlantStructureListener, GoggleSpec.Source {
     private static final int CAPACITY = 16_000_000, SCAN_BUDGET = 2048;
     public static final int MAX_FLOW=845000;
     private final ThermalFluidTank[] tanks = { tank(), tank(), tank() };
@@ -193,12 +193,15 @@ public class CoolingTowerBlockEntity extends SmartBlockEntity implements IHaveGo
         watts = packet ? finite(tag.getDouble("Watts"),0,1e9) : 0;flow=packet ? Math.max(0,tag.getInt("Flow")) : 0;status = tag.getString("Status");
     }
     private static double finite(double value, double min, double max) { return Double.isFinite(value) ? Math.clamp(value, min, max) : min; }
-    @Override public boolean addToGoggleTooltip(List<Component> text, boolean sneaking) {
-        text.add(Component.translatable("plant_systems.tower.state", Component.translatable("plant_systems.status." + status)));
-        text.add(Component.translatable("grade.create_refinery_n_reactors.tower",flow));
-        text.add(Component.translatable("plant_systems.tower.water", tanks[0].getFluidAmount(), tanks[1].getFluidAmount(), tanks[2].getFluidAmount()));
-        if (formed && net.createplant.thermal.SeasonalThermal.available()) text.add(net.createplant.thermal.SeasonalThermal.reading(level, false));
-        if (!formed) text.add(Component.translatable("plant_systems.structure_at", fault.toShortString()));
-        return true;
+    @Override public GoggleSpec.Readout readout() {
+        boolean running = status.equals("cooling");
+        var water = AtomicsGoggles.first(tanks[0].getFluid(), tanks[1].getFluid());
+        Component equipment = !formed ? Component.translatable("plant_systems.structure_at", fault.toShortString())
+            : net.createplant.thermal.SeasonalThermal.available() ? net.createplant.thermal.SeasonalThermal.reading(level, false) : null;
+        return new GoggleSpec.Readout(running, status, Component.translatable("plant_systems.status." + status), false,
+            running ? Component.translatable("readout.create_refinery_n_reactors.cooling", flow) : null, -1,
+            List.of(AtomicsGoggles.slot("in", tanks[0].getFluid(), tanks[0].getCapacity()), AtomicsGoggles.slot("out", tanks[1].getFluid(), tanks[1].getCapacity()),
+                AtomicsGoggles.slot("readout.create_refinery_n_reactors.slot.makeup", tanks[2].getFluid(), tanks[2].getCapacity())), null,
+            AtomicsGoggles.kelvin(water), AtomicsGoggles.pascal(water), null, null, equipment, null, this);
     }
 }

@@ -7,6 +7,7 @@ import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 import net.createplant.block.ReciprocatingCompressorBlock;
 import net.createplant.block.ReciprocatingShaftBlock;
+import net.createplant.client.GoggleSpec;
 import net.createplant.registry.CEReciprocating;
 import net.createplant.thermal.Compression;
 import net.createplant.thermal.FluidThermal;
@@ -18,10 +19,11 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
+import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
 
 /** Shaft-driven, finite-flow compression by one pressure grade. */
-public class ReciprocatingCompressorBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation {
+public class ReciprocatingCompressorBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation, GoggleSpec.Source {
     public static final int MIN_RPM = 16;
     public static final double EFFICIENCY = .68, FLOW_PER_RPM = .125, WATTS_PER_RPM = 24;
     private String status = "no_cylinder";
@@ -213,18 +215,23 @@ public class ReciprocatingCompressorBlockEntity extends SmartBlockEntity impleme
         return AABB.encapsulatingFullBlocks(worldPosition.relative(ReciprocatingCompressorBlock.crankDirection(getBlockState()).getOpposite()), shaftPos()).inflate(.25);
     }
 
-    @Override public boolean addToGoggleTooltip(List<Component> text, boolean sneaking) {
-        text.add(Component.translatable("reciprocating.create_refinery_n_reactors." + status));
-        if (opposed()) text.add(Component.translatable("reciprocating.create_refinery_n_reactors.cylinders", Integer.bitCount(connectedSides)));
-        if (connectedSides != 0) {
-            for (int side = 0; side < 2; side++) {
-                if ((connectedSides & (1 << side)) == 0) continue;
-                var cylinder = cylinder(side);
-                if (cylinder != null && !cylinder.outlet().isEmpty()) text.add(FluidThermal.readout(cylinder.outlet().getFluid()));
-            }
-            text.add(Component.translatable("gas_compression.create_refinery_n_reactors.flow", flow, format(work * 20)));
+    @Override public boolean addToGoggleTooltip(List<Component> text, boolean sneaking) { return true; }
+
+    @Override public GoggleSpec.Readout readout() {
+        boolean running = status.equals("running");
+        var tanks = new java.util.ArrayList<GoggleSpec.Slot>();
+        var shown = FluidStack.EMPTY;
+        for (int side = 0; side < (opposed() ? 2 : 1); side++) {
+            var cylinder = (connectedSides & (1 << side)) == 0 ? null : cylinder(side);
+            var suction = cylinder == null ? FluidStack.EMPTY : cylinder.inlet().getFluid();
+            var discharge = cylinder == null ? FluidStack.EMPTY : cylinder.outlet().getFluid();
+            tanks.add(GoggleSpec.slot("suction_n", side + 1, suction, cylinder == null ? 0 : cylinder.inlet().getCapacity()));
+            tanks.add(GoggleSpec.slot("discharge_n", side + 1, discharge, cylinder == null ? 0 : cylinder.outlet().getCapacity()));
+            if (shown.isEmpty()) shown = discharge.isEmpty() ? suction : discharge;
         }
-        return true;
+        return GoggleSpec.readout(running, status, GoggleSpec.why(status, "reciprocating.create_refinery_n_reactors."), running ? Component.translatable("reciprocating.create_refinery_n_reactors.running") : null, -1, tanks,
+            GoggleSpec.kelvinOf(shown), GoggleSpec.pascalOf(shown), Component.translatable("reciprocating.create_refinery_n_reactors.cylinders", Integer.bitCount(connectedSides)), null)
+            .shown(GoggleSpec.text("rate.flow", flow, format(work * 20)), null);
     }
 
     private static String format(double value) { return String.format(Locale.ROOT, "%.2f", value); }

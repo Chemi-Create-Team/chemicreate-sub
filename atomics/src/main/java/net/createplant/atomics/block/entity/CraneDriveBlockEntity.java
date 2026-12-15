@@ -1,5 +1,7 @@
 package net.createplant.atomics.block.entity;
 
+import net.createplant.atomics.compat.display.AtomicsGoggles;
+import net.createplant.client.GoggleSpec;
 import net.createplant.block.entity.CraneRangeSetting;
 import java.util.List;
 import java.util.Locale;
@@ -48,7 +50,7 @@ import net.neoforged.neoforge.items.ItemStackHandler;
  * worn control rods through their integrated cap drives; the fusion crane exchanges the blanket and divertor of a fusion reactor. Fuel travels
  * through the pool when one is present; other items use the drive's store. Quarrying has its own drive, {@link QuarryDriveBlockEntity}.
  */
-public class CraneDriveBlockEntity extends KineticBlockEntity implements IHaveGoggleInformation {
+public class CraneDriveBlockEntity extends KineticBlockEntity implements IHaveGoggleInformation, GoggleSpec.Source {
     /** Fuel rods: lift one out of a pool, lower it into a hole, pull a spent one out of a hole, lower one into a pool. */
     private enum Job { PICK, INSERT, EXTRACT, DROP, ROD, FUSION }
 
@@ -825,23 +827,27 @@ public class CraneDriveBlockEntity extends KineticBlockEntity implements IHaveGo
 
     // Information
 
-    @Override public boolean addToGoggleTooltip(List<Component> tooltip, boolean sneaking) {
-        tooltip.add(Component.translatable(KEY + "status." + status));
+    @Override public GoggleSpec.Readout readout() {
+        boolean running = structure != null && working;
+        Component process = null;
+        Component equipment;
         if (structure == null) {
-            if (frameTotal > 0) tooltip.add(Component.translatable(KEY + "range_progress", length(), width(), frameDone, frameTotal));
-            if (frameShortGirders > 0) tooltip.add(Component.translatable(KEY + "frame_missing", frameShortGirders));
-            tooltip.add(Component.translatable(KEY + "fault", fault.getX(), fault.getY(), fault.getZ()));
-            return true;
+            var parts = new java.util.ArrayList<Component>();
+            if (frameTotal > 0) parts.add(Component.translatable(KEY + "range_progress", length(), width(), frameDone, frameTotal));
+            if (frameShortGirders > 0) parts.add(Component.translatable(KEY + "frame_missing", frameShortGirders));
+            parts.add(Component.translatable(KEY + "fault", fault.getX(), fault.getY(), fault.getZ()));
+            equipment = AtomicsGoggles.join(parts.toArray(Component[]::new));
+        } else {
+            Component work = getBlockState().getBlock().getName();
+            Component head = Component.translatable(KEY + "grapple");
+            equipment = structure.legs() == 0
+                ? Component.translatable(KEY + "frame_overhead", structure.length(), structure.span() + 1, work, head)
+                : Component.translatable(KEY + "frame", structure.length(), structure.span() + 1, structure.legs(), work, head);
+            process = fusion() ? Component.translatable(KEY + "hoist", String.format(Locale.ROOT, "%.1f", depth), "--")
+                : Component.translatable(KEY + "grapple_contents", carried == NONE ? Component.translatable(KEY + "grapple_empty") : carriedItem().getHoverName());
         }
-        Component work = getBlockState().getBlock().getName();
-        Component head = Component.translatable(KEY + "grapple");
-        tooltip.add(structure.legs() == 0
-            ? Component.translatable(KEY + "frame_overhead", structure.length(), structure.span() + 1, work, head)
-            : Component.translatable(KEY + "frame", structure.length(), structure.span() + 1, structure.legs(), work, head));
-        if (fusion()) tooltip.add(Component.translatable(KEY + "hoist", String.format(Locale.ROOT, "%.1f", depth), "--"));
-        else tooltip.add(Component.translatable(KEY + "grapple_contents", carried == NONE ? Component.translatable(KEY + "grapple_empty") : carriedItem().getHoverName()));
-        tooltip.add(Component.translatable(KEY + "store", supplies, outputs));
-        return true;
+        return new GoggleSpec.Readout(running, "crane_" + status, Component.translatable(KEY + "status." + status), false, process, -1, List.of(),
+            List.of(Component.translatable(KEY + "store", supplies, outputs)), Double.NaN, Double.NaN, null, null, equipment, null, null);
     }
 
     @Override protected AABB createRenderBoundingBox() {

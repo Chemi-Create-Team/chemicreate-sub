@@ -5,6 +5,7 @@ import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 import java.util.List;
 import java.util.Locale;
+import net.createplant.client.GoggleSpec;
 import net.createplant.registry.CEFluids;
 import net.createplant.registry.CEFuelCell;
 import net.createplant.thermal.FluidThermal;
@@ -30,7 +31,7 @@ import net.neoforged.neoforge.fluids.capability.IFluidHandler;
  * the 25 J the filter-press electrolyzer spends to make it, and the rest of the energy is lost in the stack. Each millibucket of hydrogen takes half a
  * millibucket of oxygen and leaves one and a half of water at 80 C, the reverse of the electrolyzer's 3 mB of water to 2 of hydrogen and 1 of oxygen.
  */
-public class FuelCellBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation {
+public class FuelCellBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation, GoggleSpec.Source {
     public static final double OPEN_VOLTS = 400, OHMS = 20, JOULES_PER_HYDROGEN = 15, WATER_PER_HYDROGEN = 1.5, WATER_KELVIN = 353.15;
     public static final int CAPACITY = 4000;
     /** Enough reactants and outlet room for the highest current the 20 ohm source can supply in one tick. */
@@ -170,12 +171,16 @@ public class FuelCellBlockEntity extends SmartBlockEntity implements IHaveGoggle
         components.set(DataComponents.BLOCK_ENTITY_DATA, CustomData.of(data));
     }
 
-    @Override public boolean addToGoggleTooltip(List<Component> text, boolean sneaking) {
+    @Override public boolean addToGoggleTooltip(List<Component> text, boolean sneaking) { return true; }
+
+    @Override public GoggleSpec.Readout readout() {
         String key = "fuel_cell.create_refinery_n_reactors.";
-        text.add(Component.translatable(key + "status." + status()));
-        text.add(Component.translatable(key + "power", String.format(Locale.ROOT, "%.2f", watts() / 1000), String.format(Locale.ROOT, "%.0f", volts), String.format(Locale.ROOT, "%.1f", amps)));
-        text.add(Component.translatable(key + "tanks", hydrogen.getAmount(), oxygen.getAmount(), water.getAmount()));
-        return true;
+        var status = status();
+        boolean running = status.equals("running");
+        var tanks = List.of(GoggleSpec.slot("hydrogen", hydrogen, CAPACITY), GoggleSpec.slot("oxygen", oxygen, CAPACITY), GoggleSpec.slot("water", water, CAPACITY));
+        var text = Component.translatable(key + "status." + status);
+        var power = Component.translatable(key + "power", String.format(Locale.ROOT, "%.2f", watts() / 1000), String.format(Locale.ROOT, "%.0f", volts), String.format(Locale.ROOT, "%.1f", amps));
+        return GoggleSpec.readout(running, status, GoggleSpec.why(status, key + "status."), running ? text : null, -1, tanks, GoggleSpec.kelvinOf(hydrogen), GoggleSpec.pascalOf(hydrogen), power, this);
     }
 
     /** Hydrogen and oxygen go in at any face and the water comes out at any face. */

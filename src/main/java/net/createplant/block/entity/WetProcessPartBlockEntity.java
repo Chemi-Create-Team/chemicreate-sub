@@ -38,9 +38,8 @@ public final class WetProcessPartBlockEntity extends SmartBlockEntity implements
         return side != null && (side == getBlockState().getValue(WetProcessPartBlock.FACING) || role == WetProcessPartBlock.Role.UNDERFLOW && side == Direction.DOWN);
     }
     @Override public boolean addToGoggleTooltip(List<Component> lines, boolean sneaking) {
-        var be = owner();
-        if (be != null) return be.addToGoggleTooltip(lines, sneaking);
-        lines.add(Component.translatable("wet_process.create_refinery_n_reactors.status.structure"));return true;
+        if (owner() == null) lines.add(Component.translatable("wet_process.create_refinery_n_reactors.status.structure"));
+        return true;
     }
     @Override protected void write(CompoundTag tag, HolderLookup.Provider lookup, boolean packet) { super.write(tag, lookup, packet);if (controller != null) tag.putLong("Controller", controller.asLong()); }
     @Override protected void read(CompoundTag tag, HolderLookup.Provider lookup, boolean packet) { super.read(tag, lookup, packet);controller = tag.contains("Controller") ? BlockPos.of(tag.getLong("Controller")) : null; }

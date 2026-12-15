@@ -7,6 +7,7 @@ import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour
 import net.createplant.block.DirectContactCoolerBlock;
 import net.createplant.block.DirectContactCoolerBlock.Section;
 import net.createplant.chemistry.Moles;
+import net.createplant.client.GoggleSpec;
 import net.createplant.registry.CEProcessBlocks;
 import net.createplant.thermal.*;
 import net.minecraft.core.BlockPos;
@@ -25,7 +26,7 @@ import static net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction
 import static net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.SIMULATE;
 
 /** Direct contact aftercooler: the top cell's entity owns the tanks; gas rises through cooling water and leaves saturated near the water's temperature. */
-public class DirectContactCoolerBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation {
+public class DirectContactCoolerBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation, GoggleSpec.Source {
     private static final int TANK = 8000, RATED = 40;
     private static final double APPROACH = 3, WATER_MARGIN = 5, WATER_J_PER_G = 4.18, WATER_G_PER_MOL = 18.015;
     private enum Status { NO_STRUCTURE, NO_GAS, NO_WATER, RUNNING, FULL }
@@ -145,15 +146,18 @@ public class DirectContactCoolerBlockEntity extends SmartBlockEntity implements 
     private static Component temp(ThermalFluidTank tank) { return tank.isEmpty() ? Component.literal("—") : FluidState.temperatureText(tank.kelvin()); }
     private static Component line(String key, Object... args) { return Component.translatable("direct_contact_cooler.create_refinery_n_reactors." + key, args); }
 
-    @Override public boolean addToGoggleTooltip(List<Component> text, boolean sneaking) {
-        text.add(state().getBlock().getName());
+    @Override public boolean addToGoggleTooltip(List<Component> text, boolean sneaking) { return true; }
+
+    @Override public GoggleSpec.Readout readout() {
         var top = level == null ? null : controller();
-        if (top == null) { text.add(line("status", line("no_structure"))); return true; }
-        text.add(line("status", line(top.status.name().toLowerCase(java.util.Locale.ROOT))));
-        text.add(line("gas_temperature", temp(top.gasIn), temp(top.gasOut)));
-        text.add(line("water_temperature", temp(top.waterIn), temp(top.waterOut)));
-        text.add(line("flow", top.flow));
-        return true;
+        if (top == null) return GoggleSpec.unformed();
+        boolean running = top.status == Status.RUNNING;
+        var name = top.status.name().toLowerCase(java.util.Locale.ROOT);
+        var tanks = List.of(GoggleSpec.slot("gas_in", top.gasIn.getFluid(), TANK), GoggleSpec.slot("gas_out", top.gasOut.getFluid(), TANK),
+            GoggleSpec.slot("water_in", top.waterIn.getFluid(), TANK), GoggleSpec.slot("water_out", top.waterOut.getFluid(), TANK));
+        var shown = top.gasOut.isEmpty() ? top.gasIn.getFluid() : top.gasOut.getFluid();
+        return GoggleSpec.readout(running, top.status == Status.FULL ? "output" : name, line(name), running ? GoggleSpec.text("job.cooling", temp(top.gasIn), temp(top.gasOut)) : null, -1, tanks,
+            GoggleSpec.kelvinOf(shown), GoggleSpec.pascalOf(shown), null, null).shown(GoggleSpec.text("rate.gas", top.flow), null);
     }
 
     public static void registerCapabilities(RegisterCapabilitiesEvent event) {

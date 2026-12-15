@@ -10,22 +10,18 @@ import java.util.Set;
 import net.createplant.block.entity.AbsorptionTowerBlockEntity;
 import net.createplant.block.entity.ColumnRingBlockEntity;
 import net.createplant.block.entity.ElectrodeHeadBlockEntity;
+import net.createplant.block.entity.ForcedDraftCoolerPortBlockEntity;
 import net.createplant.block.entity.ElectrolysisCellBlockEntity;
 import net.createplant.block.entity.FractionatingColumnBlockEntity;
 import net.createplant.block.entity.GasifierBlockEntity;
-import net.createplant.block.entity.GasHolderBlockEntity;
-import net.createplant.block.entity.CryogenicTankBlockEntity;
 import net.createplant.block.entity.HorizontalTankBlockEntity;
 import net.createplant.block.entity.StirredTankBlockEntity;
 import net.createplant.block.entity.ReactionTowerBlockEntity;
 import net.createplant.block.entity.ReactorMachineBlockEntity;
 import net.createplant.chemistry.ChemicalReadout;
-import net.createplant.mixture.MixtureGoggleHelper;
 import net.createplant.compat.display.MachineReadings;
 import net.createplant.thermal.FluidState;
 import net.createplant.thermal.TankGrade;
-import net.createplant.thermal.TankLayers;
-import net.createplant.transport.FluidHazards;
 import net.minecraft.client.Minecraft;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Direction;
@@ -79,28 +75,22 @@ public final class ProcessGoggles {
     private static void appendSummary(BlockEntity source, List<Component> lines, boolean sneaking, Direction face) {
         var owner = MachineReadings.owner(source);
         if (owner == null) return;
-        if (owner instanceof HorizontalTankBlockEntity tank && tank.hasBoilerGauge()) return;
-        if (owner instanceof ReactorMachineBlockEntity reactor && reactor.horizontal()) return;
+        if (owner instanceof HorizontalTankBlockEntity tank && tank.hasBoilerGauge() && tank.boilerReading() == null) return;
         if (source instanceof StirredTankBlockEntity && owner instanceof StirredTankBlockEntity vessel) {
             GoggleSpec.vessel(vessel, lines, sneaking);
             return;
         }
-        if (source instanceof FluidTankBlockEntity && owner instanceof FluidTankBlockEntity tank) {
-            var fluid = tank.getTankInventory().getFluid();
-            var layers = TankLayers.ordered(List.of(fluid));
-            if (!fluid.isEmpty() && FluidHazards.of(fluid).gas() && MixtureGoggleHelper.appendGasLayers(new ArrayList<>(), layers, tank.getTankInventory().getCapacity())) {
-                GoggleSpec.storage(lines, layers, tank.getTankInventory().getCapacity(), sneaking);
-                if (tank instanceof CryogenicTankBlockEntity container) container.addDrainReadout(lines,true);
-                if (tank instanceof GasHolderBlockEntity holder) holder.addDrainReadout(lines,true);
-                return;
-            }
-        }
-        var readout = source instanceof FluidPipeBlockEntity ? null : GoggleSpec.source(owner);
+        var machine = source instanceof FluidPipeBlockEntity ? null : GoggleSpec.source(owner);
+        var readout = machine == null ? null : machine.readout();
         if (readout != null) {
-            // A column's goggles end with the line of the port the cursor is on, which the tooltip already carries.
-            var port = readout instanceof FractionatingColumnBlockEntity && !lines.isEmpty() ? lines.getLast() : null;
-            GoggleSpec.render(lines, readout.readout(), sneaking);
+            // A column's or a cooler's goggles end with the line of the port the cursor is on, which the tooltip already carries.
+            var port = (machine instanceof FractionatingColumnBlockEntity || source instanceof ForcedDraftCoolerPortBlockEntity) && !lines.isEmpty() ? lines.getLast() : null;
+            GoggleSpec.render(lines, readout, sneaking);
             if (port != null) lines.add(Component.literal("      ").append(port.copy().withStyle(ChatFormatting.WHITE)));
+            return;
+        }
+        if (source instanceof FluidTankBlockEntity && owner instanceof FluidTankBlockEntity tank && !tank.boiler.isActive()) {
+            GoggleSpec.render(lines, GoggleSpec.tank(tank), sneaking);
             return;
         }
         if (GoggleSpec.status(owner, lines, sneaking)) {

@@ -5,6 +5,7 @@ import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.*;
 import net.createplant.block.CoolerRadiatorBlock;
 import net.createplant.block.CoolingFanShroudBlock;
+import net.createplant.client.GoggleSpec;
 import net.createplant.registry.CEProcessBlocks;
 import net.createplant.thermal.*;
 import net.minecraft.core.*;
@@ -18,7 +19,7 @@ import net.neoforged.neoforge.fluids.*;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 
 /** The bottom centre of each complete 3×3×4 wet tower owns its process stream, sump and fan. */
-public class RadiatorBlockEntity extends KineticBlockEntity {
+public class RadiatorBlockEntity extends KineticBlockEntity implements GoggleSpec.Source {
     /** Reference condenser flow and buffer size. Each cell owns separate inlet and outlet buffers. */
     public static final int CONDENSER_FLOW=4000, CONDENSER_BUFFER=32000;
     /** Heat the fans take from each mB: one level of water, 1 g x 4.18 J/g/K x 68.75 K. */
@@ -445,12 +446,21 @@ public class RadiatorBlockEntity extends KineticBlockEntity {
             return net.createplant.mixture.GasMixturePort.withLegacyOutlet(port,be.owner());
         });
     }
-    @Override public boolean addToGoggleTooltip(List<Component> lines,boolean shift) {
-        var root=owner();if(root==null || root.fanCount()==0){lines.add(Component.translatable("radiator.create_refinery_n_reactors.incomplete"));return true;}
-        lines.add(Component.translatable("grade.create_refinery_n_reactors.radiator",root.fanCount(),root.flow/5d));
-        if(!root.isOpen())lines.add(Component.translatable("radiator.create_refinery_n_reactors.sump",root.leader().sprayWater,root.sumpCapacity()));
-        if(!root.isOpen() && root.leader().sprayWater==0)lines.add(Component.translatable("radiator.create_refinery_n_reactors.dry"));
-        var g=root.leader();if(!g.input.isEmpty())lines.add(FluidThermal.readout(g.input.getFluid()));if(!g.output.isEmpty())lines.add(FluidThermal.readout(g.output.getFluid()));return true;
+    @Override public boolean addToGoggleTooltip(List<Component> lines,boolean shift) { return true; }
+
+    @Override public GoggleSpec.Readout readout() {
+        var root = owner();
+        if (root == null || root.fanCount() == 0) return GoggleSpec.unformed();
+        var g = root.leader();
+        boolean running = root.flow > 0;
+        var meter = ProductionMonitor.of(root);
+        var limit = meter == null ? "" : meter.limit();
+        var tanks = new java.util.ArrayList<GoggleSpec.Slot>(List.of(GoggleSpec.slot("inlet", g.input.getFluid(), g.input.getCapacity()), GoggleSpec.slot("outlet", g.output.getFluid(), g.output.getCapacity())));
+        if (!root.isOpen()) tanks.add(GoggleSpec.slot("spray", new FluidStack(Fluids.WATER, g.sprayWater), root.sumpCapacity()));
+        var shown = g.output.isEmpty() ? g.input.getFluid() : g.output.getFluid();
+        var status = running ? "running" : limit.isEmpty() ? "standby" : limit;
+        return GoggleSpec.readout(running, status, GoggleSpec.why(status, "production.create_refinery_n_reactors.limit."), running ? GoggleSpec.text("job.cooling_fluid") : null, -1, tanks,
+            GoggleSpec.kelvinOf(shown), GoggleSpec.pascalOf(shown), GoggleSpec.text("fan", Math.round(root.fanRpm)), root).shown(GoggleSpec.text("rate.cooler", String.format(Locale.ROOT, "%.1f", root.flow / 5d)), null);
     }
     @Override protected void write(CompoundTag tag,HolderLookup.Provider lookup,boolean packet) {
         super.write(tag,lookup,packet);if(controller!=null)tag.putLong("Controller",controller.asLong());

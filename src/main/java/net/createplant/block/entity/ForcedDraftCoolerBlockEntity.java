@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Locale;
 import net.createplant.block.ForcedDraftCoolerPartBlock;
 import net.createplant.block.ForcedDraftCoolerPartBlock.Column;
+import net.createplant.client.GoggleSpec;
 import net.createplant.registry.CEForcedDraftCooler;
 import net.createplant.thermal.*;
 import net.minecraft.core.BlockPos;
@@ -25,7 +26,7 @@ import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
 
 import static net.createplant.block.ForcedDraftCoolerBlock.*;
 
-public final class ForcedDraftCoolerBlockEntity extends KineticBlockEntity {
+public final class ForcedDraftCoolerBlockEntity extends KineticBlockEntity implements GoggleSpec.Source {
     static final String KEY = "cooler.create_refinery_n_reactors.";
     private final ThermalFluidTank hot = new ThermalFluidTank(4000, stack -> setChanged());
     private final ThermalFluidTank cold = new ThermalFluidTank(4000, stack -> setChanged());
@@ -308,14 +309,16 @@ public final class ForcedDraftCoolerBlockEntity extends KineticBlockEntity {
         };
     }
 
-    @Override public boolean addToGoggleTooltip(List<Component> lines, boolean shift) {
+    @Override public boolean addToGoggleTooltip(List<Component> lines, boolean shift) { return true; }
+
+    @Override public GoggleSpec.Readout readout() {
         var root = owner();
-        if (root == null) lines.add(Component.translatable(KEY + "incomplete"));
-        else {
-            lines.add(root.statusText());
-            lines.add(Component.translatable(KEY + "status", length, root.activeFans, length / BAY_LENGTH, Math.round(root.peakRpm), String.format(Locale.ROOT, "%.1f", root.flow / 5d)));
-        }
-        return true;
+        if (root == null) return GoggleSpec.unformed();
+        boolean running = root.status.equals("running");
+        var shown = root.cold.isEmpty() ? root.hot.getFluid() : root.cold.getFluid();
+        var tanks = List.of(GoggleSpec.slot("hot", root.hot.getFluid(), root.hot.getCapacity()), GoggleSpec.slot("cold", root.cold.getFluid(), root.cold.getCapacity()));
+        return GoggleSpec.readout(running, root.status, GoggleSpec.why(root.status, KEY), running ? GoggleSpec.text("job.air_cooling") : null, -1, tanks, GoggleSpec.kelvinOf(shown), GoggleSpec.pascalOf(shown),
+            GoggleSpec.text("fans", root.activeFans, root.length / BAY_LENGTH, Math.round(root.peakRpm)), null).shown(GoggleSpec.text("rate.cooler", String.format(Locale.ROOT, "%.1f", root.flow / 5d)), null);
     }
     public void suppressDrop() { skipDrop = true; }
     public ItemStack droppedKit() {

@@ -10,7 +10,6 @@ import net.createplant.atomics.event.*;
 import net.createplant.atomics.registry.CETurbine;
 import net.createplant.block.entity.*;
 
-import java.util.List;
 
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 
@@ -20,7 +19,6 @@ import net.createplant.registry.CEBlockEntityTypes;
 import net.createplant.registry.CEBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -92,38 +90,6 @@ public class HighPressureTurbineEndBlockEntity extends KineticBlockEntity {
             }
         });
 
-    @Override
-    public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
-        try {
-            if (level == null) {
-                return super.addToGoggleTooltip(tooltip, isPlayerSneaking);
-            }
-
-            BlockState endState = getBlockState();
-            Direction.Axis axis = endState.getValue(HighPressureTurbineEndBlock.AXIS);
-            BlockPos center = HighPressureTurbineEndBlock.centerPos(worldPosition, endState);
-            Direction inner = Direction.fromAxisAndDirection(axis,
-                endState.getValue(HighPressureTurbineEndBlock.POSITIVE)
-                    ? Direction.AxisDirection.NEGATIVE
-                    : Direction.AxisDirection.POSITIVE);
-
-            BlockPos cursor = center.relative(inner);
-            for (int distance = 0; distance < 16; distance++, cursor = cursor.relative(inner)) {
-                BlockState state = level.getBlockState(cursor);
-                if (!isMatchingTurbineSection(state, axis)) {
-                    break;
-                }
-
-                BlockEntity blockEntity = level.getBlockEntity(cursor);
-                if (blockEntity instanceof SteamTurbineBlockEntity turbine) {
-                    return turbine.addToGoggleTooltip(tooltip, isPlayerSneaking);
-                }
-
-            }
-
-            return super.addToGoggleTooltip(tooltip, isPlayerSneaking);
-        } finally { net.createplant.compat.display.MachineReadings.compact(tooltip); }
-    }
 
     private static boolean isMatchingTurbineSection(BlockState state, Direction.Axis axis) {
         return state.hasProperty(BlockStateProperties.AXIS)

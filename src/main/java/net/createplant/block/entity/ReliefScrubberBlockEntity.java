@@ -5,6 +5,7 @@ import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 import net.createplant.block.ReliefScrubberBlock;
+import net.createplant.client.GoggleSpec;
 import net.createplant.registry.CEChlorAlkali;
 import net.createplant.registry.CECompressor;
 import net.createplant.thermal.ThermalFluidTank;
@@ -24,7 +25,7 @@ import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 
 /** Caustic soda that neutralises acidic gas piped into the bottom; the wash state is shown on the block. */
-public class ReliefScrubberBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation {
+public class ReliefScrubberBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation, GoggleSpec.Source {
     public static final int CAPACITY=8000;
     private long activeUntil=Long.MIN_VALUE;
     private final ThermalFluidTank caustic=new ThermalFluidTank(CAPACITY,stack->{setChanged();if(level!=null && !level.isClientSide)sendData();}) {
@@ -87,10 +88,13 @@ public class ReliefScrubberBlockEntity extends SmartBlockEntity implements IHave
         CompoundTag data=saveCustomOnly(level.registryAccess());BlockEntity.addEntityType(data,getType());
         components.set(DataComponents.BLOCK_ENTITY_DATA,CustomData.of(data));
     }
-    @Override public boolean addToGoggleTooltip(List<Component> text,boolean sneaking) {
-        text.add(Component.translatable("scrubber.create_refinery_n_reactors.status."+status()));
-        text.add(Component.translatable("scrubber.create_refinery_n_reactors.caustic",amount(),CAPACITY));
-        return true;
+    @Override public boolean addToGoggleTooltip(List<Component> text,boolean sneaking) { return true; }
+
+    @Override public GoggleSpec.Readout readout() {
+        var status = status();
+        boolean running = status.equals("scrubbing");
+        var text = Component.translatable("scrubber.create_refinery_n_reactors.status." + status);
+        return GoggleSpec.readout(running, status, text, running ? text : null, -1, List.of(GoggleSpec.slot("caustic", caustic.getFluid(), CAPACITY)), GoggleSpec.kelvinOf(caustic.getFluid()), GoggleSpec.pascalOf(caustic.getFluid()), null, null);
     }
     public static void registerCapabilities(RegisterCapabilitiesEvent event) {
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK,CECompressor.RELIEF_SCRUBBER_ENTITY.get(),(be,side)->net.createplant.mixture.GasMixturePort.both(be.port(side),be));

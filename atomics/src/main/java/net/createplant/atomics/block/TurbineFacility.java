@@ -13,17 +13,14 @@ import net.createplant.block.*;
 import java.util.ArrayDeque;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Locale;
 import java.util.Queue;
 import java.util.Set;
 
 import net.createplant.atomics.block.HighPressureTurbineMultiblock.AssemblyInfo;
 import net.createplant.atomics.block.entity.SteamTurbineBlockEntity;
 import net.createplant.registry.CEBlocks;
-import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -76,42 +73,6 @@ public final class TurbineFacility {
             for(int i=0;i<assembly.shaftCount();i++)if(level.getBlockEntity(assembly.start().relative(step,i)) instanceof SteamTurbineBlockEntity turbine)watts+=turbine.thermodynamics().capacityWork()*20;
         }
         return (float)watts;
-    }
-
-    public static void addToGoggleTooltip(BlockGetter level, BlockPos pos, BlockState state,
-        List<Component> tooltip) {
-        FacilityLink link = find(level, pos, state);
-        tooltip.add(Component.literal("\u8907\u5408\u84b8\u6c17\u30bf\u30fc\u30d3\u30f3\u65bd\u8a2d")
-            .withStyle(ChatFormatting.GRAY));
-        tooltip.add(line(Component.translatable("goggle.create_refinery_n_reactors.status"),
-            Component.translatable(link.operational()
-                ? "goggle.create_refinery_n_reactors.status.formed"
-                : "goggle.create_refinery_n_reactors.status.incomplete")
-                .withStyle(link.operational() ? ChatFormatting.GREEN : ChatFormatting.RED)));
-        tooltip.add(line(Component.literal("\u30b7\u30e3\u30d5\u30c8\u63a5\u7d9a"),
-            Component.literal(link.mechanicallyConnected()
-                ? link.connectingShafts() + "/" + MAX_CONNECTING_SHAFTS
-                : "0/" + MAX_CONNECTING_SHAFTS)
-                .withStyle(link.mechanicallyConnected() ? ChatFormatting.GREEN : ChatFormatting.GOLD)));
-        tooltip.add(line(Component.literal("\u9ad8\u5727\u6392\u6c17\u30d1\u30a4\u30d7"),
-            Component.translatable(link.steamConnected()
-                ? "goggle.create_refinery_n_reactors.present"
-                : "goggle.create_refinery_n_reactors.status.incomplete")
-                .withStyle(link.steamConnected() ? ChatFormatting.GREEN : ChatFormatting.RED)));
-
-        if (!link.operational()) {
-            return;
-        }
-        SteamStats stats = steamStats(level, link);
-        tooltip.add(line(Component.literal("\u9ad8\u5727\u84b8\u6c17\u5165\u529b"),
-            Component.literal(stats.highInput() + "/" + HIGH_PRESSURE_MAX_STEAM + " mB/t")
-                .withStyle(ChatFormatting.AQUA)));
-        tooltip.add(line(Component.literal("\u4f4e\u5727\u84b8\u6c17\u5165\u529b"),
-            Component.literal(stats.lowInput() + "/" + LOW_PRESSURE_MAX_STEAM + " mB/t")
-                .withStyle(ChatFormatting.AQUA)));
-        tooltip.add(line(Component.literal("\u65bd\u8a2d\u5168\u4f53\u306e\u5fdc\u529b\u5bb9\u91cf"),
-            Component.literal(String.format(Locale.ROOT, "%,.0f SU", totalSU(level, link)))
-                .withStyle(ChatFormatting.AQUA)));
     }
 
     public static SteamStats steamStats(BlockGetter level, FacilityLink link) {
@@ -283,13 +244,6 @@ public final class TurbineFacility {
             cursor = cursor.relative(positive);
         }
         return false;
-    }
-
-    private static Component line(Component label, Component value) {
-        return Component.literal("  ")
-            .append(label)
-            .append(Component.literal(": "))
-            .append(value);
     }
 
     private record PipeNetwork(Set<BlockPos> pipes, boolean touchesTarget) {

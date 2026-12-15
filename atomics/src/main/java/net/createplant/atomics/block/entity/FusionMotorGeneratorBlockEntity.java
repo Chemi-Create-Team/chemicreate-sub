@@ -1,5 +1,7 @@
 package net.createplant.atomics.block.entity;
 
+import net.createplant.atomics.compat.display.AtomicsGoggles;
+import net.createplant.client.GoggleSpec;
 import net.createplant.block.entity.LargeFlywheelBlockEntity;
 import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
 import com.simibubi.create.content.kinetics.KineticNetwork;
@@ -9,7 +11,6 @@ import java.util.Locale;
 import net.createplant.atomics.block.FusionMotorGeneratorBlock;
 import net.createplant.block.LargeFlywheelBlock;
 import net.createplant.atomics.registry.CEFusion;
-import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -19,7 +20,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
 /** Converts Create shaft work into the tokamak's internal pulsed electrical feed at one SU per mechanical watt. */
-public class FusionMotorGeneratorBlockEntity extends KineticBlockEntity implements IHaveGoggleInformation {
+public class FusionMotorGeneratorBlockEntity extends KineticBlockEntity implements IHaveGoggleInformation, GoggleSpec.Source {
     public static final double RATED_RPM = 256;
     public static final double MAX_ELECTRICAL_WATTS = 120_000_000;
     public static final double EFFICIENCY = .95;
@@ -132,13 +133,12 @@ public class FusionMotorGeneratorBlockEntity extends KineticBlockEntity implemen
         return Double.isFinite(value) ? Math.clamp(value, low, high) : low;
     }
 
-    @Override public boolean addToGoggleTooltip(List<Component> text, boolean sneaking) {
-        text.add(Component.translatable(KEY + "status", Component.translatable(KEY + "status." + status)));
-        text.add(Component.translatable(KEY + "power", format(electricalWatts / 1e6), format(MAX_ELECTRICAL_WATTS / 1e6))
-            .withStyle(electricalWatts > 0 ? ChatFormatting.AQUA : ChatFormatting.DARK_GRAY));
-        text.add(Component.translatable(KEY + "speed", format(Math.abs(getSpeed())), format(RATED_RPM)));
-        text.add(Component.translatable(KEY + "efficiency", format(EFFICIENCY * 100)));
-        return true;
+    @Override public GoggleSpec.Readout readout() {
+        boolean running = status.equals("running");
+        return new GoggleSpec.Readout(running, status.equals("idle") ? "no_demand" : status, Component.translatable(KEY + "status." + status), false,
+            running ? Component.translatable(KEY + "status.running") : null, -1, List.of(), null, Double.NaN, Double.NaN, null, null,
+            Component.translatable(KEY + "speed", format(Math.abs(getSpeed())), format(RATED_RPM)), Component.translatable(KEY + "efficiency", format(EFFICIENCY * 100)), null)
+            .shown(Component.translatable(KEY + "power", format(electricalWatts / 1e6), format(MAX_ELECTRICAL_WATTS / 1e6)), null);
     }
 
     private static String format(double value) { return String.format(Locale.ROOT, "%.1f", value); }

@@ -8,6 +8,7 @@ import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 import net.createmod.catnip.animation.LerpedFloat;
 import net.createplant.block.FlareTipBlock;
+import net.createplant.client.GoggleSpec;
 import net.createplant.registry.CEFlare;
 import net.createplant.safety.FlammableGas;
 import net.createplant.cloud.GasClouds;
@@ -33,7 +34,7 @@ import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import static net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE;
 
 /** A terminal burner on a piped chimney, with a finite receiving volume and a manually lit pilot. */
-public class FlareTipBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation {
+public class FlareTipBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation, GoggleSpec.Source {
     public static final int VOLUME=4000,MIN_CHIMNEY=3,INTERVAL=5,MAX_FLOW=16_000,MAX_FLAME=16;
     private static final String KEY="flare.create_refinery_n_reactors.";
     private final ThermalFluidTank gas=new ThermalFluidTank(VOLUME,fluid->{setChanged();dirty=true;});
@@ -143,11 +144,14 @@ public class FlareTipBlockEntity extends SmartBlockEntity implements IHaveGoggle
         flow=packet ? net.createplant.block.Finite.of(tag.getDouble("Flow"),0,0,MAX_FLOW) : 0;
         formed=packet && tag.getBoolean("Formed");exhaust=packet && tag.getBoolean("Exhaust");
     }
-    @Override public boolean addToGoggleTooltip(List<Component> text,boolean sneaking) {
-        text.add(Component.translatable(KEY+"state",Component.translatable(KEY+status())));
-        if(!gas.isEmpty())text.add(net.createplant.thermal.FluidThermal.readout(gas.getFluid()));
-        text.add(Component.translatable(KEY+"flow",String.format(Locale.ROOT,"%.0f",flow),String.format(Locale.ROOT,"%.1f",flame)));
-        text.add(Component.translatable(KEY+"pilot_"+(pilot() ? "on" : "off")));
-        return true;
+    @Override public boolean addToGoggleTooltip(List<Component> text,boolean sneaking) { return true; }
+
+    @Override public GoggleSpec.Readout readout() {
+        var status = status();
+        boolean running = status.equals("burning") || status.equals("venting");
+        var text = Component.translatable(KEY + status);
+        var equipment = formed ? GoggleSpec.text(pilot() ? "pilot.on" : "pilot.off") : null;
+        return GoggleSpec.readout(running, status, text, running ? text : null, -1, List.of(GoggleSpec.slot("gas", gas.getFluid(), gas.gasCapacity())), GoggleSpec.kelvinOf(gas.getFluid()), GoggleSpec.pascalOf(gas.getFluid()), equipment, null)
+            .shown(GoggleSpec.text("rate.flare", String.format(Locale.ROOT, "%.0f", flow), String.format(Locale.ROOT, "%.1f", flame)), null);
     }
 }

@@ -404,7 +404,7 @@ public class HorizontalTankBlockEntity extends FluidTankBlockEntity {
 
     @Override public boolean addToGoggleTooltip(List<Component> tooltip, boolean sneaking) {
         var root = owner();
-        if (root == null || !root.hasBoilerGauge()) return super.addToGoggleTooltip(tooltip, sneaking);
+        if (root == null || !root.hasBoilerGauge() || root.boilerReading() != null) return super.addToGoggleTooltip(tooltip, sneaking);
         var view = root.boiler;
         Component flow;
         if (view.isActive()) {

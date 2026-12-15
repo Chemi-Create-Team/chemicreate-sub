@@ -1,5 +1,7 @@
 package net.createplant.atomics.block.entity;
 
+import net.createplant.atomics.compat.display.AtomicsGoggles;
+import net.createplant.client.GoggleSpec;
 import net.createplant.atomics.block.*;
 import net.createplant.atomics.client.*;
 import net.createplant.atomics.thermal.*;
@@ -32,7 +34,7 @@ import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 
 /** The secondary water circuit stays physically separate from the 30 C turbine condensate. */
-public class CondenserWaterboxBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation, net.createplant.block.PlantStructureListener {
+public class CondenserWaterboxBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation, net.createplant.block.PlantStructureListener, GoggleSpec.Source {
     public record Cell(BlockPos pos, BlockState state) { }
     public static final int CAPACITY = 4_000_000;
     private final ThermalFluidTank cold = new ThermalFluidTank(CAPACITY, stack -> setChanged());
@@ -133,11 +135,14 @@ public class CondenserWaterboxBlockEntity extends SmartBlockEntity implements IH
         super.read(tag, lookup, packet);cold.readFromNBT(lookup, tag.getCompound("Cold"));hot.readFromNBT(lookup, tag.getCompound("Hot"));
         formed = packet && tag.getBoolean("Formed");watts = packet && Double.isFinite(tag.getDouble("Watts")) ? Math.max(0, tag.getDouble("Watts")) : 0;
     }
-    @Override public boolean addToGoggleTooltip(List<Component> text, boolean sneaking) {
-        text.add(Component.translatable("plant_systems.condenser.state", formed, rotor() != null));
-        if(!hot.isEmpty())text.add(FluidThermal.readout(hot.getFluid()));
-        text.add(Component.translatable("plant_systems.condenser.water", cold.getFluidAmount(), hot.getFluidAmount()));
-        text.add(Component.translatable("plant_systems.status." + status()));
-        return true;
+    @Override public GoggleSpec.Readout readout() {
+        String status = status();
+        boolean running = status.equals("cooling");
+        var water = AtomicsGoggles.first(hot.getFluid(), cold.getFluid());
+        return new GoggleSpec.Readout(running, status, Component.translatable("plant_systems.status." + status), false,
+            running ? Component.translatable("readout.create_refinery_n_reactors.condensing", Math.round(watts / 1000)) : null, -1,
+            List.of(AtomicsGoggles.slot("in", cold.getFluid(), CAPACITY), AtomicsGoggles.slot("out", hot.getFluid(), CAPACITY)), null,
+            AtomicsGoggles.kelvin(water), AtomicsGoggles.pascal(water), null, null,
+            rotor() == null ? null : Component.translatable("readout.create_refinery_n_reactors.turbine_linked"), null, this);
     }
 }

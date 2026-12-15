@@ -10,6 +10,7 @@ import net.createplant.block.ElectrolysisCellBlock;
 import net.createplant.block.ElectrolysisControllerBlock;
 import net.createplant.block.ElectrolysisStructure;
 import net.createplant.chemistry.ElectrolysisProcess;
+import net.createplant.client.GoggleSpec;
 import net.createplant.registry.CEChlorAlkali;
 import net.createplant.registry.CEElectrolysis;
 import net.createplant.registry.CEItems;
@@ -26,7 +27,7 @@ import static net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction
 import static net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.SIMULATE;
 
 /** One end-panel owner commits whole batches against finite fluid, electrode and electrical inventories, and sends the electrode heads up and down. */
-public class ElectrolysisControllerBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation {
+public class ElectrolysisControllerBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation, GoggleSpec.Source {
     private BlockPos controller;
     private ElectrolysisStructure structure;
     private List<ElectrolysisCellBlockEntity> cells = List.of();
@@ -357,20 +358,18 @@ public class ElectrolysisControllerBlockEntity extends SmartBlockEntity implemen
         return Component.translatable("electrolysis.electric", number(volts), number(amps()), number(watts / 1000));
     }
 
-    @Override public boolean addToGoggleTooltip(List<Component> tooltip, boolean sneaking) {
+    @Override public boolean addToGoggleTooltip(List<Component> tooltip, boolean sneaking) { return true; }
+
+    @Override public GoggleSpec.Readout readout() {
         var owner = master();
-        if (owner != null && owner != this) return owner.addToGoggleTooltip(tooltip, sneaking);
-        tooltip.add(Component.translatable("electrolysis.status." + status));
-        tooltip.add(electricalReading());
-        boolean metal = process() != null && process().electrowinning() || metalStored() > 0;
-        if (metal) {
-            tooltip.add(Component.translatable("electrolysis.metal_rate", metalRate, recoveredAcidRate, plates, limit));
-            tooltip.add(Component.translatable("electrolysis.metal_storage", stored(0), metalStored(), stored(3)));
-            return true;
-        }
-        tooltip.add(Component.translatable("electrolysis.rate", cathodeRate, anodeRate, sodaRate, plates, limit));
-        tooltip.add(Component.translatable("electrolysis.storage", stored(0), stored(1), stored(2), stored(3)));
-        return true;
+        if (owner != null && owner != this) return owner.readout();
+        boolean running = this.running > 0;
+        int capacity = cells.size() * ElectrolysisCellBlockEntity.CAPACITY;
+        var tanks = List.of(GoggleSpec.slot("feed", fluid(0), capacity), GoggleSpec.slot("cathode", fluid(1), capacity), GoggleSpec.slot("anode", fluid(2), capacity), GoggleSpec.slot("soda", fluid(3), capacity));
+        var items = List.of(GoggleSpec.text("plates", plates, plateCapacity()), GoggleSpec.text("metal", metalStored()));
+        var text = Component.translatable("electrolysis.status." + status);
+        var equipment = GoggleSpec.joined(electricalReading(), GoggleSpec.text("load", limit));
+        return GoggleSpec.readout(running, status, GoggleSpec.why(status, "electrolysis.status."), running ? text : null, -1, tanks, GoggleSpec.kelvinOf(fluid(0)), GoggleSpec.pascalOf(fluid(0)), equipment, this).items(items);
     }
     private static String number(double value) { return String.format(Locale.ROOT, "%.1f", value); }
 }

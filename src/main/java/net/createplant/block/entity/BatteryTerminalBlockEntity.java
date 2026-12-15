@@ -8,6 +8,7 @@ import java.util.Locale;
 import net.createplant.block.BatteryChemistry;
 import net.createplant.block.BatteryStructure;
 import net.createplant.block.BatteryTerminalBlock;
+import net.createplant.client.GoggleSpec;
 import net.createplant.registry.CEBattery;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -27,7 +28,7 @@ import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
  * parallel. Current out of the source discharges the bank; current driven into it by a higher voltage charges it, with a loss. The bank works only
  * while the box of casings is whole and the electrolyte fills it.
  */
-public class BatteryTerminalBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation {
+public class BatteryTerminalBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation, GoggleSpec.Source {
     private static final int REVALIDATE_TICKS = 40, FULL_PAUSE = 20;
     private static final double AMPS_NOISE = .01;
     private final BatteryChemistry chemistry;
@@ -150,13 +151,16 @@ public class BatteryTerminalBlockEntity extends SmartBlockEntity implements IHav
         components.set(DataComponents.BLOCK_ENTITY_DATA, CustomData.of(data));
     }
 
-    @Override public boolean addToGoggleTooltip(List<Component> text, boolean sneaking) {
+    @Override public boolean addToGoggleTooltip(List<Component> text, boolean sneaking) { return true; }
+
+    @Override public GoggleSpec.Readout readout() {
         String key = "battery.create_refinery_n_reactors.";
         String shown = status();
-        text.add(Component.translatable(key + "status." + (shown.equals("structure") ? "structure." + structure : shown)));
-        text.add(Component.translatable(key + "charge", String.format(Locale.ROOT, "%.0f", stateOfCharge() * 100), String.format(Locale.ROOT, "%.1f", charge / 1000), String.format(Locale.ROOT, "%.1f", capacityJoules() / 1000)));
-        text.add(Component.translatable(key + "power", String.format(Locale.ROOT, "%.2f", watts() / 1000), String.format(Locale.ROOT, "%.0f", volts), String.format(Locale.ROOT, "%.1f", amps)));
-        text.add(Component.translatable(key + "electrolyte", tank.getFluidAmount(), tank.getCapacity()));
-        return true;
+        var name = shown.equals("structure") ? "structure." + structure : shown;
+        boolean running = shown.equals("charging") || shown.equals("discharging");
+        var text = Component.translatable(key + "status." + name);
+        var stored = Component.translatable(key + "charge", String.format(Locale.ROOT, "%.0f", stateOfCharge() * 100), String.format(Locale.ROOT, "%.1f", charge / 1000), String.format(Locale.ROOT, "%.1f", capacityJoules() / 1000));
+        var power = Component.translatable(key + "power", String.format(Locale.ROOT, "%.2f", watts() / 1000), String.format(Locale.ROOT, "%.0f", volts), String.format(Locale.ROOT, "%.1f", amps));
+        return GoggleSpec.readout(running, shown, text, running ? text : null, -1, List.of(GoggleSpec.slot("electrolyte", tank.getFluid(), tank.getCapacity())), GoggleSpec.kelvinOf(tank.getFluid()), GoggleSpec.pascalOf(tank.getFluid()), GoggleSpec.joined(stored, power), null);
     }
 }

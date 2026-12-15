@@ -2,7 +2,6 @@ package net.createplant.atomics.client;
 
 import net.createplant.client.CasingModels;
 import net.createplant.client.ClientQualityCheck;
-import net.createplant.client.GoggleSpec;
 import net.createplant.client.MachineSoundSource;
 import net.createplant.atomics.registry.AtomicsSounds;
 import net.createplant.client.ProcessGoggles;
@@ -14,7 +13,6 @@ import net.createplant.atomics.registry.CEFusion;
 import net.createplant.atomics.registry.CETurbine;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.network.chat.Component;
 import net.createplant.block.entity.*;
 import net.createplant.atomics.block.entity.*;
 import net.minecraft.world.phys.Vec3;
@@ -72,18 +70,6 @@ public class AtomicsClient {
             crane.structure() != null && crane.working() ? (crane.fusion() ? FUSION_CRANE : CRANE) : null);
         MachineSoundSource.register(FusionMotorGeneratorBlockEntity.class, motor -> motor.electricalWatts() > 0 ? MachineSoundSource.Kind.MOTOR_GENERATOR : null);
         MachineSoundSource.register(FusionVacuumPumpBlockEntity.class, pump -> pump.getSpeed() != 0 ? MachineSoundSource.Kind.VACUUM_PUMP : null);
-        GoggleSpec.registerStatus((owner, lines) -> {
-            if (owner instanceof SteamTurbineBlockEntity turbine && GoggleSpec.firstIs(lines, "turbine.create_refinery_n_reactors.state")) {
-                var state = turbine.thermodynamics().status();
-                return new GoggleSpec.Status(state.equals("running"), Component.translatable("turbine.create_refinery_n_reactors." + state));
-            }
-            if (owner instanceof net.createplant.atomics.block.entity.FusionReactorControllerBlockEntity fusion && GoggleSpec.firstIs(lines, "fusion_reactor.create_refinery_n_reactors.goggle.status"))
-                return new GoggleSpec.Status(fusion.status().equals("burning"), Component.translatable("fusion_reactor.create_refinery_n_reactors.status." + fusion.status()));
-            if (owner instanceof net.createplant.atomics.block.entity.ReactorControlConsoleBlockEntity console && GoggleSpec.firstIs(lines, "reactor_control_console.create_refinery_n_reactors.status."))
-                return new GoggleSpec.Status(console.linked() && java.util.Set.of("critical", "supercritical", "prompt_critical", "unstable").contains(console.reactorStatus()),
-                    console.linked() ? Component.translatable("reactor_core.create_refinery_n_reactors.status." + console.reactorStatus()) : lines.getFirst());
-            return null;
-        });
         ProcessPortOverlay.hatchWithoutPrompt(net.createplant.atomics.block.entity.RodCapBlockEntity.class);
         StructureGuideRenderer.register(new net.createplant.atomics.guide.FusionGuide());
         ProcessGoggles.registerRedirect((level, pos, state) -> state.getBlock() instanceof net.createplant.atomics.block.LargePressFrameBlock && !state.getValue(net.createplant.atomics.block.LargePressFrameBlock.DEPOT)

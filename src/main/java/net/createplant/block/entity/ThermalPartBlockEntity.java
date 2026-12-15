@@ -21,7 +21,7 @@ public class ThermalPartBlockEntity extends SmartBlockEntity implements IHaveGog
     public ReactorMachineBlockEntity owner() {
         return controller!=null && level!=null && level.hasChunkAt(controller) && level.getBlockEntity(controller) instanceof ReactorMachineBlockEntity be ? be : null;
     }
-    @Override public boolean addToGoggleTooltip(List<Component> text,boolean sneaking) { var be=owner();return be!=null && be.owns(worldPosition) && be.addToGoggleTooltip(text,sneaking); }
+    @Override public boolean addToGoggleTooltip(List<Component> text,boolean sneaking) { var be=owner();return be!=null && be.owns(worldPosition); }
     @Override protected void write(CompoundTag tag,HolderLookup.Provider lookup,boolean packet) { super.write(tag,lookup,packet);if (controller!=null) tag.putLong("Controller",controller.asLong()); }
     @Override protected void read(CompoundTag tag,HolderLookup.Provider lookup,boolean packet) { controller=tag.contains("Controller") ? BlockPos.of(tag.getLong("Controller")) : null;super.read(tag,lookup,packet); }
 }

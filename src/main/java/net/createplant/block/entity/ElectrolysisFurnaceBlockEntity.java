@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import net.createplant.block.ElectrolysisFurnacePartBlock;
+import net.createplant.client.GoggleSpec;
 import net.createplant.registry.CEFurnace;
 import net.createplant.registry.CEItems;
 import net.createplant.registry.CEMetals;
@@ -25,7 +26,7 @@ import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemStackHandler;
 
 /** A formed electric bath consumes fixed electrical work per ingot. */
-public class ElectrolysisFurnaceBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation {
+public class ElectrolysisFurnaceBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation, GoggleSpec.Source {
     public static final double OHMS = 2, MINIMUM_WATTS = 5000, ELECTROLYSIS_KELVIN = 1233.15;
     public static final int OXIDE = 0, CARBON = 1, PRODUCT = 2;
     /** Oxide to the metal it gives and the electrical work of one ingot. */
@@ -164,13 +165,20 @@ public class ElectrolysisFurnaceBlockEntity extends SmartBlockEntity implements 
         }
     }
 
-    @Override public boolean addToGoggleTooltip(List<Component> text, boolean sneaking) {
+    @Override public boolean addToGoggleTooltip(List<Component> text, boolean sneaking) { return true; }
+
+    @Override public GoggleSpec.Readout readout() {
         String key = "electrolysis_furnace.create_refinery_n_reactors.";
-        text.add(Component.translatable(key + "status." + status));
-        text.add(Component.translatable(key+"bath",net.createplant.thermal.FluidState.temperatureText(formed && watts>=MINIMUM_WATTS ? ELECTROLYSIS_KELVIN : net.createplant.thermal.FluidState.AMBIENT_K)));
-        text.add(Component.translatable(key + "power", String.format(Locale.ROOT, "%.1f", watts / 1000), String.format(Locale.ROOT, "%.0f", volts())));
+        boolean running = status.equals("running") || status.equals("rated");
         var reduction = reductions().get(inventory.getStackInSlot(OXIDE).getItem());
-        if (reduction != null) text.add(Component.translatable(key + "progress", reduction.metal().getDescription(), String.format(Locale.ROOT, "%.0f", Math.min(100, progress * 100 / reduction.joules()))));
-        return true;
+        var items = new java.util.ArrayList<Component>();
+        for (int slot = 0; slot < inventory.getSlots(); slot++) {
+            var stack = inventory.getStackInSlot(slot);
+            if (!stack.isEmpty()) items.add(Component.translatable("reactor.create_refinery_n_reactors." + (slot == PRODUCT ? "item_output" : "item_input"), stack.getHoverName(), stack.getCount()));
+        }
+        var text = GoggleSpec.why(status, key + "status.");
+        var equipment = Component.translatable(key + "power", String.format(Locale.ROOT, "%.1f", watts / 1000), String.format(Locale.ROOT, "%.0f", volts()));
+        return GoggleSpec.readout(running, status.equals("rated") ? "running" : status, text, reduction == null ? null : GoggleSpec.text("job.reducing_to", reduction.metal().getDescription()), reduction == null ? -1 : (int) Math.min(100, progress * 100 / reduction.joules()),
+            List.of(), formed && watts >= MINIMUM_WATTS ? ELECTROLYSIS_KELVIN : net.createplant.thermal.FluidState.AMBIENT_K, Double.NaN, equipment, this).items(items);
     }
 }

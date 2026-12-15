@@ -36,11 +36,7 @@ public final class GasTankDrain {
         if (!water.isEmpty()) tag.put("DrainWater", water.writeToNBT(lookup, new CompoundTag()));
     }
 
-    public void addReadout(List<Component> lines, boolean composition) {
-        if (water.isEmpty()) return;
-        if (!composition && lines.size() == 4) lines.removeLast();
-        lines.add(Component.translatable("grade.create_refinery_n_reactors.condensate", water.getFluidAmount(), water.getCapacity()));
-    }
+    public ThermalFluidTank water() { return water; }
 
     public static boolean sameGasWithSteam(FluidStack first, FluidStack second) {
         if (!SteamCondensate.vapour(first) && !SteamCondensate.vapour(second)) return false;

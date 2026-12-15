@@ -60,9 +60,12 @@ public class ReactorConsoleGameTests {
                     && ReactorControlConsoleBlockEntity.masterAt(h.getLevel(), h.absolutePos(part)).equals(h.absolutePos(ROOT))
                     && MachineReadings.owner(h.getBlockEntity(part)) == console,
                 "Every identical desk unit receives one consistent positional role");
+            var master = new java.util.ArrayList<net.minecraft.network.chat.Component>();
             var tooltip = new java.util.ArrayList<net.minecraft.network.chat.Component>();
-            ((ReactorControlConsoleBlockEntity) h.getBlockEntity(part)).addToGoggleTooltip(tooltip, false);
-            h.assertTrue(tooltip.size() == 4, "Every desk unit delegates four useful goggle rows to the master");
+            net.createplant.client.GoggleSpec.render(master, console.readout(), false);
+            net.createplant.client.GoggleSpec.render(tooltip, ((ReactorControlConsoleBlockEntity) h.getBlockEntity(part)).readout(), false);
+            h.assertTrue(!tooltip.isEmpty() && tooltip.stream().map(net.minecraft.network.chat.Component::getString).toList().equals(master.stream().map(net.minecraft.network.chat.Component::getString).toList()),
+                "Every desk unit shows the master's goggle rows");
         }
         var player = FakePlayerFactory.getMinecraft(h.getLevel());
         player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, ItemStack.EMPTY);

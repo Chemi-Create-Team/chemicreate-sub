@@ -6,6 +6,7 @@ import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 import net.createplant.block.CryogenicColdBoxBlock;
+import net.createplant.client.GoggleSpec;
 import net.createplant.registry.CEIsotopeGases;
 import net.createplant.registry.CEMetals;
 import net.createplant.thermal.FluidThermal;
@@ -30,7 +31,7 @@ import static net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction
 import static net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.SIMULATE;
 
 /** Shaft-powered liquefaction of nitrogen, oxygen and helium, with finite cooling-water and product buffers. */
-public class CryogenicColdBoxBlockEntity extends KineticBlockEntity implements IHaveGoggleInformation {
+public class CryogenicColdBoxBlockEntity extends KineticBlockEntity implements IHaveGoggleInformation, GoggleSpec.Source {
     public static final double WATTS_PER_RPM = 4000;
     /** The cooling water leaves just below its boiling point at most. */
     public static final double WATER_LIMIT_KELVIN = 372;
@@ -168,12 +169,16 @@ public class CryogenicColdBoxBlockEntity extends KineticBlockEntity implements I
         server.sendParticles(ParticleTypes.CLOUD, worldPosition.getX() + .5, worldPosition.getY() + 1, worldPosition.getZ() + .5, 12, .5, .5, .5, .03);
         level.playSound(null, worldPosition, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, .7f, .7f);
     }
-    @Override public boolean addToGoggleTooltip(List<Component> tooltip, boolean sneaking) {
-        tooltip.add(getBlockState().getBlock().getName());
-        tooltip.add(Component.translatable("cold_box.create_refinery_n_reactors.status." + status));
-        if(!liquid.isEmpty())tooltip.add(FluidThermal.readout(liquid.getFluid()));
-        tooltip.add(Component.translatable("cold_box.create_refinery_n_reactors.output", liquid.getFluidAmount(), String.format(Locale.ROOT, "%.0f", watts / 1000)));
-        return true;
+    @Override public boolean addToGoggleTooltip(List<Component> tooltip, boolean sneaking) { return true; }
+
+    @Override public GoggleSpec.Readout readout() {
+        boolean running = status.equals("running");
+        var tanks = List.of(GoggleSpec.slot("helium_gas", gas.getFluid(), gas.getCapacity()), GoggleSpec.slot("helium_liquid", liquid.getFluid(), liquid.getCapacity()),
+            GoggleSpec.slot("water_in", water.getFluid(), water.getCapacity()), GoggleSpec.slot("water_out", warm.getFluid(), warm.getCapacity()));
+        var shown = gas.isEmpty() ? liquid.getFluid() : gas.getFluid();
+        var text = Component.translatable("cold_box.create_refinery_n_reactors.status." + status);
+        return GoggleSpec.readout(running, status, GoggleSpec.why("status." + status, "cold_box.create_refinery_n_reactors."), running ? text : null, -1, tanks, GoggleSpec.kelvinOf(shown), GoggleSpec.pascalOf(shown),
+            formed ? GoggleSpec.text("shaft", String.format(Locale.ROOT, "%.1f", watts / 1000)) : null, this);
     }
     @Override protected void write(CompoundTag tag, HolderLookup.Provider lookup, boolean packet) {
         super.write(tag, lookup, packet);

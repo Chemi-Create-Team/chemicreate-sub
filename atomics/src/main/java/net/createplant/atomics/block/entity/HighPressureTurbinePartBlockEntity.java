@@ -10,13 +10,11 @@ import net.createplant.atomics.event.*;
 import net.createplant.atomics.registry.CETurbine;
 import net.createplant.block.entity.*;
 
-import java.util.List;
 
 import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
 
 import net.createplant.atomics.block.HighPressureTurbinePartBlock;
 import net.createplant.registry.CEBlockEntityTypes;
-import net.minecraft.network.chat.Component;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -82,20 +80,4 @@ public class HighPressureTurbinePartBlockEntity extends BlockEntity implements I
         }
     }
 
-    @Override
-    public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
-        try {
-            if (level == null) {
-                return false;
-            }
-            if (!getBlockState().getValue(HighPressureTurbinePartBlock.ATTACHED)) {
-                return false;
-            }
-            BlockEntity blockEntity = level.getBlockEntity(centerPos());
-            if (blockEntity instanceof SteamTurbineBlockEntity turbine) {
-                return turbine.addToGoggleTooltip(tooltip, isPlayerSneaking);
-            }
-            return false;
-        } finally { net.createplant.compat.display.MachineReadings.compact(tooltip); }
-    }
 }

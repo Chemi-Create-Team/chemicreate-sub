@@ -236,15 +236,9 @@ public class GasHolderBlockEntity extends FluidTankBlockEntity implements IContr
         this.lift=lift;previousLift=lift;failed=false;reason="";invalidateRenderBoundingBox();
     }
     @Override protected AABB createRenderBoundingBox() { return isController() ? new AABB(worldPosition).expandTowards(width-1,height+travel()+.5,width-1) : new AABB(worldPosition); }
-    @Override public boolean addToGoggleTooltip(List<Component> text,boolean sneaking) {
-        var owner=getControllerBE();if (owner==null) return false;
-        text.add(Component.translatable(LANG+"state",Component.translatable(LANG+owner.status())));
-        text.add(Component.translatable(LANG+"contents",owner.gas().isEmpty() ? Component.translatable(LANG+"empty") : owner.gas().getFluid().getHoverName().copy().append(" · ").append(net.createplant.thermal.FluidThermal.readout(owner.gas().getFluid())),owner.gas().getFluidAmount(),owner.capacity()));
-        net.createplant.thermal.TankGrade.HOLDER.describe(text,owner.gas().getFluid(),sneaking);addDrainReadout(text,false);return true;
-    }
-    public void addDrainReadout(List<Component> tooltip, boolean composition) {
+    public net.createplant.thermal.ThermalFluidTank drainTank() {
         var owner=getControllerBE();
-        if (owner!=null) owner.sump.addReadout(tooltip,composition);
+        return owner==null ? null : owner.sump.water();
     }
     @Override protected void read(CompoundTag tag,HolderLookup.Provider lookup,boolean packet) {
         super.read(tag,lookup,packet);sump.read(tag,lookup);double value=tag.getDouble("Lift");value=Double.isFinite(value) ? Math.clamp(value,0,travel()) : 0;

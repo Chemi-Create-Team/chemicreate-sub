@@ -5,6 +5,7 @@ import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
 import net.createplant.block.PressureValveBlock;
+import net.createplant.client.GoggleSpec;
 import net.createplant.registry.CEPressure;
 import net.createplant.thermal.Compression;
 import net.createplant.thermal.FluidState;
@@ -23,7 +24,7 @@ import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
 import static net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE;
 
-public class PressureValveBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation {
+public class PressureValveBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation, GoggleSpec.Source {
     /** Takes any fluid; one its body is not rated for wears it through (see ContainmentWear). */
     private final FluidTank input = new FluidTank(4000);
     private final FluidTank output = new FluidTank(4000);
@@ -99,13 +100,13 @@ public class PressureValveBlockEntity extends SmartBlockEntity implements IHaveG
         output.readFromNBT(lookup, tag.getCompound("Output"));
     }
 
-    @Override public boolean addToGoggleTooltip(List<Component> text, boolean sneaking) {
-        text.add(getBlockState().getBlock().getName());
-        text.add(Component.translatable("grade.create_refinery_n_reactors.reducer"));
-        if (!output.isEmpty()) text.add(FluidThermal.readout(output.getFluid()));
-        if (Compression.isAir(output.getFluid())) text.add(Compression.airVolumeLabel(output.getFluid()));
-        net.createplant.transport.ContainmentWear.addWarning(this, text);
-        return true;
+    @Override public boolean addToGoggleTooltip(List<Component> text, boolean sneaking) { return true; }
+
+    @Override public GoggleSpec.Readout readout() {
+        boolean moving = !waiting && !(input.isEmpty() && output.isEmpty());
+        var shown = output.isEmpty() ? input.getFluid() : output.getFluid();
+        var tanks = List.of(GoggleSpec.slot("inlet", input.getFluid(), input.getCapacity()), GoggleSpec.slot("outlet", output.getFluid(), output.getCapacity()));
+        return GoggleSpec.readout(moving, waiting ? "output" : moving ? "running" : "standby", null, moving ? GoggleSpec.text("job.reducing") : null, -1, tanks, GoggleSpec.kelvinOf(shown), GoggleSpec.pascalOf(shown), null, null);
     }
     public static void registerCapabilities(RegisterCapabilitiesEvent event) {
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, CEPressure.VALVE_ENTITY.get(), (be, side) -> be.port(side));

@@ -12,8 +12,8 @@ import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 
 import net.createmod.catnip.animation.LerpedFloat;
 import net.createplant.block.LargeFlywheelBlock;
+import net.createplant.client.GoggleSpec;
 import net.createplant.registry.CEBlockEntityTypes;
-import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -26,7 +26,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.AABB;
 
-public class LargeFlywheelBlockEntity extends GeneratingKineticBlockEntity {
+public class LargeFlywheelBlockEntity extends GeneratingKineticBlockEntity implements GoggleSpec.Source {
     private static final double STEEL_DENSITY_KG_PER_M3 = 7_850.0;
     private static final double OUTER_RADIUS_M = 2.74617;
     private static final double INNER_RADIUS_M = 0.5;
@@ -309,28 +309,16 @@ public class LargeFlywheelBlockEntity extends GeneratingKineticBlockEntity {
     }
 
     @Override
-    public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
-        try {
-            tooltip.add(line("goggle.create_refinery_n_reactors.flywheel.energy",
-                formatEnergy(displayedEnergyJ), ChatFormatting.AQUA));
-            tooltip.add(line("goggle.create_refinery_n_reactors.flywheel.rotor_speed",
-                format(displayedRotorRpm) + " RPM", ChatFormatting.AQUA));
-            tooltip.add(line("goggle.create_refinery_n_reactors.flywheel.power",
-                displayedSignedPower(), displayedChargePowerW > 0 ? ChatFormatting.YELLOW
-                    : displayedDischargePowerW > 0 ? ChatFormatting.GREEN : ChatFormatting.DARK_GRAY));
-            tooltip.add(line("goggle.create_refinery_n_reactors.flywheel.acceleration_power",
-                formatPower(displayedAccelerationPowerW), displayedAccelerationPowerW > 0
-                    ? ChatFormatting.YELLOW : ChatFormatting.DARK_GRAY));
-            tooltip.add(line("goggle.create_refinery_n_reactors.flywheel.maintenance_power",
-                formatPower(displayedMaintenancePowerW), displayedMaintenancePowerW > 0
-                    ? ChatFormatting.GOLD : ChatFormatting.DARK_GRAY));
-            tooltip.add(line("goggle.create_refinery_n_reactors.flywheel.inertia",
-                format(displayedInertiaKgM2) + " kg m^2",
-                ChatFormatting.GRAY));
-            tooltip.add(line("goggle.create_refinery_n_reactors.flywheel.count",
-                Integer.toString(displayedFlywheelCount), ChatFormatting.GRAY));
-            return true;
-        } finally { net.createplant.compat.display.MachineReadings.compact(tooltip); }
+    public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) { return true; }
+
+    @Override public GoggleSpec.Readout readout() {
+        boolean charging = displayedChargePowerW > 0, discharging = displayedDischargePowerW > 0;
+        boolean running = displayedRotorRpm > 0;
+        var process = running ? GoggleSpec.text(charging ? "job.charging" : discharging ? "job.discharging" : "job.spinning") : null;
+        var equipment = GoggleSpec.joined(GoggleSpec.text("energy", formatEnergy(displayedEnergyJ)), GoggleSpec.text("rotor", format(displayedRotorRpm)));
+        return GoggleSpec.readout(running, "standby", null, process, -1, List.of(), Double.NaN, Double.NaN, equipment, null)
+            .shown(Component.literal(displayedSignedPower()), displayedMaintenancePowerW > 0 ? GoggleSpec.text("maintenance", formatPower(displayedMaintenancePowerW)) : null)
+            .structure(GoggleSpec.text("flywheels", displayedFlywheelCount));
     }
 
     public float visualAngle(float partialTicks) {
@@ -677,13 +665,6 @@ public class LargeFlywheelBlockEntity extends GeneratingKineticBlockEntity {
             return "+" + formatPower(displayedDischargePowerW);
         }
         return "0 W";
-    }
-
-    private static Component line(String key, String value, ChatFormatting color) {
-        return Component.literal("  ")
-            .append(Component.translatable(key).withStyle(ChatFormatting.GRAY))
-            .append(Component.literal(": "))
-            .append(Component.literal(value).withStyle(color));
     }
 
     private static String formatEnergy(double joules) {

@@ -10,15 +10,12 @@ import net.createplant.atomics.event.*;
 import net.createplant.atomics.registry.CETurbine;
 import net.createplant.block.*;
 
-import java.util.List;
 
 import net.createplant.atomics.block.entity.SteamTurbineBlockEntity;
 import net.createplant.registry.CEBlocks;
-import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -115,49 +112,6 @@ public final class HighPressureTurbineMultiblock {
             cursor = cursor.relative(positive);
         }
         return new SteamStats(buffer, input, speed, status.shaftCount());
-    }
-
-    public static void addToGoggleTooltip(BlockGetter level, BlockPos pos, BlockState state, List<Component> tooltip) {
-        FormationStatus status = inspect(level, pos, state);
-        tooltip.add(Component.translatable("goggle.create_refinery_n_reactors.turbine_multiblock")
-            .withStyle(ChatFormatting.GRAY));
-        tooltip.add(indented("goggle.create_refinery_n_reactors.status", status.formed()
-            ? Component.translatable("goggle.create_refinery_n_reactors.status.formed").withStyle(ChatFormatting.GREEN)
-            : Component.translatable("goggle.create_refinery_n_reactors.status.incomplete").withStyle(ChatFormatting.RED)));
-        if (status.formed()) {
-            tooltip.add(indented("goggle.create_refinery_n_reactors.turbine_blades",
-                Component.literal(status.bladeCount() + "/" + status.requiredBladeCount())
-                    .withStyle(status.bladeCount() >= status.requiredBladeCount()
-                        ? ChatFormatting.GREEN : ChatFormatting.AQUA)));
-            return;
-        }
-        if (status.casedTurbine() && !status.lowPressureTurbine()) {
-            tooltip.add(indented("goggle.create_refinery_n_reactors.high_pressure_turbine",
-                Component.translatable("goggle.create_refinery_n_reactors.present").withStyle(ChatFormatting.GREEN)));
-        }
-        tooltip.add(indented("goggle.create_refinery_n_reactors.turbine_shafts",
-            Component.literal(status.shaftCount() + "/" + status.requiredShaftCount())
-                .withStyle(status.shaftCount() > 0 && status.shaftCount() <= status.requiredShaftCount()
-                    ? ChatFormatting.AQUA : ChatFormatting.GOLD)));
-        if (status.casedTurbine()) {
-            tooltip.add(indented("goggle.create_refinery_n_reactors.turbine_casings",
-                Component.literal(status.casingCount() + "/"
-                    + Math.max(1, Math.min(status.shaftCount(), status.requiredShaftCount())))
-                    .withStyle(status.casingCount() >= status.shaftCount() && status.shaftCount() > 0
-                        ? ChatFormatting.GREEN : ChatFormatting.GOLD)));
-            tooltip.add(indented("goggle.create_refinery_n_reactors.tarbin_end",
-                Component.literal(status.tarbinEndCount() + "/" + REQUIRED_TARBIN_ENDS)
-                    .withStyle(status.tarbinEndCount() >= REQUIRED_TARBIN_ENDS
-                        ? ChatFormatting.GREEN : ChatFormatting.GOLD)));
-        }
-        tooltip.add(indented("goggle.create_refinery_n_reactors.turbine_blades",
-            Component.literal(status.bladeCount() + "/" + status.requiredBladeCount())
-                .withStyle(status.bladeCount() >= status.requiredBladeCount()
-                    ? ChatFormatting.GREEN : ChatFormatting.AQUA)));
-        tooltip.add(indented("goggle.create_refinery_n_reactors.turbine_performance",
-            Component.literal(Math.round(Math.min(1, status.bladeCount() / (float) status.requiredBladeCount()) * 100) + "%")
-                .withStyle(status.bladeCount() >= status.requiredBladeCount()
-                    ? ChatFormatting.GREEN : ChatFormatting.AQUA)));
     }
 
     public static void showCompletionEffect(Level level, BlockPos pos, Direction.Axis axis) {
@@ -329,13 +283,6 @@ public final class HighPressureTurbineMultiblock {
                 level.setBlock(pos, refreshed, Block.UPDATE_CLIENTS | Block.UPDATE_NEIGHBORS);
             }
         }
-    }
-
-    private static Component indented(String key, Component value) {
-        return Component.literal("  ")
-            .append(Component.translatable(key))
-            .append(Component.literal(": "))
-            .append(value);
     }
 
     private record FormationStatus(boolean formed, boolean casedTurbine, boolean lowPressureTurbine,

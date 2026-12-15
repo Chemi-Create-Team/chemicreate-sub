@@ -20,7 +20,7 @@ public final class AtomicsReadings implements MachineReadings.Addon {
         MachineReadings.registerOwner(GasCentrifugeBlockEntity.class, GasCentrifugeBlockEntity::leader);
         MachineReadings.registerOwner(ReactorControlConsoleBlockEntity.class, console -> console.owner() != null ? console.owner() : console);
         MachineReadings.registerOwner(FuelCycleOutletBlockEntity.class, FuelCycleOutletBlockEntity::owner);
-        MachineReadings.registerOwner(FusionMotorGeneratorBlockEntity.class, FusionMotorGeneratorBlockEntity::controller);
+        MachineReadings.registerOwner(FusionMotorGeneratorBlockEntity.class, motor -> motor.controller() != null ? motor.controller() : motor);
         MachineReadings.registerOwner(FusionFluidPortBlockEntity.class, AtomicsReadings::fusionController);
         MachineReadings.registerOwner(FusionVacuumPumpBlockEntity.class, AtomicsReadings::fusionController);
         MachineReadings.registerOwner(FuelChannelBlockEntity.class, AtomicsReadings::reactorController);

@@ -169,10 +169,7 @@ public class ElectrodeHeadBlockEntity extends SmartBlockEntity implements IHaveG
     }
 
     @Override public boolean addToGoggleTooltip(List<Component> tooltip, boolean sneaking) {
-        var owner = controller();
-        if (owner != null && !sneaking) return owner.addToGoggleTooltip(tooltip, false);
-        tooltip.add(Component.translatable("electrolysis.plates", plates(), ElectrolysisProcess.PLATES_PER_HEAD));
-        tooltip.add(Component.translatable("electrolysis.head", Component.translatable(raised() ? "electrolysis.head.up" : lowered() ? "electrolysis.head.down" : "electrolysis.head.moving")));
+        if (controller() == null) tooltip.add(Component.translatable("electrolysis.status.structure"));
         return true;
     }
 }

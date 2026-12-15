@@ -91,7 +91,6 @@ public abstract class GradeTankMixin implements net.createplant.block.entity.Tan
             : net.createplant.chemistry.ChemicalReadout.contents(fluid.copyWithAmount(gasVolume(owner)), volumeCapacity(owner)));
         if(grade!=null)grade.describe(lines,fluid,sneaking);
         net.createplant.transport.ContainmentWear.addWarning(owner,lines);
-        if(net.createplant.block.entity.TankBoiler.applies(owner))net.createplant.block.entity.TankBoiler.of(owner).goggle(lines);
         net.createplant.compat.display.MachineReadings.compact(lines);
     }
 }

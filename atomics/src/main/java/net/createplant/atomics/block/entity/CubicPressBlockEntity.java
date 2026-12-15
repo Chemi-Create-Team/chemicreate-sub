@@ -1,4 +1,6 @@
 package net.createplant.atomics.block.entity;
+import net.createplant.atomics.compat.display.AtomicsGoggles;
+import net.createplant.client.GoggleSpec;
 import net.createplant.block.entity.ProductionMonitor;
 import net.createplant.atomics.registry.CEAtomicsRecipeTypes;
 
@@ -19,8 +21,9 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.capabilities.*;
 import net.neoforged.neoforge.items.*;
 
-public final class CubicPressBlockEntity extends KineticBlockEntity {
+public final class CubicPressBlockEntity extends KineticBlockEntity implements GoggleSpec.Source {
     private ItemStack paidFeed = ItemStack.EMPTY, paidCatalyst = ItemStack.EMPTY, pending = ItemStack.EMPTY, returned = ItemStack.EMPTY;
+    private static final double SUPERHEATED_KELVIN = 1073.15;
     private double progress;
     private int duration;
     private boolean running;
@@ -145,12 +148,16 @@ public final class CubicPressBlockEntity extends KineticBlockEntity {
         paidFeed = ItemStack.parseOptional(registries, tag.getCompound("PaidFeed"));paidCatalyst = ItemStack.parseOptional(registries, tag.getCompound("PaidCatalyst"));
         progress = Double.isFinite(tag.getDouble("Progress")) ? Math.max(0, tag.getDouble("Progress")) : 0;duration = Math.max(1, tag.getInt("Duration"));running = packet && tag.getBoolean("Running");status = tag.getString("Status");
     }
-    @Override public boolean addToGoggleTooltip(List<Component> lines, boolean sneaking) {
-        String key = "cubic_press.create_refinery_n_reactors.";
-        lines.add(Component.translatable(key + "drive", Math.round(getSpeed()), Math.round(256 * Math.abs(getSpeed()))));
-        lines.add(Component.translatable(key + (superheated() ? "superheated" : "cold")));
-        lines.add(Component.translatable(key + "progress", duration == 0 ? 0 : Math.round(100 * progress / duration)));
-        lines.add(Component.translatable(key + "status." + status));return true;
+    @Override public GoggleSpec.Readout readout() {
+        boolean running = status.equals("running");
+        boolean hot = superheated();
+        var inputs = new java.util.ArrayList<Component>();
+        for (int slot = 0; slot < 2; slot++) if (!inventory.getStackInSlot(slot).isEmpty()) inputs.add(Component.literal(inventory.getStackInSlot(slot).getCount() + "× ").append(inventory.getStackInSlot(slot).getHoverName()));
+        return new GoggleSpec.Readout(running, status, Component.translatable("cubic_press.create_refinery_n_reactors.status." + status), true,
+            running ? Component.translatable("readout.create_refinery_n_reactors.pressing") : null, running && duration > 0 ? (int) Math.min(100, Math.round(100 * progress / duration)) : -1,
+            List.of(), inputs, hot ? SUPERHEATED_KELVIN : Double.NaN, Double.NaN,
+            Component.translatable("goggle_spec.create_refinery_n_reactors.need.min", net.createplant.thermal.FluidState.temperatureText(SUPERHEATED_KELVIN).getString()), null,
+            Component.translatable("goggle_spec.create_refinery_n_reactors.drive", Math.round(Math.abs(getSpeed()))), null, this);
     }
     public static void registerCapabilities(RegisterCapabilitiesEvent event) {
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, CEHighStressMachines.PRESS_ENTITY.get(), (be, side) ->

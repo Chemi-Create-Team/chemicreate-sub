@@ -1,4 +1,6 @@
 package net.createplant.atomics.block.entity;
+import net.createplant.atomics.compat.display.AtomicsGoggles;
+import net.createplant.client.GoggleSpec;
 import net.createplant.atomics.registry.CEAtomicsDisplays;
 
 import java.util.Arrays;
@@ -36,7 +38,7 @@ import net.minecraft.world.phys.AABB;
  * Server-owned state of the physical control room. Create Display Links targeted at the room select one formed core;
  * the console samples it four times a second and sends only compact instrument and rod-map snapshots to clients.
  */
-public class ReactorControlConsoleBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation, ReactorConsoleStation {
+public class ReactorControlConsoleBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation, ReactorConsoleStation, GoggleSpec.Source {
     public enum CraneMode { STOPPED, MANUAL, AUTOMATIC }
     public static final int DESK_WIDTH = 4;
     /** Below this per-bundle flow a powered channel is shown blinking on the map and raises the flow alarm. */
@@ -870,23 +872,20 @@ public class ReactorControlConsoleBlockEntity extends SmartBlockEntity implement
         selectedIndex = Math.clamp(tag.getInt("SelectedIndex"), -1, rodMap.length - 1);
     }
 
-    @Override public boolean addToGoggleTooltip(List<Component> tooltip, boolean sneaking) {
+    @Override public GoggleSpec.Readout readout() {
         var master = owner();
-        if (master != null && master != this)
-            return master.addToGoggleTooltip(tooltip, sneaking);
-        tooltip.add(linked ? Component.translatable(KEY + "status.linked", Component.translatable("reactor_core.create_refinery_n_reactors.status." + reactorStatus))
-            : Component.translatable(KEY + "status." + (assembled ? linkStatus : "incomplete")));
-        if (sneaking && cranePos != null) {
-            tooltip.add(Component.translatable(KEY + "crane.goggle", craneModeLabel(),
-                Component.translatable("crane.create_refinery_n_reactors.status." + craneStatus)));
-            return true;
-        }
-        if (selectedBottom == null || selectedIndex < 0) tooltip.add(Component.translatable(KEY + "goggle.no_selection"));
-        else tooltip.add(Component.translatable(KEY + "goggle.selection", selectedBottom.getX(), selectedBottom.getZ(), selectedSlot + 1));
+        if (master != null && master != this) return master.readout();
+        boolean running = linked && java.util.Set.of("critical", "supercritical", "prompt_critical", "unstable").contains(reactorStatus);
+        String word = linked ? reactorStatus : assembled ? linkStatus : "incomplete";
+        Component text = linked ? Component.translatable("reactor_core.create_refinery_n_reactors.status." + reactorStatus) : Component.translatable(KEY + "status." + word);
         int target = selectedTarget();
-        tooltip.add(Component.translatable(KEY + "goggle.rod", selectedDepth() < 0 ? "--" : selectedDepth(),
-            target == 255 && controlTarget>=0 ? Component.translatable(KEY+"bank_control",controlTarget()) : target < 0 || target == 255 ? Component.translatable(KEY + "cap_control") : target));
-        tooltip.add(Component.translatable(KEY + (scram ? "goggle.az5_active" : "goggle.az5_ready")));
-        return true;
+        Component rod = Component.translatable(KEY + "goggle.rod", selectedDepth() < 0 ? "--" : selectedDepth(),
+            target == 255 && controlTarget >= 0 ? Component.translatable(KEY + "bank_control", controlTarget()) : target < 0 || target == 255 ? Component.translatable(KEY + "cap_control") : target);
+        Component selection = selectedBottom == null || selectedIndex < 0 ? Component.translatable(KEY + "goggle.no_selection")
+            : Component.translatable(KEY + "goggle.selection", selectedBottom.getX(), selectedBottom.getZ(), selectedSlot + 1);
+        Component structure = cranePos == null ? selection
+            : AtomicsGoggles.join(selection, Component.translatable(KEY + "crane.goggle", craneModeLabel(), Component.translatable("crane.create_refinery_n_reactors.status." + craneStatus)));
+        return new GoggleSpec.Readout(running, word, text, false, linked ? rod : null, -1, List.of(), null, Double.NaN, Double.NaN, null, null,
+            linked ? Component.translatable(KEY + (scram ? "goggle.az5_active" : "goggle.az5_ready")) : null, linked ? structure : null, null);
     }
 }

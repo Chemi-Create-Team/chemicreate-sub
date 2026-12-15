@@ -39,6 +39,6 @@ public final class ForcedDraftCoolerPortBlockEntity extends BlockEntity implemen
         var section = getBlockState().getValue(ForcedDraftCoolerBlock.SECTION);
         if (section == ForcedDraftCoolerBlock.Section.FRONT || section == ForcedDraftCoolerBlock.Section.REAR)
             lines.add(Component.translatable(ForcedDraftCoolerBlockEntity.KEY + (section == ForcedDraftCoolerBlock.Section.FRONT ? "inlet" : "outlet")));
-        return slice.addToGoggleTooltip(lines, shift);
+        return true;
     }
 }

@@ -7,6 +7,7 @@ import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 import net.createplant.block.MolecularSieveAdsorberBlock;
+import net.createplant.client.GoggleSpec;
 import net.createplant.registry.CEAirSeparation;
 import net.createplant.registry.CEFluids;
 import net.createplant.thermal.AirImpurities;
@@ -26,7 +27,7 @@ import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 
 /** The controller of a molecular sieve adsorber (temperature swing adsorption): two beds, one adsorbs water and CO2 from the feed air while the other is regenerated hot, cooled and held in standby. */
-public class MolecularSieveAdsorberBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation {
+public class MolecularSieveAdsorberBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation, GoggleSpec.Source {
     public enum Bed { ADSORBING, HEATING, COOLING, STANDBY }
 
     public static final int TANK_VOLUME = 8000, FEED_RATE = 64, REGEN_RATE = 16, COOLING_TICKS = 200;
@@ -180,15 +181,19 @@ public class MolecularSieveAdsorberBlockEntity extends SmartBlockEntity implemen
         }
     }
 
-    @Override public boolean addToGoggleTooltip(List<Component> text, boolean sneaking) {
+    @Override public boolean addToGoggleTooltip(List<Component> text, boolean sneaking) { return true; }
+
+    @Override public GoggleSpec.Readout readout() {
         String key = "molecular_sieve_adsorber.create_refinery_n_reactors.";
-        text.add(Component.translatable(key + status));
-        text.add(Component.translatable(key + "adsorbing", active == 0 ? "A" : "B"));
-        for (int i = 0; i < 2; i++)
-            text.add(Component.translatable(key + "bed", i == 0 ? "A" : "B", Component.translatable(key + "state." + beds[i].name().toLowerCase(Locale.ROOT)), String.format(Locale.ROOT, "%.0f", load[i] / CAPACITY * 100)));
-        text.add(Component.translatable(key + "feed_flow", feedFlow));
-        text.add(Component.translatable(key + "regeneration_flow", regenFlow));
-        return true;
+        boolean running = status.equals("running");
+        var tanks = List.of(GoggleSpec.slot("feed", feed.getFluid(), feed.getCapacity()), GoggleSpec.slot("dry", dry.getFluid(), dry.getCapacity()),
+            GoggleSpec.slot("regen", regen.getFluid(), regen.getCapacity()), GoggleSpec.slot("vent", vent.getFluid(), vent.getCapacity()));
+        var shown = feed.isEmpty() ? dry.getFluid() : feed.getFluid();
+        var beds = Component.empty();
+        for (int i = 0; i < 2; i++) beds.append(i == 0 ? Component.empty() : Component.literal(" · ")).append(Component.translatable(key + "bed", i == 0 ? "A" : "B",
+            Component.translatable(key + "state." + this.beds[i].name().toLowerCase(Locale.ROOT)), String.format(Locale.ROOT, "%.0f", load[i] / CAPACITY * 100)));
+        return GoggleSpec.readout(running, status, GoggleSpec.why(status, key), running ? Component.translatable(key + "adsorbing", active == 0 ? "A" : "B") : null, -1, tanks,
+            GoggleSpec.kelvinOf(shown), GoggleSpec.pascalOf(shown), beds, null).shown(GoggleSpec.text("rate.sieve", feedFlow, regenFlow), null);
     }
 
     @Override protected void write(CompoundTag tag, HolderLookup.Provider lookup, boolean clientPacket) {

@@ -1,5 +1,7 @@
 package net.createplant.atomics.block.entity;
 
+import net.createplant.atomics.compat.display.AtomicsGoggles;
+import net.createplant.client.GoggleSpec;
 import net.createplant.block.entity.ProductionMonitor;
 import java.util.*;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
@@ -21,7 +23,7 @@ import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
 
-public final class GasCentrifugeBlockEntity extends KineticBlockEntity {
+public final class GasCentrifugeBlockEntity extends KineticBlockEntity implements GoggleSpec.Source {
     public static final int CAPACITY = 4000, MAX_UNITS = 16, SEARCH_LIMIT = 256;
     public final FluidTank feed = tank(), product = tank(), tails = tank();
     private List<BlockPos> members = List.of();
@@ -215,12 +217,21 @@ public final class GasCentrifugeBlockEntity extends KineticBlockEntity {
         var saved = new ArrayList<BlockPos>();for (long pos : tag.getLongArray("Members")) saved.add(BlockPos.of(pos));
         members = List.copyOf(saved);dirty = true;contentsChanged = true;cachedRecipe = null;
     }
-    @Override public boolean addToGoggleTooltip(List<Component> lines, boolean sneaking) {
-        var lead = leader();String prefix = "centrifuge.create_refinery_n_reactors.";
-        lines.add(Component.translatable(prefix + "cascade", unitCount(), lead.stages, lead.required));
-        lines.add(Component.translatable(prefix + "process", lead.processName(), Math.round(lead.progress)));
-        lines.add(Component.translatable(prefix + "drive", Math.round(getSpeed()), Math.round(32 * Math.abs(getSpeed()))));
-        lines.add(Component.translatable(prefix + "status." + (limited && members.size() == 1 ? "limit" : lead.status)));return true;
+    @Override public GoggleSpec.Readout readout() {
+        var lead = leader();
+        var group = lead.units();
+        String status = lead.limited && lead.members.size() == 1 ? "limit" : lead.status;
+        boolean running = status.equals("running");
+        var feeds = group.stream().map(be -> be.feed.getFluid()).toList();
+        long capacity = (long) CAPACITY * Math.max(1, group.size());
+        int ticks = ProcessRecipe.all().stream().filter(r -> r.id().equals(lead.recipeId)).mapToInt(ProcessRecipe::ticks).findFirst().orElse(0);
+        var feed = AtomicsGoggles.first(feeds.toArray(FluidStack[]::new));
+        return new GoggleSpec.Readout(running, status, Component.translatable("centrifuge.create_refinery_n_reactors.status." + status), false,
+            running ? lead.processName() : null, running && ticks > 0 ? (int) Math.min(100, Math.round(lead.progress * 100 / ticks)) : -1,
+            List.of(AtomicsGoggles.slot("in", 1, feeds, capacity), AtomicsGoggles.slot("out", 1, group.stream().map(be -> be.product.getFluid()).toList(), capacity),
+                AtomicsGoggles.slot("out", 2, group.stream().map(be -> be.tails.getFluid()).toList(), capacity)), null,
+            AtomicsGoggles.kelvin(feed), AtomicsGoggles.pascal(feed), null, null,
+            AtomicsGoggles.join(Component.translatable("readout.create_refinery_n_reactors.cascade", lead.unitCount(), lead.stages, lead.required), Component.translatable("goggle_spec.create_refinery_n_reactors.drive", Math.round(Math.abs(lead.getSpeed())))), null, lead);
     }
     public static void registerCapabilities(RegisterCapabilitiesEvent event) {
         event.registerBlock(Capabilities.FluidHandler.BLOCK, (level, pos, state, blockEntity, side) -> {

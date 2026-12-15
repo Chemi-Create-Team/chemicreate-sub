@@ -8,6 +8,7 @@ import com.simibubi.create.foundation.blockEntity.behaviour.*;
 import com.simibubi.create.foundation.blockEntity.behaviour.scrollValue.ScrollValueBehaviour;
 import net.createplant.api.capability.*;
 import net.createplant.api.fluid.ThermodynamicConstants;
+import net.createplant.client.GoggleSpec;
 import net.createplant.control.*;
 import net.createplant.control.ControlLoop.*;
 import net.createplant.registry.CEHeating;
@@ -26,7 +27,7 @@ import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import org.jetbrains.annotations.Nullable;
 
 /** A pipe valve whose opening follows a setting, its own level or ratio loop, or an instrument panel's command; the flow quota carries the throttling. */
-public class SmartControlPipeBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation,ControlReadout,IControlElement,IProcessSensor {
+public class SmartControlPipeBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation,ControlReadout,IControlElement,IProcessSensor, GoggleSpec.Source {
     public static final int BASE_FLOW=128,STALE_TICKS=10,SYNC_TICKS=10;
     /** Fully open at BASE_FLOW mB/t, taken as the flow at the 1 bar reference drop: 128 L/t is 9216 m³/h. */
     public static final double KV=BASE_FLOW*20*ThermodynamicConstants.CUBIC_METRES_PER_MILLIBUCKET*3600;
@@ -204,15 +205,14 @@ public class SmartControlPipeBlockEntity extends SmartBlockEntity implements IHa
     }
     static <E extends Enum<E>> E named(Class<E> type,String name,E fallback) { try { return Enum.valueOf(type,name); } catch (IllegalArgumentException e) { return fallback; } }
 
-    @Override public boolean addToGoggleTooltip(List<Component> text,boolean sneaking) {
-        var k=ControlText.KEY;
-        text.add(Component.translatable(k+"valve.link."+link().name().toLowerCase(java.util.Locale.ROOT)));
-        text.add(Component.translatable(k+"valve.flow",ControlText.percent(opening),flow()));
-        if (master!=null) text.add(ControlText.machine(level,master));
-        if (link()!=Link.UNLINKED) {
-            text.add(Component.translatable(k+"valve.loop",ControlText.mode(mode),ControlText.value(mode,pv()),ControlText.value(mode,sv())));
-            text.add(Component.translatable(k+"status",ControlText.status(status)));
-        }
-        return true;
+    @Override public boolean addToGoggleTooltip(List<Component> text,boolean sneaking) { return true; }
+
+    @Override public GoggleSpec.Readout readout() {
+        var k = ControlText.KEY;
+        boolean linked = link() != Link.UNLINKED;
+        boolean running = linked && flow() > 0;
+        var process = linked ? Component.translatable(k + "valve.loop", ControlText.mode(mode), ControlText.value(mode, pv()), ControlText.value(mode, sv())) : null;
+        var readout = GoggleSpec.readout(running, linked ? "standby" : "unlinked", Component.translatable(k + "valve.link.unlinked"), process, -1, List.of(), Double.NaN, Double.NaN, master == null ? null : ControlText.machine(level, master), null);
+        return readout.shown(GoggleSpec.text("rate.valve", ControlText.percent(opening), flow()), linked ? ControlText.status(status) : null);
     }
 }

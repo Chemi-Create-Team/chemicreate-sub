@@ -4,6 +4,7 @@ import net.createplant.block.TankFootprint;
 import net.createplant.block.TankStructure;
 import net.createplant.block.WetProcessStructure.RimPort;
 import net.createplant.block.WetProcessPartBlock.Role;
+import net.createplant.client.GoggleSpec;
 import net.createplant.registry.CEBlockEntityTypes;
 import net.createplant.registry.CEChlorAlkali;
 import net.createplant.thermal.FluidMaterials;
@@ -41,15 +42,15 @@ import net.neoforged.neoforge.items.IItemHandler;
  * fluid hands it to an adjacent casing, which keeps it until a tank formed around it absorbs it again.
  * Sea water left in a tank on the coast under the open sun dries into salt, taken out through any casing.
  */
-public class TankCasingBlockEntity extends BlockEntity implements com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation {
-    @Override public boolean addToGoggleTooltip(java.util.List<net.minecraft.network.chat.Component> text,boolean sneaking) {
-        var drive = clarifier();
-        if (drive != null) return drive.addToGoggleTooltip(text, sneaking);
-        text.add(getBlockState().getBlock().getName());
-        var tank=getTank();
-        if (tank!=null && !tank.fluid.isEmpty()) text.add(tank.fluid.getHoverName().copy().append(" · ").append(FluidThermal.readout(tank.fluid)));
-        net.createplant.thermal.TankGrade.OPEN.describe(text,tank==null ? net.neoforged.neoforge.fluids.FluidStack.EMPTY : tank.fluid,sneaking);
-        net.createplant.compat.display.MachineReadings.compact(text);return true;
+public class TankCasingBlockEntity extends BlockEntity implements com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation, GoggleSpec.Source {
+    @Override public boolean addToGoggleTooltip(java.util.List<net.minecraft.network.chat.Component> text,boolean sneaking) { return true; }
+
+    @Override public GoggleSpec.Readout readout() {
+        var tank = getTank();
+        if (tank == null) return GoggleSpec.unformed();
+        var shown = tank.fluid;
+        return GoggleSpec.readout(false, "standby", null, null, -1, java.util.List.of(GoggleSpec.slot("liquid", shown, tank.getCapacity())), GoggleSpec.kelvinOf(shown), GoggleSpec.pascalOf(shown), getBlockState().getBlock().getName(), null)
+            .needs(GoggleSpec.text("need.rating", net.createplant.thermal.FluidState.temperatureText(net.createplant.thermal.TankGrade.OPEN.rating.maxKelvin()).getString()), GoggleSpec.text("need.rating", net.createplant.thermal.FluidState.pressureText(net.createplant.thermal.TankGrade.OPEN.rating.maxPascal()).getString()));
     }
     public static final int MB_PER_BLOCK = 8_000;
     private static final int REVALIDATE_INTERVAL = 20;

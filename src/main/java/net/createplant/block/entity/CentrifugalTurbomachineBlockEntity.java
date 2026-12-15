@@ -5,6 +5,7 @@ import java.util.Locale;
 import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import net.createplant.block.CentrifugalTurbomachineBlock;
+import net.createplant.client.GoggleSpec;
 import net.createplant.registry.CEProcessBlocks;
 import net.createplant.chemistry.Moles;
 import net.createplant.registry.CETurbomachine;
@@ -29,7 +30,7 @@ import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 
 /** The controller of a centrifugal gas compressor or an expansion turbine, by its block, in the middle of its 3x3x1 cells: the Create shaft on its back face drives it. The compressor takes gas at its eye and nozzle and delivers it at the discharge at a pressure ratio set by the rotor speed; the turbine takes gas at its inlet and lets it out one step lower at the exhaust, cooled by the work the shaft network takes, and gives the shaft that work back. */
-public class CentrifugalTurbomachineBlockEntity extends KineticBlockEntity implements IHaveGoggleInformation {
+public class CentrifugalTurbomachineBlockEntity extends KineticBlockEntity implements IHaveGoggleInformation, GoggleSpec.Source {
     public static final int MIN_RPM = 16, INLET_VOLUME = 1000, OUTLET_VOLUME = 250;
     public static final double FLOW_PER_RPM = .05, WATTS_PER_SU = LargeFlywheelBlockEntity.WATTS_PER_SU;
     public static final double MAX_RATIO = 16, MIN_RATIO = 1.05, SLIP = .9, ETA_C = .8, ETA_MAX = .85, V_OPT = .7;
@@ -278,29 +279,17 @@ public class CentrifugalTurbomachineBlockEntity extends KineticBlockEntity imple
         outlet.setFluid(FluidStack.EMPTY);
     }
 
-    @Override public boolean addToGoggleTooltip(List<Component> text, boolean sneaking) {
-        boolean machineLines = statusLines(text);
-        return super.addToGoggleTooltip(text, sneaking) || machineLines;
-    }
+    @Override public boolean addToGoggleTooltip(List<Component> text, boolean sneaking) { return true; }
 
-    /** The machine's own goggle lines, which its port cells show as well. */
-    public boolean statusLines(List<Component> text) {
-        String key = "turbomachine.create_refinery_n_reactors.";
+    @Override public GoggleSpec.Readout readout() {
         var feedTank = expand ? outlet : inlet;
         var product = expand ? inlet : outlet;
-                text.add(Component.translatable(key + status));
-        if (!product.isEmpty()) text.add(FluidThermal.readout(product.getFluid()));
-        text.add(Component.translatable(key + "contents", feedTank.getFluidAmount(), product.getFluidAmount(), product.isEmpty() ? Component.translatable(key + "empty") : product.getFluid().getHoverName()));
-        if (Compression.isAir(product.getFluid())) text.add(Compression.airVolumeLabel(product.getFluid()));
-        else if (Compression.isAir(feedTank.getFluid())) text.add(Compression.airVolumeLabel(feedTank.getFluid()));
-        if (expand) {
-            text.add(Component.translatable(key + "efficiency", String.format(Locale.ROOT, "%.0f", efficiency * 100)));
-            text.add(Component.translatable(key + "recovered", String.format(Locale.ROOT, "%.2f", work / 1000), String.format(Locale.ROOT, "%.2f", available / 1000)));
-        } else {
-            text.add(Component.translatable(key + "ratio", String.format(Locale.ROOT, "%.2f", ratio)));
-            text.add(Component.translatable("gas_compression.create_refinery_n_reactors.flow", flow, String.format(Locale.ROOT, "%.2f", work / 1000)));
-        }
-        return true;
+        boolean running = status.equals("running") || status.equals("expanding");
+        var shown = product.isEmpty() ? feedTank.getFluid() : product.getFluid();
+        var tanks = List.of(GoggleSpec.slot("inlet", feedTank.getFluid(), feedTank.getCapacity()), GoggleSpec.slot("outlet", product.getFluid(), product.getCapacity()));
+        var equipment = GoggleSpec.joined(GoggleSpec.text("drive", Math.round(rpm())), expand ? GoggleSpec.text("efficiency", Math.round(efficiency * 100)) : GoggleSpec.text("ratio", String.format(Locale.ROOT, "%.2f", ratio)));
+        return GoggleSpec.readout(running, status, GoggleSpec.why(status, "turbomachine.create_refinery_n_reactors."), running ? Component.translatable("turbomachine.create_refinery_n_reactors." + status) : null, -1, tanks,
+            GoggleSpec.kelvinOf(shown), GoggleSpec.pascalOf(shown), equipment, this).shown(GoggleSpec.text("rate.power", String.format(Locale.ROOT, "%.2f", work / 1000), String.format(Locale.ROOT, "%.2f", available / 1000)), null);
     }
 
     @Override protected void write(CompoundTag tag, HolderLookup.Provider lookup, boolean clientPacket) {

@@ -4,6 +4,7 @@ import java.util.List;
 import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
 import net.createplant.block.CentrifugalTurbomachineBlock;
 import net.createplant.block.CentrifugalTurbomachinePartBlock;
+import net.createplant.client.GoggleSpec;
 import net.createplant.registry.CETurbomachine;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -13,7 +14,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 
 /** The tangential nozzle of the turbomachine on its top face: it gives the compressor's gas or takes the turbine's inlet gas (the eye itself is on the centre block). */
-public class CentrifugalTurbomachinePortBlockEntity extends BlockEntity implements IHaveGoggleInformation {
+public class CentrifugalTurbomachinePortBlockEntity extends BlockEntity implements IHaveGoggleInformation, GoggleSpec.Source {
     public CentrifugalTurbomachinePortBlockEntity(BlockPos pos, BlockState state) { super(CETurbomachine.PORT_ENTITY.get(), pos, state); }
 
     private CentrifugalTurbomachineBlockEntity machine() {
@@ -26,10 +27,10 @@ public class CentrifugalTurbomachinePortBlockEntity extends BlockEntity implemen
         return machine == null ? null : machine.discharge();
     }
 
-    @Override public boolean addToGoggleTooltip(List<Component> text, boolean sneaking) {
+    @Override public boolean addToGoggleTooltip(List<Component> text, boolean sneaking) { return machine() != null; }
+
+    @Override public GoggleSpec.Readout readout() {
         var machine = machine();
-        if (machine == null) return false;
-        text.add(Component.translatable("turbomachine.create_refinery_n_reactors." + (machine.expanding() ? "feed_port" : "outlet")));
-        return machine.statusLines(text);
+        return machine == null ? GoggleSpec.unformed() : machine.readout();
     }
 }

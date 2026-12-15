@@ -7,6 +7,7 @@ import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour
 import net.createplant.block.PlateFinHeatExchangerBlock;
 import net.createplant.block.PlateFinHeatExchangerBlock.Section;
 import net.createplant.chemistry.ChemicalSpeciesRegistry;
+import net.createplant.client.GoggleSpec;
 import net.createplant.registry.CEAirSeparation;
 import net.createplant.registry.CEFluids;
 import net.createplant.thermal.*;
@@ -29,7 +30,7 @@ import static net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction
  * All returns leave at T_c + Q/C_c; the feed leaves as Throttle.flash(T_h - Q/C_h), i.e. two-phase once past its dew point. Moisture and CO2 of
  * air freeze out below 273.15 K / the CO2 frost point into a frost counter that throttles the flow and derimes when nothing cold flows.
  */
-public class PlateFinHeatExchangerBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation {
+public class PlateFinHeatExchangerBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation, GoggleSpec.Source {
     public static final int TANK = 16000, RATED = 48, FROST_LIMIT = 200;
     public static final double APPROACH = 2;
     private enum Status { NO_STRUCTURE, NO_FEED, NO_RETURN, RUNNING, OUTPUT_FULL, FROZEN }
@@ -200,18 +201,20 @@ public class PlateFinHeatExchangerBlockEntity extends SmartBlockEntity implement
     private static Component outTemp(double kelvin) { return kelvin > 0 ? FluidState.temperatureText(kelvin) : Component.literal("—"); }
     private static Component line(String key, Object... args) { return Component.translatable("plate_fin_heat_exchanger.create_refinery_n_reactors." + key, args); }
 
-    @Override public boolean addToGoggleTooltip(List<Component> text, boolean sneaking) {
-        text.add(state().getBlock().getName());
+    @Override public boolean addToGoggleTooltip(List<Component> text, boolean sneaking) { return true; }
+
+    @Override public GoggleSpec.Readout readout() {
         var top = level == null ? null : controller();
-        if (top == null) { text.add(line("status", line("no_structure"))); return true; }
-        text.add(line("status", line(top.status.name().toLowerCase(java.util.Locale.ROOT))));
-        text.add(line("feed", temp(top.feedIn), outTemp(top.feedOutK), Math.round(top.liquid * 100)));
-        text.add(line("return_a", temp(top.aIn), outTemp(top.aOutK)));
-        text.add(line("return_b", temp(top.bIn), outTemp(top.bOutK)));
-        text.add(line("flow", top.flowFeed, top.flowA, top.flowB));
-        text.add(line("duty", Math.round(top.duty / 1000)));
-        text.add(line("frost", Math.round(top.frost / FROST_LIMIT * 100)));
-        return true;
+        if (top == null) return GoggleSpec.unformed();
+        boolean running = top.status == Status.RUNNING;
+        var name = top.status.name().toLowerCase(java.util.Locale.ROOT);
+        var tanks = List.of(GoggleSpec.slot("feed_in", top.feedIn.getFluid(), TANK), GoggleSpec.slot("feed_out", top.feedOut.getFluid(), TANK),
+            GoggleSpec.slot("return_a_in", top.aIn.getFluid(), TANK), GoggleSpec.slot("return_a_out", top.aOut.getFluid(), TANK),
+            GoggleSpec.slot("return_b_in", top.bIn.getFluid(), TANK), GoggleSpec.slot("return_b_out", top.bOut.getFluid(), TANK));
+        var shown = top.feedOut.isEmpty() ? top.feedIn.getFluid() : top.feedOut.getFluid();
+        return GoggleSpec.readout(running, top.status == Status.OUTPUT_FULL ? "output" : top.status == Status.FROZEN ? "frozen" : name, line(name), running ? GoggleSpec.text("job.exchanging", temp(top.feedIn), outTemp(top.feedOutK)) : null, -1, tanks,
+            GoggleSpec.kelvinOf(shown), GoggleSpec.pascalOf(shown), GoggleSpec.text("frost", Math.round(top.frost / FROST_LIMIT * 100)), null)
+            .shown(GoggleSpec.text("rate.exchanger", top.flowFeed, top.flowA, top.flowB, Math.round(top.duty / 1000)), null);
     }
 
     public static void registerCapabilities(net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent event) {

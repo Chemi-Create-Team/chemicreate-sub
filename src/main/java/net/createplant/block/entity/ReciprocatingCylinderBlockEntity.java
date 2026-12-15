@@ -6,6 +6,7 @@ import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 import net.createplant.block.ReciprocatingCompressorBlock;
+import net.createplant.client.GoggleSpec;
 import net.createplant.registry.CEReciprocating;
 import net.createplant.thermal.Compression;
 import net.createplant.thermal.FluidMaterials;
@@ -25,7 +26,7 @@ import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 
 /** The suction and discharge chambers of a reciprocating compressor; the mounted engines move gas from one to the other. */
-public class ReciprocatingCylinderBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation {
+public class ReciprocatingCylinderBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation, GoggleSpec.Source {
     public static final int SUCTION_VOLUME = 1000, DISCHARGE_VOLUME = 250, RATING_BAR = 100;
     private final ThermalFluidTank inlet = new ThermalFluidTank(SUCTION_VOLUME, f -> changed()), outlet = new ThermalFluidTank(DISCHARGE_VOLUME, f -> changed());
     private final IFluidHandler suction = port(true), discharge = port(false);
@@ -97,14 +98,12 @@ public class ReciprocatingCylinderBlockEntity extends SmartBlockEntity implement
         outlet.setFluid(FluidStack.EMPTY);
     }
 
-    @Override public boolean addToGoggleTooltip(List<Component> text, boolean sneaking) {
-        String key = "reciprocating.create_refinery_n_reactors.";
-        text.add(getBlockState().getBlock().getName());
-        if(!outlet.isEmpty())text.add(FluidThermal.readout(outlet.getFluid()));
-        text.add(Component.translatable(key + "contents", inlet.getFluidAmount(), outlet.getFluidAmount(), outlet.isEmpty() ? Component.translatable(key + "empty") : outlet.getFluid().getHoverName()));
-        if (Compression.isAir(outlet.getFluid())) text.add(Compression.airVolumeLabel(outlet.getFluid()));
-        else if (Compression.isAir(inlet.getFluid())) text.add(Compression.airVolumeLabel(inlet.getFluid()));
-        return true;
+    @Override public boolean addToGoggleTooltip(List<Component> text, boolean sneaking) { return true; }
+
+    @Override public GoggleSpec.Readout readout() {
+        var shown = outlet.isEmpty() ? inlet.getFluid() : outlet.getFluid();
+        return GoggleSpec.readout(false, "standby", null, null, -1, List.of(GoggleSpec.slot("suction", inlet.getFluid(), inlet.getCapacity()), GoggleSpec.slot("discharge", outlet.getFluid(), outlet.getCapacity())),
+            GoggleSpec.kelvinOf(shown), GoggleSpec.pascalOf(shown), null, null);
     }
 
     private static String format(double value) { return String.format(Locale.ROOT, "%.2f", value); }

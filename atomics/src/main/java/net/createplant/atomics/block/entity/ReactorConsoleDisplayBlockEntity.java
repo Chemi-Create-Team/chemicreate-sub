@@ -1,5 +1,7 @@
 package net.createplant.atomics.block.entity;
 
+import net.createplant.atomics.compat.display.AtomicsGoggles;
+import net.createplant.client.GoggleSpec;
 import java.util.List;
 import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
@@ -21,7 +23,7 @@ import net.minecraft.world.phys.AABB;
  * The 7 x 4 display board. It holds no reactor data of its own: it shows, and routes core-map clicks to, the desk it is linked to.
  * The desk owns the link; the board keeps the desk's position so that clients can find what to draw.
  */
-public class ReactorConsoleDisplayBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation, ReactorConsoleStation {
+public class ReactorConsoleDisplayBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation, ReactorConsoleStation, GoggleSpec.Source {
     public static final int MAP_SIZE = 4;
     /** The map leaves this margin, in blocks, around the scaled core footprint. */
     private static final double MAP_MARGIN = .15;
@@ -130,12 +132,11 @@ public class ReactorConsoleDisplayBlockEntity extends SmartBlockEntity implement
         assembled = tag.getBoolean("Assembled");
     }
 
-    @Override public boolean addToGoggleTooltip(List<Component> tooltip, boolean sneaking) {
+    @Override public GoggleSpec.Readout readout() {
         var board = owner();
         var desk = board == null ? null : board.linkedConsole();
-        if (desk != null)
-            return desk.addToGoggleTooltip(tooltip, sneaking);
-        tooltip.add(Component.translatable(KEY + (board == null || !board.assembled ? "link.display_incomplete" : "link.display_unlinked")));
-        return true;
+        if (desk != null) return desk.readout();
+        String word = board == null || !board.assembled ? "display_incomplete" : "display_unlinked";
+        return new GoggleSpec.Readout(false, word, Component.translatable(KEY + "link." + word), false, null, -1, List.of(), null, Double.NaN, Double.NaN, null, null, null, null, null);
     }
 }

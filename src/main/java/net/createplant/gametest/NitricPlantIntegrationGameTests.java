@@ -87,7 +87,7 @@ public final class NitricPlantIntegrationGameTests {
         var liquid=capability(level,separator.getBlockPos(),Direction.DOWN,"liquid ammonia").drain(Integer.MAX_VALUE,EXECUTE);
         var recycle=capability(level,separator.getBlockPos().above(),Direction.UP,"recycle gas").drain(Integer.MAX_VALUE,EXECUTE);
         int ratio=net.createplant.thermal.PhaseChange.ofVapour(new FluidStack(CEFluids.AMMONIA_GAS.get(),1)).ratio();
-        h.assertTrue(FluidForm.LIQUID_AMMONIA.matches(liquid) && liquid.getAmount()==2000/ratio && recycle.getAmount()==10000-liquid.getAmount()*ratio && net.createplant.mixture.MixtureHelper.gas(recycle),"The separator condenses the ammonia and returns the rest of the loop gas: "+liquid.getAmount()+" "+recycle.getAmount());
+        h.assertTrue(FluidForm.LIQUID_AMMONIA.matches(liquid) && liquid.getAmount()==2000/ratio && recycle.getAmount()==10000-liquid.getAmount()*ratio-separator.held().getAmount() && net.createplant.mixture.MixtureHelper.gas(recycle),"The separator condenses the ammonia and returns the rest of the loop gas: "+liquid.getAmount()+" "+recycle.getAmount());
         var evaporator=ReactorGameTests.assemble(level,h.absolutePos(new BlockPos(11,2,25)),ReactorModule.STIRRED,1);ReactorGameTests.heat(evaporator,com.simibubi.create.content.processing.recipe.HeatCondition.HEATED);var evaporation=evaporator.port(Direction.NORTH);
         h.assertTrue(evaporation.fill(liquid,EXECUTE)==2,"Liquid ammonia enters the native heated mixing recipe");run(evaporator,420);
         var ammonia=evaporation.drain(new FluidStack(CEFluids.AMMONIA_GAS.get(),Integer.MAX_VALUE),EXECUTE);

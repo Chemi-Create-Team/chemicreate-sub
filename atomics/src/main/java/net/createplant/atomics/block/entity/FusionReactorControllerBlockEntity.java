@@ -1,5 +1,7 @@
 package net.createplant.atomics.block.entity;
 
+import net.createplant.atomics.compat.display.AtomicsGoggles;
+import net.createplant.client.GoggleSpec;
 import net.createplant.block.entity.ProductionMonitor;
 import net.createplant.registry.CEIsotopeGases;
 import net.createplant.thermal.FluidForm;
@@ -34,7 +36,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
@@ -48,7 +49,7 @@ import net.neoforged.neoforge.items.ItemStackHandler;
  * vacuum, magnet, plasma and blanket energy balances.  Loss of any confinement condition extinguishes the plasma; a magnet
  * quench is dumped as heat instead of turning fusion into a fictitious chain-reaction explosion.
  */
-public class FusionReactorControllerBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation {
+public class FusionReactorControllerBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation, GoggleSpec.Source {
     public enum Command { VACUUM, CRYOGENICS, MAGNETS, PLASMA }
 
     public static final int FUEL_CAPACITY = 64_000;
@@ -729,23 +730,23 @@ public class FusionReactorControllerBlockEntity extends SmartBlockEntity impleme
     private static double fraction(double value) { return Double.isFinite(value) ? Math.clamp(value, 0, 1) : 0; }
     private static double pending(double value, double maximum) { return Double.isFinite(value) ? Math.clamp(value, 0, maximum) : 0; }
 
-    @Override public boolean addToGoggleTooltip(List<Component> text, boolean sneaking) {
-        text.add(Component.translatable(KEY + "goggle.status", Component.translatable(KEY + "status." + status)));
-        if (!formed()) {
-            text.add(Component.translatable(KEY + "goggle.size", structureWidth, structureWidth, FusionPhysics.HEIGHT));
-            text.add(Component.translatable(KEY + "goggle.fault", fault.getX(), fault.getY(), fault.getZ()));
-            text.add(Component.translatable(KEY + "goggle.ponder"));
-            return true;
-        }
-        text.add(Component.translatable(KEY + "goggle.power", format(fusionWatts / 1e6), targetPercent));
-        if (sneaking) {
-            text.add(Component.translatable(KEY + "goggle.fuel", deuterium.getAmount(), tritium.getAmount(), ash.getAmount()));
-            text.add(Component.translatable(KEY + "goggle.coolant", format(blanketKelvin - 273.15), (int) coolantFlow, coolantOut.getAmount()));
-        } else {
-            text.add(Component.translatable(KEY + "goggle.magnet", format(coilKelvin), format(magneticFieldTesla()), format(magnetCharge() * 100)));
-            text.add(Component.translatable(KEY + "goggle.vacuum", String.format(Locale.ROOT, "%.2e", vacuumPascals), format(plasmaKelvin() / 1e6)));
-        }
-        return true;
+    @Override public GoggleSpec.Readout readout() {
+        boolean running = status.equals("burning");
+        boolean formed = formed();
+        String slot = "readout.create_refinery_n_reactors.slot.";
+        Component equipment = formed
+            ? AtomicsGoggles.join(Component.translatable(KEY + "goggle.magnet", format(coilKelvin), format(magneticFieldTesla()), format(magnetCharge() * 100)),
+                Component.translatable(KEY + "goggle.vacuum", String.format(Locale.ROOT, "%.2e", vacuumPascals), format(plasmaKelvin() / 1e6)))
+            : AtomicsGoggles.join(Component.translatable(KEY + "goggle.size", structureWidth, structureWidth, FusionPhysics.HEIGHT),
+                Component.translatable(KEY + "goggle.fault", fault.getX(), fault.getY(), fault.getZ()));
+        return new GoggleSpec.Readout(running, status, Component.translatable(KEY + "status." + status), false,
+            running ? Component.translatable("readout.create_refinery_n_reactors.fusion", format(fusionWatts / 1e6), targetPercent) : null, -1,
+            List.of(AtomicsGoggles.slot(slot + "deuterium", deuterium, FUEL_CAPACITY), AtomicsGoggles.slot(slot + "tritium", tritium, FUEL_CAPACITY),
+                AtomicsGoggles.slot(slot + "helium", liquidHelium, LIQUID_HELIUM_CAPACITY), AtomicsGoggles.slot(slot + "ash", ash, HELIUM_EXHAUST_CAPACITY),
+                AtomicsGoggles.slot(slot + "exhaust", heliumExhaust, HELIUM_EXHAUST_CAPACITY), AtomicsGoggles.slot("in", coolantIn, COOLANT_CAPACITY),
+                AtomicsGoggles.slot("out", coolantOut, COOLANT_CAPACITY)), null,
+            formed ? blanketKelvin : Double.NaN, formed ? vacuumPascals : Double.NaN, null, null, equipment,
+            Component.translatable(formed ? "readout.create_refinery_n_reactors.coolant_flow" : KEY + "goggle.ponder", (int) coolantFlow), this);
     }
 
     private static String format(double value) { return String.format(Locale.ROOT, "%.1f", value); }

@@ -1,7 +1,8 @@
 package net.createplant.atomics.block.entity;
 
+import net.createplant.atomics.compat.display.AtomicsGoggles;
+import net.createplant.client.GoggleSpec;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.WeakHashMap;
@@ -32,7 +33,7 @@ import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.items.IItemHandler;
 
-public class FuelPoolBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation {
+public class FuelPoolBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation, GoggleSpec.Source {
     public static final byte EMPTY = 0, FRESH = 1, SPENT = 2;
     public static final int WATER_PER_CELL = (FuelPoolStructure.DEPTH + 1) * 1000, COVER_PER_CELL = FuelPoolStructure.DEPTH * 1000;
     public static final double HEAT_PER_ROD = 1000;
@@ -323,13 +324,17 @@ public class FuelPoolBlockEntity extends SmartBlockEntity implements IHaveGoggle
         setChanged();
     }
 
-    @Override public boolean addToGoggleTooltip(List<Component> tooltip, boolean sneaking) {
-        tooltip.add(Component.translatable("fuel_pool.create_refinery_n_reactors.status." + status));
-        tooltip.add(Component.translatable("fuel_pool.create_refinery_n_reactors.rods", fresh, spent, (cells == 0 ? 1 : cells) * slots.length));
-        tooltip.add(Component.translatable("fuel_pool.create_refinery_n_reactors.water", amount, (cells == 0 ? 1 : cells) * WATER_PER_CELL,
-            amount > 0 ? Component.literal(String.format(Locale.ROOT, "%.1f °C", waterCelsius())) : Component.literal("--")));
-        if (cells == 0 && fault != null) tooltip.add(Component.translatable("fuel_pool.create_refinery_n_reactors.fault", fault.getX(), fault.getY(), fault.getZ()));
-        return true;
+    @Override public GoggleSpec.Readout readout() {
+        boolean running = status.equals("ready") || status.equals("cooling");
+        int racks = cells == 0 ? 1 : cells;
+        Component equipment = cells > 0 ? Component.translatable("readout.create_refinery_n_reactors.racks", cells)
+            : fault == null ? null : Component.translatable("fuel_pool.create_refinery_n_reactors.fault", fault.getX(), fault.getY(), fault.getZ());
+        return new GoggleSpec.Readout(running, status, Component.translatable("fuel_pool.create_refinery_n_reactors.status." + status), false,
+            running ? Component.translatable("fuel_pool.create_refinery_n_reactors.status." + status) : null, -1,
+            List.of(AtomicsGoggles.slot("tank", new FluidStack(Fluids.WATER, amount), (long) racks * WATER_PER_CELL)),
+            List.of(Component.translatable("fuel_pool.create_refinery_n_reactors.rods", fresh, spent, racks * slots.length)),
+            amount > 0 ? waterCelsius() + 273.15 : Double.NaN, Double.NaN,
+            Component.translatable("goggle_spec.create_refinery_n_reactors.need.max", FluidState.temperatureText(HOT_KELVIN).getString()), null, equipment, null, this);
     }
 
     @Override protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {

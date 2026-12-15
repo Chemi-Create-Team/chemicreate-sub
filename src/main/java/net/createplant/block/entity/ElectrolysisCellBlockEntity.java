@@ -183,9 +183,7 @@ public class ElectrolysisCellBlockEntity extends SmartBlockEntity implements IHa
         controller = tag.contains("Controller") ? BlockPos.of(tag.getLong("Controller")) : null;
     }
     @Override public boolean addToGoggleTooltip(List<Component> tooltip, boolean sneaking) {
-        var owner = controller();
-        if (owner != null && !sneaking) return owner.addToGoggleTooltip(tooltip, false);
-        tooltip.add(Component.translatable("electrolysis.status." + (owner == null ? "structure" : owner.status())));
+        if (controller() == null) tooltip.add(Component.translatable("electrolysis.status.structure"));
         return true;
     }
 }

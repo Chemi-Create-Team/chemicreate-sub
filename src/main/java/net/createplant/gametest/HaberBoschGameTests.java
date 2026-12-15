@@ -37,7 +37,7 @@ public class HaberBoschGameTests {
         inlet.fill(feed,EXECUTE);for(int i=0;i<2;i++)be.process(.25);
         var liquid=port(h.getLevel(),at,Direction.DOWN).drain(100000,EXECUTE);var recycle=port(h.getLevel(),at.above(),Direction.UP).drain(100000,EXECUTE);
         int ratio=ammoniaRatio();
-        h.assertTrue(FluidForm.LIQUID_AMMONIA.matches(liquid) && liquid.getAmount()==1000/ratio && recycle.getAmount()==9000-liquid.getAmount()*ratio && be.feed().isEmpty(),"1000 mB of ammonia vapour in 9000 mB of loop gas makes the whole millibuckets of liquid ammonia it can and leaves the rest as gas: "+liquid.getAmount()+" "+recycle.getAmount());
+        h.assertTrue(FluidForm.LIQUID_AMMONIA.matches(liquid) && liquid.getAmount()==1000/ratio && recycle.getAmount()==9000-liquid.getAmount()*ratio-be.held().getAmount() && be.feed().isEmpty(),"1000 mB of ammonia vapour in 9000 mB of loop gas makes the whole millibuckets of liquid ammonia it can and leaves the rest as gas: "+liquid.getAmount()+" "+recycle.getAmount());
         var gas=net.createplant.mixture.MixtureHelper.extractContents(recycle).amounts();
         h.assertTrue(gas.get(net.minecraft.core.registries.BuiltInRegistries.FLUID.getKey(CEFluids.NITROGEN_GAS.get()))==2000 && gas.get(net.minecraft.core.registries.BuiltInRegistries.FLUID.getKey(CEFluids.HYDROGEN_GAS.get()))==6000,"The nitrogen and hydrogen leave the gas outlet untouched: "+gas);
         h.succeed();
@@ -59,6 +59,6 @@ public class HaberBoschGameTests {
         var newIn=port(h.getLevel(),at.above(2),Direction.NORTH);var saved=be.saveWithoutMetadata(h.getLevel().registryAccess());be.loadWithComponents(saved,h.getLevel().registryAccess());
         h.assertTrue(newIn.fill(coldLoop(9000),SIMULATE)==0,"Reload retires the previous lease");
         for(int i=0;i<2;i++)be.process(.25);
-        h.assertTrue(be.feed().isEmpty() && be.liquid().getAmount()==1000/ammoniaRatio() && be.recycle().getAmount()==9000-be.liquid().getAmount()*ammoniaRatio(),"The retained parcel is converted once");h.succeed();
+        h.assertTrue(be.feed().isEmpty() && be.liquid().getAmount()==1000/ammoniaRatio() && be.recycle().getAmount()==9000-be.liquid().getAmount()*ammoniaRatio()-be.held().getAmount(),"The retained parcel is converted once");h.succeed();
     }
 }
