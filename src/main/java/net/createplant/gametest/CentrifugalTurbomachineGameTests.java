@@ -45,53 +45,56 @@ public class CentrifugalTurbomachineGameTests {
         return CentrifugalTurbomachineBlock.cell(h.absolutePos(centre), facing, right, up, z);
     }
 
-    private static CentrifugalTurbomachineBlockEntity build(GameTestHelper h, BlockPos centre, Direction facing) {
-        CentrifugalTurbomachineBlock.place(h.getLevel(), h.absolutePos(centre), facing);
+    private static CentrifugalTurbomachineBlockEntity build(GameTestHelper h, BlockPos centre, Direction facing, boolean expands) {
+        CentrifugalTurbomachineBlock.place(h.getLevel(), h.absolutePos(centre), facing, expands);
         return (CentrifugalTurbomachineBlockEntity) h.getLevel().getBlockEntity(h.absolutePos(centre));
     }
 
-    /** A Create shaft on the outer face of the eye and a creative motor behind it; eye 0 is the front one, 1 the back one. */
-    private static void drive(GameTestHelper h, BlockPos centre, Direction facing, int eye, int rpm) {
+    /** A Create shaft on the outer face of the shaft end behind the machine and a creative motor behind it. */
+    private static void drive(GameTestHelper h, BlockPos centre, Direction facing, int rpm) {
         var level = h.getLevel();
-        Direction out = eye == 0 ? facing : facing.getOpposite();
-        int z = eye == 0 ? -2 : 2;
-        level.setBlock(cell(h, centre, facing, 0, 0, z), AllBlocks.SHAFT.getDefaultState().setValue(RotatedPillarKineticBlock.AXIS, facing.getAxis()), 3);
-        BlockPos motor = cell(h, centre, facing, 0, 0, eye == 0 ? -3 : 3);
-        level.setBlock(motor, AllBlocks.CREATIVE_MOTOR.getDefaultState().setValue(DirectionalKineticBlock.FACING, out.getOpposite()), 3);
+        level.setBlock(cell(h, centre, facing, 0, 0, 2), AllBlocks.SHAFT.getDefaultState().setValue(RotatedPillarKineticBlock.AXIS, facing.getAxis()), 3);
+        BlockPos motor = cell(h, centre, facing, 0, 0, 3);
+        level.setBlock(motor, AllBlocks.CREATIVE_MOTOR.getDefaultState().setValue(DirectionalKineticBlock.FACING, facing), 3);
         ((CreativeMotorBlockEntity) level.getBlockEntity(motor)).generatedSpeed.setValue(rpm);
     }
 
-    private static net.neoforged.neoforge.fluids.capability.IFluidHandler eyePort(GameTestHelper h, BlockPos centre, Direction facing, int eye) {
-        int z = eye == 0 ? -1 : 1;
-        return h.getLevel().getCapability(Capabilities.FluidHandler.BLOCK, cell(h, centre, facing, 0, 0, z), eye == 0 ? facing : facing.getOpposite());
+    /** The gas port of the axial eye on the front face. */
+    private static net.neoforged.neoforge.fluids.capability.IFluidHandler eyePort(GameTestHelper h, BlockPos centre, Direction facing) {
+        return h.getLevel().getCapability(Capabilities.FluidHandler.BLOCK, cell(h, centre, facing, 0, 0, -1), facing);
     }
 
-    /** A machine with the drive on one eye and 1000 mB of air fed to the other one. */
-    private static CentrifugalTurbomachineBlockEntity scenario(GameTestHelper h, BlockPos centre, Direction facing, int driveEye, int rpm) {
-        var machine = build(h, centre, facing);
-        drive(h, centre, facing, driveEye, rpm);
-        var inlet = eyePort(h, centre, facing, 1 - driveEye);
-        h.assertTrue(inlet != null && inlet.fill(air(1000), FluidAction.EXECUTE) == 1000, "The eye without a shaft takes gas from a pipe");
+    /** The port on the top of the front cell of the east column: the compressor's discharge, the turbine's inlet. */
+    private static net.neoforged.neoforge.fluids.capability.IFluidHandler dischargePort(GameTestHelper h, BlockPos centre, Direction facing) {
+        return h.getLevel().getCapability(Capabilities.FluidHandler.BLOCK, cell(h, centre, facing, 1, 1, -1), Direction.UP);
+    }
+
+    /** A compressor driven by a motor and 1000 mB of air fed to its eye. */
+    private static CentrifugalTurbomachineBlockEntity scenario(GameTestHelper h, BlockPos centre, Direction facing, int rpm) {
+        var machine = build(h, centre, facing, false);
+        drive(h, centre, facing, rpm);
+        var inlet = eyePort(h, centre, facing);
+        h.assertTrue(inlet != null && inlet.fill(air(1000), FluidAction.EXECUTE) == 1000, "The eye takes gas from a pipe");
         return machine;
     }
 
     private static double ratio(net.createplant.thermal.ThermalFluidTank outlet) { return FluidState.pascal(outlet.getFluid()) / FluidState.pascal(air(1)); }
 
-    private static void assertCompressed(GameTestHelper h, BlockPos centre, Direction facing, int driveEye, CentrifugalTurbomachineBlockEntity machine) {
+    private static void assertCompressed(GameTestHelper h, BlockPos centre, Direction facing, CentrifugalTurbomachineBlockEntity machine) {
         var outlet = machine.outlet();
         h.assertTrue(net.createplant.thermal.Compression.isAir(outlet.getFluid()) && !outlet.isEmpty() && ratio(outlet) > 7 && ratio(outlet) < 9, "Compressed air appears in the outlet at about eight times the pressure: " + machine.status() + " " + ratio(outlet));
         h.assertTrue(Math.abs(outlet.kelvin() - net.createplant.thermal.FluidState.kelvin(air(1))) < .5, "The compressed air keeps the inlet temperature: " + outlet.kelvin());
         h.assertTrue(machine.inlet().getFluidAmount() + outlet.getFluidAmount() == 1000, "No gas is lost to compression");
-        var drive = (com.simibubi.create.content.kinetics.base.KineticBlockEntity) h.getLevel().getBlockEntity(cell(h, centre, facing, 0, 0, driveEye == 0 ? -1 : 1));
+        var drive = (com.simibubi.create.content.kinetics.base.KineticBlockEntity) h.getLevel().getBlockEntity(cell(h, centre, facing, 0, 0, 1));
         h.assertTrue(machine.status().equals("running") || machine.work() == 0, "The machine reports its state: " + machine.status());
-        h.assertTrue(drive.calculateStressApplied() >= 0, "The drive eye carries the load");
-        for (int z : new int[] {-1, 1}) {
-            var port = h.getLevel().getCapability(Capabilities.FluidHandler.BLOCK, cell(h, centre, facing, 1, 1, z), Direction.UP);
-            h.assertTrue(port != null && port.fill(air(10), FluidAction.SIMULATE) == 0 && port.drain(1, FluidAction.SIMULATE).getAmount() == 1, "Both discharge cells give the compressed gas upward");
-            h.assertTrue(h.getLevel().getCapability(Capabilities.FluidHandler.BLOCK, cell(h, centre, facing, 1, 1, z), Direction.EAST) == null, "Only their top face is a port");
-        }
-        var eye = eyePort(h, centre, facing, driveEye);
-        h.assertTrue(eye != null && eye.fill(air(10), FluidAction.SIMULATE) == 0, "The turning eye takes no gas");
+        h.assertTrue(drive.calculateStressApplied() >= 0, "The shaft end carries the load");
+        var port = dischargePort(h, centre, facing);
+        h.assertTrue(port != null && port.fill(air(10), FluidAction.SIMULATE) == 0 && port.drain(1, FluidAction.SIMULATE).getAmount() == 1, "The discharge gives the compressed gas upward");
+        h.assertTrue(h.getLevel().getCapability(Capabilities.FluidHandler.BLOCK, cell(h, centre, facing, 1, 1, -1), Direction.EAST) == null, "Only its top face is a port");
+        h.assertTrue(h.getLevel().getBlockEntity(cell(h, centre, facing, 1, 1, 1)) == null, "The back cells of the east column are plain casing");
+        var eye = eyePort(h, centre, facing);
+        h.assertTrue(eye != null && eye.drain(1, FluidAction.SIMULATE).isEmpty(), "The eye gives no gas back");
+        h.assertTrue(h.getLevel().getCapability(Capabilities.FluidHandler.BLOCK, cell(h, centre, facing, 0, 0, 1), facing.getOpposite()) == null, "The shaft end has no gas port");
     }
 
     @GameTest(template = "test_fractionation")
@@ -102,7 +105,7 @@ public class CentrifugalTurbomachineGameTests {
         player.setPos(h.absolutePos(new BlockPos(28, 2, 28)).getCenter());
         BlockPos centre = h.absolutePos(CENTRE);
         BlockPos floor = centre.below(2);
-        var stack = CEProcessBlocks.CENTRIFUGAL_TURBOMACHINE.toStack();
+        var stack = CEProcessBlocks.CENTRIFUGAL_COMPRESSOR.toStack();
         player.setItemInHand(InteractionHand.MAIN_HAND, stack);
         var hit = new UseOnContext(player, InteractionHand.MAIN_HAND, new BlockHitResult(floor.above().getCenter(), Direction.UP, floor, false));
         level.setBlock(centre.above().east(), Blocks.STONE.defaultBlockState(), 3);
@@ -110,7 +113,7 @@ public class CentrifugalTurbomachineGameTests {
         h.assertTrue(level.getBlockState(centre).isAir(), "One occupied cell stops the placement");
         level.setBlock(centre.above().east(), Blocks.AIR.defaultBlockState(), 3);
         stack.useOn(hit);
-        h.assertTrue(level.getBlockState(centre).is(CEProcessBlocks.CENTRIFUGAL_TURBOMACHINE.get())
+        h.assertTrue(level.getBlockState(centre).is(CEProcessBlocks.CENTRIFUGAL_COMPRESSOR.get())
             && level.getBlockState(centre).getValue(CentrifugalTurbomachineBlock.FACING) == Direction.NORTH, "The clicked block is the bottom middle, so the controller is one higher");
         h.assertTrue(count(level, centre) == 27, "The machine fills 27 cells");
         h.assertTrue(player.getItemInHand(InteractionHand.MAIN_HAND).isEmpty(), "Placing uses one item");
@@ -131,29 +134,29 @@ public class CentrifugalTurbomachineGameTests {
     private static int count(net.minecraft.world.level.Level level, BlockPos centre) {
         int cells = 0;
         for (BlockPos pos : BlockPos.betweenClosed(centre.offset(-1, -1, -1), centre.offset(1, 1, 1)))
-            if (level.getBlockState(pos).is(CETurbomachine.PART.get()) || level.getBlockState(pos).is(CEProcessBlocks.CENTRIFUGAL_TURBOMACHINE.get())) cells++;
+            if (level.getBlockState(pos).getBlock() instanceof CentrifugalTurbomachinePartBlock || level.getBlockState(pos).getBlock() instanceof CentrifugalTurbomachineBlock) cells++;
         return cells;
     }
 
     private static int items(GameTestHelper h, BlockPos centre) {
         int total = 0;
         for (var item : h.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(centre).inflate(4)))
-            if (item.getItem().is(CEProcessBlocks.CENTRIFUGAL_TURBOMACHINE.asItem())) total += item.getItem().getCount();
+            if (item.getItem().is(CEProcessBlocks.CENTRIFUGAL_COMPRESSOR.asItem())) total += item.getItem().getCount();
         return total;
     }
 
     @GameTest(template = "test_fractionation", timeoutTicks = 100)
     public static void compressedAirLeavesTheOutletAtTheInletTemperature(GameTestHelper h) {
-        var machine = scenario(h, CENTRE, Direction.NORTH, 1, 128);
+        var machine = scenario(h, CENTRE, Direction.NORTH, 128);
         h.runAfterDelay(40, () -> {
-            assertCompressed(h, CENTRE, Direction.NORTH, 1, machine);
+            assertCompressed(h, CENTRE, Direction.NORTH, machine);
             h.succeed();
         });
     }
 
     @GameTest(template = "test_fractionation", timeoutTicks = 100)
     public static void belowSixteenRpmNothingHappens(GameTestHelper h) {
-        var machine = scenario(h, CENTRE, Direction.NORTH, 1, 8);
+        var machine = scenario(h, CENTRE, Direction.NORTH, 8);
         h.runAfterDelay(40, () -> {
             h.assertTrue(machine.outlet().isEmpty() && machine.inlet().getFluidAmount() == 1000, "Slow rotation does not compress");
             h.assertTrue(machine.status().equals("speed") && machine.flow() == 0, "It reports the missing speed: " + machine.status());
@@ -162,58 +165,48 @@ public class CentrifugalTurbomachineGameTests {
     }
 
     @GameTest(template = "test_fractionation", timeoutTicks = 100)
-    public static void theMirroredMachineDrivesFromTheFrontEye(GameTestHelper h) {
-        var machine = scenario(h, CENTRE, Direction.NORTH, 0, 128);
-        h.runAfterDelay(40, () -> {
-            assertCompressed(h, CENTRE, Direction.NORTH, 0, machine);
-            h.succeed();
-        });
-    }
-
-    @GameTest(template = "test_fractionation", timeoutTicks = 100)
     public static void otherFacingsWorkInBothDirections(GameTestHelper h) {
         BlockPos east = new BlockPos(8, 3, 16), west = new BlockPos(22, 3, 16), south = new BlockPos(16, 3, 6);
-        var a = scenario(h, east, Direction.EAST, 1, 128);
-        var b = scenario(h, west, Direction.WEST, 0, 128);
-        var c = scenario(h, south, Direction.SOUTH, 1, 128);
+        var a = scenario(h, east, Direction.EAST, 128);
+        var b = scenario(h, west, Direction.WEST, 128);
+        var c = scenario(h, south, Direction.SOUTH, 128);
         h.runAfterDelay(40, () -> {
-            assertCompressed(h, east, Direction.EAST, 1, a);
-            assertCompressed(h, west, Direction.WEST, 0, b);
-            assertCompressed(h, south, Direction.SOUTH, 1, c);
+            assertCompressed(h, east, Direction.EAST, a);
+            assertCompressed(h, west, Direction.WEST, b);
+            assertCompressed(h, south, Direction.SOUTH, c);
             h.succeed();
         });
     }
 
-    /** A machine with the drive on one eye and 1000 mB of compressed air fed to a discharge. */
-    private static CentrifugalTurbomachineBlockEntity expander(GameTestHelper h, BlockPos centre, Direction facing, int driveEye, int rpm) {
-        var machine = build(h, centre, facing);
-        drive(h, centre, facing, driveEye, rpm);
+    /** A turbine driven by a motor and 1000 mB of compressed air fed to its inlet. */
+    private static CentrifugalTurbomachineBlockEntity expander(GameTestHelper h, BlockPos centre, Direction facing, int rpm) {
+        var machine = build(h, centre, facing, true);
+        drive(h, centre, facing, rpm);
         feed(h, centre, facing, 1000);
         return machine;
     }
 
     private static void feed(GameTestHelper h, BlockPos centre, Direction facing, int amount) {
-        var discharge = h.getLevel().getCapability(Capabilities.FluidHandler.BLOCK, cell(h, centre, facing, 1, 1, 1), Direction.UP);
-        h.assertTrue(discharge != null && discharge.fill(FluidThermal.at(FluidForm.COMPRESSED_AIR.stack(amount), 300), FluidAction.EXECUTE) == amount, "A discharge takes compressed gas");
+        var inlet = dischargePort(h, centre, facing);
+        h.assertTrue(inlet != null && inlet.fill(FluidThermal.at(FluidForm.COMPRESSED_AIR.stack(amount), 300), FluidAction.EXECUTE) == amount, "The turbine inlet takes compressed gas");
     }
 
     /** Two encased fans on a gearbox in place of the drive's shaft: a fixed stress load on the shaft network. */
-    private static void load(GameTestHelper h, BlockPos centre, Direction facing, int eye) {
-        int z = eye == 0 ? -2 : 2;
-        BlockPos gearbox = cell(h, centre, facing, 0, 0, z);
+    private static void load(GameTestHelper h, BlockPos centre, Direction facing) {
+        BlockPos gearbox = cell(h, centre, facing, 0, 0, 2);
         h.getLevel().setBlock(gearbox, AllBlocks.GEARBOX.getDefaultState().setValue(RotatedPillarKineticBlock.AXIS, Direction.Axis.Y), 3);
         for (int side : new int[] {-1, 1}) {
-            BlockPos fan = cell(h, centre, facing, side, 0, z);
+            BlockPos fan = cell(h, centre, facing, side, 0, 2);
             Direction out = Direction.getNearest(fan.getX() - gearbox.getX(), 0, fan.getZ() - gearbox.getZ());
             h.getLevel().setBlock(fan, AllBlocks.ENCASED_FAN.getDefaultState().setValue(DirectionalKineticBlock.FACING, out), 3);
         }
     }
 
-    /** An expander whose shaft network is settled before the gas arrives; the fans load the network when asked. */
-    private static CentrifugalTurbomachineBlockEntity settled(GameTestHelper h, BlockPos centre, Direction facing, int driveEye, int rpm, int amount, boolean loaded) {
-        var machine = build(h, centre, facing);
-        drive(h, centre, facing, driveEye, rpm);
-        if (loaded) load(h, centre, facing, driveEye);
+    /** A turbine whose shaft network is settled before the gas arrives; the fans load the network when asked. */
+    private static CentrifugalTurbomachineBlockEntity settled(GameTestHelper h, BlockPos centre, Direction facing, int rpm, int amount, boolean loaded) {
+        var machine = build(h, centre, facing, true);
+        drive(h, centre, facing, rpm);
+        if (loaded) load(h, centre, facing);
         h.runAfterDelay(10, () -> feed(h, centre, facing, amount));
         return machine;
     }
@@ -221,9 +214,9 @@ public class CentrifugalTurbomachineGameTests {
     @GameTest(template = "test_fractionation", timeoutTicks = 100)
     public static void compressorPressureRatioRisesWithTheRotationSpeed(GameTestHelper h) {
         BlockPos east = new BlockPos(8, 3, 16), west = new BlockPos(22, 3, 16), south = new BlockPos(16, 3, 6);
-        var slow = scenario(h, east, Direction.EAST, 1, 64);
-        var medium = scenario(h, west, Direction.WEST, 1, 128);
-        var fast = scenario(h, south, Direction.SOUTH, 1, 256);
+        var slow = scenario(h, east, Direction.EAST, 64);
+        var medium = scenario(h, west, Direction.WEST, 128);
+        var fast = scenario(h, south, Direction.SOUTH, 256);
         h.runAfterDelay(40, () -> {
             double a = ratio(slow.outlet()), b = ratio(medium.outlet()), c = ratio(fast.outlet());
             LOGGER.info("TURBO_DATA compressor_ratio_air rpm64={} rpm128={} rpm256={}", a, b, c);
@@ -236,23 +229,23 @@ public class CentrifugalTurbomachineGameTests {
 
     @GameTest(template = "test_fractionation", timeoutTicks = 100)
     public static void compressedAirFedToADischargeExpandsOneStepDown(GameTestHelper h) {
-        var machine = expander(h, CENTRE, Direction.NORTH, 1, 128);
+        var machine = expander(h, CENTRE, Direction.NORTH, 128);
         h.runAfterDelay(40, () -> {
             var eye = machine.inlet();
-            h.assertTrue(machine.expanding(), "Gas entering a discharge makes it an expansion turbine");
-            h.assertTrue(net.createplant.thermal.Compression.isAir(eye.getFluid()) && !eye.isEmpty(), "Air leaves at the free eye one grade lower: " + machine.status());
+            h.assertTrue(machine.expanding(), "The expansion turbine block expands");
+            h.assertTrue(net.createplant.thermal.Compression.isAir(eye.getFluid()) && !eye.isEmpty(), "Air leaves at the exhaust one grade lower: " + machine.status());
             h.assertTrue(Math.abs(FluidState.pascal(eye.getFluid()) * 8 - FluidState.pascal(FluidForm.COMPRESSED_AIR.stack(1))) < 1, "One pressure step down: " + FluidState.pascal(eye.getFluid()));
             h.assertTrue(eye.getFluidAmount() + machine.outlet().getFluidAmount() == 1000, "No gas is lost to expansion");
             h.assertTrue(eye.kelvin() <= FluidState.AMBIENT_K + .5, "Expansion never heats the gas: " + eye.kelvin());
-            var free = eyePort(h, CENTRE, Direction.NORTH, 0);
-            h.assertTrue(free != null && free.drain(1, FluidAction.SIMULATE).getAmount() == 1, "The free eye gives the expanded gas");
+            var exhaust = eyePort(h, CENTRE, Direction.NORTH);
+            h.assertTrue(exhaust != null && exhaust.drain(1, FluidAction.SIMULATE).getAmount() == 1, "The exhaust gives the expanded gas");
             h.succeed();
         });
     }
 
     @GameTest(template = "test_fractionation", timeoutTicks = 100)
     public static void anExpanderOnAnUnloadedNetworkDoesNotCool(GameTestHelper h) {
-        var machine = settled(h, CENTRE, Direction.NORTH, 1, 128, 1000, false);
+        var machine = settled(h, CENTRE, Direction.NORTH, 128, 1000, false);
         h.runAfterDelay(30, () -> {
             h.assertTrue(machine.expanding() && !machine.inlet().isEmpty(), "It expands: " + machine.status());
             h.assertTrue(Math.abs(machine.inlet().kelvin() - FluidState.AMBIENT_K) < 1, "No other member takes shaft work, so the gas is only throttled: " + machine.inlet().kelvin());
@@ -262,10 +255,10 @@ public class CentrifugalTurbomachineGameTests {
 
     @GameTest(template = "test_fractionation", timeoutTicks = 100)
     public static void anExpanderCoolsAsFarAsTheShaftNetworkTakesWork(GameTestHelper h) {
-        var machine = settled(h, CENTRE, Direction.NORTH, 1, 128, 1, true);
+        var machine = settled(h, CENTRE, Direction.NORTH, 128, 1, true);
         h.runAfterDelay(30, () -> {
             double cooled = FluidState.AMBIENT_K - machine.inlet().kelvin();
-            var eye = (net.createplant.block.entity.CentrifugalTurbomachineEyeBlockEntity) h.getLevel().getBlockEntity(cell(h, CENTRE, Direction.NORTH, 0, 0, 1));
+            var eye = (net.createplant.block.entity.CentrifugalTurbomachineShaftBlockEntity) h.getLevel().getBlockEntity(cell(h, CENTRE, Direction.NORTH, 0, 0, 1));
             LOGGER.info("TURBO_DATA expander_cooling_loaded_K={} available_W={} demand_SU={} taken_W={}", cooled, machine.available(), eye.demand(), machine.work());
             h.assertTrue(machine.expanding() && machine.inlet().getFluidAmount() == 1, "It expands: " + machine.status());
             h.assertTrue(cooled > 5, "The fans on the shaft take work, so the gas cools: " + cooled);
@@ -276,10 +269,10 @@ public class CentrifugalTurbomachineGameTests {
     @GameTest(template = "test_fractionation", timeoutTicks = 100)
     public static void expanderEfficiencyPeaksAtTheOptimalRotationSpeed(GameTestHelper h) {
         BlockPos east = new BlockPos(8, 3, 16), west = new BlockPos(22, 3, 16), south = new BlockPos(16, 3, 6), north = new BlockPos(16, 3, 22);
-        var slow = expander(h, east, Direction.EAST, 1, 16);
-        var best = expander(h, west, Direction.WEST, 1, 81);
-        var fast = expander(h, south, Direction.SOUTH, 1, 256);
-        var middle = expander(h, north, Direction.NORTH, 1, 128);
+        var slow = expander(h, east, Direction.EAST, 16);
+        var best = expander(h, west, Direction.WEST, 81);
+        var fast = expander(h, south, Direction.SOUTH, 256);
+        var middle = expander(h, north, Direction.NORTH, 128);
         h.runAfterDelay(40, () -> {
             LOGGER.info("TURBO_DATA expander_efficiency rpm16={} rpm81={} rpm128={} rpm256={}", slow.efficiency(), best.efficiency(), middle.efficiency(), fast.efficiency());
             h.assertTrue(best.efficiency() > .8 && best.efficiency() > middle.efficiency(), "The rotor is most efficient near its optimal speed: " + best.efficiency());
@@ -291,7 +284,7 @@ public class CentrifugalTurbomachineGameTests {
 
     @GameTest(template = "test_fractionation", timeoutTicks = 100)
     public static void expandingGasReturnsShaftPowerToTheNetwork(GameTestHelper h) {
-        var machine = settled(h, CENTRE, Direction.NORTH, 1, 128, 1000, true);
+        var machine = settled(h, CENTRE, Direction.NORTH, 128, 1000, true);
         h.runAfterDelay(16, () -> {
             var drive = (com.simibubi.create.content.kinetics.base.KineticBlockEntity) h.getLevel().getBlockEntity(cell(h, CENTRE, Direction.NORTH, 0, 0, 1));
             h.assertTrue(machine.work() > 0 && machine.status().equals("expanding"), "It expands: " + machine.status());
@@ -305,8 +298,8 @@ public class CentrifugalTurbomachineGameTests {
     @GameTest(template = "test_fractionation", timeoutTicks = 100)
     public static void expandingGasGivesBackLessEnergyThanCompressingItTook(GameTestHelper h) {
         BlockPos west = new BlockPos(22, 3, 16);
-        var compressor = scenario(h, CENTRE, Direction.NORTH, 1, 128);
-        var turbine = settled(h, west, Direction.WEST, 1, 128, 1000, true);
+        var compressor = scenario(h, CENTRE, Direction.NORTH, 128);
+        var turbine = settled(h, west, Direction.WEST, 128, 1000, true);
         var compressorDrive = (com.simibubi.create.content.kinetics.base.KineticBlockEntity) h.getLevel().getBlockEntity(cell(h, CENTRE, Direction.NORTH, 0, 0, 1));
         var turbineDrive = (com.simibubi.create.content.kinetics.base.KineticBlockEntity) h.getLevel().getBlockEntity(cell(h, west, Direction.WEST, 0, 0, 1));
         double[] seen = new double[6];
@@ -324,26 +317,72 @@ public class CentrifugalTurbomachineGameTests {
     }
 
     @GameTest(template = "test_fractionation", timeoutTicks = 100)
-    public static void aModeSwitchWaitsUntilTheOutputIsEmpty(GameTestHelper h) {
-        var compressor = scenario(h, CENTRE, Direction.NORTH, 1, 128);
-        var other = new BlockPos(22, 3, 16);
-        var turbine = expander(h, other, Direction.WEST, 0, 128);
+    public static void aCompressorRefusesToExpandGasFedAtItsDischarge(GameTestHelper h) {
+        var compressor = scenario(h, CENTRE, Direction.NORTH, 128);
         h.runAfterDelay(40, () -> {
-            var discharge = h.getLevel().getCapability(Capabilities.FluidHandler.BLOCK, cell(h, CENTRE, Direction.NORTH, 1, 1, 1), Direction.UP);
+            var discharge = dischargePort(h, CENTRE, Direction.NORTH);
             var compressed = FluidThermal.at(FluidForm.COMPRESSED_AIR.stack(10), 300);
-            h.assertTrue(!compressor.expanding() && !compressor.outlet().isEmpty(), "The compressor holds product");
-            h.assertTrue(discharge.fill(compressed, FluidAction.SIMULATE) == 0 && discharge.fill(compressed, FluidAction.EXECUTE) == 0 && !compressor.expanding(), "A discharge fill is refused while the compressed product is present");
+            h.assertTrue(!compressor.outlet().isEmpty(), "The compressor holds product");
+            h.assertTrue(discharge.fill(compressed, FluidAction.SIMULATE) == 0 && discharge.fill(compressed, FluidAction.EXECUTE) == 0 && !discharge.isFluidValid(0, compressed),
+                "A discharge fill is refused");
             discharge.drain(1000, FluidAction.EXECUTE);
-            h.assertTrue(discharge.fill(compressed, FluidAction.EXECUTE) == 10 && compressor.expanding(), "It switches to expansion once the product is gone");
-
-            var free = eyePort(h, other, Direction.WEST, 1);
-            var turning = eyePort(h, other, Direction.WEST, 0);
-            h.assertTrue(turbine.expanding() && !turbine.inlet().isEmpty(), "The expander holds product");
-            h.assertTrue(free.fill(air(10), FluidAction.SIMULATE) == 0 && free.fill(air(10), FluidAction.EXECUTE) == 0 && turbine.expanding(), "An eye fill is refused while the expanded product is present");
-            h.assertTrue(turning.fill(air(10), FluidAction.SIMULATE) == 0 && turning.drain(1, FluidAction.SIMULATE).isEmpty(), "The turning eye refuses gas in both modes");
-            h.assertTrue(!free.drain(1000, FluidAction.EXECUTE).isEmpty(), "The product can be drained");
-            h.assertTrue(free.fill(air(10), FluidAction.EXECUTE) == 10 && !turbine.expanding(), "It switches back to compression once the product is gone");
+            h.assertTrue(compressor.outlet().isEmpty() && discharge.fill(compressed, FluidAction.EXECUTE) == 0 && compressor.outlet().isEmpty(), "It still refuses once the product is gone, so nothing is expanded");
             h.succeed();
         });
+    }
+
+    @GameTest(template = "test_fractionation", timeoutTicks = 100)
+    public static void aTurbineRefusesToCompressGasFedAtItsExhaust(GameTestHelper h) {
+        var turbine = expander(h, CENTRE, Direction.NORTH, 128);
+        h.runAfterDelay(40, () -> {
+            var exhaust = eyePort(h, CENTRE, Direction.NORTH);
+            h.assertTrue(turbine.expanding() && !turbine.inlet().isEmpty(), "The turbine holds expanded product");
+            h.assertTrue(exhaust.fill(air(10), FluidAction.SIMULATE) == 0 && exhaust.fill(air(10), FluidAction.EXECUTE) == 0 && !exhaust.isFluidValid(0, air(10)), "An exhaust fill is refused");
+            h.assertTrue(!exhaust.drain(1000, FluidAction.EXECUTE).isEmpty(), "The product can be drained");
+            h.assertTrue(exhaust.fill(air(10), FluidAction.EXECUTE) == 0 && turbine.inlet().isEmpty(), "It still refuses once the product is gone, so nothing is compressed");
+            var inlet = dischargePort(h, CENTRE, Direction.NORTH);
+            h.assertTrue(inlet.drain(1, FluidAction.SIMULATE).isEmpty(), "The inlet gives no gas back");
+            h.assertTrue(h.getLevel().getBlockEntity(cell(h, CENTRE, Direction.NORTH, -1, 1, -1)) == null, "The turbine has no second suction nozzle");
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = "test_fractionation")
+    public static void theOldTurbomachineIdLoadsAsTheCompressor(GameTestHelper h) {
+        var level = h.getLevel();
+        var access = level.registryAccess();
+        var old = CreatePlant.location("centrifugal_turbomachine");
+        h.assertTrue(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(old) == CEProcessBlocks.CENTRIFUGAL_COMPRESSOR.asItem(), "The old item id resolves to the compressor item");
+        BlockPos centre = h.absolutePos(CENTRE);
+        var machine = build(h, CENTRE, Direction.NORTH, false);
+        h.assertTrue(eyePort(h, CENTRE, Direction.NORTH).fill(air(1000), FluidAction.EXECUTE) == 1000, "The compressor takes gas");
+        var saved = machine.saveWithFullMetadata(access);
+        for (BlockPos pos : BlockPos.betweenClosed(centre.offset(-1, -1, -1), centre.offset(1, 1, 1))) level.removeBlock(pos, false);
+
+        var controller = new net.minecraft.nbt.CompoundTag();
+        controller.putString("Name", old.toString());
+        var properties = new net.minecraft.nbt.CompoundTag();
+        properties.putString("facing", "north");
+        controller.put("Properties", properties);
+        var state = net.minecraft.nbt.NbtUtils.readBlockState(level.holderLookup(net.minecraft.core.registries.Registries.BLOCK), controller);
+        h.assertTrue(state.is(CEProcessBlocks.CENTRIFUGAL_COMPRESSOR.get()), "A saved old controller state is the compressor");
+        var part = new net.minecraft.nbt.CompoundTag();
+        part.putString("Name", old + "_part");
+        var partProperties = new net.minecraft.nbt.CompoundTag();
+        partProperties.putString("facing", "north");
+        partProperties.putString("x", "1");
+        partProperties.putString("y", "1");
+        partProperties.putString("z", "0");
+        part.put("Properties", partProperties);
+        var partState = net.minecraft.nbt.NbtUtils.readBlockState(level.holderLookup(net.minecraft.core.registries.Registries.BLOCK), part);
+        h.assertTrue(partState.is(CETurbomachine.COMPRESSOR_PART.get()) && CentrifugalTurbomachinePartBlock.isEye(partState), "A saved old part cell is the compressor's");
+
+        level.setBlock(centre, state, 3);
+        CentrifugalTurbomachineBlock.placeParts(level, centre, state);
+        var loaded = (CentrifugalTurbomachineBlockEntity) level.getBlockEntity(centre);
+        loaded.loadWithComponents(saved, access);
+        h.assertTrue(!loaded.expanding() && loaded.inlet().getFluidAmount() == 1000, "The old machine keeps its gas and compresses");
+        h.assertTrue(eyePort(h, CENTRE, Direction.NORTH) != null && dischargePort(h, CENTRE, Direction.NORTH) != null, "Its eye and discharge are ports");
+        h.succeed();
     }
 }

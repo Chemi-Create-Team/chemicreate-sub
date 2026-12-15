@@ -2245,9 +2245,9 @@
     "zh_cn": "小型炉燃料须将浓缩气再离心一次，再按相同流程制粉、冲压、烧结，仅用于三层燃料部。"
   },
   "guide.manufacturing_air.step_1": {
-    "en_us": "Fit a Create Nozzle facing open air and run a pump into one eye of the turbomachine.\n%s → %s",
-    "ja_jp": "Createのノズルを空気に向け、回転するポンプで遠心式ターボ機械の吸込口へ空気を送ります。\n%s → %s",
-    "zh_cn": "让 Create 喷嘴的开口朝向空气，再用泵向离心式透平机械的一个吸气口送入空气。\n%s → %s"
+    "en_us": "Fit a Create Nozzle facing open air and run a pump into the eye of the centrifugal gas compressor.\n%s → %s",
+    "ja_jp": "Createのノズルを空気に向け、回転するポンプで遠心式ガス圧縮機の吸込口へ空気を送ります。\n%s → %s",
+    "zh_cn": "让 Create 喷嘴的开口朝向空气，再用泵向离心式气体压缩机的吸气口送入空气。\n%s → %s"
   },
   "guide.manufacturing_air.step_2": {
     "en_us": "Turn the other eye with a Create shaft. Compressed air leaves upward from the two top cells of the side column.",
@@ -3260,8 +3260,8 @@
     "zh_cn": "用机械冲压机把颗粒压制成耐热密封垫。\n%s → %s"
   },
   "guide.manufacturing_resin_water_loop.step_6": {
-    "en_us": "Use the gaskets in high-voltage conductors for cable spools. They also fit the centrifugal turbomachine recipe.\n%s → %s",
-    "ja_jp": "耐熱パッキンは高圧ケーブル導体に使えます。遠心式ターボ機械のレシピにも使えます。\n%s → %s",
+    "en_us": "Use the gaskets in high-voltage conductors for cable spools. They also fit the centrifugal gas compressor and expansion turbine recipes.\n%s → %s",
+    "ja_jp": "耐熱パッキンは高圧ケーブル導体に使えます。遠心式ガス圧縮機と膨張タービンのレシピにも使えます。\n%s → %s",
     "zh_cn": "耐热密封垫可用于制作电缆卷筒所需的高压导体，也适用于离心式涡轮机械的配方。\n%s → %s"
   },
   "guide.manufacturing_fluorine.step_1": {
@@ -4430,9 +4430,9 @@
     "zh_cn": "打开舱口，放入塔板和变换催化剂。加热塔体，并从底层侧面送入水和部分一氧化碳。"
   },
   "synthetic_reactions.compress": {
-    "en_us": "Collect the extra hydrogen and carbon dioxide at the bottom. Use a separate centrifugal turbomachine for the remaining CO and the combined hydrogen.",
-    "ja_jp": "追加の水素と二酸化炭素は底段から取り出します。残した一酸化炭素と合流させた水素をそれぞれ別の遠心式ターボ機械で加圧します。",
-    "zh_cn": "在底层收集新增氢气与二氧化碳。用各自的离心式透平机械给剩余一氧化碳和合并后的氢气加压。"
+    "en_us": "Collect the extra hydrogen and carbon dioxide at the bottom. Use a separate centrifugal gas compressor for the remaining CO and the combined hydrogen.",
+    "ja_jp": "追加の水素と二酸化炭素は底段から取り出します。残した一酸化炭素と合流させた水素をそれぞれ別の遠心式ガス圧縮機で加圧します。",
+    "zh_cn": "在底层收集新增氢气与二氧化碳。用各自的离心式气体压缩机给剩余一氧化碳和合并后的氢气加压。"
   },
   "synthetic_reactions.ft": {
     "en_us": "Use a heated tower with iron FT cores and a 1:2 CO to H₂ charge. Two filtered pumps draw off crude and light gas separately.",
@@ -4914,60 +4914,95 @@
     "ja_jp": "1ブロックあたり管の容積は500 mBです。滞留時間は管の容積÷流量なので、長い反応器や遅い流れほど多く反応します。",
     "zh_cn": "每个方块的管容积为500 mB。停留时间为管容积除以流量，因此反应器越长或流量越小，转化越多。"
   },
-  "centrifugal_turbomachine.machine": {
-    "en_us": "Placing the item builds a 3×3×3 machine with the clicked block as its bottom middle. All 27 cells must be free.",
-    "ja_jp": "アイテムを置くと3×3×3の機械が組み上がります。クリックした位置が最下段の中央になり、27マスすべてが空いている必要があります。",
-    "zh_cn": "放置物品即可组装出3×3×3的机器，点击位置为最下层中央，27格必须全部为空。"
+  "centrifugal_compressor.machine": {
+    "en_us": "Placing the item builds a 3×3×3 machine with the clicked block as its bottom middle. All 27 cells must be free. It is one volute casing with its bearing housing on a pedestal.",
+    "ja_jp": "アイテムを置くと3×3×3の機械が組み上がります。クリックした位置が最下段の中央になり、27マスすべてが空いている必要があります。台座に載った1つの渦巻ケーシングと軸受ハウジングでできています。",
+    "zh_cn": "放置物品即可组装出3×3×3的机器，点击位置为最下层中央，27格必须全部为空。它由一个蜗壳和台座上的轴承箱组成。"
   },
-  "centrifugal_turbomachine.eyes": {
-    "en_us": "The two ends are the eyes. Each takes a Create shaft or a gas pipe on its outer face.",
-    "ja_jp": "両端が吸込口（アイ）です。外側の面にCreateのシャフトかガス配管をつなげます。",
-    "zh_cn": "两端是吸入口（叶轮眼），外侧面可连接机械动力传动轴或气体管道。"
+  "centrifugal_compressor.eye": {
+    "en_us": "Gas enters at the axial eye on the front face. Feed it with a pipe or pump. The eye only takes gas in.",
+    "ja_jp": "ガスは前面の軸方向の吸込口（アイ）から入ります。配管やポンプで送ります。この口はガスを入れるだけです。",
+    "zh_cn": "气体从正面的轴向吸入口（叶轮眼）进入，用管道或泵输送。该口只进气。"
   },
-  "centrifugal_turbomachine.shaft": {
-    "en_us": "The eye with a Create shaft is the drive and compresses at 16 RPM or more. Either eye works, so the machine can be mirrored.",
-    "ja_jp": "Createシャフトをつないだ側が駆動側で、16 RPM以上で圧縮します。どちらの側でも使えるので、左右反転して置けます。",
-    "zh_cn": "接上传动轴的一侧是驱动端，转速达到16 RPM以上才会压缩。两端都可以，因此可以镜像放置。"
+  "centrifugal_compressor.shaft": {
+    "en_us": "The back end takes a Create shaft. The compressor works at 16 RPM or more, and the shaft network carries its load.",
+    "ja_jp": "後端にはCreateのシャフトをつなぎます。16 RPM以上で圧縮し、その負荷は軸のネットワークが負います。",
+    "zh_cn": "后端连接机械动力传动轴。转速达到16 RPM以上才会压缩，其负载由轴网络承担。"
   },
-  "centrifugal_turbomachine.inlet": {
-    "en_us": "Feed gas into the other eye with a pipe or pump.",
-    "ja_jp": "反対側の吸込口へ配管やポンプでガスを送ります。",
-    "zh_cn": "用管道或泵向另一端的吸入口输送气体。"
+  "centrifugal_compressor.nozzle": {
+    "en_us": "A nozzle on the top of the west column, at the front, is a second suction. A different gas fed here joins the eye's gas as one mixture before compression, as two lines meet at a suction header. The pressure ratio follows the mixture's heat capacity.",
+    "ja_jp": "前面の西側の列の上にあるノズルは2つ目の吸込口です。ここから別のガスを送ると、吸込ヘッダーで2本の配管が合流するように、圧縮の前にアイのガスと1つの混合気体になります。圧力比は混合気体の比熱で決まります。",
+    "zh_cn": "正面西侧一列顶部的喷嘴是第二个吸入口。从这里送入另一种气体，就像两条管线在吸入总管汇合一样，压缩前与叶轮眼的气体混成一种混合气体。压力比取决于混合气体的比热。"
   },
-  "centrifugal_turbomachine.outlet": {
-    "en_us": "Compressed gas leaves upward from the two top cells of the side column. Both give the same output.",
-    "ja_jp": "圧縮ガスは側面の列の上段2マスから上向きに出ます。どちらも同じ出力です。",
-    "zh_cn": "压缩气体从侧面一列的上层两格向上排出，两格输出相同。"
+  "centrifugal_compressor.discharge": {
+    "en_us": "Compressed gas leaves upward from the top cell of the east column at the front, the tangential discharge. Gas fed in here is not expanded: this machine only compresses.",
+    "ja_jp": "圧縮ガスは前面の東側の列の最上段、接線方向の吐出口から上向きに出ます。ここへ送ったガスは膨張しません。この機械は圧縮するだけです。",
+    "zh_cn": "压缩气体从正面东侧一列的顶部切向排出口向上排出。从这里送入的气体不会膨胀：这台机器只压缩。"
   },
-  "centrifugal_turbomachine.running": {
-    "en_us": "The pressure ratio grows with the rotation speed: about eight at 128 RPM for air, at most sixteen. The gas keeps its temperature. Faster rotation also moves more gas.",
-    "ja_jp": "圧力比は回転が速いほど大きくなり、空気では128 RPMで約8倍、最大16倍です。ガスの温度は保たれます。回転が速いほど多くのガスも送れます。",
-    "zh_cn": "压力比随转速升高而增大：空气在128 RPM时约为8倍，最高16倍。气体温度保持不变。转速越高，输送的气体也越多。"
+  "centrifugal_compressor.ratio": {
+    "en_us": "The pressure ratio grows with the rotation speed: about eight at 128 RPM for air, at most sixteen. A gas with a higher heat capacity is compressed less. The gas leaves at the temperature it came in at, and faster rotation also moves more gas.",
+    "ja_jp": "圧力比は回転が速いほど大きくなり、空気では128 RPMで約8倍、最大16倍です。比熱の大きいガスほど圧縮されにくくなります。ガスは入ったときの温度のまま出ていき、回転が速いほど多くのガスも送れます。",
+    "zh_cn": "压力比随转速升高而增大：空气在128 RPM时约为8倍，最高16倍。比热越大的气体越难压缩。气体以进入时的温度排出，转速越高，输送的气体也越多。"
   },
-  "centrifugal_turbomachine.expander": {
-    "en_us": "Feed compressed gas into a top discharge instead and the machine becomes an expansion turbine. The gas drops one pressure step and cools best when the rotor turns near its optimal speed.",
-    "ja_jp": "圧縮ガスを上段の吐出口へ送ると、機械は膨張タービンになります。ガスは圧力が1段下がり、ローターが最適な回転数に近いときにもっとも冷えて、駆動していない側のアイから出ます。",
-    "zh_cn": "改为向顶部排出口输入压缩气体，机器就成为膨胀透平。气体压力降低一级，转子转速接近最佳转速时降温最多，并从非驱动端的叶轮眼排出。"
+  "centrifugal_compressor.setting": {
+    "en_us": "Goggles show the status, the gas inside, the pressure ratio and the shaft power, and why the machine stopped.",
+    "ja_jp": "ゴーグルで状態・内部のガス・圧力比・軸動力と停止理由を見られます。",
+    "zh_cn": "护目镜可查看状态、内部气体、压力比、轴功率以及停机原因。"
   },
-  "centrifugal_turbomachine.expander_power": {
-    "en_us": "The expanding gas gives power back only as far as the shaft network takes it: the drive eye lowers the stress load, and with no other load on the network the gas is only throttled and does not cool. The mode follows the port the gas enters and changes only once the output side is empty.",
-    "ja_jp": "膨張するガスは、軸のネットワークが受け取れる分だけ動力を返します。駆動側のアイが応力負荷を減らし、ほかに負荷がなければガスは絞られるだけで冷えません。モードはガスを入れた口で決まり、出力側が空になってから切り替わります。",
-    "zh_cn": "膨胀的气体只会返还轴网络实际吸收的那部分动力：驱动端会减小网络的应力负载；网络上没有其他负载时，气体只是节流，不会降温。模式由气体进入的端口决定，只有输出侧为空后才会切换。"
-  },
-  "centrifugal_turbomachine.setting": {
-    "en_us": "Goggles show the status, the gas inside and the flow, and why the machine stopped.",
-    "ja_jp": "ゴーグルで状態・内部のガス・流量と停止理由を見られます。",
-    "zh_cn": "护目镜可查看状态、内部气体、流量以及停机原因。"
-  },
-  "centrifugal_turbomachine.remove": {
+  "centrifugal_compressor.remove": {
     "en_us": "Sneak with a wrench, or break any part, to remove the whole machine. It drops one item.",
     "ja_jp": "レンチをスニーク操作するか、どれか1マスを壊すと機械全体が外れ、アイテムを1個落とします。",
     "zh_cn": "潜行时用扳手，或破坏任意一格，即可拆除整台机器并掉落一个物品。"
   },
-  "centrifugal_turbomachine.title": {
-    "en_us": "Centrifugal turbomachine",
-    "ja_jp": "遠心式ターボ機械",
-    "zh_cn": "离心式透平机械"
+  "centrifugal_compressor.title": {
+    "en_us": "Centrifugal gas compressor",
+    "ja_jp": "遠心式ガス圧縮機",
+    "zh_cn": "离心式气体压缩机"
+  },
+  "expansion_turbine.machine": {
+    "en_us": "Placing the item builds a 3×3×3 machine with the clicked block as its bottom middle. All 27 cells must be free. It is one volute casing with its bearing housing on a pedestal.",
+    "ja_jp": "アイテムを置くと3×3×3の機械が組み上がります。クリックした位置が最下段の中央になり、27マスすべてが空いている必要があります。台座に載った1つの渦巻ケーシングと軸受ハウジングでできています。",
+    "zh_cn": "放置物品即可组装出3×3×3的机器，点击位置为最下层中央，27格必须全部为空。它由一个蜗壳和台座上的轴承箱组成。"
+  },
+  "expansion_turbine.inlet": {
+    "en_us": "High-pressure gas enters at the top cell of the east column at the front, the tangential inlet of the casing. Feed it with a pipe or pump. Gas fed at the exhaust is not compressed: this machine only expands.",
+    "ja_jp": "高圧ガスは前面の東側の列の最上段、ケーシングの接線方向の入口から入ります。配管やポンプで送ります。排気口へ送ったガスは圧縮されません。この機械は膨張させるだけです。",
+    "zh_cn": "高压气体从正面东侧一列的顶部、蜗壳的切向入口进入，用管道或泵输送。从排气口送入的气体不会被压缩：这台机器只膨胀。"
+  },
+  "expansion_turbine.exhaust": {
+    "en_us": "The gas leaves at the axial eye on the front face, one pressure step lower and colder. Take it away with a pipe or pump.",
+    "ja_jp": "ガスは前面の軸方向のアイから、圧力が1段下がって冷えた状態で出ます。配管やポンプで取り出します。",
+    "zh_cn": "气体从正面的轴向叶轮眼排出，压力降低一级并且温度更低，用管道或泵取走。"
+  },
+  "expansion_turbine.shaft": {
+    "en_us": "The back end takes a Create shaft, and the turbine runs only while the network turns it at 16 RPM or more. It gives the work back: the drive lowers the stress load of the shaft network.",
+    "ja_jp": "後端にはCreateのシャフトをつなぎます。ネットワークが16 RPM以上で回している間だけ動作します。動力は返され、軸のネットワークの応力負荷が減ります。",
+    "zh_cn": "后端连接机械动力传动轴，只有网络以16 RPM以上带动时涡轮才会运转。它会返还动力：驱动端会减小轴网络的应力负载。"
+  },
+  "expansion_turbine.cooling": {
+    "en_us": "The gas cools by the work the shaft takes, best when the rotor turns near its optimal speed, and it may condense. With no other load on the network the gas is only throttled and does not cool.",
+    "ja_jp": "ガスは軸が取る仕事の分だけ冷え、ローターが最適な回転数に近いときにもっとも冷えて、凝縮することもあります。ネットワークにほかの負荷がなければ、ガスは絞られるだけで冷えません。",
+    "zh_cn": "气体按轴所取走的功降温，转子转速接近最佳转速时降温最多，还可能冷凝。网络上没有其他负载时，气体只是节流，不会降温。"
+  },
+  "expansion_turbine.power": {
+    "en_us": "The turbine gives power back only as far as the shaft network takes it, so the recovered power stays below what the gas could give.",
+    "ja_jp": "タービンは、軸のネットワークが受け取れる分だけ動力を返します。回収できる動力はガスが出せる分より小さくなります。",
+    "zh_cn": "涡轮只会返还轴网络实际吸收的那部分动力，因此回收的功率低于气体所能提供的功率。"
+  },
+  "expansion_turbine.setting": {
+    "en_us": "Goggles show the status, the gas inside, the rotor efficiency and the recovered shaft power, and why the machine stopped.",
+    "ja_jp": "ゴーグルで状態・内部のガス・ローター効率・回収した軸動力と停止理由を見られます。",
+    "zh_cn": "护目镜可查看状态、内部气体、转子效率、回收的轴功率以及停机原因。"
+  },
+  "expansion_turbine.remove": {
+    "en_us": "Sneak with a wrench, or break any part, to remove the whole machine. It drops one item.",
+    "ja_jp": "レンチをスニーク操作するか、どれか1マスを壊すと機械全体が外れ、アイテムを1個落とします。",
+    "zh_cn": "潜行时用扳手，或破坏任意一格，即可拆除整台机器并掉落一个物品。"
+  },
+  "expansion_turbine.title": {
+    "en_us": "Expansion turbine",
+    "ja_jp": "膨張タービン",
+    "zh_cn": "膨胀透平"
   },
   "stainless_straight_pipe.title": {
     "en_us": "Pipes that only join end to end",

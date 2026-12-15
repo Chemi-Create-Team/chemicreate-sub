@@ -83,7 +83,7 @@ public final class LiquidNitrogenPlaytestWorld {
     private static int phase, ticks, shot, shotTicks;
     private static long serverTicks, leftCooldown = -1;
     private static BlockPos nitrogenTank = BlockPos.ZERO, coolerTop, sieve, columnPos, exchanger, draw, vent, oxygenTank, oxygenDraw;
-    private static BlockPos[] trains, expanders;
+    private static BlockPos[] trains, expanders, brakes;
     private static FluidStack lastCooler = FluidStack.EMPTY, lastDry = FluidStack.EMPTY;
     private static int startNitrogen, lastNitrogen, startOxygen;
     private static boolean steady = true;
@@ -183,9 +183,9 @@ public final class LiquidNitrogenPlaytestWorld {
         }
     }
 
-    /** A turbomachine facing north on a stone pillar; its shaft is laid by the caller. */
-    private static void turbo(BlockPos centre) {
-        CentrifugalTurbomachineBlock.place(world, centre, Direction.NORTH);
+    /** A compressor or expansion turbine facing north on a stone pillar; its shaft is laid by the caller. */
+    private static void turbo(BlockPos centre, boolean expands) {
+        CentrifugalTurbomachineBlock.place(world, centre, Direction.NORTH, expands);
     }
 
     private static void creative(BlockPos pos, FluidStack stack) {
@@ -317,11 +317,12 @@ public final class LiquidNitrogenPlaytestWorld {
         plant.route(S, at(xp, yp, -7), List.of(at(xp, yp, 9), at(xp, 6, 9), at(xp, 6, zr - 1)), E, 5);
         manifold(xp + 1, xe + 4 * (EXPANDERS - 1) + 1, 6, zr - 1, Direction.DOWN, xe + 1, false);
         expanders = new BlockPos[EXPANDERS];
+        brakes = new BlockPos[BRAKES];
         int xl = xe + 4 * (EXPANDERS + BRAKES) - 4;
         for (int i = 0; i < EXPANDERS + BRAKES; i++) {
             int x = xe + 4 * i;
             BlockPos c = at(x, 1, zr);
-            turbo(c);
+            turbo(c, i < EXPANDERS);
             plant.put(at(x, 1, zr + 2), AllBlocks.SHAFT.getDefaultState().setValue(BlockStateProperties.AXIS, Direction.Axis.Z));
             plant.put(at(x, 1, zr + 3), AllBlocks.GEARBOX.getDefaultState().setValue(BlockStateProperties.AXIS, Direction.Axis.Y));
             if (i < EXPANDERS + BRAKES - 1) for (int k = 1; k <= 3; k++) plant.put(at(x + k, 1, zr + 3), AllBlocks.SHAFT.getDefaultState().setValue(BlockStateProperties.AXIS, Direction.Axis.X));
@@ -332,6 +333,7 @@ public final class LiquidNitrogenPlaytestWorld {
                 else if (i == 0) plant.route(N, at(x, 1, ze), List.of(at(x, 1, 6)), E);
                 else plant.route(N, at(x, 1, ze), List.of(at(x, 1, 7)), N);
             } else {
+                brakes[i - EXPANDERS] = c;
                 plant.put(at(x, 2, zr - 7), AllBlocks.NOZZLE.getDefaultState().setValue(BlockStateProperties.FACING, Direction.UP));
                 plant.route(Direction.DOWN, at(x, 1, zr - 7), List.of(at(x, 1, ze)), S);
                 plant.route(Direction.UP, at(x + 1, 3, zr - 1), List.of(at(x + 1, 5, zr - 1)), Direction.UP);
@@ -386,6 +388,9 @@ public final class LiquidNitrogenPlaytestWorld {
         int expanded = 0; double eta = 0, work = 0;
         for (BlockPos e : expanders) { var m = (CentrifugalTurbomachineBlockEntity) world.getBlockEntity(e); expanded += m.flow(); eta += m.efficiency() / expanders.length; work += m.work(); }
         sb.append("\n  expanders    ").append(expanded).append(" mB/t of ").append(expanders.length).append(", eta ").append(String.format("%.2f", eta)).append(", ").append(Math.round(work / 1000)).append(" kW | out ").append(state(port(expanders[0].north(2), Direction.SOUTH)));
+        int braked = 0;
+        for (BlockPos b : brakes) braked += ((CentrifugalTurbomachineBlockEntity) world.getBlockEntity(b)).flow();
+        sb.append("\n  brakes       ").append(braked).append(" mB/t of ").append(brakes.length).append(", ").append(((CentrifugalTurbomachineBlockEntity) world.getBlockEntity(brakes[0])).rpm()).append(" RPM");
         var valve = (net.createplant.block.entity.SmartControlPipeBlockEntity) world.getBlockEntity(draw);
         sb.append("\n  column       ").append(col.status()).append(" ").append(String.format("%.0f", col.columnKelvin())).append("K air ").append(col.stock(DistillationProfile.AIR)).append(" O2 ").append(col.stock(DistillationProfile.OXYGEN))
             .append(" N2 ").append(col.stock(DistillationProfile.NITROGEN)).append(" Ar ").append(col.stock(DistillationProfile.ARGON));

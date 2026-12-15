@@ -193,7 +193,7 @@ public class CraftingRecipeGameTests {
             && unpacked.getResultItem(access).getCount() == 9, "Nine stainless steel ingots pack into one block and unpack without loss");
         var ingotUses = Set.of("fuel_pool");
         var blockUses = Set.of("high_pressure_turbine_casing",
-            "large_flywheel", "centrifugal_turbomachine");
+            "large_flywheel", "centrifugal_compressor", "expansion_turbine");
         for (var holder : manager.getRecipes()) {
             if (ours(holder)) h.assertTrue(!contains(holder.value(), AllBlocks.INDUSTRIAL_IRON_BLOCK.asItem()), "Plant recipes must use stainless steel instead of decorative industrial iron: " + holder.id());
             if (ingotUses.contains(holder.id().getPath())) h.assertTrue(contains(holder.value(), CEItems.STAINLESS_STEEL_INGOT.get()), "Small parts use stainless steel ingots: " + holder.id());

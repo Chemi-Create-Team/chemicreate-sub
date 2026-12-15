@@ -26,7 +26,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 
-/** The controller of a centrifugal turbomachine: the turning eye drives it. Gas entering the other eye leaves at the discharge at a pressure ratio set by the rotor speed (compressor); gas entering the discharge leaves one step lower at that eye, cooled by the work the shaft network takes, and the shaft gets that work back (expansion turbine). */
+/** The controller of a centrifugal gas compressor or an expansion turbine, by its block: the turning shaft drives it. The compressor takes gas at its eye and nozzle and delivers it at the discharge at a pressure ratio set by the rotor speed; the turbine takes gas at its inlet and lets it out one step lower at the exhaust, cooled by the work the shaft network takes, and gives the shaft that work back. */
 public class CentrifugalTurbomachineBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation {
     public static final int MIN_RPM = 16, INLET_VOLUME = 1000, OUTLET_VOLUME = 250;
     public static final double FLOW_PER_RPM = .05, WATTS_PER_SU = LargeFlywheelBlockEntity.WATTS_PER_SU;
@@ -35,15 +35,19 @@ public class CentrifugalTurbomachineBlockEntity extends SmartBlockEntity impleme
     public static final double ROTOR_RADIUS = 43;
     /** The eye-side tank is {@code inlet}: the compressor's feed or the expander's product; it is a suction header, so gases entering at the eye and the nozzle beside it join as one mixture. The discharge-side tank is {@code outlet}: the compressor's product or the expander's feed. */
     private final ThermalFluidTank inlet = new ThermalFluidTank(INLET_VOLUME, f -> changed()) { @Override protected boolean mixesGases() { return true; } }, outlet = new ThermalFluidTank(OUTLET_VOLUME, f -> changed());
-    private final IFluidHandler[] intake = {intakePort(0), intakePort(1)};
+    private final IFluidHandler intake = intakePort();
     private final IFluidHandler discharge = dischargePort();
+    private final boolean expand;
     private String status = "speed";
     private int flow, pressureCredit;
     private double work, load, ratio, efficiency, available;
-    private boolean dirty, suppressDrop, expand;
+    private boolean dirty, suppressDrop;
     private long lastSync = -20;
 
-    public CentrifugalTurbomachineBlockEntity(BlockPos pos, BlockState state) { super(CETurbomachine.CONTROLLER_ENTITY.get(), pos, state); }
+    public CentrifugalTurbomachineBlockEntity(BlockPos pos, BlockState state) {
+        super(CETurbomachine.CONTROLLER_ENTITY.get(), pos, state);
+        expand = ((CentrifugalTurbomachineBlock) state.getBlock()).expands();
+    }
 
     public ThermalFluidTank inlet() { return inlet; }
 
@@ -64,78 +68,55 @@ public class CentrifugalTurbomachineBlockEntity extends SmartBlockEntity impleme
 
     public double available() { return available; }
 
-    /** The mode latch: gas entering a discharge makes the machine an expansion turbine, gas entering an eye a compressor. */
+    /** Whether this is the expansion turbine (otherwise the compressor). */
     public boolean expanding() { return expand; }
 
-    /** The gas inlet seen from the eye {0 front, 1 back}; it takes gas only while that eye is not the one turning. */
-    public IFluidHandler intake(int eye) { return intake[eye]; }
+    /** The eye side: the compressor's suction, which its second nozzle shares, or the turbine's exhaust. */
+    public IFluidHandler intake() { return intake; }
 
     public IFluidHandler discharge() { return discharge; }
 
     public void suppressDrop() { suppressDrop = true; }
 
-    public ItemStack droppedItem() { return suppressDrop ? ItemStack.EMPTY : CETurbomachine.item(); }
+    public ItemStack droppedItem() { return suppressDrop ? ItemStack.EMPTY : new ItemStack(getBlockState().getBlock()); }
 
     private void changed() {
         dirty = true;
         setChanged();
     }
 
-    private CentrifugalTurbomachineEyeBlockEntity eye(int index) {
-        BlockPos pos = CentrifugalTurbomachineBlock.cell(worldPosition, getBlockState().getValue(CentrifugalTurbomachineBlock.FACING), 0, 0, index == 0 ? -1 : 1);
-        return level != null && level.isLoaded(pos) && level.getBlockEntity(pos) instanceof CentrifugalTurbomachineEyeBlockEntity eye ? eye : null;
+    private CentrifugalTurbomachineShaftBlockEntity shaft() {
+        BlockPos pos = CentrifugalTurbomachineBlock.cell(worldPosition, getBlockState().getValue(CentrifugalTurbomachineBlock.FACING), 0, 0, 1);
+        return level != null && level.isLoaded(pos) && level.getBlockEntity(pos) instanceof CentrifugalTurbomachineShaftBlockEntity shaft ? shaft : null;
     }
 
-    /** The speed of whichever eye turns, for the running sound. */
+    /** The speed of the shaft, for the running sound. */
     public float rpm() {
-        var front = eye(0);
-        var back = eye(1);
-        return Math.abs(front != null && front.getSpeed() != 0 ? front.getSpeed() : back != null ? back.getSpeed() : 0);
+        var shaft = shaft();
+        return shaft == null ? 0 : Math.abs(shaft.getSpeed());
     }
 
-    /** A fill that would switch the mode waits until the tank holding the current mode's product is empty. */
-    private void latch(boolean next) {
-        if (expand == next) return;
-        expand = next;
-        pressureCredit = 0;
-        changed();
-    }
-
-    private IFluidHandler intakePort(int which) {
+    private IFluidHandler intakePort() {
         return LiveMachinePorts.fluid(this, new IFluidHandler() {
-            private boolean idleEye() {
-                var side = eye(which);
-                return side != null && side.getSpeed() == 0;
-            }
-            private boolean open(FluidStack stack) { return idleEye() && FluidState.gas(stack) && !(expand && !inlet.isEmpty()); }
+            private boolean open(FluidStack stack) { return !expand && FluidState.gas(stack); }
             @Override public int getTanks() { return 1; }
             @Override public FluidStack getFluidInTank(int index) { return inlet.getFluid(); }
             @Override public int getTankCapacity(int index) { return inlet.getCapacity(); }
             @Override public boolean isFluidValid(int index, FluidStack stack) { return open(stack); }
-            @Override public int fill(FluidStack stack, FluidAction action) {
-                if (!open(stack)) return 0;
-                int filled = inlet.fill(stack, action);
-                if (filled > 0 && action.execute()) latch(false);
-                return filled;
-            }
-            @Override public FluidStack drain(FluidStack stack, FluidAction action) { return expand && idleEye() ? inlet.drain(stack, action) : FluidStack.EMPTY; }
-            @Override public FluidStack drain(int amount, FluidAction action) { return expand && idleEye() ? inlet.drain(amount, action) : FluidStack.EMPTY; }
+            @Override public int fill(FluidStack stack, FluidAction action) { return open(stack) ? inlet.fill(stack, action) : 0; }
+            @Override public FluidStack drain(FluidStack stack, FluidAction action) { return expand ? inlet.drain(stack, action) : FluidStack.EMPTY; }
+            @Override public FluidStack drain(int amount, FluidAction action) { return expand ? inlet.drain(amount, action) : FluidStack.EMPTY; }
         });
     }
 
     private IFluidHandler dischargePort() {
         return LiveMachinePorts.fluid(this, new IFluidHandler() {
-            private boolean open(FluidStack stack) { return FluidState.gas(stack) && (expand || outlet.isEmpty()); }
+            private boolean open(FluidStack stack) { return expand && FluidState.gas(stack); }
             @Override public int getTanks() { return 1; }
             @Override public FluidStack getFluidInTank(int index) { return outlet.getFluid(); }
             @Override public int getTankCapacity(int index) { return outlet.getCapacity(); }
             @Override public boolean isFluidValid(int index, FluidStack stack) { return open(stack); }
-            @Override public int fill(FluidStack stack, FluidAction action) {
-                if (!open(stack)) return 0;
-                int filled = outlet.fill(stack, action);
-                if (filled > 0 && action.execute()) latch(true);
-                return filled;
-            }
+            @Override public int fill(FluidStack stack, FluidAction action) { return open(stack) ? outlet.fill(stack, action) : 0; }
             @Override public FluidStack drain(FluidStack stack, FluidAction action) { return expand ? FluidStack.EMPTY : outlet.drain(stack, action); }
             @Override public FluidStack drain(int amount, FluidAction action) { return expand ? FluidStack.EMPTY : outlet.drain(amount, action); }
         });
@@ -156,7 +137,7 @@ public class CentrifugalTurbomachineBlockEntity extends SmartBlockEntity impleme
         }
     }
 
-    private void idle(String reason, CentrifugalTurbomachineEyeBlockEntity drive) {
+    private void idle(String reason, CentrifugalTurbomachineShaftBlockEntity drive) {
         status = reason;
         ProductionMonitor.limitedBy(this, reason);
         load = 0;
@@ -166,13 +147,10 @@ public class CentrifugalTurbomachineBlockEntity extends SmartBlockEntity impleme
     private void step() {
         work = 0;
         flow = 0;
-        var front = eye(0);
-        var back = eye(1);
-        var drive = front != null && front.getSpeed() != 0 ? front : back != null && back.getSpeed() != 0 ? back : null;
-        if (front != null && front != drive) front.setLoad(0);
-        if (back != null && back != drive) back.setLoad(0);
-        if (drive == null) {
+        var drive = shaft();
+        if (drive == null || drive.getSpeed() == 0) {
             pressureCredit = 0;
+            if (drive != null) drive.setLoad(0);
             idle("speed", null);
             return;
         }
@@ -192,7 +170,7 @@ public class CentrifugalTurbomachineBlockEntity extends SmartBlockEntity impleme
     }
 
     /** One pressure step up (eye tank to discharge tank, the ratio set by the rotor tip speed) or down (discharge tank to eye tank, which cools the gas by the work the shaft takes). */
-    private void pass(CentrifugalTurbomachineEyeBlockEntity drive, boolean compress) {
+    private void pass(CentrifugalTurbomachineShaftBlockEntity drive, boolean compress) {
         var feedTank = compress ? inlet : outlet;
         var product = compress ? outlet : inlet;
         double rpm = Math.abs(drive.getSpeed());
@@ -279,8 +257,7 @@ public class CentrifugalTurbomachineBlockEntity extends SmartBlockEntity impleme
         String key = "turbomachine.create_refinery_n_reactors.";
         var feedTank = expand ? outlet : inlet;
         var product = expand ? inlet : outlet;
-        text.add(Component.translatable(key + (expand ? "mode.expand" : "mode.compress")));
-        text.add(Component.translatable(key + status));
+                text.add(Component.translatable(key + status));
         if (!product.isEmpty()) text.add(FluidThermal.readout(product.getFluid()));
         text.add(Component.translatable(key + "contents", feedTank.getFluidAmount(), product.getFluidAmount(), product.isEmpty() ? Component.translatable(key + "empty") : product.getFluid().getHoverName()));
         if (Compression.isAir(product.getFluid())) text.add(Compression.airVolumeLabel(product.getFluid()));
@@ -299,7 +276,6 @@ public class CentrifugalTurbomachineBlockEntity extends SmartBlockEntity impleme
         super.write(tag, lookup, clientPacket);
         tag.put("Inlet", inlet.writeToNBT(lookup, new CompoundTag()));
         tag.put("Outlet", outlet.writeToNBT(lookup, new CompoundTag()));
-        tag.putBoolean("Expand", expand);
         if (!clientPacket) return;
         tag.putString("Status", status);
         tag.putInt("Flow", flow);
@@ -313,7 +289,6 @@ public class CentrifugalTurbomachineBlockEntity extends SmartBlockEntity impleme
         super.read(tag, lookup, clientPacket);
         inlet.readFromNBT(lookup, tag.getCompound("Inlet"));
         outlet.readFromNBT(lookup, tag.getCompound("Outlet"));
-        expand = tag.getBoolean("Expand");
         if (!clientPacket) return;
         status = tag.getString("Status");
         flow = tag.getInt("Flow");

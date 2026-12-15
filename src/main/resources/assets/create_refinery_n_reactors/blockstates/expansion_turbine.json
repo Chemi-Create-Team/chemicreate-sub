@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "create_refinery_n_reactors:block/centrifugal_turbomachine/turbine"
+    },
+    "facing=east": {
+      "model": "create_refinery_n_reactors:block/centrifugal_turbomachine/turbine",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "create_refinery_n_reactors:block/centrifugal_turbomachine/turbine",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "create_refinery_n_reactors:block/centrifugal_turbomachine/turbine",
+      "y": 270
+    }
+  }
+}

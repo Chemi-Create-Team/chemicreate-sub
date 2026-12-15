@@ -19,7 +19,7 @@ public final class ClientQualityCheck {
     // cached bitmap glyphs; that is unrelated to the asset/translation check.
     private static final String[] LANGUAGES={System.getProperty("createplant.clientQualityLanguage","ja_jp")};
     private static int language,target;
-    private static String[] TARGETS=System.getProperty("createplant.clientQualityTargets","centrifugal_turbomachine,fractionating_column,reactor_separator_core,cooling_fan").split(",");
+    private static String[] TARGETS=System.getProperty("createplant.clientQualityTargets","centrifugal_compressor,expansion_turbine,fractionating_column,reactor_separator_core,cooling_fan").split(",");
     private static final Set<String> scenes=new TreeSet<>();
     private ClientQualityCheck() { }
 

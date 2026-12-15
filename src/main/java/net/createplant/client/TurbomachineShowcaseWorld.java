@@ -3,6 +3,7 @@ package net.createplant.client;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.content.fluids.pipes.FluidPipeBlock;
 import net.createplant.registry.CEFluids;
+import net.createplant.thermal.FluidForm;
 import net.createplant.thermal.FluidThermal;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
@@ -23,10 +24,10 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 
-/** Showcase of the centrifugal turbomachine placed in a flat world with Create pipes, a motor and tanks around it; the front tank is filled with air so it runs.
+/** Showcase of the centrifugal gas compressor and the expansion turbine placed side by side in a flat world with Create pipes, motors and tanks around them; the gas tanks are filled so they run.
  *  -Dcreateplant.turbomachineShots "x,y,z,lookX,lookY,lookZ;..." (absolute eye position and look-at point) saves screenshots/turbomachine-N.png, then quits. */
 public final class TurbomachineShowcaseWorld {
-    private static final String DEFAULT_SHOTS = "6,-54,-9,0.5,-58.5,0.5;-7,-50,9,0.5,-58,0.5;-4,-57,-4,0.5,-58.5,0.5";
+    private static final String DEFAULT_SHOTS = "6,-54,-9,0.5,-58.5,0.5;-7,-50,9,0.5,-58,0.5;-4,-57,-4,0.5,-58.5,0.5;20,-54,-9,14.5,-58.5,0.5;7,-50,9,14.5,-58,0.5;10,-57,-4,14.5,-58.5,0.5";
     private static final String[] SHOTS = System.getProperty("createplant.turbomachineShots", DEFAULT_SHOTS).split(";");
     private static final int G = -60;
     private static int phase, ticks, shot;
@@ -77,25 +78,31 @@ public final class TurbomachineShowcaseWorld {
     }
 
     private static void build(ServerLevel level) {
-        BlockPos c = new BlockPos(0, G + 1, 0);
-        // the model faces north (-z): front eye at z -1.5, outlets on the east column (x 1); a pipe into the front eye, a shaft into the back eye
-        net.createplant.block.CentrifugalTurbomachineBlock.place(level, c, Direction.NORTH);
-        for (int dz : new int[] {-1, 1}) {
-            for (int y = G + 3; y <= G + 5; y++) pipe(level, new BlockPos(1, y, dz), Direction.UP, Direction.DOWN);
-            pipe(level, new BlockPos(1, G + 6, dz), Direction.DOWN, Direction.EAST);
-            pipe(level, new BlockPos(2, G + 6, dz), Direction.WEST, Direction.EAST);
-            level.setBlock(new BlockPos(3, G + 6, dz), AllBlocks.FLUID_TANK.getDefaultState(), 3);
-        }
+        machine(level, 0, false);
+        machine(level, 14, true);
+    }
+
+    /** A compressor or expansion turbine facing north at {@code x}: a tank on a pipe at the eye, a pipe up from the discharge (turbine: inlet) to a tank, a shaft and a motor behind it. */
+    private static void machine(ServerLevel level, int x, boolean expands) {
+        BlockPos c = new BlockPos(x, G + 1, 0);
+        net.createplant.block.CentrifugalTurbomachineBlock.place(level, c, Direction.NORTH, expands);
+        for (int y = G + 3; y <= G + 5; y++) pipe(level, new BlockPos(x + 1, y, -1), Direction.UP, Direction.DOWN);
+        pipe(level, new BlockPos(x + 1, G + 6, -1), Direction.DOWN, Direction.EAST);
+        pipe(level, new BlockPos(x + 2, G + 6, -1), Direction.WEST, Direction.EAST);
+        BlockPos high = new BlockPos(x + 3, G + 6, -1);
+        level.setBlock(high, AllBlocks.FLUID_TANK.getDefaultState(), 3);
         for (int i = 2; i <= 5; i++) {
-            pipe(level, new BlockPos(0, G + 1, -i), Direction.NORTH, Direction.SOUTH);
-            level.setBlock(new BlockPos(0, G + 1, i), AllBlocks.SHAFT.getDefaultState().setValue(BlockStateProperties.AXIS, Direction.Axis.Z), 3);
+            pipe(level, new BlockPos(x, G + 1, -i), Direction.NORTH, Direction.SOUTH);
+            level.setBlock(new BlockPos(x, G + 1, i), AllBlocks.SHAFT.getDefaultState().setValue(BlockStateProperties.AXIS, Direction.Axis.Z), 3);
         }
-        BlockPos tank = new BlockPos(0, G + 1, -6);
+        BlockPos tank = new BlockPos(x, G + 1, -6);
         level.setBlock(tank, AllBlocks.FLUID_TANK.getDefaultState(), 3);
-        if (level.getBlockEntity(tank) instanceof com.simibubi.create.content.fluids.tank.FluidTankBlockEntity be)
-            be.getTankInventory().fill(FluidThermal.at(new FluidStack(CEFluids.AIR_GAS.get(), 4000), 300), IFluidHandler.FluidAction.EXECUTE);
-        level.setBlock(new BlockPos(0, G + 1, 6), AllBlocks.CREATIVE_MOTOR.getDefaultState().setValue(BlockStateProperties.FACING, Direction.NORTH), 3);
-        if (level.getBlockEntity(new BlockPos(0, G + 1, 6)) instanceof com.simibubi.create.content.kinetics.motor.CreativeMotorBlockEntity motor) motor.generatedSpeed.setValue(64);
+        BlockPos full = expands ? high : tank;
+        if (level.getBlockEntity(full) instanceof com.simibubi.create.content.fluids.tank.FluidTankBlockEntity be)
+            be.getTankInventory().fill(expands ? FluidThermal.at(FluidForm.COMPRESSED_AIR.stack(4000), 300) : FluidThermal.at(new FluidStack(CEFluids.AIR_GAS.get(), 4000), 300), IFluidHandler.FluidAction.EXECUTE);
+        BlockPos motor = new BlockPos(x, G + 1, 6);
+        level.setBlock(motor, AllBlocks.CREATIVE_MOTOR.getDefaultState().setValue(BlockStateProperties.FACING, Direction.NORTH), 3);
+        if (level.getBlockEntity(motor) instanceof com.simibubi.create.content.kinetics.motor.CreativeMotorBlockEntity creative) creative.generatedSpeed.setValue(64);
     }
 
     private static void pipe(ServerLevel level, BlockPos pos, Direction a, Direction b) {

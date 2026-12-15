@@ -1,6 +1,8 @@
 package net.createplant.block;
 
+import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.simibubi.create.content.equipment.wrench.IWrenchable;
 import com.simibubi.create.foundation.block.IBE;
 import java.util.ArrayList;
@@ -27,24 +29,28 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-/** The centre cell of the 3x3x3 centrifugal turbomachine: it draws the whole model and runs the compression; the other 26 cells are invisible parts. */
+/** The centre cell of the 3x3x3 centrifugal gas compressor or expansion turbine (one block each): it draws the whole model and runs the machine; the other 26 cells are invisible parts. */
 public final class CentrifugalTurbomachineBlock extends HorizontalDirectionalBlock implements IBE<CentrifugalTurbomachineBlockEntity>, IWrenchable {
-    public static final MapCodec<CentrifugalTurbomachineBlock> CODEC = simpleCodec(CentrifugalTurbomachineBlock::new);
+    public static final MapCodec<CentrifugalTurbomachineBlock> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(propertiesCodec(),
+        Codec.BOOL.fieldOf("expands").forGetter(CentrifugalTurbomachineBlock::expands)).apply(instance, CentrifugalTurbomachineBlock::new));
     private static final ThreadLocal<Boolean> REMOVING = ThreadLocal.withInitial(() -> false);
-    /** Solid parts of the model as pixel boxes x0,y0,z0,x1,y1,z1 around the centre cell, facing north: volutes, eyes, discharge ducts, suction nozzles, bearing housing, pedestals. */
+    /** Solid parts of the model as pixel boxes x0,y0,z0,x1,y1,z1 around the centre cell, facing north: the volute, eye, discharge duct, bearing housing, shaft end, skid and pedestals. */
     private static final double[][] MODEL = {
         {-12, -2, -14, 28, 18, -2}, {-2, -12, -14, 18, 28, -2}, {-8, -8, -14, 24, 24, -2},
-        {-12, -2, 18, 28, 18, 30}, {-2, -12, 18, 18, 28, 30}, {-8, -8, 18, 24, 24, 30},
-        {3, 3, -16, 13, 13, -14}, {3, 3, 30, 13, 13, 32},
-        {20, 8, -12, 28, 32, -4}, {19, 30, -13, 29, 32, -3}, {20, 8, 20, 28, 32, 28}, {19, 30, 19, 29, 32, 29},
-        {-12, 8, -12, -4, 32, -4}, {-13, 30, -13, -3, 32, -3}, {-12, 8, 20, -4, 32, 28}, {-13, 30, 19, -3, 32, 29},
-        {1, 1, -2.5, 15, 15, 18.5}, {2, -16, -1, 14, 2, 3}, {2, -16, 13, 14, 2, 17}};
-    private static final VoxelShape[][] SHAPES = shapes();
+        {3, 3, -16, 13, 13, -14}, {20, 8, -12, 28, 32, -4}, {19, 30, -13, 29, 32, -3},
+        {1, 1, -2.5, 15, 15, 22.5}, {6, 6, 22.5, 10, 10, 32}, {3, -16, -14, 13, -12, 19}, {2, -12, -14, 14, -10, -2}, {2, -12, 1, 14, 2, 5}, {2, -12, 15, 14, 2, 19}};
+    /** The compressor's second suction nozzle, opposite the discharge. */
+    private static final double[][] SUCTION_NOZZLE = {{-12, 8, -12, -4, 32, -4}, {-13, 30, -13, -3, 32, -3}};
+    private final boolean expands;
+    private static final VoxelShape[][][] SHAPES = {shapes(false), shapes(true)};
 
-    public CentrifugalTurbomachineBlock(Properties properties) {
+    public CentrifugalTurbomachineBlock(Properties properties, boolean expands) {
         super(properties);
+        this.expands = expands;
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH));
     }
+
+    public boolean expands() { return expands; }
 
     @Override protected MapCodec<? extends HorizontalDirectionalBlock> codec() { return CODEC; }
     @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) { builder.add(FACING); }
@@ -61,8 +67,8 @@ public final class CentrifugalTurbomachineBlock extends HorizontalDirectionalBlo
         return pos.relative(facing.getClockWise(), -right).below(up).relative(facing, z);
     }
 
-    public static VoxelShape shape(Direction facing, int right, int up, int z) {
-        return SHAPES[(facing.get2DDataValue() + 2) & 3][((right + 1) * 3 + up + 1) * 3 + z + 1];
+    public static VoxelShape shape(Direction facing, boolean expands, int right, int up, int z) {
+        return SHAPES[expands ? 1 : 0][(facing.get2DDataValue() + 2) & 3][((right + 1) * 3 + up + 1) * 3 + z + 1];
     }
 
     public static CentrifugalTurbomachineBlockEntity machineAt(BlockGetter level, BlockPos centre) {
@@ -80,24 +86,28 @@ public final class CentrifugalTurbomachineBlock extends HorizontalDirectionalBlo
             if (!level.isInWorldBounds(pos) || !level.getWorldBorder().isWithinBounds(pos) || !level.hasChunkAt(pos)
                 || !level.getBlockState(pos).canBeReplaced(context)
                 || context.getPlayer() != null && !level.mayInteract(context.getPlayer(), pos)) return null;
-            BlockState shape = middle ? defaultBlockState().setValue(FACING, facing) : CentrifugalTurbomachinePartBlock.cell(facing, right, up, z);
+            BlockState shape = middle ? defaultBlockState().setValue(FACING, facing) : CentrifugalTurbomachinePartBlock.cell(expands, facing, right, up, z);
             if (!level.isUnobstructed(shape, pos, CollisionContext.empty())) return null;
         }
         return defaultBlockState().setValue(FACING, facing);
     }
 
     /** Builds the whole machine: the controller at {centre} and the 26 parts around it. */
-    public static void place(Level level, BlockPos centre, Direction facing) {
-        BlockState state = CEProcessBlocks.CENTRIFUGAL_TURBOMACHINE.get().defaultBlockState().setValue(FACING, facing);
+    public static void place(Level level, BlockPos centre, Direction facing, boolean expands) {
+        BlockState state = (expands ? CEProcessBlocks.EXPANSION_TURBINE : CEProcessBlocks.CENTRIFUGAL_COMPRESSOR).get().defaultBlockState().setValue(FACING, facing);
         level.setBlock(centre, state, Block.UPDATE_ALL);
         placeParts(level, centre, state);
     }
 
+    /** Builds a compressor. */
+    public static void place(Level level, BlockPos centre, Direction facing) { place(level, centre, facing, false); }
+
     public static void placeParts(Level level, BlockPos centre, BlockState state) {
         Direction facing = state.getValue(FACING);
+        boolean expands = ((CentrifugalTurbomachineBlock) state.getBlock()).expands;
         for (int right = -1; right <= 1; right++) for (int up = -1; up <= 1; up++) for (int z = -1; z <= 1; z++) {
             if (right == 0 && up == 0 && z == 0) continue;
-            level.setBlock(cell(centre, facing, right, up, z), CentrifugalTurbomachinePartBlock.cell(facing, right, up, z), Block.UPDATE_ALL);
+            level.setBlock(cell(centre, facing, right, up, z), CentrifugalTurbomachinePartBlock.cell(expands, facing, right, up, z), Block.UPDATE_ALL);
         }
     }
 
@@ -107,7 +117,7 @@ public final class CentrifugalTurbomachineBlock extends HorizontalDirectionalBlo
     }
 
     @Override protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return shape(state.getValue(FACING), 0, 0, 0);
+        return shape(state.getValue(FACING), expands, 0, 0, 0);
     }
 
     @Override public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
@@ -157,11 +167,11 @@ public final class CentrifugalTurbomachineBlock extends HorizontalDirectionalBlo
         if (!drop.isEmpty()) popResource(level, removed, drop);
     }
 
-    private static VoxelShape[][] shapes() {
+    private static VoxelShape[][] shapes(boolean expands) {
         var all = new VoxelShape[4][27];
         for (int turns = 0; turns < 4; turns++) {
             var boxes = new ArrayList<double[]>();
-            for (double[] model : MODEL) {
+            for (double[][] part : expands ? new double[][][] {MODEL} : new double[][][] {MODEL, SUCTION_NOZZLE}) for (double[] model : part) {
                 double[] b = model.clone();
                 for (int turn = 0; turn < turns; turn++) b = new double[] {16 - b[5], b[1], b[0], 16 - b[2], b[4], b[3]};
                 boxes.add(b);

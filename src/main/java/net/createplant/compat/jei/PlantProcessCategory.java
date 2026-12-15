@@ -41,7 +41,7 @@ public class PlantProcessCategory implements IRecipeCategory<PlantProcess> {
         this.icon = gui.createDrawableItemLike(icon);
         arrow = gui.getRecipeArrow();
         heat = gui.createDrawableItemLike(AllBlocks.BLAZE_BURNER.get());
-        pressure = gui.createDrawableItemLike(CEProcessBlocks.CENTRIFUGAL_TURBOMACHINE.get());
+        pressure = gui.createDrawableItemLike(CEProcessBlocks.CENTRIFUGAL_COMPRESSOR.get());
         clock = gui.createDrawableItemLike(Items.CLOCK);
         ratio = gui.createDrawableItemLike(Items.COMPARATOR);
     }

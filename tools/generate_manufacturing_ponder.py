@@ -226,13 +226,13 @@ def simple_units():
 
 
 def compressor(scene, x, y, z):
-    """The centrifugal turbomachine facing north with its centre at (x, y, z), a shaft and motor at the south eye."""
-    scene.block(x, y, z, NS + 'centrifugal_turbomachine', facing='north')
+    """The centrifugal gas compressor facing north with its centre at (x, y, z), a shaft and motor behind it."""
+    scene.block(x, y, z, NS + 'centrifugal_compressor', facing='north')
     for right in (-1, 0, 1):
         for up in (-1, 0, 1):
             for back in (-1, 0, 1):
                 if (right, up, back) != (0, 0, 0):
-                    scene.block(x + right, y + up, z + back, NS + 'centrifugal_turbomachine_part', facing='north', x=str(right + 1), y=str(up + 1), z=str(back + 1))
+                    scene.block(x + right, y + up, z + back, NS + 'centrifugal_compressor_part', facing='north', x=str(right + 1), y=str(up + 1), z=str(back + 1))
     scene.block(x, y, z + 2, 'create:shaft', axis='z', waterlogged='false')
     scene.block(x, y, z + 3, 'create:creative_motor', facing='north')
 

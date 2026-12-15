@@ -20,7 +20,8 @@ HEADERS.update({scene: scene + '.title' for scene in ('downstream_materials', 'l
 HEADERS.update({scene: scene + '.title' for scene in ('agricultural_sprayer_bearing', 'agricultural_sprayer_gantry', 'agricultural_sprayer_stationary')})
 HEADERS['stainless_casting'] = 'stainless_casting.title'
 HEADERS['forced_draft_cooler'] = 'forced_draft_cooler.title'
-HEADERS['centrifugal_turbomachine'] = 'centrifugal_turbomachine.title'
+HEADERS['centrifugal_compressor'] = 'centrifugal_compressor.title'
+HEADERS['expansion_turbine'] = 'expansion_turbine.title'
 HEADERS['stainless_straight_pipe'] = 'stainless_straight_pipe.title'
 
 def generate():

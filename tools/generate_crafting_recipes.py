@@ -27,7 +27,8 @@ BASIC = {}
 MIDDLE = {
     # Stainless tray storeys with sight glasses.
     'large_absorption_tower': (['SSS', 'G G', 'SSS'], {'S': STAINLESS, 'G': item('minecraft:glass')}, 1),
-    'centrifugal_turbomachine': (['THT', 'GCG', 'TPT'], {'T': STEEL, 'H': item('create:shaft'), 'G': GASKET, 'C': item('create:brass_casing'), 'P': PRECISION}, 1),
+    'centrifugal_compressor': (['THT', 'GCG', 'TP '], {'T': STEEL, 'H': item('create:shaft'), 'G': GASKET, 'C': item('create:brass_casing'), 'P': PRECISION}, 1),
+    'expansion_turbine': (['TPT', 'GCG', ' HT'], {'T': STEEL, 'H': item('create:shaft'), 'G': GASKET, 'C': item('create:brass_casing'), 'P': PRECISION}, 1),
     'reciprocating_compressor': (['THT', 'GCG', 'TPT'], {'T': STEEL, 'H': item('create:shaft'), 'G': GASKET, 'C': item('create:brass_casing'), 'P': item('create:large_cogwheel')}, 1),
     'reciprocating_cylinder': (['IGI', 'SCS', 'IGI'], {'I': item('minecraft:iron_ingot'), 'G': GASKET, 'S': STAINLESS, 'C': item('create:copper_casing')}, 1),
     # Aluminium fins on copper tubes.

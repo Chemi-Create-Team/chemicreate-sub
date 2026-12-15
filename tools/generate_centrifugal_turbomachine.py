@@ -1,10 +1,11 @@
-"""Java block model of the centrifugal turbomachine (compander layout): a shaft with a volute at each end and a bearing housing on two
-pedestals between them. Built from cubes turned in 22.5 degree steps, like Create's crushing wheel, so it is a plain block model json.
+"""Java block models of the centrifugal gas compressor and the expansion turbine: one overhung volute casing with its axial eye at the front, a bearing
+housing behind it on pedestals and the shaft end at the back. The compressor has a second suction nozzle opposite its discharge; the turbine has a flanged exhaust
+duct and a darker casing. Built from cubes turned in 22.5 degree steps, like Create's crushing wheel, so they are plain block model jsons.
 
-The model belongs to the centre block of a 3x3x3 footprint (pixels relative to that block, 16 per block, -16..32 on every axis):
+The models belong to the centre block of a 3x3x3 footprint (pixels relative to that block, 16 per block, -16..32 on every axis):
   ground y -16; shaft axis x 8 / y 8 along z (1.5 blocks above the ground)
-  volutes, full rings 2.5 blocks across,, centred on z -8 and z 24; discharge flanges flush with the top y 32 over x 16..32, suction nozzles over x -16..0
-  eyes (axial square ports) flush with the front face z -16 and the back face z 32: a pipe on one, a Create shaft into the other
+  volute, a full ring 2.5 blocks across centred on z -8; the discharge (turbine: inlet) flange flush with the top y 32 over x 16..32, the compressor's suction nozzle over x -16..0
+  eye (axial square port) flush with the front face z -16; the shaft end reaches the back face z 32
 """
 import json
 import math
@@ -14,6 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / 'src/main/resources/assets/create_refinery_n_reactors'
 MOD = 'create_refinery_n_reactors:'
 FOLDER = 'block/centrifugal_turbomachine/'
+CASINGS = {'compressor': 'create:block/andesite_block', 'turbine': 'create:block/industrial_iron_block'}
 AX, AY = 8, 8
 elements = []
 
@@ -71,8 +73,8 @@ def rim(axis, centre, inward):
         cube(f, t, 'bore' if bore else 'alloy')
 
 
-def volute(zc, outboard):
-    """One volute centred on zc; its eye opens on the block face outboard (-1 = z -16, +1 = z 32)."""
+def volute(zc, outboard, suction):
+    """The volute centred on zc; its eye opens on the block face outboard (-1 = z -16, +1 = z 32). The compressor ({suction}) has a second suction nozzle."""
     steps = 16
     outer, rc = 20, 6                                                # a full ring; its outer wall at x 28 is the discharge pipe's
     for i in range(steps):
@@ -85,9 +87,10 @@ def volute(zc, outboard):
     # Discharge: a straight square pipe (Create's 8 px bore) sunk into the ring's east side and rising to the top face, with a 10 px rim.
     cube((20, AY, zc - 4), (28, 30, zc + 4), 'alloy')
     rim('y', (24, 31, zc), -1)
-    # Suction nozzle: the same pipe on the ring's west side, a second feed into the eye's suction.
-    cube((-12, AY, zc - 4), (-4, 30, zc + 4), 'alloy')
-    rim('y', (-8, 31, zc), -1)
+    if suction:
+        # Suction nozzle: the same pipe on the ring's west side, a second feed into the eye's suction.
+        cube((-12, AY, zc - 4), (-4, 30, zc + 4), 'alloy')
+        rim('y', (-8, 31, zc), -1)
     # Side walls inside the scroll ring; the eye is the same square pipe with its rim on the block face.
     disc('z', (AX, AY, zc), 10.5, 4, 'alloy')
     face = zc + 8 * outboard
@@ -95,33 +98,61 @@ def volute(zc, outboard):
     rim('z', (AX, AY, face - outboard), -outboard)
 
 
-def build():
-    volute(-8, -1)
-    volute(24, 1)
-    disc('z', (AX, AY, 8), 7, 10.5, 'alloy')                         # bearing housing between the volutes
-    for z in (-1.5, 17.5):
-        disc('z', (AX, AY, z), 8.5, 1, 'alloy')
-    for z0 in (-1, 13):                                              # bearing pedestals down to the ground
-        cube((2, -16, z0), (14, AY - 6, z0 + 4), 'casing')
+def build(turbine):
+    elements.clear()
+    volute(-8, -1, not turbine)
+    if turbine:
+        disc('z', (AX, AY, -13.5), 7.5, 1, 'alloy')                  # the exhaust duct's flange around the eye
+    disc('z', (AX, AY, 10), 7, 12.5, 'alloy')                        # bearing housing behind the volute
+    disc('z', (AX, AY, -3), 8.5, 1.5, 'alloy')                       # flanges of the housing; the front one meets the volute
+    disc('z', (AX, AY, 21.5), 8.5, 1, 'alloy')
+    cube((AX - 2, AY - 2, 22), (AX + 2, AY + 2, 32), 'alloy')       # the shaft end the Create shaft joins
+    disc('z', (AX, AY, 25), 5, 1.5, 'alloy')                         # coupling flange
+    cube((3, -16, -14), (13, -12, 19), 'casing')                     # skid under the whole machine
+    cube((2, -12, -14), (14, -10, -2), 'casing')                     # the volute's foot on the skid
+    for z0 in (1, 15):                                               # bearing pedestals from the skid up to the housing
+        cube((2, -12, z0), (14, AY - 6, z0 + 4), 'casing')
+    boxes = [bounds(e) for e in elements]
     for e in elements:
         for v in e['from'] + e['to']:
             assert -16 <= v <= 32, e
+    assert len(parts(boxes)) == 1, 'the model has floating parts: %d' % len(parts(boxes))
+
+
+def bounds(e):
+    """The axis-aligned box of an element, including its turn."""
+    corners = [[(e['from'], e['to'])[i >> k & 1][k] for k in range(3)] for i in range(8)]
+    r = e.get('rotation')
+    if r:
+        a, ax, o = math.radians(r['angle']), 'xyz'.index(r['axis']), r['origin']
+        u, v = [i for i in range(3) if i != ax]
+        for c in corners:
+            du, dv = c[u] - o[u], c[v] - o[v]
+            c[u], c[v] = o[u] + du * math.cos(a) - dv * math.sin(a), o[v] + du * math.sin(a) + dv * math.cos(a)
+    return [min(c[i] for c in corners) for i in range(3)], [max(c[i] for c in corners) for i in range(3)]
+
+
+def parts(boxes):
+    """Groups of boxes that touch or overlap, so a floating part shows as a second group."""
+    groups = []
+    for lo, hi in boxes:
+        joined = [g for g in groups if any(all(lo[i] <= h[i] + .01 and l[i] <= hi[i] + .01 for i in range(3)) for l, h in g)]
+        merged = [b for g in joined for b in g] + [(lo, hi)]
+        groups = [g for g in groups if g not in joined] + [merged]
+    return groups
 
 
 def main():
-    build()
-    textures = {'alloy': 'create:block/andesite_block', 'casing': 'create:block/andesite_casing', 'bore': 'minecraft:block/black_concrete', 'particle': 'create:block/andesite_block'}
+    textures = {'casing': 'create:block/andesite_casing', 'bore': 'minecraft:block/black_concrete', 'particle': 'create:block/andesite_block'}
     folder = ASSETS / 'models' / FOLDER
     folder.mkdir(parents=True, exist_ok=True)
     for old in folder.glob('*'):
         old.unlink()
-    (folder / 'block.json').write_text(json.dumps({'textures': textures, 'elements': elements}, indent=1) + '\n')
-    tex = ASSETS / 'textures' / FOLDER
-    for old in tex.glob('*.png'):
-        old.unlink()
-    if tex.exists():
-        tex.rmdir()
-    print('elements', len(elements))
+    for name, casing in CASINGS.items():
+        build(name == 'turbine')
+        (folder / f'{name}.json').write_text(json.dumps({'textures': {**textures, 'alloy': casing}, 'elements': elements}, indent=1) + '\n')
+        print(name, 'elements', len(elements))
+    (folder / 'part.json').write_text(json.dumps({'textures': {'particle': textures['particle']}}, indent=2) + '\n')
 
 
 if __name__ == '__main__':

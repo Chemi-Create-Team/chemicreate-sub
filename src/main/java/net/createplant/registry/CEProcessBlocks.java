@@ -24,11 +24,16 @@ public final class CEProcessBlocks {
     public static final DeferredBlock<CoolerRadiatorBlock> OPEN_COOLING_RADIATOR = BLOCKS.registerBlock("open_cooling_radiator", CoolerRadiatorBlock::new, BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).noOcclusion());
     public static final DeferredBlock<CoolingFanBlock> COOLING_FAN = BLOCKS.registerBlock("cooling_fan", CoolingFanBlock::new, BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).noOcclusion());
     public static final DeferredBlock<CoolingFanShroudBlock> COOLING_FAN_SHROUD = BLOCKS.registerBlock("cooling_fan_shroud", CoolingFanShroudBlock::new, BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).noOcclusion().dynamicShape().forceSolidOn());
-    public static final DeferredBlock<CentrifugalTurbomachineBlock> CENTRIFUGAL_TURBOMACHINE = BLOCKS.registerBlock("centrifugal_turbomachine", CentrifugalTurbomachineBlock::new, CETurbomachine.properties());
+    public static final DeferredBlock<CentrifugalTurbomachineBlock> CENTRIFUGAL_COMPRESSOR = BLOCKS.registerBlock("centrifugal_compressor", properties -> new CentrifugalTurbomachineBlock(properties, false), CETurbomachine.properties());
+    public static final DeferredBlock<CentrifugalTurbomachineBlock> EXPANSION_TURBINE = BLOCKS.registerBlock("expansion_turbine", properties -> new CentrifugalTurbomachineBlock(properties, true), CETurbomachine.properties());
     public static final DeferredBlock<net.createplant.block.DirectContactCoolerBlock> DIRECT_CONTACT_COOLER = BLOCKS.registerBlock("direct_contact_cooler", net.createplant.block.DirectContactCoolerBlock::new, BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).noOcclusion());
     static {
         ITEMS.registerSimpleBlockItem(DIRECT_CONTACT_COOLER);
-        ITEMS.registerItem("centrifugal_turbomachine", properties -> new net.createplant.block.CentrifugalTurbomachineItem(CENTRIFUGAL_TURBOMACHINE.get(), properties));
+        ITEMS.registerItem("centrifugal_compressor", properties -> new net.createplant.block.CentrifugalTurbomachineItem(CENTRIFUGAL_COMPRESSOR.get(), properties));
+        ITEMS.registerItem("expansion_turbine", properties -> new net.createplant.block.CentrifugalTurbomachineItem(EXPANSION_TURBINE.get(), properties));
+        // Old worlds: the centrifugal turbomachine (compressor and expander in one) becomes the compressor.
+        BLOCKS.addAlias(CreatePlant.location("centrifugal_turbomachine"), CreatePlant.location("centrifugal_compressor"));
+        ITEMS.addAlias(CreatePlant.location("centrifugal_turbomachine"), CreatePlant.location("centrifugal_compressor"));
         ITEMS.registerSimpleBlockItem(COOLER_RADIATOR);
         ITEMS.registerSimpleBlockItem(OPEN_COOLING_RADIATOR);
         ITEMS.registerSimpleBlockItem(COOLING_FAN);

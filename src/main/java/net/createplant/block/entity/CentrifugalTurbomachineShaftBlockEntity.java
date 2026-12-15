@@ -5,25 +5,18 @@ import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import net.createplant.block.CentrifugalTurbomachinePartBlock;
 import net.createplant.registry.CETurbomachine;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 
-/** An eye of the turbomachine: its outer face takes a Create shaft or a gas pipe. The turning eye is the drive and carries the machine's stress load, negative while the machine expands gas and returns shaft work. */
-public class CentrifugalTurbomachineEyeBlockEntity extends KineticBlockEntity {
+/** The shaft end of the turbomachine, behind the bearing housing: its outer face takes a Create shaft. It is the drive and carries the machine's stress load, negative while the machine expands gas and returns shaft work. */
+public class CentrifugalTurbomachineShaftBlockEntity extends KineticBlockEntity {
     private float load;
 
-    public CentrifugalTurbomachineEyeBlockEntity(BlockPos pos, BlockState state) { super(CETurbomachine.EYE_ENTITY.get(), pos, state); }
+    public CentrifugalTurbomachineShaftBlockEntity(BlockPos pos, BlockState state) { super(CETurbomachine.SHAFT_ENTITY.get(), pos, state); }
 
     public CentrifugalTurbomachineBlockEntity machine() {
         BlockPos centre = CentrifugalTurbomachinePartBlock.centre(worldPosition, getBlockState());
         return level == null || isRemoved() ? null : net.createplant.block.CentrifugalTurbomachineBlock.machineAt(level, centre);
-    }
-
-    public IFluidHandler port(Direction side) {
-        var machine = side == CentrifugalTurbomachinePartBlock.outward(getBlockState()) ? machine() : null;
-        return machine == null ? null : machine.intake(getBlockState().getValue(CentrifugalTurbomachinePartBlock.Z) == 0 ? 0 : 1);
     }
 
     public void setLoad(float next) {
@@ -32,7 +25,7 @@ public class CentrifugalTurbomachineEyeBlockEntity extends KineticBlockEntity {
         if (hasNetwork()) getOrCreateNetwork().updateStressFor(this, calculateStressApplied());
     }
 
-    /** The shaft power in stress units that the rest of this eye's network draws, so the machine's own load never feeds back. */
+    /** The shaft power in stress units that the rest of this shaft's network draws, so the machine's own load never feeds back. */
     public double demand() {
         if (!hasNetwork()) return 0;
         var network = getOrCreateNetwork();

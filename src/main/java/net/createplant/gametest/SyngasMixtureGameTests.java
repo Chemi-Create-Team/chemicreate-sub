@@ -317,7 +317,7 @@ public final class SyngasMixtureGameTests {
             h.assertTrue(MixtureHelper.isMixture(outlet) && n2 > 0 && Math.abs(h2 - 3 * n2) <= 3, "The outlet is a mixture in the fed 1 : 3 ratio: " + n2 + " N2, " + h2 + " H2");
             h.assertTrue(n2 + h2 + machine.inlet().getFluidAmount() == 800, "No gas is lost: " + n2 + " + " + h2 + " + " + machine.inlet().getFluidAmount());
             h.assertTrue(ratio > 10, "The mixture, not hydrogen alone, sets the pressure ratio: " + ratio);
-            h.assertTrue(backNozzle.fill(nitrogen, FluidAction.SIMULATE) == 0, "The nozzle on the driven side stays shut");
+            h.assertTrue(backNozzle == null, "The compressor has a single suction nozzle, beside the eye");
             h.succeed();
         });
     }

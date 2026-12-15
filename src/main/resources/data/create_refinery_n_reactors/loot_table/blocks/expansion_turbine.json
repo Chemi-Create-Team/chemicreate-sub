@@ -6,7 +6,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "create_refinery_n_reactors:centrifugal_turbomachine"
+          "name": "create_refinery_n_reactors:expansion_turbine"
         }
       ],
       "conditions": [

@@ -4,7 +4,7 @@
   "pattern": [
     "THT",
     "GCG",
-    "TPT"
+    "TP "
   ],
   "key": {
     "T": {
@@ -24,7 +24,7 @@
     }
   },
   "result": {
-    "id": "create_refinery_n_reactors:centrifugal_turbomachine",
+    "id": "create_refinery_n_reactors:centrifugal_compressor",
     "count": 1
   }
 }
