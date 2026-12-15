@@ -4,6 +4,8 @@
 
 [テストワールド ZIP](gunpowder-world.zip)（ワールド名「Create-Plant liquid nitrogen plant」。液体窒素プラントの北、z=-30 から -63 が火薬プラントです）
 
+> **後継**: 同じ工程（窒素と水素 → 圧縮 → アンモニア → 硝酸 → 硝酸アンモニウム → 火薬）は、0.52.64 以降の[アンモニア火薬ワールド](ammonia-gunpowder.md)（`ammonia-gunpowder-world.zip`、液体窒素はクリエイティブの保冷タンク、通し運転済み）が置き換えます。こちらのZIPは旧 `centrifugal_turbomachine` を含む履歴用で、再生成していません。0.52.66 以降は古いワールドの `Expand=1` の機械が膨張タービンとして読み込まれます。新しく遊ぶ・確認するときはアンモニア火薬ワールドを使ってください。
+
 検証（`-Dcreateplant.liquidNitrogenPlaytest=true -Dcreateplant.gunpowderPlaytest=true`）: 常温の空気から始めて t=8029（401 s）で最初の火薬 2 個、VERIFIED（0.39.8、配管はクリエイト標準の流量）。窒素は液体窒素プラントの約0.057 mB/s で決まるので、その後の生産はこの速さに合わせて続きます。
 
 ## 構成（地面は y=-60）

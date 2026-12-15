@@ -276,7 +276,13 @@ def mixtureContentsTest = tasks.register("mixtureContentsTest", JavaExec) {
     mainClass = "net.createplant.mixture.MixtureContentsTest"
     javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
 }
-tasks.named("check") { dependsOn mixtureContentsTest }
+def legacyExpanderTest = tasks.register("legacyExpanderTest", JavaExec) {
+    dependsOn tasks.named("testClasses")
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = "net.createplant.block.entity.LegacyExpanderTest"
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+}
+tasks.named("check") { dependsOn mixtureContentsTest, legacyExpanderTest }
 
 tasks.named("jar", Jar) { from sourceSets.api.output }
 def apiJar = tasks.register("apiJar", Jar) {

@@ -5,6 +5,7 @@ import java.util.Locale;
 import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import net.createplant.block.CentrifugalTurbomachineBlock;
+import net.createplant.registry.CEProcessBlocks;
 import net.createplant.chemistry.Moles;
 import net.createplant.registry.CETurbomachine;
 import net.createplant.thermal.Compression;
@@ -21,6 +22,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -42,7 +44,7 @@ public class CentrifugalTurbomachineBlockEntity extends KineticBlockEntity imple
     private int flow, pressureCredit;
     private float load;
     private double work, ratio, efficiency, available;
-    private boolean dirty, suppressDrop;
+    private boolean dirty, suppressDrop, legacyExpander;
     private long lastSync = -20;
 
     public CentrifugalTurbomachineBlockEntity(BlockPos pos, BlockState state) {
@@ -139,7 +141,16 @@ public class CentrifugalTurbomachineBlockEntity extends KineticBlockEntity imple
     /** Old 3x3x3 machines drop the cells in front of and behind their centre layer when they load. */
     @Override public void initialize() {
         super.initialize();
-        if (level instanceof ServerLevel server) CentrifugalTurbomachineBlock.removeLegacy(server, worldPosition, getBlockState().getValue(CentrifugalTurbomachineBlock.FACING));
+        if (level instanceof ServerLevel server) {
+            var facing = getBlockState().getValue(CentrifugalTurbomachineBlock.FACING);
+            CentrifugalTurbomachineBlock.removeLegacy(server, worldPosition, facing);
+            if (legacyExpander) { // the old shared block was aliased to the compressor; its Expand=1 entity was an expander
+                legacyExpander = false;
+                var turbine = CEProcessBlocks.EXPANSION_TURBINE.get().defaultBlockState().setValue(CentrifugalTurbomachineBlock.FACING, facing);
+                server.setBlock(worldPosition, turbine, Block.UPDATE_ALL);
+                CentrifugalTurbomachineBlock.placeParts(server, worldPosition, turbine);
+            }
+        }
     }
 
     @Override public void tick() {
@@ -309,6 +320,7 @@ public class CentrifugalTurbomachineBlockEntity extends KineticBlockEntity imple
         super.read(tag, lookup, clientPacket);
         inlet.readFromNBT(lookup, tag.getCompound("Inlet"));
         outlet.readFromNBT(lookup, tag.getCompound("Outlet"));
+        if (!clientPacket) legacyExpander = isLegacyExpander(tag, expand);
         if (!clientPacket) return;
         status = tag.getString("Status");
         flow = tag.getInt("Flow");
@@ -317,4 +329,7 @@ public class CentrifugalTurbomachineBlockEntity extends KineticBlockEntity imple
         efficiency = tag.getDouble("Efficiency");
         available = tag.getDouble("Available");
     }
+
+    /** Worlds from before the compressor/turbine split saved {@code Expand=1} on an entity whose block now loads as a compressor. */
+    public static boolean isLegacyExpander(CompoundTag tag, boolean blockExpands) { return !blockExpands && tag.getBoolean("Expand"); }
 }
