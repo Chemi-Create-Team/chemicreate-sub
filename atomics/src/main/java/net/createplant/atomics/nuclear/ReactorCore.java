@@ -39,6 +39,7 @@ public final class ReactorCore {
     /** With the rods out: the wandering reactivity, the radial tilt of the power, and each fuel column's place across the core. */
     private double wander, tiltX, tiltZ, instability;
     private double[] columnX = new double[0], columnZ = new double[0];
+    private static final int FORM_HOLD_TICKS = 100;
     private int clock;
     private double[] axialFlux = new double[0], axialImportance = new double[0], fuelRadial = new double[0], fuelWeights = new double[0], rodRadial = new double[0], load = new double[0];
     private double[][] cellShare = new double[0][], pendingBurn = new double[0][];
@@ -626,7 +627,10 @@ public final class ReactorCore {
             int individual = individualTargets.getOrDefault(new RodKey(bottom, slot), -1);
             double automatic = automaticTarget();
             double target = individual >= 0 ? individual / 100d : automatic >= 0 ? automatic / 100d : setting;
-            float wanted = (float) (Math.round((scram ? 1 : target) * travel * 512) / 512d);
+            // A core that has just formed (world load, rescan) has no console lease yet: the rods stay where the channels saved them until the
+            // console asserts its target, instead of running out to the cap's default setting of 0 and sending the fresh core prompt critical.
+            boolean settling = clock <= FORM_HOLD_TICKS && individual < 0 && automatic < 0;
+            float wanted = settling && !scram ? now : (float) (Math.round((scram ? 1 : target) * travel * 512) / 512d);
             float capacity = jammed ? 0 : scram ? Math.max(driven, drop) : driven;
             float moved = (float) Math.copySign(Math.min(Math.abs(wanted - now), capacity), wanted - now);
             if (capacity > 0 && moved != 0) channel.controlDepth(slot, now + moved);
