@@ -114,4 +114,25 @@ public final class SeparatorDrumGameTests {
         h.assertTrue(root.feed().isEmpty() && root.held().getAmount()==total%ratio,"The sub-millibucket remainder is held, and it survived the reload");
         h.assertTrue(liquid*ratio+root.held().getAmount()+gas==300*parcels,"Condensed vapour, held remainder and passed gas add up to the feed");h.succeed();
     }
+
+    @GameTest(template="test_fractionation",timeoutTicks=200)
+    public static void theStatusStaysCondensingForTheLatchAfterTheLastParcelThenWaitsForFeed(GameTestHelper h){
+        var level=h.getLevel();var at=h.absolutePos(new BlockPos(2,2,2));var root=column(level,at,2);
+        h.assertTrue(root.status().equals("no_feed"),"A drum with no feed waits for it");
+        h.assertTrue(port(level,at.above(),Direction.NORTH).fill(HaberBoschGameTests.coldLoop(9000),EXECUTE)==9000,"The drum takes the cold loop gas");
+        h.runAfterDelay(10,()->{
+            h.assertTrue(root.feed().isEmpty() && root.status().equals("condensing") && !root.condensate().isEmpty(),"The parcel passed through in one step: "+root.status());
+            h.runAfterDelay(60,()->{
+                h.assertTrue(root.status().equals("condensing"),"With no feed the status is still condensing inside the latch: "+root.status());
+                h.runAfterDelay(80,()->{h.assertTrue(root.status().equals("no_feed"),"After the latch it waits for feed: "+root.status());h.succeed();});
+            });
+        });
+    }
+
+    @GameTest(template="test_fractionation",timeoutTicks=200)
+    public static void aTwoPhaseStreamSplitOnArrivalShowsSeparatingForTheLatch(GameTestHelper h){
+        var level=h.getLevel();var at=h.absolutePos(new BlockPos(2,2,2));var root=column(level,at,2);
+        h.assertTrue(port(level,at.above(),Direction.NORTH).fill(TwoPhaseGameTests.wetStream(1000,.5),EXECUTE)>0,"The drum takes a two-phase stream");
+        h.runAfterDelay(20,()->{h.assertTrue(root.status().equals("separating"),"The split stream shows as separating: "+root.status());h.succeed();});
+    }
 }

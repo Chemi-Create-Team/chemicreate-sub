@@ -501,7 +501,7 @@ public final class GoggleSpec {
         var process = status.equals("condensing") && !separator.condensate().isEmpty() ? Component.translatable(K + "job.condensing", formula(separator.condensate()))
             : status.equals("separating") ? Component.translatable(K + "job.separating") : null;
         var need = status.equals("warm") && separator.needKelvin() > 0 ? Component.translatable(K + "need.max", FluidState.temperatureText(separator.needKelvin()).getString()) : null;
-        return new Readout(running, status, status.equals("unformed") ? Component.translatable("separator." + CreatePlant.MOD_ID + ".short") : statusText(status, K + "separator."), false, process, -1, tanks, null,
+        return new Readout(running, status, status.equals("unformed") ? Component.translatable("separator." + CreatePlant.MOD_ID + ".short") : need != null ? Component.translatable(K + "separator.warm", FluidState.temperatureText(separator.needKelvin())) : statusText(status, K + "separator."), false, process, -1, tanks, null,
             refused ? separator.refusedKelvin() : stream.isEmpty() ? Double.NaN : FluidState.kelvin(stream), refused ? separator.refusedPascal() : stream.isEmpty() ? Double.NaN : FluidState.pascal(stream), need, null, null,
             Component.translatable(K + "structure", separator.getWidth(), separator.getHeight()), separator);
     }

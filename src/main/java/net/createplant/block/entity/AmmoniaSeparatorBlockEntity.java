@@ -30,6 +30,9 @@ public class AmmoniaSeparatorBlockEntity extends PlantFluidTankBlockEntity imple
     private FluidStack held=FluidStack.EMPTY;
     private float needKelvin,refusedKelvin,refusedPascal;
     private long workedAt=-1000,refusedAt=-1000,thinAt=-1000;
+    private static final int LATCH=100;
+    /** What the drum last did, held for {@link #LATCH} ticks while the next parcel is on its way: "condensing" or "separating" (a two-phase stream split on arrival). */
+    private String worked="condensing";
     private Direction front=Direction.NORTH;
     public AmmoniaSeparatorBlockEntity(BlockPos pos,BlockState state){super(pos,state);}
     private ThermalFluidTank tank(){return new ThermalFluidTank(16000,f->changed()){@Override protected double ratingPascal(){return 200e5;}};}
@@ -103,7 +106,7 @@ public class AmmoniaSeparatorBlockEntity extends PlantFluidTankBlockEntity imple
         if(boiling<=0)return "no_feed";
         long now=level.getGameTime();
         if(cold)thinAt=now;
-        else if(now-thinAt<100)return refusal; // a lone gas of a stream already refused as too thin
+        else if(now-thinAt<LATCH)return refusal; // a lone gas of a stream already refused as too thin
         needKelvin=(float)boiling;refusedKelvin=(float)FluidState.kelvin(stream);refusedPascal=(float)FluidState.pascal(stream);refusedAt=now;refusal=cold ? "thin" : "warm";
         return refusal;
     }
@@ -145,14 +148,15 @@ public class AmmoniaSeparatorBlockEntity extends PlantFluidTankBlockEntity imple
         if(!ready() || !Double.isFinite(seconds) || seconds<=0)return;
         var recipe=water.isEmpty() && steam.isEmpty() ? recipe(feed.getFluid()) : null;
         if(recipe==null){
+            ProductionMonitor.plan(this,capacity()*4,0,0); // it takes in its whole feed each step
             var result=condense();
             boolean condensed=result.equals("condensing");
-            if(condensed)workedAt=level.getGameTime();
-            // A stream arrives in batches and a warm one is refused at the port: hold what it last did for a few seconds while the next is on its way: condensing, else the reason a stream was refused.
             long now=level.getGameTime();
-            var shown=!result.equals("no_feed") ? result : now-workedAt<100 ? "condensing" : now-refusedAt<100 ? refusal : result;
+            if(condensed){workedAt=now;worked="condensing";}
+            // A stream arrives in batches and a warm one is refused at the port: hold what it last did while the next is on its way: condensing or splitting, else the reason a stream was refused.
+            var shown=!result.equals("no_feed") ? result : now-workedAt<LATCH ? worked : now-refusedAt<LATCH ? refusal : result;
             setStatus(shown);
-            ProductionMonitor.limitedBy(this,shown.equals("condensing") ? "rated" : shown.equals("no_feed") ? "feed" : shown);
+            ProductionMonitor.limitedBy(this,shown.equals("condensing") || shown.equals("separating") ? "rated" : shown.equals("no_feed") ? "feed" : shown);
             setSeparating(condensed);return;
         }
         int size=getWidth()*getWidth()*getHeight();
@@ -178,7 +182,7 @@ public class AmmoniaSeparatorBlockEntity extends PlantFluidTankBlockEntity imple
         if(isWater ? chemicalContents() : !water.isEmpty() || !steam.isEmpty())return 0;
         var liquidTank=isWater ? water : liquid;var gasTank=isWater ? steam : recycle;
         int taken=TwoPhase.divide(stream,liquidTank,gasTank,action);
-        if(taken>0 && action.execute())changed();
+        if(taken>0 && action.execute()){workedAt=level.getGameTime();worked="separating";changed();}
         return taken;
     }
     private void setSeparating(boolean active){if(separating!=active){separating=active;syncNeeded=true;}}
@@ -210,9 +214,7 @@ public class AmmoniaSeparatorBlockEntity extends PlantFluidTankBlockEntity imple
         public FluidStack drain(FluidStack stack,FluidAction action){return FluidThermal.compatible(getFluidInTank(0),stack) ? drain(stack.getAmount(),action) : FluidStack.EMPTY;}
     }
     @Override public boolean addToGoggleTooltip(List<Component> text,boolean sneaking){
-        var root=owner();text.add(getBlockState().getBlock().getName());if(root==null){text.add(Component.translatable("separator.create_refinery_n_reactors.short"));return true;}
-        var source=root.feed.isEmpty() ? root.steam.getFluid() : root.feed.getFluid();if(!source.isEmpty())text.add(FluidThermal.readout(source));
-        text.add(Component.translatable("grade.create_refinery_n_reactors.separator",root.feed.getFluidAmount(),root.liquid.getFluidAmount()+root.water.getFluidAmount(),root.recycle.getFluidAmount()+root.steam.getFluidAmount()));return true;
+        text.add(getBlockState().getBlock().getName());if(owner()==null)text.add(Component.translatable("separator.create_refinery_n_reactors.short"));return true;
     }
     @Override public void write(CompoundTag tag,HolderLookup.Provider lookup,boolean packet){super.write(tag,lookup,packet);var tanks=List.of(feed,liquid,recycle,water,steam);var names=List.of("Feed","Liquid","Recycle","SeparatorWater","SeparatorSteam");for(int i=0;i<tanks.size();i++)tag.put(names.get(i),tanks.get(i).writeToNBT(lookup,new CompoundTag()));tag.putDouble("Progress",progress);if(!held.isEmpty())tag.put("Held",held.save(lookup));tag.putString("Front",front.getSerializedName());if(packet){tag.putBoolean("Separating",separating);tag.putString("Status",status);tag.putFloat("Need",needKelvin);tag.putFloat("RefusedK",refusedKelvin);tag.putFloat("RefusedPa",refusedPascal);if(!condensate.isEmpty())tag.put("Condensate",condensate.save(lookup));}}
     @Override public void read(CompoundTag tag,HolderLookup.Provider lookup,boolean packet){super.read(tag,lookup,packet);resize();var tanks=List.of(feed,liquid,recycle,water,steam);var names=List.of("Feed","Liquid","Recycle","SeparatorWater","SeparatorSteam");for(int i=0;i<tanks.size();i++)tanks.get(i).readFromNBT(lookup,tag.getCompound(names.get(i)));held=tag.contains("Held") ? FluidStack.parseOptional(lookup,tag.getCompound("Held")) : FluidStack.EMPTY;var recipe=recipe(feed.getFluid());double saved=tag.getDouble("Progress");progress=recipe!=null && Double.isFinite(saved) ? Math.clamp(saved,0,recipe.ticks()-1) : 0;var side=Direction.byName(tag.getString("Front"));front=side!=null && side.getAxis().isHorizontal() ? side : Direction.NORTH;separating=packet && tag.getBoolean("Separating");status=packet && tag.contains("Status") ? tag.getString("Status") : "no_feed";needKelvin=packet ? tag.getFloat("Need") : 0;refusedKelvin=packet ? tag.getFloat("RefusedK") : 0;refusedPascal=packet ? tag.getFloat("RefusedPa") : 0;condensate=packet && tag.contains("Condensate") ? FluidStack.parseOptional(lookup,tag.getCompound("Condensate")) : FluidStack.EMPTY;portEpoch++;if(level!=null)invalidateCapabilities();}
