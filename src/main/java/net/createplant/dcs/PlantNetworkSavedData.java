@@ -5,6 +5,7 @@ import net.minecraft.core.GlobalPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.*;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.saveddata.SavedData;
 
 /** The plant networks of one server: which field transmitters belong together, what each measures and its P&ID tag. Kept on the overworld. */
@@ -16,6 +17,8 @@ public class PlantNetworkSavedData extends SavedData {
         public UUID owner;
         public String name;
         public final LinkedHashMap<GlobalPos,Node> nodes=new LinkedHashMap<>();
+        /** The pipe runs between nodes, refreshed by {@link #rescan}. */
+        public List<PipeTopology.Edge> edges=List.of();
         Network(UUID id,UUID owner) { this.owner=owner;this.name="PLANT-"+id.toString().substring(0,4); }
     }
 
@@ -55,6 +58,12 @@ public class PlantNetworkSavedData extends SavedData {
         setDirty();
     }
 
+    /** Rescans the pipes of the network. Called when a node's device changes, a transmitter is removed, and by the P&ID rescan button. */
+    public void rescan(ServerLevel level,Network group) {
+        group.edges=PipeTopology.scan(level,group);
+        setDirty();
+    }
+
     public void unregister(GlobalPos transmitter) {
         var group=networkOf(transmitter);
         if (group==null) return;
@@ -87,6 +96,14 @@ public class PlantNetworkSavedData extends SavedData {
                 entry.putFloat("x",node.canvasX);entry.putFloat("y",node.canvasY);
                 nodes.add(entry);
             });
+            var edges=new ListTag();
+            for (var edge:group.edges) {
+                var entry=new CompoundTag();
+                entry.putString("from",edge.from());entry.putString("to",edge.to());entry.putString("fluid",edge.fluid());
+                entry.putInt("length",edge.length());entry.putInt("direction",edge.direction());entry.putBoolean("unverified",edge.unverified());
+                edges.add(entry);
+            }
+            tag.put("edges",edges);
             tag.put("nodes",nodes);
             list.add(tag);
         });
@@ -111,6 +128,12 @@ public class PlantNetworkSavedData extends SavedData {
                 var pos=decode(nodeTag.get("pos"));
                 if (pos!=null) group.nodes.put(pos,node);
             }
+            var edges=new ArrayList<PipeTopology.Edge>();
+            for (var raw:tag.getList("edges",Tag.TAG_COMPOUND)) {
+                var e=(CompoundTag)raw;
+                edges.add(new PipeTopology.Edge(e.getString("from"),e.getString("to"),e.getString("fluid"),e.getInt("length"),e.getInt("direction"),e.getBoolean("unverified")));
+            }
+            group.edges=List.copyOf(edges);
             data.networks.put(id,group);
         }
         return data;

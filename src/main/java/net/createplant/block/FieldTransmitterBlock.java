@@ -100,7 +100,13 @@ public class FieldTransmitterBlock extends FaceAttachedHorizontalDirectionalBloc
     }
 
     @Override protected void onRemove(BlockState state,Level level,BlockPos pos,BlockState newState,boolean moved) {
-        if (!state.is(newState.getBlock()) && level instanceof ServerLevel server) PlantNetworkSavedData.get(server.getServer()).unregister(GlobalPos.of(level.dimension(),pos));
+        if (!state.is(newState.getBlock()) && level instanceof ServerLevel server) {
+            var data=PlantNetworkSavedData.get(server.getServer());
+            var self=GlobalPos.of(level.dimension(),pos);
+            var group=data.networkOf(self);
+            data.unregister(self);
+            if (group!=null) data.rescan(server,group);
+        }
         super.onRemove(state,level,pos,newState,moved);
     }
 

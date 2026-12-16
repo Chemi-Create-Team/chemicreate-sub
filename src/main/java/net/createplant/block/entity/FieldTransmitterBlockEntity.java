@@ -76,6 +76,7 @@ public class FieldTransmitterBlockEntity extends SmartBlockEntity implements IHa
         if (!Objects.equals(found,device) || kind==null && !type.isEmpty() || kind!=null && !kind.name().equals(type) || node==null || networkName.isEmpty() || !Objects.equals(node.tag==null ? "" : node.tag,tag)) {
             data.update(network,self,found==null ? null : GlobalPos.of(level.dimension(),found),kind);
             node=data.network(network).nodes.get(self);
+            data.rescan((net.minecraft.server.level.ServerLevel)level,data.network(network));
             device=found;type=kind==null ? "" : kind.name();tag=node.tag==null ? "" : node.tag;
             networkName=data.network(network).name;
             if (getBlockState().getValue(FieldTransmitterBlock.LINKED)!=(found!=null)) level.setBlock(worldPosition,getBlockState().setValue(FieldTransmitterBlock.LINKED,found!=null),3);

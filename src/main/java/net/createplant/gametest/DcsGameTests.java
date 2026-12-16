@@ -6,6 +6,8 @@ import net.createplant.CreatePlant;
 import net.createplant.block.FieldTransmitterBlock;
 import net.createplant.block.entity.FieldTransmitterBlockEntity;
 import net.createplant.dcs.DeviceType;
+import java.util.List;
+import net.createplant.dcs.PipeTopology;
 import net.createplant.dcs.PlantNetworkSavedData;
 import net.createplant.registry.*;
 import net.minecraft.core.*;
@@ -144,6 +146,127 @@ public class DcsGameTests {
             var be=(FieldTransmitterBlockEntity)h.getBlockEntity(SIDE);
             h.assertTrue(be.device()==null && !h.getBlockState(SIDE).getValue(FieldTransmitterBlock.LINKED),"Nothing is read");
             h.assertTrue(node(h,SIDE)!=null && node(h,SIDE).device==null,"The node is registered without a device");
+            h.succeed();
+        });
+    }
+
+    private static final BlockPos LINE=TANK.south();
+
+    private static java.util.UUID network() { return java.util.UUID.randomUUID(); }
+
+    /** A transmitter east of {@code target}, joined to network {@code id} (a pipe is no support for the item, so it is set directly). */
+    private static void attach(GameTestHelper h,java.util.UUID id,BlockPos target) {
+        h.setBlock(target.east(),onEastOf());
+        var be=h.getBlockEntity(target.east());
+        var nbt=be.saveCustomOnly(h.getLevel().registryAccess());
+        nbt.putUUID("network",id);
+        be.loadCustomOnly(nbt,h.getLevel().registryAccess());
+    }
+
+    private static BlockState pipe(Direction.Axis axis) { return AllBlocks.FLUID_PIPE.getDefaultState(); }
+
+    /** Pipes (or the given state) along +Z from {@code from}, then every pipe re-reads its neighbours so the joints form. */
+    private static void run(GameTestHelper h,BlockPos from,int count,BlockState state) {
+        for (int i=0;i<count;i++) h.setBlock(from.south(i),state);
+        for (int i=0;i<count;i++) reconnect(h,from.south(i));
+    }
+
+    private static void reconnect(GameTestHelper h,BlockPos pos) {
+        var abs=h.absolutePos(pos);
+        var state=h.getLevel().getBlockState(abs);
+        if (state.is(AllBlocks.FLUID_PIPE.get())) h.getLevel().setBlock(abs,net.minecraft.world.level.block.Block.updateFromNeighbourShapes(state,h.getLevel(),abs),3);
+    }
+
+    private static List<PipeTopology.Edge> edges(GameTestHelper h,BlockPos transmitter) {
+        var id=((FieldTransmitterBlockEntity)h.getBlockEntity(transmitter)).network();
+        return data(h).network(id).edges;
+    }
+
+    private static PipeTopology.Edge between(List<PipeTopology.Edge> edges,String a,String b) {
+        return edges.stream().filter(e->java.util.Set.of(e.from(),e.to()).equals(java.util.Set.of(a,b))).findFirst().orElse(null);
+    }
+
+    private static BlockState smart() { return CEHeating.SMART_PIPE.get().defaultBlockState().setValue(BlockStateProperties.AXIS,Direction.Axis.Z); }
+
+    /** Tank, {@code before} pipes, a smart pipe, {@code after} pipes, a second tank, all along +Z; the tanks and the smart pipe get transmitters. */
+    private static BlockPos line(GameTestHelper h,int before,int after,BlockState middle) {
+        var stack=network();
+        var valve=LINE.south(before);
+        var end=valve.south(after+1);
+        h.setBlock(TANK,AllBlocks.FLUID_TANK.getDefaultState());
+        h.setBlock(end,AllBlocks.FLUID_TANK.getDefaultState());
+        run(h,LINE,before,pipe(Direction.Axis.Z));
+        h.setBlock(valve,middle);
+        run(h,valve.south(),after,pipe(Direction.Axis.Z));
+        for (int i=0;i<before;i++) reconnect(h,LINE.south(i));
+        for (int i=0;i<after;i++) reconnect(h,valve.south(i+1));
+        reconnect(h,valve);
+        attach(h,stack,TANK);
+        attach(h,stack,valve);
+        attach(h,stack,end);
+        return valve;
+    }
+
+    @GameTest(template="test_petrochemical",timeoutTicks=200)
+    public static void pipesBetweenNodesBecomeEdgesAroundTheValve(GameTestHelper h) {
+        line(h,3,2,smart());
+        h.runAfterDelay(100,()->{
+            var edges=edges(h,TANK.east());
+            var first=between(edges,"TK-101","CV-101");
+            var second=between(edges,"CV-101","TK-102");
+            h.assertTrue(first!=null && first.length()==3,"TK-101 to CV-101 is 3 pipes: "+edges);
+            h.assertTrue(second!=null && second.length()==2,"CV-101 to TK-102 is 2 pipes: "+edges);
+            h.assertTrue(between(edges,"TK-101","TK-102")==null && edges.size()==2,"The valve stops the walk: "+edges);
+            h.succeed();
+        });
+    }
+
+    @GameTest(template="test_petrochemical",timeoutTicks=200)
+    public static void aDeadEndPipeRunGivesNoEdge(GameTestHelper h) {
+        var stack=network();
+        h.setBlock(TANK,AllBlocks.FLUID_TANK.getDefaultState());
+        run(h,LINE,4,pipe(Direction.Axis.Z));
+        attach(h,stack,TANK);
+        h.runAfterDelay(60,()->{
+            h.assertTrue(edges(h,TANK.east()).isEmpty(),"No edge: "+edges(h,TANK.east()));
+            h.succeed();
+        });
+    }
+
+    @GameTest(template="test_petrochemical",timeoutTicks=200)
+    public static void aPumpInTheLineGivesTheEdgeADirection(GameTestHelper h) {
+        var stack=network();
+        var pump=LINE.south();
+        var valve=LINE.south(3);
+        h.setBlock(TANK,AllBlocks.FLUID_TANK.getDefaultState());
+        h.setBlock(LINE,pipe(Direction.Axis.Z));
+        h.setBlock(pump,AllBlocks.MECHANICAL_PUMP.getDefaultState().setValue(BlockStateProperties.FACING,Direction.SOUTH));
+        h.setBlock(LINE.south(2),pipe(Direction.Axis.Z));
+        h.setBlock(valve,smart());
+        for (int i=0;i<3;i++) reconnect(h,LINE.south(i));
+        attach(h,stack,TANK);
+        attach(h,stack,valve);
+        h.runAfterDelay(100,()->{
+            var edge=between(edges(h,TANK.east()),"TK-101","CV-101");
+            h.assertTrue(edge!=null && edge.length()==3,"The edge crosses the pump: "+edges(h,TANK.east()));
+            int expected=edge.from().equals("TK-101") ? 1 : -1;
+            h.assertTrue(edge.direction()==expected,"The pump pushes south, tank to valve: "+edge);
+            h.succeed();
+        });
+    }
+
+    @GameTest(template="test_petrochemical",timeoutTicks=400)
+    public static void aPipeMeshLongerThanTheCapTerminates(GameTestHelper h) {
+        var stack=network();
+        h.setBlock(TANK,AllBlocks.FLUID_TANK.getDefaultState());
+        for (int x=0;x<9;x++) for (int y=0;y<9;y++) for (int z=0;z<9;z++) h.setBlock(LINE.offset(x,y,z),pipe(Direction.Axis.Z));
+        for (int x=0;x<9;x++) for (int y=0;y<9;y++) for (int z=0;z<9;z++) reconnect(h,LINE.offset(x,y,z));
+        var corner=LINE.offset(8,8,8);
+        h.setBlock(corner,smart());
+        attach(h,stack,TANK);
+        attach(h,stack,corner);
+        h.runAfterDelay(100,()->{
+            h.assertTrue(edges(h,TANK.east()).isEmpty(),"The walk gives up after 512 pipes: "+edges(h,TANK.east()));
             h.succeed();
         });
     }
