@@ -5049,5 +5049,13 @@
   "dcs.create_refinery_n_reactors.pid.refused.full": "已拒绝：该网络的联锁已达上限32条。",
   "dcs.create_refinery_n_reactors.pid.refused.condition": "已拒绝：联锁条件仍然成立。",
   "instrument.create_refinery_n_reactors.status.tripped": "联锁跳闸",
-  "create_refinery_n_reactors.ponder.shared.dcs_terminal.interlock": "选中非阀门节点，点击“添加联锁”再点击调节阀即可创建规则：测量值越过阈值时，阀门无视回路和指令，被强制到跳闸开度并自保持，只有条件解除后按“复位”才能恢复。"
+  "create_refinery_n_reactors.ponder.shared.dcs_terminal.interlock": "选中非阀门节点，点击“添加联锁”再点击调节阀即可创建规则：测量值越过阈值时，阀门无视回路和指令，被强制到跳闸开度并自保持，只有条件解除后按“复位”才能恢复。",
+  "block.create_refinery_n_reactors.process_graphic_panel": "流程图形面板",
+  "item.create_refinery_n_reactors.instrument_link_tool": "仪表连接工具",
+  "gp.create_refinery_n_reactors.start_set": "已设置起点：%s",
+  "gp.create_refinery_n_reactors.no_start": "请先用工具点击一台设备",
+  "gp.create_refinery_n_reactors.invalid": "这里没有可连接的工厂设备",
+  "gp.create_refinery_n_reactors.placed": "已布置 %s 台设备",
+  "gp.create_refinery_n_reactors.too_small": "面板面积不足：需要 %s 个槽位",
+  "gp.create_refinery_n_reactors.empty": "请用仪表连接工具连接工厂"
 }

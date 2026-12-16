@@ -60,7 +60,7 @@ public final class PipeTopology {
     }
 
     /** The root of the machine {@code pos} belongs to (owner BE or Create multiblock controller), else null. */
-    private static BlockPos machine(ServerLevel level,BlockPos pos) {
+    static BlockPos machine(ServerLevel level,BlockPos pos) {
         var be=level.getBlockEntity(pos);
         if (be==null) return null;
         var owner=MachineReadings.owner(be);
@@ -69,14 +69,14 @@ public final class PipeTopology {
     }
 
     /** Whether fluid flows into the pipe at {@code pos} through its {@code side}. */
-    private static boolean inbound(ServerLevel level,BlockPos pos,Direction side) {
+    static boolean inbound(ServerLevel level,BlockPos pos,Direction side) {
         var pipe=FluidPropagator.getPipe(level,pos);
         var flow=pipe==null ? null : pipe.getFlow(side);
         return flow!=null && flow.inbound && !flow.fluid.isEmpty();
     }
 
     /** The registry id of the fluid flowing in the pipe at {@code pos}, or "" when it is empty or not a pipe. */
-    private static String fluid(ServerLevel level,BlockPos pos) {
+    static String fluid(ServerLevel level,BlockPos pos) {
         var pipe=FluidPropagator.getPipe(level,pos);
         if (pipe!=null) for (var side:Direction.values()) {
             var flow=pipe.getFlow(side);
@@ -85,7 +85,7 @@ public final class PipeTopology {
         return "";
     }
 
-    private static Set<BlockPos> footprint(ServerLevel level,BlockPos pos) {
+    static Set<BlockPos> footprint(ServerLevel level,BlockPos pos) {
         var set=new LinkedHashSet<BlockPos>();
         var device=level.getBlockEntity(pos);
         set.add(pos);

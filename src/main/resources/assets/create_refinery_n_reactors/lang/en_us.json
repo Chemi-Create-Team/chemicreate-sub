@@ -5049,5 +5049,13 @@
   "dcs.create_refinery_n_reactors.pid.refused.full": "Refused: the network already has the maximum of 32 interlocks.",
   "dcs.create_refinery_n_reactors.pid.refused.condition": "Refused: the interlock condition is still true.",
   "instrument.create_refinery_n_reactors.status.tripped": "Tripped by interlock",
-  "create_refinery_n_reactors.ponder.shared.dcs_terminal.interlock": "Select a non-valve node, press Add interlock and click a control valve to write a rule: when a reading crosses its threshold the valve is forced to its trip opening, beating any loop or command. The trip is latched until you press Reset, which works only once the condition has cleared."
+  "create_refinery_n_reactors.ponder.shared.dcs_terminal.interlock": "Select a non-valve node, press Add interlock and click a control valve to write a rule: when a reading crosses its threshold the valve is forced to its trip opening, beating any loop or command. The trip is latched until you press Reset, which works only once the condition has cleared.",
+  "block.create_refinery_n_reactors.process_graphic_panel": "Process Graphic Panel",
+  "item.create_refinery_n_reactors.instrument_link_tool": "Instrument Link Tool",
+  "gp.create_refinery_n_reactors.start_set": "Start set: %s",
+  "gp.create_refinery_n_reactors.no_start": "Click a machine with the tool first",
+  "gp.create_refinery_n_reactors.invalid": "No plant equipment to link here",
+  "gp.create_refinery_n_reactors.placed": "Placed %s units of equipment",
+  "gp.create_refinery_n_reactors.too_small": "Panel too small: %s slots required",
+  "gp.create_refinery_n_reactors.empty": "Link a plant with the Instrument Link Tool"
 }

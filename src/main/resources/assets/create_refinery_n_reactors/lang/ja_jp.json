@@ -5049,5 +5049,13 @@
   "dcs.create_refinery_n_reactors.pid.refused.full": "拒否：このネットワークのインターロックは上限の32件です。",
   "dcs.create_refinery_n_reactors.pid.refused.condition": "拒否：インターロックの条件がまだ成立しています。",
   "instrument.create_refinery_n_reactors.status.tripped": "インターロック作動",
-  "create_refinery_n_reactors.ponder.shared.dcs_terminal.interlock": "弁以外のノードを選んで「インターロック追加」を押し、調節弁をクリックするとルールを作成できます。計測値がしきい値を超えると、調節弁はループや操作に関係なくトリップ時開度に固定され、ラッチされます。復帰は条件が解消してから「リセット」を押したときだけ可能です。"
+  "create_refinery_n_reactors.ponder.shared.dcs_terminal.interlock": "弁以外のノードを選んで「インターロック追加」を押し、調節弁をクリックするとルールを作成できます。計測値がしきい値を超えると、調節弁はループや操作に関係なくトリップ時開度に固定され、ラッチされます。復帰は条件が解消してから「リセット」を押したときだけ可能です。",
+  "block.create_refinery_n_reactors.process_graphic_panel": "グラフィックパネル",
+  "item.create_refinery_n_reactors.instrument_link_tool": "計装リンクツール",
+  "gp.create_refinery_n_reactors.start_set": "起点を設定しました：%s",
+  "gp.create_refinery_n_reactors.no_start": "先に起点となる設備をクリックしてください",
+  "gp.create_refinery_n_reactors.invalid": "リンクできるプラント設備がありません",
+  "gp.create_refinery_n_reactors.placed": "%s 基の設備を配置しました",
+  "gp.create_refinery_n_reactors.too_small": "パネル面積が不足しています：必要スロット数 %s",
+  "gp.create_refinery_n_reactors.empty": "計装リンクツールでプラントをリンクしてください"
 }

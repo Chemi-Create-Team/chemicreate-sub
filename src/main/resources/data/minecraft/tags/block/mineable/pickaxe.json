@@ -12,6 +12,7 @@
     "create_refinery_n_reactors:instrument_panel",
     "create_refinery_n_reactors:field_transmitter",
     "create_refinery_n_reactors:dcs_terminal",
+    "create_refinery_n_reactors:process_graphic_panel",
     "create_refinery_n_reactors:tank_casing",
     "create_refinery_n_reactors:pressure_reducing_valve",
     "create_refinery_n_reactors:stainless_steel_pipe",
