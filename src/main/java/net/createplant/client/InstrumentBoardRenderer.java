@@ -74,7 +74,7 @@ public class InstrumentBoardRenderer extends SafeBlockEntityRenderer<InstrumentB
             // From the sending tube to the receiving one, with a half-circle hop over each crossing.
             var pts=points(routes.get(e),hops.get(e));
             float z=FRONT+.002f+e%4*.0004f;
-            for (int i=0;i+3<pts.size();i+=2) segment(glow,m,pts.get(i),pts.get(i+1),pts.get(i+2),pts.get(i+3),LW/2,z,rgb,255);
+            strand(glow,m,pts,z,rgb,edge.flowing() ? time : 0);
             if (edge.directed() && pts.size()>=4) {
                 int n=pts.size();
                 float tx=pts.get(n-2),ty=pts.get(n-1),dx=Math.signum(tx-pts.get(n-4)),dy=Math.signum(ty-pts.get(n-3));
@@ -158,6 +158,28 @@ public class InstrumentBoardRenderer extends SafeBlockEntityRenderer<InstrumentB
                 float f=len==0 ? 0 : (s-walked)/len,px=ax+(bx-ax)*f,py=ay+(by-ay)*f;
                 quad(glow,m,px-r,py-r,z,px+r,py-r,z,px+r,py+r,z,px-r,py+r,z,bright,255);
                 s+=spacing;
+            }
+            walked+=len;
+        }
+    }
+
+    /**
+     * A line drawn in short pieces whose colour wanders around the base, a little lighter or darker and a few degrees of hue either way, and drifts along
+     * the line while it flows, so the glow is uneven like a real lamp instead of one flat colour.
+     */
+    private static void strand(VertexConsumer glow,Matrix4f m,List<Float> pts,float z,int rgb,float time) {
+        float[] hsb=java.awt.Color.RGBtoHSB(rgb>>16&255,rgb>>8&255,rgb&255,null);
+        float walked=0,piece=1/32f;
+        for (int i=0;i+3<pts.size();i+=2) {
+            float ax=pts.get(i),ay=pts.get(i+1),bx=pts.get(i+2),by=pts.get(i+3),len=(float)Math.hypot(bx-ax,by-ay);
+            int n=Math.max(1,Math.round(len/piece));
+            for (int k=0;k<n;k++) {
+                float s=walked+len*(k+.5f)/n;
+                // Two waves of different length make the pattern look irregular; time moves it toward the receiving end.
+                float wave=(float)(Math.sin(s*9.1-time*2.2)*.6+Math.sin(s*23.7-time*3.9+1.3)*.4);
+                float hue=hsb[0]+wave*.07f,sat=Math.clamp(hsb[1]*(1-.25f*Math.abs(wave)),0,1),bri=Math.clamp(hsb[2]*(.72f+.3f*wave),0,1);
+                int c=java.awt.Color.HSBtoRGB(hue-(float)Math.floor(hue),sat,bri)&0xffffff;
+                segment(glow,m,ax+(bx-ax)*k/n,ay+(by-ay)*k/n,ax+(bx-ax)*(k+1)/n,ay+(by-ay)*(k+1)/n,LW/2,z,c,255);
             }
             walked+=len;
         }
