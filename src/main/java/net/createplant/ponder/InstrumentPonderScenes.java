@@ -8,6 +8,7 @@ import net.createmod.ponder.api.PonderPalette;
 import net.createmod.ponder.api.scene.SceneBuilder;
 import net.createmod.ponder.api.scene.SceneBuildingUtil;
 import net.createplant.block.InstrumentPanelBlock;
+import net.createplant.block.entity.FieldTransmitterBlockEntity;
 import net.createplant.block.entity.InstrumentPanelBlockEntity;
 import net.createplant.block.entity.SmartControlPipeBlockEntity;
 import net.createplant.registry.CEFluids;
@@ -24,7 +25,8 @@ import net.neoforged.neoforge.fluids.FluidStack;
 
 /** Smart control pipe and instrument panel; the scenes set the block entities' saved data directly, as a Ponder world runs no control loop. */
 public final class InstrumentPonderScenes {
-    private static final String PIPE = "ponder.create_refinery_n_reactors.smart_control_pipe.", PRESSURE = "ponder.create_refinery_n_reactors.smart_control_pressure.", PANEL = "ponder.create_refinery_n_reactors.instrument_panel.";
+    private static final String PIPE = "ponder.create_refinery_n_reactors.smart_control_pipe.", PRESSURE = "ponder.create_refinery_n_reactors.smart_control_pressure.", PANEL = "ponder.create_refinery_n_reactors.instrument_panel.", FIELD = "ponder.create_refinery_n_reactors.field_transmitter.";
+    private static final java.util.UUID NETWORK = java.util.UUID.fromString("5d1c0f3e-7a52-4e0b-9a43-0c6f2b8e1d11");
     private static final BlockPos SOURCE = new BlockPos(1, 1, 3), PUMP = new BlockPos(2, 1, 3), VALVE = new BlockPos(3, 1, 3), TANK = new BlockPos(5, 1, 3),
         LEFT = new BlockPos(3, 1, 1), RIGHT = new BlockPos(4, 1, 1), LAMP = new BlockPos(2, 1, 1);
     private InstrumentPonderScenes() { }
@@ -134,6 +136,53 @@ public final class InstrumentPonderScenes {
         scene.world().showSection(board, Direction.DOWN);
         say(scene, util, RIGHT, PANEL, "board");
         scene.markAsFinished();
+    }
+
+    /** Field transmitters; the scene sets their saved data directly, as a Ponder world runs no server tick to link them. */
+    public static void fieldTransmitter(SceneBuilder builder, SceneBuildingUtil util) {
+        var scene = start(builder, util, "field_transmitter", FIELD);
+        var tank = new BlockPos(2, 1, 3);
+        var onTank = new BlockPos(2, 1, 4);
+        var onValve = new BlockPos(4, 1, 4);
+        var onStone = new BlockPos(5, 1, 2);
+        var item = new ItemStack(CEHeating.FIELD_TRANSMITTER.asItem());
+        fill(scene, tank, 1500);
+        scene.world().hideSection(sel(onTank), Direction.UP);
+        scene.world().hideSection(sel(onValve), Direction.UP);
+        scene.world().hideSection(sel(onStone), Direction.UP);
+        scene.idle(5);
+        say(scene, util, tank, FIELD, "place");
+        scene.idle(40);
+        transmitter(scene, onTank, "TK-101", tank);
+        scene.world().showSection(sel(onTank), Direction.DOWN);
+        scene.idle(20);
+        say(scene, util, onTank, FIELD, "master");
+        outline(scene, tank);
+        scene.idle(50);
+        say(scene, util, onTank, FIELD, "copy");
+        scene.overlay().showControls(util.vector().topOf(onTank), Pointing.DOWN, 50).rightClick().withItem(item);
+        scene.idle(60);
+        say(scene, util, onValve, FIELD, "second");
+        transmitter(scene, onValve, "CV-101", new BlockPos(4, 1, 3));
+        scene.world().showSection(sel(onValve), Direction.DOWN);
+        scene.idle(60);
+        say(scene, util, onValve, FIELD, "goggles");
+        scene.overlay().showControls(util.vector().topOf(onValve), Pointing.DOWN, 50).rightClick().withItem(AllItems.GOGGLES.asStack());
+        scene.idle(60);
+        say(scene, util, onStone, FIELD, "unlinked");
+        scene.world().showSection(sel(onStone), Direction.DOWN);
+        scene.idle(60);
+        scene.markAsFinished();
+    }
+
+    private static void transmitter(CreateSceneBuilder scene, BlockPos at, String tag, BlockPos device) {
+        scene.world().modifyBlockEntityNBT(sel(at), FieldTransmitterBlockEntity.class, nbt -> {
+            nbt.putUUID("network", NETWORK);
+            nbt.put("device", NbtUtils.writeBlockPos(device));
+            nbt.putString("type", tag.startsWith("TK") ? "TANK" : "CONTROL_VALVE");
+            nbt.putString("tag", tag);
+            nbt.putString("networkName", "PLANT-1");
+        });
     }
 
     private static CreateSceneBuilder start(SceneBuilder builder, SceneBuildingUtil util, String id, String lang) {

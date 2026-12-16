@@ -116,7 +116,7 @@ public class CECreativeModeTabs {
             "tank_casing"),
         // Pipework, then control and safety, storage, vessels and reactors, separation, heat transfer, machinery, electrochemistry and power.
         List.of("stainless_steel_pipe", "stainless_steel_straight_pipe", "nickel_alloy_pipe", "zirconium_pipe", "ceramic_pipe", "stainless_steel_pump", "nickel_alloy_pump", "zirconium_pump"),
-        List.of("pressure_reducing_valve", "smart_control_pipe", "instrument_panel", "smart_boiler_controller", "relief_scrubber",
+        List.of("pressure_reducing_valve", "smart_control_pipe", "instrument_panel", "field_transmitter", "smart_boiler_controller", "relief_scrubber",
             "flare_tip"),
         List.of("stainless_boiler", "cryogenic_tank", "cryogenic_tank_2x2", "cryogenic_tank_3x3", "iron_tank", "gas_holder"),
         List.of("stirred_tank", "covered_stirred_tank", "vessel_stirrer", "reactor_impeller", "reactor_separator_core",

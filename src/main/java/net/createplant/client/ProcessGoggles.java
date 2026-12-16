@@ -73,6 +73,10 @@ public final class ProcessGoggles {
     }
 
     private static void appendSummary(BlockEntity source, List<Component> lines, boolean sneaking, Direction face) {
+        if (source instanceof net.createplant.block.entity.FieldTransmitterBlockEntity transmitter) {
+            GoggleSpec.render(lines, transmitter.readout(), sneaking);
+            return;
+        }
         var owner = MachineReadings.owner(source);
         if (owner == null) return;
         if (owner instanceof HorizontalTankBlockEntity tank && tank.hasBoilerGauge() && tank.boilerReading() == null) return;

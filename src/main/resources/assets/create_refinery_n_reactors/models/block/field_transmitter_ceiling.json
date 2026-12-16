@@ -1,0 +1,264 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "stainless": "create_refinery_n_reactors:block/stainless_steel_block",
+    "brass": "create:block/brass_casing",
+    "lcd": "create_refinery_n_reactors:block/dcs/transmitter_lcd",
+    "led": "create_refinery_n_reactors:block/dcs/led_red",
+    "particle": "#stainless"
+  },
+  "elements": [
+    {
+      "from": [
+        4,
+        0,
+        4
+      ],
+      "to": [
+        12,
+        1,
+        12
+      ],
+      "faces": {
+        "north": {
+          "texture": "#stainless",
+          "uv": [
+            4,
+            15,
+            12,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#stainless",
+          "uv": [
+            4,
+            15,
+            12,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#stainless",
+          "uv": [
+            4,
+            15,
+            12,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#stainless",
+          "uv": [
+            4,
+            15,
+            12,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#stainless",
+          "uv": [
+            4,
+            4,
+            12,
+            12
+          ]
+        },
+        "down": {
+          "texture": "#stainless",
+          "uv": [
+            4,
+            4,
+            12,
+            12
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        5,
+        1,
+        6
+      ],
+      "to": [
+        11,
+        10,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#stainless",
+          "uv": [
+            5,
+            6,
+            11,
+            15
+          ]
+        },
+        "south": {
+          "texture": "#stainless",
+          "uv": [
+            5,
+            6,
+            11,
+            15
+          ]
+        },
+        "east": {
+          "texture": "#stainless",
+          "uv": [
+            6,
+            6,
+            10,
+            15
+          ]
+        },
+        "west": {
+          "texture": "#stainless",
+          "uv": [
+            6,
+            6,
+            10,
+            15
+          ]
+        },
+        "up": {
+          "texture": "#stainless",
+          "uv": [
+            5,
+            6,
+            11,
+            10
+          ]
+        },
+        "down": {
+          "texture": "#stainless",
+          "uv": [
+            5,
+            6,
+            11,
+            10
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        5,
+        10,
+        6
+      ],
+      "to": [
+        11,
+        11,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#brass",
+          "uv": [
+            5,
+            5,
+            11,
+            6
+          ]
+        },
+        "south": {
+          "texture": "#brass",
+          "uv": [
+            5,
+            5,
+            11,
+            6
+          ]
+        },
+        "east": {
+          "texture": "#brass",
+          "uv": [
+            6,
+            5,
+            10,
+            6
+          ]
+        },
+        "west": {
+          "texture": "#brass",
+          "uv": [
+            6,
+            5,
+            10,
+            6
+          ]
+        },
+        "up": {
+          "texture": "#brass",
+          "uv": [
+            5,
+            6,
+            11,
+            10
+          ]
+        },
+        "down": {
+          "texture": "#brass",
+          "uv": [
+            5,
+            6,
+            11,
+            10
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        6,
+        6,
+        10
+      ],
+      "to": [
+        10,
+        9,
+        10.1
+      ],
+      "faces": {
+        "south": {
+          "texture": "#lcd",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "rotation": 180
+        }
+      }
+    },
+    {
+      "from": [
+        6,
+        3,
+        10
+      ],
+      "to": [
+        7,
+        4,
+        10.1
+      ],
+      "faces": {
+        "south": {
+          "texture": "#led",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "rotation": 180
+        }
+      }
+    }
+  ]
+}

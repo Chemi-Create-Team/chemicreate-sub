@@ -53,7 +53,9 @@ public final class InstrumentClientCheck {
         Shot.look("valve_close_level", -6.9, .95, -8.2, -6.5, .95, -6.5, false), Shot.look("valve_gauges", -6.5, 1.25, -5.7, -6.86, 1.1, -6.4, false),
         Shot.look("valve_open_0", .4, 1.15, -1.1, .4, 1.05, .4, false), Shot.look("valve_open_50", 3.4, 1.15, -1.1, 3.4, 1.05, .4, false), Shot.look("valve_open_100", 6.4, 1.15, -1.1, 6.4, 1.05, .4, false),
         Shot.look("seam_level_left", -6.0, .5, -7.7, -6.0, .5, -6.5, false), Shot.look("seam_level_right", -7.0, .5, -7.7, -7.0, .5, -6.5, false),
-        Shot.look("seam_down", -6.0, 2.0, -7.2, -6.0, .75, -6.5, false), Shot.look("seam_zoom_left", -6.3, 1.1, -8.3, -7, .6, -6.5, false), Shot.look("seam_zoom_right", -6.7, 1.1, -8.3, -6, .6, -6.5, false)
+        Shot.look("seam_down", -6.0, 2.0, -7.2, -6.0, .75, -6.5, false), Shot.look("seam_zoom_left", -6.3, 1.1, -8.3, -7, .6, -6.5, false), Shot.look("seam_zoom_right", -6.7, 1.1, -8.3, -6, .6, -6.5, false),
+        Shot.look("transmitter_warmup", 20.5, 1.1, 6.5, 20.5, .6, 8.5, true), Shot.look("transmitter_warmup2", 20.5, 1.1, 6.5, 20.5, .6, 8.5, true), Shot.look("transmitter_warmup3", 20.5, 1.1, 6.5, 20.5, .6, 8.5, true), Shot.look("transmitter_front", 21.2, 1.4, 6.4, 20.5, 1.2, 8.5, true), Shot.look("transmitter_oblique", 22.2, 1.6, 6.2, 20.7, 1.2, 8.4, true),
+        Shot.look("transmitter_close", 22.6, 1.3, 6.9, 22.5, 1.1, 8.5, true), Shot.look("transmitter_mounts", 22.5, 1.5, 5.6, 22.5, 1.1, 8.6, true)
     };
 
     private static int phase, ticks, shot, waiting;
@@ -145,10 +147,25 @@ public final class InstrumentClientCheck {
             if (level.getBlockEntity(origin.offset(-7, 0, -7)) instanceof SmartControlPipeBlockEntity valve) valve.setSetting(50);
             if (level.getBlockEntity(origin.offset(-2, 0, -7)) instanceof SmartControlPipeBlockEntity valve) valve.setSetting(100);
             panel(level, origin.offset(17, 1, 4), InstrumentPanelBlock.Attach.WALL, "RATIO", 70, 30, 100, "STABLE");
+            // Field transmitters: a two-high tank with one on its wall (linked) and one on its top, a ceiling one under stone, a floor one and a wall one on stone (unlinked).
+            level.setBlockAndUpdate(origin.offset(20, 0, 9), AllBlocks.FLUID_TANK.get().defaultBlockState());
+            level.setBlockAndUpdate(origin.offset(20, 1, 9), AllBlocks.FLUID_TANK.get().defaultBlockState());
+            level.setBlockAndUpdate(origin.offset(22, 0, 9), Blocks.STONE.defaultBlockState());
+            level.setBlockAndUpdate(origin.offset(23, 1, 9), Blocks.STONE.defaultBlockState());
+            transmitter(level, origin.offset(20, 0, 8), AttachFace.WALL, Direction.NORTH, true);
+            transmitter(level, origin.offset(20, 2, 9), AttachFace.FLOOR, Direction.SOUTH, true);
+            transmitter(level, origin.offset(22, 0, 8), AttachFace.WALL, Direction.NORTH, false);
+            transmitter(level, origin.offset(23, 0, 9), AttachFace.CEILING, Direction.SOUTH, true);
+            transmitter(level, origin.offset(24, 0, 9), AttachFace.FLOOR, Direction.SOUTH, false);
             prepared = true;
         } catch (RuntimeException exception) {
             failure = "Instrument check setup failed: " + exception;
         }
+    }
+
+    private static void transmitter(net.minecraft.server.level.ServerLevel level, BlockPos pos, AttachFace face, Direction facing, boolean linked) {
+        level.setBlockAndUpdate(pos, CEHeating.FIELD_TRANSMITTER.get().defaultBlockState().setValue(FaceAttachedHorizontalDirectionalBlock.FACE, face)
+            .setValue(HorizontalDirectionalBlock.FACING, facing).setValue(net.createplant.block.FieldTransmitterBlock.LINKED, linked));
     }
 
     private static BlockState stainless(Direction.Axis axis) {

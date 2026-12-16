@@ -1,0 +1,121 @@
+package net.createplant.dcs;
+
+import java.util.*;
+import net.minecraft.core.GlobalPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.*;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.level.saveddata.SavedData;
+
+/** The plant networks of one server: which field transmitters belong together, what each measures and its P&ID tag. Kept on the overworld. */
+public class PlantNetworkSavedData extends SavedData {
+    private static final String NAME="create_refinery_n_reactors_plant_networks";
+
+    /** A group of transmitters; the transmitter's position keys its node. */
+    public static class Network {
+        public UUID owner;
+        public String name;
+        public final LinkedHashMap<GlobalPos,Node> nodes=new LinkedHashMap<>();
+        Network(UUID id,UUID owner) { this.owner=owner;this.name="PLANT-"+id.toString().substring(0,4); }
+    }
+
+    /** One transmitter: the device it reads (null while nothing is resolved), its type, tag and place on the P&ID canvas. */
+    public static class Node {
+        public GlobalPos device;
+        public String type,tag;
+        public float canvasX,canvasY;
+    }
+
+    private final Map<UUID,Network> networks=new LinkedHashMap<>();
+
+    public static PlantNetworkSavedData get(MinecraftServer server) {
+        return server.overworld().getDataStorage().computeIfAbsent(new SavedData.Factory<>(PlantNetworkSavedData::new,PlantNetworkSavedData::load,null),NAME);
+    }
+
+    public Network network(UUID id) { return networks.get(id); }
+
+    public Network networkOf(GlobalPos transmitter) {
+        for (var network:networks.values()) if (network.nodes.containsKey(transmitter)) return network;
+        return null;
+    }
+
+    public void register(UUID network,UUID owner,GlobalPos transmitter) {
+        var group=networks.computeIfAbsent(network,id->new Network(id,owner));
+        if (group.nodes.putIfAbsent(transmitter,new Node())==null || group.owner==null && owner!=null) { if (group.owner==null) group.owner=owner;setDirty(); }
+    }
+
+    /** Sets what the transmitter reads. The tag is assigned when the node has none or its type changes; a null type clears it. */
+    public void update(UUID network,GlobalPos transmitter,GlobalPos device,DeviceType type) {
+        var group=networks.get(network);
+        var node=group==null ? null : group.nodes.get(transmitter);
+        if (node==null) return;
+        var name=type==null ? null : type.name();
+        if (!Objects.equals(name,node.type) || node.tag==null && type!=null) node.tag=type==null ? null : nextTag(group,node,type);
+        node.type=name;node.device=device;
+        setDirty();
+    }
+
+    public void unregister(GlobalPos transmitter) {
+        var group=networkOf(transmitter);
+        if (group==null) return;
+        group.nodes.remove(transmitter);
+        if (group.nodes.isEmpty()) networks.values().remove(group);
+        setDirty();
+    }
+
+    private static String nextTag(Network group,Node self,DeviceType type) {
+        for (int number=101;;number++) {
+            var tag=type.letters+"-"+number;
+            if (group.nodes.values().stream().noneMatch(node->node!=self && tag.equals(node.tag))) return tag;
+        }
+    }
+
+    @Override public CompoundTag save(CompoundTag root,HolderLookup.Provider lookup) {
+        var list=new ListTag();
+        networks.forEach((id,group)->{
+            var tag=new CompoundTag();
+            tag.putUUID("id",id);
+            if (group.owner!=null) tag.putUUID("owner",group.owner);
+            tag.putString("name",group.name);
+            var nodes=new ListTag();
+            group.nodes.forEach((pos,node)->{
+                var entry=new CompoundTag();
+                entry.put("pos",encode(pos));
+                if (node.device!=null) entry.put("device",encode(node.device));
+                if (node.type!=null) entry.putString("type",node.type);
+                if (node.tag!=null) entry.putString("tag",node.tag);
+                entry.putFloat("x",node.canvasX);entry.putFloat("y",node.canvasY);
+                nodes.add(entry);
+            });
+            tag.put("nodes",nodes);
+            list.add(tag);
+        });
+        root.put("networks",list);
+        return root;
+    }
+
+    private static PlantNetworkSavedData load(CompoundTag root,HolderLookup.Provider lookup) {
+        var data=new PlantNetworkSavedData();
+        for (var entry:root.getList("networks",Tag.TAG_COMPOUND)) {
+            var tag=(CompoundTag)entry;
+            var id=tag.getUUID("id");
+            var group=new Network(id,tag.hasUUID("owner") ? tag.getUUID("owner") : null);
+            group.name=tag.getString("name");
+            for (var raw:tag.getList("nodes",Tag.TAG_COMPOUND)) {
+                var node=new Node();
+                var nodeTag=(CompoundTag)raw;
+                node.device=nodeTag.contains("device") ? decode(nodeTag.get("device")) : null;
+                node.type=nodeTag.contains("type") ? nodeTag.getString("type") : null;
+                node.tag=nodeTag.contains("tag") ? nodeTag.getString("tag") : null;
+                node.canvasX=nodeTag.getFloat("x");node.canvasY=nodeTag.getFloat("y");
+                var pos=decode(nodeTag.get("pos"));
+                if (pos!=null) group.nodes.put(pos,node);
+            }
+            data.networks.put(id,group);
+        }
+        return data;
+    }
+
+    private static Tag encode(GlobalPos pos) { return GlobalPos.CODEC.encodeStart(NbtOps.INSTANCE,pos).getOrThrow(); }
+    private static GlobalPos decode(Tag tag) { return GlobalPos.CODEC.parse(NbtOps.INSTANCE,tag).result().orElse(null); }
+}
