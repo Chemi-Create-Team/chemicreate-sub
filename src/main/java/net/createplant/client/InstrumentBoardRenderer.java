@@ -206,9 +206,16 @@ public class InstrumentBoardRenderer extends SafeBlockEntityRenderer<InstrumentB
         for (int i=0;i<n;i++) { x[i]=be.nodes.get(i).slotX;y[i]=be.nodes.get(i).slotY; }
         var edges=new int[be.edges.size()][];
         for (int e=0;e<edges.length;e++) edges[e]=new int[]{be.edges.get(e).from(),be.edges.get(e).to()};
-        var key=be.cols()+"x"+be.rows()+Arrays.toString(x)+Arrays.toString(y)+Arrays.deepToString(edges);
+        var key=be.cols()+"x"+be.rows()+Arrays.toString(x)+Arrays.toString(y)+Arrays.deepToString(edges)+be.edges.stream().map(e->e.pipes().hashCode()).toList();
         var cached=ROUTES.get(be);
-        if (cached==null || !cached.getKey().equals(key)) ROUTES.put(be,cached=Map.entry(key,GraphicLayout.route(be.cols(),be.rows(),x,y,edges)));
+        if (cached==null || !cached.getKey().equals(key)) {
+            // Each line follows its real pipe run, mapped onto the board as the devices are.
+            var facing=be.getBlockState().getValue(InstrumentBoardBlock.FACING);
+            var roots=be.nodes.stream().map(g->g.info.root()).toList();
+            var guides=new int[edges.length][];
+            for (int e=0;e<edges.length;e++) guides[e]=GraphicLayout.guide(facing,roots,x,y,be.cols(),be.rows(),be.edges.get(e).pipes());
+            ROUTES.put(be,cached=Map.entry(key,GraphicLayout.route(be.cols(),be.rows(),x,y,edges,guides)));
+        }
         return cached.getValue();
     }
 

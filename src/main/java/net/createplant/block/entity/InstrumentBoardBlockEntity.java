@@ -269,8 +269,8 @@ public class InstrumentBoardBlockEntity extends SmartBlockEntity implements com.
         for (var e:edges) {
             var tag=new CompoundTag();
             tag.putInt("from",e.from());tag.putInt("to",e.to());tag.putString("fluid",e.fluid());tag.putInt("flow",e.flow());tag.putBoolean("flowing",e.flowing());tag.putBoolean("directed",e.directed());
-            // The client draws from the nodes alone; the pipe list only refreshes `flowing` on the server.
-            if (!packet) tag.putLongArray("pipes",e.pipes().stream().mapToLong(BlockPos::asLong).toArray());
+            // The server refreshes `flowing` from the pipe list; the client lays each line along it.
+            tag.putLongArray("pipes",e.pipes().stream().mapToLong(BlockPos::asLong).toArray());
             var fittings=new ListTag();
             for (var f:e.fittings()) { var ft=new CompoundTag();ft.putString("item",f.item());ft.putFloat("at",f.at());fittings.add(ft); }
             tag.put("fittings",fittings);

@@ -116,7 +116,49 @@ public final class GraphicLayout {
      * already drawn: running along another line or turning on it costs much, crossing it a little. Lines from the same gauge or into the same
      * gauge may share a run, which reads as a branch. Returns per edge the slots as x, y pairs.
      */
-    public static List<int[]> route(int cols,int rows,int[] x,int[] y,int[][] edges) {
+    public static List<int[]> route(int cols,int rows,int[] x,int[] y,int[][] edges) { return route(cols,rows,x,y,edges,new int[edges.length][]); }
+
+    /**
+     * Maps a pipe run onto the slot grid the way {@link #layout} placed the devices (piecewise linear between the devices' positions along each
+     * axis), so a line can follow the real pipe. Returns the slots as x, y pairs, gaps between neighbouring pipes filled in straight.
+     */
+    public static int[] guide(Direction facing,List<net.minecraft.core.BlockPos> roots,int[] x,int[] y,int cols,int rows,List<net.minecraft.core.BlockPos> pipes) {
+        var right=facing.getCounterClockWise();
+        int n=roots.size();
+        var s=new double[n];var t=new double[n];
+        for (int i=0;i<n;i++) { s[i]=along(roots.get(i),right);t[i]=-along(roots.get(i),facing); }
+        var cells=new ArrayList<Integer>();
+        for (var p:pipes) {
+            int cx=Math.clamp(Math.round(map(s,x,along(p,right))),0,cols-1),cy=Math.clamp(Math.round(map(t,y,-along(p,facing))),0,rows-1);
+            if (!cells.isEmpty()) {
+                int px=cells.get(cells.size()-2),py=cells.get(cells.size()-1);
+                if (px==cx && py==cy) continue;
+                // Neighbouring pipes differ along one axis, which maps to one slot axis: fill the gap straight.
+                while (px!=cx || py!=cy) {
+                    if (px!=cx) px+=Integer.signum(cx-px); else py+=Integer.signum(cy-py);
+                    cells.add(px);cells.add(py);
+                }
+            } else { cells.add(cx);cells.add(cy); }
+        }
+        return cells.stream().mapToInt(Integer::intValue).toArray();
+    }
+
+    private static double along(net.minecraft.core.BlockPos p,Direction d) { return p.getX()*d.getStepX()+p.getZ()*d.getStepZ(); }
+
+    /** The slot at world coordinate v: linear between the nearest devices on either side (their mean slot where several share a coordinate), half a slot per block beyond them. */
+    private static float map(double[] v,int[] slot,double at) {
+        var by=new TreeMap<Double,double[]>();
+        for (int i=0;i<v.length;i++) { var a=by.computeIfAbsent(v[i],k->new double[2]);a[0]+=slot[i];a[1]++; }
+        if (by.isEmpty()) return 0;
+        var lo=by.floorEntry(at);var hi=by.ceilingEntry(at);
+        if (lo==null) return (float)(hi.getValue()[0]/hi.getValue()[1]-(hi.getKey()-at)*.5);
+        if (hi==null) return (float)(lo.getValue()[0]/lo.getValue()[1]+(at-lo.getKey())*.5);
+        double a=lo.getValue()[0]/lo.getValue()[1],b=hi.getValue()[0]/hi.getValue()[1];
+        return (float)(hi.getKey().equals(lo.getKey()) ? a : a+(b-a)*(at-lo.getKey())/(hi.getKey()-lo.getKey()));
+    }
+
+    /** As {@link #route(int,int,int[],int[],int[][])}, each line kept to its guide's slots (from {@link #guide}) where it can: leaving them costs. */
+    public static List<int[]> route(int cols,int rows,int[] x,int[] y,int[][] edges,int[][] guides) {
         var gauge=new int[cols][rows];
         for (var g:gauge) Arrays.fill(g,-1);
         for (int i=0;i<x.length;i++) if (x[i]>=0 && y[i]>=0 && x[i]<cols && y[i]<rows) gauge[x[i]][y[i]]=i;
@@ -129,18 +171,21 @@ public final class GraphicLayout {
         for (int k:byLength) {
             int sx=x[edges[k][1]],sy=y[edges[k][1]],gx=x[edges[k][0]],gy=y[edges[k][0]];
             if (sx==gx && sy==gy) { result.set(k,new int[]{sx,sy});continue; }
+            var guide=new boolean[cols][rows];
+            boolean guided=guides[k]!=null && guides[k].length>0;
+            if (guided) for (int i=0;i+1<guides[k].length;i+=2) guide[guides[k][i]][guides[k][i+1]]=true;
             int states=cols*rows*4;
             var cost=new int[states];Arrays.fill(cost,Integer.MAX_VALUE);
             var prev=new int[states];Arrays.fill(prev,-1);
             var queue=new PriorityQueue<int[]>(Comparator.comparingInt(a->a[0]));
             int end=-1;
-            for (int d=0;d<4;d++) relax(-1,sx,sy,d,0,k,gx,gy,cols,rows,gauge,use,edges,cost,prev,queue,dx,dy);
+            for (int d=0;d<4;d++) relax(-1,sx,sy,d,0,k,gx,gy,cols,rows,gauge,use,edges,cost,prev,queue,dx,dy,guided ? guide : null);
             while (!queue.isEmpty()) {
                 var top=queue.poll();int st=top[1];
                 if (top[0]>cost[st]) continue;
                 int cell=st/4,d=st%4,cx=cell/rows,cy=cell%rows;
                 if (cx==gx && cy==gy) { end=st;break; }
-                for (int nd=0;nd<4;nd++) if (nd!=(d^1)) relax(st,cx,cy,nd,top[0],k,gx,gy,cols,rows,gauge,use,edges,cost,prev,queue,dx,dy);
+                for (int nd=0;nd<4;nd++) if (nd!=(d^1)) relax(st,cx,cy,nd,top[0],k,gx,gy,cols,rows,gauge,use,edges,cost,prev,queue,dx,dy,guided ? guide : null);
             }
             var path=new ArrayList<Integer>();
             for (int st=end;st>=0;st=prev[st]) path.add(st/4);
@@ -161,7 +206,7 @@ public final class GraphicLayout {
 
     /** One step from {@code st} (the slot cx, cy, or the start when st is -1) in direction d. */
     private static void relax(int st,int cx,int cy,int d,int base,int k,int gx,int gy,int cols,int rows,int[][] gauge,List<Integer>[][][] use,int[][] edges,
-                              int[] cost,int[] prev,PriorityQueue<int[]> queue,int[] dx,int[] dy) {
+                              int[] cost,int[] prev,PriorityQueue<int[]> queue,int[] dx,int[] dy,boolean[][] guide) {
         int bx=cx+dx[d],by=cy+dy[d];
         if (bx<0 || by<0 || bx>=cols || by>=rows) return;
         int axis=d<2 ? 0 : 1,c=base+2;
@@ -170,6 +215,7 @@ public final class GraphicLayout {
             if (gauge[bx][by]>=0) c+=80;
             if (foreign(use[bx][by][axis],k,edges)) c+=40;
             if (foreign(use[bx][by][1-axis],k,edges)) c+=5;
+            if (guide!=null && !guide[bx][by]) c+=6;
         }
         int ns=(bx*rows+by)*4+d;
         if (c<cost[ns]) { cost[ns]=c;prev[ns]=st;queue.add(new int[]{c,ns}); }

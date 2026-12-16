@@ -176,6 +176,16 @@ public class GraphicPanelGameTests {
             seen.add((long)routes.get(0)[i]<<32|routes.get(0)[i+1]);
         }
         for (int i=0;i<routes.get(1).length;i+=2) h.assertTrue(!seen.contains((long)routes.get(1)[i]<<32|routes.get(1)[i+1]),"The two lines share no slot");
+        // A pipe from the first tank to the third that loops out north beyond TK-104: its line follows the loop over TK-104.
+        var loop=new java.util.ArrayList<BlockPos>();
+        for (int z=-1;z>=-11;z--) loop.add(new BlockPos(10,0,z));
+        for (int x=9;x>=0;x--) loop.add(new BlockPos(x,0,-11));
+        for (int z=-10;z<=-1;z++) loop.add(new BlockPos(0,0,z));
+        var guide=GraphicLayout.guide(Direction.SOUTH,nodes.stream().map(PlantTopologyScanner.Node::root).toList(),plan.x(),plan.y(),16,8,loop);
+        var follow=GraphicLayout.route(16,8,plan.x(),plan.y(),new int[][]{{0,2}},new int[][]{guide}).get(0);
+        int top=0;
+        for (int i=1;i<follow.length;i+=2) top=Math.max(top,follow[i]);
+        h.assertTrue(top>plan.y()[3],"The line follows its pipe's loop over TK-104: "+java.util.Arrays.toString(follow));
         h.succeed();
     }
 

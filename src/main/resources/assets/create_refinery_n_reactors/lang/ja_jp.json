@@ -5082,5 +5082,5 @@
   "gp.create_refinery_n_reactors.node.restart_title": "再開しきい値",
   "create_refinery_n_reactors.ponder.shared.instrument_link.frequency": "レッドストーンリンクと同じく周波数スロットが2つあり、それぞれにアイテムを持って右クリックして設定します。同じ2つのアイテムのリンクとボードは、同じプラントネットワークに属します。",
   "create_refinery_n_reactors.ponder.shared.instrument_board.frequency": "ボードにも同じ周波数を設定します。スロットは左下のブロックの左端にあります。",
-  "create_refinery_n_reactors.ponder.shared.instrument_board.passthrough": "リンクのないポンプと弁は、配管の途中の位置に合わせて線の上にそのブロックのアイコンで表示されます。弁にリンクを付けるとその弁のゲージが表示されます。"
+  "create_refinery_n_reactors.ponder.shared.instrument_board.passthrough": "線は実際の配管の通り道を機器と同じ並べ方でボードに写した道筋を通り、ほかのゲージや線に重なる所だけよけます。リンクのないポンプと弁は、配管の途中の位置に合わせて線の上にそのブロックのアイコンで表示されます。弁にリンクを付けるとその弁のゲージが表示されます。"
 }
