@@ -44,6 +44,7 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.WorldDataConfiguration;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.levelgen.WorldOptions;
@@ -80,9 +81,13 @@ public final class AmmoniaGunpowderPlaytestWorld {
     private static final List<BlockPos> N2_EXCHANGERS = List.of(at(6, 0, 3), at(13, 0, 3), at(20, 0, 3));
     private static final Map<String, Object> REPORT = new LinkedHashMap<>();
     /** Where to stand and what to look at for each screenshot; y counts from the floor. */
-    private static final String[] SHOTS = {"overview", "gasholders"};
-    private static final double[][] VIEWS = {{50, 30, 31, 48, 0, -3}, {29, 7, 8, 21, 2, -3}};
+    private static final String[] SHOTS = {"overview", "gasholders", "dcs-room"};
+    private static final double[][] VIEWS = {{50, 30, 31, 48, 0, -3}, {29, 7, 8, 21, 2, -3}, {41, 0, 9, 41, -0.05, 12}};
     private static final Map<String, Integer> PEAK = new LinkedHashMap<>();
+    /** The control room on the plant's south side: terminal on its inner south wall, window to the north. */
+    private static final BlockPos TERMINAL = at(41, 1, 11);
+    private static final java.util.UUID DCS_NETWORK = java.util.UUID.randomUUID();
+    private static final Map<String, BlockPos> DCS_NODES = new LinkedHashMap<>();
     private static PlaytestPlant plant;
     private static ServerLevel level;
     private static volatile String failure;
@@ -136,8 +141,18 @@ public final class AmmoniaGunpowderPlaytestWorld {
                     view(mc, 48.5, Y, 12.5, 180, 12);
                     var server = mc.getSingleplayerServer();
                     server.execute(() -> server.saveEverything(false, true, true));
+                    phase = 4;
+                    ticks = 0;
                 }
-            } else if (phase == 3 && ticks > 80 * SHOTS.length + 40) {
+            } else if (phase == 4 && ++ticks > 40) {
+                // The DCS screen on the terminal's first slot, once its snapshot has arrived.
+                if (!(mc.screen instanceof PidControlScreen)) { mc.options.guiScale().set(2); mc.resizeDisplay(); mc.setScreen(new PidControlScreen(TERMINAL, 0)); }
+                else if (((PidControlScreen) mc.screen).hasSnapshot() && ticks > 200) {
+                    net.minecraft.client.Screenshot.grab(mc.gameDirectory, "ammonia-gunpowder-dcs-pid.png", mc.getMainRenderTarget(), message -> { });
+                    phase = 5;
+                    ticks = 0;
+                }
+            } else if (phase == 5 && ++ticks > 40) {
                 phase = -2;
                 Files.writeString(mc.gameDirectory.toPath().resolve("ammonia-gunpowder-playtest-result.json"), new GsonBuilder().setPrettyPrinting().create().toJson(REPORT));
                 LOG.info("AMMONIA GUNPOWDER PLAYTEST VERIFIED: {}", REPORT);
@@ -296,6 +311,7 @@ public final class AmmoniaGunpowderPlaytestWorld {
         }
         plant.requireIsolated();
 
+        dcsHardware();
         sign(0, 5, "液体窒素");
         sign(7, 5, "窒素蒸発器");
         sign(14, 5, "窒素加温器（水）");
@@ -318,6 +334,95 @@ public final class AmmoniaGunpowderPlaytestWorld {
         player.getInventory().setItem(1, AllItems.WRENCH.asStack());
         REPORT.put("world", WORLD);
         check();
+    }
+
+    /** Field transmitters on the main equipment (one network), a smart control pipe on the ammonia feed and the control room. */
+    private static void dcsHardware() {
+        BlockPos valve = at(47, 0, 0);
+        PlaytestPlant.require(com.simibubi.create.content.fluids.FluidPropagator.getPipe(level, valve) != null, "The ammonia feed line has a plain pipe at " + valve.toShortString() + ": " + level.getBlockState(valve));
+        level.setBlock(valve, net.createplant.registry.CEHeating.SMART_PIPE.get().defaultBlockState().setValue(BlockStateProperties.AXIS, Direction.Axis.X), 3);
+        level.setBlock(valve, Block.updateFromNeighbourShapes(level.getBlockState(valve), level, valve), 3);
+        DCS_NODES.put("LN2", mount(LN2, false));
+        DCS_NODES.put("H2", mount(HYDROGEN_HOLDER, false));
+        // Only the compressor's port cells resolve to it, and a pipe stands on each; its transmitter reads the discharge line instead (a pipe sensor).
+        DCS_NODES.put("COMPRESSOR", mount(PlaytestPlant.discharge(COMPRESSOR), true));
+        DCS_NODES.put("REACTOR", mount(CONVERTER.offset(1, 0, 1), false));
+        DCS_NODES.put("SEPARATOR", mount(SEPARATOR, false));
+        DCS_NODES.put("VALVE", mount(valve, true));
+        DCS_NODES.put("NH3", mount(EVAPORATOR, false));
+        DCS_NODES.forEach((name, pos) -> REPORT.put("dcs " + name, pos.toShortString()));
+        // The room: stainless walls, a window to the plant, lanterns in the roof, a gap for a door in the east wall.
+        var wall = BuiltInRegistries.BLOCK.get(net.minecraft.resources.ResourceLocation.parse("create_refinery_n_reactors:stainless_steel_block")).defaultBlockState();
+        for (int x = 38; x <= 44; x++) for (int z = 8; z <= 12; z++) {
+            plant.put(at(x, -1, z), Blocks.SMOOTH_STONE.defaultBlockState());
+            boolean edge = x == 38 || x == 44 || z == 8 || z == 12;
+            for (int y = 0; y <= 3; y++) {
+                BlockPos c = at(x, y, z);
+                if (edge) plant.put(c, wall);
+                else level.removeBlock(c, false);
+            }
+            plant.put(at(x, 4, z), (x + z) % 2 == 0 && !edge ? Blocks.SEA_LANTERN.defaultBlockState() : wall);
+        }
+        for (int x = 40; x <= 42; x++) for (int y = 1; y <= 2; y++) plant.put(at(x, y, 8), net.createplant.registry.CEBlocks.INDUSTRIAL_GLASS.get().defaultBlockState());
+        for (int y = 0; y <= 1; y++) level.removeBlock(at(44, y, 10), false);
+        var terminal = net.createplant.registry.CEHeating.DCS_TERMINAL.get().defaultBlockState()
+            .setValue(net.createplant.block.DcsTerminalBlock.FACE, net.minecraft.world.level.block.state.properties.AttachFace.WALL).setValue(net.createplant.block.DcsTerminalBlock.FACING, Direction.NORTH);
+        level.setBlock(TERMINAL, terminal, 3);
+        if (level.getBlockEntity(TERMINAL) instanceof net.createplant.block.entity.DcsTerminalBlockEntity be) for (int i = 0; i < 4; i++) be.addSlot(i, DCS_NETWORK);
+    }
+
+    /** Hangs a field transmitter on a free cell beside the device (or its multiblock), clear of pipes, and gives it the plant's network. */
+    private static BlockPos mount(BlockPos device, boolean exact) {
+        BlockPos master = exact ? device : net.createplant.control.ProcessMeasurement.master(level, device);
+        PlaytestPlant.require(master != null, "No measurable device at " + device.toShortString());
+        for (int pass = 0; pass < 2; pass++) for (Direction side : new Direction[] {Direction.SOUTH, Direction.EAST, Direction.WEST, Direction.NORTH})
+            for (int y = -2; y <= 2; y++) for (int dx = -4; dx <= 4; dx++) for (int dz = -4; dz <= 4; dz++) {
+                BlockPos p = device.offset(dx, y, dz), target = p.relative(side.getOpposite());
+                if (!level.getBlockState(p).isAir()) continue;
+                if (exact ? !target.equals(master) : !master.equals(net.createplant.control.ProcessMeasurement.master(level, target))) continue;
+                boolean crowded = false;
+                for (Direction d : Direction.values()) if (com.simibubi.create.content.fluids.FluidPropagator.getPipe(level, p.relative(d)) != null) crowded = true;
+                if (crowded && pass == 0 || p.getY() < Y) continue;
+                level.setBlock(p, net.createplant.registry.CEHeating.FIELD_TRANSMITTER.get().defaultBlockState()
+                    .setValue(net.createplant.block.FieldTransmitterBlock.FACE, net.minecraft.world.level.block.state.properties.AttachFace.WALL).setValue(net.createplant.block.FieldTransmitterBlock.FACING, side), 3);
+                var be = level.getBlockEntity(p);
+                var nbt = be.saveCustomOnly(level.registryAccess());
+                nbt.putUUID("network", DCS_NETWORK);
+                be.loadCustomOnly(nbt, level.registryAccess());
+                return p;
+            }
+        throw new IllegalStateException("No free cell for a transmitter at " + device.toShortString());
+    }
+
+    /** Once the transmitters have resolved: canvas positions left to right in process order, the terminal's four faces, the interlock and a pipe rescan. */
+    private static void dcsSetup() {
+        var data = net.createplant.dcs.PlantNetworkSavedData.get(level.getServer());
+        var network = data.network(DCS_NETWORK);
+        PlaytestPlant.require(network != null && network.nodes.size() == DCS_NODES.size(), "The DCS network has " + (network == null ? "no" : network.nodes.size()) + " nodes");
+        float[][] canvas = {{0, -50}, {0, 50}, {115, 0}, {235, 0}, {355, 0}, {455, 0}, {565, 0}};
+        int i = 0;
+        var tags = new LinkedHashMap<String, String>();
+        for (var entry : DCS_NODES.entrySet()) {
+            var node = network.nodes.get(net.minecraft.core.GlobalPos.of(level.dimension(), entry.getValue()));
+            PlaytestPlant.require(node != null && node.device != null && node.tag != null, "The transmitter for " + entry.getKey() + " reads nothing");
+            node.canvasX = canvas[i][0];
+            node.canvasY = canvas[i++][1];
+            node.placed = true;
+            tags.put(entry.getKey(), node.tag);
+        }
+        network.name = "NH3-PLANT";
+        if (level.getBlockEntity(TERMINAL) instanceof net.createplant.block.entity.DcsTerminalBlockEntity be) {
+            int slot = 0;
+            for (String key : new String[] {"REACTOR", "SEPARATOR", "NH3", "VALVE"}) be.show(slot++, tags.get(key));
+        }
+        // The product tank must not overfill: above 90 % the feed valve goes to 0 %.
+        String refused = net.createplant.dcs.Interlocks.update(level.getServer(), network,
+            new net.createplant.dcs.Interlocks.Rule(-1, tags.get("NH3"), net.createplant.dcs.Interlocks.Metric.LEVEL, "", true, 90, tags.get("VALVE"), 0, true, false));
+        PlaytestPlant.require(refused == null, "Interlock refused: " + refused);
+        data.rescan(level, network);
+        data.setDirty();
+        REPORT.put("dcsTags", tags);
+        LOG.info("AMMONIA GUNPOWDER DCS tags {} edges {}", tags, network.edges);
     }
 
     private static void sign(int x, int z, String label) { plant.sign(at(x, 0, z), label); }
@@ -492,6 +597,10 @@ public final class AmmoniaGunpowderPlaytestWorld {
             serverTicks++;
             if (serverTicks == 5 || serverTicks == 40) plant.correctDrives((pos, speed) -> speed < 0);
             if (serverTicks == 20) start();
+            if (serverTicks == 100) dcsSetup();
+            // The scan reads the fluid in the pipes to pass through the unmonitored machines, so scan again once the plant is running.
+            if (serverTicks == 1000) { var data = net.createplant.dcs.PlantNetworkSavedData.get(level.getServer());data.rescan(level, data.network(DCS_NETWORK)); }
+            if (serverTicks > 100 && serverTicks % 100 == 0) dcsWatch();
             if (serverTicks < 20) return;
             int hydrogen = gas(HYDROGEN_HOLDER), ammonia = liquidAmmonia(), acid = fluid(NITRATE, "nitric_acid");
             PEAK.merge("hydrogenInHolderMb", hydrogen, Math::max);
@@ -537,6 +646,14 @@ public final class AmmoniaGunpowderPlaytestWorld {
             LOG.error("AMMONIA GUNPOWDER tick failed", error);
             failure = error.getMessage();
         }
+    }
+
+    /** Logs the interlock's source level and the valve, so a trip in the normal run shows up. */
+    private static void dcsWatch() {
+        var network = net.createplant.dcs.PlantNetworkSavedData.get(level.getServer()).network(DCS_NETWORK);
+        if (network.rules.stream().anyMatch(net.createplant.dcs.Interlocks.Rule::tripped)) { LOG.error("AMMONIA GUNPOWDER interlock tripped at tick {}", serverTicks); mark("interlockTripped"); }
+        var valve = level.getBlockEntity(at(47, 0, 0)) instanceof net.createplant.block.entity.SmartControlPipeBlockEntity v ? v : null;
+        if (serverTicks % 400 == 0) LOG.info("AMMONIA GUNPOWDER DCS valve {} tank {}", valve == null ? "-" : valve.setting(), fluid(EVAPORATOR, ""));
     }
 
     private static void mark(String key) {

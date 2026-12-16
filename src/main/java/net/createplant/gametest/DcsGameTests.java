@@ -230,6 +230,33 @@ public class DcsGameTests {
     }
 
     @GameTest(template="test_petrochemical",timeoutTicks=200)
+    public static void anUnmonitoredTankInTheLineIsTransparent(GameTestHelper h) {
+        var stack=network();
+        var mid=LINE.south(2);
+        var valve=LINE.south(5);
+        h.setBlock(TANK,AllBlocks.FLUID_TANK.getDefaultState());
+        run(h,LINE,2,pipe(Direction.Axis.Z));
+        h.setBlock(mid,AllBlocks.FLUID_TANK.getDefaultState());
+        run(h,LINE.south(3),2,pipe(Direction.Axis.Z));
+        h.setBlock(valve,smart());
+        for (int i=0;i<5;i++) if (i!=2) reconnect(h,LINE.south(i));
+        reconnect(h,valve);
+        // A side branch off the unmonitored tank: the walk leaves by the far face only, so CV-102 is not joined to the line.
+        h.setBlock(mid.east(),AllBlocks.FLUID_PIPE.getDefaultState());
+        h.setBlock(mid.east(2),CEHeating.SMART_PIPE.get().defaultBlockState().setValue(BlockStateProperties.AXIS,Direction.Axis.X));
+        reconnect(h,mid.east());reconnect(h,mid.east(2));
+        attach(h,stack,TANK);
+        attach(h,stack,valve);
+        attach(h,stack,mid.east(2));
+        h.runAfterDelay(100,()->{
+            var edges=edges(h,TANK.east());
+            var edge=between(edges,"TK-101","CV-101");
+            h.assertTrue(edge!=null && edge.length()==5 && edges.size()==1,"4 pipes and the tank make 5, and the side branch stays apart: "+edges);
+            h.succeed();
+        });
+    }
+
+    @GameTest(template="test_petrochemical",timeoutTicks=200)
     public static void aDeadEndPipeRunGivesNoEdge(GameTestHelper h) {
         var stack=network();
         h.setBlock(TANK,AllBlocks.FLUID_TANK.getDefaultState());

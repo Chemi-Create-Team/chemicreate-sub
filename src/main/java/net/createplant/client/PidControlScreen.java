@@ -305,6 +305,8 @@ public class PidControlScreen extends AbstractSimiScreen {
     private void fit() {
         float minX=1e9f,minY=1e9f,maxX=-1e9f,maxY=-1e9f;
         for (var p:pos.values()) { minX=Math.min(minX,p[0]);maxX=Math.max(maxX,p[0]);minY=Math.min(minY,p[1]);maxY=Math.max(maxY,p[1]); }
+        // The signal lanes run above the nodes.
+        for (var r:snapshot.rules()) { var m=route(r.rule());if (m!=null) minY=Math.min(minY,m[1][1]+PidSymbols.H/2); }
         float bw=maxX-minX+MIN_X,bh=maxY-minY+MIN_Y+20;
         zoom=Mth.clamp(Math.min((cx1-cx0)/bw,(cy1-cy0)/bh),.5f,1.6f);
         panX=(cx1-cx0)/2f-(minX+maxX)/2*zoom;panY=(cy1-cy0)/2f-(minY+maxY)/2*zoom-8*zoom;
@@ -376,24 +378,33 @@ public class PidControlScreen extends AbstractSimiScreen {
         frame(g,cx0-1,cy0-1,cx1+1,cy1+1,0xff2a3d63);
     }
 
-    private static final int CYAN=0xff3cd3e8,SIGNAL_OFFSET=100;
+    private static final int CYAN=0xff3cd3e8,SIGNAL_LANE=24;
 
     private int signalColor(Interlocks.Rule r,long now) { return r.tripped() && r.enabled() ? now/350%2==0 ? RED : 0xff6b1d1a : r.enabled() ? CYAN : LINE_GREY; }
 
-    /** The ISA electric signal from a rule's source to its valve: a dashed line that leaves each node sideways and runs clear of the badges. */
-    private void signal(GuiGraphics g,Interlocks.Rule r,long now) {
+    /** The ISA electric signal from a rule's source to its valve, routed like a P&ID: up from the source, along a lane above both nodes, down to the actuator. Null when a node is unplaced. */
+    private int[][] route(Interlocks.Rule r) {
         float[] a=pos.get(r.source()),b=pos.get(r.target());
-        if (a==null || b==null) return;
-        int color=signalColor(r,now),x=Math.round(Math.max(a[0],b[0]))+SIGNAL_OFFSET;
-        int[][] pts={{Math.round(a[0]),Math.round(a[1])},{x,Math.round(a[1])},{x,Math.round(b[1])},{Math.round(b[0]),Math.round(b[1])}};
+        if (a==null || b==null) return null;
+        int idx=0;
+        for (var v:snapshot.rules()) { if (v.rule().id()==r.id()) break;idx++; }
+        int top=Math.round(Math.min(a[1],b[1]))-PidSymbols.H/2,lane=top-SIGNAL_LANE-8*(idx%6);
+        int ax=Math.round(a[0]),bx=Math.round(b[0]);
+        return new int[][] {{ax,Math.round(a[1])-PidSymbols.H/2},{ax,lane},{bx,lane},{bx,Math.round(b[1])-PidSymbols.H/2}};
+    }
+
+    private void signal(GuiGraphics g,Interlocks.Rule r,long now) {
+        var pts=route(r);
+        if (pts==null) return;
+        int color=signalColor(r,now);
         float total=0;
         for (int i=0;i<3;i++) total+=Math.abs(pts[i+1][0]-pts[i][0])+Math.abs(pts[i+1][1]-pts[i][1]);
         for (int s=0;s<total;s++) if (s%8<4) { var p=at(pts,s);g.fill(p[0],p[1],p[0]+1,p[1]+1,color); }
     }
 
     private float[] mid(Interlocks.Rule r) {
-        float[] a=pos.get(r.source()),b=pos.get(r.target());
-        return a==null || b==null ? null : new float[] {Math.max(a[0],b[0])+SIGNAL_OFFSET,(a[1]+b[1])/2};
+        var p=route(r);
+        return p==null ? null : new float[] {(p[1][0]+p[2][0])/2f,p[1][1]};
     }
 
     /** The small diamond with an "I" at the middle of the signal line. */

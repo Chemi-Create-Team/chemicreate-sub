@@ -234,7 +234,7 @@ public final class PlaytestPlant {
     public void requireNoWear() {
         for (var pos : LINES) {
             var wear = level.getBlockEntity(pos) instanceof com.simibubi.create.foundation.blockEntity.SmartBlockEntity smart ? smart.getBehaviour(net.createplant.transport.ContainmentWear.TYPE) : null;
-            require(wear == null || wear.wear() == 0, "The line at " + pos.toShortString() + " wears: " + wear.reason());
+            if (wear != null) require(wear.wear() == 0, "The line at " + pos.toShortString() + " wears: " + wear.reason());
         }
     }
 
