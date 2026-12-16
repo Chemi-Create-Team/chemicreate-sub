@@ -73,17 +73,16 @@ public class GraphicPanelGameTests {
     }
 
     @GameTest(template="test_petrochemical",timeoutTicks=100)
-    public static void theScannerFindsTankValvePumpTankWithThePumpDirection(GameTestHelper h) {
+    public static void theScannerFindsTankValveTankWithThePumpDirection(GameTestHelper h) {
         chain(h);
         var graph=PlantTopologyScanner.scan(h.getLevel(),h.absolutePos(CHAIN.south(6)));
-        h.assertTrue(graph.nodes().size()==4 && graph.edges().size()==3,"4 nodes and 3 edges: "+graph.nodes().size()+"/"+graph.edges().size());
-        h.assertTrue(graph.nodes().stream().map(PlantTopologyScanner.Node::type).toList().containsAll(List.of(DeviceType.TANK,DeviceType.CONTROL_VALVE,DeviceType.PUMP)),"Types: "+graph.nodes());
-        // The scan started at the far tank, so it is node 0; the pump faces south, away from the valve and toward that tank.
-        int pump=-1,valve=-1;
-        for (int i=0;i<4;i++) { if (graph.nodes().get(i).type()==DeviceType.PUMP) pump=i;if (graph.nodes().get(i).type()==DeviceType.CONTROL_VALVE) valve=i; }
-        int p=pump,v=valve;
-        h.assertTrue(graph.edges().stream().anyMatch(e->e.directed() && e.from()==p && e.to()==0),"The pump feeds the tank at the start: "+graph.edges());
-        h.assertTrue(graph.edges().stream().anyMatch(e->e.directed() && e.from()==v && e.to()==p),"The valve feeds the pump: "+graph.edges());
+        h.assertTrue(graph.nodes().size()==3 && graph.edges().size()==2,"3 nodes and 2 edges, the pump being part of the line: "+graph.nodes().size()+"/"+graph.edges().size());
+        h.assertTrue(graph.nodes().stream().map(PlantTopologyScanner.Node::type).toList().containsAll(List.of(DeviceType.TANK,DeviceType.CONTROL_VALVE)),"Types: "+graph.nodes());
+        // The scan started at the far tank, so it is node 0; the pump between the valve and that tank faces south, toward it.
+        int valve=-1;
+        for (int i=0;i<3;i++) if (graph.nodes().get(i).type()==DeviceType.CONTROL_VALVE) valve=i;
+        int v=valve;
+        h.assertTrue(graph.edges().stream().anyMatch(e->e.directed() && e.from()==v && e.to()==0),"The pump in the line points the valve's run at the tank: "+graph.edges());
         h.succeed();
     }
 
@@ -99,10 +98,10 @@ public class GraphicPanelGameTests {
             click(h,player,stack,CHAIN,Direction.UP);
             click(h,player,stack,wall.offset(2,0,0),Direction.NORTH);
             var screen=be(h,wall.offset(2,0,0));
-            h.assertTrue(screen.nodes.size()==4 && screen.edges.size()==3 && screen.required==0,"Four devices laid out: "+screen.nodes.size()+" required "+screen.required);
+            h.assertTrue(screen.nodes.size()==3 && screen.edges.size()==2 && screen.required==0,"Three devices laid out: "+screen.nodes.size()+" required "+screen.required);
             var slots=new java.util.HashSet<String>();
             for (var n:screen.nodes) { slots.add(n.slotX+","+n.slotY);h.assertTrue(n.slotX>=0 && n.slotX<6 && n.slotY>=0 && n.slotY<4,"Slot in the grid: "+n.slotX+","+n.slotY); }
-            h.assertTrue(slots.size()==4,"No two share a slot");
+            h.assertTrue(slots.size()==3,"No two share a slot");
             h.succeed();
         });
     }

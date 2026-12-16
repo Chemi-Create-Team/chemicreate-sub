@@ -23,8 +23,9 @@ public final class GraphicLayout {
         for (int i=0;i<n;i++) {
             var p=nodes.get(i).root();
             s[i]=p.getX()*right.getStepX()+p.getZ()*right.getStepZ();
-            // ponytail: depth is ignored for the picture; it only breaks ties between nodes at the same (s, t) by lifting the one nearer the viewer a hair. Upgrade path: a depth-aware layer ordering.
-            t[i]=p.getY()+1e-3*(p.getX()*facing.getStepX()+p.getZ()*facing.getStepZ());
+            // An oblique view from the panel: height, plus half the distance away from the viewer, so a flat plant spreads up the screen
+            // the way it looks from a raised control room instead of collapsing onto one row.
+            t[i]=p.getY()-.5*(p.getX()*facing.getStepX()+p.getZ()*facing.getStepZ());
             sMin=Math.min(sMin,s[i]);sMax=Math.max(sMax,s[i]);tMin=Math.min(tMin,t[i]);tMax=Math.max(tMax,t[i]);
         }
         var wanted=new int[n][2];

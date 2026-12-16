@@ -81,11 +81,12 @@ public final class AmmoniaGunpowderPlaytestWorld {
     private static final List<BlockPos> N2_EXCHANGERS = List.of(at(6, 0, 3), at(13, 0, 3), at(20, 0, 3));
     private static final Map<String, Object> REPORT = new LinkedHashMap<>();
     /** Where to stand and what to look at for each screenshot; y counts from the floor. */
-    private static final String[] SHOTS = {"overview", "gasholders", "dcs-room"};
-    private static final double[][] VIEWS = {{50, 30, 31, 48, 0, -3}, {29, 7, 8, 21, 2, -3}, {41, 0, 9, 41, -0.05, 12}};
+    private static final String[] SHOTS = {"overview", "gasholders", "dcs-room", "graphic-panel", "graphic-panel-hover"};
+    private static final double[][] VIEWS = {{50, 30, 31, 48, 0, -3}, {29, 7, 8, 21, 2, -3}, {41, 0, 9, 41, -0.05, 12}, {34.5, 1.4, 13.5, 34.5, 1.4, 9}, {34.5, 1.4, 13.5, 34.5, 1.4, 9}};
     private static final Map<String, Integer> PEAK = new LinkedHashMap<>();
     /** The control room on the plant's south side: terminal on its inner south wall, window to the north. */
-    private static final BlockPos TERMINAL = at(41, 1, 11);
+    private static final BlockPos TERMINAL = at(41, 1, 13), PANEL = at(31, 0, 9);
+    private static volatile BlockPos linkRoot;
     private static final java.util.UUID DCS_NETWORK = java.util.UUID.randomUUID();
     private static final Map<String, BlockPos> DCS_NODES = new LinkedHashMap<>();
     private static PlaytestPlant plant;
@@ -128,14 +129,18 @@ public final class AmmoniaGunpowderPlaytestWorld {
                 if (!done) return;
                 phase = 3;
                 ticks = 0;
+                mc.options.fov().set(90);
                 mc.options.hideGui = true;
                 var server = mc.getSingleplayerServer();
                 server.execute(() -> server.overworld().setDayTime(6000));
                 look(mc, VIEWS[0]);
-            } else if (phase == 3 && ++ticks % 80 == 0 && ticks / 80 <= SHOTS.length) {
+            } else if (phase == 3 && mc.getToasts() != null && clearToasts(mc) && ++ticks % 80 == 0 && ticks / 80 <= SHOTS.length) {
                 int shot = ticks / 80 - 1;
                 net.minecraft.client.Screenshot.grab(mc.gameDirectory, "ammonia-gunpowder-" + SHOTS[shot] + ".png", mc.getMainRenderTarget(), message -> { });
-                if (shot + 1 < SHOTS.length) look(mc, VIEWS[shot + 1]);
+                if (shot + 1 < SHOTS.length) {
+                    mc.options.hideGui = !SHOTS[shot + 1].endsWith("hover");
+                    look(mc, SHOTS[shot + 1].endsWith("hover") ? hoverView(mc) : VIEWS[shot + 1]);
+                }
                 else {
                     mc.options.hideGui = false;
                     view(mc, 48.5, Y, 12.5, 180, 12);
@@ -163,6 +168,20 @@ public final class AmmoniaGunpowderPlaytestWorld {
             LOG.error("AMMONIA GUNPOWDER PLAYTEST FAILED: {}", REPORT, error);
             mc.stop();
         }
+    }
+
+    private static boolean clearToasts(Minecraft mc) { mc.getToasts().clear(); return true; }
+
+    /** Aims the crosshair at the product tank's slot on the screen (slot to block coordinates as the renderer does). */
+    private static double[] hoverView(Minecraft mc) {
+        var screen = (net.createplant.block.entity.ProcessGraphicPanelBlockEntity) mc.level.getBlockEntity(PANEL);
+        for (var n : screen.nodes) if (n.info.root().equals(linkRoot)) {
+            float fit = net.createplant.block.entity.ProcessGraphicPanelBlockEntity.fit(screen.w, screen.h);
+            double u = ((n.slotX + .5) / screen.cols() - .5) * fit + .5, v = ((n.slotY + .5) / screen.rows() - .5) * fit + .5;
+            // The aim is measured against the cell centre, which sits half a slot (a quarter block) off the plain grid maths.
+            return new double[] {34.5, 0.6, 13.5, PANEL.getX() + screen.w * u - .5, screen.h * v - 1.62 - .5, 9.125};
+        }
+        throw new IllegalStateException("The product tank is not on the screen");
     }
 
     /** Stands at the first three coordinates of the view and looks at the last three. */
@@ -353,18 +372,21 @@ public final class AmmoniaGunpowderPlaytestWorld {
         DCS_NODES.forEach((name, pos) -> REPORT.put("dcs " + name, pos.toShortString()));
         // The room: stainless walls, a window to the plant, lanterns in the roof, a gap for a door in the east wall.
         var wall = BuiltInRegistries.BLOCK.get(net.minecraft.resources.ResourceLocation.parse("create_refinery_n_reactors:stainless_steel_block")).defaultBlockState();
-        for (int x = 38; x <= 44; x++) for (int z = 8; z <= 12; z++) {
+        for (int x = 30; x <= 44; x++) for (int z = 8; z <= 14; z++) {
             plant.put(at(x, -1, z), Blocks.SMOOTH_STONE.defaultBlockState());
-            boolean edge = x == 38 || x == 44 || z == 8 || z == 12;
-            for (int y = 0; y <= 3; y++) {
+            boolean edge = x == 30 || x == 44 || z == 8 || z == 14;
+            for (int y = 0; y <= 6; y++) {
                 BlockPos c = at(x, y, z);
                 if (edge) plant.put(c, wall);
                 else level.removeBlock(c, false);
             }
-            plant.put(at(x, 4, z), (x + z) % 2 == 0 && !edge ? Blocks.SEA_LANTERN.defaultBlockState() : wall);
+            plant.put(at(x, 7, z), (x + z) % 2 == 0 && !edge ? Blocks.SEA_LANTERN.defaultBlockState() : wall);
         }
         for (int x = 40; x <= 42; x++) for (int y = 1; y <= 2; y++) plant.put(at(x, y, 8), net.createplant.registry.CEBlocks.INDUSTRIAL_GLASS.get().defaultBlockState());
         for (int y = 0; y <= 1; y++) level.removeBlock(at(44, y, 10), false);
+        // The process graphic panel: 8x6 blocks on the inner north wall, facing south, so the plant lies behind the window as the screen shows it.
+        for (int x = 31; x <= 38; x++) for (int y = 0; y <= 5; y++)
+            level.setBlock(at(x, y, 9), net.createplant.registry.CEHeating.GRAPHIC_PANEL.get().defaultBlockState().setValue(net.createplant.block.ProcessGraphicPanelBlock.FACING, Direction.SOUTH), 3);
         var terminal = net.createplant.registry.CEHeating.DCS_TERMINAL.get().defaultBlockState()
             .setValue(net.createplant.block.DcsTerminalBlock.FACE, net.minecraft.world.level.block.state.properties.AttachFace.WALL).setValue(net.createplant.block.DcsTerminalBlock.FACING, Direction.NORTH);
         level.setBlock(TERMINAL, terminal, 3);
@@ -425,6 +447,23 @@ public final class AmmoniaGunpowderPlaytestWorld {
         LOG.info("AMMONIA GUNPOWDER DCS tags {} edges {}", tags, network.edges);
     }
 
+    /** Links the graphic panel from the product tank the way the link tool does, now that the pipes carry fluid, and puts the tank in pull mode. */
+    private static void graphicPanel() {
+        var screen = (net.createplant.block.entity.ProcessGraphicPanelBlockEntity) level.getBlockEntity(PANEL);
+        PlaytestPlant.require(screen != null && screen.isController() && screen.w == 8 && screen.h == 6, "The graphic panel did not join into 8x6");
+        linkRoot = net.createplant.dcs.PlantTopologyScanner.root(level, EVAPORATOR);
+        PlaytestPlant.require(linkRoot != null, "No topology root at the evaporator");
+        int placed = screen.link(level, net.minecraft.core.GlobalPos.of(level.dimension(), linkRoot));
+        PlaytestPlant.require(placed > 0, "The panel needs " + -placed + " slots");
+        for (int i = 0; i < screen.nodes.size(); i++) {
+            var n = screen.nodes.get(i);
+            LOG.info("AMMONIA GUNPOWDER PANEL node {} {} {} at {},{}", i, n.info.type(), n.info.root().toShortString(), n.slotX, n.slotY);
+            if (n.info.root().equals(linkRoot)) LOG.info("AMMONIA GUNPOWDER PANEL pull on {} -> {}", i, screen.apply(i, 80, 30, true, false));
+        }
+        LOG.info("AMMONIA GUNPOWDER PANEL edges {}", screen.edges);
+        REPORT.put("graphicPanelNodes", placed);
+    }
+
     private static void sign(int x, int z, String label) { plant.sign(at(x, 0, z), label); }
 
     /** A telescoping gas holder, three tanks wide and high, on the floor. */
@@ -470,7 +509,7 @@ public final class AmmoniaGunpowderPlaytestWorld {
 
     /** Fails if a block of the plant is not joined to the floor, and reports what the plant covers on the floor. */
     private static void check() {
-        var box = new AABB(-6, Y, -16, 102, Y + 32, 14);
+        var box = new AABB(-6, Y, -16, 102, Y + 32, 16);
         var seen = new java.util.HashSet<BlockPos>();
         var queue = new java.util.ArrayDeque<BlockPos>();
         int total = 0, minX = Integer.MAX_VALUE, maxX = Integer.MIN_VALUE, minZ = Integer.MAX_VALUE, maxZ = Integer.MIN_VALUE, top = Y;
@@ -599,7 +638,7 @@ public final class AmmoniaGunpowderPlaytestWorld {
             if (serverTicks == 20) start();
             if (serverTicks == 100) dcsSetup();
             // The scan reads the fluid in the pipes to pass through the unmonitored machines, so scan again once the plant is running.
-            if (serverTicks == 1000) { var data = net.createplant.dcs.PlantNetworkSavedData.get(level.getServer());data.rescan(level, data.network(DCS_NETWORK)); }
+            if (serverTicks == 1000) { var data = net.createplant.dcs.PlantNetworkSavedData.get(level.getServer());data.rescan(level, data.network(DCS_NETWORK)); graphicPanel(); }
             if (serverTicks > 100 && serverTicks % 100 == 0) dcsWatch();
             if (serverTicks < 20) return;
             int hydrogen = gas(HYDROGEN_HOLDER), ammonia = liquidAmmonia(), acid = fluid(NITRATE, "nitric_acid");

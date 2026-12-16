@@ -14,7 +14,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
 /**
  * Scans a whole plant into a directed graph for the process graphic panel. Unlike {@link PipeTopology} every machine reached is a node and nothing is pass-through:
- * the walk leaves each node by all of its ports. Smart control pipes and Create pumps are nodes inline; plain pipe runs between nodes collapse into one edge.
+ * the walk leaves each node by all of its ports. Smart control pipes are nodes inline; pipe runs between nodes (pumps included) collapse into one edge whose direction the pumps give.
  */
 public final class PlantTopologyScanner {
     public static final int MAX_NODES=64,MAX_PIPES=4096,MAX_EDGE_PIPES=64;
@@ -33,7 +33,8 @@ public final class PlantTopologyScanner {
     /** The root block of the plant device at {@code pos} (an inline pipe node or a machine), or null. */
     public static BlockPos root(ServerLevel level,BlockPos pos) { return inline(level,pos) ? pos : PipeTopology.machine(level,pos); }
 
-    private static boolean inline(BlockGetter level,BlockPos pos) { return FluidPropagator.getPipe(level,pos)!=null && (level.getBlockEntity(pos) instanceof SmartControlPipeBlockEntity || level.getBlockState(pos).getBlock() instanceof PumpBlock); }
+    private static boolean inline(BlockGetter level,BlockPos pos) { return FluidPropagator.getPipe(level,pos)!=null && level.getBlockEntity(pos) instanceof SmartControlPipeBlockEntity; }
+    // Pumps are part of the line, not devices: a playtest plant has a booster pump every few pipes, and the P&ID shows the flow direction they give instead.
 
     /** Whether any of the pipes carries a complete, non-empty flow. */
     public static boolean flowing(BlockGetter level,List<BlockPos> pipes) {
@@ -164,6 +165,14 @@ public final class PlantTopologyScanner {
             var facing=pump.getValue(BlockStateProperties.FACING);
             if (facing==last) return 1;
             if (facing==last.getOpposite()) return -1;
+        }
+        for (int i=0;i<path.size();i++) {
+            var state=level.getBlockState(path.get(i));
+            if (state.getBlock() instanceof PumpBlock) {
+                var facing=state.getValue(BlockStateProperties.FACING);
+                if (facing==entries.get(i)) return 1;
+                if (facing==entries.get(i).getOpposite()) return -1;
+            }
         }
         if (!path.isEmpty()) {
             var near=FluidPropagator.getPipe(level,path.get(0)).getFlow(entries.get(0).getOpposite());
