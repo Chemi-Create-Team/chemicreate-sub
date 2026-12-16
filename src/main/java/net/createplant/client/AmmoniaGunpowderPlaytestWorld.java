@@ -81,8 +81,8 @@ public final class AmmoniaGunpowderPlaytestWorld {
     private static final List<BlockPos> N2_EXCHANGERS = List.of(at(6, 0, 3), at(13, 0, 3), at(20, 0, 3));
     private static final Map<String, Object> REPORT = new LinkedHashMap<>();
     /** Where to stand and what to look at for each screenshot; y counts from the floor. */
-    private static final String[] SHOTS = {"overview", "gasholders", "dcs-room", "graphic-panel-tags", "graphic-panel", "graphic-panel-hover"};
-    private static final double[][] VIEWS = {{50, 30, 31, 48, 0, -3}, {29, 7, 8, 21, 2, -3}, {41, 0, 15, 41, -0.05, 18}, {25.5, 1.4, 15.6, 25.5, 1.4, 9}, {25.5, 1.4, 15.6, 25.5, 1.4, 9}, {25.5, 1.4, 15.6, 25.5, 1.4, 9}};
+    private static final String[] SHOTS = {"overview", "aerial", "gasholders", "dcs-room", "graphic-panel-tags", "graphic-panel", "graphic-panel-hover"};
+    private static final double[][] VIEWS = {{50, 30, 31, 48, 0, -3}, {48, 26, 0, 48, 0, -0.01}, {29, 7, 8, 21, 2, -3}, {41, 0, 15, 41, -0.05, 18}, {25.5, 1.4, 15.6, 25.5, 1.4, 9}, {25.5, 1.4, 15.6, 25.5, 1.4, 9}, {25.5, 1.4, 15.6, 25.5, 1.4, 9}};
     private static final Map<String, Integer> PEAK = new LinkedHashMap<>();
     /** The control room on the plant's south side: terminal on its inner south wall, window to the north. */
     private static final BlockPos TERMINAL = at(41, 1, 19), PANEL = at(15, 0, 9);
@@ -725,7 +725,15 @@ public final class AmmoniaGunpowderPlaytestWorld {
             REPORT.put("peaks", new LinkedHashMap<>(PEAK));
             REPORT.put("linesChecked", plant.LINES.size());
             if (level.getBlockEntity(PANEL) instanceof net.createplant.block.entity.InstrumentBoardBlockEntity board)
+{
                 REPORT.put("graphicPanelFlowingLines", board.edges.stream().filter(e -> e.flowing()).count() + "/" + board.edges.size());
+                // The board faces south: a device further east must not sit further left, one further north not lower.
+                int reversed = 0;
+                for (var a : board.nodes) for (var b : board.nodes)
+                    if (Integer.signum(b.info.root().getX() - a.info.root().getX()) * Integer.signum(b.slotX - a.slotX) < 0
+                        || Integer.signum(a.info.root().getZ() - b.info.root().getZ()) * Integer.signum(b.slotY - a.slotY) < 0) reversed++;
+                REPORT.put("graphicPanelPairsOutOfPlace", reversed / 2);
+            }
             check();
             done = true;
         } catch (RuntimeException error) {
