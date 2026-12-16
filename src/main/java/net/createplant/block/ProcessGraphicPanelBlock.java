@@ -7,6 +7,9 @@ import net.createplant.block.entity.ProcessGraphicPanelBlockEntity;
 import net.createplant.registry.CEHeating;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -42,6 +45,16 @@ public class ProcessGraphicPanelBlock extends HorizontalDirectionalBlock impleme
     @Override protected BlockState rotate(BlockState state,Rotation rotation) { return state.setValue(FACING,rotation.rotate(state.getValue(FACING))); }
     @Override protected BlockState mirror(BlockState state,Mirror mirror) { return state.setValue(FACING,mirror.mirror(state.getValue(FACING))); }
     @Override protected VoxelShape getShape(BlockState state,BlockGetter level,BlockPos pos,CollisionContext context) { return SHAPES.get(state.getValue(FACING)); }
+
+    /** Right-click a slot: its settings screen (with the link tool in hand the tool acts instead). */
+    @Override protected InteractionResult useWithoutItem(BlockState state,Level level,BlockPos pos,Player player,BlockHitResult hit) {
+        if (player.getMainHandItem().getItem() instanceof net.createplant.item.InstrumentLinkToolItem || !(level.getBlockEntity(pos) instanceof ProcessGraphicPanelBlockEntity be) || be.controllerBE()==null) return InteractionResult.PASS;
+        var screen=be.controllerBE();
+        int node=screen.nodeAt(hit.getLocation());
+        if (node<0) return InteractionResult.PASS;
+        if (level.isClientSide) net.createplant.client.GraphicNodeScreen.open(screen.getBlockPos(),node);
+        return InteractionResult.SUCCESS;
+    }
 
     // The entity does not exist yet inside onPlace, so grouping runs from a tick scheduled for the next game tick.
     @Override protected void onPlace(BlockState state,Level level,BlockPos pos,BlockState oldState,boolean moved) {

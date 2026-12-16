@@ -31,7 +31,7 @@ public class ProcessGraphicPanelRenderer extends SafeBlockEntityRenderer<Process
     private static final ResourceLocation WHITE=ResourceLocation.withDefaultNamespace("textures/misc/white.png");
     private static final int BACK=0x0b1424,GRID=0x16233a,SLOT=0x101a2c,TRACK=0x2a3550,RING=0x4fd1ff,TEXT=0xd8ecff,PIPE_GREY=0x8a8f98,BLINK_TICKS=10;
     private static final int[] LED={0x555c68,0x3ddc6a,0x3a8dff,0xffd23a,0xff3a30};
-    private static final float PX=1/16f,SLOT_SIZE=.5f,FACE=-.5f+2*PX+.003f,LAYER=.0015f,LINE=.028f,CARD=.47f,RING_IN=.14f,RING_OUT=.17f,PULSE=.045f;
+    private static final float PX=1/16f,SLOT_SIZE=.5f,FACE=-.5f+2*PX+.003f,LAYER=.0015f,LINE=.028f,CARD=.47f,RING_IN=.12f,RING_OUT=.15f,RING_Y=.075f,PULSE=.045f;
     private static final int SEGMENTS=32;
     private final Map<String,Integer> colours=new HashMap<>();
     private final float[] point=new float[2];
@@ -57,7 +57,7 @@ public class ProcessGraphicPanelRenderer extends SafeBlockEntityRenderer<Process
         quad(quads,pose,x0,y0,x1,y1,FACE,BACK);
         // The slot grid shrinks about the screen's centre so every card clears the brass frame.
         pose.translate((width-1)/2,(height-1)/2,0);
-        float fit=Math.min((width-2*PX)/width,(height-2*PX)/height);
+        float fit=ProcessGraphicPanelBlockEntity.fit(be.w,be.h);
         pose.scale(fit,fit,1);
         pose.translate(-(width-1)/2,-(height-1)/2,0);
         x0=-.5f;y0=-.5f;x1=width-.5f;y1=height-.5f;
@@ -71,7 +71,7 @@ public class ProcessGraphicPanelRenderer extends SafeBlockEntityRenderer<Process
         }
         for (var node:be.nodes) card(quads,pose,node,blink);
         for (var node:be.nodes) icon(be,pose,buffers,node);
-        if (be.nodes.isEmpty()) message(pose,buffers,be.required>0 ? Component.translatable("gp.create_refinery_n_reactors.too_small",be.required) : Component.translatable("gp.create_refinery_n_reactors.empty"),(x0+x1)/2,(y0+y1)/2,x1-x0-.2f,be.required>0 ? 0xff6a60 : 0x7c8aa0);
+        if (be.nodes.isEmpty()) message(pose,buffers,be.required>0 ? Component.translatable("gp.create_refinery_n_reactors.too_small",be.required) : Component.translatable("gp.create_refinery_n_reactors.empty"),(x0+x1)/2,(y0+y1)/2,x1-x0-.2f,.085f,be.required>0 ? 0xff6a60 : 0x7c8aa0);
         pose.popPose();
     }
 
@@ -133,7 +133,7 @@ public class ProcessGraphicPanelRenderer extends SafeBlockEntityRenderer<Process
         quad(v,pose,x-h-.012f,y-h-.012f,x+h+.012f,y+h+.012f,FACE+4*LAYER,led);
         quad(v,pose,x-h,y-h,x+h,y+h,FACE+5*LAYER,SLOT);
         quad(v,pose,x+h-.075f,y+h-.075f,x+h-.025f,y+h-.025f,FACE+6*LAYER,led);
-        float ry=y+.06f;
+        float ry=y+RING_Y;
         arc(v,pose,x,ry,1,TRACK);
         if (!Float.isNaN(node.ring) && node.ring>0) arc(v,pose,x,ry,Math.min(1,node.ring),node.loaded ? RING : PIPE_GREY);
     }
@@ -155,17 +155,18 @@ public class ProcessGraphicPanelRenderer extends SafeBlockEntityRenderer<Process
     private void icon(ProcessGraphicPanelBlockEntity be,PoseStack pose,MultiBufferSource buffers,ProcessGraphicPanelBlockEntity.GraphNode node) {
         float x=cx(node),y=cy(node);
         pose.pushPose();
-        pose.translate(x,y+.06f,FACE+8*LAYER);
-        pose.scale(.22f,.22f,.002f);
-        Minecraft.getInstance().getItemRenderer().renderStatic(new ItemStack(node.info.item()),ItemDisplayContext.GUI,LightTexture.FULL_BRIGHT,OverlayTexture.NO_OVERLAY,pose,buffers,be.getLevel(),0);
+        pose.translate(x,y+RING_Y,FACE+8*LAYER);
+        // FIXED shows a block model from the front, flat as a picture, where GUI would tilt it into the isometric cube.
+        pose.scale(.4f,.4f,.002f);
+        Minecraft.getInstance().getItemRenderer().renderStatic(new ItemStack(node.info.item()),ItemDisplayContext.FIXED,LightTexture.FULL_BRIGHT,OverlayTexture.NO_OVERLAY,pose,buffers,be.getLevel(),0);
         pose.popPose();
-        message(pose,buffers,Component.literal(node.info.tag()),x,y-.19f,CARD-.04f,node.loaded ? TEXT : PIPE_GREY);
+        message(pose,buffers,Component.literal(node.info.tag()),x,y-.155f,CARD-.04f,.13f,node.loaded ? TEXT : PIPE_GREY);
     }
 
-    /** Text centred at (x, y), shrunk to fit {@code maxWidth} and a line height of .085. */
-    private static void message(PoseStack pose,MultiBufferSource buffers,Component text,float x,float y,float maxWidth,int rgb) {
+    /** Text centred at (x, y), shrunk to fit {@code maxWidth} and a line height of {@code lineHeight}. */
+    private static void message(PoseStack pose,MultiBufferSource buffers,Component text,float x,float y,float maxWidth,float lineHeight,int rgb) {
         var font=Minecraft.getInstance().font;
-        float scale=Math.min(maxWidth/font.width(text),.085f/font.lineHeight);
+        float scale=Math.min(maxWidth/font.width(text),lineHeight/font.lineHeight);
         pose.pushPose();
         pose.translate(x,y,FACE+9*LAYER);
         pose.scale(scale,-scale,scale);

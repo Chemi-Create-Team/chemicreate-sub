@@ -59,6 +59,7 @@ public final class GraphicPanelClientCheck {
                     var level = mc.getSingleplayerServer().overworld();
                     var controller = (ProcessGraphicPanelBlockEntity) level.getBlockEntity(origin.offset(PANEL));
                     int placed = controller.link(level, GlobalPos.of(level.dimension(), origin));
+                    for (int i = 0; i < controller.nodes.size(); i++) if (controller.nodes.get(i).info.root().equals(origin.offset(9, 2, 0))) controller.apply(i, 80, 30, true, false);
                     System.out.println("GP-CHECK placed " + placed + " w=" + controller.w + " h=" + controller.h + " edges=" + controller.edges.size());
                 });
                 phase = 3;
@@ -77,8 +78,37 @@ public final class GraphicPanelClientCheck {
             mc.player.setXRot(pitch);
             mc.player.yRotO = yaw;
             mc.player.xRotO = pitch;
-            if (++ticks > 110) { grab(mc, "graphic_panel_front.png"); phase = 4; ticks = 0; }
-        } else if (phase == 4 && ++ticks > 40) mc.stop();
+            if (++ticks > 110 && (mc.level.getGameTime() / 10) % 2 == 0) { grab(mc, "graphic_panel_front.png"); phase = 4; ticks = 0; }
+        } else if (phase == 4) {
+            // Goggles on, the crosshair on the source tank's slot.
+            var player = mc.getSingleplayerServer().getPlayerList().getPlayer(mc.player.getUUID());
+            if (ticks == 0) mc.getSingleplayerServer().execute(() -> player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, com.simibubi.create.AllItems.GOGGLES.asStack()));
+            if (ticks == 0) mc.options.hideGui = false;
+            aim(mc, origin);
+            if (++ticks > 90) { grab(mc, "graphic_panel_goggles.png"); phase = 5; ticks = 0; }
+        } else if (phase == 5) {
+            if (ticks == 0) { var be = (ProcessGraphicPanelBlockEntity) mc.level.getBlockEntity(origin.offset(PANEL)); GraphicNodeScreen.open(be.getBlockPos(), nodeAt(be, origin.offset(9, 2, 0))); }
+            if (++ticks > 30) { grab(mc, "graphic_panel_screen.png"); phase = 6; ticks = 0; }
+        } else if (phase == 6 && ++ticks > 40) mc.stop();
+    }
+
+    private static int nodeAt(ProcessGraphicPanelBlockEntity be, BlockPos root) {
+        for (int i = 0; i < be.nodes.size(); i++) if (be.nodes.get(i).info.root().equals(root)) return i;
+        return 0;
+    }
+
+    /** Turns the player's view onto the slot of the device at {@code root}, from the node's own saved slot and the screen's fit. */
+    private static void aim(Minecraft mc, BlockPos root) {
+        var be = (ProcessGraphicPanelBlockEntity) mc.level.getBlockEntity(origin.offset(PANEL));
+        var node = be.nodes.get(nodeAt(be, root));
+        var facing = be.getBlockState().getValue(ProcessGraphicPanelBlock.FACING);
+        var right = facing.getCounterClockWise();
+        double fit = ProcessGraphicPanelBlockEntity.fit(be.w, be.h), cx = (be.w - 1) / 2.0, cy = (be.h - 1) / 2.0;
+        double u = ((-.5 + (node.slotX + .5) * .5) - cx) * fit + cx, v = ((-.5 + (node.slotY + .5) * .5) - cy) * fit + cy;
+        var at = net.minecraft.world.phys.Vec3.atCenterOf(be.getBlockPos()).add(right.getStepX() * u, v, right.getStepZ() * u).add(facing.getStepX() * -.375, 0, facing.getStepZ() * -.375);
+        var d = at.subtract(mc.player.getEyePosition());
+        float yaw = (float) (Math.toDegrees(Math.atan2(-d.x, d.z))), pitch = (float) -Math.toDegrees(Math.atan2(d.y, Math.hypot(d.x, d.z)));
+        mc.player.setYRot(yaw);mc.player.setXRot(pitch);mc.player.yRotO = yaw;mc.player.xRotO = pitch;
     }
 
     private static void grab(Minecraft mc, String name) { Screenshot.grab(mc.gameDirectory, name, mc.getMainRenderTarget(), message -> { }); }

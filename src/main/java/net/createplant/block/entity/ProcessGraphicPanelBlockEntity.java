@@ -2,8 +2,7 @@ package net.createplant.block.entity;
 
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
-import java.util.ArrayList;
-import java.util.List;
+import java.util.*;
 import net.createplant.block.ProcessGraphicPanelBlock;
 import net.createplant.dcs.GraphicLayout;
 import net.createplant.dcs.PidSnapshot;
@@ -14,6 +13,7 @@ import net.minecraft.core.GlobalPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.resources.ResourceLocation;
@@ -27,7 +27,7 @@ import net.createplant.registry.CEHeating;
  * One block of a process graphic panel. Joined panels share one screen: the bottom-left block (seen from the front) is the controller and alone holds the plant graph,
  * its slot layout and the live values; every block stores where its controller is. The controller refreshes the live values once a second and syncs when they change.
  */
-public class ProcessGraphicPanelBlockEntity extends SmartBlockEntity {
+public class ProcessGraphicPanelBlockEntity extends SmartBlockEntity implements com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation {
     public static final int GREY=0,GREEN=1,BLUE=2,YELLOW=3,RED=4,SLOTS_PER_BLOCK=2;
 
     /** A placed device: the scanned data, its slot (y counted from the bottom) and the values the screen draws. NaN means "none". */
@@ -37,13 +37,22 @@ public class ProcessGraphicPanelBlockEntity extends SmartBlockEntity {
         public boolean loaded,running,tripped;
         public float ring=Float.NaN,fill=Float.NaN,tempC=Float.NaN,pressureMPa=Float.NaN,opening=Float.NaN,flowRate=Float.NaN;
         public String status="";
+        /** Pull control (spec 5.2), kept per node: target and restart fill in percent, pull mode, emergency stop, and the hysteresis state (0 none yet, 1 requesting, 2 satisfied). */
+        public int target=80,restart=30,state;
+        public boolean pull,estop;
         GraphNode(PlantTopologyScanner.Node info) { this.info=info; }
+
+        /** Vessels can pull: a request is raised by their fill level. */
+        public boolean vessel() { return switch (info.type()) { case TANK,SEPARATOR,COLUMN,ABSORBER,REACTOR -> true; default -> false; }; }
 
         /** Takes the new values; true when any differs. */
         boolean update(PidSnapshot.NodeView v) {
-            int newLed=led(v);
+            int oldState=state;
+            if (!pull || !vessel()) state=0;
+            else if (v.loaded() && !Float.isNaN(v.level())) { float percent=v.level()*100;if (percent<=restart) state=1;else if (percent>=target) state=2; }
+            int newLed=estop ? RED : state==1 && v.loaded() && !v.tripped() ? BLUE : led(v);
             float newRing=v.type().equals(DeviceType.CONTROL_VALVE.name()) ? v.opening() : Float.isNaN(v.level()) ? (v.loaded() && v.running() ? 1 : 0) : v.level();
-            boolean same=led==newLed && loaded==v.loaded() && running==v.running() && tripped==v.tripped() && status.equals(v.status())
+            boolean same=oldState==state && led==newLed && loaded==v.loaded() && running==v.running() && tripped==v.tripped() && status.equals(v.status())
                 && Float.compare(ring,newRing)==0 && Float.compare(fill,v.level())==0 && Float.compare(tempC,v.temperatureC())==0 && Float.compare(pressureMPa,v.pressureMPa())==0
                 && Float.compare(opening,v.opening())==0 && Float.compare(flowRate,v.flowRate())==0;
             led=newLed;loaded=v.loaded();running=v.running();tripped=v.tripped();status=v.status();ring=newRing;fill=v.level();tempC=v.temperatureC();pressureMPa=v.pressureMPa();opening=v.opening();flowRate=v.flowRate();
@@ -102,12 +111,16 @@ public class ProcessGraphicPanelBlockEntity extends SmartBlockEntity {
         var graph=PlantTopologyScanner.scan(server,from.pos());
         var layout=GraphicLayout.layout(graph,getBlockState().getValue(ProcessGraphicPanelBlock.FACING),cols(),rows());
         start=from;
+        var kept=new HashMap<BlockPos,GraphNode>();
+        for (var old:nodes) kept.put(old.info.root(),old);
         nodes.clear();edges=new ArrayList<>();
         required=layout.fits() ? 0 : layout.required();
         if (layout.fits()) {
             for (int i=0;i<graph.nodes().size();i++) {
                 var node=new GraphNode(graph.nodes().get(i));
                 node.slotX=layout.x()[i];node.slotY=layout.y()[i];
+                var old=kept.get(node.info.root());
+                if (old!=null) { node.target=old.target;node.restart=old.restart;node.pull=old.pull;node.estop=old.estop;node.state=old.state; }
                 nodes.add(node);
             }
             edges.addAll(graph.edges());
@@ -130,6 +143,7 @@ public class ProcessGraphicPanelBlockEntity extends SmartBlockEntity {
             probe.device=GlobalPos.of(server.dimension(),node.info.root());probe.type=node.info.type().name();probe.tag=node.info.tag();
             changed|=node.update(PidSnapshot.view(server,probe));
         }
+        changed|=control(server);
         for (int i=0;i<edges.size();i++) {
             var edge=edges.get(i);
             boolean flowing=PlantTopologyScanner.flowing(server,edge.pipes());
@@ -140,6 +154,76 @@ public class ProcessGraphicPanelBlockEntity extends SmartBlockEntity {
         }
         if (changed) { setChanged();sendData(); }
     }
+
+    /** The control valves upstream of a node (edges followed backwards; an undirected edge counts both ways), not looking past another vessel, which is a buffer with its own supply. */
+    private Set<Integer> upstreamValves(int start) {
+        var seen=new HashSet<>(List.of(start));var out=new LinkedHashSet<Integer>();var queue=new ArrayDeque<>(List.of(start));
+        while (!queue.isEmpty()) {
+            int cur=queue.poll();
+            for (var e:edges) {
+                int from=e.to()==cur ? e.from() : !e.directed() && e.from()==cur ? e.to() : -1;
+                if (from<0 || !seen.add(from)) continue;
+                var n=nodes.get(from);
+                if (n.info.type()==DeviceType.CONTROL_VALVE) out.add(from);
+                if (!n.vessel()) queue.add(from);
+            }
+        }
+        return out;
+    }
+
+    /**
+     * The pull control. A requesting vessel opens every UNLINKED control valve upstream to 100 %, a satisfied one closes them (a valve any vessel requests through stays open), and an emergency stop holds the valve itself,
+     * or the valves directly upstream of a vessel, at 0 %. LOCAL and REMOTE valves keep their own set value. The mod has no generic run-permit flag on machines, so valves are all this drives; the interlocks' trip is not used.
+     * Returns true when a valve was written.
+     */
+    boolean control(ServerLevel server) {
+        var open=new HashSet<Integer>();var close=new HashSet<Integer>();var hold=new HashSet<Integer>();
+        for (int i=0;i<nodes.size();i++) {
+            var n=nodes.get(i);
+            if (n.pull && n.vessel() && n.state!=0) (n.state==1 ? open : close).addAll(upstreamValves(i));
+            if (!n.estop) continue;
+            if (n.info.type()==DeviceType.CONTROL_VALVE) hold.add(i);
+            else for (var e:edges) {
+                int other=e.to()==i ? e.from() : !e.directed() && e.from()==i ? e.to() : -1;
+                if (other>=0 && nodes.get(other).info.type()==DeviceType.CONTROL_VALVE) hold.add(other);
+            }
+        }
+        close.removeAll(open);
+        var all=new HashSet<>(open);all.addAll(close);all.addAll(hold);
+        boolean wrote=false;
+        for (int i:all) {
+            var root=nodes.get(i).info.root();
+            if (!server.hasChunkAt(root) || !(server.getBlockEntity(root) instanceof SmartControlPipeBlockEntity valve) || valve.link()!=SmartControlPipeBlockEntity.Link.UNLINKED) continue;
+            int want=!hold.contains(i) && open.contains(i) ? 100 : 0;
+            if (valve.setting()!=want) wrote|=net.createplant.dcs.ValveCommands.write(valve,want)==null;
+        }
+        return wrote;
+    }
+
+    /** A node's settings from the screen, checked here whatever the sender: a vessel index, 0..100 and a restart threshold below the target. */
+    public boolean apply(int index,int target,int restart,boolean pull,boolean estop) {
+        if (!isController() || index<0 || index>=nodes.size() || target<0 || target>100 || restart<0 || restart>=target) return false;
+        var n=nodes.get(index);
+        n.target=target;n.restart=restart;n.pull=pull && n.vessel();n.estop=estop;
+        if (level instanceof ServerLevel server) refresh(server);
+        setChanged();sendData();
+        return true;
+    }
+
+    /** The screen's grid is shrunk about its centre so the cards clear the frame; the renderer and the pointer test share it. */
+    public static float fit(int w,int h) { return Math.min((w-2/16f)/w,(h-2/16f)/h); }
+
+    /** The node whose slot a point on the screen's face lies in, or -1. Controller only. */
+    public int nodeAt(net.minecraft.world.phys.Vec3 hit) {
+        var right=getBlockState().getValue(ProcessGraphicPanelBlock.FACING).getCounterClockWise();
+        double u=(hit.x-worldPosition.getX()-.5)*right.getStepX()+(hit.z-worldPosition.getZ()-.5)*right.getStepZ(),v=hit.y-worldPosition.getY()-.5;
+        double fit=fit(w,h),cx=(w-1)/2.0,cy=(h-1)/2.0;
+        int sx=(int)Math.floor(((u-cx)/fit+cx+.5)*SLOTS_PER_BLOCK),sy=(int)Math.floor(((v-cy)/fit+cy+.5)*SLOTS_PER_BLOCK);
+        for (int i=0;i<nodes.size();i++) if (nodes.get(i).slotX==sx && nodes.get(i).slotY==sy) return i;
+        return -1;
+    }
+
+    @Override public boolean addToGoggleTooltip(List<Component> tooltip,boolean sneaking) { return net.createplant.client.GraphicPanelHover.tooltip(this,tooltip,sneaking); }
 
     /** The whole screen's bounds, so it keeps drawing while its controller block is out of view. */
     public AABB screenBounds() {
@@ -158,6 +242,7 @@ public class ProcessGraphicPanelBlockEntity extends SmartBlockEntity {
             tag.putLong("root",n.info.root().asLong());tag.putString("type",n.info.type().name());tag.putString("tag",n.info.tag());tag.putString("item",BuiltInRegistries.ITEM.getKey(n.info.item()).toString());
             tag.putInt("x",n.slotX);tag.putInt("y",n.slotY);tag.putInt("led",n.led);tag.putBoolean("loaded",n.loaded);tag.putBoolean("running",n.running);tag.putBoolean("tripped",n.tripped);tag.putString("status",n.status);
             tag.putFloat("ring",n.ring);tag.putFloat("fill",n.fill);tag.putFloat("temp",n.tempC);tag.putFloat("pressure",n.pressureMPa);tag.putFloat("opening",n.opening);tag.putFloat("flowRate",n.flowRate);
+            tag.putInt("target",n.target);tag.putInt("restart",n.restart);tag.putInt("state",n.state);tag.putBoolean("pull",n.pull);tag.putBoolean("estop",n.estop);
             list.add(tag);
         }
         nbt.put("nodes",list);
@@ -184,6 +269,7 @@ public class ProcessGraphicPanelBlockEntity extends SmartBlockEntity {
             var n=new GraphNode(new PlantTopologyScanner.Node(BlockPos.of(tag.getLong("root")),type,tag.getString("tag"),BuiltInRegistries.ITEM.get(ResourceLocation.parse(tag.getString("item")))));
             n.slotX=tag.getInt("x");n.slotY=tag.getInt("y");n.led=tag.getInt("led");n.loaded=tag.getBoolean("loaded");n.running=tag.getBoolean("running");n.tripped=tag.getBoolean("tripped");n.status=tag.getString("status");
             n.ring=tag.getFloat("ring");n.fill=tag.getFloat("fill");n.tempC=tag.getFloat("temp");n.pressureMPa=tag.getFloat("pressure");n.opening=tag.getFloat("opening");n.flowRate=tag.getFloat("flowRate");
+            if (tag.contains("target")) { n.target=tag.getInt("target");n.restart=tag.getInt("restart");n.state=tag.getInt("state");n.pull=tag.getBoolean("pull");n.estop=tag.getBoolean("estop"); }
             nodes.add(n);
         }
         edges=new ArrayList<>();

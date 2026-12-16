@@ -1,0 +1,95 @@
+package net.createplant.ponder;
+
+import com.simibubi.create.AllItems;
+import com.simibubi.create.content.fluids.tank.FluidTankBlockEntity;
+import com.simibubi.create.foundation.ponder.CreateSceneBuilder;
+import net.createmod.catnip.math.Pointing;
+import net.createmod.ponder.api.scene.SceneBuilder;
+import net.createmod.ponder.api.scene.SceneBuildingUtil;
+import net.createplant.block.entity.ProcessGraphicPanelBlockEntity;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.material.Fluids;
+import net.neoforged.neoforge.fluids.FluidStack;
+
+/** The process graphic panel; the scene writes the controller's saved layout directly, as a Ponder world runs no scan or refresh. */
+public final class GraphicPanelPonderScenes {
+    private static final String LANG = "ponder.create_refinery_n_reactors.process_graphic_panel.";
+    private static final BlockPos CONTROLLER = new BlockPos(1, 2, 1), SOURCE = new BlockPos(1, 1, 3), VALVE = new BlockPos(3, 1, 3), SINK = new BlockPos(5, 1, 3);
+
+    private GraphicPanelPonderScenes() { }
+
+    public static void panel(SceneBuilder builder, SceneBuildingUtil util) {
+        var scene = new CreateSceneBuilder(builder);
+        scene.title("process_graphic_panel", PonderText.title(LANG + "title", "process_graphic_panel"));
+        scene.configureBasePlate(0, 0, 7);
+        scene.scaleSceneView(.8f);
+        scene.showBasePlate();
+        var panels = util.select().fromTo(1, 2, 1, 3, 3, 1);
+        var plant = util.select().fromTo(1, 1, 3, 5, 1, 3);
+        scene.world().showSection(util.select().fromTo(0, 1, 0, 6, 3, 0), Direction.DOWN);
+        scene.world().showSection(plant, Direction.DOWN);
+        fill(scene, SOURCE, 12000);
+        fill(scene, SINK, 3000);
+        scene.world().hideSection(panels, Direction.UP);
+        scene.idle(15);
+        scene.world().showSection(panels, Direction.DOWN);
+        say(scene, util, CONTROLLER.east(), "place");
+        var tool = new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.createplant.CreatePlant.location("instrument_link_tool")));
+        scene.overlay().showControls(util.vector().topOf(SOURCE), Pointing.DOWN, 40).rightClick().withItem(tool);
+        scene.idle(45);
+        scene.overlay().showControls(util.vector().centerOf(CONTROLLER.east()).add(0, 0, .5), Pointing.RIGHT, 40).rightClick().withItem(tool);
+        layout(scene, util, false);
+        say(scene, util, SOURCE, "link");
+        say(scene, util, VALVE, "layout");
+        say(scene, util, CONTROLLER.east(), "led");
+        scene.overlay().showControls(util.vector().centerOf(CONTROLLER.east()).add(0, 0, .5), Pointing.RIGHT, 50).rightClick().withItem(AllItems.GOGGLES.asStack());
+        say(scene, util, CONTROLLER.east(), "goggles");
+        scene.overlay().showControls(util.vector().centerOf(CONTROLLER.east(2)).add(0, 0, .5), Pointing.RIGHT, 50).rightClick();
+        say(scene, util, CONTROLLER.east(2), "settings");
+        fill(scene, SINK, 14000);
+        layout(scene, util, true);
+        scene.idle(40);
+        scene.markAsFinished();
+    }
+
+    /** Three nodes on the 6x4 slot grid: the source tank, the valve and the sink, which blinks blue (requesting) until it is filled. */
+    private static void layout(CreateSceneBuilder scene, SceneBuildingUtil util, boolean satisfied) {
+        scene.world().modifyBlockEntityNBT(util.select().position(CONTROLLER), ProcessGraphicPanelBlockEntity.class, nbt -> {
+            nbt.putInt("w", 3);nbt.putInt("h", 2);
+            var nodes = new ListTag();
+            nodes.add(node(SOURCE, "TANK", "TK-101", "create:fluid_tank", 0, 1, ProcessGraphicPanelBlockEntity.GREEN, .75f, 0));
+            nodes.add(node(VALVE, "CONTROL_VALVE", "CV-101", "create_refinery_n_reactors:smart_control_pipe", 3, 1, ProcessGraphicPanelBlockEntity.GREEN, satisfied ? 0 : 1, satisfied ? 0 : 1));
+            nodes.add(node(SINK, "TANK", "TK-102", "create:fluid_tank", 5, 1, satisfied ? ProcessGraphicPanelBlockEntity.GREEN : ProcessGraphicPanelBlockEntity.BLUE, satisfied ? .9f : .2f, satisfied ? 2 : 1));
+            nbt.put("nodes", nodes);
+            var edges = new ListTag();
+            edges.add(edge(0, 1, satisfied));
+            edges.add(edge(1, 2, satisfied));
+            nbt.put("edges", edges);
+        });
+    }
+
+    private static CompoundTag node(BlockPos at, String type, String tag, String item, int x, int y, int led, float ring, int state) {
+        var n = new CompoundTag();
+        n.putLong("root", at.asLong());n.putString("type", type);n.putString("tag", tag);n.putString("item", item);
+        n.putInt("x", x);n.putInt("y", y);n.putInt("led", led);n.putBoolean("loaded", true);n.putBoolean("running", true);n.putString("status", "running");
+        n.putFloat("ring", ring);n.putFloat("fill", type.equals("TANK") ? ring : Float.NaN);n.putFloat("temp", Float.NaN);n.putFloat("pressure", Float.NaN);n.putFloat("opening", Float.NaN);n.putFloat("flowRate", Float.NaN);
+        n.putInt("state", state);n.putBoolean("pull", tag.equals("TK-102"));n.putInt("target", 80);n.putInt("restart", 30);
+        return n;
+    }
+
+    private static CompoundTag edge(int from, int to, boolean closed) {
+        var e = new CompoundTag();
+        e.putInt("from", from);e.putInt("to", to);e.putString("fluid", "minecraft:water");e.putInt("flow", 0);e.putBoolean("flowing", !closed);e.putBoolean("directed", true);
+        return e;
+    }
+
+    private static void say(CreateSceneBuilder scene, SceneBuildingUtil util, BlockPos pos, String key) { PonderText.caption(scene, util.vector().centerOf(pos), LANG + key, 110); }
+
+    private static void fill(CreateSceneBuilder scene, BlockPos pos, int amount) {
+        scene.world().modifyBlockEntity(pos, FluidTankBlockEntity.class, be -> be.getTankInventory().setFluid(new FluidStack(Fluids.WATER, amount)));
+    }
+}

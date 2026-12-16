@@ -5,7 +5,12 @@ import java.util.List;
 import net.createplant.CreatePlant;
 import net.createplant.block.ProcessGraphicPanelBlock;
 import net.createplant.block.entity.ProcessGraphicPanelBlockEntity;
+import com.simibubi.create.content.fluids.tank.FluidTankBlockEntity;
+import net.createplant.block.entity.SmartControlPipeBlockEntity;
+import net.createplant.dcs.DcsPackets;
 import net.createplant.dcs.DeviceType;
+import net.minecraft.world.level.material.Fluids;
+import net.neoforged.neoforge.fluids.FluidStack;
 import net.createplant.dcs.GraphicLayout;
 import net.createplant.dcs.PlantTopologyScanner;
 import net.createplant.registry.CEHeating;
@@ -129,5 +134,90 @@ public class GraphicPanelGameTests {
         var small=GraphicLayout.layout(line(Direction.Axis.X,0,1,2,3,4),Direction.SOUTH,2,2);
         h.assertTrue(!small.fits() && small.required()==5,"Too few slots reports the count: "+small.required());
         h.succeed();
+    }
+
+    // ---- Pull control ----
+
+    private static final BlockPos PULL=new BlockPos(1,2,0),SCREEN=new BlockPos(3,4,3);
+
+    private static void fillPercent(GameTestHelper h,BlockPos pos,int percent) {
+        var inventory=((FluidTankBlockEntity)h.getBlockEntity(pos)).getTankInventory();
+        inventory.setFluid(percent==0 ? FluidStack.EMPTY : new FluidStack(Fluids.WATER,inventory.getCapacity()*percent/100));
+    }
+
+    /** Source tank, valve (UNLINKED), pipe, sink tank in a row along z, and a 3x2 screen linked from the source. Calls {@code then} with the screen once the panels have joined. */
+    private static void pullPlant(GameTestHelper h,java.util.function.Consumer<ProcessGraphicPanelBlockEntity> then) {
+        h.setBlock(PULL,AllBlocks.FLUID_TANK.getDefaultState());
+        h.setBlock(PULL.south(4),AllBlocks.FLUID_TANK.getDefaultState());
+        for (int z:new int[]{1,3}) h.setBlock(PULL.south(z),AllBlocks.FLUID_PIPE.getDefaultState());
+        h.setBlock(PULL.south(2),CEHeating.SMART_PIPE.get().defaultBlockState().setValue(BlockStateProperties.AXIS,Direction.Axis.Z));
+        for (int z:new int[]{1,3}) {
+            var abs=h.absolutePos(PULL.south(z));
+            h.getLevel().setBlock(abs,Block.updateFromNeighbourShapes(h.getLevel().getBlockState(abs),h.getLevel(),abs),3);
+        }
+        for (int x=0;x<3;x++) for (int y=0;y<2;y++) h.setBlock(SCREEN.offset(x,y,0),panel(Direction.NORTH));
+        h.runAfterDelay(10,()->{
+            var screen=be(h,SCREEN.offset(2,0,0));
+            h.assertTrue(screen.link(h.getLevel(),net.minecraft.core.GlobalPos.of(h.getLevel().dimension(),h.absolutePos(PULL)))==3,"Three devices: "+screen.nodes.size());
+            then.accept(screen);
+        });
+    }
+
+    private static int node(GameTestHelper h,ProcessGraphicPanelBlockEntity screen,BlockPos at) {
+        for (int i=0;i<screen.nodes.size();i++) if (screen.nodes.get(i).info.root().equals(h.absolutePos(at))) return i;
+        throw new AssertionError("No node at "+at);
+    }
+
+    private static SmartControlPipeBlockEntity valve(GameTestHelper h) { return (SmartControlPipeBlockEntity)h.getBlockEntity(PULL.south(2)); }
+
+    @GameTest(template="test_petrochemical",timeoutTicks=100)
+    public static void pullModeOpensTheUpstreamValveWithHysteresis(GameTestHelper h) {
+        pullPlant(h,screen->{
+            var valve=valve(h);valve.setSetting(0);
+            int sink=node(h,screen,PULL.south(4));
+            h.assertTrue(screen.apply(sink,80,30,true,false),"Settings accepted");
+            int[][] steps={{10,100},{90,0},{50,0},{20,100}};
+            for (int[] step:steps) {
+                fillPercent(h,PULL.south(4),step[0]);
+                screen.refresh(h.getLevel());
+                h.assertTrue(valve.setting()==step[1],"Sink at "+step[0]+"% sets the valve to "+step[1]+", it is "+valve.setting());
+            }
+            fillPercent(h,PULL.south(4),10);screen.refresh(h.getLevel());
+            h.assertTrue(screen.nodes.get(sink).led==ProcessGraphicPanelBlockEntity.BLUE,"A requesting sink shows the blue LED");
+            h.succeed();
+        });
+    }
+
+    @GameTest(template="test_petrochemical",timeoutTicks=100)
+    public static void emergencyStopHoldsTheValveClosedWhileRequesting(GameTestHelper h) {
+        pullPlant(h,screen->{
+            var valve=valve(h);valve.setSetting(0);
+            int sink=node(h,screen,PULL.south(4));
+            fillPercent(h,PULL.south(4),10);
+            h.assertTrue(screen.apply(sink,80,30,true,true),"Settings accepted");
+            screen.refresh(h.getLevel());
+            h.assertTrue(valve.setting()==0,"The estop keeps the valve shut though the sink is requesting: "+valve.setting());
+            h.assertTrue(screen.apply(sink,80,30,true,false),"Settings accepted");
+            h.assertTrue(valve.setting()==100,"Released, the request opens it: "+valve.setting());
+            h.assertTrue(screen.apply(node(h,screen,PULL.south(2)),80,30,false,true) && valve.setting()==0,"An estop on the valve itself closes it: "+valve.setting());
+            h.succeed();
+        });
+    }
+
+    @GameTest(template="test_petrochemical",timeoutTicks=100)
+    public static void settingsAreValidatedOnTheServer(GameTestHelper h) {
+        pullPlant(h,screen->{
+            int sink=node(h,screen,PULL.south(4));
+            h.assertTrue(!screen.apply(sink,50,50,true,false) && !screen.apply(sink,30,50,true,false),"A restart threshold at or above the target is refused");
+            h.assertTrue(!screen.apply(sink,101,30,true,false) && !screen.apply(sink,80,-1,true,false) && !screen.apply(9,80,30,true,false),"Out-of-range values and nodes are refused");
+            h.assertTrue(screen.nodes.get(sink).target==80 && !screen.nodes.get(sink).pull,"A refused update changes nothing");
+            var player=h.makeMockPlayer(GameType.CREATIVE);
+            var packet=new DcsPackets.GraphicNodeSettings(screen.getBlockPos(),sink,90,20,true,false);
+            player.setPos(Vec3.atCenterOf(screen.getBlockPos().offset(40,0,0)));
+            h.assertTrue(!DcsPackets.applyGraphic(player,packet) && !screen.nodes.get(sink).pull,"A player 40 blocks away is refused");
+            player.setPos(Vec3.atCenterOf(screen.getBlockPos().relative(Direction.NORTH,2)));
+            h.assertTrue(DcsPackets.applyGraphic(player,packet) && screen.nodes.get(sink).target==90 && screen.nodes.get(sink).restart==20 && screen.nodes.get(sink).pull,"A player in reach is accepted");
+            h.succeed();
+        });
     }
 }
