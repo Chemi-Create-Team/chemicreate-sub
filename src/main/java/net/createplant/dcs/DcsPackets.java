@@ -70,6 +70,36 @@ public final class DcsPackets {
         @Override public Type<SetTerminalNode> type() { return TYPE; }
     }
 
+    /** C2S, edit: sets a valve's setting (opening or SV), see {@link ValveCommands#command}. */
+    public record CommandValve(BlockPos terminal,int slot,String tag,int value) implements CustomPacketPayload {
+        static final Type<CommandValve> TYPE=DcsPackets.typeOf("command_valve");
+        static final StreamCodec<RegistryFriendlyByteBuf,CommandValve> CODEC=StreamCodec.composite(POS,CommandValve::terminal,ByteBufCodecs.VAR_INT,CommandValve::slot,
+            ByteBufCodecs.STRING_UTF8,CommandValve::tag,ByteBufCodecs.VAR_INT,CommandValve::value,CommandValve::new);
+        @Override public Type<CommandValve> type() { return TYPE; }
+    }
+
+    /** C2S, edit: stores the current valve settings in preset {@code index}. */
+    public record SavePreset(BlockPos terminal,int slot,int index,String name) implements CustomPacketPayload {
+        static final Type<SavePreset> TYPE=DcsPackets.typeOf("save_preset");
+        static final StreamCodec<RegistryFriendlyByteBuf,SavePreset> CODEC=StreamCodec.composite(POS,SavePreset::terminal,ByteBufCodecs.VAR_INT,SavePreset::slot,
+            ByteBufCodecs.VAR_INT,SavePreset::index,ByteBufCodecs.STRING_UTF8,SavePreset::name,SavePreset::new);
+        @Override public Type<SavePreset> type() { return TYPE; }
+    }
+
+    /** C2S, edit: applies preset {@code index} valve by valve. */
+    public record ApplyPreset(BlockPos terminal,int slot,int index) implements CustomPacketPayload {
+        static final Type<ApplyPreset> TYPE=DcsPackets.typeOf("apply_preset");
+        static final StreamCodec<RegistryFriendlyByteBuf,ApplyPreset> CODEC=StreamCodec.composite(POS,ApplyPreset::terminal,ByteBufCodecs.VAR_INT,ApplyPreset::slot,ByteBufCodecs.VAR_INT,ApplyPreset::index,ApplyPreset::new);
+        @Override public Type<ApplyPreset> type() { return TYPE; }
+    }
+
+    /** C2S, edit: empties preset {@code index}. */
+    public record ClearPreset(BlockPos terminal,int slot,int index) implements CustomPacketPayload {
+        static final Type<ClearPreset> TYPE=DcsPackets.typeOf("clear_preset");
+        static final StreamCodec<RegistryFriendlyByteBuf,ClearPreset> CODEC=StreamCodec.composite(POS,ClearPreset::terminal,ByteBufCodecs.VAR_INT,ClearPreset::slot,ByteBufCodecs.VAR_INT,ClearPreset::index,ClearPreset::new);
+        @Override public Type<ClearPreset> type() { return TYPE; }
+    }
+
     public static void register(RegisterPayloadHandlersEvent event) {
         var registrar=event.registrar("1");
         registrar.playToServer(RequestSnapshot.TYPE,RequestSnapshot.CODEC,(p,c)->c.enqueueWork(()->{
@@ -105,11 +135,34 @@ public final class DcsPackets {
             if (c.player() instanceof ServerPlayer player && access(player,p.terminal(),p.slot()) instanceof PlantNetworkSavedData.Network network && PlantNetworkSavedData.byTag(network,p.tag())!=null
                 && player.level().getBlockEntity(p.terminal()) instanceof DcsTerminalBlockEntity terminal) terminal.show(p.slot(),p.tag());
         }));
+        registrar.playToServer(CommandValve.TYPE,CommandValve.CODEC,(p,c)->c.enqueueWork(()->{
+            var network=edit(c,p.terminal(),p.slot());
+            var reason=network==null ? null : ValveCommands.command(c.player().getServer(),network,p.tag(),p.value());
+            if (reason!=null) ValveCommands.refuse((ServerPlayer)c.player(),reason);
+        }));
+        registrar.playToServer(SavePreset.TYPE,SavePreset.CODEC,(p,c)->c.enqueueWork(()->{
+            var network=edit(c,p.terminal(),p.slot());
+            if (network!=null) ValveCommands.save(c.player().getServer(),network,p.index(),p.name());
+        }));
+        registrar.playToServer(ApplyPreset.TYPE,ApplyPreset.CODEC,(p,c)->c.enqueueWork(()->{
+            var network=edit(c,p.terminal(),p.slot());
+            var skipped=network==null ? null : ValveCommands.apply(c.player().getServer(),network,p.index());
+            if (skipped!=null) ValveCommands.summary((ServerPlayer)c.player(),network,p.index(),skipped);
+        }));
+        registrar.playToServer(ClearPreset.TYPE,ClearPreset.CODEC,(p,c)->c.enqueueWork(()->{
+            var network=edit(c,p.terminal(),p.slot());
+            if (network!=null) ValveCommands.clear(c.player().getServer(),network,p.index());
+        }));
     }
 
     private static PlantNetworkSavedData.Network edit(IPayloadContext context,BlockPos terminal,int slot) {
-        var network=context.player() instanceof ServerPlayer player ? access(player,terminal,slot) : null;
-        return network!=null && PlantNetworkSavedData.mayEdit((ServerPlayer)context.player(),network) ? network : null;
+        return context.player() instanceof ServerPlayer player ? edit(player,terminal,slot) : null;
+    }
+
+    /** Like {@link #access}, and the player must also be allowed to edit the network. */
+    public static PlantNetworkSavedData.Network edit(ServerPlayer player,BlockPos terminal,int slot) {
+        var network=access(player,terminal,slot);
+        return network!=null && PlantNetworkSavedData.mayEdit(player,network) ? network : null;
     }
 
     /** The network of a terminal slot the player may use: the chunk is loaded, the player is within 8 blocks and the slot is filled with a network that exists. Null otherwise. */

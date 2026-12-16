@@ -80,9 +80,23 @@ public final class DcsClientCheck {
             if (screen.hasSnapshot() && ++ticks > 80) { grab(mc, "dcs_pid_screen.png"); screen.select("CV-101"); phase = 5; ticks = 0; }
         } else if (phase == 5 && ++ticks > 40) {
             grab(mc, "dcs_pid_selected.png");
+            // Save a preset on the server, so the top bar has one to arm.
+            mc.getSingleplayerServer().execute(() -> {
+                var level = mc.getSingleplayerServer().overworld();
+                if (level.getBlockEntity(origin.offset(TERMINAL.getX(), 0, 0)) instanceof DcsTerminalBlockEntity be)
+                    net.createplant.dcs.ValveCommands.save(level.getServer(), PlantNetworkSavedData.get(level.getServer()).network(be.slots[0].network), 0, "Startup");
+            });
             phase = 6;
             ticks = 0;
-        } else if (phase == 6 && ++ticks > 40) mc.stop();
+        } else if (phase == 6 && ++ticks > 40) {
+            screen.presetClicked(0);
+            phase = 7;
+            ticks = 0;
+        } else if (phase == 7 && ++ticks > 20) {
+            grab(mc, "dcs_pid_valve_popup.png");
+            phase = 8;
+            ticks = 0;
+        } else if (phase == 8 && ++ticks > 40) mc.stop();
     }
 
     private static void grab(Minecraft mc, String name) { Screenshot.grab(mc.gameDirectory, name, mc.getMainRenderTarget(), message -> { }); }

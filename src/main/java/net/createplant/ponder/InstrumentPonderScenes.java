@@ -202,6 +202,8 @@ public final class InstrumentPonderScenes {
         say(scene, util, terminal, TERMINAL, "open");
         scene.overlay().showControls(util.vector().centerOf(terminal), Pointing.RIGHT, 50).rightClick();
         scene.idle(60);
+        say(scene, util, terminal, TERMINAL, "commands");
+        scene.idle(60);
         slot(scene, terminal, 0, "TK-101", .6f);
         slot(scene, terminal, 1, "CV-101", .5f);
         say(scene, util, terminal, TERMINAL, "face");

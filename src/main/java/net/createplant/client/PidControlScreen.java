@@ -17,6 +17,7 @@ import net.createplant.dcs.PidSnapshot;
 import net.createplant.dcs.PipeTopology;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.core.BlockPos;
@@ -48,8 +49,14 @@ public class PidControlScreen extends AbstractSimiScreen {
     private float zoom=1,panX,panY;
     private int ticks;
     private int x0,y0,cx0,cy0,cx1,cy1;
-    private Button rescan,show,renameButton;
-    private EditBox renameBox;
+    private Button rescan,show,renameButton,apply,saveToggle;
+    private final Button[] presetButtons=new Button[4];
+    private EditBox renameBox,valueBox,presetName;
+    private ValueSlider slider;
+    /** The valve setting controls hold a value the player typed or dragged, so a snapshot must not overwrite it. */
+    private boolean dirty,syncing,saveMode;
+    private int armed=-1,saving=-1;
+    private long armUntil;
 
     public PidControlScreen(BlockPos terminal,int slot) {
         super(Component.translatable(KEY+"title"));
@@ -67,11 +74,25 @@ public class PidControlScreen extends AbstractSimiScreen {
         x0=(width-windowWidth)/2;y0=(height-windowHeight)/2;
         cx0=x0+4;cy0=y0+TOP+2;cx1=x0+windowWidth-SIDE-4;cy1=y0+windowHeight-4;
         int sx=x0+windowWidth-SIDE+6,sw=SIDE-12;
-        rescan=addRenderableWidget(Button.builder(Component.translatable(KEY+"rescan"),b->send(new DcsPackets.Rescan(terminal,slot))).bounds(cx1-104,y0+3,104,16).build());
-        renameBox=addRenderableWidget(new EditBox(font,sx,y0+windowHeight-82,sw,16,Component.translatable(KEY+"rename")));
+        rescan=addRenderableWidget(Button.builder(Component.translatable(KEY+"rescan"),b->send(new DcsPackets.Rescan(terminal,slot))).bounds(x0+windowWidth-110,y0+3,104,16).build());
+        renameBox=addRenderableWidget(new EditBox(font,sx,y0+windowHeight-62,sw,16,Component.translatable(KEY+"rename")));
         renameBox.setMaxLength(12);renameBox.setFilter(s->s.matches("[A-Za-z0-9-]*"));
-        renameButton=addRenderableWidget(Button.builder(Component.translatable(KEY+"rename"),b->rename()).bounds(sx,y0+windowHeight-62,sw,16).build());
-        show=addRenderableWidget(Button.builder(Component.translatable(KEY+"show"),b->{ if (selected!=null) send(new DcsPackets.SetTerminalNode(terminal,slot,selected)); }).bounds(sx,y0+windowHeight-40,sw,18).build());
+        renameButton=addRenderableWidget(Button.builder(Component.translatable(KEY+"rename"),b->rename()).bounds(sx,y0+windowHeight-42,sw,16).build());
+        show=addRenderableWidget(Button.builder(Component.translatable(KEY+"show"),b->{ if (selected!=null) send(new DcsPackets.SetTerminalNode(terminal,slot,selected)); }).bounds(sx,y0+windowHeight-22,sw,16).build());
+        int px=x0+90;
+        for (int i=0;i<4;i++) {
+            int index=i;
+            presetButtons[i]=addRenderableWidget(Button.builder(Component.empty(),b->presetClicked(index)).bounds(px+i*40,y0+4,38,14).build());
+        }
+        saveToggle=addRenderableWidget(Button.builder(Component.translatable(KEY+"preset.save"),b->{ saveMode=!saveMode;armed=-1;presetName.visible=false;syncWidgets(); }).bounds(px+4*40,y0+4,30,14).build());
+        presetName=addRenderableWidget(new EditBox(font,px,y0+4,4*40-2,14,Component.translatable(KEY+"preset.name")));
+        presetName.setMaxLength(16);presetName.setFilter(s->s.matches("[A-Za-z0-9 _-]*"));presetName.visible=false;
+        int vy=y0+TOP+105;
+        slider=addRenderableWidget(new ValueSlider(sx,vy,sw));
+        valueBox=addRenderableWidget(new EditBox(font,sx,vy+19,sw-50,16,Component.translatable(KEY+"set.value")));
+        valueBox.setFilter(s->s.matches("[0-9.]*"));
+        valueBox.setResponder(t->{ if (!syncing) { dirty=true;slider.fromBox(); } });
+        apply=addRenderableWidget(Button.builder(Component.translatable(KEY+"set.apply"),b->applySetting()).bounds(sx+sw-46,vy+19,46,16).build());
         syncWidgets();
     }
 
@@ -84,6 +105,78 @@ public class PidControlScreen extends AbstractSimiScreen {
         show.visible=node!=null;
         renameBox.visible=renameButton.visible=node!=null && mayEdit();
         rescan.visible=mayEdit();
+        var names=snapshot==null ? List.<PidSnapshot.PresetView>of() : snapshot.presets();
+        for (int i=0;i<4;i++) {
+            var name=i<names.size() ? names.get(i).name() : "";
+            presetButtons[i].setMessage(armed==i ? Component.literal("! "+name) : saveMode && name.isEmpty() ? Component.literal("+ "+(i+1)) : Component.literal(name.isEmpty() ? "- "+(i+1)+" -" : name));
+            presetButtons[i].active=mayEdit() && (saveMode || !name.isEmpty());
+        }
+        saveToggle.visible=mayEdit();saveToggle.setMessage(Component.translatable(KEY+(saveMode ? "preset.cancel" : "preset.save")));
+        if (!saveMode) { presetName.visible=false;saving=-1; }
+        for (var pb:presetButtons) pb.visible=!presetName.visible;
+        boolean valve=node!=null && node.loaded() && typeOf(node)==DeviceType.CONTROL_VALVE;
+        slider.visible=valueBox.visible=apply.visible=valve;
+        if (valve) {
+            boolean can=mayEdit() && !node.tripped();
+            slider.active=valueBox.active=apply.active=can;
+            if (!dirty) {
+                slider.max=Math.max(1,node.settingMax());slider.set(node.setting());
+                syncing=true;valueBox.setValue(fmt(node.setting(),node.perUnit()));syncing=false;
+            }
+        }
+    }
+
+    private static String fmt(int stored,int perUnit) { return new BigDecimal(stored).divide(BigDecimal.valueOf(Math.max(1,perUnit))).stripTrailingZeros().toPlainString(); }
+
+    private void applySetting() {
+        var node=selected==null ? null : views.get(selected);
+        if (node==null) return;
+        float v;
+        try { v=Float.parseFloat(valueBox.getValue()); } catch (NumberFormatException e) { return; }
+        send(new DcsPackets.CommandValve(terminal,slot,selected,Math.round(v*node.perUnit())));
+        dirty=false;
+    }
+
+    /** A preset button: in save mode it asks for a name, else the first click arms it and a second one within 3 s applies it. */
+    void presetClicked(int index) {
+        if (saveMode) {
+            saving=index;presetName.visible=true;for (var pb:presetButtons) pb.visible=false;presetName.setFocused(true);setFocused(presetName);
+            var name=snapshot.presets().get(index).name();
+            presetName.setValue(name.isEmpty() ? "PRESET-"+(index+1) : name);
+            return;
+        }
+        long now=System.currentTimeMillis();
+        if (armed==index && now<armUntil) { send(new DcsPackets.ApplyPreset(terminal,slot,index));armed=-1; }
+        else { armed=index;armUntil=now+3000; }
+        syncWidgets();
+    }
+
+    private void savePreset() {
+        var name=presetName.getValue().trim();
+        if (saving<0 || !name.matches("[A-Za-z0-9 _-]{1,16}")) return;
+        send(new DcsPackets.SavePreset(terminal,slot,saving,name));
+        saveMode=false;syncWidgets();
+    }
+
+    /** The valve setting slider: stored steps 0..max, shown in the setting's units. */
+    private final class ValueSlider extends AbstractSliderButton {
+        int max=100;
+        ValueSlider(int x,int y,int w) { super(x,y,w,16,Component.empty(),0);updateMessage(); }
+        void set(int stored) { value=Mth.clamp(stored/(double) max,0,1);updateMessage(); }
+        int get() { return (int) Math.round(value*max); }
+        void fromBox() {
+            var node=selected==null ? null : views.get(selected);
+            try { if (node!=null) set(Math.round(Float.parseFloat(valueBox.getValue())*node.perUnit())); } catch (NumberFormatException e) { }
+        }
+        @Override protected void updateMessage() {
+            var node=selected==null ? null : views.get(selected);
+            setMessage(Component.literal(node==null ? "" : fmt(get(),node.perUnit())+" "+node.unit()));
+        }
+        @Override protected void applyValue() {
+            var node=selected==null ? null : views.get(selected);
+            dirty=true;
+            if (node!=null) { syncing=true;valueBox.setValue(fmt(get(),node.perUnit()));syncing=false; }
+        }
     }
 
     private void rename() {
@@ -145,13 +238,14 @@ public class PidControlScreen extends AbstractSimiScreen {
     }
 
     public void select(String tag) {
-        selected=tag;
+        selected=tag;dirty=false;
         if (tag!=null) renameBox.setValue(tag);
         syncWidgets();
     }
 
     @Override public void tick() {
         super.tick();
+        if (armed>=0 && System.currentTimeMillis()>=armUntil) { armed=-1;syncWidgets(); }
         if (ticks++%10==0) send(new DcsPackets.RequestSnapshot(terminal,slot));
     }
 
@@ -170,8 +264,7 @@ public class PidControlScreen extends AbstractSimiScreen {
         g.fill(x0+3,y0+3,x0+windowWidth-3,y0+TOP,0xff12254a);
         g.fill(x0+3,y0+TOP,x0+windowWidth-3,y0+TOP+1,BRASS);
         g.drawString(font,Component.literal(snapshot==null ? "" : snapshot.networkName()).withStyle(ChatFormatting.BOLD),x0+9,y0+7,0xffe8c872,false);
-        var zoomText=Component.translatable(KEY+"zoom",Math.round(zoom*100));
-        g.drawString(font,zoomText,(mayEdit() ? cx1-110 : cx1)-font.width(zoomText),y0+7,MUTED,false);
+        
         if (snapshot==null) { g.drawCenteredString(font,Component.translatable(KEY+"loading"),(cx0+cx1)/2,(cy0+cy1)/2,MUTED);return; }
         canvas(g);
         panel(g);
@@ -192,6 +285,8 @@ public class PidControlScreen extends AbstractSimiScreen {
         for (var n:views.values()) symbol(g,n,now);
         for (var n:views.values()) badge(g,n,now);
         pose.popPose();
+        g.drawString(font,Component.translatable(KEY+"zoom",Math.round(zoom*100)),cx0+6,cy1-12,MUTED,false);
+        if (armed>=0) g.drawString(font,Component.translatable(KEY+"preset.confirm"),cx0+6,cy0+6,0xffe2b93b,false);
         g.disableScissor();
         frame(g,cx0-1,cy0-1,cx1+1,cy1+1,0xff2a3d63);
     }
@@ -268,6 +363,10 @@ public class PidControlScreen extends AbstractSimiScreen {
 
     private static String sig(float v) { return v==0 ? "0" : new BigDecimal(v).round(new MathContext(3)).stripTrailingZeros().toPlainString(); }
 
+    private static String modeFull(PidSnapshot.NodeView n) {
+        return switch (n.link()) { case "LOCAL" -> "LOCAL"; case "REMOTE" -> n.auto() ? "PANEL-AUTO" : "PANEL-MAN"; default -> "MAN"; };
+    }
+
     private static String modeBadge(String link) {
         return switch (link) { case "LOCAL" -> "LOCAL"; case "REMOTE" -> "PANEL"; default -> "MAN"; };
     }
@@ -313,10 +412,13 @@ public class PidControlScreen extends AbstractSimiScreen {
         if (!n.loaded()) { g.drawString(font,Component.translatable(KEY+"unloaded"),tx,y,0xffe2b93b,false);return; }
         if (typeOf(n)==DeviceType.CONTROL_VALVE) {
             g.drawString(font,Component.translatable(KEY+"opening",Math.round(n.opening()*100)),tx,y,TEXT,false);y+=11;
-            g.drawString(font,Component.translatable(KEY+"mode",modeBadge(n.link())),tx,y,TEXT,false);y+=11;
+            g.drawString(font,Component.translatable(KEY+"mode",modeFull(n)),tx,y,TEXT,false);y+=11;
             ControlLoop.Status status=null;
             try { status=ControlLoop.Status.valueOf(n.status().toUpperCase(Locale.ROOT)); } catch (IllegalArgumentException e) { }
             if (status!=null) g.drawString(font,ControlText.status(status),tx,y,n.alarm() ? RED : TEXT,false);
+            if (n.tripped()) g.drawString(font,Component.translatable(KEY+"tripped"),tx,y+11,RED,false);
+            g.drawString(font,"OPENING".equals(n.settingKind()) ? Component.translatable(KEY+"set.opening") : Component.translatable(KEY+"set.sv",n.unit()),tx,y0+TOP+94,0xffe8c872,false);
+            if (!mayEdit()) g.drawWordWrap(font,Component.translatable(KEY+"read_only"),tx,y0+TOP+146,SIDE-16,0xffe2b93b);
             return;
         }
         if (!Float.isNaN(n.temperatureC())) { g.drawString(font,Component.translatable(KEY+"temperature",Math.round(n.temperatureC())),tx,y,TEXT,false);y+=11; }
@@ -376,6 +478,8 @@ public class PidControlScreen extends AbstractSimiScreen {
     }
 
     @Override public boolean keyPressed(int key,int scan,int modifiers) {
+        if (presetName!=null && presetName.visible && presetName.isFocused() && (key==GLFW.GLFW_KEY_ENTER || key==GLFW.GLFW_KEY_KP_ENTER)) { savePreset();return true; }
+        if (valueBox!=null && valueBox.visible && valueBox.isFocused() && (key==GLFW.GLFW_KEY_ENTER || key==GLFW.GLFW_KEY_KP_ENTER)) { applySetting();return true; }
         if (renameBox!=null && renameBox.isFocused() && (key==GLFW.GLFW_KEY_ENTER || key==GLFW.GLFW_KEY_KP_ENTER)) { rename();return true; }
         return super.keyPressed(key,scan,modifiers);
     }

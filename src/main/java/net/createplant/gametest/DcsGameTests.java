@@ -15,6 +15,7 @@ import net.createplant.dcs.DeviceType;
 import java.util.List;
 import net.createplant.dcs.PipeTopology;
 import net.createplant.dcs.PlantNetworkSavedData;
+import net.createplant.dcs.ValveCommands;
 import net.createplant.registry.*;
 import net.minecraft.core.*;
 import net.minecraft.gametest.framework.*;
@@ -405,5 +406,107 @@ public class DcsGameTests {
                 h.succeed();
             });
         });
+    }
+
+    // ---- stage 4: valve commands, presets, permissions ----
+
+    private static PlantNetworkSavedData.Network networkOf(GameTestHelper h) { return data(h).network(((FieldTransmitterBlockEntity)h.getBlockEntity(TANK.east())).network()); }
+
+    private static final BlockPos PANEL=new BlockPos(4,2,7);
+
+    @GameTest(template="test_petrochemical",timeoutTicks=300)
+    public static void commandingAnUnlinkedValveSetsItsManualOpeningAndTheFlowLimit(GameTestHelper h) {
+        var valvePos=line(h,3,2,smart());
+        var valve=(SmartControlPipeBlockEntity)h.getBlockEntity(valvePos);
+        h.runAfterDelay(60,()->{
+            var server=h.getLevel().getServer();
+            var network=networkOf(h);
+            h.assertTrue(ValveCommands.command(server,network,"CV-101",100)==null,"The command is accepted");
+            h.runAfterDelay(10,()->{
+                int open=valve.effectiveLimit();
+                h.assertTrue(valve.opening()==1f && open>0,"Fully open: "+valve.opening()+" "+open);
+                h.assertTrue(ValveCommands.command(server,network,"CV-101",0)==null,"The close command is accepted");
+                h.runAfterDelay(10,()->{
+                    h.assertTrue(valve.opening()==0f && valve.effectiveLimit()==0 && open>valve.effectiveLimit(),"Closed: the flow limit fell from "+open+" to "+valve.effectiveLimit());
+                    h.succeed();
+                });
+            });
+        });
+    }
+
+    @GameTest(template="test_petrochemical",timeoutTicks=200)
+    public static void commandingALocalValveChangesTheSvNotTheManualOpening(GameTestHelper h) {
+        var valvePos=line(h,3,2,smart());
+        var valve=(SmartControlPipeBlockEntity)h.getBlockEntity(valvePos);
+        h.assertTrue(net.createplant.control.ControlLinking.linkLocal(valve,h.absolutePos(TANK)),"The valve links to the tank");
+        h.runAfterDelay(60,()->{
+            h.assertTrue(ValveCommands.command(h.getLevel().getServer(),networkOf(h),"CV-101",70)==null && valve.setting()==70 && "SV".equals(ValveCommands.read(valve).kind()),"The SV is 70: "+valve.setting());
+            valve.unlink();
+            h.assertTrue(valve.setting()==100,"The manual opening kept its 100: "+valve.setting());
+            h.succeed();
+        });
+    }
+
+    @GameTest(template="test_petrochemical",timeoutTicks=200)
+    public static void commandingARemoteValveWritesThePanel(GameTestHelper h) {
+        var valvePos=line(h,3,2,smart());
+        var valve=(SmartControlPipeBlockEntity)h.getBlockEntity(valvePos);
+        h.setBlock(PANEL,CEHeating.INSTRUMENT_PANEL.get().defaultBlockState());
+        var panel=(net.createplant.block.entity.InstrumentPanelBlockEntity)h.getBlockEntity(PANEL);
+        h.assertTrue(net.createplant.control.ControlLinking.linkRemote(valve,panel,h.absolutePos(TANK)),"The pair links");
+        h.runAfterDelay(60,()->{
+            int before=valve.setting();
+            h.assertTrue(ValveCommands.command(h.getLevel().getServer(),networkOf(h),"CV-101",33)==null && panel.setting()==33,"The panel setting is 33: "+panel.setting());
+            h.assertTrue(valve.setting()==before,"The valve's own manual opening is untouched");
+            h.succeed();
+        });
+    }
+
+    @GameTest(template="test_petrochemical",timeoutTicks=300)
+    public static void aPresetRestoresTheValveSettingsAndReportsSkippedTags(GameTestHelper h) {
+        var valvePos=line(h,3,2,smart());
+        var valve=(SmartControlPipeBlockEntity)h.getBlockEntity(valvePos);
+        h.runAfterDelay(60,()->{
+            var server=h.getLevel().getServer();
+            var network=networkOf(h);
+            ValveCommands.command(server,network,"CV-101",40);
+            h.assertTrue(ValveCommands.save(server,network,1,"Night run") && !ValveCommands.save(server,network,1,"bad/name") && network.presets[1].values().get("CV-101")==40,"The preset keeps 40");
+            ValveCommands.command(server,network,"CV-101",90);
+            h.assertTrue(ValveCommands.apply(server,network,1).isEmpty() && valve.setting()==40,"Applying restores 40: "+valve.setting());
+            network.presets[2]=new PlantNetworkSavedData.Preset("Ghost",java.util.Map.of("CV-101",10,"CV-999",5));
+            h.assertTrue(ValveCommands.apply(server,network,2).equals(List.of("CV-999")) && valve.setting()==10,"A missing tag is skipped and reported");
+            h.assertTrue(ValveCommands.apply(server,network,3)==null,"An empty preset gives nothing");
+            ValveCommands.clear(server,network,1);
+            h.assertTrue(network.presets[1]==null,"The preset is cleared");
+            h.succeed();
+        });
+    }
+
+    @GameTest(template="test_petrochemical",timeoutTicks=200)
+    public static void badValveCommandsAreClampedOrRefused(GameTestHelper h) {
+        var valvePos=line(h,3,2,smart());
+        var valve=(SmartControlPipeBlockEntity)h.getBlockEntity(valvePos);
+        h.runAfterDelay(60,()->{
+            var server=h.getLevel().getServer();
+            var network=networkOf(h);
+            ValveCommands.command(server,network,"CV-101",500);
+            h.assertTrue(valve.setting()==100,"Above range is clamped to 100: "+valve.setting());
+            ValveCommands.command(server,network,"CV-101",-7);
+            h.assertTrue(valve.setting()==0,"Below range is clamped to 0: "+valve.setting());
+            h.assertTrue("invalid".equals(ValveCommands.command(server,network,"TK-101",50)) && "invalid".equals(ValveCommands.command(server,network,"NOPE",50)),"A tank or unknown tag is refused");
+            h.succeed();
+        });
+    }
+
+    @GameTest(template="test_petrochemical",timeoutTicks=100)
+    public static void aPlayerWithoutEditRightsCannotUseTheEditPath(GameTestHelper h) {
+        var id=terminalWithNetwork(h,java.util.UUID.randomUUID());
+        var player=serverPlayer(h);
+        var pos=h.absolutePos(SIDE);
+        player.setPos(Vec3.atCenterOf(pos).add(2,0,0));
+        h.assertTrue(DcsPackets.access(player,pos,0)==data(h).network(id) && DcsPackets.edit(player,pos,0)==null,"Another player's network can be read but not edited");
+        data(h).network(id).owner=player.getUUID();
+        h.assertTrue(DcsPackets.edit(player,pos,0)==data(h).network(id),"The owner may edit");
+        h.succeed();
     }
 }

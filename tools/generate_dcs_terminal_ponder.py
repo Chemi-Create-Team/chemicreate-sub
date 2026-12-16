@@ -29,6 +29,9 @@ texts = {
  'open': ('Right-click a slot to open the P&ID screen of its network: every transmitter node with its pipe runs, live values and valve openings.',
    'スロットを右クリックすると、そのネットワークのP&ID画面が開きます。トランスミッタの各ノード、配管、実測値、調節弁の開度を確認できます。',
    '右键槽位即可打开该网络的P&ID画面，查看各变送器节点、管线、实时数值和调节阀开度。'),
+ 'commands': ('Select a valve on the screen and set its opening or setpoint: the DCS writes the same setting you would set in the field, to the valve, its local loop or its instrument panel. Four presets save and restore all valve settings at once; press a preset twice to run it.',
+   '画面で調節弁を選んで開度や設定値を指定すると、現地で設定するのと同じ値が調節弁・現地ループ・計装パネルに書き込まれます。4つのプリセットで全調節弁の設定をまとめて保存・復元でき、実行はプリセットを2回押します。',
+   '在画面中选中调节阀并设置开度或设定值，DCS会像现场操作一样写入阀门、就地回路或仪表盘。四个预设可一次保存并恢复全部阀门设定，需连按两次预设才会执行。'),
  'face': ('Each slot shows the tag of the node chosen on the screen with a bar for its level, or a valve\'s opening, and blinks red on alarm.',
    '各スロットには、画面で選んだノードのタグ番号と、液位または調節弁の開度のバーが表示され、警報時は赤く点滅します。',
    '每个槽位显示在画面中选定节点的位号，以及液位或调节阀开度的条形图，报警时红色闪烁。')}

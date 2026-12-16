@@ -97,6 +97,8 @@ public class SmartControlPipeBlockEntity extends SmartBlockEntity implements IHa
     public void consume(int amount) { long now=level.getGameTime();if (usedTick!=now) {usedTick=now;used=0;}used+=amount;setChanged();passed+=amount; }
     public float shownFlow(float partialTicks) { return Mth.lerp(partialTicks,prevFlowShown,flowShown); }
     /** Manual opening in UNLINKED, the level or ratio setting in LOCAL (percent). */
+    /** Whether an interlock holds this valve (stage 5 fills this in). */
+    public boolean tripped() { return false; }
     public int setting() { return link()==Link.LOCAL ? sv : manual; }
     public void setSetting(int percent) { if (link()==Link.LOCAL) sv=percent;else manual=percent;changed(); }
     /** Whether this valve fills the machine; a coolant or an unseen flow falls back to the mode's default. */

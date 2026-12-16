@@ -20,8 +20,13 @@ public class PlantNetworkSavedData extends SavedData {
         public final LinkedHashMap<GlobalPos,Node> nodes=new LinkedHashMap<>();
         /** The pipe runs between nodes, refreshed by {@link #rescan}. */
         public List<PipeTopology.Edge> edges=List.of();
+        /** Four slots of saved valve settings by tag; null when empty. */
+        public final Preset[] presets=new Preset[4];
         Network(UUID id,UUID owner) { this.owner=owner;this.name="PLANT-"+id.toString().substring(0,4); }
     }
+
+    /** A named set of valve settings (the stored setting of each valve, by tag). */
+    public record Preset(String name,Map<String,Integer> values) { }
 
     /** One transmitter: the device it reads (null while nothing is resolved), its type, tag and place on the P&ID canvas. */
     public static class Node {
@@ -86,6 +91,11 @@ public class PlantNetworkSavedData extends SavedData {
     public void rename(Network group,Node node,String tag) {
         var old=node.tag;
         node.tag=tag;
+        for (int i=0;i<group.presets.length;i++) if (group.presets[i]!=null && group.presets[i].values().containsKey(old)) {
+            var renamed=new LinkedHashMap<String,Integer>();
+            group.presets[i].values().forEach((k,v)->renamed.put(k.equals(old) ? tag : k,v));
+            group.presets[i]=new Preset(group.presets[i].name(),renamed);
+        }
         group.edges=group.edges.stream().map(e->new PipeTopology.Edge(old.equals(e.from()) ? tag : e.from(),old.equals(e.to()) ? tag : e.to(),e.fluid(),e.length(),e.direction(),e.unverified())).toList();
         setDirty();
     }
@@ -130,6 +140,13 @@ public class PlantNetworkSavedData extends SavedData {
                 edges.add(entry);
             }
             tag.put("edges",edges);
+            var presets=new ListTag();
+            for (var preset:group.presets) {
+                var entry=new CompoundTag();
+                if (preset!=null) { entry.putString("name",preset.name());var values=new CompoundTag();preset.values().forEach(values::putInt);entry.put("values",values); }
+                presets.add(entry);
+            }
+            tag.put("presets",presets);
             tag.put("nodes",nodes);
             list.add(tag);
         });
@@ -160,6 +177,15 @@ public class PlantNetworkSavedData extends SavedData {
                 edges.add(new PipeTopology.Edge(e.getString("from"),e.getString("to"),e.getString("fluid"),e.getInt("length"),e.getInt("direction"),e.getBoolean("unverified")));
             }
             group.edges=List.copyOf(edges);
+            var presets=tag.getList("presets",Tag.TAG_COMPOUND);
+            for (int i=0;i<group.presets.length && i<presets.size();i++) {
+                var saved1=presets.getCompound(i);
+                if (!saved1.contains("name")) continue;
+                var values=new LinkedHashMap<String,Integer>();
+                var saved=saved1.getCompound("values");
+                for (var key:saved.getAllKeys()) values.put(key,saved.getInt(key));
+                group.presets[i]=new Preset(saved1.getString("name"),values);
+            }
             data.networks.put(id,group);
         }
         return data;

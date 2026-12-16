@@ -5007,5 +5007,20 @@
   "dcs.create_refinery_n_reactors.pid.badge.temp": "T %s°C",
   "dcs.create_refinery_n_reactors.pid.badge.pressure": "P %s MPa(a)",
   "dcs.create_refinery_n_reactors.pid.badge.level": "LV %s%%",
-  "dcs.create_refinery_n_reactors.pid.badge.opening": "OP %s%%"
+  "dcs.create_refinery_n_reactors.pid.badge.opening": "OP %s%%",
+  "dcs.create_refinery_n_reactors.pid.preset.save": "Save",
+  "dcs.create_refinery_n_reactors.pid.preset.cancel": "Cancel",
+  "dcs.create_refinery_n_reactors.pid.preset.name": "Preset name",
+  "dcs.create_refinery_n_reactors.pid.preset.confirm": "Press again to run",
+  "dcs.create_refinery_n_reactors.pid.preset.applied": "Preset applied: %s valves set.",
+  "dcs.create_refinery_n_reactors.pid.preset.applied_skipped": "Preset applied: %s set, %s skipped (%s).",
+  "dcs.create_refinery_n_reactors.pid.set.value": "Setting value",
+  "dcs.create_refinery_n_reactors.pid.set.apply": "Apply",
+  "dcs.create_refinery_n_reactors.pid.set.opening": "Opening %",
+  "dcs.create_refinery_n_reactors.pid.set.sv": "Setpoint SV (%s)",
+  "dcs.create_refinery_n_reactors.pid.tripped": "Held by an interlock",
+  "dcs.create_refinery_n_reactors.pid.refused.unloaded": "Refused: the valve or its instrument panel is not loaded.",
+  "dcs.create_refinery_n_reactors.pid.refused.tripped": "Refused: the valve is held by an interlock.",
+  "dcs.create_refinery_n_reactors.pid.refused.invalid": "Refused: that node is not a control valve.",
+  "create_refinery_n_reactors.ponder.shared.dcs_terminal.commands": "Select a valve on the screen and set its opening or setpoint: the DCS writes the same setting you would set in the field, to the valve, its local loop or its instrument panel. Four presets save and restore all valve settings at once; press a preset twice to run it."
 }

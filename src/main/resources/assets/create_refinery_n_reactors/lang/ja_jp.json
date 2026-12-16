@@ -5007,5 +5007,20 @@
   "dcs.create_refinery_n_reactors.pid.badge.temp": "T %s°C",
   "dcs.create_refinery_n_reactors.pid.badge.pressure": "P %s MPa(a)",
   "dcs.create_refinery_n_reactors.pid.badge.level": "液位 %s%%",
-  "dcs.create_refinery_n_reactors.pid.badge.opening": "開度 %s%%"
+  "dcs.create_refinery_n_reactors.pid.badge.opening": "開度 %s%%",
+  "dcs.create_refinery_n_reactors.pid.preset.save": "保存",
+  "dcs.create_refinery_n_reactors.pid.preset.cancel": "取消",
+  "dcs.create_refinery_n_reactors.pid.preset.name": "プリセット名",
+  "dcs.create_refinery_n_reactors.pid.preset.confirm": "もう一度押して実行",
+  "dcs.create_refinery_n_reactors.pid.preset.applied": "プリセットを適用しました: %s 台",
+  "dcs.create_refinery_n_reactors.pid.preset.applied_skipped": "プリセットを適用: %s 台設定、%s 台スキップ (%s)",
+  "dcs.create_refinery_n_reactors.pid.set.value": "設定値",
+  "dcs.create_refinery_n_reactors.pid.set.apply": "適用",
+  "dcs.create_refinery_n_reactors.pid.set.opening": "開度 %",
+  "dcs.create_refinery_n_reactors.pid.set.sv": "設定値 SV (%s)",
+  "dcs.create_refinery_n_reactors.pid.tripped": "インターロック作動中",
+  "dcs.create_refinery_n_reactors.pid.refused.unloaded": "拒否: 調節弁または計装パネルが未ロードです。",
+  "dcs.create_refinery_n_reactors.pid.refused.tripped": "拒否: 調節弁はインターロックで保持されています。",
+  "dcs.create_refinery_n_reactors.pid.refused.invalid": "拒否: そのノードは調節弁ではありません。",
+  "create_refinery_n_reactors.ponder.shared.dcs_terminal.commands": "画面で調節弁を選んで開度や設定値を指定すると、現地で設定するのと同じ値が調節弁・現地ループ・計装パネルに書き込まれます。4つのプリセットで全調節弁の設定をまとめて保存・復元でき、実行はプリセットを2回押します。"
 }

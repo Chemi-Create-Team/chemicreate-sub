@@ -5007,5 +5007,20 @@
   "dcs.create_refinery_n_reactors.pid.badge.temp": "T %s°C",
   "dcs.create_refinery_n_reactors.pid.badge.pressure": "P %s MPa(a)",
   "dcs.create_refinery_n_reactors.pid.badge.level": "液位 %s%%",
-  "dcs.create_refinery_n_reactors.pid.badge.opening": "开度 %s%%"
+  "dcs.create_refinery_n_reactors.pid.badge.opening": "开度 %s%%",
+  "dcs.create_refinery_n_reactors.pid.preset.save": "保存",
+  "dcs.create_refinery_n_reactors.pid.preset.cancel": "取消",
+  "dcs.create_refinery_n_reactors.pid.preset.name": "预设名称",
+  "dcs.create_refinery_n_reactors.pid.preset.confirm": "再按一次执行",
+  "dcs.create_refinery_n_reactors.pid.preset.applied": "已应用预设：设置了 %s 台阀门",
+  "dcs.create_refinery_n_reactors.pid.preset.applied_skipped": "已应用预设：设置 %s 台，跳过 %s 台（%s）",
+  "dcs.create_refinery_n_reactors.pid.set.value": "设定值",
+  "dcs.create_refinery_n_reactors.pid.set.apply": "应用",
+  "dcs.create_refinery_n_reactors.pid.set.opening": "开度 %",
+  "dcs.create_refinery_n_reactors.pid.set.sv": "设定值 SV (%s)",
+  "dcs.create_refinery_n_reactors.pid.tripped": "联锁动作中",
+  "dcs.create_refinery_n_reactors.pid.refused.unloaded": "已拒绝：阀门或仪表盘未加载。",
+  "dcs.create_refinery_n_reactors.pid.refused.tripped": "已拒绝：阀门被联锁锁定。",
+  "dcs.create_refinery_n_reactors.pid.refused.invalid": "已拒绝：该节点不是调节阀。",
+  "create_refinery_n_reactors.ponder.shared.dcs_terminal.commands": "在画面中选中调节阀并设置开度或设定值，DCS会像现场操作一样写入阀门、就地回路或仪表盘。四个预设可一次保存并恢复全部阀门设定，需连按两次预设才会执行。"
 }
