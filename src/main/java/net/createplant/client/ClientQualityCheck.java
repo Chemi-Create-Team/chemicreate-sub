@@ -90,10 +90,6 @@ public final class ClientQualityCheck {
             } catch (Exception exception) { fail(mc,exception); }
             return;
         }
-        if (phase==30) {
-            try { if (GasBellClientCheck.tick(mc)) show(mc); } catch (Exception exception) { fail(mc,exception); }
-            return;
-        }
         if (phase==31) {
             try { if (CharredWoodClientCheck.tick(mc)) show(mc); } catch (Exception exception) { fail(mc,exception); }
             return;
@@ -218,7 +214,6 @@ public final class ClientQualityCheck {
                 if (Boolean.getBoolean("createplant.ironPipeClientCheck")) { StainlessPipeClientCheck.start(mc);ticks=0;phase=12;return; }
                 if (Boolean.getBoolean("createplant.loadClientCheck")) { LoadClientCheck.start(mc);ticks=0;phase=20;return; }
                 if (Boolean.getBoolean("createplant.vesselWorldClientCheck")) { VesselWorldClientCheck.start(mc);ticks=0;phase=24;return; }
-                if (Boolean.getBoolean("createplant.gasBellClientCheck")) { GasBellClientCheck.start(mc);ticks=0;phase=30;return; }
                 if (Boolean.getBoolean("createplant.charredWoodClientCheck")) { CharredWoodClientCheck.start(mc);ticks=0;phase=31;return; }
                 if (Boolean.getBoolean("createplant.electrolysisClientCheck")) { ElectrolysisClientCheck.start(mc);ticks=0;phase=33;return; }
                 if (Boolean.getBoolean("createplant.vesselContentsClientCheck")) { VesselContentsClientCheck.start(mc);ticks=0;phase=28;return; }

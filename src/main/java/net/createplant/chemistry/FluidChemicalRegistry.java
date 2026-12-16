@@ -85,7 +85,6 @@ public final class FluidChemicalRegistry {
         if (FlammableGas.fuel(stack)) hazards.add(ChemicalHazard.FLAMMABLE);
         if (ToxicGas.strength(stack) >= 0) hazards.add(ChemicalHazard.TOXIC);
         if (stack.getFluidType().getViscosity() >= 3000) hazards.add(ChemicalHazard.HIGH_VISCOSITY);
-        if (WasteGas.contaminated(stack) && (WasteGas.of(stack).hazards() & WasteGas.OXIDIZER) != 0) hazards.add(ChemicalHazard.OXIDIZER);
         var formula = info.formula();
         if (MixtureHelper.isMixture(stack)) {
             var components = new LinkedHashSet<String>();

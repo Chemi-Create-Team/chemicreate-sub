@@ -111,14 +111,11 @@ public final class ManufacturingPonderScenes {
     }
 
     private static void displayStorage(CreateSceneBuilder scene, SceneBuildingUtil util, BlockPos pos, FluidStack stack, Direction.Axis axis) {
-        if (!stack.isEmpty() && net.createplant.transport.FluidHazards.of(stack).gas()) {
-            if (net.createplant.thermal.TankGrade.HOLDER.accepts(stack)) scene.world().setBlock(pos, net.createplant.registry.CEGasBell.TANK.get().defaultBlockState(), false);
-            else {
-                var block = net.createplant.transport.FluidHazards.of(stack).corrosion() == net.createplant.transport.FluidHazards.Corrosion.FLUORIDE ? CETransport.NICKEL_ALLOY_PIPE.get() : CETransport.STAINLESS_PIPE.get();
-                var state = block.defaultBlockState();
-                for (var side : Direction.values()) state = state.setValue(com.simibubi.create.content.fluids.pipes.FluidPipeBlock.PROPERTY_BY_DIRECTION.get(side), side.getAxis() == axis);
-                scene.world().setBlock(pos, state, false);return;
-            }
+        if (!stack.isEmpty() && net.createplant.transport.FluidHazards.of(stack).gas() && !net.createplant.thermal.TankGrade.STANDARD.accepts(stack)) {
+            var block = net.createplant.transport.FluidHazards.of(stack).corrosion() == net.createplant.transport.FluidHazards.Corrosion.FLUORIDE ? CETransport.NICKEL_ALLOY_PIPE.get() : CETransport.STAINLESS_PIPE.get();
+            var state = block.defaultBlockState();
+            for (var side : Direction.values()) state = state.setValue(com.simibubi.create.content.fluids.pipes.FluidPipeBlock.PROPERTY_BY_DIRECTION.get(side), side.getAxis() == axis);
+            scene.world().setBlock(pos, state, false);return;
         } else scene.world().restoreBlocks(util.select().position(pos));
         scene.world().modifyBlockEntity(pos, FluidTankBlockEntity.class, tank -> tank.getTankInventory().setFluid(stack.copy()));
     }

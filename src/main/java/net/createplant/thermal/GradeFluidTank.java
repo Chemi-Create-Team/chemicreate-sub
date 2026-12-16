@@ -16,7 +16,7 @@ public class GradeFluidTank extends ThermalFluidTank {
     private net.minecraft.world.level.material.Fluid satFluid;
     private double satKelvin,satPascal;
     public GradeFluidTank(int capacity,Consumer<FluidStack> changed,SmartBlockEntity owner){super(capacity,changed);this.owner=owner;}
-    /** A tank whose gas follows its pressure rating and whose pressure follows its contents; a constant-pressure store (gas holder) says no and keeps the fixed gas ratio. */
+    /** A tank whose gas follows its pressure rating and whose pressure follows its contents. */
     protected boolean pressureRated(){return true;}
     public final boolean holdsPressure(){return pressureRated();}
     /** An open stirred tank stands at the atmosphere and holds no pressure. */

@@ -20,7 +20,6 @@ import net.createplant.block.entity.AmmoniaSeparatorBlockEntity;
 import net.createplant.block.entity.CentrifugalTurbomachineBlockEntity;
 import net.createplant.block.entity.ReactionTowerBlockEntity;
 import net.createplant.gametest.AbsorptionTowerGameTests;
-import net.createplant.gametest.GasBellGameTests;
 import net.createplant.gametest.HaberBoschGameTests;
 import net.createplant.gametest.ReactionTowerGameTests;
 import net.createplant.gametest.ThermalControlGameTests;
@@ -62,7 +61,7 @@ import org.slf4j.LoggerFactory;
 
 /**
  * Opt-in creative flat world with a plant that makes gunpowder from nitrogen and hydrogen, laid out along one line on the ground in process order:
- * liquid nitrogen is kept cold in a cryogenic tank and is evaporated and warmed above 0 deg C by water in a heat exchanger only as it is fed, and water electrolysis gives hydrogen, kept in a telescoping gas holder;
+ * liquid nitrogen is kept cold in a cryogenic tank and is evaporated and warmed above 0 deg C by water in a heat exchanger only as it is fed, and water electrolysis gives hydrogen, held in the cell until it is drawn;
  * the two pipes join at a tee in front of the compressor's eye into one nitrogen-hydrogen mixture, which it takes in, compresses it and the converter turns it over iron to ammonia (Haber-Bosch), chilled with liquid nitrogen until the ammonia condenses, separated and recycled; the ammonia is boiled
  * and burnt over platinum gauze to nitric oxide, cooled, split from its water, oxidised and absorbed as nitric acid (Ostwald); ammonia and acid give
  * ammonium nitrate, which a mixer blends with charcoal and sulfur into gunpowder. It builds on the server, runs at a raised tick rate until gunpowder
@@ -73,7 +72,7 @@ public final class AmmoniaGunpowderPlaytestWorld {
     private static final String WORLD = "createplant-ammonia-gunpowder-" + System.currentTimeMillis();
     private static final int TIMEOUT = Integer.getInteger("createplant.ammoniaGunpowderTicks", 200_000), Y = -60, PLAYTEST_TICK_RATE = 100, NITROGEN_RPM = Integer.getInteger("createplant.ammoniaNitrogenRpm", 6), HYDROGEN_RPM = Integer.getInteger("createplant.ammoniaHydrogenRpm", 15), TRICKLE_RPM = Integer.getInteger("createplant.ammoniaTrickleRpm", 1);
     /** Units along the line, west to east; every port row is z=0. A vessel or tower is given by its corner. */
-    private static final BlockPos LN2 = at(0, 0, 3), HYDROGEN_HOLDER = at(18, 0, -10), CELL = at(24, 1, -9),
+    private static final BlockPos LN2 = at(0, 0, 3), CELL = at(24, 1, -9),
         COMPRESSOR = at(25, 1, -1), CONVERTER = at(30, 0, -1), COOLER = at(37, 0, 0), SEPARATOR = at(44, 1, 0), EVAPORATOR = at(50, 0, -1),
         OXIDIZER = at(56, 0, -1), NITRIC_COOLER = at(63, 0, 0), COLUMN = at(70, 0, -1), DIOXIDE = at(76, 0, -1), ABSORBER = at(84, 0, 0), NITRATE = at(90, 1, -1),
         BASIN = at(95, 0, -1), CHEST = BASIN.east();
@@ -81,8 +80,8 @@ public final class AmmoniaGunpowderPlaytestWorld {
     private static final List<BlockPos> N2_EXCHANGERS = List.of(at(6, 0, 3), at(13, 0, 3), at(20, 0, 3));
     private static final Map<String, Object> REPORT = new LinkedHashMap<>();
     /** Where to stand and what to look at for each screenshot; y counts from the floor. */
-    private static final String[] SHOTS = {"overview", "gasholders", "dcs-room", "graphic-panel", "graphic-panel-hover"};
-    private static final double[][] VIEWS = {{50, 30, 31, 48, 0, -3}, {29, 7, 8, 21, 2, -3}, {41, 0, 15, 41, -0.05, 18}, {33, 1.4, 13.8, 33, 1.4, 9}, {33, 1.4, 13.8, 33, 1.4, 9}};
+    private static final String[] SHOTS = {"overview", "gas-supply", "dcs-room", "graphic-panel", "graphic-panel-hover"};
+    private static final double[][] VIEWS = {{50, 30, 31, 48, 0, -3}, {29, 7, 6.5, 21, 2, -3}, {41, 0, 15, 41, -0.05, 18}, {33, 1.4, 13.8, 33, 1.4, 9}, {33, 1.4, 13.8, 33, 1.4, 9}};
     private static final Map<String, Integer> PEAK = new LinkedHashMap<>();
     /** The control room on the plant's south side: terminal on its inner south wall, window to the north. */
     private static final BlockPos TERMINAL = at(41, 1, 19), PANEL = at(25, 0, 9);
@@ -234,10 +233,9 @@ public final class AmmoniaGunpowderPlaytestWorld {
         level.setDefaultSpawnPos(spawn, 180);
 
         // Every unit, source and store stands before any line is laid, so a bend beside one is encased instead of opening into it.
-        // Gas storage: liquid nitrogen in its cryogenic tank with its evaporator, the electrolysis cell with its hydrogen holder.
+        // Gas supply: liquid nitrogen in its cryogenic tank with its evaporator, and the electrolysis cell, which holds its hydrogen until the pump draws it.
         for (int y = 0; y < 2; y++) plant.put(LN2.above(y), CETransport.CRYOGENIC_TANK.get().defaultBlockState().setValue(CryogenicTankBlock.RUN_AXIS, Direction.Axis.Y));
         for (BlockPos exchanger : N2_EXCHANGERS) exchanger(exchanger);
-        holder(HYDROGEN_HOLDER);
         GunpowderPlant.cell(CELL);
         plant.support(CELL.offset(3, 1, -3));
         plant.support(CELL.offset(4, 1, -3));
@@ -276,15 +274,15 @@ public final class AmmoniaGunpowderPlaytestWorld {
         GunpowderPlant.feeder(BASIN.north(), Direction.SOUTH, Items.CHARCOAL, "木炭");
         GunpowderPlant.feeder(BASIN.south(), Direction.NORTH, CEItems.SULFUR_DUST.get(), "硫黄");
 
-        // Nitrogen is stored cold, as liquid in the cryogenic tank (a water-sealed gas holder holds no gas below 0 deg C). It boils in a long shell-and-tube exchanger against water
-        // and leaves it warmed above 0 deg C, straight to the tee; the hydrogen holder's gas goes on to the compressor's suction.
+        // Nitrogen is stored cold, as liquid in the cryogenic tank. It boils in a long shell-and-tube exchanger against water
+        // and leaves it warmed above 0 deg C, straight to the tee; the cell's hydrogen goes on to the compressor's suction.
         var liquidNitrogen = line(Direction.EAST, LN2.east(), List.of(N2_EXCHANGERS.getFirst().west()), Direction.EAST);
         for (int i = 0; i < N2_EXCHANGERS.size(); i++) {
             coolerWater(N2_EXCHANGERS.get(i));
             if (i > 0) line(Direction.EAST, N2_EXCHANGERS.get(i - 1).east(3), List.of(N2_EXCHANGERS.get(i).west()), Direction.EAST);
         }
         nitrogenLine = line(Direction.EAST, N2_EXCHANGERS.getLast().east(3), List.of(at(23, 0, 3), at(23, 0, -2), at(25, 0, -2), at(25, 1, -2)), Direction.SOUTH);
-        hydrogenLine = line(Direction.SOUTH, at(19, 0, -7), List.of(at(19, 0, -4), at(25, 0, -4), at(25, 1, -4), at(25, 1, -3)), Direction.SOUTH);
+        hydrogenLine = line(Direction.WEST, CELL.west(), List.of(CELL.west().below(), at(19, 0, -9), at(19, 0, -4), at(25, 0, -4), at(25, 1, -4), at(25, 1, -3)), Direction.SOUTH);
         // The hydrogen joins the nitrogen at a tee in front of the compressor's eye: one pipe takes the two gases on as a mixture.
         plant.branch(PlaytestPlant.suction(COMPRESSOR), Direction.NORTH);
         // Each pump stands near the tee: a pump's pressure runs up to 16 cells into every branch, so a farther one would push its gas back into the other line.
@@ -292,7 +290,6 @@ public final class AmmoniaGunpowderPlaytestWorld {
         plant.nearEnd.add(hydrogenLine);
         // The cell takes water through its floor and gives hydrogen west and oxygen east.
         line(Direction.NORTH, CELL.south(2), List.of(CELL.south(2).below(), CELL.below()), Direction.UP);
-        line(Direction.WEST, CELL.west(), List.of(CELL.west().below(), at(21, 0, -9)), Direction.WEST);
         // The oxygen runs along the north side to the two towers that burn with it, split at the first.
         BlockPos split = at(57, 0, -8);
         line(Direction.EAST, CELL.east(), List.of(at(27, 1, -9), at(27, 0, -9), at(27, 0, -8), split, at(57, 0, -2)), Direction.SOUTH);
@@ -329,8 +326,8 @@ public final class AmmoniaGunpowderPlaytestWorld {
         line(Direction.SOUTH, ABSORBER.south(2), List.of(at(91, 0, 2), at(91, 1, 2)), Direction.NORTH);
         plant.pumpRoutes(List.of());
         // The exchanger evaporates liquid only when little of it meets much water in a pass, so its pump trickles the liquid nitrogen in; the warmed gas fills its pipe up to the nitrogen pump.
-        // The two gas pumps draw at the 1:3 pace the synthesis wants, slower than the supply, so the hydrogen holder fills and its bell rises; the pumps stand still, like the compressor,
-        // until the holder holds hydrogen and the pipe holds nitrogen, so the suction fills with both gases instead of with whichever came first.
+        // The two gas pumps draw at the 1:3 pace the synthesis wants; they stand still, like the compressor, until the cell holds hydrogen
+        // and the pipe holds nitrogen, so the suction fills with both gases instead of with whichever came first.
         GunpowderPlant.turn(plant, level, liquidNitrogen, TRICKLE_RPM);
         GunpowderPlant.turn(plant, level, nitrogenLine, 0);
         GunpowderPlant.turn(plant, level, hydrogenLine, 0);
@@ -374,7 +371,6 @@ public final class AmmoniaGunpowderPlaytestWorld {
         level.setBlock(valve, net.createplant.registry.CEHeating.SMART_PIPE.get().defaultBlockState().setValue(BlockStateProperties.AXIS, Direction.Axis.X), 3);
         level.setBlock(valve, Block.updateFromNeighbourShapes(level.getBlockState(valve), level, valve), 3);
         DCS_NODES.put("LN2", mount(LN2, false));
-        DCS_NODES.put("H2", mount(HYDROGEN_HOLDER, false));
         // Only the compressor's port cells resolve to it, and a pipe stands on each; its transmitter reads the discharge line instead (a pipe sensor).
         DCS_NODES.put("COMPRESSOR", mount(PlaytestPlant.discharge(COMPRESSOR), true));
         DCS_NODES.put("REACTOR", mount(CONVERTER.offset(1, 0, 1), false));
@@ -462,7 +458,7 @@ public final class AmmoniaGunpowderPlaytestWorld {
         var data = net.createplant.dcs.PlantNetworkSavedData.get(level.getServer());
         var network = data.network(DCS_NETWORK);
         PlaytestPlant.require(network != null && network.nodes.size() >= DCS_NODES.size(), "The DCS network has " + (network == null ? "no" : network.nodes.size()) + " nodes");
-        float[][] canvas = {{0, -50}, {0, 50}, {115, 0}, {235, 0}, {355, 0}, {455, 0}, {565, 0}};
+        float[][] canvas = {{0, 0}, {115, 0}, {235, 0}, {355, 0}, {455, 0}, {565, 0}};
         int i = 0;
         var tags = new LinkedHashMap<String, String>();
         for (var entry : DCS_NODES.entrySet()) {
@@ -508,12 +504,6 @@ public final class AmmoniaGunpowderPlaytestWorld {
     }
 
     private static void sign(int x, int z, String label) { plant.sign(at(x, 0, z), label); }
-
-    /** A telescoping gas holder, three tanks wide and high, on the floor. */
-    private static void holder(BlockPos corner) {
-        var holder = GasBellGameTests.build(level, corner, 3, 3);
-        PlaytestPlant.require(holder.formed(), "The gas holder at " + corner.toShortString() + " forms: " + holder.status());
-    }
 
     private static void exchanger(BlockPos first) { exchanger(first, false); }
 
@@ -601,7 +591,7 @@ public final class AmmoniaGunpowderPlaytestWorld {
     }
 
 
-    private static int gas(BlockPos holder) { return plant.amount(holder, Direction.WEST, null); }
+    private static int hydrogen() { return plant.amount(CELL, Direction.WEST, net.createplant.registry.CEFluids.HYDROGEN_GAS.get()); }
 
     /** What a tank or vessel holds of the fluids whose name contains {@code name}. */
     private static int fluid(BlockPos pos, String name) {
@@ -638,7 +628,7 @@ public final class AmmoniaGunpowderPlaytestWorld {
         return handler == null ? "-" : PlaytestPlant.describe(handler.getFluidInTank(0));
     }
 
-    /** Notes the temperature of the nitrogen gas the exchanger gives, and fails if it leaves colder than 0 deg C, which no gas holder or ordinary pipe line is rated for. */
+    /** Notes the temperature of the nitrogen gas the exchanger gives, and fails if it leaves colder than 0 deg C, which no ordinary pipe line is rated for. */
     private static void requireWarmNitrogen() {
         var handler = level.getCapability(Capabilities.FluidHandler.BLOCK, N2_EXCHANGERS.getLast().east(2), Direction.EAST);
         var gas = handler == null ? net.neoforged.neoforge.fluids.FluidStack.EMPTY : handler.getFluidInTank(0);
@@ -666,7 +656,7 @@ public final class AmmoniaGunpowderPlaytestWorld {
         var converter = level.getBlockEntity(CONVERTER.offset(1, 0, 1)) instanceof ReactionTowerBlockEntity t ? t : null;
         var oxidizer = level.getBlockEntity(OXIDIZER.offset(1, 0, 1)) instanceof ReactionTowerBlockEntity t ? t : null;
         var dioxide = level.getBlockEntity(DIOXIDE.offset(1, 0, 1)) instanceof ReactionTowerBlockEntity t ? t : null;
-        return "\n  pumps         " + pumps() + "\n  N2 exchanger  " + exchangerOut() + "\n  hydrogen      " + gas(HYDROGEN_HOLDER) + " mB in the holder"
+        return "\n  pumps         " + pumps() + "\n  N2 exchanger  " + exchangerOut() + "\n  hydrogen      " + hydrogen() + " mB in the cell"
             + "\n  compressor    " + compressor() + "\n  converter     " + (converter == null ? "-" : converter.status()) + " | liquid ammonia " + liquidAmmonia()
             + (level.getBlockEntity(SEPARATOR) instanceof AmmoniaSeparatorBlockEntity separator ? "\n  separator     feed " + contents(separator.feed()) + " | recycle " + contents(separator.recycle()) : "")
             + "\n  evaporator    " + GunpowderPlant.tanks(EVAPORATOR) + "\n  oxidizer      " + (oxidizer == null ? "-" : oxidizer.status()) + " | dioxide " + (dioxide == null ? "-" : dioxide.status())
@@ -684,17 +674,17 @@ public final class AmmoniaGunpowderPlaytestWorld {
             if (serverTicks == 1000) { var data = net.createplant.dcs.PlantNetworkSavedData.get(level.getServer());data.rescan(level, data.network(DCS_NETWORK)); graphicPanel(); }
             if (serverTicks > 100 && serverTicks % 100 == 0) dcsWatch();
             if (serverTicks < 20) return;
-            int hydrogen = gas(HYDROGEN_HOLDER), ammonia = liquidAmmonia(), acid = fluid(NITRATE, "nitric_acid");
-            PEAK.merge("hydrogenInHolderMb", hydrogen, Math::max);
+            int hydrogen = hydrogen(), ammonia = liquidAmmonia(), acid = fluid(NITRATE, "nitric_acid");
+            PEAK.merge("hydrogenInCellMb", hydrogen, Math::max);
             PEAK.merge("liquidAmmoniaMb", ammonia, Math::max);
             PEAK.merge("nitricAcidInNitrateTankMb", acid, Math::max);
             PEAK.merge("ammoniumNitrate", nitrate(), Math::max);
             requireWarmNitrogen();
-            if (hydrogen > 0) mark("hydrogenInHolder");
+            if (hydrogen > 0) mark("hydrogenInCell");
             if (ammonia > 0) mark("liquidAmmonia");
             if (acid > 0) mark("nitricAcid");
             if (nitrate() > 0) mark("ammoniumNitrate");
-            if (!compressing && hydrogen >= 6_000 && coldest < Double.MAX_VALUE) {
+            if (!compressing && hydrogen >= 3_000 && coldest < Double.MAX_VALUE) {
                 compressing = true;
                 GunpowderPlant.turn(plant, level, nitrogenLine, NITROGEN_RPM);
                 GunpowderPlant.turn(plant, level, hydrogenLine, HYDROGEN_RPM);
@@ -715,7 +705,7 @@ public final class AmmoniaGunpowderPlaytestWorld {
             REPORT.put("ticks", serverTicks);
             REPORT.put("seconds", serverTicks / 20);
             REPORT.put("nitrogenFromExchangerK", Math.round(coldest * 100) / 100.0);
-            REPORT.put("hydrogenInHolderMb", hydrogen);
+            REPORT.put("hydrogenInCellMb", hydrogen);
             REPORT.put("liquidAmmoniaMb", ammonia);
             REPORT.put("nitricAcidInNitrateTankMb", acid);
             REPORT.put("ammoniumNitrateItems", nitrate());

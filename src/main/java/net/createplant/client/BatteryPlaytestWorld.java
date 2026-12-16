@@ -294,7 +294,7 @@ public final class BatteryPlaytestWorld {
         // Sulfurous acid from the bottom storey's west port, under the tower, to the cell's input below it.
         plant.route(Direction.WEST, T.west(2), List.of(T.west(2).below(), T.below(), T.below().south(8)), Direction.UP);
         cell(level, CELL, 400, CELL.offset(4, 0, -1));
-        plant.put(CELL.west(5), net.createplant.registry.CEGasBell.TANK.get().defaultBlockState());
+        plant.put(CELL.west(5), com.simibubi.create.AllBlocks.FLUID_TANK.getDefaultState());
         straight(CELL, Direction.WEST, CELL.west(4));
         straight(CELL, Direction.SOUTH, CELL.south(4));
         plant.put(ACID, com.simibubi.create.AllBlocks.FLUID_TANK.get().defaultBlockState());

@@ -33,7 +33,6 @@ public class ElectrolysisClient {
         net.createplant.client.ElectrolysisControllerRenderer.init();
         net.createplant.client.SmartControlPipeRenderer.init();
         net.createplant.client.InstrumentPanelRenderer.init();
-        net.createplant.client.GasHolderRenderer.init();
         net.createplant.client.SprayerItemRenderer.init();
         net.createplant.client.PlantTankModels.init();
         modEventBus.addListener(net.createplant.client.PlantTankModels::wrap);
@@ -97,8 +96,6 @@ public class ElectrolysisClient {
         event.registerBlockEntityRenderer(net.createplant.registry.CEHeating.PANEL_ENTITY.get(),net.createplant.client.InstrumentPanelRenderer::new);
         event.registerBlockEntityRenderer(net.createplant.registry.CEHeating.DCS_TERMINAL_ENTITY.get(),net.createplant.client.DcsTerminalRenderer::new);
         event.registerBlockEntityRenderer(net.createplant.registry.CEHeating.INSTRUMENT_BOARD_ENTITY.get(),net.createplant.client.InstrumentBoardRenderer::new);
-        event.registerBlockEntityRenderer(net.createplant.registry.CEGasBell.TANK_ENTITY.get(),net.createplant.client.GasHolderRenderer::new);
-        event.registerEntityRenderer(net.createplant.registry.CEGasBell.MOVING_SLEEVE.get(),com.simibubi.create.content.contraptions.render.ContraptionEntityRenderer::new);
         event.registerBlockEntityRenderer(net.createplant.registry.CEFlare.TIP_ENTITY.get(),net.createplant.client.FlareTipRenderer::new);
         event.registerBlockEntityRenderer(net.createplant.registry.CEProcessBlocks.COOLING_FAN_ENTITY.get(), net.createplant.client.CoolingFanRenderer::new);
         event.registerBlockEntityRenderer(net.createplant.registry.CEProcessBlocks.COOLER_RADIATOR_DRIVE.get(), net.createplant.client.RadiatorRenderer::new);

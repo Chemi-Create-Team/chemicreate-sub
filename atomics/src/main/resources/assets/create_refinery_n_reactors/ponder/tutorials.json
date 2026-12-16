@@ -192,7 +192,7 @@
           10
         ],
         "key": "step_4",
-        "item": "create_refinery_n_reactors:gas_holder"
+        "item": "create:fluid_tank"
       },
       {
         "target": [

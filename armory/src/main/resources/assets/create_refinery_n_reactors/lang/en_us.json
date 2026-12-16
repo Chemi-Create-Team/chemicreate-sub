@@ -32,7 +32,7 @@
   "create_refinery_n_reactors.ponder.shared.liquid_fertilizer.spray": "Aim at the crop or its farmland and use the sprayer. Each application uses 100 mB on a 3×3 plot.",
   "create_refinery_n_reactors.ponder.shared.liquid_fertilizer.title": "Applying liquid fertilizer",
   "advancement.create_refinery_n_reactors.guide.steam_tools": "Steam tools",
-  "advancement.create_refinery_n_reactors.guide.steam_tools.description": "Mechanical-craft a Steam Gun or Steam Hammer from a gas holder and precision mechanism. Ponder: Steam Gun",
+  "advancement.create_refinery_n_reactors.guide.steam_tools.description": "Mechanical-craft a Steam Gun or Steam Hammer from a fluid tank and precision mechanism. Ponder: Steam Gun",
   "create_refinery_n_reactors.ponder.shared.portable_sprayers.overview.lesson_pages.count": "2",
   "create_refinery_n_reactors.ponder.shared.portable_sprayers.overview.lesson_pages.0": "Each tool holds a finite supply.",
   "create_refinery_n_reactors.ponder.shared.portable_sprayers.overview.lesson_pages.1": "Check the contents and remaining amount in its tooltip.",

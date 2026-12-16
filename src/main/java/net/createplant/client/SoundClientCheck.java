@@ -271,7 +271,7 @@ final class SoundClientCheck {
     }
 
     private static void gasLine(ServerLevel level) {
-        var storage = net.createplant.registry.CEGasBell.TANK.get().defaultBlockState();
+        var storage = AllBlocks.FLUID_TANK.getDefaultState();
         level.setBlock(gasSource, storage, Block.UPDATE_ALL);
         level.setBlock(gasSource.east(6), storage, Block.UPDATE_ALL);
         for (int i = 2; i <= 5; i++) {

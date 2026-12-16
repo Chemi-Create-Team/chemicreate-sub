@@ -109,10 +109,12 @@ public final class CETransport {
         BLOCKS.addAlias(CreatePlant.location("gas_tank_container"),CreatePlant.location("cryogenic_tank"));
         ITEMS.addAlias(CreatePlant.location("gas_tank_container"),CreatePlant.location("cryogenic_tank"));
         TYPES.addAlias(CreatePlant.location("gas_tank_container"),CreatePlant.location("cryogenic_tank"));
-        // The pulsation damping tube is gone: an old gas receiver becomes the telescoping gas holder.
-        BLOCKS.addAlias(CreatePlant.location("gas_receiver"),CreatePlant.location("gas_holder"));
-        ITEMS.addAlias(CreatePlant.location("gas_receiver"),CreatePlant.location("gas_holder"));
-        TYPES.addAlias(CreatePlant.location("gas_receiver"),CreatePlant.location("gas_holder"));
+        // The gas holder and the pulsation damping tube are gone: old ones become Create's fluid tank.
+        for (var old : new String[] {"gas_receiver", "gas_holder"}) {
+            BLOCKS.addAlias(CreatePlant.location(old),net.minecraft.resources.ResourceLocation.parse("create:fluid_tank"));
+            ITEMS.addAlias(CreatePlant.location(old),net.minecraft.resources.ResourceLocation.parse("create:fluid_tank"));
+            TYPES.addAlias(CreatePlant.location(old),net.minecraft.resources.ResourceLocation.parse("create:fluid_tank"));
+        }
     }
     // The stirred tank: the same 3x3 vessel, the only one that stirs when a stirrer sits on its roof. A separate block entity type keeps it from joining a stainless tank.
     public static final DeferredBlock<net.createplant.block.StirredTankBlock> STIRRED_TANK=BLOCKS.registerBlock("stirred_tank",net.createplant.block.StirredTankBlock::new,

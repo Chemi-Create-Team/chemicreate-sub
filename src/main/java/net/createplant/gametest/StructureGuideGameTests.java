@@ -107,7 +107,7 @@ public final class StructureGuideGameTests {
         helper.runAfterDelay(10, () -> {
             helper.assertTrue(!positions.isEmpty(), "The test builds a complete sphere");
             for (BlockPos pos : positions) helper.assertTrue(helper.getBlockState(pos).is(CEMetals.STAINLESS_STEEL_BLOCK.get().getBlock())
-                && helper.getLevel().getBlockEntity(helper.absolutePos(pos)) == null, "Steel stays steel without forming a retired gas holder");
+                && helper.getLevel().getBlockEntity(helper.absolutePos(pos)) == null, "Steel stays steel without forming a multiblock");
             helper.succeed();
         });
     }

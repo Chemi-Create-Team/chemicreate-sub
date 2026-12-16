@@ -114,7 +114,7 @@ public class FlareTipBlockEntity extends SmartBlockEntity implements IHaveGoggle
         if (formed && exhaust && !gas.isEmpty()) {
             var emitted=gas.drain(Math.min(gas.getFluidAmount()/2+gas.getFluidAmount()%2,MAX_FLOW*INTERVAL),EXECUTE);
             flow=emitted.getAmount()/(double)INTERVAL;
-            if (pilot() && (FlammableGas.fuel(emitted) || net.createplant.chemistry.WasteGas.contaminated(emitted))) {
+            if (pilot() && FlammableGas.fuel(emitted)) {
                 burnt+=Math.min(emitted.getAmount(),Long.MAX_VALUE-burnt);
                 flame=FlammableGas.fuel(emitted) ? (float)Math.min(MAX_FLAME,1+15*Math.sqrt(flow/8000)) : 0;
                 ToxicGas.releasePoison(level,worldPosition.above(),emitted);

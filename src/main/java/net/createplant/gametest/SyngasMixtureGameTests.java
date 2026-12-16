@@ -10,7 +10,6 @@ import net.createplant.CreatePlant;
 import net.createplant.block.CentrifugalTurbomachineBlock;
 import net.createplant.block.PressureValveBlock;
 import net.createplant.block.entity.CentrifugalTurbomachineBlockEntity;
-import net.createplant.block.entity.GasHolderBlockEntity;
 import net.createplant.block.entity.PressureValveBlockEntity;
 import net.createplant.registry.CEPressure;
 import net.createplant.mixture.GasMixturePort;
@@ -238,7 +237,7 @@ public final class SyngasMixtureGameTests {
         valve.tick();
         var out = valve.port(Direction.EAST).drain(4000, IFluidHandler.FluidAction.SIMULATE);
         h.assertTrue(MixtureHelper.isMixture(out) && out.getAmount() == 1000, "The whole mixture leaves: " + out);
-        h.assertTrue(FluidState.pascal(out) <= GasHolderBlockEntity.PRESSURE && FluidState.kelvin(out) < 300 && FluidState.kelvin(out) > 280,
+        h.assertTrue(FluidState.pascal(out) <= 102000 && FluidState.kelvin(out) < 300 && FluidState.kelvin(out) > 280,
             "Outlet " + FluidState.pascal(out) + " Pa " + FluidState.kelvin(out) + " K");
         h.assertTrue(MixtureHelper.extractContents(out).amounts().equals(MixtureHelper.extractContents(feed).amounts()), "Composition kept: " + MixtureHelper.extractContents(out).amounts());
         var burnerAt = new BlockPos(5, 2, 5);
@@ -272,22 +271,6 @@ public final class SyngasMixtureGameTests {
                 "The surplus carbon monoxide and the carbon dioxide leave by the top: " + surplus);
             h.succeed();
         });
-    }
-
-    @GameTest(template = "test_rbmk", timeoutTicks = 100)
-    public static void aGasHolderTakesASecondGasAndGivesTheMixture(GameTestHelper h) {
-        var holder = GasBellGameTests.build(h.getLevel(), h.absolutePos(GasBellGameTests.BASE), 3, 3);
-        var port = h.getLevel().getCapability(Capabilities.FluidHandler.BLOCK, holder.getBlockPos(), Direction.DOWN);
-        var nitrogen = FluidState.with(new FluidStack(CEFluids.NITROGEN_GAS.get(), 1000), 293.15, GasHolderBlockEntity.PRESSURE);
-        var hydrogen = FluidState.with(new FluidStack(CEFluids.HYDROGEN_GAS.get(), 3000), 293.15, GasHolderBlockEntity.PRESSURE);
-        h.assertTrue(port.fill(nitrogen, EXECUTE) == 1000 && port.fill(hydrogen, EXECUTE) == 3000, "The holder takes nitrogen, then hydrogen: " + holder.gas().getFluid());
-        var stored = holder.gas().getFluid();
-        h.assertTrue(MixtureHelper.isMixture(stored) && stored.getAmount() == 4000 && amountOf(stored, CEFluids.NITROGEN_GAS.get()) == 1000 && amountOf(stored, CEFluids.HYDROGEN_GAS.get()) == 3000,
-            "One mixture of 1 : 3 is held: " + MixtureHelper.extractContents(stored).amounts());
-        var out = port.drain(4000, EXECUTE);
-        h.assertTrue(MixtureHelper.isMixture(out) && out.getAmount() == 4000 && amountOf(out, CEFluids.HYDROGEN_GAS.get()) == 3000 && holder.gas().isEmpty(),
-            "It gives the 1 : 3 mixture: " + out);
-        h.succeed();
     }
 
     @GameTest(template = "test_fractionation", timeoutTicks = 400)

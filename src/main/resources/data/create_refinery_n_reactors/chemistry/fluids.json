@@ -131,10 +131,6 @@
     "formula": "NH₃ + N₂ + H₂",
     "hazards": []
   },
-  "contaminated_gas": {
-    "formula": "…",
-    "hazards": []
-  },
   "cooled_hydrocracker_effluent": {
     "formula": "CₙHₘ + H₂ + H₂S",
     "hazards": [

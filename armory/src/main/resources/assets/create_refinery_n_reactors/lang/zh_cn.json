@@ -32,7 +32,7 @@
   "create_refinery_n_reactors.ponder.shared.liquid_fertilizer.spray": "对准作物或其耕地使用喷雾器。每次消耗 100 mB，覆盖 3×3 农田。",
   "create_refinery_n_reactors.ponder.shared.liquid_fertilizer.title": "施用液体肥料",
   "advancement.create_refinery_n_reactors.guide.steam_tools": "蒸汽工具",
-  "advancement.create_refinery_n_reactors.guide.steam_tools.description": "用储气柜和精密构件机械合成蒸汽枪或蒸汽锤。思索：蒸汽枪",
+  "advancement.create_refinery_n_reactors.guide.steam_tools.description": "用流体储罐和精密构件机械合成蒸汽枪或蒸汽锤。思索：蒸汽枪",
   "create_refinery_n_reactors.ponder.shared.portable_sprayers.overview.lesson_pages.count": "1",
   "create_refinery_n_reactors.ponder.shared.portable_sprayers.overview.lesson_pages.0": "三种工具均消耗有限的内容物。提示栏可查看流体种类和余量。",
   "create_refinery_n_reactors.ponder.shared.portable_sprayers.refill.lesson_pages.count": "1",

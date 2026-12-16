@@ -32,7 +32,7 @@
   "create_refinery_n_reactors.ponder.shared.liquid_fertilizer.spray": "作物かその耕地に向けて散布機を使います。1回に100 mBを消費し、3×3へ散布します。",
   "create_refinery_n_reactors.ponder.shared.liquid_fertilizer.title": "液体肥料を散布する",
   "advancement.create_refinery_n_reactors.guide.steam_tools": "蒸気の道具",
-  "advancement.create_refinery_n_reactors.guide.steam_tools.description": "ガスホルダーと精密機構で蒸気銃か蒸気ハンマーを機械クラフト。Ponder：蒸気銃",
+  "advancement.create_refinery_n_reactors.guide.steam_tools.description": "流体タンクと精密機構で蒸気銃か蒸気ハンマーを機械クラフト。Ponder：蒸気銃",
   "create_refinery_n_reactors.ponder.shared.portable_sprayers.overview.lesson_pages.count": "1",
   "create_refinery_n_reactors.ponder.shared.portable_sprayers.overview.lesson_pages.0": "3種類とも中身を消費して噴射します。説明欄で流体と残量を確認します。",
   "create_refinery_n_reactors.ponder.shared.portable_sprayers.refill.lesson_pages.count": "1",

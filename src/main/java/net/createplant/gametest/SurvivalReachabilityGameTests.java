@@ -42,7 +42,7 @@ public final class SurvivalReachabilityGameTests {
         "fusion_console_panel", "lithium_lead_blanket_cartridge", "spent_blanket_cartridge", "spent_divertor_cassette");
     /** Recipe-internal stock and wood created directly in the world are not inventory goals. */
     private static final Set<String> NON_GOALS = Set.of("charred_wood");
-    /** The contaminated stream, lead exhaust (only from burning engines) and the feedstock for rearrangement are supplied externally. */
+    /** Lead exhaust (only from burning engines) and the feedstock for rearrangement are supplied externally. */
     private static final Set<String> CREATIVE_ONLY = Set.of("iodine");
     // Keep items recovered from old machines out of the new-world production audit.
     private static final Set<String> LEGACY_ONLY = Set.of("raw_process_gas_bucket", "superheated_steam_bucket", "water_gas_bucket", "purified_syngas_bucket", "synthesis_gas_bucket");
