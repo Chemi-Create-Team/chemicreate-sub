@@ -263,28 +263,4 @@ public final class GraphicLayout {
         }
         return order;
     }
-
-    /**
-     * For each route (x,y pairs as from {@link #route}), the cells where it runs straight up or down through a cell that another route runs straight across:
-     * there the vertical line hops over the other one. Returned as x,y pairs per route.
-     */
-    public static List<int[]> crossings(List<int[]> routes) {
-        var across=new java.util.HashMap<Long,java.util.Set<Integer>>();
-        for (int r=0;r<routes.size();r++) {
-            var c=routes.get(r);
-            for (int i=2;i+3<c.length;i+=2) if (c[i-1]==c[i+1] && c[i+1]==c[i+3]) across.computeIfAbsent((long)c[i]<<32|c[i+1]&0xffffffffL,k->new java.util.HashSet<>()).add(r);
-        }
-        var out=new java.util.ArrayList<int[]>();
-        for (int r=0;r<routes.size();r++) {
-            var c=routes.get(r);
-            var hops=new java.util.ArrayList<Integer>();
-            for (int i=2;i+3<c.length;i+=2) {
-                if (c[i-2]!=c[i] || c[i]!=c[i+2]) continue;
-                var others=across.get((long)c[i]<<32|c[i+1]&0xffffffffL);
-                if (others!=null && (others.size()>1 || !others.contains(r))) { hops.add(c[i]);hops.add(c[i+1]); }
-            }
-            out.add(hops.stream().mapToInt(Integer::intValue).toArray());
-        }
-        return out;
-    }
 }

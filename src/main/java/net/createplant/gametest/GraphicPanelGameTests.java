@@ -141,10 +141,7 @@ public class GraphicPanelGameTests {
     }
 
     @GameTest(template="test_petrochemical",timeoutTicks=20)
-    public static void nixieTubesSpellTagsCodesAndGoggleValuesAndCrossingLinesHop(GameTestHelper h) {
-        // A vertical route (1,0)->(1,4) crosses a horizontal one (0,2)->(3,2) at (1,2); a route ending there and a parallel one do not hop.
-        var hops=GraphicLayout.crossings(List.of(new int[]{1,0,1,1,1,2,1,3,1,4},new int[]{0,2,1,2,2,2,3,2},new int[]{3,0,3,1,3,2}));
-        h.assertTrue(java.util.Arrays.equals(hops.get(0),new int[]{1,2}) && hops.get(1).length==0 && hops.get(2).length==0,"Only the vertical line hops, at the crossing: "+java.util.Arrays.toString(hops.get(0)));
+    public static void nixieTubesSpellTagsCodesAndGoggleValues(GameTestHelper h) {
         var tank=new InstrumentBoardBlockEntity.GraphNode(new PlantTopologyScanner.Node(BlockPos.ZERO,DeviceType.TANK,"TK-101",Items.AIR));
         tank.loaded=true;tank.fill=.425f;tank.led=InstrumentBoardBlockEntity.RED;tank.status="feed";
         h.assertTrue(NixieText.text(tank,false,0).equals("TK-101") && NixieText.text(tank,false,10).equals("LOW") && NixieText.text(tank,true,10).equals("43%"),
