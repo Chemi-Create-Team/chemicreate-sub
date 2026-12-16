@@ -381,3 +381,13 @@ texture; no per-pixel jitter. Heads stay seamless. Checked in game.
 - ポンダー: 計装ボードの layout・goggles の文を日英中で更新（場面は同じボードがニキシー管で描かれる）。
 - ゲームテスト: `nixieTubesSpellTagsCodesAndGoggleValuesAndCrossingLinesHop` を追加（跨ぐ位置、タグ/LOW の交互、ゴーグル値、6文字以内）。全 733 件合格。
 - ワールド: アンモニア→火薬ワールドで VERIFIED、最初の火薬は 1,222 tick で変わらず。線 29/29 本が流れ判定。撮影にタグ表示（ゴーグル無し）のボード画像 `ammonia-gunpowder-graphic-panel-tags.png` を追加し、`ammonia-gunpowder-graphic-panel.png` はゴーグル着用の実測値表示に。報告に `graphicPanelFlowingLines` を追加。
+
+## 0.52.87 計装ボードのゲージを Create のニキシー管に
+
+- 指定: 単色で Create らしくない、ニキシー管が管に見えない、書体が違う → Create っぽくする。
+- ゲージ: 0.52.86 の自作の茶色い面と書体をやめ、Create のニキシー管（Create の nixie_tube テクスチャのソケットとガラス、Create と同じ2色重ねのバニラ書体の数字）を真鍮ケーシングの台の上に並べる。半ブロックに収めるため、タグは「TK / 101」のように2段、4文字以下や数字の無い語（HIGH、RUN）は1段（`NixieText.rows`）。描画は既存の `NixieStrip` を使い、ガラスを Create の元の色に戻した。
+- 状態の色: Create のニキシー管の染色色で表す。運転=橙、プル要求=水色、待機=黄色でゆっくり点滅、警報=赤で速く点滅（LOW/HIGH/ERR と交互）、未ロード=灰。角のランプは廃止。
+- 削除: `font/nixie.json`、`textures/font/nixie.png`、`textures/block/dcs/nixie_gauge.png`、`tools/generate_nixie_gauge.py`。
+- 線（流体色・パルス・跨ぎ）は 0.52.86 のまま。台が線の端を覆うので、線はゲージの下に潜らない。
+- ポンダー: layout の文を日英中で更新。ゲームテストに段分けの確認を追加し、全 733 件合格。
+- ワールド: VERIFIED、最初の火薬は 1,227 tick（0.52.86 は 1,222。描画だけの変更で、実行ごとの揺れ）。線 29/29 本が流れ判定。ボードの画像2枚とワールドを更新。

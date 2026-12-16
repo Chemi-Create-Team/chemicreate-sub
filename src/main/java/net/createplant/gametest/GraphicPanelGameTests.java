@@ -154,7 +154,8 @@ public class GraphicPanelGameTests {
         var reactor=new InstrumentBoardBlockEntity.GraphNode(new PlantTopologyScanner.Node(BlockPos.ZERO,DeviceType.REACTOR,"R-101",Items.AIR));
         reactor.loaded=true;reactor.tempC=452.4f;reactor.tripped=true;
         h.assertTrue(NixieText.text(valve,false,0).length()<=NixieText.MAX && NixieText.value(valve).equals("60%") && NixieText.value(reactor).equals("452C") && NixieText.code("",true).equals("ERR")
-            && NixieText.code("gas_full",false).equals("HIGH"),"Values and codes fit six characters: "+NixieText.value(valve)+" "+NixieText.value(reactor));
+            && NixieText.code("gas_full",false).equals("HIGH") && String.join("/",NixieText.rows("TK-101")).equals("TK/101") && NixieText.rows("100%").length==1 && String.join("/",NixieText.rows("-214C")).equals("-214/C")
+            && NixieText.rows("HIGH").length==1 && NixieText.rows("25C").length==1,"Values and codes fit six characters: "+NixieText.value(valve)+" "+NixieText.value(reactor));
         h.succeed();
     }
 

@@ -9,7 +9,6 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
-import net.createplant.CreatePlant;
 import net.createplant.block.InstrumentBoardBlock;
 import net.createplant.block.entity.InstrumentBoardBlockEntity;
 import net.createplant.block.entity.InstrumentBoardBlockEntity.GraphNode;
@@ -22,10 +21,12 @@ import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
-import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
@@ -37,13 +38,13 @@ import org.joml.Matrix4f;
  * and a hop where a line runs over another.
  */
 public class InstrumentBoardRenderer extends SafeBlockEntityRenderer<InstrumentBoardBlockEntity> {
-    private static final int TEXT=0x7c8aa0,WARN=0xff6a60,STOPPED=0x6a6a72,LIQUID=0x3ee0ff,GAS=0xf5f0b0,BRASS=0x7a5a24;
+    private static final int TEXT=0x7c8aa0,WARN=0xff6a60,STOPPED=0x6a6a72,LIQUID=0x3ee0ff,GAS=0xf5f0b0;
     /** The front face of the board model, measured from the block's centre toward its front. */
     private static final float FRONT=.5f-3/16f;
-    /** The tube's half size and how far its glass stands out of the board; the line width. */
-    private static final float TW=.235f,TH=.19f,TD=1.5f/16,LW=1/16f;
-    private static final ResourceLocation FACE=ResourceLocation.fromNamespaceAndPath(CreatePlant.MOD_ID,"textures/block/dcs/nixie_gauge.png"),
-        NIXIE=ResourceLocation.fromNamespaceAndPath(CreatePlant.MOD_ID,"nixie");
+    /** A gauge's tube bank in pixels: width, height and how far it stands out of the board; the line width in blocks. */
+    private static final float TW=7.2f,TH=6.8f,TD=2.5f,PLATE=7.8f,LW=1/16f;
+    private static final ResourceLocation CASING=ResourceLocation.fromNamespaceAndPath("create","block/brass_casing");
+    private static TextureAtlasSprite casing;
 
     public InstrumentBoardRenderer(BlockEntityRendererProvider.Context context) { }
 
@@ -77,13 +78,13 @@ public class InstrumentBoardRenderer extends SafeBlockEntityRenderer<InstrumentB
                 int n=pts.size();
                 float tx=pts.get(n-2),ty=pts.get(n-1),dx=Math.signum(tx-pts.get(n-4)),dy=Math.signum(ty-pts.get(n-3));
                 // The tip touches the tube's rim.
-                float px=tx-dx*(TW+.005f),py=ty-dy*(TH+.005f);
+                float px=tx-dx*(PLATE/32+.005f),py=ty-dy*(PLATE/32+.005f);
                 if (dx!=0) py=ty; else px=tx;
                 arrow(glow,m,px,py,dx,dy,z+.001f,rgb);
             }
             if (edge.flowing()) pulses(glow,m,pts,time*(.6f+Math.min(edge.flow(),200)/200f*1.4f),z+.0015f,rgb);
         }
-        for (var node:be.nodes) tube(node,pose,buffers,light,goggles,tick,time);
+        for (var node:be.nodes) tube(node,pose,buffers,light,goggles,tick);
         if (be.nodes.isEmpty()) message(pose,buffers,be.required>0 ? Component.translatable("gp.create_refinery_n_reactors.too_small",be.required) : Component.translatable("gp.create_refinery_n_reactors.empty"),(be.w-1)/2f,(be.h-1)/2f,be.w-.3f,.085f,be.required>0 ? WARN : TEXT);
         pose.popPose();
     }
@@ -91,52 +92,39 @@ public class InstrumentBoardRenderer extends SafeBlockEntityRenderer<InstrumentB
     private static float cx(int slotX) { return -.5f+(slotX+.5f)*.5f; }
     private static float cy(int slotY) { return -.5f+(slotY+.5f)*.5f; }
 
-    /** One mini nixie tube: brass-rimmed glass standing out of the board, the glowing text, the glow behind it and the status lamp. */
-    private static void tube(GraphNode node,PoseStack pose,MultiBufferSource buffers,int light,boolean goggles,long tick,float time) {
-        var m=pose.last().pose();
-        float x=cx(node.slotX),y=cy(node.slotY),z=FRONT+TD;
-        var face=buffers.getBuffer(RenderType.entityCutoutNoCull(FACE));
-        var normal=pose.last();
-        face.addVertex(m,x-TW,y-TH,z).setColor(-1).setUv(0,1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(normal,0,0,1);
-        face.addVertex(m,x+TW,y-TH,z).setColor(-1).setUv(1,1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(normal,0,0,1);
-        face.addVertex(m,x+TW,y+TH,z).setColor(-1).setUv(1,0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(normal,0,0,1);
-        face.addVertex(m,x-TW,y+TH,z).setColor(-1).setUv(0,0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(normal,0,0,1);
-        // Brass sides down to the board. Taken after the face: a buffer source ends the previous shared buffer when another render type is asked for.
-        var glow=buffers.getBuffer(RenderType.debugQuads());
-        quad(glow,m,x-TW,y-TH,FRONT,x+TW,y-TH,FRONT,x+TW,y-TH,z,x-TW,y-TH,z,BRASS,255);
-        quad(glow,m,x-TW,y+TH,FRONT,x+TW,y+TH,FRONT,x+TW,y+TH,z,x-TW,y+TH,z,BRASS,255);
-        quad(glow,m,x-TW,y-TH,FRONT,x-TW,y+TH,FRONT,x-TW,y+TH,z,x-TW,y-TH,z,BRASS,255);
-        quad(glow,m,x+TW,y-TH,FRONT,x+TW,y+TH,FRONT,x+TW,y+TH,z,x+TW,y-TH,z,BRASS,255);
-        // Steady orange when running, brighter for a pull request, a slow dim pulse while waiting, a fast red blink on alarm, barely lit when unloaded.
-        float wave=(float)Math.sin(time*Math.PI*2/2.5f)*.5f+.5f;
-        boolean blink=tick/5%2==0;
-        int rgb=switch (node.led) {
-            case InstrumentBoardBlockEntity.GREEN -> 0xff9a20;
-            case InstrumentBoardBlockEntity.BLUE -> 0xffb040;
-            case InstrumentBoardBlockEntity.YELLOW -> scale(0xff7a00,.45f+.35f*wave);
-            case InstrumentBoardBlockEntity.RED -> blink ? 0xff2a00 : 0x7a1400;
-            default -> 0x4a2a10;
+    /**
+     * One gauge: a bank of Create nixie tubes (Create's tube texture and two-tone digits in the default font) standing out of the board, its text on one or
+     * two rows. The tubes take the Create nixie colour of the device's state: orange running, light blue for a pull request, yellow blinking slowly while
+     * waiting, red blinking fast on an alarm, grey when unloaded.
+     */
+    private static void tube(GraphNode node,PoseStack pose,MultiBufferSource buffers,int light,boolean goggles,long tick) {
+        DyeColor colour=switch (node.led) {
+            case InstrumentBoardBlockEntity.GREEN -> DyeColor.ORANGE;
+            case InstrumentBoardBlockEntity.BLUE -> DyeColor.LIGHT_BLUE;
+            case InstrumentBoardBlockEntity.YELLOW -> tick/25%2==0 ? DyeColor.YELLOW : DyeColor.BROWN;
+            case InstrumentBoardBlockEntity.RED -> tick/5%2==0 ? DyeColor.RED : DyeColor.BROWN;
+            default -> DyeColor.GRAY;
         };
-        int lamp=switch (node.led) {
-            case InstrumentBoardBlockEntity.GREEN -> 0x40ff60;
-            case InstrumentBoardBlockEntity.BLUE -> 0x40a0ff;
-            case InstrumentBoardBlockEntity.YELLOW -> scale(0xffd020,.5f+.5f*wave);
-            case InstrumentBoardBlockEntity.RED -> blink ? 0xff3020 : 0x401010;
-            default -> 0x303030;
-        };
-        float iw=TW-2.5f/64*2*TW,ih=TH-2.5f/64*2*TH;
-        // Dark glass behind the digits, tinted faintly by their glow, so they stand out of the lit face.
-        quad(glow,m,x-iw,y-ih,z+.001f,x+iw,y-ih,z+.001f,x+iw,y+ih,z+.001f,x-iw,y+ih,z+.001f,lerp(0x0a0503,rgb,node.led==InstrumentBoardBlockEntity.GREY ? 0 : .12f),235);
-        float l=.022f,lx=x+iw-l-.012f,ly=y+ih-l-.012f;
-        quad(glow,m,lx-l,ly-l,z+.003f,lx+l,ly-l,z+.003f,lx+l,ly+l,z+.003f,lx-l,ly+l,z+.003f,lamp,255);
-        var text=Component.literal(NixieText.text(node,goggles,tick)).withStyle(s->s.withFont(NIXIE));
-        var font=Minecraft.getInstance().font;
-        float width=Math.max(1,font.width(text)),scale=Math.min(2*(iw-.012f)/width,(2*ih-.06f)/9f);
-        pose.pushPose();
-        pose.translate(x-.01f,y-.008f,z+.002f);
-        pose.scale(scale,-scale,scale);
-        font.drawInBatch(text,-width/2f,-4.5f,rgb,false,pose.last().pose(),buffers,Font.DisplayMode.NORMAL,0,LightTexture.FULL_BRIGHT);
-        pose.popPose();
+        // A brass casing plate under the bank, so the lines end at the gauge and the tubes read against Create's brass.
+        float x=cx(node.slotX),y=cy(node.slotY),half=PLATE/32,z=FRONT+.5f/16;
+        if (casing==null) casing=Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(CASING);
+        var plate=buffers.getBuffer(RenderType.cutout());
+        var last=pose.last();
+        plate.addVertex(last,x-half,y-half,z).setColor(-1).setUv(casing.getU0(),casing.getV1()).setLight(light).setNormal(last,0,0,1);
+        plate.addVertex(last,x+half,y-half,z).setColor(-1).setUv(casing.getU1(),casing.getV1()).setLight(light).setNormal(last,0,0,1);
+        plate.addVertex(last,x+half,y+half,z).setColor(-1).setUv(casing.getU1(),casing.getV0()).setLight(light).setNormal(last,0,0,1);
+        plate.addVertex(last,x-half,y+half,z).setColor(-1).setUv(casing.getU0(),casing.getV0()).setLight(light).setNormal(last,0,0,1);
+        var rows=NixieText.rows(NixieText.text(node,goggles,tick));
+        // In panel pixels: the bank fills the half-block slot but a margin, and stands TD pixels out of the board.
+        float rowHeight=TH/rows.length;
+        for (int r=0;r<rows.length;r++) {
+            pose.pushPose();
+            // NixieStrip's frame faces -z with x to the viewer's left; turned about y it faces the viewer, u = 0 at the bank's left edge.
+            pose.translate(x+1-TW/32,y+(TH/2-(r+1)*rowHeight)/16,z+TD/16);
+            pose.mulPose(Axis.YP.rotationDegrees(180));
+            NixieStrip.draw(pose,buffers,rows[r],0,TW,0,rowHeight,0,TD,colour,light);
+            pose.popPose();
+        }
     }
 
     /** A route's slot centres from the sending tube to the receiving one, with a half circle bulging right (or up) around each hop cell. */
@@ -198,7 +186,6 @@ public class InstrumentBoardRenderer extends SafeBlockEntityRenderer<InstrumentB
         c.addVertex(m,x4,y4,z4).setColor(r,g,b,alpha);
     }
 
-    private static int scale(int rgb,float f) { return lerp(0,rgb,f); }
     private static int lerp(int a,int b,float f) {
         int r=Math.round((a>>16&255)+((b>>16&255)-(a>>16&255))*f),g=Math.round((a>>8&255)+((b>>8&255)-(a>>8&255))*f),bl=Math.round((a&255)+((b&255)-(a&255))*f);
         return r<<16|g<<8|bl;

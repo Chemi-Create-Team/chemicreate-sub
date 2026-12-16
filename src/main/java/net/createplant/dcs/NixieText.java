@@ -37,6 +37,21 @@ public final class NixieText {
         });
     }
 
+    /**
+     * The text split over the tube bank's two rows so the digits can be larger: a tag at its dash (TK / 101), a value before its unit (100 / %),
+     * else in halves. Four characters or fewer, and words without digits (HIGH, RUN), stay on one row.
+     */
+    public static String[] rows(String text) {
+        if (text.length()<=4 || text.chars().noneMatch(Character::isDigit)) return new String[]{text};
+        int dash=text.indexOf('-',1);
+        if (dash>0) return new String[]{text.substring(0,dash),text.substring(dash+1)};
+        int unit=text.length();
+        while (unit>1 && !Character.isDigit(text.charAt(unit-1))) unit--;
+        if (unit<text.length() && Character.isDigit(text.charAt(unit-1))) return new String[]{text.substring(0,unit),text.substring(unit)};
+        int half=(text.length()+1)/2;
+        return new String[]{text.substring(0,half),text.substring(half)};
+    }
+
     private static String temp(GraphNode n) {
         if (!Float.isNaN(n.tempC)) return Math.round(n.tempC)+"C";
         return Float.isNaN(n.pressureMPa) ? "--" : num(n.pressureMPa)+"M";

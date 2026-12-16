@@ -27,8 +27,8 @@ public final class NixieStrip {
     /** Create's digits fill about 80% of the tube height. */
     private static final float GLYPH_FILL = .8f;
     private static final float MARGIN = .15f, SOCKET = .5f;
-    /** Create's pale glass dimmed, so that rows of tubes in a dark recess keep the recess dark and only catch a faint sheen. */
-    private static final int GLASS = 0xFF484C4E, GLASS_SIDE = 0x80484C4E;
+    /** Create's pale glass as it is, so the tubes read as glass on the board. */
+    private static final int GLASS = 0xFFFFFFFF, GLASS_SIDE = 0x80FFFFFF;
     private static TextureAtlasSprite sprite;
 
     private NixieStrip() {}
