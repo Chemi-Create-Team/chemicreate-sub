@@ -139,6 +139,25 @@ public class GraphicPanelGameTests {
         h.succeed();
     }
 
+    @GameTest(template="test_petrochemical",timeoutTicks=20)
+    public static void flowRunsLeftToRightWithRoomForLinesAndLinesNeitherOverlapNorCrossGauges(GameTestHelper h) {
+        var nodes=new java.util.ArrayList<PlantTopologyScanner.Node>();
+        for (int i=0;i<3;i++) nodes.add(new PlantTopologyScanner.Node(new BlockPos(10-i*5,0,0),DeviceType.TANK,"TK-"+(101+i),Items.AIR));
+        var edge=(java.util.function.BiFunction<Integer,Integer,PlantTopologyScanner.Edge>)(a,b)->new PlantTopologyScanner.Edge(a,b,"",0,false,true,List.of());
+        var chain=GraphicLayout.layout(new PlantTopologyScanner.Graph(nodes,List.of(edge.apply(0,1),edge.apply(1,2))),Direction.SOUTH,16,8);
+        h.assertTrue(chain.fits() && chain.x()[1]-chain.x()[0]>=2 && chain.x()[2]-chain.x()[1]>=2 && chain.y()[0]==chain.y()[1] && chain.y()[1]==chain.y()[2],
+            "A chain runs left to right in flow order on one row with gaps, whatever the world order: "+java.util.Arrays.toString(chain.x())+java.util.Arrays.toString(chain.y()));
+        // Gauges 0 and 1 with gauge 2 between them, and gauges 3 and 4 a row above: neither line may run over gauge 2 or share a slot with the other.
+        var routes=GraphicLayout.route(6,4,new int[]{0,4,2,0,4},new int[]{1,1,1,2,2},new int[][]{{0,1},{3,4}});
+        var seen=new java.util.HashSet<Long>();
+        for (int i=0;i<routes.get(0).length;i+=2) {
+            h.assertTrue(routes.get(0)[i]!=2 || routes.get(0)[i+1]!=1,"The line goes round the gauge between");
+            seen.add((long)routes.get(0)[i]<<32|routes.get(0)[i+1]);
+        }
+        for (int i=0;i<routes.get(1).length;i+=2) h.assertTrue(!seen.contains((long)routes.get(1)[i]<<32|routes.get(1)[i+1]),"The two lines share no slot");
+        h.succeed();
+    }
+
     // ---- Pull control ----
 
     private static final BlockPos PULL=new BlockPos(1,2,0),SCREEN=new BlockPos(3,4,3);

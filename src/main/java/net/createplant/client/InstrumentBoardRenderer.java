@@ -6,9 +6,10 @@ import com.simibubi.create.AllPartialModels;
 import com.simibubi.create.foundation.blockEntity.renderer.SafeBlockEntityRenderer;
 import dev.engine_room.flywheel.lib.model.baked.PartialModel;
 import java.util.ArrayList;
-import java.util.HashSet;
+import java.util.Arrays;
 import java.util.List;
-import java.util.Set;
+import java.util.Map;
+import net.createplant.dcs.GraphicLayout;
 import net.createmod.catnip.math.AngleHelper;
 import net.createmod.catnip.render.CachedBuffers;
 import net.createplant.block.InstrumentBoardBlock;
@@ -49,8 +50,7 @@ public class InstrumentBoardRenderer extends SafeBlockEntityRenderer<InstrumentB
         var state=be.getBlockState();
         var facing=state.getValue(InstrumentBoardBlock.FACING);
         float xRot=(float)(Math.PI/2),yRot=AngleHelper.rad(AngleHelper.horizontalAngle(facing));
-        var occupied=new HashSet<Long>();
-        for (var node:be.nodes) occupied.add(key(node.slotX,node.slotY));
+        var routes=routes(be);
         pose.pushPose();
         // A wall gauge in the block in front would hang on that block's back face; moved back by 3 px it hangs on the board's front.
         pose.translate(facing.getStepX()*(1-3/16f),0,facing.getStepZ()*(1-3/16f));
@@ -60,9 +60,10 @@ public class InstrumentBoardRenderer extends SafeBlockEntityRenderer<InstrumentB
             CachedBuffers.partial(AllPartialModels.FACTORY_PANEL,state).rotateCentered(yRot,Direction.UP).rotateCentered(xRot,Direction.EAST).rotateCentered((float)Math.PI,Direction.UP)
                 .translate(lx(node.slotX),0,lz(node.slotY)).light(light).overlay(overlay).renderInto(pose,cutout);
         }
-        for (var edge:be.edges) {
-            var from=be.nodes.get(edge.from());var to=be.nodes.get(edge.to());
-            var path=path(to,from,occupied);
+        for (int e=0;e<be.edges.size();e++) {
+            var edge=be.edges.get(e);
+            var to=be.nodes.get(edge.to());
+            var path=steps(routes.get(e));
             float x=0,z=0;
             for (int i=0;i<path.size();i++) {
                 var d=path.get(i);
@@ -98,31 +99,29 @@ public class InstrumentBoardRenderer extends SafeBlockEntityRenderer<InstrumentB
     private static float lx(int slotX) { return (1-slotX)*.5f; }
     private static float lz(int slotY) { return slotY*.5f; }
 
-    private static long key(int x,int y) { return (long)x<<32|(y&0xffffffffL); }
+    private static final java.util.WeakHashMap<InstrumentBoardBlockEntity,Map.Entry<String,List<int[]>>> ROUTES=new java.util.WeakHashMap<>();
 
-    /**
-     * The cells from the receiving gauge {@code to} to the sending gauge {@code from}, as steps in the gauge frame (EAST = left, SOUTH = up). Of the two L-shaped routes the one crossing
-     * fewer other gauges is taken; ties go horizontal first.
-     */
-    static List<Direction> path(GraphNode to,GraphNode from,Set<Long> occupied) {
-        List<Direction> best=null;int bestHits=Integer.MAX_VALUE;
-        for (boolean horizontalFirst:new boolean[]{true,false}) {
-            var steps=new ArrayList<Direction>();
-            int dx=from.slotX-to.slotX,dy=from.slotY-to.slotY;
-            Direction h=dx>0 ? Direction.WEST : Direction.EAST,v=dy>0 ? Direction.SOUTH : Direction.NORTH;
-            for (int leg=0;leg<2;leg++) {
-                boolean horizontal=leg==0==horizontalFirst;
-                for (int i=0;i<Math.abs(horizontal ? dx : dy);i++) steps.add(horizontal ? h : v);
-            }
-            int hits=0,x=to.slotX,y=to.slotY;
-            for (int i=0;i<steps.size()-1;i++) {
-                var d=steps.get(i);
-                x-=d.getStepX();y+=d.getStepZ();
-                if (occupied.contains(key(x,y))) hits++;
-            }
-            if (hits<bestHits) { best=steps;bestHits=hits; }
+    /** The lines' routes, worked out again only when the gauges or the connections change. */
+    private static List<int[]> routes(InstrumentBoardBlockEntity be) {
+        int n=be.nodes.size();
+        var x=new int[n];var y=new int[n];
+        for (int i=0;i<n;i++) { x[i]=be.nodes.get(i).slotX;y[i]=be.nodes.get(i).slotY; }
+        var edges=new int[be.edges.size()][];
+        for (int e=0;e<edges.length;e++) edges[e]=new int[]{be.edges.get(e).from(),be.edges.get(e).to()};
+        var key=be.cols()+"x"+be.rows()+Arrays.toString(x)+Arrays.toString(y)+Arrays.deepToString(edges);
+        var cached=ROUTES.get(be);
+        if (cached==null || !cached.getKey().equals(key)) ROUTES.put(be,cached=Map.entry(key,GraphicLayout.route(be.cols(),be.rows(),x,y,edges)));
+        return cached.getValue();
+    }
+
+    /** A route's slots as steps in the gauge frame (EAST = left, SOUTH = up), from the receiving gauge. */
+    private static List<Direction> steps(int[] cells) {
+        var steps=new ArrayList<Direction>();
+        for (int i=2;i+1<cells.length;i+=2) {
+            int dx=cells[i]-cells[i-2],dy=cells[i+1]-cells[i-1];
+            steps.add(dx<0 ? Direction.EAST : dx>0 ? Direction.WEST : dy>0 ? Direction.SOUTH : Direction.NORTH);
         }
-        return best;
+        return steps;
     }
 
     /** Text centred at (x, y) on the front, shrunk to fit {@code maxWidth} and a line height of {@code lineHeight}. */
