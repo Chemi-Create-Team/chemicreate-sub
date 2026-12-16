@@ -42,7 +42,7 @@ public class InstrumentBoardRenderer extends SafeBlockEntityRenderer<InstrumentB
     /** The front face of the board model, measured from the block's centre toward its front. */
     private static final float FRONT=.5f-3/16f;
     /** A gauge's tube bank in pixels: width, height and how far it stands out of the board; the line width in blocks. */
-    private static final float TW=7.2f,TH=6.8f,TD=2.5f,PLATE=7.8f,LW=1/16f;
+    private static final float TW=6.2f,TH=6f,TD=1.2f,PLATE=7.8f,LW=1/16f;
     private static final ResourceLocation CASING=ResourceLocation.fromNamespaceAndPath("create","block/brass_casing");
     private static TextureAtlasSprite casing;
 
@@ -94,14 +94,27 @@ public class InstrumentBoardRenderer extends SafeBlockEntityRenderer<InstrumentB
 
     /**
      * One gauge: a bank of Create nixie tubes (Create's tube texture and two-tone digits in the default font) standing out of the board, its text on one or
-     * two rows. The tubes take the Create nixie colour of the device's state: orange running, light blue for a pull request, yellow blinking slowly while
-     * waiting, red blinking fast on an alarm, grey when unloaded.
+     * two rows, inside the brass plate under it.
      */
     private static void tube(GraphNode node,PoseStack pose,MultiBufferSource buffers,int light,boolean goggles,long tick) {
+        // Each kind of device glows in its own Create nixie colour; the state shows as blinking: slow toward grey while waiting, slow toward white for a pull
+        // request, fast red on an alarm, grey when unloaded.
+        DyeColor kind=switch (node.info.type()) {
+            case TANK -> DyeColor.LIGHT_BLUE;
+            case REACTOR -> DyeColor.ORANGE;
+            case HEAT_EXCHANGER -> DyeColor.LIME;
+            case SEPARATOR -> DyeColor.MAGENTA;
+            case COLUMN,ABSORBER -> DyeColor.PURPLE;
+            case PUMP,COMPRESSOR,TURBINE -> DyeColor.YELLOW;
+            case CONTROL_VALVE -> DyeColor.PINK;
+            case PIPE_SENSOR -> DyeColor.CYAN;
+            default -> DyeColor.GREEN;
+        };
+        boolean slow=tick/25%2==0;
         DyeColor colour=switch (node.led) {
-            case InstrumentBoardBlockEntity.GREEN -> DyeColor.ORANGE;
-            case InstrumentBoardBlockEntity.BLUE -> DyeColor.LIGHT_BLUE;
-            case InstrumentBoardBlockEntity.YELLOW -> tick/25%2==0 ? DyeColor.YELLOW : DyeColor.BROWN;
+            case InstrumentBoardBlockEntity.GREEN -> kind;
+            case InstrumentBoardBlockEntity.BLUE -> slow ? kind : DyeColor.WHITE;
+            case InstrumentBoardBlockEntity.YELLOW -> slow ? kind : DyeColor.GRAY;
             case InstrumentBoardBlockEntity.RED -> tick/5%2==0 ? DyeColor.RED : DyeColor.BROWN;
             default -> DyeColor.GRAY;
         };

@@ -5059,7 +5059,7 @@
   "create_refinery_n_reactors.ponder.shared.instrument_board.title": "仪表看板",
   "create_refinery_n_reactors.ponder.shared.instrument_board.place": "把仪表看板并排装在墙上。朝向相同的看板会合并为最大16×12方块的一块屏幕，每个方块增加2×2个仪表位。",
   "create_refinery_n_reactors.ponder.shared.instrument_board.link": "在每台想显示的设备上装一个仪表链接（此处为两个储罐），手持物品右键两个频率槽，设成相同频率。中间的管道不需要链接。",
-  "create_refinery_n_reactors.ponder.shared.instrument_board.layout": "看板为每个链接的设备显示一组装在黄铜底板上的 Create 辉光管，按流程顺序从左到右排列，分两行显示其 DCS 位号（TK / 101）。辉光管按状态显示 Create 辉光管的颜色：设备运行时为橙色，拉取请求时为淡蓝色，等待时黄色缓慢闪烁，报警时红色快速闪烁并交替显示 LOW、HIGH 或 ERR。线以流体的颜色发光（气体为淡黄色，没有流动时为灰色），脉冲朝箭头方向流动；线不会经过其他仪表，也不会与其他线重叠，交叉处会跨越。",
+  "create_refinery_n_reactors.ponder.shared.instrument_board.layout": "看板为每个链接的设备显示一组装在黄铜底板上的 Create 辉光管，按流程顺序从左到右排列，分两行显示其 DCS 位号（TK / 101）。每种设备以各自的 Create 辉光管颜色发光（储罐淡蓝、反应器橙、换热器黄绿、分离器品红、塔紫、机器黄、阀门粉红、流量计青）。等待时在灰色之间缓慢闪烁，拉取请求时在白色之间闪烁，报警时红色快速闪烁并交替显示 LOW、HIGH 或 ERR。线以流体的颜色发光（气体为淡黄色，没有流动时为灰色），脉冲朝箭头方向流动；线不会经过其他仪表，也不会与其他线重叠，交叉处会跨越。",
   "create_refinery_n_reactors.ponder.shared.instrument_board.goggles": "戴上工程师护目镜时，每个管显示设备的实测值（液位、温度、阀门开度或运行状态）而不是位号。看向管即可读取该设备自己的护目镜信息。",
   "create_refinery_n_reactors.ponder.shared.instrument_board.settings": "右键容器仪表可设置目标液位与重启阈值、开启拉取模式并使用紧急停止。拉取模式下，液位降到重启阈值时，看板会打开上游未连接的调节阀，达到目标后再关闭。紧急停止会把阀门保持关闭。",
   "create_refinery_n_reactors.ponder.instrument_board.header": "仪表看板",
