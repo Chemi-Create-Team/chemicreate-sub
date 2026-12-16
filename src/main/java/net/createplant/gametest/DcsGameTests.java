@@ -12,6 +12,7 @@ import net.createplant.dcs.PidSnapshot;
 import net.minecraft.world.InteractionResult;
 import net.createplant.block.entity.FieldTransmitterBlockEntity;
 import net.createplant.dcs.DeviceType;
+import net.createplant.dcs.Interlocks;
 import java.util.List;
 import net.createplant.dcs.PipeTopology;
 import net.createplant.dcs.PlantNetworkSavedData;
@@ -508,5 +509,126 @@ public class DcsGameTests {
         data(h).network(id).owner=player.getUUID();
         h.assertTrue(DcsPackets.edit(player,pos,0)==data(h).network(id),"The owner may edit");
         h.succeed();
+    }
+
+    private static void fill(GameTestHelper h,int percent) {
+        var tank=(FluidTankBlockEntity)h.getBlockEntity(TANK);
+        tank.getTankInventory().setFluid(new net.neoforged.neoforge.fluids.FluidStack(net.minecraft.world.level.material.Fluids.WATER,tank.getTankInventory().getCapacity()*percent/100));
+    }
+
+    /** Tank TK-101 level above {@code level} % trips CV-101 to {@code trip} %. */
+    private static Interlocks.Rule levelRule(int level,int trip) { return new Interlocks.Rule(-1,"TK-101",Interlocks.Metric.LEVEL,"",true,level,"CV-101",trip,true,false); }
+
+    private static Interlocks.Rule ruleOf(PlantNetworkSavedData.Network network,int index) { return network.rules.get(index); }
+
+    @GameTest(template="test_petrochemical",timeoutTicks=300)
+    public static void anInterlockTripsAValveAndRefusesCommands(GameTestHelper h) {
+        var valve=(SmartControlPipeBlockEntity)h.getBlockEntity(line(h,3,2,smart()));
+        h.runAfterDelay(60,()->{
+            var server=h.getLevel().getServer();
+            var network=networkOf(h);
+            h.assertTrue(Interlocks.update(server,network,levelRule(50,0))==null && !valve.tripped(),"The rule is stored while the tank is empty");
+            fill(h,60);
+            h.runAfterDelay(50,()->{
+                h.assertTrue(ruleOf(network,0).tripped() && valve.tripped() && valve.opening()==0 && valve.status()==net.createplant.control.ControlLoop.Status.TRIPPED,"Tripped shut: "+valve.opening()+" "+ruleOf(network,0));
+                h.assertTrue("tripped".equals(ValveCommands.command(server,network,"CV-101",80)),"CommandValve is refused");
+                h.succeed();
+            });
+        });
+    }
+
+    @GameTest(template="test_petrochemical",timeoutTicks=300)
+    public static void anInterlockBeatsALocalLoop(GameTestHelper h) {
+        var valve=(SmartControlPipeBlockEntity)h.getBlockEntity(line(h,3,2,smart()));
+        h.assertTrue(net.createplant.control.ControlLinking.linkLocal(valve,h.absolutePos(TANK)),"The valve links to the tank");
+        valve.setSetting(100);
+        h.runAfterDelay(60,()->{
+            Interlocks.update(h.getLevel().getServer(),networkOf(h),levelRule(50,0));
+            fill(h,60);
+            h.runAfterDelay(30,()->h.runAfterDelay(50,()->{
+                h.assertTrue(valve.tripped() && valve.opening()==0,"The loop would open it, the trip holds it shut: "+valve.opening());
+                h.succeed();
+            }));
+        });
+    }
+
+    @GameTest(template="test_petrochemical",timeoutTicks=500)
+    public static void aTripLatchesUntilTheConditionClearsAndIsReset(GameTestHelper h) {
+        var valve=(SmartControlPipeBlockEntity)h.getBlockEntity(line(h,3,2,smart()));
+        h.runAfterDelay(60,()->{
+            var server=h.getLevel().getServer();
+            var network=networkOf(h);
+            Interlocks.update(server,network,levelRule(50,0));
+            fill(h,60);
+            h.runAfterDelay(50,()->{
+                h.assertTrue(valve.tripped(),"Tripped");
+                h.assertTrue("condition".equals(Interlocks.reset(server,network,ruleOf(network,0).id())),"Reset is refused while the level is above 50 %");
+                fill(h,20);
+                h.runAfterDelay(50,()->{
+                    h.assertTrue(valve.tripped() && ruleOf(network,0).tripped() && valve.opening()==0,"Latched after the level fell");
+                    h.assertTrue(Interlocks.reset(server,network,ruleOf(network,0).id())==null && !valve.tripped(),"Reset releases the valve");
+                    h.runAfterDelay(30,()->{
+                        h.assertTrue(valve.opening()==1f && valve.status()!=net.createplant.control.ControlLoop.Status.TRIPPED,"The valve follows its manual opening again: "+valve.opening());
+                        h.succeed();
+                    });
+                });
+            });
+        });
+    }
+
+    @GameTest(template="test_petrochemical",timeoutTicks=500)
+    public static void twoRulesHoldTheSmallestTripOpeningOfTheTrippedOnes(GameTestHelper h) {
+        var valve=(SmartControlPipeBlockEntity)h.getBlockEntity(line(h,3,2,smart()));
+        h.runAfterDelay(60,()->{
+            var server=h.getLevel().getServer();
+            var network=networkOf(h);
+            Interlocks.update(server,network,levelRule(50,0));
+            Interlocks.update(server,network,levelRule(30,20));
+            fill(h,60);
+            h.runAfterDelay(50,()->{
+                h.assertTrue(valve.opening()==0 && ruleOf(network,0).tripped() && ruleOf(network,1).tripped(),"Both tripped: the smaller 0 % wins: "+valve.opening());
+                fill(h,40);
+                h.runAfterDelay(30,()->{
+                    h.assertTrue(Interlocks.reset(server,network,ruleOf(network,0).id())==null && valve.tripped(),"The 0 % rule resets, the valve stays tripped");
+                    h.runAfterDelay(15,()->{ h.assertTrue(Math.abs(valve.opening()-.2f)<.001f,"After resetting the 0 % rule the valve holds 20 %: "+valve.opening());h.succeed(); });
+                });
+            });
+        });
+    }
+
+    @GameTest(template="test_petrochemical",timeoutTicks=300)
+    public static void removingARuleReleasesItsValve(GameTestHelper h) {
+        var valve=(SmartControlPipeBlockEntity)h.getBlockEntity(line(h,3,2,smart()));
+        h.runAfterDelay(60,()->{
+            var server=h.getLevel().getServer();
+            var network=networkOf(h);
+            Interlocks.update(server,network,levelRule(50,0));
+            fill(h,60);
+            h.runAfterDelay(50,()->{
+                h.assertTrue(valve.tripped(),"Tripped");
+                h.assertTrue(Interlocks.remove(server,network,ruleOf(network,0).id()) && !valve.tripped() && network.rules.isEmpty(),"Deleting the rule releases the valve");
+                h.runAfterDelay(30,()->{ h.assertTrue(valve.opening()==1f,"Open again: "+valve.opening());h.succeed(); });
+            });
+        });
+    }
+
+    @GameTest(template="test_petrochemical",timeoutTicks=200)
+    public static void aTripAndItsRuleSurviveSavingAndLoading(GameTestHelper h) {
+        var valve=(SmartControlPipeBlockEntity)h.getBlockEntity(line(h,3,2,smart()));
+        h.runAfterDelay(60,()->{
+            var access=h.getLevel().registryAccess();
+            valve.trip(.3f);
+            var nbt=valve.saveCustomOnly(access);
+            valve.clearTrip();
+            h.assertTrue(!valve.tripped(),"Cleared");
+            valve.loadCustomOnly(nbt,access);
+            h.assertTrue(valve.tripped() && Math.abs(valve.opening()-valve.opening())<1e-6,"The trip is back after reading the NBT");
+            var rule=new Interlocks.Rule(3,"TK-101",Interlocks.Metric.CONCENTRATION,"minecraft:water",false,12.5f,"CV-101",40,true,true);
+            h.assertTrue(Interlocks.Rule.load(rule.save()).equals(rule),"The rule round-trips");
+            var bad=new Interlocks.Rule(-1,"TK-101",Interlocks.Metric.LEVEL,"",true,Float.NaN,"CV-101",0,true,false);
+            var server=h.getLevel().getServer();
+            h.assertTrue("rule".equals(Interlocks.update(server,networkOf(h),bad)) && "rule".equals(Interlocks.update(server,networkOf(h),levelRule(50,101))) && "rule".equals(Interlocks.update(server,networkOf(h),new Interlocks.Rule(-1,"CV-101",Interlocks.Metric.LEVEL,"",true,5,"CV-101",0,true,false))),"Bad rules are refused");
+            h.succeed();
+        });
     }
 }

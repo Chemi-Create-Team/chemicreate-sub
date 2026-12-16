@@ -100,6 +100,29 @@ public final class DcsPackets {
         @Override public Type<ClearPreset> type() { return TYPE; }
     }
 
+    private static final StreamCodec<RegistryFriendlyByteBuf,Interlocks.Rule> RULE=StreamCodec.of((b,r)->r.write(b),Interlocks.Rule::read);
+
+    /** C2S, edit: creates (rule id -1) or replaces an interlock rule; the tripped flag in it is ignored. */
+    public record UpdateInterlock(BlockPos terminal,int slot,Interlocks.Rule rule) implements CustomPacketPayload {
+        static final Type<UpdateInterlock> TYPE=DcsPackets.typeOf("update_interlock");
+        static final StreamCodec<RegistryFriendlyByteBuf,UpdateInterlock> CODEC=StreamCodec.composite(POS,UpdateInterlock::terminal,ByteBufCodecs.VAR_INT,UpdateInterlock::slot,RULE,UpdateInterlock::rule,UpdateInterlock::new);
+        @Override public Type<UpdateInterlock> type() { return TYPE; }
+    }
+
+    /** C2S, edit: deletes an interlock rule and releases its valve. */
+    public record DeleteInterlock(BlockPos terminal,int slot,int id) implements CustomPacketPayload {
+        static final Type<DeleteInterlock> TYPE=DcsPackets.typeOf("delete_interlock");
+        static final StreamCodec<RegistryFriendlyByteBuf,DeleteInterlock> CODEC=StreamCodec.composite(POS,DeleteInterlock::terminal,ByteBufCodecs.VAR_INT,DeleteInterlock::slot,ByteBufCodecs.VAR_INT,DeleteInterlock::id,DeleteInterlock::new);
+        @Override public Type<DeleteInterlock> type() { return TYPE; }
+    }
+
+    /** C2S, edit: resets a tripped rule, see {@link Interlocks#reset}. */
+    public record ResetInterlock(BlockPos terminal,int slot,int id) implements CustomPacketPayload {
+        static final Type<ResetInterlock> TYPE=DcsPackets.typeOf("reset_interlock");
+        static final StreamCodec<RegistryFriendlyByteBuf,ResetInterlock> CODEC=StreamCodec.composite(POS,ResetInterlock::terminal,ByteBufCodecs.VAR_INT,ResetInterlock::slot,ByteBufCodecs.VAR_INT,ResetInterlock::id,ResetInterlock::new);
+        @Override public Type<ResetInterlock> type() { return TYPE; }
+    }
+
     public static void register(RegisterPayloadHandlersEvent event) {
         var registrar=event.registrar("1");
         registrar.playToServer(RequestSnapshot.TYPE,RequestSnapshot.CODEC,(p,c)->c.enqueueWork(()->{
@@ -148,6 +171,20 @@ public final class DcsPackets {
             var network=edit(c,p.terminal(),p.slot());
             var skipped=network==null ? null : ValveCommands.apply(c.player().getServer(),network,p.index());
             if (skipped!=null) ValveCommands.summary((ServerPlayer)c.player(),network,p.index(),skipped);
+        }));
+        registrar.playToServer(UpdateInterlock.TYPE,UpdateInterlock.CODEC,(p,c)->c.enqueueWork(()->{
+            var network=edit(c,p.terminal(),p.slot());
+            var reason=network==null ? null : Interlocks.update(c.player().getServer(),network,p.rule());
+            if (reason!=null) ValveCommands.refuse((ServerPlayer)c.player(),reason);
+        }));
+        registrar.playToServer(DeleteInterlock.TYPE,DeleteInterlock.CODEC,(p,c)->c.enqueueWork(()->{
+            var network=edit(c,p.terminal(),p.slot());
+            if (network!=null) Interlocks.remove(c.player().getServer(),network,p.id());
+        }));
+        registrar.playToServer(ResetInterlock.TYPE,ResetInterlock.CODEC,(p,c)->c.enqueueWork(()->{
+            var network=edit(c,p.terminal(),p.slot());
+            var reason=network==null ? null : Interlocks.reset(c.player().getServer(),network,p.id());
+            if (reason!=null) ValveCommands.refuse((ServerPlayer)c.player(),reason);
         }));
         registrar.playToServer(ClearPreset.TYPE,ClearPreset.CODEC,(p,c)->c.enqueueWork(()->{
             var network=edit(c,p.terminal(),p.slot());

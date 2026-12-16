@@ -22,6 +22,8 @@ public class PlantNetworkSavedData extends SavedData {
         public List<PipeTopology.Edge> edges=List.of();
         /** Four slots of saved valve settings by tag; null when empty. */
         public final Preset[] presets=new Preset[4];
+        /** Interlock rules, at most {@link Interlocks#MAX_RULES}. */
+        public final List<Interlocks.Rule> rules=new ArrayList<>();
         Network(UUID id,UUID owner) { this.owner=owner;this.name="PLANT-"+id.toString().substring(0,4); }
     }
 
@@ -42,6 +44,8 @@ public class PlantNetworkSavedData extends SavedData {
     public static PlantNetworkSavedData get(MinecraftServer server) {
         return server.overworld().getDataStorage().computeIfAbsent(new SavedData.Factory<>(PlantNetworkSavedData::new,PlantNetworkSavedData::load,null),NAME);
     }
+
+    public Collection<Network> all() { return List.copyOf(networks.values()); }
 
     public Network network(UUID id) { return networks.get(id); }
 
@@ -96,6 +100,10 @@ public class PlantNetworkSavedData extends SavedData {
             group.presets[i].values().forEach((k,v)->renamed.put(k.equals(old) ? tag : k,v));
             group.presets[i]=new Preset(group.presets[i].name(),renamed);
         }
+        for (int i=0;i<group.rules.size();i++) {
+            var r=group.rules.get(i);
+            group.rules.set(i,new Interlocks.Rule(r.id(),old.equals(r.source()) ? tag : r.source(),r.metric(),r.fluid(),r.gt(),r.threshold(),old.equals(r.target()) ? tag : r.target(),r.tripSetting(),r.enabled(),r.tripped()));
+        }
         group.edges=group.edges.stream().map(e->new PipeTopology.Edge(old.equals(e.from()) ? tag : e.from(),old.equals(e.to()) ? tag : e.to(),e.fluid(),e.length(),e.direction(),e.unverified())).toList();
         setDirty();
     }
@@ -147,6 +155,9 @@ public class PlantNetworkSavedData extends SavedData {
                 presets.add(entry);
             }
             tag.put("presets",presets);
+            var rules=new ListTag();
+            for (var rule:group.rules) rules.add(rule.save());
+            tag.put("rules",rules);
             tag.put("nodes",nodes);
             list.add(tag);
         });
@@ -186,6 +197,7 @@ public class PlantNetworkSavedData extends SavedData {
                 for (var key:saved.getAllKeys()) values.put(key,saved.getInt(key));
                 group.presets[i]=new Preset(saved1.getString("name"),values);
             }
+            for (var raw:tag.getList("rules",Tag.TAG_COMPOUND)) if (group.rules.size()<Interlocks.MAX_RULES) group.rules.add(Interlocks.Rule.load((CompoundTag)raw));
             data.networks.put(id,group);
         }
         return data;

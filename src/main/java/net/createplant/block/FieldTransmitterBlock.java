@@ -104,7 +104,9 @@ public class FieldTransmitterBlock extends FaceAttachedHorizontalDirectionalBloc
             var data=PlantNetworkSavedData.get(server.getServer());
             var self=GlobalPos.of(level.dimension(),pos);
             var group=data.networkOf(self);
+            var tag=group==null ? null : group.nodes.get(self).tag;
             data.unregister(self);
+            if (group!=null) net.createplant.dcs.Interlocks.dropped(server.getServer(),group,tag);
             if (group!=null) data.rescan(server,group);
         }
         super.onRemove(state,level,pos,newState,moved);

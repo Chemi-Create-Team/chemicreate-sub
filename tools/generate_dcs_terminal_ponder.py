@@ -32,6 +32,9 @@ texts = {
  'commands': ('Select a valve on the screen and set its opening or setpoint: the DCS writes the same setting you would set in the field, to the valve, its local loop or its instrument panel. Four presets save and restore all valve settings at once; press a preset twice to run it.',
    '画面で調節弁を選んで開度や設定値を指定すると、現地で設定するのと同じ値が調節弁・現地ループ・計装パネルに書き込まれます。4つのプリセットで全調節弁の設定をまとめて保存・復元でき、実行はプリセットを2回押します。',
    '在画面中选中调节阀并设置开度或设定值，DCS会像现场操作一样写入阀门、就地回路或仪表盘。四个预设可一次保存并恢复全部阀门设定，需连按两次预设才会执行。'),
+ 'interlock': ('Select a non-valve node, press Add interlock and click a control valve to write a rule: when a reading crosses its threshold the valve is forced to its trip opening, beating any loop or command. The trip is latched until you press Reset, which works only once the condition has cleared.',
+   '弁以外のノードを選んで「インターロック追加」を押し、調節弁をクリックするとルールを作成できます。計測値がしきい値を超えると、調節弁はループや操作に関係なくトリップ時開度に固定され、ラッチされます。復帰は条件が解消してから「リセット」を押したときだけ可能です。',
+   '选中非阀门节点，点击“添加联锁”再点击调节阀即可创建规则：测量值越过阈值时，阀门无视回路和指令，被强制到跳闸开度并自保持，只有条件解除后按“复位”才能恢复。'),
  'face': ('Each slot shows the tag of the node chosen on the screen with a bar for its level, or a valve\'s opening, and blinks red on alarm.',
    '各スロットには、画面で選んだノードのタグ番号と、液位または調節弁の開度のバーが表示され、警報時は赤く点滅します。',
    '每个槽位显示在画面中选定节点的位号，以及液位或调节阀开度的条形图，报警时红色闪烁。')}

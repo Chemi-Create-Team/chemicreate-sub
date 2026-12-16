@@ -13,13 +13,16 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 
 /** What the P&ID screen draws: the network's nodes with their live values, and the pipe edges between them. */
-public record PidSnapshot(String networkName,boolean mayEdit,List<NodeView> nodes,List<PipeTopology.Edge> edges,List<PresetView> presets) {
+public record PidSnapshot(String networkName,boolean mayEdit,List<NodeView> nodes,List<PipeTopology.Edge> edges,List<PresetView> presets,List<RuleView> rules) {
     public static final int MAX_NODES=64;
     /** Status words of a stopped machine that mean a fault ({@link GoggleSpec#word} keeps these as they are); every other stop is just waiting. */
     private static final List<String> FAULTS=List.of("fouled","blocked","frozen");
 
     /** A preset slot: its name (empty when the slot is free) and how many valves it holds. */
     public record PresetView(String name,int count) { }
+
+    /** An interlock rule with its source's current reading (NaN while unloaded), in the rule's metric units. */
+    public record RuleView(Interlocks.Rule rule,float reading) { }
 
     /** One node. Values are NaN while {@code loaded} is false; valve fields are NaN / "" on other nodes. {@code status} is a word or a lang key. */
     public record NodeView(String tag,String type,BlockPos device,float canvasX,float canvasY,boolean placed,boolean loaded,float temperatureC,float pressureMPa,float level,
@@ -56,7 +59,7 @@ public record PidSnapshot(String networkName,boolean mayEdit,List<NodeView> node
         var tags=nodes.stream().map(NodeView::tag).toList();
         var edges=network.edges.stream().filter(e->tags.contains(e.from()) && tags.contains(e.to())).toList();
         var presets=java.util.Arrays.stream(network.presets).map(p->p==null ? new PresetView("",0) : new PresetView(p.name(),p.values().size())).toList();
-        return new PidSnapshot(network.name,PlantNetworkSavedData.mayEdit(player,network),nodes,edges,presets);
+        return new PidSnapshot(network.name,PlantNetworkSavedData.mayEdit(player,network),nodes,edges,presets,network.rules.stream().map(r->new RuleView(r,Interlocks.reading(level.getServer(),network,r))).toList());
     }
 
     private void write(FriendlyByteBuf buf) {
@@ -72,6 +75,8 @@ public record PidSnapshot(String networkName,boolean mayEdit,List<NodeView> node
         for (var e:edges) { buf.writeUtf(e.from());buf.writeUtf(e.to());buf.writeUtf(e.fluid());buf.writeVarInt(e.length());buf.writeVarInt(e.direction());buf.writeBoolean(e.unverified()); }
         buf.writeVarInt(presets.size());
         for (var p:presets) { buf.writeUtf(p.name);buf.writeVarInt(p.count); }
+        buf.writeVarInt(rules.size());
+        for (var r:rules) { r.rule.write(buf);buf.writeFloat(r.reading); }
     }
 
     private static PidSnapshot read(FriendlyByteBuf buf) {
@@ -84,6 +89,8 @@ public record PidSnapshot(String networkName,boolean mayEdit,List<NodeView> node
         for (int i=buf.readVarInt();i>0;i--) edges.add(new PipeTopology.Edge(buf.readUtf(),buf.readUtf(),buf.readUtf(),buf.readVarInt(),buf.readVarInt(),buf.readBoolean()));
         var presets=new ArrayList<PresetView>();
         for (int i=buf.readVarInt();i>0;i--) presets.add(new PresetView(buf.readUtf(),buf.readVarInt()));
-        return new PidSnapshot(name,edit,List.copyOf(nodes),List.copyOf(edges),List.copyOf(presets));
+        var rules=new ArrayList<RuleView>();
+        for (int i=buf.readVarInt();i>0;i--) rules.add(new RuleView(Interlocks.Rule.read(buf),buf.readFloat()));
+        return new PidSnapshot(name,edit,List.copyOf(nodes),List.copyOf(edges),List.copyOf(presets),List.copyOf(rules));
     }
 }

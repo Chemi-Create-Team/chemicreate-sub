@@ -42,7 +42,7 @@ public class SmartControlPipeBlockEntity extends SmartBlockEntity implements IHa
     /** Flow through the valve as a share of BASE_FLOW, sampled each control period and synced for the flow gauge; the client glides its needle toward it. */
     private float flowRate,flowSent,flowShown,prevFlowShown;
     private int passed;
-    private float target=1;
+    private float target=1,trip=Float.NaN;
     private long commandTick=-1000,lastSync;
     private int manual=100,sv=50;
     private Mode mode=Mode.LEVEL;
@@ -97,8 +97,11 @@ public class SmartControlPipeBlockEntity extends SmartBlockEntity implements IHa
     public void consume(int amount) { long now=level.getGameTime();if (usedTick!=now) {usedTick=now;used=0;}used+=amount;setChanged();passed+=amount; }
     public float shownFlow(float partialTicks) { return Mth.lerp(partialTicks,prevFlowShown,flowShown); }
     /** Manual opening in UNLINKED, the level or ratio setting in LOCAL (percent). */
-    /** Whether an interlock holds this valve (stage 5 fills this in). */
-    public boolean tripped() { return false; }
+    /** Whether an interlock holds this valve at its trip opening. */
+    public boolean tripped() { return !Float.isNaN(trip); }
+    /** Holds the valve at this opening (0..1) until {@link #clearTrip}; beats every link and command. */
+    public void trip(float opening) { if (trip!=opening) { trip=opening;loop.reset();changed(); } }
+    public void clearTrip() { if (tripped()) { trip=Float.NaN;loop.reset();changed(); } }
     public int setting() { return link()==Link.LOCAL ? sv : manual; }
     public void setSetting(int percent) { if (link()==Link.LOCAL) sv=percent;else manual=percent;changed(); }
     /** Whether this valve fills the machine; a coolant or an unseen flow falls back to the mode's default. */
@@ -143,7 +146,8 @@ public class SmartControlPipeBlockEntity extends SmartBlockEntity implements IHa
         watchFlow();
         flowRate=Mth.clamp(passed/(float)(BASE_FLOW*ControlLoop.PERIOD),0,1);passed=0;
         target=opening;
-        switch (link()) {
+        if (tripped()) { status=Status.TRIPPED;target=opening=trip; }
+        else switch (link()) {
             case UNLINKED -> { status=Status.STABLE;target=manual/100f;opening=target; }
             case LOCAL -> {
                 var measured=ProcessMeasurement.of(level,master);
@@ -189,7 +193,7 @@ public class SmartControlPipeBlockEntity extends SmartBlockEntity implements IHa
         tag.putLong("UsedTick",usedTick);tag.putInt("Used",used);
         if (master!=null) tag.put("targetMultiblockMasterPos",NbtUtils.writeBlockPos(master));
         if (panel!=null) tag.put("linkedPanelPos",NbtUtils.writeBlockPos(panel));
-        tag.putFloat("opening",opening);tag.putInt("manual",manual);tag.putInt("sv",sv);tag.putString("mode",mode.name());tag.putString("action",action.name());
+        tag.putFloat("opening",opening);if (tripped()) tag.putFloat("trip",trip);tag.putInt("manual",manual);tag.putInt("sv",sv);tag.putString("mode",mode.name());tag.putString("action",action.name());
         tag.putInt("flowRole",role);tag.putString("ratioFluid",BuiltInRegistries.FLUID.getKey(ratioFluid).toString());tag.putString("status",status.name());
         tag.putFloat("pv",pv);tag.putFloat("svShown",svShown);tag.putFloat("flowRate",flowRate);loop.save(tag);
     }
@@ -197,7 +201,7 @@ public class SmartControlPipeBlockEntity extends SmartBlockEntity implements IHa
         super.read(tag,lookup,packet);
         usedTick=tag.getLong("UsedTick");used=Math.max(0,tag.getInt("Used"));
         master=NbtUtils.readBlockPos(tag,"targetMultiblockMasterPos").orElse(null);panel=NbtUtils.readBlockPos(tag,"linkedPanelPos").orElse(null);
-        opening=Mth.clamp(tag.contains("opening") ? tag.getFloat("opening") : 1,0,1);lastSent=opening;
+        opening=Mth.clamp(tag.contains("opening") ? tag.getFloat("opening") : 1,0,1);lastSent=opening;trip=tag.contains("trip") ? Mth.clamp(tag.getFloat("trip"),0,1) : Float.NaN;
         manual=Math.clamp(tag.contains("manual") ? tag.getInt("manual") : 100,0,100);sv=Math.clamp(tag.contains("sv") ? tag.getInt("sv") : 50,0,100);
         mode=named(Mode.class,tag.getString("mode"),Mode.LEVEL);if (mode!=Mode.RATIO) mode=Mode.LEVEL;
         action=named(Action.class,tag.getString("action"),Action.AUTO);status=named(Status.class,tag.getString("status"),Status.STABLE);
@@ -215,6 +219,6 @@ public class SmartControlPipeBlockEntity extends SmartBlockEntity implements IHa
         boolean running = linked && flow() > 0;
         var process = linked ? Component.translatable(k + "valve.loop", ControlText.mode(mode), ControlText.value(mode, pv()), ControlText.value(mode, sv())) : null;
         var readout = GoggleSpec.readout(running, linked ? "standby" : "unlinked", Component.translatable(k + "valve.link.unlinked"), process, -1, List.of(), Double.NaN, Double.NaN, master == null ? null : ControlText.machine(level, master), null);
-        return readout.shown(GoggleSpec.text("rate.valve", ControlText.percent(opening), flow()), linked ? ControlText.status(status) : null);
+        return readout.shown(GoggleSpec.text("rate.valve", ControlText.percent(opening), flow()), linked || tripped() ? ControlText.status(status) : null);
     }
 }

@@ -13,6 +13,7 @@ import net.createplant.control.ControlLoop;
 import net.createplant.control.ControlText;
 import net.createplant.dcs.DcsPackets;
 import net.createplant.dcs.DeviceType;
+import net.createplant.dcs.Interlocks;
 import net.createplant.dcs.PidSnapshot;
 import net.createplant.dcs.PipeTopology;
 import net.minecraft.ChatFormatting;
@@ -57,6 +58,13 @@ public class PidControlScreen extends AbstractSimiScreen {
     private boolean dirty,syncing,saveMode;
     private int armed=-1,saving=-1;
     private long armUntil;
+    /** Interlock authoring: the source picked for a new rule (waiting for a valve click), the rule being edited (id -1 = new) and its editor widgets. */
+    private String pendingSource;
+    private Interlocks.Rule draft;
+    private Interlocks.Metric eMetric=Interlocks.Metric.LEVEL;
+    private boolean eGt=true,eEnabled=true;
+    private Button ruleAdd,metricBtn,opBtn,enBtn,ruleSave,ruleDelete,ruleCancel,ruleReset;
+    private EditBox fluidBox,thrBox,tripBox;
 
     public PidControlScreen(BlockPos terminal,int slot) {
         super(Component.translatable(KEY+"title"));
@@ -93,6 +101,18 @@ public class PidControlScreen extends AbstractSimiScreen {
         valueBox.setFilter(s->s.matches("[0-9.]*"));
         valueBox.setResponder(t->{ if (!syncing) { dirty=true;slider.fromBox(); } });
         apply=addRenderableWidget(Button.builder(Component.translatable(KEY+"set.apply"),b->applySetting()).bounds(sx+sw-46,vy+19,46,16).build());
+        int ey=y0+TOP+30,bw=(sw-4)/3;
+        ruleAdd=addRenderableWidget(Button.builder(Component.translatable(KEY+"ilk.add"),b->{ pendingSource=selected;syncWidgets(); }).bounds(sx,y0+windowHeight-82,sw,16).build());
+        metricBtn=addRenderableWidget(Button.builder(Component.empty(),b->{ eMetric=Interlocks.Metric.values()[(eMetric.ordinal()+1)%4];syncWidgets(); }).bounds(sx,ey+9,sw,16).build());
+        fluidBox=addRenderableWidget(new EditBox(font,sx,ey+37,sw,16,Component.translatable(KEY+"ilk.fluid")));fluidBox.setMaxLength(64);
+        opBtn=addRenderableWidget(Button.builder(Component.empty(),b->{ eGt=!eGt;syncWidgets(); }).bounds(sx,ey+67,24,16).build());
+        thrBox=addRenderableWidget(new EditBox(font,sx+28,ey+67,sw-28,16,Component.translatable(KEY+"ilk.threshold")));thrBox.setFilter(s->s.matches("-?[0-9.]*"));
+        tripBox=addRenderableWidget(new EditBox(font,sx,ey+97,50,16,Component.translatable(KEY+"ilk.trip")));tripBox.setMaxLength(3);tripBox.setFilter(s->s.matches("[0-9]*"));
+        enBtn=addRenderableWidget(Button.builder(Component.empty(),b->{ eEnabled=!eEnabled;syncWidgets(); }).bounds(sx+54,ey+97,sw-54,16).build());
+        ruleSave=addRenderableWidget(Button.builder(Component.translatable(KEY+"ilk.save"),b->saveRule()).bounds(sx,ey+120,bw,16).build());
+        ruleDelete=addRenderableWidget(Button.builder(Component.translatable(KEY+"ilk.delete"),b->{ if (draft.id()>=0) send(new DcsPackets.DeleteInterlock(terminal,slot,draft.id()));draft=null;syncWidgets(); }).bounds(sx+bw+2,ey+120,bw,16).build());
+        ruleCancel=addRenderableWidget(Button.builder(Component.translatable(KEY+"ilk.cancel"),b->{ draft=null;syncWidgets(); }).bounds(sx+2*bw+4,ey+120,bw,16).build());
+        ruleReset=addRenderableWidget(Button.builder(Component.translatable(KEY+"ilk.reset"),b->send(new DcsPackets.ResetInterlock(terminal,slot,draft.id()))).bounds(sx,ey+140,sw,16).build());
         syncWidgets();
     }
 
@@ -102,8 +122,11 @@ public class PidControlScreen extends AbstractSimiScreen {
 
     private void syncWidgets() {
         var node=selected==null ? null : views.get(selected);
-        show.visible=node!=null;
-        renameBox.visible=renameButton.visible=node!=null && mayEdit();
+        boolean editing=draft!=null;
+        show.visible=node!=null && !editing;
+        renameBox.visible=renameButton.visible=node!=null && mayEdit() && !editing;
+        ruleAdd.visible=node!=null && mayEdit() && !editing && node.loaded() && typeOf(node)!=DeviceType.CONTROL_VALVE && snapshot.rules().size()<Interlocks.MAX_RULES;
+        syncEditor();
         rescan.visible=mayEdit();
         var names=snapshot==null ? List.<PidSnapshot.PresetView>of() : snapshot.presets();
         for (int i=0;i<4;i++) {
@@ -115,7 +138,7 @@ public class PidControlScreen extends AbstractSimiScreen {
         if (!saveMode) { presetName.visible=false;saving=-1; }
         for (var pb:presetButtons) pb.visible=!presetName.visible;
         boolean valve=node!=null && node.loaded() && typeOf(node)==DeviceType.CONTROL_VALVE;
-        slider.visible=valueBox.visible=apply.visible=valve;
+        slider.visible=valueBox.visible=apply.visible=valve && !editing;
         if (valve) {
             boolean can=mayEdit() && !node.tripped();
             slider.active=valueBox.active=apply.active=can;
@@ -124,6 +147,57 @@ public class PidControlScreen extends AbstractSimiScreen {
                 syncing=true;valueBox.setValue(fmt(node.setting(),node.perUnit()));syncing=false;
             }
         }
+    }
+
+    private PidSnapshot.RuleView ruleView(int id) {
+        if (snapshot!=null) for (var r:snapshot.rules()) if (r.rule().id()==id) return r;
+        return null;
+    }
+
+    private static String unit(Interlocks.Metric m) { return switch (m) { case TEMPERATURE -> "°C"; case PRESSURE -> " MPa"; default -> "%"; }; }
+
+    private static Component metricName(Interlocks.Metric m) { return Component.translatable(KEY+"ilk.metric."+m.name().toLowerCase(Locale.ROOT)); }
+
+    /** "TK-101 level > 80% → CV-101 0%". */
+    private static Component describe(Interlocks.Rule r) {
+        return Component.translatable(KEY+"ilk.desc",r.source(),metricName(r.metric()),r.gt() ? ">" : "<",sig(r.threshold())+unit(r.metric()),r.target(),r.tripSetting());
+    }
+
+    /** Opens the editor for an existing rule (the diamond click), or a new one when {@code rule} has id -1. */
+    private void openEditor(Interlocks.Rule rule) {
+        draft=rule;pendingSource=null;eMetric=rule.metric();eGt=rule.gt();eEnabled=rule.enabled();
+        fluidBox.setValue(rule.fluid());thrBox.setValue(sig(rule.threshold()));tripBox.setValue(Integer.toString(rule.tripSetting()));
+        syncWidgets();
+    }
+
+    /** Opens the editor of the rule with this id, if the snapshot has it. */
+    public void editRule(int id) { var v=ruleView(id);if (v!=null) openEditor(v.rule()); }
+
+    private void saveRule() {
+        float thr;int trip;
+        try { thr=Float.parseFloat(thrBox.getValue());trip=Integer.parseInt(tripBox.getValue()); } catch (NumberFormatException e) { return; }
+        boolean conc=eMetric==Interlocks.Metric.CONCENTRATION;
+        send(new DcsPackets.UpdateInterlock(terminal,slot,new Interlocks.Rule(draft.id(),draft.source(),eMetric,conc ? fluidBox.getValue().trim() : "",eGt,thr,draft.target(),Math.clamp(trip,0,100),eEnabled,false)));
+        draft=null;syncWidgets();
+    }
+
+    /** The editor's widgets and the reason a reset is not possible (null when it is). */
+    private String resetBlock(Interlocks.Rule rule) {
+        var v=ruleView(rule.id());
+        return v==null ? "unloaded" : Float.isNaN(v.reading()) ? "unloaded" : Interlocks.holds(v.rule(),v.reading()) ? "condition" : null;
+    }
+
+    private void syncEditor() {
+        boolean on=draft!=null,edit=on && mayEdit();
+        var view=on ? ruleView(draft.id()) : null;
+        metricBtn.visible=opBtn.visible=thrBox.visible=tripBox.visible=enBtn.visible=ruleSave.visible=ruleCancel.visible=on;
+        metricBtn.active=opBtn.active=thrBox.active=tripBox.active=enBtn.active=ruleSave.active=edit;
+        fluidBox.visible=on && eMetric==Interlocks.Metric.CONCENTRATION;fluidBox.active=edit;
+        ruleDelete.visible=on && draft.id()>=0;ruleDelete.active=edit;
+        ruleReset.visible=on && view!=null && view.rule().tripped();ruleReset.active=edit && ruleReset.visible && resetBlock(view.rule())==null;
+        if (!on) return;
+        metricBtn.setMessage(metricName(eMetric));opBtn.setMessage(Component.literal(eGt ? ">" : "<"));
+        enBtn.setMessage(Component.translatable(KEY+(eEnabled ? "ilk.enabled" : "ilk.disabled")));
     }
 
     private static String fmt(int stored,int perUnit) { return new BigDecimal(stored).divide(BigDecimal.valueOf(Math.max(1,perUnit))).stripTrailingZeros().toPlainString(); }
@@ -282,13 +356,62 @@ public class PidControlScreen extends AbstractSimiScreen {
         for (int gx=Mth.floor(left/step)*step;gx<right;gx+=step) for (int gy=Mth.floor(top/step)*step;gy<bottom;gy+=step) g.fill(gx,gy,gx+1,gy+1,0xff1b2c4d);
         long now=System.currentTimeMillis();
         for (var e:snapshot.edges()) edge(g,e,now);
+        for (var r:snapshot.rules()) signal(g,r.rule(),now);
         for (var n:views.values()) symbol(g,n,now);
         for (var n:views.values()) badge(g,n,now);
+        for (var r:snapshot.rules()) diamond(g,r.rule(),now);
         pose.popPose();
+        var trips=snapshot.rules().stream().filter(r->r.rule().tripped() && r.rule().enabled()).map(r->describe(r.rule())).toList();
+        int bannerH=trips.isEmpty() ? 0 : 14;
+        if (bannerH>0) {
+            var text=Component.translatable(KEY+"ilk.banner");
+            for (int i=0;i<trips.size();i++) text.append(Component.literal(i==0 ? " " : " / ")).append(trips.get(i));
+            g.fill(cx0,cy0,cx1,cy0+bannerH,0xe0a01c18);
+            g.drawString(font,net.minecraft.locale.Language.getInstance().getVisualOrder(font.substrByWidth(text,cx1-cx0-8)),cx0+4,cy0+3,0xffffffff,false);
+        }
+        if (pendingSource!=null) g.drawString(font,Component.translatable(KEY+"ilk.pick",pendingSource),cx0+6,cy0+bannerH+6,0xff3cd3e8,false);
         g.drawString(font,Component.translatable(KEY+"zoom",Math.round(zoom*100)),cx0+6,cy1-12,MUTED,false);
-        if (armed>=0) g.drawString(font,Component.translatable(KEY+"preset.confirm"),cx0+6,cy0+6,0xffe2b93b,false);
+        if (armed>=0) g.drawString(font,Component.translatable(KEY+"preset.confirm"),cx0+6,cy0+bannerH+(pendingSource!=null ? 18 : 6),0xffe2b93b,false);
         g.disableScissor();
         frame(g,cx0-1,cy0-1,cx1+1,cy1+1,0xff2a3d63);
+    }
+
+    private static final int CYAN=0xff3cd3e8,SIGNAL_OFFSET=100;
+
+    private int signalColor(Interlocks.Rule r,long now) { return r.tripped() && r.enabled() ? now/350%2==0 ? RED : 0xff6b1d1a : r.enabled() ? CYAN : LINE_GREY; }
+
+    /** The ISA electric signal from a rule's source to its valve: a dashed line that leaves each node sideways and runs clear of the badges. */
+    private void signal(GuiGraphics g,Interlocks.Rule r,long now) {
+        float[] a=pos.get(r.source()),b=pos.get(r.target());
+        if (a==null || b==null) return;
+        int color=signalColor(r,now),x=Math.round(Math.max(a[0],b[0]))+SIGNAL_OFFSET;
+        int[][] pts={{Math.round(a[0]),Math.round(a[1])},{x,Math.round(a[1])},{x,Math.round(b[1])},{Math.round(b[0]),Math.round(b[1])}};
+        float total=0;
+        for (int i=0;i<3;i++) total+=Math.abs(pts[i+1][0]-pts[i][0])+Math.abs(pts[i+1][1]-pts[i][1]);
+        for (int s=0;s<total;s++) if (s%8<4) { var p=at(pts,s);g.fill(p[0],p[1],p[0]+1,p[1]+1,color); }
+    }
+
+    private float[] mid(Interlocks.Rule r) {
+        float[] a=pos.get(r.source()),b=pos.get(r.target());
+        return a==null || b==null ? null : new float[] {Math.max(a[0],b[0])+SIGNAL_OFFSET,(a[1]+b[1])/2};
+    }
+
+    /** The small diamond with an "I" at the middle of the signal line. */
+    private void diamond(GuiGraphics g,Interlocks.Rule r,long now) {
+        var m=mid(r);
+        if (m==null) return;
+        int cx=Math.round(m[0]),cy=Math.round(m[1]),color=signalColor(r,now);
+        for (int dy=-7;dy<=7;dy++) { int w=7-Math.abs(dy);g.fill(cx-w,cy+dy,cx+w+1,cy+dy+1,0xff0b1830); }
+        for (int dy=-7;dy<=7;dy++) { int w=7-Math.abs(dy);g.fill(cx-w,cy+dy,cx-w+1,cy+dy+1,color);g.fill(cx+w,cy+dy,cx+w+1,cy+dy+1,color); }
+        g.fill(cx-3,cy-7,cx+4,cy-6,color);g.fill(cx-3,cy+7,cx+4,cy+8,color);
+        if (draft!=null && draft.id()==r.id()) frame(g,cx-9,cy-9,cx+10,cy+10,BRASS);
+        g.drawString(font,"I",cx-2,cy-4,color,false);
+    }
+
+    private Interlocks.Rule diamondAt(double mx,double my) {
+        double cx=(mx-cx0-panX)/zoom,cy=(my-cy0-panY)/zoom;
+        for (var v:snapshot.rules()) { var m=mid(v.rule());if (m!=null && Math.abs(cx-m[0])+Math.abs(cy-m[1])<=9) return v.rule(); }
+        return null;
     }
 
     private int fluidColor(String fluid) {
@@ -395,12 +518,30 @@ public class PidControlScreen extends AbstractSimiScreen {
         for (int i=0;i<lines.size();i++) g.drawString(font,lines.get(i),Math.round(p[0])-font.width(lines.get(i))/2,y+1+i*10,!n.loaded() ? MUTED : i==0 ? 0xffe8c872 : TEXT,false);
     }
 
+    private void editorPanel(GuiGraphics g,int tx) {
+        int ty=y0+TOP+8,ey=y0+TOP+30;
+        g.drawString(font,Component.translatable(KEY+"ilk.title").withStyle(ChatFormatting.BOLD),tx,ty,0xffe8c872,false);
+        g.drawString(font,Component.literal(draft.source()+" → "+draft.target()),tx,ty+11,CYAN,false);
+        g.drawString(font,Component.translatable(KEY+"ilk.metric"),tx,ey,MUTED,false);
+        if (eMetric==Interlocks.Metric.CONCENTRATION) g.drawString(font,Component.translatable(KEY+"ilk.fluid"),tx,ey+28,MUTED,false);
+        var v=ruleView(draft.id());
+        var reading=v==null || Float.isNaN(v.reading()) ? "-" : sig(v.reading())+unit(eMetric);
+        g.drawString(font,Component.translatable(KEY+"ilk.threshold",reading),tx,ey+58,MUTED,false);
+        g.drawString(font,Component.translatable(KEY+"ilk.trip"),tx,ey+88,MUTED,false);
+        if (v!=null && v.rule().tripped()) {
+            g.drawString(font,Component.translatable(KEY+"ilk.tripped"),tx,ey+162,RED,false);
+            var block=resetBlock(v.rule());
+            if (block!=null) g.drawString(font,Component.translatable(KEY+"ilk.reset."+block),tx,ey+173,0xffe2b93b,false);
+        }
+    }
+
     private void panel(GuiGraphics g) {
         int px=x0+windowWidth-SIDE;
         g.fill(px,y0+TOP+1,x0+windowWidth-3,y0+windowHeight-3,0xff0e1d3a);
         g.fill(px,y0+TOP+1,px+1,y0+windowHeight-3,0xff2a3d63);
         var n=selected==null ? null : views.get(selected);
         int tx=px+8,y=y0+TOP+8;
+        if (draft!=null) { editorPanel(g,tx);return; }
         if (n==null) {
             g.drawWordWrap(font,Component.translatable(KEY+"nothing_selected"),tx,y,SIDE-16,MUTED);
             if (snapshot!=null && !snapshot.mayEdit()) g.drawWordWrap(font,Component.translatable(KEY+"read_only"),tx,y+40,SIDE-16,0xffe2b93b);
@@ -444,6 +585,9 @@ public class PidControlScreen extends AbstractSimiScreen {
         if (snapshot==null || !inCanvas(mx,my)) return false;
         var hit=nodeAt(mx,my);
         moved=false;
+        if (button==0 && pendingSource!=null && hit!=null && typeOf(views.get(hit))==DeviceType.CONTROL_VALVE) { openEditor(new Interlocks.Rule(-1,pendingSource,Interlocks.Metric.LEVEL,"",true,50,hit,0,true,false));return true; }
+        if (button==0 && hit==null && diamondAt(mx,my) instanceof Interlocks.Rule rule) { openEditor(rule);return true; }
+        if (pendingSource!=null) { pendingSource=null;syncWidgets(); }
         if (button==0 && hit!=null) { select(hit);if (mayEdit()) dragging=hit;else panning=true;return true; }
         if (button==0 || button==1) { panning=true;if (button==0) select(null);return true; }
         return false;

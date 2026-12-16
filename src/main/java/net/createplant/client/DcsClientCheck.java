@@ -96,7 +96,25 @@ public final class DcsClientCheck {
             grab(mc, "dcs_pid_valve_popup.png");
             phase = 8;
             ticks = 0;
-        } else if (phase == 8 && ++ticks > 40) mc.stop();
+        } else if (phase == 8 && ++ticks > 40) {
+            // An interlock on the first tank (25 % full) that closes the valve above 10 %.
+            mc.getSingleplayerServer().execute(() -> {
+                var level = mc.getSingleplayerServer().overworld();
+                if (level.getBlockEntity(origin.offset(TERMINAL.getX(), 0, 0)) instanceof DcsTerminalBlockEntity be)
+                    net.createplant.dcs.Interlocks.update(level.getServer(), PlantNetworkSavedData.get(level.getServer()).network(be.slots[0].network),
+                        new net.createplant.dcs.Interlocks.Rule(-1, "TK-101", net.createplant.dcs.Interlocks.Metric.LEVEL, "", true, 10, "CV-101", 0, true, false));
+            });
+            phase = 9;
+            ticks = 0;
+        } else if (phase == 9 && ++ticks > 100) {
+            screen.editRule(1);
+            phase = 10;
+            ticks = 0;
+        } else if (phase == 10 && ++ticks > 40) {
+            grab(mc, "dcs_pid_interlock.png");
+            phase = 11;
+            ticks = 0;
+        } else if (phase == 11 && ++ticks > 40) mc.stop();
     }
 
     private static void grab(Minecraft mc, String name) { Screenshot.grab(mc.gameDirectory, name, mc.getMainRenderTarget(), message -> { }); }

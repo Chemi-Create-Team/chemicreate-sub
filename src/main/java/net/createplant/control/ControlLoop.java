@@ -28,7 +28,7 @@ public final class ControlLoop {
     }
     /** DIRECT opens when the value is above the setting, REVERSE when it is below. A panel's TEMP mode picks one: DIRECT cools, REVERSE heats. */
     public enum Action { AUTO,DIRECT,REVERSE }
-    public enum Status { STABLE,ADJUSTING,ALARM,LINK_BROKEN;public boolean alarming() { return this==ALARM || this==LINK_BROKEN; } }
+    public enum Status { STABLE,ADJUSTING,ALARM,LINK_BROKEN,TRIPPED;public boolean alarming() { return this==ALARM || this==LINK_BROKEN || this==TRIPPED; } }
 
     private float integral;
     private int deviationTicks;

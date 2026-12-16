@@ -204,6 +204,8 @@ public final class InstrumentPonderScenes {
         scene.idle(60);
         say(scene, util, terminal, TERMINAL, "commands");
         scene.idle(60);
+        say(scene, util, terminal, TERMINAL, "interlock");
+        scene.idle(60);
         slot(scene, terminal, 0, "TK-101", .6f);
         slot(scene, terminal, 1, "CV-101", .5f);
         say(scene, util, terminal, TERMINAL, "face");
