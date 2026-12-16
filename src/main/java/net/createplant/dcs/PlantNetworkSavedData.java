@@ -6,6 +6,7 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.*;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.saveddata.SavedData;
 
 /** The plant networks of one server: which field transmitters belong together, what each measures and its P&ID tag. Kept on the overworld. */
@@ -27,6 +28,8 @@ public class PlantNetworkSavedData extends SavedData {
         public GlobalPos device;
         public String type,tag;
         public float canvasX,canvasY;
+        /** False until a player moves the node, so the screen lays it out from its world position. */
+        public boolean placed;
     }
 
     private final Map<UUID,Network> networks=new LinkedHashMap<>();
@@ -64,6 +67,29 @@ public class PlantNetworkSavedData extends SavedData {
         setDirty();
     }
 
+    /** The node with this tag, or null. */
+    public static Node byTag(Network group,String tag) {
+        for (var node:group.nodes.values()) if (tag.equals(node.tag)) return node;
+        return null;
+    }
+
+    /** Whether the player may change the network's layout, tags and pipe scan: its owner, an op or a teammate of the owner. */
+    public static boolean mayEdit(ServerPlayer player,Network group) {
+        if (group.owner==null || group.owner.equals(player.getUUID()) || player.hasPermissions(2)) return true;
+        var server=player.getServer();
+        var owner=server.getProfileCache()==null ? java.util.Optional.<com.mojang.authlib.GameProfile>empty() : server.getProfileCache().get(group.owner);
+        var team=owner.isEmpty() ? null : server.getScoreboard().getPlayersTeam(owner.get().getName());
+        return team!=null && team==player.getTeam();
+    }
+
+    /** Gives the node a new tag and carries it into the pipe edges. */
+    public void rename(Network group,Node node,String tag) {
+        var old=node.tag;
+        node.tag=tag;
+        group.edges=group.edges.stream().map(e->new PipeTopology.Edge(old.equals(e.from()) ? tag : e.from(),old.equals(e.to()) ? tag : e.to(),e.fluid(),e.length(),e.direction(),e.unverified())).toList();
+        setDirty();
+    }
+
     public void unregister(GlobalPos transmitter) {
         var group=networkOf(transmitter);
         if (group==null) return;
@@ -93,7 +119,7 @@ public class PlantNetworkSavedData extends SavedData {
                 if (node.device!=null) entry.put("device",encode(node.device));
                 if (node.type!=null) entry.putString("type",node.type);
                 if (node.tag!=null) entry.putString("tag",node.tag);
-                entry.putFloat("x",node.canvasX);entry.putFloat("y",node.canvasY);
+                entry.putFloat("x",node.canvasX);entry.putFloat("y",node.canvasY);entry.putBoolean("placed",node.placed);
                 nodes.add(entry);
             });
             var edges=new ListTag();
@@ -124,7 +150,7 @@ public class PlantNetworkSavedData extends SavedData {
                 node.device=nodeTag.contains("device") ? decode(nodeTag.get("device")) : null;
                 node.type=nodeTag.contains("type") ? nodeTag.getString("type") : null;
                 node.tag=nodeTag.contains("tag") ? nodeTag.getString("tag") : null;
-                node.canvasX=nodeTag.getFloat("x");node.canvasY=nodeTag.getFloat("y");
+                node.canvasX=nodeTag.getFloat("x");node.canvasY=nodeTag.getFloat("y");node.placed=nodeTag.getBoolean("placed");
                 var pos=decode(nodeTag.get("pos"));
                 if (pos!=null) group.nodes.put(pos,node);
             }

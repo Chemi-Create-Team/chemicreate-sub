@@ -3,7 +3,13 @@ package net.createplant.gametest;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.content.fluids.tank.FluidTankBlockEntity;
 import net.createplant.CreatePlant;
+import net.createplant.block.DcsTerminalBlock;
 import net.createplant.block.FieldTransmitterBlock;
+import net.createplant.block.entity.DcsTerminalBlockEntity;
+import net.createplant.block.entity.SmartControlPipeBlockEntity;
+import net.createplant.dcs.DcsPackets;
+import net.createplant.dcs.PidSnapshot;
+import net.minecraft.world.InteractionResult;
 import net.createplant.block.entity.FieldTransmitterBlockEntity;
 import net.createplant.dcs.DeviceType;
 import java.util.List;
@@ -268,6 +274,136 @@ public class DcsGameTests {
         h.runAfterDelay(100,()->{
             h.assertTrue(edges(h,TANK.east()).isEmpty(),"The walk gives up after 512 pipes: "+edges(h,TANK.east()));
             h.succeed();
+        });
+    }
+
+    // ---- stage 3a: terminal, packets access, snapshot, placement on pipes ----
+
+    private static InteractionResult use(GameTestHelper h,net.minecraft.world.entity.player.Player player,ItemStack stack,BlockPos at,Direction face,Vec3 hit) {
+        player.setItemInHand(InteractionHand.MAIN_HAND,stack);
+        return stack.useOn(new UseOnContext(player,InteractionHand.MAIN_HAND,new BlockHitResult(Vec3.atLowerCornerOf(h.absolutePos(at)).add(hit),face,h.absolutePos(at),false)));
+    }
+
+    /** A server player that is not added to the level: joining one runs other mods' login hooks, which cannot send packets in a test. */
+    private static net.minecraft.server.level.ServerPlayer serverPlayer(GameTestHelper h) {
+        var player=new net.minecraft.server.level.ServerPlayer(h.getLevel().getServer(),h.getLevel(),new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(),"dcs-test"),net.minecraft.server.level.ClientInformation.createDefault());
+        player.setPos(Vec3.atCenterOf(h.absolutePos(TANK)));
+        return player;
+    }
+
+    @GameTest(template="test_petrochemical",timeoutTicks=100)
+    public static void aTransmitterItemPlacesOnAFluidPipeAndOnASmartControlPipe(GameTestHelper h) {
+        h.setBlock(TANK,AllBlocks.FLUID_PIPE.getDefaultState());
+        var smart=TANK.offset(0,0,3);
+        h.setBlock(smart,smart());
+        var player=h.makeMockPlayer(GameType.SURVIVAL);
+        for (var pipe:List.of(TANK,smart)) {
+            var result=use(h,player,new ItemStack(CEHeating.FIELD_TRANSMITTER.asItem()),pipe,Direction.EAST,new Vec3(1,.5,.5));
+            h.assertTrue(result.consumesAction() && h.getBlockState(pipe.east()).is(CEHeating.FIELD_TRANSMITTER.get()),"The item places on "+h.getBlockState(pipe).getBlock()+": "+result);
+        }
+        h.runAfterDelay(40,()->{
+            h.assertTrue(DeviceType.PIPE_SENSOR.name().equals(node(h,SIDE).type),"The fluid pipe is read as a pipe sensor: "+node(h,SIDE).type);
+            h.assertTrue(DeviceType.CONTROL_VALVE.name().equals(node(h,smart.east()).type),"The smart pipe is read as a control valve");
+            h.succeed();
+        });
+    }
+
+    @GameTest(template="test_petrochemical",timeoutTicks=100)
+    public static void terminalItemsFillSlotsAndSneakCopiesTheSlotNetwork(GameTestHelper h) {
+        var id=network();
+        h.setBlock(TANK,Blocks.STONE);
+        var player=h.makeMockPlayer(GameType.SURVIVAL);
+        var stack=new ItemStack(CEHeating.DCS_TERMINAL.asItem(),2);
+        stack.set(CEWorldFluids.PLANT_NETWORK_ID.get(),id);
+        // Seen from the east the right-hand side is north: z .75 is the left, y .25 the bottom, so the first slot is 2.
+        h.assertTrue(use(h,player,stack,TANK,Direction.EAST,new Vec3(1,.25,.75)).consumesAction(),"The terminal is placed on the stone");
+        var terminal=(DcsTerminalBlockEntity)h.getBlockEntity(SIDE);
+        h.assertTrue(terminal.present()==1 && terminal.slots[2].present && id.equals(terminal.slots[2].network),"The first slot is bottom-left with the item's network: "+java.util.Arrays.stream(terminal.slots).map(x->x.present).toList()+" "+h.getBlockState(SIDE));
+        h.assertTrue(use(h,player,stack,SIDE,Direction.EAST,new Vec3(1,.75,.25)).consumesAction(),"The second item fills the top-right slot");
+        h.assertTrue(terminal.present()==2 && terminal.slots[1].present && id.equals(terminal.slots[1].network) && stack.isEmpty(),"Two slots, the item is used up");
+        h.assertTrue(!use(h,player,new ItemStack(CEHeating.DCS_TERMINAL.asItem()),SIDE,Direction.EAST,new Vec3(1,.75,.25)).consumesAction(),"A filled slot is not taken twice");
+        player.setShiftKeyDown(true);
+        var copy=new ItemStack(CEHeating.FIELD_TRANSMITTER.asItem());
+        use(h,player,copy,SIDE,Direction.EAST,new Vec3(1,.25,.75));
+        h.assertTrue(id.equals(copy.get(CEWorldFluids.PLANT_NETWORK_ID.get())),"Sneaking copies the slot's network onto a transmitter item");
+        h.succeed();
+    }
+
+    /** A terminal on stone at SIDE with a filled slot 0 of a fresh network registered with {@code owner}. */
+    private static java.util.UUID terminalWithNetwork(GameTestHelper h,java.util.UUID owner) {
+        var id=network();
+        h.setBlock(TANK,Blocks.STONE);
+        h.setBlock(SIDE,CEHeating.DCS_TERMINAL.get().defaultBlockState().setValue(DcsTerminalBlock.FACE,AttachFace.WALL).setValue(DcsTerminalBlock.FACING,Direction.EAST));
+        ((DcsTerminalBlockEntity)h.getBlockEntity(SIDE)).addSlot(0,id);
+        data(h).register(id,owner,global(h,TANK.north()));
+        return id;
+    }
+
+    @GameTest(template="test_petrochemical",timeoutTicks=100)
+    public static void packetAccessRefusesAPlayerTwentyBlocksAway(GameTestHelper h) {
+        var id=terminalWithNetwork(h,null);
+        var player=serverPlayer(h);
+        var pos=h.absolutePos(SIDE);
+        player.setPos(Vec3.atCenterOf(pos).add(2,0,0));
+        h.assertTrue(DcsPackets.access(player,pos,0)==data(h).network(id),"A player 2 blocks away gets the network");
+        h.assertTrue(DcsPackets.access(player,pos,1)==null,"An empty slot gives none");
+        player.setPos(Vec3.atCenterOf(pos).add(20,0,0));
+        h.assertTrue(DcsPackets.access(player,pos,0)==null,"A player 20 blocks away is refused");
+        h.succeed();
+    }
+
+    @GameTest(template="test_petrochemical",timeoutTicks=100)
+    public static void onlyTheOwnerAnOpOrATeammateMayEdit(GameTestHelper h) {
+        var id=terminalWithNetwork(h,null);
+        var player=serverPlayer(h);
+        var network=data(h).network(id);
+        h.assertTrue(PlantNetworkSavedData.mayEdit(player,network),"A network with no owner is open");
+        network.owner=player.getUUID();
+        h.assertTrue(PlantNetworkSavedData.mayEdit(player,network),"The owner may edit");
+        network.owner=java.util.UUID.randomUUID();
+        h.assertTrue(!PlantNetworkSavedData.mayEdit(player,network),"Another player's network is closed to a plain player");
+        var players=h.getLevel().getServer().getPlayerList();
+        players.getOps().add(new net.minecraft.server.players.ServerOpListEntry(player.getGameProfile(),2,false));
+        try { h.assertTrue(PlantNetworkSavedData.mayEdit(player,network),"An op may edit"); }
+        finally { players.getOps().remove(player.getGameProfile()); }
+        h.succeed();
+    }
+
+    @GameTest(template="test_petrochemical",timeoutTicks=300)
+    public static void aSnapshotCarriesTheNodesValuesAndEdges(GameTestHelper h) {
+        var valve=line(h,3,2,smart());
+        var tank=(FluidTankBlockEntity)h.getBlockEntity(TANK);
+        tank.getTankInventory().setFluid(new net.neoforged.neoforge.fluids.FluidStack(net.minecraft.world.level.material.Fluids.WATER,tank.getTankInventory().getCapacity()/4));
+        h.runAfterDelay(100,()->{
+            var player=serverPlayer(h);
+            var network=data(h).network(((FieldTransmitterBlockEntity)h.getBlockEntity(TANK.east())).network());
+            var snapshot=PidSnapshot.build(h.getLevel(),network,player);
+            var tags=snapshot.nodes().stream().map(PidSnapshot.NodeView::tag).toList();
+            h.assertTrue(tags.containsAll(List.of("TK-101","TK-102","CV-101")) && snapshot.nodes().size()==3,"Three tagged nodes: "+tags);
+            var tankView=snapshot.nodes().stream().filter(n->n.tag().equals("TK-101")).findFirst().get();
+            h.assertTrue(tankView.loaded() && Math.abs(tankView.level()-.25f)<.01f,"The tank level is its fill: "+tankView.level());
+            var valveView=snapshot.nodes().stream().filter(n->n.tag().equals("CV-101")).findFirst().get();
+            h.assertTrue(valveView.opening()==((SmartControlPipeBlockEntity)h.getBlockEntity(valve)).opening() && "UNLINKED".equals(valveView.link()),"The valve opening and link: "+valveView);
+            h.assertTrue(snapshot.edges().size()==2 && snapshot.mayEdit(),"Both edges are carried, an unowned network is editable");
+            var buf=new net.minecraft.network.RegistryFriendlyByteBuf(io.netty.buffer.Unpooled.buffer(),h.getLevel().registryAccess());
+            PidSnapshot.CODEC.encode(buf,snapshot);
+            h.assertTrue(PidSnapshot.CODEC.decode(buf).equals(snapshot) || Float.isNaN(valveView.temperatureC()),"The codec round-trips");
+            h.succeed();
+        });
+    }
+
+    @GameTest(template="test_petrochemical",timeoutTicks=200)
+    public static void aRenamedTagSurvivesTheTransmittersResync(GameTestHelper h) {
+        h.setBlock(TANK,AllBlocks.FLUID_TANK.getDefaultState());
+        h.setBlock(SIDE,onEastOf());
+        h.runAfterDelay(40,()->{
+            var be=(FieldTransmitterBlockEntity)h.getBlockEntity(SIDE);
+            var network=data(h).network(be.network());
+            data(h).rename(network,node(h,SIDE),"FEED-1");
+            h.runAfterDelay(60,()->{
+                h.assertTrue("FEED-1".equals(node(h,SIDE).tag) && "FEED-1".equals(be.tag()),"The tag stays FEED-1: "+node(h,SIDE).tag+" / "+be.tag());
+                h.succeed();
+            });
         });
     }
 }

@@ -32,6 +32,7 @@ public class CreatePlant {
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.createplant.block.entity.ProductionMonitor::attach);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.createplant.safety.ToxicGas::maskKeepsGasOut);
         net.createplant.safety.ToxicGas.registerCloudStyles();
+        modEventBus.addListener(net.createplant.dcs.DcsPackets::register);
         net.createplant.registry.CEThermal.register(modEventBus);
         net.createplant.registry.CEMixtures.register(modEventBus);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.createplant.block.ColumnLadder::climbSound);

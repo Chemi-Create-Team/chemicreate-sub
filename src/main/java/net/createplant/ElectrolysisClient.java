@@ -44,6 +44,7 @@ public class ElectrolysisClient {
         modEventBus.addListener(net.createplant.client.StainlessPipeModels::wrap);
         if (Boolean.getBoolean("createplant.clientQualityCheck")) NeoForge.EVENT_BUS.addListener(net.createplant.client.ClientQualityCheck::tick);
         if (Boolean.getBoolean("createplant.allBlocksClientCheck")) NeoForge.EVENT_BUS.addListener(net.createplant.client.AllBlocksClientCheck::tick);
+        if (Boolean.getBoolean("createplant.dcsClientCheck")) NeoForge.EVENT_BUS.addListener(net.createplant.client.DcsClientCheck::tick);
         if (Boolean.getBoolean("createplant.instrumentClientCheck")) NeoForge.EVENT_BUS.addListener(net.createplant.client.InstrumentClientCheck::tick);
         if (Boolean.getBoolean("createplant.sulfurCyclePlaytest")) NeoForge.EVENT_BUS.addListener(net.createplant.client.SulfurCyclePlaytestWorld::tick);
         if (Boolean.getBoolean("createplant.syntheticFuelPlaytest")) NeoForge.EVENT_BUS.addListener(net.createplant.client.SyntheticFuelPlaytestWorld::tick);
@@ -94,6 +95,7 @@ public class ElectrolysisClient {
         event.registerBlockEntityRenderer(CEIsotopeGases.COLD_BOX_ENTITY.get(), com.simibubi.create.content.kinetics.base.KineticBlockEntityRenderer::new);
         event.registerBlockEntityRenderer(net.createplant.registry.CEHeating.SMART_PIPE_ENTITY.get(),net.createplant.client.SmartControlPipeRenderer::new);
         event.registerBlockEntityRenderer(net.createplant.registry.CEHeating.PANEL_ENTITY.get(),net.createplant.client.InstrumentPanelRenderer::new);
+        event.registerBlockEntityRenderer(net.createplant.registry.CEHeating.DCS_TERMINAL_ENTITY.get(),net.createplant.client.DcsTerminalRenderer::new);
         event.registerBlockEntityRenderer(net.createplant.registry.CEGasBell.TANK_ENTITY.get(),net.createplant.client.GasHolderRenderer::new);
         event.registerEntityRenderer(net.createplant.registry.CEGasBell.MOVING_SLEEVE.get(),com.simibubi.create.content.contraptions.render.ContraptionEntityRenderer::new);
         event.registerBlockEntityRenderer(net.createplant.registry.CEFlare.TIP_ENTITY.get(),net.createplant.client.FlareTipRenderer::new);

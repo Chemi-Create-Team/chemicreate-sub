@@ -32,7 +32,7 @@ public final class PipeTopology {
         for (var node:network.nodes.values()) {
             if (node.tag==null || node.device==null || !node.device.dimension().equals(level.dimension()) || !level.hasChunkAt(node.device.pos())) continue;
             var pos=node.device.pos();
-            boolean pipe=DeviceType.CONTROL_VALVE.name().equals(node.type) || DeviceType.PIPE_SENSOR.name().equals(node.type);
+            boolean pipe=DeviceType.CONTROL_VALVE.name().equals(node.type) || DeviceType.PIPE_SENSOR.name().equals(node.type) || DeviceType.PUMP.name().equals(node.type) && FluidPropagator.getPipe(level,node.device.pos())!=null;
             var blocks=pipe ? Set.of(pos) : footprint(level,pos);
             footprints.put(node.tag,blocks);
             for (var block:blocks) map.putIfAbsent(block,node.tag);

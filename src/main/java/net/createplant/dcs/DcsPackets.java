@@ -1,0 +1,122 @@
+package net.createplant.dcs;
+
+import java.util.regex.Pattern;
+import net.createplant.CreatePlant;
+import net.createplant.block.entity.DcsTerminalBlockEntity;
+import net.createplant.block.entity.FieldTransmitterBlockEntity;
+import net.createplant.client.DcsClient;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
+
+/** The P&ID screen's packets. Every client-to-server packet names a terminal slot and is checked by {@link #access}; edits also by {@link PlantNetworkSavedData#mayEdit}. */
+public final class DcsPackets {
+    private static final Pattern TAG=Pattern.compile("[A-Z0-9-]{1,12}");
+    private static final float CANVAS=4096;
+    private DcsPackets() { }
+
+    private static <T extends CustomPacketPayload> CustomPacketPayload.Type<T> typeOf(String id) { return new CustomPacketPayload.Type<>(CreatePlant.location(id)); }
+    private static final StreamCodec<RegistryFriendlyByteBuf,BlockPos> POS=BlockPos.STREAM_CODEC.cast();
+
+    /** C2S: asks for the snapshot of a terminal slot's network. */
+    public record RequestSnapshot(BlockPos terminal,int slot) implements CustomPacketPayload {
+        static final Type<RequestSnapshot> TYPE=DcsPackets.typeOf("request_snapshot");
+        static final StreamCodec<RegistryFriendlyByteBuf,RequestSnapshot> CODEC=StreamCodec.composite(POS,RequestSnapshot::terminal,ByteBufCodecs.VAR_INT,RequestSnapshot::slot,RequestSnapshot::new);
+        @Override public Type<RequestSnapshot> type() { return TYPE; }
+    }
+
+    /** S2C: the answer to {@link RequestSnapshot}. */
+    public record SyncSnapshot(PidSnapshot snapshot) implements CustomPacketPayload {
+        static final Type<SyncSnapshot> TYPE=DcsPackets.typeOf("sync_snapshot");
+        static final StreamCodec<RegistryFriendlyByteBuf,SyncSnapshot> CODEC=PidSnapshot.CODEC.map(SyncSnapshot::new,SyncSnapshot::snapshot);
+        @Override public Type<SyncSnapshot> type() { return TYPE; }
+    }
+
+    /** C2S, edit: moves a node on the canvas. */
+    public record UpdateNodeLayout(BlockPos terminal,int slot,String tag,float x,float y) implements CustomPacketPayload {
+        static final Type<UpdateNodeLayout> TYPE=DcsPackets.typeOf("update_node_layout");
+        static final StreamCodec<RegistryFriendlyByteBuf,UpdateNodeLayout> CODEC=StreamCodec.composite(POS,UpdateNodeLayout::terminal,ByteBufCodecs.VAR_INT,UpdateNodeLayout::slot,
+            ByteBufCodecs.STRING_UTF8,UpdateNodeLayout::tag,ByteBufCodecs.FLOAT,UpdateNodeLayout::x,ByteBufCodecs.FLOAT,UpdateNodeLayout::y,UpdateNodeLayout::new);
+        @Override public Type<UpdateNodeLayout> type() { return TYPE; }
+    }
+
+    /** C2S, edit: gives a node a new tag. */
+    public record RenameNode(BlockPos terminal,int slot,String oldTag,String newTag) implements CustomPacketPayload {
+        static final Type<RenameNode> TYPE=DcsPackets.typeOf("rename_node");
+        static final StreamCodec<RegistryFriendlyByteBuf,RenameNode> CODEC=StreamCodec.composite(POS,RenameNode::terminal,ByteBufCodecs.VAR_INT,RenameNode::slot,
+            ByteBufCodecs.STRING_UTF8,RenameNode::oldTag,ByteBufCodecs.STRING_UTF8,RenameNode::newTag,RenameNode::new);
+        @Override public Type<RenameNode> type() { return TYPE; }
+    }
+
+    /** C2S, edit: scans the pipes of the network again. */
+    public record Rescan(BlockPos terminal,int slot) implements CustomPacketPayload {
+        static final Type<Rescan> TYPE=DcsPackets.typeOf("rescan");
+        static final StreamCodec<RegistryFriendlyByteBuf,Rescan> CODEC=StreamCodec.composite(POS,Rescan::terminal,ByteBufCodecs.VAR_INT,Rescan::slot,Rescan::new);
+        @Override public Type<Rescan> type() { return TYPE; }
+    }
+
+    /** C2S: the slot's face shows this node. */
+    public record SetTerminalNode(BlockPos terminal,int slot,String tag) implements CustomPacketPayload {
+        static final Type<SetTerminalNode> TYPE=DcsPackets.typeOf("set_terminal_node");
+        static final StreamCodec<RegistryFriendlyByteBuf,SetTerminalNode> CODEC=StreamCodec.composite(POS,SetTerminalNode::terminal,ByteBufCodecs.VAR_INT,SetTerminalNode::slot,
+            ByteBufCodecs.STRING_UTF8,SetTerminalNode::tag,SetTerminalNode::new);
+        @Override public Type<SetTerminalNode> type() { return TYPE; }
+    }
+
+    public static void register(RegisterPayloadHandlersEvent event) {
+        var registrar=event.registrar("1");
+        registrar.playToServer(RequestSnapshot.TYPE,RequestSnapshot.CODEC,(p,c)->c.enqueueWork(()->{
+            if (c.player() instanceof ServerPlayer player && access(player,p.terminal(),p.slot()) instanceof PlantNetworkSavedData.Network network)
+                PacketDistributor.sendToPlayer(player,new SyncSnapshot(PidSnapshot.build(player.serverLevel(),network,player)));
+        }));
+        registrar.playToClient(SyncSnapshot.TYPE,SyncSnapshot.CODEC,(p,c)->c.enqueueWork(()->DcsClient.onSnapshot(p.snapshot())));
+        registrar.playToServer(UpdateNodeLayout.TYPE,UpdateNodeLayout.CODEC,(p,c)->c.enqueueWork(()->{
+            var network=edit(c,p.terminal(),p.slot());
+            var node=network==null ? null : PlantNetworkSavedData.byTag(network,p.tag());
+            if (node==null || !Float.isFinite(p.x()) || !Float.isFinite(p.y())) return;
+            node.canvasX=Math.clamp(p.x(),-CANVAS,CANVAS);node.canvasY=Math.clamp(p.y(),-CANVAS,CANVAS);node.placed=true;
+            PlantNetworkSavedData.get(c.player().getServer()).setDirty();
+        }));
+        registrar.playToServer(RenameNode.TYPE,RenameNode.CODEC,(p,c)->c.enqueueWork(()->{
+            var network=edit(c,p.terminal(),p.slot());
+            var node=network==null ? null : PlantNetworkSavedData.byTag(network,p.oldTag());
+            if (node==null || !TAG.matcher(p.newTag()).matches() || PlantNetworkSavedData.byTag(network,p.newTag())!=null) return;
+            var server=c.player().getServer();
+            PlantNetworkSavedData.get(server).rename(network,node,p.newTag());
+            // The transmitter would re-read the tag within a second; this just does it now when its chunk is loaded.
+            for (var entry:network.nodes.entrySet()) if (entry.getValue()==node) {
+                var home=server.getLevel(entry.getKey().dimension());
+                if (home!=null && home.hasChunkAt(entry.getKey().pos()) && home.getBlockEntity(entry.getKey().pos()) instanceof FieldTransmitterBlockEntity transmitter) transmitter.retag(p.newTag());
+            }
+            if (c.player().level().getBlockEntity(p.terminal()) instanceof DcsTerminalBlockEntity terminal && p.oldTag().equals(terminal.slots[p.slot()].nodeTag)) terminal.show(p.slot(),p.newTag());
+        }));
+        registrar.playToServer(Rescan.TYPE,Rescan.CODEC,(p,c)->c.enqueueWork(()->{
+            var network=edit(c,p.terminal(),p.slot());
+            if (network!=null) PlantNetworkSavedData.get(c.player().getServer()).rescan(((ServerPlayer)c.player()).serverLevel(),network);
+        }));
+        registrar.playToServer(SetTerminalNode.TYPE,SetTerminalNode.CODEC,(p,c)->c.enqueueWork(()->{
+            if (c.player() instanceof ServerPlayer player && access(player,p.terminal(),p.slot()) instanceof PlantNetworkSavedData.Network network && PlantNetworkSavedData.byTag(network,p.tag())!=null
+                && player.level().getBlockEntity(p.terminal()) instanceof DcsTerminalBlockEntity terminal) terminal.show(p.slot(),p.tag());
+        }));
+    }
+
+    private static PlantNetworkSavedData.Network edit(IPayloadContext context,BlockPos terminal,int slot) {
+        var network=context.player() instanceof ServerPlayer player ? access(player,terminal,slot) : null;
+        return network!=null && PlantNetworkSavedData.mayEdit((ServerPlayer)context.player(),network) ? network : null;
+    }
+
+    /** The network of a terminal slot the player may use: the chunk is loaded, the player is within 8 blocks and the slot is filled with a network that exists. Null otherwise. */
+    public static PlantNetworkSavedData.Network access(ServerPlayer player,BlockPos terminal,int slot) {
+        var level=player.serverLevel();
+        if (slot<0 || slot>3 || !level.hasChunkAt(terminal) || player.distanceToSqr(Vec3.atCenterOf(terminal))>64) return null;
+        if (!(level.getBlockEntity(terminal) instanceof DcsTerminalBlockEntity be) || !be.slots[slot].present || be.slots[slot].network==null) return null;
+        return PlantNetworkSavedData.get(level.getServer()).network(be.slots[slot].network);
+    }
+}

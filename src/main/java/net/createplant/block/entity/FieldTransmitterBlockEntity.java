@@ -38,6 +38,8 @@ public class FieldTransmitterBlockEntity extends SmartBlockEntity implements IHa
     public UUID network() { return network; }
     public BlockPos device() { return device; }
     public String type() { return type; }
+    /** Takes a tag renamed on the P&ID without waiting for the next resync. */
+    public void retag(String tag) { this.tag=tag;setChanged();sendData(); }
     public String tag() { return tag; }
     public String networkName() { return networkName; }
     public void placedBy(UUID player) { owner=player;setChanged(); }
@@ -71,7 +73,7 @@ public class FieldTransmitterBlockEntity extends SmartBlockEntity implements IHa
         DeviceType kind=null;
         if (level.getBlockEntity(target) instanceof SmartControlPipeBlockEntity) { found=target;kind=DeviceType.CONTROL_VALVE; }
         else if (ProcessMeasurement.master(level,target) instanceof BlockPos master) { found=master;kind=DeviceType.classify(level.getBlockEntity(master)); }
-        else if (FluidPropagator.getPipe(level,target)!=null) { found=target;kind=DeviceType.PIPE_SENSOR; }
+        else if (FluidPropagator.getPipe(level,target)!=null) { found=target;kind=level.getBlockEntity(target) instanceof com.simibubi.create.content.fluids.pump.PumpBlockEntity ? DeviceType.PUMP : DeviceType.PIPE_SENSOR; }
         var node=data.network(network).nodes.get(self);
         if (!Objects.equals(found,device) || kind==null && !type.isEmpty() || kind!=null && !kind.name().equals(type) || node==null || networkName.isEmpty() || !Objects.equals(node.tag==null ? "" : node.tag,tag)) {
             data.update(network,self,found==null ? null : GlobalPos.of(level.dimension(),found),kind);

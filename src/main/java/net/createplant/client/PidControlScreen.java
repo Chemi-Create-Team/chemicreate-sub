@@ -1,0 +1,382 @@
+package net.createplant.client;
+
+import java.math.BigDecimal;
+import java.math.MathContext;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import net.createmod.catnip.gui.AbstractSimiScreen;
+import net.createplant.control.ControlLoop;
+import net.createplant.control.ControlText;
+import net.createplant.dcs.DcsPackets;
+import net.createplant.dcs.DeviceType;
+import net.createplant.dcs.PidSnapshot;
+import net.createplant.dcs.PipeTopology;
+import net.minecraft.ChatFormatting;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
+import net.neoforged.neoforge.network.PacketDistributor;
+import org.lwjgl.glfw.GLFW;
+
+/**
+ * The DCS P&ID screen of one terminal slot: the plant network's nodes as 2D symbols on a pan / zoom canvas, the pipe runs between them with flow chevrons,
+ * a badge of live values under each node, and a side panel for the selected node. Edits (move, rename, rescan, terminal face) are offered only when the snapshot says {@code mayEdit}.
+ */
+public class PidControlScreen extends AbstractSimiScreen {
+    private static final String KEY="dcs.create_refinery_n_reactors.pid.";
+    private static final int SIDE=150,TOP=22,NAVY=0xff0b1830,BRASS=0xffb8913f,TEXT=0xffd8ecff,MUTED=0xff8fa3bd,RED=0xffdc3c32,LINE_GREY=0xff7d8794;
+    private static final float MIN_X=110,MIN_Y=82,BLOCK=6;
+
+    private final BlockPos terminal;
+    private final int slot;
+    private PidSnapshot snapshot;
+    private final Map<String,PidSnapshot.NodeView> views=new LinkedHashMap<>();
+    private final Map<String,float[]> pos=new HashMap<>();
+    private String selected,dragging;
+    private boolean moved,panning,fitted;
+    private float zoom=1,panX,panY;
+    private int ticks;
+    private int x0,y0,cx0,cy0,cx1,cy1;
+    private Button rescan,show,renameButton;
+    private EditBox renameBox;
+
+    public PidControlScreen(BlockPos terminal,int slot) {
+        super(Component.translatable(KEY+"title"));
+        this.terminal=terminal;this.slot=slot;
+    }
+
+    public BlockPos terminal() { return terminal; }
+    public int slot() { return slot; }
+    public boolean hasSnapshot() { return snapshot!=null; }
+    public String selected() { return selected; }
+
+    @Override protected void init() {
+        setWindowSize(Math.min(width,1280),Math.min(height,720));
+        super.init();
+        x0=(width-windowWidth)/2;y0=(height-windowHeight)/2;
+        cx0=x0+4;cy0=y0+TOP+2;cx1=x0+windowWidth-SIDE-4;cy1=y0+windowHeight-4;
+        int sx=x0+windowWidth-SIDE+6,sw=SIDE-12;
+        rescan=addRenderableWidget(Button.builder(Component.translatable(KEY+"rescan"),b->send(new DcsPackets.Rescan(terminal,slot))).bounds(cx1-104,y0+3,104,16).build());
+        renameBox=addRenderableWidget(new EditBox(font,sx,y0+windowHeight-82,sw,16,Component.translatable(KEY+"rename")));
+        renameBox.setMaxLength(12);renameBox.setFilter(s->s.matches("[A-Za-z0-9-]*"));
+        renameButton=addRenderableWidget(Button.builder(Component.translatable(KEY+"rename"),b->rename()).bounds(sx,y0+windowHeight-62,sw,16).build());
+        show=addRenderableWidget(Button.builder(Component.translatable(KEY+"show"),b->{ if (selected!=null) send(new DcsPackets.SetTerminalNode(terminal,slot,selected)); }).bounds(sx,y0+windowHeight-40,sw,18).build());
+        syncWidgets();
+    }
+
+    private static void send(net.minecraft.network.protocol.common.custom.CustomPacketPayload packet) { PacketDistributor.sendToServer(packet); }
+
+    private boolean mayEdit() { return snapshot!=null && snapshot.mayEdit(); }
+
+    private void syncWidgets() {
+        var node=selected==null ? null : views.get(selected);
+        show.visible=node!=null;
+        renameBox.visible=renameButton.visible=node!=null && mayEdit();
+        rescan.visible=mayEdit();
+    }
+
+    private void rename() {
+        var tag=renameBox.getValue().toUpperCase(Locale.ROOT);
+        if (selected==null || tag.isEmpty() || tag.equals(selected) || views.containsKey(tag)) return;
+        send(new DcsPackets.RenameNode(terminal,slot,selected,tag));
+        var at=pos.remove(selected);
+        if (at!=null) pos.put(tag,at);
+        selected=tag;
+    }
+
+    /** Takes a fresh snapshot: new nodes get a place, known nodes keep theirs (except the one being dragged). */
+    public void accept(PidSnapshot next) {
+        snapshot=next;
+        views.clear();
+        for (var n:next.nodes()) views.put(n.tag(),n);
+        for (var n:next.nodes()) if (n.placed() && !n.tag().equals(dragging)) pos.put(n.tag(),new float[] {n.canvasX(),n.canvasY()});
+        layout();
+        if (selected!=null && !views.containsKey(selected)) selected=null;
+        if (!fitted && !pos.isEmpty()) fit();
+        syncWidgets();
+    }
+
+    /** Lays out unplaced nodes from their world X/Z (6 px per block), then nudges the loose ones apart. */
+    private void layout() {
+        int minX=Integer.MAX_VALUE,minZ=Integer.MAX_VALUE;
+        for (var n:views.values()) { minX=Math.min(minX,n.device().getX());minZ=Math.min(minZ,n.device().getZ()); }
+        var loose=new ArrayList<String>();
+        for (var n:views.values()) if (!n.placed() && !pos.containsKey(n.tag())) { pos.put(n.tag(),new float[] {(n.device().getX()-minX)*BLOCK,(n.device().getZ()-minZ)*BLOCK});loose.add(n.tag()); }
+        if (loose.isEmpty()) return;
+        var tags=new ArrayList<>(views.keySet());
+        var home=new HashMap<String,float[]>();
+        for (var t:tags) home.put(t,pos.get(t).clone());
+        for (int round=0;round<200;round++) for (int i=0;i<tags.size();i++) for (int j=i+1;j<tags.size();j++) {
+            var a=tags.get(i);var b=tags.get(j);
+            boolean la=loose.contains(a),lb=loose.contains(b);
+            if (!la && !lb) continue;
+            float[] pa=pos.get(a),pb=pos.get(b);
+            float dx=pb[0]-pa[0],dy=pb[1]-pa[1];
+            if (Math.abs(dx)>=MIN_X || Math.abs(dy)>=MIN_Y) continue;
+            // Which side b lies on is decided by where the two started, so a push never swaps them.
+            float hx=home.get(b)[0]-home.get(a)[0],hy=home.get(b)[1]-home.get(a)[1];
+            int axis=MIN_X-Math.abs(hx)<MIN_Y-Math.abs(hy) ? 0 : 1;
+            float h=axis==0 ? hx : hy,d=axis==0 ? dx : dy,min=axis==0 ? MIN_X : MIN_Y;
+            float dir=h==0 ? 1 : Math.signum(h),o=min-d*dir;
+            float moveB=la && lb ? o/2 : lb ? o : 0,moveA=la && lb ? o/2 : la ? o : 0;
+            pb[axis]+=dir*moveB;pa[axis]-=dir*moveA;
+        }
+    }
+
+    /** Zooms and pans so every node is in view. */
+    private void fit() {
+        float minX=1e9f,minY=1e9f,maxX=-1e9f,maxY=-1e9f;
+        for (var p:pos.values()) { minX=Math.min(minX,p[0]);maxX=Math.max(maxX,p[0]);minY=Math.min(minY,p[1]);maxY=Math.max(maxY,p[1]); }
+        float bw=maxX-minX+MIN_X,bh=maxY-minY+MIN_Y+20;
+        zoom=Mth.clamp(Math.min((cx1-cx0)/bw,(cy1-cy0)/bh),.5f,1.6f);
+        panX=(cx1-cx0)/2f-(minX+maxX)/2*zoom;panY=(cy1-cy0)/2f-(minY+maxY)/2*zoom-8*zoom;
+        fitted=true;
+    }
+
+    public void select(String tag) {
+        selected=tag;
+        if (tag!=null) renameBox.setValue(tag);
+        syncWidgets();
+    }
+
+    @Override public void tick() {
+        super.tick();
+        if (ticks++%10==0) send(new DcsPackets.RequestSnapshot(terminal,slot));
+    }
+
+    @Override protected void renderWindowBackground(GuiGraphics g,int mouseX,int mouseY,float partialTicks) {
+        g.fill(0,0,width,height,0xff050b16);
+        g.fill(x0,y0,x0+windowWidth,y0+windowHeight,NAVY);
+        frame(g,x0,y0,x0+windowWidth,y0+windowHeight,BRASS);
+        frame(g,x0+2,y0+2,x0+windowWidth-2,y0+windowHeight-2,0xff3d3320);
+    }
+
+    private static void frame(GuiGraphics g,int x1,int y1,int x2,int y2,int color) {
+        g.fill(x1,y1,x2,y1+1,color);g.fill(x1,y2-1,x2,y2,color);g.fill(x1,y1,x1+1,y2,color);g.fill(x2-1,y1,x2,y2,color);
+    }
+
+    @Override protected void renderWindow(GuiGraphics g,int mouseX,int mouseY,float partialTicks) {
+        g.fill(x0+3,y0+3,x0+windowWidth-3,y0+TOP,0xff12254a);
+        g.fill(x0+3,y0+TOP,x0+windowWidth-3,y0+TOP+1,BRASS);
+        g.drawString(font,Component.literal(snapshot==null ? "" : snapshot.networkName()).withStyle(ChatFormatting.BOLD),x0+9,y0+7,0xffe8c872,false);
+        var zoomText=Component.translatable(KEY+"zoom",Math.round(zoom*100));
+        g.drawString(font,zoomText,(mayEdit() ? cx1-110 : cx1)-font.width(zoomText),y0+7,MUTED,false);
+        if (snapshot==null) { g.drawCenteredString(font,Component.translatable(KEY+"loading"),(cx0+cx1)/2,(cy0+cy1)/2,MUTED);return; }
+        canvas(g);
+        panel(g);
+    }
+
+    private void canvas(GuiGraphics g) {
+        g.enableScissor(cx0,cy0,cx1,cy1);
+        g.fill(cx0,cy0,cx1,cy1,0xff091428);
+        var pose=g.pose();
+        pose.pushPose();
+        pose.translate(cx0+panX,cy0+panY,0);
+        pose.scale(zoom,zoom,1);
+        int step=40;
+        float left=-panX/zoom,top=-panY/zoom,right=left+(cx1-cx0)/zoom,bottom=top+(cy1-cy0)/zoom;
+        for (int gx=Mth.floor(left/step)*step;gx<right;gx+=step) for (int gy=Mth.floor(top/step)*step;gy<bottom;gy+=step) g.fill(gx,gy,gx+1,gy+1,0xff1b2c4d);
+        long now=System.currentTimeMillis();
+        for (var e:snapshot.edges()) edge(g,e,now);
+        for (var n:views.values()) symbol(g,n,now);
+        for (var n:views.values()) badge(g,n,now);
+        pose.popPose();
+        g.disableScissor();
+        frame(g,cx0-1,cy0-1,cx1+1,cy1+1,0xff2a3d63);
+    }
+
+    private int fluidColor(String fluid) {
+        if (fluid.isEmpty()) return LINE_GREY;
+        var f=BuiltInRegistries.FLUID.get(ResourceLocation.parse(fluid));
+        if (f==net.minecraft.world.level.material.Fluids.EMPTY) return LINE_GREY;
+        int tint=IClientFluidTypeExtensions.of(f).getTintColor()|0xff000000;
+        return tint==0xffffffff ? 0xffe8e8e8 : tint;
+    }
+
+    /** One pipe run: horizontal from the first node's centre, then vertical to the second's, with dashes if unverified and chevrons along the flow. */
+    private void edge(GuiGraphics g,PipeTopology.Edge e,long now) {
+        float[] a=pos.get(e.from()),b=pos.get(e.to());
+        if (a==null || b==null) return;
+        int color=fluidColor(e.fluid());
+        int ax=Math.round(a[0]),ay=Math.round(a[1]),bx=Math.round(b[0]),by=Math.round(b[1]);
+        int[][] pts={{ax,ay},{bx,ay},{bx,by}};
+        float total=0;
+        for (int i=0;i<2;i++) total+=Math.abs(pts[i+1][0]-pts[i][0])+Math.abs(pts[i+1][1]-pts[i][1]);
+        for (int s=0;s<total;s++) {
+            if (e.unverified() && s%10>=6) continue;
+            var p=at(pts,s);
+            g.fill(p[0]-1,p[1]-1,p[0]+1,p[1]+1,color);
+        }
+        if (e.direction()==0) return;
+        float shift=(now/40%24);
+        for (float s=shift;s<total;s+=24) {
+            var p=at(pts,s);var q=at(pts,s+1);
+            int dx=Integer.signum(q[0]-p[0])*e.direction(),dy=Integer.signum(q[1]-p[1])*e.direction();
+            if (dx==0 && dy==0) continue;
+            for (int k=0;k<4;k++) { int px=p[0]-dx*k+dy*k,py=p[1]-dy*k+dx*k,qx=p[0]-dx*k-dy*k,qy=p[1]-dy*k-dx*k;g.fill(px,py,px+2,py+2,0xffffffff);g.fill(qx,qy,qx+2,qy+2,0xffffffff); }
+        }
+    }
+
+    private static int[] at(int[][] pts,float s) {
+        for (int i=0;i<pts.length-1;i++) {
+            float len=Math.abs(pts[i+1][0]-pts[i][0])+Math.abs(pts[i+1][1]-pts[i][1]);
+            if (s<=len || i==pts.length-2) {
+                float f=len==0 ? 0 : Math.min(s,len)/len;
+                return new int[] {Math.round(pts[i][0]+(pts[i+1][0]-pts[i][0])*f),Math.round(pts[i][1]+(pts[i+1][1]-pts[i][1])*f)};
+            }
+            s-=len;
+        }
+        return pts[0];
+    }
+
+    private static DeviceType typeOf(PidSnapshot.NodeView n) {
+        try { return DeviceType.valueOf(n.type()); } catch (IllegalArgumentException e) { return DeviceType.EQUIPMENT; }
+    }
+
+    private void symbol(GuiGraphics g,PidSnapshot.NodeView n,long now) {
+        var p=pos.get(n.tag());
+        if (p==null) return;
+        int x=Math.round(p[0])-PidSymbols.W/2,y=Math.round(p[1])-PidSymbols.H/2;
+        var type=typeOf(n);
+        if (n.tag().equals(selected)) frame(g,x-3,y-3,x+PidSymbols.W+3,y+PidSymbols.H+3,BRASS);
+        PidSymbols.draw(g,type,x,y,n.level(),n.opening(),n.loaded());
+        if (n.alarm() && now/350%2==0) frame(g,x-6,y-6,x+PidSymbols.W+6,y+PidSymbols.H+6,RED);
+        if (n.loaded() && (type==DeviceType.CONTROL_VALVE || type==DeviceType.PUMP || type==DeviceType.PIPE_SENSOR)) {
+            var level=minecraft.level;
+            if (level!=null) {
+                var stack=new ItemStack(level.getBlockState(n.device()).getBlock());
+                if (!stack.isEmpty()) {
+                    g.pose().pushPose();g.pose().translate(x+PidSymbols.W+2,y+2,0);g.pose().scale(.75f,.75f,1);
+                    g.renderItem(stack,0,0);
+                    g.pose().popPose();
+                }
+            }
+        }
+        if (type==DeviceType.PIPE_SENSOR) g.drawCenteredString(font,"FT",x+16,y+16,n.loaded() ? TEXT : MUTED);
+    }
+
+    private static String sig(float v) { return v==0 ? "0" : new BigDecimal(v).round(new MathContext(3)).stripTrailingZeros().toPlainString(); }
+
+    private static String modeBadge(String link) {
+        return switch (link) { case "LOCAL" -> "LOCAL"; case "REMOTE" -> "PANEL"; default -> "MAN"; };
+    }
+
+    /** The tag and live values under a node, on an opaque plate so a pipe running behind it stays readable. */
+    private void badge(GuiGraphics g,PidSnapshot.NodeView n,long now) {
+        var p=pos.get(n.tag());
+        if (p==null) return;
+        var lines=new ArrayList<Component>();
+        lines.add(Component.literal(n.tag()).withStyle(ChatFormatting.BOLD));
+        if (!n.loaded()) lines.add(Component.translatable(KEY+"unloaded"));
+        else if (typeOf(n)==DeviceType.CONTROL_VALVE) lines.add(Component.translatable(KEY+"badge.opening",Math.round(n.opening()*100)).append(" "+modeBadge(n.link())));
+        else {
+            var tp=Component.empty();
+            if (!Float.isNaN(n.temperatureC())) tp.append(Component.translatable(KEY+"badge.temp",Math.round(n.temperatureC())));
+            if (!Float.isNaN(n.pressureMPa())) tp.append(Component.literal(" ")).append(Component.translatable(KEY+"badge.pressure",sig(n.pressureMPa())));
+            if (!tp.getSiblings().isEmpty()) lines.add(tp);
+            if (!Float.isNaN(n.level())) lines.add(Component.translatable(KEY+"badge.level",Math.round(n.level()*100)));
+        }
+        int w=0;
+        for (var l:lines) w=Math.max(w,font.width(l));
+        int x=Math.round(p[0])-w/2,y=Math.round(p[1])+PidSymbols.H/2+4,h=lines.size()*10+2;
+        g.fill(x-3,y-1,x+w+3,y+h,0xee0b1830);
+        boolean red=n.alarm() && now/350%2==0;
+        frame(g,x-3,y-1,x+w+3,y+h,red ? RED : 0xff2a3d63);
+        for (int i=0;i<lines.size();i++) g.drawString(font,lines.get(i),Math.round(p[0])-font.width(lines.get(i))/2,y+1+i*10,!n.loaded() ? MUTED : i==0 ? 0xffe8c872 : TEXT,false);
+    }
+
+    private void panel(GuiGraphics g) {
+        int px=x0+windowWidth-SIDE;
+        g.fill(px,y0+TOP+1,x0+windowWidth-3,y0+windowHeight-3,0xff0e1d3a);
+        g.fill(px,y0+TOP+1,px+1,y0+windowHeight-3,0xff2a3d63);
+        var n=selected==null ? null : views.get(selected);
+        int tx=px+8,y=y0+TOP+8;
+        if (n==null) {
+            g.drawWordWrap(font,Component.translatable(KEY+"nothing_selected"),tx,y,SIDE-16,MUTED);
+            if (snapshot!=null && !snapshot.mayEdit()) g.drawWordWrap(font,Component.translatable(KEY+"read_only"),tx,y+40,SIDE-16,0xffe2b93b);
+            return;
+        }
+        g.drawString(font,Component.literal(n.tag()).withStyle(ChatFormatting.BOLD),tx,y,0xffe8c872,false);y+=12;
+        g.drawString(font,Component.translatable("dcs.create_refinery_n_reactors.type."+n.type().toLowerCase(Locale.ROOT)),tx,y,TEXT,false);y+=14;
+        g.drawWordWrap(font,Component.translatable(KEY+"device",n.device().toShortString()),tx,y,SIDE-16,MUTED);y+=20;
+        if (!n.loaded()) { g.drawString(font,Component.translatable(KEY+"unloaded"),tx,y,0xffe2b93b,false);return; }
+        if (typeOf(n)==DeviceType.CONTROL_VALVE) {
+            g.drawString(font,Component.translatable(KEY+"opening",Math.round(n.opening()*100)),tx,y,TEXT,false);y+=11;
+            g.drawString(font,Component.translatable(KEY+"mode",modeBadge(n.link())),tx,y,TEXT,false);y+=11;
+            ControlLoop.Status status=null;
+            try { status=ControlLoop.Status.valueOf(n.status().toUpperCase(Locale.ROOT)); } catch (IllegalArgumentException e) { }
+            if (status!=null) g.drawString(font,ControlText.status(status),tx,y,n.alarm() ? RED : TEXT,false);
+            return;
+        }
+        if (!Float.isNaN(n.temperatureC())) { g.drawString(font,Component.translatable(KEY+"temperature",Math.round(n.temperatureC())),tx,y,TEXT,false);y+=11; }
+        if (!Float.isNaN(n.pressureMPa())) { g.drawString(font,Component.translatable(KEY+"pressure",sig(n.pressureMPa())),tx,y,TEXT,false);y+=11; }
+        if (!Float.isNaN(n.level())) { g.drawString(font,Component.translatable(KEY+"level",Math.round(n.level()*100)),tx,y,TEXT,false);y+=11; }
+        g.drawString(font,n.running() ? Component.translatable(KEY+"running") : Component.translatable(KEY+"stopped",n.status()),tx,y,n.alarm() ? RED : n.running() ? 0xff3cb46e : MUTED,false);
+    }
+
+    private String nodeAt(double mx,double my) {
+        double cx=(mx-cx0-panX)/zoom,cy=(my-cy0-panY)/zoom;
+        String hit=null;
+        for (var n:views.values()) {
+            var p=pos.get(n.tag());
+            if (p!=null && Math.abs(cx-p[0])<=PidSymbols.W/2+4 && Math.abs(cy-p[1])<=PidSymbols.H/2+4) hit=n.tag();
+        }
+        return hit;
+    }
+
+    private boolean inCanvas(double mx,double my) { return mx>=cx0 && mx<cx1 && my>=cy0 && my<cy1; }
+
+    @Override public boolean mouseClicked(double mx,double my,int button) {
+        if (super.mouseClicked(mx,my,button)) return true;
+        if (snapshot==null || !inCanvas(mx,my)) return false;
+        var hit=nodeAt(mx,my);
+        moved=false;
+        if (button==0 && hit!=null) { select(hit);if (mayEdit()) dragging=hit;else panning=true;return true; }
+        if (button==0 || button==1) { panning=true;if (button==0) select(null);return true; }
+        return false;
+    }
+
+    @Override public boolean mouseDragged(double mx,double my,int button,double dx,double dy) {
+        if (dragging!=null) {
+            var p=pos.get(dragging);
+            if (p!=null) { p[0]=Mth.clamp(p[0]+(float) (dx/zoom),-4096,4096);p[1]=Mth.clamp(p[1]+(float) (dy/zoom),-4096,4096);moved=true; }
+            return true;
+        }
+        if (panning) { panX+=(float) dx;panY+=(float) dy;return true; }
+        return super.mouseDragged(mx,my,button,dx,dy);
+    }
+
+    @Override public boolean mouseReleased(double mx,double my,int button) {
+        if (dragging!=null) {
+            var p=pos.get(dragging);
+            if (moved && p!=null) send(new DcsPackets.UpdateNodeLayout(terminal,slot,dragging,p[0],p[1]));
+            dragging=null;
+        }
+        panning=false;
+        return super.mouseReleased(mx,my,button);
+    }
+
+    @Override public boolean mouseScrolled(double mx,double my,double sx,double sy) {
+        if (!inCanvas(mx,my) || sy==0) return super.mouseScrolled(mx,my,sx,sy);
+        float next=Mth.clamp(zoom*(sy>0 ? 1.15f : 1/1.15f),.5f,3f);
+        float rx=(float) (mx-cx0),ry=(float) (my-cy0);
+        panX=rx-(rx-panX)*next/zoom;panY=ry-(ry-panY)*next/zoom;zoom=next;
+        return true;
+    }
+
+    @Override public boolean keyPressed(int key,int scan,int modifiers) {
+        if (renameBox!=null && renameBox.isFocused() && (key==GLFW.GLFW_KEY_ENTER || key==GLFW.GLFW_KEY_KP_ENTER)) { rename();return true; }
+        return super.keyPressed(key,scan,modifiers);
+    }
+}
