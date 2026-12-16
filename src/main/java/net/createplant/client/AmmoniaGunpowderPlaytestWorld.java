@@ -403,13 +403,43 @@ public final class AmmoniaGunpowderPlaytestWorld {
             .setValue(net.createplant.block.DcsTerminalBlock.FACE, net.minecraft.world.level.block.state.properties.AttachFace.WALL).setValue(net.createplant.block.DcsTerminalBlock.FACING, Direction.NORTH);
         level.setBlock(TERMINAL, terminal, 3);
         if (level.getBlockEntity(TERMINAL) instanceof net.createplant.block.entity.DcsTerminalBlockEntity be) for (int i = 0; i < 4; i++) be.addSlot(i, DCS_NETWORK);
+        plantLinks();
+    }
+
+    /**
+     * An instrument link on every other piece of equipment in the plant, so the board shows the whole plant: every machine or vessel whose master is not read yet.
+     * Pumps are left out (they are part of the line), as are plain pipes, which have no master.
+     */
+    private static void plantLinks() {
+        var linked = new java.util.HashSet<BlockPos>();
+        for (var pos : DCS_NODES.values()) linked.add(net.createplant.control.ProcessMeasurement.master(level, pos.relative(level.getBlockState(pos).getValue(net.createplant.block.InstrumentLinkBlock.FACING).getOpposite())));
+        linked.add(COMPRESSOR); // its discharge port carries the compressor's link
+        var masters = new java.util.LinkedHashSet<BlockPos>();
+        var rings = new java.util.ArrayList<BlockPos>();
+        for (int x = 0; x <= 97; x++) for (int z = -13; z <= 14; z++) for (int y = -1; y <= 10; y++) {
+            var master = net.createplant.control.ProcessMeasurement.master(level, at(x, y, z));
+            if (master == null || linked.contains(master) || net.createplant.dcs.DeviceType.classify(level.getBlockEntity(master)) == net.createplant.dcs.DeviceType.PUMP) continue;
+            // Burners heat the towers above them and the compressor's ports belong to the compressor: neither is a facility of its own.
+            if (level.getBlockEntity(master) instanceof com.simibubi.create.content.processing.burner.BlazeBurnerBlockEntity || master.closerThan(COMPRESSOR, 3)) continue;
+            // The absorber reads through its ring ports, one per storey: one link (the highest with room) stands for the tower.
+            if (level.getBlockState(master).is(net.createplant.registry.CEReactor.LARGE_ABSORPTION_RING.get())) { rings.addFirst(master); continue; }
+            masters.add(master);
+        }
+        int placed = 0;
+        for (var master : masters) {
+            LOG.info("AMMONIA GUNPOWDER link {} {}", master.toShortString(), BuiltInRegistries.BLOCK.getKey(level.getBlockState(master).getBlock()));
+            try { mount(master, false); placed++; }
+            catch (IllegalStateException crowded) { LOG.warn("AMMONIA GUNPOWDER no free cell for a link at {} {}", master.toShortString(), level.getBlockState(master)); }
+        }
+        for (var ring : rings) try { mount(ring, false); placed++; break; } catch (IllegalStateException crowded) { }
+        REPORT.put("plantLinks", placed + "/" + (masters.size() + 1));
     }
 
     /** Puts an instrument link on a free cell beside the device (or its multiblock), clear of pipes, set to the plant's frequency. */
     private static BlockPos mount(BlockPos device, boolean exact) {
         BlockPos master = exact ? device : net.createplant.control.ProcessMeasurement.master(level, device);
         PlaytestPlant.require(master != null, "No measurable device at " + device.toShortString());
-        for (int pass = 0; pass < 2; pass++) for (Direction side : new Direction[] {Direction.SOUTH, Direction.EAST, Direction.WEST, Direction.NORTH})
+        for (int pass = 0; pass < 2; pass++) for (Direction side : new Direction[] {Direction.SOUTH, Direction.EAST, Direction.WEST, Direction.NORTH, Direction.UP})
             for (int y = -2; y <= 2; y++) for (int dx = -4; dx <= 4; dx++) for (int dz = -4; dz <= 4; dz++) {
                 BlockPos p = device.offset(dx, y, dz), target = p.relative(side.getOpposite());
                 if (!level.getBlockState(p).isAir()) continue;
@@ -428,7 +458,7 @@ public final class AmmoniaGunpowderPlaytestWorld {
     private static void dcsSetup() {
         var data = net.createplant.dcs.PlantNetworkSavedData.get(level.getServer());
         var network = data.network(DCS_NETWORK);
-        PlaytestPlant.require(network != null && network.nodes.size() == DCS_NODES.size(), "The DCS network has " + (network == null ? "no" : network.nodes.size()) + " nodes");
+        PlaytestPlant.require(network != null && network.nodes.size() >= DCS_NODES.size(), "The DCS network has " + (network == null ? "no" : network.nodes.size()) + " nodes");
         float[][] canvas = {{0, -50}, {0, 50}, {115, 0}, {235, 0}, {355, 0}, {455, 0}, {565, 0}};
         int i = 0;
         var tags = new LinkedHashMap<String, String>();

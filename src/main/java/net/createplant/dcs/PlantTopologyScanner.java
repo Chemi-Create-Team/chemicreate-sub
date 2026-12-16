@@ -71,7 +71,7 @@ public final class PlantTopologyScanner {
             var at=byDevice.get(n.device.pos());
             if (at==null) {
                 at=nodes.size();byDevice.put(n.device.pos(),at);
-                nodes.add(new Node(n.device.pos(),DeviceType.valueOf(n.type),n.tag,level.isLoaded(n.device.pos()) ? level.getBlockState(n.device.pos()).getBlock().asItem() : net.minecraft.world.item.Items.AIR));
+                nodes.add(new Node(n.device.pos(),DeviceType.valueOf(n.type),n.tag,level.isLoaded(n.device.pos()) ? icon(level,n.device.pos()) : net.minecraft.world.item.Items.AIR));
             }
             index.put(n.tag,at);
         }
@@ -83,5 +83,12 @@ public final class PlantTopologyScanner {
             if (seen.add((long)from<<32|to) && (e.direction()!=0 || seen.add((long)to<<32|from))) edges.add(new Edge(from,to,e.fluid(),0,false,e.direction()!=0,List.of()));
         }
         return new Graph(nodes,edges);
+    }
+
+    /** The device's block item, else the item its block picks (a heat exchanger's controller has no item of its own). */
+    private static Item icon(ServerLevel level,BlockPos pos) {
+        var state=level.getBlockState(pos);
+        var item=state.getBlock().asItem();
+        return item!=net.minecraft.world.item.Items.AIR ? item : state.getCloneItemStack(new net.minecraft.world.phys.BlockHitResult(pos.getCenter(),Direction.UP,pos,false),level,pos,null).getItem();
     }
 }
