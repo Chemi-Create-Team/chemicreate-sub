@@ -47,7 +47,7 @@ public class InstrumentBoardRenderer extends SafeBlockEntityRenderer<InstrumentB
     /** The front face of the board model, measured from the block's centre toward its front. */
     private static final float FRONT=.5f-3/16f;
     /** A gauge's tube bank in pixels: width, height and how far it stands out of the board; the line width in blocks. */
-    private static final float TW=5.6f,TH=5.4f,TD=1.2f,PLATE=6.6f;
+    private static final float TW=16f,TH=8f,TD=1.2f;
     private static final ResourceLocation CASING=ResourceLocation.fromNamespaceAndPath("create","block/brass_casing");
     private static TextureAtlasSprite casing;
 
@@ -174,16 +174,16 @@ public class InstrumentBoardRenderer extends SafeBlockEntityRenderer<InstrumentB
             default -> false;
         };
         // A brass casing plate under the bank, so the lines end at the gauge and the tubes read against Create's brass.
-        float x=cx(node.slotX),y=cy(node.slotY),half=PLATE/32,z=FRONT+.5f/16;
+        float x=cx(node.slotX),y=cy(node.slotY),w=TW/32,h=TH/32,z=FRONT+.5f/16;
         if (casing==null) casing=Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(CASING);
         var plate=buffers.getBuffer(RenderType.cutout());
         var last=pose.last();
-        plate.addVertex(last,x-half,y-half,z).setColor(-1).setUv(casing.getU0(),casing.getV1()).setLight(light).setNormal(last,0,0,1);
-        plate.addVertex(last,x+half,y-half,z).setColor(-1).setUv(casing.getU1(),casing.getV1()).setLight(light).setNormal(last,0,0,1);
-        plate.addVertex(last,x+half,y+half,z).setColor(-1).setUv(casing.getU1(),casing.getV0()).setLight(light).setNormal(last,0,0,1);
-        plate.addVertex(last,x-half,y+half,z).setColor(-1).setUv(casing.getU0(),casing.getV0()).setLight(light).setNormal(last,0,0,1);
+        plate.addVertex(last,x-w,y-h,z).setColor(-1).setUv(casing.getU0(),casing.getV1()).setLight(light).setNormal(last,0,0,1);
+        plate.addVertex(last,x+w,y-h,z).setColor(-1).setUv(casing.getU1(),casing.getV1()).setLight(light).setNormal(last,0,0,1);
+        plate.addVertex(last,x+w,y+h,z).setColor(-1).setUv(casing.getU1(),casing.getV0()).setLight(light).setNormal(last,0,0,1);
+        plate.addVertex(last,x-w,y+h,z).setColor(-1).setUv(casing.getU0(),casing.getV0()).setLight(light).setNormal(last,0,0,1);
         var rows=NixieText.rows(lit ? NixieText.text(node,goggles,tick) : "");
-        // In panel pixels: the bank fills the half-block slot but a margin, and stands TD pixels out of the board.
+        // In panel pixels: the bank is 16 x 8 pixels, and stands TD pixels out of the board.
         float rowHeight=TH/rows.length;
         for (int r=0;r<rows.length;r++) {
             pose.pushPose();
