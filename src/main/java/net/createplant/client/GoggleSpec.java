@@ -506,13 +506,13 @@ public final class GoggleSpec {
             Component.translatable(K + "structure", separator.getWidth(), separator.getHeight()), separator);
     }
 
-    /** A storage tank (Create's, graded, cryogenic, boiler tube): standing by with its stock; the contents' conditions against what its grade is rated for. */
+    /** A storage tank (Create's, graded, cryogenic, gas holder, boiler tube): standing by with its stock; the contents' conditions against what its grade is rated for. */
     public static Readout tank(com.simibubi.create.content.fluids.tank.FluidTankBlockEntity tank) {
         var inventory = tank.getTankInventory();
         var fluid = inventory.getFluid();
         var tanks = new ArrayList<Slot>();
         tanks.add(new Slot(Component.translatable(K + "stock"), List.of(fluid), inventory.getCapacity(), FluidStack.EMPTY, false));
-        var drain = tank instanceof net.createplant.block.entity.CryogenicTankBlockEntity cold ? cold.drainTank() : null;
+        var drain = tank instanceof net.createplant.block.entity.CryogenicTankBlockEntity cold ? cold.drainTank() : tank instanceof net.createplant.block.entity.GasHolderBlockEntity holder ? holder.drainTank() : null;
         if (drain != null) tanks.add(slot("condensate", drain.getFluid(), drain.getCapacity()));
         var grade = net.createplant.thermal.TankGrade.of(tank);
         var shown = fluid;
@@ -521,7 +521,11 @@ public final class GoggleSpec {
         String status = "standby";
         Component text = null, process = null;
         var equipment = Component.empty().append(tank.getBlockState().getBlock().getName());
-        if (tank instanceof net.createplant.block.entity.HorizontalTankBlockEntity boiler && boiler.boilerReading() != null) {
+        if (tank instanceof net.createplant.block.entity.GasHolderBlockEntity holder) {
+            var state = holder.status();
+            status = state.equals("ready") ? "standby" : state;
+            text = Component.translatable("gas_bell." + CreatePlant.MOD_ID + "." + state);
+        } else if (tank instanceof net.createplant.block.entity.HorizontalTankBlockEntity boiler && boiler.boilerReading() != null) {
             var reading = boiler.boilerReading();
             meter = tank;
             running = reading.status().equals("running");

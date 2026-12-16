@@ -95,6 +95,7 @@ public final class PlantTutorialGameTests {
             "plant/fractionating_column_binary",
             "plant/fuel_cycle",
             "plant/fusion_maintenance",
+            "plant/gas_bell",
             "plant/helium_cold_box",
             "plant/horizontal_tank",
             "plant/stirred_tank_vessel",

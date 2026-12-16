@@ -2580,7 +2580,8 @@
     "height": 4,
     "components": [
       "cryogenic_tank",
-      "iron_tank"
+      "iron_tank",
+      "gas_holder"
     ],
     "steps": [
       {
@@ -2606,6 +2607,14 @@
           4
         ],
         "key": "step_5"
+      },
+      {
+        "target": [
+          1,
+          1,
+          4
+        ],
+        "key": "step_6"
       },
       {
         "target": [
@@ -2763,7 +2772,8 @@
     "height": 4,
     "components": [
       "stainless_steel_pipe",
-      "cryogenic_tank"
+      "cryogenic_tank",
+      "gas_holder"
     ],
     "steps": [
       {
@@ -7580,6 +7590,7 @@
     "size": 11,
     "height": 7,
     "components": [
+      "gas_holder",
       "oxidation_catalyst"
     ],
     "steps": [

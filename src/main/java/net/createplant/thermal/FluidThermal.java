@@ -59,6 +59,7 @@ public final class FluidThermal {
     /** cp of a liquid's vapour, else the molar rule cp = 4R/M. */
     private static double vapourCp(Fluid fluid) { return VAPOUR_CP.getOrDefault(name(fluid),4*FluidMaterials.R/FluidMaterials.molarMass(fluid)); }
     public static synchronized Properties properties(FluidStack stack) {
+        if (net.createplant.chemistry.WasteGas.contaminated(stack)) {var gas=net.createplant.chemistry.WasteGas.of(stack);return new Properties(293.15,gas.density(),gas.heatCapacity());}
         if(!FluidState.gas(stack)) {
             var liquid=FluidForm.liquidOf(stack.getFluid());
             return liquid==null ? nominalProperties(stack.getFluid()) : nominalProperties(liquid);

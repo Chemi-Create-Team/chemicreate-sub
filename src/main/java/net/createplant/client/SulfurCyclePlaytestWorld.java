@@ -181,7 +181,7 @@ public final class SulfurCyclePlaytestWorld {
         // Hydrogen leaves the cathode side, sulfuric acid the far end.
         line(level, CELL.west(), Direction.EAST, Direction.WEST);
         pump(level, CELL.west(2), Direction.WEST, Direction.UP, Direction.WEST);
-        put(level, HYDROGEN, com.simibubi.create.AllBlocks.FLUID_TANK.getDefaultState());
+        put(level, HYDROGEN, net.createplant.registry.CEGasBell.TANK.get().defaultBlockState());
         line(level, CELL.south(), Direction.NORTH, Direction.SOUTH);
         pump(level, CELL.south(2), Direction.SOUTH, Direction.UP, Direction.SOUTH);
         put(level, ACID, com.simibubi.create.AllBlocks.FLUID_TANK.get().defaultBlockState());

@@ -73,6 +73,13 @@ public final class TankGradeGameTests {
     }
 
     @GameTest(template="test_fractionation")
+    public static void gasHolderRefusesGasBelowZeroCelsius(GameTestHelper h) {
+        var gas=new FluidStack(CEFluids.NITROGEN_GAS.get(),1000);
+        h.assertTrue(TankGrade.HOLDER.incompatibility(FluidState.with(gas,200,1e5)).equals("cold") && !TankGrade.HOLDER.accepts(FluidState.with(gas,200,1e5)),"A water-sealed gas holder refuses nitrogen at 200 K");
+        h.assertTrue(TankGrade.HOLDER.accepts(FluidState.with(gas,290,1e5)),"A gas holder accepts nitrogen at 290 K");h.succeed();
+    }
+
+    @GameTest(template="test_fractionation")
     public static void creativeTankSelectsGasFromABucketAndSuppliesItAfterReload(GameTestHelper h) {
         var be = (CreativeFluidTankBlockEntity) tank(h, AllBlocks.CREATIVE_FLUID_TANK.get());
         var level = h.getLevel();
@@ -123,12 +130,12 @@ public final class TankGradeGameTests {
 
     @GameTest(template="test_fractionation")
     public static void gasCapacityUsesTheTankGradeAndSimulationDoesNotChangeIt(GameTestHelper h) {
-        // A rated receiver takes the gas of its rating: n = pV/RT at the content's temperature.
-        var blocks=List.of(CETransport.IRON_TANK.get());
+        // A holder keeps its fixed ratio; a rated receiver takes the gas of its rating: n = pV/RT at the content's temperature.
+        var blocks=List.of(CEGasBell.TANK.get(),CETransport.IRON_TANK.get());
         for(int index=0;index<blocks.size();index++) {
             var be=tank(h,blocks.get(index));var inventory=be.getTankInventory();int volume=inventory.getCapacity();
             var probe=new FluidStack(CEFluids.NITROGEN_GAS.get(),1000);
-            double pascal=TankGrade.of(be).gasPascal();
+            double pascal=index==0 ? net.createplant.block.entity.GasHolderBlockEntity.PRESSURE : TankGrade.of(be).gasPascal();
             int expected=(int)Math.floor(volume*net.createplant.thermal.ThermalFluidTank.gasPerVolume(pascal,FluidState.kelvin(probe)));
             var gas=new FluidStack(CEFluids.NITROGEN_GAS.get(),expected+1000);
             var saved=be.saveWithoutMetadata(h.getLevel().registryAccess());

@@ -62,6 +62,7 @@ public final class FluidMaterials {
     private static String key(Fluid fluid){var id=BuiltInRegistries.FLUID.getKey(fluid);String path=id.getPath().replaceFirst("^flowing_","");return id.getNamespace().equals(CreatePlant.MOD_ID) ? path : id.getNamespace()+":"+path;}
     public static boolean gas(Fluid fluid){var id=BuiltInRegistries.FLUID.getKey(fluid);return id.getNamespace().equals(CreatePlant.MOD_ID) ? FluidHazards.named(key(fluid)).gas() : fluid.getFluidType().isLighterThanAir();}
     public static double molarMass(FluidStack stack){
+        if(net.createplant.chemistry.WasteGas.contaminated(stack))return net.createplant.chemistry.WasteGas.of(stack).molarMass();
         if (!stack.isEmpty() && net.createplant.mixture.MixtureHelper.isMixture(stack)) {
             double mass = 0;
             for (var part : net.createplant.mixture.MixtureHelper.components(stack)) mass += molarMass(part) * part.getAmount();

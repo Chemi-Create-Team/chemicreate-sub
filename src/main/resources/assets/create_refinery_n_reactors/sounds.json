@@ -108,6 +108,10 @@
     "subtitle": "subtitles.create_refinery_n_reactors.machine.relief_scrubber",
     "sounds": [{ "name": "create_refinery_n_reactors:machine/relief_scrubber", "attenuation_distance": 32 }]
   },
+  "machine.gas_holder": {
+    "subtitle": "subtitles.create_refinery_n_reactors.machine.gas_holder",
+    "sounds": [{ "name": "create_refinery_n_reactors:machine/gas_holder", "attenuation_distance": 32 }]
+  },
   "machine.constructor": {
     "subtitle": "subtitles.create_refinery_n_reactors.machine.constructor",
     "sounds": [{ "name": "create_refinery_n_reactors:machine/constructor", "attenuation_distance": 32 }]

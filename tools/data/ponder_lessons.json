@@ -1555,9 +1555,14 @@
     "zh_cn": "耐压罐储存最高高温、高压的液体，拒绝气体和腐蚀性流体。"
   },
   "guide.tank_materials.step_5": {
-    "en_us": "There is no dedicated gas storage tank. Liquid tanks also take gas, but it wears them until they burst. Send gases straight to the machines' dedicated gas ports.",
-    "ja_jp": "気体を貯める専用のタンクはありません。液体タンクにも気体は入りますが、定格外なので傷み、やがて破裂します。気体は処理設備の専用気体入口へ直接送ります。",
-    "zh_cn": "没有专门储存气体的储罐。液体罐也能装气体，但会受损并最终破裂。请把气体直接送到设备的专用气体入口。"
+    "en_us": "Store gases only in the telescoping gas holder. Liquid tanks also take gas, but it wears them. Dedicated machine gas ports still accept their process gases.",
+    "ja_jp": "気体の保管は伸縮式ガスホルダーだけです。液体タンクにも気体は入りますが、定格外なので傷みます。処理設備の専用気体入口は使えます。",
+    "zh_cn": "气体只能储存在伸缩式储气柜中。包括不锈钢、耐压及低温罐在内的液体罐拒收气体，工艺专用气体入口仍可使用。"
+  },
+  "guide.tank_materials.step_6": {
+    "en_us": "The gas holder takes gas at about 1.02 bar: about its own volume at ambient, less when the gas is hot.",
+    "ja_jp": "ガスホルダーは約1.02 barで、常温なら自身の容積ほどの気体が入ります。高温だと入る量は減ります。",
+    "zh_cn": "储气柜约1.02 bar，常温下可存放与自身容积相当的气体，气体越热存得越少。液体储罐不储气。"
   },
   "guide.tank_materials.step_7": {
     "en_us": "Goggles show the accepted grades and corrosion resistance. After a refused insertion, check the rejection reason there.",
@@ -3348,6 +3353,61 @@
     "en_us": "Pipe in 250 mB of water and mix without heating to obtain one fluorite.",
     "ja_jp": "水250 mBを配管で入れ、加熱せずに混ぜると蛍石1個ができます。",
     "zh_cn": "用管道输入250 mB水，无需加热，搅拌即可获得1个萤石。"
+  },
+  "gas_bell.title": {
+    "en_us": "A telescopic water-sealed gas holder",
+    "ja_jp": "水封式の3段伸縮ガスホルダー",
+    "zh_cn": "水封式三段伸缩储气柜"
+  },
+  "gas_bell.build": {
+    "en_us": "Build a 1×1 to 7×7 holder, two to eight layers high. Place on top to add a matching layer. No external rails are needed.",
+    "ja_jp": "幅1×1～7×7、高さ2～8段に並べます。上面へ置くと同じ幅で増設でき、外付けレールは不要です。",
+    "zh_cn": "搭建1×1～7×7、2～8层储气柜，对顶面放置可整层加高，无需外接导轨。"
+  },
+  "gas_bell.seal": {
+    "en_us": "The sleeves rise as gas fills the holder and nest inside when empty.",
+    "ja_jp": "筒はガスが増えると伸び、空になると外槽へ収まります。",
+    "zh_cn": "气量增加时套筒升起，排空后收回外罐。"
+  },
+  "gas_bell.pipes": {
+    "en_us": "Connect the fixed shell's side or bottom. A pump below the base can draw out water that settles from wet gas.",
+    "ja_jp": "固定された外槽の側面・底面へ配管します。蒸気交じりのガスからたまった水は、底面のポンプで回収できます。",
+    "zh_cn": "将管道接在固定外罐的侧面或底面。含蒸汽气体形成的冷凝水可以用底部泵抽出。"
+  },
+  "gas_bell.first": {
+    "en_us": "Filling raises the innermost sleeve first. No rotational power is required.",
+    "ja_jp": "ガスを入れると内側の筒から上がります。回転動力は不要です。",
+    "zh_cn": "充气时最内层套筒先升起，无需旋转动力。"
+  },
+  "gas_bell.second": {
+    "en_us": "More gas raises each sleeve in turn.",
+    "ja_jp": "ガスが増えると、次の筒も順に上がります。",
+    "zh_cn": "气量继续增加时，其余套筒依次升起。"
+  },
+  "gas_bell.full": {
+    "en_us": "Leave room above for extension. An obstruction stops both rising and filling.",
+    "ja_jp": "上には伸びる分の空間を空けます。障害物があると上昇と搬入が止まります。",
+    "zh_cn": "上方留足伸展空间，遇到障碍会停止上升与进气。"
+  },
+  "gas_bell.empty": {
+    "en_us": "Draining lowers the sleeves back into the outer shell.",
+    "ja_jp": "ガスを抜くと筒が下がり、外槽へ戻ります。",
+    "zh_cn": "抽出气体后套筒下降并收回外罐。"
+  },
+  "gas_bell.contaminate": {
+    "en_us": "Different gas is refused while any previous gas remains. Drain completely before changing the gas type.",
+    "ja_jp": "別の気体が残っていると搬入できません。切り替える前にすべて抜きます。",
+    "zh_cn": "旧气体未排空时，另一种气体会被拒收。换气前需完全排空。"
+  },
+  "gas_bell.reaction": {
+    "en_us": "Unsuitable gases are refused without an explosion. The holder accepts non-corrosive atmospheric gas at low or ambient grade.",
+    "ja_jp": "合わない気体は拒否され、爆発しません。低温～常温・常圧で腐食性のない気体を使います。",
+    "zh_cn": "不适合的气体会被拒收，不会爆炸。使用低温至常温、常压、无腐蚀性的气体。"
+  },
+  "gas_bell.purge": {
+    "en_us": "Sneak-right-click with a wrench to purge the contents. Normal wrench use toggles windows.",
+    "ja_jp": "Shift＋レンチ右クリックで中身をパージします。通常のレンチ操作は窓の切り替えです。",
+    "zh_cn": "潜行持扳手右键可吹扫清空，普通扳手操作切换观察窗。"
   },
   "guide.pipe_pressure.step_0": {
     "en_us": "Feed a fluid with the required pressure grade and check the pipe pressure gauge. The burner heats fluid; it does not raise its pressure grade.",

@@ -23,6 +23,7 @@ public class CreatePlant {
         net.createplant.registry.CETransport.register(modEventBus);
         net.createplant.registry.CEPressure.register(modEventBus);
         net.createplant.registry.CEFlare.register(modEventBus);
+        net.createplant.registry.CEGasBell.register(modEventBus);
         net.createplant.registry.CEDisplays.register(modEventBus);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.createplant.block.entity.PipeGasFlow::attach);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.createplant.transport.PipeConnections::attach);

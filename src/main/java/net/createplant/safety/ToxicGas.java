@@ -26,7 +26,7 @@ import net.neoforged.neoforge.event.entity.living.MobEffectEvent;
 import net.neoforged.neoforge.fluids.FluidStack;
 
 /**
- * Toxic gases let out to the air by a flare, a vented reactor or a mishandled batch. They fill a {@link GasCloud} that
+ * Toxic gases let out to the air by a flare, a gas holder, a vented reactor or a mishandled batch. They fill a {@link GasCloud} that
  * gives the living things breathing inside it the toxic gas effect; the cloud thins away with time, faster under the open sky. A gas
  * mask with filter left keeps the gas out, and each second it does so uses up a little of its filter.
  */
@@ -70,10 +70,11 @@ public final class ToxicGas {
 
     private ToxicGas() { }
 
-    /** Gives every toxic and flammable gas its cloud: run while the mod is constructed, on both sides. */
+    /** Gives every toxic and flammable gas, and the contaminated waste gas, its cloud: run while the mod is constructed, on both sides. */
     public static void registerCloudStyles() {
         GASES.forEach((path, gas) -> style(path, gas.floor(), gas.colour()));
         FUEL_FLOOR.forEach((path, floor) -> style(path, floor, null));
+        style("contaminated_gas", true, null);
     }
 
     private static void style(String path, boolean floor, Integer colour) {
@@ -86,6 +87,7 @@ public final class ToxicGas {
         // A mixture is as toxic as its worst part, so carbon monoxide in syngas or a nitrogen stream still poisons.
         if (net.createplant.mixture.MixtureHelper.isMixture(fluid))
             return net.createplant.mixture.MixtureHelper.partsOrNone(fluid).stream().mapToInt(ToxicGas::strength).max().orElse(-1);
+        if (net.createplant.chemistry.WasteGas.contaminated(fluid)) return (net.createplant.chemistry.WasteGas.of(fluid).hazards()>>2)-1;
         Gas gas = GASES.get(BuiltInRegistries.FLUID.getKey(fluid.getFluid()).getPath().replace("flowing_", ""));
         return gas == null ? -1 : gas.strength();
     }

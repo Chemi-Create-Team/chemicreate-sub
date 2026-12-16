@@ -77,7 +77,7 @@ import org.slf4j.LoggerFactory;
  * Opt-in creative flat world with a fertilizer plant built up from raw materials to NPK fertilizer:
  * air is drawn through a nozzle, compressed and separated for nitrogen, water is electrolysed for oxygen
  * and hydrogen; sulfur burns in that oxygen, its dioxide is absorbed into sulfurous acid and electrolysed to sulfuric acid, which with bone meal
- * gives phosphoric acid and with calcite phosphate fertilizer; hydrogen and nitrogen meet in a gas tank as one mixture, are compressed and turned to ammonia over
+ * gives phosphoric acid and with calcite phosphate fertilizer; hydrogen and nitrogen meet in a gas holder as one mixture, are compressed and turned to ammonia over
  * an iron catalyst, chilled with liquid nitrogen and separated with the unreacted gas recycled; calcined calcite gives the carbon dioxide that turns the ammonia into
  * urea; dried kelp gives potash; and a Create mixer blends urea, phosphate fertilizer and potash into NPK fertilizer.
  * Every fluid moves through a Create pump on a stainless line and every item through a hopper, a basin or a chest.
@@ -95,7 +95,7 @@ public final class FertilizerPlaytestWorld {
     // Water electrolysis for oxygen and hydrogen, and the sulfur cycle.
     private static final BlockPos WATER_CELL = new BlockPos(OX + 24, Y + 1, 4), SO2_VESSEL = new BlockPos(OX + 34, Y + 2, -2), SO2_TOWER = new BlockPos(OX + 37, Y + 2, -12);
     private static final BlockPos ACID_CELL = new BlockPos(OX + 48, Y + 1, -12), PHOSPHORIC = new BlockPos(OX + 58, Y + 2, -6);
-    // Ammonia: the nitrogen-hydrogen gas tank, its compressor, the converter and the separator.
+    // Ammonia: the nitrogen-hydrogen gas holder, its compressor, the converter and the separator.
     private static final BlockPos FEED_COMPRESSOR = new BlockPos(OX + 77, Y + 3, -11), CONVERTER = new BlockPos(OX + 82, Y + 2, -14);
     private static final BlockPos COOLER = new BlockPos(OX + 88, Y, -10), SEPARATOR = new BlockPos(OX + 98, Y + 2, -12);
     // Carbon dioxide, urea, phosphate fertilizer, potash and the NPK mixer.
@@ -296,7 +296,7 @@ public final class FertilizerPlaytestWorld {
         put(level, COOLANT, AllBlocks.CREATIVE_FLUID_TANK.getDefaultState());
         plant.route(Direction.DOWN, shellIn.above(2), List.of(shellIn), Direction.DOWN);
         var warm = plant.route(Direction.UP, shellOut, List.of(shellOut.above(2), shellOut.above(2).south(3), shellOut.south(3).atY(Y)), Direction.SOUTH);
-        // The boiled-off nitrogen is far below 0 deg C, which no gas tank is rated for: it drains to a void.
+        // The boiled-off nitrogen is far below 0 deg C, which no gas holder is rated for: it drains to a void.
         GunpowderPlant.tee(warm.getLast(), Direction.SOUTH);
         GunpowderPlant.creative(warm.getLast().south(), false);
         var separator = HaberBoschGameTests.separator(level, SEPARATOR);

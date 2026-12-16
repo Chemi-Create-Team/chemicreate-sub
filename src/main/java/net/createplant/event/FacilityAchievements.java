@@ -24,6 +24,7 @@ public final class FacilityAchievements {
         of("fractionating_column", FractionatingColumnBlockEntity.class, FractionatingColumnBlockEntity::ready),
         of("ammonia_separator", AmmoniaSeparatorBlockEntity.class, AmmoniaSeparatorBlockEntity::ready),
         of("reaction_tower", ReactionTowerBlockEntity.class, tower -> tower.owner() == tower),
+        of("gas_holder", GasHolderBlockEntity.class, GasHolderBlockEntity::formed),
         of("stirred_tank", StirredTankBlockEntity.class, StirredTankBlockEntity::formed),
         of("absorption_tower", AbsorptionTowerBlockEntity.class, AbsorptionTowerBlockEntity::formed),
         of("heat_exchanger", ReactorMachineBlockEntity.class, be -> be.formed() && be.getBlockState().is(CEHeating.EXCHANGER_CONTROLLER)),

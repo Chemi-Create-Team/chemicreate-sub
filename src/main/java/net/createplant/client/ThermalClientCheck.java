@@ -45,7 +45,7 @@ public final class ThermalClientCheck {
             BlockPos center=player.blockPosition().offset(0,0,4);
             var liquid=FluidState.with(new FluidStack(Fluids.WATER,1000),298.15,1e5);
             var gas=FluidState.with(new FluidStack(Fluids.WATER,1000),823.15,1e5);
-            var process=AllBlocks.FLUID_TANK.get();
+            var process=net.createplant.registry.CEGasBell.TANK.get();
             for(int side:new int[]{-2,2}) {
                 var sample=side<0 ? liquid : gas;
                 var source=center.offset(side,0,0);

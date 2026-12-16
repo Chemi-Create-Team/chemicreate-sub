@@ -35,8 +35,8 @@ public final class MachineReadings {
         "vessel_fouling","vessel_drain","vessel_waste","fluid_8","item_3","item_4",
         "item_5","item_6","item_7","item_8","item_9","item_10",
         "item_11","item_12","dispatch_completed","dispatch_order","boiler_heat",
-        "cold_box_power","flare_height","flare_burnt","flare_vented","redstone_signal",
-        "console_mode","console_bank_target","console_control_target","console_alarms",
+        "cold_box_power","flare_height","flare_burnt","flare_vented","redstone_signal","bell_height",
+        "bell_travel","console_mode","console_bank_target","console_control_target","console_alarms",
         "console_trace_samples","console_total_flow","reactor_surface_temperature","electrolysis_voltage","electrolysis_current","electrolysis_plates",
         "electrolysis_limit","electrolysis_rate","electrolysis_cathode","electrolysis_anode","electrolysis_soda","cascade_units","cascade_stages","cascade_required","process_name","stress","superheated","electrolysis_metal","electrolysis_metal_storage","electrolysis_recovered_acid","separation","gasifier_temperature",
         "production_fluid","production_fluid_max","production_items","production_items_max","production_power","production_power_max","production_bottleneck",
@@ -108,6 +108,7 @@ public final class MachineReadings {
     public static Component status(BlockEntity original) {
         if (owner(original) instanceof GasifierBlockEntity gasifier) return GasifierBlockEntity.message(gasifier.status());
         if (owner(original) instanceof WetProcessBlockEntity wet) return Component.translatable("wet_process.create_refinery_n_reactors.status." + wet.status());
+        if (original instanceof GasHolderBlockEntity part) {var bell=part.getControllerBE();return Component.translatable("gas_bell.create_refinery_n_reactors."+(bell==null ? "unloaded" : bell.status()));}
         if (original instanceof FlareTipBlockEntity flare) return Component.translatable("flare.create_refinery_n_reactors."+flare.status());
         if (original instanceof CryogenicColdBoxBlockEntity box) return Component.translatable("cold_box.create_refinery_n_reactors.status." + box.status());
         if (original instanceof HorizontalTankBlockEntity boiler) {
@@ -173,6 +174,13 @@ public final class MachineReadings {
             };
         }
 
+        if (original instanceof GasHolderBlockEntity part) {var bell=part.getControllerBE();if (bell==null) return null;return switch (key) {
+            case "formed" -> new Reading(bell.formed() ? 1 : 0,1);
+            case "fluid_0" -> new Reading(bell.gas().getFluidAmount(),bell.capacity());
+            case "bell_height" -> new Reading(bell.offset(),bell.travel());
+            case "bell_travel" -> new Reading(bell.travel(),0);
+            default -> null;
+        };}
         if (original instanceof FlareTipBlockEntity flare) return switch (key) {
             case "flow_rate" -> new Reading(flare.flow(),FlareTipBlockEntity.MAX_FLOW);
             case "flare_height" -> new Reading(flare.flameHeight(0),FlareTipBlockEntity.MAX_FLAME);

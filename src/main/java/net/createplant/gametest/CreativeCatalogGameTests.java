@@ -58,12 +58,18 @@ public class CreativeCatalogGameTests {
             &&before(order,"aluminum_ingot","gas_mask"),"Materials run from liquid and gas buckets through ores, powders and metals to wearables: "+order);
         var sections=((net.createplant.registry.SectionedCreativeTab)base).sections().stream().map(section->section.key()).toList();
         h.assertTrue(sections.equals(List.of("equipment","materials","construction")),"Only equipment/tools, materials/fluids and construction headings are displayed");
-                check(h,catalogue,List.of("stirred_tank","electrolysis_cell","electrolysis_cell_controller","fuel_cell","reactor_impeller","centrifugal_compressor","expansion_turbine","diorite_casing","large_flywheel"));
+                check(h,catalogue,List.of("stirred_tank","electrolysis_cell","electrolysis_cell_controller","fuel_cell","reactor_impeller","centrifugal_compressor","expansion_turbine","gas_holder","diorite_casing","large_flywheel"));
         check(h,catalogue,List.of("uranium_ore","iron_catalyst","fuel_rod","asbestos_wrapped_electrode","hydrogen_gas_bucket","empty_waste_canister","vitrified_waste_canister","gas_mask","serpentinite"));
-        for(String id:List.of("ammonia_oxidizer","catalytic_cracker","distillation_tower","asbestos_mesh","electrolyzer"))
+        for(String id:List.of("ammonia_oxidizer","catalytic_cracker","distillation_tower","asbestos_mesh","electrolyzer","gas_holder_anchor","gas_holder_guide_rail"))
             h.assertTrue(!BuiltInRegistries.ITEM.containsKey(CreatePlant.location(id)),"Retired equipment stays unregistered: "+id);
         for(String id:List.of("uranium_hexafluoride_bucket","enriched_uranium_hexafluoride_bucket","depleted_uranium_hexafluoride_bucket","compact_enriched_uranium_hexafluoride_bucket"))
             h.assertTrue(!BuiltInRegistries.ITEM.containsKey(CreatePlant.location(id)) || BuiltInRegistries.ITEM.get(CreatePlant.location(id)) instanceof net.createplant.item.GasBucketItem,"UF6 streams use the shared gas bucket like every process gas: "+id);
+        for(String id:List.of("gas_holder_shell","gas_holder_anchor","gas_holder_guide_rail"))
+            h.assertTrue(!BuiltInRegistries.BLOCK.containsKey(CreatePlant.location(id)) && !BuiltInRegistries.BLOCK_ENTITY_TYPE.containsKey(CreatePlant.location(id)),"Retired gas holder blocks and entities stay unregistered: "+id);
+        h.assertTrue(BuiltInRegistries.BLOCK.containsKey(CreatePlant.location("gas_holder"))
+            && BuiltInRegistries.BLOCK_ENTITY_TYPE.containsKey(CreatePlant.location("gas_holder"))
+            && BuiltInRegistries.ENTITY_TYPE.containsKey(CreatePlant.location("gas_holder_sleeve"))
+            && BuiltInRegistries.FLUID.containsKey(CreatePlant.location("contaminated_gas")),"The telescopic holder, its moving sleeves and waste stream remain registered");
         var items=own.stream().sorted(java.util.Comparator.comparing(item->BuiltInRegistries.ITEM.getKey(item).toString())).map(item->Map.of(
             "id",BuiltInRegistries.ITEM.getKey(item).toString(),"translation",item.getDescriptionId(),"tab",catalogue.contains(item)?"base":"hidden")).toList();
         var blocks=BuiltInRegistries.BLOCK.keySet().stream().filter(id->id.getNamespace().equals(CreatePlant.MOD_ID)).map(Object::toString).sorted().toList();

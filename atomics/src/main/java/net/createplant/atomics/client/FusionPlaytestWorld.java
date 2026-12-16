@@ -328,7 +328,7 @@ public final class FusionPlaytestWorld {
 
     private static void put(ServerLevel level, BlockPos pos, BlockState state) { level.setBlock(pos, state, Block.UPDATE_ALL); }
 
-    private static void gasTank(ServerLevel level, BlockPos pos, Direction.Axis axis) { put(level, pos, com.simibubi.create.AllBlocks.FLUID_TANK.getDefaultState()); }
+    private static void gasTank(ServerLevel level, BlockPos pos, Direction.Axis axis) { put(level, pos, net.createplant.registry.CEGasBell.TANK.get().defaultBlockState()); }
     private static void tank(ServerLevel level, BlockPos pos) { put(level, pos, AllBlocks.CREATIVE_FLUID_TANK.getDefaultState()); }
 
     private static BlockState pipe(Direction... sides) {
