@@ -107,6 +107,7 @@ public class GraphicPanelGameTests {
             h.assertTrue(screen.edges.size()==1,"One edge between the tanks: "+screen.edges.size());
             var e=screen.edges.get(0);
             h.assertTrue(e.directed() && screen.nodes.get(e.from()).info.root().equals(h.absolutePos(CHAIN)) && screen.nodes.get(e.to()).info.root().equals(h.absolutePos(CHAIN.south(6))),"The pump points the line at the far tank: "+e);
+            h.assertTrue(e.fittings().stream().anyMatch(f->f.item().equals("create:mechanical_pump") && f.at()>0 && f.at()<1),"The pump shows on the line: "+e.fittings());
             h.succeed();
         });
     }
@@ -157,13 +158,16 @@ public class GraphicPanelGameTests {
     }
 
     @GameTest(template="test_petrochemical",timeoutTicks=20)
-    public static void flowRunsLeftToRightWithRoomForLinesAndLinesNeitherOverlapNorCrossGauges(GameTestHelper h) {
+    public static void boardKeepsThePlantsArrangementWithRoomForLinesAndLinesNeitherOverlapNorCrossGauges(GameTestHelper h) {
+        // Three tanks in a row along x and a fourth further away (north): facing south, x runs left to right and north is up.
         var nodes=new java.util.ArrayList<PlantTopologyScanner.Node>();
         for (int i=0;i<3;i++) nodes.add(new PlantTopologyScanner.Node(new BlockPos(10-i*5,0,0),DeviceType.TANK,"TK-"+(101+i),Items.AIR));
+        nodes.add(new PlantTopologyScanner.Node(new BlockPos(5,0,-8),DeviceType.TANK,"TK-104",Items.AIR));
         var edge=(java.util.function.BiFunction<Integer,Integer,PlantTopologyScanner.Edge>)(a,b)->new PlantTopologyScanner.Edge(a,b,"",0,false,true,List.of());
-        var chain=GraphicLayout.layout(new PlantTopologyScanner.Graph(nodes,List.of(edge.apply(0,1),edge.apply(1,2))),Direction.SOUTH,16,8);
-        h.assertTrue(chain.fits() && chain.x()[1]-chain.x()[0]>=2 && chain.x()[2]-chain.x()[1]>=2 && chain.y()[0]==chain.y()[1] && chain.y()[1]==chain.y()[2],
-            "A chain runs left to right in flow order on one row with gaps, whatever the world order: "+java.util.Arrays.toString(chain.x())+java.util.Arrays.toString(chain.y()));
+        var plan=GraphicLayout.layout(new PlantTopologyScanner.Graph(nodes,List.of(edge.apply(0,1),edge.apply(1,2))),Direction.SOUTH,16,8);
+        h.assertTrue(plan.fits() && plan.x()[0]-plan.x()[1]>=2 && plan.x()[1]-plan.x()[2]>=2 && plan.y()[0]==plan.y()[1] && plan.y()[1]==plan.y()[2],
+            "The row keeps the world's order with a free slot between gauges: "+java.util.Arrays.toString(plan.x())+java.util.Arrays.toString(plan.y()));
+        h.assertTrue(plan.x()[3]==plan.x()[1] && plan.y()[3]>plan.y()[1],"The far tank stands above the one it lines up with: "+java.util.Arrays.toString(plan.x())+java.util.Arrays.toString(plan.y()));
         // Gauges 0 and 1 with gauge 2 between them, and gauges 3 and 4 a row above: neither line may run over gauge 2 or share a slot with the other.
         var routes=GraphicLayout.route(6,4,new int[]{0,4,2,0,4},new int[]{1,1,1,2,2},new int[][]{{0,1},{3,4}});
         var seen=new java.util.HashSet<Long>();

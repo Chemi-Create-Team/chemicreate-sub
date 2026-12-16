@@ -98,6 +98,11 @@ public final class GraphicPanelPonderScenes {
     private static CompoundTag edge(int from, int to, boolean closed) {
         var e = new CompoundTag();
         e.putInt("from", from);e.putInt("to", to);e.putString("fluid", "minecraft:water");e.putInt("flow", 0);e.putBoolean("flowing", !closed);e.putBoolean("directed", true);
+        // The unlinked valve half way along the run shows as its icon on the line.
+        var fittings = new ListTag();
+        var valve = new CompoundTag();valve.putString("item", "create_refinery_n_reactors:smart_control_pipe");valve.putFloat("at", .5f);
+        fittings.add(valve);
+        e.put("fittings", fittings);
         return e;
     }
 

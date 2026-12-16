@@ -29,11 +29,11 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The instrument board: Create's display board model, standing on its own or against a wall. Boards of the same facing that touch in their plane join into one screen of at most 16x12 blocks
+ * The instrument board: Create's display board model, standing on its own or against a wall. Boards of the same facing that touch in their plane join into one screen of at most 24x12 blocks
  * (2x2 gauge slots per block) whose controller is the bottom-left block seen from the front; the controller's entity holds the frequency, the plant and its layout, and draws the screen.
  */
 public class InstrumentBoardBlock extends HorizontalDirectionalBlock implements IBE<InstrumentBoardBlockEntity> {
-    public static final int MAX_W=16,MAX_H=12;
+    public static final int MAX_W=24,MAX_H=12;
     private static final Map<Direction,VoxelShape> SHAPES=Map.of(Direction.NORTH,Block.box(0,0,3,16,16,13),Direction.SOUTH,Block.box(0,0,3,16,16,13),Direction.EAST,Block.box(3,0,0,13,16,16),Direction.WEST,Block.box(3,0,0,13,16,16));
 
     public InstrumentBoardBlock(Properties properties) {

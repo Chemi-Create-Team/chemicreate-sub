@@ -82,10 +82,10 @@ public final class AmmoniaGunpowderPlaytestWorld {
     private static final Map<String, Object> REPORT = new LinkedHashMap<>();
     /** Where to stand and what to look at for each screenshot; y counts from the floor. */
     private static final String[] SHOTS = {"overview", "gasholders", "dcs-room", "graphic-panel-tags", "graphic-panel", "graphic-panel-hover"};
-    private static final double[][] VIEWS = {{50, 30, 31, 48, 0, -3}, {29, 7, 8, 21, 2, -3}, {41, 0, 15, 41, -0.05, 18}, {33, 1.4, 13.8, 33, 1.4, 9}, {33, 1.4, 13.8, 33, 1.4, 9}, {33, 1.4, 13.8, 33, 1.4, 9}};
+    private static final double[][] VIEWS = {{50, 30, 31, 48, 0, -3}, {29, 7, 8, 21, 2, -3}, {41, 0, 15, 41, -0.05, 18}, {25.5, 1.4, 15.6, 25.5, 1.4, 9}, {25.5, 1.4, 15.6, 25.5, 1.4, 9}, {25.5, 1.4, 15.6, 25.5, 1.4, 9}};
     private static final Map<String, Integer> PEAK = new LinkedHashMap<>();
     /** The control room on the plant's south side: terminal on its inner south wall, window to the north. */
-    private static final BlockPos TERMINAL = at(41, 1, 19), PANEL = at(25, 0, 9);
+    private static final BlockPos TERMINAL = at(41, 1, 19), PANEL = at(15, 0, 9);
     private static volatile BlockPos linkRoot;
     /** The plant's frequency: every instrument link and the board are set to it, so they share one plant network. */
     private static final net.minecraft.world.item.ItemStack FREQ_A = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BLUE_DYE), FREQ_B = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_INGOT);
@@ -387,11 +387,11 @@ public final class AmmoniaGunpowderPlaytestWorld {
         // The room: stainless walls, a window to the plant, lanterns in the roof, a gap for a door in the east wall.
         var wall = BuiltInRegistries.BLOCK.get(net.minecraft.resources.ResourceLocation.parse("create_refinery_n_reactors:stainless_steel_block")).defaultBlockState();
         int stray = 0;
-        for (int x = 24; x <= 44; x++) for (int z = 8; z <= 20; z++) for (int y = 0; y <= 7; y++) if (!level.getBlockState(at(x, y, z)).isAir()) stray++;
+        for (int x = 12; x <= 44; x++) for (int z = 8; z <= 20; z++) for (int y = 0; y <= 7; y++) if (!level.getBlockState(at(x, y, z)).isAir()) stray++;
         LOG.info("AMMONIA GUNPOWDER control room site holds {} blocks", stray);
-        for (int x = 24; x <= 44; x++) for (int z = 8; z <= 20; z++) {
+        for (int x = 12; x <= 44; x++) for (int z = 8; z <= 20; z++) {
             plant.put(at(x, -1, z), Blocks.SMOOTH_STONE.defaultBlockState());
-            boolean edge = x == 24 || x == 44 || z == 8 || z == 20;
+            boolean edge = x == 12 || x == 44 || z == 8 || z == 20;
             for (int y = 0; y <= 6; y++) {
                 BlockPos c = at(x, y, z);
                 if (edge) plant.put(c, wall);
@@ -401,8 +401,8 @@ public final class AmmoniaGunpowderPlaytestWorld {
         }
         for (int x = 41; x <= 43; x++) for (int y = 1; y <= 2; y++) plant.put(at(x, y, 8), net.createplant.registry.CEBlocks.INDUSTRIAL_GLASS.get().defaultBlockState());
         for (int y = 0; y <= 1; y++) level.removeBlock(at(44, y, 10), false);
-        // The instrument board: 16x6 blocks on the inner north wall, facing south, wide enough for the plant's 14 stages in flow order.
-        for (int x = 25; x <= 40; x++) for (int y = 0; y <= 5; y++)
+        // The instrument board: 22x6 blocks on the inner north wall, facing south, wide enough for the plant laid out as it stands with room for the lines.
+        for (int x = 15; x <= 36; x++) for (int y = 0; y <= 5; y++)
             level.setBlock(at(x, y, 9), net.createplant.registry.CEHeating.INSTRUMENT_BOARD.get().defaultBlockState().setValue(net.createplant.block.InstrumentBoardBlock.FACING, Direction.SOUTH), 3);
         var terminal = net.createplant.registry.CEHeating.DCS_TERMINAL.get().defaultBlockState()
             .setValue(net.createplant.block.DcsTerminalBlock.FACE, net.minecraft.world.level.block.state.properties.AttachFace.WALL).setValue(net.createplant.block.DcsTerminalBlock.FACING, Direction.NORTH);
@@ -493,7 +493,7 @@ public final class AmmoniaGunpowderPlaytestWorld {
     /** Sets the instrument board to the plant's frequency, now that the pipes carry fluid, lays it out and puts the product tank in pull mode. */
     private static void graphicPanel() {
         var screen = (net.createplant.block.entity.InstrumentBoardBlockEntity) level.getBlockEntity(PANEL);
-        PlaytestPlant.require(screen != null && screen.isController() && screen.w == 16 && screen.h == 6, "The instrument board did not join into 16x6");
+        PlaytestPlant.require(screen != null && screen.isController() && screen.w == 22 && screen.h == 6, "The instrument board did not join into 22x6");
         var product = net.createplant.dcs.PlantNetworkSavedData.get(level.getServer()).network(DCS_NETWORK).nodes.get(net.minecraft.core.GlobalPos.of(level.dimension(), DCS_NODES.get("NH3")));
         PlaytestPlant.require(product != null && product.device != null, "The product tank's link reads nothing");
         linkRoot = product.device.pos();

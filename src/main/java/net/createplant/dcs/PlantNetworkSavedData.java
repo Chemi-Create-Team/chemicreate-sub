@@ -104,7 +104,7 @@ public class PlantNetworkSavedData extends SavedData {
             var r=group.rules.get(i);
             group.rules.set(i,new Interlocks.Rule(r.id(),old.equals(r.source()) ? tag : r.source(),r.metric(),r.fluid(),r.gt(),r.threshold(),old.equals(r.target()) ? tag : r.target(),r.tripSetting(),r.enabled(),r.tripped()));
         }
-        group.edges=group.edges.stream().map(e->new PipeTopology.Edge(old.equals(e.from()) ? tag : e.from(),old.equals(e.to()) ? tag : e.to(),e.fluid(),e.length(),e.direction(),e.unverified())).toList();
+        group.edges=group.edges.stream().map(e->new PipeTopology.Edge(old.equals(e.from()) ? tag : e.from(),old.equals(e.to()) ? tag : e.to(),e.fluid(),e.length(),e.direction(),e.unverified(),e.path())).toList();
         setDirty();
     }
 

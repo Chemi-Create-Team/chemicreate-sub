@@ -31,6 +31,10 @@ import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.phys.AABB;
 
 /**
@@ -65,6 +69,7 @@ public class InstrumentBoardRenderer extends SafeBlockEntityRenderer<InstrumentB
         pose.pushPose();
         pose.translate(.5,.5,.5);
         pose.mulPose(Axis.YP.rotationDegrees(-facing.toYRot()));
+        fittings(be,pose,buffers,light);
         for (var node:be.nodes) tube(node,pose,buffers,light,goggles,tick);
         if (be.nodes.isEmpty()) message(pose,buffers,be.required>0 ? Component.translatable("gp.create_refinery_n_reactors.too_small",be.required) : Component.translatable("gp.create_refinery_n_reactors.empty"),(be.w-1)/2f,(be.h-1)/2f,be.w-.3f,.085f,be.required>0 ? WARN : TEXT);
         pose.popPose();
@@ -110,6 +115,32 @@ public class InstrumentBoardRenderer extends SafeBlockEntityRenderer<InstrumentB
             }
         }
         pose.popPose();
+    }
+
+    /**
+     * The pumps and valves in the pipe runs, as their own block icons standing on the line where they sit along the run (each pipe run's fittings spread
+     * over the route's slots between the two gauges; several on one slot show once).
+     */
+    private static void fittings(InstrumentBoardBlockEntity be,PoseStack pose,MultiBufferSource buffers,int light) {
+        var routes=routes(be);
+        var items=Minecraft.getInstance().getItemRenderer();
+        for (int e=0;e<be.edges.size();e++) {
+            var cells=routes.get(e);
+            int slots=cells.length/2;
+            if (slots<3) continue;
+            var shown=new java.util.HashSet<Integer>();
+            for (var f:be.edges.get(e).fittings()) {
+                // The route runs from the receiving gauge; `at` counts from the sending one.
+                int k=Math.clamp(Math.round((1-f.at())*(slots-1)),1,slots-2);
+                if (!shown.add(k)) continue;
+                var item=BuiltInRegistries.ITEM.get(ResourceLocation.parse(f.item()));
+                pose.pushPose();
+                pose.translate(cx(cells[2*k]),cy(cells[2*k+1]),FRONT+1f/16);
+                pose.scale(.36f,.36f,.01f);
+                items.renderStatic(new ItemStack(item),ItemDisplayContext.FIXED,LightTexture.FULL_BRIGHT,OverlayTexture.NO_OVERLAY,pose,buffers,be.getLevel(),0);
+                pose.popPose();
+            }
+        }
     }
 
     /** The gauge frame's local axes: x grows to the viewer's left by half a block per slot, z grows upward. Slot (0, 0) is the controller's bottom-left slot. */

@@ -5057,9 +5057,9 @@
   "gp.create_refinery_n_reactors.too_small": "パネル面積が不足しています：必要スロット数 %s",
   "gp.create_refinery_n_reactors.empty": "計装リンクツールでプラントをリンクしてください",
   "create_refinery_n_reactors.ponder.shared.instrument_board.title": "計装ボード",
-  "create_refinery_n_reactors.ponder.shared.instrument_board.place": "計装ボードを壁に並べて設置します。同じ向きのボードは最大16×12ブロックの1枚の画面に結合し、1ブロックにつき2×2のゲージが加わります。",
+  "create_refinery_n_reactors.ponder.shared.instrument_board.place": "計装ボードを壁に並べて設置します。同じ向きのボードは最大24×12ブロックの1枚の画面に結合し、1ブロックにつき2×2のゲージが加わります。",
   "create_refinery_n_reactors.ponder.shared.instrument_board.link": "表示したい機器ごとに計装リンクを付けます（ここでは2つのタンク）。2つのスロットをアイテムで右クリックして同じ周波数にします。間の配管にリンクは要りません。",
-  "create_refinery_n_reactors.ponder.shared.instrument_board.layout": "ボードにはリンクした機器ごとに、真鍮の台に載った Create のニキシー管が流れの順に左から右へ並び、DCSのタグを2段（TK / 101）で表示します。管は Create のニキシー管の橙色で光り、待機中とプル要求中はゆっくり点滅、警報時は速く点滅して LOW・HIGH・ERR を交互に表示します。ゲージの間は Create のファクトリーゲージと同じ線と流れの向きの矢印で結ばれ、線は他のゲージの上を通らず、別の線と重なりません。流れている線は Create と同じ動く模様になり、受け側の機器の状態の色で光ります（運転中=緑、待機中=青緑、プル要求中=青で明滅、警報時=赤で明滅）。止まっている線は灰色です。",
+  "create_refinery_n_reactors.ponder.shared.instrument_board.layout": "ボードにはリンクした機器ごとに、真鍮の台に載った Create のニキシー管が並び、DCSのタグを2段（TK / 101）で表示します。並びは実際の設置位置どおりで、ボードの前に立った向きでプラントを上から見た配置になります（左右はワールドと同じ、奥ほど上）。線を通すための隙間は空けて詰めます。管は Create のニキシー管の橙色で光り、待機中とプル要求中はゆっくり点滅、警報時は速く点滅して LOW・HIGH・ERR を交互に表示します。ゲージの間は Create のファクトリーゲージと同じ線と流れの向きの矢印で結ばれ、線は他のゲージの上を通らず、別の線と重なりません。流れている線は Create と同じ動く模様になり、受け側の機器の状態の色で光ります（運転中=緑、待機中=青緑、プル要求中=青で明滅、警報時=赤で明滅）。止まっている線は灰色です。",
   "create_refinery_n_reactors.ponder.shared.instrument_board.goggles": "エンジニアゴーグルを着けていると、どの管もタグの代わりに機器の実測値（液面、温度、弁の開度、運転状態）を表示します。管を見ると、その機器自身のゴーグル表示が読み取れます。",
   "create_refinery_n_reactors.ponder.shared.instrument_board.settings": "槽類のゲージを右クリックすると、目標レベルと再開しきい値の設定、プルモードの有効化、緊急停止ができます。プルモードでは、レベルが再開しきい値まで下がると上流の未リンク調節弁を開き、目標に達すると閉じます。緊急停止は弁を閉じたまま保持します。",
   "create_refinery_n_reactors.ponder.instrument_board.header": "計装ボード",
@@ -5082,5 +5082,5 @@
   "gp.create_refinery_n_reactors.node.restart_title": "再開しきい値",
   "create_refinery_n_reactors.ponder.shared.instrument_link.frequency": "レッドストーンリンクと同じく周波数スロットが2つあり、それぞれにアイテムを持って右クリックして設定します。同じ2つのアイテムのリンクとボードは、同じプラントネットワークに属します。",
   "create_refinery_n_reactors.ponder.shared.instrument_board.frequency": "ボードにも同じ周波数を設定します。スロットは左下のブロックの左端にあります。",
-  "create_refinery_n_reactors.ponder.shared.instrument_board.passthrough": "リンクのない配管・ポンプ・弁は表示されず、線はそれらを通り抜けます。弁にリンクを付けるとその弁のゲージが表示されます。"
+  "create_refinery_n_reactors.ponder.shared.instrument_board.passthrough": "リンクのないポンプと弁は、配管の途中の位置に合わせて線の上にそのブロックのアイコンで表示されます。弁にリンクを付けるとその弁のゲージが表示されます。"
 }

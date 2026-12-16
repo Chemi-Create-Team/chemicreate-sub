@@ -17,7 +17,10 @@ public final class PipeTopology {
     private PipeTopology() { }
 
     /** A pipe run between two nodes. {@code direction} is 1 from→to, -1 to→from, 0 unknown; {@code unverified} when the scan met an unloaded chunk. */
-    public record Edge(String from,String to,String fluid,int length,int direction,boolean unverified) { }
+    public record Edge(String from,String to,String fluid,int length,int direction,boolean unverified,List<BlockPos> path) {
+        /** {@code path} is the pipe run from {@code from} to {@code to}; it lives only until the next rescan and is neither saved nor synced. */
+        public Edge(String from,String to,String fluid,int length,int direction,boolean unverified) { this(from,to,fluid,length,direction,unverified,List.of()); }
+    }
 
     private static final int PIPE_CAP=512,BLOCK_CAP=1024;
     private record Start(String tag,BlockPos from,Direction dir) { }
@@ -172,7 +175,7 @@ public final class PipeTopology {
                     direction=facing==entries.get(i) ? 1 : facing==entries.get(i).getOpposite() ? -1 : 0;
                 }
             }
-            edges.add(new Found(new Edge(start.tag(),hit.getKey(),fluid,hit.getValue().length(),direction,unloaded[0]),merges));
+            edges.add(new Found(new Edge(start.tag(),hit.getKey(),fluid,hit.getValue().length(),direction,unloaded[0],List.copyOf(path)),merges));
         }
         return edges;
     }

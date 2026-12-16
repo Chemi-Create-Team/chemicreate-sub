@@ -23,9 +23,12 @@ public final class PlantTopologyScanner {
     /** A device of the plant: its root block (controller or centre), type, P&ID tag (TK-101...) and the block item drawn as its icon. */
     public record Node(BlockPos root,DeviceType type,String tag,Item item) { }
     /** A connection from node {@code from} to node {@code to} (indices); {@code directed} when the flow direction is known, else the scan order. {@code flow} is an estimate in mB/t (0 = unknown). */
-    public record Edge(int from,int to,String fluid,int flow,boolean flowing,boolean directed,List<BlockPos> pipes) {
-        public Edge live(String fluid,int flow,boolean flowing) { return new Edge(from,to,fluid,flow,flowing,directed,pipes); }
+    public record Edge(int from,int to,String fluid,int flow,boolean flowing,boolean directed,List<BlockPos> pipes,List<Fitting> fittings) {
+        public Edge(int from,int to,String fluid,int flow,boolean flowing,boolean directed,List<BlockPos> pipes) { this(from,to,fluid,flow,flowing,directed,pipes,List.of()); }
+        public Edge live(String fluid,int flow,boolean flowing) { return new Edge(from,to,fluid,flow,flowing,directed,pipes,fittings); }
     }
+    /** A pump or valve in a pipe run: its block's item id and where it sits along the run, 0 at the sending end and 1 at the receiving end. */
+    public record Fitting(String item,float at) { }
     public record Graph(List<Node> nodes,List<Edge> edges) { }
     private record Step(BlockPos parent,Direction entry) { }
     private record Hit(BlockPos last,Direction entry) { }
@@ -80,9 +83,26 @@ public final class PlantTopologyScanner {
             Integer a=index.get(e.from()),b=index.get(e.to());
             if (a==null || b==null || a.equals(b)) continue;
             int from=e.direction()<0 ? b : a,to=e.direction()<0 ? a : b;
-            if (seen.add((long)from<<32|to) && (e.direction()!=0 || seen.add((long)to<<32|from))) edges.add(new Edge(from,to,e.fluid(),0,false,e.direction()!=0,List.of()));
+            if (seen.add((long)from<<32|to) && (e.direction()!=0 || seen.add((long)to<<32|from))) {
+                // The path runs from the edge's own `from`; a pump pointing the other way swapped the ends.
+                var pipes=new ArrayList<>(e.path());
+                if (e.direction()<0) java.util.Collections.reverse(pipes);
+                edges.add(new Edge(from,to,e.fluid(),0,false,e.direction()!=0,List.copyOf(pipes),fittings(level,pipes)));
+            }
         }
         return new Graph(nodes,edges);
+    }
+
+    /** The pumps and valves along {@code pipes}, in order. */
+    static List<Fitting> fittings(ServerLevel level,List<BlockPos> pipes) {
+        var out=new ArrayList<Fitting>();
+        for (int i=0;i<pipes.size();i++) {
+            var block=level.getBlockState(pipes.get(i)).getBlock();
+            if (block instanceof com.simibubi.create.content.fluids.pump.PumpBlock || block instanceof com.simibubi.create.content.fluids.pipes.valve.FluidValveBlock
+                || block instanceof net.createplant.block.SmartControlPipeBlock || block instanceof net.createplant.block.PressureValveBlock)
+                out.add(new Fitting(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(block.asItem()).toString(),(i+.5f)/pipes.size()));
+        }
+        return List.copyOf(out);
     }
 
     /** The device's block item, else the item its block picks (a heat exchanger's controller has no item of its own). */

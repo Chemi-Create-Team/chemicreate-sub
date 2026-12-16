@@ -12,7 +12,11 @@ public final class GraphicLayout {
         public boolean fits() { return x!=null; }
     }
 
-    /** Lays the graph out for a panel facing {@code facing} with {@code cols}x{@code rows} slots. */
+    /**
+     * Lays the graph out for a panel facing {@code facing} with {@code cols}x{@code rows} slots: the plant seen from above the way the viewer stands at the
+     * board, the viewer's right to the right and away from the viewer up. Devices keep their left/right and near/far order; devices within a block or so
+     * of each other share a column (row), and the columns and rows are spread evenly with a free slot between them for the lines when the grid has room.
+     */
     public static Result layout(PlantTopologyScanner.Graph graph,Direction facing,int cols,int rows) {
         var nodes=graph.nodes();
         int n=nodes.size();
@@ -22,24 +26,72 @@ public final class GraphicLayout {
         for (int i=0;i<n;i++) {
             var p=nodes.get(i).root();
             s[i]=p.getX()*right.getStepX()+p.getZ()*right.getStepZ();
-            // An oblique view from the panel: height, plus half the distance away from the viewer, so a flat plant spreads up the screen
-            // the way it looks from a raised control room instead of collapsing onto one row.
-            t[i]=p.getY()-.5*(p.getX()*facing.getStepX()+p.getZ()*facing.getStepZ());
+            t[i]=-(p.getX()*facing.getStepX()+p.getZ()*facing.getStepZ());
         }
-        var flow=layered(graph,s,t,cols,rows);
-        return flow!=null ? flow : projected(graph,s,t,cols,rows);
+        var y=spread(t,rows);var x=columns(s,y,cols);
+        var wanted=new int[n][];
+        for (int i=0;i<n;i++) wanted[i]=new int[]{x[i],y[i]};
+        return settle(graph,wanted,cols,rows);
     }
 
-    /** The plant as it stands, squeezed onto the grid: the fallback when the process-flow layout does not fit. */
-    private static Result projected(PlantTopologyScanner.Graph graph,double[] s,double[] t,int cols,int rows) {
-        int n=s.length;
-        double sMin=Double.MAX_VALUE,sMax=-Double.MAX_VALUE,tMin=Double.MAX_VALUE,tMax=-Double.MAX_VALUE;
-        for (int i=0;i<n;i++) { sMin=Math.min(sMin,s[i]);sMax=Math.max(sMax,s[i]);tMin=Math.min(tMin,t[i]);tMax=Math.max(tMax,t[i]); }
-        var wanted=new int[n][2];
-        for (int i=0;i<n;i++) {
-            wanted[i][0]=sMax-sMin<1e-9 ? (cols-1)/2 : (int)Math.round((s[i]-sMin)/(sMax-sMin)*(cols-1));
-            wanted[i][1]=tMax-tMin<1e-9 ? (rows-1)/2 : (int)Math.round((t[i]-tMin)/(tMax-tMin)*(rows-1));
+    /** Ranks the values into lines (values closer than CLUSTER blocks share one) and spaces the lines over {@code size} slots, two apart when they fit. */
+    static int[] spread(double[] v,int size) {
+        int n=v.length;
+        var order=new Integer[n];
+        for (int i=0;i<n;i++) order[i]=i;
+        Arrays.sort(order,Comparator.comparingDouble(i->v[i]));
+        var rank=new int[n];
+        int k=0;
+        for (int j=0;j<n;j++) { if (j>0 && v[order[j]]-v[order[j-1]]>CLUSTER) k++; rank[order[j]]=k; }
+        k++;
+        var at=new int[n];
+        if (k>size) {
+            // ponytail: more lines than slots squeezes them proportionally to their position; neighbours then share slots and settle() moves them apart.
+            double min=v[order[0]],max=v[order[n-1]];
+            for (int i=0;i<n;i++) at[i]=max-min<1e-9 ? (size-1)/2 : (int)Math.round((v[i]-min)/(max-min)*(size-1));
+            return at;
         }
+        int step=2*k-1<=size ? 2 : 1,offset=(size-((k-1)*step+1))/2;
+        for (int i=0;i<n;i++) at[i]=offset+rank[i]*step;
+        return at;
+    }
+
+    /**
+     * The columns, knowing the rows: a column is two slots after the one before it when they hold gauges on a common row (the line between them needs a slot),
+     * else one. When that does not fit, every column is spread evenly as {@link #spread} does.
+     */
+    static int[] columns(double[] v,int[] row,int size) {
+        int n=v.length;
+        var order=new Integer[n];
+        for (int i=0;i<n;i++) order[i]=i;
+        Arrays.sort(order,Comparator.comparingDouble(i->v[i]));
+        var clusters=new ArrayList<List<Integer>>();
+        for (int j=0;j<n;j++) {
+            if (j==0 || v[order[j]]-v[order[j-1]]>CLUSTER) clusters.add(new ArrayList<>());
+            clusters.getLast().add(order[j]);
+        }
+        var at=new int[n];
+        int col=0;
+        Set<Integer> before=Set.of();
+        for (int c=0;c<clusters.size();c++) {
+            var rows=new HashSet<Integer>();
+            for (int i:clusters.get(c)) rows.add(row[i]);
+            if (c>0) col+=rows.stream().anyMatch(before::contains) ? 2 : 1;
+            for (int i:clusters.get(c)) at[i]=col;
+            before=rows;
+        }
+        if (col+1>size) return spread(v,size);
+        int offset=(size-(col+1))/2;
+        for (int i=0;i<n;i++) at[i]+=offset;
+        return at;
+    }
+
+    /** Devices this close (in blocks) along an axis line up in one column or row. */
+    private static final double CLUSTER=1.5;
+
+    /** Puts every node on its wanted slot, or the nearest free one when that is taken, upstream nodes first. */
+    private static Result settle(PlantTopologyScanner.Graph graph,int[][] wanted,int cols,int rows) {
+        int n=wanted.length;
         var x=new int[n];var y=new int[n];
         var taken=new boolean[cols][rows];
         for (int i:topological(graph)) {
@@ -58,123 +110,6 @@ public final class GraphicLayout {
         }
         return new Result(n,x,y);
     }
-
-    /**
-     * A process-flow layout: each connected part of the plant runs left to right in flow order, one column per stage, with the parts side by side in
-     * the world's left-to-right order. Stages are spread over the board with empty slots between the gauges for the lines; null when even
-     * gauge-to-gauge spacing does not fit.
-     */
-    private static Result layered(PlantTopologyScanner.Graph graph,double[] s,double[] t,int cols,int rows) {
-        int n=s.length;
-        if (graph.edges().isEmpty()) return null;
-        var succ=new ArrayList<List<Integer>>();var pred=new ArrayList<List<Integer>>();
-        for (int i=0;i<n;i++) { succ.add(new ArrayList<>());pred.add(new ArrayList<>()); }
-        var parent=new int[n];
-        for (int i=0;i<n;i++) parent[i]=i;
-        for (var e:graph.edges()) if (e.from()!=e.to()) {
-            if (!succ.get(e.from()).contains(e.to())) { succ.get(e.from()).add(e.to());pred.get(e.to()).add(e.from()); }
-            parent[find(parent,e.from())]=find(parent,e.to());
-        }
-        var order=topological(graph);
-        var rank=new int[n];
-        for (int i=0;i<n;i++) rank[order.get(i)]=i;
-        // Longest path from the sources; an edge against the order closes a cycle and is left out.
-        var layer=new int[n];
-        for (int i:order) for (int j:succ.get(i)) if (rank[j]>rank[i]) layer[j]=Math.max(layer[j],layer[i]+1);
-        // A feed stands just before the first stage it feeds rather than far left of it.
-        for (int k=n-1;k>=0;k--) {
-            int i=order.get(k);
-            if (!pred.get(i).isEmpty() || succ.get(i).isEmpty()) continue;
-            int m=Integer.MAX_VALUE;
-            for (int j:succ.get(i)) m=Math.min(m,layer[j]-1);
-            layer[i]=Math.max(layer[i],m);
-        }
-        // Parts side by side, ordered by where they stand, one empty column between them.
-        var parts=new TreeMap<Integer,List<Integer>>();
-        for (int i=0;i<n;i++) parts.computeIfAbsent(find(parent,i),k->new ArrayList<>()).add(i);
-        var partList=new ArrayList<>(parts.values());
-        partList.sort(Comparator.comparingDouble(p->p.stream().mapToDouble(i->s[i]).average().orElse(0)));
-        var col=new int[n];int width=0;
-        var loose=new ArrayList<Integer>();
-        for (var part:partList) {
-            if (part.size()==1) { loose.add(part.get(0));continue; }
-            int min=part.stream().mapToInt(i->layer[i]).min().orElse(0),max=0;
-            for (int i:part) { col[i]=width+layer[i]-min;max=Math.max(max,col[i]); }
-            width=max+2;
-        }
-        // Devices with no line to anything stand together in one last column.
-        for (int i:loose) col[i]=Math.max(0,width-1);
-        int columns=Math.max(1,width-1+(loose.isEmpty() || width==0 ? 0 : 1));
-        var column=new ArrayList<List<Integer>>();
-        for (int c=0;c<columns;c++) column.add(new ArrayList<>());
-        for (int i=0;i<n;i++) column.get(col[i]).add(i);
-        int tallest=0;
-        for (var c:column) { c.sort(Comparator.comparingDouble(i->t[i]));tallest=Math.max(tallest,c.size()); }
-        // Spacing: up to three slots between gauges with a one-slot border, else tighter, else none.
-        int margin=-1,sx=0,sy=0;
-        for (int m=1;m>=0 && margin<0;m--) {
-            int fx=columns==1 ? 1 : Math.min(4,(cols-1-2*m)/(columns-1)),fy=tallest==1 ? 1 : Math.min(4,(rows-1-2*m)/(tallest-1));
-            if (fx>=1 && fy>=1 && (m==0 || fx>=2 && fy>=2) && 1+2*m<=cols && 1+2*m<=rows) { margin=m;sx=fx;sy=fy; }
-        }
-        if (margin<0) return null;
-        // Crossing reduction: sort each column by the mean place of its neighbours in the column before (then after).
-        var idx=new double[n];
-        for (var c:column) for (int k=0;k<c.size();k++) idx[c.get(k)]=k-(c.size()-1)/2.0;
-        for (int sweep=0;sweep<4;sweep++) {
-            boolean forward=sweep%2==0;
-            for (int ci=forward ? 1 : columns-2;forward ? ci<columns : ci>=0;ci+=forward ? 1 : -1) {
-                var c=column.get(ci);
-                var bc=new HashMap<Integer,Double>();
-                for (int i:c) {
-                    double sum=0;int cnt=0;
-                    for (int j:forward ? pred.get(i) : succ.get(i)) if (forward ? col[j]<ci : col[j]>ci) { sum+=idx[j];cnt++; }
-                    bc.put(i,cnt>0 ? sum/cnt : idx[i]);
-                }
-                c.sort(Comparator.comparingDouble(bc::get));
-                for (int k=0;k<c.size();k++) idx[c.get(k)]=k-(c.size()-1)/2.0;
-            }
-        }
-        // Rows on a lattice of sy slots: a gauge lines up with what feeds it, so most lines run straight.
-        int lattice=(rows-1-2*margin)/sy+1;
-        var row=new int[n];
-        for (int ci=0;ci<columns;ci++) {
-            var c=column.get(ci);
-            var want=new double[c.size()];
-            for (int k=0;k<c.size();k++) {
-                int i=c.get(k);double sum=0;int cnt=0;
-                for (int j:pred.get(i)) if (col[j]<ci) { sum+=row[j];cnt++; }
-                want[k]=cnt>0 ? sum/cnt : (lattice-1)/2.0+idx[i];
-            }
-            place(c,want,row,lattice);
-        }
-        for (int ci=columns-1;ci>=0;ci--) {
-            var c=column.get(ci);
-            var want=new double[c.size()];boolean moved=false;
-            for (int k=0;k<c.size();k++) {
-                int i=c.get(k);want[k]=row[i];
-                if (pred.get(i).isEmpty() && !succ.get(i).isEmpty()) {
-                    double sum=0;int cnt=0;
-                    for (int j:succ.get(i)) if (col[j]>ci) { sum+=row[j];cnt++; }
-                    if (cnt>0) { want[k]=sum/cnt;moved=true; }
-                }
-            }
-            if (moved) place(c,want,row,lattice);
-        }
-        int x0=(cols-((columns-1)*sx+1))/2,y0=(rows-((lattice-1)*sy+1))/2;
-        var x=new int[n];var y=new int[n];
-        for (int i=0;i<n;i++) { x[i]=x0+col[i]*sx;y[i]=y0+row[i]*sy; }
-        return new Result(n,x,y);
-    }
-
-    /** Puts a column's gauges as near their wanted lattice rows as their order and the lattice allow. */
-    private static void place(List<Integer> c,double[] want,int[] row,int lattice) {
-        int size=c.size();var r=new int[size];
-        for (int k=0;k<size;k++) r[k]=Math.max((int)Math.round(want[k]),k==0 ? 0 : r[k-1]+1);
-        for (int k=size-1;k>=0;k--) r[k]=Math.min(r[k],k==size-1 ? lattice-1 : r[k+1]-1);
-        for (int k=0;k<size;k++) row[c.get(k)]=r[k];
-    }
-
-    private static int find(int[] parent,int i) { while (parent[i]!=i) i=parent[i]=parent[parent[i]]; return i; }
 
     /**
      * Routes every edge {from, to} over the slot grid, from the receiving gauge's slot to the sending one's, avoiding other gauges and the lines
