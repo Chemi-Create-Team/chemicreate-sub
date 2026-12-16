@@ -15,6 +15,7 @@ import net.createplant.dcs.DeviceType;
 import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.createplant.dcs.GraphicLayout;
+import net.createplant.dcs.NixieText;
 import net.createplant.dcs.PlantTopologyScanner;
 import net.createplant.registry.CEHeating;
 import net.minecraft.core.BlockPos;
@@ -136,6 +137,24 @@ public class GraphicPanelGameTests {
         h.assertTrue(stacked.fits() && java.util.stream.IntStream.range(0,4).mapToObj(i->stacked.x()[i]+","+stacked.y()[i]).distinct().count()==4,"Four nodes at one spot fill four distinct slots");
         var small=GraphicLayout.layout(line(Direction.Axis.X,0,1,2,3,4),Direction.SOUTH,2,2);
         h.assertTrue(!small.fits() && small.required()==5,"Too few slots reports the count: "+small.required());
+        h.succeed();
+    }
+
+    @GameTest(template="test_petrochemical",timeoutTicks=20)
+    public static void nixieTubesSpellTagsCodesAndGoggleValuesAndCrossingLinesHop(GameTestHelper h) {
+        // A vertical route (1,0)->(1,4) crosses a horizontal one (0,2)->(3,2) at (1,2); a route ending there and a parallel one do not hop.
+        var hops=GraphicLayout.crossings(List.of(new int[]{1,0,1,1,1,2,1,3,1,4},new int[]{0,2,1,2,2,2,3,2},new int[]{3,0,3,1,3,2}));
+        h.assertTrue(java.util.Arrays.equals(hops.get(0),new int[]{1,2}) && hops.get(1).length==0 && hops.get(2).length==0,"Only the vertical line hops, at the crossing: "+java.util.Arrays.toString(hops.get(0)));
+        var tank=new InstrumentBoardBlockEntity.GraphNode(new PlantTopologyScanner.Node(BlockPos.ZERO,DeviceType.TANK,"TK-101",Items.AIR));
+        tank.loaded=true;tank.fill=.425f;tank.led=InstrumentBoardBlockEntity.RED;tank.status="feed";
+        h.assertTrue(NixieText.text(tank,false,0).equals("TK-101") && NixieText.text(tank,false,10).equals("LOW") && NixieText.text(tank,true,10).equals("43%"),
+            "A red tank blinks its tag with LOW and shows its level with goggles: "+NixieText.text(tank,false,10)+" "+NixieText.text(tank,true,10));
+        var valve=new InstrumentBoardBlockEntity.GraphNode(new PlantTopologyScanner.Node(BlockPos.ZERO,DeviceType.CONTROL_VALVE,"FCV-1001",Items.AIR));
+        valve.loaded=true;valve.opening=.6f;
+        var reactor=new InstrumentBoardBlockEntity.GraphNode(new PlantTopologyScanner.Node(BlockPos.ZERO,DeviceType.REACTOR,"R-101",Items.AIR));
+        reactor.loaded=true;reactor.tempC=452.4f;reactor.tripped=true;
+        h.assertTrue(NixieText.text(valve,false,0).length()<=NixieText.MAX && NixieText.value(valve).equals("60%") && NixieText.value(reactor).equals("452C") && NixieText.code("",true).equals("ERR")
+            && NixieText.code("gas_full",false).equals("HIGH"),"Values and codes fit six characters: "+NixieText.value(valve)+" "+NixieText.value(reactor));
         h.succeed();
     }
 

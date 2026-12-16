@@ -42,7 +42,7 @@ public class InstrumentBoardBlockEntity extends SmartBlockEntity implements com.
         /** Pull control (spec 5.2), kept per node: target and restart fill in percent, pull mode, emergency stop, and the hysteresis state (0 none yet, 1 requesting, 2 satisfied). */
         public int target=80,restart=30,state;
         public boolean pull,estop;
-        GraphNode(PlantTopologyScanner.Node info) { this.info=info; }
+        public GraphNode(PlantTopologyScanner.Node info) { this.info=info; }
 
         /** Vessels can pull: a request is raised by their fill level. */
         public boolean vessel() { return switch (info.type()) { case TANK,SEPARATOR,COLUMN,ABSORBER,REACTOR -> true; default -> false; }; }
@@ -169,7 +169,8 @@ public class InstrumentBoardBlockEntity extends SmartBlockEntity implements com.
         changed|=control(server);
         for (int i=0;i<edges.size();i++) {
             var edge=edges.get(i);
-            boolean flowing=PlantTopologyScanner.flowing(server,edge.pipes());
+            // The network's edges carry no pipe list, only the fluid found moving in their pipes at the last rescan (every 5 s): that is the flow then.
+            boolean flowing=edge.pipes().isEmpty() ? !edge.fluid().isEmpty() : PlantTopologyScanner.flowing(server,edge.pipes());
             int flow=edge.flow();
             for (int end:new int[]{edge.from(),edge.to()}) if (nodes.get(end).info.type()==DeviceType.CONTROL_VALVE && nodes.get(end).loaded) flow=Math.round(nodes.get(end).flowRate*SmartControlPipeBlockEntity.BASE_FLOW);
             var fluid=edge.fluid().isEmpty() ? PlantTopologyScanner.fluid(server,edge.pipes()) : edge.fluid();

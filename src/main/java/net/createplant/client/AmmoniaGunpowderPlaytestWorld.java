@@ -81,8 +81,8 @@ public final class AmmoniaGunpowderPlaytestWorld {
     private static final List<BlockPos> N2_EXCHANGERS = List.of(at(6, 0, 3), at(13, 0, 3), at(20, 0, 3));
     private static final Map<String, Object> REPORT = new LinkedHashMap<>();
     /** Where to stand and what to look at for each screenshot; y counts from the floor. */
-    private static final String[] SHOTS = {"overview", "gasholders", "dcs-room", "graphic-panel", "graphic-panel-hover"};
-    private static final double[][] VIEWS = {{50, 30, 31, 48, 0, -3}, {29, 7, 8, 21, 2, -3}, {41, 0, 15, 41, -0.05, 18}, {33, 1.4, 13.8, 33, 1.4, 9}, {33, 1.4, 13.8, 33, 1.4, 9}};
+    private static final String[] SHOTS = {"overview", "gasholders", "dcs-room", "graphic-panel-tags", "graphic-panel", "graphic-panel-hover"};
+    private static final double[][] VIEWS = {{50, 30, 31, 48, 0, -3}, {29, 7, 8, 21, 2, -3}, {41, 0, 15, 41, -0.05, 18}, {33, 1.4, 13.8, 33, 1.4, 9}, {33, 1.4, 13.8, 33, 1.4, 9}, {33, 1.4, 13.8, 33, 1.4, 9}};
     private static final Map<String, Integer> PEAK = new LinkedHashMap<>();
     /** The control room on the plant's south side: terminal on its inner south wall, window to the north. */
     private static final BlockPos TERMINAL = at(41, 1, 19), PANEL = at(25, 0, 9);
@@ -142,6 +142,8 @@ public final class AmmoniaGunpowderPlaytestWorld {
                 net.minecraft.client.Screenshot.grab(mc.gameDirectory, "ammonia-gunpowder-" + SHOTS[shot] + ".png", mc.getMainRenderTarget(), message -> { });
                 if (shot + 1 < SHOTS.length) {
                     mc.options.hideGui = !SHOTS[shot + 1].endsWith("hover");
+                    // The board shows its tags without goggles and the measured values with them; only the client's copy of the helmet slot changes.
+                    mc.player.setItemSlot(EquipmentSlot.HEAD, SHOTS[shot + 1].endsWith("tags") ? net.minecraft.world.item.ItemStack.EMPTY : AllItems.GOGGLES.asStack());
                     look(mc, SHOTS[shot + 1].endsWith("hover") ? hoverView(mc) : VIEWS[shot + 1]);
                 }
                 else {
@@ -722,6 +724,8 @@ public final class AmmoniaGunpowderPlaytestWorld {
             REPORT.put("gunpowderItems", powder);
             REPORT.put("peaks", new LinkedHashMap<>(PEAK));
             REPORT.put("linesChecked", plant.LINES.size());
+            if (level.getBlockEntity(PANEL) instanceof net.createplant.block.entity.InstrumentBoardBlockEntity board)
+                REPORT.put("graphicPanelFlowingLines", board.edges.stream().filter(e -> e.flowing()).count() + "/" + board.edges.size());
             check();
             done = true;
         } catch (RuntimeException error) {
