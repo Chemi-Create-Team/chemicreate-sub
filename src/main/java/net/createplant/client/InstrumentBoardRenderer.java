@@ -14,7 +14,6 @@ import net.createplant.block.entity.InstrumentBoardBlockEntity;
 import net.createplant.block.entity.InstrumentBoardBlockEntity.GraphNode;
 import net.createplant.dcs.GraphicLayout;
 import net.createplant.dcs.NixieText;
-import net.createplant.thermal.FluidMaterials;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.LightTexture;
@@ -23,22 +22,21 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.world.inventory.InventoryMenu;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.DyeColor;
-import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.AABB;
-import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
 import org.joml.Matrix4f;
 
 /**
- * Draws a whole joined board from its controller: one mini nixie tube per device spelling its DCS tag (with goggles its measured value), lit and blinking by
- * its state with a status lamp, and glowing lines between them coloured by fluid, with flow pulses running toward the receiving tube, an arrow at that end
- * and a hop where a line runs over another.
+ * Draws a whole joined board from its controller: one bank of Create nixie tubes on a brass plate per device, glowing Create's orange with its DCS tag (with
+ * goggles its measured value) and blinking by its state, and glowing lines between them, one colour per fluid, with flow pulses running toward the
+ * receiving gauge, an arrow at that end and a hop where a line runs over another.
  */
 public class InstrumentBoardRenderer extends SafeBlockEntityRenderer<InstrumentBoardBlockEntity> {
-    private static final int TEXT=0x7c8aa0,WARN=0xff6a60,STOPPED=0x6a6a72,LIQUID=0x3ee0ff,GAS=0xf5f0b0;
+    private static final int TEXT=0x7c8aa0,WARN=0xff6a60,STOPPED=0x6a6a72;
+    /** Line colours, one per fluid on the board: bright and far apart, red left out for alarms and grey for stopped lines. */
+    private static final int[] PALETTE={0x3ee0ff,0xffb347,0x7cfc5a,0xff6ec7,0xb388ff,0xffe14d,0x4d8dff,0x5effc1,0xff8a5c,0xd4f0ff};
     /** The front face of the board model, measured from the block's centre toward its front. */
     private static final float FRONT=.5f-3/16f;
     /** A gauge's tube bank in pixels: width, height and how far it stands out of the board; the line width in blocks. */
@@ -67,9 +65,12 @@ public class InstrumentBoardRenderer extends SafeBlockEntityRenderer<InstrumentB
         var glow=buffers.getBuffer(RenderType.debugQuads());
         var routes=routes(be);
         var hops=GraphicLayout.crossings(routes);
+        // Each fluid on the board gets its own colour, in the order of the fluids' ids, so no two fluids share one.
+        var palette=new java.util.HashMap<String,Integer>();
+        be.edges.stream().map(e->e.fluid()).distinct().sorted().forEach(f->palette.put(f,PALETTE[palette.size()%PALETTE.length]));
         for (int e=0;e<be.edges.size();e++) {
             var edge=be.edges.get(e);
-            int rgb=edge.flowing() ? fluidColor(edge.fluid()) : STOPPED;
+            int rgb=edge.flowing() ? palette.getOrDefault(edge.fluid(),PALETTE[0]) : STOPPED;
             // From the sending tube to the receiving one, with a half-circle hop over each crossing.
             var pts=points(routes.get(e),hops.get(e));
             float z=FRONT+.002f+e%4*.0004f;
@@ -97,26 +98,13 @@ public class InstrumentBoardRenderer extends SafeBlockEntityRenderer<InstrumentB
      * two rows, inside the brass plate under it.
      */
     private static void tube(GraphNode node,PoseStack pose,MultiBufferSource buffers,int light,boolean goggles,long tick) {
-        // Each kind of device glows in its own Create nixie colour; the state shows as blinking: slow toward grey while waiting, slow toward white for a pull
-        // request, fast red on an alarm, grey when unloaded.
-        DyeColor kind=switch (node.info.type()) {
-            case TANK -> DyeColor.LIGHT_BLUE;
-            case REACTOR -> DyeColor.ORANGE;
-            case HEAT_EXCHANGER -> DyeColor.LIME;
-            case SEPARATOR -> DyeColor.MAGENTA;
-            case COLUMN,ABSORBER -> DyeColor.PURPLE;
-            case PUMP,COMPRESSOR,TURBINE -> DyeColor.YELLOW;
-            case CONTROL_VALVE -> DyeColor.PINK;
-            case PIPE_SENSOR -> DyeColor.CYAN;
-            default -> DyeColor.GREEN;
-        };
-        boolean slow=tick/25%2==0;
-        DyeColor colour=switch (node.led) {
-            case InstrumentBoardBlockEntity.GREEN -> kind;
-            case InstrumentBoardBlockEntity.BLUE -> slow ? kind : DyeColor.WHITE;
-            case InstrumentBoardBlockEntity.YELLOW -> slow ? kind : DyeColor.GRAY;
-            case InstrumentBoardBlockEntity.RED -> tick/5%2==0 ? DyeColor.RED : DyeColor.BROWN;
-            default -> DyeColor.GRAY;
+        // Always Create's orange nixie glow; the state shows as blinking: slowly while waiting or requesting a pull, fast on an alarm (alternating with
+        // LOW, HIGH or ERR), dark when unloaded.
+        boolean lit=switch (node.led) {
+            case InstrumentBoardBlockEntity.GREEN -> true;
+            case InstrumentBoardBlockEntity.BLUE,InstrumentBoardBlockEntity.YELLOW -> tick/25%2==0;
+            case InstrumentBoardBlockEntity.RED -> tick/5%2==0;
+            default -> false;
         };
         // A brass casing plate under the bank, so the lines end at the gauge and the tubes read against Create's brass.
         float x=cx(node.slotX),y=cy(node.slotY),half=PLATE/32,z=FRONT+.5f/16;
@@ -127,7 +115,7 @@ public class InstrumentBoardRenderer extends SafeBlockEntityRenderer<InstrumentB
         plate.addVertex(last,x+half,y-half,z).setColor(-1).setUv(casing.getU1(),casing.getV1()).setLight(light).setNormal(last,0,0,1);
         plate.addVertex(last,x+half,y+half,z).setColor(-1).setUv(casing.getU1(),casing.getV0()).setLight(light).setNormal(last,0,0,1);
         plate.addVertex(last,x-half,y+half,z).setColor(-1).setUv(casing.getU0(),casing.getV0()).setLight(light).setNormal(last,0,0,1);
-        var rows=NixieText.rows(NixieText.text(node,goggles,tick));
+        var rows=NixieText.rows(lit ? NixieText.text(node,goggles,tick) : "");
         // In panel pixels: the bank fills the half-block slot but a margin, and stands TD pixels out of the board.
         float rowHeight=TH/rows.length;
         for (int r=0;r<rows.length;r++) {
@@ -135,7 +123,7 @@ public class InstrumentBoardRenderer extends SafeBlockEntityRenderer<InstrumentB
             // NixieStrip's frame faces -z with x to the viewer's left; turned about y it faces the viewer, u = 0 at the bank's left edge.
             pose.translate(x+1-TW/32,y+(TH/2-(r+1)*rowHeight)/16,z+TD/16);
             pose.mulPose(Axis.YP.rotationDegrees(180));
-            NixieStrip.draw(pose,buffers,rows[r],0,TW,0,rowHeight,0,TD,colour,light);
+            NixieStrip.draw(pose,buffers,rows[r],0,TW,0,rowHeight,0,TD,DyeColor.ORANGE,light);
             pose.popPose();
         }
     }
@@ -204,15 +192,6 @@ public class InstrumentBoardRenderer extends SafeBlockEntityRenderer<InstrumentB
         return r<<16|g<<8|bl;
     }
 
-    /** Pale yellow for a gas; for a liquid its own tint lightened to glow, or cyan when it has none. */
-    private static int fluidColor(String id) {
-        var key=ResourceLocation.tryParse(id==null ? "" : id);
-        var fluid=key==null ? Fluids.EMPTY : BuiltInRegistries.FLUID.get(key);
-        if (fluid==Fluids.EMPTY) return LIQUID;
-        if (FluidMaterials.gas(fluid)) return GAS;
-        int tint=IClientFluidTypeExtensions.of(fluid).getTintColor()&0xffffff;
-        return tint==0xffffff ? LIQUID : lerp(tint,0xffffff,.3f);
-    }
 
     private static final java.util.WeakHashMap<InstrumentBoardBlockEntity,Map.Entry<String,List<int[]>>> ROUTES=new java.util.WeakHashMap<>();
 
