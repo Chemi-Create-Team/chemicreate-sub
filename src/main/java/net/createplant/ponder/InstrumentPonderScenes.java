@@ -7,9 +7,10 @@ import net.createmod.catnip.math.Pointing;
 import net.createmod.ponder.api.PonderPalette;
 import net.createmod.ponder.api.scene.SceneBuilder;
 import net.createmod.ponder.api.scene.SceneBuildingUtil;
+import net.createplant.block.InstrumentLinkBlock;
 import net.createplant.block.InstrumentPanelBlock;
 import net.createplant.block.entity.DcsTerminalBlockEntity;
-import net.createplant.block.entity.FieldTransmitterBlockEntity;
+import net.createplant.block.entity.InstrumentLinkBlockEntity;
 import net.createplant.block.entity.InstrumentPanelBlockEntity;
 import net.createplant.block.entity.SmartControlPipeBlockEntity;
 import net.createplant.registry.CEFluids;
@@ -19,6 +20,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.RedstoneLampBlock;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.AABB;
@@ -26,7 +28,7 @@ import net.neoforged.neoforge.fluids.FluidStack;
 
 /** Smart control pipe and instrument panel; the scenes set the block entities' saved data directly, as a Ponder world runs no control loop. */
 public final class InstrumentPonderScenes {
-    private static final String PIPE = "ponder.create_refinery_n_reactors.smart_control_pipe.", PRESSURE = "ponder.create_refinery_n_reactors.smart_control_pressure.", PANEL = "ponder.create_refinery_n_reactors.instrument_panel.", FIELD = "ponder.create_refinery_n_reactors.field_transmitter.", TERMINAL = "ponder.create_refinery_n_reactors.dcs_terminal.";
+    private static final String PIPE = "ponder.create_refinery_n_reactors.smart_control_pipe.", PRESSURE = "ponder.create_refinery_n_reactors.smart_control_pressure.", PANEL = "ponder.create_refinery_n_reactors.instrument_panel.", FIELD = "ponder.create_refinery_n_reactors.instrument_link.", TERMINAL = "ponder.create_refinery_n_reactors.dcs_terminal.";
     private static final java.util.UUID NETWORK = java.util.UUID.fromString("5d1c0f3e-7a52-4e0b-9a43-0c6f2b8e1d11");
     private static final BlockPos SOURCE = new BlockPos(1, 1, 3), PUMP = new BlockPos(2, 1, 3), VALVE = new BlockPos(3, 1, 3), TANK = new BlockPos(5, 1, 3),
         LEFT = new BlockPos(3, 1, 1), RIGHT = new BlockPos(4, 1, 1), LAMP = new BlockPos(2, 1, 1);
@@ -139,14 +141,15 @@ public final class InstrumentPonderScenes {
         scene.markAsFinished();
     }
 
-    /** Field transmitters; the scene sets their saved data directly, as a Ponder world runs no server tick to link them. */
-    public static void fieldTransmitter(SceneBuilder builder, SceneBuildingUtil util) {
-        var scene = start(builder, util, "field_transmitter", FIELD);
+    /** Instrument links; the scene sets their saved data directly, as a Ponder world runs no server tick to link them. */
+    public static void instrumentLink(SceneBuilder builder, SceneBuildingUtil util) {
+        var scene = start(builder, util, "instrument_link", FIELD);
         var tank = new BlockPos(2, 1, 3);
         var onTank = new BlockPos(2, 1, 4);
         var onValve = new BlockPos(4, 1, 4);
         var onStone = new BlockPos(5, 1, 2);
-        var item = new ItemStack(CEHeating.FIELD_TRANSMITTER.asItem());
+        var first = new ItemStack(Items.COPPER_INGOT);
+        var last = new ItemStack(Items.IRON_INGOT);
         fill(scene, tank, 1500);
         scene.world().hideSection(sel(onTank), Direction.UP);
         scene.world().hideSection(sel(onValve), Direction.UP);
@@ -154,19 +157,21 @@ public final class InstrumentPonderScenes {
         scene.idle(5);
         say(scene, util, tank, FIELD, "place");
         scene.idle(40);
-        transmitter(scene, onTank, "TK-101", tank);
         scene.world().showSection(sel(onTank), Direction.DOWN);
+        scene.idle(30);
+        say(scene, util, onTank, FIELD, "frequency");
+        slots(scene, util, onTank, first, last);
+        link(scene, onTank, "TK-101", tank);
         scene.idle(20);
         say(scene, util, onTank, FIELD, "master");
         outline(scene, tank);
         scene.idle(50);
-        say(scene, util, onTank, FIELD, "copy");
-        scene.overlay().showControls(util.vector().topOf(onTank), Pointing.DOWN, 50).rightClick().withItem(item);
-        scene.idle(60);
         say(scene, util, onValve, FIELD, "second");
-        transmitter(scene, onValve, "CV-101", new BlockPos(4, 1, 3));
         scene.world().showSection(sel(onValve), Direction.DOWN);
-        scene.idle(60);
+        scene.idle(25);
+        slots(scene, util, onValve, first, last);
+        link(scene, onValve, "CV-101", new BlockPos(4, 1, 3));
+        scene.idle(30);
         say(scene, util, onValve, FIELD, "goggles");
         scene.overlay().showControls(util.vector().topOf(onValve), Pointing.DOWN, 50).rightClick().withItem(AllItems.GOGGLES.asStack());
         scene.idle(60);
@@ -174,6 +179,22 @@ public final class InstrumentPonderScenes {
         scene.world().showSection(sel(onStone), Direction.DOWN);
         scene.idle(60);
         scene.markAsFinished();
+    }
+
+    /** Right-clicks the two frequency slots on the front of a link with an item each, as with a redstone link. */
+    private static void slots(CreateSceneBuilder scene, SceneBuildingUtil util, BlockPos link, ItemStack first, ItemStack last) {
+        var front = util.vector().blockSurface(link, Direction.SOUTH);
+        scene.overlay().showControls(front.add(-.2, .15, 0), Pointing.RIGHT, 25).rightClick().withItem(first);
+        scene.idle(30);
+        scene.overlay().showControls(front.add(.2, .15, 0), Pointing.LEFT, 25).rightClick().withItem(last);
+        scene.idle(30);
+        scene.world().modifyBlockEntity(link, InstrumentLinkBlockEntity.class, be -> be.frequency(first, last));
+    }
+
+    /** Lets the link read its device: lamp on, tag and network name as the server tick would resolve them. */
+    private static void link(CreateSceneBuilder scene, BlockPos at, String tag, BlockPos device) {
+        scene.world().modifyBlock(at, state -> state.setValue(InstrumentLinkBlock.LINKED, true), false);
+        transmitter(scene, at, tag, device);
     }
 
     public static void dcsTerminal(SceneBuilder builder, SceneBuildingUtil util) {
@@ -226,7 +247,7 @@ public final class InstrumentPonderScenes {
     }
 
     private static void transmitter(CreateSceneBuilder scene, BlockPos at, String tag, BlockPos device) {
-        scene.world().modifyBlockEntityNBT(sel(at), FieldTransmitterBlockEntity.class, nbt -> {
+        scene.world().modifyBlockEntityNBT(sel(at), InstrumentLinkBlockEntity.class, nbt -> {
             nbt.putUUID("network", NETWORK);
             nbt.put("device", NbtUtils.writeBlockPos(device));
             nbt.putString("type", tag.startsWith("TK") ? "TANK" : "CONTROL_VALVE");

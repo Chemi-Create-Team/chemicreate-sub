@@ -6,7 +6,7 @@
       "item": "create_refinery_n_reactors:instrument_panel"
     },
     {
-      "item": "create_refinery_n_reactors:field_transmitter"
+      "item": "create_refinery_n_reactors:instrument_link"
     },
     {
       "item": "create:electron_tube"

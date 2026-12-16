@@ -57,129 +57,31 @@ public final class PlantTopologyScanner {
         return "";
     }
 
-    /** The graph of the plant reached from the device at {@code start}; empty when there is none. */
-    public static Graph scan(ServerLevel level,BlockPos start) {
+    /**
+     * The graph an instrument board draws: one node per device read by a link of the network (several links on one device count once), and the network's pipe
+     * connections between them, found by {@link PipeTopology} through every unlinked pipe, pump, valve and machine in between.
+     */
+    public static Graph of(ServerLevel level,PlantNetworkSavedData.Network network) {
         var nodes=new ArrayList<Node>();
         var edges=new ArrayList<Edge>();
-        var index=new HashMap<BlockPos,Integer>();
-        var counts=new HashMap<String,Integer>();
-        var queue=new ArrayDeque<BlockPos>();
-        var first=root(level,start);
-        if (first==null) return new Graph(nodes,edges);
-        add(level,first,nodes,index,counts);
-        queue.add(first);
-        int[] pipes={0};
-        while (!queue.isEmpty()) {
-            var origin=queue.poll();
-            boolean pipe=inline(level,origin);
-            var cells=pipe ? Set.of(origin) : PipeTopology.footprint(level,origin);
-            var hits=new LinkedHashMap<BlockPos,Hit>();
-            var seen=new HashMap<BlockPos,Step>();
-            var walk=new ArrayDeque<BlockPos>();
-            for (var cell:cells) for (var dir:Direction.values()) {
-                var next=cell.relative(dir);
-                if (cells.contains(next) || !level.hasChunkAt(next) || !(pipe ? FluidPipeTopology.opens(level,cell,dir) && joins(level,next,dir) : FluidPipeTopology.opens(level,next,dir.getOpposite()))) continue;
-                visit(level,origin,cell,dir,seen,walk,hits,pipes);
+        var index=new HashMap<String,Integer>();
+        var byDevice=new HashMap<BlockPos,Integer>();
+        for (var n:network.nodes.values()) {
+            if (n.device==null || n.type==null || n.tag==null || !n.device.dimension().equals(level.dimension())) continue;
+            var at=byDevice.get(n.device.pos());
+            if (at==null) {
+                at=nodes.size();byDevice.put(n.device.pos(),at);
+                nodes.add(new Node(n.device.pos(),DeviceType.valueOf(n.type),n.tag,level.isLoaded(n.device.pos()) ? level.getBlockState(n.device.pos()).getBlock().asItem() : net.minecraft.world.item.Items.AIR));
             }
-            while (!walk.isEmpty()) {
-                var cur=walk.poll();
-                for (var dir:Direction.values()) {
-                    var next=cur.relative(dir);
-                    if (FluidPipeTopology.opens(level,cur,dir) && level.hasChunkAt(next) && joins(level,next,dir)) visit(level,origin,cur,dir,seen,walk,hits,pipes);
-                }
-            }
-            for (var hit:hits.entrySet()) {
-                int a=index.get(origin);
-                var target=hit.getKey();
-                Integer known=index.get(target);
-                final Integer other=known;
-                if (other!=null && edges.stream().anyMatch(e->e.from()==a && e.to()==other || e.from()==other && e.to()==a)) continue;
-                var path=new ArrayList<BlockPos>();var entries=new ArrayList<Direction>();
-                for (var p=hit.getValue().last();seen.containsKey(p);p=seen.get(p).parent()) { path.add(0,p);entries.add(0,seen.get(p).entry()); }
-                if (merges(level,path,entries,hit.getValue().entry())) continue;
-                if (known==null) {
-                    if (nodes.size()>=MAX_NODES) continue;
-                    known=add(level,target,nodes,index,counts);
-                    queue.add(target);
-                }
-                int dir=direction(level,origin,target,path,entries,hit.getValue().entry());
-                var carried=new ArrayList<>(path);
-                if (pipe) carried.add(origin);
-                if (inline(level,target)) carried.add(target);
-                var fluid=fluid(level,carried);
-                int flow=0;
-                for (var p:List.of(origin,target)) if (level.getBlockEntity(p) instanceof SmartControlPipeBlockEntity valve) flow=Math.round(valve.flowRate()*SmartControlPipeBlockEntity.BASE_FLOW);
-                var kept=carried.size()>MAX_EDGE_PIPES ? List.copyOf(carried.subList(0,MAX_EDGE_PIPES)) : List.copyOf(carried);
-                edges.add(dir<0 ? new Edge(known,a,fluid,flow,flowing(level,kept),true,kept) : new Edge(a,known,fluid,flow,flowing(level,kept),dir>0,kept));
-            }
+            index.put(n.tag,at);
+        }
+        var seen=new HashSet<Long>();
+        for (var e:network.edges) {
+            Integer a=index.get(e.from()),b=index.get(e.to());
+            if (a==null || b==null || a.equals(b)) continue;
+            int from=e.direction()<0 ? b : a,to=e.direction()<0 ? a : b;
+            if (seen.add((long)from<<32|to) && (e.direction()!=0 || seen.add((long)to<<32|from))) edges.add(new Edge(from,to,e.fluid(),0,false,e.direction()!=0,List.of()));
         }
         return new Graph(nodes,edges);
-    }
-
-    private static int add(ServerLevel level,BlockPos root,List<Node> nodes,Map<BlockPos,Integer> index,Map<String,Integer> counts) {
-        var be=level.getBlockEntity(root);
-        var type=be==null ? DeviceType.EQUIPMENT : DeviceType.classify(be);
-        int number=counts.merge(type.letters,101,(old,one)->old+1);
-        index.put(root,nodes.size());
-        nodes.add(new Node(root,type,type.letters+"-"+number,level.getBlockState(root).getBlock().asItem()));
-        return nodes.size()-1;
-    }
-
-    /** Whether the block entered by travelling {@code dir} is a machine, or a pipe open on the side it is entered from. */
-    private static boolean joins(BlockGetter level,BlockPos next,Direction dir) { return FluidPropagator.getPipe(level,next)==null || FluidPipeTopology.opens(level,next,dir.getOpposite()); }
-
-    /** Steps from {@code from} in {@code dir} onto the next block: a node ends the run as a hit, a plain pipe extends it. */
-    private static void visit(ServerLevel level,BlockPos origin,BlockPos from,Direction dir,Map<BlockPos,Step> seen,Deque<BlockPos> walk,Map<BlockPos,Hit> hits,int[] pipes) {
-        var next=from.relative(dir);
-        if (FluidPropagator.getPipe(level,next)==null || inline(level,next)) {
-            var root=root(level,next);
-            if (root!=null && !root.equals(origin)) hits.putIfAbsent(root,new Hit(from,dir));
-        } else if (!seen.containsKey(next) && pipes[0]<MAX_PIPES) {
-            pipes[0]++;
-            seen.put(next,new Step(from,dir));
-            walk.add(next);
-        }
-    }
-
-    /** Whether the path crosses a tee where two feeds flow in from both of its sides: those feeds join, they don't feed each other. */
-    private static boolean merges(ServerLevel level,List<BlockPos> path,List<Direction> entries,Direction last) {
-        for (int i=0;i<path.size();i++) {
-            int open=0;
-            for (var d:Direction.values()) if (FluidPipeTopology.opens(level,path.get(i),d)) open++;
-            if (open>=3 && PipeTopology.inbound(level,path.get(i),entries.get(i).getOpposite()) && PipeTopology.inbound(level,path.get(i),i+1<path.size() ? entries.get(i+1) : last)) return true;
-        }
-        return false;
-    }
-
-    /** 1 origin→target, -1 target→origin, 0 unknown: a pump's facing decides first, then the flow Create shows at the ends of the run. */
-    private static int direction(ServerLevel level,BlockPos origin,BlockPos target,List<BlockPos> path,List<Direction> entries,Direction last) {
-        var out=path.isEmpty() ? last : entries.get(0);
-        var pump=level.getBlockState(origin);
-        if (pump.getBlock() instanceof PumpBlock) {
-            var facing=pump.getValue(BlockStateProperties.FACING);
-            if (facing==out) return 1;
-            if (facing==out.getOpposite()) return -1;
-        }
-        pump=level.getBlockState(target);
-        if (pump.getBlock() instanceof PumpBlock) {
-            var facing=pump.getValue(BlockStateProperties.FACING);
-            if (facing==last) return 1;
-            if (facing==last.getOpposite()) return -1;
-        }
-        for (int i=0;i<path.size();i++) {
-            var state=level.getBlockState(path.get(i));
-            if (state.getBlock() instanceof PumpBlock) {
-                var facing=state.getValue(BlockStateProperties.FACING);
-                if (facing==entries.get(i)) return 1;
-                if (facing==entries.get(i).getOpposite()) return -1;
-            }
-        }
-        if (!path.isEmpty()) {
-            var near=FluidPropagator.getPipe(level,path.get(0)).getFlow(entries.get(0).getOpposite());
-            if (near!=null && !near.fluid.isEmpty()) return near.inbound ? 1 : -1;
-            var far=FluidPropagator.getPipe(level,path.get(path.size()-1)).getFlow(last);
-            if (far!=null && !far.fluid.isEmpty()) return far.inbound ? -1 : 1;
-        }
-        return 0;
     }
 }

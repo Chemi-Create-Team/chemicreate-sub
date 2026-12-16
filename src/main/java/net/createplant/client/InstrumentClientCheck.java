@@ -164,8 +164,8 @@ public final class InstrumentClientCheck {
     }
 
     private static void transmitter(net.minecraft.server.level.ServerLevel level, BlockPos pos, AttachFace face, Direction facing, boolean linked) {
-        level.setBlockAndUpdate(pos, CEHeating.FIELD_TRANSMITTER.get().defaultBlockState().setValue(FaceAttachedHorizontalDirectionalBlock.FACE, face)
-            .setValue(HorizontalDirectionalBlock.FACING, facing).setValue(net.createplant.block.FieldTransmitterBlock.LINKED, linked));
+        level.setBlockAndUpdate(pos, CEHeating.INSTRUMENT_LINK.get().defaultBlockState().setValue(FaceAttachedHorizontalDirectionalBlock.FACE, face)
+            .setValue(HorizontalDirectionalBlock.FACING, facing).setValue(net.createplant.block.InstrumentLinkBlock.LINKED, linked));
     }
 
     private static BlockState stainless(Direction.Axis axis) {

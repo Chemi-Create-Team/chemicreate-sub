@@ -135,12 +135,12 @@ public class ElectrolysisPonderPlugin implements PonderPlugin {
             .addStoryBoard("plant/smart_control_pipe", InstrumentPonderScenes::equalise);
         helper.forComponents(CreatePlant.location("instrument_panel"))
             .addStoryBoard("plant/instrument_panel", InstrumentPonderScenes::panel);
-        helper.forComponents(CreatePlant.location("field_transmitter"))
-            .addStoryBoard("plant/field_transmitter", InstrumentPonderScenes::fieldTransmitter);
+        helper.forComponents(CreatePlant.location("instrument_link"))
+            .addStoryBoard("plant/instrument_link", InstrumentPonderScenes::instrumentLink);
         helper.forComponents(CreatePlant.location("dcs_terminal"))
             .addStoryBoard("plant/dcs_terminal", InstrumentPonderScenes::dcsTerminal);
-        helper.forComponents(CreatePlant.location("process_graphic_panel"),CreatePlant.location("instrument_link_tool"))
-            .addStoryBoard("plant/process_graphic_panel", GraphicPanelPonderScenes::panel);
+        helper.forComponents(CreatePlant.location("instrument_board"))
+            .addStoryBoard("plant/instrument_board", GraphicPanelPonderScenes::panel);
         helper.forComponents(CreatePlant.location("stainless_boiler"))
             .addStoryBoard("plant/horizontal_tank", HorizontalTankPonderScenes::stainless);
         helper.forComponents(CreatePlant.location("smart_boiler_controller"))

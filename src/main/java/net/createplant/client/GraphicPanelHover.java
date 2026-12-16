@@ -4,18 +4,18 @@ import com.simibubi.create.content.fluids.tank.FluidTankBlockEntity;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import net.createplant.block.entity.ProcessGraphicPanelBlockEntity;
+import net.createplant.block.entity.InstrumentBoardBlockEntity;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.phys.BlockHitResult;
 
-/** The engineer's goggles on a graphic panel: the node under the crosshair shows its device's own readout, or a summary of the synced values in the same line order. */
+/** The engineer's goggles on an instrument board: the gauge under the crosshair shows what the goggles show on its device itself, or, when the device is not loaded, a summary of the synced values. */
 public final class GraphicPanelHover {
     private static final String KEY="gp.create_refinery_n_reactors.";
     private GraphicPanelHover() { }
 
-    public static boolean tooltip(ProcessGraphicPanelBlockEntity panel,List<Component> lines,boolean shift) {
+    public static boolean tooltip(InstrumentBoardBlockEntity panel,List<Component> lines,boolean shift) {
         var screen=panel.controllerBE();
         var mc=Minecraft.getInstance();
         if (screen==null || mc.level==null || !(mc.hitResult instanceof BlockHitResult hit)) return false;
@@ -24,6 +24,13 @@ public final class GraphicPanelHover {
         var node=screen.nodes.get(index);
         lines.add(Component.literal(node.info.tag()).withStyle(ChatFormatting.GOLD).append(Component.literal(" · ").withStyle(ChatFormatting.DARK_GRAY)).append(mc.level.getBlockState(node.info.root()).getBlock().getName().copy().withStyle(ChatFormatting.WHITE)));
         var device=node.loaded ? mc.level.getBlockEntity(node.info.root()) : null;
+        if (device instanceof com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation goggles) {
+            var own=new ArrayList<Component>();
+            if (goggles.addToGoggleTooltip(own,shift)) lines.addAll(own);
+            if (node.pull) lines.add(Component.translatable(KEY+(node.state==1 ? "requesting" : "satisfied"),node.restart,node.target).withStyle(node.state==1 ? ChatFormatting.BLUE : ChatFormatting.GREEN));
+            if (node.estop) lines.add(Component.translatable(KEY+"node.estop_on").withStyle(ChatFormatting.RED));
+            return true;
+        }
         GoggleSpec.Readout readout=null;
         if (device!=null) {
             var source=GoggleSpec.source(device);

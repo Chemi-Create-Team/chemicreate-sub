@@ -8,7 +8,7 @@ from generate_petrochemical_ponder import Structure, OUT
 SIDES = ('east', 'west', 'north', 'south', 'up', 'down')
 s = Structure(7, 4)
 s.block(2, 1, 3, 'create:fluid_tank', bottom='true', top='true', shape='plain')
-s.block(2, 1, 4, NS + 'field_transmitter', facing='south', face='wall', linked='true')
+s.block(2, 1, 4, NS + 'instrument_link', facing='south', linked='true')
 s.block(5, 1, 2, 'minecraft:stone')
 s.block(5, 1, 3, NS + 'dcs_terminal', facing='south', face='wall')
 s.save('dcs_terminal')
@@ -20,15 +20,15 @@ texts = {
  'place': ('Place a DCS terminal on a wall, floor or ceiling. The block you click decides which of its four gauge slots is filled first.',
    'DCS端末を壁・床・天井に設置します。クリックした位置が、4つあるゲージスロットのうち最初に埋まるスロットになります。',
    '把DCS终端装在墙、地面或天花板上，点击的位置决定四个仪表槽中先填入哪一个。'),
- 'copy': ('Sneak and right-click a transmitter with the terminal item to copy the plant network into it. Sneaking on a filled slot copies that slot\'s network.',
-   'スニークしながらトランスミッタを端末アイテムで右クリックすると、プラントネットワークがコピーされます。埋まったスロットでも同様にコピーできます。',
-   '手持终端物品潜行右键变送器，可复制工厂网络；对已装好的槽位潜行右键同样可复制。'),
+ 'copy': ("Sneak and right-click an instrument link with the terminal item to copy its plant network into it. Sneaking on a filled slot copies that slot's network.",
+   'スニークしながら計装リンクを端末アイテムで右クリックすると、プラントネットワークがコピーされます。埋まったスロットをスニーククリックしても、そのネットワークをコピーできます。',
+   '手持终端物品潜行右键仪表链接，可复制工厂网络；对已装好的槽位潜行右键同样可复制。'),
  'slots': ('Use more terminal items on the empty quadrants of the face to add up to four slots. A slot cannot be removed alone: breaking the block drops one item per slot.',
    '端末アイテムを面の空いている区画に使うと、最大4スロットまで増やせます。スロットを1つだけ外すことはできず、ブロックを壊すとスロット数ぶんのアイテムが落ちます。',
    '对正面空着的象限继续使用终端物品，最多可加到四个槽位。槽位无法单独拆除，破坏方块会掉落与槽位数相同的物品。'),
- 'open': ('Right-click a slot to open the P&ID screen of its network: every transmitter node with its pipe runs, live values and valve openings.',
-   'スロットを右クリックすると、そのネットワークのP&ID画面が開きます。トランスミッタの各ノード、配管、実測値、調節弁の開度を確認できます。',
-   '右键槽位即可打开该网络的P&ID画面，查看各变送器节点、管线、实时数值和调节阀开度。'),
+ 'open': ('Right-click a slot to open the P&ID screen of its network: every instrument link node with its pipe runs, live values and valve openings.',
+   'スロットを右クリックすると、そのネットワークのP&ID画面が開きます。計装リンクの各ノード、配管、実測値、調節弁の開度を確認できます。',
+   '右键槽位即可打开该网络的P&ID画面，查看各仪表链接节点、管线、实时数值和调节阀开度。'),
  'commands': ('Select a valve on the screen and set its opening or setpoint: the DCS writes the same setting you would set in the field, to the valve, its local loop or its instrument panel. Four presets save and restore all valve settings at once; press a preset twice to run it.',
    '画面で調節弁を選んで開度や設定値を指定すると、現地で設定するのと同じ値が調節弁・現地ループ・計装パネルに書き込まれます。4つのプリセットで全調節弁の設定をまとめて保存・復元でき、実行はプリセットを2回押します。',
    '在画面中选中调节阀并设置开度或设定值，DCS会像现场操作一样写入阀门、就地回路或仪表盘。四个预设可一次保存并恢复全部阀门设定，需连按两次预设才会执行。'),

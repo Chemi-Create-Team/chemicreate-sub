@@ -87,7 +87,10 @@ public final class AmmoniaGunpowderPlaytestWorld {
     /** The control room on the plant's south side: terminal on its inner south wall, window to the north. */
     private static final BlockPos TERMINAL = at(41, 1, 13), PANEL = at(31, 0, 9);
     private static volatile BlockPos linkRoot;
-    private static final java.util.UUID DCS_NETWORK = java.util.UUID.randomUUID();
+    /** The plant's frequency: every instrument link and the board are set to it, so they share one plant network. */
+    private static final net.minecraft.world.item.ItemStack FREQ_A = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BLUE_DYE), FREQ_B = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_INGOT);
+    private static final java.util.UUID DCS_NETWORK = net.createplant.block.entity.InstrumentLinkBlockEntity.networkOf(net.createmod.catnip.data.Couple.create(
+        com.simibubi.create.content.redstone.link.RedstoneLinkNetworkHandler.Frequency.of(FREQ_A), com.simibubi.create.content.redstone.link.RedstoneLinkNetworkHandler.Frequency.of(FREQ_B)));
     private static final Map<String, BlockPos> DCS_NODES = new LinkedHashMap<>();
     private static PlaytestPlant plant;
     private static ServerLevel level;
@@ -158,6 +161,16 @@ public final class AmmoniaGunpowderPlaytestWorld {
                     ticks = 0;
                 }
             } else if (phase == 5 && ++ticks > 40) {
+                // The settings screen of the product tank's gauge, as right-clicking it opens.
+                if (!(mc.screen instanceof GraphicNodeScreen)) {
+                    var board = (net.createplant.block.entity.InstrumentBoardBlockEntity) mc.level.getBlockEntity(PANEL);
+                    for (int i = 0; i < board.nodes.size(); i++) if (board.nodes.get(i).info.root().equals(linkRoot)) GraphicNodeScreen.open(PANEL, i);
+                } else if (ticks > 80) {
+                    net.minecraft.client.Screenshot.grab(mc.gameDirectory, "ammonia-gunpowder-gauge-settings.png", mc.getMainRenderTarget(), message -> { });
+                    phase = 6;
+                    ticks = 0;
+                }
+            } else if (phase == 6 && ++ticks > 40) {
                 phase = -2;
                 Files.writeString(mc.gameDirectory.toPath().resolve("ammonia-gunpowder-playtest-result.json"), new GsonBuilder().setPrettyPrinting().create().toJson(REPORT));
                 LOG.info("AMMONIA GUNPOWDER PLAYTEST VERIFIED: {}", REPORT);
@@ -174,12 +187,11 @@ public final class AmmoniaGunpowderPlaytestWorld {
 
     /** Aims the crosshair at the product tank's slot on the screen (slot to block coordinates as the renderer does). */
     private static double[] hoverView(Minecraft mc) {
-        var screen = (net.createplant.block.entity.ProcessGraphicPanelBlockEntity) mc.level.getBlockEntity(PANEL);
+        var screen = (net.createplant.block.entity.InstrumentBoardBlockEntity) mc.level.getBlockEntity(PANEL);
         for (var n : screen.nodes) if (n.info.root().equals(linkRoot)) {
-            float fit = net.createplant.block.entity.ProcessGraphicPanelBlockEntity.fit(screen.w, screen.h);
-            double u = ((n.slotX + .5) / screen.cols() - .5) * fit + .5, v = ((n.slotY + .5) / screen.rows() - .5) * fit + .5;
-            // The aim is measured against the cell centre, which sits half a slot (a quarter block) off the plain grid maths.
-            return new double[] {34.5, 0.6, 13.5, PANEL.getX() + screen.w * u - .5, screen.h * v - 1.62 - .5, 9.125};
+            // The board faces south, so its right is +x; the gauges hang on its front face, 13 px into the block. view() stands at the cell centre (+.5), hence the -.5 on x and z.
+            double x = PANEL.getX() + (n.slotX + .5) * .5 - .5;
+            return new double[] {x, 0.6, 13.5, x, (n.slotY + .5) * .5 - 1.62, 9 + 13 / 16.0 - .5};
         }
         throw new IllegalStateException("The product tank is not on the screen");
     }
@@ -386,14 +398,14 @@ public final class AmmoniaGunpowderPlaytestWorld {
         for (int y = 0; y <= 1; y++) level.removeBlock(at(44, y, 10), false);
         // The process graphic panel: 8x6 blocks on the inner north wall, facing south, so the plant lies behind the window as the screen shows it.
         for (int x = 31; x <= 38; x++) for (int y = 0; y <= 5; y++)
-            level.setBlock(at(x, y, 9), net.createplant.registry.CEHeating.GRAPHIC_PANEL.get().defaultBlockState().setValue(net.createplant.block.ProcessGraphicPanelBlock.FACING, Direction.SOUTH), 3);
+            level.setBlock(at(x, y, 9), net.createplant.registry.CEHeating.INSTRUMENT_BOARD.get().defaultBlockState().setValue(net.createplant.block.InstrumentBoardBlock.FACING, Direction.SOUTH), 3);
         var terminal = net.createplant.registry.CEHeating.DCS_TERMINAL.get().defaultBlockState()
             .setValue(net.createplant.block.DcsTerminalBlock.FACE, net.minecraft.world.level.block.state.properties.AttachFace.WALL).setValue(net.createplant.block.DcsTerminalBlock.FACING, Direction.NORTH);
         level.setBlock(TERMINAL, terminal, 3);
         if (level.getBlockEntity(TERMINAL) instanceof net.createplant.block.entity.DcsTerminalBlockEntity be) for (int i = 0; i < 4; i++) be.addSlot(i, DCS_NETWORK);
     }
 
-    /** Hangs a field transmitter on a free cell beside the device (or its multiblock), clear of pipes, and gives it the plant's network. */
+    /** Puts an instrument link on a free cell beside the device (or its multiblock), clear of pipes, set to the plant's frequency. */
     private static BlockPos mount(BlockPos device, boolean exact) {
         BlockPos master = exact ? device : net.createplant.control.ProcessMeasurement.master(level, device);
         PlaytestPlant.require(master != null, "No measurable device at " + device.toShortString());
@@ -405,12 +417,8 @@ public final class AmmoniaGunpowderPlaytestWorld {
                 boolean crowded = false;
                 for (Direction d : Direction.values()) if (com.simibubi.create.content.fluids.FluidPropagator.getPipe(level, p.relative(d)) != null) crowded = true;
                 if (crowded && pass == 0 || p.getY() < Y) continue;
-                level.setBlock(p, net.createplant.registry.CEHeating.FIELD_TRANSMITTER.get().defaultBlockState()
-                    .setValue(net.createplant.block.FieldTransmitterBlock.FACE, net.minecraft.world.level.block.state.properties.AttachFace.WALL).setValue(net.createplant.block.FieldTransmitterBlock.FACING, side), 3);
-                var be = level.getBlockEntity(p);
-                var nbt = be.saveCustomOnly(level.registryAccess());
-                nbt.putUUID("network", DCS_NETWORK);
-                be.loadCustomOnly(nbt, level.registryAccess());
+                level.setBlock(p, net.createplant.registry.CEHeating.INSTRUMENT_LINK.get().defaultBlockState().setValue(net.createplant.block.InstrumentLinkBlock.FACING, side), 3);
+                ((net.createplant.block.entity.InstrumentLinkBlockEntity) level.getBlockEntity(p)).frequency(FREQ_A, FREQ_B);
                 return p;
             }
         throw new IllegalStateException("No free cell for a transmitter at " + device.toShortString());
@@ -447,13 +455,15 @@ public final class AmmoniaGunpowderPlaytestWorld {
         LOG.info("AMMONIA GUNPOWDER DCS tags {} edges {}", tags, network.edges);
     }
 
-    /** Links the graphic panel from the product tank the way the link tool does, now that the pipes carry fluid, and puts the tank in pull mode. */
+    /** Sets the instrument board to the plant's frequency, now that the pipes carry fluid, lays it out and puts the product tank in pull mode. */
     private static void graphicPanel() {
-        var screen = (net.createplant.block.entity.ProcessGraphicPanelBlockEntity) level.getBlockEntity(PANEL);
-        PlaytestPlant.require(screen != null && screen.isController() && screen.w == 8 && screen.h == 6, "The graphic panel did not join into 8x6");
-        linkRoot = net.createplant.dcs.PlantTopologyScanner.root(level, EVAPORATOR);
-        PlaytestPlant.require(linkRoot != null, "No topology root at the evaporator");
-        int placed = screen.link(level, net.minecraft.core.GlobalPos.of(level.dimension(), linkRoot));
+        var screen = (net.createplant.block.entity.InstrumentBoardBlockEntity) level.getBlockEntity(PANEL);
+        PlaytestPlant.require(screen != null && screen.isController() && screen.w == 8 && screen.h == 6, "The instrument board did not join into 8x6");
+        var product = net.createplant.dcs.PlantNetworkSavedData.get(level.getServer()).network(DCS_NETWORK).nodes.get(net.minecraft.core.GlobalPos.of(level.dimension(), DCS_NODES.get("NH3")));
+        PlaytestPlant.require(product != null && product.device != null, "The product tank's link reads nothing");
+        linkRoot = product.device.pos();
+        screen.frequency(FREQ_A, FREQ_B);
+        int placed = screen.update(level);
         PlaytestPlant.require(placed > 0, "The panel needs " + -placed + " slots");
         for (int i = 0; i < screen.nodes.size(); i++) {
             var n = screen.nodes.get(i);

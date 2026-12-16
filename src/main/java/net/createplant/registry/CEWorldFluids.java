@@ -42,9 +42,6 @@ public final class CEWorldFluids {
     /** The plant network a field transmitter joins when it is placed from this stack. */
     public static final Supplier<DataComponentType<java.util.UUID>> PLANT_NETWORK_ID = COMPONENTS.register("plant_network_id",
         () -> DataComponentType.<java.util.UUID>builder().persistent(net.minecraft.core.UUIDUtil.CODEC).networkSynchronized(net.minecraft.core.UUIDUtil.STREAM_CODEC).build());
-    /** The device an instrument link tool is set to scan the plant from. */
-    public static final Supplier<DataComponentType<net.minecraft.core.GlobalPos>> LINK_START = COMPONENTS.register("link_start",
-        () -> DataComponentType.<net.minecraft.core.GlobalPos>builder().persistent(net.minecraft.core.GlobalPos.CODEC).networkSynchronized(net.minecraft.core.GlobalPos.STREAM_CODEC).build());
     public static final Supplier<DataComponentType<net.minecraft.util.Unit>> IRON_BUCKET_SHELL = COMPONENTS.register("iron_bucket_shell",
         () -> DataComponentType.<net.minecraft.util.Unit>builder().persistent(net.minecraft.util.Unit.CODEC)
             .networkSynchronized(net.minecraft.network.codec.StreamCodec.unit(net.minecraft.util.Unit.INSTANCE)).build());

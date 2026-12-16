@@ -3,7 +3,7 @@ package net.createplant.client;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.content.fluids.tank.FluidTankBlockEntity;
 import net.createplant.block.DcsTerminalBlock;
-import net.createplant.block.FieldTransmitterBlock;
+import net.createplant.block.InstrumentLinkBlock;
 import net.createplant.block.entity.DcsTerminalBlockEntity;
 import net.createplant.block.entity.SmartControlPipeBlockEntity;
 import net.createplant.dcs.PlantNetworkSavedData;
@@ -126,7 +126,10 @@ public final class DcsClientCheck {
             level.setBlock(origin.offset(x, -1, z), Blocks.SMOOTH_STONE.defaultBlockState(), Block.UPDATE_CLIENTS);
             for (int y = 0; y < 5; y++) level.setBlock(origin.offset(x, y, z), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
         }
-        var network = java.util.UUID.randomUUID();
+        var FREQ_A = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.LIME_DYE);
+        var FREQ_B = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.COPPER_INGOT);
+        var network = net.createplant.block.entity.InstrumentLinkBlockEntity.networkOf(net.createmod.catnip.data.Couple.create(
+            com.simibubi.create.content.redstone.link.RedstoneLinkNetworkHandler.Frequency.of(FREQ_A), com.simibubi.create.content.redstone.link.RedstoneLinkNetworkHandler.Frequency.of(FREQ_B)));
         // Tank A (water), pipes, valve at 50 %, pipe, pump, pipe, tank B, along +Z.
         level.setBlockAndUpdate(origin, AllBlocks.FLUID_TANK.get().defaultBlockState());
         level.setBlockAndUpdate(origin.offset(0, 0, 8), AllBlocks.FLUID_TANK.get().defaultBlockState());
@@ -141,11 +144,8 @@ public final class DcsClientCheck {
         if (level.getBlockEntity(origin) instanceof FluidTankBlockEntity tank) tank.getControllerBE().getTankInventory().fill(new FluidStack(Fluids.WATER, 2000), IFluidHandler.FluidAction.EXECUTE);
         for (int z : new int[] {0, 4, 6, 8}) {
             var pos = origin.offset(1, 0, z);
-            level.setBlockAndUpdate(pos, CEHeating.FIELD_TRANSMITTER.get().defaultBlockState().setValue(FieldTransmitterBlock.FACE, AttachFace.WALL).setValue(FieldTransmitterBlock.FACING, Direction.EAST));
-            var be = level.getBlockEntity(pos);
-            var nbt = be.saveCustomOnly(level.registryAccess());
-            nbt.putUUID("network", network);
-            be.loadCustomOnly(nbt, level.registryAccess());
+            level.setBlockAndUpdate(pos, CEHeating.INSTRUMENT_LINK.get().defaultBlockState().setValue(InstrumentLinkBlock.FACING, Direction.EAST));
+            ((net.createplant.block.entity.InstrumentLinkBlockEntity) level.getBlockEntity(pos)).frequency(FREQ_A, FREQ_B);
         }
         var terminal = origin.offset(TERMINAL.getX(), 0, 0);
         level.setBlockAndUpdate(terminal, CEHeating.DCS_TERMINAL.get().defaultBlockState().setValue(DcsTerminalBlock.FACE, AttachFace.FLOOR).setValue(DcsTerminalBlock.FACING, Direction.SOUTH));

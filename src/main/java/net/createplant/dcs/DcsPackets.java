@@ -3,7 +3,7 @@ package net.createplant.dcs;
 import java.util.regex.Pattern;
 import net.createplant.CreatePlant;
 import net.createplant.block.entity.DcsTerminalBlockEntity;
-import net.createplant.block.entity.FieldTransmitterBlockEntity;
+import net.createplant.block.entity.InstrumentLinkBlockEntity;
 import net.createplant.client.DcsClient;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -134,7 +134,7 @@ public final class DcsPackets {
     /** Applies {@link GraphicNodeSettings} for a player: the screen must be loaded and within 8 blocks, the player allowed to build there, and the values valid. */
     public static boolean applyGraphic(net.minecraft.world.entity.player.Player player,GraphicNodeSettings p) {
         if (!(player.level() instanceof net.minecraft.server.level.ServerLevel level)) return false;
-        if (!level.hasChunkAt(p.controller()) || !(level.getBlockEntity(p.controller()) instanceof net.createplant.block.entity.ProcessGraphicPanelBlockEntity screen) || !screen.isController()) return false;
+        if (!level.hasChunkAt(p.controller()) || !(level.getBlockEntity(p.controller()) instanceof net.createplant.block.entity.InstrumentBoardBlockEntity screen) || !screen.isController()) return false;
         var box=screen.screenBounds().deflate(1);var eye=player.getEyePosition();
         if (eye.distanceToSqr(Math.clamp(eye.x,box.minX,box.maxX),Math.clamp(eye.y,box.minY,box.maxY),Math.clamp(eye.z,box.minZ,box.maxZ))>64 || !player.getAbilities().mayBuild || !player.mayInteract(level,p.controller())) return false;
         return screen.apply(p.node(),p.target(),p.restart(),p.pull(),p.estop());
@@ -164,7 +164,7 @@ public final class DcsPackets {
             // The transmitter would re-read the tag within a second; this just does it now when its chunk is loaded.
             for (var entry:network.nodes.entrySet()) if (entry.getValue()==node) {
                 var home=server.getLevel(entry.getKey().dimension());
-                if (home!=null && home.hasChunkAt(entry.getKey().pos()) && home.getBlockEntity(entry.getKey().pos()) instanceof FieldTransmitterBlockEntity transmitter) transmitter.retag(p.newTag());
+                if (home!=null && home.hasChunkAt(entry.getKey().pos()) && home.getBlockEntity(entry.getKey().pos()) instanceof InstrumentLinkBlockEntity transmitter) transmitter.retag(p.newTag());
             }
             if (c.player().level().getBlockEntity(p.terminal()) instanceof DcsTerminalBlockEntity terminal && p.oldTag().equals(terminal.slots[p.slot()].nodeTag)) terminal.show(p.slot(),p.newTag());
         }));

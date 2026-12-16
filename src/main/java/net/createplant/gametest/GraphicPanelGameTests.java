@@ -3,8 +3,11 @@ package net.createplant.gametest;
 import com.simibubi.create.AllBlocks;
 import java.util.List;
 import net.createplant.CreatePlant;
-import net.createplant.block.ProcessGraphicPanelBlock;
-import net.createplant.block.entity.ProcessGraphicPanelBlockEntity;
+import net.createplant.block.InstrumentBoardBlock;
+import net.createplant.block.InstrumentLinkBlock;
+import net.createplant.block.entity.InstrumentLinkBlockEntity;
+import net.minecraft.world.item.Item;
+import net.createplant.block.entity.InstrumentBoardBlockEntity;
 import com.simibubi.create.content.fluids.tank.FluidTankBlockEntity;
 import net.createplant.block.entity.SmartControlPipeBlockEntity;
 import net.createplant.dcs.DcsPackets;
@@ -38,9 +41,9 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 public class GraphicPanelGameTests {
     private static final BlockPos WALL=new BlockPos(1,2,5),CHAIN=new BlockPos(1,2,0);
 
-    private static BlockState panel(Direction facing) { return CEHeating.GRAPHIC_PANEL.get().defaultBlockState().setValue(ProcessGraphicPanelBlock.FACING,facing); }
+    private static BlockState panel(Direction facing) { return CEHeating.INSTRUMENT_BOARD.get().defaultBlockState().setValue(InstrumentBoardBlock.FACING,facing); }
 
-    private static ProcessGraphicPanelBlockEntity be(GameTestHelper h,BlockPos pos) { return (ProcessGraphicPanelBlockEntity)h.getBlockEntity(pos); }
+    private static InstrumentBoardBlockEntity be(GameTestHelper h,BlockPos pos) { return (InstrumentBoardBlockEntity)h.getBlockEntity(pos); }
 
     @GameTest(template="test_petrochemical",timeoutTicks=100)
     public static void panelsOfOneWallJoinIntoOneScreenAndSplitWhenOneIsRemoved(GameTestHelper h) {
@@ -72,36 +75,37 @@ public class GraphicPanelGameTests {
         }
     }
 
-    @GameTest(template="test_petrochemical",timeoutTicks=100)
-    public static void theScannerFindsTankValveTankWithThePumpDirection(GameTestHelper h) {
-        chain(h);
-        var graph=PlantTopologyScanner.scan(h.getLevel(),h.absolutePos(CHAIN.south(6)));
-        h.assertTrue(graph.nodes().size()==3 && graph.edges().size()==2,"3 nodes and 2 edges, the pump being part of the line: "+graph.nodes().size()+"/"+graph.edges().size());
-        h.assertTrue(graph.nodes().stream().map(PlantTopologyScanner.Node::type).toList().containsAll(List.of(DeviceType.TANK,DeviceType.CONTROL_VALVE)),"Types: "+graph.nodes());
-        // The scan started at the far tank, so it is node 0; the pump between the valve and that tank faces south, toward it.
-        int valve=-1;
-        for (int i=0;i<3;i++) if (graph.nodes().get(i).type()==DeviceType.CONTROL_VALVE) valve=i;
-        int v=valve;
-        h.assertTrue(graph.edges().stream().anyMatch(e->e.directed() && e.from()==v && e.to()==0),"The pump in the line points the valve's run at the tank: "+graph.edges());
-        h.succeed();
+    private static void linkAt(GameTestHelper h,BlockPos device,Item a,Item b) {
+        var pos=device.east();
+        h.setBlock(pos,CEHeating.INSTRUMENT_LINK.get().defaultBlockState().setValue(InstrumentLinkBlock.FACING,Direction.EAST));
+        ((InstrumentLinkBlockEntity)h.getBlockEntity(pos)).frequency(new ItemStack(a),new ItemStack(b));
     }
 
-    @GameTest(template="test_petrochemical",timeoutTicks=100)
-    public static void theLinkToolLaysThePlantOutOnTheScreen(GameTestHelper h) {
-        chain(h);
-        var wall=new BlockPos(3,4,3);
+    /** Places a 3x2 board facing north at {@code wall}; once joined, sets the controller's frequency and calls {@code then} with it after the links registered. */
+    private static void boardOf(GameTestHelper h,BlockPos wall,Item a,Item b,java.util.function.Consumer<InstrumentBoardBlockEntity> then) {
         for (int x=0;x<3;x++) for (int y=0;y<2;y++) h.setBlock(wall.offset(x,y,0),panel(Direction.NORTH));
-        var player=h.makeMockPlayer(GameType.CREATIVE);
-        var stack=new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(CreatePlant.MOD_ID,"instrument_link_tool")));
-        player.setItemInHand(InteractionHand.MAIN_HAND,stack);
-        h.runAfterDelay(10,()->{
-            click(h,player,stack,CHAIN,Direction.UP);
-            click(h,player,stack,wall.offset(2,0,0),Direction.NORTH);
+        h.runAfterDelay(5,()->{
             var screen=be(h,wall.offset(2,0,0));
-            h.assertTrue(screen.nodes.size()==3 && screen.edges.size()==2 && screen.required==0,"Three devices laid out: "+screen.nodes.size()+" required "+screen.required);
-            var slots=new java.util.HashSet<String>();
-            for (var n:screen.nodes) { slots.add(n.slotX+","+n.slotY);h.assertTrue(n.slotX>=0 && n.slotX<6 && n.slotY>=0 && n.slotY<4,"Slot in the grid: "+n.slotX+","+n.slotY); }
-            h.assertTrue(slots.size()==3,"No two share a slot");
+            screen.frequency(new ItemStack(a),new ItemStack(b));
+            h.runAfterDelay(40,()->{ screen.update(h.getLevel());then.accept(screen); });
+        });
+    }
+
+    @GameTest(template="test_petrochemical",timeoutTicks=120)
+    public static void theBoardShowsOnlyItsFrequencysTanksAndTheValveBetweenIsPassThrough(GameTestHelper h) {
+        chain(h);
+        linkAt(h,CHAIN,Items.EMERALD,Items.QUARTZ);
+        linkAt(h,CHAIN.south(6),Items.EMERALD,Items.QUARTZ);
+        var third=new BlockPos(5,2,0);
+        h.setBlock(third,AllBlocks.FLUID_TANK.getDefaultState());
+        linkAt(h,third,Items.REDSTONE,Items.GLOWSTONE_DUST);
+        boardOf(h,new BlockPos(3,4,3),Items.EMERALD,Items.QUARTZ,screen->{
+            h.assertTrue(screen.w==3 && screen.h==2,"The join is 3x2: "+screen.w+"x"+screen.h);
+            h.assertTrue(screen.nodes.size()==2 && screen.nodes.stream().allMatch(n->n.info.type()==DeviceType.TANK),"Two tanks only: "+screen.nodes.size());
+            h.assertTrue(screen.nodes.stream().noneMatch(n->n.info.root().equals(h.absolutePos(third))),"The other frequency's tank is not on the board");
+            h.assertTrue(screen.edges.size()==1,"One edge between the tanks: "+screen.edges.size());
+            var e=screen.edges.get(0);
+            h.assertTrue(e.directed() && screen.nodes.get(e.from()).info.root().equals(h.absolutePos(CHAIN)) && screen.nodes.get(e.to()).info.root().equals(h.absolutePos(CHAIN.south(6))),"The pump points the line at the far tank: "+e);
             h.succeed();
         });
     }
@@ -145,7 +149,7 @@ public class GraphicPanelGameTests {
     }
 
     /** Source tank, valve (UNLINKED), pipe, sink tank in a row along z, and a 3x2 screen linked from the source. Calls {@code then} with the screen once the panels have joined. */
-    private static void pullPlant(GameTestHelper h,java.util.function.Consumer<ProcessGraphicPanelBlockEntity> then) {
+    private static void pullPlant(GameTestHelper h,java.util.function.Consumer<InstrumentBoardBlockEntity> then) {
         h.setBlock(PULL,AllBlocks.FLUID_TANK.getDefaultState());
         h.setBlock(PULL.south(4),AllBlocks.FLUID_TANK.getDefaultState());
         for (int z:new int[]{1,3}) h.setBlock(PULL.south(z),AllBlocks.FLUID_PIPE.getDefaultState());
@@ -154,22 +158,25 @@ public class GraphicPanelGameTests {
             var abs=h.absolutePos(PULL.south(z));
             h.getLevel().setBlock(abs,Block.updateFromNeighbourShapes(h.getLevel().getBlockState(abs),h.getLevel(),abs),3);
         }
-        for (int x=0;x<3;x++) for (int y=0;y<2;y++) h.setBlock(SCREEN.offset(x,y,0),panel(Direction.NORTH));
-        h.runAfterDelay(10,()->{
-            var screen=be(h,SCREEN.offset(2,0,0));
-            h.assertTrue(screen.link(h.getLevel(),net.minecraft.core.GlobalPos.of(h.getLevel().dimension(),h.absolutePos(PULL)))==3,"Three devices: "+screen.nodes.size());
+        // Three tests build this plant in parallel: each hashes its own position into a frequency.
+        var items=net.minecraft.core.registries.BuiltInRegistries.ITEM;
+        int hash=Long.hashCode(h.absolutePos(BlockPos.ZERO).asLong()*0x9E3779B97F4A7C15L>>>20);
+        Item a=items.byId(Math.floorMod(hash,items.size()-1)+1),b=items.byId(Math.floorMod(hash/7919+31*hash,items.size()-1)+1);
+        for (int z:new int[]{0,2,4}) linkAt(h,PULL.south(z),a,b);
+        boardOf(h,SCREEN,a,b,screen->{
+            h.assertTrue(screen.nodes.size()==3,"Three devices: "+screen.nodes.size());
             then.accept(screen);
         });
     }
 
-    private static int node(GameTestHelper h,ProcessGraphicPanelBlockEntity screen,BlockPos at) {
+    private static int node(GameTestHelper h,InstrumentBoardBlockEntity screen,BlockPos at) {
         for (int i=0;i<screen.nodes.size();i++) if (screen.nodes.get(i).info.root().equals(h.absolutePos(at))) return i;
         throw new AssertionError("No node at "+at);
     }
 
     private static SmartControlPipeBlockEntity valve(GameTestHelper h) { return (SmartControlPipeBlockEntity)h.getBlockEntity(PULL.south(2)); }
 
-    @GameTest(template="test_petrochemical",timeoutTicks=100)
+    @GameTest(template="test_petrochemical",timeoutTicks=120)
     public static void pullModeOpensTheUpstreamValveWithHysteresis(GameTestHelper h) {
         pullPlant(h,screen->{
             var valve=valve(h);valve.setSetting(0);
@@ -182,12 +189,12 @@ public class GraphicPanelGameTests {
                 h.assertTrue(valve.setting()==step[1],"Sink at "+step[0]+"% sets the valve to "+step[1]+", it is "+valve.setting());
             }
             fillPercent(h,PULL.south(4),10);screen.refresh(h.getLevel());
-            h.assertTrue(screen.nodes.get(sink).led==ProcessGraphicPanelBlockEntity.BLUE,"A requesting sink shows the blue LED");
+            h.assertTrue(screen.nodes.get(sink).led==InstrumentBoardBlockEntity.BLUE,"A requesting sink shows the blue LED");
             h.succeed();
         });
     }
 
-    @GameTest(template="test_petrochemical",timeoutTicks=100)
+    @GameTest(template="test_petrochemical",timeoutTicks=120)
     public static void emergencyStopHoldsTheValveClosedWhileRequesting(GameTestHelper h) {
         pullPlant(h,screen->{
             var valve=valve(h);valve.setSetting(0);
@@ -203,7 +210,7 @@ public class GraphicPanelGameTests {
         });
     }
 
-    @GameTest(template="test_petrochemical",timeoutTicks=100)
+    @GameTest(template="test_petrochemical",timeoutTicks=120)
     public static void settingsAreValidatedOnTheServer(GameTestHelper h) {
         pullPlant(h,screen->{
             int sink=node(h,screen,PULL.south(4));

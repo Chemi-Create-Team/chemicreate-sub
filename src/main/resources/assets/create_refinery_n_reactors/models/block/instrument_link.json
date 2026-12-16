@@ -1,0 +1,1 @@
+{"parent":"create:block/redstone_link/receiver","textures":{"redstone_antenna":"create_refinery_n_reactors:block/dcs/instrument_link_antenna","particle":"create_refinery_n_reactors:block/dcs/instrument_link_bridge","redstone_bridge":"create_refinery_n_reactors:block/dcs/instrument_link_bridge"}}

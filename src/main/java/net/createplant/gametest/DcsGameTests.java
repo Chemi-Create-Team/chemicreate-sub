@@ -4,13 +4,13 @@ import com.simibubi.create.AllBlocks;
 import com.simibubi.create.content.fluids.tank.FluidTankBlockEntity;
 import net.createplant.CreatePlant;
 import net.createplant.block.DcsTerminalBlock;
-import net.createplant.block.FieldTransmitterBlock;
+import net.createplant.block.InstrumentLinkBlock;
 import net.createplant.block.entity.DcsTerminalBlockEntity;
 import net.createplant.block.entity.SmartControlPipeBlockEntity;
 import net.createplant.dcs.DcsPackets;
 import net.createplant.dcs.PidSnapshot;
 import net.minecraft.world.InteractionResult;
-import net.createplant.block.entity.FieldTransmitterBlockEntity;
+import net.createplant.block.entity.InstrumentLinkBlockEntity;
 import net.createplant.dcs.DeviceType;
 import net.createplant.dcs.Interlocks;
 import java.util.List;
@@ -39,14 +39,31 @@ public class DcsGameTests {
 
     /** A transmitter on the east side of the block at {@code attached}. */
     private static BlockState onEastOf() {
-        return CEHeating.FIELD_TRANSMITTER.get().defaultBlockState().setValue(FieldTransmitterBlock.FACE,AttachFace.WALL).setValue(FieldTransmitterBlock.FACING,Direction.EAST);
+        return CEHeating.INSTRUMENT_LINK.get().defaultBlockState().setValue(InstrumentLinkBlock.FACING,Direction.EAST);
     }
+
+    /** Two items unique to the running test (hashed from its position), so parallel tests never share a plant network. */
+    private static net.createmod.catnip.data.Couple<ItemStack> freq(GameTestHelper h) {
+        var items=net.minecraft.core.registries.BuiltInRegistries.ITEM;
+        int hash=Long.hashCode(h.absolutePos(BlockPos.ZERO).asLong()*0x9E3779B97F4A7C15L>>>20),n=items.size();
+        return net.createmod.catnip.data.Couple.create(new ItemStack(items.byId(Math.floorMod(hash,n-1)+1)),new ItemStack(items.byId(Math.floorMod(hash/7919+31*hash,n-1)+1)));
+    }
+
+    private static java.util.UUID network(GameTestHelper h) {
+        var f=freq(h);
+        return InstrumentLinkBlockEntity.networkOf(net.createmod.catnip.data.Couple.create(com.simibubi.create.content.redstone.link.RedstoneLinkNetworkHandler.Frequency.of(f.getFirst()),com.simibubi.create.content.redstone.link.RedstoneLinkNetworkHandler.Frequency.of(f.getSecond())));
+    }
+
+    private static void tune(GameTestHelper h,BlockPos pos) { var f=freq(h);((InstrumentLinkBlockEntity)h.getBlockEntity(pos)).frequency(f.getFirst(),f.getSecond()); }
+
+    /** A link east of the block at {@code target}, set to this test's frequency. */
+    private static void link(GameTestHelper h,BlockPos pos) { h.setBlock(pos,onEastOf());tune(h,pos); }
 
     private static PlantNetworkSavedData data(GameTestHelper h) { return PlantNetworkSavedData.get(h.getLevel().getServer()); }
     private static GlobalPos global(GameTestHelper h,BlockPos pos) { return GlobalPos.of(h.getLevel().dimension(),h.absolutePos(pos)); }
 
     private static PlantNetworkSavedData.Node node(GameTestHelper h,BlockPos pos) {
-        var network=((FieldTransmitterBlockEntity)h.getBlockEntity(pos)).network();
+        var network=((InstrumentLinkBlockEntity)h.getBlockEntity(pos)).network();
         return network==null || data(h).network(network)==null ? null : data(h).network(network).nodes.get(global(h,pos));
     }
 
@@ -63,11 +80,11 @@ public class DcsGameTests {
     @GameTest(template="test_petrochemical",timeoutTicks=100)
     public static void aTransmitterOnATankReadsItAsTK101(GameTestHelper h) {
         h.setBlock(TANK,AllBlocks.FLUID_TANK.getDefaultState());
-        h.setBlock(SIDE,onEastOf());
+        link(h,SIDE);
         h.runAfterDelay(40,()->{
-            var be=(FieldTransmitterBlockEntity)h.getBlockEntity(SIDE);
+            var be=(InstrumentLinkBlockEntity)h.getBlockEntity(SIDE);
             h.assertTrue(h.absolutePos(TANK).equals(be.device()),"The device is the tank: "+be.device());
-            h.assertTrue(h.getBlockState(SIDE).getValue(FieldTransmitterBlock.LINKED),"LINKED is set");
+            h.assertTrue(h.getBlockState(SIDE).getValue(InstrumentLinkBlock.LINKED),"LINKED is set");
             var node=node(h,SIDE);
             h.assertTrue(node!=null && DeviceType.TANK.name().equals(node.type) && "TK-101".equals(node.tag) && node.device.equals(global(h,TANK)),"The network has the tank as TK-101");
             h.assertTrue("TK-101".equals(be.tag()) && !be.networkName().isEmpty(),"The block entity carries the tag and the network name");
@@ -80,29 +97,34 @@ public class DcsGameTests {
         h.setBlock(TANK,AllBlocks.FLUID_TANK.getDefaultState());
         h.setBlock(TANK.above(),AllBlocks.FLUID_TANK.getDefaultState());
         var controller=((FluidTankBlockEntity)h.getBlockEntity(TANK.above())).getControllerBE().getBlockPos();
-        h.setBlock(SIDE.above(),onEastOf());
+        link(h,SIDE.above());
         h.runAfterDelay(40,()->{
-            var be=(FieldTransmitterBlockEntity)h.getBlockEntity(SIDE.above());
+            var be=(InstrumentLinkBlockEntity)h.getBlockEntity(SIDE.above());
             h.assertTrue(controller.equals(be.device()),"The device is the controller "+controller+": "+be.device());
-            h.assertTrue(h.getBlockState(SIDE.above()).getValue(FieldTransmitterBlock.LINKED),"LINKED is set");
+            h.assertTrue(h.getBlockState(SIDE.above()).getValue(InstrumentLinkBlock.LINKED),"LINKED is set");
             h.succeed();
         });
     }
 
     @GameTest(template="test_petrochemical",timeoutTicks=200)
-    public static void transmittersFromOneStackShareANetworkAndFreeTheirTags(GameTestHelper h) {
+    public static void transmittersOfOneFrequencyShareANetworkAndFreeTheirTags(GameTestHelper h) {
         var other=TANK.offset(3,0,0);
-        var id=java.util.UUID.randomUUID();
+        var third=TANK.offset(6,0,0);
+        var id=network(h);
         h.setBlock(TANK,AllBlocks.FLUID_TANK.getDefaultState());
         h.setBlock(other,AllBlocks.FLUID_TANK.getDefaultState());
-        var stack=new ItemStack(CEHeating.FIELD_TRANSMITTER.asItem(),2);
-        stack.set(CEWorldFluids.PLANT_NETWORK_ID.get(),id);
-        place(h,stack,TANK);
-        place(h,stack,other);
+        h.setBlock(third,AllBlocks.FLUID_TANK.getDefaultState());
+        link(h,SIDE);
+        link(h,other.east());
+        h.setBlock(third.east(),onEastOf());
+        // A frequency of its own: the test's first item twice is never the test's pair.
+        ((InstrumentLinkBlockEntity)h.getBlockEntity(third.east())).frequency(freq(h).getFirst(),freq(h).getFirst());
         h.runAfterDelay(30,()->{
-            var first=(FieldTransmitterBlockEntity)h.getBlockEntity(SIDE);
-            var second=(FieldTransmitterBlockEntity)h.getBlockEntity(other.east());
-            h.assertTrue(id.equals(first.network()) && id.equals(second.network()),"Both join the stack's network");
+            var first=(InstrumentLinkBlockEntity)h.getBlockEntity(SIDE);
+            var second=(InstrumentLinkBlockEntity)h.getBlockEntity(other.east());
+            var odd=(InstrumentLinkBlockEntity)h.getBlockEntity(third.east());
+            h.assertTrue(id.equals(first.network()) && id.equals(second.network()),"Both join the frequency's network");
+            h.assertTrue(odd.network()!=null && !id.equals(odd.network()),"The third frequency is another network");
             h.assertTrue(data(h).network(id).nodes.size()==2,"The network has two nodes");
             var tags=java.util.Set.of(first.tag(),second.tag());
             h.assertTrue(tags.equals(java.util.Set.of("TK-101","TK-102")),"The tanks are TK-101 and TK-102: "+tags);
@@ -117,14 +139,14 @@ public class DcsGameTests {
     }
 
     @GameTest(template="test_petrochemical",timeoutTicks=100)
-    public static void sneakUsingTheItemOnATransmitterCopiesItsNetwork(GameTestHelper h) {
+    public static void sneakUsingATerminalItemOnATransmitterCopiesItsNetwork(GameTestHelper h) {
         h.setBlock(TANK,AllBlocks.FLUID_TANK.getDefaultState());
-        h.setBlock(SIDE,onEastOf());
+        link(h,SIDE);
         h.runAfterDelay(30,()->{
-            var be=(FieldTransmitterBlockEntity)h.getBlockEntity(SIDE);
+            var be=(InstrumentLinkBlockEntity)h.getBlockEntity(SIDE);
             var player=h.makeMockPlayer(GameType.SURVIVAL);
             player.setShiftKeyDown(true);
-            var stack=new ItemStack(CEHeating.FIELD_TRANSMITTER.asItem());
+            var stack=new ItemStack(CEHeating.DCS_TERMINAL.asItem());
             player.setItemInHand(InteractionHand.MAIN_HAND,stack);
             var clicked=h.absolutePos(SIDE);
             stack.useOn(new UseOnContext(player,InteractionHand.MAIN_HAND,new BlockHitResult(Vec3.atCenterOf(clicked),Direction.UP,clicked,false)));
@@ -137,11 +159,11 @@ public class DcsGameTests {
     @GameTest(template="test_petrochemical",timeoutTicks=100)
     public static void aTransmitterOnASmartControlPipeIsAControlValve(GameTestHelper h) {
         h.setBlock(TANK,CEHeating.SMART_PIPE.get().defaultBlockState().setValue(BlockStateProperties.AXIS,Direction.Axis.Z));
-        h.setBlock(SIDE,onEastOf());
+        link(h,SIDE);
         h.runAfterDelay(40,()->{
             var node=node(h,SIDE);
             h.assertTrue(node!=null && DeviceType.CONTROL_VALVE.name().equals(node.type) && "CV-101".equals(node.tag),"The pipe is CV-101");
-            h.assertTrue(h.absolutePos(TANK).equals(((FieldTransmitterBlockEntity)h.getBlockEntity(SIDE)).device()),"The device is the pipe");
+            h.assertTrue(h.absolutePos(TANK).equals(((InstrumentLinkBlockEntity)h.getBlockEntity(SIDE)).device()),"The device is the pipe");
             h.succeed();
         });
     }
@@ -149,10 +171,10 @@ public class DcsGameTests {
     @GameTest(template="test_petrochemical",timeoutTicks=100)
     public static void aTransmitterOnStoneIsUnlinked(GameTestHelper h) {
         h.setBlock(TANK,Blocks.STONE);
-        h.setBlock(SIDE,onEastOf());
+        link(h,SIDE);
         h.runAfterDelay(40,()->{
-            var be=(FieldTransmitterBlockEntity)h.getBlockEntity(SIDE);
-            h.assertTrue(be.device()==null && !h.getBlockState(SIDE).getValue(FieldTransmitterBlock.LINKED),"Nothing is read");
+            var be=(InstrumentLinkBlockEntity)h.getBlockEntity(SIDE);
+            h.assertTrue(be.device()==null && !h.getBlockState(SIDE).getValue(InstrumentLinkBlock.LINKED),"Nothing is read");
             h.assertTrue(node(h,SIDE)!=null && node(h,SIDE).device==null,"The node is registered without a device");
             h.succeed();
         });
@@ -160,11 +182,10 @@ public class DcsGameTests {
 
     private static final BlockPos LINE=TANK.south();
 
-    private static java.util.UUID network() { return java.util.UUID.randomUUID(); }
-
+    
     /** A transmitter east of {@code target}, joined to network {@code id} (a pipe is no support for the item, so it is set directly). */
     private static void attach(GameTestHelper h,java.util.UUID id,BlockPos target) {
-        h.setBlock(target.east(),onEastOf());
+        link(h,target.east());
         var be=h.getBlockEntity(target.east());
         var nbt=be.saveCustomOnly(h.getLevel().registryAccess());
         nbt.putUUID("network",id);
@@ -186,7 +207,7 @@ public class DcsGameTests {
     }
 
     private static List<PipeTopology.Edge> edges(GameTestHelper h,BlockPos transmitter) {
-        var id=((FieldTransmitterBlockEntity)h.getBlockEntity(transmitter)).network();
+        var id=((InstrumentLinkBlockEntity)h.getBlockEntity(transmitter)).network();
         return data(h).network(id).edges;
     }
 
@@ -198,7 +219,7 @@ public class DcsGameTests {
 
     /** Tank, {@code before} pipes, a smart pipe, {@code after} pipes, a second tank, all along +Z; the tanks and the smart pipe get transmitters. */
     private static BlockPos line(GameTestHelper h,int before,int after,BlockState middle) {
-        var stack=network();
+        var stack=network(h);
         var valve=LINE.south(before);
         var end=valve.south(after+1);
         h.setBlock(TANK,AllBlocks.FLUID_TANK.getDefaultState());
@@ -231,7 +252,7 @@ public class DcsGameTests {
 
     @GameTest(template="test_petrochemical",timeoutTicks=200)
     public static void anUnmonitoredTankInTheLineIsTransparent(GameTestHelper h) {
-        var stack=network();
+        var stack=network(h);
         var mid=LINE.south(2);
         var valve=LINE.south(5);
         h.setBlock(TANK,AllBlocks.FLUID_TANK.getDefaultState());
@@ -258,7 +279,7 @@ public class DcsGameTests {
 
     @GameTest(template="test_petrochemical",timeoutTicks=200)
     public static void aDeadEndPipeRunGivesNoEdge(GameTestHelper h) {
-        var stack=network();
+        var stack=network(h);
         h.setBlock(TANK,AllBlocks.FLUID_TANK.getDefaultState());
         run(h,LINE,4,pipe(Direction.Axis.Z));
         attach(h,stack,TANK);
@@ -270,7 +291,7 @@ public class DcsGameTests {
 
     @GameTest(template="test_petrochemical",timeoutTicks=200)
     public static void aPumpInTheLineGivesTheEdgeADirection(GameTestHelper h) {
-        var stack=network();
+        var stack=network(h);
         var pump=LINE.south();
         var valve=LINE.south(3);
         h.setBlock(TANK,AllBlocks.FLUID_TANK.getDefaultState());
@@ -292,7 +313,7 @@ public class DcsGameTests {
 
     @GameTest(template="test_petrochemical",timeoutTicks=400)
     public static void aPipeMeshLongerThanTheCapTerminates(GameTestHelper h) {
-        var stack=network();
+        var stack=network(h);
         h.setBlock(TANK,AllBlocks.FLUID_TANK.getDefaultState());
         for (int x=0;x<9;x++) for (int y=0;y<9;y++) for (int z=0;z<9;z++) h.setBlock(LINE.offset(x,y,z),pipe(Direction.Axis.Z));
         for (int x=0;x<9;x++) for (int y=0;y<9;y++) for (int z=0;z<9;z++) reconnect(h,LINE.offset(x,y,z));
@@ -327,8 +348,8 @@ public class DcsGameTests {
         h.setBlock(smart,smart());
         var player=h.makeMockPlayer(GameType.SURVIVAL);
         for (var pipe:List.of(TANK,smart)) {
-            var result=use(h,player,new ItemStack(CEHeating.FIELD_TRANSMITTER.asItem()),pipe,Direction.EAST,new Vec3(1,.5,.5));
-            h.assertTrue(result.consumesAction() && h.getBlockState(pipe.east()).is(CEHeating.FIELD_TRANSMITTER.get()),"The item places on "+h.getBlockState(pipe).getBlock()+": "+result);
+            var result=use(h,player,new ItemStack(CEHeating.INSTRUMENT_LINK.asItem()),pipe,Direction.EAST,new Vec3(1,.5,.5));
+            h.assertTrue(result.consumesAction() && h.getBlockState(pipe.east()).is(CEHeating.INSTRUMENT_LINK.get()),"The item places on "+h.getBlockState(pipe).getBlock()+": "+result);
         }
         h.runAfterDelay(40,()->{
             h.assertTrue(DeviceType.PIPE_SENSOR.name().equals(node(h,SIDE).type),"The fluid pipe is read as a pipe sensor: "+node(h,SIDE).type);
@@ -339,7 +360,7 @@ public class DcsGameTests {
 
     @GameTest(template="test_petrochemical",timeoutTicks=100)
     public static void terminalItemsFillSlotsAndSneakCopiesTheSlotNetwork(GameTestHelper h) {
-        var id=network();
+        var id=network(h);
         h.setBlock(TANK,Blocks.STONE);
         var player=h.makeMockPlayer(GameType.SURVIVAL);
         var stack=new ItemStack(CEHeating.DCS_TERMINAL.asItem(),2);
@@ -352,7 +373,7 @@ public class DcsGameTests {
         h.assertTrue(terminal.present()==2 && terminal.slots[1].present && id.equals(terminal.slots[1].network) && stack.isEmpty(),"Two slots, the item is used up");
         h.assertTrue(!use(h,player,new ItemStack(CEHeating.DCS_TERMINAL.asItem()),SIDE,Direction.EAST,new Vec3(1,.75,.25)).consumesAction(),"A filled slot is not taken twice");
         player.setShiftKeyDown(true);
-        var copy=new ItemStack(CEHeating.FIELD_TRANSMITTER.asItem());
+        var copy=new ItemStack(CEHeating.DCS_TERMINAL.asItem());
         use(h,player,copy,SIDE,Direction.EAST,new Vec3(1,.25,.75));
         h.assertTrue(id.equals(copy.get(CEWorldFluids.PLANT_NETWORK_ID.get())),"Sneaking copies the slot's network onto a transmitter item");
         h.succeed();
@@ -360,7 +381,7 @@ public class DcsGameTests {
 
     /** A terminal on stone at SIDE with a filled slot 0 of a fresh network registered with {@code owner}. */
     private static java.util.UUID terminalWithNetwork(GameTestHelper h,java.util.UUID owner) {
-        var id=network();
+        var id=network(h);
         h.setBlock(TANK,Blocks.STONE);
         h.setBlock(SIDE,CEHeating.DCS_TERMINAL.get().defaultBlockState().setValue(DcsTerminalBlock.FACE,AttachFace.WALL).setValue(DcsTerminalBlock.FACING,Direction.EAST));
         ((DcsTerminalBlockEntity)h.getBlockEntity(SIDE)).addSlot(0,id);
@@ -405,7 +426,7 @@ public class DcsGameTests {
         tank.getTankInventory().setFluid(new net.neoforged.neoforge.fluids.FluidStack(net.minecraft.world.level.material.Fluids.WATER,tank.getTankInventory().getCapacity()/4));
         h.runAfterDelay(100,()->{
             var player=serverPlayer(h);
-            var network=data(h).network(((FieldTransmitterBlockEntity)h.getBlockEntity(TANK.east())).network());
+            var network=data(h).network(((InstrumentLinkBlockEntity)h.getBlockEntity(TANK.east())).network());
             var snapshot=PidSnapshot.build(h.getLevel(),network,player);
             var tags=snapshot.nodes().stream().map(PidSnapshot.NodeView::tag).toList();
             h.assertTrue(tags.containsAll(List.of("TK-101","TK-102","CV-101")) && snapshot.nodes().size()==3,"Three tagged nodes: "+tags);
@@ -424,9 +445,9 @@ public class DcsGameTests {
     @GameTest(template="test_petrochemical",timeoutTicks=200)
     public static void aRenamedTagSurvivesTheTransmittersResync(GameTestHelper h) {
         h.setBlock(TANK,AllBlocks.FLUID_TANK.getDefaultState());
-        h.setBlock(SIDE,onEastOf());
+        link(h,SIDE);
         h.runAfterDelay(40,()->{
-            var be=(FieldTransmitterBlockEntity)h.getBlockEntity(SIDE);
+            var be=(InstrumentLinkBlockEntity)h.getBlockEntity(SIDE);
             var network=data(h).network(be.network());
             data(h).rename(network,node(h,SIDE),"FEED-1");
             h.runAfterDelay(60,()->{
@@ -438,7 +459,7 @@ public class DcsGameTests {
 
     // ---- stage 4: valve commands, presets, permissions ----
 
-    private static PlantNetworkSavedData.Network networkOf(GameTestHelper h) { return data(h).network(((FieldTransmitterBlockEntity)h.getBlockEntity(TANK.east())).network()); }
+    private static PlantNetworkSavedData.Network networkOf(GameTestHelper h) { return data(h).network(((InstrumentLinkBlockEntity)h.getBlockEntity(TANK.east())).network()); }
 
     private static final BlockPos PANEL=new BlockPos(4,2,7);
 

@@ -73,7 +73,7 @@ public final class ProcessGoggles {
     }
 
     private static void appendSummary(BlockEntity source, List<Component> lines, boolean sneaking, Direction face) {
-        if (source instanceof net.createplant.block.entity.FieldTransmitterBlockEntity transmitter) {
+        if (source instanceof net.createplant.block.entity.InstrumentLinkBlockEntity transmitter) {
             GoggleSpec.render(lines, transmitter.readout(), sneaking);
             return;
         }

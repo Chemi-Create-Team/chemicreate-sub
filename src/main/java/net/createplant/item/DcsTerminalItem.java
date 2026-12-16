@@ -10,7 +10,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
 /** The DCS terminal item: placed on the front of a terminal it fills the clicked empty slot, else it places a new terminal whose first slot is under the click. It carries a plant network like the transmitter. */
-public class DcsTerminalItem extends FieldTransmitterItem {
+public class DcsTerminalItem extends PlantNetworkItem {
     public DcsTerminalItem(Block block,Properties properties) { super(block,properties); }
 
     @Override public InteractionResult useOn(UseOnContext context) {
