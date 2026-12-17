@@ -3,7 +3,7 @@ package net.createplant.dcs;
 import java.util.*;
 import net.minecraft.core.Direction;
 
-/** Projects a scanned plant onto the slot grid of a graphic panel, so the diagram matches the plant's real arrangement. */
+/** Lays a scanned plant out on the slot grid of a graphic panel: by its flow (see {@link #flow}), or projected as it stands when the flow does not fit or there are no lines. */
 public final class GraphicLayout {
     private GraphicLayout() { }
 
@@ -21,6 +21,8 @@ public final class GraphicLayout {
         var nodes=graph.nodes();
         int n=nodes.size();
         if (n>cols*rows) return new Result(n,null,null);
+        var flow=flow(graph,cols,rows);
+        if (flow!=null) return flow;
         var right=facing.getCounterClockWise();
         var s=new double[n];var t=new double[n];
         for (int i=0;i<n;i++) {
@@ -42,6 +44,115 @@ public final class GraphicLayout {
         var wanted=new int[n][];
         for (int i=0;i<n;i++) wanted[i]=new int[]{x[i],y[i]};
         return settle(graph,wanted,cols,rows,false);
+    }
+
+    /**
+     * The flow layout: the plant read as a process diagram, not a map. Every device stands in the column of its step along the flow (the longest run of
+     * lines from a start, a feed tank pulled up to just before what it feeds), two slots apart; the longest run is the main line across the middle row,
+     * and the other devices of a column stack above or below it towards the devices they connect to. Null when the board has no lines or no room.
+     */
+    static Result flow(PlantTopologyScanner.Graph graph,int cols,int rows) {
+        var nodes=graph.nodes();
+        int n=nodes.size();
+        if (graph.edges().isEmpty()) return null;
+        var order=topological(graph);
+        var rank=new int[n];
+        for (int i=0;i<n;i++) rank[order.get(i)]=i;
+        // A line against the order closes a loop (a recycle): it does not set a step.
+        var forward=graph.edges().stream().filter(e->e.from()!=e.to() && rank[e.from()]<rank[e.to()]).toList();
+        var layer=new int[n];var pred=new int[n];
+        Arrays.fill(pred,-1);
+        for (int i:order) for (var e:forward) if (e.from()==i && layer[i]+1>layer[e.to()]) { layer[e.to()]=layer[i]+1;pred[e.to()]=i; }
+        var main=new boolean[n];
+        int end=0;
+        for (int i=0;i<n;i++) if (layer[i]>layer[end]) end=i;
+        for (int i=end;i>=0;i=pred[i]) main[i]=true;
+        for (int j=n-1;j>=0;j--) {
+            int i=order.get(j);
+            if (main[i] || forward.stream().anyMatch(e->e.to()==i)) continue;
+            int next=forward.stream().filter(e->e.from()==i).mapToInt(e->layer[e.to()]).min().orElse(-1);
+            if (next>0) layer[i]=next-1;
+        }
+        // An exchanger's utility tanks (each on no line but the one to it) stand right under it, the supply before it and the return after it.
+        var utility=new boolean[n];var lone=new boolean[n];
+        for (int i=0;i<n;i++) {
+            final int k=i;
+            var lines=graph.edges().stream().filter(e->e.from()==k || e.to()==k).toList();
+            lone[i]=lines.isEmpty();
+            if (main[i] || lines.size()!=1 || nodes.get(i).type()!=DeviceType.TANK) continue;
+            int other=lines.get(0).from()==i ? lines.get(0).to() : lines.get(0).from();
+            utility[i]=nodes.get(other).type()==DeviceType.HEAT_EXCHANGER;
+        }
+        int last=Arrays.stream(layer).max().orElse(0);
+        for (int i=0;i<n;i++) { final int k=i;if (graph.edges().stream().noneMatch(e->e.from()==k || e.to()==k)) layer[i]=last+1; }
+        int layers=Arrays.stream(layer).max().orElse(0)+1;
+        if (2*layers-1>cols-2) return null;
+        int left=(cols-(2*layers-1))/2;
+        for (int gap=1;gap>=0;gap--) {
+            var x=new int[n];var y=new int[n];
+            boolean fits=true;
+            var placed=new boolean[n];
+            int centre=Math.max(1,(rows-4)/2);
+            for (int l=0;l<layers && fits;l++) {
+                var in=new ArrayList<Integer>();
+                for (int i=0;i<n;i++) if (layer[i]==l) in.add(i);
+                if (in.isEmpty()) continue;
+                // Where each device's neighbours already stand, the main line's devices at the middle row.
+                var bary=new double[n];
+                for (int i:in) {
+                    double sum=0;int count=0;
+                    for (var e:graph.edges()) {
+                        int other=e.from()==i ? e.to() : e.to()==i ? e.from() : -1;
+                        if (other>=0 && placed[other]) { sum+=y[other];count++; }
+                    }
+                    bary[i]=main[i] ? centre : utility[i] ? centre-1e-3 : lone[i] ? rows : count>0 ? sum/count : centre;
+                }
+                in.sort(Comparator.comparingDouble(i->bary[i]));
+                int anchor=0;
+                for (int j=0;j<in.size();j++) if (main[in.get(j)] || Math.abs(bary[in.get(j)]-centre)<Math.abs(bary[in.get(anchor)]-centre) && !main[in.get(anchor)]) anchor=j;
+                int a=in.get(anchor);
+                y[a]=main[a] ? centre : (int)Math.round(bary[a]);
+                y[a]=Math.max(1,Math.min(y[a],rows-1-above(nodes.get(a).type())));
+                for (int j=anchor+1;j<in.size();j++) { int below=in.get(j-1);y[in.get(j)]=y[below]+1+above(nodes.get(below).type())+gap; }
+                for (int j=anchor-1;j>=0;j--) { int i=in.get(j);y[i]=y[in.get(j+1)]-1-above(nodes.get(i).type())-gap; }
+                // A stack running off the board slides back onto it when it fits.
+                int low=in.stream().mapToInt(i->y[i]).min().orElse(1),high=in.stream().mapToInt(i->y[i]+above(nodes.get(i).type())).max().orElse(0);
+                int shift=low<1 ? 1-low : high>=rows ? rows-1-high : 0;
+                for (int i:in) y[i]+=shift;
+                for (int i:in) {
+                    x[i]=left+2*l;placed[i]=true;
+                    if (y[i]<1 || y[i]+above(nodes.get(i).type())>=rows) fits=false;
+                }
+            }
+            if (fits) return new Result(n,x,y);
+        }
+        return null;
+    }
+
+    /**
+     * Guides for the lines that run against the flow (right to left: a recycle or a return closing a loop): each goes up from its sending gauge to a row
+     * of its own above every gauge it spans, back along it and down into its receiving gauge, inner loops below outer ones. Others get none.
+     */
+    public static int[][] loops(int rows,int[] x,int[] y,boolean[] tall,int[][] edges) {
+        var guides=new int[edges.length][];
+        var back=new ArrayList<Integer>();
+        for (int k=0;k<edges.length;k++) if (x[edges[k][0]]>x[edges[k][1]]) back.add(k);
+        back.sort(Comparator.comparingInt(k->x[edges[k][0]]-x[edges[k][1]]));
+        var taken=new ArrayList<int[]>();
+        for (int k:back) {
+            int from=edges[k][0],to=edges[k][1],lo=x[to],hi=x[from];
+            int row=0;
+            for (int i=0;i<x.length;i++) if (x[i]>=lo-1 && x[i]<=hi+1) row=Math.max(row,y[i]+(tall!=null && tall[i] ? 3 : 1));
+            for (var t:taken) if (t[0]<=hi+1 && t[1]>=lo-1) row=Math.max(row,t[2]+1);
+            if (row>=rows) continue;
+            taken.add(new int[]{lo,hi,row});
+            var cells=new ArrayList<Integer>();
+            for (int r=y[from];r<=row;r++) { cells.add(hi);cells.add(r); }
+            for (int c=hi-1;c>=lo;c--) { cells.add(c);cells.add(row); }
+            for (int r=row-1;r>=y[to];r--) { cells.add(lo);cells.add(r); }
+            guides[k]=cells.stream().mapToInt(Integer::intValue).toArray();
+        }
+        return guides;
     }
 
     /** Rows a gauge's symbol reaches above its slot: a gauge's 11 px symbol sits on its 4.4 px tag plate over two 8 px slots; a reaction tower stands 24 px tall. */

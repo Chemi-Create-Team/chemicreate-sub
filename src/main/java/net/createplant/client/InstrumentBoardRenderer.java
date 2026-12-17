@@ -273,11 +273,10 @@ public class InstrumentBoardRenderer extends SafeBlockEntityRenderer<InstrumentB
         var key=be.cols()+"x"+be.rows()+Arrays.toString(x)+Arrays.toString(y)+Arrays.deepToString(edges)+be.edges.stream().map(e->e.pipes().hashCode()).toList();
         var cached=ROUTES.get(be);
         if (cached==null || !cached.getKey().equals(key)) {
-            // Each line follows its real pipe run, mapped onto the board as the devices are.
-            var facing=be.getBlockState().getValue(InstrumentBoardBlock.FACING);
-            var roots=be.nodes.stream().map(g->g.info.root()).toList();
-            var guides=new int[edges.length][];
-            for (int e=0;e<edges.length;e++) guides[e]=GraphicLayout.guide(facing,roots,x,y,be.cols(),be.rows(),be.edges.get(e).pipes());
+            // The board lays the plant out by its flow, not as a map: a line is not held to its pipe's course, but one closing a loop keeps to a frame above.
+            var tall=new boolean[n];
+            for (int i=0;i<n;i++) tall[i]=be.nodes.get(i).info.type().tall();
+            var guides=GraphicLayout.loops(be.rows(),x,y,tall,edges);
             var axes=new int[edges.length][];
             for (int e=0;e<edges.length;e++) {
                 var pipes=be.edges.get(e).pipes();
@@ -287,8 +286,6 @@ public class InstrumentBoardRenderer extends SafeBlockEntityRenderer<InstrumentB
             var joined=new boolean[edges.length][edges.length];
             for (int a=0;a<edges.length;a++) for (int b=0;b<edges.length;b++)
                 joined[a][b]=a==b || !java.util.Collections.disjoint(be.edges.get(a).pipes(),be.edges.get(b).pipes());
-            var tall=new boolean[n];
-            for (int i=0;i<n;i++) tall[i]=be.nodes.get(i).info.type().tall();
             ROUTES.put(be,cached=Map.entry(key,GraphicLayout.route(be.cols(),be.rows(),x,y,edges,guides,axes,tall,joined)));
         }
         return cached.getValue();

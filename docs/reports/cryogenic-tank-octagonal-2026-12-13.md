@@ -584,3 +584,25 @@ texture; no per-pixel jitter. Heads stay seamless. Checked in game.
 - Fix: `route(..., joined)` lets lines share slots only where their pipe paths share a pipe, i.e. at a real tee. InstrumentBoardRenderer builds `joined` from the edges' pipes, and its crossing gaps use the same rule.
 - On the north board, the acid line now comes down into R-105 from above and the ammonia line enters from its right.
 - 744/744 gametests pass.
+
+## 0.54.0 — instrument board laid out by flow (unit templates)
+
+The user's request: the board should always read as a textbook P&ID, however the plant is built. The layout changes from a map to the flow.
+- **Main line** (`GraphicLayout.flow`):
+  - Lines against the order closing a loop (from Kahn's order) are set aside.
+  - Each device stands in the column of its longest-path step, columns two slots apart, left to right.
+  - The longest run is the main line on the middle row. The other devices of a column stack above or below it, toward their neighbours (barycentre).
+  - A feed tank is pulled to the column just before what it feeds.
+  - Devices on no line stand apart in the last column, from the top.
+- **Pattern A:** a tank whose only line is to an exchanger stands right under the exchanger, so the supply lands on the left and the return on the right.
+- **Pattern B:** a line running right to left (a recycle or a loop's return) gets a guide frame from `GraphicLayout.loops`. It goes up from the sender to a row of its own above every gauge it spans, back along that row and down into the receiver. Inner loops sit below outer ones.
+- **Pattern C:** units in series stand at the fixed two-slot pitch of the columns, and parallel ones stack in a column.
+- **Fallback:** the board falls back to the old map projection when there are no lines or the flow does not fit.
+- **Lines** no longer follow the pipes' world course (`guide` is not used by the board); they take the shortest way.
+- `pairsOutOfPlace` is removed: it measured the map order.
+- Ponder layout and passthrough text updated (en/ja/zh).
+- GraphicPanelGameTests now checks:
+  - the flow order;
+  - the feed tank pulled to the column before what it feeds;
+  - that no gauges clash.
+- 744/744 gametests pass. Ammonia playtest board checked by screenshot.

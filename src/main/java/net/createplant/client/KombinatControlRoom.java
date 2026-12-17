@@ -90,7 +90,6 @@ final class KombinatControlRoom implements KombinatPlaytestWorld.Section {
             reported = true;
             KombinatPlaytestWorld.REPORT.put("controlBoardNodes", board.nodes.size());
             KombinatPlaytestWorld.REPORT.put("controlBoardFlowingLines", board.edges.stream().filter(e -> e.flowing()).count() + "/" + board.edges.size());
-            KombinatPlaytestWorld.REPORT.put("controlBoardPairsOutOfPlace", AmmoniaGunpowderPlaytestWorld.pairsOutOfPlace(board));
             KombinatPlaytestWorld.REPORT.put("controlBoardOverlaps", AmmoniaGunpowderPlaytestWorld.overlaps(board));
         }
         return true;

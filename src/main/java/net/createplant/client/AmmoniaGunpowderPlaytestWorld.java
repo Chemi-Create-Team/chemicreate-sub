@@ -529,17 +529,6 @@ public final class AmmoniaGunpowderPlaytestWorld {
         return count;
     }
 
-    /** Device pairs the board lays against the plant: seen from the board, a device further right must not sit further left, one further away not lower. */
-    static int pairsOutOfPlace(net.createplant.block.entity.InstrumentBoardBlockEntity board) {
-        var facing = board.getBlockState().getValue(net.createplant.block.InstrumentBoardBlock.FACING);
-        var right = facing.getCounterClockWise();
-        int reversed = 0;
-        for (var a : board.nodes) for (var b : board.nodes)
-            if (Integer.signum((b.info.root().getX() - a.info.root().getX()) * right.getStepX() + (b.info.root().getZ() - a.info.root().getZ()) * right.getStepZ()) * Integer.signum(b.slotX - a.slotX) < 0
-                || Integer.signum(-(b.info.root().getX() - a.info.root().getX()) * facing.getStepX() - (b.info.root().getZ() - a.info.root().getZ()) * facing.getStepZ()) * Integer.signum(b.slotY - a.slotY) < 0) reversed++;
-        return reversed / 2;
-    }
-
     private static void sign(int x, int z, String label) { plant.sign(at(x, 0, z), label); }
 
     /** A telescoping gas holder, three tanks wide and high, on the floor. */
@@ -760,7 +749,6 @@ public final class AmmoniaGunpowderPlaytestWorld {
             if (level.getBlockEntity(PANEL) instanceof net.createplant.block.entity.InstrumentBoardBlockEntity board)
 {
                 REPORT.put("graphicPanelFlowingLines", board.edges.stream().filter(e -> e.flowing()).count() + "/" + board.edges.size());
-                REPORT.put("graphicPanelPairsOutOfPlace", pairsOutOfPlace(board));
                 REPORT.put("graphicPanelOverlaps", overlaps(board));
             }
             check();

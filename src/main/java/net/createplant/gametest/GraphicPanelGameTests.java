@@ -215,9 +215,15 @@ public class GraphicPanelGameTests {
         nodes.add(new PlantTopologyScanner.Node(new BlockPos(5,0,-8),DeviceType.TANK,"TK-104",Items.AIR));
         var edge=(java.util.function.BiFunction<Integer,Integer,PlantTopologyScanner.Edge>)(a,b)->new PlantTopologyScanner.Edge(a,b,"",0,false,true,List.of());
         var plan=GraphicLayout.layout(new PlantTopologyScanner.Graph(nodes,List.of(edge.apply(0,1),edge.apply(1,2))),Direction.SOUTH,16,8);
-        h.assertTrue(plan.fits() && plan.x()[0]-plan.x()[1]>=2 && plan.x()[1]-plan.x()[2]>=2 && plan.y()[0]==plan.y()[1] && plan.y()[1]==plan.y()[2],
-            "The row keeps the world's order with a free slot between gauges: "+java.util.Arrays.toString(plan.x())+java.util.Arrays.toString(plan.y()));
-        h.assertTrue(plan.x()[3]==plan.x()[1] && plan.y()[3]>plan.y()[1],"The far tank stands above the one it lines up with: "+java.util.Arrays.toString(plan.x())+java.util.Arrays.toString(plan.y()));
+        h.assertTrue(plan.fits() && plan.x()[1]-plan.x()[0]>=2 && plan.x()[2]-plan.x()[1]>=2 && plan.y()[0]==plan.y()[1] && plan.y()[1]==plan.y()[2],
+            "The line runs left to right in its flow's order, whatever the world's, with a free slot between gauges: "+java.util.Arrays.toString(plan.x())+java.util.Arrays.toString(plan.y()));
+        h.assertTrue(plan.x()[3]>plan.x()[2],"A tank on no line stands after the flow: "+java.util.Arrays.toString(plan.x())+java.util.Arrays.toString(plan.y()));
+        // A feed tank and a utility tank on the middle unit of a three-step line: both stand clear of the line, the feed just before what it feeds.
+        var more=new java.util.ArrayList<>(nodes);
+        more.add(new PlantTopologyScanner.Node(new BlockPos(0,0,9),DeviceType.TANK,"TK-105",Items.AIR));
+        var fed=GraphicLayout.layout(new PlantTopologyScanner.Graph(more,List.of(edge.apply(0,1),edge.apply(1,2),edge.apply(4,1))),Direction.SOUTH,16,8);
+        h.assertTrue(fed.fits() && fed.x()[4]==fed.x()[0] && fed.y()[4]!=fed.y()[0],"The feed stands in the column before what it feeds, off the main line: "+java.util.Arrays.toString(fed.x())+java.util.Arrays.toString(fed.y()));
+        for (int a=0;a<5;a++) for (int b=a+1;b<5;b++) h.assertTrue(!GraphicLayout.clash(fed.x()[a],fed.y()[a],DeviceType.TANK,fed.x()[b],fed.y()[b],DeviceType.TANK),"Gauges "+a+" and "+b+" overlap");
         // Gauges 0 and 1 with gauge 2 between them, and gauges 3 and 4 a row above: neither line may run over gauge 2 or share a slot with the other.
         var routes=GraphicLayout.route(6,4,new int[]{0,4,2,0,4},new int[]{1,1,1,2,2},new int[][]{{0,1},{3,4}});
         var seen=new java.util.HashSet<Long>();
