@@ -26,11 +26,8 @@ import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
-import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -38,18 +35,14 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.phys.AABB;
 
 /**
- * Draws a whole joined board from its controller: one bank of Create nixie tubes on a brass plate per device, glowing Create's orange with its DCS tag (with
- * goggles its measured value) and blinking by its state, joined by Create's factory gauge lines and arrows coloured and animated as Create's are.
+ * Draws a whole joined board from its controller: one glowing brass P&ID symbol per device with its DCS tag on an orange plate (with goggles its
+ * measured value) blinking by its state, a tank showing its level, joined by Create's factory gauge lines and arrows coloured and animated as Create's are.
  */
 public class InstrumentBoardRenderer extends SafeBlockEntityRenderer<InstrumentBoardBlockEntity> {
     /** STILL is Create's grey for an idle gauge line. */
     private static final int TEXT=0x7c8aa0,WARN=0xff6a60,STILL=0x888898;
     /** The front face of the board model, measured from the block's centre toward its front. */
     private static final float FRONT=.5f-3/16f;
-    /** A gauge's tube bank in pixels: width, height and how far it stands out of the board; the line width in blocks. */
-    private static final float TW=16f,TH=8f,TD=1.2f;
-    private static final ResourceLocation CASING=ResourceLocation.fromNamespaceAndPath("create","block/brass_casing");
-    private static TextureAtlasSprite casing;
 
     public InstrumentBoardRenderer(BlockEntityRendererProvider.Context context) { }
 
@@ -70,7 +63,7 @@ public class InstrumentBoardRenderer extends SafeBlockEntityRenderer<InstrumentB
         pose.translate(.5,.5,.5);
         pose.mulPose(Axis.YP.rotationDegrees(-facing.toYRot()));
         fittings(be,pose,buffers,light);
-        for (var node:be.nodes) tube(node,pose,buffers,light,goggles,tick);
+        for (var node:be.nodes) gauge(node,pose,buffers,goggles,tick);
         if (be.nodes.isEmpty()) message(pose,buffers,be.required>0 ? Component.translatable("gp.create_refinery_n_reactors.too_small",be.required) : Component.translatable("gp.create_refinery_n_reactors.empty"),(be.w-1)/2f,(be.h-1)/2f,be.w-.3f,.085f,be.required>0 ? WARN : TEXT);
         pose.popPose();
     }
@@ -133,6 +126,8 @@ public class InstrumentBoardRenderer extends SafeBlockEntityRenderer<InstrumentB
                 // The route runs from the receiving gauge; `at` counts from the sending one.
                 int k=Math.clamp(Math.round((1-f.at())*(slots-1)),1,slots-2);
                 if (!shown.add(k)) continue;
+                int cell=fittingSymbol(f.item());
+                if (cell>=0) { symbol(pose,buffers,cell,cx(cells[2*k]),cy(cells[2*k+1]),6f/16,FRONT+.3f/16);continue; }
                 var item=BuiltInRegistries.ITEM.get(ResourceLocation.parse(f.item()));
                 pose.pushPose();
                 pose.translate(cx(cells[2*k]),cy(cells[2*k+1]),FRONT+1f/16);
@@ -160,39 +155,69 @@ public class InstrumentBoardRenderer extends SafeBlockEntityRenderer<InstrumentB
     private static float cx(int slotX) { return -.5f+(slotX+.5f)*.5f; }
     private static float cy(int slotY) { return -.5f+(slotY+.5f)*.5f; }
 
+    /** The P&ID symbols, 32 px cells four to a row in DeviceType order; then the hand valve, the relief valve, and a white cell for tinted quads. */
+    private static final ResourceLocation SYMBOLS=ResourceLocation.fromNamespaceAndPath("create_refinery_n_reactors","textures/gui/instrument_board_symbols.png");
+    private static final int HAND_VALVE=12,RELIEF_VALVE=13,WHITE=15;
+    /** The symbol's size and lift above the slot centre, the tag plate's height and widest width, in panel pixels; the tank's level colour. */
+    private static final float SYMBOL=11f,LIFT=1.5f,PLATE_H=4.4f,PLATE_W=15.5f;
+    private static final int LEVEL=0xff40c8e0,PLATE=0xff2a1a0e,PLATE_RIM=0xffb86a28,TAG=0xffffa040;
+
+    /** A square of cell {@code cell} of the symbol sheet centred at (x, y) in blocks on the board frame, {@code size} blocks wide, tinted {@code argb}. */
+    private static void quad(PoseStack pose,MultiBufferSource buffers,int cell,float x0,float y0,float x1,float y1,float z,int argb,float v0,float v1) {
+        var buffer=buffers.getBuffer(RenderType.text(SYMBOLS));
+        var m=pose.last().pose();
+        float u0=(cell%4)/4f,u1=u0+.25f,c0=(cell/4)/4f;
+        float top=c0+v0*.25f,bottom=c0+v1*.25f;
+        buffer.addVertex(m,x0,y0,z).setColor(argb).setUv(u0,bottom).setLight(LightTexture.FULL_BRIGHT);
+        buffer.addVertex(m,x1,y0,z).setColor(argb).setUv(u1,bottom).setLight(LightTexture.FULL_BRIGHT);
+        buffer.addVertex(m,x1,y1,z).setColor(argb).setUv(u1,top).setLight(LightTexture.FULL_BRIGHT);
+        buffer.addVertex(m,x0,y1,z).setColor(argb).setUv(u0,top).setLight(LightTexture.FULL_BRIGHT);
+    }
+
+    private static void symbol(PoseStack pose,MultiBufferSource buffers,int cell,float x,float y,float size,float z) {
+        quad(pose,buffers,cell,x-size/2,y-size/2,x+size/2,y+size/2,z,-1,0,1);
+    }
+
     /**
-     * One gauge: a bank of Create nixie tubes (Create's tube texture and two-tone digits in the default font) standing out of the board, its text on one or
-     * two rows, inside the brass plate under it.
+     * One device as its P&ID symbol, glowing brass on the board (a tank shows its real level inside), with its tag on a small orange plate under it.
+     * The plate shows the measured value with goggles and blinks by the state: slowly while waiting or requesting a pull, fast on an alarm
+     * (alternating with LOW, HIGH or ERR), dark when unloaded.
      */
-    private static void tube(GraphNode node,PoseStack pose,MultiBufferSource buffers,int light,boolean goggles,long tick) {
-        // Always Create's orange nixie glow; the state shows as blinking: slowly while waiting or requesting a pull, fast on an alarm (alternating with
-        // LOW, HIGH or ERR), dark when unloaded.
+    private static void gauge(GraphNode node,PoseStack pose,MultiBufferSource buffers,boolean goggles,long tick) {
         boolean lit=switch (node.led) {
             case InstrumentBoardBlockEntity.GREEN -> true;
             case InstrumentBoardBlockEntity.BLUE,InstrumentBoardBlockEntity.YELLOW -> tick/25%2==0;
             case InstrumentBoardBlockEntity.RED -> tick/5%2==0;
             default -> false;
         };
-        // A brass casing plate under the bank, so the lines end at the gauge and the tubes read against Create's brass.
-        float x=cx(node.slotX),y=cy(node.slotY),w=TW/32,h=TH/32,z=FRONT+.5f/16;
-        if (casing==null) casing=Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(CASING);
-        var plate=buffers.getBuffer(RenderType.cutout());
-        var last=pose.last();
-        plate.addVertex(last,x-w,y-h,z).setColor(-1).setUv(casing.getU0(),casing.getV1()).setLight(light).setNormal(last,0,0,1);
-        plate.addVertex(last,x+w,y-h,z).setColor(-1).setUv(casing.getU1(),casing.getV1()).setLight(light).setNormal(last,0,0,1);
-        plate.addVertex(last,x+w,y+h,z).setColor(-1).setUv(casing.getU1(),casing.getV0()).setLight(light).setNormal(last,0,0,1);
-        plate.addVertex(last,x-w,y+h,z).setColor(-1).setUv(casing.getU0(),casing.getV0()).setLight(light).setNormal(last,0,0,1);
-        var rows=NixieText.rows(lit ? NixieText.text(node,goggles,tick) : "");
-        // In panel pixels: the bank is 16 x 8 pixels, and stands TD pixels out of the board.
-        float rowHeight=TH/rows.length;
-        for (int r=0;r<rows.length;r++) {
+        float x=cx(node.slotX),y=cy(node.slotY),z=FRONT+.5f/16,size=SYMBOL/16,sy=y+LIFT/16;
+        symbol(pose,buffers,node.info.type().ordinal(),x,sy,size,z);
+        if (node.info.type()==net.createplant.dcs.DeviceType.TANK && !Float.isNaN(node.fill) && node.fill>0) {
+            // The tank cell's inside runs from 8 to 24 px across and 11 to 27 px down of its 32.
+            float l=x-size/2+size*8/32,r=x-size/2+size*24/32,bottom=sy-size/2+size*5/32,full=size*16/32;
+            quad(pose,buffers,WHITE,l,bottom,r,bottom+full*Math.min(1,node.fill),z+.001f,LEVEL,0,1);
+        }
+        float top=y-(SYMBOL/2-LIFT)/16,h=PLATE_H/16;
+        var text=lit ? String.join("",NixieText.rows(NixieText.text(node,goggles,tick))) : "";
+        var font=Minecraft.getInstance().font;
+        float w=Math.min(PLATE_W/16,Math.max(h*2.5f,font.width(text)*(h*.8f/font.lineHeight)+h*.5f));
+        quad(pose,buffers,WHITE,x-w/2,top-h,x+w/2,top,z,PLATE_RIM,0,1);
+        quad(pose,buffers,WHITE,x-w/2+.3f/16,top-h+.3f/16,x+w/2-.3f/16,top-.3f/16,z+.004f,PLATE,0,1);
+        if (!text.isEmpty()) {
             pose.pushPose();
-            // NixieStrip's frame faces -z with x to the viewer's left; turned about y it faces the viewer, u = 0 at the bank's left edge.
-            pose.translate(x+1-TW/32,y+(TH/2-(r+1)*rowHeight)/16,z+TD/16);
-            pose.mulPose(Axis.YP.rotationDegrees(180));
-            NixieStrip.draw(pose,buffers,rows[r],0,TW,0,rowHeight,0,TD,DyeColor.ORANGE,light);
+            pose.translate(0,0,.5f/16+.006f);
+            message(pose,buffers,Component.literal(text),x,top-h/2,w-h*.4f,h*.8f,TAG);
             pose.popPose();
         }
+    }
+
+    /** The symbol cell of a pump or valve in a pipe run, or -1 to draw the block's own icon. */
+    private static int fittingSymbol(String item) {
+        if (item.endsWith("pump")) return net.createplant.dcs.DeviceType.PUMP.ordinal();
+        if (item.endsWith("smart_control_pipe")) return net.createplant.dcs.DeviceType.CONTROL_VALVE.ordinal();
+        if (item.endsWith("pressure_valve")) return RELIEF_VALVE;
+        if (item.endsWith("valve")) return HAND_VALVE;
+        return -1;
     }
 
 
