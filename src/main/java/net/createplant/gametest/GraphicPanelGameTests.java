@@ -224,6 +224,17 @@ public class GraphicPanelGameTests {
         var fed=GraphicLayout.layout(new PlantTopologyScanner.Graph(more,List.of(edge.apply(0,1),edge.apply(1,2),edge.apply(4,1))),Direction.SOUTH,16,8);
         h.assertTrue(fed.fits() && fed.x()[4]==fed.x()[0] && fed.y()[4]!=fed.y()[0],"The feed stands in the column before what it feeds, off the main line: "+java.util.Arrays.toString(fed.x())+java.util.Arrays.toString(fed.y()));
         for (int a=0;a<5;a++) for (int b=a+1;b<5;b++) h.assertTrue(!GraphicLayout.clash(fed.x()[a],fed.y()[a],DeviceType.TANK,fed.x()[b],fed.y()[b],DeviceType.TANK),"Gauges "+a+" and "+b+" overlap");
+        // A cooled exchanger on the main line: its cooling water comes in at the right below and leaves at the left above (counterflow), meeting the shell from below and leaving it upward.
+        var hx=new java.util.ArrayList<PlantTopologyScanner.Node>();
+        for (int i=0;i<3;i++) hx.add(new PlantTopologyScanner.Node(new BlockPos(i*4,0,0),i==1 ? DeviceType.HEAT_EXCHANGER : DeviceType.TANK,"N-"+i,i==1 ? net.createplant.registry.CEHeating.FLUID_EXCHANGER.get().asItem() : Items.AIR));
+        hx.add(new PlantTopologyScanner.Node(new BlockPos(4,0,5),DeviceType.TANK,"CW-IN",Items.AIR));
+        hx.add(new PlantTopologyScanner.Node(new BlockPos(4,0,-5),DeviceType.TANK,"CW-OUT",Items.AIR));
+        var shell=List.of(new BlockPos(4,1,3),new BlockPos(4,1,1));
+        var water=(java.util.function.BiFunction<Integer,Integer,PlantTopologyScanner.Edge>)(a,b)->new PlantTopologyScanner.Edge(a,b,"minecraft:water",0,false,true,a==3 ? shell : shell.reversed());
+        var cooled=new PlantTopologyScanner.Graph(hx,List.of(edge.apply(0,1),edge.apply(1,2),water.apply(3,1),water.apply(1,4)));
+        var c=GraphicLayout.layout(cooled,Direction.SOUTH,16,10);
+        h.assertTrue(c.fits() && c.x()[3]>c.x()[1] && c.y()[3]<c.y()[1] && c.x()[4]<c.x()[1] && c.y()[4]>c.y()[1],"Cooling water in at the right below, out at the left above: "+java.util.Arrays.toString(c.x())+java.util.Arrays.toString(c.y()));
+        h.assertTrue(GraphicLayout.rule(hx.get(1),shell.getLast(),false)==13 && GraphicLayout.rule(hx.get(1),shell.getLast(),true)==12 && GraphicLayout.rule(hx.get(1),new BlockPos(3,0,0),false)==0,"Water meets the shell from below, steam from above, the process across");
         // Gauges 0 and 1 with gauge 2 between them, and gauges 3 and 4 a row above: neither line may run over gauge 2 or share a slot with the other.
         var routes=GraphicLayout.route(6,4,new int[]{0,4,2,0,4},new int[]{1,1,1,2,2},new int[][]{{0,1},{3,4}});
         var seen=new java.util.HashSet<Long>();

@@ -73,16 +73,23 @@ public final class GraphicLayout {
             int next=forward.stream().filter(e->e.from()==i).mapToInt(e->layer[e.to()]).min().orElse(-1);
             if (next>0) layer[i]=next-1;
         }
-        // An exchanger's utility tanks (each on no line but the one to it) stand right under it, the supply before it and the return after it.
-        var utility=new boolean[n];var lone=new boolean[n];
+        // An exchanger's utility tanks (each on no line but the one to its shell) stand by it in counterflow to the process running left to right:
+        // cooling water comes in from the right below and leaves at the left above; steam comes in from the right above and its condensate leaves at the left below.
+        var lift=new int[n];var lone=new boolean[n];
         for (int i=0;i<n;i++) {
             final int k=i;
             var lines=graph.edges().stream().filter(e->e.from()==k || e.to()==k).toList();
             lone[i]=lines.isEmpty();
             if (main[i] || lines.size()!=1 || nodes.get(i).type()!=DeviceType.TANK) continue;
-            int other=lines.get(0).from()==i ? lines.get(0).to() : lines.get(0).from();
-            utility[i]=nodes.get(other).type()==DeviceType.HEAT_EXCHANGER;
+            var line=lines.get(0);
+            boolean supply=line.from()==i;
+            int hx=supply ? line.to() : line.from();
+            if (nodes.get(hx).type()!=DeviceType.HEAT_EXCHANGER || line.pipes().isEmpty() || side(nodes.get(hx),supply ? line.pipes().getLast() : line.pipes().getFirst())==0) continue;
+            layer[i]=layer[hx]+(supply ? 1 : -1);
+            lift[i]=(supply ? -1 : 1)*(heating(graph,hx) ? -1 : 1);
         }
+        int first=Arrays.stream(layer).min().orElse(0);
+        for (int i=0;i<n;i++) layer[i]-=first;
         int last=Arrays.stream(layer).max().orElse(0);
         for (int i=0;i<n;i++) { final int k=i;if (graph.edges().stream().noneMatch(e->e.from()==k || e.to()==k)) layer[i]=last+1; }
         int layers=Arrays.stream(layer).max().orElse(0)+1;
@@ -105,7 +112,7 @@ public final class GraphicLayout {
                         int other=e.from()==i ? e.to() : e.to()==i ? e.from() : -1;
                         if (other>=0 && placed[other]) { sum+=y[other];count++; }
                     }
-                    bary[i]=main[i] ? centre : utility[i] ? centre-1e-3 : lone[i] ? rows : count>0 ? sum/count : centre;
+                    bary[i]=main[i] ? centre : lift[i]!=0 ? centre+lift[i]*1e-3 : lone[i] ? rows : count>0 ? sum/count : centre;
                 }
                 in.sort(Comparator.comparingDouble(i->bary[i]));
                 int anchor=0;
@@ -153,6 +160,31 @@ public final class GraphicLayout {
             guides[k]=cells.stream().mapToInt(Integer::intValue).toArray();
         }
         return guides;
+    }
+
+    /** Whether a line stepping in direction d (0 +x, 1 -x, 2 up, 3 down) keeps to an end's rule: -1 any, 0 across, 1 up or down, 10+d that step only. */
+    private static boolean meets(int rule,int d) { return rule<0 || (rule>=10 ? d==rule-10 : d/2==rule); }
+
+    /** Which side of a shell-and-tube exchanger (the fluid heat exchanger) the pipe at its end meets: 0 a tube end (the process), 1 the shell (the utility); -1 for any other device. */
+    public static int side(PlantTopologyScanner.Node node,net.minecraft.core.BlockPos pipe) {
+        if (node.type()!=DeviceType.HEAT_EXCHANGER || !net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(node.item()).getPath().equals("fluid_heat_exchanger")) return -1;
+        return pipe.getY()!=node.root().getY() ? 1 : 0;
+    }
+
+    /** Whether exchanger {@code hx} heats with steam on its shell (else it cools). */
+    public static boolean heating(PlantTopologyScanner.Graph graph,int hx) {
+        for (var e:graph.edges()) if ((e.from()==hx || e.to()==hx) && !e.pipes().isEmpty() && e.fluid().contains("steam")
+            && side(graph.nodes().get(hx),e.from()==hx ? e.pipes().getFirst() : e.pipes().getLast())==1) return true;
+        return false;
+    }
+
+    /**
+     * The rule ({@link #meets}) for the end of a line at the gauge {@code node} whose pipe ends at {@code pipe}: an exchanger's process passes across
+     * it; cooling water meets its shell from below and leaves upward (it warms and rises), steam from above and its condensate leaves downward.
+     */
+    public static int rule(PlantTopologyScanner.Node node,net.minecraft.core.BlockPos pipe,boolean heating) {
+        int side=side(node,pipe);
+        return side==1 ? (heating ? 12 : 13) : side;
     }
 
     /** Rows a gauge's symbol reaches above its slot: a gauge's 11 px symbol sits on its 4.4 px tag plate over two 8 px slots; a reaction tower stands 24 px tall. */
@@ -355,12 +387,12 @@ public final class GraphicLayout {
             int atTo=axes==null || axes[k]==null ? -1 : axes[k][0],atFrom=axes==null || axes[k]==null ? -1 : axes[k][1];
             for (int pass=0;pass<2 && end<0;pass++) {
             if (pass==1) { if (atTo<0 && atFrom<0) break;atTo=atFrom=-1;Arrays.fill(cost,Integer.MAX_VALUE);Arrays.fill(prev,-1);queue.clear(); }
-            for (int d=0;d<4;d++) if (atTo<0 || d/2==atTo) relax(-1,sx,sy,d,0,k,gx,gy,cols,rows,gauge,plate,symbol,use,edges,joined,cost,prev,queue,dx,dy,guided ? guide : null);
+            for (int d=0;d<4;d++) if (meets(atTo,d)) relax(-1,sx,sy,d,0,k,gx,gy,cols,rows,gauge,plate,symbol,use,edges,joined,cost,prev,queue,dx,dy,guided ? guide : null);
             while (!queue.isEmpty()) {
                 var top=queue.poll();int st=top[1];
                 if (top[0]>cost[st]) continue;
                 int cell=st/4,d=st%4,cx=cell/rows,cy=cell%rows;
-                if (cx==gx && cy==gy) { if (atFrom<0 || d/2==atFrom) { end=st;break; } continue; }
+                if (cx==gx && cy==gy) { if (meets(atFrom,d)) { end=st;break; } continue; }
                 for (int nd=0;nd<4;nd++) if (nd!=(d^1)) relax(st,cx,cy,nd,top[0],k,gx,gy,cols,rows,gauge,plate,symbol,use,edges,joined,cost,prev,queue,dx,dy,guided ? guide : null);
             }
             }

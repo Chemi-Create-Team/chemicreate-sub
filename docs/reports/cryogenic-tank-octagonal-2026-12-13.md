@@ -606,3 +606,20 @@ The user's request: the board should always read as a textbook P&ID, however the
   - the feed tank pulled to the column before what it feeds;
   - that no gauges clash.
 - 744/744 gametests pass. Ammonia playtest board checked by screenshot.
+
+## 0.54.1 — exchanger drawn as a horizontal shell and tube, utility in counterflow
+
+- **Symbol:** sheet cell 3 is redrawn as a horizontal shell and tube: two end heads, a tube bundle and two shell nozzles.
+  - The upper-left nozzle is fed by a stub from the top centre, and the lower-right nozzle by a stub from the bottom centre, where the board lines arrive.
+  - An exchanger heating with steam draws the cell mirrored, putting its nozzles at the upper right and lower left.
+- **Line ends:** `GraphicLayout.rule` sets an end rule; `meets` reads it. 10+d is an exact step direction.
+  - Process lines pass across the heads.
+  - Cooling water meets the shell from below and leaves upward (rule 13).
+  - Steam comes from above and its condensate leaves downward (rule 12).
+  - `side` and `heating` move from the renderer into GraphicLayout.
+- **Layout:** a tank whose only line is to an exchanger's shell stands in counterflow to the left-to-right process.
+  - Cooling water: supply at the right below, return at the left above.
+  - Steam: supply at the right above, condensate at the left below.
+- Ponder layout text updated (en/ja/zh).
+- GraphicPanelGameTests checks the cooled exchanger's tank places and the end rules. 744/744 pass; ammonia board checked by screenshot.
+- The world block's own port layout is unchanged.

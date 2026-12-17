@@ -63,7 +63,7 @@ public class InstrumentBoardRenderer extends SafeBlockEntityRenderer<InstrumentB
         pose.translate(.5,.5,.5);
         pose.mulPose(Axis.YP.rotationDegrees(-facing.toYRot()));
         fittings(be,pose,buffers,light);
-        for (var node:be.nodes) gauge(node,pose,buffers,goggles,tick);
+        for (int i=0;i<be.nodes.size();i++) gauge(be,i,be.nodes.get(i),pose,buffers,goggles,tick);
         if (be.nodes.isEmpty()) message(pose,buffers,be.required>0 ? Component.translatable("gp.create_refinery_n_reactors.too_small",be.required) : Component.translatable("gp.create_refinery_n_reactors.empty"),(be.w-1)/2f,(be.h-1)/2f,be.w-.3f,.085f,be.required>0 ? WARN : TEXT);
         pose.popPose();
     }
@@ -217,7 +217,7 @@ public class InstrumentBoardRenderer extends SafeBlockEntityRenderer<InstrumentB
      * The plate shows the measured value with goggles and blinks by the state: slowly while waiting or requesting a pull, fast on an alarm
      * (alternating with LOW, HIGH or ERR), dark when unloaded.
      */
-    private static void gauge(GraphNode node,PoseStack pose,MultiBufferSource buffers,boolean goggles,long tick) {
+    private static void gauge(InstrumentBoardBlockEntity be,int index,GraphNode node,PoseStack pose,MultiBufferSource buffers,boolean goggles,long tick) {
         boolean lit=switch (node.led) {
             case InstrumentBoardBlockEntity.GREEN -> true;
             case InstrumentBoardBlockEntity.BLUE,InstrumentBoardBlockEntity.YELLOW -> tick/25%2==0;
@@ -229,6 +229,8 @@ public class InstrumentBoardRenderer extends SafeBlockEntityRenderer<InstrumentB
         if (type.tall())
             // A reaction tower (and the other reactors) stands two rows tall, up into the row above; the layout keeps that row free.
             quad(pose,buffers,type==net.createplant.dcs.DeviceType.REACTION_TOWER ? TOWER : 0,x-4.5f/16,sy-size/2,x+4.5f/16,sy-size/2+24f/16,z,-1,.25f,.75f,0,1);
+        // An exchanger heating with steam takes it in at the right above: its nozzles mirror those of one cooled from below.
+        else if (type==net.createplant.dcs.DeviceType.HEAT_EXCHANGER && heating(be,index)) quad(pose,buffers,type.ordinal(),x-size/2,sy-size/2,x+size/2,sy+size/2,z,-1,1,0,0,1);
         else symbol(pose,buffers,type==net.createplant.dcs.DeviceType.STIRRED_TANK ? STIRRED : type.ordinal(),x,sy,size,z);
         if ((type==net.createplant.dcs.DeviceType.TANK || type==net.createplant.dcs.DeviceType.STIRRED_TANK) && !Float.isNaN(node.fill) && node.fill>0) {
             // The tank cell's inside runs from 8 to 24 px across and 11 to 27 px down of its 32.
@@ -280,7 +282,7 @@ public class InstrumentBoardRenderer extends SafeBlockEntityRenderer<InstrumentB
             var axes=new int[edges.length][];
             for (int e=0;e<edges.length;e++) {
                 var pipes=be.edges.get(e).pipes();
-                axes[e]=pipes.isEmpty() ? null : new int[]{side(be.nodes.get(edges[e][1]).info,pipes.getLast()),side(be.nodes.get(edges[e][0]).info,pipes.getFirst())};
+                axes[e]=pipes.isEmpty() ? null : new int[]{GraphicLayout.rule(be.nodes.get(edges[e][1]).info,pipes.getLast(),heating(be,edges[e][1])),GraphicLayout.rule(be.nodes.get(edges[e][0]).info,pipes.getFirst(),heating(be,edges[e][0]))};
             }
             // Lines share board slots only where their pipes meet; separate nozzles on one machine get separate lines.
             var joined=new boolean[edges.length][edges.length];
@@ -291,14 +293,11 @@ public class InstrumentBoardRenderer extends SafeBlockEntityRenderer<InstrumentB
         return cached.getValue();
     }
 
-    /**
-     * Which way a line meets a shell-and-tube exchanger's symbol: its tube (process) side at the end faces passes through the circle from the sides (0),
-     * its shell (utility) side at the nozzles on top meets the coil from above or below (1). -1 for any other device.
-     */
-    private static int side(net.createplant.dcs.PlantTopologyScanner.Node node,net.minecraft.core.BlockPos pipe) {
-        if (node.type()!=net.createplant.dcs.DeviceType.HEAT_EXCHANGER || !BuiltInRegistries.ITEM.getKey(node.item()).getPath().equals("fluid_heat_exchanger")) return -1;
-        return pipe.getY()!=node.root().getY() ? 1 : 0;
+    /** Whether the board's exchanger {@code i} heats with steam on its shell. */
+    private static boolean heating(InstrumentBoardBlockEntity be,int i) {
+        return GraphicLayout.heating(new net.createplant.dcs.PlantTopologyScanner.Graph(be.nodes.stream().map(g->g.info).toList(),be.edges),i);
     }
+
 
     /** Text centred at (x, y) on the front, shrunk to fit {@code maxWidth} and a line height of {@code lineHeight}. */
     private static void message(PoseStack pose,MultiBufferSource buffers,Component text,float x,float y,float maxWidth,float lineHeight,int rgb) {
