@@ -85,7 +85,7 @@ public class AmmoniaSeparatorBlockEntity extends PlantFluidTankBlockEntity imple
             if(whole>0)made=made.isEmpty() ? part.copyWithAmount(whole) : MixtureHelper.merge(made,part.copyWithAmount(whole),true);
         }
         if(first.isEmpty())return refuse(stream);
-        if(!held.isEmpty() && !held.is(first.getFluid()))rest=rest.isEmpty() ? held : MixtureHelper.merge(rest,held,true); // another vapour condenses now: the held one goes on as gas
+        if(!held.isEmpty() && !held.is(first.getFluid()) && (rest.isEmpty() || MixtureHelper.gas(held)==MixtureHelper.gas(rest)))rest=rest.isEmpty() ? held : MixtureHelper.merge(rest,held,true); // another vapour condenses now: the held one goes on as gas; a held remainder below a millibucket that reads as liquid against the gas is dropped
         if(!made.isEmpty() && this.liquid.fill(made,IFluidHandler.FluidAction.SIMULATE)!=made.getAmount() || !rest.isEmpty() && recycle.fill(rest,IFluidHandler.FluidAction.SIMULATE)!=rest.getAmount())return "output";
         feed.drain(stream.getAmount(),IFluidHandler.FluidAction.EXECUTE);
         held=keep;

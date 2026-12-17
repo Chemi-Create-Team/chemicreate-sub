@@ -58,4 +58,4 @@
 
 ## 再試験
 
-`-Dcreateplant.kombinatPlaytest=true` で `runClient` します。`-Dcreateplant.kombinatSections=petro` のように区画を絞れます。`-Dcreateplant.kombinatTickRate` の既定は1000です。
+`-Dcreateplant.kombinatPlaytest=true` で `runClient` します。`-Dcreateplant.kombinatSections=petro` のように区画を絞れます。`-Dcreateplant.kombinatTickRate` の既定は1000です。`-Dcreateplant.kombinatReload=<セーブ名>` を付けると、保存済みのワールドを開いて2400 tick回します（開き直したときに落ちないかの確認）。

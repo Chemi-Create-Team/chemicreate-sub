@@ -503,3 +503,10 @@ texture; no per-pixel jitter. Heads stay seamless. Checked in game.
 - ボードの自動配置（`GraphicLayout.layout`）：記号と名札は1マスより大きいので、場所があるときは2×2マスの格子に並べ、反応塔は上に3マス分を確保する。重ならない空きがなければ、従来どおり1マスずつ詰める。`GraphicLayout.clash` で重なりを判定する。
 - GameTest：広いボードでは重なる組が0になることを確認。全736件合格。
 - 統合コンビナート：両パネルとも重なり0組。正面からの写真 `kombinat-board-south.png` と `kombinat-board-north.png` を追加し、ワールドZIPを作り直した。
+
+## 0.53.2 — 統合コンビナートを開き直すとアンモニア分離器で落ちる
+
+- 開き直したワールドで、アンモニア分離器（`AmmoniaSeparatorBlockEntity.condense`）が `A mixture cannot hold both gases and liquids` でサーバーごと落ちていた。
+- 原因：凝縮しきれずに残った1 mB未満の蒸気（`Held`）は、別の蒸気が凝縮し始めると、ガス出口へ送るために残りのガスへ混ぜる。このとき保存された残りは低温で、液体と判定されていた。
+- 対処：残りがガスと判定されないときは、ガスに混ぜずに捨てる（1 mB未満）。
+- 確認：`-Dcreateplant.kombinatReload=<セーブ名>` を付けると、保存済みのワールドを開いて2400 tick回す。配布したワールドZIPで、修正前は落ち、修正後は2400 tick回ることを確かめた。

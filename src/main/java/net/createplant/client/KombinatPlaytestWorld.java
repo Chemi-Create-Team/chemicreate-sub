@@ -61,9 +61,17 @@ public final class KombinatPlaytestWorld {
 
     private KombinatPlaytestWorld() { }
 
+    /** A saved complex to open and run for a while instead of building one ({@code -Dcreateplant.kombinatReload=<save folder>}), as a player reopening the world does. */
+    private static final String RELOAD = System.getProperty("createplant.kombinatReload");
+
     public static void tick(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
         try {
+            if (RELOAD != null) {
+                if (phase == 0 && mc.screen != null && mc.getOverlay() == null && ++ticks > 80) { phase = 1; ticks = 0; mc.options.pauseOnLostFocus = false; mc.createWorldOpenFlows().openWorld(RELOAD, () -> { }); }
+                else if (phase == 1 && mc.level != null && ++ticks > 2400) { phase = -2; LOG.info("KOMBINAT RELOAD RAN {} ticks", ticks); mc.stop(); }
+                return;
+            }
             if (phase == 0 && mc.screen != null && mc.getOverlay() == null && ++ticks > 80) {
                 phase = 1;
                 ticks = 0;
