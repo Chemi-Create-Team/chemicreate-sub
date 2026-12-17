@@ -283,7 +283,9 @@ public class InstrumentBoardRenderer extends SafeBlockEntityRenderer<InstrumentB
                 var pipes=be.edges.get(e).pipes();
                 axes[e]=pipes.isEmpty() ? null : new int[]{side(be.nodes.get(edges[e][1]).info,pipes.getLast()),side(be.nodes.get(edges[e][0]).info,pipes.getFirst())};
             }
-            ROUTES.put(be,cached=Map.entry(key,GraphicLayout.route(be.cols(),be.rows(),x,y,edges,guides,axes)));
+            var tall=new boolean[n];
+            for (int i=0;i<n;i++) tall[i]=be.nodes.get(i).info.type().tall();
+            ROUTES.put(be,cached=Map.entry(key,GraphicLayout.route(be.cols(),be.rows(),x,y,edges,guides,axes,tall)));
         }
         return cached.getValue();
     }

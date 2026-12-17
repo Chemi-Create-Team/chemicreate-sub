@@ -226,6 +226,9 @@ public class GraphicPanelGameTests {
             seen.add((long)routes.get(0)[i]<<32|routes.get(0)[i+1]);
         }
         for (int i=0;i<routes.get(1).length;i+=2) h.assertTrue(!seen.contains((long)routes.get(1)[i]<<32|routes.get(1)[i+1]),"The two lines share no slot");
+        // A feed and a return between two gauges on the top row: the return goes round below, clear of the tag plates hanging under the gauges.
+        var back=GraphicLayout.route(5,4,new int[]{1,3},new int[]{3,3},new int[][]{{0,1},{1,0}},new int[2][],null,new boolean[2]).get(1);
+        for (int i=0;i+3<back.length;i+=2) h.assertTrue(back[i+1]!=2 || back[i+3]!=2,"The return runs under the plates: "+java.util.Arrays.toString(back));
         // A pipe from the first tank to the third that loops out north beyond TK-104: its line follows the loop over TK-104.
         var loop=new java.util.ArrayList<BlockPos>();
         for (int z=-1;z>=-11;z--) loop.add(new BlockPos(10,0,z));

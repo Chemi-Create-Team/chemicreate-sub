@@ -564,3 +564,15 @@ texture; no per-pixel jitter. Heads stay seamless. Checked in game.
 - Fix: the footprint flood follows every storey and ring of the same tower (`PipeTopology.column`).
 - Separate runs between the same two machines, such as the feed and the return between R-104 and T-101, are now kept apart. Before, PipeTopology and PlantTopologyScanner kept one edge per pair. Two walks are now treated as one run only when they share pipes.
 - Gametest `aLinkOnAnAbsorberRingFindsPipesOnTheTowersOtherStoreys`: 744/744 pass. The ammonia playtest now shows all four absorber lines.
+
+## 0.53.10 — board lines kept clear of tag plates and tall symbols
+
+- On the north board the return R-104→T-101 ran along the slot row under the two gauges' tag plates, so it was hidden and the right end looked unconnected.
+- `GraphicLayout.route` takes each gauge's `tall` flag. These cells are now costly:
+  - running across the slot under a gauge (where its plate hangs);
+  - entering another gauge's plate slot;
+  - entering the two slots a tall symbol reaches up into.
+- A line still leaves or reaches its own gauge straight up or down through its plate.
+- The north board now routes the return below the plates (row 3). Every other route is unchanged.
+- The layout order stays geographic (R-104 is west of T-101 in the world, and left of it on the board).
+- GraphicPanelGameTests gains a feed/return check. 744/744 gametests pass.

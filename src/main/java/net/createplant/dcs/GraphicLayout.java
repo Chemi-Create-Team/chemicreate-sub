@@ -201,10 +201,23 @@ public final class GraphicLayout {
      * board, 1 up or down, -1 any): an exchanger's process lines pass through it from the sides, its utility lines meet it from above or below.
      * A line that cannot keep to them is routed freely.
      */
-    public static List<int[]> route(int cols,int rows,int[] x,int[] y,int[][] edges,int[][] guides,int[][] axes) {
+    public static List<int[]> route(int cols,int rows,int[] x,int[] y,int[][] edges,int[][] guides,int[][] axes) { return route(cols,rows,x,y,edges,guides,axes,null); }
+
+    /**
+     * As above, with each gauge's symbol and plate kept clear: its tag plate hangs over the slot below it, and a tall gauge's symbol ({@code tall[i]})
+     * reaches two slots up. A line running across the slot under a plate, or through another gauge's plate or tall symbol, would be hidden behind them.
+     */
+    public static List<int[]> route(int cols,int rows,int[] x,int[] y,int[][] edges,int[][] guides,int[][] axes,boolean[] tall) {
         var gauge=new int[cols][rows];
         for (var g:gauge) Arrays.fill(g,-1);
         for (int i=0;i<x.length;i++) if (x[i]>=0 && y[i]>=0 && x[i]<cols && y[i]<rows) gauge[x[i]][y[i]]=i;
+        var plate=new int[cols][rows];var symbol=new int[cols][rows];
+        for (var g:plate) Arrays.fill(g,-1);
+        for (var g:symbol) Arrays.fill(g,-1);
+        for (int i=0;i<x.length;i++) if (x[i]>=0 && y[i]>=0 && x[i]<cols && y[i]<rows) {
+            if (y[i]>0 && gauge[x[i]][y[i]-1]<0) plate[x[i]][y[i]-1]=i;
+            if (tall!=null && tall[i]) for (int u=1;u<=2 && y[i]+u<rows;u++) if (gauge[x[i]][y[i]+u]<0) symbol[x[i]][y[i]+u]=i;
+        }
         @SuppressWarnings("unchecked") List<Integer>[][][] use=new List[cols][rows][2];
         var result=new ArrayList<int[]>(Collections.nCopies(edges.length,new int[0]));
         var byLength=new ArrayList<Integer>();
@@ -225,13 +238,13 @@ public final class GraphicLayout {
             int atTo=axes==null || axes[k]==null ? -1 : axes[k][0],atFrom=axes==null || axes[k]==null ? -1 : axes[k][1];
             for (int pass=0;pass<2 && end<0;pass++) {
             if (pass==1) { if (atTo<0 && atFrom<0) break;atTo=atFrom=-1;Arrays.fill(cost,Integer.MAX_VALUE);Arrays.fill(prev,-1);queue.clear(); }
-            for (int d=0;d<4;d++) if (atTo<0 || d/2==atTo) relax(-1,sx,sy,d,0,k,gx,gy,cols,rows,gauge,use,edges,cost,prev,queue,dx,dy,guided ? guide : null);
+            for (int d=0;d<4;d++) if (atTo<0 || d/2==atTo) relax(-1,sx,sy,d,0,k,gx,gy,cols,rows,gauge,plate,symbol,use,edges,cost,prev,queue,dx,dy,guided ? guide : null);
             while (!queue.isEmpty()) {
                 var top=queue.poll();int st=top[1];
                 if (top[0]>cost[st]) continue;
                 int cell=st/4,d=st%4,cx=cell/rows,cy=cell%rows;
                 if (cx==gx && cy==gy) { if (atFrom<0 || d/2==atFrom) { end=st;break; } continue; }
-                for (int nd=0;nd<4;nd++) if (nd!=(d^1)) relax(st,cx,cy,nd,top[0],k,gx,gy,cols,rows,gauge,use,edges,cost,prev,queue,dx,dy,guided ? guide : null);
+                for (int nd=0;nd<4;nd++) if (nd!=(d^1)) relax(st,cx,cy,nd,top[0],k,gx,gy,cols,rows,gauge,plate,symbol,use,edges,cost,prev,queue,dx,dy,guided ? guide : null);
             }
             }
             var path=new ArrayList<Integer>();
@@ -252,7 +265,7 @@ public final class GraphicLayout {
     }
 
     /** One step from {@code st} (the slot cx, cy, or the start when st is -1) in direction d. */
-    private static void relax(int st,int cx,int cy,int d,int base,int k,int gx,int gy,int cols,int rows,int[][] gauge,List<Integer>[][][] use,int[][] edges,
+    private static void relax(int st,int cx,int cy,int d,int base,int k,int gx,int gy,int cols,int rows,int[][] gauge,int[][] plate,int[][] symbol,List<Integer>[][][] use,int[][] edges,
                               int[] cost,int[] prev,PriorityQueue<int[]> queue,int[] dx,int[] dy,boolean[][] guide) {
         int bx=cx+dx[d],by=cy+dy[d];
         if (bx<0 || by<0 || bx>=cols || by>=rows) return;
@@ -260,10 +273,16 @@ public final class GraphicLayout {
         if (st>=0 && st%4!=d) c+=3+(foreign(use[cx][cy][0],k,edges) || foreign(use[cx][cy][1],k,edges) ? 40 : 0);
         if (bx!=gx || by!=gy) {
             if (gauge[bx][by]>=0) c+=80;
+            boolean own=symbol[bx][by]==edges[k][0] || symbol[bx][by]==edges[k][1];
+            if (symbol[bx][by]>=0 && !own) c+=80;
+            // Under a plate a line may only leave or reach that plate's own gauge, straight up or down.
+            own=plate[bx][by]==edges[k][0] || plate[bx][by]==edges[k][1];
+            if (plate[bx][by]>=0 && (axis==0 || !own)) c+=80;
             if (foreign(use[bx][by][axis],k,edges)) c+=40;
             if (foreign(use[bx][by][1-axis],k,edges)) c+=5;
             if (guide!=null && !guide[bx][by]) c+=6;
         }
+        if (st>=0 && axis==0 && plate[cx][cy]>=0) c+=80;
         int ns=(bx*rows+by)*4+d;
         if (c<cost[ns]) { cost[ns]=c;prev[ns]=st;queue.add(new int[]{c,ns}); }
     }
