@@ -24,7 +24,7 @@ abstract class GradePipeMixin {
     @com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation(method = "tick", at = @At(value = "INVOKE", target = "Lcom/simibubi/create/content/fluids/PipeConnection;getProvidedFluid()Lnet/neoforged/neoforge/fluids/FluidStack;"))
     private FluidStack createPlant$joinGases(com.simibubi.create.content.fluids.PipeConnection connection, com.llamalad7.mixinextras.injector.wrapoperation.Operation<FluidStack> original,
                                              @com.llamalad7.mixinextras.sugar.Local(ordinal = 0) FluidStack available) {
-        return net.createplant.transport.GasJunction.join(available, original.call(connection));
+        return net.createplant.transport.GasJunction.join(available, original.call(connection), ((FluidTransportBehaviour) (Object) this).blockEntity);
     }
 
     @Inject(method = "canPullFluidFrom", at = @At("HEAD"), cancellable = true)

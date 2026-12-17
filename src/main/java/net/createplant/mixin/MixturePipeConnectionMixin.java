@@ -10,10 +10,14 @@ import org.spongepowered.asm.mixin.injection.At;
 public class MixturePipeConnectionMixin {
     @WrapOperation(method = "manageFlows", at = @At(value = "INVOKE", target = "Lnet/neoforged/neoforge/fluids/FluidStack;isSameFluidSameComponents(Lnet/neoforged/neoforge/fluids/FluidStack;Lnet/neoforged/neoforge/fluids/FluidStack;)Z"))
     private boolean createPlant$carrierFlow(FluidStack a, FluidStack b, Operation<Boolean> original) {
-        return original.call(a, b)
+        boolean same = original.call(a, b)
             // A tank's gas leaves at its own pressure, which falls as it is drawn, and a boiling stream's vapour share changes as it is drawn: parcels that differ only in kelvin, pascal or vapour share are one stream.
             || net.createplant.thermal.FluidThermal.sameStream(a, b);
+        // A gas mixture whose shares moved (the gases meeting upstream changed pace) stays the same flow but carries the new shares on; synced as a change.
+        if (same && createPlant$server && flow.isPresent() && flow.get().fluid == b && net.createplant.transport.GasJunction.sharesDiffer(a, b, .01)) { flow.get().fluid = a.copy();createPlant$reshared = true; }
+        return same;
     }
+    @org.spongepowered.asm.mixin.Unique private boolean createPlant$reshared, createPlant$server;
 
     @org.spongepowered.asm.mixin.Shadow java.util.Optional<PipeConnection.Flow> flow;
     @org.spongepowered.asm.mixin.Unique private FluidStack createPlant$flowing = FluidStack.EMPTY;
@@ -22,6 +26,14 @@ public class MixturePipeConnectionMixin {
     private void createPlant$noteFlow(net.minecraft.world.level.Level world, net.minecraft.core.BlockPos pos, FluidStack internalFluid, java.util.function.Predicate<FluidStack> extractionPredicate,
                                       org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable<Boolean> result) {
         createPlant$flowing = flow.isPresent() ? flow.get().fluid : FluidStack.EMPTY;
+        createPlant$reshared = false;
+        createPlant$server = !world.isClientSide;
+    }
+
+    @org.spongepowered.asm.mixin.injection.Inject(method = "manageFlows", at = @At("RETURN"), cancellable = true)
+    private void createPlant$sendShares(net.minecraft.world.level.Level world, net.minecraft.core.BlockPos pos, FluidStack internalFluid, java.util.function.Predicate<FluidStack> extractionPredicate,
+                                        org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable<Boolean> result) {
+        if (createPlant$reshared && !result.getReturnValueZ()) result.setReturnValue(true);
     }
 
     // A gas stream torn down because the gases that meet at a junction changed (a second gas joined or left): the pumps upstream have walked the old flows, so their networks walk them again.

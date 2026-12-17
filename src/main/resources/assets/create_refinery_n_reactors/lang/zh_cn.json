@@ -1582,7 +1582,7 @@
   "create_refinery_n_reactors.ponder.shared.chemical_mixtures.vessel": "用管道或打开的舱盖加入符合不锈钢额定条件的溶液。不同液体会在槽中分层。",
   "create_refinery_n_reactors.ponder.shared.chemical_mixtures.blend": "重液体下沉，轻液体上浮。通过观察窗可以看到各层的颜色。",
   "create_refinery_n_reactors.ponder.shared.chemical_mixtures.machines": "装置只从混合气体中取用所需成分，不用的气体原样从气体出口排出。装置生成的多种气体也会按量的比例作为一种混合气体排出。",
-  "create_refinery_n_reactors.ponder.shared.chemical_mixtures.transport": "用机械动力标准管道、水泵和储罐运输，分流保持各成分数量，管罐材质须适合所有成分。不同气体在管道三通处汇合会混成一种混合气体，液体则不会混合。",
+  "create_refinery_n_reactors.ponder.shared.chemical_mixtures.transport": "用机械动力标准管道、水泵和储罐运输，分流保持各成分数量，管罐材质须适合所有成分。不同气体在管道三通处汇合会混成一种混合气体，各气体比例由流入速度决定，液体则不会混合。",
   "create_refinery_n_reactors.ponder.shared.chemical_mixtures.readout": "悬停在流体容器或JEI流体上可查看化学式。纯物质和单一溶质的溶液会显示旋转的模型。聚合物显示重复单元。显示链接可查看混合物的成分量。",
   "create_refinery_n_reactors.ponder.chemical_mixtures.header": "混合并输送液体与气体",
   "fluid.create_refinery_n_reactors.chemical_mixture": "混合液",

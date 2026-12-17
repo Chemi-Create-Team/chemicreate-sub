@@ -119,6 +119,10 @@ public final class GasJunctionGameTests {
             h.assertTrue(n2 == lostN2 && h2 == lostH2 && n2 > 0 && h2 > 0, "What left the sources is what arrived: " + n2 + "/" + lostN2 + " N2, " + h2 + "/" + lostH2 + " H2");
             double ratio = (h2 - from[1]) / (double) (n2 - from[0]);
             h.assertTrue(n2 - from[0] > 50 && Math.abs(ratio - 3) < .6, "While both flow the mixture is in the ratio the 4 and 12 rpm pumps supply, though the faster pump pushes against the slower: " + (n2 - from[0]) + " N2, " + (h2 - from[1]) + " H2");
+            // The flow in the pipe past the tee shows the same shares, not half and half.
+            var inPipe = net.createplant.transport.PipeMaterial.contents(h.getBlockEntity(tee.north()));
+            double shown = amountOf(inPipe, CEFluids.HYDROGEN_GAS.get()) / (double) Math.max(1, amountOf(inPipe, CEFluids.NITROGEN_GAS.get()));
+            h.assertTrue(MixtureHelper.isMixture(inPipe) && Math.abs(shown - ratio) < .6, "The pipe past the tee carries the gases in the ratio they flow, " + ratio + ": " + inPipe + " " + MixtureHelper.extractContents(inPipe).amounts());
             h.succeed();
         });
     }

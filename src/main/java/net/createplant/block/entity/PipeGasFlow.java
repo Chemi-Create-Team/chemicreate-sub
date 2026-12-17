@@ -52,6 +52,29 @@ public final class PipeGasFlow extends BlockEntityBehaviour {
 
     public void observeHighPressureSteam(long time) { steamObserved = time; }
 
+    /** Each gas's recent throughput, decayed by RATE_DECAY a tick: what a junction weighs the gases meeting in it by. Server only, not saved. */
+    private final java.util.Map<net.minecraft.resources.ResourceLocation, double[]> rates = new java.util.HashMap<>();
+    private static final double RATE_DECAY = .9;
+
+    /** Notes {@code amount} mB of {@code fluid} (a gas or gas mixture) passing this pipe at {@code time}, each component by its share. */
+    public void observeGas(long time, FluidStack fluid, int amount) {
+        net.createplant.mixture.MixtureContents contents;
+        try { contents = net.createplant.mixture.MixtureHelper.extractContents(fluid); } catch (IllegalArgumentException error) { return; }
+        int total = contents.totalAmount();
+        if (total <= 0 || amount <= 0) return;
+        for (var part : contents.amounts().entrySet()) {
+            var rate = rates.computeIfAbsent(part.getKey(), id -> new double[]{0, time});
+            rate[0] = rate[0] * Math.pow(RATE_DECAY, time - rate[1]) + (1 - RATE_DECAY) * amount * part.getValue() / (double) total;
+            rate[1] = time;
+        }
+    }
+
+    /** The recent throughput of the gas {@code id} at {@code time}, in mB a tick; 0 when none passed lately. */
+    public double rate(net.minecraft.resources.ResourceLocation id, long time) {
+        var rate = rates.get(id);
+        return rate == null ? 0 : rate[0] * Math.pow(RATE_DECAY, time - rate[1]);
+    }
+
     @Override public void unload() {
         // Create's copper pipe removes its block entity directly. The site must already be air,
         // which excludes chunk unloads and replacements such as adding casing.
