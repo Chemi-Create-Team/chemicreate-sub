@@ -274,6 +274,23 @@ public class DcsGameTests {
     }
 
     @GameTest(template="test_petrochemical",timeoutTicks=200)
+    public static void aLinkOnAnAbsorberRingFindsPipesOnTheTowersOtherStoreys(GameTestHelper h) {
+        // The link sits on the top storey's ring port; the tank is piped to the bottom storey's port of the same tower.
+        var stack=network(h);
+        var centre=TANK;var tank=centre.east(4);
+        AbsorptionTowerGameTests.tower(h.getLevel(),h.absolutePos(centre),4,Direction.EAST);
+        h.setBlock(tank,AllBlocks.FLUID_TANK.getDefaultState());
+        for (var p:List.of(centre.east(2),centre.east(3))) h.setBlock(p,pipe(Direction.Axis.X));
+        for (var p:List.of(centre.east(2),centre.east(3))) reconnect(h,p);
+        attach(h,stack,tank);attach(h,stack,centre.east().above(3));
+        h.runAfterDelay(100,()->{
+            var edges=edges(h,tank.east());
+            h.assertTrue(edges.size()==1 && edges.get(0).path().contains(h.absolutePos(centre.east(2))),"The tank is piped to the tower: "+edges);
+            h.succeed();
+        });
+    }
+
+    @GameTest(template="test_petrochemical",timeoutTicks=200)
     public static void anUnmonitoredTankInTheLineIsTransparent(GameTestHelper h) {
         var stack=network(h);
         var mid=LINE.south(2);

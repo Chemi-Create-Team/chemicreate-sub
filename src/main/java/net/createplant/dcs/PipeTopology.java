@@ -50,15 +50,21 @@ public final class PipeTopology {
                 if (!tag.equals(map.get(next)) && level.hasChunkAt(next) && FluidPipeTopology.opens(level,next,dir.getOpposite())) starts.add(new Start(tag,block,dir));
             }
         });
-        var best=new LinkedHashMap<Set<String>,Found>();
+        // Walks from both ends of one run find it twice (sharing pipes); separate runs between the same two machines (feed and return) are kept apart.
+        var best=new ArrayList<Found>();
         for (var start:starts) for (var found:walk(level,map,start)) {
             var key=Set.of(found.edge().from(),found.edge().to());
-            var old=best.get(key);
-            if (old==null || found.edge().length()<old.edge().length()) best.put(key,found);
+            int same=-1;
+            for (int i=0;i<best.size() && same<0;i++) {
+                var old=best.get(i).edge();
+                if (key.equals(Set.of(old.from(),old.to())) && (old.path().isEmpty() || found.edge().path().isEmpty() || !java.util.Collections.disjoint(old.path(),found.edge().path()))) same=i;
+            }
+            if (same<0) best.add(found);
+            else if (found.edge().length()<best.get(same).edge().length()) best.set(same,found);
         }
         // Two feeds that meet at a tee are not piped to each other: an edge whose path has a tee where the fluid flows in from both of its sides is dropped.
         var edges=new ArrayList<Edge>();
-        for (var found:best.values()) if (!found.merges()) edges.add(found.edge());
+        for (var found:best) if (!found.merges()) edges.add(found.edge());
         return List.copyOf(edges);
     }
 
@@ -95,6 +101,8 @@ public final class PipeTopology {
         if (device==null) return set;
         var box=ProcessMeasurement.bounds(device);
         for (var block:BlockPos.betweenClosed(BlockPos.containing(box.minX,box.minY,box.minZ),BlockPos.containing(box.maxX-1e-3,box.maxY-1e-3,box.maxZ-1e-3))) if (set.size()<BLOCK_CAP) set.add(block.immutable());
+        // A tower's ring hands on its storey's ports; a link on a ring stands for the whole tower, so the flood follows the tower's storeys and rings.
+        var whole=column(device);
         var queue=new ArrayDeque<>(set);
         while (!queue.isEmpty() && set.size()<BLOCK_CAP) {
             var cur=queue.poll();
@@ -105,10 +113,16 @@ public final class PipeTopology {
                 // A centrifugal machine's volute cells carry no block entity of their own except at the ports, so they are matched by their centre.
                 var state=level.getBlockState(next);
                 boolean volute=state.getBlock() instanceof net.createplant.block.CentrifugalTurbomachinePartBlock && net.createplant.block.CentrifugalTurbomachinePartBlock.centre(next,state).equals(pos);
-                if ((be!=null && MachineReadings.owner(be)==device || volute) && set.size()<BLOCK_CAP) { set.add(next);queue.add(next); }
+                if ((be!=null && (MachineReadings.owner(be)==device || whole!=null && column(be)==whole) || volute) && set.size()<BLOCK_CAP) { set.add(next);queue.add(next); }
             }
         }
         return set;
+    }
+
+    /** The tower a ring or storey belongs to, else null. */
+    private static net.minecraft.world.level.block.entity.BlockEntity column(net.minecraft.world.level.block.entity.BlockEntity be) {
+        if (be instanceof net.createplant.block.entity.ColumnRingBlockEntity ring) be=ring.storey();
+        return be instanceof net.createplant.block.entity.StackedReactorBlockEntity ? MachineReadings.owner(be) : null;
     }
 
     private static List<Found> walk(ServerLevel level,Map<BlockPos,String> map,Start start) {

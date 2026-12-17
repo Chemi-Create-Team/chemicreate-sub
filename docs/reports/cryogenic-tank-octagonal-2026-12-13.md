@@ -556,3 +556,11 @@ texture; no per-pixel jitter. Heads stay seamless. Checked in game.
 - 流体熱交換器: 管側（端面、プロセス）の線は記号の左右から、胴側（上のノズル、冷却水やスチーム）の線は上下から接続するよう経路を制約（`GraphicLayout.route` の axes、守れない時は自由経路）。記号のジグザグ（伝熱管）を縦向きに描き直した。
 - E-101 の「出力満杯」は、窒素が圧縮機のT字へ直接送られており（ガスタンクはない）、DCS が窒素ポンプを絞っている間は出口が満たされたままになるためで、不具合ではない。
 - ゲームテスト追加: 止まったポンプ2台がT字へ押し込む2本の供給は互いのエッジにならない。743件すべて合格。開き直したワールドのボードで TK-102 が FT-101 にだけつながることを目視確認。
+
+## 0.53.9 — board lines to the large absorption tower
+
+- The north board stopped short at the right end: the absorber T-101 had only its top-outlet line, and the lines R-104→T-101, TK-111→T-101 and T-101→R-105 were missing.
+- Cause: the link sits on a ring port of the tower, and a ring has no owner. PipeTopology.footprint therefore took that one ring cell as the whole tower, so pipes on the other storeys never met it.
+- Fix: the footprint flood follows every storey and ring of the same tower (`PipeTopology.column`).
+- Separate runs between the same two machines, such as the feed and the return between R-104 and T-101, are now kept apart. Before, PipeTopology and PlantTopologyScanner kept one edge per pair. Two walks are now treated as one run only when they share pipes.
+- Gametest `aLinkOnAnAbsorberRingFindsPipesOnTheTowersOtherStoreys`: 744/744 pass. The ammonia playtest now shows all four absorber lines.

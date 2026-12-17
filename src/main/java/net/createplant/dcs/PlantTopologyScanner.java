@@ -78,12 +78,12 @@ public final class PlantTopologyScanner {
             }
             index.put(n.tag,at);
         }
-        var seen=new HashSet<Long>();
+        var seen=new HashSet<List<Object>>();
         for (var e:network.edges) {
             Integer a=index.get(e.from()),b=index.get(e.to());
             if (a==null || b==null || a.equals(b)) continue;
             int from=e.direction()<0 ? b : a,to=e.direction()<0 ? a : b;
-            if (seen.add((long)from<<32|to) && (e.direction()!=0 || seen.add((long)to<<32|from))) {
+            if (seen.add(List.of(Set.of(from,to),Set.copyOf(e.path())))) {
                 // The path runs from the edge's own `from`; a pump pointing the other way swapped the ends.
                 var pipes=new ArrayList<>(e.path());
                 if (e.direction()<0) java.util.Collections.reverse(pipes);
