@@ -22,6 +22,7 @@ public class NativeFluidNetworkMixin {
     @Shadow Level world;
     @Shadow BlockFace start;
     @Shadow FluidStack fluid;
+    @Shadow com.simibubi.create.foundation.ICapabilityProvider<IFluidHandler> source;
     @Shadow List<Pair<BlockFace,FlowSource>> targets;
     @Shadow private PipeConnection get(BlockFace location){throw new AssertionError();}
     @Unique private final Map<BlockPos,Integer> createPlant$reserved=new HashMap<>();
@@ -35,7 +36,7 @@ public class NativeFluidNetworkMixin {
     @Inject(method="reset",at=@At("HEAD"))
     private void createPlant$reset(CallbackInfo ci){createPlant$routes.clear();}
     @Inject(method="tick",at=@At("HEAD"))
-    private void createPlant$begin(CallbackInfo ci){createPlant$reserved.clear();createPlant$promised.clear();}
+    private void createPlant$begin(CallbackInfo ci){createPlant$reserved.clear();createPlant$promised.clear();if(source instanceof com.simibubi.create.foundation.ICapabilityProvider.BlockCapabilityCacheProvider<?,?> provider && ((CapabilityProviderAccess)provider).createPlant$invalid())source=null;}
     @WrapOperation(method="tick",at=@At(value="INVOKE",target="Lnet/neoforged/neoforge/fluids/FluidStack;setAmount(I)V",ordinal=1))
     private void createPlant$removeMixtureRemainder(FluidStack stack,int remaining,Operation<Void> original){
         if(net.createplant.mixture.MixtureHelper.isMixture(stack) && remaining<=stack.getAmount())stack.shrink(stack.getAmount()-remaining);
