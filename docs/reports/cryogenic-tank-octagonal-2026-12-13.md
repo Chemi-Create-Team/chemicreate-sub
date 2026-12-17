@@ -576,3 +576,11 @@ texture; no per-pixel jitter. Heads stay seamless. Checked in game.
 - The north board now routes the return below the plates (row 3). Every other route is unchanged.
 - The layout order stays geographic (R-104 is west of T-101 in the world, and left of it on the board).
 - GraphicPanelGameTests gains a feed/return check. 744/744 gametests pass.
+
+## 0.53.11 — separate nozzles get separate board lines
+
+- On the north board, the nitric acid line T-101→R-105 and the ammonia line R-102→R-105 shared the last slots into the stirred tank. They read as one line, as if the acid line joined the ammonia line.
+- Cause: GraphicLayout.route let any two lines that leave or reach the same gauge share slots. In the plant, the two lines enter R-105 through separate nozzles (north and south).
+- Fix: `route(..., joined)` lets lines share slots only where their pipe paths share a pipe, i.e. at a real tee. InstrumentBoardRenderer builds `joined` from the edges' pipes, and its crossing gaps use the same rule.
+- On the north board, the acid line now comes down into R-105 from above and the ammonia line enters from its right.
+- 744/744 gametests pass.

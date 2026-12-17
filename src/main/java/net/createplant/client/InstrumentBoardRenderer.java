@@ -150,7 +150,7 @@ public class InstrumentBoardRenderer extends SafeBlockEntityRenderer<InstrumentB
     /** Half the gap an up-and-down line leaves where it crosses a line across, in blocks. */
     private static final float GAP=.09f;
 
-    /** The slots (as indexes into edge e's route) where it runs straight up or down through another line's straight run across, not its branch. */
+    /** The slots (as indexes into edge e's route) where it runs straight up or down through another line's straight run across, not one its pipe joins. */
     private static java.util.Set<Integer> crossings(List<int[]> routes,int e,InstrumentBoardBlockEntity be) {
         var found=new java.util.HashSet<Integer>();
         var cells=routes.get(e);
@@ -158,7 +158,7 @@ public class InstrumentBoardRenderer extends SafeBlockEntityRenderer<InstrumentB
             int cx=cells[2*i],cy=cells[2*i+1];
             if (cells[2*i-2]!=cx || cells[2*i+2]!=cx) continue;
             for (int o=0;o<routes.size() && !found.contains(i);o++) {
-                if (o==e || be.edges.get(o).from()==be.edges.get(e).from() || be.edges.get(o).to()==be.edges.get(e).to()) continue;
+                if (o==e || !java.util.Collections.disjoint(be.edges.get(o).pipes(),be.edges.get(e).pipes())) continue;
                 var other=routes.get(o);
                 for (int j=1;j+1<other.length/2;j++)
                     if (other[2*j]==cx && other[2*j+1]==cy && other[2*j-1]==cy && other[2*j+3]==cy) { found.add(i);break; }
@@ -283,9 +283,13 @@ public class InstrumentBoardRenderer extends SafeBlockEntityRenderer<InstrumentB
                 var pipes=be.edges.get(e).pipes();
                 axes[e]=pipes.isEmpty() ? null : new int[]{side(be.nodes.get(edges[e][1]).info,pipes.getLast()),side(be.nodes.get(edges[e][0]).info,pipes.getFirst())};
             }
+            // Lines share board slots only where their pipes meet; separate nozzles on one machine get separate lines.
+            var joined=new boolean[edges.length][edges.length];
+            for (int a=0;a<edges.length;a++) for (int b=0;b<edges.length;b++)
+                joined[a][b]=a==b || !java.util.Collections.disjoint(be.edges.get(a).pipes(),be.edges.get(b).pipes());
             var tall=new boolean[n];
             for (int i=0;i<n;i++) tall[i]=be.nodes.get(i).info.type().tall();
-            ROUTES.put(be,cached=Map.entry(key,GraphicLayout.route(be.cols(),be.rows(),x,y,edges,guides,axes,tall)));
+            ROUTES.put(be,cached=Map.entry(key,GraphicLayout.route(be.cols(),be.rows(),x,y,edges,guides,axes,tall,joined)));
         }
         return cached.getValue();
     }
