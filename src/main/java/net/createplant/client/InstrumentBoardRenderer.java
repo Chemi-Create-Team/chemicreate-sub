@@ -164,9 +164,14 @@ public class InstrumentBoardRenderer extends SafeBlockEntityRenderer<InstrumentB
 
     /** A square of cell {@code cell} of the symbol sheet centred at (x, y) in blocks on the board frame, {@code size} blocks wide, tinted {@code argb}. */
     private static void quad(PoseStack pose,MultiBufferSource buffers,int cell,float x0,float y0,float x1,float y1,float z,int argb,float v0,float v1) {
+        quad(pose,buffers,cell,x0,y0,x1,y1,z,argb,0,1,v0,v1);
+    }
+
+    /** As above, taking only the part {@code f0}..{@code f1} of the cell's width. */
+    private static void quad(PoseStack pose,MultiBufferSource buffers,int cell,float x0,float y0,float x1,float y1,float z,int argb,float f0,float f1,float v0,float v1) {
         var buffer=buffers.getBuffer(RenderType.text(SYMBOLS));
         var m=pose.last().pose();
-        float u0=(cell%4)/4f,u1=u0+.25f,c0=(cell/4)/4f;
+        float u0=(cell%4+f0)/4f,u1=(cell%4+f1)/4f,c0=(cell/4)/4f;
         float top=c0+v0*.25f,bottom=c0+v1*.25f;
         buffer.addVertex(m,x0,y0,z).setColor(argb).setUv(u0,bottom).setLight(LightTexture.FULL_BRIGHT);
         buffer.addVertex(m,x1,y0,z).setColor(argb).setUv(u1,bottom).setLight(LightTexture.FULL_BRIGHT);
@@ -191,7 +196,10 @@ public class InstrumentBoardRenderer extends SafeBlockEntityRenderer<InstrumentB
             default -> false;
         };
         float x=cx(node.slotX),y=cy(node.slotY),z=FRONT+.5f/16,size=SYMBOL/16,sy=y+LIFT/16;
-        symbol(pose,buffers,node.info.type().ordinal(),x,sy,size,z);
+        if (node.info.type()==net.createplant.dcs.DeviceType.REACTOR)
+            // ponytail: a reaction tower stands two rows tall, up into the row above; a device right above it in the same column is overlapped. Upgrade path: layout reserving the row.
+            quad(pose,buffers,0,x-4.5f/16,sy-size/2,x+4.5f/16,sy-size/2+24f/16,z,-1,.25f,.75f,0,1);
+        else symbol(pose,buffers,node.info.type().ordinal(),x,sy,size,z);
         if (node.info.type()==net.createplant.dcs.DeviceType.TANK && !Float.isNaN(node.fill) && node.fill>0) {
             // The tank cell's inside runs from 8 to 24 px across and 11 to 27 px down of its 32.
             float l=x-size/2+size*8/32,r=x-size/2+size*24/32,bottom=sy-size/2+size*5/32,full=size*16/32;
