@@ -79,7 +79,7 @@ public final class AmmoniaGunpowderPlaytestWorld {
         BASIN = at(95, 0, -1), CHEST = BASIN.east();
     /** The nitrogen's exchangers in series, west to east: the first boils the liquid, the others warm the gas. */
     private static final List<BlockPos> N2_EXCHANGERS = List.of(at(6, 0, 3), at(13, 0, 3), at(20, 0, 3));
-    private static final Map<String, Object> REPORT = new LinkedHashMap<>();
+    static final Map<String, Object> REPORT = new LinkedHashMap<>();
     /** Where to stand and what to look at for each screenshot; y counts from the floor. */
     private static final String[] SHOTS = {"overview", "aerial", "gasholders", "dcs-room", "graphic-panel-tags", "graphic-panel", "graphic-panel-hover"};
     private static final double[][] VIEWS = {{50, 30, 31, 48, 0, -3}, {48, 26, 0, 48, 0, -0.01}, {29, 7, 8, 21, 2, -3}, {41, 0, 15, 41, -0.05, 18}, {25.5, 1.4, 15.6, 25.5, 1.4, 9}, {25.5, 1.4, 15.6, 25.5, 1.4, 9}, {25.5, 1.4, 15.6, 25.5, 1.4, 9}};
@@ -94,8 +94,8 @@ public final class AmmoniaGunpowderPlaytestWorld {
     private static final Map<String, BlockPos> DCS_NODES = new LinkedHashMap<>();
     private static PlaytestPlant plant;
     private static ServerLevel level;
-    private static volatile String failure;
-    private static volatile boolean done;
+    static volatile String failure;
+    static volatile boolean done;
     private static boolean compressing;
     private static double coldest = Double.MAX_VALUE;
     private static List<BlockPos> nitrogenLine, hydrogenLine, separatorLine;
@@ -218,7 +218,7 @@ public final class AmmoniaGunpowderPlaytestWorld {
     /** A cell of the plant, counted from the floor. */
     private static BlockPos at(int x, int y, int z) { return new BlockPos(x, Y + y, z); }
 
-    private static void build(ServerLevel lvl, ServerPlayer player) {
+    static void build(ServerLevel lvl, ServerPlayer player) {
         level = lvl;
         plant = new PlaytestPlant(level, Y);
         plant.straightRuns = true;
@@ -441,7 +441,10 @@ public final class AmmoniaGunpowderPlaytestWorld {
     }
 
     /** Puts an instrument link on a free cell beside the device (or its multiblock), clear of pipes, set to the plant's frequency. */
-    private static BlockPos mount(BlockPos device, boolean exact) {
+    private static BlockPos mount(BlockPos device, boolean exact) { return mount(device, exact, FREQ_A, FREQ_B); }
+
+    /** As above, set to the frequency {@code a} + {@code b}, for a board of another network. */
+    static BlockPos mount(BlockPos device, boolean exact, net.minecraft.world.item.ItemStack a, net.minecraft.world.item.ItemStack b) {
         BlockPos master = exact ? device : net.createplant.control.ProcessMeasurement.master(level, device);
         PlaytestPlant.require(master != null, "No measurable device at " + device.toShortString());
         for (int pass = 0; pass < 2; pass++) for (Direction side : new Direction[] {Direction.SOUTH, Direction.EAST, Direction.WEST, Direction.NORTH, Direction.UP})
@@ -453,7 +456,7 @@ public final class AmmoniaGunpowderPlaytestWorld {
                 for (Direction d : Direction.values()) if (com.simibubi.create.content.fluids.FluidPropagator.getPipe(level, p.relative(d)) != null) crowded = true;
                 if (crowded && pass == 0 || p.getY() < Y) continue;
                 level.setBlock(p, net.createplant.registry.CEHeating.INSTRUMENT_LINK.get().defaultBlockState().setValue(net.createplant.block.InstrumentLinkBlock.FACING, side), 3);
-                ((net.createplant.block.entity.InstrumentLinkBlockEntity) level.getBlockEntity(p)).frequency(FREQ_A, FREQ_B);
+                ((net.createplant.block.entity.InstrumentLinkBlockEntity) level.getBlockEntity(p)).frequency(a, b);
                 return p;
             }
         throw new IllegalStateException("No free cell for a transmitter at " + device.toShortString());
@@ -492,14 +495,11 @@ public final class AmmoniaGunpowderPlaytestWorld {
 
     /** Sets the instrument board to the plant's frequency, now that the pipes carry fluid, lays it out and puts the product tank in pull mode. */
     private static void graphicPanel() {
-        var screen = (net.createplant.block.entity.InstrumentBoardBlockEntity) level.getBlockEntity(PANEL);
-        PlaytestPlant.require(screen != null && screen.isController() && screen.w == 22 && screen.h == 6, "The instrument board did not join into 22x6");
+        var screen = layoutBoard(PANEL, FREQ_A, FREQ_B, 22, 6);
         var product = net.createplant.dcs.PlantNetworkSavedData.get(level.getServer()).network(DCS_NETWORK).nodes.get(net.minecraft.core.GlobalPos.of(level.dimension(), DCS_NODES.get("NH3")));
         PlaytestPlant.require(product != null && product.device != null, "The product tank's link reads nothing");
         linkRoot = product.device.pos();
-        screen.frequency(FREQ_A, FREQ_B);
-        int placed = screen.update(level);
-        PlaytestPlant.require(placed > 0, "The panel needs " + -placed + " slots");
+        int placed = screen.nodes.size();
         for (int i = 0; i < screen.nodes.size(); i++) {
             var n = screen.nodes.get(i);
             LOG.info("AMMONIA GUNPOWDER PANEL node {} {} {} at {},{}", i, n.info.type(), n.info.root().toShortString(), n.slotX, n.slotY);
@@ -507,6 +507,27 @@ public final class AmmoniaGunpowderPlaytestWorld {
         }
         LOG.info("AMMONIA GUNPOWDER PANEL edges {}", screen.edges);
         REPORT.put("graphicPanelNodes", placed);
+    }
+
+    /** Sets the {@code w}x{@code h} instrument board whose controller is at {@code panel} to the frequency {@code a} + {@code b} and lays its network out. */
+    static net.createplant.block.entity.InstrumentBoardBlockEntity layoutBoard(BlockPos panel, net.minecraft.world.item.ItemStack a, net.minecraft.world.item.ItemStack b, int w, int h) {
+        var screen = (net.createplant.block.entity.InstrumentBoardBlockEntity) level.getBlockEntity(panel);
+        PlaytestPlant.require(screen != null && screen.isController() && screen.w == w && screen.h == h, "The instrument board did not join into " + w + "x" + h);
+        screen.frequency(a, b);
+        int placed = screen.update(level);
+        PlaytestPlant.require(placed > 0, "The panel needs " + -placed + " slots");
+        return screen;
+    }
+
+    /** Device pairs the board lays against the plant: seen from the board, a device further right must not sit further left, one further away not lower. */
+    static int pairsOutOfPlace(net.createplant.block.entity.InstrumentBoardBlockEntity board) {
+        var facing = board.getBlockState().getValue(net.createplant.block.InstrumentBoardBlock.FACING);
+        var right = facing.getCounterClockWise();
+        int reversed = 0;
+        for (var a : board.nodes) for (var b : board.nodes)
+            if (Integer.signum((b.info.root().getX() - a.info.root().getX()) * right.getStepX() + (b.info.root().getZ() - a.info.root().getZ()) * right.getStepZ()) * Integer.signum(b.slotX - a.slotX) < 0
+                || Integer.signum(-(b.info.root().getX() - a.info.root().getX()) * facing.getStepX() - (b.info.root().getZ() - a.info.root().getZ()) * facing.getStepZ()) * Integer.signum(b.slotY - a.slotY) < 0) reversed++;
+        return reversed / 2;
     }
 
     private static void sign(int x, int z, String label) { plant.sign(at(x, 0, z), label); }
@@ -675,7 +696,7 @@ public final class AmmoniaGunpowderPlaytestWorld {
             + "\n  nitrate       " + GunpowderPlant.tanks(NITRATE) + " | items " + nitrate() + "\n  gunpowder     " + gunpowder();
     }
 
-    private static void serverTick(ServerTickEvent.Post event) {
+    static void serverTick(ServerTickEvent.Post event) {
         if (done || failure != null) return;
         try {
             serverTicks++;
@@ -727,12 +748,7 @@ public final class AmmoniaGunpowderPlaytestWorld {
             if (level.getBlockEntity(PANEL) instanceof net.createplant.block.entity.InstrumentBoardBlockEntity board)
 {
                 REPORT.put("graphicPanelFlowingLines", board.edges.stream().filter(e -> e.flowing()).count() + "/" + board.edges.size());
-                // The board faces south: a device further east must not sit further left, one further north not lower.
-                int reversed = 0;
-                for (var a : board.nodes) for (var b : board.nodes)
-                    if (Integer.signum(b.info.root().getX() - a.info.root().getX()) * Integer.signum(b.slotX - a.slotX) < 0
-                        || Integer.signum(a.info.root().getZ() - b.info.root().getZ()) * Integer.signum(b.slotY - a.slotY) < 0) reversed++;
-                REPORT.put("graphicPanelPairsOutOfPlace", reversed / 2);
+                REPORT.put("graphicPanelPairsOutOfPlace", pairsOutOfPlace(board));
             }
             check();
             done = true;

@@ -488,3 +488,11 @@ texture; no per-pixel jitter. Heads stay seamless. Checked in game.
 - 蒸留塔の出力がDataComponent（ポーション種別）を保持するよう修正。プロセス表の出力に `components` を指定可能に。
 - Ponder: manufacturing_rubber に4工程追加、manufacturing_potions を新設。
 - GameTest: `syntheticLatexBecomesRubberSheetAndReplacesKelp`、`swiftnessExtractSplitsIntoPotionsAndBottles` を追加。全735件合格。
+
+## 0.53.0 — 統合コンビナートのテストワールド
+
+- 新しいプレイテスト `KombinatPlaytestWorld`（`-Dcreateplant.kombinatPlaytest=true`）。アンモニア・火薬ラインを中央に置き、北に石油化学・合成ゴム（`KombinatPetrochem`）、南に工業ポーション（`KombinatPotions`）、制御室に2枚目のグラフィックパネル（`KombinatControlRoom`）を加えて、全区画を同時に運転する。
+- 原油の軽油でディーゼルエンジン5台を回し、電解槽の交流発電機を駆動する（`GunpowderPlant.dieselDriven`）。
+- `AmmoniaGunpowderPlaytestWorld` の計器リンク取り付けとパネル配置を、周波数と向きを引数で渡せる形にした（2枚目のパネルで再利用）。
+- ティックレート1000で全区画が合格：ポーション瓶6種は226 tick、火薬は8,332 tick、合成ゴムシートは26,661 tick。2枚目のパネルには、配置が逆になった組が5組残っている。
+- ワールド：`docs/playtests/kombinat-world.zip`、説明：`docs/playtests/kombinat.md`。

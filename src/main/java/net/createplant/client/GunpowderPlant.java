@@ -78,6 +78,8 @@ final class GunpowderPlant {
     /** The creative tanks that give the chilled exchangers their liquid nitrogen. */
     static final List<BlockPos> LIQUID_NITROGEN = new ArrayList<>();
     private static BlockPos[] cell;
+    /** Set when the plant is embedded in the complex, where a diesel engine's shaft turns the alternator instead of a creative motor. */
+    static boolean dieselDriven;
     private static boolean compressing;
 
     private GunpowderPlant() { }
@@ -369,7 +371,8 @@ final class GunpowderPlant {
         for (int y = 0; y < 2; y++)
             plant.put(at.north().above(y), CEElectrolysis.CONTROLLER.get().defaultBlockState().setValue(ElectrolysisControllerBlock.FACING, Direction.NORTH));
         BlockPos brush = at.offset(4, 1, -3), rotor = brush.east();
-        plant.motor(brush.west(), Direction.EAST, 256);
+        if (dieselDriven) plant.put(brush.west(), AllBlocks.SHAFT.getDefaultState().setValue(BlockStateProperties.AXIS, Direction.Axis.X));
+        else plant.motor(brush.west(), Direction.EAST, 256);
         plant.put(brush, CEEBlocks.ALTERNATOR_BRUSHES.getDefaultState().setValue(BlockStateProperties.FACING, Direction.WEST).setValue(AlternatorBrushesBlock.ROLL, true));
         plant.put(rotor, CEEBlocks.ALTERNATOR_ROTOR.getDefaultState().setValue(BlockStateProperties.AXIS, Direction.Axis.X));
         for (var side : new Direction[] {Direction.NORTH, Direction.SOUTH, Direction.UP, Direction.DOWN})
