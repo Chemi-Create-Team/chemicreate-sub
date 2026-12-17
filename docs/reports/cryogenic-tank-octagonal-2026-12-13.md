@@ -496,3 +496,10 @@ texture; no per-pixel jitter. Heads stay seamless. Checked in game.
 - `AmmoniaGunpowderPlaytestWorld` の計器リンク取り付けとパネル配置を、周波数と向きを引数で渡せる形にした（2枚目のパネルで再利用）。
 - ティックレート1000で全区画が合格：ポーション瓶6種は226 tick、火薬は8,332 tick、合成ゴムシートは26,661 tick。2枚目のパネルには、配置が逆になった組が5組残っている。
 - ワールド：`docs/playtests/kombinat-world.zip`、説明：`docs/playtests/kombinat.md`。
+
+## 0.53.1 — 計装ボードの重なりとポンダーのクラッシュ
+
+- 計装ボードのポンダーで、まだ表示していない区画を隠そうとしてNPEで落ちていた（`GraphicPanelPonderScenes`）。その手順を削除した。
+- ボードの自動配置（`GraphicLayout.layout`）：記号と名札は1マスより大きいので、場所があるときは2×2マスの格子に並べ、反応塔は上に3マス分を確保する。重ならない空きがなければ、従来どおり1マスずつ詰める。`GraphicLayout.clash` で重なりを判定する。
+- GameTest：広いボードでは重なる組が0になることを確認。全736件合格。
+- 統合コンビナート：両パネルとも重なり0組。正面からの写真 `kombinat-board-south.png` と `kombinat-board-north.png` を追加し、ワールドZIPを作り直した。

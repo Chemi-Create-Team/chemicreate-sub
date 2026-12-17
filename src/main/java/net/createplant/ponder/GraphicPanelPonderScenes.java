@@ -35,7 +35,6 @@ public final class GraphicPanelPonderScenes {
         scene.world().showSection(plant, Direction.DOWN);
         fill(scene, SOURCE, 12000);
         fill(scene, SINK, 3000);
-        scene.world().hideSection(panels, Direction.UP);
         scene.idle(15);
         scene.world().showSection(panels, Direction.DOWN);
         say(scene, util, CONTROLLER.east(), "place");

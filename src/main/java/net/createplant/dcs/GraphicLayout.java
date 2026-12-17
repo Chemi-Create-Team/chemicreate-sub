@@ -28,10 +28,29 @@ public final class GraphicLayout {
             s[i]=p.getX()*right.getStepX()+p.getZ()*right.getStepZ();
             t[i]=-(p.getX()*facing.getStepX()+p.getZ()*facing.getStepZ());
         }
+        // Each gauge's symbol and tag plate are wider and taller than its slot: when the board has room, lay the plant out on a grid of two by two
+        // slots, a slot in from the edges, so neighbouring gauges stand clear of each other; else gauges share slots edge to edge.
+        int wide=(cols-2)/2,high=(rows-1)/2;
+        if (wide*high>=n) {
+            var y=spread(t,high);var x=columns(s,y,wide);
+            var wanted=new int[n][];
+            for (int i=0;i<n;i++) wanted[i]=new int[]{1+2*x[i],1+2*y[i]};
+            var apart=settle(graph,wanted,cols,rows,true);
+            if (apart!=null) return apart;
+        }
         var y=spread(t,rows);var x=columns(s,y,cols);
         var wanted=new int[n][];
         for (int i=0;i<n;i++) wanted[i]=new int[]{x[i],y[i]};
-        return settle(graph,wanted,cols,rows);
+        return settle(graph,wanted,cols,rows,false);
+    }
+
+    /** Rows a gauge's symbol reaches above its slot: a gauge's 11 px symbol sits on its 4.4 px tag plate over two 8 px slots; a reaction tower stands 24 px tall. */
+    private static int above(DeviceType type) { return type==DeviceType.REACTOR ? 3 : 1; }
+
+    /** Whether two gauges' symbols or tag plates would overlap: plates are almost two slots wide, a gauge with its plate two slots tall. */
+    public static boolean clash(int ax,int ay,DeviceType at,int bx,int by,DeviceType bt) {
+        if (Math.abs(ax-bx)>=2) return false;
+        return by>=ay ? by-ay<1+above(at) : ay-by<1+above(bt);
     }
 
     /** Ranks the values into lines (values closer than CLUSTER blocks share one) and spaces the lines over {@code size} slots, two apart when they fit. */
@@ -90,12 +109,29 @@ public final class GraphicLayout {
     private static final double CLUSTER=1.5;
 
     /** Puts every node on its wanted slot, or the nearest free one when that is taken, upstream nodes first. */
-    private static Result settle(PlantTopologyScanner.Graph graph,int[][] wanted,int cols,int rows) {
+    private static Result settle(PlantTopologyScanner.Graph graph,int[][] wanted,int cols,int rows,boolean apart) {
         int n=wanted.length;
         var x=new int[n];var y=new int[n];
         var taken=new boolean[cols][rows];
+        var placed=new ArrayList<Integer>();
+        var nodes=graph.nodes();
         for (int i:topological(graph)) {
             int bx=wanted[i][0],by=wanted[i][1];
+            if (apart) {
+                // The nearest slot whose gauge stays on the board and clear of every gauge placed so far.
+                var type=nodes.get(i).type();
+                int bestX=-1,bestY=-1,best=Integer.MAX_VALUE;
+                for (int cx=1;cx<cols-1;cx++) for (int cy=1;cy+above(type)<rows;cy++) {
+                    int d=(cx-bx)*(cx-bx)+(cy-by)*(cy-by);
+                    if (d>=best) continue;
+                    boolean free=true;
+                    for (int j:placed) if (clash(cx,cy,type,x[j],y[j],nodes.get(j).type())) { free=false;break; }
+                    if (free) { best=d;bestX=cx;bestY=cy; }
+                }
+                if (bestX<0) return null;
+                x[i]=bestX;y[i]=bestY;placed.add(i);
+                continue;
+            }
             if (taken[bx][by]) {
                 int bestX=-1,bestY=-1,best=Integer.MAX_VALUE;
                 for (int r=1;r<=Math.max(cols,rows) && bestX<0;r++) for (int dx=-r;dx<=r;dx++) for (int dy=-r;dy<=r;dy++) {

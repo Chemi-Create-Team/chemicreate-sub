@@ -136,6 +136,10 @@ public class GraphicPanelGameTests {
         h.assertTrue(west.x()[0]<west.x()[1] && west.x()[1]<west.x()[2],"West: z runs left to right: "+java.util.Arrays.toString(west.x()));
         var stacked=GraphicLayout.layout(line(Direction.Axis.X,3,3,3,3),Direction.SOUTH,2,2);
         h.assertTrue(stacked.fits() && java.util.stream.IntStream.range(0,4).mapToObj(i->stacked.x()[i]+","+stacked.y()[i]).distinct().count()==4,"Four nodes at one spot fill four distinct slots");
+        // Devices a block apart on a roomy board: no two gauges' symbols or tag plates overlap.
+        var roomy=GraphicLayout.layout(line(Direction.Axis.X,0,1,1,2,3,3,4),Direction.SOUTH,12,8);
+        for (int a=0;a<7;a++) for (int b=a+1;b<7;b++) h.assertTrue(!GraphicLayout.clash(roomy.x()[a],roomy.y()[a],DeviceType.TANK,roomy.x()[b],roomy.y()[b],DeviceType.TANK),
+            "Gauges "+a+" and "+b+" overlap: "+java.util.Arrays.toString(roomy.x())+java.util.Arrays.toString(roomy.y()));
         var small=GraphicLayout.layout(line(Direction.Axis.X,0,1,2,3,4),Direction.SOUTH,2,2);
         h.assertTrue(!small.fits() && small.required()==5,"Too few slots reports the count: "+small.required());
         h.succeed();

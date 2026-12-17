@@ -516,7 +516,19 @@ public final class AmmoniaGunpowderPlaytestWorld {
         screen.frequency(a, b);
         int placed = screen.update(level);
         PlaytestPlant.require(placed > 0, "The panel needs " + -placed + " slots");
+        for (var n : screen.nodes) LOG.info("BOARD {} node {} {} at {},{}", panel.toShortString(), n.info.type(), n.info.root().toShortString(), n.slotX, n.slotY);
         return screen;
+    }
+
+    /** Gauge pairs whose symbols or tag plates overlap on the board. */
+    static int overlaps(net.createplant.block.entity.InstrumentBoardBlockEntity board) {
+        int count = 0;
+        for (int i = 0; i < board.nodes.size(); i++) for (int j = i + 1; j < board.nodes.size(); j++) {
+            var a = board.nodes.get(i);
+            var b = board.nodes.get(j);
+            if (net.createplant.dcs.GraphicLayout.clash(a.slotX, a.slotY, a.info.type(), b.slotX, b.slotY, b.info.type())) count++;
+        }
+        return count;
     }
 
     /** Device pairs the board lays against the plant: seen from the board, a device further right must not sit further left, one further away not lower. */
@@ -749,6 +761,7 @@ public final class AmmoniaGunpowderPlaytestWorld {
 {
                 REPORT.put("graphicPanelFlowingLines", board.edges.stream().filter(e -> e.flowing()).count() + "/" + board.edges.size());
                 REPORT.put("graphicPanelPairsOutOfPlace", pairsOutOfPlace(board));
+                REPORT.put("graphicPanelOverlaps", overlaps(board));
             }
             check();
             done = true;

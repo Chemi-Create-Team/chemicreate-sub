@@ -150,6 +150,13 @@ public final class KombinatPlaytestWorld {
         // Straight down, north at the top; at this height the picture covers about 240 blocks from top to bottom, the 210 from z -130 to 80, and sits about 12 blocks north of the eye.
         VIEWS.add(new double[] {60, 90, -13, 60, 0, -13.01});
         for (var section : SECTIONS) { SHOTS.add(section.name()); VIEWS.add(section.view()); }
+        if (NAMES.contains("ammonia")) {
+            // Both boards head on from the middle of the room: the petrochemical and potion board on the south wall, the ammonia board on the north wall.
+            SHOTS.add("board-south");
+            VIEWS.add(new double[] {24.5, 3, 10, 24.5, 3, 19});
+            SHOTS.add("board-north");
+            VIEWS.add(new double[] {25.5, 3, 18, 25.5, 3, 9});
+        }
         BlockPos spawn = new BlockPos(48, Y, 24);
         player.teleportTo(level, spawn.getX() + .5, spawn.getY(), spawn.getZ() + .5, 180, 12);
         player.setRespawnPosition(Level.OVERWORLD, spawn, 180, true, false);
