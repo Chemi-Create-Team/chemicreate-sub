@@ -5130,7 +5130,7 @@
   "gp.create_refinery_n_reactors.node.restart_title": "Restart threshold",
   "create_refinery_n_reactors.ponder.shared.instrument_link.frequency": "Like a redstone link, it has two frequency slots: right-click each with an item. Links and boards with the same two items belong to the same plant network.",
   "create_refinery_n_reactors.ponder.shared.instrument_board.frequency": "Set the same frequency on the board: its two slots are on the left edge of the bottom-left block.",
-  "create_refinery_n_reactors.ponder.shared.instrument_board.passthrough": "Each line follows the route of its real pipe run, laid out like the devices, and only steps aside where it would run over another gauge or line. Pumps and valves without a link show as their own icons on the line, where they sit along the pipe run. Put a link on the valve to get its own gauge.",
+  "create_refinery_n_reactors.ponder.shared.instrument_board.passthrough": "Each line follows the route of its real pipe run, laid out like the devices, and only steps aside where it would run over another gauge or line. Valves without a link show as their own icons on the line (pumps are left off), where they sit along the pipe run. Put a link on the valve to get its own gauge.",
   "block.create_refinery_n_reactors.synthetic_latex": "Synthetic Latex",
   "fluid.create_refinery_n_reactors.synthetic_latex": "Synthetic Latex",
   "item.create_refinery_n_reactors.synthetic_latex_bucket": "Synthetic Latex Bucket",

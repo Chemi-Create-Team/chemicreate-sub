@@ -263,6 +263,12 @@ public final class ForcedDraftCoolerBlockEntity extends KineticBlockEntity imple
         if (!previousStatus.equals(status) || previousPeak != peakRpm || previousActive != activeFans || previousFlow != flow || flow > 0 && level.getGameTime() % 20 == 0) sendData();
     }
 
+    /** Every slice's hot and cold tank, from the bank's front slice only, so a link reads the whole bank as one machine. */
+    public List<ThermalFluidTank> bankTanks() {
+        if (owner() != this || !live()) return List.of();
+        return members.stream().flatMap(slice -> java.util.stream.Stream.of(slice.hot, slice.cold)).toList();
+    }
+
     public IFluidHandler port(boolean inlet) {
         var root = owner();
         if (root == null || (inlet ? index != 0 : index != length-1) || !root.live()) return null;

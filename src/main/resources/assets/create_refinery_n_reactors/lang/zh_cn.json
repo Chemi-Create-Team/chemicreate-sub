@@ -5130,7 +5130,7 @@
   "gp.create_refinery_n_reactors.node.restart_title": "重启阈值",
   "create_refinery_n_reactors.ponder.shared.instrument_link.frequency": "和红石连接器一样有两个频率槽，手持物品分别右键设置。两个物品相同的链接与看板属于同一个工厂网络。",
   "create_refinery_n_reactors.ponder.shared.instrument_board.frequency": "在看板上设置相同的频率：频率槽位于左下角方块的左边缘。",
-  "create_refinery_n_reactors.ponder.shared.instrument_board.passthrough": "每条线沿着真实管道的走向，按与设备相同的方式映射到面板上，只在会压到其他仪表或线时绕开。没有链接的泵和阀门会按其在管道中的位置，以方块图标显示在线上。给阀门装上链接即可显示它自己的仪表。",
+  "create_refinery_n_reactors.ponder.shared.instrument_board.passthrough": "每条线沿着真实管道的走向，按与设备相同的方式映射到面板上，只在会压到其他仪表或线时绕开。没有链接的阀门（泵不显示）会按其在管道中的位置，以方块图标显示在线上。给阀门装上链接即可显示它自己的仪表。",
   "block.create_refinery_n_reactors.synthetic_latex": "合成胶乳",
   "fluid.create_refinery_n_reactors.synthetic_latex": "合成胶乳",
   "item.create_refinery_n_reactors.synthetic_latex_bucket": "合成胶乳桶",

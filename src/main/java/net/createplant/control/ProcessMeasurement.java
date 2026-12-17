@@ -21,6 +21,9 @@ public final class ProcessMeasurement {
     /** The master of the machine the clicked block belongs to, or null when that machine cannot be measured. */
     public static BlockPos master(Level level,BlockPos clicked) {
         if (!level.hasChunkAt(clicked)) return null;
+        var state=level.getBlockState(clicked);
+        // Most of a cooler slice's casing has no block entity; it belongs to the slice at its base.
+        if (state.getBlock() instanceof net.createplant.block.ForcedDraftCoolerPartBlock) clicked=net.createplant.block.ForcedDraftCoolerPartBlock.base(clicked,state);
         var be=level.getBlockEntity(clicked);
         var owner=be==null ? null : MachineReadings.owner(be);
         return owner!=null && of(level,owner.getBlockPos())!=null ? owner.getBlockPos() : null;
@@ -43,6 +46,11 @@ public final class ProcessMeasurement {
         // A vessel is a tank with or without a reactor module; "formed" there only says a module is fitted.
         if (formed!=null && formed.value()==0 && !(be instanceof net.createplant.block.entity.StirredTankBlockEntity)) return null;
         if (be instanceof ProcessMeasurable measurable) return measurable;
+        // A cooler bank keeps its fluid in the slices and opens it only at the headers, so it is read from its tanks.
+        if (be instanceof net.createplant.block.entity.ForcedDraftCoolerBlockEntity cooler) {
+            var tanks=cooler.bankTanks();
+            return tanks.isEmpty() ? null : over(tanks.stream().map(t->t.getFluidInTank(0)).toList(),tanks.stream().mapToInt(t->t.getCapacity()).sum());
+        }
         IFluidHandler fluids=level.getCapability(Capabilities.FluidHandler.BLOCK,master,null);
         for (var side:Direction.values()) if (fluids==null) fluids=level.getCapability(Capabilities.FluidHandler.BLOCK,master,side);
         if (fluids==null || fluids.getTanks()==0) return null;

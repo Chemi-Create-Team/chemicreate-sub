@@ -35,6 +35,38 @@ public class ThermalControlGameTests {
         var be=(ReactorMachineBlockEntity)level.getBlockEntity(first);
         be.validateStructure();return be;
     }
+    @GameTest(template="test_petrochemical",timeoutTicks=60)
+    public static void everyCasingOfALongestExchangerIsMeasuredAsTheWhole(GameTestHelper h) {
+        for (int length:new int[]{3,12}) {
+            var first=h.absolutePos(new BlockPos(1,2,length==3 ? 1 : 3));
+            var be=exchanger(h.getLevel(),first,Direction.EAST,length,ExchangerStructure.Kind.SHELL);
+            h.assertTrue(be.members().size()==length,"The "+length+"-long exchanger formed: "+be.members().size());
+            for (var member:be.members()) {
+                var master=net.createplant.control.ProcessMeasurement.master(h.getLevel(),member);
+                h.assertTrue(be.getBlockPos().equals(master),"Casing "+member.toShortString()+" of the "+length+"-long exchanger reads as "+master+", not its controller "+be.getBlockPos().toShortString());
+            }
+        }
+        h.succeed();
+    }
+
+    @GameTest(template="test_petrochemical",timeoutTicks=200)
+    public static void anInstrumentLinkOnAHandBuiltLongestExchangerReadsIt(GameTestHelper h) {
+        // Placed one casing at a time as a player does, nobody asks the structure to validate; a link on the side of the middle casing.
+        var start=new BlockPos(1,2,2);
+        for (int i=0;i<12;i++) h.setBlock(start.east(i),net.createplant.registry.CEHeating.FLUID_EXCHANGER.get().defaultBlockState().setValue(ThermalCasingBlock.FACING,Direction.EAST));
+        var link=start.east(6).south();
+        h.setBlock(link,net.createplant.registry.CEHeating.INSTRUMENT_LINK.get().defaultBlockState().setValue(net.createplant.block.InstrumentLinkBlock.FACING,Direction.SOUTH));
+        ((net.createplant.block.entity.InstrumentLinkBlockEntity)h.getBlockEntity(link)).frequency(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.CYAN_DYE),new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.CLAY_BALL));
+        h.runAfterDelay(60,()->{
+            var lv=h.getLevel();
+            var masters=new java.util.ArrayList<String>();
+            for (int i=0;i<12;i++) masters.add(String.valueOf(net.createplant.control.ProcessMeasurement.master(lv,h.absolutePos(start.east(i)))));
+            var state=h.getBlockState(link);
+            h.assertTrue(state.getValue(net.createplant.block.InstrumentLinkBlock.LINKED),"The link reads the exchanger; masters along it: "+masters+" controller BE at start: "+h.getBlockEntity(start));
+            h.succeed();
+        });
+    }
+
     /** The tube side at the first or last end face. */
     public static net.neoforged.neoforge.fluids.capability.IFluidHandler tube(ReactorMachineBlockEntity be,int end) {
         Direction along=ExchangerStructure.along(be);int cells=be.exchanger().width*be.exchanger().width;

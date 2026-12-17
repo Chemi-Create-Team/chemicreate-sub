@@ -123,6 +123,7 @@ public class InstrumentBoardRenderer extends SafeBlockEntityRenderer<InstrumentB
             if (slots<3) continue;
             var shown=new java.util.HashSet<Integer>();
             for (var f:be.edges.get(e).fittings()) {
+                if (f.item().endsWith("pump")) continue; // pumps run on every line; only valves are worth a symbol
                 // The route runs from the receiving gauge; `at` counts from the sending one.
                 int k=Math.clamp(Math.round((1-f.at())*(slots-1)),1,slots-2);
                 if (!shown.add(k)) continue;

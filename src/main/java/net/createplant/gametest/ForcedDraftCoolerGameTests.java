@@ -59,6 +59,22 @@ public class ForcedDraftCoolerGameTests {
         h.setBlock(pump.south().west(), AllBlocks.CREATIVE_MOTOR.getDefaultState().setValue(BlockStateProperties.FACING, Direction.EAST));
     }
 
+    @GameTest(template = "test_fractionation", timeoutTicks = 100)
+    public static void everyBlockOfALongestBankIsMeasuredAsOneMachine(GameTestHelper h) {
+        for (int i = 0; i < ForcedDraftCoolerBlock.MAX_LENGTH; i++) slice(h, BASE.south(i), Direction.NORTH);
+        h.runAfterDelay(20, () -> {
+            var masters = new java.util.TreeMap<String, String>();
+            for (int z = -1; z <= ForcedDraftCoolerBlock.MAX_LENGTH; z++) for (int y = -1; y < 4; y++) for (int dx = -3; dx <= 3; dx++) {
+                var at = h.absolutePos(BASE.south(z).above(y).east(dx));
+                var id = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(h.getLevel().getBlockState(at).getBlock());
+                if (!id.getNamespace().equals("create_refinery_n_reactors")) continue;
+                masters.put(z + "," + y + "," + dx + " " + id.getPath(), String.valueOf(net.createplant.control.ProcessMeasurement.master(h.getLevel(), at)));
+            }
+            h.assertTrue(masters.values().stream().distinct().count() == 1 && !masters.containsValue("null"), "One master for the whole bank: " + masters);
+            h.succeed();
+        });
+    }
+
     @GameTest(template = "test_fractionation")
     public static void formingTheBankOpensTheBranchOfAnExistingCreateTee(GameTestHelper h) {
         slice(h, BASE, Direction.NORTH);
