@@ -53,6 +53,8 @@ public final class ProcessMeasurement {
         }
         IFluidHandler fluids=level.getCapability(Capabilities.FluidHandler.BLOCK,master,null);
         for (var side:Direction.values()) if (fluids==null) fluids=level.getCapability(Capabilities.FluidHandler.BLOCK,master,side);
+        // A shell-and-tube controller left mid-run, when the run was laid on past its first end, opens no port of its own.
+        if (fluids==null && be instanceof net.createplant.block.entity.ReactorMachineBlockEntity machine && machine.exchanger()!=null) fluids=machine.thermal().rowPort(0,0);
         if (fluids==null || fluids.getTanks()==0) return null;
         var stacks=new ArrayList<FluidStack>();int capacity=0;
         for (int i=0;i<fluids.getTanks();i++) { stacks.add(fluids.getFluidInTank(i));capacity+=fluids.getTankCapacity(i); }

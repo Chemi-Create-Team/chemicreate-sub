@@ -67,6 +67,26 @@ public class ThermalControlGameTests {
         });
     }
 
+    @GameTest(template="test_petrochemical",timeoutTicks=200)
+    public static void aLinkReadsALongestExchangerWhoseControllerEndedUpInTheMiddle(GameTestHelper h) {
+        // A player starts in the middle and lays the rest on both sides, so the controller formed by the first two casings is no end.
+        var start=new BlockPos(1,2,2);
+        var casing=net.createplant.registry.CEHeating.FLUID_EXCHANGER.get().defaultBlockState().setValue(ThermalCasingBlock.FACING,Direction.EAST);
+        h.setBlock(start.east(5),casing);h.setBlock(start.east(6),casing);
+        for (int i=4;i>=0;i--) h.setBlock(start.east(i),casing);
+        for (int i=7;i<12;i++) h.setBlock(start.east(i),casing);
+        var link=start.east(3).south();
+        h.setBlock(link,net.createplant.registry.CEHeating.INSTRUMENT_LINK.get().defaultBlockState().setValue(net.createplant.block.InstrumentLinkBlock.FACING,Direction.SOUTH));
+        ((net.createplant.block.entity.InstrumentLinkBlockEntity)h.getBlockEntity(link)).frequency(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.CYAN_DYE),new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.SLIME_BALL));
+        h.runAfterDelay(60,()->{
+            var masters=new java.util.ArrayList<String>();
+            for (int i=0;i<12;i++) masters.add(String.valueOf(net.createplant.control.ProcessMeasurement.master(h.getLevel(),h.absolutePos(start.east(i)))));
+            h.assertTrue(h.getBlockState(link).getValue(net.createplant.block.InstrumentLinkBlock.LINKED),"The link reads the exchanger; masters along it: "+masters+" controllers: "
+                +java.util.stream.IntStream.range(0,12).filter(i->h.getBlockState(start.east(i)).is(net.createplant.registry.CEHeating.EXCHANGER_CONTROLLER.get())).boxed().toList());
+            h.succeed();
+        });
+    }
+
     /** The tube side at the first or last end face. */
     public static net.neoforged.neoforge.fluids.capability.IFluidHandler tube(ReactorMachineBlockEntity be,int end) {
         Direction along=ExchangerStructure.along(be);int cells=be.exchanger().width*be.exchanger().width;
