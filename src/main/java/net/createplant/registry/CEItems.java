@@ -29,6 +29,7 @@ public class CEItems {
     public static final DeferredItem<Item> POLYETHYLENE = ITEMS.registerSimpleItem("polyethylene");
     public static final DeferredItem<Item> POLYPROPYLENE = ITEMS.registerSimpleItem("polypropylene");
     public static final DeferredItem<Item> SYNTHETIC_RUBBER = ITEMS.registerSimpleItem("synthetic_rubber");
+    public static final DeferredItem<Item> SYNTHETIC_RUBBER_SHEET = ITEMS.registerSimpleItem("synthetic_rubber_sheet");
     public static final DeferredItem<Item> PLASTIC_SHEET = ITEMS.registerSimpleItem("plastic_sheet");
     public static final DeferredItem<Item> RUBBER_GASKET = ITEMS.registerSimpleItem("rubber_gasket");
     public static final DeferredItem<Item> FLAME_RETARDANT_PELLET = ITEMS.registerSimpleItem("flame_retardant_pellet");

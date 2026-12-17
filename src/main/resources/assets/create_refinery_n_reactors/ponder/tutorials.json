@@ -4752,11 +4752,131 @@
     "components": [
       "rubber_gasket",
       "synthetic_rubber",
-      "stirred_tank"
+      "synthetic_rubber_sheet"
     ],
     "steps": [
       {
         "key": "step_1",
+        "target": [
+          4,
+          2,
+          4
+        ],
+        "process": {
+          "kind": "vessel",
+          "recipe": "create_refinery_n_reactors:pressure_reaction/synthetic_latex",
+          "offset": 0,
+          "width": 11,
+          "height": 9,
+          "machine": [
+            4,
+            2,
+            4
+          ],
+          "input": [
+            3,
+            2,
+            4
+          ],
+          "output": [
+            7,
+            4,
+            4
+          ]
+        }
+      },
+      {
+        "key": "step_2",
+        "target": [
+          4,
+          2,
+          4
+        ],
+        "process": {
+          "kind": "vessel",
+          "recipe": "create_refinery_n_reactors:pressure_reaction/latex_coagulation",
+          "offset": 0,
+          "width": 11,
+          "height": 9,
+          "machine": [
+            4,
+            2,
+            4
+          ],
+          "input": [
+            3,
+            2,
+            4
+          ],
+          "output": [
+            7,
+            4,
+            4
+          ]
+        }
+      },
+      {
+        "key": "step_3",
+        "target": [
+          5,
+          3,
+          5
+        ],
+        "process": {
+          "kind": "pressing",
+          "recipe": "create_refinery_n_reactors:compacting/synthetic_rubber_sheet",
+          "offset": 32,
+          "width": 11,
+          "height": 6,
+          "machine": [
+            5,
+            3,
+            5
+          ],
+          "input": [
+            5,
+            1,
+            5
+          ],
+          "output": [
+            5,
+            1,
+            5
+          ]
+        }
+      },
+      {
+        "key": "step_4",
+        "target": [
+          5,
+          1,
+          5
+        ],
+        "process": {
+          "kind": "crafting",
+          "recipe": "create_refinery_n_reactors:kelp_alternatives/belt_connector",
+          "offset": 64,
+          "width": 11,
+          "height": 4,
+          "machine": [
+            5,
+            1,
+            5
+          ],
+          "input": [
+            3,
+            1,
+            5
+          ],
+          "output": [
+            7,
+            1,
+            5
+          ]
+        }
+      },
+      {
+        "key": "step_5",
         "target": [
           4,
           2,
@@ -4786,7 +4906,7 @@
         }
       },
       {
-        "key": "step_2",
+        "key": "step_6",
         "target": [
           5,
           1,
@@ -4795,7 +4915,7 @@
         "process": {
           "kind": "crafting",
           "recipe": "create_refinery_n_reactors:rubber_gasket",
-          "offset": 32,
+          "offset": 64,
           "width": 11,
           "height": 4,
           "machine": [
@@ -4816,7 +4936,7 @@
         }
       },
       {
-        "key": "step_3",
+        "key": "step_7",
         "target": [
           5,
           1,
@@ -4825,7 +4945,7 @@
         "process": {
           "kind": "crafting",
           "recipe": "create_refinery_n_reactors:belt_connector_from_synthetic_rubber",
-          "offset": 32,
+          "offset": 64,
           "width": 11,
           "height": 4,
           "machine": [
@@ -4846,7 +4966,7 @@
         }
       },
       {
-        "key": "step_4",
+        "key": "step_8",
         "target": [
           5,
           1,
@@ -4855,7 +4975,7 @@
         "process": {
           "kind": "crafting",
           "recipe": "create_refinery_n_reactors:leather_from_polymers",
-          "offset": 32,
+          "offset": 64,
           "width": 11,
           "height": 4,
           "machine": [
@@ -8141,6 +8261,138 @@
           "output": [
             5,
             2,
+            5
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "manufacturing_potions",
+    "family": "potions",
+    "size": 11,
+    "height": 9,
+    "components": [
+      "minecraft:potion",
+      "stirred_tank"
+    ],
+    "steps": [
+      {
+        "key": "step_1",
+        "target": [
+          4,
+          2,
+          4
+        ],
+        "process": {
+          "kind": "vessel",
+          "recipe": "create_refinery_n_reactors:pressure_reaction/swiftness_extraction",
+          "offset": 0,
+          "width": 11,
+          "height": 9,
+          "machine": [
+            4,
+            2,
+            4
+          ],
+          "input": [
+            3,
+            2,
+            4
+          ],
+          "output": [
+            7,
+            4,
+            4
+          ]
+        }
+      },
+      {
+        "key": "step_2",
+        "target": [
+          5,
+          1,
+          5
+        ],
+        "process": {
+          "kind": "column",
+          "recipe": "process:distill_swiftness_extract",
+          "offset": 32,
+          "width": 11,
+          "height": 5,
+          "machine": [
+            5,
+            1,
+            5
+          ],
+          "input": [
+            6,
+            3,
+            5
+          ],
+          "output": [
+            5,
+            3,
+            4
+          ]
+        }
+      },
+      {
+        "key": "step_3",
+        "target": [
+          4,
+          2,
+          4
+        ],
+        "process": {
+          "kind": "vessel",
+          "recipe": "create_refinery_n_reactors:pressure_reaction/long_swiftness_stabilization",
+          "offset": 0,
+          "width": 11,
+          "height": 9,
+          "machine": [
+            4,
+            2,
+            4
+          ],
+          "input": [
+            3,
+            2,
+            4
+          ],
+          "output": [
+            7,
+            4,
+            4
+          ]
+        }
+      },
+      {
+        "key": "step_4",
+        "target": [
+          5,
+          2,
+          5
+        ],
+        "process": {
+          "kind": "heating",
+          "recipe": null,
+          "offset": 64,
+          "width": 11,
+          "height": 7,
+          "machine": [
+            5,
+            2,
+            5
+          ],
+          "input": [
+            5,
+            2,
+            5
+          ],
+          "output": [
+            5,
+            3,
             5
           ]
         }

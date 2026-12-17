@@ -479,3 +479,12 @@ texture; no per-pixel jitter. Heads stay seamless. Checked in game.
 - 記号の絵の反応器の升を描き直し: 16×32 px の縦長カプセルの中に、2列の升目（縦の仕切りと横の段で「目」の形）を入れた。
 - `InstrumentBoardRenderer`: 反応器（DeviceType.REACTOR）だけ幅 9 px・高さ 24 px で描く（他の記号は 11 px 角）。下端は他の記号と揃え、上の行へ伸びる。同じ列のすぐ上の行に機器があると重なる（ponytail コメント、行を空けるレイアウトが改善策）。アンモニア→火薬ワールドでは反応器の上に機器はない。
 - ワールド: VERIFIED（最初の火薬 1,227 tick）。ボードの画像とワールドを更新。描画のみの変更のためゲームテストは回していない。
+
+## 0.52.99 — 合成ゴム（乾燥昆布代替）と工業ポーション
+
+- 合成ゴム: ブタジエン＋スチレン（またはエチレン＋プロピレン）＋水を攪拌槽で加熱→合成ラテックス。ラテックス＋塩水で凝固・脱水→合成生ゴム。生ゴム2＋硫黄粉をCreateプレス（加熱コンパクティング）で加硫→合成ゴムシート8。
+- シートは `#create_refinery_n_reactors:kelp_alternatives` タグ付き。乾燥昆布を使うCreateレシピ（ベルト、スパウト、ファンネル、トンネル、ホースプーリー、エレベータープーリー）に代替レシピを追加。
+- 工業ポーション: ネザーウォート＋主原料＋エタノール250mB＋水750mBを攪拌槽で抽出→粗抽出液（回復・俊敏・耐火・暗視・再生・力・水中呼吸の7種）。蒸留塔でエタノール回収＋標準ポーション＋濃縮（II）ポーションに分離。レッドストーンで安定化→延長版。瓶詰めはCreateのスパウト（250mB/本）。
+- 蒸留塔の出力がDataComponent（ポーション種別）を保持するよう修正。プロセス表の出力に `components` を指定可能に。
+- Ponder: manufacturing_rubber に4工程追加、manufacturing_potions を新設。
+- GameTest: `syntheticLatexBecomesRubberSheetAndReplacesKelp`、`swiftnessExtractSplitsIntoPotionsAndBottles` を追加。全735件合格。

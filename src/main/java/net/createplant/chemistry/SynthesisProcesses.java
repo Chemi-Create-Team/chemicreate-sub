@@ -83,6 +83,8 @@ final class SynthesisProcesses {
             int amount = GsonHelper.getAsInt(entry, "amount");
             if (fluid == Fluids.EMPTY || amount < 1) throw new IllegalArgumentException("Invalid charge for " + id);
             var stack=new FluidStack(fluid,amount);
+            // A product may carry data components, e.g. Create's potion fluid its potion.
+            if(output && entry.has("components"))stack.applyComponents(net.minecraft.core.component.DataComponentPatch.CODEC.parse(JsonOps.INSTANCE,entry.get("components")).getOrThrow());
             if(!output) {
                 var example=requirement(entry).example(stack);
                 if(example.isEmpty())throw new IllegalArgumentException("Impossible fluid condition for "+id);

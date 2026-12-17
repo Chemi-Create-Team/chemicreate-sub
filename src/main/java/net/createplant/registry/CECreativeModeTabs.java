@@ -96,7 +96,7 @@ public class CECreativeModeTabs {
         List.of("carbon_powder", "ferrochrome", "aluminum_ingot", "lead_ingot", "tin_ingot", "sodium_lead_alloy", "nickel_ingot", "titanium_ingot", "zirconium_ingot", "chromium_ingot", "molybdenum_ingot",
             "stainless_steel_ingot", "aluminum_sheet", "nickel_sheet", "titanium_sheet", "stainless_steel_sheet", "iron_pipe",
             "unfired_ceramic_pipe", "zircaloy_cladding_tube"),
-        List.of("polyethylene", "polypropylene", "synthetic_rubber", "industrial_resin", "plastic_sheet", "rubber_gasket", "flame_retardant_pellet",
+        List.of("polyethylene", "polypropylene", "synthetic_rubber", "synthetic_rubber_sheet", "industrial_resin", "plastic_sheet", "rubber_gasket", "flame_retardant_pellet",
             "heat_resistant_gasket", "paraffin_wax", "phenolic_resin", "phenolic_board", "phosphate_compound",
             "heat_resistant_coating", "enamelled_copper_wire", "fire_resistant_conductor", "fire_resistant_cable", "high_voltage_conductor",
             "high_voltage_cable"),

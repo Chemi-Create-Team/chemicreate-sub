@@ -49,7 +49,7 @@ public record ProcessRecipe(String id, ProcessModule module, int ticks,
     public boolean heatAllowed(HeatLevel level) { return requiredHeat.testBlazeBurner(level); }
     private static final class Recipes {
         static final List<ProcessRecipe> ALL = java.util.stream.Stream.of(
-            legacy(), SynthesisProcesses.load("synthetic_fuels"), SynthesisProcesses.load("downstream_materials"),
+            legacy(), SynthesisProcesses.load("synthetic_fuels"), SynthesisProcesses.load("downstream_materials"), SynthesisProcesses.load("industrial_potions"),
             ADDON.stream().flatMap(supplier -> supplier.get().stream()).toList())
             .flatMap(List::stream).toList();
 

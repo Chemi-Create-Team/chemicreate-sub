@@ -1,0 +1,26 @@
+{
+  "type": "create_refinery_n_reactors:pressure_reaction",
+  "ingredients": [
+    {
+      "type": "neoforge:single",
+      "fluid": "create_refinery_n_reactors:synthetic_latex",
+      "amount": 900
+    },
+    {
+      "type": "neoforge:single",
+      "fluid": "create_refinery_n_reactors:brine",
+      "amount": 100
+    }
+  ],
+  "results": [
+    {
+      "id": "create_refinery_n_reactors:synthetic_rubber",
+      "count": 4
+    },
+    {
+      "id": "minecraft:water",
+      "amount": 600
+    }
+  ],
+  "processing_time": 80
+}

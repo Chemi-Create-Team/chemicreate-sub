@@ -64,6 +64,14 @@ public final class CEProcessFluids {
     public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> MOLTEN_SALT = stream("molten_salt", 0xFFF4E6C8, 1550);
     public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> MOLTEN_SODIUM = stream("molten_sodium", 0xFFC9CED6, 930);
     public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> LEAD_EXHAUST = stream("lead_exhaust", 0xCC7A7D80);
+    public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> SYNTHETIC_LATEX = stream("synthetic_latex", 0xFFEDEBE0);
+    public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> HEALING_EXTRACT = stream("healing_extract", 0xFFD8405A);
+    public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> SWIFTNESS_EXTRACT = stream("swiftness_extract", 0xFF7CAFC6);
+    public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> FIRE_RESISTANCE_EXTRACT = stream("fire_resistance_extract", 0xFFE49A3A);
+    public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> NIGHT_VISION_EXTRACT = stream("night_vision_extract", 0xFF1F1FA1);
+    public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> REGENERATION_EXTRACT = stream("regeneration_extract", 0xFFCD5CAB);
+    public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> STRENGTH_EXTRACT = stream("strength_extract", 0xFF932423);
+    public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> WATER_BREATHING_EXTRACT = stream("water_breathing_extract", 0xFF2E5299);
     private CEProcessFluids() { }
     public static void register(IEventBus bus) { TYPES.register(bus); FLUIDS.register(bus); }
     private static DeferredHolder<Fluid, BaseFlowingFluid.Source> stream(String name) {

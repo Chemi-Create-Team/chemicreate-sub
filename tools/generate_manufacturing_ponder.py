@@ -258,7 +258,7 @@ def load_units():
         (TEMPLATE_DATA / (kind + '.nbt')).unlink()
     heights={'operation:air_separation':14,'process:separate_nitric_oxide':2,
         'process:distill_crude':5,'process:separate_olefins':2,'process:separate_hydrotreater_effluent':3,
-        'process:separate_hydrocracker_effluent':4,'process:distill_slime_coolant':2}
+        'process:separate_hydrocracker_effluent':4,'process:distill_slime_coolant':2,'process:distill_swiftness_extract':3}
     for recipe,height in heights.items():
         scene=column_unit(height,recipe=='operation:air_separation')
         old=ponder.OUT;ponder.OUT=TEMPLATE_DATA;scene.save('_column');ponder.OUT=old
@@ -468,7 +468,11 @@ route('polymers', ('Polymers 2 — pellets, resin and finished products', '樹�
 ], family='polymers')
 
 route('rubber', ('Making rubber and flexible products', '合成ゴムから柔らかい製品を作る', '合成橡胶与柔性制品'),
-    ['synthetic_rubber', 'rubber_gasket'], [
+    ['synthetic_rubber', 'synthetic_rubber_sheet', 'rubber_gasket'], [
+    step('vessel', 'pressure_reaction/synthetic_latex', 'Send butadiene and styrene (or ethylene and propylene) with water to a heated stirred tank. Run the stirrer to get milky synthetic latex.', 'ブタジエンとスチレン（またはエチレンとプロピレン）、水を加熱した撹拌槽へ送ります。撹拌して乳白色の合成ラテックスを作ります。', '把丁二烯与苯乙烯（或乙烯与丙烯）及水送入加热搅拌槽，搅拌得到乳白色合成胶乳。'),
+    step('vessel', 'pressure_reaction/latex_coagulation', 'Mix the latex with brine in a stirred tank. It coagulates into raw synthetic rubber, and water comes out.', '撹拌槽でラテックスと塩水を混ぜます。凝固して合成生ゴムができ、水も出ます。', '在搅拌槽中把胶乳与盐水混合，凝固成合成生橡胶并产出水。'),
+    step('pressing', 'compacting/synthetic_rubber_sheet', 'Press 2 raw synthetic rubber with sulfur dust in a heated basin under a press to get 8 rubber sheets. A sheet replaces dried kelp 1:1 in belts, funnels, tunnels, spouts and pulleys.', '加熱した鉢で、合成生ゴム2個と硫黄粉をプレスし、合成ゴムシート8枚にします。シートは乾燥した昆布の代わりに1:1で、ベルト・ファンネル・トンネル・注ぎ口・プーリーに使えます。', '在加热的盆中用压力机压制2个合成生橡胶和硫粉，得到8片合成橡胶片。橡胶片可按1:1代替干海带，用于传送带、漏斗、隧道、注液口和滑轮。'),
+    step('crafting', 'kelp_alternatives/belt_connector', 'Craft belt connectors from rubber sheets. Dried kelp still works as well.', '合成ゴムシートからベルトコンベアを作ります。乾燥した昆布も使えます。', '用合成橡胶片制作传送带，干海带同样可用。'),
     step('vessel', 'pressure_reaction/synthetic_rubber', 'Send separated ethylene, propylene and sulfur to a heated impeller vessel. Drive its bottom centre and extract the cured rubber through a funnel.', '分離したエチレン・プロピレンと硫黄を、加熱した撹拌槽へ送ります。底面中央を駆動し、合成ゴムをファンネルで取り出します。', '将分离出的乙烯、丙烯与硫送入加热搅拌槽，驱动底部中心，经漏斗取出合成橡胶。'),
     step('crafting', 'rubber_gasket', 'Turn the solid rubber into gaskets for the existing fluid equipment.', '固形のゴムをガスケットに加工し、既存の流体設備へ使います。', '把固体橡胶加工成流体设备所用密封垫。'),
     step('crafting', 'belt_connector_from_synthetic_rubber', 'The rubber also supplies Create belt connectors, connecting this production line to ordinary factory transport.', '合成ゴムからCreateのベルトコンベアも製作でき、工場の搬送設備へつなげられます。', '合成橡胶也能制作Create传送带，供工厂运输使用。'),
@@ -672,6 +676,14 @@ route('slime_coolant', ('Making slime coolant', 'スライム冷却液を作る'
     ['slime_coolant_feed_bucket', 'slime_coolant_bucket'], [
     step('vessel', 'pressure_reaction/prepare_slime_coolant'),
     step('column', 'process:distill_slime_coolant'),
+])
+
+route('potions', ('Making industrial potions', '工業的にポーションを作る', '工业化制造药水'),
+    ['minecraft:potion', 'stirred_tank'], [
+    step('vessel', 'pressure_reaction/swiftness_extraction', 'Heat a stirred tank and feed nether wart, 250 mB ethanol and 750 mB water. Run the stirrer for 1000 mB of extract. Seven potions follow this route: healing, swiftness, fire resistance, night vision, regeneration, strength and water breathing.', '撹拌槽を加熱し、ネザーウォート、エタノール250 mB、水750 mBを入れます。撹拌して抽出液1000 mBを作ります。治癒・俊敏・耐火・暗視・再生・攻撃力上昇・水中呼吸の7種が同じ流れです。', '加热搅拌槽，加入下界疣、250 mB乙醇和750 mB水，搅拌得到1000 mB提取液。治疗、迅捷、抗火、夜视、再生、力量、水下呼吸共7种药水都走这条路线。'),
+    step('column', 'process:distill_swiftness_extract', 'Feed the extract to a fractionating column. Ethanol leaves at the top and can be piped back to the first step. The column also gives the normal potion and a level II cut.', '抽出液を分留塔へ送ります。エタノールは塔頂から回収でき、最初の工程へ戻せます。通常のポーションとレベルIIの留分も得られます。', '把提取液送入分馏塔。乙醇从塔顶回收，可送回第一步循环使用；塔还产出普通药水和II级馏分。'),
+    step('vessel', 'pressure_reaction/long_swiftness_stabilization', 'Mix the normal potion with redstone in a stirred tank to stabilize it into the long version.', '撹拌槽で通常のポーションにレッドストーンを混ぜ、効果時間の長い版に安定させます。', '在搅拌槽中把普通药水与红石混合，稳定成持续时间更长的版本。'),
+    step('heating', None, "Bottle any potion with Create's Spout: 250 mB fills one bottle. All seven potions use the same steps.", 'Createの注ぎ口で、どのポーションも250 mBで1本に瓶詰めできます。7種とも同じ手順です。', '用Create注液口装瓶，250 mB灌满一瓶。7种药水步骤相同。'),
 ])
 
 if __name__ == '__main__':

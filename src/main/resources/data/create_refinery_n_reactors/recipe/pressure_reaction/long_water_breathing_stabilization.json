@@ -1,0 +1,30 @@
+{
+  "type": "create_refinery_n_reactors:pressure_reaction",
+  "ingredients": [
+    {
+      "item": "minecraft:redstone"
+    },
+    {
+      "type": "neoforge:components",
+      "fluids": "create:potion",
+      "components": {
+        "minecraft:potion_contents": {
+          "potion": "minecraft:water_breathing"
+        }
+      },
+      "amount": 1000
+    }
+  ],
+  "results": [
+    {
+      "id": "create:potion",
+      "amount": 1000,
+      "components": {
+        "minecraft:potion_contents": {
+          "potion": "minecraft:long_water_breathing"
+        }
+      }
+    }
+  ],
+  "processing_time": 80
+}

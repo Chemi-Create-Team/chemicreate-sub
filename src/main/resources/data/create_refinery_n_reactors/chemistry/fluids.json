@@ -484,7 +484,7 @@
     "hazards": []
   },
   "minecraft:water": {
-      "vaporization_heat_j_per_mol": 40650,
+    "vaporization_heat_j_per_mol": 40650,
     "formula": "H₂O",
     "hazards": []
   },
@@ -733,19 +733,28 @@
   },
   "synthetic_gasoline": {
     "formula": "C₅H₁₂–C₁₂H₂₆",
-    "hazards": ["FLAMMABLE"]
+    "hazards": [
+      "FLAMMABLE"
+    ]
   },
   "leaded_gasoline": {
     "formula": "C₅H₁₂–C₁₂H₂₆ + Pb(C₂H₅)₄",
-    "hazards": ["FLAMMABLE", "TOXIC"]
+    "hazards": [
+      "FLAMMABLE",
+      "TOXIC"
+    ]
   },
   "ethyl_chloride": {
     "formula": "C₂H₅Cl",
-    "hazards": ["FLAMMABLE"]
+    "hazards": [
+      "FLAMMABLE"
+    ]
   },
   "tetraethyl_lead": {
     "formula": "Pb(C₂H₅)₄",
-    "hazards": ["TOXIC"]
+    "hazards": [
+      "TOXIC"
+    ]
   },
   "molten_salt": {
     "formula": "NaCl",
@@ -757,6 +766,48 @@
   },
   "lead_exhaust": {
     "formula": "CO₂ + H₂O + Pb",
-    "hazards": ["TOXIC"]
+    "hazards": [
+      "TOXIC"
+    ]
+  },
+  "synthetic_latex": {
+    "formula": "C₄H₆ + H₂O",
+    "hazards": [],
+    "aqueous": true
+  },
+  "healing_extract": {
+    "formula": "C₂H₆O + H₂O",
+    "hazards": [],
+    "aqueous": true
+  },
+  "swiftness_extract": {
+    "formula": "C₂H₆O + H₂O",
+    "hazards": [],
+    "aqueous": true
+  },
+  "fire_resistance_extract": {
+    "formula": "C₂H₆O + H₂O",
+    "hazards": [],
+    "aqueous": true
+  },
+  "night_vision_extract": {
+    "formula": "C₂H₆O + H₂O",
+    "hazards": [],
+    "aqueous": true
+  },
+  "regeneration_extract": {
+    "formula": "C₂H₆O + H₂O",
+    "hazards": [],
+    "aqueous": true
+  },
+  "strength_extract": {
+    "formula": "C₂H₆O + H₂O",
+    "hazards": [],
+    "aqueous": true
+  },
+  "water_breathing_extract": {
+    "formula": "C₂H₆O + H₂O",
+    "hazards": [],
+    "aqueous": true
   }
 }

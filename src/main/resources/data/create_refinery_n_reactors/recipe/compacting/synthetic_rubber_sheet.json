@@ -1,0 +1,21 @@
+{
+  "type": "create:compacting",
+  "ingredients": [
+    {
+      "item": "create_refinery_n_reactors:synthetic_rubber"
+    },
+    {
+      "item": "create_refinery_n_reactors:synthetic_rubber"
+    },
+    {
+      "item": "create_refinery_n_reactors:sulfur_dust"
+    }
+  ],
+  "results": [
+    {
+      "id": "create_refinery_n_reactors:synthetic_rubber_sheet",
+      "count": 8
+    }
+  ],
+  "heat_requirement": "heated"
+}

@@ -499,7 +499,7 @@ public class FractionatingColumnBlockEntity extends SmartBlockEntity implements 
             int have=owner.stock(slot)-owner.liquidReserve(slot);
             int n=Math.min(amount,have);if (n<=0) return FluidStack.EMPTY;
             if (action.execute() && !level.isClientSide()) owner.move(slot,-n);
-            return owner.airMode() ? cold(slot,n) : new FluidStack(template(owner.activeRecipe,slot).getFluid(),n);
+            return owner.airMode() ? cold(slot,n) : template(owner.activeRecipe,slot).copyWithAmount(n);
         }
     }
     /** The column's slots through its all-slot port: the sided ports only show one fraction each, and each reports the whole column as its capacity. */
