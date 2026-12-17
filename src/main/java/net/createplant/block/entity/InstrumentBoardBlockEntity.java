@@ -114,7 +114,7 @@ public class InstrumentBoardBlockEntity extends SmartBlockEntity implements com.
     /** Sets the two frequency items, as clicking them into the slots does. */
     public void frequency(net.minecraft.world.item.ItemStack first,net.minecraft.world.item.ItemStack last) { link.setFrequency(true,first);link.setFrequency(false,last); }
 
-    /** What the last layout was made from: the devices and connections of the network. */
+    /** What the last layout was made from: the devices, and the connections with every pipe and fitting along them, so a line laid again another way is redrawn. */
     private String signature="";
 
     /** Lays out the plant of this board's frequency when its devices or connections changed. Returns the number of devices placed, or -N when the screen needs N slots. */
@@ -122,7 +122,7 @@ public class InstrumentBoardBlockEntity extends SmartBlockEntity implements com.
         var data=PlantNetworkSavedData.get(server.getServer());
         var network=data.network(InstrumentLinkBlockEntity.networkOf(link.getNetworkKey()));
         var graph=network==null ? new PlantTopologyScanner.Graph(List.of(),List.of()) : PlantTopologyScanner.of(server,network);
-        var sign=cols()+"x"+rows()+graph.nodes().stream().map(n->n.root().asLong()+n.type().name()+n.tag()+n.item()).toList()+graph.edges().stream().map(e->e.from()+">"+e.to()+e.directed()+e.fluid()+e.pipes().size()).toList();
+        var sign=cols()+"x"+rows()+graph.nodes().stream().map(n->n.root().asLong()+n.type().name()+n.tag()+n.item()).toList()+graph.edges().stream().map(e->e.from()+">"+e.to()+e.directed()+e.fluid()+e.pipes()+e.fittings()).toList();
         if (sign.equals(signature)) return required>0 ? -required : nodes.size();
         signature=sign;
         var layout=GraphicLayout.layout(graph,getBlockState().getValue(InstrumentBoardBlock.FACING),cols(),rows());

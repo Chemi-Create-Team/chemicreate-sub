@@ -112,6 +112,39 @@ public class GraphicPanelGameTests {
         });
     }
 
+    @GameTest(template="test_petrochemical",timeoutTicks=900)
+    public static void theBoardRedrawsItselfWhenThePlantIsRebuilt(GameTestHelper h) {
+        chain(h);
+        linkAt(h,CHAIN,Items.LAPIS_LAZULI,Items.AMETHYST_SHARD);
+        linkAt(h,CHAIN.south(6),Items.LAPIS_LAZULI,Items.AMETHYST_SHARD);
+        boardOf(h,new BlockPos(3,4,3),Items.LAPIS_LAZULI,Items.AMETHYST_SHARD,screen->{
+            h.assertTrue(screen.nodes.size()==2 && screen.edges.size()==1,"Before: two tanks and one line: "+screen.nodes.size()+" "+screen.edges.size());
+            // Rebuilt: the line cut and a third tank linked beside the plant. Nobody calls update(): the board's own tick must find both.
+            h.setBlock(CHAIN.south(5),Blocks.AIR);
+            var third=new BlockPos(5,2,0);
+            h.setBlock(third,AllBlocks.FLUID_TANK.getDefaultState());
+            linkAt(h,third,Items.LAPIS_LAZULI,Items.AMETHYST_SHARD);
+            h.runAfterDelay(240,()->{
+                h.assertTrue(screen.nodes.size()==3,"The new tank is on the board: "+screen.nodes.size());
+                h.assertTrue(screen.edges.isEmpty(),"The cut line is gone: "+screen.edges);
+                // The line laid again: it comes back.
+                h.setBlock(CHAIN.south(5),AllBlocks.FLUID_PIPE.getDefaultState());
+                var abs=h.absolutePos(CHAIN.south(5));
+                h.getLevel().setBlock(abs,Block.updateFromNeighbourShapes(h.getLevel().getBlockState(abs),h.getLevel(),abs),3);
+                h.runAfterDelay(240,()->{
+                    h.assertTrue(screen.edges.size()==1,"The relaid line is back: "+screen.edges.size());
+                    int fittings=screen.edges.get(0).fittings().size();
+                    // A pipe of the same line swapped for a second pump: the line has as many pipes as before, but the board must show the new pump.
+                    h.setBlock(CHAIN.south(3),AllBlocks.MECHANICAL_PUMP.getDefaultState().setValue(BlockStateProperties.FACING,Direction.SOUTH));
+                    h.runAfterDelay(240,()->{
+                        h.assertTrue(screen.edges.size()==1 && screen.edges.get(0).fittings().size()==fittings+1,"The new pump shows on the line: "+screen.edges);
+                        h.succeed();
+                    });
+                });
+            });
+        });
+    }
+
     private static void click(GameTestHelper h,net.minecraft.world.entity.player.Player player,ItemStack stack,BlockPos pos,Direction face) {
         var abs=h.absolutePos(pos);
         stack.useOn(new UseOnContext(player,InteractionHand.MAIN_HAND,new BlockHitResult(Vec3.atCenterOf(abs),face,abs,false)));
