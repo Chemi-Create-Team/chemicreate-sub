@@ -251,6 +251,29 @@ public class DcsGameTests {
     }
 
     @GameTest(template="test_petrochemical",timeoutTicks=200)
+    public static void twoPumpedFeedsIntoATeeAreNotPipedToEachOtherWhileStill(GameTestHelper h) {
+        // A and B each pump into a tee that takes them on up to C; nothing runs, so no flow tells the feeds apart, only the pumps facing the tee.
+        var stack=network(h);
+        var tee=LINE.south(2);var b=tee.south(3);var c=tee.above(2);
+        h.setBlock(TANK,AllBlocks.FLUID_TANK.getDefaultState());
+        h.setBlock(b,AllBlocks.FLUID_TANK.getDefaultState());
+        h.setBlock(c,AllBlocks.FLUID_TANK.getDefaultState());
+        h.setBlock(LINE,pipe(Direction.Axis.Z));
+        h.setBlock(LINE.south(),AllBlocks.MECHANICAL_PUMP.getDefaultState().setValue(BlockStateProperties.FACING,Direction.SOUTH));
+        h.setBlock(tee,pipe(Direction.Axis.Z));
+        h.setBlock(tee.south(),AllBlocks.MECHANICAL_PUMP.getDefaultState().setValue(BlockStateProperties.FACING,Direction.NORTH));
+        h.setBlock(tee.south(2),pipe(Direction.Axis.Z));
+        h.setBlock(tee.above(),pipe(Direction.Axis.Y));
+        for (var p:List.of(LINE,tee,tee.south(2),tee.above())) reconnect(h,p);
+        attach(h,stack,TANK);attach(h,stack,b);attach(h,stack,c);
+        h.runAfterDelay(100,()->{
+            var edges=edges(h,TANK.east());
+            h.assertTrue(between(edges,"TK-101","TK-102")==null && between(edges,"TK-101","TK-103")!=null && between(edges,"TK-102","TK-103")!=null,"Both feeds reach the tank above, not each other: "+edges);
+            h.succeed();
+        });
+    }
+
+    @GameTest(template="test_petrochemical",timeoutTicks=200)
     public static void anUnmonitoredTankInTheLineIsTransparent(GameTestHelper h) {
         var stack=network(h);
         var mid=LINE.south(2);

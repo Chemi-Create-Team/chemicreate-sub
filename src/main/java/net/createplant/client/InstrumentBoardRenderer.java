@@ -95,6 +95,7 @@ public class InstrumentBoardRenderer extends SafeBlockEntityRenderer<InstrumentB
                 default -> STILL;
             };
             var path=steps(routes.get(e));
+            var under=crossings(routes,e,be);
             float x=0,z=0;
             for (int i=0;i<path.size();i++) {
                 var d=path.get(i);
@@ -103,6 +104,13 @@ public class InstrumentBoardRenderer extends SafeBlockEntityRenderer<InstrumentB
                 var line=CachedBuffers.partial(part,state).rotateCentered(yRot,Direction.UP).rotateCentered(xRot,Direction.EAST).rotateCentered((float)Math.PI,Direction.UP)
                     // Alternate heights keep crossing lines from z-fighting, as Create's own paths do.
                     .translate(lx(to.slotX)+.25f,0,lz(to.slotY)+.25f).translate(x,(1+d.get2DDataValue()%2*.125f)/512f,z);
+                // Where an up-and-down line crosses a line running across, it stops short on both sides, so the line across passes over it.
+                boolean ends=under.contains(i+1),starts=under.contains(i);
+                if (ends || starts) {
+                    float keep=(ends && starts ? .5f-2*GAP : .5f-GAP)/.5f;
+                    if (ends) line.translate(-d.getStepX()*GAP,0,-d.getStepZ()*GAP);
+                    line.scale(d.getAxis()==Direction.Axis.X ? keep : 1,1,d.getAxis()==Direction.Axis.Z ? keep : 1);
+                }
                 if (edge.flowing()) line.shiftUV(AllSpriteShifts.FACTORY_PANEL_CONNECTIONS);
                 line.color(colour).light(LightTexture.FULL_BRIGHT).overlay(overlay).renderInto(pose,cutout);
             }
@@ -137,6 +145,26 @@ public class InstrumentBoardRenderer extends SafeBlockEntityRenderer<InstrumentB
                 pose.popPose();
             }
         }
+    }
+
+    /** Half the gap an up-and-down line leaves where it crosses a line across, in blocks. */
+    private static final float GAP=.09f;
+
+    /** The slots (as indexes into edge e's route) where it runs straight up or down through another line's straight run across, not its branch. */
+    private static java.util.Set<Integer> crossings(List<int[]> routes,int e,InstrumentBoardBlockEntity be) {
+        var found=new java.util.HashSet<Integer>();
+        var cells=routes.get(e);
+        for (int i=1;i+1<cells.length/2;i++) {
+            int cx=cells[2*i],cy=cells[2*i+1];
+            if (cells[2*i-2]!=cx || cells[2*i+2]!=cx) continue;
+            for (int o=0;o<routes.size() && !found.contains(i);o++) {
+                if (o==e || be.edges.get(o).from()==be.edges.get(e).from() || be.edges.get(o).to()==be.edges.get(e).to()) continue;
+                var other=routes.get(o);
+                for (int j=1;j+1<other.length/2;j++)
+                    if (other[2*j]==cx && other[2*j+1]==cy && other[2*j-1]==cy && other[2*j+3]==cy) { found.add(i);break; }
+            }
+        }
+        return found;
     }
 
     /** The gauge frame's local axes: x grows to the viewer's left by half a block per slot, z grows upward. Slot (0, 0) is the controller's bottom-left slot. */
@@ -250,9 +278,23 @@ public class InstrumentBoardRenderer extends SafeBlockEntityRenderer<InstrumentB
             var roots=be.nodes.stream().map(g->g.info.root()).toList();
             var guides=new int[edges.length][];
             for (int e=0;e<edges.length;e++) guides[e]=GraphicLayout.guide(facing,roots,x,y,be.cols(),be.rows(),be.edges.get(e).pipes());
-            ROUTES.put(be,cached=Map.entry(key,GraphicLayout.route(be.cols(),be.rows(),x,y,edges,guides)));
+            var axes=new int[edges.length][];
+            for (int e=0;e<edges.length;e++) {
+                var pipes=be.edges.get(e).pipes();
+                axes[e]=pipes.isEmpty() ? null : new int[]{side(be.nodes.get(edges[e][1]).info,pipes.getLast()),side(be.nodes.get(edges[e][0]).info,pipes.getFirst())};
+            }
+            ROUTES.put(be,cached=Map.entry(key,GraphicLayout.route(be.cols(),be.rows(),x,y,edges,guides,axes)));
         }
         return cached.getValue();
+    }
+
+    /**
+     * Which way a line meets a shell-and-tube exchanger's symbol: its tube (process) side at the end faces passes through the circle from the sides (0),
+     * its shell (utility) side at the nozzles on top meets the coil from above or below (1). -1 for any other device.
+     */
+    private static int side(net.createplant.dcs.PlantTopologyScanner.Node node,net.minecraft.core.BlockPos pipe) {
+        if (node.type()!=net.createplant.dcs.DeviceType.HEAT_EXCHANGER || !BuiltInRegistries.ITEM.getKey(node.item()).getPath().equals("fluid_heat_exchanger")) return -1;
+        return pipe.getY()!=node.root().getY() ? 1 : 0;
     }
 
     /** Text centred at (x, y) on the front, shrunk to fit {@code maxWidth} and a line height of {@code lineHeight}. */

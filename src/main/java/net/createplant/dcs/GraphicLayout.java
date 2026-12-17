@@ -194,7 +194,14 @@ public final class GraphicLayout {
     }
 
     /** As {@link #route(int,int,int[],int[],int[][])}, each line kept to its guide's slots (from {@link #guide}) where it can: leaving them costs. */
-    public static List<int[]> route(int cols,int rows,int[] x,int[] y,int[][] edges,int[][] guides) {
+    public static List<int[]> route(int cols,int rows,int[] x,int[] y,int[][] edges,int[][] guides) { return route(cols,rows,x,y,edges,guides,null); }
+
+    /**
+     * As above, each line leaving its receiving gauge and reaching its sending one along the axis {@code axes[k]} asks for ({to, from}; 0 across the
+     * board, 1 up or down, -1 any): an exchanger's process lines pass through it from the sides, its utility lines meet it from above or below.
+     * A line that cannot keep to them is routed freely.
+     */
+    public static List<int[]> route(int cols,int rows,int[] x,int[] y,int[][] edges,int[][] guides,int[][] axes) {
         var gauge=new int[cols][rows];
         for (var g:gauge) Arrays.fill(g,-1);
         for (int i=0;i<x.length;i++) if (x[i]>=0 && y[i]>=0 && x[i]<cols && y[i]<rows) gauge[x[i]][y[i]]=i;
@@ -215,13 +222,17 @@ public final class GraphicLayout {
             var prev=new int[states];Arrays.fill(prev,-1);
             var queue=new PriorityQueue<int[]>(Comparator.comparingInt(a->a[0]));
             int end=-1;
-            for (int d=0;d<4;d++) relax(-1,sx,sy,d,0,k,gx,gy,cols,rows,gauge,use,edges,cost,prev,queue,dx,dy,guided ? guide : null);
+            int atTo=axes==null || axes[k]==null ? -1 : axes[k][0],atFrom=axes==null || axes[k]==null ? -1 : axes[k][1];
+            for (int pass=0;pass<2 && end<0;pass++) {
+            if (pass==1) { if (atTo<0 && atFrom<0) break;atTo=atFrom=-1;Arrays.fill(cost,Integer.MAX_VALUE);Arrays.fill(prev,-1);queue.clear(); }
+            for (int d=0;d<4;d++) if (atTo<0 || d/2==atTo) relax(-1,sx,sy,d,0,k,gx,gy,cols,rows,gauge,use,edges,cost,prev,queue,dx,dy,guided ? guide : null);
             while (!queue.isEmpty()) {
                 var top=queue.poll();int st=top[1];
                 if (top[0]>cost[st]) continue;
                 int cell=st/4,d=st%4,cx=cell/rows,cy=cell%rows;
-                if (cx==gx && cy==gy) { end=st;break; }
+                if (cx==gx && cy==gy) { if (atFrom<0 || d/2==atFrom) { end=st;break; } continue; }
                 for (int nd=0;nd<4;nd++) if (nd!=(d^1)) relax(st,cx,cy,nd,top[0],k,gx,gy,cols,rows,gauge,use,edges,cost,prev,queue,dx,dy,guided ? guide : null);
+            }
             }
             var path=new ArrayList<Integer>();
             for (int st=end;st>=0;st=prev[st]) path.add(st/4);

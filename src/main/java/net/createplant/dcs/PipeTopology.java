@@ -170,9 +170,12 @@ public final class PipeTopology {
                 for (var d:Direction.values()) if (FluidPipeTopology.opens(level,path.get(i),d)) open++;
                 if (open>=3 && inbound(level,path.get(i),entries.get(i).getOpposite()) && inbound(level,path.get(i),i+1<path.size() ? entries.get(i+1) : hit.getValue().entry())) merges=true;
                 var state=level.getBlockState(path.get(i));
-                if (direction==0 && state.getBlock() instanceof PumpBlock) {
+                if (state.getBlock() instanceof PumpBlock) {
                     var facing=state.getValue(BlockStateProperties.FACING);
-                    direction=facing==entries.get(i) ? 1 : facing==entries.get(i).getOpposite() ? -1 : 0;
+                    int pushes=facing==entries.get(i) ? 1 : facing==entries.get(i).getOpposite() ? -1 : 0;
+                    // Pumps pushing toward each other along the path meet at a tee between them (two feeds), even with nothing flowing.
+                    if (pushes!=0 && direction==-pushes) merges=true;
+                    if (direction==0) direction=pushes;
                 }
             }
             edges.add(new Found(new Edge(start.tag(),hit.getKey(),fluid,hit.getValue().length(),direction,unloaded[0],List.copyOf(path)),merges));
