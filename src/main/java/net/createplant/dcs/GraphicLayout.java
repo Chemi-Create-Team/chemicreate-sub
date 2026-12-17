@@ -93,8 +93,14 @@ public final class GraphicLayout {
         int last=Arrays.stream(layer).max().orElse(0);
         for (int i=0;i<n;i++) { final int k=i;if (graph.edges().stream().noneMatch(e->e.from()==k || e.to()==k)) layer[i]=last+1; }
         int layers=Arrays.stream(layer).max().orElse(0)+1;
-        if (2*layers-1>cols-2) return null;
-        int left=(cols-(2*layers-1))/2;
+        // Columns two slots apart, one more on each side of a column holding an exchanger, whose long symbol reaches a slot either way.
+        var wide=new boolean[layers];
+        for (int i=0;i<n;i++) if (nodes.get(i).type().wide()) wide[layer[i]]=true;
+        var column=new int[layers];
+        for (int l=1;l<layers;l++) column[l]=column[l-1]+2+(wide[l-1] ? 1 : 0)+(wide[l] ? 1 : 0);
+        int span=column[layers-1]+1+(wide[0] ? 1 : 0)+(wide[layers-1] ? 1 : 0);
+        if (span>cols-2) return null;
+        int left=(cols-span)/2+(wide[0] ? 1 : 0);
         for (int gap=1;gap>=0;gap--) {
             var x=new int[n];var y=new int[n];
             boolean fits=true;
@@ -127,7 +133,7 @@ public final class GraphicLayout {
                 int shift=low<1 ? 1-low : high>=rows ? rows-1-high : 0;
                 for (int i:in) y[i]+=shift;
                 for (int i:in) {
-                    x[i]=left+2*l;placed[i]=true;
+                    x[i]=left+column[l];placed[i]=true;
                     if (y[i]<1 || y[i]+above(nodes.get(i).type())>=rows) fits=false;
                 }
             }
@@ -192,7 +198,7 @@ public final class GraphicLayout {
 
     /** Whether two gauges' symbols or tag plates would overlap: plates are almost two slots wide, a gauge with its plate two slots tall. */
     public static boolean clash(int ax,int ay,DeviceType at,int bx,int by,DeviceType bt) {
-        if (Math.abs(ax-bx)>=2) return false;
+        if (Math.abs(ax-bx)>=2+(at.wide() ? 1 : 0)+(bt.wide() ? 1 : 0)) return false;
         return by>=ay ? by-ay<1+above(at) : ay-by<1+above(bt);
     }
 
@@ -356,7 +362,13 @@ public final class GraphicLayout {
      * As above; when {@code joined} is given, two lines may share a slot only where their pipes join ({@code joined[a][b]}, a tee in the plant),
      * not merely because they leave or reach the same gauge: separate nozzles get separate lines.
      */
-    public static List<int[]> route(int cols,int rows,int[] x,int[] y,int[][] edges,int[][] guides,int[][] axes,boolean[] tall,boolean[][] joined) {
+    public static List<int[]> route(int cols,int rows,int[] x,int[] y,int[][] edges,int[][] guides,int[][] axes,boolean[] tall,boolean[][] joined) { return route(cols,rows,x,y,edges,guides,axes,tall,joined,null,null); }
+
+    /**
+     * As above, a long gauge ({@code wide[i]}) also taking the slot on either side of its own, and a line's ends moved where {@code ends[k]} says
+     * ({to x, to y, from x, from y}: an exchanger's shell nozzle a slot off its centre).
+     */
+    public static List<int[]> route(int cols,int rows,int[] x,int[] y,int[][] edges,int[][] guides,int[][] axes,boolean[] tall,boolean[][] joined,boolean[] wide,int[][] ends) {
         var gauge=new int[cols][rows];
         for (var g:gauge) Arrays.fill(g,-1);
         for (int i=0;i<x.length;i++) if (x[i]>=0 && y[i]>=0 && x[i]<cols && y[i]<rows) gauge[x[i]][y[i]]=i;
@@ -366,6 +378,7 @@ public final class GraphicLayout {
         for (int i=0;i<x.length;i++) if (x[i]>=0 && y[i]>=0 && x[i]<cols && y[i]<rows) {
             if (y[i]>0 && gauge[x[i]][y[i]-1]<0) plate[x[i]][y[i]-1]=i;
             if (tall!=null && tall[i]) for (int u=1;u<=2 && y[i]+u<rows;u++) if (gauge[x[i]][y[i]+u]<0) symbol[x[i]][y[i]+u]=i;
+            if (wide!=null && wide[i]) for (int u=-1;u<=1;u+=2) if (x[i]+u>=0 && x[i]+u<cols && gauge[x[i]+u][y[i]]<0) symbol[x[i]+u][y[i]]=i;
         }
         @SuppressWarnings("unchecked") List<Integer>[][][] use=new List[cols][rows][2];
         var result=new ArrayList<int[]>(Collections.nCopies(edges.length,new int[0]));
@@ -375,6 +388,7 @@ public final class GraphicLayout {
         int[] dx={1,-1,0,0},dy={0,0,1,-1};
         for (int k:byLength) {
             int sx=x[edges[k][1]],sy=y[edges[k][1]],gx=x[edges[k][0]],gy=y[edges[k][0]];
+            if (ends!=null && ends[k]!=null) { sx=ends[k][0];sy=ends[k][1];gx=ends[k][2];gy=ends[k][3]; }
             if (sx==gx && sy==gy) { result.set(k,new int[]{sx,sy});continue; }
             var guide=new boolean[cols][rows];
             boolean guided=guides[k]!=null && guides[k].length>0;

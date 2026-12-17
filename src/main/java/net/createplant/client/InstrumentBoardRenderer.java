@@ -103,7 +103,7 @@ public class InstrumentBoardRenderer extends SafeBlockEntityRenderer<InstrumentB
                 PartialModel part=(i==0 && edge.directed() ? AllPartialModels.FACTORY_PANEL_ARROWS : AllPartialModels.FACTORY_PANEL_LINES).get(d.getOpposite());
                 var line=CachedBuffers.partial(part,state).rotateCentered(yRot,Direction.UP).rotateCentered(xRot,Direction.EAST).rotateCentered((float)Math.PI,Direction.UP)
                     // Alternate heights keep crossing lines from z-fighting, as Create's own paths do.
-                    .translate(lx(to.slotX)+.25f,0,lz(to.slotY)+.25f).translate(x,(1+d.get2DDataValue()%2*.125f)/512f,z);
+                    .translate(lx(routes.get(e)[0])+.25f,0,lz(routes.get(e)[1])+.25f).translate(x,(1+d.get2DDataValue()%2*.125f)/512f,z);
                 // Where an up-and-down line crosses a line running across, it stops short on both sides, so the line across passes over it.
                 boolean ends=under.contains(i+1),starts=under.contains(i);
                 if (ends || starts) {
@@ -184,9 +184,9 @@ public class InstrumentBoardRenderer extends SafeBlockEntityRenderer<InstrumentB
     private static float cx(int slotX) { return -.5f+(slotX+.5f)*.5f; }
     private static float cy(int slotY) { return -.5f+(slotY+.5f)*.5f; }
 
-    /** The P&ID symbols, 32 px cells four to a row, eight rows: DeviceType order; the hand valve, the relief valve, a white cell for tinted quads; then the stirred tank, its agitator and the reaction tower. */
+    /** The P&ID symbols, 32 px cells four to a row, eight rows: DeviceType order; the hand valve, the relief valve, a white cell for tinted quads; then the stirred tank, its agitator and the reaction tower; cells 20 and 21 together hold the long shell-and-tube exchanger. */
     private static final ResourceLocation SYMBOLS=ResourceLocation.fromNamespaceAndPath("create_refinery_n_reactors","textures/gui/instrument_board_symbols.png");
-    private static final int HAND_VALVE=12,RELIEF_VALVE=13,WHITE=15,STIRRED=16,AGITATOR=17,TOWER=18;
+    private static final int HAND_VALVE=12,RELIEF_VALVE=13,WHITE=15,STIRRED=16,AGITATOR=17,TOWER=18,EXCHANGER=20;
     /** The symbol's size and lift above the slot centre, the tag plate's height and widest width, in panel pixels; the tank's level colour. */
     private static final float SYMBOL=11f,LIFT=1.5f,PLATE_H=4.4f,PLATE_W=15.5f;
     private static final int LEVEL=0xff40c8e0,PLATE=0xff2a1a0e,PLATE_RIM=0xffb86a28,TAG=0xffffa040;
@@ -229,8 +229,12 @@ public class InstrumentBoardRenderer extends SafeBlockEntityRenderer<InstrumentB
         if (type.tall())
             // A reaction tower (and the other reactors) stands two rows tall, up into the row above; the layout keeps that row free.
             quad(pose,buffers,type==net.createplant.dcs.DeviceType.REACTION_TOWER ? TOWER : 0,x-4.5f/16,sy-size/2,x+4.5f/16,sy-size/2+24f/16,z,-1,.25f,.75f,0,1);
-        // An exchanger heating with steam takes it in at the right above: its nozzles mirror those of one cooled from below.
-        else if (type==net.createplant.dcs.DeviceType.HEAT_EXCHANGER && heating(be,index)) quad(pose,buffers,type.ordinal(),x-size/2,sy-size/2,x+size/2,sy+size/2,z,-1,1,0,0,1);
+        // An exchanger is a long shell and tube, a slot out either side, centred on its line; one heating with steam takes it in at the right above,
+        // its nozzles mirroring those of one cooled from below.
+        else if (type.wide()) {
+            boolean steam=heating(be,index);
+            quad(pose,buffers,EXCHANGER,x-12f/16,y-6f/16,x+12f/16,y+6f/16,z,-1,steam ? 2 : 0,steam ? 0 : 2,0,1);
+        }
         else symbol(pose,buffers,type==net.createplant.dcs.DeviceType.STIRRED_TANK ? STIRRED : type.ordinal(),x,sy,size,z);
         if ((type==net.createplant.dcs.DeviceType.TANK || type==net.createplant.dcs.DeviceType.STIRRED_TANK) && !Float.isNaN(node.fill) && node.fill>0) {
             // The tank cell's inside runs from 8 to 24 px across and 11 to 27 px down of its 32.
@@ -238,7 +242,7 @@ public class InstrumentBoardRenderer extends SafeBlockEntityRenderer<InstrumentB
             quad(pose,buffers,WHITE,l,bottom,r,bottom+full*Math.min(1,node.fill),z+.001f,LEVEL,0,1);
         }
         if (type==net.createplant.dcs.DeviceType.STIRRED_TANK) symbol(pose,buffers,AGITATOR,x,sy,size,z+.002f); // the agitator over its level
-        float top=y-(SYMBOL/2-LIFT)/16,h=PLATE_H/16;
+        float top=y-(type.wide() ? 6f : SYMBOL/2-LIFT)/16,h=PLATE_H/16;
         var text=lit ? String.join("",NixieText.rows(NixieText.text(node,goggles,tick))) : "";
         var font=Minecraft.getInstance().font;
         float w=Math.min(PLATE_W/16,Math.max(h*2.5f,font.width(text)*(h*.8f/font.lineHeight)+h*.5f));
@@ -288,7 +292,16 @@ public class InstrumentBoardRenderer extends SafeBlockEntityRenderer<InstrumentB
             var joined=new boolean[edges.length][edges.length];
             for (int a=0;a<edges.length;a++) for (int b=0;b<edges.length;b++)
                 joined[a][b]=a==b || !java.util.Collections.disjoint(be.edges.get(a).pipes(),be.edges.get(b).pipes());
-            ROUTES.put(be,cached=Map.entry(key,GraphicLayout.route(be.cols(),be.rows(),x,y,edges,guides,axes,tall,joined)));
+            // A line to an exchanger's shell ends at its nozzle, a slot off its centre: the supply at the right, the return at the left.
+            var wide=new boolean[n];
+            for (int i=0;i<n;i++) wide[i]=be.nodes.get(i).info.type().wide();
+            var ends=new int[edges.length][];
+            for (int e=0;e<edges.length;e++) {
+                if (axes[e]==null || axes[e][0]<10 && axes[e][1]<10) continue;
+                int to=edges[e][1],from=edges[e][0];
+                ends[e]=new int[]{x[to]+(axes[e][0]>=10 && wide[to] ? 1 : 0),y[to],x[from]-(axes[e][1]>=10 && wide[from] ? 1 : 0),y[from]};
+            }
+            ROUTES.put(be,cached=Map.entry(key,GraphicLayout.route(be.cols(),be.rows(),x,y,edges,guides,axes,tall,joined,wide,ends)));
         }
         return cached.getValue();
     }

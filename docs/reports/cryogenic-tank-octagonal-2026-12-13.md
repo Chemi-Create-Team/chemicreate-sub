@@ -623,3 +623,13 @@ The user's request: the board should always read as a textbook P&ID, however the
 - Ponder layout text updated (en/ja/zh).
 - GraphicPanelGameTests checks the cooled exchanger's tank places and the end rules. 744/744 pass; ammonia board checked by screenshot.
 - The world block's own port layout is unchanged.
+
+## 0.54.2 — big exchanger symbol
+
+The user found the 11 px exchanger too small and asked for one sized like the reaction tower.
+- The exchanger is drawn 24×12 px from sheet cells 20+21 (64×32): dished heads, shell, tube bundle, and flanged nozzles at the upper left and lower right. It is centred on its line, and its plate hangs 6 px below.
+- The nozzles sit one slot off the centre. A shell line ends there (`route(..., wide, ends)`): the supply at x+1, the return at x−1. The line draws from its route's first cell, and the slots beside the exchanger count as its own.
+- `DeviceType.wide()` marks the exchanger.
+  - `clash` keeps one more slot clear on each side.
+  - The flow layout adds a slot on each side of a column holding an exchanger.
+- 744/744 gametests pass; ammonia board checked by screenshot.

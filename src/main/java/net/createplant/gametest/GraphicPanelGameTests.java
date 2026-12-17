@@ -233,7 +233,7 @@ public class GraphicPanelGameTests {
         var water=(java.util.function.BiFunction<Integer,Integer,PlantTopologyScanner.Edge>)(a,b)->new PlantTopologyScanner.Edge(a,b,"minecraft:water",0,false,true,a==3 ? shell : shell.reversed());
         var cooled=new PlantTopologyScanner.Graph(hx,List.of(edge.apply(0,1),edge.apply(1,2),water.apply(3,1),water.apply(1,4)));
         var c=GraphicLayout.layout(cooled,Direction.SOUTH,16,10);
-        h.assertTrue(c.fits() && c.x()[3]>c.x()[1] && c.y()[3]<c.y()[1] && c.x()[4]<c.x()[1] && c.y()[4]>c.y()[1],"Cooling water in at the right below, out at the left above: "+java.util.Arrays.toString(c.x())+java.util.Arrays.toString(c.y()));
+        h.assertTrue(c.fits() && c.x()[1]-c.x()[0]>=3 && c.x()[2]-c.x()[1]>=3 && c.x()[3]>c.x()[1] && c.y()[3]<c.y()[1] && c.x()[4]<c.x()[1] && c.y()[4]>c.y()[1],"Cooling water in at the right below, out at the left above, the long exchanger a slot further from its neighbours: "+java.util.Arrays.toString(c.x())+java.util.Arrays.toString(c.y()));
         h.assertTrue(GraphicLayout.rule(hx.get(1),shell.getLast(),false)==13 && GraphicLayout.rule(hx.get(1),shell.getLast(),true)==12 && GraphicLayout.rule(hx.get(1),new BlockPos(3,0,0),false)==0,"Water meets the shell from below, steam from above, the process across");
         // Gauges 0 and 1 with gauge 2 between them, and gauges 3 and 4 a row above: neither line may run over gauge 2 or share a slot with the other.
         var routes=GraphicLayout.route(6,4,new int[]{0,4,2,0,4},new int[]{1,1,1,2,2},new int[][]{{0,1},{3,4}});
