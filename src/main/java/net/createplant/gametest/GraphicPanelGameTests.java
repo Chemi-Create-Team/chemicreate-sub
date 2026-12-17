@@ -46,6 +46,19 @@ public class GraphicPanelGameTests {
 
     private static InstrumentBoardBlockEntity be(GameTestHelper h,BlockPos pos) { return (InstrumentBoardBlockEntity)h.getBlockEntity(pos); }
 
+    @GameTest(template="test_petrochemical",timeoutTicks=20)
+    public static void aStirredTankAnAbsorberAndAReactionTowerEachGetTheirOwnSymbol(GameTestHelper h) {
+        var blocks=java.util.List.of(net.createplant.registry.CETransport.STIRRED_TANK.get(),net.createplant.registry.CEReactor.LARGE_ABSORPTION_TOWER.get(),net.createplant.registry.CETransport.REACTION_TOWER.get());
+        var types=new java.util.ArrayList<DeviceType>();
+        for (int i=0;i<blocks.size();i++) {
+            var pos=new BlockPos(1+i*2,2,1);
+            h.setBlock(pos,blocks.get(i).defaultBlockState());
+            types.add(DeviceType.classify(h.getBlockEntity(pos)));
+        }
+        h.assertTrue(types.equals(java.util.List.of(DeviceType.STIRRED_TANK,DeviceType.ABSORBER,DeviceType.REACTION_TOWER)),"Own types: "+types);
+        h.succeed();
+    }
+
     @GameTest(template="test_petrochemical",timeoutTicks=100)
     public static void panelsOfOneWallJoinIntoOneScreenAndSplitWhenOneIsRemoved(GameTestHelper h) {
         for (int x=0;x<3;x++) for (int y=0;y<2;y++) h.setBlock(WALL.offset(x,y,0),panel(Direction.NORTH));

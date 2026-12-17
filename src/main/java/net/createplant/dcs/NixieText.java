@@ -32,7 +32,7 @@ public final class NixieText {
             case CONTROL_VALVE -> Float.isNaN(n.opening) ? "--" : pct(n.opening);
             case PUMP,COMPRESSOR,TURBINE,EQUIPMENT -> n.running ? "RUN" : "OFF";
             case PIPE_SENSOR -> Float.isNaN(n.flowRate) ? "--" : num(n.flowRate)+"F";
-            case TANK -> !Float.isNaN(n.fill) ? pct(n.fill) : temp(n);
+            case TANK,STIRRED_TANK -> !Float.isNaN(n.fill) ? pct(n.fill) : temp(n);
             default -> !Float.isNaN(n.tempC) ? temp(n) : !Float.isNaN(n.fill) ? pct(n.fill) : "--";
         });
     }

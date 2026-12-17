@@ -22,9 +22,9 @@ final class PidSymbols {
         float fill=Float.isNaN(level) || !loaded ? 0 : level;
         switch (type) {
             case TANK -> solid(g,x+3,y+6,26,28,t->new float[] {0,1},fill,line,loaded);
-            case REACTOR,COLUMN,ABSORBER -> {
+            case REACTOR,REACTION_TOWER,COLUMN,ABSORBER -> {
                 solid(g,x+7,y+1,18,38,t->{ float u=cap(t,.16f);return new float[] {.5f-u/2,.5f+u/2}; },fill,line,loaded);
-                if (type==DeviceType.REACTOR) { vline(g,x+16,y+10,y+30,line);hline(g,x+11,x+21,y+30,line); }
+                if (type.tall()) { vline(g,x+16,y+10,y+30,line);hline(g,x+11,x+21,y+30,line); }
                 else for (int i=0;i<4;i++) hline(g,x+(type==DeviceType.COLUMN && i%2==1 ? 12 : 9),x+(type==DeviceType.COLUMN && i%2==0 ? 20 : 23),y+12+i*6,line);
             }
             case SEPARATOR -> {

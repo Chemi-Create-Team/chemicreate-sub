@@ -6,7 +6,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 
 /** What a field transmitter measures, with the letters of its P&ID tag (R-101, TK-102, CV-101...). */
 public enum DeviceType {
-    REACTOR("R"),COLUMN("T"),ABSORBER("T"),HEAT_EXCHANGER("E"),SEPARATOR("V"),TANK("TK"),PUMP("P"),COMPRESSOR("K"),TURBINE("KT"),CONTROL_VALVE("CV"),PIPE_SENSOR("FT"),EQUIPMENT("X");
+    REACTOR("R"),COLUMN("T"),ABSORBER("T"),HEAT_EXCHANGER("E"),SEPARATOR("V"),TANK("TK"),PUMP("P"),COMPRESSOR("K"),TURBINE("KT"),CONTROL_VALVE("CV"),PIPE_SENSOR("FT"),EQUIPMENT("X"),STIRRED_TANK("R"),REACTION_TOWER("R");
 
     public final String letters;
     DeviceType(String letters) { this.letters=letters; }
@@ -18,7 +18,9 @@ public enum DeviceType {
         var path=BuiltInRegistries.BLOCK.getKey(be.getBlockState().getBlock()).getPath();
         if (has(path,"control_pipe","valve")) return CONTROL_VALVE;
         if (has(path,"exchanger")) return HEAT_EXCHANGER;
-        if (has(path,"absorb","scrubber")) return ABSORBER;
+        if (has(path,"stirred")) return STIRRED_TANK;
+        if (has(path,"reaction_tower")) return REACTION_TOWER;
+        if (has(path,"absorb","absorption","scrubber")) return ABSORBER; // "absorption" does not contain "absorb"
         if (has(path,"column","distill")) return COLUMN;
         if (has(path,"reactor","tower","gasifier","furnace")) return REACTOR;
         if (has(path,"separator")) return SEPARATOR;
@@ -29,6 +31,9 @@ public enum DeviceType {
         if (has(path,"pipe")) return PIPE_SENSOR;
         return EQUIPMENT;
     }
+
+    /** Drawn two rows tall on the instrument board. */
+    public boolean tall() { return this==REACTOR || this==REACTION_TOWER; }
 
     private static boolean has(String path,String... words) {
         for (var word:words) if (path.contains(word)) return true;

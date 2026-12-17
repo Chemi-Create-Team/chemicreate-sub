@@ -45,7 +45,7 @@ public final class GraphicLayout {
     }
 
     /** Rows a gauge's symbol reaches above its slot: a gauge's 11 px symbol sits on its 4.4 px tag plate over two 8 px slots; a reaction tower stands 24 px tall. */
-    private static int above(DeviceType type) { return type==DeviceType.REACTOR ? 3 : 1; }
+    private static int above(DeviceType type) { return type.tall() ? 3 : 1; }
 
     /** Whether two gauges' symbols or tag plates would overlap: plates are almost two slots wide, a gauge with its plate two slots tall. */
     public static boolean clash(int ax,int ay,DeviceType at,int bx,int by,DeviceType bt) {

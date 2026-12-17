@@ -156,9 +156,9 @@ public class InstrumentBoardRenderer extends SafeBlockEntityRenderer<InstrumentB
     private static float cx(int slotX) { return -.5f+(slotX+.5f)*.5f; }
     private static float cy(int slotY) { return -.5f+(slotY+.5f)*.5f; }
 
-    /** The P&ID symbols, 32 px cells four to a row in DeviceType order; then the hand valve, the relief valve, and a white cell for tinted quads. */
+    /** The P&ID symbols, 32 px cells four to a row, eight rows: DeviceType order; the hand valve, the relief valve, a white cell for tinted quads; then the stirred tank, its agitator and the reaction tower. */
     private static final ResourceLocation SYMBOLS=ResourceLocation.fromNamespaceAndPath("create_refinery_n_reactors","textures/gui/instrument_board_symbols.png");
-    private static final int HAND_VALVE=12,RELIEF_VALVE=13,WHITE=15;
+    private static final int HAND_VALVE=12,RELIEF_VALVE=13,WHITE=15,STIRRED=16,AGITATOR=17,TOWER=18;
     /** The symbol's size and lift above the slot centre, the tag plate's height and widest width, in panel pixels; the tank's level colour. */
     private static final float SYMBOL=11f,LIFT=1.5f,PLATE_H=4.4f,PLATE_W=15.5f;
     private static final int LEVEL=0xff40c8e0,PLATE=0xff2a1a0e,PLATE_RIM=0xffb86a28,TAG=0xffffa040;
@@ -172,8 +172,8 @@ public class InstrumentBoardRenderer extends SafeBlockEntityRenderer<InstrumentB
     private static void quad(PoseStack pose,MultiBufferSource buffers,int cell,float x0,float y0,float x1,float y1,float z,int argb,float f0,float f1,float v0,float v1) {
         var buffer=buffers.getBuffer(RenderType.text(SYMBOLS));
         var m=pose.last().pose();
-        float u0=(cell%4+f0)/4f,u1=(cell%4+f1)/4f,c0=(cell/4)/4f;
-        float top=c0+v0*.25f,bottom=c0+v1*.25f;
+        float u0=(cell%4+f0)/4f,u1=(cell%4+f1)/4f,c0=(cell/4)/8f;
+        float top=c0+v0*.125f,bottom=c0+v1*.125f;
         buffer.addVertex(m,x0,y0,z).setColor(argb).setUv(u0,bottom).setLight(LightTexture.FULL_BRIGHT);
         buffer.addVertex(m,x1,y0,z).setColor(argb).setUv(u1,bottom).setLight(LightTexture.FULL_BRIGHT);
         buffer.addVertex(m,x1,y1,z).setColor(argb).setUv(u1,top).setLight(LightTexture.FULL_BRIGHT);
@@ -197,15 +197,17 @@ public class InstrumentBoardRenderer extends SafeBlockEntityRenderer<InstrumentB
             default -> false;
         };
         float x=cx(node.slotX),y=cy(node.slotY),z=FRONT+.5f/16,size=SYMBOL/16,sy=y+LIFT/16;
-        if (node.info.type()==net.createplant.dcs.DeviceType.REACTOR)
-            // ponytail: a reaction tower stands two rows tall, up into the row above; a device right above it in the same column is overlapped. Upgrade path: layout reserving the row.
-            quad(pose,buffers,0,x-4.5f/16,sy-size/2,x+4.5f/16,sy-size/2+24f/16,z,-1,.25f,.75f,0,1);
-        else symbol(pose,buffers,node.info.type().ordinal(),x,sy,size,z);
-        if (node.info.type()==net.createplant.dcs.DeviceType.TANK && !Float.isNaN(node.fill) && node.fill>0) {
+        var type=node.info.type();
+        if (type.tall())
+            // A reaction tower (and the other reactors) stands two rows tall, up into the row above; the layout keeps that row free.
+            quad(pose,buffers,type==net.createplant.dcs.DeviceType.REACTION_TOWER ? TOWER : 0,x-4.5f/16,sy-size/2,x+4.5f/16,sy-size/2+24f/16,z,-1,.25f,.75f,0,1);
+        else symbol(pose,buffers,type==net.createplant.dcs.DeviceType.STIRRED_TANK ? STIRRED : type.ordinal(),x,sy,size,z);
+        if ((type==net.createplant.dcs.DeviceType.TANK || type==net.createplant.dcs.DeviceType.STIRRED_TANK) && !Float.isNaN(node.fill) && node.fill>0) {
             // The tank cell's inside runs from 8 to 24 px across and 11 to 27 px down of its 32.
             float l=x-size/2+size*8/32,r=x-size/2+size*24/32,bottom=sy-size/2+size*5/32,full=size*16/32;
             quad(pose,buffers,WHITE,l,bottom,r,bottom+full*Math.min(1,node.fill),z+.001f,LEVEL,0,1);
         }
+        if (type==net.createplant.dcs.DeviceType.STIRRED_TANK) symbol(pose,buffers,AGITATOR,x,sy,size,z+.002f); // the agitator over its level
         float top=y-(SYMBOL/2-LIFT)/16,h=PLATE_H/16;
         var text=lit ? String.join("",NixieText.rows(NixieText.text(node,goggles,tick))) : "";
         var font=Minecraft.getInstance().font;

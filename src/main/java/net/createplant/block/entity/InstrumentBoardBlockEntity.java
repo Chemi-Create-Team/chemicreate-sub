@@ -45,7 +45,7 @@ public class InstrumentBoardBlockEntity extends SmartBlockEntity implements com.
         public GraphNode(PlantTopologyScanner.Node info) { this.info=info; }
 
         /** Vessels can pull: a request is raised by their fill level. */
-        public boolean vessel() { return switch (info.type()) { case TANK,SEPARATOR,COLUMN,ABSORBER,REACTOR -> true; default -> false; }; }
+        public boolean vessel() { return switch (info.type()) { case TANK,SEPARATOR,COLUMN,ABSORBER,REACTOR,STIRRED_TANK,REACTION_TOWER -> true; default -> false; }; }
 
         /** Takes the new values; true when any differs. */
         boolean update(PidSnapshot.NodeView v) {
