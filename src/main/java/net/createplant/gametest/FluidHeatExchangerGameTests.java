@@ -139,7 +139,7 @@ public class FluidHeatExchangerGameTests {
         double units=base/(1-base);
         // A quarter of the water in the tube: the tube stream is Cmin with a quarter of the capacity rate, so four times the transfer units.
         var thin=flows(run(h,1,12),THIN/4,THIN);
-        double expected=Math.min(ThermalEquipment.COUNTERFLOW_EFFICIENCY,counterflowEffectiveness(units*4,.25));
+        double expected=Math.min(ThermalEquipment.counterflowCap(12*ThermalEquipment.TUBE_AREA),counterflowEffectiveness(units*4,.25));
         double hotDrop=HOT-thin[0], coldRise=thin[1]-COLD;
         h.assertTrue(Math.abs(hotDrop/span-expected)<.01,"The hot quarter flow drops by the textbook share of the difference: "+hotDrop/span+" against "+expected);
         h.assertTrue(Math.abs(coldRise*4-hotDrop)<.01*hotDrop,"The four times larger stream warms a quarter as much, so the heat is kept: "+coldRise+" against "+hotDrop);

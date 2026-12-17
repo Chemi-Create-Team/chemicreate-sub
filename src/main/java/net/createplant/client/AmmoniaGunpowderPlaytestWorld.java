@@ -77,8 +77,9 @@ public final class AmmoniaGunpowderPlaytestWorld {
         COMPRESSOR = at(25, 1, -1), CONVERTER = at(30, 0, -1), COOLER = at(37, 0, 0), SEPARATOR = at(44, 1, 0), EVAPORATOR = at(50, 0, -1),
         OXIDIZER = at(56, 0, -1), NITRIC_COOLER = at(63, 0, 0), COLUMN = at(70, 0, -1), DIOXIDE = at(76, 0, -1), ABSORBER = at(84, 0, 0), NITRATE = at(90, 1, -1),
         BASIN = at(95, 0, -1), CHEST = BASIN.east();
-    /** The nitrogen's exchangers in series, west to east: the first boils the liquid, the others warm the gas. */
-    private static final List<BlockPos> N2_EXCHANGERS = List.of(at(6, 0, 3), at(13, 0, 3), at(20, 0, 3));
+    /** The nitrogen's exchanger, twelve casings east from here: the liquid boils and the gas warms in the one run. */
+    private static final BlockPos N2_EXCHANGER = at(6, 0, 3);
+    private static final int N2_LENGTH = 12;
     static final Map<String, Object> REPORT = new LinkedHashMap<>();
     /** Where to stand and what to look at for each screenshot; y counts from the floor. */
     private static final String[] SHOTS = {"overview", "aerial", "gasholders", "dcs-room", "graphic-panel-tags", "graphic-panel", "graphic-panel-hover"};
@@ -238,7 +239,7 @@ public final class AmmoniaGunpowderPlaytestWorld {
         // Every unit, source and store stands before any line is laid, so a bend beside one is encased instead of opening into it.
         // Gas storage: liquid nitrogen in its cryogenic tank with its evaporator, the electrolysis cell with its hydrogen holder.
         for (int y = 0; y < 2; y++) plant.put(LN2.above(y), CETransport.CRYOGENIC_TANK.get().defaultBlockState().setValue(CryogenicTankBlock.RUN_AXIS, Direction.Axis.Y));
-        for (BlockPos exchanger : N2_EXCHANGERS) exchanger(exchanger);
+        exchanger(N2_EXCHANGER, false, N2_LENGTH);
         holder(HYDROGEN_HOLDER);
         GunpowderPlant.cell(CELL);
         plant.support(CELL.offset(3, 1, -3));
@@ -280,12 +281,9 @@ public final class AmmoniaGunpowderPlaytestWorld {
 
         // Nitrogen is stored cold, as liquid in the cryogenic tank (a water-sealed gas holder holds no gas below 0 deg C). It boils in a long shell-and-tube exchanger against water
         // and leaves it warmed above 0 deg C, straight to the tee; the hydrogen holder's gas goes on to the compressor's suction.
-        var liquidNitrogen = line(Direction.EAST, LN2.east(), List.of(N2_EXCHANGERS.getFirst().west()), Direction.EAST);
-        for (int i = 0; i < N2_EXCHANGERS.size(); i++) {
-            coolerWater(N2_EXCHANGERS.get(i));
-            if (i > 0) line(Direction.EAST, N2_EXCHANGERS.get(i - 1).east(3), List.of(N2_EXCHANGERS.get(i).west()), Direction.EAST);
-        }
-        nitrogenLine = line(Direction.EAST, N2_EXCHANGERS.getLast().east(3), List.of(at(23, 0, 3), at(23, 0, -2), at(25, 0, -2), at(25, 1, -2)), Direction.SOUTH);
+        var liquidNitrogen = line(Direction.EAST, LN2.east(), List.of(N2_EXCHANGER.west()), Direction.EAST);
+        coolerWater(N2_EXCHANGER, N2_LENGTH);
+        nitrogenLine = line(Direction.EAST, N2_EXCHANGER.east(N2_LENGTH), List.of(at(23, 0, 3), at(23, 0, -2), at(25, 0, -2), at(25, 1, -2)), Direction.SOUTH);
         hydrogenLine = line(Direction.SOUTH, at(19, 0, -7), List.of(at(19, 0, -4), at(25, 0, -4), at(25, 1, -4), at(25, 1, -3)), Direction.SOUTH);
         // The hydrogen joins the nitrogen at a tee in front of the compressor's eye: one pipe takes the two gases on as a mixture.
         plant.branch(PlaytestPlant.suction(COMPRESSOR), Direction.NORTH);
@@ -551,18 +549,20 @@ public final class AmmoniaGunpowderPlaytestWorld {
     }
 
     private static void exchanger(BlockPos first) { exchanger(first, false); }
+    private static void exchanger(BlockPos first, boolean chilled) { exchanger(first, chilled, 3); }
 
-    /** A shell-and-tube exchanger of three casings along east from {@code first}, cooled by water or when {@code chilled} by liquid nitrogen, with the pipes to its ends laid by {@link #coolerWater}. */
-    private static void exchanger(BlockPos first, boolean chilled) {
-        var cooler = ThermalControlGameTests.build(level, first, Direction.NORTH, 3);
-        PlaytestPlant.require(cooler.getBlockState().getValue(ThermalMachineBlock.FACING) == Direction.EAST && cooler.members().size() == 3 && cooler.members().contains(first.east(2)), "The cooler's tubes run east: " + cooler.members());
-        GunpowderPlant.creative(first.offset(2, 0, 4), !chilled);
+    /** A shell-and-tube exchanger of {@code length} casings along east from {@code first}, cooled by water or when {@code chilled} by liquid nitrogen, with the pipes to its ends laid by {@link #coolerWater}. */
+    private static void exchanger(BlockPos first, boolean chilled, int length) {
+        var cooler = ThermalControlGameTests.build(level, first, Direction.NORTH, length);
+        PlaytestPlant.require(cooler.getBlockState().getValue(ThermalMachineBlock.FACING) == Direction.EAST && cooler.members().size() == length && cooler.members().contains(first.east(length - 1)), "The cooler's tubes run east: " + cooler.members());
+        GunpowderPlant.creative(first.offset(length - 1, 0, 4), !chilled);
         if (chilled) GunpowderPlant.LIQUID_NITROGEN.add(first.offset(2, 0, 4));
     }
 
     /** The coolant (water, or liquid nitrogen for a chilled exchanger) from its creative tank into the shell over the cooler's last casing, and what leaves from the first to a void. */
-    private static void coolerWater(BlockPos first) {
-        BlockPos in = first.offset(2, 0, 3);
+    private static void coolerWater(BlockPos first) { coolerWater(first, 3); }
+    private static void coolerWater(BlockPos first, int length) {
+        BlockPos in = first.offset(length - 1, 0, 3);
         line(Direction.NORTH, in, List.of(in.north(2), in.north(2).above(), in.north(3).above()), Direction.DOWN);
         BlockPos out = first.above();
         line(Direction.UP, out, List.of(out.south(), out.south().below(), out.south(3).below()), Direction.SOUTH);
@@ -669,13 +669,13 @@ public final class AmmoniaGunpowderPlaytestWorld {
 
     /** What the nitrogen exchanger gives at its cold end: the fluid with its state data. */
     private static String exchangerOut() {
-        var handler = level.getCapability(Capabilities.FluidHandler.BLOCK, N2_EXCHANGERS.getLast().east(2), Direction.EAST);
+        var handler = level.getCapability(Capabilities.FluidHandler.BLOCK, N2_EXCHANGER.east(N2_LENGTH - 1), Direction.EAST);
         return handler == null ? "-" : PlaytestPlant.describe(handler.getFluidInTank(0));
     }
 
     /** Notes the temperature of the nitrogen gas the exchanger gives, and fails if it leaves colder than 0 deg C, which no gas holder or ordinary pipe line is rated for. */
     private static void requireWarmNitrogen() {
-        var handler = level.getCapability(Capabilities.FluidHandler.BLOCK, N2_EXCHANGERS.getLast().east(2), Direction.EAST);
+        var handler = level.getCapability(Capabilities.FluidHandler.BLOCK, N2_EXCHANGER.east(N2_LENGTH - 1), Direction.EAST);
         var gas = handler == null ? net.neoforged.neoforge.fluids.FluidStack.EMPTY : handler.getFluidInTank(0);
         if (gas.isEmpty() || !gas.is(net.createplant.registry.CEFluids.NITROGEN_GAS.get())) return;
         double kelvin = FluidThermal.kelvin(gas);

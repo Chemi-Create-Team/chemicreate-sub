@@ -137,7 +137,7 @@ public final class ThermalEquipment {
         double hotQuality=firstHot ? qualityA : qualityB, coldQuality=firstHot ? qualityB : qualityA;
         double limit=Math.min(HeatContent.heatBetween(hot,hotKelvin,coldKelvin,hotQuality),HeatContent.heatBetween(cold,coldKelvin,hotKelvin,coldQuality));
         double moved;
-        if(counterflow)moved=COUNTERFLOW_EFFICIENCY*limit;
+        if(counterflow)moved=counterflowCap(areaM2)*limit;
         else if(hotQuality>0 && boilingBetween(hot,coldKelvin,hotKelvin)
                 || coldQuality<1 && boilingBetween(cold,coldKelvin,hotKelvin)) {
             // Search for the first thermal equilibrium. Two streams at the same boiling point have no driving difference.
@@ -165,6 +165,14 @@ public final class ThermalEquipment {
         var shiftA=HeatContent.shift(first.copyWithAmount(amountA),kelvinA,qualityA,firstHot ? -moved : moved,FluidState.MIN_K);
         var shiftB=HeatContent.shift(second.copyWithAmount(amountB),kelvinB,qualityB,firstHot ? moved : -moved,FluidState.MIN_K);
         return new Exchange(shiftA,shiftB,outletKelvin(first,shiftA),outletKelvin(second,shiftB),firstHot);
+    }
+
+    /**
+     * The best share of the possible heat a counterflow pass moves: 90 % for three blocks of tubes or fewer, and a longer run as the same
+     * exchangers in series (nine blocks as three of three: 1 - 0.1^3), so one long exchanger does what a chain of short ones does.
+     */
+    public static double counterflowCap(double areaM2) {
+        return Double.isNaN(areaM2) ? COUNTERFLOW_EFFICIENCY : 1-Math.pow(1-COUNTERFLOW_EFFICIENCY,Math.max(1,areaM2/(3*TUBE_AREA)));
     }
 
     /** The ε-NTU effectiveness of a tube bundle of {@code areaM2} for the amounts of {@code hot} and {@code cold} that pass in one step. */
