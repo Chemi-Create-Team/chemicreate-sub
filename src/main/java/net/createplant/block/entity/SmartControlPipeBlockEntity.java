@@ -154,7 +154,7 @@ public class SmartControlPipeBlockEntity extends SmartBlockEntity implements IHa
                 if (measured==null) target=failsafe();
                 else {
                     pv=mode.read(measured,ratioFluid);svShown=mode.units(sv);
-                    target=loop.target(mode,ControlLoop.resolve(mode,action,supply(mode)),pv,svShown);
+                    target=loop.target(mode,ControlLoop.resolve(mode,action,supply(mode)),pv,svShown,measured.capacity());
                     opening=ControlLoop.damp(opening,target);status=loop.status(mode,pv,svShown,target,opening);
                 }
             }

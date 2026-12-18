@@ -8,4 +8,6 @@ public interface ProcessMeasurable {
     float getFluidCompositionRatio(Fluid targetFluid);
     float getCurrentTemperature();
     float getCurrentPressure();
+    /** The capacity in mB the fill level is read against; 0 when unknown. */
+    default int capacity() { return 0; }
 }

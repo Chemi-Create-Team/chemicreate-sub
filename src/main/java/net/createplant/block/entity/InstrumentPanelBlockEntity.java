@@ -117,7 +117,7 @@ public class InstrumentPanelBlockEntity extends SmartBlockEntity implements IHav
         else {
             ratioFluid=v.ratioFluid();
             pv=mode.read(measured,ratioFluid);float sv=sv(),target;
-            if (auto) target=loop.target(mode,ControlLoop.resolve(mode,action,v.supply(mode)),pv,sv);
+            if (auto) target=loop.target(mode,ControlLoop.resolve(mode,action,v.supply(mode)),pv,sv,measured.capacity());
             else { target=manual/100f;loop.reset(); }
             v.command(target);opening=v.opening();
             status=auto ? loop.status(mode,pv,sv,target,opening) : Math.abs(target-opening)>ControlLoop.DAMPING ? Status.ADJUSTING : Status.STABLE;

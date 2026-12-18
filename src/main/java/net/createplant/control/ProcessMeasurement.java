@@ -67,6 +67,7 @@ public final class ProcessMeasurement {
         int total=stacks.stream().mapToInt(FluidStack::getAmount).sum();
         return new ProcessMeasurable() {
             @Override public float getFillLevelRatio() { return capacity<=0 ? 0 : Math.min(1,total/(float)capacity); }
+            @Override public int capacity() { return Math.max(0,capacity); }
             @Override public float getFluidCompositionRatio(Fluid fluid) {
                 if (total==0) return 0;
                 long amount=0;

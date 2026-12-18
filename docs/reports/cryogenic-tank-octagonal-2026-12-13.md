@@ -633,3 +633,13 @@ The user found the 11 px exchanger too small and asked for one sized like the re
   - `clash` keeps one more slot clear on each side.
   - The flow layout adds a slot on each side of a column holding an exchanger.
 - 744/744 gametests pass; ammonia board checked by screenshot.
+
+## 0.54.3 — the control valve loop is a real PID without windup
+
+The smart control pipe filled at 100 % until the level reached the target and then closed slowly, overshooting (a 72 000 mB tank went to 61.8 % for a 50 % target) and recovering slowly when the draw changed.
+- `ControlLoop.target(..., capacity)`: a LEVEL loop on a vessel of known capacity (`ProcessMeasurable.capacity()`, set by `ProcessMeasurement.over`) is tuned to it: kp = fill ticks / 24, integral time 4 × 24 ticks (SIMC for an integrating process).
+- The integral runs only inside the proportional band and never further into a pinned end (anti-windup).
+- A derivative on the measurement (Td 4 ticks).
+- `DAMPING` 0.05 → 0.25 per step.
+- Both callers (the valve alone and the instrument panel) pass the capacity.
+- Gametest `aLevelLoopFillsWithoutOvershootAndHoldsWhenTheDrawChanges`: 8 000 and 72 000 mB tanks fill to under 52 % and are within 1 % of target 500 ticks after the draw goes from 20 to 60 mB/t (now 50.5 % / 50.1 % peak). 745/745 gametests pass.

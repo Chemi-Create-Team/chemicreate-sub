@@ -10,6 +10,7 @@ import net.createplant.block.entity.*;
 import net.createplant.control.*;
 import net.createplant.control.ControlLoop.*;
 import net.createplant.registry.*;
+import net.minecraft.util.Mth;
 import net.minecraft.core.*;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
@@ -33,10 +34,25 @@ public class InstrumentationGameTests {
     private static final BlockPos TANK=new BlockPos(1,2,3),VALVE=new BlockPos(3,2,3),PANEL=new BlockPos(5,2,3);
 
     @GameTest(template="test_petrochemical")
+    public static void aLevelLoopFillsWithoutOvershootAndHoldsWhenTheDrawChanges(GameTestHelper h) {
+        for (int capacity : new int[]{8000,72000}) {
+            var loop=new ControlLoop();float v=0,o=1,peak=0,after=0;
+            for (int t=0;t<4000;t++) {
+                if (t%ControlLoop.PERIOD==0) o=ControlLoop.damp(o,loop.target(Mode.LEVEL,Action.REVERSE,v/capacity*100,50,capacity));
+                v=Mth.clamp(v+128*o-(t<2000 ? 20 : 60),0,capacity);
+                if (t<2000) peak=Math.max(peak,v/capacity*100); else if (t>=3500) after=Math.max(after,Math.abs(v/capacity*100-50));
+            }
+            h.assertTrue(peak<52,capacity+" mB tank overshoots to "+peak+" %");
+            h.assertTrue(after<1,capacity+" mB tank is still "+after+" % off 500 ticks after the draw tripled");
+        }
+        h.succeed();
+    }
+
+    @GameTest(template="test_petrochemical")
     public static void controlLoopOpensTheRightWayAndDampsEachStep(GameTestHelper h) {
         h.assertTrue(new ControlLoop().target(Mode.LEVEL,Action.REVERSE,20,50)>0 && new ControlLoop().target(Mode.LEVEL,Action.REVERSE,80,50)==0,"REVERSE opens below the setpoint only");
         h.assertTrue(new ControlLoop().target(Mode.LEVEL,Action.DIRECT,80,50)>0 && new ControlLoop().target(Mode.LEVEL,Action.DIRECT,20,50)==0,"DIRECT opens above the setpoint only");
-        h.assertTrue(ControlLoop.damp(0,1)==ControlLoop.DAMPING && ControlLoop.damp(1,0)==1-ControlLoop.DAMPING && ControlLoop.damp(0.5f,0.52f)==0.52f && ControlLoop.DAMPING==0.05f,"A step moves the opening by at most 0.05");
+        h.assertTrue(ControlLoop.damp(0,1)==ControlLoop.DAMPING && ControlLoop.damp(1,0)==1-ControlLoop.DAMPING && ControlLoop.damp(0.5f,0.6f)==0.6f && ControlLoop.DAMPING==0.25f,"A step moves the opening by at most a quarter");
         h.assertTrue(ControlLoop.resolve(Mode.LEVEL,Action.AUTO,true)==Action.REVERSE && ControlLoop.resolve(Mode.LEVEL,Action.AUTO,false)==Action.DIRECT
             && ControlLoop.resolve(Mode.TEMP,Action.AUTO,true)==Action.DIRECT && ControlLoop.resolve(Mode.TEMP,Action.REVERSE,true)==Action.REVERSE,"AUTO follows the valve's place in the line; TEMP heating is explicit");
         var loop=new ControlLoop();Status status=Status.STABLE;
