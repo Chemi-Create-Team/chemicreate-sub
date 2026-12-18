@@ -32,7 +32,7 @@ public final class ManufacturingPonderGameTests {
     @GameTest(template = "test_petrochemical")
     public static void materialsAndEquipmentUseRegisteredItemsAndValidStates(GameTestHelper helper) throws Exception {
         var missing = new ArrayList<String>();
-        helper.assertTrue(tutorials().size() >= 29, "All manufacturing chapters must ship");
+        helper.assertTrue(tutorials().size() >= 28, "All manufacturing chapters must ship");
         for (var tutorial : tutorials()) {
             var names = new ArrayList<>(tutorial.components());
             for (var step : tutorial.steps()) {
@@ -73,7 +73,7 @@ public final class ManufacturingPonderGameTests {
                 helper.assertTrue(!recipe.products().isEmpty() || !recipe.fluidProducts().isEmpty(), "Recipe has products " + step.process().recipe());
             }
         }
-        helper.assertTrue(families.size() >= 27,
+        helper.assertTrue(families.size() >= 26,
             "All manufacturing families ship");
         helper.succeed();
     }

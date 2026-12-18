@@ -32,7 +32,6 @@ import net.minecraft.nbt.NbtUtils;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
-import net.createplant.registry.CEIsotopeGases;
 import net.createplant.thermal.FluidThermal;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.Vec3;
@@ -210,16 +209,6 @@ public final class ManufacturingPonderScenes {
                         displayStorage(scene,util,absolute(process,positions.get(index)),stack,process.kind().equals("cooling") ? Direction.Axis.Z : Direction.Axis.X);
                     }
                 }
-            }
-            case "cold_box" -> {
-                if(recipe!=null)scene.world().modifyBlockEntityNBT(util.select().position(at),net.createplant.block.entity.CryogenicColdBoxBlockEntity.class,tag->{
-                    var lookup=scene.world().getHolderLookupProvider();
-                    for(int index=0;index<4;index++){
-                        boolean output=index%2==1;int row=index/2;var stocks=output ? recipe.fluidProducts() : recipe.fluids();
-                        tag.put(new String[]{"HeliumIn","HeliumOut","WaterIn","WaterOut"}[index],savedTank(output==complete ? stocks.get(row) : FluidStack.EMPTY,lookup));
-                    }
-                    tag.putBoolean("Formed",true);tag.putString("Status",complete ? "feed" : "running");
-                });
             }
             case "heating", "compressor" -> { }
             default -> {

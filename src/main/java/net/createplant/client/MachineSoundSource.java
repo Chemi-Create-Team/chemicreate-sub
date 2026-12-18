@@ -31,7 +31,7 @@ public record MachineSoundSource(BlockEntity owner, Kind kind, Vec3 position, Gr
         public static final Kind BLOWER = new Kind(CEMachineSounds.BLOWER, .22f); public static final Kind FLARE = new Kind(CEMachineSounds.FLARE_ROAR, .65f, 96);
         public static final Kind SUMP_RAIN = new Kind(CEMachineSounds.SUMP_RAIN, .65f, 12);
         
-        public static final Kind BOILER = new Kind(CEMachineSounds.BOILER, .22f); public static final Kind COLDBOX = new Kind(CEMachineSounds.COLDBOX, .22f);
+        public static final Kind BOILER = new Kind(CEMachineSounds.BOILER, .22f);
         public static final Kind SHELL_EXCHANGER = new Kind(CEMachineSounds.SHELL_EXCHANGER, .16f);
         public static final Kind ABSORBER = new Kind(CEMachineSounds.ABSORBER, .18f);
         public static final Kind PACKED_TOWER = new Kind(CEMachineSounds.PACKED_TOWER, .19f); public static final Kind REACTION_TOWER = new Kind(CEMachineSounds.REACTION_TOWER, .20f);
@@ -160,7 +160,6 @@ public record MachineSoundSource(BlockEntity owner, Kind kind, Vec3 position, Gr
         if (be instanceof WetProcessBlockEntity wet) return wet.formed() && wet.getSpeed() != 0 ? Kind.FLUID_PROCESS : null;
         if (be instanceof FlareTipBlockEntity flare) return flare.burning() ? Kind.FLARE : null;
         if (be instanceof HorizontalTankBlockEntity boiler) return boiler.status().equals("running") ? Kind.BOILER : null;
-        if (be instanceof CryogenicColdBoxBlockEntity box) return box.formed() && box.watts() > 0 ? Kind.COLDBOX : null;
         if (be instanceof StirredTankBlockEntity vessel && !vessel.isController()) return null;
         if (be instanceof ReactorMachineBlockEntity reactor) {
             if (!reactor.formed() || !reactor.running()) return null;

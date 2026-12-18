@@ -28,14 +28,14 @@ public final class MachineReadings {
         "pool_heat","reactor_coolant_temperature","reactor_average_fuel_temperature","reactor_instability","reactor_hazard","reactor_radiation_rate",
         "reactor_fuel_channels","reactor_control_rods","reactor_scram","reactor_graphite_temperature","reactor_channel_flow","reactor_channel_outlet_temperature",
         "fusion_power","fusion_target","fusion_vacuum","fusion_plasma_temperature","fusion_coil_temperature","fusion_magnetic_field",
-        "fusion_magnet_charge","fusion_blanket_temperature","fusion_coolant_flow","fusion_deuterium","fusion_tritium","fusion_liquid_helium",
+        "fusion_magnet_charge","fusion_blanket_temperature","fusion_coolant_flow","fusion_deuterium","fusion_tritium",
         "fusion_blanket_life","fusion_electric_power","fusion_emergency","fusion_quench","converter_angle","converter_items_in",
         "converter_items_out","converter_input_gas","converter_offgas",
         "cooling_power","condenser_heat","fusion_divertor_life",
         "vessel_fouling","vessel_drain","vessel_waste","fluid_8","item_3","item_4",
         "item_5","item_6","item_7","item_8","item_9","item_10",
         "item_11","item_12","dispatch_completed","dispatch_order","boiler_heat",
-        "cold_box_power","flare_height","flare_burnt","flare_vented","redstone_signal","bell_height",
+        "flare_height","flare_burnt","flare_vented","redstone_signal","bell_height",
         "bell_travel","console_mode","console_bank_target","console_control_target","console_alarms",
         "console_trace_samples","console_total_flow","reactor_surface_temperature","electrolysis_voltage","electrolysis_current","electrolysis_plates",
         "electrolysis_limit","electrolysis_rate","electrolysis_cathode","electrolysis_anode","electrolysis_soda","cascade_units","cascade_stages","cascade_required","process_name","stress","superheated","electrolysis_metal","electrolysis_metal_storage","electrolysis_recovered_acid","separation","gasifier_temperature",
@@ -110,7 +110,6 @@ public final class MachineReadings {
         if (owner(original) instanceof WetProcessBlockEntity wet) return Component.translatable("wet_process.create_kombinat.status." + wet.status());
         if (original instanceof GasHolderBlockEntity part) {var bell=part.getControllerBE();return Component.translatable("gas_bell.create_kombinat."+(bell==null ? "unloaded" : bell.status()));}
         if (original instanceof FlareTipBlockEntity flare) return Component.translatable("flare.create_kombinat."+flare.status());
-        if (original instanceof CryogenicColdBoxBlockEntity box) return Component.translatable("cold_box.create_kombinat.status." + box.status());
         if (original instanceof HorizontalTankBlockEntity boiler) {
             var reading = boiler.boilerReading();
             if (reading != null) return Component.translatable("tubular_boiler." + reading.status());
@@ -189,15 +188,6 @@ public final class MachineReadings {
             case "fluid_0" -> new Reading(flare.gas().getFluidAmount(),flare.gas().gasCapacity());
             default -> null;
         };
-        if (original instanceof CryogenicColdBoxBlockEntity box) {
-            if (key.equals("formed")) return new Reading(box.formed() ? 1 : 0, 1);
-            if (key.equals("cold_box_power")) return new Reading(box.watts() / 1000, 0);
-            var tanks = List.of(box.gas(), box.liquid(), box.water(), box.warm());
-            for (int i = 0; i < tanks.size(); i++) {
-                var tank = tanks.get(i);
-                if (key.equals("fluid_" + i)) return new Reading(tank.getFluidAmount(), tank.getCapacity());
-            }
-        }
         if (original instanceof HorizontalTankBlockEntity boiler && (key.equals("boiler_heat") || key.equals("fluid_1"))) {
             var reading = boiler.boilerReading();
             if (reading != null) return key.equals("boiler_heat") ? new Reading(reading.heatWatts() / 1000, 0)

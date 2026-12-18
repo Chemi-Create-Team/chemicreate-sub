@@ -113,7 +113,7 @@ public class DistillationGameTests {
         h.succeed();
     }
     @GameTest(template="test_fractionation",timeoutTicks=100)
-    public static void compressedCooledAirIsLiquefiedInTheColdBox(GameTestHelper h) {
+    public static void compressedCooledAirIsSeparatedInTheColumn(GameTestHelper h) {
         var owner=build(h.getLevel(),h.absolutePos(new BlockPos(5,2,5)),1,14);reflux(owner);var feed=inlet(owner,2);
         h.assertTrue(feed.fill(net.createplant.thermal.AirImpurities.with(new FluidStack(CEFluids.AIR_GAS.get(),1000),net.createplant.thermal.AirImpurities.AMBIENT),EXECUTE)==0,"Atmospheric wet air is rejected");
         h.assertTrue(fill(feed,1000,EXECUTE)==1000,"Typed compressed air is accepted");run(owner,DistillationProfile.CYCLE_TICKS+5);

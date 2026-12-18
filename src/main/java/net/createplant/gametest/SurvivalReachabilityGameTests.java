@@ -1,6 +1,5 @@
 package net.createplant.gametest;
 
-import net.createplant.registry.CEIsotopeGases;
 import net.createplant.registry.CESharedChemicals;
 import net.createplant.thermal.FluidForm;
 import java.util.*;
@@ -49,7 +48,7 @@ public final class SurvivalReachabilityGameTests {
 
     /** Made only by machines of the Atomics addon (converter, gas centrifuge, fuel cycle); the audit skips them while it is absent. */
     private static final Set<String> ATOMICS_SOURCED = Set.of(
-        "helium_gas_bucket", "helium_recovery_feed_bucket", "uranyl_nitrate_hydrate", "plutonium_nitrate_crystals");
+        "uranyl_nitrate_hydrate", "plutonium_nitrate_crystals");
 
     private SurvivalReachabilityGameTests() { }
 
@@ -191,14 +190,9 @@ public final class SurvivalReachabilityGameTests {
             for (Object entry : new ArrayList<>(fluids)) {
                 if (!(entry instanceof Fluid vapour)) continue;
                 var pair = net.createplant.thermal.PhaseChange.ofVapour(new FluidStack(vapour, 1));
-                if (pair != null && pair.liquid() != FluidForm.LIQUID_HELIUM) changed |= fluids.add(pair.liquid());
+                if (pair != null) changed |= fluids.add(pair.liquid());
             }
         }
-        if (has(items, "cryogenic_cold_box_drive", "cryogenic_regenerator")
-            && items.contains(CEMetals.STAINLESS_STEEL_BLOCK.get())
-            && items.contains(com.simibubi.create.AllBlocks.SHAFT.asItem())
-            && fluids.contains(Fluids.WATER) && fluids.contains(CEIsotopeGases.HELIUM_GAS.get()))
-            changed |= fluids.add(FluidForm.LIQUID_HELIUM);
         if (has(items, "stirred_tank", "vessel_stirrer") && items.contains(com.simibubi.create.AllBlocks.BLAZE_BURNER.asItem())
             && fluids.contains(Fluids.WATER) && fluids.contains(CESharedChemicals.SULFURIC_ACID.get()))
             changed |= fluids.add(CEProcessFluids.WASTEWATER.get());

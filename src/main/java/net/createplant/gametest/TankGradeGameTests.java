@@ -120,10 +120,10 @@ public final class TankGradeGameTests {
 
     @GameTest(template="test_fractionation")
     public static void cryogenicLiquidsRequireCryogenicStorage(GameTestHelper h) {
-        var liquid=FluidForm.LIQUID_HELIUM.stack(1000);
-        h.assertTrue(TankGrade.LIQUID.incompatibility(liquid).equals("cold"),"An ordinary tank is not rated for cryogenic helium");
+        var liquid=FluidForm.LIQUID_NITROGEN.stack(1000);
+        h.assertTrue(TankGrade.LIQUID.incompatibility(liquid).equals("cold"),"An ordinary tank is not rated for cryogenic nitrogen");
         var cold=tank(h,CETransport.CRYOGENIC_TANK.get());
-        h.assertTrue(cold.getTankInventory().fill(liquid,EXECUTE)==1000,"Cryogenic tank accepts helium");
+        h.assertTrue(cold.getTankInventory().fill(liquid,EXECUTE)==1000,"Cryogenic tank accepts nitrogen");
         cold.getTankInventory().setFluid(FluidStack.EMPTY);
         h.assertTrue(TankGrade.CRYOGENIC.incompatibility(FluidForm.STEAM.stack(1000)).equals("gas"),"A cryogenic tank is not rated for steam");h.succeed();
     }

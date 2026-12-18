@@ -704,3 +704,9 @@ The atomics, armory and logistics addons are deleted (restore from git history, 
 - 重水と重水素を除いた水を削除した（流体・バケツ・進捗・分子構造・物性の登録・3 言語の翻訳、重水素を除いた水を工場用水へ戻すレシピ）。
 - ガス遠心分離の工程（`ProcessModule.GAS_CENTRIFUGE`）と、その 2 つの工程（重水の濃縮・ヘリウム回収）を削除した。遠心分離機のブロックは 0.55.0 で Atomics と一緒に消えていた。
 - ヘリウムとヘリウム回収原料ガスは残したが、作る手段はない。
+
+## 0.58.3 コールドボックス・ヘリウムの削除
+
+- 極低温コールドボックス（cryogenic_cold_box_drive）・蓄冷器（cryogenic_regenerator）・その BE/JEI カテゴリ/効果音/Ponder/進捗を削除しました。
+- ヘリウムガス・ヘリウム回収供給液・液体ヘリウム（FluidForm.LIQUID_HELIUM）とバケツ、CEIsotopeGases クラスを削除しました。
+- 窒素・酸素の液化は空気分離塔の液体出力に一本化し、Ponder 空気チャプターの冷箱ステップとゲームテストの閾値を更新しました。

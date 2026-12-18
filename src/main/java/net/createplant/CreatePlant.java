@@ -43,7 +43,6 @@ public class CreatePlant {
         modEventBus.addListener(net.createplant.block.entity.RadiatorBlockEntity::registerCapabilities);
         net.createplant.registry.CECompressor.register(modEventBus);
         net.createplant.registry.CESharedChemicals.register(modEventBus);
-        net.createplant.registry.CEIsotopeGases.register(modEventBus);
         net.createplant.registry.CEMetals.register(modEventBus);
         net.createplant.registry.CEWorldgen.register(modEventBus);
         net.createplant.registry.CEWetProcessing.register(modEventBus);

@@ -24,7 +24,6 @@ public enum FluidForm {
     LIQUID_NITROGEN("nitrogen_gas",58.79,101325,Condition.LIQUID),
     LIQUID_OXYGEN("oxygen_gas",58.79,101325,Condition.LIQUID),
     LIQUID_AIR("air_gas",75,101325,Condition.LIQUID),
-    LIQUID_HELIUM("helium_gas",4,101325,Condition.LIQUID),
     LIQUID_AMMONIA("ammonia_gas",223.15,101325,Condition.LIQUID),
     LIQUID_CHLORINE("chlorine",223.15,101325,Condition.LIQUID),
     LIQUID_SULFUR_DIOXIDE("sulfur_dioxide",260.65,101325,Condition.LIQUID),

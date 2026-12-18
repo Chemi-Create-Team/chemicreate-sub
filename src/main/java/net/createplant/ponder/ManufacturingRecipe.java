@@ -1,6 +1,5 @@
 package net.createplant.ponder;
 
-import net.createplant.registry.CEIsotopeGases;
 import net.createplant.registry.CESharedChemicals;
 import net.createplant.thermal.FluidForm;
 import java.util.ArrayList;
@@ -103,12 +102,6 @@ public record ManufacturingRecipe(List<ItemStack> items, List<FluidStack> fluids
             int amount=hot.consumed()*cold.consumed();
             return new ManufacturingRecipe(List.of(),List.of(source.copyWithAmount(amount),coolant.copyWithAmount(amount)),List.of(),
                 List.of(hot.output(amount/hot.consumed()),cold.output(amount/cold.consumed())), ItemStack.EMPTY,ReactorModule.NONE,HeatCondition.NONE);
-        }
-        if (name.equals("liquefy_nitrogen")) {
-            var source = new FluidStack(CEFluids.NITROGEN_GAS.get(), 1);
-            var conversion = net.createplant.thermal.ThermalStreams.liquefaction(source);source.setAmount(conversion.inputAmount());
-            return new ManufacturingRecipe(List.of(), List.of(source, new FluidStack(Fluids.WATER, 50)), List.of(),
-                List.of(conversion.result(source, 1), FluidForm.WARM_WATER.stack(50)), ItemStack.EMPTY, ReactorModule.NONE, HeatCondition.NONE);
         }
         if (name.equals("tube_steam")) return new ManufacturingRecipe(List.of(), List.of(new FluidStack(Fluids.WATER, 1000)),
             List.of(), List.of(FluidForm.HIGH_PRESSURE_STEAM.stack(net.createplant.thermal.Steam.mb(1000))), ItemStack.EMPTY, ReactorModule.NONE, HeatCondition.HEATED);

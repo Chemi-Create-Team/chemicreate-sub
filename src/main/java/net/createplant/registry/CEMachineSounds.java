@@ -20,7 +20,6 @@ public final class CEMachineSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> FLARE_ROAR = SOUNDS.register("machine.flare_roar",()->SoundEvent.createFixedRangeEvent(CreatePlant.location("machine.flare_roar"),96));
 
     public static final DeferredHolder<SoundEvent, SoundEvent> BOILER = sound("boiler");
-    public static final DeferredHolder<SoundEvent, SoundEvent> COLDBOX = sound("coldbox");
     public static final DeferredHolder<SoundEvent, SoundEvent> SHELL_EXCHANGER = sound("shell_exchanger");
     public static final DeferredHolder<SoundEvent, SoundEvent> ABSORBER = sound("absorber");
     public static final DeferredHolder<SoundEvent, SoundEvent> PACKED_TOWER = sound("packed_tower");

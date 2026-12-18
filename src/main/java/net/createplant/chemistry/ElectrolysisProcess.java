@@ -3,7 +3,6 @@ package net.createplant.chemistry;
 import java.util.ArrayList;
 import java.util.List;
 import net.createplant.registry.CEChlorAlkali;
-import net.createplant.registry.CEIsotopeGases;
 import net.createplant.registry.CEMetals;
 import net.createplant.registry.CEProcessFluids;
 import net.createplant.registry.CEFluids;

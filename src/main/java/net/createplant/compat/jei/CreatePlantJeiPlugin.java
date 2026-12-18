@@ -1,6 +1,5 @@
 package net.createplant.compat.jei;
 
-import net.createplant.registry.CEIsotopeGases;
 import net.createplant.registry.CESharedChemicals;
 import net.createplant.thermal.FluidForm;
 import java.util.ArrayList;
@@ -28,7 +27,6 @@ import net.createplant.chemistry.ReactorModule;
 import net.createplant.recipe.PressureReactionRecipe;
 import net.createplant.recipe.SprayingRecipe;
 import net.createplant.registry.*;
-import net.createplant.thermal.ThermalStreams;
 import net.createplant.thermal.FluidThermal;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
@@ -72,7 +70,6 @@ public class CreatePlantJeiPlugin implements IModPlugin {
             new Kind("spraying", "plant/agricultural_sprayer_gantry", CEAgriculture.SPRAYER.get(), CEAgriculture.SPRAYER.get()),
             new Kind("fertilizer_filling", "plant/liquid_fertilizer", AllBlocks.SPOUT.get(), AllBlocks.SPOUT.get()),
             new Kind("clarifying", "plant/wet_processing", CEWetProcessing.CLARIFIER.get(), CEWetProcessing.CLARIFIER.get()),
-            new Kind("helium_refrigeration", "plant/fusion_helium", CEIsotopeGases.COLD_BOX.get(), CEIsotopeGases.COLD_BOX.get(), CEIsotopeGases.REGENERATOR.get()),
             new Kind("ammonia_separator", "chemistry/ammonia_separator", CETransport.AMMONIA_SEPARATOR.get(), CETransport.AMMONIA_SEPARATOR.get(), CETransport.REACTION_TOWER.get()),
             new Kind("process_heating", "plant/ore_recovery", AllBlocks.BLAZE_BURNER.get(), CETransport.STIRRED_TANK.get(), AllBlocks.BASIN.get(), AllBlocks.BLAZE_BURNER.get()),
             new Kind("heat_exchange", "plant/fluid_heat_exchanger", CEHeating.FLUID_EXCHANGER.get(), CEHeating.FLUID_EXCHANGER.get()),
@@ -194,12 +191,6 @@ public class CreatePlantJeiPlugin implements IModPlugin {
             PlantProcess.fluids(List.of(step.high().copyWithAmount(1000)), List.of(step.low().copyWithAmount(1000)),
                 note("expansion", net.createplant.block.entity.CentrifugalTurbomachineBlockEntity.MIN_RPM))).toList());
         registration.addRecipes(type("haber_bosch"), PlantProcess.ammoniaSynthesis());
-        var liquefaction=new ArrayList<PlantProcess>();
-        for(var gas:List.of(CEFluids.NITROGEN_GAS.get(),CEFluids.OXYGEN_GAS.get(),CEIsotopeGases.HELIUM_GAS.get())){
-            var conversion=ThermalStreams.liquefaction(f(gas,1));int water=gas==CEIsotopeGases.HELIUM_GAS.get() ? 200 : 50;
-            liquefaction.add(PlantProcess.fluids(List.of(f(gas,conversion.inputAmount()),f(Fluids.WATER,water)),List.of(conversion.result(1),f(FluidForm.WARM_WATER,water)),note("helium_refrigeration")));
-        }
-        registration.addRecipes(type("helium_refrigeration"),liquefaction);
         var ordinarySteam = net.createplant.thermal.Steam.stack(373.15,net.createplant.thermal.FluidState.ATMOSPHERIC_PA,net.createplant.thermal.Steam.mb(1000));
         var highPressureSteam = net.createplant.thermal.Steam.stack(548.7,60e5,net.createplant.thermal.Steam.mb(1000));
         var water = List.of(f(Fluids.WATER,1000));

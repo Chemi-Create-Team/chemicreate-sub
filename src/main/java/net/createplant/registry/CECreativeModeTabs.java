@@ -124,7 +124,7 @@ public class CECreativeModeTabs {
         List.of("fractionating_column", "large_absorption_tower", "ammonia_separator", "molecular_sieve_adsorber",
             "clarifier_center_drive", "clarifier_feed_port", "overflow_weir", "underflow_drain"),
         List.of("fluid_heat_exchanger", "plate_fin_heat_exchanger", "direct_contact_cooler", "cooler_radiator", "open_cooling_radiator",
-            "forced_draft_cooler", "cooling_fan", "shrouded_cooling_fan", "cryogenic_cold_box_drive", "cryogenic_regenerator"),
+            "forced_draft_cooler", "cooling_fan", "shrouded_cooling_fan"),
         List.of("large_flywheel", "reciprocating_cylinder", "reciprocating_compressor", "centrifugal_compressor", "expansion_turbine"),
         List.of("electrolysis_cell", "electrolysis_electrode_head", "electrolysis_cell_controller", "electrolysis_furnace_shell",
             "electrolysis_furnace_anode", "electrolysis_furnace_busbar", "fuel_cell", "lead_acid_battery_casing", "lead_acid_battery_terminal",

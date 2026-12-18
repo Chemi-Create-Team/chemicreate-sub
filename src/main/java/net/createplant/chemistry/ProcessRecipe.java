@@ -4,7 +4,6 @@ import java.util.*;
 import com.simibubi.create.content.processing.recipe.HeatCondition;
 import com.simibubi.create.content.processing.burner.BlazeBurnerBlock.HeatLevel;
 import net.createplant.registry.*;
-import net.createplant.registry.CEIsotopeGases;
 import net.createplant.registry.CESharedChemicals;
 import net.createplant.thermal.FluidForm;
 import net.createplant.thermal.FluidIdentity;

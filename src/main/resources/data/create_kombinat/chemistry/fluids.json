@@ -391,14 +391,6 @@
       "HIGH_VISCOSITY"
     ]
   },
-  "helium_gas": {
-    "formula": "He",
-    "hazards": []
-  },
-  "helium_recovery_feed": {
-    "formula": "He + N₂",
-    "hazards": []
-  },
   "hexane": {
     "formula": "C₆H₁₄",
     "hazards": [

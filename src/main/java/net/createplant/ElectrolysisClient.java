@@ -4,7 +4,6 @@ import net.createplant.client.LargeFlywheelRenderer;
 import net.createplant.client.TankCasingRenderer;
 import net.createplant.ponder.ElectrolysisPonderPlugin;
 import net.createplant.registry.CEBlockEntityTypes;
-import net.createplant.registry.CEIsotopeGases;
 import net.createmod.ponder.foundation.PonderIndex;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
@@ -99,7 +98,6 @@ public class ElectrolysisClient {
         event.registerBlockEntityRenderer(net.createplant.registry.CEElectrolysis.CELL_ENTITY.get(), net.createplant.client.ElectrolysisCellRenderer::new);
         event.registerBlockEntityRenderer(net.createplant.registry.CEElectrolysis.HEAD_ENTITY.get(), net.createplant.client.ElectrodeHeadRenderer::new);
         event.registerBlockEntityRenderer(net.createplant.registry.CEElectrolysis.CONTROLLER_ENTITY.get(), net.createplant.client.ElectrolysisControllerRenderer::new);
-        event.registerBlockEntityRenderer(CEIsotopeGases.COLD_BOX_ENTITY.get(), com.simibubi.create.content.kinetics.base.KineticBlockEntityRenderer::new);
         event.registerBlockEntityRenderer(net.createplant.registry.CEHeating.SMART_PIPE_ENTITY.get(),net.createplant.client.SmartControlPipeRenderer::new);
         event.registerBlockEntityRenderer(net.createplant.registry.CEHeating.PANEL_ENTITY.get(),net.createplant.client.InstrumentPanelRenderer::new);
         event.registerBlockEntityRenderer(net.createplant.registry.CEHeating.DCS_TERMINAL_ENTITY.get(),net.createplant.client.DcsTerminalRenderer::new);

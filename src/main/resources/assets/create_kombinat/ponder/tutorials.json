@@ -3170,37 +3170,6 @@
             5
           ]
         }
-      },
-      {
-        "key": "step_6",
-        "target": [
-          4,
-          2,
-          3
-        ],
-        "item": "create_kombinat:nitrogen_gas_bucket",
-        "process": {
-          "kind": "cold_box",
-          "recipe": "operation:liquefy_nitrogen",
-          "offset": 128,
-          "width": 9,
-          "height": 7,
-          "machine": [
-            4,
-            2,
-            3
-          ],
-          "input": [
-            4,
-            3,
-            3
-          ],
-          "output": [
-            4,
-            1,
-            3
-          ]
-        }
       }
     ]
   },
@@ -7552,79 +7521,6 @@
             7,
             1,
             5
-          ]
-        }
-      }
-    ]
-  },
-  {
-    "id": "manufacturing_liquid_helium",
-    "family": "liquid_helium",
-    "size": 8,
-    "height": 7,
-    "components": [
-      "helium_gas_bucket"
-    ],
-    "steps": [
-      {
-        "key": "step_2",
-        "target": [
-          4,
-          2,
-          3
-        ],
-        "item": "create_kombinat:helium_gas_bucket",
-        "process": {
-          "kind": "cold_box",
-          "recipe": null,
-          "offset": 32,
-          "width": 9,
-          "height": 7,
-          "machine": [
-            4,
-            2,
-            3
-          ],
-          "input": [
-            4,
-            3,
-            3
-          ],
-          "output": [
-            4,
-            1,
-            3
-          ]
-        }
-      },
-      {
-        "key": "step_3",
-        "target": [
-          4,
-          2,
-          3
-        ],
-        "item": "create_kombinat:helium_gas_bucket",
-        "process": {
-          "kind": "cold_box",
-          "recipe": null,
-          "offset": 32,
-          "width": 9,
-          "height": 7,
-          "machine": [
-            4,
-            2,
-            3
-          ],
-          "input": [
-            4,
-            3,
-            3
-          ],
-          "output": [
-            4,
-            1,
-            3
           ]
         }
       }
