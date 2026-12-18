@@ -36,7 +36,7 @@ public final class VesselBasinPonderScenes {
     private static final BlockPos PUMP_IN=new BlockPos(4,2,1), PUMP_OUT=new BlockPos(4,2,7);
     private static final BlockPos COOLANT=new BlockPos(3,2,2);
     private static final BlockPos RELIEF=new BlockPos(6,2,5);
-    private static final String BASIN="ponder.create_refinery_n_reactors.vessel_basin.", MAINTENANCE="ponder.create_refinery_n_reactors.vessel_maintenance.";
+    private static final String BASIN="ponder.create_kombinat.vessel_basin.", MAINTENANCE="ponder.create_kombinat.vessel_maintenance.";
     private VesselBasinPonderScenes() { }
 
     public static void basin(SceneBuilder builder,SceneBuildingUtil util) {

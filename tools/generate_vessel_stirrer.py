@@ -11,7 +11,7 @@ from generate_plant_tank_assets import A, D, NS, write
 from electrolysis_hardware import create_texture
 
 NAME = 'vessel_stirrer'
-K = 'create_refinery_n_reactors'
+K = 'create_kombinat'
 NAMES = {f'block.{K}.{NAME}': ('Tank Stirrer', '撹拌機', '搅拌器')}
 
 

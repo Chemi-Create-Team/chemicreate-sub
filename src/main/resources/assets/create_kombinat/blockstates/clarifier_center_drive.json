@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "create_kombinat:block/wet_processing/clarifier_center_drive"
+    },
+    "facing=east": {
+      "model": "create_kombinat:block/wet_processing/clarifier_center_drive",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "create_kombinat:block/wet_processing/clarifier_center_drive",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "create_kombinat:block/wet_processing/clarifier_center_drive",
+      "y": 270
+    }
+  }
+}

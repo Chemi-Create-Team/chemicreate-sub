@@ -7,7 +7,7 @@ from pathlib import Path
 import generate_petrochemical_ponder as ponder
 
 ROOT = Path(__file__).resolve().parents[1]
-NS = 'create_refinery_n_reactors'
+NS = 'create_kombinat'
 A = ROOT / 'src/main/resources/assets' / NS
 D = ROOT / 'src/main/resources/data' / NS
 TEX = f'{NS}:block/absorption_tower/'

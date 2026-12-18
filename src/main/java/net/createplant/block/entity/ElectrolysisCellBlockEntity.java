@@ -167,7 +167,7 @@ public class ElectrolysisCellBlockEntity extends SmartBlockEntity implements IHa
     }
 
     public void writeContents(CompoundTag tag, HolderLookup.Provider lookup) {
-        tag.putString("id", "create_refinery_n_reactors:electrolysis_cell");
+        tag.putString("id", "create_kombinat:electrolysis_cell");
         for (int index = 0; index < tanks.size(); index++) tag.put("Tank" + index, tanks.get(index).writeToNBT(lookup, new CompoundTag()));
     }
     @Override protected void write(CompoundTag tag, HolderLookup.Provider lookup, boolean clientPacket) {

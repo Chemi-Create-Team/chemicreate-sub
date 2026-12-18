@@ -1,0 +1,24 @@
+{
+  "type": "create_kombinat:pressure_reaction",
+  "heat_requirement": "heated",
+  "ingredients": [
+    {
+      "type": "neoforge:single",
+      "amount": 250,
+      "fluid": "create_kombinat:brine"
+    }
+  ],
+  "results": [
+    {
+      "id": "create_kombinat:salt"
+    },
+    {
+      "id": "minecraft:water",
+      "amount": 267000,
+      "components": {
+        "create_kombinat:temperature_k": 573.15,
+        "create_kombinat:pressure_pa": 101325
+      }
+    }
+  ]
+}

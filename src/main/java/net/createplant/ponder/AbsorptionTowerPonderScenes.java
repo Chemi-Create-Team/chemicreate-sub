@@ -12,7 +12,7 @@ import net.minecraft.core.Direction;
 
 /** The absorption tower: gas in and liquid out at the bottom storey's flat sides, spent gas out at the top storey's flat sides and water in at the top of its centre. */
 public final class AbsorptionTowerPonderScenes {
-    private static final String LARGE = "ponder.create_refinery_n_reactors.large_absorption_tower.";
+    private static final String LARGE = "ponder.create_kombinat.large_absorption_tower.";
 
     private AbsorptionTowerPonderScenes() { }
 

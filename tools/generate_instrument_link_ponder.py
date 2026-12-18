@@ -43,6 +43,6 @@ for lang, i in (('en_us', 0), ('ja_jp', 1), ('zh_cn', 2)):
     nl = '\r\n' if '\r\n' in raw else '\n'
     data = json.loads(raw)
     for key, v in texts.items():
-        data[f'create_refinery_n_reactors.ponder.shared.instrument_link.{key}'] = v[i]
-    data['create_refinery_n_reactors.ponder.instrument_link.header'] = texts['title'][i]
+        data[f'create_kombinat.ponder.shared.instrument_link.{key}'] = v[i]
+    data['create_kombinat.ponder.instrument_link.header'] = texts['title'][i]
     p.write_bytes((json.dumps(data, ensure_ascii=False, indent=2).replace('\n', nl) + nl).encode('utf-8'))

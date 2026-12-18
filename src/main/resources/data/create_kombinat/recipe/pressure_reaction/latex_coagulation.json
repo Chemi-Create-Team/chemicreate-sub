@@ -1,0 +1,26 @@
+{
+  "type": "create_kombinat:pressure_reaction",
+  "ingredients": [
+    {
+      "type": "neoforge:single",
+      "fluid": "create_kombinat:synthetic_latex",
+      "amount": 900
+    },
+    {
+      "type": "neoforge:single",
+      "fluid": "create_kombinat:brine",
+      "amount": 100
+    }
+  ],
+  "results": [
+    {
+      "id": "create_kombinat:synthetic_rubber",
+      "count": 4
+    },
+    {
+      "id": "minecraft:water",
+      "amount": 600
+    }
+  ],
+  "processing_time": 80
+}

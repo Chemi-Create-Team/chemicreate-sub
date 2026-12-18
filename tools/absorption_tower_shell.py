@@ -8,7 +8,7 @@ from pathlib import Path
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
-NS = 'create_refinery_n_reactors'
+NS = 'create_kombinat'
 A = ROOT / 'src/main/resources/assets' / NS
 TEX = f'{NS}:block/absorption_tower/'
 MODELS = A / 'models/block/absorption_tower'

@@ -169,7 +169,7 @@ public class ReactorGameTests {
             && items.getStackInSlot(0).getCount()==1 && in(vessel).getFluidInTank(0).getAmount()==200,
             "Crystallization consumes only the sulfate solution");
         net.createplant.client.GoggleSpec.vessel(vessel,lines,false);
-        h.assertTrue(lines.stream().noneMatch(line->line.getString().contains("→") || line.getString().contains("goggle_spec.create_refinery_n_reactors.target")),
+        h.assertTrue(lines.stream().noneMatch(line->line.getString().contains("→") || line.getString().contains("goggle_spec.create_kombinat.target")),
             "The stopped goggles do not show a stale target recipe");
         h.assertTrue(items.insertItem(1,hydrate,false).isEmpty(),"Feed the hydrate back for dehydration");
         run(vessel,1);

@@ -1,0 +1,28 @@
+{
+  "type": "create_kombinat:pressure_reaction",
+  "ingredients": [
+    {
+      "type": "neoforge:single",
+      "fluid": "create_kombinat:phenol",
+      "amount": 150
+    },
+    {
+      "type": "neoforge:single",
+      "fluid": "create_kombinat:formaldehyde_solution",
+      "amount": 250
+    }
+  ],
+  "results": [
+    {
+      "id": "create_kombinat:phenolic_resin",
+      "count": 4
+    },
+    {
+      "id": "minecraft:water",
+      "amount": 100,
+      "components": {"create_kombinat:temperature_k": 366.9, "create_kombinat:pressure_pa": 101325}
+    }
+  ],
+  "processing_time": 130,
+  "heat_requirement": "heated"
+}

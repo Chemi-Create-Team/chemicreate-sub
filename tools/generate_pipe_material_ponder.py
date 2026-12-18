@@ -7,8 +7,8 @@ from pathlib import Path
 sys.path.insert(0, 'tools')
 from generate_petrochemical_ponder import Structure, OUT
 ROOT = Path(__file__).resolve().parents[1]
-A = ROOT / 'src/main/resources/assets/create_refinery_n_reactors'
-NS = 'create_refinery_n_reactors:'
+A = ROOT / 'src/main/resources/assets/create_kombinat'
+NS = 'create_kombinat:'
 
 ROWS = ('create:fluid_pipe', NS + 'ceramic_pipe', NS + 'stainless_steel_pipe', NS + 'nickel_alloy_pipe', NS + 'zirconium_pipe')
 s = Structure(11, 3)
@@ -124,10 +124,10 @@ for lang, index in (('en_us', 0), ('ja_jp', 1), ('zh_cn', 2)):
     raw = p.read_bytes().decode('utf-8'); newline = '\r\n' if '\r\n' in raw else '\n'
     strings = json.loads(raw)
     for scene, texts in (('pipe_materials', TEXTS), ('tank_materials', TANK_TEXTS), ('pressure_basics', BASICS_TEXTS)):
-        for key in [k for k in strings if k.startswith(f'create_refinery_n_reactors.ponder.shared.guide.{scene}.')]: del strings[key]
+        for key in [k for k in strings if k.startswith(f'create_kombinat.ponder.shared.guide.{scene}.')]: del strings[key]
         for key, value in texts.items():
-            full = f'create_refinery_n_reactors.ponder.shared.guide.{scene}.{key}'
+            full = f'create_kombinat.ponder.shared.guide.{scene}.{key}'
             strings[full] = value[index] if index < len(value) else strings.get(full, value[0])
-        title = texts['title']; full = f'create_refinery_n_reactors.ponder.plant_{scene}.header'
+        title = texts['title']; full = f'create_kombinat.ponder.plant_{scene}.header'
         strings[full] = title[index] if index < len(title) else strings.get(full, title[0])
     p.write_bytes((json.dumps(strings, ensure_ascii=False, indent=2).replace('\n', newline) + newline).encode('utf-8'))

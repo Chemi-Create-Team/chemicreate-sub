@@ -1,0 +1,22 @@
+{
+  "type": "create_kombinat:pressure_reaction",
+  "ingredients": [
+    {
+      "type": "neoforge:single",
+      "amount": 250,
+      "fluid": "create_kombinat:hydrogen_gas"
+    },
+    {
+      "type": "neoforge:single",
+      "amount": 250,
+      "fluid": "create_kombinat:chlorine"
+    }
+  ],
+  "results": [
+    {
+      "amount": 500,
+      "id": "create_kombinat:hydrogen_chloride"
+    }
+  ],
+  "reaction_heat": 1923
+}

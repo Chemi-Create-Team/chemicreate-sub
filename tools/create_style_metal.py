@@ -117,7 +117,7 @@ if __name__=='__main__':
     drawn={'stainless_steel_block.png':block,'tank_casing.png':casing}
     for line in (root/'tools/data/create_style_metal.txt').read_text().split():
         p=root/line
-        f=drawn.get(line.split('textures/block/')[1]) if '/src/main/resources/assets/create_refinery_n_reactors/textures/block/' in '/'+line and line.startswith('src/') else None
+        f=drawn.get(line.split('textures/block/')[1]) if '/src/main/resources/assets/create_kombinat/textures/block/' in '/'+line and line.startswith('src/') else None
         if f: img(f).save(p)
         elif '/textures/block/tank/' in '/'+line: remap(str(p),str(p))
         else: tint(str(p),str(p))

@@ -1,7 +1,0 @@
-{
-  "values": [
-    "create:fluid_tank",
-    "create_refinery_n_reactors:cryogenic_tank",
-    "create_refinery_n_reactors:iron_tank"
-  ]
-}

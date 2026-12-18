@@ -63,12 +63,12 @@ public class MachineDisplaySource extends PercentOrProgressBarDisplaySource {
     public void initConfigurationWidgets(DisplayLinkContext context,ModularGuiLineBuilder builder,boolean first) {
         if (first) {
             builder.addSelectionScrollInput(0,137,(input,label)->input.forOptions(MachineReadings.KEYS.stream()
-                .map(k->(Component)Component.translatable("display.create_refinery_n_reactors."+k)).toList())
-                .titled(Component.translatable("display.create_refinery_n_reactors.metric")),"Metric");
+                .map(k->(Component)Component.translatable("display.create_kombinat."+k)).toList())
+                .titled(Component.translatable("display.create_kombinat.metric")),"Metric");
         } else {
-            builder.addSelectionScrollInput(0,60,(input,label)->input.forOptions(List.of(Component.translatable("display.create_refinery_n_reactors.number"),
-                Component.translatable("display.create_refinery_n_reactors.percent"),Component.translatable("display.create_refinery_n_reactors.bar")))
-                .titled(Component.translatable("display.create_refinery_n_reactors.format")),"Mode");
+            builder.addSelectionScrollInput(0,60,(input,label)->input.forOptions(List.of(Component.translatable("display.create_kombinat.number"),
+                Component.translatable("display.create_kombinat.percent"),Component.translatable("display.create_kombinat.bar")))
+                .titled(Component.translatable("display.create_kombinat.format")),"Mode");
             builder.addTextInput(64,73,(input,label)->label.withTooltip(List.of(Component.translatable("create.display_source.label"))),"Label");
         }
     }

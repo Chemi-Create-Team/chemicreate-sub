@@ -118,7 +118,7 @@ public final class TransmissionTowerBlock extends BaseEntityBlock implements Ele
     }
 
     @Override public MutableComponent getNodeLabel(Level level, BlockPos pos, BlockState state, int id) {
-        return Component.translatable("transmission_tower.create_refinery_n_reactors.terminal", id + 1);
+        return Component.translatable("transmission_tower.create_kombinat.terminal", id + 1);
     }
 
     @Override public boolean canSelfConnect(Level level, BlockPos pos, BlockState state, int first, int second) { return false; }

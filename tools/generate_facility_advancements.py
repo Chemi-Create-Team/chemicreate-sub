@@ -9,7 +9,7 @@ import re
 from pathlib import Path
 
 R = Path(__file__).resolve().parents[1]
-NS = 'create_refinery_n_reactors'
+NS = 'create_kombinat'
 A = R / 'src/main/resources/assets' / NS
 FOLDER = R / 'src/main/resources/data' / NS / 'advancement/facilities'
 JAVA = R / 'src/main/java/net/createplant/event/FacilityAchievements.java'

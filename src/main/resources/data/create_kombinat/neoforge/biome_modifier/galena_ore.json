@@ -1,0 +1,9 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#minecraft:is_overworld",
+  "features": [
+    "create_kombinat:galena_ore",
+    "create_kombinat:galena_ore_deep"
+  ],
+  "step": "underground_ores"
+}

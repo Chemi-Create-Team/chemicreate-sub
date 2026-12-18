@@ -1,0 +1,34 @@
+{
+  "display": {
+    "icon": {
+      "id": "create_kombinat:methanol_bucket"
+    },
+    "title": {
+      "translate": "advancement.create_kombinat.guide.methanol"
+    },
+    "description": {
+      "translate": "advancement.create_kombinat.guide.methanol.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "parent": "create_kombinat:guide/gasifier",
+  "criteria": {
+    "methanol_bucket": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_kombinat:methanol_bucket"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "methanol_bucket"
+    ]
+  ]
+}

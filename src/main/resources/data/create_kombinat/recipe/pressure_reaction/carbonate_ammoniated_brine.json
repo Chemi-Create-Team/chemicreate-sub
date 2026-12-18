@@ -1,0 +1,31 @@
+{
+  "type": "create_kombinat:pressure_reaction",
+  "ingredients": [
+    {
+      "type": "neoforge:single",
+      "fluid": "create_kombinat:brine",
+      "amount": 500
+    },
+    {
+      "type": "neoforge:single",
+      "fluid": "create_kombinat:ammonia_gas",
+      "amount": 250
+    },
+    {
+      "type": "neoforge:single",
+      "fluid": "create_kombinat:carbon_dioxide",
+      "amount": 500
+    }
+  ],
+  "results": [
+    {
+      "id": "create_kombinat:sodium_bicarbonate",
+      "count": 4
+    },
+    {
+      "id": "create_kombinat:ammonium_chloride_liquor",
+      "amount": 500
+    }
+  ],
+  "processing_time": 120
+}

@@ -1,0 +1,22 @@
+{
+  "type": "create:mixing",
+  "ingredients": [
+    {
+      "item": "create_kombinat:flame_retardant_pellet"
+    },
+    {
+      "item": "create_kombinat:phenolic_resin"
+    },
+    {
+      "item": "create_kombinat:zirconia"
+    }
+  ],
+  "results": [
+    {
+      "id": "create_kombinat:heat_resistant_coating",
+      "count": 2
+    }
+  ],
+  "processing_time": 100,
+  "heat_requirement": "heated"
+}

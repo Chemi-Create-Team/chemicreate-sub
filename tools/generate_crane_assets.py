@@ -365,9 +365,9 @@ def data():
 
 
 NAMES = {
-    'block.create_refinery_n_reactors.crane_drive': ('RBMK Fuel Crane Drive', 'RBMK燃料交換クレーン駆動部'),
-    'block.create_refinery_n_reactors.fusion_crane_drive': ('Fusion Maintenance Crane Drive', '核融合炉保守クレーン駆動部'),
-    'block.create_refinery_n_reactors.quarry_drive': ('Quarry Drive', 'クァーリー駆動部'),
+    'block.create_kombinat.crane_drive': ('RBMK Fuel Crane Drive', 'RBMK燃料交換クレーン駆動部'),
+    'block.create_kombinat.fusion_crane_drive': ('Fusion Maintenance Crane Drive', '核融合炉保守クレーン駆動部'),
+    'block.create_kombinat.quarry_drive': ('Quarry Drive', 'クァーリー駆動部'),
 }
 CRANE = {
     'frame_missing': ('Missing: metal girders %s', '不足：メタルガーダー %s'),
@@ -448,18 +448,18 @@ def translations():
     for language, index in (('en_us', 0), ('ja_jp', 1)):
         path = A / 'lang' / f'{language}.json'; raw = path.read_bytes().decode('utf8'); nl = '\r\n' if '\r\n' in raw else '\n'; data = json.loads(raw)
         for key, values in NAMES.items(): data[key] = values[index]
-        for key, values in CRANE.items(): data['crane.create_refinery_n_reactors.' + key] = values[index]
-        for key, values in DISPLAY.items(): data['display.create_refinery_n_reactors.' + key] = values[index]
+        for key, values in CRANE.items(): data['crane.create_kombinat.' + key] = values[index]
+        for key, values in DISPLAY.items(): data['display.create_kombinat.' + key] = values[index]
         title = PONDER[index]
-        data['create_refinery_n_reactors.ponder.shared.gantry_crane.title'] = title
-        data['create_refinery_n_reactors.ponder.gantry_crane.header'] = title
-        for key, en, ja in PONDER[2]: data['create_refinery_n_reactors.ponder.shared.gantry_crane.' + key] = (en, ja)[index]
-        data['create_refinery_n_reactors.ponder.shared.quarry_frame.title'] = QUARRY_FRAME[index]
-        data['create_refinery_n_reactors.ponder.quarry_frame.header'] = QUARRY_FRAME[index]
-        for key, en, ja in QUARRY_FRAME[2]: data['create_refinery_n_reactors.ponder.shared.quarry_frame.' + key] = (en, ja)[index]
-        data['create_refinery_n_reactors.ponder.shared.crane_refuelling.title'] = REFUEL[index]
-        data['create_refinery_n_reactors.ponder.crane_refuelling.header'] = REFUEL[index]
-        for key, en, ja in REFUEL[2]: data['create_refinery_n_reactors.ponder.shared.crane_refuelling.' + key] = (en, ja)[index]
+        data['create_kombinat.ponder.shared.gantry_crane.title'] = title
+        data['create_kombinat.ponder.gantry_crane.header'] = title
+        for key, en, ja in PONDER[2]: data['create_kombinat.ponder.shared.gantry_crane.' + key] = (en, ja)[index]
+        data['create_kombinat.ponder.shared.quarry_frame.title'] = QUARRY_FRAME[index]
+        data['create_kombinat.ponder.quarry_frame.header'] = QUARRY_FRAME[index]
+        for key, en, ja in QUARRY_FRAME[2]: data['create_kombinat.ponder.shared.quarry_frame.' + key] = (en, ja)[index]
+        data['create_kombinat.ponder.shared.crane_refuelling.title'] = REFUEL[index]
+        data['create_kombinat.ponder.crane_refuelling.header'] = REFUEL[index]
+        for key, en, ja in REFUEL[2]: data['create_kombinat.ponder.shared.crane_refuelling.' + key] = (en, ja)[index]
         path.write_bytes((json.dumps(data, ensure_ascii=False, indent=2).replace('\n', nl) + nl).encode('utf8'))
 
 
@@ -572,11 +572,11 @@ def quarry_language():
     for index, code in enumerate(('en_us', 'ja_jp', 'zh_cn')):
         path = A / 'lang' / (code + '.json'); data = json.loads(path.read_text())
         for key in list(data):
-            if 'quarry_marker' in key or key.startswith('create_refinery_n_reactors.ponder.shared.quarry_frame.marker') or key in (
-                'crane.create_refinery_n_reactors.status.frame_marker', 'crane.create_refinery_n_reactors.status.belt_length',
-                'crane.create_refinery_n_reactors.quarry_short', 'crane.create_refinery_n_reactors.frame_short'):
+            if 'quarry_marker' in key or key.startswith('create_kombinat.ponder.shared.quarry_frame.marker') or key in (
+                'crane.create_kombinat.status.frame_marker', 'crane.create_kombinat.status.belt_length',
+                'crane.create_kombinat.quarry_short', 'crane.create_kombinat.frame_short'):
                 data.pop(key)
-        for key, values in names.items(): data['crane.create_refinery_n_reactors.' + key] = values[index]
+        for key, values in names.items(): data['crane.create_kombinat.' + key] = values[index]
         path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + '\n')
 
 

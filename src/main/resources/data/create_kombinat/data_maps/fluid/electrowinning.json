@@ -1,0 +1,10 @@
+{
+  "values": {
+    "create_kombinat:iron_sulfate_solution": {"result": {"id": "minecraft:iron_ingot", "count": 3}},
+    "create_kombinat:copper_sulfate_solution": {"result": {"id": "minecraft:copper_ingot", "count": 3}},
+    "create_kombinat:copper_electrolyte": {"feed_amount": 250, "result": {"id": "minecraft:copper_ingot", "count": 4}},
+    "create_kombinat:zinc_sulfate_solution": {"result": {"id": "create:zinc_ingot", "count": 3}},
+    "create_kombinat:tin_sulfate_solution": {"result": {"id": "create_kombinat:tin_ingot", "count": 3}},
+    "create_kombinat:lead_chloride_solution": {"result": {"id": "create_kombinat:lead_ingot", "count": 3}, "recovered": {"id": "create_kombinat:hydrochloric_acid", "amount": 250}}
+  }
+}

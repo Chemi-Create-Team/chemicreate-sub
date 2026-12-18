@@ -36,7 +36,7 @@ import static net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction
 /** A terminal burner on a piped chimney, with a finite receiving volume and a manually lit pilot. */
 public class FlareTipBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation, GoggleSpec.Source {
     public static final int VOLUME=4000,MIN_CHIMNEY=3,INTERVAL=5,MAX_FLOW=16_000,MAX_FLAME=16;
-    private static final String KEY="flare.create_refinery_n_reactors.";
+    private static final String KEY="flare.create_kombinat.";
     private final ThermalFluidTank gas=new ThermalFluidTank(VOLUME,fluid->{setChanged();dirty=true;});
     private final LerpedFloat height=LerpedFloat.linear().startWithValue(0);
     private boolean formed,exhaust,dirty;

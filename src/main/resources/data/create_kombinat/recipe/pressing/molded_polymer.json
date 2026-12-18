@@ -1,0 +1,14 @@
+{
+  "type": "create:pressing",
+  "ingredients": [
+    {
+      "item": "create_kombinat:plastic_sheet"
+    }
+  ],
+  "results": [
+    {
+      "id": "create_kombinat:molded_polymer",
+      "count": 1
+    }
+  ]
+}

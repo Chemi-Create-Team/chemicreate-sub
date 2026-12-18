@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 from PIL import Image, ImageDraw
 from generate_world_liquids import bucket_image, liquid_entries, translations as liquid_translations
-R=Path(__file__).resolve().parents[1]; A=R/'src/main/resources/assets/create_refinery_n_reactors'; D=R/'src/main/resources/data/create_refinery_n_reactors';NS='create_refinery_n_reactors:'
+R=Path(__file__).resolve().parents[1]; A=R/'src/main/resources/assets/create_kombinat'; D=R/'src/main/resources/data/create_kombinat';NS='create_kombinat:'
 METALS={'iron':('minecraft:iron_ingot',('#d8e0b7','#a1b689','#6b835e','#3c5141'),('Iron','鉄','铁')),
         'copper':('minecraft:copper_ingot',('#a9dcf2','#61a5c6','#35739e','#214760'),('Copper','銅','铜')),
         'zinc':('create:zinc_ingot',('#f2efe2','#c9cebd','#939f91','#606f69'),('Zinc','亜鉛','锌')),
@@ -56,23 +56,23 @@ def tin_assets():
   path=A/f'textures/block/{prefix}cassiterite_ore_overlay.png';path.parent.mkdir(parents=True,exist_ok=True);im.save(path)
 
 TEXTS={
- 'item.create_refinery_n_reactors.tin_ingot':('Tin Ingot','錫インゴット','锡锭'),
- 'item.create_refinery_n_reactors.crushed_raw_tin':('Crushed Raw Tin','砕いた錫の原石','粉碎锡矿石'),
- 'item.create_refinery_n_reactors.cassiterite':('Raw Tin (Cassiterite)','錫の原石（錫石）','粗锡（锡石）'),
- 'item.create_refinery_n_reactors.tailings_mud':('Ore Tailings Sludge','鉱滓スラッジ','矿渣污泥'),
- 'block.create_refinery_n_reactors.cassiterite_ore':('Cassiterite Ore','錫石鉱石','锡石矿石'),
- 'block.create_refinery_n_reactors.deepslate_cassiterite_ore':('Deepslate Cassiterite Ore','深層錫石鉱石','深层锡石矿石'),
- 'fluid.create_refinery_n_reactors.dilute_sulfuric_acid':('Dilute Sulfuric Acid','希硫酸','稀硫酸'),
+ 'item.create_kombinat.tin_ingot':('Tin Ingot','錫インゴット','锡锭'),
+ 'item.create_kombinat.crushed_raw_tin':('Crushed Raw Tin','砕いた錫の原石','粉碎锡矿石'),
+ 'item.create_kombinat.cassiterite':('Raw Tin (Cassiterite)','錫の原石（錫石）','粗锡（锡石）'),
+ 'item.create_kombinat.tailings_mud':('Ore Tailings Sludge','鉱滓スラッジ','矿渣污泥'),
+ 'block.create_kombinat.cassiterite_ore':('Cassiterite Ore','錫石鉱石','锡石矿石'),
+ 'block.create_kombinat.deepslate_cassiterite_ore':('Deepslate Cassiterite Ore','深層錫石鉱石','深层锡石矿石'),
+ 'fluid.create_kombinat.dilute_sulfuric_acid':('Dilute Sulfuric Acid','希硫酸','稀硫酸'),
  'electrolysis.metal_rate':('Metal %s/t / acid %s mB/t / %s plates / %s%%','金属%s個/t・再生酸%s mB/t・極板%s枚・%s%%','金属%s个/t・再生酸%s mB/t・极板%s片・%s%%'),
  'electrolysis.metal_storage':('Feed %s mB / metal %s / acid %s mB','原料%s mB・金属%s個・再生酸%s mB','原料%s mB・金属%s个・再生酸%s mB'),
- 'jei.create_refinery_n_reactors.note.electrowinning':('3 ingots + 250 mB recycled acid\n%s kJ per raw ore', '原石1個→インゴット3個\n%s kJ・希硫酸250 mBを再生', '粗矿1份→金属锭3个\n%s kJ・再生稀硫酸250 mB'),
- 'display.create_refinery_n_reactors.electrolysis_metal':('Metal production (items/t)','金属生産（個/t）','金属产量（个/t）'),
- 'display.create_refinery_n_reactors.electrolysis_recovered_acid':('Regenerated acid (mB/t)','再生酸（mB/t）','再生酸（mB/t）'),
- 'display.create_refinery_n_reactors.electrolysis_metal_storage':('Stored recovered metal','回収金属在庫','回收金属库存'),
+ 'jei.create_kombinat.note.electrowinning':('3 ingots + 250 mB recycled acid\n%s kJ per raw ore', '原石1個→インゴット3個\n%s kJ・希硫酸250 mBを再生', '粗矿1份→金属锭3个\n%s kJ・再生稀硫酸250 mB'),
+ 'display.create_kombinat.electrolysis_metal':('Metal production (items/t)','金属生産（個/t）','金属产量（个/t）'),
+ 'display.create_kombinat.electrolysis_recovered_acid':('Regenerated acid (mB/t)','再生酸（mB/t）','再生酸（mB/t）'),
+ 'display.create_kombinat.electrolysis_metal_storage':('Stored recovered metal','回収金属在庫','回收金属库存'),
 }
 def translations():
  for metal,(_,_,names)in METALS.items():
-  TEXTS[f'fluid.create_refinery_n_reactors.{metal}_sulfate_solution']=(f'Purified {names[0]} Solution',f'精製{names[1]}溶液',f'精制{names[2]}溶液')
+  TEXTS[f'fluid.create_kombinat.{metal}_sulfate_solution']=(f'Purified {names[0]} Solution',f'精製{names[1]}溶液',f'精制{names[2]}溶液')
  for index,lang in enumerate(('en_us','ja_jp','zh_cn')):
   p=A/f'lang/{lang}.json';data=json.loads(p.read_text());data={k:v for k,v in data.items()if'gold_chloride_solution'not in k}
   for key,values in TEXTS.items():data[key]=values[index]

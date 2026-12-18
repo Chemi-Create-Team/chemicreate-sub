@@ -47,19 +47,19 @@ texts = {
    '槽類のゲージを右クリックすると、目標レベルと再開しきい値の設定、プルモードの有効化、緊急停止ができます。プルモードでは、レベルが再開しきい値まで下がると上流の未リンク調節弁を開き、目標に達すると閉じます。緊急停止は弁を閉じたまま保持します。',
    '右键容器仪表可设置目标液位与重启阈值、开启拉取模式并使用紧急停止。拉取模式下，液位降到重启阈值时，看板会打开上游未连接的调节阀，达到目标后再关闭。紧急停止会把阀门保持关闭。')}
 extra = {
- 'gp.create_refinery_n_reactors.fill': ('Fill: %s%%', '充填率：%s%%', '液位：%s%%'),
- 'gp.create_refinery_n_reactors.requesting': ('Requesting refill (restart %s%%, target %s%%)', '補充要求中（再開 %s%%・目標 %s%%）', '请求补充（重启 %s%%，目标 %s%%）'),
- 'gp.create_refinery_n_reactors.satisfied': ('Satisfied (restart %s%%, target %s%%)', '目標達成（再開 %s%%・目標 %s%%）', '已达目标（重启 %s%%，目标 %s%%）'),
- 'gp.create_refinery_n_reactors.unloaded': ('Equipment not loaded', '設備が読み込まれていません', '设备未加载'),
- 'gp.create_refinery_n_reactors.node.target': ('Target level: %s%%', '目標レベル：%s%%', '目标液位：%s%%'),
- 'gp.create_refinery_n_reactors.node.restart': ('Restart at: %s%%', '再開しきい値：%s%%', '重启阈值：%s%%'),
- 'gp.create_refinery_n_reactors.node.pull': ('Pull mode', 'プルモード', '拉取模式'),
- 'gp.create_refinery_n_reactors.node.estop': ('Emergency stop', '緊急停止', '紧急停止'),
- 'gp.create_refinery_n_reactors.node.estop_on': ('Emergency stop: valves held closed', '緊急停止中：弁を全閉で保持', '紧急停止：阀门保持关闭'),
- 'gp.create_refinery_n_reactors.node.on': ('On', '有効', '开'),
- 'gp.create_refinery_n_reactors.node.off': ('Off', '無効', '关'),
- 'gp.create_refinery_n_reactors.node.apply': ('Apply', '適用', '应用'),
- 'gp.create_refinery_n_reactors.node.invalid': ('Restart must be below the target', '再開しきい値は目標より低くしてください', '重启阈值必须低于目标'),
+ 'gp.create_kombinat.fill': ('Fill: %s%%', '充填率：%s%%', '液位：%s%%'),
+ 'gp.create_kombinat.requesting': ('Requesting refill (restart %s%%, target %s%%)', '補充要求中（再開 %s%%・目標 %s%%）', '请求补充（重启 %s%%，目标 %s%%）'),
+ 'gp.create_kombinat.satisfied': ('Satisfied (restart %s%%, target %s%%)', '目標達成（再開 %s%%・目標 %s%%）', '已达目标（重启 %s%%，目标 %s%%）'),
+ 'gp.create_kombinat.unloaded': ('Equipment not loaded', '設備が読み込まれていません', '设备未加载'),
+ 'gp.create_kombinat.node.target': ('Target level: %s%%', '目標レベル：%s%%', '目标液位：%s%%'),
+ 'gp.create_kombinat.node.restart': ('Restart at: %s%%', '再開しきい値：%s%%', '重启阈值：%s%%'),
+ 'gp.create_kombinat.node.pull': ('Pull mode', 'プルモード', '拉取模式'),
+ 'gp.create_kombinat.node.estop': ('Emergency stop', '緊急停止', '紧急停止'),
+ 'gp.create_kombinat.node.estop_on': ('Emergency stop: valves held closed', '緊急停止中：弁を全閉で保持', '紧急停止：阀门保持关闭'),
+ 'gp.create_kombinat.node.on': ('On', '有効', '开'),
+ 'gp.create_kombinat.node.off': ('Off', '無効', '关'),
+ 'gp.create_kombinat.node.apply': ('Apply', '適用', '应用'),
+ 'gp.create_kombinat.node.invalid': ('Restart must be below the target', '再開しきい値は目標より低くしてください', '重启阈值必须低于目标'),
 }
 for lang, i in (('en_us', 0), ('ja_jp', 1), ('zh_cn', 2)):
     p = A / 'lang' / f'{lang}.json'
@@ -67,7 +67,7 @@ for lang, i in (('en_us', 0), ('ja_jp', 1), ('zh_cn', 2)):
     nl = '\r\n' if '\r\n' in raw else '\n'
     data = json.loads(raw)
     for key, v in texts.items():
-        data[f'create_refinery_n_reactors.ponder.shared.instrument_board.{key}'] = v[i]
-    data['create_refinery_n_reactors.ponder.instrument_board.header'] = texts['title'][i]
+        data[f'create_kombinat.ponder.shared.instrument_board.{key}'] = v[i]
+    data['create_kombinat.ponder.instrument_board.header'] = texts['title'][i]
     for key, v in extra.items(): data[key] = v[i]
     p.write_bytes((json.dumps(data, ensure_ascii=False, indent=2).replace('\n', nl) + nl).encode('utf-8'))

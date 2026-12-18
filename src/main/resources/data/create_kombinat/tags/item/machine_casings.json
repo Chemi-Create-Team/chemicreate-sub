@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    "create:andesite_casing",
+    "create_kombinat:diorite_casing"
+  ]
+}

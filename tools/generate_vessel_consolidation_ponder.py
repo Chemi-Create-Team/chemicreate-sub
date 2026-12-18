@@ -5,7 +5,7 @@ import struct
 from pathlib import Path
 from generate_petrochemical_ponder import Structure, OUT, NS, string, named, integer
 
-A = Path(__file__).resolve().parents[1] / 'src/main/resources/assets/create_refinery_n_reactors'
+A = Path(__file__).resolve().parents[1] / 'src/main/resources/assets/create_kombinat'
 TEMPLATE_DATA = Path(__file__).resolve().parent / 'data/manufacturing'
 
 
@@ -104,11 +104,11 @@ TEXT.update({
 
 
 RUNTIME = {
-    'block.create_refinery_n_reactors.fractionating_column': ('Fractionation Tower', '分留塔', '分馏塔'),
-    'jei.create_refinery_n_reactors.fractionating_column': ('Fractionation Tower', '分留塔', '分馏塔'),
-    'jei.create_refinery_n_reactors.haber_bosch': ('Ammonia Synthesis — Iron Catalyst Bed', 'アンモニア合成（鉄触媒床）', '合成氨（铁催化床）'),
-    'jei.create_refinery_n_reactors.note.fractionation': ('%s ticks per batch × tower area. 2×2 only, minimum %s layers; north outlets run light to heavy from top to bottom.', '%s tick/バッチ×断面積。2×2専用・必要高さ%s段、北面は上から軽い留分の順。', '每批%s tick×塔截面积。仅限2×2、最低%s层，北面从上至下按轻到重出料。'),
-    'reactor.create_refinery_n_reactors.status.heat': ('Needs more heat from below', '下からの熱が足りません', '下方热量不足'),
+    'block.create_kombinat.fractionating_column': ('Fractionation Tower', '分留塔', '分馏塔'),
+    'jei.create_kombinat.fractionating_column': ('Fractionation Tower', '分留塔', '分馏塔'),
+    'jei.create_kombinat.haber_bosch': ('Ammonia Synthesis — Iron Catalyst Bed', 'アンモニア合成（鉄触媒床）', '合成氨（铁催化床）'),
+    'jei.create_kombinat.note.fractionation': ('%s ticks per batch × tower area. 2×2 only, minimum %s layers; north outlets run light to heavy from top to bottom.', '%s tick/バッチ×断面積。2×2専用・必要高さ%s段、北面は上から軽い留分の順。', '每批%s tick×塔截面积。仅限2×2、最低%s层，北面从上至下按轻到重出料。'),
+    'reactor.create_kombinat.status.heat': ('Needs more heat from below', '下からの熱が足りません', '下方热量不足'),
 }
 
 CORRECTED = {
@@ -122,12 +122,12 @@ CORRECTED = {
 }
 
 RUNTIME.update({
- 'distillation.create_refinery_n_reactors.status.width': ('Use a complete 2×2 cross-section; other widths cannot operate','断面を2×2にしてください。ほかの幅では運転できません','请组装完整2×2截面，其他宽度不能运行'),
- 'distillation.create_refinery_n_reactors.size': ('2×2 tower: %s×%s×%s; selected feed needs %s layers','2×2専用 %s×%s×%s・選択原料は%s段必要','2×2专用%s×%s×%s；所选原料需%s层'),
- 'distillation.create_refinery_n_reactors.status.height': ('Too short for the selected feed; see its required height','選択原料に必要な高さが足りません','高度不足；查看所选原料的最低层数'),
- 'distillation.create_refinery_n_reactors.status.feed': ('Supply a compatible feed to the east inlet; air requires 14 layers','東面へ原料を供給してください。空気は14段必要です','向东面供入合适原料；空气需十四层'),
- 'distillation.create_refinery_n_reactors.ports': ('East inlet: layer 3 (layer 2 on short towers). North: separate cuts.','入口は東面3段目（2段塔は2段目）、留分出口は北面です','东面第三层进料（二层塔在第二层），北面分路出料'),
- 'distillation.create_refinery_n_reactors.inout': ('Layer %s: east feed %s / north product %s','%s段目：東入口 %s / 北出口 %s','第%s层：东面进%s／北面出%s'),
+ 'distillation.create_kombinat.status.width': ('Use a complete 2×2 cross-section; other widths cannot operate','断面を2×2にしてください。ほかの幅では運転できません','请组装完整2×2截面，其他宽度不能运行'),
+ 'distillation.create_kombinat.size': ('2×2 tower: %s×%s×%s; selected feed needs %s layers','2×2専用 %s×%s×%s・選択原料は%s段必要','2×2专用%s×%s×%s；所选原料需%s层'),
+ 'distillation.create_kombinat.status.height': ('Too short for the selected feed; see its required height','選択原料に必要な高さが足りません','高度不足；查看所选原料的最低层数'),
+ 'distillation.create_kombinat.status.feed': ('Supply a compatible feed to the east inlet; air requires 14 layers','東面へ原料を供給してください。空気は14段必要です','向东面供入合适原料；空气需十四层'),
+ 'distillation.create_kombinat.ports': ('East inlet: layer 3 (layer 2 on short towers). North: separate cuts.','入口は東面3段目（2段塔は2段目）、留分出口は北面です','东面第三层进料（二层塔在第二层），北面分路出料'),
+ 'distillation.create_kombinat.inout': ('Layer %s: east feed %s / north product %s','%s段目：東入口 %s / 北出口 %s','第%s层：东面进%s／北面出%s'),
 })
 
 
@@ -136,17 +136,17 @@ def translations():
         path = A / 'lang' / (language + '.json')
         values = json.loads(path.read_text())
         for suffix, text in TEXT.items():
-            values['ponder.create_refinery_n_reactors.' + suffix] = text[index]
-            values['create_refinery_n_reactors.ponder.shared.' + suffix] = text[index]
+            values['ponder.create_kombinat.' + suffix] = text[index]
+            values['create_kombinat.ponder.shared.' + suffix] = text[index]
         for key, text in RUNTIME.items():
             values[key] = text[index]
         for scene in ('fractionating_column', 'fractionating_column_binary', 'fractionating_column_air'):
-            values['create_refinery_n_reactors.ponder.' + scene + '.header'] = TEXT[scene + '.title'][index]
+            values['create_kombinat.ponder.' + scene + '.header'] = TEXT[scene + '.title'][index]
         for suffix, text in CORRECTED.items():
-            values.pop('ponder.create_refinery_n_reactors.' + suffix, None)
-            values['create_refinery_n_reactors.ponder.shared.' + suffix] = text[index]
+            values.pop('ponder.create_kombinat.' + suffix, None)
+            values['create_kombinat.ponder.shared.' + suffix] = text[index]
         for key in list(values):
-            if 'haber_bosch_tower' in key or 'catalyst_basket.' in key or key.endswith(('vessel_internals.trays', 'vessel_internals.basket', 'catalytic_operation', 'status.equilibrium', 'status.core', 'fluid_9', 'temperature_9', 'display.create_refinery_n_reactors.item_13', 'vessel_overpressure')) or key.endswith('category.fractionating_column'):
+            if 'haber_bosch_tower' in key or 'catalyst_basket.' in key or key.endswith(('vessel_internals.trays', 'vessel_internals.basket', 'catalytic_operation', 'status.equilibrium', 'status.core', 'fluid_9', 'temperature_9', 'display.create_kombinat.item_13', 'vessel_overpressure')) or key.endswith('category.fractionating_column'):
                 del values[key]
         path.write_text(json.dumps(values, ensure_ascii=False, indent=2) + '\n')
 

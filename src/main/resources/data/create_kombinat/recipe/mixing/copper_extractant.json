@@ -1,0 +1,22 @@
+{
+  "type": "create:mixing",
+  "ingredients": [
+    {
+      "type": "neoforge:single",
+      "fluid": "create_kombinat:phenol",
+      "amount": 250
+    },
+    {
+      "type": "neoforge:single",
+      "fluid": "create_kombinat:naphtha",
+      "amount": 750
+    }
+  ],
+  "results": [
+    {
+      "id": "create_kombinat:copper_extractant",
+      "amount": 1000
+    }
+  ],
+  "heat_requirement": "heated"
+}

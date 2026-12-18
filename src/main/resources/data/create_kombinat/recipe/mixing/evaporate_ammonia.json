@@ -1,0 +1,19 @@
+{
+  "type": "create:mixing",
+  "ingredients": [
+    {
+      "type": "create_kombinat:fluid_state",
+      "fluid": "create_kombinat:ammonia_gas",
+      "phase": "liquid",
+      "amount": 1
+    }
+  ],
+  "results": [
+    {
+      "id": "create_kombinat:ammonia_gas",
+      "amount": 934
+    }
+  ],
+  "heat_requirement": "heated",
+  "processing_time": 100
+}

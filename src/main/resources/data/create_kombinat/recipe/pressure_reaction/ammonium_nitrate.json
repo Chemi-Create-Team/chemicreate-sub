@@ -1,0 +1,21 @@
+{
+  "type": "create_kombinat:pressure_reaction",
+  "ingredients": [
+    {
+      "type": "neoforge:single",
+      "amount": 250,
+      "fluid": "create_kombinat:ammonia_gas"
+    },
+    {
+      "type": "neoforge:single",
+      "amount": 250,
+      "fluid": "create_kombinat:nitric_acid"
+    }
+  ],
+  "results": [
+    {
+      "id": "create_kombinat:ammonium_nitrate"
+    }
+  ],
+  "reaction_heat": 1560
+}

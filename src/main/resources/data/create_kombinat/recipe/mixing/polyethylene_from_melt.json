@@ -1,0 +1,26 @@
+{
+  "type": "create:mixing",
+  "ingredients": [
+    {
+      "type": "neoforge:single",
+      "fluid": "create_kombinat:molten_polyethylene",
+      "amount": 250
+    },
+    {
+      "type": "neoforge:single",
+      "fluid": "minecraft:water",
+      "amount": 100
+    }
+  ],
+  "results": [
+    {
+      "id": "create_kombinat:polyethylene",
+      "count": 2
+    },
+    {
+      "id": "minecraft:water",
+      "amount": 100,
+      "components": {"create_kombinat:temperature_k": 366.9, "create_kombinat:pressure_pa": 101325}
+    }
+  ]
+}

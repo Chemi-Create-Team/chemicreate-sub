@@ -4,9 +4,9 @@ import json, math
 from PIL import Image
 from minecraft_style import PALETTE, METAL_REFLECTION, grain
 ROOT=Path(__file__).resolve().parents[1]
-A=ROOT/'src/main/resources/assets/create_refinery_n_reactors'
-D=ROOT/'src/main/resources/data/create_refinery_n_reactors'
-NS='create_refinery_n_reactors:'
+A=ROOT/'src/main/resources/assets/create_kombinat'
+D=ROOT/'src/main/resources/data/create_kombinat'
+NS='create_kombinat:'
 SHAPES={}
 KINDS=('preheater',)
 
@@ -130,15 +130,15 @@ def main():
     data=json.loads(mine.read_text());data['values']=list(dict.fromkeys(data['values']+[NS+n for n in names]));write(mine,data)
     for lang,index in [('en_us',0),('ja_jp',1)]:
         path=A/'lang'/f'{lang}.json';data=json.loads(path.read_text())
-        for id,label in names.items():data['block.create_refinery_n_reactors.'+id]=label[index]
+        for id,label in names.items():data['block.create_kombinat.'+id]=label[index]
         en={'structure':'Pressure envelope: %s / %s sections; %s mB per buffer','fault':'Check component at %s, %s, %s','performance':'Speed factor: %s; parallel capacity: up to %s batches; stress: %s SU/RPM','ports':'Feed: %s; products: %s; catalyst service: underneath','batch':'Operation: %s (%s batches); %s / %s ticks','no_batch':'Waiting for feed','none':'None','catalyst':'Catalyst: %s','input':'Feed: %s — %s / %s mB','output':'Product: %s — %s / %s mB'}
         ja={'structure':'圧力容器：%s / %s 段、各バッファ %s mB','fault':'確認する部品の位置：%s、%s、%s','performance':'速度倍率：%s、並列処理能力：最大%sバッチ、応力：%s SU/RPM','ports':'原料入口：%s、生成物出口：%s、触媒の搬入出：下面','batch':'工程：%s（%sバッチ）、進捗 %s / %s tick','no_batch':'原料待ち','none':'なし','catalyst':'触媒：%s','input':'原料：%s — %s / %s mB','output':'生成物：%s — %s / %s mB'}
-        for key,value in (en if index==0 else ja).items():data['reactor.create_refinery_n_reactors.'+key]=value
+        for key,value in (en if index==0 else ja).items():data['reactor.create_kombinat.'+key]=value
         statuses={'structure':('Assemble the pressure envelope','圧力容器を組み立ててください'),'unloaded':('A required chunk is unloaded','必要なチャンクが読み込まれていません'),'support':('Missing support leg','支持脚が不足しています'),'jacket':('Incomplete pressure jacket','ジャケットが閉じていません'),'head':('Close the vessel with head segments','鏡板で上部を密閉してください'),'core':('Missing functional internals (separator: at least 2 trays)','内部部品が不足しています（分離塔は棚段2段以上）'),'height':('Too tall: at most 4 sections','高さ超過：内部部品は4段までです'),'ready':('Pressure envelope complete','圧力容器の組み立て完了'),'idle':('Ready; waiting for feed','準備完了・原料待ち'),'speed':('Supply at least 32 RPM','32 RPM以上の回転動力が必要です'),'heat':('A fueled Blaze Burner is required underneath','下面のブレイズバーナーに燃料を供給してください'),'materials':('Check feed, catalyst and product buffer space','原料・触媒・生成物バッファの空きを確認してください'),'redstone':('Stopped by redstone','レッドストーン信号で停止中'),'running':('Operating','稼働中')}
-        for key,values in statuses.items():data['reactor.create_refinery_n_reactors.status.'+key]=values[index]
+        for key,values in statuses.items():data['reactor.create_kombinat.status.'+key]=values[index]
         operations={'heat_synthesis':('Preheat compressed synthesis feed','圧縮合成原料の予熱'),'oxidize_ammonia':('Catalytic ammonia oxidation','触媒によるアンモニア酸化'),'oxidize_nitric_oxide':('Nitric oxide oxidation','一酸化窒素の酸化'),'crack_naphtha':('Catalytic naphtha cracking','触媒によるナフサ分解'),'polymerize_ethylene':('Ethylene polymerization','エチレンの重合'),'polymerize_propylene':('Propylene polymerization','プロピレンの重合'),'separate_ammonia':('Separate ammonia and recycle gas','アンモニアの分離と未反応ガスの回収'),'separate_nitric_oxide':('Separate nitric oxide and water','一酸化窒素と水の分離'),'separate_olefins':('Separate ethylene and propylene','エチレンとプロピレンの分離'),'distill_crude':('Distill heated crude oil into fractions','加熱した原油の蒸留'),'heat_naphtha':('Preheat naphtha','ナフサの予熱'),'heat_ethylene':('Preheat ethylene','エチレンの予熱'),'heat_propylene':('Preheat propylene','プロピレンの予熱')}
-        for key,values in operations.items():data['process.create_refinery_n_reactors.recipe.'+key]=values[index]
-        for key,values in {'west':('West','西'),'east':('East','東'),'north':('North','北'),'south':('South','南')}.items():data['direction.create_refinery_n_reactors.'+key]=values[index]
+        for key,values in operations.items():data['process.create_kombinat.recipe.'+key]=values[index]
+        for key,values in {'west':('West','西'),'east':('East','東'),'north':('North','北'),'south':('South','南')}.items():data['direction.create_kombinat.'+key]=values[index]
         write(path,data)
     print('Generated reaction-plant parts, 16px textures, collision geometry, recipes and translations')
 

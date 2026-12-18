@@ -3,7 +3,7 @@
 import json
 from pathlib import Path
 
-ASSETS = Path(__file__).resolve().parents[1] / 'src/main/resources/assets/create_refinery_n_reactors'
+ASSETS = Path(__file__).resolve().parents[1] / 'src/main/resources/assets/create_kombinat'
 TEXTS = {
     'reactor_circulation': ('Reactor hums', '原子炉の運転音'),
     'fusion_drive': ('Fusion reactor hums', '核融合炉の運転音'),
@@ -58,6 +58,6 @@ for locale, index in (('en_us', 0), ('ja_jp', 1), ('zh_cn', 2)):
     values = json.loads(raw)
     for name, words in TEXTS.items():
         if index < len(words):
-            values['subtitles.create_refinery_n_reactors.machine.' + name] = words[index]
-    values['create_refinery_n_reactors.ponder.shared.turbine_multiblock.operating_sound'] = NOTE[index]
+            values['subtitles.create_kombinat.machine.' + name] = words[index]
+    values['create_kombinat.ponder.shared.turbine_multiblock.operating_sound'] = NOTE[index]
     path.write_bytes((json.dumps(values, ensure_ascii=False, indent=2).replace('\n', newline) + newline).encode('utf-8'))

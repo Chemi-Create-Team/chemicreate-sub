@@ -16,7 +16,7 @@
           12,
           4
         ],
-        "item": "create_refinery_n_reactors:lithium_target_rod",
+        "item": "create_kombinat:lithium_target_rod",
         "key": "step_1"
       },
       {
@@ -25,7 +25,7 @@
           6,
           4
         ],
-        "item": "create_refinery_n_reactors:lithium_target_rod",
+        "item": "create_kombinat:lithium_target_rod",
         "key": "step_2"
       },
       {
@@ -34,7 +34,7 @@
           12,
           4
         ],
-        "item": "create_refinery_n_reactors:irradiated_lithium_target_rod",
+        "item": "create_kombinat:irradiated_lithium_target_rod",
         "key": "step_3"
       },
       {
@@ -43,7 +43,7 @@
           12,
           4
         ],
-        "item": "create_refinery_n_reactors:tritium_gas_bucket",
+        "item": "create_kombinat:tritium_gas_bucket",
         "key": "step_4"
       }
     ],
@@ -66,7 +66,7 @@
           2,
           3
         ],
-        "item": "create_refinery_n_reactors:uraninite",
+        "item": "create_kombinat:uraninite",
         "key": "step_1",
         "speed": 32
       },
@@ -76,7 +76,7 @@
           2,
           3
         ],
-        "item": "create_refinery_n_reactors:helium_recovery_feed_bucket",
+        "item": "create_kombinat:helium_recovery_feed_bucket",
         "key": "step_2"
       },
       {
@@ -85,7 +85,7 @@
           2,
           3
         ],
-        "item": "create_refinery_n_reactors:helium_gas_bucket",
+        "item": "create_kombinat:helium_gas_bucket",
         "key": "step_3"
       }
     ]

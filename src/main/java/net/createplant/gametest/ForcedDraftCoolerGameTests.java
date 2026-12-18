@@ -67,7 +67,7 @@ public class ForcedDraftCoolerGameTests {
             for (int z = -1; z <= ForcedDraftCoolerBlock.MAX_LENGTH; z++) for (int y = -1; y < 4; y++) for (int dx = -3; dx <= 3; dx++) {
                 var at = h.absolutePos(BASE.south(z).above(y).east(dx));
                 var id = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(h.getLevel().getBlockState(at).getBlock());
-                if (!id.getNamespace().equals("create_refinery_n_reactors")) continue;
+                if (!id.getNamespace().equals("create_kombinat")) continue;
                 masters.put(z + "," + y + "," + dx + " " + id.getPath(), String.valueOf(net.createplant.control.ProcessMeasurement.master(h.getLevel(), at)));
             }
             h.assertTrue(masters.values().stream().distinct().count() == 1 && !masters.containsValue("null"), "One master for the whole bank: " + masters);

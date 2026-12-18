@@ -107,10 +107,10 @@ public final class MachineReadings {
 
     public static Component status(BlockEntity original) {
         if (owner(original) instanceof GasifierBlockEntity gasifier) return GasifierBlockEntity.message(gasifier.status());
-        if (owner(original) instanceof WetProcessBlockEntity wet) return Component.translatable("wet_process.create_refinery_n_reactors.status." + wet.status());
-        if (original instanceof GasHolderBlockEntity part) {var bell=part.getControllerBE();return Component.translatable("gas_bell.create_refinery_n_reactors."+(bell==null ? "unloaded" : bell.status()));}
-        if (original instanceof FlareTipBlockEntity flare) return Component.translatable("flare.create_refinery_n_reactors."+flare.status());
-        if (original instanceof CryogenicColdBoxBlockEntity box) return Component.translatable("cold_box.create_refinery_n_reactors.status." + box.status());
+        if (owner(original) instanceof WetProcessBlockEntity wet) return Component.translatable("wet_process.create_kombinat.status." + wet.status());
+        if (original instanceof GasHolderBlockEntity part) {var bell=part.getControllerBE();return Component.translatable("gas_bell.create_kombinat."+(bell==null ? "unloaded" : bell.status()));}
+        if (original instanceof FlareTipBlockEntity flare) return Component.translatable("flare.create_kombinat."+flare.status());
+        if (original instanceof CryogenicColdBoxBlockEntity box) return Component.translatable("cold_box.create_kombinat.status." + box.status());
         if (original instanceof HorizontalTankBlockEntity boiler) {
             var reading = boiler.boilerReading();
             if (reading != null) return Component.translatable("tubular_boiler." + reading.status());
@@ -123,13 +123,13 @@ public final class MachineReadings {
         if (be==null || be.isRemoved() || be.getLevel()==null) return Component.literal("--");
         if (be instanceof ElectrolysisControllerBlockEntity control) return Component.translatable("electrolysis.status." + control.status());
         if (be instanceof ForcedDraftCoolerBlockEntity cooler) return cooler.statusText();
-        if(be instanceof ReliefScrubberBlockEntity scrubber)return Component.translatable("scrubber.create_refinery_n_reactors.status."+scrubber.status());
+        if(be instanceof ReliefScrubberBlockEntity scrubber)return Component.translatable("scrubber.create_kombinat.status."+scrubber.status());
         if (be instanceof StirredTankBlockEntity vessel) {
-            if (vessel.module()==net.createplant.chemistry.ReactorModule.NONE) return Component.translatable("stirred_tank_vessel.create_refinery_n_reactors.lid." + (vessel.open() ? "open" : "closed"));
+            if (vessel.module()==net.createplant.chemistry.ReactorModule.NONE) return Component.translatable("stirred_tank_vessel.create_kombinat.lid." + (vessel.open() ? "open" : "closed"));
         }
-        if (be instanceof ReactorMachineBlockEntity r) return Component.translatable("reactor.create_refinery_n_reactors.status."+r.status());
-        if (be instanceof FractionatingColumnBlockEntity c) return Component.translatable("distillation.create_refinery_n_reactors.status."+c.status());
-        if (be instanceof StirredTankBlockEntity vessel) return Component.translatable("stirred_tank_vessel.create_refinery_n_reactors.lid." + (vessel.open() ? "open" : "closed"));
+        if (be instanceof ReactorMachineBlockEntity r) return Component.translatable("reactor.create_kombinat.status."+r.status());
+        if (be instanceof FractionatingColumnBlockEntity c) return Component.translatable("distillation.create_kombinat.status."+c.status());
+        if (be instanceof StirredTankBlockEntity vessel) return Component.translatable("stirred_tank_vessel.create_kombinat.lid." + (vessel.open() ? "open" : "closed"));
         for (var addon : ADDONS) {
             var text = addon.statusOwned(original, be);
             if (text != null) return text;

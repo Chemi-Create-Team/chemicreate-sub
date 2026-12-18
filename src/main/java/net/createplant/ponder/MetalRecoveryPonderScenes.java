@@ -12,7 +12,7 @@ import net.neoforged.neoforge.fluids.FluidStack;
 import static net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE;
 
 public final class MetalRecoveryPonderScenes {
-    private static final String LANG = "ponder.create_refinery_n_reactors.";
+    private static final String LANG = "ponder.create_kombinat.";
     private MetalRecoveryPonderScenes() { }
     public static void preparation(SceneBuilder builder, SceneBuildingUtil util) {
         WetProcessPonderScenes.processing(builder, util);

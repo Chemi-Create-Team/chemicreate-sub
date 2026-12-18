@@ -6,9 +6,9 @@ from PIL import Image, ImageDraw
 import generate_petrochemical_ponder as ponder
 
 ROOT = Path(__file__).resolve().parents[1]
-NS = 'create_refinery_n_reactors:'
-A = ROOT / 'src/main/resources/assets/create_refinery_n_reactors'
-D = ROOT / 'src/main/resources/data/create_refinery_n_reactors'
+NS = 'create_kombinat:'
+A = ROOT / 'src/main/resources/assets/create_kombinat'
+D = ROOT / 'src/main/resources/data/create_kombinat'
 F = ROOT / 'tools/data'
 LANG = {x: {} for x in ('en_us', 'ja_jp', 'zh_cn')}
 CHINESE = json.loads((A / 'lang/zh_cn.json').read_text())
@@ -106,7 +106,7 @@ def texts():
     tr('reactor_plant.' + NS[:-1] + '.process.recover_helium', 'Helium recovery', 'ヘリウム回収', '氦回收')
     tr('cold_box.' + NS[:-1] + '.temperature', 'Cold head: %s K', '冷凍ヘッド: %s K', '冷端: %s K')
     tr('cold_box.' + NS[:-1] + '.output', 'Liquid He: %s mB / shaft: %s kW', '液体He: %s mB / 軸入力: %s kW', '液氦: %s mB / 轴功率: %s kW')
-    tr('fusion_fuel.create_refinery_n_reactors.targets', 'Targets: %s exposed / %s ready / %s%%', 'ターゲット: 照射中%s本 / 完了%s本 / %s%%', '靶棒: 辐照%s根 / 完成%s根 / %s%%')
+    tr('fusion_fuel.create_kombinat.targets', 'Targets: %s exposed / %s ready / %s%%', 'ターゲット: 照射中%s本 / 完了%s本 / %s%%', '靶棒: 辐照%s根 / 完成%s根 / %s%%')
     states = {
         'structure': ('Needs a 3x3x3 stainless-steel-block jacket and central regenerator', 'ステンレス鋼ブロック3×3×3の断熱箱と中央の再生熱交換器が必要'),
         'unloaded': ('Cold box chunk unloaded', 'コールドボックスのチャンクが未ロード'),

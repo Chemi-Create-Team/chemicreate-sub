@@ -8,9 +8,9 @@ import json, sys
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
-A = ROOT / 'src/main/resources/assets/create_refinery_n_reactors'
-D = ROOT / 'src/main/resources/data/create_refinery_n_reactors'
-NS = 'create_refinery_n_reactors:'
+A = ROOT / 'src/main/resources/assets/create_kombinat'
+D = ROOT / 'src/main/resources/data/create_kombinat'
+NS = 'create_kombinat:'
 ID = 'triiron_tetroxide_pile'
 # Corners (top-left, top-right, bottom-left, bottom-right) of each face in the isometric render.
 FACES = {

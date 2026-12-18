@@ -1,0 +1,58 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "create_kombinat:block/tank/ammonia_separator",
+    "floor": "create_kombinat:block/stirred_tank/internal/lining",
+    "bottom": "create_kombinat:block/tank/ammonia_separator_top",
+    "inner": "create_kombinat:block/stirred_tank/internal/lining",
+    "rim": "create_kombinat:block/stirred_tank/internal/steel",
+    "side": "create_kombinat:block/tank/ammonia_separator"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        2,
+        16
+      ],
+      "faces": {
+        "up": {
+          "texture": "#floor"
+        },
+        "down": {
+          "texture": "#bottom",
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        2,
+        16,
+        16
+      ],
+      "faces": {
+        "west": {
+          "texture": "#side",
+          "cullface": "west"
+        },
+        "east": {
+          "texture": "#inner"
+        },
+        "up": {
+          "texture": "#rim"
+        }
+      }
+    }
+  ]
+}

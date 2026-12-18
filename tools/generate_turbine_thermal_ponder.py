@@ -3,7 +3,7 @@ import json,sys
 from pathlib import Path
 from generate_petrochemical_ponder import Structure
 from generate_ponder_language import generate
-A=Path(__file__).resolve().parents[1]/'atomics/src/main/resources/assets/create_refinery_n_reactors'
+A=Path(__file__).resolve().parents[1]/'atomics/src/main/resources/assets/create_kombinat'
 lessons={
  'turbine_operation':[
  ('二段蒸気タービン：圧力と軸出力','Two-stage steam turbines: pressure and shaft work'),
@@ -40,7 +40,7 @@ for ident,texts in lessons.items():
  steps=[]
  for i,pair in enumerate(texts):
   for lang,index in [('ja_jp',0),('en_us',1)]:
-   p=A/'lang'/f'{lang}.json';d=json.loads(p.read_text());d['ponder.create_refinery_n_reactors.guide.'+ident+'.'+('title' if i==0 else f'step_{i}')]=pair[index];p.write_text(json.dumps(d,ensure_ascii=False,indent=2)+'\n')
+   p=A/'lang'/f'{lang}.json';d=json.loads(p.read_text());d['ponder.create_kombinat.guide.'+ident+'.'+('title' if i==0 else f'step_{i}')]=pair[index];p.write_text(json.dumps(d,ensure_ascii=False,indent=2)+'\n')
   targets={'turbine_operation':[[17,5,10],[17,5,12],[17,5,10],[8,1,10],[13,5,10],[8,5,10]],
    'turbine_cycle':[[17,5,12],[8,1,10],[8,1,10],[8,1,10],[17,5,10]],
    'turbine_safety':[[17,5,10],[8,1,10],[8,5,14],[13,5,10],[17,5,12],[17,5,10]]}

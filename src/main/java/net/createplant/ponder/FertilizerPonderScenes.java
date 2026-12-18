@@ -16,8 +16,8 @@ import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.phys.Vec3;
 
 public final class FertilizerPonderScenes {
-    private static final String KEY = "ponder.create_refinery_n_reactors.fertilizer_cycle.";
-    private static final String INDUSTRY_KEY = "ponder.create_refinery_n_reactors.fertilizer_industry.";
+    private static final String KEY = "ponder.create_kombinat.fertilizer_cycle.";
+    private static final String INDUSTRY_KEY = "ponder.create_kombinat.fertilizer_industry.";
     private static final BlockPos DEPOT = new BlockPos(5, 1, 4);
     private static final Vec3 DISPLAY = Vec3.atCenterOf(DEPOT).add(0, .5, 0);
     private static final Vec3 CENTRE = new Vec3(2.5, 2.6, 4.5);

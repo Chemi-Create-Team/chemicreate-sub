@@ -6,9 +6,9 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parents[1]
-ASSETS = ROOT / 'src/main/resources/assets/create_refinery_n_reactors'
+ASSETS = ROOT / 'src/main/resources/assets/create_kombinat'
 TEXTURES = ASSETS / 'textures/block/reactor/rbmk'
-MOD = 'create_refinery_n_reactors:'
+MOD = 'create_kombinat:'
 FOLDER = 'block/reactor_console/'
 MATERIALS = {key: MOD + 'block/reactor/rbmk/' + name for key, name in {
     'panel': 'console_panel', 'top': 'console_desk_top', 'plate': 'console_plate', 'parts': 'console_controls',
@@ -433,25 +433,25 @@ def support():
         'console_total_flow': ('Total channel-bundle coolant (mB/t)', '全チャネル束の冷却水流量（mB/t）', '全部通道束冷却水流量（mB/t）'),
         'reactor_surface_temperature': ('Maximum fuel cladding (°C)', '最高燃料棒表面温度（℃）', '燃料包壳最高温度（℃）'),
     }
-    prefix = 'reactor_control_console.create_refinery_n_reactors.'
+    prefix = 'reactor_control_console.create_kombinat.'
     rebuilt = tuple(prefix + part for part in ('label.', 'panel.', 'mode.', 'alarm.', 'hover.'))
     for index, lang in enumerate(('en_us', 'ja_jp', 'zh_cn')):
         path = ASSETS / 'lang' / (lang + '.json')
         raw = path.read_bytes().decode('utf-8'); newline = '\r\n' if '\r\n' in raw else '\n'
         strings = json.loads(raw)
         for key in list(strings):
-            if any(key == 'block.create_refinery_n_reactors.' + name or key.startswith(name + '.') for name in retired) or key.startswith(rebuilt):
+            if any(key == 'block.create_kombinat.' + name or key.startswith(name + '.') for name in retired) or key.startswith(rebuilt):
                 del strings[key]
-        strings['block.create_refinery_n_reactors.reactor_control_console'] = ('Reactor Control Desk Unit', '原子炉制御盤ユニット', '反应堆控制台单元')[index]
-        strings['block.create_refinery_n_reactors.reactor_console_display'] = ('Reactor Display Board Unit', '原子炉表示板ユニット', '反应堆显示板单元')[index]
+        strings['block.create_kombinat.reactor_control_console'] = ('Reactor Control Desk Unit', '原子炉制御盤ユニット', '反应堆控制台单元')[index]
+        strings['block.create_kombinat.reactor_console_display'] = ('Reactor Display Board Unit', '原子炉表示板ユニット', '反应堆显示板单元')[index]
         for key, words in TEXT.items(): strings[prefix + key] = words[index]
-        for key, words in CRANE_STATUS.items(): strings['crane.create_refinery_n_reactors.status.' + key] = words[index]
+        for key, words in CRANE_STATUS.items(): strings['crane.create_kombinat.status.' + key] = words[index]
         for name, _, _, _, _, label, _ in buttons():
             words = LABELS.get(name.lower())
             strings[prefix + 'label.' + name.lower()] = (words[index] if words else label).replace('%', '％')
-        for key, words in display.items(): strings['display.create_refinery_n_reactors.' + key] = words[index].replace('%', '％')
-        for key, words in ROOM.items(): strings['create_refinery_n_reactors.ponder.shared.rbmk_control_room.' + key] = words[index].replace('%', '％')
-        strings['create_refinery_n_reactors.ponder.rbmk_control_room.header'] = ROOM['title'][index]
+        for key, words in display.items(): strings['display.create_kombinat.' + key] = words[index].replace('%', '％')
+        for key, words in ROOM.items(): strings['create_kombinat.ponder.shared.rbmk_control_room.' + key] = words[index].replace('%', '％')
+        strings['create_kombinat.ponder.rbmk_control_room.header'] = ROOM['title'][index]
         path.write_bytes((json.dumps(strings, ensure_ascii=False, indent=2).replace('\n', newline) + newline).encode('utf-8'))
     from generate_petrochemical_ponder import Structure
     import generate_rbmk_assets

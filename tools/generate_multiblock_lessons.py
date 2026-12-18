@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-ASSETS = ROOT / 'src/main/resources/assets/create_refinery_n_reactors'
+ASSETS = ROOT / 'src/main/resources/assets/create_kombinat'
 TEXT = {
     'title': ('Assembling and supplying a helium cold box', 'ヘリウム液化器の組立と接続', '氦液化冷箱的组装与连接'),
     'base': ('Build the bottom 3×3 layer from stainless steel blocks. The jacket is three layers high.',
@@ -46,10 +46,10 @@ def main():
         path = ASSETS / 'lang' / (language + '.json')
         strings = json.loads(path.read_text())
         for suffix, values in TEXT.items():
-            strings['create_refinery_n_reactors.ponder.shared.helium_cold_box.' + suffix] = values[i]
+            strings['create_kombinat.ponder.shared.helium_cold_box.' + suffix] = values[i]
         for suffix, values in EXTRA.items():
-            strings['create_refinery_n_reactors.ponder.shared.' + suffix] = values[i]
-        strings['create_refinery_n_reactors.ponder.helium_cold_box.header'] = TEXT['title'][i]
+            strings['create_kombinat.ponder.shared.' + suffix] = values[i]
+        strings['create_kombinat.ponder.helium_cold_box.header'] = TEXT['title'][i]
         path.write_text(json.dumps(strings, ensure_ascii=False, indent=2) + '\n')
     path = ASSETS / 'ponder/tutorials.json'
     tutorials = json.loads(path.read_text())

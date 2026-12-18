@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "create_kombinat:instrument_panel"
+    },
+    {
+      "item": "create_kombinat:instrument_link"
+    },
+    {
+      "item": "create:electron_tube"
+    }
+  ],
+  "result": {
+    "id": "create_kombinat:dcs_terminal",
+    "count": 2
+  }
+}

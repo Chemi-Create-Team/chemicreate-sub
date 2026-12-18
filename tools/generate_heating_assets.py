@@ -40,11 +40,11 @@ for lang,i in [('en_us',0),('ja_jp',1)]:
  p=A/'lang'/f'{lang}.json';d=json.loads(p.read_text())
  for k,v in list(d.items()):
   if isinstance(v,str):d[k]=v.replace('反応原料予熱器','流体熱交換器').replace('反応予熱器','流体熱交換器').replace('工程加熱器','工業用加熱器').replace('Reaction-feed preheater','Fluid heat exchanger').replace('Process heater','Industrial heater')
- d['block.create_refinery_n_reactors.process_heater']=('Compact heater','小型加熱器')[i]
- d['block.create_refinery_n_reactors.reactor_preheater']=('Fluid heat exchanger manifold support','流体熱交換器の接続架台')[i]
+ d['block.create_kombinat.process_heater']=('Compact heater','小型加熱器')[i]
+ d['block.create_kombinat.reactor_preheater']=('Fluid heat exchanger manifold support','流体熱交換器の接続架台')[i]
  phrases={'target':('Target temperature','目標温度'),'performance':('Target %s °C; flow %s mB/s; maximum %s J/s; transferred %s J/s','目標 %s ℃・最大流量 %s mB/秒・最大熱量 %s J/秒・直近の移動熱量 %s J/秒'),'heater_ports':('Feed: %s side, low; outlet: %s side, high; fuel: front, bottom left; shaft and power terminals: burner','原料：%s面の下段・出口：%s面の上段・燃料：正面の下段左・シャフトと電源端子：正面下段中央のバーナー'),'exchanger_ports':('Cold stream: controller inlet/outlet; hot stream: west/east of first tube section','低温側：制御部の入口／出口・高温側：最初の管束段の西入口／東出口'),'energy':('Electric: %s kW at %s V; stored %s kJ; fuel %s mB','電力：%s kW（%s V）・蓄熱 %s kJ・燃料 %s mB')}
  for n in range(4):phrases['buffer_'+str(n)]=(('Cold inlet','Cold outlet','Hot inlet','Hot outlet')[n]+': %s (%s mB)',('低温入口','低温出口','高温入口','高温出口')[n]+'：%s（%s mB）')
- for k,v in phrases.items():d['heating.create_refinery_n_reactors.'+k]=v[i]
- for k,v in {'feed':('Waiting for fluid','流体待ち'),'energy':('Insufficient fuel / electric power','燃料・電力不足'),'output':('Outlet buffers are full or contain another fluid','出口満杯、または別の流体が残っています'),'heating':('Heating','加熱中'),'exchange':('Exchanging heat','熱交換中'),'two_streams':('Supply both hot and cold streams','高温・低温の両系統へ流体を供給してください'),'bypass':('Flowing without heat transfer; check temperatures','通液中・熱移動なし。現在温度と目標温度を確認してください')}.items():d['reactor.create_refinery_n_reactors.status.'+k]=v[i]
+ for k,v in phrases.items():d['heating.create_kombinat.'+k]=v[i]
+ for k,v in {'feed':('Waiting for fluid','流体待ち'),'energy':('Insufficient fuel / electric power','燃料・電力不足'),'output':('Outlet buffers are full or contain another fluid','出口満杯、または別の流体が残っています'),'heating':('Heating','加熱中'),'exchange':('Exchanging heat','熱交換中'),'two_streams':('Supply both hot and cold streams','高温・低温の両系統へ流体を供給してください'),'bypass':('Flowing without heat transfer; check temperatures','通液中・熱移動なし。現在温度と目標温度を確認してください')}.items():d['reactor.create_kombinat.status.'+k]=v[i]
  write(p,d)
 print('Generated the heating textures, heat-exchanger artwork and heating translations')

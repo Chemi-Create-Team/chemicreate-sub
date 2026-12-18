@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "create_kombinat:block/molecular_sieve_adsorber/skid_1"
+    },
+    "facing=east": {
+      "model": "create_kombinat:block/molecular_sieve_adsorber/skid_1",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "create_kombinat:block/molecular_sieve_adsorber/skid_1",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "create_kombinat:block/molecular_sieve_adsorber/skid_1",
+      "y": 270
+    }
+  }
+}

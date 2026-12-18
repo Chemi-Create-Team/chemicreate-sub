@@ -25,7 +25,7 @@ public final class HighVoltageCableItem extends WireSpoolItem {
         var state = level.getBlockState(pos);
         if (player.isShiftKeyDown() || !(state.getBlock() instanceof TransmissionTowerBlock tower)) return super.useOn(context);
         if (context.getClickedFace() != Direction.UP) {
-            if (!level.isClientSide) player.displayClientMessage(Component.translatable("transmission_tower.create_refinery_n_reactors.use_top"), true);
+            if (!level.isClientSide) player.displayClientMessage(Component.translatable("transmission_tower.create_kombinat.use_top"), true);
             return InteractionResult.sidedSuccess(level.isClientSide);
         }
 

@@ -1,0 +1,20 @@
+{
+  "type": "create_kombinat:pressure_reaction",
+  "ingredients": [
+    {
+      "type": "neoforge:single",
+      "fluid": "create_kombinat:neutralized_wastewater",
+      "amount": 1000
+    },
+    {
+      "item": "create_kombinat:water_treatment_flocculant"
+    }
+  ],
+  "results": [
+    {
+      "id": "create_kombinat:clarified_water",
+      "amount": 1000
+    }
+  ],
+  "processing_time": 160
+}

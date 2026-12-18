@@ -48,10 +48,10 @@ path.write_bytes((json.dumps(catalog, ensure_ascii=False, indent=2).replace('\n'
 
 for language, index in (('en_us', 0), ('ja_jp', 1), ('zh_cn', 2)):
     path = A / 'lang' / f'{language}.json'; raw = path.read_bytes().decode('utf-8'); newline = '\r\n' if '\r\n' in raw else '\n'; strings = json.loads(raw)
-    prefix = f'create_refinery_n_reactors.ponder.shared.guide.{ID}.'
+    prefix = f'create_kombinat.ponder.shared.guide.{ID}.'
     for key in [key for key in strings if key.startswith(prefix)]: del strings[key]
     for key, values in TEXTS.items(): strings[prefix + key] = values[index]
-    strings[f'create_refinery_n_reactors.ponder.plant_{ID}.header'] = TEXTS['title'][index]
+    strings[f'create_kombinat.ponder.plant_{ID}.header'] = TEXTS['title'][index]
     path.write_bytes((json.dumps(strings, ensure_ascii=False, indent=2).replace('\n', newline) + newline).encode('utf-8'))
 
 print('Generated the spent-fuel reprocessing Ponder')

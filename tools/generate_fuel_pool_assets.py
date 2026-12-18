@@ -6,9 +6,9 @@ from minecraft_style import grain
 from generate_petrochemical_ponder import Structure, OUT
 
 ROOT = Path(__file__).resolve().parents[1]
-A = ROOT / 'atomics/src/main/resources/assets/create_refinery_n_reactors'
-D = ROOT / 'atomics/src/main/resources/data/create_refinery_n_reactors'
-NS = 'create_refinery_n_reactors:'
+A = ROOT / 'atomics/src/main/resources/assets/create_kombinat'
+D = ROOT / 'atomics/src/main/resources/data/create_kombinat'
+NS = 'create_kombinat:'
 
 
 def write(path, value):
@@ -43,30 +43,30 @@ def models():
 
 
 TEXT = {
- 'block.create_refinery_n_reactors.fuel_pool': ('Fuel Pool Rack', '燃料プールラック'),
- 'fuel_pool.create_refinery_n_reactors.rods': ('Fuel rods: %s fresh, %s spent / %s', '燃料棒 新%s・使用済%s／%s本'),
- 'fuel_pool.create_refinery_n_reactors.water': ('Water %s / %s mB | %s', '水：%s / %s mB｜%s'),
- 'fuel_pool.create_refinery_n_reactors.fault': ('Check structure at %s, %s, %s', '構造を確認：%s, %s, %s'),
- 'fuel_pool.create_refinery_n_reactors.status.size': ('Arrange 2–9 by 2–9 rack tiles', 'ラックを縦横2～9枚の長方形に並べてください'),
- 'fuel_pool.create_refinery_n_reactors.status.wall': ('Enclose with stainless steel blocks, 23 blocks tall', 'ステンレス鋼ブロックで高さ23の壁を囲んでください'),
- 'fuel_pool.create_refinery_n_reactors.status.blocked': ('Remove the obstruction above the racks', 'ラックの上22ブロックの障害物を除いてください'),
- 'fuel_pool.create_refinery_n_reactors.status.unloaded': ('Waiting for the entire basin to load', '水槽全体のチャンク読込を待機中'),
- 'fuel_pool.create_refinery_n_reactors.status.water': ('Low water: supply 22,000 mB per rack', '水位不足：ラック1枚につき22,000 mB以上必要'),
- 'fuel_pool.create_refinery_n_reactors.status.hot': ('Hot water: recirculate below 90 °C', '水温上昇：90 ℃未満へ循環冷却してください'),
- 'fuel_pool.create_refinery_n_reactors.status.cooling': ('Storing spent fuel; cooling water warming', '使用済み燃料を保管中・冷却水が昇温'),
- 'fuel_pool.create_refinery_n_reactors.status.ready': ('Pool ready for fuel handling', '燃料プール使用可能'),
- 'display.create_refinery_n_reactors.pool_fresh': ('Pool: fresh rods', '燃料プール：新燃料棒'),
- 'display.create_refinery_n_reactors.pool_spent': ('Pool: spent rods', '燃料プール：使用済み燃料棒'),
- 'display.create_refinery_n_reactors.pool_cells': ('Pool: rack tiles', '燃料プール：ラック枚数'),
- 'display.create_refinery_n_reactors.pool_heat': ('Pool: residual heat (W)', '燃料プール：残留熱（W）'),
- 'display.create_refinery_n_reactors.pool_temperature': ('Pool water temperature (°C)', '燃料プール：水温（℃）'),
- 'create_refinery_n_reactors.ponder.fuel_pool.header': ('An open spent fuel pool', '開放型の使用済み燃料プール'),
- 'create_refinery_n_reactors.ponder.shared.fuel_pool.title': ('An open spent fuel pool', '開放型の使用済み燃料プール'),
- 'create_refinery_n_reactors.ponder.shared.fuel_pool.structure': ('Lay 2–9 by 2–9 rack tiles. Enclose them in stainless-steel-block walls, 23 blocks high from the rack floor, leaving the 22 blocks above each rack empty.', 'ラックを縦横2～9枚の長方形に並べ、床と同じ高さから23段のステンレス鋼ブロックで囲みます。ラックの上22ブロックは空けてください。'),
- 'create_refinery_n_reactors.ponder.shared.fuel_pool.water': ('Supply water beneath the racks, at least 22,000 mB per rack.', 'ラック下面へ水を送り、1枚につき22,000 mB以上を確保します。'),
- 'create_refinery_n_reactors.ponder.shared.fuel_pool.rods': ('Each rack stores four fuel assemblies. Use the crane to load and unload them.', 'ラック1枚に燃料棒を4本保管できます。クレーンで出し入れします。'),
- 'create_refinery_n_reactors.ponder.shared.fuel_pool.cooling': ('Spent rods warm the coolant. Pump warm water through external cooling and return it below 90 °C. Low water or a broken wall stops loading without deleting stored rods.', '使用済み燃料の熱を外部の冷却設備へ循環して逃がします。水温90 ℃以上・水位不足・壁の破損で装荷が止まります。保管中の燃料は残ります。'),
- 'create_refinery_n_reactors.ponder.shared.fuel_pool.display': ('Check rods and water with goggles. Send detailed readings through Display Links.', '燃料棒と水の状態はゴーグルで確認します。詳しい値はディスプレイリンクへ送れます。')
+ 'block.create_kombinat.fuel_pool': ('Fuel Pool Rack', '燃料プールラック'),
+ 'fuel_pool.create_kombinat.rods': ('Fuel rods: %s fresh, %s spent / %s', '燃料棒 新%s・使用済%s／%s本'),
+ 'fuel_pool.create_kombinat.water': ('Water %s / %s mB | %s', '水：%s / %s mB｜%s'),
+ 'fuel_pool.create_kombinat.fault': ('Check structure at %s, %s, %s', '構造を確認：%s, %s, %s'),
+ 'fuel_pool.create_kombinat.status.size': ('Arrange 2–9 by 2–9 rack tiles', 'ラックを縦横2～9枚の長方形に並べてください'),
+ 'fuel_pool.create_kombinat.status.wall': ('Enclose with stainless steel blocks, 23 blocks tall', 'ステンレス鋼ブロックで高さ23の壁を囲んでください'),
+ 'fuel_pool.create_kombinat.status.blocked': ('Remove the obstruction above the racks', 'ラックの上22ブロックの障害物を除いてください'),
+ 'fuel_pool.create_kombinat.status.unloaded': ('Waiting for the entire basin to load', '水槽全体のチャンク読込を待機中'),
+ 'fuel_pool.create_kombinat.status.water': ('Low water: supply 22,000 mB per rack', '水位不足：ラック1枚につき22,000 mB以上必要'),
+ 'fuel_pool.create_kombinat.status.hot': ('Hot water: recirculate below 90 °C', '水温上昇：90 ℃未満へ循環冷却してください'),
+ 'fuel_pool.create_kombinat.status.cooling': ('Storing spent fuel; cooling water warming', '使用済み燃料を保管中・冷却水が昇温'),
+ 'fuel_pool.create_kombinat.status.ready': ('Pool ready for fuel handling', '燃料プール使用可能'),
+ 'display.create_kombinat.pool_fresh': ('Pool: fresh rods', '燃料プール：新燃料棒'),
+ 'display.create_kombinat.pool_spent': ('Pool: spent rods', '燃料プール：使用済み燃料棒'),
+ 'display.create_kombinat.pool_cells': ('Pool: rack tiles', '燃料プール：ラック枚数'),
+ 'display.create_kombinat.pool_heat': ('Pool: residual heat (W)', '燃料プール：残留熱（W）'),
+ 'display.create_kombinat.pool_temperature': ('Pool water temperature (°C)', '燃料プール：水温（℃）'),
+ 'create_kombinat.ponder.fuel_pool.header': ('An open spent fuel pool', '開放型の使用済み燃料プール'),
+ 'create_kombinat.ponder.shared.fuel_pool.title': ('An open spent fuel pool', '開放型の使用済み燃料プール'),
+ 'create_kombinat.ponder.shared.fuel_pool.structure': ('Lay 2–9 by 2–9 rack tiles. Enclose them in stainless-steel-block walls, 23 blocks high from the rack floor, leaving the 22 blocks above each rack empty.', 'ラックを縦横2～9枚の長方形に並べ、床と同じ高さから23段のステンレス鋼ブロックで囲みます。ラックの上22ブロックは空けてください。'),
+ 'create_kombinat.ponder.shared.fuel_pool.water': ('Supply water beneath the racks, at least 22,000 mB per rack.', 'ラック下面へ水を送り、1枚につき22,000 mB以上を確保します。'),
+ 'create_kombinat.ponder.shared.fuel_pool.rods': ('Each rack stores four fuel assemblies. Use the crane to load and unload them.', 'ラック1枚に燃料棒を4本保管できます。クレーンで出し入れします。'),
+ 'create_kombinat.ponder.shared.fuel_pool.cooling': ('Spent rods warm the coolant. Pump warm water through external cooling and return it below 90 °C. Low water or a broken wall stops loading without deleting stored rods.', '使用済み燃料の熱を外部の冷却設備へ循環して逃がします。水温90 ℃以上・水位不足・壁の破損で装荷が止まります。保管中の燃料は残ります。'),
+ 'create_kombinat.ponder.shared.fuel_pool.display': ('Check rods and water with goggles. Send detailed readings through Display Links.', '燃料棒と水の状態はゴーグルで確認します。詳しい値はディスプレイリンクへ送れます。')
 }
 
 

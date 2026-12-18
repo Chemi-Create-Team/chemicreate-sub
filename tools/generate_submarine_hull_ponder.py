@@ -41,6 +41,6 @@ for lang, index in (('en_us', 0), ('ja_jp', 1)):
     p = A / 'lang' / f'{lang}.json'
     raw = p.read_bytes().decode('utf-8'); newline = '\r\n' if '\r\n' in raw else '\n'
     strings = json.loads(raw)
-    for key, text in TEXTS.items(): strings[f'create_refinery_n_reactors.ponder.shared.guide.{ID}.{key}'] = text[index]
-    strings[f'create_refinery_n_reactors.ponder.plant_{ID}.header'] = TEXTS['title'][index]
+    for key, text in TEXTS.items(): strings[f'create_kombinat.ponder.shared.guide.{ID}.{key}'] = text[index]
+    strings[f'create_kombinat.ponder.plant_{ID}.header'] = TEXTS['title'][index]
     p.write_bytes((json.dumps(strings, ensure_ascii=False, indent=2).replace('\n', newline) + newline).encode('utf-8'))

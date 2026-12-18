@@ -7,8 +7,8 @@ from pathlib import Path
 from nbtlib import Compound, Int, List, String, load
 
 ROOT = Path(__file__).resolve().parents[1]
-ASSETS = ROOT / 'src/main/resources/assets/create_refinery_n_reactors/ponder'
-NS = 'create_refinery_n_reactors:'
+ASSETS = ROOT / 'src/main/resources/assets/create_kombinat/ponder'
+NS = 'create_kombinat:'
 
 
 def move_drives(path):

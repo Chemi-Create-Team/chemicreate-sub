@@ -1,0 +1,26 @@
+{
+  "type": "create_kombinat:pressure_reaction",
+  "heat_requirement": "heated",
+  "ingredients": [
+    {
+      "item": "create_kombinat:zirconium_sulfate_hydrate"
+    }
+  ],
+  "results": [
+    {
+      "id": "create_kombinat:zirconyl_sulfate"
+    },
+    {
+      "id": "create_kombinat:sulfur_trioxide",
+      "amount": 250
+    },
+    {
+      "id": "minecraft:water",
+      "amount": 267000,
+      "components": {
+        "create_kombinat:temperature_k": 573.15,
+        "create_kombinat:pressure_pa": 101325
+      }
+    }
+  ]
+}

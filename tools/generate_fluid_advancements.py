@@ -11,7 +11,7 @@ from pathlib import Path
 from generate_process_gas_buckets import gas_entries
 
 R = Path(__file__).resolve().parents[1]
-NS = 'create_refinery_n_reactors'
+NS = 'create_kombinat'
 A = R / 'src/main/resources/assets' / NS
 FOLDER = R / 'src/main/resources/data' / NS / 'advancement/fluids'
 LANGUAGES = ('en_us', 'ja_jp', 'zh_cn')

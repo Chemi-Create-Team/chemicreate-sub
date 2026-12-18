@@ -1,0 +1,29 @@
+{
+  "type": "create_kombinat:entrained_gasification",
+  "ingredient": {
+    "tag": "create_kombinat:gasifier_fuels"
+  },
+  "steam": {
+    "type": "create_kombinat:fluid_state",
+    "fluid": "minecraft:water",
+    "phase": "gas",
+    "amount": 375
+  },
+  "duration": 40,
+  "steam_carryover": 125,
+  "carbon": 250,
+  "sulfur": [
+    {
+      "ingredient": {
+        "item": "minecraft:coal"
+      },
+      "permille": 10
+    },
+    {
+      "ingredient": {
+        "tag": "c:coal_coke"
+      },
+      "permille": 6
+    }
+  ]
+}

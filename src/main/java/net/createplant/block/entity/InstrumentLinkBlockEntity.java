@@ -34,7 +34,7 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /** An instrument link's state: its frequency (whose plant network it joins), and the device (machine, valve or pipe) it reads, re-resolved once a second. */
 public class InstrumentLinkBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation, GoggleSpec.Source {
-    private static final String KEY="dcs.create_refinery_n_reactors.";
+    private static final String KEY="dcs.create_kombinat.";
     private UUID network,owner;
     private BlockPos device;
     private String type="",tag="",networkName="";

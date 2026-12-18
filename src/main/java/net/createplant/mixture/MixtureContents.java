@@ -11,7 +11,7 @@ import net.minecraft.resources.ResourceLocation;
 /** Absolute component volumes; sorting also defines deterministic largest-remainder ties. */
 public record MixtureContents(Map<ResourceLocation, Integer> amounts) {
     public static final MixtureContents EMPTY = new MixtureContents(Map.of());
-    public static final Codec<MixtureContents> CODEC = Codec.unboundedMap(ResourceLocation.CODEC, Codec.INT).flatXmap(map -> {
+    public static final Codec<MixtureContents> CODEC = Codec.unboundedMap(net.createplant.registry.LegacyIdMigration.ID, Codec.INT).flatXmap(map -> {
         try { return DataResult.success(new MixtureContents(map)); }
         catch (IllegalArgumentException | ArithmeticException error) { return DataResult.error(error::getMessage); }
     }, contents -> DataResult.success(contents.amounts));

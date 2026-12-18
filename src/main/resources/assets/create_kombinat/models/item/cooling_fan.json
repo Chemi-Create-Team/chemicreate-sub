@@ -1,0 +1,166 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        225,
+        0
+      ],
+      "scale": [
+        0.36,
+        0.36,
+        0.36
+      ]
+    },
+    "ground": {
+      "scale": [
+        0.2,
+        0.2,
+        0.2
+      ],
+      "translation": [
+        0,
+        3,
+        0
+      ]
+    },
+    "fixed": {
+      "scale": [
+        0.4,
+        0.4,
+        0.4
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        75,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        2.5,
+        0
+      ],
+      "scale": [
+        0.2,
+        0.2,
+        0.2
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        45,
+        0
+      ],
+      "scale": [
+        0.25,
+        0.25,
+        0.25
+      ]
+    }
+  },
+  "loader": "neoforge:composite",
+  "textures": {
+    "particle": "create_kombinat:block/chemical/fan_hub"
+  },
+  "children": {
+    "support": {
+      "parent": "create_kombinat:block/cooling_fan/block"
+    },
+    "rotor": {
+      "parent": "create_kombinat:block/cooling_fan/rotor"
+    },
+    "blade_0": {
+      "parent": "create_kombinat:block/cooling_fan/blade",
+      "transform": {
+        "origin": "center",
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "blade_45": {
+      "parent": "create_kombinat:block/cooling_fan/blade",
+      "transform": {
+        "origin": "center",
+        "rotation": [
+          0,
+          45,
+          0
+        ]
+      }
+    },
+    "blade_90": {
+      "parent": "create_kombinat:block/cooling_fan/blade",
+      "transform": {
+        "origin": "center",
+        "rotation": [
+          0,
+          90,
+          0
+        ]
+      }
+    },
+    "blade_135": {
+      "parent": "create_kombinat:block/cooling_fan/blade",
+      "transform": {
+        "origin": "center",
+        "rotation": [
+          0,
+          135,
+          0
+        ]
+      }
+    },
+    "blade_180": {
+      "parent": "create_kombinat:block/cooling_fan/blade",
+      "transform": {
+        "origin": "center",
+        "rotation": [
+          0,
+          180,
+          0
+        ]
+      }
+    },
+    "blade_225": {
+      "parent": "create_kombinat:block/cooling_fan/blade",
+      "transform": {
+        "origin": "center",
+        "rotation": [
+          0,
+          225,
+          0
+        ]
+      }
+    },
+    "blade_270": {
+      "parent": "create_kombinat:block/cooling_fan/blade",
+      "transform": {
+        "origin": "center",
+        "rotation": [
+          0,
+          270,
+          0
+        ]
+      }
+    },
+    "blade_315": {
+      "parent": "create_kombinat:block/cooling_fan/blade",
+      "transform": {
+        "origin": "center",
+        "rotation": [
+          0,
+          315,
+          0
+        ]
+      }
+    }
+  }
+}

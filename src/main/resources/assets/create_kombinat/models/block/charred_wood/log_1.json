@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "create_kombinat:block/charred_wood/log_top_1",
+    "side": "create_kombinat:block/charred_wood/log_side_1"
+  }
+}

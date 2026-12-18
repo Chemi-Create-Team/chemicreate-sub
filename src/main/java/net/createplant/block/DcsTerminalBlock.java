@@ -105,7 +105,7 @@ public class DcsTerminalBlock extends FaceAttachedHorizontalDirectionalBlock imp
         if (hit.getDirection()!=front(state) || !(level.getBlockEntity(pos) instanceof DcsTerminalBlockEntity terminal)) return InteractionResult.PASS;
         int slot=slotAt(state,pos,hit.getLocation());
         if (!terminal.slots[slot].present) return InteractionResult.PASS;
-        if (terminal.slots[slot].network==null) player.displayClientMessage(Component.translatable("dcs.create_refinery_n_reactors.terminal.no_network"),true);
+        if (terminal.slots[slot].network==null) player.displayClientMessage(Component.translatable("dcs.create_kombinat.terminal.no_network"),true);
         else if (level.isClientSide) DcsClient.openPid(pos,slot);
         return InteractionResult.sidedSuccess(level.isClientSide);
     }

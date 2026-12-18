@@ -40,7 +40,7 @@ public class FuelCellBlock extends SimpleElectricalDeviceBlock<FuelCellDevice> i
     @Override public Map<Integer, Vec3> getNodePositions(Level level, BlockPos pos, BlockState state) { return NODES.getNodes(state.getValue(FACING)); }
     @Override public Vec3 getNodePosition(Level level, BlockPos pos, BlockState state, int node) { return NODES.getNodePos(state.getValue(FACING), node); }
     @Override public MutableComponent getNodeLabel(Level level, BlockPos pos, BlockState state, int node) {
-        return Component.translatable("fuel_cell.create_refinery_n_reactors.terminal." + (node == 0 ? "positive" : "negative"));
+        return Component.translatable("fuel_cell.create_kombinat.terminal." + (node == 0 ? "positive" : "negative"));
     }
     @Override protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) { return SHAPE; }
     @Override public Class<FuelCellBlockEntity> getBlockEntityClass() { return FuelCellBlockEntity.class; }

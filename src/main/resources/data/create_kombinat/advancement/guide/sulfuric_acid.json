@@ -1,0 +1,45 @@
+{
+  "display": {
+    "icon": {
+      "id": "create_kombinat:sulfuric_acid_bucket"
+    },
+    "title": {
+      "translate": "advancement.create_kombinat.guide.sulfuric_acid"
+    },
+    "description": {
+      "translate": "advancement.create_kombinat.guide.sulfuric_acid.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "parent": "create_kombinat:guide/electrolysis",
+  "criteria": {
+    "dilute_sulfuric_acid_bucket": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_kombinat:dilute_sulfuric_acid_bucket"
+          }
+        ]
+      }
+    },
+    "sulfuric_acid_bucket": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_kombinat:sulfuric_acid_bucket"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "dilute_sulfuric_acid_bucket",
+      "sulfuric_acid_bucket"
+    ]
+  ]
+}

@@ -275,13 +275,13 @@ public final class WetProcessBlockEntity extends KineticBlockEntity implements G
     @Override public boolean addToGoggleTooltip(List<Component> lines, boolean sneaking) { return true; }
 
     @Override public GoggleSpec.Readout readout() {
-        String key = "wet_process.create_refinery_n_reactors.";
+        String key = "wet_process.create_kombinat.";
         boolean running = status.equals("clarifying") || status.equals("dirty") || status.equals("turbulent");
         var slots = List.of(GoggleSpec.slot("feed", tanks[0].getFluid(), capacity()), GoggleSpec.slot("mud", tanks[1].getFluid(), capacity()), GoggleSpec.slot("clear", tanks[2].getFluid(), capacity()));
         var items = new java.util.ArrayList<Component>();
         for (int slot = 0; slot < this.items.getSlots(); slot++) {
             var stack = this.items.getStackInSlot(slot);
-            if (!stack.isEmpty()) items.add(Component.translatable("reactor.create_refinery_n_reactors.item_input", stack.getHoverName(), stack.getCount()));
+            if (!stack.isEmpty()) items.add(Component.translatable("reactor.create_kombinat.item_input", stack.getHoverName(), stack.getCount()));
         }
         var shown = tanks[0].isEmpty() ? tanks[2].getFluid() : tanks[0].getFluid();
         var drive = GoggleSpec.joined(GoggleSpec.text("drive", Math.round(Math.abs(getSpeed()))), Component.translatable(key + "separation", 100 - impurity(getSpeed()) / 10));

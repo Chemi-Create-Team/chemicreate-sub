@@ -81,7 +81,7 @@ def remap(src,ramp,lo=0,hi=None):
             if a: px[x,y]=(*ramp[min(len(ramp)-1,int((0.3*r+0.59*g+0.11*b-a0)/(a1-a0+1e-9)*len(ramp)))],a)
     return im
 if __name__=='__main__':
-    T=pathlib.Path(__file__).resolve().parent.parent/'src/main/resources/assets/create_refinery_n_reactors/textures/block'
+    T=pathlib.Path(__file__).resolve().parent.parent/'src/main/resources/assets/create_kombinat/textures/block'
     out=pathlib.Path(sys.argv[1]) if len(sys.argv)>1 else T
     jobs={
         'fin_fan/wet_end_sheet':lambda:casing(16,1),

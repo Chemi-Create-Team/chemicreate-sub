@@ -27,7 +27,7 @@ import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
 import static net.createplant.block.ForcedDraftCoolerBlock.*;
 
 public final class ForcedDraftCoolerBlockEntity extends KineticBlockEntity implements GoggleSpec.Source {
-    static final String KEY = "cooler.create_refinery_n_reactors.";
+    static final String KEY = "cooler.create_kombinat.";
     private final ThermalFluidTank hot = new ThermalFluidTank(4000, stack -> setChanged());
     private final ThermalFluidTank cold = new ThermalFluidTank(4000, stack -> setChanged());
 

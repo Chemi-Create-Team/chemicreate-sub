@@ -154,7 +154,7 @@ public class BatteryTerminalBlockEntity extends SmartBlockEntity implements IHav
     @Override public boolean addToGoggleTooltip(List<Component> text, boolean sneaking) { return true; }
 
     @Override public GoggleSpec.Readout readout() {
-        String key = "battery.create_refinery_n_reactors.";
+        String key = "battery.create_kombinat.";
         String shown = status();
         var name = shown.equals("structure") ? "structure." + structure : shown;
         boolean running = shown.equals("charging") || shown.equals("discharging");

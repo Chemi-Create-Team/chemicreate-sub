@@ -1,0 +1,39 @@
+{
+  "display": {
+    "icon": {
+      "id": "create_kombinat:hydrogen_sulfide_bucket"
+    },
+    "title": {
+      "translate": "fluid.create_kombinat.hydrogen_sulfide"
+    },
+    "description": {
+      "translate": "advancement.create_kombinat.fluid.gas",
+      "with": [
+        {
+          "translate": "fluid.create_kombinat.hydrogen_sulfide"
+        }
+      ]
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "parent": "create_kombinat:fluids/gases",
+  "criteria": {
+    "bucket": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_kombinat:hydrogen_sulfide_bucket"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "bucket"
+    ]
+  ]
+}

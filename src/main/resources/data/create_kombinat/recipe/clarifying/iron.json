@@ -1,0 +1,21 @@
+{
+  "type": "create_kombinat:clarifying",
+  "processing_time": 200,
+  "ingredients": [
+    {
+      "type": "neoforge:single",
+      "fluid": "create_kombinat:iron_leach_slurry",
+      "amount": 1000
+    }
+  ],
+  "results": [
+    {
+      "id": "create_kombinat:iron_sulfate_solution",
+      "amount": 750
+    },
+    {
+      "id": "create_kombinat:tailings_mud",
+      "count": 2
+    }
+  ]
+}

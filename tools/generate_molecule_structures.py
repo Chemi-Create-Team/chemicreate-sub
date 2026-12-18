@@ -9,7 +9,7 @@ from rdkit import Chem, RDLogger
 from rdkit.Chem import AllChem, rdDepictor
 
 ROOT = Path(__file__).resolve().parents[1]
-MOD = "create_refinery_n_reactors"
+MOD = "create_kombinat"
 DATA = ROOT / "src/main/resources/data" / MOD / "chemistry"
 INPUT = ROOT / "tools/data/molecule_structures.json"
 RDLogger.DisableLog("rdApp.warning")

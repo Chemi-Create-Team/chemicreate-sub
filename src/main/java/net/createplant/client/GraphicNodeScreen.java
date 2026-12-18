@@ -20,7 +20,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
  * The server checks everything again; this screen only keeps the restart threshold below the target.
  */
 public class GraphicNodeScreen extends AbstractSimiScreen {
-    private static final String KEY="gp.create_refinery_n_reactors.node.";
+    private static final String KEY="gp.create_kombinat.node.";
     private static final int RED=0xffd03a30,INK=0xff555555;
     private final BlockPos controller;
     private final int index;

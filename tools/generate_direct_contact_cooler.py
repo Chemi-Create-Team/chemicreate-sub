@@ -11,8 +11,8 @@ from pathlib import Path
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
-ASSETS = ROOT / 'src/main/resources/assets/create_refinery_n_reactors'
-MOD = 'create_refinery_n_reactors:'
+ASSETS = ROOT / 'src/main/resources/assets/create_kombinat'
+MOD = 'create_kombinat:'
 NAME = 'direct_contact_cooler'
 LO, HI = -14, 30                       # shell faces, 2 px inside the 3x3 so the ports end flush with it
 T = lambda n: MOD + 'block/' + NAME + '/' + n

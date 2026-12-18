@@ -12,7 +12,7 @@ from generate_plant_tank_assets import A, D, NS, write
 import generate_petrochemical_ponder as ponder
 
 REACTION = 'reaction_tower'
-K = 'create_refinery_n_reactors'
+K = 'create_kombinat'
 WALL, FLOOR, ROOF = 6, 2, 2
 # The hatch in the middle of the roof, 22 px across, as the stirred tank's: its span in tower pixels (the tower is 48 px across).
 HATCH = (13, 35)  # ReactionTowerBlock.HATCH_MIN, HATCH_MAX

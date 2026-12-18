@@ -174,7 +174,7 @@ public class FuelCellBlockEntity extends SmartBlockEntity implements IHaveGoggle
     @Override public boolean addToGoggleTooltip(List<Component> text, boolean sneaking) { return true; }
 
     @Override public GoggleSpec.Readout readout() {
-        String key = "fuel_cell.create_refinery_n_reactors.";
+        String key = "fuel_cell.create_kombinat.";
         var status = status();
         boolean running = status.equals("running");
         var tanks = List.of(GoggleSpec.slot("hydrogen", hydrogen, CAPACITY), GoggleSpec.slot("oxygen", oxygen, CAPACITY), GoggleSpec.slot("water", water, CAPACITY));

@@ -6,8 +6,8 @@ import generate_petrochemical_ponder as p
 from generate_electrolysis_cell import write
 
 ROOT = Path(__file__).resolve().parents[1]
-A = ROOT / 'src/main/resources/assets/create_refinery_n_reactors'
-NS = 'create_refinery_n_reactors:'
+A = ROOT / 'src/main/resources/assets/create_kombinat'
+NS = 'create_kombinat:'
 
 
 def pipe(s, x, y, z, *sides):

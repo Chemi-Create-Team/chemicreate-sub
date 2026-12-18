@@ -1,7 +1,7 @@
 {
   "replace": false,
   "values": [
-    "create_refinery_n_reactors:bauxite_ore",
-    "create_refinery_n_reactors:deepslate_bauxite_ore"
+    "create_kombinat:bauxite_ore",
+    "create_kombinat:deepslate_bauxite_ore"
   ]
 }

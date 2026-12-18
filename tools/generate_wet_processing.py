@@ -5,7 +5,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 import generate_petrochemical_ponder as p
 from generate_world_liquids import bucket_image
-R=Path(__file__).resolve().parents[1];A=R/'src/main/resources/assets/create_refinery_n_reactors';D=R/'src/main/resources/data/create_refinery_n_reactors';NS='create_refinery_n_reactors:'
+R=Path(__file__).resolve().parents[1];A=R/'src/main/resources/assets/create_kombinat';D=R/'src/main/resources/data/create_kombinat';NS='create_kombinat:'
 PARTS={
 'clarifier_feed_port':('Clarifier Bottom Feed','沈殿池の底面流入口','沉淀池底部进料口'),
 'overflow_weir':('Clarifier Overflow Weir','沈殿池の越流堰','沉淀池溢流堰'),
@@ -98,20 +98,20 @@ def recipes():
   write(D/f'recipe/{name}.json',{'type':'minecraft:crafting_shaped','category':'misc','pattern':pattern,'key':key,'result':{'id':NS+name,'count':count}})
 
 def translations():
- texts={'block.create_refinery_n_reactors.'+n:v for n,v in PARTS.items()}
+ texts={'block.create_kombinat.'+n:v for n,v in PARTS.items()}
  texts.update({
- 'item.create_refinery_n_reactors.tailings_mud':('Tailings Mud','尾鉱泥','尾矿泥'),
- 'item.create_refinery_n_reactors.flocculant':('Polymer Flocculant','高分子凝集剤','高分子絮凝剂'),
- 'menu.create_refinery_n_reactors.facility_constructor.basin_diameter':('Diameter: %s m','直径：%s m','直径：%s m'),
- 'menu.create_refinery_n_reactors.facility_constructor.basin_height':('Height: %s m','高さ：%s m','高度：%s m'),
- 'facility.create_refinery_n_reactors.clarifier':('Circular Clarifier','円形沈殿池','圆形沉淀池'),
- 'jei.create_refinery_n_reactors.clarifying':('Slurry Clarification','スラリーの固液分離','矿浆固液分离'),
- 'jei.create_refinery_n_reactors.note.clarifying':('%s ticks at 1–4 RPM. Optional flocculant: 2x speed. Above 4 RPM: dirty overflow, up to 2x electrowinning work.','1〜4 RPMで%s tick。凝集剤は任意・速度2倍。4 RPM超は濁り、電解電力が最大2倍。','1–4 RPM 时 %s tick。可选絮凝剂加速2倍。超过4 RPM使溢流混浊，电解能耗最高2倍。'),
- 'wet_process.create_refinery_n_reactors.dimensions':('Wet process %s × %s × %s','湿式処理設備 %s×%s×%s','湿法处理设备 %s×%s×%s'),
- 'wet_process.create_refinery_n_reactors.impurity':('Suspended impurity %s%%','懸濁不純物 %s%%','悬浮杂质 %s%%'),
- 'wet_process.create_refinery_n_reactors.drive':('%s RPM / %s SU','%s RPM／%s SU','%s RPM／%s SU'),
- 'wet_process.create_refinery_n_reactors.separation':('Separation %s%% · use 1–4 RPM','分離効率 %s%%・推奨1〜4 RPM','分离效率 %s%% · 建议1–4 RPM'),
- 'display.create_refinery_n_reactors.separation':('Clarifier separation efficiency','沈殿池の分離効率','沉淀池分离效率')})
+ 'item.create_kombinat.tailings_mud':('Tailings Mud','尾鉱泥','尾矿泥'),
+ 'item.create_kombinat.flocculant':('Polymer Flocculant','高分子凝集剤','高分子絮凝剂'),
+ 'menu.create_kombinat.facility_constructor.basin_diameter':('Diameter: %s m','直径：%s m','直径：%s m'),
+ 'menu.create_kombinat.facility_constructor.basin_height':('Height: %s m','高さ：%s m','高度：%s m'),
+ 'facility.create_kombinat.clarifier':('Circular Clarifier','円形沈殿池','圆形沉淀池'),
+ 'jei.create_kombinat.clarifying':('Slurry Clarification','スラリーの固液分離','矿浆固液分离'),
+ 'jei.create_kombinat.note.clarifying':('%s ticks at 1–4 RPM. Optional flocculant: 2x speed. Above 4 RPM: dirty overflow, up to 2x electrowinning work.','1〜4 RPMで%s tick。凝集剤は任意・速度2倍。4 RPM超は濁り、電解電力が最大2倍。','1–4 RPM 时 %s tick。可选絮凝剂加速2倍。超过4 RPM使溢流混浊，电解能耗最高2倍。'),
+ 'wet_process.create_kombinat.dimensions':('Wet process %s × %s × %s','湿式処理設備 %s×%s×%s','湿法处理设备 %s×%s×%s'),
+ 'wet_process.create_kombinat.impurity':('Suspended impurity %s%%','懸濁不純物 %s%%','悬浮杂质 %s%%'),
+ 'wet_process.create_kombinat.drive':('%s RPM / %s SU','%s RPM／%s SU','%s RPM／%s SU'),
+ 'wet_process.create_kombinat.separation':('Separation %s%% · use 1–4 RPM','分離効率 %s%%・推奨1〜4 RPM','分离效率 %s%% · 建议1–4 RPM'),
+ 'display.create_kombinat.separation':('Clarifier separation efficiency','沈殿池の分離効率','沉淀池分离效率')})
  states={'structure':('Incomplete tank: check shell, airspace and port directions','未形成：槽壁・内部の空間・ポートの向きを確認','未成型：检查槽壁、内部空间和接口朝向'),
  'capacity':('Stored contents exceed this size; restore the original tank','在庫がこのサイズを超えています。元の大きさへ戻してください','库存超过此尺寸容量，请恢复原尺寸'),
  'feed':('Waiting for slurry','スラリーの供給待ち','等待矿浆'),
@@ -120,12 +120,12 @@ def translations():
  'dirty':('Scraper too fast: contaminated overflow','回転過大：濁った上澄み液を生成','刮泥机转速过高：上清液受到污染'),
  'turbulent':('Turbulence: unchanged slurry overflow','乱流：未分離のスラリーが越流','湍流：未分离矿浆直接溢出'),
  'stagnant':('Settling; stopped scraper locks mud extraction','沈降中：停止しているため汚泥を搬出できません','正在沉降：刮泥机停止，污泥无法排出')}
- for k,v in states.items():texts['wet_process.create_refinery_n_reactors.status.'+k]=v
+ for k,v in states.items():texts['wet_process.create_kombinat.status.'+k]=v
  metals={'copper':('Copper Leach Slurry','銅浸出スラリー','铜浸出矿浆'),'iron':('Iron Leach Slurry','鉄浸出スラリー','铁浸出矿浆'),'zinc':('Zinc Leach Slurry','亜鉛浸出スラリー','锌浸出矿浆'),'tin':('Tin Leach Slurry','錫浸出スラリー','锡浸出矿浆'),'wastewater':('Flocculated Wastewater Slurry','凝集懸濁廃水','絮凝废水浆')}
  for name,v in metals.items():
-  n=name+'_leach_slurry' if name!='wastewater' else 'wastewater_slurry';texts['fluid.create_refinery_n_reactors.'+n]=v
-  texts['block.create_refinery_n_reactors.'+n]=v
-  texts['item.create_refinery_n_reactors.'+n+'_bucket']=(v[0]+' Bucket',v[1]+'入りバケツ',v[2]+'桶')
+  n=name+'_leach_slurry' if name!='wastewater' else 'wastewater_slurry';texts['fluid.create_kombinat.'+n]=v
+  texts['block.create_kombinat.'+n]=v
+  texts['item.create_kombinat.'+n+'_bucket']=(v[0]+' Bucket',v[1]+'入りバケツ',v[2]+'桶')
  for i,lang in enumerate(('en_us','ja_jp','zh_cn')):
   path=A/f'lang/{lang}.json';data=json.loads(path.read_text());data.update({k:v[i] for k,v in texts.items()});write(path,data)
  captions={

@@ -14,7 +14,7 @@ import net.minecraft.nbt.CompoundTag;
 
 /** Assembling and inspecting a horizontal opposed compressor. */
 public final class ReciprocatingPonderScenes {
-    private static final String LANG = "ponder.create_refinery_n_reactors.reciprocating_compressor.";
+    private static final String LANG = "ponder.create_kombinat.reciprocating_compressor.";
 
     private ReciprocatingPonderScenes() { }
 

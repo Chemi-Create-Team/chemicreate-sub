@@ -4,12 +4,12 @@ import json
 from pathlib import Path
 import generate_petrochemical_ponder as p
 
-A=Path(__file__).resolve().parents[1]/'src/main/resources/assets/create_refinery_n_reactors'
-NS='create_refinery_n_reactors:'
+A=Path(__file__).resolve().parents[1]/'src/main/resources/assets/create_kombinat'
+NS='create_kombinat:'
 LABELS={
- 'item.create_refinery_n_reactors.reactor_separator_core':('Reaction Trays','反応棚段','反应塔板'),
- 'jei.create_refinery_n_reactors.tray_reactor':('Heated Tray Reactions','加熱棚段反応','加热塔板反应'),
- 'jei.create_refinery_n_reactors.note.tray_reactor':('%s ticks; one batch per tray layer, no rotation. Burner heat: %s','%s tick、棚段1段につき1バッチ。回転不要。バーナーの熱：%s','%s tick；每层塔板1批，无需旋转。燃烧室热量：%s'),
+ 'item.create_kombinat.reactor_separator_core':('Reaction Trays','反応棚段','反应塔板'),
+ 'jei.create_kombinat.tray_reactor':('Heated Tray Reactions','加熱棚段反応','加热塔板反应'),
+ 'jei.create_kombinat.note.tray_reactor':('%s ticks; one batch per tray layer, no rotation. Burner heat: %s','%s tick、棚段1段につき1バッチ。回転不要。バーナーの熱：%s','%s tick；每层塔板1批，无需旋转。燃烧室热量：%s'),
 }
 
 
@@ -130,9 +130,9 @@ def catalogue_and_text():
         path=A/f'lang/{locale}.json';raw=path.read_bytes().decode();nl='\r\n' if '\r\n' in raw else '\n';strings=json.loads(raw)
         for key,words in LABELS.items():strings[key]=words[index]
         for name,scene in SCENES.items():
-            prefix=f'create_refinery_n_reactors.ponder.shared.guide.{name}.'
+            prefix=f'create_kombinat.ponder.shared.guide.{name}.'
             strings[prefix+'title']=scene['title'][index]
-            strings[f'create_refinery_n_reactors.ponder.plant_{name}.header']=scene['title'][index]
+            strings[f'create_kombinat.ponder.plant_{name}.header']=scene['title'][index]
             for i,(_,_,captions) in enumerate(scene['steps']):strings[prefix+f'step_{i+1}']=captions[index]
         path.write_bytes((json.dumps(strings,ensure_ascii=False,indent=2).replace('\n',nl)+nl).encode())
 

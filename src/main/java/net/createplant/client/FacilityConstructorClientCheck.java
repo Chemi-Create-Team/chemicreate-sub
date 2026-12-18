@@ -86,17 +86,17 @@ public final class FacilityConstructorClientCheck {
             if (!advance) return;
             org.slf4j.LoggerFactory.getLogger(FacilityConstructorClientCheck.class).info("FACILITY CLIENT STEP {}: {} / {} / height {} / {}", selectionStep, be.kind(), be.selectedSize(), be.coreHeight(), be.state);
             switch (selectionStep++) {
-                case 0, 7, 10 -> press(screen, Component.translatable("facility.create_refinery_n_reactors.rbmk"));
+                case 0, 7, 10 -> press(screen, Component.translatable("facility.create_kombinat.rbmk"));
                 case 1 -> press(screen, Component.literal("13"));
                 case 2 -> press(screen, Component.literal("3"));
-                case 3, 8 -> press(screen, Component.translatable("facility.create_refinery_n_reactors.fusion"));
+                case 3, 8 -> press(screen, Component.translatable("facility.create_kombinat.fusion"));
                 case 4 -> press(screen, Component.literal("19"));
-                case 5, 9 -> press(screen, Component.translatable("facility.create_refinery_n_reactors.cooling_tower"));
+                case 5, 9 -> press(screen, Component.translatable("facility.create_kombinat.cooling_tower"));
                 case 6 -> press(screen, Component.literal("33"));
-                case 11, 26 -> press(screen, Component.translatable("facility.create_refinery_n_reactors.clarifier"));
+                case 11, 26 -> press(screen, Component.translatable("facility.create_kombinat.clarifier"));
                 case 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 25 -> press(screen, Component.literal("+"));
                 case 23 -> press(screen, Component.literal("4"));
-                case 24, 27 -> press(screen, Component.translatable("facility.create_refinery_n_reactors.casing_tank"));
+                case 24, 27 -> press(screen, Component.translatable("facility.create_kombinat.casing_tank"));
                 case 28 -> {
                     try {
                         java.nio.file.Files.writeString(mc.gameDirectory.toPath().resolve("facility-constructor-client-check.json"),

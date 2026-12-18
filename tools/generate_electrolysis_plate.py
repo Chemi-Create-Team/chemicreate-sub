@@ -8,7 +8,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw
 
-MOD = "create_refinery_n_reactors"
+MOD = "create_kombinat"
 
 
 def item_texture():

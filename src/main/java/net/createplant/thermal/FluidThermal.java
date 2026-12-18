@@ -188,10 +188,10 @@ public final class FluidThermal {
     public static Component readout(FluidStack stack) {
         var result=FluidState.describe(stack);
         int impurity=stack.getOrDefault(net.createplant.registry.CEThermal.SUSPENDED_IMPURITY.get(),0);
-        if(impurity>0)result=result.copy().append(" · ").append(Component.translatable("wet_process.create_refinery_n_reactors.impurity",impurity/10d));
-        if(Concentration.permille(stack)>Concentration.NORMAL)result=result.copy().append(" · ").append(Component.translatable("fluid_state.create_refinery_n_reactors.concentration",String.format("%.1f",Concentration.factor(stack))));
+        if(impurity>0)result=result.copy().append(" · ").append(Component.translatable("wet_process.create_kombinat.impurity",impurity/10d));
+        if(Concentration.permille(stack)>Concentration.NORMAL)result=result.copy().append(" · ").append(Component.translatable("fluid_state.create_kombinat.concentration",String.format("%.1f",Concentration.factor(stack))));
         var air=AirImpurities.of(stack);
-        if(!air.equals(AirImpurities.Content.NONE))result=result.copy().append(" · ").append(Component.translatable("fluid_state.create_refinery_n_reactors.air_impurities",air.waterPpm(),air.co2Ppm()));
+        if(!air.equals(AirImpurities.Content.NONE))result=result.copy().append(" · ").append(Component.translatable("fluid_state.create_kombinat.air_impurities",air.waterPpm(),air.co2Ppm()));
         return result;
     }
 }

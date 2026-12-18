@@ -1,0 +1,9 @@
+{
+  "type": "create_kombinat:spraying",
+  "liquid": {
+    "type": "neoforge:single",
+    "fluid": "create_kombinat:liquid_fertilizer",
+    "amount": 20
+  },
+  "effect": "growth"
+}

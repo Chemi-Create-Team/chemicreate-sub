@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "create_kombinat:platinum_zeolite_core"
+    },
+    {
+      "tag": "create_kombinat:cracking_core_metals"
+    },
+    {
+      "item": "minecraft:quartz"
+    }
+  ],
+  "result": {
+    "id": "create_kombinat:platinum_zeolite_core",
+    "count": 1
+  }
+}

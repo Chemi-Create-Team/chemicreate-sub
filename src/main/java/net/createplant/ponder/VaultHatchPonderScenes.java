@@ -11,7 +11,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 public final class VaultHatchPonderScenes {
-    private static final String LANG = "ponder.create_refinery_n_reactors.vault_hatch.";
+    private static final String LANG = "ponder.create_kombinat.vault_hatch.";
     private VaultHatchPonderScenes() { }
 
     public static void hatch(SceneBuilder builder, SceneBuildingUtil util) {

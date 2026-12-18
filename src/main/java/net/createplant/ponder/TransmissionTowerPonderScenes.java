@@ -14,7 +14,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.phys.Vec3;
 
 public final class TransmissionTowerPonderScenes {
-    private static final String LANG = "ponder.create_refinery_n_reactors.transmission_tower.";
+    private static final String LANG = "ponder.create_kombinat.transmission_tower.";
 
     private TransmissionTowerPonderScenes() { }
 

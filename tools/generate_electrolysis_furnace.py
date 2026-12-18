@@ -224,9 +224,9 @@ def ponder():
 
 
 NAMES = {
-    'block.create_refinery_n_reactors.electrolysis_furnace_shell': ('Electrolysis Furnace Shell', '電解炉の外殻', '电解炉外壳'),
-    'block.create_refinery_n_reactors.electrolysis_furnace_anode': ('Electrolysis Furnace Carbon Anode', '電解炉の炭素陽極', '电解炉碳阳极'),
-    'block.create_refinery_n_reactors.electrolysis_furnace_busbar': ('Electrolysis Furnace Busbar', '電解炉の母線', '电解炉母线'),
+    'block.create_kombinat.electrolysis_furnace_shell': ('Electrolysis Furnace Shell', '電解炉の外殻', '电解炉外壳'),
+    'block.create_kombinat.electrolysis_furnace_anode': ('Electrolysis Furnace Carbon Anode', '電解炉の炭素陽極', '电解炉碳阳极'),
+    'block.create_kombinat.electrolysis_furnace_busbar': ('Electrolysis Furnace Busbar', '電解炉の母線', '电解炉母线'),
 }
 GOGGLES = {
     'status.structure': ('Incomplete: 5 × 5 × 3 shell with the carbon anode at the top centre, busbar outside facing it', '未完成：外殻5×5×3、上段中央に炭素陽極、外側に陽極を向いた母線'),
@@ -246,13 +246,13 @@ def translations():
         path = A / 'lang' / f'{language}.json'; raw = path.read_bytes().decode('utf8'); nl = '\r\n' if '\r\n' in raw else '\n'; data = json.loads(raw)
         for key, names in NAMES.items(): data[key] = names[index]
         if index < 2:
-            for key, text in GOGGLES.items(): data['electrolysis_furnace.create_refinery_n_reactors.' + key] = text[index]
-            data['jei.create_refinery_n_reactors.electrolysis_furnace'] = ('Electrolysis Furnace', '溶融塩電解炉')[index]
-            data['jei.create_refinery_n_reactors.note.electrolysis_furnace'] = ('%s kJ of electrical work with the bath molten; one coal or charcoal burns at the anode', '電解浴を溶かした状態で%s kJの電力量。陽極で石炭か木炭を1個消費')[index]
+            for key, text in GOGGLES.items(): data['electrolysis_furnace.create_kombinat.' + key] = text[index]
+            data['jei.create_kombinat.electrolysis_furnace'] = ('Electrolysis Furnace', '溶融塩電解炉')[index]
+            data['jei.create_kombinat.note.electrolysis_furnace'] = ('%s kJ of electrical work with the bath molten; one coal or charcoal burns at the anode', '電解浴を溶かした状態で%s kJの電力量。陽極で石炭か木炭を1個消費')[index]
             for id, (_, _, _, _, title, steps) in SCENES.items():
-                data[f'create_refinery_n_reactors.ponder.shared.guide.{id}.title'] = title[index]
-                data[f'create_refinery_n_reactors.ponder.plant_{id}.header'] = title[index]
-                for i, step in enumerate(steps): data[f'create_refinery_n_reactors.ponder.shared.guide.{id}.step_{i + 1}'] = step[2 + index]
+                data[f'create_kombinat.ponder.shared.guide.{id}.title'] = title[index]
+                data[f'create_kombinat.ponder.plant_{id}.header'] = title[index]
+                for i, step in enumerate(steps): data[f'create_kombinat.ponder.shared.guide.{id}.step_{i + 1}'] = step[2 + index]
         path.write_bytes((json.dumps(data, ensure_ascii=False, indent=2).replace('\n', nl) + nl).encode('utf8'))
 
 

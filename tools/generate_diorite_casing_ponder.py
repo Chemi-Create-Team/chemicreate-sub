@@ -5,8 +5,8 @@ from pathlib import Path
 from generate_petrochemical_ponder import Structure, OUT, integer, named, string
 
 ROOT = Path(__file__).resolve().parents[1]
-ASSETS = ROOT / 'src/main/resources/assets/create_refinery_n_reactors'
-NS = 'create_refinery_n_reactors:'
+ASSETS = ROOT / 'src/main/resources/assets/create_kombinat'
+NS = 'create_kombinat:'
 
 scene = Structure(7, 6)
 scene.block(2, 1, 1, 'minecraft:diorite')
@@ -48,8 +48,8 @@ for language, index in (('en_us', 0), ('ja_jp', 1)):
     raw = path.read_bytes().decode('utf-8')
     newline = '\r\n' if '\r\n' in raw else '\n'
     values = json.loads(raw)
-    values['block.create_refinery_n_reactors.diorite_casing'] = ('Diorite Casing', '閃緑岩ケーシング')[index]
+    values['block.create_kombinat.diorite_casing'] = ('Diorite Casing', '閃緑岩ケーシング')[index]
     for key, pair in TEXTS.items():
-        values['create_refinery_n_reactors.ponder.shared.diorite_casing.' + key] = pair[index]
-    values['create_refinery_n_reactors.ponder.diorite_casing.header'] = TEXTS['title'][index]
+        values['create_kombinat.ponder.shared.diorite_casing.' + key] = pair[index]
+    values['create_kombinat.ponder.diorite_casing.header'] = TEXTS['title'][index]
     path.write_bytes((json.dumps(values, ensure_ascii=False, indent=2).replace('\n', newline) + newline).encode('utf-8'))

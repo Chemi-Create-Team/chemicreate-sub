@@ -59,20 +59,20 @@ SCENES = {
     ]),
 }
 NAMES = {
-    'fluid.create_refinery_n_reactors.ethylene_oxide': ('Ethylene Oxide', '酸化エチレン', '环氧乙烷'),
-    'fluid.create_refinery_n_reactors.ethylene_glycol': ('Ethylene Glycol', 'エチレングリコール', '乙二醇'),
-    'fluid.create_refinery_n_reactors.antifreeze': ('Antifreeze', '不凍液', '防冻液'),
+    'fluid.create_kombinat.ethylene_oxide': ('Ethylene Oxide', '酸化エチレン', '环氧乙烷'),
+    'fluid.create_kombinat.ethylene_glycol': ('Ethylene Glycol', 'エチレングリコール', '乙二醇'),
+    'fluid.create_kombinat.antifreeze': ('Antifreeze', '不凍液', '防冻液'),
 }
 OTHER = {
-    'process.create_refinery_n_reactors.recipe.oxidize_ethylene': ('Catalytic oxidation of ethylene to ethylene oxide', '触媒によるエチレンの酸化（酸化エチレン）'),
-    'reactor.create_refinery_n_reactors.status.evaporating': ('Evaporating the refrigerant', '冷媒が蒸発中'),
-    'reactor.create_refinery_n_reactors.status.condensing': ('Condensing against the coolant', '冷媒で凝縮中'),
-    'reactor.create_refinery_n_reactors.status.freezing': ('Freezing water into ice', '水を凍らせて氷を作っている'),
-    'heating.create_refinery_n_reactors.ice': ('Ice: %s blocks, %s mB freezing', '氷：%s個、凍りかけ %s mB'),
-    'heating.create_refinery_n_reactors.outlet_pressure': ('Outlet pressure', '出口圧力'),
-    'heating.create_refinery_n_reactors.outlet': ('Outlet pressure %s bar: water boils at %s °C', '出口圧力 %s bar：水の沸点 %s °C'),
-    'transport.create_refinery_n_reactors.freezing': ('%s freezing: %s%%', '%sが凍りかけ：%s%%'),
-    'transport.create_refinery_n_reactors.frozen': ('%s frozen: blocked (%s%%)', '%sが凍結：詰まり（%s%%）'),
+    'process.create_kombinat.recipe.oxidize_ethylene': ('Catalytic oxidation of ethylene to ethylene oxide', '触媒によるエチレンの酸化（酸化エチレン）'),
+    'reactor.create_kombinat.status.evaporating': ('Evaporating the refrigerant', '冷媒が蒸発中'),
+    'reactor.create_kombinat.status.condensing': ('Condensing against the coolant', '冷媒で凝縮中'),
+    'reactor.create_kombinat.status.freezing': ('Freezing water into ice', '水を凍らせて氷を作っている'),
+    'heating.create_kombinat.ice': ('Ice: %s blocks, %s mB freezing', '氷：%s個、凍りかけ %s mB'),
+    'heating.create_kombinat.outlet_pressure': ('Outlet pressure', '出口圧力'),
+    'heating.create_kombinat.outlet': ('Outlet pressure %s bar: water boils at %s °C', '出口圧力 %s bar：水の沸点 %s °C'),
+    'transport.create_kombinat.freezing': ('%s freezing: %s%%', '%sが凍りかけ：%s%%'),
+    'transport.create_kombinat.frozen': ('%s frozen: blocked (%s%%)', '%sが凍結：詰まり（%s%%）'),
 }
 
 
@@ -104,9 +104,9 @@ def translations():
         if index < 2:
             for key, text in OTHER.items(): strings[key] = text[index]
             for id, (_, _, _, _, title, steps) in SCENES.items():
-                strings[f'create_refinery_n_reactors.ponder.shared.guide.{id}.title'] = title[index]
-                strings[f'create_refinery_n_reactors.ponder.plant_{id}.header'] = title[index]
-                for i, step in enumerate(steps): strings[f'create_refinery_n_reactors.ponder.shared.guide.{id}.step_{i + 1}'] = step[2 + index]
+                strings[f'create_kombinat.ponder.shared.guide.{id}.title'] = title[index]
+                strings[f'create_kombinat.ponder.plant_{id}.header'] = title[index]
+                for i, step in enumerate(steps): strings[f'create_kombinat.ponder.shared.guide.{id}.step_{i + 1}'] = step[2 + index]
         p.write_bytes((json.dumps(strings, ensure_ascii=False, indent=2).replace('\n', newline) + newline).encode('utf-8'))
 
 

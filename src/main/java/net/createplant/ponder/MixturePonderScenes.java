@@ -13,7 +13,7 @@ import static net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction
 public final class MixturePonderScenes {
     private MixturePonderScenes() { }
     public static void mixing(SceneBuilder builder, SceneBuildingUtil util) {
-        var scene = new CreateSceneBuilder(builder);String lang = "ponder.create_refinery_n_reactors.chemical_mixtures.";
+        var scene = new CreateSceneBuilder(builder);String lang = "ponder.create_kombinat.chemical_mixtures.";
         scene.title("chemical_mixtures", PonderText.title(lang + "title", "Liquid and gas mixtures"));
         scene.configureBasePlate(0, 1, 11);scene.scaleSceneView(.65f);scene.showBasePlate();
         scene.world().showSection(util.select().fromTo(2, 1, 3, 3, 2, 4), Direction.DOWN);

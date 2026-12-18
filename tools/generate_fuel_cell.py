@@ -112,18 +112,18 @@ def data():
 
 
 TEXTS = {
-    'block.create_refinery_n_reactors.fuel_cell': ('Fuel Cell', '燃料電池', '燃料电池'),
-    'fuel_cell.create_refinery_n_reactors.terminal.positive': ('Positive terminal', '正極（＋）', '正极（+）'),
-    'fuel_cell.create_refinery_n_reactors.terminal.negative': ('Negative terminal', '負極（－）', '负极（-）'),
-    'fuel_cell.create_refinery_n_reactors.status.unwired': ('Not in a circuit: wire both terminals', '回路につながっていません：2つの端子に電線をつないでください', '未接入电路：请给两个端子接线'),
-    'fuel_cell.create_refinery_n_reactors.status.running': ('Generating', '発電中', '发电中'),
-    'fuel_cell.create_refinery_n_reactors.status.idle': ('Ready: no load on the terminals', '待機：端子に負荷がつながっていません', '待机：端子未接负载'),
-    'fuel_cell.create_refinery_n_reactors.status.fuel': ('No hydrogen', '水素がありません', '没有氢气'),
-    'fuel_cell.create_refinery_n_reactors.status.oxygen': ('No oxygen', '酸素がありません', '没有氧气'),
-    'fuel_cell.create_refinery_n_reactors.status.water': ('Water outlet full', '水の出口が満杯です', '出水口已满'),
-    'fuel_cell.create_refinery_n_reactors.status.backfed': ('Disconnected: the circuit is above 400 V', '切り離し中：回路の電圧が400 Vを超えています', '已断开：电路电压高于400 V'),
-    'fuel_cell.create_refinery_n_reactors.power': ('%s kW (%s V, %s A)', '%s kW（%s V・%s A）', '%s kW（%s V，%s A）'),
-    'fuel_cell.create_refinery_n_reactors.tanks': ('Hydrogen %s mB, oxygen %s mB, water %s mB', '水素 %s mB・酸素 %s mB・水 %s mB', '氢气 %s mB，氧气 %s mB，水 %s mB'),
+    'block.create_kombinat.fuel_cell': ('Fuel Cell', '燃料電池', '燃料电池'),
+    'fuel_cell.create_kombinat.terminal.positive': ('Positive terminal', '正極（＋）', '正极（+）'),
+    'fuel_cell.create_kombinat.terminal.negative': ('Negative terminal', '負極（－）', '负极（-）'),
+    'fuel_cell.create_kombinat.status.unwired': ('Not in a circuit: wire both terminals', '回路につながっていません：2つの端子に電線をつないでください', '未接入电路：请给两个端子接线'),
+    'fuel_cell.create_kombinat.status.running': ('Generating', '発電中', '发电中'),
+    'fuel_cell.create_kombinat.status.idle': ('Ready: no load on the terminals', '待機：端子に負荷がつながっていません', '待机：端子未接负载'),
+    'fuel_cell.create_kombinat.status.fuel': ('No hydrogen', '水素がありません', '没有氢气'),
+    'fuel_cell.create_kombinat.status.oxygen': ('No oxygen', '酸素がありません', '没有氧气'),
+    'fuel_cell.create_kombinat.status.water': ('Water outlet full', '水の出口が満杯です', '出水口已满'),
+    'fuel_cell.create_kombinat.status.backfed': ('Disconnected: the circuit is above 400 V', '切り離し中：回路の電圧が400 Vを超えています', '已断开：电路电压高于400 V'),
+    'fuel_cell.create_kombinat.power': ('%s kW (%s V, %s A)', '%s kW（%s V・%s A）', '%s kW（%s V，%s A）'),
+    'fuel_cell.create_kombinat.tanks': ('Hydrogen %s mB, oxygen %s mB, water %s mB', '水素 %s mB・酸素 %s mB・水 %s mB', '氢气 %s mB，氧气 %s mB，水 %s mB'),
 }
 
 

@@ -1,0 +1,21 @@
+{
+  "type": "create:mixing",
+  "ingredients": [
+    {
+      "item": "create_kombinat:iron_oxide_red"
+    },
+    {
+      "item": "create_kombinat:alumina"
+    },
+    {
+      "item": "minecraft:clay_ball"
+    }
+  ],
+  "results": [
+    {
+      "id": "create_kombinat:water_treatment_flocculant",
+      "count": 4
+    }
+  ],
+  "processing_time": 80
+}

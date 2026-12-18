@@ -1,0 +1,24 @@
+{
+  "type": "create_kombinat:pressure_reaction",
+  "ingredients": [
+    {
+      "item": "minecraft:calcite"
+    },
+    {
+      "item": "minecraft:calcite"
+    }
+  ],
+  "results": [
+    {
+      "id": "create_kombinat:quicklime",
+      "count": 2
+    },
+    {
+      "id": "create_kombinat:carbon_dioxide",
+      "amount": 500
+    }
+  ],
+  "processing_time": 160,
+  "heat_requirement": "superheated",
+  "reaction_heat": -3699
+}

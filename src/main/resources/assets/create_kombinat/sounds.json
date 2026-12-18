@@ -1,0 +1,131 @@
+{
+  "machine.quarry": {
+    "subtitle": "subtitles.create_kombinat.machine.quarry",
+    "sounds": [{ "name": "create_kombinat:machine/quarry", "attenuation_distance": 32 }]
+  },
+  "machine.reactor_circulation": {
+    "subtitle": "subtitles.create_kombinat.machine.reactor_circulation",
+    "sounds": [{ "name": "create_kombinat:machine/reactor_circulation", "attenuation_distance": 32 }]
+  },
+  "machine.compressor": {
+    "subtitle": "subtitles.create_kombinat.machine.compressor",
+    "sounds": [{ "name": "create_kombinat:machine/compressor", "attenuation_distance": 32 }]
+  },
+  "machine.agitator": {
+    "subtitle": "subtitles.create_kombinat.machine.agitator",
+    "sounds": [{ "name": "create_kombinat:machine/agitator", "attenuation_distance": 32 }]
+  },
+  "machine.hot_process": {
+    "subtitle": "subtitles.create_kombinat.machine.hot_process",
+    "sounds": [{ "name": "create_kombinat:machine/hot_process", "attenuation_distance": 32 }]
+  },
+  "machine.fluid_process": {
+    "subtitle": "subtitles.create_kombinat.machine.fluid_process",
+    "sounds": [{ "name": "create_kombinat:machine/fluid_process", "attenuation_distance": 32 }]
+  },
+  "machine.blower": {
+    "subtitle": "subtitles.create_kombinat.machine.blower",
+    "sounds": [{ "name": "create_kombinat:machine/blower", "attenuation_distance": 32 }]
+  },
+  "machine.sump_rain": {
+    "subtitle": "subtitles.create_kombinat.machine.sump_rain",
+    "sounds": [
+      { "name": "minecraft:ambient/weather/rain1", "pitch": 0.80, "attenuation_distance": 12 },
+      { "name": "minecraft:ambient/weather/rain2", "pitch": 0.84, "attenuation_distance": 12 },
+      { "name": "minecraft:ambient/weather/rain3", "pitch": 0.82, "attenuation_distance": 12 },
+      { "name": "minecraft:ambient/weather/rain4", "pitch": 0.78, "attenuation_distance": 12 }
+    ]
+  },
+  "machine.flare_roar": {
+    "subtitle": "subtitles.create_kombinat.machine.flare_roar",
+    "sounds": [{ "name": "create_kombinat:machine/flare_roar", "attenuation_distance": 96 }]
+  },
+  "machine.boiler": {
+    "subtitle": "subtitles.create_kombinat.machine.boiler",
+    "sounds": [{ "name": "create_kombinat:machine/boiler", "attenuation_distance": 32 }]
+  },
+  "machine.coldbox": {
+    "subtitle": "subtitles.create_kombinat.machine.coldbox",
+    "sounds": [{ "name": "create_kombinat:machine/coldbox", "attenuation_distance": 32 }]
+  },
+  "machine.shell_exchanger": {
+    "subtitle": "subtitles.create_kombinat.machine.shell_exchanger",
+    "sounds": [{ "name": "create_kombinat:machine/shell_exchanger", "attenuation_distance": 32 }]
+  },
+  "machine.absorber": {
+    "subtitle": "subtitles.create_kombinat.machine.absorber",
+    "sounds": [{ "name": "create_kombinat:machine/absorber", "attenuation_distance": 32 }]
+  },
+  "machine.packed_tower": {
+    "subtitle": "subtitles.create_kombinat.machine.packed_tower",
+    "sounds": [{ "name": "create_kombinat:machine/packed_tower", "attenuation_distance": 32 }]
+  },
+  "machine.reaction_tower": {
+    "subtitle": "subtitles.create_kombinat.machine.reaction_tower",
+    "sounds": [{ "name": "create_kombinat:machine/reaction_tower", "attenuation_distance": 32 }]
+  },
+  "machine.vertical_separator": {
+    "subtitle": "subtitles.create_kombinat.machine.vertical_separator",
+    "sounds": [{ "name": "create_kombinat:machine/vertical_separator", "attenuation_distance": 32 }]
+  },
+  "machine.separator_drum": {
+    "subtitle": "subtitles.create_kombinat.machine.separator_drum",
+    "sounds": [{ "name": "create_kombinat:machine/separator_drum", "attenuation_distance": 32 }]
+  },
+  "machine.distillation": {
+    "subtitle": "subtitles.create_kombinat.machine.distillation",
+    "sounds": [{ "name": "create_kombinat:machine/distillation", "attenuation_distance": 32 }]
+  },
+  "machine.electric_furnace": {
+    "subtitle": "subtitles.create_kombinat.machine.electric_furnace",
+    "sounds": [{ "name": "create_kombinat:machine/electric_furnace", "attenuation_distance": 32 }]
+  },
+  "machine.electrolysis": {
+    "subtitle": "subtitles.create_kombinat.machine.electrolysis",
+    "sounds": [{ "name": "create_kombinat:machine/electrolysis", "attenuation_distance": 32 }]
+  },
+  "machine.fuel_cell": {
+    "subtitle": "subtitles.create_kombinat.machine.fuel_cell",
+    "sounds": [{ "name": "create_kombinat:machine/fuel_cell", "attenuation_distance": 32 }]
+  },
+  "machine.gasifier": {
+    "subtitle": "subtitles.create_kombinat.machine.gasifier",
+    "sounds": [{ "name": "create_kombinat:machine/gasifier", "attenuation_distance": 32 }]
+  },
+  "machine.motor_generator": {
+    "subtitle": "subtitles.create_kombinat.machine.motor_generator",
+    "sounds": [{ "name": "create_kombinat:machine/motor_generator", "attenuation_distance": 32 }]
+  },
+  "machine.flywheel": {
+    "subtitle": "subtitles.create_kombinat.machine.flywheel",
+    "sounds": [{ "name": "create_kombinat:machine/flywheel", "attenuation_distance": 32 }]
+  },
+  "machine.vacuum_pump": {
+    "subtitle": "subtitles.create_kombinat.machine.vacuum_pump",
+    "sounds": [{ "name": "create_kombinat:machine/vacuum_pump", "attenuation_distance": 32 }]
+  },
+  "machine.material_pump": {
+    "subtitle": "subtitles.create_kombinat.machine.material_pump",
+    "sounds": [{ "name": "create_kombinat:machine/material_pump", "attenuation_distance": 20 }]
+  },
+  "machine.relief_scrubber": {
+    "subtitle": "subtitles.create_kombinat.machine.relief_scrubber",
+    "sounds": [{ "name": "create_kombinat:machine/relief_scrubber", "attenuation_distance": 32 }]
+  },
+  "machine.gas_holder": {
+    "subtitle": "subtitles.create_kombinat.machine.gas_holder",
+    "sounds": [{ "name": "create_kombinat:machine/gas_holder", "attenuation_distance": 32 }]
+  },
+  "machine.constructor": {
+    "subtitle": "subtitles.create_kombinat.machine.constructor",
+    "sounds": [{ "name": "create_kombinat:machine/constructor", "attenuation_distance": 32 }]
+  },
+  "machine.pressurised_gas": {
+    "subtitle": "subtitles.create_kombinat.machine.pressurised_gas",
+    "sounds": [{ "name": "create_kombinat:machine/pressurised_gas", "attenuation_distance": 16 }]
+  },
+  "machine.high_pressure_gas": {
+    "subtitle": "subtitles.create_kombinat.machine.high_pressure_gas",
+    "sounds": [{ "name": "create_kombinat:machine/high_pressure_gas", "attenuation_distance": 20 }]
+  }
+}

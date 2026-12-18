@@ -226,7 +226,7 @@ public class CreatePlantJeiPlugin implements IModPlugin {
             var transfer=net.createplant.thermal.PhaseChange.transfer(sample,FluidForm.WARM_WATER.kelvin(),FluidForm.WARM_WATER.pascal());
             int batches=transfer.batches(sample.getAmount());
             if(batches>0)heating.add(PlantProcess.fluids(List.of(sample.copyWithAmount(batches*transfer.consumed())),
-                List.of(transfer.output(batches)),Component.translatable("fluid_state.create_refinery_n_reactors.jei.heating")));
+                List.of(transfer.output(batches)),Component.translatable("fluid_state.create_kombinat.jei.heating")));
         }
         for(var hot:List.of(f(FluidForm.WARM_WATER,1000),f(FluidForm.STEAM,net.createplant.thermal.Steam.mb(1000)),
             f(FluidForm.HIGH_PRESSURE_STEAM,net.createplant.thermal.Steam.mb(1000)),f(FluidForm.HOT_NITRIC_OXIDE_MIXTURE,1000),
@@ -239,7 +239,7 @@ public class CreatePlantJeiPlugin implements IModPlugin {
                 var charge=hot.copyWithAmount(batches*coolingStep.consumed());
                 int makeup=(int)Math.ceil(pass.sprayWaterFor(charge.getAmount()));
                 cooling.add(PlantProcess.fluids(makeup>0 ? List.of(charge,f(Fluids.WATER,makeup)) : List.of(charge),
-                    List.of(coolingStep.output(batches)),Component.translatable(net.createplant.block.entity.RadiatorBlockEntity.wetFeed(hot)?"fluid_state.create_refinery_n_reactors.jei.radiator":"fluid_state.create_refinery_n_reactors.jei.forced_draft")));
+                    List.of(coolingStep.output(batches)),Component.translatable(net.createplant.block.entity.RadiatorBlockEntity.wetFeed(hot)?"fluid_state.create_kombinat.jei.radiator":"fluid_state.create_kombinat.jei.forced_draft")));
             }
             for(boolean counterflow:List.of(false,true)) {
                 var cold=net.createplant.thermal.FluidState.with(f(Fluids.WATER,1000),260.65,8e5);
@@ -248,7 +248,7 @@ public class CreatePlantJeiPlugin implements IModPlugin {
                 var b=net.createplant.thermal.PhaseChange.transfer(cold,exchange.second().kelvin(),8e5);
                 if(hot.getAmount()%a.consumed()!=0 || 1000%b.consumed()!=0)continue;
                 exchanges.add(PlantProcess.fluids(List.of(hot,cold),List.of(a.output(a.batches(hot.getAmount())),b.output(b.batches(1000))),
-                    Component.translatable("fluid_state.create_refinery_n_reactors.jei.exchange")));
+                    Component.translatable("fluid_state.create_kombinat.jei.exchange")));
             }
         }
         registration.addRecipes(type("heat_exchange"),exchanges);
@@ -268,7 +268,7 @@ public class CreatePlantJeiPlugin implements IModPlugin {
             List<FluidStack> fluids = recipe.getFluidIngredients().stream().map(ingredient -> ingredient.getFluids()[0]).toList();
             int ticks = recipe.getProcessingDuration() > 0 ? recipe.getProcessingDuration() : 100;
             Component conditions=note(heatOnly ? "heated_tank" : module==ReactorModule.ABSORBER ? "tray_reactor" : "stirred_reactor",ticks,Component.translatable("create."+recipe.getRequiredHeat().getTranslationKey()));
-            if(recipe.reactionHeat()!=0)conditions=conditions.copy().append(" · ").append(Component.translatable("reaction_heat.create_refinery_n_reactors."+(recipe.reactionHeat()>0 ? "exothermic" : "endothermic")));
+            if(recipe.reactionHeat()!=0)conditions=conditions.copy().append(" · ").append(Component.translatable("reaction_heat.create_kombinat."+(recipe.reactionHeat()>0 ? "exothermic" : "endothermic")));
             var products = recipe.getRollableResults().stream().map(ProcessingOutput::getStack).toList();
             var entry = new PlantProcess(items, fluids, List.of(), products, recipe.getFluidResults(), conditions)
                 .withFluidOptions(recipe.getFluidIngredients().stream().map(ingredient->Arrays.asList(ingredient.getFluids())).toList());

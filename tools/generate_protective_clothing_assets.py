@@ -5,10 +5,10 @@ from pathlib import Path
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1] / 'atomics/src/main/resources'
-ASSETS = ROOT / 'assets/create_refinery_n_reactors'
-DATA = ROOT / 'data/create_refinery_n_reactors/recipe'
+ASSETS = ROOT / 'assets/create_kombinat'
+DATA = ROOT / 'data/create_kombinat/recipe'
 TAGS = ROOT / 'data/minecraft/tags/item'
-NS = 'create_refinery_n_reactors:'
+NS = 'create_kombinat:'
 
 COLORS = {
     '.': (0, 0, 0, 0), 'W': (238, 238, 230, 255), 'F': (216, 218, 210, 255), 'S': (178, 182, 176, 255),

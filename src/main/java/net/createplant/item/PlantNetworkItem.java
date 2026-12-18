@@ -38,12 +38,12 @@ public class PlantNetworkItem extends BlockItem {
         }
         if (id==null) return null;
         context.getItemInHand().set(CEWorldFluids.PLANT_NETWORK_ID.get(),id);
-        player.displayClientMessage(Component.translatable("dcs.create_refinery_n_reactors.transmitter.copied",name),true);
+        player.displayClientMessage(Component.translatable("dcs.create_kombinat.transmitter.copied",name),true);
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
 
     @Override public void appendHoverText(ItemStack stack,TooltipContext context,List<Component> lines,TooltipFlag flag) {
         var id=stack.get(CEWorldFluids.PLANT_NETWORK_ID.get());
-        lines.add((id==null ? Component.translatable("dcs.create_refinery_n_reactors.transmitter.tooltip.new") : Component.translatable("dcs.create_refinery_n_reactors.transmitter.tooltip.network",id.toString().substring(0,8))).withStyle(ChatFormatting.GRAY));
+        lines.add((id==null ? Component.translatable("dcs.create_kombinat.transmitter.tooltip.new") : Component.translatable("dcs.create_kombinat.transmitter.tooltip.network",id.toString().substring(0,8))).withStyle(ChatFormatting.GRAY));
     }
 }

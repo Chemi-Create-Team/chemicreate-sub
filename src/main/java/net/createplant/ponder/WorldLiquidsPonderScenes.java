@@ -83,7 +83,7 @@ public final class WorldLiquidsPonderScenes {
     }
 
     private static String key(String lesson, String caption) {
-        return "ponder.create_refinery_n_reactors." + lesson + "." + caption;
+        return "ponder.create_kombinat." + lesson + "." + caption;
     }
 
     private static void text(CreateSceneBuilder scene, SceneBuildingUtil util, BlockPos pos, String lesson, String caption) {

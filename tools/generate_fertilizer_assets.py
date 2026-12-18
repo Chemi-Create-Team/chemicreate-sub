@@ -7,7 +7,7 @@ from PIL import Image, ImageDraw
 import generate_petrochemical_ponder as ponder
 
 
-TEXTURES = Path(__file__).resolve().parents[1] / 'src/main/resources/assets/create_refinery_n_reactors/textures/item'
+TEXTURES = Path(__file__).resolve().parents[1] / 'src/main/resources/assets/create_kombinat/textures/item'
 
 
 def pile(name, points, palette, seed):

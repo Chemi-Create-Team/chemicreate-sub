@@ -35,7 +35,7 @@ public class VaultHatchBlockEntity extends BlockEntity implements MenuProvider {
 
     public void open(ServerPlayer player) {
         if (VaultHatchMenu.inventoryAt(this) == null) {
-            player.displayClientMessage(Component.translatable("message.create_refinery_n_reactors.vault_hatch.unavailable"), true);
+            player.displayClientMessage(Component.translatable("message.create_kombinat.vault_hatch.unavailable"), true);
             return;
         }
         player.openMenu(this, data -> data.writeBlockPos(worldPosition));

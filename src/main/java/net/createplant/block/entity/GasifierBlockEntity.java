@@ -571,5 +571,6 @@ public final class GasifierBlockEntity extends SmartBlockEntity implements IHave
         inventory.progress = Math.clamp(data.getInt("Progress"), 0, 720000);
         inventory.duration = Math.clamp(data.getInt("Duration"), 0, 720000);
         inventory.batch = ResourceLocation.tryParse(data.getString("Batch"));
+        if (inventory.batch != null) inventory.batch = net.createplant.registry.LegacyIdMigration.id(inventory.batch);
     }
 }

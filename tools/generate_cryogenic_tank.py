@@ -17,9 +17,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from generate_petrochemical_ponder import OUT, Structure, integer, named, string
 
 ROOT = Path(__file__).resolve().parents[1]
-A = ROOT / 'src/main/resources/assets/create_refinery_n_reactors'
+A = ROOT / 'src/main/resources/assets/create_kombinat'
 D = ROOT / 'src/main/resources/data'
-NS = 'create_refinery_n_reactors:'
+NS = 'create_kombinat:'
 BLOCK = 'cryogenic_tank'
 TEXTURES = 'cryogenic_tank'  # the folder the models take their shell and head from; blocks built on this tank share it
 WIDTHS = range(1, 6)
@@ -463,7 +463,7 @@ def sized_assets():
             'firstperson_righthand': {'rotation': [0, 45, 0], 'scale': [round(.4 / span, 4)] * 3},
             'firstperson_lefthand': {'rotation': [0, 225, 0], 'scale': [round(.4 / span, 4)] * 3}}})
     write(folder / 'shell_cell.json', {'textures': {'particle': textures_of['shell']}, 'elements': []})
-    write(folder / 'pipe_stub.json', {'textures': {'pipe': 'create_refinery_n_reactors:block/transport/stainless_steel_pipes', 'brass': textures_of['brass'], 'particle': textures_of['shell']},
+    write(folder / 'pipe_stub.json', {'textures': {'pipe': 'create_kombinat:block/transport/stainless_steel_pipes', 'brass': textures_of['brass'], 'particle': textures_of['shell']},
                                       'elements': pipe_stub()})
     across = {'x': ('up', 'south'), 'y': ('east', 'south'), 'z': ('east', 'up')}
     opposite = {'up': 'down', 'south': 'north', 'east': 'west'}
@@ -485,7 +485,7 @@ def sized_assets():
 
 def sized_data():
     for block in SIZED.values():
-        write(D / f'create_refinery_n_reactors/loot_table/blocks/{block}.json', {'type': 'minecraft:block', 'pools': [{'rolls': 1,
+        write(D / f'create_kombinat/loot_table/blocks/{block}.json', {'type': 'minecraft:block', 'pools': [{'rolls': 1,
             'entries': [{'type': 'minecraft:item', 'name': NS + block}], 'conditions': [{'condition': 'minecraft:survives_explosion'}]}]})
     tag = D / 'minecraft/tags/block/mineable/pickaxe.json'
     current = json.loads(tag.read_text())
@@ -494,7 +494,7 @@ def sized_data():
 
 
 def data():
-    write(D / f'create_refinery_n_reactors/loot_table/blocks/{BLOCK}.json', {'type': 'minecraft:block', 'pools': [{'rolls': 1,
+    write(D / f'create_kombinat/loot_table/blocks/{BLOCK}.json', {'type': 'minecraft:block', 'pools': [{'rolls': 1,
         'entries': [{'type': 'minecraft:item', 'name': NS + BLOCK}], 'conditions': [{'condition': 'minecraft:survives_explosion'}]}]})
     tag = D / 'minecraft/tags/block/mineable/pickaxe.json'
     current = json.loads(tag.read_text())
@@ -565,7 +565,7 @@ def sized_lesson():
     sized_tank(scene, 2, (1, 2, 4), 4, 'x', piped={(1, 1, 2)})
     sized_tank(scene, 3, (8, 1, 8), 3, 'y')
     for z in (6, 7):  # a pipe meeting the 2 x 2 tank's side, where the tank runs a short pipe out to it
-        scene.block(2, 2, z, 'create_refinery_n_reactors:stainless_steel_pipe', north='true', south='true', east='false', west='false', up='false', down='false', waterlogged='false')
+        scene.block(2, 2, z, 'create_kombinat:stainless_steel_pipe', north='true', south='true', east='false', west='false', up='false', down='false', waterlogged='false')
     scene.save(BLOCK)
     (A / f'ponder/plant/{BLOCK}.nbt').write_bytes((OUT / f'{BLOCK}.nbt').read_bytes())
     (OUT / f'{BLOCK}.nbt').unlink()

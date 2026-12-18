@@ -1,0 +1,486 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "width": 1,
+        "cell": 0,
+        "section": "single"
+      },
+      "apply": {
+        "model": "create_kombinat:block/fractionating_column/1_0_single"
+      }
+    },
+    {
+      "when": {
+        "width": 1,
+        "cell": 0,
+        "section": "base"
+      },
+      "apply": {
+        "model": "create_kombinat:block/fractionating_column/1_0_base"
+      }
+    },
+    {
+      "when": {
+        "width": 1,
+        "cell": 0,
+        "section": "service"
+      },
+      "apply": {
+        "model": "create_kombinat:block/fractionating_column/1_0_service"
+      }
+    },
+    {
+      "when": {
+        "width": 1,
+        "cell": 0,
+        "section": "body"
+      },
+      "apply": {
+        "model": "create_kombinat:block/fractionating_column/1_0_body"
+      }
+    },
+    {
+      "when": {
+        "width": 1,
+        "cell": 0,
+        "section": "top"
+      },
+      "apply": {
+        "model": "create_kombinat:block/fractionating_column/1_0_top"
+      }
+    },
+    {
+      "when": {
+        "width": 1,
+        "cell": 1,
+        "section": "single"
+      },
+      "apply": {
+        "model": "create_kombinat:block/fractionating_column/1_0_single"
+      }
+    },
+    {
+      "when": {
+        "width": 1,
+        "cell": 1,
+        "section": "base"
+      },
+      "apply": {
+        "model": "create_kombinat:block/fractionating_column/1_0_base"
+      }
+    },
+    {
+      "when": {
+        "width": 1,
+        "cell": 1,
+        "section": "service"
+      },
+      "apply": {
+        "model": "create_kombinat:block/fractionating_column/1_0_service"
+      }
+    },
+    {
+      "when": {
+        "width": 1,
+        "cell": 1,
+        "section": "body"
+      },
+      "apply": {
+        "model": "create_kombinat:block/fractionating_column/1_0_body"
+      }
+    },
+    {
+      "when": {
+        "width": 1,
+        "cell": 1,
+        "section": "top"
+      },
+      "apply": {
+        "model": "create_kombinat:block/fractionating_column/1_0_top"
+      }
+    },
+    {
+      "when": {
+        "width": 1,
+        "cell": 2,
+        "section": "single"
+      },
+      "apply": {
+        "model": "create_kombinat:block/fractionating_column/1_0_single"
+      }
+    },
+    {
+      "when": {
+        "width": 1,
+        "cell": 2,
+        "section": "base"
+      },
+      "apply": {
+        "model": "create_kombinat:block/fractionating_column/1_0_base"
+      }
+    },
+    {
+      "when": {
+        "width": 1,
+        "cell": 2,
+        "section": "service"
+      },
+      "apply": {
+        "model": "create_kombinat:block/fractionating_column/1_0_service"
+      }
+    },
+    {
+      "when": {
+        "width": 1,
+        "cell": 2,
+        "section": "body"
+      },
+      "apply": {
+        "model": "create_kombinat:block/fractionating_column/1_0_body"
+      }
+    },
+    {
+      "when": {
+        "width": 1,
+        "cell": 2,
+        "section": "top"
+      },
+      "apply": {
+        "model": "create_kombinat:block/fractionating_column/1_0_top"
+      }
+    },
+    {
+      "when": {
+        "width": 1,
+        "cell": 3,
+        "section": "single"
+      },
+      "apply": {
+        "model": "create_kombinat:block/fractionating_column/1_0_single"
+      }
+    },
+    {
+      "when": {
+        "width": 1,
+        "cell": 3,
+        "section": "base"
+      },
+      "apply": {
+        "model": "create_kombinat:block/fractionating_column/1_0_base"
+      }
+    },
+    {
+      "when": {
+        "width": 1,
+        "cell": 3,
+        "section": "service"
+      },
+      "apply": {
+        "model": "create_kombinat:block/fractionating_column/1_0_service"
+      }
+    },
+    {
+      "when": {
+        "width": 1,
+        "cell": 3,
+        "section": "body"
+      },
+      "apply": {
+        "model": "create_kombinat:block/fractionating_column/1_0_body"
+      }
+    },
+    {
+      "when": {
+        "width": 1,
+        "cell": 3,
+        "section": "top"
+      },
+      "apply": {
+        "model": "create_kombinat:block/fractionating_column/1_0_top"
+      }
+    },
+    {
+      "when": {
+        "width": 1,
+        "cell": 4,
+        "section": "single"
+      },
+      "apply": {
+        "model": "create_kombinat:block/fractionating_column/1_0_single"
+      }
+    },
+    {
+      "when": {
+        "width": 1,
+        "cell": 4,
+        "section": "base"
+      },
+      "apply": {
+        "model": "create_kombinat:block/fractionating_column/1_0_base"
+      }
+    },
+    {
+      "when": {
+        "width": 1,
+        "cell": 4,
+        "section": "service"
+      },
+      "apply": {
+        "model": "create_kombinat:block/fractionating_column/1_0_service"
+      }
+    },
+    {
+      "when": {
+        "width": 1,
+        "cell": 4,
+        "section": "body"
+      },
+      "apply": {
+        "model": "create_kombinat:block/fractionating_column/1_0_body"
+      }
+    },
+    {
+      "when": {
+        "width": 1,
+        "cell": 4,
+        "section": "top"
+      },
+      "apply": {
+        "model": "create_kombinat:block/fractionating_column/1_0_top"
+      }
+    },
+    {
+      "when": {
+        "width": 1,
+        "cell": 5,
+        "section": "single"
+      },
+      "apply": {
+        "model": "create_kombinat:block/fractionating_column/1_0_single"
+      }
+    },
+    {
+      "when": {
+        "width": 1,
+        "cell": 5,
+        "section": "base"
+      },
+      "apply": {
+        "model": "create_kombinat:block/fractionating_column/1_0_base"
+      }
+    },
+    {
+      "when": {
+        "width": 1,
+        "cell": 5,
+        "section": "service"
+      },
+      "apply": {
+        "model": "create_kombinat:block/fractionating_column/1_0_service"
+      }
+    },
+    {
+      "when": {
+        "width": 1,
+        "cell": 5,
+        "section": "body"
+      },
+      "apply": {
+        "model": "create_kombinat:block/fractionating_column/1_0_body"
+      }
+    },
+    {
+      "when": {
+        "width": 1,
+        "cell": 5,
+        "section": "top"
+      },
+      "apply": {
+        "model": "create_kombinat:block/fractionating_column/1_0_top"
+      }
+    },
+    {
+      "when": {
+        "width": 1,
+        "cell": 6,
+        "section": "single"
+      },
+      "apply": {
+        "model": "create_kombinat:block/fractionating_column/1_0_single"
+      }
+    },
+    {
+      "when": {
+        "width": 1,
+        "cell": 6,
+        "section": "base"
+      },
+      "apply": {
+        "model": "create_kombinat:block/fractionating_column/1_0_base"
+      }
+    },
+    {
+      "when": {
+        "width": 1,
+        "cell": 6,
+        "section": "service"
+      },
+      "apply": {
+        "model": "create_kombinat:block/fractionating_column/1_0_service"
+      }
+    },
+    {
+      "when": {
+        "width": 1,
+        "cell": 6,
+        "section": "body"
+      },
+      "apply": {
+        "model": "create_kombinat:block/fractionating_column/1_0_body"
+      }
+    },
+    {
+      "when": {
+        "width": 1,
+        "cell": 6,
+        "section": "top"
+      },
+      "apply": {
+        "model": "create_kombinat:block/fractionating_column/1_0_top"
+      }
+    },
+    {
+      "when": {
+        "width": 1,
+        "cell": 7,
+        "section": "single"
+      },
+      "apply": {
+        "model": "create_kombinat:block/fractionating_column/1_0_single"
+      }
+    },
+    {
+      "when": {
+        "width": 1,
+        "cell": 7,
+        "section": "base"
+      },
+      "apply": {
+        "model": "create_kombinat:block/fractionating_column/1_0_base"
+      }
+    },
+    {
+      "when": {
+        "width": 1,
+        "cell": 7,
+        "section": "service"
+      },
+      "apply": {
+        "model": "create_kombinat:block/fractionating_column/1_0_service"
+      }
+    },
+    {
+      "when": {
+        "width": 1,
+        "cell": 7,
+        "section": "body"
+      },
+      "apply": {
+        "model": "create_kombinat:block/fractionating_column/1_0_body"
+      }
+    },
+    {
+      "when": {
+        "width": 1,
+        "cell": 7,
+        "section": "top"
+      },
+      "apply": {
+        "model": "create_kombinat:block/fractionating_column/1_0_top"
+      }
+    },
+    {
+      "when": {
+        "width": 1,
+        "cell": 8,
+        "section": "single"
+      },
+      "apply": {
+        "model": "create_kombinat:block/fractionating_column/1_0_single"
+      }
+    },
+    {
+      "when": {
+        "width": 1,
+        "cell": 8,
+        "section": "base"
+      },
+      "apply": {
+        "model": "create_kombinat:block/fractionating_column/1_0_base"
+      }
+    },
+    {
+      "when": {
+        "width": 1,
+        "cell": 8,
+        "section": "service"
+      },
+      "apply": {
+        "model": "create_kombinat:block/fractionating_column/1_0_service"
+      }
+    },
+    {
+      "when": {
+        "width": 1,
+        "cell": 8,
+        "section": "body"
+      },
+      "apply": {
+        "model": "create_kombinat:block/fractionating_column/1_0_body"
+      }
+    },
+    {
+      "when": {
+        "width": 1,
+        "cell": 8,
+        "section": "top"
+      },
+      "apply": {
+        "model": "create_kombinat:block/fractionating_column/1_0_top"
+      }
+    },
+    {
+      "when": {
+        "cut": 1
+      },
+      "apply": {
+        "model": "create_kombinat:block/fractionating_column/outlet_1"
+      }
+    },
+    {
+      "when": {
+        "cut": 2
+      },
+      "apply": {
+        "model": "create_kombinat:block/fractionating_column/outlet_2"
+      }
+    },
+    {
+      "when": {
+        "cut": 3
+      },
+      "apply": {
+        "model": "create_kombinat:block/fractionating_column/outlet_3"
+      }
+    },
+    {
+      "when": {
+        "inlet": 1
+      },
+      "apply": {
+        "model": "create_kombinat:block/fractionating_column/inlet_1"
+      }
+    }
+  ]
+}

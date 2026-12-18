@@ -1,0 +1,39 @@
+{
+  "display": {
+    "icon": {
+      "id": "create_kombinat:toluene_bucket"
+    },
+    "title": {
+      "translate": "fluid.create_kombinat.toluene"
+    },
+    "description": {
+      "translate": "advancement.create_kombinat.fluid.liquid",
+      "with": [
+        {
+          "translate": "fluid.create_kombinat.toluene"
+        }
+      ]
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "parent": "create_kombinat:fluids/liquids",
+  "criteria": {
+    "bucket": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_kombinat:toluene_bucket"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "bucket"
+    ]
+  ]
+}

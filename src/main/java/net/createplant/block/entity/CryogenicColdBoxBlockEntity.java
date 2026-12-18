@@ -176,8 +176,8 @@ public class CryogenicColdBoxBlockEntity extends KineticBlockEntity implements I
         var tanks = List.of(GoggleSpec.slot("helium_gas", gas.getFluid(), gas.getCapacity()), GoggleSpec.slot("helium_liquid", liquid.getFluid(), liquid.getCapacity()),
             GoggleSpec.slot("water_in", water.getFluid(), water.getCapacity()), GoggleSpec.slot("water_out", warm.getFluid(), warm.getCapacity()));
         var shown = gas.isEmpty() ? liquid.getFluid() : gas.getFluid();
-        var text = Component.translatable("cold_box.create_refinery_n_reactors.status." + status);
-        return GoggleSpec.readout(running, status, GoggleSpec.why("status." + status, "cold_box.create_refinery_n_reactors."), running ? text : null, -1, tanks, GoggleSpec.kelvinOf(shown), GoggleSpec.pascalOf(shown),
+        var text = Component.translatable("cold_box.create_kombinat.status." + status);
+        return GoggleSpec.readout(running, status, GoggleSpec.why("status." + status, "cold_box.create_kombinat."), running ? text : null, -1, tanks, GoggleSpec.kelvinOf(shown), GoggleSpec.pascalOf(shown),
             formed ? GoggleSpec.text("shaft", String.format(Locale.ROOT, "%.1f", watts / 1000)) : null, this);
     }
     @Override protected void write(CompoundTag tag, HolderLookup.Provider lookup, boolean packet) {

@@ -5,7 +5,7 @@ from pathlib import Path
 from resource_roots import find,glob
 from powder_assets import validate_assets as validate_powders
 from generate_world_liquids import liquid_entries,bucket_pixels
-R=Path(__file__).resolve().parents[1];A=R/'src/main/resources/assets/create_refinery_n_reactors';NS='create_refinery_n_reactors:'
+R=Path(__file__).resolve().parents[1];A=R/'src/main/resources/assets/create_kombinat';NS='create_kombinat:'
 
 def rgba(path):
  b=path.read_bytes();assert struct.unpack('>IIBBBBB',b[16:29])==(16,16,8,6,0,0,0),path

@@ -7,33 +7,33 @@ from PIL import Image
 from generate_stirred_tank_vessel import internal_model
 
 ROOT=Path(__file__).resolve().parents[1]
-A=ROOT/'src/main/resources/assets/create_refinery_n_reactors'
-D=ROOT/'src/main/resources/data/create_refinery_n_reactors'
-NS='create_refinery_n_reactors:'
+A=ROOT/'src/main/resources/assets/create_kombinat'
+D=ROOT/'src/main/resources/data/create_kombinat'
+NS='create_kombinat:'
 TEXTURES={'steel':NS+'block/steam/steel','frame':NS+'block/steam/frame','brass':'create:block/brass_block',
           'nozzle':NS+'block/flare/nozzle','actuator':NS+'block/flare/actuator','particle':NS+'block/steam/steel'}
 NAMES={
- 'block.create_refinery_n_reactors.flare_tip':('Flare Tip','フレアスタック先端部','火炬头'),
- 'flare.create_refinery_n_reactors.state':('Flare: %s','フレア：%s','火炬：%s'),
- 'flare.create_refinery_n_reactors.pressure':('Receiving pressure: %s bar','入口圧力：%s bar','入口压力：%s bar'),
- 'flare.create_refinery_n_reactors.flow':('Discharge: %s mB/t; flame: %s m','排出：%s mB/t・炎高：%s m','排出：%s mB/t；火焰高：%s m'),
- 'flare.create_refinery_n_reactors.chimney':('Needs three connected vertical pipes below','下に接続済みの縦配管3本が必要','下方需要3格连通的竖直管道'),
- 'flare.create_refinery_n_reactors.blocked':('Exhaust obstructed or submerged','排気口が閉塞・水没','排气口被遮挡或浸水'),
- 'flare.create_refinery_n_reactors.unlit':('Pilot out; discharged fuel remains flammable','種火なし・排出燃料は引火する','引火火焰熄灭，排出的燃气可燃'),
- 'flare.create_refinery_n_reactors.burning':('Burning surplus gas','余剰ガスを燃焼中','正在燃烧剩余气体'),
- 'flare.create_refinery_n_reactors.venting':('Venting noncombustible gas','不燃性ガスを放出中','正在排放不燃气体'),
- 'flare.create_refinery_n_reactors.ready':('Pilot lit; awaiting gas','種火あり・ガス待機','引火火焰已点燃，等待气体'),
- 'flare.create_refinery_n_reactors.pilot_on':('Pilot lit — empty hand extinguishes it','種火点火済み・素手で消火','引火火焰已点燃，空手可熄灭'),
- 'flare.create_refinery_n_reactors.pilot_off':('Ignite with flint and steel or a fire charge','火打石と打ち金・ファイヤーチャージで点火','使用打火石或火焰弹点燃'),
- 'flare.create_refinery_n_reactors.valve_open':('Open — gas can reach the bypass','開・バイパスへ流通','开启，气体可流入旁路'),
- 'flare.create_refinery_n_reactors.valve_closed':('Closed — apply redstone to open','閉・レッドストーンで開く','关闭，通入红石信号以开启'),
- 'flare.create_refinery_n_reactors.signal':('Input signal: %s/15','入力信号：%s/15','输入信号：%s/15'),
- 'flare.create_refinery_n_reactors.pipe_rating':('Pressure rating: %s bar','耐圧：%s bar','额定压力：%s bar'),
- 'display.create_refinery_n_reactors.flare_height':('Flare height (m)','フレアの炎高（m）','火炬火焰高度（m）'),
- 'display.create_refinery_n_reactors.flare_burnt':('Gas processed (mB)','フレア処理量（mB）','火炬处理量（mB）'),
- 'display.create_refinery_n_reactors.flare_vented':('Gas vented (mB)','未燃焼排出ガス（mB）','未燃烧排出气体（mB）'),
- 'display.create_refinery_n_reactors.redstone_signal':('Redstone signal','レッドストーン信号','红石信号'),
- 'subtitles.create_refinery_n_reactors.machine.flare_roar':('Flare roars','フレアが轟く','火炬轰鸣'),
+ 'block.create_kombinat.flare_tip':('Flare Tip','フレアスタック先端部','火炬头'),
+ 'flare.create_kombinat.state':('Flare: %s','フレア：%s','火炬：%s'),
+ 'flare.create_kombinat.pressure':('Receiving pressure: %s bar','入口圧力：%s bar','入口压力：%s bar'),
+ 'flare.create_kombinat.flow':('Discharge: %s mB/t; flame: %s m','排出：%s mB/t・炎高：%s m','排出：%s mB/t；火焰高：%s m'),
+ 'flare.create_kombinat.chimney':('Needs three connected vertical pipes below','下に接続済みの縦配管3本が必要','下方需要3格连通的竖直管道'),
+ 'flare.create_kombinat.blocked':('Exhaust obstructed or submerged','排気口が閉塞・水没','排气口被遮挡或浸水'),
+ 'flare.create_kombinat.unlit':('Pilot out; discharged fuel remains flammable','種火なし・排出燃料は引火する','引火火焰熄灭，排出的燃气可燃'),
+ 'flare.create_kombinat.burning':('Burning surplus gas','余剰ガスを燃焼中','正在燃烧剩余气体'),
+ 'flare.create_kombinat.venting':('Venting noncombustible gas','不燃性ガスを放出中','正在排放不燃气体'),
+ 'flare.create_kombinat.ready':('Pilot lit; awaiting gas','種火あり・ガス待機','引火火焰已点燃，等待气体'),
+ 'flare.create_kombinat.pilot_on':('Pilot lit — empty hand extinguishes it','種火点火済み・素手で消火','引火火焰已点燃，空手可熄灭'),
+ 'flare.create_kombinat.pilot_off':('Ignite with flint and steel or a fire charge','火打石と打ち金・ファイヤーチャージで点火','使用打火石或火焰弹点燃'),
+ 'flare.create_kombinat.valve_open':('Open — gas can reach the bypass','開・バイパスへ流通','开启，气体可流入旁路'),
+ 'flare.create_kombinat.valve_closed':('Closed — apply redstone to open','閉・レッドストーンで開く','关闭，通入红石信号以开启'),
+ 'flare.create_kombinat.signal':('Input signal: %s/15','入力信号：%s/15','输入信号：%s/15'),
+ 'flare.create_kombinat.pipe_rating':('Pressure rating: %s bar','耐圧：%s bar','额定压力：%s bar'),
+ 'display.create_kombinat.flare_height':('Flare height (m)','フレアの炎高（m）','火炬火焰高度（m）'),
+ 'display.create_kombinat.flare_burnt':('Gas processed (mB)','フレア処理量（mB）','火炬处理量（mB）'),
+ 'display.create_kombinat.flare_vented':('Gas vented (mB)','未燃焼排出ガス（mB）','未燃烧排出气体（mB）'),
+ 'display.create_kombinat.redstone_signal':('Redstone signal','レッドストーン信号','红石信号'),
+ 'subtitles.create_kombinat.machine.flare_roar':('Flare roars','フレアが轟く','火炬轰鸣'),
 }
 
 
@@ -101,7 +101,7 @@ def data():
   values['values']=list(dict.fromkeys(values['values']+[NS+'flare_tip']));write(p,values)
  p=A/'sounds.json';raw=p.read_text()
  if '"machine.flare_roar"' not in raw:
-  raw=raw.rstrip()[:-1].rstrip()+',\n  "machine.flare_roar": {\n    "subtitle": "subtitles.create_refinery_n_reactors.machine.flare_roar",\n    "sounds": [{ "name": "create_refinery_n_reactors:machine/flare_roar", "attenuation_distance": 96 }]\n  }\n}\n'
+  raw=raw.rstrip()[:-1].rstrip()+',\n  "machine.flare_roar": {\n    "subtitle": "subtitles.create_kombinat.machine.flare_roar",\n    "sounds": [{ "name": "create_kombinat:machine/flare_roar", "attenuation_distance": 96 }]\n  }\n}\n'
   p.write_text(raw)
 
 

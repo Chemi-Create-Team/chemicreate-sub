@@ -11,7 +11,7 @@ import net.minecraft.world.level.saveddata.SavedData;
 
 /** The plant networks of one server: which field transmitters belong together, what each measures and its P&ID tag. Kept on the overworld. */
 public class PlantNetworkSavedData extends SavedData {
-    private static final String NAME="create_refinery_n_reactors_plant_networks";
+    private static final String NAME="create_kombinat_plant_networks";
 
     /** A group of transmitters; the transmitter's position keys its node. */
     public static class Network {
@@ -42,6 +42,7 @@ public class PlantNetworkSavedData extends SavedData {
     private final Map<UUID,Network> networks=new LinkedHashMap<>();
 
     public static PlantNetworkSavedData get(MinecraftServer server) {
+        net.createplant.registry.LegacyIdMigration.moveSavedData(server,net.createplant.registry.LegacyIdMigration.OLD_ID+"_plant_networks",NAME);
         return server.overworld().getDataStorage().computeIfAbsent(new SavedData.Factory<>(PlantNetworkSavedData::new,PlantNetworkSavedData::load,null),NAME);
     }
 

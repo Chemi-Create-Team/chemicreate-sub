@@ -28,7 +28,7 @@ import net.neoforged.neoforge.fluids.FluidStack;
 
 /** Smart control pipe and instrument panel; the scenes set the block entities' saved data directly, as a Ponder world runs no control loop. */
 public final class InstrumentPonderScenes {
-    private static final String PIPE = "ponder.create_refinery_n_reactors.smart_control_pipe.", PRESSURE = "ponder.create_refinery_n_reactors.smart_control_pressure.", PANEL = "ponder.create_refinery_n_reactors.instrument_panel.", FIELD = "ponder.create_refinery_n_reactors.instrument_link.", TERMINAL = "ponder.create_refinery_n_reactors.dcs_terminal.";
+    private static final String PIPE = "ponder.create_kombinat.smart_control_pipe.", PRESSURE = "ponder.create_kombinat.smart_control_pressure.", PANEL = "ponder.create_kombinat.instrument_panel.", FIELD = "ponder.create_kombinat.instrument_link.", TERMINAL = "ponder.create_kombinat.dcs_terminal.";
     private static final java.util.UUID NETWORK = java.util.UUID.fromString("5d1c0f3e-7a52-4e0b-9a43-0c6f2b8e1d11");
     private static final BlockPos SOURCE = new BlockPos(1, 1, 3), PUMP = new BlockPos(2, 1, 3), VALVE = new BlockPos(3, 1, 3), TANK = new BlockPos(5, 1, 3),
         LEFT = new BlockPos(3, 1, 1), RIGHT = new BlockPos(4, 1, 1), LAMP = new BlockPos(2, 1, 1);

@@ -459,7 +459,7 @@ public class RadiatorBlockEntity extends KineticBlockEntity implements GoggleSpe
         if (!root.isOpen()) tanks.add(GoggleSpec.slot("spray", new FluidStack(Fluids.WATER, g.sprayWater), root.sumpCapacity()));
         var shown = g.output.isEmpty() ? g.input.getFluid() : g.output.getFluid();
         var status = running ? "running" : limit.isEmpty() ? "standby" : limit;
-        return GoggleSpec.readout(running, status, GoggleSpec.why(status, "production.create_refinery_n_reactors.limit."), running ? GoggleSpec.text("job.cooling_fluid") : null, -1, tanks,
+        return GoggleSpec.readout(running, status, GoggleSpec.why(status, "production.create_kombinat.limit."), running ? GoggleSpec.text("job.cooling_fluid") : null, -1, tanks,
             GoggleSpec.kelvinOf(shown), GoggleSpec.pascalOf(shown), GoggleSpec.text("fan", Math.round(root.fanRpm)), root).shown(GoggleSpec.text("rate.cooler", String.format(Locale.ROOT, "%.1f", root.flow / 5d)), null);
     }
     @Override protected void write(CompoundTag tag,HolderLookup.Provider lookup,boolean packet) {

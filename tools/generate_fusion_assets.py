@@ -10,9 +10,9 @@ from minecraft_style import grain
 from generate_petrochemical_ponder import Structure
 
 ROOT = Path(__file__).resolve().parents[1]
-A = ROOT / 'src/main/resources/assets/create_refinery_n_reactors'
+A = ROOT / 'src/main/resources/assets/create_kombinat'
 D = ROOT / 'src/main/resources/data'
-NS = 'create_refinery_n_reactors:'
+NS = 'create_kombinat:'
 T = A / 'textures/block/fusion'
 
 
@@ -490,13 +490,13 @@ blocks = list(simple) + ['fusion_reactor_controller', 'fusion_motor_generator', 
     'fusion_deuterium_port', 'fusion_tritium_port', 'fusion_ash_port', 'fusion_helium_inlet',
     'fusion_helium_outlet', 'fusion_coolant_inlet', 'fusion_coolant_outlet', 'fusion_control_console', 'fusion_console_panel']
 for block in blocks:
-    write(D / 'create_refinery_n_reactors/loot_table/blocks' / f'{block}.json', {'type': 'minecraft:block', 'pools': [{
+    write(D / 'create_kombinat/loot_table/blocks' / f'{block}.json', {'type': 'minecraft:block', 'pools': [{
         'rolls': 1, 'entries': [{'type': 'minecraft:item', 'name': NS + block}],
         'conditions': [{'condition': 'minecraft:survives_explosion'}]}]})
 
 
 def shaped(name, pattern, key, count=1):
-    write(D / 'create_refinery_n_reactors/recipe' / f'{name}.json', {'type': 'minecraft:crafting_shaped', 'pattern': pattern,
+    write(D / 'create_kombinat/recipe' / f'{name}.json', {'type': 'minecraft:crafting_shaped', 'pattern': pattern,
         'key': {symbol: item if isinstance(item, dict) else {'item': item} for symbol, item in key.items()}, 'result': {'id': NS + name, 'count': count}})
 
 
@@ -554,67 +554,67 @@ motor_generator.block(10, 2, 4, 'create:creative_motor', facing='west')
 motor_generator.save('../nuclear/fusion_motor_generator')
 
 game_test = Structure(80, 40)
-game_test.save('../../../../data/create_refinery_n_reactors/structure/test_fusion')
+game_test.save('../../../../data/create_kombinat/structure/test_fusion')
 
 plant_test = Structure(88, 40)
-plant_test.save('../../../../data/create_refinery_n_reactors/structure/test_fusion_plant')
+plant_test.save('../../../../data/create_kombinat/structure/test_fusion_plant')
 
 
 EN = {
-    'block.create_refinery_n_reactors.fusion_reinforced_casing': 'Reinforced Andesite Tokamak Support',
-    'block.create_refinery_n_reactors.fusion_toroidal_field_coil': 'Toroidal Field Coil',
-    'block.create_refinery_n_reactors.fusion_central_solenoid': 'Central Solenoid',
-    'block.create_refinery_n_reactors.fusion_vacuum_vessel': 'Double-Wall Vacuum Vessel',
-    'block.create_refinery_n_reactors.fusion_breeding_blanket': 'Lithium-Lead Breeding Blanket',
-    'block.create_refinery_n_reactors.fusion_divertor': 'Tungsten Divertor',
-    'block.create_refinery_n_reactors.fusion_viewport': 'Fusion Viewport',
-    'block.create_refinery_n_reactors.fusion_reactor_controller': 'Tokamak Magnet Feeder',
-    'block.create_refinery_n_reactors.fusion_motor_generator': 'Tokamak Flywheel Motor-Generator',
-    'block.create_refinery_n_reactors.fusion_vacuum_pump': 'Tokamak Vacuum Pump',
-    'block.create_refinery_n_reactors.fusion_deuterium_port': 'Deuterium Fuelling Port',
-    'block.create_refinery_n_reactors.fusion_tritium_port': 'Tritium Fuelling Port',
-    'block.create_refinery_n_reactors.fusion_ash_port': 'Helium Ash Port',
-    'block.create_refinery_n_reactors.fusion_helium_inlet': 'Liquid Helium Inlet',
-    'block.create_refinery_n_reactors.fusion_helium_outlet': 'Helium Boil-Off Outlet',
-    'block.create_refinery_n_reactors.fusion_coolant_inlet': 'Blanket Coolant Inlet',
-    'block.create_refinery_n_reactors.fusion_coolant_outlet': 'Blanket Coolant Outlet',
-    'block.create_refinery_n_reactors.fusion_control_console': 'Fusion Emergency Console',
-    'block.create_refinery_n_reactors.fusion_console_panel': 'Fusion Instrument Console',
-    'item.create_refinery_n_reactors.lithium_lead_blanket_cartridge': 'Lithium-Lead Blanket Cartridge',
-    'item.create_refinery_n_reactors.deuterium_gas_bucket': 'Bucket of Deuterium',
-    'item.create_refinery_n_reactors.tritium_gas_bucket': 'Bucket of Tritium',
-    'item.create_refinery_n_reactors.helium_gas_bucket': 'Bucket of Helium',
-    'fluid.create_refinery_n_reactors.deuterium_gas': 'Deuterium',
-    'fluid.create_refinery_n_reactors.tritium_gas': 'Tritium',
-    'fluid.create_refinery_n_reactors.helium_gas': 'Helium',
+    'block.create_kombinat.fusion_reinforced_casing': 'Reinforced Andesite Tokamak Support',
+    'block.create_kombinat.fusion_toroidal_field_coil': 'Toroidal Field Coil',
+    'block.create_kombinat.fusion_central_solenoid': 'Central Solenoid',
+    'block.create_kombinat.fusion_vacuum_vessel': 'Double-Wall Vacuum Vessel',
+    'block.create_kombinat.fusion_breeding_blanket': 'Lithium-Lead Breeding Blanket',
+    'block.create_kombinat.fusion_divertor': 'Tungsten Divertor',
+    'block.create_kombinat.fusion_viewport': 'Fusion Viewport',
+    'block.create_kombinat.fusion_reactor_controller': 'Tokamak Magnet Feeder',
+    'block.create_kombinat.fusion_motor_generator': 'Tokamak Flywheel Motor-Generator',
+    'block.create_kombinat.fusion_vacuum_pump': 'Tokamak Vacuum Pump',
+    'block.create_kombinat.fusion_deuterium_port': 'Deuterium Fuelling Port',
+    'block.create_kombinat.fusion_tritium_port': 'Tritium Fuelling Port',
+    'block.create_kombinat.fusion_ash_port': 'Helium Ash Port',
+    'block.create_kombinat.fusion_helium_inlet': 'Liquid Helium Inlet',
+    'block.create_kombinat.fusion_helium_outlet': 'Helium Boil-Off Outlet',
+    'block.create_kombinat.fusion_coolant_inlet': 'Blanket Coolant Inlet',
+    'block.create_kombinat.fusion_coolant_outlet': 'Blanket Coolant Outlet',
+    'block.create_kombinat.fusion_control_console': 'Fusion Emergency Console',
+    'block.create_kombinat.fusion_console_panel': 'Fusion Instrument Console',
+    'item.create_kombinat.lithium_lead_blanket_cartridge': 'Lithium-Lead Blanket Cartridge',
+    'item.create_kombinat.deuterium_gas_bucket': 'Bucket of Deuterium',
+    'item.create_kombinat.tritium_gas_bucket': 'Bucket of Tritium',
+    'item.create_kombinat.helium_gas_bucket': 'Bucket of Helium',
+    'fluid.create_kombinat.deuterium_gas': 'Deuterium',
+    'fluid.create_kombinat.tritium_gas': 'Tritium',
+    'fluid.create_kombinat.helium_gas': 'Helium',
 }
 JA = {
-    'block.create_refinery_n_reactors.fusion_reinforced_casing': '強化安山岩トカマク支持材',
-    'block.create_refinery_n_reactors.fusion_toroidal_field_coil': 'トロイダル磁場コイル',
-    'block.create_refinery_n_reactors.fusion_central_solenoid': '中央ソレノイド',
-    'block.create_refinery_n_reactors.fusion_vacuum_vessel': '二重壁真空容器',
-    'block.create_refinery_n_reactors.fusion_breeding_blanket': 'リチウム鉛増殖ブランケット',
-    'block.create_refinery_n_reactors.fusion_divertor': 'タングステンダイバータ',
-    'block.create_refinery_n_reactors.fusion_viewport': '核融合炉のぞき窓',
-    'block.create_refinery_n_reactors.fusion_reactor_controller': 'トカマク磁石給電盤',
-    'block.create_refinery_n_reactors.fusion_motor_generator': 'トカマク・フライホイール電動発電機',
-    'block.create_refinery_n_reactors.fusion_vacuum_pump': 'トカマク真空ポンプ',
-    'block.create_refinery_n_reactors.fusion_deuterium_port': '重水素燃料口',
-    'block.create_refinery_n_reactors.fusion_tritium_port': '三重水素燃料口',
-    'block.create_refinery_n_reactors.fusion_ash_port': 'ヘリウム灰排出口',
-    'block.create_refinery_n_reactors.fusion_helium_inlet': '液体ヘリウム入口',
-    'block.create_refinery_n_reactors.fusion_helium_outlet': 'ヘリウム蒸発ガス出口',
-    'block.create_refinery_n_reactors.fusion_coolant_inlet': 'ブランケット冷却水入口',
-    'block.create_refinery_n_reactors.fusion_coolant_outlet': 'ブランケット冷却水出口',
-    'block.create_refinery_n_reactors.fusion_control_console': '核融合炉緊急操作卓',
-    'block.create_refinery_n_reactors.fusion_console_panel': '核融合炉計器卓',
-    'item.create_refinery_n_reactors.lithium_lead_blanket_cartridge': 'リチウム鉛ブランケットカートリッジ',
-    'item.create_refinery_n_reactors.deuterium_gas_bucket': '重水素入りバケツ',
-    'item.create_refinery_n_reactors.tritium_gas_bucket': '三重水素入りバケツ',
-    'item.create_refinery_n_reactors.helium_gas_bucket': 'ヘリウム入りバケツ',
-    'fluid.create_refinery_n_reactors.deuterium_gas': '重水素',
-    'fluid.create_refinery_n_reactors.tritium_gas': '三重水素',
-    'fluid.create_refinery_n_reactors.helium_gas': 'ヘリウム',
+    'block.create_kombinat.fusion_reinforced_casing': '強化安山岩トカマク支持材',
+    'block.create_kombinat.fusion_toroidal_field_coil': 'トロイダル磁場コイル',
+    'block.create_kombinat.fusion_central_solenoid': '中央ソレノイド',
+    'block.create_kombinat.fusion_vacuum_vessel': '二重壁真空容器',
+    'block.create_kombinat.fusion_breeding_blanket': 'リチウム鉛増殖ブランケット',
+    'block.create_kombinat.fusion_divertor': 'タングステンダイバータ',
+    'block.create_kombinat.fusion_viewport': '核融合炉のぞき窓',
+    'block.create_kombinat.fusion_reactor_controller': 'トカマク磁石給電盤',
+    'block.create_kombinat.fusion_motor_generator': 'トカマク・フライホイール電動発電機',
+    'block.create_kombinat.fusion_vacuum_pump': 'トカマク真空ポンプ',
+    'block.create_kombinat.fusion_deuterium_port': '重水素燃料口',
+    'block.create_kombinat.fusion_tritium_port': '三重水素燃料口',
+    'block.create_kombinat.fusion_ash_port': 'ヘリウム灰排出口',
+    'block.create_kombinat.fusion_helium_inlet': '液体ヘリウム入口',
+    'block.create_kombinat.fusion_helium_outlet': 'ヘリウム蒸発ガス出口',
+    'block.create_kombinat.fusion_coolant_inlet': 'ブランケット冷却水入口',
+    'block.create_kombinat.fusion_coolant_outlet': 'ブランケット冷却水出口',
+    'block.create_kombinat.fusion_control_console': '核融合炉緊急操作卓',
+    'block.create_kombinat.fusion_console_panel': '核融合炉計器卓',
+    'item.create_kombinat.lithium_lead_blanket_cartridge': 'リチウム鉛ブランケットカートリッジ',
+    'item.create_kombinat.deuterium_gas_bucket': '重水素入りバケツ',
+    'item.create_kombinat.tritium_gas_bucket': '三重水素入りバケツ',
+    'item.create_kombinat.helium_gas_bucket': 'ヘリウム入りバケツ',
+    'fluid.create_kombinat.deuterium_gas': '重水素',
+    'fluid.create_kombinat.tritium_gas': '三重水素',
+    'fluid.create_kombinat.helium_gas': 'ヘリウム',
 }
 
 statuses = {
@@ -636,53 +636,53 @@ statuses = {
     'burning': ('D-T plasma burning', 'D-Tプラズマ燃焼中'), 'heating_power': ('Plasma heating power too low', 'プラズマ加熱電力が不足しています'),
 }
 for key, (en, ja) in statuses.items():
-    EN['fusion_reactor.create_refinery_n_reactors.status.' + key] = en
-    JA['fusion_reactor.create_refinery_n_reactors.status.' + key] = ja
+    EN['fusion_reactor.create_kombinat.status.' + key] = en
+    JA['fusion_reactor.create_kombinat.status.' + key] = ja
 
 extra = {
-    'fusion_reactor.create_refinery_n_reactors.terminal.positive': ('Magnet feeder +', '磁石給電 +'),
-    'fusion_reactor.create_refinery_n_reactors.terminal.negative': ('Magnet feeder −', '磁石給電 −'),
-    'fusion_reactor.create_refinery_n_reactors.goggle.status': ('Tokamak: %s', 'トカマク: %s'),
-    'fusion_reactor.create_refinery_n_reactors.goggle.size': ('Required: %s × %s × %s', '必要寸法: %s × %s × %s'),
-    'fusion_reactor.create_refinery_n_reactors.goggle.fault': ('First fault: %s, %s, %s', '最初の不一致: %s, %s, %s'),
-    'fusion_reactor.create_refinery_n_reactors.goggle.ponder': ('Hold [W] to Ponder the fixed layout', '[W]長押しで固定構造を確認'),
-    'fusion_reactor.create_refinery_n_reactors.goggle.power': ('Fusion: %s MW / %s%% setpoint', '核融合: %s MW / 設定%s%%'),
-    'fusion_reactor.create_refinery_n_reactors.goggle.fuel': ('D₂ %s | T₂ %s | He ash %s mB', 'D₂ %s | T₂ %s | He灰 %s mB'),
-    'fusion_reactor.create_refinery_n_reactors.goggle.coolant': ('Blanket %s °C | %s mB/t | hot %s mB', 'ブランケット %s °C | %s mB/t | 温水 %s mB'),
-    'fusion_reactor.create_refinery_n_reactors.goggle.magnet': ('Coil %s K | %s T | %s%%', 'コイル %s K | %s T | %s%%'),
-    'fusion_reactor.create_refinery_n_reactors.goggle.vacuum': ('Vacuum %s Pa | plasma %s MK', '真空 %s Pa | プラズマ %s MK'),
-    'fusion_reactor.create_refinery_n_reactors.control.emergency_latched': ('Emergency dump is latched', '緊急ダンプが保持されています'),
-    'fusion_reactor.create_refinery_n_reactors.control.vacuum': ('Vacuum pumps: %s', '真空ポンプ: %s'),
-    'fusion_reactor.create_refinery_n_reactors.control.cryogenics': ('Helium cooling: %s', 'ヘリウム冷却: %s'),
-    'fusion_reactor.create_refinery_n_reactors.control.magnets': ('Magnet charge: %s', '磁石充電: %s'),
-    'fusion_reactor.create_refinery_n_reactors.control.plasma': ('Plasma heating: %s', 'プラズマ加熱: %s'),
-    'fusion_reactor.create_refinery_n_reactors.control.state.on': ('ON', '入'),
-    'fusion_reactor.create_refinery_n_reactors.control.state.off': ('OFF', '切'),
-    'fusion_reactor.create_refinery_n_reactors.control.target': ('Fusion setpoint: %s%%', '核融合出力設定: %s%%'),
-    'fusion_reactor.create_refinery_n_reactors.control.reset_blocked': ('Dump reset blocked until coils are cold and discharged', 'コイルが低温かつ放電完了するまで復帰できません'),
-    'fusion_reactor.create_refinery_n_reactors.control.reset': ('Emergency dump reset', '緊急ダンプを復帰しました'),
-    'fusion_reactor.create_refinery_n_reactors.control.dump': ('Emergency magnet dump commanded', '緊急磁場ダンプを開始しました'),
-    'fusion_console.create_refinery_n_reactors.link.missing': ('Attach a Display Link from the reactor', '原子炉からディスプレイリンクを接続してください'),
-    'fusion_console.create_refinery_n_reactors.link.unlinked': ('Display Link has the wrong source or target', 'ディスプレイリンクの入出力が違います'),
-    'fusion_console.create_refinery_n_reactors.link.ambiguous': ('More than one reactor is linked', '複数の原子炉が接続されています'),
-    'fusion_console.create_refinery_n_reactors.link.incomplete': ('Complete the 3 × 2 control desk', '3×2の制御卓を完成させてください'),
-    'fusion_console.create_refinery_n_reactors.reserved': ('This panel is an indicator; use the guarded master switch', 'この面は表示器です。中央の保護スイッチを使ってください'),
-    'fusion_console.create_refinery_n_reactors.goggle.status': ('Linked reactor: %s', '接続炉: %s'),
-    'fusion_console.create_refinery_n_reactors.goggle.power': ('Fusion %s MW | setpoint %s%%', '核融合 %s MW | 設定%s%%'),
-    'fusion_console.create_refinery_n_reactors.goggle.vacuum': ('Vacuum %s Pa | coil %s K', '真空 %s Pa | コイル%s K'),
-    'fusion_console.create_refinery_n_reactors.goggle.magnet': ('Magnet %s%% | plasma %s MK', '磁場 %s%% | プラズマ%s MK'),
-    'fusion_console.create_refinery_n_reactors.goggle.dump': ('DUMP ACTIVE | magnet %s%% | plasma %s MK', 'ダンプ作動 | 磁場%s%% | プラズマ%s MK'),
-    'fusion_motor_generator.create_refinery_n_reactors.status': ('Motor-generator: %s', '電動発電機: %s'),
-    'fusion_motor_generator.create_refinery_n_reactors.status.assembly': ('Awaiting assembly', '構成待ち'),
-    'fusion_motor_generator.create_refinery_n_reactors.status.controller': ('Attach to magnet feeder', '磁石給電盤へ接続してください'),
-    'fusion_motor_generator.create_refinery_n_reactors.status.flywheel': ('Large flywheel missing', '大型フライホイールがありません'),
-    'fusion_motor_generator.create_refinery_n_reactors.status.idle': ('No electrical demand', '電力要求なし'),
-    'fusion_motor_generator.create_refinery_n_reactors.status.overload': ('Shaft overloaded', '軸が過負荷です'),
-    'fusion_motor_generator.create_refinery_n_reactors.status.stopped': ('Shaft stopped', '軸停止'),
-    'fusion_motor_generator.create_refinery_n_reactors.status.running': ('Supplying tokamak', 'トカマクへ給電中'),
-    'fusion_motor_generator.create_refinery_n_reactors.power': ('Electrical %s / %s MW', '電力 %s / %s MW'),
-    'fusion_motor_generator.create_refinery_n_reactors.speed': ('Shaft %s / %s RPM', '軸回転 %s / %s RPM'),
-    'fusion_motor_generator.create_refinery_n_reactors.efficiency': ('Conversion efficiency %s%%', '変換効率 %s%%'),
+    'fusion_reactor.create_kombinat.terminal.positive': ('Magnet feeder +', '磁石給電 +'),
+    'fusion_reactor.create_kombinat.terminal.negative': ('Magnet feeder −', '磁石給電 −'),
+    'fusion_reactor.create_kombinat.goggle.status': ('Tokamak: %s', 'トカマク: %s'),
+    'fusion_reactor.create_kombinat.goggle.size': ('Required: %s × %s × %s', '必要寸法: %s × %s × %s'),
+    'fusion_reactor.create_kombinat.goggle.fault': ('First fault: %s, %s, %s', '最初の不一致: %s, %s, %s'),
+    'fusion_reactor.create_kombinat.goggle.ponder': ('Hold [W] to Ponder the fixed layout', '[W]長押しで固定構造を確認'),
+    'fusion_reactor.create_kombinat.goggle.power': ('Fusion: %s MW / %s%% setpoint', '核融合: %s MW / 設定%s%%'),
+    'fusion_reactor.create_kombinat.goggle.fuel': ('D₂ %s | T₂ %s | He ash %s mB', 'D₂ %s | T₂ %s | He灰 %s mB'),
+    'fusion_reactor.create_kombinat.goggle.coolant': ('Blanket %s °C | %s mB/t | hot %s mB', 'ブランケット %s °C | %s mB/t | 温水 %s mB'),
+    'fusion_reactor.create_kombinat.goggle.magnet': ('Coil %s K | %s T | %s%%', 'コイル %s K | %s T | %s%%'),
+    'fusion_reactor.create_kombinat.goggle.vacuum': ('Vacuum %s Pa | plasma %s MK', '真空 %s Pa | プラズマ %s MK'),
+    'fusion_reactor.create_kombinat.control.emergency_latched': ('Emergency dump is latched', '緊急ダンプが保持されています'),
+    'fusion_reactor.create_kombinat.control.vacuum': ('Vacuum pumps: %s', '真空ポンプ: %s'),
+    'fusion_reactor.create_kombinat.control.cryogenics': ('Helium cooling: %s', 'ヘリウム冷却: %s'),
+    'fusion_reactor.create_kombinat.control.magnets': ('Magnet charge: %s', '磁石充電: %s'),
+    'fusion_reactor.create_kombinat.control.plasma': ('Plasma heating: %s', 'プラズマ加熱: %s'),
+    'fusion_reactor.create_kombinat.control.state.on': ('ON', '入'),
+    'fusion_reactor.create_kombinat.control.state.off': ('OFF', '切'),
+    'fusion_reactor.create_kombinat.control.target': ('Fusion setpoint: %s%%', '核融合出力設定: %s%%'),
+    'fusion_reactor.create_kombinat.control.reset_blocked': ('Dump reset blocked until coils are cold and discharged', 'コイルが低温かつ放電完了するまで復帰できません'),
+    'fusion_reactor.create_kombinat.control.reset': ('Emergency dump reset', '緊急ダンプを復帰しました'),
+    'fusion_reactor.create_kombinat.control.dump': ('Emergency magnet dump commanded', '緊急磁場ダンプを開始しました'),
+    'fusion_console.create_kombinat.link.missing': ('Attach a Display Link from the reactor', '原子炉からディスプレイリンクを接続してください'),
+    'fusion_console.create_kombinat.link.unlinked': ('Display Link has the wrong source or target', 'ディスプレイリンクの入出力が違います'),
+    'fusion_console.create_kombinat.link.ambiguous': ('More than one reactor is linked', '複数の原子炉が接続されています'),
+    'fusion_console.create_kombinat.link.incomplete': ('Complete the 3 × 2 control desk', '3×2の制御卓を完成させてください'),
+    'fusion_console.create_kombinat.reserved': ('This panel is an indicator; use the guarded master switch', 'この面は表示器です。中央の保護スイッチを使ってください'),
+    'fusion_console.create_kombinat.goggle.status': ('Linked reactor: %s', '接続炉: %s'),
+    'fusion_console.create_kombinat.goggle.power': ('Fusion %s MW | setpoint %s%%', '核融合 %s MW | 設定%s%%'),
+    'fusion_console.create_kombinat.goggle.vacuum': ('Vacuum %s Pa | coil %s K', '真空 %s Pa | コイル%s K'),
+    'fusion_console.create_kombinat.goggle.magnet': ('Magnet %s%% | plasma %s MK', '磁場 %s%% | プラズマ%s MK'),
+    'fusion_console.create_kombinat.goggle.dump': ('DUMP ACTIVE | magnet %s%% | plasma %s MK', 'ダンプ作動 | 磁場%s%% | プラズマ%s MK'),
+    'fusion_motor_generator.create_kombinat.status': ('Motor-generator: %s', '電動発電機: %s'),
+    'fusion_motor_generator.create_kombinat.status.assembly': ('Awaiting assembly', '構成待ち'),
+    'fusion_motor_generator.create_kombinat.status.controller': ('Attach to magnet feeder', '磁石給電盤へ接続してください'),
+    'fusion_motor_generator.create_kombinat.status.flywheel': ('Large flywheel missing', '大型フライホイールがありません'),
+    'fusion_motor_generator.create_kombinat.status.idle': ('No electrical demand', '電力要求なし'),
+    'fusion_motor_generator.create_kombinat.status.overload': ('Shaft overloaded', '軸が過負荷です'),
+    'fusion_motor_generator.create_kombinat.status.stopped': ('Shaft stopped', '軸停止'),
+    'fusion_motor_generator.create_kombinat.status.running': ('Supplying tokamak', 'トカマクへ給電中'),
+    'fusion_motor_generator.create_kombinat.power': ('Electrical %s / %s MW', '電力 %s / %s MW'),
+    'fusion_motor_generator.create_kombinat.speed': ('Shaft %s / %s RPM', '軸回転 %s / %s RPM'),
+    'fusion_motor_generator.create_kombinat.efficiency': ('Conversion efficiency %s%%', '変換効率 %s%%'),
 }
 for key, (en, ja) in extra.items(): EN[key] = en; JA[key] = ja
 
@@ -696,7 +696,7 @@ display_names = {
     'fusion_blanket_life': ('Blanket cartridge life', 'ブランケット寿命'), 'fusion_electric_power': ('Heating power (MW)', '加熱電力 (MW)'),
     'fusion_emergency': ('Emergency dump', '緊急ダンプ'), 'fusion_quench': ('Magnet quench', '磁石クエンチ'),
 }
-for key, (en, ja) in display_names.items(): EN['display.create_refinery_n_reactors.' + key] = en; JA['display.create_refinery_n_reactors.' + key] = ja
+for key, (en, ja) in display_names.items(): EN['display.create_kombinat.' + key] = en; JA['display.create_kombinat.' + key] = ja
 
 ponder_text = {
     'title': ('Building a compact doughnut-shaped tokamak', '2×2マス流路のドーナツ炉を建設する'),
@@ -709,10 +709,10 @@ ponder_text = {
     'safety': ('If stopped, check vacuum, helium, coolant, fuel and power. Cool the coils before restarting.', '停止したら真空・ヘリウム・冷却水・燃料・給電を確認します。コイルを冷やしてから再始動します。'),
 }
 for key, (en, ja) in ponder_text.items():
-    EN['create_refinery_n_reactors.ponder.shared.fusion_tokamak.' + key] = en
-    JA['create_refinery_n_reactors.ponder.shared.fusion_tokamak.' + key] = ja
-EN['create_refinery_n_reactors.ponder.fusion_tokamak.header'] = ponder_text['title'][0]
-JA['create_refinery_n_reactors.ponder.fusion_tokamak.header'] = ponder_text['title'][1]
+    EN['create_kombinat.ponder.shared.fusion_tokamak.' + key] = en
+    JA['create_kombinat.ponder.shared.fusion_tokamak.' + key] = ja
+EN['create_kombinat.ponder.fusion_tokamak.header'] = ponder_text['title'][0]
+JA['create_kombinat.ponder.fusion_tokamak.header'] = ponder_text['title'][1]
 
 console_ponder = {
     'title': ('Operating the electromechanical fusion desk', '電気機械式核融合制御卓を操作する'),
@@ -722,10 +722,10 @@ console_ponder = {
     'dump': ('Right-click the guarded master switch for an emergency magnetic dump. Sneak-right-click it to reset only after the coils are cold and almost fully discharged.', '中央の保護スイッチで緊急磁場ダンプを行います。コイルが低温でほぼ放電済みになってからスニーク右クリックで復帰できます。'),
 }
 for key, (en, ja) in console_ponder.items():
-    EN['create_refinery_n_reactors.ponder.shared.fusion_console.' + key] = en
-    JA['create_refinery_n_reactors.ponder.shared.fusion_console.' + key] = ja
-EN['create_refinery_n_reactors.ponder.fusion_console.header'] = console_ponder['title'][0]
-JA['create_refinery_n_reactors.ponder.fusion_console.header'] = console_ponder['title'][1]
+    EN['create_kombinat.ponder.shared.fusion_console.' + key] = en
+    JA['create_kombinat.ponder.shared.fusion_console.' + key] = ja
+EN['create_kombinat.ponder.fusion_console.header'] = console_ponder['title'][0]
+JA['create_kombinat.ponder.fusion_console.header'] = console_ponder['title'][1]
 
 motor_generator_ponder = {
     'title': ('Powering a tokamak from its turbine shaft', 'タービン軸でトカマクへ給電する'),
@@ -735,15 +735,15 @@ motor_generator_ponder = {
     'observe': ("Check power status with goggles. Attach the Display Link to the generator's side.", '給電状態はゴーグルで確認します。Display Linkは電動発電機の側面へ付けます。'),
 }
 for key, (en, ja) in motor_generator_ponder.items():
-    EN['create_refinery_n_reactors.ponder.shared.fusion_motor_generator.' + key] = en
-    JA['create_refinery_n_reactors.ponder.shared.fusion_motor_generator.' + key] = ja
-EN['create_refinery_n_reactors.ponder.fusion_motor_generator.header'] = motor_generator_ponder['title'][0]
-JA['create_refinery_n_reactors.ponder.fusion_motor_generator.header'] = motor_generator_ponder['title'][1]
+    EN['create_kombinat.ponder.shared.fusion_motor_generator.' + key] = en
+    JA['create_kombinat.ponder.shared.fusion_motor_generator.' + key] = ja
+EN['create_kombinat.ponder.fusion_motor_generator.header'] = motor_generator_ponder['title'][0]
+JA['create_kombinat.ponder.fusion_motor_generator.header'] = motor_generator_ponder['title'][1]
 
 # The fluid block and the fluid type each show the fluid's own name.
 for names in (EN, JA):
     for fluid in ('deuterium_gas', 'tritium_gas', 'helium_gas'):
-        for kind in ('block', 'fluid_type'): names[f'{kind}.create_refinery_n_reactors.{fluid}'] = names[f'fluid.create_refinery_n_reactors.{fluid}']
+        for kind in ('block', 'fluid_type'): names[f'{kind}.create_kombinat.{fluid}'] = names[f'fluid.create_kombinat.{fluid}']
 
 for locale, additions in [('en_us', EN), ('ja_jp', JA), ('zh_cn', {**EN, **json.loads((Path(__file__).parent / 'data/zh_cn_overrides.json').read_text())})]:
     path = A / 'lang' / f'{locale}.json'

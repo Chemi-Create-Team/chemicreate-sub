@@ -1,0 +1,19 @@
+{
+  "type": "create_kombinat:pressure_reaction",
+  "heat_requirement": "heated",
+  "ingredients": [
+    {
+      "item": "create_kombinat:triiron_tetroxide_pile"
+    },
+    {
+      "type": "neoforge:single",
+      "amount": 250,
+      "fluid": "create_kombinat:oxygen_gas"
+    }
+  ],
+  "results": [
+    {
+      "id": "create_kombinat:iron_oxide_red"
+    }
+  ]
+}

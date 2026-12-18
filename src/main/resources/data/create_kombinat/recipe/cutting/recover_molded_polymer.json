@@ -1,0 +1,14 @@
+{
+  "type": "create:cutting",
+  "ingredients": [
+    {
+      "item": "create_kombinat:molded_polymer"
+    }
+  ],
+  "results": [
+    {
+      "id": "create_kombinat:plastic_sheet"
+    }
+  ],
+  "processing_time": 85
+}

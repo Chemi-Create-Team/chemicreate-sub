@@ -44,7 +44,7 @@ public class ReactorMachineBlockEntity extends KineticBlockEntity implements net
     public static final int CAPACITY=8000;
     /** Keep the original two feeds and five products at their saved indices; the third feed is appended. */
     public static final int THIRD_FEED=7,PROCESS_TANKS=8;
-    private static final String KEY="reactor.create_refinery_n_reactors.";
+    private static final String KEY="reactor.create_kombinat.";
     private final FluidStack[] tanks=new FluidStack[PROCESS_TANKS];
     /** Nine shared basin/feed slots and four product slots. Ordinary storage accepts every item. */
     private static final int FEED_SLOTS=9,CHARGE_SLOTS=13;
@@ -481,7 +481,9 @@ public class ReactorMachineBlockEntity extends KineticBlockEntity implements net
         var installed=module();
         for(var holder:reactions())if(holder.value().module()==installed || installed==ReactorModule.STIRRED && holder.value().module()==ReactorModule.NONE)recipes.add(holder);
         recipes.sort(Comparator.comparingInt((RecipeHolder<? extends StandardProcessingRecipe<RecipeInput>> r)->r.value().getIngredients().size()+r.value().getFluidIngredients().size()).reversed()
-            .thenComparing(r->r.value().getRequiredHeat(),Comparator.reverseOrder()));
+            .thenComparing(r->r.value().getRequiredHeat(),Comparator.reverseOrder())
+            // Recipes alike but for the amounts (galena roasted with more oxygen, or smelted with less) try the larger feed first, so the choice does not hang on load order.
+            .thenComparing(r->r.value().getFluidIngredients().stream().mapToInt(f->f.amount()).sum(),Comparator.reverseOrder()));
         if(module()!=ReactorModule.STIRRED)return recipes;
         var mixing=new ArrayList<>(level.getRecipeManager().getAllRecipesFor(AllRecipeTypes.MIXING.<RecipeInput,MixingRecipe>getType()));
         mixing.sort(Comparator.comparingInt((RecipeHolder<MixingRecipe> r)->r.value().getIngredients().size()).reversed());
@@ -986,7 +988,7 @@ public class ReactorMachineBlockEntity extends KineticBlockEntity implements net
     }
     private Component batchName() {
         if (batch.isEmpty()) return Component.translatable(KEY+"no_batch");
-        if (!batch.contains(":")) return Component.translatableWithFallback("process.create_refinery_n_reactors.recipe."+batch,batch.replace('_',' '));
+        if (!batch.contains(":")) return Component.translatableWithFallback("process.create_kombinat.recipe."+batch,batch.replace('_',' '));
         var recipe=level.getRecipeManager().byKey(net.minecraft.resources.ResourceLocation.parse(batch)).map(holder->holder.value()).orElse(null);
         if (!(recipe instanceof StandardProcessingRecipe<?> reactionRecipe)) return Component.translatable(KEY+"no_batch");
         return reactionRecipe.getRollableResults().isEmpty() ? reactionRecipe.getFluidResults().getFirst().getHoverName() : reactionRecipe.getRollableResults().getFirst().getStack().getHoverName();

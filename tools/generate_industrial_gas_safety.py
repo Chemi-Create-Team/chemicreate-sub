@@ -6,7 +6,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parents[1]
-MOD_ID = 'create_refinery_n_reactors'
+MOD_ID = 'create_kombinat'
 ASSETS = ROOT / 'src/main/resources/assets' / MOD_ID
 DATA = ROOT / 'src/main/resources/data' / MOD_ID
 FILTER = 'gas_mask_filter'

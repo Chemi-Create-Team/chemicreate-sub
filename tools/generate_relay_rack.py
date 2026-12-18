@@ -4,7 +4,7 @@ import json, random
 from pathlib import Path
 from PIL import Image
 
-A = Path(__file__).resolve().parents[1] / 'src/main/resources/assets/create_refinery_n_reactors'
+A = Path(__file__).resolve().parents[1] / 'src/main/resources/assets/create_kombinat'
 T, M = A / 'textures/block/relay', A / 'models/block/relay'
 FRAME, FRAME_HI, FRAME_LO = (196, 196, 188), (222, 222, 214), (140, 140, 134)
 CREAM, CREAM_LO, DARK, COIL = (226, 212, 176), (170, 150, 112), (38, 34, 32), (120, 78, 44)
@@ -88,9 +88,9 @@ def main():
             box([2, 15, z], [14, 16, z + 1], all6(f))
             box([2, 0, z], [14, 1, z + 1], all6(f))
         model = {'parent': 'block/block', 'ambientocclusion': False,
-                 'textures': {'particle': f'create_refinery_n_reactors:block/relay/frame', 'frame': 'create_refinery_n_reactors:block/relay/frame',
-                              'relays': f'create_refinery_n_reactors:block/relay/rack{sfx}', 'loom': 'create_refinery_n_reactors:block/relay/loom',
-                              'back': 'create_refinery_n_reactors:block/relay/computer_side'},
+                 'textures': {'particle': f'create_kombinat:block/relay/frame', 'frame': 'create_kombinat:block/relay/frame',
+                              'relays': f'create_kombinat:block/relay/rack{sfx}', 'loom': 'create_kombinat:block/relay/loom',
+                              'back': 'create_kombinat:block/relay/computer_side'},
                  'elements': el}
         (M / f'rack{sfx}.json').write_text(json.dumps(model, indent=2) + '\n')
 

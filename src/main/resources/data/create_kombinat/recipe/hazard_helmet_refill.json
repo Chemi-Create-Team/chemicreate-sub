@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "create_kombinat:hazard_helmet"
+    },
+    {
+      "item": "create_kombinat:gas_mask_filter"
+    }
+  ],
+  "result": {
+    "id": "create_kombinat:hazard_helmet"
+  }
+}

@@ -15,7 +15,7 @@ import net.minecraft.world.phys.Vec3;
 
 /** Two beds around a valve skid: wet air in at the top front, dry air out at the bottom front, regeneration gas in at the back, vent at the top. */
 public final class MolecularSieveAdsorberPonderScenes {
-    private static final String LANG = "ponder.create_refinery_n_reactors.molecular_sieve_adsorber.";
+    private static final String LANG = "ponder.create_kombinat.molecular_sieve_adsorber.";
     private MolecularSieveAdsorberPonderScenes() { }
 
     public static void adsorber(SceneBuilder builder, SceneBuildingUtil util) {

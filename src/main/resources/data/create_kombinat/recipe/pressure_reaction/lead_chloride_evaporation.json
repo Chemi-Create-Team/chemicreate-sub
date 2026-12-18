@@ -1,0 +1,24 @@
+{
+  "type": "create_kombinat:pressure_reaction",
+  "heat_requirement": "heated",
+  "ingredients": [
+    {
+      "type": "neoforge:single",
+      "amount": 500,
+      "fluid": "create_kombinat:lead_chloride_solution"
+    }
+  ],
+  "results": [
+    {
+      "id": "create_kombinat:lead_chloride_crystals"
+    },
+    {
+      "id": "minecraft:water",
+      "amount": 534000,
+      "components": {
+        "create_kombinat:temperature_k": 573.15,
+        "create_kombinat:pressure_pa": 101325
+      }
+    }
+  ]
+}

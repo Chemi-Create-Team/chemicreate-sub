@@ -1,0 +1,45 @@
+{
+  "display": {
+    "icon": {
+      "id": "create_kombinat:gas_mask"
+    },
+    "title": {
+      "translate": "advancement.create_kombinat.guide.gas_safety"
+    },
+    "description": {
+      "translate": "advancement.create_kombinat.guide.gas_safety.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "parent": "create_kombinat:guide/stainless_steel",
+  "criteria": {
+    "gas_mask": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_kombinat:gas_mask"
+          }
+        ]
+      }
+    },
+    "relief_scrubber": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_kombinat:relief_scrubber"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "gas_mask",
+      "relief_scrubber"
+    ]
+  ]
+}

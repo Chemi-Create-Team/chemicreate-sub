@@ -33,12 +33,12 @@ def catalyst():
 
 
 NAMES = {
-    'fluid.create_refinery_n_reactors.cooled_hydrocracker_effluent': ('Cooled Hydrocracker Effluent', '冷却した分解反応液', '冷却的加氢裂化产物'),
-    'item.create_refinery_n_reactors.hydrocracking_catalyst': ('Hydrocracking Catalyst', '水素化分解触媒', '加氢裂化催化剂'),
+    'fluid.create_kombinat.cooled_hydrocracker_effluent': ('Cooled Hydrocracker Effluent', '冷却した分解反応液', '冷却的加氢裂化产物'),
+    'item.create_kombinat.hydrocracking_catalyst': ('Hydrocracking Catalyst', '水素化分解触媒', '加氢裂化催化剂'),
 }
 PROCESSES = {
-    'process.create_refinery_n_reactors.recipe.hydrocrack_heavy_oil': ('Catalytic hydrocracking of heavy oil', '触媒による重油の水素化分解'),
-    'process.create_refinery_n_reactors.recipe.separate_hydrocracker_effluent': ('Diesel, naphtha, hydrogen sulfide and recycle hydrogen', '軽油・ナフサ・硫化水素・回収水素の分離'),
+    'process.create_kombinat.recipe.hydrocrack_heavy_oil': ('Catalytic hydrocracking of heavy oil', '触媒による重油の水素化分解'),
+    'process.create_kombinat.recipe.separate_hydrocracker_effluent': ('Diesel, naphtha, hydrogen sulfide and recycle hydrogen', '軽油・ナフサ・硫化水素・回収水素の分離'),
 }
 
 

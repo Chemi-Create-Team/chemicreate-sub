@@ -106,8 +106,8 @@ def data():
 
 
 TEXTS = {
-    'item.create_refinery_n_reactors.anfo': ('ANFO', 'ANFO爆薬', '铵油炸药'),
-    'block.create_refinery_n_reactors.blasting_charge': ('Blasting Charge', '発破薬', '爆破药包'),
+    'item.create_kombinat.anfo': ('ANFO', 'ANFO爆薬', '铵油炸药'),
+    'block.create_kombinat.blasting_charge': ('Blasting Charge', '発破薬', '爆破药包'),
 }
 
 

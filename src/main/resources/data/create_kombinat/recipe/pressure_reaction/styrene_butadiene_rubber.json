@@ -1,0 +1,26 @@
+{
+  "type": "create_kombinat:pressure_reaction",
+  "ingredients": [
+    {
+      "type": "neoforge:single",
+      "fluid": "create_kombinat:styrene",
+      "amount": 200
+    },
+    {
+      "type": "neoforge:single",
+      "fluid": "create_kombinat:butadiene",
+      "amount": 200
+    },
+    {
+      "item": "create_kombinat:sulfur_dust"
+    }
+  ],
+  "results": [
+    {
+      "id": "create_kombinat:synthetic_rubber",
+      "count": 8
+    }
+  ],
+  "processing_time": 140,
+  "heat_requirement": "heated"
+}

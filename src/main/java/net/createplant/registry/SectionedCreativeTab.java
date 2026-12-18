@@ -41,7 +41,7 @@ public class SectionedCreativeTab extends CreativeModeTab {
                     new Section(
                             group.getKey(),
                             Component.translatable(
-                                    "creative_section.create_refinery_n_reactors."
+                                    "creative_section.create_kombinat."
                                             + group.getKey()),
                             items.size() / 9,
                             CreatePlant.location(

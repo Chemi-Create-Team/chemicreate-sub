@@ -1,0 +1,45 @@
+{
+  "display": {
+    "icon": {
+      "id": "create_kombinat:chlorine_bucket"
+    },
+    "title": {
+      "translate": "advancement.create_kombinat.guide.chlorine"
+    },
+    "description": {
+      "translate": "advancement.create_kombinat.guide.chlorine.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "parent": "create_kombinat:guide/electrolysis",
+  "criteria": {
+    "chlorine_bucket": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_kombinat:chlorine_bucket"
+          }
+        ]
+      }
+    },
+    "caustic_soda_solution_bucket": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_kombinat:caustic_soda_solution_bucket"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "chlorine_bucket",
+      "caustic_soda_solution_bucket"
+    ]
+  ]
+}

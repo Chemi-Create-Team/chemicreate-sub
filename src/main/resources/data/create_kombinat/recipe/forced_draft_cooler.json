@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["IRI", "RFR", "GSG"],
+  "key": {
+    "I": { "item": "create:iron_sheet" },
+    "R": { "item": "create_kombinat:cooler_radiator" },
+    "F": { "item": "create:propeller" },
+    "G": { "item": "create:metal_girder" },
+    "S": { "item": "create:shaft" }
+  },
+  "result": { "id": "create_kombinat:forced_draft_cooler", "count": 1 }
+}

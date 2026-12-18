@@ -23,7 +23,7 @@ import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 
 /** Create owns structural grouping. Every cell retains its own finite process hold-up through merges and splits. */
 public class FractionatingColumnBlockEntity extends SmartBlockEntity implements IMultiBlockEntityContainer, IHaveGoggleInformation, net.createplant.control.ProcessMeasurable, net.createplant.client.GoggleSpec.Source {
-    private static final String KEY="distillation.create_refinery_n_reactors.";
+    private static final String KEY="distillation.create_kombinat.";
     private static final int SLOTS=DistillationProfile.SLOTS, INTERVAL=5;
     private final int[] held=new int[SLOTS];
     private final int[] stocks=new int[SLOTS];

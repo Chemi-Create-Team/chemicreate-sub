@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "create_kombinat:block/instrument/smart_control_pipe_x"
+    },
+    "axis=y": {
+      "model": "create_kombinat:block/instrument/smart_control_pipe_y"
+    },
+    "axis=z": {
+      "model": "create_kombinat:block/instrument/smart_control_pipe_z"
+    }
+  }
+}

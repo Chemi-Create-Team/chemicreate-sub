@@ -10,8 +10,8 @@ import net.minecraft.core.*;
 import net.neoforged.neoforge.fluids.FluidStack;
 
 public final class WetProcessPonderScenes {
-    private static final String LANG = "ponder.create_refinery_n_reactors.wet_processing.";
-    private static final String PONDER = "ponder.create_refinery_n_reactors.";
+    private static final String LANG = "ponder.create_kombinat.wet_processing.";
+    private static final String PONDER = "ponder.create_kombinat.";
     private WetProcessPonderScenes() { }
     public static void processing(SceneBuilder builder, SceneBuildingUtil util) {
         var scene = new CreateSceneBuilder(builder);

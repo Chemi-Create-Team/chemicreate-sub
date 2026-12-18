@@ -801,7 +801,7 @@ public class ReactionTowerBlockEntity extends PlantFluidTankBlockEntity implemen
 
     @Override public boolean addToGoggleTooltip(List<Component> text, boolean sneaking) {
         var owner = owner();
-        String key = "reaction_tower.create_refinery_n_reactors.";
+        String key = "reaction_tower.create_kombinat.";
         text.add(getBlockState().getBlock().getName());
         if (owner == null) { text.add(Component.translatable(key + "size", MIN_LAYERS, MAX_LAYERS));return true; }
         text.add(Component.translatable(key + "status." + owner.status));

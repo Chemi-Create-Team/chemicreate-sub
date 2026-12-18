@@ -1,0 +1,37 @@
+{
+  "parent": "create_kombinat:block/forced_draft_cooler/materials",
+  "elements": [
+    {
+      "from": [
+        0.5,
+        0,
+        10
+      ],
+      "to": [
+        6,
+        1.25,
+        15.5
+      ],
+      "faces": {
+        "down": {
+          "texture": "#iron"
+        },
+        "up": {
+          "texture": "#iron"
+        },
+        "north": {
+          "texture": "#iron"
+        },
+        "south": {
+          "texture": "#iron"
+        },
+        "west": {
+          "texture": "#iron"
+        },
+        "east": {
+          "texture": "#iron"
+        }
+      }
+    }
+  ]
+}

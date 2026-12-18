@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {"tag": "create_kombinat:large_flywheels"},
+    {"item": "minecraft:brown_dye"}
+  ],
+  "result": {"id": "create_kombinat:brown_large_flywheel", "count": 1}
+}

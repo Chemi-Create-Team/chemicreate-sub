@@ -37,7 +37,7 @@ public final class Compression {
     }
 
     public static Component airVolumeLabel(FluidStack stack) {
-        return Component.translatable("gas_compression.create_refinery_n_reactors.air_volume",
+        return Component.translatable("gas_compression.create_kombinat.air_volume",
             BigDecimal.valueOf(airVolume(stack)).stripTrailingZeros().toPlainString());
     }
 

@@ -25,12 +25,12 @@ def recipes():
 
 
 TEXTS = {
-    'jei.create_refinery_n_reactors.note.reactor': ("%s ticks in the reaction tower, one batch per layer with a basket. Each batch wears that layer's catalyst; it lasts 4,000 batches.",
+    'jei.create_kombinat.note.reactor': ("%s ticks in the reaction tower, one batch per layer with a basket. Each batch wears that layer's catalyst; it lasts 4,000 batches.",
                                                 '反応塔で%s tick、バスケットのある段ごとに1バッチ。触媒は1バッチごとにその段で劣化し、4,000バッチで使えなくなる', '反应塔中每批耗时 %s tick，每个装篮的层各处理1批。每批消耗该层催化剂寿命，可使用 4,000 批。'),
 }
 
 # Left from the catalyst-basket vessel, whose catalytic work moved to the reaction tower.
-RETIRED = ('reactor.create_refinery_n_reactors.status.catalyst', 'reactor.create_refinery_n_reactors.catalyst_life', 'reactor.create_refinery_n_reactors.catalyst', 'reactor.create_refinery_n_reactors.none')
+RETIRED = ('reactor.create_kombinat.status.catalyst', 'reactor.create_kombinat.catalyst_life', 'reactor.create_kombinat.catalyst', 'reactor.create_kombinat.none')
 
 
 def translations():

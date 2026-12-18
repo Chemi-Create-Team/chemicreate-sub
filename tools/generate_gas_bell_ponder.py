@@ -51,7 +51,7 @@ TEXT={
 for lang,i in [('en_us',0),('ja_jp',1),('zh_cn',2)]:
  p=A/f'lang/{lang}.json';raw=p.read_bytes().decode();nl='\r\n' if '\r\n' in raw else '\n';data=json.loads(raw)
  for key in list(data):
-  if key.startswith('create_refinery_n_reactors.ponder.shared.gas_bell.'):del data[key]
- for key,value in TEXT.items():data['create_refinery_n_reactors.ponder.shared.gas_bell.'+key]=value[i]
- data['create_refinery_n_reactors.ponder.gas_bell.header']=TEXT['title'][i]
+  if key.startswith('create_kombinat.ponder.shared.gas_bell.'):del data[key]
+ for key,value in TEXT.items():data['create_kombinat.ponder.shared.gas_bell.'+key]=value[i]
+ data['create_kombinat.ponder.gas_bell.header']=TEXT['title'][i]
  p.write_bytes((json.dumps(data,ensure_ascii=False,indent=2).replace('\n',nl)+nl).encode())

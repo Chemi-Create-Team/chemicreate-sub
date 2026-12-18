@@ -13,7 +13,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 public final class PipeConfiguratorPonderScenes {
-    private static final String KEY = "ponder.create_refinery_n_reactors.pipe_configurator.";
+    private static final String KEY = "ponder.create_kombinat.pipe_configurator.";
     private static final BlockPos TEE = new BlockPos(2, 1, 2);
     private static final AABB ARM = new AABB(2.75, 1.25, 2.25, 3, 1.75, 2.75);
     private static final Vec3 JOINT = new Vec3(2.9, 1.65, 2.55);

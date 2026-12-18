@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " Q ",
+    "MCM",
+    " Q "
+  ],
+  "key": {
+    "Q": {
+      "item": "minecraft:quartz"
+    },
+    "C": {
+      "item": "create_kombinat:hydrocracking_catalyst"
+    },
+    "M": {
+      "tag": "create_kombinat:cracking_core_metals"
+    }
+  },
+  "result": {
+    "id": "create_kombinat:platinum_zeolite_core",
+    "count": 1
+  }
+}

@@ -16,7 +16,7 @@ import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.fluids.FluidStack;
 
 public final class StainlessStraightPipePonderScenes {
-    private static final String LANG = "ponder.create_refinery_n_reactors.stainless_straight_pipe.";
+    private static final String LANG = "ponder.create_kombinat.stainless_straight_pipe.";
     private static final BlockPos WRENCHED = new BlockPos(3, 1, 2);
 
     private StainlessStraightPipePonderScenes() { }

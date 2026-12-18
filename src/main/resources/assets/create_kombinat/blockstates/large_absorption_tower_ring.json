@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "create_kombinat:block/absorption_tower/large_absorption_tower_ring"
+    },
+    "facing=east": {
+      "model": "create_kombinat:block/absorption_tower/large_absorption_tower_ring"
+    },
+    "facing=south": {
+      "model": "create_kombinat:block/absorption_tower/large_absorption_tower_ring"
+    },
+    "facing=west": {
+      "model": "create_kombinat:block/absorption_tower/large_absorption_tower_ring"
+    }
+  }
+}

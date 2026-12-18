@@ -8,9 +8,9 @@ from generate_uranium_assets import icon
 from powder_assets import write_powder_item
 
 ROOT = Path(__file__).resolve().parents[1]
-A = ROOT / 'atomics/src/main/resources/assets/create_refinery_n_reactors'
-D = ROOT / 'atomics/src/main/resources/data/create_refinery_n_reactors/recipe'
-NS = 'create_refinery_n_reactors:'
+A = ROOT / 'atomics/src/main/resources/assets/create_kombinat'
+D = ROOT / 'atomics/src/main/resources/data/create_kombinat/recipe'
+NS = 'create_kombinat:'
 NAMES = {
     'compact_enriched_fuel_rod': ('Compact Reactor Fuel Rod (5%)', '小型炉用高濃縮燃料棒（5%）', '小型反应堆燃料棒（5%）'),
     'compact_uranium_dioxide': ('Uranium Dioxide (5%)', '小型炉用二酸化ウラン（5%）', '二氧化铀（5%）'),

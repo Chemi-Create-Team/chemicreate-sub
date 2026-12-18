@@ -12,16 +12,16 @@ from pathlib import Path
 import json
 
 ROOT = Path(__file__).resolve().parents[1]
-A = ROOT / 'src/main/resources/assets/create_refinery_n_reactors'
-D = ROOT / 'src/main/resources/data/create_refinery_n_reactors'
+A = ROOT / 'src/main/resources/assets/create_kombinat'
+D = ROOT / 'src/main/resources/data/create_kombinat'
 REACTION_HEAT = json.loads((ROOT / 'tools/data/reaction_heat.json').read_text(encoding='utf-8'))
-NS = 'create_refinery_n_reactors:'
+NS = 'create_kombinat:'
 # One batch: as much acid as the dilute acid mixed from 250 mB of sulfuric acid.
 WATER, SULFUR_DIOXIDE, OXYGEN = 1000, 250, 125
 # Burning one sulfur dust takes 500 mB of oxygen: a closed tank needs superheat, a heated impeller vessel stirs it in, so air burns it as well.
 BURNT_SULFUR_DIOXIDE, BURNING_OXYGEN = 500, 500
 TEXTS = {
-    'fluid.create_refinery_n_reactors.sulfurous_acid': ('Sulfurous Acid', '亜硫酸', '亚硫酸'),
+    'fluid.create_kombinat.sulfurous_acid': ('Sulfurous Acid', '亜硫酸', '亚硫酸'),
 }
 
 

@@ -1,0 +1,27 @@
+{
+  "type": "create_kombinat:pressure_reaction",
+  "heat_requirement": "heated",
+  "ingredients": [
+    {
+      "item": "create_kombinat:galena"
+    },
+    {
+      "item": "create_kombinat:galena"
+    },
+    {
+      "type": "neoforge:single",
+      "amount": 1500,
+      "fluid": "create_kombinat:oxygen_gas"
+    }
+  ],
+  "results": [
+    {
+      "id": "create_kombinat:lead_sinter",
+      "count": 2
+    },
+    {
+      "amount": 1000,
+      "id": "create_kombinat:sulfur_dioxide"
+    }
+  ]
+}

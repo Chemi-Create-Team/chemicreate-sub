@@ -18,7 +18,7 @@ import net.neoforged.neoforge.fluids.FluidStack;
 
 /** The instrument board; the scene writes the controller's saved layout directly, as a Ponder world runs no scan or refresh. */
 public final class GraphicPanelPonderScenes {
-    private static final String LANG = "ponder.create_refinery_n_reactors.instrument_board.";
+    private static final String LANG = "ponder.create_kombinat.instrument_board.";
     private static final BlockPos CONTROLLER = new BlockPos(1, 2, 1), SOURCE = new BlockPos(1, 1, 3), VALVE = new BlockPos(3, 1, 3), SINK = new BlockPos(5, 1, 3);
 
     private GraphicPanelPonderScenes() { }
@@ -99,7 +99,7 @@ public final class GraphicPanelPonderScenes {
         e.putInt("from", from);e.putInt("to", to);e.putString("fluid", "minecraft:water");e.putInt("flow", 0);e.putBoolean("flowing", !closed);e.putBoolean("directed", true);
         // The unlinked valve half way along the run shows as its icon on the line.
         var fittings = new ListTag();
-        var valve = new CompoundTag();valve.putString("item", "create_refinery_n_reactors:smart_control_pipe");valve.putFloat("at", .5f);
+        var valve = new CompoundTag();valve.putString("item", "create_kombinat:smart_control_pipe");valve.putFloat("at", .5f);
         fittings.add(valve);
         e.put("fittings", fittings);
         return e;

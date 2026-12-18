@@ -1,0 +1,28 @@
+{
+  "type": "create_kombinat:pressure_reaction",
+  "ingredients": [
+    {
+      "type": "neoforge:single",
+      "fluid": "create_kombinat:ethylene",
+      "amount": 200
+    },
+    {
+      "type": "neoforge:single",
+      "fluid": "create_kombinat:propylene",
+      "amount": 200
+    },
+    {
+      "type": "neoforge:single",
+      "fluid": "minecraft:water",
+      "amount": 500
+    }
+  ],
+  "results": [
+    {
+      "id": "create_kombinat:synthetic_latex",
+      "amount": 900
+    }
+  ],
+  "processing_time": 120,
+  "heat_requirement": "heated"
+}

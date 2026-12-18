@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "create_kombinat:block/industrial_concrete_slab"
+    },
+    "type=top": {
+      "model": "create_kombinat:block/industrial_concrete_slab_top"
+    },
+    "type=double": {
+      "model": "create_kombinat:block/industrial_concrete"
+    }
+  }
+}

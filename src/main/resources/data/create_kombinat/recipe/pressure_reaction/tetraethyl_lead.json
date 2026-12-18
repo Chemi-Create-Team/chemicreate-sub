@@ -1,0 +1,45 @@
+{
+  "type": "create_kombinat:pressure_reaction",
+  "module": "stirred",
+  "processing_time": 200,
+  "ingredients": [
+    {
+      "item": "create_kombinat:sodium_lead_alloy"
+    },
+    {
+      "item": "create_kombinat:sodium_lead_alloy"
+    },
+    {
+      "item": "create_kombinat:sodium_lead_alloy"
+    },
+    {
+      "item": "create_kombinat:sodium_lead_alloy"
+    },
+    {
+      "type": "neoforge:compound",
+      "children": [
+        {
+          "type": "create_kombinat:fluid_state",
+          "fluid": "create_kombinat:ethyl_chloride",
+          "min_temperature_k": 330.02,
+          "max_temperature_k": 401.27
+        }
+      ],
+      "amount": 1000
+    }
+  ],
+  "results": [
+    {
+      "amount": 250,
+      "id": "create_kombinat:tetraethyl_lead"
+    },
+    {
+      "id": "create_kombinat:lead_ingot",
+      "count": 3
+    },
+    {
+      "id": "create_kombinat:salt",
+      "count": 4
+    }
+  ]
+}

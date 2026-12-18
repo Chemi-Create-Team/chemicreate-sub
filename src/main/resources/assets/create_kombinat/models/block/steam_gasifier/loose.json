@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "side": "create_kombinat:block/steam_gasifier/shell",
+    "top": "create_kombinat:block/steam_gasifier/plate",
+    "bottom": "create_kombinat:block/steam_gasifier/plate"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "type": "create_kombinat:pressure_reaction",
+  "ingredients": [
+    {
+      "type": "neoforge:single",
+      "fluid": "create_kombinat:toluene",
+      "amount": 100
+    },
+    {
+      "type": "neoforge:single",
+      "fluid": "create_kombinat:chlorine",
+      "amount": 100
+    }
+  ],
+  "results": [
+    {
+      "id": "create_kombinat:chlorotoluene",
+      "amount": 100
+    },
+    {
+      "id": "create_kombinat:hydrogen_chloride",
+      "amount": 100
+    }
+  ],
+  "processing_time": 110,
+  "heat_requirement": "heated"
+}

@@ -1,0 +1,17 @@
+{
+  "type": "create_kombinat:pressure_reaction",
+  "heat_requirement": "heated",
+  "ingredients": [
+    {
+      "type": "neoforge:single",
+      "amount": 250,
+      "fluid": "create_kombinat:vinyl_chloride"
+    }
+  ],
+  "results": [
+    {
+      "id": "create_kombinat:pvc_resin",
+      "count": 2
+    }
+  ]
+}

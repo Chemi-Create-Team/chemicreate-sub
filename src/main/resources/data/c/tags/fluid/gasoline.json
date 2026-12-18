@@ -1,7 +1,7 @@
 {
   "replace": false,
   "values": [
-    "create_refinery_n_reactors:synthetic_gasoline",
-    "create_refinery_n_reactors:flowing_synthetic_gasoline"
+    "create_kombinat:synthetic_gasoline",
+    "create_kombinat:flowing_synthetic_gasoline"
   ]
 }

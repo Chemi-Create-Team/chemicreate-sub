@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "C  ",
+    "CC ",
+    "CCC"
+  ],
+  "key": {
+    "C": {
+      "item": "create_kombinat:industrial_concrete"
+    }
+  },
+  "result": {
+    "id": "create_kombinat:industrial_concrete_stairs",
+    "count": 4
+  }
+}

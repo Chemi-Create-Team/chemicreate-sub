@@ -1,0 +1,27 @@
+{
+  "display": {
+    "icon": {
+      "id": "create_kombinat:clarifier_center_drive"
+    },
+    "title": {
+      "translate": "advancement.create_kombinat.facility.clarifier"
+    },
+    "description": {
+      "translate": "advancement.create_kombinat.facility.clarifier.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "parent": "create_kombinat:facilities/hub",
+  "criteria": {
+    "built": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "built"
+    ]
+  ]
+}

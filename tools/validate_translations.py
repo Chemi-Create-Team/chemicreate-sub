@@ -4,7 +4,7 @@ import json
 import re
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1] / 'src/main/resources/assets/create_refinery_n_reactors/lang'
+ROOT = Path(__file__).resolve().parents[1] / 'src/main/resources/assets/create_kombinat/lang'
 ARGUMENT = re.compile(r'%%|%(?:\d+\$)?(?:\d+)?(?:\.\d+)?[sdf]')
 
 def unique_pairs(pairs):

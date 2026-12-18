@@ -12,9 +12,9 @@ import io, json, zipfile
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
-A = ROOT / 'src/main/resources/assets/create_refinery_n_reactors'
-D = ROOT / 'src/main/resources/data/create_refinery_n_reactors'
-NS = 'create_refinery_n_reactors:'
+A = ROOT / 'src/main/resources/assets/create_kombinat'
+D = ROOT / 'src/main/resources/data/create_kombinat'
+NS = 'create_kombinat:'
 STAINLESS = [(98, 104, 112), (112, 119, 128), (130, 137, 147), (146, 153, 163), (165, 173, 183), (186, 194, 203), (215, 222, 230), (241, 246, 250)]
 BORE = [(24, 25, 27), (35, 35, 37)]
 SPRITES = ('pipes', 'pipes_connected', 'glass_fluid_pipe', 'encased_pipe')

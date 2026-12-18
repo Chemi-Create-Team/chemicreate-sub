@@ -53,7 +53,7 @@ public class VaultHatchScreen extends AbstractContainerScreen<VaultHatchMenu> {
 
     @Override protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
         super.renderLabels(graphics, mouseX, mouseY);
-        Component page = Component.translatable("menu.create_refinery_n_reactors.vault_hatch.page", menu.page() + 1, menu.pages());
+        Component page = Component.translatable("menu.create_kombinat.vault_hatch.page", menu.page() + 1, menu.pages());
         graphics.drawString(font, page, (imageWidth - font.width(page)) / 2, 22, 0x404040, false);
     }
 

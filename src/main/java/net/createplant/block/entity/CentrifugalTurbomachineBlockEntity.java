@@ -288,7 +288,7 @@ public class CentrifugalTurbomachineBlockEntity extends KineticBlockEntity imple
         var shown = product.isEmpty() ? feedTank.getFluid() : product.getFluid();
         var tanks = List.of(GoggleSpec.slot("inlet", feedTank.getFluid(), feedTank.getCapacity()), GoggleSpec.slot("outlet", product.getFluid(), product.getCapacity()));
         var equipment = GoggleSpec.joined(GoggleSpec.text("drive", Math.round(rpm())), expand ? GoggleSpec.text("efficiency", Math.round(efficiency * 100)) : GoggleSpec.text("ratio", String.format(Locale.ROOT, "%.2f", ratio)));
-        return GoggleSpec.readout(running, status, GoggleSpec.why(status, "turbomachine.create_refinery_n_reactors."), running ? Component.translatable("turbomachine.create_refinery_n_reactors." + status) : null, -1, tanks,
+        return GoggleSpec.readout(running, status, GoggleSpec.why(status, "turbomachine.create_kombinat."), running ? Component.translatable("turbomachine.create_kombinat." + status) : null, -1, tanks,
             GoggleSpec.kelvinOf(shown), GoggleSpec.pascalOf(shown), equipment, this).shown(GoggleSpec.text("rate.power", String.format(Locale.ROOT, "%.2f", work / 1000), String.format(Locale.ROOT, "%.2f", available / 1000)), null);
     }
 

@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "V V",
+    "G G",
+    "B B"
+  ],
+  "key": {
+    "V": {
+      "item": "create_kombinat:pvc_resin"
+    },
+    "G": {
+      "item": "create_kombinat:synthetic_rubber"
+    },
+    "B": {
+      "item": "create:brass_ingot"
+    }
+  },
+  "result": {
+    "id": "create_kombinat:hazard_boots",
+    "count": 1
+  }
+}

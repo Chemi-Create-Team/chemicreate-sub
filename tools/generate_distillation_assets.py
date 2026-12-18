@@ -3,7 +3,7 @@ from pathlib import Path
 from PIL import Image
 import json,math
 from minecraft_style import grain
-R=Path(__file__).resolve().parents[1];A=R/'src/main/resources/assets/create_refinery_n_reactors';D=R/'src/main/resources/data/create_refinery_n_reactors';NS='create_refinery_n_reactors:'
+R=Path(__file__).resolve().parents[1];A=R/'src/main/resources/assets/create_kombinat';D=R/'src/main/resources/data/create_kombinat';NS='create_kombinat:'
 SHAPES={}
 SECTIONS=('single','base','service','body','top')
 
@@ -143,10 +143,10 @@ def main():
     statuses={'width':('Use a complete 2×2 cross-section; other widths cannot operate','断面を2×2にしてください。ほかの幅では運転できません'),'height':('Too short for the selected feed; see its required height','選択原料に必要な高さが足りません'),'structure':('Incomplete column cross-section','塔の断面が完成していません'),'overhang':('Remove irregular extensions; leave a gap between independent columns','断面外の部品を取り除いてください。別の塔とは間隔を空けます'),'unloaded':('A required neighbouring chunk is unloaded','必要な周辺チャンクが読み込まれていません'),'idle':('Column ready','蒸留塔の準備完了'),'redstone':('Stopped by redstone','レッドストーン信号で停止中'),'running':('Separating air','空気を分離中'),'products_full':('An outlet buffer is full; drain every product','搬出側のバッファが満杯です。各生成物を搬出してください'),'feed':('Supply compatible feed to the east inlet; air needs 14 layers','東面へ原料を供給してください。空気は14段必要です')}
     for lang,index in [('en_us',0),('ja_jp',1)]:
         path=A/'lang'/f'{lang}.json';data=json.loads(path.read_text())
-        data['block.create_refinery_n_reactors.fractionating_column']=('Fractionation Tower','分留塔')[index]
-        for k in [k for k in data if k.startswith('distillation.create_refinery_n_reactors.')]:del data[k]
-        for k,v in (en if index==0 else ja).items():data['distillation.create_refinery_n_reactors.'+k]=v
-        for k,v in statuses.items():data['distillation.create_refinery_n_reactors.status.'+k]=v[index]
+        data['block.create_kombinat.fractionating_column']=('Fractionation Tower','分留塔')[index]
+        for k in [k for k in data if k.startswith('distillation.create_kombinat.')]:del data[k]
+        for k,v in (en if index==0 else ja).items():data['distillation.create_kombinat.'+k]=v
+        for k,v in statuses.items():data['distillation.create_kombinat.status.'+k]=v[index]
         write(path,data)
     print('Generated square column assets, 16px dark steel textures, collision shapes, recipe and bilingual text')
 if __name__=='__main__':main()

@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "create_kombinat:block/lead_acid_battery_casing"
+    }
+  }
+}

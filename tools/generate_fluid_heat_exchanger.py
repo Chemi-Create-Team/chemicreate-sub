@@ -3,7 +3,7 @@
 import json
 from PIL import Image
 from pathlib import Path
-A=str(Path(__file__).resolve().parents[1] / 'src/main/resources/assets/create_refinery_n_reactors') + '/'
+A=str(Path(__file__).resolve().parents[1] / 'src/main/resources/assets/create_kombinat') + '/'
 src=Image.open(A+'textures/block/transport/stainless_steel_pipes.png').convert('RGBA')
 t=Image.new('RGBA',(32,32),(0,0,0,0))
 # body side 14 across x 16 along at (0,0): stretch the 8 px pipe side strip across
@@ -22,7 +22,7 @@ for x in range(16):
         if e==1 and x in(1,14) and y in(1,14): c=dark   # bolt heads in the corners
         t.putpixel((16+x,y),c)
 t.save(A+'textures/block/fluid_heat_exchanger.png')
-T='create_refinery_n_reactors:block/fluid_heat_exchanger'
+T='create_kombinat:block/fluid_heat_exchanger'
 side={'texture':'#t','uv':[0,0.5,7,7.5]}          # 14 across x 14 along
 def sides(u):
     return {'up':dict(u),'down':dict(u),'east':dict(u,rotation=90),'west':dict(u,rotation=90)}
@@ -39,9 +39,9 @@ m={'parent':'minecraft:block/block','textures':{'t':T,'particle':T},'elements':[
     {'from':[1,1,1],'to':[15,15,15],'faces':sides(side)},
     flange(15,16,'south')]}
 json.dump(m,open(A+'models/block/fluid_heat_exchanger.json','w'),indent=2)
-json.dump({'parent':'create_refinery_n_reactors:block/fluid_heat_exchanger'},open(A+'models/item/fluid_heat_exchanger.json','w'),indent=2)
+json.dump({'parent':'create_kombinat:block/fluid_heat_exchanger'},open(A+'models/item/fluid_heat_exchanger.json','w'),indent=2)
 for name in ('fluid_heat_exchanger','heat_exchanger_controller'):
     v={}
     for f,y in (('north',0),('south',0),('east',90),('west',90)):
-        v[f]={'model':'create_refinery_n_reactors:block/fluid_heat_exchanger'} | ({'y':y} if y else {})
+        v[f]={'model':'create_kombinat:block/fluid_heat_exchanger'} | ({'y':y} if y else {})
     json.dump({'variants':v},open(A+'blockstates/'+name+'.json','w'),indent=2)

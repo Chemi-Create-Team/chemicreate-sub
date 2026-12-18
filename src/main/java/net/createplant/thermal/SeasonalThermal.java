@@ -23,5 +23,5 @@ public final class SeasonalThermal {
     }
     public static double heating(Level level) { return sample(level).heating; }
     public static double cooling(Level level) { return sample(level).cooling; }
-    public static Component reading(Level level, boolean heating) { return Component.translatable("seasonal.create_refinery_n_reactors." + (heating ? "heating" : "cooling"), Math.round(100 * (heating ? heating(level) : cooling(level)))); }
+    public static Component reading(Level level, boolean heating) { return Component.translatable("seasonal.create_kombinat." + (heating ? "heating" : "cooling"), Math.round(100 * (heating ? heating(level) : cooling(level)))); }
 }

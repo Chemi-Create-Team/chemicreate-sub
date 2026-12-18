@@ -1,6 +1,6 @@
 # Create: Refinery 'n' Reactors
 
-Minecraft 1.21.1 / NeoForge 向けの Create 6.0.10 アドオンです（リポジトリ名 Create-Plant、mod ID `create_refinery_n_reactors`、現行版 0.10.6）。圧縮・加熱・反応・冷却・分離の共通設備を、Createのシャフト・ポンプ・配管・バルブ・タンクでつないで化学プラントを組みます。原油・ガソリン・軽油などはCreate Diesel Generators（CDG）と共有します。
+Minecraft 1.21.1 / NeoForge 向けの Create 6.0.10 アドオンです（リポジトリ名 Create-Plant、mod ID `create_kombinat`、現行版 0.10.6）。圧縮・加熱・反応・冷却・分離の共通設備を、Createのシャフト・ポンプ・配管・バルブ・タンクでつないで化学プラントを組みます。原油・ガソリン・軽油などはCreate Diesel Generators（CDG）と共有します。
 
 ## 動作環境
 

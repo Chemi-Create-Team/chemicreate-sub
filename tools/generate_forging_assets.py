@@ -5,9 +5,9 @@ import generate_petrochemical_ponder as ponder
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-A = ROOT / 'src/main/resources/assets/create_refinery_n_reactors'
-R = ROOT / 'src/main/resources/data/create_refinery_n_reactors/recipe'
-NS = 'create_refinery_n_reactors:'
+A = ROOT / 'src/main/resources/assets/create_kombinat'
+R = ROOT / 'src/main/resources/data/create_kombinat/recipe'
+NS = 'create_kombinat:'
 
 
 def write(path, value):
@@ -58,8 +58,8 @@ def languages():
         path = A / f'lang/{lang}.json'
         data = json.loads(path.read_text())
         for name, captions in lessons.items():
-            for key, words in captions.items():data[f'create_refinery_n_reactors.ponder.shared.{name}.{key}'] = words[index]
-            data[f'create_refinery_n_reactors.ponder.{name}.header'] = captions['title'][index]
+            for key, words in captions.items():data[f'create_kombinat.ponder.shared.{name}.{key}'] = words[index]
+            data[f'create_kombinat.ponder.{name}.header'] = captions['title'][index]
         write(path, data)
 
 

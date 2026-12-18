@@ -23,10 +23,10 @@ import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
 
 /** Storage, piping and hatch operation for stirred tanks, and the separate stirred tank assembly. */
 public final class StirredTankPonderScenes {
-    private static final String LANG = "ponder.create_refinery_n_reactors.stirred_tank_vessel.";
-    private static final String COMPACT_LANG = "ponder.create_refinery_n_reactors.stirred_tank_vessel_2x2.";
-    private static final String INTERNAL_LANG = "ponder.create_refinery_n_reactors.vessel_internals.";
-    private static final String REACTION_LANG = "ponder.create_refinery_n_reactors.continuous_reactions.";
+    private static final String LANG = "ponder.create_kombinat.stirred_tank_vessel.";
+    private static final String COMPACT_LANG = "ponder.create_kombinat.stirred_tank_vessel_2x2.";
+    private static final String INTERNAL_LANG = "ponder.create_kombinat.vessel_internals.";
+    private static final String REACTION_LANG = "ponder.create_kombinat.continuous_reactions.";
 
     private StirredTankPonderScenes() { }
 

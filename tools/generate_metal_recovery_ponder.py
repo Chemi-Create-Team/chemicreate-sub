@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 import generate_petrochemical_ponder as p
 from generate_electrolysis_ponder import unit
-R=Path(__file__).resolve().parents[1];A=R/'src/main/resources/assets/create_refinery_n_reactors';NS='create_refinery_n_reactors:'
+R=Path(__file__).resolve().parents[1];A=R/'src/main/resources/assets/create_kombinat';NS='create_kombinat:'
 
 def main():
  p.OUT=A/'ponder/plant';s,*_=unit(length=2,width=13,origin=(5,2,5));s.save('electrowinning')

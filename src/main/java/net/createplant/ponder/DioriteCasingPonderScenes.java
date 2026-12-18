@@ -16,7 +16,7 @@ import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
 
 public final class DioriteCasingPonderScenes {
-    private static final String LANG = "ponder.create_refinery_n_reactors.diorite_casing.";
+    private static final String LANG = "ponder.create_kombinat.diorite_casing.";
 
     private DioriteCasingPonderScenes() { }
 

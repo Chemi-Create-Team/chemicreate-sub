@@ -13,7 +13,7 @@ import net.minecraft.nbt.NbtUtils;
 
 /** A 2x2 horizontal tank four blocks long, then the burners that make it a boiler, then a pipe at its end. */
 public final class HorizontalTankPonderScenes {
-    private static final String LANG = "ponder.create_refinery_n_reactors.horizontal_tank.";
+    private static final String LANG = "ponder.create_kombinat.horizontal_tank.";
 
     private HorizontalTankPonderScenes() { }
 

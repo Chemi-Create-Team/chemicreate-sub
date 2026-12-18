@@ -25,26 +25,26 @@ WET = {'lead_chloride_solution': (0xEEE6E2D2, ('Purified Lead Solution', '精製
        'lead_leach_slurry': (0xFF8B8F96, ('Lead Leach Slurry', '鉛浸出スラリー', '铅浸出矿浆'), False)}
 FLUID_INFO = {'lead_chloride_solution': ('PbCl₂ + H₂O', [], True), 'lead_leach_slurry': ('HCl + PbCl₂ + …', ['HIGH_VISCOSITY'], False)}
 TEXT = {
-    'item.create_refinery_n_reactors.lead_ingot': ('Lead Ingot', '鉛インゴット', '铅锭'),
-    'item.create_refinery_n_reactors.lead_sinter': ('Lead Sinter', '鉛の焼結鉱', '铅烧结矿'),
-    'item.create_refinery_n_reactors.lithium_carbonate': ('Lithium Carbonate', '炭酸リチウム', '碳酸锂'),
+    'item.create_kombinat.lead_ingot': ('Lead Ingot', '鉛インゴット', '铅锭'),
+    'item.create_kombinat.lead_sinter': ('Lead Sinter', '鉛の焼結鉱', '铅烧结矿'),
+    'item.create_kombinat.lithium_carbonate': ('Lithium Carbonate', '炭酸リチウム', '碳酸锂'),
 }
 LANG = {
-    'battery.create_refinery_n_reactors.terminal.positive': ('Positive terminal', '正極（＋）', '正极（+）'),
-    'battery.create_refinery_n_reactors.terminal.negative': ('Negative terminal', '負極（－）', '负极（-）'),
-    'battery.create_refinery_n_reactors.status.discharging': ('Discharging', '放電中', '放电中'),
-    'battery.create_refinery_n_reactors.status.charging': ('Charging', '充電中', '充电中'),
-    'battery.create_refinery_n_reactors.status.idle': ('Ready: no current on the terminals', '待機：端子に電流なし', '待机：端子无电流'),
-    'battery.create_refinery_n_reactors.status.full': ('Full: disconnected from the charging circuit', '満充電：充電回路から切断', '已充满：已与充电电路断开'),
-    'battery.create_refinery_n_reactors.status.electrolyte': ('Electrolyte not full', '電解液が満たされていません', '电解液未充满'),
-    'battery.create_refinery_n_reactors.status.unwired': ('Not in a circuit: wire both terminals', '回路に接続されていません：両方の端子を配線', '未接入电路：请连接两个端子'),
-    'battery.create_refinery_n_reactors.status.structure.casing': ('Put a casing of the same battery type under the terminal', '端子の真下に同じ種類のケーシングを置いてください', '请在端子正下方放置同类型的外壳'),
-    'battery.create_refinery_n_reactors.status.structure.box': ('The casings must form one solid box with the terminal on its top face', 'ケーシングは中身の詰まった直方体にし、端子を上面に置いてください', '外壳须组成实心长方体，端子放在顶面'),
-    'battery.create_refinery_n_reactors.status.structure.size': ('Each side of the box must be at least 2 blocks, with at most 4,096 casings', '直方体の各辺は2ブロック以上、ケーシングは4,096個までです', '长方体每边至少2格，外壳最多4096个'),
-    'battery.create_refinery_n_reactors.status.structure.unloaded': ('Part of the bank is not loaded', '蓄電池の一部が読み込まれていません', '蓄电池的一部分尚未加载'),
-    'battery.create_refinery_n_reactors.charge': ('Charge %s%% (%s of %s kJ)', '充電率%s%%（%s／%s kJ）', '电量%s%%（%s／%s kJ）'),
-    'battery.create_refinery_n_reactors.power': ('%s kW (%s V, %s A)', '%s kW（%s V、%s A）', '%s kW（%s V、%s A）'),
-    'battery.create_refinery_n_reactors.electrolyte': ('Electrolyte %s / %s mB', '電解液 %s／%s mB', '电解液 %s／%s mB'),
+    'battery.create_kombinat.terminal.positive': ('Positive terminal', '正極（＋）', '正极（+）'),
+    'battery.create_kombinat.terminal.negative': ('Negative terminal', '負極（－）', '负极（-）'),
+    'battery.create_kombinat.status.discharging': ('Discharging', '放電中', '放电中'),
+    'battery.create_kombinat.status.charging': ('Charging', '充電中', '充电中'),
+    'battery.create_kombinat.status.idle': ('Ready: no current on the terminals', '待機：端子に電流なし', '待机：端子无电流'),
+    'battery.create_kombinat.status.full': ('Full: disconnected from the charging circuit', '満充電：充電回路から切断', '已充满：已与充电电路断开'),
+    'battery.create_kombinat.status.electrolyte': ('Electrolyte not full', '電解液が満たされていません', '电解液未充满'),
+    'battery.create_kombinat.status.unwired': ('Not in a circuit: wire both terminals', '回路に接続されていません：両方の端子を配線', '未接入电路：请连接两个端子'),
+    'battery.create_kombinat.status.structure.casing': ('Put a casing of the same battery type under the terminal', '端子の真下に同じ種類のケーシングを置いてください', '请在端子正下方放置同类型的外壳'),
+    'battery.create_kombinat.status.structure.box': ('The casings must form one solid box with the terminal on its top face', 'ケーシングは中身の詰まった直方体にし、端子を上面に置いてください', '外壳须组成实心长方体，端子放在顶面'),
+    'battery.create_kombinat.status.structure.size': ('Each side of the box must be at least 2 blocks, with at most 4,096 casings', '直方体の各辺は2ブロック以上、ケーシングは4,096個までです', '长方体每边至少2格，外壳最多4096个'),
+    'battery.create_kombinat.status.structure.unloaded': ('Part of the bank is not loaded', '蓄電池の一部が読み込まれていません', '蓄电池的一部分尚未加载'),
+    'battery.create_kombinat.charge': ('Charge %s%% (%s of %s kJ)', '充電率%s%%（%s／%s kJ）', '电量%s%%（%s／%s kJ）'),
+    'battery.create_kombinat.power': ('%s kW (%s V, %s A)', '%s kW（%s V、%s A）', '%s kW（%s V、%s A）'),
+    'battery.create_kombinat.electrolyte': ('Electrolyte %s / %s mB', '電解液 %s／%s mB', '电解液 %s／%s mB'),
 }
 
 
@@ -164,17 +164,17 @@ def translations():
     for language, index in (('en_us', 0), ('ja_jp', 1), ('zh_cn', 2)):
         path = A / 'lang' / f'{language}.json'; raw = path.read_bytes().decode('utf8'); nl = '\r\n' if '\r\n' in raw else '\n'; data = json.loads(raw)
         for ore, (*_, ore_names, mineral) in ORES.items():
-            data[f'block.create_refinery_n_reactors.{ore}_ore'] = ore_names[index]
-            data[f'block.create_refinery_n_reactors.deepslate_{ore}_ore'] = ('Deepslate ', '深層', '深板岩')[index] + ore_names[index]
-            data[f'item.create_refinery_n_reactors.{ore}'] = mineral[index]
+            data[f'block.create_kombinat.{ore}_ore'] = ore_names[index]
+            data[f'block.create_kombinat.deepslate_{ore}_ore'] = ('Deepslate ', '深層', '深板岩')[index] + ore_names[index]
+            data[f'item.create_kombinat.{ore}'] = mineral[index]
         for key, names in {**TEXT, **LANG}.items(): data[key] = names[index]
         for name, (_, names, corrosive) in WET.items():
-            data[f'fluid.create_refinery_n_reactors.{name}'] = data[f'block.create_refinery_n_reactors.{name}'] = names[index]
+            data[f'fluid.create_kombinat.{name}'] = data[f'block.create_kombinat.{name}'] = names[index]
             suffix = ((' Corrosion-Resistant Bucket', '入り耐食合金バケツ', '耐蚀合金桶') if corrosive else (' Bucket', '入りバケツ', '桶'))[index]
-            data[f'item.create_refinery_n_reactors.{name}_bucket'] = names[index] + suffix
+            data[f'item.create_kombinat.{name}_bucket'] = names[index] + suffix
         for kind, names in BATTERIES.items():
-            data[f'block.create_refinery_n_reactors.{kind}_battery_casing'] = (names[0] + ' Battery Casing', names[1] + 'ケーシング', names[2] + '外壳')[index]
-            data[f'block.create_refinery_n_reactors.{kind}_battery_terminal'] = (names[0] + ' Battery Terminal', names[1] + '端子', names[2] + '端子')[index]
+            data[f'block.create_kombinat.{kind}_battery_casing'] = (names[0] + ' Battery Casing', names[1] + 'ケーシング', names[2] + '外壳')[index]
+            data[f'block.create_kombinat.{kind}_battery_terminal'] = (names[0] + ' Battery Terminal', names[1] + '端子', names[2] + '端子')[index]
         path.write_bytes((json.dumps(data, ensure_ascii=False, indent=2).replace('\n', nl) + nl).encode('utf8'))
 
 

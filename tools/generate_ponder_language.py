@@ -3,8 +3,8 @@
 from pathlib import Path
 import json
 import re
-ASSETS=Path(__file__).resolve().parents[1]/'src/main/resources/assets/create_refinery_n_reactors'
-SHARED='create_refinery_n_reactors.ponder.shared.'
+ASSETS=Path(__file__).resolve().parents[1]/'src/main/resources/assets/create_kombinat'
+SHARED='create_kombinat.ponder.shared.'
 HEADERS={'turbine_multiblock': 'turbine_multiblock.title', 'ammonia_separator': 'ammonia_separator.title', 'world_liquids': 'world_liquids.title', 'gas_bell': 'gas_bell.title', 'fractionating_column': 'fractionating_column.title'}
 
 HEADERS.update({scene: scene + '.title' for scene in (
@@ -29,7 +29,7 @@ def generate():
  headers=dict(HEADERS)
  for t in json.loads((ASSETS/'ponder/tutorials.json').read_text()):headers['plant_'+t['id']]='guide.'+t['id']+'.title'
  for language in ['en_us','ja_jp','zh_cn']:
-  p=ASSETS/'lang'/(language+'.json');s=json.loads(p.read_text());prefix='ponder.create_refinery_n_reactors.'
+  p=ASSETS/'lang'/(language+'.json');s=json.loads(p.read_text());prefix='ponder.create_kombinat.'
   for key in list(s):
    if key.startswith(SHARED) and ('.lesson_pages.' in key or key.endswith(('.action','.recipe'))):s.pop(key);continue
    if key.startswith(prefix):s[SHARED+key[len(prefix):]]=s.pop(key)
@@ -51,7 +51,7 @@ def generate():
     stem=SHARED+key+suffix
     local=pages(texts[language].removesuffix('\n%s → %s'))
     for i in range(len(local),count):s[stem+'.lesson_pages.'+str(i)]=local[-1]
-  for scene,author in headers.items():s['create_refinery_n_reactors.ponder.'+scene+'.header']=s[SHARED+author]
+  for scene,author in headers.items():s['create_kombinat.ponder.'+scene+'.header']=s[SHARED+author]
   p.write_text(json.dumps(s,ensure_ascii=False,indent=2)+'\n')
  print('Generated',len(headers),'Ponder runtime titles and shared translations for all three languages')
 

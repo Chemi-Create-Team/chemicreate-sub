@@ -25,10 +25,10 @@ def write(path, value):
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(value, indent=2, ensure_ascii=False) + '\n')
 
-ASSETS = ROOT / 'src/main/resources/assets/create_refinery_n_reactors'
+ASSETS = ROOT / 'src/main/resources/assets/create_kombinat'
 TEXTURES = ASSETS / 'textures/block/instrument'
 MODELS = ASSETS / 'models/block/instrument'
-NS = 'create_refinery_n_reactors:'
+NS = 'create_kombinat:'
 PARTS = NS + 'block/instrument/parts'
 GOLD, CASING = 'create:block/brass_block', 'create:block/brass_casing'
 PLATE, CABINET = 4, 12

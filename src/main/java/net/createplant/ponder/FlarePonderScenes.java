@@ -13,7 +13,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 public final class FlarePonderScenes {
-    private static final String LANG="ponder.create_refinery_n_reactors.flare_stack.";
+    private static final String LANG="ponder.create_kombinat.flare_stack.";
     private static final BlockPos PIPE=new BlockPos(2,1,4),VALVE=new BlockPos(3,1,5),TIP=new BlockPos(8,10,6);
     private FlarePonderScenes() { }
     public static void flare(SceneBuilder builder,SceneBuildingUtil util) {

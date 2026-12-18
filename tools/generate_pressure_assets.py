@@ -2,7 +2,7 @@
 import json,gzip,struct,zlib,sys
 from pathlib import Path
 from minecraft_style import pixels
-R=Path(__file__).resolve().parents[1];A=R/'src/main/resources/assets/create_refinery_n_reactors';D=R/'src/main/resources/data';NS='create_refinery_n_reactors:'
+R=Path(__file__).resolve().parents[1];A=R/'src/main/resources/assets/create_kombinat';D=R/'src/main/resources/data';NS='create_kombinat:'
 def write(p,data):p.parent.mkdir(parents=True,exist_ok=True);p.write_text(json.dumps(data,ensure_ascii=False,indent=2)+'\n')
 def png(name,px):
  def chunk(k,d):return struct.pack('>I',len(d))+k+d+struct.pack('>I',zlib.crc32(k+d)&0xffffffff)
@@ -37,12 +37,12 @@ recipes={
  'pressure_chamber':(['SCS','S S','PPP'],{'S':{'item':'create:iron_sheet'},'C':{'item':'create:fluid_tank'},'P':{'item':'minecraft:iron_ingot'}}),
  'pressure_reducing_valve':([' B ','PVP',' S '],{'B':{'item':'create:brass_sheet'},'P':{'item':NS+'stainless_steel_pipe'},'V':{'item':'create:fluid_valve'},'S':{'item':'create:iron_sheet'}})}
 for n,(pattern,key) in recipes.items():
- if n not in ('pressure_reducing_valve','stainless_steel_pipe'):write(D/'create_refinery_n_reactors/recipe'/f'{n}.json',{'type':'minecraft:crafting_shaped','category':'misc','pattern':pattern,'key':key,'result':{'id':NS+n,'count':2 if n=='stainless_steel_pipe' else 1}})
- write(D/'create_refinery_n_reactors/loot_table/blocks'/f'{n}.json',{'type':'minecraft:block','pools':[{'rolls':1,'entries':[{'type':'minecraft:item','name':NS+n}],'conditions':[{'condition':'minecraft:survives_explosion'}]}]})
+ if n not in ('pressure_reducing_valve','stainless_steel_pipe'):write(D/'create_kombinat/recipe'/f'{n}.json',{'type':'minecraft:crafting_shaped','category':'misc','pattern':pattern,'key':key,'result':{'id':NS+n,'count':2 if n=='stainless_steel_pipe' else 1}})
+ write(D/'create_kombinat/loot_table/blocks'/f'{n}.json',{'type':'minecraft:block','pools':[{'rolls':1,'entries':[{'type':'minecraft:item','name':NS+n}],'conditions':[{'condition':'minecraft:survives_explosion'}]}]})
 for tag in ['mineable/pickaxe','needs_iron_tool']:
  path=D/'minecraft/tags/block'/f'{tag}.json';data=json.loads(path.read_text()) if path.exists() else {'replace':False,'values':[]};data['values']=list(dict.fromkeys([v for v in data['values'] if v!=NS+'steam_pipe']+[NS+n for n in recipes]));write(path,data)
 # Remove obsolete registry assets and migrate tutorial palette IDs without altering geometry of other devices.
-for p in [A/'blockstates/steam_pipe.json',A/'models/item/steam_pipe.json',D/'create_refinery_n_reactors/recipe/steam_pipe.json',D/'create_refinery_n_reactors/loot_table/blocks/steam_pipe.json']:
+for p in [A/'blockstates/steam_pipe.json',A/'models/item/steam_pipe.json',D/'create_kombinat/recipe/steam_pipe.json',D/'create_kombinat/loot_table/blocks/steam_pipe.json']:
  if p.exists():p.unlink()
 import shutil
 shutil.rmtree(A/'models/block/steam_pipe',ignore_errors=True)

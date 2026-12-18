@@ -9,8 +9,8 @@ import nbtlib
 import generate_petrochemical_ponder as ponder
 
 ROOT = Path(__file__).resolve().parents[1]
-ASSETS = ROOT / 'src/main/resources/assets/create_refinery_n_reactors'
-NS = 'create_refinery_n_reactors:'
+ASSETS = ROOT / 'src/main/resources/assets/create_kombinat'
+NS = 'create_kombinat:'
 TEMPLATE_DATA = ROOT / 'tools/data/manufacturing'
 
 # Equipment tutorials remain the source of these working assemblies.
@@ -219,7 +219,7 @@ def simple_units():
         scene.block(x, 3, 5, NS + 'stainless_steel_pipe', waterlogged='false', **{side: str(side in sides).lower() for side in ponder.DIRECTIONS})
     for y in (1, 3):
         for x in (2, 8): motor_pump(scene, x, y, 5, 'east')
-        for x in (1, 9): scene.block(x, y, 5, ('create_refinery_n_reactors:cryogenic_tank' if y == 3 else 'create:fluid_tank'), bottom='true', top='true', shape='window')
+        for x in (1, 9): scene.block(x, y, 5, ('create_kombinat:cryogenic_tank' if y == 3 else 'create:fluid_tank'), bottom='true', top='true', shape='window')
     units['heat_exchanger'] = (scene, (4, 1, 5), (3, 1, 5), (7, 1, 5))
 
     return units
@@ -327,8 +327,8 @@ def generate(selected=None):
     locales = {name: json.loads((ASSETS / 'lang' / (name + '.json')).read_text()) for name in ('en_us', 'ja_jp', 'zh_cn')}
     for language in ([] if selected else locales.values()):
         for key in list(language):
-            if any(key.startswith('create_refinery_n_reactors.ponder.shared.guide.' + old + '.') or key == 'create_refinery_n_reactors.ponder.plant_' + old + '.header' for old in RETIRED): language.pop(key)
-            if any(key.startswith('create_refinery_n_reactors.ponder.shared.' + old + '.') or key == 'create_refinery_n_reactors.ponder.' + old + '.header' for old in RETIRED_CUSTOM): language.pop(key)
+            if any(key.startswith('create_kombinat.ponder.shared.guide.' + old + '.') or key == 'create_kombinat.ponder.plant_' + old + '.header' for old in RETIRED): language.pop(key)
+            if any(key.startswith('create_kombinat.ponder.shared.' + old + '.') or key == 'create_kombinat.ponder.' + old + '.header' for old in RETIRED_CUSTOM): language.pop(key)
     # Components of chapters in one family deliberately open the same ordered set of chapters.
     family_components = {}
     for entry in ROUTES: family_components.setdefault(entry['family'], set()).update(entry['components'])
@@ -356,11 +356,11 @@ def generate(selected=None):
             for language_index, language in enumerate(locales.values()):
                 caption = stage['text'][language_index]
                 if stage['recipe']: caption += '\n%s → %s'
-                language['create_refinery_n_reactors.ponder.shared.guide.' + entry['id'] + '.' + key] = caption
+                language['create_kombinat.ponder.shared.guide.' + entry['id'] + '.' + key] = caption
         catalog.append(tutorial)
         for language_index, language in enumerate(locales.values()):
-            language['create_refinery_n_reactors.ponder.shared.guide.' + entry['id'] + '.title'] = entry['titles'][language_index]
-            language['create_refinery_n_reactors.ponder.plant_' + entry['id'] + '.header'] = entry['titles'][language_index]
+            language['create_kombinat.ponder.shared.guide.' + entry['id'] + '.title'] = entry['titles'][language_index]
+            language['create_kombinat.ponder.plant_' + entry['id'] + '.header'] = entry['titles'][language_index]
     for old in ([] if selected else RETIRED | RETIRED_CUSTOM):
         path = ASSETS / 'ponder/plant' / (old + '.nbt')
         if path.exists(): path.unlink()

@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " B ",
+    "SCS",
+    " A "
+  ],
+  "key": {
+    "B": {
+      "item": "create:brass_sheet"
+    },
+    "S": {
+      "tag": "c:ingots/stainless_steel"
+    },
+    "C": {
+      "item": "create:schematicannon"
+    },
+    "A": {
+      "item": "create:precision_mechanism"
+    }
+  },
+  "result": {
+    "id": "create_kombinat:facility_constructor",
+    "count": 1
+  }
+}

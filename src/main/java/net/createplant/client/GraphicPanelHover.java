@@ -12,7 +12,7 @@ import net.minecraft.world.phys.BlockHitResult;
 
 /** The engineer's goggles on an instrument board: the gauge under the crosshair shows what the goggles show on its device itself, or, when the device is not loaded, a summary of the synced values. */
 public final class GraphicPanelHover {
-    private static final String KEY="gp.create_refinery_n_reactors.";
+    private static final String KEY="gp.create_kombinat.";
     private GraphicPanelHover() { }
 
     public static boolean tooltip(InstrumentBoardBlockEntity panel,List<Component> lines,boolean shift) {

@@ -10,9 +10,9 @@ from PIL import Image
 from generate_uranium_assets import tag
 
 ROOT = Path(__file__).resolve().parents[1]
-A = ROOT / 'src/main/resources/assets/create_refinery_n_reactors'
-D = ROOT / 'src/main/resources/data/create_refinery_n_reactors'
-NS = 'create_refinery_n_reactors:'
+A = ROOT / 'src/main/resources/assets/create_kombinat'
+D = ROOT / 'src/main/resources/data/create_kombinat'
+NS = 'create_kombinat:'
 CREATE_TANK_MODELS = [f'block_{part}{shape}' for part in ('single', 'top', 'middle', 'bottom')
                       for shape in ('', '_window', '_window_ne', '_window_nw', '_window_se', '_window_sw')]
 # Alpha masks of Create's window textures; the geometry samples these exact regions.
@@ -34,8 +34,8 @@ PIPES = {
     'ceramic_pipe': ((178, 118, 76), (80, 46, 28), (138, 86, 54), (156, 100, 64), 'minecraft:block/terracotta', 4),
 }
 NAMES = {
-    'block.create_refinery_n_reactors.ceramic_pipe': ('Ceramic Pipe', 'セラミック管', '陶瓷管'),
-    'item.create_refinery_n_reactors.unfired_ceramic_pipe': ('Unfired Ceramic Pipe', '未焼成のセラミック管', '未烧制陶瓷管'),
+    'block.create_kombinat.ceramic_pipe': ('Ceramic Pipe', 'セラミック管', '陶瓷管'),
+    'item.create_kombinat.unfired_ceramic_pipe': ('Unfired Ceramic Pipe', '未焼成のセラミック管', '未烧制陶瓷管'),
 }
 
 

@@ -8,7 +8,7 @@ from zipfile import ZipFile
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
-A = ROOT / 'src/main/resources/assets/create_refinery_n_reactors'
+A = ROOT / 'src/main/resources/assets/create_kombinat'
 TEXTURES = A / 'textures/block'
 # The pipe texture each pump takes its colours from.
 SOURCES = {

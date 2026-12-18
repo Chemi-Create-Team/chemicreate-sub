@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 from PIL import Image
 from generate_petrochemical_ponder import Structure, OUT
-R=Path(__file__).resolve().parents[1];A=R/'atomics/src/main/resources/assets/create_refinery_n_reactors';D=R/'atomics/src/main/resources/data/create_refinery_n_reactors';NS='create_refinery_n_reactors:'
+R=Path(__file__).resolve().parents[1];A=R/'atomics/src/main/resources/assets/create_kombinat';D=R/'atomics/src/main/resources/data/create_kombinat';NS='create_kombinat:'
 
 def write(path,data):
     path.parent.mkdir(parents=True,exist_ok=True);path.write_text(json.dumps(data,ensure_ascii=False,indent=2)+'\n')
@@ -220,28 +220,28 @@ s.save('gas_centrifuge');(A/'ponder/plant/gas_centrifuge.nbt').write_bytes((OUT/
 p=Structure(7,5);p.block(3,2,3,NS+'cubic_press',axis='x');p.block(3,1,3,'create:blaze_burner',blaze='smouldering');p.block(4,2,3,'create:shaft',axis='x',waterlogged='false');p.block(5,2,3,'create:creative_motor',facing='west')
 p.block(3,2,2,'create:andesite_funnel',facing='north',extracting='false',waterlogged='false');p.save('cubic_press');(A/'ponder/plant/cubic_press.nbt').write_bytes((OUT/'cubic_press.nbt').read_bytes());(OUT/'cubic_press.nbt').unlink()
 TEXTS={
-'block.create_refinery_n_reactors.gas_centrifuge':('Gas Centrifuge','ガス遠心分離機','气体离心机'),
-'block.create_refinery_n_reactors.cubic_press':('Cubic Press','キュービックプレス','六面顶压机'),
-'centrifuge.create_refinery_n_reactors.cascade':('Cascade: %s units / %s stages (need %s)','カスケード：%s台・%s段（必要%s段）','级联：%s台・%s级（需要%s级）'),
-'centrifuge.create_refinery_n_reactors.process':('Process: %s / %s ticks','工程：%s・%s tick','工艺：%s・%s tick'),
-'centrifuge.create_refinery_n_reactors.drive':('Drive: %s RPM / %s SU','回転：%s RPM・%s SU','转速：%s RPM・%s SU'),
-'cubic_press.create_refinery_n_reactors.drive':('Drive: %s RPM / %s SU','回転：%s RPM・%s SU','转速：%s RPM・%s SU'),
-'cubic_press.create_refinery_n_reactors.progress':('Progress: %s%%','進捗：%s%%','进度：%s%%'),
-'cubic_press.create_refinery_n_reactors.superheated':('Heat: superheated','熱：超高温','热：超高温'),
-'cubic_press.create_refinery_n_reactors.cold':('Requires a superheated Blaze Burner below','直下のブレイズバーナーを超高温にしてください','正下方需要超高温烈焰燃烧室'),
-'centrifuge.create_refinery_n_reactors.idle':('Idle','待機中','待机'),
-'display.create_refinery_n_reactors.cascade_units':('Cascade units','カスケード台数','级联台数'),
-'display.create_refinery_n_reactors.cascade_stages':('Powered stages','稼働段数','运行级数'),
-'display.create_refinery_n_reactors.cascade_required':('Required stages','必要段数','所需级数'),
-'display.create_refinery_n_reactors.process_name':('Process','実行工程','当前工艺'),
-'display.create_refinery_n_reactors.stress':('Stress (SU)','応力（SU）','应力（SU）'),
-'display.create_refinery_n_reactors.superheated':('Superheated','超高温','超高温'),
-'jei.create_refinery_n_reactors.cubic_pressing':('Cubic Pressing','キュービックプレス加工','六面顶压'),
-'jei.create_refinery_n_reactors.note.cubic_pressing':('%s ticks at 64 RPM; superheated. Catalyst return: %s%% (to the catalyst slot).','64 RPMで%s tick・超高温。触媒を%s%%で触媒スロットへ返却。','64 RPM下%s tick・超高温。催化剂以%s%%概率返回催化剂槽。'),
-'jei.create_refinery_n_reactors.note.centrifuge_stages':('%s ticks / minimum %s stages; each unit requires 32 RPM.','%s tick・最低%s段。各台32 RPM以上。','%s tick・至少%s级，每台32 RPM以上。')}
+'block.create_kombinat.gas_centrifuge':('Gas Centrifuge','ガス遠心分離機','气体离心机'),
+'block.create_kombinat.cubic_press':('Cubic Press','キュービックプレス','六面顶压机'),
+'centrifuge.create_kombinat.cascade':('Cascade: %s units / %s stages (need %s)','カスケード：%s台・%s段（必要%s段）','级联：%s台・%s级（需要%s级）'),
+'centrifuge.create_kombinat.process':('Process: %s / %s ticks','工程：%s・%s tick','工艺：%s・%s tick'),
+'centrifuge.create_kombinat.drive':('Drive: %s RPM / %s SU','回転：%s RPM・%s SU','转速：%s RPM・%s SU'),
+'cubic_press.create_kombinat.drive':('Drive: %s RPM / %s SU','回転：%s RPM・%s SU','转速：%s RPM・%s SU'),
+'cubic_press.create_kombinat.progress':('Progress: %s%%','進捗：%s%%','进度：%s%%'),
+'cubic_press.create_kombinat.superheated':('Heat: superheated','熱：超高温','热：超高温'),
+'cubic_press.create_kombinat.cold':('Requires a superheated Blaze Burner below','直下のブレイズバーナーを超高温にしてください','正下方需要超高温烈焰燃烧室'),
+'centrifuge.create_kombinat.idle':('Idle','待機中','待机'),
+'display.create_kombinat.cascade_units':('Cascade units','カスケード台数','级联台数'),
+'display.create_kombinat.cascade_stages':('Powered stages','稼働段数','运行级数'),
+'display.create_kombinat.cascade_required':('Required stages','必要段数','所需级数'),
+'display.create_kombinat.process_name':('Process','実行工程','当前工艺'),
+'display.create_kombinat.stress':('Stress (SU)','応力（SU）','应力（SU）'),
+'display.create_kombinat.superheated':('Superheated','超高温','超高温'),
+'jei.create_kombinat.cubic_pressing':('Cubic Pressing','キュービックプレス加工','六面顶压'),
+'jei.create_kombinat.note.cubic_pressing':('%s ticks at 64 RPM; superheated. Catalyst return: %s%% (to the catalyst slot).','64 RPMで%s tick・超高温。触媒を%s%%で触媒スロットへ返却。','64 RPM下%s tick・超高温。催化剂以%s%%概率返回催化剂槽。'),
+'jei.create_kombinat.note.centrifuge_stages':('%s ticks / minimum %s stages; each unit requires 32 RPM.','%s tick・最低%s段。各台32 RPM以上。','%s tick・至少%s级，每台32 RPM以上。')}
 STATUSES={'feed':('No feed','原料なし','无原料'),'materials':('No materials','材料なし','无材料'),'speed':('Rotation too slow','回転不足','转速不足'),'stages':('Not enough powered stages','段数不足','运行级数不足'),'output':('Product storage full','製品満杯','产物已满'),'unloaded':('Cascade not loaded','構造を読み込めません','级联未加载'),'limit':('Cascade limit: 16 units','接続上限：16台','级联上限16台'),'running':('Running','運転中','运行中'),'heat':('Not superheated','超高温が必要','需要超高温')}
 for prefix in ('centrifuge','cubic_press'):
-    for key,values in STATUSES.items():TEXTS[prefix+'.create_refinery_n_reactors.status.'+key]=values
+    for key,values in STATUSES.items():TEXTS[prefix+'.create_kombinat.status.'+key]=values
 for i,language in enumerate(('en_us','ja_jp','zh_cn')):
     path=A/'lang'/(language+'.json');data=json.loads(path.read_text())
     for key,values in TEXTS.items():data[key]=values[i]

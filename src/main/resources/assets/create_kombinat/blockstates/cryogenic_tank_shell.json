@@ -1,0 +1,338 @@
+{
+  "variants": {
+    "axis=x,pipe=false,size=2,u=0,v=0": {
+      "model": "create_kombinat:block/cryogenic_tank/shell_cell"
+    },
+    "axis=x,pipe=true,size=2,u=0,v=0": {
+      "model": "create_kombinat:block/cryogenic_tank/shell_cell"
+    },
+    "axis=x,pipe=false,size=3,u=0,v=0": {
+      "model": "create_kombinat:block/cryogenic_tank/shell_cell"
+    },
+    "axis=x,pipe=true,size=3,u=0,v=0": {
+      "model": "create_kombinat:block/cryogenic_tank/shell_cell"
+    },
+    "axis=x,pipe=false,size=2,u=0,v=1": {
+      "model": "create_kombinat:block/cryogenic_tank/shell_cell"
+    },
+    "axis=x,pipe=true,size=2,u=0,v=1": {
+      "model": "create_kombinat:block/cryogenic_tank/pipe_stub",
+      "x": 90
+    },
+    "axis=x,pipe=false,size=3,u=0,v=1": {
+      "model": "create_kombinat:block/cryogenic_tank/shell_cell"
+    },
+    "axis=x,pipe=true,size=3,u=0,v=1": {
+      "model": "create_kombinat:block/cryogenic_tank/shell_cell"
+    },
+    "axis=x,pipe=false,size=2,u=0,v=2": {
+      "model": "create_kombinat:block/cryogenic_tank/shell_cell"
+    },
+    "axis=x,pipe=true,size=2,u=0,v=2": {
+      "model": "create_kombinat:block/cryogenic_tank/shell_cell"
+    },
+    "axis=x,pipe=false,size=3,u=0,v=2": {
+      "model": "create_kombinat:block/cryogenic_tank/shell_cell"
+    },
+    "axis=x,pipe=true,size=3,u=0,v=2": {
+      "model": "create_kombinat:block/cryogenic_tank/shell_cell"
+    },
+    "axis=x,pipe=false,size=2,u=1,v=0": {
+      "model": "create_kombinat:block/cryogenic_tank/shell_cell"
+    },
+    "axis=x,pipe=true,size=2,u=1,v=0": {
+      "model": "create_kombinat:block/cryogenic_tank/pipe_stub"
+    },
+    "axis=x,pipe=false,size=3,u=1,v=0": {
+      "model": "create_kombinat:block/cryogenic_tank/shell_cell"
+    },
+    "axis=x,pipe=true,size=3,u=1,v=0": {
+      "model": "create_kombinat:block/cryogenic_tank/shell_cell"
+    },
+    "axis=x,pipe=false,size=2,u=1,v=1": {
+      "model": "create_kombinat:block/cryogenic_tank/shell_cell"
+    },
+    "axis=x,pipe=true,size=2,u=1,v=1": {
+      "model": "create_kombinat:block/cryogenic_tank/shell_cell"
+    },
+    "axis=x,pipe=false,size=3,u=1,v=1": {
+      "model": "create_kombinat:block/cryogenic_tank/shell_cell"
+    },
+    "axis=x,pipe=true,size=3,u=1,v=1": {
+      "model": "create_kombinat:block/cryogenic_tank/shell_cell"
+    },
+    "axis=x,pipe=false,size=2,u=1,v=2": {
+      "model": "create_kombinat:block/cryogenic_tank/shell_cell"
+    },
+    "axis=x,pipe=true,size=2,u=1,v=2": {
+      "model": "create_kombinat:block/cryogenic_tank/pipe_stub",
+      "y": 180
+    },
+    "axis=x,pipe=false,size=3,u=1,v=2": {
+      "model": "create_kombinat:block/cryogenic_tank/shell_cell"
+    },
+    "axis=x,pipe=true,size=3,u=1,v=2": {
+      "model": "create_kombinat:block/cryogenic_tank/shell_cell"
+    },
+    "axis=x,pipe=false,size=2,u=2,v=0": {
+      "model": "create_kombinat:block/cryogenic_tank/shell_cell"
+    },
+    "axis=x,pipe=true,size=2,u=2,v=0": {
+      "model": "create_kombinat:block/cryogenic_tank/shell_cell"
+    },
+    "axis=x,pipe=false,size=3,u=2,v=0": {
+      "model": "create_kombinat:block/cryogenic_tank/shell_cell"
+    },
+    "axis=x,pipe=true,size=3,u=2,v=0": {
+      "model": "create_kombinat:block/cryogenic_tank/shell_cell"
+    },
+    "axis=x,pipe=false,size=2,u=2,v=1": {
+      "model": "create_kombinat:block/cryogenic_tank/shell_cell"
+    },
+    "axis=x,pipe=true,size=2,u=2,v=1": {
+      "model": "create_kombinat:block/cryogenic_tank/pipe_stub",
+      "x": 270
+    },
+    "axis=x,pipe=false,size=3,u=2,v=1": {
+      "model": "create_kombinat:block/cryogenic_tank/shell_cell"
+    },
+    "axis=x,pipe=true,size=3,u=2,v=1": {
+      "model": "create_kombinat:block/cryogenic_tank/shell_cell"
+    },
+    "axis=x,pipe=false,size=2,u=2,v=2": {
+      "model": "create_kombinat:block/cryogenic_tank/shell_cell"
+    },
+    "axis=x,pipe=true,size=2,u=2,v=2": {
+      "model": "create_kombinat:block/cryogenic_tank/shell_cell"
+    },
+    "axis=x,pipe=false,size=3,u=2,v=2": {
+      "model": "create_kombinat:block/cryogenic_tank/shell_cell"
+    },
+    "axis=x,pipe=true,size=3,u=2,v=2": {
+      "model": "create_kombinat:block/cryogenic_tank/shell_cell"
+    },
+    "axis=y,pipe=false,size=2,u=0,v=0": {
+      "model": "create_kombinat:block/cryogenic_tank/shell_cell"
+    },
+    "axis=y,pipe=true,size=2,u=0,v=0": {
+      "model": "create_kombinat:block/cryogenic_tank/shell_cell"
+    },
+    "axis=y,pipe=false,size=3,u=0,v=0": {
+      "model": "create_kombinat:block/cryogenic_tank/shell_cell"
+    },
+    "axis=y,pipe=true,size=3,u=0,v=0": {
+      "model": "create_kombinat:block/cryogenic_tank/shell_cell"
+    },
+    "axis=y,pipe=false,size=2,u=0,v=1": {
+      "model": "create_kombinat:block/cryogenic_tank/shell_cell"
+    },
+    "axis=y,pipe=true,size=2,u=0,v=1": {
+      "model": "create_kombinat:block/cryogenic_tank/pipe_stub",
+      "y": 270
+    },
+    "axis=y,pipe=false,size=3,u=0,v=1": {
+      "model": "create_kombinat:block/cryogenic_tank/shell_cell"
+    },
+    "axis=y,pipe=true,size=3,u=0,v=1": {
+      "model": "create_kombinat:block/cryogenic_tank/shell_cell"
+    },
+    "axis=y,pipe=false,size=2,u=0,v=2": {
+      "model": "create_kombinat:block/cryogenic_tank/shell_cell"
+    },
+    "axis=y,pipe=true,size=2,u=0,v=2": {
+      "model": "create_kombinat:block/cryogenic_tank/shell_cell"
+    },
+    "axis=y,pipe=false,size=3,u=0,v=2": {
+      "model": "create_kombinat:block/cryogenic_tank/shell_cell"
+    },
+    "axis=y,pipe=true,size=3,u=0,v=2": {
+      "model": "create_kombinat:block/cryogenic_tank/shell_cell"
+    },
+    "axis=y,pipe=false,size=2,u=1,v=0": {
+      "model": "create_kombinat:block/cryogenic_tank/shell_cell"
+    },
+    "axis=y,pipe=true,size=2,u=1,v=0": {
+      "model": "create_kombinat:block/cryogenic_tank/pipe_stub"
+    },
+    "axis=y,pipe=false,size=3,u=1,v=0": {
+      "model": "create_kombinat:block/cryogenic_tank/shell_cell"
+    },
+    "axis=y,pipe=true,size=3,u=1,v=0": {
+      "model": "create_kombinat:block/cryogenic_tank/shell_cell"
+    },
+    "axis=y,pipe=false,size=2,u=1,v=1": {
+      "model": "create_kombinat:block/cryogenic_tank/shell_cell"
+    },
+    "axis=y,pipe=true,size=2,u=1,v=1": {
+      "model": "create_kombinat:block/cryogenic_tank/shell_cell"
+    },
+    "axis=y,pipe=false,size=3,u=1,v=1": {
+      "model": "create_kombinat:block/cryogenic_tank/shell_cell"
+    },
+    "axis=y,pipe=true,size=3,u=1,v=1": {
+      "model": "create_kombinat:block/cryogenic_tank/shell_cell"
+    },
+    "axis=y,pipe=false,size=2,u=1,v=2": {
+      "model": "create_kombinat:block/cryogenic_tank/shell_cell"
+    },
+    "axis=y,pipe=true,size=2,u=1,v=2": {
+      "model": "create_kombinat:block/cryogenic_tank/pipe_stub",
+      "y": 180
+    },
+    "axis=y,pipe=false,size=3,u=1,v=2": {
+      "model": "create_kombinat:block/cryogenic_tank/shell_cell"
+    },
+    "axis=y,pipe=true,size=3,u=1,v=2": {
+      "model": "create_kombinat:block/cryogenic_tank/shell_cell"
+    },
+    "axis=y,pipe=false,size=2,u=2,v=0": {
+      "model": "create_kombinat:block/cryogenic_tank/shell_cell"
+    },
+    "axis=y,pipe=true,size=2,u=2,v=0": {
+      "model": "create_kombinat:block/cryogenic_tank/shell_cell"
+    },
+    "axis=y,pipe=false,size=3,u=2,v=0": {
+      "model": "create_kombinat:block/cryogenic_tank/shell_cell"
+    },
+    "axis=y,pipe=true,size=3,u=2,v=0": {
+      "model": "create_kombinat:block/cryogenic_tank/shell_cell"
+    },
+    "axis=y,pipe=false,size=2,u=2,v=1": {
+      "model": "create_kombinat:block/cryogenic_tank/shell_cell"
+    },
+    "axis=y,pipe=true,size=2,u=2,v=1": {
+      "model": "create_kombinat:block/cryogenic_tank/pipe_stub",
+      "y": 90
+    },
+    "axis=y,pipe=false,size=3,u=2,v=1": {
+      "model": "create_kombinat:block/cryogenic_tank/shell_cell"
+    },
+    "axis=y,pipe=true,size=3,u=2,v=1": {
+      "model": "create_kombinat:block/cryogenic_tank/shell_cell"
+    },
+    "axis=y,pipe=false,size=2,u=2,v=2": {
+      "model": "create_kombinat:block/cryogenic_tank/shell_cell"
+    },
+    "axis=y,pipe=true,size=2,u=2,v=2": {
+      "model": "create_kombinat:block/cryogenic_tank/shell_cell"
+    },
+    "axis=y,pipe=false,size=3,u=2,v=2": {
+      "model": "create_kombinat:block/cryogenic_tank/shell_cell"
+    },
+    "axis=y,pipe=true,size=3,u=2,v=2": {
+      "model": "create_kombinat:block/cryogenic_tank/shell_cell"
+    },
+    "axis=z,pipe=false,size=2,u=0,v=0": {
+      "model": "create_kombinat:block/cryogenic_tank/shell_cell"
+    },
+    "axis=z,pipe=true,size=2,u=0,v=0": {
+      "model": "create_kombinat:block/cryogenic_tank/shell_cell"
+    },
+    "axis=z,pipe=false,size=3,u=0,v=0": {
+      "model": "create_kombinat:block/cryogenic_tank/shell_cell"
+    },
+    "axis=z,pipe=true,size=3,u=0,v=0": {
+      "model": "create_kombinat:block/cryogenic_tank/shell_cell"
+    },
+    "axis=z,pipe=false,size=2,u=0,v=1": {
+      "model": "create_kombinat:block/cryogenic_tank/shell_cell"
+    },
+    "axis=z,pipe=true,size=2,u=0,v=1": {
+      "model": "create_kombinat:block/cryogenic_tank/pipe_stub",
+      "y": 270
+    },
+    "axis=z,pipe=false,size=3,u=0,v=1": {
+      "model": "create_kombinat:block/cryogenic_tank/shell_cell"
+    },
+    "axis=z,pipe=true,size=3,u=0,v=1": {
+      "model": "create_kombinat:block/cryogenic_tank/shell_cell"
+    },
+    "axis=z,pipe=false,size=2,u=0,v=2": {
+      "model": "create_kombinat:block/cryogenic_tank/shell_cell"
+    },
+    "axis=z,pipe=true,size=2,u=0,v=2": {
+      "model": "create_kombinat:block/cryogenic_tank/shell_cell"
+    },
+    "axis=z,pipe=false,size=3,u=0,v=2": {
+      "model": "create_kombinat:block/cryogenic_tank/shell_cell"
+    },
+    "axis=z,pipe=true,size=3,u=0,v=2": {
+      "model": "create_kombinat:block/cryogenic_tank/shell_cell"
+    },
+    "axis=z,pipe=false,size=2,u=1,v=0": {
+      "model": "create_kombinat:block/cryogenic_tank/shell_cell"
+    },
+    "axis=z,pipe=true,size=2,u=1,v=0": {
+      "model": "create_kombinat:block/cryogenic_tank/pipe_stub",
+      "x": 90
+    },
+    "axis=z,pipe=false,size=3,u=1,v=0": {
+      "model": "create_kombinat:block/cryogenic_tank/shell_cell"
+    },
+    "axis=z,pipe=true,size=3,u=1,v=0": {
+      "model": "create_kombinat:block/cryogenic_tank/shell_cell"
+    },
+    "axis=z,pipe=false,size=2,u=1,v=1": {
+      "model": "create_kombinat:block/cryogenic_tank/shell_cell"
+    },
+    "axis=z,pipe=true,size=2,u=1,v=1": {
+      "model": "create_kombinat:block/cryogenic_tank/shell_cell"
+    },
+    "axis=z,pipe=false,size=3,u=1,v=1": {
+      "model": "create_kombinat:block/cryogenic_tank/shell_cell"
+    },
+    "axis=z,pipe=true,size=3,u=1,v=1": {
+      "model": "create_kombinat:block/cryogenic_tank/shell_cell"
+    },
+    "axis=z,pipe=false,size=2,u=1,v=2": {
+      "model": "create_kombinat:block/cryogenic_tank/shell_cell"
+    },
+    "axis=z,pipe=true,size=2,u=1,v=2": {
+      "model": "create_kombinat:block/cryogenic_tank/pipe_stub",
+      "x": 270
+    },
+    "axis=z,pipe=false,size=3,u=1,v=2": {
+      "model": "create_kombinat:block/cryogenic_tank/shell_cell"
+    },
+    "axis=z,pipe=true,size=3,u=1,v=2": {
+      "model": "create_kombinat:block/cryogenic_tank/shell_cell"
+    },
+    "axis=z,pipe=false,size=2,u=2,v=0": {
+      "model": "create_kombinat:block/cryogenic_tank/shell_cell"
+    },
+    "axis=z,pipe=true,size=2,u=2,v=0": {
+      "model": "create_kombinat:block/cryogenic_tank/shell_cell"
+    },
+    "axis=z,pipe=false,size=3,u=2,v=0": {
+      "model": "create_kombinat:block/cryogenic_tank/shell_cell"
+    },
+    "axis=z,pipe=true,size=3,u=2,v=0": {
+      "model": "create_kombinat:block/cryogenic_tank/shell_cell"
+    },
+    "axis=z,pipe=false,size=2,u=2,v=1": {
+      "model": "create_kombinat:block/cryogenic_tank/shell_cell"
+    },
+    "axis=z,pipe=true,size=2,u=2,v=1": {
+      "model": "create_kombinat:block/cryogenic_tank/pipe_stub",
+      "y": 90
+    },
+    "axis=z,pipe=false,size=3,u=2,v=1": {
+      "model": "create_kombinat:block/cryogenic_tank/shell_cell"
+    },
+    "axis=z,pipe=true,size=3,u=2,v=1": {
+      "model": "create_kombinat:block/cryogenic_tank/shell_cell"
+    },
+    "axis=z,pipe=false,size=2,u=2,v=2": {
+      "model": "create_kombinat:block/cryogenic_tank/shell_cell"
+    },
+    "axis=z,pipe=true,size=2,u=2,v=2": {
+      "model": "create_kombinat:block/cryogenic_tank/shell_cell"
+    },
+    "axis=z,pipe=false,size=3,u=2,v=2": {
+      "model": "create_kombinat:block/cryogenic_tank/shell_cell"
+    },
+    "axis=z,pipe=true,size=3,u=2,v=2": {
+      "model": "create_kombinat:block/cryogenic_tank/shell_cell"
+    }
+  }
+}

@@ -13,8 +13,8 @@ def tutorial(s,id,title,components,steps):
  save(s,id)
  tutorials.append({'id':id,'size':s.size[0],'height':s.size[1],'scale':.58,'components':components,'steps':[{'target':pos,'key':f'step_{i}',**extra} for i,(pos,e,j,extra) in enumerate(steps)]})
  for lang,index in [('en_us',0),('ja_jp',1)]:
-  strings[lang]['ponder.create_refinery_n_reactors.guide.'+id+'.title']=title[index]
-  for i,(pos,e,j,extra) in enumerate(steps):strings[lang][f'ponder.create_refinery_n_reactors.guide.{id}.step_{i}']=(e,j)[index]
+  strings[lang]['ponder.create_kombinat.guide.'+id+'.title']=title[index]
+  for i,(pos,e,j,extra) in enumerate(steps):strings[lang][f'ponder.create_kombinat.guide.{id}.step_{i}']=(e,j)[index]
 catalog=A/'ponder/tutorials.json'
 tutorials=[t for t in json.loads(catalog.read_text()) if t['id'] not in ('module_heat','flow_regulation')]
 strings={lang:json.loads((A/'lang'/f'{lang}.json').read_text()) for lang in ('en_us','ja_jp')}

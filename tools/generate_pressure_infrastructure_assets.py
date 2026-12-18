@@ -74,7 +74,7 @@ def armor():
 
 
 def structure():
-    ponder.OUT = ASSETS.parents[1] / 'data/create_refinery_n_reactors/structure'
+    ponder.OUT = ASSETS.parents[1] / 'data/create_kombinat/structure'
     long_test = ponder.Structure(1, 1, floor=False)
     long_test.size = (140, 10, 18)
     long_test.save('test_pressure_infrastructure')

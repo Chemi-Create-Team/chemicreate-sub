@@ -1,0 +1,39 @@
+{
+  "display": {
+    "icon": {
+      "id": "create_kombinat:carbon_dioxide_bucket"
+    },
+    "title": {
+      "translate": "fluid.create_kombinat.carbon_dioxide"
+    },
+    "description": {
+      "translate": "advancement.create_kombinat.fluid.gas",
+      "with": [
+        {
+          "translate": "fluid.create_kombinat.carbon_dioxide"
+        }
+      ]
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "parent": "create_kombinat:fluids/gases",
+  "criteria": {
+    "bucket": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_kombinat:carbon_dioxide_bucket"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "bucket"
+    ]
+  ]
+}

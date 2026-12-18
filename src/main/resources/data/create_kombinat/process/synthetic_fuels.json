@@ -1,0 +1,348 @@
+[
+  {
+    "id": "water_gas_shift",
+    "machine": "REACTION_VESSEL",
+    "ticks": 90,
+    "inputs": [
+      {
+        "fluid": "create_kombinat:carbon_monoxide",
+        "amount": 250
+      },
+      {
+        "fluid": "minecraft:water",
+        "amount": 250
+      }
+    ],
+    "outputs": [
+      {
+        "fluid": "create_kombinat:carbon_dioxide",
+        "amount": 250
+      },
+      {
+        "fluid": "create_kombinat:hydrogen_gas",
+        "amount": 250
+      }
+    ],
+    "catalyst": "create_kombinat:shift_catalyst_core",
+    "heat": "HEATED",
+    "reaction_heat": 428
+  },
+  {
+    "id": "iron_ft_synthesis",
+    "machine": "REACTION_VESSEL",
+    "ticks": 140,
+    "inputs": [
+      {
+        "fluid": "create_kombinat:carbon_monoxide",
+        "amount": 250,
+        "condition": {
+          "phase": "gas",
+          "min_pressure_pa": 800000
+        }
+      },
+      {
+        "fluid": "create_kombinat:hydrogen_gas",
+        "amount": 500,
+        "condition": {
+          "phase": "gas",
+          "min_pressure_pa": 800000
+        }
+      }
+    ],
+    "outputs": [
+      {
+        "fluid": "create_kombinat:synthetic_crude_oil",
+        "amount": 500
+      },
+      {
+        "fluid": "minecraft:water",
+        "amount": 125
+      }
+    ],
+    "catalyst": "create_kombinat:iron_ft_catalyst_core",
+    "heat": "HEATED",
+    "reaction_heat": 1715
+  },
+  {
+    "id": "cobalt_ft_synthesis",
+    "machine": "REACTION_VESSEL",
+    "ticks": 110,
+    "inputs": [
+      {
+        "fluid": "create_kombinat:carbon_monoxide",
+        "amount": 250,
+        "condition": {
+          "phase": "gas",
+          "min_pressure_pa": 800000
+        }
+      },
+      {
+        "fluid": "create_kombinat:hydrogen_gas",
+        "amount": 500,
+        "condition": {
+          "phase": "gas",
+          "min_pressure_pa": 800000
+        }
+      }
+    ],
+    "outputs": [
+      {
+        "fluid": "create_kombinat:molten_paraffin",
+        "amount": 375
+      },
+      {
+        "fluid": "minecraft:water",
+        "amount": 150
+      }
+    ],
+    "catalyst": "create_kombinat:cobalt_ft_catalyst_core",
+    "heat": "HEATED",
+    "reaction_heat": 1715
+  },
+  {
+    "id": "hydrocrack_ft_wax",
+    "machine": "REACTION_VESSEL",
+    "ticks": 120,
+    "inputs": [
+      {
+        "fluid": "create_kombinat:molten_paraffin",
+        "amount": 150,
+        "condition": {
+          "min_temperature_k": 635.65,
+          "max_temperature_k": 760.65
+        }
+      },
+      {
+        "fluid": "create_kombinat:hydrogen_gas",
+        "amount": 100
+      }
+    ],
+    "outputs": [
+      {
+        "fluid": "create_kombinat:low_sulfur_diesel",
+        "amount": 105
+      },
+      {
+        "fluid": "create_kombinat:synthetic_naphtha",
+        "amount": 45
+      }
+    ],
+    "catalyst": "create_kombinat:hydrocracking_catalyst",
+    "heat": "HEATED"
+  },
+  {
+    "id": "overcrack_ft_wax",
+    "machine": "REACTION_VESSEL",
+    "ticks": 120,
+    "inputs": [
+      {
+        "fluid": "create_kombinat:molten_paraffin",
+        "amount": 150,
+        "condition": {
+          "min_temperature_k": 823.15
+        }
+      },
+      {
+        "fluid": "create_kombinat:hydrogen_gas",
+        "amount": 100
+      }
+    ],
+    "outputs": [
+      {
+        "fluid": "create_kombinat:ft_offgas",
+        "amount": 120
+      },
+      {
+        "fluid": "create_kombinat:synthetic_naphtha",
+        "amount": 30
+      }
+    ],
+    "catalyst": "create_kombinat:hydrocracking_catalyst",
+    "heat": "HEATED"
+  },
+  {
+    "id": "distill_synthetic_crude",
+    "machine": "FRACTION_SEPARATOR",
+    "ticks": 120,
+    "inputs": [
+      {
+        "fluid": "create_kombinat:synthetic_crude_oil",
+        "amount": 500
+      }
+    ],
+    "outputs": [
+      {
+        "fluid": "create_kombinat:ft_offgas",
+        "amount": 75
+      },
+      {
+        "fluid": "create_kombinat:synthetic_naphtha",
+        "amount": 125
+      },
+      {
+        "fluid": "create_kombinat:kerosene",
+        "amount": 75
+      },
+      {
+        "fluid": "create_kombinat:low_sulfur_diesel",
+        "amount": 150
+      },
+      {
+        "fluid": "create_kombinat:molten_paraffin",
+        "amount": 75
+      }
+    ]
+  },
+  {
+    "id": "separate_ft_offgas",
+    "machine": "FRACTION_SEPARATOR",
+    "ticks": 65,
+    "inputs": [
+      {
+        "fluid": "create_kombinat:ft_offgas",
+        "amount": 100
+      }
+    ],
+    "outputs": [
+      {
+        "fluid": "create_kombinat:ethylene",
+        "amount": 75
+      },
+      {
+        "fluid": "create_kombinat:propylene",
+        "amount": 25
+      }
+    ]
+  },
+  {
+    "id": "reform_synthetic_naphtha",
+    "machine": "REACTION_VESSEL",
+    "ticks": 130,
+    "inputs": [
+      {
+        "fluid": "create_kombinat:synthetic_naphtha",
+        "amount": 150
+      }
+    ],
+    "outputs": [
+      {
+        "fluid": "create_kombinat:btx",
+        "amount": 100
+      },
+      {
+        "fluid": "create_kombinat:ft_offgas",
+        "amount": 50
+      }
+    ],
+    "catalyst": "create_kombinat:zsm5_catalyst_core",
+    "heat": "SUPERHEATED"
+  },
+  {
+    "id": "methanol_to_gasoline",
+    "machine": "REACTION_VESSEL",
+    "ticks": 120,
+    "inputs": [
+      {
+        "fluid": "create_kombinat:methanol",
+        "amount": 250,
+        "condition": {
+          "min_temperature_k": 635.65,
+          "max_temperature_k": 760.65
+        }
+      }
+    ],
+    "outputs": [
+      {
+        "fluid": "create_kombinat:synthetic_gasoline",
+        "amount": 110
+      },
+      {
+        "fluid": "minecraft:water",
+        "amount": 140
+      }
+    ],
+    "catalyst": "create_kombinat:zsm5_catalyst_core",
+    "heat": "HEATED"
+  },
+  {
+    "id": "reform_methanol",
+    "machine": "REACTION_VESSEL",
+    "ticks": 120,
+    "inputs": [
+      {
+        "fluid": "create_kombinat:methanol",
+        "amount": 250
+      }
+    ],
+    "outputs": [
+      {
+        "fluid": "create_kombinat:btx",
+        "amount": 100
+      },
+      {
+        "fluid": "minecraft:water",
+        "amount": 150
+      }
+    ],
+    "catalyst": "create_kombinat:zsm5_catalyst_core",
+    "heat": "HEATED"
+  },
+  {
+    "id": "hydrochlorinate_ethylene",
+    "machine": "REACTION_VESSEL",
+    "ticks": 100,
+    "inputs": [
+      {
+        "fluid": "create_kombinat:ethylene",
+        "amount": 250
+      },
+      {
+        "fluid": "create_kombinat:hydrogen_chloride",
+        "amount": 250,
+        "condition": {
+          "min_temperature_k": 435.65,
+          "max_temperature_k": 504.4
+        }
+      }
+    ],
+    "outputs": [
+      {
+        "fluid": "create_kombinat:ethyl_chloride",
+        "amount": 250
+      }
+    ],
+    "catalyst": "create_kombinat:cracking_catalyst",
+    "heat": "HEATED"
+  },
+  {
+    "id": "ethanol_to_ethyl_chloride",
+    "machine": "REACTION_VESSEL",
+    "ticks": 100,
+    "inputs": [
+      {
+        "fluid": "createdieselgenerators:ethanol",
+        "amount": 250
+      },
+      {
+        "fluid": "create_kombinat:hydrogen_chloride",
+        "amount": 250,
+        "condition": {
+          "min_temperature_k": 435.65,
+          "max_temperature_k": 504.4
+        }
+      }
+    ],
+    "outputs": [
+      {
+        "fluid": "create_kombinat:ethyl_chloride",
+        "amount": 250
+      },
+      {
+        "fluid": "minecraft:water",
+        "amount": 250
+      }
+    ],
+    "catalyst": "create_kombinat:cracking_catalyst",
+    "heat": "HEATED"
+  }
+]

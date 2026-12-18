@@ -7,7 +7,7 @@ from pathlib import Path
 import gzip
 import nbtlib
 
-NS='create_refinery_n_reactors:'
+NS='create_kombinat:'
 OFFSETS=((1,0,0),(-1,0,0),(0,1,0),(0,-1,0),(0,0,1),(0,0,-1))
 
 
@@ -37,6 +37,6 @@ def normalize(path):
 
 if __name__=='__main__':
     root=Path(__file__).resolve().parents[1]
-    paths=list((root/'src/main/resources/assets/create_refinery_n_reactors/ponder').rglob('*.nbt'))+list((root/'tools/data/manufacturing').glob('*.nbt'))
+    paths=list((root/'src/main/resources/assets/create_kombinat/ponder').rglob('*.nbt'))+list((root/'tools/data/manufacturing').glob('*.nbt'))
     for path in paths:
         if normalize(path):print('Updated:',path.relative_to(root))

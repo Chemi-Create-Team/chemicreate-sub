@@ -1,0 +1,21 @@
+{
+  "type": "create_kombinat:pressure_reaction",
+  "heat_requirement": "superheated",
+  "ingredients": [
+    {
+      "item": "create_kombinat:titanium_dioxide"
+    },
+    {
+      "item": "create_kombinat:titanium_dioxide"
+    },
+    {
+      "item": "create_kombinat:nickel_oxide"
+    }
+  ],
+  "results": [
+    {
+      "id": "create_kombinat:nickel_titanium_yellow",
+      "count": 3
+    }
+  ]
+}

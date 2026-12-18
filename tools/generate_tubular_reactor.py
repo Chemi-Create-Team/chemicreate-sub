@@ -7,7 +7,7 @@ import json
 from pathlib import Path
 from PIL import Image
 
-A = Path(__file__).resolve().parent.parent / 'src/main/resources/assets/create_refinery_n_reactors'
+A = Path(__file__).resolve().parent.parent / 'src/main/resources/assets/create_kombinat'
 NAME = 'tubular_reactor'
 
 
@@ -58,7 +58,7 @@ def box(fr, to, uv, faces, rotate_sides=True):
 
 def model():
     base = json.loads((A / 'models/block/fluid_heat_exchanger.json').read_text())
-    base['textures'] = {'t': f'create_refinery_n_reactors:block/{NAME}', 'particle': f'create_refinery_n_reactors:block/{NAME}'}
+    base['textures'] = {'t': f'create_kombinat:block/{NAME}', 'particle': f'create_kombinat:block/{NAME}'}
     belt = [0, 9, 8, 11]
     base['elements'].append(box([0.5, 0.5, 6], [15.5, 15.5, 10], belt, ('up', 'down', 'east', 'west')))
     stem = [8, 9, 10, 11]
@@ -66,10 +66,10 @@ def model():
     base['elements'].append(box([6.5, 16.5, 6.5], [9.5, 17.5, 9.5], {'up': [10, 9, 12, 11], 'north': stem, 'south': stem, 'east': stem, 'west': stem},
                                 ('up', 'north', 'south', 'east', 'west'), False))
     (A / f'models/block/{NAME}.json').write_text(json.dumps(base, indent=2) + '\n')
-    (A / f'models/item/{NAME}.json').write_text(json.dumps({'parent': f'create_refinery_n_reactors:block/{NAME}'}, indent=2) + '\n')
+    (A / f'models/item/{NAME}.json').write_text(json.dumps({'parent': f'create_kombinat:block/{NAME}'}, indent=2) + '\n')
     # The reactor only stands upright: x 90 turns the model's end faces to the bottom and top and its thermowell to the north, then y turns
     # the thermowell (and the shell-side nozzles, see ExchangerStructure.shellSide) the way the casing faces.
-    variants = {f'facing={f}': {'model': f'create_refinery_n_reactors:block/{NAME}', 'x': 90, **({'y': y} if y else {})}
+    variants = {f'facing={f}': {'model': f'create_kombinat:block/{NAME}', 'x': 90, **({'y': y} if y else {})}
                 for f, y in (('north', 0), ('east', 90), ('south', 180), ('west', 270))}
     for block in (NAME, f'{NAME}_controller'):
         (A / f'blockstates/{block}.json').write_text(json.dumps({'variants': variants}, indent=2) + '\n')

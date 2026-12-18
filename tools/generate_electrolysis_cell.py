@@ -5,7 +5,7 @@ import json
 from electrolysis_hardware import generate
 
 ROOT = Path(__file__).resolve().parents[1] / 'src/main/resources'
-MOD = 'create_refinery_n_reactors'
+MOD = 'create_kombinat'
 A = ROOT / 'assets' / MOD
 
 

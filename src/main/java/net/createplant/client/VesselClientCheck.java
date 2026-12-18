@@ -14,7 +14,7 @@ final class VesselClientCheck {
 
     static void verify(Minecraft mc) {
         if (!(mc.screen instanceof PonderUI ui)) throw new IllegalStateException("Vessel lesson is not open");
-        var note = net.minecraft.network.chat.Component.translatable("jei.create_refinery_n_reactors.note.air_separation_nitrogen", 646);
+        var note = net.minecraft.network.chat.Component.translatable("jei.create_kombinat.note.air_separation_nitrogen", 646);
         if (mc.font.split(note,178).size()>2) throw new IllegalStateException("Vessel recipe note does not fit its two-line area: "+note.getString());
         var world = ui.getActiveScene().getWorld();
         for (String name : new String[]{"window_frost", "sludge"}) {

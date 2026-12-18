@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " F ",
+    "BCB",
+    " F "
+  ],
+  "key": {
+    "C": {
+      "item": "create_kombinat:hydrocracking_catalyst"
+    },
+    "F": {
+      "item": "minecraft:quartz"
+    },
+    "B": {
+      "item": "minecraft:amethyst_shard"
+    }
+  },
+  "result": {
+    "id": "create_kombinat:zsm5_catalyst_core"
+  }
+}

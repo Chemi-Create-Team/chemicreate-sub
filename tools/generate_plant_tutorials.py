@@ -9,9 +9,9 @@ import json
 from generate_petrochemical_ponder import Structure
 
 ROOT = Path(__file__).resolve().parents[1]
-ASSETS = ROOT / 'src/main/resources/assets/create_refinery_n_reactors'
-NS = 'create_refinery_n_reactors:'
-PREFIX = 'ponder.create_refinery_n_reactors.guide.'
+ASSETS = ROOT / 'src/main/resources/assets/create_kombinat'
+NS = 'create_kombinat:'
+PREFIX = 'ponder.create_kombinat.guide.'
 TUTORIALS = []
 TRANSLATIONS = {'en_us': {}, 'ja_jp': {}}
 
@@ -138,9 +138,9 @@ def generate(only=None):
     for tutorial in chosen:
         captions = ZH_TRANSLATIONS.get(tutorial['id'])
         if not captions: continue
-        base = 'create_refinery_n_reactors.ponder.shared.guide.' + tutorial['id']
+        base = 'create_kombinat.ponder.shared.guide.' + tutorial['id']
         zh[base + '.title'] = captions[0]
-        zh['create_refinery_n_reactors.ponder.plant_' + tutorial['id'] + '.header'] = captions[0]
+        zh['create_kombinat.ponder.plant_' + tutorial['id'] + '.header'] = captions[0]
         for index, caption in enumerate(captions[1:], 1): zh[base + '.step_' + str(index)] = caption
     zh_path.write_text(json.dumps(zh,ensure_ascii=False,indent=2)+'\n')
     from generate_ponder_language import generate as language_keys

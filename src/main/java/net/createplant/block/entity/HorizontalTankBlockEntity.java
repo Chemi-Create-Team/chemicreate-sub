@@ -422,7 +422,7 @@ public class HorizontalTankBlockEntity extends FluidTankBlockEntity {
             var rate = meter == null ? null : meter.read(ProductionMonitor.Output.FLUID);
             double currentRate = rate == null ? 0 : rate.current();
             view.waterSupply = currentRate <= 0 ? 0 : (float) Math.max(10, 10 * currentRate / ratedSteamPerHeatLevel());
-            var current = rate == null || rate.current() < 0 ? Component.translatable("production.create_refinery_n_reactors.measuring") : Component.literal(formatFlow(rate.current()));
+            var current = rate == null || rate.current() < 0 ? Component.translatable("production.create_kombinat.measuring") : Component.literal(formatFlow(rate.current()));
             flow = Component.translatable("tubular_boiler.steam_flow", current, formatFlow(rate == null ? root.width * root.height * ratedSteamPerHeatLevel() * 2 : rate.maximum()));
         }
         view.addToGoggleTooltip(tooltip, false, root.getTotalTankSize());

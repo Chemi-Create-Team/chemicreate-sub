@@ -2,11 +2,11 @@
   "sources": [
     {
       "type": "single",
-      "resource": "create_refinery_n_reactors:block/stirred_tank/window_frost"
+      "resource": "create_kombinat:block/stirred_tank/window_frost"
     },
     {
       "type": "single",
-      "resource": "create_refinery_n_reactors:block/stirred_tank/sludge"
+      "resource": "create_kombinat:block/stirred_tank/sludge"
     }
   ]
 }

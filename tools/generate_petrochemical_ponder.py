@@ -5,8 +5,8 @@ import gzip
 import struct
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / 'src/main/resources/assets/create_refinery_n_reactors/ponder/chemistry'
-NS = 'create_refinery_n_reactors:'
+OUT = ROOT / 'src/main/resources/assets/create_kombinat/ponder/chemistry'
+NS = 'create_kombinat:'
 DIRECTIONS = {'east': (1, 0, 0), 'west': (-1, 0, 0), 'up': (0, 1, 0),
     'down': (0, -1, 0), 'north': (0, 0, -1), 'south': (0, 0, 1)}
 

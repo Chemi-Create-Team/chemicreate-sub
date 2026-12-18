@@ -10,11 +10,11 @@ from minecraft_style import grain
 import wet_tower_shell
 
 ROOT = Path(__file__).resolve().parents[1]
-A = ROOT / 'src/main/resources/assets/create_refinery_n_reactors'
+A = ROOT / 'src/main/resources/assets/create_kombinat'
 T = A / 'textures/block/chemical'
 # Connected panel sheets are 48 px, so they live apart from the 16 px chemical textures, like block/tank.
 P = A / 'textures/block/fin_fan'
-NS = 'create_refinery_n_reactors:'
+NS = 'create_kombinat:'
 C = NS + 'block/chemical/'
 F = NS + 'block/fin_fan/'
 # Fan box steel, sampled from the fin-fan reference render.

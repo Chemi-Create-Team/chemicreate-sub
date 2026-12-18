@@ -1,0 +1,6 @@
+{
+  "parent": "create_kombinat:block/cooler_radiator",
+  "textures": {
+    "grille": "create_kombinat:block/fin_fan/open_spray_grate"
+  }
+}

@@ -229,8 +229,8 @@ public class ReciprocatingCompressorBlockEntity extends SmartBlockEntity impleme
             tanks.add(GoggleSpec.slot("discharge_n", side + 1, discharge, cylinder == null ? 0 : cylinder.outlet().getCapacity()));
             if (shown.isEmpty()) shown = discharge.isEmpty() ? suction : discharge;
         }
-        return GoggleSpec.readout(running, status, GoggleSpec.why(status, "reciprocating.create_refinery_n_reactors."), running ? Component.translatable("reciprocating.create_refinery_n_reactors.running") : null, -1, tanks,
-            GoggleSpec.kelvinOf(shown), GoggleSpec.pascalOf(shown), Component.translatable("reciprocating.create_refinery_n_reactors.cylinders", Integer.bitCount(connectedSides)), null)
+        return GoggleSpec.readout(running, status, GoggleSpec.why(status, "reciprocating.create_kombinat."), running ? Component.translatable("reciprocating.create_kombinat.running") : null, -1, tanks,
+            GoggleSpec.kelvinOf(shown), GoggleSpec.pascalOf(shown), Component.translatable("reciprocating.create_kombinat.cylinders", Integer.bitCount(connectedSides)), null)
             .shown(GoggleSpec.text("rate.flow", flow, format(work * 20)), null);
     }
 

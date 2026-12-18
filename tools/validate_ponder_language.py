@@ -20,19 +20,19 @@ def valid_format(key,value):
 
 for language in ['en_us','ja_jp']:
  s=load_json('lang/'+language+'.json')
- for scene,author in headers.items():assert s['create_refinery_n_reactors.ponder.'+scene+'.header']==s[SHARED+author]
+ for scene,author in headers.items():assert s['create_kombinat.ponder.'+scene+'.header']==s[SHARED+author]
  for k,v in s.items():
   if manufacturing_only and not k.startswith(SHARED+'guide.manufacturing_'):continue
-  if k.startswith('ponder.create_refinery_n_reactors.'):
-   assert s.get(SHARED+k[len('ponder.create_refinery_n_reactors.'):])==v,f'{k}: missing runtime translation'
+  if k.startswith('ponder.create_kombinat.'):
+   assert s.get(SHARED+k[len('ponder.create_kombinat.'):])==v,f'{k}: missing runtime translation'
   if k.startswith(SHARED):
-   assert v and not v.startswith('ponder.') and not v.startswith('create_refinery_n_reactors.ponder.')
+   assert v and not v.startswith('ponder.') and not v.startswith('create_kombinat.ponder.')
    assert valid_format(k,v),f'{k}: unsupported Ponder format arguments'
 # Chinese captions use the same complete runtime key set.
 en=load_json('lang/en_us.json');zh=load_json('lang/zh_cn.json');chinese=0
 for scene,author in headers.items():
  guide=SHARED+author.rsplit('.',1)[0]+'.'
- keys=['create_refinery_n_reactors.ponder.'+scene+'.header']+[k for k in en if k.startswith(guide)]
+ keys=['create_kombinat.ponder.'+scene+'.header']+[k for k in en if k.startswith(guide)]
  present=[k for k in keys if k in zh]
  assert len(present)==len(keys),f'{scene}: Chinese has {len(present)} of {len(keys)} texts; missing {sorted(set(keys)-set(present))}'
  if present:

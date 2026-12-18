@@ -1,0 +1,129 @@
+{
+ "parent": "minecraft:block/block",
+ "ambientocclusion": false,
+ "textures": {
+  "particle": "create_kombinat:block/absorption_tower/shell",
+  "shell": "create_kombinat:block/absorption_tower/shell",
+  "deck": "create_kombinat:block/absorption_tower/deck",
+  "pipe": "create_kombinat:block/absorption_tower/pipes"
+ },
+ "elements": [
+  {
+   "from": [
+    4,
+    4,
+    -14
+   ],
+   "to": [
+    12,
+    12,
+    -8
+   ],
+   "faces": {
+    "east": {
+     "uv": [
+      0,
+      0,
+      4,
+      2
+     ],
+     "rotation": 90,
+     "texture": "#pipe"
+    },
+    "west": {
+     "uv": [
+      0,
+      2,
+      4,
+      0
+     ],
+     "rotation": 90,
+     "texture": "#pipe"
+    },
+    "up": {
+     "uv": [
+      0,
+      2,
+      4,
+      0
+     ],
+     "rotation": 180,
+     "texture": "#pipe"
+    },
+    "down": {
+     "uv": [
+      0,
+      0,
+      4,
+      2
+     ],
+     "rotation": 180,
+     "texture": "#pipe"
+    }
+   }
+  },
+  {
+   "from": [
+    3,
+    3,
+    -16
+   ],
+   "to": [
+    13,
+    13,
+    -14
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      11,
+      11,
+      16,
+      16
+     ],
+     "texture": "#pipe",
+     "cullface": "north"
+    },
+    "east": {
+     "uv": [
+      10.5,
+      11,
+      9.5,
+      16
+     ],
+     "texture": "#pipe"
+    },
+    "west": {
+     "uv": [
+      9.5,
+      16,
+      10.5,
+      11
+     ],
+     "texture": "#pipe"
+    },
+    "up": {
+     "uv": [
+      10.5,
+      11,
+      9.5,
+      16
+     ],
+     "rotation": 270,
+     "texture": "#pipe"
+    },
+    "down": {
+     "uv": [
+      9.5,
+      16,
+      10.5,
+      11
+     ],
+     "rotation": 270,
+     "texture": "#pipe"
+    }
+   }
+  }
+ ],
+ "render_type": "minecraft:cutout"
+}

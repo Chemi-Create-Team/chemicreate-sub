@@ -14,16 +14,16 @@ T = A / 'textures/item'
 COLOURS = ('white', 'orange', 'magenta', 'light_blue', 'yellow', 'lime', 'pink', 'gray', 'light_gray', 'cyan', 'purple', 'blue', 'brown', 'green', 'red', 'black')
 SHEETS = {'aluminum': 'aluminum_ingot', 'titanium': 'titanium_ingot', 'nickel': 'nickel_ingot'}
 NAMES = {
-    'item.create_refinery_n_reactors.ammonium_sulfate': ('Ammonium Sulfate', '硫酸アンモニウム', '硫酸铵'),
-    'item.create_refinery_n_reactors.soap': ('Soap', '石けん', '肥皂'),
-    'item.create_refinery_n_reactors.aluminum_sheet': ('Aluminium Sheet', 'アルミニウム板', '铝板'),
-    'item.create_refinery_n_reactors.titanium_sheet': ('Titanium Sheet', 'チタン板', '钛板'),
-    'item.create_refinery_n_reactors.nickel_sheet': ('Nickel Sheet', 'ニッケル板', '镍板'),
-    'item.create_refinery_n_reactors.nickel_electrode_plate': ('Nickel Electrode Plate', 'ニッケル電極板', '镍电极板'),
-    'fluid.create_refinery_n_reactors.sodium_hypochlorite_solution': ('Sodium Hypochlorite Solution', '次亜塩素酸ナトリウム溶液', '次氯酸钠溶液'),
+    'item.create_kombinat.ammonium_sulfate': ('Ammonium Sulfate', '硫酸アンモニウム', '硫酸铵'),
+    'item.create_kombinat.soap': ('Soap', '石けん', '肥皂'),
+    'item.create_kombinat.aluminum_sheet': ('Aluminium Sheet', 'アルミニウム板', '铝板'),
+    'item.create_kombinat.titanium_sheet': ('Titanium Sheet', 'チタン板', '钛板'),
+    'item.create_kombinat.nickel_sheet': ('Nickel Sheet', 'ニッケル板', '镍板'),
+    'item.create_kombinat.nickel_electrode_plate': ('Nickel Electrode Plate', 'ニッケル電極板', '镍电极板'),
+    'fluid.create_kombinat.sodium_hypochlorite_solution': ('Sodium Hypochlorite Solution', '次亜塩素酸ナトリウム溶液', '次氯酸钠溶液'),
 }
 # The deleted steam pipe left these keys behind.
-OBSOLETE = ('item.create_refinery_n_reactors.steam_pipe', 'goggle.create_refinery_n_reactors.steam_pipe')
+OBSOLETE = ('item.create_kombinat.steam_pipe', 'goggle.create_kombinat.steam_pipe')
 
 
 def palette(source):

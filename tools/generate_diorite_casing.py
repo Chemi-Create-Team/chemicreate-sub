@@ -6,7 +6,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 from create_casing_ct import tile_masks
 
-TEXTURES = Path(__file__).resolve().parents[1] / 'src/main/resources/assets/create_refinery_n_reactors/textures/block'
+TEXTURES = Path(__file__).resolve().parents[1] / 'src/main/resources/assets/create_kombinat/textures/block'
 
 
 def stone(x, y):

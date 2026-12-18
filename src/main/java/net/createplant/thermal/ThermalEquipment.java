@@ -39,7 +39,7 @@ public final class ThermalEquipment {
     }
     public double frost(){return frost;}
     public void setFrost(double value){frost=Math.max(0,value);}
-    public Component frostReading(){return Component.translatable("grade.create_refinery_n_reactors.exchange.frost",String.format("%.0f",Math.min(100,frost/FROST_LIMIT*100)));}
+    public Component frostReading(){return Component.translatable("grade.create_kombinat.exchange.frost",String.format("%.0f",Math.min(100,frost/FROST_LIMIT*100)));}
     /** Frost point of CO2 (K) from Clausius-Clapeyron for sublimation, anchored at 194.7 K / 101325 Pa. */
     public static double co2FrostKelvin(int co2Ppm,double pascal) {
         return 1/(1/194.7-8.314/25200*Math.log(Math.max(1e-9,co2Ppm*1e-6*pascal)/101325));
@@ -55,13 +55,13 @@ public final class ThermalEquipment {
     public void stop(){lastCold=lastHot=0;}
     public Component outletReading(int row) {
         double kelvin=outletKelvin[row]/100d;
-        return Component.translatable("grade.create_refinery_n_reactors.exchange.outlet",
-            Component.translatable("grade.create_refinery_n_reactors.exchange."+(coolantRow<0 ? "circuit" : coolantRow==row ? "coolant" : "process")),
+        return Component.translatable("grade.create_kombinat.exchange.outlet",
+            Component.translatable("grade.create_kombinat.exchange."+(coolantRow<0 ? "circuit" : coolantRow==row ? "coolant" : "process")),
             kelvin==0 ? Component.literal("--") : FluidState.temperatureText(kelvin),
             (row==0 ? lastCold : lastHot)/5d);
     }
     public boolean counterflow(){return rowInlet[0]>=0 && rowInlet[1]>=0 && rowInlet[0]!=rowInlet[1];}
-    public Component exchangeMode(){return Component.translatable("counterflow.create_refinery_n_reactors."+(counterflow() ? "counter" : "parallel"));}
+    public Component exchangeMode(){return Component.translatable("counterflow.create_kombinat."+(counterflow() ? "counter" : "parallel"));}
     public static double fuelValue(FluidStack stack) {
         double mapped=FuelValues.of(stack.getFluid());
         if (mapped>0) return mapped;

@@ -11,8 +11,8 @@ The nuclear reactor and the gantry crane are left out. This script is the only w
 import json
 from pathlib import Path
 
-NS = 'create_refinery_n_reactors:'
-R = Path(__file__).resolve().parents[1] / 'src/main/resources/data/create_refinery_n_reactors/recipe'
+NS = 'create_kombinat:'
+R = Path(__file__).resolve().parents[1] / 'src/main/resources/data/create_kombinat/recipe'
 
 
 def item(id): return {'item': id if ':' in id else NS + id}

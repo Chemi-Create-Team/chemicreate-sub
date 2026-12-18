@@ -1,7 +1,7 @@
 {
   "replace": false,
   "values": [
-    "create_refinery_n_reactors:ilmenite_ore",
-    "create_refinery_n_reactors:deepslate_ilmenite_ore"
+    "create_kombinat:ilmenite_ore",
+    "create_kombinat:deepslate_ilmenite_ore"
   ]
 }

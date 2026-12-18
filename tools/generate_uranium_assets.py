@@ -474,8 +474,8 @@ REACTOR = {'item_input': ('Feed: %s × %s', '原料：%s × %s'), 'item_output':
 
 # The absorber's recipe page is shown in Chinese as well; the other runtime and scene texts here are English and Japanese only.
 ZH_ABSORPTION = {
-    'jei.create_refinery_n_reactors.nitric_absorption': '硝酸吸收（带盖槽＋吸收塔板）',
-    'jei.create_refinery_n_reactors.note.nitric_absorption': '%s tick；每层塔板并行处理1批，无需旋转。一氧化氮循环使用',
+    'jei.create_kombinat.nitric_absorption': '硝酸吸收（带盖槽＋吸收塔板）',
+    'jei.create_kombinat.note.nitric_absorption': '%s tick；每层塔板并行处理1批，无需旋转。一氧化氮循环使用',
 }
 
 
@@ -483,20 +483,20 @@ def translations():
     for language, index in (('en_us', 0), ('ja_jp', 1), ('zh_cn', 2)):
         path = A / 'lang' / f'{language}.json'; raw = path.read_bytes().decode('utf8'); nl = '\r\n' if '\r\n' in raw else '\n'; data = json.loads(raw)
         for id, names in ITEMS.items():
-            if id not in BLOCKS: data['item.create_refinery_n_reactors.' + id] = names[index]
-        for id, names in FLUIDS.items(): data['fluid.create_refinery_n_reactors.' + id] = names[index]
-        for id, names in BLOCKS.items(): data['block.create_refinery_n_reactors.' + id] = names[index]
+            if id not in BLOCKS: data['item.create_kombinat.' + id] = names[index]
+        for id, names in FLUIDS.items(): data['fluid.create_kombinat.' + id] = names[index]
+        for id, names in BLOCKS.items(): data['block.create_kombinat.' + id] = names[index]
         if index < 2:
-            data['reactor.create_refinery_n_reactors.status.core'] = ('Missing functional internals in one or more layers', '内部部品が不足している段があります')[index]
-            data['process.create_refinery_n_reactors.recipe.oxidize_sulfur_dioxide'] = ('Catalytic sulfur dioxide oxidation', '触媒による二酸化硫黄の酸化')[index]
-            data['process.create_refinery_n_reactors.recipe.enrich_uranium'] = ('Uranium enrichment', 'ウランの濃縮')[index]
-            for key, values in REACTOR.items(): data['reactor.create_refinery_n_reactors.' + key] = values[index]
-            for key, values in JEI.items(): data['jei.create_refinery_n_reactors.' + key] = values[index]
+            data['reactor.create_kombinat.status.core'] = ('Missing functional internals in one or more layers', '内部部品が不足している段があります')[index]
+            data['process.create_kombinat.recipe.oxidize_sulfur_dioxide'] = ('Catalytic sulfur dioxide oxidation', '触媒による二酸化硫黄の酸化')[index]
+            data['process.create_kombinat.recipe.enrich_uranium'] = ('Uranium enrichment', 'ウランの濃縮')[index]
+            for key, values in REACTOR.items(): data['reactor.create_kombinat.' + key] = values[index]
+            for key, values in JEI.items(): data['jei.create_kombinat.' + key] = values[index]
             for id, (_, _, _, title, steps) in STEPS.items():
-                shared = f'create_refinery_n_reactors.ponder.shared.guide.{id}.'
+                shared = f'create_kombinat.ponder.shared.guide.{id}.'
                 expected = {shared + f'step_{i}' for i in range(len(steps))}
                 for key in [k for k in data if k.startswith(shared + 'step_') and k not in expected]: del data[key]
-                if title: data[shared + 'title'] = title[index]; data[f'create_refinery_n_reactors.ponder.plant_{id}.header'] = title[index]
+                if title: data[shared + 'title'] = title[index]; data[f'create_kombinat.ponder.plant_{id}.header'] = title[index]
                 for i, step in enumerate(steps): data[shared + f'step_{i}'] = step[1 + index]
         if index == 2:
             data.update(ZH_ABSORPTION)

@@ -1,0 +1,45 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout_mipped",
+  "textures": {
+    "side": "create_kombinat:block/tank/reaction_tower",
+    "top": "create_kombinat:block/tank/reaction_tower_top",
+    "inner": "create_kombinat:block/reactor/steel",
+    "floor": "create_kombinat:block/reactor/steel",
+    "glass": "minecraft:block/glass",
+    "frame": "create_kombinat:block/reactor/silver/frame",
+    "bolt": "create_kombinat:block/reactor/steel",
+    "particle": "create_kombinat:block/tank/reaction_tower"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        10
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "up": {
+          "texture": "#top",
+          "cullface": "up"
+        },
+        "down": {
+          "texture": "#top",
+          "cullface": "down"
+        },
+        "north": {
+          "texture": "#inner"
+        },
+        "south": {
+          "texture": "#side",
+          "cullface": "south"
+        }
+      }
+    }
+  ]
+}

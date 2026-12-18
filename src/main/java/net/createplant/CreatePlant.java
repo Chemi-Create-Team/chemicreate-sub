@@ -12,7 +12,7 @@ import net.neoforged.fml.common.Mod;
 
 @Mod(CreatePlant.MOD_ID)
 public class CreatePlant {
-    public static final String MOD_ID = "create_refinery_n_reactors";
+    public static final String MOD_ID = "create_kombinat";
 
     public CreatePlant(IEventBus modEventBus, net.neoforged.fml.ModContainer container) {
         net.createplant.thermal.FluidStatesProvider.install();
@@ -100,6 +100,7 @@ public class CreatePlant {
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.createplant.chemistry.ContinuousReactions::attach);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.createplant.chemistry.ContinuousReactions::onLevelTick);
         net.createplant.registry.CELegacyIds.register(modEventBus);
+        net.createplant.registry.LegacyIdMigration.register(modEventBus);
     }
 
     public static ResourceLocation location(String path) {

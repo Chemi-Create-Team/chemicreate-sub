@@ -144,7 +144,7 @@ public class DirectContactCoolerBlockEntity extends SmartBlockEntity implements 
     }
 
     private static Component temp(ThermalFluidTank tank) { return tank.isEmpty() ? Component.literal("—") : FluidState.temperatureText(tank.kelvin()); }
-    private static Component line(String key, Object... args) { return Component.translatable("direct_contact_cooler.create_refinery_n_reactors." + key, args); }
+    private static Component line(String key, Object... args) { return Component.translatable("direct_contact_cooler.create_kombinat." + key, args); }
 
     @Override public boolean addToGoggleTooltip(List<Component> text, boolean sneaking) { return true; }
 

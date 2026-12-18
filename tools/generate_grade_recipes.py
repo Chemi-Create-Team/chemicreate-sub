@@ -4,8 +4,8 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / 'src/main/resources/data/create_refinery_n_reactors/recipe'
-NS = 'create_refinery_n_reactors:'
+OUT = ROOT / 'src/main/resources/data/create_kombinat/recipe'
+NS = 'create_kombinat:'
 
 
 def fluid(name, amount):

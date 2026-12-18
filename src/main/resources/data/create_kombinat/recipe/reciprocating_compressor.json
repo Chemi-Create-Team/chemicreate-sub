@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "THT",
+    "GCG",
+    "TPT"
+  ],
+  "key": {
+    "T": {
+      "item": "create_kombinat:stainless_steel_block"
+    },
+    "H": {
+      "item": "create:shaft"
+    },
+    "G": {
+      "tag": "create_kombinat:industrial_gaskets"
+    },
+    "C": {
+      "item": "create:brass_casing"
+    },
+    "P": {
+      "item": "create:large_cogwheel"
+    }
+  },
+  "result": {
+    "id": "create_kombinat:reciprocating_compressor",
+    "count": 1
+  }
+}

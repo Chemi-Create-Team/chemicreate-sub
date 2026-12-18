@@ -1,0 +1,43 @@
+{
+  "type": "create_kombinat:pressure_reaction",
+  "module": "stirred",
+  "heat_requirement": "heated",
+  "processing_time": 200,
+  "ingredients": [
+    {
+      "item": "create_kombinat:galena"
+    },
+    {
+      "item": "create_kombinat:galena"
+    },
+    {
+      "item": "create_kombinat:galena"
+    },
+    {
+      "type": "neoforge:single",
+      "amount": 750,
+      "fluid": "create_kombinat:hydrochloric_acid"
+    },
+    {
+      "type": "neoforge:compound",
+      "children": [
+        {
+          "type": "create_kombinat:fluid_state",
+          "fluid": "create_kombinat:air_gas",
+          "min_pressure_pa": 800000
+        },
+        {
+          "type": "neoforge:single",
+          "fluid": "create_kombinat:oxygen_gas"
+        }
+      ],
+      "amount": 250
+    }
+  ],
+  "results": [
+    {
+      "amount": 4000,
+      "id": "create_kombinat:lead_leach_slurry"
+    }
+  ]
+}

@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1] / "src/main/resources/data"
-NAMESPACE = "create_refinery_n_reactors"
+NAMESPACE = "create_kombinat"
 IDENTIFIER = f"{NAMESPACE}:corrosive_contact"
 
 

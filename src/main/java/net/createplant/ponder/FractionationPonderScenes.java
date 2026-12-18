@@ -44,7 +44,7 @@ public final class FractionationPonderScenes {
 
     /** A gas mixture split into its gases: the washed syngas, 40 % carbon monoxide and 60 % hydrogen, into one cut for each. */
     public static void mixture(SceneBuilder builder, SceneBuildingUtil util) {
-        String recipe = "mixture:create_refinery_n_reactors:carbon_monoxide*400,create_refinery_n_reactors:hydrogen_gas*600";
+        String recipe = "mixture:create_kombinat:carbon_monoxide*400,create_kombinat:hydrogen_gas*600";
         var scene = begin(builder, "fractionating_column_mixture", 2);
         PonderText.build(scene, util, 8, 1, 13, 8, 2, 13, Direction.DOWN);
         text(scene, util, OWNER, "fractionating_column_mixture.build");
@@ -91,7 +91,7 @@ public final class FractionationPonderScenes {
         goggles(scene,util,OWNER.above(7));text(scene,util,OWNER,"fractionating_column.empty");scene.markAsFinished();
     }
     private static CreateSceneBuilder begin(SceneBuilder builder,String id,int height) {
-        var scene=new CreateSceneBuilder(builder);scene.title(id,PonderText.title("ponder.create_refinery_n_reactors."+id+".title",id));
+        var scene=new CreateSceneBuilder(builder);scene.title(id,PonderText.title("ponder.create_kombinat."+id+".title",id));
         scene.configureBasePlate(0,0,17);scene.scaleSceneView(height==14 ? .35f : .52f);scene.setSceneOffsetY(height==14 ? -5 : -1);scene.showBasePlate();return scene;
     }
     private static void input(CreateSceneBuilder scene,SceneBuildingUtil util,int height) {
@@ -125,6 +125,6 @@ public final class FractionationPonderScenes {
         scene.overlay().showControls(util.vector().centerOf(target),Pointing.RIGHT,80).withItem(AllItems.GOGGLES.asStack());
     }
     private static void text(CreateSceneBuilder scene,SceneBuildingUtil util,BlockPos target,String key) {
-        PonderText.caption(scene,util.vector().centerOf(target),"ponder.create_refinery_n_reactors."+key,130);
+        PonderText.caption(scene,util.vector().centerOf(target),"ponder.create_kombinat."+key,130);
     }
 }

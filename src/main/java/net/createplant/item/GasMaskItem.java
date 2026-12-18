@@ -13,6 +13,6 @@ public final class GasMaskItem extends ArmorItem {
 
     @Override public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
         super.appendHoverText(stack, context, lines, flag);
-        lines.add(Component.translatable("item.create_refinery_n_reactors.gas_mask.filter", stack.getMaxDamage() - stack.getDamageValue(), stack.getMaxDamage()));
+        lines.add(Component.translatable("item.create_kombinat.gas_mask.filter", stack.getMaxDamage() - stack.getDamageValue(), stack.getMaxDamage()));
     }
 }

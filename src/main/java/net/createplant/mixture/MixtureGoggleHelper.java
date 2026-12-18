@@ -11,17 +11,17 @@ public final class MixtureGoggleHelper {
     public static List<Component> describe(FluidStack stack) {
         if (stack.isEmpty()) return List.of();
         int total = stack.getAmount();var lines = new ArrayList<Component>();
-        lines.add(Component.translatable("mixture.create_refinery_n_reactors.total", total));
+        lines.add(Component.translatable("mixture.create_kombinat.total", total));
         var sorted = new ArrayList<>(MixtureHelper.components(stack));
         sorted.sort(Comparator.comparingInt(FluidStack::getAmount).reversed().thenComparing(part -> net.minecraft.core.registries.BuiltInRegistries.FLUID.getKey(part.getFluid())));
-        for (var component : sorted) lines.add(Component.translatable("mixture.create_refinery_n_reactors.component", component.getHoverName(), component.getAmount(), String.format(Locale.ROOT, "%.1f", component.getAmount() * 100d / total)));
+        for (var component : sorted) lines.add(Component.translatable("mixture.create_kombinat.component", component.getHoverName(), component.getAmount(), String.format(Locale.ROOT, "%.1f", component.getAmount() * 100d / total)));
         return List.copyOf(lines);
     }
     /** One indented line per component of a gas mixture: its partial pressure and mole fraction. */
     public static void appendPartials(List<Component> lines, FluidStack stack) {
         if (stack.isEmpty() || !MixtureHelper.composite(stack) || !net.createplant.thermal.FluidState.gas(stack)) return;
         for (var partial : net.createplant.thermal.TankPressure.partialPascals(stack, net.createplant.thermal.FluidState.pascal(stack)))
-            lines.add(Component.translatable("mixture.create_refinery_n_reactors.partial", ChemicalReadout.name(partial.part()),
+            lines.add(Component.translatable("mixture.create_kombinat.partial", ChemicalReadout.name(partial.part()),
                 net.createplant.thermal.FluidState.pressureText(partial.pascal()), String.format(Locale.ROOT, "%.1f", partial.fraction() * 100)));
     }
     public static void appendSummary(List<Component> lines, FluidStack stack) {
@@ -47,7 +47,7 @@ public final class MixtureGoggleHelper {
         for (var gas : merged) total += gas.getAmount();
         merged.sort(Comparator.comparingInt(FluidStack::getAmount).reversed().thenComparing(gas -> net.minecraft.core.registries.BuiltInRegistries.FLUID.getKey(gas.getFluid())));
         lines.clear();
-        lines.add(Component.translatable("mixture.create_refinery_n_reactors.gas_layers", String.format(Locale.ROOT, "%,d", total), String.format(Locale.ROOT, "%,d", capacity)));
+        lines.add(Component.translatable("mixture.create_kombinat.gas_layers", String.format(Locale.ROOT, "%,d", total), String.format(Locale.ROOT, "%,d", capacity)));
         var state=layers.size()==1 ? layers.getFirst() : null;
         if(state!=null){lines.add(net.createplant.thermal.FluidState.describe(state));appendPartials(lines,state);}
         for(var gas:merged)lines.add(share(ChemicalReadout.name(gas),gas.getAmount(),total));
@@ -55,7 +55,7 @@ public final class MixtureGoggleHelper {
     }
 
     private static Component share(Component name, long amount, long total) {
-        return Component.translatable("mixture.create_refinery_n_reactors.component", name, String.format(Locale.ROOT, "%,d", amount),
+        return Component.translatable("mixture.create_kombinat.component", name, String.format(Locale.ROOT, "%,d", amount),
             String.format(Locale.ROOT, "%.1f", amount * 100d / total));
     }
 

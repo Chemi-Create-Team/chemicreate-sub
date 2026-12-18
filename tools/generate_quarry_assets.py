@@ -6,9 +6,9 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-A = ROOT / 'logistics/src/main/resources/assets/create_refinery_n_reactors'
+A = ROOT / 'logistics/src/main/resources/assets/create_kombinat'
 D = ROOT / 'logistics/src/main/resources/data'
-NS = 'create_refinery_n_reactors'
+NS = 'create_kombinat'
 CASING, BELT, CHUTE = 'create:block/andesite_casing', 'create:block/belt', 'create:block/chute'
 FACES = ('north', 'south', 'east', 'west', 'up', 'down')
 
@@ -49,7 +49,7 @@ def chute():
 def drive():
     """The quarry drive's block, item, loot and recipe; it shares the crane drive's quarry model, its shaft square to the rails."""
     model = f'{NS}:block/crane/quarry_drive'
-    write(A / 'blockstates/quarry_drive.json', {'variants': {'facing=south': {'model': 'create_refinery_n_reactors:block/crane/quarry_drive'}, 'facing=west': {'model': 'create_refinery_n_reactors:block/crane/quarry_drive', 'y': 90}, 'facing=north': {'model': 'create_refinery_n_reactors:block/crane/quarry_drive', 'y': 180}, 'facing=east': {'model': 'create_refinery_n_reactors:block/crane/quarry_drive', 'y': 270}}})
+    write(A / 'blockstates/quarry_drive.json', {'variants': {'facing=south': {'model': 'create_kombinat:block/crane/quarry_drive'}, 'facing=west': {'model': 'create_kombinat:block/crane/quarry_drive', 'y': 90}, 'facing=north': {'model': 'create_kombinat:block/crane/quarry_drive', 'y': 180}, 'facing=east': {'model': 'create_kombinat:block/crane/quarry_drive', 'y': 270}}})
     write(A / 'models/item/quarry_drive.json', {'parent': model})
     write(D / f'{NS}/loot_table/blocks/quarry_drive.json', {'type': 'minecraft:block', 'pools': [{'rolls': 1, 'entries': [{'type': 'minecraft:item', 'name': f'{NS}:quarry_drive'}],
         'conditions': [{'condition': 'minecraft:survives_explosion'}]}]})

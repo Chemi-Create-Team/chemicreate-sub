@@ -10,10 +10,10 @@ from pathlib import Path
 from generate_petrochemical_ponder import Structure, OUT
 
 ROOT = Path(__file__).resolve().parents[1]
-ASSETS = ROOT / 'src/main/resources/assets/create_refinery_n_reactors'
+ASSETS = ROOT / 'src/main/resources/assets/create_kombinat'
 DATA = ROOT / 'src/main/resources/data'
-NS = 'create_refinery_n_reactors:'
-PREFIX = 'create_refinery_n_reactors.ponder.shared.'
+NS = 'create_kombinat:'
+PREFIX = 'create_kombinat.ponder.shared.'
 REGISTRY = ROOT / 'src/main/java/net/createplant/registry'
 
 
@@ -156,7 +156,7 @@ def carbonized_wood():
             variants[f'axis={axis},logs=false,stage={stage}'] = {'model': NS + 'block/' + plank}
     write(ASSETS / 'blockstates/charred_wood.json', {'variants': variants})
     write(ASSETS / 'models/item/charred_wood.json', {'parent': NS + 'block/charred_wood/planks_3'})
-    write(DATA / 'create_refinery_n_reactors/loot_table/blocks/charred_wood.json', {
+    write(DATA / 'create_kombinat/loot_table/blocks/charred_wood.json', {
         'type': 'minecraft:block', 'pools': [{'rolls': 1,
             'conditions': [{'condition': 'minecraft:block_state_property', 'block': NS + 'charred_wood',
                             'properties': {'stage': '3'}}],
@@ -236,17 +236,17 @@ def translations(entries):
                 '耐蚀合金桶' if alloy_only else '桶')
             strings['item.' + NS.replace(':', '.') + name + '_bucket'] = fluid_name + suffix
         for key, values in {
-            'item.create_refinery_n_reactors.corrosion_resistant_bucket': ('Corrosion-Resistant Alloy Bucket', '耐食合金バケツ', '耐蚀合金桶'),
-            'item.create_refinery_n_reactors.stainless_steel_bucket': ('Stainless Steel Bucket', 'ステンレスバケツ', '不锈钢桶'),
-            'block.create_refinery_n_reactors.charred_wood': ('Carbonized Wood', '炭化木材', '炭化木材'),
-            'death.attack.create_refinery_n_reactors.corrosive_contact': ('%1$s was dissolved by corrosive chemicals', '%1$sは腐食性の薬液に溶かされた', '%1$s被腐蚀性化学液体侵蚀致死'),
-            'death.attack.create_refinery_n_reactors.corrosive_contact.player': ('%1$s was dissolved by corrosive chemicals while escaping %2$s', '%1$sは%2$sから逃れようとして腐食性の薬液に溶かされた', '%1$s在逃离%2$s时被腐蚀性化学液体侵蚀致死'),
+            'item.create_kombinat.corrosion_resistant_bucket': ('Corrosion-Resistant Alloy Bucket', '耐食合金バケツ', '耐蚀合金桶'),
+            'item.create_kombinat.stainless_steel_bucket': ('Stainless Steel Bucket', 'ステンレスバケツ', '不锈钢桶'),
+            'block.create_kombinat.charred_wood': ('Carbonized Wood', '炭化木材', '炭化木材'),
+            'death.attack.create_kombinat.corrosive_contact': ('%1$s was dissolved by corrosive chemicals', '%1$sは腐食性の薬液に溶かされた', '%1$s被腐蚀性化学液体侵蚀致死'),
+            'death.attack.create_kombinat.corrosive_contact.player': ('%1$s was dissolved by corrosive chemicals while escaping %2$s', '%1$sは%2$sから逃れようとして腐食性の薬液に溶かされた', '%1$s在逃离%2$s时被腐蚀性化学液体侵蚀致死'),
         }.items():
             strings[key] = values[index]
         for name, texts in LESSONS.items():
             for key, values in texts.items():
                 strings[PREFIX + name + '.' + key] = values[index]
-            strings['create_refinery_n_reactors.ponder.' + name + '.header'] = texts['title'][index]
+            strings['create_kombinat.ponder.' + name + '.header'] = texts['title'][index]
         path.write_bytes((json.dumps(strings, ensure_ascii=False, indent=2).replace('\n', newline) + newline).encode('utf-8'))
 
 
@@ -281,11 +281,11 @@ def generate():
         path = ASSETS / 'blockstates' / f'{name}.json'
         if not path.exists():
             write(path, {'variants': {'': {'model': 'minecraft:block/water'}}})
-    write(DATA / 'create_refinery_n_reactors/recipe/corrosion_resistant_bucket.json', {
+    write(DATA / 'create_kombinat/recipe/corrosion_resistant_bucket.json', {
         'type': 'minecraft:crafting_shapeless', 'category': 'misc',
         'ingredients': [{'tag': 'c:ingots/nickel'}] * 3 + [{'tag': 'c:ingots/chromium'}, {'tag': 'c:ingots/molybdenum'}],
         'result': {'id': NS + 'corrosion_resistant_bucket', 'count': 1}})
-    write(DATA / 'create_refinery_n_reactors/recipe/stainless_steel_bucket.json', {
+    write(DATA / 'create_kombinat/recipe/stainless_steel_bucket.json', {
         'type': 'minecraft:crafting_shaped', 'category': 'misc', 'pattern': ['# #', ' # '],
         'key': {'#': {'tag': 'c:ingots/stainless_steel'}},
         'result': {'id': NS + 'stainless_steel_bucket', 'count': 1}})

@@ -1,8 +1,8 @@
 {
   "replace": false,
   "values": [
-    "create_refinery_n_reactors:toxic_gas",
-    "create_refinery_n_reactors:gas_suffocation",
-    "create_refinery_n_reactors:corrosive_contact"
+    "create_kombinat:toxic_gas",
+    "create_kombinat:gas_suffocation",
+    "create_kombinat:corrosive_contact"
   ]
 }

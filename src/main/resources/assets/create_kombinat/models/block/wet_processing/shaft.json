@@ -1,0 +1,44 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "steel": "create_kombinat:block/chemical/stainless",
+    "concrete": "create_kombinat:block/industrial_concrete",
+    "frame": "create_kombinat:block/pressure/frame",
+    "brass": "create:block/brass_block",
+    "particle": "create_kombinat:block/chemical/stainless"
+  },
+  "elements": [
+    {
+      "from": [
+        7,
+        0,
+        7
+      ],
+      "to": [
+        9,
+        16,
+        9
+      ],
+      "faces": {
+        "east": {
+          "texture": "#steel"
+        },
+        "west": {
+          "texture": "#steel"
+        },
+        "up": {
+          "texture": "#steel"
+        },
+        "down": {
+          "texture": "#steel"
+        },
+        "north": {
+          "texture": "#steel"
+        },
+        "south": {
+          "texture": "#steel"
+        }
+      }
+    }
+  ]
+}

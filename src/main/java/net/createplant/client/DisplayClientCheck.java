@@ -46,7 +46,7 @@ public final class DisplayClientCheck {
             {
                 var translations=net.createplant.ResourceStack.object(DisplayClientCheck.class,"/assets/"+CreatePlant.MOD_ID+"/lang/"+language+".json");
                 for (var key:net.createplant.compat.display.MachineReadings.KEYS) {
-                    String text=translations.get("display.create_refinery_n_reactors."+key).getAsString();
+                    String text=translations.get("display.create_kombinat."+key).getAsString();
                     if (mc.font.width(text)>127) overflowing.add(language+" "+text);
                 }
             }

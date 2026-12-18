@@ -6,9 +6,9 @@ from PIL import Image, ImageDraw
 from powder_assets import MANIFEST, write_powder_item
 
 ROOT = Path(__file__).resolve().parents[1]
-ASSETS = ROOT / 'src/main/resources/assets/create_refinery_n_reactors'
-DATA = ROOT / 'src/main/resources/data/create_refinery_n_reactors'
-NS = 'create_refinery_n_reactors:'
+ASSETS = ROOT / 'src/main/resources/assets/create_kombinat'
+DATA = ROOT / 'src/main/resources/data/create_kombinat'
+NS = 'create_kombinat:'
 POWDERS = {
     'ground_clinker': {'colour': [124, 124, 112], 'reason': 'Finely ground cement clinker before gypsum addition.'},
     'cement_powder': {'colour': [159, 157, 139], 'reason': 'Loose Portland cement binder powder.'},
@@ -160,7 +160,7 @@ def integration():
     translations = {language: {} for language in ('en_us', 'ja_jp', 'zh_cn')}
     for name, strings in NAMES.items():
         kind = 'item' if name in ('cement_clinker', 'ground_clinker', 'cement_powder') else 'block'
-        for index, language in enumerate(translations): translations[language][kind + '.create_refinery_n_reactors.' + name] = strings[index]
+        for index, language in enumerate(translations): translations[language][kind + '.create_kombinat.' + name] = strings[index]
     write(ROOT / 'tools/data/building_materials_lang.json', translations)
     write(ROOT / 'tools/data/building_materials_powders.json', {'powders': POWDERS, 'preserved_items': {'cement_clinker': 'Fired clinker nodules before crushing.'}})
 

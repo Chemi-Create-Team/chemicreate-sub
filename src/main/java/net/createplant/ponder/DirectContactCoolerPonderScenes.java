@@ -13,7 +13,7 @@ import net.minecraft.core.Direction;
 
 /** A bottom, inlet, middle and top section stacked, with the gas and water ports that make a direct contact aftercooler. */
 public final class DirectContactCoolerPonderScenes {
-    private static final String LANG = "ponder.create_refinery_n_reactors.direct_contact_cooler.";
+    private static final String LANG = "ponder.create_kombinat.direct_contact_cooler.";
     private DirectContactCoolerPonderScenes() { }
 
     public static void cooler(SceneBuilder builder, SceneBuildingUtil util) {

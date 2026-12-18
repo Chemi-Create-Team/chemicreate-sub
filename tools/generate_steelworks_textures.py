@@ -5,7 +5,7 @@ from random import Random
 
 from PIL import Image, ImageDraw
 
-ASSETS = Path(__file__).resolve().parents[1] / 'src/main/resources/assets/create_refinery_n_reactors/textures'
+ASSETS = Path(__file__).resolve().parents[1] / 'src/main/resources/assets/create_kombinat/textures'
 RNG = Random(39179)
 
 

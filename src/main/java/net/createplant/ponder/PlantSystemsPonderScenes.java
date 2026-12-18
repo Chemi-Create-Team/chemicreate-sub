@@ -11,11 +11,11 @@ public final class PlantSystemsPonderScenes {
     private PlantSystemsPonderScenes() { }
     public static CreateSceneBuilder begin(SceneBuilder builder, String id, int width, float scale) {
         var scene = new CreateSceneBuilder(builder);
-        scene.title(id, PonderText.title("ponder.create_refinery_n_reactors." + id + ".title", id));
+        scene.title(id, PonderText.title("ponder.create_kombinat." + id + ".title", id));
         scene.configureBasePlate(0, 0, width);scene.scaleSceneView(scale);scene.showBasePlate();scene.idle(10);
         return scene;
     }
     public static void text(CreateSceneBuilder scene, SceneBuildingUtil util, String id, String key, BlockPos at) {
-        PonderText.caption(scene, util.vector().centerOf(at), "ponder.create_refinery_n_reactors." + id + "." + key, 130);
+        PonderText.caption(scene, util.vector().centerOf(at), "ponder.create_kombinat." + id + "." + key, 130);
     }
 }

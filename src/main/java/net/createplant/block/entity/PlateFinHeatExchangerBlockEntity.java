@@ -199,7 +199,7 @@ public class PlateFinHeatExchangerBlockEntity extends SmartBlockEntity implement
 
     private static Component temp(ThermalFluidTank tank) { return tank.isEmpty() ? Component.literal("—") : FluidState.temperatureText(tank.kelvin()); }
     private static Component outTemp(double kelvin) { return kelvin > 0 ? FluidState.temperatureText(kelvin) : Component.literal("—"); }
-    private static Component line(String key, Object... args) { return Component.translatable("plate_fin_heat_exchanger.create_refinery_n_reactors." + key, args); }
+    private static Component line(String key, Object... args) { return Component.translatable("plate_fin_heat_exchanger.create_kombinat." + key, args); }
 
     @Override public boolean addToGoggleTooltip(List<Component> text, boolean sneaking) { return true; }
 

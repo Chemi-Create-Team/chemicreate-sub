@@ -1,0 +1,27 @@
+{
+  "type": "create_kombinat:pressure_reaction",
+  "heat_requirement": "heated",
+  "ingredients": [
+    {
+      "item": "create_kombinat:ilmenite"
+    },
+    {
+      "item": "create_kombinat:ilmenite"
+    },
+    {
+      "type": "neoforge:single",
+      "amount": 1000,
+      "fluid": "create_kombinat:sulfuric_acid"
+    }
+  ],
+  "results": [
+    {
+      "amount": 1000,
+      "id": "create_kombinat:titanyl_sulfate_solution"
+    },
+    {
+      "id": "minecraft:iron_nugget",
+      "count": 3
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "create:mechanical_pump"
+    },
+    {
+      "item": "create_kombinat:zirconium_pipe"
+    }
+  ],
+  "result": {
+    "id": "create_kombinat:zirconium_pump"
+  }
+}

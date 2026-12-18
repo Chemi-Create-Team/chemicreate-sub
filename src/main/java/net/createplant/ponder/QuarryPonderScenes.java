@@ -23,7 +23,7 @@ public final class QuarryPonderScenes {
 
     public static void quarryFrame(SceneBuilder builder, SceneBuildingUtil util) {
         var scene = new CreateSceneBuilder(builder);
-        String lang = "ponder.create_refinery_n_reactors.quarry_frame.";
+        String lang = "ponder.create_kombinat.quarry_frame.";
         var input = QUARRY_DRIVE.above();var lever = QUARRY_DRIVE.below();
         scene.title("quarry_frame", PonderText.title(lang + "title", "Build and run an automatic quarry"));
         scene.configureBasePlate(0, 0, 13);

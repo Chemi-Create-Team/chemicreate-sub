@@ -10,7 +10,7 @@ import net.minecraft.world.phys.Vec3;
 
 /** A four-high stack: warm feed in at the top front, cooled feed out at the bottom front; cold return A (left) and B (right) enter at the bottom and leave warm at the top. */
 public final class PlateFinHeatExchangerPonderScenes {
-    private static final String LANG = "ponder.create_refinery_n_reactors.plate_fin_heat_exchanger.";
+    private static final String LANG = "ponder.create_kombinat.plate_fin_heat_exchanger.";
     private PlateFinHeatExchangerPonderScenes() { }
 
     public static void exchanger(SceneBuilder builder, SceneBuildingUtil util) {

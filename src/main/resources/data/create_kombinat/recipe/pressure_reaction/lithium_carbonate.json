@@ -1,0 +1,29 @@
+{
+  "type": "create_kombinat:pressure_reaction",
+  "heat_requirement": "superheated",
+  "ingredients": [
+    {
+      "item": "create_kombinat:spodumene"
+    },
+    {
+      "item": "create_kombinat:spodumene"
+    },
+    {
+      "item": "create_kombinat:sodium_carbonate"
+    },
+    {
+      "type": "neoforge:single",
+      "amount": 250,
+      "fluid": "create_kombinat:sulfuric_acid"
+    }
+  ],
+  "results": [
+    {
+      "id": "create_kombinat:lithium_carbonate",
+      "count": 2
+    },
+    {
+      "id": "minecraft:sand"
+    }
+  ]
+}

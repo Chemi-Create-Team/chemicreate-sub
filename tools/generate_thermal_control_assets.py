@@ -9,12 +9,12 @@ def steel_unification(assets, data, namespace, writer):
  (data/'recipe/industrial_steel_stock.json').unlink(missing_ok=True)
  for language in ('en_us','ja_jp','zh_cn'):
   path=assets/'lang'/f'{language}.json';raw=path.read_bytes().decode('utf-8');newline='\r\n' if '\r\n' in raw else '\n';strings=json.loads(raw)
-  strings.pop('item.create_refinery_n_reactors.industrial_steel_stock',None)
+  strings.pop('item.create_kombinat.industrial_steel_stock',None)
   path.write_bytes((json.dumps(strings,ensure_ascii=False,indent=2).replace('\n',newline)+newline).encode('utf-8'))
 
 
 if __name__=='__main__' and '--steel-only' in sys.argv:
- root=Path(__file__).resolve().parents[1];assets=root/'src/main/resources/assets/create_refinery_n_reactors';data=root/'src/main/resources/data/create_refinery_n_reactors';namespace='create_refinery_n_reactors:'
+ root=Path(__file__).resolve().parents[1];assets=root/'src/main/resources/assets/create_kombinat';data=root/'src/main/resources/data/create_kombinat';namespace='create_kombinat:'
  def standalone_write(path,value):
   path.parent.mkdir(parents=True,exist_ok=True);path.write_text(json.dumps(value,indent=2,ensure_ascii=False)+'\n')
  steel_unification(assets,data,namespace,standalone_write)
@@ -30,8 +30,8 @@ steel_unification(A,D,NS,write)
 for lang,index in [('en_us',0),('ja_jp',1)]:
  path=A/'lang'/f'{lang}.json';d=json.loads(path.read_text())
  labels={'process_heater':('Compact heater','小型加熱器')}
- for k,v in labels.items():d['block.create_refinery_n_reactors.'+k]=v[index]
- for k,v in {'flow':('Maximum flow','最大流量'),'flow_readout':('Maximum transfer: %s mB/t','最大転送量：%s mB/t'),'actual_flow':('Processed flow: cold %s / hot %s mB/t','実処理流量：低温側 %s／高温側 %s mB/t')}.items():d['thermal_control.create_refinery_n_reactors.'+k]=v[index]
+ for k,v in labels.items():d['block.create_kombinat.'+k]=v[index]
+ for k,v in {'flow':('Maximum flow','最大流量'),'flow_readout':('Maximum transfer: %s mB/t','最大転送量：%s mB/t'),'actual_flow':('Processed flow: cold %s / hot %s mB/t','実処理流量：低温側 %s／高温側 %s mB/t')}.items():d['thermal_control.create_kombinat.'+k]=v[index]
  for k,v in {
   'structure':('Tube columns: %s / %s | size: %s × 3 × %s | buffers: %s mB','管束列：%s／%s列｜外寸：長さ%s×幅3×高さ%s｜各バッファ：%s mB'),
   'capacity':('Maximum flow: %s mB/t | thermal capacity: %s W | current: %s W','最大流量：%s mB/t｜熱移動能力：%s W｜現在：%s W'),
@@ -40,14 +40,14 @@ for lang,index in [('en_us',0),('ja_jp',1)]:
   'consumption':('Fuel consumption: %s mB/t','燃料消費：%s mB/t'),
   'heater_ports':('Feed %s side, low ↔ outlet %s side, high: either flow direction | fuel: front, bottom left | shaft and power terminals: burner','原料%s面の下段↔出口%s面の上段：流入方向は自動｜燃料：正面の下段左｜シャフトと電源端子：正面下段中央のバーナー'),
   'exchanger_ports':('Tube side: both end faces | shell side: the top of each end | each side picks its own flow direction','管側：両端の面｜胴側：両端の上面｜流入方向はそれぞれ自動判定'),
- }.items():d['thermal_control.create_refinery_n_reactors.'+k]=v[index]
- d['heating.create_refinery_n_reactors.working']=('Heating hold-up: %s (%s mB)','加熱中の保持流体：%s（%s mB）')[index]
- d['thermal_control.create_refinery_n_reactors.row_flow']=('Processed flow: tube side %s / shell side %s mB/t','実処理流量：管側 %s／胴側 %s mB/t')[index]
- for i,label in enumerate([('Tube inlet','管側入口'),('Tube outlet','管側出口'),('Shell inlet','胴側入口'),('Shell outlet','胴側出口')]):d['thermal_control.create_refinery_n_reactors.row_buffer_'+str(i)]=label[index]+': %s / %s mB'
- d['reactor.create_refinery_n_reactors.status.two_streams']=('Supply fluid to both independent streams','独立した二系統へ流体を供給してください')[index]
- d['reactor.create_refinery_n_reactors.status.thermal_length']=('Lay the casings in a straight run: 2 to 12 for the shell-and-tube exchanger','外装を一直線に並べてください（シェル＆チューブ式は2～12）')[index]
- d['reactor.create_refinery_n_reactors.status.shared']=('A structural part already belongs to another machine','他の設備と構造部品を共有できません')[index]
- d['reactor.create_refinery_n_reactors.status.bypass']=('Flowing without heat transfer; check inlet temperatures','通液中・熱移動なし（入口温度を確認してください）')[index]
- d['process.create_refinery_n_reactors.status.bypass']=('Flowing; no additional heating required','通液中・追加の加熱は不要です')[index]
+ }.items():d['thermal_control.create_kombinat.'+k]=v[index]
+ d['heating.create_kombinat.working']=('Heating hold-up: %s (%s mB)','加熱中の保持流体：%s（%s mB）')[index]
+ d['thermal_control.create_kombinat.row_flow']=('Processed flow: tube side %s / shell side %s mB/t','実処理流量：管側 %s／胴側 %s mB/t')[index]
+ for i,label in enumerate([('Tube inlet','管側入口'),('Tube outlet','管側出口'),('Shell inlet','胴側入口'),('Shell outlet','胴側出口')]):d['thermal_control.create_kombinat.row_buffer_'+str(i)]=label[index]+': %s / %s mB'
+ d['reactor.create_kombinat.status.two_streams']=('Supply fluid to both independent streams','独立した二系統へ流体を供給してください')[index]
+ d['reactor.create_kombinat.status.thermal_length']=('Lay the casings in a straight run: 2 to 12 for the shell-and-tube exchanger','外装を一直線に並べてください（シェル＆チューブ式は2～12）')[index]
+ d['reactor.create_kombinat.status.shared']=('A structural part already belongs to another machine','他の設備と構造部品を共有できません')[index]
+ d['reactor.create_kombinat.status.bypass']=('Flowing without heat transfer; check inlet temperatures','通液中・熱移動なし（入口温度を確認してください）')[index]
+ d['process.create_kombinat.status.bypass']=('Flowing; no additional heating required','通液中・追加の加熱は不要です')[index]
  write(path,d)
 print('Generated the compact heater states and the thermal-control names')

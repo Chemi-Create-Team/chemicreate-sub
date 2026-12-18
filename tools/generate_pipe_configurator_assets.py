@@ -7,7 +7,7 @@ from PIL import Image, ImageDraw
 import generate_petrochemical_ponder as ponder
 
 
-ASSETS = Path(__file__).resolve().parents[1] / 'src/main/resources/assets/create_refinery_n_reactors'
+ASSETS = Path(__file__).resolve().parents[1] / 'src/main/resources/assets/create_kombinat'
 
 
 def draw_item():

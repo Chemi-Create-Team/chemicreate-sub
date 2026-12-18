@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ISI",
+    "ITI",
+    "III"
+  ],
+  "key": {
+    "I": {
+      "tag": "c:ingots/stainless_steel"
+    },
+    "S": {
+      "item": "create:shaft"
+    },
+    "T": {
+      "item": "create_kombinat:iron_tank"
+    }
+  },
+  "result": {
+    "id": "create_kombinat:stirred_tank",
+    "count": 1
+  }
+}

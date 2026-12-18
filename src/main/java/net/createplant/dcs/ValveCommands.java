@@ -15,7 +15,7 @@ import net.minecraft.sounds.SoundSource;
 /** What the DCS writes to a valve: the same setting a player sets in the field with Value Settings (the valve's manual opening or SV, or the paired panel's setting), and the presets of those settings. */
 public final class ValveCommands {
     public static final Pattern PRESET_NAME=Pattern.compile("[A-Za-z0-9 _-]{1,16}");
-    private static final String KEY="dcs.create_refinery_n_reactors.pid.";
+    private static final String KEY="dcs.create_kombinat.pid.";
     private ValveCommands() { }
 
     /** The setting a valve currently has, the largest value it takes, whether it is an opening (OPENING) or an SV (SV, with its unit and stored steps per unit), and whether a loop drives it. */

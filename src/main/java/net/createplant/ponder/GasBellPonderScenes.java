@@ -12,7 +12,7 @@ import net.minecraft.core.Direction;
 import net.neoforged.neoforge.fluids.FluidStack;
 
 public final class GasBellPonderScenes {
-    private static final String LANG="ponder.create_refinery_n_reactors.gas_bell.";
+    private static final String LANG="ponder.create_kombinat.gas_bell.";
     private static final BlockPos TANK=new BlockPos(4,2,4);
     private GasBellPonderScenes() { }
     public static void bell(SceneBuilder builder,SceneBuildingUtil util) {

@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "create_kombinat:item/stainless_steel_bucket",
+    "layer1": "create_kombinat:item/state_liquid_fill"
+  }
+}

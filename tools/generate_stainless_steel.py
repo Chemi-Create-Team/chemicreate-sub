@@ -6,7 +6,7 @@ import zipfile
 from pathlib import Path
 from PIL import Image
 
-T = Path(__file__).resolve().parents[1] / 'src/main/resources/assets/create_refinery_n_reactors/textures/item'
+T = Path(__file__).resolve().parents[1] / 'src/main/resources/assets/create_kombinat/textures/item'
 
 
 def steel(value, y):

@@ -18,7 +18,7 @@ import net.neoforged.neoforge.fluids.FluidStack;
 
 /** The separator tank in ammonia mode, followed by graded reactor coolant separation. */
 public final class AmmoniaSeparatorPonderScenes {
-    private static final String LANG = "ponder.create_refinery_n_reactors.ammonia_separator.";
+    private static final String LANG = "ponder.create_kombinat.ammonia_separator.";
 
     private AmmoniaSeparatorPonderScenes() { }
 

@@ -36,7 +36,7 @@ import org.lwjgl.glfw.GLFW;
  * a badge of live values under each node, and a side panel for the selected node. Edits (move, rename, rescan, terminal face) are offered only when the snapshot says {@code mayEdit}.
  */
 public class PidControlScreen extends AbstractSimiScreen {
-    private static final String KEY="dcs.create_refinery_n_reactors.pid.";
+    private static final String KEY="dcs.create_kombinat.pid.";
     private static final int SIDE=150,TOP=22,NAVY=0xff0b1830,BRASS=0xffb8913f,TEXT=0xffd8ecff,MUTED=0xff8fa3bd,RED=0xffdc3c32,LINE_GREY=0xff7d8794;
     private static final float MIN_X=110,MIN_Y=82,BLOCK=6;
 
@@ -559,7 +559,7 @@ public class PidControlScreen extends AbstractSimiScreen {
             return;
         }
         g.drawString(font,Component.literal(n.tag()).withStyle(ChatFormatting.BOLD),tx,y,0xffe8c872,false);y+=12;
-        g.drawString(font,Component.translatable("dcs.create_refinery_n_reactors.type."+n.type().toLowerCase(Locale.ROOT)),tx,y,TEXT,false);y+=14;
+        g.drawString(font,Component.translatable("dcs.create_kombinat.type."+n.type().toLowerCase(Locale.ROOT)),tx,y,TEXT,false);y+=14;
         g.drawWordWrap(font,Component.translatable(KEY+"device",n.device().toShortString()),tx,y,SIDE-16,MUTED);y+=20;
         if (!n.loaded()) { g.drawString(font,Component.translatable(KEY+"unloaded"),tx,y,0xffe2b93b,false);return; }
         if (typeOf(n)==DeviceType.CONTROL_VALVE) {

@@ -1,0 +1,17 @@
+{
+  "type": "create:deploying",
+  "ingredients": [
+    {
+      "item": "create_kombinat:high_voltage_conductor"
+    },
+    {
+      "item": "create_kombinat:heat_resistant_coating"
+    }
+  ],
+  "results": [
+    {
+      "id": "create_kombinat:fire_resistant_conductor",
+      "count": 1
+    }
+  ]
+}

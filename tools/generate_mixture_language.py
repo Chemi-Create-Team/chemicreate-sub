@@ -3,13 +3,13 @@
 import json
 from pathlib import Path
 TEXT = {
- 'fluid.create_refinery_n_reactors.chemical_mixture': ('Chemical Mixture', '混合液', '混合液'),
- 'mixture.create_refinery_n_reactors.total': ('Mixture: %s mB', '混合液：%s mB', '混合液：%s mB'),
- 'mixture.create_refinery_n_reactors.component': ('%s: %s mB (%s%%)', '%s：%s mB（%s%%）', '%s：%s mB（%s%%）'),
- 'create_refinery_n_reactors.display_source.mixture': ('Mixture composition', '混合液の成分', '混合液成分'),
+ 'fluid.create_kombinat.chemical_mixture': ('Chemical Mixture', '混合液', '混合液'),
+ 'mixture.create_kombinat.total': ('Mixture: %s mB', '混合液：%s mB', '混合液：%s mB'),
+ 'mixture.create_kombinat.component': ('%s: %s mB (%s%%)', '%s：%s mB（%s%%）', '%s：%s mB（%s%%）'),
+ 'create_kombinat.display_source.mixture': ('Mixture composition', '混合液の成分', '混合液成分'),
 }
 def generate():
- root = Path(__file__).resolve().parents[1] / 'src/main/resources/assets/create_refinery_n_reactors/lang'
+ root = Path(__file__).resolve().parents[1] / 'src/main/resources/assets/create_kombinat/lang'
  for i, locale in enumerate(('en_us', 'ja_jp', 'zh_cn')):
   p = root / (locale + '.json');data = json.loads(p.read_text());data.update({key: values[i] for key, values in TEXT.items()});p.write_text(json.dumps(data,ensure_ascii=False,indent=2)+'\n')
 if __name__ == '__main__': generate()

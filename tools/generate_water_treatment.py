@@ -6,10 +6,10 @@ from powder_assets import pixels_for_colour, png_bytes
 from generate_world_liquids import bucket_image
 
 ROOT = Path(__file__).resolve().parents[1]
-ASSETS = ROOT / 'src/main/resources/assets/create_refinery_n_reactors'
-RECIPES = ROOT / 'src/main/resources/data/create_refinery_n_reactors/recipe'
+ASSETS = ROOT / 'src/main/resources/assets/create_kombinat'
+RECIPES = ROOT / 'src/main/resources/data/create_kombinat/recipe'
 FRAGMENTS = ROOT / 'tools/data'
-NS = 'create_refinery_n_reactors:'
+NS = 'create_kombinat:'
 
 
 def write(path, value):
@@ -77,10 +77,10 @@ def main():
         target = languages[locale]
         for name, values in names.items():
             if name in ('neutralized_wastewater', 'clarified_water'):
-                target['fluid.create_refinery_n_reactors.' + name] = values[index]
-                target['block.create_refinery_n_reactors.' + name] = values[index]
-                target['item.create_refinery_n_reactors.' + name + '_bucket'] = values[index] + (' Bucket' if index == 0 else '入りバケツ')
-            else: target['item.create_refinery_n_reactors.' + name] = values[index]
+                target['fluid.create_kombinat.' + name] = values[index]
+                target['block.create_kombinat.' + name] = values[index]
+                target['item.create_kombinat.' + name + '_bucket'] = values[index] + (' Bucket' if index == 0 else '入りバケツ')
+            else: target['item.create_kombinat.' + name] = values[index]
     write(FRAGMENTS / 'water_treatment_lang.json', languages)
     write(FRAGMENTS / 'water_treatment_powders.json', {'powders': powders, 'preserved_items': {'water_filter_medium': 'Manufactured filter pad; not loose powder.'}})
     write(FRAGMENTS / 'water_treatment_integration.json', {'register': 'CEWaterTreatment.register(modEventBus);',

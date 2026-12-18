@@ -1,0 +1,14 @@
+{
+  "type": "create:pressing",
+  "ingredients": [
+    {
+      "item": "create_kombinat:flame_retardant_pellet"
+    }
+  ],
+  "results": [
+    {
+      "id": "create_kombinat:heat_resistant_gasket",
+      "count": 2
+    }
+  ]
+}

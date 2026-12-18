@@ -227,7 +227,7 @@ public final class ProcessGoggles {
             if (recipe != null && status.equals("heat")) return Component.translatable(key + "heat_short", FluidState.temperatureText(tower.heaterKelvin()), FluidState.temperatureText(minimum(recipe.requiredHeat())));
             if (recipe != null && status.equals("catalyst") && recipe.catalyst() != Items.AIR) return Component.translatable(key + "catalyst_missing", recipe.catalyst().getDescription());
             if (status.equals("output")) return Component.translatable(key + "output_full");
-            return BLOCKED.contains(status) ? Component.translatable("reaction_tower.create_refinery_n_reactors.status." + status) : null;
+            return BLOCKED.contains(status) ? Component.translatable("reaction_tower.create_kombinat.status." + status) : null;
         }
         if (machine instanceof GasifierBlockEntity gas && gas.status().equals("preheat")) return Component.translatable(key + "heat_short", FluidState.temperatureText(gas.kelvin()), FluidState.temperatureText(GasifierBlockEntity.reactionKelvin()));
         var status = MachineReadings.status(machine);

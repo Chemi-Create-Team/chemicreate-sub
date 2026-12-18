@@ -46,8 +46,8 @@ def generate():
         path = ASSETS / 'lang' / (locale + '.json')
         strings = json.loads(path.read_text())
         for entry in gases:
-            name = entry['name'];fluid = strings['fluid.create_refinery_n_reactors.' + name]
-            strings['item.create_refinery_n_reactors.' + name + '_bucket'] = ('Bucket of ' + fluid if locale == 'en_us'
+            name = entry['name'];fluid = strings['fluid.create_kombinat.' + name]
+            strings['item.create_kombinat.' + name + '_bucket'] = ('Bucket of ' + fluid if locale == 'en_us'
                 else fluid + '入りバケツ' if locale == 'ja_jp' else fluid + '桶')
         path.write_text(json.dumps(strings, ensure_ascii=False, indent=2) + '\n')
     print(f'Generated {len(gases)} process-gas buckets')

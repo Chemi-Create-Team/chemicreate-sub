@@ -12,7 +12,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.item.Items;
 
 public final class GasifierPonderScenes {
-    private static final String LANG = "ponder.create_refinery_n_reactors.entrained_gasifier.";
+    private static final String LANG = "ponder.create_kombinat.entrained_gasifier.";
     private GasifierPonderScenes() { }
 
     public static void processing(SceneBuilder builder, SceneBuildingUtil util) {

@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "create_kombinat:industrial_concrete"
+  },
+  "result": {
+    "id": "create_kombinat:industrial_concrete_slab",
+    "count": 2
+  }
+}

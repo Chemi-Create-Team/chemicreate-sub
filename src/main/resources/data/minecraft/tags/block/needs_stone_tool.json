@@ -1,14 +1,14 @@
 {
   "replace": false,
   "values": [
-    "create_refinery_n_reactors:halite_ore",
-    "create_refinery_n_reactors:deepslate_halite_ore",
-    "create_refinery_n_reactors:corrosion_resistant_floor",
-    "create_refinery_n_reactors:corrosion_resistant_floor_slab",
-    "create_refinery_n_reactors:cryogenic_cold_box_drive",
-    "create_refinery_n_reactors:cryogenic_regenerator",
-    "create_refinery_n_reactors:industrial_concrete",
-    "create_refinery_n_reactors:industrial_concrete_slab",
-    "create_refinery_n_reactors:industrial_concrete_stairs"
+    "create_kombinat:halite_ore",
+    "create_kombinat:deepslate_halite_ore",
+    "create_kombinat:corrosion_resistant_floor",
+    "create_kombinat:corrosion_resistant_floor_slab",
+    "create_kombinat:cryogenic_cold_box_drive",
+    "create_kombinat:cryogenic_regenerator",
+    "create_kombinat:industrial_concrete",
+    "create_kombinat:industrial_concrete_slab",
+    "create_kombinat:industrial_concrete_stairs"
   ]
 }

@@ -171,7 +171,7 @@ public final class ContainmentWear extends BlockEntityBehaviour {
         if (be instanceof IMultiBlockEntityContainer part && part.getControllerBE() instanceof BlockEntity owner) be = owner;
         var wear = be == null ? null : get(be, TYPE);
         if (wear == null || wear.reason.isEmpty()) return null;
-        return Component.translatable("transport.create_refinery_n_reactors.wear", Component.translatable("transport.create_refinery_n_reactors.wear." + wear.reason),
+        return Component.translatable("transport.create_kombinat.wear", Component.translatable("transport.create_kombinat.wear." + wear.reason),
             wear.wear * 100 / LIFETIME).withStyle(ChatFormatting.RED);
     }
 

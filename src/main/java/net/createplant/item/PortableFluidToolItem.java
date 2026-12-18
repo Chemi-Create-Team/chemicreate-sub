@@ -65,8 +65,8 @@ public abstract class PortableFluidToolItem extends Item {
 
     protected Component contentsText(ItemStack stack) {
         var fluid = PortableToolFluidHandler.contents(stack);
-        return Component.translatable("tooltip.create_refinery_n_reactors.spray.contents",
-            fluid.isEmpty() ? Component.translatable("tooltip.create_refinery_n_reactors.spray.no_fluid") : fluid.getHoverName(), fluid.getAmount(), capacity());
+        return Component.translatable("tooltip.create_kombinat.spray.contents",
+            fluid.isEmpty() ? Component.translatable("tooltip.create_kombinat.spray.no_fluid") : fluid.getHoverName(), fluid.getAmount(), capacity());
     }
 
     @Override public int getUseDuration(ItemStack stack, LivingEntity entity) { return 72000; }

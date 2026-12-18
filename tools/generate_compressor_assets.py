@@ -3,9 +3,9 @@ from pathlib import Path
 import json
 
 ROOT=Path(__file__).resolve().parents[1]
-A=ROOT/'src/main/resources/assets/create_refinery_n_reactors'
-D=ROOT/'src/main/resources/data/create_refinery_n_reactors'
-NS='create_refinery_n_reactors:'
+A=ROOT/'src/main/resources/assets/create_kombinat'
+D=ROOT/'src/main/resources/data/create_kombinat'
+NS='create_kombinat:'
 
 
 def write(path,data):

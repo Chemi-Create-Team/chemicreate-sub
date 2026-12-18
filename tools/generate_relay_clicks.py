@@ -5,7 +5,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from generate_machine_sounds import Info  # noqa: E402
 
-OUT = Path(__file__).resolve().parents[1] / 'src/main/resources/assets/create_refinery_n_reactors/sounds/relay'
+OUT = Path(__file__).resolve().parents[1] / 'src/main/resources/assets/create_kombinat/sounds/relay'
 RATE = 22050
 
 

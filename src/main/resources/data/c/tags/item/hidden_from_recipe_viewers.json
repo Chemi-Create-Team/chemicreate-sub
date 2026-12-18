@@ -1,9 +1,9 @@
 {
   "replace": false,
   "values": [
-    "create_refinery_n_reactors:water_gas_bucket",
-    "create_refinery_n_reactors:purified_syngas_bucket",
-    "create_refinery_n_reactors:synthesis_gas_bucket",
+    "create_kombinat:water_gas_bucket",
+    "create_kombinat:purified_syngas_bucket",
+    "create_kombinat:synthesis_gas_bucket",
     "createdieselgenerators:distillation_controller",
     {
       "id": "createdieselgenerators:distillation_tank",

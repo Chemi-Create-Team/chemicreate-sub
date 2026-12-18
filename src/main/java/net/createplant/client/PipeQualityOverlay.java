@@ -26,7 +26,7 @@ public final class PipeQualityOverlay {
             return;
         }
         if (net.createplant.item.StainlessBuckets.marked(event.getItemStack()))
-            event.getToolTip().add(Component.translatable("item.create_refinery_n_reactors.stainless_steel_bucket").withStyle(net.minecraft.ChatFormatting.GRAY));
+            event.getToolTip().add(Component.translatable("item.create_kombinat.stainless_steel_bucket").withStyle(net.minecraft.ChatFormatting.GRAY));
         if (item instanceof net.minecraft.world.item.BucketItem bucket
             && net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item).getNamespace().equals(CreatePlant.MOD_ID)) {
             var sample = new net.neoforged.neoforge.fluids.FluidStack(bucket.content, 1);

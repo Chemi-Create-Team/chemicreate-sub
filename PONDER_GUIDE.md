@@ -49,7 +49,7 @@ Minecraft 1.21.1 / NeoForge 21.1.219 / Create 6.0.10。
 
 説明文の正本は `tools/data/ponder_lessons.json` です。各キーに日英中の短い説明を書き、`python3 tools/generate_ponder_language.py` で実行時の翻訳・ページ・題名を再生成します。各ページは1～2文で、必要な寸法・接続面・運転条件を残します。物理の式や保存処理の説明は入れません。
 
-設備の配置・動きは `src/main/java/net/createplant/ponder/`、カタログは `src/main/resources/assets/create_refinery_n_reactors/ponder/tutorials.json`、配置データは同じディレクトリ以下のNBTです。製造31章は `tools/generate_manufacturing_ponder.py` で生成します。新しい案内を追加した場合は説明文の正本にも追加してください。
+設備の配置・動きは `src/main/java/net/createplant/ponder/`、カタログは `src/main/resources/assets/create_kombinat/ponder/tutorials.json`、配置データは同じディレクトリ以下のNBTです。製造31章は `tools/generate_manufacturing_ponder.py` で生成します。新しい案内を追加した場合は説明文の正本にも追加してください。
 
 ```sh
 python3 tools/generate_ponder_language.py

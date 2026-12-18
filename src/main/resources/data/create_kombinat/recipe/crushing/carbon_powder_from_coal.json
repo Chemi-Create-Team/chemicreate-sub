@@ -1,0 +1,14 @@
+{
+  "type": "create:crushing",
+  "ingredients": [
+    {
+      "item": "minecraft:coal"
+    }
+  ],
+  "processing_time": 100,
+  "results": [
+    {
+      "id": "create_kombinat:carbon_powder"
+    }
+  ]
+}

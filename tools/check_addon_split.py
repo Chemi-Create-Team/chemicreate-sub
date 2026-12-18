@@ -4,7 +4,7 @@ Needs nbtlib (PYTHONPATH) to check .nbt files. Addon ids are derived from the re
 import os,re,sys,json,glob
 R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(R)
-NS='create_refinery_n_reactors'
+NS='create_kombinat'
 lit=re.compile(r'"([a-z][a-z0-9_]*)"')
 call=re.compile(r'\b\w+\(\s*"([a-z][a-z0-9_]*)"')
 def stems():

@@ -21,10 +21,10 @@ import net.minecraft.world.level.material.Fluid;
 
 /** A four-layer reaction tower: with a tray, catalyst and gauges per layer, loaded through its roof hatch, as a reactor; with trays of solid feed; and without trays as a gas-liquid separator behind its sight glasses. */
 public final class ReactionTowerPonderScenes {
-    private static final String LANG = "ponder.create_refinery_n_reactors.reaction_tower.", SEPARATOR = "ponder.create_refinery_n_reactors.reaction_tower_separator.";
-    private static final String SYNTHESIS = "ponder.create_refinery_n_reactors.synthetic_reactions.";
-    private static final String MATERIALS = "ponder.create_refinery_n_reactors.downstream_materials.";
-    private static final String TRAYS = "ponder.create_refinery_n_reactors.reaction_tower_trays.";
+    private static final String LANG = "ponder.create_kombinat.reaction_tower.", SEPARATOR = "ponder.create_kombinat.reaction_tower_separator.";
+    private static final String SYNTHESIS = "ponder.create_kombinat.synthetic_reactions.";
+    private static final String MATERIALS = "ponder.create_kombinat.downstream_materials.";
+    private static final String TRAYS = "ponder.create_kombinat.reaction_tower_trays.";
     private static final int LAYERS = 4;
 
     private ReactionTowerPonderScenes() { }

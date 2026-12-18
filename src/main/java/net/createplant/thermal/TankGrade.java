@@ -56,7 +56,7 @@ public enum TankGrade {
     /** The rated range and whether it holds liquids or gases, and with contents their state, green inside the rating and red outside it. */
     public void describe(List<Component> lines, net.neoforged.neoforge.fluids.FluidStack contents, boolean sneaking) {
         rating.describe(lines,contents);
-        lines.add(Component.translatable("grade.create_refinery_n_reactors.tank.kind."+(this==LIQUID ? "liquid_gas" : kind.name().toLowerCase(java.util.Locale.ROOT))));
+        lines.add(Component.translatable("grade.create_kombinat.tank.kind."+(this==LIQUID ? "liquid_gas" : kind.name().toLowerCase(java.util.Locale.ROOT))));
     }
 
     /** An item's lines: the scale and what it holds, or with Shift the ranges, what it holds and the corrosive fluids it holds against. */

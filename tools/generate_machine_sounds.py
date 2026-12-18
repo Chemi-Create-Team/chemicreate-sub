@@ -12,7 +12,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / 'src/main/resources/assets/create_refinery_n_reactors/sounds/machine'
+OUT = ROOT / 'src/main/resources/assets/create_kombinat/sounds/machine'
 RATE, SECONDS = 22050, 6
 SHORT_SECONDS = 4
 COMPRESSOR_SECONDS = .12

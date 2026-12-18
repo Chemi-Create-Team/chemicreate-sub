@@ -1,0 +1,29 @@
+{
+  "type": "create_kombinat:pressure_reaction",
+  "ingredients": [
+    {
+      "type": "create_kombinat:fluid_state",
+      "fluid": "create_kombinat:ammonia_gas",
+      "phase": "liquid",
+      "amount": 100
+    },
+    {
+      "type": "neoforge:single",
+      "fluid": "create_kombinat:carbon_dioxide",
+      "amount": 500
+    }
+  ],
+  "results": [
+    {
+      "id": "create_kombinat:urea",
+      "count": 2
+    },
+    {
+      "id": "minecraft:water",
+      "amount": 250
+    }
+  ],
+  "processing_time": 140,
+  "heat_requirement": "heated",
+  "reaction_heat": 271
+}

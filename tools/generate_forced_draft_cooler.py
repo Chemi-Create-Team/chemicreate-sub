@@ -9,8 +9,8 @@ from pathlib import Path
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
-ASSETS = ROOT / "src/main/resources/assets/create_refinery_n_reactors"
-NS = "create_refinery_n_reactors:"
+ASSETS = ROOT / "src/main/resources/assets/create_kombinat"
+NS = "create_kombinat:"
 BASE = "block/forced_draft_cooler/"
 FACES = ("down", "up", "north", "south", "west", "east")
 COLS = ("left", "center", "right")

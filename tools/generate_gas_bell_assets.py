@@ -4,7 +4,7 @@ from pathlib import Path
 import json, shutil
 from PIL import Image
 import generate_plant_tank_assets as native
-R=Path(__file__).resolve().parents[1];A=R/'src/main/resources/assets/create_refinery_n_reactors';D=R/'src/main/resources/data';NS='create_refinery_n_reactors:'
+R=Path(__file__).resolve().parents[1];A=R/'src/main/resources/assets/create_kombinat';D=R/'src/main/resources/data';NS='create_kombinat:'
 def write(path,data):
  path.parent.mkdir(parents=True,exist_ok=True);path.write_text(json.dumps(data,ensure_ascii=False,indent=2)+'\n')
 P={'hi':(244,243,232,255),'shadow':(81,96,100,255),'frame':(135,148,147,255),'rivet':(174,147,91,255)}
@@ -28,7 +28,7 @@ def connected(kind):
  return im
 def generate():
  for file in ['gas_holder_anchor','gas_holder_guide_rail']:
-  for p in [A/f'blockstates/{file}.json',A/f'models/item/{file}.json',D/f'create_refinery_n_reactors/recipe/{file}.json',D/f'create_refinery_n_reactors/loot_table/blocks/{file}.json']:p.unlink(missing_ok=True)
+  for p in [A/f'blockstates/{file}.json',A/f'models/item/{file}.json',D/f'create_kombinat/recipe/{file}.json',D/f'create_kombinat/loot_table/blocks/{file}.json']:p.unlink(missing_ok=True)
  for folder in [A/'models/block/gas_bell',A/'textures/block/gas_bell']:
   if folder.exists():shutil.rmtree(folder)
  textures=A/'textures/block/tank';textures.mkdir(parents=True,exist_ok=True)
@@ -61,8 +61,8 @@ def generate():
     variants[f'bottom={bottom},shape={shape},top={top}']={'model':NS+f'block/gas_holder/block_{part}{suffix}'}
  write(A/'blockstates/gas_holder.json',{'variants':variants})
  write(A/'models/item/gas_holder.json',{'parent':NS+'block/gas_holder/block_single_window'})
- write(D/'create_refinery_n_reactors/loot_table/blocks/gas_holder.json',{'type':'minecraft:block','pools':[{'rolls':1,'entries':[{'type':'minecraft:item','name':NS+'gas_holder'}],'conditions':[{'condition':'minecraft:survives_explosion'}]}]})
- write(D/'create_refinery_n_reactors/recipe/gas_holder.json',{'type':'minecraft:crafting_shaped','pattern':[' I ','ZWZ',' T '],'key':{'I':{'tag':'c:plates/iron'},'Z':{'item':'create:zinc_ingot'},'W':{'item':'minecraft:water_bucket'},'T':{'item':'create:fluid_tank'}},'result':{'id':NS+'gas_holder','count':1}})
+ write(D/'create_kombinat/loot_table/blocks/gas_holder.json',{'type':'minecraft:block','pools':[{'rolls':1,'entries':[{'type':'minecraft:item','name':NS+'gas_holder'}],'conditions':[{'condition':'minecraft:survives_explosion'}]}]})
+ write(D/'create_kombinat/recipe/gas_holder.json',{'type':'minecraft:crafting_shaped','pattern':[' I ','ZWZ',' T '],'key':{'I':{'tag':'c:plates/iron'},'Z':{'item':'create:zinc_ingot'},'W':{'item':'minecraft:water_bucket'},'T':{'item':'create:fluid_tank'}},'result':{'id':NS+'gas_holder','count':1}})
  for name in ['mineable/pickaxe','needs_iron_tool']:
   p=D/f'minecraft/tags/block/{name}.json';data=json.loads(p.read_text());data['values']=[v for v in data['values'] if v not in [NS+'gas_holder_anchor',NS+'gas_holder_guide_rail']]
   if NS+'gas_holder' not in data['values']:data['values'].append(NS+'gas_holder')
@@ -70,25 +70,25 @@ def generate():
  for index,lang in enumerate(['en_us','ja_jp','zh_cn']):
   p=A/f'lang/{lang}.json';raw=p.read_bytes().decode();nl='\r\n' if '\r\n' in raw else '\n';data=json.loads(raw)
   for key in list(data):
-   if key.startswith('gas_bell.create_refinery_n_reactors.') or key in ['block.create_refinery_n_reactors.gas_holder_anchor','block.create_refinery_n_reactors.gas_holder_guide_rail']:del data[key]
+   if key.startswith('gas_bell.create_kombinat.') or key in ['block.create_kombinat.gas_holder_anchor','block.create_kombinat.gas_holder_guide_rail']:del data[key]
   for key,value in TEXT.items():data[key]=value[index]
   p.write_bytes((json.dumps(data,ensure_ascii=False,indent=2).replace('\n',nl)+nl).encode())
 TEXT={
-'block.create_refinery_n_reactors.gas_holder':('Telescopic Gas Holder','伸縮式ガスホルダー','伸缩式储气柜'),
-'entity.create_refinery_n_reactors.gas_holder_sleeve':('Gas Holder Bell','ガスホルダーの伸縮筒','储气柜钟罩'),
-'fluid.create_refinery_n_reactors.contaminated_gas':('Contaminated Gas','汚染混合ガス','污染混合气体'),
-'gas_bell.create_refinery_n_reactors.state':('Gas holder: %s','ガスホルダー：%s','储气柜：%s'),
-'gas_bell.create_refinery_n_reactors.contents':('%s: %s / %s mB','%s：%s / %s mB','%s：%s / %s mB'),
-'gas_bell.create_refinery_n_reactors.travel':('Lift: %s / %s m | %s bar','上昇量：%s / %s m｜%s bar','升高：%s / %s m｜%s bar'),
-'gas_bell.create_refinery_n_reactors.controls':('Wrench: windows | Shift-wrench: purge','レンチ：窓／Shift＋レンチ：パージ','扳手：视窗；潜行＋扳手：排空'),
-'gas_bell.create_refinery_n_reactors.empty':('Empty','空','空'),
-'gas_bell.create_refinery_n_reactors.ready':('Three nested bells ready','3段の筒がガス量に応じて伸縮','三段钟罩随气量伸缩'),
-'gas_bell.create_refinery_n_reactors.height':('Stack at least two complete tank layers','同じ幅で2段以上積んでください','请堆叠至少两层完整柜体'),
-'gas_bell.create_refinery_n_reactors.contaminated':('Contaminated: drain to a lit flare or purge','汚染：点火したフレアへ排出またはパージ','已污染：排向点燃的火炬或排空'),
-'gas_bell.create_refinery_n_reactors.unloaded':('Part unloaded: motion and transfer paused','一部が未読込：伸縮と搬送を停止','部分未加载：暂停伸缩和输送'),
-'gas_bell.create_refinery_n_reactors.blocked':('Bell obstructed: clear its path','伸縮部が障害物に接触：進路を空けてください','钟罩受阻：请清空路径'),
-'gas_bell.create_refinery_n_reactors.missing':('Saved sleeve unavailable: inspect and rebuild','保存された伸縮部が見つかりません：点検・再建','找不到保存的套筒：请检查并重建'),
-'gas_bell.create_refinery_n_reactors.reaction':('Explosive mixing: rebuild the holder','混合反応で爆発：再建が必要','混气爆炸：必须重建'),
-'gas_bell.create_refinery_n_reactors.removed':('Casing broken: gas released','外槽が破損：ガスを放出','外壳破损：已释放气体'),
+'block.create_kombinat.gas_holder':('Telescopic Gas Holder','伸縮式ガスホルダー','伸缩式储气柜'),
+'entity.create_kombinat.gas_holder_sleeve':('Gas Holder Bell','ガスホルダーの伸縮筒','储气柜钟罩'),
+'fluid.create_kombinat.contaminated_gas':('Contaminated Gas','汚染混合ガス','污染混合气体'),
+'gas_bell.create_kombinat.state':('Gas holder: %s','ガスホルダー：%s','储气柜：%s'),
+'gas_bell.create_kombinat.contents':('%s: %s / %s mB','%s：%s / %s mB','%s：%s / %s mB'),
+'gas_bell.create_kombinat.travel':('Lift: %s / %s m | %s bar','上昇量：%s / %s m｜%s bar','升高：%s / %s m｜%s bar'),
+'gas_bell.create_kombinat.controls':('Wrench: windows | Shift-wrench: purge','レンチ：窓／Shift＋レンチ：パージ','扳手：视窗；潜行＋扳手：排空'),
+'gas_bell.create_kombinat.empty':('Empty','空','空'),
+'gas_bell.create_kombinat.ready':('Three nested bells ready','3段の筒がガス量に応じて伸縮','三段钟罩随气量伸缩'),
+'gas_bell.create_kombinat.height':('Stack at least two complete tank layers','同じ幅で2段以上積んでください','请堆叠至少两层完整柜体'),
+'gas_bell.create_kombinat.contaminated':('Contaminated: drain to a lit flare or purge','汚染：点火したフレアへ排出またはパージ','已污染：排向点燃的火炬或排空'),
+'gas_bell.create_kombinat.unloaded':('Part unloaded: motion and transfer paused','一部が未読込：伸縮と搬送を停止','部分未加载：暂停伸缩和输送'),
+'gas_bell.create_kombinat.blocked':('Bell obstructed: clear its path','伸縮部が障害物に接触：進路を空けてください','钟罩受阻：请清空路径'),
+'gas_bell.create_kombinat.missing':('Saved sleeve unavailable: inspect and rebuild','保存された伸縮部が見つかりません：点検・再建','找不到保存的套筒：请检查并重建'),
+'gas_bell.create_kombinat.reaction':('Explosive mixing: rebuild the holder','混合反応で爆発：再建が必要','混气爆炸：必须重建'),
+'gas_bell.create_kombinat.removed':('Casing broken: gas released','外槽が破損：ガスを放出','外壳破损：已释放气体'),
 }
 if __name__=='__main__':generate()

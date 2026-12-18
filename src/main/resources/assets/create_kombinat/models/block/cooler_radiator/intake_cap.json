@@ -1,0 +1,64 @@
+{
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "create_kombinat:block/fin_fan/wet_end_sheet",
+    "sheet": "create_kombinat:block/fin_fan/wet_end_sheet",
+    "slat": "create_kombinat:block/fin_fan/wet_louver",
+    "frame": "create_kombinat:block/fin_fan/wet_case_steel",
+    "zinc": "create_kombinat:block/fin_fan/wet_zinc",
+    "bolt": "create_kombinat:block/fin_fan/tower_stainless"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        15.68,
+        14.45
+      ],
+      "to": [
+        16,
+        16,
+        15.92
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            0.3200000000000003
+          ],
+          "texture": "#frame"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            0.3200000000000003
+          ],
+          "texture": "#frame"
+        },
+        "up": {
+          "uv": [
+            0,
+            14.45,
+            16,
+            15.92
+          ],
+          "texture": "#frame"
+        },
+        "down": {
+          "uv": [
+            0,
+            0.08000000000000007,
+            16,
+            1.5500000000000007
+          ],
+          "texture": "#frame"
+        }
+      }
+    }
+  ]
+}

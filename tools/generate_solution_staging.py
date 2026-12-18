@@ -7,9 +7,9 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-NS = 'create_refinery_n_reactors:'
-RECIPES = ROOT / 'src/main/resources/data/create_refinery_n_reactors/recipe/pressure_reaction'
-LANG = ROOT / 'src/main/resources/assets/create_refinery_n_reactors/lang'
+NS = 'create_kombinat:'
+RECIPES = ROOT / 'src/main/resources/data/create_kombinat/recipe/pressure_reaction'
+LANG = ROOT / 'src/main/resources/assets/create_kombinat/lang'
 MANIFEST = ROOT / 'tools/powder_items.json'
 
 # item: (colour, English, Japanese, Chinese)

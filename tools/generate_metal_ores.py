@@ -125,11 +125,11 @@ def translations():
     for language, index in (('en_us', 0), ('ja_jp', 1), ('zh_cn', 2)):
         path = A / 'lang' / f'{language}.json'; raw = path.read_bytes().decode('utf8'); nl = '\r\n' if '\r\n' in raw else '\n'; data = json.loads(raw)
         for ore, (*_, ore_names, mineral) in ORES.items():
-            data[f'block.create_refinery_n_reactors.{ore}_ore'] = ore_names[index]
-            data[f'block.create_refinery_n_reactors.deepslate_{ore}_ore'] = ('Deepslate ', '深層', '深板岩')[index] + ore_names[index]
-            data[f'item.create_refinery_n_reactors.{ore}'] = mineral[index]
-        for oxide, (_, names) in OXIDES.items(): data[f'item.create_refinery_n_reactors.{oxide}'] = names[index]
-        for id, names in FLUIDS.items(): data[f'fluid.create_refinery_n_reactors.{id}'] = names[index]
+            data[f'block.create_kombinat.{ore}_ore'] = ore_names[index]
+            data[f'block.create_kombinat.deepslate_{ore}_ore'] = ('Deepslate ', '深層', '深板岩')[index] + ore_names[index]
+            data[f'item.create_kombinat.{ore}'] = mineral[index]
+        for oxide, (_, names) in OXIDES.items(): data[f'item.create_kombinat.{oxide}'] = names[index]
+        for id, names in FLUIDS.items(): data[f'fluid.create_kombinat.{id}'] = names[index]
         path.write_bytes((json.dumps(data, ensure_ascii=False, indent=2).replace('\n', nl) + nl).encode('utf8'))
 
 

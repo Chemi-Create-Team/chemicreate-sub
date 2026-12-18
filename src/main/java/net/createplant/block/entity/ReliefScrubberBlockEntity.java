@@ -93,7 +93,7 @@ public class ReliefScrubberBlockEntity extends SmartBlockEntity implements IHave
     @Override public GoggleSpec.Readout readout() {
         var status = status();
         boolean running = status.equals("scrubbing");
-        var text = Component.translatable("scrubber.create_refinery_n_reactors.status." + status);
+        var text = Component.translatable("scrubber.create_kombinat.status." + status);
         return GoggleSpec.readout(running, status, text, running ? text : null, -1, List.of(GoggleSpec.slot("caustic", caustic.getFluid(), CAPACITY)), GoggleSpec.kelvinOf(caustic.getFluid()), GoggleSpec.pascalOf(caustic.getFluid()), null, null);
     }
     public static void registerCapabilities(RegisterCapabilitiesEvent event) {

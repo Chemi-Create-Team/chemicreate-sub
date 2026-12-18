@@ -1,0 +1,67 @@
+{
+  "display": {
+    "icon": {
+      "id": "create_kombinat:copper_sulfate_solution_bucket"
+    },
+    "title": {
+      "translate": "advancement.create_kombinat.guide.leaching"
+    },
+    "description": {
+      "translate": "advancement.create_kombinat.guide.leaching.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "parent": "create_kombinat:guide/sulfuric_acid",
+  "criteria": {
+    "iron_sulfate_solution_bucket": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_kombinat:iron_sulfate_solution_bucket"
+          }
+        ]
+      }
+    },
+    "copper_sulfate_solution_bucket": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_kombinat:copper_sulfate_solution_bucket"
+          }
+        ]
+      }
+    },
+    "zinc_sulfate_solution_bucket": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_kombinat:zinc_sulfate_solution_bucket"
+          }
+        ]
+      }
+    },
+    "tin_sulfate_solution_bucket": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_kombinat:tin_sulfate_solution_bucket"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "iron_sulfate_solution_bucket",
+      "copper_sulfate_solution_bucket",
+      "zinc_sulfate_solution_bucket",
+      "tin_sulfate_solution_bucket"
+    ]
+  ]
+}

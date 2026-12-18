@@ -7,7 +7,7 @@ from generate_petrochemical_ponder import Structure, OUT, DIRECTIONS
 import generate_ponder_language as language
 
 ID = 'battery_bank'
-SHARED = 'create_refinery_n_reactors.ponder.shared.guide.'
+SHARED = 'create_kombinat.ponder.shared.guide.'
 LANGS = ('en_us', 'ja_jp', 'zh_cn')
 
 s = Structure(7, 4)
@@ -63,7 +63,7 @@ for index, lang in enumerate(LANGS):
             local = language.pages(texts[index])
             strings[stem + '.lesson_pages.count'] = str(len(local))
             for i in range(count): strings[f'{stem}.lesson_pages.{i}'] = local[min(i, len(local) - 1)]
-        strings[f'create_refinery_n_reactors.ponder.plant_{ID}.header'] = TEXTS['title'][index]
+        strings[f'create_kombinat.ponder.plant_{ID}.header'] = TEXTS['title'][index]
         return strings
     edit(A / 'lang' / f'{lang}.json', change)
 print('Generated the battery bank Ponder')

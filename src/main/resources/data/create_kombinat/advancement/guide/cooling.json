@@ -1,0 +1,45 @@
+{
+  "display": {
+    "icon": {
+      "id": "create_kombinat:cooler_radiator"
+    },
+    "title": {
+      "translate": "advancement.create_kombinat.guide.cooling"
+    },
+    "description": {
+      "translate": "advancement.create_kombinat.guide.cooling.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "parent": "create_kombinat:guide/power",
+  "criteria": {
+    "cooler_radiator": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_kombinat:cooler_radiator"
+          }
+        ]
+      }
+    },
+    "open_cooling_radiator": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_kombinat:open_cooling_radiator"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "cooler_radiator",
+      "open_cooling_radiator"
+    ]
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "display": {
+    "icon": {
+      "id": "minecraft:potion"
+    },
+    "title": {
+      "translate": "advancement.create_kombinat.guide.first_breath"
+    },
+    "description": {
+      "translate": "advancement.create_kombinat.guide.first_breath.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "parent": "create_kombinat:guide/root",
+  "criteria": {
+    "toxic_gas": {
+      "trigger": "minecraft:effects_changed",
+      "conditions": {
+        "effects": {
+          "create_kombinat:toxic_gas": {}
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "toxic_gas"
+    ]
+  ]
+}

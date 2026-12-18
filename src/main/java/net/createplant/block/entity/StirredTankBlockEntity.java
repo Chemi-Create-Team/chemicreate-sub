@@ -646,8 +646,8 @@ public class StirredTankBlockEntity extends ReactorMachineBlockEntity implements
         if (net.createplant.mixture.MixtureHelper.isMixture(owner.tankInventory.getFluid())) {
             net.createplant.mixture.MixtureGoggleHelper.appendSummary(tooltip, owner.tankInventory.getFluid());return true;
         }
-        String key="stirred_tank_vessel.create_refinery_n_reactors.";
-        var status=Component.translatable(owner.module()==ReactorModule.NONE && !owner.running() && !owner.status().equals("heat") ? key+"storage" : "reactor.create_refinery_n_reactors.status."+owner.status());
+        String key="stirred_tank_vessel.create_kombinat.";
+        var status=Component.translatable(owner.module()==ReactorModule.NONE && !owner.running() && !owner.status().equals("heat") ? key+"storage" : "reactor.create_kombinat.status."+owner.status());
         tooltip.add(Component.translatable(key+"summary",status,Component.translatable(key+"lid."+(owner.width==1 ? "fixed" : owner.openTop() ? "open" : "closed")),owner.width,owner.height));
         var heat=owner.currentBurnerHeat();
         var condition=heat==com.simibubi.create.content.processing.burner.BlazeBurnerBlock.HeatLevel.SEETHING ? com.simibubi.create.content.processing.recipe.HeatCondition.SUPERHEATED : heat.isAtLeast(com.simibubi.create.content.processing.burner.BlazeBurnerBlock.HeatLevel.KINDLED) ? com.simibubi.create.content.processing.recipe.HeatCondition.HEATED : com.simibubi.create.content.processing.recipe.HeatCondition.NONE;

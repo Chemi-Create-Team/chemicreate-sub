@@ -6,8 +6,8 @@ import zlib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-ASSETS = ROOT / 'src/main/resources/assets/create_refinery_n_reactors'
-NS = 'create_refinery_n_reactors:'
+ASSETS = ROOT / 'src/main/resources/assets/create_kombinat'
+NS = 'create_kombinat:'
 MANIFEST = json.loads(Path(__file__).with_name('powder_items.json').read_text())
 SHAPE = json.loads(Path(__file__).with_name('vanilla_gunpowder_shape.json').read_text())['rows']
 SHADE = (.45, .60, .75, .85, .95, 1.05, 1.15)

@@ -1,0 +1,45 @@
+{
+  "display": {
+    "icon": {
+      "id": "create_kombinat:ammonium_nitrate"
+    },
+    "title": {
+      "translate": "advancement.create_kombinat.guide.fertilizer"
+    },
+    "description": {
+      "translate": "advancement.create_kombinat.guide.fertilizer.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "parent": "create_kombinat:guide/compressor",
+  "criteria": {
+    "ammonium_nitrate": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_kombinat:ammonium_nitrate"
+          }
+        ]
+      }
+    },
+    "ammonium_sulfate": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_kombinat:ammonium_sulfate"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "ammonium_nitrate",
+      "ammonium_sulfate"
+    ]
+  ]
+}

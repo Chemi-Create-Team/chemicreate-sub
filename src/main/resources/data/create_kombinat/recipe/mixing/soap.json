@@ -1,0 +1,22 @@
+{
+  "type": "create:mixing",
+  "ingredients": [
+    {
+      "type": "neoforge:tag",
+      "amount": 250,
+      "tag": "c:plantoil"
+    },
+    {
+      "type": "neoforge:single",
+      "amount": 250,
+      "fluid": "create_kombinat:caustic_soda_solution"
+    }
+  ],
+  "results": [
+    {
+      "id": "create_kombinat:soap",
+      "count": 2
+    }
+  ],
+  "heat_requirement": "heated"
+}

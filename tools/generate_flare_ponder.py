@@ -59,6 +59,6 @@ texts={
  '种火熄灭会泄漏未燃气体，远离火源，有毒气体还需洗涤器。')}
 for lang,i in [('en_us',0),('ja_jp',1),('zh_cn',2)]:
  p=A/f'lang/{lang}.json';raw=p.read_bytes().decode('utf-8');nl='\r\n' if '\r\n' in raw else '\n';data=json.loads(raw)
- for key,variants in texts.items():data['create_refinery_n_reactors.ponder.shared.flare_stack.'+key]=variants[i]
- data['create_refinery_n_reactors.ponder.flare_stack.header']=texts['title'][i]
+ for key,variants in texts.items():data['create_kombinat.ponder.shared.flare_stack.'+key]=variants[i]
+ data['create_kombinat.ponder.flare_stack.header']=texts['title'][i]
  p.write_bytes((json.dumps(data,ensure_ascii=False,indent=2).replace('\n',nl)+nl).encode('utf-8'))

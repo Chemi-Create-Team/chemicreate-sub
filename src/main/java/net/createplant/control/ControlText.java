@@ -7,7 +7,7 @@ import net.minecraft.world.level.Level;
 
 /** Goggle and action-bar wording shared by the valve and the panel. */
 public final class ControlText {
-    public static final String KEY="instrument.create_refinery_n_reactors.";
+    public static final String KEY="instrument.create_kombinat.";
     private ControlText() { }
     public static Component value(ControlLoop.Mode mode,float value) {
         return Component.literal(String.format(Locale.ROOT,mode==ControlLoop.Mode.PRESS ? "%.1f %s" : mode==ControlLoop.Mode.TEMP ? "%.0f %s" : "%.1f %s",value,mode.unit));

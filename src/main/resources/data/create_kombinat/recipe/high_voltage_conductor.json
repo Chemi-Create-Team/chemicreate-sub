@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "CAC",
+    " R "
+  ],
+  "key": {
+    "C": {
+      "item": "electroenergetics:heavily_insulated_wire"
+    },
+    "A": {
+      "tag": "c:ingots/aluminum"
+    },
+    "R": {
+      "tag": "create_kombinat:industrial_gaskets"
+    }
+  },
+  "result": {
+    "id": "create_kombinat:high_voltage_conductor",
+    "count": 4
+  }
+}

@@ -6,9 +6,9 @@ from pathlib import Path
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
-A = ROOT / 'atomics/src/main/resources/assets/create_refinery_n_reactors'
-D = ROOT / 'atomics/src/main/resources/data/create_refinery_n_reactors'
-NS = 'create_refinery_n_reactors:'
+A = ROOT / 'atomics/src/main/resources/assets/create_kombinat'
+D = ROOT / 'atomics/src/main/resources/data/create_kombinat'
+NS = 'create_kombinat:'
 NAMES = {
     'irradiation_cartridge': ('Irradiation Cartridge', '照射カートリッジ', '辐照组件盒'),
     'irradiated_cartridge': ('Irradiated Cartridge', '照射済みカートリッジ', '已辐照组件盒'),
@@ -53,7 +53,7 @@ def translations():
     for index, language in enumerate(('en_us', 'ja_jp', 'zh_cn')):
         path = A / 'lang' / f'{language}.json'
         strings = json.loads(path.read_text())
-        for name, values in NAMES.items(): strings['item.create_refinery_n_reactors.' + name] = values[index]
+        for name, values in NAMES.items(): strings['item.create_kombinat.' + name] = values[index]
         path.write_text(json.dumps(strings, ensure_ascii=False, indent=2) + '\n')
 
 

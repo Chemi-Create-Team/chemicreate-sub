@@ -1,0 +1,24 @@
+{
+  "type": "create:mixing",
+  "ingredients": [
+    {
+      "item": "create_kombinat:chromite"
+    },
+    {
+      "item": "create_kombinat:chromite"
+    },
+    {
+      "item": "create_kombinat:carbon_powder"
+    },
+    {
+      "item": "create_kombinat:carbon_powder"
+    }
+  ],
+  "results": [
+    {
+      "id": "create_kombinat:ferrochrome",
+      "count": 2
+    }
+  ],
+  "heat_requirement": "superheated"
+}

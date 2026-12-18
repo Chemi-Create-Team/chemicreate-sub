@@ -12,8 +12,8 @@ import math
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-ASSETS = ROOT / 'src/main/resources/assets/create_refinery_n_reactors'
-MOD = 'create_refinery_n_reactors:'
+ASSETS = ROOT / 'src/main/resources/assets/create_kombinat'
+MOD = 'create_kombinat:'
 FOLDER = 'block/centrifugal_turbomachine/'
 CASINGS = {'compressor': 'create:block/andesite_block', 'turbine': 'create:block/industrial_iron_block'}
 AX, AY = 8, 8

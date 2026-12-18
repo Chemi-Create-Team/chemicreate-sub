@@ -1,0 +1,24 @@
+{
+  "type": "create_kombinat:pressure_reaction",
+  "ingredients": [
+    {
+      "type": "neoforge:single",
+      "fluid": "create_kombinat:clarified_water",
+      "amount": 1000
+    },
+    {
+      "item": "create_kombinat:water_filter_medium"
+    }
+  ],
+  "results": [
+    {
+      "id": "minecraft:water",
+      "amount": 1000
+    },
+    {
+      "id": "create_kombinat:treatment_sludge",
+      "count": 3
+    }
+  ],
+  "processing_time": 80
+}

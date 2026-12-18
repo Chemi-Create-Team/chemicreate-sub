@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " Q ",
+    "MCM",
+    " Q "
+  ],
+  "key": {
+    "Q": {
+      "item": "minecraft:quartz"
+    },
+    "C": {
+      "item": "create_kombinat:zsm5_catalyst_core"
+    },
+    "M": {
+      "tag": "c:plates/stainless_steel"
+    }
+  },
+  "result": {
+    "id": "create_kombinat:cumene_catalyst_core",
+    "count": 1
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "parent": "create:block/steam_engine/gauge",
+  "textures": {
+    "0": "create_kombinat:block/stainless_boiler/gauge",
+    "particle": "create_kombinat:block/stainless_boiler/gauge"
+  }
+}

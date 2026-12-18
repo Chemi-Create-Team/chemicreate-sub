@@ -5,7 +5,7 @@ import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / 'tools/data/minerals'
-TEXTURES = ROOT / 'src/main/resources/assets/create_refinery_n_reactors/textures'
+TEXTURES = ROOT / 'src/main/resources/assets/create_kombinat/textures'
 ORES = ('bauxite', 'pentlandite', 'ilmenite', 'zircon', 'chromite', 'molybdenite', 'uranium', 'halite')
 ITEMS = ('uraninite', 'bauxite', 'pentlandite', 'ilmenite', 'zircon', 'chromite', 'molybdenite', 'fluorite')
 

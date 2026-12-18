@@ -12,11 +12,11 @@ FLUIDS = {
     'copper_electrolyte': ('Concentrated Copper Electrolyte', '濃縮硫酸銅電解液', '浓缩硫酸铜电解液', 'CuSO₄ + H₂SO₄ + H₂O', [], True),
 }
 TEXT = {
-    'jei.create_refinery_n_reactors.note.clarifying_two_phase': (
+    'jei.create_kombinat.note.clarifying_two_phase': (
         '%s ticks at 1–4 RPM. Light liquid: overflow weir. Heavy liquid: underflow drain.',
         '1〜4 RPMで%s tick。軽い液は越流堰、重い液は汚泥排出口から出る。',
         '1–4 RPM 时 %s tick。轻相从溢流堰流出，重相从底流排出口流出。'),
-    'jei.create_refinery_n_reactors.note.electrowinning_sx': (
+    'jei.create_kombinat.note.electrowinning_sx': (
         '4 ingots + 250 mB recycled acid per 250 mB electrolyte\n%s kJ per cycle',
         '電解液250 mB→インゴット4個\n%s kJ・希硫酸250 mBを再生',
         '电解液250 mB→金属锭4个\n%s kJ・再生稀硫酸250 mB'),
@@ -52,7 +52,7 @@ def assets():
     path.write_text(text, encoding='utf8')
     for index, lang in enumerate(('en_us', 'ja_jp', 'zh_cn')):
         p = A / f'lang/{lang}.json'; raw = p.read_bytes().decode('utf8'); nl = '\r\n' if '\r\n' in raw else '\n'; data = json.loads(raw)
-        for name, names in FLUIDS.items(): data[f'fluid.create_refinery_n_reactors.{name}'] = names[index]
+        for name, names in FLUIDS.items(): data[f'fluid.create_kombinat.{name}'] = names[index]
         for key, values in TEXT.items(): data[key] = values[index]
         p.write_bytes((json.dumps(data, ensure_ascii=False, indent=2).replace('\n', nl) + nl).encode('utf8'))
     entries = [e for e in liquid_entries() if e['name'] in FLUIDS]

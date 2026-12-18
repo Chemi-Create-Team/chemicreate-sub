@@ -6,8 +6,8 @@ import sys
 import zipfile
 from pathlib import Path
 
-A = Path('src/main/resources/assets/create_refinery_n_reactors')
-NS = 'create_refinery_n_reactors:block/tank/'
+A = Path('src/main/resources/assets/create_kombinat')
+NS = 'create_kombinat:block/tank/'
 TEXTURES = {'0': NS + 'iron_tank_top', '1': NS + 'iron_tank', '3': NS + 'iron_tank_window', '4': NS + 'iron_tank_inner',
             '5': NS + 'iron_tank_window_single', 's': NS + 'ammonia_separator', 'particle': NS + 'iron_tank'}
 # Wall planes 1 px in from the sides move to 2 px; the glass, just inside the old wall, sits in the middle of the new one.

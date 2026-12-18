@@ -5,7 +5,7 @@ the English names included so that every language file has the same keys. Run fr
 import json
 from pathlib import Path
 
-LANG = Path(__file__).resolve().parents[1] / 'src/main/resources/assets/create_refinery_n_reactors/lang'
+LANG = Path(__file__).resolve().parents[1] / 'src/main/resources/assets/create_kombinat/lang'
 COLOURS = {
     'white': ('白色', '白色'), 'orange': ('橙色', '橙色'), 'magenta': ('赤紫色', '品红色'), 'light_blue': ('空色', '淡蓝色'),
     'yellow': ('黄色', '黄色'), 'lime': ('黄緑色', '黄绿色'), 'pink': ('桃色', '粉红色'), 'gray': ('灰色', '灰色'),

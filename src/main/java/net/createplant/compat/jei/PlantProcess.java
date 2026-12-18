@@ -57,7 +57,7 @@ public record PlantProcess(
 
     public static List<PlantProcess> ammoniaSynthesis() {
         var recipe=net.createplant.chemistry.ProcessRecipe.all().stream().filter(r->r.id().equals("synthesize_ammonia")).findFirst().orElseThrow();
-        return List.of(new PlantProcess(List.of(),recipe.inputs(),List.of(new ItemStack(recipe.catalyst())),List.of(),recipe.outputs(),Component.translatable("jei.create_refinery_n_reactors.note.haber_bosch",Component.translatable("create."+recipe.requiredHeat().getTranslationKey()))));
+        return List.of(new PlantProcess(List.of(),recipe.inputs(),List.of(new ItemStack(recipe.catalyst())),List.of(),recipe.outputs(),Component.translatable("jei.create_kombinat.note.haber_bosch",Component.translatable("create."+recipe.requiredHeat().getTranslationKey()))));
     }
 
     public static PlantProcess fluids(List<FluidStack> in, List<FluidStack> out, Component note) {

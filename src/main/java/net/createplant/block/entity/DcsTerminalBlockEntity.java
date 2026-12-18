@@ -19,7 +19,7 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /** A DCS terminal's four gauge slots: the plant network each belongs to, the node it shows on its face, and the values the face draws (copied from the snapshot builder once a second). */
 public class DcsTerminalBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation, GoggleSpec.Source {
-    private static final String KEY="dcs.create_refinery_n_reactors.";
+    private static final String KEY="dcs.create_kombinat.";
 
     /** One slot. The fields below {@code nodeTag} are display values, only valid on the client after a sync. */
     public static class Slot {

@@ -64,7 +64,7 @@ public final class SeparatorDrumGameTests {
         var single=column(level,at.east(4),1);single.process(1);
         h.assertTrue(!single.ready() && port(level,single.getBlockPos(),Direction.NORTH)==null && port(level,single.getBlockPos(),Direction.UP)==null,"A single layer cannot accept feed or operate");
         var text=new java.util.ArrayList<net.minecraft.network.chat.Component>();single.addToGoggleTooltip(text,false);
-        h.assertTrue(text.toString().contains("separator.create_refinery_n_reactors.short"),"Single layer retains the short-drum explanation");h.succeed();
+        h.assertTrue(text.toString().contains("separator.create_kombinat.short"),"Single layer retains the short-drum explanation");h.succeed();
     }
 
     @GameTest(template="test_fractionation")

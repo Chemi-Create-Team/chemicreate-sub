@@ -1,0 +1,21 @@
+{
+  "type": "create_kombinat:pressure_reaction",
+  "heat_requirement": "superheated",
+  "ingredients": [
+    {
+      "type": "neoforge:single",
+      "amount": 250,
+      "fluid": "create_kombinat:ethylene_dichloride"
+    }
+  ],
+  "results": [
+    {
+      "amount": 250,
+      "id": "create_kombinat:vinyl_chloride"
+    },
+    {
+      "amount": 250,
+      "id": "create_kombinat:hydrogen_chloride"
+    }
+  ]
+}

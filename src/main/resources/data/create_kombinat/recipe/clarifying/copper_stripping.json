@@ -1,0 +1,21 @@
+{
+  "type": "create_kombinat:clarifying",
+  "processing_time": 200,
+  "ingredients": [
+    {
+      "type": "neoforge:single",
+      "fluid": "create_kombinat:copper_strip_emulsion",
+      "amount": 750
+    }
+  ],
+  "results": [
+    {
+      "id": "create_kombinat:copper_extractant",
+      "amount": 500
+    },
+    {
+      "id": "create_kombinat:copper_electrolyte",
+      "amount": 250
+    }
+  ]
+}

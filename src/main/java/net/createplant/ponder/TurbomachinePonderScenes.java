@@ -14,8 +14,8 @@ import net.minecraft.core.Direction;
 
 /** Placing, driving and feeding the 3x3x1 centrifugal gas compressor and expansion turbine. */
 public final class TurbomachinePonderScenes {
-    private static final String COMPRESSOR = "ponder.create_refinery_n_reactors.centrifugal_compressor.";
-    private static final String TURBINE = "ponder.create_refinery_n_reactors.expansion_turbine.";
+    private static final String COMPRESSOR = "ponder.create_kombinat.centrifugal_compressor.";
+    private static final String TURBINE = "ponder.create_kombinat.expansion_turbine.";
 
     private TurbomachinePonderScenes() { }
 

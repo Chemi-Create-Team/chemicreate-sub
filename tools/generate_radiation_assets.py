@@ -1,7 +1,7 @@
 from pathlib import Path
 import json
 import generate_petrochemical_ponder as ponder
-root=Path(__file__).resolve().parents[1];A=root/'src/main/resources/assets/create_refinery_n_reactors';D=root/'src/main/resources/data/create_refinery_n_reactors';NS='create_refinery_n_reactors:'
+root=Path(__file__).resolve().parents[1];A=root/'src/main/resources/assets/create_kombinat';D=root/'src/main/resources/data/create_kombinat';NS='create_kombinat:'
 def write(p,v):
  p.parent.mkdir(parents=True,exist_ok=True);p.write_text(json.dumps(v,ensure_ascii=False,indent=2)+'\n')
 def cube(a,b,t):return {'from':a,'to':b,'faces':{k:{'texture':'#'+t} for k in ['up','down','north','south','east','west']}}
@@ -27,15 +27,15 @@ for name,survey in [('personal_dosimeter',False),('survey_meter',True)]:
 tags={'water':['minecraft:water'],'steel':['minecraft:iron_block','minecraft:anvil','create:industrial_iron_block','create:weathered_iron_block',NS+'stainless_steel_block'], 'concrete':['#minecraft:concrete',NS+'industrial_concrete',NS+'industrial_concrete_slab',NS+'industrial_concrete_stairs']+[f'minecraft:{color}_concrete' for color in ['white','orange','magenta','light_blue','yellow','lime','pink','gray','light_gray','cyan','purple','blue','brown','green','red','black']], 'serpentinite':[NS+x for x in ['biological_shield','reactor_top_cap','biological_shield_drive','biological_shield_coolant_outlet','reactor_fuel_channel_tube']]}
 for k,values in tags.items():write(D/f'tags/block/radiation_shielding/{k}.json',{'replace':False,'values':[{'id':x,'required':False} for x in values]})
 text={
-'item.create_refinery_n_reactors.personal_dosimeter':('Personal dosimeter','個人線量計','个人剂量计'),
-'item.create_refinery_n_reactors.survey_meter':('Radiation survey meter','放射線サーベイメーター','辐射巡测仪'),
+'item.create_kombinat.personal_dosimeter':('Personal dosimeter','個人線量計','个人剂量计'),
+'item.create_kombinat.survey_meter':('Radiation survey meter','放射線サーベイメーター','辐射巡测仪'),
 'radiation.meter.unmeasured':('Not measured yet — hold the instrument','未測定：手に持って測定してください','尚未测量：请手持仪表'),
 'radiation.meter.dosimeter':('Lifetime %s mSv · Now %s mSv/h','生涯積算 %s mSv・現在 %s mSv/h','终生累计 %s mSv · 当前 %s mSv/h'),
 'radiation.meter.survey':('%s window: %s mSv/h','%s 窓：%s mSv/h','%s 窗：%s mSv/h'),
 'radiation.meter.committed':('Committed internal dose: %s mSv','預託内部線量：%s mSv','待积内照射剂量：%s mSv'),
 'radiation.meter.risk':('Nominal cancer-risk increment: +%s%% (statistics only)','名目がんリスク増分：+%s%%（統計表示のみ）','名义癌症风险增量：+%s%%（仅统计显示）'),
 'radiation.meter.toggle':('Right-click: open/close the beta window','右クリック：ベータ窓の開閉','右键：开关贝塔窗'),
- 'tooltip.create_refinery_n_reactors.radiation_protection':('Beta/contamination interception: %s%%; no gamma protection','β線・汚染の遮断：%s%%。γ線は防げません','贝塔与污染拦截：%s%%；不防护伽马射线')}
+ 'tooltip.create_kombinat.radiation_protection':('Beta/contamination interception: %s%%; no gamma protection','β線・汚染の遮断：%s%%。γ線は防げません','贝塔与污染拦截：%s%%；不防护伽马射线')}
 lessons={
 'radiation_measurement':{'title':('Measure radiation before handling fuel','燃料を扱う前に放射線を測る','处理燃料前测量辐射'),
 'badge':('Hold the dosimeter to read current and lifetime dose. Taking it off never resets the lifetime record.','個人線量計を手に持つと、現在の線量率と生涯積算線量を読めます。外しても記録は消えません。','手持个人剂量计查看当前剂量率和终生累计剂量，取下仪表不会清除记录。'),
@@ -49,8 +49,8 @@ for lang,i in [('en_us',0),('ja_jp',1),('zh_cn',2)]:
  p=A/f'lang/{lang}.json';d=json.loads(p.read_text())
  for k,v in text.items():d[k]=v[i]
  for scene,rows in lessons.items():
-  for k,v in rows.items():d['create_refinery_n_reactors.ponder.shared.'+scene+'.'+k]=v[i]
-  d['create_refinery_n_reactors.ponder.'+scene+'.header']=rows['title'][i]
+  for k,v in rows.items():d['create_kombinat.ponder.shared.'+scene+'.'+k]=v[i]
+  d['create_kombinat.ponder.'+scene+'.header']=rows['title'][i]
  for k in list(d):
   if 'reactor_shield_leak' in k:
    del d[k];d[k.replace('reactor_shield_leak','reactor_radiation_rate')]=('Core-port radiation (mSv/h)','炉ポート線量率（mSv/h）','堆端口剂量率（mSv/h）')[i]

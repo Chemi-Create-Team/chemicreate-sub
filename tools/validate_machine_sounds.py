@@ -15,7 +15,7 @@ import resource_roots
 from generate_machine_sounds import COMPRESSOR_SECONDS, PROFILES, RATE, SECONDS, SHORT_SECONDS
 
 ROOT = Path(__file__).resolve().parents[1]
-NAMESPACE = 'create_refinery_n_reactors'
+NAMESPACE = 'create_kombinat'
 
 
 class Info(ctypes.Structure):

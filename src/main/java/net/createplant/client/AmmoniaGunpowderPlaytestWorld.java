@@ -412,7 +412,7 @@ public final class AmmoniaGunpowderPlaytestWorld {
         DCS_NODES.put("NH3", mount(EVAPORATOR, false));
         DCS_NODES.forEach((name, pos) -> REPORT.put("dcs " + name, pos.toShortString()));
         // The room: stainless walls, a window to the plant, lanterns in the roof, a gap for a door in the east wall.
-        var wall = BuiltInRegistries.BLOCK.get(net.minecraft.resources.ResourceLocation.parse("create_refinery_n_reactors:stainless_steel_block")).defaultBlockState();
+        var wall = BuiltInRegistries.BLOCK.get(net.minecraft.resources.ResourceLocation.parse("create_kombinat:stainless_steel_block")).defaultBlockState();
         int stray = 0;
         for (int x = 12; x <= 44; x++) for (int z = 8; z <= 20; z++) for (int y = 0; y <= 7; y++) if (!level.getBlockState(at(x, y, z)).isAir()) stray++;
         LOG.info("AMMONIA GUNPOWDER control room site holds {} blocks", stray);

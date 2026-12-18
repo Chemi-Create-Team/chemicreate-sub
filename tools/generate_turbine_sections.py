@@ -2,9 +2,9 @@
 import json
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
-A=ROOT/'atomics/src/main/resources/assets/create_refinery_n_reactors'
-D=ROOT/'atomics/src/main/resources/data/create_refinery_n_reactors'
-NS='create_refinery_n_reactors:'
+A=ROOT/'atomics/src/main/resources/assets/create_kombinat'
+D=ROOT/'atomics/src/main/resources/data/create_kombinat'
+NS='create_kombinat:'
 
 
 def write(path,data):
@@ -62,18 +62,18 @@ for lang,lines in texts.items():
  data.pop('block.'+NS.replace(':','.')+'intermediate_pressure_steam_turbine',None)
  data.pop('item.'+NS.replace(':','.')+'intermediate_pressure_turbine_unit',None)
  for key,line in zip(('title','factory','place','connect','pipes','recover'),lines):
-  data['ponder.create_refinery_n_reactors.turbine_multiblock.'+key]=line
-  data['create_refinery_n_reactors.ponder.shared.turbine_multiblock.'+key]=line
- data['create_refinery_n_reactors.ponder.turbine_multiblock.header']=lines[0]
- data['turbine.create_refinery_n_reactors.sections']={'ja_jp':'断面の不足：%s / %s','en_us':'Sections required: %s / %s','zh_cn':'截面数量：%s / %s'}[lang]
+  data['ponder.create_kombinat.turbine_multiblock.'+key]=line
+  data['create_kombinat.ponder.shared.turbine_multiblock.'+key]=line
+ data['create_kombinat.ponder.turbine_multiblock.header']=lines[0]
+ data['turbine.create_kombinat.sections']={'ja_jp':'断面の不足：%s / %s','en_us':'Sections required: %s / %s','zh_cn':'截面数量：%s / %s'}[lang]
  thermal={
   'ja_jp':('二段蒸気タービン：圧力と軸出力','高圧を5断面・低圧を10断面並べ、台の高さで軸をそろえて普通のシャフトでつなぎます。','中心は回転出力、外周は配管です。高圧→低圧へ蒸気を送ります。','分離器の蒸気を高圧・低圧タービンへ、水を戻り配管へ送ります。'),
   'en_us':('Two-stage steam turbines: pressure and shaft work','Place 5 HP and 10 LP sections, align their centers with foundations, and connect ordinary shafts.','Central hubs carry shaft power; outer ports carry fluids. Pipe HP exhaust into LP.','Send separator steam through HP and LP turbines, and separated water to the return header.'),
   'zh_cn':('两级蒸汽轮机：压力与轴功','排列5个高压和10个低压截面，用基础对齐中心，并连接普通传动杆。','中心输出旋转动力，外围连接管道。蒸汽依次经过高压、低压级。','分离出的蒸汽依次送入高压、低压汽轮机，水送入回水管。')
  }[lang]
  for key,line in zip(('turbine_operation.title','turbine_operation.step_1','turbine_operation.step_2','turbine_cycle.step_1'),thermal):
-  data['create_refinery_n_reactors.ponder.shared.guide.'+key]=line
- data['create_refinery_n_reactors.ponder.plant_turbine_operation.header']=thermal[0]
+  data['create_kombinat.ponder.shared.guide.'+key]=line
+ data['create_kombinat.ponder.plant_turbine_operation.header']=thermal[0]
  write(p,data)
 p=A/'ponder/tutorials.json' ;data=json.loads(p.read_text())
 for tutorial in data:

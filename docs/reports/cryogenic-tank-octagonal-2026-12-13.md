@@ -666,3 +666,11 @@ The board's plates show the DCS tag (or the blinking alarm code) whether or not 
 ## 0.55.0 — addons removed, the quarry moved into the core
 
 The atomics, armory and logistics addons are deleted (restore from git history, last at 02f4e6d0). The quarry drive (block, block entity, conveyor, chunk loader, renderer, visual, sound, ponder, advancement, recipe, loot, lang, gametests) now lives in the core under the same ids. The quarry guide advancement's parent `guide/mining` was logistics-only, so it now hangs from `guide/fertilizer`; the quarry's uranium ore test went with atomics. build.gradle builds only the core and the api jar. 767/767 gametests pass.
+
+## 0.56.0 — mod id create_kombinat
+
+- Mod id `create_refinery_n_reactors` → `create_kombinat` everywhere: Java, assets/data folders, lang keys, recipes, tags, mixin configs, tools, and the strings inside every structure and Ponder .nbt (123 files, 3452 strings, via nbtlib). The display name and the jar's file name are unchanged.
+- TEMPORARY `registry/LegacyIdMigration.java` (delete at the public release, with its calls in CreatePlant, PlantNetworkSavedData, MixtureContents, MixtureData, GasifierBlockEntity): aliases every registry entry's old id to the new one; reads old fluid ids in saved mixtures as the new ones; moves the plant-network saved data file to its new name; holds its gametest and a world check (`-Dcreateplant.legacyCheck=<file>`).
+- Checked on the last ammonia playtest world saved under the old id, opened on a dedicated server: 718 of the mod's block entities (the same as counted in the region files), 1 597 blocks and no old-id blocks in the plant area, the 25 network nodes and the 25-node instrument board all loaded.
+- The rename changed the recipe load order, which showed that galena roasting and direct smelting (same inputs, 1 500 vs 1 000 mB oxygen) were picked by load order; vessels now try the larger fluid feed first.
+- 768/768 gametests pass (on a fresh test world; a reused one keeps old networks of the board tests' frequency).

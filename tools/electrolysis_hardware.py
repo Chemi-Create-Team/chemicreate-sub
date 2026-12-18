@@ -7,7 +7,7 @@ import zipfile
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
-MOD = 'create_refinery_n_reactors'
+MOD = 'create_kombinat'
 SIDES = ('down', 'up', 'north', 'south', 'west', 'east')
 QUADRANTS = {'steel': (0, 0), 'brass': (8, 0), 'black': (0, 8), 'iron': (8, 8)}
 TILES = ('casing', 'top', 'plate', 'inner', 'panel')

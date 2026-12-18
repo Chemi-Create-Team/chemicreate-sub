@@ -184,7 +184,7 @@ public class MolecularSieveAdsorberBlockEntity extends SmartBlockEntity implemen
     @Override public boolean addToGoggleTooltip(List<Component> text, boolean sneaking) { return true; }
 
     @Override public GoggleSpec.Readout readout() {
-        String key = "molecular_sieve_adsorber.create_refinery_n_reactors.";
+        String key = "molecular_sieve_adsorber.create_kombinat.";
         boolean running = status.equals("running");
         var tanks = List.of(GoggleSpec.slot("feed", feed.getFluid(), feed.getCapacity()), GoggleSpec.slot("dry", dry.getFluid(), dry.getCapacity()),
             GoggleSpec.slot("regen", regen.getFluid(), regen.getCapacity()), GoggleSpec.slot("vent", vent.getFluid(), vent.getCapacity()));

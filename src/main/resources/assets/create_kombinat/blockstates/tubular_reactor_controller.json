@@ -1,0 +1,23 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "create_kombinat:block/tubular_reactor",
+      "x": 90
+    },
+    "facing=east": {
+      "model": "create_kombinat:block/tubular_reactor",
+      "x": 90,
+      "y": 90
+    },
+    "facing=south": {
+      "model": "create_kombinat:block/tubular_reactor",
+      "x": 90,
+      "y": 180
+    },
+    "facing=west": {
+      "model": "create_kombinat:block/tubular_reactor",
+      "x": 90,
+      "y": 270
+    }
+  }
+}

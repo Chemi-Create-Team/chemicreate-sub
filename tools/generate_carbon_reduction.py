@@ -8,7 +8,7 @@ steel is made from; its iron counts towards the steel. Run from the repository r
 from PIL import Image
 from generate_reactor_assets import A, D, NS, write
 
-TEXTS = {'item.create_refinery_n_reactors.ferrochrome': ('Ferrochrome', 'フェロクロム', '铬铁')}
+TEXTS = {'item.create_kombinat.ferrochrome': ('Ferrochrome', 'フェロクロム', '铬铁')}
 
 
 def mixing(name, ingredients, results, heat):

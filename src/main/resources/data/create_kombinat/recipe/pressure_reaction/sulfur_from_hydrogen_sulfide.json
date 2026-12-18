@@ -1,0 +1,26 @@
+{
+  "type": "create_kombinat:pressure_reaction",
+  "heat_requirement": "heated",
+  "ingredients": [
+    {
+      "type": "neoforge:single",
+      "amount": 1000,
+      "fluid": "create_kombinat:hydrogen_sulfide"
+    },
+    {
+      "type": "neoforge:single",
+      "amount": 500,
+      "fluid": "create_kombinat:sulfur_dioxide"
+    }
+  ],
+  "results": [
+    {
+      "id": "create_kombinat:sulfur_dust",
+      "count": 3
+    },
+    {
+      "amount": 200,
+      "id": "minecraft:water"
+    }
+  ]
+}

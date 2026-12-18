@@ -31,7 +31,7 @@ import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 public class SmartBoilerControllerBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation, GoggleSpec.Source {
     /** Setting in 0.1 MPa steps (absolute), from just over atmospheric to the boiler's rating. */
     public static final int MIN_TENTHS = 2, MAX_TENTHS = 60;
-    private static final String K = "smart_boiler_controller.create_refinery_n_reactors.";
+    private static final String K = "smart_boiler_controller.create_kombinat.";
     private ScrollValueBehaviour target;
 
     public SmartBoilerControllerBlockEntity(BlockPos pos, BlockState state) { super(CEPressure.BOILER_CONTROLLER_ENTITY.get(), pos, state); }

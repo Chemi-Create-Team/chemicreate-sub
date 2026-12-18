@@ -11,7 +11,7 @@ import zipfile
 from pathlib import Path
 from PIL import Image
 
-TEXTURES = Path(__file__).resolve().parents[1] / 'src/main/resources/assets/create_refinery_n_reactors/textures/block'
+TEXTURES = Path(__file__).resolve().parents[1] / 'src/main/resources/assets/create_kombinat/textures/block'
 # Each dye's hue and mean saturation, measured from the textures the flywheel had before it took Create's look; the default stands for yellow.
 DYES = {
     'white': (.458, .017), 'orange': (.075, .658), 'magenta': (.847, .427), 'light_blue': (.54, .527), 'lime': (.237, .591),

@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[1]
-NS='create_refinery_n_reactors'
+NS='create_kombinat'
 A=ROOT/'src/main/resources/assets'/NS
 D=ROOT/'src/main/resources/data'/NS
 # The flamethrower and liquid sprayer belong to the armory addon; the extinguisher stays in core.
@@ -243,7 +243,7 @@ def acid_burn():
     path=A/'textures/mob_effect';path.mkdir(parents=True,exist_ok=True);image.save(path/'acid_burn.png')
     for language,name in (('en_us','Acid Burn'),('ja_jp','薬傷'),('zh_cn','酸灼伤')):
         lang=A/'lang'/f'{language}.json';strings=json.loads(lang.read_text())
-        strings['effect.create_refinery_n_reactors.acid_burn']=name
+        strings['effect.create_kombinat.acid_burn']=name
         lang.write_text(json.dumps(strings,ensure_ascii=False,indent=2)+'\n')
 
 if __name__=='__main__':

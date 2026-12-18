@@ -18,12 +18,12 @@ FLUIDS = {
     'vinyl_chloride': ('Vinyl Chloride', '塩化ビニル', '氯乙烯'),
 }
 NAMES = {
-    'block.create_refinery_n_reactors.halite_ore': ('Halite Ore', '岩塩鉱石', '岩盐矿石'),
-    'block.create_refinery_n_reactors.deepslate_halite_ore': ('Deepslate Halite Ore', '深層岩塩鉱石', '深板岩岩盐矿石'),
-    'item.create_refinery_n_reactors.salt': ('Salt', '塩', '盐'),
-    'item.create_refinery_n_reactors.pvc_resin': ('PVC Resin', '塩化ビニル樹脂', '聚氯乙烯树脂'),
-    'message.create_refinery_n_reactors.tank_casing.salt': ('Salt dried from sea water: %s', '海水から取れた塩：%s個', '海水晒出的盐：%s'),
-    'jei.create_refinery_n_reactors.note.electrolysis_brine_diaphragm':
+    'block.create_kombinat.halite_ore': ('Halite Ore', '岩塩鉱石', '岩盐矿石'),
+    'block.create_kombinat.deepslate_halite_ore': ('Deepslate Halite Ore', '深層岩塩鉱石', '深板岩岩盐矿石'),
+    'item.create_kombinat.salt': ('Salt', '塩', '盐'),
+    'item.create_kombinat.pvc_resin': ('PVC Resin', '塩化ビニル樹脂', '聚氯乙烯树脂'),
+    'message.create_kombinat.tank_casing.salt': ('Salt dried from sea water: %s', '海水から取れた塩：%s個', '海水晒出的盐：%s'),
+    'jei.create_kombinat.note.electrolysis_brine_diaphragm':
         ('One plate for %s ticks, %s kJ. One asbestos per 10,000 mB brine; caustic soda is one-quarter higher.',
          '極板1枚・%s tick・%s kJ。塩水10,000 mBごとに石綿1個を使い、苛性ソーダ液は1.25倍',
          '每块电极运行%s tick、消耗%s kJ。每10,000 mB盐水消耗1个石棉，烧碱增至1.25倍'),
@@ -104,7 +104,7 @@ def translations():
     for language, index in (('en_us', 0), ('ja_jp', 1), ('zh_cn', 2)):
         path = A / 'lang' / f'{language}.json'; raw = path.read_bytes().decode('utf8'); nl = '\r\n' if '\r\n' in raw else '\n'; data = json.loads(raw)
         for key, names in NAMES.items(): data[key] = names[index]
-        for id, names in FLUIDS.items(): data[f'fluid.create_refinery_n_reactors.{id}'] = names[index]
+        for id, names in FLUIDS.items(): data[f'fluid.create_kombinat.{id}'] = names[index]
         path.write_bytes((json.dumps(data, ensure_ascii=False, indent=2).replace('\n', nl) + nl).encode('utf8'))
 
 

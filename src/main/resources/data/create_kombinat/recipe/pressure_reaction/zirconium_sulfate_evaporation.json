@@ -1,0 +1,25 @@
+{
+  "type": "create_kombinat:pressure_reaction",
+  "heat_requirement": "heated",
+  "reuse_liquid_products": true,
+  "ingredients": [
+    {
+      "type": "neoforge:single",
+      "amount": 500,
+      "fluid": "create_kombinat:zirconium_sulfate_solution"
+    }
+  ],
+  "results": [
+    {
+      "id": "create_kombinat:zirconium_sulfate_hydrate"
+    },
+    {
+      "id": "minecraft:water",
+      "amount": 534000,
+      "components": {
+        "create_kombinat:temperature_k": 573.15,
+        "create_kombinat:pressure_pa": 101325
+      }
+    }
+  ]
+}

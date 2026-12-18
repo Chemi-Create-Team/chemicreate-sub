@@ -10,8 +10,8 @@ from minecraft_style import pixels, PALETTE, grain, metal_pixel
 from powder_assets import write_powder_item
 
 ROOT = Path(__file__).resolve().parents[1]
-A = ROOT/'src/main/resources/assets/create_refinery_n_reactors'
-NS = 'create_refinery_n_reactors:'
+A = ROOT/'src/main/resources/assets/create_kombinat'
+NS = 'create_kombinat:'
 
 def write(path, obj):
     path.parent.mkdir(parents=True, exist_ok=True)

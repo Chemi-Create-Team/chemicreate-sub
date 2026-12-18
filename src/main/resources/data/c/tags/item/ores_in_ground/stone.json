@@ -1,15 +1,15 @@
 {
   "replace": false,
   "values": [
-    "create_refinery_n_reactors:bauxite_ore",
-    "create_refinery_n_reactors:pentlandite_ore",
-    "create_refinery_n_reactors:ilmenite_ore",
-    "create_refinery_n_reactors:zircon_ore",
-    "create_refinery_n_reactors:chromite_ore",
-    "create_refinery_n_reactors:molybdenite_ore",
-    "create_refinery_n_reactors:halite_ore",
-    "create_refinery_n_reactors:cassiterite_ore",
-    "create_refinery_n_reactors:spodumene_ore",
-    "create_refinery_n_reactors:galena_ore"
+    "create_kombinat:bauxite_ore",
+    "create_kombinat:pentlandite_ore",
+    "create_kombinat:ilmenite_ore",
+    "create_kombinat:zircon_ore",
+    "create_kombinat:chromite_ore",
+    "create_kombinat:molybdenite_ore",
+    "create_kombinat:halite_ore",
+    "create_kombinat:cassiterite_ore",
+    "create_kombinat:spodumene_ore",
+    "create_kombinat:galena_ore"
   ]
 }

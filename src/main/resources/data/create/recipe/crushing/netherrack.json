@@ -18,7 +18,7 @@
   "results": [
     {
       "chance": 0.3,
-      "id": "create_refinery_n_reactors:sulfur_dust"
+      "id": "create_kombinat:sulfur_dust"
     },
     {
       "id": "create:cinder_flour"

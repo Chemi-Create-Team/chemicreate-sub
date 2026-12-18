@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-NAMESPACE = 'create_refinery_n_reactors'
+NAMESPACE = 'create_kombinat'
 ROOTS = [ROOT / base / 'src/main/resources/assets' / NAMESPACE for base in ('.', 'atomics', 'logistics', 'armory')]
 
 

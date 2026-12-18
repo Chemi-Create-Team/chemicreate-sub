@@ -1,0 +1,24 @@
+{
+  "type": "create:mixing",
+  "ingredients": [
+    {
+      "item": "create_kombinat:urea"
+    },
+    {
+      "item": "create_kombinat:phosphate_fertilizer"
+    },
+    {
+      "item": "create_kombinat:potash"
+    },
+    {
+      "item": "create_kombinat:magnesium_sulfate"
+    }
+  ],
+  "results": [
+    {
+      "id": "create_kombinat:npk_fertilizer",
+      "count": 3
+    }
+  ],
+  "processing_time": 100
+}

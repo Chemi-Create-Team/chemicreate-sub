@@ -1,0 +1,250 @@
+[
+  {
+    "id": "hydrocrack_paraffin",
+    "machine": "REACTION_VESSEL",
+    "ticks": 125,
+    "inputs": [
+      {
+        "fluid": "create_kombinat:molten_paraffin",
+        "amount": 150
+      },
+      {
+        "fluid": "create_kombinat:hydrogen_gas",
+        "amount": 250,
+        "condition": {"phase": "gas", "min_pressure_pa": 6000000}
+      }
+    ],
+    "outputs": [
+      {
+        "fluid": "create_kombinat:synthetic_naphtha",
+        "amount": 100
+      },
+      {
+        "fluid": "create_kombinat:ft_offgas",
+        "amount": 50
+      }
+    ],
+    "catalyst": "create_kombinat:platinum_zeolite_core",
+    "heat": "SUPERHEATED"
+  },
+  {
+    "id": "hydrocrack_residual_fuel",
+    "machine": "REACTION_VESSEL",
+    "ticks": 155,
+    "inputs": [
+      {
+        "fluid": "create_kombinat:heavy_oil",
+        "amount": 500
+      },
+      {
+        "fluid": "create_kombinat:hydrogen_gas",
+        "amount": 500,
+        "condition": {"phase": "gas", "min_pressure_pa": 6000000}
+      }
+    ],
+    "outputs": [
+      {
+        "fluid": "create_kombinat:synthetic_naphtha",
+        "amount": 350
+      },
+      {
+        "fluid": "create_kombinat:ft_offgas",
+        "amount": 150
+      }
+    ],
+    "catalyst": "create_kombinat:platinum_zeolite_core",
+    "heat": "SUPERHEATED"
+  },
+  {
+    "id": "separate_btx",
+    "machine": "FRACTION_SEPARATOR",
+    "ticks": 95,
+    "inputs": [
+      {
+        "fluid": "create_kombinat:btx",
+        "amount": 300
+      }
+    ],
+    "outputs": [
+      {
+        "fluid": "create_kombinat:benzene",
+        "amount": 140
+      },
+      {
+        "fluid": "create_kombinat:toluene",
+        "amount": 100
+      },
+      {
+        "fluid": "create_kombinat:xylene",
+        "amount": 60
+      }
+    ]
+  },
+  {
+    "id": "make_ethylbenzene",
+    "machine": "REACTION_VESSEL",
+    "ticks": 110,
+    "inputs": [
+      {
+        "fluid": "create_kombinat:benzene",
+        "amount": 140
+      },
+      {
+        "fluid": "create_kombinat:ethylene",
+        "amount": 150
+      }
+    ],
+    "outputs": [
+      {
+        "fluid": "create_kombinat:ethylbenzene",
+        "amount": 240
+      }
+    ],
+    "catalyst": "create_kombinat:zsm5_catalyst_core",
+    "heat": "HEATED"
+  },
+  {
+    "id": "make_styrene",
+    "machine": "REACTION_VESSEL",
+    "ticks": 130,
+    "inputs": [
+      {
+        "fluid": "create_kombinat:ethylbenzene",
+        "amount": 240
+      }
+    ],
+    "outputs": [
+      {
+        "fluid": "create_kombinat:styrene",
+        "amount": 200
+      },
+      {
+        "fluid": "create_kombinat:hydrogen_gas",
+        "amount": 40
+      }
+    ],
+    "catalyst": "create_kombinat:iron_catalyst",
+    "heat": "SUPERHEATED"
+  },
+  {
+    "id": "separate_butadiene",
+    "machine": "FRACTION_SEPARATOR",
+    "ticks": 90,
+    "inputs": [
+      {
+        "fluid": "create_kombinat:synthetic_naphtha",
+        "amount": 150
+      }
+    ],
+    "outputs": [
+      {
+        "fluid": "create_kombinat:butadiene",
+        "amount": 100
+      },
+      {
+        "fluid": "create_kombinat:hexane",
+        "amount": 25
+      },
+      {
+        "fluid": "create_kombinat:low_sulfur_diesel",
+        "amount": 25
+      }
+    ]
+  },
+  {
+    "id": "make_cumene",
+    "machine": "REACTION_VESSEL",
+    "ticks": 105,
+    "inputs": [
+      {
+        "fluid": "create_kombinat:benzene",
+        "amount": 140
+      },
+      {
+        "fluid": "create_kombinat:propylene",
+        "amount": 100
+      }
+    ],
+    "outputs": [
+      {
+        "fluid": "create_kombinat:cumene",
+        "amount": 200
+      }
+    ],
+    "catalyst": "create_kombinat:cumene_catalyst_core",
+    "heat": "HEATED"
+  },
+  {
+    "id": "oxidize_cumene",
+    "machine": "REACTION_VESSEL",
+    "ticks": 100,
+    "inputs": [
+      {
+        "fluid": "create_kombinat:cumene",
+        "amount": 200
+      },
+      {
+        "fluid": "create_kombinat:oxygen_gas",
+        "amount": 100
+      }
+    ],
+    "outputs": [
+      {
+        "fluid": "create_kombinat:cumene_process_liquor",
+        "amount": 250
+      }
+    ],
+    "catalyst": "create_kombinat:oxidation_catalyst",
+    "heat": "HEATED"
+  },
+  {
+    "id": "split_cumene_liquor",
+    "machine": "REACTION_VESSEL",
+    "ticks": 110,
+    "inputs": [
+      {
+        "fluid": "create_kombinat:cumene_process_liquor",
+        "amount": 250
+      },
+      {
+        "fluid": "create_kombinat:sulfuric_acid",
+        "amount": 50
+      }
+    ],
+    "outputs": [
+      {
+        "fluid": "create_kombinat:phenol",
+        "amount": 150
+      },
+      {
+        "fluid": "create_kombinat:acetone",
+        "amount": 100
+      }
+    ],
+    "catalyst": "create_kombinat:cumene_catalyst_core",
+    "heat": "HEATED"
+  },
+  {
+    "id": "oxidize_methanol",
+    "machine": "REACTION_VESSEL",
+    "ticks": 100,
+    "inputs": [
+      {
+        "fluid": "create_kombinat:methanol",
+        "amount": 250
+      },
+      {
+        "fluid": "create_kombinat:oxygen_gas",
+        "amount": 100
+      }
+    ],
+    "outputs": [
+      {
+        "fluid": "create_kombinat:formaldehyde_solution",
+        "amount": 250
+      }
+    ],
+    "catalyst": "create_kombinat:oxidation_catalyst",
+    "heat": "HEATED"
+  }
+]

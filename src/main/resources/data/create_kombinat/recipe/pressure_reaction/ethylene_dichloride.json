@@ -1,0 +1,21 @@
+{
+  "type": "create_kombinat:pressure_reaction",
+  "ingredients": [
+    {
+      "type": "neoforge:single",
+      "amount": 250,
+      "fluid": "create_kombinat:ethylene"
+    },
+    {
+      "type": "neoforge:single",
+      "amount": 250,
+      "fluid": "create_kombinat:chlorine"
+    }
+  ],
+  "results": [
+    {
+      "amount": 250,
+      "id": "create_kombinat:ethylene_dichloride"
+    }
+  ]
+}

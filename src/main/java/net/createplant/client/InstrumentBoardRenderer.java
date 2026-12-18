@@ -62,7 +62,7 @@ public class InstrumentBoardRenderer extends SafeBlockEntityRenderer<InstrumentB
         pose.mulPose(Axis.YP.rotationDegrees(-facing.toYRot()));
         fittings(be,pose,buffers,light);
         for (int i=0;i<be.nodes.size();i++) gauge(be,i,be.nodes.get(i),pose,buffers,tick);
-        if (be.nodes.isEmpty()) message(pose,buffers,be.required>0 ? Component.translatable("gp.create_refinery_n_reactors.too_small",be.required) : Component.translatable("gp.create_refinery_n_reactors.empty"),(be.w-1)/2f,(be.h-1)/2f,be.w-.3f,.085f,be.required>0 ? WARN : TEXT);
+        if (be.nodes.isEmpty()) message(pose,buffers,be.required>0 ? Component.translatable("gp.create_kombinat.too_small",be.required) : Component.translatable("gp.create_kombinat.empty"),(be.w-1)/2f,(be.h-1)/2f,be.w-.3f,.085f,be.required>0 ? WARN : TEXT);
         pose.popPose();
     }
 
@@ -270,7 +270,7 @@ public class InstrumentBoardRenderer extends SafeBlockEntityRenderer<InstrumentB
     private static float cy(int slotY) { return -.5f+(slotY+.5f)*.5f; }
 
     /** The P&ID symbols, 32 px cells four to a row, eight rows: DeviceType order; the hand valve, the relief valve, a white cell for tinted quads; then the stirred tank, its agitator and the reaction tower; cells 20 and 21 together hold the long shell-and-tube exchanger. */
-    private static final ResourceLocation SYMBOLS=ResourceLocation.fromNamespaceAndPath("create_refinery_n_reactors","textures/gui/instrument_board_symbols.png");
+    private static final ResourceLocation SYMBOLS=ResourceLocation.fromNamespaceAndPath("create_kombinat","textures/gui/instrument_board_symbols.png");
     private static final int HAND_VALVE=12,RELIEF_VALVE=13,WHITE=15,STIRRED=16,AGITATOR=17,TOWER=18,EXCHANGER=20;
     /** The symbol's size and lift above the slot centre, the tag plate's height and widest width, in panel pixels; the tank's level colour. */
     private static final float SYMBOL=11f,LIFT=1.5f,PLATE_H=4.4f,PLATE_W=15.5f;

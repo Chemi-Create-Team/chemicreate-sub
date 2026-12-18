@@ -82,7 +82,7 @@ def translations(selected=None):
     for language, index in (('en_us', 0), ('ja_jp', 1), ('zh_cn', 2)):
         path = A / 'lang' / f'{language}.json'; raw = path.read_bytes().decode('utf8'); nl = '\r\n' if '\r\n' in raw else '\n'; strings = json.loads(raw)
         for name, (*_, names) in BLOCKS.items():
-            if not selected or name in selected: strings[f'block.create_refinery_n_reactors.{name}'] = names[index]
+            if not selected or name in selected: strings[f'block.create_kombinat.{name}'] = names[index]
         path.write_bytes((json.dumps(strings, ensure_ascii=False, indent=2).replace('\n', nl) + nl).encode('utf8'))
 
 

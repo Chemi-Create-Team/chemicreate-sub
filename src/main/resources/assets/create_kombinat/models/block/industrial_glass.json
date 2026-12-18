@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "create_kombinat:block/petrochemical/industrial_glass"
+  },
+  "render_type": "minecraft:cutout"
+}

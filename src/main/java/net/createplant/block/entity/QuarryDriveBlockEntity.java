@@ -55,7 +55,7 @@ public class QuarryDriveBlockEntity extends SplitShaftBlockEntity implements IHa
 
     public static final int SLOTS = 27;
     public static final int WORK_STEPS = 8;
-    private static final String KEY = "crane.create_refinery_n_reactors.";
+    private static final String KEY = "crane.create_kombinat.";
     private static final ItemStack PICKAXE = new ItemStack(Items.IRON_PICKAXE);
     private static final double EPSILON = 1e-3;
     private static final int ETA_SAMPLE_TICKS = 40;

@@ -1,0 +1,21 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "create_kombinat:block/chemical/cast_iron",
+    "fins": "create_kombinat:block/fin_fan/radiator_fin_panel",
+    "header": "create_kombinat:block/forced_draft_cooler/header",
+    "galvanized": "create_kombinat:block/forced_draft_cooler/galvanized",
+    "tube": "create_kombinat:block/forced_draft_cooler/finned_tube",
+    "blade": "create_kombinat:block/forced_draft_cooler/blade",
+    "hub_steel": "create_kombinat:block/stainless_steel_block",
+    "copper": "create:block/copper_casing",
+    "iron": "create_kombinat:block/chemical/cast_iron",
+    "frame": "create_kombinat:block/chemical/fan_shroud_wall",
+    "steel": "create_kombinat:block/chemical/fan_blade",
+    "flange": "create_kombinat:block/chemical/fan_hub",
+    "shaft": "create:block/axis",
+    "grate": "create_kombinat:block/transmission_tower/grate",
+    "dark": "create_kombinat:block/chemical/radiator_grille",
+    "bearing": "create_kombinat:block/chemical/radiator_drive"
+  }
+}

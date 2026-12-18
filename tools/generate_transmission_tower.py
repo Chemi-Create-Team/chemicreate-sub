@@ -7,7 +7,7 @@ from PIL import Image, ImageDraw
 import generate_petrochemical_ponder as ponder
 
 ROOT = Path(__file__).resolve().parents[1]
-NS = 'create_refinery_n_reactors'
+NS = 'create_kombinat'
 ASSETS = ROOT / 'src/main/resources/assets' / NS
 DATA = ROOT / 'src/main/resources/data' / NS
 NAME = 'transmission_tower'

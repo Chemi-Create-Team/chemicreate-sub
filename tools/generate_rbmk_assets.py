@@ -530,60 +530,60 @@ def data():
         {'type': 'minecraft:biome'}]})
     write(D / 'neoforge/biome_modifier/serpentinite.json', {'type': 'neoforge:add_features', 'biomes': '#minecraft:is_overworld', 'features': NS + 'serpentinite',
                                                             'step': 'underground_ores'})
-    write(D / 'damage_type/acute_radiation_syndrome.json', {'message_id': 'create_refinery_n_reactors.acute_radiation_syndrome', 'scaling': 'never', 'exhaustion': 0.0})
+    write(D / 'damage_type/acute_radiation_syndrome.json', {'message_id': 'create_kombinat.acute_radiation_syndrome', 'scaling': 'never', 'exhaustion': 0.0})
     for name in ('bypasses_armor', 'bypasses_shield', 'no_knockback'):
         write(A.parents[1] / f'data/minecraft/tags/damage_type/{name}.json', {'replace': False, 'values': [NS + 'acute_radiation_syndrome']})
 
 
 NAMES = {
-    'block.create_refinery_n_reactors.reactor_graphite': ('Graphite Moderator', '黒鉛減速材'),
-    'block.create_refinery_n_reactors.reactor_fuel_channel': ('Fuel Channel Block', '燃料チャネルブロック'),
-    'block.create_refinery_n_reactors.reactor_fuel_channel_tube': ('Fuel Channel Tube', '燃料チャネル上部管'),
-    'block.create_refinery_n_reactors.serpentinite': ('Serpentinite', '蛇紋岩'),
-    'block.create_refinery_n_reactors.biological_shield': ('Biological Shield', 'バイオロジカルシールド'),
-    'block.create_refinery_n_reactors.biological_shield_drive': ('Biological Shield Rotation Input', 'バイオシールド回転動力入力部'),
-    'block.create_refinery_n_reactors.biological_shield_coolant_outlet': ('Biological Shield Coolant Outlet', 'バイオシールド冷媒出力部'),
-    'block.create_refinery_n_reactors.reactor_top_cap': ('Reactor Top Cap', '原子炉上部キャップ'),
-    'block.create_refinery_n_reactors.fuel_pool': ('Fuel Pool', '燃料プール'),
-    'block.create_refinery_n_reactors.reactor_feed_bundle': ('Feed Tube Bundle', '給水細管束'),
-    'block.create_refinery_n_reactors.control_rod_link': ('Control Rod Link', '制御棒リンク'),
-    'block.create_refinery_n_reactors.control_rod_controller': ('Control Rod Controller', '制御棒コントローラー'),
-    'block.create_refinery_n_reactors.reactor_control_console': ('Reactor Control Console', '原子炉制御卓'),
-    'control_rod_link.create_refinery_n_reactors.setting': ('Sending depth %s of 100', '送信中の挿入深度 %s／100'),
-    'control_rod_link.create_refinery_n_reactors.idle': ('No controller attached', 'コントローラー未接続'),
-    'control_rod_controller.create_refinery_n_reactors.setting': ('Rod depth (0 out, 100 in)', '制御棒挿入深度（0＝全引抜、100＝全挿入）'),
-    'reactor_control_console.create_refinery_n_reactors.status.linked': ('Reactor linked: %s', '原子炉接続：%s'),
-    'reactor_control_console.create_refinery_n_reactors.status.missing': ('Complete desk; target it from a Create Display Link', '制御卓は完成、Createのディスプレイリンク未接続'),
-    'reactor_control_console.create_refinery_n_reactors.status.unlinked': ('Display Link source has no formed reactor', 'ディスプレイリンクの情報源に形成済み原子炉なし'),
-    'reactor_control_console.create_refinery_n_reactors.status.ambiguous': ('Display Links target this room from multiple reactors', '複数原子炉のディスプレイリンクが同じ制御室を指定'),
-    'reactor_control_console.create_refinery_n_reactors.status.incomplete': ('Incomplete control desk', '制御卓が未完成'),
-    'reactor_control_console.create_refinery_n_reactors.incomplete': ('Complete the 6 x 2 desk and both 5 x 5 wall panels first', '先に6×2の制御卓と2面の5×5壁面パネルを完成させてください'),
-    'reactor_control_console.create_refinery_n_reactors.no_display_link': ('Target this desk from a Create Display Link attached to the reactor', '原子炉に付けたCreateのディスプレイリンクからこの制御卓を指定してください'),
-    'reactor_control_console.create_refinery_n_reactors.no_core': ('The Display Link source is not a loaded formed reactor', 'ディスプレイリンクの情報源が読み込み済みの形成炉心ではありません'),
-    'reactor_control_console.create_refinery_n_reactors.ambiguous_link': ('Only one reactor may target a control room', '1つの制御室を指定できる原子炉は1基だけです'),
-    'reactor_control_console.create_refinery_n_reactors.selected': ('Selected rod X%s Z%s / position %s; target %s%%', '制御棒 X%s Z%s／区画%sを選択、目標%s%%'),
-    'reactor_control_console.create_refinery_n_reactors.released': ('Rod X%s Z%s / position %s returned to cap control', '制御棒 X%s Z%s／区画%sをキャップ制御に戻しました'),
-    'reactor_control_console.create_refinery_n_reactors.no_selection': ('No individually controlled rod is selected', '個別制御中の制御棒が選択されていません'),
-    'reactor_control_console.create_refinery_n_reactors.az5_pressed': ('AZ-5 pressed: emergency insertion latched', 'AZ-5作動：緊急全挿入をラッチ'),
-    'reactor_control_console.create_refinery_n_reactors.az5_reset': ('AZ-5 desk latch reset', 'AZ-5制御卓ラッチを解除'),
-    'reactor_control_console.create_refinery_n_reactors.goggle.no_selection': ('Core map: click a control-rod lamp', '炉心マップ：制御棒ランプをクリック'),
-    'reactor_control_console.create_refinery_n_reactors.goggle.selection': ('Selected X%s Z%s, fine position %s of 4', '選択 X%s Z%s、4区画中%s番'),
-    'reactor_control_console.create_refinery_n_reactors.goggle.rod': ('Actual %s%%; target %s%%', '実深度 %s%%、目標 %s%%'),
-    'reactor_control_console.create_refinery_n_reactors.goggle.az5_active': ('AZ-5 ACTIVE: every rod commanded fully in', 'AZ-5 作動中：全制御棒を全挿入'),
-    'reactor_control_console.create_refinery_n_reactors.goggle.az5_ready': ('AZ-5 ready; sneak-use the button to reset', 'AZ-5 待機、スニーク操作でリセット'),
-    'reactor_control_console.create_refinery_n_reactors.cap_control': ('cap', 'キャップ'),
-    'fuel_pool.create_refinery_n_reactors.rods': ('Fuel rods: %s fresh, %s spent of %s places', '燃料棒 新%s・使用済%s／%s本'),
-    'item.create_refinery_n_reactors.fuel_rod': ('Fuel Rod', '燃料棒'),
-    'item.create_refinery_n_reactors.spent_fuel_rod': ('Spent Fuel Rod', '使用済み燃料棒'),
-    'item.create_refinery_n_reactors.control_rod': ('Control Rod', '制御棒'),
-    'item.create_refinery_n_reactors.spent_control_rod': ('Spent Control Rod', '使用済み制御棒'),
-    'death.attack.create_refinery_n_reactors.acute_radiation_syndrome': ('%1$s died of acute radiation syndrome', '%1$sは急性放射線障害で死亡した'),
-    'death.attack.create_refinery_n_reactors.acute_radiation_syndrome.player': ('%1$s died of acute radiation syndrome', '%1$sは急性放射線障害で死亡した'),
-    'radiation.create_refinery_n_reactors.stage.1': ('You feel sick to your stomach', '吐き気がする'),
-    'radiation.create_refinery_n_reactors.stage.2': ('Your head is spinning', 'めまいがする'),
-    'radiation.create_refinery_n_reactors.stage.3': ('You are weak and feverish', '体に力が入らず、熱がある'),
-    'radiation.create_refinery_n_reactors.stage.4': ('Acute radiation syndrome: your body is failing', '急性放射線障害：体が衰弱していく'),
-    'radiation.create_refinery_n_reactors.stage.5': ('A lethal dose of radiation', '致死量の放射線を浴びた'),
+    'block.create_kombinat.reactor_graphite': ('Graphite Moderator', '黒鉛減速材'),
+    'block.create_kombinat.reactor_fuel_channel': ('Fuel Channel Block', '燃料チャネルブロック'),
+    'block.create_kombinat.reactor_fuel_channel_tube': ('Fuel Channel Tube', '燃料チャネル上部管'),
+    'block.create_kombinat.serpentinite': ('Serpentinite', '蛇紋岩'),
+    'block.create_kombinat.biological_shield': ('Biological Shield', 'バイオロジカルシールド'),
+    'block.create_kombinat.biological_shield_drive': ('Biological Shield Rotation Input', 'バイオシールド回転動力入力部'),
+    'block.create_kombinat.biological_shield_coolant_outlet': ('Biological Shield Coolant Outlet', 'バイオシールド冷媒出力部'),
+    'block.create_kombinat.reactor_top_cap': ('Reactor Top Cap', '原子炉上部キャップ'),
+    'block.create_kombinat.fuel_pool': ('Fuel Pool', '燃料プール'),
+    'block.create_kombinat.reactor_feed_bundle': ('Feed Tube Bundle', '給水細管束'),
+    'block.create_kombinat.control_rod_link': ('Control Rod Link', '制御棒リンク'),
+    'block.create_kombinat.control_rod_controller': ('Control Rod Controller', '制御棒コントローラー'),
+    'block.create_kombinat.reactor_control_console': ('Reactor Control Console', '原子炉制御卓'),
+    'control_rod_link.create_kombinat.setting': ('Sending depth %s of 100', '送信中の挿入深度 %s／100'),
+    'control_rod_link.create_kombinat.idle': ('No controller attached', 'コントローラー未接続'),
+    'control_rod_controller.create_kombinat.setting': ('Rod depth (0 out, 100 in)', '制御棒挿入深度（0＝全引抜、100＝全挿入）'),
+    'reactor_control_console.create_kombinat.status.linked': ('Reactor linked: %s', '原子炉接続：%s'),
+    'reactor_control_console.create_kombinat.status.missing': ('Complete desk; target it from a Create Display Link', '制御卓は完成、Createのディスプレイリンク未接続'),
+    'reactor_control_console.create_kombinat.status.unlinked': ('Display Link source has no formed reactor', 'ディスプレイリンクの情報源に形成済み原子炉なし'),
+    'reactor_control_console.create_kombinat.status.ambiguous': ('Display Links target this room from multiple reactors', '複数原子炉のディスプレイリンクが同じ制御室を指定'),
+    'reactor_control_console.create_kombinat.status.incomplete': ('Incomplete control desk', '制御卓が未完成'),
+    'reactor_control_console.create_kombinat.incomplete': ('Complete the 6 x 2 desk and both 5 x 5 wall panels first', '先に6×2の制御卓と2面の5×5壁面パネルを完成させてください'),
+    'reactor_control_console.create_kombinat.no_display_link': ('Target this desk from a Create Display Link attached to the reactor', '原子炉に付けたCreateのディスプレイリンクからこの制御卓を指定してください'),
+    'reactor_control_console.create_kombinat.no_core': ('The Display Link source is not a loaded formed reactor', 'ディスプレイリンクの情報源が読み込み済みの形成炉心ではありません'),
+    'reactor_control_console.create_kombinat.ambiguous_link': ('Only one reactor may target a control room', '1つの制御室を指定できる原子炉は1基だけです'),
+    'reactor_control_console.create_kombinat.selected': ('Selected rod X%s Z%s / position %s; target %s%%', '制御棒 X%s Z%s／区画%sを選択、目標%s%%'),
+    'reactor_control_console.create_kombinat.released': ('Rod X%s Z%s / position %s returned to cap control', '制御棒 X%s Z%s／区画%sをキャップ制御に戻しました'),
+    'reactor_control_console.create_kombinat.no_selection': ('No individually controlled rod is selected', '個別制御中の制御棒が選択されていません'),
+    'reactor_control_console.create_kombinat.az5_pressed': ('AZ-5 pressed: emergency insertion latched', 'AZ-5作動：緊急全挿入をラッチ'),
+    'reactor_control_console.create_kombinat.az5_reset': ('AZ-5 desk latch reset', 'AZ-5制御卓ラッチを解除'),
+    'reactor_control_console.create_kombinat.goggle.no_selection': ('Core map: click a control-rod lamp', '炉心マップ：制御棒ランプをクリック'),
+    'reactor_control_console.create_kombinat.goggle.selection': ('Selected X%s Z%s, fine position %s of 4', '選択 X%s Z%s、4区画中%s番'),
+    'reactor_control_console.create_kombinat.goggle.rod': ('Actual %s%%; target %s%%', '実深度 %s%%、目標 %s%%'),
+    'reactor_control_console.create_kombinat.goggle.az5_active': ('AZ-5 ACTIVE: every rod commanded fully in', 'AZ-5 作動中：全制御棒を全挿入'),
+    'reactor_control_console.create_kombinat.goggle.az5_ready': ('AZ-5 ready; sneak-use the button to reset', 'AZ-5 待機、スニーク操作でリセット'),
+    'reactor_control_console.create_kombinat.cap_control': ('cap', 'キャップ'),
+    'fuel_pool.create_kombinat.rods': ('Fuel rods: %s fresh, %s spent of %s places', '燃料棒 新%s・使用済%s／%s本'),
+    'item.create_kombinat.fuel_rod': ('Fuel Rod', '燃料棒'),
+    'item.create_kombinat.spent_fuel_rod': ('Spent Fuel Rod', '使用済み燃料棒'),
+    'item.create_kombinat.control_rod': ('Control Rod', '制御棒'),
+    'item.create_kombinat.spent_control_rod': ('Spent Control Rod', '使用済み制御棒'),
+    'death.attack.create_kombinat.acute_radiation_syndrome': ('%1$s died of acute radiation syndrome', '%1$sは急性放射線障害で死亡した'),
+    'death.attack.create_kombinat.acute_radiation_syndrome.player': ('%1$s died of acute radiation syndrome', '%1$sは急性放射線障害で死亡した'),
+    'radiation.create_kombinat.stage.1': ('You feel sick to your stomach', '吐き気がする'),
+    'radiation.create_kombinat.stage.2': ('Your head is spinning', 'めまいがする'),
+    'radiation.create_kombinat.stage.3': ('You are weak and feverish', '体に力が入らず、熱がある'),
+    'radiation.create_kombinat.stage.4': ('Acute radiation syndrome: your body is failing', '急性放射線障害：体が衰弱していく'),
+    'radiation.create_kombinat.stage.5': ('A lethal dose of radiation', '致死量の放射線を浴びた'),
 }
 CORE = {
     'status.structure': ('Not a complete core', '炉心が完成していない'),
@@ -688,23 +688,23 @@ def translations():
     for language, index in (('en_us', 0), ('ja_jp', 1)):
         path = A / 'lang' / f'{language}.json'; raw = path.read_bytes().decode('utf8'); nl = '\r\n' if '\r\n' in raw else '\n'; data = json.loads(raw)
         for key in [k for k in data if k.startswith('control_rod_drive.') or k.startswith('control_rod_winch.')
-                    or k.startswith('control_rod_link.create_refinery_n_reactors.role.') or k.startswith('control_rod_link.create_refinery_n_reactors.network.')
-                    or k == 'reactor_control_console.create_refinery_n_reactors.no_data_link'
-                    or k == 'block.create_refinery_n_reactors.biological_shield_coolant_inlet'
-                    or k in ('block.create_refinery_n_reactors.control_rod_drive', 'block.create_refinery_n_reactors.control_rod_winch',
-                             'block.create_refinery_n_reactors.reactor_control_rod_channel', 'block.create_refinery_n_reactors.control_rod_absorber',
-                             'block.create_refinery_n_reactors.control_rod_displacer', 'item.create_refinery_n_reactors.spent_control_rod_absorber',
-                             'reactor_core.create_refinery_n_reactors.status.rods')
-                    or k.startswith('create_refinery_n_reactors.ponder.shared.rbmk_')]:
+                    or k.startswith('control_rod_link.create_kombinat.role.') or k.startswith('control_rod_link.create_kombinat.network.')
+                    or k == 'reactor_control_console.create_kombinat.no_data_link'
+                    or k == 'block.create_kombinat.biological_shield_coolant_inlet'
+                    or k in ('block.create_kombinat.control_rod_drive', 'block.create_kombinat.control_rod_winch',
+                             'block.create_kombinat.reactor_control_rod_channel', 'block.create_kombinat.control_rod_absorber',
+                             'block.create_kombinat.control_rod_displacer', 'item.create_kombinat.spent_control_rod_absorber',
+                             'reactor_core.create_kombinat.status.rods')
+                    or k.startswith('create_kombinat.ponder.shared.rbmk_')]:
             del data[key]
         for key, values in NAMES.items(): data[key] = values[index]
-        for key, values in CORE.items(): data['reactor_core.create_refinery_n_reactors.' + key] = values[index]
-        for key, values in DISPLAY.items(): data['display.create_refinery_n_reactors.' + key] = values[index]
+        for key, values in CORE.items(): data['reactor_core.create_kombinat.' + key] = values[index]
+        for key, values in DISPLAY.items(): data['display.create_kombinat.' + key] = values[index]
         for scene, (title_en, title_ja, steps) in PONDER.items():
             title = (title_en, title_ja)[index]
-            data[f'create_refinery_n_reactors.ponder.shared.{scene}.title'] = title
-            data[f'create_refinery_n_reactors.ponder.{scene}.header'] = title
-            for key, en, ja in steps: data[f'create_refinery_n_reactors.ponder.shared.{scene}.{key}'] = (en, ja)[index]
+            data[f'create_kombinat.ponder.shared.{scene}.title'] = title
+            data[f'create_kombinat.ponder.{scene}.header'] = title
+            for key, en, ja in steps: data[f'create_kombinat.ponder.shared.{scene}.{key}'] = (en, ja)[index]
         path.write_bytes((json.dumps(data, ensure_ascii=False, indent=2).replace('\n', nl) + nl).encode('utf8'))
 
 

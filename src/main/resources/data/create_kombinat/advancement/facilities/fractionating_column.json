@@ -1,0 +1,27 @@
+{
+  "display": {
+    "icon": {
+      "id": "create_kombinat:fractionating_column"
+    },
+    "title": {
+      "translate": "advancement.create_kombinat.facility.fractionating_column"
+    },
+    "description": {
+      "translate": "advancement.create_kombinat.facility.fractionating_column.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "parent": "create_kombinat:facilities/hub",
+  "criteria": {
+    "built": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "built"
+    ]
+  ]
+}

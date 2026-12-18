@@ -45,16 +45,16 @@ def recipes():
 
 
 NAMES = {
-    'fluid.create_refinery_n_reactors.cooled_hydrotreater_effluent': ('Cooled Hydrotreater Effluent', '冷却した脱硫反応液', '冷却的加氢脱硫产物'),
-    'fluid.create_refinery_n_reactors.low_sulfur_diesel': ('Low-Sulfur Diesel', '低硫黄軽油', '低硫柴油'),
-    'fluid.create_refinery_n_reactors.hydrogen_sulfide': ('Hydrogen Sulfide', '硫化水素', '硫化氢'),
-    'item.create_refinery_n_reactors.hydrotreating_catalyst': ('Hydrotreating Catalyst', '水素化脱硫触媒', '加氢脱硫催化剂'),
+    'fluid.create_kombinat.cooled_hydrotreater_effluent': ('Cooled Hydrotreater Effluent', '冷却した脱硫反応液', '冷却的加氢脱硫产物'),
+    'fluid.create_kombinat.low_sulfur_diesel': ('Low-Sulfur Diesel', '低硫黄軽油', '低硫柴油'),
+    'fluid.create_kombinat.hydrogen_sulfide': ('Hydrogen Sulfide', '硫化水素', '硫化氢'),
+    'item.create_kombinat.hydrotreating_catalyst': ('Hydrotreating Catalyst', '水素化脱硫触媒', '加氢脱硫催化剂'),
 }
 JAPANESE_ENGLISH = {
-    'process.create_refinery_n_reactors.recipe.hydrotreat_diesel': ('Catalytic hydrodesulfurization of diesel', '触媒による軽油の水素化脱硫'),
-    'process.create_refinery_n_reactors.recipe.separate_hydrotreater_effluent': ('Low-sulfur diesel, hydrogen sulfide and recycle hydrogen', '低硫黄軽油・硫化水素・回収水素の分離'),
-    'reactor.create_refinery_n_reactors.status.pressure': ('Raise the hydrogen to the required pressure', '水素を必要な圧力まで上げてください'),
-    'jei.create_refinery_n_reactors.note.reactor_pressure': ('%s ticks at 32 RPM, one batch per section, with the gas at %s bar or more in the vessel. Each batch wears the catalyst; it lasts 4,000 batches.',
+    'process.create_kombinat.recipe.hydrotreat_diesel': ('Catalytic hydrodesulfurization of diesel', '触媒による軽油の水素化脱硫'),
+    'process.create_kombinat.recipe.separate_hydrotreater_effluent': ('Low-sulfur diesel, hydrogen sulfide and recycle hydrogen', '低硫黄軽油・硫化水素・回収水素の分離'),
+    'reactor.create_kombinat.status.pressure': ('Raise the hydrogen to the required pressure', '水素を必要な圧力まで上げてください'),
+    'jei.create_kombinat.note.reactor_pressure': ('%s ticks at 32 RPM, one batch per section, with the gas at %s bar or more in the vessel. Each batch wears the catalyst; it lasts 4,000 batches.',
         '32 RPMで%s tick、1段につき1バッチ。反応槽内の気体は%s bar以上が必要。触媒は1バッチごとに劣化し、4,000バッチで使えなくなる'),
 }
 

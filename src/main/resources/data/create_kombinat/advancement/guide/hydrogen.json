@@ -1,0 +1,34 @@
+{
+  "display": {
+    "icon": {
+      "id": "create_kombinat:hydrogen_gas_bucket"
+    },
+    "title": {
+      "translate": "advancement.create_kombinat.guide.hydrogen"
+    },
+    "description": {
+      "translate": "advancement.create_kombinat.guide.hydrogen.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "parent": "create_kombinat:guide/electrolysis",
+  "criteria": {
+    "hydrogen_gas_bucket": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_kombinat:hydrogen_gas_bucket"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "hydrogen_gas_bucket"
+    ]
+  ]
+}

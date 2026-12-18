@@ -1,0 +1,21 @@
+{
+  "type": "create_kombinat:pressure_reaction",
+  "heat_requirement": "heated",
+  "ingredients": [
+    {
+      "tag": "c:dusts/sulfur"
+    },
+    {
+      "type": "neoforge:single",
+      "fluid": "create_kombinat:oxygen_gas",
+      "amount": 500
+    }
+  ],
+  "results": [
+    {
+      "id": "create_kombinat:sulfur_dioxide",
+      "amount": 500
+    }
+  ],
+  "reaction_heat": 6633
+}

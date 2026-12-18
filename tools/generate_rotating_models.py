@@ -3,7 +3,7 @@
 import json,math,struct,zlib
 from pathlib import Path
 from minecraft_style import grain
-A=Path(__file__).resolve().parents[1]/'src/main/resources/assets/create_refinery_n_reactors'
+A=Path(__file__).resolve().parents[1]/'src/main/resources/assets/create_kombinat'
 
 def png(path,px):
  def chunk(k,d):return struct.pack('>I',len(d))+k+d+struct.pack('>I',zlib.crc32(k+d)&0xffffffff)

@@ -73,7 +73,7 @@ def effect_icon():
 
 def data():
     write(A / 'models/item/gas_mask.json', {'parent': 'minecraft:item/generated', 'textures': {'layer0': NS + 'item/gas_mask'}})
-    write(D / 'damage_type/toxic_gas.json', {'message_id': 'create_refinery_n_reactors.toxic_gas', 'scaling': 'never', 'exhaustion': 0.0})
+    write(D / 'damage_type/toxic_gas.json', {'message_id': 'create_kombinat.toxic_gas', 'scaling': 'never', 'exhaustion': 0.0})
     path = D.parent / 'minecraft/tags/damage_type/bypasses_armor.json'
     tag = json.loads(path.read_text()) if path.exists() else {'replace': False, 'values': []}
     if NS + 'toxic_gas' not in tag['values']: tag['values'].append(NS + 'toxic_gas')
@@ -88,10 +88,10 @@ def data():
 
 
 TEXTS = {
-    'item.create_refinery_n_reactors.gas_mask': ('Gas Mask', 'ガスマスク', '防毒面具'),
-    'effect.create_refinery_n_reactors.toxic_gas': ('Toxic Gas', '有毒ガス', '有毒气体'),
-    'death.attack.create_refinery_n_reactors.toxic_gas': ('%1$s breathed a toxic gas', '%1$sは有毒ガスを吸い込んだ', '%1$s吸入了有毒气体'),
-    'death.attack.create_refinery_n_reactors.toxic_gas.player': ('%1$s breathed a toxic gas while fleeing %2$s', '%1$sは%2$sから逃れようとして有毒ガスを吸い込んだ', '%1$s在逃离%2$s时吸入了有毒气体'),
+    'item.create_kombinat.gas_mask': ('Gas Mask', 'ガスマスク', '防毒面具'),
+    'effect.create_kombinat.toxic_gas': ('Toxic Gas', '有毒ガス', '有毒气体'),
+    'death.attack.create_kombinat.toxic_gas': ('%1$s breathed a toxic gas', '%1$sは有毒ガスを吸い込んだ', '%1$s吸入了有毒气体'),
+    'death.attack.create_kombinat.toxic_gas.player': ('%1$s breathed a toxic gas while fleeing %2$s', '%1$sは%2$sから逃れようとして有毒ガスを吸い込んだ', '%1$s在逃离%2$s时吸入了有毒气体'),
 }
 
 

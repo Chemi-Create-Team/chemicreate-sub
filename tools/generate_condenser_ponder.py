@@ -5,7 +5,7 @@ sys.path.insert(0, 'tools')
 from generate_reactor_assets import A, NS
 from generate_petrochemical_ponder import Structure, OUT
 from pathlib import Path
-A = Path(__file__).resolve().parents[1] / 'atomics/src/main/resources/assets/create_refinery_n_reactors'  # the condenser content lives in the atomics addon
+A = Path(__file__).resolve().parents[1] / 'atomics/src/main/resources/assets/create_kombinat'  # the condenser content lives in the atomics addon
 
 SIDES = ('east', 'west', 'north', 'south', 'up', 'down')
 
@@ -71,6 +71,6 @@ for lang, index in (('en_us', 0), ('ja_jp', 1)):
     newline = '\r\n' if '\r\n' in raw else '\n'
     strings = json.loads(raw)
     for key, text in texts.items():
-        strings[f'create_refinery_n_reactors.ponder.shared.guide.steam_condenser.{key}'] = text[index]
-    strings['create_refinery_n_reactors.ponder.plant_steam_condenser.header'] = texts['title'][index]
+        strings[f'create_kombinat.ponder.shared.guide.steam_condenser.{key}'] = text[index]
+    strings['create_kombinat.ponder.plant_steam_condenser.header'] = texts['title'][index]
     p.write_bytes((json.dumps(strings, ensure_ascii=False, indent=2).replace('\n', newline) + newline).encode('utf-8'))

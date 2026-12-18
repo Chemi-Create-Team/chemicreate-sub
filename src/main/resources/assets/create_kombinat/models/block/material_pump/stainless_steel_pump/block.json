@@ -1,0 +1,7 @@
+{
+  "parent": "create:block/mechanical_pump/block",
+  "textures": {
+    "4": "create_kombinat:block/material_pump/stainless_steel_pump",
+    "particle": "create_kombinat:block/transport/stainless_steel_pipes"
+  }
+}

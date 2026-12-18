@@ -2,7 +2,7 @@
 import json,sys
 from pathlib import Path
 from PIL import Image
-R=Path(__file__).resolve().parents[1];A=R/'src/main/resources/assets/create_refinery_n_reactors';NS='create_refinery_n_reactors:'
+R=Path(__file__).resolve().parents[1];A=R/'src/main/resources/assets/create_kombinat';NS='create_kombinat:'
 
 def icon(source):
     im=Image.open(source).convert('RGB');px=im.load()
@@ -25,5 +25,5 @@ if __name__=='__main__':
     write(A/'models/item/asbestos.json',{'parent':'minecraft:item/generated','textures':{'layer0':NS+'item/asbestos'}})
     for lang,name in (('en_us','Asbestos'),('ja_jp','アスベスト'),('zh_cn','石棉')):
         path=A/'lang'/f'{lang}.json';raw=path.read_bytes().decode('utf8');nl='\r\n' if '\r\n' in raw else '\n'
-        d=json.loads(raw);d['item.create_refinery_n_reactors.asbestos']=name
+        d=json.loads(raw);d['item.create_kombinat.asbestos']=name
         path.write_bytes((json.dumps(d,ensure_ascii=False,indent=2).replace('\n',nl)+nl).encode('utf8'))

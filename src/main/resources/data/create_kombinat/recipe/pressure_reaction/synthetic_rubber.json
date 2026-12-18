@@ -1,0 +1,25 @@
+{
+  "type": "create_kombinat:pressure_reaction",
+  "heat_requirement": "heated",
+  "ingredients": [
+    {
+      "type": "neoforge:single",
+      "fluid": "create_kombinat:ethylene",
+      "amount": 250
+    },
+    {
+      "type": "neoforge:single",
+      "fluid": "create_kombinat:propylene",
+      "amount": 250
+    },
+    {
+      "item": "create_kombinat:sulfur_dust"
+    }
+  ],
+  "results": [
+    {
+      "id": "create_kombinat:synthetic_rubber",
+      "count": 4
+    }
+  ]
+}

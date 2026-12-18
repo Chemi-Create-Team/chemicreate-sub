@@ -89,10 +89,10 @@ for lang, i in (('en_us', 0), ('ja_jp', 1), ('zh_cn', 2)):
     raw = p.read_bytes().decode('utf-8')
     nl = '\r\n' if '\r\n' in raw else '\n'
     data = json.loads(raw)
-    for key in [k for k in data if k.startswith('create_refinery_n_reactors.ponder.shared.instrument_panel.') and k.rsplit('.', 1)[1] not in texts['instrument_panel']]:
+    for key in [k for k in data if k.startswith('create_kombinat.ponder.shared.instrument_panel.') and k.rsplit('.', 1)[1] not in texts['instrument_panel']]:
         del data[key]
     for scene, group in texts.items():
         for key, variants in group.items():
-            data[f'create_refinery_n_reactors.ponder.shared.{scene}.{key}'] = variants[i]
-        data[f'create_refinery_n_reactors.ponder.{scene}.header'] = group['title'][i]
+            data[f'create_kombinat.ponder.shared.{scene}.{key}'] = variants[i]
+        data[f'create_kombinat.ponder.{scene}.header'] = group['title'][i]
     p.write_bytes((json.dumps(data, ensure_ascii=False, indent=2).replace('\n', nl) + nl).encode('utf-8'))

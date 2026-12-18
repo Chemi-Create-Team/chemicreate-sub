@@ -44,7 +44,7 @@ public class SprayToolItem extends PortableFluidToolItem {
     @Override protected InteractionResultHolder<ItemStack> beginUse(Level level,Player player,InteractionHand hand,ItemStack stack) {
         var fluid=PortableToolFluidHandler.contents(stack);
         if(fluid.getAmount()<dose(fluid) || !accepts(fluid)) {
-            if(!level.isClientSide())player.displayClientMessage(Component.translatable("tooltip.create_refinery_n_reactors.spray.empty"),true);
+            if(!level.isClientSide())player.displayClientMessage(Component.translatable("tooltip.create_kombinat.spray.empty"),true);
             return InteractionResultHolder.fail(stack);
         }
         player.startUsingItem(hand);
@@ -79,7 +79,7 @@ public class SprayToolItem extends PortableFluidToolItem {
     @Override public int getBarColor(ItemStack stack) { return kind==Kind.FLAME ? 0xe78c35 : kind==Kind.EXTINGUISHER ? 0xd8e5df : 0x50aeb8; }
     @Override public void appendHoverText(ItemStack stack,TooltipContext context,List<Component> tooltip,TooltipFlag flag) {
         tooltip.add(contentsText(stack));
-        tooltip.add(Component.translatable("tooltip.create_refinery_n_reactors.spray.refill"));
-        tooltip.add(Component.translatable("tooltip.create_refinery_n_reactors.spray.use"));
+        tooltip.add(Component.translatable("tooltip.create_kombinat.spray.refill"));
+        tooltip.add(Component.translatable("tooltip.create_kombinat.spray.use"));
     }
 }

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "create_kombinat:gas_mask"
+    },
+    {
+      "item": "create_kombinat:gas_mask_filter"
+    }
+  ],
+  "result": {
+    "id": "create_kombinat:gas_mask",
+    "count": 1
+  }
+}

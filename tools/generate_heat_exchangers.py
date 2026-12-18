@@ -12,9 +12,9 @@ from generate_petrochemical_ponder import OUT, Structure
 from generate_ponder_language import SHARED, generate as ponder_titles
 
 ROOT = Path(__file__).resolve().parents[1]
-A = ROOT / 'src/main/resources/assets/create_refinery_n_reactors'
+A = ROOT / 'src/main/resources/assets/create_kombinat'
 D = ROOT / 'src/main/resources/data'
-NS = 'create_refinery_n_reactors:'
+NS = 'create_kombinat:'
 RETIRED = ('heat_exchanger_support', 'heat_exchanger_casing', 'heat_exchanger_cover', 'heat_exchanger_tubes', 'heat_exchanger')
 NAMES = {
     'fluid_heat_exchanger': ('Fluid Heat Exchanger', '流体熱交換器', '流体换热器'),
@@ -61,8 +61,8 @@ def data():
                                                                 'conditions': [{'condition': 'minecraft:survives_explosion'}]}]}
     for block in NAMES:
         table = loot('fluid_heat_exchanger' if block == 'heat_exchanger_controller' else block.removesuffix('_controller'))
-        write(D / 'create_refinery_n_reactors/loot_table/blocks' / f'{block}.json', table)
-    recipes = D / 'create_refinery_n_reactors/recipe'
+        write(D / 'create_kombinat/loot_table/blocks' / f'{block}.json', table)
+    recipes = D / 'create_kombinat/recipe'
     write(recipes / 'pressing/iron_pipe.json', {'type': 'create:pressing', 'ingredients': [{'tag': 'c:plates/iron'}], 'results': [{'id': NS + 'iron_pipe'}]})
     for tag in (D / 'minecraft/tags/block/mineable/pickaxe.json', D / 'create/tags/block/non_movable.json'):
         current = json.loads(tag.read_text())
@@ -74,7 +74,7 @@ def data():
 def retire():
     for name in RETIRED + ('reactor_preheater',):
         for path in (A / 'blockstates' / f'{name}.json', A / 'models/item' / f'{name}.json',
-                     D / 'create_refinery_n_reactors/recipe' / f'{name}.json', D / 'create_refinery_n_reactors/loot_table/blocks' / f'{name}.json'):
+                     D / 'create_kombinat/recipe' / f'{name}.json', D / 'create_kombinat/loot_table/blocks' / f'{name}.json'):
             path.unlink(missing_ok=True)
     for folder in ('heat_exchanger', 'thermal_control/exchanger_core', 'thermal_control/exchanger_roof', 'thermal_control/exchanger_support', 'thermal_control/assembled_cover',
                    'reactor/preheater/core', 'reactor/preheater/head', 'reactor/preheater/jacket', 'reactor/preheater/support', 'reactor/preheater'):

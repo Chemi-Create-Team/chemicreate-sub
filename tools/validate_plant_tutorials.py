@@ -10,7 +10,7 @@ import sys
 
 from resource_roots import find, load_json, rglob
 
-PREFIX = 'create_refinery_n_reactors.ponder.shared.guide.'
+PREFIX = 'create_kombinat.ponder.shared.guide.'
 
 
 def read_structure(path):
@@ -80,8 +80,8 @@ if __name__ == '__main__':
             positions[pos] = states[block['state']]
         if name.startswith('open_tank_size_'):
             diameter = int(name.rsplit('_', 1)[1])
-            floor = {pos for pos, state in positions.items() if pos[1] == 1 and state['Name'] == 'create_refinery_n_reactors:tank_casing'}
-            wall = {pos for pos, state in positions.items() if pos[1] == 2 and state['Name'] == 'create_refinery_n_reactors:tank_casing'}
+            floor = {pos for pos, state in positions.items() if pos[1] == 1 and state['Name'] == 'create_kombinat:tank_casing'}
+            wall = {pos for pos, state in positions.items() if pos[1] == 2 and state['Name'] == 'create_kombinat:tank_casing'}
             expected_floor = set()
             expected_wall = set()
             for x in range(diameter):
@@ -111,7 +111,7 @@ if __name__ == '__main__':
             if 'reveal' in step:
                 box = step['reveal']
                 assert len(box) == 6 and all(0 <= low <= high < bound for low, high, bound in zip(box[:3],box[3:],data["size"]))
-            if 'item' in step and step['item'].startswith('create_refinery_n_reactors:'):
+            if 'item' in step and step['item'].startswith('create_kombinat:'):
                 assert find('models/item/'+step['item'].split(':')[1]+'.json').is_file()
         for language, strings in languages.items():
             for key in keys:
@@ -137,10 +137,10 @@ if __name__ == '__main__':
     for path in rglob('ponder','*.nbt'):
         payload = gzip.decompress(path.read_bytes())
         assert b'create_plant:' not in payload, f'Legacy block namespace in {path}'
-        assert not re.search(rb'create_refinery_n_reactors:(?:small_compressor|large_compressor|compressor_mechanism)(?![a-z_])',payload), f'Removed compressor in {path}'
+        assert not re.search(rb'create_kombinat:(?:small_compressor|large_compressor|compressor_mechanism)(?![a-z_])',payload), f'Removed compressor in {path}'
         assert b'reactor_rotor_column' not in payload, f'Retired centrifuge internal in {path}'
 
-        assert not re.search(rb'create_refinery_n_reactors:reactor_(?:vessel|stirred|separator|centrifuge)(?![a-z_])', payload), \
+        assert not re.search(rb'create_kombinat:reactor_(?:vessel|stirred|separator|centrifuge)(?![a-z_])', payload), \
             f'Removed reaction-plant drive in {path}'
     print('All shipped Ponder structures are free of obsolete namespaces and removed reaction-plant drives')
 
@@ -149,7 +149,7 @@ if __name__ == '__main__':
         ('module_cooling','module_cooling_expansion','cooling_fan')]:
         def count(scene):
             data=read_structure(find('ponder/plant/'+scene+'.nbt'))
-            return sum(data['palette'][b['state']]['Name']=='create_refinery_n_reactors:'+part for b in data['blocks'])
+            return sum(data['palette'][b['state']]['Name']=='create_kombinat:'+part for b in data['blocks'])
         assert count(expanded)>count(basic)>0, f'{expanded}: expansion must add real {part}'
         for suffix in ('', '_expansion', '_integration'):
             assert basic+suffix in {t['id'] for t in catalogue}

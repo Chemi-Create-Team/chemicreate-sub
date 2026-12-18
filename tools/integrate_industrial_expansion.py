@@ -3,7 +3,7 @@
 import json
 from pathlib import Path
 R=Path(__file__).resolve().parents[1]
-A=R/'src/main/resources/assets/create_refinery_n_reactors'
+A=R/'src/main/resources/assets/create_kombinat'
 F=R/'tools/data'
 def write(path,value):
     path.parent.mkdir(parents=True,exist_ok=True)
@@ -37,5 +37,5 @@ for name in ('slabs','stairs'):
 for tool in ('mineable/pickaxe','needs_stone_tool'):
     target=R/f'src/main/resources/data/minecraft/tags/block/{tool}.json'
     data=json.loads(target.read_text()) if target.exists() else {'replace':False,'values':[]}
-    data['values'] += [value for value in ('create_refinery_n_reactors:'+part for part in ('industrial_dispatch_board','cryogenic_cold_box_drive','cryogenic_regenerator')) if value not in data['values']];write(target,data)
+    data['values'] += [value for value in ('create_kombinat:'+part for part in ('industrial_dispatch_board','cryogenic_cold_box_drive','cryogenic_regenerator')) if value not in data['values']];write(target,data)
 print('Merged industrial feature translations, powders, tutorials and tags.')

@@ -6,7 +6,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 from generate_petrochemical_ponder import NS, OUT, Structure, string
 
-A = Path(__file__).resolve().parents[1] / 'atomics/src/main/resources/assets/create_refinery_n_reactors'
+A = Path(__file__).resolve().parents[1] / 'atomics/src/main/resources/assets/create_kombinat'
 
 
 def plate(draw, y, depth, top, edge, light):
@@ -23,7 +23,7 @@ def item(name, paint):
     paint(ImageDraw.Draw(image))
     image.save(A / f'textures/item/{name}.png')
     (A / f'models/item/{name}.json').write_text(json.dumps(
-        {'parent': 'minecraft:item/generated', 'textures': {'layer0': f'create_refinery_n_reactors:item/{name}'}}, indent=2) + '\n')
+        {'parent': 'minecraft:item/generated', 'textures': {'layer0': f'create_kombinat:item/{name}'}}, indent=2) + '\n')
 
 
 def electrical(d):  # a stack of coated laminations

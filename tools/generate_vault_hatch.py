@@ -6,7 +6,7 @@ from PIL import Image, ImageDraw
 from generate_petrochemical_ponder import Structure, OUT
 
 ROOT = Path(__file__).resolve().parents[1]
-NS = 'create_refinery_n_reactors'
+NS = 'create_kombinat'
 A = ROOT / 'src/main/resources/assets' / NS
 D = ROOT / 'src/main/resources/data' / NS
 

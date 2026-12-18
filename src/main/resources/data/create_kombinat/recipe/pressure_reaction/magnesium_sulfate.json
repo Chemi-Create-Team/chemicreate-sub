@@ -1,0 +1,20 @@
+{
+  "type": "create_kombinat:pressure_reaction",
+  "ingredients": [
+    {
+      "item": "create_kombinat:magnesium_mineral_powder"
+    },
+    {
+      "type": "neoforge:single",
+      "fluid": "create_kombinat:sulfuric_acid",
+      "amount": 250
+    }
+  ],
+  "results": [
+    {
+      "id": "create_kombinat:magnesium_sulfate"
+    }
+  ],
+  "processing_time": 100,
+  "heat_requirement": "heated"
+}

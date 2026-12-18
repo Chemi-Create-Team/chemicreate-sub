@@ -1,0 +1,22 @@
+{
+  "type": "create_kombinat:pressure_reaction",
+  "ingredients": [
+    {
+      "type": "neoforge:single",
+      "fluid": "create_kombinat:brine",
+      "amount": 8000
+    }
+  ],
+  "results": [
+    {
+      "id": "create_kombinat:borax",
+      "count": 1
+    },
+    {
+      "id": "create_kombinat:salt",
+      "count": 4
+    }
+  ],
+  "processing_time": 400,
+  "heat_requirement": "superheated"
+}

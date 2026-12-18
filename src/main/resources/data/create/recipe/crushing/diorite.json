@@ -22,15 +22,15 @@
     },
     {
       "chance": 0.08,
-      "id": "create_refinery_n_reactors:phosphate_mineral_powder"
+      "id": "create_kombinat:phosphate_mineral_powder"
     },
     {
       "chance": 0.02,
-      "id": "create_refinery_n_reactors:calcium_mineral_powder"
+      "id": "create_kombinat:calcium_mineral_powder"
     },
     {
       "chance": 0.1,
-      "id": "create_refinery_n_reactors:asbestos"
+      "id": "create_kombinat:asbestos"
     }
   ]
 }

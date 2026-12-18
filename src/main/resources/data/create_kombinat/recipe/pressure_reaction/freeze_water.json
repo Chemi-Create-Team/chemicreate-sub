@@ -1,0 +1,26 @@
+{
+  "type": "create_kombinat:pressure_reaction",
+  "ingredients": [
+    {
+      "type": "neoforge:single",
+      "fluid": "minecraft:water",
+      "amount": 1000
+    },
+    {
+      "type": "create_kombinat:fluid_state",
+      "fluid": "create_kombinat:nitrogen_gas",
+      "phase": "liquid",
+      "amount": 50
+    }
+  ],
+  "results": [
+    {
+      "id": "minecraft:ice"
+    },
+    {
+      "id": "create_kombinat:nitrogen_gas",
+      "amount": 32300
+    }
+  ],
+  "processing_time": 100
+}

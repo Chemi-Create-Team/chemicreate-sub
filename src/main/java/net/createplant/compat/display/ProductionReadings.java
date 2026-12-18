@@ -9,7 +9,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
 final class ProductionReadings {
-    private static final String PREFIX = "production.create_refinery_n_reactors.";
+    private static final String PREFIX = "production.create_kombinat.";
     private static final List<Output> OUTPUTS = List.of(Output.FLUID, Output.ITEMS, Output.POWER);
 
     private ProductionReadings() { }

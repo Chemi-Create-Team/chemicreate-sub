@@ -1,0 +1,27 @@
+{
+  "display": {
+    "icon": {
+      "id": "create_kombinat:stirred_tank"
+    },
+    "title": {
+      "translate": "advancement.create_kombinat.guide.root"
+    },
+    "description": {
+      "translate": "advancement.create_kombinat.guide.root.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "background": "create_kombinat:textures/block/stainless_steel_block.png"
+  },
+  "criteria": {
+    "joined": {
+      "trigger": "minecraft:tick"
+    }
+  },
+  "rewards": {
+    "loot": [
+      "create_kombinat:gameplay/manual"
+    ]
+  }
+}

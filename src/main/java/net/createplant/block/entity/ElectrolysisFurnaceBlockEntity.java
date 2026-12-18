@@ -168,13 +168,13 @@ public class ElectrolysisFurnaceBlockEntity extends SmartBlockEntity implements 
     @Override public boolean addToGoggleTooltip(List<Component> text, boolean sneaking) { return true; }
 
     @Override public GoggleSpec.Readout readout() {
-        String key = "electrolysis_furnace.create_refinery_n_reactors.";
+        String key = "electrolysis_furnace.create_kombinat.";
         boolean running = status.equals("running") || status.equals("rated");
         var reduction = reductions().get(inventory.getStackInSlot(OXIDE).getItem());
         var items = new java.util.ArrayList<Component>();
         for (int slot = 0; slot < inventory.getSlots(); slot++) {
             var stack = inventory.getStackInSlot(slot);
-            if (!stack.isEmpty()) items.add(Component.translatable("reactor.create_refinery_n_reactors." + (slot == PRODUCT ? "item_output" : "item_input"), stack.getHoverName(), stack.getCount()));
+            if (!stack.isEmpty()) items.add(Component.translatable("reactor.create_kombinat." + (slot == PRODUCT ? "item_output" : "item_input"), stack.getHoverName(), stack.getCount()));
         }
         var text = GoggleSpec.why(status, key + "status.");
         var equipment = Component.translatable(key + "power", String.format(Locale.ROOT, "%.1f", watts / 1000), String.format(Locale.ROOT, "%.0f", volts()));

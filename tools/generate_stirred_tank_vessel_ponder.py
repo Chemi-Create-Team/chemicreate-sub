@@ -144,34 +144,34 @@ MAINTENANCE_TEXTS = {
     'cryo': ("Fit a Smart Fluid Pipe to the air tower's north port at layer 14, filter liquid nitrogen, and pump it into a cryogenic tank beside the vessel.", '空気分離塔14段目の北面へスマートパイプを付け、液体窒素でフィルターします。槽の隣の保冷タンクへ送ります。'),
 }
 RUNTIME_TEXTS = {
-    'jei.create_refinery_n_reactors.note.air_separation_nitrogen': ('Filter liquid nitrogen at layer 14.\n%s gas mB = 1 mB; keep residue.','14層の出口で液体窒素をフィルター。\n気体%s mBで液体1 mB。端数保持。'),
-    'fluid.create_refinery_n_reactors.wastewater': ('Wash Wastewater','洗浄排水'),
-    'stirred_tank_vessel.create_refinery_n_reactors.storage': ('Storage','貯蔵'),
-    'stirred_tank_vessel.create_refinery_n_reactors.summary': ('%s | %s | %s x %s','%s | %s | %s×%s'),
-    'stirred_tank_vessel.create_refinery_n_reactors.operation': ('%s RPM | %s%% | %s mB','%s RPM | %s%% | %s mB'),
-    'stirred_tank_vessel.create_refinery_n_reactors.maintenance': ('Dirt %s%% | Drain %s','汚れ %s%% | 排水 %s'),
-    'stirred_tank_vessel.create_refinery_n_reactors.drain.open': ('Open','開'),
-    'stirred_tank_vessel.create_refinery_n_reactors.drain.closed': ('Closed','閉'),
-    'reactor.create_refinery_n_reactors.status.fouled': ('Stopped: clean the fouled vessel','停止中：槽の汚れを清掃してください'),
-    'display.create_refinery_n_reactors.vessel_fouling': ('Vessel fouling (%)','槽の汚れ（%）'),
-    'display.create_refinery_n_reactors.vessel_drain': ('Vessel drain (0/1)','槽ドレン開放（0/1）'),
-    'display.create_refinery_n_reactors.vessel_waste': ('Wash wastewater (mB)','洗浄排水（mB）'),
-    'display.create_refinery_n_reactors.fluid_8': ('Stored gas (mB)','貯蔵気体（mB）'),
+    'jei.create_kombinat.note.air_separation_nitrogen': ('Filter liquid nitrogen at layer 14.\n%s gas mB = 1 mB; keep residue.','14層の出口で液体窒素をフィルター。\n気体%s mBで液体1 mB。端数保持。'),
+    'fluid.create_kombinat.wastewater': ('Wash Wastewater','洗浄排水'),
+    'stirred_tank_vessel.create_kombinat.storage': ('Storage','貯蔵'),
+    'stirred_tank_vessel.create_kombinat.summary': ('%s | %s | %s x %s','%s | %s | %s×%s'),
+    'stirred_tank_vessel.create_kombinat.operation': ('%s RPM | %s%% | %s mB','%s RPM | %s%% | %s mB'),
+    'stirred_tank_vessel.create_kombinat.maintenance': ('Dirt %s%% | Drain %s','汚れ %s%% | 排水 %s'),
+    'stirred_tank_vessel.create_kombinat.drain.open': ('Open','開'),
+    'stirred_tank_vessel.create_kombinat.drain.closed': ('Closed','閉'),
+    'reactor.create_kombinat.status.fouled': ('Stopped: clean the fouled vessel','停止中：槽の汚れを清掃してください'),
+    'display.create_kombinat.vessel_fouling': ('Vessel fouling (%)','槽の汚れ（%）'),
+    'display.create_kombinat.vessel_drain': ('Vessel drain (0/1)','槽ドレン開放（0/1）'),
+    'display.create_kombinat.vessel_waste': ('Wash wastewater (mB)','洗浄排水（mB）'),
+    'display.create_kombinat.fluid_8': ('Stored gas (mB)','貯蔵気体（mB）'),
 }
-for slot in range(3,13): RUNTIME_TEXTS[f'display.create_refinery_n_reactors.item_{slot}'] = (f'Feed slot {slot+1} count',f'原料スロット{slot+1}の個数') if slot<9 else (f'Product slot {slot-8} count',f'製品スロット{slot-8}の個数')
+for slot in range(3,13): RUNTIME_TEXTS[f'display.create_kombinat.item_{slot}'] = (f'Feed slot {slot+1} count',f'原料スロット{slot+1}の個数') if slot<9 else (f'Product slot {slot-8} count',f'製品スロット{slot-8}の個数')
 for lang, index in (('en_us', 0), ('ja_jp', 1)):
     p = A / 'lang' / f'{lang}.json'
     raw = p.read_bytes().decode('utf-8'); newline = '\r\n' if '\r\n' in raw else '\n'
     strings = json.loads(raw)
-    strings.pop('create_refinery_n_reactors.ponder.shared.stirred_tank_vessel.hinge', None)
-    for key, text in TEXTS.items(): strings[f'create_refinery_n_reactors.ponder.shared.stirred_tank_vessel.{key}'] = text[index]
-    strings['create_refinery_n_reactors.ponder.stirred_tank_vessel.header'] = TEXTS['title'][index]
-    for key, text in COMPACT_TEXTS.items(): strings[f'create_refinery_n_reactors.ponder.shared.stirred_tank_vessel_2x2.{key}'] = text[index]
-    strings['create_refinery_n_reactors.ponder.stirred_tank_vessel_2x2.header'] = COMPACT_TEXTS['title'][index]
-    for key, text in INTERNAL_TEXTS.items(): strings[f'create_refinery_n_reactors.ponder.shared.vessel_internals.{key}'] = text[index]
-    strings['create_refinery_n_reactors.ponder.vessel_internals.header'] = INTERNAL_TEXTS['title'][index]
+    strings.pop('create_kombinat.ponder.shared.stirred_tank_vessel.hinge', None)
+    for key, text in TEXTS.items(): strings[f'create_kombinat.ponder.shared.stirred_tank_vessel.{key}'] = text[index]
+    strings['create_kombinat.ponder.stirred_tank_vessel.header'] = TEXTS['title'][index]
+    for key, text in COMPACT_TEXTS.items(): strings[f'create_kombinat.ponder.shared.stirred_tank_vessel_2x2.{key}'] = text[index]
+    strings['create_kombinat.ponder.stirred_tank_vessel_2x2.header'] = COMPACT_TEXTS['title'][index]
+    for key, text in INTERNAL_TEXTS.items(): strings[f'create_kombinat.ponder.shared.vessel_internals.{key}'] = text[index]
+    strings['create_kombinat.ponder.vessel_internals.header'] = INTERNAL_TEXTS['title'][index]
     for name, texts in (('vessel_basin',BASIN_TEXTS),('vessel_maintenance',MAINTENANCE_TEXTS)):
-        for key, text in texts.items(): strings[f'create_refinery_n_reactors.ponder.shared.{name}.{key}'] = text[index]
-        strings[f'create_refinery_n_reactors.ponder.{name}.header'] = texts['title'][index]
+        for key, text in texts.items(): strings[f'create_kombinat.ponder.shared.{name}.{key}'] = text[index]
+        strings[f'create_kombinat.ponder.{name}.header'] = texts['title'][index]
     for key,text in RUNTIME_TEXTS.items(): strings[key]=text[index]
     p.write_bytes((json.dumps(strings, ensure_ascii=False, indent=2).replace('\n', newline) + newline).encode('utf-8'))

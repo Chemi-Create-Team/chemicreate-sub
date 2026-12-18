@@ -1,0 +1,18 @@
+{
+  "type": "create_kombinat:pressure_reaction",
+  "heat_requirement": "superheated",
+  "ingredients": [
+    {
+      "item": "create_kombinat:aluminium_sulfate_hydrate"
+    }
+  ],
+  "results": [
+    {
+      "id": "create_kombinat:alumina"
+    },
+    {
+      "id": "create_kombinat:sulfur_trioxide",
+      "amount": 500
+    }
+  ]
+}

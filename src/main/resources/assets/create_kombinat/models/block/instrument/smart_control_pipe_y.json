@@ -1,0 +1,16 @@
+{
+  "parent": "block/block",
+  "loader": "neoforge:composite",
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "create_kombinat:block/instrument/valve_atlas"
+  },
+  "children": {
+    "parts": {
+      "parent": "create_kombinat:block/instrument/smart_control_pipe_parts_y"
+    },
+    "dish": {
+      "parent": "create_kombinat:block/instrument/smart_control_pipe_dish_y"
+    }
+  }
+}

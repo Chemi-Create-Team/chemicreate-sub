@@ -4,8 +4,8 @@ Run from the repository root."""
 import json
 from pathlib import Path
 
-LANG = Path(__file__).resolve().parents[1] / 'src/main/resources/assets/create_refinery_n_reactors/lang'
-P = 'grade.create_refinery_n_reactors.'
+LANG = Path(__file__).resolve().parents[1] / 'src/main/resources/assets/create_kombinat/lang'
+P = 'grade.create_kombinat.'
 NAMES = {
     'heat.cryogenic': ('Cryogenic', '極低温', '极低温'), 'heat.cold': ('Cold', '低温', '低温'), 'heat.ambient': ('Ambient', '常温', '常温'),
     'heat.hot': ('Hot', '高温', '高温'), 'heat.very_hot': ('Very hot', '超高温', '超高温'),
@@ -59,7 +59,7 @@ for index, code in enumerate(('en_us', 'ja_jp', 'zh_cn')):
         if any(key.endswith('.'+name) or '.'+name+'.' in key for name in ('relief_valve','redstone_relief_valve','back_pressure_valve')): del strings[key]
     retired_metrics = ['boiler_outlet', 'boiling_point', 'cold_box_kelvin', 'compression_efficiency', 'compression_inlet', 'compression_outlet', 'cooling_ambient', 'cooling_evaporated', 'cooling_wetbulb', 'equipment_damage', 'exchange_joules', 'exchange_ua', 'fluid_', 'inlet_lower', 'inlet_upper', 'item_', 'outlet_lower', 'outlet_upper', 'pipe_heat_loss', 'pipe_minimum', 'pipe_pressure_limit', 'pipe_temperature', 'pipe_temperature_limit', 'pipe_thermal_damage', 'pipe_wear', 'pressure', 'pressure_setpoint', 'pump_power', 'radiator_ambient', 'reaction_temperature', 'recovered_heat', 'rotor_efficiency', 'rotor_exhaust_pressure', 'rotor_exhaust_temperature', 'rotor_inlet_temperature', 'section_pressure', 'steam_damage', 'steam_liquid', 'steam_source_in', 'steam_source_out', 'steam_vapour', 'temperature_', 'temperature_8', 'temperature_9', 'thermal_power', 'vessel_overpressure', 'vessel_strain']
     for key in list(strings):
-        if key.startswith(('pressure.create_refinery_n_reactors.', 'thermal.create_refinery_n_reactors.')) or key.startswith('display.create_refinery_n_reactors.') and (key.rsplit('.',1)[-1] in retired_metrics or key.rsplit('.',1)[-1].startswith('temperature_')) or key.startswith('death.attack.create_refinery_n_reactors.') and any(name in key for name in ('hot_surface','cold_surface')): del strings[key]
+        if key.startswith(('pressure.create_kombinat.', 'thermal.create_kombinat.')) or key.startswith('display.create_kombinat.') and (key.rsplit('.',1)[-1] in retired_metrics or key.rsplit('.',1)[-1].startswith('temperature_')) or key.startswith('death.attack.create_kombinat.') and any(name in key for name in ('hot_surface','cold_surface')): del strings[key]
     for key, names in NAMES.items(): strings[P + key] = names[index]
     for key, names in {
         'steam_generation': ('Steam Generation','蒸気の生成','蒸汽生成'),
@@ -73,69 +73,69 @@ for index, code in enumerate(('en_us', 'ja_jp', 'zh_cn')):
         'note.heat_exchange': ('Both streams convert together; counterflow runs 1.5 times faster', '2系統を同時に変換・対向流は処理量1.5倍', '同时转换两股流体；逆流处理量为1.5倍'),
         'helium_refrigeration': ('Cryogenic Liquefaction', '極低温液化', '低温液化'),
         'note.helium_refrigeration': ('Requires shaft work and circulating water; drain both outputs', '回転動力と循環水が必要・液体と温排水を両方搬出', '需要轴功与循环水；及时排出液体和温排水'),
-    }.items(): strings['jei.create_refinery_n_reactors.'+key] = names[index]
+    }.items(): strings['jei.create_kombinat.'+key] = names[index]
     for key,names in {
-        'turbine.create_refinery_n_reactors.wear': ('Stopped: service required','停止：整備が必要','停止：需要维护'),
-        'turbine.create_refinery_n_reactors.pass': ('Passing ordinary steam','通常蒸気を通過中','普通蒸汽通过中'),
+        'turbine.create_kombinat.wear': ('Stopped: service required','停止：整備が必要','停止：需要维护'),
+        'turbine.create_kombinat.pass': ('Passing ordinary steam','通常蒸気を通過中','普通蒸汽通过中'),
         'tubular_boiler.working': ('Accumulating heat','熱を蓄積中','积累热量中'),
         'tubular_boiler.structure': ('The tank has not formed or is not loaded','タンクが形成されていないか、読み込まれていません','储罐未成形或未加载'),
         'tubular_boiler.water': ('Fill it with water to boil','沸かす水を入れてください','注入要煮沸的水'),
         'tubular_boiler.engines': ('Steam engines attached: it works as Create\'s boiler','蒸気エンジンが付いているので、Createのボイラーとして働きます','已连接蒸汽引擎：作为机械动力锅炉运行'),
     }.items(): strings[key]=names[index]
     for key in (
-        'separator.create_refinery_n_reactors.conditions',
-        'haber_bosch.create_refinery_n_reactors.conditions',
-        'thermal_control.create_refinery_n_reactors.target',
-        'turbine.create_refinery_n_reactors.pressures',
-        'gas_pipe.create_refinery_n_reactors.pressure',
-        'fuel_pool.create_refinery_n_reactors.status.hot',
-        'pipe_gauge.create_refinery_n_reactors.temperature',
-        'pipe_gauge.create_refinery_n_reactors.pressure',
-        'jei.create_refinery_n_reactors.note.reactor_pressure',
-        'separator.create_refinery_n_reactors.water_conditions',
+        'separator.create_kombinat.conditions',
+        'haber_bosch.create_kombinat.conditions',
+        'thermal_control.create_kombinat.target',
+        'turbine.create_kombinat.pressures',
+        'gas_pipe.create_kombinat.pressure',
+        'fuel_pool.create_kombinat.status.hot',
+        'pipe_gauge.create_kombinat.temperature',
+        'pipe_gauge.create_kombinat.pressure',
+        'jei.create_kombinat.note.reactor_pressure',
+        'separator.create_kombinat.water_conditions',
         'plant_systems.tower.power',
         'plant_systems.status.coolant_warm',
-        'pipe_gauge.create_refinery_n_reactors.vessel_tap',
-        'stirred_tank_vessel.create_refinery_n_reactors.thermal',
-        'tubular_boiler.create_refinery_n_reactors.outlet',
-        'pipe_gauge.create_refinery_n_reactors.analog',
-        'flare.create_refinery_n_reactors.pressure',
-        'flare.create_refinery_n_reactors.pipe_rating',
-        'gas_bell.create_refinery_n_reactors.travel',
-        'electric_utility.create_refinery_n_reactors.vessel_temperature',
-        'jei.create_refinery_n_reactors.note.minimum_temperature',
-        'jei.create_refinery_n_reactors.note.heating_temperature',
-        'jei.create_refinery_n_reactors.note.fluid_temperature',
-        'pipe_gauge.create_refinery_n_reactors.vessel_overpressure',
-        'reactor.create_refinery_n_reactors.status.overpressure',
-        'reactor.create_refinery_n_reactors.status.temperature',
-        'turbine.create_refinery_n_reactors.pressure',
-        'turbine.create_refinery_n_reactors.unsafe',
-        'reactor.create_refinery_n_reactors.status.unsafe',
-        'radiator.create_refinery_n_reactors.target',
-        'haber_bosch.create_refinery_n_reactors.status.heating',
-        'transport.create_refinery_n_reactors.stage.1',
-        'transport.create_refinery_n_reactors.stage.2',
-        'transport.create_refinery_n_reactors.stage.3',
-        'transport.create_refinery_n_reactors.reason.corrosion',
-        'transport.create_refinery_n_reactors.reason.pressure',
-        'transport.create_refinery_n_reactors.reason.overheat',
-        'transport.create_refinery_n_reactors.reason.softening',
-        'transport.create_refinery_n_reactors.reason.embrittlement',
+        'pipe_gauge.create_kombinat.vessel_tap',
+        'stirred_tank_vessel.create_kombinat.thermal',
+        'tubular_boiler.create_kombinat.outlet',
+        'pipe_gauge.create_kombinat.analog',
+        'flare.create_kombinat.pressure',
+        'flare.create_kombinat.pipe_rating',
+        'gas_bell.create_kombinat.travel',
+        'electric_utility.create_kombinat.vessel_temperature',
+        'jei.create_kombinat.note.minimum_temperature',
+        'jei.create_kombinat.note.heating_temperature',
+        'jei.create_kombinat.note.fluid_temperature',
+        'pipe_gauge.create_kombinat.vessel_overpressure',
+        'reactor.create_kombinat.status.overpressure',
+        'reactor.create_kombinat.status.temperature',
+        'turbine.create_kombinat.pressure',
+        'turbine.create_kombinat.unsafe',
+        'reactor.create_kombinat.status.unsafe',
+        'radiator.create_kombinat.target',
+        'haber_bosch.create_kombinat.status.heating',
+        'transport.create_kombinat.stage.1',
+        'transport.create_kombinat.stage.2',
+        'transport.create_kombinat.stage.3',
+        'transport.create_kombinat.reason.corrosion',
+        'transport.create_kombinat.reason.pressure',
+        'transport.create_kombinat.reason.overheat',
+        'transport.create_kombinat.reason.softening',
+        'transport.create_kombinat.reason.embrittlement',
     ): strings.pop(key, None)
     for key, names in {
-        'electrolysis_furnace.create_refinery_n_reactors.bath': ('Bath: %s', '浴：%s', '电解浴：%s'),
+        'electrolysis_furnace.create_kombinat.bath': ('Bath: %s', '浴：%s', '电解浴：%s'),
         'plant_systems.fuel_cycle.process': ('Progress: %s ticks | %s | %s kW', '進捗：%s tick｜%s｜%s kW', '进度：%s tick｜%s｜%s kW'),
-        'fuel_pool.create_refinery_n_reactors.water': ('Water %s / %s mB | %s', '水：%s / %s mB｜%s', '水：%s / %s mB｜%s'),
-        'jei.create_refinery_n_reactors.note.fuel_cell': ('%s kJ at open-circuit 400 V; delivered work follows terminal voltage. Up to 2 kW into 20 Ω. Produces ordinary water.', '開放電圧400 Vで%s kJ。実仕事は端子電圧に比例。20 Ωへ最大2 kW。普通の水を生成。', '开路400 V时%s kJ，实际电功随端电压变化。向20 Ω负载最多输出2 kW，生成普通水。'),
-        'cold_box.create_refinery_n_reactors.status.running': ('Liquefying gas', '気体を液化中', '气体液化中'),
-        'reactor.create_refinery_n_reactors.status.bypass': ('No matching conversion; check both input types', '変換なし：両系統の流体種類を確認', '无匹配转换：检查两路流体种类'),
-        'reactor.create_refinery_n_reactors.status.pressure': ('Supply high-pressure hydrogen', '高圧水素を供給してください', '请供应高压氢气'),
+        'fuel_pool.create_kombinat.water': ('Water %s / %s mB | %s', '水：%s / %s mB｜%s', '水：%s / %s mB｜%s'),
+        'jei.create_kombinat.note.fuel_cell': ('%s kJ at open-circuit 400 V; delivered work follows terminal voltage. Up to 2 kW into 20 Ω. Produces ordinary water.', '開放電圧400 Vで%s kJ。実仕事は端子電圧に比例。20 Ωへ最大2 kW。普通の水を生成。', '开路400 V时%s kJ，实际电功随端电压变化。向20 Ω负载最多输出2 kW，生成普通水。'),
+        'cold_box.create_kombinat.status.running': ('Liquefying gas', '気体を液化中', '气体液化中'),
+        'reactor.create_kombinat.status.bypass': ('No matching conversion; check both input types', '変換なし：両系統の流体種類を確認', '无匹配转换：检查两路流体种类'),
+        'reactor.create_kombinat.status.pressure': ('Supply high-pressure hydrogen', '高圧水素を供給してください', '请供应高压氢气'),
         'tubular_boiler.running': ('Producing steam', '蒸気を生成中', '生成蒸汽中'),
     }.items(): strings[key] = names[index]
     strings.pop("tubular_boiler.outlet", None)
-    for key in ("block.create_refinery_n_reactors.tubular_boiler", "tubular_boiler.evaporator", "tubular_boiler.evaporation_heat", "tubular_boiler.upper", "tubular_boiler.warming"): strings.pop(key, None)
-    strings.pop("electrolysis_furnace.create_refinery_n_reactors.status.melting", None)
-    for key, names in TRANSPORT.items(): strings['transport.create_refinery_n_reactors.' + key] = names[index]
+    for key in ("block.create_kombinat.tubular_boiler", "tubular_boiler.evaporator", "tubular_boiler.evaporation_heat", "tubular_boiler.upper", "tubular_boiler.warming"): strings.pop(key, None)
+    strings.pop("electrolysis_furnace.create_kombinat.status.melting", None)
+    for key, names in TRANSPORT.items(): strings['transport.create_kombinat.' + key] = names[index]
     path.write_text(json.dumps(strings, ensure_ascii=False, indent=2) + '\n')
 print(f'Wrote {len(NAMES)} grade names and {len(TRANSPORT)} transport lines')

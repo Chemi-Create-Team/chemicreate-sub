@@ -10,9 +10,9 @@ from powder_assets import MANIFEST as POWDER_ITEMS, write_powder_item
 import generate_petrochemical_ponder as ponder
 
 ROOT = Path(__file__).resolve().parents[1]
-NS = 'create_refinery_n_reactors:'
-A = ROOT / 'src/main/resources/assets/create_refinery_n_reactors'
-D = ROOT / 'src/main/resources/data/create_refinery_n_reactors'
+NS = 'create_kombinat:'
+A = ROOT / 'src/main/resources/assets/create_kombinat'
+D = ROOT / 'src/main/resources/data/create_kombinat'
 TEX = NS + 'block/plant_systems/'
 MODEL = NS + 'block/plant_systems/'
 EN, JA = {}, {}
@@ -205,7 +205,7 @@ def block(name, elements, title, ja, facing=False):
     if facing: states = {f'facing={d}': {'model': MODEL + name, 'y': r} for d, r in [('north', 0), ('east', 90), ('south', 180), ('west', 270)]}
     write(A / 'blockstates' / (name + '.json'), {'variants': states})
     write(A / 'models/item' / (name + '.json'), {'parent': MODEL + name})
-    EN['block.create_refinery_n_reactors.' + name], JA['block.create_refinery_n_reactors.' + name] = title, ja
+    EN['block.create_kombinat.' + name], JA['block.create_kombinat.' + name] = title, ja
     write(D / 'loot_table/blocks' / (name + '.json'), {'type': 'minecraft:block', 'pools': [{'rolls': 1,
         'entries': [{'type': 'minecraft:item', 'name': NS + name}], 'conditions': [{'condition': 'minecraft:survives_explosion'}]}]})
 
@@ -269,7 +269,7 @@ for name in ('extraction_column_shell', 'extraction_pulse_plate', 'extraction_co
         'firstperson_lefthand': {'rotation': [0, 225, 0], 'translation': [0, 0, 0], 'scale': [.2, .2, .2]}}})
 write(A / 'models/block/plant_systems/extraction_column_structure.json', {'textures': {'particle': TEX + 'steel'}})
 write(A / 'blockstates/extraction_column_structure.json', {'variants': {f'facing={d}': {'model': MODEL + 'extraction_column_structure'} for d in ('north', 'east', 'south', 'west')}})
-EN['block.create_refinery_n_reactors.extraction_column_structure'], JA['block.create_refinery_n_reactors.extraction_column_structure'] = 'Extraction Column Structure', '抽出塔構造部'
+EN['block.create_kombinat.extraction_column_structure'], JA['block.create_kombinat.extraction_column_structure'] = 'Extraction Column Structure', '抽出塔構造部'
 
 for name, en, ja in [('empty_waste_canister', 'Empty Waste Canister (3 m)', '空の固化体容器（高さ3 m）'),
                      ('vitrified_waste_canister', 'Vitrified High-Level Waste Canister', '高レベルガラス固化体容器')]:
@@ -319,7 +319,7 @@ for name, (en, ja, base) in MATERIALS.items():
     else:
         texture(name, paint, True)
         write(A / 'models/item' / (name + '.json'), {'parent': 'minecraft:item/generated', 'textures': {'layer0': NS+'item/'+name}})
-    EN['item.create_refinery_n_reactors.'+name], JA['item.create_refinery_n_reactors.'+name] = en, ja
+    EN['item.create_kombinat.'+name], JA['item.create_kombinat.'+name] = en, ja
 
 # Service loads have physical, metre-scale crane models, rather than an enlarged item sprite.
 model('blanket_load', [box([0, 0, 0], [16, 22, 8]), box([1, 1, -.3], [15, 21, 0], 'tungsten'), box([4, 22, 2], [12, 25, 6], 'brass')])
@@ -410,7 +410,7 @@ FLUIDS = {
     'butanol': ('n-Butanol', 'n-ブタノール'), 'tributyl_phosphate': ('Tributyl Phosphate', 'リン酸トリブチル'),
 }
 for name, (en, ja) in FLUIDS.items():
-    for prefix in ('fluid', 'fluid_type'): EN[f'{prefix}.create_refinery_n_reactors.{name}'], JA[f'{prefix}.create_refinery_n_reactors.{name}'] = en, ja
+    for prefix in ('fluid', 'fluid_type'): EN[f'{prefix}.create_kombinat.{name}'], JA[f'{prefix}.create_kombinat.{name}'] = en, ja
 
 STRINGS = {
     'tower.state': ('Natural draft tower: %s', '自然通風冷却塔：%s'), 'tower.power': ('Heat rejected: %s MW | inlet/air: %s °C', '放熱量：%s MW｜入口・外気：%s ℃'),
@@ -432,19 +432,19 @@ STATUSES = {
     'coolant_warm': ('Cooling water must be below 28 °C', '循環水を28 ℃未満に冷却してください'), 'turbine': ('Connect the waterbox to an LP turbine casing', '水箱を低圧タービン外殻へ隣接させてください'),
 }
 for key, (en, ja) in STATUSES.items(): EN['plant_systems.status.'+key], JA['plant_systems.status.'+key] = en, ja
-EN['create_refinery_n_reactors.crane.mode.fusion'], JA['create_refinery_n_reactors.crane.mode.fusion'] = 'Fusion Remote Maintenance', '核融合炉遠隔保守'
+EN['create_kombinat.crane.mode.fusion'], JA['create_kombinat.crane.mode.fusion'] = 'Fusion Remote Maintenance', '核融合炉遠隔保守'
 for key, en, ja in [('fusion_service', 'Exchanging a fusion component', '核融合炉部品を交換中'), ('fusion_unsafe', 'Stop plasma, discharge magnets and cool the blanket', 'プラズマ停止・磁場放電・ブランケットの冷却が必要')]:
-    EN['crane.create_refinery_n_reactors.status.'+key], JA['crane.create_refinery_n_reactors.status.'+key] = en, ja
-EN['fusion_reactor.create_refinery_n_reactors.status.divertor'], JA['fusion_reactor.create_refinery_n_reactors.status.divertor'] = 'Replace the divertor cassette', 'ダイバータカセットを交換してください'
-EN['turbine.create_refinery_n_reactors.condenser'], JA['turbine.create_refinery_n_reactors.condenser'] = 'Condenser heat buffer full; circulate cooling water', '復水器蓄熱上限・冷却水を循環させてください'
+    EN['crane.create_kombinat.status.'+key], JA['crane.create_kombinat.status.'+key] = en, ja
+EN['fusion_reactor.create_kombinat.status.divertor'], JA['fusion_reactor.create_kombinat.status.divertor'] = 'Replace the divertor cassette', 'ダイバータカセットを交換してください'
+EN['turbine.create_kombinat.condenser'], JA['turbine.create_kombinat.condenser'] = 'Condenser heat buffer full; circulate cooling water', '復水器蓄熱上限・冷却水を循環させてください'
 METRICS = {
     'cooling_power': ('Rejected heat (MW)', '放熱量（MW）'), 'cooling_ambient': ('Ambient temperature (°C)', '外気温（℃）'), 'cooling_wetbulb': ('Wet-bulb temperature (°C)', '湿球温度（℃）'),
     'cooling_evaporated': ('Evaporated water (mB)', '蒸発水量（mB）'), 'condenser_heat': ('Stored condenser heat (MJ)', '復水器蓄熱（MJ）'), 'fusion_divertor_life': ('Divertor remaining life', 'ダイバータ残寿命'),
 }
-for key, (en, ja) in METRICS.items(): EN['display.create_refinery_n_reactors.'+key], JA['display.create_refinery_n_reactors.'+key] = en, ja
+for key, (en, ja) in METRICS.items(): EN['display.create_kombinat.'+key], JA['display.create_kombinat.'+key] = en, ja
 for key, en, ja in [('solvent_extraction', 'Solvent Extraction', '溶媒抽出'), ('vitrification', 'Waste Vitrification', 'ガラス固化')]:
-    EN['jei.create_refinery_n_reactors.'+key], JA['jei.create_refinery_n_reactors.'+key] = en, ja
-    EN['jei.create_refinery_n_reactors.note.'+key], JA['jei.create_refinery_n_reactors.note.'+key] = '%s ticks; see Ponder for connections', '%s tick・接続はPonderを参照'
+    EN['jei.create_kombinat.'+key], JA['jei.create_kombinat.'+key] = en, ja
+    EN['jei.create_kombinat.note.'+key], JA['jei.create_kombinat.note.'+key] = '%s ticks; see Ponder for connections', '%s tick・接続はPonderを参照'
 
 CAPTIONS = {
     'natural_draft_tower': {
@@ -483,8 +483,8 @@ CAPTIONS = {
 }
 for scene, captions in CAPTIONS.items():
     for key, (en, ja) in captions.items():
-        EN[f'create_refinery_n_reactors.ponder.shared.{scene}.{key}'], JA[f'create_refinery_n_reactors.ponder.shared.{scene}.{key}'] = en, ja
-    EN[f'create_refinery_n_reactors.ponder.{scene}.header'], JA[f'create_refinery_n_reactors.ponder.{scene}.header'] = captions['title']
+        EN[f'create_kombinat.ponder.shared.{scene}.{key}'], JA[f'create_kombinat.ponder.shared.{scene}.{key}'] = en, ja
+    EN[f'create_kombinat.ponder.{scene}.header'], JA[f'create_kombinat.ponder.{scene}.header'] = captions['title']
 
 for locale, additions in [('en_us', EN), ('ja_jp', JA), ('zh_cn', {**EN, **json.loads((Path(__file__).parent / 'data/zh_cn_overrides.json').read_text())})]:
     path = A / 'lang' / (locale + '.json');data = json.loads(path.read_text())
@@ -566,7 +566,7 @@ previous = {
 for locale in ('en_us', 'ja_jp', 'zh_cn'):
     path = A/'lang'/f'{locale}.json';language = json.loads(path.read_text())
     for key, texts in previous.items():
-        name = 'create_refinery_n_reactors.ponder.shared.guide.spent_fuel_reprocessing.' + key
+        name = 'create_kombinat.ponder.shared.guide.spent_fuel_reprocessing.' + key
         language[name] = language.get(name, texts[0]) if locale == 'zh_cn' else texts[1 if locale == 'ja_jp' else 0]
     write(path, language)
 

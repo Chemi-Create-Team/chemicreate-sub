@@ -15,7 +15,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 
 public final class MaterialPumpPonderScenes {
-    private static final String LANG = "ponder.create_refinery_n_reactors.material_pump.";
+    private static final String LANG = "ponder.create_kombinat.material_pump.";
     private static final BlockPos PUMP = new BlockPos(3, 1, 3);
 
     private MaterialPumpPonderScenes() { }

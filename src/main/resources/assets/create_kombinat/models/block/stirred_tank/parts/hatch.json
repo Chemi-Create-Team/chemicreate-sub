@@ -1,0 +1,7 @@
+{
+  "parent": "create_kombinat:block/reaction_tower/hatch",
+  "textures": {
+    "top": "create_kombinat:block/tank/ammonia_separator_top",
+    "inner": "create_kombinat:block/tank/ammonia_separator_inner"
+  }
+}

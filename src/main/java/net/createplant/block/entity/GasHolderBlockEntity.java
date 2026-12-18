@@ -46,7 +46,7 @@ import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 public class GasHolderBlockEntity extends FluidTankBlockEntity implements IControlContraption {
     public static final double SPEED=.125,PRESSURE=1.02e5;
     private static final java.util.Set<String> OXIDISERS=java.util.Set.of("oxygen_gas","air_gas","chlorine");
-    private static final String LANG="gas_bell.create_refinery_n_reactors.";
+    private static final String LANG="gas_bell.create_kombinat.";
     private final ControlledContraptionEntity[] sleeves=new ControlledContraptionEntity[3];
     private final UUID[] sleeveIds=new UUID[3];
     private GasHolderGeometry geometry;

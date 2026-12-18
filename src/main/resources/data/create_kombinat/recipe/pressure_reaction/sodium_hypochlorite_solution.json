@@ -1,0 +1,22 @@
+{
+  "type": "create_kombinat:pressure_reaction",
+  "ingredients": [
+    {
+      "type": "neoforge:single",
+      "amount": 250,
+      "fluid": "create_kombinat:chlorine"
+    },
+    {
+      "type": "neoforge:single",
+      "amount": 500,
+      "fluid": "create_kombinat:caustic_soda_solution"
+    }
+  ],
+  "results": [
+    {
+      "amount": 500,
+      "id": "create_kombinat:sodium_hypochlorite_solution"
+    }
+  ],
+  "reaction_heat": 1162
+}

@@ -4,7 +4,7 @@ over the cryogenic tank's eight grey steps."""
 from pathlib import Path
 from PIL import Image
 
-T = Path(__file__).resolve().parents[1] / 'src/main/resources/assets/create_refinery_n_reactors/textures/block'
+T = Path(__file__).resolve().parents[1] / 'src/main/resources/assets/create_kombinat/textures/block'
 P = [165, 180, 196, 210, 222, 234, 246, 255]  # the cryogenic tank's grey steps
 ANCHORS = [(0, (80, 80, 80)), (1, (98, 98, 97)), (2, (121, 121, 119)), (3.5, (142, 140, 140)), (5, (160, 160, 158)), (7, (224, 224, 224))]
 SOURCES = {'plate': 'tank_shell', 'edge': 'tank_band', 'frame': 'tank_saddle', 'steel': 'tank_head'}

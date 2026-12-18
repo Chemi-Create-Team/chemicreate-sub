@@ -7,9 +7,9 @@ from zipfile import ZipFile
 from generate_petrochemical_ponder import Structure, OUT
 
 ROOT = Path(__file__).resolve().parents[1]
-A = ROOT / 'src/main/resources/assets/create_refinery_n_reactors'
-D = ROOT / 'src/main/resources/data/create_refinery_n_reactors'
-NS = 'create_refinery_n_reactors:'
+A = ROOT / 'src/main/resources/assets/create_kombinat'
+D = ROOT / 'src/main/resources/data/create_kombinat'
+NS = 'create_kombinat:'
 MATERIALS = {
     'nickel_alloy': ('Nickel Alloy', 'ニッケル合金', '镍合金'),
     'zirconium': ('Zirconium', 'ジルコニウム', '锆'),
@@ -82,9 +82,9 @@ def main():
     for index, lang in enumerate(('en_us', 'ja_jp', 'zh_cn')):
         path = A / 'lang' / (lang + '.json'); data = json.loads(path.read_text())
         for material, names in MATERIALS.items():
-            data['block.create_refinery_n_reactors.' + material + '_pump'] = names[index] + (' Pump' if index == 0 else 'ポンプ' if index == 1 else '泵')
-        for key, texts in captions.items(): data['create_refinery_n_reactors.ponder.shared.material_pump.' + key] = texts[index]
-        data['create_refinery_n_reactors.ponder.material_pump.header'] = captions['title'][index]
+            data['block.create_kombinat.' + material + '_pump'] = names[index] + (' Pump' if index == 0 else 'ポンプ' if index == 1 else '泵')
+        for key, texts in captions.items(): data['create_kombinat.ponder.shared.material_pump.' + key] = texts[index]
+        data['create_kombinat.ponder.material_pump.header'] = captions['title'][index]
         write(path, data)
 
 

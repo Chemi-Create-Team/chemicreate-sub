@@ -8,7 +8,7 @@ from generate_horizontal_tank import SHAPES, TURNS
 
 ROOT = Path(__file__).resolve().parents[1]
 RES = ROOT / 'src/main/resources'
-MOD = 'create_refinery_n_reactors'
+MOD = 'create_kombinat'
 A = RES / 'assets' / MOD
 D = RES / 'data' / MOD
 NS = MOD + ':'
@@ -45,7 +45,7 @@ for name,item,count,reward in orders:
 write(D/'recipe/industrial_delivery/fuel.json',{'type':NS+'industrial_delivery','ingredients':[{'type':'neoforge:single','fluid':'createdieselgenerators:diesel','amount':8000}],'results':[{'id':'minecraft:emerald','count':4}],'processing_time':200})
 
 texts={
-'block.create_refinery_n_reactors.industrial_dispatch_board':('Industrial Dispatch Board','工業製品の出荷票'),
+'block.create_kombinat.industrial_dispatch_board':('Industrial Dispatch Board','工業製品の出荷票'),
 'industrial_dispatch.vault':('Attach the board to a loaded Create item vault','Createのアイテム保管庫の側面に取り付けてください'),
 'industrial_dispatch.orders':('No valid delivery orders','有効な注文がありません'),
 'industrial_dispatch.supplies':('Waiting for the ordered cargo','注文された製品の到着待ち'),
@@ -56,16 +56,16 @@ texts={
 'industrial_dispatch.order_items':('Order: %s × %s','注文: %s個 × %s'),
 'industrial_dispatch.order_fluid':('Order: %s mB of %s','注文: %s mBの%s'),
 'industrial_dispatch.completed':('Completed shipments: %s','累計出荷: %s件'),
-'jei.create_refinery_n_reactors.helium_refrigeration':('Cryogenic Liquefaction','極低温液化'),
-'jei.create_refinery_n_reactors.note.helium_refrigeration':('Requires shaft work and circulating water; drain both outputs','回転動力と循環水が必要・液体と温排水を両方搬出'),
-'jei.create_refinery_n_reactors.industrial_delivery':('Industrial deliveries','工業製品の出荷'),
-'jei.create_refinery_n_reactors.note.industrial_delivery':('Check the current order; %s ticks per shipment','現在の注文を確認・1件%s tick'),
-'display.create_refinery_n_reactors.dispatch_completed':('Completed shipments','累計出荷件数'),
-'display.create_refinery_n_reactors.dispatch_order':('Current delivery order','現在の出荷注文'),
-'display.create_refinery_n_reactors.cold_box_kelvin':('Cold head temperature (K)','冷凍ヘッド温度 (K)'),
-'display.create_refinery_n_reactors.cold_box_power':('Refrigerator shaft power (kW)','冷凍機の軸動力 (kW)'),
-'display.create_refinery_n_reactors.boiler_heat':('Tank boiler heat (kW)','タンクボイラー伝熱量 (kW)'),
-'display.create_refinery_n_reactors.boiler_outlet':('Tank boiler steam (°C)','タンクボイラー蒸気温度 (°C)'),
+'jei.create_kombinat.helium_refrigeration':('Cryogenic Liquefaction','極低温液化'),
+'jei.create_kombinat.note.helium_refrigeration':('Requires shaft work and circulating water; drain both outputs','回転動力と循環水が必要・液体と温排水を両方搬出'),
+'jei.create_kombinat.industrial_delivery':('Industrial deliveries','工業製品の出荷'),
+'jei.create_kombinat.note.industrial_delivery':('Check the current order; %s ticks per shipment','現在の注文を確認・1件%s tick'),
+'display.create_kombinat.dispatch_completed':('Completed shipments','累計出荷件数'),
+'display.create_kombinat.dispatch_order':('Current delivery order','現在の出荷注文'),
+'display.create_kombinat.cold_box_kelvin':('Cold head temperature (K)','冷凍ヘッド温度 (K)'),
+'display.create_kombinat.cold_box_power':('Refrigerator shaft power (kW)','冷凍機の軸動力 (kW)'),
+'display.create_kombinat.boiler_heat':('Tank boiler heat (kW)','タンクボイラー伝熱量 (kW)'),
+'display.create_kombinat.boiler_outlet':('Tank boiler steam (°C)','タンクボイラー蒸気温度 (°C)'),
 }
 for key,en,ja in [('structure','The tank has not formed or is not loaded','タンクが形成されていないか、読み込まれていません'),('heat','Heat the bottom with lit Blaze Burners','底面を点火したブレイズバーナーで加熱してください'),('water','Fill it with water to boil','沸かす水を入れてください'),('engines','Steam engines attached: it works as Create\'s boiler','蒸気エンジンが付いているので、Createのボイラーとして働きます'),('output','Steam outlet full: connect a pump above this section','蒸気出口が満杯: この区間の上面へポンプを接続してください')]:texts['tubular_boiler.'+key]=(en,ja)
 texts['tubular_boiler.outlet']=('Steam: %s °C / %s bar','蒸気: %s °C / %s bar')

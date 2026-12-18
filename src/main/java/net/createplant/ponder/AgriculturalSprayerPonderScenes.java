@@ -105,7 +105,7 @@ public final class AgriculturalSprayerPonderScenes {
     }
 
     private static String lang(String key, String text) {
-        return "ponder.create_refinery_n_reactors." + key + "." + text;
+        return "ponder.create_kombinat." + key + "." + text;
     }
 
     private static void glue(CreateSceneBuilder scene, BlockPos sprayer) {

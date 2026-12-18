@@ -7,7 +7,7 @@ structure = Structure(25, 11)
 # The scene removes this marker before revealing any sections.
 structure.block(24, 10, 24, 'minecraft:polished_andesite')
 structure.save('turbine_unit_bounds')
-source = ROOT / 'src/main/resources/assets/create_refinery_n_reactors/ponder/chemistry/turbine_unit_bounds.nbt'
+source = ROOT / 'src/main/resources/assets/create_kombinat/ponder/chemistry/turbine_unit_bounds.nbt'
 target = source.parent.parent / 'turbine/multiblock.nbt'
 target.write_bytes(source.read_bytes())
 source.unlink()

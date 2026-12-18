@@ -15,7 +15,7 @@ public final class ForgingPonderScenes {
 
     public static void fluorite(SceneBuilder builder, SceneBuildingUtil util) {
         var scene = new CreateSceneBuilder(builder);
-        String key = "ponder.create_refinery_n_reactors.fluorite_sources.";
+        String key = "ponder.create_kombinat.fluorite_sources.";
         scene.title(
                 "fluorite_sources",
                 PonderText.title(key + "title", "Make fluorite with fans or mixing"));

@@ -94,14 +94,14 @@ public class TankCasingBlock extends Block implements EntityBlock {
             TankCasingBlockEntity tank = casing.getTank();
             if (tank != null) {
                 player.displayClientMessage(Component.translatable(
-                    "message.create_refinery_n_reactors.tank_casing.formed",
+                    "message.create_kombinat.tank_casing.formed",
                     tank.getDiameter(), tank.getHeight(), tank.getCapacity(), tank.getFluidAmount()), false);
                 if (tank.getSalt() > 0)
-                    player.displayClientMessage(Component.translatable("message.create_refinery_n_reactors.tank_casing.salt", tank.getSalt()), false);
+                    player.displayClientMessage(Component.translatable("message.create_kombinat.tank_casing.salt", tank.getSalt()), false);
             } else {
                 player.displayClientMessage(Component.translatable(
-                    "message.create_refinery_n_reactors.tank_casing.invalid",
-                    Component.translatable("message.create_refinery_n_reactors.tank_casing.reason." + casing.getInvalidReason())), false);
+                    "message.create_kombinat.tank_casing.invalid",
+                    Component.translatable("message.create_kombinat.tank_casing.reason." + casing.getInvalidReason())), false);
             }
         }
         return InteractionResult.sidedSuccess(level.isClientSide());

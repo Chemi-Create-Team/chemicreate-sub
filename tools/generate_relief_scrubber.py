@@ -7,9 +7,9 @@ from pathlib import Path
 from minecraft_style import box, pixels
 
 ROOT=Path(__file__).resolve().parents[1]
-ASSETS=ROOT/'src/main/resources/assets/create_refinery_n_reactors'
+ASSETS=ROOT/'src/main/resources/assets/create_kombinat'
 DATA=ROOT/'src/main/resources/data'
-NS='create_refinery_n_reactors:'
+NS='create_kombinat:'
 
 
 def write(path,data):
@@ -73,7 +73,7 @@ for facing,rotation in (('north',0),('east',90),('south',180),('west',270)):
         variants[f'facing={facing},active={str(active).lower()}']=value
 write(ASSETS/'blockstates/relief_scrubber.json',{'variants':variants})
 write(ASSETS/'models/item/relief_scrubber.json',{'parent':NS+'block/relief_scrubber/idle'})
-write(DATA/'create_refinery_n_reactors/loot_table/blocks/relief_scrubber.json',{
+write(DATA/'create_kombinat/loot_table/blocks/relief_scrubber.json',{
     'type':'minecraft:block','pools':[{'rolls':1,'entries':[{'type':'minecraft:item','name':NS+'relief_scrubber','functions':[
         {'function':'minecraft:copy_components','source':'block_entity','include':['minecraft:block_entity_data']}]}],
     'conditions':[{'condition':'minecraft:survives_explosion'}]}]})
@@ -86,31 +86,31 @@ for tag in ('mineable/pickaxe','needs_iron_tool'):
 
 translations={
     'en_us':{
-        'block.create_refinery_n_reactors.relief_scrubber':'Gas Scrubber',
-        'scrubber.create_refinery_n_reactors.status.scrubbing':'Neutralising piped gas',
-        'scrubber.create_refinery_n_reactors.status.disconnected':'Pipe acidic gas into the bottom',
-        'scrubber.create_refinery_n_reactors.status.blocked':'The top is blocked: no gas is accepted',
-        'scrubber.create_refinery_n_reactors.status.empty':'Waiting for caustic soda solution',
-        'scrubber.create_refinery_n_reactors.status.ready':'Ready to scrub gas',
-        'scrubber.create_refinery_n_reactors.caustic':'Caustic soda: %s / %s mB',
+        'block.create_kombinat.relief_scrubber':'Gas Scrubber',
+        'scrubber.create_kombinat.status.scrubbing':'Neutralising piped gas',
+        'scrubber.create_kombinat.status.disconnected':'Pipe acidic gas into the bottom',
+        'scrubber.create_kombinat.status.blocked':'The top is blocked: no gas is accepted',
+        'scrubber.create_kombinat.status.empty':'Waiting for caustic soda solution',
+        'scrubber.create_kombinat.status.ready':'Ready to scrub gas',
+        'scrubber.create_kombinat.caustic':'Caustic soda: %s / %s mB',
     },
     'ja_jp':{
-        'block.create_refinery_n_reactors.relief_scrubber':'排ガススクラバー',
-        'scrubber.create_refinery_n_reactors.status.scrubbing':'排ガスを中和中',
-        'scrubber.create_refinery_n_reactors.status.disconnected':'下面から酸性ガスを配管で送ってください',
-        'scrubber.create_refinery_n_reactors.status.blocked':'上面が塞がっているため、ガスを受け入れません',
-        'scrubber.create_refinery_n_reactors.status.empty':'苛性ソーダ液を補給してください',
-        'scrubber.create_refinery_n_reactors.status.ready':'排ガス洗浄の準備完了',
-        'scrubber.create_refinery_n_reactors.caustic':'苛性ソーダ液：%s / %s mB',
+        'block.create_kombinat.relief_scrubber':'排ガススクラバー',
+        'scrubber.create_kombinat.status.scrubbing':'排ガスを中和中',
+        'scrubber.create_kombinat.status.disconnected':'下面から酸性ガスを配管で送ってください',
+        'scrubber.create_kombinat.status.blocked':'上面が塞がっているため、ガスを受け入れません',
+        'scrubber.create_kombinat.status.empty':'苛性ソーダ液を補給してください',
+        'scrubber.create_kombinat.status.ready':'排ガス洗浄の準備完了',
+        'scrubber.create_kombinat.caustic':'苛性ソーダ液：%s / %s mB',
     },
     'zh_cn':{
-        'block.create_refinery_n_reactors.relief_scrubber':'废气洗涤器',
-        'scrubber.create_refinery_n_reactors.status.scrubbing':'正在中和管道排气',
-        'scrubber.create_refinery_n_reactors.status.disconnected':'请从底部用管道送入酸性气体',
-        'scrubber.create_refinery_n_reactors.status.blocked':'顶部被堵住，不接收气体',
-        'scrubber.create_refinery_n_reactors.status.empty':'请补充烧碱溶液',
-        'scrubber.create_refinery_n_reactors.status.ready':'已准备洗涤排气',
-        'scrubber.create_refinery_n_reactors.caustic':'烧碱溶液：%s / %s mB',
+        'block.create_kombinat.relief_scrubber':'废气洗涤器',
+        'scrubber.create_kombinat.status.scrubbing':'正在中和管道排气',
+        'scrubber.create_kombinat.status.disconnected':'请从底部用管道送入酸性气体',
+        'scrubber.create_kombinat.status.blocked':'顶部被堵住，不接收气体',
+        'scrubber.create_kombinat.status.empty':'请补充烧碱溶液',
+        'scrubber.create_kombinat.status.ready':'已准备洗涤排气',
+        'scrubber.create_kombinat.caustic':'烧碱溶液：%s / %s mB',
     },
 }
 for language,additions in translations.items():

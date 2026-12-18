@@ -23,7 +23,7 @@ from unittest import mock
 from generate_world_liquids import bucket_pixels
 
 ROOT = Path(__file__).resolve().parents[1]
-ASSETS = Path('src/main/resources/assets/create_refinery_n_reactors')
+ASSETS = Path('src/main/resources/assets/create_kombinat')
 
 
 class ValidatorTests(unittest.TestCase):
@@ -104,12 +104,12 @@ class ValidatorTests(unittest.TestCase):
 
     def test_missing_caption_translation_fails(self):
         first = json.loads(self.content(ASSETS / 'ponder/tutorials.json'))[0]
-        key = 'create_refinery_n_reactors.ponder.shared.guide.' + first['id'] + '.' + first['steps'][0]['key']
+        key = 'create_kombinat.ponder.shared.guide.' + first['id'] + '.' + first['steps'][0]['key']
         self.edit_json(ASSETS / 'lang/en_us.json', lambda data: data.pop(key))
         self.validate('validate_plant_tutorials.py', key)
 
     def test_missing_runtime_header_fails(self):
-        key = 'create_refinery_n_reactors.ponder.turbine_multiblock.header'
+        key = 'create_kombinat.ponder.turbine_multiblock.header'
         self.edit_json(ASSETS / 'lang/ja_jp.json', lambda data: data.pop(key))
         self.validate('validate_ponder_language.py', key)
 
