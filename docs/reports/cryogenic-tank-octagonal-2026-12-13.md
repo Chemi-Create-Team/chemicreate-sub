@@ -679,3 +679,10 @@ The atomics, armory and logistics addons are deleted (restore from git history, 
 
 - スライム冷却液とスライム冷却原液を削除した（流体・バケツ・調合レシピ・蒸留工程・熱交換器の冷却材登録・JEI 表示・進捗・Ponder「スライム冷却液を作る」・3 言語の翻訳）。
 - 熱交換器の液体冷却材は水だけになった。
+
+## 0.57.0 どの流体も瓶に詰められる
+
+- ガラス瓶に流体ハンドラを付け、どの流体も 250 mB ずつ「流体入りの瓶」（`fluid_bottle`、中身は `fluid_bottle_contents` 成分）に詰められるようにした。Create の注液口・タンクの右クリックで詰め、アイテム排液口で出してガラス瓶に戻る。
+- 水・ポーション・ティーは従来どおり Create とバニラの瓶、ハチミツはハチミツ入りの瓶になる。
+- 瓶の中身の色は流体の色（テクスチャだけで描く溶岩などはブロックの地図色）。モデルはバニラのポーションの絵を使う。
+- Ponder「バケツと設置できる液体」にガラス瓶で汲む手順を追加。ゲームテスト `aGlassBottleTakesAnyFluidFromASpoutAndAnItemDrainEmptiesIt`。

@@ -5221,5 +5221,10 @@
   "advancement.create_kombinat.guide.quarry": "採掘場",
   "advancement.create_kombinat.guide.quarry.description": "ガントリー台車・ドリル・精密機構・安山岩ケーシングで駆動部をクラフト。Ponder：クァーリー駆動部",
   "advancement.create_kombinat.facility.quarry": "露天掘り",
-  "advancement.create_kombinat.facility.quarry.description": "採石場を組もう。"
+  "advancement.create_kombinat.facility.quarry.description": "採石場を組もう。",
+  "item.create_kombinat.fluid_bottle": "流体入りの瓶",
+  "item.create_kombinat.fluid_bottle.filled": "%s入りの瓶",
+  "create_kombinat.ponder.shared.world_liquids.bottle": "ガラス瓶には、どの流体も250 mBずつ詰められます。タンクの右クリックやCreateの注液口で詰め、アイテム排液口で出せます。",
+  "create_kombinat.ponder.shared.world_liquids.bottle.lesson_pages.count": "1",
+  "create_kombinat.ponder.shared.world_liquids.bottle.lesson_pages.0": "ガラス瓶には、どの流体も250 mBずつ詰められます。タンクの右クリックやCreateの注液口で詰め、アイテム排液口で出せます。"
 }

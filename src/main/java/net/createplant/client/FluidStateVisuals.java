@@ -69,15 +69,30 @@ public final class FluidStateVisuals {
         var buckets=net.minecraft.core.registries.BuiltInRegistries.ITEM.stream().filter(item->item instanceof BucketItem bucket
             && (item==net.minecraft.world.item.Items.WATER_BUCKET || net.createplant.thermal.FluidIdentity.controlled(bucket.content))).toArray(net.minecraft.world.item.Item[]::new);
         event.register((item,index)->index==1 ? bucketTint(item) : -1,buckets);
+        event.register((item,index)->index==0 ? bottleTint(item) : -1,net.createplant.registry.CEFluidBottles.FLUID_BOTTLE.get());
     }
 
     /** The fill layer's colour of a filled bucket. */
     public static int bucketTint(net.minecraft.world.item.ItemStack item) {
         if(!(item.getItem() instanceof BucketItem bucket))return -1;
-        var fluid=StatefulBuckets.contents(item,bucket.content);
+        return fluidTint(StatefulBuckets.contents(item,bucket.content));
+    }
+
+    /** The colour a fluid is drawn with in a container's fill layer. */
+    public static int fluidTint(FluidStack fluid) {
+        if(fluid.isEmpty())return -1;
         var extensions=IClientFluidTypeExtensions.of(fluid.getFluid());
         int base=extensions.getTintColor(fluid);
         return (hasRenderingExtension(fluid) ? base : tint(fluid,base))|0xFF000000;
+    }
+
+    /** A fluid bottle's fill; like a stainless bucket, a liquid drawn by its texture alone takes its block's map colour. */
+    public static int bottleTint(net.minecraft.world.item.ItemStack item) {
+        var fluid=net.createplant.item.FluidBottleHandler.contents(item);
+        int tint=fluidTint(fluid);
+        if(fluid.isEmpty() || (tint&0xFFFFFF)!=0xFFFFFF)return tint;
+        var color=fluid.getFluid().defaultFluidState().createLegacyBlock().getMapColor(net.minecraft.world.level.EmptyBlockGetter.INSTANCE,net.minecraft.core.BlockPos.ZERO);
+        return color==net.minecraft.world.level.material.MapColor.NONE ? tint : color.col|0xFF000000;
     }
 
     /** A stainless bucket's fill; a liquid drawn by its texture alone, such as lava, has no tint and takes its block's map colour. */

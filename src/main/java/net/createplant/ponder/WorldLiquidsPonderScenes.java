@@ -58,6 +58,13 @@ public final class WorldLiquidsPonderScenes {
             be.setFluidLevel(LerpedFloat.linear().startWithValue(be.getFillState()));
         });
         text(scene, util, tank, lesson, "stainless_fill");
+        scene.overlay().showControls(util.vector().topOf(tank), Pointing.DOWN, 100)
+            .rightClick().withItem(new ItemStack(net.minecraft.world.item.Items.GLASS_BOTTLE));
+        scene.world().modifyBlockEntity(tank, FluidTankBlockEntity.class, be -> {
+            be.getTankInventory().drain(250, FluidAction.EXECUTE);
+            be.setFluidLevel(LerpedFloat.linear().startWithValue(be.getFillState()));
+        });
+        text(scene, util, tank, lesson, "bottle");
 
         scene.overlay().showControls(util.vector().topOf(source), Pointing.DOWN, 100)
             .rightClick().withItem(item("sulfuric_acid_bucket", 1));

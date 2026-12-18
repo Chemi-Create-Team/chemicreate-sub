@@ -33,6 +33,32 @@ import static net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction
 @GameTestHolder(CreatePlant.MOD_ID) @PrefixGameTestTemplate(false)
 public class WorldLiquidGameTests {
     @GameTest(template = "test_empty")
+    public static void aGlassBottleTakesAnyFluidFromASpoutAndAnItemDrainEmptiesIt(GameTestHelper h) {
+        var level = h.getLevel();
+        var acid = new FluidStack(net.createplant.registry.CESharedChemicals.SULFURIC_ACID.get(), 1000);
+        var bottles = new ItemStack(Items.GLASS_BOTTLE, 3);
+        h.assertTrue(com.simibubi.create.content.fluids.transfer.GenericItemFilling.canItemBeFilled(level, bottles)
+            && com.simibubi.create.content.fluids.transfer.GenericItemFilling.getRequiredAmountForItem(level, bottles, acid) == 250, "A spout fills a glass bottle with 250 mB of acid");
+        var filled = com.simibubi.create.content.fluids.transfer.GenericItemFilling.fillItem(level, 250, bottles, acid);
+        var inside = net.createplant.item.FluidBottleHandler.contents(filled);
+        h.assertTrue(filled.is(net.createplant.registry.CEFluidBottles.FLUID_BOTTLE.get()) && inside.is(acid.getFluid()) && inside.getAmount() == 250
+            && bottles.getCount() == 2 && acid.getAmount() == 750, "The spout gives one bottle of acid: " + filled + " " + inside);
+        h.assertTrue(filled.getHoverName().getString().contains(acid.getHoverName().getString()), "The bottle is named after its fluid: " + filled.getHoverName().getString());
+        var water = com.simibubi.create.content.fluids.transfer.GenericItemFilling.fillItem(level, 250, new ItemStack(Items.GLASS_BOTTLE), new FluidStack(net.minecraft.world.level.material.Fluids.WATER, 250));
+        h.assertTrue(water.is(Items.POTION), "Water still fills a water bottle: " + water);
+        h.assertTrue(com.simibubi.create.content.fluids.transfer.GenericItemEmptying.canItemBeEmptied(level, filled), "An item drain empties the bottle");
+        var emptied = com.simibubi.create.content.fluids.transfer.GenericItemEmptying.emptyItem(level, filled.copy(), false);
+        h.assertTrue(emptied.getFirst().is(acid.getFluid()) && emptied.getFirst().getAmount() == 250 && emptied.getSecond().is(Items.GLASS_BOTTLE),
+            "Emptying gives the acid and the glass bottle back: " + emptied.getFirst() + " " + emptied.getSecond());
+        var tank = new net.neoforged.neoforge.fluids.capability.templates.FluidTank(4000);
+        tank.fill(new FluidStack(CEPetroFluids.CRUDE_OIL.get(), 1000), EXECUTE);
+        var scooped = FluidUtil.tryFillContainer(new ItemStack(Items.GLASS_BOTTLE), tank, 1000, null, true);
+        h.assertTrue(scooped.isSuccess() && net.createplant.item.FluidBottleHandler.contents(scooped.getResult()).getAmount() == 250 && tank.getFluidAmount() == 750,
+            "A glass bottle scoops 250 mB from a tank");
+        h.succeed();
+    }
+
+    @GameTest(template = "test_empty")
     public static void everyRegisteredLiquidHasAPlaceableFullBucket(GameTestHelper h) {
         BlockPos pos = h.absolutePos(new BlockPos(2, 3, 2));
         for (var entry : CEWorldFluids.entries()) {

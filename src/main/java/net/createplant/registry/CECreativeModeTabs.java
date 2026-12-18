@@ -152,6 +152,8 @@ public class CECreativeModeTabs {
         // The four fixed syngas fluids only keep old worlds working: syngas is a mixture now.
         for (var legacy : List.of(CEProcessFluids.WATER_GAS, CEProcessFluids.PURIFIED_SYNGAS, CEProcessFluids.SYNTHESIS_GAS, CEProcessFluids.COLD_SYNTHESIS_MIXTURE))
             listed.add(legacy.get().getBucket());
+        // A fluid bottle is only ever a filled glass bottle.
+        listed.add(CEFluidBottles.FLUID_BOTTLE.get());
         // Dyed flywheels are made by dyeing the placed yellow one.
         CEItems.LARGE_FLYWHEELS.forEach(item -> listed.add(item.get()));
         var liquids = new ArrayList<Item>();

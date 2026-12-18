@@ -5221,5 +5221,10 @@
   "advancement.create_kombinat.guide.quarry": "Quarry",
   "advancement.create_kombinat.guide.quarry.description": "Craft a Quarry Drive from a gantry carriage, drill, precision mechanism and andesite casing. Ponder: Quarry Drive",
   "advancement.create_kombinat.facility.quarry": "Open pit",
-  "advancement.create_kombinat.facility.quarry.description": "Frame a quarry."
+  "advancement.create_kombinat.facility.quarry.description": "Frame a quarry.",
+  "item.create_kombinat.fluid_bottle": "Fluid Bottle",
+  "item.create_kombinat.fluid_bottle.filled": "Bottle of %s",
+  "create_kombinat.ponder.shared.world_liquids.bottle": "A glass bottle holds 250 mB of any fluid, from a tank or a Create spout. An item drain empties it.",
+  "create_kombinat.ponder.shared.world_liquids.bottle.lesson_pages.count": "1",
+  "create_kombinat.ponder.shared.world_liquids.bottle.lesson_pages.0": "A glass bottle holds 250 mB of any fluid, from a tank or a Create spout. An item drain empties it."
 }

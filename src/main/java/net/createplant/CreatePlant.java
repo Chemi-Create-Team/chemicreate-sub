@@ -77,6 +77,7 @@ public class CreatePlant {
         net.createplant.registry.CEWorldFluids.register(modEventBus);
         net.createplant.registry.CEGasBuckets.register(modEventBus);
         net.createplant.registry.CEPortableTools.register(modEventBus);
+        net.createplant.registry.CEFluidBottles.register(modEventBus);
         net.createplant.registry.CEAgriculture.register(modEventBus);
         net.createplant.registry.CEPressureInfrastructure.register(modEventBus);
         net.createplant.registry.CEForcedDraftCooler.register(modEventBus);
