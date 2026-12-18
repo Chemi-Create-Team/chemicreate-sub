@@ -14,6 +14,8 @@ public final class ControlLoop {
     public static final float KP=4,KI=0.02f,DAMPING=0.1f,ALARM_BAND=0.25f,ADJUST_BAND=0.02f;
     /** The level loop's closed-loop time and the derivative time, in ticks; the integral time is four times the loop's (SIMC for an integrating process). */
     public static final float LEVEL_TICKS=24,DERIVATIVE_TICKS=4;
+    /** Share of a ratio follower's flow error added to its trim each control step. */
+    public static final float FOLLOW_TRIM=0.5f;
     public static final int PERIOD=2,ALARM_TICKS=200;
 
     public enum Mode {
@@ -66,6 +68,16 @@ public final class ControlLoop {
         if (Math.abs(kp*e)<0.5f && !(raw>=1 && e>0 || raw<=0 && e<0)) integral=Mth.clamp(integral+ki*e,0,1);
         return Mth.clamp(kp*e+integral+d,0,1);
     }
+    /**
+     * A ratio follower's step: the opening that passes {@code want} (a share of the full flow), fed forward, with an integral trimming what the line's
+     * pressure takes off; the trim stops while the valve is pinned at an end.
+     */
+    public float follow(float want,float flow) {
+        float e=want-flow,raw=want+integral;
+        if (!(raw>=1 && e>0 || raw<=0 && e<0)) integral=Mth.clamp(integral+FOLLOW_TRIM*e,-1,1);
+        lastPv=Float.NaN;
+        return Mth.clamp(want+integral,0,1);
+    }
     public static float error(Mode mode,Action resolved,float pv,float sv) { return (resolved==Action.REVERSE ? sv-pv : pv-sv)/mode.span; }
     /** The opening moves toward the target by at most {@link #DAMPING} per control step. */
     public static float damp(float opening,float target) { return opening+Mth.clamp(target-opening,-DAMPING,DAMPING); }
@@ -78,5 +90,5 @@ public final class ControlLoop {
     }
     public void reset() { integral=0;deviationTicks=0;lastPv=Float.NaN; }
     public void save(CompoundTag tag) { tag.putFloat("integral",integral);tag.putInt("deviation",deviationTicks); }
-    public void load(CompoundTag tag) { integral=Mth.clamp(tag.getFloat("integral"),0,1);deviationTicks=Math.max(0,tag.getInt("deviation")); }
+    public void load(CompoundTag tag) { integral=Mth.clamp(tag.getFloat("integral"),-1,1);deviationTicks=Math.max(0,tag.getInt("deviation")); }
 }

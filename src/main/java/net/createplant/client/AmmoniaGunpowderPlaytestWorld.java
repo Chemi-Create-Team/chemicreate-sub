@@ -71,7 +71,8 @@ import org.slf4j.LoggerFactory;
 public final class AmmoniaGunpowderPlaytestWorld {
     private static final Logger LOG = LoggerFactory.getLogger(AmmoniaGunpowderPlaytestWorld.class);
     private static final String WORLD = "createplant-ammonia-gunpowder-" + System.currentTimeMillis();
-    private static final int TIMEOUT = Integer.getInteger("createplant.ammoniaGunpowderTicks", 200_000), Y = -60, PLAYTEST_TICK_RATE = 100, NITROGEN_RPM = Integer.getInteger("createplant.ammoniaNitrogenRpm", 6), HYDROGEN_RPM = Integer.getInteger("createplant.ammoniaHydrogenRpm", 15), TRICKLE_RPM = Integer.getInteger("createplant.ammoniaTrickleRpm", 1);
+    private static final int TIMEOUT = Integer.getInteger("createplant.ammoniaGunpowderTicks", 200_000), Y = -60, PLAYTEST_TICK_RATE = 100, HYDROGEN_VALVE = Integer.getInteger("createplant.ammoniaHydrogenValve", 6), NITROGEN_RATIO = Integer.getInteger("createplant.ammoniaNitrogenRatio", 40),
+        TRICKLE_VALVE = Integer.getInteger("createplant.ammoniaTrickleValve", 1);
     /** Units along the line, west to east; every port row is z=0. A vessel or tower is given by its corner. */
     private static final BlockPos LN2 = at(0, 0, 3), HYDROGEN_HOLDER = at(18, 0, -10), CELL = at(24, 1, -9),
         COMPRESSOR = at(25, 1, -1), CONVERTER = at(30, 0, -1), COOLER = at(37, 0, 0), SEPARATOR = at(44, 1, 0), EVAPORATOR = at(50, 0, -1),
@@ -99,7 +100,9 @@ public final class AmmoniaGunpowderPlaytestWorld {
     static volatile boolean done;
     private static boolean compressing;
     private static double coldest = Double.MAX_VALUE;
-    private static List<BlockPos> nitrogenLine, hydrogenLine, separatorLine;
+    private static List<BlockPos> nitrogenLine, hydrogenLine, separatorLine, liquidNitrogenLine;
+    /** The control valves that set the flows now that every pump turns at 256 RPM: the trickle of liquid nitrogen, and the hydrogen with the nitrogen following it in ratio. */
+    private static net.createplant.block.entity.SmartControlPipeBlockEntity trickleValve, hydrogenValve, nitrogenValve;
     private static int phase, ticks;
     private static long serverTicks;
 
@@ -281,7 +284,7 @@ public final class AmmoniaGunpowderPlaytestWorld {
 
         // Nitrogen is stored cold, as liquid in the cryogenic tank (a water-sealed gas holder holds no gas below 0 deg C). It boils in a long shell-and-tube exchanger against water
         // and leaves it warmed above 0 deg C, straight to the tee; the hydrogen holder's gas goes on to the compressor's suction.
-        var liquidNitrogen = line(Direction.EAST, LN2.east(), List.of(N2_EXCHANGER.west()), Direction.EAST);
+        liquidNitrogenLine = line(Direction.EAST, LN2.east(), List.of(N2_EXCHANGER.west()), Direction.EAST);
         coolerWater(N2_EXCHANGER, N2_LENGTH);
         nitrogenLine = line(Direction.EAST, N2_EXCHANGER.east(N2_LENGTH), List.of(at(23, 0, 3), at(23, 0, -2), at(25, 0, -2), at(25, 1, -2)), Direction.SOUTH);
         hydrogenLine = line(Direction.SOUTH, at(19, 0, -7), List.of(at(19, 0, -4), at(25, 0, -4), at(25, 1, -4), at(25, 1, -3)), Direction.SOUTH);
@@ -331,11 +334,10 @@ public final class AmmoniaGunpowderPlaytestWorld {
         // The exchanger evaporates liquid only when little of it meets much water in a pass, so its pump trickles the liquid nitrogen in; the warmed gas fills its pipe up to the nitrogen pump.
         // The two gas pumps draw at the 1:3 pace the synthesis wants, slower than the supply, so the hydrogen holder fills and its bell rises; the pumps stand still, like the compressor,
         // until the holder holds hydrogen and the pipe holds nitrogen, so the suction fills with both gases instead of with whichever came first.
-        GunpowderPlant.turn(plant, level, liquidNitrogen, TRICKLE_RPM);
-        GunpowderPlant.turn(plant, level, nitrogenLine, 0);
-        GunpowderPlant.turn(plant, level, hydrogenLine, 0);
+        // Every pump turns at the top speed; the control valves set the flows (dcsHardware): the trickle valve stays nearly shut, and the hydrogen valve stays shut,
+        // with the nitrogen valve following it, until the holder holds hydrogen and the pipe holds nitrogen.
+        for (var drive : plant.DRIVES) ((com.simibubi.create.content.kinetics.motor.CreativeMotorBlockEntity) level.getBlockEntity(drive[1])).generatedSpeed.setValue(256);
         // The drum takes a stream whole and condenses 963 mB of ammonia vapour per mB of liquid, so the pump to it turns at the top speed: a fuller parcel holds enough ammonia whatever inert gas rides with it.
-        GunpowderPlant.turn(plant, level, separatorLine, 256);
         for (var route : plant.ROUTES) {
             @SuppressWarnings("unchecked") var cells = (List<BlockPos>) route[0];
             rack(cells);
@@ -367,12 +369,39 @@ public final class AmmoniaGunpowderPlaytestWorld {
         check();
     }
 
+    /** A smart control pipe on the straight cell of {@code line} nearest its end past its last pump, else the one nearest that pump before it. */
+    private static net.createplant.block.entity.SmartControlPipeBlockEntity valveOn(List<BlockPos> line) {
+        int pump = -1;
+        for (int i = 0; i < line.size(); i++) if (plant.PUMPS.contains(line.get(i))) pump = i;
+        var order = new ArrayList<Integer>();
+        for (int i = line.size() - 2; i > pump; i--) order.add(i);
+        for (int i = pump - 1; i > 0; i--) order.add(i);
+        for (int i : order) {
+            BlockPos cell = line.get(i), before = line.get(i - 1), after = line.get(i + 1);
+            if (level.getBlockState(cell).getBlock() != CETransport.STAINLESS_STRAIGHT_PIPE.get() || !after.subtract(cell).equals(cell.subtract(before))) continue;
+            var axis = Direction.getNearest(after.getX() - cell.getX(), after.getY() - cell.getY(), after.getZ() - cell.getZ()).getAxis();
+            level.setBlock(cell, net.createplant.registry.CEHeating.SMART_PIPE.get().defaultBlockState().setValue(BlockStateProperties.AXIS, axis), 3);
+            level.setBlock(cell, Block.updateFromNeighbourShapes(level.getBlockState(cell), level, cell), 3);
+            REPORT.put("valve " + line.getFirst().toShortString(), cell.toShortString());
+            return (net.createplant.block.entity.SmartControlPipeBlockEntity) level.getBlockEntity(cell);
+        }
+        throw new IllegalStateException("No straight cell for a valve on the line from " + line.getFirst().toShortString());
+    }
+
     /** Field transmitters on the main equipment (one network), a smart control pipe on the ammonia feed and the control room. */
     private static void dcsHardware() {
         BlockPos valve = at(47, 0, 0);
         PlaytestPlant.require(com.simibubi.create.content.fluids.FluidPropagator.getPipe(level, valve) != null, "The ammonia feed line has a plain pipe at " + valve.toShortString() + ": " + level.getBlockState(valve));
         level.setBlock(valve, net.createplant.registry.CEHeating.SMART_PIPE.get().defaultBlockState().setValue(BlockStateProperties.AXIS, Direction.Axis.X), 3);
         level.setBlock(valve, Block.updateFromNeighbourShapes(level.getBlockState(valve), level, valve), 3);
+        // Flow control with every pump at 256 RPM: the liquid nitrogen's trickle, and the two gases into the tee, the nitrogen following the hydrogen in ratio.
+        trickleValve = valveOn(liquidNitrogenLine);
+        trickleValve.setSetting(TRICKLE_VALVE);
+        hydrogenValve = valveOn(hydrogenLine);
+        hydrogenValve.setSetting(0);
+        nitrogenValve = valveOn(nitrogenLine);
+        PlaytestPlant.require(net.createplant.control.ControlLinking.linkLocal(nitrogenValve, hydrogenValve.getBlockPos()), "The nitrogen valve follows the hydrogen valve");
+        nitrogenValve.setSetting(NITROGEN_RATIO);
         DCS_NODES.put("LN2", mount(LN2, false));
         DCS_NODES.put("H2", mount(HYDROGEN_HOLDER, false));
         // Only the compressor's port cells resolve to it, and a pipe stands on each; its transmitter reads the discharge line instead (a pipe sensor).
@@ -690,7 +719,7 @@ public final class AmmoniaGunpowderPlaytestWorld {
         var converter = level.getBlockEntity(CONVERTER.offset(1, 0, 1)) instanceof ReactionTowerBlockEntity t ? t : null;
         var oxidizer = level.getBlockEntity(OXIDIZER.offset(1, 0, 1)) instanceof ReactionTowerBlockEntity t ? t : null;
         var dioxide = level.getBlockEntity(DIOXIDE.offset(1, 0, 1)) instanceof ReactionTowerBlockEntity t ? t : null;
-        return "\n  pumps         " + pumps() + "\n  N2 exchanger  " + exchangerOut() + "\n  hydrogen      " + gas(HYDROGEN_HOLDER) + " mB in the holder"
+        return "\n  pumps         " + pumps() + "\n  valves        LN2 " + trickleValve.flow() + " H2 " + hydrogenValve.flow() + " N2 " + nitrogenValve.flow() + " mB/t (N2 opening " + nitrogenValve.opening() + ")" + "\n  N2 exchanger  " + exchangerOut() + "\n  hydrogen      " + gas(HYDROGEN_HOLDER) + " mB in the holder"
             + "\n  compressor    " + compressor() + "\n  converter     " + (converter == null ? "-" : converter.status()) + " | liquid ammonia " + liquidAmmonia()
             + (level.getBlockEntity(SEPARATOR) instanceof AmmoniaSeparatorBlockEntity separator ? "\n  separator     feed " + contents(separator.feed()) + " | recycle " + contents(separator.recycle()) : "")
             + "\n  evaporator    " + GunpowderPlant.tanks(EVAPORATOR) + "\n  oxidizer      " + (oxidizer == null ? "-" : oxidizer.status()) + " | dioxide " + (dioxide == null ? "-" : dioxide.status())
@@ -720,8 +749,7 @@ public final class AmmoniaGunpowderPlaytestWorld {
             if (nitrate() > 0) mark("ammoniumNitrate");
             if (!compressing && hydrogen >= 6_000 && coldest < Double.MAX_VALUE) {
                 compressing = true;
-                GunpowderPlant.turn(plant, level, nitrogenLine, NITROGEN_RPM);
-                GunpowderPlant.turn(plant, level, hydrogenLine, HYDROGEN_RPM);
+                hydrogenValve.setSetting(HYDROGEN_VALVE);
                 GunpowderPlant.drive(level, COMPRESSOR, 256);
                 mark("compressorStart");
             }

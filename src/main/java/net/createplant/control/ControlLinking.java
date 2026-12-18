@@ -11,7 +11,9 @@ public final class ControlLinking {
 
     /** Makes the valve control alone over the machine that the clicked block belongs to. False when that machine cannot be measured. */
     public static boolean linkLocal(SmartControlPipeBlockEntity valve,BlockPos clicked) {
-        var master=ProcessMeasurement.master(valve.getLevel(),clicked);
+        // Another smart control pipe makes this one its ratio follower.
+        var master=valve.getLevel().getBlockState(clicked).getBlock() instanceof net.createplant.block.SmartControlPipeBlock
+            ? clicked.equals(valve.getBlockPos()) ? null : clicked.immutable() : ProcessMeasurement.master(valve.getLevel(),clicked);
         if (master==null) return false;
         release(valve.getLevel(),valve.panel(),valve.getBlockPos());
         valve.linkLocal(master);

@@ -62,7 +62,7 @@ public final class ControlPairing {
 
     /** Whether a click on this block selects it for the held item rather than placing. Both sides ask, so the client does not place a block the server would not. */
     public static boolean selects(Level level,BlockPos pos,boolean panel) {
-        return panel && level.getBlockState(pos).getBlock() instanceof SmartControlPipeBlock || ProcessMeasurement.master(level,pos)!=null;
+        return level.getBlockState(pos).getBlock() instanceof SmartControlPipeBlock || ProcessMeasurement.master(level,pos)!=null;
     }
 
     @SubscribeEvent(priority=EventPriority.HIGH)
@@ -80,6 +80,10 @@ public final class ControlPairing {
         if (panel && level.getBlockState(clicked).getBlock() instanceof SmartControlPipeBlock) {
             boolean off=clicked.equals(valve);valve=off ? null : clicked.immutable();
             message(player,off ? "select.valve_off" : "select.valve",clicked);
+        } else if (!panel && level.getBlockState(clicked).getBlock() instanceof SmartControlPipeBlock) {
+            // With a smart control pipe in hand another valve is the one the new valve follows in ratio.
+            boolean off=clicked.equals(master);master=off ? null : clicked.immutable();
+            message(player,off ? "select.leader_off" : "select.leader",clicked);
         } else {
             var found=ProcessMeasurement.master(level,clicked);
             if (found==null) { player.displayClientMessage(Component.translatable(ControlText.KEY+"select.not_measurable"),true);return; }

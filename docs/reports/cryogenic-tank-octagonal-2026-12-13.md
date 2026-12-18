@@ -647,3 +647,10 @@ The smart control pipe filled at 100 % until the level reached the target and th
 ## 0.54.4 — valve slew 5 % per tick
 
 `ControlLoop.DAMPING` 0.25 → 0.1 per two-tick step, so the opening moves at most 5 % a tick. Simulated with the same tanks: peak 50.45 % (8 000 mB) / 50.05 % (72 000 mB), dip after the draw triples 41.4 % / 49.0 %, back within 0.5 % in 263 / 130 ticks — identical to 25 %, since the PID never asks for a faster move in these cases. 745/745 gametests pass.
+
+## 0.54.5 — ratio-following control valves; the gunpowder plant's flows set by valves
+
+- A smart control pipe placed after right-clicking another smart control pipe (instead of a machine) follows it in ratio: it passes its setting's percentage of the leading valve's measured flow (`ControlLoop.follow`: feed-forward plus an integral trim for what the line's pressure takes off, with anti-windup). `leader()`; a lost leader fails it safe. Goggles show `valve.follow`. `ControlPairing` selects a valve as the leader; `ControlLinking.linkLocal` accepts it (not itself).
+- `PlantTopologyScanner.Fitting` carries the fitting's block and, for a follower, its leader; the board joins the two valve symbols by a dashed signal line, routed square (`signalPath`: at most three legs, fewest symbols, then fewest lines run along, then fewest turns). Valve symbols no longer land under a symbol (an exchanger's ends, a tank's dome).
+- Ammonia gunpowder playtest: every pump at 256 RPM. Control valves: the liquid nitrogen trickle (1 %), the hydrogen to the tee (shut, then 6 % when compression starts), the nitrogen to the tee following the hydrogen at 40 %. Measured: H2 8, N2 3 mB/t; the run made gunpowder (ammonia done at tick 8490). Board retaken and reviewed.
+- Ponder: `smart_control_pipe.follow`. Gametest `aRatioFollowerPassesItsShareOfTheLeadersFlow`. 746/746 gametests pass.

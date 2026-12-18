@@ -125,6 +125,8 @@ public class InstrumentBoardRenderer extends SafeBlockEntityRenderer<InstrumentB
     private static void fittings(InstrumentBoardBlockEntity be,PoseStack pose,MultiBufferSource buffers,int light) {
         var routes=routes(be);
         var items=Minecraft.getInstance().getItemRenderer();
+        var at=new java.util.HashMap<net.minecraft.core.BlockPos,int[]>();
+        var busy=busy(be,routes);
         for (int e=0;e<be.edges.size();e++) {
             var cells=routes.get(e);
             int slots=cells.length/2;
@@ -134,6 +136,10 @@ public class InstrumentBoardRenderer extends SafeBlockEntityRenderer<InstrumentB
                 if (f.item().endsWith("pump")) continue; // pumps run on every line; only valves are worth a symbol
                 // The route runs from the receiving gauge; `at` counts from the sending one.
                 int k=Math.clamp(Math.round((1-f.at())*(slots-1)),1,slots-2);
+                // Not under a long symbol (an exchanger reaches a slot out either side): the nearest free slot toward the middle of the run.
+                while (busy.getOrDefault(cells[2*k]+","+cells[2*k+1],0)>=SOLID && k!=slots/2) k+=k<slots/2 ? 1 : -1;
+                if (busy.getOrDefault(cells[2*k]+","+cells[2*k+1],0)>=SOLID) continue;
+                at.putIfAbsent(f.pos(),new int[]{cells[2*k],cells[2*k+1]});
                 if (!shown.add(k)) continue;
                 int cell=fittingSymbol(f.item());
                 if (cell>=0) { symbol(pose,buffers,cell,cx(cells[2*k]),cy(cells[2*k+1]),6f/16,FRONT+.3f/16);continue; }
@@ -144,6 +150,87 @@ public class InstrumentBoardRenderer extends SafeBlockEntityRenderer<InstrumentB
                 items.renderStatic(new ItemStack(item),ItemDisplayContext.FIXED,LightTexture.FULL_BRIGHT,OverlayTexture.NO_OVERLAY,pose,buffers,be.getLevel(),0);
                 pose.popPose();
             }
+        }
+        // A ratio-following valve is tied to the valve it follows by a dashed signal line, as on a P&ID.
+        for (var edge:be.edges) for (var f:edge.fittings()) {
+            if (f.leader()==null || !at.containsKey(f.pos()) || !at.containsKey(f.leader())) continue;
+            int[] a=at.get(f.leader()),b=at.get(f.pos());
+            var path=signalPath(busy,a,b);
+            for (int i=0;i+1<path.size();i++) dashed(pose,buffers,path.get(i),path.get(i+1),i==0,i+2==path.size());
+        }
+    }
+
+    /**
+     * What a cell holds, for laying valves and signal lines: {@link #SOLID} under a symbol, its plate or the slot its dome reaches into, else bit 1 for a
+     * line running across through it and bit 2 for one running up or down.
+     */
+    private static java.util.Map<String,Integer> busy(InstrumentBoardBlockEntity be,List<int[]> routes) {
+        var busy=new java.util.HashMap<String,Integer>();
+        for (var cells:routes) for (int i=0;i+1<cells.length;i+=2) {
+            int bits=0;
+            for (int o=-2;o<=2;o+=4) if (i+o>=0 && i+o+1<cells.length) bits|=cells[i+o]!=cells[i] ? 1 : 2;
+            busy.merge(cells[i]+","+cells[i+1],bits,(p,q)->p|q);
+        }
+        for (var node:be.nodes) {
+            var type=node.info.type();
+            int x=node.slotX,y=node.slotY;
+            for (int dy=-1;dy<=(type.tall() ? 2 : type.wide() ? 0 : 1);dy++) busy.put(x+","+(y+dy),SOLID);
+            if (type.wide()) for (int dx=-1;dx<=1;dx+=2) busy.put((x+dx)+","+y,SOLID);
+        }
+        return busy;
+    }
+    private static final int SOLID=100;
+
+    /**
+     * A signal line's corners from slot a to slot b, square as signal lines run: the path of at most three legs (across-up-across or up-across-up, an L
+     * among them) that passes the fewest symbols, then runs along the fewest lines (crossing one costs less), then turns least and is shortest.
+     */
+    private static List<int[]> signalPath(java.util.Map<String,Integer> busy,int[] a,int[] b) {
+        List<int[]> best=null;float bestCost=Float.MAX_VALUE;
+        int x0=Math.min(a[0],b[0])-2,x1=Math.max(a[0],b[0])+2,y0=Math.min(a[1],b[1])-2,y1=Math.max(a[1],b[1])+2;
+        var candidates=new ArrayList<List<int[]>>();
+        for (int mx=x0;mx<=x1;mx++) candidates.add(List.of(a,new int[]{mx,a[1]},new int[]{mx,b[1]},b));
+        for (int my=y0;my<=y1;my++) candidates.add(List.of(a,new int[]{a[0],my},new int[]{b[0],my},b));
+        for (var path:candidates) {
+            float cost=0;int turns=0;
+            for (int i=0;i+1<path.size();i++) {
+                int[] p=path.get(i),q=path.get(i+1);
+                int dx=Integer.signum(q[0]-p[0]),dy=Integer.signum(q[1]-p[1]),bit=dx!=0 ? 1 : 2;
+                if (dx==0 && dy==0) continue;
+                turns++;
+                for (int x=p[0]+dx,y=p[1]+dy;;x+=dx,y+=dy) {
+                    if (x==b[0] && y==b[1]) break;
+                    int held=busy.getOrDefault(x+","+y,0);
+                    cost+=held>=SOLID ? SOLID : (held&bit)!=0 ? 5 : held!=0 ? 1 : 0;
+                    cost+=.01f;
+                    if (x==q[0] && y==q[1]) break;
+                }
+            }
+            cost+=turns*.3f;
+            if (cost<bestCost) { bestCost=cost;best=path; }
+        }
+        // Drop the legs of no length, so the dashes stop short only at the two valves.
+        var corners=new ArrayList<int[]>();
+        for (int[] c:best) if (corners.isEmpty() || !java.util.Arrays.equals(corners.getLast(),c)) corners.add(c);
+        return corners;
+    }
+
+    /** Dashes between two slots, stopping short of a valve symbol at an end that has one. */
+    private static void dashed(PoseStack pose,MultiBufferSource buffers,int[] from,int[] to,boolean symbolAtStart,boolean symbolAtEnd) {
+        float[] a={cx(from[0]),cy(from[1])},b={cx(to[0]),cy(to[1])};
+        float dx=b[0]-a[0],dy=b[1]-a[1],len=(float)Math.sqrt(dx*dx+dy*dy),dash=2f/16,step=3.5f/16,half=.4f/16;
+        float start=symbolAtStart ? 3.5f/16 : 0,end=len-(symbolAtEnd ? 3.5f/16 : 0);
+        if (end<=start) return;
+        float ux=dx/len,uy=dy/len,nx=-uy*half,ny=ux*half,z=FRONT+.35f/16;
+        var buffer=buffers.getBuffer(RenderType.text(SYMBOLS));
+        var m=pose.last().pose();
+        float u0=(WHITE%4+.4f)/4f,u1=(WHITE%4+.6f)/4f,v0=(WHITE/4+.4f)/8f,v1=(WHITE/4+.6f)/8f;
+        for (float t=start;t<end;t+=step) {
+            float e=Math.min(t+dash,end),x0=a[0]+ux*t,y0=a[1]+uy*t,x1=a[0]+ux*e,y1=a[1]+uy*e;
+            buffer.addVertex(m,x0-nx,y0-ny,z).setColor(SIGNAL).setUv(u0,v1).setLight(LightTexture.FULL_BRIGHT);
+            buffer.addVertex(m,x1-nx,y1-ny,z).setColor(SIGNAL).setUv(u1,v1).setLight(LightTexture.FULL_BRIGHT);
+            buffer.addVertex(m,x1+nx,y1+ny,z).setColor(SIGNAL).setUv(u1,v0).setLight(LightTexture.FULL_BRIGHT);
+            buffer.addVertex(m,x0+nx,y0+ny,z).setColor(SIGNAL).setUv(u0,v0).setLight(LightTexture.FULL_BRIGHT);
         }
     }
 
@@ -189,7 +276,7 @@ public class InstrumentBoardRenderer extends SafeBlockEntityRenderer<InstrumentB
     private static final int HAND_VALVE=12,RELIEF_VALVE=13,WHITE=15,STIRRED=16,AGITATOR=17,TOWER=18,EXCHANGER=20;
     /** The symbol's size and lift above the slot centre, the tag plate's height and widest width, in panel pixels; the tank's level colour. */
     private static final float SYMBOL=11f,LIFT=1.5f,PLATE_H=4.4f,PLATE_W=15.5f;
-    private static final int LEVEL=0xff40c8e0,PLATE=0xff2a1a0e,PLATE_RIM=0xffb86a28,TAG=0xffffa040;
+    private static final int LEVEL=0xff40c8e0,PLATE=0xff2a1a0e,PLATE_RIM=0xffb86a28,TAG=0xffffa040,SIGNAL=0xfffff0a0;
 
     /** A square of cell {@code cell} of the symbol sheet centred at (x, y) in blocks on the board frame, {@code size} blocks wide, tinted {@code argb}. */
     private static void quad(PoseStack pose,MultiBufferSource buffers,int cell,float x0,float y0,float x1,float y1,float z,int argb,float v0,float v1) {

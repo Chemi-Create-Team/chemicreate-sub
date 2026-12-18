@@ -103,6 +103,25 @@ public class InstrumentationGameTests {
         h.runAfterDelay(200,()->{h.assertTrue(valve.opening()>0.5f,"It opens once the tank is below the setpoint: "+valve.opening());h.succeed();});
     }
 
+    @GameTest(template="test_petrochemical",timeoutTicks=200)
+    public static void aRatioFollowerPassesItsShareOfTheLeadersFlow(GameTestHelper h) {
+        // The loop alone: a line whose pressure passes only 70 % of what the opening would, asked for a fifth of the full flow.
+        var loop=new ControlLoop();float o=0,flow=0;
+        for (int i=0;i<80;i++) { o=ControlLoop.damp(o,loop.follow(0.2f,flow));flow=0.7f*o; }
+        h.assertTrue(Math.abs(flow-0.2f)<0.005f,"The trim makes up what the line's pressure takes off: "+flow);
+        var lead=new BlockPos(3,2,1);
+        h.setBlock(VALVE,CEHeating.SMART_PIPE.get().defaultBlockState().setValue(BlockStateProperties.AXIS,Direction.Axis.X));
+        h.setBlock(lead,CEHeating.SMART_PIPE.get().defaultBlockState().setValue(BlockStateProperties.AXIS,Direction.Axis.X));
+        var valve=(SmartControlPipeBlockEntity)h.getBlockEntity(VALVE);
+        h.assertTrue(!ControlLinking.linkLocal(valve,h.absolutePos(VALVE)),"A valve cannot follow itself");
+        h.assertTrue(ControlLinking.linkLocal(valve,h.absolutePos(lead)) && valve.link()==SmartControlPipeBlockEntity.Link.LOCAL && valve.leader()==h.getBlockEntity(lead),"Linked to another valve, it follows that one");
+        h.runAfterDelay(60,()->{
+            h.assertTrue(valve.opening()==0 && valve.status()!=Status.LINK_BROKEN,"With nothing through its leader it closes: "+valve.opening()+" "+valve.status());
+            h.setBlock(lead,net.minecraft.world.level.block.Blocks.AIR);
+        });
+        h.runAfterDelay(80,()->{ h.assertTrue(valve.status()==Status.LINK_BROKEN,"A broken leader fails it safe: "+valve.status());h.succeed(); });
+    }
+
     private static InstrumentPanelBlockEntity remote(GameTestHelper h,SmartControlPipeBlockEntity valve) {
         h.setBlock(PANEL,CEHeating.INSTRUMENT_PANEL.get().defaultBlockState());
         var panel=(InstrumentPanelBlockEntity)h.getBlockEntity(PANEL);

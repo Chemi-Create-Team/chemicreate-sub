@@ -62,6 +62,8 @@ public final class InstrumentPonderScenes {
         say(scene, util, VALVE, PIPE, "throttle");
         scene.overlay().showControls(util.vector().topOf(VALVE), Pointing.DOWN, 100).withItem(AllItems.GOGGLES.asStack());
         say(scene, util, VALVE, PIPE, "goggles");
+        click(scene, util, VALVE, new ItemStack(CEHeating.SMART_PIPE.asItem()));
+        say(scene, util, VALVE, PIPE, "follow");
         scene.world().destroyBlock(TANK);
         valve(scene, nbt -> { nbt.putFloat("opening", 0);nbt.putString("status", "LINK_BROKEN"); });
         say(scene, util, VALVE, PIPE, "failsafe");

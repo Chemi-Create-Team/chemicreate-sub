@@ -78,6 +78,10 @@ public class SmartControlPipeBlockEntity extends SmartBlockEntity implements IHa
     /** What passed in the current or the previous tick (mB/t). */
     public int flow() { return level!=null && level.getGameTime()-usedTick<=1 ? used : 0; }
 
+    /** The valve this one follows in ratio, when it is linked to another smart control pipe instead of a machine; null otherwise or while that one is not loaded. */
+    public SmartControlPipeBlockEntity leader() {
+        return master!=null && level!=null && !master.equals(worldPosition) && level.hasChunkAt(master) && level.getBlockEntity(master) instanceof SmartControlPipeBlockEntity lead ? lead : null;
+    }
     public Link link() { return panel!=null ? Link.REMOTE : master!=null ? Link.LOCAL : Link.UNLINKED; }
     public BlockPos master() { return master; }
     public BlockPos panel() { return panel; }
@@ -150,8 +154,14 @@ public class SmartControlPipeBlockEntity extends SmartBlockEntity implements IHa
         else switch (link()) {
             case UNLINKED -> { status=Status.STABLE;target=manual/100f;opening=target; }
             case LOCAL -> {
-                var measured=ProcessMeasurement.of(level,master);
-                if (measured==null) target=failsafe();
+                var measured=ProcessMeasurement.of(level,master);var lead=leader();
+                if (lead!=null) {
+                    // Ratio follower: pass the setting's share of what the leading valve passes. Flows are shares of BASE_FLOW, shown in percent.
+                    pv=flowRate*100;svShown=lead.flowRate()*sv;
+                    target=loop.follow(svShown/100,flowRate);opening=ControlLoop.damp(opening,target);
+                    status=Math.abs(target-opening)>ControlLoop.DAMPING || Math.abs(pv-svShown)>2 ? Status.ADJUSTING : Status.STABLE;
+                }
+                else if (measured==null) target=failsafe();
                 else {
                     pv=mode.read(measured,ratioFluid);svShown=mode.units(sv);
                     target=loop.target(mode,ControlLoop.resolve(mode,action,supply(mode)),pv,svShown,measured.capacity());
@@ -217,7 +227,9 @@ public class SmartControlPipeBlockEntity extends SmartBlockEntity implements IHa
         var k = ControlText.KEY;
         boolean linked = link() != Link.UNLINKED;
         boolean running = linked && flow() > 0;
-        var process = linked ? Component.translatable(k + "valve.loop", ControlText.mode(mode), ControlText.value(mode, pv()), ControlText.value(mode, sv())) : null;
+        var process = master != null && panel == null && level != null && level.getBlockState(master).getBlock() instanceof net.createplant.block.SmartControlPipeBlock
+            ? Component.translatable(k + "valve.follow", sv, Math.round(pv * BASE_FLOW / 100), Math.round(svShown * BASE_FLOW / 100))
+            : linked ? Component.translatable(k + "valve.loop", ControlText.mode(mode), ControlText.value(mode, pv()), ControlText.value(mode, sv())) : null;
         var readout = GoggleSpec.readout(running, linked ? "standby" : "unlinked", Component.translatable(k + "valve.link.unlinked"), process, -1, List.of(), Double.NaN, Double.NaN, master == null ? null : ControlText.machine(level, master), null);
         return readout.shown(GoggleSpec.text("rate.valve", ControlText.percent(opening), flow()), linked || tripped() ? ControlText.status(status) : null);
     }

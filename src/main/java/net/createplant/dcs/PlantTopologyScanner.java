@@ -28,7 +28,8 @@ public final class PlantTopologyScanner {
         public Edge live(String fluid,int flow,boolean flowing) { return new Edge(from,to,fluid,flow,flowing,directed,pipes,fittings); }
     }
     /** A pump or valve in a pipe run: its block's item id and where it sits along the run, 0 at the sending end and 1 at the receiving end. */
-    public record Fitting(String item,float at) { }
+    /** A pump or valve on a run, where it sits along it, its block, and for a ratio-following control valve the valve it follows (else null). */
+    public record Fitting(String item,float at,BlockPos pos,BlockPos leader) { }
     public record Graph(List<Node> nodes,List<Edge> edges) { }
     private record Step(BlockPos parent,Direction entry) { }
     private record Hit(BlockPos last,Direction entry) { }
@@ -100,7 +101,9 @@ public final class PlantTopologyScanner {
             var block=level.getBlockState(pipes.get(i)).getBlock();
             if (block instanceof com.simibubi.create.content.fluids.pump.PumpBlock || block instanceof com.simibubi.create.content.fluids.pipes.valve.FluidValveBlock
                 || block instanceof net.createplant.block.SmartControlPipeBlock || block instanceof net.createplant.block.PressureValveBlock)
-                out.add(new Fitting(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(block.asItem()).toString(),(i+.5f)/pipes.size()));
+                out.add(new Fitting(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(block.asItem()).toString(),(i+.5f)/pipes.size(),pipes.get(i).immutable(),
+                    level.getBlockEntity(pipes.get(i)) instanceof SmartControlPipeBlockEntity valve && valve.panel()==null && valve.master()!=null
+                        && level.getBlockState(valve.master()).getBlock() instanceof net.createplant.block.SmartControlPipeBlock ? valve.master() : null));
         }
         return List.copyOf(out);
     }

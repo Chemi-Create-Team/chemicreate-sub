@@ -272,7 +272,7 @@ public class InstrumentBoardBlockEntity extends SmartBlockEntity implements com.
             // The server refreshes `flowing` from the pipe list; the client lays each line along it.
             tag.putLongArray("pipes",e.pipes().stream().mapToLong(BlockPos::asLong).toArray());
             var fittings=new ListTag();
-            for (var f:e.fittings()) { var ft=new CompoundTag();ft.putString("item",f.item());ft.putFloat("at",f.at());fittings.add(ft); }
+            for (var f:e.fittings()) { var ft=new CompoundTag();ft.putString("item",f.item());ft.putFloat("at",f.at());ft.putLong("pos",f.pos().asLong());if (f.leader()!=null) ft.putLong("leader",f.leader().asLong());fittings.add(ft); }
             tag.put("fittings",fittings);
             lines.add(tag);
         }
@@ -299,7 +299,8 @@ public class InstrumentBoardBlockEntity extends SmartBlockEntity implements com.
             var pipes=new ArrayList<BlockPos>();
             for (long p:tag.getLongArray("pipes")) pipes.add(BlockPos.of(p));
             var fittings=new ArrayList<PlantTopologyScanner.Fitting>();
-            for (var f:tag.getList("fittings",10)) fittings.add(new PlantTopologyScanner.Fitting(((CompoundTag)f).getString("item"),((CompoundTag)f).getFloat("at")));
+            for (var f:tag.getList("fittings",10)) { var ft=(CompoundTag)f;
+                fittings.add(new PlantTopologyScanner.Fitting(ft.getString("item"),ft.getFloat("at"),BlockPos.of(ft.getLong("pos")),ft.contains("leader") ? BlockPos.of(ft.getLong("leader")) : null)); }
             edges.add(new PlantTopologyScanner.Edge(tag.getInt("from"),tag.getInt("to"),tag.getString("fluid"),tag.getInt("flow"),tag.getBoolean("flowing"),tag.getBoolean("directed"),pipes,fittings));
         }
     }
