@@ -65,11 +65,16 @@ public final class FluidStateVisuals {
     }
 
     @SubscribeEvent
+    public static void renderers(net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers event) {
+        event.registerEntityRenderer(net.createplant.registry.CEFluidBottles.THROWN_FLUID_BOTTLE.get(),net.minecraft.client.renderer.entity.ThrownItemRenderer::new);
+    }
+
+    @SubscribeEvent
     public static void colors(RegisterColorHandlersEvent.Item event) {
         var buckets=net.minecraft.core.registries.BuiltInRegistries.ITEM.stream().filter(item->item instanceof BucketItem bucket
             && (item==net.minecraft.world.item.Items.WATER_BUCKET || net.createplant.thermal.FluidIdentity.controlled(bucket.content))).toArray(net.minecraft.world.item.Item[]::new);
         event.register((item,index)->index==1 ? bucketTint(item) : -1,buckets);
-        event.register((item,index)->index==0 ? bottleTint(item) : -1,net.createplant.registry.CEFluidBottles.FLUID_BOTTLE.get());
+        event.register((item,index)->index==0 ? bottleTint(item) : -1,net.createplant.registry.CEFluidBottles.FLUID_BOTTLE.get(),net.createplant.registry.CEFluidBottles.SPLASH_FLUID_BOTTLE.get());
     }
 
     /** The fill layer's colour of a filled bucket. */

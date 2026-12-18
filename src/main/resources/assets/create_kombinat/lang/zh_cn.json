@@ -5226,5 +5226,11 @@
   "item.create_kombinat.fluid_bottle.filled": "%s瓶",
   "create_kombinat.ponder.shared.world_liquids.bottle": "玻璃瓶可装入任何流体250 mB。右键储罐或用Create注液器装入，用分液池倒出。",
   "create_kombinat.ponder.shared.world_liquids.bottle.lesson_pages.count": "1",
-  "create_kombinat.ponder.shared.world_liquids.bottle.lesson_pages.0": "玻璃瓶可装入任何流体250 mB。右键储罐或用Create注液器装入，用分液池倒出。"
+  "create_kombinat.ponder.shared.world_liquids.bottle.lesson_pages.0": "玻璃瓶可装入任何流体250 mB。右键储罐或用Create注液器装入，用分液池倒出。",
+  "item.create_kombinat.splash_fluid_bottle": "喷溅型流体瓶",
+  "item.create_kombinat.splash_fluid_bottle.filled": "喷溅型%s瓶",
+  "entity.create_kombinat.splash_fluid_bottle": "喷溅型流体瓶",
+  "create_kombinat.ponder.shared.world_liquids.splash": "在酿造台中给流体瓶加入火药即可投掷。气体在碎裂处形成气团；酸、高温液体或铅会溅到周围的生物。",
+  "create_kombinat.ponder.shared.world_liquids.splash.lesson_pages.count": "1",
+  "create_kombinat.ponder.shared.world_liquids.splash.lesson_pages.0": "在酿造台中给流体瓶加入火药即可投掷。气体在碎裂处形成气团；酸、高温液体或铅会溅到周围的生物。"
 }

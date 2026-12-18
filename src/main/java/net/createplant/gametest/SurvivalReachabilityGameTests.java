@@ -216,7 +216,7 @@ public final class SurvivalReachabilityGameTests {
     private static boolean addFilledBuckets(Set<Item> items, Set<Object> fluids) {
         // A glass bottle takes any reachable fluid other than water.
         boolean changed = fluids.stream().anyMatch(fluid -> fluid instanceof net.minecraft.world.level.material.Fluid f && !f.isSame(net.minecraft.world.level.material.Fluids.WATER))
-            && items.add(net.createplant.registry.CEFluidBottles.FLUID_BOTTLE.get());
+            && items.add(net.createplant.registry.CEFluidBottles.FLUID_BOTTLE.get()) | items.add(net.createplant.registry.CEFluidBottles.SPLASH_FLUID_BOTTLE.get());
         for (Item item : BuiltInRegistries.ITEM) {
             if (!(item instanceof BucketItem) || items.contains(item)) continue;
             if (item instanceof net.createplant.item.ProcessBucketItem bucket && bucket.alloy()

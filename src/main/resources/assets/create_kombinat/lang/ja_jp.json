@@ -5226,5 +5226,11 @@
   "item.create_kombinat.fluid_bottle.filled": "%s入りの瓶",
   "create_kombinat.ponder.shared.world_liquids.bottle": "ガラス瓶には、どの流体も250 mBずつ詰められます。タンクの右クリックやCreateの注液口で詰め、アイテム排液口で出せます。",
   "create_kombinat.ponder.shared.world_liquids.bottle.lesson_pages.count": "1",
-  "create_kombinat.ponder.shared.world_liquids.bottle.lesson_pages.0": "ガラス瓶には、どの流体も250 mBずつ詰められます。タンクの右クリックやCreateの注液口で詰め、アイテム排液口で出せます。"
+  "create_kombinat.ponder.shared.world_liquids.bottle.lesson_pages.0": "ガラス瓶には、どの流体も250 mBずつ詰められます。タンクの右クリックやCreateの注液口で詰め、アイテム排液口で出せます。",
+  "item.create_kombinat.splash_fluid_bottle": "投げられる流体入りの瓶",
+  "item.create_kombinat.splash_fluid_bottle.filled": "%s入りの投げられる瓶",
+  "entity.create_kombinat.splash_fluid_bottle": "投げられる流体入りの瓶",
+  "create_kombinat.ponder.shared.world_liquids.splash": "醸造台で流体入りの瓶に火薬を加えると投げられます。気体は割れた所に雲になり、酸・高温の液体・鉛は周りの生き物に降りかかります。",
+  "create_kombinat.ponder.shared.world_liquids.splash.lesson_pages.count": "1",
+  "create_kombinat.ponder.shared.world_liquids.splash.lesson_pages.0": "醸造台で流体入りの瓶に火薬を加えると投げられます。気体は割れた所に雲になり、酸・高温の液体・鉛は周りの生き物に降りかかります。"
 }

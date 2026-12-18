@@ -686,3 +686,9 @@ The atomics, armory and logistics addons are deleted (restore from git history, 
 - 水・ポーション・ティーは従来どおり Create とバニラの瓶、ハチミツはハチミツ入りの瓶になる。
 - 瓶の中身の色は流体の色（テクスチャだけで描く溶岩などはブロックの地図色）。モデルはバニラのポーションの絵を使う。
 - Ponder「バケツと設置できる液体」にガラス瓶で汲む手順を追加。ゲームテスト `aGlassBottleTakesAnyFluidFromASpoutAndAnItemDrainEmptiesIt`。
+
+## 0.58.0 投げられる流体入りの瓶
+
+- 醸造台で流体入りの瓶に火薬を加えると「投げられる流体入りの瓶」（`splash_fluid_bottle`）になる。中身はそのまま引き継ぐ。
+- 投げて割れると、気体はバケツの放出と同じくその場でガス雲になる（毒性・可燃性の判定も同じ）。液体は半径 4 ブロックの生き物に降りかかり、腐食性ならダメージ、100℃超ならやけど、500℃超なら着火、鉛なら鉛中毒。割れるときの粒子は流体の色。
+- Ponder「バケツと設置できる液体」に説明を追加。ゲームテスト `gunpowderBrewsASplashFluidBottleThatSplashesAcidOnThoseNearby`。

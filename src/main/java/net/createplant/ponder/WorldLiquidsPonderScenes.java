@@ -65,6 +65,8 @@ public final class WorldLiquidsPonderScenes {
             be.setFluidLevel(LerpedFloat.linear().startWithValue(be.getFillState()));
         });
         text(scene, util, tank, lesson, "bottle");
+        scene.world().createItemEntity(new Vec3(1.4, 1.2, 4.6), Vec3.ZERO, new ItemStack(net.minecraft.world.item.Items.GUNPOWDER));
+        text(scene, util, new BlockPos(1, 1, 4), lesson, "splash");
 
         scene.overlay().showControls(util.vector().topOf(source), Pointing.DOWN, 100)
             .rightClick().withItem(item("sulfuric_acid_bucket", 1));

@@ -33,6 +33,26 @@ import static net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction
 @GameTestHolder(CreatePlant.MOD_ID) @PrefixGameTestTemplate(false)
 public class WorldLiquidGameTests {
     @GameTest(template = "test_empty")
+    public static void gunpowderBrewsASplashFluidBottleThatSplashesAcidOnThoseNearby(GameTestHelper h) {
+        var level = h.getLevel();
+        var acid = new FluidStack(net.createplant.registry.CESharedChemicals.SULFURIC_ACID.get(), 250);
+        var bottle = new ItemStack(net.createplant.registry.CEFluidBottles.FLUID_BOTTLE.get());
+        bottle.set(net.createplant.registry.CEFluidBottles.CONTENTS.get(), net.neoforged.neoforge.fluids.SimpleFluidContent.copyOf(acid));
+        var gunpowder = new ItemStack(Items.GUNPOWDER);
+        var brewing = level.potionBrewing();
+        h.assertTrue(brewing.isInput(bottle) && brewing.isIngredient(gunpowder) && brewing.hasMix(bottle, gunpowder), "A fluid bottle and gunpowder brew in a brewing stand");
+        var splash = brewing.mix(gunpowder, bottle);
+        h.assertTrue(splash.is(net.createplant.registry.CEFluidBottles.SPLASH_FLUID_BOTTLE.get())
+            && net.createplant.item.FluidBottleHandler.contents(splash).is(acid.getFluid()), "Brewing keeps the acid in the splash bottle: " + splash);
+        var pig = h.spawn(net.minecraft.world.entity.EntityType.PIG, new BlockPos(1, 2, 1));
+        var far = h.spawn(net.minecraft.world.entity.EntityType.PIG, new BlockPos(1, 2, 1).east(8).south(0));
+        float health = pig.getHealth(), farHealth = far.getHealth();
+        net.createplant.item.ThrownFluidBottle.splash(level, pig.position(), net.createplant.item.FluidBottleHandler.contents(splash));
+        h.assertTrue(pig.getHealth() < health && far.getHealth() == farHealth, "The acid burns the pig it lands on and not one eight blocks away: " + pig.getHealth() + " " + far.getHealth());
+        h.succeed();
+    }
+
+    @GameTest(template = "test_empty")
     public static void aGlassBottleTakesAnyFluidFromASpoutAndAnItemDrainEmptiesIt(GameTestHelper h) {
         var level = h.getLevel();
         var acid = new FluidStack(net.createplant.registry.CESharedChemicals.SULFURIC_ACID.get(), 1000);

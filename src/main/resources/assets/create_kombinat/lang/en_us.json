@@ -5226,5 +5226,11 @@
   "item.create_kombinat.fluid_bottle.filled": "Bottle of %s",
   "create_kombinat.ponder.shared.world_liquids.bottle": "A glass bottle holds 250 mB of any fluid, from a tank or a Create spout. An item drain empties it.",
   "create_kombinat.ponder.shared.world_liquids.bottle.lesson_pages.count": "1",
-  "create_kombinat.ponder.shared.world_liquids.bottle.lesson_pages.0": "A glass bottle holds 250 mB of any fluid, from a tank or a Create spout. An item drain empties it."
+  "create_kombinat.ponder.shared.world_liquids.bottle.lesson_pages.0": "A glass bottle holds 250 mB of any fluid, from a tank or a Create spout. An item drain empties it.",
+  "item.create_kombinat.splash_fluid_bottle": "Splash Fluid Bottle",
+  "item.create_kombinat.splash_fluid_bottle.filled": "Splash Bottle of %s",
+  "entity.create_kombinat.splash_fluid_bottle": "Splash Fluid Bottle",
+  "create_kombinat.ponder.shared.world_liquids.splash": "Brew a fluid bottle with gunpowder to throw it. A gas makes a cloud where it breaks; an acid, a hot liquid or lead splashes those nearby.",
+  "create_kombinat.ponder.shared.world_liquids.splash.lesson_pages.count": "1",
+  "create_kombinat.ponder.shared.world_liquids.splash.lesson_pages.0": "Brew a fluid bottle with gunpowder to throw it. A gas makes a cloud where it breaks; an acid, a hot liquid or lead splashes those nearby."
 }

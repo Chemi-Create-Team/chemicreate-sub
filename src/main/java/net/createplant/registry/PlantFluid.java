@@ -55,6 +55,12 @@ public final class PlantFluid {
         ALL.add(this);
     }
 
+    /** The colour a plant fluid is drawn with, or -1 for any other fluid. */
+    public static int color(Fluid fluid) {
+        for (var plant : ALL) if (plant.source.get().isSame(fluid)) return plant.color;
+        return -1;
+    }
+
     private BaseFlowingFluid.Properties configure(UnaryOperator<BaseFlowingFluid.Properties> configure) {
         BaseFlowingFluid.Properties properties = configure.apply(properties());
         if (bucket != null) properties.bucket(bucket);
