@@ -81,7 +81,7 @@ public final class ReactionTowerPonderScenes {
         BlockPos corner = util.grid().at(5, 5, 3);
         scene.overlay().showControls(util.vector().topOf(corner), Pointing.DOWN, 60).withItem(AllItems.GOGGLES.asStack());
         caption(scene, util, corner, "observe");
-        scene.markAsFinished();
+        PonderText.lookAround(scene, 90);scene.markAsFinished();
     }
 
     /** Trays without catalyst: solid feed through a funnel on the bottom layer's side lies on the trays, reacts with the gas over the burners' heat, and the product comes back out the side. */
@@ -117,7 +117,7 @@ public final class ReactionTowerPonderScenes {
         scene.overlay().showControls(util.vector().topOf(side), Pointing.DOWN, 60).withItem(made);
         caption(scene, util, TRAYS, side, "products");
         caption(scene, util, TRAYS, top, "catalyst");
-        scene.markAsFinished();
+        PonderText.lookAround(scene, 90);scene.markAsFinished();
     }
 
     /** Lays a stack on, or as the products of, one layer's tray. */
@@ -151,7 +151,7 @@ public final class ReactionTowerPonderScenes {
         caption(scene, util, SEPARATOR, util.grid().at(6, 5, 4), "gas");
         scene.overlay().showOutline(PonderPalette.OUTPUT, "window", util.select().position(4, 3, 3), 100);
         caption(scene, util, SEPARATOR, util.grid().at(4, 3, 3), "window");
-        scene.markAsFinished();
+        PonderText.lookAround(scene, 90);scene.markAsFinished();
     }
 
     public static void synthesis(SceneBuilder builder, SceneBuildingUtil util) {
@@ -172,7 +172,7 @@ public final class ReactionTowerPonderScenes {
         showCore(scene, util, centre, top, CEItems.IRON_FT_CATALYST_CORE.toStack(), SYNTHESIS + "ft", false);
         showCore(scene, util, centre, top, CEItems.COBALT_FT_CATALYST_CORE.toStack(), SYNTHESIS + "cobalt", false);
         showCore(scene, util, centre, top, CEItems.ZSM5_CATALYST_CORE.toStack(), SYNTHESIS + "btx", false);
-        scene.markAsFinished();
+        PonderText.lookAround(scene, 90);scene.markAsFinished();
     }
 
     public static void materials(SceneBuilder builder, SceneBuildingUtil util) {
@@ -198,7 +198,7 @@ public final class ReactionTowerPonderScenes {
         showCore(scene, util, centre, top, CEItems.POLYMERIZATION_CATALYST.toStack(), MATERIALS + "polymer", false);
         showCore(scene, util, centre, top, CEItems.CUMENE_CATALYST_CORE.toStack(), MATERIALS + "phenolic", false);
         PonderText.caption(scene, util.vector().centerOf(centre.east(2)), MATERIALS + "rubber", 120);
-        scene.markAsFinished();
+        PonderText.lookAround(scene, 90);scene.markAsFinished();
     }
 
     private static void showCore(CreateSceneBuilder scene, SceneBuildingUtil util, BlockPos owner, BlockPos top,

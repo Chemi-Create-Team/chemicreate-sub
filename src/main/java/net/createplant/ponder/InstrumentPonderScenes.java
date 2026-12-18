@@ -67,7 +67,7 @@ public final class InstrumentPonderScenes {
         scene.world().destroyBlock(TANK);
         valve(scene, nbt -> { nbt.putFloat("opening", 0);nbt.putString("status", "LINK_BROKEN"); });
         say(scene, util, VALVE, PIPE, "failsafe");
-        scene.markAsFinished();
+        PonderText.lookAround(scene, 90);scene.markAsFinished();
     }
 
     public static void equalise(SceneBuilder builder, SceneBuildingUtil util) {
@@ -88,7 +88,7 @@ public final class InstrumentPonderScenes {
         say(scene, util, VALVE, PRESSURE, "equal");
         valve(scene, nbt -> nbt.putFloat("opening", 0));
         say(scene, util, VALVE, PRESSURE, "closed");
-        scene.markAsFinished();
+        PonderText.lookAround(scene, 90);scene.markAsFinished();
     }
 
     public static void panel(SceneBuilder builder, SceneBuildingUtil util) {
@@ -140,7 +140,7 @@ public final class InstrumentPonderScenes {
         scene.world().modifyBlock(LEFT, state -> state.setValue(InstrumentPanelBlock.RIGHT, true), false);
         scene.world().showSection(board, Direction.DOWN);
         say(scene, util, RIGHT, PANEL, "board");
-        scene.markAsFinished();
+        PonderText.lookAround(scene, 90);scene.markAsFinished();
     }
 
     /** Instrument links; the scene sets their saved data directly, as a Ponder world runs no server tick to link them. */
@@ -180,7 +180,7 @@ public final class InstrumentPonderScenes {
         say(scene, util, onStone, FIELD, "unlinked");
         scene.world().showSection(sel(onStone), Direction.DOWN);
         scene.idle(60);
-        scene.markAsFinished();
+        PonderText.lookAround(scene, 90);scene.markAsFinished();
     }
 
     /** Right-clicks the two frequency slots on the front of a link with an item each, as with a redstone link. */
@@ -234,7 +234,7 @@ public final class InstrumentPonderScenes {
         say(scene, util, terminal, TERMINAL, "face");
         outline(scene, terminal);
         scene.idle(50);
-        scene.markAsFinished();
+        PonderText.lookAround(scene, 90);scene.markAsFinished();
     }
 
     /** Fills a terminal slot with the demo network; the face shows {@code tag} with a bar, or the network name while the tag is empty. */
@@ -264,6 +264,7 @@ public final class InstrumentPonderScenes {
         scene.title(id, PonderText.title(lang + "title", id));
         scene.configureBasePlate(0, 0, 7);
         scene.scaleSceneView(.8f);
+        PonderText.startYaw(scene, -35);
         scene.showBasePlate();
         scene.world().showSection(util.select().fromTo(0, 1, 0, 6, 3, 6), Direction.DOWN);
         scene.idle(15);

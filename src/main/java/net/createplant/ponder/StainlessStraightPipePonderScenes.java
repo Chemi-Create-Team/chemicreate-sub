@@ -41,7 +41,7 @@ public final class StainlessStraightPipePonderScenes {
         scene.idle(15);
         turn(scene, Direction.Axis.X);
         scene.idle(30);
-        scene.markAsFinished();
+        PonderText.lookAround(scene, 90);scene.markAsFinished();
     }
 
     /** A tank at each end, straight pipes between them along X on row z, filled with {@code fluid}. */

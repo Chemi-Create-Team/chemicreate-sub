@@ -40,7 +40,7 @@ public final class PipeConfiguratorPonderScenes {
         PonderText.caption(scene, JOINT, KEY + "restore", 110);
         setJoint(scene, true);
         scene.idle(24);
-        scene.markAsFinished();
+        PonderText.lookAround(scene, 90);scene.markAsFinished();
     }
 
     private static void setJoint(CreateSceneBuilder scene, boolean open) {

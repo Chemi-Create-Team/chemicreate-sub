@@ -27,7 +27,8 @@ public final class GraphicPanelPonderScenes {
         var scene = new CreateSceneBuilder(builder);
         scene.title("instrument_board", PonderText.title(LANG + "title", "instrument_board"));
         scene.configureBasePlate(0, 0, 7);
-        scene.scaleSceneView(.8f);
+        scene.scaleSceneView(.65f);scene.setSceneOffsetY(-1);
+        PonderText.startYaw(scene, -35);
         scene.showBasePlate();
         var panels = util.select().fromTo(1, 2, 1, 3, 3, 1);
         var plant = util.select().fromTo(1, 1, 3, 5, 1, 4);
@@ -68,7 +69,7 @@ public final class GraphicPanelPonderScenes {
         fill(scene, SINK, 14000);
         layout(scene, util, true);
         scene.idle(40);
-        scene.markAsFinished();
+        PonderText.lookAround(scene, 90);scene.markAsFinished();
     }
 
     /** Two gauges on the 6x4 slot grid: the source tank and the sink; the unlinked valve between them is not shown. */

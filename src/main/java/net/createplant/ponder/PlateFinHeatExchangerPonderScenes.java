@@ -36,7 +36,7 @@ public final class PlateFinHeatExchangerPonderScenes {
         scene.overlay().showOutline(PonderPalette.WHITE, "frost", util.select().fromTo(bottom, top), 90);
         text(scene, bottom, 120, "frost");
         scene.idle(60);
-        scene.markAsFinished();
+        PonderText.lookAround(scene, 90);scene.markAsFinished();
     }
 
     private static void text(CreateSceneBuilder scene, BlockPos target, int ticks, String key) {

@@ -69,7 +69,7 @@ public final class TurbomachinePonderScenes {
         text(scene, util, COMPRESSOR, centre, 130, "setting");
         scene.overlay().showControls(util.vector().topOf(centre.above()), Pointing.DOWN, 40).rightClick().whileSneaking().withItem(AllItems.WRENCH.asStack());
         text(scene, util, COMPRESSOR, centre, 110, "remove");
-        scene.markAsFinished();
+        PonderText.lookAround(scene, 90);scene.markAsFinished();
     }
 
     public static void turbine(SceneBuilder builder, SceneBuildingUtil util) {
@@ -112,7 +112,7 @@ public final class TurbomachinePonderScenes {
         text(scene, util, TURBINE, centre, 130, "setting");
         scene.overlay().showControls(util.vector().topOf(centre.above()), Pointing.DOWN, 40).rightClick().whileSneaking().withItem(AllItems.WRENCH.asStack());
         text(scene, util, TURBINE, centre, 110, "remove");
-        scene.markAsFinished();
+        PonderText.lookAround(scene, 90);scene.markAsFinished();
     }
 
     private static net.minecraft.world.level.block.state.BlockState pipe(Direction... open) {

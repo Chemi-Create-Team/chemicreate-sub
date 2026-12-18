@@ -744,3 +744,8 @@ The atomics, armory and logistics addons are deleted (restore from git history, 
 - 蒸留塔を描く場面（コード製 5 場面と製造チュートリアルの塔の手順）はカメラを北東から見る向き（yaw 55）にし、北面の出口列と東面の原料ラインが重ならないようにした。
 - 縮尺を引き気味に: コード製は高い塔 .33・低い塔 .42、製造チュートリアルの塔手順は高い塔 .34・8 段 .40（オフセット -4）。
 - manufacturing_carbon_oxides から、どの手順にも属さない 2 段の塔と付属の配管・タンク・モーターを削除。
+
+## 0.60.0 Ponder のカメラ
+
+- 計装系（スマート制御配管・計装パネル・計装リンク・DCS 端末・計装ボード）の場面は、ブロック正面（南向き）が見える向き（yaw -35）から始めるようにした。計装ボードは縮尺 .65 にして上端が切れないようにした。
+- PonderText.lookAround / startYaw を追加し、全 Ponder 場面の終わり（既にカメラを回す場面を除く）にカメラを 90° 回して戻す動きを入れた。データ駆動のチュートリアル（PlantPonderScenes / ManufacturingPonderScenes）も同様。

@@ -54,7 +54,7 @@ public final class WetProcessPonderScenes {
         caption(scene, util, new BlockPos(17, 2, 7), "stopped");
         scene.world().setKineticSpeed(util.select().fromTo(17, 5, 13, 17, 7, 13), 2);preview(scene, clarifier, "clarifying");
         scene.overlay().showControls(util.vector().centerOf(17, 2, 5), Pointing.DOWN, 60).withItem(CEWetProcessing.TAILINGS.toStack());
-        caption(scene, util, new BlockPos(17, 5, 20), "recycle");scene.markAsFinished();
+        caption(scene, util, new BlockPos(17, 5, 20), "recycle");PonderText.lookAround(scene, 90);scene.markAsFinished();
     }
     public static void twoPhase(SceneBuilder builder, SceneBuildingUtil util) {
         var scene = new CreateSceneBuilder(builder);
@@ -71,7 +71,7 @@ public final class WetProcessPonderScenes {
         PonderText.caption(scene, util.vector().centerOf(new BlockPos(17, 5, 20)), PONDER + "two_phase_separation.light", 150);
         scene.overlay().showOutline(net.createmod.ponder.api.PonderPalette.OUTPUT, "heavy_out", util.select().fromTo(17, 1, 3, 17, 1, 7), 150);
         PonderText.caption(scene, util.vector().centerOf(new BlockPos(17, 1, 7)), PONDER + "two_phase_separation.heavy", 150);
-        PonderText.caption(scene, util.vector().centerOf(clarifier), PONDER + "two_phase_separation.loop", 150);scene.markAsFinished();
+        PonderText.caption(scene, util.vector().centerOf(clarifier), PONDER + "two_phase_separation.loop", 150);PonderText.lookAround(scene, 90);scene.markAsFinished();
     }
     private static void preview(CreateSceneBuilder scene, BlockPos pos, String status) {
         scene.world().modifyBlockEntity(pos, WetProcessBlockEntity.class, be -> {

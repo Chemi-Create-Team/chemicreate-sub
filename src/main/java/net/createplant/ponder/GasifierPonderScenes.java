@@ -67,7 +67,7 @@ public final class GasifierPonderScenes {
         scene.world().modifyBlockEntity(controller, GasifierBlockEntity.class, be -> be.preview("heat_required", 700));
         glow(scene, util, false);
         caption(scene, util, heater, "stop");
-        scene.markAsFinished();
+        PonderText.lookAround(scene, 90);scene.markAsFinished();
     }
 
     /** Shows the furnace's blocks loose, or as the placed furnace forms them. */

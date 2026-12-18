@@ -36,7 +36,7 @@ public final class DirectContactCoolerPonderScenes {
         text(scene, base, 100, "water_out");
         scene.overlay().showControls(util.vector().topOf(base.above(3)), Pointing.DOWN, 80).withItem(com.simibubi.create.AllItems.GOGGLES.asStack());
         scene.idle(80);
-        scene.markAsFinished();
+        PonderText.lookAround(scene, 90);scene.markAsFinished();
     }
 
     private static void text(CreateSceneBuilder scene, BlockPos target, int ticks, String key) {

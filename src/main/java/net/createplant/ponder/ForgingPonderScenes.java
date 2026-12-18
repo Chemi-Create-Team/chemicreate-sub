@@ -73,6 +73,6 @@ public final class ForgingPonderScenes {
                 .showControls(util.vector().of(6, 2, 6), Pointing.DOWN, 100)
                 .withItem(new ItemStack(Items.WATER_BUCKET));
         PonderText.caption(scene, util.vector().of(7, 2, 6), key + "water", 100);
-        scene.markAsFinished();
+        PonderText.lookAround(scene, 90);scene.markAsFinished();
     }
 }

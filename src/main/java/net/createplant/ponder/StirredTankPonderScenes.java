@@ -55,7 +55,7 @@ public final class StirredTankPonderScenes {
         scene.world().showSection(util.select().position(tank.east()), Direction.WEST);
         scene.overlay().showControls(util.vector().centerOf(tank.east()), Pointing.LEFT, 100).withItem(new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.createplant.CreatePlant.location("sulfur_dioxide_bucket"))));
         text(scene,util,tank.below(),120,"sulfur_heat");
-        scene.markAsFinished();
+        PonderText.lookAround(scene, 90);scene.markAsFinished();
     }
 
     public static void vessel(SceneBuilder builder, SceneBuildingUtil util) {
@@ -106,7 +106,7 @@ public final class StirredTankPonderScenes {
         scene.idle(20);
         scene.overlay().showControls(util.vector().topOf(top), Pointing.DOWN, 80).withItem(AllItems.GOGGLES.asStack());
         text(scene, util, top, 100, "goggles");
-        scene.markAsFinished();
+        PonderText.lookAround(scene, 90);scene.markAsFinished();
     }
 
     /** A hot gas mixture reacts continuously inside the vessel; the vessel shows no reaction machinery of its own. */
@@ -132,7 +132,7 @@ public final class StirredTankPonderScenes {
         scene.effects().emitParticles(new Vec3(2.5, 2, 2.5), scene.effects().simpleParticleEmitter(ParticleTypes.SMOKE, new Vec3(0, .1, 0)), 6, 40);
         reactionText(scene, util, top, 120, "heat");
         reactionText(scene, util, top, 110, "data");
-        scene.markAsFinished();
+        PonderText.lookAround(scene, 90);scene.markAsFinished();
     }
 
     public static void compactVessel(SceneBuilder builder, SceneBuildingUtil util) {
@@ -168,7 +168,7 @@ public final class StirredTankPonderScenes {
         compactText(scene, util, controller, 100, "internals");
         lid(scene, util, all, top, false);
         compactText(scene, util, top, 100, "top");
-        scene.markAsFinished();
+        PonderText.lookAround(scene, 90);scene.markAsFinished();
     }
 
     /** Fitting the roof-mounted drive and inspecting the open bore. */

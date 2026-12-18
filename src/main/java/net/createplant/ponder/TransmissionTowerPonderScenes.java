@@ -50,6 +50,6 @@ public final class TransmissionTowerPonderScenes {
             scene.idle(5);
         }
         PonderText.caption(scene, new Vec3(13.92, 19.82, 10.5), LANG + "circuit", 130);
-        scene.markAsFinished();
+        PonderText.lookAround(scene, 90);scene.markAsFinished();
     }
 }

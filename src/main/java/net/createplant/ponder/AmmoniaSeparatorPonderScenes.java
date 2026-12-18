@@ -77,7 +77,7 @@ public final class AmmoniaSeparatorPonderScenes {
         scene.overlay().showOutline(PonderPalette.BLUE, "separated_liquid", liquid, 130);
         text(scene, util, target, 130, "two_phase");
         scene.idle(40);
-        scene.markAsFinished();
+        PonderText.lookAround(scene, 90);scene.markAsFinished();
     }
 
     private static void showWater(CreateSceneBuilder scene, BlockPos controller, int amount) {

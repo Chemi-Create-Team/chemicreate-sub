@@ -47,7 +47,7 @@ public final class FertilizerPonderScenes {
         PonderText.caption(scene, DISPLAY, KEY + "harvest", 100);
         display(scene, CEItems.NPK_FERTILIZER.toStack());
         PonderText.caption(scene, DISPLAY, KEY + "synergy", 100);
-        scene.markAsFinished();
+        PonderText.lookAround(scene, 90);scene.markAsFinished();
     }
 
     public static void industry(SceneBuilder builder, SceneBuildingUtil util) {
@@ -64,7 +64,7 @@ public final class FertilizerPonderScenes {
         PonderText.caption(scene, DISPLAY, INDUSTRY_KEY + "recovery", 100);
         display(scene, CEProcessFluids.METHANOL.get().getBucket().getDefaultInstance());
         PonderText.caption(scene, DISPLAY, INDUSTRY_KEY + "methanol", 100);
-        scene.markAsFinished();
+        PonderText.lookAround(scene, 90);scene.markAsFinished();
     }
 
     private static void display(CreateSceneBuilder scene, ItemStack stack) {

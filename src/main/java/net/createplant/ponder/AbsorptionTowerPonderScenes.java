@@ -43,7 +43,7 @@ public final class AbsorptionTowerPonderScenes {
             .withItem(net.createplant.registry.CEProcessFluids.CARBON_MONOXIDE.get().getBucket().getDefaultInstance());
         caption(scene, util, LARGE, top, "syngas");
         caption(scene, util, LARGE, top, "acid_gas");
-        scene.markAsFinished();
+        PonderText.lookAround(scene, 90);scene.markAsFinished();
     }
 
     private static void caption(CreateSceneBuilder scene, SceneBuildingUtil util, String lang, BlockPos target, String key) {

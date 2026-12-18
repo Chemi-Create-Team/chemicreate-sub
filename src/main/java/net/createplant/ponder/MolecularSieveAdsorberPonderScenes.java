@@ -53,7 +53,7 @@ public final class MolecularSieveAdsorberPonderScenes {
         text(scene, bedA.below(), 110, "breakthrough");
         scene.overlay().showControls(util.vector().topOf(centre), Pointing.DOWN, 80).withItem(AllBlocks.BLAZE_BURNER.asStack());
         scene.idle(80);
-        scene.markAsFinished();
+        PonderText.lookAround(scene, 90);scene.markAsFinished();
     }
 
     private static void text(CreateSceneBuilder scene, BlockPos target, int ticks, String key) {

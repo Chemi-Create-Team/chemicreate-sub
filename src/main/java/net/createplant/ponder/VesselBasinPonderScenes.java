@@ -78,7 +78,7 @@ public final class VesselBasinPonderScenes {
         scene.world().createItemOnBelt(new BlockPos(7,1,3),Direction.WEST,new ItemStack(Items.IRON_NUGGET,3));
         contents(scene,true,true);
         text(scene,util,OUTPUT,BASIN,"products",140);
-        scene.idle(120);scene.markAsFinished();
+        scene.idle(120);PonderText.lookAround(scene, 90);scene.markAsFinished();
     }
 
     public static void maintenance(SceneBuilder builder,SceneBuildingUtil util) {

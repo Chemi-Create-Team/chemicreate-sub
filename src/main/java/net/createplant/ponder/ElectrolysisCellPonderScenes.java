@@ -62,7 +62,7 @@ public final class ElectrolysisCellPonderScenes {
         text(scene, util, panel, "controls", 170);
         scene.overlay().showControls(util.vector().of(5.25,3.2125,.97), Pointing.LEFT, 100).rightClick();
         scene.world().modifyBlockEntity(panel, ElectrolysisControllerBlockEntity.class, be -> { be.setRunning(false);be.ponderVisual(true); });
-        text(scene, util, rack, "blocked", 160);scene.markAsFinished();
+        text(scene, util, rack, "blocked", 160);PonderText.lookAround(scene, 90);scene.markAsFinished();
     }
 
     private static void text(CreateSceneBuilder scene, SceneBuildingUtil util, BlockPos target, String key, int ticks) {

@@ -94,6 +94,7 @@ public final class ManufacturingPonderScenes {
                 PonderText.caption(scene, null, tutorial.translation(step.key()) + ".recipe", 110, recipe.inputDescription(), recipe.outputDescription());
             else scene.idle(35);
         }
+        PonderText.lookAround(scene, 90);
         scene.idle(15);scene.markAsFinished();
     }
 

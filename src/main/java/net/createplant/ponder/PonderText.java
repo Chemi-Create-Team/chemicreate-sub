@@ -53,4 +53,12 @@ public final class PonderText {
             .filter(entry -> entry.getKey().startsWith(SHARED_PREFIX))
             .forEach(entry -> helper.registerSharedText(entry.getKey().substring(SHARED_PREFIX.length()), entry.getValue().getAsString()));
     }
+    /** Swings the camera {@code degrees} around the scene and back so the far side is shown; call once the structure is built. */
+    public static void lookAround(SceneBuilder scene, float degrees) {
+        scene.idle(10);scene.rotateCameraY(degrees);scene.idle(40);scene.rotateCameraY(-degrees);scene.idle(25);
+    }
+    /** Starts the scene at an absolute camera yaw (Ponder's default is 145, which looks at the north and west faces; -35 looks at the south and east faces). */
+    public static void startYaw(SceneBuilder scene, float yaw) {
+        scene.addInstruction(s -> s.getTransform().yRotation.startWithValue(yaw));
+    }
 }

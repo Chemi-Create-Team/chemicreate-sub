@@ -57,7 +57,7 @@ public final class DioriteCasingPonderScenes {
         });
         text(scene, util, tank, "machines");
         scene.idle(120);
-        scene.markAsFinished();
+        PonderText.lookAround(scene, 90);scene.markAsFinished();
     }
 
     private static void text(CreateSceneBuilder scene, SceneBuildingUtil util, BlockPos position, String key) {

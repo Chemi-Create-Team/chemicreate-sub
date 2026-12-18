@@ -56,7 +56,7 @@ public final class MaterialPumpPonderScenes {
             scene.world().setKineticSpeed(util.select().position(PUMP), -64);
             caption(scene, util, PUMP.west(2), "intake");
         }
-        scene.markAsFinished();
+        PonderText.lookAround(scene, 90);scene.markAsFinished();
     }
 
     private static void caption(CreateSceneBuilder scene, SceneBuildingUtil util, BlockPos pos, String key) {

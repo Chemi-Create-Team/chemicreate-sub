@@ -29,7 +29,7 @@ public final class MetalRecoveryPonderScenes {
         scene.world().modifyBlockEntity(panel, ElectrolysisControllerBlockEntity.class, be -> { be.heads().getFirst().products.setStackInSlot(0, net.minecraft.world.item.Items.COPPER_INGOT.getDefaultInstance().copyWithCount(3));be.cells().getFirst().tanks.get(3).fill(new FluidStack(CEMetals.DILUTE_SULFURIC_ACID.get(), 250), EXECUTE);be.setRunning(false);be.ponderVisual(true); });
         scene.overlay().showControls(util.vector().topOf(new BlockPos(5, 3, 5)), Pointing.DOWN, 90).withItem(net.minecraft.world.item.Items.COPPER_INGOT.getDefaultInstance());
         text(scene, util, new BlockPos(5, 3, 5), "electrowinning", "metal", 170);
-        text(scene, util, new BlockPos(7, 2, 7), "electrowinning", "acid", 180);scene.markAsFinished();
+        text(scene, util, new BlockPos(7, 2, 7), "electrowinning", "acid", 180);PonderText.lookAround(scene, 90);scene.markAsFinished();
     }
     private static CreateSceneBuilder begin(SceneBuilder builder, String id, int width) {
         var scene = new CreateSceneBuilder(builder);scene.title(id, PonderText.title(LANG + id + ".title", id));scene.configureBasePlate(0, 0, width);scene.scaleSceneView(.7f);scene.showBasePlate();return scene;

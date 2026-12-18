@@ -84,7 +84,7 @@ public final class WorldLiquidsPonderScenes {
             .rightClick().withItem(item("sulfuric_acid_bucket", 1));
         scene.world().showSection(pool, Direction.DOWN);
         scene.idle(120);
-        scene.markAsFinished();
+        PonderText.lookAround(scene, 90);scene.markAsFinished();
     }
 
     private static ItemStack item(String name, int count) {
