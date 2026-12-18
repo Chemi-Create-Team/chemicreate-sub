@@ -105,7 +105,11 @@ public final class KombinatPlaytestWorld {
                 if (mc.getToasts() != null) mc.getToasts().clear();
                 int shot = ticks / SHOT_WAIT - 1;
                 net.minecraft.client.Screenshot.grab(mc.gameDirectory, "kombinat-" + SHOTS.get(shot) + ".png", mc.getMainRenderTarget(), message -> { });
-                if (shot + 1 < SHOTS.size()) look(mc, VIEWS.get(shot + 1));
+                if (shot + 1 < SHOTS.size()) {
+                    // A board shot ending in "tags" is taken without goggles, so its plates show the tags instead of the readings.
+                    mc.player.setItemSlot(EquipmentSlot.HEAD, SHOTS.get(shot + 1).endsWith("tags") ? net.minecraft.world.item.ItemStack.EMPTY : AllItems.GOGGLES.asStack());
+                    look(mc, VIEWS.get(shot + 1));
+                }
                 else {
                     mc.options.hideGui = false;
                     var server = mc.getSingleplayerServer();
@@ -163,6 +167,8 @@ public final class KombinatPlaytestWorld {
             SHOTS.add("board-south");
             VIEWS.add(new double[] {24.5, 3, 10, 24.5, 3, 19});
             SHOTS.add("board-north");
+            VIEWS.add(new double[] {25.5, 3, 18, 25.5, 3, 9});
+            SHOTS.add("board-north-tags");
             VIEWS.add(new double[] {25.5, 3, 18, 25.5, 3, 9});
         }
         BlockPos spawn = new BlockPos(48, Y, 24);

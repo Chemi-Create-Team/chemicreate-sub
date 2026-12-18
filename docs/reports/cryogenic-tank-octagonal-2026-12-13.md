@@ -654,3 +654,7 @@ The smart control pipe filled at 100 % until the level reached the target and th
 - `PlantTopologyScanner.Fitting` carries the fitting's block and, for a follower, its leader; the board joins the two valve symbols by a dashed signal line, routed square (`signalPath`: at most three legs, fewest symbols, then fewest lines run along, then fewest turns). Valve symbols no longer land under a symbol (an exchanger's ends, a tank's dome).
 - Ammonia gunpowder playtest: every pump at 256 RPM. Control valves: the liquid nitrogen trickle (1 %), the hydrogen to the tee (shut, then 6 % when compression starts), the nitrogen to the tee following the hydrogen at 40 %. Measured: H2 8, N2 3 mB/t; the run made gunpowder (ammonia done at tick 8490). Board retaken and reviewed.
 - Ponder: `smart_control_pipe.follow`. Gametest `aRatioFollowerPassesItsShareOfTheLeadersFlow`. 746/746 gametests pass.
+
+## 0.54.6 — board shot without goggles
+
+The board already shows the DCS tags on its plates and the readings only with goggles (`NixieText.text`); the playtest wore goggles for every shot. `KombinatPlaytestWorld` now also takes `kombinat-board-north-tags.png` without goggles (a shot whose name ends in "tags").
