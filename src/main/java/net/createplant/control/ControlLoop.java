@@ -11,7 +11,7 @@ import net.minecraft.world.level.material.Fluid;
  * measurement, so a level starting to fall opens the valve before the error has grown.
  */
 public final class ControlLoop {
-    public static final float KP=4,KI=0.02f,DAMPING=0.25f,ALARM_BAND=0.25f,ADJUST_BAND=0.02f;
+    public static final float KP=4,KI=0.02f,DAMPING=0.1f,ALARM_BAND=0.25f,ADJUST_BAND=0.02f;
     /** The level loop's closed-loop time and the derivative time, in ticks; the integral time is four times the loop's (SIMC for an integrating process). */
     public static final float LEVEL_TICKS=24,DERIVATIVE_TICKS=4;
     public static final int PERIOD=2,ALARM_TICKS=200;

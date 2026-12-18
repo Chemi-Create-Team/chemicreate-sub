@@ -52,7 +52,7 @@ public class InstrumentationGameTests {
     public static void controlLoopOpensTheRightWayAndDampsEachStep(GameTestHelper h) {
         h.assertTrue(new ControlLoop().target(Mode.LEVEL,Action.REVERSE,20,50)>0 && new ControlLoop().target(Mode.LEVEL,Action.REVERSE,80,50)==0,"REVERSE opens below the setpoint only");
         h.assertTrue(new ControlLoop().target(Mode.LEVEL,Action.DIRECT,80,50)>0 && new ControlLoop().target(Mode.LEVEL,Action.DIRECT,20,50)==0,"DIRECT opens above the setpoint only");
-        h.assertTrue(ControlLoop.damp(0,1)==ControlLoop.DAMPING && ControlLoop.damp(1,0)==1-ControlLoop.DAMPING && ControlLoop.damp(0.5f,0.6f)==0.6f && ControlLoop.DAMPING==0.25f,"A step moves the opening by at most a quarter");
+        h.assertTrue(ControlLoop.damp(0,1)==ControlLoop.DAMPING && ControlLoop.damp(1,0)==1-ControlLoop.DAMPING && ControlLoop.damp(0.5f,0.55f)==0.55f && ControlLoop.DAMPING==0.1f && ControlLoop.PERIOD==2,"A step of two ticks moves the opening by at most 0.1, 5 % a tick");
         h.assertTrue(ControlLoop.resolve(Mode.LEVEL,Action.AUTO,true)==Action.REVERSE && ControlLoop.resolve(Mode.LEVEL,Action.AUTO,false)==Action.DIRECT
             && ControlLoop.resolve(Mode.TEMP,Action.AUTO,true)==Action.DIRECT && ControlLoop.resolve(Mode.TEMP,Action.REVERSE,true)==Action.REVERSE,"AUTO follows the valve's place in the line; TEMP heating is explicit");
         var loop=new ControlLoop();Status status=Status.STABLE;

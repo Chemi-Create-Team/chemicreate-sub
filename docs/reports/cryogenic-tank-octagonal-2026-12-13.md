@@ -643,3 +643,7 @@ The smart control pipe filled at 100 % until the level reached the target and th
 - `DAMPING` 0.05 → 0.25 per step.
 - Both callers (the valve alone and the instrument panel) pass the capacity.
 - Gametest `aLevelLoopFillsWithoutOvershootAndHoldsWhenTheDrawChanges`: 8 000 and 72 000 mB tanks fill to under 52 % and are within 1 % of target 500 ticks after the draw goes from 20 to 60 mB/t (now 50.5 % / 50.1 % peak). 745/745 gametests pass.
+
+## 0.54.4 — valve slew 5 % per tick
+
+`ControlLoop.DAMPING` 0.25 → 0.1 per two-tick step, so the opening moves at most 5 % a tick. Simulated with the same tanks: peak 50.45 % (8 000 mB) / 50.05 % (72 000 mB), dip after the draw triples 41.4 % / 49.0 %, back within 0.5 % in 263 / 130 ticks — identical to 25 %, since the PID never asks for a faster move in these cases. 745/745 gametests pass.
