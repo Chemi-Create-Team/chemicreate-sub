@@ -4,14 +4,13 @@ import java.util.Locale;
 import net.createplant.block.entity.InstrumentBoardBlockEntity;
 import net.createplant.block.entity.InstrumentBoardBlockEntity.GraphNode;
 
-/** What an instrument board's mini nixie tube spells: the DCS tag, an alarm code while it blinks, or with goggles the measured value. At most six characters. */
+/** What an instrument board's mini nixie tube spells: the DCS tag, or an alarm code while it blinks; {@link #value} is the measured value for other readouts. At most six characters. */
 public final class NixieText {
     public static final int MAX=6;
     private NixieText() { }
 
     /** The tube's text at game time {@code tick}: a red gauge alternates its tag with its alarm code every half second. */
-    public static String text(GraphNode n,boolean goggles,long tick) {
-        if (goggles && n.loaded) return value(n);
+    public static String text(GraphNode n,long tick) {
         if (n.led==InstrumentBoardBlockEntity.RED && tick/10%2==1) return code(n.status,n.tripped);
         return fit(n.info.tag());
     }

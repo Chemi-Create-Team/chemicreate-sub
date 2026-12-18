@@ -658,3 +658,7 @@ The smart control pipe filled at 100 % until the level reached the target and th
 ## 0.54.6 — board shot without goggles
 
 The board already shows the DCS tags on its plates and the readings only with goggles (`NixieText.text`); the playtest wore goggles for every shot. `KombinatPlaytestWorld` now also takes `kombinat-board-north-tags.png` without goggles (a shot whose name ends in "tags").
+
+## 0.54.7 — board plates always show the tag
+
+The board's plates show the DCS tag (or the blinking alarm code) whether or not the player wears goggles; `NixieText.text` lost its goggles branch and the renderer its goggles check. A device's readings stay in its own goggle readout. The 0.54.6 no-goggles playtest shot is removed again (the same as the normal one now). Ponder text `instrument_board.goggles` updated. 746/746 gametests pass; the board retaken with goggles shows the tags.

@@ -5114,7 +5114,7 @@
   "create_refinery_n_reactors.ponder.shared.instrument_board.place": "把仪表看板并排装在墙上。朝向相同的看板会合并为最大24×12方块的一块屏幕，每个方块增加2×2个仪表位。",
   "create_refinery_n_reactors.ponder.shared.instrument_board.link": "在每台想显示的设备上装一个仪表链接（此处为两个储罐），手持物品右键两个频率槽，设成相同频率。中间的管道不需要链接。",
   "create_refinery_n_reactors.ponder.shared.instrument_board.layout": "看板为每个链接的设备显示发光黄铜色的 P&ID 符号（塔为带塔盘的竖长形，换热器为带封头和壳程接管的卧式管壳式（工艺侧的线从左向右穿过两端封头；冷却水与工艺逆流，从下方进入右下接管，从左上接管向上流出；蒸汽从右上进入，冷凝水从左下流出），压缩机为梯形，吸收塔为带喷淋头和交叉填料层的粗塔，反应塔为带催化剂床层、占两行高的竖长形，搅拌槽带电机和搅拌桨并显示实际液位，储罐显示实际液位等），下方橙色小牌显示其 DCS 位号，并按流程而非实际位置排列成 P&ID 图：设备从上游到下游自左向右排列，最长的流程为中间的一行主线，其余设备排在其上下。供料罐在其所供设备的前一列，换热器的冷却水罐位于逆流位置（供给在右下、回流在左上；蒸汽供给在右上、冷凝水在左下），逆流返回的线（循环或回路）从设备上方的专用框架绕行，不连任何线的设备单独放在角落。小牌发出橙色光，等待和拉取请求时缓慢闪烁，报警时快速闪烁并交替显示 LOW、HIGH 或 ERR。仪表之间用 Create 工厂仪表的线和流向箭头连接，线不会经过其他仪表，也不会与其他线重叠；两条线交叉处，竖线断开，横线从其上跨过。流动中的线显示 Create 的移动图案，并以接收设备的状态着色（运行=绿色，等待=青色，拉取请求=蓝色闪烁，报警=红色闪烁）；没有流动的线为灰色。",
-  "create_refinery_n_reactors.ponder.shared.instrument_board.goggles": "戴上工程师护目镜时，每个管显示设备的实测值（液位、温度、阀门开度或运行状态）而不是位号。看向管即可读取该设备自己的护目镜信息。",
+  "create_refinery_n_reactors.ponder.shared.instrument_board.goggles": "管上始终显示位号。戴上工程师护目镜看向管，即可读取该设备自己的护目镜信息（液位、温度、阀门开度或运行状态）。",
   "create_refinery_n_reactors.ponder.shared.instrument_board.settings": "右键容器仪表可设置目标液位与重启阈值、开启拉取模式并使用紧急停止。拉取模式下，液位降到重启阈值时，看板会打开上游未连接的调节阀，达到目标后再关闭。紧急停止会把阀门保持关闭。",
   "create_refinery_n_reactors.ponder.instrument_board.header": "仪表看板",
   "gp.create_refinery_n_reactors.fill": "液位：%s%%",

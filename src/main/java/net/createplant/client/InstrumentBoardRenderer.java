@@ -9,7 +9,6 @@ import net.createmod.catnip.math.AngleHelper;
 import net.createmod.catnip.render.CachedBuffers;
 import net.createmod.catnip.theme.Color;
 import net.minecraft.core.Direction;
-import com.simibubi.create.content.equipment.goggles.GogglesItem;
 import com.simibubi.create.foundation.blockEntity.renderer.SafeBlockEntityRenderer;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -35,8 +34,8 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.phys.AABB;
 
 /**
- * Draws a whole joined board from its controller: one glowing brass P&ID symbol per device with its DCS tag on an orange plate (with goggles its
- * measured value) blinking by its state, a tank showing its level, joined by Create's factory gauge lines and arrows coloured and animated as Create's are.
+ * Draws a whole joined board from its controller: one glowing brass P&ID symbol per device with its DCS tag on an orange plate
+ * blinking by its state, a tank showing its level, joined by Create's factory gauge lines and arrows coloured and animated as Create's are.
  */
 public class InstrumentBoardRenderer extends SafeBlockEntityRenderer<InstrumentBoardBlockEntity> {
     /** STILL is Create's grey for an idle gauge line. */
@@ -56,14 +55,13 @@ public class InstrumentBoardRenderer extends SafeBlockEntityRenderer<InstrumentB
         var mc=Minecraft.getInstance();
         long tick=be.getLevel()==null ? 0 : be.getLevel().getGameTime();
         float time=(tick+partialTicks)/20f;
-        boolean goggles=mc.player!=null && GogglesItem.isWearingGoggles(mc.player);
         lines(be,pose,buffers,overlay,time);
         // The board's own frame: x to the viewer's right, y up, z out of the front, origin at the controller block's centre.
         pose.pushPose();
         pose.translate(.5,.5,.5);
         pose.mulPose(Axis.YP.rotationDegrees(-facing.toYRot()));
         fittings(be,pose,buffers,light);
-        for (int i=0;i<be.nodes.size();i++) gauge(be,i,be.nodes.get(i),pose,buffers,goggles,tick);
+        for (int i=0;i<be.nodes.size();i++) gauge(be,i,be.nodes.get(i),pose,buffers,tick);
         if (be.nodes.isEmpty()) message(pose,buffers,be.required>0 ? Component.translatable("gp.create_refinery_n_reactors.too_small",be.required) : Component.translatable("gp.create_refinery_n_reactors.empty"),(be.w-1)/2f,(be.h-1)/2f,be.w-.3f,.085f,be.required>0 ? WARN : TEXT);
         pose.popPose();
     }
@@ -301,10 +299,10 @@ public class InstrumentBoardRenderer extends SafeBlockEntityRenderer<InstrumentB
 
     /**
      * One device as its P&ID symbol, glowing brass on the board (a tank shows its real level inside), with its tag on a small orange plate under it.
-     * The plate shows the measured value with goggles and blinks by the state: slowly while waiting or requesting a pull, fast on an alarm
+     * The plate shows the tag (goggles or not) and blinks by the state: slowly while waiting or requesting a pull, fast on an alarm
      * (alternating with LOW, HIGH or ERR), dark when unloaded.
      */
-    private static void gauge(InstrumentBoardBlockEntity be,int index,GraphNode node,PoseStack pose,MultiBufferSource buffers,boolean goggles,long tick) {
+    private static void gauge(InstrumentBoardBlockEntity be,int index,GraphNode node,PoseStack pose,MultiBufferSource buffers,long tick) {
         boolean lit=switch (node.led) {
             case InstrumentBoardBlockEntity.GREEN -> true;
             case InstrumentBoardBlockEntity.BLUE,InstrumentBoardBlockEntity.YELLOW -> tick/25%2==0;
@@ -330,7 +328,7 @@ public class InstrumentBoardRenderer extends SafeBlockEntityRenderer<InstrumentB
         }
         if (type==net.createplant.dcs.DeviceType.STIRRED_TANK) symbol(pose,buffers,AGITATOR,x,sy,size,z+.002f); // the agitator over its level
         float top=y-(type.wide() ? 6f : SYMBOL/2-LIFT)/16,h=PLATE_H/16;
-        var text=lit ? String.join("",NixieText.rows(NixieText.text(node,goggles,tick))) : "";
+        var text=lit ? String.join("",NixieText.rows(NixieText.text(node,tick))) : "";
         var font=Minecraft.getInstance().font;
         float w=Math.min(PLATE_W/16,Math.max(h*2.5f,font.width(text)*(h*.8f/font.lineHeight)+h*.5f));
         quad(pose,buffers,WHITE,x-w/2,top-h,x+w/2,top,z,PLATE_RIM,0,1);
