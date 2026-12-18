@@ -204,7 +204,7 @@ public final class FertilizerPlaytestWorld {
         BlockPos airInlet = plant.inlet(air, "air"), discharge = PlaytestPlant.discharge(AIR_COMPRESSOR);
         plant.route(Direction.UP, discharge, List.of(discharge.atY(Y + 11), new BlockPos(airInlet.getX(), Y + 11, discharge.getZ()),
             new BlockPos(airInlet.getX(), Y + 11, airInlet.getZ()), airInlet), Direction.WEST);
-        BlockPos oxygenCut = air.getBlockPos().offset(0, 0, -1), argonCut = air.getBlockPos().offset(0, 9, -1), nitrogenCut = air.getBlockPos().offset(0, 13, -1);
+        BlockPos oxygenCut = air.getBlockPos().offset(0, 0, -1), argonCut = air.getBlockPos().offset(0, 10, -1), nitrogenCut = air.getBlockPos().offset(0, 14, -1);
         var liquidOxygen = plant.route(Direction.NORTH, oxygenCut, List.of(oxygenCut.north(2), oxygenCut.north(2).west(2)), Direction.WEST);
         plant.store(liquidOxygen.getLast(), Direction.WEST, "液体酸素", false);
         var argon = plant.route(Direction.NORTH, argonCut, List.of(argonCut.north(2), argonCut.north(2).east(3)), Direction.EAST);

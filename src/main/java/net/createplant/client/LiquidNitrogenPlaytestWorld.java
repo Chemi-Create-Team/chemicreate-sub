@@ -286,17 +286,17 @@ public final class LiquidNitrogenPlaytestWorld {
         var column = plant.column(at(xcol, 0, 0), "air");
         columnPos = column.getBlockPos();
         column.setColumnKelvin(293.15); // the test builder hands over a cold column: this one starts as warm as the air
-        plant.put(at(xcol, 13, -1), stainlessPump().setValue(BlockStateProperties.FACING, N));
-        plant.PUMPS.add(at(xcol, 13, -1));
-        plant.route(N, at(xcol, 13, -2), List.of(at(xcol, 13, -4), at(xp - 3, 13, -4), at(xp - 3, yp, -4), at(xp - 3, yp, -8), at(xp - 1, yp, -8)), E);
+        plant.put(at(xcol, 14, -1), stainlessPump().setValue(BlockStateProperties.FACING, N));
+        plant.PUMPS.add(at(xcol, 14, -1));
+        plant.route(N, at(xcol, 14, -2), List.of(at(xcol, 14, -4), at(xp - 3, 14, -4), at(xp - 3, yp, -4), at(xp - 3, yp, -8), at(xp - 1, yp, -8)), E);
         plant.put(at(xcol, 0, -1), stainlessPump().setValue(BlockStateProperties.FACING, N));
         plant.PUMPS.add(at(xcol, 0, -1));
         plant.route(N, at(xcol, 0, -2), List.of(at(xcol, 0, -5), at(xp + 3, 0, -5), at(xp + 3, yp, -5), at(xp + 3, yp, -8), at(xp + 1, yp, -8)), W);
-        gasToVoid(at(xcol, 9, -1));
+        gasToVoid(at(xcol, 10, -1));
         oxygenTank = liquidTo(at(xcol - 1, 0, 0), at(xcol - 4, 1, 0), "液体酸素");
         oxygenDraw = draw;
-        nitrogenTank = liquidTo(at(xcol - 1, 13, 0), at(xcol - 4, 0, 0), "液体窒素");
-        for (int y = 2; y < 13; y++) plant.put(at(xcol - 3, y, 0), Blocks.SMOOTH_STONE.defaultBlockState());
+        nitrogenTank = liquidTo(at(xcol - 1, 14, 0), at(xcol - 4, 0, 0), "液体窒素");
+        for (int y = 2; y < 14; y++) plant.put(at(xcol - 3, y, 0), Blocks.SMOOTH_STONE.defaultBlockState());
 
         // 6. The warm returns: the nitrogen feeds the sieve's regeneration (and the rest vents), the oxygen vents.
         plant.route(W, at(xp - 1, yp + 3, -8), List.of(at(xp - 5, yp + 3, -8), at(xp - 5, 9, -8), at(xp - 5, 9, 3), at(xs, 9, 3), at(xs, 3, 3), at(xs, 3, 1)), N);

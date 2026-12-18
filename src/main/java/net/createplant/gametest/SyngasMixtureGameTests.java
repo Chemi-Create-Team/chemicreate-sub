@@ -194,7 +194,7 @@ public final class SyngasMixtureGameTests {
 
     @GameTest(template = "test_fractionation")
     public static void theColumnSplitsAMixtureOfCarbonMonoxideHydrogenAndNitrogenIntoThreeCuts(GameTestHelper h) {
-        var column = DistillationGameTests.build(h.getLevel(), h.absolutePos(new BlockPos(4, 3, 4)), 1, 3);
+        var column = DistillationGameTests.build(h.getLevel(), h.absolutePos(new BlockPos(4, 3, 4)), 1, net.createplant.chemistry.DistillationProfile.MULTI_HEIGHT);
         var feed = mixture(CEProcessFluids.CARBON_MONOXIDE.get(), 400, CEFluids.HYDROGEN_GAS.get(), 400, CEFluids.NITROGEN_GAS.get(), 200);
         h.assertTrue(net.createplant.chemistry.DistillationProfile.mixture(feed) != null && net.createplant.chemistry.DistillationProfile.mixture(feed).outputs().size() == 3,
             "A gas mixture of three known gases is a three-cut fractionation");
@@ -203,7 +203,7 @@ public final class SyngasMixtureGameTests {
         var cuts = java.util.List.of(CEFluids.HYDROGEN_GAS.get(), CEFluids.NITROGEN_GAS.get(), CEProcessFluids.CARBON_MONOXIDE.get());
         var expected = java.util.List.of(400, 200, 400);
         for (int slot = 1; slot <= 3; slot++) {
-            var cut = DistillationGameTests.outlet(column, net.createplant.chemistry.DistillationProfile.fractionLayer(slot, 3, 3)).drain(10000, EXECUTE);
+            var cut = DistillationGameTests.outlet(column, net.createplant.chemistry.DistillationProfile.fractionLayer(slot, net.createplant.chemistry.DistillationProfile.MULTI_HEIGHT, 3)).drain(10000, EXECUTE);
             h.assertTrue(cut.is(cuts.get(slot - 1)) && cut.getAmount() == expected.get(slot - 1), "Cut " + slot + " is " + cuts.get(slot - 1) + " " + expected.get(slot - 1) + " mB: " + cut);
         }
         h.assertTrue(DistillationGameTests.inlet(column, 2).fill(mixture(CEProcessFluids.CARBON_MONOXIDE.get(), 500, CEFluids.HYDROGEN_GAS.get(), 500), EXECUTE) == 1000

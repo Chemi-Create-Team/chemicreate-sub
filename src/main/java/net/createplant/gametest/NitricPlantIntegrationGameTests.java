@@ -54,14 +54,14 @@ public final class NitricPlantIntegrationGameTests {
         for(int i=0;i<AIR_BATCHES;i++){var parcel=atmosphere.drain(1000,EXECUTE);if(air.isEmpty())air=parcel;else air.grow(parcel.getAmount());}
         var compressedAir=compress(h,airCompressor,air);
         h.assertTrue(FluidForm.COMPRESSED_AIR.matches(compressedAir) && compressedAir.getAmount()==14000,"One compressor raises air by one grade without a pressure reserve");
-        var column=DistillationGameTests.build(level,h.absolutePos(new BlockPos(2,2,2)),1,14);
+        var column=DistillationGameTests.build(level,h.absolutePos(new BlockPos(2,2,2)),1,DistillationProfile.AIR_HEIGHT);
         DistillationGameTests.reflux(column); // the column separates only on liquid-nitrogen reflux, which stays in it
         int reflux=column.stock(DistillationProfile.NITROGEN),refluxOxygen=column.stock(DistillationProfile.OXYGEN);
         h.assertTrue(DistillationGameTests.inlet(column,2).fill(net.createplant.thermal.FluidState.with(new FluidStack(CEFluids.AIR_GAS.get(),14000),100,130000),EXECUTE)==14000,"The air column accepts dry pre-cooled air");
         for(int i=0;i<5;i++)DistillationGameTests.run(column,105);
-        var nitrogen=DistillationGameTests.outlet(column,13).drain(Integer.MAX_VALUE,EXECUTE);
+        var nitrogen=DistillationGameTests.outlet(column,14).drain(Integer.MAX_VALUE,EXECUTE);
         var liquidOxygen=DistillationGameTests.outlet(column,0).drain(Integer.MAX_VALUE,EXECUTE);
-        var argon=DistillationGameTests.outlet(column,9).drain(Integer.MAX_VALUE,EXECUTE);
+        var argon=DistillationGameTests.outlet(column,10).drain(Integer.MAX_VALUE,EXECUTE);
         h.assertTrue(nitrogen.getAmount()+column.stock(DistillationProfile.NITROGEN)-reflux==10920 && argon.getAmount()==140 && liquidOxygen.getAmount()+column.stock(DistillationProfile.OXYGEN)-refluxOxygen==2940,"Air separation preserves the 78:1:21 product ledger: N2 "+nitrogen.getAmount()+"+"+column.stock(DistillationProfile.NITROGEN)+"-"+reflux+" Ar "+argon.getAmount()+" O2 "+liquidOxygen.getAmount()+"+"+column.stock(DistillationProfile.OXYGEN)+"-"+refluxOxygen);
         h.assertTrue(HYDROGEN+NITROGEN==SYNTHESIS,"The two gases are the synthesis feed");
         var synthesis=net.createplant.mixture.MixtureHelper.merge(hydrogen.drain(HYDROGEN,EXECUTE),nitrogen.copyWithAmount(NITROGEN),true);nitrogen.shrink(NITROGEN);
@@ -96,8 +96,8 @@ public final class NitricPlantIntegrationGameTests {
         h.assertTrue(port.fill(ammonia.copyWithAmount(300),EXECUTE)==300 && port.fill(oxygen.drain(375,EXECUTE),EXECUTE)==375,"Ostwald oxidation accepts real ammonia and electrolytic oxygen");ammonia.shrink(300);oxidizer.process(100);
         var hotNitric=port.drain(FluidForm.HOT_NITRIC_OXIDE_MIXTURE.stack(750),EXECUTE);h.assertTrue(hotNitric.getAmount()==750,"Three oxidation batches produce 750 hot mixture");
         var coldNitric=cool(h,radiator,hotNitric);h.assertTrue(coldNitric.is(CEProcessFluids.COLD_NITRIC_OXIDE_MIXTURE.get()),"The same radiator converts the next stream after draining");
-        var nitricColumn=DistillationGameTests.build(level,h.absolutePos(new BlockPos(27,2,27)),1,14);DistillationGameTests.inlet(nitricColumn,2).fill(coldNitric,EXECUTE);DistillationGameTests.run(nitricColumn,65);
-        var nitricOxide=DistillationGameTests.outlet(nitricColumn,DistillationProfile.fractionLayer(1,14,2)).drain(300,EXECUTE);var reactionWater=DistillationGameTests.outlet(nitricColumn,DistillationProfile.fractionLayer(2,14,2)).drain(450,EXECUTE);
+        var nitricColumn=DistillationGameTests.build(level,h.absolutePos(new BlockPos(27,2,27)),1,DistillationProfile.PAIR_HEIGHT);DistillationGameTests.inlet(nitricColumn,2).fill(coldNitric,EXECUTE);DistillationGameTests.run(nitricColumn,65);
+        var nitricOxide=DistillationGameTests.outlet(nitricColumn,DistillationProfile.fractionLayer(1,DistillationProfile.PAIR_HEIGHT,2)).drain(300,EXECUTE);var reactionWater=DistillationGameTests.outlet(nitricColumn,DistillationProfile.fractionLayer(2,DistillationProfile.PAIR_HEIGHT,2)).drain(450,EXECUTE);
         h.assertTrue(nitricOxide.getAmount()==300 && reactionWater.getAmount()==450,"Separation preserves all 750 mB");
         port.fill(nitricOxide,EXECUTE);port.fill(oxygen.drain(150,EXECUTE),EXECUTE);oxidizer.process(100);var dioxide=port.drain(new FluidStack(CEOstwaldFluids.NITROGEN_DIOXIDE.get(),300),EXECUTE);
         var absorber=ReactorGameTests.assemble(level,h.absolutePos(new BlockPos(21,2,25)),ReactorModule.TOWER,4);var absorption=absorber.port(Direction.NORTH);

@@ -17,7 +17,7 @@ public class AirColumnGameTests {
 
     @GameTest(template="test_fractionation",timeoutTicks=100)
     public static void wetAirIsRejectedAndWarmDryAirIsAccepted(GameTestHelper h) {
-        var owner=DistillationGameTests.build(h.getLevel(),h.absolutePos(new BlockPos(5,2,5)),1,14);
+        var owner=DistillationGameTests.build(h.getLevel(),h.absolutePos(new BlockPos(5,2,5)),1,net.createplant.chemistry.DistillationProfile.AIR_HEIGHT);
         var feed=DistillationGameTests.inlet(owner,2);
         h.assertTrue(feed.fill(air(1000,300,8e5),EXECUTE)==1000,"Warm dry air is accepted as cooldown air");
         h.assertTrue(feed.fill(AirImpurities.with(air(1000,300,8e5),AirImpurities.AMBIENT),EXECUTE)==0,"Wet warm air is rejected");
@@ -26,10 +26,10 @@ public class AirColumnGameTests {
     }
     @GameTest(template="test_fractionation",timeoutTicks=300)
     public static void coldGasWithoutRefluxLeavesAsColdAir(GameTestHelper h) {
-        var owner=DistillationGameTests.build(h.getLevel(),h.absolutePos(new BlockPos(5,2,5)),1,14);
+        var owner=DistillationGameTests.build(h.getLevel(),h.absolutePos(new BlockPos(5,2,5)),1,net.createplant.chemistry.DistillationProfile.AIR_HEIGHT);
         h.assertTrue(DistillationGameTests.inlet(owner,2).fill(air(4000,100,130000),EXECUTE)==4000,"Dry air at 100 K enters");
         DistillationGameTests.run(owner,4*DistillationProfile.CYCLE_TICKS+5);
-        var top=DistillationGameTests.outlet(owner,13);var bottom=DistillationGameTests.outlet(owner,0);
+        var top=DistillationGameTests.outlet(owner,14);var bottom=DistillationGameTests.outlet(owner,0);
         h.assertTrue(owner.status().equals("no_reflux") && top.getFluidInTank(1).isEmpty() && top.drain(FluidForm.LIQUID_NITROGEN.stack(1000),EXECUTE).isEmpty(),"No liquid nitrogen without liquid feed");
         h.assertTrue(bottom.getFluidInTank(1).isEmpty() && bottom.getFluidInTank(0).isEmpty(),"Nothing separates without reflux");
         var passed=top.drain(10000,EXECUTE);
@@ -42,13 +42,13 @@ public class AirColumnGameTests {
     }
     @GameTest(template="test_fractionation",timeoutTicks=400)
     public static void liquidAirGivesLiquidProductsUpToTheLiquidFed(GameTestHelper h) {
-        var owner=DistillationGameTests.build(h.getLevel(),h.absolutePos(new BlockPos(5,2,5)),1,14);
+        var owner=DistillationGameTests.build(h.getLevel(),h.absolutePos(new BlockPos(5,2,5)),1,net.createplant.chemistry.DistillationProfile.AIR_HEIGHT);
         int ratio=PhaseChange.ofLiquid(FluidForm.LIQUID_AIR.stack(1)).ratio(),fed=14;
         h.assertTrue(DistillationGameTests.inlet(owner,2).fill(FluidForm.LIQUID_AIR.stack(fed),EXECUTE)==fed,"Dry liquid air enters");
         DistillationGameTests.run(owner,(fed*ratio/1000+1)*DistillationProfile.CYCLE_TICKS+5);
         var lox=DistillationGameTests.outlet(owner,0).drain(FluidForm.LIQUID_OXYGEN.stack(100000),EXECUTE);
         // A plain pipe on the west nozzle of the top outlet draws only the liquid nitrogen.
-        var ln2=DistillationGameTests.port(owner,0,13,0,net.minecraft.core.Direction.WEST).drain(100000,EXECUTE);
+        var ln2=DistillationGameTests.port(owner,0,14,0,net.minecraft.core.Direction.WEST).drain(100000,EXECUTE);
         h.assertTrue(FluidForm.LIQUID_NITROGEN.matches(ln2),"The west nozzle gives liquid nitrogen: "+ln2);
         h.assertTrue(lox.getAmount()>0 && ln2.getAmount()>0,"Both liquids are produced: "+lox+" "+ln2);
         long out=(long)lox.getAmount()*DistillationProfile.gasPerLiquid(DistillationProfile.OXYGEN)+(long)ln2.getAmount()*PhaseChange.ofLiquid(FluidForm.LIQUID_NITROGEN.stack(1)).ratio();

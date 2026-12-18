@@ -60,11 +60,11 @@ public class FractionatingColumnBlockEntity extends SmartBlockEntity implements 
     @Override public BlockPos getLastKnownPos() { return worldPosition; }
     @Override public Direction.Axis getMainConnectionAxis() { return Direction.Axis.Y; }
     @Override public int getMaxWidth() { return DistillationProfile.MAX_WIDTH; }
-    @Override public int getMaxLength(Direction.Axis axis,int candidateWidth) { return axis==Direction.Axis.Y ? DistillationProfile.HEIGHT : 3; }
+    @Override public int getMaxLength(Direction.Axis axis,int candidateWidth) { return axis==Direction.Axis.Y ? DistillationProfile.MAX_HEIGHT : 3; }
     @Override public int getWidth() { return width; }
     @Override public int getHeight() { return height; }
     @Override public void setWidth(int value) { width=Math.clamp(value,1,3); }
-    @Override public void setHeight(int value) { height=Math.clamp(value,1,DistillationProfile.HEIGHT); }
+    @Override public void setHeight(int value) { height=Math.clamp(value,1,DistillationProfile.MAX_HEIGHT); }
     @Override public void setController(BlockPos pos) {
         if (Objects.equals(controller,pos)) return;
         controller=pos.immutable();progress=0;members=List.of();invalidateLocal();
@@ -366,7 +366,7 @@ public class FractionatingColumnBlockEntity extends SmartBlockEntity implements 
     }
     @Override protected void read(CompoundTag tag,HolderLookup.Provider lookup,boolean packet) {
         super.read(tag,lookup,packet);controller=tag.contains("Controller") ? BlockPos.of(tag.getLong("Controller")) : null;
-        width=Math.clamp(tag.getInt("Width"),1,3);height=Math.clamp(tag.getInt("Height"),1,DistillationProfile.HEIGHT);
+        width=Math.clamp(tag.getInt("Width"),1,3);height=Math.clamp(tag.getInt("Height"),1,DistillationProfile.MAX_HEIGHT);
         float savedProgress=tag.getFloat("Progress");progress=Float.isFinite(savedProgress) ? Math.clamp(savedProgress,0,DistillationProfile.CYCLE_TICKS) : 0;scale=Math.clamp(tag.getInt("Scale"),0,9);
         int[] saved=tag.getIntArray("Held");columnKelvin=tag.contains("ColumnKelvin") ? tag.getDouble("ColumnKelvin") : 293.15;credit=Math.max(0,tag.getDouble("Credit"));creditOxygen=Math.max(0,tag.getDouble("CreditOxygen"));
         localRecipe=tag.contains("LocalRecipe") ? tag.getString("LocalRecipe") : "air";activeRecipe=tag.contains("ActiveRecipe") ? tag.getString("ActiveRecipe") : "air";

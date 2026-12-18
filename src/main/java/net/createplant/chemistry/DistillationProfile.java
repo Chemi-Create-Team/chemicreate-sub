@@ -6,17 +6,18 @@ import net.minecraft.world.level.material.Fluid;
 import net.neoforged.neoforge.fluids.FluidStack;
 
 /**
- * Distillation column of up to 25 layers. Crude oil enters at layer 4 and leaves as heavy oil (layer 1), diesel (9), kerosene (15),
- * gasoline (21) and naphtha (25). An air column needs 14 layers: air enters at layer 3 and splits into liquid oxygen (bottom),
- * crude argon (layer 10 of 14, stretched with taller columns) and nitrogen (top). Amounts are mB per batch and,
+ * Distillation column of up to 30 layers ({@link #MAX_HEIGHT}). A fraction with two products needs 8 layers, one with three or more 15,
+ * and 30 is only the maximum. The cut positions are designed for a 25-layer column ({@link #REFERENCE_HEIGHT}) and stretch in taller ones: there crude oil
+ * enters at layer 4 and leaves as heavy oil (layer 1), diesel (9), kerosene (15), gasoline (21) and naphtha (25). An air column needs 15 layers:
+ * air enters at layer 3 and splits into liquid oxygen (bottom), crude argon (layer 11 of 15, stretched with taller columns) and nitrogen (top). Amounts are mB per batch and,
  * so that mass is kept, every slot counts gas mB: liquid oxygen leaving is converted at its density ratio.
  */
 public final class DistillationProfile {
     // A column is one block wide (drawn as a 40 px octagon); each block does the work of the former 2x2 layer: four batches, 4000 mB buffers.
-    public static final int MAX_WIDTH=1, REQUIRED_WIDTH=1, BATCHES=4, HEIGHT=25, AIR_HEIGHT=14, BUFFER_PER_BLOCK=4000, CYCLE_TICKS=100, AIR_BATCH=1000;
+    public static final int MAX_WIDTH=1, REQUIRED_WIDTH=1, BATCHES=4, MAX_HEIGHT=30, REFERENCE_HEIGHT=25, AIR_HEIGHT=15, PAIR_HEIGHT=8, MULTI_HEIGHT=15, BUFFER_PER_BLOCK=4000, CYCLE_TICKS=100, AIR_BATCH=1000;
     public static final int AIR=0, OXYGEN=1, ARGON=2, NITROGEN=3, SLOTS=6;
     public static final int[] PRODUCT={OXYGEN,ARGON,NITROGEN}, PRODUCT_AMOUNT={210,10,780};
-    private static final int[] OUTLET_SLOTS={OXYGEN,ARGON,NITROGEN}, OUTLET_LAYERS={0,9,13};
+    private static final int[] OUTLET_SLOTS={OXYGEN,ARGON,NITROGEN}, OUTLET_LAYERS={0,10,14};
     private static final int[] INLET_SLOTS={AIR}, INLET_LAYERS={2};
     private DistillationProfile() { }
     public record Fraction(String id,int ticks,FluidStack input,java.util.List<FluidStack> outputs) { }
@@ -77,16 +78,20 @@ public final class DistillationProfile {
     private static final int[] FRACTION_LAYERS={24,20,14,8,0};
     public static int requiredHeight(String recipe) {
         var fraction=fraction(recipe);
-        return fraction==null ? AIR_HEIGHT : Math.max(2,fraction.outputs().size());
+        return fraction==null ? AIR_HEIGHT : fraction.outputs().size()<=2 ? PAIR_HEIGHT : MULTI_HEIGHT;
     }
-    /** Layer 3 in short towers, layer 4 in a full 25-layer tower. */
-    public static int feedLayer(int height) { return Math.max(Math.min(2,height-1),3*(height-1)/(HEIGHT-1)); }
-    /** Short towers pack the cuts together; a 25-layer tower draws them at layers 25, 21, 15, 9 and 1. */
+    /** Layer 3 in short towers, layer 4 in a reference 25-layer tower. */
+    public static int feedLayer(int height) { return Math.max(Math.min(2,height-1),3*(height-1)/(REFERENCE_HEIGHT-1)); }
+    /** A 25-layer tower draws five cuts at layers 25, 21, 15, 9 and 1; fewer cuts take evenly spread ones of those, and other heights scale them. */
     public static int fractionLayer(int slot,int height,int cuts) {
-        if(slot<1 || slot>cuts || cuts>FRACTION_LAYERS.length || height<Math.max(2,cuts) || height>HEIGHT)return -1;
+        if(slot<1 || slot>cuts || cuts>FRACTION_LAYERS.length || height<Math.max(2,cuts) || height>MAX_HEIGHT)return -1;
         // Each cut sits below the one above it and leaves room for the cuts below.
         int layer=Integer.MAX_VALUE;
-        for(int s=1;s<=slot;s++)layer=Math.max(cuts-s,Math.min(FRACTION_LAYERS[s-1]*(height-1)/(HEIGHT-1),layer-1));
+        // Fewer cuts spread over the same span, so the lightest is drawn at the top and the heaviest at the bottom.
+        for(int s=1;s<=slot;s++) {
+            int reference=FRACTION_LAYERS[cuts==1 ? 0 : Math.round((s-1)*(FRACTION_LAYERS.length-1)/(float)(cuts-1))];
+            layer=Math.max(cuts-s,Math.min(reference*(height-1)/(REFERENCE_HEIGHT-1),layer-1));
+        }
         return layer;
     }
     public static int fractionSlot(int layer,int height,int cuts) {
@@ -103,7 +108,7 @@ public final class DistillationProfile {
     }
     /** The 1-based outlet number of a layer, or 0 when it has none. */
     public static int outlet(int layer) { return outlet(layer,AIR_HEIGHT); }
-    /** The air outlet number of a layer in a column of {@code height}; a taller column stretches the 14-layer positions, a shorter one has none. */
+    /** The air outlet number of a layer in a column of {@code height}; a taller column stretches the 15-layer positions, a shorter one has none. */
     public static int outlet(int layer,int height) {
         if (height<AIR_HEIGHT) return 0;
         for (int i=0;i<OUTLET_LAYERS.length;i++) if (OUTLET_LAYERS[i]*(height-1)/(AIR_HEIGHT-1)==layer) return i+1;

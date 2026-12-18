@@ -150,11 +150,11 @@ public final class OilDistillationPlaytestWorld {
         server.tickRateManager().setTickRate(PLAYTEST_TICK_RATE);
 
         // A one-block, 25-layer column: the crude enters its east face at the fourth block, the cuts leave its north face.
-        var column = DistillationGameTests.build(level, COLUMN, 1, DistillationProfile.HEIGHT);
+        var column = DistillationGameTests.build(level, COLUMN, 1, DistillationProfile.REFERENCE_HEIGHT);
         PlaytestPlant.require(column != null && column.ready(), "The column forms");
         var fraction = DistillationProfile.fraction(RECIPE);
         int count = fraction.outputs().size();
-        for (int i = 0; i < count; i++) PlaytestPlant.require(DistillationProfile.fractionLayer(i + 1, DistillationProfile.HEIGHT, count) == LAYERS[i], LABELS[i] + " leaves layer " + LAYERS[i]);
+        for (int i = 0; i < count; i++) PlaytestPlant.require(DistillationProfile.fractionLayer(i + 1, DistillationProfile.REFERENCE_HEIGHT, count) == LAYERS[i], LABELS[i] + " leaves layer " + LAYERS[i]);
 
         // The real heating route: a creative tank of crude, a pump, and a 2x2 Create fluid tank standing on four blaze burners, which warm what it holds.
         plant.put(SUPPLY, AllBlocks.CREATIVE_FLUID_TANK.getDefaultState());
@@ -209,7 +209,7 @@ public final class OilDistillationPlaytestWorld {
 
     /** Fails if a block of the plant is not joined to the floor, and reports what the plant covers on the floor. */
     private static void check(ServerLevel level) {
-        var box = new net.minecraft.world.phys.AABB(-8, Y, -12, 14, Y + DistillationProfile.HEIGHT + 2, 12);
+        var box = new net.minecraft.world.phys.AABB(-8, Y, -12, 14, Y + DistillationProfile.MAX_HEIGHT + 2, 12);
         var seen = new java.util.HashSet<BlockPos>();
         var queue = new java.util.ArrayDeque<BlockPos>();
         int total = 0, minX = Integer.MAX_VALUE, maxX = Integer.MIN_VALUE, minZ = Integer.MAX_VALUE, maxZ = Integer.MIN_VALUE, top = Y;

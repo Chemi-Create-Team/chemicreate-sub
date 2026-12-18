@@ -36,20 +36,20 @@ public class VesselNitrogenGameTests {
     @GameTest(template = "test_fractionation", timeoutTicks = 260)
     public static void finiteColumnStockFeedsLiquidNitrogenThroughANativeSmartPipe(GameTestHelper h) {
         BlockPos base = new BlockPos(8, 2, 8);
-        var owner = DistillationGameTests.build(h.getLevel(), h.absolutePos(base), 1, 14);
+        var owner = DistillationGameTests.build(h.getLevel(), h.absolutePos(base), 1, net.createplant.chemistry.DistillationProfile.AIR_HEIGHT);
         // Only liquid feed brings liquid credit: 14 mB of dry liquid air plus 5000 mB of cold dry gaseous air, so the nitrogen leaves as both phases.
         int airRatio = PhaseChange.ofLiquid(FluidForm.LIQUID_AIR.stack(1)).ratio(), liquidFed = 14 * airRatio, fed = liquidFed + 5000, batches = fed / 1000;
         DistillationGameTests.reflux(owner);int held = owner.stock(DistillationProfile.NITROGEN);
         h.assertTrue(DistillationGameTests.inlet(owner, 2).fill(FluidForm.LIQUID_AIR.stack(14), EXECUTE) == 14
             && DistillationGameTests.inlet(owner, 2).fill(net.createplant.thermal.FluidState.with(new FluidStack(CEFluids.AIR_GAS.get(), 5000), 100, 130000), EXECUTE) == 5000,
-            "Liquid and cold gaseous air enter the fourteen-layer air separator");
+            "Liquid and cold gaseous air enter the fifteen-layer air separator");
         DistillationGameTests.run(owner, (batches + 1) * DistillationProfile.CYCLE_TICKS + 5);
         int initial = owner.stock(DistillationProfile.NITROGEN);
         int ratio = PhaseChange.ratio(new FluidStack(CEFluids.NITROGEN_GAS.get(), 1));
         // Nitrogen held against its liquid credit (the nitrogen part of the liquid air fed) is liquid and the gas nozzle leaves it; drawing liquid spends the credit.
         int reserve = (int) Math.min(initial, held + liquidFed * 780 / 1000.0), afterTake = initial - 100 - 3 * ratio, creditAfter = reserve - 3 * ratio, wholeLiquid = (creditAfter - ratio) / ratio,
             leftover = afterTake - wholeLiquid * ratio, fraction = creditAfter - wholeLiquid * ratio;
-        var outlet = DistillationGameTests.outlet(owner, 13);
+        var outlet = DistillationGameTests.outlet(owner, 14);
         h.assertTrue(Math.abs(initial - held - 0.78 * fed) <= 2 && owner.stock(DistillationProfile.AIR) == 0 && outlet.getTanks() == 2
             && outlet.getFluidInTank(0).is(CEFluids.NITROGEN_GAS.get()) && outlet.getFluidInTank(0).getAmount() == initial - reserve
             && FluidForm.LIQUID_NITROGEN.matches(outlet.getFluidInTank(1)) && outlet.getFluidInTank(1).getAmount() == (reserve - ratio) / ratio,
@@ -65,7 +65,7 @@ public class VesselNitrogenGameTests {
             && owner.stock(DistillationProfile.NITROGEN) == afterTake && outlet.getFluidInTank(1).getAmount() == wholeLiquid,
             "Taking three liquid mB debits exactly three ratios of gas mB; taking gas then debits the same stock once");
 
-        BlockPos smart = base.above(13).north(), pump = smart.north(), receiver = pump.north(), cog = pump.east(), motor = cog.south();
+        BlockPos smart = base.above(DistillationProfile.AIR_HEIGHT - 1).north(), pump = smart.north(), receiver = pump.north(), cog = pump.east(), motor = cog.south();
         h.setBlock(smart, AllBlocks.SMART_FLUID_PIPE.getDefaultState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH));
         h.setBlock(pump, AllBlocks.MECHANICAL_PUMP.getDefaultState().setValue(BlockStateProperties.FACING, Direction.NORTH));
         h.setBlock(receiver, CETransport.CRYOGENIC_TANK.get());
@@ -84,7 +84,7 @@ public class VesselNitrogenGameTests {
             h.assertTrue(stored.getFluid().isEmpty() && owner.stock(DistillationProfile.NITROGEN) == afterTake,
                 "A mismatched native smart-pipe filter cannot drain either phase from the column");
             boolean accepted = selection.setFilter(sample);
-            var current = DistillationGameTests.outlet(owner, 13);
+            var current = DistillationGameTests.outlet(owner, 14);
             var actualLiquid = current.getFluidInTank(1);var actualGas = current.getFluidInTank(0);
             boolean untrackedMatch = selection.test(FluidForm.LIQUID_NITROGEN.stack(1));
             boolean actualMatch = selection.test(actualLiquid), gasMatch = selection.test(actualGas);
@@ -98,7 +98,7 @@ public class VesselNitrogenGameTests {
         });
         h.runAfterDelay(180, () -> {
             var received = stored.getFluid();
-            var live = DistillationGameTests.outlet(owner, 13);
+            var live = DistillationGameTests.outlet(owner, 14);
             int remaining = owner.stock(DistillationProfile.NITROGEN);
             h.assertTrue(FluidForm.LIQUID_NITROGEN.matches(received) && received.getAmount() == wholeLiquid && remaining == leftover
                 && live.getFluidInTank(1).isEmpty() && live.getFluidInTank(0).getAmount() == leftover - fraction,

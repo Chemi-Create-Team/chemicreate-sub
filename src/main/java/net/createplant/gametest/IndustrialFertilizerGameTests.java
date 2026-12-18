@@ -42,13 +42,13 @@ public final class IndustrialFertilizerGameTests {
 
     @GameTest(template = "test_fractionation")
     public static void waterGasPowersMethanolProduction(GameTestHelper h) {
-        var column = DistillationGameTests.build(h.getLevel(), h.absolutePos(BASE), 1, 2);
+        var column = DistillationGameTests.build(h.getLevel(), h.absolutePos(BASE), 1, net.createplant.chemistry.DistillationProfile.PAIR_HEIGHT);
         var gasifierOutput = FluidThermal.at(new FluidStack(CEProcessFluids.WATER_GAS.get(), 2000), 473);
-        h.assertTrue(DistillationGameTests.inlet(column, 1).fill(gasifierOutput, EXECUTE) == 2000,
+        h.assertTrue(DistillationGameTests.inlet(column, net.createplant.chemistry.DistillationProfile.feedLayer(net.createplant.chemistry.DistillationProfile.PAIR_HEIGHT)).fill(gasifierOutput, EXECUTE) == 2000,
             "The column accepts the gasifier's hot output");
         DistillationGameTests.run(column, 160);
-        var co = drain(h, DistillationGameTests.outlet(column, 0), CEProcessFluids.CARBON_MONOXIDE.get(), 1000);
-        var hydrogen = drain(h, DistillationGameTests.outlet(column, 1), CEFluids.HYDROGEN_GAS.get(), 1000);
+        var co = drain(h, DistillationGameTests.outlet(column, net.createplant.chemistry.DistillationProfile.fractionLayer(2, net.createplant.chemistry.DistillationProfile.PAIR_HEIGHT, 2)), CEProcessFluids.CARBON_MONOXIDE.get(), 1000);
+        var hydrogen = drain(h, DistillationGameTests.outlet(column, net.createplant.chemistry.DistillationProfile.fractionLayer(1, net.createplant.chemistry.DistillationProfile.PAIR_HEIGHT, 2)), CEFluids.HYDROGEN_GAS.get(), 1000);
         var compressed = Compression.convert(Compression.convert(hydrogen, true), true);
         h.assertTrue(FluidForm.COMPRESSED_HYDROGEN.matches(compressed), "Both existing compressor stages prepare the hydrogen");
 
