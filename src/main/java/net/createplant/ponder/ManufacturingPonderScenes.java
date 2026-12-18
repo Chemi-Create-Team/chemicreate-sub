@@ -57,8 +57,10 @@ public final class ManufacturingPonderScenes {
                 boolean tall = process.height() > 12;
                 scene.addInstruction(s -> {
                     s.builder().configureBasePlate(0, 0, process.width());
-                    s.builder().scaleSceneView(tall ? .4f : process.width() > 12 ? .55f : .75f);
-                    s.builder().setSceneOffsetY(tall ? -5 : 0);
+                    boolean column = process.kind().equals("column");
+                    s.builder().scaleSceneView(column ? tall ? .34f : .40f : tall ? .4f : process.width() > 12 ? .55f : .75f);
+                    s.builder().setSceneOffsetY(tall ? -5 : column ? -4 : 0);
+                    s.getTransform().yRotation.startWithValue(column ? 55 : 145);
                 });
                 visible = scene.world().showIndependentSection(selection, Direction.DOWN);
                 scene.world().moveSection(visible, new Vec3(-process.offset(), 0, 0), 0);

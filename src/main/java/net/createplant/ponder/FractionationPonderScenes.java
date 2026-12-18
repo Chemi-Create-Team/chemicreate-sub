@@ -87,9 +87,11 @@ public final class FractionationPonderScenes {
         text(scene,util,OWNER.above(13),"fractionating_column.air_ports");
         goggles(scene,util,OWNER.above(7));text(scene,util,OWNER,"fractionating_column.empty");scene.markAsFinished();
     }
+    /** Ponder's default camera (yaw 145) sees the north and west faces; yaw 55 looks from the north-east so the north face (outlets) and east face (feed) both face the viewer. */
+    static void faceNorthEast(CreateSceneBuilder scene) { scene.addInstruction(s->s.getTransform().yRotation.startWithValue(55)); }
     private static CreateSceneBuilder begin(SceneBuilder builder,String id,int height) {
         var scene=new CreateSceneBuilder(builder);scene.title(id,PonderText.title("ponder.create_kombinat."+id+".title",id));
-        scene.configureBasePlate(0,0,17);boolean tall=height>10;scene.scaleSceneView(tall ? .4f : .52f);scene.setSceneOffsetY(tall ? -5 : -1);scene.showBasePlate();return scene;
+        scene.configureBasePlate(0,0,17);boolean tall=height>10;scene.scaleSceneView(tall ? .33f : .42f);scene.setSceneOffsetY(tall ? -5 : -1);scene.showBasePlate();faceNorthEast(scene);return scene;
     }
     private static void input(CreateSceneBuilder scene,SceneBuildingUtil util,int height) {
         int y=1+DistillationProfile.feedLayer(height);

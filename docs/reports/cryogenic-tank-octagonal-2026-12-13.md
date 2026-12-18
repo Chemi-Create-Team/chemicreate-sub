@@ -738,3 +738,9 @@ The atomics, armory and logistics addons are deleted (restore from git history, 
 - `manufacturing_carbon_oxides.nbt` の 2 段の塔は、どのステップからも使われていない残り（触媒ステップは offset 32）なので変更していない。
 - ゲームテスト `fractionationLessonsUseMinimumHeightAndRealPorts` を厳格に戻した（描画高さ == 必要高さ、出口は実際の層、余分な出口配管なし）。`ColumnConsolidationGameTests` の絵コンテ試験は、15 段になった nbt をそのまま読む形に簡略化した。
 - `mod_version` を 0.59.1 に更新。
+
+## 0.59.2 蒸留塔 Ponder のカメラと縮尺
+
+- 蒸留塔を描く場面（コード製 5 場面と製造チュートリアルの塔の手順）はカメラを北東から見る向き（yaw 55）にし、北面の出口列と東面の原料ラインが重ならないようにした。
+- 縮尺を引き気味に: コード製は高い塔 .33・低い塔 .42、製造チュートリアルの塔手順は高い塔 .34・8 段 .40（オフセット -4）。
+- manufacturing_carbon_oxides から、どの手順にも属さない 2 段の塔と付属の配管・タンク・モーターを削除。
