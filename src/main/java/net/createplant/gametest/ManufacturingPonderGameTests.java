@@ -73,8 +73,8 @@ public final class ManufacturingPonderGameTests {
                 helper.assertTrue(!recipe.products().isEmpty() || !recipe.fluidProducts().isEmpty(), "Recipe has products " + step.process().recipe());
             }
         }
-        helper.assertTrue(families.size() >= 28 && families.containsKey("slime_coolant"),
-            "All manufacturing families ship, including the slime coolant route");
+        helper.assertTrue(families.size() >= 28,
+            "All manufacturing families ship");
         helper.succeed();
     }
 

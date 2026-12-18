@@ -576,18 +576,6 @@
     "formula": "…",
     "hazards": []
   },
-  "slime_coolant": {
-    "formula": "H₂O + …",
-    "hazards": [
-      "REFRIGERANT"
-    ]
-  },
-  "slime_coolant_feed": {
-    "formula": "H₂O + …",
-    "hazards": [
-      "REFRIGERANT"
-    ]
-  },
   "sodium_aluminate_solution": {
     "formula": "Na[Al(OH)₄] + H₂O",
     "hazards": [],

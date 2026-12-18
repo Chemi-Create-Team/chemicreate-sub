@@ -1,6 +1,0 @@
-{
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "create_kombinat:item/slime_coolant_feed_bucket"
-  }
-}

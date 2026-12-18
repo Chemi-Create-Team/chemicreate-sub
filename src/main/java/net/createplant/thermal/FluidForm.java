@@ -42,7 +42,6 @@ public enum FluidForm {
     HOT_OLEFINS("cooled_olefins",573.15,101325,Condition.HOT),
     HOT_HYDROTREATER_EFFLUENT("cooled_hydrotreater_effluent",573.15,8e5,Condition.HOT),
     HOT_HYDROCRACKER_EFFLUENT("cooled_hydrocracker_effluent",573.15,8e5,Condition.HOT),
-    WARM_SLIME_COOLANT("slime_coolant",366.9,101325,Condition.HOT),
     PREHEATED_CRUDE_OIL("createdieselgenerators:crude_oil",573.15,101325,Condition.HOT);
 
     private enum Condition { LIQUID, STEAM, HOT, PRESSURE, HOT_LIQUID, PRESSURED_LIQUID }

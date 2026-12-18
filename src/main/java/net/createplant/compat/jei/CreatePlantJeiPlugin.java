@@ -221,7 +221,7 @@ public class CreatePlantJeiPlugin implements IModPlugin {
         var air=List.of(f(FluidForm.LIQUID_AIR,DistillationProfile.AIR_BATCH*airBatches/net.createplant.thermal.PhaseChange.ofLiquid(FluidForm.LIQUID_AIR.stack(1)).ratio()));
         registration.addRecipes(type("fractionating_column"),List.of(PlantProcess.fluids(air,fractions,note("air_separation",DistillationProfile.CYCLE_TICKS,perLiquid))));
         List<PlantProcess> heating=new ArrayList<>(), cooling=new ArrayList<>(), exchanges=new ArrayList<>();
-        for(var fluid:List.of(Fluids.WATER,CEPetroFluids.CRUDE_OIL.get(),CEProcessFluids.SLIME_COOLANT.get())) {
+        for(var fluid:List.of(Fluids.WATER,CEPetroFluids.CRUDE_OIL.get())) {
             var sample=f(fluid,1000);
             var transfer=net.createplant.thermal.PhaseChange.transfer(sample,FluidForm.WARM_WATER.kelvin(),FluidForm.WARM_WATER.pascal());
             int batches=transfer.batches(sample.getAmount());
@@ -229,8 +229,7 @@ public class CreatePlantJeiPlugin implements IModPlugin {
                 List.of(transfer.output(batches)),Component.translatable("fluid_state.create_kombinat.jei.heating")));
         }
         for(var hot:List.of(f(FluidForm.WARM_WATER,1000),f(FluidForm.STEAM,net.createplant.thermal.Steam.mb(1000)),
-            f(FluidForm.HIGH_PRESSURE_STEAM,net.createplant.thermal.Steam.mb(1000)),f(FluidForm.HOT_NITRIC_OXIDE_MIXTURE,1000),
-            f(FluidForm.WARM_SLIME_COOLANT,1000))) {
+            f(FluidForm.HIGH_PRESSURE_STEAM,net.createplant.thermal.Steam.mb(1000)),f(FluidForm.HOT_NITRIC_OXIDE_MIXTURE,1000))) {
             double kelvin=net.createplant.thermal.FluidState.kelvin(hot), pascal=net.createplant.thermal.FluidState.pascal(hot);
             var pass=net.createplant.block.entity.RadiatorBlockEntity.cooling(hot,kelvin);
             var coolingStep=net.createplant.thermal.PhaseChange.transfer(hot,pass.kelvin(),pascal);

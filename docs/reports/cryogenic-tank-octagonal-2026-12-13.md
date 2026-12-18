@@ -674,3 +674,8 @@ The atomics, armory and logistics addons are deleted (restore from git history, 
 - Checked on the last ammonia playtest world saved under the old id, opened on a dedicated server: 718 of the mod's block entities (the same as counted in the region files), 1 597 blocks and no old-id blocks in the plant area, the 25 network nodes and the 25-node instrument board all loaded.
 - The rename changed the recipe load order, which showed that galena roasting and direct smelting (same inputs, 1 500 vs 1 000 mB oxygen) were picked by load order; vessels now try the larger fluid feed first.
 - 768/768 gametests pass (on a fresh test world; a reused one keeps old networks of the board tests' frequency).
+
+## 0.56.1 スライム冷却液の削除
+
+- スライム冷却液とスライム冷却原液を削除した（流体・バケツ・調合レシピ・蒸留工程・熱交換器の冷却材登録・JEI 表示・進捗・Ponder「スライム冷却液を作る」・3 言語の翻訳）。
+- 熱交換器の液体冷却材は水だけになった。

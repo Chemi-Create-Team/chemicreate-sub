@@ -18,8 +18,7 @@ public final class ThermalStreams {
             FluidForm.HOT_HYDROTREATER_EFFLUENT,CEProcessFluids.COOLED_HYDROTREATER_EFFLUENT.get(),
             FluidForm.HOT_HYDROCRACKER_EFFLUENT,CEProcessFluids.COOLED_HYDROCRACKER_EFFLUENT.get());
         static final java.util.List<SensibleCoolant> LIQUID_COOLANTS=java.util.List.of(
-            new SensibleCoolant(Fluids.WATER,FluidForm.WARM_WATER),
-            new SensibleCoolant(CEProcessFluids.SLIME_COOLANT.get(),FluidForm.WARM_SLIME_COOLANT));
+            new SensibleCoolant(Fluids.WATER,FluidForm.WARM_WATER));
     }
     private record SensibleCoolant(Fluid cooled,FluidForm warmed) { }
     public static java.util.Map<FluidForm,Fluid> cooledStreams() { return Aliases.COOLED; }
