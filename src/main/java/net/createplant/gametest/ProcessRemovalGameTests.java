@@ -18,14 +18,7 @@ public class ProcessRemovalGameTests {
     public static void everyPlantSourceFluidHasAWorkingBucketInCreative(GameTestHelper h) throws Exception {
         var tab = CECreativeModeTabs.BASE.get();
         tab.buildContents(new CreativeModeTab.ItemDisplayParameters(h.getLevel().enabledFeatures(), true, h.getLevel().registryAccess()));
-        var tabs = new ArrayList<CreativeModeTab>(java.util.List.of(tab));
-        for (var mod : java.util.List.of("create_rnr_atomics", "create_rnr_logistics", "create_rnr_armory")) {
-            var id = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(mod, "base");
-            if (!BuiltInRegistries.CREATIVE_MODE_TAB.containsKey(id)) continue;
-            var addon = BuiltInRegistries.CREATIVE_MODE_TAB.get(id);
-            addon.buildContents(new CreativeModeTab.ItemDisplayParameters(h.getLevel().enabledFeatures(), true, h.getLevel().registryAccess()));
-            tabs.add(addon);
-        }
+        var tabs = java.util.List.of(tab);
         var checked = new ArrayList<String>();var missing = new ArrayList<String>();
         for (var fluid : BuiltInRegistries.FLUID) {
             var id = BuiltInRegistries.FLUID.getKey(fluid);

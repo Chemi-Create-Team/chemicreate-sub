@@ -33,9 +33,7 @@ def release_metadata(tag):
     return config, version
 
 
-ADDONS = {'create_rnr_atomics': 'net/createplant/atomics/CreateRnrAtomics.class',
-          'create_rnr_logistics': 'net/createplant/logistics/CreateRnrLogistics.class',
-          'create_rnr_armory': 'net/createplant/armory/CreateRnrArmory.class'}
+ADDONS = {}
 
 
 def check_jar(jar, config, version):
@@ -68,7 +66,7 @@ def package(config, version, output):
                   if not path.name.endswith(('-sources.jar', '-javadoc.jar', '-dev.jar')))
     ids = [check_jar(jar, config, version) for jar in jars]
     if sorted(ids) != sorted([config['mod_id'], *ADDONS]):
-        raise ValueError(f'Expected the core and both addon JARs once each, found {ids}')
+        raise ValueError(f'Expected the core JAR once, found {ids}')
 
     output.mkdir(parents=True, exist_ok=True)
     for jar in jars:

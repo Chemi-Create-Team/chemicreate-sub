@@ -32,21 +32,7 @@ public class CreativeCatalogGameTests {
         base.buildContents(parameters);
         Set<Item> catalogue=new HashSet<>();
         base.getDisplayItems().forEach(stack->catalogue.add(stack.getItem()));
-        // Each loaded mod has its own tab; no item may be listed by two tabs, and the core tab holds no addon item.
-        var addonTabs=new java.util.ArrayList<CreativeModeTab>();
-        for(var mod:List.of("create_rnr_atomics","create_rnr_logistics","create_rnr_armory")) {
-            var id=net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(mod,"base");
-            h.assertTrue(net.neoforged.fml.ModList.get().isLoaded(mod)==BuiltInRegistries.CREATIVE_MODE_TAB.containsKey(id),"Each loaded addon has its tab: "+mod);
-            if(!BuiltInRegistries.CREATIVE_MODE_TAB.containsKey(id)) continue;
-            var tab=BuiltInRegistries.CREATIVE_MODE_TAB.get(id);
-            tab.buildContents(parameters);
-            addonTabs.add(tab);
-            for(var stack:tab.getDisplayItems()) h.assertTrue(catalogue.add(stack.getItem()),"Listed by one tab only: "+BuiltInRegistries.ITEM.getKey(stack.getItem()));
-        }
-        for(var path:List.of("fuel_rod","industrial_arm"))
-            if(BuiltInRegistries.ITEM.containsKey(CreatePlant.location(path))) h.assertTrue(base.getDisplayItems().stream().noneMatch(stack->stack.is(BuiltInRegistries.ITEM.get(CreatePlant.location(path)))),"Core tab holds no addon item: "+path);
-        if(net.neoforged.fml.ModList.get().isLoaded("create_rnr_atomics")) h.assertTrue(addonTabs.stream().anyMatch(t->t.getDisplayItems().stream().anyMatch(stack->stack.is(BuiltInRegistries.ITEM.get(CreatePlant.location("fuel_rod"))))),"Atomics tab has fuel_rod");
-        if(net.neoforged.fml.ModList.get().isLoaded("create_rnr_logistics")) h.assertTrue(addonTabs.stream().anyMatch(t->t.getDisplayItems().stream().anyMatch(stack->stack.is(BuiltInRegistries.ITEM.get(CreatePlant.location("industrial_arm"))))),"Logistics tab has industrial_arm");
+        h.assertTrue(base.getDisplayItems().stream().anyMatch(stack->stack.is(BuiltInRegistries.ITEM.get(CreatePlant.location("quarry_drive")))),"Core tab holds the quarry drive");
         var own=BuiltInRegistries.ITEM.stream().filter(item->BuiltInRegistries.ITEM.getKey(item).getNamespace().equals(CreatePlant.MOD_ID)).toList();
         var dyed=CEItems.LARGE_FLYWHEELS.stream().map(holder->(Item)holder.get()).filter(item->item!=CEItems.LARGE_FLYWHEEL.get()).toList();
         var retiredBuckets = List.of(net.createplant.registry.CESafety.RAW_PROCESS_GAS.get().getBucket(), CEProcessFluids.WATER_GAS.get().getBucket(),

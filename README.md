@@ -25,39 +25,14 @@ Minecraft 1.21.1 / NeoForge 向けの Create 6.0.10 アドオンです（リポ�
 - **物流・保管・作業**：[保管庫ハッチ](docs/vault-hatch.md)、[工業製品の出荷](docs/industrial-dispatch.md)、[産業用アーム](docs/industrial-arm.md)、[施設建設機](docs/facility-constructor.md)、[セメントと工業建材](docs/industrial-building-materials.md)。
 - **農業・その他**：鉱物肥料（岩石の副産物から肥料へ）は[化学工業](DEVELOPMENT_CHEMISTRY.md)、[携帯噴霧器](docs/portable-sprayers.md)、[有毒ガス](docs/toxic-gas.md)、[放射線](docs/radiation.md)。
 
-### アドオン（開発停止中）
+### 削除済みアドオン
 
-原子炉・核融合・製鉄・蒸気タービンは`atomics/`（`create_rnr_atomics`）、採掘・物流（クァーリー、門型クレーンなど）は`logistics/`（`create_rnr_logistics`）、火炎放射器・液体噴射器・蒸気銃・蒸気ハンマーは`armory/`（`create_rnr_armory`）の別ソースセットです。0.6.2から開発を停止しており、既定では本体のみ起動します。ブロックIDは`create_refinery_n_reactors:`のままです。分離の経緯は[docs/split-plan.md](docs/split-plan.md)。関連資料：[RBMK](docs/rbmk-reactor.md)、[核融合炉](docs/FUSION_REACTOR.md)、[製鋼](docs/steelworks.md)、[クァーリー](docs/quarry.md)。本体だけでは重水・ヘリウム・溶鋼などは作れません。
-
-## 始め方
-
-ゲーム内の説明書と実績は[docs/manual.md](docs/manual.md)が最初の入口です。各設備の使い方はクリエイティブタブのPonder（思案画面）で確認できます（作り方は[PONDER_GUIDE.md](PONDER_GUIDE.md)）。
-
-## 互換性
-
-- 原油・ガソリン・軽油などは`c:`タグでCDGの流体と共有し、CDGの採掘機・エンジンと直接つなげます。
-- mod ID `create_heavy_indusstry`（旧ID）からの自動移行はありません。旧IDのワールドや外部データパックはそのままでは使えません。
-
-## 他MOD・データパック向けAPI
-
-流体データマップで、流体の性質を追加・上書きできます（`data/<namespace>/data_maps/fluid/`）。
-
-- [公開API（Java）](docs/api.md)：Capability・イベント・SI単位の規則
-- [`fluid_properties`](docs/api/fluid_properties.md)：流体の物性
-- [`fuel_value`](docs/api/fuel_value.md)：燃料としての価値
-- [`electrowinning`](docs/api/electrowinning.md)：電解採取
-
-アイテムデータマップ（`data/<namespace>/data_maps/item/`）：
-
-- [`fertilizer_nutrients`](docs/api/fertilizer_nutrients.md)：肥料の養分（N・P・K・Mg）
-
-## ビルドとテスト
+原子炉・核融合・製鉄・蒸気タービン（`atomics/`）、物流・兵装（`logistics/`、`armory/`）の別ソースセットは0.55.0で削除しました。クァーリーだけは本体に移しました（[docs/quarry.md](docs/quarry.md)）。他は[docs/split-plan.md](docs/split-plan.md)の経緯とgit履歴から復元できます。
 
 ```sh
-./gradlew build                          # build/libs/ に本体と各アドオンのJARを生成（Windowsは gradlew.bat）
+./gradlew build                          # build/libs/ に本体のJARを生成（Windowsは gradlew.bat）
 ./gradlew runGameTestServer              # 本体のGameTest
 ./gradlew -PwithJei=false runGameTestServer   # JEIなし
-./gradlew -Paddons runGameTestServer     # アドオンも読み込む
 ```
 
 任意連携の動作確認：`-PwithDeepSeas=true -Pneo_version=21.1.228`、`-PwithColorwheel=true`。設計方針は[DESIGN.md](DESIGN.md)、開発規約は[AGENTS.md](AGENTS.md)、リリース手順は[RELEASING.md](RELEASING.md)（`v`タグのpushでGitHub Releaseを作成）。

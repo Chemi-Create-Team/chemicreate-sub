@@ -1,4 +1,8 @@
 {
+  "machine.quarry": {
+    "subtitle": "subtitles.create_refinery_n_reactors.machine.quarry",
+    "sounds": [{ "name": "create_refinery_n_reactors:machine/quarry", "attenuation_distance": 32 }]
+  },
   "machine.reactor_circulation": {
     "subtitle": "subtitles.create_refinery_n_reactors.machine.reactor_circulation",
     "sounds": [{ "name": "create_refinery_n_reactors:machine/reactor_circulation", "attenuation_distance": 32 }]

@@ -25,7 +25,8 @@ public record MachineSoundSource(BlockEntity owner, Kind kind, Vec3 position, Gr
         public static List<Kind> values() { return List.copyOf(ALL); }
 
         public static final Kind REACTOR = new Kind(CEMachineSounds.REACTOR_CIRCULATION, .26f); 
-                public static final Kind COMPRESSOR = new Kind(CEMachineSounds.COMPRESSOR, .38f); public static final Kind AGITATOR = new Kind(CEMachineSounds.AGITATOR, .20f);
+                public static final Kind QUARRY = new Kind(CEMachineSounds.QUARRY, .27f);
+        public static final Kind COMPRESSOR = new Kind(CEMachineSounds.COMPRESSOR, .38f); public static final Kind AGITATOR = new Kind(CEMachineSounds.AGITATOR, .20f);
         public static final Kind HOT_PROCESS = new Kind(CEMachineSounds.HOT_PROCESS, .22f); public static final Kind FLUID_PROCESS = new Kind(CEMachineSounds.FLUID_PROCESS, .17f);
         public static final Kind BLOWER = new Kind(CEMachineSounds.BLOWER, .22f); public static final Kind FLARE = new Kind(CEMachineSounds.FLARE_ROAR, .65f, 96);
         public static final Kind SUMP_RAIN = new Kind(CEMachineSounds.SUMP_RAIN, .65f, 12);

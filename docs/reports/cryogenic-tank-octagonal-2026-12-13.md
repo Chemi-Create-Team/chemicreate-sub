@@ -662,3 +662,7 @@ The board already shows the DCS tags on its plates and the readings only with go
 ## 0.54.7 — board plates always show the tag
 
 The board's plates show the DCS tag (or the blinking alarm code) whether or not the player wears goggles; `NixieText.text` lost its goggles branch and the renderer its goggles check. A device's readings stay in its own goggle readout. The 0.54.6 no-goggles playtest shot is removed again (the same as the normal one now). Ponder text `instrument_board.goggles` updated. 746/746 gametests pass; the board retaken with goggles shows the tags.
+
+## 0.55.0 — addons removed, the quarry moved into the core
+
+The atomics, armory and logistics addons are deleted (restore from git history, last at 02f4e6d0). The quarry drive (block, block entity, conveyor, chunk loader, renderer, visual, sound, ponder, advancement, recipe, loot, lang, gametests) now lives in the core under the same ids. The quarry guide advancement's parent `guide/mining` was logistics-only, so it now hangs from `guide/fertilizer`; the quarry's uranium ore test went with atomics. build.gradle builds only the core and the api jar. 767/767 gametests pass.

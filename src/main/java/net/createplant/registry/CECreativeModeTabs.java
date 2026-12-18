@@ -130,7 +130,7 @@ public class CECreativeModeTabs {
             "electrolysis_furnace_anode", "electrolysis_furnace_busbar", "fuel_cell", "lead_acid_battery_casing", "lead_acid_battery_terminal",
             "lithium_ion_battery_casing", "lithium_ion_battery_terminal", "transmission_tower"),
         List.of("agricultural_sprayer"),
-        List.of("facility_constructor", "vault_hatch")
+        List.of("quarry_drive", "facility_constructor", "vault_hatch")
     ));
 
     private static void display(CreativeModeTab.Output output) {

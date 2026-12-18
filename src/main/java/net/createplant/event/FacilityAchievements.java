@@ -33,7 +33,8 @@ public final class FacilityAchievements {
         of("electrolysis_cell", ElectrolysisControllerBlockEntity.class, ElectrolysisControllerBlockEntity::formed),
         of("gasifier", GasifierBlockEntity.class, GasifierBlockEntity::formed),
         of("clarifier", WetProcessBlockEntity.class, WetProcessBlockEntity::formed),
-        of("flare", FlareTipBlockEntity.class, FlareTipBlockEntity::formed)));
+        of("flare", FlareTipBlockEntity.class, FlareTipBlockEntity::formed),
+        of("quarry", QuarryDriveBlockEntity.class, QuarryDriveBlockEntity::built)));
     private FacilityAchievements() { }
     /** Lets an addon add a facility whose advancement is facilities/<id>. */
     public static <T extends BlockEntity> void register(String id, Class<T> type, Predicate<T> built) { ALL.add(of(id, type, built)); }

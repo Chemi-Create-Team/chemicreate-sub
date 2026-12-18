@@ -37,6 +37,8 @@ public class ElectrolysisClient {
         net.createplant.client.SprayerItemRenderer.init();
         net.createplant.client.PlantTankModels.init();
         modEventBus.addListener(net.createplant.client.PlantTankModels::wrap);
+        net.createplant.client.MachineSoundSource.register(net.createplant.block.entity.QuarryDriveBlockEntity.class, quarry -> quarry.working() ? net.createplant.client.MachineSoundSource.Kind.QUARRY : null);
+        net.createplant.client.QuarryRenderer.init();
         net.createplant.client.CasingModels.init();
         modEventBus.addListener(net.createplant.client.CasingModels::wrap);
         net.createplant.client.FinFanModels.init();
@@ -81,6 +83,9 @@ public class ElectrolysisClient {
             .skipVanillaRender(be -> true).apply());
         event.enqueueWork(() -> dev.engine_room.flywheel.lib.visualization.SimpleBlockEntityVisualizer.builder(net.createplant.registry.CEAssembly.CONSTRUCTOR_ENTITY.get())
             .factory(com.simibubi.create.content.schematics.cannon.SchematicannonVisual::new).skipVanillaRender(be -> false).apply());
+        // The quarry drive's two shaft halves may turn opposite ways, the outer one driving the side belt.
+        event.enqueueWork(() -> dev.engine_room.flywheel.lib.visualization.SimpleBlockEntityVisualizer.builder(net.createplant.registry.CEQuarry.QUARRY_DRIVE_ENTITY.get())
+            .factory(net.createplant.client.QuarryVisual::new).skipVanillaRender(be -> false).apply());
         event.enqueueWork(net.createplant.client.CasingModels::setup);
         event.enqueueWork(() -> dev.engine_room.flywheel.lib.visualization.SimpleBlockEntityVisualizer.builder(net.createplant.registry.CEReciprocating.SHAFT_ENTITY.get())
             .factory(com.simibubi.create.content.kinetics.base.SingleAxisRotatingVisual::shaft).skipVanillaRender(be -> true).apply());
@@ -88,6 +93,7 @@ public class ElectrolysisClient {
 
     private static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(net.createplant.registry.CESafety.GAS_CLOUD.get(), net.createplant.client.GasCloudRenderer::new);
+        event.registerBlockEntityRenderer(net.createplant.registry.CEQuarry.QUARRY_DRIVE_ENTITY.get(), net.createplant.client.QuarryRenderer::new);
         event.registerBlockEntityRenderer(net.createplant.registry.CETransport.MATERIAL_PUMP_ENTITY.get(), com.simibubi.create.content.fluids.pump.PumpRenderer::new);
         event.registerBlockEntityRenderer(net.createplant.registry.CEAssembly.CONSTRUCTOR_ENTITY.get(), net.createplant.client.FacilityConstructorRenderer::new);
         event.registerBlockEntityRenderer(net.createplant.registry.CEElectrolysis.CELL_ENTITY.get(), net.createplant.client.ElectrolysisCellRenderer::new);

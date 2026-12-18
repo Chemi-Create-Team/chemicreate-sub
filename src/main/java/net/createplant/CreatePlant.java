@@ -18,6 +18,7 @@ public class CreatePlant {
         net.createplant.thermal.FluidStatesProvider.install();
         net.createplant.registry.CEMachineSounds.register(modEventBus);
         net.createplant.registry.CEParticles.register(modEventBus);
+        net.createplant.registry.CEQuarry.register(modEventBus);
         container.registerConfig(net.neoforged.fml.config.ModConfig.Type.SERVER, net.createplant.transport.TransportConfig.SPEC);
         container.registerConfig(net.neoforged.fml.config.ModConfig.Type.CLIENT, net.createplant.safety.HazardHudConfig.SPEC);
         net.createplant.registry.CETransport.register(modEventBus);
