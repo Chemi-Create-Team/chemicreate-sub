@@ -14,7 +14,7 @@ import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
-/** Chemistry shared by the base plant and the addons: sulfur, fluorine and phosphorus streams with the minerals beside them. */
+/** Chemistry shared by the base plant and the addons: sulfur, hydrogen fluoride and phosphorus streams with the minerals beside them. */
 public final class CESharedChemicals {
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(CreatePlant.MOD_ID);
     private static final DeferredRegister<FluidType> TYPES = DeferredRegister.create(NeoForgeRegistries.Keys.FLUID_TYPES, CreatePlant.MOD_ID);
@@ -29,10 +29,8 @@ public final class CESharedChemicals {
     public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> SULFURIC_ACID = stream("sulfuric_acid", 0xDDD9D0A0);
     public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> SULFUROUS_ACID = stream("sulfurous_acid", 0xCCDCE0C4);
     public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> HYDROGEN_FLUORIDE = stream("hydrogen_fluoride", 0x99DCE6D8);
-    public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> FLUORINE = stream("fluorine", 0xAAD8D88A);
     public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> PHOSPHORIC_ACID = liquid("phosphoric_acid", 0xDDD1CFB8);
     public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> BUTYRALDEHYDE = liquid("butyraldehyde", 0xCCD4CCAE);
-    public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> BUTANOL = liquid("butanol", 0xCCD3D4C2);
 
     private CESharedChemicals() { }
 

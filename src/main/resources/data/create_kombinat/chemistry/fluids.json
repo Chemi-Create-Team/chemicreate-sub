@@ -24,14 +24,6 @@
     "hazards": [],
     "aqueous": true
   },
-  "antifreeze": {
-    "formula": "C₂H₆O₂ + H₂O",
-    "hazards": [
-      "TOXIC",
-      "REFRIGERANT"
-    ],
-    "aqueous": true
-  },
   "argon_gas": {
     "formula": "Ar",
     "hazards": []
@@ -59,12 +51,6 @@
     "formula": "C₄H₆",
     "hazards": [
       "TOXIC"
-    ]
-  },
-  "butanol": {
-    "formula": "C₄H₁₀O",
-    "hazards": [
-      "FLAMMABLE"
     ]
   },
   "butyraldehyde": {
@@ -366,12 +352,6 @@
     "formula": "C₂H₄O",
     "hazards": []
   },
-  "fluorine": {
-    "formula": "F₂",
-    "hazards": [
-      "OXIDIZER"
-    ]
-  },
   "formaldehyde_solution": {
     "formula": "CH₂O + H₂O",
     "hazards": [
@@ -540,10 +520,6 @@
   },
   "purified_syngas": {
     "formula": "CO + H₂",
-    "hazards": []
-  },
-  "raw_process_gas": {
-    "formula": "…",
     "hazards": []
   },
   "recovered_solvent": {

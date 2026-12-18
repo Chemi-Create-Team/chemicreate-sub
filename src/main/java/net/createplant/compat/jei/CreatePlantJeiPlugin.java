@@ -141,7 +141,7 @@ public class CreatePlantJeiPlugin implements IModPlugin {
         }
         for (var module : List.of(ProcessModule.REACTION_VESSEL, ProcessModule.FRACTION_SEPARATOR, ProcessModule.ABSORPTION_TRAYS)) {
             List<PlantProcess> list = new ArrayList<>();
-            for (ProcessRecipe recipe : ProcessRecipe.all()) if (recipe.module() == module && !recipe.id().equals("wash_raw_process_gas")) {
+            for (ProcessRecipe recipe : ProcessRecipe.all()) if (recipe.module() == module) {
                 boolean fractionation=module==ProcessModule.FRACTION_SEPARATOR;
                 var inputs=recipe.inputs();
                 Component conditions = fractionation ? note("fractionation",recipe.ticks(),DistillationProfile.requiredHeight(recipe.id()))
@@ -169,7 +169,6 @@ public class CreatePlantJeiPlugin implements IModPlugin {
             new PlantProcess(List.of(List.of(CEItems.ASBESTOS.toStack())), List.of(f(CEChlorAlkali.BRINE.get(), ElectrolysisProcess.BRINE_PER_PLATE * diaphragmTicks)), List.of(), List.of(),
                 List.of(f(CEFluids.HYDROGEN_GAS.get(), diaphragmTicks), f(CEChlorAlkali.CHLORINE.get(), diaphragmTicks),
                     f(CEChlorAlkali.CAUSTIC_SODA.get(), ElectrolysisProcess.SODA_PER_PLATE * diaphragmTicks * 5 / 4)), note("electrolysis_brine_diaphragm", diaphragmTicks, diaphragmEnergy)),
-            PlantProcess.fluids(List.of(f(CESharedChemicals.HYDROGEN_FLUORIDE.get(), ElectrolysisProcess.FLUORIDE_PER_PLATE * ticks)), List.of(f(CEFluids.HYDROGEN_GAS.get(), ticks), f(CESharedChemicals.FLUORINE.get(), ticks)), note("electrolysis_fluoride", ticks, energy)),
             PlantProcess.fluids(List.of(f(CESharedChemicals.SULFUROUS_ACID.get(), ElectrolysisProcess.SULFUROUS_PER_PLATE * ticks)), List.of(f(CEFluids.HYDROGEN_GAS.get(), ticks), f(CESharedChemicals.SULFURIC_ACID.get(), ticks)),
                 note("electrolysis_sulfurous", ticks, Math.round(ticks * ElectrolysisProcess.SULFUROUS_JOULES_PER_PLATE / 1000)))));
         registration.addRecipes(type("fuel_cell"), List.of(PlantProcess.fluids(List.of(f(CEFluids.HYDROGEN_GAS.get(), 100), f(CEFluids.OXYGEN_GAS.get(), 50)),
@@ -396,11 +395,6 @@ public class CreatePlantJeiPlugin implements IModPlugin {
         if (Boolean.getBoolean("createplant.recipeTraceCheck") || Boolean.getBoolean("createplant.recipeScreenCheck")) checkRuntime = runtime;
         if (Boolean.getBoolean("createplant.recipeTraceCheck")) verifyRecipeTrace(runtime);
         if (Boolean.getBoolean("createplant.recipeAvailabilityCheck")) auditAvailability(runtime);
-        var legacyGas = net.createplant.registry.CESafety.RAW_PROCESS_GAS.get();
-        runtime.getIngredientManager().removeIngredientsAtRuntime(mezz.jei.api.constants.VanillaTypes.ITEM_STACK,
-            List.of(new ItemStack(legacyGas.getBucket())));
-        runtime.getIngredientManager().removeIngredientsAtRuntime(mezz.jei.api.neoforge.NeoForgeTypes.FLUID_STACK,
-            List.of(new FluidStack(legacyGas, 1000)));
     }
 
     @Override

@@ -1,0 +1,20 @@
+{
+  "fluid": "create_kombinat:kerosene",
+  "sound_pitch": 0.9,
+  "normal": {
+    "speed": 64.0,
+    "strength": 6144.0,
+    "burn_rate": 0.03
+  },
+  "modular": {
+    "speed": 64.0,
+    "strength": 9216.0,
+    "burn_rate": 0.03
+  },
+  "huge": {
+    "speed": 160.0,
+    "strength": 18432.0,
+    "burn_rate": 0.03
+  },
+  "burner_multiplier": 1.2
+}

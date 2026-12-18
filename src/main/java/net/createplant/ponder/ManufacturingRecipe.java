@@ -126,7 +126,6 @@ public record ManufacturingRecipe(List<ItemStack> items, List<FluidStack> fluids
         var feed = switch (name) {
             case "water_electrolysis" -> Fluids.WATER;
             case "brine_electrolysis" -> CEChlorAlkali.BRINE.get();
-            case "fluoride_electrolysis" -> CESharedChemicals.HYDROGEN_FLUORIDE.get();
             case "sulfurous_electrolysis" -> CESharedChemicals.SULFUROUS_ACID.get();
             default -> throw new IllegalArgumentException("Unknown manufacturing operation " + name);
         };

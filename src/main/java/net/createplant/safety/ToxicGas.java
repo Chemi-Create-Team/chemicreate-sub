@@ -53,8 +53,7 @@ public final class ToxicGas {
         Map.entry("compact_enriched_uranium_hexafluoride", new Gas(1, true, 0xE8E8D0)),
         // Carbon dioxide is heavier than air and harmful only in a high concentration, so it is the weakest, unseen cloud on the floor.
         Map.entry("carbon_dioxide", new Gas(0, true, null)), Map.entry("ethyl_chloride", new Gas(0, true, null)),
-        Map.entry("lead_exhaust", new Gas(1, true, 0x6E6E6E)),
-        Map.entry("fluorine", new Gas(2, true, 0xE8DC50)));
+        Map.entry("lead_exhaust", new Gas(1, true, 0x6E6E6E)));
     /** Gases that only burn: where their unseen clouds settle. */
     private static final Map<String, Boolean> FUEL_FLOOR = Map.ofEntries(
         Map.entry("hydrogen_gas", false), Map.entry("pressurised_hydrogen", false), Map.entry("compressed_hydrogen", false),
@@ -62,7 +61,7 @@ public final class ToxicGas {
         Map.entry("ethylene", true), Map.entry("propylene", true), Map.entry("hot_olefins", true),
         Map.entry("cooled_olefins", true), Map.entry("ft_offgas", true), Map.entry("butadiene", true));
     private static final Set<String> CAUSTIC_SCRUBBABLE = Set.of("chlorine", "liquid_chlorine", "hydrogen_chloride", "hydrogen_sulfide", "sulfur_dioxide", "liquid_sulfur_dioxide",
-        "sulfur_trioxide", "nitrogen_dioxide", "hydrogen_fluoride", "fluorine");
+        "sulfur_trioxide", "nitrogen_dioxide", "hydrogen_fluoride");
     public static final int EFFECT_TICKS = 60, OUTDOOR_DIVISOR = 3;
     private static final String TAG = CreatePlant.MOD_ID + ".toxic_gas";
 

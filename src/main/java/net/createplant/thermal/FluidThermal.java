@@ -22,7 +22,7 @@ public final class FluidThermal {
         Map.entry("warm_water",new double[]{1,4180}),Map.entry("crude_oil",new double[]{.85,2000}),
         Map.entry("heavy_oil",new double[]{.95,1900}),
         Map.entry("lubricating_oil",new double[]{.88,2000}),Map.entry("diesel",new double[]{.83,2100}),
-        Map.entry("liquid_ammonia",new double[]{.68182,4700}),Map.entry("ethylene_glycol",new double[]{1.113,2400}),Map.entry("antifreeze",new double[]{1.07,3300}),
+        Map.entry("liquid_ammonia",new double[]{.68182,4700}),Map.entry("ethylene_glycol",new double[]{1.113,2400}),
         Map.entry("methanol",new double[]{.8,2500}),Map.entry("ammonium_chloride_liquor",new double[]{1.05,4000}),Map.entry("low_sulfur_diesel",new double[]{.83,2100}),
         Map.entry("hot_hydrotreater_effluent",new double[]{.83,2100}),
         Map.entry("hot_hydrocracker_effluent",new double[]{.8,2150}),Map.entry("cooled_hydrocracker_effluent",new double[]{.8,2150}),Map.entry("cooled_hydrotreater_effluent",new double[]{.83,2100}),
@@ -42,7 +42,7 @@ public final class FluidThermal {
         Map.entry("ethyl_chloride",972d),Map.entry("ethylene",1530d),Map.entry("propylene",1528d),Map.entry("butadiene",1471d),
         Map.entry("synthesis_gas",3395d),Map.entry("compressed_synthesis_feed",3395d),Map.entry("water_gas",1931d),Map.entry("purified_syngas",1931d),
         Map.entry("pressurised_carbon_monoxide",1040d),Map.entry("hydrogen_sulfide",1003d),Map.entry("ethylene_oxide",1090d),
-        Map.entry("sulfur_dioxide",623d),Map.entry("sulfur_trioxide",633d),Map.entry("hydrogen_fluoride",1457d),Map.entry("fluorine",824d),
+        Map.entry("sulfur_dioxide",623d),Map.entry("sulfur_trioxide",633d),Map.entry("hydrogen_fluoride",1457d),
         Map.entry("uranium_hexafluoride",474d),Map.entry("enriched_uranium_hexafluoride",474d),Map.entry("compact_enriched_uranium_hexafluoride",474d),Map.entry("depleted_uranium_hexafluoride",474d));
     /** Ideal-gas cp of the vapour of each liquid that can boil, J/kg·K at about 298-400 K and 1 atm; a liquid not listed uses the molar rule. */
     private static final Map<String,Double> VAPOUR_CP=Map.ofEntries(

@@ -21,7 +21,7 @@ public final class MixturePonderScenes {
         var root = new BlockPos(2, 1, 3);
         scene.world().modifyBlockEntity(root, StirredTankBlockEntity.class, be -> {
             be.getTankInventory().fill(new FluidStack(Fluids.WATER, 2000), EXECUTE);
-            be.getTankInventory().fill(new FluidStack(CEProcessFluids.ANTIFREEZE.get(), 1000), EXECUTE);
+            be.getTankInventory().fill(new FluidStack(CEProcessFluids.ETHYLENE_GLYCOL.get(), 1000), EXECUTE);
         });
         scene.overlay().showControls(util.vector().of(3, 3, 4), net.createmod.catnip.math.Pointing.DOWN, 70).withItem(Items.WATER_BUCKET.getDefaultInstance());
         PonderText.caption(scene, util.vector().of(3, 2, 4), lang + "blend", 160);

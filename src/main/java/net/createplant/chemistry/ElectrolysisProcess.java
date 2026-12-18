@@ -37,7 +37,6 @@ public record ElectrolysisProcess(Fluid feed, int input, Fluid cathode, int cath
     private static final class Recipes {
         private static final List<ElectrolysisProcess> VALUES = List.of(new ElectrolysisProcess(Fluids.WATER, 3, CEFluids.HYDROGEN_GAS.get(), 2, CEFluids.OXYGEN_GAS.get(), 0),
             new ElectrolysisProcess(CEChlorAlkali.BRINE.get(), 2, CEFluids.HYDROGEN_GAS.get(), 1, CEChlorAlkali.CHLORINE.get(), 2),
-            new ElectrolysisProcess(CESharedChemicals.HYDROGEN_FLUORIDE.get(), 2, CEFluids.HYDROGEN_GAS.get(), 1, CESharedChemicals.FLUORINE.get(), 0),
             new ElectrolysisProcess(CEProcessFluids.MOLTEN_SALT.get(), 2, CEProcessFluids.MOLTEN_SODIUM.get(), 1, CEChlorAlkali.CHLORINE.get(), 0),
             // SO2 + 2 H2O -> H2SO4 + H2: hydrogen at the cathode, the acid stays in the anolyte and leaves with the spent liquor.
             new ElectrolysisProcess(CESharedChemicals.SULFUROUS_ACID.get(), SULFUROUS_PER_PLATE, CEFluids.HYDROGEN_GAS.get(), 1, Fluids.EMPTY, 0,

@@ -124,8 +124,8 @@ public final class ChemicalUiGameTests {
         h.assertTrue(displayedFormula(FluidItemChemistry.formulaLines(brine).getFirst()).getString().equals("NaCl")
             && displayedFormula(FluidItemChemistry.formulaLines(brineBucket).getFirst()).getString().equals("NaCl"),
             "Both fluid ingredients and buckets identify the solute in brine");
-        var glycol = new FluidStack(CEProcessFluids.ANTIFREEZE.get(), 1000);
-        h.assertTrue(displayedFormula(FluidItemChemistry.formulaLines(glycol).getFirst()).getString().equals("C₂H₆O₂")
+        var glycol = new FluidStack(CEProcessFluids.AMMONIUM_CHLORIDE_LIQUOR.get(), 1000);
+        h.assertTrue(displayedFormula(FluidItemChemistry.formulaLines(glycol).getFirst()).getString().equals("NH₄Cl")
             && FluidChemicalRegistry.base(glycol.getFluid()).formula().contains("H₂O"), "The full composition still includes the solvent");
         var biodiesel = BuiltInRegistries.FLUID.get(net.minecraft.resources.ResourceLocation.parse("createdieselgenerators:biodiesel"));
         var info = FluidChemicalRegistry.base(biodiesel);

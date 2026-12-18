@@ -35,7 +35,7 @@ public class CreativeCatalogGameTests {
         h.assertTrue(base.getDisplayItems().stream().anyMatch(stack->stack.is(BuiltInRegistries.ITEM.get(CreatePlant.location("quarry_drive")))),"Core tab holds the quarry drive");
         var own=BuiltInRegistries.ITEM.stream().filter(item->BuiltInRegistries.ITEM.getKey(item).getNamespace().equals(CreatePlant.MOD_ID)).toList();
         var dyed=CEItems.LARGE_FLYWHEELS.stream().map(holder->(Item)holder.get()).filter(item->item!=CEItems.LARGE_FLYWHEEL.get()).toList();
-        var retiredBuckets = List.of(net.createplant.registry.CESafety.RAW_PROCESS_GAS.get().getBucket(), CEProcessFluids.WATER_GAS.get().getBucket(),
+        var retiredBuckets = List.of(CEProcessFluids.WATER_GAS.get().getBucket(),
             CEProcessFluids.PURIFIED_SYNGAS.get().getBucket(), CEProcessFluids.SYNTHESIS_GAS.get().getBucket(), net.createplant.registry.CEFluidBottles.FLUID_BOTTLE.get(), net.createplant.registry.CEFluidBottles.SPLASH_FLUID_BOTTLE.get());
         for(var item:own) h.assertTrue(catalogue.contains(item) == (!dyed.contains(item) && !retiredBuckets.contains(item)),
             "Current items appear once, with dyed variants and the legacy gas bucket hidden: "+BuiltInRegistries.ITEM.getKey(item));

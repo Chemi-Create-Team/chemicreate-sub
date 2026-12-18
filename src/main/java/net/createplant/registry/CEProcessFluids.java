@@ -25,7 +25,6 @@ public final class CEProcessFluids {
     public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> HYDROGEN_SULFIDE = stream("hydrogen_sulfide");
     public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> ETHYLENE_OXIDE = stream("ethylene_oxide");
     public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> ETHYLENE_GLYCOL = stream("ethylene_glycol");
-    public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> ANTIFREEZE = stream("antifreeze");
     public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> CARBON_MONOXIDE = stream("carbon_monoxide");
     public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> CARBON_DIOXIDE = stream("carbon_dioxide");
     public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> COOLED_HYDROCRACKER_EFFLUENT = stream("cooled_hydrocracker_effluent");
@@ -77,7 +76,7 @@ public final class CEProcessFluids {
             : name.contains("molten_") ? 0xFFDBD8BC : name.contains("diesel") || name.contains("hydrotreater") ? 0xFFD9C77E
             : name.contains("heavy_oil") ? 0xFF3A3026 : name.contains("hydrocracker") ? 0xFFB9A05A
             : name.equals("wastewater") ? 0xFF6F7357 : name.equals("liquid_nitrogen") ? 0xBBD4E4EA
-            : name.equals("antifreeze") ? 0xEE5FD38A : name.contains("glycol") ? 0xEEE6EEF0 : 0xBBD3DFDB;
+            : name.contains("glycol") ? 0xEEE6EEF0 : 0xBBD3DFDB;
         return stream(name, color);
     }
     private static DeferredHolder<Fluid, BaseFlowingFluid.Source> stream(String name, int color) {

@@ -59,6 +59,8 @@ public class DieselIntegrationGameTests {
             h.assertTrue(stack.getFluid().defaultFluidState().createLegacyBlock().getBlock()==entry.getSource().defaultFluidState().createLegacyBlock().getBlock(),"World block remains native");
         }
         h.assertTrue(FuelType.getTypeFor(fuels,CDGFluids.CRUDE_OIL.getSource())==FuelType.EMPTY,"Crude does not acquire fuel-only explosion behavior");
+        var kerosene=FuelType.getTypeFor(fuels,net.createplant.registry.CEPetroFluids.KEROSENE.get());
+        h.assertTrue(kerosene!=FuelType.EMPTY && kerosene!=FuelType.getTypeFor(fuels,CDGFluids.GASOLINE.getSource()),"Kerosene burns in diesel engines with its own fuel type");
         h.succeed();
     }
     @GameTest(template="test_fractionation")

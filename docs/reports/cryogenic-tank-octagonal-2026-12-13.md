@@ -710,3 +710,11 @@ The atomics, armory and logistics addons are deleted (restore from git history, 
 - 極低温コールドボックス（cryogenic_cold_box_drive）・蓄冷器（cryogenic_regenerator）・その BE/JEI カテゴリ/効果音/Ponder/進捗を削除しました。
 - ヘリウムガス・ヘリウム回収供給液・液体ヘリウム（FluidForm.LIQUID_HELIUM）とバケツ、CEIsotopeGases クラスを削除しました。
 - 窒素・酸素の液化は空気分離塔の液体出力に一本化し、Ponder 空気チャプターの冷箱ステップとゲームテストの閾値を更新しました。
+
+## 0.58.4 不要な流体の削除
+
+- 不凍液（antifreeze）・n-ブタノール（butanol）・フッ素（fluorine）・未処理プロセスガス（raw_process_gas）の流体・バケツ・ブロックステート・モデル・テクスチャ・進捗・化学データ・熱/危険性/毒ガスの表を削除しました。
+- レシピ mixing/antifreeze、mixing/methanol_antifreeze、pressure_reaction/butanol_hydrogenation、HF 電解（フッ素側）、wash_raw_process_gas とその JEI 表示を削除しました。
+- Ponder の「不凍液の作り方」チュートリアルを削除し、フッ素チュートリアルは蛍石→フッ化水素までの2ステップに縮めました（タイトルも更新）。
+- メタノールの説明文から不凍液の記述を除き、ゲームテストの混合物例は不凍液からエチレングリコールへ差し替え、閾値（Ponder チュートリアル数 28→27、有害ガス数 26→25）を更新しました。
+- 灯油を Create Diesel Generators のエンジン燃料にした（`createdieselgenerators/fuel_type/kerosene.json`）。ガソリンより低速・高トルク（通常 64 RPM・6144、モジュラー 64 RPM・9216、大型 160 RPM・18432、燃焼率 0.03）。Ponder の蒸留塔の説明に一文追加。

@@ -45,7 +45,6 @@ public final class FluidMaterials {
         entry("liquid_ammonia",17.031,239.82),
         entry("ethylene_oxide",44.05,283.6),entry("ethylene_glycol",62.07,470.4),
         // Half ethylene glycol and half water by mass, as a pseudo-pure liquid.
-        entry("antifreeze",24.4,380.15),
         // Fictional coolant cuts below water in the column's game model.
         entry("hydrogen_sulfide",34.08,212.8),
         entry("chlorine",70.9,239.1),entry("liquid_chlorine",70.9,239.1),entry("hydrogen_chloride",36.46,188.1),

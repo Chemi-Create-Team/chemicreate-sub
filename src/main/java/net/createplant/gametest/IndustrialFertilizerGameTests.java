@@ -41,7 +41,7 @@ public final class IndustrialFertilizerGameTests {
     private static final BlockPos BASE = new BlockPos(4, 3, 4);
 
     @GameTest(template = "test_fractionation")
-    public static void waterGasPowersMethanolAndAntifreezeProduction(GameTestHelper h) {
+    public static void waterGasPowersMethanolProduction(GameTestHelper h) {
         var column = DistillationGameTests.build(h.getLevel(), h.absolutePos(BASE), 1, 2);
         var gasifierOutput = FluidThermal.at(new FluidStack(CEProcessFluids.WATER_GAS.get(), 2000), 473);
         h.assertTrue(DistillationGameTests.inlet(column, 1).fill(gasifierOutput, EXECUTE) == 2000,
@@ -63,12 +63,6 @@ public final class IndustrialFertilizerGameTests {
         ReactionTowerGameTests.pressurise(tower, FluidForm.HOT_SYNTHESIS_MIXTURE.stack(1), 3);
         for (int i = 0; i < 60 && !tower.tank(0).isEmpty(); i++) tower.process(120);
         var methanol = drain(h, towerPort, CEProcessFluids.METHANOL.get(), 500);
-        var basin = basin(h, HeatCondition.NONE);
-        var input = basin.inputTank.getCapability();
-        fill(h, input, methanol.getFluid(), methanol.getAmount());
-        fill(h, input, Fluids.WATER, 500);
-        mix(h, basin, "methanol_antifreeze");
-        drain(h, basin.getTanks().getSecond().getCapability(), CEProcessFluids.ANTIFREEZE.get(), 1000);
         h.succeed();
     }
 

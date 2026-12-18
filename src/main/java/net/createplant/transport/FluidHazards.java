@@ -22,7 +22,7 @@ public final class FluidHazards {
     public static final Properties ORDINARY = new Properties(293, FluidState.ATMOSPHERIC_PA, Corrosion.NONE, false);
     private static final Map<String, Corrosion> STRONG = Map.ofEntries(Map.entry("aluminium_sulfate_solution", Corrosion.HOT_ACID),
         Map.entry("titanyl_sulfate_solution", Corrosion.HOT_ACID),
-        Map.entry("hydrogen_fluoride", Corrosion.FLUORIDE), Map.entry("fluorine", Corrosion.FLUORIDE), Map.entry("uranium_hexafluoride", Corrosion.FLUORIDE),
+        Map.entry("hydrogen_fluoride", Corrosion.FLUORIDE), Map.entry("uranium_hexafluoride", Corrosion.FLUORIDE),
         Map.entry("enriched_uranium_hexafluoride", Corrosion.FLUORIDE), Map.entry("compact_enriched_uranium_hexafluoride", Corrosion.FLUORIDE),
         Map.entry("depleted_uranium_hexafluoride", Corrosion.FLUORIDE),
         // Chlorine and the chlorides that carry it pit stainless steel; caustic solutions etch stoneware.
@@ -34,7 +34,6 @@ public final class FluidHazards {
         entry("dissolved_spent_fuel",293,1,true,false), entry("plutonium_nitrate_solution",293,1,true,false), entry("high_level_raffinate",293,1,true,false),
         entry("phosphoric_acid",293,1,true,false),
         entry("contaminated_gas",293,1,false,true),
-        entry("raw_process_gas",293,1,false,true),
         entry("preheated_crude_oil",620,1,false,false), entry("compressed_air",293,12,false,true), entry("pressurised_hydrogen",293,12,false,true), entry("compressed_hydrogen",293,50,false,true), entry("hydrogen_gas",293,1,false,true), entry("oxygen_gas",293,1,false,true),
         entry("nitrogen_gas",293,1,false,true), entry("ammonia_gas",293,1,false,true),
         entry("argon_gas",293,1,false,true), entry("other_gases",293,1,false,true), entry("air_gas",293,1,false,true), entry("liquid_oxygen",90,1,false,false), entry("liquid_nitrogen",77,1,false,false), entry("liquid_air",79,1,false,false),
@@ -61,7 +60,7 @@ public final class FluidHazards {
         entry("liquid_ammonia",240,1,false,false), entry("ethylene_oxide",293,1,false,true), entry("hot_hydrocracker_effluent",690,16,true,false),
         entry("cooled_hydrocracker_effluent",310,16,true,false),
         entry("sulfur_dioxide",293,1,true,true), entry("sulfur_trioxide",293,1,true,true), entry("sulfuric_acid",293,1,true,false), entry("sulfurous_acid",293,1,true,false),
-        entry("hydrogen_fluoride",293,1,true,true), entry("fluorine",293,1,true,true),
+        entry("hydrogen_fluoride",293,1,true,true),
         entry("aluminium_sulfate_solution",353,1,true,false), entry("titanyl_sulfate_solution",353,1,true,false), entry("zirconium_sulfate_solution",353,1,true,false),
         entry("iron_sulfate_solution",333,1,true,false), entry("copper_sulfate_solution",333,1,true,false), entry("zinc_sulfate_solution",333,1,true,false), entry("tin_sulfate_solution",333,1,true,false), entry("lead_chloride_solution",333,1,true,false),
         entry("copper_leach_slurry",293,1,true,false), entry("iron_leach_slurry",293,1,true,false),

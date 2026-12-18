@@ -553,7 +553,7 @@ public class ReactorGameTests {
         h.succeed();
     }
     @GameTest(template="test_reactor",timeoutTicks=50)
-    public static void ethyleneOxideAndGlycolLeadToAntifreeze(GameTestHelper h) {
+    public static void ethyleneOxideAndWaterLeadToGlycol(GameTestHelper h) {
         var tower=ReactionTowerGameTests.tower(h.getLevel(),h.absolutePos(BASE),3,CEItems.OXIDATION_CATALYST.toStack());var port=ReactionTowerGameTests.port(tower);
         port.fill(net.createplant.thermal.FluidThermal.at(new FluidStack(net.createplant.registry.CEPetroFluids.ETHYLENE.get(),200),500),EXECUTE);port.fill(new FluidStack(CEFluids.OXYGEN_GAS.get(),100),EXECUTE);tower.process(150);
         h.assertTrue(tower.tank(2).isEmpty() && tower.status().equals("heat"),"Ethylene oxide needs heat under the tower: "+tower.status());
@@ -565,7 +565,6 @@ public class ReactorGameTests {
         h.getLevel().setBlock(stirred.getBlockPos().below(),AllBlocks.BLAZE_BURNER.getDefaultState().setValue(BlazeBurnerBlock.HEAT_LEVEL,BlazeBurnerBlock.HeatLevel.KINDLED),3);run(stirred,100);
         int glycol=0;for (int i=0;i<out(stirred).getTanks();i++) if (out(stirred).getFluidInTank(i).is(CEProcessFluids.ETHYLENE_GLYCOL.get())) glycol+=out(stirred).getFluidInTank(i).getAmount();
         h.assertTrue(glycol==250,"250 mB ethylene oxide and 250 mB water give 250 mB ethylene glycol: "+glycol);
-        h.assertTrue(h.getLevel().getRecipeManager().byKey(CreatePlant.location("mixing/antifreeze")).isPresent(),"Glycol and water mix into antifreeze in a basin");
         h.succeed();
     }
     /** A burner under the north-west bottom corner at the heat a recipe asks for, or none. */

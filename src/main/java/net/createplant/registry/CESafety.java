@@ -49,8 +49,6 @@ public final class CESafety {
     public static final DeferredItem<ArmorItem> GAS_MASK = ITEMS.register("gas_mask",
         () -> new GasMaskItem(GAS_MASK_MATERIAL, new Item.Properties().durability(FILTER_SECONDS).setNoRepair()));
     public static final DeferredItem<Item> GAS_MASK_FILTER = ITEMS.registerSimpleItem("gas_mask_filter");
-    public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> RAW_PROCESS_GAS = new PlantFluid(FLUID_TYPES, FLUIDS, "raw_process_gas", 0xFFBFCAD0,
-        () -> FluidType.Properties.create().supportsBoating(false), UnaryOperator.identity()).source;
 
     private CESafety() { }
     public static void register(IEventBus bus) {
