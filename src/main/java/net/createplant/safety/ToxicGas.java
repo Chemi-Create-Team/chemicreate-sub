@@ -43,8 +43,6 @@ public final class ToxicGas {
         Map.entry("vinyl_chloride", new Gas(0, true, null)), Map.entry("liquid_vinyl_chloride", new Gas(0, true, null)), Map.entry("ethylene_oxide", new Gas(0, true, null)),
         Map.entry("nitric_oxide", new Gas(0, true, null)), Map.entry("hot_nitric_oxide_mixture", new Gas(0, true, null)),
         Map.entry("cold_nitric_oxide_mixture", new Gas(0, true, null)),
-        // Tritium's external beta dose is small; this weakest cloud represents inhaled/internal contamination after a breach.
-        Map.entry("tritium_gas", new Gas(0, false, null)),
         Map.entry("hydrogen_sulfide", new Gas(1, true, null)), Map.entry("chlorine", new Gas(1, true, 0x9EC41C)), Map.entry("liquid_chlorine", new Gas(1, true, 0x9EC41C)),
         Map.entry("carbon_monoxide", new Gas(1, false, null)),
         Map.entry("water_gas", new Gas(1, false, null)), Map.entry("purified_syngas", new Gas(1, false, null)),
@@ -60,7 +58,7 @@ public final class ToxicGas {
     /** Gases that only burn: where their unseen clouds settle. */
     private static final Map<String, Boolean> FUEL_FLOOR = Map.ofEntries(
         Map.entry("hydrogen_gas", false), Map.entry("pressurised_hydrogen", false), Map.entry("compressed_hydrogen", false),
-        Map.entry("deuterium_gas", false), Map.entry("synthesis_gas", false), Map.entry("compressed_synthesis_feed", false),
+        Map.entry("synthesis_gas", false), Map.entry("compressed_synthesis_feed", false),
         Map.entry("ethylene", true), Map.entry("propylene", true), Map.entry("hot_olefins", true),
         Map.entry("cooled_olefins", true), Map.entry("ft_offgas", true), Map.entry("butadiene", true));
     private static final Set<String> CAUSTIC_SCRUBBABLE = Set.of("chlorine", "liquid_chlorine", "hydrogen_chloride", "hydrogen_sulfide", "sulfur_dioxide", "liquid_sulfur_dioxide",

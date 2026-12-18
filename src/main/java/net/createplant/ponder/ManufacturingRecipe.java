@@ -132,7 +132,6 @@ public record ManufacturingRecipe(List<ItemStack> items, List<FluidStack> fluids
         }
         var feed = switch (name) {
             case "water_electrolysis" -> Fluids.WATER;
-            case "heavy_water_electrolysis" -> CEIsotopeGases.HEAVY_WATER.get();
             case "brine_electrolysis" -> CEChlorAlkali.BRINE.get();
             case "fluoride_electrolysis" -> CESharedChemicals.HYDROGEN_FLUORIDE.get();
             case "sulfurous_electrolysis" -> CESharedChemicals.SULFUROUS_ACID.get();

@@ -24,7 +24,7 @@ import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
-/** Deuterium, tritium, helium and heavy water with the cryogenic cold box that separates them, shared by the plant and the fusion addon. */
+/** Helium and heavy water with the cryogenic cold box that separates them, shared by the plant and the fusion addon. */
 public final class CEIsotopeGases {
     private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(CreatePlant.MOD_ID);
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(CreatePlant.MOD_ID);
@@ -33,30 +33,14 @@ public final class CEIsotopeGases {
     private static final DeferredRegister<Fluid> FLUIDS = DeferredRegister.create(Registries.FLUID, CreatePlant.MOD_ID);
     private static final DeferredRegister.Blocks FLUID_BLOCKS = DeferredRegister.createBlocks(CreatePlant.MOD_ID);
 
-    private static final PlantFluid DEUTERIUM = new PlantFluid(FLUID_TYPES, FLUIDS, "deuterium_gas", 0x99A7DFFF,
-        () -> gasProperties(0, 293),
-        fluid -> fluid.block(CEIsotopeGases.DEUTERIUM_BLOCK).bucket(CEIsotopeGases.DEUTERIUM_BUCKET)
-            .slopeFindDistance(6).levelDecreasePerBlock(1).tickRate(3));
-    public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> DEUTERIUM_GAS = DEUTERIUM.source;
-    private static final PlantFluid TRITIUM = new PlantFluid(FLUID_TYPES, FLUIDS, "tritium_gas", 0x99D6B56B,
-        () -> gasProperties(0, 293),
-        fluid -> fluid.block(CEIsotopeGases.TRITIUM_BLOCK).bucket(CEIsotopeGases.TRITIUM_BUCKET)
-            .slopeFindDistance(6).levelDecreasePerBlock(1).tickRate(3));
-    public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> TRITIUM_GAS = TRITIUM.source;
     private static final PlantFluid HELIUM = new PlantFluid(FLUID_TYPES, FLUIDS, "helium_gas", 0x88E8DFA7,
         () -> gasProperties(-1, 293),
         fluid -> fluid.block(CEIsotopeGases.HELIUM_BLOCK).bucket(CEIsotopeGases.HELIUM_BUCKET)
             .slopeFindDistance(8).levelDecreasePerBlock(1).tickRate(2));
     public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> HELIUM_GAS = HELIUM.source;
 
-    private static final DeferredBlock<LiquidBlock> DEUTERIUM_BLOCK = fluidBlock("deuterium_gas", DEUTERIUM);
-    private static final DeferredBlock<LiquidBlock> TRITIUM_BLOCK = fluidBlock("tritium_gas", TRITIUM);
     private static final DeferredBlock<LiquidBlock> HELIUM_BLOCK = fluidBlock("helium_gas", HELIUM);
 
-    public static final DeferredItem<GasBucketItem> DEUTERIUM_BUCKET = ITEMS.register("deuterium_gas_bucket",
-        () -> new GasBucketItem(DEUTERIUM_GAS.get(), bucket()));
-    public static final DeferredItem<GasBucketItem> TRITIUM_BUCKET = ITEMS.register("tritium_gas_bucket",
-        () -> new GasBucketItem(TRITIUM_GAS.get(), bucket()));
     public static final DeferredItem<GasBucketItem> HELIUM_BUCKET = ITEMS.register("helium_gas_bucket",
         () -> new GasBucketItem(HELIUM_GAS.get(), bucket()));
 
@@ -99,7 +83,7 @@ public final class CEIsotopeGases {
     }
 
     private static void registerBucketCapabilities(net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent event) {
-        Item[] buckets = {DEUTERIUM_BUCKET.get(), TRITIUM_BUCKET.get(), HELIUM_BUCKET.get()};
+        Item[] buckets = {HELIUM_BUCKET.get()};
         event.registerItem(net.neoforged.neoforge.capabilities.Capabilities.FluidHandler.ITEM,
             (stack, context) -> stack.getItem() instanceof GasBucketItem ? new net.createplant.item.GasBucketWrapper(stack) : new net.neoforged.neoforge.fluids.capability.wrappers.FluidBucketWrapper(stack), buckets);
         event.registerItem(net.neoforged.neoforge.capabilities.Capabilities.FluidHandler.ITEM,

@@ -360,7 +360,7 @@ public final class ManufacturingPonderScenes {
             for (var cell : be.cells()) for (var tank : cell.tanks) tank.setFluid(FluidStack.EMPTY);
             be.heads().getFirst().electrodes.setStackInSlot(0, CEElectrolysis.ELECTRODE_PLATE.toStack());
             for (var fluid : complete ? recipe.fluidProducts() : recipe.fluids()) {
-                int bank = !complete ? 0 : fluid.is(CEFluids.HYDROGEN_GAS.get()) || fluid.is(CEIsotopeGases.DEUTERIUM_GAS.get()) ? 1
+                int bank = !complete ? 0 : fluid.is(CEFluids.HYDROGEN_GAS.get()) ? 1
                     : fluid.is(CEChlorAlkali.CAUSTIC_SODA.get()) ? 3 : 2;
                 be.cells().getFirst().tanks.get(bank).setFluid(fluid.copy());
             }

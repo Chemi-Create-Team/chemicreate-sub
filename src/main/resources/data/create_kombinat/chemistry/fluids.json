@@ -323,10 +323,6 @@
     "formula": "H₂O",
     "hazards": []
   },
-  "deuterium_gas": {
-    "formula": "D₂",
-    "hazards": []
-  },
   "dilute_sulfuric_acid": {
     "formula": "H₂SO₄ + H₂O",
     "hazards": [],
@@ -671,10 +667,6 @@
       "FLAMMABLE",
       "TOXIC"
     ]
-  },
-  "tritium_gas": {
-    "formula": "T₂",
-    "hazards": []
   },
   "vinyl_chloride": {
     "formula": "C₂H₃Cl",

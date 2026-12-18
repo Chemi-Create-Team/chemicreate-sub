@@ -200,8 +200,6 @@ public class CreatePlantJeiPlugin implements IModPlugin {
             liquefaction.add(PlantProcess.fluids(List.of(f(gas,conversion.inputAmount()),f(Fluids.WATER,water)),List.of(conversion.result(1),f(FluidForm.WARM_WATER,water)),note("helium_refrigeration")));
         }
         registration.addRecipes(type("helium_refrigeration"),liquefaction);
-        registration.addRecipes(type("cell_electrolysis"), List.of(PlantProcess.fluids(List.of(f(CEIsotopeGases.HEAVY_WATER.get(), ElectrolysisProcess.WATER_PER_PLATE * ticks)),
-            List.of(f(CEIsotopeGases.DEUTERIUM_GAS.get(), 2 * ticks), f(CEFluids.OXYGEN_GAS.get(), ticks)), note("electrolysis", ticks, energy))));
         var ordinarySteam = net.createplant.thermal.Steam.stack(373.15,net.createplant.thermal.FluidState.ATMOSPHERIC_PA,net.createplant.thermal.Steam.mb(1000));
         var highPressureSteam = net.createplant.thermal.Steam.stack(548.7,60e5,net.createplant.thermal.Steam.mb(1000));
         var water = List.of(f(Fluids.WATER,1000));

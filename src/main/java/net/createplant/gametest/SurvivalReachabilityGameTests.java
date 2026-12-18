@@ -49,7 +49,7 @@ public final class SurvivalReachabilityGameTests {
 
     /** Made only by machines of the Atomics addon (converter, gas centrifuge, fuel cycle); the audit skips them while it is absent. */
     private static final Set<String> ATOMICS_SOURCED = Set.of("heavy_water_bucket", "deuterium_depleted_water_bucket",
-        "deuterium_gas_bucket", "tritium_gas_bucket", "helium_gas_bucket", "helium_recovery_feed_bucket", "uranyl_nitrate_hydrate", "plutonium_nitrate_crystals");
+        "helium_gas_bucket", "helium_recovery_feed_bucket", "uranyl_nitrate_hydrate", "plutonium_nitrate_crystals");
 
     private SurvivalReachabilityGameTests() { }
 
@@ -178,7 +178,6 @@ public final class SurvivalReachabilityGameTests {
             else if(fluid instanceof FluidForm form)changed|=fluids.addAll(stateEntries(net.createplant.thermal.Compression.convert(form.stack(1),true)));
         }
         if(has(items,"stainless_boiler") && fluids.contains(Fluids.WATER))changed|=fluids.add(FluidForm.HIGH_PRESSURE_STEAM);
-        if(has(items,"fusion_reactor_controller","lithium_lead_blanket_cartridge","tungsten_divertor_cassette") && fluids.contains(FluidForm.PRESSURISED_WATER) && fluids.contains(CEIsotopeGases.DEUTERIUM_GAS.get()) && fluids.contains(CEIsotopeGases.TRITIUM_GAS.get()) && fluids.contains(FluidForm.LIQUID_HELIUM))changed|=fluids.add(FluidForm.HOT_REACTOR_COOLANT);
         for (var extension : EXTENSIONS) changed |= extension.fixed(items, fluids);
         if (has(items, "ammonia_separator") && fluids.contains(CEProcessFluids.COLD_SYNTHESIS_MIXTURE.get())) {
             changed |= fluids.add(FluidForm.LIQUID_AMMONIA);
