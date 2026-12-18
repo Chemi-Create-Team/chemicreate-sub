@@ -319,10 +319,6 @@
       "FLAMMABLE"
     ]
   },
-  "deuterium_depleted_water": {
-    "formula": "H₂O",
-    "hazards": []
-  },
   "dilute_sulfuric_acid": {
     "formula": "H₂SO₄ + H₂O",
     "hazards": [],
@@ -394,10 +390,6 @@
       "FLAMMABLE",
       "HIGH_VISCOSITY"
     ]
-  },
-  "heavy_water": {
-    "formula": "D₂O",
-    "hazards": []
   },
   "helium_gas": {
     "formula": "He",

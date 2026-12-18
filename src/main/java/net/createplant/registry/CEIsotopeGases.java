@@ -24,7 +24,7 @@ import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
-/** Helium and heavy water with the cryogenic cold box that separates them, shared by the plant and the fusion addon. */
+/** Helium with the cryogenic cold box that separates them, shared by the plant and the fusion addon. */
 public final class CEIsotopeGases {
     private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(CreatePlant.MOD_ID);
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(CreatePlant.MOD_ID);
@@ -44,8 +44,6 @@ public final class CEIsotopeGases {
     public static final DeferredItem<GasBucketItem> HELIUM_BUCKET = ITEMS.register("helium_gas_bucket",
         () -> new GasBucketItem(HELIUM_GAS.get(), bucket()));
 
-    public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> HEAVY_WATER = liquid("heavy_water", 0xCC7FACC3, 1105);
-    public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> DEPLETED_WATER = liquid("deuterium_depleted_water", 0xCC718FA4, 1000);
     public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> HELIUM_FEED = new PlantFluid(FLUID_TYPES, FLUIDS, "helium_recovery_feed", 0x99B4B399,
         () -> FluidType.Properties.create().descriptionId("fluid." + CreatePlant.MOD_ID + ".helium_recovery_feed").density(-1).temperature(293).canDrown(false).supportsBoating(false), fluid -> fluid.bucket(CEIsotopeGases.HELIUM_FEED_BUCKET)).source;
     public static final DeferredItem<GasBucketItem> HELIUM_FEED_BUCKET = ITEMS.register("helium_recovery_feed_bucket",

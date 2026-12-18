@@ -15,7 +15,7 @@ public final class FluidMaterials {
         entry("neoforge:milk",18.015,373.7),entry("create:tea",18.015,373.15),
         entry("create:honey",18.015,383.15),entry("create:chocolate",18.015,374.15),
         entry("create:potion",18.015,373.15),
-        entry("heavy_water",20.0276,374.55),entry("deuterium_depleted_water",18.015,373.15),entry("helium_recovery_feed",10.005,30),
+        entry("helium_recovery_feed",10.005,30),
         entry("warm_water",18.015,373.15),entry("steam",18.015,373.15),
         entry("hydrogen_gas",2.016,20.28),
         entry("helium_gas",4.0026,4.22),

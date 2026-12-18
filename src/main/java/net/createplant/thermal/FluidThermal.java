@@ -28,7 +28,7 @@ public final class FluidThermal {
         Map.entry("hot_hydrocracker_effluent",new double[]{.8,2150}),Map.entry("cooled_hydrocracker_effluent",new double[]{.8,2150}),Map.entry("cooled_hydrotreater_effluent",new double[]{.83,2100}),
         Map.entry("gasoline",new double[]{.74,2200}),Map.entry("naphtha",new double[]{.75,2200}),Map.entry("kerosene",new double[]{.80,2010}),
         Map.entry("hydrogen_gas",new double[]{.000084,14300}),Map.entry("oxygen_gas",new double[]{.00143,918}),
-        Map.entry("nitrogen_gas",new double[]{.00125,1040}),Map.entry("liquid_nitrogen",new double[]{.8075,2040}),Map.entry("liquid_air",new double[]{.875,1970}),Map.entry("wastewater",new double[]{1,4180}),Map.entry("heavy_water",new double[]{1.1056,4210}),Map.entry("deuterium_depleted_water",new double[]{1,4180}),Map.entry("helium_recovery_feed",new double[]{.000437,2000}),Map.entry("ammonia_gas",new double[]{.00073,2060}),
+        Map.entry("nitrogen_gas",new double[]{.00125,1040}),Map.entry("liquid_nitrogen",new double[]{.8075,2040}),Map.entry("liquid_air",new double[]{.875,1970}),Map.entry("wastewater",new double[]{1,4180}),Map.entry("helium_recovery_feed",new double[]{.000437,2000}),Map.entry("ammonia_gas",new double[]{.00073,2060}),
         Map.entry("carbon_monoxide",new double[]{.0011644,1040}),Map.entry("carbon_dioxide",new double[]{.00182935,844}),
         
         Map.entry("helium_gas",new double[]{.000166,5190}),Map.entry("liquid_helium",new double[]{.125,5200}),
@@ -47,7 +47,7 @@ public final class FluidThermal {
         Map.entry("uranium_hexafluoride",474d),Map.entry("enriched_uranium_hexafluoride",474d),Map.entry("compact_enriched_uranium_hexafluoride",474d),Map.entry("depleted_uranium_hexafluoride",474d));
     /** Ideal-gas cp of the vapour of each liquid that can boil, J/kg·K at about 298-400 K and 1 atm; a liquid not listed uses the molar rule. */
     private static final Map<String,Double> VAPOUR_CP=Map.ofEntries(
-        Map.entry("water",2080d),Map.entry("warm_water",2080d),Map.entry("wastewater",2080d),Map.entry("deuterium_depleted_water",2080d),Map.entry("heavy_water",1710d),
+        Map.entry("water",2080d),Map.entry("warm_water",2080d),Map.entry("wastewater",2080d),
         Map.entry("ethanol",1424d),Map.entry("methanol",1375d),Map.entry("benzene",1055d),Map.entry("toluene",1124d),Map.entry("xylene",1180d),Map.entry("hexane",1660d),
         Map.entry("liquid_ammonia",2060d),Map.entry("liquid_nitrogen",1040d),Map.entry("liquid_air",1005d),Map.entry("liquid_oxygen",918d),Map.entry("liquid_helium",5190d),
         Map.entry("liquid_chlorine",478d),Map.entry("liquid_vinyl_chloride",860d),Map.entry("liquid_sulfur_dioxide",623d),Map.entry("liquid_propylene",1528d),

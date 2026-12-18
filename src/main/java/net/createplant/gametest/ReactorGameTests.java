@@ -591,7 +591,7 @@ public class ReactorGameTests {
     public static void everyFixedProcessRunsFromItsRealFeeds(GameTestHelper h) {
         var failures=new ArrayList<String>();
         for (ProcessRecipe recipe:ProcessRecipe.all()) {
-            if(recipe.module()==ProcessModule.GAS_CENTRIFUGE || recipe.module()==ProcessModule.FRACTION_SEPARATOR || recipe.module()==ProcessModule.GAS_LIQUID_SEPARATOR)continue;
+            if(recipe.module()==ProcessModule.FRACTION_SEPARATOR || recipe.module()==ProcessModule.GAS_LIQUID_SEPARATOR)continue;
             if (recipe.module()==ProcessModule.REACTION_VESSEL || recipe.module()==ProcessModule.CATALYST_UNIT) {
                 clear(h,ReactionTowerBlockEntity.MIN_LAYERS);
                 var tower=ReactionTowerGameTests.tower(h.getLevel(),h.absolutePos(BASE),ReactionTowerBlockEntity.MIN_LAYERS,new ItemStack(recipe.catalyst()));

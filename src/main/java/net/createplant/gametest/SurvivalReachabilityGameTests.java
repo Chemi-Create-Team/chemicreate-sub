@@ -48,7 +48,7 @@ public final class SurvivalReachabilityGameTests {
     private static final Set<String> LEGACY_ONLY = Set.of("raw_process_gas_bucket", "superheated_steam_bucket", "water_gas_bucket", "purified_syngas_bucket", "synthesis_gas_bucket");
 
     /** Made only by machines of the Atomics addon (converter, gas centrifuge, fuel cycle); the audit skips them while it is absent. */
-    private static final Set<String> ATOMICS_SOURCED = Set.of("heavy_water_bucket", "deuterium_depleted_water_bucket",
+    private static final Set<String> ATOMICS_SOURCED = Set.of(
         "helium_gas_bucket", "helium_recovery_feed_bucket", "uranyl_nitrate_hydrate", "plutonium_nitrate_crystals");
 
     private SurvivalReachabilityGameTests() { }
@@ -142,7 +142,6 @@ public final class SurvivalReachabilityGameTests {
         if (module == ProcessModule.GAS_LIQUID_SEPARATOR) return has(reached, "ammonia_separator");
         if (module == ProcessModule.FRACTION_SEPARATOR) return has(reached, "fractionating_column");
         if (module == ProcessModule.ABSORPTION_TRAYS) return has(reached, "large_absorption_tower");
-        if (module == ProcessModule.GAS_CENTRIFUGE) return has(reached, "gas_centrifuge");
         if (module == ProcessModule.REACTION_VESSEL || module == ProcessModule.CATALYST_UNIT) return has(reached, "reaction_tower", "reactor_separator_core");
         return module == ProcessModule.STIRRED_REACTOR && has(reached, "stirred_tank", "vessel_stirrer");
     }
