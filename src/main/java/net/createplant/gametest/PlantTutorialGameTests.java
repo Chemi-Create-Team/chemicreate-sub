@@ -149,7 +149,7 @@ public final class PlantTutorialGameTests {
             if(!state.getCompound("Properties").getString("width").equals("1") || data.getInt("Width")!=1)
                 issues.add(context+": a fractionator lesson must use the operating one-block-wide column");
             int height=data.getInt("Height");heights.putIfAbsent(owner,height);columns.merge(owner,1,Integer::sum);
-            if(height<2 || height>14 || at.getX()!=owner.getX() || at.getZ()!=owner.getZ() || at.getY()<owner.getY() || at.getY()>=owner.getY()+height)
+            if(height<2 || height>net.createplant.chemistry.DistillationProfile.MAX_HEIGHT || at.getX()!=owner.getX() || at.getZ()!=owner.getZ() || at.getY()<owner.getY() || at.getY()>=owner.getY()+height)
                 issues.add(context+": fractionator cell/controller coordinates are inconsistent");
         }
         for(var column:columns.entrySet())if(column.getValue()!=heights.get(column.getKey()))

@@ -150,9 +150,8 @@ public final class ManufacturingPonderGameTests {
                     if (!process.kind().equals("column")) continue;
                     boolean air = process.recipe().equals("operation:air_separation");
                     String id = air ? "air" : process.recipe().substring("process:".length());
-                    // ponder: the lesson structures still show the former heights (the .nbt are regenerated separately), so the lesson is checked at the height it draws.
                     int required = net.createplant.chemistry.DistillationProfile.requiredHeight(id), height = process.height() - 2;
-                    helper.assertTrue(height >= 2 && height <= required, "A lesson column is not taller than the minimum: " + id);
+                    helper.assertTrue(height == required, "A lesson column draws exactly the minimum height: " + id + " " + height + " / " + required);
                     var origin = new net.minecraft.core.BlockPos(process.offset() + 5, 1, 5);
                     long cells = blocks.entrySet().stream().filter(entry -> entry.getValue().getString("Name").equals(CreatePlant.MOD_ID + ":fractionating_column")
                         && entry.getKey().getX() >= process.offset() && entry.getKey().getX() < process.offset() + process.width()).count();
@@ -160,10 +159,17 @@ public final class ManufacturingPonderGameTests {
                     int inlet = net.createplant.chemistry.DistillationProfile.feedLayer(height);
                     helper.assertTrue(blocks.get(origin.above(inlet)).getCompound("Properties").getString("inlet").equals("1"), "Feed uses the real east port: " + id);
                     int cuts = air ? 3 : net.createplant.chemistry.DistillationProfile.fraction(id).outputs().size();
+                    int pipes = 0;
+                    for (int layer = 0; layer < height; layer++) {
+                        var port = blocks.get(origin.above(layer).north());
+                        if (port != null && port.getString("Name").equals("create:smart_fluid_pipe")) pipes++;
+                    }
+                    helper.assertTrue(pipes == cuts, "Only the real cuts have an outlet pipe: " + id);
                     for (int slot = 1; slot <= cuts; slot++) {
-                        int layer = air ? (height >= net.createplant.chemistry.DistillationProfile.AIR_HEIGHT ? new int[]{0, 10, 14}[slot - 1] * (height - 1) / (net.createplant.chemistry.DistillationProfile.AIR_HEIGHT - 1) : new int[]{0, 9, 13}[slot - 1])
+                        final int number = slot, tall = height;
+                        int layer = air ? java.util.stream.IntStream.range(0, height).filter(l -> net.createplant.chemistry.DistillationProfile.outlet(l, tall) == number).findFirst().orElse(-1)
                             : net.createplant.chemistry.DistillationProfile.fractionLayer(slot, height, cuts);
-                        helper.assertTrue(blocks.get(origin.above(layer).north()).getString("Name").equals("create:smart_fluid_pipe"), "Each cut has a separate north pipe: " + id);
+                        helper.assertTrue(layer >= 0 && blocks.get(origin.above(layer).north()).getString("Name").equals("create:smart_fluid_pipe"), "Each cut has a separate north pipe: " + id);
                     }
                 }
             }

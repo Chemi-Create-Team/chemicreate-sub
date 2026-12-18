@@ -3009,7 +3009,7 @@
     "id": "manufacturing_air",
     "family": "air",
     "size": 11,
-    "height": 16,
+    "height": 17,
     "components": [
       "air_gas_bucket",
       "argon_gas_bucket",
@@ -3122,7 +3122,7 @@
           "recipe": "operation:air_separation",
           "offset": 64,
           "width": 11,
-          "height": 16,
+          "height": 17,
           "machine": [
             5,
             1,
@@ -3135,7 +3135,7 @@
           ],
           "output": [
             5,
-            14,
+            15,
             4
           ]
         }
@@ -3447,7 +3447,7 @@
     "id": "manufacturing_nitric_fertilizer",
     "family": "nitric_fertilizer",
     "size": 9,
-    "height": 9,
+    "height": 10,
     "components": [
       "ammonium_nitrate",
       "ammonium_sulfate",
@@ -3529,7 +3529,7 @@
           "recipe": "process:separate_nitric_oxide",
           "offset": 64,
           "width": 11,
-          "height": 4,
+          "height": 10,
           "machine": [
             5,
             1,
@@ -3537,12 +3537,12 @@
           ],
           "input": [
             6,
-            2,
+            3,
             5
           ],
           "output": [
             5,
-            2,
+            8,
             4
           ]
         }
@@ -4249,7 +4249,7 @@
     "id": "manufacturing_petrochemical_feedstocks",
     "family": "polymers",
     "size": 11,
-    "height": 7,
+    "height": 17,
     "components": [
       "createdieselgenerators:crude_oil_bucket",
       "createdieselgenerators:gasoline_bucket",
@@ -4309,7 +4309,7 @@
           "recipe": "process:distill_crude",
           "offset": 32,
           "width": 11,
-          "height": 7,
+          "height": 17,
           "machine": [
             5,
             1,
@@ -4322,7 +4322,7 @@
           ],
           "output": [
             5,
-            5,
+            15,
             4
           ]
         }
@@ -4430,7 +4430,7 @@
           "recipe": "process:separate_olefins",
           "offset": 128,
           "width": 11,
-          "height": 4,
+          "height": 10,
           "machine": [
             5,
             1,
@@ -4438,12 +4438,12 @@
           ],
           "input": [
             6,
-            2,
+            3,
             5
           ],
           "output": [
             5,
-            2,
+            8,
             4
           ]
         }
@@ -5104,7 +5104,7 @@
     "id": "manufacturing_fuel_refining",
     "family": "fuel_refining",
     "size": 11,
-    "height": 7,
+    "height": 17,
     "components": [
       "createdieselgenerators:diesel_bucket",
       "heavy_oil_bucket",
@@ -5214,7 +5214,7 @@
           "recipe": "process:separate_hydrotreater_effluent",
           "offset": 96,
           "width": 11,
-          "height": 5,
+          "height": 17,
           "machine": [
             5,
             1,
@@ -5227,7 +5227,7 @@
           ],
           "output": [
             5,
-            3,
+            15,
             4
           ]
         }
@@ -5304,7 +5304,7 @@
           "recipe": "process:separate_hydrocracker_effluent",
           "offset": 128,
           "width": 11,
-          "height": 6,
+          "height": 17,
           "machine": [
             5,
             1,
@@ -5317,7 +5317,7 @@
           ],
           "output": [
             5,
-            4,
+            15,
             4
           ]
         }
@@ -7851,7 +7851,7 @@
     "id": "manufacturing_potions",
     "family": "potions",
     "size": 11,
-    "height": 9,
+    "height": 17,
     "components": [
       "minecraft:potion",
       "stirred_tank"
@@ -7899,7 +7899,7 @@
           "recipe": "process:distill_swiftness_extract",
           "offset": 32,
           "width": 11,
-          "height": 5,
+          "height": 17,
           "machine": [
             5,
             1,
@@ -7912,7 +7912,7 @@
           ],
           "output": [
             5,
-            3,
+            15,
             4
           ]
         }

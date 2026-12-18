@@ -729,3 +729,12 @@ The atomics, armory and logistics addons are deleted (restore from git history, 
 - ゲームテストは新しい高さで塔を組み、必要高さ（2製品=8、3製品以上=15、空気=15）と上限（31段はクランプ・拒否）を検証します。
 - Ponder の .nbt は未変更のため、旧い高さの塔が残っています（再生成は別作業）。
 - 製品が 5 つより少ない塔は、25 段基準の抜き出し位置（25・21・15・9・1 段）から均等に選ぶようにした。2 製品なら最上段と最下段から出る。
+
+## 0.59.1 Ponder の蒸留塔を新しい高さに
+
+- 蒸留塔の Ponder を 0.59.0 の高さ規則に合わせた: 原油・合成原油・製造チュートリアルの 3 製品以上は 15 段、2 製品（NO/水、CO/H2、オレフィン分離）は 8 段、空気分離は 15 段。
+- `FractionationPonderScenes` は高さを `DistillationProfile.requiredHeight` / `AIR_HEIGHT` から取り、出口は `fractionLayer` / `outlet` の層、入口は `feedLayer` に置く。表示倍率とオフセットも高さで決める（10 段超は縮小）。
+- `plant/fractionating_column*.nbt` と `manufacturing_{air,nitric_fertilizer,petrochemical_feedstocks,fuel_refining,potions}.nbt` の塔を作り直し、出口の配管・ポンプ・タンクと入口を新しい層へ移した。`tutorials.json` の `height` と各 `process` も更新。
+- `manufacturing_carbon_oxides.nbt` の 2 段の塔は、どのステップからも使われていない残り（触媒ステップは offset 32）なので変更していない。
+- ゲームテスト `fractionationLessonsUseMinimumHeightAndRealPorts` を厳格に戻した（描画高さ == 必要高さ、出口は実際の層、余分な出口配管なし）。`ColumnConsolidationGameTests` の絵コンテ試験は、15 段になった nbt をそのまま読む形に簡略化した。
+- `mod_version` を 0.59.1 に更新。

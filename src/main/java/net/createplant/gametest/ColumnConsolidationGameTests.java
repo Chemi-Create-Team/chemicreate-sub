@@ -61,13 +61,10 @@ public class ColumnConsolidationGameTests {
             var blocks=structure.getList("blocks",net.minecraft.nbt.Tag.TAG_COMPOUND);
             for(int i=0;i<blocks.size();i++) {
                 var block=blocks.getCompound(i);var coordinates=block.getList("pos",net.minecraft.nbt.Tag.TAG_INT);
-                // The storyboard column is shorter than a crude tower needs: its five outlet rigs move to the cut layers of a 15-layer column.
-                int y=coordinates.getInt(1);if(coordinates.getInt(2)<=12 && y>=1 && y<=5)y=rigRow(5-y)+1;
-                h.setBlock(origin.offset(coordinates.getInt(0),y,coordinates.getInt(2)),
+                h.setBlock(origin.offset(coordinates.getInt(0),coordinates.getInt(1),coordinates.getInt(2)),
                     net.minecraft.nbt.NbtUtils.readBlockState(h.getLevel().holderLookup(net.minecraft.core.registries.Registries.BLOCK),palette.getCompound(block.getInt("state"))));
             }
         }
-        for(int y=6;y<=DistillationProfile.MULTI_HEIGHT;y++)h.setBlock(origin.offset(8,y,13),CEDistillation.COLUMN.get().defaultBlockState());
         ((FractionatingColumnBlockEntity)h.getBlockEntity(origin.offset(8,DistillationProfile.MULTI_HEIGHT,13))).rebuild();
         var owner=((FractionatingColumnBlockEntity)h.getBlockEntity(origin.offset(8,1,13))).getControllerBE();
         var recipe=DistillationProfile.fraction("distill_crude");
