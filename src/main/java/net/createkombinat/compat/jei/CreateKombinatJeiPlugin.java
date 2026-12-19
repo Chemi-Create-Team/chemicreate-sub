@@ -60,7 +60,7 @@ public class CreateKombinatJeiPlugin implements IModPlugin {
     private static List<Kind> kinds() {
         if (kinds == null) kinds = List.of(
             new Kind("stirred_reactor", "plant/reactor_plant_stirred", CEReactor.STIRRER.get(), CETransport.STIRRED_TANK.get(), CETransport.COVERED_STIRRED_TANK.get(), CEReactor.STIRRER.get(), AllBlocks.BLAZE_BURNER.get()),
-            new Kind("reaction_vessel", "plant/reaction_tower", CEReactor.TRAY.get(), CETransport.REACTION_TOWER.get(), CEReactor.TRAY.get()),
+            new Kind("reaction_vessel", "plant/reaction_tower", CETransport.REACTION_TOWER.get(), CETransport.REACTION_TOWER.get()),
             new Kind("fractionating_column", "plant/fractionating_column", CEDistillation.COLUMN.get(), CEDistillation.COLUMN.get()),
             new Kind("cell_electrolysis", "plant/electrolysis_cell", CEElectrolysis.CELL.get(), CEElectrolysis.CONTROLLER.get(), CEElectrolysis.ELECTRODE_PLATE.get(), CEElectrolysis.CELL.get()),
             new Kind("solar_salt", "plant/open_tank", CEBlocks.TANK_CASING.get(), CEBlocks.TANK_CASING.get()),
@@ -69,7 +69,7 @@ public class CreateKombinatJeiPlugin implements IModPlugin {
             new Kind("electrolysis_furnace", "plant/electrolysis_furnace", CEFurnace.BUSBAR.get(), CEFurnace.BUSBAR.get(), CEFurnace.SHELL.get(), CEFurnace.ANODE.get()),
             new Kind("gas_compression", "chemistry/centrifugal_compressor", CEProcessBlocks.CENTRIFUGAL_COMPRESSOR.get(), CEProcessBlocks.CENTRIFUGAL_COMPRESSOR.get()),
             new Kind("gas_expansion", "chemistry/expansion_turbine", CEProcessBlocks.EXPANSION_TURBINE.get(), CEProcessBlocks.EXPANSION_TURBINE.get()),
-            new Kind("haber_bosch", "plant/reaction_tower", CETransport.REACTION_TOWER.get(), CETransport.REACTION_TOWER.get(), CEReactor.TRAY.get(), CEItems.IRON_CATALYST.get()),
+            new Kind("haber_bosch", "plant/reaction_tower", CETransport.REACTION_TOWER.get(), CETransport.REACTION_TOWER.get(), CEItems.IRON_CATALYST.get()),
             new Kind("absorption_tower", "plant/large_absorption_tower", CEReactor.LARGE_ABSORPTION_TOWER.get(), CEReactor.LARGE_ABSORPTION_TOWER.get()),
             new Kind("entrained_gasification", "plant/entrained_gasifier", CEGasifier.GASIFIER.get(), CEGasifier.GASIFIER.get(), AllBlocks.BLAZE_BURNER.get()),
             new Kind("spraying", "plant/agricultural_sprayer_gantry", CEAgriculture.SPRAYER.get(), CEAgriculture.SPRAYER.get()),

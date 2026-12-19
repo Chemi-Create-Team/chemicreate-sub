@@ -295,7 +295,6 @@ public final class ManufacturingPonderScenes {
         }
         var lookup = scene.world().getHolderLookupProvider();
         for (int y = 0; y < layers; y++) scene.world().modifyBlockEntityNBT(util.select().position(owner.above(y)), ReactionTowerBlockEntity.class, tag -> {
-            tag.putBoolean("Basket", true);
             if (recipe != null && !recipe.catalyst().isEmpty()) tag.put("Catalyst", recipe.catalyst().copyWithCount(1).save(lookup));
         });
         scene.world().modifyBlockEntityNBT(util.select().position(owner), ReactionTowerBlockEntity.class, tag -> {

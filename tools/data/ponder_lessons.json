@@ -3924,11 +3924,6 @@
     "ja_jp": "天井の真ん中を素手で右クリックするとハッチが開きます。反応棚段と触媒は開いている間だけ入れられます。開けると中の気体は外へ抜けます。ハッチは塔の正面から奥へ向かって開きます。",
     "zh_cn": "空手右键点击塔顶中央打开舱口。只有打开时才能放入塔板和催化剂，打开时内部气体会排出。舱口从塔的正面向后掀起。"
   },
-  "reaction_tower.baskets": {
-    "en_us": "Use reaction trays on the open hatch. One drops into each layer, from the bottom up.",
-    "ja_jp": "開いたハッチに反応棚段を使うと、下の段から1段に1個ずつ入ります。",
-    "zh_cn": "对打开的舱口使用反应塔板，会从下往上每层放入一个。"
-  },
   "reaction_tower.catalyst": {
     "en_us": "Put the same catalyst onto every tray through the hatch, or with a funnel on top, then close the hatch to run. The catalyst decides the reaction; trays without catalyst run reactions that need none, or heat a solid feed from the funnels on the bottom layer's sides.",
     "ja_jp": "すべての反応棚段に同じ触媒を、ハッチから手で、または上面のファンネルで入れ、ハッチを閉じると運転します。触媒で反応が決まります。触媒のない棚段では、触媒の要らない反応か、最下段側面のファンネルから入れた固体の加熱反応を行います。",
@@ -3958,36 +3953,6 @@
     "en_us": "Goggles show the stop reason first. A diamond marks the current stage, and filled cells mark the recipe range.",
     "ja_jp": "停止理由はゴーグルの最上段に表示されます。◆が現在の段階、■がレシピの適正範囲です。",
     "zh_cn": "护目镜首先显示停机原因。◆标出当前档位，■表示配方允许的范围。"
-  },
-  "reaction_tower_separator.title": {
-    "en_us": "Reaction tower as a separator",
-    "ja_jp": "反応塔を気液分離に使う",
-    "zh_cn": "将反应塔用作气液分离器"
-  },
-  "reaction_tower_separator.mode": {
-    "en_us": "Without reaction trays the reaction tower is a high-pressure gas-liquid separator. Each layer runs one batch at a time.",
-    "ja_jp": "反応棚段を入れない反応塔は、高圧気液分離タンクになります。1段につき1バッチを同時に処理します。",
-    "zh_cn": "不装反应塔板的反应塔是高压气液分离罐，每层同时处理1批。"
-  },
-  "reaction_tower_separator.feed": {
-    "en_us": "Pipe the mixture into a side of the bottom layer, such as cooled synthesis gas from the ammonia loop.",
-    "ja_jp": "アンモニア合成の冷えた合成混合ガスなどを、最下段の側面から入れます。",
-    "zh_cn": "将氨合成的冷却合成混合气等从最底层侧面送入。"
-  },
-  "reaction_tower_separator.liquid": {
-    "en_us": "The liquid collects at the bottom and leaves from a side of the bottom layer.",
-    "ja_jp": "液体は下にたまり、最下段の側面から出ます。",
-    "zh_cn": "液体积聚在底部，从最底层侧面排出。"
-  },
-  "reaction_tower_separator.gas": {
-    "en_us": "The gas leaves from a side of the top layer.",
-    "ja_jp": "気体は最上段の側面から出ます。",
-    "zh_cn": "气体从最顶层侧面排出。"
-  },
-  "reaction_tower_separator.window": {
-    "en_us": "While it separates, the sight glasses in the middle of each side open, showing the liquid level inside.",
-    "ja_jp": "分離している間は、各面の中央ののぞき窓が開き、中の液面が見えます。",
-    "zh_cn": "分离期间，各面中央的观察窗打开，可看到内部液面。"
   },
   "reaction_tower.gauges": {
     "en_us": "On the front, the side that faced you as you placed it, each layer with a tray shows its temperature on the left. The gauge on the right, second from the bottom, shows the loop pressure: 15 to 25 MPa.",

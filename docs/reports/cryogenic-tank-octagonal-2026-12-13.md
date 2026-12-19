@@ -792,3 +792,12 @@ The atomics, armory and logistics addons are deleted (restore from git history, 
 
 - 大型フライホイールの色違い 15 種を削除（旧ワールドでは通常の大型フライホイールになる）。染色の Ponder 手順も削除。
 - 大型フライホイール・計装リンク・反応塔の計器・施設建設機のモデル/テクスチャ/GUI は Create の素材を参照する形にし、コピーや改変したファイルを同梱しない。LICENSE と create-assets.md を更新。
+
+## 0.63.2 説明書の本を削除（2026-12-19）
+
+- 初回参加で実績「Create: Kombinat」の報酬として配っていた説明書（記入済みの本）を削除した。報酬のルートテーブル、本と鉄インゴットのレシピ、`book.create_kombinat.manual.*` の翻訳（各言語21キー）も削除。実績ツリーは残す。
+- ゲームテスト `theGuideTreeLoadsWithoutAManualBook` で、レシピと参加報酬がないことを確認する。
+- 反応棚段（`reactor_separator_core`、旧称 触媒バスケット）をアイテムとして削除し、反応塔の各段に常に内蔵した（モデルだけ残す）。棚段なしで高圧気液分離タンクとして動くモードは廃止（気液分離は気液分離器で行う）。触媒なしの塔は無触媒の反応だけ行う。ハッチとレンチは触媒の出し入れだけ。分離モードのPonder（reaction_tower_separator）と棚段を入れる手順も削除。ゲームテスト `aFreshTowerHasATrayInEveryLayerAndNeverSeparatesGasFromLiquid` を追加。
+- JEIのカテゴリ名「アンモニア分離器」を、ブロック名と同じ「気液分離器」に統一。
+- 電解炉の陽極とブスバーのアイテムアイコンがクリエイティブタブのスロットからはみ出していたため、GUI表示の縮尺を設定。
+- Ponder `smart_control_pressure` の題（`.header`）が翻訳になく、キーのまま表示されていたのを修正。

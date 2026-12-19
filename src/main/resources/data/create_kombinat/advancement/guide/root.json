@@ -18,10 +18,5 @@
     "joined": {
       "trigger": "minecraft:tick"
     }
-  },
-  "rewards": {
-    "loot": [
-      "create_kombinat:gameplay/manual"
-    ]
   }
 }

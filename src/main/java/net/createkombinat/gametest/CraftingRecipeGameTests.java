@@ -35,8 +35,8 @@ import net.neoforged.neoforge.gametest.*;
 public class CraftingRecipeGameTests {
     private static final List<String> ADVANCED = List.of("large_flywheel", "high_pressure_turbine_blade",
         "low_pressure_turbine_blade", "cooling_fan", "cubic_press");
-    /** Everything the metal refining needs: stirred tank, reaction trays with the oxidation catalyst, absorption tower, electrolyzer and electrolysis furnace. */
-    private static final List<String> REFINING = List.of("reactor_impeller", "vessel_stirrer", "reactor_separator_core", "stirred_tank", "large_absorption_tower",
+    /** Everything the metal refining needs: stirred tank, the oxidation catalyst, absorption tower, electrolyzer and electrolysis furnace. */
+    private static final List<String> REFINING = List.of("reactor_impeller", "vessel_stirrer", "stirred_tank", "large_absorption_tower",
         "oxidation_catalyst", "iron_catalyst", "electrolysis_cell", "electrolysis_cell_controller", "electrolysis_electrode_head", "asbestos_wrapped_electrode", "electrolysis_furnace_shell", "electrolysis_furnace_anode", "electrolysis_furnace_busbar",
         "sulfur_dust", "stainless_steel_pipe");
 
@@ -98,7 +98,7 @@ public class CraftingRecipeGameTests {
             h.assertTrue(!BuiltInRegistries.BLOCK.containsKey(id) && !BuiltInRegistries.ITEM.containsKey(id) && manager.byKey(id).isEmpty(),
                 "The retired drive has no registered block, item or recipe: " + id);
         }
-        for (String name : List.of("stirred_tank", "reactor_impeller", "vessel_stirrer", "reactor_separator_core", "large_absorption_tower"))
+        for (String name : List.of("stirred_tank", "reactor_impeller", "vessel_stirrer", "large_absorption_tower"))
             h.assertTrue(BuiltInRegistries.ITEM.containsKey(CreateKombinat.location(name)), "The current vessel, internal, tower or heat exchanger remains registered: " + name);
         h.assertTrue(manager.byKey(CreateKombinat.location("iron_tank")).isPresent() && manager.byKey(CreateKombinat.location("stirred_tank")).isPresent()
             && manager.byKey(CreateKombinat.location("stirred_tank_from_stainless_tank")).isEmpty(), "Iron and stirred tanks have their own recipes");

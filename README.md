@@ -29,7 +29,7 @@ Minecraft 1.21.1 / NeoForge 向けの Create 6.0.10 アドオンです（mod ID 
 - **電力**：[電力（CEE接続）](docs/electric-power.md)、[電池](docs/batteries.md)、[燃料電池](docs/fuel-cell.md)、[送電鉄塔](docs/transmission-tower.md)、[発電所補機](docs/power-plant-expansion.md)、[CDG統合](docs/diesel-generators-integration.md)。
 - **建設・保管**：[施設建設機](docs/facility-constructor.md)、[保管庫ハッチ](docs/vault-hatch.md)、[クァーリー](docs/quarry.md)、[閃緑岩ケーシング](docs/diorite-casing.md)、[セメントと工業建材](docs/industrial-building-materials.md)。
 
-すべての設備には、Create標準のPonderで組み立て・接続・運転を確認できる案内があります（[PONDER_GUIDE.md](PONDER_GUIDE.md)）。ゲーム内の説明書と進行の実績は[docs/manual.md](docs/manual.md)、他のMODから使うAPIは[docs/api.md](docs/api.md)にあります。
+すべての設備には、Create標準のPonderで組み立て・接続・運転を確認できる案内があります（[PONDER_GUIDE.md](PONDER_GUIDE.md)）。進行の実績は[docs/manual.md](docs/manual.md)、他のMODから使うAPIは[docs/api.md](docs/api.md)にあります。
 
 ## インストール
 

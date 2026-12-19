@@ -124,7 +124,7 @@ public final class SurvivalReachabilityGameTests {
         if (module == ProcessModule.GAS_LIQUID_SEPARATOR) return has(reached, "ammonia_separator");
         if (module == ProcessModule.FRACTION_SEPARATOR) return has(reached, "fractionating_column");
         if (module == ProcessModule.ABSORPTION_TRAYS) return has(reached, "large_absorption_tower");
-        if (module == ProcessModule.REACTION_VESSEL || module == ProcessModule.CATALYST_UNIT) return has(reached, "reaction_tower", "reactor_separator_core");
+        if (module == ProcessModule.REACTION_VESSEL || module == ProcessModule.CATALYST_UNIT) return has(reached, "reaction_tower");
         return module == ProcessModule.STIRRED_REACTOR && has(reached, "stirred_tank", "vessel_stirrer");
     }
     private static boolean addFixedProcesses(Set<Item> items, Set<Object> fluids) {

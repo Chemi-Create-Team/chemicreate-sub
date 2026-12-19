@@ -29,8 +29,6 @@ public final class CEReactor {
     private static final DeferredRegister.Blocks BLOCKS=DeferredRegister.createBlocks(CreateKombinat.MOD_ID);
     private static final DeferredRegister.Items ITEMS=DeferredRegister.createItems(CreateKombinat.MOD_ID);
     private static final DeferredRegister<BlockEntityType<?>> TYPES=DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE,CreateKombinat.MOD_ID);
-    /** Fitted in each layer of the reaction tower: it holds the layer's catalyst, or the solid feed of a heated gas-solid reaction. */
-    public static final DeferredItem<Item> TRAY=ITEMS.registerSimpleItem("reactor_separator_core");
     /** What the stirrer under a stirred tank is built from. */
     public static final DeferredItem<Item> IMPELLER=ITEMS.registerSimpleItem("reactor_impeller");
     private static BlockBehaviour.Properties properties() { return BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).noOcclusion(); }

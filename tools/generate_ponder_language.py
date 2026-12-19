@@ -11,7 +11,7 @@ HEADERS.update({scene: scene + '.title' for scene in (
     'transmission_tower', 'entrained_gasifier', 'wet_processing', 'two_phase_separation', 'chemical_mixtures', 'seasonal_thermal', 'ore_recovery', 'electrowinning', 'material_pump', 'vault_hatch', 'portable_sprayers', 'steam_gun', 'steam_hammer', 'fluorite_sources', 'gantry_crane', 'fuel_pool', 'crane_refuelling', 
     'pipe_configurator', 'quarry_frame', 'horizontal_tank', 
     'natural_draft_tower', 'condenser_loop', 'fuel_cycle', 'stirred_tank_vessel',
-    'stirred_tank_vessel_2x2', 'vessel_internals', 'large_absorption_tower', 'reaction_tower', 'reaction_tower_separator', 'vessel_basin', 'vessel_maintenance', 'diorite_casing', 
+    'stirred_tank_vessel_2x2', 'vessel_internals', 'large_absorption_tower', 'reaction_tower', 'vessel_basin', 'vessel_maintenance', 'diorite_casing', 
     'flare_stack', 'smart_control_pipe', 'instrument_panel', 'gas_centrifuge', 'cubic_press', 'facility_constructor', 'electrolysis_cell', 'fractionating_column_binary', 'fractionating_column_air', 'helium_cold_box')})
 
 HEADERS.update({'fertilizer_cycle': 'fertilizer_cycle.title', 'fertilizer_industry': 'fertilizer_industry.title'})

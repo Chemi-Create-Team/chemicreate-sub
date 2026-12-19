@@ -9,7 +9,6 @@ import net.createkombinat.block.ReactionTowerBlock;
 import net.createkombinat.chemistry.ProcessModule;
 import net.createkombinat.chemistry.ProcessRecipe;
 import net.createkombinat.compat.display.MachineReadings;
-import net.createkombinat.registry.CEReactor;
 import net.createkombinat.registry.CETransport;
 import net.createkombinat.thermal.FluidMaterials;
 import net.createkombinat.thermal.FluidState;
@@ -34,11 +33,11 @@ import net.neoforged.neoforge.items.IItemHandler;
 
 /**
  * One block of a reaction tower, a 3x3 Create tank three to twelve layers high, with a sight glass in the middle of each side. The centre block of each
- * layer keeps that layer's reaction tray and the catalyst on it. The
+ * layer keeps the catalyst on that layer's built-in reaction tray. The
  * bottom centre owns the process and its fluids, so they stay put when the tower grows. Each layer whose tray holds a working catalyst runs one batch of
- * the catalytic recipe its catalyst and feed select. Without trays the tower is a high-pressure gas-liquid separator, one batch per layer. Fluid feed enters the outer sides of the
- * bottom layer and, in a reactor, rises along the shell to meet the beds from the top; products leave the bottom layer, at its outer sides or under
- * its centre, except a separator's gases, which leave the top layer. Catalysts go in and spent ones come out through the top. The owner also keeps the readings of the tower's gauges: the loop pressure and the
+ * the catalytic recipe its catalyst and feed select. Fluid feed enters the outer sides of the
+ * bottom layer and rises along the shell to meet the beds from the top; products leave the bottom layer, at its outer sides or under
+ * its centre. Catalysts go in and spent ones come out through the top. The owner also keeps the readings of the tower's gauges: the loop pressure and the
  * temperature of each layer.
  */
 public class ReactionTowerBlockEntity extends PlantFluidTankBlockEntity implements net.createkombinat.control.ProcessMeasurable, net.createkombinat.client.GoggleSpec.Source {
@@ -71,8 +70,6 @@ public class ReactionTowerBlockEntity extends PlantFluidTankBlockEntity implemen
     private String lastRecipe = "";
     private final float[] temperatures = new float[MAX_LAYERS];
     private String status = "unformed";
-    /** Kept by the centre block of each layer: whether it has a tray. */
-    private boolean tray;
     /** The length of the batch under way, for the goggles. Kept by the owner. */
     private int cycle;
     /** The side that faces whoever placed this block; the bottom centre's is the side its gauges are on. */
@@ -97,7 +94,6 @@ public class ReactionTowerBlockEntity extends PlantFluidTankBlockEntity implemen
         if (recipes == null) recipes = ProcessRecipe.all().stream().filter(recipe -> recipe.catalyst() != Items.AIR || recipe.module() == ProcessModule.REACTION_VESSEL).toList();
         return recipes;
     }
-    public static boolean tray(ItemStack stack) { return stack.is(CEReactor.TRAY.get()); }
     public static boolean catalyst(ItemStack stack) { return !stack.isEmpty() && recipes().stream().anyMatch(recipe -> stack.is(recipe.catalyst())); }
     private static boolean spent(ItemStack stack) { return stack.isDamageableItem() && stack.getDamageValue() >= stack.getMaxDamage(); }
 
@@ -132,9 +128,8 @@ public class ReactionTowerBlockEntity extends PlantFluidTankBlockEntity implemen
         return worldPosition.equals(base()) ? new net.minecraft.world.phys.AABB(worldPosition).expandTowards(0, layers() + .5, 0).inflate(1.5, 0, 1.5) : super.createRenderBoundingBox();
     }
     public int layers() { return getControllerBE() == null ? 0 : getControllerBE().getHeight(); }
-    /** The centre block of a layer, which keeps its tray and catalyst. Called on the owner. */
+    /** The centre block of a layer, which keeps its catalyst. Called on the owner. */
     public ReactionTowerBlockEntity layer(int y) { return part(worldPosition.above(y)); }
-    public boolean hasTray() { return tray; }
     public Direction front() { return front; }
     public void face(Direction front) {
         if (this.front == front) return;
@@ -171,12 +166,12 @@ public class ReactionTowerBlockEntity extends PlantFluidTankBlockEntity implemen
     @Override public net.createkombinat.client.GoggleSpec.Readout readout() { return net.createkombinat.client.GoggleSpec.tower(this); }
     public int progress() { return progress; }
     public int cycleTicks() { return cycle; }
-    /** The trays in the tower, how many hold a working catalyst, and the most batches left in one: {trays, working, life}. */
+    /** The layers in the tower, how many hold a working catalyst, and the most batches left in one: {trays, working, life}. */
     public int[] trayCounts() {
         int trays = 0, working = 0, life = 0;
         for (int y = 0; y < layers(); y++) {
             var layer = layer(y);
-            if (layer == null || !layer.tray) continue;
+            if (layer == null) continue;
             trays++;
             if (!layer.catalyst.isEmpty() && !spent(layer.catalyst)) { working++;life = Math.max(life, layer.catalyst.getMaxDamage() - layer.catalyst.getDamageValue()); }
         }
@@ -185,8 +180,8 @@ public class ReactionTowerBlockEntity extends PlantFluidTankBlockEntity implemen
     public FluidStack tank(int slot) { return tanks[slot].copy(); }
 
     private void changed() { syncNeeded = true;setChanged(); }
-    private void setLayer(boolean tray, ItemStack catalyst) {
-        this.tray = tray;this.catalyst = catalyst;
+    private void setLayer(ItemStack catalyst) {
+        this.catalyst = catalyst;
         layerChanged();
     }
     private void layerChanged() {
@@ -195,20 +190,17 @@ public class ReactionTowerBlockEntity extends PlantFluidTankBlockEntity implemen
         if (owner != null) owner.syncNeeded = true;
     }
 
-    /** Whether a tray or a catalyst can go in now. Called on the owner. */
+    /** Whether a catalyst can go in now. Called on the owner. */
     public boolean canInsert(ItemStack stack) { return slotFor(stack) != null; }
     private ReactionTowerBlockEntity slotFor(ItemStack stack) {
-        boolean asTray = tray(stack);
-        // The first tray turns a separator into a reactor, so it waits until the separator is empty.
-        if (asTray && !hasTrays() && holdsFluid()) return null;
-        if (!asTray && (!catalyst(stack) || !stack.is(catalystType(stack.getItem())))) return null;
+        if (!catalyst(stack) || !stack.is(catalystType(stack.getItem()))) return null;
         for (int y = 0; y < layers(); y++) {
             var layer = layer(y);
-            if (layer != null && (asTray ? !layer.tray : layer.tray && layer.catalyst.isEmpty())) return layer;
+            if (layer != null && layer.catalyst.isEmpty()) return layer;
         }
         return null;
     }
-    /** The catalyst the loaded trays share, or the offered one when there is none yet. Called on the owner. */
+    /** The catalyst the loaded layers share, or the offered one when there is none yet. Called on the owner. */
     private Item catalystType(Item offered) {
         for (int y = 0; y < layers(); y++) { var layer = layer(y); if (layer != null && !layer.catalyst.isEmpty()) return layer.catalyst.getItem(); }
         return offered;
@@ -216,31 +208,13 @@ public class ReactionTowerBlockEntity extends PlantFluidTankBlockEntity implemen
     public BlockPos insert(ItemStack stack) {
         var layer = slotFor(stack);
         if (layer == null) throw new IllegalStateException("No layer takes " + stack);
-        if (tray(stack)) layer.setLayer(true, layer.catalyst); else layer.setLayer(true, stack);
+        layer.setLayer(stack);
         return layer.getBlockPos();
     }
-    public boolean hasTrays() {
-        for (int y = 0; y < layers(); y++) { var layer = layer(y); if (layer != null && layer.tray) return true; }
-        return false;
-    }
-    /**
-     * Takes out the highest catalyst; when none is left, the highest tray. Called on the owner.
-     */
+    /** Takes out the highest catalyst. Called on the owner. */
     public ItemStack takeTop() {
-        for (int y = layers() - 1; y >= 0; y--) { var layer = layer(y); if (layer != null && !layer.catalyst.isEmpty()) { var taken = layer.catalyst;layer.setLayer(true, ItemStack.EMPTY);return taken; } }
-        for (int y = layers() - 1; y >= 0; y--) {
-            var layer = layer(y);
-            if (layer == null || !layer.tray) continue;
-            // Likewise the last tray stays while the reactor still holds fluid.
-            if (holdsFluid() && trays() == 1) return ItemStack.EMPTY;
-            layer.setLayer(false, ItemStack.EMPTY);return trayStack();
-        }
+        for (int y = layers() - 1; y >= 0; y--) { var layer = layer(y); if (layer != null && !layer.catalyst.isEmpty()) { var taken = layer.catalyst;layer.setLayer(ItemStack.EMPTY);return taken; } }
         return ItemStack.EMPTY;
-    }
-    private int trays() {
-        int count = 0;
-        for (int y = 0; y < layers(); y++) { var layer = layer(y); if (layer != null && layer.tray) count++; }
-        return count;
     }
     private boolean holdsFluid() {
         for (var tank : tanks) if (!tank.isEmpty()) return true;
@@ -248,14 +222,12 @@ public class ReactionTowerBlockEntity extends PlantFluidTankBlockEntity implemen
     }
     /** Called on the owner: its fluids live in the bottom centre, so the tower must not be rebuilt round a new controller while it holds any. */
     public boolean blocksControllerMove() { return holdsFluid(); }
-    private static ItemStack trayStack() { return new ItemStack(CEReactor.TRAY.get()); }
 
-    /** Drops this block's tray and catalyst and releases the gas the owner held. */
+    /** Drops this block's catalyst and releases the gas the owner held. */
     public void removed() {
         double x = worldPosition.getX() + .5, y = worldPosition.getY() + .5, z = worldPosition.getZ() + .5;
-        if (tray) Containers.dropItemStack(level, x, y, z, trayStack());
         if (!catalyst.isEmpty()) Containers.dropItemStack(level, x, y, z, catalyst);
-        tray = false;catalyst = ItemStack.EMPTY;
+        catalyst = ItemStack.EMPTY;
         for (int i = 0; i < tanks.length; i++) if (!tanks[i].isEmpty()) {
             if (net.createkombinat.thermal.FluidState.gas(tanks[i])) net.createkombinat.safety.ToxicGas.release(level, worldPosition, tanks[i]);
             tanks[i] = FluidStack.EMPTY;
@@ -317,9 +289,8 @@ public class ReactionTowerBlockEntity extends PlantFluidTankBlockEntity implemen
     }
 
     private int capacity(FluidStack fluid) { return VOLUME_PER_LAYER * Math.max(1, layers()) * (net.createkombinat.thermal.FluidState.gas(fluid) ? 64 : 1); }
-    /** With trays, the recipes of the loaded catalyst and the uncatalysed ones; without, the gas-liquid separations. */
+    /** The recipes of the loaded catalyst and the uncatalysed ones. */
     private List<ProcessRecipe> candidates() {
-        if (!hasTrays()) return AmmoniaSeparatorBlockEntity.recipes();
         Item type = catalystType(Items.AIR);
         return recipes().stream().filter(recipe -> recipe.catalyst() == type || recipe.catalyst() == Items.AIR).toList();
     }
@@ -375,7 +346,7 @@ public class ReactionTowerBlockEntity extends PlantFluidTankBlockEntity implemen
         List<ReactionTowerBlockEntity> working = new ArrayList<>();
         for (int y = layers() - 1; y >= 0; y--) {
             var layer = layer(y);
-            if (layer != null && layer.tray && (type == Items.AIR || layer.catalyst.is(type) && !spent(layer.catalyst))) working.add(layer);
+            if (layer != null && (type == Items.AIR || layer.catalyst.is(type) && !spent(layer.catalyst))) working.add(layer);
         }
         return working;
     }
@@ -389,11 +360,10 @@ public class ReactionTowerBlockEntity extends PlantFluidTankBlockEntity implemen
     public void process(int ticks) {
         boolean formed = owner() == this;
         glaze(formed);
-        boolean separator = formed && !hasTrays();
         var recipe = formed ? recipe() : null;
         if (recipe != null && !recipe.id().equals(lastRecipe)) { lastRecipe = recipe.id();changed(); }
-        var working = recipe == null || separator ? List.<ReactionTowerBlockEntity>of() : working(recipe.catalyst());
-        int batches = separator ? layers() : working.size();
+        var working = recipe == null ? List.<ReactionTowerBlockEntity>of() : working(recipe.catalyst());
+        int batches = working.size();
         int feedBatches = batches;
         if (recipe != null) {
             ProductionMonitor.plan(this, ProductionMonitor.batchRate(ProductionMonitor.fluids(recipe.outputs()), batches, ((recipe.ticks()+4)/5)*5, 1), 0, 0);
@@ -404,23 +374,23 @@ public class ReactionTowerBlockEntity extends PlantFluidTankBlockEntity implemen
                 batches = !stored.isEmpty() && !FluidThermal.compatible(stored, out) ? 0 : Math.min(batches, ceilDiv(capacity(out) - stored.getAmount(), out.getAmount()));
             }
         }
-        String next = !formed ? "unformed" : hatchOpen ? "hatch" : separator ? (recipe == null || feedShort(recipe) ? "no_feed" : batches > 0 ? "running" : "output")
+        String next = !formed ? "unformed" : hatchOpen ? "hatch"
             : mixed() ? "mixed" : recipe == null ? "no_feed" : working.isEmpty() ? "catalyst"
             : !recipe.heatAllowed(heat()) ? "heat" : batches > 0 ? "running" : feedShort(recipe) ? "no_feed" : "output";
         if (!next.equals(status)) { status = next;changed(); }
         ProductionMonitor.limitedBy(this, switch (next) {
-            case "running" -> batches < feedBatches ? "output" : feedBatches < (separator ? layers() : working.size()) ? "feed"
-                : !separator && working.size() < layers() ? "catalyst" : "rated";
+            case "running" -> batches < feedBatches ? "output" : feedBatches < working.size() ? "feed"
+                : working.size() < layers() ? "catalyst" : "rated";
             case "unformed" -> "structure";
             case "no_feed" -> "feed";
             case "mixed" -> "catalyst";
             default -> next;
         });
-        instruments(ticks, !separator && status.equals("running") ? recipe : null);
+        instruments(ticks, status.equals("running") ? recipe : null);
         if (!status.equals("running")) return;
         cycle = recipe.ticks();
         // Feed is converted a little every tick, at most what the working layers do in these ticks, never more than the feed and the product room allow.
-        double f = (separator ? layers() : working.size()) * (double) ticks / recipe.ticks() * rateFactor * conversion;
+        double f = working.size() * (double) ticks / recipe.ticks() * rateFactor * conversion;
         for (int i = 0; i < recipe.inputs().size(); i++) f = Math.min(f, net.createkombinat.chemistry.ReactionFlow.feedLimit(recipe.inputs().get(i).getAmount(), flow, tanks[i].getAmount()));
         for (int i = 0; i < recipe.outputs().size(); i++) f = Math.min(f, net.createkombinat.chemistry.ReactionFlow.roomLimit(recipe.outputs().get(i).getAmount(), flow, capacity(recipe.outputs().get(i)) - tanks[2 + i].getAmount()));
         if (f <= 1e-9) return;
@@ -439,11 +409,11 @@ public class ReactionTowerBlockEntity extends PlantFluidTankBlockEntity implemen
         progress = (int) (flow * recipe.ticks());
         ProductionMonitor.produced(this, total, 0, 0);
         // Each batch that completes wears the catalyst of the next working layer by one.
-        for (int i = 0; i < done && !separator && recipe.catalyst() != Items.AIR && !working.isEmpty(); i++) {
+        for (int i = 0; i < done && recipe.catalyst() != Items.AIR && !working.isEmpty(); i++) {
             var layer = working.get(wearCursor++ % working.size());
             var worn = layer.catalyst.copy();
             worn.setDamageValue(worn.getDamageValue() + 1);
-            layer.setLayer(true, worn);
+            layer.setLayer(worn);
         }
         syncNeeded = true;
         if (done > 0) changed();
@@ -534,7 +504,7 @@ public class ReactionTowerBlockEntity extends PlantFluidTankBlockEntity implemen
         int beds = 0;
         for (int y = layers - 1; y >= 0; y--) {
             var layer = layer(y);
-            double activity = layer == null || !layer.tray ? 0 : running.catalyst() == Items.AIR ? 1 : !layer.catalyst.is(running.catalyst()) || spent(layer.catalyst) ? 0
+            double activity = layer == null ? 0 : running.catalyst() == Items.AIR ? 1 : !layer.catalyst.is(running.catalyst()) || spent(layer.catalyst) ? 0
                 : 1 - (double) layer.catalyst.getDamageValue() / layer.catalyst.getMaxDamage();
             double converted = remaining * (1 - Math.exp(-rate * activity));
             remaining -= converted;
@@ -560,11 +530,11 @@ public class ReactionTowerBlockEntity extends PlantFluidTankBlockEntity implemen
         private boolean live() { return !isRemoved() && level != null && !level.isClientSide && owner() == ReactionTowerBlockEntity.this; }
         /** Feed always enters the sides of the bottom layer. */
         private boolean feeds() { return live() && place == BOTTOM_SIDE; }
-        /** A reactor's products leave the bottom layer, at its sides or under its centre; a separator's liquids do too, and its gases leave the top. */
+        /** A reactor's products leave the bottom layer, at its sides or under its centre. */
         private boolean gives(int slot) {
             if (!live() || tanks[slot].isEmpty()) return false;
             boolean top = place == TOP_SIDE;
-            return hasTrays() ? !top : top == net.createkombinat.thermal.FluidState.gas(tanks[slot]);
+            return !top;
         }
         @Override public int getTanks() { return 4; }
         /** The feeds this port takes, then the products it gives. */
@@ -612,22 +582,22 @@ public class ReactionTowerBlockEntity extends PlantFluidTankBlockEntity implemen
         }
     }
 
-    /** One slot per layer: a catalyst goes into a tray that has none, and only a spent one comes out. */
+    /** One slot per layer: a catalyst goes into a layer that has none, and only a spent one comes out. */
     private final class Catalysts implements IItemHandler {
         private ReactionTowerBlockEntity layer(int slot) { return owner() == ReactionTowerBlockEntity.this && slot >= 0 && slot < layers() ? ReactionTowerBlockEntity.this.layer(slot) : null; }
         @Override public int getSlots() { return layers(); }
         @Override public ItemStack getStackInSlot(int slot) { var layer = layer(slot);return layer == null ? ItemStack.EMPTY : layer.catalyst; }
         @Override public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
             var layer = layer(slot);
-            if (layer == null || !layer.tray || !layer.catalyst.isEmpty() || !isItemValid(slot, stack)) return stack;
-            if (!simulate) layer.setLayer(true, stack.copyWithCount(1));
+            if (layer == null || !layer.catalyst.isEmpty() || !isItemValid(slot, stack)) return stack;
+            if (!simulate) layer.setLayer(stack.copyWithCount(1));
             return stack.copyWithCount(stack.getCount() - 1);
         }
         @Override public ItemStack extractItem(int slot, int amount, boolean simulate) {
             var layer = layer(slot);
             if (layer == null || amount <= 0 || !spent(layer.catalyst)) return ItemStack.EMPTY;
             var taken = layer.catalyst;
-            if (!simulate) layer.setLayer(true, ItemStack.EMPTY);
+            if (!simulate) layer.setLayer(ItemStack.EMPTY);
             return taken.copy();
         }
         @Override public int getSlotLimit(int slot) { return 1; }
@@ -643,11 +613,11 @@ public class ReactionTowerBlockEntity extends PlantFluidTankBlockEntity implemen
         int trays = 0, working = 0, life = 0;
         for (int y = 0; y < owner.layers(); y++) {
             var layer = owner.layer(y);
-            if (layer == null || !layer.tray) continue;
+            if (layer == null) continue;
             trays++;
             if (!layer.catalyst.isEmpty() && !spent(layer.catalyst)) { working++;life = Math.max(life, layer.catalyst.getMaxDamage() - layer.catalyst.getDamageValue()); }
         }
-        text.add(trays == 0 ? Component.translatable(key + "separator") : Component.translatable(key + "catalyst", working, trays, owner.layers(), life));
+        text.add(Component.translatable(key + "catalyst", working, trays, owner.layers(), life));
         text.add(Component.translatable(key + "contents", owner.tanks[0].getAmount() + owner.tanks[1].getAmount(), owner.tanks[2].getAmount() + owner.tanks[3].getAmount(),
             owner.progress, owner.cycle));
         MachineReadings.compact(text);
@@ -656,7 +626,6 @@ public class ReactionTowerBlockEntity extends PlantFluidTankBlockEntity implemen
 
     @Override public void write(CompoundTag tag, HolderLookup.Provider lookup, boolean packet) {
         super.write(tag, lookup, packet);
-        tag.putBoolean("Basket", tray);
         if (cycle > 0) tag.putInt("TowerCycle", cycle);
         if (flow > 0) tag.putDouble("TowerFlow", flow);
         tag.putString("Front", front.getSerializedName());
@@ -672,7 +641,6 @@ public class ReactionTowerBlockEntity extends PlantFluidTankBlockEntity implemen
     }
     @Override protected void read(CompoundTag tag, HolderLookup.Provider lookup, boolean packet) {
         super.read(tag, lookup, packet);
-        tray = tag.getBoolean("Basket");
         cycle = tag.getInt("TowerCycle");
         flow = Math.clamp(tag.getDouble("TowerFlow"), 0, 1);
         var facing = Direction.byName(tag.getString("Front"));

@@ -1,11 +1,8 @@
 package net.createkombinat.gametest;
 
 import net.createkombinat.CreateKombinat;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.network.chat.contents.TranslatableContents;
-import net.minecraft.world.item.Items;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -19,19 +16,12 @@ public class ManualGameTests {
     private static boolean installed(String marker) { return marker != null && net.minecraft.core.registries.BuiltInRegistries.ITEM.containsKey(CreateKombinat.location(marker)); }
 
     @GameTest(template = "test_reactor")
-    public static void theManualCraftsAsATranslatedBookAndTheGuideTreeLoads(GameTestHelper h) {
+    public static void theGuideTreeLoadsWithoutAManualBook(GameTestHelper h) {
         var server = h.getLevel().getServer();
-        var recipe = server.getRecipeManager().byKey(CreateKombinat.location("manual")).orElseThrow().value();
-        var book = recipe.getResultItem(h.getLevel().registryAccess());
-        var content = book.get(DataComponents.WRITTEN_BOOK_CONTENT);
-        h.assertTrue(book.is(Items.WRITTEN_BOOK) && content != null && content.pages().size() == 20
-            && content.pages().getFirst().raw().getContents() instanceof TranslatableContents page && page.getKey().equals("book." + CreateKombinat.MOD_ID + ".manual.page_0"),
-            "A book and an iron ingot make the twenty-page manual, its pages translated");
         for (String step : GUIDE)
             h.assertTrue(server.getAdvancements().get(CreateKombinat.location("guide/" + step)) != null || !installed(ADDON_GUIDE.get(step)), "The guide advancement loads: " + step);
-        var root = server.getAdvancements().get(CreateKombinat.location("guide/root")).value();
-        h.assertTrue(root.rewards().loot().stream().anyMatch(table -> table.location().equals(CreateKombinat.location("gameplay/manual"))),
-            "Joining grants the guide's root, which hands out the manual");
+        h.assertTrue(server.getRecipeManager().byKey(CreateKombinat.location("manual")).isEmpty()
+            && server.getAdvancements().get(CreateKombinat.location("guide/root")).value().rewards().loot().isEmpty(), "No manual book is crafted or handed out on joining");
         h.succeed();
     }
 }

@@ -70,7 +70,6 @@ public final class PlantTutorialGameTests {
             "crane/quarry_frame",
             "plant/facility_constructor",
             "plant/reaction_tower",
-            "plant/reaction_tower_separator",
                         "plant/large_absorption_tower",
             "plant/cubic_press",
             "plant/condenser_loop",

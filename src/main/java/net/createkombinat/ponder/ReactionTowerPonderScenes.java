@@ -19,9 +19,9 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.world.level.material.Fluid;
 
-/** A four-layer reaction tower: with a tray, catalyst and gauges per layer, loaded through its roof hatch, as a reactor; and without trays as a gas-liquid separator behind its sight glasses. */
+/** A four-layer reaction tower: with a built-in tray, catalyst and gauges per layer, loaded through its roof hatch. */
 public final class ReactionTowerPonderScenes {
-    private static final String LANG = "ponder.create_kombinat.reaction_tower.", SEPARATOR = "ponder.create_kombinat.reaction_tower_separator.";
+    private static final String LANG = "ponder.create_kombinat.reaction_tower.";
     private static final String SYNTHESIS = "ponder.create_kombinat.synthetic_reactions.";
     private static final String MATERIALS = "ponder.create_kombinat.downstream_materials.";
     private static final int LAYERS = 4;
@@ -42,13 +42,6 @@ public final class ReactionTowerPonderScenes {
 
         hatch(scene, util, centre, top, true);
         caption(scene, util, top, "hatch");
-
-        for (int y = 0; y < LAYERS; y++) {
-            scene.overlay().showControls(util.vector().topOf(top), Pointing.DOWN, 20).rightClick().withItem(CEReactor.TRAY.get().getDefaultInstance());
-            scene.world().modifyBlockEntityNBT(util.select().position(centre.above(y)), ReactionTowerBlockEntity.class, tag -> tag.putBoolean("Basket", true));
-            scene.idle(12);
-        }
-        caption(scene, util, top, "baskets");
 
         scene.overlay().showControls(util.vector().topOf(top), Pointing.DOWN, 50).rightClick().withItem(CEItems.IRON_CATALYST.get().getDefaultInstance());
         caption(scene, util, top, "catalyst");
@@ -80,34 +73,6 @@ public final class ReactionTowerPonderScenes {
         BlockPos corner = util.grid().at(5, 5, 3);
         scene.overlay().showControls(util.vector().topOf(corner), Pointing.DOWN, 60).withItem(AllItems.GOGGLES.asStack());
         caption(scene, util, corner, "observe");
-        PonderText.lookAround(scene, 90);scene.markAsFinished();
-    }
-
-    /** Without trays: a gas-liquid separator behind its sight glasses. */
-    public static void separator(SceneBuilder builder, SceneBuildingUtil util) {
-        CreateSceneBuilder scene = new CreateSceneBuilder(builder);
-        scene.title("reaction_tower_separator", PonderText.title(SEPARATOR + "title", "Reaction tower as a separator"));
-        scene.configureBasePlate(0, 0, 9);
-        scene.scaleSceneView(.65f);
-        scene.showBasePlate();
-        BlockPos centre = util.grid().at(4, 2, 4), top = centre.above(LAYERS - 1);
-        form(scene, util);
-        PonderText.build(scene, util, 3, 2, 3, 5, 5, 5, Direction.DOWN);
-        caption(scene, util, SEPARATOR, top, "mode");
-        PonderText.build(scene, util, 0, 1, 4, 2, 2, 4, Direction.EAST);
-        caption(scene, util, SEPARATOR, util.grid().at(2, 2, 4), "feed");
-        // A separating tower holds a little liquid ammonia under the recycled feed gas.
-        scene.world().modifyBlockEntityNBT(util.select().position(centre), ReactionTowerBlockEntity.class, tag -> {
-            tag.put("TowerTank2", fluid(FluidForm.LIQUID_AMMONIA, 4000));
-            tag.put("TowerTank3", nitrogenHydrogen(64000));
-        });
-        PonderText.build(scene, util, 6, 2, 4, 8, 2, 4, Direction.WEST);
-        caption(scene, util, SEPARATOR, util.grid().at(6, 2, 4), "liquid");
-        PonderText.build(scene, util, 6, 5, 4, 7, 5, 4, Direction.WEST);
-        PonderText.build(scene, util, 8, 3, 4, 8, 5, 4, Direction.DOWN);
-        caption(scene, util, SEPARATOR, util.grid().at(6, 5, 4), "gas");
-        scene.overlay().showOutline(PonderPalette.OUTPUT, "window", util.select().position(4, 3, 3), 100);
-        caption(scene, util, SEPARATOR, util.grid().at(4, 3, 3), "window");
         PonderText.lookAround(scene, 90);scene.markAsFinished();
     }
 
@@ -161,11 +126,7 @@ public final class ReactionTowerPonderScenes {
     private static void showCore(CreateSceneBuilder scene, SceneBuildingUtil util, BlockPos owner, BlockPos top,
             net.minecraft.world.item.ItemStack stack, String key, boolean first) {
         hatch(scene, util, owner, top, true);
-        if (first) {
-            scene.overlay().showControls(util.vector().topOf(top), Pointing.DOWN, 32)
-                .rightClick().withItem(CEReactor.TRAY.get().getDefaultInstance());
-            scene.idle(15);
-        } else {
+        if (!first) {
             scene.overlay().showControls(util.vector().topOf(top), Pointing.DOWN, 26)
                 .rightClick().withItem(AllItems.WRENCH.asStack());
             scene.idle(16);
@@ -174,7 +135,6 @@ public final class ReactionTowerPonderScenes {
         scene.world().modifyBlockEntity(owner, ReactionTowerBlockEntity.class, be -> {
             var lookup = be.getLevel().registryAccess();
             var data = be.saveWithoutMetadata(lookup);
-            data.putBoolean("Basket", true);
             data.put("Catalyst", stack.save(lookup));
             be.loadWithComponents(data, lookup);
         });

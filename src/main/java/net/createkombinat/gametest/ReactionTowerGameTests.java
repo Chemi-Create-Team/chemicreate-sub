@@ -29,8 +29,7 @@ public class ReactionTowerGameTests {
     public static IItemHandler items(GameTestHelper h,BlockPos relative,Direction side){return h.getLevel().getCapability(Capabilities.ItemHandler.BLOCK,h.absolutePos(relative),side);}
     private static void heat(GameTestHelper h){heat(h,BlazeBurnerBlock.HeatLevel.KINDLED);}
     private static void heat(GameTestHelper h,BlazeBurnerBlock.HeatLevel level){h.setBlock(BASE.offset(0,-1,0),AllBlocks.BLAZE_BURNER.get().defaultBlockState().setValue(BlazeBurnerBlock.HEAT_LEVEL,level));}
-    static ItemStack tray(){return new ItemStack(CEReactor.TRAY.get());}
-    /** Builds and forms a 3x3 tower at once from its north-west bottom corner, with a tray and, unless empty, the catalyst in every layer; returns its owner. */
+    /** Builds and forms a 3x3 tower at once from its north-west bottom corner, with, unless empty, the catalyst in every layer; returns its owner. */
     public static ReactionTowerBlockEntity tower(ServerLevel level,BlockPos corner,int layers,ItemStack catalyst){
         for(int y=0;y<layers;y++)for(int x=0;x<3;x++)for(int z=0;z<3;z++)level.setBlock(corner.offset(x,y,z),CETransport.REACTION_TOWER.get().defaultBlockState(),3);
         com.simibubi.create.api.connectivity.ConnectivityHandler.formMulti((ReactionTowerBlockEntity)level.getBlockEntity(corner));
@@ -61,8 +60,8 @@ public class ReactionTowerGameTests {
             net.minecraft.core.registries.BuiltInRegistries.FLUID.getKey(CEFluids.HYDROGEN_GAS.get()),amount-nitrogen));
         return net.createkombinat.thermal.FluidState.with(net.createkombinat.mixture.MixtureHelper.createStack(contents,false),293.15,8e5);
     }
-    /** Fits a tray and the given catalyst into each of the first layers. */
-    static void load(ReactionTowerBlockEntity owner,int layers,ItemStack catalyst){for(int i=0;i<layers;i++){owner.insert(tray());if(!catalyst.isEmpty())owner.insert(catalyst.copy());}}
+    /** Fits the given catalyst into each of the first layers. */
+    static void load(ReactionTowerBlockEntity owner,int layers,ItemStack catalyst){if(!catalyst.isEmpty())for(int i=0;i<layers;i++)owner.insert(catalyst.copy());}
 
     @GameTest(template="test_fractionation")
     public static void placementSetsTheTowerFrontAndItsLeftSideLadder(GameTestHelper h) {
@@ -107,23 +106,21 @@ public class ReactionTowerGameTests {
             h.assertTrue(fluid(h,BASE.offset(0,1,1),Direction.WEST)==null && fluid(h,BASE,Direction.DOWN)==null && fluid(h,BASE.offset(0,0,1),Direction.EAST)==null,"The middle layer, the rest of the underside and inner faces connect nothing");
             h.assertTrue(items(h,CENTRE.above(2),Direction.UP)!=null && items(h,CENTRE,Direction.UP)==null,"Catalysts go in through the top");
             owner.process(5);
-            h.assertTrue(owner.status().equals("no_feed") && fluid(h,BASE.offset(0,0,1),Direction.WEST).fill(synthesisFeed(1000),SIMULATE)==0,"Without trays the tower takes only what it can separate: "+owner.status());
+            h.assertTrue(owner.status().equals("no_feed") && fluid(h,BASE.offset(0,0,1),Direction.WEST).fill(synthesisFeed(1000),SIMULATE)==0,"Without catalyst the tower takes only what needs none: "+owner.status());
             h.setBlock(BASE.offset(0,2,0),net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
             h.runAfterDelay(10,()->{h.assertTrue(owner(h)==null && fluid(h,BASE.offset(0,0,1),Direction.WEST)==null,"A broken tower closes its ports");h.succeed();});
         });
     }
     @GameTest(template="test_fractionation")
-    public static void traysAndOneKindOfCatalystGoInFromTheBottomUp(GameTestHelper h){
+    public static void oneKindOfCatalystGoesInFromTheBottomUp(GameTestHelper h){
         build(h,3);
         h.runAfterDelay(10,()->{
             var owner=owner(h);
-            for(int i=0;i<3;i++)owner.insert(tray());
-            h.assertTrue(!owner.canInsert(tray()) && owner.layer(0).hasTray() && owner.layer(2).hasTray(),"One tray per layer");
             owner.insert(new ItemStack(CEItems.OXIDATION_CATALYST.get()));
-            h.assertTrue(owner.layer(0).catalystStack().is(CEItems.OXIDATION_CATALYST.get()) && !owner.canInsert(new ItemStack(CEItems.IRON_CATALYST.get())),"The lowest tray fills first and every tray holds the same catalyst");
+            h.assertTrue(owner.layer(0).catalystStack().is(CEItems.OXIDATION_CATALYST.get()) && !owner.canInsert(new ItemStack(CEItems.IRON_CATALYST.get())),"The lowest layer fills first and every tray holds the same catalyst");
             var top=items(h,CENTRE.above(2),Direction.UP);
             h.assertTrue(top.insertItem(1,new ItemStack(CEItems.OXIDATION_CATALYST.get()),false).isEmpty() && top.extractItem(1,1,false).isEmpty(),"A funnel adds catalyst and cannot take a working one out");
-            h.assertTrue(owner.takeTop().is(CEItems.OXIDATION_CATALYST.get()) && owner.takeTop().is(CEItems.OXIDATION_CATALYST.get()) && ReactionTowerBlockEntity.tray(owner.takeTop()),"The wrench takes the highest catalyst first, then a tray");
+            h.assertTrue(owner.takeTop().is(CEItems.OXIDATION_CATALYST.get()) && owner.takeTop().is(CEItems.OXIDATION_CATALYST.get()) && owner.takeTop().isEmpty(),"The wrench takes only catalysts, highest first");
             h.succeed();
         });
     }
@@ -186,7 +183,7 @@ public class ReactionTowerGameTests {
             int left=owner.tank(0).getAmount();
             h.assertTrue(left>=200 && left<=250 && owner.status().equals("catalyst"),"The last batch spends the catalyst and the tower stops: "+owner.status()+" "+left);
             var spent=items(h,CENTRE.above(2),Direction.UP).extractItem(0,1,false);
-            h.assertTrue(spent.is(CEItems.IRON_CATALYST.get()) && owner.layer(0).catalystStack().isEmpty() && owner.layer(0).hasTray(),"A funnel takes the spent catalyst out and leaves the tray");
+            h.assertTrue(spent.is(CEItems.IRON_CATALYST.get()) && owner.layer(0).catalystStack().isEmpty(),"A funnel takes the spent catalyst out");
             h.assertTrue(worn.getMaxDamage()==CEItems.CATALYST_BATCHES && h.getLevel().getRecipeManager().byKey(CreateKombinat.location("iron_catalyst_regeneration")).isPresent() && !spent.isRepairable(),"A catalyst lasts "+CEItems.CATALYST_BATCHES+" batches and comes back with metal, not by joining two worn ones");
             var saved=owner.saveWithoutMetadata(h.getLevel().registryAccess());owner.loadWithComponents(saved,h.getLevel().registryAccess());
             h.assertTrue(owner.tank(0).getAmount()==left,"The feed survives a reload");
@@ -194,35 +191,33 @@ public class ReactionTowerGameTests {
         });
     }
     @GameTest(template="test_fractionation")
-    public static void withoutTraysTheTowerFlashesBehindItsSightGlasses(GameTestHelper h){
+    public static void aFreshTowerHasATrayInEveryLayerAndNeverSeparatesGasFromLiquid(GameTestHelper h){
         build(h,6);
         h.runAfterDelay(10,()->{
-            var owner=owner(h);var bottom=fluid(h,BASE.offset(0,0,1),Direction.WEST);var top=fluid(h,BASE.offset(2,5,1),Direction.EAST);
-            h.assertTrue(bottom.fill(FluidForm.HOT_REACTOR_COOLANT.stack(12000),EXECUTE)==12000,"The hot reactor coolant goes in at the bottom");
-            h.assertTrue(!owner.canInsert(tray()),"No tray goes into a separator that holds fluid");
+            var owner=owner(h);var bottom=fluid(h,BASE.offset(0,0,1),Direction.WEST);
+            h.assertTrue(owner.trayCounts()[0]==6 && owner.trayCounts()[1]==0,"Every layer has its tray and none holds a catalyst");
+            bottom.fill(FluidForm.HOT_REACTOR_COOLANT.stack(12000),EXECUTE);
             owner.process(5);
-            h.assertTrue(owner.status().equals("running") && h.getBlockState(BASE.offset(1,1,0)).getValue(ReactionTowerBlock.WINDOW) && h.getBlockState(BASE.offset(0,2,1)).getValue(ReactionTowerBlock.WINDOW) && !h.getBlockState(BASE).getValue(ReactionTowerBlock.WINDOW),"The sight glasses in the middle of each side open while it separates: "+owner.status());
-            h.assertTrue(owner.tank(2).getAmount()>0 && owner.tank(3).getAmount()>0 && FluidForm.HIGH_PRESSURE_STEAM.matches(top.drain(1,SIMULATE)) && FluidForm.PRESSURISED_WATER.matches(bottom.drain(1000,SIMULATE)),"The coolant flashes into water at the bottom and steam at the top as far as the steam buffer allows: "+owner.tank(2).getAmount()+" "+owner.tank(3).getAmount());
-            h.assertTrue(bottom.drain(1000,EXECUTE).getAmount()==1000 && top.drain(1000,EXECUTE).getAmount()==1000 && bottom.drain(1000,SIMULATE).getFluid()==owner.tank(2).getFluid(),"Each outlet gives only its own phase");
+            h.assertTrue(!owner.status().equals("running") && owner.tank(2).isEmpty() && owner.tank(3).isEmpty(),"The tower has no gas-liquid separator mode: "+owner.status());
             h.succeed();
         });
     }
     @GameTest(template="test_fractionation")
-    public static void traysAndCatalystGoInOnlyThroughTheOpenHatchWhichStopsTheTower(GameTestHelper h){
+    public static void catalystGoesInOnlyThroughTheOpenHatchWhichStopsTheTower(GameTestHelper h){
         build(h,3);
         h.runAfterDelay(10,()->{
             var owner=owner(h);var player=h.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);var top=h.absolutePos(CENTRE.above(2));
             var hit=new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(top).add(0,.5,0),Direction.UP,top,false);
-            player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,tray());
+            player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,new ItemStack(CEItems.OXIDATION_CATALYST.get()));
             h.getLevel().getBlockState(top).useItemOn(player.getMainHandItem(),h.getLevel(),player,net.minecraft.world.InteractionHand.MAIN_HAND,hit);
-            h.assertTrue(!owner.hatchOpen() && !owner.hasTrays() && player.getMainHandItem().getCount()==1,"A shut hatch keeps trays out");
+            h.assertTrue(!owner.hatchOpen() && owner.layer(0).catalystStack().isEmpty() && player.getMainHandItem().getCount()==1,"A shut hatch keeps catalyst out");
             player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,ItemStack.EMPTY);
             h.getLevel().getBlockState(top).useWithoutItem(h.getLevel(),player,hit);
             h.assertTrue(owner.hatchOpen(),"An empty hand on the roof opens the hatch");
-            player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,tray());
+            player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,new ItemStack(CEItems.OXIDATION_CATALYST.get()));
             h.getLevel().getBlockState(top).useItemOn(player.getMainHandItem(),h.getLevel(),player,net.minecraft.world.InteractionHand.MAIN_HAND,hit);
-            h.assertTrue(owner.layer(0).hasTray() && player.getMainHandItem().isEmpty(),"Through the open hatch the tray drops into the lowest layer");
-            for(int i=1;i<3;i++)owner.insert(tray());
+            h.assertTrue(owner.layer(0).catalystStack().is(CEItems.OXIDATION_CATALYST.get()) && player.getMainHandItem().isEmpty(),"Through the open hatch the catalyst drops onto the lowest layer");
+            owner.takeTop();
             var feed=fluid(h,BASE.offset(2,0,1),Direction.EAST);
             h.assertTrue(feed.fill(new FluidStack(CEOstwaldFluids.NITRIC_OXIDE.get(),100),EXECUTE)==100 && feed.fill(new FluidStack(CEFluids.OXYGEN_GAS.get(),50),EXECUTE)==50,"Trays without catalyst take the feed of a reaction that needs none");
             owner.process(200);

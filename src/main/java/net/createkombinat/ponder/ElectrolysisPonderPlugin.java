@@ -108,11 +108,10 @@ public class ElectrolysisPonderPlugin implements PonderPlugin {
             .addStoryBoard("chemistry/centrifugal_compressor", TurbomachinePonderScenes::compressor);
         helper.forComponents(CreateKombinat.location("expansion_turbine"))
             .addStoryBoard("chemistry/expansion_turbine", TurbomachinePonderScenes::turbine);
-        helper.forComponents(CreateKombinat.location("reaction_tower"), CreateKombinat.location("reactor_separator_core"), CreateKombinat.location("iron_catalyst"),
+        helper.forComponents(CreateKombinat.location("reaction_tower"), CreateKombinat.location("iron_catalyst"),
                 CreateKombinat.location("oxidation_catalyst"), CreateKombinat.location("cracking_catalyst"), CreateKombinat.location("polymerization_catalyst"),
                 CreateKombinat.location("hydrotreating_catalyst"), CreateKombinat.location("hydrocracking_catalyst"))
-            .addStoryBoard("plant/reaction_tower", ReactionTowerPonderScenes::tower)
-            .addStoryBoard("plant/reaction_tower_separator", ReactionTowerPonderScenes::separator);
+            .addStoryBoard("plant/reaction_tower", ReactionTowerPonderScenes::tower);
         helper.forComponents(CreateKombinat.location("reaction_tower"), CreateKombinat.location("shift_catalyst_core"),
                 CreateKombinat.location("iron_ft_catalyst_core"), CreateKombinat.location("cobalt_ft_catalyst_core"),
                 CreateKombinat.location("zsm5_catalyst_core"), CreateKombinat.location("carbon_monoxide_bucket"),
