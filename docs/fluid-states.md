@@ -23,8 +23,8 @@
 
 | コンポーネント | 型 | 内容 |
 | --- | --- | --- |
-| `create_refinery_n_reactors:temperature_k` | float | 温度（K）。0.01 K単位に丸めて保存 |
-| `create_refinery_n_reactors:pressure_pa` | float | 圧力（Pa）。1 Pa単位に丸めて保存 |
+| `create_kombinat:temperature_k` | float | 温度（K）。0.01 K単位に丸めて保存 |
+| `create_kombinat:pressure_pa` | float | 圧力（Pa）。1 Pa単位に丸めて保存 |
 
 - 物質の基準状態（`FluidHazards.nominal`、多くは常温・常圧）とほぼ同じなら、コンポーネントは付けない（温度は0.05 K未満、圧力は0.1 %未満の差）。混合物は常に付ける。
 - 範囲：温度は4～3000 K、圧力は1000 Pa～1e9 Pa（`FluidState.MIN_K`/`MAX_K`/`MIN_PA`/`MAX_PA`）。範囲外と非有限値は丸める。
@@ -176,7 +176,7 @@
 
 ### レシピの条件
 
-流体の材料は「物質＋条件（温度の範囲、圧力の範囲、相）」で指定する。Createの処理レシピでは、流体材料に `type: "create_refinery_n_reactors:fluid_state"` と `fluid`、`amount` を指定できる。
+流体の材料は「物質＋条件（温度の範囲、圧力の範囲、相）」で指定する。Createの処理レシピでは、流体材料に `type: "create_kombinat:fluid_state"` と `fluid`、`amount` を指定できる。
 
 | フィールド | 内容 |
 | --- | --- |
@@ -184,11 +184,11 @@
 | `min_pressure_pa`、`max_pressure_pa` | 圧力（Pa）の範囲。省略時は0～最大 |
 | `phase` | `liquid`または`gas`。省略すると相を問わない |
 
-生成物の `components` には `create_refinery_n_reactors:temperature_k` と `create_refinery_n_reactors:pressure_pa` を使える。省略すると物質の基準状態。`process` の工程表では、流体材料の `condition` オブジェクトに同じ範囲を指定し、生成物では `temperature` と `pressure` を指定する。
+生成物の `components` には `create_kombinat:temperature_k` と `create_kombinat:pressure_pa` を使える。省略すると物質の基準状態。`process` の工程表では、流体材料の `condition` オブジェクトに同じ範囲を指定し、生成物では `temperature` と `pressure` を指定する。
 
 ### プレイヤー向けの表示
 
-温度は℃（`FluidState.temperatureText`、整数）、圧力はbar（`pressureText`、100 bar未満は有効数字3桁）。言語キーは`fluid_state.create_refinery_n_reactors.celsius`（`%s °C`）と`.bar`（`%s bar`）。ゴーグル・バケツ・JEIは温度・圧力・相を1行で示す。
+温度は℃（`FluidState.temperatureText`、整数）、圧力はbar（`pressureText`、100 bar未満は有効数字3桁）。言語キーは`fluid_state.create_kombinat.celsius`（`%s °C`）と`.bar`（`%s bar`）。ゴーグル・バケツ・JEIは温度・圧力・相を1行で示す。
 
 ### 配管・タンクの警告
 

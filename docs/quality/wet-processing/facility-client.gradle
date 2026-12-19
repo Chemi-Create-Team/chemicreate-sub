@@ -1,8 +1,0 @@
-allprojects {
-    afterEvaluate {
-        extensions.getByName('neoForge').runs.named('client') {
-            gameDirectory.set(new File('/tmp/createplant-wet-facility-client'))
-            systemProperty 'createplant.facilityConstructorClientCheck', 'true'
-        }
-    }
-}

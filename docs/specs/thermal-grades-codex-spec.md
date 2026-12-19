@@ -199,7 +199,7 @@
 - クラスを絞ったGameTest：
 
 ```bash
-sh gradlew --no-daemon -q -I docs/quality/compact-centrifuge/verification.gradle -DtestDir=<空のフォルダー> -DtestClasses=ClassA,ClassB runGameTestServer
+sh gradlew --no-daemon -q -I tools/white_factory_checks.gradle -Dkombinat.gameTestClasses=ClassA,ClassB runGameTestServer
 ```
 
 - 検証スクリプト：`python3 tools/validate_translations.py`、`python3 tools/validate_ponder_language.py`、`python3 tools/validate_plant_tutorials.py`
@@ -233,13 +233,13 @@ allprojects {
             programArgument '1280'
             programArgument '--height'
             programArgument '800'
-            systemProperty 'createplant.clientQualityCheck', 'true'
-            systemProperty 'createplant.clientQualityLanguage', System.getProperty('qualityLanguage','ja_jp')
-            systemProperty 'createplant.clientQualityScenes', ''
+            systemProperty 'kombinat.clientQualityCheck', 'true'
+            systemProperty 'kombinat.clientQualityLanguage', System.getProperty('qualityLanguage','ja_jp')
+            systemProperty 'kombinat.clientQualityScenes', ''
             // 撮影するPonder：アイテムIDと、そのアイテムのシーン番号
-            systemProperty 'createplant.clientQualityTargets', 'tube_piped_tank@0'
-            systemProperty 'createplant.clientQualitySeek.0', System.getProperty('seek','2000')
-            systemProperty 'createplant.clientQualityCaptureDelay', '80'
+            systemProperty 'kombinat.clientQualityTargets', 'tube_piped_tank@0'
+            systemProperty 'kombinat.clientQualitySeek.0', System.getProperty('seek','2000')
+            systemProperty 'kombinat.clientQualityCaptureDelay', '80'
         }
     }
 }

@@ -19,9 +19,10 @@ git push origin refs/tags/v0.1.0
 
 ## 添付されるファイル
 
-- 配布用のNeoForge MOD JAR
-- `create-plant-release.zip`：同じJARだけを格納したZIP
-- `SHA256SUMS`：JARとZIPそれぞれのSHA-256
+- 配布用のNeoForge MOD JAR（`create-kombinat-<version>.jar`）
+- `create_kombinat-api-<version>.jar`：他のMODがコンパイルに使うAPI JAR（MODとしては読み込まれません）
+- `create-kombinat-release.zip`：MOD JARだけを格納したZIP
+- `SHA256SUMS`：2つのJARとZIPそれぞれのSHA-256
 
 自動生成の変更履歴とともに公開します。`0.2.0-beta.1` などのバージョンでは、同名の `v0.2.0-beta.1` タグを使い、プレリリースとして公開します。非公開リポジトリのReleaseは、リポジトリを閲覧できる利用者だけが取得できます。
 
@@ -31,9 +32,9 @@ git push origin refs/tags/v0.1.0
 
 - タグと `mod_version` の一致
 - Java 21でのビルドと付属チェック
-- 7本の資源・モデル・思案データ検証
+- 4本の検証スクリプト（`validate_plant_tutorials.py`、`validate_ponder_language.py`、`validate_visual_identity.py`、`test_ci_validators.py`）
 - JEIあり・なしの専用サーバーGameTest
-- JARのMOD ID・バージョン・依存関係・実行クラス・CRC
+- MOD JARのMOD ID・バージョン・依存関係・実行クラス・CRC、API JARのクラスとCRC
 - ZIP内のJARと元のJARの一致、公開ジョブへ転送したファイルのSHA-256
 
 通常のビルドは `contents: read`、Releaseを作成するジョブだけは `contents: write` を要求します。GitHub Actionsが発行する `GITHUB_TOKEN` を使うため、個人のPATをSecretsへ追加する必要はありません。組織のポリシーでActionsや書き込み権限が禁止されている場合は、管理者による許可が必要です。

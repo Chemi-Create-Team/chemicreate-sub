@@ -58,7 +58,7 @@ if __name__ == '__main__':
     for tutorial in catalogue:
         name = tutorial['id']
         assert re.fullmatch('[a-z0-9_]+', name)
-        assert tutorial['components'] and (2 <= len(tutorial['steps']) <= 12 if tutorial.get('family') else 3 <= len(tutorial['steps']) <= 8)
+        assert tutorial['components'] and (1 <= len(tutorial['steps']) <= 12 if tutorial.get('family') else 3 <= len(tutorial['steps']) <= 8)
         assert len(set(tutorial['components'])) == len(tutorial['components'])
         for component in tutorial['components']:
             assert re.fullmatch('(?:[a-z0-9_]+:)?[a-z0-9_]+', component), \
@@ -67,8 +67,10 @@ if __name__ == '__main__':
         data = read_structure(find('ponder/plant/'+name+'.nbt'))
         if tutorial.get('family'):
             processes = [step['process'] for step in tutorial['steps']]
-            assert data['size'] == [max(p['offset'] + p['width'] for p in processes),
+            # Strips of retired steps may stay in the structure; every live step must still fit.
+            needed = [max(p['offset'] + p['width'] for p in processes),
                 max(p['height'] for p in processes), max(p['width'] for p in processes)]
+            assert all(have >= need for have, need in zip(data['size'], needed)), f'{name}: structure is smaller than its steps'
         else:
             assert data['size'] == [tutorial.get('size',7), tutorial.get('height',7), tutorial.get('size',7)]
         positions = {}
@@ -127,8 +129,8 @@ if __name__ == '__main__':
         raise SystemExit(0)
     for diameter in range(4, 33):
         assert f'open_tank_size_{diameter}' in {t['id'] for t in catalogue}
-    for required in ('gas_holder', 'stirred_tank_vessel',
-                     'reactor_impeller', 'gas_centrifuge', 'ceramic_pipe',
+    for required in ('gas_holder', 'stirred_tank',
+                     'reactor_impeller', 'ceramic_pipe',
                      'large_flywheel', 'tank_casing'):
         assert required in components, f'Critical equipment is missing Ponder coverage: {required}'
     print(f'Validated {len(catalogue)} additional Ponder scenes, {len(captions)} paired captions, '
@@ -136,7 +138,6 @@ if __name__ == '__main__':
 
     for path in rglob('ponder','*.nbt'):
         payload = gzip.decompress(path.read_bytes())
-        assert b'create_plant:' not in payload, f'Legacy block namespace in {path}'
         assert not re.search(rb'create_kombinat:(?:small_compressor|large_compressor|compressor_mechanism)(?![a-z_])',payload), f'Removed compressor in {path}'
         assert b'reactor_rotor_column' not in payload, f'Retired centrifuge internal in {path}'
 

@@ -1,7 +1,0 @@
-allprojects {
-    afterEvaluate { project ->
-        if (project.extensions.findByName('neoForge') != null) {
-            project.neoForge.runs.gameTestServer.systemProperty 'createplant.gameTestClasses', 'QuarryGameTests'
-        }
-    }
-}

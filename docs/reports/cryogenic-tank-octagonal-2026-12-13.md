@@ -780,3 +780,10 @@ The atomics, armory and logistics addons are deleted (restore from git history, 
 - 原子力アドオン（atomics/）と本体側の連携を削除。施設建設機の RBMK/FUSION、表示リーディングの reactor_/fusion_ 系、毒性・腐食・温度表のウラン系、関連文書。施設種別と表示リーディングは名前/新インデックスで保存し、古いセーブは対応表で読み込む。
 - スプラッシュ流体瓶をディスペンサーで投げられるようにし（Ponder world_liquids の splash に一文、gametest 追加）、JEI に流体瓶・スプラッシュ流体瓶を流体ごとに表示。
 - 計装リンクの Ponder で Create の「unprepared network space」警告が出ていたのを解消。
+
+## 0.63.0 公開準備
+
+- 使い道のないアイテム（ジルカロイ被覆管・各種結晶 6 種・エナメル銅線）とヨウ素を削除。
+- Java パッケージを net.createkombinat、主クラスを CreateKombinat に変更し、旧名（Create-Plant / Refinery 'n' Reactors / createplant）の痕跡を削除。旧 mod ID のワールド互換（LegacyIdMigration）は維持し、旧データファイル名も移行する。
+- mod 説明文、LICENSE（コードは MIT、Create 由来の素材の扱いを明記）、README、文書を更新。docs/quality（古い検証出力）を削除。
+- リリース処理の名前を create-kombinat に統一し、CI の検証 4 本と test_ci_validators を通るように修正。計装ボードのテストの周波数をテストごとに分けて不安定さを解消。

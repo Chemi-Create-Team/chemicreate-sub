@@ -1,18 +1,18 @@
 # 公開API
 
-他のMODが、このMODの熱・圧力・制御・計測の機能へ依存するためのAPI。Javaのパッケージは`net.createplant.api`（ソースは`api/src/main/java/net/createplant/api`）。データパックから使う流体の物性などは[docs/api/](api/fluid_properties.md)の各データマップを参照。温度・圧力の持ち方は[流体の状態](fluid-states.md)。
+他のMODが、このMODの熱・圧力・制御・計測の機能へ依存するためのAPI。Javaのパッケージは`net.createkombinat.api`（ソースは`api/src/main/java/net/createkombinat/api`）。データパックから使う流体の物性などは[docs/api/](api/fluid_properties.md)の各データマップを参照。温度・圧力の持ち方は[流体の状態](fluid-states.md)。
 
 ## 構成とビルド
 
 | パッケージ | 内容 |
 | --- | --- |
-| `net.createplant.api` | `ChemiCreateAPI`（`MOD_ID`と`id(path)`） |
+| `net.createkombinat.api` | `ChemiCreateAPI`（`MOD_ID`と`id(path)`） |
 | `...api.capability` | `ChemiCreateCapabilities`と、`IThermalNode`・`IPressureFluidNode`・`IControlElement`・`IProcessSensor` |
 | `...api.event` | `NetworkOverpressureEvent`・`VesselBurstEvent`・`PhaseTransitionEvent` |
 | `...api.fluid` | `FluidMixture`・`PhaseState`・`ThermodynamicConstants`・`FluidStates` |
 | `...api.chemistry` | `ChemicalSpecies`・`ContinuousReaction` |
 
-- `api`は独立したソースセットで、本体のJARにも含まれる。`./gradlew build`で`build/libs/create_refinery_n_reactors-api-<version>.jar`（クラスと`sources/`のソース）を生成する。
+- `api`は独立したソースセットで、本体のJARにも含まれる。`./gradlew build`で`build/libs/create_kombinat-api-<version>.jar`（クラスと`sources/`のソース）を生成する。
 - 他のMODは、このAPI JARを`compileOnly`で依存に加え、実行時は本体のMODが必要（`mods.toml`で依存宣言する）。APIのクラスは、本体のクラスに依存しない。
 
 ## 単位の規則
@@ -24,14 +24,14 @@
 
 ## Capability
 
-どれも`BlockCapability<T,@Nullable Direction>`（面ごと）。IDの名前空間は`create_refinery_n_reactors`。
+どれも`BlockCapability<T,@Nullable Direction>`（面ごと）。IDの名前空間は`create_kombinat`。
 
 | 定数 | ID | インターフェース | 内容 |
 | --- | --- | --- | --- |
-| `THERMAL_NODE` | `create_refinery_n_reactors:thermal_node` | `IThermalNode` | 熱を授受する。`getTemperatureKelvin`、熱容量`getHeatCapacity`（J/K）、熱コンダクタンス`getThermalConductance`（W/(m²·K)）、`transferHeat(J,simulate)`（負で冷却、実際に移した量を返す） |
-| `PRESSURE_FLUID_NODE` | `create_refinery_n_reactors:pressure_fluid_node` | `IPressureFluidNode` | 圧力網の槽・配管。圧力、温度、内容積（m³）、設計圧力、`getMixture()`（`FluidMixture`）、`applyMassAndEnthalpyFlow(種ごとのmol増減,J,simulate)`（実際に適用したmolを返す） |
-| `CONTROL_ELEMENT` | `create_refinery_n_reactors:control_element` | `IControlElement` | 制御弁・可変速ポンプなど。開度0～1の`getActualOpening`/`getTargetOpening`/`setTargetOpening`（アクチュエーターは遅れて追従）、`getFlowCoefficientKv`、`getFlowCoefficientCv` |
-| `PROCESS_SENSOR` | `create_refinery_n_reactors:process_sensor` | `IProcessSensor` | 計測点。`measure(Quantity,speciesId)`は値、測れない量はNaN。`Quantity`は`TEMPERATURE_K`・`PRESSURE_PA`・`DIFF_PRESSURE_PA`・`VOLUME_FLOW_M3S`・`MASS_FLOW_KGS`・`MOLE_FRACTION`（種のIDが必要） |
+| `THERMAL_NODE` | `create_kombinat:thermal_node` | `IThermalNode` | 熱を授受する。`getTemperatureKelvin`、熱容量`getHeatCapacity`（J/K）、熱コンダクタンス`getThermalConductance`（W/(m²·K)）、`transferHeat(J,simulate)`（負で冷却、実際に移した量を返す） |
+| `PRESSURE_FLUID_NODE` | `create_kombinat:pressure_fluid_node` | `IPressureFluidNode` | 圧力網の槽・配管。圧力、温度、内容積（m³）、設計圧力、`getMixture()`（`FluidMixture`）、`applyMassAndEnthalpyFlow(種ごとのmol増減,J,simulate)`（実際に適用したmolを返す） |
+| `CONTROL_ELEMENT` | `create_kombinat:control_element` | `IControlElement` | 制御弁・可変速ポンプなど。開度0～1の`getActualOpening`/`getTargetOpening`/`setTargetOpening`（アクチュエーターは遅れて追従）、`getFlowCoefficientKv`、`getFlowCoefficientCv` |
+| `PROCESS_SENSOR` | `create_kombinat:process_sensor` | `IProcessSensor` | 計測点。`measure(Quantity,speciesId)`は値、測れない量はNaN。`Quantity`は`TEMPERATURE_K`・`PRESSURE_PA`・`DIFF_PRESSURE_PA`・`VOLUME_FLOW_M3S`・`MASS_FLOW_KGS`・`MOLE_FRACTION`（種のIDが必要） |
 
 ## データ型
 
@@ -42,7 +42,7 @@
 
 ## 流体の状態（`FluidStates`）
 
-`FluidStack`の実温度（K）・実圧力（Pa）と、相・混合の規則を読み書きする静的ファサード。本体が読み込み中に実装（`thermal/FluidStatesProvider`）を一度だけ登録するので、他のMODは本体の読み込み後に呼ぶ（それ以前は`IllegalStateException("RnR not loaded")`）。状態の持ち方は[流体の状態](fluid-states.md)。
+`FluidStack`の実温度（K）・実圧力（Pa）と、相・混合の規則を読み書きする静的ファサード。本体が読み込み中に実装（`thermal/FluidStatesProvider`）を一度だけ登録するので、他のMODは本体の読み込み後に呼ぶ（それ以前は`IllegalStateException("Create: Kombinat not loaded")`）。状態の持ち方は[流体の状態](fluid-states.md)。
 
 | メソッド | 内容 |
 | --- | --- |
@@ -104,8 +104,8 @@ mBとmolの換算は`chemistry/Moles`に1か所だけある。液体は`mB×1e-3
 
 ```json
 {
-  "id": "create_refinery_n_reactors:nitric_oxide",
-  "linked_fluid": "create_refinery_n_reactors:nitric_oxide",
+  "id": "create_kombinat:nitric_oxide",
+  "linked_fluid": "create_kombinat:nitric_oxide",
   "molar_mass_kg_per_mol": 0.030006,
   "liquid_density_kg_per_m3": 1280,
   "heat_capacity_cp_j_per_mol_k": 29.9,
@@ -158,9 +158,9 @@ mBとmolの換算は`chemistry/Moles`に1か所だけある。液体は`mB×1e-3
 
 ```json
 {
-  "reactants": {"create_refinery_n_reactors:hydrogen_gas": 1.0, "create_refinery_n_reactors:chlorine": 1.0},
-  "products": {"create_refinery_n_reactors:hydrogen_chloride": 2.0},
-  "rate_orders": {"create_refinery_n_reactors:hydrogen_gas": 1.0, "create_refinery_n_reactors:chlorine": 0.5},
+  "reactants": {"create_kombinat:hydrogen_gas": 1.0, "create_kombinat:chlorine": 1.0},
+  "products": {"create_kombinat:hydrogen_chloride": 2.0},
+  "rate_orders": {"create_kombinat:hydrogen_gas": 1.0, "create_kombinat:chlorine": 0.5},
   "pre_exponential_factor": 1.0e10,
   "activation_energy_j_per_mol": 145000.0,
   "reaction_enthalpy_j_per_mol": -184600.0,

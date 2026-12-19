@@ -2,7 +2,7 @@
 
 この作業では、実装（Java・クライアント描画・テスト・Ponder・翻訳）とテクスチャの作成を行います。作業前に`AGENTS.md`と`DESIGN.md`を読み、そこにある規約（生成元が正本、Ponder必須、mod ID不変、旧データの互換、完了レポート、コミットとプッシュ）に従ってください。
 
-対象：Minecraft 1.21.1、NeoForge 21.1.219、Create 6.0.10、Java 21。mod IDは`create_refinery_n_reactors`です。
+対象：Minecraft 1.21.1、NeoForge 21.1.219、Create 6.0.10、Java 21。mod IDは`create_kombinat`です。
 
 ## 分担
 
@@ -118,7 +118,7 @@
 
 ### プロセスガスの記録（`ProcessGasIncidents`）
 
-- 記録をやめ、クラスと保存データを削除します。既存ワールドの保存データ（`create_refinery_n_reactors_process_gas_incidents`）は読み込まず、そのまま捨てます。
+- 記録をやめ、クラスと保存データを削除します。既存ワールドの保存データ（`create_kombinat_process_gas_incidents`）は読み込まず、そのまま捨てます。
 - 高圧蒸気の管が壊れたとき（`PipeGasFlow`）は、管の位置に水蒸気250 mBの雲を出します。
 - フレアから蒸気を出したとき（`FlareTipBlockEntity`）は、出した量の水蒸気の雲を出します。フレアの蒸気以外の処理は変えません。
 - **未処理プロセスガス**（`raw_process_gas`）は、新しく作られなくなります。

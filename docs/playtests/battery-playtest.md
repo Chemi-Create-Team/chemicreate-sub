@@ -1,10 +1,10 @@
 # 電池・鉛・リチウム・アルミニウム・肥料の連続プラント（テストプレイワールド）
 
-`-Dcreateplant.batteryPlaytest=true ./gradlew runClient` で作る、創造モードの平坦ワールドです。生成コードは `client/BatteryPlaytestWorld.java`。燃料・肥料のワールド（[報告書](../reports/fuel-and-fertilizer-playtests-2026-11-23.md)）と同じ `PlaytestPlant` の配管・ポンプを使います。**作成者は一度も実行しておらず、最初の実行が検証です。** セーブ（zip）は未提出で、実行して保存したものを `docs/playtests/` へ置いてください。
+`-Dkombinat.batteryPlaytest=true ./gradlew runClient` で作る、創造モードの平坦ワールドです。生成コードは `client/BatteryPlaytestWorld.java`。燃料・肥料のワールド（[報告書](../reports/fuel-and-fertilizer-playtests-2026-11-23.md)）と同じ `PlaytestPlant` の配管・ポンプを使います。**作成者は一度も実行しておらず、最初の実行が検証です。** セーブ（zip）は未提出で、実行して保存したものを `docs/playtests/` へ置いてください。
 
-- 作り終えるとワールドを保存し（肥料プラントは保存後も動き続けます）、チャットに結果（作れなかった設備）を出して、**開いたまま**にします。自動で閉じたいときは `-Dcreateplant.batteryPlaytestClose=true` を足します。
+- 作り終えるとワールドを保存し（肥料プラントは保存後も動き続けます）、チャットに結果（作れなかった設備）を出して、**開いたまま**にします。自動で閉じたいときは `-Dkombinat.batteryPlaytestClose=true` を足します。
 - 結果は `run/battery-playtest-result.json`、ログは `BATTERY PLAYTEST` で検索できます。
-- `-Dcreateplant.*` が `runClient` に渡らない環境では、`./gradlew -I docs/playtests/battery-playtest.gradle runClient` を使います。
+- `-Dkombinat.*` が `runClient` に渡らない環境では、`./gradlew -I docs/playtests/battery-playtest.gradle runClient` を使います。
 
 ## 一続きの流れ
 

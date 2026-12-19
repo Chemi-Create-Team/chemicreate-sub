@@ -1,6 +1,6 @@
 # 肥料の養分データマップ
 
-肥料アイテムが作物に与える養分は、NeoForgeのデータマップ `create_refinery_n_reactors:fertilizer_nutrients`（アイテムレジストリ）で追加・変更できます。ファイルは `data/<名前空間>/data_maps/item/fertilizer_nutrients.json` です。キーはアイテムID、または `#タグ` です。クライアントにも同期され、ツールチップに「N 4 / P 0 / K 0」と表示されます。
+肥料アイテムが作物に与える養分は、NeoForgeのデータマップ `create_kombinat:fertilizer_nutrients`（アイテムレジストリ）で追加・変更できます。ファイルは `data/<名前空間>/data_maps/item/fertilizer_nutrients.json` です。キーはアイテムID、または `#タグ` です。クライアントにも同期され、ツールチップに「N 4 / P 0 / K 0」と表示されます。
 
 | 項目 | 型 | 既定値 | 内容 |
 |---|---|---|---|
@@ -15,8 +15,8 @@
 ```json
 {
   "values": {
-    "create_refinery_n_reactors:urea": {"n": 4},
-    "create_refinery_n_reactors:npk_fertilizer": {"n": 2, "p": 2, "k": 2, "radius": 2}
+    "create_kombinat:urea": {"n": 4},
+    "create_kombinat:npk_fertilizer": {"n": 2, "p": 2, "k": 2, "radius": 2}
   }
 }
 ```

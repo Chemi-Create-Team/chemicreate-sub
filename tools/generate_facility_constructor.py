@@ -29,7 +29,7 @@ def main():
     with zipfile.ZipFile(args.create_jar) as source:
         for kind, asset in [('block', 'block'), ('item', 'item')]:
             model = json.loads(source.read(f'assets/create/models/block/schematicannon/{asset}.json'))
-            model['credit'] = 'Derived from Create 6.0.10 schematicannon assets, copyright The Create Team / The Creators of Create; Create-Plant facility selector'
+            model['credit'] = 'Derived from Create 6.0.10 schematicannon assets, copyright The Create Team / The Creators of Create; Create: Kombinat facility selector'
             model['textures']['selector'] = NS + ':block/facility_constructor'
             model['elements'].append(copy.deepcopy(panel))
             write(A / f'models/{kind}/facility_constructor.json', model)

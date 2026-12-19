@@ -22,10 +22,10 @@ AGENTS.mdとDESIGN.mdを読んでから、サバイバルの進行を実際の�
 5. 各工程は1バッチで終わらせず、続けて3バッチ以上（または24000 tick以上）運転し、詰まり・あふれ・停止が起きないかを見る。
 
 ## 進め方
-- 既存の確認用ワールド（src/main/java/net/createplant/client/RbmkVariantsPlaytestWorld.java、FusionPlaytestWorld.java）を参考に、1つの通しの確認用ワールドを作る。テストコードがしてよいのは、ブロックを置く（プレイヤーが置くのと同じ向き・状態で）、プレイヤーと同じ操作（右クリック・レンチ・アイテムを持って使う）を行う、時間を進める、計測して記録する、だけ。
+- 既存の確認用ワールド（src/main/java/net/createkombinat/client/RbmkVariantsPlaytestWorld.java、FusionPlaytestWorld.java）を参考に、1つの通しの確認用ワールドを作る。テストコードがしてよいのは、ブロックを置く（プレイヤーが置くのと同じ向き・状態で）、プレイヤーと同じ操作（右クリック・レンチ・アイテムを持って使う）を行う、時間を進める、計測して記録する、だけ。
 - 時間を進めるのに、バニラの /tick sprint（または /tick rate）を使ってよい。1 tickの処理は変わらないので結果はtick数で記録する（実時間・TPSは結果に使わない）。スクリーンショットと動きの見た目の確認は /tick rate 20 に戻してから行う。速度を上げたときに起きた不具合（チャンクの読み込み遅れなど）は、通常速度で再現するか確かめてから報告する。
 - 終わったワールドは保存してリポジトリには入れず、作り方（起動設定と確認用ワールドのコード）をコミットして再現できるようにする。
-- 画面の確認はXvfbとrunClient（ClientQualityCheckの仕組み）で行い、スクリーンショットを docs/quality/survival-playtest/ に保存する。
+- 画面の確認はXvfbとrunClient（ClientQualityCheckの仕組み）で行い、スクリーンショットで確認する。
 - 時間は「ゲーム内tick」で測る。回転数・バーナーの熱・ポンプの速さは、その段階で現実的に用意できる値（例：Createの水車・蒸気エンジン程度）にする。
 
 ## 段階と確認項目

@@ -1,4 +1,4 @@
-# Create-Plant 圧力・気液二相・蒸気プラント開発仕様 v1.1
+# Create: Kombinat 圧力・気液二相・蒸気プラント開発仕様 v1.1
 
 > 注記：この記録にある断熱パイプ（`insulated_pipe`）と断熱流体タンク（`insulated_tank`）は削除済み。同じ働きは保冷配管・保冷タンクが担う（[配管とタンク](../pipes-and-tanks.md)）。
 
@@ -9,7 +9,7 @@
 - **優先順位：** 確定した24項目と「既決定の補足事項」が、後掲の旧資料の未決定案・推奨案と食い違う場合は優先します。
 - **実装状況：** 下記は将来の要求仕様です。実装済みかどうかは、対象コミットのコードとテスト結果に基づいて個別に判断してください。
 - **基礎資料：** 末尾の旧資料は`work`ブランチ・HEAD `4de04ef` 時点の調査記録であり、現在のHEADを保証しません。作業開始前に `AGENTS.md`、`DESIGN.md` と実コードを確認してください。
-- **対象環境：** Minecraft 1.21.1 / NeoForge / Create 6 系、MOD ID `create_refinery_n_reactors`。MOD IDの綴りを無断で変更しないでください。
+- **対象環境：** Minecraft 1.21.1 / NeoForge / Create 6 系、MOD ID `create_kombinat`。MOD IDの綴りを無断で変更しないでください。
 
 ## I. 確定仕様 24項目
 
@@ -100,7 +100,7 @@
 
 **注意：** 以下は `4de04ef` 時点の記録であり、一部の「未決定」「推奨」は上の確定仕様により更新されています。技術上の制約やファイル名の手がかりを残すため、内容は変更していません。現在の実装状態は必ず再確認してください。
 
-# Create-Plant 圧力・気液二相システム 開発引き継ぎ資料
+# Create: Kombinat 圧力・気液二相システム 開発引き継ぎ資料
 
 コードを直接参照できないChatGPTが開発プロンプトを作成するための資料です。現行仕様・未実装の要求・提案を区別しています。実装担当者は作業時点の実コードと依存ソースを再確認してください。
 
@@ -108,14 +108,14 @@
 
 | 項目 | 状態 |
 | --- | --- |
-| リポジトリ | Chemi-Create-Team/Create-Plant |
+| リポジトリ | Chemi-Create-Team/chemicreate-sub |
 | ブランチ | work |
 | 確認したHEAD | 4de04ef |
 | Minecraft | 1.21.1 |
 | NeoForge | 21.1.219 |
 | Create | 6.0.10-281 |
 | Java | 21 |
-| MOD ID | create_refinery_n_reactors |
+| MOD ID | create_kombinat |
 
 MOD IDの綴りは現行仕様です。表示名・リポジトリ名・パッケージ名と混同せず、無断で修正しないでください。
 
@@ -165,7 +165,7 @@ MOD IDの綴りは現行仕様です。表示名・リポジトリ名・パッ�
 
 主要ファイル：thermal/FluidThermal.java、ThermalMath.java、ThermalFluidTank.java、PassiveTank.java、registry/CEThermal.java。
 
-温度はFluidStackのData Component「create_refinery_n_reactors:fluid_temperature」で保存します。内部単位Kelvin、範囲1～10,000 K。保存Codecとネットワーク同期があります。
+温度はFluidStackのData Component「create_kombinat:fluid_temperature」で保存します。内部単位Kelvin、範囲1～10,000 K。保存Codecとネットワーク同期があります。
 
 FluidThermalは初期温度・密度・比熱、温度取得／設定、熱容量、同種流体の混合温度、互換性判定を提供します。温度Componentの違いを無視して混合できますが、他のComponentまで一律に無視してはいけません。
 
@@ -173,7 +173,7 @@ FluidThermal.energy()は熱容量×温度の顕熱指標です。潜熱込みの
 
 ## 5. 現行在庫の制約
 
-ThermalFluidTankはCreateのSmartFluidTankを継承し、実在庫は基本的に単一FluidStackです。minecraft:waterとcreate_refinery_n_reactors:steamを同時に保存できません。
+ThermalFluidTankはCreateのSmartFluidTankを継承し、実在庫は基本的に単一FluidStackです。minecraft:waterとcreate_kombinat:steamを同時に保存できません。
 
 PassiveTankは経過時間から単一在庫の温度を更新する自然放熱対応サブクラスです。外気温には時間帯・天候・バイオームが反映され、未ロード期間もゲーム内経過時間として算入します。過去の天候履歴は再現せず現在の天候を使う近似があります。完全断熱設備の自然熱交換ゼロは維持してください。
 
@@ -197,7 +197,7 @@ PressureVesselBehaviourは蒸気量の変化に応じて顕熱と潜熱を交換
 
 ## 7. 水蒸気流体の既存登録
 
-create_refinery_n_reactors:steamは既に存在します。registry/CEFluids.javaにFluidType・流体・ワールド用ブロック・バケツがあります。重複登録する前に再利用を検討してください。
+create_kombinat:steamは既に存在します。registry/CEFluids.javaにFluidType・流体・ワールド用ブロック・バケツがあります。重複登録する前に再利用を検討してください。
 
 ただし、既存steamの密度・比熱・初期温度が、質量基準の蒸発・凝縮に適しているかは再検証が必要です。物性表に液体が存在することと、独立した蒸気IDが存在することは別です。
 
@@ -221,7 +221,7 @@ PassiveFluidNetworkMixinは搬送元と搬送先の容器圧力を比較し、�
 
 | 容器 | 耐圧 |
 | --- | --- |
-| Create標準・Create-Plant通常系 | 16 bar |
+| Create標準・Create: Kombinat通常系 | 16 bar |
 | 断熱タンク | 25 bar |
 | ガスレシーバー | 50 bar |
 | 独自ガスタンク | 30 bar |

@@ -50,12 +50,12 @@ neoForge {
         powerPlantGameTestServer {
             type = "gameTestServer"
             systemProperty "neoforge.enabledGameTestNamespaces", mod_id
-            systemProperty "createplant.gameTestClasses", "PowerPlantGameTests"
+            systemProperty "kombinat.gameTestClasses", "PowerPlantGameTests"
         }
         powerPlantRegressionGameTestServer {
             type = "gameTestServer"
             systemProperty "neoforge.enabledGameTestNamespaces", mod_id
-            systemProperty "createplant.gameTestClasses", "PowerPlantGameTests,CraftingRecipeGameTests,SurvivalReachabilityGameTests,WaterResistanceGameTests"
+            systemProperty "kombinat.gameTestClasses", "PowerPlantGameTests,CraftingRecipeGameTests,SurvivalReachabilityGameTests,WaterResistanceGameTests"
         }
     }
 }
@@ -205,13 +205,13 @@ tasks.withType(JavaCompile).configureEach {
 def mixtureContentsTest = tasks.register("mixtureContentsTest", JavaExec) {
     dependsOn tasks.named("testClasses")
     classpath = sourceSets.test.runtimeClasspath
-    mainClass = "net.createplant.mixture.MixtureContentsTest"
+    mainClass = "net.createkombinat.mixture.MixtureContentsTest"
     javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
 }
 def legacyExpanderTest = tasks.register("legacyExpanderTest", JavaExec) {
     dependsOn tasks.named("testClasses")
     classpath = sourceSets.test.runtimeClasspath
-    mainClass = "net.createplant.block.entity.LegacyExpanderTest"
+    mainClass = "net.createkombinat.block.entity.LegacyExpanderTest"
     javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
 }
 tasks.named("check") { dependsOn mixtureContentsTest, legacyExpanderTest }

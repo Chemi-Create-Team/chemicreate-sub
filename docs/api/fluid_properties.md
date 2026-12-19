@@ -1,7 +1,7 @@
 # fluid_properties データマップ
 
 流体の物理特性を datapack / アドオンから上書き・追加するためのデータマップです。
-ID: `create_refinery_n_reactors:fluid_properties`(流体レジストリ、クライアントへ同期)。
+ID: `create_kombinat:fluid_properties`(流体レジストリ、クライアントへ同期)。
 配置: `data/<namespace>/data_maps/fluid/fluid_properties.json`(`{"values": {"<流体ID>": {...}}}`)。
 
 ## グループ(すべて省略可能)

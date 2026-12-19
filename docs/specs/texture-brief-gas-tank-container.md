@@ -26,9 +26,9 @@
 ## 読むファイル
 
 - `tools/generate_gas_tank_container.py`：このブロックのテクスチャ・モデル・ブロックステート・Ponder構造の生成元（正本）。今のテクスチャは`textures()`が描く`frame`・`casting`・`shell`の3枚。
-- `src/main/resources/assets/create_refinery_n_reactors/textures/block/gas_tank_container/`の今の画像（参考）。
+- `src/main/resources/assets/create_kombinat/textures/block/gas_tank_container/`の今の画像（参考）。
 - 枠の色の手本：Createの`andesite_casing.png`の縁（Createのjarの`assets/create/textures/block/`）。縁の金属の色・陰影・リベットの描き方を手本にする。読んでよいが、上書きや画像の流用はしない。
-- タンクの色の手本：`src/main/resources/assets/create_refinery_n_reactors/textures/block/steel_block.png`（このmodの鋼鉄ブロック）。読んでよいが、上書きしない。
+- タンクの色の手本：`src/main/resources/assets/create_kombinat/textures/block/steel_block.png`（このmodの鋼鉄ブロック）。読んでよいが、上書きしない。
 
 モデルJSON（`models/block/gas_tank_container/`）とブロックステートは生成物です。手で直さず、生成元を変更して`python3 tools/generate_gas_tank_container.py`で出力してください。
 
@@ -64,7 +64,7 @@ UVについての注意：Minecraftのモデルの面は1枚の画像を繰り�
 
 ```bash
 python3 -c "from PIL import Image;import glob
-for f in sorted(glob.glob('src/main/resources/assets/create_refinery_n_reactors/textures/block/gas_tank_container/*.png')):
+for f in sorted(glob.glob('src/main/resources/assets/create_kombinat/textures/block/gas_tank_container/*.png')):
     i=Image.open(f).convert('RGBA');print(f.split('/')[-1],i.size,len(set(i.get_flattened_data())))"
 ```
 

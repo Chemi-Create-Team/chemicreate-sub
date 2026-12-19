@@ -121,7 +121,7 @@ src/main/resources/assets/create_kombinat/textures/block/stirred_tank/stirred_ca
 src/main/resources/assets/create_kombinat/textures/block/stirred_tank/top_2.png
 src/main/resources/assets/create_kombinat/textures/block/material_pump/stainless_steel_pump.png
 src/main/resources/assets/create_kombinat/textures/block/molecular_sieve_adsorber/vessel_m.png
-src/main/resources/assets/create_kombinat/textures/block/petrochemical/refinery_steel.png
+src/main/resources/assets/create_kombinat/textures/block/petrochemical/petrochemical_steel.png
 src/main/resources/assets/create_kombinat/textures/block/plant/steam_jacket.png
 src/main/resources/assets/create_kombinat/textures/block/plant/steel_panel.png
 src/main/resources/assets/create_kombinat/textures/block/pressure/steel.png

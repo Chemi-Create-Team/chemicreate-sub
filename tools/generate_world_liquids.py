@@ -14,7 +14,7 @@ ASSETS = ROOT / 'src/main/resources/assets/create_kombinat'
 DATA = ROOT / 'src/main/resources/data'
 NS = 'create_kombinat:'
 PREFIX = 'create_kombinat.ponder.shared.'
-REGISTRY = ROOT / 'src/main/java/net/createplant/registry'
+REGISTRY = ROOT / 'src/main/java/net/createkombinat/registry'
 
 
 def fluid_entries():
@@ -37,7 +37,7 @@ def fluid_entries():
             else 0xEE5FD38A if name == 'antifreeze' else 0xEEE6EEF0 if 'glycol' in name else 0xBBD3DFDB)
     hazards = {name: (acid == 'true', gas == 'true') for name, acid, gas in re.findall(
         r'entry\("([a-z_]+)",\s*[\d.]+,\s*[\d.]+,\s*(true|false),\s*(true|false)\)',
-        (ROOT / 'src/main/java/net/createplant/transport/FluidHazards.java').read_text())}
+        (ROOT / 'src/main/java/net/createkombinat/transport/FluidHazards.java').read_text())}
     return [{'name': name, 'color': color, 'corrosive': hazards.get(name, (False, False))[0], 'gas': hazards.get(name, (False, False))[1]}
             for name, color in sorted(colors.items())]
 

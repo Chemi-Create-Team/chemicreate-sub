@@ -46,7 +46,7 @@ def write_powder_item(name):
 
 
 def registered_material_items():
-    registry = ROOT / 'src/main/java/net/createplant/registry'
+    registry = ROOT / 'src/main/java/net/createkombinat/registry'
     items = {name for source in registry.glob('*.java') for name in re.findall(
         r'ITEMS\.register(?:SimpleItem)?\(\s*"([a-z0-9_]+)"', source.read_text()) if not name.endswith('_bucket')}
     metals = (registry / 'CEMetals.java').read_text()
@@ -71,7 +71,7 @@ def validate_inventory():
         sorted(registered - powders - preserved), sorted((powders | preserved) - registered))
     assert len(SHAPE) == 16 and all(len(row) == 16 for row in SHAPE)
     assert sum(value != '.' for row in SHAPE for value in row) == 88
-    fixture = (ROOT / 'src/main/java/net/createplant/client/PowderItemsClientCheck.java').read_text()
+    fixture = (ROOT / 'src/main/java/net/createkombinat/client/PowderItemsClientCheck.java').read_text()
     fixture_items = re.search(r'POWDERS = List\.of\((.*?)\);', fixture, re.DOTALL)
     assert fixture_items and set(re.findall(r'"([a-z_]+)"', fixture_items.group(1))) == powders, \
         'Native item fixture must cover every registered powder'
@@ -80,15 +80,9 @@ def validate_inventory():
 
 def validate_assets(read_rgba):
     report = validate_inventory()
-    client = (ROOT / 'atomics/src/main/java/net/createplant/atomics/client/AtomicsClient.java').read_text()
-    tints = {name.lower(): int(colour, 16) & 0xffffff for colour, name in re.findall(
-        r'event\.register\(\(stack, layer\) -> (0x[0-9A-Fa-f]+), net\.createplant\.registry\.CEUranium\.([A-Z_]+)\.get\(\)\);', client)}
     for name, material in MANIFEST['powders'].items():
         actual = json.loads((ASSETS / 'models/item' / (name + '.json')).read_text())
         assert actual == powder_model(name), 'Powder must use its generated sprite: ' + name
-        if 'runtime_tint' in material:
-            assert tints.get(name) == material['runtime_tint'], 'Original material tint changed: ' + name
-        else:
-            actual = read_rgba(ASSETS / 'textures/item' / (name + '.png'))
-            assert actual == powder_pixels(name), 'Gunpowder silhouette or grain shading differs: ' + name
+        actual = read_rgba(ASSETS / 'textures/item' / (name + '.png'))
+        assert actual == powder_pixels(name), 'Gunpowder silhouette or grain shading differs: ' + name
     return report

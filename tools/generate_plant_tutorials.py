@@ -105,7 +105,7 @@ def layout(name):
         s.block(inlet_x-3,3,inlet_z,'create:fluid_tank')
         return s
     s = Structure(7, 7)
-    # Save these tutorials in their own directory instead of the refinery folder.
+    # Save these tutorials in their own directory instead of the petrochemical folder.
     if name == 'flywheel':
         for x in (2,3,4): s.block(x,1,3,NS+'large_flywheel',axis='x')
         for x in (0,1,5,6): s.block(x,1,3,'create:shaft',axis='x')

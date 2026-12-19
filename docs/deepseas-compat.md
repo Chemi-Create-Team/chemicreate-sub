@@ -24,7 +24,7 @@
 
 ## Sable・Create Aeronautics
 
-- Sable は `c:storage_blocks` を重いブロック（重さ4.0）として扱います。ステンレス鋼ブロックは鉄と同じ4.0、チタンブロックは鉄の約57％の2.3にしました（`data/create_refinery_n_reactors/physics_block_properties/`）。
+- Sable は `c:storage_blocks` を重いブロック（重さ4.0）として扱います。ステンレス鋼ブロックは鉄と同じ4.0、チタンブロックは鉄の約57％の2.3にしました（`data/create_kombinat/physics_block_properties/`）。
 - Sable がないとき、このフォルダーは使われません。
 
 ## 動かす条件

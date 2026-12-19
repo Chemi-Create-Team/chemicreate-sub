@@ -1,39 +1,16 @@
-# License Overview
+# Create assets in this mod
 
-## Assets License (All Rights Reserved)
+Create: Kombinat's code and its own assets are MIT-licensed (see the `LICENSE` file in the source repository).
 
-All Rights Reserved
+A small number of files in `assets/create_kombinat/` are copied or derived from [Create](https://github.com/Creators-of-Create/Create):
 
-Copyright (c) The Create Team / The Creators of Create
+- `textures/block/large_flywheel.png` and the 15 dye variants `textures/block/<dye>_large_flywheel.png`
+- `models/block/large_flywheel/large_flywheel.mtl`
+- `textures/block/dcs/instrument_link_{antenna,antenna_linked,bridge,bridge_linked}.png`
+- `models/block/reaction_tower/gauge.json` and `gauge_dial.json` (geometry)
 
-This license applies to any files under the following directories:
+These files remain
 
-- ./src/main/resources/assets/
+> Copyright (c) The Create Team / The Creators of Create. All Rights Reserved.
 
----
-
-## Code License (MIT)
-
-All other files are licensed under the MIT License:
-
-MIT License
-
-Copyright (c) The Create Team / The Creators of Create
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+and are not covered by this mod's MIT license. Create's source code is MIT-licensed; Create's assets (textures, models, sounds) are All Rights Reserved. Models that merely reference `create:` models or textures contain no Create assets.

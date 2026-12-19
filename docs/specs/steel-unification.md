@@ -5,7 +5,7 @@
 ## 背景と決定事項
 
 - 鋼にあたるものが2つあります。どちらも日本語では「鋼材」と呼ばれ、紛らわしくなっています。
-  - このMODの「工業用鋼材」（`create_refinery_n_reactors:industrial_steel_stock`）：パドル鉄を5回プレスして作るアイテム。設備14種のレシピの材料。
+  - このMODの「工業用鋼材」（`create_kombinat:industrial_steel_stock`）：パドル鉄を5回プレスして作るアイテム。設備14種のレシピの材料。
   - Createの「鋼材ブロック」（`create:industrial_iron_block`、英語名 Industrial Iron Block）：石切台で、鉄インゴット1から2個できる建材。ガスホルダー球の外殻と、使用済み燃料プールのレシピに使う。
 - ユーザーの決定：
   1. 工業用鋼材を削除し、Createの鋼材ブロックに統合する。
@@ -25,7 +25,7 @@
 - 削除するファイル：
   - `assets/.../models/item/industrial_steel_stock.json`
   - `assets/.../textures/item/industrial_steel_stock.png`
-  - 翻訳キー `item.create_refinery_n_reactors.industrial_steel_stock`（英・日・中）
+  - 翻訳キー `item.create_kombinat.industrial_steel_stock`（英・日・中）
 - 次の生成スクリプトにある `industrial_steel_stock` を `create:industrial_iron_block` に置き換え、流し直します。
   - `tools/generate_crafting_recipes.py`
   - `tools/generate_thermal_control_assets.py`

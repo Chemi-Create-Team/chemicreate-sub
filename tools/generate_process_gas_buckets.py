@@ -7,7 +7,7 @@ from generate_world_liquids import ASSETS, ROOT, fluid_entries, bucket_image
 
 
 def gas_entries():
-    source = (ROOT / 'src/main/java/net/createplant/registry/CEGasBuckets.java').read_text()
+    source = (ROOT / 'src/main/java/net/createkombinat/registry/CEGasBuckets.java').read_text()
     existing = set(re.findall(r'case "([a-z_]+)"', source))
     return [entry for entry in fluid_entries() if entry['gas'] and entry['name'] not in existing]
 

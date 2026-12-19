@@ -2,7 +2,7 @@
 
 2026-10-24、`d510251`を基準にした作業ツリーで実施。Minecraft 1.21.1 / NeoForge 21.1.219 / Create 6.0.10-281 / Java 21。
 
-これは初回実装時の記録です。その後の外装改修は[こちら](quality/distillation-redesign/README.md)に記録しています。
+これは初回実装時の記録です。
 
 ## 結果
 
@@ -25,14 +25,6 @@
 7. **実際のCreateポンプ・配管・回転動力による精製ライン**。標準Fluid Tankから原油2,000 mBを供給し、既存マルチブロック予熱器 → 新規蒸留塔 → 既存フィンファン式工業用冷却器 → 蒸留塔への戻り配管 → 5本の留分配管 → 5基の標準Fluid Tankを稼働。温冷の配管を接続しない状態を遠隔転送で代用していない。
 
 7件目では重油タンクを先に満杯にし、重油400 mBを塔内に保持したまま他の4製品をそれぞれのタンクへ搬出できることを確認。その後タンクに空きを作り、重油も搬出されることを確認。最終量は重油400 mB、潤滑油200 mB、軽油600 mB、ガソリン400 mB、ナフサ400 mB。原油・加熱原料・高温留分・戻り留分・塔内製品の残量は0。2,000 mBの収支が一致する。
-
-## 証跡
-
-- [1×1の実クライアント画像](quality/distillation/column-small.png)
-- [2×2の実クライアント画像](quality/distillation/column-medium.png)
-- [3×3の実クライアント画像](quality/distillation/column-large.png)
-- [実クライアントの検証結果](quality/distillation/client-quality-ja_jp.json)
-- [確認条件と結果](quality/distillation/verification.json)
 
 画像は実際のMinecraftクライアントのPonder画面。説明用モーターやポンプを含む。ソフトウェア描画で確認しており、クライアントFPSの測定としては扱っていない。
 

@@ -11,7 +11,7 @@
 - `tools/generate_metal_ores.py`：ボーキサイト・ペントランド鉱・チタン鉄鉱・ジルコン・クロム鉄鉱・輝水鉛鉱（`textures()`と`blocks()`）
 - `tools/generate_uranium_assets.py`：ウラン鉱石（`uranium_ore_overlay`を描く部分と`ores()`）
 - `tools/generate_chlor_alkali.py`：岩塩（`textures()`と`ores()`）
-- `src/main/resources/assets/create_refinery_n_reactors/textures/block/*_ore_overlay.png`（現在の8枚）
+- `src/main/resources/assets/create_kombinat/textures/block/*_ore_overlay.png`（現在の8枚）
 
 上の3つの生成スクリプトは鉱石以外も大量に生成するので、実行しないでください。
 
@@ -72,11 +72,11 @@
 
 ```bash
 python3 -c "from PIL import Image;import glob
-for f in sorted(glob.glob('src/main/resources/assets/create_refinery_n_reactors/textures/block/*_ore_overlay.png')):
+for f in sorted(glob.glob('src/main/resources/assets/create_kombinat/textures/block/*_ore_overlay.png')):
     i=Image.open(f).convert('RGBA');d=list(i.getdata());print(f.split('/')[-1],i.size,len(set(p for p in d if p[3])),sorted(set(p[3] for p in d)))"
 ```
 
-3. `grep -h overlay src/main/resources/assets/create_refinery_n_reactors/models/block/deepslate_*_ore.json`で、8つの深層岩版がそれぞれ`deepslate_<鉱石>_ore_overlay`を参照している。
+3. `grep -h overlay src/main/resources/assets/create_kombinat/models/block/deepslate_*_ore.json`で、8つの深層岩版がそれぞれ`deepslate_<鉱石>_ore_overlay`を参照している。
 4. `git status`で、変更が`tools/generate_ore_textures.py`、上記3つの生成スクリプト、`textures/block/*_ore_overlay.png`、`models/block/deepslate_*_ore.json`の範囲に収まっている。
 
 変更したファイル、各鉱石の配色と塊の数、確認結果、気になった点を短く報告してください。

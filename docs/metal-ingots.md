@@ -7,7 +7,7 @@
 
 ## 主要ファイル
 - `registry/CEItems.java`, `registry/CECreativeModeTabs.java`
-- `assets/create_refinery_n_reactors/{textures,models}/item/<metal>_ingot.*`, `lang/*.json`
+- `assets/create_kombinat/{textures,models}/item/<metal>_ingot.*`, `lang/*.json`
 - `data/c/tags/item/ingots/<metal>.json`
 
 ## 確認

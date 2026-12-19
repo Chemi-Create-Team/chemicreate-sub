@@ -20,7 +20,7 @@ updates={
 for key,texts in updates.items():
  for k,text in zip(('en_us','ja_jp'),texts):
   if SHARED+key in lang[k]:lang[k][SHARED+key]=text
-for id in ('module_haber','module_refinery','module_polymer'):
+for id in ('module_haber','module_polymer'):
  for k,prefix,note in [('en_us','Process overview: ','This is a process overview. Build each module separately and connect its outlets with pumps and pipes; see the individual assembly lessons. '),('ja_jp','工程概略：','ここは工程の順序を示す概略図です。各設備は個別の組立手引きに従って離して作り、搬出側のポンプと配管で接続します。')]:
   title=SHARED+f'guide.{id}.title'
   if title not in lang[k]:continue

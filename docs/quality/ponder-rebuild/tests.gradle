@@ -1,7 +1,0 @@
-allprojects {
-    afterEvaluate {
-        extensions.getByName('neoForge').runs.named('turbineUnitGameTestServer') {
-            systemProperty 'createplant.gameTestClasses', 'PlantTutorialGameTests,ManufacturingPonderGameTests'
-        }
-    }
-}

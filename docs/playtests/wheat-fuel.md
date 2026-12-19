@@ -2,9 +2,9 @@
 
 3×4チャンク（48×64ブロック）の小麦畑を、Createの**収穫機の列**が**粘着ピストン**で往復して刈ります。ドロップは樽にたまり、ホームに戻るたびに**ポータブルストレージインターフェース（PSI）**の対を通して渡されます。小麦は盆地とメカニカルプレスで**干し草の俵**に梱包され、ベルトでファンの熱風（ブレイズバーナー越し）を通って**木炭**になり、傾斜ベルトでガス化炉の屋根へ入ります。種はチェストに別にためます。ここから先は[合成燃料ライン](synthetic-fuel-world.zip)と同じ流れ（ガス化 → 冷却 → 洗浄 → 往復圧縮機1台 → 鉄FT反応塔 → 合成原油分留 → ディーゼル。洗ったガスはCOとH2に分けず混合気体のまま圧縮して塔へ入れます）で、Create Diesel Generators のエンジンがこの工場自身のディーゼルで回ります。
 
-[テストワールド ZIP](wheat-fuel-world.zip)（フォルダー名 `createplant-wheat-fuel`）
+[テストワールド ZIP](wheat-fuel-world.zip)（フォルダー名 `kombinat-wheat-fuel`）
 
-**検証版：Create: Refinery 'n' Reactors 0.52.63。**専用サーバーで読み込み、欠落したブロック・ブロックエンティティがないことを確認しました。
+**検証版：Create: Kombinat 0.52.63。**専用サーバーで読み込み、欠落したブロック・ブロックエンティティがないことを確認しました。
 
 ![全体（南西の上空から。奥が小麦畑、手前が燃料プラント）](wheat-fuel-overview.png)
 
@@ -16,7 +16,7 @@
 
 ## 開き方
 
-1. ZIPを解凍し、`createplant-wheat-fuel` フォルダーを Minecraft の `saves` に入れて開きます（クリエイティブ、平坦な世界）。
+1. ZIPを解凍し、`kombinat-wheat-fuel` フォルダーを Minecraft の `saves` に入れて開きます（クリエイティブ、平坦な世界）。
 2. 開いた直後から動いています。ゴーグルとレンチが手元にあります。ピストンは約500 tickごとに畑を1往復します（パルスタイマー）。
 3. 畑は作成時に全部熟した状態（小麦2,688株）で、ランダムティック速度を30（既定の10倍）にしてあるので、刈った後も数分で育ち直します。
 
@@ -143,7 +143,7 @@ FT反応塔の余り（未反応のCO、H2、CO2）は貯めず、減圧弁を�
 ## 作り直す
 
 ```
-JAVA_TOOL_OPTIONS="-Dcreateplant.wheatFuelPlaytest=true" ./gradlew --offline runClient
+JAVA_TOOL_OPTIONS="-Dkombinat.wheatFuelPlaytest=true" ./gradlew --offline runClient
 ```
 
 `client/WheatFuelPlaytestWorld.java` が世界を作り、運転して検証し、スクリーンショットを撮って保存します。受け渡し・梱包以外の設備は `client/PlaytestPlant.java` を使っています。

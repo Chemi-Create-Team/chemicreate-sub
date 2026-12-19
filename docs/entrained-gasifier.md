@@ -29,4 +29,4 @@
 
 旧合成ガスが残っている場合は、先に正面のガス出口から抜くと新しい混合気体を作り始めます。残った酸化剤は北、冷却水は西、温水は東、急冷水は南の蒸気入口から搬出できます。旧スラグを回収する場合は、最下段の北側中央の北面か、熱源を外した底面中央の下を使います。ノズル数による速度倍率は廃止しました。
 
-データパックのレシピ型は `create_refinery_n_reactors:entrained_gasification` です。フィールドは `ingredient`、`steam`、`duration`、`gas_result` と任意の `steam_carryover` です。既定の配合は `data/create_refinery_n_reactors/recipe/entrained_gasification/carbon_steam.json` にあり、燃料はアイテムタグ `create_refinery_n_reactors:gasifier_fuels` で指定しています。
+データパックのレシピ型は `create_kombinat:entrained_gasification` です。フィールドは `ingredient`、`steam`、`duration`、`gas_result` と任意の `steam_carryover` です。既定の配合は `data/create_kombinat/recipe/entrained_gasification/carbon_steam.json` にあり、燃料はアイテムタグ `create_kombinat:gasifier_fuels` で指定しています。

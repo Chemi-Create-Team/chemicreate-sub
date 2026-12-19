@@ -2,13 +2,13 @@
 
 [テストワールド ZIP](steam-loop-world.zip)
 
-**検証版：Create: Refinery 'n' Reactors 0.52.63。**専用サーバーで読み込み、欠落したブロック・ブロックエンティティがないことを確認しました。
+**検証版：Create: Kombinat 0.52.63。**専用サーバーで読み込み、欠落したブロック・ブロックエンティティがないことを確認しました。
 
 ![全体](steam-loop-overview.png)
 
 ![ボイラーと熱交換器の近景](steam-loop-closeup.png)
 
-Minecraft 1.21.1、NeoForge 21.1.219、Create 6.0.10、Create: Refinery 'n' Reactors 0.29.2（本体 `create-refinery-n-reactors-0.29.2.jar`）で検証しました。冷却塔は本体の「水冷式冷却塔（開放式）」（`open_cooling_radiator`）を使っており、**アドオンは不要**です（このワールドではアドオンのブロックを一つも使っていません）。
+Minecraft 1.21.1、NeoForge 21.1.219、Create 6.0.10、Create: Kombinat 0.29.2で検証しました。冷却塔は本体の「水冷式冷却塔（開放式）」（`open_cooling_radiator`）を使っており、**アドオンは不要**です（このワールドではアドオンのブロックを一つも使っていません）。
 
 ## 構成
 
@@ -73,4 +73,4 @@ ZIPを開き直しての再測定はしていません。
 ./gradlew -I docs/playtests/steam-loop-playtest.gradle runClient
 ```
 
-`client/SteamLoopPlaytestWorld.java` が世界を作り、測定して保存します。結果は `run/steam-loop-playtest-result.json`、世界は `run/saves/createplant-steam-loop-<時刻>/` です。`-PsteamLoopClose=true` を付けると保存後に終了します。保存したワールドを開き直して測るには `-Dcreateplant.steamLoopReload=<保存名>`、撮影には `-Dcreateplant.steamLoopShots="x,y,z,yaw,pitch;..."` を付けます。
+`client/SteamLoopPlaytestWorld.java` が世界を作り、測定して保存します。結果は `run/steam-loop-playtest-result.json`、世界は `run/saves/kombinat-steam-loop-<時刻>/` です。`-PsteamLoopClose=true` を付けると保存後に終了します。保存したワールドを開き直して測るには `-Dkombinat.steamLoopReload=<保存名>`、撮影には `-Dkombinat.steamLoopShots="x,y,z,yaw,pitch;..."` を付けます。

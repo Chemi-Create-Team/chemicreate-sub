@@ -63,11 +63,11 @@ Createの道具（ポテトキャノンなど）と同じ系統の、真鍮と�
 ## 読むファイル
 
 - `tools/generate_portable_sprayers.py`：3つの器具のモデル・使用中モデル・レシピ・Ponder構造の生成元（正本）。今の形は`extinguisher()`（消火器）と`gun(flame)`（火炎放射器と液体噴射器の共通形）、見せ方・使用中モデル・`overrides`は`models()`にある。火炎放射器と液体噴射器は別々の関数に分けてよい。
-- `src/main/resources/assets/create_refinery_n_reactors/models/item/`の`fire_extinguisher.json`・`flamethrower.json`・`chemical_sprayer.json`と、それぞれの`_active.json`（今の出力、参考）。
+- `src/main/resources/assets/create_kombinat/models/item/`の`fire_extinguisher.json`・`flamethrower.json`・`chemical_sprayer.json`と、それぞれの`_active.json`（今の出力、参考）。
 - 色の手本（読んでよいが、上書きや画像の流用はしない）
   - Createのjarの`assets/create/textures/block/`：`brass_casing.png`、`andesite_casing.png`、`copper_casing.png`。
   - Createのjarの`assets/create/textures/item/potato_cannon.png`と、`assets/create/models/item/potato_cannon/item.json`（ポテトキャノンの立体モデル）。Createの手持ち道具の部品の大きさ・色の段階・持たせ方の手本にする。
-  - `src/main/resources/assets/create_refinery_n_reactors/textures/item/corrosion_resistant_bucket.png`：耐食合金の色。
+  - `src/main/resources/assets/create_kombinat/textures/item/corrosion_resistant_bucket.png`：耐食合金の色。
 
 モデルJSONは生成物です。手で直さず、生成元を変更して`python3 tools/generate_portable_sprayers.py`で出力してください。
 
@@ -76,7 +76,7 @@ Createの道具（ポテトキャノンなど）と同じ系統の、真鍮と�
 | 変えてよい | 変えない |
 | --- | --- |
 | 3つの器具の形（部品の数・位置・大きさ・回転）と、使用中モデルの差分 | アイテムID（`fire_extinguisher`・`flamethrower`・`chemical_sprayer`）と、モデルのファイル名（`<id>.json`と`<id>_active.json`） |
-| `display`の値 | 使用中モデルへ切り替える条件（`overrides`の`create_refinery_n_reactors:spraying`） |
+| `display`の値 | 使用中モデルへ切り替える条件（`overrides`の`create_kombinat:spraying`） |
 | テクスチャの割り当てと、面ごとのUV | レシピ、Ponder構造、流体タグ、翻訳（生成元のそれらの部分） |
 | 新しいテクスチャを`textures/item/portable_sprayers/`に描き、生成元から書き出すこと | Javaのコード |
 | 他のブロックの画像の流用をやめること（`TEXTURES`の置き換え） | ほかのブロック・アイテムの画像 |
@@ -105,7 +105,7 @@ Createの道具（ポテトキャノンなど）と同じ系統の、真鍮と�
 
 ```bash
 python3 -c "from PIL import Image;import glob
-for f in sorted(glob.glob('src/main/resources/assets/create_refinery_n_reactors/textures/item/portable_sprayers/*.png')):
+for f in sorted(glob.glob('src/main/resources/assets/create_kombinat/textures/item/portable_sprayers/*.png')):
     i=Image.open(f).convert('RGBA');print(f.split('/')[-1],i.size,len(set(i.get_flattened_data())))"
 ```
 
@@ -115,7 +115,7 @@ for f in sorted(glob.glob('src/main/resources/assets/create_refinery_n_reactors/
 python3 -c "import json
 for n in ['fire_extinguisher','flamethrower','chemical_sprayer']:
   for s in ['','_active']:
-    m=json.load(open(f'src/main/resources/assets/create_refinery_n_reactors/models/item/{n}{s}.json'));e=m['elements']
+    m=json.load(open(f'src/main/resources/assets/create_kombinat/models/item/{n}{s}.json'));e=m['elements']
     bad=[x['name'] for x in e if 'rotation' in x and x['rotation']['angle'] not in (-45,-22.5,0,22.5,45)]
     out=[x['name'] for x in e if min(x['from']+x['to'])<-16 or max(x['from']+x['to'])>32]
     print(n+s,len(e),'bad angle',bad,'out of range',out)"

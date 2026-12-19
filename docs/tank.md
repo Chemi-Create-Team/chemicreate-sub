@@ -10,7 +10,7 @@ Every floor and wall casing exposes the tank's NeoForge fluid handler on all fac
 
 The stored fluid is drawn as a surface across the interior at the height of its fill fraction. The owning casing sends its shape and fluid to tracking clients when the tank forms or breaks, and at most every 8 ticks while the amount changes; clients animate between updates. The surface uses Create's fluid render type and tiled still texture, one strip per interior row.
 
-The opt-in client check `-Dcreateplant.clientQualityCheck=true -Dcreateplant.tankClientCheck=true` builds two diameter-8 tanks, fills them with water and lava through the fluid capability, and saves `quality-open-tank-fluid.png`.
+The opt-in client check `-Dkombinat.clientQualityCheck=true -Dkombinat.tankClientCheck=true` builds two diameter-8 tanks, fills them with water and lava through the fluid capability, and saves `quality-open-tank-fluid.png`.
 
 The center floor casing owns the formed structure and its fluid; other casings only refer to it. The structure is searched when a casing is placed and when a casing is used, and the owning casing rechecks its known footprint every 20 server ticks and immediately after a member casing is removed. Invalid structures stop fluid transfer while retaining their stored fluid. A repaired tank announces its formation again, while a tank that was already formed before a reload forms silently. A casing removed while holding fluid hands it to an adjacent casing; the next tank formed around that casing absorbs it up to its capacity. Fluid is lost only when the last casing holding it has no adjacent casing.
 

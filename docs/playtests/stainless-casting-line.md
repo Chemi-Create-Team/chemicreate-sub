@@ -1,12 +1,12 @@
 # 溶融ステンレス製造ライン
 
-[テストワールド ZIP](stainless-casting-line-world.zip) · [検証に使用したMod JAR](create-refinery-n-reactors-0.3.4-stainless-playtest.jar)
+[テストワールド ZIP](stainless-casting-line-world.zip)
 
-**検証版：Create: Refinery 'n' Reactors 0.52.63。**専用サーバーで読み込み、欠落したブロック・ブロックエンティティがないことを確認しました。
+**検証版：Create: Kombinat 0.52.63。**専用サーバーで読み込み、欠落したブロック・ブロックエンティティがないことを確認しました。
 
-Minecraft 1.21.1、NeoForge 21.1.219、Create 6.0.10、Create Diesel Generators 1.21.1-1.3.15、Create: Electro Energetics 1.21.1-1.1.4、Create: Refinery 'n' Reactors 0.3.4で検証しました。
+Minecraft 1.21.1、NeoForge 21.1.219、Create 6.0.10、Create Diesel Generators 1.21.1-1.3.15、Create: Electro Energetics 1.21.1-1.1.4、Create: Kombinat 0.3.4で検証しました。
 
-検証用JARを使う場合は、Minecraftの `mods` にある既存の Create: Refinery 'n' Reactors のJARを入れ替えます。
+検証用JARを使う場合は、Minecraftの `mods` にある既存の Create: Kombinat のJARを入れ替えます。
 
 ## 遊び方
 

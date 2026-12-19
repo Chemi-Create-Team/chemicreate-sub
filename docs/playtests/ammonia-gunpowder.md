@@ -2,7 +2,7 @@
 
 窒素は冷たいまま保冷タンクに液体窒素としてためます（伸縮式ガスホルダーは水封式なので、0 ℃を下回るガスは入れられません）。使う分だけを、水で温める12ブロックの熱交換器1台でガスにして0 ℃以上に温め、そのまま配管へ送ります。水の電解でできた水素ガスは、常温なので伸縮式ガスホルダーにためます。窒素の配管と水素の配管は、圧縮機の目の手前のT字で合流します。合流した配管には窒素と水素の混合気体が流れ、そのまま目へ入って圧縮されます（混合用のホルダーもレシピもありません）。圧縮機の吸込口は目だけです。圧縮した混合気体を反応塔へ送り、反応塔でアンモニアをつくり（ハーバー・ボッシュ法）、硝酸（オストワルト法）、硝酸アンモニウムを経て、クリエイトのミキサーで火薬にします。すべて地面に立つ設備で、1本の線に工程順に並べています。
 
-[テストワールド ZIP](ammonia-gunpowder-world.zip)（フォルダー名 `createplant-ammonia-gunpowder`）
+[テストワールド ZIP](ammonia-gunpowder-world.zip)（フォルダー名 `kombinat-ammonia-gunpowder`）
 
 ![全体（南の上空から。左が窒素・水素の貯蔵、右端が火薬）](ammonia-gunpowder-overview.png)
 
@@ -10,7 +10,7 @@
 
 ## 開き方
 
-1. ZIPを解凍し、`createplant-ammonia-gunpowder` フォルダーを Minecraft の `saves` に入れて開きます（クリエイティブ、平坦な世界）。
+1. ZIPを解凍し、`kombinat-ammonia-gunpowder` フォルダーを Minecraft の `saves` に入れて開きます（クリエイティブ、平坦な世界）。
 2. 開いた直後から動いています。ゴーグルとレンチが手元にあります。電解槽は作成時に起動済みです。
 3. 最初の火薬は 1,222 tick（61秒）でできます。運転の間だけ5倍速で回して測っています。
 
@@ -117,7 +117,7 @@
 ## 作り直す
 
 ```
-JAVA_TOOL_OPTIONS="-Dcreateplant.ammoniaGunpowderPlaytest=true" ./gradlew --offline runClient
+JAVA_TOOL_OPTIONS="-Dkombinat.ammoniaGunpowderPlaytest=true" ./gradlew --offline runClient
 ```
 
 `client/AmmoniaGunpowderPlaytestWorld.java` が世界を作り、運転して検証し、スクリーンショット2枚を撮って保存します（運転の間だけサーバーを5倍速で回します）。旧プラントの設備は `client/GunpowderPlant.java` のものを使っています（窒素と水素が目の手前のT字で合流する構成は、`client/GunpowderPlant.java` と `client/FertilizerPlaytestWorld.java` の世界も同じです）。ポンプは `client/PlaytestPlant.java` の `pumpRoutes` が、配管を全部置いた後に、駆動が入る位置を探して置きます。

@@ -32,7 +32,7 @@ TEXT = {
 def fluids():
     lang = json.loads((A / 'lang/en_us.json').read_text(encoding='utf-8'))
     buckets = sorted(k.split('.', 2)[2][:-7] for k in lang if k.startswith(f'item.{NS}.') and k.endswith('_bucket'))
-    retired = set(re.findall(r'(?:water|phase|hot|alias)\("(\w+)"', (R / 'src/main/java/net/createplant/thermal/FluidIdentity.java').read_text()))
+    retired = set(re.findall(r'(?:water|phase|hot|alias)\("(\w+)"', (R / 'src/main/java/net/createkombinat/thermal/FluidIdentity.java').read_text()))
     gases = {entry['name'] for entry in gas_entries()} | HAND_GASES
     names = [b for b in buckets if b not in retired and b not in NOT_FLUIDS]
     for name in names: assert f'fluid.{NS}.{name}' in lang, name

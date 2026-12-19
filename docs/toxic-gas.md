@@ -11,7 +11,7 @@
 | 最も強い（2） | 3 | フッ素 |
 
 - ガス混合物（GasMixture）は成分ごとに雲になる。一酸化炭素など有毒な成分を含めば、その成分の雲が上の強さで毒になる。混合物そのものの強さは、成分のうち最も強いもの。開いたパイプの口からも、気体の混合物はそのまま成分ごとの雲として出る。
-- ダメージは防具を通る（ダメージタイプ `create_refinery_n_reactors:toxic_gas`、タグ `minecraft:bypasses_armor`）。
+- ダメージは防具を通る（ダメージタイプ `create_kombinat:toxic_gas`、タグ `minecraft:bypasses_armor`）。
 - 目の位置が雲の範囲に入っている間、1秒ごとにステータス効果「有毒ガス」が3秒ずつかかり直す。雲から出ても3秒は続く。
 
 ## 漏れる場面
@@ -116,7 +116,7 @@ R＝合成ゴム、G＝板ガラス、I＝鉄板、C＝木炭。
 | `tools/generate_relief_scrubber.py` | モデル・16×16テクスチャ・ドロップ・タグ・翻訳 |
 | `tools/generate_toxic_gas_ponder.py` | Ponder「有毒ガスとガスマスク」 |
 
-- 雲は専用のエンティティ `gas_cloud` で、ワールドに保存される。以前のバニラの効果の雲（タグ `create_refinery_n_reactors.toxic_gas`・`flammable_gas`）は、残っていれば以前の動作のまま消えるのを待つ。
+- 雲は専用のエンティティ `gas_cloud` で、ワールドに保存される。以前のバニラの効果の雲（タグ `create_kombinat.toxic_gas`・`flammable_gas`）は、残っていれば以前の動作のまま消えるのを待つ。
 - ガスマスクは `MobEffectEvent.Applicable` で効果がかかるのを止める。
 
 ## 確認

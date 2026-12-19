@@ -2,11 +2,11 @@
 
 [液体窒素プラント](liquid-nitrogen.md)の液体窒素を窒素源にして、アンモニア合成（ハーバー・ボッシュ法）、硝酸（オストワルト法）、硝酸アンモニウムを経て、クリエイトのミキサーで火薬をつくります。窒素は液体窒素タンクからしか入りません。
 
-[テストワールド ZIP](gunpowder-world.zip)（ワールド名「Create-Plant liquid nitrogen plant」。液体窒素プラントの北、z=-30 から -63 が火薬プラントです）
+[テストワールド ZIP](gunpowder-world.zip)（液体窒素プラントの北、z=-30 から -63 が火薬プラントです）
 
 > **後継**: 同じ工程（窒素と水素 → 圧縮 → アンモニア → 硝酸 → 硝酸アンモニウム → 火薬）は、0.52.64 以降の[アンモニア火薬ワールド](ammonia-gunpowder.md)（`ammonia-gunpowder-world.zip`、液体窒素はクリエイティブの保冷タンク、通し運転済み）が置き換えます。こちらのZIPは旧 `centrifugal_turbomachine` を含む履歴用で、再生成していません。0.52.66 以降は古いワールドの `Expand=1` の機械が膨張タービンとして読み込まれます。新しく遊ぶ・確認するときはアンモニア火薬ワールドを使ってください。
 
-検証（`-Dcreateplant.liquidNitrogenPlaytest=true -Dcreateplant.gunpowderPlaytest=true`）: 常温の空気から始めて t=8029（401 s）で最初の火薬 2 個、VERIFIED（0.39.8、配管はクリエイト標準の流量）。窒素は液体窒素プラントの約0.057 mB/s で決まるので、その後の生産はこの速さに合わせて続きます。
+検証（`-Dkombinat.liquidNitrogenPlaytest=true -Dkombinat.gunpowderPlaytest=true`）: 常温の空気から始めて t=8029（401 s）で最初の火薬 2 個、VERIFIED（0.39.8、配管はクリエイト標準の流量）。窒素は液体窒素プラントの約0.057 mB/s で決まるので、その後の生産はこの速さに合わせて続きます。
 
 ## 構成（地面は y=-60）
 
@@ -21,7 +21,7 @@
 | 硝酸アンモニウム | 槽 `76 -58 -57` | アンモニアと硝酸から。底のホッパー列で北の盆地へ。 |
 | 火薬 | 盆地 `78 -59 -61`、ミキサー（東の歯車とモーターで回転）、木炭 `78 -59 -62`、硫黄 `77 -59 -61`、製品チェスト `79 -59 -61` | 硝酸アンモニウム＋木炭＋硫黄 → 火薬 2。 |
 
-> 2026-12-15 の再測定：`-Dcreateplant.liquidNitrogenPlaytest=true -Dcreateplant.gunpowderPlaytest=true` で建設は通りましたが、通しの運転は液体窒素プラント側で止まりました（`the column never left its cooldown within 9000 ticks`）。窒素が混合ガスホルダーに届かなかったため（水素 144,959 mB のみ）、圧縮機は回らず、この文書のアンモニア以降は実測できていません。上の時間・座標・ZIPは変更前の測定です。同じ構成で窒素の源を液体窒素のクリエイティブタンクにした[アンモニア火薬ワールド](ammonia-gunpowder.md)で、ホルダー → 圧縮 → アンモニア → 火薬まで通しています（1,892 tick）。
+> 2026-12-15 の再測定：`-Dkombinat.liquidNitrogenPlaytest=true -Dkombinat.gunpowderPlaytest=true` で建設は通りましたが、通しの運転は液体窒素プラント側で止まりました（`the column never left its cooldown within 9000 ticks`）。窒素が混合ガスホルダーに届かなかったため（水素 144,959 mB のみ）、圧縮機は回らず、この文書のアンモニア以降は実測できていません。上の時間・座標・ZIPは変更前の測定です。同じ構成で窒素の源を液体窒素のクリエイティブタンクにした[アンモニア火薬ワールド](ammonia-gunpowder.md)で、ホルダー → 圧縮 → アンモニア → 火薬まで通しています（1,892 tick）。
 
 ## アンモニアの振り分け
 

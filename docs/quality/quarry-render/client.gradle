@@ -1,3 +1,0 @@
-allprojects { afterEvaluate { extensions.getByName('neoForge').runs.named('client') {
-    systemProperty 'createplant.quarryRenderClientCheck', 'true'
-}}}

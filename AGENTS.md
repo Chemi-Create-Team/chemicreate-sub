@@ -1,6 +1,6 @@
-# Create-Plant 開発規約
+# Create: Kombinat 開発規約
 
-この文書は、Create-Plantを変更する開発者とコーディングエージェントの作業規約です。リポジトリ全体に適用します。機械・操作・外観の設計は[DESIGN.md](DESIGN.md)を正本とし、変更前に必ず読んでください。
+この文書は、Create: Kombinatを変更する開発者とコーディングエージェントの作業規約です。リポジトリ全体に適用します。機械・操作・外観の設計は[DESIGN.md](DESIGN.md)を正本とし、変更前に必ず読んでください。
 
 ## 必ず守ること
 
@@ -36,15 +36,15 @@
 3. 再利用と変更範囲は上記「必要な仕事に絞る」に従い、専用ブロックの追加は[既存ブロックを優先する判断](DESIGN.md#reuse-first)で確認してください。
 4. マルチブロックの入出力、状態表示、動き、保存、構造変更時の挙動を決めてから実装してください。装置ごとの整理には[設計項目](DESIGN.md#machine-spec)を使ってください。
 
-プロジェクト名、表示名、mod ID、Javaパッケージ名を同じものとして扱わないでください。mod IDは`gradle.properties`の`mod_id`と`CreatePlant.MOD_ID`を正本とし、ユーザー指定で変更した`create_kombinat`を使用し、無断で変更しないでください。登録ID、翻訳キー、保存形式の変更は既存ワールドへの影響を確認してください。
+プロジェクト名、表示名、mod ID、Javaパッケージ名を同じものとして扱わないでください。mod IDは`gradle.properties`の`mod_id`と`CreateKombinat.MOD_ID`を正本とし、ユーザー指定で変更した`create_kombinat`を使用し、無断で変更しないでください。登録ID、翻訳キー、保存形式の変更は既存ワールドへの影響を確認してください。
 
 ## コードとディレクトリの構造
 
-既存の`src/main/java/net/createplant/`を基準に、次の責務を守ってください。新しい階層や空のディレクトリを先回りして作らず、機能の規模に応じて必要な分だけ分割してください。
+既存の`src/main/java/net/createkombinat/`を基準に、次の責務を守ってください。新しい階層や空のディレクトリを先回りして作らず、機能の規模に応じて必要な分だけ分割してください。
 
 | 配置先 | 責務 |
 | --- | --- |
-| `CreatePlant.java` | Modの初期化と登録の入口 |
+| `CreateKombinat.java` | Modの初期化と登録の入口 |
 | `registry/` | ブロック、アイテム、流体、BlockEntity、レシピ型などの登録 |
 | `block/` | 配置、向き、接続、BlockState、形状、ワールド内の操作 |
 | `block/entity/` | 装置の状態、処理、保存、サーバー側の動作 |
@@ -65,7 +65,6 @@
 - Mixinは対象と影響を絞ってください。対象メソッドと必要な理由がわかるようにし、Create更新時に確認できる構造にしてください。
 - リソースは`src/main/resources/assets/<mod_id>/`、レシピ等は`src/main/resources/data/<mod_id>/`へ置いてください。`blockstates/`、`models/`、`textures/`、`lang/`などは既存配置に合わせ、データパックのディレクトリ名は対象Minecraft版に従ってください。
 - アトミクス（原子炉・核融合・製鉄・蒸気タービン）のアドオンは削除済みで、`atomics/`は空です。ロジスティクス・携行武装（`logistics/`・`armory/`）も削除済みで、Gradleのアドオン読み込み（`-Paddons`）はありません。`tools/`の生成スクリプトのうちアトミクス専用の分は削除しました。残りの生成スクリプトのうち、核・アトミクス分を含むもの（fusion_assets・rbmk_assets・uranium_*・radiation_assets・reactor_console・plant_systemsなど）は今もコアの`src/main/resources`へ書くため、実行しないでください。
-- コアはアドオンなしで動かせる状態を保ちます（コアはアドオンを参照しない）。コアのリソースにアドオンのID・langキーが残っていないかは`python3 tools/check_addon_split.py`（nbtlibが必要。違反があれば終了コード1）で確認してください。
 - プレイヤー向けの名称、単位、停止理由は翻訳キーで管理してください。Javaへ表示文言を散在させないでください。
 - 既存構造の整理は変更対象に必要な範囲に留めてください。この表に合わせるためだけの一括移動やリネームは行わないでください。
 

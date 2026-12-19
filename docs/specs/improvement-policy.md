@@ -10,7 +10,7 @@
 | --- | --- | --- |
 | 圧縮機の圧力確認 | `projectedPressure(..., true)`は吸込室へ気体を足した圧力を返す。バッチの制限と圧縮熱の計算は吐出室の圧力を使うべきで、吐出側が目標を超え、圧縮熱もずれる | `block/entity/ReciprocatingCompressorBlockEntity.java`の`plan`と`tick`、`block/entity/ReciprocatingCylinderBlockEntity.java`の`projectedPressure` |
 | 原子炉AUTOの冷態起動 | 冷えた状態からAUTOで起動すると出力が過大になる。5%燃料では悪化する。許容する出力上昇を先に決めてから修正する | `nuclear/ReactorAutomaticControl.java` |
-| 閃緑岩ケーシングのレシピ | `item_application/diorite_casing`の取得で`No value present`になり、GameTestが失敗する。Create 6.0.10の`item_application`の書式を実ソースで確認する | `data/create_refinery_n_reactors/recipe/item_application/diorite_casing.json`、`gametest/CraftingRecipeGameTests.java` |
+| 閃緑岩ケーシングのレシピ | `item_application/diorite_casing`の取得で`No value present`になり、GameTestが失敗する。Create 6.0.10の`item_application`の書式を実ソースで確認する | `data/create_kombinat/recipe/item_application/diorite_casing.json`、`gametest/CraftingRecipeGameTests.java` |
 
 ### 優先度：中（旧鉢式電解槽の残骸）
 

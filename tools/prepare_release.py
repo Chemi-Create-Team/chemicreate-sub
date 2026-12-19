@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate a version tag and package the distributable NeoForge mods (core and both addons)."""
+"""Validate a version tag and package the distributable NeoForge mod JAR and its API JAR."""
 import argparse
 import hashlib
 import json
@@ -33,9 +33,6 @@ def release_metadata(tag):
     return config, version
 
 
-ADDONS = {}
-
-
 def check_jar(jar, config, version):
     """Return the mod id of a distributable JAR after checking its metadata against this release."""
     with zipfile.ZipFile(jar) as archive:
@@ -43,35 +40,49 @@ def check_jar(jar, config, version):
             raise ValueError(f'{jar.name}: JAR integrity check failed')
         metadata = tomllib.loads(archive.read('META-INF/neoforge.mods.toml').decode('utf-8'))
         mods = [mod for mod in metadata.get('mods', []) if mod.get('version') == version]
-        if len(mods) != 1 or mods[0].get('modId') not in {config['mod_id'], *ADDONS}:
+        if len(mods) != 1 or mods[0].get('modId') != config['mod_id']:
             raise ValueError(f'{jar.name}: JAR mod ID or version does not match this release')
         mod_id = mods[0]['modId']
         dependencies = metadata['dependencies'][mod_id]
         expected = {'minecraft': '[' + config['minecraft_version'] + ']',
                     'neoforge': '[' + config['neo_version'] + ',)', 'create': '[6.0.10,6.0.11)'}
-        if mod_id in ADDONS:
-            expected[config['mod_id']] = '[' + version + ',)'
         for name, version_range in expected.items():
             if not any(dep.get('modId') == name and dep.get('type') == 'required'
                        and dep.get('versionRange') == version_range for dep in dependencies):
                 raise ValueError(f'{jar.name}: unexpected {name} dependency in JAR')
-        main_class = ADDONS.get(mod_id, 'net/createplant/CreatePlant.class')
-        if main_class not in archive.namelist():
+        if 'net/createkombinat/CreateKombinat.class' not in archive.namelist():
             raise ValueError(f'{jar.name}: JAR is missing the main mod class')
     return mod_id
 
 
+def check_api_jar(jar):
+    """The API JAR is a compile-time artifact for other mods: it has no mods.toml, only the public API classes."""
+    with zipfile.ZipFile(jar) as archive:
+        if archive.testzip() is not None:
+            raise ValueError(f'{jar.name}: JAR integrity check failed')
+        if not any(name.startswith('net/createkombinat/api/') and name.endswith('.class') for name in archive.namelist()):
+            raise ValueError(f'{jar.name}: JAR has no API classes')
+        if 'META-INF/neoforge.mods.toml' in archive.namelist():
+            raise ValueError(f'{jar.name}: the API JAR must not be loadable as a mod')
+
+
 def package(config, version, output):
-    jars = sorted(path for path in (ROOT / 'build/libs').glob('*.jar')
-                  if not path.name.endswith(('-sources.jar', '-javadoc.jar', '-dev.jar')))
+    api_name = f"{config['mod_id']}-api-{version}.jar"
+    candidates = sorted(path for path in (ROOT / 'build/libs').glob('*.jar')
+                        if not path.name.endswith(('-sources.jar', '-javadoc.jar', '-dev.jar')))
+    api = [path for path in candidates if path.name == api_name]
+    if len(api) != 1:
+        raise ValueError(f'Expected {api_name} once in build/libs')
+    check_api_jar(api[0])
+    jars = [path for path in candidates if path != api[0]]
     ids = [check_jar(jar, config, version) for jar in jars]
-    if sorted(ids) != sorted([config['mod_id'], *ADDONS]):
-        raise ValueError(f'Expected the core JAR once, found {ids}')
+    if ids != [config['mod_id']]:
+        raise ValueError(f'Expected the mod JAR once, found {ids}')
 
     output.mkdir(parents=True, exist_ok=True)
-    for jar in jars:
+    for jar in [*jars, *api]:
         (output / jar.name).write_bytes(jar.read_bytes())
-    zipped = output / 'create-plant-release.zip'
+    zipped = output / 'create-kombinat-release.zip'
     with zipfile.ZipFile(zipped, 'w', compression=zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
         for jar in jars:
             archive.write(jar, arcname=jar.name)
@@ -79,10 +90,10 @@ def package(config, version, output):
         if sorted(archive.namelist()) != sorted(jar.name for jar in jars) or archive.testzip() is not None \
                 or any(archive.read(jar.name) != jar.read_bytes() for jar in jars):
             raise ValueError('Release ZIP does not contain exactly the distributable JARs')
-    assets = [output / jar.name for jar in jars] + [zipped]
+    assets = [output / jar.name for jar in [*jars, *api]] + [zipped]
     sums = ''.join(f'{hashlib.sha256(path.read_bytes()).hexdigest()}  {path.name}\n' for path in assets)
     (output / 'SHA256SUMS').write_text(sums, encoding='ascii')
-    print(json.dumps({'jars': [jar.name for jar in jars], 'output': str(output)}))
+    print(json.dumps({'jars': [jar.name for jar in jars], 'api': api_name, 'output': str(output)}))
 
 
 def main():

@@ -19,19 +19,13 @@ COMPRESSOR_SECONDS = .12
 # Fundamental, tone strength, airflow strength, pulse rate, pulse depth and optional sound texture.
 PROFILES = {
     'reactor_circulation': (70, .32, .36, 3, .10),
-    'turbine_high': (420, .22, .34, 7, .04),
-    'turbine_low': (150, .30, .44, 5, .08),
     'compressor': None,
     'agitator': (80, .31, .22, 2, .28),
     'hot_process': (60, .12, .58, 3, .18),
     'fluid_process': (130, .08, .32, 6, .55),
     'blower': (180, .22, .43, 4, .12),
-    'crane_drive': (140, .35, .14, 8, .15),
     'flare_roar': (48, .06, .95, 1.1, .25),
-    'centrifuge': (560, .32, .15, 13, .08, 'rotor'),
-    'cubic_press': (65, .37, .20, 1.5, .72, 'piston'),
     'boiler': (37, .04, .75, 3.5, .32, 'bubbles'),
-    'coldbox': (248, .14, .64, 9, .32, 'air'),
     'shell_exchanger': (98, .10, .45, 2, .12, 'liquid'),
     'packed_tower': (275, .08, .54, 5.5, .37, 'air'),
     'reaction_tower': (320, .17, .57, 6, .29, 'fire'),
@@ -40,10 +34,6 @@ PROFILES = {
     'distillation': (85, .06, .72, 2, .34, 'bubbles'),
     'electric_furnace': (61, .21, .68, 12, .30, 'electric'),
     'electrolysis': (167, .14, .45, 8, .35, 'bubbles'),
-    'cooling_tower': (41, .06, .94, 2, .07, 'liquid'),
-    'condenser': (124, .06, .75, 2.5, .25, 'air'),
-    'waste_melter': (53, .16, .62, 4, .28, 'electric'),
-    'solvent_extractor': (107, .23, .40, 3.5, .42, 'liquid'),
     'fuel_cell': (192, .17, .40, 9.5, .18, 'electric'),
     'quarry': (55, .30, .46, 6.5, .43, 'piston'),
     'gasifier': (43, .10, .68, 3, .43, 'fire'),
@@ -54,7 +44,6 @@ PROFILES = {
     'relief_scrubber': (254, .03, .72, 10, .56, 'bubbles'),
     'gas_holder': (68, .14, .42, 1.5, .30, 'rotor'),
     'constructor': (182, .28, .27, 5.5, .57, 'piston'),
-    'dispatch': (232, .18, .20, 4, .63, 'piston'),
     'pressurised_gas': (430, .025, .72, 6, .14, 'air'),
     'high_pressure_gas': (770, .095, .85, 8.5, .09, 'air'),
 }
@@ -85,7 +74,7 @@ def samples(name, profile):
                  + .32 * math.sin(math.tau * frequency * 2 * t)
                  + .12 * math.sin(math.tau * frequency * 3 * t))
         turbulence = slow * 2.1 + fast * .40
-        if name in ('turbine_high', 'blower'):
+        if name == 'blower':
             turbulence += (noise - fast) * .22
         if name == 'fluid_process':
             turbulence *= 1 + .35 * math.sin(math.tau * 13 * t)

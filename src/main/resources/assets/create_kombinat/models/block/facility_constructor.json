@@ -1,5 +1,5 @@
 {
-  "credit": "Derived from Create 6.0.10 schematicannon assets, copyright The Create Team / The Creators of Create; Create-Plant facility selector",
+  "credit": "Derived from Create 6.0.10 schematicannon assets, copyright The Create Team / The Creators of Create; Create: Kombinat facility selector",
   "parent": "block/block",
   "textures": {
     "0": "create:block/andesite_casing_short",

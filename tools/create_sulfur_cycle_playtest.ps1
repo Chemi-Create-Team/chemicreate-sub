@@ -7,7 +7,7 @@ $report = Join-Path $projectRoot 'run/sulfur-cycle-playtest-result.json'
 $startedAt = Get-Date
 Push-Location $projectRoot
 try {
-    $env:JAVA_TOOL_OPTIONS = "$previousJavaOptions -Dcreateplant.sulfurCyclePlaytest=true".Trim()
+    $env:JAVA_TOOL_OPTIONS = "$previousJavaOptions -Dkombinat.sulfurCyclePlaytest=true".Trim()
     # Java reports JAVA_TOOL_OPTIONS on stderr; Windows PowerShell would stop on it under 'Stop'.
     $ErrorActionPreference = 'Continue'
     & .\gradlew.bat runClient

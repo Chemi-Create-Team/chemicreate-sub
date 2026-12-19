@@ -10,7 +10,7 @@
 
 > 検証版: 0.52.66。ZIPは0.52.66の生成器（`LiquidNitrogenPlaytestWorld`）で作り直し、専用サーバーで不明ブロックなしに読み込めること、膨張タービン11台が `expansion_turbine`、ブレーキ・圧縮機14台が `centrifugal_compressor`（0.52.64の3×3×1ケーシング）であることを確認しました。旧ZIPは `centrifugal_turbomachine` を含み、膨張側も圧縮機になっていました。
 >
-> **未解決**: 作り直しの通し運転（`createplant.liquidNitrogenPlaytest`）は今も止まります（9000 tick で `the column never left its cooldown`）。熱交換器の原料側タンクが約3,920 mB で釣り合い、通過の条件（容量の1/4 = 4,000 mB 以上）に届かないため、原料が塔へ流れません（`Status: No cold return`）。この世界は塔が冷える前の状態で保存されています。
+> **未解決**: 作り直しの通し運転（`kombinat.liquidNitrogenPlaytest`）は今も止まります（9000 tick で `the column never left its cooldown`）。熱交換器の原料側タンクが約3,920 mB で釣り合い、通過の条件（容量の1/4 = 4,000 mB 以上）に届かないため、原料が塔へ流れません（`Status: No cold return`）。この世界は塔が冷える前の状態で保存されています。
 
 ## 構成（座標はワールド原点基準、地面は y=-60）
 
@@ -84,7 +84,7 @@
 ## 作り直す
 
 ```
-JAVA_TOOL_OPTIONS="-Dcreateplant.liquidNitrogenPlaytest=true" ./gradlew -Paddons runClient
+JAVA_TOOL_OPTIONS="-Dkombinat.liquidNitrogenPlaytest=true" ./gradlew -Paddons runClient
 ```
 
-`client/LiquidNitrogenPlaytestWorld.java` が世界を作り、測定して保存します。`-Dcreateplant.liquidNitrogenPlaytestClose=true` で保存後に終了、`-Dcreateplant.liquidNitrogenShots="x,y,z,yaw,pitch;..."` で撮影（`run/screenshots/liquid-nitrogen-N.png`）、`-Dcreateplant.liquidNitrogenSeconds` で測定時間（秒、既定300）を変えられます（どれも `JAVA_TOOL_OPTIONS` で渡します）。実機で動かすと全体で約10分かかります。
+`client/LiquidNitrogenPlaytestWorld.java` が世界を作り、測定して保存します。`-Dkombinat.liquidNitrogenPlaytestClose=true` で保存後に終了、`-Dkombinat.liquidNitrogenShots="x,y,z,yaw,pitch;..."` で撮影（`run/screenshots/liquid-nitrogen-N.png`）、`-Dkombinat.liquidNitrogenSeconds` で測定時間（秒、既定300）を変えられます（どれも `JAVA_TOOL_OPTIONS` で渡します）。実機で動かすと全体で約10分かかります。

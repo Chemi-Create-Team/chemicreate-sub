@@ -1,0 +1,297 @@
+package net.createkombinat.gametest;
+
+import java.util.*;
+import com.simibubi.create.AllBlocks;
+import com.simibubi.create.AllItems;
+import com.simibubi.create.AllRecipeTypes;
+import com.simibubi.create.content.decoration.encasing.CasingBlock;
+import com.simibubi.create.content.kinetics.deployer.ManualApplicationRecipe;
+import com.simibubi.create.content.processing.recipe.ProcessingRecipe;
+import net.createkombinat.CreateKombinat;
+import net.createkombinat.block.entity.ElectrolysisFurnaceBlockEntity;
+import net.createkombinat.chemistry.ProcessRecipe;
+import net.createkombinat.recipe.PressureReactionRecipe;
+import net.createkombinat.registry.CEFluids;
+import net.createkombinat.registry.CEBlocks;
+import net.createkombinat.registry.CEChlorAlkali;
+import net.createkombinat.registry.CEItems;
+import net.createkombinat.registry.CEMetals;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.gametest.framework.*;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.*;
+import net.minecraft.world.item.crafting.*;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.gametest.*;
+
+/** The reviewed equipment recipes (tools/generate_crafting_recipes.py): no clashing grids, the mechanical crafter for the big machines, and no refined metal in what the refining needs. */
+@GameTestHolder(CreateKombinat.MOD_ID) @PrefixGameTestTemplate(false)
+public class CraftingRecipeGameTests {
+    private static final List<String> ADVANCED = List.of("large_flywheel", "high_pressure_turbine_blade",
+        "low_pressure_turbine_blade", "cooling_fan", "cubic_press");
+    /** Everything the metal refining needs: stirred tank, reaction trays with the oxidation catalyst, absorption tower, electrolyzer and electrolysis furnace. */
+    private static final List<String> REFINING = List.of("reactor_impeller", "vessel_stirrer", "reactor_separator_core", "stirred_tank", "large_absorption_tower",
+        "oxidation_catalyst", "iron_catalyst", "electrolysis_cell", "electrolysis_cell_controller", "electrolysis_electrode_head", "asbestos_wrapped_electrode", "electrolysis_furnace_shell", "electrolysis_furnace_anode", "electrolysis_furnace_busbar",
+        "sulfur_dust", "stainless_steel_pipe");
+
+    private static boolean ours(RecipeHolder<?> holder) { return holder.id().getNamespace().equals(CreateKombinat.MOD_ID); }
+    private static Item item(String id) { return BuiltInRegistries.ITEM.get(CreateKombinat.location(id)); }
+    private static CraftingInput grid(CraftingRecipe recipe) {
+        List<ItemStack> items = new ArrayList<>();
+        for (Ingredient ingredient : recipe.getIngredients()) items.add(ingredient.isEmpty() ? ItemStack.EMPTY : ingredient.getItems()[0]);
+        return recipe instanceof ShapedRecipe shaped ? CraftingInput.of(shaped.getWidth(), shaped.getHeight(), items) : CraftingInput.of(3, 3, pad(items));
+    }
+    private static List<ItemStack> pad(List<ItemStack> items) { while (items.size() < 9) items.add(ItemStack.EMPTY);return items; }
+    public static boolean contains(Recipe<?> recipe, Item item) {
+        ItemStack stack = new ItemStack(item);
+        return recipe.getIngredients().stream().anyMatch(ingredient -> ingredient.test(stack));
+    }
+
+    /** The game leaves out a recipe file it cannot read (a bad field, more inputs than the type takes) with only a log line; every one of ours must load. */
+    @GameTest(template = "test_reactor")
+    public static void everyRecipeFileOfTheModLoads(GameTestHelper h) {
+        var server = h.getLevel().getServer();
+        var missing = new ArrayList<String>();
+        for (var entry : server.getResourceManager().listResources("recipe", path -> path.getNamespace().equals(CreateKombinat.MOD_ID) && path.getPath().endsWith(".json")).entrySet()) {
+            var file = entry.getKey();
+            try (var reader = entry.getValue().openAsReader()) {
+                if (com.google.gson.JsonParser.parseReader(reader).getAsJsonObject().has("neoforge:conditions")) continue;
+            } catch (java.io.IOException failure) { throw new java.io.UncheckedIOException(failure); }
+            var id = ResourceLocation.fromNamespaceAndPath(file.getNamespace(), file.getPath().substring("recipe/".length(), file.getPath().length() - ".json".length()));
+            if (server.getRecipeManager().byKey(id).isEmpty()) missing.add(id.toString());
+        }
+        h.assertTrue(missing.isEmpty(), "Recipe files the game refused to load: " + missing);
+        h.succeed();
+    }
+    /** A tag no installed mod fills loads without error but can never be supplied; every input of ours must name an existing item or fluid. */
+    @GameTest(template = "test_reactor")
+    public static void everyRecipeInputOfTheModCanBeSupplied(GameTestHelper h) {
+        var unsupplied = new ArrayList<String>();
+        for (var holder : h.getLevel().getRecipeManager().getRecipes()) {
+            if (!ours(holder)) continue;
+            for (Ingredient ingredient : holder.value().getIngredients()) if (!ingredient.isEmpty() && ingredient.hasNoItems()) unsupplied.add(holder.id().toString());
+            if (holder.value() instanceof ProcessingRecipe<?, ?> processing)
+                for (var fluid : processing.getFluidIngredients()) if (fluid.ingredient().hasNoFluids()) unsupplied.add(holder.id().toString());
+        }
+        h.assertTrue(unsupplied.isEmpty(), "Recipe inputs that resolve to nothing: " + unsupplied);
+        h.succeed();
+    }
+    @GameTest(template = "test_reactor")
+    public static void obsoleteElectrolysisDefinitionIsGone(GameTestHelper h) {
+        h.assertTrue(h.getLevel().getRecipeManager().byKey(CreateKombinat.location("electrolysis/water")).isEmpty(),
+            "The live Basin process has no disconnected legacy water recipe");
+        h.assertTrue(!BuiltInRegistries.RECIPE_SERIALIZER.containsKey(CreateKombinat.location("electrolysis")),
+            "The unused electrolysis recipe type is no longer registered");
+        h.succeed();
+    }
+    @GameTest(template = "test_reactor")
+    public static void standaloneReactorDrivesAreGoneButTheVesselAndItsInternalsRemain(GameTestHelper h) {
+        var manager = h.getLevel().getRecipeManager();
+        for (String name : List.of("reactor_stirred", "reactor_vessel", "reactor_separator", "reactor_centrifuge")) {
+            var id = CreateKombinat.location(name);
+            h.assertTrue(!BuiltInRegistries.BLOCK.containsKey(id) && !BuiltInRegistries.ITEM.containsKey(id) && manager.byKey(id).isEmpty(),
+                "The retired drive has no registered block, item or recipe: " + id);
+        }
+        for (String name : List.of("stirred_tank", "reactor_impeller", "vessel_stirrer", "reactor_separator_core", "large_absorption_tower"))
+            h.assertTrue(BuiltInRegistries.ITEM.containsKey(CreateKombinat.location(name)), "The current vessel, internal, tower or heat exchanger remains registered: " + name);
+        h.assertTrue(manager.byKey(CreateKombinat.location("iron_tank")).isPresent() && manager.byKey(CreateKombinat.location("stirred_tank")).isPresent()
+            && manager.byKey(CreateKombinat.location("stirred_tank_from_stainless_tank")).isEmpty(), "Iron and stirred tanks have their own recipes");
+        h.succeed();
+    }
+    @GameTest(template = "test_reactor")
+    public static void dioriteCasingUsesCreateHandApplicationAndBothCasingsFitTheMachines(GameTestHelper h) {
+        var level = h.getLevel();
+        var block = CEBlocks.DIORITE_CASING.get();
+        h.assertTrue(block instanceof CasingBlock && block.asItem() == CEItems.DIORITE_CASING.get(),
+            "Diorite casing is a real Create casing with its own block item");
+        h.assertTrue(block.defaultBlockState().is(net.minecraft.tags.BlockTags.create(ResourceLocation.parse("create:casing")))
+            && block.asItem().getDefaultInstance().is(ItemTags.create(ResourceLocation.parse("create:casing"))),
+            "Both Create casing tags include diorite casing");
+        var manager = level.getRecipeManager();
+        var application = manager.byKey(CreateKombinat.location("item_application/diorite_casing"));
+        h.assertTrue(application.isPresent(), "The diorite hand-application recipe must be loaded");
+        var holder = application.orElseThrow();
+        h.assertTrue(holder.value() instanceof ManualApplicationRecipe,
+            "The survival recipe loads as Create's native manual application recipe");
+        var recipe = (ManualApplicationRecipe) holder.value();
+        var alloy = com.simibubi.create.AllItems.ANDESITE_ALLOY.get();
+        h.assertTrue(recipe.testBlock(Blocks.DIORITE.defaultBlockState())
+            && recipe.getRequiredHeldItem().test(alloy.getDefaultInstance()) && !recipe.shouldKeepHeldItem(),
+            "One diorite block and one consumed andesite alloy make the casing");
+        var deployed = ManualApplicationRecipe.asDeploying(holder).value();
+        h.assertTrue(deployed.getResultItem(level.registryAccess()).is(block.asItem()),
+            "The same application recipe is available to the standard Deployer");
+
+        var pos = new net.minecraft.core.BlockPos(2, 2, 2);
+        h.setBlock(pos, Blocks.DIORITE);
+        var absolute = h.absolutePos(pos);
+        var player = h.makeMockPlayer(GameType.SURVIVAL);
+        GameType.SURVIVAL.updatePlayerAbilities(player.getAbilities());
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(alloy, 2));
+        var event = new net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock(player,
+            InteractionHand.MAIN_HAND, absolute, new BlockHitResult(Vec3.atCenterOf(absolute), net.minecraft.core.Direction.UP, absolute, false));
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(event);
+        h.assertTrue(event.isCanceled() && level.getBlockState(absolute).is(block)
+            && player.getMainHandItem().is(alloy) && player.getMainHandItem().getCount() == 1,
+            "Real survival right-click transforms the placed diorite and consumes exactly one alloy");
+        h.succeed();
+    }
+    @GameTest(template = "test_reactor")
+    public static void everyCraftingGridGivesOnlyItsOwnRecipe(GameTestHelper h) {
+        var manager = h.getLevel().getRecipeManager();
+        for (var holder : manager.getAllRecipesFor(RecipeType.CRAFTING)) {
+            if (!ours(holder)) continue;
+            var matches = manager.getRecipesFor(RecipeType.CRAFTING, grid(holder.value()), h.getLevel());
+            h.assertTrue(matches.size() == 1 && matches.get(0).id().equals(holder.id()), holder.id() + " shares its grid with " + matches.stream().map(RecipeHolder::id).toList());
+        }
+        var steel = item("stainless_steel_ingot").getDefaultInstance();
+        var input = CraftingInput.of(3, 3, List.of(
+            steel, AllBlocks.SHAFT.asStack(), steel,
+            steel, item("iron_tank").getDefaultInstance(), steel,
+            steel, steel, steel));
+        var recipe = manager.getRecipeFor(RecipeType.CRAFTING, input, h.getLevel());
+        h.assertTrue(recipe.isPresent() && recipe.get().id().equals(CreateKombinat.location("stirred_tank")),
+            "The crafting table matches the stirred tank with seven stainless steel ingots, one iron tank, and one shaft");
+        var result = recipe.orElseThrow().value().assemble(input, h.getLevel().registryAccess());
+        h.assertTrue(result.is(item("stirred_tank")) && result.getCount() == 1, "The crafting table yields one stirred tank");
+        h.succeed();
+    }
+    @GameTest(template = "test_reactor")
+    public static void theBigMachinesNeedTheMechanicalCrafter(GameTestHelper h) {
+        var manager = h.getLevel().getRecipeManager();var access = h.getLevel().registryAccess();
+        Set<Item> crafted = new HashSet<>(), mechanical = new HashSet<>();
+        for (var holder : manager.getAllRecipesFor(RecipeType.CRAFTING)) if (ours(holder)) crafted.add(holder.value().getResultItem(access).getItem());
+        for (var holder : manager.getAllRecipesFor(AllRecipeTypes.MECHANICAL_CRAFTING.<CraftingInput, CraftingRecipe>getType())) mechanical.add(holder.value().getResultItem(access).getItem());
+        for (String id : ADVANCED) if (BuiltInRegistries.ITEM.containsKey(CreateKombinat.location(id))) h.assertTrue(mechanical.contains(item(id)) && !crafted.contains(item(id)), id + " is made only on the mechanical crafter");
+        h.succeed();
+    }
+    @GameTest(template = "test_petrochemical")
+    public static void stainlessCompressionAndEquipmentRecipesStaySeparateFromIndustrialIron(GameTestHelper h) {
+        var manager = h.getLevel().getRecipeManager();
+        var access = h.getLevel().registryAccess();
+        var packed = manager.byKey(CreateKombinat.location("stainless_steel_block")).orElseThrow().value();
+        var unpacked = manager.byKey(CreateKombinat.location("stainless_steel_ingot_from_stainless_steel_block")).orElseThrow().value();
+        h.assertTrue(packed.getIngredients().size() == 9 && packed.getIngredients().stream().allMatch(ingredient -> ingredient.test(CEItems.STAINLESS_STEEL_INGOT.toStack()))
+            && packed.getResultItem(access).is(CEMetals.STAINLESS_STEEL_BLOCK.get()) && packed.getResultItem(access).getCount() == 1
+            && contains(unpacked, CEMetals.STAINLESS_STEEL_BLOCK.get()) && unpacked.getResultItem(access).is(CEItems.STAINLESS_STEEL_INGOT.get())
+            && unpacked.getResultItem(access).getCount() == 9, "Nine stainless steel ingots pack into one block and unpack without loss");
+        var ingotUses = Set.of("fuel_pool");
+        var blockUses = Set.of("high_pressure_turbine_casing",
+            "large_flywheel", "centrifugal_compressor", "expansion_turbine");
+        for (var holder : manager.getRecipes()) {
+            if (ours(holder)) h.assertTrue(!contains(holder.value(), AllBlocks.INDUSTRIAL_IRON_BLOCK.asItem()), "Plant recipes must use stainless steel instead of decorative industrial iron: " + holder.id());
+            if (ingotUses.contains(holder.id().getPath())) h.assertTrue(contains(holder.value(), CEItems.STAINLESS_STEEL_INGOT.get()), "Small parts use stainless steel ingots: " + holder.id());
+            if (blockUses.contains(holder.id().getPath())) h.assertTrue(contains(holder.value(), CEMetals.STAINLESS_STEEL_BLOCK.get()), "Frames and housings use stainless steel blocks: " + holder.id());
+        }
+        var magnet = manager.byKey(ResourceLocation.parse("electroenergetics:crafting/magnet_block")).orElseThrow().value();
+        h.assertTrue(magnet.getIngredients().stream().filter(ingredient -> ingredient.test(AllBlocks.INDUSTRIAL_IRON_BLOCK.asStack())).count() == 4
+            && contains(magnet, AllItems.ANDESITE_ALLOY.get()) && !contains(magnet, CEItems.STAINLESS_STEEL_INGOT.get())
+            && BuiltInRegistries.ITEM.getKey(magnet.getResultItem(access).getItem()).toString().equals("electroenergetics:magnet")
+            && magnet.getResultItem(access).getCount() == 4,
+            "The CEE magnet retains its native four-industrial-iron-block recipe and four-magnet output");
+        var window = manager.byKey(ResourceLocation.parse("create:industrial_iron_window")).orElseThrow().value();
+        var washing = manager.byKey(ResourceLocation.parse("create:splashing/industrial_iron_block")).orElseThrow().value();
+        h.assertTrue(contains(window, AllBlocks.INDUSTRIAL_IRON_BLOCK.asItem()) && contains(washing, AllBlocks.INDUSTRIAL_IRON_BLOCK.asItem()),
+            "Create's decorative window and washing recipes retain their standard material");
+        h.succeed();
+    }
+    @GameTest(template = "test_petrochemical")
+    public static void calciteGivesFluoriteInBothMachinesWithoutCompetingRecipes(GameTestHelper h) {
+        var manager = h.getLevel().getRecipeManager();
+        for (var type : List.of(AllRecipeTypes.CRUSHING.getType(), AllRecipeTypes.MILLING.getType())) {
+            var recipes = manager.getRecipes().stream().filter(holder -> holder.value().getType() == type
+                && holder.value().getIngredients().size() == 1 && contains(holder.value(), Items.CALCITE)).toList();
+            h.assertTrue(recipes.size() == 1, "Each calcite machine has one unambiguous recipe: " + recipes.stream().map(RecipeHolder::id).toList());
+            var processing = (com.simibubi.create.content.processing.recipe.StandardProcessingRecipe<?>) recipes.getFirst().value();
+            var fluorite = processing.getRollableResults().stream().filter(output -> output.getStack().is(item("fluorite"))).findFirst().orElseThrow();
+            var boneMeal = processing.getRollableResults().stream().filter(output -> output.getStack().is(Items.BONE_MEAL)).findFirst().orElseThrow();
+            h.assertTrue(fluorite.getStack().getCount() == 1 && Math.abs(fluorite.getChance() - .5f) < 1e-6
+                && boneMeal.getStack().getCount() == 1 && Math.abs(boneMeal.getChance() - .75f) < 1e-6
+                && processing.getProcessingDuration() == 250, "Calcite gives fluorite at 50 percent and preserves the bone-meal byproduct and processing time");
+        }
+        h.succeed();
+    }
+    @GameTest(template = "test_reactor")
+    public static void theRefiningEquipmentNeedsOnlyBasinMadeStainlessSteel(GameTestHelper h) {
+        Set<Item> refined = new HashSet<>();
+        for (String metal : List.of("nickel", "titanium", "zirconium", "chromium", "molybdenum"))
+            BuiltInRegistries.ITEM.getTagOrEmpty(ItemTags.create(ResourceLocation.fromNamespaceAndPath("c", "ingots/" + metal))).forEach(holder -> refined.add(holder.value()));
+        h.assertTrue(refined.size() == 5, "Five metal ingots are tagged: " + refined.size());
+        var access = h.getLevel().registryAccess();Set<Item> checked = new HashSet<>();
+        for (var holder : h.getLevel().getRecipeManager().getAllRecipesFor(RecipeType.CRAFTING)) {
+            var result = holder.value().getResultItem(access).getItem();
+            // A worn catalyst's regeneration is not how the part is first made.
+            if (!ours(holder) || holder.id().getPath().endsWith("_regeneration") || REFINING.stream().noneMatch(id -> item(id) == result)) continue;
+            checked.add(result);
+            for (Ingredient ingredient : holder.value().getIngredients())
+                for (ItemStack stack : ingredient.getItems()) h.assertTrue(!refined.contains(stack.getItem()), holder.id() + " needs " + stack.getItem() + ", which the refining makes");
+        }
+        h.assertTrue(checked.size() == REFINING.size(), "Every refining part has a crafting recipe: " + checked);
+        var plate = (CraftingRecipe) h.getLevel().getRecipeManager().byKey(CreateKombinat.location("asbestos_wrapped_electrode")).orElseThrow().value();
+        var asbestos = item("asbestos");
+        var input = grid(plate);
+        h.assertTrue(input.items().stream().filter(stack -> stack.is(asbestos)).count() == 6
+            && plate.matches(input, h.getLevel()) && plate.assemble(input, access).getCount() == 4, "Six asbestos make four electrode plates");
+        var wool = input.items().stream().map(stack -> stack.is(asbestos) ? new ItemStack(net.minecraft.world.item.Items.GRAY_WOOL) : stack).toList();
+        h.assertTrue(!plate.matches(CraftingInput.of(input.width(), input.height(), wool), h.getLevel()), "Gray wool no longer substitutes for asbestos");
+        // The stainless steel the machines are made of comes from Create's basin alone.
+        var mixing = h.getLevel().getRecipeManager().getAllRecipesFor(com.simibubi.create.AllRecipeTypes.MIXING.getType()).stream().map(holder -> holder.id().getPath()).toList();
+        for (String step : List.of("mixing/nickel_oxide_roasted_in_air", "mixing/nickel_ingot_reduced_with_carbon", "mixing/ferrochrome", "mixing/stainless_steel_from_ferrochrome"))
+            h.assertTrue(mixing.contains(step), "Basin step before stainless steel: " + step);
+        h.succeed();
+    }
+    @GameTest(template = "test_reactor")
+    public static void newMaterialUsesKeepTheRefiningBootstrapOpen(GameTestHelper h) {
+        var manager = h.getLevel().getRecipeManager();
+        Map<String, String> materialUses = Map.of(
+            "electrolysis_furnace_shell", "zirconia",
+            "fuel_cell", "industrial_resin",
+            "relief_scrubber", "industrial_glass");
+        for (var use : materialUses.entrySet()) {
+            var holder = manager.byKey(CreateKombinat.location(use.getKey()));
+            h.assertTrue(holder.isPresent() && holder.orElseThrow().value() instanceof CraftingRecipe,
+                "The component recipe exists: " + use.getKey());
+            h.assertTrue(contains(holder.orElseThrow().value(), item(use.getValue())),
+                use.getKey() + " uses " + use.getValue());
+        }
+        for (String id : List.of("pressure_reaction/zirconium_sulfate_solution", "pressure_reaction/zirconium_sulfate_evaporation", "pressure_reaction/zirconium_sulfate_dehydration", "pressure_reaction/zirconia")) {
+            var holder = manager.byKey(CreateKombinat.location(id));
+            h.assertTrue(holder.isPresent(), "The zirconia bootstrap recipe exists: " + id);
+            h.assertTrue(!contains(holder.orElseThrow().value(), item("electrolysis_furnace_shell")),
+                id + " does not consume the refractory-lined furnace");
+        }
+        h.succeed();
+    }
+
+    @GameTest(template = "test_reactor")
+    public static void theAbsorptionTowerHasANitricFreeBootstrapRoute(GameTestHelper h) {
+        // The tower comes from iron, glass and bars, so sulfuric acid, and with it the chromium and stainless steel of
+        // later equipment, never waits for nitric acid. Molybdenum for the stainless pipework is made without nitric acid too.
+        List<String> bootstrap = List.of(
+            "large_absorption_tower", "iron_tank", "stirred_tank", "pressing/stainless_steel_sheet", "mixing/stainless_steel_ingot",
+            "pressure_reaction/nickel_oxide", "pressure_reaction/nickel_ingot", "pressure_reaction/chromium_ingot",
+            "pressure_reaction/molybdenum_trioxide", "pressure_reaction/molybdenum_ingot",
+            "pressure_reaction/sulfur_dioxide");
+        var manager = h.getLevel().getRecipeManager();
+        FluidStack nitricAcid = new FluidStack(CEFluids.NITRIC_ACID.get(), 1);
+        for (String id : bootstrap) {
+            var holder = manager.byKey(CreateKombinat.location(id));
+            h.assertTrue(holder.isPresent(), "Nitric-free bootstrap recipe exists: " + id);
+            if (holder.orElseThrow().value() instanceof ProcessingRecipe<?, ?> processing)
+                for (var ingredient : processing.getFluidIngredients())
+                    h.assertTrue(!ingredient.ingredient().test(nitricAcid), id + " must not consume nitric acid");
+        }
+        for (String process : List.of("oxidize_sulfur_dioxide", "absorb_sulfuric_acid")) {
+            var recipe = ProcessRecipe.all().stream().filter(candidate -> candidate.id().equals(process)).findFirst();
+            h.assertTrue(recipe.isPresent() && recipe.get().inputs().stream().noneMatch(stack -> stack.is(CEFluids.NITRIC_ACID.get())),
+                "Sulfur dioxide reaches sulfuric acid without nitric acid: " + process);
+        }
+        h.succeed();
+    }
+}

@@ -15,7 +15,7 @@
 
 - `tools/generate_metal_ores.py`：`textures()`の中で`icon(ore, LUMP, ...)`を呼ぶ1行（6種の鉱物の絵）
 - `tools/generate_uranium_assets.py`：`shade`・`icon`・`LUMP`・`lump`の定義と、`textures()`の`out['uraninite']`と`out['fluorite']`の行
-- `src/main/resources/assets/create_refinery_n_reactors/textures/item/`の、上記8種のPNG
+- `src/main/resources/assets/create_kombinat/textures/item/`の、上記8種のPNG
 
 上の2つの生成スクリプトはほかのものも大量に生成するので、実行しないでください。
 
@@ -72,7 +72,7 @@
 ```bash
 python3 -c "from PIL import Image
 for n in 'uraninite bauxite pentlandite ilmenite zircon chromite molybdenite fluorite'.split():
-    i=Image.open(f'src/main/resources/assets/create_refinery_n_reactors/textures/item/{n}.png').convert('RGBA');d=list(i.getdata())
+    i=Image.open(f'src/main/resources/assets/create_kombinat/textures/item/{n}.png').convert('RGBA');d=list(i.getdata())
     print(n,i.size,len(set(p for p in d if p[3])),sorted(set(p[3] for p in d)),sum(1 for p in d if p[3]))"
 ```
 

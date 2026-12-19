@@ -1,0 +1,104 @@
+package net.createkombinat.client;
+
+import net.createkombinat.CreateKombinat;
+import net.createkombinat.assembly.AssemblyPlan;
+import net.createkombinat.block.FacilityConstructorBlock;
+import net.createkombinat.block.entity.FacilityConstructorBlockEntity;
+import net.createkombinat.registry.CEAssembly;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.network.chat.Component;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+
+/** Opt-in integrated-world fixture for the actual menu and textured previews. */
+@EventBusSubscriber(modid = CreateKombinat.MOD_ID, value = Dist.CLIENT)
+public final class FacilityConstructorClientCheck {
+    private static final BlockPos ORIGIN = new BlockPos(0, 80, 0);
+    private static int phase, ticks, selectionStep;
+    private FacilityConstructorClientCheck() { }
+
+    @SubscribeEvent public static void tick(ClientTickEvent.Post event) {
+        if (!Boolean.getBoolean("kombinat.facilityConstructorClientCheck")) return;
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.getOverlay() != null) return;
+        if (phase == 0 && mc.screen instanceof TitleScreen && ++ticks > 60) {
+            phase = 1;mc.options.pauseOnLostFocus = false;
+            mc.createWorldOpenFlows().createFreshLevel("facility-constructor-" + System.currentTimeMillis(),
+                new net.minecraft.world.level.LevelSettings("Facility constructor check", net.minecraft.world.level.GameType.CREATIVE, false,
+                    net.minecraft.world.Difficulty.PEACEFUL, true, new net.minecraft.world.level.GameRules(), net.minecraft.world.level.WorldDataConfiguration.DEFAULT),
+                new net.minecraft.world.level.levelgen.WorldOptions(42L, false, false),
+                access -> access.registryOrThrow(net.minecraft.core.registries.Registries.WORLD_PRESET)
+                    .getHolderOrThrow(net.minecraft.world.level.levelgen.presets.WorldPresets.FLAT).value().createWorldDimensions(), mc.screen);
+        }
+        if (phase == 1 && mc.player != null && mc.level != null) {
+            phase = 2;ticks = 0;mc.setScreen(null);
+            mc.getTutorial().setStep(net.minecraft.client.tutorial.TutorialSteps.NONE);mc.getToasts().clear();
+            mc.getSingleplayerServer().execute(() -> {
+                var level = mc.getSingleplayerServer().overworld();
+                var player = mc.getSingleplayerServer().getPlayerList().getPlayer(mc.player.getUUID());
+                level.setDayTime(6000);
+                for (int x = -4; x <= 4; x++) for (int z = -4; z <= 2; z++) level.setBlockAndUpdate(ORIGIN.offset(x, -1, z), Blocks.STONE.defaultBlockState());
+                level.setBlockAndUpdate(ORIGIN, CEAssembly.CONSTRUCTOR.get().defaultBlockState().setValue(FacilityConstructorBlock.FACING, Direction.SOUTH));
+                level.setBlockAndUpdate(ORIGIN.west(), Blocks.CHEST.defaultBlockState());
+                var be = (FacilityConstructorBlockEntity) level.getBlockEntity(ORIGIN);
+                be.configure(AssemblyPlan.Kind.CLARIFIER.ordinal(), 0);
+                be.inventory.setStackInSlot(4, new ItemStack(Items.GUNPOWDER, 32));
+                player.getAbilities().flying = true;player.onUpdateAbilities();player.getInventory().clearContent();
+                player.connection.teleport(.5, 80, -3, 0, 17);
+            });
+        }
+        if (phase == 2 && ++ticks > 80) {
+            phase = 3;ticks = 0;
+            mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(ORIGIN), Direction.NORTH, ORIGIN, false));
+        }
+        if (phase == 3 && mc.screen instanceof FacilityConstructorScreen screen) {
+            var be = (FacilityConstructorBlockEntity) mc.level.getBlockEntity(ORIGIN);
+            if (++ticks > 600) throw new IllegalStateException("Facility selection timed out at step " + selectionStep + ": " + be.kind() + "/" + be.selectedSize() + "/" + be.state + "/" + be.statusMsg);
+            if (ticks < 10) return;
+            boolean advance = switch (selectionStep) {
+                case 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 -> be.kind() == AssemblyPlan.Kind.CLARIFIER && be.selectedSize() == 7 + selectionStep * 2;
+                case 12, 15 -> be.kind() == AssemblyPlan.Kind.CLARIFIER && be.selectedSize() == 29 && be.totalHeight() == 4;
+                case 13 -> be.kind() == AssemblyPlan.Kind.CASING_TANK && be.selectedSize() == 7 && be.totalHeight() == 3;
+                case 14, 16 -> be.kind() == AssemblyPlan.Kind.CASING_TANK && be.selectedSize() == 9 && be.totalHeight() == 3;
+                default -> false;
+            };
+            if (!advance) return;
+            org.slf4j.LoggerFactory.getLogger(FacilityConstructorClientCheck.class).info("FACILITY CLIENT STEP {}: {} / {} / height {} / {}", selectionStep, be.kind(), be.selectedSize(), be.totalHeight(), be.state);
+            switch (selectionStep++) {
+                case 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 13 -> press(screen, Component.literal("+"));
+                case 11 -> press(screen, Component.literal("4"));
+                case 12, 15 -> press(screen, Component.translatable("facility.create_kombinat.casing_tank"));
+                case 14 -> press(screen, Component.translatable("facility.create_kombinat.clarifier"));
+                case 16 -> {
+                    try {
+                        java.nio.file.Files.writeString(mc.gameDirectory.toPath().resolve("facility-constructor-client-check.json"),
+                            new com.google.gson.Gson().toJson(java.util.Map.of("passed", true, "rememberedDimensions", true, "clarifierWidth", 29, "clarifierHeight", 4, "casingTankWidth", 9, "oddDiameters", true)) + System.lineSeparator());
+                    } catch (java.io.IOException exception) { throw new IllegalStateException(exception); }
+                    org.slf4j.LoggerFactory.getLogger(FacilityConstructorClientCheck.class).info("FACILITY CONSTRUCTOR CLIENT CHECK PASSED");
+                    phase = 4;
+                }
+            }
+            ticks = 0;
+        }
+    }
+
+    private static void press(FacilityConstructorScreen screen, Component label) {
+        for (var child : screen.children()) if (child instanceof Button button && button.active && button.visible && button.getMessage().getString().equals(label.getString())) {
+            button.onPress();return;
+        }
+        throw new IllegalStateException("Missing active facility button: " + label.getString());
+    }
+
+}

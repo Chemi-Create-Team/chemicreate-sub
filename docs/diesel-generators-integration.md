@@ -6,7 +6,7 @@ Minecraft 1.21.1 / NeoForge 21.1.219 / Create 6.0.10-281。基点は、他メン
 ## 固定依存と流体
 
 CDG **1.21.1-1.3.15**をクライアント・サーバー両方の必須依存とする。
-GradleはModrinthの不変バージョンID `UoPH8lO1` を使用し、MODメタデータも完全一致を要求する。CDGの対応範囲はNeoForge `[21.1.174,)`、Create `[6.0.7,6.1.0)` なので現在の環境を含む。CDG本体・依存JARをCreate-Plantへ同梱しない。
+GradleはModrinthの不変バージョンID `UoPH8lO1` を使用し、MODメタデータも完全一致を要求する。CDGの対応範囲はNeoForge `[21.1.174,)`、Create `[6.0.7,6.1.0)` なので現在の環境を含む。CDG本体・依存JARをCreate: Kombinatへ同梱しない。
 
 確認した公開ソース：CDGの`1.21.1`ブランチ、コミット `79ce136730871b6f3f7b55d3cc748ff2bec2ad12`。
 配布CDG JARのSHA-256：`56ef1d574278fc311f1ffa223dbd613077b899354a18d01ae8dca2578a4e2990`。
@@ -17,7 +17,7 @@ GradleはModrinthの不変バージョンID `UoPH8lO1` を使用し、MODメタ�
 | ガソリン | `createdieselgenerators:gasoline` | CDG本来の定義 |
 | 軽油 | `createdieselgenerators:diesel` | CDG本来の定義 |
 
-`CEPetroFluids`はこれらのsourceを参照するだけで、新しい代理流体を登録しない。Create-Plant側の重複流体・flowing・FluidType・バケツ・対応モデルとテクスチャを削除した。
+`CEPetroFluids`はこれらのsourceを参照するだけで、新しい代理流体を登録しない。Create: Kombinat側の重複流体・flowing・FluidType・バケツ・対応モデルとテクスチャを削除した。
 `heated_crude_oil`も廃止し、原油は加熱後もCDGの同じ流体に温度Componentを持つ。
 ナフサ・重油・潤滑油・エチレン・プロピレンはCDGに同等の流体がないため維持した。CDGにはLPG流体がなく、エタノールはエチレンとは別物なので共通化対象にしていない。
 
@@ -28,7 +28,7 @@ CDGの油田生成・保存、Pumpjack、`createdieselgenerators:pumpjack_output
 原油 → 工業用加熱器／流体熱交換器 → 反応プラントの分離塔（棚段2～4段）→ 留分別のCreate配管・標準タンク → CDGエンジン、という既存の設備構成を使う。
 原油は加熱した槽の予熱レシピで「予熱した原油」へ変換してから分留塔へ送る。入口の温度数値は判定しない。1,000 mB当たりの留分は、重油100・潤滑油100・軽油350・ガソリン350・ナフサ100 mBで、棚段1段ごとに1バッチを同時に処理する。軽油とガソリンはCDGの分留塔（原油100→軽油50・ガソリン50）と同じ比率に寄せている。
 
-CDGと同じ物質は共通タグで扱う。原油・軽油・ガソリンはCDGの流体をそのまま使い、RnRの低硫黄軽油は`c:diesel`と`c:fuel`に入るのでCDGのエンジンでも燃える。噴霧燃料（`spray_fuels`）は`#c:diesel`・`#c:gasoline`・`#c:ethanol`を、石けんは`#c:plantoil`を、燃焼の発熱量は`c:diesel`・`c:gasoline`タグを見る。放熱・加熱能力に応じて流量や設定温度、設備規模を調整する。
+CDGと同じ物質は共通タグで扱う。原油・軽油・ガソリンはCDGの流体をそのまま使い、Kombinatの低硫黄軽油は`c:diesel`と`c:fuel`に入るのでCDGのエンジンでも燃える。噴霧燃料（`spray_fuels`）は`#c:diesel`・`#c:gasoline`・`#c:ethanol`を、石けんは`#c:plantoil`を、燃焼の発熱量は`c:diesel`・`c:gasoline`タグを見る。放熱・加熱能力に応じて流量や設定温度、設備規模を調整する。
 
 ## CDGの固有挙動
 
@@ -76,7 +76,7 @@ CDGに蒸留を完全停止する公式設定はない。最低高さの設定�
 - 依存：`build.gradle`、`gradle.properties`、`META-INF/neoforge.mods.toml`。
 - 登録・説明：`CEPetroFluids`、`CEProcessFluids`、`CEItems`、`CECreativeModeTabs`、Ponderの共通流体リンク、翻訳・不要なバケツ資源。
 - 温度・蒸留：`FluidThermal`、`ThermalStreams`、`ThermalFluidTank`、`FractionatingColumnBlockEntity`、既存工程の`ProcessRecipe`。
-- 外部境界：`compat/diesel/DieselIntegration`、`ThermalToolTank`、上記CDG向けMixin、`CreatePlantJeiPlugin`、非表示タグ。
+- 外部境界：`compat/diesel/DieselIntegration`、`ThermalToolTank`、上記CDG向けMixin、`CreateKombinatJeiPlugin`、非表示タグ。
 - 検証：`DieselIntegrationGameTests`、既存の精製ライン・配管・バケツ・Ponder検証、実際のCreativeタブの非表示確認。削除済みの電池・電線・発電機を要求していた検証スクリプトも現行コードに合わせて整理。
 
 ## 検証結果と制約

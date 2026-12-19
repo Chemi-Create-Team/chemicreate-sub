@@ -1,8 +1,8 @@
 {
   "required": false,
   "minVersion": "0.8",
-  "package": "net.createplant.mixin.deepseas",
-  "plugin": "net.createplant.mixin.deepseas.DeepSeasMixinPlugin",
+  "package": "net.createkombinat.mixin.deepseas",
+  "plugin": "net.createkombinat.mixin.deepseas.DeepSeasMixinPlugin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "HullStrengthConfigMixin"

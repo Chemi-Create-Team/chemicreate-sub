@@ -10,7 +10,7 @@
 
 - `tools/electrolysis_hardware.py`：モデルとテクスチャの生成元（正本）
 - `tools/generate_electrolysis_cell.py`：上を呼ぶ入口。モデル以外の部分は変更しない
-- `src/main/resources/assets/create_refinery_n_reactors/textures/block/electrolysis_cell/`
+- `src/main/resources/assets/create_kombinat/textures/block/electrolysis_cell/`
 
 モデルJSON（`models/block/electrolysis_cell/`）とブロックステートは生成物です。手で直さず、生成元を変更して`python3 tools/generate_electrolysis_cell.py`で出力してください。
 
@@ -73,7 +73,7 @@
 
 ```bash
 python3 -c "from PIL import Image;import glob
-for f in sorted(glob.glob('src/main/resources/assets/create_refinery_n_reactors/textures/block/electrolysis_cell/*.png')):
+for f in sorted(glob.glob('src/main/resources/assets/create_kombinat/textures/block/electrolysis_cell/*.png')):
     i=Image.open(f).convert('RGBA');print(f.split('/')[-1],i.size,len(set(i.getdata())))"
 ```
 

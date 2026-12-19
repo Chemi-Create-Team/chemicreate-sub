@@ -1,4 +1,4 @@
-> この仕様は2026-11-13の工業用加熱器廃止で失効しました。現行の電熱線ヒーターは[電動補機](../electric-utilities.md)を参照してください。以下は旧仕様の記録です。
+> この仕様は2026-11-13の工業用加熱器廃止で失効しました。現行の電熱線ヒーターは[電動補機](../electric-power.md)を参照してください。以下は旧仕様の記録です。
 
 # モデリング指示書：工業用加熱器（3×3×3＋煙突）
 
@@ -11,7 +11,7 @@
 ## 読むファイル
 
 - `tools/generate_industrial_heater.py`：この設備のモデル・ブロックステート・Ponder構造の生成元（正本）
-- `src/main/resources/assets/create_refinery_n_reactors/textures/block/heating/`（既存の鋼板・枠・耐火れんが・網の画像）
+- `src/main/resources/assets/create_kombinat/textures/block/heating/`（既存の鋼板・枠・耐火れんが・網の画像）
 
 モデルJSON（`models/block/industrial_heater/`）とブロックステートは生成物です。手で直さず、生成元を変更して`python3 tools/generate_industrial_heater.py`で出力してください。
 
@@ -64,7 +64,7 @@
 
 ```bash
 python3 -c "from PIL import Image;import glob
-for f in sorted(glob.glob('src/main/resources/assets/create_refinery_n_reactors/textures/block/industrial_heater/*.png')):
+for f in sorted(glob.glob('src/main/resources/assets/create_kombinat/textures/block/industrial_heater/*.png')):
     i=Image.open(f).convert('RGBA');print(f.split('/')[-1],i.size,len(set(i.getdata())))"
 ```
 

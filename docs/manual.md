@@ -4,16 +4,16 @@
 
 ## 説明書
 
-- バニラの記入済みの本（`minecraft:written_book`）で、ページの文はすべて翻訳キー（`book.create_refinery_n_reactors.manual.page_0`〜`page_21`）。プレイヤーの言語で表示され、専用の画面は使わない。
+- バニラの記入済みの本（`minecraft:written_book`）で、ページの文はすべて翻訳キー（`book.create_kombinat.manual.page_0`〜`page_21`）。プレイヤーの言語で表示され、専用の画面は使わない。
 - 入手方法
-  - ワールドに初めて入ると、実績「Refinery 'n' Reactors」の報酬として1冊もらえる。報酬は`loot_table/gameplay/manual.json`。
+  - ワールドに初めて入ると、実績「Create: Kombinat」の報酬として1冊もらえる。報酬は`loot_table/gameplay/manual.json`。
   - 本と鉄インゴットでも作れる（`recipe/manual.json`）。
 - 全24ページ。設備の作り方の順ではなく、遊ぶ目的の順に並べている：調べ方、最初に（鋼鉄と槽）、鉱石から金属を増やす（水素と硫酸を含む）、回転力を増やす（タービン・RBMK・核融合）、農業を速くする、発破で掘る、製品を出荷する、よい素材を作る、等級と配管、止まったとき。
 - 目的の章は、最初の1文で「この章を進めると何ができるようになるか」（例：粉砕済み鉱石1個から2倍の金属）を書き、必要な設備と該当するPonderの題名を続ける。
 
 ## 進行の実績
 
-- 実績画面（Lキー）にタブ「Refinery 'n' Reactors」を追加した（`advancement/guide/`）。
+- 実績画面（Lキー）にタブ「Create: Kombinat」を追加した（`advancement/guide/`）。
 - 2026-11-24：圧縮・反応・配管・計器・安全・発電・原子力・採掘などの各設備と製品に、実績を38個追加した。各実績は、その分類で最初に作る設備か製品で達成する（`tools/generate_manual.py` の `STEPS`）。
 - 同日、「産業革命」（低圧タービン）、「空気からパンを」（硝酸アンモニウム）、「連鎖反応」（RBMKの燃料チャネル）など、逸話や名言風の題をつけた実績を13個追加した。毒ガス・酸・気絶の状態異常を受けると達成する3つも含む（`effects_changed`）。
 - 同日、すべての流体と気体のバケツに実績を追加した（118個。`advancement/fluids/`、生成は `tools/generate_fluid_advancements.py`）。「液体の図鑑」「気体の図鑑」の2つを入口にして、バケツ1種類ごとに1つ。題は流体の名前、説明文は共通の1文。状態違いの旧ID（蒸気・液体窒素など）は物質のバケツに含める。

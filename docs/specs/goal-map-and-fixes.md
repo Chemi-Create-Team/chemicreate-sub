@@ -18,23 +18,23 @@
 ## A. 等級化の後始末
 
 ### A1. 値のない表示項目
-- `compat/display/MachineReadings.KEYS` の `"target"`（`display.create_refinery_n_reactors.target` は「設定温度 (℃)」）は、値を出す処理がもうありません。キーと3言語の翻訳を削除してください。
+- `compat/display/MachineReadings.KEYS` の `"target"`（`display.create_kombinat.target` は「設定温度 (℃)」）は、値を出す処理がもうありません。キーと3言語の翻訳を削除してください。
 - 削除すると、既存のディスプレイリンクに保存された選択番号がずれます。古い番号を読み込んだときに範囲外にならないことを確かめてください。
 
 ### A2. 使われていない℃・Kの翻訳
 次のキーは参照されていません。生成元のスクリプトと3言語の翻訳から削除してください。削除の前に `grep -r` で参照がないことを確かめます。
-- `thermal_control.create_refinery_n_reactors.automatic`（W/K）
-- `counterflow.create_refinery_n_reactors.row`
-- `radiator.create_refinery_n_reactors.overview`
-- `radiator.create_refinery_n_reactors.temperatures`
-- `cold_box.create_refinery_n_reactors.temperature`
-- `display.create_refinery_n_reactors.output_temperature_0` と `_1`
+- `thermal_control.create_kombinat.automatic`（W/K）
+- `counterflow.create_kombinat.row`
+- `radiator.create_kombinat.overview`
+- `radiator.create_kombinat.temperatures`
+- `cold_box.create_kombinat.temperature`
+- `display.create_kombinat.output_temperature_0` と `_1`
 
 ### A3. 撹拌反応槽の旧JEI注記
-`jei.create_refinery_n_reactors.note.stirred_reactor_cold`（最大%s ℃）は今も `tools/generate_lidded_vessel_ponder.py` が出力しています。使っているのは `client/VesselClientCheck.java` だけです。生成と確認の両方から外してください。冷却が必要なレシピがあるなら、等級（`Grade.Heat`）の表示に置き換えます。
+`jei.create_kombinat.note.stirred_reactor_cold`（最大%s ℃）は今も `tools/generate_lidded_vessel_ponder.py` が出力しています。使っているのは `client/VesselClientCheck.java` だけです。生成と確認の両方から外してください。冷却が必要なレシピがあるなら、等級（`Grade.Heat`）の表示に置き換えます。
 
 ### A4. プレイヤーに見える数値の温度
-- `crane.create_refinery_n_reactors.status.pool_unavailable`（燃料プールの「90℃」）
+- `crane.create_kombinat.status.pool_unavailable`（燃料プールの「90℃」）
 - Ponder `fusion_maintenance.safe`（ブランケットの「100 ℃」）とその `lesson_pages`
 
 炉心の内部温度は残す方針ですが、プレイヤーへの案内は等級や状態で伝えます（例：「燃料プールが熱すぎます。冷却水を循環させてください」）。ほかの翻訳とPonderも `℃|°C|\bK\b|bar` で検索し、プレイヤーが手で合わせる数値として残っているものを同じ方針で直してください。原子炉の制御盤やサーベイメーターのような計器の読み値は対象外です。

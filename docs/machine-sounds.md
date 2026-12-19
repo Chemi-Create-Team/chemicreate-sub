@@ -40,6 +40,6 @@ python3 tools/validate_machine_sounds.py --require-definitions
 
 `CEMachineSounds`が音イベントを登録し、`MachineSoundSource`が既存の稼働状態を音に対応付け、`MachineSounds`がクライアント内の探索と停止を管理します。サーバー側に音の再生状態や追加の加工在庫は持ちません。
 
-開発用の統合クライアント確認に`createplant.machineSoundClientCheck=true`を指定すると、`SoundClientCheck`が実モーター・有限水入りファンバンクを使います。停止、実SoundEngineでの開始、同一設備の重複防止、停止・再始動、ブロック音量、距離、実チャンクのアンロード・再ロード、構造破損、後始末を確認します。結果はゲームディレクトリの`machine-sound-client-result.json`へ出力します。通常プレイではこのfixtureを生成しません。
+開発用の統合クライアント確認に`kombinat.machineSoundClientCheck=true`を指定すると、`SoundClientCheck`が実モーター・有限水入りファンバンクを使います。停止、実SoundEngineでの開始、同一設備の重複防止、停止・再始動、ブロック音量、距離、実チャンクのアンロード・再ロード、構造破損、後始末を確認します。結果はゲームディレクトリの`machine-sound-client-result.json`へ出力します。通常プレイではこのfixtureを生成しません。
 
 デコード・波形の数値検査と、クライアントの再生状態の確認は別です。[統合試験報告](reports/powders-compact-reactor-sounds.md)に結果を記録しています。音声機器のない検証コンテナではOpenALのNo Outputを使い、実SoundEngineでの開始・停止・再始動・ミュート・距離・チャンク再読込・構造破損を確認しました。物理スピーカーからの実聴評価は行っていません。

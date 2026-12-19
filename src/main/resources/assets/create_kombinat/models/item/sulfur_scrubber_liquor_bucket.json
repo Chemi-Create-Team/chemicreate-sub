@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "create_kombinat:item/neutralized_wastewater_bucket"
+    "layer0": "create_kombinat:item/sulfur_scrubber_liquor_bucket"
   }
 }

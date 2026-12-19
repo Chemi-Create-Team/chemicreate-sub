@@ -19,10 +19,10 @@ AA = ROOT / 'armory/src/main/resources/assets/create_kombinat'
 AD = ROOT / 'armory/src/main/resources/data/create_kombinat'
 NS = 'create_kombinat'
 LANGUAGES = ('en_us', 'ja_jp', 'zh_cn')
-TITLE = ('Refinery \'n\' Reactors Manual', 'Refinery \'n\' Reactors 説明書', 'Refinery \'n\' Reactors 说明书')
+TITLE = ('Create: Kombinat Manual', 'Create: Kombinat 説明書', 'Create: Kombinat 说明书')
 
 PAGES = [
-    ("Refinery 'n' Reactors\nPlant Manual\n\nBuild plants with Create's machines that give you more metal from every ore, faster farms, better materials and pipes graded for heat, pressure and corrosion.", "Refinery 'n' Reactors\n工場の説明書\n\nCreateの機械で工場を組むと、鉱石から取れる金属が増え、農業・素材・配管の等級が強くなります。", "Refinery 'n' Reactors\n工厂说明书\n\n用机械动力的机器搭建工厂，可从矿石获得更多金属，并强化农业、材料和分级管道。"),
+    ("Create: Kombinat\nPlant Manual\n\nBuild plants with Create's machines that give you more metal from every ore, faster farms, better materials and pipes graded for heat, pressure and corrosion.", "Create: Kombinat\n工場の説明書\n\nCreateの機械で工場を組むと、鉱石から取れる金属が増え、農業・素材・配管の等級が強くなります。", "Create: Kombinat\n工厂说明书\n\n用机械动力的机器搭建工厂，可从矿石获得更多金属，并强化农业、材料和分级管道。"),
     ('Contents\n\n1 Looking things up\n2 First: stainless steel, vessel\n3 More metal from ores\n4 Faster farms\n5 Better materials\n6 Grades and pipes\n7 When it stops', '目次\n1 調べ方\n2 最初に：ステンレス・槽\n3 鉱石から金属を増やす\n4 農業を速くする\n5 よい素材を作る\n6 等級と配管\n7 止まったとき', '目录\n1 查阅方法\n2 首先：不锈钢与带盖槽\n3 从矿石增产金属\n4 加快农业\n5 制作更好的材料\n6 等级与管道\n7 停机时'),
     ("1 Looking things up\n\nHold a part and press W to open its Ponder, a moving guide.\nJEI shows every recipe and its amounts.\nLook at a running machine with Create's goggles to see its grades and why it stopped.", '1 調べ方\n\n部品を持ってWを長押しすると、動く説明（Ponder）が開きます。\n材料と量はJEIで調べます。\n動いている設備はCreateのゴーグルで見ると、等級と止まった理由がわかります。', '1 查阅方法\n\n手持部件按住W，打开会动的说明（思索）。\n配方和用量在JEI中查看。\n用机械动力的护目镜看运行中的设备，可了解等级和停机原因。'),
     ("Your path\n\nPress L: thick-framed advancements are the main path, from 1. Hover an unearned one to see how to make it.\n\nFirst set up Create's basics: rotation, a blaze burner, a basin and mixer, a press.", '進め方\n\n実績画面（Lキー）の太い枠の実績が本筋で、1から番号順です。まだ取っていない実績にカーソルを合わせると、作り方と開くPonderが出ます。\n\nまずCreateの基本（回転・ブレイズバーナー・鉢とミキサー・プレス）を用意します。', '推进方式\n\n进度界面（L键）中粗框进度是主线，从1开始编号。悬停在未获得的进度上，可看到做法和要打开的思索。\n\n先准备好机械动力的基础：旋转动力、烈焰人燃烧室、工作盆与搅拌器、压机。'),
@@ -47,7 +47,7 @@ PAGES = [
 # Guide advancements: id, parent, icon, frame, criterion items, and the title and next-step description in each language.
 # Goals (more metal, power, farms) are framed; the steps leading to them are tasks.
 STEPS = [
-    ('root', None, 'create_kombinat:stirred_tank', 'task', None, ("Refinery 'n' Reactors", "Refinery 'n' Reactors", "Refinery 'n' Reactors"), ('Thick-framed advancements are the main path: earn them from 1 in order. Hover one to see how.', '太い枠の実績が本筋。1から順に取ろう。カーソルを合わせると作り方が出る。', '粗框进度是主线：从1开始依次完成。悬停可查看做法。')),
+    ('root', None, 'create_kombinat:stirred_tank', 'task', None, ("Create: Kombinat", "Create: Kombinat", "Create: Kombinat"), ('Thick-framed advancements are the main path: earn them from 1 in order. Hover one to see how.', '太い枠の実績が本筋。1から順に取ろう。カーソルを合わせると作り方が出る。', '粗框进度是主线：从1开始依次完成。悬停可查看做法。')),
     ('nickel', 'root', 'create_kombinat:nickel_ingot', 'goal', ['create_kombinat:nickel_ingot'], ('1. Nickel', '1 ニッケル', '1 镍'), ('Roast 2 pentlandite in a heated basin, then superheat the oxide with carbon powder. Ponder: Nickel Ingot', 'ペントランド鉱2個を加熱の鉢で焙焼し、炭素粉と超加熱する。Ponder：ニッケルインゴット', '在加热的工作盆中焙烧2个镍黄铁矿，再与碳粉超级加热。思索：镍锭')),
     ('ferrochrome', 'nickel', 'create_kombinat:ferrochrome', 'goal', ['create_kombinat:ferrochrome'], ('2. Ferrochrome', '2 フェロクロム', '2 铬铁'), ('Superheat 2 chromite and 2 carbon powder in a basin. Ponder: Ferrochrome', 'クロム鉄鉱2個と炭素粉2個を超加熱の鉢で混ぜる。Ponder：フェロクロム', '在超级加热的工作盆中混合2个铬铁矿和2份碳粉。思索：铬铁')),
     ('stainless_steel', 'ferrochrome', 'create_kombinat:stainless_steel_ingot', 'goal', ['create_kombinat:stainless_steel_ingot'], ('3. Stainless Steel', '3 ステンレス鋼', '3 不锈钢'), ('Melt 6 iron, 2 ferrochrome and 1 nickel, then compact the melt under a press into ingots. Ponder: Stainless Steel Ingot', '鉄6・フェロクロム2・ニッケル1を溶かし、プレスで圧縮してインゴットにする。Ponder：ステンレス鋼インゴット', '熔化6铁、2铬铁和1镍，再用压机压实成锭。思索：不锈钢锭')),
@@ -132,7 +132,7 @@ def write(path, value):
 def book():
     """The written book's components: translated pages and name, its title only the inner book's own label. Text in item data is
     written as JSON in a string."""
-    return {'minecraft:written_book_content': {'title': "Refinery 'n' Reactors", 'author': "Refinery 'n' Reactors", 'resolved': True,
+    return {'minecraft:written_book_content': {'title': "Create: Kombinat", 'author': "Create: Kombinat", 'resolved': True,
                                                'pages': [json.dumps({'translate': f'book.{NS}.manual.page_{i}'}) for i in range(len(PAGES))]},
             'minecraft:custom_name': json.dumps({'translate': f'book.{NS}.manual', 'italic': False})}
 

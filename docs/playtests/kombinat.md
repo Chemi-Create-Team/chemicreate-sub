@@ -2,7 +2,7 @@
 
 1つの平坦ワールドに、5つの区画を並べて同時に運転するテストワールドです。床は y=-60 です。
 
-[テストワールド ZIP](kombinat-world.zip)（フォルダー名 `createplant-kombinat`。クリエイティブ、平坦ワールド）
+[テストワールド ZIP](kombinat-world.zip)（フォルダー名 `kombinat`。クリエイティブ、平坦ワールド）
 
 ![全体（南東の上空から）](kombinat-overview.png)
 
@@ -58,4 +58,4 @@
 
 ## 再試験
 
-`-Dcreateplant.kombinatPlaytest=true` で `runClient` します。`-Dcreateplant.kombinatSections=petro` のように区画を絞れます。`-Dcreateplant.kombinatTickRate` の既定は1000です。`-Dcreateplant.kombinatReload=<セーブ名>` を付けると、保存済みのワールドを開いて2400 tick回します（開き直したときに落ちないかの確認）。
+`-Dkombinat.kombinatPlaytest=true` で `runClient` します。`-Dkombinat.kombinatSections=petro` のように区画を絞れます。`-Dkombinat.kombinatTickRate` の既定は1000です。`-Dkombinat.kombinatReload=<セーブ名>` を付けると、保存済みのワールドを開いて2400 tick回します（開き直したときに落ちないかの確認）。

@@ -1,0 +1,56 @@
+package net.createkombinat.gametest;
+
+import java.util.ArrayList;
+import java.util.List;
+import net.createkombinat.CreateKombinat;
+import net.createkombinat.registry.CECreativeModeTabs;
+import net.createkombinat.registry.PlantFluid;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.gametest.framework.*;
+import net.minecraft.world.item.*;
+import net.minecraft.world.level.material.FlowingFluid;
+import net.neoforged.neoforge.fluids.*;
+import net.neoforged.neoforge.gametest.*;
+
+@GameTestHolder(CreateKombinat.MOD_ID) @PrefixGameTestTemplate(false)
+public class ProcessRemovalGameTests {
+    @GameTest(template = "test_empty")
+    public static void everyPlantSourceFluidHasAWorkingBucketInCreative(GameTestHelper h) throws Exception {
+        var tab = CECreativeModeTabs.BASE.get();
+        tab.buildContents(new CreativeModeTab.ItemDisplayParameters(h.getLevel().enabledFeatures(), true, h.getLevel().registryAccess()));
+        var tabs = java.util.List.of(tab);
+        var checked = new ArrayList<String>();var missing = new ArrayList<String>();
+        for (var fluid : BuiltInRegistries.FLUID) {
+            var id = BuiltInRegistries.FLUID.getKey(fluid);
+            if (!id.getNamespace().equals(CreateKombinat.MOD_ID) || !(fluid instanceof FlowingFluid flowing) || flowing.getSource() != fluid) continue;
+            // Carriers and air's trace gases exist only as parts of a mixture, with no container of their own.
+            if (fluid instanceof net.createkombinat.mixture.MixtureFluid || fluid == net.createkombinat.registry.CEMixtures.OTHER_GASES.get()) continue;
+            if (PlantFluid.NO_BUCKET.contains(id.getPath())) { h.assertTrue(fluid.getBucket() == Items.AIR && FluidUtil.getFilledBucket(new FluidStack(fluid, 1000)).isEmpty(), "Internal stream has no bucket: " + id); continue; }
+            // Retired state entries fill their substance's bucket with the matching state.
+            var stack = FluidUtil.getFilledBucket(new FluidStack(fluid, 1000));
+            boolean listed = tabs.stream().anyMatch(t -> t.getDisplayItems().stream().anyMatch(entry -> entry.is(stack.getItem())));
+            if (java.util.Set.of("water_gas", "purified_syngas", "synthesis_gas").contains(id.getPath())) {
+                h.assertTrue(!stack.isEmpty() && !listed, "The legacy gas still has a bucket and is hidden from Creative");
+            } else if (stack.isEmpty() || !listed) { missing.add(id.toString());continue; }
+            var contained = FluidUtil.getFluidContained(stack).orElse(FluidStack.EMPTY);
+            h.assertTrue(contained.is(fluid) && contained.getAmount() == 1000, "Bucket contains its named source fluid: " + id);
+            h.assertTrue(fluid.getBucket() == stack.getItem(), "Fluid and FluidType resolve to the same container: " + id);
+            checked.add(id.toString());
+        }
+        java.nio.file.Files.writeString(java.nio.file.Path.of("creative-fluid-buckets.json"), new com.google.gson.GsonBuilder().setPrettyPrinting().create().toJson(java.util.Map.of("checked", checked, "missing", missing)));
+        h.assertTrue(missing.isEmpty(), "All plant fluids have an actual container in the creative tab: " + missing);
+        h.succeed();
+    }
+
+    @GameTest(template = "test_empty")
+    public static void retiredBlocksAndIntermediatesAreUnregistered(GameTestHelper h) {
+        var names = new ArrayList<>(List.of("electric_heater"));
+        for (String kind : List.of("settling_tank", "crystallizer")) for (String part : List.of("controller", "wall", "weir", "outlet", "coil")) names.add(kind + "_" + part);
+        for (String name : names) h.assertTrue(!BuiltInRegistries.BLOCK.containsKey(CreateKombinat.location(name)) && !BuiltInRegistries.ITEM.containsKey(CreateKombinat.location(name)), "Retired machine has no live registration: " + name);
+        for (String metal : List.of("iron", "copper", "zinc", "tin")) {
+            h.assertTrue(!BuiltInRegistries.FLUID.containsKey(CreateKombinat.location("impure_" + metal + "_sulfate_solution")), "Cloudy intermediate is retired");
+            h.assertTrue(!BuiltInRegistries.ITEM.containsKey(CreateKombinat.location(metal + "_salt_crystals")), "Unused crystals are retired");
+        }
+        h.succeed();
+    }
+}

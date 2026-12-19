@@ -45,3 +45,6 @@ crash-reports/
 .vs/
 .nvim/
 .fleet/
+
+# Local Python wheels
+/*.whl

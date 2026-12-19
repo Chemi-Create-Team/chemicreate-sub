@@ -1,15 +1,7 @@
 {
   "minecraft_version": "1.21.1",
-  "colour_source": "Original material base colours from the equipment generators; uranium colours from actual runtime tint registration.",
+  "colour_source": "Original material base colours from the equipment generators.",
   "powders": {
-    "alumina": {
-      "colour": [
-        232,
-        232,
-        226
-      ],
-      "reason": "Loose oxide, pigment or chemical process powder."
-    },
     "ammonium_nitrate": {
       "colour": [
         221,
@@ -26,14 +18,6 @@
       ],
       "reason": "Loose chemical fertiliser precipitate."
     },
-    "anfo": {
-      "colour": [
-        230,
-        222,
-        206
-      ],
-      "reason": "Loose mixed explosive feed; the separate blasting cartridge is the packaged form."
-    },
     "borax": {
       "colour": [
         214,
@@ -41,6 +25,22 @@
         195
       ],
       "reason": "Precipitated borate process powder."
+    },
+    "carbon_powder": {
+      "colour": [
+        52,
+        55,
+        57
+      ],
+      "reason": "Loose carbon powder from milling or crushing coal and charcoal."
+    },
+    "cement_powder": {
+      "colour": [
+        159,
+        157,
+        139
+      ],
+      "reason": "Loose Portland cement binder powder."
     },
     "chromium_oxide": {
       "colour": [
@@ -50,17 +50,13 @@
       ],
       "reason": "Loose oxide, pigment or chemical process powder."
     },
-    "depleted_uranium_dioxide": {
+    "ground_clinker": {
       "colour": [
-        99,
-        103,
-        84
+        124,
+        124,
+        112
       ],
-      "reason": "Loose oxide, pigment or chemical process powder."
-    },
-    "enriched_uranium_dioxide": {
-      "runtime_tint": 8028822,
-      "reason": "Existing native gunpowder sprite and runtime material tint remain unchanged."
+      "reason": "Finely ground cement clinker before gypsum addition."
     },
     "gypsum": {
       "colour": [
@@ -78,6 +74,14 @@
       ],
       "reason": "Loose oxide, pigment or chemical process powder."
     },
+    "iron_sulfate_hydrate": {
+      "colour": [
+        150,
+        190,
+        130
+      ],
+      "reason": "Solid left when its solution is boiled down; heated further it dehydrates and decomposes."
+    },
     "molybdenum_blue": {
       "colour": [
         42,
@@ -94,14 +98,6 @@
       ],
       "reason": "Loose oxide, pigment or chemical process powder."
     },
-    "mox_powder": {
-      "colour": [
-        99,
-        92,
-        70
-      ],
-      "reason": "Loose oxide, pigment or chemical process powder."
-    },
     "nickel_oxide": {
       "colour": [
         104,
@@ -115,14 +111,6 @@
         230,
         212,
         74
-      ],
-      "reason": "Loose oxide, pigment or chemical process powder."
-    },
-    "plutonium_dioxide": {
-      "colour": [
-        123,
-        117,
-        72
       ],
       "reason": "Loose oxide, pigment or chemical process powder."
     },
@@ -158,57 +146,13 @@
       ],
       "reason": "Loose oxide, pigment or chemical process powder."
     },
-    "uranium_dioxide": {
-      "runtime_tint": 9073764,
-      "reason": "Existing native gunpowder sprite and runtime material tint remain unchanged."
-    },
-    "uranium_tetrafluoride": {
-      "runtime_tint": 9881730,
-      "reason": "Existing native gunpowder sprite and runtime material tint remain unchanged."
-    },
-    "uranium_trioxide": {
-      "runtime_tint": 16758864,
-      "reason": "Existing native gunpowder sprite and runtime material tint remain unchanged."
-    },
-    "yellowcake": {
+    "titanyl_sulfate_hydrate": {
       "colour": [
-        192,
-        154,
-        60
+        214,
+        214,
+        160
       ],
-      "reason": "Loose oxide, pigment or chemical process powder."
-    },
-    "zirconia": {
-      "colour": [
-        226,
-        220,
-        206
-      ],
-      "reason": "Loose oxide, pigment or chemical process powder."
-    },
-    "ground_clinker": {
-      "colour": [
-        124,
-        124,
-        112
-      ],
-      "reason": "Finely ground cement clinker before gypsum addition."
-    },
-    "cement_powder": {
-      "colour": [
-        159,
-        157,
-        139
-      ],
-      "reason": "Loose Portland cement binder powder."
-    },
-    "water_treatment_flocculant": {
-      "colour": [
-        206,
-        201,
-        175
-      ],
-      "reason": "Loose iron/alumina/clay treatment reagent powder."
+      "reason": "Solid left when its solution is boiled down; heated further it dehydrates and decomposes."
     },
     "treatment_sludge": {
       "colour": [
@@ -218,21 +162,21 @@
       ],
       "reason": "Recovered ordinary wash-water residue powder."
     },
-    "compact_uranium_dioxide": {
+    "water_treatment_flocculant": {
       "colour": [
-        93,
-        91,
-        76
+        206,
+        201,
+        175
       ],
-      "reason": "Five-percent fuel-line oxide powder; shared gunpowder silhouette."
+      "reason": "Loose iron/alumina/clay treatment reagent powder."
     },
-    "carbon_powder": {
+    "zirconia": {
       "colour": [
-        52,
-        55,
-        57
+        226,
+        220,
+        206
       ],
-      "reason": "Loose carbon powder from milling or crushing coal and charcoal."
+      "reason": "Loose oxide, pigment or chemical process powder."
     },
     "zirconium_sulfate_hydrate": {
       "colour": [
@@ -249,191 +193,102 @@
         208
       ],
       "reason": "Solid left when its solution is boiled down; heated further it dehydrates and decomposes."
-    },
-    "titanyl_sulfate_hydrate": {
-      "colour": [
-        214,
-        214,
-        160
-      ],
-      "reason": "Solid left when its solution is boiled down; heated further it dehydrates and decomposes."
-    },
-    "aluminium_sulfate_hydrate": {
-      "colour": [
-        236,
-        238,
-        240
-      ],
-      "reason": "Solid left when its solution is boiled down; heated further it dehydrates and decomposes."
-    },
-    "iron_sulfate_hydrate": {
-      "colour": [
-        150,
-        190,
-        130
-      ],
-      "reason": "Solid left when its solution is boiled down; heated further it dehydrates and decomposes."
-    },
-    "copper_sulfate_crystals": {
-      "colour": [
-        52,
-        120,
-        214
-      ],
-      "reason": "Solid left when its solution is boiled down; heated further it dehydrates and decomposes."
-    },
-    "zinc_sulfate_hydrate": {
-      "colour": [
-        226,
-        232,
-        228
-      ],
-      "reason": "Solid left when its solution is boiled down; heated further it dehydrates and decomposes."
-    },
-    "tin_sulfate_crystals": {
-      "colour": [
-        206,
-        214,
-        214
-      ],
-      "reason": "Solid left when its solution is boiled down; heated further it dehydrates and decomposes."
-    },
-    "lead_chloride_crystals": {
-      "colour": [
-        232,
-        228,
-        214
-      ],
-      "reason": "Solid left when its solution is boiled down; heated further it dehydrates and decomposes."
-    },
-    "uranyl_nitrate_hydrate": {
-      "colour": [
-        206,
-        204,
-        80
-      ],
-      "reason": "Solid left when its solution is boiled down; heated further it dehydrates and decomposes."
-    },
-    "plutonium_nitrate_crystals": {
-      "colour": [
-        150,
-        126,
-        92
-      ],
-      "reason": "Solid left when its solution is boiled down; heated further it dehydrates and decomposes."
-    },
-    "sodium_aluminate_crystals": {
-      "colour": [
-        232,
-        232,
-        226
-      ],
-      "reason": "Solid left when its solution is boiled down; heated further it dehydrates and decomposes."
-    },
-    "caustic_soda_flakes": {
-      "colour": [
-        240,
-        240,
-        244
-      ],
-      "reason": "Solid left when its solution is boiled down; heated further it dehydrates and decomposes."
-    },
-    "ammonium_chloride_crystals": {
-      "colour": [
-        238,
-        236,
-        226
-      ],
-      "reason": "Solid left when its solution is boiled down; heated further it dehydrates and decomposes."
     }
   },
   "preserved_items": {
-    "aluminum_ingot": "Metal ingot, bloom or unfinished metal workpiece.",
-    "aluminum_sheet": "Manufactured component, machine, membrane, equipment or container.",
     "ammonia_separator": "Manufactured component, machine, membrane, equipment or container.",
     "asbestos": "Fibrous mineral; retain fibre icon.",
     "asbestos_wrapped_electrode": "Manufactured component, machine, membrane, equipment or container.",
-    "bauxite": "Mined mineral lump/crystal, not a powder process product.",
-    "borosilicate_glass_frit": "Granular glass frit, not fine chemical powder.",
+    "calcium_mineral_powder": "Refined chemical or mineral product; retain its own sprite.",
+    "cassiterite": "Mined raw tin mineral; retain the cassiterite lump sprite.",
     "cement_clinker": "Fired clinker nodules before crushing.",
-    "chopped_spent_fuel": "Cut fuel/cladding pieces.",
     "chromite": "Mined mineral lump/crystal, not a powder process product.",
     "chromium_ingot": "Metal ingot, bloom or unfinished metal workpiece.",
-    "compact_enriched_fuel_rod": "Manufactured three-metre fuel assembly with two identification bands.",
-    "compact_uranium_pellet": "Sintered or pressed cylindrical fuel pellet, not a loose powder.",
-    "control_rod": "Manufactured component, machine, membrane, equipment or container.",
+    "cobalt_ft_catalyst_core": "Manufactured catalyst element; retain its own sprite.",
+    "covered_stirred_tank": "Manufactured component, machine, membrane, equipment or container.",
     "cracking_catalyst": "Manufactured catalyst granules, basket or shaped support; retain its functional form.",
+    "crushed_raw_tin": "Create-style crushed raw ore; retain its crushed mineral sprite.",
+    "cumene_catalyst_core": "Manufactured catalyst element; retain its own sprite.",
+    "dcs_terminal": "Manufactured component, machine, membrane, equipment or container.",
+    "ferrochrome": "Refined chemical or mineral product; retain its own sprite.",
+    "fire_resistant_cable": "Manufactured component, machine, membrane, equipment or container.",
+    "fire_resistant_conductor": "Manufactured component, machine, membrane, equipment or container.",
+    "flame_retardant_pellet": "Manufactured component, machine, membrane, equipment or container.",
+    "flocculant": "Polymer granules with their own pale granule sprite",
+    "fluid_bottle": "Manufactured component, machine, membrane, equipment or container.",
     "fluorite": "Mined mineral lump/crystal, not a powder process product.",
-    "fuel_rod": "Manufactured component, machine, membrane, equipment or container.",
+    "galena": "Mined mineral lump/crystal, not a powder process product.",
     "gas_holder": "Manufactured telescopic gas-holder block item, not loose powder.",
     "gas_mask": "Manufactured component, machine, membrane, equipment or container.",
-    "green_compact_uranium_pellet": "Sintered or pressed cylindrical fuel pellet, not a loose powder.",
-    "green_mox_pellet": "Pressed/sintered fuel pellet or quenched polymer pellet/rod.",
-    "green_uranium_pellet": "Pressed/sintered fuel pellet or quenched polymer pellet/rod.",
-    "high_pressure_turbine_blade": "Manufactured component, machine, membrane, equipment or container.",
-    "high_pressure_turbine_casing": "Manufactured component, machine, membrane, equipment or container.",
+    "gas_mask_filter": "Manufactured component, machine, membrane, equipment or container.",
+    "heat_resistant_coating": "Manufactured component, machine, membrane, equipment or container.",
+    "heat_resistant_gasket": "Manufactured component, machine, membrane, equipment or container.",
+    "high_voltage_cable": "Manufactured component, machine, membrane, equipment or container.",
+    "high_voltage_conductor": "Manufactured component, machine, membrane, equipment or container.",
     "hydrocracking_catalyst": "Manufactured catalyst granules, basket or shaped support; retain its functional form.",
     "hydrotreating_catalyst": "Manufactured catalyst granules, basket or shaped support; retain its functional form.",
     "ilmenite": "Mined mineral lump/crystal, not a powder process product.",
     "industrial_resin": "Mixed resin stock; retain resin piece icon.",
+    "instrument_panel": "Manufactured component, machine, membrane, equipment or container.",
     "iron_catalyst": "Manufactured catalyst granules, basket or shaped support; retain its functional form.",
-    "irradiated_lithium_target_rod": "Assembled irradiation target, not loose powder.",
+    "iron_ft_catalyst_core": "Manufactured catalyst element; retain its own sprite.",
+    "iron_pipe": "Manufactured component, machine, membrane, equipment or container.",
     "large_absorption_tower": "Manufactured component, machine, membrane, equipment or container.",
-    "stirred_tank": "Manufactured component, machine, membrane, equipment or container.",
-    "lithium_lead_blanket_cartridge": "Manufactured component, machine, membrane, equipment or container.",
-    "lithium_target_rod": "Assembled irradiation target, not loose powder.",
-    "low_pressure_turbine_blade": "Manufactured component, machine, membrane, equipment or container.",
-    "low_pressure_turbine_casing": "Manufactured component, machine, membrane, equipment or container.",
-    "low_pressure_turbine_end": "Manufactured component, machine, membrane, equipment or container.",
+    "lead_ingot": "Metal ingot; retain its ingot sprite.",
+    "lead_sinter": "Roasted lead oxide sinter; retain its own sprite.",
+    "lithium_carbonate": "Refined lithium salt; retain its own sprite.",
+    "magnesium_mineral_powder": "Refined chemical or mineral product; retain its own sprite.",
+    "magnesium_sulfate": "Refined chemical or mineral product; retain its own sprite.",
     "molybdenite": "Mined mineral lump/crystal, not a powder process product.",
     "molybdenum_ingot": "Metal ingot, bloom or unfinished metal workpiece.",
-    "mox_fuel_rod": "Manufactured component, machine, membrane, equipment or container.",
-    "mox_pellet": "Pressed/sintered fuel pellet or quenched polymer pellet/rod.",
     "nickel_electrode_plate": "Manufactured component, machine, membrane, equipment or container.",
     "nickel_ingot": "Metal ingot, bloom or unfinished metal workpiece.",
     "nickel_sheet": "Manufactured component, machine, membrane, equipment or container.",
+    "npk_fertilizer": "Refined chemical or mineral product; retain its own sprite.",
     "oxidation_catalyst": "Manufactured catalyst granules, basket or shaped support; retain its functional form.",
+    "paraffin_wax": "Refined chemical or mineral product; retain its own sprite.",
     "pentlandite": "Mined mineral lump/crystal, not a powder process product.",
-    "personal_dosimeter": "Measuring instrument; retain its assembled model.",
+    "phenolic_board": "Manufactured component, machine, membrane, equipment or container.",
+    "phenolic_resin": "Refined chemical or mineral product; retain its own sprite.",
+    "phosphate_compound": "Refined chemical or mineral product; retain its own sprite.",
+    "phosphate_fertilizer": "Refined chemical or mineral product; retain its own sprite.",
+    "phosphate_mineral_powder": "Refined chemical or mineral product; retain its own sprite.",
+    "pipe_configurator": "Manufactured component, machine, membrane, equipment or container.",
     "plastic_sheet": "Manufactured component, machine, membrane, equipment or container.",
+    "platinum_zeolite_core": "Manufactured catalyst element; retain its own sprite.",
     "polyethylene": "Pressed/sintered fuel pellet or quenched polymer pellet/rod.",
     "polymerization_catalyst": "Manufactured catalyst granules, basket or shaped support; retain its functional form.",
     "polypropylene": "Pressed/sintered fuel pellet or quenched polymer pellet/rod.",
-    "reactor_catalyst_basket": "Manufactured catalyst granules, basket or shaped support; retain its functional form.",
+    "potash": "Refined chemical or mineral product; retain its own sprite.",
+    "potassium_mineral_powder": "Refined chemical or mineral product; retain its own sprite.",
+    "quicklime": "Refined chemical or mineral product; retain its own sprite.",
+    "reaction_tower": "Manufactured component, machine, membrane, equipment or container.",
     "reactor_impeller": "Manufactured component, machine, membrane, equipment or container.",
     "reactor_separator_core": "Manufactured absorption trays; retain their functional shelf geometry.",
     "rubber_gasket": "Manufactured component, machine, membrane, equipment or container.",
+    "shift_catalyst_core": "Manufactured catalyst element; retain its own sprite.",
+    "smart_control_pipe": "Manufactured component, machine, membrane, equipment or container.",
     "soap": "Manufactured component, machine, membrane, equipment or container.",
-    "spent_blanket_cartridge": "Manufactured component, machine, membrane, equipment or container.",
-    "spent_cladding_hulls": "Cut fuel/cladding pieces.",
-    "spent_control_rod": "Manufactured component, machine, membrane, equipment or container.",
-    "spent_divertor_cassette": "Manufactured component, machine, membrane, equipment or container.",
-    "spent_fuel_rod": "Manufactured component, machine, membrane, equipment or container.",
+    "sodium_bicarbonate": "Refined chemical or mineral product; retain its own sprite.",
+    "sodium_carbonate": "Refined chemical or mineral product; retain its own sprite.",
+    "sodium_lead_alloy": "Refined chemical or mineral product; retain its own sprite.",
+    "splash_fluid_bottle": "Manufactured component, machine, membrane, equipment or container.",
+    "spodumene": "Mined mineral lump/crystal, not a powder process product.",
     "stainless_steel_ingot": "Metal ingot, bloom or unfinished metal workpiece.",
-    "survey_meter": "Measuring instrument; retain its assembled model.",
     "stainless_steel_sheet": "Manufactured component, machine, membrane, equipment or container.",
+    "stirred_tank": "Manufactured component, machine, membrane, equipment or container.",
     "synthetic_rubber": "Manufactured component, machine, membrane, equipment or container.",
-    "tarbin_end": "Manufactured component, machine, membrane, equipment or container.",
+    "synthetic_rubber_sheet": "Manufactured component, machine, membrane, equipment or container.",
+    "tailings_mud": "Wet ore-tailings sludge; retain its brown sludge sprite.",
+    "tin_ingot": "Metal ingot; retain its ingot sprite.",
     "titanium_ingot": "Metal ingot, bloom or unfinished metal workpiece.",
     "titanium_sheet": "Manufactured component, machine, membrane, equipment or container.",
-    "tungsten_divertor_cassette": "Manufactured component, machine, membrane, equipment or container.",
-    "uraninite": "Mined mineral lump/crystal, not a powder process product.",
-    "uranium_pellet": "Pressed/sintered fuel pellet or quenched polymer pellet/rod.",
+    "triiron_tetroxide_pile": "Placeable material block: inventory uses the actual block model.",
+    "unfired_ceramic_pipe": "Manufactured component, machine, membrane, equipment or container.",
+    "urea": "Refined chemical or mineral product; retain its own sprite.",
     "water_filter_medium": "Manufactured filter pad; not loose powder.",
-    "zircaloy_cladding_tube": "Manufactured component, machine, membrane, equipment or container.",
     "zircon": "Mined mineral lump/crystal, not a powder process product.",
     "zirconium_ingot": "Metal ingot, bloom or unfinished metal workpiece.",
-    "triiron_tetroxide_pile": "Placeable material block: inventory uses the actual block model.",
-    "cassiterite": "Mined raw tin mineral; retain the cassiterite lump sprite.",
-    "crushed_raw_tin": "Create-style crushed raw ore; retain its crushed mineral sprite.",
-    "tin_ingot": "Metal ingot; retain its ingot sprite.",
-    "reaction_tower": "Manufactured component, machine, membrane, equipment or container.",
-    "tailings_mud": "Wet ore-tailings sludge; retain its brown sludge sprite.",
-    "flocculant": "Polymer granules with their own pale granule sprite",
-    "spodumene": "Mined mineral lump/crystal, not a powder process product.",
-    "galena": "Mined mineral lump/crystal, not a powder process product.",
-    "lead_ingot": "Metal ingot; retain its ingot sprite.",
-    "lithium_carbonate": "Refined lithium salt; retain its own sprite.",
-    "lead_sinter": "Roasted lead oxide sinter; retain its own sprite."
+    "zsm5_catalyst_core": "Manufactured catalyst element; retain its own sprite."
   }
 }

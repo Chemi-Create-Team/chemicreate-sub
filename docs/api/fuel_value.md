@@ -1,8 +1,8 @@
 # 燃料の発熱量 (fuel_value)
 
-バーナーなどが使う燃料の発熱量は、NeoForgeのデータマップ `create_refinery_n_reactors:fuel_value`（Fluidレジストリ）で定義します。値は1mBあたりのジュールです。
+バーナーなどが使う燃料の発熱量は、NeoForgeのデータマップ `create_kombinat:fuel_value`（Fluidレジストリ）で定義します。値は1mBあたりのジュールです。
 
-`data/create_refinery_n_reactors/data_maps/fluid/fuel_value.json`
+`data/create_kombinat/data_maps/fluid/fuel_value.json`
 
 ```json
 {

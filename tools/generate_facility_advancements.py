@@ -12,7 +12,7 @@ R = Path(__file__).resolve().parents[1]
 NS = 'create_kombinat'
 A = R / 'src/main/resources/assets' / NS
 FOLDER = R / 'src/main/resources/data' / NS / 'advancement/facilities'
-JAVA = R / 'src/main/java/net/createplant/event/FacilityAchievements.java'
+JAVA = R / 'src/main/java/net/createkombinat/event/FacilityAchievements.java'
 LANGUAGES = ('en_us', 'ja_jp', 'zh_cn')
 HUB = (('Plant manager', 'Finish a multiblock facility. Each one you build here is ticked off.'),
        ('プラントマネージャー', 'マルチブロック施設を完成させよう。建てた施設がここに並ぶ。'),

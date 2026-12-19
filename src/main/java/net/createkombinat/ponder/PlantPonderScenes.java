@@ -1,0 +1,211 @@
+package net.createkombinat.ponder;
+
+import net.createkombinat.thermal.FluidForm;
+import net.createkombinat.thermal.FluidState;
+import net.createkombinat.block.entity.RadiatorBlockEntity;
+import net.createkombinat.client.OpenTowerRain;
+import net.createkombinat.registry.CEPetroFluids;
+import com.simibubi.create.content.fluids.tank.FluidTankBlockEntity;
+import com.simibubi.create.foundation.ponder.CreateSceneBuilder;
+import net.createmod.ponder.api.element.ElementLink;
+import net.createmod.ponder.api.element.WorldSectionElement;
+import net.createmod.ponder.api.PonderPalette;
+import net.createmod.ponder.api.scene.SceneBuilder;
+import net.createmod.ponder.api.scene.SceneBuildingUtil;
+import net.createmod.ponder.api.scene.Selection;
+import net.createkombinat.block.CoolerRadiatorBlock;
+import net.createkombinat.block.CoolingFanShroudBlock;
+import net.createkombinat.block.ThermalCasingBlock;
+import net.createkombinat.cloud.GasCloud;
+import net.createkombinat.registry.CEFluids;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
+
+/** Each catalogue entry has a distinct storyboard and a real model-scale structure. */
+public final class PlantPonderScenes {
+    private PlantPonderScenes() { }
+
+    /** What an addon adds to one catalogue tutorial; a fresh instance is made for every scene. */
+    public interface Extension {
+        default boolean ownsReveal() { return false; }
+        /** Builds the whole structure at once up front, as a tutorial without per-step reveals does. */
+        default boolean buildsWhole() { return false; }
+        /** Replaces the base structure before anything is shown; runs once at the start of the scene. */
+        default void begin(CreateSceneBuilder scene, SceneBuildingUtil util, Selection factory) { }
+        default void step(CreateSceneBuilder scene, SceneBuildingUtil util, PlantTutorialCatalog.Tutorial tutorial, PlantTutorialCatalog.Step step, BlockPos target, Selection factory) { }
+        default BlockState placed(BlockState state) { return state; }
+    }
+
+    private static final java.util.Map<String, java.util.function.Supplier<Extension>> EXTENSIONS = new java.util.concurrent.ConcurrentHashMap<>();
+
+    public static void register(String tutorialId, java.util.function.Supplier<Extension> extension) { EXTENSIONS.put(tutorialId, extension); }
+
+    public static void show(SceneBuilder builder, SceneBuildingUtil util, PlantTutorialCatalog.Tutorial tutorial) {
+        if (tutorial.family() != null) {
+            ManufacturingPonderScenes.show(builder, util, tutorial);
+            return;
+        }
+        var scene = new CreateSceneBuilder(builder);
+        scene.title("plant_" + tutorial.id(), PonderText.title(tutorial.translation("title"), tutorial.id()));
+        int size=tutorial.size()==null ? 7 : tutorial.size();
+        scene.configureBasePlate(0, 0, size);
+        scene.scaleSceneView(tutorial.scale() == null ? .65f : tutorial.scale());
+        scene.showBasePlate();
+        int height=tutorial.height()==null ? 7 : tutorial.height();
+        var factory = util.select().fromTo(0, 1, 0, size-1, height-1, size-1);
+        var extension = EXTENSIONS.containsKey(tutorial.id()) ? EXTENSIONS.get(tutorial.id()).get() : null;
+        if (extension != null) extension.begin(scene, util, factory);
+        if (tutorial.formed() != null) scene.world().modifyBlocks(factory, state -> extension == null ? placed(state) : extension.placed(placed(state)), false);
+        if (extension != null && extension.buildsWhole() || tutorial.steps().stream().noneMatch(step -> step.reveal() != null)) {
+            PonderText.build(scene, util, 0, 1, 0, size-1, height-1, size-1, Direction.DOWN);
+        }
+        scene.idle(15);
+        for (var step : tutorial.steps()) {
+            BlockPos target = new BlockPos(step.target()[0], step.target()[1], step.target()[2]);
+            if (step.reveal() != null && (extension == null || !extension.ownsReveal())) {
+                int[] box = step.reveal();
+                PonderText.build(scene, util, box[0], box[1], box[2], box[3], box[4], box[5], Direction.DOWN);
+                scene.idle(15);
+            }
+            if (step.replace() != null) {
+                scene.world().setBlock(target, BuiltInRegistries.BLOCK.get(ResourceLocation.parse(step.replace())).defaultBlockState(), false);
+            }
+            if (step.key().equals(tutorial.formed())) scene.world().restoreBlocks(factory);
+            if (extension != null) extension.step(scene, util, tutorial, step, target, factory);
+            if (tutorial.id().equals("gas_pipes") && step.key().equals("step_5")) {
+                scene.world().destroyBlock(target);
+                scene.world().createEntity(world -> GasCloud.preview(world, target, FluidForm.STEAM.stack(1000)));
+            }
+            if (tutorial.id().equals("toxic_gas")) toxicGas(scene, step.key(), target);
+            if (step.speed() != null) {
+                scene.world().setKineticSpeed(factory, step.speed());
+                scene.world().modifyBlockEntityNBT(factory, net.createkombinat.block.entity.StirredTankBlockEntity.class, tag -> tag.putFloat("InputSpeed", step.speed()));
+            }
+            if (tutorial.id().startsWith("module_cooling"))
+                coolingTowerStep(scene, tutorial.id(), step.key());
+            if (step.smoke() != null)
+                scene.effects().emitParticles(Vec3.atBottomCenterOf(new BlockPos(step.smoke()[0], step.smoke()[1] + 1, step.smoke()[2])),
+                    scene.effects().simpleParticleEmitter(net.minecraft.core.particles.ParticleTypes.CAMPFIRE_COSY_SMOKE, new Vec3(0, .05, 0)), 1, 120);
+            boolean last = step == tutorial.steps().getLast();
+            var palette = last ? PonderPalette.OUTPUT : step.wrench() != null || step.use() != null ? PonderPalette.BLUE : PonderPalette.INPUT;
+            scene.overlay().showOutline(palette, tutorial.id() + "_" + step.key(), util.select().position(target), 120);
+            if (Boolean.TRUE.equals(step.wrench())) scene.overlay().showControls(util.vector().centerOf(target),net.createmod.catnip.math.Pointing.DOWN,100).rightClick().withItem(com.simibubi.create.AllItems.WRENCH.asStack());
+            if (step.use() != null)
+                scene.overlay().showControls(util.vector().centerOf(target), net.createmod.catnip.math.Pointing.DOWN, 100).rightClick()
+                    .withItem(new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse(step.use()))));
+            if (step.item() != null) {
+                // Material icons are illustrative; no free production is simulated.
+                var stack = new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse(step.item())));
+                scene.world().createItemEntity(Vec3.atCenterOf(target).add(0, 1, 0), new Vec3(0, .04, 0), stack);
+            }
+            PonderText.caption(scene, util.vector().centerOf(target), tutorial.translation(step.key()), 120);
+        }
+        if (!tutorial.id().startsWith("module_cooling")) PonderText.lookAround(scene, 90);
+        scene.markAsFinished();
+    }
+
+    private static void coolingTowerStep(CreateSceneBuilder scene, String chapter, String step) {
+        switch (chapter) {
+            case "module_cooling" -> {
+                if (step.equals("step_1")) fillCoolingSupplies(scene, new BlockPos(5, 5, 1), new BlockPos(5, 3, 1));
+                if (step.equals("step_3")) showRadiatorWater(scene, new BlockPos(5, 3, 5));
+                if (step.equals("step_4")) {
+                    showCooledProduct(scene, new BlockPos(5, 3, 9), 1);
+                    scene.rotateCameraY(180);
+                    scene.idle(40);
+                }
+            }
+            case "module_cooling_expansion" -> {
+                if (step.equals("step_0")) fillCoolingSupplies(scene, new BlockPos(5, 5, 1), new BlockPos(5, 3, 1));
+                if (step.equals("step_2")) {
+                    showRadiatorWater(scene, new BlockPos(5, 3, 5));
+                    showRadiatorWater(scene, new BlockPos(5, 3, 8));
+                }
+                if (step.equals("step_3")) {
+                    showCooledProduct(scene, new BlockPos(5, 3, 12), 1);
+                    scene.rotateCameraY(180);
+                    scene.idle(40);
+                }
+            }
+            case "module_cooling_integration" -> {
+                if (step.equals("step_0")) {
+                    fillCoolingSupplies(scene, new BlockPos(6, 5, 1), new BlockPos(2, 3, 1));
+                    showRadiatorWater(scene, new BlockPos(6, 3, 5));
+                }
+                if (step.equals("step_2")) showRadiatorWater(scene, new BlockPos(6, 3, 12));
+                if (step.equals("step_3")) {
+                    showCooledProduct(scene, new BlockPos(6, 3, 16), 2);
+                    scene.rotateCameraY(160);
+                    scene.idle(40);
+                }
+            }
+        }
+    }
+
+    private static FluidStack hotTowerFeed() {
+        // Wet towers take only warm cooling water (<= 60 C), so the demo feed is 50 C water.
+        var water = new FluidStack(net.minecraft.world.level.material.Fluids.WATER, 4000);
+        return FluidState.with(water, 323.15, FluidState.ATMOSPHERIC_PA);
+    }
+
+    private static void fillCoolingSupplies(CreateSceneBuilder scene, BlockPos feed, BlockPos water) {
+        scene.world().modifyBlockEntity(feed, FluidTankBlockEntity.class,
+            tank -> tank.getTankInventory().setFluid(hotTowerFeed()));
+        scene.world().modifyBlockEntity(water, FluidTankBlockEntity.class,
+            tank -> tank.getTankInventory().setFluid(new FluidStack(net.minecraft.world.level.material.Fluids.WATER, 4000)));
+    }
+
+    private static void showCooledProduct(CreateSceneBuilder scene, BlockPos output, int passes) {
+        scene.world().modifyBlockEntity(output, FluidTankBlockEntity.class, tank -> {
+            var oil = hotTowerFeed();
+            for (int i = 0; i < passes; i++) {
+                var cooling = RadiatorBlockEntity.cooling(oil, FluidState.kelvin(oil));
+                FluidState.setKelvin(oil, cooling.kelvin());
+            }
+            tank.getTankInventory().setFluid(oil);
+        });
+    }
+
+    static void showRadiatorWater(CreateSceneBuilder scene, BlockPos controller) {
+        scene.world().modifyBlockEntity(controller, RadiatorBlockEntity.class, part -> {
+            var registry = part.getLevel().registryAccess();
+            var tag = part.writeClient(new net.minecraft.nbt.CompoundTag(), registry);
+            tag.putLong("Controller", controller.asLong());
+            tag.putInt("FanCells", 1);
+            tag.putInt("SprayWater", 20000);
+            tag.putInt("Flow", 100);
+            tag.putBoolean("Spraying", true);
+            part.readClient(tag, registry);
+        });
+    }
+
+    private static void toxicGas(CreateSceneBuilder scene, String step, BlockPos target) {
+        switch (step) {
+            case "step_2" -> {
+                scene.world().destroyBlock(target);
+                scene.world().createEntity(world -> GasCloud.preview(world, target,
+                    new FluidStack(net.createkombinat.registry.CEChlorAlkali.CHLORINE.get(), 1000)));
+            }
+            case "step_5" -> scene.world().modifyEntities(GasCloud.class, GasCloud::discard);
+            default -> { }
+        }
+    }
+
+    /** The look a multiblock part has as placed, before the structure forms; the structure NBT keeps the formed look. */
+    private static BlockState placed(BlockState state) {
+        if (state.getBlock() instanceof net.createkombinat.block.CryogenicTankBlock) return state.setValue(net.createkombinat.block.CryogenicTankBlock.SIZE, 0);
+        if (state.hasProperty(ThermalCasingBlock.FORMED)) return state.setValue(ThermalCasingBlock.FORMED, false);
+        if (state.getBlock() instanceof net.createkombinat.block.ExchangerControllerBlock controller)
+            return controller.kind.casing().defaultBlockState().setValue(ThermalCasingBlock.FACING, state.getValue(net.createkombinat.block.ThermalMachineBlock.FACING));
+        if (state.getBlock() instanceof CoolerRadiatorBlock || state.getBlock() instanceof CoolingFanShroudBlock) return state.getBlock().defaultBlockState();
+        return state;
+    }
+}

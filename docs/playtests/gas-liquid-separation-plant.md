@@ -1,10 +1,10 @@
 # 気液分離プラント
 
-Minecraft 1.21.1 / NeoForge 21.1.219 / Create 6.0.10 のクリエイティブ用ワールドです。気液分離の修正を含む Create: Refinery 'n' Reactors と、通常の依存Modを入れてください。検証環境には Create Diesel Generators 1.21.1-1.3.15 と Create: Electro Energetics 1.21.1-1.1.4 も入っています。
+Minecraft 1.21.1 / NeoForge 21.1.219 / Create 6.0.10 のクリエイティブ用ワールドです。気液分離の修正を含む Create: Kombinat と、通常の依存Modを入れてください。検証環境には Create Diesel Generators 1.21.1-1.3.15 と Create: Electro Energetics 1.21.1-1.1.4 も入っています。
 
 [テストワールドのZIP](gas-liquid-separation-plant-world.zip)
 
-**検証版：Create: Refinery 'n' Reactors 0.52.63。**専用サーバーで読み込み、欠落したブロック・ブロックエンティティがないことを確認しました。旧ワールドの熱交換器の外殻`tube_piped_tank`は`fluid_heat_exchanger`として、`gas_tank_container`は`cryogenic_tank`として読み込まれます。
+**検証版：Create: Kombinat 0.52.63。**専用サーバーで読み込み、欠落したブロック・ブロックエンティティがないことを確認しました。旧ワールドの熱交換器の外殻`tube_piped_tank`は`fluid_heat_exchanger`として、`gas_tank_container`は`cryogenic_tank`として読み込まれます。
 
 ## 操作
 

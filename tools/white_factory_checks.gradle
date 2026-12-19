@@ -8,10 +8,10 @@ allprojects {
             programArgument '740'
         }
         runs.named('gameTestServer') {
-            if (System.getProperty('createplant.whiteTestDir') != null)
-                gameDirectory.set(new File(System.getProperty('createplant.whiteTestDir')))
-            if (System.getProperty('createplant.gameTestClasses') != null)
-                systemProperty 'createplant.gameTestClasses', System.getProperty('createplant.gameTestClasses')
+            if (System.getProperty('kombinat.whiteTestDir') != null)
+                gameDirectory.set(new File(System.getProperty('kombinat.whiteTestDir')))
+            if (System.getProperty('kombinat.gameTestClasses') != null)
+                systemProperty 'kombinat.gameTestClasses', System.getProperty('kombinat.gameTestClasses')
         }
     }
 }

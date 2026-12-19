@@ -23,4 +23,4 @@
 
 送電鉄塔はステンレス鋼板3枚、鉄格子2個、滑らかな石2個、精密機構とガラス碍子の部品を使います。ケーブル導体は重被覆電線、アルミニウム、ゴムパッキンから作り、導体4個と空リールで長距離高圧ケーブルリールを作ります。クラフトの配置はJEI、配線はPonderで見られます。
 
-[ワールド用モデルJSON](../src/main/resources/assets/create_refinery_n_reactors/models/block/transmission_tower.json)は、1ブロックを単位とする `beams` の端点、断面寸法、テクスチャを記録したものです。このModの `lattice_beams` モデルローダーで読み込みます。インベントリ用とワールド用は同じ生成スクリプトから作ります。
+[ワールド用モデルJSON](../src/main/resources/assets/create_kombinat/models/block/transmission_tower.json)は、1ブロックを単位とする `beams` の端点、断面寸法、テクスチャを記録したものです。このModの `lattice_beams` モデルローダーで読み込みます。インベントリ用とワールド用は同じ生成スクリプトから作ります。

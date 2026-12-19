@@ -25,7 +25,7 @@ PALETTE = {
     'lamp_off': (76, 106, 107), 'lamp_on': (166, 245, 94),
     'ceramic': (206, 201, 178), 'catalyst_mesh': (199, 158, 61),
     'heat_grid': (202, 113, 58), 'sight_glass': (130, 166, 170),
-    'refinery_steel': (194, 203, 207), 'teal_enamel': (180, 188, 186),
+    'petrochemical_steel': (194, 203, 207), 'teal_enamel': (180, 188, 186),
     'cream_enamel': (198, 192, 164), 'refractory': (162, 143, 115),
     'burner': (206, 113, 57), 'oil_shale': (111, 111, 115),
     'asphalt': (65, 72, 80), 'industrial_glass': (146, 225, 230),
@@ -41,7 +41,7 @@ METAL_REFLECTION = {
     'catalyst_mesh': ((103, 70, 24), (255, 237, 164)),
     'cast_iron': ((51, 62, 69), (202, 212, 215)),
     **{name: ((92, 106, 115), (250, 253, 251)) for name in (
-        'stainless', 'paint_green', 'paint_blue', 'refinery_steel',
+        'stainless', 'paint_green', 'paint_blue', 'petrochemical_steel',
         'teal_enamel', 'vent', 'reinforced_pipe')},
 }
 
@@ -81,7 +81,7 @@ def pixels(name, color, style='metal'):
             # Broad edge highlights sit above a restrained, repeatable metal grain.
             shade = 12 if x == 1 or y == 1 else -20 if x == 15 or y == 15 else 0
             if style == 'metal':
-                rough = 2.4 if name in ('cast_iron','refinery_steel') else 1.8 if name in ('stainless','paint_blue','paint_green') else 1.3
+                rough = 2.4 if name in ('cast_iron','petrochemical_steel') else 1.8 if name in ('stainless','paint_blue','paint_green') else 1.3
                 shade += grain(name,x,y,rough)
                 # Folded sheet edge, four rivets, and a short worn highlight.
                 if y == 12 and 3 <= x <= 12: shade = -16

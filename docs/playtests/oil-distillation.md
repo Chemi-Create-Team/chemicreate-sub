@@ -4,7 +4,7 @@
 
 [テストワールド ZIP](oil-distillation-world.zip)
 
-**検証版：Create: Refinery 'n' Reactors 0.52.63。**専用サーバーで読み込み、欠落したブロック・ブロックエンティティがないことを確認しました。
+**検証版：Create: Kombinat 0.52.63。**専用サーバーで読み込み、欠落したブロック・ブロックエンティティがないことを確認しました。
 
 ![全体（南西から。塔の足元に5つのタンクと予熱器がまとまっています）](oil-distillation-overview.png)
 
@@ -12,7 +12,7 @@
 
 ## 開き方
 
-1. ZIPを解凍し、`createplant-oil-distillation` フォルダーを Minecraft の `saves` に入れて開きます（クリエイティブ、平坦な世界）。
+1. ZIPを解凍し、`kombinat-oil-distillation` フォルダーを Minecraft の `saves` に入れて開きます（クリエイティブ、平坦な世界）。
 2. 開いた直後から動いています。ゴーグルとレンチが手元にあります。
 3. 予熱器の原油は 293 K から温まり、約6分（7,600 tick）で蒸留塔が受け取れる温度（573.15 K）に届きます。そのあと留分がタンクにたまり始めます。
 
@@ -68,7 +68,7 @@
 ## 作り直す
 
 ```
-JAVA_TOOL_OPTIONS="-Dcreateplant.oilDistillationPlaytest=true" ./gradlew --offline runClient
+JAVA_TOOL_OPTIONS="-Dkombinat.oilDistillationPlaytest=true" ./gradlew --offline runClient
 ```
 
 `client/OilDistillationPlaytestWorld.java` が世界を作り、運転して検証し、スクリーンショット2枚を撮って保存します（運転の間だけサーバーを5倍速で回すので、実時間で約3分で終わります）（`run/screenshots/oil-distillation-overview.png`、`oil-distillation-closeup.png`、結果は `run/oil-distillation-playtest-result.json`）。
