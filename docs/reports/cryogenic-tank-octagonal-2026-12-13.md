@@ -771,3 +771,12 @@ The atomics, armory and logistics addons are deleted (restore from git history, 
 ## 0.61.2 硝酸ウラニル・硝酸プルトニウム結晶を削除
 
 - 本体のレシピで使われていなかった uranyl_nitrate_hydrate と plutonium_nitrate_crystals の登録・モデル・テクスチャ・言語・クリエイティブタブの並びと、サバイバル到達性テストの Atomics 例外を削除。
+
+## 0.62.0 整理と名称変更
+
+- 表示名を Create: Kombinat、jar 名を create-kombinat-<版>.jar に変更（説明書・タブ・キー設定・進捗ルートの表記も）。
+- 未使用の有機物（エチレングリコール・ブチルアルデヒド・酸化エチレンと oxidize_ethylene）を削除。
+- 反応塔の固体棚段機能（TrayLoad/TrayMade、JEI tray_reactor）を削除。触媒の棚段は残す。
+- 原子力アドオン（atomics/）と本体側の連携を削除。施設建設機の RBMK/FUSION、表示リーディングの reactor_/fusion_ 系、毒性・腐食・温度表のウラン系、関連文書。施設種別と表示リーディングは名前/新インデックスで保存し、古いセーブは対応表で読み込む。
+- スプラッシュ流体瓶をディスペンサーで投げられるようにし（Ponder world_liquids の splash に一文、gametest 追加）、JEI に流体瓶・スプラッシュ流体瓶を流体ごとに表示。
+- 計装リンクの Ponder で Create の「unprepared network space」警告が出ていたのを解消。

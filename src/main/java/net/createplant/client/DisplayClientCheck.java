@@ -54,11 +54,11 @@ public final class DisplayClientCheck {
         if (!overflowing.isEmpty()) throw new IllegalStateException("Measurement labels overflow Create's selector: "+overflowing);
         var link=AllBlockEntityTypes.DISPLAY_LINK.create(BlockPos.ZERO,AllBlocks.DISPLAY_LINK.getDefaultState());link.setLevel(mc.level);
         var context=new DisplayLinkContext(mc.level,link);
-        var config=new net.minecraft.nbt.CompoundTag();config.putInt("Metric",7);config.putInt("Mode",2);config.putString("Label","Test");
+        var config=new net.minecraft.nbt.CompoundTag();config.putInt("MetricIndex",7);config.putInt("Mode",2);config.putString("Label","Test");
         for (boolean first:new boolean[]{true,false}) {
             var line=new ModularGuiLine();CEDisplays.MACHINE.get().initConfigurationWidgets(context,new ModularGuiLineBuilder(mc.font,line,0,0),first);
             line.loadValues(config,w->{},w->{});var saved=new net.minecraft.nbt.CompoundTag();line.saveValues(saved);
-            if (first ? saved.getInt("Metric")!=7 : saved.getInt("Mode")!=2 || !saved.getString("Label").equals("Test"))
+            if (first ? saved.getInt("MetricIndex")!=7 : saved.getInt("Mode")!=2 || !saved.getString("Label").equals("Test"))
                 throw new IllegalStateException("Native widgets did not preserve display settings: "+saved);
             line.forEach(w->{
                 if (w instanceof net.minecraft.client.gui.components.AbstractWidget widget && (widget.getX()<0 || widget.getX()+widget.getWidth()>137))

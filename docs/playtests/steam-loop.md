@@ -8,7 +8,7 @@
 
 ![ボイラーと熱交換器の近景](steam-loop-closeup.png)
 
-Minecraft 1.21.1、NeoForge 21.1.219、Create 6.0.10、Create: Refinery 'n' Reactors 0.29.2（本体 `create-refinery-n-reactors-0.29.2.jar`）で検証しました。冷却塔は本体の「水冷式冷却塔（開放式）」（`open_cooling_radiator`）を使っており、**atomics アドオンは不要**です（このワールドではアドオンのブロックを一つも使っていません）。
+Minecraft 1.21.1、NeoForge 21.1.219、Create 6.0.10、Create: Refinery 'n' Reactors 0.29.2（本体 `create-refinery-n-reactors-0.29.2.jar`）で検証しました。冷却塔は本体の「水冷式冷却塔（開放式）」（`open_cooling_radiator`）を使っており、**アドオンは不要**です（このワールドではアドオンのブロックを一つも使っていません）。
 
 ## 構成
 

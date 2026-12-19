@@ -17,7 +17,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 @ExplicitGameTest @GameTestHolder(CreatePlant.MOD_ID) @PrefixGameTestTemplate(false)
 public class GasBellLoadGameTests {
-    @GameTest(template="test_fusion",timeoutTicks=1700)
+    @GameTest(template="test_assembly_site",timeoutTicks=1700)
     public static void sixteenIdleAndMovingNativeRoofsKeepAllGas(GameTestHelper h) {
         var level=h.getLevel();var holders=new ArrayList<GasHolderBlockEntity>();
         int width=Math.clamp(Integer.getInteger("createplant.gasBellLoadWidth",3),1,net.createplant.block.GasHolderGeometry.MAX_WIDTH),charge=width*width*8000;

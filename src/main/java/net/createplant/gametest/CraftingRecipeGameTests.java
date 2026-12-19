@@ -34,7 +34,7 @@ import net.neoforged.neoforge.gametest.*;
 @GameTestHolder(CreatePlant.MOD_ID) @PrefixGameTestTemplate(false)
 public class CraftingRecipeGameTests {
     private static final List<String> ADVANCED = List.of("large_flywheel", "high_pressure_turbine_blade",
-        "low_pressure_turbine_blade", "cooling_fan", "gas_centrifuge", "cubic_press");
+        "low_pressure_turbine_blade", "cooling_fan", "cubic_press");
     /** Everything the metal refining needs: stirred tank, reaction trays with the oxidation catalyst, absorption tower, electrolyzer and electrolysis furnace. */
     private static final List<String> REFINING = List.of("reactor_impeller", "vessel_stirrer", "reactor_separator_core", "stirred_tank", "large_absorption_tower",
         "oxidation_catalyst", "iron_catalyst", "electrolysis_cell", "electrolysis_cell_controller", "electrolysis_electrode_head", "asbestos_wrapped_electrode", "electrolysis_furnace_shell", "electrolysis_furnace_anode", "electrolysis_furnace_busbar",
@@ -140,16 +140,6 @@ public class CraftingRecipeGameTests {
         h.assertTrue(event.isCanceled() && level.getBlockState(absolute).is(block)
             && player.getMainHandItem().is(alloy) && player.getMainHandItem().getCount() == 1,
             "Real survival right-click transforms the placed diorite and consumes exactly one alloy");
-
-        var andesite = com.simibubi.create.AllBlocks.ANDESITE_CASING.asStack();
-        var diorite = block.asItem().getDefaultInstance();
-        for (String name : List.of("pulse_extraction_column", "fusion_console_panel")) {
-            var holder2 = manager.byKey(CreatePlant.location(name));
-            if (holder2.isEmpty()) continue;
-            var machine = holder2.get().value();
-            h.assertTrue(machine.getIngredients().stream().anyMatch(ingredient -> ingredient.test(andesite) && ingredient.test(diorite)),
-                "The same casing slot accepts either original or white casing: " + name);
-        }
         h.succeed();
     }
     @GameTest(template = "test_reactor")

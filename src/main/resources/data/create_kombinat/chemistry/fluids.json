@@ -48,12 +48,6 @@
       "TOXIC"
     ]
   },
-  "butyraldehyde": {
-    "formula": "C₄H₈O",
-    "hazards": [
-      "FLAMMABLE"
-    ]
-  },
   "carbon_dioxide": {
     "formula": "CO₂",
     "hazards": []
@@ -336,16 +330,6 @@
     "hazards": [
       "TOXIC"
     ]
-  },
-  "ethylene_glycol": {
-    "formula": "C₂H₆O₂",
-    "hazards": [
-      "TOXIC"
-    ]
-  },
-  "ethylene_oxide": {
-    "formula": "C₂H₄O",
-    "hazards": []
   },
   "formaldehyde_solution": {
     "formula": "CH₂O + H₂O",

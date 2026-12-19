@@ -53,7 +53,7 @@ public final class FacilityConstructorClientCheck {
                 level.setBlockAndUpdate(ORIGIN, CEAssembly.CONSTRUCTOR.get().defaultBlockState().setValue(FacilityConstructorBlock.FACING, Direction.SOUTH));
                 level.setBlockAndUpdate(ORIGIN.west(), Blocks.CHEST.defaultBlockState());
                 var be = (FacilityConstructorBlockEntity) level.getBlockEntity(ORIGIN);
-                be.configure(AssemblyPlan.Kind.FUSION.ordinal(), 0);
+                be.configure(AssemblyPlan.Kind.CLARIFIER.ordinal(), 0);
                 be.inventory.setStackInSlot(4, new ItemStack(Items.GUNPOWDER, 32));
                 player.getAbilities().flying = true;player.onUpdateAbilities();player.getInventory().clearContent();
                 player.connection.teleport(.5, 80, -3, 0, 17);
@@ -65,42 +65,26 @@ public final class FacilityConstructorClientCheck {
         }
         if (phase == 3 && mc.screen instanceof FacilityConstructorScreen screen) {
             var be = (FacilityConstructorBlockEntity) mc.level.getBlockEntity(ORIGIN);
-            if (++ticks > 600) throw new IllegalStateException("Facility selection timed out at step " + selectionStep + ": " + be.kind() + "/" + be.coreSize() + "/" + be.state + "/" + be.statusMsg);
+            if (++ticks > 600) throw new IllegalStateException("Facility selection timed out at step " + selectionStep + ": " + be.kind() + "/" + be.selectedSize() + "/" + be.state + "/" + be.statusMsg);
             if (ticks < 10) return;
             boolean advance = switch (selectionStep) {
-                case 0 -> true;
-                case 1 -> be.kind() == AssemblyPlan.Kind.RBMK;
-                case 2 -> be.coreSize() == 13;
-                case 3 -> be.coreHeight() == 3;
-                case 4 -> be.kind() == AssemblyPlan.Kind.FUSION && be.selectedSize() == 11;
-                case 5, 9 -> be.kind() == AssemblyPlan.Kind.FUSION && be.selectedSize() == 19;
-                case 6 -> be.kind() == AssemblyPlan.Kind.COOLING_TOWER && be.selectedSize() == 25;
-                case 7, 10 -> be.kind() == AssemblyPlan.Kind.COOLING_TOWER && be.selectedSize() == 33;
-                case 8, 11 -> be.kind() == AssemblyPlan.Kind.RBMK && be.coreSize() == 13 && be.coreHeight() == 3;
-                case 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23 -> be.kind() == AssemblyPlan.Kind.CLARIFIER && be.selectedSize() == 7 + (selectionStep - 12) * 2;
-                case 24, 27 -> be.kind() == AssemblyPlan.Kind.CLARIFIER && be.selectedSize() == 29 && be.totalHeight() == 4;
-                case 25 -> be.kind() == AssemblyPlan.Kind.CASING_TANK && be.selectedSize() == 7 && be.totalHeight() == 3;
-                case 26, 28 -> be.kind() == AssemblyPlan.Kind.CASING_TANK && be.selectedSize() == 9 && be.totalHeight() == 3;
+                case 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 -> be.kind() == AssemblyPlan.Kind.CLARIFIER && be.selectedSize() == 7 + selectionStep * 2;
+                case 12, 15 -> be.kind() == AssemblyPlan.Kind.CLARIFIER && be.selectedSize() == 29 && be.totalHeight() == 4;
+                case 13 -> be.kind() == AssemblyPlan.Kind.CASING_TANK && be.selectedSize() == 7 && be.totalHeight() == 3;
+                case 14, 16 -> be.kind() == AssemblyPlan.Kind.CASING_TANK && be.selectedSize() == 9 && be.totalHeight() == 3;
                 default -> false;
             };
             if (!advance) return;
-            org.slf4j.LoggerFactory.getLogger(FacilityConstructorClientCheck.class).info("FACILITY CLIENT STEP {}: {} / {} / height {} / {}", selectionStep, be.kind(), be.selectedSize(), be.coreHeight(), be.state);
+            org.slf4j.LoggerFactory.getLogger(FacilityConstructorClientCheck.class).info("FACILITY CLIENT STEP {}: {} / {} / height {} / {}", selectionStep, be.kind(), be.selectedSize(), be.totalHeight(), be.state);
             switch (selectionStep++) {
-                case 0, 7, 10 -> press(screen, Component.translatable("facility.create_kombinat.rbmk"));
-                case 1 -> press(screen, Component.literal("13"));
-                case 2 -> press(screen, Component.literal("3"));
-                case 3, 8 -> press(screen, Component.translatable("facility.create_kombinat.fusion"));
-                case 4 -> press(screen, Component.literal("19"));
-                case 5, 9 -> press(screen, Component.translatable("facility.create_kombinat.cooling_tower"));
-                case 6 -> press(screen, Component.literal("33"));
-                case 11, 26 -> press(screen, Component.translatable("facility.create_kombinat.clarifier"));
-                case 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 25 -> press(screen, Component.literal("+"));
-                case 23 -> press(screen, Component.literal("4"));
-                case 24, 27 -> press(screen, Component.translatable("facility.create_kombinat.casing_tank"));
-                case 28 -> {
+                case 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 13 -> press(screen, Component.literal("+"));
+                case 11 -> press(screen, Component.literal("4"));
+                case 12, 15 -> press(screen, Component.translatable("facility.create_kombinat.casing_tank"));
+                case 14 -> press(screen, Component.translatable("facility.create_kombinat.clarifier"));
+                case 16 -> {
                     try {
                         java.nio.file.Files.writeString(mc.gameDirectory.toPath().resolve("facility-constructor-client-check.json"),
-                            new com.google.gson.Gson().toJson(java.util.Map.of("passed", true, "coreDiameter", 13, "coreHeight", 3, "fusionDiameter", 19, "towerDiameter", 33, "rememberedDimensions", true, "clarifierWidth", 29, "clarifierHeight", 4, "casingTankWidth", 9, "oddDiameters", true)) + System.lineSeparator());
+                            new com.google.gson.Gson().toJson(java.util.Map.of("passed", true, "rememberedDimensions", true, "clarifierWidth", 29, "clarifierHeight", 4, "casingTankWidth", 9, "oddDiameters", true)) + System.lineSeparator());
                     } catch (java.io.IOException exception) { throw new IllegalStateException(exception); }
                     org.slf4j.LoggerFactory.getLogger(FacilityConstructorClientCheck.class).info("FACILITY CONSTRUCTOR CLIENT CHECK PASSED");
                     phase = 4;

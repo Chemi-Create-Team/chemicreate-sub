@@ -32,7 +32,7 @@ public final class FlammableGas {
     private static final Set<String> FUELS=Set.of("hydrogen_gas","pressurised_hydrogen","compressed_hydrogen","carbon_monoxide",
         // Legacy fixed-composition syngas fluids (water_gas, purified_syngas, synthesis_gas, cold_synthesis_mixture and their pressure forms) are hidden stock: no recipe makes them, and MixtureHelper reads them as mixtures of their gases.
         "synthesis_gas","water_gas","compressed_synthesis_feed","hot_synthesis_mixture","cold_synthesis_mixture",
-        "ethylene","propylene","ammonia_gas","ethylene_oxide","vinyl_chloride","hydrogen_sulfide","hot_olefins","cooled_olefins",
+        "ethylene","propylene","ammonia_gas","vinyl_chloride","hydrogen_sulfide","hot_olefins","cooled_olefins",
         "purified_syngas","pressurised_carbon_monoxide","ft_offgas","butadiene");
 
     private FlammableGas() { }

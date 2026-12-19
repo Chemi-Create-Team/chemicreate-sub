@@ -33,7 +33,6 @@ public record MachineSoundSource(BlockEntity owner, Kind kind, Vec3 position, Gr
         
         public static final Kind BOILER = new Kind(CEMachineSounds.BOILER, .22f);
         public static final Kind SHELL_EXCHANGER = new Kind(CEMachineSounds.SHELL_EXCHANGER, .16f);
-        public static final Kind ABSORBER = new Kind(CEMachineSounds.ABSORBER, .18f);
         public static final Kind PACKED_TOWER = new Kind(CEMachineSounds.PACKED_TOWER, .19f); public static final Kind REACTION_TOWER = new Kind(CEMachineSounds.REACTION_TOWER, .20f);
         public static final Kind VERTICAL_SEPARATOR = new Kind(CEMachineSounds.VERTICAL_SEPARATOR, .17f); public static final Kind SEPARATOR_DRUM = new Kind(CEMachineSounds.SEPARATOR_DRUM, .17f);
         public static final Kind DISTILLATION = new Kind(CEMachineSounds.DISTILLATION, .20f); public static final Kind ELECTRIC_FURNACE = new Kind(CEMachineSounds.ELECTRIC_FURNACE, .25f);
@@ -170,7 +169,6 @@ public record MachineSoundSource(BlockEntity owner, Kind kind, Vec3 position, Gr
             return switch (reactor.module()) {
                 case PREHEATER -> Kind.HOT_PROCESS;
                 case STIRRED -> Kind.AGITATOR;
-                case ABSORBER -> Kind.ABSORBER;
                 case TOWER -> Kind.PACKED_TOWER;
                 case NONE -> null;
             };

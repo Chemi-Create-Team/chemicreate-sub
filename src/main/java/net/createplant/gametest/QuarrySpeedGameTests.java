@@ -19,7 +19,7 @@ import net.neoforged.neoforge.items.ItemHandlerHelper;
 
 @GameTestHolder(CreatePlant.MOD_ID) @PrefixGameTestTemplate(false)
 public class QuarrySpeedGameTests {
-    @GameTest(batch = "quarry", template = "test_rbmk", timeoutTicks = 2400)
+    @GameTest(batch = "quarry", template = "test_platform", timeoutTicks = 2400)
     public static void threeLayersAtSixtyFourRpm(GameTestHelper h) {
         var drive = new BlockPos(3, 8, 3);
         h.setBlock(drive, CEQuarry.QUARRY_DRIVE.get().defaultBlockState().setValue(BlockStateProperties.AXIS, Direction.Axis.Z));

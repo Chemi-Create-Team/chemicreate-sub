@@ -33,9 +33,6 @@ EXTRA = {
     'condenser_loop.bundle': ('Build the condenser floor, then its five tube-bundle sections. The shell encloses these tubes; the front waterbox controls the whole unit.',
                               '復水器の底を作り、伝熱管束を5区間並べます。外殻で管束を包み、手前の水室が装置全体を管理します。',
                               '先铺凝汽器底层，再放五段管束，外壳包住管束，前方水室控制整台设备。'),
-    'fusion_maintenance.reactor': ('First assemble the 11×11 tokamak using its own lesson. The crane is a separate structure above the service hatch.',
-                                   'まず専用Ponderどおりに11×11のトカマクを組みます。保守ハッチの上へ、別構造のクレーンを建てます。',
-                                   '先按专用Ponder组装11×11托卡马克，再在检修口上方搭建独立起重机。'),
 }
 
 

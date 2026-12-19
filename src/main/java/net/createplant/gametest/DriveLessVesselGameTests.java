@@ -139,15 +139,14 @@ public class DriveLessVesselGameTests {
     @GameTest(template = "test_reactor", timeoutTicks = 400)
     public static void aCogwheelTurnsTheStirrerWhichRunsTheTankAndCarriesItsStress(GameTestHelper h) {
         var owner = vessel(h);
-        owner.port(Direction.NORTH).fill(new FluidStack(net.createplant.registry.CEPetroFluids.PROPYLENE.get(),1000), EXECUTE);
-        ReactorGameTests.fillSyngas(owner.port(Direction.NORTH), 2000);
+        ReactorGameTests.fillLatexFeed(owner.port(Direction.NORTH));
         drive(h);
         h.runAfterDelay(330, () -> {
             h.assertTrue(owner.formed() && Math.abs(owner.rotationSpeed()) == 128 && Math.abs(stirrer(h).getSpeed()) == 128,
                 "A cogwheel beside the stirrer turns it through Create's kinetic network, and the tank runs at its speed");
             h.assertTrue(stirrer(h).calculateStressApplied() == 32 && owner.calculateStressApplied() == 0, "The stirrer carries the two impellers' load; the tank none");
             var port = owner.port(Direction.NORTH);
-            h.assertTrue(port.getFluidInTank(0).isEmpty() && port.getFluidInTank(2).getAmount() == 1000, "One feed batch makes exactly one output batch");
+            h.assertTrue(port.getFluidInTank(0).isEmpty() && port.getFluidInTank(2).getAmount() == 900, "One feed batch makes exactly one output batch");
             h.succeed();
         });
     }
@@ -155,8 +154,7 @@ public class DriveLessVesselGameTests {
     @GameTest(template = "test_reactor", timeoutTicks = 180)
     public static void theTankTakesNoRotationOfItsOwn(GameTestHelper h) {
         var owner = vessel(h);
-        owner.port(Direction.NORTH).fill(new FluidStack(net.createplant.registry.CEPetroFluids.PROPYLENE.get(),1000), EXECUTE);
-        ReactorGameTests.fillSyngas(owner.port(Direction.NORTH), 2000);
+        ReactorGameTests.fillLatexFeed(owner.port(Direction.NORTH));
         // Motors under every block but the stirrer and the corner burner.
         for (int x = 0; x < 3; x++) for (int z = 0; z < 3; z++) if ((x != 1 || z != 1) && (x != 0 || z != 0)) motor(h, BASE.offset(x, -1, z), Direction.UP);
         for (Direction side : Direction.Plane.HORIZONTAL) motor(h, BASE.offset(1, 0, 1).relative(side, 2), side.getOpposite());
@@ -166,12 +164,12 @@ public class DriveLessVesselGameTests {
                 h.assertTrue(part.getSpeed() == 0 && part.calculateStressApplied() == 0, "No motor under or beside the tank connects to it");
             }
             h.assertTrue(owner.rotationSpeed() == 0 && owner.status().equals("speed") && owner.progress() == 0
-                && owner.port(Direction.NORTH).getFluidInTank(0).getAmount() == 1000, "Without its stirrer turning, the tank cannot run or consume its charge");
+                && owner.port(Direction.NORTH).getFluidInTank(0).getAmount() == 200, "Without its stirrer turning, the tank cannot run or consume its charge");
             drive(h);
         });
         h.runAfterDelay(120, () -> {
             h.assertTrue(Math.abs(owner.rotationSpeed()) == 128 && owner.port(Direction.NORTH).getFluidInTank(0).isEmpty()
-                && owner.port(Direction.NORTH).getFluidInTank(2).getAmount() == 1000, "Driving the stirrer completes the waiting batch");
+                && owner.port(Direction.NORTH).getFluidInTank(2).getAmount() == 900, "Driving the stirrer completes the waiting batch");
             h.succeed();
         });
     }

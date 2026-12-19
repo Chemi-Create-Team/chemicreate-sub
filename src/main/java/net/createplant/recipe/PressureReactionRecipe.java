@@ -16,7 +16,7 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 
 /**
- * A reaction of gases with other materials, run by heated or stirred stirred tanks, or with module "absorber" on the reaction tower's trays.
+ * A reaction of gases with other materials, run by heated or stirred tanks.
  * The JSON is Create's processing format: item and fluid ingredients, item and fluid results, heat_requirement and processing_time.
  */
 public class PressureReactionRecipe extends StandardProcessingRecipe<RecipeInput> {
@@ -25,8 +25,8 @@ public class PressureReactionRecipe extends StandardProcessingRecipe<RecipeInput
     private double reactionHeat;
     private boolean reuseLiquidProducts;
     private static final Codec<ReactorModule> MODULE_CODEC=StringRepresentable.fromEnum(ReactorModule::values)
-        .validate(value->supported(value) ? DataResult.success(value) : DataResult.error(()->"Reaction module must be none, stirred or absorber"));
-    private static boolean supported(ReactorModule module) { return module==ReactorModule.NONE || module==ReactorModule.STIRRED || module==ReactorModule.ABSORBER; }
+        .validate(value->supported(value) ? DataResult.success(value) : DataResult.error(()->"Reaction module must be none or stirred"));
+    private static boolean supported(ReactorModule module) { return module==ReactorModule.NONE || module==ReactorModule.STIRRED; }
     public PressureReactionRecipe(ProcessingRecipeParams params) { super(CERecipeTypes.PRESSURE_REACTION, params); }
     public ReactorModule module() { return module; }
     public double reactionHeat() { return reactionHeat; }

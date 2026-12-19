@@ -103,7 +103,7 @@ public final class CETransport {
         BLOCKS.addAlias(CreatePlant.location("lidded_vessel"),CreatePlant.location("stirred_tank"));
         ITEMS.addAlias(CreatePlant.location("lidded_vessel"),CreatePlant.location("stirred_tank"));
         TYPES.addAlias(CreatePlant.location("lidded_vessel"),CreatePlant.location("stirred_tank"));
-        // The high-pressure separator was removed: the ordinary gas-liquid separator now takes the RBMK's wet steam.
+        // The high-pressure separator was removed: the ordinary gas-liquid separator now takes the wet steam.
         BLOCKS.addAlias(CreatePlant.location("high_pressure_separator"),CreatePlant.location("ammonia_separator"));
         ITEMS.addAlias(CreatePlant.location("high_pressure_separator"),CreatePlant.location("ammonia_separator"));
         BLOCKS.addAlias(CreatePlant.location("gas_tank_container"),CreatePlant.location("cryogenic_tank"));

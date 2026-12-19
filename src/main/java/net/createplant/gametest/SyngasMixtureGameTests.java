@@ -212,19 +212,13 @@ public final class SyngasMixtureGameTests {
     }
 
     @GameTest(template = "test_empty")
-    public static void methanolAndOxoTakeCarbonMonoxideAndHydrogenAtTheirStoichiometry(GameTestHelper h) {
+    public static void methanolAndFischerTropschTakeCarbonMonoxideAndHydrogenAtTheirStoichiometry(GameTestHelper h) {
         var methanol = net.createplant.chemistry.ProcessRecipe.all().stream().filter(r -> r.id().equals("synthesize_methanol")).findFirst().orElseThrow();
         h.assertTrue(methanol.inputs().get(0).is(CEProcessFluids.CARBON_MONOXIDE.get()) && methanol.inputs().get(0).getAmount() == 250
             && methanol.inputs().get(1).is(CEFluids.HYDROGEN_GAS.get()) && methanol.inputs().get(1).getAmount() == 500
             && methanol.outputs().getFirst().is(CEProcessFluids.METHANOL.get()) && methanol.outputs().getFirst().getAmount() == 250, "CO + 2 H2 -> CH3OH");
         var cobalt = net.createplant.chemistry.ProcessRecipe.all().stream().filter(r -> r.id().equals("cobalt_ft_synthesis")).findFirst().orElseThrow();
         h.assertTrue(cobalt.inputs().get(0).getAmount() == 250 && cobalt.inputs().get(1).getAmount() == 500, "Cobalt Fischer-Tropsch takes CO and H2 1 : 2 like the iron one");
-        var oxo = h.getLevel().getRecipeManager().byKey(CreatePlant.location("pressure_reaction/butyraldehyde_oxo_synthesis")).orElseThrow().value();
-        var inputs = ((net.createplant.recipe.PressureReactionRecipe) oxo).getFluidIngredients();
-        var fluids = inputs.stream().map(i -> i.getFluids()[0]).toList();
-        h.assertTrue(inputs.size() == 3 && fluids.stream().allMatch(f -> f.getAmount() == 1000)
-            && fluids.stream().anyMatch(f -> f.is(CEProcessFluids.CARBON_MONOXIDE.get())) && fluids.stream().anyMatch(f -> f.is(CEFluids.HYDROGEN_GAS.get()))
-            && fluids.stream().noneMatch(f -> f.getFluid() == CEProcessFluids.PURIFIED_SYNGAS.get()), "Oxo: propylene + CO + H2 1000 each");
         h.succeed();
     }
 
@@ -274,7 +268,7 @@ public final class SyngasMixtureGameTests {
         });
     }
 
-    @GameTest(template = "test_rbmk", timeoutTicks = 100)
+    @GameTest(template = "test_platform", timeoutTicks = 100)
     public static void aGasHolderTakesASecondGasAndGivesTheMixture(GameTestHelper h) {
         var holder = GasBellGameTests.build(h.getLevel(), h.absolutePos(GasBellGameTests.BASE), 3, 3);
         var port = h.getLevel().getCapability(Capabilities.FluidHandler.BLOCK, holder.getBlockPos(), Direction.DOWN);

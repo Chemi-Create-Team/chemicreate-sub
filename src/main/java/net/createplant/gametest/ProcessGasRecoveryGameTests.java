@@ -59,7 +59,7 @@ public final class ProcessGasRecoveryGameTests {
         ).thenSucceed();
     }
 
-    @GameTest(template = "test_rbmk", timeoutTicks = 80)
+    @GameTest(template = "test_platform", timeoutTicks = 80)
     public static void steamVentedFromARealFlareCanBeRecovered(GameTestHelper h) {
         var tip = h.absolutePos(new BlockPos(3, 10, 5));
         var level = h.getLevel();
@@ -108,7 +108,7 @@ public final class ProcessGasRecoveryGameTests {
         h.succeed();
     }
 
-    @GameTest(template = "test_rbmk", timeoutTicks = 145)
+    @GameTest(template = "test_platform", timeoutTicks = 145)
     public static void cloudMergesPersistsAndDissipatesOutside(GameTestHelper h) {
         var level = h.getLevel();
         var origin = h.absolutePos(new BlockPos(7, 12, 7));

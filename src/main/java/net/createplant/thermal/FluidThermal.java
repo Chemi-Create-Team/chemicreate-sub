@@ -22,7 +22,7 @@ public final class FluidThermal {
         Map.entry("warm_water",new double[]{1,4180}),Map.entry("crude_oil",new double[]{.85,2000}),
         Map.entry("heavy_oil",new double[]{.95,1900}),
         Map.entry("lubricating_oil",new double[]{.88,2000}),Map.entry("diesel",new double[]{.83,2100}),
-        Map.entry("liquid_ammonia",new double[]{.68182,4700}),Map.entry("ethylene_glycol",new double[]{1.113,2400}),
+        Map.entry("liquid_ammonia",new double[]{.68182,4700}),
         Map.entry("methanol",new double[]{.8,2500}),Map.entry("ammonium_chloride_liquor",new double[]{1.05,4000}),Map.entry("low_sulfur_diesel",new double[]{.83,2100}),
         Map.entry("hot_hydrotreater_effluent",new double[]{.83,2100}),
         Map.entry("hot_hydrocracker_effluent",new double[]{.8,2150}),Map.entry("cooled_hydrocracker_effluent",new double[]{.8,2150}),Map.entry("cooled_hydrotreater_effluent",new double[]{.83,2100}),
@@ -41,16 +41,15 @@ public final class FluidThermal {
         Map.entry("argon_gas",520d),Map.entry("other_gases",520d),
         Map.entry("ethyl_chloride",972d),Map.entry("ethylene",1530d),Map.entry("propylene",1528d),Map.entry("butadiene",1471d),
         Map.entry("synthesis_gas",3395d),Map.entry("compressed_synthesis_feed",3395d),Map.entry("water_gas",1931d),Map.entry("purified_syngas",1931d),
-        Map.entry("pressurised_carbon_monoxide",1040d),Map.entry("hydrogen_sulfide",1003d),Map.entry("ethylene_oxide",1090d),
-        Map.entry("sulfur_dioxide",623d),Map.entry("sulfur_trioxide",633d),Map.entry("hydrogen_fluoride",1457d),
-        Map.entry("uranium_hexafluoride",474d),Map.entry("enriched_uranium_hexafluoride",474d),Map.entry("compact_enriched_uranium_hexafluoride",474d),Map.entry("depleted_uranium_hexafluoride",474d));
+        Map.entry("pressurised_carbon_monoxide",1040d),Map.entry("hydrogen_sulfide",1003d),
+        Map.entry("sulfur_dioxide",623d),Map.entry("sulfur_trioxide",633d),Map.entry("hydrogen_fluoride",1457d));
     /** Ideal-gas cp of the vapour of each liquid that can boil, J/kg·K at about 298-400 K and 1 atm; a liquid not listed uses the molar rule. */
     private static final Map<String,Double> VAPOUR_CP=Map.ofEntries(
         Map.entry("water",2080d),Map.entry("warm_water",2080d),Map.entry("wastewater",2080d),
         Map.entry("ethanol",1424d),Map.entry("methanol",1375d),Map.entry("benzene",1055d),Map.entry("toluene",1124d),Map.entry("xylene",1180d),Map.entry("hexane",1660d),
         Map.entry("liquid_ammonia",2060d),Map.entry("liquid_nitrogen",1040d),Map.entry("liquid_air",1005d),Map.entry("liquid_oxygen",918d),
         Map.entry("liquid_chlorine",478d),Map.entry("liquid_vinyl_chloride",860d),Map.entry("liquid_sulfur_dioxide",623d),Map.entry("liquid_propylene",1528d),
-        Map.entry("ethylene_dichloride",795d),Map.entry("ethylene_glycol",1385d),Map.entry("nitric_acid",850d));
+        Map.entry("ethylene_dichloride",795d),Map.entry("nitric_acid",850d));
     private FluidThermal() { }
     private static String name(Fluid fluid) { return BuiltInRegistries.FLUID.getKey(fluid).getPath().replaceFirst("^flowing_",""); }
     /** cp of a gas by name, else the molar rule cp = 4R/M (a polyatomic ideal gas). */
@@ -173,15 +172,13 @@ public final class FluidThermal {
         var impurity=net.createplant.registry.CEThermal.SUSPENDED_IMPURITY.get();
         int suspended=(int)(((long)stored.getOrDefault(impurity,0)*stored.getAmount()+(long)incoming.getOrDefault(impurity,0)*accepted+result.getAmount()/2)/result.getAmount());
         if(suspended>0)result.set(impurity,suspended);else result.remove(impurity);
-        var server=net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
-        if(server!=null && server.isSameThread())net.createplant.safety.RadiationHooks.get().mix(result,stored,incoming,accepted,server.overworld().getGameTime());
         return result;
     }
     /** Adds {@code amount} of a compatible stack to {@code stored}, preserving the stored fluid type and components. */
     public static FluidStack add(FluidStack stored,FluidStack incoming,int amount) {
         if (stored.isEmpty()) return incoming.copyWithAmount(amount);
         return !compatible(stored,incoming) || stored.has(net.createplant.registry.CEThermal.SUSPENDED_IMPURITY.get())
-            || tracked(stored) || tracked(incoming) || net.createplant.safety.RadiationHooks.get().tracked(stored)
+            || tracked(stored) || tracked(incoming)
             ? mix(stored,incoming,amount) : stored.copyWithAmount(stored.getAmount()+amount);
     }
     public static Component readout(FluidStack stack) {

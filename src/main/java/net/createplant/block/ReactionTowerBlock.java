@@ -113,7 +113,7 @@ public class ReactionTowerBlock extends PlantFluidTankBlock {
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
 
-    /** A wrench on the top takes out the highest catalyst, then what lies on the highest tray and the tray, through the open hatch. */
+    /** A wrench on the top takes out the highest catalyst, then the highest tray, through the open hatch. */
     @Override public InteractionResult onWrenched(BlockState state, UseOnContext context) {
         if (context.getClickedFace() == Direction.UP && context.getLevel().getBlockEntity(context.getClickedPos()) instanceof ReactionTowerBlockEntity part) {
             var owner = part.owner();
@@ -135,7 +135,7 @@ public class ReactionTowerBlock extends PlantFluidTankBlock {
         if (!level.isClientSide && placer != null && level.getBlockEntity(pos) instanceof ReactionTowerBlockEntity part) part.face(placer.getDirection().getOpposite());
     }
 
-    /** A centre block drops its tray and what lies on it; the bottom centre also releases the gas it held. */
+    /** A centre block drops its tray and catalyst; the bottom centre also releases the gas it held. */
     @Override public void onRemove(BlockState state, Level level, BlockPos pos, BlockState next, boolean moving) {
         if (!state.is(next.getBlock()) && !level.isClientSide && level.getBlockEntity(pos) instanceof ReactionTowerBlockEntity part) part.removed();
         super.onRemove(state, level, pos, next, moving);

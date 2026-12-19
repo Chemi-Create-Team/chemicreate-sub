@@ -15,8 +15,12 @@ import net.neoforged.api.distmarker.OnlyIn;
 /** One chosen measurement, using Create's native targets, settings packets and bar rendering. */
 public class MachineDisplaySource extends PercentOrProgressBarDisplaySource {
     private String metric(DisplayLinkContext context) {
-        int index=context.sourceConfig().getInt("Metric");
+        int index=metricIndex(context.sourceConfig());
         return index<0 || index>=MachineReadings.KEYS.size() ? "" : MachineReadings.KEYS.get(index);
+    }
+
+    private static int metricIndex(net.minecraft.nbt.CompoundTag config) {
+        return config.contains("MetricIndex") ? config.getInt("MetricIndex") : MachineReadings.migrateIndex(config.getInt("Metric"));
     }
 
     private MachineReadings.Reading reading(DisplayLinkContext context) {
@@ -62,9 +66,10 @@ public class MachineDisplaySource extends PercentOrProgressBarDisplaySource {
     @Override @OnlyIn(Dist.CLIENT)
     public void initConfigurationWidgets(DisplayLinkContext context,ModularGuiLineBuilder builder,boolean first) {
         if (first) {
+            context.sourceConfig().putInt("MetricIndex",Math.max(0,metricIndex(context.sourceConfig())));
             builder.addSelectionScrollInput(0,137,(input,label)->input.forOptions(MachineReadings.KEYS.stream()
                 .map(k->(Component)Component.translatable("display.create_kombinat."+k)).toList())
-                .titled(Component.translatable("display.create_kombinat.metric")),"Metric");
+                .titled(Component.translatable("display.create_kombinat.metric")),"MetricIndex");
         } else {
             builder.addSelectionScrollInput(0,60,(input,label)->input.forOptions(List.of(Component.translatable("display.create_kombinat.number"),
                 Component.translatable("display.create_kombinat.percent"),Component.translatable("display.create_kombinat.bar")))

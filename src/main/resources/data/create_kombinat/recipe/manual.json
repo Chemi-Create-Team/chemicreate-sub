@@ -14,8 +14,8 @@
     "count": 1,
     "components": {
       "minecraft:written_book_content": {
-        "title": "Refinery 'n' Reactors",
-        "author": "Refinery 'n' Reactors",
+        "title": "Kombinat",
+        "author": "Kombinat",
         "resolved": true,
         "pages": [
           "{\"translate\": \"book.create_kombinat.manual.page_0\"}",

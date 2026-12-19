@@ -6,13 +6,6 @@ A=Path(__file__).resolve().parents[1]/'src/main/resources/assets/create_kombinat
 TEXT={
  'seasonal.create_kombinat.heating':('Seasonal heating: %s%%','季節による加熱効率：%s%%','季节加热效率：%s%%'),
  'seasonal.create_kombinat.cooling':('Seasonal cooling: %s%%','季節による冷却効率：%s%%','季节冷却效率：%s%%'),
- 'jei.create_kombinat.irradiation_products':('Reactor Irradiation and Removal','原子炉での使用・取り出し','反应堆使用与取出'),
- 'jei.create_kombinat.fusion_service':('Fusion Operation and Replacement','核融合炉の運転・交換','聚变堆运行与更换'),
- 'jei.create_kombinat.note.spent_fuel':('Burn the fuel in an operating RBMK.\nRemove the spent rod from its channel.','RBMKで燃料を燃焼させる\n燃焼終了後、燃料チャンネルから回収','RBMK中燃烧燃料\n燃尽后从燃料通道取出'),
- 'jei.create_kombinat.note.spent_control':('Use the control rod in the reactor.\nWithdraw it after neutron exposure.','制御棒を炉内で使用\n中性子照射後、引き抜いて回収','在堆芯中使用控制棒\n中子照射后拔出回收'),
- 'jei.create_kombinat.note.irradiated_target':('Irradiate a lithium target in an RBMK.\nRemove the fully irradiated target.','RBMKでリチウム標的を照射\n照射完了後に取り出す','在RBMK中照射锂靶\n照射完成后取出'),
- 'jei.create_kombinat.note.irradiated_cartridge':('Install the cartridge in the blanket.\nRecover it after fusion irradiation.','ブランケットにカートリッジを装着\n核融合の照射後に回収','将卡匣装入包层\n聚变照射后回收'),
- 'jei.create_kombinat.note.spent_divertor':('Run the tungsten divertor in fusion.\nRemove it when worn.','ダイバータを核融合炉で使用\n摩耗したカセットを取り出す','在聚变堆中使用钨偏滤器\n取出磨损的卡匣'),
 }
 ALIASES={
  'hydrogen_gas':('Hydrogen','水素','氢气'),'oxygen_gas':('Oxygen','酸素','氧气'),'nitrogen_gas':('Nitrogen','窒素','氮气'),'argon_gas':('Argon','アルゴン','氩气'),

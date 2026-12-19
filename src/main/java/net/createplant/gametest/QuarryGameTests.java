@@ -105,7 +105,7 @@ public class QuarryGameTests {
             "All deficits are current: " + tag.getInt("MissingGirders") + "/" + tag.getInt("MissingDrills") + "/" + tag.getInt("MissingBelts"));
     }
 
-    @GameTest(batch = "quarry", template = "test_rbmk", timeoutTicks = 300)
+    @GameTest(batch = "quarry", template = "test_platform", timeoutTicks = 300)
     public static void constructionHighlightsTheCurrentFrameAndBeltObstruction(GameTestHelper h) {
         configuredQuarry(h, 64);
         BlockPos firstRail = DRIVE.east(), secondRail = firstRail.east(), chain = DRIVE.north(2);
@@ -134,7 +134,7 @@ public class QuarryGameTests {
             && h.getBlockState(at).is(Blocks.CHEST), "The client receives the exact blocking chest for " + status + ": " + client.status());
     }
 
-    @GameTest(batch = "quarry", template = "test_rbmk", timeoutTicks = 200)
+    @GameTest(batch = "quarry", template = "test_platform", timeoutTicks = 200)
     public static void gogglesShowTheWholeShortageBeforeStartingAndAfterResizing(GameTestHelper h) {
         configuredQuarry(h, 0);
         h.setBlock(DRIVE.east().below(), AllBlocks.METAL_GIRDER.getDefaultState().setValue(GirderBlock.AXIS, Direction.Axis.Y));
@@ -168,7 +168,7 @@ public class QuarryGameTests {
             .thenSucceed();
     }
 
-    @GameTest(batch = "quarry", template = "test_rbmk", timeoutTicks = 300)
+    @GameTest(batch = "quarry", template = "test_platform", timeoutTicks = 300)
     public static void theCompletedFrameStillShowsItsMissingBeltAndDrill(GameTestHelper h) {
         configuredQuarry(h, 64);
         supply(h, AllBlocks.METAL_GIRDER.asStack(FRAME_GIRDERS));
@@ -192,7 +192,7 @@ public class QuarryGameTests {
             .thenSucceed();
     }
 
-    @GameTest(batch = "quarry", template = "test_rbmk", timeoutTicks = 240)
+    @GameTest(batch = "quarry", template = "test_platform", timeoutTicks = 240)
     public static void aStandardChuteFeedsEveryBuildingMaterialIntoTheStoppedDrive(GameTestHelper h) {
         configuredQuarry(h, 0);
         h.setBlock(DRIVE.above(), AllBlocks.CHUTE.getDefaultState());
@@ -210,7 +210,7 @@ public class QuarryGameTests {
         });
     }
 
-    @GameTest(batch = "quarry", template = "test_rbmk", timeoutTicks = 1600)
+    @GameTest(batch = "quarry", template = "test_platform", timeoutTicks = 1600)
     public static void configuredDriveBuildsFrameAndBeltThenTheOreRidesBackToTheDrive(GameTestHelper h) {
         configuredQuarry(h, 256);
         dirt(h);
@@ -236,7 +236,7 @@ public class QuarryGameTests {
             .thenSucceed();
     }
 
-    @GameTest(batch = "quarry", template = "test_rbmk", timeoutTicks = 1600)
+    @GameTest(batch = "quarry", template = "test_platform", timeoutTicks = 1600)
     public static void theSideBeltRunsToTheDriveWhicheverWayTheDriveTurns(GameTestHelper h) {
         configuredQuarry(h, -256);
         dirt(h);
@@ -248,7 +248,7 @@ public class QuarryGameTests {
             .thenSucceed();
     }
 
-    @GameTest(batch = "quarry", template = "test_rbmk", timeoutTicks = 800)
+    @GameTest(batch = "quarry", template = "test_platform", timeoutTicks = 800)
     public static void quarryDrainsWaterAndLavaBeforeMiningUnderThem(GameTestHelper h) {
         configuredQuarry(h, 256);
         for (int x = 3; x <= 9; x++) for (int z = 3; z <= 7; z++) {
@@ -277,7 +277,7 @@ public class QuarryGameTests {
         });
     }
 
-    @GameTest(batch = "quarry", template = "test_rbmk", timeoutTicks = 800)
+    @GameTest(batch = "quarry", template = "test_platform", timeoutTicks = 800)
     public static void aFinishedLegacyQuarryDrainsItsShaftAndKeepsInstalledBlocks(GameTestHelper h) {
         configuredQuarry(h, 256);
         var quarry = (QuarryDriveBlockEntity) h.getBlockEntity(DRIVE);
@@ -329,7 +329,7 @@ public class QuarryGameTests {
             .thenSucceed();
     }
 
-    @GameTest(batch = "quarry", template = "test_rbmk", timeoutTicks = 600)
+    @GameTest(batch = "quarry", template = "test_platform", timeoutTicks = 600)
     public static void frameBuildingWaitsForPartsStopsLegsOnTheGroundAndClearsTheRails(GameTestHelper h) {
         configuredQuarry(h, 256);
         // A block under one corner is ground for that leg; a block where a rail goes is cleared.
@@ -357,7 +357,7 @@ public class QuarryGameTests {
             .thenSucceed();
     }
 
-    @GameTest(batch = "quarry", template = "test_rbmk", timeoutTicks = 160)
+    @GameTest(batch = "quarry", template = "test_platform", timeoutTicks = 160)
     public static void configuredQuarryUsesItsOwnRailsBesideOtherFrames(GameTestHelper h) {
         var drive = new BlockPos(6, 8, 6);
         var state = CEQuarry.QUARRY_DRIVE.get().defaultBlockState();
@@ -391,7 +391,7 @@ public class QuarryGameTests {
             .thenSucceed();
     }
 
-    @GameTest(batch = "quarry", template = "test_rbmk", timeoutTicks = 1600)
+    @GameTest(batch = "quarry", template = "test_platform", timeoutTicks = 1600)
     public static void quarryEstimatesProgressAndReleasesTicketsAfterOutput(GameTestHelper h) {
         configuredQuarry(h, 64);
         for (int x = 4; x <= 8; x++) for (int z = 4; z <= 6; z++) for (int y = 5; y <= 7; y++)
@@ -431,7 +431,7 @@ public class QuarryGameTests {
             .thenSucceed();
     }
 
-    @GameTest(batch = "quarry", template = "test_rbmk", timeoutTicks = 300)
+    @GameTest(batch = "quarry", template = "test_platform", timeoutTicks = 300)
     public static void maximumQuarryKeepsItsFarChunksTickingAndReleasesThemOnRemoval(GameTestHelper h) {
         configuredQuarry(h, 0);
         ((QuarryDriveBlockEntity) h.getBlockEntity(DRIVE)).size(64, 64);
@@ -470,7 +470,7 @@ public class QuarryGameTests {
         return result;
     }
 
-    @GameTest(batch = "quarry", template = "test_rbmk")
+    @GameTest(batch = "quarry", template = "test_platform")
     public static void theChuteAndBridgeKeepEveryItemInOrderWhileTheBeltIsBusy(GameTestHelper h) {
         var conveyor = new QuarryConveyor(() -> { });
         var drops = new java.util.ArrayList<ItemStack>();
@@ -496,7 +496,7 @@ public class QuarryGameTests {
         h.succeed();
     }
 
-    @GameTest(batch = "quarry", template = "test_rbmk", timeoutTicks = 1800)
+    @GameTest(batch = "quarry", template = "test_platform", timeoutTicks = 1800)
     public static void vanillaAndModOresReachTheOutputWithoutLosingItems(GameTestHelper h) {
         configuredQuarry(h, 256);
         var ores = new java.util.ArrayList<net.minecraft.world.level.block.Block>();
@@ -530,7 +530,7 @@ public class QuarryGameTests {
         });
     }
 
-    @GameTest(batch = "quarry", template = "test_rbmk")
+    @GameTest(batch = "quarry", template = "test_platform")
     public static void blockedOreParcelsSurviveReloadAndPartialUnloading(GameTestHelper h) {
         var conveyor = new QuarryConveyor(() -> { });
         var original = new java.util.HashMap<Item, Integer>();
@@ -556,7 +556,7 @@ public class QuarryGameTests {
         h.succeed();
     }
 
-    @GameTest(batch = "quarry", template = "test_rbmk")
+    @GameTest(batch = "quarry", template = "test_platform")
     public static void aBlockedBridgePassesBackpressureToTheDrill(GameTestHelper h) {
         var conveyor = new QuarryConveyor(() -> { });
         var drops = List.of(new ItemStack(Items.COBBLESTONE, QuarryConveyor.PARCEL));
@@ -575,7 +575,7 @@ public class QuarryGameTests {
         h.succeed();
     }
 
-    @GameTest(batch = "quarry", template = "test_rbmk")
+    @GameTest(batch = "quarry", template = "test_platform")
     public static void aLegacyBacklogIsSavedInFullButSendsOnlyVisibleParcels(GameTestHelper h) throws IOException {
         h.setBlock(DRIVE, CEQuarry.QUARRY_DRIVE.get().defaultBlockState());
         var quarry = (QuarryDriveBlockEntity) h.getBlockEntity(DRIVE);

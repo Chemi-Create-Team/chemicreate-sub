@@ -27,11 +27,9 @@ final class MineralClientCheck {
                     "zircon",
                     "chromite",
                     "molybdenite",
-                    "uranium",
                     "halite");
     private static final List<String> ITEMS =
             List.of(
-                    "uraninite",
                     "pentlandite",
                     "ilmenite",
                     "zircon",

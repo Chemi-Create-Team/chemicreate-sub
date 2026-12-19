@@ -25,7 +25,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 public class CECreativeModeTabs {
-    /** Equipment items addons add after the core equipment (e.g. radiation meters). */
+    /** Equipment items addons add after the core equipment (e.g. gauges). */
     public static final java.util.List<java.util.function.Supplier<? extends Item>> EXTRA_EQUIPMENT = new java.util.concurrent.CopyOnWriteArrayList<>();
 
     private static boolean isExtra(Item item) {

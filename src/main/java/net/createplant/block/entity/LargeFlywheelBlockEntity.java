@@ -214,7 +214,7 @@ public class LargeFlywheelBlockEntity extends GeneratingKineticBlockEntity imple
             chargingStressPerRpm = powerToStress(chargePowerW, networkRpm);
             // Publish the charged rotor as spinning reserve even while another source is driving the network.
             // A clutch split rebuilds the downstream network before this BE gets another tick; publishing zero
-            // reserve here produced one overloaded tick, enough to extinguish a self-powered fusion plant.
+            // reserve here produced one overloaded tick, enough to extinguish a self-powered plant.
             double reservePowerW = Math.min(maxTransferPowerW(flywheelCount),
                 storedEnergyJ * TICKS_PER_SECOND * DISCHARGE_EFFICIENCY);
             suppliedCapacityPerRpm = powerToStress(reservePowerW, networkRpm);

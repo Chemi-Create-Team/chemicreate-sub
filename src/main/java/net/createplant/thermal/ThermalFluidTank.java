@@ -118,7 +118,6 @@ public class ThermalFluidTank extends SmartFluidTank {
             fluid=result;
             FluidState.setKelvin(fluid,HeatContent.inPhase(fluid,kelvin,blend==null && stayGas || FluidState.gas(fluid)));
             heat.set(fluid,kelvin,blend!=null ? blend.quality() : wasEmpty ? entryQuality : Double.NaN);
-            net.createplant.safety.RadiationHooks.get().stamp(fluid);
             onContentsChanged();
         }
         return accepted;

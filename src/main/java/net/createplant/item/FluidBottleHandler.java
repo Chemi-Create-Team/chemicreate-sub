@@ -18,9 +18,10 @@ public final class FluidBottleHandler implements IFluidHandlerItem {
         var fluid=stack.get(CEFluidBottles.CONTENTS.get());return fluid==null ? FluidStack.EMPTY : fluid.copy();
     }
     /** Water, potions and tea already have their own bottles, which Create and vanilla fill; honey fills a honey bottle. */
-    static boolean bottles(FluidStack fluid) {
+    public static boolean bottles(FluidStack fluid) {
         return !fluid.isEmpty() && !fluid.getFluid().isSame(Fluids.WATER) && !fluid.getFluid().isSame(AllFluids.POTION.get()) && !fluid.getFluid().isSame(AllFluids.TEA.get());
     }
+    public static boolean honey(FluidStack fluid) { return fluid.getFluid().isSame((net.minecraft.world.level.material.Fluid)AllFluids.HONEY.getSource()); }
     @Override public ItemStack getContainer() { return container; }
     @Override public int getTanks() { return 1; }
     @Override public FluidStack getFluidInTank(int tank) {
@@ -31,7 +32,7 @@ public final class FluidBottleHandler implements IFluidHandlerItem {
     @Override public int fill(FluidStack fluid,FluidAction action) {
         if(!container.is(Items.GLASS_BOTTLE) || fluid.getAmount()<CAPACITY || !bottles(fluid))return 0;
         if(action.execute()) {
-            if(fluid.getFluid().isSame((net.minecraft.world.level.material.Fluid)AllFluids.HONEY.getSource()))container=new ItemStack(Items.HONEY_BOTTLE);
+            if(honey(fluid))container=new ItemStack(Items.HONEY_BOTTLE);
             else {container=new ItemStack(CEFluidBottles.FLUID_BOTTLE.get());container.set(CEFluidBottles.CONTENTS.get(),SimpleFluidContent.copyOf(fluid.copyWithAmount(CAPACITY)));}
         }
         return CAPACITY;

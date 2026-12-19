@@ -27,7 +27,6 @@ RETIRED = {
     'acid_products', 'rubber_mixing', 'industrial_resin', 'synthetic_leather', 'industrial_glass',
     'sulfuric_acid', 'metal_refining', 'chlor_alkali', 'blasting', 'steelmaking',
     'chlor_alkali_products', 'ammonia_refrigeration', 'chilled_brine', 'antifreeze',
-    'fusion_deuterium',
 }
 RETIRED_CUSTOM = {'building_materials', 'water_treatment', 'wood_carbonization'}
 

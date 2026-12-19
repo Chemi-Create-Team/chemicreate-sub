@@ -8,11 +8,8 @@ import net.createmod.catnip.animation.LerpedFloat;
 import net.createplant.block.ReactionTowerBlock;
 import net.createplant.chemistry.ProcessModule;
 import net.createplant.chemistry.ProcessRecipe;
-import net.createplant.chemistry.ReactorModule;
 import net.createplant.compat.display.MachineReadings;
-import net.createplant.recipe.PressureReactionRecipe;
 import net.createplant.registry.CEReactor;
-import net.createplant.registry.CERecipeTypes;
 import net.createplant.registry.CETransport;
 import net.createplant.thermal.FluidMaterials;
 import net.createplant.thermal.FluidState;
@@ -28,7 +25,6 @@ import net.minecraft.world.Containers;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.crafting.RecipeInput;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
@@ -38,13 +34,11 @@ import net.neoforged.neoforge.items.IItemHandler;
 
 /**
  * One block of a reaction tower, a 3x3 Create tank three to twelve layers high, with a sight glass in the middle of each side. The centre block of each
- * layer keeps that layer's reaction tray and what lies on it: a catalyst, or the solid feed of a heated gas-solid reaction and what it has made. The
+ * layer keeps that layer's reaction tray and the catalyst on it. The
  * bottom centre owns the process and its fluids, so they stay put when the tower grows. Each layer whose tray holds a working catalyst runs one batch of
- * the catalytic recipe its catalyst and feed select; without catalysts, each tray holding a reaction's solid runs one batch of it (the "absorber"
- * pressure reactions). Without trays the tower is a high-pressure gas-liquid separator, one batch per layer. Fluid feed enters the outer sides of the
+ * the catalytic recipe its catalyst and feed select. Without trays the tower is a high-pressure gas-liquid separator, one batch per layer. Fluid feed enters the outer sides of the
  * bottom layer and, in a reactor, rises along the shell to meet the beds from the top; products leave the bottom layer, at its outer sides or under
- * its centre, except a separator's gases, which leave the top layer. Solid feed goes in and solid products come out at the outer sides of the bottom
- * layer; catalysts go in and spent ones come out through the top. The owner also keeps the readings of the tower's gauges: the loop pressure and the
+ * its centre, except a separator's gases, which leave the top layer. Catalysts go in and spent ones come out through the top. The owner also keeps the readings of the tower's gauges: the loop pressure and the
  * temperature of each layer.
  */
 public class ReactionTowerBlockEntity extends PlantFluidTankBlockEntity implements net.createplant.control.ProcessMeasurable, net.createplant.client.GoggleSpec.Source {
@@ -62,9 +56,7 @@ public class ReactionTowerBlockEntity extends PlantFluidTankBlockEntity implemen
     /** Feeds in slots 0 and 1, products in 2 and 3, as the recipe lists them. Kept by the bottom centre. */
     private final FluidStack[] tanks = {FluidStack.EMPTY, FluidStack.EMPTY, FluidStack.EMPTY, FluidStack.EMPTY};
     private final IFluidHandler bottomSide = new Port(Port.BOTTOM_SIDE), bottomCentre = new Port(Port.BOTTOM_CENTRE), topSide = new Port(Port.TOP_SIDE);
-    private final IItemHandler catalystPort = new Catalysts(), solidPort = new Solids();
-    /** Solid feed a tray holds, and as much of what it has made. */
-    public static final int TRAY_LOAD = 16;
+    private final IItemHandler catalystPort = new Catalysts();
     private int progress, clock, wearCursor;
     /** How far through its current batch the catalytic reaction has converted, 0 up to 1: feed is converted a little every tick. */
     private double flow;
@@ -79,9 +71,8 @@ public class ReactionTowerBlockEntity extends PlantFluidTankBlockEntity implemen
     private String lastRecipe = "";
     private final float[] temperatures = new float[MAX_LAYERS];
     private String status = "unformed";
-    /** Kept by the centre block of each layer: whether it has a tray, and the solid feed and products on it. */
+    /** Kept by the centre block of each layer: whether it has a tray. */
     private boolean tray;
-    private ItemStack load = ItemStack.EMPTY, made = ItemStack.EMPTY;
     /** The length of the batch under way, for the goggles. Kept by the owner. */
     private int cycle;
     /** The side that faces whoever placed this block; the bottom centre's is the side its gauges are on. */
@@ -141,11 +132,9 @@ public class ReactionTowerBlockEntity extends PlantFluidTankBlockEntity implemen
         return worldPosition.equals(base()) ? new net.minecraft.world.phys.AABB(worldPosition).expandTowards(0, layers() + .5, 0).inflate(1.5, 0, 1.5) : super.createRenderBoundingBox();
     }
     public int layers() { return getControllerBE() == null ? 0 : getControllerBE().getHeight(); }
-    /** The centre block of a layer, which keeps its tray and what lies on it. Called on the owner. */
+    /** The centre block of a layer, which keeps its tray and catalyst. Called on the owner. */
     public ReactionTowerBlockEntity layer(int y) { return part(worldPosition.above(y)); }
     public boolean hasTray() { return tray; }
-    public ItemStack load() { return load; }
-    public ItemStack made() { return made; }
     public Direction front() { return front; }
     public void face(Direction front) {
         if (this.front == front) return;
@@ -212,8 +201,7 @@ public class ReactionTowerBlockEntity extends PlantFluidTankBlockEntity implemen
         boolean asTray = tray(stack);
         // The first tray turns a separator into a reactor, so it waits until the separator is empty.
         if (asTray && !hasTrays() && holdsFluid()) return null;
-        // A catalyst and a solid feed never share the tower.
-        if (!asTray && (!catalyst(stack) || !stack.is(catalystType(stack.getItem())) || holdsSolids())) return null;
+        if (!asTray && (!catalyst(stack) || !stack.is(catalystType(stack.getItem())))) return null;
         for (int y = 0; y < layers(); y++) {
             var layer = layer(y);
             if (layer != null && (asTray ? !layer.tray : layer.tray && layer.catalyst.isEmpty())) return layer;
@@ -235,21 +223,14 @@ public class ReactionTowerBlockEntity extends PlantFluidTankBlockEntity implemen
         for (int y = 0; y < layers(); y++) { var layer = layer(y); if (layer != null && layer.tray) return true; }
         return false;
     }
-    /** Whether a tray holds solid feed or products. Called on the owner. */
-    public boolean holdsSolids() {
-        for (int y = 0; y < layers(); y++) { var layer = layer(y); if (layer != null && (!layer.load.isEmpty() || !layer.made.isEmpty())) return true; }
-        return false;
-    }
     /**
-     * Takes out the highest catalyst; when none is left, what lies on the highest tray, products first, and then the tray itself. Called on the owner.
+     * Takes out the highest catalyst; when none is left, the highest tray. Called on the owner.
      */
     public ItemStack takeTop() {
         for (int y = layers() - 1; y >= 0; y--) { var layer = layer(y); if (layer != null && !layer.catalyst.isEmpty()) { var taken = layer.catalyst;layer.setLayer(true, ItemStack.EMPTY);return taken; } }
         for (int y = layers() - 1; y >= 0; y--) {
             var layer = layer(y);
             if (layer == null || !layer.tray) continue;
-            if (!layer.made.isEmpty()) { var taken = layer.made;layer.made = ItemStack.EMPTY;layer.layerChanged();return taken; }
-            if (!layer.load.isEmpty()) { var taken = layer.load;layer.load = ItemStack.EMPTY;layer.layerChanged();return taken; }
             // Likewise the last tray stays while the reactor still holds fluid.
             if (holdsFluid() && trays() == 1) return ItemStack.EMPTY;
             layer.setLayer(false, ItemStack.EMPTY);return trayStack();
@@ -269,12 +250,12 @@ public class ReactionTowerBlockEntity extends PlantFluidTankBlockEntity implemen
     public boolean blocksControllerMove() { return holdsFluid(); }
     private static ItemStack trayStack() { return new ItemStack(CEReactor.TRAY.get()); }
 
-    /** Drops this block's tray and what lies on it and releases the gas the owner held. */
+    /** Drops this block's tray and catalyst and releases the gas the owner held. */
     public void removed() {
         double x = worldPosition.getX() + .5, y = worldPosition.getY() + .5, z = worldPosition.getZ() + .5;
         if (tray) Containers.dropItemStack(level, x, y, z, trayStack());
-        for (var stack : List.of(catalyst, load, made)) if (!stack.isEmpty()) Containers.dropItemStack(level, x, y, z, stack);
-        tray = false;catalyst = ItemStack.EMPTY;load = ItemStack.EMPTY;made = ItemStack.EMPTY;
+        if (!catalyst.isEmpty()) Containers.dropItemStack(level, x, y, z, catalyst);
+        tray = false;catalyst = ItemStack.EMPTY;
         for (int i = 0; i < tanks.length; i++) if (!tanks[i].isEmpty()) {
             if (net.createplant.thermal.FluidState.gas(tanks[i])) net.createplant.safety.ToxicGas.release(level, worldPosition, tanks[i]);
             tanks[i] = FluidStack.EMPTY;
@@ -297,13 +278,12 @@ public class ReactionTowerBlockEntity extends PlantFluidTankBlockEntity implemen
         return y == 0 ? net.createplant.mixture.GasMixturePort.both(owner.bottomSide, owner)
             : y == layers() - 1 ? net.createplant.mixture.GasMixturePort.outlet(owner.topSide, owner) : null;
     }
-    /** Catalysts through the top; solid feed and products at the outer sides of the bottom layer. */
+    /** Catalysts through the top. */
     private IItemHandler itemPort(Direction side) {
         var owner = side == null ? null : owner();
         if (owner == null) return null;
-        int y = worldPosition.getY() - owner.worldPosition.getY();
-        if (side == Direction.UP) return y == layers() - 1 ? owner.catalystPort : null;
-        return y == 0 && outer(side) ? owner.solidPort : null;
+        if (side != Direction.UP) return null;
+        return worldPosition.getY() - owner.worldPosition.getY() == layers() - 1 ? owner.catalystPort : null;
     }
 
     public boolean hasServiceHatch() {
@@ -409,7 +389,6 @@ public class ReactionTowerBlockEntity extends PlantFluidTankBlockEntity implemen
     public void process(int ticks) {
         boolean formed = owner() == this;
         glaze(formed);
-        if (formed && holdsSolids()) { processSolids(ticks);return; }
         boolean separator = formed && !hasTrays();
         var recipe = formed ? recipe() : null;
         if (recipe != null && !recipe.id().equals(lastRecipe)) { lastRecipe = recipe.id();changed(); }
@@ -473,117 +452,6 @@ public class ReactionTowerBlockEntity extends PlantFluidTankBlockEntity implemen
     /** What a reaction moving on by {@code f} batches takes from an amount per batch: ahead of the products, so nothing is made from nothing. */
     private int owed(int amount, double f) { return net.createplant.chemistry.ReactionFlow.owed(amount, flow, f); }
     private int made(int amount, double f) { return net.createplant.chemistry.ReactionFlow.made(amount, flow, f); }
-    /** The heated gas-solid reactions that run on trays without a catalyst. */
-    private List<PressureReactionRecipe> solidRecipes() {
-        if (level == null) return List.of();
-        var recipes = new ArrayList<PressureReactionRecipe>();
-        for (var holder : level.getRecipeManager().getAllRecipesFor(CERecipeTypes.PRESSURE_REACTION.<RecipeInput, PressureReactionRecipe>getType()))
-            if (holder.value().module() == ReactorModule.ABSORBER) recipes.add(holder.value());
-        return recipes;
-    }
-    /** How many of a solid a tray uses per batch of the recipe, or 0 when the recipe takes no batch of it. */
-    private static int solidUse(PressureReactionRecipe recipe, ItemStack solid) {
-        if (solid.isEmpty() || recipe.getIngredients().isEmpty()) return 0;
-        for (var ingredient : recipe.getIngredients()) if (!ingredient.test(solid)) return 0;
-        return recipe.getIngredients().size();
-    }
-    /** Whether a tray reaction takes the solid; a tower holding a catalyst takes none. Called on the owner. */
-    private boolean solidFeed(ItemStack stack) {
-        return catalystType(Items.AIR) == Items.AIR && solidRecipes().stream().anyMatch(recipe -> solidUse(recipe, stack) > 0);
-    }
-    /** Whether a tray reaction takes the fluid in the slot beside the other feed. */
-    private boolean solidFluidFeed(int slot, FluidStack stack) {
-        if (!hasTrays() || catalystType(Items.AIR) != Items.AIR) return false;
-        FluidStack other = tanks[1 - slot];
-        for (var recipe : solidRecipes()) {
-            var fluids = recipe.getFluidIngredients();
-            if (fluids.stream().noneMatch(ingredient -> ingredient.ingredient().test(stack))) continue;
-            if (other.isEmpty() || fluids.stream().anyMatch(ingredient -> ingredient.ingredient().test(other))) return true;
-        }
-        return false;
-    }
-    /** The feed slot that holds a fluid ingredient, or -1. */
-    private int feedSlot(net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient ingredient) {
-        for (int slot = 0; slot < 2; slot++) if (!tanks[slot].isEmpty() && ingredient.ingredient().test(tanks[slot])) return slot;
-        return -1;
-    }
-    /** Whether a tray has room for one batch's solid products. */
-    private static boolean roomFor(ReactionTowerBlockEntity layer, PressureReactionRecipe recipe) {
-        int count = layer.made.getCount();
-        for (var result : recipe.getRollableResults()) {
-            var stack = result.getStack();
-            if (!layer.made.isEmpty() && !ItemStack.isSameItemSameComponents(layer.made, stack)) return false;
-            count += stack.getCount();
-        }
-        return count <= TRAY_LOAD;
-    }
-
-    /**
-     * Without a catalyst, every tray that holds a reaction's solid and has room for its products runs one batch of it with the fluid feed, from the
-     * top down. The heat under the base must meet the recipe; solid products stay on the tray, fluid ones go to the product buffers.
-     */
-    private void processSolids(int ticks) {
-        PressureReactionRecipe recipe = null;
-        List<ReactionTowerBlockEntity> working = new ArrayList<>();
-        for (var candidate : solidRecipes()) {
-            working.clear();
-            for (int y = layers() - 1; y >= 0; y--) {
-                var layer = layer(y);
-                int use = layer == null || !layer.tray ? 0 : solidUse(candidate, layer.load);
-                if (use > 0 && layer.load.getCount() >= use) working.add(layer);
-            }
-            if (!working.isEmpty()) { recipe = candidate;break; }
-        }
-        int batches = 0, feedBatches = 0;
-        if (recipe != null) {
-            final var chosen = recipe;
-            working.removeIf(layer -> !roomFor(layer, chosen));
-            feedBatches = layers();
-            for (var ingredient : recipe.getFluidIngredients()) {
-                int slot = feedSlot(ingredient);
-                feedBatches = slot < 0 ? 0 : Math.min(feedBatches, tanks[slot].getAmount() / ingredient.amount());
-            }
-            batches = Math.min(working.size(), feedBatches);
-            for (int i = 0; i < recipe.getFluidResults().size(); i++) {
-                FluidStack out = recipe.getFluidResults().get(i), stored = tanks[2 + i];
-                batches = !stored.isEmpty() && !FluidThermal.compatible(stored, out) ? 0 : Math.min(batches, (capacity(out) - stored.getAmount()) / out.getAmount());
-            }
-        }
-        String next = hatchOpen ? "hatch" : recipe == null ? "no_feed" : !recipe.getRequiredHeat().testBlazeBurner(heat()) ? "heat"
-            : batches > 0 ? "running" : feedBatches == 0 ? "no_feed" : "output";
-        if (!next.equals(status)) { status = next;changed(); }
-        ProductionMonitor.limitedBy(this, switch (next) {
-            case "running" -> batches < trays() ? "throughput" : "rated";
-            case "no_feed" -> "feed";
-            default -> next;
-        });
-        instruments(ticks, null);
-        if (!status.equals("running")) { if (progress > 0) { progress = 0;changed(); } return; }
-        cycle = Math.clamp(recipe.getProcessingDuration() > 0 ? recipe.getProcessingDuration() : 100, 1, 200);
-        progress += ticks;
-        if (progress < cycle) { syncNeeded = true;return; }
-        progress = 0;
-        for (var ingredient : recipe.getFluidIngredients()) {
-            int slot = feedSlot(ingredient);
-            tanks[slot] = tanks[slot].copyWithAmount(tanks[slot].getAmount() - ingredient.amount() * batches);
-        }
-        for (int i = 0; i < recipe.getFluidResults().size(); i++) {
-            FluidStack made = recipe.getFluidResults().get(i).copyWithAmount(recipe.getFluidResults().get(i).getAmount() * batches);
-            tanks[2 + i] = tanks[2 + i].isEmpty() ? made : FluidThermal.mix(tanks[2 + i], made, made.getAmount());
-        }
-        int items = 0;
-        for (int i = 0; i < batches; i++) {
-            var layer = working.get(i);
-            layer.load = layer.load.copyWithCount(layer.load.getCount() - solidUse(recipe, layer.load));
-            for (var product : recipe.rollResults(level.random)) {
-                layer.made = layer.made.isEmpty() ? product.copy() : layer.made.copyWithCount(layer.made.getCount() + product.getCount());
-                items += product.getCount();
-            }
-            layer.layerChanged();
-        }
-        ProductionMonitor.produced(this, ProductionMonitor.fluids(recipe.getFluidResults()) * batches, items, 0);
-        changed();
-    }
 
     /** Opens the sight glasses in the middle of every side while the tower is formed. */
     private void glaze(boolean open) {
@@ -709,7 +577,6 @@ public class ReactionTowerBlockEntity extends PlantFluidTankBlockEntity implemen
         /** A feed joins the slot that holds it, or an empty slot when a recipe the tower can run takes it there beside the other feed. */
         private boolean accepts(int slot, FluidStack stack) {
             if (!tanks[slot].isEmpty()) return FluidThermal.mixable(tanks[slot], stack);
-            if (solidFluidFeed(slot, stack)) return true;
             FluidStack other = tanks[1 - slot];
             for (var recipe : candidates()) {
                 if (slot >= recipe.inputs().size() || !recipe.accepts(slot,stack)) continue;
@@ -764,39 +631,7 @@ public class ReactionTowerBlockEntity extends PlantFluidTankBlockEntity implemen
             return taken.copy();
         }
         @Override public int getSlotLimit(int slot) { return 1; }
-        @Override public boolean isItemValid(int slot, ItemStack stack) { return catalyst(stack) && stack.is(catalystType(stack.getItem())) && !spent(stack) && !holdsSolids(); }
-    }
-
-    /**
-     * Two slots per layer, from the bottom: the solid feed on each tray, which takes a tray reaction's solid and gives nothing, then what each tray has
-     * made, which only gives. A funnel or chute fills the lowest tray with room first.
-     */
-    private final class Solids implements IItemHandler {
-        private ReactionTowerBlockEntity layer(int slot) {
-            int y = slot % Math.max(1, layers());
-            return owner() == ReactionTowerBlockEntity.this && slot >= 0 && slot < 2 * layers() ? ReactionTowerBlockEntity.this.layer(y) : null;
-        }
-        @Override public int getSlots() { return 2 * layers(); }
-        @Override public ItemStack getStackInSlot(int slot) { var layer = layer(slot);return layer == null ? ItemStack.EMPTY : slot < layers() ? layer.load : layer.made; }
-        @Override public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
-            var layer = layer(slot);
-            if (layer == null || slot >= layers() || !layer.tray || stack.isEmpty() || !isItemValid(slot, stack)
-                || !layer.load.isEmpty() && !ItemStack.isSameItemSameComponents(layer.load, stack)) return stack;
-            int moved = Math.min(stack.getCount(), TRAY_LOAD - layer.load.getCount());
-            if (moved <= 0) return stack;
-            if (!simulate) { layer.load = layer.load.isEmpty() ? stack.copyWithCount(moved) : layer.load.copyWithCount(layer.load.getCount() + moved);layer.layerChanged(); }
-            return stack.copyWithCount(stack.getCount() - moved);
-        }
-        @Override public ItemStack extractItem(int slot, int amount, boolean simulate) {
-            var layer = layer(slot);
-            if (layer == null || slot < layers() || amount <= 0 || layer.made.isEmpty()) return ItemStack.EMPTY;
-            int taken = Math.min(amount, layer.made.getCount());
-            var out = layer.made.copyWithCount(taken);
-            if (!simulate) { layer.made = taken == layer.made.getCount() ? ItemStack.EMPTY : layer.made.copyWithCount(layer.made.getCount() - taken);layer.layerChanged(); }
-            return out;
-        }
-        @Override public int getSlotLimit(int slot) { return TRAY_LOAD; }
-        @Override public boolean isItemValid(int slot, ItemStack stack) { return slot >= 0 && slot < layers() && solidFeed(stack); }
+        @Override public boolean isItemValid(int slot, ItemStack stack) { return catalyst(stack) && stack.is(catalystType(stack.getItem())) && !spent(stack); }
     }
 
     @Override public boolean addToGoggleTooltip(List<Component> text, boolean sneaking) {
@@ -805,15 +640,14 @@ public class ReactionTowerBlockEntity extends PlantFluidTankBlockEntity implemen
         text.add(getBlockState().getBlock().getName());
         if (owner == null) { text.add(Component.translatable(key + "size", MIN_LAYERS, MAX_LAYERS));return true; }
         text.add(Component.translatable(key + "status." + owner.status));
-        int trays = 0, working = 0, life = 0, solids = 0, made = 0;
+        int trays = 0, working = 0, life = 0;
         for (int y = 0; y < owner.layers(); y++) {
             var layer = owner.layer(y);
             if (layer == null || !layer.tray) continue;
-            trays++;solids += layer.load.getCount();made += layer.made.getCount();
+            trays++;
             if (!layer.catalyst.isEmpty() && !spent(layer.catalyst)) { working++;life = Math.max(life, layer.catalyst.getMaxDamage() - layer.catalyst.getDamageValue()); }
         }
-        text.add(trays == 0 ? Component.translatable(key + "separator") : solids + made > 0 ? Component.translatable(key + "solids", trays, owner.layers(), solids, made)
-            : Component.translatable(key + "catalyst", working, trays, owner.layers(), life));
+        text.add(trays == 0 ? Component.translatable(key + "separator") : Component.translatable(key + "catalyst", working, trays, owner.layers(), life));
         text.add(Component.translatable(key + "contents", owner.tanks[0].getAmount() + owner.tanks[1].getAmount(), owner.tanks[2].getAmount() + owner.tanks[3].getAmount(),
             owner.progress, owner.cycle));
         MachineReadings.compact(text);
@@ -823,8 +657,6 @@ public class ReactionTowerBlockEntity extends PlantFluidTankBlockEntity implemen
     @Override public void write(CompoundTag tag, HolderLookup.Provider lookup, boolean packet) {
         super.write(tag, lookup, packet);
         tag.putBoolean("Basket", tray);
-        if (!load.isEmpty()) tag.put("TrayLoad", load.save(lookup));
-        if (!made.isEmpty()) tag.put("TrayMade", made.save(lookup));
         if (cycle > 0) tag.putInt("TowerCycle", cycle);
         if (flow > 0) tag.putDouble("TowerFlow", flow);
         tag.putString("Front", front.getSerializedName());
@@ -841,8 +673,6 @@ public class ReactionTowerBlockEntity extends PlantFluidTankBlockEntity implemen
     @Override protected void read(CompoundTag tag, HolderLookup.Provider lookup, boolean packet) {
         super.read(tag, lookup, packet);
         tray = tag.getBoolean("Basket");
-        load = tag.contains("TrayLoad") ? ItemStack.parseOptional(lookup, tag.getCompound("TrayLoad")) : ItemStack.EMPTY;
-        made = tag.contains("TrayMade") ? ItemStack.parseOptional(lookup, tag.getCompound("TrayMade")) : ItemStack.EMPTY;
         cycle = tag.getInt("TowerCycle");
         flow = Math.clamp(tag.getDouble("TowerFlow"), 0, 1);
         var facing = Direction.byName(tag.getString("Front"));

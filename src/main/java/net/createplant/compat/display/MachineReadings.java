@@ -15,33 +15,37 @@ import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 /** Display links sample a single measurement without changing machine state. */
 public final class MachineReadings {
     public record Reading(double value,double maximum) { }
-    // This migration retires obsolete indices; later changes append new measurements.
+    // Saved links store a position in this list; later changes append new measurements, and retired ones are mapped by migrateIndex.
     public static final List<String> KEYS=List.of(
         "speed","energy","progress","flow_lower","flow_upper","structure",
         "formed","flow_limit","status","fluid_0","fluid_1","fluid_2",
         "fluid_3","fluid_4","fluid_5","fluid_6","fluid_7","item_0",
         "item_1","item_2","flywheel_energy","flywheel_rpm","flywheel_charge","flywheel_discharge",
         "flywheel_acceleration","flywheel_maintenance","flywheel_inertia","flywheel_count","electric_power","steam_flow",
-        "exchange_mode","flow_rate","rotor_power","rotor_work","rotor_feed","reactor_power",
-        "reactor_reactivity","reactor_void","reactor_fuel_temperature","reactor_xenon","reactor_rods","rod_depth",
-        "rod_target","crane_depth","crane_supplies","pool_fresh","pool_spent","pool_cells",
-        "pool_heat","reactor_coolant_temperature","reactor_average_fuel_temperature","reactor_instability","reactor_hazard","reactor_radiation_rate",
-        "reactor_fuel_channels","reactor_control_rods","reactor_scram","reactor_graphite_temperature","reactor_channel_flow","reactor_channel_outlet_temperature",
-        "fusion_power","fusion_target","fusion_vacuum","fusion_plasma_temperature","fusion_coil_temperature","fusion_magnetic_field",
-        "fusion_magnet_charge","fusion_blanket_temperature","fusion_coolant_flow","fusion_deuterium","fusion_tritium",
-        "fusion_blanket_life","fusion_electric_power","fusion_emergency","fusion_quench","converter_angle","converter_items_in",
-        "converter_items_out","converter_input_gas","converter_offgas",
-        "cooling_power","condenser_heat","fusion_divertor_life",
+        "exchange_mode","flow_rate","rotor_power","rotor_work","rotor_feed","converter_angle",
+        "converter_items_in","converter_items_out","converter_input_gas","converter_offgas","cooling_power","condenser_heat",
         "vessel_fouling","vessel_drain","vessel_waste","fluid_8","item_3","item_4",
         "item_5","item_6","item_7","item_8","item_9","item_10",
-        "item_11","item_12","dispatch_completed","dispatch_order","boiler_heat",
-        "flare_height","flare_burnt","flare_vented","redstone_signal","bell_height",
-        "bell_travel","console_mode","console_bank_target","console_control_target","console_alarms",
-        "console_trace_samples","console_total_flow","reactor_surface_temperature","electrolysis_voltage","electrolysis_current","electrolysis_plates",
-        "electrolysis_limit","electrolysis_rate","electrolysis_cathode","electrolysis_anode","electrolysis_soda","cascade_units","cascade_stages","cascade_required","process_name","stress","superheated","electrolysis_metal","electrolysis_metal_storage","electrolysis_recovered_acid","separation","gasifier_temperature",
-        "production_fluid","production_fluid_max","production_items","production_items_max","production_power","production_power_max","production_bottleneck",
-        "pool_temperature","control_pv","control_sv","control_opening");
+        "item_11","item_12","dispatch_completed","dispatch_order","boiler_heat","flare_height",
+        "flare_burnt","flare_vented","redstone_signal","bell_height","bell_travel","electrolysis_voltage",
+        "electrolysis_current","electrolysis_plates","electrolysis_limit","electrolysis_rate","electrolysis_cathode","electrolysis_anode",
+        "electrolysis_soda","cascade_units","cascade_stages","cascade_required","process_name","stress",
+        "superheated","electrolysis_metal","electrolysis_metal_storage","electrolysis_recovered_acid","separation","gasifier_temperature",
+        "production_fluid","production_fluid_max","production_items","production_items_max","production_power","production_power_max",
+        "production_bottleneck","control_pv","control_sv","control_opening");
+    private static final int[][] RETIRED_INDICES={{35,74},{82,82},{106,112},{139,139}};
     private MachineReadings() { }
+
+    /** Maps a position in the list saved by older versions to the current one, or -1 for a retired measurement. */
+    public static int migrateIndex(int old) {
+        int shift=0;
+        for (var range:RETIRED_INDICES) {
+            if (old<range[0]) break;
+            if (old<=range[1]) return -1;
+            shift+=range[1]-range[0]+1;
+        }
+        return old-shift;
+    }
 
     /** Returned by an addon reading hook that does not handle the request, so the shared readings continue. */
     public static final Reading PASS = new Reading(Double.NaN, Double.NaN);

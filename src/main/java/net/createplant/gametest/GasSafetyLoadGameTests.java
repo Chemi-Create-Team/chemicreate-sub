@@ -16,7 +16,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 /** The same fixture also compiles at 212aec0f for a before/after server-loop comparison. */
 @ExplicitGameTest @GameTestHolder(CreatePlant.MOD_ID) @PrefixGameTestTemplate(false)
 public class GasSafetyLoadGameTests {
-    @GameTest(template="test_rbmk",timeoutTicks=2500)
+    @GameTest(template="test_platform",timeoutTicks=2500)
     public static void oneHundredTwentyEightPipesAndSixtyFourGasClouds(GameTestHelper h) {
         var level=h.getLevel();var base=h.absolutePos(new BlockPos(1,2,1));
         for(int row=0;row<8;row++) for(int x=0;x<16;x++) {

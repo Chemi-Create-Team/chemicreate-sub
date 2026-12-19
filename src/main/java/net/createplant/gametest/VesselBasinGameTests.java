@@ -68,7 +68,7 @@ public class VesselBasinGameTests {
     private static final BlockPos BASE = new BlockPos(8, 3, 8);
     private static final ResourceLocation CONTAINER_RECIPE = CreatePlant.location("gametest/vessel_container_mixing");
 
-    @GameTest(template = "test_rbmk")
+    @GameTest(template = "test_platform")
     public static void fullLiquidChargesReachTheTopForStorageAndEveryInternal(GameTestHelper h) {
         for (int width=1;width<=3;width++) {
             var owner=square(h,new BlockPos(width*5,3,2),width,2);

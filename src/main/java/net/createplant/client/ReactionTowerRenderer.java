@@ -1,6 +1,5 @@
 package net.createplant.client;
 
-import java.util.List;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
@@ -18,16 +17,13 @@ import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
-import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.ItemDisplayContext;
-import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.client.model.pipeline.VertexConsumerWrapper;
 
 /**
- * Drawn once from a reaction tower's bottom centre, seen through its sight glasses: the reaction trays inside it with the catalyst, solid feed and
- * products lying on them, or a separator's liquid and vapour; and, on the front of the shell, Create's boiler gauge in the tower's steel: a half-size
+ * Drawn once from a reaction tower's bottom centre, seen through its sight glasses: the reaction trays inside it with the catalyst lying on them, or a separator's liquid and vapour; and, on the front of the shell, Create's boiler gauge in the tower's steel: a half-size
  * thermometer on the left of every layer that holds a tray, and on
  * the second layer from the bottom, on the right, the loop pressure gauge with a red needle. As on a boiler, a gauge is left off where a block stands
  * in front of it.
@@ -36,12 +32,8 @@ public class ReactionTowerRenderer extends SafeBlockEntityRenderer<ReactionTower
     /** The reaction tray drawn for a 3x3 stirred tank, narrowed to the tower's thicker walls. */
     private static final PartialModel TRAY = PartialModel.of(CreatePlant.location("block/stirred_tank/parts/internal/reactor_separator_core_wide"));
     private static final float INSET = ReactionTowerBlock.WALL / 16f, FLOOR = ReactionTowerBlock.FLOOR / 16f, ROOF = ReactionTowerBlock.ROOF / 16f, TRAY_SCALE = (48 - 2 * ReactionTowerBlock.WALL) / 44f;
-    /**
-     * Where items lie on a tray: the top of its lower plate in the layer, how thick each item in a heap lies, and the places across it, the middle one
-     * kept for the catalyst, then the four in line with the sight glasses before the corners.
-     */
+    /** Where the catalyst lies on a tray: the top of its lower plate in the layer, how thick the item lies, and its scale. */
     private static final float TRAY_TOP = 4 / 16f, PILE = 1 / 32f, ITEM_SCALE = .9f;
-    private static final float[][] PLACES = {{0, 0}, {0, -.62f}, {0, .62f}, {-.62f, 0}, {.62f, 0}, {-.62f, -.62f}, {.62f, .62f}, {.62f, -.62f}, {-.62f, .62f}};
 
     /** Where Create pivots the boiler gauge's dial, and how far it swings over the full scale. */
     private static final float DIAL_PIVOT_Y = 6 / 16f, DIAL_PIVOT_Z = 8 / 16f, DIAL_SWEEP = 145;
@@ -82,29 +74,13 @@ public class ReactionTowerRenderer extends SafeBlockEntityRenderer<ReactionTower
         }
     }
 
-    /**
-     * The catalyst in the middle of a tray, and the solid feed and products lying round it in small heaps: one item laid flat for every two held,
-     * at most eight of each, piled on the places in turn.
-     */
     private static void renderItems(ReactionTowerBlockEntity layer, int y, PoseStack ms, MultiBufferSource buffer, int light, int overlay) {
-        var items = Minecraft.getInstance().getItemRenderer();
-        if (!layer.catalystStack().isEmpty()) lay(items, layer, layer.catalystStack(), PLACES[0], y, 0, 0, ms, buffer, light, overlay);
-        int first = 1;
-        for (var stack : List.of(layer.load(), layer.made())) {
-            if (stack.isEmpty()) continue;
-            int shown = Math.min(8, (stack.getCount() + 1) / 2);
-            for (int i = 0; i < shown; i++) lay(items, layer, stack, PLACES[first + i % 4], y, i / 4, first + i, ms, buffer, light, overlay);
-            first += 4;
-        }
-    }
-
-    private static void lay(ItemRenderer items, ReactionTowerBlockEntity layer, ItemStack stack, float[] at, int y, int level, int seed, PoseStack ms, MultiBufferSource buffer, int light, int overlay) {
+        if (layer.catalystStack().isEmpty()) return;
         ms.pushPose();
-        ms.translate(.5f + at[0], y + TRAY_TOP + PILE * (level + .5f), .5f + at[1]);
-        ms.mulPose(Axis.YP.rotationDegrees(seed * 47));
+        ms.translate(.5f, y + TRAY_TOP + PILE * .5f, .5f);
         ms.mulPose(Axis.XP.rotationDegrees(90));
         ms.scale(ITEM_SCALE, ITEM_SCALE, ITEM_SCALE);
-        items.renderStatic(stack, ItemDisplayContext.FIXED, light, overlay, ms, buffer, layer.getLevel(), seed);
+        Minecraft.getInstance().getItemRenderer().renderStatic(layer.catalystStack(), ItemDisplayContext.FIXED, light, overlay, ms, buffer, layer.getLevel(), 0);
         ms.popPose();
     }
 

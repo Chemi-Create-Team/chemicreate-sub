@@ -19,7 +19,6 @@ COMPRESSOR_SECONDS = .12
 # Fundamental, tone strength, airflow strength, pulse rate, pulse depth and optional sound texture.
 PROFILES = {
     'reactor_circulation': (70, .32, .36, 3, .10),
-    'fusion_drive': (110, .39, .20, 2, .06),
     'turbine_high': (420, .22, .34, 7, .04),
     'turbine_low': (150, .30, .44, 5, .08),
     'compressor': None,
@@ -34,7 +33,6 @@ PROFILES = {
     'boiler': (37, .04, .75, 3.5, .32, 'bubbles'),
     'coldbox': (248, .14, .64, 9, .32, 'air'),
     'shell_exchanger': (98, .10, .45, 2, .12, 'liquid'),
-    'absorber': (119, .06, .55, 6.5, .60, 'bubbles'),
     'packed_tower': (275, .08, .54, 5.5, .37, 'air'),
     'reaction_tower': (320, .17, .57, 6, .29, 'fire'),
     'vertical_separator': (53, .06, .65, 2.5, .57, 'bubbles'),
@@ -47,7 +45,6 @@ PROFILES = {
     'waste_melter': (53, .16, .62, 4, .28, 'electric'),
     'solvent_extractor': (107, .23, .40, 3.5, .42, 'liquid'),
     'fuel_cell': (192, .17, .40, 9.5, .18, 'electric'),
-    'fusion_crane': (195, .27, .25, 3, .26, 'rotor'),
     'quarry': (55, .30, .46, 6.5, .43, 'piston'),
     'gasifier': (43, .10, .68, 3, .43, 'fire'),
     'motor_generator': (120, .34, .22, 8, .14, 'electric'),

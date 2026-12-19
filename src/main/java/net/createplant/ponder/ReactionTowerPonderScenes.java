@@ -19,7 +19,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.world.level.material.Fluid;
 
-/** A four-layer reaction tower: with a tray, catalyst and gauges per layer, loaded through its roof hatch, as a reactor; with trays of solid feed; and without trays as a gas-liquid separator behind its sight glasses. */
+/** A four-layer reaction tower: with a tray, catalyst and gauges per layer, loaded through its roof hatch, as a reactor; and without trays as a gas-liquid separator behind its sight glasses. */
 public final class ReactionTowerPonderScenes {
     private static final String LANG = "ponder.create_kombinat.reaction_tower.", SEPARATOR = "ponder.create_kombinat.reaction_tower_separator.";
     private static final String SYNTHESIS = "ponder.create_kombinat.synthetic_reactions.";
@@ -83,7 +83,7 @@ public final class ReactionTowerPonderScenes {
         PonderText.lookAround(scene, 90);scene.markAsFinished();
     }
 
-    /** Trays without catalyst: solid feed through a funnel on the bottom layer's side lies on the trays, reacts with the gas over the burners' heat, and the product comes back out the side. */
+    /** Without trays: a gas-liquid separator behind its sight glasses. */
     public static void separator(SceneBuilder builder, SceneBuildingUtil util) {
         CreateSceneBuilder scene = new CreateSceneBuilder(builder);
         scene.title("reaction_tower_separator", PonderText.title(SEPARATOR + "title", "Reaction tower as a separator"));

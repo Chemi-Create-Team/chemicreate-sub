@@ -21,24 +21,12 @@ import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.FluidUtil;
 import net.neoforged.neoforge.gametest.*;
 
-/** Proves the survival bootstrap, including chemical products and the initial fusion-fuel supply. */
+/** Proves the survival bootstrap, including chemical products. */
 @GameTestHolder(CreatePlant.MOD_ID) @PrefixGameTestTemplate(false)
 public final class SurvivalReachabilityGameTests {
     /** The overhaul specification requires these systems to be audited but not changed or made part of this gate. */
     private static final Set<String> REPORT_ONLY_ITEMS = Set.of(
-        "uranium_ore", "deepslate_uranium_ore", "uraninite", "fluorite", "yellowcake", "uranium_trioxide",
-        "uranium_dioxide", "uranium_tetrafluoride", "enriched_uranium_dioxide",
-        "green_uranium_pellet", "uranium_pellet", "reactor_graphite", "reactor_fuel_channel",
-        "reactor_fuel_channel_tube", "serpentinite", "biological_shield", "biological_shield_drive",
-        "biological_shield_coolant_outlet", "reactor_top_cap", "reactor_feed_bundle", "control_rod_link",
-        "control_rod_controller", "reactor_control_console", "reactor_console_display", "reactor_console_desk", "reactor_core_map",
-        "reactor_instrument_panel", "reactor_chart_recorder", "reactor_automatic_control", "fuel_pool", "fuel_rod",
-        "spent_fuel_rod", "control_rod", "spent_control_rod", "crane_drive", "quarry_drive",
-        "fusion_reinforced_casing", "fusion_toroidal_field_coil", "fusion_central_solenoid", "fusion_vacuum_vessel",
-        "fusion_breeding_blanket", "fusion_divertor", "fusion_reactor_controller", "fusion_vacuum_pump",
-        "fusion_deuterium_port", "fusion_tritium_port", "fusion_ash_port", "fusion_helium_inlet",
-        "fusion_helium_outlet", "fusion_coolant_inlet", "fusion_coolant_outlet", "fusion_control_console",
-        "fusion_console_panel", "lithium_lead_blanket_cartridge", "spent_blanket_cartridge", "spent_divertor_cassette");
+        "fluorite", "serpentinite", "crane_drive", "quarry_drive");
     /** Recipe-internal stock and wood created directly in the world are not inventory goals. */
     private static final Set<String> NON_GOALS = Set.of("charred_wood");
     /** The contaminated stream, lead exhaust (only from burning engines) and the feedstock for rearrangement are supplied externally. */
@@ -61,7 +49,7 @@ public final class SurvivalReachabilityGameTests {
     public static final List<Extension> EXTENSIONS = new java.util.concurrent.CopyOnWriteArrayList<>();
     /** Loads each addon's extension class by name, so the audit runs with whichever addons are installed. */
     private static void loadExtensions() {
-        for (String addon : List.of("Atomics", "Logistics"))
+        for (String addon : List.of("Logistics"))
             try { Class.forName("net.createplant." + addon.toLowerCase() + ".gametest." + addon + "SurvivalExtension"); } catch (ClassNotFoundException absent) { }
     }
 
@@ -94,7 +82,7 @@ public final class SurvivalReachabilityGameTests {
     private static boolean equipmentFor(Recipe<?> recipe, Set<Item> reached) {
         for (var extension : EXTENSIONS) { var handled = extension.equipment(recipe, reached); if (handled != null) return handled; }
         if (recipe instanceof PressureReactionRecipe reaction)
-            return reaction.module()==net.createplant.chemistry.ReactorModule.ABSORBER ? has(reached, "reaction_tower", "reactor_separator_core") : has(reached, "stirred_tank", "vessel_stirrer");
+            return has(reached, "stirred_tank", "vessel_stirrer");
         if (recipe instanceof net.createplant.recipe.ClarifyingRecipe) return has(reached, "clarifier_center_drive", "tank_casing", "clarifier_feed_port");
         if (recipe instanceof net.createplant.recipe.EntrainedGasificationRecipe)
             return reached.contains(com.simibubi.create.AllBlocks.BLAZE_BURNER.asItem())
@@ -254,8 +242,8 @@ public final class SurvivalReachabilityGameTests {
             .filter(id -> !items.contains(BuiltInRegistries.ITEM.get(id)))
             .map(ResourceLocation::toString).sorted().toList();
         var upstream = REPORT_ONLY_ITEMS.stream().filter(id -> !items.contains(item(id))).sorted().toList();
-        try { java.nio.file.Files.writeString(java.nio.file.Path.of("survival-production-audit.json"), new com.google.gson.GsonBuilder().setPrettyPrinting().create().toJson(java.util.Map.of("ordinary", missing, "nuclear", upstream, "creativeOnly", CREATIVE_ONLY, "legacyOnly", LEGACY_ONLY))); } catch (java.io.IOException error) { throw new RuntimeException(error); }
-        helper.assertTrue(missing.isEmpty(), "Survival-unreachable ordinary items: " + missing + "; unavailable nuclear prerequisites: " + upstream);
+        try { java.nio.file.Files.writeString(java.nio.file.Path.of("survival-production-audit.json"), new com.google.gson.GsonBuilder().setPrettyPrinting().create().toJson(java.util.Map.of("ordinary", missing, "upstream", upstream, "creativeOnly", CREATIVE_ONLY, "legacyOnly", LEGACY_ONLY))); } catch (java.io.IOException error) { throw new RuntimeException(error); }
+        helper.assertTrue(missing.isEmpty(), "Survival-unreachable ordinary items: " + missing + "; unavailable upstream prerequisites: " + upstream);
         helper.succeed();
     }
 }

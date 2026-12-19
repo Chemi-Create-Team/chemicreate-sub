@@ -47,9 +47,9 @@ public class FacilityConstructorScreen extends SchematicannonScreen {
                 .bounds(leftPos + 234, topPos + 22 + kind.ordinal() * 16, 140, 15).build()));
             kinds.getLast().visible = AssemblyPlan.available(kind);
         }
-        for (int i = 0; i < AssemblyPlan.sizes(AssemblyPlan.Kind.RBMK).size(); i++) {
+        for (int i = 0; i < AssemblyPlan.sizes(AssemblyPlan.Kind.COOLING_TOWER).size(); i++) {
             int index = i;
-            sizes.add(addRenderableWidget(Button.builder(Component.literal(AssemblyPlan.sizes(AssemblyPlan.Kind.RBMK).get(i).toString()), button -> select(10 + index))
+            sizes.add(addRenderableWidget(Button.builder(Component.literal(AssemblyPlan.sizes(AssemblyPlan.Kind.COOLING_TOWER).get(i).toString()), button -> select(10 + index))
                 .bounds(leftPos + 234 + i * 28, topPos + 119, 26, 20).build()));
         }
         for (int i = 0; i < 2; i++) {
@@ -85,7 +85,7 @@ public class FacilityConstructorScreen extends SchematicannonScreen {
             button.active = be.canConfigure() && (i == 0 ? be.sizeIndex() > 0 : be.sizeIndex() < AssemblyPlan.sizes(be.kind()).size() - 1);
         }
         for (int i = 0; i < heights.size(); i++) {
-            heights.get(i).visible = be.kind() == AssemblyPlan.Kind.RBMK || be.kind().isCircularTank();
+            heights.get(i).visible = be.kind().isCircularTank();
             heights.get(i).setMessage(Component.literal(be.kind().heights().get(i).toString()));
             heights.get(i).active = be.canConfigure() && i != be.heightIndex();
         }
@@ -109,12 +109,12 @@ public class FacilityConstructorScreen extends SchematicannonScreen {
         graphics.fill(x + 1, y + 1, x + 159, y + 217, 0xFFDBD6C9);
         graphics.fill(x + 3, y + 3, x + 157, y + 215, 0xFFB8B4A8);
         graphics.drawString(font, Component.translatable("menu.create_kombinat.facility_constructor.facility"), x + 10, y + 10, 0x383830, false);
-        String label = be.kind().isCircularTank() ? "basin_diameter" : be.kind() == AssemblyPlan.Kind.RBMK ? "diameter" : "width";
+        String label = be.kind().isCircularTank() ? "basin_diameter" : "width";
         graphics.drawString(font, Component.translatable("menu.create_kombinat.facility_constructor." + label, be.selectedSize()), x + 10, y + 104, 0x383830, false);
-        if (be.kind().isCircularTank())
+        if (be.kind().isCircularTank()) {
             graphics.drawCenteredString(font, Component.literal(Integer.toString(be.selectedSize())), x + 80, y + 125, 0xFFFFFF);
-        if (be.kind() == AssemblyPlan.Kind.RBMK || be.kind().isCircularTank())
-            graphics.drawString(font, Component.translatable("menu.create_kombinat.facility_constructor." + (be.kind().isCircularTank() ? "basin_height" : "core_height"), be.planHeight()), x + 10, y + 145, 0x383830, false);
+            graphics.drawString(font, Component.translatable("menu.create_kombinat.facility_constructor.basin_height", be.planHeight()), x + 10, y + 145, 0x383830, false);
+        }
         var dimensions = be.dimensions();
         graphics.drawString(font, Component.translatable("menu.create_kombinat.facility_constructor.dimensions", dimensions.width(), dimensions.depth(), dimensions.height()), x + 10, y + 187, 0x383830, false);
         graphics.drawString(font, Component.translatable("menu.create_kombinat.facility_constructor." + (be.canConfigure() ? "preview" : "stop_to_configure")), x + 10, y + 202, 0x383830, false);

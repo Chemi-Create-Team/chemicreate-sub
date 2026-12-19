@@ -63,9 +63,6 @@ public final class WorldLiquidBlock extends LiquidBlock {
     private ItemStack pickup(LevelAccessor accessor, BlockPos pos, BlockState state, java.util.function.Predicate<FluidStack> holds) {
         if (!state.getFluidState().isSource()) return ItemStack.EMPTY;
         FluidStack fluid = new FluidStack(state.getFluidState().getType(), 1000);
-        if (accessor instanceof net.minecraft.server.level.ServerLevel level) {
-            net.createplant.safety.RadiationHooks.get().stampWorldFluid(level, pos, fluid);
-        }
         if (!holds.test(fluid)) return ItemStack.EMPTY;
         ItemStack bucket = CEWorldFluids.bucket(fluid);
         if (bucket.isEmpty()) return ItemStack.EMPTY;

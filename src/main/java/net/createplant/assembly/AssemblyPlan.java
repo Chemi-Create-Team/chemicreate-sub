@@ -12,17 +12,16 @@ import net.minecraft.world.level.block.state.BlockState;
  */
 public final class AssemblyPlan {
     public enum Kind {
-        RBMK("rbmk"), FUSION("fusion"), COOLING_TOWER("cooling_tower"), CLARIFIER("clarifier"), CASING_TANK("casing_tank");
+        COOLING_TOWER("cooling_tower"), CLARIFIER("clarifier"), CASING_TANK("casing_tank");
 
         public final String id;
         Kind(String id) { this.id = id; }
-        public boolean hasServiceCrane() { return this == RBMK || this == FUSION; }
-        public boolean addonOwned() { return hasServiceCrane() || this == COOLING_TOWER; }
+        public boolean addonOwned() { return this == COOLING_TOWER; }
         public boolean isCircularTank() { return this == CLARIFIER || this == CASING_TANK; }
         public List<Integer> heights() { return isCircularTank() ? net.createplant.block.WetProcessStructure.CLARIFIER_HEIGHTS : CORE_HEIGHTS; }
     }
 
-    /** Core heights (blocks) of the RBMK plans: compact and full. */
+    /** Heights (blocks) of the addon-owned plans: compact and full. */
     public static final List<Integer> CORE_HEIGHTS = List.of(3, 7);
 
     /** What an addon supplies for a facility kind whose blocks it owns. */
@@ -41,7 +40,7 @@ public final class AssemblyPlan {
 
     public static List<Integer> sizes(Kind kind) {
         return switch (kind) {
-            case RBMK, FUSION, COOLING_TOWER -> ADDON.containsKey(kind) ? ADDON.get(kind).sizes() : List.of(0);
+            case COOLING_TOWER -> ADDON.containsKey(kind) ? ADDON.get(kind).sizes() : List.of(0);
             case CLARIFIER, CASING_TANK -> net.createplant.block.WetProcessStructure.CLARIFIER_WIDTHS;
         };
     }
@@ -57,7 +56,7 @@ public final class AssemblyPlan {
     public static List<Target> targets(Kind kind, BlockPos base, Direction facing, int size, int coreHeight) {
         if (!sizes(kind).contains(size) || !kind.heights().contains(coreHeight)) throw new IllegalArgumentException("Unsupported facility dimensions");
         return switch (kind) {
-            case RBMK, FUSION, COOLING_TOWER -> {
+            case COOLING_TOWER -> {
                 var plan = ADDON.get(kind);
                 if (plan == null) throw new IllegalArgumentException("Facility kind not installed");
                 yield plan.targets(base, facing, size, coreHeight);
@@ -67,8 +66,8 @@ public final class AssemblyPlan {
     }
 
     public static String fileName(Kind kind, Direction facing, int size, int coreHeight) {
-        return kind.id + (kind.hasServiceCrane() ? "_crane_" : kind == Kind.CLARIFIER ? "_casing_" : "_") + size
-            + (kind == Kind.RBMK || kind.isCircularTank() ? "_h" + coreHeight : "") + "_" + facing.getSerializedName() + ".nbt";
+        return kind.id + (kind == Kind.CLARIFIER ? "_casing_" : "_") + size
+            + (kind.isCircularTank() ? "_h" + coreHeight : "") + "_" + facing.getSerializedName() + ".nbt";
     }
 
     public static Dimensions dimensions(Kind kind, int size, int height) {

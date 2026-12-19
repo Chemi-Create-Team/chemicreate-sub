@@ -33,7 +33,6 @@ public record ReactionThermochemistry(double enthalpy,double entropy,double heat
         // Irreversible at working temperature: only the rate follows the temperature.
         Map.entry("oxidize_carbon_monoxide",rate(-283000,-86.5,80000,565.57)),
         Map.entry("oxidize_ammonia",rate(-226300,44.7,60000,508.77)),
-        Map.entry("oxidize_ethylene",rate(-105000,-79.5,65000,755.83)),
         Map.entry("iron_ft_synthesis",rate(-165000,-170,85000,749.54)),
         Map.entry("cobalt_ft_synthesis",rate(-165000,-170,100000,741.71)));
 

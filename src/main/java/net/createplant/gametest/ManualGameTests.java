@@ -12,10 +12,10 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @GameTestHolder(CreatePlant.MOD_ID) @PrefixGameTestTemplate(false)
 public class ManualGameTests {
     private static final String[] GUIDE = {"root", "dispatch", "vessel", "electrolysis", "sulfuric_acid", "leaching", "zirconia", "nickel",
-        "stainless_steel", "power", "nuclear", "fusion", "plastic", "compressor", "fertilizer", "mining"};
+        "stainless_steel", "power", "plastic", "compressor", "fertilizer", "mining"};
 
     /** Guide steps an addon ships, with an item that shows the addon is installed. */
-    private static final java.util.Map<String, String> ADDON_GUIDE = java.util.Map.of("dispatch", "industrial_arm", "mining", "industrial_arm", "nuclear", "gas_centrifuge", "fusion", "gas_centrifuge");
+    private static final java.util.Map<String, String> ADDON_GUIDE = java.util.Map.of("dispatch", "industrial_arm", "mining", "industrial_arm");
     private static boolean installed(String marker) { return marker != null && net.minecraft.core.registries.BuiltInRegistries.ITEM.containsKey(CreatePlant.location(marker)); }
 
     @GameTest(template = "test_reactor")

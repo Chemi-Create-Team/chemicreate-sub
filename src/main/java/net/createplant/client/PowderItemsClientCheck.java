@@ -19,13 +19,13 @@ import net.minecraft.world.item.Items;
 final class PowderItemsClientCheck {
     private static final List<String> POWDERS = List.of(
         "ammonium_nitrate", "ammonium_sulfate", "anfo",
-        "borax", "carbon_powder", "cement_powder", "chromium_oxide", "depleted_uranium_dioxide",
-        "enriched_uranium_dioxide", "ground_clinker", "gypsum",
-        "iron_oxide_red", "molybdenum_blue", "molybdenum_trioxide", "mox_powder",
-        "nickel_oxide", "nickel_titanium_yellow", "plutonium_dioxide", "pvc_resin",
+        "borax", "carbon_powder", "cement_powder", "chromium_oxide",
+        "ground_clinker", "gypsum",
+        "iron_oxide_red", "molybdenum_blue", "molybdenum_trioxide",
+        "nickel_oxide", "nickel_titanium_yellow", "pvc_resin",
         "salt", "sulfur_dust", "titanium_dioxide",
-        "treatment_sludge", "uranium_dioxide", "uranium_tetrafluoride",
-        "uranium_trioxide", "water_treatment_flocculant", "yellowcake", "zirconia", "compact_uranium_dioxide",
+        "treatment_sludge",
+        "water_treatment_flocculant", "zirconia",
         "zirconium_sulfate_hydrate", "zirconyl_sulfate", "titanyl_sulfate_hydrate", "iron_sulfate_hydrate", "copper_sulfate_crystals", "zinc_sulfate_hydrate", "tin_sulfate_crystals", "lead_chloride_crystals", "caustic_soda_flakes", "ammonium_chloride_crystals");
     private static ContainerScreen screen;
     private static int ticks;

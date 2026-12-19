@@ -30,7 +30,6 @@ public final class CESharedChemicals {
     public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> SULFUROUS_ACID = stream("sulfurous_acid", 0xCCDCE0C4);
     public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> HYDROGEN_FLUORIDE = stream("hydrogen_fluoride", 0x99DCE6D8);
     public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> PHOSPHORIC_ACID = liquid("phosphoric_acid", 0xDDD1CFB8);
-    public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> BUTYRALDEHYDE = liquid("butyraldehyde", 0xCCD4CCAE);
 
     private CESharedChemicals() { }
 

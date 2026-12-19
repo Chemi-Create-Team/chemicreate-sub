@@ -8,7 +8,7 @@ F=R/'tools/data'
 def write(path,value):
     path.parent.mkdir(parents=True,exist_ok=True)
     path.write_text(json.dumps(value,ensure_ascii=False,indent=2)+'\n')
-for name in ('building_materials_lang','water_treatment_lang','fusion_fuel_lang','industrial_expansion_lang'):
+for name in ('building_materials_lang','water_treatment_lang','industrial_expansion_lang'):
     path=F/(name+'.json')
     if not path.exists():continue
     for lang,strings in json.loads(path.read_text()).items():
@@ -22,7 +22,7 @@ for name in ('building_materials_powders','water_treatment_powders'):
         for category,entries in json.loads(path.read_text()).items():data.setdefault(category,{}).update(entries)
 write(manifest,data)
 target=A/'ponder/tutorials.json';data=json.loads(target.read_text())
-for name in ('fusion_fuel_ponder','industrial_expansion_tutorials'):
+for name in ('industrial_expansion_tutorials',):
     path=F/(name+'.json')
     if path.exists():
         for entry in json.loads(path.read_text()):

@@ -6,7 +6,6 @@ from pathlib import Path
 ASSETS = Path(__file__).resolve().parents[1] / 'src/main/resources/assets/create_kombinat'
 TEXTS = {
     'reactor_circulation': ('Reactor hums', '原子炉の運転音'),
-    'fusion_drive': ('Fusion reactor hums', '核融合炉の運転音'),
     'turbine_high': ('High-pressure turbine spins', '高圧タービンが回転する'),
     'turbine_low': ('Low-pressure turbine spins', '低圧タービンが回転する'),
     'compressor': ('Compressor thumps', '圧縮機の打音', '压缩机发出冲击声'),
@@ -21,7 +20,6 @@ TEXTS = {
     'boiler': ('Boiler water boils', 'ボイラーの水が沸騰する', '锅炉中的水在沸腾'),
     'coldbox': ('Cryogenic cold box runs', '極低温分離装置が作動する', '深冷分离装置正在运行'),
     'shell_exchanger': ('Fluid runs through the shell-and-tube exchanger', 'シェル＆チューブ熱交換器に流体が流れる', '流体流过管壳式换热器'),
-    'absorber': ('Gas bubbles through the absorption vessel', '吸収槽でガスが泡立つ', '气体在吸收槽中鼓泡'),
     'packed_tower': ('Fluid trickles through the absorption tower', '吸収塔の内部を液体が流れる', '液体流过吸收塔'),
     'reaction_tower': ('Reaction tower processes gas', '反応塔の中を気体が通る', '气体通过反应塔'),
     'vertical_separator': ('Gas and liquid separate in the tower', '気液分離塔で液体が滴る', '液体在气液分离塔中滴落'),
@@ -34,7 +32,6 @@ TEXTS = {
     'waste_melter': ('Waste melter hums', '廃棄物溶融炉が低く唸る', '废料熔炉低鸣'),
     'solvent_extractor': ('Solvent extraction mixers turn', '溶媒抽出機が液を混ぜる', '溶剂萃取机正在搅拌'),
     'fuel_cell': ('Fuel cell generates power', '燃料電池の発電音', '燃料电池正在发电'),
-    'fusion_crane': ('Fusion service crane moves', '核融合炉保守クレーンが動く', '聚变堆检修起重机移动'),
     'quarry': ('Quarry drills and moves', 'クァーリーの掘削機構が動く', '采石机正在掘进'),
     'gasifier': ('Gasifier churns', 'ガス化炉の内部でガスが流れる', '气化炉内气体流动'),
     'motor_generator': ('Motor-generator hums', '電動発電機が唸る', '电动发电机嗡鸣'),

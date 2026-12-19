@@ -9,6 +9,10 @@ import com.simibubi.create.AllBlocks;
 import com.simibubi.create.content.processing.recipe.ProcessingOutput;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
+import mezz.jei.api.constants.VanillaTypes;
+import mezz.jei.api.ingredients.subtypes.ISubtypeInterpreter;
+import mezz.jei.api.ingredients.subtypes.UidContext;
+import mezz.jei.api.registration.ISubtypeRegistration;
 import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
@@ -24,6 +28,7 @@ import net.createplant.chemistry.DistillationProfile;
 import net.createplant.chemistry.ProcessModule;
 import net.createplant.chemistry.ProcessRecipe;
 import net.createplant.chemistry.ReactorModule;
+import net.createplant.item.FluidBottleHandler;
 import net.createplant.recipe.PressureReactionRecipe;
 import net.createplant.recipe.SprayingRecipe;
 import net.createplant.registry.*;
@@ -40,6 +45,7 @@ import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.SimpleFluidContent;
 
 /** Every conversion the plant's machines make has a category here; Create's own recipe types stay in Create's categories. */
 @JeiPlugin
@@ -54,7 +60,6 @@ public class CreatePlantJeiPlugin implements IModPlugin {
     private static List<Kind> kinds() {
         if (kinds == null) kinds = List.of(
             new Kind("stirred_reactor", "plant/reactor_plant_stirred", CEReactor.STIRRER.get(), CETransport.STIRRED_TANK.get(), CETransport.COVERED_STIRRED_TANK.get(), CEReactor.STIRRER.get(), AllBlocks.BLAZE_BURNER.get()),
-            new Kind("tray_reactor", "plant/uranium_preparation", CEReactor.TRAY.get(), CETransport.REACTION_TOWER.get(), CEReactor.TRAY.get(), AllBlocks.BLAZE_BURNER.get()),
             new Kind("reaction_vessel", "plant/reaction_tower", CEReactor.TRAY.get(), CETransport.REACTION_TOWER.get(), CEReactor.TRAY.get()),
             new Kind("fractionating_column", "plant/fractionating_column", CEDistillation.COLUMN.get(), CEDistillation.COLUMN.get()),
             new Kind("cell_electrolysis", "plant/electrolysis_cell", CEElectrolysis.CELL.get(), CEElectrolysis.CONTROLLER.get(), CEElectrolysis.ELECTRODE_PLATE.get(), CEElectrolysis.CELL.get()),
@@ -98,6 +103,34 @@ public class CreatePlantJeiPlugin implements IModPlugin {
         for (Kind kind : kinds) registration.addRecipeCatalysts(kind.type(), kind.catalysts());
     }
 
+    /** Each fluid in a bottle is its own entry. */
+    @Override public void registerItemSubtypes(ISubtypeRegistration registration) {
+        var byFluid = new ISubtypeInterpreter<ItemStack>() {
+            @Override public Object getSubtypeData(ItemStack stack, UidContext context) { return stack.get(CEFluidBottles.CONTENTS.get()); }
+            @Override public String getLegacyStringSubtypeInfo(ItemStack stack, UidContext context) {
+                var contents = stack.get(CEFluidBottles.CONTENTS.get());
+                return contents == null ? "" : net.minecraft.core.registries.BuiltInRegistries.FLUID.getKey(contents.getFluid()).toString();
+            }
+        };
+        registration.registerSubtypeInterpreter(CEFluidBottles.FLUID_BOTTLE.get(), byFluid);
+        registration.registerSubtypeInterpreter(CEFluidBottles.SPLASH_FLUID_BOTTLE.get(), byFluid);
+    }
+
+    /** The bottles are hidden from the creative tab, so one of each kind is added to the ingredient list here. */
+    private static List<ItemStack> fluidBottles() {
+        List<ItemStack> bottles = new ArrayList<>();
+        for (Fluid fluid : net.minecraft.core.registries.BuiltInRegistries.FLUID) {
+            var stack = new FluidStack(fluid, FluidBottleHandler.CAPACITY);
+            if (!fluid.isSource(fluid.defaultFluidState()) || !FluidBottleHandler.bottles(stack) || FluidBottleHandler.honey(stack)) continue;
+            for (var item : List.of(CEFluidBottles.FLUID_BOTTLE.get(), CEFluidBottles.SPLASH_FLUID_BOTTLE.get())) {
+                var bottle = new ItemStack(item);
+                bottle.set(CEFluidBottles.CONTENTS.get(), SimpleFluidContent.copyOf(stack));
+                bottles.add(bottle);
+            }
+        }
+        return bottles;
+    }
+
     @Override public void registerAdvanced(IAdvancedRegistration registration) {
         registration.addRecipeManagerPlugin(synthesisLinks);
     }
@@ -127,8 +160,7 @@ public class CreatePlantJeiPlugin implements IModPlugin {
         if (Minecraft.getInstance().level != null) {
             registration.addRecipes(type("cell_electrolysis"), ElectrolysisProcess.all().stream().filter(ElectrolysisProcess::electrowinning).map(recipe -> new PlantProcess(List.of(), List.of(f(recipe.feed(), recipe.input())), List.of(), List.of(new ItemStack(recipe.metal(), recipe.metalAmount())), List.of(f(recipe.recovered(), recipe.recoveredAmount())), note(recipe.metalAmount() == 4 ? "electrowinning_sx" : "electrowinning", Math.round(recipe.cycleWork() / 1000)))).toList());
         }
-        registration.addRecipes(type("stirred_reactor"), reactions(ReactorModule.STIRRED));
-        registration.addRecipes(type("tray_reactor"), reactions(ReactorModule.ABSORBER));
+        registration.addRecipes(type("stirred_reactor"), reactions());
         var sprayerItem = net.minecraft.core.registries.BuiltInRegistries.ITEM.getOptional(CreatePlant.location("chemical_sprayer"));
         if (sprayerItem.isPresent()) {
             var sprayer = sprayerItem.get().getDefaultInstance();
@@ -243,24 +275,24 @@ public class CreatePlantJeiPlugin implements IModPlugin {
         registration.addRecipes(type("process_cooling"), cooling);
     }
 
-    private static List<PlantProcess> reactions(ReactorModule module) {
+    private static List<PlantProcess> reactions() {
         List<PlantProcess> list = new ArrayList<>();
         var level = Minecraft.getInstance().level;
         if (level == null) return list;
         for (RecipeHolder<PressureReactionRecipe> holder : level.getRecipeManager().getAllRecipesFor(CERecipeTypes.PRESSURE_REACTION.<net.minecraft.world.item.crafting.RecipeInput, PressureReactionRecipe>getType())) {
             var recipe = holder.value();
             boolean heatOnly = recipe.module() == ReactorModule.NONE;
-            if (recipe.module() != module && !(module == ReactorModule.STIRRED && heatOnly)) continue;
+            if (recipe.module() != ReactorModule.STIRRED && !heatOnly) continue;
             List<List<ItemStack>> items = recipe.getIngredients().stream().map(ingredient -> Arrays.asList(ingredient.getItems())).toList();
             List<FluidStack> fluids = recipe.getFluidIngredients().stream().map(ingredient -> ingredient.getFluids()[0]).toList();
             int ticks = recipe.getProcessingDuration() > 0 ? recipe.getProcessingDuration() : 100;
-            Component conditions=note(heatOnly ? "heated_tank" : module==ReactorModule.ABSORBER ? "tray_reactor" : "stirred_reactor",ticks,Component.translatable("create."+recipe.getRequiredHeat().getTranslationKey()));
+            Component conditions=note(heatOnly ? "heated_tank" : "stirred_reactor",ticks,Component.translatable("create."+recipe.getRequiredHeat().getTranslationKey()));
             if(recipe.reactionHeat()!=0)conditions=conditions.copy().append(" · ").append(Component.translatable("reaction_heat.create_kombinat."+(recipe.reactionHeat()>0 ? "exothermic" : "endothermic")));
             var products = recipe.getRollableResults().stream().map(ProcessingOutput::getStack).toList();
             var entry = new PlantProcess(items, fluids, List.of(), products, recipe.getFluidResults(), conditions)
                 .withFluidOptions(recipe.getFluidIngredients().stream().map(ingredient->Arrays.asList(ingredient.getFluids())).toList());
             if (!heatOnly && items.size() + fluids.size() <= 6 && products.size() + recipe.getFluidResults().size() <= 6)
-                entry = entry.withConditions(ticks, recipe.getRequiredHeat(), module.minSections);
+                entry = entry.withConditions(ticks, recipe.getRequiredHeat(), ReactorModule.STIRRED.minSections);
             list.add(heatOnly ? entry.withConditions(ticks, recipe.getRequiredHeat(), 0) : entry);
         }
         return ordinaryRoutesFirst(list);
@@ -328,11 +360,9 @@ public class CreatePlantJeiPlugin implements IModPlugin {
             }
         }
         var level=Minecraft.getInstance().level;
-        for(var module:List.of(ReactorModule.STIRRED,ReactorModule.ABSORBER)) {
-            int expected=(int)level.getRecipeManager().getAllRecipesFor(CERecipeTypes.PRESSURE_REACTION.<net.minecraft.world.item.crafting.RecipeInput,PressureReactionRecipe>getType()).stream()
-                .filter(r->r.value().module()==module || module==ReactorModule.STIRRED && r.value().module()==ReactorModule.NONE).count();
-            if(counts.get(module==ReactorModule.STIRRED ? "stirred_reactor" : "tray_reactor")!=expected)throw new IllegalStateException("A pressure reaction is missing from JEI");
-        }
+        int expected=(int)level.getRecipeManager().getAllRecipesFor(CERecipeTypes.PRESSURE_REACTION.<net.minecraft.world.item.crafting.RecipeInput,PressureReactionRecipe>getType()).stream()
+            .filter(r->r.value().module()==ReactorModule.STIRRED || r.value().module()==ReactorModule.NONE).count();
+        if(counts.get("stirred_reactor")!=expected)throw new IllegalStateException("A pressure reaction is missing from JEI");
         try {java.nio.file.Files.writeString(java.nio.file.Path.of("recipe-trace-audit.json"),new com.google.gson.GsonBuilder().setPrettyPrinting().create().toJson(counts));}catch(java.io.IOException e){throw new RuntimeException(e);}
         org.slf4j.LoggerFactory.getLogger(CreatePlantJeiPlugin.class).info("RECIPE TRACE PASSED: H2 + N2 -> synthesis gas -> Haber-Bosch; recipe counts {}",counts);
     }
@@ -392,6 +422,7 @@ public class CreatePlantJeiPlugin implements IModPlugin {
     @Override
     public void onRuntimeAvailable(IJeiRuntime runtime) {
         synthesisLinks.runtime(runtime);
+        runtime.getIngredientManager().addIngredientsAtRuntime(VanillaTypes.ITEM_STACK, fluidBottles());
         if (Boolean.getBoolean("createplant.recipeTraceCheck") || Boolean.getBoolean("createplant.recipeScreenCheck")) checkRuntime = runtime;
         if (Boolean.getBoolean("createplant.recipeTraceCheck")) verifyRecipeTrace(runtime);
         if (Boolean.getBoolean("createplant.recipeAvailabilityCheck")) auditAvailability(runtime);

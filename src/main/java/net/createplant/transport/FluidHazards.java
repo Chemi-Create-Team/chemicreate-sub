@@ -22,16 +22,13 @@ public final class FluidHazards {
     public static final Properties ORDINARY = new Properties(293, FluidState.ATMOSPHERIC_PA, Corrosion.NONE, false);
     private static final Map<String, Corrosion> STRONG = Map.ofEntries(
         Map.entry("titanyl_sulfate_solution", Corrosion.HOT_ACID),
-        Map.entry("hydrogen_fluoride", Corrosion.FLUORIDE), Map.entry("uranium_hexafluoride", Corrosion.FLUORIDE),
-        Map.entry("enriched_uranium_hexafluoride", Corrosion.FLUORIDE), Map.entry("compact_enriched_uranium_hexafluoride", Corrosion.FLUORIDE),
-        Map.entry("depleted_uranium_hexafluoride", Corrosion.FLUORIDE),
+        Map.entry("hydrogen_fluoride", Corrosion.FLUORIDE),
         // Chlorine and the chlorides that carry it pit stainless steel; caustic solutions etch stoneware.
         Map.entry("chlorine", Corrosion.HALOGEN), Map.entry("hydrogen_chloride", Corrosion.HALOGEN), Map.entry("hydrochloric_acid", Corrosion.HALOGEN),
         Map.entry("sodium_hypochlorite_solution", Corrosion.HALOGEN),
         Map.entry("caustic_soda_solution", Corrosion.BASE));
     private static final Map<String, Properties> SPECIAL = Map.ofEntries(
         entry("nitric_acid",293,1,true,false), entry("nitrogen_dioxide",298,1,true,true),
-        entry("dissolved_spent_fuel",293,1,true,false), entry("plutonium_nitrate_solution",293,1,true,false), entry("high_level_raffinate",293,1,true,false),
         entry("phosphoric_acid",293,1,true,false),
         entry("contaminated_gas",293,1,false,true),
         entry("preheated_crude_oil",620,1,false,false), entry("compressed_air",293,12,false,true), entry("pressurised_hydrogen",293,12,false,true), entry("compressed_hydrogen",293,50,false,true), entry("hydrogen_gas",293,1,false,true), entry("oxygen_gas",293,1,false,true),
@@ -57,7 +54,7 @@ public final class FluidHazards {
         entry("warm_water",330,1,false,false), entry("wastewater",293,1,false,false),
         entry("hot_hydrotreater_effluent",650,16,true,false),
         entry("cooled_hydrotreater_effluent",310,16,true,false), entry("hydrogen_sulfide",293,1,true,true),
-        entry("liquid_ammonia",240,1,false,false), entry("ethylene_oxide",293,1,false,true), entry("hot_hydrocracker_effluent",690,16,true,false),
+        entry("liquid_ammonia",240,1,false,false), entry("hot_hydrocracker_effluent",690,16,true,false),
         entry("cooled_hydrocracker_effluent",310,16,true,false),
         entry("sulfur_dioxide",293,1,true,true), entry("sulfur_trioxide",293,1,true,true), entry("sulfuric_acid",293,1,true,false), entry("sulfurous_acid",293,1,true,false),
         entry("hydrogen_fluoride",293,1,true,true),
@@ -67,10 +64,6 @@ public final class FluidHazards {
         entry("zinc_leach_slurry",293,1,true,false), entry("tin_leach_slurry",293,1,true,false), entry("lead_leach_slurry",293,1,true,false),
         entry("dilute_sulfuric_acid",293,1,true,false),
         entry("copper_extraction_emulsion",293,1,true,false), entry("copper_strip_emulsion",293,1,true,false), entry("copper_electrolyte",293,1,true,false),
-        entry("uranyl_nitrate_solution",293,1,true,false),
-        entry("uranium_hexafluoride",340,1,true,true), entry("enriched_uranium_hexafluoride",340,1,true,true),
-        entry("compact_enriched_uranium_hexafluoride",340,1,true,true),
-        entry("depleted_uranium_hexafluoride",340,1,true,true),
         entry("brine",293,1,false,false), entry("chlorine",293,1,true,true), entry("liquid_chlorine",239,1,false,false), entry("liquid_sulfur_dioxide",263,1,false,false), entry("liquid_vinyl_chloride",260,1,false,false), entry("liquid_propylene",225,1,false,false), entry("caustic_soda_solution",293,1,true,false),
         entry("hydrogen_chloride",293,1,true,true), entry("hydrochloric_acid",293,1,true,false), entry("sodium_hypochlorite_solution",293,1,true,false),
         entry("ethylene_dichloride",293,1,false,false), entry("vinyl_chloride",293,1,false,true));

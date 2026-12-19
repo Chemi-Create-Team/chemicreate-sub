@@ -53,6 +53,17 @@ public class WorldLiquidGameTests {
     }
 
     @GameTest(template = "test_empty")
+    public static void aDispenserThrowsASplashFluidBottle(GameTestHelper h) {
+        var pos = h.absolutePos(new BlockPos(1, 2, 1));
+        var splash = new ItemStack(net.createplant.registry.CEFluidBottles.SPLASH_FLUID_BOTTLE.get(), 2);
+        var dispenser = dispenser(h, pos, splash);
+        activate(h, pos);
+        h.assertTrue(dispenser.getItem(0).getCount() == 1 && !h.getLevel().getEntitiesOfClass(net.createplant.item.ThrownFluidBottle.class, new AABB(pos).inflate(3)).isEmpty(),
+            "A dispenser throws a splash fluid bottle like a splash potion");
+        h.succeed();
+    }
+
+    @GameTest(template = "test_empty")
     public static void aGlassBottleTakesAnyFluidFromASpoutAndAnItemDrainEmptiesIt(GameTestHelper h) {
         var level = h.getLevel();
         var acid = new FluidStack(net.createplant.registry.CESharedChemicals.SULFURIC_ACID.get(), 1000);

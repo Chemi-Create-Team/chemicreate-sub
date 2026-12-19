@@ -55,7 +55,7 @@ public final class GasBellGameTests {
     private static FluidStack hydrogen(int amount) { return FluidThermal.at(new FluidStack(CEFluids.HYDROGEN_GAS.get(),amount),293.15); }
     private static FluidStack nitrogen(int amount) { return FluidThermal.at(new FluidStack(CEFluids.NITROGEN_GAS.get(),amount),310); }
 
-    @GameTest(template="test_rbmk",timeoutTicks=120)
+    @GameTest(template="test_platform",timeoutTicks=120)
     public static void nativeTankWidthsJoinWithoutRailsAnchorsOrGlue(GameTestHelper h) {
         for (int width=1;width<=3;width++) {
             var be=build(h.getLevel(),h.absolutePos(new BlockPos(1+(width-1)*6,5,3)),width,2);
@@ -65,7 +65,7 @@ public final class GasBellGameTests {
         }
         h.assertTrue(!BuiltInRegistries.BLOCK.containsKey(CreatePlant.location("gas_holder_anchor")) && !BuiltInRegistries.BLOCK.containsKey(CreatePlant.location("gas_holder_guide_rail")),"The obsolete anchor and rail are not registered");h.succeed();
     }
-    @GameTest(template="test_rbmk",timeoutTicks=160)
+    @GameTest(template="test_platform",timeoutTicks=160)
     public static void theInnerBellRisesFirstThenTheMiddleThenTheOuter(GameTestHelper h) {
         var be=holder(h);var inlet=port(h,be.getBlockPos());int third=full(inlet,hydrogen(1))/3;
         h.assertTrue(inlet.fill(hydrogen(third),SIMULATE)==third && be.gas().isEmpty() && be.offset()==0,"Simulation moves no gas or metal");
@@ -83,7 +83,7 @@ public final class GasBellGameTests {
         });
         h.runAfterDelay(155,()->{h.assertTrue(be.offset()==0 && be.gas().isEmpty(),"The three bells retract completely after pumping out");h.succeed();});
     }
-    @GameTest(template="test_rbmk",timeoutTicks=100)
+    @GameTest(template="test_platform",timeoutTicks=100)
     public static void theNativeTankItemPlacesACompleteThreeByThreeLayer(GameTestHelper h) {
         var be=build(h.getLevel(),h.absolutePos(BASE),3,2);var at=be.getBlockPos().offset(1,1,1);
         var player=h.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);player.setShiftKeyDown(false);
@@ -95,13 +95,13 @@ public final class GasBellGameTests {
             h.assertTrue(owner.getWidth()==3 && owner.getHeight()==3 && player.getMainHandItem().isEmpty(),"Nine survival items place exactly one complete 3x3 layer: "+owner.getWidth()+" / "+owner.getHeight()+" / "+player.getMainHandItem());h.succeed();
         });
     }
-    @GameTest(template="test_rbmk",timeoutTicks=220)
+    @GameTest(template="test_platform",timeoutTicks=220)
     public static void fourByFourLayersAndTelescopicStrokesWork(GameTestHelper h) { wideHolder(h,4); }
-    @GameTest(template="test_rbmk",timeoutTicks=220)
+    @GameTest(template="test_platform",timeoutTicks=220)
     public static void fiveByFiveLayersAndTelescopicStrokesWork(GameTestHelper h) { wideHolder(h,5); }
-    @GameTest(template="test_rbmk",timeoutTicks=220)
+    @GameTest(template="test_platform",timeoutTicks=220)
     public static void sixBySixLayersAndTelescopicStrokesWork(GameTestHelper h) { wideHolder(h,6); }
-    @GameTest(template="test_rbmk",timeoutTicks=220)
+    @GameTest(template="test_platform",timeoutTicks=220)
     public static void sevenBySevenLayersAndTelescopicStrokesWork(GameTestHelper h) { wideHolder(h,7); }
     private static void wideHolder(GameTestHelper h,int width) {
         var initial=build(h.getLevel(),h.absolutePos(BASE),width,2);var at=initial.getBlockPos();
@@ -141,7 +141,7 @@ public final class GasBellGameTests {
             h.assertTrue(be.gas().isEmpty() && be.offset()==0 && port(h,at).drain(1000,EXECUTE).isEmpty(),"A wide holder retracts completely without duplicating gas");h.succeed();
         });
     }
-    @GameTest(template="test_rbmk",timeoutTicks=430)
+    @GameTest(template="test_platform",timeoutTicks=430)
     public static void maximumWideHolderReloadsItsFullSizeAndFiniteGas(GameTestHelper h) {
         var be=build(h.getLevel(),h.absolutePos(BASE),7,8);var at=be.getBlockPos();var level=h.getLevel();
         h.assertTrue(be.getWidth()==7 && be.getHeight()==8 && be.capacity()==3136000,"The 7x7x8 maximum forms with its exact finite capacity");
@@ -162,7 +162,7 @@ public final class GasBellGameTests {
             });
         });
     }
-    @GameTest(template="test_rbmk",timeoutTicks=80)
+    @GameTest(template="test_platform",timeoutTicks=80)
     public static void eightWideDoesNotBecomeOneOversizedHolder(GameTestHelper h) {
         var be=build(h.getLevel(),h.absolutePos(BASE),8,2);
         h.runAfterDelay(25,()->{
@@ -173,7 +173,7 @@ public final class GasBellGameTests {
             h.succeed();
         });
     }
-    @GameTest(template="test_rbmk",timeoutTicks=100)
+    @GameTest(template="test_platform",timeoutTicks=100)
     public static void shrinkingRetiresACachedUpperFaceHandler(GameTestHelper h) {
         var be=holder(h);var at=be.getBlockPos();var member=at.above();
         var cached=h.getLevel().getCapability(Capabilities.FluidHandler.BLOCK,member,Direction.UP);h.assertTrue(cached!=null,"An internal top-facing handler initially exists");
@@ -185,44 +185,44 @@ public final class GasBellGameTests {
                 && cached.drain(1000,EXECUTE).isEmpty(),"A cached handler cannot bypass the newly sealed top face");h.succeed();
         });
     }
-    @GameTest(template="test_rbmk")
+    @GameTest(template="test_platform")
     public static void aSingleTankLayerDoesNotOperate(GameTestHelper h) {
         var be=build(h.getLevel(),h.absolutePos(BASE),3,1);
         h.assertTrue(!be.formed() && be.status().equals("height") && port(h,be.getBlockPos()).fill(hydrogen(1000),EXECUTE)==0,"At least two structural layers are required");h.succeed();
     }
-    @GameTest(template="test_rbmk")
+    @GameTest(template="test_platform")
     public static void aLiquidIsRefusedWithoutContamination(GameTestHelper h) {
         var be=holder(h);var inlet=port(h,be.getBlockPos());inlet.fill(hydrogen(10000),EXECUTE);var water=new FluidStack(net.minecraft.world.level.material.Fluids.WATER,4000);
         h.assertTrue(inlet.fill(water,SIMULATE)==0 && inlet.fill(water,EXECUTE)==0,"A liquid is refused without consuming it");
         h.assertTrue(be.gas().getFluid().is(CEFluids.HYDROGEN_GAS.get()) && be.gas().getFluidAmount()==10000,"Stored gas is unchanged");h.succeed();
     }
-    @GameTest(template="test_rbmk")
+    @GameTest(template="test_platform")
     public static void incompatibleOxygenCannotExplodeTheHolder(GameTestHelper h) {
         var be=holder(h);var inlet=port(h,be.getBlockPos());inlet.fill(hydrogen(10000),EXECUTE);var roof=be.sleeve(2);var oxygen=new FluidStack(CEFluids.OXYGEN_GAS.get(),1000);
         h.assertTrue(inlet.fill(oxygen,SIMULATE)==0 && inlet.fill(oxygen,EXECUTE)==0,"Oxygen cannot mix into stored hydrogen");
         h.assertTrue(roof.isAlive() && be.gas().getFluidAmount()==10000,"Refusal cannot destroy the holder");h.succeed();
     }
-    @GameTest(template="test_rbmk",timeoutTicks=100)
+    @GameTest(template="test_platform",timeoutTicks=100)
     public static void gasRefusalRemainsSafeAfterReload(GameTestHelper h) {
         var be=holder(h);var inlet=port(h,be.getBlockPos());inlet.fill(hydrogen(10000),EXECUTE);inlet.fill(new FluidStack(CEFluids.OXYGEN_GAS.get(),5000),EXECUTE);
         var saved=be.saveWithoutMetadata(h.getLevel().registryAccess());be.loadWithComponents(saved,h.getLevel().registryAccess());
         h.runAfterDelay(5,()->{h.assertTrue(be.gas().getFluid().is(CEFluids.HYDROGEN_GAS.get()) && be.gas().getFluidAmount()==10000,"Refused inflow and reload preserve the original gas");h.assertTrue(inlet.fill(new FluidStack(CEFluids.OXYGEN_GAS.get(),1000),EXECUTE)==0 && be.sleeve(2).isAlive(),"Refusal stays safe after reload");h.succeed();});
     }
-    @GameTest(template="test_rbmk")
+    @GameTest(template="test_platform")
     public static void aSecondGasJoinsWhatRemainsAndAFuelRefusesOxygen(GameTestHelper h) {
         var be=holder(h);var inlet=port(h,be.getBlockPos());inlet.fill(hydrogen(1000),EXECUTE);inlet.drain(999,EXECUTE);
         h.assertTrue(inlet.fill(nitrogen(1000),EXECUTE)==1000 && be.gas().getFluidAmount()==1001,"A different gas joins the remainder as a mixture");
         h.assertTrue(inlet.fill(new FluidStack(CEFluids.OXYGEN_GAS.get(),1000),EXECUTE)==0,"A mixture with a fuel in it still refuses oxygen");
         inlet.drain(1001,EXECUTE);h.assertTrue(be.gas().isEmpty() && inlet.fill(new FluidStack(CEFluids.OXYGEN_GAS.get(),1000),EXECUTE)==1000,"An empty holder accepts the next gas");h.succeed();
     }
-    @GameTest(template="test_rbmk")
+    @GameTest(template="test_platform")
     public static void nativeShiftWrenchPurgesThroughAnyMember(GameTestHelper h) {
         var be=holder(h);port(h,be.getBlockPos()).fill(nitrogen(1000),EXECUTE);var at=be.getBlockPos().offset(2,1,0);
         var player=h.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);player.setItemInHand(InteractionHand.MAIN_HAND,AllItems.WRENCH.asStack());player.setShiftKeyDown(true);
         player.getMainHandItem().useOn(new UseOnContext(player,InteractionHand.MAIN_HAND,new BlockHitResult(Vec3.atCenterOf(at),Direction.NORTH,at,false)));player.setShiftKeyDown(false);
         h.assertTrue(h.getLevel().getBlockState(at).is(CEGasBell.TANK.get()) && be.gas().isEmpty(),"A member purges the shared gas instead of being picked up while charged");h.succeed();
     }
-    @GameTest(template="test_rbmk",timeoutTicks=160)
+    @GameTest(template="test_platform",timeoutTicks=160)
     public static void anObstacleStopsTheRoofAndRemovalRestartsIt(GameTestHelper h) {
         var be=holder(h);var at=be.getBlockPos();var obstruction=at.offset(1,5,1);h.getLevel().setBlock(obstruction,Blocks.STONE.defaultBlockState(),3);
         int half=full(port(h,at),hydrogen(1))/2;port(h,at).fill(hydrogen(half),EXECUTE);
@@ -232,7 +232,7 @@ public final class GasBellGameTests {
         });
         h.runAfterDelay(95,()->{h.assertTrue(Math.abs(be.offset()-3.75)<1e-3 && be.status().equals("ready"),"The same three bells resume after clearing the path");h.succeed();});
     }
-    @GameTest(template="test_rbmk",timeoutTicks=180)
+    @GameTest(template="test_platform",timeoutTicks=180)
     public static void aNativeMechanicalPumpKeepsIncompatibleGasAtTheSource(GameTestHelper h) {
         var be=holder(h);var at=be.getBlockPos();var level=h.getLevel();port(h,at).fill(hydrogen(10000),EXECUTE);
         level.setBlock(at.below(),AllBlocks.MECHANICAL_PUMP.getDefaultState().setValue(BlockStateProperties.FACING,Direction.UP),3);level.setBlock(at.below(2),net.createplant.registry.CETransport.IRON_TANK.get().defaultBlockState(),3);
@@ -240,7 +240,7 @@ public final class GasBellGameTests {
         h.onEachTick(()->((KineticBlockEntity)level.getBlockEntity(at.below())).setSpeed(32));h.runAfterDelay(3,()->((KineticBlockEntity)level.getBlockEntity(at.below())).onSpeedChanged(0));
         h.runAfterDelay(120,()->{h.assertTrue(source.getFluidAmount()==8000 && be.gas().getFluidAmount()==10000,"Refused inflow stays at the source without loss");h.succeed();});
     }
-    @GameTest(template="test_rbmk",timeoutTicks=80)
+    @GameTest(template="test_platform",timeoutTicks=80)
     public static void anEmptyObstructedHolderDoesNotLatchAfterPurging(GameTestHelper h) {
         var be=holder(h);var at=be.getBlockPos();var obstruction=at.offset(1,3,1);var inlet=port(h,at);
         h.getLevel().setBlock(obstruction,Blocks.STONE.defaultBlockState(),3);inlet.fill(nitrogen(4000),EXECUTE);
@@ -250,7 +250,7 @@ public final class GasBellGameTests {
         });
         h.runAfterDelay(20,()->{h.assertTrue(be.status().equals("ready") && inlet.fill(nitrogen(1000),EXECUTE)==1000,"Clearing the obstruction resumes an empty holder without a stuck interlock");h.succeed();});
     }
-    @GameTest(template="test_rbmk",timeoutTicks=160)
+    @GameTest(template="test_platform",timeoutTicks=160)
     public static void allThreeNativeCollisionBodiesSurviveNbtExactlyOnce(GameTestHelper h) {
         var be=holder(h);var at=be.getBlockPos();var level=h.getLevel();int half=full(port(h,at),nitrogen(1))/2;port(h,at).fill(nitrogen(half),EXECUTE);
         h.runAfterDelay(40,()->{
@@ -265,7 +265,7 @@ public final class GasBellGameTests {
             });
         });
     }
-    @GameTest(template="test_rbmk",timeoutTicks=150)
+    @GameTest(template="test_platform",timeoutTicks=150)
     public static void addingATankLayerPreservesTheGasWithoutCloningBodies(GameTestHelper h) {
         var be=build(h.getLevel(),h.absolutePos(BASE),1,2);var at=be.getBlockPos();port(h,at).fill(nitrogen(8000),EXECUTE);
         h.runAfterDelay(30,()->h.getLevel().setBlock(at.above(2),CEGasBell.TANK.get().defaultBlockState(),3));
@@ -276,7 +276,7 @@ public final class GasBellGameTests {
             h.assertTrue(count==3 && Math.abs(owner.offset()-7.5*8000/owner.capacity())<1e-3,"Resizing recreates exactly three correctly positioned bodies: "+count+" / "+owner.offset());h.succeed();
         });
     }
-    @GameTest(template="test_rbmk",timeoutTicks=140)
+    @GameTest(template="test_platform",timeoutTicks=140)
     public static void theMovingRoofCarriesARealEntity(GameTestHelper h) {
         var be=holder(h);var at=be.getBlockPos();var pig=EntityType.PIG.create(h.getLevel());pig.setNoAi(true);pig.setPos(at.getX()+1.5,at.getY()+3.4,at.getZ()+1.5);h.getLevel().addFreshEntity(pig);
         h.runAfterDelay(8,()->port(h,at).fill(nitrogen(be.capacity()/2),EXECUTE));
@@ -284,7 +284,7 @@ public final class GasBellGameTests {
             h.assertTrue(pig.isAlive() && pig.getY()>at.getY()+6.7,"Create's native roof collision lifts an actual entity: "+pig.getY()+" base="+at.getY());h.succeed();
         });
     }
-    @GameTest(template="test_rbmk")
+    @GameTest(template="test_platform")
     public static void cachedPortsAndRealRecipesCannotCreateFreeGasOrWater(GameTestHelper h) {
         var be=holder(h);var at=be.getBlockPos();var inlet=port(h,at);int capacity=full(inlet,nitrogen(1));h.assertTrue(capacity==(int)Math.floor(be.gas().volumeCapacity()*net.createplant.thermal.ThermalFluidTank.gasPerVolume(GasHolderBlockEntity.PRESSURE,net.createplant.thermal.FluidState.kelvin(nitrogen(1)))) && inlet.fill(nitrogen(capacity+1000),EXECUTE)==capacity,"The holder takes only its ideal-gas quota");
         h.getLevel().removeBlock(at.east(),false);h.assertTrue(inlet.fill(nitrogen(1000),EXECUTE)==0 && inlet.drain(1000,EXECUTE).isEmpty(),"A broken structure retires its cached port");

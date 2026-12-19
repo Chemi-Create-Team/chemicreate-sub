@@ -5330,7 +5330,6 @@
     "size": 11,
     "height": 9,
     "components": [
-      "ethylene_glycol_bucket",
       "chlorine_bucket",
       "propylene_bucket",
       "sulfur_dioxide_bucket",

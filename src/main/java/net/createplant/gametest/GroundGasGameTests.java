@@ -17,7 +17,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 @ExplicitGameTest @GameTestHolder(CreatePlant.MOD_ID) @PrefixGameTestTemplate(false)
 public class GroundGasGameTests {
-    @GameTest(template = "test_rbmk", batch = "ground_gas_tube", timeoutTicks = 180)
+    @GameTest(template = "test_platform", batch = "ground_gas_tube", timeoutTicks = 180)
     public static void anOpenTubeFillsAndSpillsOverTheRim(GameTestHelper h) {
         var base = new BlockPos(5, 4, 5);
         for (int z = -4; z <= 4; z++)
@@ -44,7 +44,7 @@ public class GroundGasGameTests {
         });
     }
 
-    @GameTest(template = "test_rbmk", batch = "ground_gas_pit", timeoutTicks = 440)
+    @GameTest(template = "test_platform", batch = "ground_gas_pit", timeoutTicks = 440)
     public static void aSmallReleaseStaysInThePitUntilMoreGasReachesIt(GameTestHelper h) {
         var base = new BlockPos(5, 4, 5);
         for (int z = -3; z <= 3; z++)
@@ -74,7 +74,7 @@ public class GroundGasGameTests {
         });
     }
 
-    @GameTest(template = "test_rbmk", batch = "ground_gas_wide_pit", timeoutTicks = 240)
+    @GameTest(template = "test_platform", batch = "ground_gas_wide_pit", timeoutTicks = 240)
     public static void aWidePitNeedsEnoughGasAcrossTheWholeLayerBeforeSpilling(GameTestHelper h) {
         var base = new BlockPos(5, 4, 5);
         for (int z = -3; z <= 4; z++)

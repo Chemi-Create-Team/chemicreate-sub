@@ -35,7 +35,7 @@ public final class MixtureClientCheck {
     private static boolean reportWritten;
     private static final BlockPos SOURCE = new BlockPos(0, 80, 0), TARGET = new BlockPos(8, 80, 0), MOTOR = new BlockPos(3, 80, 1);
     private static final MixtureContents EXPECTED = new MixtureContents(Map.of(ResourceLocation.withDefaultNamespace("water"), 2500,
-        CreatePlant.location("ethylene_glycol"), 2500, ResourceLocation.fromNamespaceAndPath("createdieselgenerators", "ethanol"), 2500,
+        CreatePlant.location("methanol"), 2500, ResourceLocation.fromNamespaceAndPath("createdieselgenerators", "ethanol"), 2500,
         ResourceLocation.fromNamespaceAndPath("createdieselgenerators", "plant_oil"), 2500));
     private MixtureClientCheck() { }
     @SubscribeEvent public static void key(InputEvent.Key event) {

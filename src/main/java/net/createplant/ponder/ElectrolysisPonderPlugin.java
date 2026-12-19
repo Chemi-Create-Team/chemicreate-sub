@@ -171,7 +171,7 @@ public class ElectrolysisPonderPlugin implements PonderPlugin {
 
 
 
-        helper.forComponents(CreatePlant.location("stirred_tank"), com.simibubi.create.AllBlocks.FLUID_TANK.getId(), CreatePlant.location("ethylene_glycol_bucket"))
+        helper.forComponents(CreatePlant.location("stirred_tank"), com.simibubi.create.AllBlocks.FLUID_TANK.getId(), CreatePlant.location("methanol_bucket"))
             .addStoryBoard("plant/chemical_mixtures", MixturePonderScenes::mixing);
     }
 }

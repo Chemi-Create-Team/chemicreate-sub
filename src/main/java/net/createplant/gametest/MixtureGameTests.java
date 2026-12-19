@@ -26,14 +26,14 @@ import static net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction
 @GameTestHolder(CreatePlant.MOD_ID) @PrefixGameTestTemplate(false)
 public class MixtureGameTests {
     static final ResourceLocation WATER = ResourceLocation.withDefaultNamespace("water");
-    private static final ResourceLocation GLYCOL = CreatePlant.location("ethylene_glycol");
+    private static final ResourceLocation METHANOL = CreatePlant.location("methanol");
     private static final ResourceLocation ETHANOL = ResourceLocation.fromNamespaceAndPath("createdieselgenerators", "ethanol");
-    private static MixtureContents awkward() { return new MixtureContents(Map.of(WATER, 333, GLYCOL, 333, ETHANOL, 334)); }
+    private static MixtureContents awkward() { return new MixtureContents(Map.of(WATER, 333, METHANOL, 333, ETHANOL, 334)); }
     private static void same(GameTestHelper h, MixtureContents expected, FluidStack stack) { h.assertTrue(expected.equals(MixtureHelper.extractContents(stack)), "Exact component ledger: " + expected + " / " + stack.getComponentsPatch()); }
 
     @GameTest(template = "test_empty")
     public static void largestRemaindersConserveEveryComponentAcrossRepeatedDrains(GameTestHelper h) {
-        var normalized = new MixtureContents(Map.of(WATER, 10, GLYCOL, 0, ETHANOL, -1));
+        var normalized = new MixtureContents(Map.of(WATER, 10, METHANOL, 0, ETHANOL, -1));
         h.assertTrue(normalized.amounts().equals(Map.of(WATER, 10)), "Zero and negative entries normalize away");
         h.assertTrue(normalized.merge(normalized).totalAmount() == 20, "Merge adds absolute volumes");
         var original = awkward();
@@ -41,7 +41,7 @@ public class MixtureGameTests {
             var split = original.split(amount);
             h.assertTrue(split.extracted().totalAmount() == amount && split.remaining().totalAmount() == 1000 - amount && split.extracted().merge(split.remaining()).equals(original), "Every extraction conserves all IDs and mB: " + amount);
         }
-        var expected = original.split(100).extracted();h.assertTrue(expected.amounts().get(ETHANOL) == 34 && expected.amounts().get(WATER) == 33 && expected.amounts().get(GLYCOL) == 33, "The greatest remainder receives the extra millibucket");
+        var expected = original.split(100).extracted();h.assertTrue(expected.amounts().get(ETHANOL) == 34 && expected.amounts().get(WATER) == 33 && expected.amounts().get(METHANOL) == 33, "The greatest remainder receives the extra millibucket");
         var remaining = original;var collected = MixtureContents.EMPTY;
         while (remaining.totalAmount() > 0) { var split = remaining.split(1);collected = collected.merge(split.extracted());remaining = split.remaining(); }
         h.assertTrue(remaining.amounts().isEmpty() && collected.equals(original), "One thousand one-mB drains conserve each constituent");
@@ -59,7 +59,7 @@ public class MixtureGameTests {
         MixtureContents.STREAM_CODEC.encode(buffer, awkward());h.assertTrue(MixtureContents.STREAM_CODEC.decode(buffer).equals(awkward()), "Network codec round-trips integer volumes");buffer.release();
         int[] changes = {0};var tank = new MixtureFluidTank(1000, true, () -> changes[0]++);
         h.assertTrue(tank.fill(liquid, SIMULATE) == 1000 && tank.isEmpty() && changes[0] == 0, "Simulation does not change contents or notify owners");
-        tank.fill(new FluidStack(Fluids.WATER, 333), EXECUTE);tank.fill(new FluidStack(BuiltInRegistries.FLUID.get(GLYCOL), 333), EXECUTE);tank.fill(new FluidStack(BuiltInRegistries.FLUID.get(ETHANOL), 334), EXECUTE);same(h, awkward(), tank.getFluid());
+        tank.fill(new FluidStack(Fluids.WATER, 333), EXECUTE);tank.fill(new FluidStack(BuiltInRegistries.FLUID.get(METHANOL), 333), EXECUTE);tank.fill(new FluidStack(BuiltInRegistries.FLUID.get(ETHANOL), 334), EXECUTE);same(h, awkward(), tank.getFluid());
         h.assertTrue(changes[0] == 3 && tank.fill(liquid, EXECUTE) == 0, "Foreign fluid, mod fluid and water mix to exact capacity");
         var saved = tank.writeToNBT(h.getLevel().registryAccess(), new net.minecraft.nbt.CompoundTag());var restored = new MixtureFluidTank(1000, true, () -> {});restored.readFromNBT(h.getLevel().registryAccess(), saved);same(h, awkward(), restored.getFluid());
         var preview = restored.drain(100, SIMULATE);same(h, awkward().split(100).extracted(), preview);same(h, awkward(), restored.getFluid());
@@ -92,7 +92,7 @@ public class MixtureGameTests {
     public static void realNativePumpAndBranchesConserveAwkwardComponentVolumes(GameTestHelper h) {
         var at = new BlockPos(1, 2, 3);h.setBlock(at, CETransport.COVERED_STIRRED_TANK.get());
         var source = (StirredTankBlockEntity) h.getBlockEntity(at);source.getTankInventory().fill(new FluidStack(Fluids.WATER, 333), EXECUTE);
-        source.getTankInventory().fill(new FluidStack(BuiltInRegistries.FLUID.get(GLYCOL), 333), EXECUTE);source.getTankInventory().fill(new FluidStack(BuiltInRegistries.FLUID.get(ETHANOL), 334), EXECUTE);
+        source.getTankInventory().fill(new FluidStack(BuiltInRegistries.FLUID.get(METHANOL), 333), EXECUTE);source.getTankInventory().fill(new FluidStack(BuiltInRegistries.FLUID.get(ETHANOL), 334), EXECUTE);
         same(h, awkward(), source.getTankInventory().getFluid());
         for (int x = 2; x <= 6; x++) h.setBlock(new BlockPos(x, 2, 3), AllBlocks.FLUID_PIPE.getDefaultState().setValue(FluidPipeBlock.EAST, true).setValue(FluidPipeBlock.WEST, true));
         for (int z : new int[]{2, 4}) {
@@ -120,7 +120,7 @@ public class MixtureGameTests {
             var block = (net.minecraft.world.level.block.entity.BlockEntity & com.simibubi.create.foundation.blockEntity.IMultiBlockEntityContainer.Fluid) h.getBlockEntity(base);ConnectivityHandler.formMulti(block);
             var container = (com.simibubi.create.foundation.blockEntity.IMultiBlockEntityContainer.Fluid) block;
             h.assertTrue(container.getHeight() == 2, "Two storeys form the actual tank");
-            var original = new MixtureContents(Map.of(WATER, 3333, GLYCOL, 3333, ETHANOL, 3334));
+            var original = new MixtureContents(Map.of(WATER, 3333, METHANOL, 3333, ETHANOL, 3334));
             container.getTank(0).fill(MixtureHelper.createStack(original, false), EXECUTE);
             var saved = block.saveWithoutMetadata(h.getLevel().registryAccess());block.loadWithComponents(saved, h.getLevel().registryAccess());
             ConnectivityHandler.splitMulti(block);var combined = MixtureContents.EMPTY;
@@ -138,7 +138,7 @@ public class MixtureGameTests {
     public static void gogglesDisplayLinksAndTransportRatingsReadAllConstituents(GameTestHelper h) {
         var at = new BlockPos(3, 3, 3);h.setBlock(at, CETransport.COVERED_STIRRED_TANK.get());
         var vessel = (StirredTankBlockEntity) h.getBlockEntity(at);
-        var mixture = new MixtureContents(Map.of(WATER, 400, GLYCOL, 300, ETHANOL, 200, ResourceLocation.fromNamespaceAndPath("createdieselgenerators", "plant_oil"), 100));
+        var mixture = new MixtureContents(Map.of(WATER, 400, METHANOL, 300, ETHANOL, 200, ResourceLocation.fromNamespaceAndPath("createdieselgenerators", "plant_oil"), 100));
         vessel.getTankInventory().fill(MixtureHelper.createStack(mixture, false), EXECUTE);
         var lines = new ArrayList<net.minecraft.network.chat.Component>();vessel.addToGoggleTooltip(lines, false);
         h.assertTrue(!lines.isEmpty() && MixtureGoggleHelper.describe(vessel.getTankInventory().getFluid()).size() == 5, "The goggles keep a full five-line composition for displays");

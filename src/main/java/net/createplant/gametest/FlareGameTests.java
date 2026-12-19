@@ -73,7 +73,7 @@ public class FlareGameTests {
 
 
 
-    @GameTest(template="test_rbmk",timeoutTicks=150)
+    @GameTest(template="test_platform",timeoutTicks=150)
     public static void flareConsumesFiniteGasAndStopsWhenEmpty(GameTestHelper h) {
         var at=h.absolutePos(BASE).above(8);var tip=flare(h,at,true);var port=port(h,at);var gas=hydrogen(64000);
         h.assertTrue(port!=null && h.getLevel().getCapability(Capabilities.FluidHandler.BLOCK,at,Direction.NORTH)==null,"Only the bottom is a fluid inlet");
@@ -91,7 +91,7 @@ public class FlareGameTests {
         h.runAfterDelay(110,()->{var loaded=(FlareTipBlockEntity)h.getLevel().getBlockEntity(at);h.assertTrue(!loaded.burning() && loaded.burnt()==64000,"Empty flare retains pilot only");h.succeed();});
     }
 
-    @GameTest(template="test_rbmk",timeoutTicks=120)
+    @GameTest(template="test_platform",timeoutTicks=120)
     public static void blockedOrIncompleteChimneyCannotDeleteGas(GameTestHelper h) {
         var level=h.getLevel();var at=h.absolutePos(BASE).above(8);var tip=flare(h,at,true);var port=port(h,at);
         level.removeBlock(at.below(2),false);
@@ -102,7 +102,7 @@ public class FlareGameTests {
         h.runAfterDelay(100,()->{h.assertTrue(tip.burnt()==10000 && tip.gas().isEmpty(),"Unblocking resumes without loss");h.succeed();});
     }
 
-    @GameTest(template="test_rbmk",timeoutTicks=260)
+    @GameTest(template="test_platform",timeoutTicks=260)
     public static void unlitFuelCreatesARealCloudButInertGasNeverCreatesTallFire(GameTestHelper h) {
         var at=h.absolutePos(BASE).above(8);var tip=flare(h,at,false);port(h,at).fill(hydrogen(10000),EXECUTE);
         h.runAfterDelay(80,()->{
@@ -119,7 +119,7 @@ public class FlareGameTests {
     }
 
 
-    @GameTest(template="test_rbmk",timeoutTicks=160)
+    @GameTest(template="test_platform",timeoutTicks=160)
     public static void cloudsPersistMergeDissipateAndOnlyRecognizeRealIgnition(GameTestHelper h) {
         var at=h.absolutePos(BASE).above(8);var level=h.getLevel();
         ToxicGas.release(level,at,hydrogen(1000));ToxicGas.release(level,at,hydrogen(2000));
@@ -133,7 +133,7 @@ public class FlareGameTests {
     }
 
 
-    @GameTest(template="test_rbmk",timeoutTicks=100)
+    @GameTest(template="test_platform",timeoutTicks=100)
     public static void nativeIgnitionConsumesAnItemAndWaterExtinguishesPilot(GameTestHelper h) {
         var at=h.absolutePos(BASE).above(8);var level=h.getLevel();var tip=flare(h,at,false);
         var player=net.neoforged.neoforge.common.util.FakePlayerFactory.getMinecraft(level);
@@ -149,7 +149,7 @@ public class FlareGameTests {
     }
 
 
-    @GameTest(template="test_rbmk",timeoutTicks=200)
+    @GameTest(template="test_platform",timeoutTicks=200)
     public static void manyColdCloudsStayBoundedAndFinite(GameTestHelper h) {
         var at=h.absolutePos(BASE).above(10);var level=h.getLevel();
         for (int i=0;i<64;i++) {

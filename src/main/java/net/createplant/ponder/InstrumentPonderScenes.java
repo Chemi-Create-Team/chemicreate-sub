@@ -15,6 +15,7 @@ import net.createplant.block.entity.InstrumentPanelBlockEntity;
 import net.createplant.block.entity.SmartControlPipeBlockEntity;
 import net.createplant.registry.CEFluids;
 import net.createplant.registry.CEHeating;
+import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -190,7 +191,12 @@ public final class InstrumentPonderScenes {
         scene.idle(30);
         scene.overlay().showControls(front.add(.2, .15, 0), Pointing.LEFT, 25).rightClick().withItem(last);
         scene.idle(30);
-        scene.world().modifyBlockEntity(link, InstrumentLinkBlockEntity.class, be -> be.frequency(first, last));
+        // LinkBehaviour.setFrequency joins the redstone link network of the Ponder level, which has none; reading the saved frequency does not.
+        scene.world().modifyBlockEntityNBT(sel(link), InstrumentLinkBlockEntity.class, nbt -> {
+            var registries = Minecraft.getInstance().level.registryAccess();
+            nbt.put("FrequencyFirst", first.saveOptional(registries));
+            nbt.put("FrequencyLast", last.saveOptional(registries));
+        });
     }
 
     /** Lets the link read its device: lamp on, tag and network name as the server tick would resolve them. */

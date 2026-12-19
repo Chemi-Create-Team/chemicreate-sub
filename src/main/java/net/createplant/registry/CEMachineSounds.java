@@ -21,7 +21,6 @@ public final class CEMachineSounds {
 
     public static final DeferredHolder<SoundEvent, SoundEvent> BOILER = sound("boiler");
     public static final DeferredHolder<SoundEvent, SoundEvent> SHELL_EXCHANGER = sound("shell_exchanger");
-    public static final DeferredHolder<SoundEvent, SoundEvent> ABSORBER = sound("absorber");
     public static final DeferredHolder<SoundEvent, SoundEvent> PACKED_TOWER = sound("packed_tower");
     public static final DeferredHolder<SoundEvent, SoundEvent> REACTION_TOWER = sound("reaction_tower");
     public static final DeferredHolder<SoundEvent, SoundEvent> VERTICAL_SEPARATOR = sound("vertical_separator");

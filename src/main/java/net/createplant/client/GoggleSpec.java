@@ -552,7 +552,7 @@ public final class GoggleSpec {
         return readout.structure(text("structure", tank.getWidth(), tank.getHeight())).shown(null, warning.isEmpty() ? null : warning.getFirst());
     }
 
-    // ---- electrolysis, turbines, fusion, the reactor console and the pipe gauge -----------------------------------------------------------
+    // ---- electrolysis, turbines and the pipe gauge -----------------------------------------------------------
 
     /** The status an addon's machine puts over its tooltip. */
     public record Status(boolean running, Component text) { }

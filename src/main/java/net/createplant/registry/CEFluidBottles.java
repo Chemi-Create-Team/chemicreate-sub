@@ -15,6 +15,8 @@ import net.neoforged.neoforge.event.brewing.RegisterBrewingRecipesEvent;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.level.block.DispenserBlock;
+import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.minecraft.world.item.Items;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.capabilities.Capabilities;
@@ -39,6 +41,7 @@ public final class CEFluidBottles {
     public static void register(IEventBus bus) {
         ITEMS.register(bus);COMPONENTS.register(bus);ENTITIES.register(bus);
         bus.addListener(CEFluidBottles::capabilities);
+        bus.addListener((FMLCommonSetupEvent event)->event.enqueueWork(()->DispenserBlock.registerProjectileBehavior(SPLASH_FLUID_BOTTLE.get())));
         NeoForge.EVENT_BUS.addListener(CEFluidBottles::brewing);
     }
     /** As with a potion, gunpowder in a brewing stand turns a fluid bottle into a splash one. */

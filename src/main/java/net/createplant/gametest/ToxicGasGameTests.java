@@ -246,7 +246,7 @@ public class ToxicGasGameTests {
                 "Every gas in the mod is either harmful, known to be harmless, or judged by what it carries: " + id);
             if (harmful) count++;
         }
-        h.assertTrue(count >= 25, "The mod's harmful gases are all classified: " + count);
+        h.assertTrue(count >= 24, "The mod's harmful gases are all classified: " + count);
         h.succeed();
     }
 

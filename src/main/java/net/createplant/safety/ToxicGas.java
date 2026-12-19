@@ -40,7 +40,7 @@ public final class ToxicGas {
         // Legacy fixed-composition syngas fluids (water_gas, purified_syngas, synthesis_gas, cold_synthesis_mixture and their pressure forms) are hidden stock: no recipe makes them, and MixtureHelper reads them as mixtures of their gases.
         Map.entry("hot_synthesis_mixture", new Gas(0, false, null)), Map.entry("cold_synthesis_mixture", new Gas(0, false, null)),
         Map.entry("sulfur_dioxide", new Gas(0, true, null)), Map.entry("liquid_sulfur_dioxide", new Gas(0, true, null)), Map.entry("hydrogen_chloride", new Gas(0, true, null)),
-        Map.entry("vinyl_chloride", new Gas(0, true, null)), Map.entry("liquid_vinyl_chloride", new Gas(0, true, null)), Map.entry("ethylene_oxide", new Gas(0, true, null)),
+        Map.entry("vinyl_chloride", new Gas(0, true, null)), Map.entry("liquid_vinyl_chloride", new Gas(0, true, null)),
         Map.entry("nitric_oxide", new Gas(0, true, null)), Map.entry("hot_nitric_oxide_mixture", new Gas(0, true, null)),
         Map.entry("cold_nitric_oxide_mixture", new Gas(0, true, null)),
         Map.entry("hydrogen_sulfide", new Gas(1, true, null)), Map.entry("chlorine", new Gas(1, true, 0x9EC41C)), Map.entry("liquid_chlorine", new Gas(1, true, 0x9EC41C)),
@@ -48,9 +48,7 @@ public final class ToxicGas {
         Map.entry("water_gas", new Gas(1, false, null)), Map.entry("purified_syngas", new Gas(1, false, null)),
         Map.entry("pressurised_carbon_monoxide", new Gas(1, false, null)),
         Map.entry("nitrogen_dioxide", new Gas(1, true, 0xA66E48)), Map.entry("sulfur_trioxide", new Gas(1, true, 0xE0DCC8)),
-        Map.entry("hydrogen_fluoride", new Gas(1, false, null)), Map.entry("uranium_hexafluoride", new Gas(1, true, 0xE8E8D0)),
-        Map.entry("enriched_uranium_hexafluoride", new Gas(1, true, 0xE8E8D0)), Map.entry("depleted_uranium_hexafluoride", new Gas(1, true, 0xE8E8D0)),
-        Map.entry("compact_enriched_uranium_hexafluoride", new Gas(1, true, 0xE8E8D0)),
+        Map.entry("hydrogen_fluoride", new Gas(1, false, null)),
         // Carbon dioxide is heavier than air and harmful only in a high concentration, so it is the weakest, unseen cloud on the floor.
         Map.entry("carbon_dioxide", new Gas(0, true, null)), Map.entry("ethyl_chloride", new Gas(0, true, null)),
         Map.entry("lead_exhaust", new Gas(1, true, 0x6E6E6E)));
@@ -100,7 +98,6 @@ public final class ToxicGas {
             for (var component : net.createplant.mixture.MixtureHelper.components(fluid)) release(level, pos, component);
             return;
         }
-        net.createplant.safety.RadiationHooks.get().spill(level, pos, fluid);
         if (level instanceof ServerLevel server && (strength(fluid) >= 0 || FlammableGas.fuel(fluid))) GasClouds.release(server, pos, fluid);
     }
 

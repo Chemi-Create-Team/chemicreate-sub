@@ -45,9 +45,9 @@ public class AssemblyGameTests {
         }
     }
 
-    @GameTest(template = "test_fusion", timeoutTicks = 100)
+    @GameTest(template = "test_assembly_site", timeoutTicks = 100)
     public static void internalBlueprintCannotBeTakenAndSuppliesUseStandardSlots(GameTestHelper h) {
-        var be = constructor(h, AssemblyPlan.available(AssemblyPlan.Kind.FUSION) ? AssemblyPlan.Kind.FUSION : AssemblyPlan.Kind.CLARIFIER, new BlockPos(5, 2, 5), Direction.SOUTH);
+        var be = constructor(h, AssemblyPlan.Kind.CLARIFIER, new BlockPos(5, 2, 5), Direction.SOUTH);
         be.tick();
         h.assertTrue(be.inventory.getStackInSlot(0).has(AllDataComponents.SCHEMATIC_ANCHOR), "Internal plan is anchored");
         h.assertTrue(be.state == SchematicannonBlockEntity.State.STOPPED && be.canConfigure() && be.flyingBlocks.isEmpty(), "An unfuelled constructor stays configurable and does not start itself");
@@ -61,14 +61,14 @@ public class AssemblyGameTests {
         var menu = new FacilityConstructorMenu(1, player.getInventory(), be);
         menu.clicked(0, 0, ClickType.PICKUP, player);
         h.assertTrue(menu.getCarried().isEmpty() && menu.quickMoveStack(player, 0).isEmpty(), "Hidden blueprint cannot be picked up or shift-clicked");
-        h.assertTrue(menu.clickMenuButton(player, 4) && be.kind() == AssemblyPlan.Kind.CASING_TANK, "Menu changes facility on the server");
+        h.assertTrue(menu.clickMenuButton(player, AssemblyPlan.Kind.CASING_TANK.ordinal()) && be.kind() == AssemblyPlan.Kind.CASING_TANK, "Menu changes facility on the server");
         h.assertTrue(!menu.clickMenuButton(player, 99), "Unknown menu buttons do nothing");
         h.succeed();
     }
 
-    @GameTest(template = "test_fusion", timeoutTicks = 100)
-    public static void stoppedConstructorPrintsChecklistsTurnsAndHasAValidPonder(GameTestHelper h) throws Exception {
-        var be = constructor(h, AssemblyPlan.available(AssemblyPlan.Kind.FUSION) ? AssemblyPlan.Kind.FUSION : AssemblyPlan.Kind.CLARIFIER, new BlockPos(5, 2, 5), Direction.SOUTH);
+    @GameTest(template = "test_assembly_site", timeoutTicks = 100)
+    public static void stoppedConstructorPrintsChecklistsAndTurns(GameTestHelper h) {
+        var be = constructor(h, AssemblyPlan.Kind.CLARIFIER, new BlockPos(5, 2, 5), Direction.SOUTH);
         var player = h.makeMockPlayer(GameType.SURVIVAL);
         player.setPos(be.getBlockPos().getCenter());
         var hit = new net.minecraft.world.phys.BlockHitResult(be.getBlockPos().getCenter(), Direction.UP, be.getBlockPos(), false);
@@ -80,10 +80,6 @@ public class AssemblyGameTests {
         h.assertTrue(be.state == SchematicannonBlockEntity.State.STOPPED && be.inventory.getStackInSlot(2).isEmpty()
             && be.inventory.getStackInSlot(3).is(Items.WRITTEN_BOOK), "Checklist printing works while stopped without starting construction");
         h.assertTrue(be.supplies().extractItem(1, 1, false).is(Items.WRITTEN_BOOK), "Printed material lists can leave through the standard item handler");
-        try (var stream = net.createplant.ResourceStack.open(AssemblyGameTests.class, "/assets/create_kombinat/ponder/plant/facility_constructor.nbt")) {
-            h.assertTrue(stream != null || !AssemblyPlan.available(AssemblyPlan.Kind.RBMK), "Facility Ponder ships its structure");
-            if (stream != null) PlantTutorialGameTests.validateStructure(h, stream);
-        }
         h.succeed();
     }
 
