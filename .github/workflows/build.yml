@@ -96,7 +96,7 @@ jobs:
       - name: Download verified release assets
         uses: actions/download-artifact@v4
         with:
-          name: create-plant-release-${{ github.sha }}
+          name: create-kombinat-release-${{ github.sha }}
           path: release
 
       - name: Verify downloaded checksums
