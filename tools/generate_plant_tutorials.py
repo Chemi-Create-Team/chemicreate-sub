@@ -31,11 +31,10 @@ def add(identifier, layout, components, english, japanese, steps):
     TUTORIALS.append(tutorial)
 
 
-add('flywheel_storage', 'flywheel', 'large_flywheel white_large_flywheel orange_large_flywheel magenta_large_flywheel light_blue_large_flywheel lime_large_flywheel pink_large_flywheel gray_large_flywheel light_gray_large_flywheel cyan_large_flywheel purple_large_flywheel blue_large_flywheel brown_large_flywheel green_large_flywheel red_large_flywheel black_large_flywheel', 'Coupling and inspecting large flywheels', '大型フライホイールを連結する', [
+add('flywheel_storage', 'flywheel', 'large_flywheel', 'Coupling and inspecting large flywheels', '大型フライホイールを連結する', [
 ([1,1,3], 'Align the flywheel axis with Create shafts and provide a powered kinetic network.', 'フライホイールの軸をCreateのシャフトに合わせ、回転動力を供給します。', {'speed':64}),
 ([3,1,3], 'Adjacent flywheels on the same axis couple together. Charge them with external rotation first.', '同じ軸に隣接させると連結します。外部動力で回してから使います。'),
-([5,1,3], 'Use goggles to check stored energy and power transfer.', '蓄えた動力と出入力量はゴーグルで確認します。'),
-([3,1,3], 'Dye changes the colour. Stop the flywheels before rearranging them.', '染料で色を変えられます。組み替える前に回転を止めます。', {'item':'minecraft:blue_dye'})])
+([5,1,3], 'Use goggles to check stored energy and power transfer.', '蓄えた動力と出入力量はゴーグルで確認します。')])
 
 ZH_TRANSLATIONS = {
 

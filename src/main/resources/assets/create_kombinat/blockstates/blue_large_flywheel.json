@@ -1,7 +1,0 @@
-{
-  "variants": {
-    "axis=x": {"model": "create_kombinat:block/blue_large_flywheel/block", "x": 90, "y": 90},
-    "axis=y": {"model": "create_kombinat:block/blue_large_flywheel/block"},
-    "axis=z": {"model": "create_kombinat:block/blue_large_flywheel/block", "x": 90, "y": 180}
-  }
-}

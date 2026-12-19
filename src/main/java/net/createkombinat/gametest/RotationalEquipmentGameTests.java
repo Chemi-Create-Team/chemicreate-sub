@@ -144,23 +144,6 @@ public final class RotationalEquipmentGameTests {
         });
     }
 
-    @GameTest(template = "test_fractionation")
-    public static void dyeRecoloursAPlacedFlywheelAndYellowRestoresTheDefault(GameTestHelper helper) {
-        var level = helper.getLevel();
-        BlockPos pos = helper.absolutePos(FLYWHEEL_START);
-        level.setBlock(pos, CEBlocks.LARGE_FLYWHEEL.get().defaultBlockState().setValue(BlockStateProperties.AXIS, Direction.Axis.X), 3);
-        var player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
-        var hit = new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(pos), Direction.UP, pos, false);
-        var red = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.RED_DYE, 2);
-        level.getBlockState(pos).useItemOn(red, level, player, net.minecraft.world.InteractionHand.MAIN_HAND, hit);
-        var dyed = level.getBlockState(pos);
-        helper.assertTrue(dyed.is(CEBlocks.RED_LARGE_FLYWHEEL.get()) && dyed.getValue(BlockStateProperties.AXIS) == Direction.Axis.X && red.getCount() == 1,
-            "Red dye recolours the placed flywheel, keeps its axis and is consumed");
-        dyed.useItemOn(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.YELLOW_DYE), level, player, net.minecraft.world.InteractionHand.MAIN_HAND, hit);
-        helper.assertTrue(level.getBlockState(pos).is(CEBlocks.LARGE_FLYWHEEL.get()), "Yellow dye restores the default yellow flywheel");
-        helper.succeed();
-    }
-
     private static void assertFlywheelsRemain(GameTestHelper helper, BlockPos start, int count) {
         for (int i = 0; i < count; i++) {
             helper.assertTrue(helper.getLevel().getBlockState(start.east(i)).getBlock() instanceof net.createkombinat.block.LargeFlywheelBlock,

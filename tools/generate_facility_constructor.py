@@ -1,10 +1,7 @@
 #!/usr/bin/env python3
 """Derive the facility constructor from the resolved Create schematicannon, adding a selector panel."""
 import argparse
-import io
-import copy
 import json
-import zipfile
 from pathlib import Path
 from PIL import Image, ImageDraw
 import generate_petrochemical_ponder as ponder
@@ -22,28 +19,20 @@ def write(path, data):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--create-jar', required=True, type=Path)
+    parser.add_argument('--create-jar', type=Path, help='unused; kept for compatibility')
     args = parser.parse_args()
-    panel = {'name': 'Facility selector', 'from': [3, 3, 0], 'to': [13, 8, 2], 'faces': {
-        face: {'uv': [0, 0, 10, 5], 'texture': '#selector'} for face in ('north', 'south', 'up', 'down', 'east', 'west')}}
-    with zipfile.ZipFile(args.create_jar) as source:
-        for kind, asset in [('block', 'block'), ('item', 'item')]:
-            model = json.loads(source.read(f'assets/create/models/block/schematicannon/{asset}.json'))
-            model['credit'] = 'Derived from Create 6.0.10 schematicannon assets, copyright The Create Team / The Creators of Create; Create: Kombinat facility selector'
-            model['textures']['selector'] = NS + ':block/facility_constructor'
-            model['elements'].append(copy.deepcopy(panel))
-            write(A / f'models/{kind}/facility_constructor.json', model)
-    with zipfile.ZipFile(args.create_jar) as source:
-        license_path = ROOT / 'src/main/resources/META-INF/licenses/create-assets.md'
-        license_path.parent.mkdir(parents=True, exist_ok=True)
-        license_path.write_bytes(source.read('LICENSE.md_create-1.21.1'))
-        gui = Image.open(io.BytesIO(source.read('assets/create/textures/gui/schematics_2.png'))).convert('RGBA').crop((0, 77, 213, 218))
-    tile = gui.crop((40, 45, 44, 49))
-    for left, right in ((9, 36), (165, 197)):
-        for y in range(45, 87):
-            for x in range(left, right): gui.putpixel((x, y), tile.getpixel((x % 4, y % 4)))
-    (A / 'textures/gui').mkdir(parents=True, exist_ok=True)
-    gui.save(A / 'textures/gui/facility_constructor.png')
+    # The cannon geometry and textures are referenced from Create (composite model); only the selector panel is our own.
+    panel = {'credit': 'Create: Kombinat facility selector panel (own geometry)', 'parent': 'block/block',
+        'textures': {'particle': 'create:block/andesite_casing_short', 'selector': NS + ':block/facility_constructor'},
+        'elements': [{'name': 'Facility selector', 'from': [3, 3, 0], 'to': [13, 8, 2], 'faces': {
+            face: {'uv': [0, 0, 10, 5], 'texture': '#selector'} for face in ('north', 'south', 'up', 'down', 'east', 'west')}}]}
+    write(A / 'models/block/facility_selector.json', panel)
+    for kind in ('block', 'item'):
+        write(A / f'models/{kind}/facility_constructor.json', {
+            'credit': "Create's schematicannon model is referenced from the Create mod; only the selector panel is Create: Kombinat's own",
+            'parent': f'create:block/schematicannon/{kind}', 'loader': 'neoforge:composite',
+            'children': {'cannon': {'parent': f'create:block/schematicannon/{kind}'}, 'selector': {'parent': NS + ':block/facility_selector'}}})
+    # The screen blits Create's own textures/gui/schematics_2.png; no GUI texture is generated here.
     image = Image.new('RGBA', (16, 16), '#454a4b')
     draw = ImageDraw.Draw(image)
     draw.rectangle((0, 0, 9, 4), fill='#343b40', outline='#848c8b')

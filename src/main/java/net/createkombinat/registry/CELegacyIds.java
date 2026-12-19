@@ -1,11 +1,13 @@
 package net.createkombinat.registry;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import net.createkombinat.CreateKombinat;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.DyeColor;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.RegisterEvent;
@@ -36,6 +38,10 @@ public final class CELegacyIds {
         Map.entry("electrical_steel_sheet", "electrical_stainless_sheet"),
         Map.entry("steel_rail_stock", "stainless_rail_stock"), Map.entry("thick_steel_plate", "thick_stainless_plate"));
 
+    /** The dyed large flywheels were retired with their recoloured Create texture; saved ones load as the plain large flywheel. */
+    private static final List<String> DYED_FLYWHEELS = Arrays.stream(DyeColor.values()).filter(color -> color != DyeColor.YELLOW)
+        .map(color -> color.getName() + "_large_flywheel").toList();
+
     private CELegacyIds() { }
 
     public static void register(IEventBus modEventBus) {
@@ -46,20 +52,23 @@ public final class CELegacyIds {
         return id.equals(CreateKombinat.MOD_ID + ":air_filter") || id.equals(PREVIOUS_MOD_ID + ":air_filter");
     }
 
+    private static void merge(Registry<?> registry, String retiredPath, String targetPath) {
+        var target = ResourceLocation.fromNamespaceAndPath(CreateKombinat.MOD_ID, targetPath);
+        if (!registry.containsKey(target)) return;
+        for (String namespace : List.of(CreateKombinat.MOD_ID, PREVIOUS_MOD_ID)) {
+            var retired = ResourceLocation.fromNamespaceAndPath(namespace, retiredPath);
+            if (!registry.containsKey(retired)) registry.addAlias(retired, target);
+        }
+    }
+
     private static void addAliases(RegisterEvent event) {
         Registry<?> registry = event.getRegistry();
         for (ResourceLocation id : registry.keySet()) {
             if (id.getNamespace().equals(CreateKombinat.MOD_ID))
                 registry.addAlias(ResourceLocation.fromNamespaceAndPath(PREVIOUS_MOD_ID, id.getPath()), id);
         }
-        for (var merged : MERGED.entrySet()) {
-            var target = ResourceLocation.fromNamespaceAndPath(CreateKombinat.MOD_ID, merged.getValue());
-            if (!registry.containsKey(target)) continue;
-            for (String namespace : List.of(CreateKombinat.MOD_ID, PREVIOUS_MOD_ID)) {
-                var retired = ResourceLocation.fromNamespaceAndPath(namespace, merged.getKey());
-                if (!registry.containsKey(retired)) registry.addAlias(retired, target);
-            }
-        }
+        for (var merged : MERGED.entrySet()) merge(registry, merged.getKey(), merged.getValue());
+        for (String dyed : DYED_FLYWHEELS) merge(registry, dyed, "large_flywheel");
         var key = registry.key();
         // The retired resin pipe had its own block entity type; its stoneware replacement uses the material pipe one.
         var materialPipe = CreateKombinat.location("material_pipe");

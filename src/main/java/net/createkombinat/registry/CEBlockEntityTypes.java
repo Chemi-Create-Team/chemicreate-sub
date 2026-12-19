@@ -24,7 +24,7 @@ public class CEBlockEntityTypes {
     public static final Supplier<BlockEntityType<LargeFlywheelBlockEntity>> LARGE_FLYWHEEL =
         BLOCK_ENTITIES.register("large_flywheel", () -> BlockEntityType.Builder.of(
             LargeFlywheelBlockEntity::new,
-            CEBlocks.largeFlywheelBlocks()
+            CEBlocks.LARGE_FLYWHEEL.get()
         ).build(null));
 
     public static void register(IEventBus modEventBus) {

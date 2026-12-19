@@ -1,9 +1,0 @@
-{
-  "type": "minecraft:crafting_shapeless",
-  "category": "misc",
-  "ingredients": [
-    {"tag": "create_kombinat:large_flywheels"},
-    {"item": "minecraft:green_dye"}
-  ],
-  "result": {"id": "create_kombinat:green_large_flywheel", "count": 1}
-}

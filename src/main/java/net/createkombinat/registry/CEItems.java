@@ -1,7 +1,5 @@
 package net.createkombinat.registry;
 
-import java.util.List;
-
 import net.createkombinat.CreateKombinat;
 import net.createkombinat.item.FertilizerItem;
 import net.createkombinat.item.GasBucketItem;
@@ -70,54 +68,6 @@ public class CEItems {
 
     public static final DeferredItem<BlockItem> TANK_CASING = ITEMS.registerSimpleBlockItem(CEBlocks.TANK_CASING);
     public static final DeferredItem<BlockItem> LARGE_FLYWHEEL = ITEMS.registerSimpleBlockItem(CEBlocks.LARGE_FLYWHEEL);
-    public static final DeferredItem<BlockItem> WHITE_LARGE_FLYWHEEL =
-        ITEMS.registerSimpleBlockItem(CEBlocks.WHITE_LARGE_FLYWHEEL);
-    public static final DeferredItem<BlockItem> ORANGE_LARGE_FLYWHEEL =
-        ITEMS.registerSimpleBlockItem(CEBlocks.ORANGE_LARGE_FLYWHEEL);
-    public static final DeferredItem<BlockItem> MAGENTA_LARGE_FLYWHEEL =
-        ITEMS.registerSimpleBlockItem(CEBlocks.MAGENTA_LARGE_FLYWHEEL);
-    public static final DeferredItem<BlockItem> LIGHT_BLUE_LARGE_FLYWHEEL =
-        ITEMS.registerSimpleBlockItem(CEBlocks.LIGHT_BLUE_LARGE_FLYWHEEL);
-    public static final DeferredItem<BlockItem> LIME_LARGE_FLYWHEEL =
-        ITEMS.registerSimpleBlockItem(CEBlocks.LIME_LARGE_FLYWHEEL);
-    public static final DeferredItem<BlockItem> PINK_LARGE_FLYWHEEL =
-        ITEMS.registerSimpleBlockItem(CEBlocks.PINK_LARGE_FLYWHEEL);
-    public static final DeferredItem<BlockItem> GRAY_LARGE_FLYWHEEL =
-        ITEMS.registerSimpleBlockItem(CEBlocks.GRAY_LARGE_FLYWHEEL);
-    public static final DeferredItem<BlockItem> LIGHT_GRAY_LARGE_FLYWHEEL =
-        ITEMS.registerSimpleBlockItem(CEBlocks.LIGHT_GRAY_LARGE_FLYWHEEL);
-    public static final DeferredItem<BlockItem> CYAN_LARGE_FLYWHEEL =
-        ITEMS.registerSimpleBlockItem(CEBlocks.CYAN_LARGE_FLYWHEEL);
-    public static final DeferredItem<BlockItem> PURPLE_LARGE_FLYWHEEL =
-        ITEMS.registerSimpleBlockItem(CEBlocks.PURPLE_LARGE_FLYWHEEL);
-    public static final DeferredItem<BlockItem> BLUE_LARGE_FLYWHEEL =
-        ITEMS.registerSimpleBlockItem(CEBlocks.BLUE_LARGE_FLYWHEEL);
-    public static final DeferredItem<BlockItem> BROWN_LARGE_FLYWHEEL =
-        ITEMS.registerSimpleBlockItem(CEBlocks.BROWN_LARGE_FLYWHEEL);
-    public static final DeferredItem<BlockItem> GREEN_LARGE_FLYWHEEL =
-        ITEMS.registerSimpleBlockItem(CEBlocks.GREEN_LARGE_FLYWHEEL);
-    public static final DeferredItem<BlockItem> RED_LARGE_FLYWHEEL =
-        ITEMS.registerSimpleBlockItem(CEBlocks.RED_LARGE_FLYWHEEL);
-    public static final DeferredItem<BlockItem> BLACK_LARGE_FLYWHEEL =
-        ITEMS.registerSimpleBlockItem(CEBlocks.BLACK_LARGE_FLYWHEEL);
-    public static final List<DeferredItem<BlockItem>> LARGE_FLYWHEELS = List.of(
-        LARGE_FLYWHEEL,
-        WHITE_LARGE_FLYWHEEL,
-        ORANGE_LARGE_FLYWHEEL,
-        MAGENTA_LARGE_FLYWHEEL,
-        LIGHT_BLUE_LARGE_FLYWHEEL,
-        LIME_LARGE_FLYWHEEL,
-        PINK_LARGE_FLYWHEEL,
-        GRAY_LARGE_FLYWHEEL,
-        LIGHT_GRAY_LARGE_FLYWHEEL,
-        CYAN_LARGE_FLYWHEEL,
-        PURPLE_LARGE_FLYWHEEL,
-        BLUE_LARGE_FLYWHEEL,
-        BROWN_LARGE_FLYWHEEL,
-        GREEN_LARGE_FLYWHEEL,
-        RED_LARGE_FLYWHEEL,
-        BLACK_LARGE_FLYWHEEL
-    );
     public static final DeferredItem<Item> IRON_CATALYST = ITEMS.register(
         "iron_catalyst",
         () -> new Item(catalyst())

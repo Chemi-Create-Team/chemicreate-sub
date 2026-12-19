@@ -1,6 +1,0 @@
-{
-  "parent": "create_kombinat:block/cyan_large_flywheel/flywheel",
-  "loader": "neoforge:obj",
-  "flip_v": true,
-  "model": "create_kombinat:models/block/large_flywheel/large_flywheel_shaftless.obj"
-}

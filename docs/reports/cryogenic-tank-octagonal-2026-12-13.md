@@ -787,3 +787,8 @@ The atomics, armory and logistics addons are deleted (restore from git history, 
 - Java パッケージを net.createkombinat、主クラスを CreateKombinat に変更し、旧名（Create-Plant / Refinery 'n' Reactors / createplant）の痕跡を削除。旧 mod ID のワールド互換（LegacyIdMigration）は維持し、旧データファイル名も移行する。
 - mod 説明文、LICENSE（コードは MIT、Create 由来の素材の扱いを明記）、README、文書を更新。docs/quality（古い検証出力）を削除。
 - リリース処理の名前を create-kombinat に統一し、CI の検証 4 本と test_ci_validators を通るように修正。計装ボードのテストの周波数をテストごとに分けて不安定さを解消。
+
+## 0.63.1 Create 素材のコピーをなくす
+
+- 大型フライホイールの色違い 15 種を削除（旧ワールドでは通常の大型フライホイールになる）。染色の Ponder 手順も削除。
+- 大型フライホイール・計装リンク・反応塔の計器・施設建設機のモデル/テクスチャ/GUI は Create の素材を参照する形にし、コピーや改変したファイルを同梱しない。LICENSE と create-assets.md を更新。

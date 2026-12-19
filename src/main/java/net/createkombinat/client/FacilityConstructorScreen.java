@@ -25,7 +25,8 @@ import java.util.List;
 
 @EventBusSubscriber(modid = CreateKombinat.MOD_ID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public class FacilityConstructorScreen extends SchematicannonScreen {
-    private static final ResourceLocation BACKGROUND = CreateKombinat.location("textures/gui/facility_constructor.png");
+    private static final ResourceLocation BACKGROUND = ResourceLocation.fromNamespaceAndPath("create", "textures/gui/schematics_2.png");
+    private static final int BG_V = 77; // the 213x141 strip of Create's schematics_2.png that holds the schematicannon controls
     private final List<Button> kinds = new ArrayList<>();
     private final List<Button> sizes = new ArrayList<>();
     private final List<Button> diameterControls = new ArrayList<>();
@@ -95,7 +96,7 @@ public class FacilityConstructorScreen extends SchematicannonScreen {
         var be = facility();
         int inventoryY = topPos + AllGuiTextures.SCHEMATICANNON_TOP.getHeight() + AllGuiTextures.SCHEMATICANNON_BOTTOM.getHeight() + 2;
         renderPlayerInventory(graphics, getLeftOfCentered(AllGuiTextures.PLAYER_INVENTORY.getWidth()), inventoryY);
-        graphics.blit(BACKGROUND, leftPos, topPos, 0, 0, 213, 141, 213, 141);
+        renderBackground(graphics);
         AllGuiTextures.SCHEMATIC_TITLE.render(graphics, leftPos, topPos - 2);
         renderPrintingProgress(graphics, leftPos, topPos, be.schematicProgress);
         renderFuelBar(graphics, leftPos, topPos, (float) be.remainingFuel / Math.max(1, be.getShotsPerGunpowder()));
@@ -118,6 +119,25 @@ public class FacilityConstructorScreen extends SchematicannonScreen {
         var dimensions = be.dimensions();
         graphics.drawString(font, Component.translatable("menu.create_kombinat.facility_constructor.dimensions", dimensions.width(), dimensions.depth(), dimensions.height()), x + 10, y + 187, 0x383830, false);
         graphics.drawString(font, Component.translatable("menu.create_kombinat.facility_constructor." + (be.canConfigure() ? "preview" : "stop_to_configure")), x + 10, y + 202, 0x383830, false);
+    }
+
+    /** Create's own control strip, with its two item-slot squares (x 9-36 and 165-197, y 45-87) replaced by its plain background dither. */
+    private void renderBackground(GuiGraphics graphics) {
+        blitStrip(graphics, 0, 0, 213, 45);
+        blitStrip(graphics, 0, 45, 9, 42);
+        blitStrip(graphics, 36, 45, 129, 42);
+        blitStrip(graphics, 197, 45, 16, 42);
+        blitStrip(graphics, 0, 87, 213, 54);
+        for (int[] hole : new int[][] {{9, 36}, {165, 197}}) {
+            graphics.enableScissor(leftPos + hole[0], topPos + 45, leftPos + hole[1], topPos + 87);
+            for (int y = 44; y < 87; y += 4) for (int x = hole[0] - hole[0] % 4; x < hole[1]; x += 4)
+                graphics.blit(BACKGROUND, leftPos + x, topPos + y, 4, 4, 40, BG_V + 45, 4, 4, 256, 256);
+            graphics.disableScissor();
+        }
+    }
+
+    private void blitStrip(GuiGraphics graphics, int x, int y, int w, int h) {
+        graphics.blit(BACKGROUND, leftPos + x, topPos + y, w, h, x, BG_V + y, w, h, 256, 256);
     }
 
     @Override protected void renderBlueprintHighlight(GuiGraphics graphics, int x, int y) { }

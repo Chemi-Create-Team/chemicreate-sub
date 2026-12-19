@@ -1,1 +1,8 @@
-{"parent":"create:block/redstone_link/receiver_vertical","textures":{"redstone_antenna":"create_kombinat:block/dcs/instrument_link_antenna","particle":"create_kombinat:block/dcs/instrument_link_bridge","redstone_bridge_side":"create_kombinat:block/dcs/instrument_link_bridge"}}
+{
+  "parent": "create:block/redstone_link/receiver_vertical",
+  "textures": {
+    "redstone_antenna": "create:block/redstone_antenna",
+    "particle": "create:block/redstone_bridge",
+    "redstone_bridge_side": "create:block/redstone_bridge"
+  }
+}

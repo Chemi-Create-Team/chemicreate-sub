@@ -23,30 +23,27 @@ SOFTWARE.
 ----------------------------------------------------------------------------
 Third-party assets (ASSETS_NOTICE)
 
-The MIT License above covers this mod's code and its original assets. It does
-NOT cover the files below, which are copied or derived from Create and remain
-(c) The Create Team / The Creators of Create, All Rights Reserved. Create's
-code is MIT-licensed; its assets (textures, models, sounds) are not. Do not
-reuse the files below outside this mod without the Create Team's permission.
+The MIT License above covers this mod's code and its original assets. This
+mod ships no file copied or derived from Create's assets (textures, models,
+sounds), which are (c) The Create Team / The Creators of Create, All Rights
+Reserved. Create's code is MIT-licensed; its assets are not.
 
 Audit of src/main/resources/assets/create_kombinat against Create 6.0.10
 (626 textures, 1063 JSON models, 26 OBJ models, 28 sounds, 122 structures):
 
 Copied (identical to Create's file)
-  - textures/block/large_flywheel.png            = create:block/flywheel.png
-  - models/block/large_flywheel/large_flywheel.mtl = create flywheel.mtl
+  - none
 
 Derived (recoloured or near-identical to Create's art)
-  - textures/block/<dye>_large_flywheel.png (15 files): recolours of
-    create:block/flywheel.png
-  - textures/block/dcs/instrument_link_antenna.png, instrument_link_antenna_linked.png,
-    instrument_link_bridge.png, instrument_link_bridge_linked.png: 91-99 %
-    of the pixels match Create's redstone_antenna / redstone_bridge textures
-  - models/block/reaction_tower/gauge.json, gauge_dial.json: geometry identical
-    to Create's steam_engine gauge and gauge_dial models (own textures)
+  - none
 
-Not copied, only referencing Create (allowed): 205 models point at create:
-assets as parent or texture (42 parents, 164 texture references), and
+Not copied, only referencing Create (allowed): models point at create:
+assets as parent or texture, among them the facility constructor (create:block/schematicannon/block and /item
+models, plus Create's textures/gui/schematics_2.png drawn by its screen), the
+large flywheel (create:block/flywheel
+texture and create:models/block/flywheel/flywheel.mtl), the instrument link
+(create:block/redstone_antenna, redstone_bridge and their _powered variants)
+and the reaction tower gauge (create:block/steam_engine/gauge, gauge_dial), and
 blockstates/reciprocating_drive_shaft.json points at create:block/shaft.
 
 Everything else (all other textures, OBJ geometry, sounds and structures)

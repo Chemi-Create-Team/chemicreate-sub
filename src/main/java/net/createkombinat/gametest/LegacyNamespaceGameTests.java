@@ -87,4 +87,23 @@ public final class LegacyNamespaceGameTests {
         h.assertTrue(level.getRecipeManager().byKey(CreateKombinat.location("clarifier_basin_wall")).isEmpty(), "The lining recipe is removed");
         h.succeed();
     }
+
+    @GameTest(template = "test_reactor")
+    public static void retiredDyedFlywheelsLoadAsTheLargeFlywheel(GameTestHelper h) {
+        var lookup = h.getLevel().registryAccess().lookupOrThrow(Registries.BLOCK);
+        for (var color : net.minecraft.world.item.DyeColor.values()) {
+            if (color == net.minecraft.world.item.DyeColor.YELLOW) continue;
+            for (var id : new String[]{CreateKombinat.location(color.getName() + "_large_flywheel").toString(), old(color.getName() + "_large_flywheel")}) {
+                var saved = new CompoundTag();
+                saved.putString("Name", id);
+                var properties = new CompoundTag();
+                properties.putString("axis", "x");
+                saved.put("Properties", properties);
+                var state = NbtUtils.readBlockState(lookup, saved);
+                h.assertTrue(state.is(CEBlocks.LARGE_FLYWHEEL.get()) && state.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.AXIS) == net.minecraft.core.Direction.Axis.X
+                    && BuiltInRegistries.ITEM.get(ResourceLocation.parse(id)) == CEItems.LARGE_FLYWHEEL.get(), "A saved " + id + " loads as the large flywheel");
+            }
+        }
+        h.succeed();
+    }
 }

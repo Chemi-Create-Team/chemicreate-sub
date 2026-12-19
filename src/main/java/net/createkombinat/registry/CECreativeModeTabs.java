@@ -152,8 +152,6 @@ public class CECreativeModeTabs {
         // A fluid bottle is only ever a filled glass bottle.
         listed.add(CEFluidBottles.FLUID_BOTTLE.get());
         listed.add(CEFluidBottles.SPLASH_FLUID_BOTTLE.get());
-        // Dyed flywheels are made by dyeing the placed yellow one.
-        CEItems.LARGE_FLYWHEELS.forEach(item -> listed.add(item.get()));
         var liquids = new ArrayList<Item>();
         var gases = new ArrayList<Item>();
         var rest = new ArrayList<Item>();

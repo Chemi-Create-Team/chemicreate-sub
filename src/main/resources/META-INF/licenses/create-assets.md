@@ -2,15 +2,10 @@
 
 Create: Kombinat's code and its own assets are MIT-licensed (see the `LICENSE` file in the source repository).
 
-A small number of files in `assets/create_kombinat/` are copied or derived from [Create](https://github.com/Creators-of-Create/Create):
+This mod ships no file copied or derived from [Create](https://github.com/Creators-of-Create/Create)'s assets. Models that need Create's art reference it instead of including it: the facility constructor uses `create:block/schematicannon/block` and `create:block/schematicannon/item` as models and its screen draws Create's `create:textures/gui/schematics_2.png` at run time, the large flywheel uses `create:block/flywheel` and `create:models/block/flywheel/flywheel.mtl`, the instrument link uses `create:block/redstone_antenna`, `create:block/redstone_bridge` and their `_powered` variants, and the reaction tower gauge models take `create:block/steam_engine/gauge` and `gauge_dial` as their parent.
 
-- `textures/block/large_flywheel.png` and the 15 dye variants `textures/block/<dye>_large_flywheel.png`
-- `models/block/large_flywheel/large_flywheel.mtl`
-- `textures/block/dcs/instrument_link_{antenna,antenna_linked,bridge,bridge_linked}.png`
-- `models/block/reaction_tower/gauge.json` and `gauge_dial.json` (geometry)
-
-These files remain
+Create's source code is MIT-licensed; Create's assets (textures, models, sounds) are
 
 > Copyright (c) The Create Team / The Creators of Create. All Rights Reserved.
 
-and are not covered by this mod's MIT license. Create's source code is MIT-licensed; Create's assets (textures, models, sounds) are All Rights Reserved. Models that merely reference `create:` models or textures contain no Create assets.
+and are not covered by this mod's MIT license. Models that merely reference `create:` models or textures contain no Create assets.

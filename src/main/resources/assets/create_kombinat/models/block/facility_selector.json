@@ -1,0 +1,79 @@
+{
+  "credit": "Create: Kombinat facility selector panel (own geometry)",
+  "parent": "block/block",
+  "textures": {
+    "particle": "create:block/andesite_casing_short",
+    "selector": "create_kombinat:block/facility_constructor"
+  },
+  "elements": [
+    {
+      "name": "Facility selector",
+      "from": [
+        3,
+        3,
+        0
+      ],
+      "to": [
+        13,
+        8,
+        2
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            10,
+            5
+          ],
+          "texture": "#selector"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            10,
+            5
+          ],
+          "texture": "#selector"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            10,
+            5
+          ],
+          "texture": "#selector"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            10,
+            5
+          ],
+          "texture": "#selector"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            10,
+            5
+          ],
+          "texture": "#selector"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            10,
+            5
+          ],
+          "texture": "#selector"
+        }
+      }
+    }
+  ]
+}
