@@ -2440,8 +2440,6 @@
   "item.create_kombinat.zinc_sulfate_hydrate": "Zinc Sulfate Hydrate",
   "item.create_kombinat.tin_sulfate_crystals": "Tin Sulfate Crystals",
   "item.create_kombinat.lead_chloride_crystals": "Lead Chloride Crystals",
-  "item.create_kombinat.uranyl_nitrate_hydrate": "Uranyl Nitrate Hydrate",
-  "item.create_kombinat.plutonium_nitrate_crystals": "Plutonium Nitrate Crystals",
   "item.create_kombinat.caustic_soda_flakes": "Caustic Soda Flakes",
   "item.create_kombinat.ammonium_chloride_crystals": "Ammonium Chloride Crystals",
   "reaction_heat.create_kombinat.exothermic": "Exothermic",

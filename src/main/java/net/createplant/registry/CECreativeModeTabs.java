@@ -87,7 +87,7 @@ public class CECreativeModeTabs {
             "asbestos"),
         List.of("salt", "sulfur_dust", "titanium_dioxide", "zirconia", "zirconium_sulfate_hydrate", "zirconyl_sulfate",
             "titanyl_sulfate_hydrate", "iron_sulfate_hydrate", "copper_sulfate_crystals", "zinc_sulfate_hydrate",
-            "tin_sulfate_crystals", "lead_chloride_crystals", "uranyl_nitrate_hydrate", "plutonium_nitrate_crystals",
+            "tin_sulfate_crystals", "lead_chloride_crystals",
             "caustic_soda_flakes", "ammonium_chloride_crystals", "nickel_oxide", "molybdenum_trioxide", "chromium_oxide", "iron_oxide_red",
             "nickel_titanium_yellow", "molybdenum_blue", "triiron_tetroxide_pile", "ammonium_nitrate", "ammonium_sulfate", "quicklime",
             "sodium_bicarbonate", "sodium_carbonate", "lithium_carbonate", "lead_sinter", "urea", "potash", "potassium_mineral_powder", "phosphate_mineral_powder", "magnesium_mineral_powder", "calcium_mineral_powder", "magnesium_sulfate", "phosphate_fertilizer", "npk_fertilizer",

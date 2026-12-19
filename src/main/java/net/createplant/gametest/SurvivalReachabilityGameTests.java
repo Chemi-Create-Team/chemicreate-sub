@@ -46,9 +46,6 @@ public final class SurvivalReachabilityGameTests {
     // Keep items recovered from old machines out of the new-world production audit.
     private static final Set<String> LEGACY_ONLY = Set.of("superheated_steam_bucket", "water_gas_bucket", "purified_syngas_bucket", "synthesis_gas_bucket");
 
-    /** Made only by machines of the Atomics addon (converter, gas centrifuge, fuel cycle); the audit skips them while it is absent. */
-    private static final Set<String> ATOMICS_SOURCED = Set.of(
-        "uranyl_nitrate_hydrate", "plutonium_nitrate_crystals");
 
     private SurvivalReachabilityGameTests() { }
 
@@ -253,8 +250,7 @@ public final class SurvivalReachabilityGameTests {
             .filter(item -> ours(BuiltInRegistries.ITEM.getKey(item)))
             .map(BuiltInRegistries.ITEM::getKey)
             .filter(id -> !REPORT_ONLY_ITEMS.contains(id.getPath()) && !NON_GOALS.contains(id.getPath()) && !CREATIVE_ONLY.contains(id.getPath())
-                && !LEGACY_ONLY.contains(id.getPath())
-                && !(ATOMICS_SOURCED.contains(id.getPath()) && !BuiltInRegistries.ITEM.containsKey(CreatePlant.location("gas_centrifuge"))))
+                && !LEGACY_ONLY.contains(id.getPath()))
             .filter(id -> !items.contains(BuiltInRegistries.ITEM.get(id)))
             .map(ResourceLocation::toString).sorted().toList();
         var upstream = REPORT_ONLY_ITEMS.stream().filter(id -> !items.contains(item(id))).sorted().toList();

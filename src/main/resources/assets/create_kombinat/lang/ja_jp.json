@@ -2440,8 +2440,6 @@
   "item.create_kombinat.zinc_sulfate_hydrate": "硫酸亜鉛水和物",
   "item.create_kombinat.tin_sulfate_crystals": "硫酸スズ結晶",
   "item.create_kombinat.lead_chloride_crystals": "塩化鉛結晶",
-  "item.create_kombinat.uranyl_nitrate_hydrate": "硝酸ウラニル水和物",
-  "item.create_kombinat.plutonium_nitrate_crystals": "硝酸プルトニウム結晶",
   "item.create_kombinat.caustic_soda_flakes": "苛性ソーダフレーク",
   "item.create_kombinat.ammonium_chloride_crystals": "塩化アンモニウム結晶",
   "reaction_heat.create_kombinat.exothermic": "発熱",

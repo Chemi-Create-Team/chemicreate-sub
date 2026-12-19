@@ -767,3 +767,7 @@ The atomics, armory and logistics addons are deleted (restore from git history, 
 - 進捗 facilities/heat_exchanger のアイコンがアイテムのないブロック（heat_exchanger_controller）で読み込めなかったため fluid_heat_exchanger に変更。
 - 存在しないブロックの言語キー（nitric_oxide / nitrogen_dioxide のブロック名）を削除。クリエイティブタブの並び順から存在しない instrument_link_tool を削除。
 - 全 Ponder（138 場面）をクライアントで最後まで再生して例外なし、クリエイティブタブは区分内に空白なしを確認。
+
+## 0.61.2 硝酸ウラニル・硝酸プルトニウム結晶を削除
+
+- 本体のレシピで使われていなかった uranyl_nitrate_hydrate と plutonium_nitrate_crystals の登録・モデル・テクスチャ・言語・クリエイティブタブの並びと、サバイバル到達性テストの Atomics 例外を削除。

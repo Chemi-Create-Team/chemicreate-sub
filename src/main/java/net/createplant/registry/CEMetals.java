@@ -59,8 +59,6 @@ public final class CEMetals {
     public static final DeferredItem<Item> ZINC_SULFATE_HYDRATE = ITEMS.registerSimpleItem("zinc_sulfate_hydrate");
     public static final DeferredItem<Item> TIN_SULFATE_CRYSTALS = ITEMS.registerSimpleItem("tin_sulfate_crystals");
     public static final DeferredItem<Item> LEAD_CHLORIDE_CRYSTALS = ITEMS.registerSimpleItem("lead_chloride_crystals");
-    public static final DeferredItem<Item> URANYL_NITRATE_HYDRATE = ITEMS.registerSimpleItem("uranyl_nitrate_hydrate");
-    public static final DeferredItem<Item> PLUTONIUM_NITRATE_CRYSTALS = ITEMS.registerSimpleItem("plutonium_nitrate_crystals");
     public static final DeferredItem<Item> CAUSTIC_SODA_FLAKES = ITEMS.registerSimpleItem("caustic_soda_flakes");
     public static final DeferredItem<Item> AMMONIUM_CHLORIDE_CRYSTALS = ITEMS.registerSimpleItem("ammonium_chloride_crystals");
     public static final DeferredItem<Item> NICKEL_OXIDE = ITEMS.registerSimpleItem("nickel_oxide");
