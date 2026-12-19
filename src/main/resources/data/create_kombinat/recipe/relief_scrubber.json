@@ -14,7 +14,7 @@
       "item": "create:fluid_pipe"
     },
     "G": {
-      "item": "create_kombinat:industrial_glass"
+      "tag": "c:glass_blocks/colorless"
     },
     "T": {
       "item": "create:fluid_tank"

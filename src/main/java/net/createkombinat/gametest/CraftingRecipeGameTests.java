@@ -105,44 +105,6 @@ public class CraftingRecipeGameTests {
         h.succeed();
     }
     @GameTest(template = "test_reactor")
-    public static void dioriteCasingUsesCreateHandApplicationAndBothCasingsFitTheMachines(GameTestHelper h) {
-        var level = h.getLevel();
-        var block = CEBlocks.DIORITE_CASING.get();
-        h.assertTrue(block instanceof CasingBlock && block.asItem() == CEItems.DIORITE_CASING.get(),
-            "Diorite casing is a real Create casing with its own block item");
-        h.assertTrue(block.defaultBlockState().is(net.minecraft.tags.BlockTags.create(ResourceLocation.parse("create:casing")))
-            && block.asItem().getDefaultInstance().is(ItemTags.create(ResourceLocation.parse("create:casing"))),
-            "Both Create casing tags include diorite casing");
-        var manager = level.getRecipeManager();
-        var application = manager.byKey(CreateKombinat.location("item_application/diorite_casing"));
-        h.assertTrue(application.isPresent(), "The diorite hand-application recipe must be loaded");
-        var holder = application.orElseThrow();
-        h.assertTrue(holder.value() instanceof ManualApplicationRecipe,
-            "The survival recipe loads as Create's native manual application recipe");
-        var recipe = (ManualApplicationRecipe) holder.value();
-        var alloy = com.simibubi.create.AllItems.ANDESITE_ALLOY.get();
-        h.assertTrue(recipe.testBlock(Blocks.DIORITE.defaultBlockState())
-            && recipe.getRequiredHeldItem().test(alloy.getDefaultInstance()) && !recipe.shouldKeepHeldItem(),
-            "One diorite block and one consumed andesite alloy make the casing");
-        var deployed = ManualApplicationRecipe.asDeploying(holder).value();
-        h.assertTrue(deployed.getResultItem(level.registryAccess()).is(block.asItem()),
-            "The same application recipe is available to the standard Deployer");
-
-        var pos = new net.minecraft.core.BlockPos(2, 2, 2);
-        h.setBlock(pos, Blocks.DIORITE);
-        var absolute = h.absolutePos(pos);
-        var player = h.makeMockPlayer(GameType.SURVIVAL);
-        GameType.SURVIVAL.updatePlayerAbilities(player.getAbilities());
-        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(alloy, 2));
-        var event = new net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock(player,
-            InteractionHand.MAIN_HAND, absolute, new BlockHitResult(Vec3.atCenterOf(absolute), net.minecraft.core.Direction.UP, absolute, false));
-        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(event);
-        h.assertTrue(event.isCanceled() && level.getBlockState(absolute).is(block)
-            && player.getMainHandItem().is(alloy) && player.getMainHandItem().getCount() == 1,
-            "Real survival right-click transforms the placed diorite and consumes exactly one alloy");
-        h.succeed();
-    }
-    @GameTest(template = "test_reactor")
     public static void everyCraftingGridGivesOnlyItsOwnRecipe(GameTestHelper h) {
         var manager = h.getLevel().getRecipeManager();
         for (var holder : manager.getAllRecipesFor(RecipeType.CRAFTING)) {
@@ -175,19 +137,13 @@ public class CraftingRecipeGameTests {
     public static void stainlessCompressionAndEquipmentRecipesStaySeparateFromIndustrialIron(GameTestHelper h) {
         var manager = h.getLevel().getRecipeManager();
         var access = h.getLevel().registryAccess();
-        var packed = manager.byKey(CreateKombinat.location("stainless_steel_block")).orElseThrow().value();
-        var unpacked = manager.byKey(CreateKombinat.location("stainless_steel_ingot_from_stainless_steel_block")).orElseThrow().value();
-        h.assertTrue(packed.getIngredients().size() == 9 && packed.getIngredients().stream().allMatch(ingredient -> ingredient.test(CEItems.STAINLESS_STEEL_INGOT.toStack()))
-            && packed.getResultItem(access).is(CEMetals.STAINLESS_STEEL_BLOCK.get()) && packed.getResultItem(access).getCount() == 1
-            && contains(unpacked, CEMetals.STAINLESS_STEEL_BLOCK.get()) && unpacked.getResultItem(access).is(CEItems.STAINLESS_STEEL_INGOT.get())
-            && unpacked.getResultItem(access).getCount() == 9, "Nine stainless steel ingots pack into one block and unpack without loss");
         var ingotUses = Set.of("fuel_pool");
-        var blockUses = Set.of("high_pressure_turbine_casing",
+        var sheetUses = Set.of("high_pressure_turbine_casing",
             "large_flywheel", "centrifugal_compressor", "expansion_turbine");
         for (var holder : manager.getRecipes()) {
             if (ours(holder)) h.assertTrue(!contains(holder.value(), AllBlocks.INDUSTRIAL_IRON_BLOCK.asItem()), "Plant recipes must use stainless steel instead of decorative industrial iron: " + holder.id());
             if (ingotUses.contains(holder.id().getPath())) h.assertTrue(contains(holder.value(), CEItems.STAINLESS_STEEL_INGOT.get()), "Small parts use stainless steel ingots: " + holder.id());
-            if (blockUses.contains(holder.id().getPath())) h.assertTrue(contains(holder.value(), CEMetals.STAINLESS_STEEL_BLOCK.get()), "Frames and housings use stainless steel blocks: " + holder.id());
+            if (sheetUses.contains(holder.id().getPath())) h.assertTrue(contains(holder.value(), item("stainless_steel_sheet")), "Frames and housings use stainless steel sheets: " + holder.id());
         }
         var magnet = manager.byKey(ResourceLocation.parse("electroenergetics:crafting/magnet_block")).orElseThrow().value();
         h.assertTrue(magnet.getIngredients().stream().filter(ingredient -> ingredient.test(AllBlocks.INDUSTRIAL_IRON_BLOCK.asStack())).count() == 4
@@ -251,8 +207,7 @@ public class CraftingRecipeGameTests {
         var manager = h.getLevel().getRecipeManager();
         Map<String, String> materialUses = Map.of(
             "electrolysis_furnace_shell", "zirconia",
-            "fuel_cell", "industrial_resin",
-            "relief_scrubber", "industrial_glass");
+            "fuel_cell", "industrial_resin");
         for (var use : materialUses.entrySet()) {
             var holder = manager.byKey(CreateKombinat.location(use.getKey()));
             h.assertTrue(holder.isPresent() && holder.orElseThrow().value() instanceof CraftingRecipe,

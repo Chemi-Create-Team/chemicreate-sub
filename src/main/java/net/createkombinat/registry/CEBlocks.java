@@ -1,6 +1,5 @@
 package net.createkombinat.registry;
 
-import com.simibubi.create.content.decoration.encasing.CasingBlock;
 import net.createkombinat.CreateKombinat;
 import net.createkombinat.block.LargeFlywheelBlock;
 import net.createkombinat.block.TankCasingBlock;
@@ -14,17 +13,6 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 
 public class CEBlocks {
     public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(CreateKombinat.MOD_ID);
-
-    public static final DeferredBlock<CasingBlock> DIORITE_CASING = BLOCKS.registerBlock(
-        "diorite_casing",
-        CasingBlock::new,
-        BlockBehaviour.Properties.ofFullCopy(Blocks.DIORITE).sound(SoundType.METAL)
-    );
-
-
-    public static final DeferredBlock<net.minecraft.world.level.block.TransparentBlock> INDUSTRIAL_GLASS =
-        BLOCKS.registerBlock("industrial_glass", net.minecraft.world.level.block.TransparentBlock::new,
-            BlockBehaviour.Properties.ofFullCopy(Blocks.GLASS).strength(2.0F).noOcclusion());
 
     // Behaves like gravel, with the dust colour of its dark grey texture.
     public static final DeferredBlock<net.minecraft.world.level.block.ColoredFallingBlock> TRIIRON_TETROXIDE_PILE = BLOCKS.registerBlock(

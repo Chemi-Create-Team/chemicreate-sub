@@ -28,7 +28,7 @@ PALETTE = {
     'petrochemical_steel': (194, 203, 207), 'teal_enamel': (180, 188, 186),
     'cream_enamel': (198, 192, 164), 'refractory': (162, 143, 115),
     'burner': (206, 113, 57), 'oil_shale': (111, 111, 115),
-    'asphalt': (65, 72, 80), 'industrial_glass': (146, 225, 230),
+    'asphalt': (65, 72, 80),
     'resin_pipe': (192, 185, 157), 'cable_insulation': (61, 72, 77),
     'reinforced_pipe': (194, 203, 207),
 }

@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/slab",
-  "textures": {
-    "bottom": "create_kombinat:block/corrosion_resistant_floor",
-    "top": "create_kombinat:block/corrosion_resistant_floor",
-    "side": "create_kombinat:block/corrosion_resistant_floor"
-  }
-}

@@ -10,7 +10,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
 import net.createkombinat.CreateKombinat;
-import net.createkombinat.registry.CEBlocks;
 import net.minecraft.client.renderer.block.BlockModelShaper;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.Direction;
@@ -34,10 +33,6 @@ public final class CasingModels {
 
     /** An addon's casing blocks that join like Create casings. */
     public static void register(List<CTSpriteShiftEntry> shifts, List<Supplier<? extends Block>> blocks) { CASINGS.put(shifts, blocks); }
-
-    public static void init() {
-        CASINGS.put(List.of(shift("diorite_casing")), List.<Supplier<? extends Block>>of(CEBlocks.DIORITE_CASING));
-    }
 
     public static void setup() {
         CASINGS.forEach((shifts, blocks) -> blocks.forEach(block -> CreateClient.CASING_CONNECTIVITY.makeCasing(block.get(), shifts.getFirst())));

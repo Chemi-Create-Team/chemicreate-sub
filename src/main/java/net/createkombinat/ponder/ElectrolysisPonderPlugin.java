@@ -74,8 +74,6 @@ public class ElectrolysisPonderPlugin implements PonderPlugin {
             .addStoryBoard("plant/wet_processing", WetProcessPonderScenes::processing)
             .addStoryBoard("plant/electrowinning", MetalRecoveryPonderScenes::electrowinning)
             .addStoryBoard("plant/two_phase_separation", WetProcessPonderScenes::twoPhase);
-        helper.forComponents(CreateKombinat.location("diorite_casing"))
-            .addStoryBoard("plant/diorite_casing", DioriteCasingPonderScenes::building);
 
         helper.forComponents(CreateKombinat.location("large_absorption_tower"))
             .addStoryBoard("plant/large_absorption_tower", AbsorptionTowerPonderScenes::large);
@@ -119,7 +117,7 @@ public class ElectrolysisPonderPlugin implements PonderPlugin {
             .addStoryBoard("plant/reaction_tower", ReactionTowerPonderScenes::synthesis);
         helper.forComponents(CreateKombinat.location("reaction_tower"), CreateKombinat.location("platinum_zeolite_core"),
                 CreateKombinat.location("cumene_catalyst_core"), CreateKombinat.location("phenolic_board"),
-                CreateKombinat.location("molded_polymer"), CreateKombinat.location("synthetic_rubber"))
+                CreateKombinat.location("synthetic_rubber"))
             .addStoryBoard("plant/reaction_tower", ReactionTowerPonderScenes::materials);
         helper.forComponents(CreateKombinat.location("ammonia_separator"))
             .addStoryBoard("chemistry/ammonia_separator", AmmoniaSeparatorPonderScenes::separator);

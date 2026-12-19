@@ -73,7 +73,6 @@ public final class PlantTutorialGameTests {
                         "plant/large_absorption_tower",
             "plant/cubic_press",
             "plant/condenser_loop",
-            "plant/diorite_casing",
             "plant/electrolysis_cell",
             "plant/ore_recovery",
             "plant/electrowinning",

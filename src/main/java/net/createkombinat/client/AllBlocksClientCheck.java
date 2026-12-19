@@ -151,10 +151,10 @@ public final class AllBlocksClientCheck {
         int zBase = joinedPanelPage * PAGE_SPACING;
         for (int x = -3; x <= 17; x++) for (int z = -4; z <= 4; z++)
             level.setBlock(origin.offset(x, -1, zBase + z), Blocks.SMOOTH_STONE.defaultBlockState(), Block.UPDATE_CLIENTS);
-        String[] ids = {"stainless_steel_block", "titanium_block", "industrial_iron_block"};
+        String[] ids = {"tank_casing", "industrial_iron_block"};
         List<JoinedPanel> panels = new ArrayList<>();
         for (int column = 0; column < ids.length; column++) {
-            boolean reference = column == 2;
+            boolean reference = column == 1;
             Block block = reference ? AllBlocks.INDUSTRIAL_IRON_BLOCK.get() : BuiltInRegistries.BLOCK.get(CreateKombinat.location(ids[column]));
             if (block == Blocks.AIR) throw new IllegalStateException("Missing joined-material sample: " + ids[column]);
             BlockState state = representative(block);

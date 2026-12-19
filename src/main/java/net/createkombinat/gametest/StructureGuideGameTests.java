@@ -102,12 +102,12 @@ public final class StructureGuideGameTests {
             BlockPos pos = new BlockPos(x, y, z);
             if (!inside.test(pos) || java.util.Arrays.stream(net.minecraft.core.Direction.values()).allMatch(side -> inside.test(pos.relative(side)))) continue;
             positions.add(BASE.offset(pos));
-            helper.setBlock(BASE.offset(pos), CEMetals.STAINLESS_STEEL_BLOCK.get().getBlock());
+            helper.setBlock(BASE.offset(pos), net.minecraft.world.level.block.Blocks.IRON_BLOCK);
         }
         helper.runAfterDelay(10, () -> {
             helper.assertTrue(!positions.isEmpty(), "The test builds a complete sphere");
-            for (BlockPos pos : positions) helper.assertTrue(helper.getBlockState(pos).is(CEMetals.STAINLESS_STEEL_BLOCK.get().getBlock())
-                && helper.getLevel().getBlockEntity(helper.absolutePos(pos)) == null, "Steel stays steel without forming a retired gas holder");
+            for (BlockPos pos : positions) helper.assertTrue(helper.getBlockState(pos).is(net.minecraft.world.level.block.Blocks.IRON_BLOCK)
+                && helper.getLevel().getBlockEntity(helper.absolutePos(pos)) == null, "Iron stays iron without forming a retired gas holder");
             helper.succeed();
         });
     }

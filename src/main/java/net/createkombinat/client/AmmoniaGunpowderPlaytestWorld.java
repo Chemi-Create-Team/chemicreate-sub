@@ -411,8 +411,8 @@ public final class AmmoniaGunpowderPlaytestWorld {
         DCS_NODES.put("VALVE", mount(valve, true));
         DCS_NODES.put("NH3", mount(EVAPORATOR, false));
         DCS_NODES.forEach((name, pos) -> REPORT.put("dcs " + name, pos.toShortString()));
-        // The room: stainless walls, a window to the plant, lanterns in the roof, a gap for a door in the east wall.
-        var wall = BuiltInRegistries.BLOCK.get(net.minecraft.resources.ResourceLocation.parse("create_kombinat:stainless_steel_block")).defaultBlockState();
+        // The room: iron walls, a window to the plant, lanterns in the roof, a gap for a door in the east wall.
+        var wall = Blocks.IRON_BLOCK.defaultBlockState();
         int stray = 0;
         for (int x = 12; x <= 44; x++) for (int z = 8; z <= 20; z++) for (int y = 0; y <= 7; y++) if (!level.getBlockState(at(x, y, z)).isAir()) stray++;
         LOG.info("AMMONIA GUNPOWDER control room site holds {} blocks", stray);
@@ -426,7 +426,7 @@ public final class AmmoniaGunpowderPlaytestWorld {
             }
             plant.put(at(x, 7, z), (x + z) % 2 == 0 && !edge ? Blocks.SEA_LANTERN.defaultBlockState() : wall);
         }
-        for (int x = 41; x <= 43; x++) for (int y = 1; y <= 2; y++) plant.put(at(x, y, 8), net.createkombinat.registry.CEBlocks.INDUSTRIAL_GLASS.get().defaultBlockState());
+        for (int x = 41; x <= 43; x++) for (int y = 1; y <= 2; y++) plant.put(at(x, y, 8), Blocks.GLASS.defaultBlockState());
         for (int y = 0; y <= 1; y++) level.removeBlock(at(44, y, 10), false);
         // The instrument board: 22x6 blocks on the inner north wall, facing south, wide enough for the plant laid out as it stands with room for the lines.
         for (int x = 15; x <= 36; x++) for (int y = 0; y <= 5; y++)

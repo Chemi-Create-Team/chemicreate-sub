@@ -8,19 +8,11 @@ import net.createkombinat.CreateKombinat;
 import net.createkombinat.registry.CEBuildingMaterials;
 import net.createkombinat.registry.CESharedChemicals;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Recipe;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.level.block.state.properties.SlabType;
-import net.minecraft.world.level.material.Fluids;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import net.neoforged.neoforge.items.IItemHandler;
@@ -50,12 +42,6 @@ public final class BuildingMaterialsGameTests {
         return count;
     }
 
-    private static int water(net.neoforged.neoforge.fluids.capability.IFluidHandler port) {
-        int amount = 0;
-        for (int tank = 0; tank < port.getTanks(); tank++) if (port.getFluidInTank(tank).is(Fluids.WATER)) amount += port.getFluidInTank(tank).getAmount();
-        return amount;
-    }
-
     @GameTest(template = "test_reactor")
     public static void clinkerNeedsSuperheatAndTheBasinCommitsOnce(GameTestHelper h) {
         BlockPos pos = new BlockPos(2, 2, 2);
@@ -77,39 +63,12 @@ public final class BuildingMaterialsGameTests {
     }
 
     @GameTest(template = "test_reactor")
-    public static void cementAndConcreteUseRealBasinPortsAndPauseWhenFull(GameTestHelper h) {
+    public static void cementUsesRealBasinPorts(GameTestHelper h) {
         var cementBasin = basin(h, new BlockPos(2, 2, 2));
         insert(h, cementBasin, new ItemStack(CEBuildingMaterials.GROUND_CLINKER.get(), 8));
         insert(h, cementBasin, new ItemStack(CESharedChemicals.GYPSUM.get()));
         h.assertTrue(BasinRecipe.apply(cementBasin, recipe(h, "mixing/cement_powder")) && count(cementBasin.getOutputInventory()) == 8,
             "Ground clinker and the existing gypsum become eight binder portions");
-        BlockPos pos = new BlockPos(6, 2, 2);
-        var concreteBasin = basin(h, pos);
-        insert(h, concreteBasin, cementBasin.getOutputInventory().extractItem(0, 1, false));
-        insert(h, concreteBasin, new ItemStack(Items.SAND, 4));insert(h, concreteBasin, new ItemStack(Items.GRAVEL, 4));
-        var port = h.getLevel().getCapability(Capabilities.FluidHandler.BLOCK, h.absolutePos(pos), Direction.NORTH);
-        h.assertTrue(port != null && port.fill(new FluidStack(Fluids.WATER, 1000), FluidAction.EXECUTE) == 1000,
-            "The same standard fluid capability used by Create pipes supplies the mixing water");
-        var output = concreteBasin.getOutputInventory();
-        for (int slot = 0; slot < output.getSlots(); slot++) output.setStackInSlot(slot, new ItemStack(Items.COBBLESTONE, 64));
-        var concrete = recipe(h, "mixing/industrial_concrete");
-        h.assertTrue(!BasinRecipe.apply(concreteBasin, concrete) && count(concreteBasin.getInputInventory()) == 9
-            && water(port) == 1000, "A blocked outlet retains all aggregates, binder and water");
-        for (int slot = 0; slot < output.getSlots(); slot++) output.setStackInSlot(slot, ItemStack.EMPTY);
-        h.assertTrue(BasinRecipe.apply(concreteBasin, concrete) && count(output) == 8 && count(concreteBasin.getInputInventory()) == 0
-            && water(port) == 0, "Clearing the outlet resumes a charge and consumes exactly one bucket of water");
-        h.assertTrue(count(cementBasin.getOutputInventory()) == 7, "Unused cement remains available for subsequent building batches");
-        h.succeed();
-    }
-
-    @GameTest(template = "test_reactor")
-    public static void slabsKeepTheirVolume(GameTestHelper h) {
-        var level = h.getLevel();
-        BlockPos pos = h.absolutePos(new BlockPos(2, 2, 2));
-        var slab = CEBuildingMaterials.CONCRETE_SLAB.get().defaultBlockState().setValue(BlockStateProperties.SLAB_TYPE, SlabType.DOUBLE);
-        var drops = Block.getDrops(slab, level, pos, null);
-        h.assertTrue(drops.stream().filter(stack -> stack.is(CEBuildingMaterials.CONCRETE_SLAB.get().asItem())).mapToInt(ItemStack::getCount).sum() == 2,
-            "Breaking a double slab returns both halves");
         h.succeed();
     }
 }

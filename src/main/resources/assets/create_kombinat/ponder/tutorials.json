@@ -2446,50 +2446,6 @@
     ]
   },
   {
-    "id": "submarine_hull",
-    "size": 7,
-    "height": 5,
-    "components": [
-      "stainless_steel_block",
-      "titanium_block"
-    ],
-    "steps": [
-      {
-        "target": [
-          1,
-          2,
-          4
-        ],
-        "key": "step_1",
-        "item": "create_kombinat:stainless_steel_ingot"
-      },
-      {
-        "target": [
-          1,
-          2,
-          4
-        ],
-        "key": "step_2"
-      },
-      {
-        "target": [
-          4,
-          2,
-          4
-        ],
-        "key": "step_3"
-      },
-      {
-        "target": [
-          4,
-          3,
-          3
-        ],
-        "key": "step_4"
-      }
-    ]
-  },
-  {
     "id": "pipe_materials",
     "size": 11,
     "height": 3,
@@ -4230,7 +4186,6 @@
       "createdieselgenerators:crude_oil_bucket",
       "createdieselgenerators:gasoline_bucket",
       "ethylene_bucket",
-      "industrial_glass",
       "industrial_resin",
       "lubricating_oil_bucket",
       "molten_polyethylene_bucket",
@@ -4435,7 +4390,6 @@
       "createdieselgenerators:crude_oil_bucket",
       "createdieselgenerators:gasoline_bucket",
       "ethylene_bucket",
-      "industrial_glass",
       "industrial_resin",
       "lubricating_oil_bucket",
       "molten_polyethylene_bucket",
@@ -4653,36 +4607,6 @@
           "output": [
             5,
             2,
-            5
-          ]
-        }
-      },
-      {
-        "key": "step_8",
-        "target": [
-          5,
-          1,
-          5
-        ],
-        "process": {
-          "kind": "crafting",
-          "recipe": "create_kombinat:industrial_glass",
-          "offset": 128,
-          "width": 11,
-          "height": 4,
-          "machine": [
-            5,
-            1,
-            5
-          ],
-          "input": [
-            3,
-            1,
-            5
-          ],
-          "output": [
-            7,
-            1,
             5
           ]
         }
@@ -5477,7 +5401,6 @@
       "deepslate_ilmenite_ore",
       "ilmenite",
       "ilmenite_ore",
-      "titanium_block",
       "titanium_dioxide",
       "titanium_ingot",
       "titanium_sheet",
@@ -6144,7 +6067,6 @@
     "height": 13,
     "components": [
       "carbon_powder",
-      "stainless_steel_block",
       "stainless_steel_ingot",
       "stainless_steel_sheet"
     ],
@@ -6548,13 +6470,8 @@
       "borax",
       "cement_clinker",
       "cement_powder",
-      "corrosion_resistant_floor",
-      "corrosion_resistant_floor_slab",
       "ground_clinker",
       "gypsum",
-      "industrial_concrete",
-      "industrial_concrete_slab",
-      "industrial_concrete_stairs",
       "phosphoric_acid_bucket",
       "stirred_tank"
     ],
@@ -6675,66 +6592,6 @@
           "output": [
             5,
             2,
-            5
-          ]
-        }
-      },
-      {
-        "key": "step_5",
-        "target": [
-          5,
-          2,
-          5
-        ],
-        "process": {
-          "kind": "mixing",
-          "recipe": "create_kombinat:mixing/industrial_concrete",
-          "offset": 32,
-          "width": 11,
-          "height": 8,
-          "machine": [
-            5,
-            2,
-            5
-          ],
-          "input": [
-            5,
-            2,
-            4
-          ],
-          "output": [
-            5,
-            2,
-            5
-          ]
-        }
-      },
-      {
-        "key": "step_6",
-        "target": [
-          5,
-          3,
-          5
-        ],
-        "process": {
-          "kind": "deploying",
-          "recipe": "create_kombinat:deploying/corrosion_resistant_floor",
-          "offset": 96,
-          "width": 11,
-          "height": 6,
-          "machine": [
-            5,
-            3,
-            5
-          ],
-          "input": [
-            5,
-            1,
-            5
-          ],
-          "output": [
-            5,
-            1,
             5
           ]
         }

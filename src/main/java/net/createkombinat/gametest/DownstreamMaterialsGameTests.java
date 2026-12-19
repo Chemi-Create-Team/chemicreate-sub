@@ -145,7 +145,6 @@ public final class DownstreamMaterialsGameTests {
         h.assertTrue(pressing.getIngredients().getFirst().test(resin)
             && pressing.getResultItem(h.getLevel().registryAccess()).is(CEItems.PHENOLIC_BOARD.get()),
             "The produced resin is accepted by the native press recipe for a phenolic board");
-        recipe(h, "pressing/molded_polymer");
         h.succeed();
     }
 

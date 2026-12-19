@@ -2,11 +2,6 @@
   "replace": false,
   "values": [
     "create_kombinat:halite_ore",
-    "create_kombinat:deepslate_halite_ore",
-    "create_kombinat:corrosion_resistant_floor",
-    "create_kombinat:corrosion_resistant_floor_slab",
-    "create_kombinat:industrial_concrete",
-    "create_kombinat:industrial_concrete_slab",
-    "create_kombinat:industrial_concrete_stairs"
+    "create_kombinat:deepslate_halite_ore"
   ]
 }

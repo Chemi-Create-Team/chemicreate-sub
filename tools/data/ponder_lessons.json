@@ -1339,31 +1339,6 @@
     "ja_jp": "頭に着けたガスマスクが毒をろ過します。重いガスが濃い場所では息が減ります。 作業台で新品の活性炭フィルターを組み合わせて残量を回復します。",
     "zh_cn": "佩戴防毒面具可过滤毒气。浓重气体会消耗氧气。 将面具与新的活性炭滤芯合成可恢复剩余滤量。"
   },
-  "guide.submarine_hull.title": {
-    "en_us": "Stainless steel and titanium hulls",
-    "ja_jp": "ステンレス鋼とチタンの耐圧殻",
-    "zh_cn": "不锈钢与钛潜艇耐压壳"
-  },
-  "guide.submarine_hull.step_1": {
-    "en_us": "Nine ingots make a block of stainless steel or titanium, and a block gives the nine back. Both count as storage blocks.",
-    "ja_jp": "インゴット9個でステンレス鋼ブロックやチタンブロックができ、ブロックからインゴット9個に戻せます。どちらも保管用のブロックです。",
-    "zh_cn": "九个不锈钢锭或钛锭合成一个块，块可拆回九锭，两者均作为储存块。"
-  },
-  "guide.submarine_hull.step_2": {
-    "en_us": "With Deep Seas installed, use it for pressure hulls. Stainless steel supports a depth of 600 blocks.",
-    "ja_jp": "Deep Seas導入時は耐圧殻に使えます。ステンレス鋼の最大水深は600マスです。",
-    "zh_cn": "安装Deep Seas后可用于耐压壳，不锈钢最大水深为600格。"
-  },
-  "guide.submarine_hull.step_3": {
-    "en_us": "A titanium pressure hull supports depths up to 1,200 blocks.",
-    "ja_jp": "チタン製の耐圧殻なら最大水深1,200マスまで潜れます。",
-    "zh_cn": "钛耐压壳可支持最深1,200格。"
-  },
-  "guide.submarine_hull.step_4": {
-    "en_us": "This integration needs Deep Seas. Settings are in config/submarine_hull.json.",
-    "ja_jp": "この連携にはDeep Seasが必要です。設定はconfig/submarine_hull.jsonで変更できます。",
-    "zh_cn": "此联动需要Deep Seas，设置位于config/submarine_hull.json。"
-  },
   "guide.toxic_gas.step_5": {
     "en_us": "A cloud of flammable gas such as hydrogen or carbon monoxide explodes when a flame or a burning creature is inside it or next to it.",
     "ja_jp": "水素や一酸化炭素など燃えるガスの雲は、範囲の中か隣に火や燃えている生き物があると爆発します。",
@@ -1863,31 +1838,6 @@
     "en_us": "Use a wrench on the side to toggle tank windows. View the fluid, items and impellers without opening the hatch.",
     "ja_jp": "側面レンチで槽全体を窓に切り替えます。ハッチを開けずに流体・アイテム・撹拌翼を確認できます。",
     "zh_cn": "用扳手点击侧面切换整个罐的观察窗，无需打开舱口即可查看流体、物品和叶轮。"
-  },
-  "diorite_casing.title": {
-    "en_us": "Building with Diorite Casing",
-    "ja_jp": "閃緑岩ケーシングで白い工場を組む",
-    "zh_cn": "用闪长岩机壳建造"
-  },
-  "diorite_casing.make": {
-    "en_us": "Apply Andesite Alloy to diorite to make the casing. Use it for walls, columns and machine bases.",
-    "ja_jp": "閃緑岩へ安山岩合金を使ってケーシングを作ります。壁・柱・機械の台座に使えます。",
-    "zh_cn": "对闪长岩使用安山合金制成机壳，可用于墙、立柱和机器底座。"
-  },
-  "diorite_casing.walls": {
-    "en_us": "Place casings side by side. Their panels join into a continuous wall.",
-    "ja_jp": "隣同士に置くとパネルがつながります。連続した壁を作れます。",
-    "zh_cn": "将机壳相邻放置，面板自动连接成连续墙面。"
-  },
-  "diorite_casing.supports": {
-    "en_us": "Stack columns and connect them with beams. Leave room to reach the machine controls.",
-    "ja_jp": "柱を積み、梁でつなぎます。機械の操作面へ行ける通路を残します。",
-    "zh_cn": "叠建立柱并用横梁相连，留出通往机器操作面的通道。"
-  },
-  "diorite_casing.machines": {
-    "en_us": "Use casing for walls, posts and bases. Keep ports and controls accessible.",
-    "ja_jp": "ケーシングは壁・柱・台座に使えます。配管口や操作面はふさがないようにします。",
-    "zh_cn": "机壳可用于墙、柱及基座，不要挡住接口或操作面。"
   },
   "world_liquids.title": {
     "en_us": "Buckets and placeable liquids",
@@ -2519,11 +2469,6 @@
     "ja_jp": "2種類の固形樹脂と潤滑油を混ぜ、工業用樹脂にします。\n%s → %s",
     "zh_cn": "将两种固体树脂与润滑油混合制成工业树脂。\n%s → %s"
   },
-  "guide.manufacturing_polymers.step_8": {
-    "en_us": "Use industrial resin with glass to make industrial glass. Plastic sheets from this family also supply coated floors.\n%s → %s",
-    "ja_jp": "工業用樹脂とガラスから工業用ガラスを作ります。この系列のプラスチック板は防食床にも使います。\n%s → %s",
-    "zh_cn": "用工业树脂和玻璃制造工业玻璃，本系列的塑料板也用于防腐地板。\n%s → %s"
-  },
   "guide.manufacturing_polymers.title": {
     "en_us": "Polymers 2 — pellets, resin and finished products",
     "ja_jp": "樹脂の製造2　樹脂粒から成形品まで",
@@ -2904,20 +2849,10 @@
     "ja_jp": "粉砕クリンカーに回収した石膏を混ぜます。\n%s → %s",
     "zh_cn": "将粉碎熟料与回收石膏混合。\n%s → %s"
   },
-  "guide.manufacturing_concrete.step_5": {
-    "en_us": "Mix cement with sand, gravel and water. Use standard funnels for solids and pipes for the water.\n%s → %s",
-    "ja_jp": "セメント・砂・砂利・水を混ぜます。固形物は標準ファンネル、水は配管で供給します。\n%s → %s",
-    "zh_cn": "混合水泥、砂、砂砾与水，固体用标准漏斗，水用管道供给。\n%s → %s"
-  },
-  "guide.manufacturing_concrete.step_6": {
-    "en_us": "Give a powered Deployer a plastic sheet. Feed concrete underneath to make chemical-resistant flooring.\n%s → %s",
-    "ja_jp": "動くデプロイヤーへプラスチック板を持たせます。下へコンクリートを送り、防食床にします。\n%s → %s",
-    "zh_cn": "给有动力的机械手装上塑料板，从下方送入混凝土，制成耐腐蚀地板。\n%s → %s"
-  },
   "guide.manufacturing_concrete.title": {
-    "en_us": "Building materials 1 — cement and coated floors",
-    "ja_jp": "建材の製造1　セメントと防食床を作る",
-    "zh_cn": "建材制造1　水泥与防腐地板"
+    "en_us": "Building materials 1 — cement",
+    "ja_jp": "建材の製造1　セメントを作る",
+    "zh_cn": "建材制造1　水泥"
   },
   "guide.manufacturing_glass.step_1": {
     "en_us": "Superheat the brine batch in a stirred tank to recover borax and salt. Keep the salt for the brine loop.\n%s → %s",

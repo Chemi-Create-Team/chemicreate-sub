@@ -38,7 +38,6 @@ public class ElectrolysisClient {
         modEventBus.addListener(net.createkombinat.client.PlantTankModels::wrap);
         net.createkombinat.client.MachineSoundSource.register(net.createkombinat.block.entity.QuarryDriveBlockEntity.class, quarry -> quarry.working() ? net.createkombinat.client.MachineSoundSource.Kind.QUARRY : null);
         net.createkombinat.client.QuarryRenderer.init();
-        net.createkombinat.client.CasingModels.init();
         modEventBus.addListener(net.createkombinat.client.CasingModels::wrap);
         net.createkombinat.client.FinFanModels.init();
         modEventBus.addListener(net.createkombinat.client.FinFanModels::wrap);

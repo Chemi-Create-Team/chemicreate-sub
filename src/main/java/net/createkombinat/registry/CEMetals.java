@@ -42,9 +42,6 @@ public final class CEMetals {
             ORES.put("deepslate_" + ore + "_ore", ore("deepslate_" + ore + "_ore", Blocks.DEEPSLATE_IRON_ORE));
         }
     }
-    /** Nine-ingot blocks; stainless steel and titanium also serve as Deep Seas pressure hulls (see compat/deepseas). */
-    public static final DeferredItem<BlockItem> STAINLESS_STEEL_BLOCK = metalBlock("stainless_steel_block");
-    public static final DeferredItem<BlockItem> TITANIUM_BLOCK = metalBlock("titanium_block");
     /** Pressed plates: titanium blades, nickel electrodes. */
     public static final DeferredItem<Item> TITANIUM_SHEET = ITEMS.registerSimpleItem("titanium_sheet");
     public static final DeferredItem<Item> NICKEL_SHEET = ITEMS.registerSimpleItem("nickel_sheet");
@@ -82,10 +79,6 @@ public final class CEMetals {
     public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> COPPER_ELECTROLYTE = stream("copper_electrolyte", 0xEE1F4FB0);
 
     private CEMetals() { }
-
-    private static DeferredItem<BlockItem> metalBlock(String name) {
-        return ITEMS.registerSimpleBlockItem(BLOCKS.registerSimpleBlock(name, BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK)));
-    }
 
     private static DeferredItem<BlockItem> ore(String name, net.minecraft.world.level.block.Block like) {
         DeferredBlock<DropExperienceBlock> block = BLOCKS.registerBlock(name, properties -> new DropExperienceBlock(UniformInt.of(1, 3), properties),

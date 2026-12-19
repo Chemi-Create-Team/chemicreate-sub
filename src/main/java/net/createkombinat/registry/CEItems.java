@@ -18,9 +18,7 @@ public class CEItems {
     private static Item.Properties catalyst() { return new Item.Properties().durability(CATALYST_BATCHES).setNoRepair(); }
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(CreateKombinat.MOD_ID);
 
-    public static final DeferredItem<BlockItem> DIORITE_CASING = ITEMS.registerSimpleBlockItem(CEBlocks.DIORITE_CASING);
     public static final DeferredItem<BlockItem> TRIIRON_TETROXIDE_PILE = ITEMS.registerSimpleBlockItem(CEBlocks.TRIIRON_TETROXIDE_PILE);
-    public static final DeferredItem<BlockItem> INDUSTRIAL_GLASS = ITEMS.registerSimpleBlockItem(CEBlocks.INDUSTRIAL_GLASS);
     public static final DeferredItem<Item> ASBESTOS = ITEMS.registerSimpleItem("asbestos");
     public static final DeferredItem<Item> CRACKING_CATALYST = ITEMS.registerSimpleItem("cracking_catalyst", catalyst());
     public static final DeferredItem<Item> POLYMERIZATION_CATALYST = ITEMS.registerSimpleItem("polymerization_catalyst", catalyst());

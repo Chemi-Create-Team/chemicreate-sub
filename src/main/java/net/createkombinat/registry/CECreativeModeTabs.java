@@ -107,16 +107,13 @@ public class CECreativeModeTabs {
             "hazard_helmet", "hazard_chestplate", "hazard_leggings", "hazard_boots", "soap")
     ));
 
-    /** Equipment and construction groups in display order. */
+    /** Equipment groups in display order. */
     private static final List<List<String>> EQUIPMENT_GROUPS = new java.util.concurrent.CopyOnWriteArrayList<>(List.of(
-        List.of("industrial_concrete", "industrial_concrete_slab", "industrial_concrete_stairs", "corrosion_resistant_floor",
-            "corrosion_resistant_floor_slab", "molded_polymer", "industrial_glass", "stainless_steel_block", "titanium_block", "diorite_casing",
-            "tank_casing"),
         // Pipework, then control and safety, storage, vessels and reactors, separation, heat transfer, machinery, electrochemistry and power.
         List.of("stainless_steel_pipe", "stainless_steel_straight_pipe", "nickel_alloy_pipe", "zirconium_pipe", "ceramic_pipe", "stainless_steel_pump", "nickel_alloy_pump", "zirconium_pump"),
         List.of("pressure_reducing_valve", "smart_control_pipe", "instrument_panel", "instrument_link", "dcs_terminal", "instrument_board", "smart_boiler_controller", "relief_scrubber",
             "flare_tip"),
-        List.of("stainless_boiler", "cryogenic_tank", "cryogenic_tank_2x2", "cryogenic_tank_3x3", "iron_tank", "gas_holder"),
+        List.of("tank_casing", "stainless_boiler", "cryogenic_tank", "cryogenic_tank_2x2", "cryogenic_tank_3x3", "iron_tank", "gas_holder"),
         List.of("stirred_tank", "covered_stirred_tank", "vessel_stirrer", "reactor_impeller",
             "tubular_reactor", "reaction_tower", "steam_gasifier"),
         List.of("fractionating_column", "large_absorption_tower", "ammonia_separator", "molecular_sieve_adsorber",
@@ -134,12 +131,11 @@ public class CECreativeModeTabs {
     private static void display(CreativeModeTab.Output output) {
         display(output, false);
         display(output, true);
-        EQUIPMENT_GROUPS.getFirst().stream().map(CECreativeModeTabs::item).filter(i -> i != Items.AIR).forEach(output::accept);
         EXTRA_EQUIPMENT.forEach(item -> output.accept(item.get()));
     }
 
     private static void display(CreativeModeTab.Output output, boolean materials) {
-        var groups = (materials ? MATERIAL_GROUPS : EQUIPMENT_GROUPS.subList(1, EQUIPMENT_GROUPS.size())).stream()
+        var groups = (materials ? MATERIAL_GROUPS : EQUIPMENT_GROUPS).stream()
             .map(paths -> paths.stream().map(CECreativeModeTabs::item).filter(i -> i != Items.AIR).toList()).toList();
         var listed = new HashSet<Item>();
         for (var paths : MATERIAL_GROUPS) for (var path : paths) listed.add(item(path));
@@ -197,8 +193,7 @@ public class CECreativeModeTabs {
         if (item == CEWorldFluids.EMPTY_ALLOY_BUCKET.get() || item == CEWorldFluids.STAINLESS_BUCKET.get() || item instanceof GasBucketItem
             || item instanceof BucketItem bucket && bucket.content != Fluids.EMPTY) return "materials";
         String path = BuiltInRegistries.ITEM.getKey(item).getPath();
-        if (EQUIPMENT_GROUPS.getFirst().contains(path)) return "construction";
-        for (int i = 1; i < EQUIPMENT_GROUPS.size(); i++) if (EQUIPMENT_GROUPS.get(i).contains(path)) return "equipment";
+        for (var group : EQUIPMENT_GROUPS) if (group.contains(path)) return "equipment";
         if (MATERIAL_GROUPS.getLast().contains(path)) return "equipment";
         for (var group : MATERIAL_GROUPS) if (group.contains(path)) return "materials";
         return item instanceof BlockItem ? "equipment" : "materials";
