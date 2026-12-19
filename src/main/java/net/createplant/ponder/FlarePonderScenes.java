@@ -20,9 +20,10 @@ public final class FlarePonderScenes {
         var scene=new CreateSceneBuilder(builder);
         scene.title("flare_stack",PonderText.title(LANG+"title","Disposing of excess gas"));
         scene.configureBasePlate(0,0,11);scene.scaleSceneView(.28f);scene.setSceneOffsetY(-1);scene.showBasePlate();
-        PonderText.build(scene, util, 1,1,4,5,1,4, Direction.DOWN);
+        // The bypass valve and the pipes beside it share one section: Ponder masks a section's world, so a valve in another section reads as air and Create's valve throws.
+        scene.world().showSection(util.select().fromTo(1,1,4,5,1,4).add(util.select().fromTo(3,1,5,3,1,6)),Direction.DOWN);scene.idle(4);
         text(scene,util,PIPE,"pressure");
-        PonderText.build(scene, util, 3,1,5,8,1,6, Direction.DOWN);
+        PonderText.build(scene, util, 4,1,6,8,1,6, Direction.DOWN);
         text(scene,util,VALVE,"bypass");
         PonderText.build(scene, util, 2,1,1,6,1,3, Direction.DOWN);
         text(scene,util,new BlockPos(2,1,3),"circuit");

@@ -749,3 +749,10 @@ The atomics, armory and logistics addons are deleted (restore from git history, 
 
 - 計装系（スマート制御配管・計装パネル・計装リンク・DCS 端末・計装ボード）の場面は、ブロック正面（南向き）が見える向き（yaw -35）から始めるようにした。計装ボードは縮尺 .65 にして上端が切れないようにした。
 - PonderText.lookAround / startYaw を追加し、全 Ponder 場面の終わり（既にカメラを回す場面を除く）にカメラを 90° 回して戻す動きを入れた。データ駆動のチュートリアル（PlantPonderScenes / ManufacturingPonderScenes）も同様。
+
+## 0.60.1 Ponder のクラッシュ修正とクリエイティブタブ
+
+- スマート制御配管の Ponder で、隣の配管が空気の状態を渡すと SmartControlPipeBlockEntity.canHaveFlowToward が落ちていた。ブロックが違う場合は false を返す。
+- フレアスタックの Ponder で、Create のバルブと隣の配管が別セクションに分かれていてバルブが落ちていた。同じセクションで表示する。
+- 反応塔の棚段（固体）の Ponder は、削除済みのイエローケーキを使っていて落ちていた。棚段で動く固体レシピが今は 1 つもないため、この場面と文言を削除。
+- クリエイティブタブで同じ区分内の種類ごとに改行していた空白をなくし、詰めて並べる（区分の見出し行は残す）。

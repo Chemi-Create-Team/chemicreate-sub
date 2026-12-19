@@ -208,18 +208,6 @@ public class CECreativeModeTabs {
         return item instanceof BlockItem ? "equipment" : "materials";
     }
 
-    /** Which display group an item belongs to; the tab starts a new row when it changes. */
-    static int group(Item item) {
-        if (isExtra(item)) return -4;
-        if (item == CEWorldFluids.EMPTY_ALLOY_BUCKET.get() || item == CEWorldFluids.STAINLESS_BUCKET.get()) return -1;
-        if (item instanceof GasBucketItem) return -3;
-        if (item instanceof BucketItem bucket && bucket.content != Fluids.EMPTY) return -2;
-        String path = path(item);
-        for (int i = 0; i < EQUIPMENT_GROUPS.size(); i++) if (EQUIPMENT_GROUPS.get(i).contains(path)) return i;
-        for (int i = 0; i < MATERIAL_GROUPS.size(); i++) if (MATERIAL_GROUPS.get(i).contains(path)) return 100 + i;
-        return -5;
-    }
-
     private static final java.util.Map<String, Integer> ADDED_AFTER = new java.util.HashMap<>();
 
     private static List<List<String>> groupWith(String anchor) {

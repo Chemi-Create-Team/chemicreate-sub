@@ -56,7 +56,7 @@ public class SmartControlPipeBlockEntity extends SmartBlockEntity implements IHa
     public SmartControlPipeBlockEntity(BlockPos pos,BlockState state) { super(CEHeating.SMART_PIPE_ENTITY.get(),pos,state); }
     @Override public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
         behaviours.add(new FluidTransportBehaviour(this) {
-            @Override public boolean canHaveFlowToward(BlockState state,Direction side) { return side.getAxis()==state.getValue(BlockStateProperties.AXIS); }
+            @Override public boolean canHaveFlowToward(BlockState state,Direction side) { return state.getBlock() instanceof net.createplant.block.SmartControlPipeBlock && side.getAxis()==state.getValue(BlockStateProperties.AXIS); }
         });
         maximum=new ScrollValueBehaviour(Component.translatable(ControlText.KEY+"valve.setting"),this,new ValueBoxTransform.Sided() {
             @Override protected Vec3 getSouthLocation() { return new Vec3(.5,.5,26/16d); }

@@ -113,8 +113,6 @@ public class ElectrolysisPonderPlugin implements PonderPlugin {
                 CreatePlant.location("hydrotreating_catalyst"), CreatePlant.location("hydrocracking_catalyst"))
             .addStoryBoard("plant/reaction_tower", ReactionTowerPonderScenes::tower)
             .addStoryBoard("plant/reaction_tower_separator", ReactionTowerPonderScenes::separator);
-        helper.forComponents(CreatePlant.location("reaction_tower"), CreatePlant.location("reactor_separator_core"), CreatePlant.location("yellowcake"))
-            .addStoryBoard("plant/reaction_tower", ReactionTowerPonderScenes::trays);
         helper.forComponents(CreatePlant.location("reaction_tower"), CreatePlant.location("shift_catalyst_core"),
                 CreatePlant.location("iron_ft_catalyst_core"), CreatePlant.location("cobalt_ft_catalyst_core"),
                 CreatePlant.location("zsm5_catalyst_core"), CreatePlant.location("carbon_monoxide_bucket"),
