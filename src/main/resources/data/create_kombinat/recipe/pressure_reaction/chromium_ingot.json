@@ -9,10 +9,10 @@
       "item": "create_kombinat:chromite"
     },
     {
-      "tag": "c:ingots/aluminum"
+      "item": "minecraft:coal"
     },
     {
-      "tag": "c:ingots/aluminum"
+      "item": "minecraft:coal"
     }
   ],
   "results": [
@@ -23,10 +23,6 @@
     {
       "id": "minecraft:iron_nugget",
       "count": 4
-    },
-    {
-      "id": "create_kombinat:alumina",
-      "count": 2
     }
   ]
 }

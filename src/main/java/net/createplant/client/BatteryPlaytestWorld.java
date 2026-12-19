@@ -76,7 +76,7 @@ import org.slf4j.LoggerFactory;
 /**
  * Opt-in creative flat world: one continuous plant. Lead is roasted and reduced; the sulfur dioxide goes through an absorption tower and an
  * electrolysis cell (the sulfur cycle of {@link SulfurCyclePlaytestWorld}) to sulfuric acid, which is piped to the lithium carbonate vessel and
- * an open vessel for the burn test. The Bayer line feeds bauxite and a finite charge of caustic soda to make alumina for the molten-salt furnace.
+ * an open vessel for the burn test. A molten-salt furnace reduces titanium dioxide from a chest.
  * A second line leaches lead in hydrochloric acid, clarifies it and electrowins it. Other raw materials come from creative tanks
  * (oxygen, water, carbon monoxide, hydrochloric acid, electrolytes) and chests (ores, coal, soda ash).
  * The fertilizer plant of {@link FertilizerPlaytestWorld} (air, water and minerals to NPK fertilizer, 70 blocks east) is built in the same world.
@@ -109,7 +109,7 @@ public final class BatteryPlaytestWorld {
                 ticks = 0;
                 mc.options.pauseOnLostFocus = false;
                 mc.createWorldOpenFlows().createFreshLevel(WORLD,
-                    new LevelSettings("Create-Plant battery, lead and aluminium plant", GameType.CREATIVE, false, Difficulty.PEACEFUL, true, new GameRules(), WorldDataConfiguration.DEFAULT),
+                    new LevelSettings("Create-Plant battery and lead plant", GameType.CREATIVE, false, Difficulty.PEACEFUL, true, new GameRules(), WorldDataConfiguration.DEFAULT),
                     new WorldOptions(42L, false, false), access -> access.registryOrThrow(Registries.WORLD_PRESET)
                         .getHolderOrThrow(WorldPresets.FLAT).value().createWorldDimensions(), mc.screen);
             } else if (phase == 1 && mc.level != null && mc.getOverlay() == null && ++ticks > 80) {
@@ -173,7 +173,7 @@ public final class BatteryPlaytestWorld {
 
         part(level, "硫黄サイクル", BatteryPlaytestWorld::sulfur);
         part(level, "鉛 焙焼・還元", BatteryPlaytestWorld::leadDry);
-        part(level, "アルミニウム", BatteryPlaytestWorld::aluminium);
+        part(level, "溶融塩電解炉", BatteryPlaytestWorld::furnace);
         part(level, "炭酸リチウム", BatteryPlaytestWorld::lithium);
         part(level, "酸の槽", BatteryPlaytestWorld::burn);
         part(level, "鉛 湿式", BatteryPlaytestWorld::leadWet);
@@ -326,38 +326,19 @@ public final class BatteryPlaytestWorld {
         plant.sign(r2.south(5).west(), "鉛② 還元溶錬（焼結鉱→鉛・左のチェスト）");
     }
 
-    /** The Bayer vessels dissolve bauxite in caustic soda and separate alumina, which goes by hopper into the furnace. */
-    private static void aluminium(ServerLevel level) {
-        var a1 = new BlockPos(14, -58, 12);
-        vessel(level, a1, BlazeBurnerBlock.HeatLevel.KINDLED);
-        intake(level, a1.west(), Direction.EAST, List.of(stack("bauxite", 64)));
-        var feed = mid(a1, Direction.WEST).west(6);
-        plant.put(feed, com.simibubi.create.AllBlocks.FLUID_TANK.get().defaultBlockState());
-        straight(feed, Direction.EAST, mid(a1, Direction.WEST).west());
-        LATER.add(new Object[] {"バイヤー法の苛性ソーダ", (Part) l -> {
-            var port = l.getCapability(Capabilities.FluidHandler.BLOCK, feed, Direction.EAST);
-            if (port == null || port.fill(new FluidStack(fluid("caustic_soda_solution"), 4000), IFluidHandler.FluidAction.EXECUTE) != 4000)
-                throw new IllegalStateException("The Bayer feed tank did not accept its caustic soda charge");
-        }});
-        outlet(level, a1.offset(2, -1, 2), Direction.SOUTH, true);
-        var a2 = new BlockPos(30, -58, 12);
-        vessel(level, a2, BlazeBurnerBlock.HeatLevel.SEETHING);
-        straight(mid(a1, Direction.EAST), Direction.EAST, mid(a2, Direction.WEST).west());
-        var soda = straight(mid(a2, Direction.NORTH), Direction.NORTH, mid(a2, Direction.NORTH).north(5));
-        plant.store(soda.getLast(), Direction.NORTH, "回収した苛性ソーダ", PlaytestPlant.Kind.ANY);
-        // The molten-salt furnace: its shell takes alumina from the hopper under the calcining vessel and coal from a chest; its busbar is wired at 200 V.
+    /** The molten-salt furnace reduces titanium dioxide from a chest to titanium. */
+    private static void furnace(ServerLevel level) {
+        // The molten-salt furnace: its shell takes titanium dioxide and coal from chests; its busbar is wired at 200 V.
         var anode = new BlockPos(35, -57, 13);
         for (int y = -2; y <= 0; y++) for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++)
             plant.put(anode.offset(x, y, z), (y == 0 && x == 0 && z == 0 ? CEFurnace.ANODE : CEFurnace.SHELL).get().defaultBlockState());
         var busbar = anode.south(3);
         plant.put(busbar, CEFurnace.BUSBAR.get().defaultBlockState().setValue(FurnaceBusbarBlock.FACING, Direction.NORTH));
         wire(busbar.south(2), busbar, 200);
-        hopper(a2.offset(2, -1, 1), Direction.EAST);
         intake(level, anode.offset(3, -1, 0), Direction.WEST, List.of(new ItemStack(Items.COAL, 64)));
+        intake(level, anode.offset(3, -1, 1), Direction.WEST, List.of(stack("titanium_dioxide", 64)));
         outlet(level, anode.below(3), Direction.SOUTH, true);
-        plant.sign(a1.north(2), "Al① ボーキサイト＋苛性ソーダ→アルミン酸ナトリウム");
-        plant.sign(a2.north(2).west(2), "Al② 分離（アルミナ・苛性ソーダ）");
-        plant.sign(anode.atY(G).south(5), "溶融塩電解炉（200V）：アルミニウムは左のチェスト");
+        plant.sign(anode.atY(G).south(5), "溶融塩電解炉（200V）：チタンは左のチェスト");
     }
 
     /** Spodumene and soda ash with sulfuric acid make lithium carbonate, which a hopper collects. */

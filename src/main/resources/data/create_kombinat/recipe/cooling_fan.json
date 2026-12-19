@@ -11,7 +11,7 @@
   ],
   "key": {
     "A": {
-      "tag": "c:ingots/aluminum"
+      "tag": "c:ingots/stainless_steel"
     },
     "H": {
       "item": "create:shaft"

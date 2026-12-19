@@ -33,8 +33,7 @@ public class ElectrolysisFurnaceBlockEntity extends SmartBlockEntity implements 
     public record Reduction(Item metal, double joules) { }
     private static Map<Item, Reduction> reductions;
     public static Map<Item, Reduction> reductions() {
-        if (reductions == null) reductions = Map.of(CEMetals.ALUMINA.get(), new Reduction(CEItems.ALUMINUM_INGOT.get(), 200000),
-            CEMetals.TITANIUM_DIOXIDE.get(), new Reduction(CEItems.TITANIUM_INGOT.get(), 400000), CEMetals.ZIRCONIA.get(), new Reduction(CEItems.ZIRCONIUM_INGOT.get(), 400000));
+        if (reductions == null) reductions = Map.of(CEMetals.TITANIUM_DIOXIDE.get(), new Reduction(CEItems.TITANIUM_INGOT.get(), 400000), CEMetals.ZIRCONIA.get(), new Reduction(CEItems.ZIRCONIUM_INGOT.get(), 400000));
         return reductions;
     }
     private final ItemStackHandler inventory = new ItemStackHandler(3) {

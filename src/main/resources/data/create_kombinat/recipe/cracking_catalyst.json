@@ -11,7 +11,7 @@
       "item": "minecraft:amethyst_shard"
     },
     "A": {
-      "tag": "c:ingots/aluminum"
+      "item": "minecraft:clay_ball"
     },
     "I": {
       "item": "create_kombinat:iron_catalyst"

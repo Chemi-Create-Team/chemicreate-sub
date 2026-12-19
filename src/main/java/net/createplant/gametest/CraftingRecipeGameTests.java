@@ -230,9 +230,9 @@ public class CraftingRecipeGameTests {
     @GameTest(template = "test_reactor")
     public static void theRefiningEquipmentNeedsOnlyBasinMadeStainlessSteel(GameTestHelper h) {
         Set<Item> refined = new HashSet<>();
-        for (String metal : List.of("aluminum", "nickel", "titanium", "zirconium", "chromium", "molybdenum"))
+        for (String metal : List.of("nickel", "titanium", "zirconium", "chromium", "molybdenum"))
             BuiltInRegistries.ITEM.getTagOrEmpty(ItemTags.create(ResourceLocation.fromNamespaceAndPath("c", "ingots/" + metal))).forEach(holder -> refined.add(holder.value()));
-        h.assertTrue(refined.size() == 6, "Six metal ingots are tagged: " + refined.size());
+        h.assertTrue(refined.size() == 5, "Five metal ingots are tagged: " + refined.size());
         var access = h.getLevel().registryAccess();Set<Item> checked = new HashSet<>();
         for (var holder : h.getLevel().getRecipeManager().getAllRecipesFor(RecipeType.CRAFTING)) {
             var result = holder.value().getResultItem(access).getItem();
@@ -281,13 +281,12 @@ public class CraftingRecipeGameTests {
 
     @GameTest(template = "test_reactor")
     public static void theAbsorptionTowerHasANitricFreeBootstrapRoute(GameTestHelper h) {
-        // The tower comes from iron, glass and bars, so sulfuric acid, and with it the aluminium, chromium and stainless steel of
+        // The tower comes from iron, glass and bars, so sulfuric acid, and with it the chromium and stainless steel of
         // later equipment, never waits for nitric acid. Molybdenum for the stainless pipework is made without nitric acid too.
         List<String> bootstrap = List.of(
             "large_absorption_tower", "iron_tank", "stirred_tank", "pressing/stainless_steel_sheet", "mixing/stainless_steel_ingot",
             "pressure_reaction/nickel_oxide", "pressure_reaction/nickel_ingot", "pressure_reaction/chromium_ingot",
             "pressure_reaction/molybdenum_trioxide", "pressure_reaction/molybdenum_ingot",
-            "pressure_reaction/sodium_aluminate_solution", "pressure_reaction/alumina_from_sodium_aluminate_solution",
             "pressure_reaction/sulfur_dioxide");
         var manager = h.getLevel().getRecipeManager();
         FluidStack nitricAcid = new FluidStack(CEFluids.NITRIC_ACID.get(), 1);
@@ -303,31 +302,6 @@ public class CraftingRecipeGameTests {
             h.assertTrue(recipe.isPresent() && recipe.get().inputs().stream().noneMatch(stack -> stack.is(CEFluids.NITRIC_ACID.get())),
                 "Sulfur dioxide reaches sulfuric acid without nitric acid: " + process);
         }
-        h.assertTrue(ElectrolysisFurnaceBlockEntity.reductions().containsKey(CEMetals.ALUMINA.get())
-            && ElectrolysisFurnaceBlockEntity.reductions().get(CEMetals.ALUMINA.get()).metal() == CEItems.ALUMINUM_INGOT.get(),
-            "Alumina reaches the aluminium needed for chromium without nitric acid");
-        h.succeed();
-    }
-
-    @GameTest(template = "test_reactor")
-    public static void bayerSeparationConsumesFiveHundredAndReturnsFourHundred(GameTestHelper h) {
-        var manager = h.getLevel().getRecipeManager();
-        var sulfate = new FluidStack(CEMetals.ALUMINIUM_SULFATE_SOLUTION.get(), 1);
-        var alumina = CEMetals.ALUMINA.get();
-        for (var holder : manager.getRecipes()) {
-            if (!ours(holder) || !(holder.value() instanceof ProcessingRecipe<?, ?> recipe)) continue;
-            h.assertTrue(recipe.getFluidIngredients().stream().noneMatch(input -> input.ingredient().test(sulfate))
-                || recipe.getRollableResults().stream().noneMatch(output -> output.getStack().is(alumina)),
-                "Aluminium sulfate does not give alumina: " + holder.id());
-        }
-        var recipe = (PressureReactionRecipe) manager.byKey(CreatePlant.location("pressure_reaction/alumina_from_sodium_aluminate_solution")).orElseThrow().value();
-        var aluminate = new FluidStack(CEChlorAlkali.SODIUM_ALUMINATE.get(), 500);
-        h.assertTrue(recipe.getFluidIngredients().size() == 1 && recipe.getFluidIngredients().getFirst().test(aluminate)
-            && recipe.getFluidIngredients().getFirst().amount() == 500, "One batch consumes 500 mB of sodium aluminate solution");
-        h.assertTrue(recipe.getRollableResults().size() == 1 && recipe.getRollableResults().getFirst().getStack().is(alumina)
-            && recipe.getRollableResults().getFirst().getStack().getCount() == 1, "One batch produces one alumina");
-        h.assertTrue(recipe.getFluidResults().size() == 1 && recipe.getFluidResults().getFirst().is(CEChlorAlkali.CAUSTIC_SODA.get())
-            && recipe.getFluidResults().getFirst().getAmount() == 400, "One batch returns 400 mB of caustic soda");
         h.succeed();
     }
 }

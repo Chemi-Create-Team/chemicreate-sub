@@ -147,10 +147,6 @@ public class CEItems {
         "sulfur_dust",
         () -> new Item(new Item.Properties())
     );
-    public static final DeferredItem<Item> ALUMINUM_INGOT = ITEMS.register(
-        "aluminum_ingot",
-        () -> new Item(new Item.Properties())
-    );
     public static final DeferredItem<Item> NICKEL_INGOT = ITEMS.register(
         "nickel_ingot",
         () -> new Item(new Item.Properties())

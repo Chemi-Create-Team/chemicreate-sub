@@ -1,9 +1,9 @@
 {
   "parent": "minecraft:block/block",
   "textures": {
-    "particle": "create_kombinat:block/furnace/aluminium",
+    "particle": "create_kombinat:block/furnace/busbar",
     "frame": "create_kombinat:block/furnace/frame",
-    "bus": "create_kombinat:block/furnace/aluminium",
+    "bus": "create_kombinat:block/furnace/busbar",
     "insulator": "create_kombinat:block/furnace/insulator",
     "clamp": "create_kombinat:block/furnace/clamp",
     "base": "create_kombinat:block/furnace/base"

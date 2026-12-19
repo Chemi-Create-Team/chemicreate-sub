@@ -36,7 +36,7 @@ public final class CEMetals {
     public static final Map<String, DeferredItem<Item>> MINERALS = new LinkedHashMap<>();
     public static final Map<String, DeferredItem<BlockItem>> ORES = new LinkedHashMap<>();
     static {
-        for (String ore : new String[] { "bauxite", "pentlandite", "ilmenite", "zircon", "chromite", "molybdenite", "cassiterite", "spodumene", "galena" }) {
+        for (String ore : new String[] { "pentlandite", "ilmenite", "zircon", "chromite", "molybdenite", "cassiterite", "spodumene", "galena" }) {
             MINERALS.put(ore, ITEMS.registerSimpleItem(ore));
             ORES.put(ore + "_ore", ore(ore + "_ore", Blocks.IRON_ORE));
             ORES.put("deepslate_" + ore + "_ore", ore("deepslate_" + ore + "_ore", Blocks.DEEPSLATE_IRON_ORE));
@@ -45,10 +45,8 @@ public final class CEMetals {
     /** Nine-ingot blocks; stainless steel and titanium also serve as Deep Seas pressure hulls (see compat/deepseas). */
     public static final DeferredItem<BlockItem> STAINLESS_STEEL_BLOCK = metalBlock("stainless_steel_block");
     public static final DeferredItem<BlockItem> TITANIUM_BLOCK = metalBlock("titanium_block");
-    public static final DeferredItem<Item> ALUMINA = ITEMS.registerSimpleItem("alumina");
     public static final DeferredItem<Item> ENAMELLED_COPPER_WIRE = ITEMS.registerSimpleItem("enamelled_copper_wire");
-    /** Pressed plates: aluminium fins and jackets, titanium blades, nickel electrodes. */
-    public static final DeferredItem<Item> ALUMINUM_SHEET = ITEMS.registerSimpleItem("aluminum_sheet");
+    /** Pressed plates: titanium blades, nickel electrodes. */
     public static final DeferredItem<Item> TITANIUM_SHEET = ITEMS.registerSimpleItem("titanium_sheet");
     public static final DeferredItem<Item> NICKEL_SHEET = ITEMS.registerSimpleItem("nickel_sheet");
     public static final DeferredItem<Item> TITANIUM_DIOXIDE = ITEMS.registerSimpleItem("titanium_dioxide");
@@ -56,7 +54,6 @@ public final class CEMetals {
     public static final DeferredItem<Item> ZIRCONIUM_SULFATE_HYDRATE = ITEMS.registerSimpleItem("zirconium_sulfate_hydrate");
     public static final DeferredItem<Item> ZIRCONYL_SULFATE = ITEMS.registerSimpleItem("zirconyl_sulfate");
     public static final DeferredItem<Item> TITANYL_SULFATE_HYDRATE = ITEMS.registerSimpleItem("titanyl_sulfate_hydrate");
-    public static final DeferredItem<Item> ALUMINIUM_SULFATE_HYDRATE = ITEMS.registerSimpleItem("aluminium_sulfate_hydrate");
     public static final DeferredItem<Item> IRON_SULFATE_HYDRATE = ITEMS.registerSimpleItem("iron_sulfate_hydrate");
     public static final DeferredItem<Item> COPPER_SULFATE_CRYSTALS = ITEMS.registerSimpleItem("copper_sulfate_crystals");
     public static final DeferredItem<Item> ZINC_SULFATE_HYDRATE = ITEMS.registerSimpleItem("zinc_sulfate_hydrate");
@@ -64,7 +61,6 @@ public final class CEMetals {
     public static final DeferredItem<Item> LEAD_CHLORIDE_CRYSTALS = ITEMS.registerSimpleItem("lead_chloride_crystals");
     public static final DeferredItem<Item> URANYL_NITRATE_HYDRATE = ITEMS.registerSimpleItem("uranyl_nitrate_hydrate");
     public static final DeferredItem<Item> PLUTONIUM_NITRATE_CRYSTALS = ITEMS.registerSimpleItem("plutonium_nitrate_crystals");
-    public static final DeferredItem<Item> SODIUM_ALUMINATE_CRYSTALS = ITEMS.registerSimpleItem("sodium_aluminate_crystals");
     public static final DeferredItem<Item> CAUSTIC_SODA_FLAKES = ITEMS.registerSimpleItem("caustic_soda_flakes");
     public static final DeferredItem<Item> AMMONIUM_CHLORIDE_CRYSTALS = ITEMS.registerSimpleItem("ammonium_chloride_crystals");
     public static final DeferredItem<Item> NICKEL_OXIDE = ITEMS.registerSimpleItem("nickel_oxide");
@@ -74,7 +70,6 @@ public final class CEMetals {
     public static final DeferredItem<Item> NICKEL_TITANIUM_YELLOW = ITEMS.registerSimpleItem("nickel_titanium_yellow");
     public static final DeferredItem<Item> MOLYBDENUM_BLUE = ITEMS.registerSimpleItem("molybdenum_blue");
 
-    public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> ALUMINIUM_SULFATE_SOLUTION = stream("aluminium_sulfate_solution", 0xEEDCE4E8);
     public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> TITANYL_SULFATE_SOLUTION = stream("titanyl_sulfate_solution", 0xEEC6C890);
     public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> ZIRCONIUM_SULFATE_SOLUTION = stream("zirconium_sulfate_solution", 0xEEE2DACA);
     public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> IRON_SULFATE_SOLUTION = stream("iron_sulfate_solution", 0xEEA9C48C);

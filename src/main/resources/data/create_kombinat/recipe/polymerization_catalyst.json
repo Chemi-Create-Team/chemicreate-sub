@@ -11,7 +11,7 @@
       "tag": "c:ingots/titanium"
     },
     "A": {
-      "tag": "c:ingots/aluminum"
+      "tag": "c:ingots/titanium"
     },
     "I": {
       "item": "create_kombinat:iron_catalyst"

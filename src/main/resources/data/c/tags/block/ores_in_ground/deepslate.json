@@ -1,7 +1,6 @@
 {
   "replace": false,
   "values": [
-    "create_kombinat:deepslate_bauxite_ore",
     "create_kombinat:deepslate_pentlandite_ore",
     "create_kombinat:deepslate_ilmenite_ore",
     "create_kombinat:deepslate_zircon_ore",

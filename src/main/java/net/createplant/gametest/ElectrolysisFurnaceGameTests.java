@@ -34,13 +34,13 @@ public class ElectrolysisFurnaceGameTests {
         for (int i = 0; i < ticks; i++) { furnace.setVoltageSquared(volts * volts);furnace.tick(); }
     }
     @GameTest(template = "test_reactor", timeoutTicks = 100)
-    public static void currentMeltsTheBathAndReducesAluminaAtTheCarbonAnode(GameTestHelper h) {
+    public static void currentMeltsTheBathAndReducesTitaniaAtTheCarbonAnode(GameTestHelper h) {
         var furnace = build(h);run(furnace, 0, 21);
         h.assertTrue(furnace.formed(), "Shell, anode and busbar form the furnace: " + furnace.status());
         var top = h.getLevel().getCapability(Capabilities.ItemHandler.BLOCK, h.absolutePos(new BlockPos(2, 4, 4)), Direction.UP);
         var bottom = h.getLevel().getCapability(Capabilities.ItemHandler.BLOCK, h.absolutePos(new BlockPos(4, 2, 4)), Direction.DOWN);
-        h.assertTrue(top.insertItem(ElectrolysisFurnaceBlockEntity.OXIDE, new ItemStack(CEMetals.ALUMINA.get(), 2), false).isEmpty()
-            && top.insertItem(ElectrolysisFurnaceBlockEntity.CARBON, new ItemStack(Items.COAL, 2), false).isEmpty(), "The shell takes alumina and anode coal");
+        h.assertTrue(top.insertItem(ElectrolysisFurnaceBlockEntity.OXIDE, new ItemStack(CEMetals.TITANIUM_DIOXIDE.get(), 2), false).isEmpty()
+            && top.insertItem(ElectrolysisFurnaceBlockEntity.CARBON, new ItemStack(Items.COAL, 2), false).isEmpty(), "The shell takes titanium dioxide and anode coal");
         h.assertTrue(!top.insertItem(ElectrolysisFurnaceBlockEntity.OXIDE, new ItemStack(Items.IRON_INGOT), true).isEmpty(), "Other items are refused");
         run(furnace, 0, 40);
         h.assertTrue(furnace.status().equals("power"), "Without current nothing happens: " + furnace.status());
@@ -48,11 +48,11 @@ public class ElectrolysisFurnaceGameTests {
         h.assertTrue(furnace.status().equals("power") && bottom.getStackInSlot(2).isEmpty(),"Below the fixed electrical threshold no oxide is consumed");
         run(furnace, 200, 1600);
         var metal = bottom.extractItem(ElectrolysisFurnaceBlockEntity.PRODUCT, 64, false);
-        h.assertTrue(metal.is(CEItems.ALUMINUM_INGOT.get()) && metal.getCount() >= 1, "200 V (20 kW) melts the bath and gives aluminium: " + metal + " " + furnace.status());
+        h.assertTrue(metal.is(CEItems.TITANIUM_INGOT.get()) && metal.getCount() >= 1, "200 V (20 kW) melts the bath and gives titanium: " + metal + " " + furnace.status());
         h.assertTrue(top.extractItem(ElectrolysisFurnaceBlockEntity.PRODUCT, 1, true).isEmpty(), "Metal leaves only from the bottom");
-        int ingots = metal.getCount();run(furnace, 200, 400);ingots += bottom.extractItem(ElectrolysisFurnaceBlockEntity.PRODUCT, 64, false).getCount();
+        int ingots = metal.getCount();run(furnace, 200, 800);ingots += bottom.extractItem(ElectrolysisFurnaceBlockEntity.PRODUCT, 64, false).getCount();
         h.assertTrue(ingots == 2 && furnace.status().equals("materials") && furnace.inventory().getStackInSlot(ElectrolysisFurnaceBlockEntity.CARBON).isEmpty(),
-            "Each ingot takes one alumina and one coal: " + ingots);
+            "Each ingot takes one titanium dioxide and one coal: " + ingots);
         h.assertTrue(h.getLevel().getBlockState(h.absolutePos(new BlockPos(4, 4, 4))).getValue(ElectrolysisFurnacePartBlock.LIT)
             && h.getLevel().getBlockState(h.absolutePos(new BlockPos(4, 3, 2))).getValue(ElectrolysisFurnacePartBlock.LIT), "The anode and the sight windows glow over the molten bath");
         h.assertTrue(h.getLevel().getBlockState(h.absolutePos(new BlockPos(2, 2, 2))).getValue(ElectrolysisFurnacePartBlock.CELL) == 0
@@ -66,25 +66,25 @@ public class ElectrolysisFurnaceGameTests {
         h.succeed();
     }
     @GameTest(template = "test_reactor", timeoutTicks = 100)
-    public static void titaniaAndZirconiaNeedTwiceTheWorkOfAlumina(GameTestHelper h) {
+    public static void titaniaAndZirconiaNeedTheSameWork(GameTestHelper h) {
         var furnace = build(h);run(furnace, 0, 21);
         furnace.inventory().insertItem(ElectrolysisFurnaceBlockEntity.OXIDE, new ItemStack(CEMetals.TITANIUM_DIOXIDE.get()), false);
         furnace.inventory().insertItem(ElectrolysisFurnaceBlockEntity.CARBON, new ItemStack(Items.CHARCOAL), false);
         run(furnace, 200, 2200);
         h.assertTrue(furnace.inventory().getStackInSlot(ElectrolysisFurnaceBlockEntity.PRODUCT).is(CEItems.TITANIUM_INGOT.get()), "Titanium dioxide gives titanium");
         h.assertTrue(ElectrolysisFurnaceBlockEntity.reductions().get(CEMetals.ZIRCONIA.get()).metal() == CEItems.ZIRCONIUM_INGOT.get()
-            && ElectrolysisFurnaceBlockEntity.reductions().get(CEMetals.ZIRCONIA.get()).joules() == 2 * ElectrolysisFurnaceBlockEntity.reductions().get(CEMetals.ALUMINA.get()).joules(),
-            "Zirconia gives zirconium for twice the work of aluminium");
+            && ElectrolysisFurnaceBlockEntity.reductions().get(CEMetals.ZIRCONIA.get()).joules() == ElectrolysisFurnaceBlockEntity.reductions().get(CEMetals.TITANIUM_DIOXIDE.get()).joules(),
+            "Zirconia gives zirconium for the same work as titanium");
         h.succeed();
     }
 
     @GameTest(template = "test_reactor")
     public static void breakingAnyShellStopsAReadyBatchImmediately(GameTestHelper h) {
         var furnace = build(h);run(furnace, 0, 21);
-        furnace.inventory().insertItem(ElectrolysisFurnaceBlockEntity.OXIDE, new ItemStack(CEMetals.ALUMINA.get()), false);
+        furnace.inventory().insertItem(ElectrolysisFurnaceBlockEntity.OXIDE, new ItemStack(CEMetals.TITANIUM_DIOXIDE.get()), false);
         furnace.inventory().insertItem(ElectrolysisFurnaceBlockEntity.CARBON, new ItemStack(Items.COAL), false);
         var saved = furnace.saveWithoutMetadata(h.getLevel().registryAccess());
-        saved.putDouble("Progress", ElectrolysisFurnaceBlockEntity.reductions().get(CEMetals.ALUMINA.get()).joules() - 500);
+        saved.putDouble("Progress", ElectrolysisFurnaceBlockEntity.reductions().get(CEMetals.TITANIUM_DIOXIDE.get()).joules() - 500);
         furnace.loadWithComponents(saved, h.getLevel().registryAccess());
         h.setBlock(new BlockPos(2, 2, 2), Blocks.AIR);
         run(furnace, 200, 1);

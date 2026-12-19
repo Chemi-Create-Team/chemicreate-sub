@@ -24,7 +24,7 @@ import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
 /**
  * The chlor-alkali line: salt from rock salt ore or sun-dried sea water, brine electrolysed into chlorine, hydrogen and caustic soda, and what
- * they go on to make: alumina by the Bayer process, hydrochloric acid, and PVC from ethylene and chlorine.
+ * they go on to make: hydrochloric acid, and PVC from ethylene and chlorine.
  */
 public final class CEChlorAlkali {
     public static final int DIAPHRAGM_LIFE = 10000;
@@ -46,7 +46,6 @@ public final class CEChlorAlkali {
     public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> BRINE = stream("brine", 0xCCD8E8EC);
     public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> CHLORINE = stream("chlorine", 0xCC9EC41C);
     public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> CAUSTIC_SODA = stream("caustic_soda_solution", 0xDDE8EEF0);
-    public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> SODIUM_ALUMINATE = stream("sodium_aluminate_solution", 0xDDD8C8A8);
     public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> HYDROGEN_CHLORIDE = stream("hydrogen_chloride", 0x88E0E8E0);
     public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> HYDROCHLORIC_ACID = stream("hydrochloric_acid", 0xCCE6EED0);
     public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> ETHYLENE_DICHLORIDE = stream("ethylene_dichloride", 0xCCE8E4C0);

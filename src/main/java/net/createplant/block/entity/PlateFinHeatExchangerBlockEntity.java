@@ -23,7 +23,7 @@ import static net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction
 import static net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.SIMULATE;
 
 /**
- * Brazed aluminium plate-fin main heat exchanger: the top cell's entity owns six tanks (warm feed in/out, cold returns A and B in/out).
+ * Brazed stainless steel plate-fin main heat exchanger: the top cell's entity owns six tanks (warm feed in/out, cold returns A and B in/out).
  * Per tick it is a counterflow multi-stream exchanger, energy conserving: capacity rate C = mB * kg/mB * cp for the feed (h) and each
  * flowing return (i); C_c = sum C_i, T_c = sum(C_i T_i)/C_c. The returns can be heated at most to T_h - APPROACH, the feed cooled at
  * most to T_c + APPROACH (or, below the boiling point of a subcritical feed, down to full condensation), so Q = min of both limits.

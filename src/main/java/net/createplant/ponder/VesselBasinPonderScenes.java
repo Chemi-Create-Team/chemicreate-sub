@@ -13,8 +13,9 @@ import com.simibubi.create.foundation.ponder.CreateSceneBuilder;
 import net.createplant.CreatePlant;
 import net.createplant.block.StirredTankBlock;
 import net.createplant.block.entity.StirredTankBlockEntity;
-import net.createplant.registry.CEChlorAlkali;
+import net.createplant.registry.CEMetals;
 import net.createplant.registry.CEProcessFluids;
+import net.createplant.registry.CEWetProcessing;
 import net.createplant.thermal.FluidThermal;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -51,8 +52,8 @@ public final class VesselBasinPonderScenes {
         PonderText.build(scene, util, 0,1,4,2,2,5, Direction.EAST);
         PonderText.build(scene, util, 4,1,0,4,2,2, Direction.SOUTH);
         speed(scene,util,true);
-        scene.world().modifyBlockEntity(new BlockPos(4,2,0),FluidTankBlockEntity.class,be->be.getTankInventory().fill(new FluidStack(CEChlorAlkali.CAUSTIC_SODA.get(),12000),FluidAction.EXECUTE));
-        scene.world().createItemOnBelt(new BlockPos(1,1,4),Direction.WEST,bauxite(2));
+        scene.world().modifyBlockEntity(new BlockPos(4,2,0),FluidTankBlockEntity.class,be->be.getTankInventory().fill(new FluidStack(CEMetals.DILUTE_SULFURIC_ACID.get(),12000),FluidAction.EXECUTE));
+        scene.world().createItemOnBelt(new BlockPos(1,1,4),Direction.WEST,copper(2));
         scene.world().flapFunnel(INPUT,false);
         contents(scene,false,false);
         text(scene,util,INPUT,BASIN,"feed",140);
@@ -75,7 +76,7 @@ public final class VesselBasinPonderScenes {
         PonderText.build(scene, util, 6,1,2,8,2,3, Direction.WEST);
         PonderText.build(scene, util, 4,1,6,4,2,8, Direction.NORTH);
         scene.world().flapFunnel(OUTPUT,true);
-        scene.world().createItemOnBelt(new BlockPos(7,1,3),Direction.WEST,new ItemStack(Items.IRON_NUGGET,3));
+        scene.world().createItemOnBelt(new BlockPos(7,1,3),Direction.WEST,copper(3));
         contents(scene,true,true);
         text(scene,util,OUTPUT,BASIN,"products",140);
         scene.idle(120);PonderText.lookAround(scene, 90);scene.markAsFinished();
@@ -110,7 +111,7 @@ public final class VesselBasinPonderScenes {
         var scene=new CreateSceneBuilder(builder);scene.title(id,PonderText.title(prefix+"title",title));
         scene.configureBasePlate(0,0,9);scene.scaleSceneView(.85f);scene.showBasePlate();scene.idle(15);return scene;
     }
-    private static ItemStack bauxite(int count) { return new ItemStack(BuiltInRegistries.ITEM.get(CreatePlant.location("bauxite")),count); }
+    private static ItemStack copper(int count) { return new ItemStack(BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("create","crushed_raw_copper")),count); }
     private static void windows(CreateSceneBuilder scene,boolean enabled) {
         for(int y=2;y<=3;y++)for(int x=3;x<=5;x++)for(int z=3;z<=5;z++)clientState(scene,new BlockPos(x,y,z),tag->tag.putBoolean("Windows",enabled));
         scene.addInstruction(s->s.forEach(net.createmod.ponder.api.element.WorldSectionElement.class,net.createmod.ponder.api.element.WorldSectionElement::queueRedraw));
@@ -129,16 +130,16 @@ public final class VesselBasinPonderScenes {
     private static void contents(CreateSceneBuilder scene,boolean internal,boolean running) {
         scene.world().modifyBlockEntity(OWNER,StirredTankBlockEntity.class,be->{
             var lookup=be.getLevel().registryAccess();var tag=be.writeClient(new CompoundTag(),lookup);
-            var items=new ItemStackHandler(13);items.setStackInSlot(0,bauxite(8));
-            if(running)items.setStackInSlot(9,new ItemStack(Items.IRON_NUGGET,3));
+            var items=new ItemStackHandler(13);items.setStackInSlot(0,copper(8));
+            if(running)items.setStackInSlot(9,copper(3));
             tag.put("Charge",items.serializeNBT(lookup));
-            tag.put("TankContent",storage(FluidThermal.at(new FluidStack(CEChlorAlkali.CAUSTIC_SODA.get(),10000),running ? 363.15 : 293.15),lookup));
-            if(running)tag.put("Tank2",FluidThermal.at(new FluidStack(CEChlorAlkali.SODIUM_ALUMINATE.get(),4000),363.15).save(lookup));else tag.remove("Tank2");
+            tag.put("TankContent",storage(FluidThermal.at(new FluidStack(CEMetals.DILUTE_SULFURIC_ACID.get(),10000),running ? 363.15 : 293.15),lookup));
+            if(running)tag.put("Tank2",FluidThermal.at(new FluidStack(CEWetProcessing.SLURRIES.get("copper_leach_slurry").get(),4000),363.15).save(lookup));else tag.remove("Tank2");
             tag.remove("Internal");tag.putBoolean("Stirrer",internal);
             tag.putBoolean("Formed",internal);tag.putBoolean("Running",running);tag.putBoolean("Windows",true);
             tag.putInt("DisplayedHeat",running ? BlazeBurnerBlock.HeatLevel.KINDLED.ordinal() : BlazeBurnerBlock.HeatLevel.NONE.ordinal());
             tag.putInt("Sections",StirredTankBlockEntity.IMPELLER_LAYERS);tag.putInt("Scale",1);tag.putInt("CycleTicks",100);tag.putFloat("Progress",40);
-            tag.putString("Batch",CreatePlant.location("pressure_reaction/sodium_aluminate_solution").toString());tag.putString("Status",running ? "running" : "speed");
+            tag.putString("Batch",CreatePlant.location("pressure_reaction/copper_leaching").toString());tag.putString("Status",running ? "running" : "speed");
             be.readClient(tag,lookup);
         });
     }

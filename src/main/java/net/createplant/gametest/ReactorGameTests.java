@@ -375,28 +375,6 @@ public class ReactorGameTests {
             .filter(net.createplant.thermal.FluidState::gas).mapToInt(FluidStack::getAmount).sum();
     }
 
-    @GameTest(template = "test_reactor")
-    public static void superheatingSodiumAluminatePrefersAluminaOverEvaporation(GameTestHelper h) {
-        var bath=(StirredTankBlockEntity)build(h,ReactorModule.STIRRED,2);
-        var solution=net.createplant.registry.CEChlorAlkali.SODIUM_ALUMINATE.get();
-        var caustic=net.createplant.registry.CEChlorAlkali.CAUSTIC_SODA.get();
-        var feed=in(bath);
-        h.assertTrue(feed.fill(new FluidStack(solution,500),EXECUTE)==500,"The stirred vessel accepts the Bayer solution");
-        heat(bath,com.simibubi.create.content.processing.recipe.HeatCondition.SUPERHEATED);
-        run(bath,105);
-        int product=bath.inputItemSlots();
-        var inventory=bath.itemPort();
-        h.assertTrue(inventory.extractItem(product,1,false).is(CEMetals.ALUMINA.get()) && products(bath).getOrDefault(caustic,0)==400,
-            "Superheat selects one alumina and 400 mB caustic soda");
-        h.assertTrue(out(bath).drain(new FluidStack(caustic,400),EXECUTE).getAmount()==400
-            && feed.fill(new FluidStack(solution,500),EXECUTE)==500,"Start a second charge without mixing the product stocks");
-        heat(bath,com.simibubi.create.content.processing.recipe.HeatCondition.HEATED);
-        run(bath,105);
-        h.assertTrue(inventory.extractItem(product,1,false).is(CEMetals.SODIUM_ALUMINATE_CRYSTALS.get()) && gasProducts(bath)==400*net.createplant.thermal.Steam.ratio(),
-            "Ordinary heat still evaporates the solution to its crystals and steam");
-        h.succeed();
-    }
-
     /** Carbon monoxide and hydrogen 1 : 1, each into the port as its own gas; returns what the port took. */
     public static int fillSyngas(IFluidHandler port,int amount) {
         return port.fill(new FluidStack(net.createplant.registry.CEProcessFluids.CARBON_MONOXIDE.get(),amount/2),EXECUTE)+port.fill(new FluidStack(CEFluids.HYDROGEN_GAS.get(),amount-amount/2),EXECUTE);

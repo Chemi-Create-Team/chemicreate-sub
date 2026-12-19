@@ -11,7 +11,7 @@
       "tag": "c:ingots/molybdenum"
     },
     "A": {
-      "tag": "c:ingots/aluminum"
+      "tag": "c:ingots/nickel"
     },
     "I": {
       "item": "create_kombinat:iron_catalyst"

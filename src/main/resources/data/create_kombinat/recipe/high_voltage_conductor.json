@@ -9,7 +9,7 @@
       "item": "electroenergetics:heavily_insulated_wire"
     },
     "A": {
-      "tag": "c:ingots/aluminum"
+      "item": "minecraft:copper_ingot"
     },
     "R": {
       "tag": "create_kombinat:industrial_gaskets"

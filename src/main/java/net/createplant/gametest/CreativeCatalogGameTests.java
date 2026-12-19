@@ -40,8 +40,8 @@ public class CreativeCatalogGameTests {
         for(var item:own) h.assertTrue(catalogue.contains(item) == (!dyed.contains(item) && !retiredBuckets.contains(item)),
             "Current items appear once, with dyed variants and the legacy gas bucket hidden: "+BuiltInRegistries.ITEM.getKey(item));
         var order=base.getDisplayItems().stream().map(stack->BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath()).toList();
-        h.assertTrue(before(order,"sulfuric_acid_bucket","hydrogen_gas_bucket")&&before(order,"salt","aluminum_ingot")
-            &&before(order,"aluminum_ingot","gas_mask"),"Materials run from liquid and gas buckets through ores, powders and metals to wearables: "+order);
+        h.assertTrue(before(order,"sulfuric_acid_bucket","hydrogen_gas_bucket")&&before(order,"salt","lead_ingot")
+            &&before(order,"lead_ingot","gas_mask"),"Materials run from liquid and gas buckets through ores, powders and metals to wearables: "+order);
         var sections=((net.createplant.registry.SectionedCreativeTab)base).sections().stream().map(section->section.key()).toList();
         h.assertTrue(sections.equals(List.of("equipment","materials","construction")),"Only equipment/tools, materials/fluids and construction headings are displayed");
                 check(h,catalogue,List.of("stirred_tank","electrolysis_cell","electrolysis_cell_controller","fuel_cell","reactor_impeller","centrifugal_compressor","expansion_turbine","gas_holder","diorite_casing","large_flywheel"));

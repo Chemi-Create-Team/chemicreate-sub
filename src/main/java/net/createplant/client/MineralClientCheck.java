@@ -22,7 +22,6 @@ import java.util.Map;
 final class MineralClientCheck {
     private static final List<String> ORES =
             List.of(
-                    "bauxite",
                     "pentlandite",
                     "ilmenite",
                     "zircon",
@@ -33,7 +32,6 @@ final class MineralClientCheck {
     private static final List<String> ITEMS =
             List.of(
                     "uraninite",
-                    "bauxite",
                     "pentlandite",
                     "ilmenite",
                     "zircon",

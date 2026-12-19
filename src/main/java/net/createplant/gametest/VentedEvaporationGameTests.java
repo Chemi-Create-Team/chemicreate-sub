@@ -24,13 +24,13 @@ import static net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction
 @GameTestHolder(CreatePlant.MOD_ID) @PrefixGameTestTemplate(false)
 public class VentedEvaporationGameTests {
     private static final BlockPos BASE = new BlockPos(4, 2, 4);
-    /** Sodium aluminate liquor: 500 mB leave one crystal and 400 kg of steam. */
+    /** Copper sulfate liquor: 500 mB leave one crystal and 400 kg of steam. */
     private static final int FEED = 500, STEAM_KG = 400;
     private static final int BATCHES = 4;
 
     private static StirredTankBlockEntity evaporator(GameTestHelper h) {
         var vessel = (StirredTankBlockEntity) ReactorGameTests.assemble(h.getLevel(), h.absolutePos(BASE), ReactorModule.STIRRED, 1);
-        h.assertTrue(ReactorGameTests.in(vessel).fill(new FluidStack(CEChlorAlkali.SODIUM_ALUMINATE.get(), FEED * BATCHES), EXECUTE) == FEED * BATCHES, "The vessel takes the liquor");
+        h.assertTrue(ReactorGameTests.in(vessel).fill(new FluidStack(CEMetals.COPPER_SULFATE_SOLUTION.get(), FEED * BATCHES), EXECUTE) == FEED * BATCHES, "The vessel takes the liquor");
         ReactorGameTests.heat(vessel, com.simibubi.create.content.processing.recipe.HeatCondition.HEATED);
         ((BlazeBurnerBlockEntity) h.getLevel().getBlockEntity(vessel.getBlockPos().below())).isCreative = true;
         return vessel;
@@ -44,13 +44,13 @@ public class VentedEvaporationGameTests {
 
     private static int crystals(StirredTankBlockEntity vessel) {
         var items = vessel.itemPort();
-        return items.getStackInSlot(vessel.inputItemSlots()).is(CEMetals.SODIUM_ALUMINATE_CRYSTALS.get()) ? items.getStackInSlot(vessel.inputItemSlots()).getCount() : 0;
+        return items.getStackInSlot(vessel.inputItemSlots()).is(CEMetals.COPPER_SULFATE_CRYSTALS.get()) ? items.getStackInSlot(vessel.inputItemSlots()).getCount() : 0;
     }
 
     /** The liquor not yet boiled: the feed buffers and the vessel's own tank, in mB. */
     private static int liquor(StirredTankBlockEntity vessel) {
         int left = vessel.getTankInventory().getFluidAmount();
-        for (int i = 0; i < StirredTankBlockEntity.PROCESS_TANKS; i++) if (vessel.processLiquidContent(i).is(CEChlorAlkali.SODIUM_ALUMINATE.get())) left += vessel.processLiquidContent(i).getAmount();
+        for (int i = 0; i < StirredTankBlockEntity.PROCESS_TANKS; i++) if (vessel.processLiquidContent(i).is(CEMetals.COPPER_SULFATE_SOLUTION.get())) left += vessel.processLiquidContent(i).getAmount();
         return left;
     }
 

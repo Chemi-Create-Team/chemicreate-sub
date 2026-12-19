@@ -10,11 +10,6 @@
     "formula": "N₂ + O₂ + Ar",
     "hazards": []
   },
-  "aluminium_sulfate_solution": {
-    "formula": "Al₂(SO₄)₃ + H₂O",
-    "hazards": [],
-    "aqueous": true
-  },
   "ammonia_gas": {
     "formula": "NH₃",
     "hazards": []
@@ -531,11 +526,6 @@
   "resin_process_vapor": {
     "formula": "…",
     "hazards": []
-  },
-  "sodium_aluminate_solution": {
-    "formula": "Na[Al(OH)₄] + H₂O",
-    "hazards": [],
-    "aqueous": true
   },
   "sodium_hypochlorite_solution": {
     "formula": "NaClO + H₂O",

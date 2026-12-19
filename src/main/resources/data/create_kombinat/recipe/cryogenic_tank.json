@@ -11,7 +11,7 @@
       "tag": "c:plates/stainless_steel"
     },
     "A": {
-      "tag": "c:plates/aluminum"
+      "tag": "c:plates/stainless_steel"
     },
     "B": {
       "item": "minecraft:barrel"

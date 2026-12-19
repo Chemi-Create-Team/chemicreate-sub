@@ -33,7 +33,7 @@ public final class CELegacyIds {
         Map.entry("tube_piped_tank", "fluid_heat_exchanger"),
         // Plain steel was removed; every use became stainless steel, so saved steel stays as its stainless counterpart.
         Map.entry("steel_ingot", "stainless_steel_ingot"), Map.entry("steel_block", "stainless_steel_block"), Map.entry("cast_steel_slab", "cast_stainless_steel_slab"),
-        Map.entry("electrical_steel_sheet", "electrical_stainless_sheet"), Map.entry("steel_core_aluminum_cable", "stainless_core_aluminum_cable"),
+        Map.entry("electrical_steel_sheet", "electrical_stainless_sheet"),
         Map.entry("steel_rail_stock", "stainless_rail_stock"), Map.entry("thick_steel_plate", "thick_stainless_plate"));
 
     private CELegacyIds() { }
