@@ -761,3 +761,9 @@ The atomics, armory and logistics addons are deleted (restore from git history, 
 
 - アルミインゴット・アルミ板・アルミナ・ボーキサイト（鉱石・深層岩鉱石・ワールド生成）・アルミン酸ナトリウム液・硫酸アルミニウム液とその結晶、関連レシピ・進捗・製造チュートリアル manufacturing_aluminum を削除。電解炉のアルミナ還元を削除（酸化チタン・ジルコニアは残す）。
 - 置き換え: 分解触媒（再生含む）は粘土、水素化精製触媒はニッケル、重合触媒はチタン、高圧導体は銅、冷却ファンはステンレス、ラジエーター・低温タンク・プレートフィン熱交換器はステンレス板、クロムは石炭による炭素還元、凝集剤はアルミナを除く。
+
+## 0.61.1 監査で見つかった小さな不具合
+
+- 進捗 facilities/heat_exchanger のアイコンがアイテムのないブロック（heat_exchanger_controller）で読み込めなかったため fluid_heat_exchanger に変更。
+- 存在しないブロックの言語キー（nitric_oxide / nitrogen_dioxide のブロック名）を削除。クリエイティブタブの並び順から存在しない instrument_link_tool を削除。
+- 全 Ponder（138 場面）をクライアントで最後まで再生して例外なし、クリエイティブタブは区分内に空白なしを確認。

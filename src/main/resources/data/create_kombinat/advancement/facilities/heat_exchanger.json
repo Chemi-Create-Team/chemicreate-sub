@@ -1,7 +1,7 @@
 {
   "display": {
     "icon": {
-      "id": "create_kombinat:heat_exchanger_controller"
+      "id": "create_kombinat:fluid_heat_exchanger"
     },
     "title": {
       "translate": "advancement.create_kombinat.facility.heat_exchanger"
