@@ -83,7 +83,7 @@ public class CECreativeModeTabs {
             "zircon_ore", "deepslate_zircon_ore", "chromite_ore", "deepslate_chromite_ore", "molybdenite_ore", "deepslate_molybdenite_ore",
             "spodumene_ore", "deepslate_spodumene_ore", "galena_ore", "deepslate_galena_ore", "cassiterite_ore", "deepslate_cassiterite_ore",
             "halite_ore", "deepslate_halite_ore"),
-        List.of("pentlandite", "ilmenite", "zircon", "chromite", "molybdenite", "spodumene", "galena", "cassiterite", "crushed_raw_tin", "fluorite", "borax", "gypsum",
+        List.of("pentlandite", "ilmenite", "zircon", "chromite", "molybdenite", "spodumene", "galena", "cassiterite", "crushed_raw_tin", "borax", "gypsum",
             "asbestos"),
         List.of("salt", "sulfur_dust", "titanium_dioxide", "zirconia", "zirconium_sulfate_hydrate", "zirconyl_sulfate",
             "titanyl_sulfate_hydrate", "iron_sulfate_hydrate", "nickel_oxide", "molybdenum_trioxide", "chromium_oxide", "iron_oxide_red",

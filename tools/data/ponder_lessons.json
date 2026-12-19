@@ -1515,9 +1515,9 @@
     "zh_cn": "按温度、压力和耐腐蚀等级选择储罐。不适合的流体无法进入，储罐不会破裂。"
   },
   "guide.tank_materials.step_2": {
-    "en_us": "Stirred tanks store acid-resistant liquids, through very hot and pressurised grades. They reject all gases and fluorides.",
-    "ja_jp": "ステンレス鋼タンクは酸に耐える液体用で、超高温・加圧まで対応します。気体やフッ化物は入りません。",
-    "zh_cn": "搅拌槽储存耐酸液体，支持超高温和加压。拒绝所有气体及氟化物。"
+    "en_us": "Stirred tanks store acid-resistant liquids, through very hot and pressurised grades. They reject all gases.",
+    "ja_jp": "ステンレス鋼タンクは酸に耐える液体用で、超高温・加圧まで対応します。気体は入りません。",
+    "zh_cn": "搅拌槽储存耐酸液体，支持超高温和加压。拒绝所有气体。"
   },
   "guide.tank_materials.step_3": {
     "en_us": "Use cryogenic tanks for liquefied gases. They accept cryogenic through ambient grades.",
@@ -3219,31 +3219,6 @@
     "ja_jp": "耐熱パッキンは高圧ケーブル導体に使えます。遠心式ガス圧縮機と膨張タービンのレシピにも使えます。\n%s → %s",
     "zh_cn": "耐热密封垫可用于制作电缆卷筒所需的高压导体，也适用于离心式涡轮机械的配方。\n%s → %s"
   },
-  "guide.manufacturing_fluorine.step_1": {
-    "en_us": "Crush calcite with Crushing Wheels to collect fluorite (50%) and bone meal. A Millstone gives only bone meal.\n%s → %s",
-    "ja_jp": "粉砕ホイールで方解石を粉砕し、蛍石（50％）と骨粉を集めます。石臼では骨粉しか得られません。\n%s → %s",
-    "zh_cn": "用粉碎轮粉碎方解石，获得萤石（50%）和骨粉。磨石只能得到骨粉。\n%s → %s"
-  },
-  "guide.manufacturing_fluorine.step_2": {
-    "en_us": "Heat fluorite with sulfuric acid in a stirred tank. Recover hydrogen fluoride gas from the top through corrosion-resistant equipment.\n%s → %s",
-    "ja_jp": "撹拌槽で蛍石と硫酸を加熱し、フッ化水素を作ります。気体は上面から対応する耐食設備で回収します。\n%s → %s",
-    "zh_cn": "在搅拌槽中加热萤石与硫酸，通过顶部的相应耐腐蚀设备回收氟化氢气体。\n%s → %s"
-  },
-  "guide.manufacturing_fluorine.step_3": {
-    "en_us": "Set electrode heads on a row of cells and a two-unit controller at one end. Load electrodes into the raised heads and wire the terminals on top of the upper panel unit.",
-    "ja_jp": "一列のセルに電極ヘッドを載せ、片端に2段の制御盤を付けます。上がったヘッドに極板を入れ、上段の制御盤の上の端子へ配線します。",
-    "zh_cn": "在一列电解单元上放电极吊架，一端装两段控制器。向升起的吊架装电极，并给上段控制器顶部的端子接线。"
-  },
-  "guide.manufacturing_fluorine.step_4": {
-    "en_us": "Feed hydrogen fluoride from below and press START. Collect hydrogen and fluorine separately from the two long sides.\n%s → %s",
-    "ja_jp": "底面からフッ化水素を送り、STARTを押します。長い両側面から水素とフッ素を別々に回収します。\n%s → %s",
-    "zh_cn": "从底部送入氟化氢并按START，从两条长边侧面分别回收氢和氟。\n%s → %s"
-  },
-  "guide.manufacturing_fluorine.title": {
-    "en_us": "From fluorite to fluorine",
-    "ja_jp": "蛍石からフッ素を作る",
-    "zh_cn": "从萤石制取氟气"
-  },
   "radiation_measurement.title": {
     "en_us": "Measure radiation before handling fuel",
     "ja_jp": "燃料を扱う前に放射線を測る",
@@ -3288,26 +3263,6 @@
     "en_us": "Press the recovered stainless steel into sheets for chemical vessels and corrosion-resistant equipment.\n%s → %s",
     "ja_jp": "回収したステンレス鋼を板にプレスし、化学槽や耐食設備へ使います。\n%s → %s",
     "zh_cn": "把回收不锈钢压成板，用于化学容器与耐腐蚀设备。\n%s → %s"
-  },
-  "fluorite_sources.title": {
-    "en_us": "Make fluorite with fans or mixing",
-    "ja_jp": "送風か混合で蛍石を作る",
-    "zh_cn": "用风扇或搅拌制取萤石"
-  },
-  "fluorite_sources.haunt": {
-    "en_us": "Blow a fan through soul fire or a soul campfire onto diorite: one diorite becomes one calcite. Crush the calcite to get fluorite at 50%.",
-    "ja_jp": "魂の炎か魂の焚き火を通した風を閃緑岩に当てます。閃緑岩1個から方解石1個になり、方解石を粉砕すると50%で蛍石が出ます。",
-    "zh_cn": "将风扇气流穿过灵魂火或灵魂营火吹向闪长岩，1个闪长岩变成1个方解石。粉碎方解石有50%的概率得到萤石。"
-  },
-  "fluorite_sources.mix": {
-    "en_us": "Alternatively, put one bone meal and one gravel into a Basin under a mechanical mixer.",
-    "ja_jp": "別の製法では、メカニカルミキサーの下の鉢へ骨粉1個と砂利1個を入れます。",
-    "zh_cn": "另一种方法是在机械搅拌器下的工作盆中加入1个骨粉和1个砂砾。"
-  },
-  "fluorite_sources.water": {
-    "en_us": "Pipe in 250 mB of water and mix without heating to obtain one fluorite.",
-    "ja_jp": "水250 mBを配管で入れ、加熱せずに混ぜると蛍石1個ができます。",
-    "zh_cn": "用管道输入250 mB水，无需加热，搅拌即可获得1个萤石。"
   },
   "gas_bell.title": {
     "en_us": "A telescopic water-sealed gas holder",
@@ -4555,9 +4510,9 @@
     "zh_cn": "Create铜管可输送常温至高温、常压的液体和气体，不能用于腐蚀性流体。"
   },
   "guide.pipe_materials.step_2": {
-    "en_us": "Fired-clay ceramic pipe takes acids, hot acids and halogens such as chlorine, but only at atmospheric pressure, and not alkalis or fluorides.",
-    "ja_jp": "粘土を焼いたセラミック管は、酸・熱い酸と、塩素などのハロゲンに耐えます。常圧だけで、塩基とフッ化物には使えません。",
-    "zh_cn": "黏土烧制的陶瓷管耐酸、热酸以及氯等卤素，但仅限常压，不能用于碱和氟化物。"
+    "en_us": "Fired-clay ceramic pipe takes acids, hot acids and halogens such as chlorine, but only at atmospheric pressure, and not alkalis.",
+    "ja_jp": "粘土を焼いたセラミック管は、酸・熱い酸と、塩素などのハロゲンに耐えます。常圧だけで、塩基には使えません。",
+    "zh_cn": "黏土烧制的陶瓷管耐酸、热酸以及氯等卤素，但仅限常压，不能用于碱。"
   },
   "guide.pipe_materials.step_3": {
     "en_us": "Stainless steel pipe carries cryogenic to very hot fluids at high pressure and resists acids and alkalis, but chlorine pits it. A wrench adds a window; casing encases it.",
@@ -4565,9 +4520,9 @@
     "zh_cn": "不锈钢管适用于极低温至超高温、高压，耐酸和碱，但会被氯等卤素腐蚀。可用扳手加窗，也可加外壳。"
   },
   "guide.pipe_materials.step_4": {
-    "en_us": "Nickel alloy pipe holds acids, fluorides, halogens and alkalis. It does not take hot acids.",
-    "ja_jp": "ニッケル合金管は酸・フッ化物・ハロゲン・塩基に耐えます。熱い酸には使えません。",
-    "zh_cn": "镍合金管耐酸、氟化物、卤素和碱，不能用于热酸。"
+    "en_us": "Nickel alloy pipe holds acids, halogens (chlorine) and bases. It does not take hot acids.",
+    "ja_jp": "ニッケル合金管は酸・ハロゲン（塩素）・塩基に耐えます。熱い酸には使えません。",
+    "zh_cn": "镍合金管耐酸、卤素（氯）和碱，不能用于热酸。"
   },
   "guide.pipe_materials.step_5": {
     "en_us": "Zirconium pipe holds hot acids and alkalis at high temperature and pressure.",

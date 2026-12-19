@@ -48,7 +48,6 @@ public final class ToxicGas {
         Map.entry("water_gas", new Gas(1, false, null)), Map.entry("purified_syngas", new Gas(1, false, null)),
         Map.entry("pressurised_carbon_monoxide", new Gas(1, false, null)),
         Map.entry("nitrogen_dioxide", new Gas(1, true, 0xA66E48)), Map.entry("sulfur_trioxide", new Gas(1, true, 0xE0DCC8)),
-        Map.entry("hydrogen_fluoride", new Gas(1, false, null)),
         // Carbon dioxide is heavier than air and harmful only in a high concentration, so it is the weakest, unseen cloud on the floor.
         Map.entry("carbon_dioxide", new Gas(0, true, null)), Map.entry("ethyl_chloride", new Gas(0, true, null)),
         Map.entry("lead_exhaust", new Gas(1, true, 0x6E6E6E)));
@@ -59,7 +58,7 @@ public final class ToxicGas {
         Map.entry("ethylene", true), Map.entry("propylene", true), Map.entry("hot_olefins", true),
         Map.entry("cooled_olefins", true), Map.entry("ft_offgas", true), Map.entry("butadiene", true));
     private static final Set<String> CAUSTIC_SCRUBBABLE = Set.of("chlorine", "liquid_chlorine", "hydrogen_chloride", "hydrogen_sulfide", "sulfur_dioxide", "liquid_sulfur_dioxide",
-        "sulfur_trioxide", "nitrogen_dioxide", "hydrogen_fluoride");
+        "sulfur_trioxide", "nitrogen_dioxide");
     public static final int EFFECT_TICKS = 60, OUTDOOR_DIVISOR = 3;
     private static final String TAG = CreateKombinat.MOD_ID + ".toxic_gas";
 

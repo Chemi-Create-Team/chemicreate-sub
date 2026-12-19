@@ -34,8 +34,7 @@ final class MineralClientCheck {
                     "ilmenite",
                     "zircon",
                     "chromite",
-                    "molybdenite",
-                    "fluorite");
+                    "molybdenite");
     private static int ticks;
     private static volatile Throwable failure;
 

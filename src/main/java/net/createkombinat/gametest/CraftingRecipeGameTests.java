@@ -157,22 +157,6 @@ public class CraftingRecipeGameTests {
             "Create's decorative window and washing recipes retain their standard material");
         h.succeed();
     }
-    @GameTest(template = "test_petrochemical")
-    public static void calciteGivesFluoriteInBothMachinesWithoutCompetingRecipes(GameTestHelper h) {
-        var manager = h.getLevel().getRecipeManager();
-        for (var type : List.of(AllRecipeTypes.CRUSHING.getType(), AllRecipeTypes.MILLING.getType())) {
-            var recipes = manager.getRecipes().stream().filter(holder -> holder.value().getType() == type
-                && holder.value().getIngredients().size() == 1 && contains(holder.value(), Items.CALCITE)).toList();
-            h.assertTrue(recipes.size() == 1, "Each calcite machine has one unambiguous recipe: " + recipes.stream().map(RecipeHolder::id).toList());
-            var processing = (com.simibubi.create.content.processing.recipe.StandardProcessingRecipe<?>) recipes.getFirst().value();
-            var fluorite = processing.getRollableResults().stream().filter(output -> output.getStack().is(item("fluorite"))).findFirst().orElseThrow();
-            var boneMeal = processing.getRollableResults().stream().filter(output -> output.getStack().is(Items.BONE_MEAL)).findFirst().orElseThrow();
-            h.assertTrue(fluorite.getStack().getCount() == 1 && Math.abs(fluorite.getChance() - .5f) < 1e-6
-                && boneMeal.getStack().getCount() == 1 && Math.abs(boneMeal.getChance() - .75f) < 1e-6
-                && processing.getProcessingDuration() == 250, "Calcite gives fluorite at 50 percent and preserves the bone-meal byproduct and processing time");
-        }
-        h.succeed();
-    }
     @GameTest(template = "test_reactor")
     public static void theRefiningEquipmentNeedsOnlyBasinMadeStainlessSteel(GameTestHelper h) {
         Set<Item> refined = new HashSet<>();

@@ -366,10 +366,6 @@
     "formula": "HCl",
     "hazards": []
   },
-  "hydrogen_fluoride": {
-    "formula": "HF",
-    "hazards": []
-  },
   "hydrogen_gas": {
     "formula": "H₂",
     "hazards": []

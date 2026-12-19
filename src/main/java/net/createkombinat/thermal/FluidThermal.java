@@ -42,7 +42,7 @@ public final class FluidThermal {
         Map.entry("ethyl_chloride",972d),Map.entry("ethylene",1530d),Map.entry("propylene",1528d),Map.entry("butadiene",1471d),
         Map.entry("synthesis_gas",3395d),Map.entry("compressed_synthesis_feed",3395d),Map.entry("water_gas",1931d),Map.entry("purified_syngas",1931d),
         Map.entry("pressurised_carbon_monoxide",1040d),Map.entry("hydrogen_sulfide",1003d),
-        Map.entry("sulfur_dioxide",623d),Map.entry("sulfur_trioxide",633d),Map.entry("hydrogen_fluoride",1457d));
+        Map.entry("sulfur_dioxide",623d),Map.entry("sulfur_trioxide",633d));
     /** Ideal-gas cp of the vapour of each liquid that can boil, J/kg·K at about 298-400 K and 1 atm; a liquid not listed uses the molar rule. */
     private static final Map<String,Double> VAPOUR_CP=Map.ofEntries(
         Map.entry("water",2080d),Map.entry("warm_water",2080d),Map.entry("wastewater",2080d),

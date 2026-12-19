@@ -27,7 +27,7 @@ public record ElectrolysisProcess(Fluid feed, int input, Fluid cathode, int cath
     public boolean electrowinning() { return metal != Items.AIR; }
     /** Whether the anode gives off a gas; it gives none where the anode reaction stays in the solution, as in the sulfurous acid cell. */
     public boolean anodeGas() { return anode != Fluids.EMPTY; }
-    public static final int PLATES_PER_HEAD = 16, WATER_PER_PLATE = 3, FLUORIDE_PER_PLATE = 2,
+    public static final int PLATES_PER_HEAD = 16, WATER_PER_PLATE = 3,
         BRINE_PER_PLATE = 2, SODA_PER_PLATE = 2, SULFUROUS_PER_PLATE = 2;
     /** The hybrid sulfur cell oxidises sulfur dioxide at the anode instead of water, at about 0.6 V instead of 1.8 V. */
     public static final double SULFUROUS_JOULES_PER_PLATE = 20;

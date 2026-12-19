@@ -59,7 +59,7 @@
 | `phaseRatio(liquid)` | 液1 mBが気体で何mBか。気化する液のプリセットでなければ0 |
 | `describe(stack)` | 温度・圧力・相の表示テキスト |
 | `registerThermal(fluid, initialKelvin, kgPerLitre, JPerKgK)` | 流体の初期温度・密度・比熱を登録（0.19.1）。その流体の初回使用前に1回だけ。二重登録は例外 |
-| `registerTransport(fluid, corrosion, gas)` | 流体の輸送上の分類を、常温（293.15 K）・常圧（101325 Pa）で登録（0.19.1）。`FluidStates.Corrosion`は`NONE`・`ACID`・`HOT_ACID`・`FLUORIDE`・`HALOGEN`・`BASE` |
+| `registerTransport(fluid, corrosion, gas)` | 流体の輸送上の分類を、常温（293.15 K）・常圧（101325 Pa）で登録（0.19.1）。`FluidStates.Corrosion`は`NONE`・`ACID`・`HOT_ACID`・`HALOGEN`・`BASE` |
 | `preset(name)`・`liquidOf(fluid)` | 名前（小文字。`warm_water`・`steam`・`liquid_helium`など）または液化できる気体の液のプリセット。なければ`null` |
 
 `Preset`は`fluid()`・`kelvin()`・`pascal()`・`stack(amount)`・`matches(stack)`・`name()`を持つ。常温・常圧は`ThermodynamicConstants.STANDARD_TEMPERATURE_K`・`STANDARD_PRESSURE_PA`。

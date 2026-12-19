@@ -12,7 +12,7 @@ public enum PipeMaterial {
     COPPER(283.15,773.15,2e5),
     /** Austenitic stainless stays tough down to cryogenic temperatures and resists acids and alkalis, but not chlorine. */
     STAINLESS(0,FluidState.MAX_K,200e5,Corrosion.ACID,Corrosion.BASE),
-    NICKEL_ALLOY(150,FluidState.MAX_K,200e5,Corrosion.ACID,Corrosion.FLUORIDE,Corrosion.HALOGEN,Corrosion.BASE),
+    NICKEL_ALLOY(150,FluidState.MAX_K,200e5,Corrosion.ACID,Corrosion.HALOGEN,Corrosion.BASE),
     ZIRCONIUM(150,FluidState.MAX_K,200e5,Corrosion.ACID,Corrosion.HOT_ACID,Corrosion.BASE),
     /** Fired clay stoneware: proof against acids, hot ones included, and chlorine, but too brittle for pressure and etched by alkalis. */
     CERAMIC(150,773.15,2e5,Corrosion.ACID,Corrosion.HOT_ACID,Corrosion.HALOGEN),

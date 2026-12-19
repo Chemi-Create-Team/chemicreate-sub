@@ -116,8 +116,7 @@ public final class ManufacturingPonderScenes {
         if (!stack.isEmpty() && net.createkombinat.transport.FluidHazards.of(stack).gas()) {
             if (net.createkombinat.thermal.TankGrade.HOLDER.accepts(stack)) scene.world().setBlock(pos, net.createkombinat.registry.CEGasBell.TANK.get().defaultBlockState(), false);
             else {
-                var block = net.createkombinat.transport.FluidHazards.of(stack).corrosion() == net.createkombinat.transport.FluidHazards.Corrosion.FLUORIDE ? CETransport.NICKEL_ALLOY_PIPE.get() : CETransport.STAINLESS_PIPE.get();
-                var state = block.defaultBlockState();
+                var state = CETransport.STAINLESS_PIPE.get().defaultBlockState();
                 for (var side : Direction.values()) state = state.setValue(com.simibubi.create.content.fluids.pipes.FluidPipeBlock.PROPERTY_BY_DIRECTION.get(side), side.getAxis() == axis);
                 scene.world().setBlock(pos, state, false);return;
             }

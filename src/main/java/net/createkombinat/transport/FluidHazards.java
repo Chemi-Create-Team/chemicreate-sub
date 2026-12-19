@@ -14,15 +14,14 @@ import net.neoforged.neoforge.fluids.FluidStack;
  * Gas fluids use the same finite mB protocol as Create tanks/pumps.
  */
 public final class FluidHazards {
-    /** How a fluid attacks walls: ordinary acids, hot acid leach liquors (stainless steel gives way; zirconium and resin hold), or fluorides (only nickel alloys hold). */
-    public enum Corrosion { NONE, ACID, HOT_ACID, FLUORIDE, HALOGEN, BASE }
+    /** How a fluid attacks walls: ordinary acids, hot acid leach liquors (stainless steel gives way; zirconium and resin hold). */
+    public enum Corrosion { NONE, ACID, HOT_ACID, HALOGEN, BASE }
     public record Properties(double kelvin, double pascal, Corrosion corrosion, boolean gas) {
         public boolean corrosive() { return corrosion != Corrosion.NONE; }
     }
     public static final Properties ORDINARY = new Properties(293, FluidState.ATMOSPHERIC_PA, Corrosion.NONE, false);
     private static final Map<String, Corrosion> STRONG = Map.ofEntries(
         Map.entry("titanyl_sulfate_solution", Corrosion.HOT_ACID),
-        Map.entry("hydrogen_fluoride", Corrosion.FLUORIDE),
         // Chlorine and the chlorides that carry it pit stainless steel; caustic solutions etch stoneware.
         Map.entry("chlorine", Corrosion.HALOGEN), Map.entry("hydrogen_chloride", Corrosion.HALOGEN), Map.entry("hydrochloric_acid", Corrosion.HALOGEN),
         Map.entry("sodium_hypochlorite_solution", Corrosion.HALOGEN),
@@ -57,7 +56,6 @@ public final class FluidHazards {
         entry("liquid_ammonia",240,1,false,false), entry("hot_hydrocracker_effluent",690,16,true,false),
         entry("cooled_hydrocracker_effluent",310,16,true,false),
         entry("sulfur_dioxide",293,1,true,true), entry("sulfur_trioxide",293,1,true,true), entry("sulfuric_acid",293,1,true,false), entry("sulfurous_acid",293,1,true,false),
-        entry("hydrogen_fluoride",293,1,true,true),
         entry("titanyl_sulfate_solution",353,1,true,false), entry("zirconium_sulfate_solution",353,1,true,false),
         entry("iron_sulfate_solution",333,1,true,false), entry("copper_sulfate_solution",333,1,true,false), entry("zinc_sulfate_solution",333,1,true,false), entry("tin_sulfate_solution",333,1,true,false), entry("lead_chloride_solution",333,1,true,false),
         entry("copper_leach_slurry",293,1,true,false), entry("iron_leach_slurry",293,1,true,false),

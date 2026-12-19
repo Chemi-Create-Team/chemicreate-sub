@@ -20,7 +20,6 @@
   {"smiles":"ClCl","fluids":["chlorine","liquid_chlorine"]},
   {"smiles":"FF","fluids":["fluorine"]},
   {"smiles":"Cl","fluids":["hydrogen_chloride","hydrochloric_acid"]},
-  {"smiles":"F","fluids":["hydrogen_fluoride"]},
   {"smiles":"S","fluids":["hydrogen_sulfide"]},
   {"smiles":"O=S=O","fluids":["sulfur_dioxide","liquid_sulfur_dioxide"]},
   {"smiles":"O=S(=O)=O","fluids":["sulfur_trioxide"]},

@@ -24,7 +24,7 @@ public final class FluidStates {
     }
 
     /** How a fluid attacks pipes and tanks; decides which transport classes may carry it. */
-    public enum Corrosion { NONE, ACID, HOT_ACID, FLUORIDE, HALOGEN, BASE }
+    public enum Corrosion { NONE, ACID, HOT_ACID, HALOGEN, BASE }
 
     public interface Provider {
         double kelvin(FluidStack stack);

@@ -44,7 +44,7 @@ public final class TankGradeGameTests {
             inventory.setFluid(FluidStack.EMPTY);
         }
         h.assertTrue(TankGrade.STAINLESS.accepts(new FluidStack(CEFluids.NITRIC_ACID.get(),1000)),"Stainless accepts acid");
-        h.assertTrue(!TankGrade.STAINLESS.accepts(new FluidStack(CESharedChemicals.HYDROGEN_FLUORIDE.get(),1000)),"Stainless is not rated for hydrogen fluoride");
+        h.assertTrue(!TankGrade.STAINLESS.accepts(new FluidStack(net.createkombinat.registry.CEChlorAlkali.CHLORINE.get(),1000)),"Stainless tanks are not rated for chlorine gas");
         h.succeed();
     }
 
