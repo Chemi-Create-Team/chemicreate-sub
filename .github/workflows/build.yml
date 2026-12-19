@@ -63,7 +63,7 @@ jobs:
       - name: Upload mod JAR
         uses: actions/upload-artifact@v4
         with:
-          name: create-heavy-industry-${{ github.sha }}
+          name: create-kombinat-${{ github.sha }}
           path: build/libs/*.jar
           if-no-files-found: error
 
@@ -77,10 +77,10 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/v')
         uses: actions/upload-artifact@v4
         with:
-          name: create-plant-release-${{ github.sha }}
+          name: create-kombinat-release-${{ github.sha }}
           path: |
             build/release/*.jar
-            build/release/create-plant-release.zip
+            build/release/create-kombinat-release.zip
             build/release/SHA256SUMS
           if-no-files-found: error
 
@@ -121,8 +121,8 @@ jobs:
             echo "::notice::Release $RELEASE_TAG already exists; leaving it unchanged."
             exit 0
           fi
-          options=(--verify-tag --generate-notes --title "Create-Plant $RELEASE_VERSION (NeoForge 1.21.1)")
+          options=(--verify-tag --generate-notes --title "Create: Kombinat $RELEASE_VERSION (NeoForge 1.21.1)")
           if [[ "$PRERELEASE" == "true" ]]; then
             options+=(--prerelease)
           fi
-          gh release create "$RELEASE_TAG" release/*.jar release/create-plant-release.zip release/SHA256SUMS "${options[@]}"
+          gh release create "$RELEASE_TAG" release/*.jar release/create-kombinat-release.zip release/SHA256SUMS "${options[@]}"
