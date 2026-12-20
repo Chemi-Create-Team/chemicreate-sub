@@ -236,9 +236,15 @@ public class GraphicPanelGameTests {
         for (var order:List.of(edges,edges.reversed())) {
             var plan=GraphicLayout.layout(new PlantTopologyScanner.Graph(nodes,order),Direction.SOUTH,20,12);
             var x=plan.x();var y=plan.y();
-            h.assertTrue(x[0]==x[5] && x[4]==x[6] && y[0]!=y[5] && y[4]!=y[6],"Feeds and products stack at opposite ends");
+            h.assertTrue(x[5]==x[3]-2 && x[6]==x[1]+2 && x[5]>x[0] && x[6]<x[4],"Branch tanks stay one step from their machines");
             h.assertTrue(x[1]<x[2] && x[2]<x[3] && y[1]==y[2] && y[2]==y[3],"Buffer stays inline");
             for (var e:edges) h.assertTrue(x[e.from()]<x[e.to()],"No reversed branch");
+            var shared=new java.util.ArrayList<>(order);
+            shared.add(edge.apply(5,2));
+            shared.add(edge.apply(2,6));
+            var multi=GraphicLayout.layout(new PlantTopologyScanner.Graph(nodes,shared),Direction.SOUTH,20,12);
+            h.assertTrue(multi.fits() && multi.x()[5]==multi.x()[2]-2 && multi.x()[6]==multi.x()[2]+2,
+                "Shared tanks respect the earliest consumer and latest producer");
         }
         h.succeed();
     }
@@ -305,7 +311,7 @@ public class GraphicPanelGameTests {
     }
 
     @GameTest(template="test_petrochemical",timeoutTicks=20)
-    public static void feedTanksStartTogetherAndTheAbsorberStaysNearBothReactors(GameTestHelper h) {
+    public static void feedTankPrecedesItsAbsorberAndTheAbsorberStaysNearBothReactors(GameTestHelper h) {
         var nodes=List.of(
             new PlantTopologyScanner.Node(new BlockPos(30,0,0),DeviceType.TANK,"TK-101",Items.AIR),
             new PlantTopologyScanner.Node(new BlockPos(24,0,0),DeviceType.REACTOR,"R-101",Items.AIR),
@@ -326,7 +332,7 @@ public class GraphicPanelGameTests {
             var slots=java.util.Arrays.toString(x)+java.util.Arrays.toString(y);
             // Process columns are two slots apart.
             h.assertTrue(Math.abs(x[7]-x[5])<=4 && Math.abs(x[7]-x[8])<=4,"T-102 is within two process steps of both R-104 and R-105: "+slots);
-            h.assertTrue(x[6]==x[0] && x[6]<x[7] && y[6]!=y[0],"TK-112 joins the other feeds at the left: "+slots);
+            h.assertTrue(x[6]==x[7]-2 && x[6]>x[0] && Math.abs(y[6]-y[7])<=3,"TK-112 sits immediately before T-102: "+slots);
             for (int i=1;i<=5;i++) h.assertTrue(x[i]>x[i-1] && y[i]==y[0],"The main process remains in order on one row: "+slots);
             for (int a=0;a<nodes.size();a++) for (int b=a+1;b<nodes.size();b++) h.assertTrue(!GraphicLayout.clash(x[a],y[a],nodes.get(a).type(),x[b],y[b],nodes.get(b).type()),
                 nodes.get(a).tag()+" and "+nodes.get(b).tag()+" overlap: "+slots);
