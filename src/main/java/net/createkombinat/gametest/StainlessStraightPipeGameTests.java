@@ -81,19 +81,30 @@ public final class StainlessStraightPipeGameTests {
         });
     }
     @GameTest(template="test_petrochemical")
-    public static void wrenchingTurnsTheAxisAndNeverMakesARegularPipe(GameTestHelper h) {
+    public static void wrenchingOnlySelectsConnectableAxes(GameTestHelper h) {
         var player=h.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
         BlockPos at=h.absolutePos(PIPE);
         var hit=new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(at).add(0,.5,0),Direction.UP,at,false);
         h.setBlock(PIPE,straight(Direction.Axis.X));
         var wrench=(com.simibubi.create.content.equipment.wrench.IWrenchable)CETransport.STAINLESS_STRAIGHT_PIPE.get();
-        for(var axis:new Direction.Axis[]{Direction.Axis.Y,Direction.Axis.Z,Direction.Axis.X}) {
+        Direction.Axis[] expected={Direction.Axis.X,Direction.Axis.X,Direction.Axis.X,Direction.Axis.Z,Direction.Axis.X,Direction.Axis.Y};
+        for(int step=0;step<expected.length;step++) {
+            var axis=expected[step];
+            switch(step) {
+                case 1 -> h.setBlock(PIPE.east(),straight(Direction.Axis.X));
+                case 2 -> {
+                    h.setBlock(PIPE.west(),straight(Direction.Axis.X));
+                    h.setBlock(PIPE.north(),straight(Direction.Axis.X));
+                }
+                case 3 -> h.setBlock(PIPE.south(),straight(Direction.Axis.Z));
+                case 5 -> h.setBlock(PIPE.above(),AllBlocks.FLUID_TANK.getDefaultState());
+            }
             // A placed pipe's behaviours initialise on its first tick, which Create's wrench relies on.
             if(h.getBlockEntity(PIPE) instanceof SmartBlockEntity pipe) pipe.tick();
             player.setItemInHand(InteractionHand.MAIN_HAND,com.simibubi.create.AllItems.WRENCH.asStack());
             wrench.onWrenched(h.getBlockState(PIPE),new UseOnContext(player,InteractionHand.MAIN_HAND,hit));
             BlockState pipe=h.getBlockState(PIPE);
-            h.assertTrue(pipe.is(CETransport.STAINLESS_STRAIGHT_PIPE.get()) && pipe.getValue(BlockStateProperties.AXIS)==axis,"Wrenching turns the straight pipe to "+axis+" and keeps it a straight pipe: "+pipe);
+            h.assertTrue(pipe.is(CETransport.STAINLESS_STRAIGHT_PIPE.get()) && pipe.getValue(BlockStateProperties.AXIS)==axis,"Step "+step+" expects "+axis+" and keeps it a straight pipe: "+pipe);
         }
         var casing=AllBlocks.COPPER_CASING.asStack();player.setItemInHand(InteractionHand.MAIN_HAND,casing);
         h.getBlockState(PIPE).useItemOn(casing,h.getLevel(),player,InteractionHand.MAIN_HAND,hit);

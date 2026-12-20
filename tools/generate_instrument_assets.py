@@ -124,7 +124,8 @@ CAST = ((96, 102, 111), (124, 131, 141), (222, 228, 235), (212, 219, 226), (160,
 SAGE = ((84, 90, 80), (108, 116, 103), (200, 208, 190), (190, 198, 180), (140, 149, 133), (166, 175, 157), (176, 185, 167))
 # Create's andesite alloy / axis greys in the same (corner, border, highlight, highlight2, inner ring, fill, thin) layout.
 ANDESITE = ((76, 79, 76), (90, 93, 90), (150, 156, 152), (140, 146, 142), (105, 110, 105), (121, 126, 123), (130, 135, 132))
-PALETTES = {'andesite': ANDESITE, 'cast': CAST, 'sage': SAGE, 'brass': BRASS_RAMP}
+STAINLESS = ((91, 90, 86), (121, 120, 115), (219, 218, 211), (197, 196, 190), (153, 152, 147), (172, 171, 165), (172, 171, 165))
+PALETTES = {'stainless': STAINLESS, 'andesite': ANDESITE, 'cast': CAST, 'sage': SAGE, 'brass': BRASS_RAMP}
 # chute_smart's brass from light to dark.
 CHUTE = ((255, 235, 140), (251, 220, 125), (247, 203, 108), (238, 193, 104), (228, 183, 99), (215, 170, 94), (206, 160, 90), (191, 142, 85), (175, 121, 79),
          (158, 105, 71), (114, 71, 49))
@@ -167,24 +168,26 @@ class Atlas:
     def __init__(self):
         self.faces = []
 
-    def face(self, painter, w, h, density=1):
+    def face(self, painter, w, h, density=1, fixed_palette=False):
         """A face w x h px painted at `density` texels a pixel (2 = 32x, 4 = 64x) for fine parts."""
         entry = {'texture': '#atlas'}
-        self.faces.append((entry, painter, w * density, h * density))
+        self.faces.append((entry, painter, w * density, h * density, fixed_palette))
         return entry
 
     def bake(self):
         image = Image.new('RGBA', (ATLAS_SIZE, ATLAS_SIZE))
         noise = random.Random(7)  # fixed seed: the same speckle every run
         x = y = row = 0
-        for entry, painter, w, h in sorted(self.faces, key=lambda item: -math.ceil(item[3] - 1e-6)):
+        for entry, painter, w, h, fixed_palette in sorted(self.faces, key=lambda item: -math.ceil(item[3] - 1e-6)):
             tw, th = max(1, math.ceil(w - 1e-6)), max(1, math.ceil(h - 1e-6))
             if x + tw > ATLAS_SIZE:
                 x, y, row = 0, y + row + 1, 0
             assert y + th <= ATLAS_SIZE, 'valve atlas full'
             for v, line in enumerate(painter(tw, th)):
                 for u, colour in enumerate(line):
-                    image.putpixel((x + u, y + v), grain(colour, noise) + (255,))
+                    # Consume the same random sample so other materials keep their pattern.
+                    textured = grain(colour, noise)
+                    image.putpixel((x + u, y + v), (colour if fixed_palette else textured) + (255,))
             entry['uv'] = [round(c * 16 / ATLAS_SIZE, 5) for c in (x, y, x + max(w, .01), y + max(h, .01))]
             x, row = x + tw + 1, max(row, th)
         return image
@@ -265,7 +268,7 @@ def part(atlas, start, end, material, name, paint=None, density=1):
     faces = {}
     for face, (i, j) in FACE_SIZE.items():
         painter = (paint or {}).get(face) or (lambda w, h, face=face: bevel(PALETTES[material], face, w, h))
-        faces[face] = atlas.face(painter, size[i], size[j], density)
+        faces[face] = atlas.face(painter, size[i], size[j], density, fixed_palette=material == 'stainless')
     return {'from': list(start), 'to': list(end), 'name': name, 'faces': faces}
 
 
@@ -403,9 +406,9 @@ def valve_elements(atlas):
     tube = {'from': [0, 4, 4], 'to': [16, 12, 12], 'name': 'Pipe', 'faces': pipe_faces(TUBE_UV)}
     rim_left = {'from': [0, 3, 3], 'to': [2, 13, 13], 'name': 'RimLeft', 'faces': pipe_faces(RIM_UV['west'])}
     rim_right = {'from': [14, 3, 3], 'to': [16, 13, 13], 'name': 'RimRight', 'faces': pipe_faces(RIM_UV['east'])}
-    body = [part(atlas, (4.5, 3.5, 3), (11.5, 12.5, 13), 'cast', 'Body'), part(atlas, (5.5, 2.5, 4), (10.5, 3.5, 12), 'cast', 'BodyBottom'),
-            part(atlas, (3, 2.5, 2.5), (4.5, 13.5, 13.5), 'cast', 'FlangeLeft'), part(atlas, (11.5, 2.5, 2.5), (13, 13.5, 13.5), 'cast', 'FlangeRight'),
-            part(atlas, (5, 12.5, 5), (11, 13.5, 11), 'cast', 'Bonnet'), part(atlas, (6, 13.5, 6), (10, 14, 10), 'cast', 'BonnetNeck')]
+    body = [part(atlas, (4.5, 3.5, 3), (11.5, 12.5, 13), 'stainless', 'Body'), part(atlas, (5.5, 2.5, 4), (10.5, 3.5, 12), 'stainless', 'BodyBottom'),
+            part(atlas, (3, 2.5, 2.5), (4.5, 13.5, 13.5), 'stainless', 'FlangeLeft'), part(atlas, (11.5, 2.5, 2.5), (13, 13.5, 13.5), 'stainless', 'FlangeRight'),
+            part(atlas, (5, 12.5, 5), (11, 13.5, 11), 'stainless', 'Bonnet'), part(atlas, (6, 13.5, 6), (10, 14, 10), 'stainless', 'BonnetNeck')]
     def scale(w, h):
         """The travel scale at 64x: a dark andesite plate, white major ticks at 0, 50 and 100 % (where the pointer stands), silver minor ticks at 25 and 75 %,
         all running in from the stem side: the north face's u runs toward -X, so its last texel column is at x = 10, next to the pointer."""

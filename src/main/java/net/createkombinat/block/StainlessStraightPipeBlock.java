@@ -2,6 +2,7 @@ package net.createkombinat.block;
 
 import com.simibubi.create.content.equipment.wrench.IWrenchable;
 import com.simibubi.create.content.fluids.FluidTransportBehaviour;
+import com.simibubi.create.content.fluids.pipes.FluidPipeBlock;
 import com.simibubi.create.content.fluids.pipes.StraightPipeBlockEntity;
 import com.simibubi.create.content.schematics.requirement.ItemRequirement;
 import net.createkombinat.registry.CETransport;
@@ -23,7 +24,7 @@ import net.minecraft.world.phys.HitResult;
 
 /**
  * An opaque stainless pipe that only ever connects along its own axis, so lines laid side by side never join.
- * It has no side openings to turn into, so wrenching turns its axis instead of making it a regular pipe.
+ * Wrenching selects between axes with reachable neighbours.
  */
 public class StainlessStraightPipeBlock extends StainlessGlassPipeBlock {
     public StainlessStraightPipeBlock(Properties properties) {
@@ -37,12 +38,20 @@ public class StainlessStraightPipeBlock extends StainlessGlassPipeBlock {
         Level world = context.getLevel();
         if (!world.isClientSide) {
             BlockPos pos = context.getClickedPos();
+            var choices = java.util.EnumSet.noneOf(Direction.Axis.class);
+            for (Direction side : Direction.values()) {
+                BlockPos neighbour = pos.relative(side);
+                if (world.hasChunkAt(neighbour) && FluidPipeBlock.canConnectTo(world, neighbour, world.getBlockState(neighbour), side))
+                    choices.add(side.getAxis());
+            }
+            if (choices.size() < 2)
+                return InteractionResult.SUCCESS;
+
+            Direction.Axis current = state.getValue(AXIS);
+            Direction.Axis next = choices.stream().filter(axis -> axis.compareTo(current) > 0)
+                .findFirst().orElse(choices.iterator().next());
             FluidTransportBehaviour.cacheFlows(world, pos);
-            world.setBlockAndUpdate(pos, state.setValue(AXIS, switch (state.getValue(AXIS)) {
-                case X -> Direction.Axis.Y;
-                case Y -> Direction.Axis.Z;
-                case Z -> Direction.Axis.X;
-            }));
+            world.setBlockAndUpdate(pos, state.setValue(AXIS, next));
             FluidTransportBehaviour.loadFlows(world, pos);
             IWrenchable.playRotateSound(world, pos);
         }

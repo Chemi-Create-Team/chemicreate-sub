@@ -33,11 +33,14 @@ public final class StainlessStraightPipePonderScenes {
         scene.world().showSection(util.select().fromTo(0, 1, 2, 6, 1, 2), Direction.DOWN);
         text(scene, util, new BlockPos(1, 1, 2), "side");
         text(scene, util, new BlockPos(3, 1, 3), "fluids");
+        scene.world().setBlock(WRENCHED.north(), AllBlocks.FLUID_TANK.getDefaultState(), false);
+        scene.world().showSection(util.select().position(WRENCHED.north()), Direction.DOWN);
+        scene.idle(20);
         scene.overlay().showControls(util.vector().topOf(WRENCHED), Pointing.DOWN, 40).rightClick().withItem(AllItems.WRENCH.asStack());
         scene.idle(10);
-        turn(scene, Direction.Axis.Y);
-        text(scene, util, WRENCHED, "wrench");
         turn(scene, Direction.Axis.Z);
+        text(scene, util, WRENCHED, "wrench");
+        scene.overlay().showControls(util.vector().topOf(WRENCHED), Pointing.DOWN, 25).rightClick().withItem(AllItems.WRENCH.asStack());
         scene.idle(15);
         turn(scene, Direction.Axis.X);
         scene.idle(30);

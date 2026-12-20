@@ -4745,9 +4745,9 @@
     "zh_cn": "每条管线只输送自己的流体，不会渗入相邻管线。"
   },
   "stainless_straight_pipe.wrench": {
-    "en_us": "A wrench turns its axis through X, Y and Z, and it never becomes a regular pipe.",
-    "ja_jp": "レンチで軸がX→Y→Zの順に切り替わり、通常のパイプには変わりません。",
-    "zh_cn": "扳手可依次切换其轴向X、Y、Z，它不会变成普通管道。"
+    "en_us": "When several axes have connections, right-click with a wrench to switch between them.",
+    "ja_jp": "複数の軸に接続先があるとき、レンチで右クリックすると接続する軸を切り替えられます。",
+    "zh_cn": "当多个轴向有可连接的目标时，用扳手右键点击即可切换连接轴向。"
   },
   "guide.manufacturing_potions.step_1": {
     "en_us": "Heat a stirred tank and feed nether wart, 250 mB ethanol and 750 mB water. Run the stirrer for 1000 mB of extract. Seven potions follow this route: healing, swiftness, fire resistance, night vision, regeneration, strength and water breathing.\n%s → %s",

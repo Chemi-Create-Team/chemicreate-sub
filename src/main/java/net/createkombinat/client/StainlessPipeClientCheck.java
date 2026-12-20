@@ -19,7 +19,7 @@ import net.neoforged.neoforge.fluids.FluidStack;
 /** Opt-in integrated-world check: the same pipe run in Create's copper (back row) and in stainless steel (front row), for side-by-side review. */
 final class StainlessPipeClientCheck {
     /** Camera (x, y, z, yaw, pitch) relative to the origin with a narrow FOV: front-left isometric, then straight on. */
-    private static final float[][] VIEWS = {{-8, 9, 13, -145, 30}, {3, 4, 14, 180, 22}, {3.5f, 1, 11, 180, 14}};
+    private static final float[][] VIEWS = {{-8, 9, 13, -145, 30}, {3, 4, 14, 180, 22}, {3.5f, 1, 11, 180, 14}, {23.5f, 0, 6.5f, 180, 12}};
     private static BlockPos origin;
     private static int view;
     private static int ticks;
@@ -35,6 +35,18 @@ final class StainlessPipeClientCheck {
         origin = new BlockPos(0, mc.player.blockPosition().getY() + 1, 6);
         mc.getSingleplayerServer().execute(() -> {
             var level = mc.getSingleplayerServer().overworld();
+            // A continuous run shows the valve and straight pipe against the original pipe.
+            var axis = BlockStateProperties.AXIS;
+            var comparison = origin.east(21);
+            for (int x = 0; x < 5; x++) {
+                BlockState state = switch (x) {
+                    case 1 -> CETransport.STAINLESS_STRAIGHT_PIPE.get().defaultBlockState().setValue(axis, Direction.Axis.X);
+                    case 3 -> net.createkombinat.registry.CEHeating.SMART_PIPE.get().defaultBlockState().setValue(axis, Direction.Axis.X);
+                    default -> CETransport.STAINLESS_PIPE.get().defaultBlockState()
+                        .setValue(PipeBlock.WEST, true).setValue(PipeBlock.EAST, true);
+                };
+                level.setBlock(comparison.east(x), state, 3);
+            }
             build(level, origin, AllBlocks.FLUID_PIPE.get(), AllBlocks.GLASS_FLUID_PIPE.get(), AllBlocks.ENCASED_FLUID_PIPE.get());
             build(level, origin.south(3), CETransport.STAINLESS_PIPE.get(), CETransport.STAINLESS_GLASS_PIPE.get(), CETransport.STAINLESS_ENCASED_PIPE.get());
         });
