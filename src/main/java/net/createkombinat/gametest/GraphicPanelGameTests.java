@@ -202,6 +202,64 @@ public class GraphicPanelGameTests {
     }
 
     @GameTest(template="test_petrochemical",timeoutTicks=20)
+    public static void undirectedLinesKeepTheProjectedPlantArrangement(GameTestHelper h) {
+        var nodes=List.of(
+            new PlantTopologyScanner.Node(new BlockPos(2,0,-2),DeviceType.TANK,"TK-101",Items.AIR),
+            new PlantTopologyScanner.Node(BlockPos.ZERO,DeviceType.TANK,"TK-102",Items.AIR),
+            new PlantTopologyScanner.Node(new BlockPos(1,0,-1),DeviceType.TANK,"TK-103",Items.AIR));
+        var edges=List.of(new PlantTopologyScanner.Edge(0,2,"",0,false,false,List.of()),new PlantTopologyScanner.Edge(2,1,"",0,false,false,List.of()));
+        var plain=GraphicLayout.layout(new PlantTopologyScanner.Graph(nodes,List.of()),Direction.SOUTH,16,12);
+        var linked=GraphicLayout.layout(new PlantTopologyScanner.Graph(nodes,edges),Direction.SOUTH,16,12);
+        h.assertTrue(linked.fits() && linked.x()[1]<linked.x()[2] && linked.x()[2]<linked.x()[0] && linked.y()[1]<linked.y()[2] && linked.y()[2]<linked.y()[0],
+            "Adjacent blocks keep their projected order: "+java.util.Arrays.toString(linked.x())+java.util.Arrays.toString(linked.y()));
+        h.assertTrue(java.util.Arrays.equals(plain.x(),linked.x()) && java.util.Arrays.equals(plain.y(),linked.y()),"Unknown flow direction does not change projection");
+        h.succeed();
+    }
+
+    @GameTest(template="test_petrochemical",timeoutTicks=20)
+    public static void undirectedLinesDoNotSetFlowSteps(GameTestHelper h) {
+        var nodes=line(Direction.Axis.X,10,5,0,15).nodes();
+        var directed=List.of(new PlantTopologyScanner.Edge(0,1,"",0,false,true,List.of()),new PlantTopologyScanner.Edge(1,2,"",0,false,true,List.of()));
+        var mixed=new java.util.ArrayList<>(directed);
+        mixed.add(new PlantTopologyScanner.Edge(2,0,"",0,false,false,List.of()));
+        mixed.add(new PlantTopologyScanner.Edge(3,1,"",0,false,false,List.of()));
+        var flow=GraphicLayout.layout(new PlantTopologyScanner.Graph(nodes,directed),Direction.SOUTH,16,8);
+        var plan=GraphicLayout.layout(new PlantTopologyScanner.Graph(nodes,mixed),Direction.SOUTH,16,8);
+        h.assertTrue(plan.fits() && java.util.Arrays.equals(flow.x(),plan.x()) && java.util.Arrays.equals(flow.y(),plan.y()),"Unconfirmed edges do not change confirmed flow: "+java.util.Arrays.toString(plan.x())+java.util.Arrays.toString(plan.y()));
+        h.succeed();
+    }
+
+    @GameTest(template="test_petrochemical",timeoutTicks=20)
+    public static void projectionTiesUseRootsAndAnEmptyBoardFits(GameTestHelper h) {
+        var nodes=List.of(
+            new PlantTopologyScanner.Node(new BlockPos(0,0,0),DeviceType.TANK,"TK-101",Items.AIR),
+            new PlantTopologyScanner.Node(new BlockPos(0,1,0),DeviceType.TANK,"TK-102",Items.AIR),
+            new PlantTopologyScanner.Node(new BlockPos(0,2,0),DeviceType.TANK,"TK-103",Items.AIR));
+        var first=GraphicLayout.layout(new PlantTopologyScanner.Graph(nodes,List.of()),Direction.SOUTH,8,6);
+        var reversed=GraphicLayout.layout(new PlantTopologyScanner.Graph(nodes.reversed(),List.of()),Direction.SOUTH,8,6);
+        for (int i=0;i<nodes.size();i++) h.assertTrue(first.x()[i]==reversed.x()[nodes.size()-1-i] && first.y()[i]==reversed.y()[nodes.size()-1-i],"A root keeps its slot when scan indices change");
+        var empty=GraphicLayout.layout(new PlantTopologyScanner.Graph(List.of(),List.of()),Direction.SOUTH,2,2);
+        h.assertTrue(empty.fits() && empty.required()==0 && empty.x().length==0 && empty.y().length==0,"An empty 2x2 grid fits");
+        h.succeed();
+    }
+
+    @GameTest(template="test_petrochemical",timeoutTicks=20)
+    public static void projectionPacksWideAndTallGaugesBeforeCrowding(GameTestHelper h) {
+        var nodes=List.of(
+            new PlantTopologyScanner.Node(new BlockPos(0,0,0),DeviceType.HEAT_EXCHANGER,"HX-101",Items.AIR),
+            new PlantTopologyScanner.Node(new BlockPos(0,1,0),DeviceType.REACTION_TOWER,"RT-101",Items.AIR),
+            new PlantTopologyScanner.Node(new BlockPos(0,2,0),DeviceType.REACTION_TOWER,"RT-102",Items.AIR));
+        var plan=GraphicLayout.layout(new PlantTopologyScanner.Graph(nodes,List.of()),Direction.SOUTH,8,6);
+        h.assertTrue(plan.fits(),"All three gauges fit on the board");
+        for (int a=0;a<nodes.size();a++) {
+            h.assertTrue(plan.x()[a]>=1 && plan.x()[a]<7 && plan.y()[a]>=1 && plan.y()[a]+(nodes.get(a).type().tall() ? 3 : 1)<6,"Gauge stays inside the board");
+            for (int b=a+1;b<nodes.size();b++) h.assertTrue(!GraphicLayout.clash(plan.x()[a],plan.y()[a],nodes.get(a).type(),plan.x()[b],plan.y()[b],nodes.get(b).type()),
+                "Wide and tall gauges have room to stand clear: "+java.util.Arrays.toString(plan.x())+java.util.Arrays.toString(plan.y()));
+        }
+        h.succeed();
+    }
+
+    @GameTest(template="test_petrochemical",timeoutTicks=20)
     public static void nixieTubesSpellTagsCodesAndGoggleValues(GameTestHelper h) {
         var tank=new InstrumentBoardBlockEntity.GraphNode(new PlantTopologyScanner.Node(BlockPos.ZERO,DeviceType.TANK,"TK-101",Items.AIR));
         tank.loaded=true;tank.fill=.425f;tank.led=InstrumentBoardBlockEntity.RED;tank.status="feed";

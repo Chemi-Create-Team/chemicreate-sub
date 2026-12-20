@@ -3,7 +3,7 @@ package net.createkombinat.dcs;
 import java.util.*;
 import net.minecraft.core.Direction;
 
-/** Lays a scanned plant out on the slot grid of a graphic panel: by its flow (see {@link #flow}), or projected as it stands when the flow does not fit or there are no lines. */
+/** Lays a scanned plant out on the slot grid of a graphic panel: by its flow (see {@link #flow}), or projected as it stands when the flow does not fit or there are no directed lines. */
 public final class GraphicLayout {
     private GraphicLayout() { }
 
@@ -14,14 +14,16 @@ public final class GraphicLayout {
 
     /**
      * Lays the graph out for a panel facing {@code facing} with {@code cols}x{@code rows} slots: the plant seen from above the way the viewer stands at the
-     * board, the viewer's right to the right and away from the viewer up. Devices keep their left/right and near/far order; devices within a block or so
-     * of each other share a column (row), and the columns and rows are spread evenly with a free slot between them for the lines when the grid has room.
+     * board, the viewer's right to the right and away from the viewer up. Devices keep their left/right and near/far order; devices at the same projected coordinate
+     * share a column (row), and the columns and rows are spread evenly with a free slot between them for the lines when the grid has room.
      */
     public static Result layout(PlantTopologyScanner.Graph graph,Direction facing,int cols,int rows) {
         var nodes=graph.nodes();
         int n=nodes.size();
         if (n>cols*rows) return new Result(n,null,null);
-        var flow=flow(graph,cols,rows);
+        if (n==0) return new Result(0,new int[0],new int[0]);
+        var directed=graph.edges().stream().filter(PlantTopologyScanner.Edge::directed).toList();
+        var flow=flow(new PlantTopologyScanner.Graph(nodes,directed),cols,rows);
         if (flow!=null) return flow;
         var right=facing.getCounterClockWise();
         var s=new double[n];var t=new double[n];
@@ -37,13 +39,15 @@ public final class GraphicLayout {
             var y=spread(t,high);var x=columns(s,y,wide);
             var wanted=new int[n][];
             for (int i=0;i<n;i++) wanted[i]=new int[]{1+2*x[i],1+2*y[i]};
-            var apart=settle(graph,wanted,cols,rows,true);
+            var apart=pack(graph,wanted,cols,rows,false);
             if (apart!=null) return apart;
         }
         var y=spread(t,rows);var x=columns(s,y,cols);
         var wanted=new int[n][];
         for (int i=0;i<n;i++) wanted[i]=new int[]{x[i],y[i]};
-        return settle(graph,wanted,cols,rows,false);
+        var apart=pack(graph,wanted,cols,rows,false);
+        if (apart==null) apart=pack(graph,wanted,cols,rows,true);
+        return apart!=null ? apart : settle(graph,wanted,cols,rows);
     }
 
     /**
@@ -202,7 +206,7 @@ public final class GraphicLayout {
         return by>=ay ? by-ay<1+above(at) : ay-by<1+above(bt);
     }
 
-    /** Ranks the values into lines (values closer than CLUSTER blocks share one) and spaces the lines over {@code size} slots, two apart when they fit. */
+    /** Ranks the values into lines (equal values share one) and spaces the lines over {@code size} slots, two apart when they fit. */
     static int[] spread(double[] v,int size) {
         int n=v.length;
         var order=new Integer[n];
@@ -210,7 +214,7 @@ public final class GraphicLayout {
         Arrays.sort(order,Comparator.comparingDouble(i->v[i]));
         var rank=new int[n];
         int k=0;
-        for (int j=0;j<n;j++) { if (j>0 && v[order[j]]-v[order[j-1]]>CLUSTER) k++; rank[order[j]]=k; }
+        for (int j=0;j<n;j++) { if (j>0 && v[order[j]]-v[order[j-1]]>0) k++; rank[order[j]]=k; }
         k++;
         var at=new int[n];
         if (k>size) {
@@ -235,7 +239,7 @@ public final class GraphicLayout {
         Arrays.sort(order,Comparator.comparingDouble(i->v[i]));
         var clusters=new ArrayList<List<Integer>>();
         for (int j=0;j<n;j++) {
-            if (j==0 || v[order[j]]-v[order[j-1]]>CLUSTER) clusters.add(new ArrayList<>());
+            if (j==0 || v[order[j]]-v[order[j-1]]>0) clusters.add(new ArrayList<>());
             clusters.getLast().add(order[j]);
         }
         var at=new int[n];
@@ -254,33 +258,46 @@ public final class GraphicLayout {
         return at;
     }
 
-    /** Devices this close (in blocks) along an axis line up in one column or row. */
-    private static final double CLUSTER=1.5;
+    private static List<Integer> rootOrder(PlantTopologyScanner.Graph graph) {
+        var order=new ArrayList<Integer>();
+        for (int i=0;i<graph.nodes().size();i++) order.add(i);
+        order.sort(Comparator.comparing(i->graph.nodes().get(i).root()));
+        return order;
+    }
 
-    /** Puts every node on its wanted slot, or the nearest free one when that is taken, upstream nodes first. */
-    private static Result settle(PlantTopologyScanner.Graph graph,int[][] wanted,int cols,int rows,boolean apart) {
+    /** Keep gauges inside the board and clear of one another. If the projected slots fragment the space, pack from the bottom edge, largest gauges first. */
+    private static Result pack(PlantTopologyScanner.Graph graph,int[][] wanted,int cols,int rows,boolean compact) {
+        int n=wanted.length;
+        var x=new int[n];var y=new int[n];
+        var placed=new ArrayList<Integer>();
+        var nodes=graph.nodes();
+        var order=rootOrder(graph);
+        if (compact) order.sort(Comparator.<Integer>comparingInt(i->-(1+above(nodes.get(i).type()))*(nodes.get(i).type().wide() ? 4 : 2))
+            .thenComparingInt(i->-above(nodes.get(i).type())).thenComparingInt(i->wanted[i][1]).thenComparingInt(i->wanted[i][0]));
+        for (int i:order) {
+            int bx=wanted[i][0],by=wanted[i][1];
+            var type=nodes.get(i).type();
+            int bestX=-1,bestY=-1,best=Integer.MAX_VALUE;
+            for (int cx=1;cx<cols-1;cx++) for (int cy=1;cy+above(type)<rows;cy++) {
+                int d=compact ? cy*cols+cx : (cx-bx)*(cx-bx)+(cy-by)*(cy-by);
+                if (d>=best) continue;
+                boolean free=true;
+                for (int j:placed) if (clash(cx,cy,type,x[j],y[j],nodes.get(j).type())) { free=false;break; }
+                if (free) { best=d;bestX=cx;bestY=cy; }
+            }
+            if (bestX<0) return null;
+            x[i]=bestX;y[i]=bestY;placed.add(i);
+        }
+        return new Result(n,x,y);
+    }
+
+    /** Puts every node on its wanted slot, or the nearest free one when that is taken. */
+    private static Result settle(PlantTopologyScanner.Graph graph,int[][] wanted,int cols,int rows) {
         int n=wanted.length;
         var x=new int[n];var y=new int[n];
         var taken=new boolean[cols][rows];
-        var placed=new ArrayList<Integer>();
-        var nodes=graph.nodes();
-        for (int i:topological(graph)) {
+        for (int i:rootOrder(graph)) {
             int bx=wanted[i][0],by=wanted[i][1];
-            if (apart) {
-                // The nearest slot whose gauge stays on the board and clear of every gauge placed so far.
-                var type=nodes.get(i).type();
-                int bestX=-1,bestY=-1,best=Integer.MAX_VALUE;
-                for (int cx=1;cx<cols-1;cx++) for (int cy=1;cy+above(type)<rows;cy++) {
-                    int d=(cx-bx)*(cx-bx)+(cy-by)*(cy-by);
-                    if (d>=best) continue;
-                    boolean free=true;
-                    for (int j:placed) if (clash(cx,cy,type,x[j],y[j],nodes.get(j).type())) { free=false;break; }
-                    if (free) { best=d;bestX=cx;bestY=cy; }
-                }
-                if (bestX<0) return null;
-                x[i]=bestX;y[i]=bestY;placed.add(i);
-                continue;
-            }
             if (taken[bx][by]) {
                 int bestX=-1,bestY=-1,best=Integer.MAX_VALUE;
                 for (int r=1;r<=Math.max(cols,rows) && bestX<0;r++) for (int dx=-r;dx<=r;dx++) for (int dy=-r;dy<=r;dy++) {
