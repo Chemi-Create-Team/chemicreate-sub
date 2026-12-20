@@ -1,30 +1,44 @@
-"""The fractionating column wears the cryogenic tank's painted textures, recoloured with the palette of the covered stirred tank's shell
-(textures/block/lidded_vessel/shell_connected.png, used from the first commit to 0.48.1): its tones from shadow to highlight, interpolated
-over the cryogenic tank's eight grey steps."""
+"""Pixel-art silver steel for the fractionating column's shell, rings and fittings."""
 from pathlib import Path
 from PIL import Image
 
-T = Path(__file__).resolve().parents[1] / 'src/main/resources/assets/create_kombinat/textures/block'
-P = [165, 180, 196, 210, 222, 234, 246, 255]  # the cryogenic tank's grey steps
-ANCHORS = [(0, (80, 80, 80)), (1, (98, 98, 97)), (2, (121, 121, 119)), (3.5, (142, 140, 140)), (5, (160, 160, 158)), (7, (224, 224, 224))]
-SOURCES = {'plate': 'tank_shell', 'edge': 'tank_band', 'frame': 'tank_saddle', 'steel': 'tank_head'}
+T = Path(__file__).resolve().parents[1] / 'src/main/resources/assets/create_kombinat/textures/block/fractionating_column'
 
 
-def tone(i):
-    for (a, ca), (b, cb) in zip(ANCHORS, ANCHORS[1:]):
-        if a <= i <= b:
-            t = (i - a) / (b - a)
-            return tuple(round(x + (y - x) * t) for x, y in zip(ca, cb))
+def textures():
+    for name in ('plate', 'frame', 'edge', 'steel'):
+        im = Image.new('RGBA', (16, 16))
+        for y in range(16):
+            for x in range(16):
+                if name == 'plate':
+                    # One broad, stepped reflection per facet with a quiet darker return.
+                    value = (151, 163, 172, 183, 183, 183, 179, 179,
+                             172, 172, 165, 165, 157, 157, 150, 144)[x]
+                    if 4 <= x <= 6 and 5 <= y <= 7:
+                        value += 5
+                    if 10 <= x <= 12 and 10 <= y <= 12:
+                        value -= 4
+                elif name == 'frame':
+                    # The model samples row 0 and row 15 for the two halves of each ring.
+                    value = 188 if y == 0 else 117 if y == 15 else 154
+                    if y not in (0, 15) and x == 0:
+                        value = 174
+                    elif y not in (0, 15) and x == 15:
+                        value = 132
+                elif name == 'edge':
+                    value = 171 if x < 5 else 156 if x < 11 else 142
+                else:
+                    # The same sheet serves the stepped heads, ladder rungs and manway.
+                    value = 177 if x < 7 else 165
+                    if y < 3:
+                        value += 9
+                    elif y >= 13:
+                        value -= 12
+                    if 3 <= x < 7 and 4 <= y < 9:
+                        value += 5
+                im.putpixel((x, y), (value, value + 2, value + 3, 255))
+        im.save(T / f'{name}.png')
 
 
-RAMP = {g: tone(i) for i, g in enumerate(P)}
-
-for name, source in SOURCES.items():
-    im = Image.open(T / 'cryogenic_tank' / f'{source}.png').convert('RGBA')
-    px = im.load()
-    for y in range(im.height):
-        for x in range(im.width):
-            r, g, b, a = px[x, y]
-            px[x, y] = (*RAMP[min(P, key=lambda s: abs(s - r))], a)
-    im.save(T / 'fractionating_column' / f'{name}.png')
-print('Recoloured', ', '.join(SOURCES))
+if __name__ == '__main__':
+    textures()

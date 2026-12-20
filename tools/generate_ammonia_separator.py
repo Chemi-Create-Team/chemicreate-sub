@@ -5,7 +5,6 @@ The two original ammonia_separator plates remain the uranium asset generator's i
 The stirred tank's shared cap sheet is owned by tools/data, independently of this drum.
 """
 import math
-from statistics import median
 from pathlib import Path
 from PIL import Image
 from generate_plant_tank_assets import A, NS, write
@@ -18,36 +17,44 @@ TEXTURES = {'shell': NS + f'block/{ID}/shell', 'cap': NS + f'block/{ID}/cap',
 
 
 def textures():
-    source = Image.open(A / f'textures/block/tank/{ID}.png').convert('RGB')
-    samples = list(source.crop((3, 3, 13, 13)).getdata())
-    base = tuple(int(median(pixel[channel] for pixel in samples)) for channel in range(3))
-    palette = lambda d: tuple(max(0, min(255, c + d)) for c in base) + (255,)
     folder = A / f'textures/block/{ID}'
     folder.mkdir(parents=True, exist_ok=True)
+    base = (201, 207, 212)
+
+    def palette(d):
+        return tuple(max(0, min(255, c + d)) for c in base) + (255,)
+
     for kind in ('shell', 'cap', 'frame', 'glass', 'recess'):
         image = Image.new('RGBA', (16, 16))
         for y in range(16):
             for x in range(16):
-                grain = (x * 3 + y * 7) % 3 - 1
-                value = palette(grain)
                 if kind == 'shell':
-                    if x == 0: value = palette(32)
-                    elif x == 15: value = palette(-35)
-                    elif x in (1, 14): value = palette(-14)
-                    elif x in (2, 13) and y in (2, 13): value = palette(53)
+                    # The visible facets sample columns 3 through 12.
+                    # Three broad silver tones and a very soft edge return.
+                    d = 7 if x < 7 else 0 if x < 10 else -10
+                    if x == 3: d -= 5
+                    if x == 12: d -= 6
+                    if 4 <= x <= 6 and 4 <= y <= 7: d += 4
+                    if 9 <= x <= 11 and 10 <= y <= 12: d -= 3
+                    value = palette(d)
                 elif kind == 'cap':
-                    if min(x, y, 15-x, 15-y) == 0: value = palette(32 if x == 0 or y == 0 else -35)
+                    d = 9 if x + y < 14 else 2 if x + y < 23 else -6
+                    value = palette(d)
                 elif kind == 'frame':
-                    value = palette(22 if y == 0 or x == 0 else -26 if y == 15 or x == 15 else -8)
-                elif kind == 'recess': value = palette(-58)
-                elif kind == 'glass':
+                    # Ring sides sample y=0 and y=15, while their caps
+                    # and the glass surround use the interior of this sheet.
+                    d = 19 if y == 0 else -25 if y == 15 else -8
+                    if y not in (0, 15) and x == 0: d = 10
+                    elif y not in (0, 15) and x == 15: d = -20
+                    value = palette(d)
+                elif kind == 'recess':
+                    value = (50, 55, 60, 255)
+                    if x == 0 or y == 0: value = palette(-21)
+                    elif x == 15 or y == 15: value = palette(-38)
+                else:
                     value = (0, 0, 0, 0)
-                    if (x, y) in ((7, 3), (7, 8), (7, 13), (8, 5), (8, 10)): value = (201, 227, 231, 255)
                 image.putpixel((x, y), value)
         image.save(folder / f'{kind}.png')
-    shared = ROOT / 'tools/data/stirred_tank_cap_connected.png'
-    target = A / 'textures/block/stirred_tank/cap_connected.png'
-    target.write_bytes(shared.read_bytes())
 
 
 def box(lo, hi, texture, faces=('north', 'south', 'east', 'west', 'up', 'down'), angle=0):
@@ -128,6 +135,9 @@ def generate():
     for suffix in ('_inner', '_window', '_window_single', '_connected', '_top_connected', '_inner_connected'):
         (A / f'textures/block/tank/{ID}{suffix}.png').unlink(missing_ok=True)
     textures()
+    shared = ROOT / 'tools/data/stirred_tank_cap_connected.png'
+    target = A / 'textures/block/stirred_tank/cap_connected.png'
+    target.write_bytes(shared.read_bytes())
     print('Generated 1x1 separator drum: four end models, four fronts and sight glass')
 
 
