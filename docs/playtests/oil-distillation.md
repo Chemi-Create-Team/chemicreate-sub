@@ -78,3 +78,9 @@ JAVA_TOOL_OPTIONS="-Dkombinat.oilDistillationPlaytest=true" ./gradlew --offline 
 ```
 
 `client/OilDistillationPlaytestWorld.java` が世界を作り、運転して検証し、スクリーンショット3枚を撮って保存します（運転の間だけサーバーを5倍速で回すので、実時間で約3分で終わります）（`run/screenshots/oil-distillation-overview.png`、`oil-distillation-closeup.png`、結果は `run/oil-distillation-playtest-result.json`）。
+
+## 増設後の表示（0.63.14）
+
+`14 -61 1` にボードを1枚追加すると、別々の面が同じ周波数のプラントを表示します。各面の幅と高さに収まるように図全体が同じ比率で縮小されます。
+
+![増設後の左右の計装ボード](oil-distillation-split.png)

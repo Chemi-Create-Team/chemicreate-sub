@@ -96,9 +96,25 @@ public class InstrumentBoardBlockEntity extends SmartBlockEntity implements com.
 
     public boolean isController() { return worldPosition.equals(controller); }
 
-    public int cols() { return w*SLOTS_PER_BLOCK; }
+    // The graph owns its grid. Regrouping a wall only changes the viewport.
+    private int diagramCols,diagramRows;
 
-    public int rows() { return h*SLOTS_PER_BLOCK; }
+    private void sizeDiagram(List<PlantTopologyScanner.Node> devices) {
+        int n=devices.size();
+        boolean column=devices.stream().anyMatch(node->node.columnHeight()>0);
+        diagramCols=Math.min(2*InstrumentBoardBlock.MAX_W,Math.max(column ? 16 : 6,2*n));
+        diagramRows=Math.min(2*InstrumentBoardBlock.MAX_H,Math.max(column ? 14 : 4,2*(int)Math.ceil(Math.sqrt(n))+2));
+    }
+
+    public int cols() { return nodes.isEmpty() ? w*SLOTS_PER_BLOCK : diagramCols; }
+
+    public int rows() { return nodes.isEmpty() ? h*SLOTS_PER_BLOCK : diagramRows; }
+
+    public float diagramScale() { return Math.min(1f,Math.min((float)w*SLOTS_PER_BLOCK/cols(),(float)h*SLOTS_PER_BLOCK/rows())); }
+
+    public float insetX() { return (w-cols()*diagramScale()/SLOTS_PER_BLOCK)/2; }
+
+    public float insetY() { return (h-rows()*diagramScale()/SLOTS_PER_BLOCK)/2; }
 
     /** The controller's entity, or null when it is not loaded. */
     public InstrumentBoardBlockEntity controllerBE() { return level!=null && level.getBlockEntity(controller) instanceof InstrumentBoardBlockEntity be ? be : null; }
@@ -106,18 +122,16 @@ public class InstrumentBoardBlockEntity extends SmartBlockEntity implements com.
     /** Joins this block to a screen. A new controller takes over the frequency of the one before; the controller lays its plant out again on the next update, keeping each device's settings. */
     public void setGroup(BlockPos controller,int w,int h) {
         if (!controller.equals(this.controller) && controller.equals(worldPosition) && level!=null && level.getBlockEntity(this.controller) instanceof InstrumentBoardBlockEntity old && old.link!=null) link.copyItemsFrom(old.link);
-        boolean shrinks=w<this.w || h<this.h;
         this.controller=controller;this.w=w;this.h=h;
         if (!isController()) { nodes.clear();edges=new ArrayList<>();required=0; }
-        else if (shrinks && !nodes.isEmpty()) fitToScreen();
         signature="";
         setChanged();sendData();
     }
 
-    /** A regroup can shrink the controller before its next scan. Never publish old slots outside the new grid. */
+    /** Rebuild slots saved by older versions before publishing them to the router. */
     private void fitToScreen() {
         var graph=new PlantTopologyScanner.Graph(nodes.stream().map(n->n.info).toList(),edges);
-        var layout=GraphicLayout.layout(graph,getBlockState().getValue(InstrumentBoardBlock.FACING),cols(),rows());
+        var layout=GraphicLayout.layout(graph,getBlockState().getValue(InstrumentBoardBlock.FACING),diagramCols,diagramRows);
         if (!layout.fits()) {
             required=layout.required();
             nodes.clear();edges=new ArrayList<>();
@@ -139,10 +153,11 @@ public class InstrumentBoardBlockEntity extends SmartBlockEntity implements com.
         var data=PlantNetworkSavedData.get(server.getServer());
         var network=data.network(InstrumentLinkBlockEntity.networkOf(link.getNetworkKey()));
         var graph=network==null ? new PlantTopologyScanner.Graph(List.of(),List.of()) : PlantTopologyScanner.of(server,network);
-        var sign=cols()+"x"+rows()+graph.nodes().stream().map(n->n.root().asLong()+n.type().name()+n.tag()+n.item()+"/"+n.columnHeight()).toList()+graph.edges().stream().map(e->e.from()+">"+e.to()+e.directed()+e.fluid()+e.pipes()+e.fittings()).toList();
+        var sign=graph.nodes().stream().map(n->n.root().asLong()+n.type().name()+n.tag()+n.item()+"/"+n.columnHeight()).toList()+"|"+graph.edges().stream().map(e->e.from()+">"+e.to()+e.directed()+e.fluid()+e.pipes()+e.fittings()).toList();
         if (sign.equals(signature)) return required>0 ? -required : nodes.size();
         signature=sign;
-        var layout=GraphicLayout.layout(graph,getBlockState().getValue(InstrumentBoardBlock.FACING),cols(),rows());
+        sizeDiagram(graph.nodes());
+        var layout=GraphicLayout.layout(graph,getBlockState().getValue(InstrumentBoardBlock.FACING),diagramCols,diagramRows);
         var kept=new HashMap<BlockPos,GraphNode>();
         for (var old:nodes) kept.put(old.info.root(),old);
         nodes.clear();edges=new ArrayList<>();
@@ -262,7 +277,7 @@ public class InstrumentBoardBlockEntity extends SmartBlockEntity implements com.
     public int nodeAt(net.minecraft.world.phys.Vec3 hit) {
         var right=getBlockState().getValue(InstrumentBoardBlock.FACING).getCounterClockWise();
         double u=(hit.x-worldPosition.getX()-.5)*right.getStepX()+(hit.z-worldPosition.getZ()-.5)*right.getStepZ(),v=hit.y-worldPosition.getY()-.5;
-        int sx=(int)Math.floor((u+.5)*SLOTS_PER_BLOCK),sy=(int)Math.floor((v+.5)*SLOTS_PER_BLOCK);
+        int sx=(int)Math.floor((u+.5-insetX())*SLOTS_PER_BLOCK/diagramScale()),sy=(int)Math.floor((v+.5-insetY())*SLOTS_PER_BLOCK/diagramScale());
         for (int i=0;i<nodes.size();i++) if (nodes.get(i).slotX==sx && Math.abs(nodes.get(i).slotY-sy)<=columnRadius(nodes.get(i))) return i;
         return -1;
     }
@@ -277,6 +292,7 @@ public class InstrumentBoardBlockEntity extends SmartBlockEntity implements com.
 
     @Override protected void write(CompoundTag nbt,HolderLookup.Provider lookup,boolean packet) {
         super.write(nbt,lookup,packet);
+        nbt.putBoolean("diagramGrid",true);
         nbt.putLong("controller",controller.asLong());
         nbt.putInt("w",w);nbt.putInt("h",h);nbt.putInt("required",required);
         var list=new ListTag();
@@ -328,6 +344,7 @@ public class InstrumentBoardBlockEntity extends SmartBlockEntity implements com.
                 fittings.add(new PlantTopologyScanner.Fitting(ft.getString("item"),ft.getFloat("at"),BlockPos.of(ft.getLong("pos")),ft.contains("leader") ? BlockPos.of(ft.getLong("leader")) : null)); }
             edges.add(new PlantTopologyScanner.Edge(tag.getInt("from"),tag.getInt("to"),tag.getString("fluid"),tag.getInt("flow"),tag.getBoolean("flowing"),tag.getBoolean("directed"),pipes,fittings));
         }
-        if (nodes.stream().anyMatch(n->n.slotX<0 || n.slotY<0 || n.slotX>=cols() || n.slotY>=rows())) fitToScreen();
+        sizeDiagram(nodes.stream().map(n->n.info).toList());
+        if (!nbt.getBoolean("diagramGrid") || nodes.stream().anyMatch(n->n.slotX<0 || n.slotY<0 || n.slotX>=cols() || n.slotY>=rows())) fitToScreen();
     }
 }

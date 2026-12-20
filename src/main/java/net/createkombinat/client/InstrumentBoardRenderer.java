@@ -57,9 +57,14 @@ public class InstrumentBoardRenderer extends SafeBlockEntityRenderer<InstrumentB
         var mc=Minecraft.getInstance();
         long tick=be.getLevel()==null ? 0 : be.getLevel().getGameTime();
         float time=(tick+partialTicks)/20f;
+        var right=facing.getCounterClockWise();
+        float scale=be.diagramScale();
+        pose.pushPose();
+        pose.translate(.5+right.getStepX()*(be.insetX()+(scale-1)/2),be.insetY(),.5+right.getStepZ()*(be.insetX()+(scale-1)/2));
+        pose.scale(right.getStepX()==0 ? 1 : scale,scale,right.getStepZ()==0 ? 1 : scale);
+        pose.translate(-.5,0,-.5);
         lines(be,pose,buffers,overlay,time);
         // The board's own frame: x to the viewer's right, y up, z out of the front, origin at the controller block's centre.
-        pose.pushPose();
         pose.translate(.5,.5,.5);
         pose.mulPose(Axis.YP.rotationDegrees(-facing.toYRot()));
         fittings(be,pose,buffers,light);

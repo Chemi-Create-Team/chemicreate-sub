@@ -60,11 +60,11 @@ public final class GraphicRoutes {
             }
             if (radii[to]>0) {
                 ends[e][1]+=ColumnDiagram.offset(nodes.get(to),edge.pipes().getLast(),radii[to]);
-                axes[e][0]=directed || x[from]<x[to] ? 11 : 10;
+                axes[e][0]=0;
             }
             if (radii[from]>0) {
                 ends[e][3]+=ColumnDiagram.offset(nodes.get(from),edge.pipes().getFirst(),radii[from]);
-                axes[e][1]=directed || x[to]>x[from] ? 11 : 10;
+                axes[e][1]=0;
             }
             // On a cramped board the extended symbol ends may coincide; let the router try from the gauge slots.
             if (ends[e][0]==ends[e][2] && ends[e][1]==ends[e][3]) ends[e]=null;

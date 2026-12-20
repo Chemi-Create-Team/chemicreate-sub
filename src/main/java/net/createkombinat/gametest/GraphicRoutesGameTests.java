@@ -76,6 +76,22 @@ public class GraphicRoutesGameTests {
         h.succeed();
     }
 
+    @GameTest(template="test_petrochemical",timeoutTicks=20)
+    public static void separateRunsChooseDifferentSidesOfTheSameTank(GameTestHelper h) {
+        var nodes=new ArrayList<PlantTopologyScanner.Node>();
+        for (int i=0;i<3;i++) nodes.add(new PlantTopologyScanner.Node(new BlockPos(i,0,0),DeviceType.TANK,"TK-"+i,Items.AIR));
+        var graph=new PlantTopologyScanner.Graph(nodes,List.of(
+            new PlantTopologyScanner.Edge(0,1,"",0,false,true,List.of(new BlockPos(0,1,0))),
+            new PlantTopologyScanner.Edge(0,2,"",0,false,true,List.of(new BlockPos(0,2,0)))));
+        var paths=GraphicRoutes.route(12,8,new int[]{2,5,9},new int[]{3,3,3},graph);
+        expectNozzle(h,paths.getFirst(),false,2,3,3,3);
+        expectNozzle(h,paths.getLast(),false,2,3,2,4);
+        var run=paths.getLast();
+        for (int i=2;i<run.length-2;i+=2)
+            h.assertTrue(run[i+1]!=3 || run[i]>5,"The long run clears the nearer tank and pipe");
+        h.succeed();
+    }
+
     private static void checkColumnRoutes(GameTestHelper h,int height,int cols,int rows) {
         var root=new BlockPos(10,20,30);
         var tower=new PlantTopologyScanner.Node(root,DeviceType.COLUMN,"T-101",Items.AIR,height);

@@ -136,7 +136,7 @@ public class GraphicPanelGameTests {
     }
 
     @GameTest(template="test_petrochemical",timeoutTicks=120)
-    public static void aPopulatedBoardLaysOutItsGraphImmediatelyWhenItShrinks(GameTestHelper h) {
+    public static void aPopulatedBoardScalesItsGraphImmediatelyWhenItShrinks(GameTestHelper h) {
         chain(h);
         var own=frequency(h,"shrink");
         linkAt(h,CHAIN,own[0],own[1]);
@@ -163,8 +163,16 @@ public class GraphicPanelGameTests {
             var x=screen.nodes.stream().mapToInt(n->n.slotX).toArray();
             var y=screen.nodes.stream().mapToInt(n->n.slotY).toArray();
             var layout=GraphicLayout.layout(graph,Direction.NORTH,screen.cols(),screen.rows());
-            h.assertTrue(layout.fits() && java.util.Arrays.equals(x,layout.x()) && java.util.Arrays.equals(y,layout.y()),"The retained graph already has the smaller grid's layout");
-            h.assertTrue(!java.util.Arrays.equals(oldX,x) || !java.util.Arrays.equals(oldY,y),"Shrinking changes the occupied slots");
+            h.assertTrue(layout.fits() && java.util.Arrays.equals(x,layout.x()) && java.util.Arrays.equals(y,layout.y()),"The retained graph keeps its logical layout");
+            h.assertTrue(java.util.Arrays.equals(oldX,x) && java.util.Arrays.equals(oldY,y),"Shrinking keeps every slot");
+            h.assertTrue(Math.abs(screen.diagramScale()-1f/3)<.0001 && screen.insetY()>0,"The width limits both axes");
+            var origin=Vec3.atCenterOf(screen.getBlockPos());
+            for (int i=0;i<x.length;i++) {
+                double u=screen.insetX()+(x[i]+.5)*screen.diagramScale()/2-.5;
+                double v=screen.insetY()+(y[i]+.5)*screen.diagramScale()/2-.5;
+                h.assertTrue(screen.nodeAt(origin.add(-u,v,0))==i,"Scaled device is clickable");
+            }
+            h.assertTrue(screen.nodeAt(origin.add(0,-.49,0))==-1,"Blank margin is not clickable");
             for (int i=0;i<x.length;i++) h.assertTrue(x[i]>=0 && x[i]<screen.cols() && y[i]>=0 && y[i]<screen.rows(),"Device slot is inside the smaller board");
             var route=GraphicRoutes.route(screen.cols(),screen.rows(),x,y,graph).getFirst();
             var edge=graph.edges().getFirst();

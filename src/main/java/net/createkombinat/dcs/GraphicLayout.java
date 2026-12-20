@@ -387,7 +387,7 @@ public final class GraphicLayout {
             if (tall!=null && tall[i]) for (int u=1;u<=2 && y[i]+u<rows;u++) if (gauge[x[i]][y[i]+u]<0) symbol[x[i]][y[i]+u]=i;
             if (wide!=null && wide[i]) for (int u=-1;u<=1;u+=2) if (x[i]+u>=0 && x[i]+u<cols && gauge[x[i]+u][y[i]]<0) symbol[x[i]+u][y[i]]=i;
         }
-        @SuppressWarnings("unchecked") List<Integer>[][][] use=new List[cols][rows][2];
+        @SuppressWarnings("unchecked") List<Integer>[][][] use=new List[cols][rows][4];
         var result=new ArrayList<int[]>(Collections.nCopies(edges.length,new int[0]));
         var byLength=new ArrayList<Integer>();
         for (int k=0;k<edges.length;k++) byLength.add(k);
@@ -424,6 +424,13 @@ public final class GraphicLayout {
             var cells=new int[path.size()*2];
             for (int i=0;i<path.size();i++) {
                 int cx=path.get(i)/rows,cy=path.get(i)%rows;cells[i*2]=cx;cells[i*2+1]=cy;
+                if (i>0) {
+                    int px=path.get(i-1)/rows,py=path.get(i-1)%rows;
+                    var segment=use[Math.min(cx,px)][Math.min(cy,py)];
+                    int axis=cx==px ? 3 : 2;
+                    if (segment[axis]==null) segment[axis]=new ArrayList<>();
+                    segment[axis].add(k);
+                }
                 for (int a=0;a<2;a++) {
                     boolean along=i>0 && (a==0)==(path.get(i-1)/rows!=cx) || i<path.size()-1 && (a==0)==(path.get(i+1)/rows!=cx);
                     if (along) { if (use[cx][cy][a]==null) use[cx][cy][a]=new ArrayList<>();use[cx][cy][a].add(k); }
@@ -440,6 +447,8 @@ public final class GraphicLayout {
         int bx=cx+dx[d],by=cy+dy[d];
         if (bx<0 || by<0 || bx>=cols || by>=rows) return;
         int axis=d<2 ? 0 : 1,c=base+2;
+        // Charge the segment itself, including the first and last step at a shared device.
+        if (foreign(use[Math.min(cx,bx)][Math.min(cy,by)][axis+2],k,edges,joined)) c+=240;
         if (st>=0 && st%4!=d) c+=3+(foreign(use[cx][cy][0],k,edges,joined) || foreign(use[cx][cy][1],k,edges,joined) ? 40 : 0);
         if (bx!=gx || by!=gy) {
             if (gauge[bx][by]>=0) c+=80;
@@ -447,9 +456,9 @@ public final class GraphicLayout {
             if (symbol[bx][by]>=0 && !own) c+=80;
             // Under a plate a line may only leave or reach that plate's own gauge, straight up or down.
             own=plate[bx][by]==edges[k][0] || plate[bx][by]==edges[k][1];
-            if (plate[bx][by]>=0 && (axis==0 || !own)) c+=80;
+            if (plate[bx][by]>=0) c+=axis==0 || !own ? 160 : 16;
             if (foreign(use[bx][by][axis],k,edges,joined)) c+=40;
-            if (foreign(use[bx][by][1-axis],k,edges,joined)) c+=5;
+            if (foreign(use[bx][by][1-axis],k,edges,joined)) c+=12;
             if (guide!=null && !guide[bx][by]) c+=6;
         }
         if (st>=0 && axis==0 && plate[cx][cy]>=0) c+=80;
