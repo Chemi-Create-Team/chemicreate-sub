@@ -112,6 +112,124 @@ public class ReactionTowerGameTests {
         });
     }
     @GameTest(template="test_fractionation")
+    public static void everyExteriorBottomFaceAcceptsMixedFreshAndReturnFeed(GameTestHelper h) {
+        build(h,3);
+        h.runAfterDelay(10,()->{
+            var owner=owner(h);
+            load(owner,3,CEItems.IRON_CATALYST.toStack());
+            int nitrogen=0, hydrogen=0;
+            for (Direction side : Direction.Plane.HORIZONTAL) for (int along=-1;along<=1;along++) {
+                var at=CENTRE.relative(side).relative(side.getClockWise(),along);
+                var input=fluid(h,at,side);
+                h.assertTrue(input!=null,"Every bottom exterior face is an inlet, including corners: "+at+" "+side);
+                var fresh=synthesisFeed(1000);
+                var returned=nitrogenHydrogen(1250,4);
+                h.assertTrue(input.fill(fresh,SIMULATE)==1000 && owner.contents(0).getAmount()==nitrogen,"Simulation leaves the shared feed untouched");
+                h.assertTrue(input.fill(fresh,EXECUTE)==1000,"Fresh mixed feed enters on "+side+" at "+at);
+                var returnPort=fluid(h,CENTRE.relative(side.getOpposite()),side.getOpposite());
+                h.assertTrue(returnPort.fill(returned,EXECUTE)==1250,"Hydrogen-rich return gas enters concurrently on the opposite wall");
+                nitrogen+=500;hydrogen+=1500;
+                h.assertTrue(owner.contents(0).getAmount()==nitrogen && owner.contents(1).getAmount()==hydrogen,"Both inlets fill the same feed buffers");
+                h.assertTrue(fluid(h,at.above(),side)==null && fluid(h,at.above(2),side).fill(fresh,EXECUTE)==0,"Neither middle nor top admits feed");
+                h.assertTrue(fluid(h,at,Direction.DOWN)==null && fluid(h,CENTRE,Direction.DOWN).fill(fresh,EXECUTE)==0,"The underside admits no feed");
+            }
+            var excess=fluid(h,CENTRE.west(),Direction.WEST).drain(Integer.MAX_VALUE,EXECUTE);
+            h.assertTrue(excess.getAmount()==3000 && GasJunctionGameTests.amountOf(excess,CEFluids.HYDROGEN_GAS.get())==3000,"All the unused return hydrogen is recoverable");
+            h.succeed();
+        });
+    }
+
+    @GameTest(template="test_fractionation")
+    public static void aCachedCornerPortAcceptsReturnGasAfterInitialization(GameTestHelper h) {
+        var owner=tower(h.getLevel(),h.absolutePos(BASE),3,CEItems.IRON_CATALYST.toStack());
+        var cached=fluid(h,BASE,Direction.NORTH);
+        h.assertTrue(cached!=null,"The newly formed corner exposes its port before ticking");
+        h.runAfterDelay(10,()->{
+            h.assertTrue(cached.fill(nitrogenHydrogen(1250,4),EXECUTE)==1250,"A cached handler can still split returned gas after the owner initializes");
+            h.assertTrue(owner.contents(0).getAmount()==250 && owner.contents(1).getAmount()==750,"Both reactants reached the shared buffers");
+            h.assertTrue(fluid(h,BASE,Direction.WEST).drain(250,EXECUTE).getAmount()==250,"The other exterior face can recover the excess");
+            h.succeed();
+        });
+    }
+
+    @GameTest(template="test_fractionation")
+    public static void aPipeRunningPastTheTowerAddsAndRemovesItsBranchWithFormation(GameTestHelper h) {
+        build(h,2);
+        var pipe=CENTRE.west(2);
+        var state=AllBlocks.FLUID_PIPE.getDefaultState();
+        for (Direction side : Direction.values()) state=state.setValue(com.simibubi.create.content.fluids.pipes.FluidPipeBlock.PROPERTY_BY_DIRECTION.get(side),side.getAxis()==Direction.Axis.Z);
+        h.setBlock(pipe.north(),state);h.setBlock(pipe.south(),state);h.setBlock(pipe,state);
+        var east=com.simibubi.create.content.fluids.pipes.FluidPipeBlock.EAST;
+        h.runAfterDelay(10,()->{
+            h.assertTrue(!h.getBlockState(pipe).getValue(east),"An incomplete tower does not add a branch to an existing pipe");
+            for (int x=0;x<3;x++) for (int z=0;z<3;z++) h.setBlock(BASE.offset(x,2,z),CETransport.REACTION_TOWER.get());
+        });
+        h.runAfterDelay(25,()->{
+            h.assertTrue(owner(h)!=null && h.getBlockState(pipe).getValue(east),"Formation causes the existing pipe to add the tower branch");
+            h.setBlock(BASE.above(2),net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+        });
+        h.runAfterDelay(40,()->{
+            h.assertTrue(owner(h)==null && !h.getBlockState(pipe).getValue(east),"Breaking the tower closes the existing pipe branch");
+            h.succeed();
+        });
+    }
+
+    @GameTest(template="test_fractionation",timeoutTicks=400)
+    public static void pipesOnAllFourWallsFeedTheTowerAfterItForms(GameTestHelper h) {
+        var sources=new java.util.ArrayList<com.simibubi.create.content.fluids.tank.FluidTankBlockEntity>();
+        var starts=new java.util.ArrayList<Integer>();
+        var motors=new java.util.ArrayList<com.simibubi.create.content.kinetics.motor.CreativeMotorBlockEntity>();
+        var mixture=net.createkombinat.mixture.MixtureHelper.merge(
+            GasJunctionGameTests.gas(CEOstwaldFluids.NITRIC_OXIDE.get(),2000),GasJunctionGameTests.gas(CEFluids.OXYGEN_GAS.get(),1000),true);
+        for (Direction side : Direction.Plane.HORIZONTAL) {
+            var wall=CENTRE.relative(side).relative(side.getClockWise());
+            var pipe=wall.relative(side);
+            var pump=wall.relative(side,2);
+            var source=wall.relative(side,3);
+            h.setBlock(source,CETransport.IRON_TANK.get());
+            var tank=(com.simibubi.create.content.fluids.tank.FluidTankBlockEntity)h.getBlockEntity(source);
+            var feed=side==Direction.SOUTH ? net.createkombinat.mixture.MixtureHelper.merge(mixture,GasJunctionGameTests.gas(CEFluids.OXYGEN_GAS.get(),500),true) : mixture.copy();
+            int filled=tank.getTankInventory().fill(feed,EXECUTE);
+            h.assertTrue(filled>0,"The finite mixed gas source filled on "+side);
+            sources.add(tank);starts.add(filled);
+            var pipeState=CETransport.STAINLESS_PIPE.get().defaultBlockState();
+            for (Direction face : Direction.values()) pipeState=pipeState.setValue(com.simibubi.create.content.fluids.pipes.FluidPipeBlock.PROPERTY_BY_DIRECTION.get(face),face.getAxis()==side.getAxis());
+            h.setBlock(pipe,pipeState);
+            var pumpBlock=net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(CreateKombinat.location("stainless_steel_pump"));
+            var facing=net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING;
+            var axis=net.minecraft.world.level.block.state.properties.BlockStateProperties.AXIS;
+            h.setBlock(pump,pumpBlock.defaultBlockState().setValue(facing,side.getOpposite()));
+            h.setBlock(pump.above(),AllBlocks.COGWHEEL.getDefaultState().setValue(axis,side.getAxis()));
+            var motor=pump.above().relative(side);
+            h.setBlock(motor,AllBlocks.CREATIVE_MOTOR.getDefaultState().setValue(facing,side.getOpposite()));
+            var drive=(com.simibubi.create.content.kinetics.motor.CreativeMotorBlockEntity)h.getBlockEntity(motor);
+            drive.generatedSpeed.setValue(0);motors.add(drive);
+        }
+        // Let Create discover the closed endpoints, then form the tower with the pipes already installed.
+        h.runAfterDelay(10,()->build(h,3));
+        h.runAfterDelay(25,()->{
+            var owner=owner(h);
+            h.assertTrue(owner!=null,"The tower formed beside existing pipes");
+            owner.toggleHatch();
+            for (var motor : motors) motor.generatedSpeed.setValue(16);
+        });
+        h.succeedWhen(()->{
+            h.assertTrue(h.getTick()>=45,"Waiting for the formed tower and powered pipes");
+            var owner=owner(h);
+            h.assertTrue(owner!=null,"The tower still owns the shared inventory");
+            int supplied=0;
+            for (int i=0;i<sources.size();i++) {
+                int moved=starts.get(i)-sources.get(i).getTankInventory().getFluidAmount();
+                h.assertTrue(moved>0,"Each of the four independently pumped corner faces supplies fluid: "+i);
+                supplied+=moved;
+            }
+            var through=net.createkombinat.mixture.GasPassThrough.of(owner).gas();
+            h.assertTrue(owner.contents(0).getAmount()>0 && owner.contents(1).getAmount()>0,"Actual pipes deliver both reactants");
+            h.assertTrue(owner.contents(0).getAmount()+owner.contents(1).getAmount()+through.getAmount()==supplied,"All gas withdrawn from the four sources is accounted for in the tower");
+        });
+    }
+
+    @GameTest(template="test_fractionation")
     public static void oneKindOfCatalystGoesInFromTheBottomUp(GameTestHelper h){
         build(h,3);
         h.runAfterDelay(10,()->{

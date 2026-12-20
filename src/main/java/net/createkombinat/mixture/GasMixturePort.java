@@ -47,11 +47,17 @@ public final class GasMixturePort implements IFluidHandler {
         return port == null ? null : new GasMixturePort(port, machine, inlet, outlet);
     }
 
+    private GasPassThrough through() {
+        // A pipe can cache a formed tower's capability before its owner has initialized its behaviours.
+        return through == null && tower != null ? GasPassThrough.of(tower) : through;
+    }
+
     /** One stock the outlet draws on: a tank of the port, or the pass-through gas when {@code tank} is negative. */
     private record Source(int tank, FluidStack stock) { }
 
     private List<Source> gasSources() {
         var sources = new ArrayList<Source>();
+        var through = through();
         for (int tank = 0; tank < port.getTanks(); tank++) {
             var stock = port.getFluidInTank(tank);
             if (MixtureHelper.gas(stock) && !port.drain(stock.copyWithAmount(1), FluidAction.SIMULATE).isEmpty()) sources.add(new Source(tank, stock));
@@ -86,7 +92,7 @@ public final class GasMixturePort implements IFluidHandler {
 
     @Override public int getTankCapacity(int tank) {
         int offset = offset();
-        if (offset == 1 && tank == 0) return Math.max(getFluidInTank(0).getAmount(), through == null ? 0 : GasPassThrough.CAPACITY);
+        if (offset == 1 && tank == 0) return Math.max(getFluidInTank(0).getAmount(), through() == null ? 0 : GasPassThrough.CAPACITY);
         return port.getTankCapacity(tank - offset);
     }
 
@@ -113,6 +119,7 @@ public final class GasMixturePort implements IFluidHandler {
     private List<FluidStack> used(List<FluidStack> components) { return tower == null ? components : tower.usable(components); }
 
     private int fillComponents(FluidStack resource, List<FluidStack> components, FluidAction action) {
+        var through = through();
         double share = 1;
         int unused = 0;
         boolean anyUsed = false;
@@ -183,7 +190,7 @@ public final class GasMixturePort implements IFluidHandler {
         for (int i = 0; i < shares.length; i++) {
             if (shares[i] == 0) continue;
             var source = sources.get(i);
-            var part = source.tank() < 0 ? through.take(shares[i], action) : port.drain(source.stock().copyWithAmount(shares[i]), action);
+            var part = source.tank() < 0 ? through().take(shares[i], action) : port.drain(source.stock().copyWithAmount(shares[i]), action);
             if (!part.isEmpty()) result = result.isEmpty() ? part : MixtureHelper.merge(result, part, true);
         }
         return result;

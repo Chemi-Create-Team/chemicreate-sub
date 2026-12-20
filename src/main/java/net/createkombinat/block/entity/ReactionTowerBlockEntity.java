@@ -111,6 +111,26 @@ public class ReactionTowerBlockEntity extends PlantFluidTankBlockEntity implemen
             if (next != state) level.setBlock(at, next, 6);
             level.invalidateCapabilities(at);
         }
+        // The controller now knows the complete structure. Pipes placed before formation may have cached a missing port.
+        for (int x = 0; x < getWidth(); x++) for (int y = 0; y < getHeight(); y++) for (int z = 0; z < getWidth(); z++) {
+            if (x == 0 || x == getWidth() - 1 || z == 0 || z == getWidth() - 1 || y == 0 || y == getHeight() - 1)
+                refreshPipeNeighbours(worldPosition.offset(x, y, z));
+        }
+    }
+
+    @Override public void removeController(boolean keepFluids) {
+        boolean wide = getWidth() == 3;
+        super.removeController(keepFluids);
+        if (wide && level != null && !level.isClientSide) {
+            level.invalidateCapabilities(worldPosition);
+            refreshPipeNeighbours(worldPosition);
+        }
+    }
+
+    private void refreshPipeNeighbours(BlockPos at) {
+        var state = level.getBlockState(at);
+        state.updateNeighbourShapes(level, at, net.minecraft.world.level.block.Block.UPDATE_ALL);
+        level.updateNeighborsAt(at, state.getBlock());
     }
 
     private ReactionTowerBlockEntity part(BlockPos at) {
@@ -234,18 +254,15 @@ public class ReactionTowerBlockEntity extends PlantFluidTankBlockEntity implemen
         }
     }
 
-    private boolean outer(Direction side) {
-        if (!side.getAxis().isHorizontal()) return false;
-        var state = getBlockState();
-        return state.getBlock() instanceof ReactionTowerBlock && state.getValue(switch (side) {
-            case NORTH -> ReactionTowerBlock.NORTH; case SOUTH -> ReactionTowerBlock.SOUTH; case WEST -> ReactionTowerBlock.WEST; default -> ReactionTowerBlock.EAST; });
+    private boolean outer(Direction side, ReactionTowerBlockEntity owner) {
+        return side.getAxis().isHorizontal() && worldPosition.relative(side.getOpposite()).get(side.getAxis()) == owner.worldPosition.get(side.getAxis());
     }
     private IFluidHandler fluidPort(Direction side) {
         var owner = side == null ? null : owner();
         if (owner == null) return null;
         // Gas that passes through leaves by the top, unless the products are gases that leave the bottom with it.
         if (side == Direction.DOWN && owner == this) return makesGas() ? net.createkombinat.mixture.GasMixturePort.outlet(bottomCentre, owner) : bottomCentre;
-        if (!outer(side)) return null;
+        if (!outer(side, owner)) return null;
         int y = worldPosition.getY() - owner.worldPosition.getY();
         return y == 0 ? net.createkombinat.mixture.GasMixturePort.both(owner.bottomSide, owner)
             : y == layers() - 1 ? net.createkombinat.mixture.GasMixturePort.outlet(owner.topSide, owner) : null;
