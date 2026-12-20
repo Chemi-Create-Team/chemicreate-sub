@@ -51,7 +51,7 @@ public class PlateFinHeatExchangerBlockEntity extends SmartBlockEntity implement
 
     private boolean same(BlockState other, BlockState state) { return other.is(state.getBlock()) && other.getValue(PlateFinHeatExchangerBlock.FACING) == state.getValue(PlateFinHeatExchangerBlock.FACING); }
 
-    private PlateFinHeatExchangerBlockEntity controller() {
+    public PlateFinHeatExchangerBlockEntity controller() {
         var state = state(); var top = worldPosition;
         while (same(level.getBlockState(top.above()), state)) top = top.above();
         return level.getBlockState(top).getValue(PlateFinHeatExchangerBlock.SECTION) == Section.TOP && level.getBlockEntity(top) instanceof PlateFinHeatExchangerBlockEntity be ? be : null;

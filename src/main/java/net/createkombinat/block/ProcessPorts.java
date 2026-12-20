@@ -48,6 +48,15 @@ public final class ProcessPorts {
     }
 
     public static Kind at(BlockEntity be, Direction face) {
+        return at(be, face, false);
+    }
+
+    /** Port declarations only. Never guess the direction from the contents of a tank. */
+    public static Kind fixed(BlockEntity be, Direction face) {
+        return at(be, face, true);
+    }
+
+    private static Kind at(BlockEntity be, Direction face, boolean fixed) {
         var state = be.getBlockState();
         var level = be.getLevel();
         if (level == null || !plant(be) || face == null) return null;
@@ -98,6 +107,7 @@ public final class ProcessPorts {
         var fluid = fluid(be, face);
         if (fluid == null) return null;
         if (be instanceof GasifierBlockEntity) return face == Direction.UP ? Kind.OUTLET : Kind.INLET;
+        if (fixed) return null;
         if (face != Direction.DOWN) for (int slot = 0; slot < fluid.getTanks(); slot++) {
             var content = fluid.getFluidInTank(slot);
             if (!content.isEmpty() && !fluid.isFluidValid(slot, content)

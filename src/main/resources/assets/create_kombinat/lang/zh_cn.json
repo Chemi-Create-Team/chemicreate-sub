@@ -4565,7 +4565,7 @@
   "gp.create_kombinat.node.restart_title": "重启阈值",
   "create_kombinat.ponder.shared.instrument_link.frequency": "和红石连接器一样有两个频率槽，手持物品分别右键设置。两个物品相同的链接与看板属于同一个工厂网络。",
   "create_kombinat.ponder.shared.instrument_board.frequency": "在看板上设置相同的频率：频率槽位于左下角方块的左边缘。",
-  "create_kombinat.ponder.shared.instrument_board.passthrough": "每条线以最短路径连接两个仪表，只在会经过其他仪表或其小牌背后、或与其他线重叠时绕开；只有实际管道汇合处两条线才会共用一段。没有链接的阀门（泵不显示）会按其在管道中的位置，以方块图标显示在线上。给阀门装上链接即可显示它自己的仪表。",
+  "create_kombinat.ponder.shared.instrument_board.passthrough": "根据泵的朝向和设备的进出口判断连接关系，停机时也能查看管路。流向不明的管线不显示箭头。每条线以最短路径连接两个仪表，只在会经过其他仪表或其小牌背后、或与其他线重叠时绕开；只有实际管道汇合处两条线才会共用一段。没有链接的阀门（泵不显示）会按其在管道中的位置，以方块图标显示在线上。给阀门装上链接即可显示它自己的仪表。",
   "block.create_kombinat.synthetic_latex": "合成胶乳",
   "fluid.create_kombinat.synthetic_latex": "合成胶乳",
   "item.create_kombinat.synthetic_latex_bucket": "合成胶乳桶",

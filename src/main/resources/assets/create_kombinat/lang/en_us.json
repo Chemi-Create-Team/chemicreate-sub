@@ -4568,7 +4568,7 @@
   "gp.create_kombinat.node.restart_title": "Restart threshold",
   "create_kombinat.ponder.shared.instrument_link.frequency": "Like a redstone link, it has two frequency slots: right-click each with an item. Links and boards with the same two items belong to the same plant network.",
   "create_kombinat.ponder.shared.instrument_board.frequency": "Set the same frequency on the board: its two slots are on the left edge of the bottom-left block.",
-  "create_kombinat.ponder.shared.instrument_board.passthrough": "Each line takes the shortest way between its two gauges and steps aside where it would run behind another gauge or its tag plate, or along another line; two lines only share a run where their pipes really join. Valves without a link show as their own icons on the line (pumps are left off), where they sit along the pipe run. Put a link on the valve to get its own gauge.",
+  "create_kombinat.ponder.shared.instrument_board.passthrough": "Pump orientation and equipment ports determine connections even when stopped. Lines without a known direction have no arrows. Each line takes the shortest way between its two gauges and steps aside where it would run behind another gauge or its tag plate, or along another line; two lines only share a run where their pipes really join. Valves without a link show as their own icons on the line (pumps are left off), where they sit along the pipe run. Put a link on the valve to get its own gauge.",
   "block.create_kombinat.synthetic_latex": "Synthetic Latex",
   "fluid.create_kombinat.synthetic_latex": "Synthetic Latex",
   "item.create_kombinat.synthetic_latex_bucket": "Synthetic Latex Bucket",

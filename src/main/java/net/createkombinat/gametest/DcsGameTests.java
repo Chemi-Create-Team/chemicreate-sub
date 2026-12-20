@@ -281,7 +281,8 @@ public class DcsGameTests {
         h.setBlock(TANK,AllBlocks.FLUID_TANK.getDefaultState());
         h.setBlock(b,AllBlocks.FLUID_TANK.getDefaultState());
         h.setBlock(c,AllBlocks.FLUID_TANK.getDefaultState());
-        var pipes=List.of(LINE,LINE.south(),tee,tee.south(),tee.south(2),tee.above());
+        h.setBlock(LINE.south(),AllBlocks.MECHANICAL_PUMP.getDefaultState().setValue(BlockStateProperties.FACING,Direction.SOUTH));
+        var pipes=List.of(LINE,tee,tee.south(),tee.south(2),tee.above());
         for (var p:pipes) h.setBlock(p,pipe(Direction.Axis.Z));
         for (var p:pipes) reconnect(h,p);
         attach(h,id,TANK);attach(h,id,b);attach(h,id,c);
@@ -293,6 +294,8 @@ public class DcsGameTests {
             var supply=node(h,TANK.east()).tag;
             var first=node(h,b.east()).tag;
             var second=node(h,c.east()).tag;
+            var stopped=PipeTopology.scan(level,network);
+            h.assertTrue(stopped.size()==2 && between(stopped,first,second)==null,"A stopped pump still supplies two independent branches: "+stopped);
             var oxygen=new net.neoforged.neoforge.fluids.FluidStack(CEFluids.OXYGEN_GAS.get(),100);
             // Read Create's own connection NBT and scan in the same tick, before the unpowered pipes can clear the injected flows.
             for (var side:List.of(Direction.NORTH,Direction.UP,Direction.SOUTH)) {
@@ -312,12 +315,113 @@ public class DcsGameTests {
             var south=transport.getFlow(Direction.SOUTH);
             south.fluid=net.neoforged.neoforge.fluids.FluidStack.EMPTY;
             var unknown=PipeTopology.scan(level,network);
-            h.assertTrue(unknown.size()==3 && between(unknown,supply,first)!=null && between(unknown,supply,second)!=null && between(unknown,first,second)!=null,"An empty flow with an outbound flag leaves all three edges: "+unknown);
+            h.assertTrue(unknown.size()==2 && between(unknown,supply,first)!=null && between(unknown,supply,second)!=null && between(unknown,first,second)==null,"A temporarily empty outlet does not change the branch: "+unknown);
             south.fluid=oxygen.copy();
             var edges=PipeTopology.scan(level,network);
             h.assertTrue(edges.size()==2 && between(edges,supply,first)!=null && between(edges,supply,second)!=null && between(edges,first,second)==null,"Oxygen splits from the supply to both outlets: "+edges);
+            south.inbound=true;
+            h.assertTrue(PipeTopology.scan(level,network).equals(edges),"Transient flow reversal must not redraw the graph");
+            // A booster after the junction, as on the oxygen header of the gunpowder plant.
+            h.setBlock(tee.south(),AllBlocks.MECHANICAL_PUMP.getDefaultState().setValue(BlockStateProperties.FACING,Direction.SOUTH));
+            reconnect(h,tee);reconnect(h,tee.south(2));
+            var boosted=PipeTopology.scan(level,network);
+            h.assertTrue(boosted.size()==2 && between(boosted,supply,first)!=null && between(boosted,supply,second)!=null,"The booster does not draw from its sibling: "+boosted);
             h.succeed();
         });
+    }
+
+    @GameTest(template="test_petrochemical",timeoutTicks=200)
+    public static void remotePumpDefinesTwoBranchesEvenWhenIdle(GameTestHelper h) {
+        var id=network(h);
+        var first=LINE.south(2);var second=LINE.south(4);var end=LINE.south(6);
+        var tanks=List.of(TANK,first.above(2),second.above(2),end);
+        for (var tank:tanks) h.setBlock(tank,AllBlocks.FLUID_TANK.getDefaultState());
+        var pipes=List.of(LINE,LINE.south(),first,first.above(),first.south(),second,second.above(),second.south());
+        for (var p:pipes) h.setBlock(p,pipe(Direction.Axis.Z));
+        for (var p:pipes) reconnect(h,p);
+        for (var tank:tanks) attach(h,id,tank);
+        h.runAfterDelay(100,()->{
+            var network=data(h).network(id);
+            var plain=PipeTopology.scan(h.getLevel(),network);
+            h.assertTrue(plain.size()==6 && plain.stream().allMatch(e->e.direction()==0),"No evidence for a direction on plain bidirectional pipes: "+plain);
+            var source=node(h,TANK.east()).tag;
+            for (var facing:List.of(Direction.SOUTH,Direction.NORTH)) {
+                h.setBlock(LINE,AllBlocks.MECHANICAL_PUMP.getDefaultState().setValue(BlockStateProperties.FACING,facing));
+                reconnect(h,LINE.south());
+                var edges=PipeTopology.scan(h.getLevel(),network);
+                h.assertTrue(edges.size()==3,"The two tees have three branches: "+edges);
+                for (var tank:tanks.subList(1,4)) {
+                    var e=between(edges,source,node(h,tank.east()).tag);
+                    h.assertTrue(e!=null && e.direction()==((e.from().equals(source)==(facing==Direction.SOUTH)) ? 1 : -1),"Only the pump end connects to each branch: "+edges);
+                }
+            }
+            h.succeed();
+        });
+    }
+
+    private static void registerTanks(GameTestHelper h,java.util.UUID id,List<BlockPos> tanks) {
+        for (var tank:tanks) {
+            h.setBlock(tank,AllBlocks.FLUID_TANK.getDefaultState());
+            data(h).register(id,null,global(h,tank));
+            data(h).update(id,global(h,tank),global(h,tank),DeviceType.TANK);
+        }
+    }
+
+    @GameTest(template="test_petrochemical",timeoutTicks=100)
+    public static void unlinkedExchangerKeepsBothEmptyCircuitsSeparate(GameTestHelper h) {
+        var id=network(h);
+        var a=new BlockPos(3,2,3);var b=a.east(3);
+        ThermalControlGameTests.exchanger(h.getLevel(),h.absolutePos(a),Direction.EAST,4,net.createkombinat.block.ExchangerStructure.Kind.SHELL);
+        var tanks=List.of(a.west(2),b.east(2),a.above(2),b.above(2));
+        registerTanks(h,id,tanks);
+        for (var p:List.of(a.west(),b.east(),a.above(),b.above())) {
+            h.setBlock(p,pipe(Direction.Axis.X));
+            reconnect(h,p);
+        }
+        var edges=PipeTopology.scan(h.getLevel(),data(h).network(id));
+        h.assertTrue(edges.size()==2 && between(edges,"TK-101","TK-102")!=null && between(edges,"TK-103","TK-104")!=null,"Shell and tube circuits stay independent when empty: "+edges);
+        for (var tank:tanks) data(h).unregister(global(h,tank));
+        h.succeed();
+    }
+
+    @GameTest(template="test_petrochemical",timeoutTicks=100)
+    public static void emptyPlateFinStackSeparatesFeedAndCounterflowWithoutPumps(GameTestHelper h) {
+        var base=new BlockPos(4,2,4);var top=base.above(3);
+        for (int i=0;i<4;i++) h.setBlock(base.above(i),CEAirSeparation.PLATE_FIN_HEAT_EXCHANGER.get().defaultBlockState()
+            .setValue(net.createkombinat.block.PlateFinHeatExchangerBlock.FACING,Direction.NORTH));
+        var id=network(h);
+        var tanks=List.of(top.north(2),base.north(2),base.east(2),top.east(2),base.west(2),top.west(2));
+        registerTanks(h,id,tanks);
+        for (var p:List.of(top.north(),base.north(),base.east(),top.east(),base.west(),top.west())) {
+            h.setBlock(p,pipe(Direction.Axis.X));
+            reconnect(h,p);
+        }
+        var edges=PipeTopology.scan(h.getLevel(),data(h).network(id));
+        h.assertTrue(edges.size()==3,"Three isolated channels: "+edges);
+        for (int i=101;i<=105;i+=2) {
+            var from="TK-"+i;
+            var edge=between(edges,from,"TK-"+(i+1));
+            h.assertTrue(edge!=null && edge.direction()==(edge.from().equals(from) ? 1 : -1),"The fixed ports determine the direction from "+from+": "+edges);
+        }
+        for (var tank:tanks) data(h).unregister(global(h,tank));
+        h.succeed();
+    }
+
+    @GameTest(template="test_petrochemical",timeoutTicks=100)
+    public static void aStoppedSupplyAndReturnLoopKeepsBothPaths(GameTestHelper h) {
+        var id=network(h);
+        var a=new BlockPos(3,2,3);var b=a.south(4);
+        registerTanks(h,id,List.of(a,b));
+        for (var side:List.of(Direction.EAST,Direction.WEST)) {
+            var start=a.relative(side);
+            h.setBlock(start.south(2),AllBlocks.MECHANICAL_PUMP.getDefaultState().setValue(BlockStateProperties.FACING,side==Direction.EAST ? Direction.SOUTH : Direction.NORTH));
+            for (int i:new int[]{0,1,3,4}) h.setBlock(start.south(i),pipe(Direction.Axis.Z));
+            for (int i:new int[]{0,1,3,4}) reconnect(h,start.south(i));
+        }
+        var edges=PipeTopology.scan(h.getLevel(),data(h).network(id));
+        h.assertTrue(edges.size()==2 && edges.stream().allMatch(e->e.direction()!=0) && edges.stream().map(e->e.direction()>0 ? e.from() : e.to()).distinct().count()==2,"Feed and return remain distinct: "+edges);
+        for (var tank:List.of(a,b)) data(h).unregister(global(h,tank));
+        h.succeed();
     }
 
     @GameTest(template="test_petrochemical",timeoutTicks=200)

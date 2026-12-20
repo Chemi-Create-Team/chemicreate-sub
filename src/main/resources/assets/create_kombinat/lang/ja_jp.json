@@ -4573,7 +4573,7 @@
   "gp.create_kombinat.node.restart_title": "再開しきい値",
   "create_kombinat.ponder.shared.instrument_link.frequency": "レッドストーンリンクと同じく周波数スロットが2つあり、それぞれにアイテムを持って右クリックして設定します。同じ2つのアイテムのリンクとボードは、同じプラントネットワークに属します。",
   "create_kombinat.ponder.shared.instrument_board.frequency": "ボードにも同じ周波数を設定します。スロットは左下のブロックの左端にあります。",
-  "create_kombinat.ponder.shared.instrument_board.passthrough": "線は2つのゲージの間を最短で結び、ほかのゲージやその札の裏、別の線の上を通る所だけよけます。2本の線が重なるのは実際の配管が合流している所だけです。リンクのない弁は（ポンプは表示しません）、配管の途中の位置に合わせて線の上にそのブロックのアイコンで表示されます。弁にリンクを付けるとその弁のゲージが表示されます。",
+  "create_kombinat.ponder.shared.instrument_board.passthrough": "ポンプの向きと設備の入出力口から接続を判定するため、停止中も配管を確認できます。向きが分からない配管には矢印が付きません。線は2つのゲージの間を最短で結び、ほかのゲージやその札の裏、別の線の上を通る所だけよけます。2本の線が重なるのは実際の配管が合流している所だけです。リンクのない弁は（ポンプは表示しません）、配管の途中の位置に合わせて線の上にそのブロックのアイコンで表示されます。弁にリンクを付けるとその弁のゲージが表示されます。",
   "block.create_kombinat.synthetic_latex": "合成ラテックス",
   "fluid.create_kombinat.synthetic_latex": "合成ラテックス",
   "item.create_kombinat.synthetic_latex_bucket": "合成ラテックス入りバケツ",
