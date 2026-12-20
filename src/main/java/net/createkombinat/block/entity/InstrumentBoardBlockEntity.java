@@ -32,6 +32,7 @@ import net.createkombinat.registry.CEHeating;
  */
 public class InstrumentBoardBlockEntity extends SmartBlockEntity implements com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation {
     public static final int GREY=0,GREEN=1,BLUE=2,YELLOW=3,RED=4,SLOTS_PER_BLOCK=2;
+    private static final int EXCHANGER_WAIT_GRACE=60,EXCHANGER_OUTPUT_GRACE=300;
 
     /** A placed device: the scanned data, its slot (y counted from the bottom) and the values the screen draws. NaN means "none". */
     public static class GraphNode {
@@ -49,17 +50,33 @@ public class InstrumentBoardBlockEntity extends SmartBlockEntity implements com.
         public boolean vessel() { return switch (info.type()) { case TANK,SEPARATOR,COLUMN,ABSORBER,REACTOR,STIRRED_TANK,REACTION_TOWER -> true; default -> false; }; }
 
         /** Takes the new values; true when any differs. */
-        boolean update(PidSnapshot.NodeView v) {
+        public boolean update(PidSnapshot.NodeView v,long tick,long lastExchange) {
             int oldState=state;
             if (!pull || !vessel()) state=0;
             else if (v.loaded() && !Float.isNaN(v.level())) { float percent=v.level()*100;if (percent<=restart) state=1;else if (percent>=target) state=2; }
-            int newLed=estop ? RED : state==1 && v.loaded() && !v.tripped() ? BLUE : led(v);
+            boolean standby=exchangerStandby(v,tick,lastExchange);
+            String newStatus=standby ? "standby" : v.status();
+            int newLed=estop ? RED : state==1 && v.loaded() && !v.tripped() ? BLUE : standby ? GREEN : led(v);
             float newRing=v.type().equals(DeviceType.CONTROL_VALVE.name()) ? v.opening() : Float.isNaN(v.level()) ? (v.loaded() && v.running() ? 1 : 0) : v.level();
-            boolean same=oldState==state && led==newLed && loaded==v.loaded() && running==v.running() && tripped==v.tripped() && status.equals(v.status())
+            boolean same=oldState==state && led==newLed && loaded==v.loaded() && running==v.running() && tripped==v.tripped() && status.equals(newStatus)
                 && Float.compare(ring,newRing)==0 && Float.compare(fill,v.level())==0 && Float.compare(tempC,v.temperatureC())==0 && Float.compare(pressureMPa,v.pressureMPa())==0
                 && Float.compare(opening,v.opening())==0 && Float.compare(flowRate,v.flowRate())==0;
-            led=newLed;loaded=v.loaded();running=v.running();tripped=v.tripped();status=v.status();ring=newRing;fill=v.level();tempC=v.temperatureC();pressureMPa=v.pressureMPa();opening=v.opening();flowRate=v.flowRate();
+            led=newLed;loaded=v.loaded();running=v.running();tripped=v.tripped();status=newStatus;ring=newRing;fill=v.level();tempC=v.temperatureC();pressureMPa=v.pressureMPa();opening=v.opening();flowRate=v.flowRate();
             return !same;
+        }
+
+        private boolean exchangerStandby(PidSnapshot.NodeView v,long tick,long lastExchange) {
+            if (info.type()!=DeviceType.HEAT_EXCHANGER || !v.loaded() || v.running() || estop || v.tripped() || v.alarm()) return false;
+            int grace=v.status().equals("output") ? EXCHANGER_OUTPUT_GRACE : EXCHANGER_WAIT_GRACE;
+            if (lastExchange<0 || tick<lastExchange || tick-lastExchange>=grace) return false;
+            return normalExchangeWait(v.status());
+        }
+
+        public static boolean normalExchangeWait(String status) {
+            return switch (status) {
+                case "output","x_two_streams","x_materials","x_temperature_delta" -> true;
+                default -> false;
+            };
         }
     }
 
@@ -194,9 +211,15 @@ public class InstrumentBoardBlockEntity extends SmartBlockEntity implements com.
     public void refresh(ServerLevel server) {
         boolean changed=false;
         var probe=new PlantNetworkSavedData.Node();
+        long tick=server.getGameTime();
         for (var node:nodes) {
             probe.device=GlobalPos.of(server.dimension(),node.info.root());probe.type=node.info.type().name();probe.tag=node.info.tag();
-            changed|=node.update(PidSnapshot.view(server,probe));
+            var view=PidSnapshot.view(server,probe);
+            // The board samples every 20 ticks. A short exchange between samples still counts.
+            long lastExchange=view.loaded() && node.info.type()==DeviceType.HEAT_EXCHANGER
+                && server.getBlockEntity(node.info.root()) instanceof ReactorMachineBlockEntity machine
+                ? machine.thermal().lastExchangeTick() : -1;
+            changed|=node.update(view,tick,lastExchange);
         }
         changed|=control(server);
         for (int i=0;i<edges.size();i++) {

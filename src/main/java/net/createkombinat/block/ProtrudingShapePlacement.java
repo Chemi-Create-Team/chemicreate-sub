@@ -34,7 +34,11 @@ public final class ProtrudingShapePlacement {
             var shape = existing.getShape(level, neighbor);
             if (shape.isEmpty()) continue;
             int x = neighbor.getX() - pos.getX(), y = neighbor.getY() - pos.getY(), z = neighbor.getZ() - pos.getZ();
-            if (Shapes.joinIsNotEmpty(placed, shape.move(x, y, z), BooleanOp.AND)
+            var compared = placed;
+            if (state.getBlock() instanceof InstrumentLinkBlock link && neighbor.equals(link.getTargetPos(state, pos))
+                && (PipeConnections.pipe(existing) || existing.getBlock() instanceof IAxisPipe))
+                compared = Shapes.join(placed, Shapes.block(), BooleanOp.AND);
+            if (Shapes.joinIsNotEmpty(compared, shape.move(x, y, z), BooleanOp.AND)
                 && !pipeJoint(state, existing, x, y, z)
                 && !pipeJoint(existing, state, -x, -y, -z)) blocked.add(neighbor.immutable());
         }

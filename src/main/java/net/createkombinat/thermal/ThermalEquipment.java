@@ -29,6 +29,7 @@ public final class ThermalEquipment {
     /** Frost (water ice + dry ice, in amount_mB*ppm/1e6) plugging the passages; the flow shrinks to nothing at FROST_LIMIT. */
     public static final double FROST_LIMIT=200;
     private double frost;
+    private long lastExchangeTick=-1;
     private int clock,lastCold,lastHot,creditA,creditB;
     public ThermalEquipment(ReactorMachineBlockEntity owner) {
         this.owner=owner;
@@ -52,7 +53,8 @@ public final class ThermalEquipment {
     /** mB of tube volume per block of a tubular reactor: half the block, the rest is shell, tube sheets and heads. */
     public static final int REACTOR_TUBE_VOLUME=500;
     public int flowPerStep(){return SHELL_FLOW;}
-    public void stop(){lastCold=lastHot=0;}
+    public void stop(){lastCold=lastHot=0;lastExchangeTick=-1;}
+    public long lastExchangeTick(){return lastExchangeTick;}
     public Component outletReading(int row) {
         double kelvin=outletKelvin[row]/100d;
         return Component.translatable("grade.create_kombinat.exchange.outlet",
@@ -245,6 +247,7 @@ public final class ThermalEquipment {
         double open=Math.max(0,1-frost/FROST_LIMIT);
         if(open<=0) {
             creditA=creditB=0;
+            lastExchangeTick=-1;
             owner.thermalStatus("frozen",false);
             return;
         }
@@ -321,6 +324,7 @@ public final class ThermalEquipment {
         lastCold=amountA;lastHot=amountB;
         ProductionMonitor.limitedBy(owner,limited ? "output" : amountA<rateA || amountB<rateB ? "feed" : "rated");
         ProductionMonitor.produced(owner,productA.getAmount()+(double)productB.getAmount(),0,0);
+        lastExchangeTick=owner.getLevel().getGameTime();
         owner.thermalStatus("exchange",true);
         owner.thermalChanged();
     }
@@ -362,6 +366,7 @@ public final class ThermalEquipment {
         ProductionMonitor.plan(owner,flowPerStep()*8d,0,0);
         ProductionMonitor.limitedBy(owner,amount<rate ? "feed" : "rated");
         ProductionMonitor.produced(owner,tube.stack().getAmount(),0,0);
+        lastExchangeTick=owner.getLevel().getGameTime();
         owner.thermalStatus("exchange",true);
         owner.thermalChanged();
     }
