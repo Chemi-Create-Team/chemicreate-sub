@@ -16,41 +16,67 @@ TEXTURES = {'shell': NS + f'block/{ID}/shell', 'cap': NS + f'block/{ID}/cap',
             'recess': NS + f'block/{ID}/recess', 'particle': NS + f'block/{ID}/shell'}
 
 
-def textures():
+# Cool alloy with a harder glint than the painted absorption tower.
+ALLOY = ((132, 142, 151), (150, 160, 168), (167, 178, 186), (184, 194, 202),
+         (200, 211, 218), (214, 224, 230), (226, 235, 240), (241, 248, 252))
+
+
+def textures(kinds=('shell', 'cap', 'frame', 'glass', 'recess')):
     folder = A / f'textures/block/{ID}'
     folder.mkdir(parents=True, exist_ok=True)
-    base = (201, 207, 212)
 
-    def palette(d):
-        return tuple(max(0, min(255, c + d)) for c in base) + (255,)
-
-    for kind in ('shell', 'cap', 'frame', 'glass', 'recess'):
+    for kind in kinds:
         image = Image.new('RGBA', (16, 16))
         for y in range(16):
             for x in range(16):
                 if kind == 'shell':
-                    # The visible facets sample columns 3 through 12.
-                    # Three broad silver tones and a very soft edge return.
-                    d = 7 if x < 7 else 0 if x < 10 else -10
-                    if x == 3: d -= 5
-                    if x == 12: d -= 6
-                    if 4 <= x <= 6 and 4 <= y <= 7: d += 4
-                    if 9 <= x <= 11 and 10 <= y <= 12: d -= 3
-                    value = palette(d)
+                    # All eight walls sample x=3..12; end storeys crop y=0..12
+                    # or 4..16. The small inset remains visible within either.
+                    tone = 4
+                    if 5 <= x <= 7 and 5 <= y <= 9:
+                        tone = 5
+                    elif 9 <= x <= 11 and 7 <= y <= 12:
+                        tone = 3
+                    if x == 3:
+                        tone = 5
+                    elif x == 4:
+                        tone = 2
+                    elif x == 12:
+                        tone = 1
+                    if y == 1 or y == 14:
+                        tone = 0
+                    elif y == 2:
+                        tone = 6 if x < 10 else 3
+                    elif y == 13:
+                        tone = 2
+                    if (x, y) in ((5, 5), (10, 9)):
+                        tone = 7
+                    elif (x, y) in ((5, 6), (10, 10)):
+                        tone = 0
+                    value = ALLOY[tone] + (255,)
                 elif kind == 'cap':
-                    d = 9 if x + y < 14 else 2 if x + y < 23 else -6
-                    value = palette(d)
+                    tone = 5 if x + y < 15 else 4
+                    if y in (1, 4, 12, 14):
+                        tone = 6
+                    elif y in (2, 11, 15):
+                        tone = 2
+                    value = ALLOY[tone] + (255,)
                 elif kind == 'frame':
-                    # Ring sides sample y=0 and y=15, while their caps
-                    # and the glass surround use the interior of this sheet.
-                    d = 19 if y == 0 else -25 if y == 15 else -8
-                    if y not in (0, 15) and x == 0: d = 10
-                    elif y not in (0, 15) and x == 15: d = -20
-                    value = palette(d)
+                    # Middle and cropped end variants use four different rows.
+                    tone = 3
+                    if y in (0, 4):
+                        tone = 6 if x <= 10 else 5
+                    elif y in (11, 15):
+                        tone = 1
+                    elif x in (3, 6):
+                        tone = 5
+                    elif x in (9, 12):
+                        tone = 2
+                    value = ALLOY[tone] + (255,)
                 elif kind == 'recess':
                     value = (50, 55, 60, 255)
-                    if x == 0 or y == 0: value = palette(-21)
-                    elif x == 15 or y == 15: value = palette(-38)
+                    if x == 0 or y == 0: value = (180, 186, 191, 255)
+                    elif x == 15 or y == 15: value = (163, 169, 174, 255)
                 else:
                     value = (0, 0, 0, 0)
                 image.putpixel((x, y), value)

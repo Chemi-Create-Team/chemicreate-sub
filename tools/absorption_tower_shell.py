@@ -96,45 +96,57 @@ def stub():
     return [tube(-14, -8), rim]
 
 
-# Warm painted enamel. The sheet retains the original panel, flange and cap UV regions.
-PLATE = (226, 224, 216)
-
-
-def shade(c, d): return tuple(max(0, min(255, v + d)) for v in c[:3]) + (255,)
+# Warm matte enamel, with dark exposed joints and a broad white face.
+ENAMEL = ((139, 136, 128), (161, 157, 149), (181, 178, 170), (203, 200, 192),
+          (222, 220, 212), (233, 231, 223), (244, 242, 234), (252, 250, 242))
 
 
 def textures():
-    img = Image.new('RGBA', (32, 32), shade(PLATE, 0))
-    def put(x, y, d): img.putpixel((x, y), shade(PLATE, d))
-    # Straight 16 × 16 and diagonal 12 × 16 panels, with softly bevelled seams.
-    for x0, wd, tone in ((0, 16, 0), (16, 12, -5)):
+    img = Image.new('RGBA', (32, 32), ENAMEL[4] + (255,))
+
+    def put(x, y, tone): img.putpixel((x, y), ENAMEL[tone] + (255,))
+
+    # The 11.3-texel diagonal UV occupies the second panel; keep its details
+    # inside the sampled area. Flanges cover the first and last two rows.
+    for x0, wd in ((0, 16), (16, 12)):
         for y in range(16):
             for x in range(wd):
-                d = tone
-                if x == 0: d += 9
-                elif x == wd - 1: d -= 16
-                elif x < 5 and y < 9: d += 3
-                elif x > wd - 5 and y > 8: d -= 4
-                if wd == 16 and x == 8: d -= 15
-                if wd == 16 and x == 9: d += 5
-                put(x0 + x, y, d)
-            if wd == 16 and y in (3, 12):
-                for sx in (3, 12):
-                    put(x0 + sx, y, -10)
-                    put(x0 + sx, y - 1, 9)
-    # Lit top lip, muted joint face and slim lower shadow. The wider base
-    # flange extends past the straight panel into the neighbouring texels.
+                tone = 4
+                if 2 <= x < wd - 3 and 4 <= y <= 9:
+                    tone = 5
+                elif x >= wd - 4 and y >= 8:
+                    tone = 3
+                if x == 0:
+                    tone = 6
+                elif x == 1:
+                    tone = 3
+                elif x == wd - 1:
+                    tone = 1
+                elif x == wd - 2:
+                    tone = 2
+                if y == 2:
+                    tone = 0
+                elif y == 3:
+                    tone = 6 if x < wd - 2 else 3
+                elif y == 13:
+                    tone = 1
+                put(x0 + x, y, tone)
+        for sx, sy in ((3, 5), (wd - 4, 10)):
+            put(x0 + sx, sy, 7)
+            put(x0 + sx, sy + 1, 1)
+
+    # Upper-storey bottom flange (16..17) meets the lower-storey top
+    # flange (18..19). Bright shoulders and a dark underside read as a rim.
     for x in range(32):
-        put(x, 16, 19)
-        put(x, 17, 5)
-        put(x, 18, 0)
-        put(x, 19, -24)
-        if x % 8 == 3:
-            put(x, 18, -8)
-    # Cap sides occupy rows 20 and 21; the remaining rows are opaque padding.
-    for y in range(20, 24):
-        for x in range(32):
-            put(x, y, 10 if y == 20 else -7 if y == 21 else 0)
+        put(x, 16, 5)
+        put(x, 17, 1)
+        put(x, 18, 6)
+        put(x, 19, 3)
+        if x in (3, 12, 19, 25):
+            put(x, 16, 7)
+            put(x, 17, 0)
+        put(x, 20, 6)
+        put(x, 21, 2)
     img.save(A / 'textures/block/absorption_tower/shell.png')
 
     deck = Image.new('RGBA', (32, 32))
@@ -145,12 +157,12 @@ def textures():
         for x in range(32):
             dx, dz = x + .5 - 16, y + .5 - 16
             h = math.hypot(dx, dz)
-            d = 6 if x + y < 30 else 1
-            if x == 0 or y == 0: d = 16
-            elif x == 31 or y == 31: d = -13
+            tone = 5 if x + y < 30 else 4
+            if x == 0 or y == 0: tone = 6
+            elif x == 31 or y == 31: tone = 2
             if 3.1 <= h < 5:
-                d = 12 if dx + dz < 0 else -19
-            c = shade(PLATE, d)
+                tone = 7 if dx + dz < 0 else 1
+            c = ENAMEL[tone] + (255,)
             if y in opening and opening[y][0] <= x < opening[y][1]:
                 c = (0, 0, 0, 0)
             deck.putpixel((x, y), c)
