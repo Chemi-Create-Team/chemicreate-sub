@@ -6,6 +6,7 @@ Writes the texture, the block and item models and the two blockstates (the contr
 import json
 from pathlib import Path
 from PIL import Image
+from generate_stainless_pipe_assets import SILVER
 
 A = Path(__file__).resolve().parent.parent / 'src/main/resources/assets/create_kombinat'
 NAME = 'tubular_reactor'
@@ -15,7 +16,7 @@ def hexc(value):
     return tuple(int(value[i:i + 2], 16) for i in (0, 2, 4)) + (255,)
 
 
-EDGE, PLATE, SHADE, DARK = hexc('999893'), hexc('DBDAD3'), hexc('C5C4BE'), hexc('797873')
+EDGE, PLATE, SHADE, DARK = ((*SILVER[c].to_bytes(3, 'big'), 255) for c in (0xB26247, 0xE3826C, 0xD67B5B, 0x9A5038))
 PELLETS = [hexc('7a4a2a'), hexc('9b6237'), hexc('c08050'), hexc('5e3820')]
 
 

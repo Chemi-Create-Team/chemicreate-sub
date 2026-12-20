@@ -2,6 +2,7 @@
 """The fluid heat exchanger's texture, models and block states. Run from anywhere; needs Pillow."""
 import json, sys
 from PIL import Image
+from generate_stainless_pipe_assets import SILVER
 from pathlib import Path
 A=str(Path(__file__).resolve().parents[1] / 'src/main/resources/assets/create_kombinat') + '/'
 src=Image.open(A+'textures/block/transport/stainless_steel_pipes.png').convert('RGBA')
@@ -11,7 +12,8 @@ for x in range(14):
     sx=round(x*7/13)
     for y in range(16): t.putpixel((x,y),src.getpixel((sx,y)))
 # flange band 16 x 2 at (0,16) and dark bolt dots
-lite,mid,dark,hole=src.getpixel((3,3)),src.getpixel((6,3)),src.getpixel((0,3)),(28,28,30,255)
+lite,mid,dark=((*SILVER[c].to_bytes(3, 'big'), 255) for c in (0xE3826C, 0xB26247, 0xA75A40))
+hole=(28,28,30,255)
 for x in range(16):
     t.putpixel((x,16),lite if x%5 else dark); t.putpixel((x,17),mid if x%5 else dark)
 # end face 16x16 at (16,0): rim, wall, dark bore 10x10
