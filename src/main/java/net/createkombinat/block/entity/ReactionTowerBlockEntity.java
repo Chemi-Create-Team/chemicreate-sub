@@ -333,13 +333,15 @@ public class ReactionTowerBlockEntity extends PlantFluidTankBlockEntity implemen
         return used;
     }
     private boolean feeds(ProcessRecipe recipe) {
-        boolean any = false;
+        // A shared reactant such as oxygen alone cannot identify a reaction.
         for (int i = 0; i < 2; i++) {
-            if (tanks[i].isEmpty()) continue;
+            if (tanks[i].isEmpty()) {
+                if (i < recipe.inputs().size()) return false;
+                continue;
+            }
             if (i >= recipe.inputs().size() || !recipe.accepts(i,tanks[i])) return false;
-            any = true;
         }
-        return any;
+        return !recipe.inputs().isEmpty();
     }
     /** Layers whose tray holds the shared catalyst with batches left, or every tray for an uncatalysed reaction, in the order the gas meets them: from the top down. */
     private List<ReactionTowerBlockEntity> working(Item type) {

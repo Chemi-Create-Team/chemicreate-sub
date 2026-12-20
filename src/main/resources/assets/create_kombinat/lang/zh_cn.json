@@ -597,6 +597,7 @@
   "process.create_kombinat.recipe.polymerize_propylene": "丙烯聚合",
   "process.create_kombinat.recipe.separate_ammonia": "分离氨并回收原料气",
   "process.create_kombinat.recipe.separate_nitric_oxide": "分离一氧化氮与水",
+  "process.create_kombinat.recipe.drum_nitric_oxide": "分离一氧化氮与水",
   "process.create_kombinat.recipe.separate_olefins": "分离乙烯与丙烯",
   "process.create_kombinat.recipe.heat_naphtha": "预热石脑油",
   "process.create_kombinat.recipe.heat_ethylene": "预热乙烯",

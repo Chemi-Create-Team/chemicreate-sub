@@ -61,6 +61,7 @@ public record ProcessRecipe(String id, ProcessModule module, int ticks,
             r("flash_hot_coolant",GAS_LIQUID_SEPARATOR,5,List.of(f(FluidForm.HOT_REACTOR_COOLANT,12000)),List.of(f(FluidForm.PRESSURISED_WATER,11000),f(FluidForm.HIGH_PRESSURE_STEAM,net.createkombinat.thermal.Steam.mb(1000)))),
             r("oxidize_ammonia",REACTION_VESSEL,100,List.of(f(CEFluids.AMMONIA_GAS.get(),100),f(CEFluids.OXYGEN_GAS.get(),125)),List.of(f(FluidForm.HOT_NITRIC_OXIDE_MIXTURE,250))).catalyst(CEItems.OXIDATION_CATALYST.get()).reaction(100,226000),
             r("separate_nitric_oxide",FRACTION_SEPARATOR,60,List.of(f(CEProcessFluids.COLD_NITRIC_OXIDE_MIXTURE.get(),250)),List.of(f(CEOstwaldFluids.NITRIC_OXIDE.get(),100),f(Fluids.WATER,150))),
+            r("drum_nitric_oxide",GAS_LIQUID_SEPARATOR,60,List.of(f(CEProcessFluids.COLD_NITRIC_OXIDE_MIXTURE.get(),250)),List.of(f(Fluids.WATER,150),f(CEOstwaldFluids.NITRIC_OXIDE.get(),100))),
             r("oxidize_nitric_oxide",REACTION_VESSEL,100,List.of(f(CEOstwaldFluids.NITRIC_OXIDE.get(),100),f(CEFluids.OXYGEN_GAS.get(),50)),List.of(f(CEOstwaldFluids.NITROGEN_DIOXIDE.get(),100))).reaction(100,57000),
             // Ostwald absorption, 3 NO2 + H2O -> 2 HNO3 + NO: the nitric oxide is oxidised and sent round again.
             r("absorb_nitric_acid",ABSORPTION_TRAYS,100,List.of(f(CEOstwaldFluids.NITROGEN_DIOXIDE.get(),300),f(Fluids.WATER,100)),List.of(f(CEFluids.NITRIC_ACID.get(),200),f(CEOstwaldFluids.NITRIC_OXIDE.get(),100))),

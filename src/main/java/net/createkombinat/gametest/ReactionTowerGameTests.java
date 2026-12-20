@@ -147,6 +147,29 @@ public class ReactionTowerGameTests {
         });
     }
     @GameTest(template="test_fractionation")
+    public static void oxygenAloneNeverSelectsCarbonMonoxide(GameTestHelper h){
+        build(h,3);
+        h.runAfterDelay(10,()->{
+            var owner=owner(h);load(owner,1,new ItemStack(CEItems.OXIDATION_CATALYST.get()));
+            var feed=fluid(h,BASE.offset(1,0,0),Direction.NORTH);
+            var out=fluid(h,BASE.offset(1,0,2),Direction.SOUTH);
+            h.assertTrue(feed.fill(new FluidStack(CEFluids.OXYGEN_GAS.get(),625),EXECUTE)==625,"Oxygen can arrive first");
+            owner.process(100);
+            h.assertTrue(owner.recipe()==null && owner.shownRecipe()==null && owner.tank(1).getAmount()==625
+                && owner.tank(2).isEmpty(),"Oxygen alone cannot identify or run a reaction");
+            feed.fill(new FluidStack(CEFluids.AMMONIA_GAS.get(),100),EXECUTE);
+            owner.process(100);
+            h.assertTrue(FluidForm.HOT_NITRIC_OXIDE_MIXTURE.matches(out.drain(250,EXECUTE)),"Ammonia oxidation runs");
+            owner.process(100);
+            h.assertTrue(owner.recipe()==null && owner.shownRecipe()!=null && owner.shownRecipe().id().equals("oxidize_ammonia")
+                && owner.tank(1).getAmount()==500 && owner.tank(2).isEmpty(),"Residual oxygen preserves the last real reaction");
+            feed.fill(new FluidStack(net.createkombinat.registry.CEProcessFluids.CARBON_MONOXIDE.get(),1000),EXECUTE);
+            owner.process(100);
+            h.assertTrue(owner.tank(2).is(net.createkombinat.registry.CEProcessFluids.CARBON_DIOXIDE.get()),"Real CO still oxidises");
+            h.succeed();
+        });
+    }
+    @GameTest(template="test_fractionation")
     public static void otherCatalystsRunTheirOwnTwoFeedReactions(GameTestHelper h){
         build(h,3);
         h.runAfterDelay(10,()->{

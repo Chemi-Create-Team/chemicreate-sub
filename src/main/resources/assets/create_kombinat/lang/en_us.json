@@ -180,6 +180,7 @@
   "process.create_kombinat.recipe.polymerize_propylene": "Propylene polymerization",
   "process.create_kombinat.recipe.separate_ammonia": "Separate ammonia and recycle gas",
   "process.create_kombinat.recipe.separate_nitric_oxide": "Separate nitric oxide and water",
+  "process.create_kombinat.recipe.drum_nitric_oxide": "Separate nitric oxide and water",
   "process.create_kombinat.recipe.separate_olefins": "Separate ethylene and propylene",
   "process.create_kombinat.recipe.heat_naphtha": "Preheat naphtha",
   "process.create_kombinat.recipe.heat_ethylene": "Preheat ethylene",

@@ -180,6 +180,7 @@
   "process.create_kombinat.recipe.polymerize_propylene": "プロピレンの重合",
   "process.create_kombinat.recipe.separate_ammonia": "アンモニアの分離と未反応ガスの回収",
   "process.create_kombinat.recipe.separate_nitric_oxide": "一酸化窒素と水の分離",
+  "process.create_kombinat.recipe.drum_nitric_oxide": "一酸化窒素と水の分離",
   "process.create_kombinat.recipe.separate_olefins": "エチレンとプロピレンの分離",
   "process.create_kombinat.recipe.heat_naphtha": "ナフサの予熱",
   "process.create_kombinat.recipe.heat_ethylene": "エチレンの予熱",

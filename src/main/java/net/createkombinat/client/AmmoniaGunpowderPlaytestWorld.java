@@ -76,7 +76,7 @@ public final class AmmoniaGunpowderPlaytestWorld {
     /** Units along the line, west to east; every port row is z=0. A vessel or tower is given by its corner. */
     private static final BlockPos LN2 = at(0, 0, 3), HYDROGEN_HOLDER = at(18, 0, -10), CELL = at(24, 1, -9),
         COMPRESSOR = at(25, 1, -1), CONVERTER = at(30, 0, -1), COOLER = at(37, 0, 0), SEPARATOR = at(44, 1, 0), EVAPORATOR = at(50, 0, -1),
-        OXIDIZER = at(56, 0, -1), NITRIC_COOLER = at(63, 0, 0), COLUMN = at(70, 0, -1), DIOXIDE = at(76, 0, -1), ABSORBER = at(84, 0, 0), NITRATE = at(90, 1, -1),
+        OXIDIZER = at(56, 0, -1), NITRIC_COOLER = at(63, 0, 0), NO_SEPARATOR = at(70, 1, 0), DIOXIDE = at(76, 0, -1), ABSORBER = at(84, 0, 0), NITRATE = at(90, 1, -1),
         BASIN = at(95, 0, -1), CHEST = BASIN.east().south().below(2);
     /** The nitrogen's exchanger, twelve casings east from here: the liquid boils and the gas warms in the one run. */
     private static final BlockPos N2_EXCHANGER = at(6, 0, 3), NITROGEN_HOLDER = at(21, 0, 2);
@@ -272,7 +272,7 @@ public final class AmmoniaGunpowderPlaytestWorld {
         for (int i = 0; i < 3; i++) oxidizer.insert(CEItems.OXIDATION_CATALYST.toStack());
         plant.burner(OXIDIZER.below(), BlazeBurnerBlock.HeatLevel.SEETHING);
         exchanger(NITRIC_COOLER);
-        var column = plant.column(COLUMN, "separate_nitric_oxide");
+        HaberBoschGameTests.separator(level, NO_SEPARATOR);
         var dioxide = ReactionTowerGameTests.tower(level, DIOXIDE, 3, ItemStack.EMPTY);
         AbsorptionTowerGameTests.tower(level, ABSORBER, 4, Direction.SOUTH);
         GunpowderPlant.creative(ABSORBER.east(3), true);
@@ -330,18 +330,13 @@ public final class AmmoniaGunpowderPlaytestWorld {
         // Two lines leave the boiling ammonia's roof, to the oxidiser and to the nitrate tank, each with its own pumps.
         line(Direction.UP, EVAPORATOR.offset(1, 2, 2), List.of(at(53, 2, 1), at(53, 0, 1), at(55, 0, 1), at(55, 0, 0)), Direction.EAST);
         line(Direction.UP, EVAPORATOR.offset(2, 2, 0), List.of(at(52, 2, -10), at(52, 0, -10), at(90, 0, -10), at(90, 0, -3), at(90, 1, -3), at(90, 1, -2)), Direction.SOUTH);
-        // Nitric acid: the oxidiser's gas cooled and split from its water in the column; the nitric oxide oxidised and absorbed.
+        // Nitric acid: the oxidiser's gas cooled and split from its water in the drum; the nitric oxide oxidised and absorbed.
         line(Direction.EAST, at(59, 0, 0), List.of(at(62, 0, 0)), Direction.EAST);
         coolerWater(NITRIC_COOLER);
-        BlockPos columnIn = plant.inlet(column, "separate_nitric_oxide");
-        line(Direction.EAST, NITRIC_COOLER.east(3), List.of(at(66, 0, -1), at(66, 3, -1), at(66, 3, 1), columnIn.atY(Y + 3).south(2), columnIn.atY(Y + 3), columnIn), Direction.WEST);
-        for (var cut : plant.cuts(column, "separate_nitric_oxide")) {
-            BlockPos c = cut.pipe();
-            if (cut.fluid().isSame(Fluids.WATER)) {
-                line(Direction.NORTH, c, List.of(c.north(), c.north().atY(Y), c.north(3).atY(Y)), Direction.NORTH);
-                GunpowderPlant.creative(c.north(4).atY(Y), false);
-            } else line(Direction.NORTH, c, List.of(c.east(3), c.east(3).atY(Y), new BlockPos(c.getX() + 3, Y, 0), at(75, 0, 0)), Direction.EAST);
-        }
+        line(Direction.EAST, NITRIC_COOLER.east(3), List.of(at(67, 0, 0), at(67, 2, 0), NO_SEPARATOR.above().west()), Direction.EAST);
+        line(Direction.DOWN, NO_SEPARATOR.below(), List.of(at(70, 0, -5)), Direction.NORTH);
+        GunpowderPlant.creative(at(70, 0, -6), false);
+        line(Direction.UP, NO_SEPARATOR.above(2), List.of(at(73, 3, 0), at(73, 0, 0), at(75, 0, 0)), Direction.EAST);
         line(Direction.EAST, at(79, 0, 0), List.of(at(81, 0, 0), at(81, 0, 3), at(84, 0, 3), at(84, 1, 3), at(84, 1, 2)), Direction.NORTH);
         line(Direction.SOUTH, ABSORBER.above(3).south(2), List.of(at(84, 3, 4), at(77, 3, 4), at(77, 0, 4), at(77, 0, 2)), Direction.NORTH);
         line(Direction.WEST, ABSORBER.east(2), List.of(at(86, 4, 0), at(84, 4, 0)), Direction.DOWN);
@@ -369,7 +364,7 @@ public final class AmmoniaGunpowderPlaytestWorld {
         sign(51, 4, "アンモニア蒸発器");
         sign(57, 4, "アンモニア酸化塔");
         sign(64, 2, "冷却器");
-        sign(71, 3, "一酸化窒素の分離塔");
+        sign(71, 3, "一酸化窒素の気液分離器");
         sign(75, 4, "二酸化窒素塔");
         sign(88, 4, "硝酸吸収塔");
         sign(91, 3, "硝酸アンモニウム");
