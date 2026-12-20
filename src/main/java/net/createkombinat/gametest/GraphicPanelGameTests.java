@@ -235,6 +235,36 @@ public class GraphicPanelGameTests {
     }
 
     @GameTest(template="test_petrochemical",timeoutTicks=20)
+    public static void feedTrainStaysCloseToBothReactorsItSupplies(GameTestHelper h) {
+        var nodes=List.of(
+            new PlantTopologyScanner.Node(new BlockPos(30,0,0),DeviceType.TANK,"TK-101",Items.AIR),
+            new PlantTopologyScanner.Node(new BlockPos(24,0,0),DeviceType.REACTOR,"R-101",Items.AIR),
+            new PlantTopologyScanner.Node(new BlockPos(18,0,0),DeviceType.COLUMN,"T-101",Items.AIR),
+            new PlantTopologyScanner.Node(new BlockPos(12,0,0),DeviceType.REACTOR,"R-102",Items.AIR),
+            new PlantTopologyScanner.Node(new BlockPos(6,0,0),DeviceType.REACTOR,"R-103",Items.AIR),
+            new PlantTopologyScanner.Node(BlockPos.ZERO,DeviceType.REACTION_TOWER,"R-104",Items.AIR),
+            new PlantTopologyScanner.Node(new BlockPos(60,0,20),DeviceType.TANK,"TK-112",Items.AIR),
+            new PlantTopologyScanner.Node(new BlockPos(55,0,20),DeviceType.ABSORBER,"T-102",Items.AIR),
+            new PlantTopologyScanner.Node(new BlockPos(2,0,-6),DeviceType.STIRRED_TANK,"R-105",Items.AIR));
+        var edge=(java.util.function.BiFunction<Integer,Integer,PlantTopologyScanner.Edge>)(a,b)->new PlantTopologyScanner.Edge(a,b,"",0,false,true,List.of());
+        var edges=List.of(edge.apply(0,1),edge.apply(1,2),edge.apply(2,3),edge.apply(3,4),edge.apply(4,5),
+            edge.apply(6,7),edge.apply(7,5),edge.apply(7,8),edge.apply(3,8));
+        for (var order:List.of(edges,edges.reversed())) {
+            var plan=GraphicLayout.layout(new PlantTopologyScanner.Graph(nodes,order),Direction.SOUTH,24,16);
+            h.assertTrue(plan.fits(),"The main process and feed train fit on a roomy board");
+            var x=plan.x();var y=plan.y();
+            var slots=java.util.Arrays.toString(x)+java.util.Arrays.toString(y);
+            // Process columns are two slots apart.
+            h.assertTrue(Math.abs(x[7]-x[5])<=4 && Math.abs(x[7]-x[8])<=4,"T-102 is within two process steps of both R-104 and R-105: "+slots);
+            h.assertTrue(Math.abs(x[6]-x[7])<=2 && Math.abs(y[6]-y[7])<=3,"TK-112 stays beside T-102: "+slots);
+            for (int i=1;i<=5;i++) h.assertTrue(x[i]>x[i-1] && y[i]==y[0],"The main process remains in order on one row: "+slots);
+            for (int a=0;a<nodes.size();a++) for (int b=a+1;b<nodes.size();b++) h.assertTrue(!GraphicLayout.clash(x[a],y[a],nodes.get(a).type(),x[b],y[b],nodes.get(b).type()),
+                nodes.get(a).tag()+" and "+nodes.get(b).tag()+" overlap: "+slots);
+        }
+        h.succeed();
+    }
+
+    @GameTest(template="test_petrochemical",timeoutTicks=20)
     public static void layoutTiesUseTagsAndAnEmptyBoardFits(GameTestHelper h) {
         var nodes=List.of(
             new PlantTopologyScanner.Node(new BlockPos(0,0,0),DeviceType.TANK,"TK-101",Items.AIR),

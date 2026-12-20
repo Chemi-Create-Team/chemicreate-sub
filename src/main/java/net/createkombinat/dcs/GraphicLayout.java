@@ -110,9 +110,25 @@ public final class GraphicLayout {
         int end=order.getFirst();
         for (int i:order) if (layer[i]>layer[end]) end=i;
         for (int i=end;i>=0;i=pred[i]) main[i]=true;
+        // Pull the whole feed train up to its first merge with the main process.
+        // A shorter offshoot can follow the train, but must still fit before the last column.
+        var feeds=main.clone();
+        var latest=new int[n];
+        Arrays.fill(latest,layer[end]);
         for (int j=n-1;j>=0;j--) {
             int i=order.get(j);
-            if (main[i] || forward.stream().anyMatch(e->e.to()==i)) continue;
+            for (var e:forward) if (e.from()==i) {
+                latest[i]=Math.min(latest[i],latest[e.to()]-1);
+                feeds[i]|=feeds[e.to()];
+            }
+            if (main[i]) latest[i]=layer[i];
+            else if (feeds[i]) layer[i]=latest[i];
+        }
+        for (int i:order) for (var e:forward) if (e.from()==i)
+            layer[e.to()]=Math.max(layer[e.to()],layer[i]+1);
+        for (int j=n-1;j>=0;j--) {
+            int i=order.get(j);
+            if (feeds[i] || forward.stream().anyMatch(e->e.to()==i)) continue;
             int next=forward.stream().filter(e->e.from()==i).mapToInt(e->layer[e.to()]).min().orElse(-1);
             if (next>0) layer[i]=next-1;
         }
@@ -175,6 +191,19 @@ public final class GraphicLayout {
                         if (other>=0 && placed[other]) { sum+=y[other];count++; }
                     }
                     bary[i]=main[i] ? centre : lift[i]!=0 ? centre+lift[i]*1e-3 : lone[i] ? rows : count>0 ? sum/count : centre;
+                }
+                // Leave the centre for the main process. Split branches around it, keeping utility nozzles on their own side.
+                if (in.stream().anyMatch(i->main[i])) {
+                    int below=0,above=0;
+                    for (int i:in) if (!main[i]) {
+                        if (lift[i]<0) below++;
+                        if (lift[i]>0) above++;
+                    }
+                    for (int i:in) if (!main[i] && lift[i]==0) {
+                        boolean up=below>above || below==above && bary[i]>=centre;
+                        bary[i]=up ? Math.max(centre+.5,bary[i]) : Math.min(centre-.5,bary[i]);
+                        if (up) above++;else below++;
+                    }
                 }
                 in.sort(Comparator.comparingDouble(i->bary[i]));
                 int anchor=0;
