@@ -1,6 +1,7 @@
 package net.createkombinat.gametest;
 
 import com.simibubi.create.AllBlocks;
+import com.simibubi.create.content.fluids.FluidPropagator;
 import com.simibubi.create.content.fluids.tank.FluidTankBlockEntity;
 import net.createkombinat.CreateKombinat;
 import net.createkombinat.block.DcsTerminalBlock;
@@ -269,6 +270,52 @@ public class DcsGameTests {
         h.runAfterDelay(100,()->{
             var edges=edges(h,TANK.east());
             h.assertTrue(between(edges,"TK-101","TK-102")==null && between(edges,"TK-101","TK-103")!=null && between(edges,"TK-102","TK-103")!=null,"Both feeds reach the tank above, not each other: "+edges);
+            h.succeed();
+        });
+    }
+
+    @GameTest(template="test_petrochemical",timeoutTicks=200)
+    public static void oxygenSplittingAtATeeDoesNotConnectTheOutlets(GameTestHelper h) {
+        var id=network(h);
+        var tee=LINE.south(2);var b=tee.south(3);var c=tee.above(2);
+        h.setBlock(TANK,AllBlocks.FLUID_TANK.getDefaultState());
+        h.setBlock(b,AllBlocks.FLUID_TANK.getDefaultState());
+        h.setBlock(c,AllBlocks.FLUID_TANK.getDefaultState());
+        var pipes=List.of(LINE,LINE.south(),tee,tee.south(),tee.south(2),tee.above());
+        for (var p:pipes) h.setBlock(p,pipe(Direction.Axis.Z));
+        for (var p:pipes) reconnect(h,p);
+        attach(h,id,TANK);attach(h,id,b);attach(h,id,c);
+        h.runAfterDelay(100,()->{
+            var level=h.getLevel();
+            var pos=h.absolutePos(tee);
+            var transport=FluidPropagator.getPipe(level,pos);
+            var network=data(h).network(id);
+            var supply=node(h,TANK.east()).tag;
+            var first=node(h,b.east()).tag;
+            var second=node(h,c.east()).tag;
+            var oxygen=new net.neoforged.neoforge.fluids.FluidStack(CEFluids.OXYGEN_GAS.get(),100);
+            // Read Create's own connection NBT and scan in the same tick, before the unpowered pipes can clear the injected flows.
+            for (var side:List.of(Direction.NORTH,Direction.UP,Direction.SOUTH)) {
+                var flow=new net.minecraft.nbt.CompoundTag();
+                flow.putBoolean("In",side==Direction.NORTH);
+                flow.put("Fluid",oxygen.save(level.registryAccess()));
+                var face=new net.minecraft.nbt.CompoundTag();
+                face.put("Flow",flow);
+                var saved=new net.minecraft.nbt.CompoundTag();
+                saved.put(side.getName(),face);
+                var connection=transport.getConnection(side);
+                h.assertTrue(connection!=null,"The tee opens toward "+side);
+                connection.deserializeNBT(saved,level.registryAccess(),pos,false);
+                var actual=transport.getFlow(side);
+                h.assertTrue(actual!=null && actual.inbound==(side==Direction.NORTH) && actual.fluid.is(CEFluids.OXYGEN_GAS.get()),"Oxygen flow at the tee face "+side);
+            }
+            var south=transport.getFlow(Direction.SOUTH);
+            south.fluid=net.neoforged.neoforge.fluids.FluidStack.EMPTY;
+            var unknown=PipeTopology.scan(level,network);
+            h.assertTrue(unknown.size()==3 && between(unknown,supply,first)!=null && between(unknown,supply,second)!=null && between(unknown,first,second)!=null,"An empty flow with an outbound flag leaves all three edges: "+unknown);
+            south.fluid=oxygen.copy();
+            var edges=PipeTopology.scan(level,network);
+            h.assertTrue(edges.size()==2 && between(edges,supply,first)!=null && between(edges,supply,second)!=null && between(edges,first,second)==null,"Oxygen splits from the supply to both outlets: "+edges);
             h.succeed();
         });
     }

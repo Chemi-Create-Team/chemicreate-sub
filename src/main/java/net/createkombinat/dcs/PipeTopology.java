@@ -26,8 +26,8 @@ public final class PipeTopology {
     private record Start(String tag,BlockPos from,Direction dir) { }
     private record Step(BlockPos parent,Direction entry,int depth) { }
     private record Hit(int length,BlockPos last,Direction entry) { }
-    /** An edge, and whether its path crosses a tee where two feeds flow in from both of the path's sides (the feeds join, they don't feed each other). */
-    private record Found(Edge edge,boolean merges) { }
+    /** A candidate path may cross between two supplies or two consumers of the same junction. */
+    private record Found(Edge edge,boolean sameSide) { }
 
     /** The edges between the nodes of {@code network} that sit in {@code level}. Nothing is placed or changed. */
     public static List<Edge> scan(ServerLevel level,PlantNetworkSavedData.Network network) {
@@ -62,9 +62,9 @@ public final class PipeTopology {
             if (same<0) best.add(found);
             else if (found.edge().length()<best.get(same).edge().length()) best.set(same,found);
         }
-        // Two feeds that meet at a tee are not piped to each other: an edge whose path has a tee where the fluid flows in from both of its sides is dropped.
+        // A tee connects supplies to consumers, never two supplies or two consumers to each other.
         var edges=new ArrayList<Edge>();
-        for (var found:best) if (!found.merges()) edges.add(found.edge());
+        for (var found:best) if (!found.sameSide()) edges.add(found.edge());
         return List.copyOf(edges);
     }
 
@@ -77,11 +77,12 @@ public final class PipeTopology {
         return be instanceof com.simibubi.create.foundation.blockEntity.IMultiBlockEntityContainer multi && multi.getControllerBE() instanceof net.minecraft.world.level.block.entity.BlockEntity c ? c.getBlockPos() : null;
     }
 
-    /** Whether fluid flows into the pipe at {@code pos} through its {@code side}. */
-    static boolean inbound(ServerLevel level,BlockPos pos,Direction side) {
+    private static boolean sameFlowSide(ServerLevel level,BlockPos pos,Direction entry,Direction exit) {
         var pipe=FluidPropagator.getPipe(level,pos);
-        var flow=pipe==null ? null : pipe.getFlow(side);
-        return flow!=null && flow.inbound && !flow.fluid.isEmpty();
+        if (pipe==null) return false;
+        var a=pipe.getFlow(entry);
+        var b=pipe.getFlow(exit);
+        return a!=null && b!=null && !a.fluid.isEmpty() && !b.fluid.isEmpty() && a.inbound==b.inbound;
     }
 
     /** The registry id of the fluid flowing in the pipe at {@code pos}, or "" when it is empty or not a pipe. */
@@ -177,22 +178,22 @@ public final class PipeTopology {
             var path=new ArrayList<BlockPos>();var entries=new ArrayList<Direction>();
             for (var p=hit.getValue().last();seen.containsKey(p);p=seen.get(p).parent()) { path.add(0,p);entries.add(0,seen.get(p).entry()); }
             String fluid="";int direction=0;
-            boolean merges=false;
+            boolean sameSide=false;
             for (int i=0;i<path.size();i++) {
                 if (fluid.isEmpty()) fluid=fluid(level,path.get(i));
                 int open=0;
                 for (var d:Direction.values()) if (FluidPipeTopology.opens(level,path.get(i),d)) open++;
-                if (open>=3 && inbound(level,path.get(i),entries.get(i).getOpposite()) && inbound(level,path.get(i),i+1<path.size() ? entries.get(i+1) : hit.getValue().entry())) merges=true;
+                if (open>=3 && sameFlowSide(level,path.get(i),entries.get(i).getOpposite(),i+1<path.size() ? entries.get(i+1) : hit.getValue().entry())) sameSide=true;
                 var state=level.getBlockState(path.get(i));
                 if (state.getBlock() instanceof PumpBlock) {
                     var facing=state.getValue(BlockStateProperties.FACING);
                     int pushes=facing==entries.get(i) ? 1 : facing==entries.get(i).getOpposite() ? -1 : 0;
                     // Pumps pushing toward each other along the path meet at a tee between them (two feeds), even with nothing flowing.
-                    if (pushes!=0 && direction==-pushes) merges=true;
+                    if (pushes!=0 && direction==-pushes) sameSide=true;
                     if (direction==0) direction=pushes;
                 }
             }
-            edges.add(new Found(new Edge(start.tag(),hit.getKey(),fluid,hit.getValue().length(),direction,unloaded[0],List.copyOf(path)),merges));
+            edges.add(new Found(new Edge(start.tag(),hit.getKey(),fluid,hit.getValue().length(),direction,unloaded[0],List.copyOf(path)),sameSide));
         }
         return edges;
     }
