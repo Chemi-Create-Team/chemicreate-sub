@@ -25,6 +25,18 @@ import static net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction
 public final class DirectContactCoolerGameTests {
     private DirectContactCoolerGameTests() { }
 
+    @GameTest(template = "test_fractionation")
+    public static void shellAndRoofHaveMatchingCollision(GameTestHelper h) {
+        var base = new BlockPos(3, 2, 3);
+        stack(h, base, 4);
+        var shell = h.getBlockState(base).getCollisionShape(h.getLevel(), h.absolutePos(base)).bounds();
+        h.assertTrue(shell.minX == -14./16 && shell.maxX == 30./16 && shell.minZ == -1, "Shell and front flange");
+        var roof = h.getBlockState(base.above(3)).getShape(h.getLevel(), h.absolutePos(base.above(3)));
+        h.assertTrue(roof.toAabbs().stream().noneMatch(b -> b.maxY > 13./16 && b.minX < 0)
+            && roof.bounds().maxY == 1, "Only the central cap reaches full height");
+        h.succeed();
+    }
+
     private static void stack(GameTestHelper h, BlockPos base, int height) {
         for (int i = 0; i < height; i++) h.setBlock(base.above(i), CEProcessBlocks.DIRECT_CONTACT_COOLER.get().defaultBlockState().setValue(DirectContactCoolerBlock.FACING, Direction.NORTH));
     }

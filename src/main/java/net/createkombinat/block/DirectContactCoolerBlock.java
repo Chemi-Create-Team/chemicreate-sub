@@ -4,6 +4,10 @@ import com.mojang.serialization.MapCodec;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
@@ -31,6 +35,23 @@ public final class DirectContactCoolerBlock extends HorizontalDirectionalBlock i
     @Override public BlockState getStateForPlacement(BlockPlaceContext context) {
         var below = context.getLevel().getBlockState(context.getClickedPos().below());
         return defaultBlockState().setValue(FACING, below.is(this) ? below.getValue(FACING) : context.getHorizontalDirection().getOpposite());
+    }
+
+    @Override protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        var section = state.getValue(SECTION);
+        boolean top = section == Section.TOP;
+        var body = Block.box(-14, 0, -14, 30, top ? 13 : 16, 30);
+        if (section == Section.MIDDLE) return body;
+        if (top) body = Shapes.or(body, Block.box(3, 13, 3, 13, 16, 13));
+        int y = top ? 1 : 3;
+        var flange = switch (state.getValue(FACING)) {
+            case NORTH -> Block.box(3, y, -16, 13, y + 10, -14);
+            case SOUTH -> Block.box(3, y, 30, 13, y + 10, 32);
+            case WEST -> Block.box(-16, y, 3, -14, y + 10, 13);
+            case EAST -> Block.box(30, y, 3, 32, y + 10, 13);
+            default -> throw new IllegalStateException();
+        };
+        return Shapes.or(body, flange);
     }
 
     private boolean joins(BlockState state, BlockState other) { return other.is(this) && other.getValue(FACING) == state.getValue(FACING); }

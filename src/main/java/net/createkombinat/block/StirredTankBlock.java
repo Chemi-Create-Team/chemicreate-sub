@@ -247,10 +247,22 @@ public class StirredTankBlock extends com.simibubi.create.content.kinetics.base.
     @Override public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean moved) {
         if (state.getBlock() == newState.getBlock() && newState.hasBlockEntity()) { super.onRemove(state, level, pos, newState, moved);return; }
         if (level.getBlockEntity(pos) instanceof StirredTankBlockEntity vessel) {
+            var center = vessel.layerCenter();
             if (vessel.isController()) vessel.dismantle();
             vessel.dropInternal();
             super.onRemove(state, level, pos, newState, moved);
             ConnectivityHandler.splitMulti(vessel);
+            // Only the originally broken cell runs the normal loot table.
+            if (!level.isClientSide && !moved && center != null) {
+                for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) {
+                    var at = center.offset(x, 0, z);
+                    if (!at.equals(pos) && level.getBlockState(at).is(this)
+                        && level.getBlockEntity(at) instanceof StirredTankBlockEntity other && center.equals(other.layerCenter())) {
+                        other.setLayerCenter(null);
+                        level.removeBlock(at, false);
+                    }
+                }
+            }
         } else super.onRemove(state, level, pos, newState, moved);
         ReactorStructure.changed(level, pos);
     }

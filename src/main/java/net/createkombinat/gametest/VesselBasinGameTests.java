@@ -247,9 +247,9 @@ public class VesselBasinGameTests {
         h.assertTrue(h.getBlockState(BASE).useItemOn(vessels, h.getLevel(), player, InteractionHand.MAIN_HAND, hit(h, BASE, Direction.UP))
             == ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION && vessels.getCount() == 4,
             "The generic storage interaction leaves vessel placement to the held block item");
-        h.assertTrue(vessels.useOn(new UseOnContext(player, InteractionHand.MAIN_HAND, hit(h, BASE, Direction.UP))).consumesAction()
-            && vessels.isEmpty() && owner.getHeight() == 2 && count(items(h, BASE, Direction.WEST), CETransport.COVERED_STIRRED_TANK.get().asItem()) == 0,
-            "The four held vessels become a physical 2x2 upper layer and are never swallowed as stored items");
+        h.assertTrue(!vessels.useOn(new UseOnContext(player, InteractionHand.MAIN_HAND, hit(h, BASE, Direction.UP))).consumesAction()
+            && vessels.getCount() == 4 && owner.getHeight() == 1 && count(items(h, BASE, Direction.WEST), CETransport.COVERED_STIRRED_TANK.get().asItem()) == 0,
+            "Legacy 2x2 storage accepts neither partial layers nor held tanks as stored items");
         h.succeed();
     }
 

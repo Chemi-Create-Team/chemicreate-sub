@@ -151,8 +151,6 @@ public class ElectrolysisPonderPlugin implements PonderPlugin {
         helper.forComponents(CreateKombinat.location("stirred_tank"), CreateKombinat.location("sulfur_dioxide_bucket"))
             .addStoryBoard("plant/material_pump", StirredTankPonderScenes::sulfur);
         helper.forComponents(CreateKombinat.location("stirred_tank"))
-            .addStoryBoard("plant/stirred_tank_vessel_2x2", StirredTankPonderScenes::compactVessel);
-        helper.forComponents(CreateKombinat.location("stirred_tank"))
             .addStoryBoard("plant/stirred_tank_vessel", StirredTankPonderScenes::reactions);
         helper.forComponents(CreateKombinat.location("vessel_stirrer"), CreateKombinat.location("reactor_impeller"), CreateKombinat.location("stirred_tank"))
             .addStoryBoard("plant/vessel_internals", StirredTankPonderScenes::internals);

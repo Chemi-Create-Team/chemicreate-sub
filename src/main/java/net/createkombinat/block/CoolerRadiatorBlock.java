@@ -50,7 +50,7 @@ public class CoolerRadiatorBlock extends KineticBlock implements IBE<net.createk
         return state.getValue(DRIVE) && face.getAxis()==Direction.Axis.Y;
     }
     @Override protected boolean areStatesKineticallyEquivalent(BlockState oldState, BlockState newState) {
-        return super.areStatesKineticallyEquivalent(oldState,newState) && oldState.getValue(DRIVE)==newState.getValue(DRIVE);
+        return oldState.is(this) && newState.is(this) && super.areStatesKineticallyEquivalent(oldState,newState) && oldState.getValue(DRIVE)==newState.getValue(DRIVE);
     }
     @Override public void neighborChanged(BlockState state,Level level,BlockPos pos,Block changed,BlockPos from,boolean moving) {
         super.neighborChanged(state,level,pos,changed,from,moving);

@@ -73,17 +73,15 @@ public class StirredTankPlacementGameTests {
     }
 
     @GameTest(template = "test_fractionation")
-    public static void aTwoWideLayerUsesExactlyFourItemsWithoutOpeningTheHatch(GameTestHelper h) {
+    public static void legacyTwoWideLayersRejectExtension(GameTestHelper h) {
         square(h, 2);
         var stack = new ItemStack(CETransport.COVERED_STIRRED_TANK.get(), 4);
         var player = holding(h, GameType.SURVIVAL, InteractionHand.MAIN_HAND, stack);
         var at = BASE.offset(1, 0, 1);
         h.assertTrue(h.getBlockState(at).useItemOn(stack, h.getLevel(), player, InteractionHand.MAIN_HAND, hit(h, at, Direction.UP))
             == ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION, "Holding a vessel skips the empty-hand hatch interaction");
-        h.assertTrue(place(h, player, InteractionHand.MAIN_HAND, at, Direction.UP).consumesAction(), "A vessel can be placed on the outer corner of the 2x2");
-        h.assertTrue(vessels(h, BASE.above(), 2) == 4 && root(h, BASE).getWidth() == 2 && root(h, BASE).getHeight() == 2 && stack.isEmpty(),
-            "The whole 2x2 layer is placed and exactly four items are consumed");
-        h.assertTrue(!root(h, BASE).open(), "Placing a layer keeps the hatch closed");
+        h.assertTrue(place(h, player, InteractionHand.MAIN_HAND, at, Direction.UP) == InteractionResult.FAIL
+            && vessels(h, BASE.above(), 2) == 0 && stack.getCount() == 4, "Legacy 2x2 vessels cannot gain partial layers");
         h.succeed();
     }
 
@@ -98,33 +96,32 @@ public class StirredTankPlacementGameTests {
         var result = place(h, player, InteractionHand.MAIN_HAND, base.offset(2, 0, 0), Direction.DOWN);
         h.assertTrue(result.consumesAction(), "The lower outer corner accepts another layer: " + result);
         h.assertTrue(vessels(h, base.below(), 3) == 9 && root(h, base).getBlockPos().equals(h.absolutePos(base.below()))
-            && root(h, base).getWidth() == 3 && root(h, base).getHeight() == 2 && stack.getCount() == 1,
-            "Nine blocks form the lower layer, relocate the controller and consume nine items");
+            && root(h, base).getWidth() == 3 && root(h, base).getHeight() == 2 && stack.getCount() == 9,
+            "Nine blocks form the lower layer, relocate the controller and consume one item");
         h.succeed();
     }
 
     @GameTest(template = "test_fractionation")
     public static void aVesselInTheOffHandDoesNotLoseItsClickToTheEmptyMainHand(GameTestHelper h) {
         square(h, 3);
-        var stack = new ItemStack(CETransport.COVERED_STIRRED_TANK.get(), 9);
+        var stack = new ItemStack(CETransport.COVERED_STIRRED_TANK.get(), 1);
         var player = holding(h, GameType.SURVIVAL, InteractionHand.OFF_HAND, stack);
         var at = BASE.offset(2, 0, 1);
         h.assertTrue(h.getBlockState(at).useWithoutItem(h.getLevel(), player, hit(h, at, Direction.UP)) == InteractionResult.PASS && !root(h, BASE).open(),
             "The empty main-hand fallback leaves the hatch closed while the off hand holds a vessel");
         h.assertTrue(place(h, player, InteractionHand.OFF_HAND, at, Direction.UP).consumesAction() && vessels(h, BASE.above(), 3) == 9 && stack.isEmpty(),
-            "The off hand can place all nine vessels");
+            "The off hand places a complete layer with one item");
         h.assertTrue(!root(h, BASE).open(), "Off-hand placement never opens the hatch");
+        h.getLevel().destroyBlock(h.absolutePos(at.above()), false);
+        h.assertTrue(vessels(h, BASE, 3) == 9 && vessels(h, BASE.above(), 3) == 0, "Other layers survive removal");
         h.succeed();
     }
 
     @GameTest(template = "test_fractionation")
-    public static void tooFewItemsOrAnObstructedLayerPlacesNothingAndConsumesNothing(GameTestHelper h) {
+    public static void anObstructedLayerPlacesNothingAndConsumesNothing(GameTestHelper h) {
         square(h, 3);
-        var stack = new ItemStack(CETransport.COVERED_STIRRED_TANK.get(), 8);
+        var stack = new ItemStack(CETransport.COVERED_STIRRED_TANK.get(), 9);
         var player = holding(h, GameType.SURVIVAL, InteractionHand.MAIN_HAND, stack);
-        h.assertTrue(place(h, player, InteractionHand.MAIN_HAND, BASE, Direction.UP) == InteractionResult.FAIL
-            && vessels(h, BASE.above(), 3) == 0 && stack.getCount() == 8, "Eight items cannot leave a partial 3x3 layer or consume one item");
-        stack.setCount(9);
         var obstruction = BASE.offset(2, 1, 2);
         h.setBlock(obstruction, Blocks.STONE);
         h.assertTrue(place(h, player, InteractionHand.MAIN_HAND, BASE, Direction.UP) == InteractionResult.FAIL
@@ -136,7 +133,7 @@ public class StirredTankPlacementGameTests {
 
     @GameTest(template = "test_fractionation")
     public static void aCollidingEntityPreventsTheEntireLayer(GameTestHelper h) {
-        square(h, 2);
+        square(h, 3);
         var stack = new ItemStack(CETransport.COVERED_STIRRED_TANK.get(), 4);
         var player = holding(h, GameType.SURVIVAL, InteractionHand.MAIN_HAND, stack);
         var occupied = h.absolutePos(BASE.offset(1, 1, 1));
@@ -144,44 +141,60 @@ public class StirredTankPlacementGameTests {
         stand.setNoGravity(true);
         h.getLevel().addFreshEntity(stand);
         h.assertTrue(place(h, player, InteractionHand.MAIN_HAND, BASE, Direction.UP) == InteractionResult.FAIL
-            && vessels(h, BASE.above(), 2) == 0 && stack.getCount() == 4, "Collision at a different cell stops the whole layer before placement or consumption");
+            && vessels(h, BASE.above(), 3) == 0 && stack.getCount() == 4, "Collision at a different cell stops the whole layer before placement or consumption");
         stand.discard();
         h.succeed();
     }
 
     @GameTest(template = "test_fractionation")
     public static void adventureModeCannotBypassPlacementPermissionsThroughTheBulkItem(GameTestHelper h) {
-        square(h, 2);
+        square(h, 3);
         var stack = new ItemStack(CETransport.COVERED_STIRRED_TANK.get(), 4);
         var player = holding(h, GameType.ADVENTURE, InteractionHand.MAIN_HAND, stack);
         var context = new BlockPlaceContext(player, InteractionHand.MAIN_HAND, stack, hit(h, BASE, Direction.UP));
         h.assertTrue(((net.minecraft.world.item.BlockItem) stack.getItem()).place(context) == InteractionResult.FAIL
-            && vessels(h, BASE.above(), 2) == 0 && stack.getCount() == 4, "The bulk item respects mayUseItemAt instead of placing directly");
+            && vessels(h, BASE.above(), 3) == 0 && stack.getCount() == 4, "The bulk item respects mayUseItemAt instead of placing directly");
         h.succeed();
     }
 
     @GameTest(template = "test_fractionation")
-    public static void creativeModeDoesNotConsumeAndSneakingPlacesOnlyOneBlock(GameTestHelper h) {
+    public static void creativeSneakingPlacesAWholeLayerWithoutConsumption(GameTestHelper h) {
         square(h, 3);
         var stack = new ItemStack(CETransport.COVERED_STIRRED_TANK.get(), 1);
         var player = holding(h, GameType.CREATIVE, InteractionHand.MAIN_HAND, stack);
         h.assertTrue(place(h, player, InteractionHand.MAIN_HAND, BASE, Direction.UP).consumesAction() && vessels(h, BASE.above(), 3) == 9 && stack.getCount() == 1,
             "Creative placement fills a 3x3 layer without consuming its one held item");
         player.setShiftKeyDown(true);
-        h.assertTrue(place(h, player, InteractionHand.MAIN_HAND, BASE.above(), Direction.UP).consumesAction() && vessels(h, BASE.above(2), 3) == 1 && stack.getCount() == 1,
-            "Sneaking keeps ordinary single-block placement");
+        h.assertTrue(place(h, player, InteractionHand.MAIN_HAND, BASE.above(), Direction.UP).consumesAction() && vessels(h, BASE.above(2), 3) == 9 && stack.getCount() == 1,
+            "Sneaking also places a complete layer");
         h.succeed();
     }
 
     @GameTest(template = "test_fractionation")
-    public static void aSingleVesselAndSidePlacementStaySingleBlockOperations(GameTestHelper h) {
+    public static void sidePlacementBesideALegacyCellIsFullSize(GameTestHelper h) {
         square(h, 1);
         var stack = new ItemStack(CETransport.COVERED_STIRRED_TANK.get(), 3);
         var player = holding(h, GameType.SURVIVAL, InteractionHand.MAIN_HAND, stack);
-        h.assertTrue(place(h, player, InteractionHand.MAIN_HAND, BASE, Direction.UP).consumesAction() && stack.getCount() == 2
-            && root(h, BASE).getWidth() == 1 && root(h, BASE).getHeight() == 2, "A 1x1 column grows by only one block");
-        h.assertTrue(place(h, player, InteractionHand.MAIN_HAND, BASE, Direction.EAST) == InteractionResult.FAIL && stack.getCount() == 2
-            && !h.getBlockState(BASE.east()).is(CETransport.COVERED_STIRRED_TANK.get()), "Clicking a side starts a new 3x3 layer, which two items cannot fill");
+        h.assertTrue(place(h, player, InteractionHand.MAIN_HAND, BASE, Direction.UP) == InteractionResult.FAIL
+            && stack.getCount() == 3 && root(h, BASE).getHeight() == 1, "Legacy single cells cannot receive a partial layer");
+        h.assertTrue(place(h, player, InteractionHand.MAIN_HAND, BASE, Direction.EAST).consumesAction()
+            && stack.getCount() == 2 && vessels(h, BASE.offset(1, 0, -1), 3) == 9, "Side placement lays an entire layer");
+        h.succeed();
+    }
+
+    @GameTest(template = "test_fractionation")
+    public static void uncoveredLayerBreaksFromItsCenter(GameTestHelper h) {
+        var block = CETransport.STIRRED_TANK.get();
+        var stack = new ItemStack(block, 1);
+        var player = holding(h, GameType.SURVIVAL, InteractionHand.MAIN_HAND, stack);
+        var middle = BASE.offset(1, 0, 1);
+        h.setBlock(middle.below(), Blocks.STONE);
+        h.assertTrue(place(h, player, InteractionHand.MAIN_HAND, middle.below(), Direction.UP).consumesAction()
+            && stack.isEmpty(), "One uncovered tank places the full layer");
+        for (int x = 0; x < 3; x++) for (int z = 0; z < 3; z++) h.assertBlockPresent(block, BASE.offset(x, 0, z));
+        h.getLevel().destroyBlock(h.absolutePos(middle), true);
+        for (int x = 0; x < 3; x++) for (int z = 0; z < 3; z++)
+            h.assertTrue(h.getBlockState(BASE.offset(x, 0, z)).isAir(), "No uncovered tank parts remain");
         h.succeed();
     }
 
@@ -191,9 +204,20 @@ public class StirredTankPlacementGameTests {
         var player = holding(h, GameType.SURVIVAL, InteractionHand.MAIN_HAND, stack);
         var middle = BASE.offset(1, 0, 1);
         h.setBlock(middle.below(), Blocks.STONE);
-        h.assertTrue(place(h, player, InteractionHand.MAIN_HAND, middle.below(), Direction.UP).consumesAction() && stack.getCount() == 1
-            && vessels(h, BASE, 3) == 9, "One click on the ground places a whole 3x3 layer round the block clicked, using nine items");
+        h.assertTrue(place(h, player, InteractionHand.MAIN_HAND, middle.below(), Direction.UP).consumesAction() && stack.getCount() == 9
+            && vessels(h, BASE, 3) == 9, "One click on the ground places a whole 3x3 layer round the block clicked, using one item");
         h.assertTrue(root(h, middle).getWidth() == 3 && root(h, middle).getHeight() == 1, "The layer is one 3x3 vessel");
+        var level = h.getLevel();
+        var corner = h.absolutePos(BASE.offset(2, 0, 2));
+        var be = level.getBlockEntity(corner);
+        be.loadWithComponents(be.saveWithFullMetadata(level.registryAccess()), level.registryAccess());
+        level.destroyBlock(corner, true);
+        h.assertTrue(vessels(h, BASE, 3) == 0, "Breaking a corner removes the entire saved layer");
+        int drops = level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+            new net.minecraft.world.phys.AABB(corner).inflate(3)).stream()
+            .map(e -> e.getItem()).filter(i -> i.is(CETransport.COVERED_STIRRED_TANK.get().asItem()))
+            .mapToInt(ItemStack::getCount).sum();
+        h.assertTrue(drops == 1, "One broken layer drops exactly one tank: " + drops);
         h.succeed();
     }
 

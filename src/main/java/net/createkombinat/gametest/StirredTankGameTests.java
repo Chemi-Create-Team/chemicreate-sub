@@ -170,7 +170,7 @@ public class StirredTankGameTests {
         h.assertTrue(result == net.minecraft.world.ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION && !h.getBlockState(BASE).getValue(StirredTankBlock.OPEN), "A vessel in the hand never opens the hatch");
         stack.useOn(new net.minecraft.world.item.context.UseOnContext(player, net.minecraft.world.InteractionHand.MAIN_HAND, hit));
         var root = root(h, BASE);
-        h.assertTrue(root.getWidth() == 3 && root.getHeight() == 2 && stack.getCount() == 55, "One vessel placed on a 3x3 fills the whole layer above: " + root.getWidth() + "x" + root.getHeight() + ", left " + stack.getCount());
+        h.assertTrue(root.getWidth() == 3 && root.getHeight() == 2 && stack.getCount() == 63, "One vessel placed on a 3x3 fills the whole layer above: " + root.getWidth() + "x" + root.getHeight() + ", left " + stack.getCount());
         BlockPos beside = BASE.offset(-1, 1, 0);
         h.assertTrue(net.createkombinat.block.ColumnLadder.isLadderAt(level, h.absolutePos(beside)) && !net.createkombinat.block.ColumnLadder.isLadderAt(level, h.absolutePos(beside.south())),
             "The ladder is climbed at the west wall's left edge when viewed from outside");

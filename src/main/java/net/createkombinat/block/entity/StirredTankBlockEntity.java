@@ -662,7 +662,16 @@ public class StirredTankBlockEntity extends ReactorMachineBlockEntity implements
     /** The open hatch stands up one block over the top. */
     @Override protected AABB createRenderBoundingBox() { return isController() ? new AABB(worldPosition).expandTowards(width - 1, height, width - 1).expandTowards(0,-.125,0) : super.createRenderBoundingBox(); }
 
+    // Legacy cells have no offset and retain their individual drops.
+    private BlockPos layerOffset;
+    public BlockPos layerCenter() { return layerOffset == null ? null : worldPosition.offset(layerOffset); }
+    public void setLayerCenter(BlockPos center) {
+        layerOffset = center == null ? null : center.subtract(worldPosition);
+        setChanged();
+    }
+
     @Override public void write(CompoundTag tag, HolderLookup.Provider lookup, boolean clientPacket) {
+        if (layerOffset != null) tag.put("LayerOffset", NbtUtils.writeBlockPos(layerOffset));
         super.write(tag, lookup, clientPacket);
         if (controller != null && !isController()) tag.put("Controller", NbtUtils.writeBlockPos(controller));
         tag.putInt("Size", width);tag.putInt("Height", height);
@@ -678,6 +687,8 @@ public class StirredTankBlockEntity extends ReactorMachineBlockEntity implements
     }
 
     @Override protected void read(CompoundTag tag, HolderLookup.Provider lookup, boolean clientPacket) {
+        layerOffset = NbtUtils.readBlockPos(tag, "LayerOffset")
+            .filter(d -> d.getY() == 0 && d.getX() >= -1 && d.getX() <= 1 && d.getZ() >= -1 && d.getZ() <= 1).orElse(null);
         int oldWidth=width,oldHeight=height;boolean oldWindows=windows;
         controller = tag.contains("Controller") ? NbtUtils.readBlockPos(tag, "Controller").orElse(null) : null;
         width = Math.clamp(tag.getInt("Size"), 1, 3);height = Math.clamp(tag.getInt("Height"), 1, ReactorStructure.MAX_SECTIONS);
