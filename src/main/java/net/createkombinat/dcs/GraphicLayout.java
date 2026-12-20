@@ -13,6 +13,8 @@ public final class GraphicLayout {
     }
 
     public static Result layout(PlantTopologyScanner.Graph graph,Direction facing,int cols,int rows) {
+        var clustered=ExchangerLayout.layout(graph,facing,cols,rows);
+        if (clustered!=null) return clustered;
         var plan=place(graph,cols,rows);
         if (plan.fits()) ColumnDiagram.align(graph,plan.x(),plan.y(),cols,rows);
         return plan;
@@ -138,24 +140,12 @@ public final class GraphicLayout {
             int next=forward.stream().filter(e->e.from()==i).mapToInt(e->layer[e.to()]).min().orElse(-1);
             if (next>0) layer[i]=next-1;
         }
-        // Keep a utility branch next to its exchanger, outside the process ranking.
-        var lift=new int[n];var lone=new boolean[n];
-        for (int i=0;i<n;i++) {
-            final int k=i;
-            var lines=graph.edges().stream().filter(e->e.from()==k || e.to()==k).toList();
-            lone[i]=lines.isEmpty();
-            if (main[i] || lines.size()!=1 || nodes.get(i).type()!=DeviceType.TANK) continue;
-            var line=lines.get(0);
-            boolean supply=line.from()==i;
-            int hx=supply ? line.to() : line.from();
-            if (!line.directed() || nodes.get(hx).type()!=DeviceType.HEAT_EXCHANGER || !utility(graph,line)) continue;
-            layer[i]=layer[hx]+(supply ? -1 : 1);
-            lift[i]=supply ? -1 : 1;
-        }
+        var lone=new boolean[n];
+        Arrays.fill(lone,true);
+        for (var e:graph.edges()) lone[e.from()]=lone[e.to()]=false;
         // An unconfirmed branch belongs beside its connected machine and cannot advance the process.
         var anchored=new boolean[n];
         for (var e:process) anchored[e.from()]=anchored[e.to()]=true;
-        for (int i=0;i<n;i++) if (lift[i]!=0) anchored[i]=true;
         var queue=new ArrayDeque<Integer>();
         for (int i:order) if (anchored[i]) queue.add(i);
         while (!queue.isEmpty()) {
@@ -186,14 +176,9 @@ public final class GraphicLayout {
         int last=Arrays.stream(layer).max().orElse(0);
         for (int i=0;i<n;i++) if (lone[i]) layer[i]=last+1;
         int layers=Arrays.stream(layer).max().orElse(0)+1;
-        // Columns two slots apart, one more on each side of a column holding an exchanger, whose long symbol reaches a slot either way.
-        var wide=new boolean[layers];
-        for (int i=0;i<n;i++) if (nodes.get(i).type().wide()) wide[layer[i]]=true;
-        var column=new int[layers];
-        for (int l=1;l<layers;l++) column[l]=column[l-1]+2+(wide[l-1] ? 1 : 0)+(wide[l] ? 1 : 0);
-        int span=column[layers-1]+1+(wide[0] ? 1 : 0)+(wide[layers-1] ? 1 : 0);
+        int span=2*layers-1;
         if (span>cols-2) return null;
-        int left=(cols-span)/2+(wide[0] ? 1 : 0);
+        int left=(cols-span)/2;
         for (int gap=1;gap>=0;gap--) {
             var x=new int[n];var y=new int[n];
             boolean fits=true;
@@ -211,16 +196,12 @@ public final class GraphicLayout {
                         int other=e.from()==i ? e.to() : e.to()==i ? e.from() : -1;
                         if (other>=0 && placed[other]) { sum+=y[other];count++; }
                     }
-                    bary[i]=main[i] ? centre : lift[i]!=0 ? centre+lift[i]*1e-3 : lone[i] ? rows : count>0 ? sum/count : centre;
+                    bary[i]=main[i] ? centre : lone[i] ? rows : count>0 ? sum/count : centre;
                 }
-                // Leave the centre for the main process. Split branches around it, keeping utility nozzles on their own side.
+                // Leave the centre for the main process. Split branches around it.
                 if (in.stream().anyMatch(i->main[i])) {
                     int below=0,above=0;
                     for (int i:in) if (!main[i]) {
-                        if (lift[i]<0) below++;
-                        if (lift[i]>0) above++;
-                    }
-                    for (int i:in) if (!main[i] && lift[i]==0) {
                         boolean up=bary[i]>centre || bary[i]==centre && below>=above;
                         bary[i]=up ? Math.max(centre+.5,bary[i]) : Math.min(centre-.5,bary[i]);
                         if (up) above++;else below++;
@@ -239,7 +220,7 @@ public final class GraphicLayout {
                 int shift=low<1 ? 1-low : high>=rows ? rows-1-high : 0;
                 for (int i:in) y[i]+=shift;
                 for (int i:in) {
-                    x[i]=left+column[l];placed[i]=true;
+                    x[i]=left+2*l;placed[i]=true;
                     if (y[i]<1 || y[i]+above(nodes.get(i).type())>=rows) fits=false;
                 }
             }
@@ -247,7 +228,7 @@ public final class GraphicLayout {
                 // A side feed can follow its consumer vertically once the next column has been placed.
                 for (var e:graph.edges()) {
                     int i=e.from(),to=e.to();
-                    if (nodes.get(i).type()!=DeviceType.TANK || main[i] || lift[i]!=0 || uncertain[i]
+                    if (nodes.get(i).type()!=DeviceType.TANK || main[i] || uncertain[i]
                         || latestInput[i]!=Integer.MIN_VALUE || main[to] || layer[to]!=layer[i]+1) continue;
                     if (graph.edges().stream().filter(other->other.from()==i).count()!=1) continue;
                     boolean free=true;
@@ -258,7 +239,7 @@ public final class GraphicLayout {
             }
             if (gap==0) {
                 var wanted=new int[n][];
-                for (int i=0;i<n;i++) wanted[i]=new int[]{left+column[layer[i]],centre+lift[i]*3};
+                for (int i=0;i<n;i++) wanted[i]=new int[]{left+2*layer[i],centre};
                 return pack(graph,wanted,cols,rows,false);
             }
         }
@@ -305,7 +286,7 @@ public final class GraphicLayout {
 
     /** Whether two gauges' symbols or tag plates would overlap: plates are almost two slots wide, a gauge with its plate two slots tall. */
     public static boolean clash(int ax,int ay,DeviceType at,int bx,int by,DeviceType bt) {
-        if (Math.abs(ax-bx)>=2+(at.wide() ? 1 : 0)+(bt.wide() ? 1 : 0)) return false;
+        if (Math.abs(ax-bx)>=2) return false;
         return by>=ay ? by-ay<1+above(at) : ay-by<1+above(bt);
     }
 
@@ -323,7 +304,7 @@ public final class GraphicLayout {
         var placed=new ArrayList<Integer>();
         var nodes=graph.nodes();
         var order=tagOrder(graph);
-        if (compact) order.sort(Comparator.<Integer>comparingInt(i->-(1+above(nodes.get(i).type()))*(nodes.get(i).type().wide() ? 4 : 2))
+        if (compact) order.sort(Comparator.<Integer>comparingInt(i->-(1+above(nodes.get(i).type())))
             .thenComparingInt(i->-above(nodes.get(i).type())).thenComparingInt(i->wanted[i][1]).thenComparingInt(i->wanted[i][0]));
         for (int i:order) {
             int bx=wanted[i][0],by=wanted[i][1];
@@ -473,11 +454,11 @@ public final class GraphicLayout {
                               int[] cost,int[] prev,PriorityQueue<int[]> queue,int[] dx,int[] dy,boolean[][] guide) {
         int bx=cx+dx[d],by=cy+dy[d];
         if (bx<0 || by<0 || bx>=cols || by>=rows) return;
-        int axis=d<2 ? 0 : 1,c=base+2;
+        int axis=d<2 ? 0 : 1,c=base+(axis==0 ? 3 : 2);
         // Charge the segment itself, including the first and last step at a shared device.
         if (foreign(use[Math.min(cx,bx)][Math.min(cy,by)][axis+2],k,edges,joined)) c+=240;
-        if (guide==null && Math.abs(bx-gx)>Math.abs(cx-gx)) c+=8;
-        if (st>=0 && st%4!=d) c+=3+(foreign(use[cx][cy][0],k,edges,joined) || foreign(use[cx][cy][1],k,edges,joined) ? 40 : 0);
+        if (guide==null && Math.abs(bx-gx)>Math.abs(cx-gx)) c+=28;
+        if (st>=0 && st%4!=d) c+=7+(foreign(use[cx][cy][0],k,edges,joined) || foreign(use[cx][cy][1],k,edges,joined) ? 40 : 0);
         if (bx!=gx || by!=gy) {
             if (gauge[bx][by]>=0) c+=80;
             boolean own=symbol[bx][by]==edges[k][0] || symbol[bx][by]==edges[k][1];
@@ -501,7 +482,23 @@ public final class GraphicLayout {
         return false;
     }
 
-    /** Kahn's algorithm, upstream first; a cycle falls back to the lowest remaining scan index. */
+    // Only cut incoming edges whose sources can be reached again from the candidate.
+    // A downstream consumer blocked by a recycle must wait for the recycle itself.
+    private static boolean recycleEntry(PlantTopologyScanner.Graph graph,int start,boolean[] done) {
+        var seen=done.clone();
+        var pending=new ArrayDeque<Integer>();
+        seen[start]=true;pending.add(start);
+        while (!pending.isEmpty()) {
+            int i=pending.remove();
+            for (var e:graph.edges()) if (e.from()==i && !seen[e.to()]) {
+                seen[e.to()]=true;pending.add(e.to());
+            }
+        }
+        for (var e:graph.edges()) if (e.to()==start && !seen[e.from()]) return false;
+        return true;
+    }
+
+    /** Kahn's algorithm, breaking ties by device tag. */
     private static List<Integer> topological(PlantTopologyScanner.Graph graph) {
         int n=graph.nodes().size();
         var in=new int[n];
@@ -514,8 +511,8 @@ public final class GraphicLayout {
             int next=-1;
             for (int i:tags) if (next<0 && !done[i] && in[i]==0) next=i;
             // Break a recycle where the feed enters it, before considering an arbitrary tag.
-            for (int i:tags) if (next<0 && !done[i] && fed[i]) next=i;
-            for (int i:tags) if (next<0 && !done[i]) next=i;
+            for (int i:tags) if (next<0 && !done[i] && fed[i] && recycleEntry(graph,i,done)) next=i;
+            for (int i:tags) if (next<0 && !done[i] && recycleEntry(graph,i,done)) next=i;
             done[next]=true;order.add(next);
             for (var e:graph.edges()) if (e.from()==next) { in[e.to()]--;fed[e.to()]=true; }
         }

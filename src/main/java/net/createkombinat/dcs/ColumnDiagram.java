@@ -49,7 +49,7 @@ public final class ColumnDiagram {
 
     /** Limit a column on a shared lane to the space between neighbouring symbols. */
     public static int clearance(int r,int x,int y,int otherX,int otherY,DeviceType other) {
-        if (Math.abs(x-otherX)>=(other.wide() ? 3 : 2)) return r;
+        if (Math.abs(x-otherX)>=2) return r;
         int gap=Math.abs(otherY-y)-2;
         if (otherY<y && other.tall()) gap-=2;
         if (other==DeviceType.COLUMN) gap/=2;
@@ -63,7 +63,7 @@ public final class ColumnDiagram {
             if (tower.columnHeight()<2) continue;
             if (compactFan(graph,c,x,y,cols,rows)) continue;
             boolean free=true;
-            for (int i=0;i<x.length;i++) if (i!=c && Math.abs(x[i]-x[c])<(nodes.get(i).type().wide() ? 3 : 2)) free=false;
+            for (int i=0;i<x.length;i++) if (i!=c && Math.abs(x[i]-x[c])<2) free=false;
             if (!free) continue;
             int centre=rows/2,r=radius(tower,centre,rows);
             if (r==0) continue;

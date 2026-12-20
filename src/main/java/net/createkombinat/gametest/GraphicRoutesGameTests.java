@@ -53,10 +53,10 @@ public class GraphicRoutesGameTests {
         // R-101 is on the right and V-101 on the left: simply routing across to the nearest side would swap E-102's tube ports.
         int[] x={12,7,2,12,2},y={6,6,6,2,10};
         var routes=GraphicRoutes.route(16,14,x,y,exchanger(true,"minecraft:water"));
-        expectNozzle(h,routes.get(0),true,6,6,5,6);
-        expectNozzle(h,routes.get(1),false,8,6,9,6);
-        expectNozzle(h,routes.get(2),true,8,6,8,5);
-        expectNozzle(h,routes.get(3),false,6,6,6,7);
+        expectNozzle(h,routes.get(0),true,7,6,6,6);
+        expectNozzle(h,routes.get(1),false,7,6,8,6);
+        expectNozzle(h,routes.get(2),true,7,6,7,5);
+        expectNozzle(h,routes.get(3),false,7,6,7,7);
         for (String fluid:List.of("","create_kombinat:steam")) {
             var changed=GraphicRoutes.route(16,14,x,y,exchanger(true,fluid));
             for (int i=0;i<routes.size();i++) h.assertTrue(Arrays.equals(routes.get(i),changed.get(i)),"A live fluid change moved E-102's route "+i);
@@ -69,10 +69,10 @@ public class GraphicRoutesGameTests {
         // Both neighbouring devices on a circuit favour the same port. The second line must take the remaining port.
         int[] x={2,7,2,12,12},y={4,6,8,2,10};
         var routes=GraphicRoutes.route(16,14,x,y,exchanger(false,""));
-        expectNozzle(h,routes.get(0),true,6,6,5,6);
-        expectNozzle(h,routes.get(1),false,8,6,9,6);
-        expectNozzle(h,routes.get(2),true,8,6,8,5);
-        expectNozzle(h,routes.get(3),false,6,6,6,7);
+        expectNozzle(h,routes.get(0),true,7,6,6,6);
+        expectNozzle(h,routes.get(1),false,7,6,8,6);
+        expectNozzle(h,routes.get(2),true,7,6,7,5);
+        expectNozzle(h,routes.get(3),false,7,6,7,7);
         h.succeed();
     }
 
@@ -89,6 +89,59 @@ public class GraphicRoutesGameTests {
         var run=paths.getLast();
         for (int i=2;i<run.length-2;i+=2)
             h.assertTrue(run[i+1]!=3 || run[i]>5,"The long run clears the nearer tank and pipe");
+        h.succeed();
+    }
+
+    @GameTest(template="test_petrochemical",timeoutTicks=20)
+    public static void exchangerBanksKeepTheirUtilityRunsVertical(GameTestHelper h) {
+        var nodes=new ArrayList<PlantTopologyScanner.Node>();
+        var edges=new ArrayList<PlantTopologyScanner.Edge>();
+        var item=CEHeating.FLUID_EXCHANGER.get().asItem();
+        for (int i=0;i<3;i++) {
+            var root=new BlockPos(i*8,0,0);
+            int index=nodes.size();
+            nodes.add(new PlantTopologyScanner.Node(root,DeviceType.HEAT_EXCHANGER,"E-"+i,item));
+            nodes.add(new PlantTopologyScanner.Node(root.below(3),DeviceType.TANK,"IN-"+i,Items.AIR));
+            nodes.add(new PlantTopologyScanner.Node(root.above(3),DeviceType.TANK,"OUT-"+i,Items.AIR));
+            var valve=new PlantTopologyScanner.Fitting("valve",.5f,root.below(),null);
+            edges.add(new PlantTopologyScanner.Edge(index+1,index,"",0,false,true,List.of(root.below()),List.of(valve)));
+            edges.add(new PlantTopologyScanner.Edge(index,index+2,"",0,false,true,List.of(root.above())));
+            if (i>0) edges.add(new PlantTopologyScanner.Edge(index-3,index,"",0,false,true,List.of(root.west(4),root.west())));
+        }
+        for (var order:List.of(edges,edges.reversed())) {
+            var graph=new PlantTopologyScanner.Graph(nodes,order);
+            var plan=GraphicLayout.layout(graph,Direction.SOUTH,18,12);
+            h.assertTrue(plan.fits(),"The exchanger bank fits");
+            var x=plan.x();var y=plan.y();
+            var routes=GraphicRoutes.route(18,12,x,y,graph);
+            for (int i=0;i<9;i+=3) {
+                h.assertTrue(x[i]==x[i+1] && x[i]==x[i+2] && y[i+1]==y[i]-2 && y[i+2]==y[i]+2,"Utility tanks stay on the exchanger axis");
+                h.assertTrue(y[i]==y[0] && (i==0 || x[i]==x[i-3]+2),"The process remains straight");
+            }
+            for (int i=0;i<order.size();i++) {
+                var edge=order.get(i);
+                int a=edge.from(),b=edge.to();
+                var path=routes.get(i);
+                h.assertTrue(path.length==2*(1+Math.abs(x[a]-x[b])+Math.abs(y[a]-y[b])),"No detour on line "+i);
+                for (int j=0;j<path.length;j+=2)
+                    h.assertTrue(x[a]==x[b] ? path[j]==x[a] : path[j+1]==y[a],"Line stays on its axis");
+            }
+        }
+        h.succeed();
+    }
+
+    @GameTest(template="test_petrochemical",timeoutTicks=20)
+    public static void aRecycleCannotReverseTheDownstreamProcess(GameTestHelper h) {
+        var nodes=new ArrayList<PlantTopologyScanner.Node>();
+        for (String tag:List.of("R-101","R-102","R-103","R-104","R-105"))
+            nodes.add(new PlantTopologyScanner.Node(new BlockPos(nodes.size(),0,0),DeviceType.STIRRED_TANK,tag,Items.AIR));
+        var edges=new ArrayList<PlantTopologyScanner.Edge>();
+        for (int[] pair:new int[][]{{4,0},{4,2},{2,3},{3,2},{3,0},{0,1}})
+            edges.add(new PlantTopologyScanner.Edge(pair[0],pair[1],"",0,false,true,List.of()));
+        var graph=new PlantTopologyScanner.Graph(nodes,edges);
+        var plan=GraphicLayout.layout(graph,Direction.SOUTH,16,10);
+        var x=plan.x();
+        h.assertTrue(plan.fits() && x[4]<x[2] && x[2]<x[3] && x[3]<x[0] && x[0]<x[1],"Only the recycle goes back");
         h.succeed();
     }
 

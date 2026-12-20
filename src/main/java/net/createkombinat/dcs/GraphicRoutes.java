@@ -9,7 +9,7 @@ public final class GraphicRoutes {
 
     private enum Port {
         TUBE_IN(-1,0,11),TUBE_OUT(1,0,10),
-        SHELL_IN(1,-1,13),SHELL_OUT(-1,1,12);
+        SHELL_IN(0,-1,13),SHELL_OUT(0,1,12);
 
         final int dx,dy,step;
         Port(int dx,int dy,int step) { this.dx=dx;this.dy=dy;this.step=step; }
@@ -20,8 +20,8 @@ public final class GraphicRoutes {
         var nodes=graph.nodes();
         var connections=graph.edges();
         int n=nodes.size(),m=connections.size();
-        var tall=new boolean[n];var wide=new boolean[n];
-        for (int i=0;i<n;i++) { tall[i]=nodes.get(i).type().tall();wide[i]=nodes.get(i).type().wide(); }
+        var tall=new boolean[n];
+        for (int i=0;i<n;i++) tall[i]=nodes.get(i).type().tall();
         var edges=new int[m][];var directedEdges=new int[m][];
         for (int e=0;e<m;e++) {
             var edge=connections.get(e);
@@ -51,12 +51,12 @@ public final class GraphicRoutes {
             if (toSide>=0) {
                 var port=port(toSide,directed,true,occupied[to],x[from]-x[to],y[from]-y[to]);
                 occupied[to][port.ordinal()]=true;
-                endpoint(cols,x[to],port,true,axes[e],ends[e]);
+                axes[e][0]=port.step;
             }
             if (fromSide>=0) {
                 var port=port(fromSide,directed,false,occupied[from],x[to]-x[from],y[to]-y[from]);
                 occupied[from][port.ordinal()]=true;
-                endpoint(cols,x[from],port,false,axes[e],ends[e]);
+                axes[e][1]=10+((port.step-10)^1);
             }
             if (radii[to]>0) {
                 ends[e][1]+=ColumnDiagram.offset(nodes.get(to),edge.pipes().getLast(),radii[to]);
@@ -73,7 +73,7 @@ public final class GraphicRoutes {
         var joined=new boolean[m][m];
         for (int a=0;a<m;a++) for (int b=0;b<m;b++)
             joined[a][b]=a==b || !Collections.disjoint(connections.get(a).pipes(),connections.get(b).pipes());
-        return GraphicLayout.route(cols,rows,x,y,edges,guides,axes,tall,joined,wide,ends,radii);
+        return GraphicLayout.route(cols,rows,x,y,edges,guides,axes,tall,joined,null,ends,radii);
     }
 
     private static Port port(int side,boolean directed,boolean receiving,boolean[] occupied,int dx,int dy) {
@@ -84,13 +84,5 @@ public final class GraphicRoutes {
         int inDistance=Math.abs(dx-in.dx)+Math.abs(dy-in.dy);
         int outDistance=Math.abs(dx-out.dx)+Math.abs(dy-out.dy);
         return inDistance<=outDistance ? in : out;
-    }
-
-    private static void endpoint(int cols,int x,Port port,boolean receiving,int[] axes,int[] ends) {
-        int k=receiving ? 0 : 1;
-        // The router ends at the side of the symbol. Its last step is reversed relative to a step out of the symbol.
-        axes[k]=receiving ? port.step : 10+((port.step-10)^1);
-        int nozzle=x+port.dx;
-        if (nozzle>=0 && nozzle<cols) ends[2*k]=nozzle;
     }
 }

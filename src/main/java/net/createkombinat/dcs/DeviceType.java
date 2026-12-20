@@ -35,9 +35,6 @@ public enum DeviceType {
     /** Drawn two rows tall on the instrument board. */
     public boolean tall() { return this==REACTOR || this==REACTION_TOWER; }
 
-    /** An exchanger is drawn as a long shell and tube, a slot wide on either side of its own, its shell nozzles there. */
-    public boolean wide() { return this==HEAT_EXCHANGER; }
-
     private static boolean has(String path,String... words) {
         for (var word:words) if (path.contains(word)) return true;
         return false;

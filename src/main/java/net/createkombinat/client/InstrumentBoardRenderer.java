@@ -141,13 +141,18 @@ public class InstrumentBoardRenderer extends SafeBlockEntityRenderer<InstrumentB
                 if (f.item().endsWith("pump")) continue; // pumps run on every line; only valves are worth a symbol
                 // The route runs from the receiving gauge; `at` counts from the sending one.
                 int k=Math.clamp(Math.round((1-f.at())*(slots-1)),1,slots-2);
-                // Not under a long symbol (an exchanger reaches a slot out either side): the nearest free slot toward the middle of the run.
-                while (busy.getOrDefault(cells[2*k]+","+cells[2*k+1],0)>=SOLID && k!=slots/2) k+=k<slots/2 ? 1 : -1;
-                if (busy.getOrDefault(cells[2*k]+","+cells[2*k+1],0)>=SOLID) continue;
+                // Each short vertical exchanger run has one free valve position between the two plates.
+                boolean vertical=slots==3 && cells[0]==cells[4] && Math.abs(cells[1]-cells[5])==2 &&
+                    (be.nodes.get(be.edges.get(e).from()).info.type()==net.createkombinat.dcs.DeviceType.HEAT_EXCHANGER ||
+                     be.nodes.get(be.edges.get(e).to()).info.type()==net.createkombinat.dcs.DeviceType.HEAT_EXCHANGER);
+                if (!vertical) {
+                    while (busy.getOrDefault(cells[2*k]+","+cells[2*k+1],0)>=SOLID && k!=slots/2) k+=k<slots/2 ? 1 : -1;
+                    if (busy.getOrDefault(cells[2*k]+","+cells[2*k+1],0)>=SOLID) continue;
+                }
                 at.putIfAbsent(f.pos(),new int[]{cells[2*k],cells[2*k+1]});
                 if (!shown.add(k)) continue;
                 int cell=fittingSymbol(f.item());
-                if (cell>=0) { symbol(pose,buffers,cell,cx(cells[2*k]),cy(cells[2*k+1]),6f/16,FRONT+.3f/16);continue; }
+                if (cell>=0) { symbol(pose,buffers,cell,cx(cells[2*k]),cy(cells[2*k+1])-(vertical ? 1.8f/16 : 0),(vertical ? 3.6f : 6f)/16,FRONT+.3f/16);continue; }
                 var item=BuiltInRegistries.ITEM.get(ResourceLocation.parse(f.item()));
                 pose.pushPose();
                 pose.translate(cx(cells[2*k]),cy(cells[2*k+1]),FRONT+1f/16);
@@ -180,8 +185,7 @@ public class InstrumentBoardRenderer extends SafeBlockEntityRenderer<InstrumentB
             var type=node.info.type();
             int x=node.slotX,y=node.slotY;
             int r=be.columnRadius(node);
-            for (int dy=-1-r;dy<=(r>0 ? r : type.tall() ? 2 : type.wide() ? 0 : 1);dy++) busy.put(x+","+(y+dy),SOLID);
-            if (type.wide()) for (int dx=-1;dx<=1;dx+=2) busy.put((x+dx)+","+y,SOLID);
+            for (int dy=-1-r;dy<=(r>0 ? r : type.tall() ? 2 : type==net.createkombinat.dcs.DeviceType.HEAT_EXCHANGER ? 0 : 1);dy++) busy.put(x+","+(y+dy),SOLID);
         }
         return busy;
     }
@@ -277,9 +281,9 @@ public class InstrumentBoardRenderer extends SafeBlockEntityRenderer<InstrumentB
     private static float cx(int slotX) { return -.5f+(slotX+.5f)*.5f; }
     private static float cy(int slotY) { return -.5f+(slotY+.5f)*.5f; }
 
-    /** The P&ID symbols, 32 px cells four to a row, eight rows: DeviceType order; the hand valve, the relief valve, a white cell for tinted quads; then the stirred tank, its agitator and the reaction tower; cells 20 and 21 together hold the long shell-and-tube exchanger. */
+    /** The P&ID symbols, 32 px cells four to a row, eight rows: DeviceType order; the hand valve, the relief valve, a white cell for tinted quads; then the stirred tank, its agitator and the reaction tower. */
     private static final ResourceLocation SYMBOLS=ResourceLocation.fromNamespaceAndPath("create_kombinat","textures/gui/instrument_board_symbols.png");
-    private static final int HAND_VALVE=12,RELIEF_VALVE=13,WHITE=15,STIRRED=16,AGITATOR=17,TOWER=18,EXCHANGER=20;
+    private static final int HAND_VALVE=12,RELIEF_VALVE=13,WHITE=15,STIRRED=16,AGITATOR=17,TOWER=18;
     /** The symbol's size and lift above the slot centre, the tag plate's height and widest width, in panel pixels; the tank's level colour. */
     private static final float SYMBOL=11f,LIFT=1.5f,PLATE_H=4.4f,PLATE_W=15.5f;
     private static final int LEVEL=0xff40c8e0,PLATE=0xff2a1a0e,PLATE_RIM=0xffb86a28,TAG=0xffffa040,SIGNAL=0xfffff0a0;
@@ -304,6 +308,27 @@ public class InstrumentBoardRenderer extends SafeBlockEntityRenderer<InstrumentB
     private static void symbol(PoseStack pose,MultiBufferSource buffers,int cell,float x,float y,float size,float z) {
         quad(pose,buffers,cell,x-size/2,y-size/2,x+size/2,y+size/2,z,-1,0,1);
     }
+
+    // One circular gauge with a continuous coil between the two vertical connections.
+    private static void exchanger(PoseStack pose,MultiBufferSource buffers,float x,float y,float z) {
+        float unit=1f/36;
+        for (int r=9;r>=8;r--) {
+            float depth=z+(9-r)*.001f;
+            for (int i=-r;i<r;i++) {
+                float half=(float)Math.sqrt(r*r-(i+.5f)*(i+.5f))*unit;
+                quad(pose,buffers,WHITE,x-half,y+i*unit,x+half,y+(i+1)*unit,depth,r==9 ? 0xffffce85 : PLATE,0,1);
+            }
+        }
+        for (int i=2;i<COIL.length;i+=2) {
+            float dx=COIL[i]-COIL[i-2],dy=COIL[i+1]-COIL[i-1];
+            pose.pushPose();
+            pose.translate(x+COIL[i-2]*unit,y+COIL[i-1]*unit,z+.002f);
+            pose.mulPose(Axis.ZP.rotation((float)Math.atan2(dy,dx)));
+            quad(pose,buffers,WHITE,-.5f*unit,-.65f*unit,((float)Math.hypot(dx,dy)+.5f)*unit,.65f*unit,0,TAG,0,1);
+            pose.popPose();
+        }
+    }
+    private static final int[] COIL={0,8,0,5,-5,3,5,0,-5,-3,0,-5,0,-8};
 
     private static void column(PoseStack pose,MultiBufferSource buffers,float x,float y,float z,int radius,float[] dividers) {
         float unit=1f/16,low=y-radius*.5f,high=y+radius*.5f;
@@ -337,14 +362,22 @@ public class InstrumentBoardRenderer extends SafeBlockEntityRenderer<InstrumentB
         };
         float x=cx(node.slotX),y=cy(node.slotY),z=FRONT+.5f/16,size=SYMBOL/16,sy=y+LIFT/16;
         var type=node.info.type();
+        boolean supply=false;
+        if (type==net.createkombinat.dcs.DeviceType.TANK) for (var edge:be.edges) {
+            if (edge.from()!=index) continue;
+            var next=be.nodes.get(edge.to());
+            if (next.info.type()==net.createkombinat.dcs.DeviceType.HEAT_EXCHANGER && next.slotX==node.slotX && next.slotY==node.slotY+2) {
+                supply=true;
+                sy=y;
+                break;
+            }
+        }
         int radius=be.columnRadius(node);
         if (radius>0) column(pose,buffers,x,y,z,radius,ColumnDiagram.dividers(node.info,index,be.edges,radius));
         else if (type.tall())
             // A reaction tower (and the other reactors) stands two rows tall, up into the row above; the layout keeps that row free.
             quad(pose,buffers,type==net.createkombinat.dcs.DeviceType.REACTION_TOWER ? TOWER : 0,x-4.5f/16,sy-size/2,x+4.5f/16,sy-size/2+24f/16,z,-1,.25f,.75f,0,1);
-        // An exchanger's tube runs left to right; the shell has its supply at the right below and return at the left above.
-        else if (type.wide())
-            quad(pose,buffers,EXCHANGER,x-12f/16,y-6f/16,x+12f/16,y+6f/16,z,-1,0,2,0,1);
+        else if (type==net.createkombinat.dcs.DeviceType.HEAT_EXCHANGER) exchanger(pose,buffers,x,y,z);
         else symbol(pose,buffers,type==net.createkombinat.dcs.DeviceType.STIRRED_TANK ? STIRRED : type.ordinal(),x,sy,size,z);
         if ((type==net.createkombinat.dcs.DeviceType.TANK || type==net.createkombinat.dcs.DeviceType.STIRRED_TANK) && !Float.isNaN(node.fill) && node.fill>0) {
             // The tank cell's inside runs from 8 to 24 px across and 11 to 27 px down of its 32.
@@ -352,7 +385,8 @@ public class InstrumentBoardRenderer extends SafeBlockEntityRenderer<InstrumentB
             quad(pose,buffers,WHITE,l,bottom,r,bottom+full*Math.min(1,node.fill),z+.001f,LEVEL,0,1);
         }
         if (type==net.createkombinat.dcs.DeviceType.STIRRED_TANK) symbol(pose,buffers,AGITATOR,x,sy,size,z+.002f); // the agitator over its level
-        float top=y-radius*.5f-(type.wide() ? 6f : SYMBOL/2-LIFT)/16,h=PLATE_H/16;
+        float top=y-radius*.5f-(supply ? SYMBOL/2 : SYMBOL/2-LIFT)/16;
+        float h=(type==net.createkombinat.dcs.DeviceType.HEAT_EXCHANGER ? 3.8f : PLATE_H)/16;
         var text=lit ? String.join("",NixieText.rows(NixieText.text(node,tick))) : "";
         var font=Minecraft.getInstance().font;
         float w=Math.min(PLATE_W/16,Math.max(h*2.5f,font.width(text)*(h*.8f/font.lineHeight)+h*.5f));
