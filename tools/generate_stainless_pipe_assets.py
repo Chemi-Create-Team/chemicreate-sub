@@ -3,7 +3,7 @@
 
 Geometry, blockstates and connection logic are Create's own: the blockstates point at Create's
 pipe models, and StainlessPipeModels swaps Create's four pipe sprites for the stainless ones drawn
-here. The original copper shading is preserved by a shared cool silver palette.
+here. The original copper shading is preserved using the historical stainless pipe palette.
 Create's textures are MIT licensed.
 """
 from pathlib import Path
@@ -14,12 +14,14 @@ ROOT = Path(__file__).resolve().parents[1]
 A = ROOT / 'src/main/resources/assets/create_kombinat'
 D = ROOT / 'src/main/resources/data/create_kombinat'
 NS = 'create_kombinat:'
-# Match each copper shade across all sprites, preserving the original shading.
+# Copper shades matched by pixel to the stainless_steel_pipes.png sprite at 5972763a.
+# Connected-only colours use the same nine shades.
 SILVER = {
-    0x3D161E: 0x41454B, 0x5B2924: 0x52575E, 0x793B2B: 0x636970,
-    0x904931: 0x747A82, 0x9A5038: 0x838A92, 0xA75A40: 0x9299A1,
-    0xB26247: 0xA0A7AF, 0xC26B4C: 0xAEB5BD, 0xC87456: 0xBBC2CA,
-    0xD67B5B: 0xC8CFD6, 0xE3826C: 0xD7DDE3, 0xFFC191: 0xE8EDF2,
+    0x000000: 0x3D3C39, 0x3D161E: 0x3D3C39, 0x5B2924: 0x3D3C39,
+    0x793B2B: 0x5B5A56, 0x904931: 0x686763, 0x9A5038: 0x797873,
+    0xA75A40: 0x878681, 0xB26247: 0x999893, 0xC26B4C: 0x999893,
+    0xC87456: 0xACABA5, 0xD67B5B: 0xC5C4BE, 0xE3826C: 0xDBDAD3,
+    0xFFC191: 0xDBDAD3, 0xD4577C: 0x878681, 0x668BF2: 0x878681,
 }
 SPRITES = ('pipes', 'pipes_connected', 'glass_fluid_pipe', 'encased_pipe')
 
