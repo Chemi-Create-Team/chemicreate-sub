@@ -3,7 +3,7 @@ package net.createkombinat.dcs;
 import java.util.*;
 import net.minecraft.core.Direction;
 
-/** Lays a scanned plant out on the slot grid of a graphic panel: by its flow (see {@link #flow}), or projected as it stands when the flow does not fit or there are no directed lines. */
+/** Places board symbols by process connections, independently of the wall and plant orientation. */
 public final class GraphicLayout {
     private GraphicLayout() { }
 
@@ -12,42 +12,62 @@ public final class GraphicLayout {
         public boolean fits() { return x!=null; }
     }
 
-    /**
-     * Lays the graph out for a panel facing {@code facing} with {@code cols}x{@code rows} slots: the plant seen from above the way the viewer stands at the
-     * board, the viewer's right to the right and away from the viewer up. Devices keep their left/right and near/far order; devices at the same projected coordinate
-     * share a column (row), and the columns and rows are spread evenly with a free slot between them for the lines when the grid has room.
-     */
     public static Result layout(PlantTopologyScanner.Graph graph,Direction facing,int cols,int rows) {
-        var nodes=graph.nodes();
-        int n=nodes.size();
+        int n=graph.nodes().size();
         if (n>cols*rows) return new Result(n,null,null);
         if (n==0) return new Result(0,new int[0],new int[0]);
-        var directed=graph.edges().stream().filter(PlantTopologyScanner.Edge::directed).toList();
-        var flow=flow(new PlantTopologyScanner.Graph(nodes,directed),cols,rows);
-        if (flow!=null) return flow;
-        var right=facing.getCounterClockWise();
-        var s=new double[n];var t=new double[n];
-        for (int i=0;i<n;i++) {
-            var p=nodes.get(i).root();
-            s[i]=p.getX()*right.getStepX()+p.getZ()*right.getStepZ();
-            t[i]=-(p.getX()*facing.getStepX()+p.getZ()*facing.getStepZ());
+        var plan=flow(graph,cols,rows);
+        if (plan!=null) return plan;
+
+        // Fold connected runs onto successive rows when the full process diagram is too large.
+        var order=walk(graph);
+        int width=Math.max(1,(cols-2)/2);
+        int[][] wanted=new int[n][];
+        for (int j=0;j<n;j++) {
+            int row=j/width,slot=j%width;
+            wanted[order.get(j)]=new int[]{Math.min(cols-1,1+2*((row&1)==0 ? slot : width-1-slot)),Math.max(0,rows-2-2*row)};
         }
-        // Each gauge's symbol and tag plate are wider and taller than its slot: when the board has room, lay the plant out on a grid of two by two
-        // slots, a slot in from the edges, so neighbouring gauges stand clear of each other; else gauges share slots edge to edge.
-        int wide=(cols-2)/2,high=(rows-1)/2;
-        if (wide*high>=n) {
-            var y=spread(t,high);var x=columns(s,y,wide);
-            var wanted=new int[n][];
-            for (int i=0;i<n;i++) wanted[i]=new int[]{1+2*x[i],1+2*y[i]};
-            var apart=pack(graph,wanted,cols,rows,false);
-            if (apart!=null) return apart;
-        }
-        var y=spread(t,rows);var x=columns(s,y,cols);
-        var wanted=new int[n][];
-        for (int i=0;i<n;i++) wanted[i]=new int[]{x[i],y[i]};
         var apart=pack(graph,wanted,cols,rows,false);
         if (apart==null) apart=pack(graph,wanted,cols,rows,true);
         return apart!=null ? apart : settle(graph,wanted,cols,rows);
+    }
+
+    /** Walk each connected component, starting at a feed or leaf. Unknown directions only establish proximity. */
+    private static List<Integer> walk(PlantTopologyScanner.Graph graph) {
+        int n=graph.nodes().size();
+        var neighbours=new ArrayList<List<Integer>>();
+        for (int i=0;i<n;i++) neighbours.add(new ArrayList<>());
+        var incoming=new boolean[n];
+        for (var edge:graph.edges()) {
+            neighbours.get(edge.from()).add(edge.to());
+            neighbours.get(edge.to()).add(edge.from());
+            if (edge.directed()) incoming[edge.to()]=true;
+        }
+        var starts=tagOrder(graph);
+        starts.sort(Comparator.comparingInt(i->neighbours.get(i).isEmpty() ? 3 : incoming[i] ? 2 : neighbours.get(i).size()==1 ? 0 : 1));
+        var order=new ArrayList<Integer>();
+        var seen=new boolean[n];
+        for (int start:starts) {
+            if (seen[start]) continue;
+            int at=order.size();
+            order.add(start);seen[start]=true;
+            while (at<order.size()) {
+                var next=neighbours.get(order.get(at++));
+                next.sort(Comparator.comparing(i->graph.nodes().get(i).tag()));
+                for (int i:next) if (!seen[i]) { seen[i]=true;order.add(i); }
+            }
+        }
+        return order;
+    }
+
+    private static void join(int[] group,int a,int b) {
+        int old=group[b];
+        if (old!=group[a]) for (int i=0;i<group.length;i++) if (group[i]==old) group[i]=group[a];
+    }
+
+    private static boolean utility(PlantTopologyScanner.Graph graph,PlantTopologyScanner.Edge e) {
+        return !e.pipes().isEmpty() && (side(graph.nodes().get(e.from()),e.pipes().getFirst())==1
+            || side(graph.nodes().get(e.to()),e.pipes().getLast())==1);
     }
 
     /**
@@ -58,18 +78,37 @@ public final class GraphicLayout {
     static Result flow(PlantTopologyScanner.Graph graph,int cols,int rows) {
         var nodes=graph.nodes();
         int n=nodes.size();
-        if (graph.edges().isEmpty()) return null;
-        var order=topological(graph);
+        var process=new ArrayList<PlantTopologyScanner.Edge>();
+        var incoming=new boolean[n];var outgoing=new boolean[n];
+        var group=new int[n];
+        for (int i=0;i<n;i++) group[i]=i;
+        for (var e:graph.edges()) if (e.directed() && !utility(graph,e)) {
+            process.add(e);incoming[e.to()]=true;outgoing[e.from()]=true;
+            join(group,e.from(),e.to());
+        }
+        // Place a downstream-only train after an upstream-only train across a gap in direction evidence.
+        // This is a layout constraint only. Keep the actual edge undirected for arrows and control.
+        for (var e:graph.edges()) if (!e.directed() && !utility(graph,e)) {
+            int a=e.from(),b=e.to();
+            if (group[a]==group[b]) continue;
+            if (incoming[a] && !outgoing[a] && outgoing[b] && !incoming[b]) process.add(e);
+            else if (incoming[b] && !outgoing[b] && outgoing[a] && !incoming[a])
+                process.add(new PlantTopologyScanner.Edge(b,a,"",0,false,false,List.of()));
+            else continue;
+            join(group,a,b);
+        }
+        if (process.isEmpty()) return null;
+        var order=topological(new PlantTopologyScanner.Graph(nodes,process));
         var rank=new int[n];
         for (int i=0;i<n;i++) rank[order.get(i)]=i;
         // A line against the order closes a loop (a recycle): it does not set a step.
-        var forward=graph.edges().stream().filter(e->e.from()!=e.to() && rank[e.from()]<rank[e.to()]).toList();
+        var forward=process.stream().filter(e->e.from()!=e.to() && rank[e.from()]<rank[e.to()]).toList();
         var layer=new int[n];var pred=new int[n];
         Arrays.fill(pred,-1);
         for (int i:order) for (var e:forward) if (e.from()==i && layer[i]+1>layer[e.to()]) { layer[e.to()]=layer[i]+1;pred[e.to()]=i; }
         var main=new boolean[n];
-        int end=0;
-        for (int i=0;i<n;i++) if (layer[i]>layer[end]) end=i;
+        int end=order.getFirst();
+        for (int i:order) if (layer[i]>layer[end]) end=i;
         for (int i=end;i>=0;i=pred[i]) main[i]=true;
         for (int j=n-1;j>=0;j--) {
             int i=order.get(j);
@@ -77,8 +116,7 @@ public final class GraphicLayout {
             int next=forward.stream().filter(e->e.from()==i).mapToInt(e->layer[e.to()]).min().orElse(-1);
             if (next>0) layer[i]=next-1;
         }
-        // An exchanger's utility tanks (each on no line but the one to its shell) stand by it in counterflow to the process running left to right:
-        // cooling water comes in from the right below and leaves at the left above; steam comes in from the right above and its condensate leaves at the left below.
+        // Keep a utility branch next to its exchanger, outside the process ranking.
         var lift=new int[n];var lone=new boolean[n];
         for (int i=0;i<n;i++) {
             final int k=i;
@@ -88,14 +126,28 @@ public final class GraphicLayout {
             var line=lines.get(0);
             boolean supply=line.from()==i;
             int hx=supply ? line.to() : line.from();
-            if (nodes.get(hx).type()!=DeviceType.HEAT_EXCHANGER || line.pipes().isEmpty() || side(nodes.get(hx),supply ? line.pipes().getLast() : line.pipes().getFirst())==0) continue;
+            if (!line.directed() || nodes.get(hx).type()!=DeviceType.HEAT_EXCHANGER || !utility(graph,line)) continue;
             layer[i]=layer[hx]+(supply ? 1 : -1);
-            lift[i]=(supply ? -1 : 1)*(heating(graph,hx) ? -1 : 1);
+            lift[i]=supply ? -1 : 1;
+        }
+        // An unconfirmed branch belongs beside its connected machine and cannot advance the process.
+        var anchored=new boolean[n];
+        for (var e:process) anchored[e.from()]=anchored[e.to()]=true;
+        for (int i=0;i<n;i++) if (lift[i]!=0) anchored[i]=true;
+        var queue=new ArrayDeque<Integer>();
+        for (int i:order) if (anchored[i]) queue.add(i);
+        while (!queue.isEmpty()) {
+            int i=queue.remove();
+            for (var e:graph.edges()) {
+                int other=e.from()==i ? e.to() : e.to()==i ? e.from() : -1;
+                if (other<0 || anchored[other]) continue;
+                anchored[other]=true;layer[other]=layer[i];queue.add(other);
+            }
         }
         int first=Arrays.stream(layer).min().orElse(0);
         for (int i=0;i<n;i++) layer[i]-=first;
         int last=Arrays.stream(layer).max().orElse(0);
-        for (int i=0;i<n;i++) { final int k=i;if (graph.edges().stream().noneMatch(e->e.from()==k || e.to()==k)) layer[i]=last+1; }
+        for (int i=0;i<n;i++) if (lone[i]) layer[i]=last+1;
         int layers=Arrays.stream(layer).max().orElse(0)+1;
         // Columns two slots apart, one more on each side of a column holding an exchanger, whose long symbol reaches a slot either way.
         var wide=new boolean[layers];
@@ -112,7 +164,7 @@ public final class GraphicLayout {
             int centre=Math.max(1,(rows-4)/2);
             for (int l=0;l<layers && fits;l++) {
                 var in=new ArrayList<Integer>();
-                for (int i=0;i<n;i++) if (layer[i]==l) in.add(i);
+                for (int i:order) if (layer[i]==l) in.add(i);
                 if (in.isEmpty()) continue;
                 // Where each device's neighbours already stand, the main line's devices at the middle row.
                 var bary=new double[n];
@@ -142,6 +194,11 @@ public final class GraphicLayout {
                 }
             }
             if (fits) return new Result(n,x,y);
+            if (gap==0) {
+                var wanted=new int[n][];
+                for (int i=0;i<n;i++) wanted[i]=new int[]{left+column[layer[i]],centre+lift[i]*3};
+                return pack(graph,wanted,cols,rows,false);
+            }
         }
         return null;
     }
@@ -181,22 +238,6 @@ public final class GraphicLayout {
         return pipe.getY()!=node.root().getY() ? 1 : 0;
     }
 
-    /** Whether exchanger {@code hx} heats with steam on its shell (else it cools). */
-    public static boolean heating(PlantTopologyScanner.Graph graph,int hx) {
-        for (var e:graph.edges()) if ((e.from()==hx || e.to()==hx) && !e.pipes().isEmpty() && e.fluid().contains("steam")
-            && side(graph.nodes().get(hx),e.from()==hx ? e.pipes().getFirst() : e.pipes().getLast())==1) return true;
-        return false;
-    }
-
-    /**
-     * The rule ({@link #meets}) for the end of a line at the gauge {@code node} whose pipe ends at {@code pipe}: an exchanger's process passes across
-     * it; cooling water meets its shell from below and leaves upward (it warms and rises), steam from above and its condensate leaves downward.
-     */
-    public static int rule(PlantTopologyScanner.Node node,net.minecraft.core.BlockPos pipe,boolean heating) {
-        int side=side(node,pipe);
-        return side==1 ? (heating ? 12 : 13) : side;
-    }
-
     /** Rows a gauge's symbol reaches above its slot: a gauge's 11 px symbol sits on its 4.4 px tag plate over two 8 px slots; a reaction tower stands 24 px tall. */
     private static int above(DeviceType type) { return type.tall() ? 3 : 1; }
 
@@ -206,72 +247,20 @@ public final class GraphicLayout {
         return by>=ay ? by-ay<1+above(at) : ay-by<1+above(bt);
     }
 
-    /** Ranks the values into lines (equal values share one) and spaces the lines over {@code size} slots, two apart when they fit. */
-    static int[] spread(double[] v,int size) {
-        int n=v.length;
-        var order=new Integer[n];
-        for (int i=0;i<n;i++) order[i]=i;
-        Arrays.sort(order,Comparator.comparingDouble(i->v[i]));
-        var rank=new int[n];
-        int k=0;
-        for (int j=0;j<n;j++) { if (j>0 && v[order[j]]-v[order[j-1]]>0) k++; rank[order[j]]=k; }
-        k++;
-        var at=new int[n];
-        if (k>size) {
-            // ponytail: more lines than slots squeezes them proportionally to their position; neighbours then share slots and settle() moves them apart.
-            double min=v[order[0]],max=v[order[n-1]];
-            for (int i=0;i<n;i++) at[i]=max-min<1e-9 ? (size-1)/2 : (int)Math.round((v[i]-min)/(max-min)*(size-1));
-            return at;
-        }
-        int step=2*k-1<=size ? 2 : 1,offset=(size-((k-1)*step+1))/2;
-        for (int i=0;i<n;i++) at[i]=offset+rank[i]*step;
-        return at;
-    }
-
-    /**
-     * The columns, knowing the rows: a column is two slots after the one before it when they hold gauges on a common row (the line between them needs a slot),
-     * else one. When that does not fit, every column is spread evenly as {@link #spread} does.
-     */
-    static int[] columns(double[] v,int[] row,int size) {
-        int n=v.length;
-        var order=new Integer[n];
-        for (int i=0;i<n;i++) order[i]=i;
-        Arrays.sort(order,Comparator.comparingDouble(i->v[i]));
-        var clusters=new ArrayList<List<Integer>>();
-        for (int j=0;j<n;j++) {
-            if (j==0 || v[order[j]]-v[order[j-1]]>0) clusters.add(new ArrayList<>());
-            clusters.getLast().add(order[j]);
-        }
-        var at=new int[n];
-        int col=0;
-        Set<Integer> before=Set.of();
-        for (int c=0;c<clusters.size();c++) {
-            var rows=new HashSet<Integer>();
-            for (int i:clusters.get(c)) rows.add(row[i]);
-            if (c>0) col+=rows.stream().anyMatch(before::contains) ? 2 : 1;
-            for (int i:clusters.get(c)) at[i]=col;
-            before=rows;
-        }
-        if (col+1>size) return spread(v,size);
-        int offset=(size-(col+1))/2;
-        for (int i=0;i<n;i++) at[i]+=offset;
-        return at;
-    }
-
-    private static List<Integer> rootOrder(PlantTopologyScanner.Graph graph) {
+    private static List<Integer> tagOrder(PlantTopologyScanner.Graph graph) {
         var order=new ArrayList<Integer>();
         for (int i=0;i<graph.nodes().size();i++) order.add(i);
-        order.sort(Comparator.comparing(i->graph.nodes().get(i).root()));
+        order.sort(Comparator.comparing(i->graph.nodes().get(i).tag()));
         return order;
     }
 
-    /** Keep gauges inside the board and clear of one another. If the projected slots fragment the space, pack from the bottom edge, largest gauges first. */
+    /** Keep gauges inside the board and clear of one another. If the preferred slots fragment the space, pack from the bottom edge, largest gauges first. */
     private static Result pack(PlantTopologyScanner.Graph graph,int[][] wanted,int cols,int rows,boolean compact) {
         int n=wanted.length;
         var x=new int[n];var y=new int[n];
         var placed=new ArrayList<Integer>();
         var nodes=graph.nodes();
-        var order=rootOrder(graph);
+        var order=tagOrder(graph);
         if (compact) order.sort(Comparator.<Integer>comparingInt(i->-(1+above(nodes.get(i).type()))*(nodes.get(i).type().wide() ? 4 : 2))
             .thenComparingInt(i->-above(nodes.get(i).type())).thenComparingInt(i->wanted[i][1]).thenComparingInt(i->wanted[i][0]));
         for (int i:order) {
@@ -296,7 +285,7 @@ public final class GraphicLayout {
         int n=wanted.length;
         var x=new int[n];var y=new int[n];
         var taken=new boolean[cols][rows];
-        for (int i:rootOrder(graph)) {
+        for (int i:tagOrder(graph)) {
             int bx=wanted[i][0],by=wanted[i][1];
             if (taken[bx][by]) {
                 int bestX=-1,bestY=-1,best=Integer.MAX_VALUE;
@@ -320,46 +309,6 @@ public final class GraphicLayout {
      */
     public static List<int[]> route(int cols,int rows,int[] x,int[] y,int[][] edges) { return route(cols,rows,x,y,edges,new int[edges.length][]); }
 
-    /**
-     * Maps a pipe run onto the slot grid the way {@link #layout} placed the devices (piecewise linear between the devices' positions along each
-     * axis), so a line can follow the real pipe. Returns the slots as x, y pairs, gaps between neighbouring pipes filled in straight.
-     */
-    public static int[] guide(Direction facing,List<net.minecraft.core.BlockPos> roots,int[] x,int[] y,int cols,int rows,List<net.minecraft.core.BlockPos> pipes) {
-        var right=facing.getCounterClockWise();
-        int n=roots.size();
-        var s=new double[n];var t=new double[n];
-        for (int i=0;i<n;i++) { s[i]=along(roots.get(i),right);t[i]=-along(roots.get(i),facing); }
-        var cells=new ArrayList<Integer>();
-        for (var p:pipes) {
-            int cx=Math.clamp(Math.round(map(s,x,along(p,right))),0,cols-1),cy=Math.clamp(Math.round(map(t,y,-along(p,facing))),0,rows-1);
-            if (!cells.isEmpty()) {
-                int px=cells.get(cells.size()-2),py=cells.get(cells.size()-1);
-                if (px==cx && py==cy) continue;
-                // Neighbouring pipes differ along one axis, which maps to one slot axis: fill the gap straight.
-                while (px!=cx || py!=cy) {
-                    if (px!=cx) px+=Integer.signum(cx-px); else py+=Integer.signum(cy-py);
-                    cells.add(px);cells.add(py);
-                }
-            } else { cells.add(cx);cells.add(cy); }
-        }
-        return cells.stream().mapToInt(Integer::intValue).toArray();
-    }
-
-    private static double along(net.minecraft.core.BlockPos p,Direction d) { return p.getX()*d.getStepX()+p.getZ()*d.getStepZ(); }
-
-    /** The slot at world coordinate v: linear between the nearest devices on either side (their mean slot where several share a coordinate), half a slot per block beyond them. */
-    private static float map(double[] v,int[] slot,double at) {
-        var by=new TreeMap<Double,double[]>();
-        for (int i=0;i<v.length;i++) { var a=by.computeIfAbsent(v[i],k->new double[2]);a[0]+=slot[i];a[1]++; }
-        if (by.isEmpty()) return 0;
-        var lo=by.floorEntry(at);var hi=by.ceilingEntry(at);
-        if (lo==null) return (float)(hi.getValue()[0]/hi.getValue()[1]-(hi.getKey()-at)*.5);
-        if (hi==null) return (float)(lo.getValue()[0]/lo.getValue()[1]+(at-lo.getKey())*.5);
-        double a=lo.getValue()[0]/lo.getValue()[1],b=hi.getValue()[0]/hi.getValue()[1];
-        return (float)(hi.getKey().equals(lo.getKey()) ? a : a+(b-a)*(at-lo.getKey())/(hi.getKey()-lo.getKey()));
-    }
-
-    /** As {@link #route(int,int,int[],int[],int[][])}, each line kept to its guide's slots (from {@link #guide}) where it can: leaving them costs. */
     public static List<int[]> route(int cols,int rows,int[] x,int[] y,int[][] edges,int[][] guides) { return route(cols,rows,x,y,edges,guides,null); }
 
     /**
@@ -481,12 +430,16 @@ public final class GraphicLayout {
         for (var e:graph.edges()) in[e.to()]++;
         var order=new ArrayList<Integer>();
         var done=new boolean[n];
+        var tags=tagOrder(graph);
+        var fed=new boolean[n];
         while (order.size()<n) {
             int next=-1;
-            for (int i=0;i<n && next<0;i++) if (!done[i] && in[i]==0) next=i;
-            for (int i=0;i<n && next<0;i++) if (!done[i]) next=i;
+            for (int i:tags) if (next<0 && !done[i] && in[i]==0) next=i;
+            // Break a recycle where the feed enters it, before considering an arbitrary tag.
+            for (int i:tags) if (next<0 && !done[i] && fed[i]) next=i;
+            for (int i:tags) if (next<0 && !done[i]) next=i;
             done[next]=true;order.add(next);
-            for (var e:graph.edges()) if (e.from()==next) in[e.to()]--;
+            for (var e:graph.edges()) if (e.from()==next) { in[e.to()]--;fed[e.to()]=true; }
         }
         return order;
     }

@@ -17,7 +17,8 @@ import java.util.Map;
 import net.createkombinat.block.InstrumentBoardBlock;
 import net.createkombinat.block.entity.InstrumentBoardBlockEntity;
 import net.createkombinat.block.entity.InstrumentBoardBlockEntity.GraphNode;
-import net.createkombinat.dcs.GraphicLayout;
+import net.createkombinat.dcs.GraphicRoutes;
+import net.createkombinat.dcs.PlantTopologyScanner;
 import net.createkombinat.dcs.NixieText;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -314,12 +315,9 @@ public class InstrumentBoardRenderer extends SafeBlockEntityRenderer<InstrumentB
         if (type.tall())
             // A reaction tower (and the other reactors) stands two rows tall, up into the row above; the layout keeps that row free.
             quad(pose,buffers,type==net.createkombinat.dcs.DeviceType.REACTION_TOWER ? TOWER : 0,x-4.5f/16,sy-size/2,x+4.5f/16,sy-size/2+24f/16,z,-1,.25f,.75f,0,1);
-        // An exchanger is a long shell and tube, a slot out either side, centred on its line; one heating with steam takes it in at the right above,
-        // its nozzles mirroring those of one cooled from below.
-        else if (type.wide()) {
-            boolean steam=heating(be,index);
-            quad(pose,buffers,EXCHANGER,x-12f/16,y-6f/16,x+12f/16,y+6f/16,z,-1,steam ? 2 : 0,steam ? 0 : 2,0,1);
-        }
+        // An exchanger's tube runs left to right; the shell has its supply at the right below and return at the left above.
+        else if (type.wide())
+            quad(pose,buffers,EXCHANGER,x-12f/16,y-6f/16,x+12f/16,y+6f/16,z,-1,0,2,0,1);
         else symbol(pose,buffers,type==net.createkombinat.dcs.DeviceType.STIRRED_TANK ? STIRRED : type.ordinal(),x,sy,size,z);
         if ((type==net.createkombinat.dcs.DeviceType.TANK || type==net.createkombinat.dcs.DeviceType.STIRRED_TANK) && !Float.isNaN(node.fill) && node.fill>0) {
             // The tank cell's inside runs from 8 to 24 px across and 11 to 27 px down of its 32.
@@ -352,48 +350,20 @@ public class InstrumentBoardRenderer extends SafeBlockEntityRenderer<InstrumentB
 
 
 
-    private static final java.util.WeakHashMap<InstrumentBoardBlockEntity,Map.Entry<String,List<int[]>>> ROUTES=new java.util.WeakHashMap<>();
+    private static final java.util.WeakHashMap<InstrumentBoardBlockEntity,Map.Entry<List<?>,List<int[]>>> ROUTES=new java.util.WeakHashMap<>();
 
     /** The lines' routes, worked out again only when the gauges or the connections change. */
     private static List<int[]> routes(InstrumentBoardBlockEntity be) {
         int n=be.nodes.size();
         var x=new int[n];var y=new int[n];
         for (int i=0;i<n;i++) { x[i]=be.nodes.get(i).slotX;y[i]=be.nodes.get(i).slotY; }
-        var edges=new int[be.edges.size()][];
-        for (int e=0;e<edges.length;e++) edges[e]=new int[]{be.edges.get(e).from(),be.edges.get(e).to()};
-        var key=be.cols()+"x"+be.rows()+Arrays.toString(x)+Arrays.toString(y)+Arrays.deepToString(edges)+be.edges.stream().map(e->e.pipes().hashCode()).toList();
+        var nodes=be.nodes.stream().map(g->g.info).toList();
+        var key=List.of(be.cols(),be.rows(),Arrays.toString(x),Arrays.toString(y),nodes,
+            be.edges.stream().map(e->List.of(e.from(),e.to(),e.directed(),List.copyOf(e.pipes()))).toList());
         var cached=ROUTES.get(be);
-        if (cached==null || !cached.getKey().equals(key)) {
-            // The board lays the plant out by its flow, not as a map: a line is not held to its pipe's course, but one closing a loop keeps to a frame above.
-            var tall=new boolean[n];
-            for (int i=0;i<n;i++) tall[i]=be.nodes.get(i).info.type().tall();
-            var guides=GraphicLayout.loops(be.rows(),x,y,tall,edges);
-            var axes=new int[edges.length][];
-            for (int e=0;e<edges.length;e++) {
-                var pipes=be.edges.get(e).pipes();
-                axes[e]=pipes.isEmpty() ? null : new int[]{GraphicLayout.rule(be.nodes.get(edges[e][1]).info,pipes.getLast(),heating(be,edges[e][1])),GraphicLayout.rule(be.nodes.get(edges[e][0]).info,pipes.getFirst(),heating(be,edges[e][0]))};
-            }
-            // Lines share board slots only where their pipes meet; separate nozzles on one machine get separate lines.
-            var joined=new boolean[edges.length][edges.length];
-            for (int a=0;a<edges.length;a++) for (int b=0;b<edges.length;b++)
-                joined[a][b]=a==b || !java.util.Collections.disjoint(be.edges.get(a).pipes(),be.edges.get(b).pipes());
-            // A line to an exchanger's shell ends at its nozzle, a slot off its centre: the supply at the right, the return at the left.
-            var wide=new boolean[n];
-            for (int i=0;i<n;i++) wide[i]=be.nodes.get(i).info.type().wide();
-            var ends=new int[edges.length][];
-            for (int e=0;e<edges.length;e++) {
-                if (axes[e]==null || axes[e][0]<10 && axes[e][1]<10) continue;
-                int to=edges[e][1],from=edges[e][0];
-                ends[e]=new int[]{x[to]+(axes[e][0]>=10 && wide[to] ? 1 : 0),y[to],x[from]-(axes[e][1]>=10 && wide[from] ? 1 : 0),y[from]};
-            }
-            ROUTES.put(be,cached=Map.entry(key,GraphicLayout.route(be.cols(),be.rows(),x,y,edges,guides,axes,tall,joined,wide,ends)));
-        }
+        if (cached==null || !cached.getKey().equals(key))
+            ROUTES.put(be,cached=Map.entry(key,GraphicRoutes.route(be.cols(),be.rows(),x,y,new PlantTopologyScanner.Graph(nodes,be.edges))));
         return cached.getValue();
-    }
-
-    /** Whether the board's exchanger {@code i} heats with steam on its shell. */
-    private static boolean heating(InstrumentBoardBlockEntity be,int i) {
-        return GraphicLayout.heating(new net.createkombinat.dcs.PlantTopologyScanner.Graph(be.nodes.stream().map(g->g.info).toList(),be.edges),i);
     }
 
 

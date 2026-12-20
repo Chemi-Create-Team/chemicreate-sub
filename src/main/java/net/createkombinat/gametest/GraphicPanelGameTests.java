@@ -36,7 +36,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
-/** The process graphic panel: joining, the plant scanner and the projection onto the slot grid. */
+/** The process graphic panel: joining, the plant scanner and the process diagram on the slot grid. */
 @GameTestHolder(CreateKombinat.MOD_ID)
 @PrefixGameTestTemplate(false)
 public class GraphicPanelGameTests {
@@ -144,7 +144,7 @@ public class GraphicPanelGameTests {
             h.assertTrue(screen.nodes.size()==2 && screen.edges.size()==1,"Before: two tanks and one line: "+screen.nodes.size()+" "+screen.edges.size());
             // Rebuilt: the line cut and a third tank linked beside the plant. Nobody calls update(): the board's own tick must find both.
             h.setBlock(CHAIN.south(5),Blocks.AIR);
-            var third=new BlockPos(5,2,0);
+            var third=new BlockPos(5,2,3);
             h.setBlock(third,AllBlocks.FLUID_TANK.getDefaultState());
             linkAt(h,third,own[0],own[1]);
             h.runAfterDelay(240,()->{
@@ -180,16 +180,12 @@ public class GraphicPanelGameTests {
     }
 
     @GameTest(template="test_petrochemical",timeoutTicks=20)
-    public static void projectionKeepsTheWorldsLeftToRightOnEveryFacingAndReportsTooFewSlots(GameTestHelper h) {
-        // Facing north the viewer's right is west: growing x runs right to left. Facing east the right is north: growing z runs right to left.
+    public static void layoutIgnoresWallFacingAndWorldCoordinatesAndReportsTooFewSlots(GameTestHelper h) {
         var north=GraphicLayout.layout(line(Direction.Axis.X,0,5,10),Direction.NORTH,6,4);
-        h.assertTrue(north.fits() && north.x()[0]>north.x()[1] && north.x()[1]>north.x()[2],"North: x runs right to left: "+java.util.Arrays.toString(north.x()));
-        var south=GraphicLayout.layout(line(Direction.Axis.X,0,5,10),Direction.SOUTH,6,4);
-        h.assertTrue(south.x()[0]<south.x()[1] && south.x()[1]<south.x()[2],"South: x runs left to right: "+java.util.Arrays.toString(south.x()));
-        var east=GraphicLayout.layout(line(Direction.Axis.Z,0,5,10),Direction.EAST,6,4);
-        h.assertTrue(east.x()[0]>east.x()[1] && east.x()[1]>east.x()[2],"East: z runs right to left: "+java.util.Arrays.toString(east.x()));
-        var west=GraphicLayout.layout(line(Direction.Axis.Z,0,5,10),Direction.WEST,6,4);
-        h.assertTrue(west.x()[0]<west.x()[1] && west.x()[1]<west.x()[2],"West: z runs left to right: "+java.util.Arrays.toString(west.x()));
+        for (var facing:Direction.Plane.HORIZONTAL) {
+            var other=GraphicLayout.layout(line(Direction.Axis.Z,60,-3,15),facing,6,4);
+            h.assertTrue(other.fits() && java.util.Arrays.equals(north.x(),other.x()) && java.util.Arrays.equals(north.y(),other.y()),"Stable slots facing "+facing);
+        }
         var stacked=GraphicLayout.layout(line(Direction.Axis.X,3,3,3,3),Direction.SOUTH,2,2);
         h.assertTrue(stacked.fits() && java.util.stream.IntStream.range(0,4).mapToObj(i->stacked.x()[i]+","+stacked.y()[i]).distinct().count()==4,"Four nodes at one spot fill four distinct slots");
         // Devices a block apart on a roomy board: no two gauges' symbols or tag plates overlap.
@@ -202,17 +198,16 @@ public class GraphicPanelGameTests {
     }
 
     @GameTest(template="test_petrochemical",timeoutTicks=20)
-    public static void undirectedLinesKeepTheProjectedPlantArrangement(GameTestHelper h) {
+    public static void undirectedLinesGroupNeighboursWithoutFlow(GameTestHelper h) {
         var nodes=List.of(
             new PlantTopologyScanner.Node(new BlockPos(2,0,-2),DeviceType.TANK,"TK-101",Items.AIR),
             new PlantTopologyScanner.Node(BlockPos.ZERO,DeviceType.TANK,"TK-102",Items.AIR),
             new PlantTopologyScanner.Node(new BlockPos(1,0,-1),DeviceType.TANK,"TK-103",Items.AIR));
         var edges=List.of(new PlantTopologyScanner.Edge(0,2,"",0,false,false,List.of()),new PlantTopologyScanner.Edge(2,1,"",0,false,false,List.of()));
-        var plain=GraphicLayout.layout(new PlantTopologyScanner.Graph(nodes,List.of()),Direction.SOUTH,16,12);
         var linked=GraphicLayout.layout(new PlantTopologyScanner.Graph(nodes,edges),Direction.SOUTH,16,12);
-        h.assertTrue(linked.fits() && linked.x()[1]<linked.x()[2] && linked.x()[2]<linked.x()[0] && linked.y()[1]<linked.y()[2] && linked.y()[2]<linked.y()[0],
-            "Adjacent blocks keep their projected order: "+java.util.Arrays.toString(linked.x())+java.util.Arrays.toString(linked.y()));
-        h.assertTrue(java.util.Arrays.equals(plain.x(),linked.x()) && java.util.Arrays.equals(plain.y(),linked.y()),"Unknown flow direction does not change projection");
+        h.assertTrue(linked.fits() && linked.x()[0]<linked.x()[2] && linked.x()[2]<linked.x()[1],"The middle device stands between its neighbours");
+        var moved=GraphicLayout.layout(new PlantTopologyScanner.Graph(line(Direction.Axis.Z,7,9,2).nodes(),edges.reversed()),Direction.NORTH,16,12);
+        h.assertTrue(java.util.Arrays.equals(moved.x(),linked.x()) && java.util.Arrays.equals(moved.y(),linked.y()),"Moving the plant keeps the pattern");
         h.succeed();
     }
 
@@ -223,28 +218,38 @@ public class GraphicPanelGameTests {
         var mixed=new java.util.ArrayList<>(directed);
         mixed.add(new PlantTopologyScanner.Edge(2,0,"",0,false,false,List.of()));
         mixed.add(new PlantTopologyScanner.Edge(3,1,"",0,false,false,List.of()));
-        var flow=GraphicLayout.layout(new PlantTopologyScanner.Graph(nodes,directed),Direction.SOUTH,16,8);
         var plan=GraphicLayout.layout(new PlantTopologyScanner.Graph(nodes,mixed),Direction.SOUTH,16,8);
-        h.assertTrue(plan.fits() && java.util.Arrays.equals(flow.x(),plan.x()) && java.util.Arrays.equals(flow.y(),plan.y()),"Unconfirmed edges do not change confirmed flow: "+java.util.Arrays.toString(plan.x())+java.util.Arrays.toString(plan.y()));
+        h.assertTrue(plan.fits() && plan.x()[0]<plan.x()[1] && plan.x()[1]<plan.x()[2] && plan.y()[0]==plan.y()[1] && plan.y()[1]==plan.y()[2],"Unconfirmed edges keep the main process order");
         h.succeed();
     }
 
     @GameTest(template="test_petrochemical",timeoutTicks=20)
-    public static void projectionTiesUseRootsAndAnEmptyBoardFits(GameTestHelper h) {
+    public static void unknownConnectionBetweenTwoTrainsPreservesOrderWithoutAddingAnArrow(GameTestHelper h) {
+        var nodes=line(Direction.Axis.X,15,0,10,5).nodes();
+        var edges=List.of(new PlantTopologyScanner.Edge(0,1,"",0,false,true,List.of()),
+            new PlantTopologyScanner.Edge(2,1,"",0,false,false,List.of()),
+            new PlantTopologyScanner.Edge(2,3,"",0,false,true,List.of()));
+        var plan=GraphicLayout.layout(new PlantTopologyScanner.Graph(nodes,edges),Direction.SOUTH,16,8);
+        h.assertTrue(plan.x()[0]<plan.x()[1] && plan.x()[1]<plan.x()[2] && plan.x()[2]<plan.x()[3] && !edges.get(1).directed(),"The two runs remain adjacent across an unknown connection");
+        h.succeed();
+    }
+
+    @GameTest(template="test_petrochemical",timeoutTicks=20)
+    public static void layoutTiesUseTagsAndAnEmptyBoardFits(GameTestHelper h) {
         var nodes=List.of(
             new PlantTopologyScanner.Node(new BlockPos(0,0,0),DeviceType.TANK,"TK-101",Items.AIR),
             new PlantTopologyScanner.Node(new BlockPos(0,1,0),DeviceType.TANK,"TK-102",Items.AIR),
             new PlantTopologyScanner.Node(new BlockPos(0,2,0),DeviceType.TANK,"TK-103",Items.AIR));
         var first=GraphicLayout.layout(new PlantTopologyScanner.Graph(nodes,List.of()),Direction.SOUTH,8,6);
         var reversed=GraphicLayout.layout(new PlantTopologyScanner.Graph(nodes.reversed(),List.of()),Direction.SOUTH,8,6);
-        for (int i=0;i<nodes.size();i++) h.assertTrue(first.x()[i]==reversed.x()[nodes.size()-1-i] && first.y()[i]==reversed.y()[nodes.size()-1-i],"A root keeps its slot when scan indices change");
+        for (int i=0;i<nodes.size();i++) h.assertTrue(first.x()[i]==reversed.x()[nodes.size()-1-i] && first.y()[i]==reversed.y()[nodes.size()-1-i],"A tag keeps its slot when scan indices change");
         var empty=GraphicLayout.layout(new PlantTopologyScanner.Graph(List.of(),List.of()),Direction.SOUTH,2,2);
         h.assertTrue(empty.fits() && empty.required()==0 && empty.x().length==0 && empty.y().length==0,"An empty 2x2 grid fits");
         h.succeed();
     }
 
     @GameTest(template="test_petrochemical",timeoutTicks=20)
-    public static void projectionPacksWideAndTallGaugesBeforeCrowding(GameTestHelper h) {
+    public static void layoutPacksWideAndTallGaugesBeforeCrowding(GameTestHelper h) {
         var nodes=List.of(
             new PlantTopologyScanner.Node(new BlockPos(0,0,0),DeviceType.HEAT_EXCHANGER,"HX-101",Items.AIR),
             new PlantTopologyScanner.Node(new BlockPos(0,1,0),DeviceType.REACTION_TOWER,"RT-101",Items.AIR),
@@ -276,7 +281,7 @@ public class GraphicPanelGameTests {
     }
 
     @GameTest(template="test_petrochemical",timeoutTicks=20)
-    public static void boardKeepsThePlantsArrangementWithRoomForLinesAndLinesNeitherOverlapNorCrossGauges(GameTestHelper h) {
+    public static void boardKeepsTheProcessOrderWithRoomForLinesAndLinesNeitherOverlapNorCrossGauges(GameTestHelper h) {
         // Three tanks in a row along x and a fourth further away (north): facing south, x runs left to right and north is up.
         var nodes=new java.util.ArrayList<PlantTopologyScanner.Node>();
         for (int i=0;i<3;i++) nodes.add(new PlantTopologyScanner.Node(new BlockPos(10-i*5,0,0),DeviceType.TANK,"TK-"+(101+i),Items.AIR));
@@ -302,8 +307,17 @@ public class GraphicPanelGameTests {
         var cooled=new PlantTopologyScanner.Graph(hx,List.of(edge.apply(0,1),edge.apply(1,2),water.apply(3,1),water.apply(1,4)));
         var c=GraphicLayout.layout(cooled,Direction.SOUTH,16,10);
         h.assertTrue(c.fits() && c.x()[1]-c.x()[0]>=3 && c.x()[2]-c.x()[1]>=3 && c.x()[3]>c.x()[1] && c.y()[3]<c.y()[1] && c.x()[4]<c.x()[1] && c.y()[4]>c.y()[1],"Cooling water in at the right below, out at the left above, the long exchanger a slot further from its neighbours: "+java.util.Arrays.toString(c.x())+java.util.Arrays.toString(c.y()));
-        h.assertTrue(GraphicLayout.rule(hx.get(1),shell.getLast(),false)==13 && GraphicLayout.rule(hx.get(1),shell.getLast(),true)==12 && GraphicLayout.rule(hx.get(1),new BlockPos(3,0,0),false)==0,"Water meets the shell from below, steam from above, the process across");
-        // Gauges 0 and 1 with gauge 2 between them, and gauges 3 and 4 a row above: neither line may run over gauge 2 or share a slot with the other.
+        var loop=new java.util.ArrayList<>(cooled.edges());
+        loop.add(edge.apply(2,0));
+        loop.add(edge.apply(5,0));
+        var train=new java.util.ArrayList<>(hx);
+        train.set(0,new PlantTopologyScanner.Node(BlockPos.ZERO,DeviceType.REACTOR,"R-101",Items.AIR));
+        train.add(new PlantTopologyScanner.Node(new BlockPos(10,0,0),DeviceType.TANK,"TK-101",Items.AIR));
+        var recycled=GraphicLayout.layout(new PlantTopologyScanner.Graph(train,loop),Direction.WEST,20,12);
+        h.assertTrue(recycled.x()[5]<recycled.x()[0] && recycled.x()[0]<recycled.x()[1] && recycled.x()[1]<recycled.x()[2],"A return to the reactor keeps the exchanger between reactor and separator");
+        var steam=cooled.edges().stream().map(e->e.live("create_kombinat:steam",100,true)).toList();
+        var running=GraphicLayout.layout(new PlantTopologyScanner.Graph(hx,steam),Direction.NORTH,16,10);
+        h.assertTrue(java.util.Arrays.equals(c.x(),running.x()) && java.util.Arrays.equals(c.y(),running.y()),"Exchanger pattern ignores current fluid and activity");
         var routes=GraphicLayout.route(6,4,new int[]{0,4,2,0,4},new int[]{1,1,1,2,2},new int[][]{{0,1},{3,4}});
         var seen=new java.util.HashSet<Long>();
         for (int i=0;i<routes.get(0).length;i+=2) {
@@ -314,16 +328,8 @@ public class GraphicPanelGameTests {
         // A feed and a return between two gauges on the top row: the return goes round below, clear of the tag plates hanging under the gauges.
         var back=GraphicLayout.route(5,4,new int[]{1,3},new int[]{3,3},new int[][]{{0,1},{1,0}},new int[2][],null,new boolean[2]).get(1);
         for (int i=0;i+3<back.length;i+=2) h.assertTrue(back[i+1]!=2 || back[i+3]!=2,"The return runs under the plates: "+java.util.Arrays.toString(back));
-        // A pipe from the first tank to the third that loops out north beyond TK-104: its line follows the loop over TK-104.
-        var loop=new java.util.ArrayList<BlockPos>();
-        for (int z=-1;z>=-11;z--) loop.add(new BlockPos(10,0,z));
-        for (int x=9;x>=0;x--) loop.add(new BlockPos(x,0,-11));
-        for (int z=-10;z<=-1;z++) loop.add(new BlockPos(0,0,z));
-        var guide=GraphicLayout.guide(Direction.SOUTH,nodes.stream().map(PlantTopologyScanner.Node::root).toList(),plan.x(),plan.y(),16,8,loop);
-        var follow=GraphicLayout.route(16,8,plan.x(),plan.y(),new int[][]{{0,2}},new int[][]{guide}).get(0);
-        int top=0;
-        for (int i=1;i<follow.length;i+=2) top=Math.max(top,follow[i]);
-        h.assertTrue(top>plan.y()[3],"The line follows its pipe's loop over TK-104: "+java.util.Arrays.toString(follow));
+        var recycle=GraphicLayout.loops(8,plan.x(),plan.y(),new boolean[4],new int[][]{{2,0}});
+        h.assertTrue(recycle[0]!=null && recycle[0].length>0,"Return path uses the diagram loop lane");
         h.succeed();
     }
 
