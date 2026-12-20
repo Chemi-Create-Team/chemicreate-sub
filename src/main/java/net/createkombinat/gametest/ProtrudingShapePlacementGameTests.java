@@ -1,0 +1,99 @@
+package net.createkombinat.gametest;
+
+import com.simibubi.create.AllBlocks;
+import com.simibubi.create.content.fluids.pipes.AxisPipeBlock;
+import net.createkombinat.CreateKombinat;
+import net.createkombinat.block.FractionatingColumnBlock;
+import net.createkombinat.chemistry.DistillationProfile;
+import net.createkombinat.registry.CEDistillation;
+import net.createkombinat.registry.CEHeating;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+@GameTestHolder(CreateKombinat.MOD_ID) @PrefixGameTestTemplate(false)
+public class ProtrudingShapePlacementGameTests {
+    private static final BlockPos BASE = new BlockPos(3, 2, 3);
+
+    private static InteractionResult place(GameTestHelper h, ItemStack stack, BlockPos clicked, Direction face) {
+        var player = h.makeMockPlayer(GameType.SURVIVAL);
+        GameType.SURVIVAL.updatePlayerAbilities(player.getAbilities());
+        player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+        var pos = h.absolutePos(clicked);
+        var hit = new BlockHitResult(Vec3.atCenterOf(pos).add(Vec3.atLowerCornerOf(face.getNormal()).scale(.5)), face, pos, false);
+        return stack.getItem().useOn(new UseOnContext(player, InteractionHand.MAIN_HAND, hit));
+    }
+
+    @GameTest(template = "test_fractionation")
+    public static void valvePlateBlocksPlacementWithoutConsumingItems(GameTestHelper h) {
+        for (Direction.Axis axis : Direction.Axis.values()) {
+            h.setBlock(BASE, CEHeating.SMART_PIPE.get().defaultBlockState().setValue(AxisPipeBlock.AXIS, axis));
+            Direction plate = axis == Direction.Axis.Y ? Direction.NORTH : Direction.UP;
+            var stack = new ItemStack(Blocks.STONE, 2);
+            h.assertTrue(place(h, stack, BASE, plate) == InteractionResult.FAIL, "The protruding plate prevents placement for axis " + axis);
+            h.assertTrue(h.getBlockState(BASE.relative(plate)).isAir() && stack.getCount() == 2, "Rejected placement leaves the target and stack intact");
+            Direction pipe = axis == Direction.Axis.X ? Direction.EAST : axis == Direction.Axis.Y ? Direction.UP : Direction.SOUTH;
+            var pipeStack = new ItemStack(AllBlocks.FLUID_PIPE.get(), 2);
+            h.assertTrue(place(h, pipeStack, BASE, pipe).consumesAction() && pipeStack.getCount() == 1, "A pipe still fits at the valve's axial connection");
+            h.setBlock(BASE.relative(pipe), Blocks.AIR);
+        }
+        h.succeed();
+    }
+
+    @GameTest(template = "test_fractionation")
+    public static void towerSlopesBlockSideAndDiagonalPlacement(GameTestHelper h) {
+        h.setBlock(BASE, CEDistillation.COLUMN.get().defaultBlockState().setValue(FractionatingColumnBlock.SECTION, FractionatingColumnBlock.Section.TOP));
+        var stack = new ItemStack(Blocks.STONE, 3);
+        h.assertTrue(place(h, stack, BASE, Direction.WEST) == InteractionResult.FAIL, "The side slope blocks a full block");
+        h.assertTrue(h.getBlockState(BASE.west()).isAir() && stack.getCount() == 3, "Side placement consumes nothing");
+        var diagonal = BASE.north().west();
+        h.setBlock(diagonal.below(), Blocks.STONE);
+        h.assertTrue(place(h, stack, diagonal.below(), Direction.UP) == InteractionResult.FAIL, "The diagonal slope blocks placement from another support");
+        h.assertTrue(h.getBlockState(diagonal).isAir() && stack.getCount() == 3, "Diagonal placement consumes nothing");
+        h.assertTrue(place(h, stack, BASE, Direction.UP).consumesAction() && stack.getCount() == 2, "The unoccupied cell above the tower remains usable");
+        h.assertTrue(h.getBlockState(BASE.above()).is(Blocks.STONE), "Allowed placement sets the block");
+        h.succeed();
+    }
+
+    @GameTest(template = "test_fractionation")
+    public static void washCoolerAcceptsFrontPipesOnlyAtPorts(GameTestHelper h) {
+        var cooler = net.createkombinat.registry.CEProcessBlocks.DIRECT_CONTACT_COOLER.get().defaultBlockState()
+            .setValue(net.createkombinat.block.DirectContactCoolerBlock.FACING, Direction.WEST);
+        for (int i = 0; i < 4; i++) h.setBlock(BASE.above(i), cooler);
+        var stack = new ItemStack(AllBlocks.FLUID_PIPE.get(), 4);
+        h.assertTrue(place(h, stack, BASE.above(2), Direction.WEST) == InteractionResult.FAIL, "Middle has no port");
+        h.assertTrue(place(h, stack, BASE, Direction.SOUTH) == InteractionResult.FAIL, "Side wall has no port");
+        for (int i : new int[]{0, 1, 3})
+            h.assertTrue(place(h, stack, BASE.above(i), Direction.WEST).consumesAction(), "Front pipe on layer " + i);
+        h.assertTrue(stack.getCount() == 1, "Only three pipes used");
+        h.succeed();
+    }
+
+    @GameTest(template = "test_fractionation")
+    public static void towerPortsAllowConnectedPipes(GameTestHelper h) {
+        var owner = DistillationGameTests.build(h.getLevel(), h.absolutePos(BASE), 1, DistillationProfile.AIR_HEIGHT);
+        h.assertTrue(owner.ready(), "The air column is formed");
+        var stack = new ItemStack(AllBlocks.FLUID_PIPE.get(), 5);
+        for (Direction port : new Direction[]{Direction.NORTH, Direction.WEST, Direction.EAST}) {
+            var layer = port == Direction.EAST ? BASE.above(DistillationProfile.feedLayer(DistillationProfile.AIR_HEIGHT)) : BASE;
+            h.assertTrue(DistillationGameTests.port(owner, 0, layer.getY() - BASE.getY(), 0, port) != null, "The fixture has the declared " + port + " port");
+            h.assertTrue(place(h, stack, layer, port).consumesAction(), "A pipe fits on the " + port + " port despite the tower casing");
+            h.assertTrue(h.getBlockState(layer.relative(port)).is(AllBlocks.FLUID_PIPE.get()), "The legitimate pipe is placed");
+        }
+        h.assertTrue(stack.getCount() == 2, "Each permitted placement consumes one item");
+        h.assertTrue(place(h, stack, BASE, Direction.SOUTH) == InteractionResult.FAIL && stack.getCount() == 2,
+            "A pipe cannot overlap the casing on a face without a connection");
+        h.succeed();
+    }
+}

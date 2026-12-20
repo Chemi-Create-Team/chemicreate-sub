@@ -31,6 +31,7 @@
     "GlassPipeShapeMixin",
     "PipeFlowFacesMixin",
     "PlantTankItemMixin",
+    "BlockItemPlacementMixin",
     "GameTestRegistryMixin",
     "GameTestShutdownMixin",
     "LivingEntityMixin",
