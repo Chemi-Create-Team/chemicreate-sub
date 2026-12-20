@@ -446,7 +446,11 @@ public class RadiatorBlockEntity extends KineticBlockEntity implements GoggleSpe
             return net.createkombinat.mixture.GasMixturePort.withLegacyOutlet(port,be.owner());
         });
     }
-    @Override public boolean addToGoggleTooltip(List<Component> lines,boolean shift) { return true; }
+    @Override public boolean addToGoggleTooltip(List<Component> lines,boolean shift) {
+        if (owner() != null) return false; // ProcessGoggles renders the assembled tower through its owner.
+        GoggleSpec.render(lines, GoggleSpec.unformed(), shift);
+        return !lines.isEmpty();
+    }
 
     @Override public GoggleSpec.Readout readout() {
         var root = owner();

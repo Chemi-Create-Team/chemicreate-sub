@@ -31,10 +31,11 @@ public class GoggleOverlayMixin {
 
     @WrapOperation(method = "renderOverlay", at = @At(value = "INVOKE", target = "Lcom/simibubi/create/api/equipment/goggles/IHaveGoggleInformation;addToGoggleTooltip(Ljava/util/List;Z)Z"))
     private static boolean createKombinat$indent(IHaveGoggleInformation goggles, List<Component> tooltip, boolean sneaking, Operation<Boolean> original) {
-        boolean result = original.call(goggles, tooltip, sneaking);
+        original.call(goggles, tooltip, sneaking);
         if (goggles instanceof BlockEntity source) ProcessGoggles.add(source, tooltip, sneaking);
         tooltip.replaceAll(line -> line.getString().isEmpty() || line.getString().startsWith(" ") ? line : Component.literal("    ").append(line));
-        return result || !tooltip.isEmpty();
+        // Create removes a separator when this returns true, but only adds it for nonempty lists.
+        return !tooltip.isEmpty();
     }
 
     @WrapOperation(method = "renderOverlay", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphics;guiWidth()I"))

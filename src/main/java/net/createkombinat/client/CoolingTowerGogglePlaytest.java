@@ -1,0 +1,144 @@
+package net.createkombinat.client;
+
+import com.simibubi.create.AllItems;
+import java.util.List;
+import net.createkombinat.CreateKombinat;
+import net.createkombinat.block.entity.RadiatorBlockEntity;
+import net.createkombinat.registry.CEProcessBlocks;
+import net.minecraft.client.CameraType;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.tutorial.TutorialSteps;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.LevelSettings;
+import net.minecraft.world.level.WorldDataConfiguration;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.levelgen.WorldOptions;
+import net.minecraft.world.level.levelgen.presets.WorldPresets;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+/** Opt-in smoke test of the actual Create goggles HUD on newly placed cooling towers. */
+@EventBusSubscriber(modid = CreateKombinat.MOD_ID, value = Dist.CLIENT)
+public final class CoolingTowerGogglePlaytest {
+    private static final boolean ENABLED = Boolean.getBoolean("kombinat.coolingTowerGogglePlaytest");
+    private static final Logger LOG = LoggerFactory.getLogger(CoolingTowerGogglePlaytest.class);
+    private static final ResourceLocation GOGGLE_LAYER = ResourceLocation.fromNamespaceAndPath("create", "goggle_info");
+    private static final List<BlockPos> POSITIONS = List.of(new BlockPos(0, -60, 0), new BlockPos(8, -60, 0));
+    private static final int FRAME_COUNT = 30, LOOK_TICKS = 20, TIMEOUT = 1200;
+    private static int phase, ticks, target, frames, lookTicks;
+    private static volatile boolean placed;
+    private static volatile RuntimeException failure;
+
+    private CoolingTowerGogglePlaytest() { }
+
+    private static Block tower(int index) {
+        return index == 0 ? CEProcessBlocks.COOLER_RADIATOR.get() : CEProcessBlocks.OPEN_COOLING_RADIATOR.get();
+    }
+
+    @SubscribeEvent public static void tick(ClientTickEvent.Post event) {
+        if (!ENABLED || phase < 0) return;
+        Minecraft mc = Minecraft.getInstance();
+        if (failure != null) throw failure;
+        if (++ticks > TIMEOUT) throw new IllegalStateException("Cooling tower goggles timed out in phase " + phase + ", target " + target + ", HUD frames " + frames);
+        if (phase == 0 && mc.screen instanceof TitleScreen && mc.getOverlay() == null) {
+            phase = 1;ticks = 0;
+            mc.options.pauseOnLostFocus = false;
+            mc.options.hideGui = false;
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+            mc.createWorldOpenFlows().createFreshLevel("cooling-tower-goggles-" + System.currentTimeMillis(),
+                new LevelSettings("Cooling tower goggles", GameType.CREATIVE, false, Difficulty.PEACEFUL, true, new GameRules(), WorldDataConfiguration.DEFAULT),
+                new WorldOptions(42L, false, false), access -> access.registryOrThrow(Registries.WORLD_PRESET)
+                    .getHolderOrThrow(WorldPresets.FLAT).value().createWorldDimensions(), mc.screen);
+        } else if (phase == 1 && mc.level != null && mc.player != null && mc.getOverlay() == null && ticks > 80) {
+            phase = 2;ticks = 0;
+            mc.setScreen(null);
+            mc.getTutorial().setStep(TutorialSteps.NONE);
+            mc.getToasts().clear();
+            var server = mc.getSingleplayerServer();
+            var playerId = mc.player.getUUID();
+            server.execute(() -> {
+                try {
+                    var level = server.overworld();
+                    var player = server.getPlayerList().getPlayer(playerId);
+                    level.setDayTime(6000);
+                    player.connection.teleport(.5, POSITIONS.getFirst().getY(), -3.5, 0, 16);
+                    player.setItemSlot(EquipmentSlot.HEAD, AllItems.GOGGLES.asStack());
+                    for (int i = 0; i < POSITIONS.size(); i++) {
+                        BlockPos pos = POSITIONS.get(i);
+                        if (!level.isEmptyBlock(pos) || level.isEmptyBlock(pos.below()))
+                            throw new IllegalStateException("Expected empty ground at " + pos);
+                        ItemStack stack = new ItemStack(tower(i));
+                        if (!(stack.getItem() instanceof BlockItem item))
+                            throw new IllegalStateException("Missing tower BlockItem: " + stack);
+                        player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+                        var hit = new BlockHitResult(Vec3.atBottomCenterOf(pos), Direction.UP, pos.below(), false);
+                        if (!item.place(new BlockPlaceContext(player, InteractionHand.MAIN_HAND, stack, hit)).consumesAction()
+                            || !level.getBlockState(pos).is(tower(i)) || !(level.getBlockEntity(pos) instanceof RadiatorBlockEntity))
+                            throw new IllegalStateException("Cooling tower placement failed at " + pos);
+                    }
+                    player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+                    placed = true;
+                } catch (RuntimeException error) {
+                    failure = error;
+                }
+            });
+        } else if (phase == 2 && placed) {
+            lookAt(mc);
+        } else if (phase == 3) {
+            if (!correctHit(mc)) {
+                lookTicks = 0;
+                frames = 0;
+                return;
+            }
+            if (++lookTicks < LOOK_TICKS || frames < FRAME_COUNT) return;
+            LOG.info("COOLING TOWER GOGGLE PASSED: {} at {}, {} HUD frames", tower(target), POSITIONS.get(target), frames);
+            if (++target == POSITIONS.size()) {
+                phase = -1;
+                LOG.info("COOLING TOWER GOGGLE PLAYTEST PASSED");
+                mc.stop();
+            } else lookAt(mc);
+        }
+    }
+
+    private static void lookAt(Minecraft mc) {
+        phase = 3;ticks = 0;frames = 0;lookTicks = 0;
+        BlockPos pos = POSITIONS.get(target);
+        var server = mc.getSingleplayerServer();
+        var playerId = mc.player.getUUID();
+        server.execute(() -> {
+            var player = server.getPlayerList().getPlayer(playerId);
+            player.connection.teleport(pos.getX() + .5, pos.getY(), pos.getZ() - 3.5, 0, 16);
+        });
+    }
+
+    private static boolean correctHit(Minecraft mc) {
+        return mc.level != null && mc.player != null && mc.screen == null && mc.getOverlay() == null && !mc.options.hideGui
+            && mc.player.getItemBySlot(EquipmentSlot.HEAD).is(AllItems.GOGGLES.get())
+            && mc.hitResult instanceof BlockHitResult hit && hit.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK
+            && hit.getBlockPos().equals(POSITIONS.get(target)) && mc.level.getBlockState(hit.getBlockPos()).is(tower(target))
+            && mc.level.getBlockEntity(hit.getBlockPos()) instanceof RadiatorBlockEntity;
+    }
+
+    @SubscribeEvent public static void render(RenderGuiLayerEvent.Post event) {
+        if (ENABLED && phase == 3 && event.getName().equals(GOGGLE_LAYER) && correctHit(Minecraft.getInstance())) frames++;
+    }
+}
