@@ -16,21 +16,29 @@ public final class ProtrudingShapePlacement {
     private ProtrudingShapePlacement() { }
 
     public static boolean overlaps(BlockPlaceContext context, BlockState state) {
+        return !obstructions(context, state).isEmpty();
+    }
+
+    public static java.util.List<BlockPos> obstructions(BlockPlaceContext context, BlockState state) {
+        var blocked = new java.util.ArrayList<BlockPos>();
         var level = context.getLevel();
         var pos = context.getClickedPos();
-        var placed = Shapes.join(state.getShape(level, pos), Shapes.block(), BooleanOp.AND);
-        if (placed.isEmpty()) return false;
+        boolean machine = BuiltInRegistries.BLOCK.getKey(state.getBlock()).getNamespace().equals(CreateKombinat.MOD_ID);
+        var placed = state.getShape(level, pos);
+        if (!machine) placed = Shapes.join(placed, Shapes.block(), BooleanOp.AND);
+        if (placed.isEmpty()) return blocked;
         for (BlockPos neighbor : BlockPos.betweenClosed(pos.offset(-1, -1, -1), pos.offset(1, 1, 1))) {
             if (neighbor.equals(pos) || !level.hasChunkAt(neighbor)) continue;
             var existing = level.getBlockState(neighbor);
-            if (existing.isAir() || !BuiltInRegistries.BLOCK.getKey(existing.getBlock()).getNamespace().equals(CreateKombinat.MOD_ID)) continue;
+            if (existing.isAir() || !machine && !BuiltInRegistries.BLOCK.getKey(existing.getBlock()).getNamespace().equals(CreateKombinat.MOD_ID)) continue;
             var shape = existing.getShape(level, neighbor);
             if (shape.isEmpty()) continue;
             int x = neighbor.getX() - pos.getX(), y = neighbor.getY() - pos.getY(), z = neighbor.getZ() - pos.getZ();
             if (Shapes.joinIsNotEmpty(placed, shape.move(x, y, z), BooleanOp.AND)
-                && !pipeJoint(state, existing, x, y, z)) return true;
+                && !pipeJoint(state, existing, x, y, z)
+                && !pipeJoint(existing, state, -x, -y, -z)) blocked.add(neighbor.immutable());
         }
-        return false;
+        return blocked;
     }
 
     private static boolean pipeJoint(BlockState placed, BlockState existing, int x, int y, int z) {
@@ -44,6 +52,8 @@ public final class ProtrudingShapePlacement {
     }
 
     private static Direction portAt(BlockState existing, int x, int z) {
+        if (existing.getBlock() instanceof AmmoniaSeparatorBlock && existing.getValue(AmmoniaSeparatorBlock.TOP))
+            return Direction.fromDelta(-x, 0, -z);
         if (existing.getBlock() instanceof DirectContactCoolerBlock) {
             Direction front = existing.getValue(DirectContactCoolerBlock.FACING);
             return existing.getValue(DirectContactCoolerBlock.SECTION) != DirectContactCoolerBlock.Section.MIDDLE

@@ -81,6 +81,8 @@ public final class AmmoniaGunpowderPlaytestWorld {
     /** The nitrogen's exchanger, twelve casings east from here: the liquid boils and the gas warms in the one run. */
     private static final BlockPos N2_EXCHANGER = at(6, 0, 3), NITROGEN_HOLDER = at(21, 0, 2);
     private static final int N2_LENGTH = 12;
+    private static final BlockPos RECYCLE_HEATER = at(41, 0, -5), RECYCLE_WATER = at(36, 0, -2), RECYCLE_DRAIN = at(41, 0, -15);
+    private static final int RECYCLE_LENGTH = 8;
     static final Map<String, Object> REPORT = new LinkedHashMap<>();
     /** Where to stand and what to look at for each screenshot; y counts from the floor. */
     private static final String[] SHOTS = {"overview", "aerial", "gasholders", "dcs-room", "graphic-panel-tags", "graphic-panel", "graphic-panel-hover"};
@@ -100,6 +102,9 @@ public final class AmmoniaGunpowderPlaytestWorld {
     static volatile boolean done;
     private static boolean compressing;
     private static double coldest = Double.MAX_VALUE;
+    private static double recycleInK = Double.NaN, recycleOutK = Double.NaN;
+    private static double recycleColdestK = Double.MAX_VALUE, recycleWarmestK = -Double.MAX_VALUE;
+    private static double recyclePipeInK = Double.NaN, recyclePipeOutK = Double.NaN;
     private static List<BlockPos> nitrogenLine, hydrogenLine, separatorLine, liquidNitrogenLine;
     /** The control valves that set the flows now that every pump turns at 256 RPM: the trickle of liquid nitrogen, and the hydrogen with the nitrogen following it in ratio. */
     private static net.createkombinat.block.entity.SmartControlPipeBlockEntity trickleValve, hydrogenValve, nitrogenValve;
@@ -138,6 +143,13 @@ public final class AmmoniaGunpowderPlaytestWorld {
                     phase = -2;
                     Files.writeString(mc.gameDirectory.toPath().resolve("ammonia-gunpowder-playtest-result.json"), new GsonBuilder().setPrettyPrinting().create().toJson(REPORT));
                     LOG.info("AMMONIA GUNPOWDER EXPORT VERIFIED: {}", REPORT);
+                    if (Boolean.getBoolean("kombinat.plantPhotos")) {
+                        phase = 25;
+                        ticks = 0;
+                        mc.options.hideGui = true;
+                        look(mc, PHOTOS[0]);
+                        return;
+                    }
                     mc.stop();
                     return;
                 }
@@ -148,6 +160,19 @@ public final class AmmoniaGunpowderPlaytestWorld {
                 var server = mc.getSingleplayerServer();
                 server.execute(() -> server.overworld().setDayTime(6000));
                 look(mc, VIEWS[0]);
+            } else if (phase == 25 && ++ticks % 65 == 0) {
+                int shot = ticks / 65 - 1;
+                net.minecraft.client.Screenshot.grab(mc.gameDirectory, "plant25-"+shot+".png", mc.getMainRenderTarget(), message -> {});
+                if (shot + 1 < PHOTOS.length) look(mc, PHOTOS[shot+1]);
+                else {
+                    mc.options.hideGui = false;
+                    view(mc, 48.5, Y, 14.5, 180, 12);
+                    phase = 26;
+                    ticks = 0;
+                }
+            } else if (phase == 26 && ++ticks > 35) {
+                phase = -2;
+                mc.stop();
             } else if (phase == 3 && mc.getToasts() != null && clearToasts(mc) && ++ticks % 80 == 0 && ticks / 80 <= SHOTS.length) {
                 int shot = ticks / 80 - 1;
                 net.minecraft.client.Screenshot.grab(mc.gameDirectory, "ammonia-gunpowder-" + SHOTS[shot] + ".png", mc.getMainRenderTarget(), message -> { });
@@ -210,6 +235,10 @@ public final class AmmoniaGunpowderPlaytestWorld {
     }
 
     /** Stands at the first three coordinates of the view and looks at the last three. */
+    private static final double[][] PHOTOS = {
+        {78, 30, 47, 48, 1, 0}, {48, 8, 16, 28, 2, 0}, {29, 8, -11, 39, 0, -3}, {46, 6, 35, 30, 3, 17}
+    };
+
     private static void look(Minecraft mc, double[] v) {
         double dx = v[3] - v[0], dy = v[4] - v[1], dz = v[5] - v[2];
         view(mc, v[0] + .5, Y + v[1], v[2] + .5, (float) Math.toDegrees(Math.atan2(-dx, dz)), (float) -Math.toDegrees(Math.atan2(dy, Math.hypot(dx, dz))));
@@ -266,6 +295,11 @@ public final class AmmoniaGunpowderPlaytestWorld {
         plant.burner(CONVERTER.below(), BlazeBurnerBlock.HeatLevel.KINDLED);
         exchanger(COOLER, true);
         HaberBoschGameTests.separator(level, SEPARATOR);
+        var recycleHeater = ThermalControlGameTests.build(level, RECYCLE_HEATER, Direction.SOUTH, RECYCLE_LENGTH);
+        PlaytestPlant.require(recycleHeater.members().size() == RECYCLE_LENGTH && recycleHeater.members().contains(RECYCLE_HEATER.west(RECYCLE_LENGTH - 1))
+            && recycleHeater.getBlockState().getValue(ThermalMachineBlock.FACING) == Direction.WEST, "The recycle heater runs west: " + recycleHeater.members());
+        GunpowderPlant.creative(RECYCLE_WATER, false);
+        GunpowderPlant.creative(RECYCLE_DRAIN, false);
         GunpowderPlant.vessel(EVAPORATOR, HeatCondition.HEATED);
         // Nitric acid.
         var oxidizer = ReactionTowerGameTests.tower(level, OXIDIZER, 3, ItemStack.EMPTY);
@@ -326,7 +360,11 @@ public final class AmmoniaGunpowderPlaytestWorld {
         coolerWater(COOLER);
         separatorLine = line(Direction.EAST, COOLER.east(3), List.of(at(40, 0, -1), at(44, 0, -1), SEPARATOR.above().north()), Direction.SOUTH);
         line(Direction.DOWN, SEPARATOR.below(), List.of(at(49, 0, 0)), Direction.EAST);
-        line(Direction.UP, SEPARATOR.above(2), List.of(at(44, 3, -3), at(44, 0, -3), at(31, 0, -3), at(31, 0, -2)), Direction.SOUTH);
+        // Cold recycle enters the east end; warm water flows countercurrent from the west shell port.
+        line(Direction.UP, SEPARATOR.above(2), List.of(at(44, 3, -5), at(44, 0, -5), RECYCLE_HEATER.east()), Direction.WEST);
+        line(Direction.WEST, RECYCLE_HEATER.west(RECYCLE_LENGTH), List.of(at(31, 0, -5), at(31, 0, -2)), Direction.SOUTH);
+        line(Direction.NORTH, RECYCLE_WATER.north(), List.of(RECYCLE_WATER.north(2), at(34, 0, -4), at(34, 1, -4), at(34, 1, -5)), Direction.DOWN);
+        line(Direction.UP, RECYCLE_HEATER.above(), List.of(at(41, 1, -10), at(41, 0, -10), RECYCLE_DRAIN.south()), Direction.NORTH);
         // Two lines leave the boiling ammonia's roof, to the oxidiser and to the nitrate tank, each with its own pumps.
         line(Direction.UP, EVAPORATOR.offset(1, 2, 2), List.of(at(53, 2, 1), at(53, 0, 1), at(55, 0, 1), at(55, 0, 0)), Direction.EAST);
         line(Direction.UP, EVAPORATOR.offset(2, 2, 0), List.of(at(52, 2, -10), at(52, 0, -10), at(90, 0, -10), at(90, 0, -3), at(90, 1, -3), at(90, 1, -2)), Direction.SOUTH);
@@ -372,6 +410,7 @@ public final class AmmoniaGunpowderPlaytestWorld {
         player.setItemSlot(EquipmentSlot.HEAD, AllItems.GOGGLES.asStack());
         player.getInventory().setItem(1, AllItems.WRENCH.asStack());
         REPORT.put("world", WORLD);
+        GunpowderArchitecture.build(level);
         check();
     }
 
@@ -444,6 +483,9 @@ public final class AmmoniaGunpowderPlaytestWorld {
         DCS_NODES.put("SEPARATOR", mount(SEPARATOR, false));
         DCS_NODES.put("VALVE", mount(valve, true));
         DCS_NODES.put("NH3", mount(EVAPORATOR, false));
+        DCS_NODES.put("RECYCLE-IN", mount(RECYCLE_HEATER.east(), true));
+        DCS_NODES.put("RECYCLE-HX", mount(RECYCLE_HEATER, false));
+        DCS_NODES.put("RECYCLE-OUT", mount(RECYCLE_HEATER.west(RECYCLE_LENGTH), true));
         DCS_NODES.forEach((name, pos) -> REPORT.put("dcs " + name, pos.toShortString()));
         // The room: iron walls, a window to the plant, lanterns in the roof, a gap for a door in the east wall.
         var wall = Blocks.IRON_BLOCK.defaultBlockState();
@@ -532,7 +574,7 @@ public final class AmmoniaGunpowderPlaytestWorld {
         var data = net.createkombinat.dcs.PlantNetworkSavedData.get(level.getServer());
         var network = data.network(DCS_NETWORK);
         PlaytestPlant.require(network != null && network.nodes.size() >= DCS_NODES.size(), "The DCS network has " + (network == null ? "no" : network.nodes.size()) + " nodes");
-        float[][] canvas = {{-115, -50}, {0, -50}, {0, 50}, {115, 0}, {235, 0}, {355, 0}, {455, 0}, {565, 0}};
+        float[][] canvas = {{-115, -50}, {0, -50}, {0, 50}, {115, 0}, {235, 0}, {355, 0}, {455, 0}, {565, 0}, {355, -130}, {235, -130}, {115, -130}};
         int i = 0;
         var tags = new LinkedHashMap<String, String>();
         for (var entry : DCS_NODES.entrySet()) {
@@ -683,6 +725,9 @@ public final class AmmoniaGunpowderPlaytestWorld {
     /** The plant's water and liquid nitrogen on, the cell wired and started, at the first tick. */
     private static void start() {
         for (BlockPos water : GunpowderPlant.WATER) plant.supply(water, new FluidStack(Fluids.WATER, 1_000));
+        var warmWater = new FluidStack(Fluids.WATER, 1_000);
+        net.createkombinat.thermal.FluidState.setKelvin(warmWater, 333.15);
+        plant.supply(RECYCLE_WATER, warmWater);
         for (BlockPos chill : GunpowderPlant.LIQUID_NITROGEN) plant.supply(chill, FluidForm.LIQUID_NITROGEN.stack(1_000));
         var tank = level.getCapability(Capabilities.FluidHandler.BLOCK, LN2, Direction.EAST);
         PlaytestPlant.require(tank != null && tank.fill(FluidThermal.at(FluidForm.LIQUID_NITROGEN.stack(1_000_000), 77.36), IFluidHandler.FluidAction.EXECUTE) > 0, "The cryogenic tank takes liquid nitrogen");
@@ -742,6 +787,37 @@ public final class AmmoniaGunpowderPlaytestWorld {
         PlaytestPlant.require(kelvin >= 273.15, "The nitrogen leaves the exchangers below 0 deg C: " + kelvin + " K");
     }
 
+    /** Measure the actual tube-side tanks while the recycle heater is exchanging and retain observations through intermittent flows. */
+    private static void measureRecycle() {
+        if (!(level.getBlockEntity(RECYCLE_HEATER) instanceof net.createkombinat.block.entity.ReactorMachineBlockEntity heater)) return;
+        var in = net.createkombinat.transport.PipeMaterial.contents(level.getBlockEntity(RECYCLE_HEATER.east()));
+        var out = net.createkombinat.transport.PipeMaterial.contents(level.getBlockEntity(RECYCLE_HEATER.west(RECYCLE_LENGTH)));
+        if (!in.isEmpty()) recyclePipeInK = net.createkombinat.thermal.FluidState.kelvin(in);
+        if (!out.isEmpty()) {
+            recyclePipeOutK = net.createkombinat.thermal.FluidState.kelvin(out);
+            if (recyclePipeOutK >= 273.15 && recyclePipeOutK > recyclePipeInK && !REPORT.containsKey("recycleFlowWarmedAt")) {
+                REPORT.put("dcsRecycleWarmedInletK", recyclePipeInK);
+                REPORT.put("dcsRecycleWarmedOutletK", recyclePipeOutK);
+                mark("recycleFlowWarmed");
+            }
+        }
+        var inlet = heater.thermal().tank(0);
+        var outlet = heater.thermal().tank(1);
+        if (!inlet.isEmpty()) {
+            recycleInK = inlet.kelvin();
+            recycleColdestK = Math.min(recycleColdestK, recycleInK);
+        }
+        if (!outlet.isEmpty()) {
+            recycleOutK = outlet.kelvin();
+            recycleWarmestK = Math.max(recycleWarmestK, recycleOutK);
+            if (recycleOutK >= 273.15 && recycleOutK > recycleInK && !REPORT.containsKey("recycleWarmedAt")) {
+                REPORT.put("recycleWarmedInletK", recycleInK);
+                REPORT.put("recycleWarmedOutletK", recycleOutK);
+                mark("recycleWarmed");
+            }
+        }
+    }
+
     /** The compressor's status and the pressure ratio of its last pass. */
     private static String compressor() {
         return level.getBlockEntity(COMPRESSOR) instanceof CentrifugalTurbomachineBlockEntity t ? t.status() + " x" + String.format(java.util.Locale.ROOT, "%.2f", t.ratio())
@@ -760,6 +836,7 @@ public final class AmmoniaGunpowderPlaytestWorld {
         return "\n  pumps         " + pumps() + "\n  valves        LN2 " + trickleValve.flow() + " H2 " + hydrogenValve.flow() + " N2 " + nitrogenValve.flow() + " mB/t (N2 opening " + nitrogenValve.opening() + ")" + "\n  N2 exchanger  " + exchangerOut() + "\n  hydrogen      " + gas(HYDROGEN_HOLDER) + " mB in the holder"
             + "\n  compressor    " + compressor() + "\n  converter     " + (converter == null ? "-" : converter.status()) + " | liquid ammonia " + liquidAmmonia()
             + (level.getBlockEntity(SEPARATOR) instanceof AmmoniaSeparatorBlockEntity separator ? "\n  separator     feed " + contents(separator.feed()) + " | recycle " + contents(separator.recycle()) : "")
+            + "\n  recycle heater " + recycleInK + " K in / " + recycleOutK + " K out"
             + "\n  evaporator    " + GunpowderPlant.tanks(EVAPORATOR) + "\n  oxidizer      " + (oxidizer == null ? "-" : oxidizer.status()) + " | dioxide " + (dioxide == null ? "-" : dioxide.status())
             + "\n  nitrate       " + GunpowderPlant.tanks(NITRATE) + " | items " + nitrate() + "\n  gunpowder     " + gunpowder();
     }
@@ -781,6 +858,7 @@ public final class AmmoniaGunpowderPlaytestWorld {
             PEAK.merge("nitricAcidInNitrateTankMb", acid, Math::max);
             PEAK.merge("ammoniumNitrate", nitrate(), Math::max);
             requireWarmNitrogen();
+            measureRecycle();
             if (hydrogen > 0) mark("hydrogenInHolder");
             if (ammonia > 0) mark("liquidAmmonia");
             if (acid > 0) mark("nitricAcid");
@@ -797,7 +875,8 @@ public final class AmmoniaGunpowderPlaytestWorld {
             }
             PlaytestPlant.require(serverTicks < TIMEOUT, "The plant stalled: " + REPORT + status());
             int powder = gunpowder();
-            if (serverTicks < 1200 || GunpowderPlant.count(CHEST, Items.GUNPOWDER) < 2) return;
+            if (serverTicks < 1200 || GunpowderPlant.count(CHEST, Items.GUNPOWDER) < 2 || !REPORT.containsKey("recycleWarmedAt")
+                || !REPORT.containsKey("recycleFlowWarmedAt")) return;
             mark("gunpowder");
             plant.requireNoWear();
             plant.requireIsolated();
@@ -809,6 +888,12 @@ public final class AmmoniaGunpowderPlaytestWorld {
             REPORT.put("ticks", serverTicks);
             REPORT.put("seconds", serverTicks / 20);
             REPORT.put("nitrogenFromExchangerK", Math.round(coldest * 100) / 100.0);
+            REPORT.put("recycleInletMinK", recycleColdestK);
+            REPORT.put("recycleOutletMaxK", recycleWarmestK);
+            REPORT.put("recycleLastInletK", recycleInK);
+            REPORT.put("recycleLastOutletK", recycleOutK);
+            REPORT.put("dcsRecycleInletK", recyclePipeInK);
+            REPORT.put("dcsRecycleOutletK", recyclePipeOutK);
             REPORT.put("hydrogenInHolderMb", hydrogen);
             REPORT.put("liquidAmmoniaMb", ammonia);
             REPORT.put("nitricAcidInNitrateTankMb", acid);
@@ -834,7 +919,11 @@ public final class AmmoniaGunpowderPlaytestWorld {
         var network = net.createkombinat.dcs.PlantNetworkSavedData.get(level.getServer()).network(DCS_NETWORK);
         if (network.rules.stream().anyMatch(net.createkombinat.dcs.Interlocks.Rule::tripped)) { LOG.error("AMMONIA GUNPOWDER interlock tripped at tick {}", serverTicks); mark("interlockTripped"); }
         var valve = level.getBlockEntity(at(47, 0, 0)) instanceof net.createkombinat.block.entity.SmartControlPipeBlockEntity v ? v : null;
-        if (serverTicks % 400 == 0) LOG.info("AMMONIA GUNPOWDER DCS valve {} tank {}", valve == null ? "-" : valve.setting(), fluid(EVAPORATOR, ""));
+        var inlet = network.nodes.get(net.minecraft.core.GlobalPos.of(level.dimension(), DCS_NODES.get("RECYCLE-IN")));
+        var outlet = network.nodes.get(net.minecraft.core.GlobalPos.of(level.dimension(), DCS_NODES.get("RECYCLE-OUT")));
+        PlaytestPlant.require(inlet != null && inlet.device != null && inlet.device.pos().equals(RECYCLE_HEATER.east()), "The recycle inlet transmitter lost its pipe");
+        PlaytestPlant.require(outlet != null && outlet.device != null && outlet.device.pos().equals(RECYCLE_HEATER.west(RECYCLE_LENGTH)), "The recycle outlet transmitter lost its pipe");
+        if (serverTicks % 400 == 0) LOG.info("AMMONIA GUNPOWDER DCS valve {} tank {} recycle {}: {} K / {}: {} K", valve == null ? "-" : valve.setting(), fluid(EVAPORATOR, ""), inlet.tag, recyclePipeInK, outlet.tag, recyclePipeOutK);
     }
 
     private static void mark(String key) {

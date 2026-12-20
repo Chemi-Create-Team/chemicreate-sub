@@ -36,6 +36,21 @@ public class ProtrudingShapePlacementGameTests {
     }
 
     @GameTest(template = "test_fractionation")
+    public static void separatorNeedsClearanceBeforePlacement(GameTestHelper h) {
+        var stack = new ItemStack(net.createkombinat.registry.CETransport.AMMONIA_SEPARATOR.get(), 2);
+        h.setBlock(BASE.below(), Blocks.STONE);
+        for (Direction side : Direction.Plane.HORIZONTAL) {
+            h.setBlock(BASE.relative(side), Blocks.STONE);
+            h.assertTrue(!place(h, stack, BASE.below(), Direction.UP).consumesAction()
+                && stack.getCount() == 2 && h.getBlockState(BASE).isAir(), "Blocked on " + side);
+            h.setBlock(BASE.relative(side), Blocks.AIR);
+        }
+        h.assertTrue(place(h, stack, BASE.below(), Direction.UP).consumesAction() && stack.getCount() == 1, "Clear separator fits");
+        h.assertTrue(place(h, new ItemStack(AllBlocks.FLUID_PIPE.get()), BASE, Direction.WEST).consumesAction(), "Top inlet accepts a pipe");
+        h.succeed();
+    }
+
+    @GameTest(template = "test_fractionation")
     public static void valvePlateBlocksPlacementWithoutConsumingItems(GameTestHelper h) {
         for (Direction.Axis axis : Direction.Axis.values()) {
             h.setBlock(BASE, CEHeating.SMART_PIPE.get().defaultBlockState().setValue(AxisPipeBlock.AXIS, axis));
