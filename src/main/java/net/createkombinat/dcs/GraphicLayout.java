@@ -13,6 +13,12 @@ public final class GraphicLayout {
     }
 
     public static Result layout(PlantTopologyScanner.Graph graph,Direction facing,int cols,int rows) {
+        var plan=place(graph,cols,rows);
+        if (plan.fits()) ColumnDiagram.align(graph,plan.x(),plan.y(),cols,rows);
+        return plan;
+    }
+
+    private static Result place(PlantTopologyScanner.Graph graph,int cols,int rows) {
         int n=graph.nodes().size();
         if (n>cols*rows) return new Result(n,null,null);
         if (n==0) return new Result(0,new int[0],new int[0]);
@@ -364,6 +370,10 @@ public final class GraphicLayout {
      * ({to x, to y, from x, from y}: an exchanger's shell nozzle a slot off its centre).
      */
     public static List<int[]> route(int cols,int rows,int[] x,int[] y,int[][] edges,int[][] guides,int[][] axes,boolean[] tall,boolean[][] joined,boolean[] wide,int[][] ends) {
+        return route(cols,rows,x,y,edges,guides,axes,tall,joined,wide,ends,new int[x.length]);
+    }
+
+    static List<int[]> route(int cols,int rows,int[] x,int[] y,int[][] edges,int[][] guides,int[][] axes,boolean[] tall,boolean[][] joined,boolean[] wide,int[][] ends,int[] radii) {
         var gauge=new int[cols][rows];
         for (var g:gauge) Arrays.fill(g,-1);
         for (int i=0;i<x.length;i++) if (x[i]>=0 && y[i]>=0 && x[i]<cols && y[i]<rows) gauge[x[i]][y[i]]=i;
@@ -371,7 +381,9 @@ public final class GraphicLayout {
         for (var g:plate) Arrays.fill(g,-1);
         for (var g:symbol) Arrays.fill(g,-1);
         for (int i=0;i<x.length;i++) if (x[i]>=0 && y[i]>=0 && x[i]<cols && y[i]<rows) {
-            if (y[i]>0 && gauge[x[i]][y[i]-1]<0) plate[x[i]][y[i]-1]=i;
+            int label=y[i]-radii[i]-1;
+            if (label>=0 && gauge[x[i]][label]<0) plate[x[i]][label]=i;
+            for (int u=-radii[i];u<=radii[i];u++) if (u!=0) gauge[x[i]][y[i]+u]=i;
             if (tall!=null && tall[i]) for (int u=1;u<=2 && y[i]+u<rows;u++) if (gauge[x[i]][y[i]+u]<0) symbol[x[i]][y[i]+u]=i;
             if (wide!=null && wide[i]) for (int u=-1;u<=1;u+=2) if (x[i]+u>=0 && x[i]+u<cols && gauge[x[i]+u][y[i]]<0) symbol[x[i]+u][y[i]]=i;
         }

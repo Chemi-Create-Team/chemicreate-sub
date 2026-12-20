@@ -17,6 +17,7 @@ import java.util.Map;
 import net.createkombinat.block.InstrumentBoardBlock;
 import net.createkombinat.block.entity.InstrumentBoardBlockEntity;
 import net.createkombinat.block.entity.InstrumentBoardBlockEntity.GraphNode;
+import net.createkombinat.dcs.ColumnDiagram;
 import net.createkombinat.dcs.GraphicRoutes;
 import net.createkombinat.dcs.PlantTopologyScanner;
 import net.createkombinat.dcs.NixieText;
@@ -173,7 +174,8 @@ public class InstrumentBoardRenderer extends SafeBlockEntityRenderer<InstrumentB
         for (var node:be.nodes) {
             var type=node.info.type();
             int x=node.slotX,y=node.slotY;
-            for (int dy=-1;dy<=(type.tall() ? 2 : type.wide() ? 0 : 1);dy++) busy.put(x+","+(y+dy),SOLID);
+            int r=be.columnRadius(node);
+            for (int dy=-1-r;dy<=(r>0 ? r : type.tall() ? 2 : type.wide() ? 0 : 1);dy++) busy.put(x+","+(y+dy),SOLID);
             if (type.wide()) for (int dx=-1;dx<=1;dx+=2) busy.put((x+dx)+","+y,SOLID);
         }
         return busy;
@@ -298,6 +300,24 @@ public class InstrumentBoardRenderer extends SafeBlockEntityRenderer<InstrumentB
         quad(pose,buffers,cell,x-size/2,y-size/2,x+size/2,y+size/2,z,-1,0,1);
     }
 
+    private static void column(PoseStack pose,MultiBufferSource buffers,float x,float y,float z,int radius,float[] dividers) {
+        float unit=1f/16,low=y-radius*.5f,high=y+radius*.5f;
+        // Stepped domed heads and an uninterrupted brass rim around the tray stack.
+        for (int pass=0;pass<2;pass++) {
+            int color=pass==0 ? 0xffffcc7a : PLATE;
+            float depth=z+pass*.001f;
+            for (int step=0;step<4;step++) {
+                float half=(5-step-pass*.8f)*unit,cap=(1+step-pass*.8f)*unit;
+                quad(pose,buffers,WHITE,x-half,low-cap,x+half,high+cap,depth,color,0,1);
+            }
+        }
+        for (int i=0;i<dividers.length;i++) {
+            float tray=y+dividers[i]*.5f;
+            float dx=(i%2==0 ? .6f : -.6f)*unit;
+            quad(pose,buffers,WHITE,x+dx-3.5f*unit,tray-.27f*unit,x+dx+3.5f*unit,tray+.27f*unit,z+.002f,TAG,0,1);
+        }
+    }
+
     /**
      * One device as its P&ID symbol, glowing brass on the board (a tank shows its real level inside), with its tag on a small orange plate under it.
      * The plate shows the tag (goggles or not) and blinks by the state: slowly while waiting or requesting a pull, fast on an alarm
@@ -312,7 +332,9 @@ public class InstrumentBoardRenderer extends SafeBlockEntityRenderer<InstrumentB
         };
         float x=cx(node.slotX),y=cy(node.slotY),z=FRONT+.5f/16,size=SYMBOL/16,sy=y+LIFT/16;
         var type=node.info.type();
-        if (type.tall())
+        int radius=be.columnRadius(node);
+        if (radius>0) column(pose,buffers,x,y,z,radius,ColumnDiagram.dividers(node.info,index,be.edges,radius));
+        else if (type.tall())
             // A reaction tower (and the other reactors) stands two rows tall, up into the row above; the layout keeps that row free.
             quad(pose,buffers,type==net.createkombinat.dcs.DeviceType.REACTION_TOWER ? TOWER : 0,x-4.5f/16,sy-size/2,x+4.5f/16,sy-size/2+24f/16,z,-1,.25f,.75f,0,1);
         // An exchanger's tube runs left to right; the shell has its supply at the right below and return at the left above.
@@ -325,7 +347,7 @@ public class InstrumentBoardRenderer extends SafeBlockEntityRenderer<InstrumentB
             quad(pose,buffers,WHITE,l,bottom,r,bottom+full*Math.min(1,node.fill),z+.001f,LEVEL,0,1);
         }
         if (type==net.createkombinat.dcs.DeviceType.STIRRED_TANK) symbol(pose,buffers,AGITATOR,x,sy,size,z+.002f); // the agitator over its level
-        float top=y-(type.wide() ? 6f : SYMBOL/2-LIFT)/16,h=PLATE_H/16;
+        float top=y-radius*.5f-(type.wide() ? 6f : SYMBOL/2-LIFT)/16,h=PLATE_H/16;
         var text=lit ? String.join("",NixieText.rows(NixieText.text(node,tick))) : "";
         var font=Minecraft.getInstance().font;
         float w=Math.min(PLATE_W/16,Math.max(h*2.5f,font.width(text)*(h*.8f/font.lineHeight)+h*.5f));

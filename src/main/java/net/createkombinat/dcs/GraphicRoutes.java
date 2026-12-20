@@ -28,6 +28,12 @@ public final class GraphicRoutes {
             edges[e]=new int[]{edge.from(),edge.to()};
             directedEdges[e]=edge.directed() ? edges[e] : new int[]{edge.from(),edge.from()};
         }
+        var radii=new int[n];
+        for (int i=0;i<n;i++) {
+            radii[i]=ColumnDiagram.radius(nodes.get(i),y[i],rows);
+            for (int j=0;j<n && radii[i]>0;j++) if (i!=j)
+                radii[i]=ColumnDiagram.clearance(radii[i],x[i],y[i],x[j],y[j],nodes.get(j).type());
+        }
         var guides=GraphicLayout.loops(rows,x,y,tall,directedEdges);
         var axes=new int[m][];var ends=new int[m][];
         var occupied=new boolean[n][Port.values().length];
@@ -52,6 +58,14 @@ public final class GraphicRoutes {
                 occupied[from][port.ordinal()]=true;
                 endpoint(cols,x[from],port,false,axes[e],ends[e]);
             }
+            if (radii[to]>0) {
+                ends[e][1]+=ColumnDiagram.offset(nodes.get(to),edge.pipes().getLast(),radii[to]);
+                axes[e][0]=directed || x[from]<x[to] ? 11 : 10;
+            }
+            if (radii[from]>0) {
+                ends[e][3]+=ColumnDiagram.offset(nodes.get(from),edge.pipes().getFirst(),radii[from]);
+                axes[e][1]=directed || x[to]>x[from] ? 11 : 10;
+            }
             // On a cramped board the extended symbol ends may coincide; let the router try from the gauge slots.
             if (ends[e][0]==ends[e][2] && ends[e][1]==ends[e][3]) ends[e]=null;
         }
@@ -59,7 +73,7 @@ public final class GraphicRoutes {
         var joined=new boolean[m][m];
         for (int a=0;a<m;a++) for (int b=0;b<m;b++)
             joined[a][b]=a==b || !Collections.disjoint(connections.get(a).pipes(),connections.get(b).pipes());
-        return GraphicLayout.route(cols,rows,x,y,edges,guides,axes,tall,joined,wide,ends);
+        return GraphicLayout.route(cols,rows,x,y,edges,guides,axes,tall,joined,wide,ends,radii);
     }
 
     private static Port port(int side,boolean directed,boolean receiving,boolean[] occupied,int dx,int dy) {

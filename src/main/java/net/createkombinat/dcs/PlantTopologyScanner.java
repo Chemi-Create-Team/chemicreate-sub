@@ -21,7 +21,9 @@ public final class PlantTopologyScanner {
     private PlantTopologyScanner() { }
 
     /** A device of the plant: its root block (controller or centre), type, P&ID tag (TK-101...) and the block item drawn as its icon. */
-    public record Node(BlockPos root,DeviceType type,String tag,Item item) { }
+    public record Node(BlockPos root,DeviceType type,String tag,Item item,int columnHeight) {
+        public Node(BlockPos root,DeviceType type,String tag,Item item) { this(root,type,tag,item,0); }
+    }
     /** A connection from node {@code from} to node {@code to} (indices); {@code directed} when the flow direction is known, else the scan order. {@code flow} is an estimate in mB/t (0 = unknown). */
     public record Edge(int from,int to,String fluid,int flow,boolean flowing,boolean directed,List<BlockPos> pipes,List<Fitting> fittings) {
         public Edge(int from,int to,String fluid,int flow,boolean flowing,boolean directed,List<BlockPos> pipes) { this(from,to,fluid,flow,flowing,directed,pipes,List.of()); }
@@ -75,7 +77,9 @@ public final class PlantTopologyScanner {
             var at=byDevice.get(n.device.pos());
             if (at==null) {
                 at=nodes.size();byDevice.put(n.device.pos(),at);
-                nodes.add(new Node(n.device.pos(),DeviceType.valueOf(n.type),n.tag,level.isLoaded(n.device.pos()) ? icon(level,n.device.pos()) : net.minecraft.world.item.Items.AIR));
+                boolean loaded=level.isLoaded(n.device.pos());
+                int height=loaded && level.getBlockEntity(n.device.pos()) instanceof net.createkombinat.block.entity.FractionatingColumnBlockEntity column ? column.getHeight() : 0;
+                nodes.add(new Node(n.device.pos(),DeviceType.valueOf(n.type),n.tag,loaded ? icon(level,n.device.pos()) : net.minecraft.world.item.Items.AIR,height));
             }
             index.put(n.tag,at);
         }

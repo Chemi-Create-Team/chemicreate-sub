@@ -5,6 +5,7 @@ import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour
 import java.util.*;
 import net.createkombinat.block.InstrumentBoardBlock;
 import net.createkombinat.dcs.GraphicLayout;
+import net.createkombinat.dcs.ColumnDiagram;
 import net.createkombinat.dcs.PidSnapshot;
 import net.createkombinat.dcs.PlantNetworkSavedData;
 import net.createkombinat.dcs.PlantTopologyScanner;
@@ -138,7 +139,7 @@ public class InstrumentBoardBlockEntity extends SmartBlockEntity implements com.
         var data=PlantNetworkSavedData.get(server.getServer());
         var network=data.network(InstrumentLinkBlockEntity.networkOf(link.getNetworkKey()));
         var graph=network==null ? new PlantTopologyScanner.Graph(List.of(),List.of()) : PlantTopologyScanner.of(server,network);
-        var sign=cols()+"x"+rows()+graph.nodes().stream().map(n->n.root().asLong()+n.type().name()+n.tag()+n.item()).toList()+graph.edges().stream().map(e->e.from()+">"+e.to()+e.directed()+e.fluid()+e.pipes()+e.fittings()).toList();
+        var sign=cols()+"x"+rows()+graph.nodes().stream().map(n->n.root().asLong()+n.type().name()+n.tag()+n.item()+"/"+n.columnHeight()).toList()+graph.edges().stream().map(e->e.from()+">"+e.to()+e.directed()+e.fluid()+e.pipes()+e.fittings()).toList();
         if (sign.equals(signature)) return required>0 ? -required : nodes.size();
         signature=sign;
         var layout=GraphicLayout.layout(graph,getBlockState().getValue(InstrumentBoardBlock.FACING),cols(),rows());
@@ -250,12 +251,19 @@ public class InstrumentBoardBlockEntity extends SmartBlockEntity implements com.
         return true;
     }
 
+    public int columnRadius(GraphNode node) {
+        int r=ColumnDiagram.radius(node.info,node.slotY,rows());
+        if (r>0) for (var other:nodes) if (other!=node)
+            r=ColumnDiagram.clearance(r,node.slotX,node.slotY,other.slotX,other.slotY,other.info.type());
+        return r;
+    }
+
     /** The node whose slot a point on the screen's face lies in, or -1. Controller only. */
     public int nodeAt(net.minecraft.world.phys.Vec3 hit) {
         var right=getBlockState().getValue(InstrumentBoardBlock.FACING).getCounterClockWise();
         double u=(hit.x-worldPosition.getX()-.5)*right.getStepX()+(hit.z-worldPosition.getZ()-.5)*right.getStepZ(),v=hit.y-worldPosition.getY()-.5;
         int sx=(int)Math.floor((u+.5)*SLOTS_PER_BLOCK),sy=(int)Math.floor((v+.5)*SLOTS_PER_BLOCK);
-        for (int i=0;i<nodes.size();i++) if (nodes.get(i).slotX==sx && nodes.get(i).slotY==sy) return i;
+        for (int i=0;i<nodes.size();i++) if (nodes.get(i).slotX==sx && Math.abs(nodes.get(i).slotY-sy)<=columnRadius(nodes.get(i))) return i;
         return -1;
     }
 
@@ -274,6 +282,7 @@ public class InstrumentBoardBlockEntity extends SmartBlockEntity implements com.
         var list=new ListTag();
         for (var n:nodes) {
             var tag=new CompoundTag();
+            if (n.info.columnHeight()>0) tag.putInt("columnHeight",n.info.columnHeight());
             tag.putLong("root",n.info.root().asLong());tag.putString("type",n.info.type().name());tag.putString("tag",n.info.tag());tag.putString("item",BuiltInRegistries.ITEM.getKey(n.info.item()).toString());
             tag.putInt("x",n.slotX);tag.putInt("y",n.slotY);tag.putInt("led",n.led);tag.putBoolean("loaded",n.loaded);tag.putBoolean("running",n.running);tag.putBoolean("tripped",n.tripped);tag.putString("status",n.status);
             tag.putFloat("ring",n.ring);tag.putFloat("fill",n.fill);tag.putFloat("temp",n.tempC);tag.putFloat("pressure",n.pressureMPa);tag.putFloat("opening",n.opening);tag.putFloat("flowRate",n.flowRate);
@@ -303,7 +312,7 @@ public class InstrumentBoardBlockEntity extends SmartBlockEntity implements com.
         for (var t:nbt.getList("nodes",10)) {
             var tag=(CompoundTag)t;
             var type=DeviceType.valueOf(tag.getString("type"));
-            var n=new GraphNode(new PlantTopologyScanner.Node(BlockPos.of(tag.getLong("root")),type,tag.getString("tag"),BuiltInRegistries.ITEM.get(ResourceLocation.parse(tag.getString("item")))));
+            var n=new GraphNode(new PlantTopologyScanner.Node(BlockPos.of(tag.getLong("root")),type,tag.getString("tag"),BuiltInRegistries.ITEM.get(ResourceLocation.parse(tag.getString("item"))),Math.clamp(tag.getInt("columnHeight"),0,net.createkombinat.chemistry.DistillationProfile.MAX_HEIGHT)));
             n.slotX=tag.getInt("x");n.slotY=tag.getInt("y");n.led=tag.getInt("led");n.loaded=tag.getBoolean("loaded");n.running=tag.getBoolean("running");n.tripped=tag.getBoolean("tripped");n.status=tag.getString("status");
             n.ring=tag.getFloat("ring");n.fill=tag.getFloat("fill");n.tempC=tag.getFloat("temp");n.pressureMPa=tag.getFloat("pressure");n.opening=tag.getFloat("opening");n.flowRate=tag.getFloat("flowRate");
             if (tag.contains("target")) { n.target=tag.getInt("target");n.restart=tag.getInt("restart");n.state=tag.getInt("state");n.pull=tag.getBoolean("pull");n.estop=tag.getBoolean("estop"); }
