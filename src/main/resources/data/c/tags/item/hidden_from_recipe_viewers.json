@@ -2,8 +2,6 @@
   "replace": false,
   "values": [
     "create_kombinat:water_gas_bucket",
-    "create_kombinat:purified_syngas_bucket",
-    "create_kombinat:synthesis_gas_bucket",
     "createdieselgenerators:distillation_controller",
     {
       "id": "createdieselgenerators:distillation_tank",

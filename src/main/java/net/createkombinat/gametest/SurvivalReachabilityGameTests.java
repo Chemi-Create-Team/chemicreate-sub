@@ -30,7 +30,7 @@ public final class SurvivalReachabilityGameTests {
     /** Recipe-internal stock and wood created directly in the world are not inventory goals. */
     private static final Set<String> NON_GOALS = Set.of("charred_wood");
     // Keep items recovered from old machines out of the new-world production audit.
-    private static final Set<String> LEGACY_ONLY = Set.of("superheated_steam_bucket", "water_gas_bucket", "purified_syngas_bucket", "synthesis_gas_bucket");
+    private static final Set<String> LEGACY_ONLY = Set.of("superheated_steam_bucket", "water_gas_bucket");
 
 
     private SurvivalReachabilityGameTests() { }
@@ -160,10 +160,6 @@ public final class SurvivalReachabilityGameTests {
         }
         if(has(items,"stainless_boiler") && fluids.contains(Fluids.WATER))changed|=fluids.add(FluidForm.HIGH_PRESSURE_STEAM);
         for (var extension : EXTENSIONS) changed |= extension.fixed(items, fluids);
-        if (has(items, "ammonia_separator") && fluids.contains(CEProcessFluids.COLD_SYNTHESIS_MIXTURE.get())) {
-            changed |= fluids.add(FluidForm.LIQUID_AMMONIA);
-            changed |= fluids.add(FluidForm.COMPRESSED_SYNTHESIS_FEED);
-        }
         // Create boilers and the thermal plant can change physical phase without changing the chemical feedstock.
         if (fluids.contains(Fluids.WATER)) changed |= fluids.add(FluidForm.STEAM);
         if (has(items, "cooler_radiator", "cooling_fan") && fluids.contains(CEFluids.AMMONIA_GAS.get()))

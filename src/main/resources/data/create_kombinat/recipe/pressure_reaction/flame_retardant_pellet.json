@@ -23,10 +23,6 @@
     {
       "id": "create_kombinat:flame_retardant_pellet",
       "count": 4
-    },
-    {
-      "id": "create_kombinat:resin_process_vapor",
-      "amount": 250
     }
   ],
   "heat_requirement": "heated",

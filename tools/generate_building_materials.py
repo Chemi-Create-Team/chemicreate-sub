@@ -11,7 +11,6 @@ DATA = ROOT / 'src/main/resources/data/create_kombinat'
 NS = 'create_kombinat:'
 POWDERS = {
     'ground_clinker': {'colour': [124, 124, 112], 'reason': 'Finely ground cement clinker before gypsum addition.'},
-    'cement_powder': {'colour': [159, 157, 139], 'reason': 'Loose Portland cement binder powder.'},
 }
 
 
@@ -40,10 +39,6 @@ def recipes():
     mixing('cement_clinker_with_sludge', kiln + [{'item': NS + 'treatment_sludge'}], [item(NS + 'cement_clinker', 5)], 'superheated', 400)
     recipe('crushing/ground_clinker', {'type': 'create:crushing', 'ingredients': [{'item': NS + 'cement_clinker'}],
         'results': [item(NS + 'ground_clinker')], 'processing_time': 200})
-    mixing('cement_powder', [{'item': NS + 'ground_clinker'}] * 8 + [{'item': NS + 'gypsum'}], [item(NS + 'cement_powder', 8)])
-    concrete = [{'item': NS + 'cement_powder'}] + [{'tag': 'minecraft:sand'}] * 4 + [{'item': 'minecraft:gravel'}] * 4
-    concrete.append({'type': 'neoforge:single', 'fluid': 'minecraft:water', 'amount': 1000})
-    mixing('industrial_concrete', concrete, [item(NS + 'industrial_concrete', 8)], duration=200)
     recipe('deploying/corrosion_resistant_floor', {'type': 'create:deploying',
         'ingredients': [{'item': NS + 'industrial_concrete'}, {'item': NS + 'plastic_sheet'}],
         'results': [item(NS + 'corrosion_resistant_floor')]})
@@ -144,7 +139,6 @@ def merge_tag(tag, values):
 NAMES = {
     'cement_clinker': ('Cement Clinker', 'セメントクリンカー', '水泥熟料'),
     'ground_clinker': ('Ground Clinker', '粉砕クリンカー', '熟料粉'),
-    'cement_powder': ('Portland Cement', 'ポルトランドセメント', '波特兰水泥'),
     'industrial_concrete': ('Industrial Concrete', '工場用コンクリート', '工业混凝土'),
     'industrial_concrete_slab': ('Industrial Concrete Slab', '工場用コンクリートのハーフブロック', '工业混凝土台阶'),
     'industrial_concrete_stairs': ('Industrial Concrete Stairs', '工場用コンクリートの階段', '工业混凝土楼梯'),
@@ -159,7 +153,7 @@ NAMES = {
 def integration():
     translations = {language: {} for language in ('en_us', 'ja_jp', 'zh_cn')}
     for name, strings in NAMES.items():
-        kind = 'item' if name in ('cement_clinker', 'ground_clinker', 'cement_powder') else 'block'
+        kind = 'item' if name in ('cement_clinker', 'ground_clinker') else 'block'
         for index, language in enumerate(translations): translations[language][kind + '.create_kombinat.' + name] = strings[index]
     write(ROOT / 'tools/data/building_materials_lang.json', translations)
     write(ROOT / 'tools/data/building_materials_powders.json', {'powders': POWDERS, 'preserved_items': {'cement_clinker': 'Fired clinker nodules before crushing.'}})

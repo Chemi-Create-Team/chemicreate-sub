@@ -26,15 +26,11 @@ public final class FluidMaterials {
         entry("nitric_oxide",30.006,121.4),entry("nitrogen_dioxide",46.006,294.3),
         entry("nitric_acid",63.01,356),
         entry("ethylene",28.054,169.4),entry("propylene",42.081,225.4),entry("liquid_propylene",42.081,225.4),// Process mixtures are pseudo-pure components from Kay's rule on their main constituents.
-        // Legacy fixed-composition syngas fluids (water_gas, purified_syngas, synthesis_gas, cold_synthesis_mixture and their pressure forms) are hidden stock: no recipe makes them, and MixtureHelper reads them as mixtures of their gases.
-        entry("synthesis_gas",8.5155,34.5),
         entry("water_gas",15.01305,50.959),
-        entry("purified_syngas",15.01305,50.959),entry("pressurised_carbon_monoxide",28.0101,81.638),
+        entry("pressurised_carbon_monoxide",28.0101,81.638),
         entry("ft_offgas",31,185),entry("synthetic_naphtha",110,400),entry("molten_paraffin",350,690),
         entry("synthetic_gasoline",100,400),entry("leaded_gasoline",105,400),entry("ethyl_chloride",64.51,285.4),entry("tetraethyl_lead",323.44,473),entry("molten_salt",58.44,1686),entry("molten_sodium",22.99,1156),entry("lead_exhaust",40,190),
         entry("benzene",78,353),entry("toluene",92,384),entry("xylene",106,413),entry("butadiene",54,269),entry("hexane",86,342),
-        entry("compressed_synthesis_feed",8.5155,34.5),
-        entry("hot_synthesis_mixture",9.79,65.3),entry("cold_synthesis_mixture",9.79,65.3),
         entry("hot_nitric_oxide_mixture",28.9,80),entry("cold_nitric_oxide_mixture",28.9,80),
         entry("naphtha",90,340),entry("kerosene",170,470),entry("hot_olefins",28.5,175),entry("cooled_olefins",63,300),
         entry("molten_polyethylene",1000,900),entry("molten_polypropylene",1000,900),

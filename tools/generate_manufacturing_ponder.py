@@ -294,8 +294,6 @@ def unit_key(stage):
         return 'resin_vessel'
     if stage['recipe'] == NS + 'pressure_reaction/prepare_slime_coolant':
         return 'liquid_vessel'
-    if stage['recipe'] == 'process:wash_resin_process_vapor':
-        return 'resin_absorber'
     return 'column:'+stage['recipe'] if stage['kind']=='column' else stage['kind']
 
 
@@ -390,7 +388,7 @@ route('hydrogen', ('Making hydrogen by water electrolysis', '水の電解で水�
 
 route('ammonia', ('From hydrogen and nitrogen to ammonia', '水素と窒素からアンモニアを作る', '由氢氮制取氨'),
     ['iron_catalyst', 'ammonia_gas_bucket', 'ammonia_gas_bucket'], [
-    step('vessel', 'pressure_reaction/synthesis_gas', 'Install impellers in every layer of a 3×3 vessel, close the hatch and drive only its bottom centre at 32 RPM or more. Combine the hydrogen and nitrogen supplies.', '3×3槽の各段に撹拌翼を入れ、ハッチを閉じ、底面中央へ32 RPM以上を入力します。水素と窒素を合成ガスにします。', '在3×3槽每层装入搅拌叶并关盖，仅从底部中心输入至少32 RPM，将氢氮混合成合成气。'),
+    step('vessel', None, feed='nitrogen_gas_bucket'),
     step('heating', None, 'Compress, cool and preheat synthesis gas. Check temperature and pressure on the gauges.', '合成ガスを圧縮・冷却・予熱し、計器で温度と圧力を確認します。', '合成气依次压缩、冷却、预热，用仪表检查温度和压力。', None),
     step('catalytic', 'operation:haber_bosch', "Open a reaction tower's roof hatch, fill its baskets with iron catalyst and close it. Pump the compressed feed into a bottom-layer side, heat it from below and collect the hot mixture from the other bottom side.", '反応塔の天井ハッチを開けてバスケットに鉄触媒を入れ、閉じます。加圧原料を最下段の側面へ送り、下から加熱して、反対側の最下段側面から高温混合ガスを取り出します。', '打开反应塔顶部舱口，向篮中装入铁催化剂后关闭。将加压原料泵入底层侧面，从下方加热，并从另一侧底层侧面取出高温混合气。', 'iron_catalyst'),
     step('cooling', None, 'Cool the hot synthesis mixture before separation. Ammonia formation depends on the real bed composition, temperature and pressure. Supply fresh feed and recycle the unreacted gases.', '高温の合成混合ガスを分離前に冷却します。アンモニアの割合は触媒床の組成・温度・圧力で決まります。新しい原料を補い、未反応ガスを循環します。', '分离前冷却高温合成混合气，氨比例由床层实际组成和温压决定，补充新料并循环未反应气体。', None),
@@ -523,13 +521,12 @@ route('aluminum', ('From bauxite to aluminum', 'ボーキサイトからアル�
 ])
 
 route('titanium', ('From ilmenite to titanium and white pigment', 'チタン鉄鉱からチタンを作る', '从钛铁矿制取钛'),
-    ['ilmenite_ore', 'deepslate_ilmenite_ore', 'ilmenite', 'titanyl_sulfate_solution_bucket', 'titanium_dioxide', 'titanium_ingot', 'titanium_sheet', 'titanium_block'], [
+    ['ilmenite_ore', 'deepslate_ilmenite_ore', 'ilmenite', 'titanyl_sulfate_solution_bucket', 'titanium_dioxide', 'titanium_ingot', 'titanium_block'], [
     step('crushing', 'crushing/ilmenite_ore', 'Crush the ore and collect ilmenite.', '鉱石を粉砕してチタン鉄鉱を集めます。', '粉碎矿石收集钛铁矿。'),
     step('vessel', 'pressure_reaction/titanyl_sulfate_solution', 'Heat the mineral with sulfuric acid in an impeller vessel, keeping the recovered iron nuggets.', '撹拌槽で鉱物と硫酸を加熱し、回収される鉄塊も取り出します。', '在搅拌槽中加热矿物与硫酸，同时取出回收的铁粒。'),
     step('vessel', 'pressure_reaction/titanium_dioxide', 'Boil the solution down to titanyl sulfate hydrate crystals, then superheat them to leave solid titanium dioxide and recover the sulfur trioxide.', '溶液を加熱して水を蒸発させ、硫酸チタニル水和物の結晶を析出させます。それを超加熱すると固体の二酸化チタンが残り、三酸化硫黄も回収できます。', '加热溶液蒸发水分，析出硫酸氧钛水合物晶体；再超加热留下固体二氧化钛并回收三氧化硫。'),
     step('vessel', 'pressure_reaction/synthetic_rutile', 'The hydrochloric-acid route gives another way to obtain the same oxide. Choose a route according to the acids already produced by the factory.', '塩酸を使う工程でも同じ酸化物を得られます。工場で生産している酸に合わせて工程を選びます。', '盐酸路线也能取得相同氧化物，可按工厂现有酸源选择路线。'),
     step('furnace', 'operation:reduce_titanium_dioxide', 'Send oxide and carbon to a powered, molten electrolysis furnace and recover titanium through a bottom face.', '酸化物と炭素を通電・溶融した電解炉へ送り、底面からチタンを回収します。', '将氧化物与碳送入通电熔融的电解炉，从底面回收钛。'),
-    step('pressing', 'pressing/titanium_sheet', 'Press the titanium ingot into sheets. Finished metal can also be assembled into its existing storage block.', 'チタンインゴットを板にプレスします。金属は既存のチタンブロックにもまとめられます。', '把钛锭压成板，也可按已有配方合成钛块。'),
 ])
 
 route('zirconium', ('From zircon to zirconia and zirconium', 'ジルコンからジルコニアとジルコニウムを作る', '从锆石制取氧化锆与锆'),
@@ -595,14 +592,11 @@ route('pigments', ('Making the mineral pigment family', '鉱物から顔料と�
     step('milling', 'milling/red_dye_from_iron_oxide_red', 'Mill the prepared pigments into dyes. This red example uses the same Millstone setup as the black, green, yellow, blue and titanium-white recipes.', '作った顔料を石臼で染料にします。この赤の例と同じ配置で、黒・緑・黄・青とチタン白も加工できます。', '用磨石把制成的颜料磨成染料，黑、绿、黄、蓝及钛白均可使用此红色示例的同类配置。'),
 ])
 
-route('concrete', ('Building materials 1 — cement and coated floors', '建材の製造1　セメントと防食床を作る', '建材制造1　水泥与防腐地板'),
-    ['phosphoric_acid_bucket', 'gypsum', 'cement_clinker', 'ground_clinker', 'cement_powder', 'industrial_concrete', 'industrial_concrete_slab', 'industrial_concrete_stairs', 'corrosion_resistant_floor', 'corrosion_resistant_floor_slab'], [
-    step('vessel', 'pressure_reaction/phosphate_acidulation', 'Heat bone meal with sulfuric acid and water to obtain the gypsum used by cement. Recover phosphoric acid as its own product.', '骨粉・硫酸・水を加熱し、セメントに使う石膏を得ます。リン酸も別の製品として回収します。', '加热骨粉、硫酸与水，取得水泥所需石膏，并单独回收磷酸。'),
+route('concrete', ('Building Materials 1 – Making Clinker', '建材の製造1　クリンカーを作る', '建材制造1　生产熟料'),
+    ['phosphoric_acid_bucket', 'gypsum', 'cement_clinker', 'ground_clinker'], [
+    step('vessel', 'pressure_reaction/phosphate_acidulation', 'Heat bone meal, sulfuric acid and water to recover gypsum and phosphoric acid.', '骨粉・硫酸・水を加熱し、石膏とリン酸を回収します。', '加热骨粉、硫酸和水，回收石膏和磷酸。'),
     step('mixing', 'mixing/cement_clinker', 'Superheat calcite, clay, sand and the iron additive under a Mechanical Mixer to fire clinker.', 'メカニカルミキサーの下で方解石・粘土・砂・鉄の添加物を超加熱し、クリンカーを焼きます。', '在机械搅拌器下超加热方解石、黏土、砂和铁添加物，烧成熟料。'),
-    step('crushing', 'crushing/ground_clinker', 'Crush the fired clinker before blending the cement powder.', '焼いたクリンカーを粉砕し、セメント粉末の配合へ送ります。', '粉碎烧成的熟料，再送往水泥粉末配料。'),
-    step('mixing', 'mixing/cement_powder', 'Mix the ground clinker with the recovered gypsum.', '粉砕クリンカーに回収した石膏を混ぜます。', '将粉碎熟料与回收石膏混合。'),
-    step('mixing', 'mixing/industrial_concrete', 'Mix cement with sand, gravel and water. Use standard funnels for solids and pipes for the water.', 'セメント・砂・砂利・水を混ぜます。固形物は標準ファンネル、水は配管で供給します。', '混合水泥、砂、砂砾与水，固体用标准漏斗，水用管道供给。'),
-    step('deploying', 'deploying/corrosion_resistant_floor', 'A powered Deployer applies a plastic sheet to the concrete. Supply its held sheet and send concrete below it. The finished floor and its slab variants share this production family.', '駆動したデプロイヤーにプラスチック板を持たせ、下へコンクリートを送って防食床にします。完成した床やハーフブロックも同じ製造系列から確認できます。', '给有动力的机械手持塑料板，在下方送入混凝土以制防腐地板，其半砖变体也归入同一制造系列。'),
+    step('crushing', 'crushing/ground_clinker', 'Crush the fired clinker.', '焼いたクリンカーを粉砕します。', '粉碎烧制好的熟料。'),
 ], family='construction')
 
 route('glass', ('Building materials 2 — borax and glass frit', '建材の製造2　ホウ砂とガラス原料を作る', '建材制造2　硼砂与玻璃原料'),
@@ -634,7 +628,7 @@ route('catalysts', ('Making and regenerating catalyst cartridges', '触媒カー
 
 route('mining_explosives', ('From hydrogen and nitrogen to gunpowder', '水素・窒素から火薬と発破薬を作る', '从氢气和氮气制造火药与采矿炸药'),
     ['minecraft:gunpowder', 'ammonium_nitrate', 'anfo', 'blasting_charge'], [
-    step('vessel', 'pressure_reaction/synthesis_gas', 'Mix hydrogen from water electrolysis with nitrogen from air fractionation in a 3:1 ratio.', '電解セルの水素と、空気分留塔の窒素を3：1で混ぜ、合成ガスを作ります。', '将电解水得到的氢气和空气分馏得到的氮气按3:1混合，制取合成气。'),
+    step('vessel', None, feed='nitrogen_gas_bucket'),
     step('catalytic', 'operation:haber_bosch', 'Compress synthesis feed and heat the iron-catalyst reaction tower. Cool and separate its mixture to recover liquid ammonia.', '合成原料を圧縮し、鉄触媒入りの反応塔を加熱します。生成ガスを冷却・分離して液体アンモニアを回収します。', '压缩合成原料并加热装有铁催化剂的反应塔，将产物冷却、分离后回收液氨。', 'iron_catalyst'),
     step('vessel', 'pressure_reaction/ammonium_nitrate', 'React ammonia with nitric acid to make ammonium nitrate. Nitric acid is made from ammonia, oxygen and water; follow its JEI recipe.', 'アンモニアと硝酸から硝酸アンモニウムを作ります。硝酸もアンモニア・酸素・水から作れます。詳細は硝酸のJEIで確認できます。', '氨与硝酸反应制取硝酸铵。硝酸也由氨、氧气和水制成，详见硝酸的JEI配方。'),
     step('crafting', 'gunpowder_from_ammonium_nitrate', 'Craft ammonium nitrate, charcoal and sulfur dust into gunpowder.', '硝酸アンモニウム・木炭・硫黄の粉から火薬を作ります。', '将硝酸铵、木炭和硫粉合成为火药。'),
@@ -661,12 +655,9 @@ route('carbon_oxides', ('Recover carbon monoxide and make carbon dioxide', '一�
     step('catalytic', 'process:oxidize_carbon_monoxide', 'Load an oxidation catalyst into a reaction tower. Supply CO and oxygen at a bottom-layer side and collect CO2 from the bottom layer.', '反応塔に酸化触媒を入れます。COと酸素を最下段の側面へ送り、CO2を最下段から回収します。', '向反应塔装入氧化催化剂，从底层侧面供给CO和氧气，从底层回收CO2。'),
 ])
 
-route('resin_water_loop', ('Making flame-retardant pellets and reusing water', '難燃ペレットを作り、水を再利用する', '制备阻燃颗粒并循环用水'),
-    ['flame_retardant_pellet', 'heat_resistant_gasket', 'resin_process_vapor_bucket'], [
-    step('vessel', 'pressure_reaction/flame_retardant_pellet'),
-    step('absorber', 'process:wash_resin_process_vapor'),
-    step('vessel', 'pressure_reaction/washwater_precipitation'),
-    step('vessel', 'pressure_reaction/washwater_filtration'),
+route('resin_water_loop', ('Making Flame-Retardant Pellets and Heat-Resistant Gaskets', '難燃ペレットと耐熱パッキンを作る', '制造阻燃颗粒和耐热垫片'),
+    ['flame_retardant_pellet', 'heat_resistant_gasket'], [
+    step('vessel', 'pressure_reaction/flame_retardant_pellet', 'Run the 3×3 stirred tank at 32 RPM or more. Heat a bottom corner with a Blaze Burner and extract pellets with a funnel.', '3×3の撹拌槽を32 RPM以上で回し、底面の隅をブレイズバーナーで加熱します。ペレットはファンネルで取り出します。', '以至少32 RPM驱动3×3搅拌槽，用烈焰人燃烧室加热底角，用漏斗取出颗粒。'),
     step('pressing', 'pressing/heat_resistant_gasket'),
     step('crafting', 'high_voltage_conductor'),
 ])

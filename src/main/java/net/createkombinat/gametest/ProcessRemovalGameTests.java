@@ -29,7 +29,7 @@ public class ProcessRemovalGameTests {
             // Retired state entries fill their substance's bucket with the matching state.
             var stack = FluidUtil.getFilledBucket(new FluidStack(fluid, 1000));
             boolean listed = tabs.stream().anyMatch(t -> t.getDisplayItems().stream().anyMatch(entry -> entry.is(stack.getItem())));
-            if (java.util.Set.of("water_gas", "purified_syngas", "synthesis_gas").contains(id.getPath())) {
+            if (id.getPath().equals("water_gas")) {
                 h.assertTrue(!stack.isEmpty() && !listed, "The legacy gas still has a bucket and is hidden from Creative");
             } else if (stack.isEmpty() || !listed) { missing.add(id.toString());continue; }
             var contained = FluidUtil.getFluidContained(stack).orElse(FluidStack.EMPTY);
@@ -44,7 +44,11 @@ public class ProcessRemovalGameTests {
 
     @GameTest(template = "test_empty")
     public static void retiredBlocksAndIntermediatesAreUnregistered(GameTestHelper h) {
-        var names = new ArrayList<>(List.of("electric_heater"));
+        var names = new ArrayList<>(List.of("electric_heater", "tin_ingot", "titanium_sheet", "iron_pipe", "cement_powder"));
+        for (String name : List.of("resin_process_vapor", "synthesis_gas", "purified_syngas", "cold_synthesis_mixture")) {
+            h.assertTrue(!BuiltInRegistries.FLUID.containsKey(CreateKombinat.location(name)), "Retired fluid: " + name);
+            names.add(name + "_bucket");
+        }
         for (String kind : List.of("settling_tank", "crystallizer")) for (String part : List.of("controller", "wall", "weir", "outlet", "coil")) names.add(kind + "_" + part);
         for (String name : names) h.assertTrue(!BuiltInRegistries.BLOCK.containsKey(CreateKombinat.location(name)) && !BuiltInRegistries.ITEM.containsKey(CreateKombinat.location(name)), "Retired machine has no live registration: " + name);
         for (String metal : List.of("iron", "copper", "zinc", "tin")) {

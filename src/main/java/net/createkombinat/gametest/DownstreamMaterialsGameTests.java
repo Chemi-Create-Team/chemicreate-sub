@@ -22,7 +22,6 @@ import net.createkombinat.registry.CEPortableTools;
 import net.createkombinat.registry.CEProcessFluids;
 import net.createkombinat.registry.CESharedChemicals;
 import net.createkombinat.registry.CETransmission;
-import net.createkombinat.registry.CEWaterTreatment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
@@ -173,7 +172,6 @@ public final class DownstreamMaterialsGameTests {
         insert(h, vessel.itemPort(), CEItems.PHOSPHATE_COMPOUND.toStack());
         fill(h, port, stack(Fluids.WATER, 250));
         tick(vessel);
-        take(h, port, CEWaterTreatment.RESIN_PROCESS_VAPOR.get(), 250);
         var pellets = take(h, vessel.itemPort(), CEItems.FLAME_RETARDANT_PELLET.get(), 4);
 
         var coatingPos = new BlockPos(14, 3, 4);

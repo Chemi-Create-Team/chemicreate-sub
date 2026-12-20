@@ -29,7 +29,7 @@ public class OreLeachingGameTests {
     static Fluid fluid(String name) { return BuiltInRegistries.FLUID.get(CreateKombinat.location(name)); }
     static Item item(String id) { return BuiltInRegistries.ITEM.get(ResourceLocation.parse(id.contains(":") ? id : CreateKombinat.MOD_ID + ":" + id)); }
     @GameTest(template = "test_wet_processing")
-    public static void fourMetalsLeachThenClarifyAndYieldThreeIngotsPerOre(GameTestHelper h) {
+    public static void fourMetalsLeachAndOnlyIronCopperAndZincYieldIngots(GameTestHelper h) {
         var level = h.getLevel();
         var electro = ElectrolysisCellGameTests.assemble(level, h.absolutePos(new BlockPos(24, 2, 4)), 1, Direction.NORTH);
         ElectrolysisCellGameTests.load(electro, 1);electro.setRunning(true);ElectrolysisCellGameTests.lower(electro);
@@ -54,6 +54,10 @@ public class OreLeachingGameTests {
             var solution = clarifier.fluidPort(net.createkombinat.block.WetProcessPartBlock.Role.OVERFLOW).drain(3000, EXECUTE);
             h.assertTrue(solution.is(fluid(metal + "_sulfate_solution")) && solution.getAmount() == 3000 && clarifier.tanks[0].isEmpty() && clarifier.items.getStackInSlot(4).getCount() == 8, "Four settling batches yield exactly 3000 mB solution and eight mud");
             clarifier.itemPort(net.createkombinat.block.WetProcessPartBlock.Role.UNDERFLOW).extractItem(1, 64, false);
+            if (metal.equals("tin")) {
+                h.assertTrue(net.createkombinat.chemistry.ElectrolysisProcess.of(solution) == null, "Tin solution has no electrowinning recipe");
+                continue;
+            }
             h.assertTrue(ElectrolysisCellGameTests.feed(electro, solution) == 3000, "Clear overflow goes to electrolysis");
             electro.dropCharge();double before = electro.consumed();ElectrolysisCellGameTests.run(electro, 1600, 400);
             h.assertTrue(electro.metalStored() == 9 && electro.stored(0) == 0 && electro.stored(3) == 750 && Math.abs(electro.consumed() - before - 60000) < .001, metal + " three ores yield nine ingots, recycle 750 mB acid and use 60 kJ");
@@ -84,7 +88,7 @@ public class OreLeachingGameTests {
 
     @GameTest(template = "test_petrochemical", timeoutTicks = 120)
     public static void aRealFunnelTakesTheMetalFromTheRaisedHeadAndTheHeadKeepsIt(GameTestHelper h) {
-        var owner = ElectrolysisCellGameTests.one(h);ElectrolysisCellGameTests.feed(owner, new FluidStack(fluid("tin_sulfate_solution"), 1000));ElectrolysisCellGameTests.run(owner, 400, 400);
+        var owner = ElectrolysisCellGameTests.one(h);ElectrolysisCellGameTests.feed(owner, new FluidStack(fluid("iron_sulfate_solution"), 1000));ElectrolysisCellGameTests.run(owner, 400, 400);
         var head = owner.heads().getFirst();var lookup = h.getLevel().registryAccess();
         head.loadWithComponents(head.saveWithoutMetadata(lookup), lookup);owner.validate();
         h.assertTrue(owner.metalStored() == 3 && owner.stored(3) == 250, "Reloading the head keeps its three ingots and the acid once");
@@ -94,8 +98,8 @@ public class OreLeachingGameTests {
             .setValue(com.simibubi.create.content.logistics.funnel.FunnelBlock.EXTRACTING, true).setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.POWERED, false), 3);
         h.succeedWhen(() -> {
             int count = h.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new net.minecraft.world.phys.AABB(funnel).inflate(4))
-                .stream().filter(item -> item.getItem().is(CEMetals.TIN_INGOT.get())).mapToInt(item -> item.getItem().getCount()).sum();
-            h.assertTrue(count == 3 && owner.metalStored() == 0 && head.plates() == 1, "A funnel on the raised head takes the three tin ingots and leaves the plate: " + count + ", owner " + owner.metalStored());h.succeed();
+                .stream().filter(item -> item.getItem().is(Items.IRON_INGOT)).mapToInt(item -> item.getItem().getCount()).sum();
+            h.assertTrue(count == 3 && owner.metalStored() == 0 && head.plates() == 1, "A funnel on the raised head takes the three iron ingots and leaves the plate: " + count + ", owner " + owner.metalStored());h.succeed();
         });
     }
 
@@ -105,10 +109,9 @@ public class OreLeachingGameTests {
         for (var id : new String[]{"gold_leaching", "gold_pressure_leaching", "gold_from_gold_chloride_solution", "iron_pressure_leaching", "copper_pressure_leaching", "zinc_pressure_leaching"})
             h.assertTrue(manager.byKey(CreateKombinat.location("pressure_reaction/" + id)).isEmpty(), "Obsolete and gold routes are removed: " + id);
         h.assertTrue(!BuiltInRegistries.FLUID.containsKey(CreateKombinat.location("gold_chloride_solution")), "Gold chemical fluid is unregistered");
-        // Copper (direct and through solvent extraction), zinc, nickel, tin and, since the lead wet route, lead.
         var won = net.createkombinat.chemistry.ElectrolysisProcess.all().stream().filter(net.createkombinat.chemistry.ElectrolysisProcess::electrowinning).toList();
-        h.assertTrue(won.size() == 6 && won.stream().noneMatch(process -> process.metal() == Items.GOLD_INGOT || process.metal() == Items.GOLD_NUGGET),
-            "Exactly six electrowinning feeds (copper twice, via solvent extraction), never gold: " + won.stream().map(process -> process.metal().toString()).toList());
+        h.assertTrue(won.size() == 5 && won.stream().noneMatch(process -> process.metal() == Items.GOLD_INGOT || process.metal() == Items.GOLD_NUGGET),
+            "Exactly five electrowinning feeds (copper twice, via solvent extraction), never gold: " + won.stream().map(process -> process.metal().toString()).toList());
         var crushing = (com.simibubi.create.content.kinetics.crusher.CrushingRecipe) manager.byKey(CreateKombinat.location("crushing/raw_tin")).orElseThrow().value();
         h.assertTrue(crushing.getIngredients().getFirst().test(CEMetals.MINERALS.get("cassiterite").get().getDefaultInstance()) && crushing.getRollableResults().getFirst().getStack().is(CEMetals.CRUSHED_TIN.get()), "Tin raw tag resolves to the normal Create crusher path");
         h.assertTrue(!crushing.getIngredients().getFirst().test(Items.RAW_GOLD.getDefaultInstance()), "Raw gold cannot enter the tin route");h.succeed();

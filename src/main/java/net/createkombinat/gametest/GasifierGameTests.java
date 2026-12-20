@@ -273,7 +273,7 @@ public final class GasifierGameTests {
         var saved = be.saveWithoutMetadata(lookup);
         var data = saved.getCompound("Gasifier");
         saveTank(h, data, 0, new FluidStack(CEFluids.OXYGEN_GAS.get(), 900));
-        saveTank(h, data, 2, new FluidStack(CEProcessFluids.SYNTHESIS_GAS.get(), 2000));
+        saveTank(h, data, 2, new FluidStack(CEProcessFluids.WATER_GAS.get(), 2000));
         saveTank(h, data, 3, new FluidStack(Fluids.WATER, 300));
         saveTank(h, data, 4, FluidForm.WARM_WATER.stack(150));
         saveTank(h, data, 5, new FluidStack(Fluids.WATER, 50));
@@ -303,7 +303,7 @@ public final class GasifierGameTests {
         h.assertTrue(restored.status().equals("gas_output") && restored.itemCount(0) == 1 && restored.fluid(1).getAmount() == BATCH_STEAM,
             "Old synthesis gas blocks the outlet without changing composition or consuming feed");
         var oldGas = fluid(h, OUTLET, Direction.UP).drain(GAS_BUFFER, EXECUTE);
-        h.assertTrue(oldGas.is(CEProcessFluids.SYNTHESIS_GAS.get()) && oldGas.getAmount() == 2000, "Legacy product is recoverable");
+        h.assertTrue(oldGas.is(CEProcessFluids.WATER_GAS.get()) && oldGas.getAmount() == 2000, "Legacy product is recoverable");
         var oldOxidizer = fluid(h, INLET, Direction.NORTH).drain(8000, EXECUTE);
         h.assertTrue(oldOxidizer.is(CEFluids.OXYGEN_GAS.get()) && oldOxidizer.getAmount() == 900
             && fluid(h, INLET, Direction.NORTH).getTanks() == 1, "Emptying the legacy oxidizer exposes just the steam inlet");

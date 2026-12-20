@@ -41,18 +41,12 @@ public final class MixtureHelper {
     private static boolean legacy(FluidStack stack) {
         if (stack.isEmpty()) return false;
         var fluid = source(stack.getFluid());
-        return fluid.isSame(CEProcessFluids.WATER_GAS.get()) || fluid.isSame(CEProcessFluids.PURIFIED_SYNGAS.get())
-            || fluid.isSame(CEProcessFluids.SYNTHESIS_GAS.get()) || fluid.isSame(CEProcessFluids.COLD_SYNTHESIS_MIXTURE.get());
+        return fluid.isSame(CEProcessFluids.WATER_GAS.get());
     }
-    /** The four fixed syngas fluids of old worlds are mixtures too: water gas and purified syngas CO 1 : H2 1, synthesis gas N2 1 : H2 3, cold synthesis mixture NH3 1 : N2 2 : H2 6. */
     private static MixtureContents legacyContents(FluidStack stack) {
-        var fluid = source(stack.getFluid());
         var carbonMonoxide = BuiltInRegistries.FLUID.getKey(CEProcessFluids.CARBON_MONOXIDE.get());
         var hydrogen = BuiltInRegistries.FLUID.getKey(CEFluids.HYDROGEN_GAS.get());
-        var nitrogen = BuiltInRegistries.FLUID.getKey(CEFluids.NITROGEN_GAS.get());
-        var parts = fluid.isSame(CEProcessFluids.SYNTHESIS_GAS.get()) ? Map.of(nitrogen, 1, hydrogen, 3)
-            : fluid.isSame(CEProcessFluids.COLD_SYNTHESIS_MIXTURE.get()) ? Map.of(BuiltInRegistries.FLUID.getKey(CEFluids.AMMONIA_GAS.get()), 1, nitrogen, 2, hydrogen, 6)
-            : Map.of(carbonMonoxide, 1, hydrogen, 1);
+        var parts = Map.of(carbonMonoxide, 1, hydrogen, 1);
         return new MixtureContents(parts).resized(stack.getAmount());
     }
     private static Fluid source(Fluid fluid) { return fluid instanceof FlowingFluid flowing ? flowing.getSource() : fluid; }

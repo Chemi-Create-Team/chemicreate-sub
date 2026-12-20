@@ -89,10 +89,10 @@ public class CECreativeModeTabs {
             "titanyl_sulfate_hydrate", "iron_sulfate_hydrate", "nickel_oxide", "molybdenum_trioxide", "chromium_oxide", "iron_oxide_red",
             "nickel_titanium_yellow", "molybdenum_blue", "triiron_tetroxide_pile", "ammonium_nitrate", "ammonium_sulfate", "quicklime",
             "sodium_bicarbonate", "sodium_carbonate", "lithium_carbonate", "lead_sinter", "urea", "potash", "potassium_mineral_powder", "phosphate_mineral_powder", "magnesium_mineral_powder", "calcium_mineral_powder", "magnesium_sulfate", "phosphate_fertilizer", "npk_fertilizer",
-            "pvc_resin", "cement_clinker", "ground_clinker", "cement_powder", "water_treatment_flocculant", "flocculant", "treatment_sludge", "tailings_mud",
+            "pvc_resin", "cement_clinker", "ground_clinker", "water_treatment_flocculant", "flocculant", "treatment_sludge", "tailings_mud",
             "charred_wood"),
-        List.of("carbon_powder", "ferrochrome", "lead_ingot", "tin_ingot", "sodium_lead_alloy", "nickel_ingot", "titanium_ingot", "zirconium_ingot", "chromium_ingot", "molybdenum_ingot",
-            "stainless_steel_ingot", "nickel_sheet", "titanium_sheet", "stainless_steel_sheet", "iron_pipe",
+        List.of("carbon_powder", "ferrochrome", "lead_ingot", "sodium_lead_alloy", "nickel_ingot", "titanium_ingot", "zirconium_ingot", "chromium_ingot", "molybdenum_ingot",
+            "stainless_steel_ingot", "nickel_sheet", "stainless_steel_sheet",
             "unfired_ceramic_pipe"),
         List.of("polyethylene", "polypropylene", "synthetic_rubber", "synthetic_rubber_sheet", "industrial_resin", "plastic_sheet", "rubber_gasket", "flame_retardant_pellet",
             "heat_resistant_gasket", "paraffin_wax", "phenolic_resin", "phenolic_board", "phosphate_compound",
@@ -142,9 +142,7 @@ public class CECreativeModeTabs {
         for (var paths : EQUIPMENT_GROUPS) for (var path : paths) listed.add(item(path));
         listed.add(CEWorldFluids.EMPTY_ALLOY_BUCKET.get());
         listed.add(CEWorldFluids.STAINLESS_BUCKET.get());
-        // The four fixed syngas fluids only keep old worlds working: syngas is a mixture now.
-        for (var legacy : List.of(CEProcessFluids.WATER_GAS, CEProcessFluids.PURIFIED_SYNGAS, CEProcessFluids.SYNTHESIS_GAS, CEProcessFluids.COLD_SYNTHESIS_MIXTURE))
-            listed.add(legacy.get().getBucket());
+        listed.add(CEProcessFluids.WATER_GAS.get().getBucket());
         // A fluid bottle is only ever a filled glass bottle.
         listed.add(CEFluidBottles.FLUID_BOTTLE.get());
         listed.add(CEFluidBottles.SPLASH_FLUID_BOTTLE.get());

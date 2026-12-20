@@ -2245,9 +2245,9 @@
     "zh_cn": "电解水制取氢气"
   },
   "guide.manufacturing_ammonia.step_1": {
-    "en_us": "Mount a stirrer on the roof of a two-layer 3×3 tank and turn the cogwheel beside it at 32 RPM or more. Mix hydrogen and nitrogen into synthesis gas.\n%s → %s",
-    "ja_jp": "2段の3×3槽の天面に撹拌機を置き、撹拌機の横の歯車を32 RPM以上で回します。水素と窒素を合成ガスにします。\n%s → %s",
-    "zh_cn": "在两层高的3×3槽体顶面中央装上搅拌器，将相邻齿轮转到至少32 RPM。混合氢气与氮气制成合成气。\n%s → %s"
+    "en_us": "Nitrogen and hydrogen need no mixing recipe. Let both gases into one gas tank and they share it as one mixture, drawn off in proportion to what went in. No stirrer is needed: the tower takes the gases 1 : 3 and any surplus passes through.",
+    "ja_jp": "窒素と水素の混合用レシピは要りません。両方の気体を同じガスタンクへ入れると1つの混合気体として共有され、入れた量の割合で取り出せます。撹拌機は不要です。塔が1：3で取り込み、余った分は素通しします。",
+    "zh_cn": "氮气和氢气不需要混合配方。让两种气体进入同一个气体储罐，它们就会作为一种混合气体共存，并按进入的比例取出。无需搅拌器：反应塔按1：3吸收，过量的部分直接通过。"
   },
   "guide.manufacturing_ammonia.step_2": {
     "en_us": "Compress synthesis feed one grade. Supply it to the heated reaction tower.",
@@ -2684,11 +2684,6 @@
     "ja_jp": "酸化物と炭素を通電・溶融した電解炉へ送り、底面からチタンを回収します。\n%s → %s",
     "zh_cn": "将氧化物与碳送入通电熔融的电解炉，从底面回收钛。\n%s → %s"
   },
-  "guide.manufacturing_titanium.step_6": {
-    "en_us": "Press the titanium ingot into sheets. Finished metal can also be assembled into its existing storage block.\n%s → %s",
-    "ja_jp": "チタンインゴットを板にプレスします。金属は既存のチタンブロックにもまとめられます。\n%s → %s",
-    "zh_cn": "把钛锭压成板，也可按已有配方合成钛块。\n%s → %s"
-  },
   "guide.manufacturing_titanium.title": {
     "en_us": "From ilmenite to titanium and white pigment",
     "ja_jp": "チタン鉄鉱からチタンを作る",
@@ -2830,9 +2825,9 @@
     "zh_cn": "从矿物制取颜料与染料"
   },
   "guide.manufacturing_concrete.step_1": {
-    "en_us": "Heat bone meal with sulfuric acid and water to obtain the gypsum used by cement. Recover phosphoric acid as its own product.\n%s → %s",
-    "ja_jp": "骨粉・硫酸・水を加熱し、セメントに使う石膏を得ます。リン酸も別の製品として回収します。\n%s → %s",
-    "zh_cn": "加热骨粉、硫酸与水，取得水泥所需石膏，并单独回收磷酸。\n%s → %s"
+    "en_us": "Heat bone meal, sulfuric acid and water to recover gypsum and phosphoric acid.\n%s → %s",
+    "ja_jp": "骨粉・硫酸・水を加熱し、石膏とリン酸を回収します。\n%s → %s",
+    "zh_cn": "加热骨粉、硫酸和水，回收石膏和磷酸。\n%s → %s"
   },
   "guide.manufacturing_concrete.step_2": {
     "en_us": "Superheat calcite, clay, sand and the iron additive under a Mechanical Mixer to fire clinker.\n%s → %s",
@@ -2840,19 +2835,14 @@
     "zh_cn": "在机械搅拌器下超加热方解石、黏土、砂和铁添加物，烧成熟料。\n%s → %s"
   },
   "guide.manufacturing_concrete.step_3": {
-    "en_us": "Crush the fired clinker before blending the cement powder.\n%s → %s",
-    "ja_jp": "焼いたクリンカーを粉砕し、セメント粉末の配合へ送ります。\n%s → %s",
-    "zh_cn": "粉碎烧成的熟料，再送往水泥粉末配料。\n%s → %s"
-  },
-  "guide.manufacturing_concrete.step_4": {
-    "en_us": "Mix the ground clinker with the recovered gypsum.\n%s → %s",
-    "ja_jp": "粉砕クリンカーに回収した石膏を混ぜます。\n%s → %s",
-    "zh_cn": "将粉碎熟料与回收石膏混合。\n%s → %s"
+    "en_us": "Crush the fired clinker.\n%s → %s",
+    "ja_jp": "焼いたクリンカーを粉砕します。\n%s → %s",
+    "zh_cn": "粉碎烧制好的熟料。\n%s → %s"
   },
   "guide.manufacturing_concrete.title": {
-    "en_us": "Building materials 1 — cement",
-    "ja_jp": "建材の製造1　セメントを作る",
-    "zh_cn": "建材制造1　水泥"
+    "en_us": "Building Materials 1 – Making Clinker",
+    "ja_jp": "建材の製造1　クリンカーを作る",
+    "zh_cn": "建材制造1　生产熟料"
   },
   "guide.manufacturing_glass.step_1": {
     "en_us": "Superheat the brine batch in a stirred tank to recover borax and salt. Keep the salt for the brine loop.\n%s → %s",
@@ -2945,9 +2935,9 @@
     "zh_cn": "制作与再生催化剂芯盒"
   },
   "guide.manufacturing_mining_explosives.step_1": {
-    "en_us": "Mix hydrogen from water electrolysis with nitrogen from air fractionation in a 3:1 ratio.\n%s → %s",
-    "ja_jp": "電解セルの水素と、空気蒸留塔の窒素を3：1で混ぜ、合成ガスを作ります。\n%s → %s",
-    "zh_cn": "将电解水得到的氢气和空气分馏得到的氮气按3:1混合，制取合成气。\n%s → %s"
+    "en_us": "Nitrogen and hydrogen need no mixing recipe. Let both gases into one gas tank and they share it as one mixture, drawn off in proportion to what went in. No stirrer is needed: the tower takes the gases 1 : 3 and any surplus passes through.",
+    "ja_jp": "窒素と水素の混合用レシピは要りません。両方の気体を同じガスタンクへ入れると1つの混合気体として共有され、入れた量の割合で取り出せます。撹拌機は不要です。塔が1：3で取り込み、余った分は素通しします。",
+    "zh_cn": "氮气和氢气不需要混合配方。让两种气体进入同一个气体储罐，它们就会作为一种混合气体共存，并按进入的比例取出。无需搅拌器：反应塔按1：3吸收，过量的部分直接通过。"
   },
   "guide.manufacturing_mining_explosives.step_2": {
     "en_us": "Compress synthesis feed and heat the iron-catalyst reaction tower. Cool and separate its mixture to recover liquid ammonia.\n%s → %s",
@@ -3185,39 +3175,14 @@
     "zh_cn": "回收一氧化碳并制取二氧化碳"
   },
   "guide.manufacturing_resin_water_loop.title": {
-    "en_us": "Making flame-retardant pellets and reusing water",
-    "ja_jp": "難燃ペレットを作り、水を再利用する",
-    "zh_cn": "制备阻燃颗粒并循环用水"
+    "en_us": "Making Flame-Retardant Pellets and Heat-Resistant Gaskets",
+    "ja_jp": "難燃ペレットと耐熱パッキンを作る",
+    "zh_cn": "制造阻燃颗粒和耐热垫片"
   },
   "guide.manufacturing_resin_water_loop.step_1": {
-    "en_us": "Turn the stirrer of a 3×3 stirred tank at 32 RPM or more and light a Blaze Burner under a corner. Extract pellets with a funnel and pump the vapor out through the closed vessel's top.\n%s → %s",
-    "ja_jp": "3×3の撹拌槽の撹拌機を32 RPM以上で回し、底面の隅でブレイズバーナーを燃やします。ペレットはファンネルで取り出し、蒸気はハッチを閉じた槽の上面からポンプで取り出します。\n%s → %s",
-    "zh_cn": "以32 RPM以上转动3×3搅拌槽的搅拌器，并在底部角落点燃烈焰人燃烧室。用漏斗取出颗粒，从关闭舱口的槽顶部泵出蒸汽。\n%s → %s"
-  },
-  "guide.manufacturing_resin_water_loop.step_2": {
-    "en_us": "Feed vapor into the bottom side of an absorption tower and water into the top storey. Pump the recovered wash water out of another bottom side.\n%s → %s",
-    "ja_jp": "吸収塔の最下段の側面に蒸気を、最上段に水を送ります。中和処理水は最下段の別の面からポンプで回収します。\n%s → %s",
-    "zh_cn": "蒸气从吸收塔底层侧面送入，水从顶层送入。从底层另一面泵出中和洗涤水。\n%s → %s"
-  },
-  "guide.manufacturing_resin_water_loop.step_3": {
-    "en_us": "Mix the recovered wash water with flocculant in a second stirred tank. Filter the outlet for clarified water.\n%s → %s",
-    "ja_jp": "回収した中和処理水と水処理凝集剤を別の撹拌槽で混ぜます。出口のフィルターに澄明水を指定します。\n%s → %s",
-    "zh_cn": "在另一座搅拌槽中混合回收的中和洗涤水和絮凝剂。在出口过滤器上选定澄清水。\n%s → %s"
-  },
-  "guide.manufacturing_resin_water_loop.step_4": {
-    "en_us": "Filter the clarified water in a third stirred tank. Remove the sludge and return the recovered water to the pellet vessel and the top of the tower.\n%s → %s",
-    "ja_jp": "3基目の撹拌槽で澄明水をろ過します。汚泥を取り出し、回収した水をペレット製造槽と吸収塔の最上段に戻します。\n%s → %s",
-    "zh_cn": "用第三座搅拌槽过滤澄清水。取出污泥，把回收的水送回颗粒制造槽与吸收塔顶层。\n%s → %s"
-  },
-  "guide.manufacturing_resin_water_loop.step_5": {
-    "en_us": "Use a Mechanical Press to make gaskets from the pellets.\n%s → %s",
-    "ja_jp": "メカニカルプレスでペレットを押し、耐熱パッキンを作ります。\n%s → %s",
-    "zh_cn": "用机械冲压机把颗粒压制成耐热密封垫。\n%s → %s"
-  },
-  "guide.manufacturing_resin_water_loop.step_6": {
-    "en_us": "Use the gaskets in high-voltage conductors for cable spools. They also fit the centrifugal gas compressor and expansion turbine recipes.\n%s → %s",
-    "ja_jp": "耐熱パッキンは高圧ケーブル導体に使えます。遠心式ガス圧縮機と膨張タービンのレシピにも使えます。\n%s → %s",
-    "zh_cn": "耐热密封垫可用于制作电缆卷筒所需的高压导体，也适用于离心式涡轮机械的配方。\n%s → %s"
+    "en_us": "Run the 3×3 stirred tank at 32 RPM or more. Heat a bottom corner with a Blaze Burner and extract pellets with a funnel.\n%s → %s",
+    "ja_jp": "3×3の撹拌槽を32 RPM以上で回し、底面の隅をブレイズバーナーで加熱します。ペレットはファンネルで取り出します。\n%s → %s",
+    "zh_cn": "以至少32 RPM驱动3×3搅拌槽，用烈焰人燃烧室加热底角，用漏斗取出颗粒。\n%s → %s"
   },
   "radiation_measurement.title": {
     "en_us": "Measure radiation before handling fuel",
@@ -3695,9 +3660,9 @@
     "zh_cn": "用管道将精制液直接送入电解槽，并用漏斗取出矿渣。电积得到3锭及250 mB稀硫酸，将酸返回浸出槽循环。"
   },
   "ore_recovery.metals": {
-    "en_us": "Process iron, copper, zinc, tin or lead; gold is excluded. Find tin in cassiterite ore in new overworld chunks. Mix 250 mB sulfuric acid and 750 mB water for 1000 mB dilute acid.",
-    "ja_jp": "鉄・銅・亜鉛・錫・鉛が対象です。錫は新しく生成したオーバーワールドの錫石鉱石から取れます。金は対象外です。ミキサーで硫酸250 mBと水750 mBから希硫酸1000 mBを作れます。",
-    "zh_cn": "本线支持铁、铜、锌、锡、铅。锡石生成于主世界新加载区块。金不支持此化学路线。搅拌250 mB硫酸与750 mB水得到1000 mB稀硫酸。"
+    "en_us": "Electrowin iron, copper, zinc or lead; gold is excluded. Find tin in cassiterite ore in new overworld chunks. Mix 250 mB sulfuric acid and 750 mB water for 1000 mB dilute acid.",
+    "ja_jp": "電解採取できるのは鉄・銅・亜鉛・鉛です。錫は新しく生成したオーバーワールドの錫石鉱石から取れます。金は対象外です。ミキサーで硫酸250 mBと水750 mBから希硫酸1000 mBを作れます。",
+    "zh_cn": "可电积铁、铜、锌、铅。锡石生成于主世界新加载区块。金不支持此化学路线。搅拌250 mB硫酸与750 mB水得到1000 mB稀硫酸。"
   },
   "electrowinning.title": {
     "en_us": "Electrowinning: three ingots and recycled acid",
@@ -4928,5 +4893,15 @@
     "en_us": "Making industrial potions",
     "ja_jp": "工業的にポーションを作る",
     "zh_cn": "工业化制造药水"
+  },
+  "guide.manufacturing_resin_water_loop.step_2": {
+    "en_us": "Use a Mechanical Press to make gaskets from the pellets.\n%s → %s",
+    "ja_jp": "メカニカルプレスでペレットを押し、耐熱パッキンを作ります。\n%s → %s",
+    "zh_cn": "用机械冲压机把颗粒压制成耐热密封垫。\n%s → %s"
+  },
+  "guide.manufacturing_resin_water_loop.step_3": {
+    "en_us": "Use the gaskets in high-voltage conductors for cable spools. They also fit the centrifugal gas compressor and expansion turbine recipes.\n%s → %s",
+    "ja_jp": "耐熱パッキンは高圧ケーブル導体に使えます。遠心式ガス圧縮機と膨張タービンのレシピにも使えます。\n%s → %s",
+    "zh_cn": "耐热密封垫可用于制作电缆卷筒所需的高压导体，也适用于离心式气体压缩机和膨胀透平的配方。\n%s → %s"
   }
 }

@@ -102,10 +102,6 @@
     "formula": "NO + H₂O",
     "hazards": []
   },
-  "cold_synthesis_mixture": {
-    "formula": "NH₃ + N₂ + H₂",
-    "hazards": []
-  },
   "contaminated_gas": {
     "formula": "…",
     "hazards": []
@@ -493,19 +489,11 @@
     "formula": "C₃H₆",
     "hazards": []
   },
-  "purified_syngas": {
-    "formula": "CO + H₂",
-    "hazards": []
-  },
   "recovered_solvent": {
     "formula": "CₙHₘ",
     "hazards": [
       "FLAMMABLE"
     ]
-  },
-  "resin_process_vapor": {
-    "formula": "…",
-    "hazards": []
   },
   "sodium_hypochlorite_solution": {
     "formula": "NaClO + H₂O",
@@ -540,10 +528,6 @@
   },
   "sulfurous_acid": {
     "formula": "H₂SO₃",
-    "hazards": []
-  },
-  "synthesis_gas": {
-    "formula": "N₂ + 3H₂",
     "hazards": []
   },
   "synthetic_crude_oil": {

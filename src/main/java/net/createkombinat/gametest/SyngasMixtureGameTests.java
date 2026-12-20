@@ -85,17 +85,10 @@ public final class SyngasMixtureGameTests {
     }
 
     @GameTest(template = "test_fractionation")
-    public static void theOldFixedSyngasFluidsAreMixturesThroughAGasMixturePort(GameTestHelper h) {
+    public static void legacyWaterGasSplitsThroughAGasMixturePort(GameTestHelper h) {
         var waterGas = new FluidStack(CEProcessFluids.WATER_GAS.get(), 1000);
-        var synthesis = new FluidStack(CEProcessFluids.SYNTHESIS_GAS.get(), 1000);
-        var cold = new FluidStack(CEProcessFluids.COLD_SYNTHESIS_MIXTURE.get(), 900);
         h.assertTrue(MixtureHelper.composite(waterGas) && amountOf(waterGas, CEProcessFluids.CARBON_MONOXIDE.get()) == 500 && amountOf(waterGas, CEFluids.HYDROGEN_GAS.get()) == 500,
             "Water gas is carbon monoxide and hydrogen 1 : 1");
-        h.assertTrue(amountOf(new FluidStack(CEProcessFluids.PURIFIED_SYNGAS.get(), 1001), CEFluids.HYDROGEN_GAS.get()) + amountOf(new FluidStack(CEProcessFluids.PURIFIED_SYNGAS.get(), 1001), CEProcessFluids.CARBON_MONOXIDE.get()) == 1001,
-            "Purified syngas rounds to the whole stack");
-        h.assertTrue(amountOf(synthesis, CEFluids.NITROGEN_GAS.get()) == 250 && amountOf(synthesis, CEFluids.HYDROGEN_GAS.get()) == 750, "Synthesis gas is nitrogen and hydrogen 1 : 3");
-        h.assertTrue(amountOf(cold, CEFluids.AMMONIA_GAS.get()) == 100 && amountOf(cold, CEFluids.NITROGEN_GAS.get()) == 200 && amountOf(cold, CEFluids.HYDROGEN_GAS.get()) == 600,
-            "The cold synthesis mixture is ammonia, nitrogen and hydrogen 1 : 2 : 6");
         var taken = new java.util.HashMap<Fluid, Integer>();
         IFluidHandler everything = new IFluidHandler() {
             @Override public int getTanks() { return 0; }
@@ -110,8 +103,8 @@ public final class SyngasMixtureGameTests {
             @Override public FluidStack drain(FluidStack resource, FluidAction action) { return FluidStack.EMPTY; }
             @Override public FluidStack drain(int maxDrain, FluidAction action) { return FluidStack.EMPTY; }
         };
-        h.assertTrue(GasMixturePort.inlet(everything, null).fill(synthesis, EXECUTE) == 1000
-            && taken.get(CEFluids.NITROGEN_GAS.get()) == 250 && taken.get(CEFluids.HYDROGEN_GAS.get()) == 750, "A machine takes old synthesis gas by its nitrogen and hydrogen: " + taken);
+        h.assertTrue(GasMixturePort.inlet(everything, null).fill(waterGas, EXECUTE) == 1000
+            && taken.get(CEProcessFluids.CARBON_MONOXIDE.get()) == 500 && taken.get(CEFluids.HYDROGEN_GAS.get()) == 500, "Water gas splits into CO and hydrogen: " + taken);
         h.succeed();
     }
 

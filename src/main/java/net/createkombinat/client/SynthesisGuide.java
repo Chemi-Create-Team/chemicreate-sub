@@ -18,7 +18,7 @@ import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 public final class SynthesisGuide {
     private static final String KEY = "synthesis." + CreateKombinat.MOD_ID + ".guide.";
     private static final Set<String> STREAMS = Set.of("gas_mixture", "water_gas", "caustic_soda_solution", "sulfur_scrubber_liquor",
-        "purified_syngas", "carbon_monoxide", "hydrogen_gas", "pressurised_carbon_monoxide", "pressurised_hydrogen",
+        "carbon_monoxide", "hydrogen_gas", "pressurised_carbon_monoxide", "pressurised_hydrogen",
         "compressed_hydrogen", "carbon_dioxide", "synthetic_crude_oil", "ft_offgas", "synthetic_naphtha",
         "low_sulfur_diesel", "molten_paraffin", "btx", "methanol", "ethylene", "propylene",
         "molten_polyethylene", "molten_polypropylene", "warm_water", "lubricating_oil",

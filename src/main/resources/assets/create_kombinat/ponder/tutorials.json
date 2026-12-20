@@ -5403,7 +5403,6 @@
       "ilmenite_ore",
       "titanium_dioxide",
       "titanium_ingot",
-      "titanium_sheet",
       "titanyl_sulfate_solution_bucket",
       "stirred_tank"
     ],
@@ -5555,36 +5554,6 @@
             5,
             3,
             2
-          ]
-        }
-      },
-      {
-        "key": "step_6",
-        "target": [
-          5,
-          3,
-          5
-        ],
-        "process": {
-          "kind": "pressing",
-          "recipe": "create_kombinat:pressing/titanium_sheet",
-          "offset": 96,
-          "width": 11,
-          "height": 6,
-          "machine": [
-            5,
-            3,
-            5
-          ],
-          "input": [
-            5,
-            1,
-            5
-          ],
-          "output": [
-            5,
-            1,
-            5
           ]
         }
       }
@@ -6397,7 +6366,6 @@
     "components": [
       "borax",
       "cement_clinker",
-      "cement_powder",
       "ground_clinker",
       "gypsum",
       "phosphoric_acid_bucket",
@@ -6490,36 +6458,6 @@
           "output": [
             5,
             1,
-            5
-          ]
-        }
-      },
-      {
-        "key": "step_4",
-        "target": [
-          5,
-          2,
-          5
-        ],
-        "process": {
-          "kind": "mixing",
-          "recipe": "create_kombinat:mixing/cement_powder",
-          "offset": 32,
-          "width": 11,
-          "height": 8,
-          "machine": [
-            5,
-            2,
-            5
-          ],
-          "input": [
-            5,
-            2,
-            4
-          ],
-          "output": [
-            5,
-            2,
             5
           ]
         }
@@ -6999,7 +6937,6 @@
     "components": [
       "flame_retardant_pellet",
       "heat_resistant_gasket",
-      "resin_process_vapor_bucket",
       "stirred_tank"
     ],
     "steps": [
@@ -7030,96 +6967,6 @@
             7,
             2,
             5
-          ]
-        }
-      },
-      {
-        "key": "step_2",
-        "target": [
-          5,
-          1,
-          5
-        ],
-        "process": {
-          "kind": "absorber",
-          "recipe": "process:wash_resin_process_vapor",
-          "offset": 32,
-          "width": 11,
-          "height": 9,
-          "machine": [
-            5,
-            1,
-            5
-          ],
-          "input": [
-            7,
-            1,
-            5
-          ],
-          "output": [
-            3,
-            1,
-            5
-          ]
-        }
-      },
-      {
-        "key": "step_3",
-        "target": [
-          4,
-          2,
-          4
-        ],
-        "process": {
-          "kind": "vessel",
-          "recipe": "create_kombinat:pressure_reaction/washwater_precipitation",
-          "offset": 64,
-          "width": 11,
-          "height": 9,
-          "machine": [
-            4,
-            2,
-            4
-          ],
-          "input": [
-            3,
-            2,
-            4
-          ],
-          "output": [
-            7,
-            4,
-            4
-          ]
-        }
-      },
-      {
-        "key": "step_4",
-        "target": [
-          4,
-          2,
-          4
-        ],
-        "process": {
-          "kind": "vessel",
-          "recipe": "create_kombinat:pressure_reaction/washwater_filtration",
-          "offset": 64,
-          "width": 11,
-          "height": 9,
-          "machine": [
-            4,
-            2,
-            4
-          ],
-          "input": [
-            3,
-            2,
-            4
-          ],
-          "output": [
-            7,
-            4,
-            4
           ]
         }
       },

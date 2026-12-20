@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Recipes and item sprites for the mineral-filled resin and wash-water loop."""
+"""Recipes and item sprites for the mineral-filled resin."""
 from generate_water_treatment import ASSETS, NS, RECIPES, fluid, item
-from generate_world_liquids import bucket_image, fluid_entries, png, write
+from generate_world_liquids import png, write
 
 
 def sprite(name, rows, palette):
@@ -18,12 +18,11 @@ def sprite(name, rows, palette):
 def main():
     pellet = 'flame_retardant_pellet'
     gasket = 'heat_resistant_gasket'
-    vapor = 'resin_process_vapor'
     write(RECIPES / 'pressure_reaction' / (pellet + '.json'), {
         'type': NS + 'pressure_reaction',
         'ingredients': [item('polypropylene'), item('polypropylene'), item('minecraft:quartz'),
                         item('minecraft:calcite'), fluid('minecraft:water', 250)],
-        'results': [{'id': NS + pellet, 'count': 4}, {'id': NS + vapor, 'amount': 250}],
+        'results': [{'id': NS + pellet, 'count': 4}],
         'heat_requirement': 'heated', 'processing_time': 120})
     write(RECIPES / 'pressing' / (gasket + '.json'), {
         'type': 'create:pressing', 'ingredients': [item(pellet)],
@@ -62,8 +61,6 @@ def main():
         '....DDDD....',
     ), {'D': (38, 35, 32), 'S': (67, 60, 52), 'M': (94, 84, 71),
         'L': (131, 119, 98), 'H': (167, 149, 116), 'B': (180, 140, 88)})
-    colour = next(entry['color'] for entry in fluid_entries() if entry['name'] == vapor)
-    bucket_image(vapor + '_bucket', colour)
 
 
 if __name__ == '__main__':

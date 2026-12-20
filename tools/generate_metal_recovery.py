@@ -8,7 +8,7 @@ R=Path(__file__).resolve().parents[1]; A=R/'src/main/resources/assets/create_kom
 METALS={'iron':('minecraft:iron_ingot',('#d8e0b7','#a1b689','#6b835e','#3c5141'),('Iron','鉄','铁')),
         'copper':('minecraft:copper_ingot',('#a9dcf2','#61a5c6','#35739e','#214760'),('Copper','銅','铜')),
         'zinc':('create:zinc_ingot',('#f2efe2','#c9cebd','#939f91','#606f69'),('Zinc','亜鉛','锌')),
-        'tin':(NS+'tin_ingot',('#e4f2ef','#b5d0d2','#7b9fa7','#456a79'),('Tin','錫','锡'))}
+        'tin':(None,('#e4f2ef','#b5d0d2','#7b9fa7','#456a79'),('Tin','錫','锡'))}
 
 def write(path,data):
  path.parent.mkdir(parents=True,exist_ok=True);path.write_text(json.dumps(data,ensure_ascii=False,indent=2)+'\n')
@@ -26,12 +26,7 @@ def ore_recipes():
   for old in (f'{metal}_pressure_leaching',f'{metal}_from_{metal}_sulfate_solution'):(D/f'recipe/pressure_reaction/{old}.json').unlink(missing_ok=True)
  for old in ('gold_leaching','gold_pressure_leaching','gold_from_gold_chloride_solution'):(D/f'recipe/pressure_reaction/{old}.json').unlink(missing_ok=True)
  write(D/'recipe/mixing/dilute_sulfuric_acid.json',{'type':'create:mixing','ingredients':[fluid(NS+'sulfuric_acid',250),fluid('minecraft:water',750)],'results':[out(NS+'dilute_sulfuric_acid',1000)]})
- for name in ('cassiterite','crushed_raw_tin'):
-  write(D/f'recipe/smelting/{name}.json',{'type':'minecraft:smelting','category':'misc','ingredient':{'item':NS+name},'result':item(NS+'tin_ingot'),'experience':.7,'cookingtime':200})
  write(D/'recipe/crushing/raw_tin.json',{'type':'create:crushing','ingredients':[{'tag':'c:raw_materials/tin'}],'processing_time':200,'results':[item(NS+'crushed_raw_tin')]})
- write(D/'recipe/splashing/crushed_tin.json',{'type':'create:splashing','ingredients':[{'item':NS+'crushed_raw_tin'}],'results':[item(NS+'tin_ingot')]})
- append_tag(R/'src/main/resources/data/c/tags/item/ingots/tin.json',[NS+'tin_ingot'])
- append_tag(R/'src/main/resources/data/c/tags/item/ingots.json',['#c:ingots/tin'])
  append_tag(R/'src/main/resources/data/c/tags/item/raw_materials/tin.json',[NS+'cassiterite'])
  append_tag(R/'src/main/resources/data/c/tags/item/raw_materials.json',['#c:raw_materials/tin'])
 
@@ -47,7 +42,6 @@ def tin_assets():
  palette=('#dce3df','#a3b0ac','#637570','#344841')
  icon('cassiterite',['................','................','......333.......','....332113......','...32100113.....','..3210111123....','..32112221123...','.321122321123...','.322233211123...','..3232111223....','..321112233.....','...321223.......','....333.........','................','................','................'],palette)
  icon('crushed_raw_tin',['................','................','................','.....33.........','....3113..33....','...3100133113...','..321112321013..','..322223321123..','.3211333212233..','.3212332123313..','..323321133123..','...3321112333...','....332233......','......33........','................','................'],palette)
- icon('tin_ingot',['................','................','................','................','......33333.....','.....3000003....','....300011113...','...30001111113..','..3000111111113.','.30001111111223.','.31111111112223.','..322222222223..','...3333333333...','................','................','................'],palette)
  icon('tailings_mud',['................','................','................','................','................','.....3333.......','...3322223......','..3221122233....','.321122222223...','.3222222112223..','..322211222223..','...3222222233...','....3333333.....','................','................','................'],('#a2a08c','#7e8169','#595f4b','#373e32'))
  for prefix in ('','deepslate_'):
   im=Image.new('RGBA',(16,16));draw=ImageDraw.Draw(im)
@@ -56,7 +50,6 @@ def tin_assets():
   path=A/f'textures/block/{prefix}cassiterite_ore_overlay.png';path.parent.mkdir(parents=True,exist_ok=True);im.save(path)
 
 TEXTS={
- 'item.create_kombinat.tin_ingot':('Tin Ingot','錫インゴット','锡锭'),
  'item.create_kombinat.crushed_raw_tin':('Crushed Raw Tin','砕いた錫の原石','粉碎锡矿石'),
  'item.create_kombinat.cassiterite':('Raw Tin (Cassiterite)','錫の原石（錫石）','粗锡（锡石）'),
  'item.create_kombinat.tailings_mud':('Ore Tailings Sludge','鉱滓スラッジ','矿渣污泥'),

@@ -5,8 +5,6 @@ import com.simibubi.create.content.processing.basin.BasinBlockEntity;
 import com.simibubi.create.content.processing.basin.BasinRecipe;
 import com.simibubi.create.content.processing.burner.BlazeBurnerBlock;
 import net.createkombinat.CreateKombinat;
-import net.createkombinat.registry.CEBuildingMaterials;
-import net.createkombinat.registry.CESharedChemicals;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -59,16 +57,6 @@ public final class BuildingMaterialsGameTests {
         h.assertTrue(BasinRecipe.apply(basin, kiln) && count(basin.getInputInventory()) == 0 && count(basin.getOutputInventory()) == 4,
             "Superheated Create processing converts one finite charge into four clinker nodules");
         h.assertTrue(!BasinRecipe.apply(basin, kiln) && count(basin.getOutputInventory()) == 4, "An exhausted charge cannot run twice");
-        h.succeed();
-    }
-
-    @GameTest(template = "test_reactor")
-    public static void cementUsesRealBasinPorts(GameTestHelper h) {
-        var cementBasin = basin(h, new BlockPos(2, 2, 2));
-        insert(h, cementBasin, new ItemStack(CEBuildingMaterials.GROUND_CLINKER.get(), 8));
-        insert(h, cementBasin, new ItemStack(CESharedChemicals.GYPSUM.get()));
-        h.assertTrue(BasinRecipe.apply(cementBasin, recipe(h, "mixing/cement_powder")) && count(cementBasin.getOutputInventory()) == 8,
-            "Ground clinker and the existing gypsum become eight binder portions");
         h.succeed();
     }
 }

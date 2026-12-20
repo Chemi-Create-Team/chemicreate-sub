@@ -12,9 +12,7 @@ import net.neoforged.neoforge.registries.*;
 public final class CEProcessFluids {
     private static final DeferredRegister<FluidType> TYPES = DeferredRegister.create(NeoForgeRegistries.Keys.FLUID_TYPES, CreateKombinat.MOD_ID);
     private static final DeferredRegister<Fluid> FLUIDS = DeferredRegister.create(Registries.FLUID, CreateKombinat.MOD_ID);
-    public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> SYNTHESIS_GAS = stream("synthesis_gas");
     public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> WATER_GAS = stream("water_gas");
-    public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> COLD_SYNTHESIS_MIXTURE = stream("cold_synthesis_mixture");
     public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> WASTEWATER = stream("wastewater");
     public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> COLD_NITRIC_OXIDE_MIXTURE = stream("cold_nitric_oxide_mixture");
     public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> COOLED_OLEFINS = stream("cooled_olefins");
@@ -28,7 +26,6 @@ public final class CEProcessFluids {
     public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> COOLED_HYDROCRACKER_EFFLUENT = stream("cooled_hydrocracker_effluent");
     public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> METHANOL = stream("methanol", 0xCCD9EAE9);
     public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> AMMONIUM_CHLORIDE_LIQUOR = stream("ammonium_chloride_liquor", 0xD2D8D1B3);
-    public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> PURIFIED_SYNGAS = stream("purified_syngas", 0xD0AFC9CC);
     public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> SYNTHETIC_CRUDE_OIL = stream("synthetic_crude_oil", 0xFF524333);
     public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> FT_OFFGAS = stream("ft_offgas", 0xDDBECAA4);
     public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> SYNTHETIC_NAPHTHA = stream("synthetic_naphtha", 0xFFF0D694);

@@ -21,7 +21,6 @@ NAMES = {
     'heat_exchanger_controller': ('Fluid Heat Exchanger Controller', '流体熱交換器の制御部', '流体换热器控制器'),
 }
 SIDES = ('north', 'south', 'east', 'west', 'up', 'down')
-ITEMS = {'iron_pipe': ('Iron Pipe', '鉄パイプ', '铁管')}
 # Create's tank models put their top on the positive end of the axis once turned.
 PLACES = 13
 
@@ -31,24 +30,10 @@ def write(path, value):
     path.write_text(json.dumps(value, ensure_ascii=False, indent=2) + '\n')
 
 
-def iron_pipe():
-    """The iron pipe pressed from a sheet: a thick diagonal tube in iron grey, open at its upper end."""
-    from PIL import Image
-    shades = {-2: (40, 42, 46, 255), -1: (216, 216, 216, 255), 0: (172, 172, 172, 255), 1: (128, 128, 130, 255), 2: (40, 42, 46, 255)}
-    out = Image.new('RGBA', (16, 16))
-    for x in range(1, 15):
-        for y in range(1, 15):
-            across, along = x + y - 15, x - y
-            if abs(across) <= 2 and -11 <= along <= 11: out.putpixel((x, y), shades[across])
-    for x, y in ((12, 2), (13, 3), (12, 3), (13, 2)): out.putpixel((x, y), (58, 60, 64, 255))
-    out.save(A / 'textures/item/iron_pipe.png')
-
-
 def assets():
     # The controller looks like the exchanger's other blocks.
     write(A / 'blockstates/heat_exchanger_controller.json', {'variants': {f'facing={facing}': {'model': NS + 'block/fluid_heat_exchanger', **({'y': 90} if facing in ('east', 'west') else {})}
                                                                        for facing in ('north', 'south', 'east', 'west')}})
-    write(A / 'models/item/iron_pipe.json', {'parent': 'minecraft:item/generated', 'textures': {'layer0': NS + 'item/iron_pipe'}})
 
 
 def write_model(path, value):
@@ -63,7 +48,6 @@ def data():
         table = loot('fluid_heat_exchanger' if block == 'heat_exchanger_controller' else block.removesuffix('_controller'))
         write(D / 'create_kombinat/loot_table/blocks' / f'{block}.json', table)
     recipes = D / 'create_kombinat/recipe'
-    write(recipes / 'pressing/iron_pipe.json', {'type': 'create:pressing', 'ingredients': [{'tag': 'c:plates/iron'}], 'results': [{'id': NS + 'iron_pipe'}]})
     for tag in (D / 'minecraft/tags/block/mineable/pickaxe.json', D / 'create/tags/block/non_movable.json'):
         current = json.loads(tag.read_text())
         values = [v for v in current['values'] if v.removeprefix(NS) not in RETIRED]
@@ -183,7 +167,6 @@ def tutorials():
         for key in [k for k in strings if 'reactor_plant_preheat' in k or k.startswith(SHARED + 'guide.heat_exchanger.')]: del strings[key]
         for name in RETIRED: strings.pop('block.' + NS.replace(':', '.') + name, None)
         for name, names in NAMES.items(): strings['block.' + NS.replace(':', '.') + name] = names[index]
-        for name, names in ITEMS.items(): strings['item.' + NS.replace(':', '.') + name] = names[index]
         for lesson, (_, steps) in texts.items():
             strings[SHARED + f'guide.{lesson}.title'] = titles[lesson][index]
             for i, (_, text) in enumerate(steps): strings[SHARED + f'guide.{lesson}.step_{i}'] = text[index]
@@ -192,7 +175,6 @@ def tutorials():
 
 
 if __name__ == '__main__':
-    iron_pipe()
     assets()
     data()
     retire()

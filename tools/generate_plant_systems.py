@@ -354,7 +354,6 @@ recipe('pressure_reaction', 'borax_from_brine', [fluid('brine', 8000)], [result(
 recipe('mixing', 'borosilicate_glass_frit', [item('minecraft:quartz')]*3 + [item('borax'), item('minecraft:glass'), item('minecraft:calcite')], [result('borosilicate_glass_frit', count=6)], 'superheated', 200)
 recipe('vitrification', 'high_level_waste_glass', [fluid('high_level_raffinate', 1600)] + [item('borosilicate_glass_frit')]*4 + [item('empty_waste_canister')], [result('vitrified_waste_canister')], ticks=1200)
 recipe('pressure_reaction', 'phosphate_acidulation', [item('minecraft:bone_meal')]*3 + [fluid('sulfuric_acid', 1000), fluid('minecraft:water', 250)], [result('phosphoric_acid', 1000), result('gypsum', count=3)], 'heated')
-recipe('pressure_reaction', 'butyraldehyde_oxo_synthesis', [fluid('propylene', 1000), fluid('synthesis_gas', 1000)], [result('butyraldehyde', 1000)], 'heated', 300)
 recipe('pressure_reaction', 'butanol_hydrogenation', [fluid('butyraldehyde', 500), fluid('hydrogen_gas', 500)], [result('butanol', 500)], 'heated')
 recipe('pressure_reaction', 'tributyl_phosphate_esterification', [fluid('phosphoric_acid', 250), fluid('butanol', 750)], [result('tributyl_phosphate', 750), result('minecraft:water', 250)], 'heated', 300)
 recipe('mixing', 'extraction_solvent', [fluid('tributyl_phosphate', 300), fluid('naphtha', 700)], [result('tbp_extraction_solvent', 1000)])

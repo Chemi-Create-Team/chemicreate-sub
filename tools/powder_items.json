@@ -34,14 +34,6 @@
       ],
       "reason": "Loose carbon powder from milling or crushing coal and charcoal."
     },
-    "cement_powder": {
-      "colour": [
-        159,
-        157,
-        139
-      ],
-      "reason": "Loose Portland cement binder powder."
-    },
     "chromium_oxide": {
       "colour": [
         58,
@@ -231,7 +223,6 @@
     "instrument_panel": "Manufactured component, machine, membrane, equipment or container.",
     "iron_catalyst": "Manufactured catalyst granules, basket or shaped support; retain its functional form.",
     "iron_ft_catalyst_core": "Manufactured catalyst element; retain its own sprite.",
-    "iron_pipe": "Manufactured component, machine, membrane, equipment or container.",
     "large_absorption_tower": "Manufactured component, machine, membrane, equipment or container.",
     "lead_ingot": "Metal ingot; retain its ingot sprite.",
     "lead_sinter": "Roasted lead oxide sinter; retain its own sprite.",
@@ -278,9 +269,7 @@
     "synthetic_rubber": "Manufactured component, machine, membrane, equipment or container.",
     "synthetic_rubber_sheet": "Manufactured component, machine, membrane, equipment or container.",
     "tailings_mud": "Wet ore-tailings sludge; retain its brown sludge sprite.",
-    "tin_ingot": "Metal ingot; retain its ingot sprite.",
     "titanium_ingot": "Metal ingot, bloom or unfinished metal workpiece.",
-    "titanium_sheet": "Manufactured component, machine, membrane, equipment or container.",
     "triiron_tetroxide_pile": "Placeable material block: inventory uses the actual block model.",
     "unfired_ceramic_pipe": "Manufactured component, machine, membrane, equipment or container.",
     "urea": "Refined chemical or mineral product; retain its own sprite.",

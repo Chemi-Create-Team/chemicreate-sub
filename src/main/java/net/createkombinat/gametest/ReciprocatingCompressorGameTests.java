@@ -37,7 +37,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 public class ReciprocatingCompressorGameTests {
     private static final BlockPos BASE = new BlockPos(4, 2, 4);
 
-    private static FluidStack gas(int amount) { return FluidThermal.at(new FluidStack(CEProcessFluids.SYNTHESIS_GAS.get(), amount), 300); }
+    private static FluidStack gas(int amount) { return FluidThermal.at(new FluidStack(CEProcessFluids.CARBON_MONOXIDE.get(), amount), 300); }
 
     /** A cylinder with an engine on top facing north, so the crank shaft runs along X three blocks above the cylinder. */
     private static ReciprocatingCompressorBlockEntity build(GameTestHelper h) {
@@ -130,10 +130,10 @@ public class ReciprocatingCompressorGameTests {
         var engine=build(h);var cylinder=(ReciprocatingCylinderBlockEntity)h.getLevel().getBlockEntity(h.absolutePos(BASE));
         cylinder.inlet().fill(gas(1000),FluidAction.EXECUTE);drive(h,engine);
         h.runAfterDelay(60,()-> {
-            h.assertTrue(FluidForm.COMPRESSED_SYNTHESIS_FEED.matches(cylinder.outlet().getFluid()),"Native shaft produces the mapped gas type");
+            h.assertTrue(FluidForm.PRESSURISED_CARBON_MONOXIDE.matches(cylinder.outlet().getFluid()),"Native shaft produces the mapped gas type");
             h.assertTrue(cylinder.inlet().getFluidAmount()+cylinder.outlet().getFluidAmount()==1000,"No gas is lost to compression");
             cylinder.inlet().fill(gas(1000),FluidAction.EXECUTE);
-            cylinder.outlet().setFluid(FluidForm.COMPRESSED_SYNTHESIS_FEED.stack(cylinder.outlet().getCapacity()));engine.tick();
+            cylinder.outlet().setFluid(FluidForm.PRESSURISED_CARBON_MONOXIDE.stack(cylinder.outlet().getCapacity()));engine.tick();
             h.assertTrue(engine.flow()==0 && engine.status().equals("output"),"A full outlet pauses without locking the engine");
             cylinder.outlet().drain(cylinder.outlet().getFluidAmount(),FluidAction.EXECUTE);
         });
@@ -209,8 +209,8 @@ public class ReciprocatingCompressorGameTests {
         h.assertTrue(!level.getBlockState(pos).getValue(ReciprocatingCompressorBlock.WINDOW), "A second click closes the window");
 
         h.runAfterDelay(20, () -> {
-            h.assertTrue(drive.connectedSides() == 3 && FluidForm.COMPRESSED_SYNTHESIS_FEED.matches(left.outlet().getFluid())
-                && FluidForm.COMPRESSED_SYNTHESIS_FEED.matches(right.outlet().getFluid()), "Both cylinders share the powered drive");
+            h.assertTrue(drive.connectedSides() == 3 && FluidForm.PRESSURISED_CARBON_MONOXIDE.matches(left.outlet().getFluid())
+                && FluidForm.PRESSURISED_CARBON_MONOXIDE.matches(right.outlet().getFluid()), "Both cylinders share the powered drive");
             int leftAmount = left.outlet().getFluidAmount(), rightAmount = right.outlet().getFluidAmount();
             h.setBlock(BASE.west(), Blocks.STONE);
             h.runAfterDelay(8, () -> {
@@ -269,7 +269,7 @@ public class ReciprocatingCompressorGameTests {
             }
             h.assertTrue(Math.abs(shaft.calculateStressApplied() - work * 20 / Math.abs(shaft.getSpeed())) < .01, "The shaft bears the sum of the three rows' stress");
             for (var cylinder : cylinders)
-                h.assertTrue(FluidForm.COMPRESSED_SYNTHESIS_FEED.matches(cylinder.outlet().getFluid())
+                h.assertTrue(FluidForm.PRESSURISED_CARBON_MONOXIDE.matches(cylinder.outlet().getFluid())
                     && cylinder.inlet().getFluidAmount() + cylinder.outlet().getFluidAmount() == 1000, "All six cylinders compress and conserve gas");
             level.destroyBlock(h.absolutePos(BASE.south()), false);
             int frontAmount = cylinders[0].outlet().getFluidAmount(), rearAmount = cylinders[4].outlet().getFluidAmount();

@@ -19,7 +19,7 @@ import net.minecraft.world.item.Items;
 final class PowderItemsClientCheck {
     private static final List<String> POWDERS = List.of(
         "ammonium_nitrate", "ammonium_sulfate",
-        "borax", "carbon_powder", "cement_powder", "chromium_oxide",
+        "borax", "carbon_powder", "chromium_oxide",
         "ground_clinker", "gypsum",
         "iron_oxide_red", "molybdenum_blue", "molybdenum_trioxide",
         "nickel_oxide", "nickel_titanium_yellow", "pvc_resin",

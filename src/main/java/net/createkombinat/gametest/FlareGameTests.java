@@ -113,7 +113,7 @@ public class FlareGameTests {
         });
         h.runAfterDelay(155,()->{
             h.assertTrue(tip.vented()==20000 && tip.burnt()==0 && !tip.burning() && clouds(h,at).isEmpty(),"Nitrogen vents without combustible cloud or a false flame");
-            port(h,at).fill(FluidThermal.at(FluidForm.COMPRESSED_SYNTHESIS_FEED.stack(10000),320),EXECUTE);
+            port(h,at).fill(FluidThermal.at(ReactionTowerGameTests.synthesisFeed(10000),320),EXECUTE);
         });
         h.runAfterDelay(235,()->{h.assertTrue(tip.burnt()==7500 && tip.vented()==20000,"The old compressed synthesis feed is a nitrogen and hydrogen mixture: its hydrogen burns and its nitrogen does not: " + tip.burnt() + " burnt, " + tip.vented() + " vented");h.succeed();});
     }

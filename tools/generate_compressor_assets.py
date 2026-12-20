@@ -21,10 +21,8 @@ def survival():
         write(D/f'recipe/{name}.json',{'type':'minecraft:crafting_shaped','category':'misc','pattern':pattern,'key':key,'result':{'id':NS+name,'count':count}})
         write(D/f'loot_table/blocks/{name}.json',{'type':'minecraft:block','pools':[{'rolls':1,'entries':[{'type':'minecraft:item','name':NS+name}],
                                                                                     'conditions':[{'condition':'minecraft:survives_explosion'}]}]})
-    write(D/'recipe/mixing/synthesis_gas.json',{'type':'create:mixing','ingredients':[{'type':'neoforge:single','amount':750,'fluid':NS+'hydrogen_gas'},
-          {'type':'neoforge:single','amount':250,'fluid':NS+'nitrogen_gas'}],'results':[{'amount':1000,'id':NS+'synthesis_gas'}]})
 
 
 if __name__=='__main__':
     survival()
-    print('Generated the pressure gauge recipe and the synthesis gas mixing recipe')
+    print('Generated the pressure gauge recipe')

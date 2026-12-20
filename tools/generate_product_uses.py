@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Uses for the plant's products made with the existing equipment: fertilisers, bleach, soap, road salt, pickling, alumina sandpaper,
-hydrogen fluoride from depleted uranium, the aluminium, titanium and nickel sheets, molybdenum grease and the nickel electrode.
+hydrogen fluoride from depleted uranium, the aluminium and nickel sheets, molybdenum grease and the nickel electrode.
 Run from the repository root."""
 import json, sys
 from PIL import Image, ImageDraw
@@ -12,12 +12,11 @@ from generate_uranium_assets import icon, shade, tag, item, fluid, fluid_out, PI
 
 T = A / 'textures/item'
 COLOURS = ('white', 'orange', 'magenta', 'light_blue', 'yellow', 'lime', 'pink', 'gray', 'light_gray', 'cyan', 'purple', 'blue', 'brown', 'green', 'red', 'black')
-SHEETS = {'aluminum': 'aluminum_ingot', 'titanium': 'titanium_ingot', 'nickel': 'nickel_ingot'}
+SHEETS = {'aluminum': 'aluminum_ingot', 'nickel': 'nickel_ingot'}
 NAMES = {
     'item.create_kombinat.ammonium_sulfate': ('Ammonium Sulfate', '硫酸アンモニウム', '硫酸铵'),
     'item.create_kombinat.soap': ('Soap', '石けん', '肥皂'),
     'item.create_kombinat.aluminum_sheet': ('Aluminium Sheet', 'アルミニウム板', '铝板'),
-    'item.create_kombinat.titanium_sheet': ('Titanium Sheet', 'チタン板', '钛板'),
     'item.create_kombinat.nickel_sheet': ('Nickel Sheet', 'ニッケル板', '镍板'),
     'item.create_kombinat.nickel_electrode_plate': ('Nickel Electrode Plate', 'ニッケル電極板', '镍电极板'),
     'fluid.create_kombinat.sodium_hypochlorite_solution': ('Sodium Hypochlorite Solution', '次亜塩素酸ナトリウム溶液', '次氯酸钠溶液'),
@@ -64,7 +63,7 @@ def textures():
     recolour('asbestos_wrapped_electrode', palette('nickel_ingot'), 'nickel_electrode_plate')
     soap()
     write_powder_item('ammonium_sulfate')
-    for name in ('ammonium_sulfate', 'soap', 'aluminum_sheet', 'titanium_sheet', 'nickel_sheet', 'nickel_electrode_plate'):
+    for name in ('ammonium_sulfate', 'soap', 'aluminum_sheet', 'nickel_sheet', 'nickel_electrode_plate'):
         write(A / 'models/item' / f'{name}.json', {'parent': 'minecraft:item/generated', 'textures': {'layer0': NS + 'item/' + name}})
 
 
