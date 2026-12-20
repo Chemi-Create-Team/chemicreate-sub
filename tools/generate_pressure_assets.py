@@ -18,7 +18,15 @@ for y in range(6,10):
 png('dial',dial);png('arrow',arrow)
 textures={r:NS+'block/pressure/'+r for r in ['steel','frame','bronze','dial','arrow']};textures['particle']=textures['steel']
 def box(b,t):return {'from':b[:3],'to':b[3:],'faces':{f:{'texture':'#'+t} for f in ['north','south','east','west','up','down']}}
-def model(name,parts):write(A/'models/block/pressure'/f'{name}.json',{'parent':'minecraft:block/block','textures':textures,'elements':[box(b,t) for b,t in parts]})
+def model(name,parts):
+ data={'parent':'minecraft:block/block','textures':textures.copy(),'elements':[box(b,t) for b,t in parts]}
+ if name=='pressure_reducing_valve':
+  data['textures']['pipe']=NS+'block/transport/stainless_steel_pipes'
+  # The frame plates already cap both ends. Keep the pipe inside their faces.
+  tube=data['elements'][0]
+  tube['from'][2],tube['to'][2]=2,14
+  tube['faces']={face:{'texture':'#pipe','uv':[0,1,4,7],**({'rotation':90} if face in ('east','west') else {})} for face in ('east','west','up','down')}
+ write(A/'models/block/pressure'/f'{name}.json',data)
 def own(name,parts,kind='facing'):
  model(name,parts);variants={}
  for facing,rot in [('north',0),('east',90),('south',180),('west',270)]:variants['facing='+facing]={'model':NS+'block/pressure/'+name,'y':rot}

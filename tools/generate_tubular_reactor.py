@@ -15,7 +15,7 @@ def hexc(value):
     return tuple(int(value[i:i + 2], 16) for i in (0, 2, 4)) + (255,)
 
 
-EDGE, PLATE, SHADE, DARK = hexc('9299a3'), hexc('d7dee6'), hexc('bac2cb'), hexc('828993')
+EDGE, PLATE, SHADE, DARK = hexc('999893'), hexc('DBDAD3'), hexc('C5C4BE'), hexc('797873')
 PELLETS = [hexc('7a4a2a'), hexc('9b6237'), hexc('c08050'), hexc('5e3820')]
 
 

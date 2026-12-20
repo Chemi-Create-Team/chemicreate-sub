@@ -19,7 +19,7 @@ import net.neoforged.neoforge.fluids.FluidStack;
 /** Opt-in integrated-world check: the same pipe run in Create's copper (back row) and in stainless steel (front row), for side-by-side review. */
 final class StainlessPipeClientCheck {
     /** Camera (x, y, z, yaw, pitch) relative to the origin with a narrow FOV: front-left isometric, then straight on. */
-    private static final float[][] VIEWS = {{-8, 9, 13, -145, 30}, {3, 4, 14, 180, 12}};
+    private static final float[][] VIEWS = {{-8, 9, 13, -145, 30}, {3, 4, 14, 180, 22}, {3.5f, 1, 11, 180, 14}};
     private static BlockPos origin;
     private static int view;
     private static int ticks;
@@ -62,7 +62,10 @@ final class StainlessPipeClientCheck {
         if (level.getBlockEntity(at.west(2)) instanceof CreativeFluidTankBlockEntity tank
             && tank.getTankInventory() instanceof CreativeFluidTankBlockEntity.CreativeSmartFluidTank source)
             source.setContainedFluid(new FluidStack(Fluids.WATER, 1000));
-        level.setBlock(at.west(), AllBlocks.MECHANICAL_PUMP.getDefaultState().setValue(BlockStateProperties.FACING, Direction.EAST), 3);
+        var pump = pipe == CETransport.STAINLESS_PIPE.get()
+            ? net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(net.createkombinat.CreateKombinat.location("stainless_steel_pump"))
+            : AllBlocks.MECHANICAL_PUMP.get();
+        level.setBlock(at.west(), pump.defaultBlockState().setValue(BlockStateProperties.FACING, Direction.EAST), 3);
         level.setBlock(at.west().north(), AllBlocks.COGWHEEL.getDefaultState().setValue(BlockStateProperties.AXIS, Direction.Axis.X), 3);
         level.setBlock(at.west(2).north(), AllBlocks.CREATIVE_MOTOR.getDefaultState().setValue(BlockStateProperties.FACING, Direction.EAST), 3);
         if (level.getBlockEntity(at.west(2).north()) instanceof CreativeMotorBlockEntity motor) motor.generatedSpeed.setValue(64);

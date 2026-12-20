@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The fluid heat exchanger's texture, models and block states. Run from anywhere; needs Pillow."""
-import json
+import json, sys
 from PIL import Image
 from pathlib import Path
 A=str(Path(__file__).resolve().parents[1] / 'src/main/resources/assets/create_kombinat') + '/'
@@ -11,7 +11,7 @@ for x in range(14):
     sx=round(x*7/13)
     for y in range(16): t.putpixel((x,y),src.getpixel((sx,y)))
 # flange band 16 x 2 at (0,16) and dark bolt dots
-lite,mid,dark,hole=src.getpixel((2,3)),src.getpixel((5,3)),src.getpixel((0,3)),(28,28,30,255)
+lite,mid,dark,hole=src.getpixel((3,3)),src.getpixel((6,3)),src.getpixel((0,3)),(28,28,30,255)
 for x in range(16):
     t.putpixel((x,16),lite if x%5 else dark); t.putpixel((x,17),mid if x%5 else dark)
 # end face 16x16 at (16,0): rim, wall, dark bore 10x10
@@ -22,6 +22,7 @@ for x in range(16):
         if e==1 and x in(1,14) and y in(1,14): c=dark   # bolt heads in the corners
         t.putpixel((16+x,y),c)
 t.save(A+'textures/block/fluid_heat_exchanger.png')
+if '--textures-only' in sys.argv: sys.exit(0)
 T='create_kombinat:block/fluid_heat_exchanger'
 side={'texture':'#t','uv':[0,0.5,7,7.5]}          # 14 across x 14 along
 def sides(u):

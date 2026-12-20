@@ -6,38 +6,59 @@
     "bronze": "create_kombinat:block/pressure/bronze",
     "dial": "create_kombinat:block/pressure/dial",
     "arrow": "create_kombinat:block/pressure/arrow",
-    "particle": "create_kombinat:block/pressure/steel"
+    "particle": "create_kombinat:block/pressure/steel",
+    "pipe": "create_kombinat:block/transport/stainless_steel_pipes"
   },
   "elements": [
     {
       "from": [
         4,
         4,
-        0
+        2
       ],
       "to": [
         12,
         12,
-        16
+        14
       ],
       "faces": {
-        "north": {
-          "texture": "#steel"
-        },
-        "south": {
-          "texture": "#steel"
-        },
         "east": {
-          "texture": "#steel"
+          "texture": "#pipe",
+          "uv": [
+            0,
+            1,
+            4,
+            7
+          ],
+          "rotation": 90
         },
         "west": {
-          "texture": "#steel"
+          "texture": "#pipe",
+          "uv": [
+            0,
+            1,
+            4,
+            7
+          ],
+          "rotation": 90
         },
         "up": {
-          "texture": "#steel"
+          "texture": "#pipe",
+          "uv": [
+            0,
+            1,
+            4,
+            7
+          ]
         },
         "down": {
-          "texture": "#steel"
+          "texture": "#pipe",
+          "uv": [
+            0,
+            1,
+            4,
+            7
+          ]
         }
       }
     },
