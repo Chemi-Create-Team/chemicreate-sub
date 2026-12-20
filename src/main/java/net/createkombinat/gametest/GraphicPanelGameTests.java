@@ -67,7 +67,12 @@ public class GraphicPanelGameTests {
             // Facing north, the viewer's right is west, so the bottom-left block is the one with the largest x.
             var controller=WALL.offset(2,0,0);
             var screen=be(h,controller);
-            h.assertTrue(screen.isController() && screen.w==3 && screen.h==2 && screen.cols()==6 && screen.rows()==4,"The controller is bottom-left and the grid is 6x4: "+screen.w+"x"+screen.h);
+            h.assertTrue(screen.isController() && screen.w==3 && screen.h==2,"The controller is bottom-left on the 3x2 wall: "+screen.controller);
+            // An unconfigured board can pick up another test's devices before this tick.
+            var empty=frequency(h,"empty-wall");
+            screen.frequency(new ItemStack(empty[0]),new ItemStack(empty[1]));
+            screen.update(h.getLevel());
+            h.assertTrue(screen.nodes.isEmpty() && screen.cols()==6 && screen.rows()==4,"Empty 3x2 wall uses a 6x4 grid");
             for (int x=0;x<3;x++) for (int y=0;y<2;y++) h.assertTrue(be(h,WALL.offset(x,y,0)).controller.equals(h.absolutePos(controller)),"Every block knows the controller: "+x+","+y);
             h.setBlock(WALL.offset(1,0,0),Blocks.AIR);
             h.runAfterDelay(10,()->{
@@ -221,6 +226,23 @@ public class GraphicPanelGameTests {
         stack.useOn(new UseOnContext(player,InteractionHand.MAIN_HAND,new BlockHitResult(Vec3.atCenterOf(abs),face,abs,false)));
     }
 
+    @GameTest(template="test_petrochemical",timeoutTicks=20)
+    public static void tanksFollowTheirRoleAcrossBranches(GameTestHelper h) {
+        var nodes=new java.util.ArrayList<PlantTopologyScanner.Node>();
+        for (int i=0;i<7;i++) nodes.add(new PlantTopologyScanner.Node(new BlockPos(i,0,0),
+            i==1 || i==3 ? DeviceType.REACTOR : DeviceType.TANK,"N-"+i,Items.AIR));
+        var edge=(java.util.function.BiFunction<Integer,Integer,PlantTopologyScanner.Edge>)(a,b)->new PlantTopologyScanner.Edge(a,b,"",0,false,true,List.of());
+        var edges=List.of(edge.apply(0,1),edge.apply(1,2),edge.apply(2,3),edge.apply(3,4),edge.apply(5,3),edge.apply(1,6));
+        for (var order:List.of(edges,edges.reversed())) {
+            var plan=GraphicLayout.layout(new PlantTopologyScanner.Graph(nodes,order),Direction.SOUTH,20,12);
+            var x=plan.x();var y=plan.y();
+            h.assertTrue(x[0]==x[5] && x[4]==x[6] && y[0]!=y[5] && y[4]!=y[6],"Feeds and products stack at opposite ends");
+            h.assertTrue(x[1]<x[2] && x[2]<x[3] && y[1]==y[2] && y[2]==y[3],"Buffer stays inline");
+            for (var e:edges) h.assertTrue(x[e.from()]<x[e.to()],"No reversed branch");
+        }
+        h.succeed();
+    }
+
     private static PlantTopologyScanner.Graph line(Direction.Axis axis,int... along) {
         var nodes=new java.util.ArrayList<PlantTopologyScanner.Node>();
         for (int i=0;i<along.length;i++) nodes.add(new PlantTopologyScanner.Node(axis==Direction.Axis.X ? new BlockPos(along[i],0,0) : new BlockPos(0,0,along[i]),DeviceType.TANK,"TK-"+(101+i),Items.AIR));
@@ -283,7 +305,7 @@ public class GraphicPanelGameTests {
     }
 
     @GameTest(template="test_petrochemical",timeoutTicks=20)
-    public static void feedTrainStaysCloseToBothReactorsItSupplies(GameTestHelper h) {
+    public static void feedTanksStartTogetherAndTheAbsorberStaysNearBothReactors(GameTestHelper h) {
         var nodes=List.of(
             new PlantTopologyScanner.Node(new BlockPos(30,0,0),DeviceType.TANK,"TK-101",Items.AIR),
             new PlantTopologyScanner.Node(new BlockPos(24,0,0),DeviceType.REACTOR,"R-101",Items.AIR),
@@ -304,7 +326,7 @@ public class GraphicPanelGameTests {
             var slots=java.util.Arrays.toString(x)+java.util.Arrays.toString(y);
             // Process columns are two slots apart.
             h.assertTrue(Math.abs(x[7]-x[5])<=4 && Math.abs(x[7]-x[8])<=4,"T-102 is within two process steps of both R-104 and R-105: "+slots);
-            h.assertTrue(Math.abs(x[6]-x[7])<=2 && Math.abs(y[6]-y[7])<=3,"TK-112 stays beside T-102: "+slots);
+            h.assertTrue(x[6]==x[0] && x[6]<x[7] && y[6]!=y[0],"TK-112 joins the other feeds at the left: "+slots);
             for (int i=1;i<=5;i++) h.assertTrue(x[i]>x[i-1] && y[i]==y[0],"The main process remains in order on one row: "+slots);
             for (int a=0;a<nodes.size();a++) for (int b=a+1;b<nodes.size();b++) h.assertTrue(!GraphicLayout.clash(x[a],y[a],nodes.get(a).type(),x[b],y[b],nodes.get(b).type()),
                 nodes.get(a).tag()+" and "+nodes.get(b).tag()+" overlap: "+slots);
@@ -384,7 +406,7 @@ public class GraphicPanelGameTests {
         var water=(java.util.function.BiFunction<Integer,Integer,PlantTopologyScanner.Edge>)(a,b)->new PlantTopologyScanner.Edge(a,b,"minecraft:water",0,false,true,a==3 ? shell : shell.reversed());
         var cooled=new PlantTopologyScanner.Graph(hx,List.of(edge.apply(0,1),edge.apply(1,2),water.apply(3,1),water.apply(1,4)));
         var c=GraphicLayout.layout(cooled,Direction.SOUTH,16,10);
-        h.assertTrue(c.fits() && c.x()[1]-c.x()[0]>=3 && c.x()[2]-c.x()[1]>=3 && c.x()[3]>c.x()[1] && c.y()[3]<c.y()[1] && c.x()[4]<c.x()[1] && c.y()[4]>c.y()[1],"Cooling water in at the right below, out at the left above, the long exchanger a slot further from its neighbours: "+java.util.Arrays.toString(c.x())+java.util.Arrays.toString(c.y()));
+        h.assertTrue(c.fits() && c.x()[1]-c.x()[0]>=3 && c.x()[2]-c.x()[1]>=3 && c.x()[3]==c.x()[0] && c.y()[3]<c.y()[1] && c.x()[4]==c.x()[2] && c.y()[4]>c.y()[1],"Cooling tanks share the feed and product columns below and above the process, the long exchanger a slot further from its neighbours: "+java.util.Arrays.toString(c.x())+java.util.Arrays.toString(c.y()));
         var loop=new java.util.ArrayList<>(cooled.edges());
         loop.add(edge.apply(2,0));
         loop.add(edge.apply(5,0));

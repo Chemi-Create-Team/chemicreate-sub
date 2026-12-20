@@ -78,7 +78,7 @@ public final class GraphicLayout {
 
     /**
      * The flow layout: the plant read as a process diagram, not a map. Every device stands in the column of its step along the flow (the longest run of
-     * lines from a start, a feed tank pulled up to just before what it feeds), two slots apart; the longest run is the main line across the middle row,
+     * lines from a start, terminal tanks grouped at the boundaries), two slots apart; the longest run is the main line across the middle row,
      * and the other devices of a column stack above or below it towards the devices they connect to. Null when the board has no lines or no room.
      */
     static Result flow(PlantTopologyScanner.Graph graph,int cols,int rows) {
@@ -139,7 +139,7 @@ public final class GraphicLayout {
             if (next>0) layer[i]=next-1;
         }
         // Keep a utility branch next to its exchanger, outside the process ranking.
-        var lift=new int[n];var lone=new boolean[n];
+        var lift=new int[n];var exchanger=new int[n];var lone=new boolean[n];
         for (int i=0;i<n;i++) {
             final int k=i;
             var lines=graph.edges().stream().filter(e->e.from()==k || e.to()==k).toList();
@@ -151,6 +151,7 @@ public final class GraphicLayout {
             if (!line.directed() || nodes.get(hx).type()!=DeviceType.HEAT_EXCHANGER || !utility(graph,line)) continue;
             layer[i]=layer[hx]+(supply ? 1 : -1);
             lift[i]=supply ? -1 : 1;
+            exchanger[i]=hx;
         }
         // An unconfirmed branch belongs beside its connected machine and cannot advance the process.
         var anchored=new boolean[n];
@@ -166,6 +167,22 @@ public final class GraphicLayout {
                 anchored[other]=true;layer[other]=layer[i];queue.add(other);
             }
         }
+        // Only confirmed one-way storage belongs on a boundary. Keep buffers in the process order.
+        int[] ports=new int[n];
+        for (var e:graph.edges()) {
+            ports[e.from()]|=e.directed() ? 1 : 3;
+            ports[e.to()]|=e.directed() ? 2 : 3;
+        }
+        int start=Integer.MAX_VALUE,finish=Integer.MIN_VALUE;
+        for (int i=0;i<n;i++) if (!lone[i]) {
+            if (nodes.get(i).type()==DeviceType.TANK && ports[i]!=3) continue;
+            start=Math.min(start,layer[i]);
+            finish=Math.max(finish,layer[i]);
+        }
+        if (start<=finish) for (int i=0;i<n;i++) if (nodes.get(i).type()==DeviceType.TANK) {
+            if (ports[i]==1) layer[i]=start-1;
+            if (ports[i]==2) layer[i]=finish+1;
+        }
         int first=Arrays.stream(layer).min().orElse(0);
         for (int i=0;i<n;i++) layer[i]-=first;
         int last=Arrays.stream(layer).max().orElse(0);
@@ -179,11 +196,23 @@ public final class GraphicLayout {
         int span=column[layers-1]+1+(wide[0] ? 1 : 0)+(wide[layers-1] ? 1 : 0);
         if (span>cols-2) return null;
         int left=(cols-span)/2+(wide[0] ? 1 : 0);
+        if (last>=2 && Arrays.stream(lift).filter(v->v!=0).count()>2) {
+            int margin=Math.min(3,(cols-span-2)/2);
+            column[0]-=margin;
+            for (int l=last;l<layers;l++) column[l]+=margin;
+        }
+        int belowMain=0,aboveMain=0;
+        for (int i=0;i<n;i++) {
+            if (lift[i]<0 && layer[i]==0) belowMain++;
+            if (lift[i]>0 && layer[i]==last) aboveMain++;
+        }
         for (int gap=1;gap>=0;gap--) {
             var x=new int[n];var y=new int[n];
             boolean fits=true;
             var placed=new boolean[n];
             int centre=Math.max(1,(rows-4)/2);
+            if (2*(belowMain+aboveMain)+2<=rows)
+                centre=Math.clamp(centre,1+2*belowMain,rows-1-2*aboveMain);
             for (int l=0;l<layers && fits;l++) {
                 var in=new ArrayList<Integer>();
                 for (int i:order) if (layer[i]==l) in.add(i);
@@ -196,7 +225,7 @@ public final class GraphicLayout {
                         int other=e.from()==i ? e.to() : e.to()==i ? e.from() : -1;
                         if (other>=0 && placed[other]) { sum+=y[other];count++; }
                     }
-                    bary[i]=main[i] ? centre : lift[i]!=0 ? centre+lift[i]*1e-3 : lone[i] ? rows : count>0 ? sum/count : centre;
+                    bary[i]=main[i] ? centre : lift[i]!=0 ? centre+lift[i]*1e-3-layer[exchanger[i]]*1e-6 : lone[i] ? rows : count>0 ? sum/count : centre;
                 }
                 // Leave the centre for the main process. Split branches around it, keeping utility nozzles on their own side.
                 if (in.stream().anyMatch(i->main[i])) {
@@ -211,14 +240,16 @@ public final class GraphicLayout {
                         if (up) above++;else below++;
                     }
                 }
+                // Nest long utility runs outside short ones, with room for the trunk between the banks.
+                int spacing=in.stream().allMatch(i->nodes.get(i).type()==DeviceType.TANK) ? 0 : gap;
                 in.sort(Comparator.comparingDouble(i->bary[i]));
                 int anchor=0;
                 for (int j=0;j<in.size();j++) if (main[in.get(j)] || Math.abs(bary[in.get(j)]-centre)<Math.abs(bary[in.get(anchor)]-centre) && !main[in.get(anchor)]) anchor=j;
                 int a=in.get(anchor);
                 y[a]=main[a] ? centre : (int)Math.round(bary[a]);
                 y[a]=Math.max(1,Math.min(y[a],rows-1-above(nodes.get(a).type())));
-                for (int j=anchor+1;j<in.size();j++) { int below=in.get(j-1);y[in.get(j)]=y[below]+1+above(nodes.get(below).type())+gap; }
-                for (int j=anchor-1;j>=0;j--) { int i=in.get(j);y[i]=y[in.get(j+1)]-1-above(nodes.get(i).type())-gap; }
+                for (int j=anchor+1;j<in.size();j++) { int below=in.get(j-1);y[in.get(j)]=y[below]+1+above(nodes.get(below).type())+spacing; }
+                for (int j=anchor-1;j>=0;j--) { int i=in.get(j);y[i]=y[in.get(j+1)]-1-above(nodes.get(i).type())-spacing; }
                 // A stack running off the board slides back onto it when it fits.
                 int low=in.stream().mapToInt(i->y[i]).min().orElse(1),high=in.stream().mapToInt(i->y[i]+above(nodes.get(i).type())).max().orElse(0);
                 int shift=low<1 ? 1-low : high>=rows ? rows-1-high : 0;
@@ -447,6 +478,7 @@ public final class GraphicLayout {
         int bx=cx+dx[d],by=cy+dy[d];
         if (bx<0 || by<0 || bx>=cols || by>=rows) return;
         int axis=d<2 ? 0 : 1,c=base+2;
+        if (guide==null && Math.abs(bx-gx)>Math.abs(cx-gx)) c+=8;
         // Charge the segment itself, including the first and last step at a shared device.
         if (foreign(use[Math.min(cx,bx)][Math.min(cy,by)][axis+2],k,edges,joined)) c+=240;
         if (st>=0 && st%4!=d) c+=3+(foreign(use[cx][cy][0],k,edges,joined) || foreign(use[cx][cy][1],k,edges,joined) ? 40 : 0);
@@ -458,7 +490,7 @@ public final class GraphicLayout {
             own=plate[bx][by]==edges[k][0] || plate[bx][by]==edges[k][1];
             if (plate[bx][by]>=0) c+=axis==0 || !own ? 160 : 16;
             if (foreign(use[bx][by][axis],k,edges,joined)) c+=40;
-            if (foreign(use[bx][by][1-axis],k,edges,joined)) c+=12;
+            if (foreign(use[bx][by][1-axis],k,edges,joined)) c+=8;
             if (guide!=null && !guide[bx][by]) c+=6;
         }
         if (st>=0 && axis==0 && plate[cx][cy]>=0) c+=80;

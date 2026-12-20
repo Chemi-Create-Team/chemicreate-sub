@@ -103,7 +103,9 @@ public class InstrumentBoardBlockEntity extends SmartBlockEntity implements com.
         int n=devices.size();
         boolean column=devices.stream().anyMatch(node->node.columnHeight()>0);
         diagramCols=Math.min(2*InstrumentBoardBlock.MAX_W,Math.max(column ? 16 : 6,2*n));
-        diagramRows=Math.min(2*InstrumentBoardBlock.MAX_H,Math.max(column ? 14 : 4,2*(int)Math.ceil(Math.sqrt(n))+2));
+        int exchangers=(int)devices.stream().filter(node->node.type()==DeviceType.HEAT_EXCHANGER).count();
+        int lanes=2*Math.max(0,exchangers-1);
+        diagramRows=Math.min(2*InstrumentBoardBlock.MAX_H,Math.max(column ? 14 : 4,2*(int)Math.ceil(Math.sqrt(n))+2+lanes));
     }
 
     public int cols() { return nodes.isEmpty() ? w*SLOTS_PER_BLOCK : diagramCols; }
