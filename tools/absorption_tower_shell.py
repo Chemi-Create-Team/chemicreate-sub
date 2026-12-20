@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""The absorption tower storey's 2 m shell: a chamfered octagon on its centre block that reaches half a block into the ring, riveted panels,
-a riveted flange band at each storey joint, a stepped cap on the top storey, a base flange on the bottom one and the half pipes of its ports.
+"""The absorption tower storey's 2 m shell: a chamfered octagon on its centre block that reaches half a block into the ring, steel panels,
+a flange band at each storey joint, a stepped cap on the top storey, a base flange on the bottom one and the half pipes of its ports.
 Writes the models, textures and block state. Run from the repository root."""
 import json
 import math
 from pathlib import Path
 from PIL import Image
+from column_material_atlas import material, shade
 
 ROOT = Path(__file__).resolve().parents[1]
 NS = 'create_kombinat'
@@ -55,14 +56,14 @@ def panel(kind, width):
 
 
 def band(kind, width, row=8):
-    # Row 8 is the upper half of a joint (lit edge), row 9 the lower half (rivets over a shadow line).
+    # Row 8 is the upper half of a joint (lit edge), row 9 the lower half (shadow line).
     if kind == 'flat': return {'texture': '#shell', 'uv': [0, row, r(width / 2), row + 1]}
     return {'texture': '#shell', 'uv': [8, row, r(8 + width / 2), row + 1]}
 
 
 def body():
     elements = octagon(HALF, CHAMFER, 0, 16, panel, '#deck', '#deck')
-    # The flange halves at the storey's top and bottom, one pixel proud; two storeys meet in one riveted band.
+    # The flange halves at the storey's top and bottom, one pixel proud; two storeys meet in one continuous band.
     for y0, y1, row in ((0, 2, 8), (14, 16, 9)):
         elements += octagon(HALF + 1, CHAMFER + 1 - math.sqrt(2) + 1, y0, y1, lambda kind, width: band(kind, width, row), '#deck', '#deck')
     return elements
@@ -96,76 +97,55 @@ def stub():
     return [tube(-14, -8), rim]
 
 
-# Warm matte enamel, with dark exposed joints and a broad white face.
-ENAMEL = ((139, 136, 128), (161, 157, 149), (181, 178, 170), (203, 200, 192),
-          (222, 220, 212), (233, 231, 223), (244, 242, 234), (252, 250, 242))
-
-
 def textures():
-    img = Image.new('RGBA', (32, 32), ENAMEL[4] + (255,))
-
-    def put(x, y, tone): img.putpixel((x, y), ENAMEL[tone] + (255,))
-
-    # The 11.3-texel diagonal UV occupies the second panel; keep its details
-    # inside the sampled area. Flanges cover the first and last two rows.
-    for x0, wd in ((0, 16), (16, 12)):
-        for y in range(16):
-            for x in range(wd):
-                tone = 4
-                if 2 <= x < wd - 3 and 4 <= y <= 9:
-                    tone = 5
-                elif x >= wd - 4 and y >= 8:
-                    tone = 3
-                if x == 0:
-                    tone = 6
-                elif x == 1:
-                    tone = 3
-                elif x == wd - 1:
-                    tone = 1
-                elif x == wd - 2:
-                    tone = 2
+    source = material('enamel', 32)
+    img = Image.new('RGBA', (32, 32))
+    used = set()
+    for y in range(32):
+        for x in range(32):
+            light = 0
+            if y < 16:
+                # The straight and diagonal walls occupy separate UV regions.
+                edge = x in (0, 16)
+                if edge:
+                    light += 7
+                elif x in (15, 27):
+                    light -= 9
                 if y == 2:
-                    tone = 0
+                    light -= 18
                 elif y == 3:
-                    tone = 6 if x < wd - 2 else 3
+                    light += 9
                 elif y == 13:
-                    tone = 1
-                put(x0 + x, y, tone)
-        for sx, sy in ((3, 5), (wd - 4, 10)):
-            put(x0 + sx, sy, 7)
-            put(x0 + sx, sy + 1, 1)
-
-    # Upper-storey bottom flange (16..17) meets the lower-storey top
-    # flange (18..19). Bright shoulders and a dark underside read as a rim.
-    for x in range(32):
-        put(x, 16, 5)
-        put(x, 17, 1)
-        put(x, 18, 6)
-        put(x, 19, 3)
-        if x in (3, 12, 19, 25):
-            put(x, 16, 7)
-            put(x, 17, 0)
-        put(x, 20, 6)
-        put(x, 21, 2)
+                    light -= 12
+            elif y in (16, 18, 20):
+                light = 9
+            elif y in (17, 21):
+                light = -20
+            elif y == 19:
+                light = -8
+            img.putpixel((x, y), shade(source, x, y, 'enamel', light, used))
     img.save(A / 'textures/block/absorption_tower/shell.png')
 
+    source = material('enamel', 32, 1)
     deck = Image.new('RGBA', (32, 32))
+    used = set()
     # Original hatch opening, including its one-pixel asymmetry.
     opening = {13: (14, 18), 14: (13, 19), 15: (13, 19),
                16: (13, 19), 17: (13, 18), 18: (14, 18)}
     for y in range(32):
         for x in range(32):
+            if y in opening and opening[y][0] <= x < opening[y][1]:
+                continue
             dx, dz = x + .5 - 16, y + .5 - 16
             h = math.hypot(dx, dz)
-            tone = 5 if x + y < 30 else 4
-            if x == 0 or y == 0: tone = 6
-            elif x == 31 or y == 31: tone = 2
+            light = 0
+            if x == 0 or y == 0:
+                light = 9
+            elif x == 31 or y == 31:
+                light = -15
             if 3.1 <= h < 5:
-                tone = 7 if dx + dz < 0 else 1
-            c = ENAMEL[tone] + (255,)
-            if y in opening and opening[y][0] <= x < opening[y][1]:
-                c = (0, 0, 0, 0)
-            deck.putpixel((x, y), c)
+                light = 12 if dx + dz < 0 else -20
+            deck.putpixel((x, y), shade(source, x, y, 'enamel', light, used))
     deck.save(A / 'textures/block/absorption_tower/deck.png')
 
 

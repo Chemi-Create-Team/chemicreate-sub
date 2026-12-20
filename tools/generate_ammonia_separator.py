@@ -7,6 +7,7 @@ The stirred tank's shared cap sheet is owned by tools/data, independently of thi
 import math
 from pathlib import Path
 from PIL import Image
+from column_material_atlas import material, shade
 from generate_plant_tank_assets import A, NS, write
 
 ID = 'ammonia_separator'
@@ -16,70 +17,50 @@ TEXTURES = {'shell': NS + f'block/{ID}/shell', 'cap': NS + f'block/{ID}/cap',
             'recess': NS + f'block/{ID}/recess', 'particle': NS + f'block/{ID}/shell'}
 
 
-# Cool alloy with a harder glint than the painted absorption tower.
-ALLOY = ((132, 142, 151), (150, 160, 168), (167, 178, 186), (184, 194, 202),
-         (200, 211, 218), (214, 224, 230), (226, 235, 240), (241, 248, 252))
-
-
 def textures(kinds=('shell', 'cap', 'frame', 'glass', 'recess')):
     folder = A / f'textures/block/{ID}'
     folder.mkdir(parents=True, exist_ok=True)
 
     for kind in kinds:
         image = Image.new('RGBA', (16, 16))
+        if kind == 'glass':
+            image.save(folder / f'{kind}.png')
+            continue
+        source = material('alloy', 16, ('shell', 'cap', 'frame', 'recess').index(kind))
+        used = set()
         for y in range(16):
             for x in range(16):
+                light = 0
                 if kind == 'shell':
-                    # All eight walls sample x=3..12; end storeys crop y=0..12
-                    # or 4..16. The small inset remains visible within either.
-                    tone = 4
-                    if 5 <= x <= 7 and 5 <= y <= 9:
-                        tone = 5
-                    elif 9 <= x <= 11 and 7 <= y <= 12:
-                        tone = 3
+                    # All eight walls sample x=3..12; the heads crop the ends.
                     if x == 3:
-                        tone = 5
-                    elif x == 4:
-                        tone = 2
+                        light += 8
                     elif x == 12:
-                        tone = 1
-                    if y == 1 or y == 14:
-                        tone = 0
+                        light -= 10
+                    if y in (1, 14):
+                        light -= 20
                     elif y == 2:
-                        tone = 6 if x < 10 else 3
+                        light += 10
                     elif y == 13:
-                        tone = 2
-                    if (x, y) in ((5, 5), (10, 9)):
-                        tone = 7
-                    elif (x, y) in ((5, 6), (10, 10)):
-                        tone = 0
-                    value = ALLOY[tone] + (255,)
+                        light -= 8
                 elif kind == 'cap':
-                    tone = 5 if x + y < 15 else 4
                     if y in (1, 4, 12, 14):
-                        tone = 6
+                        light = 12
                     elif y in (2, 11, 15):
-                        tone = 2
-                    value = ALLOY[tone] + (255,)
+                        light = -12
                 elif kind == 'frame':
                     # Middle and cropped end variants use four different rows.
-                    tone = 3
                     if y in (0, 4):
-                        tone = 6 if x <= 10 else 5
+                        light = 18
                     elif y in (11, 15):
-                        tone = 1
-                    elif x in (3, 6):
-                        tone = 5
-                    elif x in (9, 12):
-                        tone = 2
-                    value = ALLOY[tone] + (255,)
+                        light = -20
                 elif kind == 'recess':
-                    value = (50, 55, 60, 255)
-                    if x == 0 or y == 0: value = (180, 186, 191, 255)
-                    elif x == 15 or y == 15: value = (163, 169, 174, 255)
-                else:
-                    value = (0, 0, 0, 0)
-                image.putpixel((x, y), value)
+                    light = -145
+                    if x == 0 or y == 0:
+                        light = -20
+                    elif x == 15 or y == 15:
+                        light = -35
+                image.putpixel((x, y), shade(source, x, y, 'alloy', light, used))
         image.save(folder / f'{kind}.png')
 
 
