@@ -8,7 +8,6 @@
 | --- | --- | --- | --- | --- |
 | 工業用加熱器 | バーナー（正面下段の中央）の正面、シャフトの両脇 | 10 Ω | 300 Vで9 kW | 構造が完成し、32 RPM以上で回り、レッドストーンで止められておらず、電力量の蓄え（加熱1回分、1区画あたり100 kJ）に空きがある |
 | [電解セル](filter-press-electrolysis.md) | 端の2段制御盤の上段の上面にある2本の端子（CEEのコネクターと同じ見た目） | 極板1枚あたり160 Ω（100%設定では通常極板数をNとして160/N Ω） | 400 Vで極板1枚あたり1 kW | 構造と極板・給液・出力空きがあり、全ハッチが閉じ、運転中で停止信号がない |
-| 溶融塩電解炉 | 母線の2つの碍子の上 | 2 Ω | 200 Vで20 kW | 構造が完成している（詳細は[金属の鉱石と精錬・溶融塩電解炉](metals.md)） |
 | 燃料電池（電源） | 上面の2本の端子（赤が＋、黒が－） | 内部抵抗20 Ω・開放電圧400 V | 20 Ωの負荷へ最大2 kW | 水素と酸素があり、水の出口に空きがある（詳細は[燃料電池](fuel-cell.md)） |
 
 - 条件を満たさない間は、設備は回路から外れ、電流は流れません。
@@ -28,7 +27,6 @@
 ## 確認
 
 - GameTest `CircuitGameTests`：CEEのクリエイティブ電池と銅線で実際に配線し、工業用加熱器（300 V・約9 kW）とフィルタープレス型電解槽（400 V・1 kW）に電流が流れること。
-- GameTest `ElectrolysisFurnaceGameTests`：溶融塩電解炉の配線。
 - GameTest `CircuitGameTests.aFuelCellDrivesTheHeaterElementAndLetsGoOfAHigherVoltage`：燃料電池から加熱器の発熱体へ、＋133 V・約1.78 kW。
 - GameTest `HeatingGameTests`・`ThermalControlGameTests`・`ThermalStabilityGameTests`：加熱器が使った電力量と、流体が受け取った熱量が一致すること。
 - GameTest `ModularPortsGameTests`：フィルタープレス型電解槽の負荷（極板1枚で160 Ω）と、電力からの水素・酸素・フッ素の生成。

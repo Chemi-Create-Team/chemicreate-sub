@@ -126,7 +126,7 @@ public final class InternalTemperatureGameTests {
 
     @GameTest(template = "test_empty")
     public static void aSolutionHeatedAloneBoilsItsWaterOffAndStopsAtDoubleStrength(GameTestHelper h) {
-        var solution=new FluidStack(net.createkombinat.registry.CEMetals.ZIRCONIUM_SULFATE_SOLUTION.get(),1000);
+        var solution=new FluidStack(net.createkombinat.registry.CEMetals.IRON_SULFATE_SOLUTION.get(),1000);
         h.assertTrue(Concentration.applies(solution),"A solution in water boils its water off");
         var heater=new TankHeating();
         var fluids=java.util.List.of(solution);

@@ -157,7 +157,7 @@ public final class TransportQualityGameTests {
     @GameTest(template="test_petrochemical",timeoutTicks=250)
     public static void ceramicPipeCarriesAcidAtAtmosphericPressure(GameTestHelper h) {
         var ceramic=PipeMaterial.CERAMIC;
-        h.assertTrue(ceramic.incompatibility(FluidHazards.named("zirconium_sulfate_solution")).equals("safe"),"Fired clay takes hot sulfate liquors");
+        h.assertTrue(ceramic.incompatibility(FluidHazards.named("iron_sulfate_solution")).equals("safe"),"Fired clay takes hot sulfate liquors");
         h.assertTrue(ceramic.incompatibility(FluidHazards.named("pressurised_water")).equals("pressure"),"Ceramic still rejects high-pressure liquids");
         transfer(h,straight(CETransport.CERAMIC_PIPE.get().defaultBlockState()),CESharedChemicals.SULFURIC_ACID.get(),false,false);
     }

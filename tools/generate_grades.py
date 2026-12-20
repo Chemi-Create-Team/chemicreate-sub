@@ -124,7 +124,6 @@ for index, code in enumerate(('en_us', 'ja_jp', 'zh_cn')):
         'transport.create_kombinat.reason.embrittlement',
     ): strings.pop(key, None)
     for key, names in {
-        'electrolysis_furnace.create_kombinat.bath': ('Bath: %s', '浴：%s', '电解浴：%s'),
         'plant_systems.fuel_cycle.process': ('Progress: %s ticks | %s | %s kW', '進捗：%s tick｜%s｜%s kW', '进度：%s tick｜%s｜%s kW'),
         'fuel_pool.create_kombinat.water': ('Water %s / %s mB | %s', '水：%s / %s mB｜%s', '水：%s / %s mB｜%s'),
         'jei.create_kombinat.note.fuel_cell': ('%s kJ at open-circuit 400 V; delivered work follows terminal voltage. Up to 2 kW into 20 Ω. Produces ordinary water.', '開放電圧400 Vで%s kJ。実仕事は端子電圧に比例。20 Ωへ最大2 kW。普通の水を生成。', '开路400 V时%s kJ，实际电功随端电压变化。向20 Ω负载最多输出2 kW，生成普通水。'),
@@ -135,7 +134,6 @@ for index, code in enumerate(('en_us', 'ja_jp', 'zh_cn')):
     }.items(): strings[key] = names[index]
     strings.pop("tubular_boiler.outlet", None)
     for key in ("block.create_kombinat.tubular_boiler", "tubular_boiler.evaporator", "tubular_boiler.evaporation_heat", "tubular_boiler.upper", "tubular_boiler.warming"): strings.pop(key, None)
-    strings.pop("electrolysis_furnace.create_kombinat.status.melting", None)
     for key, names in TRANSPORT.items(): strings['transport.create_kombinat.' + key] = names[index]
     path.write_text(json.dumps(strings, ensure_ascii=False, indent=2) + '\n')
 print(f'Wrote {len(NAMES)} grade names and {len(TRANSPORT)} transport lines')

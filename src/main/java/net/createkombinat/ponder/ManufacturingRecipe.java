@@ -10,7 +10,6 @@ import com.simibubi.create.content.processing.recipe.StandardProcessingRecipe;
 import com.simibubi.create.content.processing.sequenced.SequencedAssemblyRecipe;
 import net.createkombinat.CreateKombinat;
 import net.createkombinat.chemistry.ElectrolysisProcess;
-import net.createkombinat.block.entity.ElectrolysisFurnaceBlockEntity;
 import net.createkombinat.chemistry.DistillationProfile;
 import net.createkombinat.chemistry.ProcessModule;
 import net.createkombinat.chemistry.ProcessRecipe;
@@ -109,13 +108,6 @@ public record ManufacturingRecipe(List<ItemStack> items, List<FluidStack> fluids
             var display=net.createkombinat.compat.jei.PlantProcess.ammoniaSynthesis().getFirst();
             return new ManufacturingRecipe(List.of(),display.fluids(),List.of(),display.fluidResults(),
                 display.kept().getFirst(),ReactorModule.NONE,HeatCondition.HEATED);
-        }
-        if (name.startsWith("reduce_")) {
-            var oxide = new ItemStack(BuiltInRegistries.ITEM.get(CreateKombinat.location(name.substring(7))));
-            var reduction = ElectrolysisFurnaceBlockEntity.reductions().get(oxide.getItem());
-            if (reduction == null) throw new IllegalArgumentException("Unknown electrolysis feed " + name);
-            return new ManufacturingRecipe(List.of(oxide, new ItemStack(Items.COAL)), List.of(), List.of(new ItemStack(reduction.metal())), List.of(),
-                ItemStack.EMPTY, ReactorModule.NONE, HeatCondition.NONE);
         }
         if (name.equals("air_separation")) {
             return new ManufacturingRecipe(List.of(), List.of(FluidForm.LIQUID_AIR.stack(1)), List.of(),

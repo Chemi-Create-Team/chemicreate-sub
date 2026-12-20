@@ -6,14 +6,12 @@ import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import net.createkombinat.CreateKombinat;
 import net.createkombinat.registry.CEElectrolysis;
 import net.createkombinat.chemistry.ElectrolysisProcess;
-import net.createkombinat.block.entity.ElectrolysisFurnaceBlockEntity;
 import net.createkombinat.block.entity.FractionatingColumnBlockEntity;
 import net.createkombinat.block.entity.LargeFlywheelBlockEntity;
 import net.createkombinat.chemistry.ReactorModule;
 import net.createkombinat.registry.CEBlocks;
 import net.createkombinat.registry.CEDistillation;
 import net.createkombinat.registry.CEFluids;
-import net.createkombinat.registry.CEFurnace;
 import net.createkombinat.thermal.GradeFluidTank;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -37,20 +35,10 @@ public final class MalformedDataGameTests {
 
     @GameTest(template = "test_fractionation")
     public static void malformedMachineValuesReturnToFiniteBounds(GameTestHelper h) {
-        BlockPos furnacePos = new BlockPos(4, 2, 4), flywheelPos = furnacePos.east(3), columnPos = flywheelPos.east(3), reactorPos = columnPos.east(3);
-        h.setBlock(furnacePos, CEFurnace.BUSBAR.get());
+        BlockPos flywheelPos = new BlockPos(7, 2, 4), columnPos = flywheelPos.east(3), reactorPos = columnPos.east(3);
         h.setBlock(flywheelPos, CEBlocks.LARGE_FLYWHEEL.get());
         h.setBlock(columnPos, CEDistillation.COLUMN.get());
         var reactor = ReactorGameTests.assemble(h.getLevel(), h.absolutePos(reactorPos), ReactorModule.STIRRED, 1);
-
-        var furnace = (ElectrolysisFurnaceBlockEntity) h.getBlockEntity(furnacePos);
-        CompoundTag furnaceTag = furnace.saveWithoutMetadata(h.getLevel().registryAccess());
-        furnaceTag.putDouble("Kelvin", Double.NaN);
-        furnaceTag.putDouble("Progress", Double.POSITIVE_INFINITY);
-        furnace.loadWithComponents(furnaceTag, h.getLevel().registryAccess());
-        CompoundTag repairedFurnace = furnace.saveWithoutMetadata(h.getLevel().registryAccess());
-        h.assertTrue(!repairedFurnace.contains("Kelvin") && Double.isFinite(repairedFurnace.getDouble("Progress")),
-            "The electrolysis furnace rejects non-finite bath and progress values");
 
         var flywheel = (LargeFlywheelBlockEntity) h.getBlockEntity(flywheelPos);
         CompoundTag flywheelTag = flywheel.saveWithoutMetadata(h.getLevel().registryAccess());

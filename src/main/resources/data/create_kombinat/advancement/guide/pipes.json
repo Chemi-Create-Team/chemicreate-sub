@@ -35,16 +35,6 @@
         ]
       }
     },
-    "zirconium_pipe": {
-      "trigger": "minecraft:inventory_changed",
-      "conditions": {
-        "items": [
-          {
-            "items": "create_kombinat:zirconium_pipe"
-          }
-        ]
-      }
-    },
     "ceramic_pipe": {
       "trigger": "minecraft:inventory_changed",
       "conditions": {
@@ -60,7 +50,6 @@
     [
       "stainless_steel_pipe",
       "nickel_alloy_pipe",
-      "zirconium_pipe",
       "ceramic_pipe"
     ]
   ]

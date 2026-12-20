@@ -20,11 +20,10 @@ public class PigmentGameTests {
     }
     @GameTest(template = "test_reactor")
     public static void everyMineralPigmentGrindsIntoFourDyes(GameTestHelper h) {
-        var white = milled(h, CEMetals.TITANIUM_DIOXIDE.get());var green = milled(h, CEMetals.CHROMIUM_OXIDE.get());
-        h.assertTrue(white.is(Items.WHITE_DYE) && white.getCount() == 4, "Titanium dioxide grinds into four white dyes: " + white);
+        var green = milled(h, CEMetals.CHROMIUM_OXIDE.get());
         h.assertTrue(green.is(Items.GREEN_DYE) && green.getCount() == 4, "Chromium oxide grinds into four green dyes: " + green);
-        ItemLike[] pigments = {CEBlocks.TRIIRON_TETROXIDE_PILE.get(), CEMetals.IRON_OXIDE_RED.get(), CEMetals.NICKEL_TITANIUM_YELLOW.get(), CEMetals.MOLYBDENUM_BLUE.get()};
-        Item[] dyes = {Items.BLACK_DYE, Items.RED_DYE, Items.YELLOW_DYE, Items.BLUE_DYE};
+        ItemLike[] pigments = {CEBlocks.TRIIRON_TETROXIDE_PILE.get(), CEMetals.IRON_OXIDE_RED.get(), CEMetals.MOLYBDENUM_BLUE.get()};
+        Item[] dyes = {Items.BLACK_DYE, Items.RED_DYE, Items.BLUE_DYE};
         for (int i = 0; i < pigments.length; i++) {
             var dye = milled(h, pigments[i]);
             h.assertTrue(dye.is(dyes[i]) && dye.getCount() == 4, pigments[i] + " grinds into four " + dyes[i] + ": " + dye);

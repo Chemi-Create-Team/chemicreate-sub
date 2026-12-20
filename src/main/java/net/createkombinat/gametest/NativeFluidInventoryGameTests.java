@@ -92,7 +92,7 @@ public class NativeFluidInventoryGameTests {
         });
         h.runAfterDelay(110,()->{
             long count=cache.rebuilds;
-            var changed=new BlockPos(4,2,3);var old=h.getBlockState(changed);var next=CETransport.ZIRCONIUM_PIPE.get().defaultBlockState();
+            var changed=new BlockPos(4,2,3);var old=h.getBlockState(changed);var next=CETransport.CERAMIC_PIPE.get().defaultBlockState();
             for (Direction d:Direction.values()) next=next.setValue(net.minecraft.world.level.block.PipeBlock.PROPERTY_BY_DIRECTION.get(d),old.getValue(net.minecraft.world.level.block.PipeBlock.PROPERTY_BY_DIRECTION.get(d)));
             h.setBlock(changed,next);
             cache.path(h.getLevel(),start,end);h.assertTrue(cache.rebuilds>count,"Material replacement invalidates cached coefficient");

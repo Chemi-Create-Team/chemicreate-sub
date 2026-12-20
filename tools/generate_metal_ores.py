@@ -11,39 +11,30 @@ from generate_uranium_assets import full_cube, tag, item, fluid, fluid_out, deep
 ORES = {
     'bauxite': (12, 4, 32, 112, ('Bauxite Ore', 'ボーキサイト鉱石', '铝土矿石'), ('Bauxite', 'ボーキサイト', '铝土矿')),
     'pentlandite': (6, 3, -56, 16, ('Pentlandite Ore', 'ペントランド鉱石', '镍黄铁矿石'), ('Pentlandite', 'ペントランド鉱', '镍黄铁矿')),
-    'ilmenite': (8, 3, -32, 48, ('Ilmenite Ore', 'チタン鉄鉱石', '钛铁矿石'), ('Ilmenite', 'チタン鉄鉱', '钛铁矿')),
-    'zircon': (5, 3, 0, 64, ('Zircon Ore', 'ジルコン鉱石', '锆石矿石'), ('Zircon', 'ジルコン', '锆石')),
     'chromite': (7, 3, -48, 32, ('Chromite Ore', 'クロム鉄鉱石', '铬铁矿石'), ('Chromite', 'クロム鉄鉱', '铬铁矿')),
-    'cassiterite': (8, 4, 0, 96, ('Cassiterite Ore', '錫石鉱石', '锡石矿石'), ('Raw Tin (Cassiterite)', '錫の原石（錫石）', '粗锡（锡石）')),
     'molybdenite': (5, 2, -16, 80, ('Molybdenite Ore', '輝水鉛鉱石', '辉钼矿石'), ('Molybdenite', '輝水鉛鉱', '辉钼矿')),
 }
 OXIDES = {
     'alumina': ((232, 232, 226), ('Alumina', 'アルミナ', '氧化铝')),
-    'titanium_dioxide': ((246, 246, 240), ('Titanium Dioxide', '二酸化チタン', '二氧化钛')),
-    'zirconia': ((226, 220, 206), ('Zirconia', 'ジルコニア', '氧化锆')),
     'nickel_oxide': ((104, 134, 86), ('Nickel Oxide', '酸化ニッケル', '氧化镍')),
     'molybdenum_trioxide': ((222, 216, 168), ('Molybdenum Trioxide', '三酸化モリブデン', '三氧化钼')),
     'chromium_oxide': ((58, 100, 50), ('Chromium Oxide Green', '酸化クロム（クロムグリーン）', '氧化铬绿')),
     'iron_oxide_red': ((140, 52, 34), ('Iron Oxide Red', '酸化鉄赤（ベンガラ）', '氧化铁红')),
-    'nickel_titanium_yellow': ((230, 212, 74), ('Nickel Titanium Yellow', 'ニッケルチタンイエロー', '镍钛黄')),
     'molybdenum_blue': ((42, 72, 160), ('Molybdenum Blue', 'モリブデンブルー', '钼蓝')),
 }
 FLUIDS = {
     'aluminium_sulfate_solution': ('Aluminium Sulfate Solution', '硫酸アルミニウム溶液', '硫酸铝溶液'),
-    'titanyl_sulfate_solution': ('Titanyl Sulfate Solution', '硫酸チタニル溶液', '硫酸氧钛溶液'),
-    'zirconium_sulfate_solution': ('Zirconium Sulfate Solution', '硫酸ジルコニウム溶液', '硫酸锆溶液'),
     'iron_sulfate_solution': ('Purified Iron Solution', '精製鉄溶液', '精制铁溶液'),
     'copper_sulfate_solution': ('Purified Copper Solution', '精製銅溶液', '精制铜溶液'),
     'zinc_sulfate_solution': ('Purified Zinc Solution', '精製亜鉛溶液', '精制锌溶液'),
-    'tin_sulfate_solution': ('Purified Tin Solution', '精製錫溶液', '精制锡溶液'),
 }
 
 
 def textures():
     from mineral_reference_assets import textures as reference_textures
     reference_textures(ORES)
-    from generate_metal_recovery import tin_assets
-    tin_assets()
+    from generate_metal_recovery import tailings_assets
+    tailings_assets()
     for oxide, (color, _) in OXIDES.items():
         write_powder_item(oxide)
 
@@ -81,18 +72,11 @@ def blocks():
 
 
 def recipes():
-    """The sulfate route to the oxides that the electrolysis furnace reduces, roasting and hydrogen for nickel and molybdenum, and
+    """Roasting and hydrogen for nickel and molybdenum, and
     aluminothermy for chromium. Sulfur trioxide from calcining and sulfur dioxide from roasting go back to the sulfuric acid line."""
     U = NS; acid = U + 'sulfuric_acid'
     reactions = {
         'aluminium_sulfate_solution': ([{'item': U + 'bauxite'}, {'item': U + 'bauxite'}, fluid(acid, 1000)], [fluid_out(U + 'aluminium_sulfate_solution', 1000)], 'heated'),
-        'titanyl_sulfate_solution': ([{'item': U + 'ilmenite'}, {'item': U + 'ilmenite'}, fluid(acid, 1000)], [fluid_out(U + 'titanyl_sulfate_solution', 1000), item('minecraft:iron_nugget', 3)], 'heated'),
-        'titanium_dioxide': ([fluid(U + 'titanyl_sulfate_solution', 500)], [item(U + 'titanium_dioxide'), fluid_out(U + 'sulfur_trioxide', 500)], 'superheated'),
-        # The shorter chloride route consumes its acid and returns only half the titanium dioxide of the two-stage sulfate route.
-        'synthetic_rutile': ([{'item': U + 'ilmenite'}] * 3 + [fluid(U + 'hydrochloric_acid', 1500)],
-                             [item(U + 'titanium_dioxide', 3), item('minecraft:iron_nugget', 5)], 'heated'),
-        'zirconium_sulfate_solution': ([{'item': U + 'zircon'}, {'item': U + 'zircon'}, fluid(acid, 1000)], [fluid_out(U + 'zirconium_sulfate_solution', 1000), item('minecraft:sand')], 'superheated'),
-        'zirconia': ([{'item': U + 'zirconyl_sulfate'}], [item(U + 'zirconia'), fluid_out(U + 'sulfur_trioxide', 250)], 'superheated'),
         'nickel_oxide': ([{'item': U + 'pentlandite'}, {'item': U + 'pentlandite'}, fluid(U + 'oxygen_gas', 2000)], [item(U + 'nickel_oxide', 2), item('minecraft:iron_nugget', 3), fluid_out(U + 'sulfur_dioxide', 1000)], 'heated'),
         'nickel_ingot': ([{'item': U + 'nickel_oxide'}, fluid(U + 'hydrogen_gas', 500)], [item(U + 'nickel_ingot'), fluid_out('minecraft:water', 250)], 'heated'),
         'molybdenum_trioxide': ([{'item': U + 'molybdenite'}, {'item': U + 'molybdenite'}, fluid(U + 'oxygen_gas', 3000)], [item(U + 'molybdenum_trioxide', 2), fluid_out(U + 'sulfur_dioxide', 2000)], 'heated'),
@@ -102,8 +86,6 @@ def recipes():
         'chromium_oxide': ([{'item': U + 'chromite'}, {'item': U + 'chromite'}, fluid(U + 'oxygen_gas', 1000)], [item(U + 'chromium_oxide', 2), item('minecraft:iron_nugget', 2)], 'superheated'),
         # Black triiron tetroxide burns on to red hematite, as in the making of iron oxide red.
         'iron_oxide_red': ([{'item': U + 'triiron_tetroxide_pile'}, fluid(U + 'oxygen_gas', 250)], [item(U + 'iron_oxide_red')], 'heated'),
-        # Nickel oxide fired into the rutile lattice of titanium dioxide.
-        'nickel_titanium_yellow': ([{'item': U + 'titanium_dioxide'}, {'item': U + 'titanium_dioxide'}, {'item': U + 'nickel_oxide'}], [item(U + 'nickel_titanium_yellow', 3)], 'superheated'),
         # Sulfur dioxide in water partly reduces the oxide to the blue mixed-valence oxide and is itself oxidised to sulfuric acid.
         'molybdenum_blue': ([{'item': U + 'molybdenum_trioxide'}, fluid(U + 'sulfur_dioxide', 250), fluid('minecraft:water', 250)], [item(U + 'molybdenum_blue'), fluid_out(acid, 250)], 'heated'),
     }
@@ -115,8 +97,8 @@ def recipes():
     from generate_metal_recovery import ore_recipes
     ore_recipes()
     # Pigments ground on Create's millstone, each strong enough for four dyes. Triiron tetroxide is iron oxide black as it is.
-    for pigment, dye in (('titanium_dioxide', 'white_dye'), ('chromium_oxide', 'green_dye'), ('triiron_tetroxide_pile', 'black_dye'), ('iron_oxide_red', 'red_dye'),
-                         ('nickel_titanium_yellow', 'yellow_dye'), ('molybdenum_blue', 'blue_dye')):
+    for pigment, dye in (('chromium_oxide', 'green_dye'), ('triiron_tetroxide_pile', 'black_dye'), ('iron_oxide_red', 'red_dye'),
+                         ('molybdenum_blue', 'blue_dye')):
         write(D / 'recipe/milling' / f'{dye}_from_{pigment}.json', {'type': 'create:milling', 'ingredients': [{'item': U + pigment}], 'processing_time': 100,
             'results': [item('minecraft:' + dye, 4)]})
 

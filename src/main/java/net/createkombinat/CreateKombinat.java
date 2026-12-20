@@ -52,7 +52,7 @@ public class CreateKombinat {
         net.createkombinat.registry.CEFuelCell.register(modEventBus);
         net.createkombinat.registry.CEBattery.register(modEventBus);
         net.createkombinat.registry.CESafety.register(modEventBus);
-        net.createkombinat.registry.CEFurnace.register(modEventBus);
+        net.createkombinat.compat.electro.ElectroDevices.register(modEventBus);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.createkombinat.event.PlantStructureEvents::changed);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.createkombinat.transport.PipeConnections::changed);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.createkombinat.event.PlantStructureEvents::unloaded);

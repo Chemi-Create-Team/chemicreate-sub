@@ -19,7 +19,6 @@ TEXTS = {
     'vertical_separator': ('Gas and liquid separate in the tower', '気液分離塔で液体が滴る', '液体在气液分离塔中滴落'),
     'separator_drum': ('Separator drum gurgles', '気液分離ドラムで液体が落ちる', '气液分离罐内液体咕噜作响'),
     'distillation': ('Distillation column bubbles', '蒸留塔が沸き立つ', '蒸馏塔内液体在沸腾'),
-    'electric_furnace': ('Electric furnace arcs crackle', '電気炉のアークがはぜる', '电炉电弧噼啪作响'),
     'electrolysis': ('Electrolysis cells fizz', '電解槽で気泡がはじける', '电解槽内气泡破裂'),
     'fuel_cell': ('Fuel cell generates power', '燃料電池の発電音', '燃料电池正在发电'),
     'quarry': ('Quarry drills and moves', 'クァーリーの掘削機構が動く', '采石机正在掘进'),

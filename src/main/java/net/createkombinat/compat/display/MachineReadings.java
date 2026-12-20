@@ -87,8 +87,6 @@ public final class MachineReadings {
         if (be instanceof TankCasingBlockEntity casing && casing.clarifier() != null) return casing.clarifier();
         if (be instanceof ElectrodeHeadBlockEntity head) return head.controller();
         if (be instanceof ElectrolysisCellBlockEntity cell) return cell.controller();
-        if (be instanceof ElectrolysisFurnacePartBlockEntity part && part.owner() != null && part.getLevel() != null
-            && part.getLevel().hasChunkAt(part.owner())) return part.getLevel().getBlockEntity(part.owner());
         if (be instanceof StackedReactorBlockEntity column) return column.bottomStorey();
         if (be instanceof ElectrolysisControllerBlockEntity control) return control.master();
         if (be instanceof StirredTankBlockEntity vessel) return vessel.getControllerBE();

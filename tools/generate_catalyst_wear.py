@@ -13,7 +13,7 @@ REGENERATION = {
     'iron_catalyst': [{'item': 'minecraft:iron_nugget'}] * 3,
     'oxidation_catalyst': [{'item': 'minecraft:gold_nugget'}] * 3,
     'cracking_catalyst': [{'tag': 'c:ingots/aluminum'}],
-    'polymerization_catalyst': [{'tag': 'c:ingots/titanium'}],
+    'polymerization_catalyst': [{'item': 'create_kombinat:chromium_oxide'}],
     'hydrotreating_catalyst': [{'tag': 'c:ingots/molybdenum'}],
     'hydrocracking_catalyst': [{'tag': 'c:ingots/nickel'}],
 }

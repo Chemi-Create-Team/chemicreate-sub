@@ -21,7 +21,6 @@ import mezz.jei.api.registration.IAdvancedRegistration;
 import mezz.jei.api.runtime.IJeiRuntime;
 import net.createkombinat.CreateKombinat;
 import net.createkombinat.chemistry.ElectrolysisProcess;
-import net.createkombinat.block.entity.ElectrolysisFurnaceBlockEntity;
 import net.createkombinat.block.entity.FuelCellBlockEntity;
 import net.createkombinat.block.entity.TankCasingBlockEntity;
 import net.createkombinat.chemistry.DistillationProfile;
@@ -66,7 +65,6 @@ public class CreateKombinatJeiPlugin implements IModPlugin {
             new Kind("solar_salt", "plant/open_tank", CEBlocks.TANK_CASING.get(), CEBlocks.TANK_CASING.get()),
             new Kind("steam_generation", "plant/horizontal_tank", CETransport.STAINLESS_BOILER.get(), CETransport.STAINLESS_BOILER.get(), AllBlocks.FLUID_TANK.get(), AllBlocks.BLAZE_BURNER.get()),
             new Kind("fuel_cell", "plant/fuel_cell", CEFuelCell.FUEL_CELL.get(), CEFuelCell.FUEL_CELL.get()),
-            new Kind("electrolysis_furnace", "plant/electrolysis_furnace", CEFurnace.BUSBAR.get(), CEFurnace.BUSBAR.get(), CEFurnace.SHELL.get(), CEFurnace.ANODE.get()),
             new Kind("gas_compression", "chemistry/centrifugal_compressor", CEProcessBlocks.CENTRIFUGAL_COMPRESSOR.get(), CEProcessBlocks.CENTRIFUGAL_COMPRESSOR.get()),
             new Kind("gas_expansion", "chemistry/expansion_turbine", CEProcessBlocks.EXPANSION_TURBINE.get(), CEProcessBlocks.EXPANSION_TURBINE.get()),
             new Kind("haber_bosch", "plant/reaction_tower", CETransport.REACTION_TOWER.get(), CETransport.REACTION_TOWER.get(), CEItems.IRON_CATALYST.get()),
@@ -207,9 +205,6 @@ public class CreateKombinatJeiPlugin implements IModPlugin {
             List.of(f(Fluids.WATER, (int) (100 * FuelCellBlockEntity.WATER_PER_HYDROGEN))), note("fuel_cell", Math.round(100 * FuelCellBlockEntity.JOULES_PER_HYDROGEN / 1000 * 10) / 10.0))));
         registration.addRecipes(type("solar_salt"), List.of(new PlantProcess(List.of(), List.of(f(Fluids.WATER, TankCasingBlockEntity.WATER_PER_SALT)), List.of(),
             List.of(new ItemStack(CEChlorAlkali.SALT.get())), List.of(), note("solar_salt", TankCasingBlockEntity.EVAPORATION_PER_CELL))));
-        registration.addRecipes(type("electrolysis_furnace"), ElectrolysisFurnaceBlockEntity.reductions().entrySet().stream().map(entry -> new PlantProcess(
-            List.of(List.of(new ItemStack(entry.getKey())), List.of(new ItemStack(Items.COAL), new ItemStack(Items.CHARCOAL))), List.of(), List.of(),
-            List.of(new ItemStack(entry.getValue().metal())), List.of(), note("electrolysis_furnace", Math.round(entry.getValue().joules() / 1000)))).toList());
         registration.addRecipes(type("gas_compression"), net.createkombinat.thermal.Compression.steps().stream().map(step -> {
             boolean air = step.low().is(CEFluids.AIR_GAS.get());
             int amount = air ? 1600 : 1000;

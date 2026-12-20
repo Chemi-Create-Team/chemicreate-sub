@@ -2,16 +2,13 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": [
-    " T ",
-    "AIA",
-    " T "
+    " C ",
+    "CIC",
+    " C "
   ],
   "key": {
-    "T": {
-      "tag": "c:ingots/titanium"
-    },
-    "A": {
-      "tag": "c:ingots/titanium"
+    "C": {
+      "item": "create_kombinat:chromium_oxide"
     },
     "I": {
       "item": "create_kombinat:iron_catalyst"

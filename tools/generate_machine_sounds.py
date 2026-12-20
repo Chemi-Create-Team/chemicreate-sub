@@ -32,7 +32,6 @@ PROFILES = {
     'vertical_separator': (53, .06, .65, 2.5, .57, 'bubbles'),
     'separator_drum': (102, .06, .65, 3, .72, 'bubbles'),
     'distillation': (85, .06, .72, 2, .34, 'bubbles'),
-    'electric_furnace': (61, .21, .68, 12, .30, 'electric'),
     'electrolysis': (167, .14, .45, 8, .35, 'bubbles'),
     'fuel_cell': (192, .17, .40, 9.5, .18, 'electric'),
     'quarry': (55, .30, .46, 6.5, .43, 'piston'),

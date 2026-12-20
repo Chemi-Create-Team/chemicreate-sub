@@ -1074,36 +1074,6 @@
     "ja_jp": "長辺の側面から給水します。上面か両端面からポンプで蒸気を取り出します。",
     "zh_cn": "从长侧面供水，从顶部或任一端面泵出蒸汽。"
   },
-  "guide.electrolysis_furnace.title": {
-    "en_us": "Molten-salt electrolysis furnace",
-    "ja_jp": "溶融塩電解炉",
-    "zh_cn": "熔盐电解炉"
-  },
-  "guide.electrolysis_furnace.step_1": {
-    "en_us": "Build a 5 × 5 × 3 shell and put the carbon anode in the centre of the top layer. The blocks take the shape of the stand, the cladding and the rim.",
-    "ja_jp": "外殻を5×5×3に組み、上段の中央に炭素陽極を置きます。組み上がると、架台・外装・縁の形になります。",
-    "zh_cn": "搭建 5 × 5 × 3 外壳，在顶层中央安装碳阳极。方块会形成底座、包覆层与炉沿外观。"
-  },
-  "guide.electrolysis_furnace.step_2": {
-    "en_us": "Fit the busbar on an upper side and wire both terminals to CEE. At 200 V it uses 20 kW.",
-    "ja_jp": "上段側面に母線を付け、2端子をCEE回路につなぎます。200 Vで20 kWです。",
-    "zh_cn": "上层侧面安装汇流排，两端子接CEE电路，200 V时消耗20 kW。"
-  },
-  "guide.electrolysis_furnace.step_3": {
-    "en_us": "Supply at least 5 kW. The furnace spends a fixed amount of electrical work per ingot.",
-    "ja_jp": "5 kW以上を給電します。インゴットごとに決まった量の電力を消費します。",
-    "zh_cn": "供电至少5 kW。每块锭消耗固定的电功。"
-  },
-  "guide.electrolysis_furnace.step_4": {
-    "en_us": "Feed oxides and coal or charcoal through any non-bottom face. Check JEI for inputs and power.",
-    "ja_jp": "底面以外から酸化物と石炭か木炭を入れます。材料と電力はJEIで確認します。",
-    "zh_cn": "从底部以外各面投入氧化物与煤或木炭，原料及耗电查看JEI。"
-  },
-  "guide.electrolysis_furnace.step_5": {
-    "en_us": "Extract metal underneath. Goggles show the bath grade, power and progress.",
-    "ja_jp": "下面から金属を取り出します。ゴーグルは浴の等級・電力・進捗を示します。",
-    "zh_cn": "从底部取出金属，护目镜显示浴的等级、电功率和进度。"
-  },
   "ammonia_separator.reactor_feed": {
     "en_us": "Use a separate unit for hot reactor coolant. It produces pressurised feedwater below and high-pressure steam above.",
     "ja_jp": "高温炉冷却材には別の分離器を使います。底面から加圧給水、上面から高圧蒸気を取り出せます。",
@@ -1860,9 +1830,9 @@
     "zh_cn": "不锈钢桶的做法与桶相同，只是把铁锭换成不锈钢锭。它能装不锈钢储罐可装的液体。"
   },
   "world_liquids.stainless_fill": {
-    "en_us": "A stainless bucket can scoop zirconium sulfate solution from a tank.",
-    "ja_jp": "硫酸ジルコニウム溶液は、タンクからステンレスバケツで汲めます。",
-    "zh_cn": "可用不锈钢桶从储罐取出硫酸锆溶液。"
+    "en_us": "A stainless bucket can scoop iron sulfate solution from a tank.",
+    "ja_jp": "硫酸鉄溶液はタンクからステンレスバケツで汲めます。",
+    "zh_cn": "可用不锈钢桶从储罐取出硫酸铁溶液。"
   },
   "world_liquids.pour": {
     "en_us": "Use a liquid bucket on the ground to pour it. Gas buckets release a cloud instead.",
@@ -2659,76 +2629,6 @@
     "ja_jp": "ボーキサイトからアルミニウムを作る",
     "zh_cn": "从铝土矿制取铝"
   },
-  "guide.manufacturing_titanium.step_1": {
-    "en_us": "Crush the ore and collect ilmenite.\n%s → %s",
-    "ja_jp": "鉱石を粉砕してチタン鉄鉱を集めます。\n%s → %s",
-    "zh_cn": "粉碎矿石收集钛铁矿。\n%s → %s"
-  },
-  "guide.manufacturing_titanium.step_2": {
-    "en_us": "Heat the mineral with sulfuric acid in a stirred tank, keeping the recovered iron nuggets.\n%s → %s",
-    "ja_jp": "撹拌槽で鉱物と硫酸を加熱し、回収される鉄塊も取り出します。\n%s → %s",
-    "zh_cn": "在搅拌槽中加热矿物与硫酸，同时取出回收的铁粒。\n%s → %s"
-  },
-  "guide.manufacturing_titanium.step_3": {
-    "en_us": "Boil the solution down to titanyl sulfate hydrate crystals, then superheat them to leave solid titanium dioxide and recover the sulfur trioxide.\n%s → %s",
-    "ja_jp": "溶液を加熱して水を蒸発させ、硫酸チタニル水和物の結晶を析出させます。それを超加熱すると固体の二酸化チタンが残り、三酸化硫黄も回収できます。\n%s → %s",
-    "zh_cn": "加热溶液蒸发水分，析出硫酸氧钛水合物晶体；再超加热留下固体二氧化钛并回收三氧化硫。\n%s → %s"
-  },
-  "guide.manufacturing_titanium.step_4": {
-    "en_us": "The hydrochloric-acid route gives another way to obtain the same oxide. Choose a route according to the acids already produced by the factory.\n%s → %s",
-    "ja_jp": "塩酸を使う工程でも同じ酸化物を得られます。工場で生産している酸に合わせて工程を選びます。\n%s → %s",
-    "zh_cn": "盐酸路线也能取得相同氧化物，可按工厂现有酸源选择路线。\n%s → %s"
-  },
-  "guide.manufacturing_titanium.step_5": {
-    "en_us": "Send oxide and carbon to a powered, molten electrolysis furnace and recover titanium through a bottom face.\n%s → %s",
-    "ja_jp": "酸化物と炭素を通電・溶融した電解炉へ送り、底面からチタンを回収します。\n%s → %s",
-    "zh_cn": "将氧化物与碳送入通电熔融的电解炉，从底面回收钛。\n%s → %s"
-  },
-  "guide.manufacturing_titanium.title": {
-    "en_us": "From ilmenite to titanium and white pigment",
-    "ja_jp": "チタン鉄鉱からチタンを作る",
-    "zh_cn": "从钛铁矿制取钛"
-  },
-  "guide.manufacturing_zirconium.step_1": {
-    "en_us": "Crush zircon ore into the mineral feed.\n%s → %s",
-    "ja_jp": "ジルコン鉱石を粉砕して鉱物原料にします。\n%s → %s",
-    "zh_cn": "粉碎锆石矿取得矿物原料。\n%s → %s"
-  },
-  "guide.manufacturing_zirconium.step_2": {
-    "en_us": "Superheat zircon with sulfuric acid in a stirred tank.\n%s → %s",
-    "ja_jp": "撹拌槽でジルコンと硫酸を超加熱します。\n%s → %s",
-    "zh_cn": "在搅拌槽中超加热锆石与硫酸。\n%s → %s"
-  },
-  "guide.manufacturing_zirconium.step_3": {
-    "en_us": "Solution left in the stirred tank forms hydrate when heated and stirred. Or pipe it into a second tank. Use a funnel to collect the hydrate. The steam leaves through the tank's gas outlet pipe; if nothing draws it off, the pressure builds until the tank is full and the batch waits.\n%s → %s",
-    "ja_jp": "槽に残った硫酸ジルコニウム溶液は、そのまま加熱と攪拌を続けると水和物になります。配管で別の槽に送っても作れます。水和物はファンネルで取り出します。出る蒸気は槽の気体の出口から配管で抜きます。抜かないと槽の圧力が上がり、満杯になると止まります。\n%s → %s",
-    "zh_cn": "槽内留下的硫酸锆溶液继续加热和搅拌即可结晶。也可通过管道送到另一个搅拌槽。用漏斗取出水合物。蒸汽经槽的气体出口管道排出；若不抽走，压力会升高，槽满后停止。\n%s → %s"
-  },
-  "guide.manufacturing_zirconium.step_4": {
-    "en_us": "Feed the hydrate into a heated stirred tank. Route the zirconyl sulfate to calcining.\n%s → %s",
-    "ja_jp": "水和物を加熱した撹拌槽に入れ、できた硫酸ジルコニルを焼成工程へ送ります。\n%s → %s",
-    "zh_cn": "将水合物送入加热的搅拌槽，将生成的硫酸氧锆送往煅烧。\n%s → %s"
-  },
-  "guide.manufacturing_zirconium.step_5": {
-    "en_us": "Superheat the zirconyl sulfate in a stirred tank. Collect the zirconia and sulfur trioxide.\n%s → %s",
-    "ja_jp": "硫酸ジルコニルを撹拌槽で超加熱し、ジルコニアと三酸化硫黄を回収します。\n%s → %s",
-    "zh_cn": "在搅拌槽中超加热硫酸氧锆，回收氧化锆和三氧化硫。\n%s → %s"
-  },
-  "guide.manufacturing_zirconium.step_6": {
-    "en_us": "Electrolyze the oxide with carbon in the powered furnace to recover zirconium metal.\n%s → %s",
-    "ja_jp": "通電した炉で酸化物と炭素を電解し、ジルコニウム金属を回収します。\n%s → %s",
-    "zh_cn": "在通电炉中电解氧化物与碳，回收金属锆。\n%s → %s"
-  },
-  "guide.manufacturing_zirconium.step_7": {
-    "en_us": "Keep an oxide branch for refractory bricks. The metal branch supplies the existing zirconium components and pipes.\n%s → %s",
-    "ja_jp": "酸化物の一部は耐火レンガに使います。金属の分岐は既存のジルコニウム部品や配管へ送ります。\n%s → %s",
-    "zh_cn": "留一支氧化物用于耐火砖，金属支路供应已有锆部件和管道。\n%s → %s"
-  },
-  "guide.manufacturing_zirconium.title": {
-    "en_us": "From zircon to zirconia and zirconium",
-    "ja_jp": "ジルコンからジルコニアとジルコニウムを作る",
-    "zh_cn": "从锆石制取氧化锆与锆"
-  },
   "guide.manufacturing_nickel.title": {
     "en_us": "From pentlandite to nickel",
     "ja_jp": "ペントランド鉱からニッケルを作る",
@@ -2803,21 +2703,6 @@
     "en_us": "Superheat chromite with oxygen for chromium-green pigment.\n%s → %s",
     "ja_jp": "クロム鉄鉱と酸素を超加熱し、クロムグリーンを作ります。\n%s → %s",
     "zh_cn": "超加热铬铁矿与氧气制取铬绿。\n%s → %s"
-  },
-  "guide.manufacturing_pigments.step_4": {
-    "en_us": "Combine the nickel and titanium oxides from their metal families under superheat to make yellow pigment.\n%s → %s",
-    "ja_jp": "ニッケルとチタンの系列で作った酸化物を超加熱し、黄色顔料を作ります。\n%s → %s",
-    "zh_cn": "超加热镍、钛制造系列取得的氧化物，制取黄色颜料。\n%s → %s"
-  },
-  "guide.manufacturing_pigments.step_5": {
-    "en_us": "Use molybdenum oxide, sulfur dioxide and water to make blue pigment and recover sulfuric acid.\n%s → %s",
-    "ja_jp": "モリブデン酸化物・二酸化硫黄・水から青色顔料を作り、硫酸も回収します。\n%s → %s",
-    "zh_cn": "用钼氧化物、二氧化硫与水制取蓝色颜料并回收硫酸。\n%s → %s"
-  },
-  "guide.manufacturing_pigments.step_6": {
-    "en_us": "Mill the prepared pigments into dyes. This red example uses the same Millstone setup as the black, green, yellow, blue and titanium-white recipes.\n%s → %s",
-    "ja_jp": "作った顔料を石臼で染料にします。この赤の例と同じ配置で、黒・緑・黄・青とチタン白も加工できます。\n%s → %s",
-    "zh_cn": "用磨石把制成的颜料磨成染料，黑、绿、黄、蓝及钛白均可使用此红色示例的同类配置。\n%s → %s"
   },
   "guide.manufacturing_pigments.title": {
     "en_us": "Making the mineral pigment family",
@@ -3660,9 +3545,9 @@
     "zh_cn": "用管道将精制液直接送入电解槽，并用漏斗取出矿渣。电积得到3锭及250 mB稀硫酸，将酸返回浸出槽循环。"
   },
   "ore_recovery.metals": {
-    "en_us": "Electrowin iron, copper, zinc or lead; gold is excluded. Find tin in cassiterite ore in new overworld chunks. Mix 250 mB sulfuric acid and 750 mB water for 1000 mB dilute acid.",
-    "ja_jp": "電解採取できるのは鉄・銅・亜鉛・鉛です。錫は新しく生成したオーバーワールドの錫石鉱石から取れます。金は対象外です。ミキサーで硫酸250 mBと水750 mBから希硫酸1000 mBを作れます。",
-    "zh_cn": "可电积铁、铜、锌、铅。锡石生成于主世界新加载区块。金不支持此化学路线。搅拌250 mB硫酸与750 mB水得到1000 mB稀硫酸。"
+    "en_us": "Use dilute sulfuric acid for iron, copper and zinc, and hydrochloric acid for galena. Mix 250 mB sulfuric acid with 750 mB water to make 1000 mB dilute acid.",
+    "ja_jp": "鉄・銅・亜鉛には希硫酸、方鉛鉱には塩酸を使います。硫酸250 mBと水750 mBで希硫酸1000 mBを作れます。",
+    "zh_cn": "铁、铜、锌使用稀硫酸，方铅矿使用盐酸。混合250 mB硫酸与750 mB水得到1000 mB稀硫酸。"
   },
   "electrowinning.title": {
     "en_us": "Electrowinning: three ingots and recycled acid",
@@ -3885,9 +3770,9 @@
     "zh_cn": "在带盖罐顶部安装搅拌器，从下面加热。"
   },
   "wet_processing.ore": {
-    "en_us": "Feed crushed iron, copper, zinc or tin, or galena for lead, through a funnel into the stirred tank. Gold has no chemical route.",
-    "ja_jp": "ふた付き槽へファンネルで砕いた鉄・銅・亜鉛・錫（鉛は方鉛鉱）を投入。金は対象外です。",
-    "zh_cn": "用漏斗向带盖槽投入粉碎铁、铜、锌或锡（铅用方铅矿），金不支持此路线。"
+    "en_us": "Feed crushed iron, copper, zinc or galena into the closed vessel through a funnel.",
+    "ja_jp": "砕いた鉄・銅・亜鉛、または方鉛鉱をファンネルでふた付き槽に投入します。",
+    "zh_cn": "用漏斗向带盖槽投入粉碎铁、铜、锌或方铅矿。"
   },
   "wet_processing.inlets": {
     "en_us": "Supply dilute sulfuric acid to a lower liquid port and compressed air or oxygen to an upper gas process port.",
@@ -4325,9 +4210,9 @@
     "zh_cn": "用独立出料口或过滤器将石脑油和轻质气送回分馏。"
   },
   "downstream_materials.polymer": {
-    "en_us": "With the Ziegler–Natta core and normal heat, make polyethylene or polypropylene melt. Cool it in a mixer, then press the material.",
-    "ja_jp": "チーグラー・ナッタ触媒コアと通常の加熱で、ポリエチレンやポリプロピレンの溶融物を作ります。ミキサーで冷却し、プレスで成形します。",
-    "zh_cn": "用齐格勒–纳塔催化剂芯和普通加热制聚乙烯或聚丙烯熔体。用搅拌机冷却后再压制成型。"
+    "en_us": "With the polymerization catalyst core and normal heat, make polyethylene or polypropylene melt. Cool it in a mixer, then press the material.",
+    "ja_jp": "重合触媒コアと通常の加熱で、ポリエチレンやポリプロピレンの溶融物を作ります。ミキサーで冷却し、プレスで成形します。",
+    "zh_cn": "用聚合催化剂芯和普通加热制聚乙烯或聚丙烯熔体。用搅拌机冷却后再压制成型。"
   },
   "downstream_materials.phenolic": {
     "en_us": "Use a cumene core and an oxidation core in separate stages. The phenol from this line feeds a sealed stirred vessel for phenolic resin.",
@@ -4488,11 +4373,6 @@
     "en_us": "Nickel alloy pipe holds acids, halogens (chlorine) and bases. It does not take hot acids.",
     "ja_jp": "ニッケル合金管は酸・ハロゲン（塩素）・塩基に耐えます。熱い酸には使えません。",
     "zh_cn": "镍合金管耐酸、卤素（氯）和碱，不能用于热酸。"
-  },
-  "guide.pipe_materials.step_5": {
-    "en_us": "Zirconium pipe holds hot acids and alkalis at high temperature and pressure.",
-    "ja_jp": "ジルコニウム管は熱い酸と塩基に耐え、高温・高圧にも対応します。",
-    "zh_cn": "锆管耐热酸和碱，并适用于高温高压。"
   },
   "guide.pipe_materials.step_6": {
     "en_us": "The ratings apply to gases as well as liquids. Hold Shift over the item to see its ranges and the corrosion it resists. A pipe carrying a fluid it is not rated for shows a red ⚠ warning through goggles, cracks and then bursts.",
@@ -4903,5 +4783,15 @@
     "en_us": "Use the gaskets in high-voltage conductors for cable spools. They also fit the centrifugal gas compressor and expansion turbine recipes.\n%s → %s",
     "ja_jp": "耐熱パッキンは高圧ケーブル導体に使えます。遠心式ガス圧縮機と膨張タービンのレシピにも使えます。\n%s → %s",
     "zh_cn": "耐热密封垫可用于制作电缆卷筒所需的高压导体，也适用于离心式气体压缩机和膨胀透平的配方。\n%s → %s"
+  },
+  "guide.manufacturing_pigments.step_4": {
+    "en_us": "Use molybdenum oxide, sulfur dioxide and water to make blue pigment and recover sulfuric acid.\n%s → %s",
+    "ja_jp": "モリブデン酸化物・二酸化硫黄・水から青色顔料を作り、硫酸も回収します。\n%s → %s",
+    "zh_cn": "用钼氧化物、二氧化硫与水制取蓝色颜料并回收硫酸。\n%s → %s"
+  },
+  "guide.manufacturing_pigments.step_5": {
+    "en_us": "Mill red, black, green or blue pigment into dye.\n%s → %s",
+    "ja_jp": "赤・黒・緑・青の顔料を石臼で染料にします。\n%s → %s",
+    "zh_cn": "用磨石把红、黑、绿、蓝颜料磨成染料。\n%s → %s"
   }
 }

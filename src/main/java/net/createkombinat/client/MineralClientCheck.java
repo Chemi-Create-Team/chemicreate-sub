@@ -23,16 +23,12 @@ final class MineralClientCheck {
     private static final List<String> ORES =
             List.of(
                     "pentlandite",
-                    "ilmenite",
-                    "zircon",
                     "chromite",
                     "molybdenite",
                     "halite");
     private static final List<String> ITEMS =
             List.of(
                     "pentlandite",
-                    "ilmenite",
-                    "zircon",
                     "chromite",
                     "molybdenite");
     private static int ticks;

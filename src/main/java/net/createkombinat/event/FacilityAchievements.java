@@ -28,7 +28,6 @@ public final class FacilityAchievements {
         of("stirred_tank", StirredTankBlockEntity.class, StirredTankBlockEntity::formed),
         of("absorption_tower", AbsorptionTowerBlockEntity.class, AbsorptionTowerBlockEntity::formed),
         of("heat_exchanger", ReactorMachineBlockEntity.class, be -> be.formed() && be.getBlockState().is(CEHeating.EXCHANGER_CONTROLLER)),
-        of("electrolysis_furnace", ElectrolysisFurnaceBlockEntity.class, ElectrolysisFurnaceBlockEntity::formed),
         of("electrolysis_cell", ElectrolysisControllerBlockEntity.class, ElectrolysisControllerBlockEntity::formed),
         of("gasifier", GasifierBlockEntity.class, GasifierBlockEntity::formed),
         of("clarifier", WetProcessBlockEntity.class, WetProcessBlockEntity::formed),

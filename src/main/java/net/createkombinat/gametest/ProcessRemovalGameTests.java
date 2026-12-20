@@ -45,7 +45,15 @@ public class ProcessRemovalGameTests {
     @GameTest(template = "test_empty")
     public static void retiredBlocksAndIntermediatesAreUnregistered(GameTestHelper h) {
         var names = new ArrayList<>(List.of("electric_heater", "tin_ingot", "titanium_sheet", "iron_pipe", "cement_powder"));
-        for (String name : List.of("resin_process_vapor", "synthesis_gas", "purified_syngas", "cold_synthesis_mixture")) {
+        for (String ore : List.of("ilmenite", "zircon", "cassiterite")) {
+            names.add(ore);
+            names.add(ore + "_ore");
+            names.add("deepslate_" + ore + "_ore");
+        }
+        names.addAll(List.of("titanium_ingot", "zirconium_ingot", "zirconium_pipe", "zirconium_pump", "crushed_raw_tin",
+            "electrolysis_furnace_shell", "electrolysis_furnace_anode", "electrolysis_furnace_busbar"));
+        for (String name : List.of("resin_process_vapor", "synthesis_gas", "purified_syngas", "cold_synthesis_mixture",
+                "titanyl_sulfate_solution", "zirconium_sulfate_solution", "tin_leach_slurry", "tin_sulfate_solution")) {
             h.assertTrue(!BuiltInRegistries.FLUID.containsKey(CreateKombinat.location(name)), "Retired fluid: " + name);
             names.add(name + "_bucket");
         }

@@ -559,22 +559,6 @@
       "HIGH_VISCOSITY"
     ]
   },
-  "tin_leach_slurry": {
-    "formula": "H₂SO₄ + SnSO₄ + …",
-    "hazards": [
-      "HIGH_VISCOSITY"
-    ]
-  },
-  "tin_sulfate_solution": {
-    "formula": "SnSO₄ + H₂O",
-    "hazards": [],
-    "aqueous": true
-  },
-  "titanyl_sulfate_solution": {
-    "formula": "TiOSO₄ + H₂O",
-    "hazards": [],
-    "aqueous": true
-  },
   "toluene": {
     "formula": "C₇H₈",
     "hazards": [
@@ -617,11 +601,6 @@
   },
   "zinc_sulfate_solution": {
     "formula": "ZnSO₄ + H₂O",
-    "hazards": [],
-    "aqueous": true
-  },
-  "zirconium_sulfate_solution": {
-    "formula": "Zr(SO₄)₂ + H₂O",
     "hazards": [],
     "aqueous": true
   },

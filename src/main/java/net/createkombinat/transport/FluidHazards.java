@@ -14,14 +14,12 @@ import net.neoforged.neoforge.fluids.FluidStack;
  * Gas fluids use the same finite mB protocol as Create tanks/pumps.
  */
 public final class FluidHazards {
-    /** How a fluid attacks walls: ordinary acids, hot acid leach liquors (stainless steel gives way; zirconium and resin hold). */
     public enum Corrosion { NONE, ACID, HOT_ACID, HALOGEN, BASE }
     public record Properties(double kelvin, double pascal, Corrosion corrosion, boolean gas) {
         public boolean corrosive() { return corrosion != Corrosion.NONE; }
     }
     public static final Properties ORDINARY = new Properties(293, FluidState.ATMOSPHERIC_PA, Corrosion.NONE, false);
     private static final Map<String, Corrosion> STRONG = Map.ofEntries(
-        Map.entry("titanyl_sulfate_solution", Corrosion.HOT_ACID),
         // Chlorine and the chlorides that carry it pit stainless steel; caustic solutions etch stoneware.
         Map.entry("chlorine", Corrosion.HALOGEN), Map.entry("hydrogen_chloride", Corrosion.HALOGEN), Map.entry("hydrochloric_acid", Corrosion.HALOGEN),
         Map.entry("sodium_hypochlorite_solution", Corrosion.HALOGEN),
@@ -51,10 +49,9 @@ public final class FluidHazards {
         entry("liquid_ammonia",240,1,false,false), entry("hot_hydrocracker_effluent",690,16,true,false),
         entry("cooled_hydrocracker_effluent",310,16,true,false),
         entry("sulfur_dioxide",293,1,true,true), entry("sulfur_trioxide",293,1,true,true), entry("sulfuric_acid",293,1,true,false), entry("sulfurous_acid",293,1,true,false),
-        entry("titanyl_sulfate_solution",353,1,true,false), entry("zirconium_sulfate_solution",353,1,true,false),
-        entry("iron_sulfate_solution",333,1,true,false), entry("copper_sulfate_solution",333,1,true,false), entry("zinc_sulfate_solution",333,1,true,false), entry("tin_sulfate_solution",333,1,true,false), entry("lead_chloride_solution",333,1,true,false),
+        entry("iron_sulfate_solution",333,1,true,false), entry("copper_sulfate_solution",333,1,true,false), entry("zinc_sulfate_solution",333,1,true,false), entry("lead_chloride_solution",333,1,true,false),
         entry("copper_leach_slurry",293,1,true,false), entry("iron_leach_slurry",293,1,true,false),
-        entry("zinc_leach_slurry",293,1,true,false), entry("tin_leach_slurry",293,1,true,false), entry("lead_leach_slurry",293,1,true,false),
+        entry("zinc_leach_slurry",293,1,true,false), entry("lead_leach_slurry",293,1,true,false),
         entry("dilute_sulfuric_acid",293,1,true,false),
         entry("copper_extraction_emulsion",293,1,true,false), entry("copper_strip_emulsion",293,1,true,false), entry("copper_electrolyte",293,1,true,false),
         entry("brine",293,1,false,false), entry("chlorine",293,1,true,true), entry("liquid_chlorine",239,1,false,false), entry("liquid_sulfur_dioxide",263,1,false,false), entry("liquid_vinyl_chloride",260,1,false,false), entry("liquid_propylene",225,1,false,false), entry("caustic_soda_solution",293,1,true,false),

@@ -184,9 +184,9 @@ CHINESE = {
     'phosphoric_acid': '磷酸', 'plutonium_nitrate_solution': '硝酸钚溶液',
     'sodium_aluminate_solution': '铝酸钠溶液', 'sodium_hypochlorite_solution': '次氯酸钠溶液',
     'sulfuric_acid': '硫酸', 'tbp_extraction_solvent': '磷酸三丁酯萃取剂',
-    'titanyl_sulfate_solution': '硫酸氧钛溶液', 'tributyl_phosphate': '磷酸三丁酯',
+    'tributyl_phosphate': '磷酸三丁酯',
     'uranyl_nitrate_solution': '硝酸铀酰溶液',
-    'wastewater': '洗涤废水', 'zirconium_sulfate_solution': '硫酸锆溶液',
+    'wastewater': '洗涤废水',
 }
 
 

@@ -11,7 +11,7 @@ PARTS={
 'overflow_weir':('Clarifier Overflow Weir','沈殿池の越流堰','沉淀池溢流堰'),
 'underflow_drain':('Clarifier Underflow Drain','沈殿池の汚泥排出口','沉淀池污泥出口'),
 'clarifier_center_drive':('Clarifier Center Drive','円形沈殿池のセンタードライブ','圆形沉淀池中心驱动器')}
-COLORS={'copper':0xFF315B57,'iron':0xFF884A35,'zinc':0xFF73867A,'tin':0xFF7A817F,'wastewater':0xFF716557}
+COLORS={'copper':0xFF315B57,'iron':0xFF884A35,'zinc':0xFF73867A,'wastewater':0xFF716557}
 def write(path,data):
  path.parent.mkdir(parents=True,exist_ok=True);path.write_text(json.dumps(data,ensure_ascii=False,indent=2)+'\n')
 def box(bounds,texture,rotation=None):
@@ -78,8 +78,8 @@ def oxidant(amount):
     # Compressed air or oxygen; unpressurised air must not feed a stirred vessel whole, so a tag (which carries no state) cannot name it.
     return {'type':'neoforge:compound','children':[{'type':NS+'fluid_state','fluid':NS+'air_gas','min_pressure_pa':800000},{'type':'neoforge:single','fluid':NS+'oxygen_gas'}],'amount':amount}
 def recipes():
- for metal in ('copper','iron','zinc','tin'):
-  crushed=NS+'crushed_raw_tin' if metal=='tin' else 'create:crushed_raw_'+metal
+ for metal in ('copper','iron','zinc'):
+  crushed='create:crushed_raw_'+metal
   write(D/f'recipe/pressure_reaction/{metal}_leaching.json',{'type':NS+'pressure_reaction','module':'stirred','heat_requirement':'heated','processing_time':200,
    'ingredients':[{'item':crushed}]*3+[fluid(NS+'dilute_sulfuric_acid',750),oxidant(250)],
    'results':[{'id':NS+metal+'_leach_slurry','amount':4000}]})
@@ -121,7 +121,7 @@ def translations():
  'turbulent':('Turbulence: unchanged slurry overflow','乱流：未分離のスラリーが越流','湍流：未分离矿浆直接溢出'),
  'stagnant':('Settling; stopped scraper locks mud extraction','沈降中：停止しているため汚泥を搬出できません','正在沉降：刮泥机停止，污泥无法排出')}
  for k,v in states.items():texts['wet_process.create_kombinat.status.'+k]=v
- metals={'copper':('Copper Leach Slurry','銅浸出スラリー','铜浸出矿浆'),'iron':('Iron Leach Slurry','鉄浸出スラリー','铁浸出矿浆'),'zinc':('Zinc Leach Slurry','亜鉛浸出スラリー','锌浸出矿浆'),'tin':('Tin Leach Slurry','錫浸出スラリー','锡浸出矿浆'),'wastewater':('Flocculated Wastewater Slurry','凝集懸濁廃水','絮凝废水浆')}
+ metals={'copper':('Copper Leach Slurry','銅浸出スラリー','铜浸出矿浆'),'iron':('Iron Leach Slurry','鉄浸出スラリー','铁浸出矿浆'),'zinc':('Zinc Leach Slurry','亜鉛浸出スラリー','锌浸出矿浆'),'wastewater':('Flocculated Wastewater Slurry','凝集懸濁廃水','絮凝废水浆')}
  for name,v in metals.items():
   n=name+'_leach_slurry' if name!='wastewater' else 'wastewater_slurry';texts['fluid.create_kombinat.'+n]=v
   texts['block.create_kombinat.'+n]=v
@@ -131,7 +131,7 @@ def translations():
  captions={
  'title':('Wet leaching and slow clarification','湿式浸出と低速沈降','湿法浸出与低速沉降'),
  'build':('Use a stirred tank with stirred internals and heating below. No dedicated leaching tank is needed.', 'ふた付き槽に攪拌羽根を組み込み、下から加熱します。専用の浸出槽は不要です。', '在带盖槽中安装搅拌叶片并从下方加热，无需专用浸出槽。'),
- 'ore':('Feed crushed iron, copper, zinc or tin, or galena for lead, through a funnel into the stirred tank. Gold has no chemical route.', 'ふた付き槽へファンネルで砕いた鉄・銅・亜鉛・錫（鉛は方鉛鉱）を投入。金は対象外です。', '用漏斗向带盖槽投入粉碎铁、铜、锌或锡（铅用方铅矿），金不支持此路线。'),
+ 'ore':('Feed crushed iron, copper or zinc, or galena for lead, through a funnel into the stirred tank. Gold has no chemical route.', 'ふた付き槽へファンネルで砕いた鉄・銅・亜鉛（鉛は方鉛鉱）を投入。金は対象外です。', '用漏斗向带盖槽投入粉碎铁、铜、锌（铅用方铅矿），金不支持此路线。'),
  'inlets':('Supply dilute sulfuric acid to a lower liquid port and compressed air or oxygen to an upper gas process port.', '下段の液体入口へ希硫酸、上段の気体処理口へ圧搾空気か酸素を供給します。', '下层液体口供给稀硫酸，上层工艺气体口供给压缩空气或氧气。'),
  'stir':('Heat and stir: 3 crushed ores + 750 mB acid + 250 mB oxidant produce 4000 mB slurry in the stirred tank.', '加熱しながら撹拌すると、砕いた鉱石3個＋希硫酸750 mB＋酸化用気体250 mBからスラリー4000 mBを生成します。', '加热搅拌：3份粉碎矿石＋750 mB酸＋250 mB氧化气体生成4000 mB矿浆。'),
  'clarifier':('Build an odd circular tank from tank casings. Place the center drive at rim height and replace the center floor block with a downward-facing inlet.', 'タンク構成ブロックで奇数径の円形タンクを作ります。縁と同じ高さの中央に駆動部を置き、床中央を下向きの流入口に替えます。', '用储罐外壳建造奇数直径的圆形储罐。在罐沿高度的中心安装驱动器，并把底板中心换成朝下的进料口。'),

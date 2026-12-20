@@ -11,8 +11,6 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 /** Devices of this mod in the Electro Energetics circuit. */
 public final class ElectroDevices {
     private static final DeferredRegister<SimulatedDeviceType<?>> DEVICES = DeferredRegister.create(CEERegistries.SIMULATED_DEVICE_TYPE, CreateKombinat.MOD_ID);
-    public static final DeferredHolder<SimulatedDeviceType<?>, SimulatedDeviceType<FurnaceBusbarDevice>> FURNACE = DEVICES.register("electrolysis_furnace",
-        () -> new SimulatedDeviceType<>(CreateKombinat.location("electrolysis_furnace"), (type, level, pos, data) -> new FurnaceBusbarDevice(level, pos, data, type)));
     public static final DeferredHolder<SimulatedDeviceType<?>, SimulatedDeviceType<ElectrolysisCellDevice>> ELECTROLYZER = DEVICES.register("electrolysis_electrode_head",
         () -> new SimulatedDeviceType<>(CreateKombinat.location("electrolysis_electrode_head"), (type, level, pos, data) -> new ElectrolysisCellDevice(level, pos, data, type)));
     public static final DeferredHolder<SimulatedDeviceType<?>, SimulatedDeviceType<FuelCellDevice>> FUEL_CELL = DEVICES.register("fuel_cell",

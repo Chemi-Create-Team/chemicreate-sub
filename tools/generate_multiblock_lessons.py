@@ -56,8 +56,6 @@ def main():
             width = 3 if name.endswith('3x3') else 2 if name.endswith('2x2') else 1
             boxes = [(2, 2, 3, 4, width + 1, width + 2), (1, 2, 3, 1, 2, 3),
                      (2, 1, 3, 4, 1, width + 2), (5, 2, 3, 5, 2, 3)]
-        elif name == 'electrolysis_furnace':
-            boxes = [(3, 1, 3, 7, 3, 7), (5, 1, 1, 8, 3, 2), None, None, None]
         elif name == 'industrial_dispatch':
             boxes = [(4, 1, 3, 4, 1, 4), (3, 1, 4, 3, 1, 4), None, (4, 2, 4, 4, 2, 4)]
         else:

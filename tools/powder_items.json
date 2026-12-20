@@ -98,14 +98,6 @@
       ],
       "reason": "Loose oxide, pigment or chemical process powder."
     },
-    "nickel_titanium_yellow": {
-      "colour": [
-        230,
-        212,
-        74
-      ],
-      "reason": "Loose oxide, pigment or chemical process powder."
-    },
     "pvc_resin": {
       "colour": [
         226,
@@ -130,22 +122,6 @@
       ],
       "reason": "Loose oxide, pigment or chemical process powder."
     },
-    "titanium_dioxide": {
-      "colour": [
-        246,
-        246,
-        240
-      ],
-      "reason": "Loose oxide, pigment or chemical process powder."
-    },
-    "titanyl_sulfate_hydrate": {
-      "colour": [
-        214,
-        214,
-        160
-      ],
-      "reason": "Solid left when its solution is boiled down; heated further it dehydrates and decomposes."
-    },
     "treatment_sludge": {
       "colour": [
         92,
@@ -161,30 +137,6 @@
         175
       ],
       "reason": "Loose iron/alumina/clay treatment reagent powder."
-    },
-    "zirconia": {
-      "colour": [
-        226,
-        220,
-        206
-      ],
-      "reason": "Loose oxide, pigment or chemical process powder."
-    },
-    "zirconium_sulfate_hydrate": {
-      "colour": [
-        236,
-        232,
-        218
-      ],
-      "reason": "Solid left when its solution is boiled down; heated further it dehydrates and decomposes."
-    },
-    "zirconyl_sulfate": {
-      "colour": [
-        226,
-        222,
-        208
-      ],
-      "reason": "Solid left when its solution is boiled down; heated further it dehydrates and decomposes."
     }
   },
   "preserved_items": {
@@ -192,14 +144,12 @@
     "asbestos": "Fibrous mineral; retain fibre icon.",
     "asbestos_wrapped_electrode": "Manufactured component, machine, membrane, equipment or container.",
     "calcium_mineral_powder": "Refined chemical or mineral product; retain its own sprite.",
-    "cassiterite": "Mined raw tin mineral; retain the cassiterite lump sprite.",
     "cement_clinker": "Fired clinker nodules before crushing.",
     "chromite": "Mined mineral lump/crystal, not a powder process product.",
     "chromium_ingot": "Metal ingot, bloom or unfinished metal workpiece.",
     "cobalt_ft_catalyst_core": "Manufactured catalyst element; retain its own sprite.",
     "covered_stirred_tank": "Manufactured component, machine, membrane, equipment or container.",
     "cracking_catalyst": "Manufactured catalyst granules, basket or shaped support; retain its functional form.",
-    "crushed_raw_tin": "Create-style crushed raw ore; retain its crushed mineral sprite.",
     "cumene_catalyst_core": "Manufactured catalyst element; retain its own sprite.",
     "dcs_terminal": "Manufactured component, machine, membrane, equipment or container.",
     "ferrochrome": "Refined chemical or mineral product; retain its own sprite.",
@@ -218,7 +168,6 @@
     "high_voltage_conductor": "Manufactured component, machine, membrane, equipment or container.",
     "hydrocracking_catalyst": "Manufactured catalyst granules, basket or shaped support; retain its functional form.",
     "hydrotreating_catalyst": "Manufactured catalyst granules, basket or shaped support; retain its functional form.",
-    "ilmenite": "Mined mineral lump/crystal, not a powder process product.",
     "industrial_resin": "Mixed resin stock; retain resin piece icon.",
     "instrument_panel": "Manufactured component, machine, membrane, equipment or container.",
     "iron_catalyst": "Manufactured catalyst granules, basket or shaped support; retain its functional form.",
@@ -269,13 +218,10 @@
     "synthetic_rubber": "Manufactured component, machine, membrane, equipment or container.",
     "synthetic_rubber_sheet": "Manufactured component, machine, membrane, equipment or container.",
     "tailings_mud": "Wet ore-tailings sludge; retain its brown sludge sprite.",
-    "titanium_ingot": "Metal ingot, bloom or unfinished metal workpiece.",
     "triiron_tetroxide_pile": "Placeable material block: inventory uses the actual block model.",
     "unfired_ceramic_pipe": "Manufactured component, machine, membrane, equipment or container.",
     "urea": "Refined chemical or mineral product; retain its own sprite.",
     "water_filter_medium": "Manufactured filter pad; not loose powder.",
-    "zircon": "Mined mineral lump/crystal, not a powder process product.",
-    "zirconium_ingot": "Metal ingot, bloom or unfinished metal workpiece.",
     "zsm5_catalyst_core": "Manufactured catalyst element; retain its own sprite."
   }
 }

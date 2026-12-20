@@ -139,16 +139,16 @@ public class WorldLiquidGameTests {
     @GameTest(template = "test_empty")
     public static void stainlessBucketsHoldWhatAStirredTankHoldsAndStayStainless(GameTestHelper h) {
         var empty = FluidUtil.getFluidHandler(CEWorldFluids.STAINLESS_BUCKET.toStack()).orElseThrow();
-        var hotAcid = new FluidStack(net.minecraft.core.registries.BuiltInRegistries.FLUID.get(CreateKombinat.location("titanyl_sulfate_solution")), 1000);
+        var acid = FluidState.with(new FluidStack(CEChlorAlkali.HYDROCHLORIC_ACID.get(), 1000), 293, 3e6);
         var steam = FluidState.with(new FluidStack(net.minecraft.world.level.material.Fluids.WATER, 1000), 14, 4);
-        h.assertTrue(empty.fill(hotAcid, SIMULATE) == 0 && empty.fill(steam, SIMULATE) == 0,
-            "Hot acids and gases that a stirred tank is not rated for do not go in");
+        h.assertTrue(empty.fill(acid, SIMULATE) == 0 && empty.fill(steam, SIMULATE) == 0,
+            "Overpressure liquids and gases that a stirred tank is not rated for do not go in");
         var containers = new ItemStack(CEWorldFluids.STAINLESS_BUCKET.get(), 2);
-        h.assertTrue(com.simibubi.create.content.fluids.transfer.GenericItemFilling.getRequiredAmountForItem(h.getLevel(),containers,hotAcid)==-1
-            && containers.getCount()==2 && hotAcid.getAmount()==1000,"Create filling skips a sulfate the stainless bucket cannot take");
-        var sulfate = new FluidStack(net.createkombinat.registry.CEMetals.ZIRCONIUM_SULFATE_SOLUTION.get(), 1000);
+        h.assertTrue(com.simibubi.create.content.fluids.transfer.GenericItemFilling.getRequiredAmountForItem(h.getLevel(),containers,acid)==-1
+            && containers.getCount()==2 && acid.getAmount()==1000,"Create filling skips an acid the stainless bucket cannot take");
+        var sulfate = new FluidStack(net.createkombinat.registry.CEMetals.IRON_SULFATE_SOLUTION.get(), 1000);
         h.assertTrue(com.simibubi.create.content.fluids.transfer.GenericItemFilling.getRequiredAmountForItem(h.getLevel(),containers,sulfate)==1000,
-            "Create filling accepts zirconium sulfate in a stainless bucket");
+            "Create filling accepts iron sulfate in a stainless bucket");
         h.assertTrue(com.simibubi.create.content.fluids.transfer.GenericItemFilling.getRequiredAmountForItem(h.getLevel(),containers,
             new FluidStack(net.minecraft.world.level.material.Fluids.WATER,1000))==1000,"Create filling accepts a whole bucket for a compatible fluid");
         FluidStack base = FluidThermal.at(new FluidStack(CEChlorAlkali.CAUSTIC_SODA.get(), 1000), 343.15);

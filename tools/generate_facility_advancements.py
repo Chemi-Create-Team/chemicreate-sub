@@ -29,7 +29,6 @@ FACILITIES = {
     'cooling_tower': ('natural_draft_cooling_tower', 'goal', (('Plume on the horizon', 'Finish a natural-draft cooling tower.'), ('地平線の白煙', '自然通風式冷却塔を完成させよう。'), ('天际的白烟', '建成一座自然通风冷却塔。'))),
     'condenser': ('condenser_waterbox', 'task', (('Back to water', 'Build a condenser.'), ('もう一度、水へ', '復水器を建てよう。'), ('重归于水', '建成一台冷凝器。'))),
     'cold_box': ('cryogenic_cold_box_drive', 'goal', (('Ice palace', 'Assemble a cryogenic cold box.'), ('氷の宮殿', '極低温コールドボックスを組み上げよう。'), ('冰之宫殿', '建成一座低温冷箱。'))),
-    'electrolysis_furnace': ('electrolysis_furnace_shell', 'task', (('Molten current', 'Close an electrolysis furnace.'), ('とけた電流', '電解炉を完成させよう。'), ('熔融的电流', '建成一座电解炉。'))),
     'electrolysis_cell': ('electrolysis_cell_controller', 'task', (('Cell block', 'Assemble an electrolysis cell.'), ('セルの並ぶ棟', '電解セルを組み立てよう。'), ('电解槽车间', '建成一组电解槽。'))),
     'vitrification': ('vitrification_melter', 'goal', (('Glass for a thousand years', 'Finish a vitrification melter.'), ('千年のガラス', 'ガラス固化炉を完成させよう。'), ('千年的玻璃', '建成一台玻璃固化炉。'))),
     'fuel_pool': ('fuel_pool', 'task', (('Blue glow', 'Fill out a spent-fuel pool.'), ('青い光', '使用済み燃料プールを完成させよう。'), ('幽蓝微光', '建成乏燃料池。'))),

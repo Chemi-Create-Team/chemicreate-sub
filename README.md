@@ -22,7 +22,7 @@ Minecraft 1.21.1 / NeoForge 向けの Create 6.0.10 アドオンです（mod ID 
 
 - **石油精製・蒸留**：[分留塔](docs/distillation-plant.md)（原油・二成分・空気）、[水蒸気ガス化炉](docs/entrained-gasifier.md)、[フレアスタック](docs/flare-stack.md)。概説は[PETROCHEMISTRY.md](PETROCHEMISTRY.md)、[INDUSTRIAL_SYSTEMS.md](INDUSTRIAL_SYSTEMS.md)。
 - **反応・化学工業**：[ふた付き槽・撹拌槽・反応塔・管型反応器](docs/reaction-plant.md)、[反応速度](docs/reaction-kinetics.md)、[混合液・混合気体](docs/chemical-mixtures.md)、[ソーダ工業](docs/chlor-alkali.md)、[炭素酸化物](docs/carbon-oxides.md)、[蛍石](docs/fluorite.md)。概説は[DEVELOPMENT_CHEMISTRY.md](DEVELOPMENT_CHEMISTRY.md)。
-- **金属・湿式製錬・電解**：[金属と精錬](docs/metals.md)、[湿式処理](docs/wet-processing.md)（浸出・円形沈殿池・溶媒抽出・電解採取）、[フィルタープレス型電解槽](docs/filter-press-electrolysis.md)、溶融塩電解炉、[水処理](docs/water-treatment.md)。
+- **金属・湿式製錬・電解**：[金属と精錬](docs/metals.md)、[湿式処理](docs/wet-processing.md)（浸出・円形沈殿池・溶媒抽出・電解採取）、[フィルタープレス型電解槽](docs/filter-press-electrolysis.md)、[水処理](docs/water-treatment.md)。
 - **ガス取り扱い**：[気体圧縮機](docs/gas-compressor.md)、[水封式ガスホルダー](docs/gas-bell.md)、[圧力](docs/pressure.md)・安全弁・減圧弁、[有毒ガスとガスマスク](docs/toxic-gas.md)、[消火器](docs/fire-extinguisher.md)。
 - **熱・冷却・配管**：[流体の状態](docs/fluid-states.md)、[熱交換器](docs/thermal-equipment.md)、[押込通風式空冷式熱交換器](docs/forced-draft-cooler.md)、[冷却・液化](docs/refrigeration.md)、[ステンレスボイラー](docs/horizontal-tank-boiler.md)、[配管とタンク](docs/pipes-and-tanks.md)、[気液二相流](docs/two-phase-flow.md)、[材質ポンプ](docs/material-pumps.md)。
 - **計装・制御（DCS）**：計器盤・計器リンク・DCS端末・スマート制御弁、[機械の状態表示](docs/machine-displays.md)、[エンジニアゴーグル](docs/goggle-tooltip.md)。

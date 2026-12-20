@@ -44,24 +44,13 @@
           }
         ]
       }
-    },
-    "tin_sulfate_solution_bucket": {
-      "trigger": "minecraft:inventory_changed",
-      "conditions": {
-        "items": [
-          {
-            "items": "create_kombinat:tin_sulfate_solution_bucket"
-          }
-        ]
-      }
     }
   },
   "requirements": [
     [
       "iron_sulfate_solution_bucket",
       "copper_sulfate_solution_bucket",
-      "zinc_sulfate_solution_bucket",
-      "tin_sulfate_solution_bucket"
+      "zinc_sulfate_solution_bucket"
     ]
   ]
 }

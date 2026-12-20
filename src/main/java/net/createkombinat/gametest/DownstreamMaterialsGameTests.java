@@ -181,7 +181,7 @@ public final class DownstreamMaterialsGameTests {
         coatingBasin.tick();
         insert(h, coatingBasin.getInputInventory(), pellets.copyWithCount(1));
         insert(h, coatingBasin.getInputInventory(), CEItems.PHENOLIC_RESIN.toStack());
-        insert(h, coatingBasin.getInputInventory(), CEMetals.ZIRCONIA.toStack());
+        insert(h, coatingBasin.getInputInventory(), CEMetals.CHROMIUM_OXIDE.toStack());
         h.assertTrue(BasinRecipe.apply(coatingBasin, recipe(h, "mixing/heat_resistant_coating")),
             "The new pellets feed the heated coating recipe");
         var coating = take(h, coatingBasin.getOutputInventory(), CEItems.HEAT_RESISTANT_COATING.get(), 2);

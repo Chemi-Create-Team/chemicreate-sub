@@ -2246,75 +2246,6 @@
     "height": 7
   },
   {
-    "id": "electrolysis_furnace",
-    "size": 11,
-    "height": 7,
-    "scale": 0.6,
-    "components": [
-      "electrolysis_furnace_shell",
-      "electrolysis_furnace_anode",
-      "electrolysis_furnace_busbar"
-    ],
-    "steps": [
-      {
-        "target": [
-          3,
-          1,
-          3
-        ],
-        "key": "step_1",
-        "reveal": [
-          3,
-          1,
-          3,
-          7,
-          3,
-          7
-        ]
-      },
-      {
-        "target": [
-          5,
-          3,
-          2
-        ],
-        "key": "step_2",
-        "reveal": [
-          5,
-          1,
-          1,
-          8,
-          3,
-          2
-        ]
-      },
-      {
-        "target": [
-          5,
-          3,
-          5
-        ],
-        "key": "step_3"
-      },
-      {
-        "target": [
-          3,
-          3,
-          3
-        ],
-        "key": "step_4"
-      },
-      {
-        "target": [
-          6,
-          1,
-          3
-        ],
-        "key": "step_5"
-      }
-    ]
-  },
-  {
     "id": "fuel_cell",
     "size": 7,
     "height": 4,
@@ -2452,8 +2383,7 @@
     "components": [
       "stainless_steel_pipe",
       "ceramic_pipe",
-      "nickel_alloy_pipe",
-      "zirconium_pipe"
+      "nickel_alloy_pipe"
     ],
     "steps": [
       {
@@ -2487,14 +2417,6 @@
           4
         ],
         "key": "step_4"
-      },
-      {
-        "target": [
-          5,
-          1,
-          5
-        ],
-        "key": "step_5"
       },
       {
         "target": [
@@ -5393,173 +5315,6 @@
     ]
   },
   {
-    "id": "manufacturing_titanium",
-    "family": "titanium",
-    "size": 11,
-    "height": 9,
-    "components": [
-      "deepslate_ilmenite_ore",
-      "ilmenite",
-      "ilmenite_ore",
-      "titanium_dioxide",
-      "titanium_ingot",
-      "titanyl_sulfate_solution_bucket",
-      "stirred_tank"
-    ],
-    "steps": [
-      {
-        "key": "step_1",
-        "target": [
-          4,
-          2,
-          5
-        ],
-        "process": {
-          "kind": "crushing",
-          "recipe": "create_kombinat:crushing/ilmenite_ore",
-          "offset": 0,
-          "width": 11,
-          "height": 6,
-          "machine": [
-            4,
-            2,
-            5
-          ],
-          "input": [
-            5,
-            4,
-            5
-          ],
-          "output": [
-            5,
-            1,
-            5
-          ]
-        }
-      },
-      {
-        "key": "step_2",
-        "target": [
-          4,
-          2,
-          4
-        ],
-        "process": {
-          "kind": "vessel",
-          "recipe": "create_kombinat:pressure_reaction/titanyl_sulfate_solution",
-          "offset": 32,
-          "width": 11,
-          "height": 9,
-          "machine": [
-            4,
-            2,
-            4
-          ],
-          "input": [
-            3,
-            2,
-            4
-          ],
-          "output": [
-            7,
-            4,
-            4
-          ]
-        }
-      },
-      {
-        "key": "step_3",
-        "target": [
-          4,
-          2,
-          4
-        ],
-        "process": {
-          "kind": "vessel",
-          "recipe": "create_kombinat:pressure_reaction/titanium_dioxide",
-          "offset": 32,
-          "width": 11,
-          "height": 9,
-          "machine": [
-            4,
-            2,
-            4
-          ],
-          "input": [
-            3,
-            2,
-            4
-          ],
-          "output": [
-            7,
-            4,
-            4
-          ]
-        }
-      },
-      {
-        "key": "step_4",
-        "target": [
-          4,
-          2,
-          4
-        ],
-        "process": {
-          "kind": "vessel",
-          "recipe": "create_kombinat:pressure_reaction/synthetic_rutile",
-          "offset": 32,
-          "width": 11,
-          "height": 9,
-          "machine": [
-            4,
-            2,
-            4
-          ],
-          "input": [
-            3,
-            2,
-            4
-          ],
-          "output": [
-            7,
-            4,
-            4
-          ]
-        }
-      },
-      {
-        "key": "step_5",
-        "target": [
-          5,
-          3,
-          2
-        ],
-        "process": {
-          "kind": "furnace",
-          "recipe": "operation:reduce_titanium_dioxide",
-          "offset": 64,
-          "width": 11,
-          "height": 7,
-          "machine": [
-            5,
-            3,
-            2
-          ],
-          "input": [
-            5,
-            3,
-            2
-          ],
-          "output": [
-            5,
-            3,
-            2
-          ]
-        }
-      }
-    ]
-  },
-  {
     "id": "manufacturing_nickel",
     "family": "nickel",
     "size": 11,
@@ -6171,7 +5926,6 @@
       "chromium_oxide",
       "iron_oxide_red",
       "molybdenum_blue",
-      "nickel_titanium_yellow",
       "triiron_tetroxide_pile",
       "stirred_tank"
     ],
@@ -6246,36 +6000,6 @@
         "process": {
           "kind": "vessel",
           "recipe": "create_kombinat:pressure_reaction/chromium_oxide",
-          "offset": 32,
-          "width": 11,
-          "height": 9,
-          "machine": [
-            4,
-            2,
-            4
-          ],
-          "input": [
-            3,
-            2,
-            4
-          ],
-          "output": [
-            7,
-            4,
-            4
-          ]
-        }
-      },
-      {
-        "key": "step_4",
-        "target": [
-          4,
-          2,
-          4
-        ],
-        "process": {
-          "kind": "vessel",
-          "recipe": "create_kombinat:pressure_reaction/nickel_titanium_yellow",
           "offset": 32,
           "width": 11,
           "height": 9,

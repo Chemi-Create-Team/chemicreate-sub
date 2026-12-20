@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 A = ROOT / 'src/main/resources/assets/create_kombinat'
 NS = 'create_kombinat:'
 
-ROWS = ('create:fluid_pipe', NS + 'ceramic_pipe', NS + 'stainless_steel_pipe', NS + 'nickel_alloy_pipe', NS + 'zirconium_pipe')
+ROWS = ('create:fluid_pipe', NS + 'ceramic_pipe', NS + 'stainless_steel_pipe', NS + 'nickel_alloy_pipe')
 s = Structure(11, 3)
 for z, pipe in enumerate(ROWS, 1):
     for x in range(2, 9):
@@ -43,10 +43,9 @@ TEXTS = {
     'step_2': ('Ceramic pipe: acids, hot acids and halogens at atmospheric pressure.', 'セラミック管：常圧で酸・熱い酸・ハロゲン。', '陶瓷管：常压下耐酸、热酸和卤素。'),
     'step_3': ('Stainless steel pipe: cryogenic to very hot, high pressure, acids and alkalis.', 'ステンレス管：極低温〜超高温・高圧、酸と塩基。', '不锈钢管：极低温至超高温、高压，耐酸和碱。'),
     'step_4': ('Nickel alloy pipe: acids, fluorides, halogens and alkalis.', 'ニッケル合金管：酸・フッ化物・ハロゲン・塩基。', '镍合金管：耐酸、氟化物、卤素和碱。'),
-    'step_5': ('Zirconium pipe: hot acids and alkalis.', 'ジルコニウム管：熱い酸と塩基。', '锆管：耐热酸和碱。'),
     'step_6': ('Ratings apply to liquids and gases alike.', '対応範囲は液体にも気体にも適用されます。', '额定范围同样适用于气体。'),
 }
-STEPS = [([5, 1, z], {}) for z in (1, 2, 3, 4, 5, 3)]
+STEPS = [([5, 1, z], {}) for z in (1, 2, 3, 4)] + [([5, 1, 3], {'key': 'step_6'})]
 TANK_TEXTS = {
     'title': ('Choosing a tank for the fluid', '流体に合うタンクを選ぶ', '根据流体选择储罐'),
     'step_1': ('Create tanks support 16 bar. Use a compatible tank material for corrosive fluids.',
@@ -105,7 +104,7 @@ raw = path.read_bytes().decode('utf-8'); newline = '\r\n' if '\r\n' in raw else 
 data = json.loads(raw)
 entries = [
     {'id': 'pipe_materials', 'size': 11, 'height': 3,
-     'components': ['stainless_steel_pipe', 'ceramic_pipe', 'nickel_alloy_pipe', 'zirconium_pipe'],
+     'components': ['stainless_steel_pipe', 'ceramic_pipe', 'nickel_alloy_pipe'],
      'steps': [{'target': target, 'key': f'step_{i + 1}', **extra} for i, (target, extra) in enumerate(STEPS)]},
     {'id': 'tank_materials', 'size': 11, 'height': 4, 'components': ['cryogenic_tank', 'gas_holder'],
      'steps': [{'target': target, 'key': f'step_{i + 1}', **extra} for i, (target, extra) in enumerate(TANK_STEPS)]},

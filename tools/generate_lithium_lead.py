@@ -186,7 +186,7 @@ def liquids():
     for name, (formula, hazards, aqueous) in FLUID_INFO.items():
         if f'"{name}"' in text: continue
         body = json.dumps({'formula': formula, 'hazards': hazards, **({'aqueous': True} if aqueous else {})}, ensure_ascii=False, indent=2).replace('\n', '\n  ')
-        text = text.replace('  "tin_leach_slurry": {', f'  "{name}": {body},\n  "tin_leach_slurry": {{', 1)
+        text = text.replace('  "zinc_leach_slurry": {', f'  "{name}": {body},\n  "zinc_leach_slurry": {{', 1)
     path.write_text(text, encoding='utf8')
 
 

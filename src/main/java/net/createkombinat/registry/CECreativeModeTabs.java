@@ -79,19 +79,19 @@ public class CECreativeModeTabs {
 
     /** Material groups follow the equipment, after the liquid and gas buckets. */
     private static final List<List<String>> MATERIAL_GROUPS = new java.util.concurrent.CopyOnWriteArrayList<>(List.of(
-        List.of("pentlandite_ore", "deepslate_pentlandite_ore", "ilmenite_ore", "deepslate_ilmenite_ore",
-            "zircon_ore", "deepslate_zircon_ore", "chromite_ore", "deepslate_chromite_ore", "molybdenite_ore", "deepslate_molybdenite_ore",
-            "spodumene_ore", "deepslate_spodumene_ore", "galena_ore", "deepslate_galena_ore", "cassiterite_ore", "deepslate_cassiterite_ore",
+        List.of("pentlandite_ore", "deepslate_pentlandite_ore",
+            "chromite_ore", "deepslate_chromite_ore", "molybdenite_ore", "deepslate_molybdenite_ore",
+            "spodumene_ore", "deepslate_spodumene_ore", "galena_ore", "deepslate_galena_ore",
             "halite_ore", "deepslate_halite_ore"),
-        List.of("pentlandite", "ilmenite", "zircon", "chromite", "molybdenite", "spodumene", "galena", "cassiterite", "crushed_raw_tin", "borax", "gypsum",
+        List.of("pentlandite", "chromite", "molybdenite", "spodumene", "galena", "borax", "gypsum",
             "asbestos"),
-        List.of("salt", "sulfur_dust", "titanium_dioxide", "zirconia", "zirconium_sulfate_hydrate", "zirconyl_sulfate",
-            "titanyl_sulfate_hydrate", "iron_sulfate_hydrate", "nickel_oxide", "molybdenum_trioxide", "chromium_oxide", "iron_oxide_red",
-            "nickel_titanium_yellow", "molybdenum_blue", "triiron_tetroxide_pile", "ammonium_nitrate", "ammonium_sulfate", "quicklime",
+        List.of("salt", "sulfur_dust",
+            "iron_sulfate_hydrate", "nickel_oxide", "molybdenum_trioxide", "chromium_oxide", "iron_oxide_red",
+            "molybdenum_blue", "triiron_tetroxide_pile", "ammonium_nitrate", "ammonium_sulfate", "quicklime",
             "sodium_bicarbonate", "sodium_carbonate", "lithium_carbonate", "lead_sinter", "urea", "potash", "potassium_mineral_powder", "phosphate_mineral_powder", "magnesium_mineral_powder", "calcium_mineral_powder", "magnesium_sulfate", "phosphate_fertilizer", "npk_fertilizer",
             "pvc_resin", "cement_clinker", "ground_clinker", "water_treatment_flocculant", "flocculant", "treatment_sludge", "tailings_mud",
             "charred_wood"),
-        List.of("carbon_powder", "ferrochrome", "lead_ingot", "sodium_lead_alloy", "nickel_ingot", "titanium_ingot", "zirconium_ingot", "chromium_ingot", "molybdenum_ingot",
+        List.of("carbon_powder", "ferrochrome", "lead_ingot", "sodium_lead_alloy", "nickel_ingot", "chromium_ingot", "molybdenum_ingot",
             "stainless_steel_ingot", "nickel_sheet", "stainless_steel_sheet",
             "unfired_ceramic_pipe"),
         List.of("polyethylene", "polypropylene", "synthetic_rubber", "synthetic_rubber_sheet", "industrial_resin", "plastic_sheet", "rubber_gasket", "flame_retardant_pellet",
@@ -110,7 +110,7 @@ public class CECreativeModeTabs {
     /** Equipment groups in display order. */
     private static final List<List<String>> EQUIPMENT_GROUPS = new java.util.concurrent.CopyOnWriteArrayList<>(List.of(
         // Pipework, then control and safety, storage, vessels and reactors, separation, heat transfer, machinery, electrochemistry and power.
-        List.of("stainless_steel_pipe", "stainless_steel_straight_pipe", "nickel_alloy_pipe", "zirconium_pipe", "ceramic_pipe", "stainless_steel_pump", "nickel_alloy_pump", "zirconium_pump"),
+        List.of("stainless_steel_pipe", "stainless_steel_straight_pipe", "nickel_alloy_pipe", "ceramic_pipe", "stainless_steel_pump", "nickel_alloy_pump"),
         List.of("pressure_reducing_valve", "smart_control_pipe", "instrument_panel", "instrument_link", "dcs_terminal", "instrument_board", "smart_boiler_controller", "relief_scrubber",
             "flare_tip"),
         List.of("tank_casing", "stainless_boiler", "cryogenic_tank", "cryogenic_tank_2x2", "cryogenic_tank_3x3", "iron_tank", "gas_holder"),
@@ -121,8 +121,8 @@ public class CECreativeModeTabs {
         List.of("fluid_heat_exchanger", "plate_fin_heat_exchanger", "direct_contact_cooler", "cooler_radiator", "open_cooling_radiator",
             "forced_draft_cooler", "cooling_fan", "shrouded_cooling_fan"),
         List.of("large_flywheel", "reciprocating_cylinder", "reciprocating_compressor", "centrifugal_compressor", "expansion_turbine"),
-        List.of("electrolysis_cell", "electrolysis_electrode_head", "electrolysis_cell_controller", "electrolysis_furnace_shell",
-            "electrolysis_furnace_anode", "electrolysis_furnace_busbar", "fuel_cell", "lead_acid_battery_casing", "lead_acid_battery_terminal",
+        List.of("electrolysis_cell", "electrolysis_electrode_head", "electrolysis_cell_controller",
+            "fuel_cell", "lead_acid_battery_casing", "lead_acid_battery_terminal",
             "lithium_ion_battery_casing", "lithium_ion_battery_terminal", "transmission_tower"),
         List.of("agricultural_sprayer"),
         List.of("quarry_drive", "facility_constructor", "vault_hatch")

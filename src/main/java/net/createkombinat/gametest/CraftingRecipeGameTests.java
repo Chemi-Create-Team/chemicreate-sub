@@ -8,7 +8,6 @@ import com.simibubi.create.content.decoration.encasing.CasingBlock;
 import com.simibubi.create.content.kinetics.deployer.ManualApplicationRecipe;
 import com.simibubi.create.content.processing.recipe.ProcessingRecipe;
 import net.createkombinat.CreateKombinat;
-import net.createkombinat.block.entity.ElectrolysisFurnaceBlockEntity;
 import net.createkombinat.chemistry.ProcessRecipe;
 import net.createkombinat.recipe.PressureReactionRecipe;
 import net.createkombinat.registry.CEFluids;
@@ -35,9 +34,9 @@ import net.neoforged.neoforge.gametest.*;
 public class CraftingRecipeGameTests {
     private static final List<String> ADVANCED = List.of("large_flywheel", "high_pressure_turbine_blade",
         "low_pressure_turbine_blade", "cooling_fan", "cubic_press");
-    /** Everything the metal refining needs: stirred tank, the oxidation catalyst, absorption tower, electrolyzer and electrolysis furnace. */
+    /** Everything the metal refining needs: stirred tank, the oxidation catalyst, absorption tower and electrolyzer. */
     private static final List<String> REFINING = List.of("reactor_impeller", "vessel_stirrer", "stirred_tank", "large_absorption_tower",
-        "oxidation_catalyst", "iron_catalyst", "electrolysis_cell", "electrolysis_cell_controller", "electrolysis_electrode_head", "asbestos_wrapped_electrode", "electrolysis_furnace_shell", "electrolysis_furnace_anode", "electrolysis_furnace_busbar",
+        "oxidation_catalyst", "iron_catalyst", "electrolysis_cell", "electrolysis_cell_controller", "electrolysis_electrode_head", "asbestos_wrapped_electrode",
         "sulfur_dust", "stainless_steel_pipe");
 
     private static boolean ours(RecipeHolder<?> holder) { return holder.id().getNamespace().equals(CreateKombinat.MOD_ID); }
@@ -160,9 +159,9 @@ public class CraftingRecipeGameTests {
     @GameTest(template = "test_reactor")
     public static void theRefiningEquipmentNeedsOnlyBasinMadeStainlessSteel(GameTestHelper h) {
         Set<Item> refined = new HashSet<>();
-        for (String metal : List.of("nickel", "titanium", "zirconium", "chromium", "molybdenum"))
+        for (String metal : List.of("nickel", "chromium", "molybdenum"))
             BuiltInRegistries.ITEM.getTagOrEmpty(ItemTags.create(ResourceLocation.fromNamespaceAndPath("c", "ingots/" + metal))).forEach(holder -> refined.add(holder.value()));
-        h.assertTrue(refined.size() == 5, "Five metal ingots are tagged: " + refined.size());
+        h.assertTrue(refined.size() == 3, "Three metal ingots are tagged: " + refined.size());
         var access = h.getLevel().registryAccess();Set<Item> checked = new HashSet<>();
         for (var holder : h.getLevel().getRecipeManager().getAllRecipesFor(RecipeType.CRAFTING)) {
             var result = holder.value().getResultItem(access).getItem();
@@ -190,7 +189,7 @@ public class CraftingRecipeGameTests {
     public static void newMaterialUsesKeepTheRefiningBootstrapOpen(GameTestHelper h) {
         var manager = h.getLevel().getRecipeManager();
         Map<String, String> materialUses = Map.of(
-            "electrolysis_furnace_shell", "zirconia",
+            "polymerization_catalyst", "chromium_oxide",
             "fuel_cell", "industrial_resin");
         for (var use : materialUses.entrySet()) {
             var holder = manager.byKey(CreateKombinat.location(use.getKey()));
@@ -198,12 +197,6 @@ public class CraftingRecipeGameTests {
                 "The component recipe exists: " + use.getKey());
             h.assertTrue(contains(holder.orElseThrow().value(), item(use.getValue())),
                 use.getKey() + " uses " + use.getValue());
-        }
-        for (String id : List.of("pressure_reaction/zirconium_sulfate_solution", "pressure_reaction/zirconium_sulfate_evaporation", "pressure_reaction/zirconium_sulfate_dehydration", "pressure_reaction/zirconia")) {
-            var holder = manager.byKey(CreateKombinat.location(id));
-            h.assertTrue(holder.isPresent(), "The zirconia bootstrap recipe exists: " + id);
-            h.assertTrue(!contains(holder.orElseThrow().value(), item("electrolysis_furnace_shell")),
-                id + " does not consume the refractory-lined furnace");
         }
         h.succeed();
     }

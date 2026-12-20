@@ -6,8 +6,8 @@ import subprocess
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / 'tools/data/minerals'
 TEXTURES = ROOT / 'src/main/resources/assets/create_kombinat/textures'
-ORES = ('bauxite', 'pentlandite', 'ilmenite', 'zircon', 'chromite', 'molybdenite', 'uranium', 'halite')
-ITEMS = ('uraninite', 'bauxite', 'pentlandite', 'ilmenite', 'zircon', 'chromite', 'molybdenite', 'fluorite')
+ORES = ('bauxite', 'pentlandite', None, None, 'chromite', 'molybdenite', 'uranium', 'halite')
+ITEMS = ('uraninite', 'bauxite', 'pentlandite', None, None, 'chromite', 'molybdenite', 'fluorite')
 
 
 def extract(sheet, x, y, size, background, output):
@@ -18,7 +18,7 @@ def extract(sheet, x, y, size, background, output):
 
 
 def textures(names=None):
-    selected = set(names) if names is not None else set(ORES) | set(ITEMS)
+    selected = set(names) if names is not None else (set(ORES) | set(ITEMS)) - {None}
     for index, ore in enumerate(ORES):
         if ore not in selected:
             continue
@@ -33,4 +33,4 @@ def textures(names=None):
 
 if __name__ == '__main__':
     textures()
-    print('Imported 16 ore overlays and 8 mineral sprites from the supplied sheets')
+    print('Imported ore overlays and mineral sprites from the supplied sheets')

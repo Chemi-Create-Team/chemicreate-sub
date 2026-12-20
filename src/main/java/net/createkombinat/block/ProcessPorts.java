@@ -6,7 +6,6 @@ import com.simibubi.create.content.kinetics.base.IRotate;
 import net.createkombinat.CreateKombinat;
 import net.createkombinat.block.entity.AbsorptionTowerBlockEntity;
 import net.createkombinat.block.entity.ColumnRingBlockEntity;
-import net.createkombinat.block.entity.ElectrolysisFurnacePartBlockEntity;
 import net.createkombinat.block.entity.ElectrodeHeadBlockEntity;
 import net.createkombinat.block.entity.FractionatingColumnBlockEntity;
 import net.createkombinat.block.entity.GasifierBlockEntity;
@@ -113,7 +112,7 @@ public final class ProcessPorts {
 
     public static IItemHandler items(BlockEntity be, Direction face) {
         if (be instanceof TankCasingBlockEntity casing && casing.clarifier() != null) return casing.itemPort(face);
-        if (be instanceof GasifierBlockEntity || be instanceof WetProcessPartBlockEntity || be instanceof ElectrolysisFurnacePartBlockEntity
+        if (be instanceof GasifierBlockEntity || be instanceof WetProcessPartBlockEntity
             || ITEM_PORTS.stream().anyMatch(type -> type.isInstance(be)))
             return be.getLevel().getCapability(Capabilities.ItemHandler.BLOCK, be.getBlockPos(), face);
         return null;

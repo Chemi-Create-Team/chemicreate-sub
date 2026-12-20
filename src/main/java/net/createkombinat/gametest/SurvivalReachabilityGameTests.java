@@ -5,7 +5,6 @@ import net.createkombinat.thermal.FluidForm;
 import java.util.*;
 import com.simibubi.create.content.processing.recipe.ProcessingRecipe;
 import net.createkombinat.CreateKombinat;
-import net.createkombinat.block.entity.ElectrolysisFurnaceBlockEntity;
 import net.createkombinat.chemistry.ProcessModule;
 import net.createkombinat.chemistry.ProcessRecipe;
 import net.createkombinat.recipe.PressureReactionRecipe;
@@ -142,9 +141,6 @@ public final class SurvivalReachabilityGameTests {
                 if (recipe.soda() > 0) changed |= fluids.add(CEChlorAlkali.CAUSTIC_SODA.get());
             }
         }
-        if (has(items, "electrolysis_furnace_shell", "electrolysis_furnace_anode", "electrolysis_furnace_busbar"))
-            for (var reduction : ElectrolysisFurnaceBlockEntity.reductions().entrySet())
-                if (items.contains(reduction.getKey()) && items.contains(Items.COAL)) changed |= items.add(reduction.getValue().metal());
         if (has(items, "stainless_steel_pipe") && items.contains(com.simibubi.create.AllBlocks.NOZZLE.asItem())
             && items.contains(com.simibubi.create.AllBlocks.MECHANICAL_PUMP.asItem())) changed |= fluids.add(CEFluids.AIR_GAS.get());
         if (has(items, "fractionating_column") && fluids.contains(FluidForm.COMPRESSED_AIR)) {

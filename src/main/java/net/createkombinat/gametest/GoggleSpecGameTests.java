@@ -61,7 +61,7 @@ public class GoggleSpecGameTests {
         var saved = vessel.saveWithoutMetadata(level.registryAccess());
         var fluids = new FluidStack[] {new FluidStack(Fluids.WATER, 101), FluidForm.STEAM.stack(102),
             new FluidStack(CEFluids.OXYGEN_GAS.get(), 103), new FluidStack(CEFluids.NITROGEN_GAS.get(), 104),
-            new FluidStack(CEMetals.ZIRCONIUM_SULFATE_SOLUTION.get(), 105), new FluidStack(CESharedChemicals.SULFURIC_ACID.get(), 106),
+            new FluidStack(CEMetals.IRON_SULFATE_SOLUTION.get(), 105), new FluidStack(CESharedChemicals.SULFURIC_ACID.get(), 106),
             new FluidStack(CEFluids.HYDROGEN_GAS.get(), 107)};
         for (int i = 0; i < fluids.length; i++) saved.put("Tank" + i, fluids[i].save(level.registryAccess()));
         vessel.loadWithComponents(saved, level.registryAccess());

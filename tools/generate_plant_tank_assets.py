@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pressure vessels, stainless and cryogenic tanks, and the nickel alloy, zirconium, cryogenic and PVC pipes.
+"""Pressure vessels, stainless and cryogenic tanks, and the nickel alloy, cryogenic and PVC pipes.
 
 Tanks reuse Create's tank geometry through child models; only the 16 px textures and
 their RECTANGLE connected-texture sheets are drawn here.
@@ -22,12 +22,11 @@ PALETTES = {
     # Vacuum-jacketed cryogenic tank: frost-white aluminium outer shell with dark stainless bands.
     'cryogenic_tank': dict(plate=(214, 222, 228), seam=(196, 205, 212), frame=(84, 92, 102), hi=(242, 246, 248), shadow=(62, 68, 76), rivet=(150, 160, 170)),
 }
-# Brushed stainless shell: only its side and window textures remain, shared by the zirconium pipe collar and the stirred tank windows.
+# Brushed stainless shell: only its side and window textures remain, shared by the stirred tank windows.
 STAINLESS = dict(plate=(168, 175, 184), seam=(146, 153, 162), frame=(122, 129, 138), hi=(222, 228, 234), shadow=(92, 98, 106), rivet=(236, 240, 244))
 # Material pipes: body colours (light edge, dark edge, face, centre band), the flange texture and the half-width of the body.
 PIPES = {
     'nickel_alloy_pipe': ((150, 146, 128), (60, 58, 50), (106, 103, 90), (124, 120, 106), 'block/chemical/cast_iron', 4),
-    'zirconium_pipe': ((132, 142, 150), (46, 52, 58), (88, 97, 105), (104, 114, 122), 'block/tank/stainless_steel_tank', 4),
     # The vacuum jacket is wider than the line it carries. (206, 214, 220), (222, 228, 234), 'block/tank/cryogenic_tank_top', 5),
     # Dark grey rigid PVC with solvent-welded rubber-lined flanges. (82, 86, 92), (98, 102, 108), 'block/chemical/rubber', 4),
     # Salt-glazed stoneware fired from clay, with terracotta sockets.
@@ -173,7 +172,6 @@ def survival():
     recipes = {
         # Monel: nickel with copper.
         'nickel_alloy_pipe': ([' N ', 'CPC', ' N '], {'N': {'tag': 'c:ingots/nickel'}, 'C': {'tag': 'c:plates/copper'}, 'P': {'item': 'create:fluid_pipe'}}, 4),
-        'zirconium_pipe': ([' Z ', 'SPS', ' Z '], {'Z': {'tag': 'c:ingots/zirconium'}, 'S': {'tag': 'c:plates/stainless_steel'}, 'P': {'item': 'create:fluid_pipe'}}, 4),
         # A stainless line in a stainless vacuum jacket lined with aluminium foil.
         'cryogenic_tank': (['SAS', 'ABA', 'SAS'], {'S': {'tag': 'c:plates/stainless_steel'}, 'A': {'tag': 'c:plates/aluminum'}, 'B': {'item': 'minecraft:barrel'}}, 1),
     }

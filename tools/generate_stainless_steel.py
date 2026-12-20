@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Stainless steel ingot and sheet textures (the shapes of this mod's aluminium ingot and Create's iron sheet, in a darker neutral grey with
-brushed lines), and the zircaloy fuel cladding tube. Run after a Gradle build, which resolves the Create jar the sheet is taken from."""
+brushed lines). Run after a Gradle build, which resolves the Create jar the sheet is taken from."""
 import io
 import zipfile
 from pathlib import Path
@@ -38,20 +38,3 @@ def recolour(source, target, outline):
 
 recolour('aluminum_ingot.png', 'stainless_steel_ingot.png', (52, 55, 60, 255))
 recolour(create_item('iron_sheet'), 'stainless_steel_sheet.png', (38, 41, 46, 255))
-
-
-def cladding():
-    """Zircaloy fuel cladding tube: a thin diagonal tube in the grey of the zirconium ingot, open at the upper end."""
-    ingot = Image.open(T / 'zirconium_ingot.png').convert('RGBA')
-    shades = sorted({p[:3] for p in ingot.getdata() if p[3]}, key=lambda c: c[0] * 299 + c[1] * 587 + c[2] * 114)
-    dark, mid, light = shades[len(shades) // 6], shades[len(shades) // 2], shades[-len(shades) // 8]
-    out = Image.new('RGBA', (16, 16))
-    for i in range(2, 14):
-        x, y = i, 15 - i
-        for d, colour in ((-1, light), (0, mid), (1, dark)):
-            out.putpixel((x + d if d < 0 else x, y + d if d > 0 else y), colour + (255,))
-    out.putpixel((13, 2), (40, 44, 48, 255))
-    out.save(T / 'zircaloy_cladding_tube.png')
-
-
-cladding()

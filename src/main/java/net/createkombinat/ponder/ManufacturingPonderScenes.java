@@ -16,7 +16,6 @@ import net.createmod.ponder.api.scene.SceneBuilder;
 import net.createmod.ponder.api.scene.SceneBuildingUtil;
 import net.createkombinat.block.FractionatingColumnBlock;
 import net.createkombinat.block.entity.AbsorptionTowerBlockEntity;
-import net.createkombinat.block.entity.ElectrolysisFurnaceBlockEntity;
 import net.createkombinat.block.entity.FractionatingColumnBlockEntity;
 import net.createkombinat.block.entity.StirredTankBlockEntity;
 import net.createkombinat.block.entity.ReactionTowerBlockEntity;
@@ -186,7 +185,6 @@ public final class ManufacturingPonderScenes {
             }
             case "column" -> column(scene, util, process, recipe, at, complete);
             case "electrolyzer" -> electrolyzer(scene, recipe, at, complete);
-            case "furnace" -> furnace(scene, recipe, at, complete);
             case "carbonization" -> {
                 var wood = complete ? CECarbonization.CHARRED_WOOD.get().defaultBlockState() : Blocks.OAK_LOG.defaultBlockState();
                 scene.world().setBlock(at, wood, false);
@@ -355,16 +353,6 @@ public final class ManufacturingPonderScenes {
                 be.cells().getFirst().tanks.get(bank).setFluid(fluid.copy());
             }
             be.ponderVisual(complete);
-        });
-    }
-
-    private static void furnace(CreateSceneBuilder scene, ManufacturingRecipe recipe, BlockPos at, boolean complete) {
-        if (recipe == null) return;
-        scene.world().modifyBlockEntity(at, ElectrolysisFurnaceBlockEntity.class, be -> {
-            var lookup = be.getLevel().registryAccess();var tag = be.writeClient(new CompoundTag(), lookup);var items = new ItemStackHandler(3);
-            if (complete) items.setStackInSlot(2, recipe.products().getFirst().copy());
-            else { items.setStackInSlot(0, recipe.items().getFirst().copy());items.setStackInSlot(1, recipe.items().getLast().copy()); }
-            tag.put("Inventory", items.serializeNBT(lookup));tag.putBoolean("Formed", true);tag.putBoolean("Lit", true);tag.putDouble("Watts",20000);tag.putString("Status", "running");be.readClient(tag, lookup);
         });
     }
 }

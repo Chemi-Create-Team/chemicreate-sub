@@ -25,11 +25,11 @@ import static net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction
 
 @GameTestHolder(CreateKombinat.MOD_ID) @PrefixGameTestTemplate(false)
 public class OreLeachingGameTests {
-    private static final String[] METALS = {"iron", "copper", "zinc", "tin"};
+    private static final String[] METALS = {"iron", "copper", "zinc"};
     static Fluid fluid(String name) { return BuiltInRegistries.FLUID.get(CreateKombinat.location(name)); }
     static Item item(String id) { return BuiltInRegistries.ITEM.get(ResourceLocation.parse(id.contains(":") ? id : CreateKombinat.MOD_ID + ":" + id)); }
     @GameTest(template = "test_wet_processing")
-    public static void fourMetalsLeachAndOnlyIronCopperAndZincYieldIngots(GameTestHelper h) {
+    public static void ironCopperAndZincYieldIngotsAfterLeachingAndClarification(GameTestHelper h) {
         var level = h.getLevel();
         var electro = ElectrolysisCellGameTests.assemble(level, h.absolutePos(new BlockPos(24, 2, 4)), 1, Direction.NORTH);
         ElectrolysisCellGameTests.load(electro, 1);electro.setRunning(true);ElectrolysisCellGameTests.lower(electro);
@@ -42,7 +42,7 @@ public class OreLeachingGameTests {
         var output=level.getCapability(Capabilities.FluidHandler.BLOCK,leach.getBlockPos().offset(1,0,2),Direction.SOUTH);
         h.assertTrue(inputs!=null && fluids!=null && oxidant!=null && output!=null,"The stirred vessel exposes standard funnel and fluid capabilities on the actual lesson faces");
         for (var metal : METALS) {
-            var crushed = item(metal.equals("tin") ? "crushed_raw_tin" : "create:crushed_raw_" + metal);
+            var crushed = item("create:crushed_raw_" + metal);
             h.assertTrue(inputs.insertItem(0, new ItemStack(crushed, 3), false).isEmpty(), "Ore enters through the vessel funnel face");
             h.assertTrue(fluids.fill(new FluidStack(CEMetals.DILUTE_SULFURIC_ACID.get(), 750), EXECUTE) == 750, "Acid enters the process tank");
             h.assertTrue(oxidant.fill(FluidForm.COMPRESSED_AIR.stack(250), EXECUTE)==250,"The upper process face accepts the finite gas reagent");
@@ -54,10 +54,6 @@ public class OreLeachingGameTests {
             var solution = clarifier.fluidPort(net.createkombinat.block.WetProcessPartBlock.Role.OVERFLOW).drain(3000, EXECUTE);
             h.assertTrue(solution.is(fluid(metal + "_sulfate_solution")) && solution.getAmount() == 3000 && clarifier.tanks[0].isEmpty() && clarifier.items.getStackInSlot(4).getCount() == 8, "Four settling batches yield exactly 3000 mB solution and eight mud");
             clarifier.itemPort(net.createkombinat.block.WetProcessPartBlock.Role.UNDERFLOW).extractItem(1, 64, false);
-            if (metal.equals("tin")) {
-                h.assertTrue(net.createkombinat.chemistry.ElectrolysisProcess.of(solution) == null, "Tin solution has no electrowinning recipe");
-                continue;
-            }
             h.assertTrue(ElectrolysisCellGameTests.feed(electro, solution) == 3000, "Clear overflow goes to electrolysis");
             electro.dropCharge();double before = electro.consumed();ElectrolysisCellGameTests.run(electro, 1600, 400);
             h.assertTrue(electro.metalStored() == 9 && electro.stored(0) == 0 && electro.stored(3) == 750 && Math.abs(electro.consumed() - before - 60000) < .001, metal + " three ores yield nine ingots, recycle 750 mB acid and use 60 kJ");
@@ -104,7 +100,7 @@ public class OreLeachingGameTests {
     }
 
     @GameTest(template = "test_petrochemical")
-    public static void goldHasNoAddedChemicalLineAndTinHasRawOreAndNativeCrushing(GameTestHelper h) {
+    public static void goldHasNoAddedChemicalLine(GameTestHelper h) {
         var manager = h.getLevel().getRecipeManager();
         for (var id : new String[]{"gold_leaching", "gold_pressure_leaching", "gold_from_gold_chloride_solution", "iron_pressure_leaching", "copper_pressure_leaching", "zinc_pressure_leaching"})
             h.assertTrue(manager.byKey(CreateKombinat.location("pressure_reaction/" + id)).isEmpty(), "Obsolete and gold routes are removed: " + id);
@@ -112,9 +108,7 @@ public class OreLeachingGameTests {
         var won = net.createkombinat.chemistry.ElectrolysisProcess.all().stream().filter(net.createkombinat.chemistry.ElectrolysisProcess::electrowinning).toList();
         h.assertTrue(won.size() == 5 && won.stream().noneMatch(process -> process.metal() == Items.GOLD_INGOT || process.metal() == Items.GOLD_NUGGET),
             "Exactly five electrowinning feeds (copper twice, via solvent extraction), never gold: " + won.stream().map(process -> process.metal().toString()).toList());
-        var crushing = (com.simibubi.create.content.kinetics.crusher.CrushingRecipe) manager.byKey(CreateKombinat.location("crushing/raw_tin")).orElseThrow().value();
-        h.assertTrue(crushing.getIngredients().getFirst().test(CEMetals.MINERALS.get("cassiterite").get().getDefaultInstance()) && crushing.getRollableResults().getFirst().getStack().is(CEMetals.CRUSHED_TIN.get()), "Tin raw tag resolves to the normal Create crusher path");
-        h.assertTrue(!crushing.getIngredients().getFirst().test(Items.RAW_GOLD.getDefaultInstance()), "Raw gold cannot enter the tin route");h.succeed();
+        h.succeed();
     }
 
     @GameTest(template = "test_empty", timeoutTicks = 20)

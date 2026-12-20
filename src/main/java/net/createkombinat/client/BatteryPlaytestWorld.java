@@ -25,15 +25,12 @@ import net.createkombinat.block.ElectrolysisControllerBlock;
 import net.createkombinat.block.WetProcessStructure;
 import net.createkombinat.block.entity.BatteryTerminalBlockEntity;
 import net.createkombinat.block.entity.ElectrolysisControllerBlockEntity;
-import net.createkombinat.block.entity.ElectrolysisFurnaceBlockEntity;
 import net.createkombinat.block.entity.StirredTankBlockEntity;
 import net.createkombinat.block.entity.WetProcessBlockEntity;
 import net.createkombinat.chemistry.ReactorModule;
-import net.createkombinat.compat.electro.FurnaceBusbarBlock;
 import net.createkombinat.gametest.ReactorGameTests;
 import net.createkombinat.registry.CEBattery;
 import net.createkombinat.registry.CEElectrolysis;
-import net.createkombinat.registry.CEFurnace;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -76,7 +73,7 @@ import org.slf4j.LoggerFactory;
 /**
  * Opt-in creative flat world: one continuous plant. Lead is roasted and reduced; the sulfur dioxide goes through an absorption tower and an
  * electrolysis cell (the sulfur cycle of {@link SulfurCyclePlaytestWorld}) to sulfuric acid, which is piped to the lithium carbonate vessel and
- * an open vessel for the burn test. A molten-salt furnace reduces titanium dioxide from a chest.
+ * an open vessel for the burn test.
  * A second line leaches lead in hydrochloric acid, clarifies it and electrowins it. Other raw materials come from creative tanks
  * (oxygen, water, carbon monoxide, hydrochloric acid, electrolytes) and chests (ores, coal, soda ash).
  * The fertilizer plant of {@link FertilizerPlaytestWorld} (air, water and minerals to NPK fertilizer, 70 blocks east) is built in the same world.
@@ -173,7 +170,6 @@ public final class BatteryPlaytestWorld {
 
         part(level, "硫黄サイクル", BatteryPlaytestWorld::sulfur);
         part(level, "鉛 焙焼・還元", BatteryPlaytestWorld::leadDry);
-        part(level, "溶融塩電解炉", BatteryPlaytestWorld::furnace);
         part(level, "炭酸リチウム", BatteryPlaytestWorld::lithium);
         part(level, "酸の槽", BatteryPlaytestWorld::burn);
         part(level, "鉛 湿式", BatteryPlaytestWorld::leadWet);
@@ -218,13 +214,13 @@ public final class BatteryPlaytestWorld {
         plant.put(pos, Blocks.HOPPER.defaultBlockState().setValue(HopperBlock.FACING, facing));
     }
 
-    /** A chest on a hopper that pushes into the block it faces: how a solid raw material enters a vessel or the furnace. */
+    /** A chest on a hopper that pushes into the block it faces: how a solid raw material enters a vessel. */
     private static void intake(ServerLevel level, BlockPos hopper, Direction into, List<ItemStack> items) {
         hopper(hopper, into);
         chest(level, hopper.above(), items);
     }
 
-    /** A hopper under a vessel or furnace cell that pulls the product and pushes it toward {@code toward}, into a chest there when {@code store} is set. */
+    /** A hopper under a vessel that pulls the product and pushes it toward {@code toward}, into a chest there when {@code store} is set. */
     private static void outlet(ServerLevel level, BlockPos hopper, Direction toward, boolean store) {
         hopper(hopper, toward);
         if (store) plant.put(hopper.relative(toward), Blocks.CHEST.defaultBlockState());
@@ -324,21 +320,6 @@ public final class BatteryPlaytestWorld {
         outlet(level, r2.offset(2, -1, 2), Direction.SOUTH, true);
         plant.sign(r1.north(2), "鉛① 焙焼（方鉛鉱→焼結鉱＋SO2）");
         plant.sign(r2.south(5).west(), "鉛② 還元溶錬（焼結鉱→鉛・左のチェスト）");
-    }
-
-    /** The molten-salt furnace reduces titanium dioxide from a chest to titanium. */
-    private static void furnace(ServerLevel level) {
-        // The molten-salt furnace: its shell takes titanium dioxide and coal from chests; its busbar is wired at 200 V.
-        var anode = new BlockPos(35, -57, 13);
-        for (int y = -2; y <= 0; y++) for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++)
-            plant.put(anode.offset(x, y, z), (y == 0 && x == 0 && z == 0 ? CEFurnace.ANODE : CEFurnace.SHELL).get().defaultBlockState());
-        var busbar = anode.south(3);
-        plant.put(busbar, CEFurnace.BUSBAR.get().defaultBlockState().setValue(FurnaceBusbarBlock.FACING, Direction.NORTH));
-        wire(busbar.south(2), busbar, 200);
-        intake(level, anode.offset(3, -1, 0), Direction.WEST, List.of(new ItemStack(Items.COAL, 64)));
-        intake(level, anode.offset(3, -1, 1), Direction.WEST, List.of(stack("titanium_dioxide", 64)));
-        outlet(level, anode.below(3), Direction.SOUTH, true);
-        plant.sign(anode.atY(G).south(5), "溶融塩電解炉（200V）：チタンは左のチェスト");
     }
 
     /** Spodumene and soda ash with sulfuric acid make lithium carbonate, which a hopper collects. */

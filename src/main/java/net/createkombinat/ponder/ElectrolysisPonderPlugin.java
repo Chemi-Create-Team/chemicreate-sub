@@ -19,7 +19,7 @@ public class ElectrolysisPonderPlugin implements PonderPlugin {
     @Override
     public void registerScenes(PonderSceneRegistrationHelper<ResourceLocation> helper) {
         var preparation = new java.util.ArrayList<ResourceLocation>();
-        for (String name : java.util.List.of("cassiterite", "cassiterite_ore", "deepslate_cassiterite_ore", "crushed_raw_tin", "galena", "lead_ingot", "tailings_mud", "dilute_sulfuric_acid_bucket")) preparation.add(CreateKombinat.location(name));
+        for (String name : java.util.List.of("galena", "lead_ingot", "tailings_mud", "dilute_sulfuric_acid_bucket")) preparation.add(CreateKombinat.location(name));
         helper.forComponents(preparation.toArray(ResourceLocation[]::new)).addStoryBoard("plant/ore_recovery", MetalRecoveryPonderScenes::preparation);
         helper.forComponents(CreateKombinat.location("electrolysis_cell"), CreateKombinat.location("electrolysis_cell_controller"), CreateKombinat.location("electrolysis_electrode_head"),
             CreateKombinat.location("iron_sulfate_solution_bucket"), CreateKombinat.location("copper_sulfate_solution_bucket"), CreateKombinat.location("zinc_sulfate_solution_bucket"), CreateKombinat.location("lead_chloride_solution_bucket"))

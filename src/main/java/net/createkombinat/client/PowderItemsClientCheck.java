@@ -22,11 +22,11 @@ final class PowderItemsClientCheck {
         "borax", "carbon_powder", "chromium_oxide",
         "ground_clinker", "gypsum",
         "iron_oxide_red", "molybdenum_blue", "molybdenum_trioxide",
-        "nickel_oxide", "nickel_titanium_yellow", "pvc_resin",
-        "salt", "sulfur_dust", "titanium_dioxide",
+        "nickel_oxide", "pvc_resin",
+        "salt", "sulfur_dust",
         "treatment_sludge",
-        "water_treatment_flocculant", "zirconia",
-        "zirconium_sulfate_hydrate", "zirconyl_sulfate", "titanyl_sulfate_hydrate", "iron_sulfate_hydrate");
+        "water_treatment_flocculant",
+        "iron_sulfate_hydrate");
     private static ContainerScreen screen;
     private static int ticks;
 

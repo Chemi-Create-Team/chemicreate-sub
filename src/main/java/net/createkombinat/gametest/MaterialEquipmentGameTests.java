@@ -22,14 +22,12 @@ public class MaterialEquipmentGameTests {
         h.assertTrue(PipeMaterial.of(CETransport.STAINLESS_PIPE.get().defaultBlockState()) == PipeMaterial.STAINLESS
             && PipeMaterial.of(CETransport.STAINLESS_GLASS_PIPE.get().defaultBlockState()) == PipeMaterial.STAINLESS
             && PipeMaterial.of(CETransport.STAINLESS_ENCASED_PIPE.get().defaultBlockState()) == PipeMaterial.STAINLESS, "The whole stainless family is stainless steel");
-        var acid = FluidHazards.named("sulfuric_acid");var liquor = FluidHazards.named("titanyl_sulfate_solution");
-        h.assertTrue(acid.corrosion() == Corrosion.ACID && liquor.corrosion() == Corrosion.HOT_ACID, "Fluids carry their corrosion class");
+        var acid = FluidHazards.named("sulfuric_acid");
+        h.assertTrue(acid.corrosion() == Corrosion.ACID, "Fluids carry their corrosion class");
         h.assertTrue(PipeMaterial.COPPER.incompatibility(acid).equals("corrosion")
             && PipeMaterial.STAINLESS.incompatibility(acid).equals("safe"), "Copper rejects acid; stainless steel takes acid");
         h.assertTrue(PipeMaterial.of(CEPressure.REDUCER.get().defaultBlockState()) == PipeMaterial.VALVE && PipeMaterial.VALVE.incompatibility(acid).equals("safe"),
             "Pressure valves keep their acid-proof trim");
-        h.assertTrue(PipeMaterial.STAINLESS.incompatibility(liquor).equals("corrosion") && PipeMaterial.ZIRCONIUM.incompatibility(liquor).equals("safe")
-            && PipeMaterial.CERAMIC.incompatibility(liquor).equals("safe"), "Hot acid liquor needs zirconium, or stoneware at low pressure");
         var chlorine = FluidHazards.of(new net.neoforged.neoforge.fluids.FluidStack(net.createkombinat.registry.CEChlorAlkali.CHLORINE.get(), 1000));
         var caustic = FluidHazards.named("caustic_soda_solution");
         h.assertTrue(chlorine.gas() && chlorine.corrosion() == Corrosion.HALOGEN && PipeMaterial.STAINLESS.incompatibility(chlorine).equals("corrosion")
