@@ -288,6 +288,13 @@ public class ReactionTowerBlockEntity extends PlantFluidTankBlockEntity implemen
         return heat;
     }
 
+    /** Excess feed crosses the same heated beds as the product, even between reaction steps. */
+    public void conditionPassThrough(FluidStack gas) {
+        if (catalystType(Items.AIR) == net.createkombinat.registry.CEItems.IRON_CATALYST.get()
+            && heat().isAtLeast(BlazeBurnerBlock.HeatLevel.KINDLED))
+            FluidState.setKelvin(gas, net.createkombinat.thermal.FluidForm.HOT_AMMONIA.kelvin());
+    }
+
     private int capacity(FluidStack fluid) { return VOLUME_PER_LAYER * Math.max(1, layers()) * (net.createkombinat.thermal.FluidState.gas(fluid) ? 64 : 1); }
     /** The recipes of the loaded catalyst and the uncatalysed ones. */
     private List<ProcessRecipe> candidates() {

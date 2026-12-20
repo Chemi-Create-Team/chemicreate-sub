@@ -125,6 +125,29 @@ public class ReactionTowerGameTests {
         });
     }
     @GameTest(template="test_fractionation")
+    public static void excessGasAndAmmoniaLeaveAtTheSameTemperature(GameTestHelper h){
+        build(h,3);
+        h.runAfterDelay(10,()->{
+            var owner=owner(h);load(owner,3,new ItemStack(CEItems.IRON_CATALYST.get()));
+            var feed=fluid(h,BASE.offset(2,0,1),Direction.EAST);
+            var product=fluid(h,BASE.offset(0,0,1),Direction.WEST);
+            var charge=nitrogenHydrogen(1250,4);
+            h.assertTrue(feed.fill(charge,EXECUTE)==1250,"Cold feed enters the unheated tower");
+            var cold=product.drain(1000,EXECUTE);
+            h.assertTrue(cold.getAmount()==250 && Math.abs(net.createkombinat.thermal.FluidState.kelvin(cold)-293.15)<.01,"No free heat without a burner");
+            heat(h);
+            h.assertTrue(feed.fill(charge,EXECUTE)==1250,"The same feed enters the heated tower");
+            var bypass=product.drain(1000,SIMULATE);
+            double target=FluidForm.HOT_AMMONIA.kelvin();
+            h.assertTrue(bypass.getAmount()==250 && Math.abs(net.createkombinat.thermal.FluidState.kelvin(bypass)-target)<.01,"Excess gas between reaction steps is already hot");
+            owner.process(100);
+            var mixed=product.drain(Integer.MAX_VALUE,EXECUTE);
+            h.assertTrue(mixed.getAmount()>250 && Math.abs(net.createkombinat.thermal.FluidState.kelvin(mixed)-target)<.01,"Mixed outlet stays at synthesis temperature");
+            h.assertTrue(Math.abs(net.createkombinat.thermal.FluidState.kelvin(charge)-293.15)<.01,"The supply stack remains cold");
+            h.succeed();
+        });
+    }
+    @GameTest(template="test_fractionation")
     public static void eachWorkingLayerRunsOneSynthesisBatchWhenHeated(GameTestHelper h){
         build(h,3);
         h.runAfterDelay(10,()->{
