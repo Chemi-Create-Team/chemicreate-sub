@@ -1,6 +1,8 @@
 package net.createkombinat.gametest;
 
 import net.createkombinat.thermal.FluidForm;
+import net.createkombinat.thermal.FluidState;
+import net.createkombinat.mixture.MixtureHelper;
 import com.simibubi.create.api.connectivity.ConnectivityHandler;
 import net.createkombinat.CreateKombinat;
 import net.createkombinat.block.entity.AmmoniaSeparatorBlockEntity;
@@ -23,12 +25,34 @@ public class HaberBoschGameTests {
     public static FluidStack loop(int amount,double kelvin){
         var contents=new net.createkombinat.mixture.MixtureContents(java.util.Map.of(net.minecraft.core.registries.BuiltInRegistries.FLUID.getKey(CEFluids.AMMONIA_GAS.get()),amount/9,
             net.minecraft.core.registries.BuiltInRegistries.FLUID.getKey(CEFluids.NITROGEN_GAS.get()),amount*2/9,net.minecraft.core.registries.BuiltInRegistries.FLUID.getKey(CEFluids.HYDROGEN_GAS.get()),amount-amount/9-amount*2/9));
-        return net.createkombinat.thermal.FluidState.with(net.createkombinat.mixture.MixtureHelper.createStack(contents,false),kelvin,8e5);
+        return FluidState.with(MixtureHelper.createStack(contents,false),kelvin,8e5);
     }
     /** mB of ammonia vapour that make one mB of liquid ammonia. */
     public static int ammoniaRatio(){return net.createkombinat.thermal.PhaseChange.ofVapour(new FluidStack(CEFluids.AMMONIA_GAS.get(),1)).ratio();}
     @GameTest(template="test_empty")
     public static void theCatalystPileCanBeMadeInAHeatedMixer(GameTestHelper h){h.assertTrue(h.getLevel().getRecipeManager().byKey(CreateKombinat.location("mixing/triiron_tetroxide_pile")).isPresent(),"The existing heated mixer produces the iron catalyst");h.succeed();}
+    @GameTest(template="test_fractionation")
+    public static void cooledGasRetainsItsStateWhenTheDrumRemovesAmmonia(GameTestHelper h){
+        var at=h.absolutePos(new BlockPos(4,2,4));
+        var drum=separator(h.getLevel(),at);
+        var hot=FluidForm.HOT_AMMONIA.stack(1000);
+        for(var gas:java.util.List.of(CEFluids.NITROGEN_GAS.get(),CEFluids.HYDROGEN_GAS.get()))
+            hot=MixtureHelper.merge(hot,FluidState.with(new FluidStack(gas,2000),573.15,8e5),true);
+        var cold=FluidState.with(hot,230,13e5);
+        h.assertTrue(port(h.getLevel(),at.above(),Direction.NORTH).fill(cold,EXECUTE)==5000,"Chilled gas enters the drum");
+        drum.process(.25);
+        var recycle=port(h.getLevel(),at.above(),Direction.UP).drain(5000,EXECUTE);
+        h.assertTrue(recycle.getAmount()==4000 && Math.abs(FluidState.kelvin(recycle)-230)<.01
+            && Math.abs(FluidState.pascal(recycle)-13e5)<1,"Recycle keeps the cooled state, not the original hot component data");
+        var binary=MixtureHelper.merge(FluidForm.HOT_AMMONIA.stack(1000),
+            FluidState.with(new FluidStack(CEFluids.HYDROGEN_GAS.get(),2000),573.15,8e5),true);
+        h.assertTrue(port(h.getLevel(),at.above(),Direction.NORTH).fill(FluidState.with(binary,230,13e5),EXECUTE)==3000,"Binary gas enters the drum");
+        drum.process(.25);
+        var pure=port(h.getLevel(),at.above(),Direction.UP).drain(3000,EXECUTE);
+        h.assertTrue(pure.is(CEFluids.HYDROGEN_GAS.get()) && pure.getAmount()==2000 && Math.abs(FluidState.kelvin(pure)-230)<.01
+            && Math.abs(FluidState.pascal(pure)-13e5)<1,"A single remaining gas also retains the drum state");
+        h.succeed();
+    }
     @GameTest(template="test_fractionation")
     public static void aChilledLoopGasCondensesItsAmmoniaWithoutASimulationMutation(GameTestHelper h){
         var at=h.absolutePos(new BlockPos(4,2,4));var be=separator(h.getLevel(),at);var inlet=port(h.getLevel(),at.above(),Direction.NORTH);var before=be.saveWithoutMetadata(h.getLevel().registryAccess());var feed=coldLoop(9000);
@@ -38,7 +62,9 @@ public class HaberBoschGameTests {
         var liquid=port(h.getLevel(),at,Direction.DOWN).drain(100000,EXECUTE);var recycle=port(h.getLevel(),at.above(),Direction.UP).drain(100000,EXECUTE);
         int ratio=ammoniaRatio();
         h.assertTrue(FluidForm.LIQUID_AMMONIA.matches(liquid) && liquid.getAmount()==1000/ratio && recycle.getAmount()==9000-liquid.getAmount()*ratio-be.held().getAmount() && be.feed().isEmpty(),"1000 mB of ammonia vapour in 9000 mB of loop gas makes the whole millibuckets of liquid ammonia it can and leaves the rest as gas: "+liquid.getAmount()+" "+recycle.getAmount());
-        var gas=net.createkombinat.mixture.MixtureHelper.extractContents(recycle).amounts();
+        h.assertTrue(Math.abs(FluidState.kelvin(recycle)-230)<.01
+            && Math.abs(FluidState.pascal(recycle)-8e5)<1,"Recycle gas retains the drum inlet temperature and pressure");
+        var gas=MixtureHelper.extractContents(recycle).amounts();
         h.assertTrue(gas.get(net.minecraft.core.registries.BuiltInRegistries.FLUID.getKey(CEFluids.NITROGEN_GAS.get()))==2000 && gas.get(net.minecraft.core.registries.BuiltInRegistries.FLUID.getKey(CEFluids.HYDROGEN_GAS.get()))==6000,"The nitrogen and hydrogen leave the gas outlet untouched: "+gas);
         h.succeed();
     }

@@ -81,6 +81,11 @@ public class AmmoniaSeparatorBlockEntity extends PlantFluidTankBlockEntity imple
             first=part.copyWithAmount(1);
             int ratio=PhaseChange.ofVapour(part).ratio(),total=part.getAmount()+(held.is(part.getFluid()) ? held.getAmount() : 0),whole=total/ratio;
             rest=MixtureHelper.isMixture(rest) ? MixtureHelper.removeComponent(rest,part,part.getAmount()).remaining() : FluidStack.EMPTY;
+            // Condensation removes a constituent without restoring its neighbours' pre-cooling state.
+            if(!rest.isEmpty()){
+                FluidState.setKelvin(rest,FluidState.kelvin(stream));
+                FluidState.setPascal(rest,FluidState.pascal(stream));
+            }
             keep=part.copyWithAmount(total-whole*ratio);
             if(whole>0)made=made.isEmpty() ? part.copyWithAmount(whole) : MixtureHelper.merge(made,part.copyWithAmount(whole),true);
         }
