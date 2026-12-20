@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
-"""The absorption tower storey's 2 m shell: a chamfered octagon on its centre block that reaches half a block into the ring, steel panels,
-a flange band at each storey joint, a stepped cap on the top storey, a base flange on the bottom one and the half pipes of its ports.
+"""The absorption tower storey's 2 m shell: a chamfered octagon on its centre block that reaches half a block into the ring, riveted panels,
+a riveted flange band at each storey joint, a stepped cap on the top storey, a base flange on the bottom one and the half pipes of its ports.
 Writes the models, textures and block state. Run from the repository root."""
 import json
 import math
 from pathlib import Path
 from PIL import Image
-from column_material_atlas import material, shade
 
 ROOT = Path(__file__).resolve().parents[1]
 NS = 'create_kombinat'
@@ -56,14 +55,14 @@ def panel(kind, width):
 
 
 def band(kind, width, row=8):
-    # Row 8 is the upper half of a joint (lit edge), row 9 the lower half (shadow line).
+    # Row 8 is the upper half of a joint (lit edge), row 9 the lower half (rivets over a shadow line).
     if kind == 'flat': return {'texture': '#shell', 'uv': [0, row, r(width / 2), row + 1]}
     return {'texture': '#shell', 'uv': [8, row, r(8 + width / 2), row + 1]}
 
 
 def body():
     elements = octagon(HALF, CHAMFER, 0, 16, panel, '#deck', '#deck')
-    # The flange halves at the storey's top and bottom, one pixel proud; two storeys meet in one continuous band.
+    # The flange halves at the storey's top and bottom, one pixel proud; two storeys meet in one riveted band.
     for y0, y1, row in ((0, 2, 8), (14, 16, 9)):
         elements += octagon(HALF + 1, CHAMFER + 1 - math.sqrt(2) + 1, y0, y1, lambda kind, width: band(kind, width, row), '#deck', '#deck')
     return elements
@@ -97,55 +96,58 @@ def stub():
     return [tube(-14, -8), rim]
 
 
+# After the reference: smooth, bright steel plate with glossy diagonal streaks, softly bevelled edges, one seam down the middle of each
+# straight side, rivets in a row just inside each band, and bands with a lit top edge and evenly spaced rivets.
+PLATE = (204, 207, 210)
+OUTLINE, SEAM, LIT, SHADOW = (92, 96, 100), (136, 140, 144), (236, 238, 240), (150, 154, 158)
+
+
+def shade(c, d): return tuple(max(0, min(255, v + d)) for v in c[:3]) + (255,)
+
+
+def streak(x, y):
+    """Glossy diagonal glare: two bands slanting up to the right, the second one thinner."""
+    t = (x + y * .55) % 22
+    return 22 if 4 <= t < 6.5 else 10 if t < 7.5 and t >= 3 else 16 if 13 <= t < 14.5 else 0
+
+
 def textures():
-    source = material('enamel', 32)
-    img = Image.new('RGBA', (32, 32))
-    used = set()
-    for y in range(32):
-        for x in range(32):
-            light = 0
-            if y < 16:
-                # The straight and diagonal walls occupy separate UV regions.
-                edge = x in (0, 16)
-                if edge:
-                    light += 7
-                elif x in (15, 27):
-                    light -= 9
-                if y == 2:
-                    light -= 18
-                elif y == 3:
-                    light += 9
-                elif y == 13:
-                    light -= 12
-            elif y in (16, 18, 20):
-                light = 9
-            elif y in (17, 21):
-                light = -20
-            elif y == 19:
-                light = -8
-            img.putpixel((x, y), shade(source, x, y, 'enamel', light, used))
+    img = Image.new('RGBA', (32, 32), (0, 0, 0, 0))
+    def put(x, y, c): img.putpixel((x, y), c if len(c) == 4 else c + (255,))
+    # Panels: straight 16 × 16 at (0,0), diagonal 12 × 16 at (16,0). The bands cover rows 0-1 and 14-15.
+    for x0, wd, tone in ((0, 16, 0), (16, 12, -10)):
+        for y in range(16):
+            for x in range(wd):
+                c = shade(PLATE, tone + streak(x0 + x, y) - (y > 9) * 4)
+                # Facet edges read as a soft bevel; only the plate seam is a dark line.
+                if x == 0: c = shade(c, 12)
+                elif x == wd - 1: c = shade(c, -22)
+                if wd == 16 and x == 8: c = SEAM + (255,)
+                if wd == 16 and x == 9: c = shade(PLATE, 16)
+                put(x0 + x, y, c)
+            if wd == 16 and y in (2, 13):
+                for sx in (3, 12):
+                    put(x0 + sx, y, LIT); put(x0 + sx, y + 1, SEAM)
+    # Joint band, 4 rows: lit top edge and plain face (upper storey), riveted face and shadow line (lower storey).
+    for x in range(32):
+        put(x, 16, LIT + (255,))
+        put(x, 17, shade(PLATE, 8))
+        put(x, 18, LIT + (255,) if x % 4 == 2 else shade(PLATE, 2))
+        put(x, 19, OUTLINE + (255,) if x % 4 != 2 else shade(PLATE, -40))
+    # Cap sides: plain plate with an outline at the bottom.
+    for y in range(20, 24):
+        for x in range(32): put(x, y, shade(PLATE, 8) if y < 23 else OUTLINE + (255,))
     img.save(A / 'textures/block/absorption_tower/shell.png')
 
-    source = material('enamel', 32, 1)
     deck = Image.new('RGBA', (32, 32))
-    used = set()
-    # Original hatch opening, including its one-pixel asymmetry.
-    opening = {13: (14, 18), 14: (13, 19), 15: (13, 19),
-               16: (13, 19), 17: (13, 18), 18: (14, 18)}
     for y in range(32):
         for x in range(32):
-            if y in opening and opening[y][0] <= x < opening[y][1]:
-                continue
             dx, dz = x + .5 - 16, y + .5 - 16
+            c = shade(PLATE, 14 + streak(x, y) // 2)
             h = math.hypot(dx, dz)
-            light = 0
-            if x == 0 or y == 0:
-                light = 9
-            elif x == 31 or y == 31:
-                light = -15
-            if 3.1 <= h < 5:
-                light = 12 if dx + dz < 0 else -20
-            deck.putpixel((x, y), shade(source, x, y, 'enamel', light, used))
+            if 3.5 < h < 4.6: c = OUTLINE + (255,)
+            elif h <= 3.5: c = shade(PLATE, -4 if dx + dz > 0 else 18)
+            deck.putpixel((x, y), c)
     deck.save(A / 'textures/block/absorption_tower/deck.png')
 
 

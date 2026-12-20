@@ -5,9 +5,9 @@ The two original ammonia_separator plates remain the uranium asset generator's i
 The stirred tank's shared cap sheet is owned by tools/data, independently of this drum.
 """
 import math
+from statistics import median
 from pathlib import Path
 from PIL import Image
-from column_material_atlas import material, shade
 from generate_plant_tank_assets import A, NS, write
 
 ID = 'ammonia_separator'
@@ -17,51 +17,37 @@ TEXTURES = {'shell': NS + f'block/{ID}/shell', 'cap': NS + f'block/{ID}/cap',
             'recess': NS + f'block/{ID}/recess', 'particle': NS + f'block/{ID}/shell'}
 
 
-def textures(kinds=('shell', 'cap', 'frame', 'glass', 'recess')):
+def textures():
+    source = Image.open(A / f'textures/block/tank/{ID}.png').convert('RGB')
+    samples = list(source.crop((3, 3, 13, 13)).getdata())
+    base = tuple(int(median(pixel[channel] for pixel in samples)) for channel in range(3))
+    palette = lambda d: tuple(max(0, min(255, c + d)) for c in base) + (255,)
     folder = A / f'textures/block/{ID}'
     folder.mkdir(parents=True, exist_ok=True)
-
-    for kind in kinds:
+    for kind in ('shell', 'cap', 'frame', 'glass', 'recess'):
         image = Image.new('RGBA', (16, 16))
-        if kind == 'glass':
-            image.save(folder / f'{kind}.png')
-            continue
-        source = material('alloy', 16, ('shell', 'cap', 'frame', 'recess').index(kind))
-        used = set()
         for y in range(16):
             for x in range(16):
-                light = 0
+                grain = (x * 3 + y * 7) % 3 - 1
+                value = palette(grain)
                 if kind == 'shell':
-                    # All eight walls sample x=3..12; the heads crop the ends.
-                    if x == 3:
-                        light += 8
-                    elif x == 12:
-                        light -= 10
-                    if y in (1, 14):
-                        light -= 20
-                    elif y == 2:
-                        light += 10
-                    elif y == 13:
-                        light -= 8
+                    if x == 0: value = palette(32)
+                    elif x == 15: value = palette(-35)
+                    elif x in (1, 14): value = palette(-14)
+                    elif x in (2, 13) and y in (2, 13): value = palette(53)
                 elif kind == 'cap':
-                    if y in (1, 4, 12, 14):
-                        light = 12
-                    elif y in (2, 11, 15):
-                        light = -12
+                    if min(x, y, 15-x, 15-y) == 0: value = palette(32 if x == 0 or y == 0 else -35)
                 elif kind == 'frame':
-                    # Middle and cropped end variants use four different rows.
-                    if y in (0, 4):
-                        light = 18
-                    elif y in (11, 15):
-                        light = -20
-                elif kind == 'recess':
-                    light = -145
-                    if x == 0 or y == 0:
-                        light = -20
-                    elif x == 15 or y == 15:
-                        light = -35
-                image.putpixel((x, y), shade(source, x, y, 'alloy', light, used))
+                    value = palette(22 if y == 0 or x == 0 else -26 if y == 15 or x == 15 else -8)
+                elif kind == 'recess': value = palette(-58)
+                elif kind == 'glass':
+                    value = (0, 0, 0, 0)
+                    if (x, y) in ((7, 3), (7, 8), (7, 13), (8, 5), (8, 10)): value = (201, 227, 231, 255)
+                image.putpixel((x, y), value)
         image.save(folder / f'{kind}.png')
+    shared = ROOT / 'tools/data/stirred_tank_cap_connected.png'
+    target = A / 'textures/block/stirred_tank/cap_connected.png'
+    target.write_bytes(shared.read_bytes())
 
 
 def box(lo, hi, texture, faces=('north', 'south', 'east', 'west', 'up', 'down'), angle=0):
@@ -142,9 +128,6 @@ def generate():
     for suffix in ('_inner', '_window', '_window_single', '_connected', '_top_connected', '_inner_connected'):
         (A / f'textures/block/tank/{ID}{suffix}.png').unlink(missing_ok=True)
     textures()
-    shared = ROOT / 'tools/data/stirred_tank_cap_connected.png'
-    target = A / 'textures/block/stirred_tank/cap_connected.png'
-    target.write_bytes(shared.read_bytes())
     print('Generated 1x1 separator drum: four end models, four fronts and sight glass')
 
 

@@ -3,25 +3,26 @@ from pathlib import Path
 from PIL import Image
 import json,math
 from minecraft_style import grain
-from generate_column_textures import textures as column_textures
 R=Path(__file__).resolve().parents[1];A=R/'src/main/resources/assets/create_kombinat';D=R/'src/main/resources/data/create_kombinat';NS='create_kombinat:'
 SHAPES={}
 SECTIONS=('single','base','service','body','top')
 
 def write(p,data):p.parent.mkdir(parents=True,exist_ok=True);p.write_text(json.dumps(data,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
 def textures():
-    column_textures()
-    for name,base in {'port':(121,132,138)}.items():
+    for name,base in {'steel':(101,111,117),'frame':(65,75,82),'port':(121,132,138)}.items():
         im=Image.new('RGBA',(16,16));p=im.load()
         for y in range(16):
             for x in range(16):
                 v=grain('distillation_'+name,x,y,1.4)
+                if name in ('steel','frame'):
+                    v+=(19,8,-3,-9,2,8,4,-4)[x%8]
+                if name=='frame' and x in (0,15):v+=24 if x==0 else -22
                 color=tuple(max(0,min(255,c+v)) for c in base)
                 if name=='port':
                     radius=math.hypot(x-7.5,y-7.5);color=(42,47,50) if radius<4 else (172,181,185) if radius<5 else color
                 p[x,y]=(*color,255)
         dest=A/'textures/block/fractionating_column'/f'{name}.png';dest.parent.mkdir(parents=True,exist_ok=True);im.save(dest)
-    for name,base in {'deck':(69,79,86)}.items():
+    for name,base in {'plate':(90,101,109),'edge':(145,155,162),'deck':(69,79,86)}.items():
         im=Image.new('RGBA',(16,16));p=im.load()
         for y in range(16):
             for x in range(16):
