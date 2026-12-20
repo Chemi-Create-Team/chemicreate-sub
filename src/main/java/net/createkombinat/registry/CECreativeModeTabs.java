@@ -168,6 +168,7 @@ public class CECreativeModeTabs {
             output.accept(com.jesz.createdieselgenerators.CDGFluids.CRUDE_OIL.getBucket().get());
             gases.sort(java.util.Comparator.comparing(CECreativeModeTabs::path));
             gases.forEach(output::accept);
+            CEFluidBottles.display(output);
         }
     }
 

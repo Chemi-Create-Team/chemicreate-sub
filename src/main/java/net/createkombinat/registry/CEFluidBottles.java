@@ -1,6 +1,7 @@
 package net.createkombinat.registry;
 
 import java.util.function.Supplier;
+import com.simibubi.create.AllItems;
 import net.createkombinat.CreateKombinat;
 import net.createkombinat.item.FluidBottleHandler;
 import net.createkombinat.item.FluidBottleItem;
@@ -14,7 +15,10 @@ import net.neoforged.neoforge.common.brewing.IBrewingRecipe;
 import net.neoforged.neoforge.event.brewing.RegisterBrewingRecipesEvent;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.level.block.DispenserBlock;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.minecraft.world.item.Items;
@@ -22,6 +26,8 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.fluids.SimpleFluidContent;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -54,6 +60,23 @@ public final class CEFluidBottles {
             }
         });
     }
+    public static void display(CreativeModeTab.Output output) {
+        for (var fluid : BuiltInRegistries.FLUID) {
+            if (!fluid.isSource(fluid.defaultFluidState())) continue;
+            var handler = new FluidBottleHandler(new ItemStack(Items.GLASS_BOTTLE));
+            if (handler.fill(new FluidStack(fluid, FluidBottleHandler.CAPACITY), FluidAction.EXECUTE) == 0) continue;
+            var bottle = handler.getContainer();
+            output.accept(bottle);
+            if (bottle.is(FLUID_BOTTLE.get()))
+                output.accept(bottle.transmuteCopy(SPLASH_FLUID_BOTTLE.get(), 1));
+        }
+        output.accept(AllItems.BUILDERS_TEA.get());
+        BuiltInRegistries.POTION.holders().forEach(potion -> {
+            output.accept(PotionContents.createItemStack(Items.POTION, potion));
+            output.accept(PotionContents.createItemStack(Items.SPLASH_POTION, potion));
+        });
+    }
+
     private static void capabilities(RegisterCapabilitiesEvent event) {
         event.registerItem(Capabilities.FluidHandler.ITEM,(stack,context)->new FluidBottleHandler(stack),FLUID_BOTTLE.get(),Items.GLASS_BOTTLE);
     }

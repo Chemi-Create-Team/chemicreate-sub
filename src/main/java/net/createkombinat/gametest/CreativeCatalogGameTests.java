@@ -34,8 +34,7 @@ public class CreativeCatalogGameTests {
         base.getDisplayItems().forEach(stack->catalogue.add(stack.getItem()));
         h.assertTrue(base.getDisplayItems().stream().anyMatch(stack->stack.is(BuiltInRegistries.ITEM.get(CreateKombinat.location("quarry_drive")))),"Core tab holds the quarry drive");
         var own=BuiltInRegistries.ITEM.stream().filter(item->BuiltInRegistries.ITEM.getKey(item).getNamespace().equals(CreateKombinat.MOD_ID)).toList();
-        var retiredBuckets = List.of(CEProcessFluids.WATER_GAS.get().getBucket(),
-            net.createkombinat.registry.CEFluidBottles.FLUID_BOTTLE.get(), net.createkombinat.registry.CEFluidBottles.SPLASH_FLUID_BOTTLE.get());
+        var retiredBuckets = List.of(CEProcessFluids.WATER_GAS.get().getBucket());
         for(var item:own) h.assertTrue(catalogue.contains(item) == !retiredBuckets.contains(item),
             "Current items appear once, with the legacy gas bucket hidden: "+BuiltInRegistries.ITEM.getKey(item));
         var order=base.getDisplayItems().stream().map(stack->BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath()).toList();

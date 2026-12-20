@@ -9,7 +9,6 @@ import com.simibubi.create.AllBlocks;
 import com.simibubi.create.content.processing.recipe.ProcessingOutput;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
-import mezz.jei.api.constants.VanillaTypes;
 import mezz.jei.api.ingredients.subtypes.ISubtypeInterpreter;
 import mezz.jei.api.ingredients.subtypes.UidContext;
 import mezz.jei.api.registration.ISubtypeRegistration;
@@ -27,7 +26,6 @@ import net.createkombinat.chemistry.DistillationProfile;
 import net.createkombinat.chemistry.ProcessModule;
 import net.createkombinat.chemistry.ProcessRecipe;
 import net.createkombinat.chemistry.ReactorModule;
-import net.createkombinat.item.FluidBottleHandler;
 import net.createkombinat.recipe.PressureReactionRecipe;
 import net.createkombinat.recipe.SprayingRecipe;
 import net.createkombinat.registry.*;
@@ -44,7 +42,6 @@ import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.SimpleFluidContent;
 
 /** Every conversion the plant's machines make has a category here; Create's own recipe types stay in Create's categories. */
 @JeiPlugin
@@ -112,21 +109,6 @@ public class CreateKombinatJeiPlugin implements IModPlugin {
         };
         registration.registerSubtypeInterpreter(CEFluidBottles.FLUID_BOTTLE.get(), byFluid);
         registration.registerSubtypeInterpreter(CEFluidBottles.SPLASH_FLUID_BOTTLE.get(), byFluid);
-    }
-
-    /** The bottles are hidden from the creative tab, so one of each kind is added to the ingredient list here. */
-    private static List<ItemStack> fluidBottles() {
-        List<ItemStack> bottles = new ArrayList<>();
-        for (Fluid fluid : net.minecraft.core.registries.BuiltInRegistries.FLUID) {
-            var stack = new FluidStack(fluid, FluidBottleHandler.CAPACITY);
-            if (!fluid.isSource(fluid.defaultFluidState()) || !FluidBottleHandler.bottles(stack) || FluidBottleHandler.honey(stack)) continue;
-            for (var item : List.of(CEFluidBottles.FLUID_BOTTLE.get(), CEFluidBottles.SPLASH_FLUID_BOTTLE.get())) {
-                var bottle = new ItemStack(item);
-                bottle.set(CEFluidBottles.CONTENTS.get(), SimpleFluidContent.copyOf(stack));
-                bottles.add(bottle);
-            }
-        }
-        return bottles;
     }
 
     @Override public void registerAdvanced(IAdvancedRegistration registration) {
@@ -417,7 +399,6 @@ public class CreateKombinatJeiPlugin implements IModPlugin {
     @Override
     public void onRuntimeAvailable(IJeiRuntime runtime) {
         synthesisLinks.runtime(runtime);
-        runtime.getIngredientManager().addIngredientsAtRuntime(VanillaTypes.ITEM_STACK, fluidBottles());
         if (Boolean.getBoolean("kombinat.recipeTraceCheck") || Boolean.getBoolean("kombinat.recipeScreenCheck")) checkRuntime = runtime;
         if (Boolean.getBoolean("kombinat.recipeTraceCheck")) verifyRecipeTrace(runtime);
         if (Boolean.getBoolean("kombinat.recipeAvailabilityCheck")) auditAvailability(runtime);
