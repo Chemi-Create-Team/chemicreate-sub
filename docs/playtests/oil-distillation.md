@@ -4,7 +4,11 @@
 
 [テストワールド ZIP](oil-distillation-world.zip)
 
-**検証版：Create: Kombinat 0.52.63。**専用サーバーで読み込み、欠落したブロック・ブロックエンティティがないことを確認しました。
+Create: Kombinat 0.63.11 で作成。ボードを増設する場合は 0.63.12 以降を使用してください。
+
+![蒸留中の計装ボード](oil-distillation-board.png)
+
+計装ボードは左下が `9 -60 1` の南向きで、横8枚、縦7枚です。周波数は黒色の染料と金インゴットです。撮影時のタグは TK101 が原油供給、TK102 が予熱器、T101 が蒸留塔です。TK103 から TK107 は順にナフサ、ガソリン、灯油、軽油、重油です。
 
 ![全体（南西から。塔の足元に5つのタンクと予熱器がまとまっています）](oil-distillation-overview.png)
 
@@ -42,7 +46,7 @@
 
 ## 占有面積
 
-横 x=-2〜6（9ブロック）、縦 z=-5〜2（8ブロック）の 9×8、高さは塔の25ブロックです（建てたブロックすべての外形を作成時に計測）。以前の 5×21 の細長い配置を、塔の足元にまとめました。
+計装ボードと計装リンクを除く蒸留設備は x=-2〜6、z=-5〜2 の9×8、高さ25ブロックです。
 
 ## 床に載っている
 
@@ -59,8 +63,8 @@
 | 項目 | 値 |
 | --- | --- |
 | 予熱 | 8,800 tick で 572.5 K（等級は 573.15 K） |
-| 最初の留分が着く時刻 | 重油 7,625 tick → 軽油 7,631 → 灯油 7,637 → ガソリン 7,644 → ナフサ 7,649 |
-| 8,810 tick の貯留量 | ナフサ 505 mB、ガソリン 1,248 mB、灯油 758 mB、軽油 1,248 mB、重油 1,264 mB |
+| 最初の留分が着く時刻 | 重油 7,620 tick → 軽油 7,626 → 灯油 7,632 → ガソリン 7,639 → ナフサ 7,644 |
+| 8,805 tick の貯留量 | ナフサ 505 mB、ガソリン 1,248 mB、灯油 758 mB、軽油 1,248 mB、重油 1,264 mB |
 | 塔のレシピ | `distill_crude`（1,000 mB の原油から ナフサ100・ガソリン250・灯油150・軽油250・重油250 mB） |
 
 予熱が遅い（約6分）のは、タンクが満杯の原油 32,000 mB を温めるからです。予熱後は留分が毎秒たまり続けます。
@@ -71,4 +75,4 @@
 JAVA_TOOL_OPTIONS="-Dkombinat.oilDistillationPlaytest=true" ./gradlew --offline runClient
 ```
 
-`client/OilDistillationPlaytestWorld.java` が世界を作り、運転して検証し、スクリーンショット2枚を撮って保存します（運転の間だけサーバーを5倍速で回すので、実時間で約3分で終わります）（`run/screenshots/oil-distillation-overview.png`、`oil-distillation-closeup.png`、結果は `run/oil-distillation-playtest-result.json`）。
+`client/OilDistillationPlaytestWorld.java` が世界を作り、運転して検証し、スクリーンショット3枚を撮って保存します（運転の間だけサーバーを5倍速で回すので、実時間で約3分で終わります）（`run/screenshots/oil-distillation-overview.png`、`oil-distillation-closeup.png`、結果は `run/oil-distillation-playtest-result.json`）。

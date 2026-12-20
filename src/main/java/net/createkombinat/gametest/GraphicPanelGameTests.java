@@ -15,6 +15,7 @@ import net.createkombinat.dcs.DeviceType;
 import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.createkombinat.dcs.GraphicLayout;
+import net.createkombinat.dcs.GraphicRoutes;
 import net.createkombinat.dcs.NixieText;
 import net.createkombinat.dcs.PlantTopologyScanner;
 import net.createkombinat.registry.CEHeating;
@@ -130,6 +131,45 @@ public class GraphicPanelGameTests {
             var e=screen.edges.get(0);
             h.assertTrue(e.directed() && screen.nodes.get(e.from()).info.root().equals(h.absolutePos(CHAIN)) && screen.nodes.get(e.to()).info.root().equals(h.absolutePos(CHAIN.south(6))),"The pump points the line at the far tank: "+e);
             h.assertTrue(e.fittings().stream().anyMatch(f->f.item().equals("create:mechanical_pump") && f.at()>0 && f.at()<1),"The pump shows on the line: "+e.fittings());
+            h.succeed();
+        });
+    }
+
+    @GameTest(template="test_petrochemical",timeoutTicks=120)
+    public static void aPopulatedBoardLaysOutItsGraphImmediatelyWhenItShrinks(GameTestHelper h) {
+        chain(h);
+        var own=frequency(h,"shrink");
+        linkAt(h,CHAIN,own[0],own[1]);
+        linkAt(h,CHAIN.south(6),own[0],own[1]);
+        var wall=new BlockPos(3,4,3);
+        boardOf(h,wall,own[0],own[1],screen->{
+            h.assertTrue(screen.w==3 && screen.h==2 && screen.nodes.size()==2 && screen.edges.size()==1,"Before regrouping: a populated 3x2 board");
+            var roots=screen.nodes.stream().map(n->n.info.root()).toList();
+            var oldX=screen.nodes.stream().mapToInt(n->n.slotX).toArray();
+            var oldY=screen.nodes.stream().mapToInt(n->n.slotY).toArray();
+
+            var player=h.makeMockPlayer(GameType.CREATIVE);
+            player.setPos(Vec3.atCenterOf(h.absolutePos(wall.north(2))));
+            var stack=new ItemStack(CEHeating.INSTRUMENT_BOARD.get());
+            player.setItemInHand(InteractionHand.MAIN_HAND,stack);
+            click(h,player,stack,wall.east(),Direction.DOWN);
+            var added=wall.east().below();
+            h.assertTrue(h.getBlockState(added).is(CEHeating.INSTRUMENT_BOARD.get()),"The player placed another board under the middle panel");
+            InstrumentBoardBlock.regroup(h.getLevel(),h.absolutePos(added));
+
+            h.assertTrue(screen.isController() && screen.w==1 && screen.h==2,"The same controller now owns a 1x2 board");
+            h.assertTrue(screen.required==0 && screen.nodes.size()==2 && screen.edges.size()==1 && screen.nodes.stream().map(n->n.info.root()).toList().equals(roots),"Both devices and their connection survive the shrink");
+            var graph=new PlantTopologyScanner.Graph(screen.nodes.stream().map(n->n.info).toList(),screen.edges);
+            var x=screen.nodes.stream().mapToInt(n->n.slotX).toArray();
+            var y=screen.nodes.stream().mapToInt(n->n.slotY).toArray();
+            var layout=GraphicLayout.layout(graph,Direction.NORTH,screen.cols(),screen.rows());
+            h.assertTrue(layout.fits() && java.util.Arrays.equals(x,layout.x()) && java.util.Arrays.equals(y,layout.y()),"The retained graph already has the smaller grid's layout");
+            h.assertTrue(!java.util.Arrays.equals(oldX,x) || !java.util.Arrays.equals(oldY,y),"Shrinking changes the occupied slots");
+            for (int i=0;i<x.length;i++) h.assertTrue(x[i]>=0 && x[i]<screen.cols() && y[i]>=0 && y[i]<screen.rows(),"Device slot is inside the smaller board");
+            var route=GraphicRoutes.route(screen.cols(),screen.rows(),x,y,graph).getFirst();
+            var edge=graph.edges().getFirst();
+            h.assertTrue(route.length>=4 && route[0]==x[edge.to()] && route[1]==y[edge.to()] && route[route.length-2]==x[edge.from()] && route[route.length-1]==y[edge.from()],"The line connects both retained devices");
+            for (int i=0;i<route.length;i+=2) h.assertTrue(route[i]>=0 && route[i]<screen.cols() && route[i+1]>=0 && route[i+1]<screen.rows(),"The line stays inside the smaller board");
             h.succeed();
         });
     }

@@ -8,6 +8,10 @@ import java.util.Map;
 import com.google.gson.GsonBuilder;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllItems;
+import net.createkombinat.block.entity.InstrumentBoardBlockEntity;
+import net.createkombinat.registry.CEHeating;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import com.simibubi.create.content.processing.burner.BlazeBurnerBlock;
 import net.createkombinat.block.entity.FractionatingColumnBlockEntity;
 import net.createkombinat.chemistry.DistillationProfile;
@@ -54,9 +58,9 @@ public final class OilDistillationPlaytestWorld {
     private static final int[] LAYERS = {24, 20, 14, 8, 0}, SIGN_ROTATIONS = {0, 0, 0, 4, 0};
     private static final BlockPos[] TANKS = {at(1, 0, 2), at(-2, 0, 0), at(2, 0, -1), at(-2, 0, -1), at(0, 0, -5)};
     private static final Direction[] SIGN_SIDES = {Direction.WEST, Direction.SOUTH, Direction.EAST, Direction.NORTH, Direction.WEST};
-    /** The two screenshots: the whole tower from the south-west, and the base from the south at the height of the signs. Each view is where to stand, then what to look at. */
-    private static final String[] SHOTS = {"overview", "closeup"};
-    private static final double[][] VIEWS = {{-14, 14, 16, 1, 10, -1}, {1.5, 2.2, 6.5, 1.5, 0, 3.2}};
+    private static final BlockPos BOARD = at(9, 0, 1);
+    private static final String[] SHOTS = {"overview", "closeup", "board"};
+    private static final double[][] VIEWS = {{-12, 10, 23, 4, 8, 0}, {1.5, 2.2, 6.5, 1.5, 0, 3.2}, {12.5, 1.86, 7.2, 12.5, 1.86, 1}};
     private static final Map<String, Object> REPORT = new LinkedHashMap<>();
     private static final List<FluidStack> PRODUCTS = new ArrayList<>();
     private static PlaytestPlant plant;
@@ -95,6 +99,8 @@ public final class OilDistillationPlaytestWorld {
                 if (!done) return;
                 phase = 3;
                 ticks = 0;
+                mc.options.hideGui = true;
+                mc.options.fov().set(70);
                 look(mc, VIEWS[0]);
             } else if (phase == 3 && ++ticks % 60 == 0 && ticks / 60 <= SHOTS.length) {
                 int shot = ticks / 60 - 1;
@@ -189,7 +195,7 @@ public final class OilDistillationPlaytestWorld {
         plant.sign(SUPPLY.east(), "原油供給", 0);
         plant.sign(HEATER.south(), "原油予熱器", 0);
         for (int i = 0; i < count; i++) plant.sign(TANKS[i].relative(SIGN_SIDES[i]), LABELS[i], SIGN_ROTATIONS[i]);
-        player.setItemSlot(EquipmentSlot.HEAD, AllItems.GOGGLES.asStack());
+        player.getInventory().setItem(2, AllItems.GOGGLES.asStack());
         player.getInventory().setItem(1, AllItems.WRENCH.asStack());
         BlockPos spawn = new BlockPos(8, Y, 12);
         player.teleportTo(level, spawn.getX() + .5, spawn.getY(), spawn.getZ() + .5, 150, 15);
@@ -198,6 +204,20 @@ public final class OilDistillationPlaytestWorld {
         REPORT.put("world", WORLD);
         for (int i = 0; i < count; i++) REPORT.put(LABELS[i] + "Cut", at(0, LAYERS[i], -1).toShortString());
         check(level);
+        var a = new ItemStack(Items.BLACK_DYE);
+        var b = new ItemStack(Items.GOLD_INGOT);
+        for (var device : List.of(SUPPLY, HEATER, COLUMN))
+            AmmoniaGunpowderPlaytestWorld.mount(level, device, false, a, b);
+        for (var tank : TANKS) AmmoniaGunpowderPlaytestWorld.mount(level, tank, false, a, b);
+        for (int y = 0; y < 7; y++) for (int x = 0; x < 8; x++) {
+            var pos = BOARD.offset(x, y, 0);
+            var hit = new net.minecraft.world.phys.BlockHitResult(pos.getBottomCenter(), Direction.UP, pos.below(), false);
+            player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(CEHeating.INSTRUMENT_BOARD.get()));
+            player.getMainHandItem().useOn(new net.minecraft.world.item.context.UseOnContext(player, net.minecraft.world.InteractionHand.MAIN_HAND, hit));
+            PlaytestPlant.require(level.getBlockState(pos).is(CEHeating.INSTRUMENT_BOARD.get()), "Board placement failed at " + pos);
+        }
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        ((InstrumentBoardBlockEntity) level.getBlockEntity(BOARD)).frequency(a, b);
     }
 
     /** Lays a line with its one pump {@code pump} cells from its start and drives the pump through a cog on {@code cog} with its motor along {@code along}. */
@@ -263,7 +283,13 @@ public final class OilDistillationPlaytestWorld {
                 LOG.info("OIL DISTILLATION tick {} column={} heater={} tanks={}", serverTicks, column.recipeId(), PlaytestPlant.describe(((net.minecraft.world.level.block.entity.BlockEntity) level.getBlockEntity(HEATER) instanceof com.simibubi.create.content.fluids.tank.FluidTankBlockEntity tank) ? tank.getControllerBE().getTankInventory().getFluid() : FluidStack.EMPTY), amounts);
             }
             PlaytestPlant.require(serverTicks < TIMEOUT, "The plant stalled: " + REPORT + " " + amounts);
-            if (!all) return;
+            if (!all || serverTicks < 120) return;
+            var board = (InstrumentBoardBlockEntity) level.getBlockEntity(BOARD);
+            board.update(level);
+            REPORT.put("boardNodes", board.nodes.size());
+            REPORT.put("boardEdges", board.edges.size());
+            REPORT.put("overlaps", AmmoniaGunpowderPlaytestWorld.overlaps(board));
+            PlaytestPlant.require(board.w == 8 && board.h == 7 && board.nodes.size() == 8 && board.edges.size() == 7, "Board incomplete: " + REPORT);
             plant.requireNoWear();
             level.getServer().tickRateManager().setTickRate(20);
             REPORT.put("ticks", serverTicks);

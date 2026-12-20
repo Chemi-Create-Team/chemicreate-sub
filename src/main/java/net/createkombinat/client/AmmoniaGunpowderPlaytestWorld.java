@@ -511,6 +511,10 @@ public final class AmmoniaGunpowderPlaytestWorld {
 
     /** As above, set to the frequency {@code a} + {@code b}, for a board of another network. */
     static BlockPos mount(BlockPos device, boolean exact, net.minecraft.world.item.ItemStack a, net.minecraft.world.item.ItemStack b) {
+        return mount(level, device, exact, a, b);
+    }
+
+    static BlockPos mount(ServerLevel level, BlockPos device, boolean exact, net.minecraft.world.item.ItemStack a, net.minecraft.world.item.ItemStack b) {
         BlockPos master = exact ? device : net.createkombinat.control.ProcessMeasurement.master(level, device);
         PlaytestPlant.require(master != null, "No measurable device at " + device.toShortString());
         for (int pass = 0; pass < 2; pass++) for (Direction side : new Direction[] {Direction.SOUTH, Direction.EAST, Direction.WEST, Direction.NORTH, Direction.UP})

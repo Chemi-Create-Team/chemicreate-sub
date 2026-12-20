@@ -105,10 +105,26 @@ public class InstrumentBoardBlockEntity extends SmartBlockEntity implements com.
     /** Joins this block to a screen. A new controller takes over the frequency of the one before; the controller lays its plant out again on the next update, keeping each device's settings. */
     public void setGroup(BlockPos controller,int w,int h) {
         if (!controller.equals(this.controller) && controller.equals(worldPosition) && level!=null && level.getBlockEntity(this.controller) instanceof InstrumentBoardBlockEntity old && old.link!=null) link.copyItemsFrom(old.link);
+        boolean shrinks=w<this.w || h<this.h;
         this.controller=controller;this.w=w;this.h=h;
         if (!isController()) { nodes.clear();edges=new ArrayList<>();required=0; }
+        else if (shrinks && !nodes.isEmpty()) fitToScreen();
         signature="";
         setChanged();sendData();
+    }
+
+    /** A regroup can shrink the controller before its next scan. Never publish old slots outside the new grid. */
+    private void fitToScreen() {
+        var graph=new PlantTopologyScanner.Graph(nodes.stream().map(n->n.info).toList(),edges);
+        var layout=GraphicLayout.layout(graph,getBlockState().getValue(InstrumentBoardBlock.FACING),cols(),rows());
+        if (!layout.fits()) {
+            required=layout.required();
+            nodes.clear();edges=new ArrayList<>();
+            return;
+        }
+        for (int i=0;i<nodes.size();i++) {
+            nodes.get(i).slotX=layout.x()[i];nodes.get(i).slotY=layout.y()[i];
+        }
     }
 
     /** Sets the two frequency items, as clicking them into the slots does. */
@@ -303,5 +319,6 @@ public class InstrumentBoardBlockEntity extends SmartBlockEntity implements com.
                 fittings.add(new PlantTopologyScanner.Fitting(ft.getString("item"),ft.getFloat("at"),BlockPos.of(ft.getLong("pos")),ft.contains("leader") ? BlockPos.of(ft.getLong("leader")) : null)); }
             edges.add(new PlantTopologyScanner.Edge(tag.getInt("from"),tag.getInt("to"),tag.getString("fluid"),tag.getInt("flow"),tag.getBoolean("flowing"),tag.getBoolean("directed"),pipes,fittings));
         }
+        if (nodes.stream().anyMatch(n->n.slotX<0 || n.slotY<0 || n.slotX>=cols() || n.slotY>=rows())) fitToScreen();
     }
 }
