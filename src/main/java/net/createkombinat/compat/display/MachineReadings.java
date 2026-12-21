@@ -205,7 +205,7 @@ public final class MachineReadings {
             case "energy" -> new Reading(control.joules(), net.createkombinat.chemistry.ElectrolysisProcess.BUFFER_JOULES);
             case "electrolysis_voltage" -> new Reading(control.volts(), 0);
             case "electrolysis_current" -> new Reading(control.amps(), 0);
-            case "electrolysis_plates" -> new Reading(control.plates(), control.plateCapacity());
+            case "electrolysis_plates" -> new Reading(control.totalPlates(), control.plateCapacity());
             case "electrolysis_limit" -> new Reading(control.limit(), 100);
             case "electrolysis_metal" -> new Reading(control.metalRate(), 0);
             case "electrolysis_metal_storage" -> new Reading(control.metalStored(), control.cells().size() * 64);
@@ -213,7 +213,7 @@ public final class MachineReadings {
             case "electrolysis_cathode" -> new Reading(control.cathodeRate(), 256);
             case "electrolysis_anode" -> new Reading(control.anodeRate(), 128);
             case "electrolysis_soda" -> new Reading(control.sodaRate(), 320);
-            case "electrolysis_rate" -> new Reading(control.running(), control.plates());
+            case "electrolysis_rate" -> new Reading(control.running(), control.totalPlates());
             case "fluid_0", "fluid_1", "fluid_2", "fluid_3" -> new Reading(control.stored(key.charAt(6) - '0'), control.cells().size() * ElectrolysisCellBlockEntity.CAPACITY);
             default -> null;
         };

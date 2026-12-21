@@ -19,7 +19,7 @@ public final class MetalRecoveryPonderScenes {
     }
     public static void electrowinning(SceneBuilder builder, SceneBuildingUtil util) {
         var scene = begin(builder, "electrowinning", 13);scene.world().showSection(util.select().everywhere().substract(util.select().layer(0)), Direction.DOWN);
-        var panel = new BlockPos(5, 2, 4);
+        var panel = new BlockPos(5, 3, 5);
         scene.world().modifyBlockEntity(new BlockPos(5, 3, 5), ElectrodeHeadBlockEntity.class, be -> be.electrodes.insertItem(0, CEElectrolysis.ELECTRODE_PLATE.toStack(), false));
         scene.world().modifyBlockEntity(panel, ElectrolysisControllerBlockEntity.class, be -> { be.validate();be.cells().getFirst().port(Direction.DOWN).fill(new FluidStack(CEMetals.COPPER_SULFATE_SOLUTION.get(), 1000), EXECUTE);be.ponderVisual(false);be.setRunning(true); });
         text(scene, util, new BlockPos(4, 1, 6), "electrowinning", "feed", 160);

@@ -2165,14 +2165,14 @@
     "zh_cn": "从空气分离工业气体"
   },
   "guide.manufacturing_hydrogen.step_1": {
-    "en_us": "Build a row of cells with an electrode head on each and a two-unit controller at one end. Load electrodes into the raised heads and wire the terminals on top of the upper panel unit.",
-    "ja_jp": "ステンレス鉢を一列に並べて各鉢に電極ヘッドを載せ、片端に2段の制御盤を付けます。上がったヘッドに極板を入れ、上段の制御盤の上の端子へ配線します。",
-    "zh_cn": "将不锈钢盆排成一列，每格放电极吊架，一端装两段控制器。向升起的吊架装电极，并给上段控制器顶部的端子接线。"
+    "en_us": "Place a head on each basin and insert plates. Wire both terminals on the metered head.",
+    "ja_jp": "各鉢に電極ヘッドを載せて極板を入れます。計器のあるヘッド上面の2端子に配線します。",
+    "zh_cn": "每个盆上放吊架并装入极板，再给带仪表的吊架顶部两端子接线。"
   },
   "guide.manufacturing_hydrogen.step_2": {
-    "en_us": "Feed water from below and press START; the plates go down. The batch below is per electrode over 100 ticks.\n%s → %s",
-    "ja_jp": "底面から水を入れ、STARTを押すと極板が下ります。表示量は極板1枚・100 tick分です。\n%s → %s",
-    "zh_cn": "从底部供水，按START后电极降下。下方数量按每块极板100 tick计算。\n%s → %s"
+    "en_us": "Feed water from below and right-click a head empty-handed. Amounts are per plate per 100 ticks.\n%s → %s",
+    "ja_jp": "底から水を入れ、空手でヘッドを右クリックします。表示量は極板1枚・100 tick分です。\n%s → %s",
+    "zh_cn": "从底部供水，空手右击吊架。下方数量按每片极板100 tick计算。\n%s → %s"
   },
   "guide.manufacturing_hydrogen.step_3": {
     "en_us": "Take hydrogen and oxygen separately from the two long sides. Keep the pipes apart and leave room at both receivers.",
@@ -2305,9 +2305,9 @@
     "zh_cn": "用工作盆和机械搅拌器把盐溶于水。制得的盐水可用铜管送入电解槽。\n%s → %s"
   },
   "guide.manufacturing_chlor_alkali.step_3": {
-    "en_us": "Feed brine from below, wire the panel terminals and press START. Collect hydrogen and chlorine from the two long sides and caustic soda from the far end.\n%s → %s",
-    "ja_jp": "底面から塩水を送り、制御盤の上の端子へ配線してSTARTを押します。長い両側面から水素・塩素、奥の端面から苛性ソーダを回収します。\n%s → %s",
-    "zh_cn": "从底部送入盐水，给控制器顶部的端子接线后按START。两条长边侧面收氢和氯，远端端面收苛性钠。\n%s → %s"
+    "en_us": "Feed brine below and wire the metered head. Right-click it empty-handed to start.\n%s → %s",
+    "ja_jp": "底から塩水を入れ、計器付きヘッドに配線します。空手で右クリックして起動します。\n%s → %s",
+    "zh_cn": "从底部送入盐水，给带仪表的吊架接线。空手右击启动。\n%s → %s"
   },
   "guide.manufacturing_chlor_alkali.step_4": {
     "en_us": "Crush diorite to obtain asbestos. Load it into a raised electrode head to increase caustic-soda yield.\n%s → %s",
@@ -2800,9 +2800,9 @@
     "zh_cn": "在1×1槽装入转子并从下方驱动。侧面供水，顶部取重水，另一侧取贫重水。\n%s → %s"
   },
   "guide.manufacturing_deuterium.step_2": {
-    "en_us": "Feed heavy water from below, wire CEE and press START to lower the plates. Collect deuterium from the low-X side and oxygen from the other.\n%s → %s",
-    "ja_jp": "重水を底面から送り、CEEを配線してSTARTで極板を下ろします。Xが小さい側面から重水素、反対側から酸素を回収します。\n%s → %s",
-    "zh_cn": "重水从底部送入，接CEE并按START降下电极，低X侧收氘气，另一侧收氧气。\n%s → %s"
+    "en_us": "Feed heavy water from below, wire CEE and right-click the head empty-handed to lower the plates. Collect deuterium from the low-X side and oxygen from the other.\n%s → %s",
+    "ja_jp": "重水を底面から送り、CEEを配線して空手でヘッドを右クリックして極板を下ろします。Xが小さい側面から重水素、反対側から酸素を回収します。\n%s → %s",
+    "zh_cn": "重水从底部送入，接CEE并空手右击吊架降下电极，低X侧收氘气，另一侧收氧气。\n%s → %s"
   },
   "guide.manufacturing_deuterium.step_3": {
     "en_us": "Return the depleted-water branch to utility water through its existing recovery recipe.\n%s → %s",
@@ -2860,14 +2860,14 @@
     "zh_cn": "将不锈钢盆排成一列，内壁会消失并连成一个长槽。仅用于电解，无法使用动力搅拌器。"
   },
   "electrolysis_cell.extend": {
-    "en_us": "Extend the row up to eight blocks along X or Z. Another basin beside the row, a gap or a second panel stops formation.",
-    "ja_jp": "同じ向きに最大8マスまで一列に延長できます。X・Z両方向に対応し、横に並ぶ別の鉢、欠け、二つ目の制御盤があると形成しません。",
-    "zh_cn": "沿X或Z方向最多延伸8格。旁边的其他盆、缺块或第二组控制器会阻止成型。"
+    "en_us": "Align up to eight basins along X or Z. Fit a head over every basin.",
+    "ja_jp": "東西か南北に最大8個の鉢を並べ、各鉢に電極ヘッドを載せます。",
+    "zh_cn": "沿东西或南北方向最多放八个盆，每个盆上放一个电极吊架。"
   },
   "electrolysis_cell.panel": {
-    "en_us": "Stack two controllers at one end: the load dial below, the meters and START/STOP above.",
-    "ja_jp": "片端にコントローラーを2個縦に積みます。下が稼働率ダイヤル、上が計器とSTART/STOPです。",
-    "zh_cn": "在一端竖向叠放两个控制器：下为负载旋钮，上为仪表和START/STOP。"
+    "en_us": "The west or north end head shows voltage and current.",
+    "ja_jp": "西端または北端の電極ヘッドに電圧計と電流計が付きます。",
+    "zh_cn": "西端或北端吊架的端面显示电压和电流。"
   },
   "electrolysis_cell.head": {
     "en_us": "Set an electrode head on every basin. Each head takes the direction of the basin below it.",
@@ -2880,9 +2880,9 @@
     "zh_cn": "吊架升起时手持电极右键装入，每个最多16片，也可从顶部或侧面用漏斗。潜行空手右键取回一片。"
   },
   "electrolysis_cell.rotation": {
-    "en_us": "The heads need no rotation: START lowers every head's plates into the cells by itself, and STOP raises them.",
-    "ja_jp": "ヘッドに回転動力は要りません。STARTで全部のヘッドの電極板がひとりでに槽へ下り、STOPで上がります。",
-    "zh_cn": "吊架无需旋转动力：按START各吊架的电极自动降入槽内，按STOP升起。"
+    "en_us": "Right-click a head empty-handed to lower or raise the entire row. No shaft is needed.",
+    "ja_jp": "空手でヘッドを右クリックすると、列全体の電極が上下します。回転動力は不要です。",
+    "zh_cn": "空手右击吊架即可升降整排电极，无需旋转动力。"
   },
   "electrolysis_cell.feed": {
     "en_us": "Feed from below or into the far end. Caustic soda and recovered acid leave the far end.",
@@ -2890,14 +2890,14 @@
     "zh_cn": "原料从底部或远端端面送入，苛性钠和再生酸从远端端面排出。"
   },
   "electrolysis_cell.wire": {
-    "en_us": "Wire the two large insulated terminals on top of the upper panel unit to CEE. At 400 V each plate needs 1 kW, or 700 W for nickel.",
-    "ja_jp": "上段の制御盤の上に立つ2本の大きな碍子の端子をCEE回路へ配線します。400 V時、極板1枚に通常1 kW、ニッケルなら700 Wです。",
-    "zh_cn": "将上段控制器顶部两个大型绝缘子端子接入CEE电路。400 V时每块普通极板需1 kW，镍极板需700 W。"
+    "en_us": "Wire both terminals on top of the metered head to CEE. At 400 V each plate uses 1 kW, or 700 W for nickel.",
+    "ja_jp": "計器のあるヘッド上面の2端子をCEEに接続します。400 Vで極板1枚あたり通常1 kW、ニッケルは700 Wです。",
+    "zh_cn": "将有仪表的吊架顶部两个端子接入CEE。400 V时普通极板每片消耗1 kW，镍极板700 W。"
   },
   "electrolysis_cell.run": {
-    "en_us": "Press START on the upper unit. Current flows once every plate is down; adjust the load with the dial below.",
-    "ja_jp": "上の制御盤のSTARTで起動します。電極板が下りきると電流が流れます。稼働率は下のダイヤルで調整します。",
-    "zh_cn": "按上方控制器的START启动，电极全部降下后电流导通，下方旋钮调节负荷。"
+    "en_us": "Right-click a head empty-handed to start. Current flows once all electrodes are down.",
+    "ja_jp": "空手で電極ヘッドを右クリックして起動します。全電極が下りきると通電します。",
+    "zh_cn": "空手右击吊架启动，电极全部降下后通电。"
   },
   "electrolysis_cell.gas": {
     "en_us": "With goggles on, look at either long side to see which gas leaves that face. Look at the far end to check the liquid product.",
@@ -2905,9 +2905,9 @@
     "zh_cn": "戴上护目镜查看长侧面，即可确认该面排出的气体。查看远端端面可确认排出的液体。"
   },
   "electrolysis_cell.controls": {
-    "en_us": "Click the dial's right half for +1％, left for −1％. Sneak for 10％ steps; STOP shuts it down.",
-    "ja_jp": "ダイヤルの右側で1％増、左側で1％減です。スニークなら10％刻み、STOPで停止します。",
-    "zh_cn": "点旋钮右半边加1％、左半边减1％，潜行为10％步进，STOP停止。"
+    "en_us": "Read voltage and current on the end face. Right-click a head empty-handed again to stop.",
+    "ja_jp": "端面で電圧と電流を確認できます。空手でもう一度ヘッドを右クリックすると停止します。",
+    "zh_cn": "端面显示电压和电流。再次空手右击吊架停机。"
   },
   "electrolysis_cell.blocked": {
     "en_us": "A head that is not fully down or a full output stops the stack. Lower it or remove the products to resume.",
@@ -3500,14 +3500,14 @@
     "zh_cn": "从底部送入1000 mB精制金属溶液。沉淀池过快导致的悬浮杂质使电解能耗最高增加至2倍。"
   },
   "electrowinning.power": {
-    "en_us": "Wire both terminals on top of the upper panel unit to a CEE supply and press START. One ordinary plate draws 1 kW at 400 V, paying 20 kJ over 400 ticks per raw ore. Nickel electrodes use 14 kJ.",
-    "ja_jp": "上段の制御盤の上の2端子をCEE電源へ配線してSTARTを押します。通常極板1枚では400 V・1 kWで400 tick、原石1個に20 kJを支払います。ニッケル極板なら14 kJです。",
-    "zh_cn": "将上段控制器顶部的两个端子接入CEE电源并按START。400 V时每片普通电极消耗1 kW，400 tick支付每份粗矿20 kJ；镍电极为14 kJ。"
+    "en_us": "Wire the metered head to CEE and right-click it empty-handed to start.",
+    "ja_jp": "計器付きヘッドの上面をCEEに接続し、空手で右クリックして起動します。",
+    "zh_cn": "将带仪表的吊架接入CEE，空手右击启动。"
   },
   "electrowinning.metal": {
-    "en_us": "The paid batch grows three ingots on the plates. Press STOP to raise the heads, then take the metal by hand or with a funnel on a head.",
-    "ja_jp": "支払いが済むと、電極板にインゴット3個がつきます。STOPでヘッドを上げ、素手かヘッドに付けたファンネルで取り出します。",
-    "zh_cn": "付足能量后电极上析出3锭。按STOP升起吊架，再空手或用吊架上的漏斗取出。"
+    "en_us": "The paid batch grows three ingots on the plates. Right-click a head empty-handed to raise the heads, then take the metal by hand or with a funnel on a head.",
+    "ja_jp": "支払いが済むと、電極板にインゴット3個がつきます。空手で右クリックしてヘッドを上げ、素手かヘッドに付けたファンネルで取り出します。",
+    "zh_cn": "付足能量后电极上析出3锭。空手右击吊架升起吊架，再空手或用吊架上的漏斗取出。"
   },
   "electrowinning.acid": {
     "en_us": "Collect 250 mB dilute sulfuric acid from the far end and return it to the leaching vessel. A full metal or acid outlet stops the next batch without using feed.",

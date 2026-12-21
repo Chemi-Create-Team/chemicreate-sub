@@ -133,7 +133,7 @@ public final class SurvivalReachabilityGameTests {
                 || process.inputs().stream().anyMatch(stack -> !fluids.contains(stack.getFluid()))) continue;
             for (FluidStack output : process.outputs()) changed |= fluids.addAll(stateEntries(output));
         }
-        if (has(items, "electrolysis_cell", "electrolysis_cell_controller", "electrolysis_electrode_head", "asbestos_wrapped_electrode")) {
+        if (has(items, "electrolysis_cell", "electrolysis_electrode_head", "asbestos_wrapped_electrode")) {
             for (var recipe : net.createkombinat.chemistry.ElectrolysisProcess.all()) if (fluids.contains(recipe.feed())) {
                 if (recipe.electrowinning()) { changed |= items.add(recipe.metal());changed |= fluids.add(recipe.recovered());continue; }
                 changed |= fluids.add(recipe.cathode());

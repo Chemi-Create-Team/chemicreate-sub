@@ -23,7 +23,7 @@ import static net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction
 
 /** Opt-in integrated-world fixture. All material and circuit mutations run on the server thread. */
 final class ElectrolysisClientCheck {
-    private static final BlockPos MINIMUM = new BlockPos(0, 80, 0), OWNER = MINIMUM.north(), MOTOR = MINIMUM.offset(0, 2, 7);
+    private static final BlockPos MINIMUM = new BlockPos(0, 80, 0), OWNER = MINIMUM.above(), MOTOR = MINIMUM.offset(0, 2, 7);
     private static final Map<String, Object> readings = new LinkedHashMap<>();
     private static volatile Throwable failure;
     private static volatile boolean built, wired;
@@ -46,7 +46,6 @@ final class ElectrolysisClientCheck {
                     level.setBlockAndUpdate(MINIMUM.offset(0, 0, z), CEElectrolysis.CELL.get().defaultBlockState());
                     level.setBlockAndUpdate(MINIMUM.offset(0, 1, z), CEElectrolysis.HEAD.get().defaultBlockState());
                 }
-                for (int y = 0; y < 2; y++) level.setBlockAndUpdate(MINIMUM.offset(0, y, -1), CEElectrolysis.CONTROLLER.get().defaultBlockState());
                 level.setBlockAndUpdate(MOTOR, com.simibubi.create.AllBlocks.CREATIVE_MOTOR.getDefaultState().setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING, Direction.DOWN));
                 var comparison = BuiltInRegistries.BLOCK.get(ResourceLocation.fromNamespaceAndPath("create", "fluid_tank"));
                 for (int x = 4; x < 6; x++) for (int z = 3; z < 5; z++) for (int y = 0; y < 2; y++) level.setBlockAndUpdate(MINIMUM.offset(x, y, z), comparison.defaultBlockState());
@@ -56,7 +55,7 @@ final class ElectrolysisClientCheck {
                 owner.cells().getFirst().port(Direction.DOWN).fill(new FluidStack(Fluids.WATER, 26000), EXECUTE);
                 owner.setRunning(true);
                 level.setBlockAndUpdate(MINIMUM.offset(-3, 3, -1), BuiltInRegistries.BLOCK.get(ResourceLocation.fromNamespaceAndPath("electroenergetics", "creative_battery")).defaultBlockState());
-                pose(mc, -7, 84, -8, -35, 20);built = true;
+                pose(mc, -4, 83, -5, -30, 19);built = true;
             } catch (Throwable error) { failure = error; }
         });
     }
@@ -78,7 +77,9 @@ final class ElectrolysisClientCheck {
         });
         if (ticks == 110) {
             if (!wired || !(mc.level.getBlockEntity(OWNER) instanceof ElectrolysisControllerBlockEntity owner) || !owner.formed()
-                || owner.volts() < 45 || owner.watts() < 1600 || owner.running() < 1 || owner.running() > 2 || owner.stored(1) <= 0)
+                || owner.volts() < 45 || owner.totalPlates() != 64
+                || Math.abs(owner.watts() - owner.volts() * owner.volts() * owner.totalPlates() / net.createkombinat.chemistry.ElectrolysisProcess.OHMS_PER_PLATE) > 1
+                || owner.running() > 1 || owner.stored(1) <= 0)
                 throw new IllegalStateException("Real CEE power and synchronized fluids must reach the client: " + mc.level.getBlockEntity(OWNER));
             readings.put("volts", owner.volts());readings.put("watts", owner.watts());readings.put("cyclesPerTick", owner.running());
             readings.put("water", owner.stored(0));readings.put("hydrogen", owner.stored(1));readings.put("oxygen", owner.stored(2));
@@ -123,7 +124,7 @@ final class ElectrolysisClientCheck {
         if (ticks == 650) mc.options.fov().set(40);
         if (ticks == 650) mc.getSingleplayerServer().execute(() -> {
             var owner = (ElectrolysisControllerBlockEntity) mc.getSingleplayerServer().overworld().getBlockEntity(OWNER);owner.heads().getFirst().lower(true);
-            pose(mc, 1, 79.4, -2.6, 0, 0);
+            pose(mc, .5, 80, -2.6, 0, 0);
             org.slf4j.LoggerFactory.getLogger(ElectrolysisClientCheck.class).info("ELECTROLYSIS CAPTURE: panel");
         });
         if (ticks == 740) mc.getSingleplayerServer().execute(() -> {
@@ -132,7 +133,7 @@ final class ElectrolysisClientCheck {
         if (ticks == 800) {
             var owner = (ElectrolysisControllerBlockEntity) mc.level.getBlockEntity(OWNER);
             if (owner.limit() != 37 || owner.watts() <= 0 || owner.watts() >= (double) readings.get("watts") * .6)
-                throw new IllegalStateException("The 37 percent dial setting must reduce the real CEE load");
+                throw new IllegalStateException("The 37 percent test load must reduce the real CEE load");
             readings.put("selectedLoad", owner.limit());readings.put("selectedWatts", owner.watts());
             org.slf4j.LoggerFactory.getLogger(ElectrolysisClientCheck.class).info("ELECTROLYSIS CAPTURE: load");
         }
@@ -154,6 +155,7 @@ final class ElectrolysisClientCheck {
         readings.put("unpoweredAtEnd", true);
         Files.writeString(mc.gameDirectory.toPath().resolve("electrolysis-world-quality.json"), new GsonBuilder().setPrettyPrinting().create().toJson(readings));
         mc.options.fov().set(fov);mc.options.hideGui = hideGui;
+        if (Boolean.getBoolean("kombinat.stopAfterElectrolysis")) { mc.stop();return false; }
         return true;
     }
 

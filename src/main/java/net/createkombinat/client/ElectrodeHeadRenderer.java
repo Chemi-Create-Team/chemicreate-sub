@@ -27,6 +27,7 @@ public class ElectrodeHeadRenderer extends SafeBlockEntityRenderer<ElectrodeHead
     public ElectrodeHeadRenderer(BlockEntityRendererProvider.Context context) { }
 
     @Override protected void renderSafe(ElectrodeHeadBlockEntity be, float partialTicks, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
+        ElectrolysisControllerRenderer.renderMeters(be, partialTicks, pose, buffers, light, overlay);
         var state = be.getBlockState();var solid = buffers.getBuffer(RenderType.solid());
         pose.pushPose();
         // Raised, the crosshead's rod stands ten pixels above the lid; lowered, the plates reach a whole block down into the cell and the rod

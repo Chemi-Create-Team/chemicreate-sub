@@ -5,18 +5,17 @@ import com.george_vi.electroenergetics.devices.device.SimulatedDeviceType;
 import com.george_vi.electroenergetics.foundation.device.SimpleElectricalDevice;
 import com.george_vi.electroenergetics.simulation.BridgeCollector;
 import com.george_vi.electroenergetics.simulation.SimulationResults;
-import net.createkombinat.block.ElectrolysisControllerBlock;
 import net.createkombinat.block.entity.ElectrolysisControllerBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
 
-/** Only the two terminals on the upper panel unit draw the stack's measured circuit power. */
+/** Only the two terminals on the first head draw the stack's measured circuit power. */
 public class ElectrolysisCellDevice extends SimpleElectricalDevice {
     private double resistance;
     public ElectrolysisCellDevice(Level level, BlockPos pos, DevicesSavedData data, SimulatedDeviceType<?> type) { super(level, pos, data, type); }
     private ElectrolysisControllerBlockEntity owner() {
-        return level.hasChunkAt(pos) && level.getBlockState(pos).is(net.createkombinat.registry.CEElectrolysis.CONTROLLER.get())
-            && level.getBlockState(pos).getValue(ElectrolysisControllerBlock.PART) == 1 && level.getBlockEntity(pos) instanceof ElectrolysisControllerBlockEntity part ? part.master() : null;
+        return level.hasChunkAt(pos) && level.getBlockEntity(pos) instanceof ElectrolysisControllerBlockEntity part
+            && part.isMaster() && part.formed() ? part : null;
     }
     @Override public void preTick(BridgeCollector collector) {
         var owner = owner();

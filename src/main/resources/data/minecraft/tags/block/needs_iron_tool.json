@@ -17,7 +17,6 @@
     "create_kombinat:flare_tip",
     "create_kombinat:gas_holder",
     "create_kombinat:electrolysis_cell",
-    "create_kombinat:electrolysis_cell_controller",
     "create_kombinat:electrolysis_electrode_head",
     "create_kombinat:clarifier_center_drive",
     "create_kombinat:steam_gasifier",

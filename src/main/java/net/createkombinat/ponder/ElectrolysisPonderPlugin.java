@@ -21,7 +21,7 @@ public class ElectrolysisPonderPlugin implements PonderPlugin {
         var preparation = new java.util.ArrayList<ResourceLocation>();
         for (String name : java.util.List.of("galena", "lead_ingot", "tailings_mud", "dilute_sulfuric_acid_bucket")) preparation.add(CreateKombinat.location(name));
         helper.forComponents(preparation.toArray(ResourceLocation[]::new)).addStoryBoard("plant/ore_recovery", MetalRecoveryPonderScenes::preparation);
-        helper.forComponents(CreateKombinat.location("electrolysis_cell"), CreateKombinat.location("electrolysis_cell_controller"), CreateKombinat.location("electrolysis_electrode_head"),
+        helper.forComponents(CreateKombinat.location("electrolysis_cell"), CreateKombinat.location("electrolysis_electrode_head"),
             CreateKombinat.location("iron_sulfate_solution_bucket"), CreateKombinat.location("copper_sulfate_solution_bucket"), CreateKombinat.location("zinc_sulfate_solution_bucket"), CreateKombinat.location("lead_chloride_solution_bucket"))
             .addStoryBoard("plant/electrowinning", MetalRecoveryPonderScenes::electrowinning);
         for (var pump : net.createkombinat.registry.CETransport.MATERIAL_PUMPS) {
@@ -84,7 +84,6 @@ public class ElectrolysisPonderPlugin implements PonderPlugin {
             .addStoryBoard("plant/fractionating_column_air", FractionationPonderScenes::air);
         helper.forComponents(
                 CreateKombinat.location("electrolysis_cell"),
-                CreateKombinat.location("electrolysis_cell_controller"),
                 CreateKombinat.location("electrolysis_electrode_head"),
                 CreateKombinat.location("asbestos_wrapped_electrode"),
                 CreateKombinat.location("nickel_electrode_plate"))

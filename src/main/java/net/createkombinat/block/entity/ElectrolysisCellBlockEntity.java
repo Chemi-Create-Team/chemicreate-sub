@@ -83,7 +83,7 @@ public class ElectrolysisCellBlockEntity extends SmartBlockEntity implements IHa
         if (getBlockState().getValue(ElectrolysisCellBlock.JOIN.get(side.ordinal()))) return false;
         if (level == null || side.getAxis() != getBlockState().getValue(ElectrolysisCellBlock.AXIS)) return true;
         var adjacent = worldPosition.relative(side);
-        return level.hasChunkAt(adjacent) && !level.getBlockState(adjacent).is(CEElectrolysis.CONTROLLER.get());
+        return level.hasChunkAt(adjacent);
     }
 
     public Component outletTooltip(Direction side) {

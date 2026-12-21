@@ -1,33 +1,93 @@
 package net.createkombinat.block;
 
+import com.george_vi.electroenergetics.devices.device.SimulatedDeviceType;
+import com.george_vi.electroenergetics.foundation.device.ElectricalDeviceBlock;
+import com.george_vi.electroenergetics.foundation.nodes.NodeConfigurator;
+import com.george_vi.electroenergetics.simulation.infrastructure.InfrastructureSavedData;
 import com.simibubi.create.content.equipment.wrench.IWrenchable;
 import com.simibubi.create.foundation.block.IBE;
 import com.simibubi.create.foundation.item.ItemHelper;
+import java.util.ArrayList;
+import java.util.Map;
 import net.createkombinat.block.entity.ElectrodeHeadBlockEntity;
+import net.createkombinat.block.entity.ElectrolysisControllerBlockEntity;
+import net.createkombinat.compat.electro.ElectroDevices;
+import net.createkombinat.compat.electro.ElectrolysisCellDevice;
 import net.createkombinat.registry.CEElectrolysis;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 
-/**
- * The hoist over one top electrolysis cell. It lowers the electrode plates it carries into the cell when the stack's START is pressed and
- * raises them on STOP, by itself: it needs no rotation.
- */
-public class ElectrodeHeadBlock extends Block implements IBE<ElectrodeHeadBlockEntity>, IWrenchable {
+public class ElectrodeHeadBlock extends Block implements IBE<ElectrodeHeadBlockEntity>, IWrenchable, ElectricalDeviceBlock<ElectrolysisCellDevice> {
     public static final EnumProperty<Direction.Axis> AXIS = BlockStateProperties.HORIZONTAL_AXIS;
+
+    private static final NodeConfigurator NODES = new NodeConfigurator.Builder().add(4, 16 + 8 * 2 / 3f, 8).add(12, 16 + 8 * 2 / 3f, 8).simple(Direction.NORTH);
+
+    public static Direction endFace(BlockState state) {
+        return state.getValue(AXIS) == Direction.Axis.X ? Direction.WEST : Direction.NORTH;
+    }
+
+    private boolean isEnd(Level level, BlockPos pos, BlockState state) {
+        var next = level.getBlockState(pos.below().relative(endFace(state)));
+        return !next.is(CEElectrolysis.CELL.get()) || next.getValue(ElectrolysisCellBlock.AXIS) != state.getValue(AXIS);
+    }
+
+    @Override protected BlockState updateShape(BlockState state, Direction side, BlockState other, net.minecraft.world.level.LevelAccessor level, BlockPos pos, BlockPos neighbor) {
+        if ((side == endFace(state) || side == Direction.DOWN) && !level.isClientSide()) level.scheduleTick(pos, this, 1);
+        return super.updateShape(state, side, other, level, pos, neighbor);
+    }
+
+    @Override public SimulatedDeviceType<ElectrolysisCellDevice> getDevice() { return ElectroDevices.ELECTROLYZER.get(); }
+    @Override public Map<Integer, Vec3> getNodePositions(Level level, BlockPos pos, BlockState state) {
+        return isEnd(level, pos, state) ? NODES.getNodes(endFace(state)) : Map.of();
+    }
+    @Override public Vec3 getNodePosition(Level level, BlockPos pos, BlockState state, int node) { return NODES.getNodePos(endFace(state), node); }
+
+    @Override protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+        InfrastructureSavedData.load(level).registerOrUpdateNodes(pos, new ArrayList<>(getNodePositions(level, pos, state).keySet()));
+        super.tick(state, level, pos, random);
+    }
+
+    @Override public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
+        if (level instanceof ServerLevel server) {
+            var circuit = InfrastructureSavedData.load(server);
+            for (var node : circuit.getNodesAt(pos)) for (var connection : circuit.getConnections(node)) {
+                if (player.isCreative()) circuit.removeConnectionNoDrops(connection);else circuit.removeConnection(connection);
+            }
+        }
+        return super.playerWillDestroy(level, pos, state, player);
+    }
+
+    @Override public InteractionResult onSneakWrenched(BlockState state, UseOnContext context) {
+        removeWiresByPlayer(context.getPlayer(), context.getLevel(), context.getClickedPos());
+        return IWrenchable.super.onSneakWrenched(state, context);
+    }
+
+    /** A comparator reads how full the electrode racks are: 15 fully loaded, 0 with none left. */
+    @Override protected boolean hasAnalogOutputSignal(BlockState state) { return true; }
+    @Override protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
+        var owner = level.getBlockEntity(pos) instanceof ElectrolysisControllerBlockEntity part ? part.master() : null;
+        return owner == null || owner.plateCapacity() == 0 ? 0 : (owner.totalPlates() * 15 + owner.plateCapacity() - 1) / owner.plateCapacity();
+    }
 
     public ElectrodeHeadBlock(Properties properties) {
         super(properties);
@@ -47,6 +107,7 @@ public class ElectrodeHeadBlock extends Block implements IBE<ElectrodeHeadBlockE
 
     @Override public void onPlace(BlockState state, Level level, BlockPos pos, BlockState previous, boolean moving) {
         super.onPlace(state, level, pos, previous, moving);
+        if (!level.isClientSide) level.scheduleTick(pos, this, 1);
         if (previous.is(this)) return;
         if (level.getBlockEntity(pos.below()) instanceof net.createkombinat.block.entity.ElectrolysisCellBlockEntity cell) cell.invalidateMachine();
     }

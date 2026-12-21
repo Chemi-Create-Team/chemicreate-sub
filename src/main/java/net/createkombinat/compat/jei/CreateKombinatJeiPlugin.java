@@ -60,7 +60,7 @@ public class CreateKombinatJeiPlugin implements IModPlugin {
             new Kind("stirred_reactor", "plant/reactor_plant_stirred", CEReactor.STIRRER.get(), CETransport.STIRRED_TANK.get(), CETransport.COVERED_STIRRED_TANK.get(), CEReactor.STIRRER.get(), AllBlocks.BLAZE_BURNER.get()),
             new Kind("reaction_vessel", "plant/reaction_tower", CETransport.REACTION_TOWER.get(), CETransport.REACTION_TOWER.get()),
             new Kind("fractionating_column", "plant/fractionating_column", CEDistillation.COLUMN.get(), CEDistillation.COLUMN.get()),
-            new Kind("cell_electrolysis", "plant/electrolysis_cell", CEElectrolysis.CELL.get(), CEElectrolysis.CONTROLLER.get(), CEElectrolysis.ELECTRODE_PLATE.get(), CEElectrolysis.CELL.get()),
+            new Kind("cell_electrolysis", "plant/electrolysis_cell", CEElectrolysis.CELL.get(), CEElectrolysis.ELECTRODE_PLATE.get(), CEElectrolysis.HEAD.get()),
             new Kind("solar_salt", "plant/open_tank", CEBlocks.TANK_CASING.get(), CEBlocks.TANK_CASING.get()),
             new Kind("steam_generation", "plant/horizontal_tank", CETransport.STAINLESS_BOILER.get(), CETransport.STAINLESS_BOILER.get(), AllBlocks.FLUID_TANK.get(), AllBlocks.BLAZE_BURNER.get()),
             new Kind("gas_compression", "chemistry/centrifugal_compressor", CEProcessBlocks.CENTRIFUGAL_COMPRESSOR.get(), CEProcessBlocks.CENTRIFUGAL_COMPRESSOR.get()),

@@ -1,7 +1,7 @@
 {
   "display": {
     "icon": {
-      "id": "create_kombinat:electrolysis_cell_controller"
+      "id": "create_kombinat:electrolysis_electrode_head"
     },
     "title": {
       "translate": "advancement.create_kombinat.facility.electrolysis_cell"

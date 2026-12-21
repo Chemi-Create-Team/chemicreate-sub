@@ -21,7 +21,7 @@ def pump(s, x, y, z, facing):
 
 
 def unit(length=4, width=11, origin=(4, 2, 4)):
-    """A row of cells on an iron plinth, the panel at its north end; feed rises from below, the gases leave the two long sides."""
+    """A row of cells on an iron plinth, the meters on its north head; feed rises from below, the gases leave the two long sides."""
     s = p.Structure(width, 6)
     x, y, z = origin
     zz = z + 1 if length > 1 else z
@@ -30,7 +30,6 @@ def unit(length=4, width=11, origin=(4, 2, 4)):
         s.block(x, y, z + n, NS + 'electrolysis_cell', axis='z', **{k: str(v).lower() for k, v in joins.items()})
         s.block(x, y + 1, z + n, NS + 'electrolysis_electrode_head', axis='z')
         if z + n != zz: s.block(x, y - 1, z + n, 'create:industrial_iron_block')
-    for part in range(2): s.block(x, y + part, z - 1, NS + 'electrolysis_cell_controller', facing='north', part=str(part))
     # Feed from below, hydrogen-family gas west, oxygen-family gas east, caustic soda or recovered acid out of the far end.
     s.block(x - 3, y - 1, zz, 'create:fluid_tank', bottom='true', top='true', shape='window')
     pump(s, x - 2, y - 1, zz, 'east');pipe(s, x - 1, y - 1, zz, 'west', 'east');pipe(s, x, y - 1, zz, 'west', 'up')
@@ -49,16 +48,16 @@ def unit(length=4, width=11, origin=(4, 2, 4)):
 TEXT = {
     'title': ('Stainless steel basin electrolysis', 'ステンレス鉢の電解槽', '不锈钢盆电解槽'),
     'shape': ('Line up stainless steel basins to form one trough. They are for electrolysis only and do not accept a Mechanical Mixer.', 'ステンレス鉢を一列に並べると内壁が消え、ひとつの槽になります。電解専用で、メカニカルミキサーは使えません。', '将不锈钢盆排成一列，内壁会消失并连成一个长槽。仅用于电解，无法使用动力搅拌器。'),
-    'extend': ('Extend the row up to eight blocks along X or Z. Another basin beside the row, a gap or a second panel stops formation.', '同じ向きに最大8マスまで一列に延長できます。X・Z両方向に対応し、横に並ぶ別の鉢、欠け、二つ目の制御盤があると形成しません。', '沿X或Z方向最多延伸8格。旁边的其他盆、缺块或第二组控制器会阻止成型。'),
-    'panel': ('Stack two controllers at one end: the load dial below, the meters and START/STOP above.', '片端にコントローラーを2個縦に積みます。下が稼働率ダイヤル、上が計器とSTART/STOPです。', '在一端竖向叠放两个控制器：下为负载旋钮，上为仪表和START/STOP。'),
+    'extend': ('Align up to eight basins along X or Z. Fit a head over every basin.', '東西か南北に最大8個の鉢を並べ、各鉢に電極ヘッドを載せます。', '沿东西或南北方向最多放八个盆，每个盆上放一个电极吊架。'),
+    'panel': ('The west or north end head shows voltage and current.', '西端または北端の電極ヘッドに電圧計と電流計が付きます。', '西端或北端吊架的端面显示电压和电流。'),
     'head': ('Set an electrode head on every basin. Each head takes the direction of the basin below it.', '各鉢の上に電極ヘッドを載せます。向きは下の鉢に合わせて置かれます。', '在每个不锈钢盆上放一个电极吊架，方向自动对齐下方的盆。'),
     'plates': ('While a head is raised, right-click it with electrode plates, up to sixteen per head; funnels on top or at the sides work too. Sneak with an empty hand to take one back.', 'ヘッドが上がっている間に、電極板を持って右クリックで入れます。1個につき16枚まで、上面や側面のファンネルも使えます。しゃがんで素手で右クリックすると1枚戻ります。', '吊架升起时手持电极右键装入，每个最多16片，也可从顶部或侧面用漏斗。潜行空手右键取回一片。'),
-    'rotation': ("The heads need no rotation: START lowers every head's plates into the cells by itself, and STOP raises them.", 'ヘッドに回転動力は要りません。STARTで全部のヘッドの電極板がひとりでに槽へ下り、STOPで上がります。', '吊架无需旋转动力：按START各吊架的电极自动降入槽内，按STOP升起。'),
+    'rotation': ('Right-click a head empty-handed to lower or raise the entire row. No shaft is needed.', '空手でヘッドを右クリックすると、列全体の電極が上下します。回転動力は不要です。', '空手右击吊架即可升降整排电极，无需旋转动力。'),
     'feed': ('Feed from below or into the far end. Caustic soda and recovered acid leave the far end.', '原料は底面か奥の端面から入れます。苛性ソーダや再生酸は奥の端面から出ます。', '原料从底部或远端端面送入，苛性钠和再生酸从远端端面排出。'),
-    'wire': ('Wire the two large insulated terminals on top of the upper panel unit to CEE. At 400 V each plate needs 1 kW, or 700 W for nickel.', '上段の制御盤の上に立つ2本の大きな碍子の端子をCEE回路へ配線します。400 V時、極板1枚に通常1 kW、ニッケルなら700 Wです。', '将上段控制器顶部两个大型绝缘子端子接入CEE电路。400 V时每块普通极板需1 kW，镍极板需700 W。'),
-    'run': ('Press START on the upper unit. Current flows once every plate is down; adjust the load with the dial below.', '上の制御盤のSTARTで起動します。電極板が下りきると電流が流れます。稼働率は下のダイヤルで調整します。', '按上方控制器的START启动，电极全部降下后电流导通，下方旋钮调节负荷。'),
+    'wire': ('Wire both terminals on top of the metered head to CEE. At 400 V each plate uses 1 kW, or 700 W for nickel.', '計器のあるヘッド上面の2端子をCEEに接続します。400 Vで極板1枚あたり通常1 kW、ニッケルは700 Wです。', '将有仪表的吊架顶部两个端子接入CEE。400 V时普通极板每片消耗1 kW，镍极板700 W。'),
+    'run': ('Right-click a head empty-handed to start. Current flows once all electrodes are down.', '空手で電極ヘッドを右クリックして起動します。全電極が下りきると通電します。', '空手右击吊架启动，电极全部降下后通电。'),
     'gas': ('Cathode and anode plates alternate in one trough. For a Z-axis row the low-X side gives hydrogen-family gas and the high-X side oxygen-family gas; swap X/Z for X-axis rows.', '陰極板と陽極板は1本の槽の中に交互に並びます。Z向きなら低いX側の側面から水素系、高いX側から酸素系が出ます。X向きではX/Zを入れ替えます。', '阴极板与阳极板在同一槽内交替排列。Z轴机组低X侧出氢类气体，高X侧出氧类；X轴机组交换X/Z。'),
-    'controls': ("Click the dial's right half for +1％, left for −1％. Sneak for 10％ steps; STOP shuts it down.", 'ダイヤルの右側で1％増、左側で1％減です。スニークなら10％刻み、STOPで停止します。', '点旋钮右半边加1％、左半边减1％，潜行为10％步进，STOP停止。'),
+    'controls': ('Read voltage and current on the end face. Right-click a head empty-handed again to stop.', '端面で電圧と電流を確認できます。空手でもう一度ヘッドを右クリックすると停止します。', '端面显示电压和电流。再次空手右击吊架停机。'),
     'blocked': ('A head that is not fully down or a full output stops the stack. Lower it or remove the products to resume.', '下りきっていないヘッドや満杯の出口があると止まります。ヘッドを下ろすか製品を回収すると再開します。', '吊架未完全降下或产物出口已满会停机，降下吊架或取走产物后恢复。'),
 }
 

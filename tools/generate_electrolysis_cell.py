@@ -20,7 +20,6 @@ def main():
     generate(A, write)
     recipes = {
         'electrolysis_cell': (['IGI', 'CBC', 'IGI'], {'I': MOD + ':stainless_steel_sheet', 'G': 'minecraft:glass', 'C': 'create:copper_sheet', 'B': 'create:basin'}, 4),
-        'electrolysis_cell_controller': (['IRI', 'CTC', 'IRI'], {'I': 'create:iron_sheet', 'R': 'minecraft:redstone', 'C': 'create:copper_sheet', 'T': 'create:electron_tube'}, 4),
         # A gearbox on a frame, with copper bus bars for the plates.
         'electrolysis_electrode_head': (['ISI', 'CAC'], {'I': MOD + ':stainless_steel_sheet', 'S': 'create:shaft', 'C': 'create:copper_sheet', 'A': 'create:andesite_casing'}, 2),
     }
@@ -43,22 +42,21 @@ def main():
         if path.is_file(): path.unlink()
     strings = {
         f'block.{MOD}.electrolysis_cell': ('Stainless Steel Basin', 'ステンレス鉢', '不锈钢盆'),
-        f'block.{MOD}.electrolysis_cell_controller': ('Electrolysis Controller', '電解槽コントローラー', '电解槽控制器'),
         f'jei.{MOD}.cell_electrolysis': ('Filter-press electrolysis', 'ステンレス鉢の電解槽', '压滤式电解'),
         f'block.{MOD}.electrolysis_electrode_head': ('Electrode Head', '電極ヘッド', '电极吊架'),
-        f'jei.{MOD}.note.electrolysis': ('One plate for %s ticks, %s kJ. Feed from below and wire the two terminals on top of the panel.', '極板1枚・%s tick、%s kJ。底面から給液し、制御盤の上の2端子へ給電します。', '一片电极运行%s tick消耗%s kJ。从底部供液并连接控制器顶部的两个端子。'),
+        f'jei.{MOD}.note.electrolysis': ('One plate for %s ticks, %s kJ. Feed below and wire the metered head.', '極板1枚・%s tick、%s kJ。底から給液し、計器付きヘッドに配線します。', '每片极板%s tick，%s kJ。从底部供液，给带仪表的吊架接线。'),
         f'jei.{MOD}.note.electrolysis_fluoride': ('One plate for %s ticks, %s kJ. Purge the feed before switching to hydrogen fluoride.', '極板1枚・%s tick、%s kJ。フッ化水素へ切り替える前に原料を抜き切ります。', '一片电极运行%s tick消耗%s kJ。换用氟化氢前须排空原料。'),
         f'jei.{MOD}.note.electrolysis_sulfurous': ('One plate for %s ticks, %s kJ: the hybrid sulfur cell. Hydrogen leaves the cathode side; the sulfuric acid leaves the far end.', '極板1枚・%s tick、%s kJ（ハイブリッド硫黄法）。水素は陰極側の側面、硫酸は奥の端面から出ます。', '一片电极运行%s tick消耗%s kJ（混合硫法）。氢气从阴极侧排出，硫酸从远端排出。'),
         f'jei.{MOD}.note.electrolysis_brine': ('One plate for %s ticks, %s kJ. The far end exports soda; the two long sides export hydrogen and chlorine.', '極板1枚・%s tick、%s kJ。奥の端面から苛性ソーダ、長い両側面から水素と塩素を回収します。', '一片电极运行%s tick消耗%s kJ。远端端面排烧碱，两条长边侧面分别排氢和氯。'),
-        'electrolysis.status.structure': ('Incomplete: a row of 1–8 cells, an electrode head on every cell, two panel units stacked at one end', '未形成：一列1～8マスの鉢、各鉢に電極ヘッド、片端に2段の制御盤を1組', '未成型：一列1～8格不锈钢盆，每格一个电极吊架，一端叠放两段控制器'),
+        'electrolysis.status.structure': ('Incomplete: place a head on each of 1–8 aligned basins', '未形成：一列に並べた1～8個の鉢すべてに電極ヘッドを載せてください', '未成型：在一排1至8个盆上逐个放置吊架'),
         'electrolysis.status.running': ('Electrolysing', '電気分解中', '电解中'),
-        'electrolysis.status.stopped': ('Stopped: press START on the upper-left panel', '停止：左上区画のSTARTボタンを押してください', '停止：按左上区域的START按钮'),
+        'electrolysis.status.stopped': ('Stopped: right-click a head empty-handed', '停止中：空手で電極ヘッドを右クリックしてください', '已停止：空手右击吊架'),
         'electrolysis.status.redstone': ('Stopped by redstone signal', 'レッドストーン信号で停止中', '红石信号停机'),
-        'electrolysis.status.raised': ('Interlock: an electrode head is raised or rising; press START to lower every head', 'インターロック：上がっている電極ヘッドがあります。STARTを押すと全部のヘッドが下ります', '联锁：有电极吊架处于升起或上升中；按START降下全部吊架'),
+        'electrolysis.status.raised': ('Interlock: electrodes raised', '停止中：上がっている電極があります', '联锁：电极已升起'),
         'electrolysis.status.lowering': ('Lowering the electrode plates', '電極板を下ろしています', '正在降下电极'),
         'electrolysis.status.plates': ('Waiting for electrode plates: load them into the raised heads', '電極板待ち：上がっているヘッドに入れてください', '等待电极：装入升起的吊架'),
         'electrolysis.status.feed': ('Waiting for feed solution', '原料溶液待ち', '等待原料溶液'),
-        'electrolysis.status.power': ('Waiting for electrical work: check both CEE wires on top of the upper panel unit', '電力不足：上段の制御盤の上のCEEの2本の電線を確認してください', '电力不足：检查上段控制器顶部的两根CEE电线'),
+        'electrolysis.status.power': ('Check both CEE wires on the metered head', '電力不足：計器付きヘッド上面のCEE配線を確認してください', '检查带仪表的吊架顶部的两根CEE电线'),
         'electrolysis.status.output': ('Product buffer full: pump out both gases and soda', '製品満杯：両方の気体と苛性ソーダを搬出してください', '产物满载：排出两路气体及烧碱'),
         'electrolysis.status.idle': ('Batch complete', 'バッチ完了', '批次完成'),
         'electrolysis.electric': ('%s V · %s A · %s kW', '%s V・%s A・%s kW', '%s V · %s A · %s kW'),
@@ -67,7 +65,7 @@ def main():
         'electrolysis.plates': ('Electrode plates: %s / %s', '電極板：%s / %s枚', '电极：%s / %s片'),
         'electrolysis.head': ('Electrode head: %s', '電極ヘッド：%s', '电极吊架：%s'),
         'electrolysis.head.up': ('raised', '上', '升起'), 'electrolysis.head.down': ('lowered', '下', '降下'), 'electrolysis.head.moving': ('moving', '移動中', '移动中'),
-        'electrolysis.head.lowered': ('The plates are down: press STOP to raise them first', '電極板が下りています。先にSTOPで上げてください', '电极已降下：请先按STOP升起'),
+        'electrolysis.head.lowered': ('The plates are down: right-click a head empty-handed to raise them first', '電極板が下りています。空手で右クリックして上げてください', '电极已降下：请先空手右击吊架升起'),
     }
     for key, text in {
         'electrolysis_voltage': ('Cell voltage (V)', '電解槽の電圧（V）', '电解槽电压（V）'),

@@ -20,7 +20,6 @@ import com.simibubi.create.content.processing.burner.BlazeBurnerBlock;
 import com.simibubi.create.content.processing.recipe.HeatCondition;
 import net.createkombinat.block.ElectrodeHeadBlock;
 import net.createkombinat.block.ElectrolysisCellBlock;
-import net.createkombinat.block.ElectrolysisControllerBlock;
 import net.createkombinat.block.entity.AmmoniaSeparatorBlockEntity;
 import net.createkombinat.block.entity.ElectrolysisControllerBlockEntity;
 import net.createkombinat.block.entity.FractionatingColumnBlockEntity;
@@ -399,8 +398,6 @@ public final class FertilizerPlaytestWorld {
     private static void cell(ServerLevel level, BlockPos cell) {
         put(level, cell, CEElectrolysis.CELL.get().defaultBlockState().setValue(ElectrolysisCellBlock.AXIS, Direction.Axis.Z));
         put(level, cell.above(), CEElectrolysis.HEAD.get().defaultBlockState().setValue(ElectrodeHeadBlock.AXIS, Direction.Axis.Z));
-        for (int y = 0; y < 2; y++)
-            put(level, cell.north().above(y), CEElectrolysis.CONTROLLER.get().defaultBlockState().setValue(ElectrolysisControllerBlock.FACING, Direction.NORTH));
         BlockPos brush = cell.offset(4, 1, -3), rotor = brush.east();
         plant.motor(brush.west(), Direction.EAST, 256);
         put(level, brush, CEEBlocks.ALTERNATOR_BRUSHES.getDefaultState().setValue(BlockStateProperties.FACING, Direction.WEST).setValue(AlternatorBrushesBlock.ROLL, true));
@@ -417,10 +414,10 @@ public final class FertilizerPlaytestWorld {
         var player = FakePlayerFactory.getMinecraft(level);
         player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
         for (BlockPos[] pair : CELLS) {
-            BlockPos cell = pair[0], brush = pair[1], panel = cell.north().above();
+            BlockPos cell = pair[0], brush = pair[1], panel = cell.above();
             var rack = level.getCapability(Capabilities.ItemHandler.BLOCK, cell.above(), Direction.UP);
             PlaytestPlant.require(rack != null && rack.insertItem(1, new ItemStack(CEElectrolysis.NICKEL_ELECTRODE_PLATE.get(), 16), false).isEmpty(), "Sixteen nickel plates fill the head");
-            var controller = (ElectrolysisControllerBlockEntity) level.getBlockEntity(cell.north());
+            var controller = (ElectrolysisControllerBlockEntity) level.getBlockEntity(cell.above());
             PlaytestPlant.require(controller.validate(), "The electrolysis cell forms: " + controller.status());
             for (int terminal = 0; terminal < 2; terminal++) wiring.connect(new InWorldNode(terminal, brush), new InWorldNode(terminal, panel), copper);
             level.getBlockState(panel).useWithoutItem(level, player, new BlockHitResult(Vec3.atLowerCornerOf(panel).add(.75, .21, 0), Direction.NORTH, panel, false));
@@ -488,7 +485,7 @@ public final class FertilizerPlaytestWorld {
                     LOG.info("{} vessel {} status={} formed={} items={} fluids={}", TAG, at.toShortString(), vessel.status(), vessel.formed(), held, fluids);
                 }
                 for (BlockPos[] pair : CELLS) {
-                    var cell = (ElectrolysisControllerBlockEntity) level.getBlockEntity(pair[0].north());
+                    var cell = (ElectrolysisControllerBlockEntity) level.getBlockEntity(pair[0].above());
                     LOG.info("{} cell {} status={} V={} feed={}", TAG, pair[0].toShortString(), cell.status(), Math.round(cell.volts()), cell.stored(0));
                 }
                 var tower = (net.createkombinat.block.entity.AbsorptionTowerBlockEntity) level.getBlockEntity(SO2_TOWER);

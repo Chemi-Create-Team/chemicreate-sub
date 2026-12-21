@@ -14,7 +14,6 @@ import java.util.List;
 import java.util.Map;
 import net.createkombinat.block.ElectrodeHeadBlock;
 import net.createkombinat.block.ElectrolysisCellBlock;
-import net.createkombinat.block.ElectrolysisControllerBlock;
 import net.createkombinat.block.entity.ElectrolysisControllerBlockEntity;
 import net.createkombinat.registry.CEElectrolysis;
 import net.createkombinat.registry.CEFluids;
@@ -57,7 +56,7 @@ final class SurvivalWaterElectrolysis {
         this.leach = leach;
         cell = leach.east(10).south(5);
         oxygenPump = cell.west(3).south(2);
-        panel = cell.north().above();
+        panel = cell.above();
         rotor = cell.offset(13, 4, -3);
         brush = rotor.east();
         boiler = rotor.west(2).below(4);
@@ -125,8 +124,6 @@ final class SurvivalWaterElectrolysis {
         // The casing and the two control units are ordinary early-Create parts; their placed recipes are listed in the playtest report.
         putCrafted(CEElectrolysis.CELL.asItem(), cell);
         place(level, cell, level.getBlockState(cell).setValue(ElectrolysisCellBlock.AXIS, Direction.Axis.Z));
-        for (int i = 0; i < 2; i++) place(level, panel.below(i), CEElectrolysis.CONTROLLER.get().defaultBlockState()
-            .setValue(ElectrolysisControllerBlock.FACING, Direction.NORTH));
         place(level, cell.above(), CEElectrolysis.HEAD.get().defaultBlockState().setValue(ElectrodeHeadBlock.AXIS, Direction.Axis.Z));
         var wool = Items.GRAY_WOOL;
         crafting.craft(CEElectrolysis.ELECTRODE_PLATE.get(), 4, 1, wool, copper, wool, wool, iron, wool, wool, copper, wool);
@@ -211,7 +208,7 @@ final class SurvivalWaterElectrolysis {
 
     void tick() {
         if (built == 0) return;
-        var control = entity(level, panel.below(), ElectrolysisControllerBlockEntity.class);
+        var control = entity(level, panel, ElectrolysisControllerBlockEntity.class);
         if (!started && level.getGameTime() - built >= 30) {
             var spool = cee("copper_wire_spool");
             for (int terminal = 0; terminal < 2; terminal++) {

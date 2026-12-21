@@ -291,38 +291,18 @@ def generate(assets, write):
     e=[];cube(e,[0,0,0],[1,1,1],'porcelain');model('bubble',e)
     e=[];cube(e,[-.125,0,-.04],[.125,4,.04],'black');cube(e,[-.2,-.85,-.055],[.2,0,.055],'black')
     cube(e,[-.3,-.3,-.09],[.3,.3,.09],'steel');model('needle',e)
-    e=[];disc(e,.8,-.45,0,'porcelain');model('push_button',e)
-    e=[];disc(e,2.5,-.75,0,'black')
-    cube(e,[-.25,.75,-1],[.25,2.5,-.75],'porcelain');model('dial',e)
-    for stale in ('lever','estop','toggle'):(assets/f'models/block/electrolysis_cell/{stale}.json').unlink(missing_ok=True)
-    for stale in ('panel_0','panel_1','nixie_e','nixie_cathodes'):(directory/(stale+'.png')).unlink(missing_ok=True)
-
-    # Part 0 is the load dial below, part 1 the meters and START/STOP above, both in Create's andesite alloy block.
-    textures['alloy']='create:block/andesite_block'
-    for part,panel in ((0,3),(1,2)):
-        textures['panel']=path+f'panel_{panel}'
-        alloy={'texture':'#alloy'}
-        e=[];cube(e,[0,0,0],[16,16,16],'casing',north='panel',south='inner',east=alloy,west=alloy,up=alloy,down=alloy)
-        if part==1:
-            for x0,y0,x1,y1 in ((1,8,8,15),(8,8,15,15)):
-                front_box(e,x0,y0,x1,y1,.7,'black',{'texture':'#panel','uv':[x0,16-y1,x1,16-y0]})
-            for xx in (4,12):
-                front_box(e,xx-2,1.5,xx+2,5.5,.4,'black',{'texture':'#panel','uv':[xx-2,10.5,xx+2,14.5]})
-                for x0,y0,x1,y1 in ((xx-1.5,4.5,xx+1.5,5),(xx-1.5,2,xx+1.5,2.5),(xx-1.5,2.5,xx-1,4.5),(xx+1,2.5,xx+1.5,4.5)):
-                    cube(e,[16-x1,y0,-.65],[16-x0,y1,-.4],'steel',outward)
-            # The stack's two power terminals stand on top: Electro Energetics' own connector, its stem, two discs and the cap the wires
-            # attach to, with its texture, at two thirds of its size over each quarter of the top.
-            sides=('north','south','west','east');textures['connector']='electroenergetics:block/connector'
-            for x in (4,12):
-                # Each part as the connector draws it about its own centre line, from its base: half width, bottom, top.
-                for half,y0,y1,side,top in ((1,0,6,[14,0,16,6],None),(3,.5,2.5,[0,6,6,8],[0,9,6,15]),(3,3.5,5.5,[0,6,6,8],[0,9,6,15]),(2,6,10,[0,2,4,6],[4,2,8,6])):
-                    r=half*TERMINAL_SCALE
-                    e.append({'from':[x-r,16+y0*TERMINAL_SCALE,8-r],'to':[x+r,16+y1*TERMINAL_SCALE,8+r],'faces':{**{f:{'texture':'#connector','uv':side} for f in sides},
-                              **({'up':{'texture':'#connector','uv':top},'down':{'texture':'#connector','uv':top}} if top else {})}})
-        model('controller_'+str(part),e);textures.pop('connector',None)
-    for stale in ('controller_2','controller_3'):(assets/f'models/block/electrolysis_cell/{stale}.json').unlink(missing_ok=True)
-    textures.pop('panel',None);textures.pop('alloy')
-    write(assets/'blockstates/electrolysis_cell_controller.json',{'variants':{f'facing={face},part={part}':
-        {'model':f'{MOD}:block/electrolysis_cell/controller_{part}','y':turn} for face,turn in (('north',0),('east',90),('south',180),('west',270)) for part in range(2)}})
-    for name,parent in (('electrolysis_cell_controller','controller_1'),('electrolysis_electrode_head','head')):
-        write(assets/f'models/item/{name}.json',{'parent':f'{MOD}:block/electrolysis_cell/{parent}'})
+    textures['panel']=path+'panel_2'
+    e=[]
+    for x0,y0,x1,y1 in ((1,8,8,15),(8,8,15,15)):
+        front_box(e,x0,y0,x1,y1,.7,'black',{'texture':'#panel','uv':[x0,16-y1,x1,16-y0]})
+    # The stack's two power terminals stand on top: Electro Energetics' own connector, its stem, two discs and the cap the wires
+    # attach to, with its texture, at two thirds of its size over each quarter of the top.
+    sides=('north','south','west','east');textures['connector']='electroenergetics:block/connector'
+    for x in (4,12):
+        # Each part as the connector draws it about its own centre line, from its base: half width, bottom, top.
+        for half,y0,y1,side,top in ((1,0,6,[14,0,16,6],None),(3,.5,2.5,[0,6,6,8],[0,9,6,15]),(3,3.5,5.5,[0,6,6,8],[0,9,6,15]),(2,6,10,[0,2,4,6],[4,2,8,6])):
+            r=half*TERMINAL_SCALE
+            e.append({'from':[x-r,16+y0*TERMINAL_SCALE,8-r],'to':[x+r,16+y1*TERMINAL_SCALE,8+r],'faces':{**{f:{'texture':'#connector','uv':side} for f in sides},
+                      **({'up':{'texture':'#connector','uv':top},'down':{'texture':'#connector','uv':top}} if top else {})}})
+    model('meters',e)
+    write(assets/'models/item/electrolysis_electrode_head.json',{'parent':f'{MOD}:block/electrolysis_cell/head'})

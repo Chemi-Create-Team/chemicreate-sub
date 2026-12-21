@@ -6,7 +6,6 @@ import com.simibubi.create.content.kinetics.mixer.MechanicalMixerBlockEntity;
 import net.createkombinat.CreateKombinat;
 import net.createkombinat.block.ElectrolysisCellBlock;
 import net.createkombinat.block.ElectrodeHeadBlock;
-import net.createkombinat.block.ElectrolysisControllerBlock;
 import net.createkombinat.block.entity.ElectrodeHeadBlockEntity;
 import net.createkombinat.block.entity.ElectrolysisCellBlockEntity;
 import net.createkombinat.block.entity.ElectrolysisControllerBlockEntity;
@@ -35,9 +34,7 @@ public class ElectrolysisCellGameTests {
             level.setBlock(minimum.relative(along, n), CEElectrolysis.CELL.get().defaultBlockState().setValue(ElectrolysisCellBlock.AXIS, facing.getAxis()), 3);
             level.setBlock(minimum.relative(along, n).above(), CEElectrolysis.HEAD.get().defaultBlockState().setValue(ElectrodeHeadBlock.AXIS, facing.getAxis()), 3);
         }
-        var panel = facing.getAxisDirection() == Direction.AxisDirection.NEGATIVE ? minimum.relative(facing) : minimum.relative(along, length);
-        for (int y = 0; y < 2; y++)
-            level.setBlock(panel.above(y), CEElectrolysis.CONTROLLER.get().defaultBlockState().setValue(ElectrolysisControllerBlock.FACING, facing), 3);
+        var panel = minimum.above();
         var owner = (ElectrolysisControllerBlockEntity) level.getBlockEntity(panel);
         owner.validate();
         return owner;
@@ -135,8 +132,8 @@ public class ElectrolysisCellGameTests {
         var first = owner.cells().getFirst();
         var last = owner.cells().getLast();
         outlet(h, first.outletTooltip(Direction.NORTH), "cathode", Component.translatable("electrolysis.port.awaiting_feed"));
-        h.assertTrue(first.outletTooltip(Direction.WEST) == null && first.outletTooltip(Direction.EAST) == null
-            && first.outletTooltip(Direction.UP) == null, "Joined, covered and panel faces have no outlet label");
+        h.assertTrue(first.outletTooltip(Direction.EAST) == null
+            && first.outletTooltip(Direction.UP) == null, "Joined and covered faces have no outlet label");
         feed(owner, new FluidStack(CEChlorAlkali.BRINE.get(), 500));
         outlet(h, first.outletTooltip(Direction.NORTH), "cathode", CEFluids.HYDROGEN_GAS.get().getFluidType().getDescription());
         outlet(h, first.outletTooltip(Direction.SOUTH), "anode", CEChlorAlkali.CHLORINE.get().getFluidType().getDescription());
@@ -165,35 +162,40 @@ public class ElectrolysisCellGameTests {
             var minimum = h.absolutePos(new BlockPos((facing == Direction.WEST || facing == Direction.EAST) ? 14 : 2, 1, (facing == Direction.SOUTH || facing == Direction.EAST) ? 16 : 2));
             var owner = assemble(h.getLevel(), minimum, 8, facing);
             h.assertTrue(owner.formed() && owner.cells().size() == 8 && owner.structure().length() == 8, "An eight-cell row forms facing " + facing);
+            h.assertTrue(owner.structure().terminal().equals(minimum.above()), "Only the north or west end owns the circuit");
+            for (var head : owner.heads()) {
+                var nodes = CEElectrolysis.HEAD.get().getNodePositions(h.getLevel(), head.getBlockPos(), head.getBlockState());
+                h.assertTrue(nodes.size() == (head == owner ? 2 : 0), "Only the metered head has two CEE terminals");
+            }
             load(owner, 128);
             var player=h.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,ItemStack.EMPTY);
-            press(h,player,owner.structure().controls().get(1),.25,3.4/16);
-            h.assertTrue(owner.enabled(),"The upper START button works facing "+facing);
+            owner.heads().getFirst().use(ItemStack.EMPTY,player);
+            h.assertTrue(owner.enabled(),"The end head starts the row facing "+facing);
             h.assertTrue(owner.heads().size() == 8, "Eight heads facing " + facing);
             lower(owner);
             feed(owner, new FluidStack(Fluids.WATER, 1000));run(owner, 1, 400);
-            h.assertTrue(owner.plates() == 128 && owner.running() == 128 && owner.stored(1) == 256, "Every fitted plate runs exactly once");
+            h.assertTrue(owner.totalPlates() == 128 && owner.running() == 128 && owner.stored(1) == 256, "Every fitted plate runs exactly once");
         }
         h.succeed();
     }
 
     @GameTest(template = "test_petrochemical")
-    public static void missingCellsAndDuplicatePanelsCannotRunAndResourcesSurviveReload(GameTestHelper h) {
+    public static void missingHeadsAndIncompleteRowsCannotRunAndResourcesSurviveReload(GameTestHelper h) {
         var owner = one(h);feed(owner, new FluidStack(Fluids.WATER, 300));run(owner, 10, 400);
         var lookup = h.getLevel().registryAccess();
         int[] before = {owner.stored(0), owner.stored(1), owner.stored(2)};
         for (var cell : owner.cells()) cell.loadWithComponents(cell.saveWithoutMetadata(lookup), lookup);
         for (var head : owner.heads()) head.loadWithComponents(head.saveWithoutMetadata(lookup), lookup);
         owner.loadWithComponents(owner.saveWithoutMetadata(lookup), lookup);owner.validate();
-        h.assertTrue(owner.stored(0) == before[0] && owner.stored(1) == before[1] && owner.stored(2) == before[2] && owner.plates() == 1
+        h.assertTrue(owner.stored(0) == before[0] && owner.stored(1) == before[1] && owner.stored(2) == before[2] && owner.totalPlates() == 1
             && owner.heads().stream().allMatch(ElectrodeHeadBlockEntity::lowered), "Reload does not copy or add contents and keeps the heads lowered");
         var head = owner.heads().getFirst().getBlockPos();h.getLevel().setBlock(head, Blocks.AIR.defaultBlockState(), 3);
         h.assertTrue(!owner.validate(), "A missing electrode head stops the stack from forming");
-        h.getLevel().setBlock(head, CEElectrolysis.HEAD.get().defaultBlockState(), 3);h.assertTrue(owner.validate(), "A head set back on the cell reforms the stack");
+        h.getLevel().setBlock(head, CEElectrolysis.HEAD.get().defaultBlockState(), 3);owner = (ElectrodeHeadBlockEntity) h.getLevel().getBlockEntity(head);h.assertTrue(owner.validate(), "A head set back on the cell reforms the stack");
         var end = owner.structure().minimum().south();
-        h.getLevel().setBlock(end, CEElectrolysis.CONTROLLER.get().defaultBlockState().setValue(ElectrolysisControllerBlock.FACING, Direction.SOUTH), 3);
-        h.assertTrue(!owner.validate(), "Second panel is rejected");
-        h.getLevel().setBlock(end, Blocks.AIR.defaultBlockState(), 3);h.assertTrue(owner.validate(), "Removing the duplicate permits reforming");
+        h.getLevel().setBlock(end, CEElectrolysis.CELL.get().defaultBlockState(), 3);
+        h.assertTrue(!owner.validate(), "Uncovered extension is rejected");
+        h.getLevel().setBlock(end, Blocks.AIR.defaultBlockState(), 3);h.assertTrue(owner.validate(), "Removing the extension permits reforming");
         var removed = owner.cells().getLast().getBlockPos();
         h.getLevel().setBlock(removed, Blocks.AIR.defaultBlockState(), 3);
         owner.step();h.assertTrue(owner.running() == 0 && !owner.validate(), "A missing cross-section cell stops electrolysis immediately");
@@ -215,7 +217,7 @@ public class ElectrolysisCellGameTests {
     }
 
     @GameTest(template = "test_reactor")
-    public static void ninthSectionAndExtraPanelUnitsAreRejectedWithoutMovingStoredFluid(GameTestHelper h) {
+    public static void ninthSectionIsRejectedAtEitherEndWithoutMovingStoredFluid(GameTestHelper h) {
         var owner = assemble(h.getLevel(), h.absolutePos(new BlockPos(3, 1, 3)), 8, Direction.NORTH);
         feed(owner, new FluidStack(Fluids.WATER, 2345));
         var retained = owner.cells();
@@ -224,9 +226,9 @@ public class ElectrolysisCellGameTests {
         h.assertTrue(!owner.validate() && retained.stream().mapToInt(cell -> cell.tanks.getFirst().getFluidAmount()).sum() == 2345, "Nine sections cannot form or transfer storage");
         h.getLevel().setBlock(next, Blocks.AIR.defaultBlockState(), 3);
         h.assertTrue(owner.validate() && owner.stored(0) == 2345, "Eight sections recover the original material ledger");
-        var extra = owner.getBlockPos().above(2);
-        h.getLevel().setBlock(extra, CEElectrolysis.CONTROLLER.get().defaultBlockState(), 3);
-        h.assertTrue(!owner.validate(), "A third row of panel units is not an alternate controller");h.succeed();
+        var extra = owner.getBlockPos().below().north();
+        h.getLevel().setBlock(extra, CEElectrolysis.CELL.get().defaultBlockState(), 3);
+        h.assertTrue(!owner.validate(), "An extension needs a head");h.succeed();
     }
 
     @GameTest(template = "test_petrochemical")
@@ -324,46 +326,16 @@ public class ElectrolysisCellGameTests {
         h.assertTrue(restored != null && restored.tanks.getFirst().getFluidAmount() == 321 && replacement.isEmpty(), "Replacing the mined block restores its 321 mB and consumes the dropped item once");h.succeed();
     }
 
-    private static net.minecraft.world.InteractionResult press(GameTestHelper h, net.minecraft.world.entity.player.Player player, BlockPos part, double across, double height) {
-        var facing = h.getLevel().getBlockState(part).getValue(ElectrolysisControllerBlock.FACING);
-        double x = switch (facing) { case NORTH -> 1-across;case SOUTH -> across;case EAST -> 1;default -> 0; };
-        double z = switch (facing) { case WEST -> across;case EAST -> 1-across;case SOUTH -> 1;default -> 0; };
-        var hit = new net.minecraft.world.phys.BlockHitResult(new net.minecraft.world.phys.Vec3(part.getX()+x,part.getY()+height,part.getZ()+z),facing,part,false);
-        return h.getLevel().getBlockState(part).useWithoutItem(h.getLevel(), player, hit);
-    }
-
     @GameTest(template = "test_petrochemical")
-    public static void upperButtonsAndFineDialControlTheRealLoad(GameTestHelper h) {
-        var owner = one(h);feed(owner,new FluidStack(Fluids.WATER,300));
-        var player = h.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,ItemStack.EMPTY);
-        var controls = owner.structure().controls();var buttons = controls.get(1);var dial = controls.get(0);
-        h.assertTrue(press(h,player,buttons,.25,.8)==net.minecraft.world.InteractionResult.PASS,"The voltmeter is read-only");
-        h.assertTrue(press(h,player,buttons,2.45/16,6.15/16)==net.minecraft.world.InteractionResult.PASS,"The removed preset switches do not remain interactive");
-        press(h,player,buttons,.75,3.4/16);owner.step();
-        h.assertTrue(!owner.enabled() && owner.resistance()==0,"STOP disconnects the shared load");
-        press(h,player,buttons,.25,3.4/16);owner.step();
-        h.assertTrue(owner.enabled() && owner.resistance()>0,"START connects the shared load");
-        press(h,player,dial,7/16d,7/16d);
-        h.assertTrue(owner.limit()==99,"Turning the dial left changes the setting by one percent");
-        player.setShiftKeyDown(true);press(h,player,dial,7/16d,7/16d);
-        h.assertTrue(owner.limit()==89,"Sneaking turns the dial ten percent at a time");
-        owner.selectLoad(1);press(h,player,dial,7/16d,7/16d);h.assertTrue(owner.limit()==1,"The lower stop is one percent");
-        owner.selectLoad(100);press(h,player,dial,9/16d,7/16d);h.assertTrue(owner.limit()==100,"The upper stop is one hundred percent");
-        player.setShiftKeyDown(false);owner.selectLoad(38);press(h,player,dial,7/16d,7/16d);
-        h.assertTrue(owner.limit()==37 && Math.abs(owner.resistance()* .37-160)<.00001,"A non-preset 37 percent setting controls actual circuit resistance");
-        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,CEElectrolysis.CONTROLLER.toStack());
-        h.assertTrue(press(h,player,dial,9/16d,7/16d)==net.minecraft.world.InteractionResult.PASS && owner.limit()==37,"Building and wiring cannot turn the dial");
-        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,ItemStack.EMPTY);
-        run(owner,100,400);
-        h.assertTrue(owner.stored(0)==189 && owner.stored(1)==74 && owner.stored(2)==37 && Math.abs(owner.consumed()-1850)<.001,
-            "37 percent produces 37 paid cycles and conserves water, both gases and 1850 J");
-        var saved=owner.saveWithoutMetadata(h.getLevel().registryAccess());owner.loadWithComponents(saved,h.getLevel().registryAccess());owner.validate();
-        h.assertTrue(owner.limit()==37 && Math.abs(owner.consumed()-1850)<.001,"Saving retains the exact fine setting and consumed work");
-        saved.putBoolean("EmergencyStop",true);saved.putBoolean("Enabled",true);
-        owner.loadWithComponents(saved,h.getLevel().registryAccess());owner.validate();
-        h.assertTrue(!owner.enabled() && owner.resistance()==0,"An old emergency-stop save stays stopped after its removed button is retired");
-        press(h,player,buttons,.25,3.4/16);
-        h.assertTrue(owner.enabled() && owner.resistance()>0,"The new START button can restart that safely migrated save");
+    public static void headOperatesWithoutPanel(GameTestHelper h) {
+        var owner = one(h);
+        var player = h.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+        var head = owner.heads().getFirst();
+        head.use(ItemStack.EMPTY, player);
+        h.assertTrue(!owner.enabled(), "Empty hand raises the rack");
+        turn(head, 17);
+        head.use(ItemStack.EMPTY, player);
+        h.assertTrue(owner.enabled(), "Empty hand lowers the rack");
         h.succeed();
     }
 
@@ -377,16 +349,16 @@ public class ElectrolysisCellGameTests {
     @GameTest(template = "test_petrochemical")
     public static void aComparatorReadsHowFullTheElectrodeRacksAre(GameTestHelper h) {
         var owner = one(h);owner.step();
-        BlockPos panel = owner.structure().controls().get(1);
+        BlockPos panel = owner.structure().terminal();
         var state = h.getLevel().getBlockState(panel);
         h.assertTrue(state.hasAnalogOutputSignal() && state.getAnalogOutputSignal(h.getLevel(), panel) == 1, "One plate of sixteen reads 1 of 15: " + state.getAnalogOutputSignal(h.getLevel(), panel));
         owner.setRunning(false);for (var head : owner.heads()) turn(head, 17);load(owner, 16);
         owner.electrodeInventoryChanged();owner.step();
-        h.assertTrue(owner.plates() == owner.plateCapacity() && state.getAnalogOutputSignal(h.getLevel(), panel) == 15, "Full racks read 15: " + owner.plates() + "/" + owner.plateCapacity());
+        h.assertTrue(owner.totalPlates() == owner.plateCapacity() && state.getAnalogOutputSignal(h.getLevel(), panel) == 15, "Full racks read 15: " + owner.totalPlates() + "/" + owner.plateCapacity());
         for (var head : owner.heads()) head.electrodes.extractItem(0, 64, false);
         owner.electrodeInventoryChanged();owner.step();
         owner.setRunning(true);owner.step();
-        h.assertTrue(owner.plates() == 0 && state.getAnalogOutputSignal(h.getLevel(), panel) == 0 && owner.status().equals("plates"), "With no electrode left the signal is 0 and the cell stops: " + owner.status());
+        h.assertTrue(owner.totalPlates() == 0 && state.getAnalogOutputSignal(h.getLevel(), panel) == 0 && owner.status().equals("plates"), "With no electrode left the signal is 0 and the cell stops: " + owner.status());
         h.succeed();
     }
 }

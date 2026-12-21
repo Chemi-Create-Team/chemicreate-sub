@@ -61,7 +61,7 @@ public final class MalformedDataGameTests {
         reactor.loadWithComponents(reactorTag, h.getLevel().registryAccess());
         h.assertTrue(Float.isFinite(reactor.progress()), "The chemical reactor rejects NaN progress");
 
-        var electrolysis = new net.createkombinat.block.entity.ElectrolysisControllerBlockEntity(BlockPos.ZERO, CEElectrolysis.CONTROLLER.get().defaultBlockState());
+        var electrolysis = new net.createkombinat.block.entity.ElectrodeHeadBlockEntity(BlockPos.ZERO, CEElectrolysis.HEAD.get().defaultBlockState());
         var malformed = new CompoundTag();malformed.putDouble("Joules", Double.POSITIVE_INFINITY);malformed.putDouble("Consumed", Double.NaN);malformed.putInt("Limit", Integer.MAX_VALUE);
         electrolysis.loadWithComponents(malformed, h.getLevel().registryAccess());
         h.assertTrue(electrolysis.joules() == 0 && electrolysis.consumed() == 0 && electrolysis.limit() == 100, "Invalid saved electrical energy is rejected and the physical duty setting remains bounded");

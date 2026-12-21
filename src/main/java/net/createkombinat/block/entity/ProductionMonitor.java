@@ -51,7 +51,7 @@ public final class ProductionMonitor extends BlockEntityBehaviour {
         if (id == null || !id.getNamespace().equals(CreateKombinat.MOD_ID)) return false;
         return switch (id.getPath()) {
             case "stainless_boiler", "entrained_gasifier", "stirred_tank", "covered_stirred_tank", "reactor_machine", "reaction_tower", "ammonia_separator", "fractionating_column",
-                "electrolysis_cell_controller", "wet_process_drive", "cubic_press",
+                "electrolysis_electrode_head", "wet_process_drive", "cubic_press",
                 "steam_turbine", "centrifugal_turbomachine", "natural_draft_cooling_tower", "condenser_waterbox",
                 "cooler_radiator", "open_cooling_radiator",
                 "absorption_tower" -> true;

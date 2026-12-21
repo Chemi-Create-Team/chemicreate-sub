@@ -32,7 +32,6 @@
     "create_kombinat:flare_tip",
     "create_kombinat:gas_holder",
     "create_kombinat:electrolysis_cell",
-    "create_kombinat:electrolysis_cell_controller",
     "create_kombinat:fluid_heat_exchanger",
     "create_kombinat:heat_exchanger_controller",
     "create_kombinat:tubular_reactor",

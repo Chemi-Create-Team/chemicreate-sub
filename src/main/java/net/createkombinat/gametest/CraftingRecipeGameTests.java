@@ -36,7 +36,7 @@ public class CraftingRecipeGameTests {
         "low_pressure_turbine_blade", "cooling_fan", "cubic_press");
     /** Everything the metal refining needs: stirred tank, the oxidation catalyst, absorption tower and electrolyzer. */
     private static final List<String> REFINING = List.of("reactor_impeller", "vessel_stirrer", "stirred_tank", "large_absorption_tower",
-        "oxidation_catalyst", "iron_catalyst", "electrolysis_cell", "electrolysis_cell_controller", "electrolysis_electrode_head", "asbestos_wrapped_electrode",
+        "oxidation_catalyst", "iron_catalyst", "electrolysis_cell", "electrolysis_electrode_head", "asbestos_wrapped_electrode",
         "sulfur_dust", "stainless_steel_pipe");
 
     private static boolean ours(RecipeHolder<?> holder) { return holder.id().getNamespace().equals(CreateKombinat.MOD_ID); }

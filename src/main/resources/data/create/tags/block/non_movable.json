@@ -11,7 +11,6 @@
     "create_kombinat:centrifugal_compressor",
     "create_kombinat:centrifugal_compressor_part",
     "create_kombinat:electrolysis_cell",
-    "create_kombinat:electrolysis_cell_controller",
     "create_kombinat:fluid_heat_exchanger",
     "create_kombinat:heat_exchanger_controller",
     "create_kombinat:facility_constructor",

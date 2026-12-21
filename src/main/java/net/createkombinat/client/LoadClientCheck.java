@@ -175,9 +175,8 @@ final class LoadClientCheck {
             BlockPos low = origin.offset(i * 4, 0, j * 4);
             level.setBlock(low, CEElectrolysis.CELL.get().defaultBlockState(), 3);
             level.setBlock(low.above(), CEElectrolysis.HEAD.get().defaultBlockState(), 3);
-            for (int y = 0; y < 2; y++) level.setBlock(low.north().above(y), CEElectrolysis.CONTROLLER.get().defaultBlockState(), 3);
             later(() -> {
-                var owner = (net.createkombinat.block.entity.ElectrolysisControllerBlockEntity)level.getBlockEntity(low.north());
+                var owner = (net.createkombinat.block.entity.ElectrolysisControllerBlockEntity)level.getBlockEntity(low.above());
                 owner.validate();
                 if (level.getBlockEntity(low.above()) instanceof net.createkombinat.block.entity.ElectrodeHeadBlockEntity head) head.electrodes.insertItem(0, CEElectrolysis.ELECTRODE_PLATE.toStack(8), false);
                 fill(level, low, Direction.DOWN, new FluidStack(Fluids.WATER, 1000));

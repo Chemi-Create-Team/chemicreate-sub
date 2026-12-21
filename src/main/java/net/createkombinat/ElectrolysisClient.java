@@ -96,7 +96,6 @@ public class ElectrolysisClient {
         event.registerBlockEntityRenderer(net.createkombinat.registry.CEBattery.TERMINAL_ENTITY.get(), net.createkombinat.client.BatteryTerminalRenderer::new);
         event.registerBlockEntityRenderer(net.createkombinat.registry.CEElectrolysis.CELL_ENTITY.get(), net.createkombinat.client.ElectrolysisCellRenderer::new);
         event.registerBlockEntityRenderer(net.createkombinat.registry.CEElectrolysis.HEAD_ENTITY.get(), net.createkombinat.client.ElectrodeHeadRenderer::new);
-        event.registerBlockEntityRenderer(net.createkombinat.registry.CEElectrolysis.CONTROLLER_ENTITY.get(), net.createkombinat.client.ElectrolysisControllerRenderer::new);
         event.registerBlockEntityRenderer(net.createkombinat.registry.CEHeating.SMART_PIPE_ENTITY.get(),net.createkombinat.client.SmartControlPipeRenderer::new);
         event.registerBlockEntityRenderer(net.createkombinat.registry.CEHeating.PANEL_ENTITY.get(),net.createkombinat.client.InstrumentPanelRenderer::new);
         event.registerBlockEntityRenderer(net.createkombinat.registry.CEHeating.INSTRUMENT_BOARD_ENTITY.get(),net.createkombinat.client.InstrumentBoardRenderer::new);

@@ -1,7 +1,6 @@
 package net.createkombinat.block.entity;
 
 import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
-import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 import java.util.List;
 import net.createkombinat.chemistry.ElectrolysisProcess;
@@ -27,10 +26,9 @@ import net.neoforged.neoforge.items.ItemStackHandler;
  * Carries one top cell's electrode plates, the asbestos diaphragm and the metal won on them. The rack travels by itself between raised (0)
  * and lowered (1); the stack runs only with every rack lowered, and plates and metal change hands only with the rack raised.
  */
-public class ElectrodeHeadBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation {
+public class ElectrodeHeadBlockEntity extends ElectrolysisControllerBlockEntity implements IHaveGoggleInformation {
     /** Travel per tick: a full stroke takes 16 ticks. */
     private static final float STROKE = 1 / 16f;
-    private BlockPos controller;
     private boolean lower;
     private float position, previousPosition;
 
@@ -56,7 +54,7 @@ public class ElectrodeHeadBlockEntity extends SmartBlockEntity implements IHaveG
         @Override protected void onContentsChanged(int slot) { changed(); }
     };
 
-    public ElectrodeHeadBlockEntity(BlockPos pos, BlockState state) { super(CEElectrolysis.HEAD_ENTITY.get(), pos, state); }
+    public ElectrodeHeadBlockEntity(BlockPos pos, BlockState state) { super(pos, state); }
     @Override public void addBehaviours(List<BlockEntityBehaviour> behaviours) { }
 
     public int plates() { return electrodes.getStackInSlot(0).getCount() + electrodes.getStackInSlot(1).getCount(); }
@@ -70,16 +68,13 @@ public class ElectrodeHeadBlockEntity extends SmartBlockEntity implements IHaveG
     private void changed() { setChanged();if (level != null && !level.isClientSide) sendData(); }
 
     public void bind(BlockPos owner, boolean running) {
-        if (!owner.equals(controller)) { controller = owner;if (level != null) level.invalidateCapabilities(worldPosition); }
+        super.bind(owner);
         lower(running);
     }
     public ElectrolysisControllerBlockEntity controller() {
         return controller != null && level != null && level.hasChunkAt(controller)
             && level.getBlockEntity(controller) instanceof ElectrolysisControllerBlockEntity owner && owner.formed() ? owner : null;
     }
-    public void invalidateMachine() { var owner = controller();if (owner != null) owner.invalidateMachine(); }
-
-    /** START sends the rack down and STOP brings it up. */
     public void lower(boolean down) {
         if (lower == down) return;
         lower = down;changed();
@@ -102,6 +97,14 @@ public class ElectrodeHeadBlockEntity extends SmartBlockEntity implements IHaveG
     public ItemInteractionResult use(ItemStack stack, Player player) {
         int slot = stack.is(CEElectrolysis.ELECTRODE_PLATE.get()) ? 0 : stack.is(CEElectrolysis.NICKEL_ELECTRODE_PLATE.get()) ? 1 : stack.is(CEItems.ASBESTOS.get()) ? 2 : -1;
         if (slot < 0 && !stack.isEmpty()) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        if (stack.isEmpty() && !player.isShiftKeyDown() && (lower || products.getStackInSlot(0).isEmpty())) {
+            if (!level.isClientSide) {
+                if (controller() == null) validate();
+                var owner = controller();
+                if (owner != null) owner.setRunning(!owner.enabled());
+            }
+            return ItemInteractionResult.sidedSuccess(level.isClientSide);
+        }
         if (!raised()) {
             if (!level.isClientSide) player.displayClientMessage(Component.translatable("electrolysis.head.lowered"), true);
             return ItemInteractionResult.sidedSuccess(level.isClientSide);
@@ -150,7 +153,6 @@ public class ElectrodeHeadBlockEntity extends SmartBlockEntity implements IHaveG
         super.write(tag, lookup, clientPacket);
         tag.put("Electrodes", electrodes.serializeNBT(lookup));tag.put("Products", products.serializeNBT(lookup));
         tag.putBoolean("Lower", lower);tag.putFloat("Position", position);
-        if (controller != null) tag.putLong("Controller", controller.asLong());
     }
     @Override protected void read(CompoundTag tag, HolderLookup.Provider lookup, boolean clientPacket) {
         super.read(tag, lookup, clientPacket);
@@ -165,7 +167,6 @@ public class ElectrodeHeadBlockEntity extends SmartBlockEntity implements IHaveG
         lower = tag.getBoolean("Lower");
         float saved = tag.getFloat("Position");position = Float.isFinite(saved) ? Math.clamp(saved, 0, 1) : 0;
         if (!clientPacket) previousPosition = position;
-        controller = tag.contains("Controller") ? BlockPos.of(tag.getLong("Controller")) : null;
     }
 
     @Override public boolean addToGoggleTooltip(List<Component> tooltip, boolean sneaking) {

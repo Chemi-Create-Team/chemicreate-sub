@@ -15,7 +15,6 @@ import com.simibubi.create.content.processing.burner.BlazeBurnerBlock;
 import com.simibubi.create.content.processing.recipe.HeatCondition;
 import net.createkombinat.block.ElectrodeHeadBlock;
 import net.createkombinat.block.ElectrolysisCellBlock;
-import net.createkombinat.block.ElectrolysisControllerBlock;
 import net.createkombinat.block.entity.AmmoniaSeparatorBlockEntity;
 import net.createkombinat.block.entity.CentrifugalTurbomachineBlockEntity;
 import net.createkombinat.block.entity.ElectrolysisControllerBlockEntity;
@@ -368,8 +367,6 @@ final class GunpowderPlant {
     static void cell(BlockPos at) {
         plant.put(at, CEElectrolysis.CELL.get().defaultBlockState().setValue(ElectrolysisCellBlock.AXIS, Direction.Axis.Z));
         plant.put(at.above(), CEElectrolysis.HEAD.get().defaultBlockState().setValue(ElectrodeHeadBlock.AXIS, Direction.Axis.Z));
-        for (int y = 0; y < 2; y++)
-            plant.put(at.north().above(y), CEElectrolysis.CONTROLLER.get().defaultBlockState().setValue(ElectrolysisControllerBlock.FACING, Direction.NORTH));
         BlockPos brush = at.offset(4, 1, -3), rotor = brush.east();
         if (dieselDriven) plant.put(brush.west(), AllBlocks.SHAFT.getDefaultState().setValue(BlockStateProperties.AXIS, Direction.Axis.X));
         else plant.motor(brush.west(), Direction.EAST, 256);
@@ -386,10 +383,10 @@ final class GunpowderPlant {
         var wiring = InfrastructureSavedData.load(level);
         var player = FakePlayerFactory.getMinecraft(level);
         player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
-        BlockPos at = cell[0], brush = cell[1], panel = at.north().above();
+        BlockPos at = cell[0], brush = cell[1], panel = at.above();
         var rack = level.getCapability(Capabilities.ItemHandler.BLOCK, at.above(), Direction.UP);
         PlaytestPlant.require(rack != null && rack.insertItem(1, new ItemStack(CEElectrolysis.NICKEL_ELECTRODE_PLATE.get(), 16), false).isEmpty(), "Sixteen nickel plates fill the head");
-        var controller = (ElectrolysisControllerBlockEntity) level.getBlockEntity(at.north());
+        var controller = (ElectrolysisControllerBlockEntity) level.getBlockEntity(at.above());
         PlaytestPlant.require(controller.validate(), "The electrolysis cell forms: " + controller.status());
         for (int terminal = 0; terminal < 2; terminal++) wiring.connect(new InWorldNode(terminal, brush), new InWorldNode(terminal, panel), copper);
         level.getBlockState(panel).useWithoutItem(level, player, new BlockHitResult(Vec3.atLowerCornerOf(panel).add(.75, .21, 0), Direction.NORTH, panel, false));

@@ -21,7 +21,6 @@ import net.createkombinat.gametest.AbsorptionTowerGameTests;
 import net.createkombinat.registry.CETransport;
 import net.minecraft.network.chat.Component;
 import net.createkombinat.block.ElectrolysisCellBlock;
-import net.createkombinat.block.ElectrolysisControllerBlock;
 import net.createkombinat.block.WetProcessStructure;
 import net.createkombinat.block.entity.BatteryTerminalBlockEntity;
 import net.createkombinat.block.entity.ElectrolysisControllerBlockEntity;
@@ -258,14 +257,12 @@ public final class BatteryPlaytestWorld {
     private static void cell(ServerLevel level, BlockPos cell, double volts, BlockPos battery) {
         plant.put(cell, CEElectrolysis.CELL.get().defaultBlockState().setValue(ElectrolysisCellBlock.AXIS, Direction.Axis.Z));
         plant.put(cell.above(), CEElectrolysis.HEAD.get().defaultBlockState().setValue(ElectrodeHeadBlock.AXIS, Direction.Axis.Z));
-        for (int y = 0; y < 2; y++)
-            plant.put(cell.north().above(y), CEElectrolysis.CONTROLLER.get().defaultBlockState().setValue(ElectrolysisControllerBlock.FACING, Direction.NORTH));
-        var panel = cell.north().above();
+        var panel = cell.above();
         wire(battery, panel, volts);
         LATER.add(new Object[] {"ステンレス鉢の始動 " + cell.toShortString(), (Part) l -> {
             var rack = l.getCapability(Capabilities.ItemHandler.BLOCK, cell.above(), Direction.UP);
             if (rack == null || !rack.insertItem(1, CEElectrolysis.NICKEL_ELECTRODE_PLATE.toStack(), false).isEmpty()) throw new IllegalStateException("The nickel plate does not fit the head");
-            var owner = (ElectrolysisControllerBlockEntity) l.getBlockEntity(cell.north());
+            var owner = (ElectrolysisControllerBlockEntity) l.getBlockEntity(cell.above());
             if (!owner.validate()) throw new IllegalStateException("The stainless steel basin does not form: " + owner.status());
             var player = FakePlayerFactory.getMinecraft(l);
             player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);

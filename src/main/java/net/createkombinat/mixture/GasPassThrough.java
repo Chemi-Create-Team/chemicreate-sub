@@ -30,7 +30,7 @@ public final class GasPassThrough extends BlockEntityBehaviour {
                 net.createkombinat.registry.CEReactor.ENTITY.get(), net.createkombinat.registry.CEReactor.ABSORPTION_ENTITY.get(),
                 net.createkombinat.registry.CETransport.STIRRED_TANK_ENTITY.get(), net.createkombinat.registry.CETransport.COVERED_STIRRED_TANK_ENTITY.get(), net.createkombinat.registry.CETransport.REACTION_TOWER_ENTITY.get(),
                 net.createkombinat.registry.CETransport.AMMONIA_SEPARATOR_ENTITY.get(), net.createkombinat.registry.CEDistillation.COLUMN_ENTITY.get(),
-                net.createkombinat.registry.CEElectrolysis.CONTROLLER_ENTITY.get(),
+                net.createkombinat.registry.CEElectrolysis.HEAD_ENTITY.get(),
                 net.createkombinat.registry.CEProcessBlocks.COOLER_RADIATOR_DRIVE.get(),
                 net.createkombinat.registry.CEGasifier.PART.get(),net.createkombinat.registry.CEWetProcessing.DRIVE_ENTITY.get()),
                 ADDON.stream().map(java.util.function.Supplier::get)).toList())

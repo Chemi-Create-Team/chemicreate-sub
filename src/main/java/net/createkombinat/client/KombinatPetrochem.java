@@ -63,7 +63,7 @@ final class KombinatPetrochem implements KombinatPlaytestWorld.Section {
     private static final List<BlockPos> HOPPERS = List.of(COAGULATOR.offset(2, -1, 0), COAGULATOR.offset(3, -1, 0), COAGULATOR.offset(4, -1, 0));
     // The diesel engines west of the ammonia area (the gearbox column that joins them is ENGINES long, an engine on every second gearbox) and the controller of the electrolysis cell they power, which the ammonia line builds.
     private static final int ENGINES = 10;
-    private static final BlockPos ENGINE = at(-3, 1, -21), CELL_CONTROLLER = at(24, 1, -10);
+    private static final BlockPos ENGINE = at(-3, 1, -21), CELL_CONTROLLER = at(24, 2, -9);
     private final List<BlockPos> sources = new ArrayList<>();
     private ReactorMachineBlockEntity cooler;
     private final java.util.Map<String, FractionatingColumnBlockEntity> columns = new java.util.LinkedHashMap<>();

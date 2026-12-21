@@ -7,7 +7,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import net.createkombinat.block.ElectrolysisCellBlock;
-import net.createkombinat.block.ElectrolysisControllerBlock;
+import net.createkombinat.block.ElectrodeHeadBlock;
 import net.createkombinat.block.ElectrolysisStructure;
 import net.createkombinat.chemistry.ElectrolysisProcess;
 import net.createkombinat.client.GoggleSpec;
@@ -26,9 +26,9 @@ import net.neoforged.neoforge.fluids.FluidStack;
 import static net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE;
 import static net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.SIMULATE;
 
-/** One end-panel owner commits whole batches against finite fluid, electrode and electrical inventories, and sends the electrode heads up and down. */
+/** The first head commits whole batches against finite fluid, electrode and electrical inventories, and sends the electrode heads up and down. */
 public class ElectrolysisControllerBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation, GoggleSpec.Source {
-    private BlockPos controller;
+    protected BlockPos controller;
     private ElectrolysisStructure structure;
     private List<ElectrolysisCellBlockEntity> cells = List.of();
     private List<ElectrodeHeadBlockEntity> heads = List.of();
@@ -37,22 +37,21 @@ public class ElectrolysisControllerBlockEntity extends SmartBlockEntity implemen
     private boolean electrodeInventoryDirty = true, cachedIntact;
     private long checkedAt = Long.MIN_VALUE;
     private int limit = 100, running, plates, nickel;
-    private int cathodeRate, anodeRate, sodaRate, metalRate, recoveredAcidRate, pressTicks;
-    private boolean pressedStart;
+    private int cathodeRate, anodeRate, sodaRate, metalRate, recoveredAcidRate;
     private double joules, watts, volts, consumed;
     private volatile double suppliedVoltsSquared, suppliedOhms;
     private volatile long suppliedAt = Long.MIN_VALUE;
     private String status = "structure";
 
     public ElectrolysisControllerBlockEntity(BlockPos pos, BlockState state) {
-        super(CEElectrolysis.CONTROLLER_ENTITY.get(), pos, state);
+        super(CEElectrolysis.HEAD_ENTITY.get(), pos, state);
         setLazyTickRate(20);
     }
     @Override public void addBehaviours(List<BlockEntityBehaviour> behaviours) { }
     public boolean isMaster() { return controller == null || controller.equals(worldPosition); }
     public ElectrolysisControllerBlockEntity master() {
         if (isMaster()) return this;
-        return level != null && level.hasChunkAt(controller) && level.getBlockEntity(controller) instanceof ElectrolysisControllerBlockEntity owner ? owner : null;
+        return level != null && level.hasChunkAt(controller) && level.getBlockEntity(controller) instanceof ElectrolysisControllerBlockEntity owner && owner.isMaster() ? owner : null;
     }
     public boolean formed() { return structure != null; }
     public boolean intact() {
@@ -64,7 +63,7 @@ public class ElectrolysisControllerBlockEntity extends SmartBlockEntity implemen
     public List<ElectrolysisCellBlockEntity> cells() { return cells; }
     public List<ElectrodeHeadBlockEntity> heads() { return heads; }
     public int running() { return running; }
-    public int plates() { return plates; }
+    public int totalPlates() { return plates; }
     public int plateCapacity() { return heads.size() * ElectrolysisProcess.PLATES_PER_HEAD; }
     public int limit() { return limit; }
     public boolean enabled() { return enabled; }
@@ -74,7 +73,6 @@ public class ElectrolysisControllerBlockEntity extends SmartBlockEntity implemen
     public int metalRate() { return metalRate; }
     public int recoveredAcidRate() { return recoveredAcidRate; }
     public int metalStored() { return heads.stream().mapToInt(head -> head.products.getStackInSlot(0).getCount()).sum(); }
-    public boolean pressed(boolean start) { return pressTicks > 0 && pressedStart == start; }
     public double watts() { return watts; }
     public double volts() { return volts; }
     public double amps() { return volts > 0 ? watts / volts : 0; }
@@ -88,12 +86,18 @@ public class ElectrolysisControllerBlockEntity extends SmartBlockEntity implemen
 
     public void bind(BlockPos owner) {
         if (owner.equals(controller)) return;
+        if (!owner.equals(worldPosition)) { structure = null;cells = List.of();heads = List.of(); }
+        if (level != null) level.invalidateCapabilities(worldPosition);
         controller = owner;setChanged();sendData();
     }
 
     public boolean validate() {
         var shape = ElectrolysisStructure.find(level, worldPosition);
-        if (shape == null) { invalidateMachine();return false; }
+        if (shape == null) {
+            if (isMaster()) invalidateMachine();
+            else if (master() == null || !master().intact() || !master().structure.heads().contains(worldPosition)) bind(worldPosition);
+            return false;
+        }
         var owner = (ElectrolysisControllerBlockEntity) level.getBlockEntity(shape.panel());
         var parts = new ArrayList<ElectrolysisCellBlockEntity>();
         for (var at : shape.cells()) {
@@ -124,7 +128,9 @@ public class ElectrolysisControllerBlockEntity extends SmartBlockEntity implemen
     public void dropCharge() { joules = 0; }
     @Override public void lazyTick() {
         super.lazyTick();
-        if (level != null && !level.isClientSide && (isMaster() || master() == null) && !intact()) validate();
+        if (level == null || level.isClientSide) return;
+        var owner = master();
+        if (owner == null || !owner.intact() || !owner.structure.heads().contains(worldPosition)) validate();
     }
 
     private boolean ready() {
@@ -212,7 +218,6 @@ public class ElectrolysisControllerBlockEntity extends SmartBlockEntity implemen
         super.tick();
         if (level == null || level.isClientSide || !isMaster()) return;
         step();
-        if (pressTicks > 0) pressTicks--;
         if (level.getGameTime() % 10 == 0) {
             var snapshot = writeClient(new CompoundTag(), level.registryAccess());
             if (!snapshot.equals(lastClientState)) { lastClientState = snapshot;setChanged();sendData(); }
@@ -301,7 +306,7 @@ public class ElectrolysisControllerBlockEntity extends SmartBlockEntity implemen
         owner.enabled = start;
         for (var head : owner.heads) head.lower(start);
         owner.setChanged();
-        owner.pressedStart = start;owner.pressTicks = 8;owner.sendData();
+        owner.sendData();
         level.playSound(null, worldPosition, SoundEvents.LEVER_CLICK, SoundSource.BLOCKS, .6f, start ? .7f : .55f);
     }
 
@@ -313,7 +318,6 @@ public class ElectrolysisControllerBlockEntity extends SmartBlockEntity implemen
         tag.putString("Status", status);tag.putInt("Running", running);tag.putInt("Plates", plates);tag.putInt("Nickel", nickel);
         tag.putDouble("Watts", watts);tag.putDouble("Volts", volts);
         tag.putInt("CathodeRate", cathodeRate);tag.putInt("AnodeRate", anodeRate);tag.putInt("SodaRate", sodaRate);tag.putInt("MetalRate", metalRate);tag.putInt("RecoveredAcidRate", recoveredAcidRate);
-        tag.putBoolean("PressedStart", pressedStart);tag.putInt("PressTicks", pressTicks);
         if (formed()) { tag.putInt("Length", structure.length());tag.putLong("Minimum", structure.minimum().asLong()); }
     }
 
@@ -328,15 +332,14 @@ public class ElectrolysisControllerBlockEntity extends SmartBlockEntity implemen
         status = tag.getString("Status");running = tag.getInt("Running");plates = tag.getInt("Plates");nickel = tag.getInt("Nickel");
         watts = tag.getDouble("Watts");volts = tag.getDouble("Volts");
         cathodeRate = tag.getInt("CathodeRate");anodeRate = tag.getInt("AnodeRate");sodaRate = tag.getInt("SodaRate");metalRate = tag.getInt("MetalRate");recoveredAcidRate = tag.getInt("RecoveredAcidRate");
-        pressedStart = tag.getBoolean("PressedStart");pressTicks = tag.getInt("PressTicks");
         if (tag.contains("Length")) {
-            var facing = getBlockState().getValue(ElectrolysisControllerBlock.FACING);
+            var facing = ElectrodeHeadBlock.endFace(getBlockState());
             var minimum = BlockPos.of(tag.getLong("Minimum"));
             int length = Math.clamp(tag.getInt("Length"), 1, ElectrolysisStructure.MAX_LENGTH);
             var positions = new ArrayList<BlockPos>();
             for (int n = 0; n < length; n++) positions.add(minimum.relative(facing.getAxis() == net.minecraft.core.Direction.Axis.X ? net.minecraft.core.Direction.EAST : net.minecraft.core.Direction.SOUTH, n));
             var racks = ElectrolysisStructure.heads(positions);
-            structure = new ElectrolysisStructure(worldPosition, facing, minimum, length, List.copyOf(positions), List.of(worldPosition, worldPosition.above()), racks);
+            structure = new ElectrolysisStructure(worldPosition, facing, minimum, length, List.copyOf(positions), List.of(worldPosition), racks);
             cells = positions.stream().map(pos -> level.getBlockEntity(pos)).filter(be -> be instanceof ElectrolysisCellBlockEntity)
                 .map(be -> (ElectrolysisCellBlockEntity) be).toList();
             heads = racks.stream().map(pos -> level.getBlockEntity(pos)).filter(be -> be instanceof ElectrodeHeadBlockEntity)
