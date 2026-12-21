@@ -111,31 +111,43 @@ final class WetSurfaceClientCheck {
             throw new IllegalStateException("Missing client clarifier contents");
         var tank = ((StirredTankBlockEntity) mc.level.getBlockEntity(VESSEL)).getControllerBE();
         if (tank == null || tank.getWidth() != 3) throw new IllegalStateException("Missing client tank");
-        if (ticks == 95) {
+        if (ticks == 91) {
+            var server = mc.getSingleplayerServer();
+            server.execute(() -> {
+                var clarifier = (WetProcessBlockEntity) server.overworld().getBlockEntity(DRIVE);
+                clarifier.items.setStackInSlot(4, new ItemStack(CEWetProcessing.TAILINGS.get(), 48));
+                clarifier.sendData();
+            });
+        }
+        if (ticks == 115 || ticks == 160) {
+            if (drive.items.getStackInSlot(4).isEmpty()) throw new IllegalStateException("No settled mud");
+            Screenshot.grab(mc.gameDirectory, "wet-sediment-" + ticks + ".png", mc.getMainRenderTarget(), message -> {});
+        }
+        if (ticks == 165) {
             mc.options.fov().set(34);
             var server = mc.getSingleplayerServer();
             var id = mc.player.getUUID();
             server.execute(() -> server.getPlayerList().getPlayer(id).connection.teleport(10.5, 10, 3, 180, 69));
         }
-        if (ticks == 105 || ticks == 155) {
+        if (ticks == 175 || ticks == 225) {
             var lookup = mc.level.registryAccess();
             var tag = tank.saveWithoutMetadata(lookup);
             tag.putString("Batch", "create_kombinat:pressure_reaction/copper_leaching");
-            tag.putFloat("Progress", ticks == 105 ? 5 : 90);
+            tag.putFloat("Progress", ticks == 175 ? 5 : 90);
             tag.putInt("CycleTicks", 100);
             tank.loadWithComponents(tag, lookup);
             tank.getTankInventory().setFluid(new FluidStack(Fluids.WATER, tank.getTankInventory().getCapacity() * 4 / 5));
         }
-        if (ticks == 90 || ticks == 145 || ticks == 195) {
+        if (ticks == 90 || ticks == 215 || ticks == 265) {
             if (ticks > 90 && (!tank.leaching() || tank.liquidLayers().isEmpty())) throw new IllegalStateException("No active liquid");
-            String name = ticks == 90 ? "clarifier" : ticks == 145 ? "leach-start" : "leach-end";
+            String name = ticks == 90 ? "clarifier" : ticks == 215 ? "leach-start" : "leach-end";
             Screenshot.grab(mc.gameDirectory, "wet-" + name + ".png", mc.getMainRenderTarget(), message -> {});
         }
-        if (ticks >= 215 && (synchronizedBatch || ticks >= 480)) {
+        if (ticks >= 285 && (synchronizedBatch || ticks >= 480)) {
             mc.options.hideGui = false;
             mc.options.fov().set(originalFov);
             if (!synchronizedBatch) throw new IllegalStateException("No synchronized progression on the powered leaching tank");
-            org.slf4j.LoggerFactory.getLogger(WetSurfaceClientCheck.class).info("WET SURFACE PASS: live leaching progress and three snapshots");
+            org.slf4j.LoggerFactory.getLogger(WetSurfaceClientCheck.class).info("WET SURFACE PASS: live leaching progress and five snapshots");
             return true;
         }
         return false;

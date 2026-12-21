@@ -9,8 +9,11 @@ import net.createmod.catnip.render.FluidRenderHelper;
 import net.createkombinat.CreateKombinat;
 import net.createkombinat.block.entity.WetProcessBlockEntity;
 import net.createkombinat.registry.CEWetProcessing;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.*;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -20,6 +23,7 @@ import net.neoforged.neoforge.fluids.FluidStack;
 
 @EventBusSubscriber(modid = CreateKombinat.MOD_ID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public final class WetProcessRenderer extends KineticBlockEntityRenderer<WetProcessBlockEntity> {
+    private static final ResourceLocation SLURRY_SPRITE = CreateKombinat.location("block/wet_processing/slurry_still");
     private static final PartialModel SHAFT = part("shaft"), BRIDGE = part("bridge"), SCRAPER = part("scraper"), WELL = part("feedwell");
     private static PartialModel part(String name) { return PartialModel.of(CreateKombinat.location("block/wet_processing/" + name)); }
     public static void init() { }
@@ -45,16 +49,18 @@ public final class WetProcessRenderer extends KineticBlockEntityRenderer<WetProc
             + .125f * be.items.getStackInSlot(4).getCount() / 64));
         int sediment = 0xff000000 | WetLiquidSurface.tint(heavy, 0x594639);
         int water = dirty.isEmpty() && clear.isEmpty() ? sediment & 0xffffff : WetLiquidSurface.tint(clear, 0x91bdcf);
-        int slurry = WetLiquidSurface.tint(dirty, 0x876951);
+        int slurry = dirty.isEmpty() ? water : WetLiquidSurface.tint(dirty, 0x876951);
         float density = Math.min(1f, dirty.getAmount() / (amount * .05f));
+        float phase = (time % 240) * ((float) Math.PI * 2 / 240);
         var shape = ClarifierSurface.of(be.width());
-        var sprite = WetLiquidSurface.sprite();
+        var sprite = Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(SLURRY_SPRITE);
         pose.pushPose();pose.translate(.5, 0, .5);
         pose.mulPose(com.mojang.math.Axis.YP.rotationDegrees(-be.getBlockState().getValue(net.createkombinat.block.WetProcessDriveBlock.FACING).toYRot()));
         pose.translate(-.5, 0, -.5);
-        if (bed > bottom) shape.drawBed(buffers.getBuffer(RenderType.solid()), pose.last(), sprite, bed, sediment, light, overlay);
+        if (bed > bottom) shape.drawBed(buffers.getBuffer(RenderType.solid()), pose.last(), sprite, bed,
+            Math.min(.018f, (bed - bottom) * .25f), phase, sediment, light, overlay);
         shape.drawTop(FluidRenderHelper.getFluidBuilder(buffers), pose.last(), sprite, top + .004f,
-            angle, water, slurry, density, light, overlay);
+            phase, angle, water, slurry, density, light, overlay);
         pose.popPose();
     }
     private static void draw(PartialModel model, WetProcessBlockEntity be, PoseStack pose, MultiBufferSource buffers, int light,
