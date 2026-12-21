@@ -19,11 +19,7 @@ def texture():
     for y in range(16):
         row = bytearray([0])
         for x in range(16):
-            if x >= 8 and y < 8:
-                arrow = ['        ', '    #   ', '    ##  ', ' ###### ', '    ##  ', '    #   ', '        ', '        ']
-                value = palette[3 if arrow[y][x-8] == '#' else 0]
-                shade = rng.randint(-6,6)
-            elif y < 12:
+            if y < 12:
                 value = palette[y]
                 shade = rng.choice((-9, -5, -3, 0, 2, 4, 7))
             else:
@@ -39,10 +35,10 @@ def texture():
     (ROOT/'textures/block/pressure/regulator.png').write_bytes(raw + chunk(b'IDAT', zlib.compress(b''.join(rows))) + chunk(b'IEND', b''))
 
 
-def save(name, elements):
+def save(name, elements, textures=None):
     model = {'parent': 'minecraft:block/block', 'textures': {'particle': TEX, 'metal': TEX}, 'elements': elements}
-    if any(e.get('name') == 'Pipe' for e in elements):
-        model['textures']['pipe'] = 'create_kombinat:block/transport/stainless_steel_pipes'
+    if textures:
+        model['textures'].update(textures)
     (ROOT/f'models/{name}.json').write_text(json.dumps(model, separators=(',', ':'))+'\n')
 
 
@@ -69,46 +65,26 @@ def generate():
     texture()
     body, screw, stem = [], [], []
     smart = json.loads((ROOT/'models/block/instrument/smart_control_pipe_parts_z.json').read_text())
-    pipe = [e for e in smart['elements'] if e.get('name') in ('Pipe', 'RimLeft', 'RimRight')]
-    assert len(pipe) == 3
-    housing = box(body, [4.75, 4.8, 4.75], [11.25, 10, 11.25], 0)
-    housing['faces']['east']['uv'] = [8, 0, 16, 8]
-    housing['faces']['west']['uv'] = [16, 0, 8, 8]
-    for z in (6.35, 9.65):
-        round_part(body, 4.05, 4.81, 1.35, 2, z=z)
-        round_part(body, 3.55, 4.07, .96, 4, z=z)
-    round_part(body, 9.67, 10.17, 4.15, 2)
-    round_part(stem, 9.81, 10.71, 4.12, 8)
-    round_part(body, 10.58, 11.12, 4.9, 1)
-    for x,z in [(4.25,8),(11.75,8),(8,4.25),(8,11.75),(5.3,5.3),(10.7,5.3),(5.3,10.7),(10.7,10.7)]:
-        box(body,[x-.4,11.12,z-.4],[x+.4,11.46,z+.4],6)
-    round_part(body, 11.12, 11.62, 2.9, 0)
-    round_part(body, 11.62, 13.6, 1.94, 0)
-    round_part(body, 12, 13, 1.98, 7)
-    round_part(body, 13.6, 14, 1.6, 1)
-    round_part(body, 14, 14.25, .99, 9)
-    round_part(body, 14.25, 14.7, .81, 4)
-    box(screw, [7.64, 13.9, 7.64], [8.36, 15.5, 8.36], 10)
-    for y in [14.75,15,15.25]:
-        box(screw, [7.54,y,7.54], [8.46,y+.12,8.46], 4)
-    round_part(screw, 15.46, 16, .83, 4)
-    box(screw, [7.35,16,7.92],[8.65,16.03,8.08], 2)
-    # Lift the bonnet clear of the wider stainless pipe and wrap the casting around it.
-    for part in body + stem + screw:
-        for key in ('from', 'to'):
-            point = part[key]
-            if part is housing:
-                point[0] = 3.5 if key == 'from' else 12.5
-                point[1] = 3.75 if key == 'from' else 12.5
-            elif point[1] > 9:
-                point[1] = round(12.08 + (point[1] - 9.67) * .615, 4)
-            else:
-                point[1] -= 1.04
-    body.extend(pipe)
-    save('block/pressure/pressure_reducing_valve', body)
+    names = ('Pipe', 'RimLeft', 'RimRight', 'Body', 'BodyBottom', 'FlangeLeft', 'FlangeRight')
+    body.extend(e for e in smart['elements'] if e.get('name') in names)
+    assert len(body) == len(names)
+    textures = {f['texture'][1:]: smart['textures'][f['texture'][1:]] for e in body for f in e['faces'].values()}
+    box(body, [5,12.5,5], [11,13.55,11], 2)
+    box(stem, [5.35,13,5.35], [10.65,14.55,10.65], 9)
+    round_part(body, 14, 17.7, 3.3, 0)
+    round_part(body, 15, 16.5, 3.36, 7)
+    round_part(body, 17.7, 18.45, 2.72, 1)
+    round_part(body, 18.45, 19, 1.85, 9)
+    round_part(body, 19, 19.65, 1.52, 4)
+    box(screw, [7.35,19,7.35], [8.65,21.2,8.65], 10)
+    for y in (19.8, 20.2, 20.6):
+        box(screw, [7.2,y,7.2], [8.8,y+.16,8.8], 4)
+    box(screw, [6.45,21,6.45], [9.55,22,9.55], 4)
+    box(screw, [6.6,22,7.8], [9.4,22.04,8.2], 3)
+    save('block/pressure/pressure_reducing_valve', body, textures)
     save('block/pressure/regulator_screw', screw)
     save('block/pressure/regulator_stem', stem)
-    save('item/pressure_reducing_valve', body + screw + stem)
+    save('item/pressure_reducing_valve', body + screw + stem, textures)
 
 
 if __name__ == '__main__':

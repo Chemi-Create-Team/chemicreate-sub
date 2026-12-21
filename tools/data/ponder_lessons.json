@@ -1030,9 +1030,9 @@
     "zh_cn": "用泵从减压阀后端送入气体。"
   },
   "guide.pressure_valves.step_2": {
-    "en_us": "The arrow marks the outlet. Hold right-click on top to set absolute pressure.",
-    "ja_jp": "矢印が出口です。上面を右クリック長押しで絶対圧を設定します。",
-    "zh_cn": "箭头指向出口。长按顶部右键设置绝对压力。"
+    "en_us": "The outlet faces toward you when placed. Hold right-click on top to set absolute pressure.",
+    "ja_jp": "設置時は手前側が出口になります。上面を右クリック長押しで絶対圧を設定します。",
+    "zh_cn": "放置时出口朝向玩家。长按顶部右键设置绝对压力。"
   },
   "guide.pressure_valves.step_3": {
     "en_us": "For 237 kPa select 2 on the 100 kPa row, then 37 on the 1 kPa row.",
@@ -1040,9 +1040,9 @@
     "zh_cn": "设置237 kPa时，先在100 kPa行选2，再在1 kPa行选37。"
   },
   "guide.pressure_valves.step_4": {
-    "en_us": "Use a wrench on a pipe end to reverse flow.",
-    "ja_jp": "配管側の端面をレンチでクリックすると流れの向きが反転します。",
-    "zh_cn": "用扳手点击管道端面可反转流向。"
+    "en_us": "Use a wrench on either pipe end of the valve to reverse the outlet direction.",
+    "ja_jp": "減圧弁の配管側のどちらかの端面をレンチでクリックすると、出口の向きが反転します。",
+    "zh_cn": "用扳手点击减压阀任一管道端面可反转出口方向。"
   },
   "guide.pressure_valves.step_5": {
     "en_us": "Supply stops at the downstream tank setpoint and resumes when pressure drops.",

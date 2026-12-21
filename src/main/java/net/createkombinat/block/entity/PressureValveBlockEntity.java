@@ -60,7 +60,11 @@ public class PressureValveBlockEntity extends SmartBlockEntity implements IHaveG
 
     @Override public void addBehaviours(List<BlockEntityBehaviour> list) {
         setting = new ScrollValueBehaviour(Component.translatable(KEY + "target"), this,
-            new CenteredSideValueBoxTransform((state, face) -> face == Direction.UP)) {
+            new CenteredSideValueBoxTransform((state, face) -> face == Direction.UP) {
+                @Override protected net.minecraft.world.phys.Vec3 getSouthLocation() {
+                    return new net.minecraft.world.phys.Vec3(.5, .5, 22d / 16);
+                }
+            }) {
             // Edit a pair of digits at a time, keeping 1 kPa resolution across the whole simulation range.
             private int proposed(ValueSettings choice) {
                 int unit = switch (choice.row()) { case 1 -> 100; case 2 -> 10000; default -> 1; };
