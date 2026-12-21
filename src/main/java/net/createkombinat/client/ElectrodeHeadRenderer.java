@@ -35,7 +35,12 @@ public class ElectrodeHeadRenderer extends SafeBlockEntityRenderer<ElectrodeHead
         if (state.getValue(ElectrodeHeadBlock.AXIS) == Direction.Axis.X) { pose.translate(.5, 0, .5);pose.mulPose(Axis.YP.rotationDegrees(90));pose.translate(-.5, 0, -.5); }
         CachedBuffers.partial(CROSSHEAD, state).translate(0, CROSSHEAD_RISE, 0).light(light).renderInto(pose, solid);
         int plates = be.plates();
-        if (plates > 0) CachedBuffers.partial(PLATES.get(Math.min(16, plates) - 1), state).light(light).renderInto(pose, solid);
+        if (plates > 0) {
+            // Keep the lugs at the crosshead and the rack inside the 12 px opening above the stepped floor.
+            pose.translate(0, .25, .125);
+            pose.scale(1, .75f, .75f);
+            CachedBuffers.partial(PLATES.get(Math.min(16, plates) - 1), state).light(light).renderInto(pose, solid);
+        }
         pose.popPose();
     }
 

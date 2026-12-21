@@ -1,5 +1,8 @@
 package net.createkombinat.gametest;
 
+import com.simibubi.create.AllBlocks;
+import com.simibubi.create.AllBlockEntityTypes;
+import com.simibubi.create.content.kinetics.mixer.MechanicalMixerBlockEntity;
 import net.createkombinat.CreateKombinat;
 import net.createkombinat.block.ElectrolysisCellBlock;
 import net.createkombinat.block.ElectrodeHeadBlock;
@@ -57,6 +60,44 @@ public class ElectrolysisCellGameTests {
     public static int feed(ElectrolysisControllerBlockEntity owner, FluidStack fluid) { return owner.cells().getFirst().port(Direction.DOWN).fill(fluid, EXECUTE); }
     public static void run(ElectrolysisControllerBlockEntity owner, int ticks, double volts) {
         for (int n = 0; n < ticks; n++) { owner.supply(owner.getLevel().getGameTime(), owner.resistance(), volts * volts);owner.step(); }
+    }
+
+    @GameTest(template = "test_petrochemical")
+    public static void stainlessBasinIsNotAMixingBasin(GameTestHelper h) {
+        var at = new BlockPos(2, 1, 2);
+        var mixer = h.absolutePos(at.above(2));
+        class MixerProbe extends MechanicalMixerBlockEntity {
+            MixerProbe() { super(AllBlockEntityTypes.MECHANICAL_MIXER.get(), mixer, AllBlocks.MECHANICAL_MIXER.getDefaultState()); }
+            boolean acceptsBasin() { return getBasin().isPresent(); }
+        }
+        h.setBlock(at, AllBlocks.BASIN.get());
+        var probe = new MixerProbe();
+        probe.setLevel(h.getLevel());
+        h.assertTrue(probe.acceptsBasin(), "Mixer detects a Create basin below");
+        h.setBlock(at, CEElectrolysis.CELL.get());
+        h.assertTrue(!probe.acceptsBasin(), "Mixer must ignore a stainless electrolysis basin");
+        h.succeed();
+    }
+
+    @GameTest(template = "test_petrochemical")
+    public static void stainlessBasinJoinsThroughItsFoot(GameTestHelper h) {
+        var level = h.getLevel();
+        var pos = h.absolutePos(new BlockPos(2, 1, 2));
+        for (var side : new Direction[]{Direction.EAST, Direction.SOUTH}) {
+            var basin = CEElectrolysis.CELL.get().defaultBlockState().setValue(ElectrolysisCellBlock.AXIS, side.getAxis());
+            level.setBlockAndUpdate(pos, basin);
+            double x = side == Direction.EAST ? .98 : .5, z = side == Direction.SOUTH ? .98 : .5;
+            var end = basin.getShape(level, pos);
+            h.assertTrue(!end.toAabbs().stream().anyMatch(box -> box.contains(x, .05, z)), "Single foot is inset");
+            level.setBlockAndUpdate(pos.relative(side), basin);
+            var joined = level.getBlockState(pos).getShape(level, pos);
+            h.assertTrue(joined.toAabbs().stream().anyMatch(box -> box.contains(x, .05, z)), "The base reaches the adjoining basin");
+            h.assertTrue(joined.toAabbs().stream().noneMatch(box -> box.contains(x, .7, z)), "No internal wall");
+            level.removeBlock(pos.relative(side), false);
+            h.assertTrue(level.getBlockState(pos).getShape(level, pos).toAabbs().stream().anyMatch(box -> box.contains(x, .7, z)), "End wall returns");
+            level.removeBlock(pos, false);
+        }
+        h.succeed();
     }
 
     @GameTest(template = "test_petrochemical")

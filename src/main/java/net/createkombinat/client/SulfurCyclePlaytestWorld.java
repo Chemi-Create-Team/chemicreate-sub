@@ -73,7 +73,7 @@ import org.slf4j.LoggerFactory;
 
 /**
  * Opt-in creative flat world with the hybrid sulfur cycle piped end to end: creative tanks feed sulfur dioxide into the bottom of a
- * four-storey absorption tower and water into its top, the sulfurous acid runs from its underside to an electrolysis cell powered by a
+ * four-storey absorption tower and water into its top, the sulfurous acid runs from its underside to a stainless steel basin powered by a
  * motor-driven alternator, and the cell's hydrogen and sulfuric acid run to their tanks. Every transfer is a Create pump on a stainless line.
  * {@code -Dkombinat.sulfurCyclePlaytest} builds it, runs it until sulfuric acid collects, checks the lines and saves the world for play.
  */
@@ -195,7 +195,7 @@ public final class SulfurCyclePlaytestWorld {
 
         sign(level, new BlockPos(-5, GROUND, -2), "二酸化硫黄");
         sign(level, new BlockPos(-3, GROUND, -3), "吸収塔");
-        sign(level, new BlockPos(2, GROUND, 7), "電解セル");
+        sign(level, new BlockPos(2, GROUND, 7), "ステンレス鉢");
         sign(level, new BlockPos(-3, GROUND, 10), "水素");
         sign(level, new BlockPos(1, GROUND, 12), "硫酸");
         sign(level, new BlockPos(1, GROUND, -4), "未吸収ガス");
@@ -268,7 +268,7 @@ public final class SulfurCyclePlaytestWorld {
         var cell = (ElectrolysisControllerBlockEntity) level.getBlockEntity(CELL.north());
         var rack = level.getCapability(Capabilities.ItemHandler.BLOCK, CELL.above(), Direction.UP);
         require(rack != null && rack.insertItem(1, CEElectrolysis.NICKEL_ELECTRODE_PLATE.toStack(), false).isEmpty(), "The nickel plate fits the head");
-        require(cell.validate(), "The electrolysis cell forms: " + cell.status());
+        require(cell.validate(), "The stainless steel basin forms: " + cell.status());
         var copper = CEERegistries.WIRE_TYPE.get(ResourceLocation.fromNamespaceAndPath("electroenergetics", "copper"));
         var wiring = InfrastructureSavedData.load(level);
         for (int terminal = 0; terminal < 2; terminal++) wiring.connect(new InWorldNode(terminal, BRUSH), new InWorldNode(terminal, PANEL), copper);

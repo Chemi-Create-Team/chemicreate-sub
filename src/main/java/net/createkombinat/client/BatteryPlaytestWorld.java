@@ -72,7 +72,7 @@ import org.slf4j.LoggerFactory;
 
 /**
  * Opt-in creative flat world: one continuous plant. Lead is roasted and reduced; the sulfur dioxide goes through an absorption tower and an
- * electrolysis cell (the sulfur cycle of {@link SulfurCyclePlaytestWorld}) to sulfuric acid, which is piped to
+ * stainless steel basin (the sulfur cycle of {@link SulfurCyclePlaytestWorld}) to sulfuric acid, which is piped to
  * an open vessel for the burn test.
  * A second line leaches lead in hydrochloric acid, clarifies it and electrowins it. Other raw materials come from creative tanks
  * (oxygen, water, carbon monoxide, hydrochloric acid, electrolytes) and chests (ores, coal, soda ash).
@@ -254,7 +254,7 @@ public final class BatteryPlaytestWorld {
         plant.burner(base.below(), heat);
     }
 
-    /** An electrolysis cell with its head, controller and panel; the nickel plate and START are pressed later, as a player would. */
+    /** A stainless steel basin with its head, controller and panel; the nickel plate and START are pressed later, as a player would. */
     private static void cell(ServerLevel level, BlockPos cell, double volts, BlockPos battery) {
         plant.put(cell, CEElectrolysis.CELL.get().defaultBlockState().setValue(ElectrolysisCellBlock.AXIS, Direction.Axis.Z));
         plant.put(cell.above(), CEElectrolysis.HEAD.get().defaultBlockState().setValue(ElectrodeHeadBlock.AXIS, Direction.Axis.Z));
@@ -262,11 +262,11 @@ public final class BatteryPlaytestWorld {
             plant.put(cell.north().above(y), CEElectrolysis.CONTROLLER.get().defaultBlockState().setValue(ElectrolysisControllerBlock.FACING, Direction.NORTH));
         var panel = cell.north().above();
         wire(battery, panel, volts);
-        LATER.add(new Object[] {"電解セルの始動 " + cell.toShortString(), (Part) l -> {
+        LATER.add(new Object[] {"ステンレス鉢の始動 " + cell.toShortString(), (Part) l -> {
             var rack = l.getCapability(Capabilities.ItemHandler.BLOCK, cell.above(), Direction.UP);
             if (rack == null || !rack.insertItem(1, CEElectrolysis.NICKEL_ELECTRODE_PLATE.toStack(), false).isEmpty()) throw new IllegalStateException("The nickel plate does not fit the head");
             var owner = (ElectrolysisControllerBlockEntity) l.getBlockEntity(cell.north());
-            if (!owner.validate()) throw new IllegalStateException("The electrolysis cell does not form: " + owner.status());
+            if (!owner.validate()) throw new IllegalStateException("The stainless steel basin does not form: " + owner.status());
             var player = FakePlayerFactory.getMinecraft(l);
             player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
             l.getBlockState(panel).useWithoutItem(l, player, new BlockHitResult(Vec3.atLowerCornerOf(panel).add(.75, .21, 0), Direction.NORTH, panel, false));
@@ -293,7 +293,7 @@ public final class BatteryPlaytestWorld {
         straight(CELL, Direction.SOUTH, CELL.south(4));
         plant.put(ACID, com.simibubi.create.AllBlocks.FLUID_TANK.get().defaultBlockState());
         plant.sign(T.west(3).north(3), "吸収塔（亜硫酸）");
-        plant.sign(CELL.east(3), "電解セル→硫酸");
+        plant.sign(CELL.east(3), "ステンレス鉢→硫酸");
         plant.sign(CELL.west(5).south(2), "水素");
         plant.sign(ACID.south(2), "硫酸の母管");
         plant.sign(T.east(3).north(3), "水は塔の頂上へ");

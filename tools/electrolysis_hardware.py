@@ -240,86 +240,19 @@ def generate(assets, write):
         cube(e,[-radius+inset,-radius,z0],[radius-inset,radius,z1],material)
         for x0,x1 in ((-radius,-radius+inset),(radius-inset,radius)):cube(e,[x0,-radius+inset,z0],[x1,radius-inset,z1],material)
 
-    def turn(elements, count):
-        names = {'north':'east','east':'south','south':'west','west':'north','up':'up','down':'down'}
-        for element in elements:
-            a,b=element['from'],element['to']
-            for _ in range(count):
-                a,b=[16-b[2],a[1],a[0]],[16-a[2],b[1],b[0]]
-                element['faces']={names[k]:v for k,v in element['faces'].items()}
-            element['from'],element['to']=a,b
-        return elements
-
     def model(name,e,**extra):
         write(assets / f'models/block/electrolysis_cell/{name}.json', {'parent':'minecraft:block/block','textures':textures,
               'render_type':'minecraft:cutout','elements':e,**extra})
 
-    turns={'north':0,'east':1,'south':2,'west':3}
     outward=('down','up','north','west','east')
-    # A wall shows the tile whose joined edges match the neighbouring cells, so the frame runs around the whole machine.
-    left={'north':'east','east':'south','south':'west','west':'north'}
-    def joined(state, up, down, before, after):
-        return {'true': UP, 'false': 0}[state[up]] | {'true': DOWN, 'false': 0}[state[down]] | {'true': LEFT, 'false': 0}[state[before]] | {'true': RIGHT, 'false': 0}[state[after]]
-
-    def wall(kind, tile, axis='z'):
-        e=[]
-        if kind=='side':cube(e,[0,0,0],[16,16,2],('casing',tile),('north','south'),south='inner')
-        elif kind=='down':cube(e,[0,0,0],[16,2,16],('casing',tile),('down','up'),up='inner')
-        else:
-            # Rails run along the stack and caps close only the ends of a column, so the hatches of one column join into a single
-            # long hatch; the frame tile still follows the joined edges like the rest of the casing.
-            if axis=='z':
-                rails=((([0,14,0],[3,16,16]),'east'),(([13,14,0],[16,16,16]),'west'))
-                caps=((not tile&UP,([3,14,0],[13,16,3]),'south'),(not tile&DOWN,([3,14,13],[13,16,16]),'north'))
-            else:
-                rails=((([0,14,0],[16,16,3]),'south'),(([0,14,13],[16,16,16]),'north'))
-                caps=((not tile&LEFT,([0,14,3],[3,16,13]),'east'),(not tile&RIGHT,([13,14,3],[16,16,13]),'west'))
-            for (a,b),opening in rails:cube(e,a,b,('top',tile),('down','up',opening),down='inner',**{opening:'iron'})
-            for present,(a,b),opening in caps:
-                if present:cube(e,a,b,('top',tile),('down','up',opening),down='inner',**{opening:'iron'})
-        return e
-
-    multipart=[]
-    for kind in ('side','down'):
-        for tile in range(16):model(f'wall_{kind}_{tile}',wall(kind,tile))
-    for axis in ('x','z'):
-        for tile in range(16):model(f'wall_up_{axis}_{tile}',wall('up',tile,axis))
-    for flags in range(16):
-        state=['true' if flags>>n&1 else 'false' for n in range(4)]
-        for side in turns:
-            when={side:'false','up':state[0],'down':state[1],left[side]:state[2],left[left[left[side]]]:state[3]}
-            # The rim stays along the top edge under the electrode head, so the casing does not end in bare planks.
-            tile=joined(when,'up','down',left[side],left[left[left[side]]])&~UP
-            multipart.append({'when':when,'apply':{'model':f'{MOD}:block/electrolysis_cell/wall_side_{tile}','y':turns[side]*90}})
-        when=dict(zip(('north','south','west','east'),state))
-        multipart.append({'when':{'down':'false',**when},'apply':{'model':f"{MOD}:block/electrolysis_cell/wall_down_{joined(when,'south','north','west','east')}"}})
-        for axis in ('x','z'):
-            multipart.append({'when':{'axis':axis,**when},
-                              'apply':{'model':f"{MOD}:block/electrolysis_cell/wall_up_{axis}_{joined(when,'north','south','west','east')}"}})
-    for stale in SIDES:(assets/f'models/block/electrolysis_cell/wall_{stale}.json').unlink(missing_ok=True)
-    for stale in [f'wall_up_{n}' for n in range(16)]+['top_rails_x','top_rails_z']+[f'top_cap_{side}' for side in turns]:
-        (assets/f'models/block/electrolysis_cell/{stale}.json').unlink(missing_ok=True)
-    # Rails along the outer sides at the bottom and the top, half a pixel proud of the wall so the casing reads thick, and kept with the
-    # top rim under an electrode head: each is the light upper and dark lower rim of Create's andesite casing.
-    textures['andesite']='create:block/andesite_casing'
-    rim=lambda v:{'texture':'#andesite','uv':[0,v,16,v+2]}
-    for axis in ('x','z'):
-        for side in (('north','south') if axis=='x' else ('west','east')):
-            for edge in ('down','up'):
-                y=0 if edge=='down' else 12
-                e=[{'from':[0,y+2,-.5],'to':[16,y+4,0],'faces':{'north':rim(0),'up':rim(0),'west':rim(0),'east':rim(0)}},
-                   {'from':[0,y,-.5],'to':[16,y+2,0],'faces':{'north':rim(14),'down':rim(14),'west':rim(14),'east':rim(14)}}]
-                when={'axis':axis,side:'false',**({'down':'false'} if edge=='down' else {})}
-                name=f'rail_{axis}_{side}_{edge}';model(name,turn(e,turns[side]));multipart.append({'when':when,'apply':{'model':f'{MOD}:block/electrolysis_cell/{name}'}})
-    textures.pop('andesite')
-    for axis in ('x','z'):
-        for end in (('west','east') if axis=='x' else ('north','south')):
-            e=[]
-            for x in (0,14):
-                cube(e,[x,0,-.5],[x+2,16,0],'iron',outward)
-                for y in (2,12):cube(e,[x,y,-1],[x+2,y+2,-.5],'brass',outward)
-            model('end_'+end,turn(e,turns[end]));multipart.append({'when':{'axis':axis,end:'false'},'apply':{'model':f'{MOD}:block/electrolysis_cell/end_{end}'}})
-    write(assets/'blockstates/electrolysis_cell.json',{'multipart':multipart})
+    variants = {}
+    for axis, before, after, rotation in [('x', 'west', 'east', 0), ('z', 'north', 'south', 90)]:
+        for start, end, part in [('false', 'false', 'single'), ('false', 'true', 'start'),
+                                 ('true', 'true', 'middle'), ('true', 'false', 'end')]:
+            variants[f'axis={axis},{before}={start},{after}={end}'] = {
+                'model': f'{MOD}:block/stainless_basin/{part}', 'y': rotation}
+    write(assets/'blockstates/electrolysis_cell.json', {'variants': variants})
+    write(assets/'models/item/electrolysis_cell.json', {'parent': f'{MOD}:block/stainless_basin/single'})
     # Up to sixteen plates a head, one pixel apart, anodes and cathodes alternating with their lugs on opposite sides.
     for count in range(1,17):
         e=[]
@@ -391,8 +324,5 @@ def generate(assets, write):
     textures.pop('panel',None);textures.pop('alloy')
     write(assets/'blockstates/electrolysis_cell_controller.json',{'variants':{f'facing={face},part={part}':
         {'model':f'{MOD}:block/electrolysis_cell/controller_{part}','y':turn} for face,turn in (('north',0),('east',90),('south',180),('west',270)) for part in range(2)}})
-    e=wall('down',0)+wall('up',0,'z')
-    for side in turns:e+=turn(wall('side',0),turns[side])
-    model('item',e)
-    for name,parent in (('electrolysis_cell','item'),('electrolysis_cell_controller','controller_1'),('electrolysis_electrode_head','head')):
+    for name,parent in (('electrolysis_cell_controller','controller_1'),('electrolysis_electrode_head','head')):
         write(assets/f'models/item/{name}.json',{'parent':f'{MOD}:block/electrolysis_cell/{parent}'})

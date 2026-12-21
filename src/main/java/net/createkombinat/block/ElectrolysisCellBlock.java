@@ -45,31 +45,22 @@ public class ElectrolysisCellBlock extends Block implements IBE<ElectrolysisCell
         for (var property : JOIN) state = state.setValue(property, false);
         registerDefaultState(state);
         for (var variant : getStateDefinition().getPossibleStates()) {
-            VoxelShape shape = Shapes.empty();
-            for (var direction : Direction.values()) if (!variant.getValue(JOIN.get(direction.ordinal()))) {
-                var wall = switch (direction) {
-                    case DOWN -> box(0, 0, 0, 16, 2, 16);
-                    case UP -> openTop(variant);
-                    case NORTH -> box(0, 0, 0, 16, 16, 2);
-                    case SOUTH -> box(0, 0, 14, 16, 16, 16);
-                    case WEST -> box(0, 0, 0, 2, 16, 16);
-                    case EAST -> box(14, 0, 0, 16, 16, 16);
-                };
-                shape = Shapes.or(shape, wall);
-            }
+            boolean x = variant.getValue(AXIS) == Direction.Axis.X;
+            boolean left = variant.getValue(x ? BlockStateProperties.WEST : BlockStateProperties.NORTH);
+            boolean right = variant.getValue(x ? BlockStateProperties.EAST : BlockStateProperties.SOUTH);
+            VoxelShape shape = Shapes.or(
+                section(x, left ? 0 : 2, 0, 2, right ? 16 : 14, 2, 14),
+                section(x, left ? 0 : 1, 2, 1, right ? 16 : 15, 4, 15),
+                section(x, 0, 4, 0, 16, 16, 2),
+                section(x, 0, 4, 14, 16, 16, 16));
+            if (!left) shape = Shapes.or(shape, section(x, 0, 4, 2, 2, 16, 14));
+            if (!right) shape = Shapes.or(shape, section(x, 14, 4, 2, 16, 16, 14));
             shapes.put(variant, shape.optimize());
         }
     }
 
-    /** Rails along the stack and end caps only where the column ends: the electrode head closes the rest from above. */
-    private static VoxelShape openTop(BlockState state) {
-        boolean z = state.getValue(AXIS) == Direction.Axis.Z;
-        VoxelShape shape = z ? Shapes.or(box(0, 14, 0, 3, 16, 16), box(13, 14, 0, 16, 16, 16)) : Shapes.or(box(0, 14, 0, 16, 16, 3), box(0, 14, 13, 16, 16, 16));
-        if (z && !state.getValue(BlockStateProperties.NORTH)) shape = Shapes.or(shape, box(3, 14, 0, 13, 16, 3));
-        if (z && !state.getValue(BlockStateProperties.SOUTH)) shape = Shapes.or(shape, box(3, 14, 13, 13, 16, 16));
-        if (!z && !state.getValue(BlockStateProperties.WEST)) shape = Shapes.or(shape, box(0, 14, 3, 3, 16, 13));
-        if (!z && !state.getValue(BlockStateProperties.EAST)) shape = Shapes.or(shape, box(13, 14, 3, 16, 16, 13));
-        return shape;
+    private static VoxelShape section(boolean x, int a, int b, int c, int d, int e, int f) {
+        return x ? box(a, b, c, d, e, f) : box(c, b, a, f, e, d);
     }
 
     @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
@@ -91,10 +82,8 @@ public class ElectrolysisCellBlock extends Block implements IBE<ElectrolysisCell
     }
 
     private boolean joins(BlockState state, BlockState next, Direction direction) {
-        return next.is(this) && next.getValue(AXIS) == state.getValue(AXIS)
-            || direction == Direction.UP && next.is(CEElectrolysis.HEAD.get()) && next.getValue(ElectrodeHeadBlock.AXIS) == state.getValue(AXIS)
-            || next.is(CEElectrolysis.CONTROLLER.get()) && direction.getAxis() == state.getValue(AXIS)
-                && next.getValue(ElectrolysisControllerBlock.FACING) == direction;
+        return next.is(this) && direction.getAxis() == state.getValue(AXIS) && next.getValue(AXIS) == state.getValue(AXIS)
+            || direction == Direction.UP && next.is(CEElectrolysis.HEAD.get()) && next.getValue(ElectrodeHeadBlock.AXIS) == state.getValue(AXIS);
     }
 
     @Override protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState previous, boolean moving) {
@@ -110,7 +99,8 @@ public class ElectrolysisCellBlock extends Block implements IBE<ElectrolysisCell
 
     @Override protected BlockState updateShape(BlockState state, Direction side, BlockState other, LevelAccessor level, BlockPos pos, BlockPos otherPos) {
         var updated = state.setValue(JOIN.get(side.ordinal()), joins(state, other, side));
-        if (state != updated && level.getBlockEntity(pos) instanceof ElectrolysisCellBlockEntity cell) {
+        if ((state != updated || side.getAxis() == state.getValue(AXIS))
+            && level.getBlockEntity(pos) instanceof ElectrolysisCellBlockEntity cell) {
             cell.invalidateMachine();
             if (level instanceof Level world) world.invalidateCapabilities(pos);
         }

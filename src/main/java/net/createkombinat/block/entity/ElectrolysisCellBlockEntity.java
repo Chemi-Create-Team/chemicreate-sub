@@ -79,7 +79,11 @@ public class ElectrolysisCellBlockEntity extends SmartBlockEntity implements IHa
     }
 
     private boolean exposed(Direction side) {
-        return side == null || !getBlockState().getValue(ElectrolysisCellBlock.JOIN.get(side.ordinal()));
+        if (side == null) return true;
+        if (getBlockState().getValue(ElectrolysisCellBlock.JOIN.get(side.ordinal()))) return false;
+        if (level == null || side.getAxis() != getBlockState().getValue(ElectrolysisCellBlock.AXIS)) return true;
+        var adjacent = worldPosition.relative(side);
+        return level.hasChunkAt(adjacent) && !level.getBlockState(adjacent).is(CEElectrolysis.CONTROLLER.get());
     }
 
     public Component outletTooltip(Direction side) {

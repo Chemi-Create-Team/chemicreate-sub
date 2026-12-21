@@ -2166,8 +2166,8 @@
   },
   "guide.manufacturing_hydrogen.step_1": {
     "en_us": "Build a row of cells with an electrode head on each and a two-unit controller at one end. Load electrodes into the raised heads and wire the terminals on top of the upper panel unit.",
-    "ja_jp": "セルを一列に並べて各セルに電極ヘッドを載せ、片端に2段の制御盤を付けます。上がったヘッドに極板を入れ、上段の制御盤の上の端子へ配線します。",
-    "zh_cn": "将电解单元排成一列，每格放电极吊架，一端装两段控制器。向升起的吊架装电极，并给上段控制器顶部的端子接线。"
+    "ja_jp": "ステンレス鉢を一列に並べて各鉢に電極ヘッドを載せ、片端に2段の制御盤を付けます。上がったヘッドに極板を入れ、上段の制御盤の上の端子へ配線します。",
+    "zh_cn": "将不锈钢盆排成一列，每格放电极吊架，一端装两段控制器。向升起的吊架装电极，并给上段控制器顶部的端子接线。"
   },
   "guide.manufacturing_hydrogen.step_2": {
     "en_us": "Feed water from below and press START; the plates go down. The batch below is per electrode over 100 ticks.\n%s → %s",
@@ -2850,19 +2850,19 @@
     "zh_cn": "在工作盆中超级加热铁、铬铁和镍，得到不锈钢锭。\n%s → %s"
   },
   "electrolysis_cell.title": {
-    "en_us": "Filter-press electrolysis cells",
-    "ja_jp": "フィルタープレス型電解槽",
-    "zh_cn": "压滤式电解槽"
+    "en_us": "Stainless steel basin electrolysis",
+    "ja_jp": "ステンレス鉢の電解槽",
+    "zh_cn": "不锈钢盆电解槽"
   },
   "electrolysis_cell.shape": {
-    "en_us": "Place an electrolysis cell. Cells set in a row lose their inner walls and become one long trough; a single cell works on its own.",
-    "ja_jp": "電解セルを置きます。一列に並べたセルは内壁が消えて1本の長い槽になり、1マスから運転できます。",
-    "zh_cn": "放置电解单元。排成一列的单元会移除内壁连成一条长槽，一格即可运行。"
+    "en_us": "Line up stainless steel basins to form one trough. They are for electrolysis only and do not accept a Mechanical Mixer.",
+    "ja_jp": "ステンレス鉢を一列に並べると内壁が消え、ひとつの槽になります。電解専用で、メカニカルミキサーは使えません。",
+    "zh_cn": "将不锈钢盆排成一列，内壁会消失并连成一个长槽。仅用于电解，无法使用动力搅拌器。"
   },
   "electrolysis_cell.extend": {
-    "en_us": "Extend the row up to eight blocks along X or Z. Another cell beside the row, a gap or a second panel stops formation.",
-    "ja_jp": "同じ向きに最大8マスまで一列に延長できます。X・Z両方向に対応し、横に並ぶ別のセル、欠け、二つ目の制御盤があると形成しません。",
-    "zh_cn": "沿X或Z方向最多延伸8格。旁边的其他单元、缺块或第二组控制器会阻止成型。"
+    "en_us": "Extend the row up to eight blocks along X or Z. Another basin beside the row, a gap or a second panel stops formation.",
+    "ja_jp": "同じ向きに最大8マスまで一列に延長できます。X・Z両方向に対応し、横に並ぶ別の鉢、欠け、二つ目の制御盤があると形成しません。",
+    "zh_cn": "沿X或Z方向最多延伸8格。旁边的其他盆、缺块或第二组控制器会阻止成型。"
   },
   "electrolysis_cell.panel": {
     "en_us": "Stack two controllers at one end: the load dial below, the meters and START/STOP above.",
@@ -2870,9 +2870,9 @@
     "zh_cn": "在一端竖向叠放两个控制器：下为负载旋钮，上为仪表和START/STOP。"
   },
   "electrolysis_cell.head": {
-    "en_us": "Set an electrode head on every cell. Each head takes the direction of the cell below it.",
-    "ja_jp": "各セルの上に電極ヘッドを載せます。向きは下のセルに合わせて置かれます。",
-    "zh_cn": "在每个电解单元上放一个电极吊架，方向自动对齐下方单元。"
+    "en_us": "Set an electrode head on every basin. Each head takes the direction of the basin below it.",
+    "ja_jp": "各鉢の上に電極ヘッドを載せます。向きは下の鉢に合わせて置かれます。",
+    "zh_cn": "在每个不锈钢盆上放一个电极吊架，方向自动对齐下方的盆。"
   },
   "electrolysis_cell.plates": {
     "en_us": "While a head is raised, right-click it with electrode plates, up to sixteen per head; funnels on top or at the sides work too. Sneak with an empty hand to take one back.",
@@ -3480,8 +3480,8 @@
     "zh_cn": "将1份粉碎矿石和250 mB稀硫酸加入加热的3×3搅拌槽，转速至少32 RPM。200 tick后直接回收1000 mB精制液和1份矿渣污泥。"
   },
   "ore_recovery.recover": {
-    "en_us": "Pipe the purified solution directly into the electrolysis cells and collect the sludge with a funnel. Electrowinning returns three ingots and 250 mB dilute sulfuric acid; send the acid back to leaching.",
-    "ja_jp": "精製溶液をパイプで電解セルへ直接送り、鉱滓はファンネルで搬出します。電解でインゴット3個と希硫酸250 mBを回収し、酸を浸出へ戻して循環できます。",
+    "en_us": "Pipe the purified solution directly into the stainless steel basins and collect the sludge with a funnel. Electrowinning returns three ingots and 250 mB dilute sulfuric acid; send the acid back to leaching.",
+    "ja_jp": "精製溶液をパイプでステンレス鉢へ直接送り、鉱滓はファンネルで搬出します。電解でインゴット3個と希硫酸250 mBを回収し、酸を浸出へ戻して循環できます。",
     "zh_cn": "用管道将精制液直接送入电解槽，并用漏斗取出矿渣。电积得到3锭及250 mB稀硫酸，将酸返回浸出槽循环。"
   },
   "ore_recovery.metals": {
@@ -3745,7 +3745,7 @@
     "zh_cn": "0 RPM仍会沉降，但污泥无法排出。积满后停止处理，需要恢复低速驱动。"
   },
   "wet_processing.recycle": {
-    "en_us": "Send clear solution to the electrolysis cells: each 1000 mB returns 3 ingots and 250 mB acid. For 3 ores, this line yields 9 ingots and recycles 750 mB acid. Press tailings mud for clay and sand; heated mixing also recovers occasional quartz.",
+    "en_us": "Send clear solution to the stainless steel basins: each 1000 mB returns 3 ingots and 250 mB acid. For 3 ores, this line yields 9 ingots and recycles 750 mB acid. Press tailings mud for clay and sand; heated mixing also recovers occasional quartz.",
     "ja_jp": "精製液を電解槽へ送り、1000 mBごとにインゴット3個と希硫酸250 mBを回収。鉱石3個から合計9個・酸750 mBが戻ります。尾鉱泥はプレスで粘土・砂へ、加熱ミキサーで乾燥すると石英も得られます。",
     "zh_cn": "清液送入电解槽：每1000 mB产3个锭并回收250 mB酸。3份矿石共得9个锭及750 mB回用酸。尾矿泥压榨得粘土和砂，加热搅拌干燥还能得少量石英。"
   },

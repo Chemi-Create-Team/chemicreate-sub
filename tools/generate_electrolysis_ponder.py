@@ -26,7 +26,7 @@ def unit(length=4, width=11, origin=(4, 2, 4)):
     x, y, z = origin
     zz = z + 1 if length > 1 else z
     for n in range(length):
-        joins = {'down': False, 'up': True, 'west': False, 'east': False, 'north': True, 'south': n < length - 1}
+        joins = {'down': False, 'up': True, 'west': False, 'east': False, 'north': n > 0, 'south': n < length - 1}
         s.block(x, y, z + n, NS + 'electrolysis_cell', axis='z', **{k: str(v).lower() for k, v in joins.items()})
         s.block(x, y + 1, z + n, NS + 'electrolysis_electrode_head', axis='z')
         if z + n != zz: s.block(x, y - 1, z + n, 'create:industrial_iron_block')
@@ -47,11 +47,11 @@ def unit(length=4, width=11, origin=(4, 2, 4)):
 
 
 TEXT = {
-    'title': ('Filter-press electrolysis cells', 'フィルタープレス型電解槽', '压滤式电解槽'),
-    'shape': ('Place an electrolysis cell. Cells set in a row lose their inner walls and become one long trough; a single cell works on its own.', '電解セルを置きます。一列に並べたセルは内壁が消えて1本の長い槽になり、1マスから運転できます。', '放置电解单元。排成一列的单元会移除内壁连成一条长槽，一格即可运行。'),
-    'extend': ('Extend the row up to eight blocks along X or Z. Another cell beside the row, a gap or a second panel stops formation.', '同じ向きに最大8マスまで一列に延長できます。X・Z両方向に対応し、横に並ぶ別のセル、欠け、二つ目の制御盤があると形成しません。', '沿X或Z方向最多延伸8格。旁边的其他单元、缺块或第二组控制器会阻止成型。'),
+    'title': ('Stainless steel basin electrolysis', 'ステンレス鉢の電解槽', '不锈钢盆电解槽'),
+    'shape': ('Line up stainless steel basins to form one trough. They are for electrolysis only and do not accept a Mechanical Mixer.', 'ステンレス鉢を一列に並べると内壁が消え、ひとつの槽になります。電解専用で、メカニカルミキサーは使えません。', '将不锈钢盆排成一列，内壁会消失并连成一个长槽。仅用于电解，无法使用动力搅拌器。'),
+    'extend': ('Extend the row up to eight blocks along X or Z. Another basin beside the row, a gap or a second panel stops formation.', '同じ向きに最大8マスまで一列に延長できます。X・Z両方向に対応し、横に並ぶ別の鉢、欠け、二つ目の制御盤があると形成しません。', '沿X或Z方向最多延伸8格。旁边的其他盆、缺块或第二组控制器会阻止成型。'),
     'panel': ('Stack two controllers at one end: the load dial below, the meters and START/STOP above.', '片端にコントローラーを2個縦に積みます。下が稼働率ダイヤル、上が計器とSTART/STOPです。', '在一端竖向叠放两个控制器：下为负载旋钮，上为仪表和START/STOP。'),
-    'head': ('Set an electrode head on every cell. Each head takes the direction of the cell below it.', '各セルの上に電極ヘッドを載せます。向きは下のセルに合わせて置かれます。', '在每个电解单元上放一个电极吊架，方向自动对齐下方单元。'),
+    'head': ('Set an electrode head on every basin. Each head takes the direction of the basin below it.', '各鉢の上に電極ヘッドを載せます。向きは下の鉢に合わせて置かれます。', '在每个不锈钢盆上放一个电极吊架，方向自动对齐下方的盆。'),
     'plates': ('While a head is raised, right-click it with electrode plates, up to sixteen per head; funnels on top or at the sides work too. Sneak with an empty hand to take one back.', 'ヘッドが上がっている間に、電極板を持って右クリックで入れます。1個につき16枚まで、上面や側面のファンネルも使えます。しゃがんで素手で右クリックすると1枚戻ります。', '吊架升起时手持电极右键装入，每个最多16片，也可从顶部或侧面用漏斗。潜行空手右键取回一片。'),
     'rotation': ("The heads need no rotation: START lowers every head's plates into the cells by itself, and STOP raises them.", 'ヘッドに回転動力は要りません。STARTで全部のヘッドの電極板がひとりでに槽へ下り、STOPで上がります。', '吊架无需旋转动力：按START各吊架的电极自动降入槽内，按STOP升起。'),
     'feed': ('Feed from below or into the far end. Caustic soda and recovered acid leave the far end.', '原料は底面か奥の端面から入れます。苛性ソーダや再生酸は奥の端面から出ます。', '原料从底部或远端端面送入，苛性钠和再生酸从远端端面排出。'),

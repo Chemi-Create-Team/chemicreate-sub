@@ -42,15 +42,15 @@ def main():
     for path in (ROOT / f'data/{MOD}').rglob('*electrolyzer_lid*'):
         if path.is_file(): path.unlink()
     strings = {
-        f'block.{MOD}.electrolysis_cell': ('Electrolysis Cell', '電解セル', '电解单元'),
-        f'block.{MOD}.electrolysis_cell_controller': ('Electrolysis Cell Controller', '電解セルコントローラー', '电解单元控制器'),
-        f'jei.{MOD}.cell_electrolysis': ('Filter-press electrolysis', 'フィルタープレス型電解槽', '压滤式电解'),
+        f'block.{MOD}.electrolysis_cell': ('Stainless Steel Basin', 'ステンレス鉢', '不锈钢盆'),
+        f'block.{MOD}.electrolysis_cell_controller': ('Electrolysis Controller', '電解槽コントローラー', '电解槽控制器'),
+        f'jei.{MOD}.cell_electrolysis': ('Filter-press electrolysis', 'ステンレス鉢の電解槽', '压滤式电解'),
         f'block.{MOD}.electrolysis_electrode_head': ('Electrode Head', '電極ヘッド', '电极吊架'),
         f'jei.{MOD}.note.electrolysis': ('One plate for %s ticks, %s kJ. Feed from below and wire the two terminals on top of the panel.', '極板1枚・%s tick、%s kJ。底面から給液し、制御盤の上の2端子へ給電します。', '一片电极运行%s tick消耗%s kJ。从底部供液并连接控制器顶部的两个端子。'),
         f'jei.{MOD}.note.electrolysis_fluoride': ('One plate for %s ticks, %s kJ. Purge the feed before switching to hydrogen fluoride.', '極板1枚・%s tick、%s kJ。フッ化水素へ切り替える前に原料を抜き切ります。', '一片电极运行%s tick消耗%s kJ。换用氟化氢前须排空原料。'),
         f'jei.{MOD}.note.electrolysis_sulfurous': ('One plate for %s ticks, %s kJ: the hybrid sulfur cell. Hydrogen leaves the cathode side; the sulfuric acid leaves the far end.', '極板1枚・%s tick、%s kJ（ハイブリッド硫黄法）。水素は陰極側の側面、硫酸は奥の端面から出ます。', '一片电极运行%s tick消耗%s kJ（混合硫法）。氢气从阴极侧排出，硫酸从远端排出。'),
         f'jei.{MOD}.note.electrolysis_brine': ('One plate for %s ticks, %s kJ. The far end exports soda; the two long sides export hydrogen and chlorine.', '極板1枚・%s tick、%s kJ。奥の端面から苛性ソーダ、長い両側面から水素と塩素を回収します。', '一片电极运行%s tick消耗%s kJ。远端端面排烧碱，两条长边侧面分别排氢和氯。'),
-        'electrolysis.status.structure': ('Incomplete: a row of 1–8 cells, an electrode head on every cell, two panel units stacked at one end', '未形成：一列1～8マスのセル、各セルに電極ヘッド、片端に2段の制御盤を1組', '未成型：一列1～8格电解单元，每格一个电极吊架，一端叠放两段控制器'),
+        'electrolysis.status.structure': ('Incomplete: a row of 1–8 cells, an electrode head on every cell, two panel units stacked at one end', '未形成：一列1～8マスの鉢、各鉢に電極ヘッド、片端に2段の制御盤を1組', '未成型：一列1～8格不锈钢盆，每格一个电极吊架，一端叠放两段控制器'),
         'electrolysis.status.running': ('Electrolysing', '電気分解中', '电解中'),
         'electrolysis.status.stopped': ('Stopped: press START on the upper-left panel', '停止：左上区画のSTARTボタンを押してください', '停止：按左上区域的START按钮'),
         'electrolysis.status.redstone': ('Stopped by redstone signal', 'レッドストーン信号で停止中', '红石信号停机'),

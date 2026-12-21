@@ -33,7 +33,7 @@ public class ElectrolysisCellRenderer extends SafeBlockEntityRenderer<Electrolys
         if (feed.isEmpty()) return;
         float fraction = owner == null ? (float) feed.getAmount() / ElectrolysisCellBlockEntity.CAPACITY
             : display.value(ElectrolysisDisplayState.FEED);
-        float y0 = .125f, y1 = Math.min(.875f, .125f + .75f * fraction);
+        float y0 = .25f, y1 = Math.min(.875f, .25f + .625f * fraction);
         if (y1 <= y0) return;
         float x0 = inset(be, Direction.WEST), z0 = inset(be, Direction.NORTH);
         float x1 = 1 - inset(be, Direction.EAST), z1 = 1 - inset(be, Direction.SOUTH);
