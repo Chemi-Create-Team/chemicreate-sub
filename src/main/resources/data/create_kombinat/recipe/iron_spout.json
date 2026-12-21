@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "T",
+    "P"
+  ],
+  "key": {
+    "T": {
+      "item": "create_kombinat:tank_casing"
+    },
+    "P": {
+      "item": "minecraft:dried_kelp"
+    }
+  },
+  "result": {
+    "id": "create_kombinat:iron_spout",
+    "count": 1
+  }
+}

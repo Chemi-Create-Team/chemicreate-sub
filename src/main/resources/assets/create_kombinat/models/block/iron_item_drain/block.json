@@ -1,0 +1,10 @@
+{
+  "parent": "create:block/item_drain",
+  "render_type": "minecraft:cutout_mipped",
+  "textures": {
+    "0": "create:block/item_drain_side_kombinat_iron",
+    "3": "create:block/pump_kombinat_iron",
+    "4": "create:block/copper_underside_kombinat_iron",
+    "particle": "create:block/item_drain_side_kombinat_iron"
+  }
+}

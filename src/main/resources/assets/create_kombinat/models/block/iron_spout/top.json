@@ -1,0 +1,7 @@
+{
+  "parent": "create:block/spout/top",
+  "textures": {
+    "0": "create:block/spout_nozzle_kombinat_iron",
+    "particle": "create:block/spout_nozzle_kombinat_iron"
+  }
+}

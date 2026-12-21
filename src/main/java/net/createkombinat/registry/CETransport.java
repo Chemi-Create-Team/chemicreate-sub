@@ -30,7 +30,17 @@ public final class CETransport {
     private static final DeferredRegister<BlockEntityType<?>> TYPES=DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE,CreateKombinat.MOD_ID);
     public static final DeferredBlock<MaterialPipeBlock> NICKEL_ALLOY_PIPE=pipe("nickel_alloy_pipe",PipeMaterial.NICKEL_ALLOY);
     public static final DeferredBlock<MaterialPipeBlock> CERAMIC_PIPE=pipe("ceramic_pipe",PipeMaterial.CERAMIC,BlockBehaviour.Properties.ofFullCopy(Blocks.TERRACOTTA).noOcclusion());
-    static { ITEMS.registerSimpleItem("unfired_ceramic_pipe"); }
+    public static final DeferredBlock<com.simibubi.create.content.fluids.spout.SpoutBlock> IRON_SPOUT =
+        BLOCKS.registerBlock("iron_spout", com.simibubi.create.content.fluids.spout.SpoutBlock::new,
+            BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).noOcclusion());
+    public static final DeferredBlock<com.simibubi.create.content.fluids.drain.ItemDrainBlock> IRON_ITEM_DRAIN =
+        BLOCKS.registerBlock("iron_item_drain", com.simibubi.create.content.fluids.drain.ItemDrainBlock::new,
+            BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).noOcclusion());
+    static {
+        ITEMS.registerSimpleItem("unfired_ceramic_pipe");
+        ITEMS.registerSimpleBlockItem(IRON_SPOUT);
+        ITEMS.registerSimpleBlockItem(IRON_ITEM_DRAIN);
+    }
     public static final java.util.List<DeferredBlock<net.createkombinat.block.MaterialPumpBlock>> MATERIAL_PUMPS=
         java.util.List.of(pump("nickel_alloy", 1.11f, PipeMaterial.NICKEL_ALLOY),
             pump("stainless_steel", 1.04f, PipeMaterial.STAINLESS));
@@ -155,6 +165,10 @@ public final class CETransport {
     }
     public static void register(IEventBus bus) {
         BLOCKS.register(bus);ITEMS.register(bus);TYPES.register(bus);
+        bus.addListener((net.neoforged.neoforge.event.BlockEntityTypeAddBlocksEvent event) -> {
+            event.modify(com.simibubi.create.AllBlockEntityTypes.SPOUT.get(), IRON_SPOUT.get());
+            event.modify(com.simibubi.create.AllBlockEntityTypes.ITEM_DRAIN.get(), IRON_ITEM_DRAIN.get());
+        });
         bus.addListener((net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent event)->event.registerBlock(
             net.neoforged.neoforge.capabilities.Capabilities.FluidHandler.BLOCK,net.createkombinat.transport.NozzleIntake::port,com.simibubi.create.AllBlocks.NOZZLE.get()));
         bus.addListener((net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent event)->event.enqueueWork(()-> {

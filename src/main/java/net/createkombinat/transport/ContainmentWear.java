@@ -32,7 +32,7 @@ import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
 
 /**
  * Wear from a fluid that a pipe, pump or tank is not rated for. The fluid is let in; the walls crack over a minute and then burst,
- * letting the contents out. Once the fluid is gone the cracks close again at the same pace.
+ * letting the contents out. Tank damage persists even after draining.
  */
 public final class ContainmentWear extends BlockEntityBehaviour {
     public static final BehaviourType<ContainmentWear> TYPE = new BehaviourType<>();
@@ -51,6 +51,7 @@ public final class ContainmentWear extends BlockEntityBehaviour {
                 AllBlockEntityTypes.SMART_FLUID_PIPE.get(), CETransport.PIPE.get(),
                 CETransport.STAINLESS_PIPE_ENTITY.get(), CETransport.STAINLESS_ENCASED_PIPE_ENTITY.get(), CETransport.STAINLESS_GLASS_PIPE_ENTITY.get(), CETransport.STAINLESS_STRAIGHT_PIPE_ENTITY.get(),
                 AllBlockEntityTypes.MECHANICAL_PUMP.get(), CETransport.MATERIAL_PUMP_ENTITY.get(),
+                AllBlockEntityTypes.SPOUT.get(), AllBlockEntityTypes.ITEM_DRAIN.get(),
                 AllBlockEntityTypes.FLUID_TANK.get(), CETransport.IRON_TANK_ENTITY.get(),
                 CETransport.CRYOGENIC_TANK_ENTITY.get(), CETransport.CRYOGENIC_TANK_2X2_ENTITY.get(), CETransport.CRYOGENIC_TANK_3X3_ENTITY.get(), CETransport.STIRRED_TANK_ENTITY.get(), CETransport.COVERED_STIRRED_TANK_ENTITY.get(),
                 net.createkombinat.registry.CEPressure.VALVE_ENTITY.get()))
@@ -67,7 +68,17 @@ public final class ContainmentWear extends BlockEntityBehaviour {
         if (blockEntity instanceof IMultiBlockEntityContainer part && !part.isController()) return;
         FluidStack fluid = FluidStack.EMPTY;
         String next = "";
-        if (blockEntity instanceof FluidTankBlockEntity tank) {
+        if (blockEntity instanceof com.simibubi.create.content.fluids.spout.SpoutBlockEntity
+                || blockEntity instanceof com.simibubi.create.content.fluids.drain.ItemDrainBlockEntity) {
+            var tank = blockEntity.getBehaviour(com.simibubi.create.foundation.blockEntity.behaviour.fluid.SmartFluidTankBehaviour.TYPE);
+            if (tank == null) return;
+            fluid = tank.getPrimaryHandler().getFluid();
+            var state = blockEntity.getBlockState();
+            var grade = state.is(CETransport.IRON_SPOUT.get()) || state.is(CETransport.IRON_ITEM_DRAIN.get())
+                ? TankGrade.IRON : TankGrade.LIQUID;
+            if (!fluid.isEmpty() && grade.attacking(fluid) != FluidHazards.Corrosion.NONE)
+                next = name(grade.attacking(fluid));
+        } else if (blockEntity instanceof FluidTankBlockEntity tank) {
             var grade = TankGrade.of(tank);
             fluid = tank.getTankInventory().getFluid();
             String problem = grade == null || fluid.isEmpty() ? "safe" : grade.incompatibility(fluid);
@@ -99,13 +110,18 @@ public final class ContainmentWear extends BlockEntityBehaviour {
             if (!reason.isEmpty()) { reason = "";blockEntity.sendData(); }
             return;
         }
-        wear = Math.clamp(wear + (next.isEmpty() ? -INTERVAL : INTERVAL), 0, LIFETIME);
+        boolean persistent = blockEntity instanceof FluidTankBlockEntity || blockEntity instanceof StirredTankBlockEntity
+            || blockEntity instanceof com.simibubi.create.content.fluids.spout.SpoutBlockEntity
+            || blockEntity instanceof com.simibubi.create.content.fluids.drain.ItemDrainBlockEntity;
+        if (!next.isEmpty() || !persistent) {
+            wear = Math.clamp(wear + (next.isEmpty() ? -INTERVAL : INTERVAL), 0, LIFETIME);
+            blockEntity.setChanged();
+        }
         if (wear >= LIFETIME) { burst(level, fluid);return; }
         int stage = wear == 0 ? -1 : wear * 10 / LIFETIME;
         sinceShown += INTERVAL;
         if (stage != shownStage || stage >= 0 && sinceShown >= RESEND) show(level, stage);
-        if (stage != shownStage || !next.equals(reason)) { reason = next;shownStage = stage;blockEntity.sendData(); }
-        blockEntity.setChanged();
+        if (stage != shownStage || !next.equals(reason)) { reason = next;shownStage = stage;blockEntity.setChanged();blockEntity.sendData(); }
     }
 
     /** A corrosion's reason names the kind, so the warning says which fluid the walls do not resist. */

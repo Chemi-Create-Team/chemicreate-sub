@@ -1,0 +1,10 @@
+{
+  "parent": "create:block/spout/item",
+  "render_type": "minecraft:cutout_mipped",
+  "textures": {
+    "0": "create:block/spout_kombinat_iron",
+    "3": "create:block/spout_nozzle_kombinat_iron",
+    "4": "create:block/encased_pipe_kombinat_iron",
+    "particle": "create:block/spout_kombinat_iron"
+  }
+}

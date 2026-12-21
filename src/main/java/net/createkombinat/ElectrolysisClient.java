@@ -18,6 +18,7 @@ public class ElectrolysisClient {
         modEventBus.addListener(ElectrolysisClient::clientSetup);
         modEventBus.addListener(ElectrolysisClient::registerRenderers);
         modEventBus.addListener((net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent event) -> event.registerSpriteSet(net.createkombinat.registry.CEParticles.TOWER_STEAM.get(), net.createkombinat.client.TowerSteamParticle.Provider::new));
+        net.createkombinat.client.IronSpoutModels.init();
         net.createkombinat.client.CoolingFanRenderer.init();
         net.createkombinat.client.RadiatorRenderer.init();
         net.createkombinat.client.ForcedDraftCoolerRenderer.init();

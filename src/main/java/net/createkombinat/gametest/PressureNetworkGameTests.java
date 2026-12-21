@@ -113,12 +113,13 @@ public final class PressureNetworkGameTests {
             var wear=BlockEntityBehaviour.get(be,ContainmentWear.TYPE);
             h.assertTrue(events[0]>0 && wear.wear()>0 && wear.reason().equals("pressure"),"Without a cancel the overheated tank wears for the pressure: "+events[0]+" "+wear.wear());
             be.getTankInventory().setFluid(FluidStack.EMPTY);
-            for(int i=0;i<400 && wear.wear()>0;i++)wear.tick();
+            int prior=wear.wear();
+            for(int i=0;i<400;i++)wear.tick();
             cancel[0]=true;events[0]=0;
             heatToOverpressure(h,be);
             h.runAfterDelay(40,()->{
                 NeoForge.EVENT_BUS.unregister(listener);
-                h.assertTrue(events[0]>0 && wear.wear()==0,"A cancelled event takes no wear: "+events[0]+" "+wear.wear());
+                h.assertTrue(events[0]>0 && wear.wear()==prior,"A cancelled event takes no wear: "+events[0]+" "+wear.wear());
                 h.succeed();
             });
         });

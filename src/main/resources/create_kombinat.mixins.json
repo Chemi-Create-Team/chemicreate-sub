@@ -49,6 +49,7 @@
   ],
   "client": [
     "CoolingTowerRainMixin",
+    "IronSpoutRendererMixin",
     "TankLayerRendererMixin",
     "FluidStateRenderMixin",
     "FluidStateStreamRenderMixin",

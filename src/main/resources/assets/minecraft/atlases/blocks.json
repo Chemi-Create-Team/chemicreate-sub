@@ -7,6 +7,21 @@
     {
       "type": "single",
       "resource": "create_kombinat:block/stirred_tank/sludge"
+    },
+    {
+      "type": "minecraft:paletted_permutations",
+      "textures": [
+        "create:block/spout",
+        "create:block/spout_nozzle",
+        "create:block/encased_pipe",
+        "create:block/item_drain_side",
+        "create:block/pump",
+        "create:block/copper_underside"
+      ],
+      "palette_key": "create_kombinat:palettes/handling_copper",
+      "permutations": {
+        "kombinat_iron": "create_kombinat:palettes/handling_iron"
+      }
     }
   ]
 }

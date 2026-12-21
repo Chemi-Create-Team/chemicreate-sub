@@ -1450,9 +1450,9 @@
     "zh_cn": "根据流体选择储罐"
   },
   "guide.tank_materials.step_1": {
-    "en_us": "Choose tanks by temperature, pressure and corrosion grades. Incompatible fluids stay outside; tanks do not rupture.",
-    "ja_jp": "タンクは温度・圧力・耐食の等級で選びます。合わない流体は入らず、破裂しません。",
-    "zh_cn": "按温度、压力和耐腐蚀等级选择储罐。不适合的流体无法进入，储罐不会破裂。"
+    "en_us": "Exceeding temperature, pressure or corrosion limits damages the tank until it bursts. Damage persists even when empty.",
+    "ja_jp": "温度・圧力・耐食性の定格を超えると損傷が蓄積し、やがてタンクが破裂します。空にしても時間経過では直りません。",
+    "zh_cn": "超过温度、压力或耐腐蚀极限时损伤会累积，最终导致罐体破裂。即使排空也不会自行修复。"
   },
   "guide.tank_materials.step_2": {
     "en_us": "Stirred tanks store acid-resistant liquids, through very hot and pressurised grades. They reject all gases.",
@@ -1480,9 +1480,9 @@
     "zh_cn": "储气柜约1.02 bar，常温下可存放与自身容积相当的气体，气体越热存得越少。液体储罐不储气。"
   },
   "guide.tank_materials.step_7": {
-    "en_us": "Goggles show the accepted grades and corrosion resistance. After a refused insertion, check the rejection reason there.",
-    "ja_jp": "ゴーグルで受入等級と耐食性を確認します。搬入を断られたときは、その理由も確認できます。",
-    "zh_cn": "用护目镜查看可接收等级和耐腐蚀性，拒收后可查看原因。"
+    "en_us": "Check limits and corrosion resistance with goggles. Damage remains after the warning clears.",
+    "ja_jp": "ゴーグルで定格と耐食性を確認します。警告が消えても、それまでの損傷は残ります。",
+    "zh_cn": "用护目镜查看额定值和耐腐蚀性。警告消失后损伤仍保留。"
   },
   "guide.pressure_basics.title": {
     "en_us": "Pressure, the basics",
@@ -1790,9 +1790,9 @@
     "zh_cn": "用镍、铬和钼制作耐腐蚀合金桶，配比见JEI。"
   },
   "world_liquids.fill": {
-    "en_us": "Use an alloy bucket for corrosive fluids. Create spouts and item drains can fill and empty it.",
-    "ja_jp": "腐食性流体には合金バケツを使います。Createの注液口・アイテム排液口でも出し入れできます。",
-    "zh_cn": "腐蚀性流体使用合金桶。也可通过Create注液器和分液池装卸。"
+    "ja_jp": "腐食性流体には合金バケツを使います。注液器とアイテム排液口は鉄製を選びます。",
+    "en_us": "Use alloy buckets for corrosive fluids. Choose iron spouts and iron item drains.",
+    "zh_cn": "腐蚀性流体使用合金桶，配合铁制注液器和铁制分液池。"
   },
   "world_liquids.stainless": {
     "en_us": "A stainless steel bucket is made like a bucket, from stainless steel ingots. It holds the liquids a stirred tank holds.",
@@ -4320,9 +4320,9 @@
     "zh_cn": "用不锈钢泵和管道从铁罐输送稀硫酸。每个蓄电池需要500 mB，两个共需1,000 mB。"
   },
   "guide.battery_bank.step_5": {
-    "en_us": "Use two 250 mB bottles of dilute sulfuric acid on one empty battery or a full bucket on two. A Create spout can fill a freshly crafted battery before placement.",
-    "ja_jp": "手で注ぐ場合は空の1台に希硫酸の瓶を2本、空の2台にはバケツ1杯を使います。クラフト直後なら注液機でも充填できます。",
-    "zh_cn": "一个空电池可用两瓶稀硫酸，两个空电池可用一整桶。刚合成的电池还可用注液器注液。"
+    "en_us": "Use two 250 mB bottles of dilute sulfuric acid on one empty battery or a full bucket on two. An iron spout can fill a freshly crafted battery before placement.",
+    "ja_jp": "手で注ぐ場合は空の1台に希硫酸の瓶を2本、空の2台にはバケツ1杯を使います。クラフト直後なら鉄の注液器でも充填できます。",
+    "zh_cn": "一个空电池可用两瓶稀硫酸，两个空电池可用一整桶。刚合成的电池还可用铁制注液器注液。"
   },
   "forced_draft_cooler.title": {
     "en_us": "Cooling fluids with a forced-draft fan",
@@ -4693,5 +4693,40 @@
     "en_us": "Wear goggles to check charge, electrolyte and power for each battery.",
     "ja_jp": "ゴーグルで各電池の充電率、希硫酸の量、電力を確認できます。",
     "zh_cn": "戴上护目镜查看每台电池的电量、电解液和功率。"
+  },
+  "guide.iron_handling.title": {
+    "ja_jp": "鉄製の注液器と排液口",
+    "en_us": "Iron spouts and drains",
+    "zh_cn": "铁制注液器和分液池"
+  },
+  "guide.iron_handling.step_1": {
+    "ja_jp": "鉄のアイテム排液口に液体入りの容器を載せます。",
+    "en_us": "Place a filled container on the iron item drain.",
+    "zh_cn": "把装有流体的容器放在铁制分液池上。"
+  },
+  "guide.iron_handling.step_2": {
+    "ja_jp": "ステンレス製ポンプに動力を与え、配管で液体を送ります。",
+    "en_us": "Power the stainless steel pump to send the fluid through the pipe.",
+    "zh_cn": "驱动不锈钢泵，通过管道输送流体。"
+  },
+  "guide.iron_handling.step_3": {
+    "ja_jp": "鉄の注液器をデポの2ブロック上に置き、側面から液体を送ります。",
+    "en_us": "Supply the iron spout from the side, two blocks above the depot.",
+    "zh_cn": "在置物台上方两格放置铁制注液器，从侧面供液。"
+  },
+  "guide.iron_handling.step_4": {
+    "ja_jp": "デポに空の容器を置くと注液が始まります。",
+    "en_us": "Place an empty container on the depot to start filling.",
+    "zh_cn": "在置物台上放置空容器开始注液。"
+  },
+  "guide.iron_handling.step_5": {
+    "ja_jp": "酸などで銅製の機器は腐食します。鉄製は鉄タンクと同じ耐食性です。",
+    "en_us": "Acids can corrode copper equipment. Iron versions have the corrosion resistance of an iron tank.",
+    "zh_cn": "酸等流体会腐蚀铜制设备。铁制设备的耐腐蚀性与铁罐相同。"
+  },
+  "guide.tank_materials.step_8": {
+    "ja_jp": "鉄のタンクは銅製と同じ温度・圧力定格で、ステンレス製と同じ耐食性です。隣に並べて大きくできます。",
+    "en_us": "Iron tanks share copper temperature and pressure limits and stainless corrosion resistance. Place them together to expand capacity.",
+    "zh_cn": "铁罐的温度和压力额定值与铜罐相同，耐腐蚀性与不锈钢罐相同。相邻放置可扩容。"
   }
 }

@@ -179,7 +179,7 @@ public final class TankGradeGameTests {
     }
 
     @GameTest(template="test_fractionation")
-    public static void anUnratedFluidCracksATankUntilItBurstsAndDrainingLetsItRecover(GameTestHelper h) {
+    public static void tankDamageSurvivesDrainingSafeStorageAndReload(GameTestHelper h) {
         var be=tank(h,AllBlocks.FLUID_TANK.get());
         // Create attaches behaviours when the block entity first ticks.
         h.runAfterDelay(2,()->{
@@ -191,9 +191,15 @@ public final class TankGradeGameTests {
                 "Half a minute of wear leaves a cracked tank with a warning: "+wear.wear()+" "+wear.reason());
             be.getTankInventory().setFluid(FluidStack.EMPTY);
             for(int i=0;i<300;i++)wear.tick();
-            h.assertTrue(wear.wear()==300 && wear.reason().isEmpty(),"Draining the gas lets the cracks close at the same pace");
+            h.assertTrue(wear.wear()==600 && wear.reason().isEmpty(),"Empty tank retains accumulated damage");
+            var saved=be.saveWithoutMetadata(h.getLevel().registryAccess());
+            be.loadWithComponents(saved,h.getLevel().registryAccess());
+            be.getTankInventory().setFluid(new FluidStack(Fluids.WATER,1000));
+            for(int i=0;i<1400;i++)wear.tick();
+            h.assertTrue(wear.wear()==600,"Safe storage does not repair damage");
+            be.getTankInventory().setFluid(FluidStack.EMPTY);
             be.getTankInventory().fill(hot,EXECUTE);
-            for(int i=0;i<900;i++)wear.tick();
+            for(int i=0;i<600;i++)wear.tick();
             h.assertTrue(h.getBlockState(AT).isAir(),"A full minute of wear bursts the tank");
             h.succeed();
         });
