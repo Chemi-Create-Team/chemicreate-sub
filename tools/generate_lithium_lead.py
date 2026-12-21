@@ -6,6 +6,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 sys.path.insert(0, 'tools')
 import generate_metal_ores as metal_ores
+from generate_battery_assets import generate as battery_assets
 from generate_reactor_assets import A, D, NS, write
 from generate_uranium_assets import loot, tag, item, fluid, fluid_out
 from generate_world_liquids import bucket_image
@@ -16,7 +17,7 @@ ORES = {
     'galena': (8, 4, -32, 48, ('Galena Ore', '方鉛鉱石', '方铅矿石'), ('Galena', '方鉛鉱', '方铅矿')),
 }
 BATTERIES = {
-    'lead_acid': ('Lead-Acid', '鉛蓄電池', '铅酸蓄电池', (58, 66, 84), (140, 150, 170)),
+    'lead_acid': ('Lead-Acid', '鉛蓄電池', '铅酸蓄电池'),
 }
 # Wet route: galena leached in hydrochloric acid, clarified, then electrowon like the sulfate metals.
 WET = {'lead_chloride_solution': (0xEEE6E2D2, ('Purified Lead Solution', '精製鉛溶液', '精制铅溶液'), True),
@@ -74,18 +75,6 @@ def textures():
         im = Image.new('RGBA', (16, 16)); d = ImageDraw.Draw(im)
         for x, y in ((2, 3), (9, 2), (5, 9), (11, 10)): crystal(d, x, y, *palette)
         for prefix in ('', 'deepslate_'): im.save(A / 'textures/block' / f'{prefix}{ore}_ore_overlay.png')
-    for kind, (_, _, _, dark, light) in BATTERIES.items():
-        for part in ('casing', 'terminal'):
-            im = Image.new('RGBA', (16, 16), (*dark, 255)); d = ImageDraw.Draw(im)
-            d.rectangle((0, 0, 15, 15), outline=tuple(c // 2 for c in dark))
-            for y in range(3, 14, 4): d.line((2, y, 13, y), fill=light)
-            if part == 'terminal': d.rectangle((6, 6, 9, 9), fill=(214, 168, 70))
-            im.save(A / 'textures/block' / f'{kind}_battery_{part}.png')
-    Image.new('RGBA', (16, 16), (214, 168, 70, 255)).save(A / 'textures/block/battery_terminal_post.png')
-
-
-def cube(texture):
-    return {'parent': 'minecraft:block/cube_all', 'textures': {'all': NS + 'block/' + texture}}
 
 
 def blocks():
@@ -93,18 +82,11 @@ def blocks():
     saved = dict(metal_ores.ORES); metal_ores.ORES.clear(); metal_ores.ORES.update(ORES)
     try: metal_ores.blocks()
     finally: metal_ores.ORES.clear(); metal_ores.ORES.update(saved)
+    battery_assets()
     ids = []
     for kind in BATTERIES:
         casing, terminal = f'{kind}_battery_casing', f'{kind}_battery_terminal'
-        write(A / 'models/block' / f'{casing}.json', cube(casing)); write(A / 'blockstates' / f'{casing}.json', {'variants': {'': {'model': NS + 'block/' + casing}}})
-        write(A / 'models/item' / f'{casing}.json', {'parent': NS + 'block/' + casing}); loot(casing)
-        body = {'from': [0, 0, 0], 'to': [16, 14, 16], 'faces': {f: {'texture': '#side'} for f in ('down', 'up', 'north', 'south', 'west', 'east')}}
-        post = lambda x: {'from': [x, 14, 7], 'to': [x + 2, 17, 9], 'faces': {f: {'texture': '#post'} for f in ('down', 'up', 'north', 'south', 'west', 'east')}}
-        write(A / 'models/block' / f'{terminal}.json', {'parent': 'minecraft:block/block', 'textures': {'particle': NS + 'block/' + terminal, 'side': NS + 'block/' + terminal, 'post': NS + 'block/battery_terminal_post'},
-            'elements': [body, post(3), post(11)]})
-        write(A / 'blockstates' / f'{terminal}.json', {'variants': {f'facing={f}': {'model': NS + 'block/' + terminal, **({'y': y} if y else {})}
-            for f, y in (('north', 0), ('east', 90), ('south', 180), ('west', 270))}})
-        write(A / 'models/item' / f'{terminal}.json', {'parent': NS + 'block/' + terminal})
+        loot(casing)
         write(D / 'loot_table/blocks' / f'{terminal}.json', {'type': 'minecraft:block', 'pools': [{'rolls': 1, 'entries': [{'type': 'minecraft:item', 'name': NS + terminal,
             'functions': [{'function': 'minecraft:copy_components', 'source': 'block_entity', 'include': ['minecraft:block_entity_data']}]}],
             'conditions': [{'condition': 'minecraft:survives_explosion'}]}]})

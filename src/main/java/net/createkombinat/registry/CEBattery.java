@@ -26,7 +26,7 @@ public final class CEBattery {
     private CEBattery() { }
 
     private static DeferredBlock<Block> casing(String name) {
-        var block = BLOCKS.registerSimpleBlock(name, BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK));
+        var block = BLOCKS.registerSimpleBlock(name, BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).noOcclusion());
         ITEMS.registerSimpleBlockItem(block);
         return block;
     }

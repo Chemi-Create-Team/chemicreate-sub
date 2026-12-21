@@ -31,7 +31,11 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public class BatteryTerminalBlock extends SimpleElectricalDeviceBlock<BatteryDevice> implements IBE<BatteryTerminalBlockEntity> {
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
     private static final NodeConfigurator NODES = new NodeConfigurator.Builder().add(4, 18.5f, 8).add(12, 18.5f, 8).simple(Direction.NORTH);
-    private static final VoxelShape SHAPE = Shapes.or(Block.box(0, 0, 0, 16, 14, 16), Block.box(3, 14, 7, 5, 17, 9), Block.box(11, 14, 7, 13, 17, 9));
+    private static final VoxelShape BODY = Shapes.or(Block.box(0, 0, 0, 16, 13, 16), Block.box(1, 13, 1, 15, 14, 15));
+    private static final VoxelShape SHAPE_X = Shapes.or(BODY, Block.box(2, 14, 6, 6, 15, 10), Block.box(10, 14, 6, 14, 15, 10),
+        Block.box(3, 15, 7, 5, 18.5, 9), Block.box(11, 15, 7, 13, 18.5, 9));
+    private static final VoxelShape SHAPE_Z = Shapes.or(BODY, Block.box(6, 14, 2, 10, 15, 6), Block.box(6, 14, 10, 10, 15, 14),
+        Block.box(7, 15, 3, 9, 18.5, 5), Block.box(7, 15, 11, 9, 18.5, 13));
     private final BatteryChemistry chemistry;
 
     public BatteryTerminalBlock(Properties properties, BatteryChemistry chemistry) {
@@ -49,7 +53,7 @@ public class BatteryTerminalBlock extends SimpleElectricalDeviceBlock<BatteryDev
     @Override public MutableComponent getNodeLabel(Level level, BlockPos pos, BlockState state, int node) {
         return Component.translatable("battery.create_kombinat.terminal." + (node == 0 ? "positive" : "negative"));
     }
-    @Override protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) { return SHAPE; }
+    @Override protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) { return state.getValue(FACING).getAxis() == Direction.Axis.Z ? SHAPE_X : SHAPE_Z; }
     @Override public Class<BatteryTerminalBlockEntity> getBlockEntityClass() { return BatteryTerminalBlockEntity.class; }
     @Override public BlockEntityType<? extends BatteryTerminalBlockEntity> getBlockEntityType() { return CEBattery.TERMINAL_ENTITY.get(); }
     @Override protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean moved) {
