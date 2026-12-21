@@ -38,7 +38,6 @@ public final class CEChlorAlkali {
         () -> DataComponentType.<Integer>builder().persistent(Codec.intRange(0, DIAPHRAGM_LIFE)).networkSynchronized(ByteBufCodecs.VAR_INT).build());
 
     public static final DeferredItem<Item> SALT = ITEMS.register("salt", () -> new net.createkombinat.item.DeIcingSaltItem(new Item.Properties()));
-    public static final DeferredItem<Item> SOAP = ITEMS.register("soap", () -> new net.createkombinat.item.SoapItem(new Item.Properties()));
     public static final DeferredItem<Item> PVC = ITEMS.registerSimpleItem("pvc_resin");
     public static final DeferredItem<BlockItem> HALITE_ORE = ore("halite_ore", Blocks.STONE);
     public static final DeferredItem<BlockItem> DEEPSLATE_HALITE_ORE = ore("deepslate_halite_ore", Blocks.DEEPSLATE);

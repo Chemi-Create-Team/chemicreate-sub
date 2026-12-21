@@ -97,7 +97,7 @@ public final class WaterTreatmentGameTests {
         h.assertTrue(press.getIngredients().getFirst().test(CEItems.FLAME_RETARDANT_PELLET.toStack()), "A Create Mechanical Press can process the pellets");
         var gasket = press.getResultItem(h.getLevel().registryAccess());
         h.assertTrue(gasket.is(CEItems.HEAT_RESISTANT_GASKET.get()) && gasket.getCount() == 2, "Each pellet makes two gaskets");
-        for (String id : new String[] {"centrifugal_compressor", "expansion_turbine", "high_voltage_conductor"}) {
+        for (String id : new String[] {"centrifugal_compressor", "high_voltage_conductor"}) {
             var recipe = recipes.byKey(CreateKombinat.location(id)).orElseThrow().value();
             h.assertTrue(recipe.getIngredients().stream().anyMatch(ingredient -> ingredient.test(gasket) && ingredient.test(CEItems.RUBBER_GASKET.toStack())),
                 id + " accepts both gasket items in the same slot");

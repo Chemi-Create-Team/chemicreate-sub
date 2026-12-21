@@ -41,12 +41,8 @@ public class ElectrolysisPonderPlugin implements PonderPlugin {
                 CreateKombinat.location("sodium_carbonate"), CreateKombinat.location("methanol_bucket"),
                 CreateKombinat.location("ammonium_chloride_liquor_bucket"))
             .addStoryBoard("plant/fertilizer_cycle", FertilizerPonderScenes::industry);
-        helper.forComponents(CreateKombinat.location("pipe_configurator"), com.simibubi.create.AllBlocks.FLUID_PIPE.getId())
-            .addStoryBoard("plant/pipe_configurator", PipeConfiguratorPonderScenes::tool);
         helper.forComponents(CreateKombinat.location("vault_hatch"), com.simibubi.create.AllBlocks.ITEM_VAULT.getId())
             .addStoryBoard("plant/vault_hatch", VaultHatchPonderScenes::hatch);
-        helper.forComponents(CreateKombinat.location("transmission_tower"), CreateKombinat.location("high_voltage_cable"))
-            .addStoryBoard("plant/transmission_tower", TransmissionTowerPonderScenes::connection);
         for (var tutorial : PlantTutorialCatalog.all()) if (tutorial.family() != null) {
             helper.forComponents(tutorial.components().stream().map(name -> name.contains(":") ? ResourceLocation.parse(name) : CreateKombinat.location(name)).toArray(ResourceLocation[]::new))
                 .addStoryBoard(tutorial.storyboard(), (scene, util) -> PlantPonderScenes.show(scene, util, tutorial));
@@ -66,7 +62,6 @@ public class ElectrolysisPonderPlugin implements PonderPlugin {
         }
         var wetComponents = new java.util.ArrayList<ResourceLocation>();
         helper.forComponents(CreateKombinat.location("steam_gasifier")).addStoryBoard("plant/entrained_gasifier", GasifierPonderScenes::processing);
-        net.createkombinat.registry.CEWetProcessing.PARTS.values().forEach(block -> wetComponents.add(net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(block.get())));
         wetComponents.add(CreateKombinat.location("stirred_tank"));wetComponents.add(CreateKombinat.location("covered_stirred_tank"));wetComponents.add(CreateKombinat.location("reactor_impeller"));wetComponents.add(CreateKombinat.location("clarifier_center_drive"));
         helper.forComponents(wetComponents)
             .addStoryBoard("plant/wet_processing", WetProcessPonderScenes::processing)
@@ -101,9 +96,8 @@ public class ElectrolysisPonderPlugin implements PonderPlugin {
                 CreateKombinat.location("reciprocating_compressor"))
             .addStoryBoard("chemistry/reciprocating_compressor", ReciprocatingPonderScenes::compressor);
         helper.forComponents(CreateKombinat.location("centrifugal_compressor"))
-            .addStoryBoard("chemistry/centrifugal_compressor", TurbomachinePonderScenes::compressor);
-        helper.forComponents(CreateKombinat.location("expansion_turbine"))
-            .addStoryBoard("chemistry/expansion_turbine", TurbomachinePonderScenes::turbine);
+            .addStoryBoard("chemistry/centrifugal_compressor", TurbomachinePonderScenes::compressor)
+            .addStoryBoard("chemistry/centrifugal_expansion", TurbomachinePonderScenes::turbine);
         helper.forComponents(CreateKombinat.location("reaction_tower"), CreateKombinat.location("iron_catalyst"),
                 CreateKombinat.location("oxidation_catalyst"), CreateKombinat.location("cracking_catalyst"), CreateKombinat.location("polymerization_catalyst"),
                 CreateKombinat.location("hydrotreating_catalyst"), CreateKombinat.location("hydrocracking_catalyst"))
@@ -130,8 +124,6 @@ public class ElectrolysisPonderPlugin implements PonderPlugin {
             .addStoryBoard("plant/instrument_panel", InstrumentPonderScenes::panel);
         helper.forComponents(CreateKombinat.location("instrument_link"))
             .addStoryBoard("plant/instrument_link", InstrumentPonderScenes::instrumentLink);
-        helper.forComponents(CreateKombinat.location("dcs_terminal"))
-            .addStoryBoard("plant/dcs_terminal", InstrumentPonderScenes::dcsTerminal);
         helper.forComponents(CreateKombinat.location("instrument_board"))
             .addStoryBoard("plant/instrument_board", GraphicPanelPonderScenes::panel);
         helper.forComponents(CreateKombinat.location("stainless_boiler"))

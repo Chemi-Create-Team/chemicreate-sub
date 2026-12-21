@@ -5,8 +5,6 @@ import com.george_vi.electroenergetics.simulation.WireType;
 import dev.engine_room.flywheel.lib.model.baked.PartialModel;
 import java.util.function.Supplier;
 import net.createkombinat.CreateKombinat;
-import net.createkombinat.block.TransmissionTowerBlock;
-import net.createkombinat.block.entity.TransmissionTowerBlockEntity;
 import net.createkombinat.item.HighVoltageCableItem;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.Item;
@@ -25,10 +23,7 @@ public final class CETransmission {
     private static final DeferredRegister<BlockEntityType<?>> ENTITIES = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, CreateKombinat.MOD_ID);
     private static final DeferredRegister<WireType> WIRES = DeferredRegister.create(CEERegistries.WIRE_TYPE, CreateKombinat.MOD_ID);
 
-    public static final DeferredBlock<TransmissionTowerBlock> TOWER = BLOCKS.registerBlock("transmission_tower", TransmissionTowerBlock::new,
-        BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).noOcclusion());
-    public static final Supplier<BlockEntityType<TransmissionTowerBlockEntity>> TOWER_ENTITY = ENTITIES.register("transmission_tower",
-        () -> BlockEntityType.Builder.of(TransmissionTowerBlockEntity::new, TOWER.get()).build(null));
+
 
     public static final DeferredItem<Item> CONDUCTOR = ITEMS.registerSimpleItem("high_voltage_conductor");
     public static final DeferredItem<HighVoltageCableItem> SPOOL = ITEMS.register("high_voltage_cable",
@@ -42,7 +37,6 @@ public final class CETransmission {
     private static final Supplier<WireType> FIRE_RESISTANT_WIRE = WIRES.register("fire_resistant_cable",
         () -> line(950).spoolItem(FIRE_RESISTANT_CABLE::get).droppedItem(FIRE_RESISTANT_CONDUCTOR).build());
 
-    static { ITEMS.registerSimpleBlockItem(TOWER); }
 
     private CETransmission() { }
     public static WireType wire() { return WIRE.get(); }

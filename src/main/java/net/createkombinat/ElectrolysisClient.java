@@ -44,7 +44,6 @@ public class ElectrolysisClient {
         modEventBus.addListener(net.createkombinat.client.StainlessPipeModels::wrap);
         if (Boolean.getBoolean("kombinat.clientQualityCheck")) NeoForge.EVENT_BUS.addListener(net.createkombinat.client.ClientQualityCheck::tick);
         if (Boolean.getBoolean("kombinat.allBlocksClientCheck")) NeoForge.EVENT_BUS.addListener(net.createkombinat.client.AllBlocksClientCheck::tick);
-        if (Boolean.getBoolean("kombinat.dcsClientCheck")) NeoForge.EVENT_BUS.addListener(net.createkombinat.client.DcsClientCheck::tick);
         if (Boolean.getBoolean("kombinat.instrumentClientCheck")) NeoForge.EVENT_BUS.addListener(net.createkombinat.client.InstrumentClientCheck::tick);
         if (Boolean.getBoolean("kombinat.sulfurCyclePlaytest")) NeoForge.EVENT_BUS.addListener(net.createkombinat.client.SulfurCyclePlaytestWorld::tick);
         if (Boolean.getBoolean("kombinat.syntheticFuelPlaytest")) NeoForge.EVENT_BUS.addListener(net.createkombinat.client.SyntheticFuelPlaytestWorld::tick);
@@ -99,7 +98,6 @@ public class ElectrolysisClient {
         event.registerBlockEntityRenderer(net.createkombinat.registry.CEElectrolysis.CONTROLLER_ENTITY.get(), net.createkombinat.client.ElectrolysisControllerRenderer::new);
         event.registerBlockEntityRenderer(net.createkombinat.registry.CEHeating.SMART_PIPE_ENTITY.get(),net.createkombinat.client.SmartControlPipeRenderer::new);
         event.registerBlockEntityRenderer(net.createkombinat.registry.CEHeating.PANEL_ENTITY.get(),net.createkombinat.client.InstrumentPanelRenderer::new);
-        event.registerBlockEntityRenderer(net.createkombinat.registry.CEHeating.DCS_TERMINAL_ENTITY.get(),net.createkombinat.client.DcsTerminalRenderer::new);
         event.registerBlockEntityRenderer(net.createkombinat.registry.CEHeating.INSTRUMENT_BOARD_ENTITY.get(),net.createkombinat.client.InstrumentBoardRenderer::new);
         event.registerBlockEntityRenderer(net.createkombinat.registry.CEGasBell.TANK_ENTITY.get(),net.createkombinat.client.GasHolderRenderer::new);
         event.registerEntityRenderer(net.createkombinat.registry.CEGasBell.MOVING_SLEEVE.get(),com.simibubi.create.content.contraptions.render.ContraptionEntityRenderer::new);

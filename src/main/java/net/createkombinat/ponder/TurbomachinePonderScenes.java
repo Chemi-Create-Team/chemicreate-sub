@@ -15,7 +15,7 @@ import net.minecraft.core.Direction;
 /** Placing, driving and feeding the 3x3x1 centrifugal gas compressor and expansion turbine. */
 public final class TurbomachinePonderScenes {
     private static final String COMPRESSOR = "ponder.create_kombinat.centrifugal_compressor.";
-    private static final String TURBINE = "ponder.create_kombinat.expansion_turbine.";
+    private static final String TURBINE = "ponder.create_kombinat.centrifugal_expansion.";
 
     private TurbomachinePonderScenes() { }
 
@@ -74,7 +74,7 @@ public final class TurbomachinePonderScenes {
 
     public static void turbine(SceneBuilder builder, SceneBuildingUtil util) {
         CreateSceneBuilder scene = new CreateSceneBuilder(builder);
-        scene.title("expansion_turbine", PonderText.title(TURBINE + "title", "Expansion turbine"));
+        scene.title("centrifugal_expansion", PonderText.title(TURBINE + "title", "Centrifugal compressor: expansion and recovery"));
         scene.configureBasePlate(0, 0, 11);
         scene.scaleSceneView(.9f);
         scene.showBasePlate();

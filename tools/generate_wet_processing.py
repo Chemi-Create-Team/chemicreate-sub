@@ -7,9 +7,6 @@ import generate_petrochemical_ponder as p
 from generate_world_liquids import bucket_image
 R=Path(__file__).resolve().parents[1];A=R/'src/main/resources/assets/create_kombinat';D=R/'src/main/resources/data/create_kombinat';NS='create_kombinat:'
 PARTS={
-'clarifier_feed_port':('Clarifier Bottom Feed','沈殿池の底面流入口','沉淀池底部进料口'),
-'overflow_weir':('Clarifier Overflow Weir','沈殿池の越流堰','沉淀池溢流堰'),
-'underflow_drain':('Clarifier Underflow Drain','沈殿池の汚泥排出口','沉淀池污泥出口'),
 'clarifier_center_drive':('Clarifier Center Drive','円形沈殿池のセンタードライブ','圆形沉淀池中心驱动器')}
 COLORS={'copper':0xFF315B57,'iron':0xFF884A35,'zinc':0xFF73867A,'wastewater':0xFF716557}
 def write(path,data):
@@ -34,16 +31,8 @@ def assets():
  for name in PARTS:
   if name=='clarifier_center_drive':
    elements=[box([1,0,1,15,3,15],'steel'),box([4,3,4,12,11,12],'frame'),box([2,9,2,14,12,14],'steel'),box([6,12,6,10,16,10],'steel'),box([5,4,3,11,9,4],'brass'),box([1,3,1,3,9,15],'brass')]
-  else:
-   elements=[box([0,0,2,16,16,16],'concrete'),box([3,3,0,13,13,2],'frame'),box([5,5,0,11,11,3],'brass')]
-   if name=='underflow_drain':elements += [box([3,0,3,13,2,13],'frame'),box([5,0,5,11,3,11],'steel')]
-   if name=='overflow_weir':elements += [box([2,12,0,14,13,7],'steel'),box([2,13,0,3,16,7],'brass'),box([13,13,0,14,16,7],'brass')]
-  textures=None
-  if name in ('clarifier_feed_port','overflow_weir','underflow_drain'):
-   elements.append(box([5,10,1.5,11,16,1.6],'sign'));textures={'sign':NS+f'block/wet_processing/{name}_sign'}
-  model(name,elements,textures)
+  model(name,elements)
   rotations={'north':{},'east':{'y':90},'south':{'y':180},'west':{'y':270}}
-  if name!='clarifier_center_drive':rotations.update(up={'x':90},down={'x':270})
   write(A/f'blockstates/{name}.json',{'variants':{f'facing={face}':{'model':NS+'block/wet_processing/'+name,**rot} for face,rot in rotations.items()}})
   write(A/f'models/item/{name}.json',{'parent':NS+'block/wet_processing/'+name})
   write(D/f'loot_table/blocks/{name}.json',{'type':'minecraft:block','pools':[{'rolls':1,'entries':[{'type':'minecraft:item','name':NS+name}],'conditions':[{'condition':'minecraft:survives_explosion'}]}]})
@@ -93,8 +82,6 @@ def recipes():
  for name in PARTS:
   if name=='clarifier_center_drive':
    pattern=[' S ','CMC',' T '];key={'S':{'item':'create:shaft'},'C':{'item':NS+'stainless_steel_ingot'},'M':{'item':'create:precision_mechanism'},'T':{'item':NS+'tank_casing'}};count=1
-  else:
-   pattern=[' C ','CPC',' C '];key={'C':{'item':NS+'tank_casing'},'P':{'item':'create:andesite_funnel' if name=='underflow_drain' else 'create:brass_sheet' if name=='overflow_weir' else NS+'stainless_steel_pipe'}};count=1
   write(D/f'recipe/{name}.json',{'type':'minecraft:crafting_shaped','category':'misc','pattern':pattern,'key':key,'result':{'id':NS+name,'count':count}})
 
 def translations():
@@ -134,9 +121,10 @@ def translations():
  'ore':('Feed crushed iron, copper or zinc, or galena for lead, through a funnel into the stirred tank. Gold has no chemical route.', 'ふた付き槽へファンネルで砕いた鉄・銅・亜鉛（鉛は方鉛鉱）を投入。金は対象外です。', '用漏斗向带盖槽投入粉碎铁、铜、锌（铅用方铅矿），金不支持此路线。'),
  'inlets':('Supply dilute sulfuric acid to a lower liquid port and compressed air or oxygen to an upper gas process port.', '下段の液体入口へ希硫酸、上段の気体処理口へ圧搾空気か酸素を供給します。', '下层液体口供给稀硫酸，上层工艺气体口供给压缩空气或氧气。'),
  'stir':('Heat and stir: 3 crushed ores + 750 mB acid + 250 mB oxidant produce 4000 mB slurry in the stirred tank.', '加熱しながら撹拌すると、砕いた鉱石3個＋希硫酸750 mB＋酸化用気体250 mBからスラリー4000 mBを生成します。', '加热搅拌：3份粉碎矿石＋750 mB酸＋250 mB氧化气体生成4000 mB矿浆。'),
- 'clarifier':('Build an odd circular tank from tank casings. Place the center drive at rim height and replace the center floor block with a downward-facing inlet.', 'タンク構成ブロックで奇数径の円形タンクを作ります。縁と同じ高さの中央に駆動部を置き、床中央を下向きの流入口に替えます。', '用储罐外壳建造奇数直径的圆形储罐。在罐沿高度的中心安装驱动器，并把底板中心换成朝下的进料口。'),
+ 'clarifier':('Build an odd diameter casing tank and place the drive at the center at rim height. The center floor casing becomes the inlet.','タンク構成ブロックで奇数径の円形タンクを作り、縁と同じ高さの中央に駆動部を置きます。床中央のタンク構成ブロックが流入口になります。','用储罐外壳建造奇数直径的圆形储罐，在罐沿高度的中心安装驱动器。底板中心的外壳即为进料口。'),
  'slurry_side':('Pump slurry into the left wall or the bottom feed. Use acid-resistant piping for leach slurry.','ドライブと同じ向きで左側の壁か、底面流入口へポンプでスラリーを送ります。浸出スラリーには耐食配管を使います。','用泵从驱动同向时的左侧壁或底部进料口送入矿浆。浸出矿浆需要耐腐蚀管道。'),
  'flocculant_side':('Use a funnel at the opposite wall to load flocculant. One item halves a 200-tick batch.','反対側の壁からファンネルで凝集剤を投入できます。1個で200 tickの処理時間が半分になります。','在对侧壁用漏斗送入絮凝剂。每份可将200 tick的处理时间减半。'),
+ 'overloaded':('Even at 2 RPM, supplying slurry faster than the basin separates it carries solids to the rim and contaminates the overflow.','2 RPMでも処理能力を超えてスラリーを流入させると、懸濁物が外周に達して越流液が汚れます。','即使在2 RPM下，供料超过沉淀池处理能力也会使固体到达边缘，污染溢流液。'),
  'slow':('Reduce the center drive to 1–4 RPM. Per 1000 mB slurry, collect 750 mB clear solution at the rim and two tailings mud below.','中央の駆動を1〜4 RPMに落とします。スラリー1000 mBから精製液750 mBと尾鉱泥2個を分離します。','中心驱动降至1–4 RPM。每1000 mB矿浆分离为750 mB清液和2份尾矿泥。'),
  'fast':('At 5–16 RPM, suspended dirt carries into the overflow and raises the next electrowinning batch’s work, up to twice normal. At 17 RPM or above, the same slurry simply overflows without separation.','5〜16 RPMでは巻き上げた不純物が上澄みに残り、次の電解採取の電力が最大2倍に増加。17 RPM以上では分離せず、元のスラリーがそのまま越流します。','5–16 RPM使杂质进入溢流，后续电解能耗最高2倍。17 RPM以上无法分离，原矿浆直接溢出。'),
  'stopped':('At zero RPM, settling still works but mud cannot leave. The underflow fills and stops further processing until the scraper runs again.','0 RPMでも沈降しますが、汚泥を搬出できません。汚泥が満杯になると停止するので、低速で駆動を再開してください。','0 RPM仍会沉降，但污泥无法排出。积满后停止处理，需要恢复低速驱动。'),
@@ -147,8 +135,8 @@ def translations():
  'title':('Two-phase separation for copper extraction','銅抽出の二相分離','铜萃取的两相分离'),
  'emulsion':('Mix the leach solution with extractant in a mixer to make an emulsion, then pump 750 mB into the clarifier’s slurry inlet.','浸出液と抽出剤をミキサーで混ぜて乳濁液にし、750 mBをポンプで清澄槽のスラリー入口へ送ります。','在搅拌器中把浸出液与萃取剂混成乳液，再用泵将750 mB送入澄清槽的矿浆入口。'),
  'slow':('Keep the center drive at a slow 1–4 RPM so the two liquids settle into layers.','中央の駆動を1〜4 RPMの低速にすると、2つの液体が層に分かれます。','中心驱动保持1–4 RPM低速，两种液体便会分层。'),
- 'light':('The light liquid leaves through the overflow weir at the top of the front rim.','軽い液体は、前側の縁の上部にあるオーバーフロー堰から出ます。','轻液从前侧罐沿上部的溢流堰流出。'),
- 'heavy':('The heavy liquid is drained from the underflow drain at the bottom of the back wall.','重い液体は、奥の壁の下部にあるアンダーフロー排出口から抜き取ります。','重液从后壁下部的底流排出口排出。'),
+ 'light':('The light liquid leaves through the casing at the top of the front rim.','軽い液体は、前側の縁の上部にあるタンク構成ブロックから出ます。','轻液从前侧罐沿上部的外壳流出。'),
+ 'heavy':('Drain the heavy liquid through the casing at the bottom of the back wall.','重い液体は、奥の壁の下部にあるタンク構成ブロックから抜き取ります。','重液从后壁下部的外壳排出。'),
  'loop':('Copper loop: mix leach solution with extractant, separate, strip with acid, separate, then electrowin. The extractant is reused and the raffinate acid returns to leaching.','銅の循環：浸出液と抽出剤を混ぜて分離し、酸で逆抽出してもう一度分離し、電解採取します。抽出剤は再利用し、残った酸は浸出に戻します。','铜循环：浸出液与萃取剂混合并分离，用酸反萃后再分离，最后电积。萃取剂可重复使用，萃余酸返回浸出。')}
  for suffix,v in tp.items():data['two_phase_separation.'+suffix]=dict(zip(('en_us','ja_jp','zh_cn'),v))
  for key in list(data):
@@ -166,7 +154,6 @@ def machine(scene,center,width,height):
    for y in range(1-height,1):
     name='tank_casing' if y==1-height or wall else None;face='down' if y==1-height else 'up'
     if x==z==0 and y==0:name='clarifier_center_drive';face='south'
-    if x==z==0 and y==1-height:name='clarifier_feed_port';face='down'
     if name:scene.block(cx+x,cy+y,cz+z,NS+name,**({} if name=='tank_casing' else {'facing':face}))
 
 def ponder():

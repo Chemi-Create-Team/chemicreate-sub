@@ -102,7 +102,7 @@ final class WetSurfaceClientCheck {
             var server = mc.getSingleplayerServer();
             server.execute(() -> {
                 if (server.overworld().getBlockEntity(DRIVE) instanceof WetProcessBlockEntity machine && machine.formed()) {
-                    var feed = machine.fluidPort(net.createkombinat.block.WetProcessPartBlock.Role.FEED);
+                    var feed = machine.fluidPort(net.createkombinat.block.WetProcessStructure.Role.FEED);
                     feed.fill(machine.tanks[0].getFluid().copyWithAmount(7),
                         net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE);
                 }

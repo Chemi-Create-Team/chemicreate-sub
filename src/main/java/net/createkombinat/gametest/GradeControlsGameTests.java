@@ -69,12 +69,4 @@ public final class GradeControlsGameTests {
         h.assertTrue(outlet.drain(600,EXECUTE).getAmount()==600 && !valve.waiting(),"Draining the outlet wakes it");valve.tick();
         h.assertTrue(outlet.getFluidInTank(0).getAmount()==4000 && inlet.getFluidInTank(0).getAmount()==400,"It converts again without losing gas");h.succeed();
     }
-    @GameTest(template="test_petrochemical")
-    public static void scrubberDirectlyAcceptsToxicGasAndOnlyConsumesMatchingCaustic(GameTestHelper h) {
-        var at=new BlockPos(2,2,2);h.setBlock(at,CECompressor.RELIEF_SCRUBBER.get());var scrubber=(ReliefScrubberBlockEntity)h.getBlockEntity(at);
-        scrubber.port(Direction.NORTH).fill(new FluidStack(CEChlorAlkali.CAUSTIC_SODA.get(),700),EXECUTE);
-        var gas=new FluidStack(CEChlorAlkali.CHLORINE.get(),1000);var port=scrubber.port(Direction.DOWN);
-        h.assertTrue(port.fill(gas,SIMULATE)==700 && scrubber.amount()==700,"Simulation observes available caustic only");
-        h.assertTrue(port.fill(gas,EXECUTE)==700 && scrubber.amount()==0 && port.fill(gas,EXECUTE)==0,"Direct piped disposal is bounded by caustic");h.succeed();
-    }
 }

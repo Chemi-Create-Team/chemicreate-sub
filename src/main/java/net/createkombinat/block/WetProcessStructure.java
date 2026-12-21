@@ -14,15 +14,13 @@ public final class WetProcessStructure {
     public static final List<Integer> CLARIFIER_WIDTHS = IntStream.rangeClosed(7, 29).filter(width -> width % 2 == 1).boxed().toList();
     public static final List<Integer> CLARIFIER_HEIGHTS = List.of(3, 4);
     public record Cell(BlockPos pos, BlockState state) { }
+    public enum Role { FEED, OVERFLOW, UNDERFLOW }
     public enum RimPort {
-        OVERFLOW(WetProcessPartBlock.Role.OVERFLOW), UNDERFLOW(WetProcessPartBlock.Role.UNDERFLOW), SLURRY_INLET(null), FLOCCULANT_INLET(null);
-
-        public final WetProcessPartBlock.Role legacy;
-
-        RimPort(WetProcessPartBlock.Role legacy) { this.legacy = legacy; }
+        OVERFLOW, UNDERFLOW, SLURRY_INLET, FLOCCULANT_INLET, BOTTOM;
 
         public Direction face(Direction front) {
             return switch (this) {
+                case BOTTOM -> Direction.DOWN;
                 case OVERFLOW -> front;
                 case UNDERFLOW -> front.getOpposite();
                 case SLURRY_INLET -> front.getCounterClockWise();
@@ -58,7 +56,6 @@ public final class WetProcessStructure {
             for (int y = 0; y < height; y++) {
                 BlockState state = y == 0 || wall ? casing : Blocks.AIR.defaultBlockState();
                 if (clarifier && x == 0 && z == 0) {
-                    if (y == 0) state = CEWetProcessing.PARTS.get(WetProcessPartBlock.Role.FEED).get().defaultBlockState().setValue(WetProcessPartBlock.FACING, Direction.DOWN);
                     if (y == height - 1) state = CEWetProcessing.CLARIFIER.get().defaultBlockState().setValue(WetProcessDriveBlock.FACING, front);
                 }
                 result.add(new Cell(floor.relative(right, x).relative(front, z).above(y), state));
@@ -69,6 +66,7 @@ public final class WetProcessStructure {
 
     public static RimPort rimPort(BlockPos drive, Direction front, int width, int height, BlockPos pos) {
         int radius = width / 2;
+        if (pos.equals(drive.below(height - 1))) return RimPort.BOTTOM;
         if (pos.equals(drive.relative(front, radius))) return RimPort.OVERFLOW;
         if (pos.equals(drive.relative(front.getOpposite(), radius).below(height - 1))) return RimPort.UNDERFLOW;
         var lowerWall = drive.below(height - 2);

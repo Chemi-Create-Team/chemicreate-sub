@@ -31,7 +31,7 @@ public class BottleCatalogGameTests {
         var expected = new HashSet<Fluid>();
         for (var fluid : BuiltInRegistries.FLUID) {
             var stack = new FluidStack(fluid, FluidBottleHandler.CAPACITY);
-            if (fluid.isSource(fluid.defaultFluidState()) && FluidBottleHandler.bottles(stack) && !FluidBottleHandler.honey(stack))
+            if (fluid.isSource(fluid.defaultFluidState()) && BuiltInRegistries.FLUID.getKey(fluid).getNamespace().equals(CreateKombinat.MOD_ID))
                 expected.add(fluid);
         }
         for (var catalogue : List.of(tab.getDisplayItems(), tab.getSearchTabDisplayItems())) {
@@ -60,25 +60,12 @@ public class BottleCatalogGameTests {
     }
 
     @GameTest(template = "test_empty")
-    public static void dedicatedBottleTypesAndPotionVariantsArePresent(GameTestHelper h) {
-        var tab = CECreativeModeTabs.BASE.get();
-        tab.buildContents(new CreativeModeTab.ItemDisplayParameters(h.getLevel().enabledFeatures(), true, h.getLevel().registryAccess()));
-        for (var catalogue : List.of(tab.getDisplayItems(), tab.getSearchTabDisplayItems())) {
-            h.assertTrue(catalogue.stream().filter(stack -> stack.is(Items.HONEY_BOTTLE)).count() == 1, "Honey has its dedicated bottle");
-            h.assertTrue(catalogue.stream().filter(stack -> stack.is(AllItems.BUILDERS_TEA.get())).count() == 1, "Tea has its dedicated bottle");
-            for (var item : List.of(Items.POTION, Items.SPLASH_POTION)) {
-                var contents = new HashSet<PotionContents>();
-                for (var stack : catalogue) {
-                    if (!stack.is(item)) continue;
-                    var potion = stack.get(DataComponents.POTION_CONTENTS);
-                    h.assertTrue(potion != null && potion.potion().isPresent() && contents.add(potion), "Unique filled potion: " + stack);
-                }
-                BuiltInRegistries.POTION.holders().forEach(potion ->
-                    h.assertTrue(contents.contains(new PotionContents(potion)), "Missing potion " + potion));
-                h.assertTrue(contents.size() == BuiltInRegistries.POTION.size(), "Exactly one variant per registered potion");
-            }
+    public static void outsideFluidsCannotFillKombinatBottles(GameTestHelper h) {
+        var handler = new FluidBottleHandler(new ItemStack(Items.GLASS_BOTTLE));
+        for (var fluid : BuiltInRegistries.FLUID) {
+            if (BuiltInRegistries.FLUID.getKey(fluid).getNamespace().equals(CreateKombinat.MOD_ID)) continue;
+            h.assertTrue(handler.fill(new FluidStack(fluid, 250), FluidAction.EXECUTE) == 0, "Rejected external fluid " + fluid);
         }
-        System.out.println("Bottle catalogue: " + BuiltInRegistries.POTION.size() + " registered potions per form, honey and tea");
         h.succeed();
     }
 }

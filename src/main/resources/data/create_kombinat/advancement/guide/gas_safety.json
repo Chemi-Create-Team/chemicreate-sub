@@ -24,22 +24,11 @@
           }
         ]
       }
-    },
-    "relief_scrubber": {
-      "trigger": "minecraft:inventory_changed",
-      "conditions": {
-        "items": [
-          {
-            "items": "create_kombinat:relief_scrubber"
-          }
-        ]
-      }
     }
   },
   "requirements": [
     [
-      "gas_mask",
-      "relief_scrubber"
+      "gas_mask"
     ]
   ]
 }

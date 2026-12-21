@@ -126,7 +126,6 @@ for index, code in enumerate(('en_us', 'ja_jp', 'zh_cn')):
     for key, names in {
         'plant_systems.fuel_cycle.process': ('Progress: %s ticks | %s | %s kW', '進捗：%s tick｜%s｜%s kW', '进度：%s tick｜%s｜%s kW'),
         'fuel_pool.create_kombinat.water': ('Water %s / %s mB | %s', '水：%s / %s mB｜%s', '水：%s / %s mB｜%s'),
-        'jei.create_kombinat.note.fuel_cell': ('%s kJ at open-circuit 400 V; delivered work follows terminal voltage. Up to 2 kW into 20 Ω. Produces ordinary water.', '開放電圧400 Vで%s kJ。実仕事は端子電圧に比例。20 Ωへ最大2 kW。普通の水を生成。', '开路400 V时%s kJ，实际电功随端电压变化。向20 Ω负载最多输出2 kW，生成普通水。'),
         'cold_box.create_kombinat.status.running': ('Liquefying gas', '気体を液化中', '气体液化中'),
         'reactor.create_kombinat.status.bypass': ('No matching conversion; check both input types', '変換なし：両系統の流体種類を確認', '无匹配转换：检查两路流体种类'),
         'reactor.create_kombinat.status.pressure': ('Supply high-pressure hydrogen', '高圧水素を供給してください', '请供应高压氢气'),

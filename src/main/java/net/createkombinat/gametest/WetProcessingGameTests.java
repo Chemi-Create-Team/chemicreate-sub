@@ -25,7 +25,7 @@ import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.gametest.*;
 import static net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.*;
-import static net.createkombinat.block.WetProcessPartBlock.Role.*;
+import static net.createkombinat.block.WetProcessStructure.Role.*;
 
 @GameTestHolder(CreateKombinat.MOD_ID) @PrefixGameTestTemplate(false)
 public final class WetProcessingGameTests {
@@ -90,9 +90,7 @@ public final class WetProcessingGameTests {
         var drive = floor.above(3);
         level.setBlock(drive, CEWetProcessing.CLARIFIER.get().defaultBlockState().setValue(WetProcessDriveBlock.FACING, Direction.NORTH), 3);
         var clarifier = (WetProcessBlockEntity) level.getBlockEntity(drive);clarifier.rebuild();
-        h.assertTrue(!clarifier.formed(), "The bottom feed is required");
-        level.setBlock(floor, CEWetProcessing.PARTS.get(FEED).get().defaultBlockState().setValue(WetProcessPartBlock.FACING, Direction.UP), 3);
-        clarifier.rebuild();clarifier.setSpeed(2);
+        clarifier.setSpeed(2);
         h.assertTrue(clarifier.formed() && clarifier.width() == 9, "An existing upward-placed central feed still forms and exposes its underside");
         h.assertTrue(oldStorage.drain(500, EXECUTE).isEmpty(), "The old storage handler cannot access the clarifier buffers");
         var intake = level.getCapability(Capabilities.FluidHandler.BLOCK, floor, Direction.DOWN);
@@ -130,8 +128,8 @@ public final class WetProcessingGameTests {
         h.getLevel().setBlock(air,Blocks.AIR.defaultBlockState(),3);be.rebuild();
         h.assertTrue(be.formed() && input.fill(slurry(1000),EXECUTE)==0,"Old handles stay invalid after reconstruction");
         var rim = be.getBlockPos().north(14);
-        h.getLevel().setBlock(rim, CEWetProcessing.PARTS.get(OVERFLOW).get().defaultBlockState().setValue(WetProcessPartBlock.FACING,Direction.SOUTH),3);be.rebuild();
-        h.assertTrue(!be.formed(),"Wrong port facing prevents formation");h.succeed();
+        h.getLevel().removeBlock(rim, false);be.rebuild();
+        h.assertTrue(!be.formed(),"Missing wall prevents formation");h.succeed();
     }
     @GameTest(template = "test_wet_processing")
     public static void suspensionFieldTracksContentsAndResetsWithStructure(GameTestHelper h) {

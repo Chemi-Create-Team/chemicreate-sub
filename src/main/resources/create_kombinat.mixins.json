@@ -13,7 +13,6 @@
     "CapabilityProviderAccess",
     "DeadCapabilityCacheMixin",
     "FlowSourceHandlerMixin",
-    "HazardBootsBeltMixin",
     "FluidBucketWrapperMixin",
     "CreateBucketFillingMixin",
     "StatefulBucketItemMixin",

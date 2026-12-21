@@ -36,7 +36,7 @@ public final class SprayToolClient {
     }
     @SubscribeEvent public static void setup(FMLClientSetupEvent event) {
         event.enqueueWork(()->{
-            for(var id:java.util.List.of("fire_extinguisher","flamethrower","chemical_sprayer"))
+            for(var id:java.util.List.of("flamethrower","chemical_sprayer"))
                 BuiltInRegistries.ITEM.getOptional(CreateKombinat.location(id)).ifPresent(tool->ItemProperties.register(tool,CreateKombinat.location("spraying"),(stack,level,entity,seed)->entity!=null && entity.isUsingItem() && entity.getUseItem()==stack ? 1 : 0));
         });
     }

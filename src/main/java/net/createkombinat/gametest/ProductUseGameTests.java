@@ -24,7 +24,7 @@ import net.neoforged.neoforge.common.util.FakePlayerFactory;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
-/** What the plant's products are for once made: fertiliser, road salt, soap, grease and the nickel electrode. */
+/** What the plant's products are for once made: fertiliser, road salt, grease and the nickel electrode. */
 @GameTestHolder(CreateKombinat.MOD_ID) @PrefixGameTestTemplate(false)
 public class ProductUseGameTests {
     private static Player holding(GameTestHelper h, ItemStack stack) {
@@ -69,20 +69,6 @@ public class ProductUseGameTests {
         h.assertTrue(stack.getCount() == 2, "Each melted block takes one salt: " + stack.getCount());
         h.succeed();
     }
-
-    @GameTest(template = "test_empty")
-    public static void soapWashesOffEffectsLikeMilk(GameTestHelper h) {
-        var stack = new ItemStack(CEChlorAlkali.SOAP.get(), 2);
-        Player player = holding(h, stack);
-        player.removeAllEffects();
-        stack.use(h.getLevel(), player, InteractionHand.MAIN_HAND);
-        h.assertTrue(stack.getCount() == 2, "Soap is not used without an effect to wash off");
-        player.addEffect(new MobEffectInstance(CESafety.TOXIC_GAS, 200));player.addEffect(new MobEffectInstance(MobEffects.POISON, 200));
-        stack.use(h.getLevel(), player, InteractionHand.MAIN_HAND);
-        h.assertTrue(player.getActiveEffects().isEmpty() && stack.getCount() == 1, "Soap washes off the toxic gas and poison: " + player.getActiveEffects());
-        h.succeed();
-    }
-
 
     @GameTest(template = "test_petrochemical")
     public static void nickelPlatesTakeLessWorkAndComeBackOutAndDrop(GameTestHelper h) {

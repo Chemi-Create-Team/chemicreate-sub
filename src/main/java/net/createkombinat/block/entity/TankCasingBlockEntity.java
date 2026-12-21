@@ -4,7 +4,7 @@ import net.createkombinat.block.TankCasingBlock;
 import net.createkombinat.block.TankFootprint;
 import net.createkombinat.block.TankStructure;
 import net.createkombinat.block.WetProcessStructure.RimPort;
-import net.createkombinat.block.WetProcessPartBlock.Role;
+import net.createkombinat.block.WetProcessStructure.Role;
 import net.createkombinat.client.GoggleSpec;
 import net.createkombinat.registry.CEBlockEntityTypes;
 import net.createkombinat.registry.CEChlorAlkali;
@@ -142,10 +142,6 @@ public class TankCasingBlockEntity extends BlockEntity implements com.simibubi.c
                 setShell(true);
                 return;
             }
-            if (controller instanceof WetProcessBlockEntity drive && drive.containsCasing(worldPosition)) {
-                setShell(true);
-                return;
-            }
         }
         if (shellOwner != null) {
             shellOwner = null;
@@ -173,7 +169,7 @@ public class TankCasingBlockEntity extends BlockEntity implements com.simibubi.c
         return switch (port) {
             case UNDERFLOW -> drive.fluidPort(Role.UNDERFLOW);
             case OVERFLOW -> drive.fluidPort(Role.OVERFLOW);
-            case SLURRY_INLET -> drive.fluidPort(Role.FEED);
+            case SLURRY_INLET, BOTTOM -> drive.fluidPort(Role.FEED);
             default -> null;
         };
     }
@@ -257,9 +253,6 @@ public class TankCasingBlockEntity extends BlockEntity implements com.simibubi.c
 
     /** Called before the casing block is removed. */
     public void onCasingRemoved() {
-        if (level != null && shellOwner != null && level.hasChunkAt(shellOwner)
-                && level.getBlockEntity(shellOwner) instanceof WetProcessBlockEntity drive)
-            drive.structureChanged();
         TankCasingBlockEntity tank = getTank();
         if (tank != null) {
             tank.revalidate = true;

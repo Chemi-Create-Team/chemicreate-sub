@@ -13,7 +13,6 @@ import net.createkombinat.block.entity.HorizontalTankBlockEntity;
 import net.createkombinat.block.entity.StirredTankBlockEntity;
 import net.createkombinat.block.entity.ReactionTowerBlockEntity;
 import net.createkombinat.block.entity.TankCasingBlockEntity;
-import net.createkombinat.block.entity.WetProcessPartBlockEntity;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.ItemStack;
@@ -89,15 +88,11 @@ public final class ProcessPorts {
             if (face == Direction.NORTH && state.getValue(FractionatingColumnBlock.CUT) > 0) return Kind.OUTLET;
             return null;
         }
-        if (be instanceof WetProcessPartBlockEntity && state.getBlock() instanceof WetProcessPartBlock part) {
-            if (items(be, face) != null) return Kind.HATCH;
-            if (fluid(be, face) == null) return null;
-            return part.role == WetProcessPartBlock.Role.FEED ? Kind.INLET : Kind.DRAIN;
-        }
         if (be instanceof TankCasingBlockEntity casing && casing.clarifier() != null) {
             if (casing.itemPort(face) != null) return Kind.HATCH;
             if (casing.fluidPort(face) == null) return null;
-            return casing.clarifier().rimPort(pos) == WetProcessStructure.RimPort.SLURRY_INLET ? Kind.INLET : Kind.OUTLET;
+            var port = casing.clarifier().rimPort(pos);
+            return port == WetProcessStructure.RimPort.SLURRY_INLET || port == WetProcessStructure.RimPort.BOTTOM ? Kind.INLET : Kind.OUTLET;
         }
         for (var addon : PORTS) if (addon.type.isInstance(be)) return addon.kind.apply(be, face);
         for (var type : TOP_HATCHES) if (type.isInstance(be) && face == Direction.UP) return Kind.HATCH;
@@ -122,7 +117,7 @@ public final class ProcessPorts {
 
     public static IItemHandler items(BlockEntity be, Direction face) {
         if (be instanceof TankCasingBlockEntity casing && casing.clarifier() != null) return casing.itemPort(face);
-        if (be instanceof GasifierBlockEntity || be instanceof WetProcessPartBlockEntity
+        if (be instanceof GasifierBlockEntity
             || ITEM_PORTS.stream().anyMatch(type -> type.isInstance(be)))
             return be.getLevel().getCapability(Capabilities.ItemHandler.BLOCK, be.getBlockPos(), face);
         return null;

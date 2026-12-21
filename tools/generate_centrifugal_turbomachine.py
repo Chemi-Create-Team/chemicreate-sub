@@ -1,5 +1,5 @@
-"""Java block models of the centrifugal gas compressor and the expansion turbine: one volute casing, nothing else. Its axial eye opens on the front face, a
-Create shaft joins the flat back face at the rotor centre, and a small foot stands it on the ground. The turbine has a flanged exhaust duct and a darker casing.
+"""Java block model of the reversible centrifugal gas compressor: one volute casing, nothing else. Its axial eye opens on the front face, a
+Create shaft joins the flat back face at the rotor centre, and a small foot stands it on the ground.
 Built from cubes turned in 22.5 degree steps, like Create's crushing wheel, so they are plain block model jsons.
 
 The models belong to the centre block of the 3x3x1 footprint (pixels relative to that block, 16 per block, -16..32 on x and y, 0..16 on z):
@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / 'src/main/resources/assets/create_kombinat'
 MOD = 'create_kombinat:'
 FOLDER = 'block/centrifugal_turbomachine/'
-CASINGS = {'compressor': 'create:block/andesite_block', 'turbine': 'create:block/industrial_iron_block'}
+CASINGS = {'compressor': 'create:block/andesite_block'}
 AX, AY = 8, 8
 elements = []
 
@@ -94,11 +94,9 @@ def volute(zc, outboard):
     rim('z', (AX, AY, face - outboard), -outboard)
 
 
-def build(turbine):
+def build():
     elements.clear()
     volute(8, -1)
-    if turbine:
-        disc('z', (AX, AY, 2.5), 7.5, 1, 'alloy')                    # the exhaust duct's flange around the eye
     disc('z', (AX, AY, 13.25), 4.5, 1.25, 'alloy')                   # back boss
     disc('z', (AX, AY, 15.25), 6.5, .75, 'alloy')                    # and its flange, flush with the face the Create shaft joins
     cube((1, -16, 1), (15, -14, 15), 'casing')                       # the foot's pad on the ground
@@ -141,7 +139,7 @@ def main():
     for old in folder.glob('*'):
         old.unlink()
     for name, casing in CASINGS.items():
-        build(name == 'turbine')
+        build()
         (folder / f'{name}.json').write_text(json.dumps({'textures': {**textures, 'alloy': casing}, 'elements': elements}, indent=1) + '\n')
         print(name, 'elements', len(elements))
     (folder / 'part.json').write_text(json.dumps({'textures': {'particle': textures['particle']}}, indent=2) + '\n')

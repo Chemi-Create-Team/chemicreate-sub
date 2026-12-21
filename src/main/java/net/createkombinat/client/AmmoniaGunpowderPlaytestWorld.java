@@ -191,14 +191,6 @@ public final class AmmoniaGunpowderPlaytestWorld {
                     ticks = 0;
                 }
             } else if (phase == 4 && ++ticks > 40) {
-                // The DCS screen on the terminal's first slot, once its snapshot has arrived.
-                if (!(mc.screen instanceof PidControlScreen)) { mc.options.guiScale().set(2); mc.resizeDisplay(); mc.setScreen(new PidControlScreen(TERMINAL, 0)); }
-                else if (((PidControlScreen) mc.screen).hasSnapshot() && ticks > 200) {
-                    net.minecraft.client.Screenshot.grab(mc.gameDirectory, "ammonia-gunpowder-dcs-pid.png", mc.getMainRenderTarget(), message -> { });
-                    phase = 5;
-                    ticks = 0;
-                }
-            } else if (phase == 5 && ++ticks > 40) {
                 // The settings screen of the product tank's gauge, as right-clicking it opens.
                 if (!(mc.screen instanceof GraphicNodeScreen)) {
                     var board = (net.createkombinat.block.entity.InstrumentBoardBlockEntity) mc.level.getBlockEntity(PANEL);
@@ -513,10 +505,6 @@ public final class AmmoniaGunpowderPlaytestWorld {
         // The instrument board: 22x6 blocks on the inner north wall, facing south, wide enough for the plant laid out as it stands with room for the lines.
         for (int x = 15; x <= 36; x++) for (int y = 0; y <= 5; y++)
             level.setBlock(at(x, y, 9), net.createkombinat.registry.CEHeating.INSTRUMENT_BOARD.get().defaultBlockState().setValue(net.createkombinat.block.InstrumentBoardBlock.FACING, Direction.SOUTH), 3);
-        var terminal = net.createkombinat.registry.CEHeating.DCS_TERMINAL.get().defaultBlockState()
-            .setValue(net.createkombinat.block.DcsTerminalBlock.FACE, net.minecraft.world.level.block.state.properties.AttachFace.WALL).setValue(net.createkombinat.block.DcsTerminalBlock.FACING, Direction.NORTH);
-        level.setBlock(TERMINAL, terminal, 3);
-        if (level.getBlockEntity(TERMINAL) instanceof net.createkombinat.block.entity.DcsTerminalBlockEntity be) for (int i = 0; i < 4; i++) be.addSlot(i, DCS_NETWORK);
         plantLinks();
     }
 
@@ -592,10 +580,6 @@ public final class AmmoniaGunpowderPlaytestWorld {
             tags.put(entry.getKey(), node.tag);
         }
         network.name = "NH3-PLANT";
-        if (level.getBlockEntity(TERMINAL) instanceof net.createkombinat.block.entity.DcsTerminalBlockEntity be) {
-            int slot = 0;
-            for (String key : new String[] {"REACTOR", "SEPARATOR", "NH3", "VALVE"}) be.show(slot++, tags.get(key));
-        }
         // The product tank must not overfill: above 90 % the feed valve goes to 0 %.
         String refused = net.createkombinat.dcs.Interlocks.update(level.getServer(), network,
             new net.createkombinat.dcs.Interlocks.Rule(-1, tags.get("NH3"), net.createkombinat.dcs.Interlocks.Metric.LEVEL, "", true, 90, tags.get("VALVE"), 0, true, false));

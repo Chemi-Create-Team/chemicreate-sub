@@ -1,10 +1,8 @@
 package net.createkombinat.item;
 
-import com.simibubi.create.AllFluids;
 import net.createkombinat.registry.CEFluidBottles;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.SimpleFluidContent;
 import net.neoforged.neoforge.fluids.capability.IFluidHandlerItem;
@@ -17,11 +15,10 @@ public final class FluidBottleHandler implements IFluidHandlerItem {
     public static FluidStack contents(ItemStack stack) {
         var fluid=stack.get(CEFluidBottles.CONTENTS.get());return fluid==null ? FluidStack.EMPTY : fluid.copy();
     }
-    /** Water, potions and tea already have their own bottles, which Create and vanilla fill; honey fills a honey bottle. */
     public static boolean bottles(FluidStack fluid) {
-        return !fluid.isEmpty() && !fluid.getFluid().isSame(Fluids.WATER) && !fluid.getFluid().isSame(AllFluids.POTION.get()) && !fluid.getFluid().isSame(AllFluids.TEA.get());
+        return !fluid.isEmpty() && net.minecraft.core.registries.BuiltInRegistries.FLUID.getKey(fluid.getFluid())
+            .getNamespace().equals(net.createkombinat.CreateKombinat.MOD_ID);
     }
-    public static boolean honey(FluidStack fluid) { return fluid.getFluid().isSame((net.minecraft.world.level.material.Fluid)AllFluids.HONEY.getSource()); }
     @Override public ItemStack getContainer() { return container; }
     @Override public int getTanks() { return 1; }
     @Override public FluidStack getFluidInTank(int tank) {
@@ -32,8 +29,7 @@ public final class FluidBottleHandler implements IFluidHandlerItem {
     @Override public int fill(FluidStack fluid,FluidAction action) {
         if(!container.is(Items.GLASS_BOTTLE) || fluid.getAmount()<CAPACITY || !bottles(fluid))return 0;
         if(action.execute()) {
-            if(honey(fluid))container=new ItemStack(Items.HONEY_BOTTLE);
-            else {container=new ItemStack(CEFluidBottles.FLUID_BOTTLE.get());container.set(CEFluidBottles.CONTENTS.get(),SimpleFluidContent.copyOf(fluid.copyWithAmount(CAPACITY)));}
+            container=new ItemStack(CEFluidBottles.FLUID_BOTTLE.get());container.set(CEFluidBottles.CONTENTS.get(),SimpleFluidContent.copyOf(fluid.copyWithAmount(CAPACITY)));
         }
         return CAPACITY;
     }

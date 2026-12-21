@@ -28,7 +28,6 @@ MIDDLE = {
     # Stainless tray storeys with sight glasses.
     'large_absorption_tower': (['SSS', 'G G', 'SSS'], {'S': STAINLESS, 'G': item('minecraft:glass')}, 1),
     'centrifugal_compressor': (['THT', 'GCG', 'TP '], {'T': STEEL, 'H': item('create:shaft'), 'G': GASKET, 'C': item('create:brass_casing'), 'P': PRECISION}, 1),
-    'expansion_turbine': (['TPT', 'GCG', ' HT'], {'T': STEEL, 'H': item('create:shaft'), 'G': GASKET, 'C': item('create:brass_casing'), 'P': PRECISION}, 1),
     'reciprocating_compressor': (['THT', 'GCG', 'TPT'], {'T': STEEL, 'H': item('create:shaft'), 'G': GASKET, 'C': item('create:brass_casing'), 'P': item('create:large_cogwheel')}, 1),
     'reciprocating_cylinder': (['IGI', 'SCS', 'IGI'], {'I': item('minecraft:iron_ingot'), 'G': GASKET, 'S': STAINLESS, 'C': item('create:copper_casing')}, 1),
     # Aluminium fins on copper tubes.
@@ -38,9 +37,6 @@ MIDDLE = {
     # A bundle of stainless tubes in a stainless shell, with a copper sheet tube-sheet between them.
     'fluid_heat_exchanger': (['SPS', 'PCP', 'SPS'], {'S': STAINLESS, 'P': item('stainless_steel_pipe'), 'C': item('create:copper_sheet')}, 1),
     # A gas tank's shell in a steel container frame.
-    # Two gas tank containers and a pressure tank, braced for wet steam.
-    'relief_scrubber': (['SPS', 'GTG', 'SVS'], {'S': STAINLESS, 'P': item('create:fluid_pipe'), 'G': item('industrial_glass'),
-        'T': item('create:fluid_tank'), 'V': item('create:fluid_valve')}, 1),
     # An industrial resin body with a precision mechanism and a brass sheet for the actuator; the panel is a brass-framed board around a tube, a precision mechanism and a sight glass.
     'smart_control_pipe': ([' M ', 'BRB', ' P '], {'M': PRECISION, 'B': item('create:brass_sheet'), 'R': item('industrial_resin'), 'P': item('create:fluid_pipe')}, 1),
     'instrument_panel': (['BBB', 'GMT', 'IR '], {'B': item('create:brass_sheet'), 'G': item('minecraft:glass_pane'), 'M': PRECISION, 'T': TUBE, 'I': item('create:brass_ingot'), 'R': item('minecraft:redstone')}, 1),

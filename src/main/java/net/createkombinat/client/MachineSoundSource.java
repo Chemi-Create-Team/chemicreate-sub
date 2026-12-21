@@ -38,11 +38,10 @@ public record MachineSoundSource(BlockEntity owner, Kind kind, Vec3 position, Gr
         public static final Kind DISTILLATION = new Kind(CEMachineSounds.DISTILLATION, .20f);
         public static final Kind ELECTROLYSIS = new Kind(CEMachineSounds.ELECTROLYSIS, .18f);
         
-        public static final Kind FUEL_CELL = new Kind(CEMachineSounds.FUEL_CELL, .14f); 
         public static final Kind GASIFIER = new Kind(CEMachineSounds.GASIFIER, .23f);
         public static final Kind MOTOR_GENERATOR = new Kind(CEMachineSounds.MOTOR_GENERATOR, .23f); public static final Kind FLYWHEEL = new Kind(CEMachineSounds.FLYWHEEL, .20f);
         public static final Kind VACUUM_PUMP = new Kind(CEMachineSounds.VACUUM_PUMP, .17f);
-        public static final Kind MATERIAL_PUMP = new Kind(CEMachineSounds.MATERIAL_PUMP, .14f, 20); public static final Kind RELIEF_SCRUBBER = new Kind(CEMachineSounds.RELIEF_SCRUBBER, .22f);
+        public static final Kind MATERIAL_PUMP = new Kind(CEMachineSounds.MATERIAL_PUMP, .14f, 20);
         public static final Kind GAS_HOLDER = new Kind(CEMachineSounds.GAS_HOLDER, .16f); public static final Kind CONSTRUCTOR = new Kind(CEMachineSounds.CONSTRUCTOR, .19f);
         
         public static final Kind PRESSURISED_GAS = new Kind(CEMachineSounds.PRESSURISED_GAS, .19f, 16); public static final Kind HIGH_PRESSURE_GAS = new Kind(CEMachineSounds.HIGH_PRESSURE_GAS, .28f, 20);
@@ -185,14 +184,11 @@ public record MachineSoundSource(BlockEntity owner, Kind kind, Vec3 position, Gr
         if (be instanceof FractionatingColumnBlockEntity column)
             return column.isController() && column.running() ? Kind.DISTILLATION : null;
         if (be instanceof ElectrolysisControllerBlockEntity electrolysis) return electrolysis.isMaster() && electrolysis.running() > 0 ? Kind.ELECTROLYSIS : null;
-        if (be instanceof FuelCellBlockEntity cell)
-            return cell.watts() > 0 ? Kind.FUEL_CELL : null;
         if (be instanceof GasifierBlockEntity gasifier)
             return gasifier.formed() && (gasifier.status().equals("running") || gasifier.status().equals("preheat")) ? Kind.GASIFIER : null;
         if (be instanceof LargeFlywheelBlockEntity flywheel) return flywheel.displayedRotorRpm() >= 1 ? Kind.FLYWHEEL : null;
         if (be instanceof PumpBlockEntity pump && be.getBlockState().getBlock() instanceof MaterialPumpBlock)
             return pump.getSpeed() != 0 ? Kind.MATERIAL_PUMP : null;
-        if (be instanceof ReliefScrubberBlockEntity scrubber) return scrubber.status().equals("scrubbing") ? Kind.RELIEF_SCRUBBER : null;
         if (be instanceof GasHolderBlockEntity holder)
             return holder.formed() && Math.abs(holder.renderedLift(1) - holder.renderedLift(0)) > .001 ? Kind.GAS_HOLDER : null;
         if (be instanceof FacilityConstructorBlockEntity constructor)

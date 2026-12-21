@@ -138,7 +138,7 @@ public class CraftingRecipeGameTests {
         var access = h.getLevel().registryAccess();
         var ingotUses = Set.of("fuel_pool");
         var sheetUses = Set.of("high_pressure_turbine_casing",
-            "large_flywheel", "centrifugal_compressor", "expansion_turbine");
+            "large_flywheel", "centrifugal_compressor");
         for (var holder : manager.getRecipes()) {
             if (ours(holder)) h.assertTrue(!contains(holder.value(), AllBlocks.INDUSTRIAL_IRON_BLOCK.asItem()), "Plant recipes must use stainless steel instead of decorative industrial iron: " + holder.id());
             if (ingotUses.contains(holder.id().getPath())) h.assertTrue(contains(holder.value(), CEItems.STAINLESS_STEEL_INGOT.get()), "Small parts use stainless steel ingots: " + holder.id());
@@ -189,8 +189,7 @@ public class CraftingRecipeGameTests {
     public static void newMaterialUsesKeepTheRefiningBootstrapOpen(GameTestHelper h) {
         var manager = h.getLevel().getRecipeManager();
         Map<String, String> materialUses = Map.of(
-            "polymerization_catalyst", "chromium_oxide",
-            "fuel_cell", "industrial_resin");
+            "polymerization_catalyst", "chromium_oxide");
         for (var use : materialUses.entrySet()) {
             var holder = manager.byKey(CreateKombinat.location(use.getKey()));
             h.assertTrue(holder.isPresent() && holder.orElseThrow().value() instanceof CraftingRecipe,

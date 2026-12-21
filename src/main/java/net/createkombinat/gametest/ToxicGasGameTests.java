@@ -2,9 +2,7 @@ package net.createkombinat.gametest;
 
 import com.simibubi.create.AllBlocks;
 import net.createkombinat.CreateKombinat;
-import net.createkombinat.block.ReliefScrubberBlock;
 import net.createkombinat.block.entity.CentrifugalTurbomachineBlockEntity;
-import net.createkombinat.block.entity.ReliefScrubberBlockEntity;
 import net.createkombinat.chemistry.ReactorModule;
 import net.createkombinat.registry.CEChlorAlkali;
 import net.createkombinat.registry.CECompressor;
@@ -286,24 +284,6 @@ public class ToxicGasGameTests {
 
 
 
-    @GameTest(template = "test_reactor", timeoutTicks = 40)
-    public static void reliefScrubberStoresOnlyEightBucketsOfCausticAtItsMarkedSide(GameTestHelper h) {
-        BlockPos at = new BlockPos(12, 2, 12);
-        h.setBlock(at, CECompressor.RELIEF_SCRUBBER.get().defaultBlockState().setValue(ReliefScrubberBlock.FACING, Direction.NORTH));
-        var inlet=h.getLevel().getCapability(Capabilities.FluidHandler.BLOCK,h.absolutePos(at),Direction.NORTH);
-        h.assertTrue(inlet!=null && inlet.getTankCapacity(0)==ReliefScrubberBlockEntity.CAPACITY,"The dedicated scrubber exposes its 8000 mB service tank at the marked side");
-        h.assertTrue(inlet.fill(new FluidStack(Fluids.WATER,1000),EXECUTE)==0,"The scrubber refuses water");
-        h.assertTrue(inlet.fill(new FluidStack(CEChlorAlkali.CAUSTIC_SODA.get(),9000),EXECUTE)==8000,"The scrubber accepts at most 8000 mB caustic soda");
-        h.assertTrue(h.getLevel().getCapability(Capabilities.FluidHandler.BLOCK,h.absolutePos(at),Direction.SOUTH)==null,"Unmarked sides do not pretend to be liquid ports");
-        var scrubber=(ReliefScrubberBlockEntity)h.getBlockEntity(at);
-        var drops=Block.getDrops(h.getBlockState(at),h.getLevel(),h.absolutePos(at),scrubber);
-        var saved=drops.size()==1 ? drops.getFirst().get(DataComponents.BLOCK_ENTITY_DATA) : null;
-        h.assertTrue(saved!=null && !saved.isEmpty(),"The dropped scrubber keeps its caustic inventory");
-        BlockPos restored=at.east(2);h.setBlock(restored,CECompressor.RELIEF_SCRUBBER.get().defaultBlockState());
-        h.assertTrue(saved.loadInto(h.getBlockEntity(restored),h.getLevel().registryAccess())
-            && ((ReliefScrubberBlockEntity)h.getBlockEntity(restored)).amount()==8000,"Placing the saved scrubber restores all 8000 mB");
-        h.succeed();
-    }
 
 
     /** A gas mixture let into the air poisons through whichever of its parts is toxic, here the carbon monoxide in a nitrogen stream. */

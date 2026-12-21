@@ -64,7 +64,7 @@ public class WorldLiquidGameTests {
     }
 
     @GameTest(template = "test_empty")
-    public static void aGlassBottleTakesAnyFluidFromASpoutAndAnItemDrainEmptiesIt(GameTestHelper h) {
+    public static void aGlassBottleTakesKombinatFluidFromASpoutAndAnItemDrainEmptiesIt(GameTestHelper h) {
         var level = h.getLevel();
         var acid = new FluidStack(net.createkombinat.registry.CESharedChemicals.SULFURIC_ACID.get(), 1000);
         var bottles = new ItemStack(Items.GLASS_BOTTLE, 3);
@@ -83,6 +83,9 @@ public class WorldLiquidGameTests {
             "Emptying gives the acid and the glass bottle back: " + emptied.getFirst() + " " + emptied.getSecond());
         var tank = new net.neoforged.neoforge.fluids.capability.templates.FluidTank(4000);
         tank.fill(new FluidStack(CEPetroFluids.CRUDE_OIL.get(), 1000), EXECUTE);
+        var external = FluidUtil.tryFillContainer(new ItemStack(Items.GLASS_BOTTLE), tank, 1000, null, true);
+        h.assertTrue(!external.isSuccess() && tank.getFluidAmount() == 1000, "External crude oil stays in the tank");
+        tank.setFluid(new FluidStack(acid.getFluid(), 1000));
         var scooped = FluidUtil.tryFillContainer(new ItemStack(Items.GLASS_BOTTLE), tank, 1000, null, true);
         h.assertTrue(scooped.isSuccess() && net.createkombinat.item.FluidBottleHandler.contents(scooped.getResult()).getAmount() == 250 && tank.getFluidAmount() == 750,
             "A glass bottle scoops 250 mB from a tank");

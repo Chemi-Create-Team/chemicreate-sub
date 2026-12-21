@@ -1,7 +1,7 @@
 {
   "display": {
     "icon": {
-      "id": "create_kombinat:transmission_tower"
+      "id": "create_kombinat:high_voltage_cable"
     },
     "title": {
       "translate": "advancement.create_kombinat.guide.transmission"
@@ -15,12 +15,12 @@
   },
   "parent": "create_kombinat:guide/power",
   "criteria": {
-    "transmission_tower": {
+    "high_voltage_cable": {
       "trigger": "minecraft:inventory_changed",
       "conditions": {
         "items": [
           {
-            "items": "create_kombinat:transmission_tower"
+            "items": "create_kombinat:high_voltage_cable"
           }
         ]
       }
@@ -28,7 +28,7 @@
   },
   "requirements": [
     [
-      "transmission_tower"
+      "high_voltage_cable"
     ]
   ]
 }

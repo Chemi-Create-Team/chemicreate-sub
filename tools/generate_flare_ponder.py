@@ -54,9 +54,7 @@ texts={
  'burn':('Rising pressure opens the valve and burns excess gas. Without gas, only the pilot stays lit.',
  '圧力が上がると弁が開き、余ったガスを燃やします。ガスがない間は種火だけになります。',
  '升压时阀门开启并燃烧余气，无气体时仅保留种火。'),
- 'hazards':('An unlit flare releases unburned gas. Keep ignition sources away and use a scrubber for toxic gases.',
- '種火が消えると未燃ガスが漏れます。火気を近づけず、有毒ガスにはスクラバーも使います。',
- '种火熄灭会泄漏未燃气体，远离火源，有毒气体还需洗涤器。')}
+ 'hazards':('An unlit flare releases unburned gas. Keep ignition sources away and route toxic gases to an absorption tower.','種火が消えると未燃ガスが漏れます。火気を近づけず、有毒ガスは吸収塔へ送ります。','种火熄灭会泄漏未燃气体，远离火源，并将有毒气体送往吸收塔。')}
 for lang,i in [('en_us',0),('ja_jp',1),('zh_cn',2)]:
  p=A/f'lang/{lang}.json';raw=p.read_bytes().decode('utf-8');nl='\r\n' if '\r\n' in raw else '\n';data=json.loads(raw)
  for key,variants in texts.items():data['create_kombinat.ponder.shared.flare_stack.'+key]=variants[i]

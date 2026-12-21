@@ -80,7 +80,7 @@ public final class SurvivalReachabilityGameTests {
         for (var extension : EXTENSIONS) { var handled = extension.equipment(recipe, reached); if (handled != null) return handled; }
         if (recipe instanceof PressureReactionRecipe reaction)
             return has(reached, "stirred_tank", "vessel_stirrer");
-        if (recipe instanceof net.createkombinat.recipe.ClarifyingRecipe) return has(reached, "clarifier_center_drive", "tank_casing", "clarifier_feed_port");
+        if (recipe instanceof net.createkombinat.recipe.ClarifyingRecipe) return has(reached, "clarifier_center_drive", "tank_casing");
         if (recipe instanceof net.createkombinat.recipe.EntrainedGasificationRecipe)
             return reached.contains(com.simibubi.create.AllBlocks.BLAZE_BURNER.asItem())
                 && has(reached, "steam_gasifier");
@@ -160,7 +160,7 @@ public final class SurvivalReachabilityGameTests {
         if (fluids.contains(Fluids.WATER)) changed |= fluids.add(FluidForm.STEAM);
         if (has(items, "cooler_radiator", "cooling_fan") && fluids.contains(CEFluids.AMMONIA_GAS.get()))
             changed |= fluids.add(FluidForm.LIQUID_AMMONIA);
-        if (has(items, "pressure_reducing_valve", "expansion_turbine")
+        if (has(items, "pressure_reducing_valve", "centrifugal_compressor")
             && fluids.contains(FluidForm.LIQUID_OXYGEN)) {
             for (Object entry : new ArrayList<>(fluids)) {
                 if (!(entry instanceof Fluid vapour)) continue;

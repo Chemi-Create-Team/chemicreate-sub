@@ -1254,36 +1254,6 @@
     "ja_jp": "手動では走行・横行ボタンの左右半分を押し、それぞれの方向へ1ブロック動かせます。クレーンボタンをスニーク右クリックすると、駆動部のレッドストーン操作に戻ります。",
     "zh_cn": "在手动模式下，点击纵移或横移按钮的左右半边，使起重机向相应方向移动一格。潜行右击起重机按钮可恢复驱动端的红石控制。"
   },
-  "guide.fuel_cell.title": {
-    "en_us": "Power from a fuel cell",
-    "ja_jp": "燃料電池で発電する",
-    "zh_cn": "燃料电池发电"
-  },
-  "guide.fuel_cell.step_1": {
-    "en_us": "The fuel cell turns hydrogen and oxygen back into electricity on nickel electrodes. Pipe them in at any face, each from its own line.",
-    "ja_jp": "燃料電池は、ニッケルの電極で水素と酸素から電気を作ります。水素と酸素を別々の配管で、どの面からでも入れます。",
-    "zh_cn": "燃料电池通过镍电极将氢氧重新转化为电能。两种气体各用独立管线，从任意面输入。"
-  },
-  "guide.fuel_cell.step_2": {
-    "en_us": "Use hydrogen and oxygen from the filter-press electrolysis cells. Each 1 mB of hydrogen takes 0.5 mB of oxygen.",
-    "ja_jp": "フィルタープレス式電解セルで作った水素と酸素を使います。水素1 mBにつき酸素0.5 mBを消費します。",
-    "zh_cn": "使用压滤式电解单元产生的氢气和氧气。每1 mB氢气消耗0.5 mB氧气。"
-  },
-  "guide.fuel_cell.step_3": {
-    "en_us": "Wire the two top terminals to CEE: red is positive, black is negative. Output is 400 V, up to 2 kW.",
-    "ja_jp": "上の2端子をCEEへ配線します。赤が＋、黒が－で、400 V・最大2 kWです。",
-    "zh_cn": "顶部两端子接CEE，红为正、黑为负，输出400 V、最高2 kW。"
-  },
-  "guide.fuel_cell.step_4": {
-    "en_us": "Each 1 mB of hydrogen produces 1.5 mB of ordinary water. Drain it to keep the cell running.",
-    "ja_jp": "水素1 mBごとに普通の水1.5 mBを作ります。水を搬出して運転を続けます。",
-    "zh_cn": "每1 mB氢气生成1.5 mB普通水。排水后电池才能持续运行。"
-  },
-  "guide.fuel_cell.step_5": {
-    "en_us": "If not generating, check gas, water drainage and the circuit. Circuit voltage above 400 V stops output.",
-    "ja_jp": "発電しないときはガス・排水口・回路を確認します。回路が400 Vを超えると発電を止めます。",
-    "zh_cn": "不发电时检查气体、排水和电路，电路高于400 V时停止输出。"
-  },
   "guide.toxic_gas.title": {
     "en_us": "Toxic gas and the gas mask",
     "ja_jp": "有毒ガスとガスマスク",
@@ -2010,9 +1980,9 @@
     "zh_cn": "已点火的火炬燃烧送入的燃气，无气体时只保留引火火焰。"
   },
   "flare_stack.hazards": {
-    "en_us": "An unlit flare releases unburned gas. Keep ignition sources away and use a scrubber for toxic gases.",
-    "ja_jp": "種火が消えると未燃ガスが漏れます。火気を近づけず、有毒ガスにはスクラバーも使います。",
-    "zh_cn": "种火熄灭会泄漏未燃气体，远离火源，有毒气体还需洗涤器。"
+    "en_us": "An unlit flare releases unburned gas. Keep ignition sources away and route toxic gases to an absorption tower.",
+    "ja_jp": "種火が消えると未燃ガスが漏れます。火気を近づけず、有毒ガスは吸収塔へ送ります。",
+    "zh_cn": "种火熄灭会泄漏未燃气体，远离火源，并将有毒气体送往吸收塔。"
   },
   "guide.gas_pipes.title": {
     "en_us": "Moving gases",
@@ -2359,11 +2329,6 @@
     "ja_jp": "別の分岐では塩素と苛性ソーダから漂白液を作ります。既存の鉢レシピで羊毛・カーペット・ベッドを漂白できます。\n%s → %s",
     "zh_cn": "另一支路用氯与烧碱制漂白液，已有工作盆配方可漂白羊毛、地毯和床。\n%s → %s"
   },
-  "guide.manufacturing_chlor_alkali.step_8": {
-    "en_us": "Heat plant oil and soda under a Mechanical Mixer to make soap.\n%s → %s",
-    "ja_jp": "鉢を加熱し、植物油と苛性ソーダをメカニカルミキサーで混ぜて石けんを作ります。\n%s → %s",
-    "zh_cn": "加热工作盆，用机械搅拌器混合植物油与烧碱制皂。\n%s → %s"
-  },
   "guide.manufacturing_chlor_alkali.title": {
     "en_us": "From salt to chlorine, soda and cleaning products",
     "ja_jp": "塩から塩素・ソーダと洗浄剤を作る",
@@ -2503,11 +2468,6 @@
     "en_us": "Use the heated polymerization recipe in a stirred tank and extract the solid PVC resin.\n%s → %s",
     "ja_jp": "撹拌槽で加熱重合のレシピを進め、固形のPVC樹脂を取り出します。\n%s → %s",
     "zh_cn": "在搅拌槽中执行加热聚合配方，取出固体PVC树脂。\n%s → %s"
-  },
-  "guide.manufacturing_pvc.step_4": {
-    "en_us": "Craft the recovered resin into hazard suit parts that keep corrosive splashes off.\n%s → %s",
-    "ja_jp": "回収した樹脂から、腐食性の飛沫を防ぐ防護服を作ります。\n%s → %s",
-    "zh_cn": "用回收的树脂制作防腐蚀飞溅的防护服。\n%s → %s"
   },
   "guide.manufacturing_pvc.title": {
     "en_us": "From chlorine and ethylene to PVC",
@@ -3088,26 +3048,6 @@
     "en_us": "Keep spent fuel underwater and move it with the crane or funnels. Water and solid shielding reduce radiation along the path; clothing does not stop gamma rays.",
     "ja_jp": "使用済み燃料は水中に保ち、クレーンやファンネルで動かします。水と遮蔽壁を間に置き、防護服だけで近づかないでください。",
     "zh_cn": "用起重机或漏斗在水下转运乏燃料，在人和燃料之间保留水与屏蔽墙；不能仅靠防护服接近。"
-  },
-  "radiation_decontamination.title": {
-    "en_us": "Contain and wash radioactive contamination",
-    "ja_jp": "放射性汚染を広げず除染する",
-    "zh_cn": "控制并清洗放射性污染"
-  },
-  "radiation_decontamination.contain": {
-    "en_us": "A spill or broken radioactive container contaminates the floor. Fence it off and measure before entering.",
-    "ja_jp": "放射性の液漏れや容器破損で床が汚染されます。立ち入りを区切り、入る前に測定します。",
-    "zh_cn": "放射性液体泄漏或容器破损会污染地面，先隔离区域并测量。"
-  },
-  "radiation_decontamination.protect": {
-    "en_us": "Wear clean protective clothing and a gas mask with a usable filter. Shoes carry contamination into clean areas, and removed dirty clothing remains radioactive.",
-    "ja_jp": "清潔な防護服と、フィルターが残ったガスマスクを着用します。靴の汚れは移動先へ広がり、脱いだ服も汚染物として扱います。",
-    "zh_cn": "穿清洁防护服和滤芯完好的防毒面具；鞋子会传播污染，脱下的脏衣仍是放射源。"
-  },
-  "radiation_decontamination.wash": {
-    "en_us": "Use soap or enter clean water to wash your skin and clothing. Soap on a contaminated surface washes that patch into the drainage below; received dose remains recorded.",
-    "ja_jp": "石けんを使うか清水に入り、皮膚と服を洗います。汚染面も石けんで洗えますが、排水先と脱いだ服は隔離してください。",
-    "zh_cn": "用肥皂或清水清洗皮肤与衣物，也可用肥皂清洗污染表面；隔离排水和脱下的脏衣。"
   },
   "guide.manufacturing_steel.step_4": {
     "en_us": "Press the recovered stainless steel into sheets for chemical vessels and corrosion-resistant equipment.\n%s → %s",
@@ -3785,9 +3725,9 @@
     "zh_cn": "加热搅拌：3份粉碎矿石＋750 mB酸＋250 mB氧化气体生成4000 mB矿浆。"
   },
   "wet_processing.clarifier": {
-    "en_us": "Build an odd circular tank from tank casings. Place the center drive at rim height and replace the center floor block with a downward-facing inlet.",
-    "ja_jp": "タンク構成ブロックで奇数径の円形タンクを作ります。縁と同じ高さの中央に駆動部を置き、床中央を下向きの流入口に替えます。",
-    "zh_cn": "用储罐外壳建造奇数直径的圆形储罐。在罐沿高度的中心安装驱动器，并把底板中心换成朝下的进料口。"
+    "en_us": "Build an odd diameter casing tank and place the drive at the center at rim height. The center floor casing becomes the inlet.",
+    "ja_jp": "タンク構成ブロックで奇数径の円形タンクを作り、縁と同じ高さの中央に駆動部を置きます。床中央のタンク構成ブロックが流入口になります。",
+    "zh_cn": "用储罐外壳建造奇数直径的圆形储罐，在罐沿高度的中心安装驱动器。底板中心的外壳即为进料口。"
   },
   "wet_processing.slow": {
     "en_us": "Reduce the center drive to 1–4 RPM. Per 1000 mB slurry, collect 750 mB clear solution at the rim and two tailings mud below.",
@@ -3914,36 +3854,6 @@
     "ja_jp": "反応層が800℃以上で赤熱している間は、点検窓が光ります。",
     "zh_cn": "反应层在800°C以上炽热时，观察窗会发光。"
   },
-  "transmission_tower.title": {
-    "en_us": "Stringing a transmission line",
-    "ja_jp": "送電鉄塔と長距離高圧ケーブル",
-    "zh_cn": "输电铁塔与长距离高压电缆"
-  },
-  "transmission_tower.placement": {
-    "en_us": "One placed block makes a 24-block-tall tower. Leave room around its footings and crossarms.",
-    "ja_jp": "1ブロック置くと、高さ24ブロックの鉄塔が立ちます。脚と腕金の周囲を空けてください。",
-    "zh_cn": "放置一个方块即可立起24格高的铁塔。请为支脚和横担留出空间。"
-  },
-  "transmission_tower.rotation": {
-    "en_us": "Your view sets the tower’s heading in 15° steps when you place it. Right-click the base with a wrench to turn it 15° clockwise.",
-    "ja_jp": "設置時の視線に合わせて、鉄塔の向きが15度刻みで決まります。レンチで基部を右クリックすると、時計回りに15度回ります。",
-    "zh_cn": "放置时，铁塔会按视线方向以15度为一档对齐。用扳手右击塔基可顺时针转动15度。"
-  },
-  "transmission_tower.terminal": {
-    "en_us": "Use a high-voltage cable reel on a numbered pad at the base. Each number selects a different insulator.",
-    "ja_jp": "高圧ケーブルリールを持ち、基部にある番号付きの端子を右クリックします。番号ごとに腕金の碍子が割り当てられています。",
-    "zh_cn": "手持高压电缆卷轴右击塔基的编号端子。每个编号对应一个独立的绝缘子。"
-  },
-  "transmission_tower.span": {
-    "en_us": "Click the matching pad on the next tower. The cable sags slightly between insulators and spans up to 128 blocks.",
-    "ja_jp": "次の鉄塔で同じ番号を押すと、碍子間にケーブルが張られます。わずかにたるみがあり、最大128ブロックつなげます。",
-    "zh_cn": "右击下一座铁塔上相同编号的端子。电缆在绝缘子之间略微下垂，连接距离最长128格。"
-  },
-  "transmission_tower.circuit": {
-    "en_us": "The six terminals are electrically independent. Use separate runs for both sides of a circuit.",
-    "ja_jp": "6個の端子は電気的に独立しています。回路の行きと戻りは別々の端子へつなぎます。",
-    "zh_cn": "六个端子在电气上相互独立。一个回路的供电端和回路端应使用不同端子。"
-  },
   "large_absorption_tower.wash": {
     "en_us": "To scrub industrial exhaust, feed the wash solution at the top and the gas at the bottom.",
     "ja_jp": "排ガスを洗浄するときは、最上段へ苛性ソーダ液、最下段へ排ガスを送ります。",
@@ -3978,16 +3888,6 @@
     "en_us": "Pump steam to a turbine, a gas tank or a condenser. Wear goggles to see the current rate, the rating for this build and what limits it.",
     "ja_jp": "蒸気をタービン、気体タンク、復水器へポンプで送ります。ゴーグルで現在の生産量・この寸法での理論上限・改善箇所を確認できます。",
     "zh_cn": "用泵将蒸汽送往汽轮机、气体储罐或冷凝器。戴上护目镜可查看当前产量、按设备尺寸计算的额定上限及瓶颈。"
-  },
-  "guide.toxic_gas.step_7": {
-    "en_us": "Pump toxic gas into the scrubber from below and feed caustic soda at the side. Keep the top open for exhaust.",
-    "ja_jp": "除害装置の下から有毒ガス、側面から苛性ソーダを送ります。上面は排気用に空けます。",
-    "zh_cn": "从洗涤器底部泵入有毒气体，侧面供应烧碱。顶部保持排气空间。"
-  },
-  "guide.toxic_gas.step_8": {
-    "en_us": "Supply caustic soda and check the scrubber with goggles. It removes acid gases; ammonia requires separate handling.",
-    "ja_jp": "スクラバーへ苛性ソーダを供給し、ゴーグルで残量を確認します。酸性ガス用なので、アンモニアは別に扱います。",
-    "zh_cn": "向洗涤器供给烧碱，用护目镜检查余量。它处理酸性气体，氨需另行处理。"
   },
   "guide.manufacturing_slime_coolant.title": {
     "en_us": "Making slime coolant",
@@ -4058,26 +3958,6 @@
     "en_us": "A powered pump sends gas out through a pipe or pump face that leads into air. Attach a suitable tank to collect it.",
     "ja_jp": "ポンプを回すと、先が空気ブロックのパイプやポンプの開放端から気体が出ます。回収するなら対応するタンクをつなぎます。",
     "zh_cn": "泵运转时，气体会从通向空气方块的管道或泵端口排出。接上适用的储罐即可收集。"
-  },
-  "pipe_configurator.title": {
-    "en_us": "Isolating a pipe connection",
-    "ja_jp": "配管の継手を切断・再接続する",
-    "zh_cn": "断开和恢复管道连接"
-  },
-  "pipe_configurator.select": {
-    "en_us": "Hold the Pipe Configurator. Aim at the short sleeve between two pipes.",
-    "ja_jp": "配管コンフィギュレーターを持ち、パイプの間に伸びた短い継手を狙います。",
-    "zh_cn": "手持管道连接配置器，瞄准两段管道间伸出的短接头。"
-  },
-  "pipe_configurator.cut": {
-    "en_us": "Right-click to close that joint. The other arms continue to carry fluid.",
-    "ja_jp": "右クリックすると、その継手だけが閉じます。ほかの継手には流体が通ります。",
-    "zh_cn": "右键只关闭这个接头，流体仍可流经其他分支。"
-  },
-  "pipe_configurator.restore": {
-    "en_us": "Aim at the marked gap and right-click to reconnect. Closed joints stay closed when the world reloads.",
-    "ja_jp": "切断跡の目印を狙って右クリックすると再接続します。切断状態はワールドを開き直しても残ります。",
-    "zh_cn": "瞄准有标记的断口并右键重新连接。断开的接头在重载世界后仍保持关闭。"
   },
   "fertilizer_cycle.title": {
     "en_us": "Industrial fertilizers",
@@ -4535,14 +4415,14 @@
     "zh_cn": "中心驱动保持1–4 RPM低速，两种液体便会分层。"
   },
   "two_phase_separation.light": {
-    "en_us": "The light liquid leaves through the overflow weir at the top of the front rim.",
-    "ja_jp": "軽い液体は、前側の縁の上部にあるオーバーフロー堰から出ます。",
-    "zh_cn": "轻液从前侧罐沿上部的溢流堰流出。"
+    "en_us": "The light liquid leaves through the casing at the top of the front rim.",
+    "ja_jp": "軽い液体は、前側の縁の上部にあるタンク構成ブロックから出ます。",
+    "zh_cn": "轻液从前侧罐沿上部的外壳流出。"
   },
   "two_phase_separation.heavy": {
-    "en_us": "The heavy liquid is drained from the underflow drain at the bottom of the back wall.",
-    "ja_jp": "重い液体は、奥の壁の下部にあるアンダーフロー排出口から抜き取ります。",
-    "zh_cn": "重液从后壁下部的底流排出口排出。"
+    "en_us": "Drain the heavy liquid through the casing at the bottom of the back wall.",
+    "ja_jp": "重い液体は、奥の壁の下部にあるタンク構成ブロックから抜き取ります。",
+    "zh_cn": "重液从后壁下部的外壳排出。"
   },
   "two_phase_separation.loop": {
     "en_us": "Copper loop: mix leach solution with extractant, separate, strip with acid, separate, then electrowin. The extractant is reused and the raffinate acid returns to leaching.",
@@ -4640,9 +4520,9 @@
     "zh_cn": "放置物品即可组装出宽3、高3、深1的机器，点击位置为最下层中央，9格必须全部为空。它只是一个带小底脚的蜗壳。"
   },
   "centrifugal_compressor.eye": {
-    "en_us": "Gas enters at the axial eye on the front face of the centre block. Feed it with a pipe or pump. The eye only takes gas in.",
-    "ja_jp": "ガスは中央ブロックの前面にある軸方向の吸込口（アイ）から入ります。配管やポンプで送ります。この口はガスを入れるだけです。",
-    "zh_cn": "气体从中央方块正面的轴向吸入口（叶轮眼）进入，用管道或泵输送。该口只进气。"
+    "en_us": "Gas enters at the axial eye on the front face of the centre block. Feed it with a pipe or pump during compression.",
+    "ja_jp": "ガスは中央ブロックの前面の軸方向のアイから入ります。圧縮時は配管やポンプで送ります。",
+    "zh_cn": "气体从中央方块正面的轴向叶轮眼进入。压缩时用管道或泵输送。"
   },
   "centrifugal_compressor.shaft": {
     "en_us": "A Create shaft, cogwheel or motor joins the back face of the casing directly, at the rotor centre. The compressor works at 16 RPM or more, and the shaft network carries its load.",
@@ -4655,9 +4535,9 @@
     "zh_cn": "西侧一列顶部的喷嘴是第二个吸入口。从这里送入另一种气体，就像两条管线在吸入总管汇合一样，压缩前与叶轮眼的气体混成一种混合气体。压力比取决于混合气体的比热。"
   },
   "centrifugal_compressor.discharge": {
-    "en_us": "Compressed gas leaves upward from the top cell of the east column, the tangential discharge. Gas fed in here is not expanded: this machine only compresses.",
-    "ja_jp": "圧縮ガスは東側の列の最上段、接線方向の吐出口から上向きに出ます。ここへ送ったガスは膨張しません。この機械は圧縮するだけです。",
-    "zh_cn": "压缩气体从东侧一列的顶部切向排出口向上排出。从这里送入的气体不会膨胀：这台机器只压缩。"
+    "en_us": "Compressed gas leaves upward from the top cell of the east column, the tangential discharge. After both internal tanks are empty, high-pressure gas fed here switches the machine to expansion.",
+    "ja_jp": "圧縮ガスは東側の列の最上段の吐出口から上向きに出ます。内部の両タンクを空にしてから高圧ガスをここへ送り込むと、膨張運転へ切り替わります。",
+    "zh_cn": "压缩气体从东侧一列顶部的切向口向上排出。排空内部两个储罐后，从这里输入高压气体即可切换至膨胀。"
   },
   "centrifugal_compressor.ratio": {
     "en_us": "The pressure ratio grows with the rotation speed: about eight at 128 RPM for air, at most sixteen. A gas with a higher heat capacity is compressed less. The gas leaves at the temperature it came in at, and faster rotation also moves more gas.",
@@ -4679,50 +4559,50 @@
     "ja_jp": "遠心式ガス圧縮機",
     "zh_cn": "离心式气体压缩机"
   },
-  "expansion_turbine.machine": {
+  "centrifugal_expansion.machine": {
     "en_us": "Placing the item builds a 3×3×1 machine, three wide, three high and one deep, with the clicked block as its bottom middle. All 9 cells must be free. It is a single volute casing on a small foot.",
     "ja_jp": "アイテムを置くと幅3×高さ3×奥行き1の機械が組み上がります。クリックした位置が最下段の中央になり、9マスすべてが空いている必要があります。小さな脚に載った1つの渦巻ケーシングだけでできています。",
     "zh_cn": "放置物品即可组装出宽3、高3、深1的机器，点击位置为最下层中央，9格必须全部为空。它只是一个带小底脚的蜗壳。"
   },
-  "expansion_turbine.inlet": {
-    "en_us": "High-pressure gas enters at the top cell of the east column, the tangential inlet of the casing. Feed it with a pipe or pump. Gas fed at the exhaust is not compressed: this machine only expands.",
-    "ja_jp": "高圧ガスは東側の列の最上段、ケーシングの接線方向の入口から入ります。配管やポンプで送ります。排気口へ送ったガスは圧縮されません。この機械は膨張させるだけです。",
-    "zh_cn": "高压气体从东侧一列的顶部、蜗壳的切向入口进入，用管道或泵输送。从排气口送入的气体不会被压缩：这台机器只膨胀。"
+  "centrifugal_expansion.inlet": {
+    "en_us": "Empty both internal tanks before reversing flow. Feed high-pressure gas into the upper tangential port to switch automatically to expansion.",
+    "ja_jp": "流れを逆にする前に内部の両タンクを空にします。上部の接線方向の口から高圧ガスを入れると、自動で膨張運転に切り替わります。",
+    "zh_cn": "高压气体从顶部切向口进入。反转流向前先排空内部两个储罐，机器会自动切换至膨胀模式。"
   },
-  "expansion_turbine.exhaust": {
+  "centrifugal_expansion.exhaust": {
     "en_us": "The gas leaves at the axial eye on the front face of the centre block, one pressure step lower and colder. Take it away with a pipe or pump.",
     "ja_jp": "ガスは中央ブロックの前面の軸方向のアイから、圧力が1段下がって冷えた状態で出ます。配管やポンプで取り出します。",
     "zh_cn": "气体从中央方块正面的轴向叶轮眼排出，压力降低一级并且温度更低，用管道或泵取走。"
   },
-  "expansion_turbine.shaft": {
+  "centrifugal_expansion.shaft": {
     "en_us": "A Create shaft, cogwheel or motor joins the back face of the casing directly, at the rotor centre, and the turbine runs only while the network turns it at 16 RPM or more. It gives the work back: the drive lowers the stress load of the shaft network.",
     "ja_jp": "ケーシング背面の中心、ローターの軸の位置に、Createのシャフト・歯車・モーターを直接つなぎます。ネットワークが16 RPM以上で回している間だけ動作します。動力は返され、軸のネットワークの応力負荷が減ります。",
     "zh_cn": "机械动力的传动轴、齿轮或电机直接连接在蜗壳背面的转子中心，只有网络以16 RPM以上带动时涡轮才会运转。它会返还动力：驱动端会减小轴网络的应力负载。"
   },
-  "expansion_turbine.cooling": {
+  "centrifugal_expansion.cooling": {
     "en_us": "The gas cools by the work the shaft takes, best when the rotor turns near its optimal speed, and it may condense. With no other load on the network the gas is only throttled and does not cool.",
     "ja_jp": "ガスは軸が取る仕事の分だけ冷え、ローターが最適な回転数に近いときにもっとも冷えて、凝縮することもあります。ネットワークにほかの負荷がなければ、ガスは絞られるだけで冷えません。",
     "zh_cn": "气体按轴所取走的功降温，转子转速接近最佳转速时降温最多，还可能冷凝。网络上没有其他负载时，气体只是节流，不会降温。"
   },
-  "expansion_turbine.power": {
+  "centrifugal_expansion.power": {
     "en_us": "The turbine gives power back only as far as the shaft network takes it, so the recovered power stays below what the gas could give.",
     "ja_jp": "タービンは、軸のネットワークが受け取れる分だけ動力を返します。回収できる動力はガスが出せる分より小さくなります。",
     "zh_cn": "涡轮只会返还轴网络实际吸收的那部分动力，因此回收的功率低于气体所能提供的功率。"
   },
-  "expansion_turbine.setting": {
+  "centrifugal_expansion.setting": {
     "en_us": "Goggles show the status, the gas inside, the rotor efficiency and the recovered shaft power, and why the machine stopped.",
     "ja_jp": "ゴーグルで状態・内部のガス・ローター効率・回収した軸動力と停止理由を見られます。",
     "zh_cn": "护目镜可查看状态、内部气体、转子效率、回收的轴功率以及停机原因。"
   },
-  "expansion_turbine.remove": {
+  "centrifugal_expansion.remove": {
     "en_us": "Sneak with a wrench, or break any part, to remove the whole machine. It drops one item.",
     "ja_jp": "レンチをスニーク操作するか、どれか1マスを壊すと機械全体が外れ、アイテムを1個落とします。",
     "zh_cn": "潜行时用扳手，或破坏任意一格，即可拆除整台机器并掉落一个物品。"
   },
-  "expansion_turbine.title": {
-    "en_us": "Expansion turbine",
-    "ja_jp": "膨張タービン",
-    "zh_cn": "膨胀透平"
+  "centrifugal_expansion.title": {
+    "en_us": "Centrifugal gas compressor: expansion and recovery",
+    "ja_jp": "遠心式ガス圧縮機：膨張と動力回収",
+    "zh_cn": "离心式气体压缩机：膨胀与动力回收"
   },
   "stainless_straight_pipe.title": {
     "en_us": "Pipes that only join end to end",
@@ -4780,9 +4660,9 @@
     "zh_cn": "用机械冲压机把颗粒压制成耐热密封垫。\n%s → %s"
   },
   "guide.manufacturing_resin_water_loop.step_3": {
-    "en_us": "Use the gaskets in high-voltage conductors for cable spools. They also fit the centrifugal gas compressor and expansion turbine recipes.\n%s → %s",
-    "ja_jp": "耐熱パッキンは高圧ケーブル導体に使えます。遠心式ガス圧縮機と膨張タービンのレシピにも使えます。\n%s → %s",
-    "zh_cn": "耐热密封垫可用于制作电缆卷筒所需的高压导体，也适用于离心式气体压缩机和膨胀透平的配方。\n%s → %s"
+    "en_us": "Use the gaskets in high-voltage conductors for cable spools. They also fit the centrifugal gas compressor recipe.\n%s → %s",
+    "ja_jp": "耐熱パッキンは高圧ケーブル導体に使えます。遠心式ガス圧縮機のレシピにも使えます。\n%s → %s",
+    "zh_cn": "耐热密封垫可用于制作电缆卷筒所需的高压导体，也适用于离心式气体压缩机的配方。\n%s → %s"
   },
   "guide.manufacturing_pigments.step_4": {
     "en_us": "Use molybdenum oxide, sulfur dioxide and water to make blue pigment and recover sulfuric acid.\n%s → %s",
@@ -4793,5 +4673,10 @@
     "en_us": "Mill red, black, green or blue pigment into dye.\n%s → %s",
     "ja_jp": "赤・黒・緑・青の顔料を石臼で染料にします。\n%s → %s",
     "zh_cn": "用磨石把红、黑、绿、蓝颜料磨成染料。\n%s → %s"
+  },
+  "wet_processing.overloaded": {
+    "en_us": "Even at 2 RPM, supplying slurry faster than the basin separates it carries solids to the rim and contaminates the overflow.",
+    "ja_jp": "2 RPMでも処理能力を超えてスラリーを流入させると、懸濁物が外周に達して越流液が汚れます。",
+    "zh_cn": "即使在2 RPM下，供料超过沉淀池处理能力也会使固体到达边缘，污染溢流液。"
   }
 }

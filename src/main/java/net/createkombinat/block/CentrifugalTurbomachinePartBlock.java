@@ -47,7 +47,7 @@ public final class CentrifugalTurbomachinePartBlock extends KineticBlock impleme
     }
 
     public static BlockState cell(boolean expands, Direction facing, int right, int up, int z) {
-        return (expands ? CETurbomachine.TURBINE_PART : CETurbomachine.COMPRESSOR_PART).get().defaultBlockState().setValue(FACING, facing).setValue(X, right + 1).setValue(Y, up + 1).setValue(Z, z + 1);
+        return CETurbomachine.COMPRESSOR_PART.get().defaultBlockState().setValue(FACING, facing).setValue(X, right + 1).setValue(Y, up + 1).setValue(Z, z + 1);
     }
 
     public static boolean matches(BlockState state, Direction facing, int right, int up, int z) {

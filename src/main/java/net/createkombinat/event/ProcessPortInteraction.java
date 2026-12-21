@@ -7,7 +7,6 @@ import net.createkombinat.CreateKombinat;
 import net.createkombinat.block.ProcessPorts;
 import net.createkombinat.block.entity.GasifierBlockEntity;
 import net.createkombinat.block.entity.TankCasingBlockEntity;
-import net.createkombinat.block.entity.WetProcessPartBlockEntity;
 import net.createkombinat.chemistry.ChemicalReadout;
 import net.createkombinat.thermal.FluidMaterials;
 import net.minecraft.core.Direction;
@@ -86,7 +85,6 @@ public final class ProcessPortInteraction {
             if (!taken.isEmpty()) return taken;
         }
         if (be instanceof GasifierBlockEntity gasifier) return gasifier.takeIdleFeed(face, simulate);
-        if (be instanceof WetProcessPartBlockEntity part && part.owner() != null) return part.owner().takeFlocculant(simulate);
         if (be instanceof TankCasingBlockEntity casing && casing.clarifier() != null) return casing.clarifier().takeFlocculant(simulate);
         return ItemStack.EMPTY;
     }

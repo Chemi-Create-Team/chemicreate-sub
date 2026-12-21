@@ -9,7 +9,6 @@ import net.createmod.ponder.api.scene.SceneBuilder;
 import net.createmod.ponder.api.scene.SceneBuildingUtil;
 import net.createkombinat.block.InstrumentLinkBlock;
 import net.createkombinat.block.InstrumentPanelBlock;
-import net.createkombinat.block.entity.DcsTerminalBlockEntity;
 import net.createkombinat.block.entity.InstrumentLinkBlockEntity;
 import net.createkombinat.block.entity.InstrumentPanelBlockEntity;
 import net.createkombinat.block.entity.SmartControlPipeBlockEntity;
@@ -29,7 +28,7 @@ import net.neoforged.neoforge.fluids.FluidStack;
 
 /** Smart control pipe and instrument panel; the scenes set the block entities' saved data directly, as a Ponder world runs no control loop. */
 public final class InstrumentPonderScenes {
-    private static final String PIPE = "ponder.create_kombinat.smart_control_pipe.", PRESSURE = "ponder.create_kombinat.smart_control_pressure.", PANEL = "ponder.create_kombinat.instrument_panel.", FIELD = "ponder.create_kombinat.instrument_link.", TERMINAL = "ponder.create_kombinat.dcs_terminal.";
+    private static final String PIPE = "ponder.create_kombinat.smart_control_pipe.", PRESSURE = "ponder.create_kombinat.smart_control_pressure.", PANEL = "ponder.create_kombinat.instrument_panel.", FIELD = "ponder.create_kombinat.instrument_link.";
     private static final java.util.UUID NETWORK = java.util.UUID.fromString("5d1c0f3e-7a52-4e0b-9a43-0c6f2b8e1d11");
     private static final BlockPos SOURCE = new BlockPos(1, 1, 3), PUMP = new BlockPos(2, 1, 3), VALVE = new BlockPos(3, 1, 3), TANK = new BlockPos(5, 1, 3),
         LEFT = new BlockPos(3, 1, 1), RIGHT = new BlockPos(4, 1, 1), LAMP = new BlockPos(2, 1, 1);
@@ -203,55 +202,6 @@ public final class InstrumentPonderScenes {
     private static void link(CreateSceneBuilder scene, BlockPos at, String tag, BlockPos device) {
         scene.world().modifyBlock(at, state -> state.setValue(InstrumentLinkBlock.LINKED, true), false);
         transmitter(scene, at, tag, device);
-    }
-
-    public static void dcsTerminal(SceneBuilder builder, SceneBuildingUtil util) {
-        var scene = start(builder, util, "dcs_terminal", TERMINAL);
-        var tank = new BlockPos(2, 1, 3);
-        var transmitter = new BlockPos(2, 1, 4);
-        var terminal = new BlockPos(5, 1, 3);
-        var item = new ItemStack(CEHeating.DCS_TERMINAL.asItem());
-        fill(scene, tank, 1500);
-        transmitter(scene, transmitter, "TK-101", tank);
-        scene.world().hideSection(sel(terminal), Direction.UP);
-        scene.idle(5);
-        say(scene, util, terminal, TERMINAL, "place");
-        slot(scene, terminal, 2, "", .0f);
-        scene.world().showSection(sel(terminal), Direction.DOWN);
-        scene.idle(30);
-        say(scene, util, transmitter, TERMINAL, "copy");
-        scene.overlay().showControls(util.vector().topOf(transmitter), Pointing.DOWN, 50).rightClick().withItem(item);
-        scene.idle(60);
-        say(scene, util, terminal, TERMINAL, "slots");
-        for (int i : new int[] {3, 0, 1}) {
-            scene.overlay().showControls(util.vector().centerOf(terminal), Pointing.RIGHT, 20).rightClick().withItem(item);
-            slot(scene, terminal, i, "", .0f);
-            scene.idle(25);
-        }
-        say(scene, util, terminal, TERMINAL, "open");
-        scene.overlay().showControls(util.vector().centerOf(terminal), Pointing.RIGHT, 50).rightClick();
-        scene.idle(60);
-        say(scene, util, terminal, TERMINAL, "commands");
-        scene.idle(60);
-        say(scene, util, terminal, TERMINAL, "interlock");
-        scene.idle(60);
-        slot(scene, terminal, 0, "TK-101", .6f);
-        slot(scene, terminal, 1, "CV-101", .5f);
-        say(scene, util, terminal, TERMINAL, "face");
-        outline(scene, terminal);
-        scene.idle(50);
-        PonderText.lookAround(scene, 90);scene.markAsFinished();
-    }
-
-    /** Fills a terminal slot with the demo network; the face shows {@code tag} with a bar, or the network name while the tag is empty. */
-    private static void slot(CreateSceneBuilder scene, BlockPos terminal, int index, String tag, float bar) {
-        scene.world().modifyBlockEntityNBT(sel(terminal), DcsTerminalBlockEntity.class, nbt -> {
-            var slot = new CompoundTag();
-            slot.putUUID("network", NETWORK);
-            if (!tag.isEmpty()) slot.putString("nodeTag", tag);
-            slot.putString("name", "PLANT-1");slot.putString("label", tag);slot.putInt("nodes", 2);slot.putFloat("bar", tag.isEmpty() ? Float.NaN : bar);
-            nbt.put("slot" + index, slot);
-        });
     }
 
     private static void transmitter(CreateSceneBuilder scene, BlockPos at, String tag, BlockPos device) {

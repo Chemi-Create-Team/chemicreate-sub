@@ -49,11 +49,11 @@ public class OreLeachingGameTests {
             for (int n = 0; n < 200; n++) leach.tickProcess();
             var slurry = output.drain(new FluidStack(fluid(metal + "_leach_slurry"),4000), EXECUTE);
             h.assertTrue(slurry.getAmount() == 4000 && slurry.is(fluid(metal + "_leach_slurry")) && fluids.getFluidInTank(0).isEmpty() && fluids.getFluidInTank(1).isEmpty(), "Leaching consumes the exact finite ore, acid and gas batch");
-            h.assertTrue(clarifier.fluidPort(net.createkombinat.block.WetProcessPartBlock.Role.FEED).fill(slurry, EXECUTE) == 4000, "Slurry feeds the clarifier");
+            h.assertTrue(clarifier.fluidPort(net.createkombinat.block.WetProcessStructure.Role.FEED).fill(slurry, EXECUTE) == 4000, "Slurry feeds the clarifier");
             for (int n = 0; n < 800; n++) clarifier.process();
-            var solution = clarifier.fluidPort(net.createkombinat.block.WetProcessPartBlock.Role.OVERFLOW).drain(3000, EXECUTE);
+            var solution = clarifier.fluidPort(net.createkombinat.block.WetProcessStructure.Role.OVERFLOW).drain(3000, EXECUTE);
             h.assertTrue(solution.is(fluid(metal + "_sulfate_solution")) && solution.getAmount() == 3000 && clarifier.tanks[0].isEmpty() && clarifier.items.getStackInSlot(4).getCount() == 8, "Four settling batches yield exactly 3000 mB solution and eight mud");
-            clarifier.itemPort(net.createkombinat.block.WetProcessPartBlock.Role.UNDERFLOW).extractItem(1, 64, false);
+            clarifier.itemPort(net.createkombinat.block.WetProcessStructure.Role.UNDERFLOW).extractItem(1, 64, false);
             h.assertTrue(ElectrolysisCellGameTests.feed(electro, solution) == 3000, "Clear overflow goes to electrolysis");
             electro.dropCharge();double before = electro.consumed();ElectrolysisCellGameTests.run(electro, 1600, 400);
             h.assertTrue(electro.metalStored() == 9 && electro.stored(0) == 0 && electro.stored(3) == 750 && Math.abs(electro.consumed() - before - 60000) < .001, metal + " three ores yield nine ingots, recycle 750 mB acid and use 60 kJ");

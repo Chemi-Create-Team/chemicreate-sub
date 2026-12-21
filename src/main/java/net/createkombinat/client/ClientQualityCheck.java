@@ -19,7 +19,7 @@ public final class ClientQualityCheck {
     // cached bitmap glyphs; that is unrelated to the asset/translation check.
     private static final String[] LANGUAGES={System.getProperty("kombinat.clientQualityLanguage","ja_jp")};
     private static int language,target;
-    private static String[] TARGETS=System.getProperty("kombinat.clientQualityTargets","centrifugal_compressor,expansion_turbine,fractionating_column,cooling_fan").split(",");
+    private static String[] TARGETS=System.getProperty("kombinat.clientQualityTargets","centrifugal_compressor,fractionating_column,cooling_fan").split(",");
     private static final Set<String> scenes=new TreeSet<>();
     private ClientQualityCheck() { }
 
@@ -158,7 +158,6 @@ public final class ClientQualityCheck {
             for (var cell : net.createkombinat.block.WetProcessStructure.cells(machine.getBlockPos(), machine.getBlockState().getValue(net.createkombinat.block.WetProcessDriveBlock.FACING), machine.width(), machine.height()))
                 if (world.getBlockState(cell.pos()) != cell.state()) throw new IllegalStateException("Wet process lesson differs from the real structure at " + cell.pos() + ": " + world.getBlockState(cell.pos()) + " / " + cell.state());
                 else if (!cell.state().isAir() && mc.getBlockRenderer().getBlockModel(cell.state()) == mc.getModelManager().getMissingModel()) throw new IllegalStateException("Missing wet process model at " + cell.pos());
-                else if (world.getBlockEntity(cell.pos()) instanceof net.createkombinat.block.entity.WetProcessPartBlockEntity part && part.owner() != machine) throw new IllegalStateException("Wet process goggles must resolve the synced drive at " + cell.pos());
         }
         if (Boolean.getBoolean("kombinat.separatorDrumClientCheck")) {
             var scene=((PonderUI)mc.screen).getActiveScene();

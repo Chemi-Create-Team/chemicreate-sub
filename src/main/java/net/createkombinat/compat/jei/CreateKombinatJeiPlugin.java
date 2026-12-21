@@ -23,7 +23,6 @@ import mezz.jei.api.registration.IAdvancedRegistration;
 import mezz.jei.api.runtime.IJeiRuntime;
 import net.createkombinat.CreateKombinat;
 import net.createkombinat.chemistry.ElectrolysisProcess;
-import net.createkombinat.block.entity.FuelCellBlockEntity;
 import net.createkombinat.block.entity.TankCasingBlockEntity;
 import net.createkombinat.chemistry.DistillationProfile;
 import net.createkombinat.chemistry.ProcessModule;
@@ -64,9 +63,8 @@ public class CreateKombinatJeiPlugin implements IModPlugin {
             new Kind("cell_electrolysis", "plant/electrolysis_cell", CEElectrolysis.CELL.get(), CEElectrolysis.CONTROLLER.get(), CEElectrolysis.ELECTRODE_PLATE.get(), CEElectrolysis.CELL.get()),
             new Kind("solar_salt", "plant/open_tank", CEBlocks.TANK_CASING.get(), CEBlocks.TANK_CASING.get()),
             new Kind("steam_generation", "plant/horizontal_tank", CETransport.STAINLESS_BOILER.get(), CETransport.STAINLESS_BOILER.get(), AllBlocks.FLUID_TANK.get(), AllBlocks.BLAZE_BURNER.get()),
-            new Kind("fuel_cell", "plant/fuel_cell", CEFuelCell.FUEL_CELL.get(), CEFuelCell.FUEL_CELL.get()),
             new Kind("gas_compression", "chemistry/centrifugal_compressor", CEProcessBlocks.CENTRIFUGAL_COMPRESSOR.get(), CEProcessBlocks.CENTRIFUGAL_COMPRESSOR.get()),
-            new Kind("gas_expansion", "chemistry/expansion_turbine", CEProcessBlocks.EXPANSION_TURBINE.get(), CEProcessBlocks.EXPANSION_TURBINE.get()),
+            new Kind("gas_expansion", "chemistry/centrifugal_expansion", CEProcessBlocks.CENTRIFUGAL_COMPRESSOR.get(), CEProcessBlocks.CENTRIFUGAL_COMPRESSOR.get()),
             new Kind("haber_bosch", "plant/reaction_tower", CETransport.REACTION_TOWER.get(), CETransport.REACTION_TOWER.get(), CEItems.IRON_CATALYST.get()),
             new Kind("absorption_tower", "plant/large_absorption_tower", CEReactor.LARGE_ABSORPTION_TOWER.get(), CEReactor.LARGE_ABSORPTION_TOWER.get()),
             new Kind("entrained_gasification", "plant/entrained_gasifier", CEGasifier.GASIFIER.get(), CEGasifier.GASIFIER.get(), AllBlocks.BLAZE_BURNER.get()),
@@ -205,8 +203,6 @@ public class CreateKombinatJeiPlugin implements IModPlugin {
                     f(CEChlorAlkali.CAUSTIC_SODA.get(), ElectrolysisProcess.SODA_PER_PLATE * diaphragmTicks * 5 / 4)), note("electrolysis_brine_diaphragm", diaphragmTicks, diaphragmEnergy)),
             PlantProcess.fluids(List.of(f(CESharedChemicals.SULFUROUS_ACID.get(), ElectrolysisProcess.SULFUROUS_PER_PLATE * ticks)), List.of(f(CEFluids.HYDROGEN_GAS.get(), ticks), f(CESharedChemicals.SULFURIC_ACID.get(), ticks)),
                 note("electrolysis_sulfurous", ticks, Math.round(ticks * ElectrolysisProcess.SULFUROUS_JOULES_PER_PLATE / 1000)))));
-        registration.addRecipes(type("fuel_cell"), List.of(PlantProcess.fluids(List.of(f(CEFluids.HYDROGEN_GAS.get(), 100), f(CEFluids.OXYGEN_GAS.get(), 50)),
-            List.of(f(Fluids.WATER, (int) (100 * FuelCellBlockEntity.WATER_PER_HYDROGEN))), note("fuel_cell", Math.round(100 * FuelCellBlockEntity.JOULES_PER_HYDROGEN / 1000 * 10) / 10.0))));
         registration.addRecipes(type("solar_salt"), List.of(new PlantProcess(List.of(), List.of(f(Fluids.WATER, TankCasingBlockEntity.WATER_PER_SALT)), List.of(),
             List.of(new ItemStack(CEChlorAlkali.SALT.get())), List.of(), note("solar_salt", TankCasingBlockEntity.EVAPORATION_PER_CELL))));
         registration.addRecipes(type("gas_compression"), net.createkombinat.thermal.Compression.steps().stream().map(step -> {

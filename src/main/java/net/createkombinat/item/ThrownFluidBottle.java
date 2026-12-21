@@ -3,7 +3,6 @@ package net.createkombinat.item;
 import net.createkombinat.registry.CEFluidBottles;
 import net.createkombinat.registry.PlantFluid;
 import net.createkombinat.safety.CorrosiveContact;
-import net.createkombinat.safety.HazardSuit;
 import net.createkombinat.safety.LeadPoisoning;
 import net.createkombinat.safety.ToxicGas;
 import net.createkombinat.transport.FluidHazards;
@@ -50,7 +49,7 @@ public final class ThrownFluidBottle extends ThrowableItemProjectile {
             if(distance>=RADIUS*RADIUS)continue;
             float near=(float)(1-Math.sqrt(distance)/RADIUS);
             if(acid)living.hurt(living.damageSources().source(CorrosiveContact.DAMAGE),Math.max(1,6*near));
-            if(hot)living.hurt(living.damageSources().source(HazardSuit.HOT_LIQUID),Math.max(1,4*near));
+            if(hot)living.hurt(living.damageSources().source(net.createkombinat.safety.CorrosiveContact.HOT_LIQUID),Math.max(1,4*near));
             if(burning)living.igniteForSeconds(4);
             if(lead)LeadPoisoning.expose(living,1);
         }

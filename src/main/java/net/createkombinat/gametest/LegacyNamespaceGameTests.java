@@ -79,10 +79,7 @@ public final class LegacyNamespaceGameTests {
                 && wall.saveWithId(lookup).getString("id").equals(CreateKombinat.location("tank_casing").toString()),
                 "A saved wall entity loads and saves with the casing type");
 
-            var feed = CEWetProcessing.PARTS.get(net.createkombinat.block.WetProcessPartBlock.Role.FEED).get().defaultBlockState();
-            var port = BlockEntity.loadStatic(pos, feed, part, lookup);
-            h.assertTrue(port != null && port.getType() == CEWetProcessing.PART_ENTITY.get(),
-                "The same saved entity id still loads as a port on a feed block");
+
         }
         h.assertTrue(level.getRecipeManager().byKey(CreateKombinat.location("clarifier_basin_wall")).isEmpty(), "The lining recipe is removed");
         h.succeed();

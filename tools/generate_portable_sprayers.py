@@ -25,7 +25,7 @@ ALLOY=('#CCD9DF','#9CA9AF','#8A979D','#667379')
 SILVER,SILVER_SHADE,WHITE,GREEN,YELLOW,BLUE,BLUE_SHADE='#D9DDE0','#A9AEB2','#E8E8E2','#5C9A4A','#D9B032','#5E96B8','#3F6F8E'
 SHEET=64
 # Slot view of each tool: (scale, offset), fitted so the whole tool fills the slot.
-GUI={'fire_extinguisher':(.75,[0,-.8,0]),'flamethrower':(.66,[-2.2,.2,0])}
+GUI={'flamethrower':(.66,[-2.2,.2,0])}
 
 def sheet(name,metals,sprites,target=TEXTURE):
     """A 64 px sheet for one tool: a 16 px cell per metal lit from the upper left, then the tool's own sprites.
@@ -73,35 +73,6 @@ def octagon(cells,name,axis,centre,apothem,low,high,metal,caps=(),side=None,upri
             for angle in ((turn,-turn) if turn else (0,)):
                 parts.append(box(cells,f'{name} {len(parts)+1}',start,end,metal,{'origin':origin,'axis':axis,'angle':angle} if angle else None,outer+tuple(caps),caps,art))
     return parts
-
-def extinguisher(pressed):
-    def sprites(fill):
-        for x in (0,4):
-            fill(x,32,x+2,41,RED[1]);fill(x,34,x+2,34,SILVER);fill(x,35,x+2,35,SILVER_SHADE)
-        fill(5,37,5,39,YELLOW);fill(4,39,6,39,YELLOW);fill(5,38,5,38,WHITE)
-        fill(8,32,9,33,WHITE);fill(9,32,9,32,GREEN);fill(9,33,9,33,RED[1]);fill(8,33,8,33,RUBBER[2])
-        fill(12,32,14,34,BRASS[1]);fill(12,32,14,32,BRASS[0]);fill(13,33,13,33,(0,0,0,0));fill(14,34,14,34,BRASS[2])
-    cells=sheet('fire_extinguisher',{'red':RED,'rubber':RUBBER,'brass':BRASS,'steel':ANDESITE},sprites)
-    # The top cap closes the ring between the cylinder and the narrower shoulder.
-    parts=octagon(cells,'cylinder','y',(8,8),3.5,1,11,'red',caps=('up',),side=(0,32))
-    parts[1]['faces']['north']['uv']=[round(c*16/SHEET,4) for c in (4,32,4+2.9,42)]
-    parts+=octagon(cells,'shoulder','y',(8,8),2.5,11,12,'red',caps=('up',))
-    parts+=octagon(cells,'foot ring','y',(8,8),4,0,1,'rubber',caps=('up','down'))
-    parts+=[
-        box(cells,'valve neck',(7,12,7),(9,13.5,9),'brass',sides=('north','south','east','west')),
-        box(cells,'valve head',(6.5,13.5,6.5),(9.5,15,9.5),'brass'),
-        box(cells,'carrying handle',(7.25,13.5,9.5),(8.75,14.25,14.5),'rubber'),
-        box(cells,'squeeze lever',(7.25,15,8),(8.75,15.6,14.5),'steel',None if pressed else {'origin':[8,15.3,8],'axis':'x','angle':-22.5}),
-        box(cells,'safety pin',(9.5,14.2,7.7),(10.6,14.7,8.3),'brass',sides=('north','south','east','up','down')),
-        box(cells,'pin ring',(10.6,12.6,8),(13.6,15.6,8),'brass',sides=('north','south'),sprites={'north':(12,32),'south':(12,32)}),
-        box(cells,'pressure gauge',(7,13.2,5.7),(9,15.2,6.5),'steel',sides=('north','east','west','up','down'),sprites={'north':(8,32)}),
-        box(cells,'hose outlet',(4.3,13.8,7.5),(6.5,14.8,8.5),'rubber',sides=('north','south','up','down')),
-        box(cells,'hose bend',(3.8,10.2,7.5),(4.8,14.3,8.5),'rubber',{'origin':[4.3,14.3,8],'axis':'z','angle':-22.5}),
-        box(cells,'hose',(2.3,4,7.5),(3.3,10.6,8.5),'rubber',sides=('north','south','east','west')),
-        box(cells,'hose clip',(2.1,6,7.3),(4.6,6.8,8.7),'steel'),
-        box(cells,'nozzle',(2.1,2,7.3),(3.5,4,8.7),'steel'),
-        box(cells,'nozzle horn',(1.8,1,7),(3.8,2,9),'rubber')]
-    return 'fire_extinguisher',parts,(8,14.2,12),True
 
 def flamethrower(pressed):
     def sprites(fill):
@@ -196,19 +167,16 @@ def display(name,grip,upright,aiming):
 
 def models():
     for old in (*TEXTURE.glob('*.png'),*(AA/'textures/item/portable_sprayers').glob('*.png')):old.unlink()
-    for tool in (extinguisher,flamethrower,chemical_sprayer):
+    for tool in (flamethrower,chemical_sprayer):
         for pressed in (False,True):
             name,parts,grip,upright=tool(pressed)
             sheet_path=NS+':item/portable_sprayers/'+name
             model={'parent':'minecraft:block/block','textures':{'sheet':sheet_path,'particle':sheet_path},'display':display(name,grip,upright,pressed and not upright),'elements':parts}
             if pressed and name=='flamethrower':model['textures']['flame']='minecraft:block/fire_0'
             if not pressed:model['overrides']=[{'predicate':{NS+':spraying':1},'model':NS+':item/'+name+'_active'}]
-            write((A if name=='fire_extinguisher' else AA)/'models/item'/f'{name}{"_active" if pressed else ""}.json',model)
+            write(AA/'models/item'/f'{name}{"_active" if pressed else ""}.json',model)
 
 def recipes():
-    write(D/'recipe/fire_extinguisher.json',{'type':'minecraft:crafting_shaped','pattern':[' SL','PTR',' S '],
-        'key':{'S':{'item':NS+':stainless_steel_sheet'},'L':{'item':'minecraft:lever'},'P':{'item':'create:fluid_pipe'},
-            'T':{'item':'create:fluid_tank'},'R':{'item':'minecraft:red_dye'}},'result':{'id':NS+':fire_extinguisher','count':1}})
     for name,centre in [('flamethrower','minecraft:flint_and_steel'),('chemical_sprayer','create:mechanical_pump')]:
         write(AD/'recipe'/f'{name}.json',{'type':'create:mechanical_crafting','pattern':[' T T ',' SBS ','PMIMP','  G  ','  R  '],
             'key':{'T':{'item':'create:fluid_tank'},'S':{'item':NS+':stainless_steel_sheet'},'B':{'item':'create:brass_casing'},

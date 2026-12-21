@@ -4,9 +4,7 @@ import com.simibubi.create.AllBlocks;
 import com.simibubi.create.content.fluids.FluidPropagator;
 import com.simibubi.create.content.fluids.tank.FluidTankBlockEntity;
 import net.createkombinat.CreateKombinat;
-import net.createkombinat.block.DcsTerminalBlock;
 import net.createkombinat.block.InstrumentLinkBlock;
-import net.createkombinat.block.entity.DcsTerminalBlockEntity;
 import net.createkombinat.block.entity.SmartControlPipeBlockEntity;
 import net.createkombinat.dcs.DcsPackets;
 import net.createkombinat.dcs.PidSnapshot;
@@ -139,23 +137,6 @@ public class DcsGameTests {
         });
     }
 
-    @GameTest(template="test_petrochemical",timeoutTicks=100)
-    public static void sneakUsingATerminalItemOnATransmitterCopiesItsNetwork(GameTestHelper h) {
-        h.setBlock(TANK,AllBlocks.FLUID_TANK.getDefaultState());
-        link(h,SIDE);
-        h.runAfterDelay(30,()->{
-            var be=(InstrumentLinkBlockEntity)h.getBlockEntity(SIDE);
-            var player=h.makeMockPlayer(GameType.SURVIVAL);
-            player.setShiftKeyDown(true);
-            var stack=new ItemStack(CEHeating.DCS_TERMINAL.asItem());
-            player.setItemInHand(InteractionHand.MAIN_HAND,stack);
-            var clicked=h.absolutePos(SIDE);
-            stack.useOn(new UseOnContext(player,InteractionHand.MAIN_HAND,new BlockHitResult(Vec3.atCenterOf(clicked),Direction.UP,clicked,false)));
-            h.assertTrue(be.network()!=null && be.network().equals(stack.get(CEWorldFluids.PLANT_NETWORK_ID.get())),"The stack carries the network id");
-            h.assertTrue(h.getBlockState(SIDE.above()).isAir(),"Nothing is placed");
-            h.succeed();
-        });
-    }
 
     @GameTest(template="test_petrochemical",timeoutTicks=100)
     public static void aTransmitterOnASmartControlPipeIsAControlValve(GameTestHelper h) {
@@ -549,53 +530,13 @@ public class DcsGameTests {
         });
     }
 
-    @GameTest(template="test_petrochemical",timeoutTicks=100)
-    public static void terminalItemsFillSlotsAndSneakCopiesTheSlotNetwork(GameTestHelper h) {
-        var id=network(h);
-        h.setBlock(TANK,Blocks.STONE);
-        var player=h.makeMockPlayer(GameType.SURVIVAL);
-        var stack=new ItemStack(CEHeating.DCS_TERMINAL.asItem(),2);
-        stack.set(CEWorldFluids.PLANT_NETWORK_ID.get(),id);
-        // Seen from the east the right-hand side is north: z .75 is the left, y .25 the bottom, so the first slot is 2.
-        h.assertTrue(use(h,player,stack,TANK,Direction.EAST,new Vec3(1,.25,.75)).consumesAction(),"The terminal is placed on the stone");
-        var terminal=(DcsTerminalBlockEntity)h.getBlockEntity(SIDE);
-        h.assertTrue(terminal.present()==1 && terminal.slots[2].present && id.equals(terminal.slots[2].network),"The first slot is bottom-left with the item's network: "+java.util.Arrays.stream(terminal.slots).map(x->x.present).toList()+" "+h.getBlockState(SIDE));
-        h.assertTrue(use(h,player,stack,SIDE,Direction.EAST,new Vec3(1,.75,.25)).consumesAction(),"The second item fills the top-right slot");
-        h.assertTrue(terminal.present()==2 && terminal.slots[1].present && id.equals(terminal.slots[1].network) && stack.isEmpty(),"Two slots, the item is used up");
-        h.assertTrue(!use(h,player,new ItemStack(CEHeating.DCS_TERMINAL.asItem()),SIDE,Direction.EAST,new Vec3(1,.75,.25)).consumesAction(),"A filled slot is not taken twice");
-        player.setShiftKeyDown(true);
-        var copy=new ItemStack(CEHeating.DCS_TERMINAL.asItem());
-        use(h,player,copy,SIDE,Direction.EAST,new Vec3(1,.25,.75));
-        h.assertTrue(id.equals(copy.get(CEWorldFluids.PLANT_NETWORK_ID.get())),"Sneaking copies the slot's network onto a transmitter item");
-        h.succeed();
-    }
 
-    /** A terminal on stone at SIDE with a filled slot 0 of a fresh network registered with {@code owner}. */
-    private static java.util.UUID terminalWithNetwork(GameTestHelper h,java.util.UUID owner) {
-        var id=network(h);
-        h.setBlock(TANK,Blocks.STONE);
-        h.setBlock(SIDE,CEHeating.DCS_TERMINAL.get().defaultBlockState().setValue(DcsTerminalBlock.FACE,AttachFace.WALL).setValue(DcsTerminalBlock.FACING,Direction.EAST));
-        ((DcsTerminalBlockEntity)h.getBlockEntity(SIDE)).addSlot(0,id);
-        data(h).register(id,owner,global(h,TANK.north()));
-        return id;
-    }
 
-    @GameTest(template="test_petrochemical",timeoutTicks=100)
-    public static void packetAccessRefusesAPlayerTwentyBlocksAway(GameTestHelper h) {
-        var id=terminalWithNetwork(h,null);
-        var player=serverPlayer(h);
-        var pos=h.absolutePos(SIDE);
-        player.setPos(Vec3.atCenterOf(pos).add(2,0,0));
-        h.assertTrue(DcsPackets.access(player,pos,0)==data(h).network(id),"A player 2 blocks away gets the network");
-        h.assertTrue(DcsPackets.access(player,pos,1)==null,"An empty slot gives none");
-        player.setPos(Vec3.atCenterOf(pos).add(20,0,0));
-        h.assertTrue(DcsPackets.access(player,pos,0)==null,"A player 20 blocks away is refused");
-        h.succeed();
-    }
 
     @GameTest(template="test_petrochemical",timeoutTicks=100)
     public static void onlyTheOwnerAnOpOrATeammateMayEdit(GameTestHelper h) {
-        var id=terminalWithNetwork(h,null);
+        var id=network(h);
+        data(h).register(id,null,global(h,TANK.north()));
         var player=serverPlayer(h);
         var network=data(h).network(id);
         h.assertTrue(PlantNetworkSavedData.mayEdit(player,network),"A network with no owner is open");
@@ -738,17 +679,6 @@ public class DcsGameTests {
         });
     }
 
-    @GameTest(template="test_petrochemical",timeoutTicks=100)
-    public static void aPlayerWithoutEditRightsCannotUseTheEditPath(GameTestHelper h) {
-        var id=terminalWithNetwork(h,java.util.UUID.randomUUID());
-        var player=serverPlayer(h);
-        var pos=h.absolutePos(SIDE);
-        player.setPos(Vec3.atCenterOf(pos).add(2,0,0));
-        h.assertTrue(DcsPackets.access(player,pos,0)==data(h).network(id) && DcsPackets.edit(player,pos,0)==null,"Another player's network can be read but not edited");
-        data(h).network(id).owner=player.getUUID();
-        h.assertTrue(DcsPackets.edit(player,pos,0)==data(h).network(id),"The owner may edit");
-        h.succeed();
-    }
 
     private static void fill(GameTestHelper h,int percent) {
         var tank=(FluidTankBlockEntity)h.getBlockEntity(TANK);

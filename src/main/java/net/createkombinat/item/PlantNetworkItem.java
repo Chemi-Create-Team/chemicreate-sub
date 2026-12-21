@@ -1,8 +1,6 @@
 package net.createkombinat.item;
 
 import java.util.List;
-import net.createkombinat.block.DcsTerminalBlock;
-import net.createkombinat.block.entity.DcsTerminalBlockEntity;
 import net.createkombinat.block.entity.InstrumentLinkBlockEntity;
 import net.createkombinat.registry.CEWorldFluids;
 import net.minecraft.ChatFormatting;
@@ -32,10 +30,6 @@ public class PlantNetworkItem extends BlockItem {
         java.util.UUID id=null;
         String name=null;
         if (level.getBlockEntity(pos) instanceof InstrumentLinkBlockEntity transmitter) { id=transmitter.network();name=transmitter.networkName(); }
-        else if (level.getBlockEntity(pos) instanceof DcsTerminalBlockEntity terminal && context.getClickedFace()==DcsTerminalBlock.front(level.getBlockState(pos))) {
-            var slot=terminal.slots[DcsTerminalBlock.slotAt(level.getBlockState(pos),pos,context.getClickLocation())];
-            if (slot.present) { id=slot.network;name=slot.name; }
-        }
         if (id==null) return null;
         context.getItemInHand().set(CEWorldFluids.PLANT_NETWORK_ID.get(),id);
         player.displayClientMessage(Component.translatable("dcs.create_kombinat.transmitter.copied",name),true);

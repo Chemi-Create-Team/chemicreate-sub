@@ -13,13 +13,8 @@ public final class ElectroDevices {
     private static final DeferredRegister<SimulatedDeviceType<?>> DEVICES = DeferredRegister.create(CEERegistries.SIMULATED_DEVICE_TYPE, CreateKombinat.MOD_ID);
     public static final DeferredHolder<SimulatedDeviceType<?>, SimulatedDeviceType<ElectrolysisCellDevice>> ELECTROLYZER = DEVICES.register("electrolysis_electrode_head",
         () -> new SimulatedDeviceType<>(CreateKombinat.location("electrolysis_electrode_head"), (type, level, pos, data) -> new ElectrolysisCellDevice(level, pos, data, type)));
-    public static final DeferredHolder<SimulatedDeviceType<?>, SimulatedDeviceType<FuelCellDevice>> FUEL_CELL = DEVICES.register("fuel_cell",
-        () -> new SimulatedDeviceType<>(CreateKombinat.location("fuel_cell"), (type, level, pos, data) -> new FuelCellDevice(level, pos, data, type)));
     public static final DeferredHolder<SimulatedDeviceType<?>, SimulatedDeviceType<BatteryDevice>> BATTERY = DEVICES.register("battery",
         () -> new SimulatedDeviceType<>(CreateKombinat.location("battery"), (type, level, pos, data) -> new BatteryDevice(level, pos, data, type)));
-    public static final DeferredHolder<SimulatedDeviceType<?>, SimulatedDeviceType<SimpleNonTickingElectricalDevice>> TRANSMISSION_TOWER =
-        DEVICES.register("transmission_tower", () -> new SimulatedDeviceType<>(CreateKombinat.location("transmission_tower"),
-            (type, level, pos, data) -> new SimpleNonTickingElectricalDevice(level, pos, data, type)));
     private ElectroDevices() { }
     public static void register(IEventBus bus) { DEVICES.register(bus); }
 }

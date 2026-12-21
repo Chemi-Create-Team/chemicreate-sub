@@ -6,9 +6,7 @@ import java.util.function.Supplier;
 import com.simibubi.create.api.stress.BlockStressValues;
 import net.createkombinat.CreateKombinat;
 import net.createkombinat.block.WetProcessDriveBlock;
-import net.createkombinat.block.WetProcessPartBlock;
 import net.createkombinat.block.entity.WetProcessBlockEntity;
-import net.createkombinat.block.entity.WetProcessPartBlockEntity;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Blocks;
@@ -30,12 +28,7 @@ public final class CEWetProcessing {
     private static final DeferredRegister<FluidType> TYPES = DeferredRegister.create(NeoForgeRegistries.Keys.FLUID_TYPES, CreateKombinat.MOD_ID);
     private static final DeferredRegister<Fluid> FLUIDS = DeferredRegister.create(Registries.FLUID, CreateKombinat.MOD_ID);
     public static final Map<String, DeferredHolder<Fluid, BaseFlowingFluid.Source>> SLURRIES = new LinkedHashMap<>();
-    public static final Map<WetProcessPartBlock.Role, DeferredBlock<WetProcessPartBlock>> PARTS = new LinkedHashMap<>();
     static {
-        for (var role : WetProcessPartBlock.Role.values()) {
-            var block = BLOCKS.registerBlock(role.id, p -> new WetProcessPartBlock(role, p), properties());
-            PARTS.put(role, block);ITEMS.registerSimpleBlockItem(block);
-        }
         slurry("copper_leach_slurry", 0xFF315B57);
         slurry("iron_leach_slurry", 0xFF884A35);
         slurry("zinc_leach_slurry", 0xFF73867A);
@@ -47,8 +40,6 @@ public final class CEWetProcessing {
     public static final DeferredItem<Item> FLOCCULANT = ITEMS.registerSimpleItem("flocculant");
     public static final Supplier<BlockEntityType<WetProcessBlockEntity>> DRIVE_ENTITY = ENTITIES.register("wet_process_drive",
         () -> BlockEntityType.Builder.of(WetProcessBlockEntity::new, CLARIFIER.get()).build(null));
-    public static final Supplier<BlockEntityType<WetProcessPartBlockEntity>> PART_ENTITY = ENTITIES.register("wet_process_part",
-        () -> BlockEntityType.Builder.of(WetProcessPartBlockEntity::new, PARTS.values().stream().map(Supplier::get).toArray(net.minecraft.world.level.block.Block[]::new)).build(null));
     static { ITEMS.registerSimpleBlockItem(CLARIFIER); }
     private CEWetProcessing() { }
     private static BlockBehaviour.Properties properties() { return BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).strength(4).noOcclusion(); }
@@ -65,7 +56,5 @@ public final class CEWetProcessing {
         }));
     }
     private static void capabilities(RegisterCapabilitiesEvent event) {
-        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, PART_ENTITY.get(), (part, side) -> net.createkombinat.mixture.GasMixturePort.both(part.fluidPort(side), part.owner()));
-        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, PART_ENTITY.get(), WetProcessPartBlockEntity::itemPort);
     }
 }

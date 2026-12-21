@@ -102,28 +102,26 @@ public class CECreativeModeTabs {
             "hydrocracking_catalyst", "shift_catalyst_core", "iron_ft_catalyst_core", "cobalt_ft_catalyst_core", "zsm5_catalyst_core",
             "cumene_catalyst_core", "platinum_zeolite_core", "water_filter_medium"),
         List.of("nickel_electrode_plate", "asbestos_wrapped_electrode"),
-        List.of("fire_extinguisher", "pipe_configurator", "gas_mask",
-            "gas_mask_filter",
-            "hazard_helmet", "hazard_chestplate", "hazard_leggings", "hazard_boots", "soap")
+        List.of("gas_mask", "gas_mask_filter")
     ));
 
     /** Equipment groups in display order. */
     private static final List<List<String>> EQUIPMENT_GROUPS = new java.util.concurrent.CopyOnWriteArrayList<>(List.of(
         // Pipework, then control and safety, storage, vessels and reactors, separation, heat transfer, machinery, electrochemistry and power.
         List.of("stainless_steel_pipe", "stainless_steel_straight_pipe", "nickel_alloy_pipe", "ceramic_pipe", "stainless_steel_pump", "nickel_alloy_pump"),
-        List.of("pressure_reducing_valve", "smart_control_pipe", "instrument_panel", "instrument_link", "dcs_terminal", "instrument_board", "smart_boiler_controller", "relief_scrubber",
+        List.of("pressure_reducing_valve", "smart_control_pipe", "instrument_panel", "instrument_link", "instrument_board", "smart_boiler_controller",
             "flare_tip"),
         List.of("tank_casing", "stainless_boiler", "cryogenic_tank", "cryogenic_tank_2x2", "cryogenic_tank_3x3", "iron_tank", "gas_holder"),
         List.of("stirred_tank", "covered_stirred_tank", "vessel_stirrer", "reactor_impeller",
             "tubular_reactor", "reaction_tower", "steam_gasifier"),
         List.of("fractionating_column", "large_absorption_tower", "ammonia_separator", "molecular_sieve_adsorber",
-            "clarifier_center_drive", "clarifier_feed_port", "overflow_weir", "underflow_drain"),
+            "clarifier_center_drive"),
         List.of("fluid_heat_exchanger", "plate_fin_heat_exchanger", "direct_contact_cooler", "cooler_radiator", "open_cooling_radiator",
             "forced_draft_cooler", "cooling_fan", "shrouded_cooling_fan"),
-        List.of("large_flywheel", "reciprocating_cylinder", "reciprocating_compressor", "centrifugal_compressor", "expansion_turbine"),
+        List.of("large_flywheel", "reciprocating_cylinder", "reciprocating_compressor", "centrifugal_compressor"),
         List.of("electrolysis_cell", "electrolysis_electrode_head", "electrolysis_cell_controller",
-            "fuel_cell", "lead_acid_battery_casing", "lead_acid_battery_terminal",
-            "lithium_ion_battery_casing", "lithium_ion_battery_terminal", "transmission_tower"),
+            "lead_acid_battery_casing", "lead_acid_battery_terminal",
+            "lithium_ion_battery_casing", "lithium_ion_battery_terminal"),
         List.of("agricultural_sprayer"),
         List.of("quarry_drive", "facility_constructor", "vault_hatch")
     ));

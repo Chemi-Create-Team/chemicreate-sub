@@ -430,7 +430,7 @@ route('sulfuric_acid', ('From sulfur and recovered gas to sulfuric acid', '硫�
 ])
 
 route('chlor_alkali', ('From salt to chlorine, soda and cleaning products', '塩から塩素・ソーダと洗浄剤を作る', '从盐制取氯、烧碱与清洁用品'),
-    ['halite_ore', 'deepslate_halite_ore', 'salt', 'brine_bucket', 'caustic_soda_solution_bucket', 'hydrochloric_acid_bucket', 'sodium_hypochlorite_solution_bucket', 'soap', 'asbestos'], [
+    ['halite_ore', 'deepslate_halite_ore', 'salt', 'brine_bucket', 'caustic_soda_solution_bucket', 'hydrochloric_acid_bucket', 'sodium_hypochlorite_solution_bucket', 'asbestos'], [
     step('crushing', 'crushing/halite_ore', 'Crush halite ore into salt. A sunlit open tank can also evaporate water to collect salt.', '岩塩鉱石を粉砕して塩にします。日光が当たる開放タンクで水を蒸発させても塩を集められます。', '粉碎岩盐矿石取得盐，也可在日照下的开放槽中蒸发水收盐。'),
     step('mixing', 'mixing/brine', 'Dissolve salt in water with a Mechanical Mixer over a basin. Copper pipes can carry the brine to the electrolyzer.', '鉢とメカニカルミキサーで塩を水に溶かします。できた塩水は銅管で電解槽へ送れます。', '用工作盆和机械搅拌器把盐溶于水。制得的盐水可用铜管送入电解槽。'),
     step('electrolyzer', 'operation:brine_electrolysis', 'Feed brine below, wire the controller and press START. Collect hydrogen and chlorine above, caustic soda below. Amounts are per plate over 100 ticks.', '下段へ塩水を送り、配線してSTARTを押します。上段から水素・塩素、下段から苛性ソーダを回収します。量は極板1枚・100 tick分です。', '下部供盐水，接线后按START，上部收氢氯、下部收苛性钠，数量按每块极板100 tick计算。'),
@@ -438,7 +438,6 @@ route('chlor_alkali', ('From salt to chlorine, soda and cleaning products', '塩
     step('vessel', 'pressure_reaction/hydrogen_chloride', 'Combine the separated hydrogen and chlorine in an impeller vessel.', '分離した水素と塩素を撹拌翼入り槽で反応させます。', '在搅拌槽中使分离出的氢与氯反应。'),
     step('absorber', 'process:absorb_hydrochloric_acid', 'Absorb the hydrogen chloride into water in an absorption tower: gas at the bottom, water at the top. Keep the acid in suitable pipes and tanks.', '吸収塔で塩化水素を水に吸収させ、塩酸にします。気体は下、水は上から入れます。対応する材質の配管とタンクへ送ります。', '在吸收塔中用水吸收氯化氢制取盐酸：气体从下、水从上进入。使用适合材质的管道和储罐。'),
     step('vessel', 'pressure_reaction/sodium_hypochlorite_solution', 'Another branch combines chlorine with soda to make bleach. The existing basin recipes bleach wool, carpets and beds.', '別の分岐では塩素と苛性ソーダから漂白液を作ります。既存の鉢レシピで羊毛・カーペット・ベッドを漂白できます。', '另一支路用氯与烧碱制漂白液，已有工作盆配方可漂白羊毛、地毯和床。'),
-    step('mixing', 'mixing/soap', 'Heat plant oil and soda under a Mechanical Mixer to make soap.', '鉢を加熱し、植物油と苛性ソーダをメカニカルミキサーで混ぜて石けんを作ります。', '加热工作盆，用机械搅拌器混合植物油与烧碱制皂。'),
 ])
 
 route('petrochemical_feedstocks', ('Polymers 1 — oil to separated feedstocks', '樹脂の製造1　原油から原料ガスまで', '树脂制造1　原油到分离原料'),
@@ -476,11 +475,10 @@ route('rubber', ('Making rubber and flexible products', '合成ゴムから柔�
 ])
 
 route('pvc', ('From chlorine and ethylene to PVC', '塩素とエチレンからPVCを作る', '从氯和乙烯制成PVC'),
-    ['ethylene_dichloride_bucket', 'pvc_resin', 'hazard_chestplate'], [
+    ['ethylene_dichloride_bucket', 'pvc_resin'], [
     step('vessel', 'pressure_reaction/ethylene_dichloride', 'Bring ethylene from the oil line and chlorine from brine electrolysis to an impeller vessel.', '石油ラインのエチレンと、塩水電解の塩素を撹拌槽へ送ります。', '把石油线的乙烯与盐水电解的氯送入搅拌槽。'),
     step('vessel', 'pressure_reaction/vinyl_chloride', 'Superheat the next batch to produce vinyl chloride. Recover hydrogen chloride through the second product path and send it to acid production.', '次のバッチを超加熱して塩化ビニルを作ります。副生する塩化水素も別の生成物経路で回収し、塩酸製造へ送ります。', '超加热下一批以制氯乙烯，另一产物流回收氯化氢并送往盐酸生产。'),
     step('vessel', 'pressure_reaction/pvc_resin', 'Use the heated polymerization recipe in an impeller vessel and extract the solid PVC resin.', '撹拌槽で加熱重合のレシピを進め、固形のPVC樹脂を取り出します。', '在搅拌槽中执行加热聚合配方，取出固体PVC树脂。'),
-    step('crafting', 'hazard_chestplate', 'Craft the recovered resin into hazard suit parts that keep corrosive splashes off.', '回収した樹脂から、腐食性の飛沫を防ぐ防護服を作ります。', '用回收的树脂制作防腐蚀飞溅的防护服。'),
 ])
 
 route('fuel_refining', ('Refining diesel and cracking heavy oil', '軽油を脱硫し重油から燃料を回収する', '柴油脱硫与重油加氢裂化'),

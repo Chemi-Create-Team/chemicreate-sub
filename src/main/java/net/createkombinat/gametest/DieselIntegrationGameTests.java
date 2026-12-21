@@ -163,8 +163,6 @@ public class DieselIntegrationGameTests {
         h.assertTrue(net.createkombinat.thermal.ThermalEquipment.fuelValue(lowSulfur)==net.createkombinat.thermal.ThermalEquipment.fuelValue(new net.neoforged.neoforge.fluids.FluidStack(CEPetroFluids.DIESEL.get(),1)),"Both diesels burn alike");
         h.assertTrue(net.createkombinat.thermal.ThermalEquipment.fuelValue(lowSulfur)==34000 && net.createkombinat.thermal.ThermalEquipment.fuelValue(new net.neoforged.neoforge.fluids.FluidStack(CEPetroFluids.DIESEL.get(),1))==34000,"Diesels burn at 34000 J/mB");
         h.assertTrue(net.createkombinat.thermal.ThermalEquipment.fuelValue(new net.neoforged.neoforge.fluids.FluidStack(BuiltInRegistries.FLUID.get(ResourceLocation.parse("createdieselgenerators:ethanol")),1))>0 && net.createkombinat.thermal.ThermalEquipment.fuelValue(new net.neoforged.neoforge.fluids.FluidStack(net.minecraft.world.level.material.Fluids.WATER,1))==0,"Ethanol is a fuel and water is not");
-        var soap=h.getLevel().getRecipeManager().byKey(CreateKombinat.location("mixing/soap")).orElseThrow().value();
-        h.assertTrue(soap instanceof com.simibubi.create.content.processing.recipe.ProcessingRecipe<?,?> p && p.getFluidIngredients().getFirst().ingredient().test(new net.neoforged.neoforge.fluids.FluidStack(BuiltInRegistries.FLUID.get(ResourceLocation.parse("createdieselgenerators:plant_oil")),1)),"Soap takes any c:plantoil");
         var crude=net.createkombinat.chemistry.DistillationProfile.fraction("distill_crude");
         int diesel=0,gasoline=0,total=0;
         for (var out:crude.outputs()) { total+=out.getAmount(); if (out.is(CEPetroFluids.DIESEL.get())) diesel=out.getAmount(); if (out.is(CEPetroFluids.GASOLINE.get())) gasoline=out.getAmount(); }

@@ -7,13 +7,11 @@ import java.util.List;
 import net.createkombinat.CreateKombinat;
 import net.createkombinat.block.AgriculturalSprayerBlock;
 import net.createkombinat.block.PressureValveBlock;
-import net.createkombinat.block.entity.FuelCellBlockEntity;
 import net.createkombinat.block.entity.PressureValveBlockEntity;
 import net.createkombinat.block.entity.ReciprocatingCylinderBlockEntity;
 import net.createkombinat.client.GoggleSpec;
 import net.createkombinat.registry.CEAgriculture;
 import net.createkombinat.registry.CEFluids;
-import net.createkombinat.registry.CEFuelCell;
 import net.createkombinat.registry.CEPressure;
 import net.createkombinat.registry.CEProcessFluids;
 import net.createkombinat.registry.CEReciprocating;
@@ -52,22 +50,6 @@ public class GoggleMachinesGameTests {
         h.assertTrue(!idle.running() && working.running(), machine + " reads idle, then running: " + idle.status() + " / " + working.status());
     }
 
-    @GameTest(template = "test_reactor", timeoutTicks = 100)
-    public static void aFuelCellKeepsItsKeysIdleAndRunning(GameTestHelper h) {
-        BlockPos pos = new BlockPos(2, 2, 2);
-        h.setBlock(pos, CEFuelCell.FUEL_CELL.get());
-        var cell = (FuelCellBlockEntity) h.getBlockEntity(pos);
-        var idle = cell.readout();
-        var ports = h.getLevel().getCapability(Capabilities.FluidHandler.BLOCK, h.absolutePos(pos), Direction.UP);
-        ports.fill(new FluidStack(CEFluids.HYDROGEN_GAS.get(), 1000), EXECUTE);
-        ports.fill(new FluidStack(CEFluids.OXYGEN_GAS.get(), 500), EXECUTE);
-        h.runAfterDelay(5, () -> {
-            long time = h.getLevel().getGameTime();
-            for (int i = 0; i < 3; i++) cell.supplied(200, true, time);
-            sameKeys(h, "the fuel cell", idle, cell.readout());
-            h.succeed();
-        });
-    }
 
     @GameTest(template = "test_fractionation")
     public static void aSprayerKeepsItsKeysIdleAndRunning(GameTestHelper h) {

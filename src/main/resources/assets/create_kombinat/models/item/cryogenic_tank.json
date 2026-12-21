@@ -1,16 +1,16 @@
 {
-  "parent": "create_kombinat:block/cryogenic_tank/1x1_single",
+  "parent": "create_kombinat:block/cryogenic_tank/1x1_single_upright",
   "display": {
     "gui": {
       "rotation": [
-        30,
-        225,
-        0
+        -68,
+        0,
+        45
       ],
       "scale": [
-        0.625,
-        0.625,
-        0.625
+        0.575,
+        0.575,
+        0.65
       ]
     },
     "ground": {

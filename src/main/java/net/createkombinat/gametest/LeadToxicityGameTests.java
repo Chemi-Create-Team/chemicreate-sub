@@ -2,7 +2,6 @@ package net.createkombinat.gametest;
 
 import net.createkombinat.CreateKombinat;
 import net.createkombinat.cloud.GasClouds;
-import net.createkombinat.registry.CEPressureInfrastructure;
 import net.createkombinat.registry.CEProcessFluids;
 import net.createkombinat.safety.CorrosiveContact;
 import net.createkombinat.safety.LeadPoisoning;
@@ -24,25 +23,17 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @GameTestHolder(CreateKombinat.MOD_ID) @PrefixGameTestTemplate(false)
 public class LeadToxicityGameTests {
     @GameTest(template = "test_empty", timeoutTicks = 20)
-    public static void tetraethylLeadContactPoisonsAndWithersUnlessSuited(GameTestHelper helper) {
+    public static void tetraethylLeadContactPoisonsAndWithers(GameTestHelper helper) {
         var level = helper.getLevel();
         BlockPos pos = helper.absolutePos(new BlockPos(2, 2, 2));
         var tel = CEProcessFluids.TETRAETHYL_LEAD.get().defaultFluidState();
         var bare = helper.spawnWithNoFreeWill(EntityType.PIG, new Vec3(2.5, 2.05, 2.5));
         var soaked = helper.spawnWithNoFreeWill(EntityType.PIG, new Vec3(2.5, 2.05, 2.5));
-        var suited = helper.spawnWithNoFreeWill(EntityType.PIG, new Vec3(2.5, 2.05, 2.5));
-        suited.setItemSlot(EquipmentSlot.HEAD, new ItemStack(CEPressureInfrastructure.HELMET.get()));
-        suited.setItemSlot(EquipmentSlot.CHEST, new ItemStack(CEPressureInfrastructure.CHEST.get()));
-        suited.setItemSlot(EquipmentSlot.LEGS, new ItemStack(CEPressureInfrastructure.LEGS.get()));
-        suited.setItemSlot(EquipmentSlot.FEET, new ItemStack(CEPressureInfrastructure.BOOTS.get()));
         bare.tickCount = (20 - bare.getId() % 20) % 20;
-        suited.tickCount = (20 - suited.getId() % 20) % 20;
         CorrosiveContact.touch(level, pos, bare, tel);
-        CorrosiveContact.touch(level, pos, suited, tel);
         CorrosiveContact.soak(soaked, new FluidStack(CEProcessFluids.TETRAETHYL_LEAD.get(), 1000));
         for (var mob : new net.minecraft.world.entity.LivingEntity[]{bare, soaked})
             helper.assertTrue(mob.hasEffect(MobEffects.POISON) && mob.hasEffect(MobEffects.WITHER), "Touching or soaking in tetraethyl lead poisons and withers");
-        helper.assertTrue(suited.getActiveEffects().isEmpty(), "A full hazard suit keeps lead out");
         helper.succeed();
     }
 

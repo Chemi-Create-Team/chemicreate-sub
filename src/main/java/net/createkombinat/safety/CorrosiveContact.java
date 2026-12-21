@@ -18,6 +18,7 @@ import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 
 public final class CorrosiveContact {
+    public static final ResourceKey<DamageType> HOT_LIQUID = ResourceKey.create(Registries.DAMAGE_TYPE, CreateKombinat.location("hot_process_liquid"));
     public static final ResourceKey<DamageType> DAMAGE = ResourceKey.create(Registries.DAMAGE_TYPE, CreateKombinat.location("corrosive_contact"));
     private static final String LAST_HIT = CreateKombinat.MOD_ID + ".corrosive_contact_tick";
 
@@ -50,7 +51,7 @@ public final class CorrosiveContact {
         long now = level.getGameTime();
         if (data.contains(LAST_HIT) && data.getLong(LAST_HIT) == now) return;
         data.putLong(LAST_HIT, now);
-        living.hurt(living.damageSources().source(acid ? DAMAGE : HazardSuit.HOT_LIQUID), 2);
+        living.hurt(living.damageSources().source(acid ? DAMAGE : net.createkombinat.safety.CorrosiveContact.HOT_LIQUID), 2);
     }
 
     /** A body in an acid or alkali vessel is burnt until it dies: the effect never expires and milk does not cure it. */

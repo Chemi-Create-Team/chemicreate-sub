@@ -455,8 +455,8 @@ def sized_assets():
                     variants[f'axis={axis},bottom={str(bottom).lower()},top={str(top).lower()}'] = {'model': models[ends, axis == 'y'], **turn}
         write(A / f'blockstates/{block}.json', {'variants': variants})
         scale = round(.625 / span, 4)
-        write(A / f'models/item/{block}.json', {'parent': models['single', False], 'display': {
-            'gui': {'rotation': [30, 225, 0], 'scale': [scale] * 3},
+        write(A / f'models/item/{block}.json', {'parent': models['single', True], 'display': {
+            'gui': {'rotation': [-68, 0, 45], 'scale': [round(scale * .92, 4)] * 2 + [.65]},
             'ground': {'translation': [0, 3, 0], 'scale': [round(.25 / span, 4)] * 3},
             'fixed': {'scale': [round(.5 / span, 4)] * 3},
             'thirdperson_righthand': {'rotation': [75, 45, 0], 'translation': [0, 2.5, 0], 'scale': [round(.375 / span, 4)] * 3},

@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import net.createkombinat.block.WetProcessStructure;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 
 final class ClarifierSurface {
@@ -46,16 +47,18 @@ final class ClarifierSurface {
     private ClarifierSurface(int width) {
         uvScale = .98f / width;
         List<Edge> outline = new ArrayList<>();
-        float inner = TankShell.inside(width);
-        double radius = inner / Math.cos(Math.PI / 16);
-        for (int i = 0; i < 16; i++) {
-            double a = (1 - 2 * i) * Math.PI / 16, b = a - Math.PI / 8;
-            edge(outline, (float) (radius * Math.cos(a)), (float) (radius * Math.sin(a)),
-                (float) (radius * Math.cos(b)), (float) (radius * Math.sin(b)));
+        int radius = width / 2;
+        for (int x = -radius; x <= radius; x++) for (int z = -radius; z <= radius; z++) {
+            if (!WetProcessStructure.interior(x, z, width)) continue;
+            float l = x - .5f, r = x + .5f, n = z - .5f, s = z + .5f;
+            if (!WetProcessStructure.interior(x - 1, z, width)) edge(outline, l, n, l, s);
+            if (!WetProcessStructure.interior(x + 1, z, width)) edge(outline, r, s, r, n);
+            if (!WetProcessStructure.interior(x, z - 1, width)) edge(outline, r, n, l, n);
+            if (!WetProcessStructure.interior(x, z + 1, width)) edge(outline, l, s, r, s);
         }
         edges = outline.toArray(Edge[]::new);
         // A common circular radius keeps the gradient independent of the stepped wall.
-        float gradientRadius = inner;
+        float gradientRadius = width / 2f - 1.5625f;
         top = new TopPoint[edges.length * (TOP_RINGS + 1) * 2];
         int index = 0;
         for (Edge edge : edges) {

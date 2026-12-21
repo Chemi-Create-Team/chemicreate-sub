@@ -64,7 +64,7 @@ public final class PlantTutorialGameTests {
         for (String path : java.util.List.of(
             "chemistry/ammonia_separator",
             "chemistry/centrifugal_compressor",
-            "chemistry/expansion_turbine",
+            "chemistry/centrifugal_expansion",
             "crane/crane_refuelling",
             "crane/gantry_crane",
             "crane/quarry_frame",

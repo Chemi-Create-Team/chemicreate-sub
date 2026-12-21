@@ -83,7 +83,6 @@ public final class MachineReadings {
         for (var rule : OWNERS) if (rule.type().isInstance(be)) return rule.apply(be);
         if (be instanceof GasifierBlockEntity gasifier) return gasifier.owner() == null ? gasifier : gasifier.owner();
         if (be instanceof ReactionTowerBlockEntity tower) return tower.owner();
-        if (be instanceof WetProcessPartBlockEntity part) return part.owner();
         if (be instanceof TankCasingBlockEntity casing && casing.clarifier() != null) return casing.clarifier();
         if (be instanceof ElectrodeHeadBlockEntity head) return head.controller();
         if (be instanceof ElectrolysisCellBlockEntity cell) return cell.controller();
@@ -124,7 +123,6 @@ public final class MachineReadings {
         if (be==null || be.isRemoved() || be.getLevel()==null) return Component.literal("--");
         if (be instanceof ElectrolysisControllerBlockEntity control) return Component.translatable("electrolysis.status." + control.status());
         if (be instanceof ForcedDraftCoolerBlockEntity cooler) return cooler.statusText();
-        if(be instanceof ReliefScrubberBlockEntity scrubber)return Component.translatable("scrubber.create_kombinat.status."+scrubber.status());
         if (be instanceof StirredTankBlockEntity vessel) {
             if (vessel.module()==net.createkombinat.chemistry.ReactorModule.NONE) return Component.translatable("stirred_tank_vessel.create_kombinat.lid." + (vessel.open() ? "open" : "closed"));
         }

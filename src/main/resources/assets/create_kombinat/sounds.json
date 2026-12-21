@@ -72,10 +72,6 @@
     "subtitle": "subtitles.create_kombinat.machine.electrolysis",
     "sounds": [{ "name": "create_kombinat:machine/electrolysis", "attenuation_distance": 32 }]
   },
-  "machine.fuel_cell": {
-    "subtitle": "subtitles.create_kombinat.machine.fuel_cell",
-    "sounds": [{ "name": "create_kombinat:machine/fuel_cell", "attenuation_distance": 32 }]
-  },
   "machine.gasifier": {
     "subtitle": "subtitles.create_kombinat.machine.gasifier",
     "sounds": [{ "name": "create_kombinat:machine/gasifier", "attenuation_distance": 32 }]
@@ -95,10 +91,6 @@
   "machine.material_pump": {
     "subtitle": "subtitles.create_kombinat.machine.material_pump",
     "sounds": [{ "name": "create_kombinat:machine/material_pump", "attenuation_distance": 20 }]
-  },
-  "machine.relief_scrubber": {
-    "subtitle": "subtitles.create_kombinat.machine.relief_scrubber",
-    "sounds": [{ "name": "create_kombinat:machine/relief_scrubber", "attenuation_distance": 32 }]
   },
   "machine.gas_holder": {
     "subtitle": "subtitles.create_kombinat.machine.gas_holder",

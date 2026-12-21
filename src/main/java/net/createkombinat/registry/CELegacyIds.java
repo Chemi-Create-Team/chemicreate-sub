@@ -28,6 +28,9 @@ public final class CELegacyIds {
         Map.entry("cryogenic_pipe", "stainless_steel_pipe"), Map.entry("resin_pipe", "ceramic_pipe"), Map.entry("pvc_pipe", "ceramic_pipe"),
         Map.entry("reinforced_pump", "stainless_steel_pump"), Map.entry("cryogenic_pump", "stainless_steel_pump"), Map.entry("gas_pump", "stainless_steel_pump"),
         Map.entry("large_gas_pump", "stainless_steel_pump"), Map.entry("resin_pump", "stainless_steel_pump"), Map.entry("pvc_pump", "stainless_steel_pump"),
+        Map.entry("clarifier_feed_port", "tank_casing"),
+        Map.entry("overflow_weir", "tank_casing"),
+        Map.entry("underflow_drain", "tank_casing"),
         Map.entry("clarifier_basin_wall", "tank_casing"),
         // The tube piped tank was the shell-and-tube exchanger's casing before it was named for its job; its saved cells fit the fluid heat exchanger.
         Map.entry("tube_piped_tank", "fluid_heat_exchanger"),

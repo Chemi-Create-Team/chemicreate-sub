@@ -1,7 +1,6 @@
 package net.createkombinat.registry;
 
 import java.util.function.Supplier;
-import com.simibubi.create.AllItems;
 import net.createkombinat.CreateKombinat;
 import net.createkombinat.item.FluidBottleHandler;
 import net.createkombinat.item.FluidBottleItem;
@@ -18,7 +17,6 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.CreativeModeTab;
-import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.level.block.DispenserBlock;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.minecraft.world.item.Items;
@@ -53,7 +51,7 @@ public final class CEFluidBottles {
     /** As with a potion, gunpowder in a brewing stand turns a fluid bottle into a splash one. */
     private static void brewing(RegisterBrewingRecipesEvent event) {
         event.getBuilder().addRecipe(new IBrewingRecipe() {
-            @Override public boolean isInput(ItemStack input) { return input.is(FLUID_BOTTLE.get()); }
+            @Override public boolean isInput(ItemStack input) { return input.is(FLUID_BOTTLE.get()) && FluidBottleHandler.bottles(FluidBottleHandler.contents(input)); }
             @Override public boolean isIngredient(ItemStack ingredient) { return ingredient.is(Items.GUNPOWDER); }
             @Override public ItemStack getOutput(ItemStack input,ItemStack ingredient) {
                 return isInput(input) && isIngredient(ingredient) ? input.transmuteCopy(SPLASH_FLUID_BOTTLE.get(),1) : ItemStack.EMPTY;
@@ -70,11 +68,6 @@ public final class CEFluidBottles {
             if (bottle.is(FLUID_BOTTLE.get()))
                 output.accept(bottle.transmuteCopy(SPLASH_FLUID_BOTTLE.get(), 1));
         }
-        output.accept(AllItems.BUILDERS_TEA.get());
-        BuiltInRegistries.POTION.holders().forEach(potion -> {
-            output.accept(PotionContents.createItemStack(Items.POTION, potion));
-            output.accept(PotionContents.createItemStack(Items.SPLASH_POTION, potion));
-        });
     }
 
     private static void capabilities(RegisterCapabilitiesEvent event) {

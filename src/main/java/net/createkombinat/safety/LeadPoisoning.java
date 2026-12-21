@@ -20,7 +20,7 @@ import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.FluidUtil;
 import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
 
-/** Tetraethyl lead, leaded gasoline and their exhaust poison whoever touches, carries or breathes them unless a full hazard suit or a gas mask stands between. */
+/** Tetraethyl lead, leaded gasoline and their exhaust poison whoever touches, carries or breathes them unless protected by a gas mask. */
 @EventBusSubscriber(modid = CreateKombinat.MOD_ID)
 public final class LeadPoisoning {
     private static final Set<String> LEAD = Set.of("tetraethyl_lead", "leaded_gasoline", "lead_exhaust");
@@ -34,7 +34,7 @@ public final class LeadPoisoning {
 
     /** Strength 1 is contact with the liquid, 0 the exhaust: only the liquid withers. */
     public static void expose(LivingEntity living, int strength) {
-        if (living.level().isClientSide || HazardSuit.full(living)) return;
+        if (living.level().isClientSide) return;
         living.addEffect(new MobEffectInstance(MobEffects.POISON, 200));
         living.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 160));
         living.addEffect(new MobEffectInstance(MobEffects.DIG_SLOWDOWN, 200));

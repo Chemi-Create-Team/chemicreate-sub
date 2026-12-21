@@ -95,7 +95,7 @@ public final class CentrifugalTurbomachineBlock extends KineticBlock implements 
 
     /** Builds the whole machine: the controller at {centre} and the 8 parts around it. */
     public static void place(Level level, BlockPos centre, Direction facing, boolean expands) {
-        BlockState state = (expands ? CEProcessBlocks.EXPANSION_TURBINE : CEProcessBlocks.CENTRIFUGAL_COMPRESSOR).get().defaultBlockState().setValue(FACING, facing);
+        BlockState state = CEProcessBlocks.CENTRIFUGAL_COMPRESSOR.get().defaultBlockState().setValue(FACING, facing);
         level.setBlock(centre, state, Block.UPDATE_ALL);
         placeParts(level, centre, state);
     }

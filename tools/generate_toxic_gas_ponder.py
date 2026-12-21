@@ -13,10 +13,10 @@ NS = 'create_kombinat:'
 ID = 'toxic_gas'
 
 s = Structure(7, 4)
-# A stirred tank of chlorine with a relief valve, its dedicated scrubber and a pipe that could fail.
+# A stirred tank of chlorine with a relief valve, a collection line and a pipe that could fail.
 for y in (1, 2): s.block(2, y, 3, 'create:fluid_tank', bottom=str(y == 1).lower(), top=str(y == 2).lower(), shape='window')
 s.block(3, 2, 3, 'create:fluid_valve', facing='up', axis_along_first='false', enabled='true', waterlogged='false')
-s.block(3, 3, 3, NS + 'relief_scrubber', facing='north', active='true')
+s.block(3, 3, 3, NS + 'ceramic_pipe', north='true', south='false', east='false', west='false', up='false', down='true', waterlogged='false')
 s.block(3, 3, 2, 'create:fluid_pipe', north='true', south='true', east='false', west='false', up='false', down='false', waterlogged='false')
 s.pump(3, 3, 1, 'south')
 s.tank(3, 3, 0)
@@ -47,22 +47,15 @@ TEXTS = {
     'step_6': ('Pipe toxic gas directly into a collection system. Keep its product outlet clear.',
         '有毒ガスを直接配管で回収設備へ送ります。生成物の出口を空けておきます。',
         '把有毒气体直接接管送入回收设备。保持产物出口畅通。'),
-    'step_7': ('Pump toxic gas into the scrubber from below and feed caustic soda at the side. Keep the top open for exhaust.',
-        '除害装置の下から有毒ガス、側面から苛性ソーダを送ります。上面は排気用に空けます。',
-        '从洗涤器底部泵入有毒气体，侧面供应烧碱。顶部保持排气空间。'),
-    'step_8': ('Supply caustic soda and check the scrubber with goggles. It removes acid gases; ammonia requires separate handling.',
-        'スクラバーへ苛性ソーダを供給し、ゴーグルで残量を確認します。酸性ガス用なので、アンモニアは別に扱います。',
-        '向洗涤器供给烧碱，用护目镜检查余量。它处理酸性气体，氨需另行处理。'),
 }
-# Step 2 lets chlorine out of the failed PVC pipe and step 5 clears the cloud (PlantPonderScenes.toxicGas).
+# Step 2 lets chlorine out of the failed ceramic pipe and step 5 clears the cloud (PlantPonderScenes.toxicGas).
 STEPS = [([2, 2, 3], {'item': 'create:fluid_tank'}), ([4, 1, 3], {}), ([4, 1, 3], {}),
-    ([2, 2, 3], {'item': NS + 'gas_mask'}), ([4, 1, 3], {'item': 'minecraft:torch'}), ([3, 2, 3], {}),
-    ([3, 3, 3], {'item': NS + 'relief_scrubber'}), ([3, 3, 3], {})]
+    ([2, 2, 3], {'item': NS + 'gas_mask'}), ([4, 1, 3], {'item': 'minecraft:torch'}), ([3, 2, 3], {})]
 
 path = A / 'ponder/tutorials.json'
 raw = path.read_bytes().decode('utf-8'); newline = '\r\n' if '\r\n' in raw else '\n'
 data = json.loads(raw)
-entry = {'id': ID, 'size': 7, 'height': 4, 'components': ['gas_mask', 'relief_scrubber'],
+entry = {'id': ID, 'size': 7, 'height': 4, 'components': ['gas_mask'],
     'steps': [{'target': target, 'key': f'step_{i + 1}', **extra} for i, (target, extra) in enumerate(STEPS)]}
 for index, tutorial in enumerate(data):
     if tutorial['id'] == ID: data[index] = entry; break

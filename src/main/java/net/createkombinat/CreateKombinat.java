@@ -20,7 +20,6 @@ public class CreateKombinat {
         net.createkombinat.registry.CEParticles.register(modEventBus);
         net.createkombinat.registry.CEQuarry.register(modEventBus);
         container.registerConfig(net.neoforged.fml.config.ModConfig.Type.SERVER, net.createkombinat.transport.TransportConfig.SPEC);
-        container.registerConfig(net.neoforged.fml.config.ModConfig.Type.CLIENT, net.createkombinat.safety.HazardHudConfig.SPEC);
         net.createkombinat.registry.CETransport.register(modEventBus);
         net.createkombinat.registry.CEPressure.register(modEventBus);
         net.createkombinat.registry.CEFlare.register(modEventBus);
@@ -49,7 +48,6 @@ public class CreateKombinat {
         net.createkombinat.registry.CEGasifier.register(modEventBus);
         net.createkombinat.compat.WaterGasBurner.register(modEventBus);
         net.createkombinat.registry.CEChlorAlkali.register(modEventBus);
-        net.createkombinat.registry.CEFuelCell.register(modEventBus);
         net.createkombinat.registry.CEBattery.register(modEventBus);
         net.createkombinat.registry.CESafety.register(modEventBus);
         net.createkombinat.compat.electro.ElectroDevices.register(modEventBus);
@@ -78,7 +76,6 @@ public class CreateKombinat {
         net.createkombinat.registry.CEPortableTools.register(modEventBus);
         net.createkombinat.registry.CEFluidBottles.register(modEventBus);
         net.createkombinat.registry.CEAgriculture.register(modEventBus);
-        net.createkombinat.registry.CEPressureInfrastructure.register(modEventBus);
         net.createkombinat.registry.CEForcedDraftCooler.register(modEventBus);
         net.createkombinat.registry.CETurbomachine.register(modEventBus);
         net.createkombinat.registry.CEReciprocating.register(modEventBus);

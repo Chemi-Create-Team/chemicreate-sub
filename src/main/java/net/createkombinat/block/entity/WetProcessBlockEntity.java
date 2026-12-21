@@ -21,7 +21,7 @@ import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
 import net.neoforged.neoforge.items.*;
 import static net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.*;
-import static net.createkombinat.block.WetProcessPartBlock.Role.*;
+import static net.createkombinat.block.WetProcessStructure.Role.*;
 
 public final class WetProcessBlockEntity extends KineticBlockEntity implements GoggleSpec.Source {
     public final FluidTank[] tanks = {tank(), tank(), tank()};
@@ -97,37 +97,19 @@ public final class WetProcessBlockEntity extends KineticBlockEntity implements G
     public int capacity() { return width == 0 ? 64000 : Math.min(64000, (width - 2) * (width - 2) * (height() - 2) * 4000); }
     public static int impurity(float speed) { return Math.clamp(Math.round((Math.abs(speed) - TransportConfig.cleanRpm()) * 1000 / TransportConfig.dirtyRange()), 0, 1000); }
     public void cellChanged(BlockPos pos) {
-        if (formed && expected.containsKey(pos) && level.hasChunkAt(pos) && !sameStructureState(level.getBlockState(pos), expected.get(pos))) structureChanged();
-    }
-    private static boolean sameStructureState(BlockState actual, BlockState wanted) {
-        return actual == wanted || actual.is(CEBlocks.TANK_CASING.get()) && wanted.is(CEBlocks.TANK_CASING.get());
-    }
-    public boolean containsCasing(BlockPos pos) {
-        BlockState state = expected.get(pos);
-        return formed && !isRemoved() && state != null && state.is(CEBlocks.TANK_CASING.get());
-    }
-    private void releaseShells(Map<BlockPos, BlockState> previous) {
-        for (var entry : previous.entrySet()) {
-            var pos = entry.getKey();
-            if (entry.getValue().is(CEBlocks.TANK_CASING.get()) && !containsCasing(pos) && level.hasChunkAt(pos)
-                && level.getBlockEntity(pos) instanceof TankCasingBlockEntity casing) casing.releaseShell(worldPosition);
-        }
+        if (formed && expected.containsKey(pos) && level.hasChunkAt(pos) && level.getBlockState(pos) != expected.get(pos)) structureChanged();
     }
     public void structureChanged() {
         if (level == null || level.isClientSide || !formed) return;
         dirty = true;formed = false;status = "structure";generation++;resetSuspension();
-        releaseShells(expected);
-        expected = Map.of();
         for (var pos : members) if (level.hasChunkAt(pos)) level.invalidateCapabilities(pos);
-        changed();sendData();
+        changed();
     }
     public void rebuild() {
         if (level == null || level.isClientSide) return;
         boolean previouslyFormed = formed;int previousWidth = width, previousHeight = height;String previousStatus = status;
         net.createkombinat.event.WetProcessChanges.forget(level, worldPosition);
-        var previous = expected;
         formed = false;dirty = false;generation++;
-        expected = Map.of();
         Set<BlockPos> linked = Set.of();
         var watched = new HashSet<BlockPos>();
         var chunkPositions = new HashSet<BlockPos>();
@@ -138,7 +120,8 @@ public final class WetProcessBlockEntity extends KineticBlockEntity implements G
             var rim = worldPosition.relative(facing, candidate / 2);
             watched.add(feed);watched.add(rim);
             if (!level.hasChunkAt(feed) || !level.hasChunkAt(rim)
-                || !level.getBlockState(feed).is(CEWetProcessing.PARTS.get(FEED).get()) || !rimWall(level.getBlockState(rim))) continue;
+                || !level.getBlockState(feed).is(CEBlocks.TANK_CASING.get()) || !rimWall(level.getBlockState(rim))) continue;
+            if (level.getBlockEntity(feed) instanceof TankCasingBlockEntity base && base.isFormed()) base.refresh();
             var cells = WetProcessStructure.cells(worldPosition, facing, candidate, candidateHeight);
             var states = new HashMap<BlockPos, BlockState>();
             var ports = new HashSet<BlockPos>();
@@ -152,12 +135,10 @@ public final class WetProcessBlockEntity extends KineticBlockEntity implements G
                 if (cell.state().is(CEBlocks.TANK_CASING.get())) {
                     if (level.getBlockEntity(pos) instanceof TankCasingBlockEntity casing) {
                         if (port != null && casing.clarifier() != null && casing.clarifier() != this) valid = false;
-                    } else if (port == null || port.legacy == null || !state.is(CEWetProcessing.PARTS.get(port.legacy).get())
-                        || state.getValue(WetProcessPartBlock.FACING) != port.face(facing)) valid = false;
+                    } else valid = false;
                 } else if (state != cell.state() && !pos.equals(feed)) valid = false;
                 if (port != null || pos.equals(feed)) {
                     ports.add(pos);
-                    if (level.getBlockEntity(pos) instanceof WetProcessPartBlockEntity part && part.owner() != null && part.owner() != this && part.owner().formed()) valid = false;
                 }
                 states.put(pos, state);
             }
@@ -167,11 +148,6 @@ public final class WetProcessBlockEntity extends KineticBlockEntity implements G
             formed = true;watched.clear();watched.addAll(states.keySet());
             expected = Map.copyOf(states);linked = Set.copyOf(ports);break;
         }
-        releaseShells(previous);
-        if (formed) for (var entry : expected.entrySet()) {
-            if (entry.getValue().is(CEBlocks.TANK_CASING.get())
-                && level.getBlockEntity(entry.getKey()) instanceof TankCasingBlockEntity casing) casing.bindShell(worldPosition);
-        }
         members = linked;
         for (var pos : watched) chunkPositions.add(new BlockPos(pos.getX() >> 4 << 4, 0, pos.getZ() >> 4 << 4));
         chunks = List.copyOf(chunkPositions);
@@ -179,7 +155,6 @@ public final class WetProcessBlockEntity extends KineticBlockEntity implements G
         if (!formed && !status.equals("capacity")) status = "structure";
         if (formed) for (var pos : members) {
             var entity = level.getBlockEntity(pos);
-            if (entity instanceof WetProcessPartBlockEntity part) part.bind(worldPosition);
             if (entity instanceof TankCasingBlockEntity casing) casing.bindClarifier(worldPosition);
             level.invalidateCapabilities(pos);
             var port = rimPort(pos);
@@ -205,7 +180,7 @@ public final class WetProcessBlockEntity extends KineticBlockEntity implements G
     }
     public Direction front() { return getBlockState().getValue(WetProcessDriveBlock.FACING); }
     private static boolean rimWall(BlockState state) {
-        return state.is(CEBlocks.TANK_CASING.get()) || state.is(CEWetProcessing.PARTS.get(OVERFLOW).get());
+        return state.is(CEBlocks.TANK_CASING.get());
     }
     @Override public void initialize() { super.initialize();if (members.isEmpty()) dirty = true; }
     @Override public void onChunkUnloaded() {
@@ -296,7 +271,7 @@ public final class WetProcessBlockEntity extends KineticBlockEntity implements G
         return false;
     }
     private boolean lease(long epoch) { return formed && !dirty && generation == epoch && !isRemoved() && level != null && level.hasChunkAt(worldPosition); }
-    public IFluidHandler fluidPort(WetProcessPartBlock.Role role) {
+    public IFluidHandler fluidPort(WetProcessStructure.Role role) {
         int index = switch (role) { case FEED -> 0;case OVERFLOW -> 2;case UNDERFLOW -> 1;default -> -1; };
         if (index < 0 || !formed) return null;
         long epoch = generation;boolean output = index != 0;
@@ -320,7 +295,7 @@ public final class WetProcessBlockEntity extends KineticBlockEntity implements G
                 return result; }
         };
     }
-    public IItemHandler itemPort(WetProcessPartBlock.Role role) {
+    public IItemHandler itemPort(WetProcessStructure.Role role) {
         if (!formed || role != UNDERFLOW && role != FEED) return null;
         long epoch = generation;
         return new IItemHandler() {
@@ -347,7 +322,6 @@ public final class WetProcessBlockEntity extends KineticBlockEntity implements G
         if (!isVirtual()) return;
         width = size;height = tankHeight;formed = true;status = state.equals("overloaded") ? "dirty" : state;
         for (var cell : WetProcessStructure.cells(worldPosition, front(), width, height)) {
-            if (level.getBlockEntity(cell.pos()) instanceof WetProcessPartBlockEntity part) part.bind(worldPosition);
             if (rimPort(cell.pos()) != null && level.getBlockEntity(cell.pos()) instanceof TankCasingBlockEntity casing) casing.bindClarifier(worldPosition);
         }
         tanks[0].setFluid(feed.copy());tanks[2].setFluid(product.copy());

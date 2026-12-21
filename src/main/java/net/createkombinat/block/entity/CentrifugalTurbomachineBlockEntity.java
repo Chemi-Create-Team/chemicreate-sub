@@ -6,7 +6,6 @@ import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import net.createkombinat.block.CentrifugalTurbomachineBlock;
 import net.createkombinat.client.GoggleSpec;
-import net.createkombinat.registry.CEProcessBlocks;
 import net.createkombinat.chemistry.Moles;
 import net.createkombinat.registry.CETurbomachine;
 import net.createkombinat.thermal.Compression;
@@ -23,13 +22,12 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 
-/** The controller of a centrifugal gas compressor or an expansion turbine, by its block, in the middle of its 3x3x1 cells: the Create shaft on its back face drives it. The compressor takes gas at its eye and nozzle and delivers it at the discharge at a pressure ratio set by the rotor speed; the turbine takes gas at its inlet and lets it out one step lower at the exhaust, cooled by the work the shaft network takes, and gives the shaft that work back. */
+/** The controller of a reversible centrifugal gas compressor, in the middle of its 3x3x1 cells: the Create shaft on its back face drives it. The compressor takes gas at its eye and nozzle and delivers it at the discharge at a pressure ratio set by the rotor speed; the turbine takes gas at its inlet and lets it out one step lower at the exhaust, cooled by the work the shaft network takes, and gives the shaft that work back. */
 public class CentrifugalTurbomachineBlockEntity extends KineticBlockEntity implements IHaveGoggleInformation, GoggleSpec.Source {
     public static final int MIN_RPM = 16, INLET_VOLUME = 1000, OUTLET_VOLUME = 250;
     public static final double FLOW_PER_RPM = .05, WATTS_PER_SU = LargeFlywheelBlockEntity.WATTS_PER_SU;
@@ -40,17 +38,16 @@ public class CentrifugalTurbomachineBlockEntity extends KineticBlockEntity imple
     private final ThermalFluidTank inlet = new ThermalFluidTank(INLET_VOLUME, f -> changed()) { @Override protected boolean mixesGases() { return true; } }, outlet = new ThermalFluidTank(OUTLET_VOLUME, f -> changed());
     private final IFluidHandler intake = intakePort();
     private final IFluidHandler discharge = dischargePort();
-    private final boolean expand;
+    private boolean expand, legacyInventory;
     private String status = "speed";
     private int flow, pressureCredit;
     private float load;
     private double work, ratio, efficiency, available;
-    private boolean dirty, suppressDrop, legacyExpander;
+    private boolean dirty, suppressDrop;
     private long lastSync = -20;
 
     public CentrifugalTurbomachineBlockEntity(BlockPos pos, BlockState state) {
         super(CETurbomachine.CONTROLLER_ENTITY.get(), pos, state);
-        expand = ((CentrifugalTurbomachineBlock) state.getBlock()).expands();
     }
 
     public ThermalFluidTank inlet() { return inlet; }
@@ -72,7 +69,7 @@ public class CentrifugalTurbomachineBlockEntity extends KineticBlockEntity imple
 
     public double available() { return available; }
 
-    /** Whether this is the expansion turbine (otherwise the compressor). */
+    /** Whether the current inventory is moving in the expansion direction. */
     public boolean expanding() { return expand; }
 
     /** The eye side: the compressor's suction or the turbine's exhaust. */
@@ -113,29 +110,49 @@ public class CentrifugalTurbomachineBlockEntity extends KineticBlockEntity imple
     /** The load the machine puts on its shaft network: negative while the expander gives shaft work back. */
     @Override public float calculateStressApplied() { return lastStressApplied = load; }
 
+    private boolean empty() { return inlet.isEmpty() && outlet.isEmpty(); }
+
+    private boolean accepts(FluidStack stack, boolean reverse) {
+        return FluidState.gas(stack) && (!reverse || (FluidState.pascal(stack) > FluidState.ATMOSPHERIC_PA && Compression.change(stack, false) != null))
+            && (!legacyInventory || empty()) && (empty() || expand == reverse);
+    }
+
+    private int feed(ThermalFluidTank tank, FluidStack stack, IFluidHandler.FluidAction action, boolean reverse) {
+        if (!accepts(stack, reverse)) return 0;
+        int accepted = tank.fill(stack, action);
+        if (action.execute() && accepted > 0 && (expand != reverse || legacyInventory)) {
+            expand = reverse;
+            legacyInventory = false;
+            pressureCredit = 0;
+            setLoad(0);
+            changed();
+        }
+        return accepted;
+    }
+
     private IFluidHandler intakePort() {
         return LiveMachinePorts.fluid(this, new IFluidHandler() {
-            private boolean open(FluidStack stack) { return !expand && FluidState.gas(stack); }
+            private boolean open(FluidStack stack) { return accepts(stack, false); }
             @Override public int getTanks() { return 1; }
             @Override public FluidStack getFluidInTank(int index) { return inlet.getFluid(); }
             @Override public int getTankCapacity(int index) { return inlet.getCapacity(); }
             @Override public boolean isFluidValid(int index, FluidStack stack) { return open(stack); }
-            @Override public int fill(FluidStack stack, FluidAction action) { return open(stack) ? inlet.fill(stack, action) : 0; }
-            @Override public FluidStack drain(FluidStack stack, FluidAction action) { return expand ? inlet.drain(stack, action) : FluidStack.EMPTY; }
-            @Override public FluidStack drain(int amount, FluidAction action) { return expand ? inlet.drain(amount, action) : FluidStack.EMPTY; }
+            @Override public int fill(FluidStack stack, FluidAction action) { return feed(inlet, stack, action, false); }
+            @Override public FluidStack drain(FluidStack stack, FluidAction action) { return (expand || legacyInventory) ? inlet.drain(stack, action) : FluidStack.EMPTY; }
+            @Override public FluidStack drain(int amount, FluidAction action) { return (expand || legacyInventory) ? inlet.drain(amount, action) : FluidStack.EMPTY; }
         });
     }
 
     private IFluidHandler dischargePort() {
         return LiveMachinePorts.fluid(this, new IFluidHandler() {
-            private boolean open(FluidStack stack) { return expand && FluidState.gas(stack); }
+            private boolean open(FluidStack stack) { return accepts(stack, true); }
             @Override public int getTanks() { return 1; }
             @Override public FluidStack getFluidInTank(int index) { return outlet.getFluid(); }
             @Override public int getTankCapacity(int index) { return outlet.getCapacity(); }
             @Override public boolean isFluidValid(int index, FluidStack stack) { return open(stack); }
-            @Override public int fill(FluidStack stack, FluidAction action) { return open(stack) ? outlet.fill(stack, action) : 0; }
-            @Override public FluidStack drain(FluidStack stack, FluidAction action) { return expand ? FluidStack.EMPTY : outlet.drain(stack, action); }
-            @Override public FluidStack drain(int amount, FluidAction action) { return expand ? FluidStack.EMPTY : outlet.drain(amount, action); }
+            @Override public int fill(FluidStack stack, FluidAction action) { return feed(outlet, stack, action, true); }
+            @Override public FluidStack drain(FluidStack stack, FluidAction action) { return (!expand || legacyInventory) ? outlet.drain(stack, action) : FluidStack.EMPTY; }
+            @Override public FluidStack drain(int amount, FluidAction action) { return (!expand || legacyInventory) ? outlet.drain(amount, action) : FluidStack.EMPTY; }
         });
     }
 
@@ -145,12 +162,6 @@ public class CentrifugalTurbomachineBlockEntity extends KineticBlockEntity imple
         if (level instanceof ServerLevel server) {
             var facing = getBlockState().getValue(CentrifugalTurbomachineBlock.FACING);
             CentrifugalTurbomachineBlock.removeLegacy(server, worldPosition, facing);
-            if (legacyExpander) { // the old shared block was aliased to the compressor; its Expand=1 entity was an expander
-                legacyExpander = false;
-                var turbine = CEProcessBlocks.EXPANSION_TURBINE.get().defaultBlockState().setValue(CentrifugalTurbomachineBlock.FACING, facing);
-                server.setBlock(worldPosition, turbine, Block.UPDATE_ALL);
-                CentrifugalTurbomachineBlock.placeParts(server, worldPosition, turbine);
-            }
         }
     }
 
@@ -175,7 +186,18 @@ public class CentrifugalTurbomachineBlockEntity extends KineticBlockEntity imple
 
     private void step() {
         work = 0;
+        available = 0;
         flow = 0;
+        if (legacyInventory) {
+            if (!empty()) { idle("output"); return; }
+            legacyInventory = false;
+            changed();
+        }
+        if (empty()) {
+            pressureCredit = 0;
+            idle("feed");
+            return;
+        }
         if (getSpeed() == 0) {
             pressureCredit = 0;
             idle("speed");
@@ -204,7 +226,7 @@ public class CentrifugalTurbomachineBlockEntity extends KineticBlockEntity imple
         if (feedTank.isEmpty()) { pressureCredit = 0; idle(rpm < MIN_RPM ? "speed" : "feed"); return; }
         var gas = feedTank.getFluid();
         var step = Compression.change(gas, compress);
-        if (step == null) { idle("feed"); return; }
+        if (step == null || (!compress && FluidState.pascal(gas) <= FluidState.ATMOSPHERIC_PA)) { idle("feed"); return; }
         double maxRpm = com.simibubi.create.infrastructure.config.AllConfigs.server().kinetics.maxRotationSpeed.get();
         int maximum = capacityAt(maxRpm);
         ProductionMonitor.plan(this, maximum * 20d, 0, 0);
@@ -245,14 +267,23 @@ public class CentrifugalTurbomachineBlockEntity extends KineticBlockEntity imple
         int batches = change.fitting(available, product, kelvin, quality);
         int n = batches * change.consumed();
         if (n <= 0) { idle("output"); return; }
+        int requested = feed;
+        if (!compress) {
+            // A smaller accepted stream can cool further, changing its phase and
+            // transfer ratio. Recheck the exact quantity and destination before draining.
+            while (n < feed) {
+                feed = n;
+                change = Throttle.transfer(gas, cooled(feedTank.kelvin() - wet, cp, eta * drop, demand, n * massPerMb), FluidState.pascal(step.prototype()));
+                kelvin = Throttle.kelvin(change);
+                quality = Throttle.quality(change.prototype());
+                batches = change.fitting(change.batches(feed), product, kelvin, quality);
+                n = batches * change.consumed();
+                if (n <= 0) { idle("output"); return; }
+            }
+        }
         double massFlow = n * massPerMb;
         if (compress) work = massFlow * specific;
         else {
-            if (n < feed) {
-                change = Throttle.transfer(gas, cooled(FluidState.kelvin(gas) - wet, cp, eta * drop, demand, massFlow), FluidState.pascal(step.prototype()));
-                kelvin = Throttle.kelvin(change);
-                quality = Throttle.quality(change.prototype());
-            }
             this.available = massFlow * eta * drop;
             work = Math.min(this.available, demand);
         }
@@ -264,7 +295,7 @@ public class CentrifugalTurbomachineBlockEntity extends KineticBlockEntity imple
         pressureCredit -= n;
         feedTank.drain(n, IFluidHandler.FluidAction.EXECUTE);
         ProductionMonitor.produced(this, product.fillAt(change.output(batches), kelvin, quality, IFluidHandler.FluidAction.EXECUTE), 0, 0);
-        ProductionMonitor.limitedBy(this, n < feed ? "output" : feed < capacity ? "feed" : capacity < maximum ? "speed" : "rated");
+        ProductionMonitor.limitedBy(this, n < requested ? "output" : requested < capacity ? "feed" : capacity < maximum ? "speed" : "rated");
         flow = n;
         status = compress ? "running" : "expanding";
     }
@@ -296,6 +327,8 @@ public class CentrifugalTurbomachineBlockEntity extends KineticBlockEntity imple
         super.write(tag, lookup, clientPacket);
         tag.put("Inlet", inlet.writeToNBT(lookup, new CompoundTag()));
         tag.put("Outlet", outlet.writeToNBT(lookup, new CompoundTag()));
+        tag.putBoolean("Expand", expand);
+        tag.putBoolean("LegacyInventory", legacyInventory);
         if (!clientPacket) return;
         tag.putString("Status", status);
         tag.putInt("Flow", flow);
@@ -309,7 +342,10 @@ public class CentrifugalTurbomachineBlockEntity extends KineticBlockEntity imple
         super.read(tag, lookup, clientPacket);
         inlet.readFromNBT(lookup, tag.getCompound("Inlet"));
         outlet.readFromNBT(lookup, tag.getCompound("Outlet"));
-        if (!clientPacket) legacyExpander = isLegacyExpander(tag, expand);
+        expand = tag.getBoolean("Expand");
+        // Split-era saves had no mode flag. Preserve both physical inventories and
+        // let pipes evacuate them before accepting a new direction.
+        legacyInventory = needsLegacyDrain(tag, !empty());
         if (!clientPacket) return;
         status = tag.getString("Status");
         flow = tag.getInt("Flow");
@@ -319,6 +355,7 @@ public class CentrifugalTurbomachineBlockEntity extends KineticBlockEntity imple
         available = tag.getDouble("Available");
     }
 
-    /** Worlds from before the compressor/turbine split saved {@code Expand=1} on an entity whose block now loads as a compressor. */
-    public static boolean isLegacyExpander(CompoundTag tag, boolean blockExpands) { return !blockExpands && tag.getBoolean("Expand"); }
+    static boolean needsLegacyDrain(CompoundTag tag, boolean hasInventory) {
+        return tag.getBoolean("LegacyInventory") || (!tag.contains("Expand") && hasInventory);
+    }
 }

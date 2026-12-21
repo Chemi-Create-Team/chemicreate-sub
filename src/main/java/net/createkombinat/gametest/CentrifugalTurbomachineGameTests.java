@@ -233,7 +233,7 @@ public class CentrifugalTurbomachineGameTests {
         var machine = expander(h, CENTRE, Direction.NORTH, 128);
         h.runAfterDelay(40, () -> {
             var eye = machine.inlet();
-            h.assertTrue(machine.expanding(), "The expansion turbine block expands");
+            h.assertTrue(machine.expanding(), "Reverse feed selects expansion");
             h.assertTrue(net.createkombinat.thermal.Compression.isAir(eye.getFluid()) && !eye.isEmpty(), "Air leaves at the exhaust one grade lower: " + machine.status());
             h.assertTrue(Math.abs(FluidState.pascal(eye.getFluid()) * 8 - FluidState.pascal(FluidForm.COMPRESSED_AIR.stack(1))) < 1, "One pressure step down: " + FluidState.pascal(eye.getFluid()));
             h.assertTrue(eye.getFluidAmount() + machine.outlet().getFluidAmount() == 1000, "No gas is lost to expansion");
@@ -317,7 +317,7 @@ public class CentrifugalTurbomachineGameTests {
     }
 
     @GameTest(template = "test_fractionation", timeoutTicks = 100)
-    public static void aCompressorRefusesToExpandGasFedAtItsDischarge(GameTestHelper h) {
+    public static void compressionRejectsReverseFeedUntilEmpty(GameTestHelper h) {
         var compressor = scenario(h, CENTRE, Direction.NORTH, 128);
         h.runAfterDelay(40, () -> {
             var discharge = dischargePort(h, CENTRE, Direction.NORTH);
@@ -326,20 +326,25 @@ public class CentrifugalTurbomachineGameTests {
             h.assertTrue(discharge.fill(compressed, FluidAction.SIMULATE) == 0 && discharge.fill(compressed, FluidAction.EXECUTE) == 0 && !discharge.isFluidValid(0, compressed),
                 "A discharge fill is refused");
             discharge.drain(1000, FluidAction.EXECUTE);
-            h.assertTrue(compressor.outlet().isEmpty() && discharge.fill(compressed, FluidAction.EXECUTE) == 0 && compressor.outlet().isEmpty(), "It still refuses once the product is gone, so nothing is expanded");
+            h.assertTrue(compressor.outlet().isEmpty() && discharge.fill(compressed, FluidAction.EXECUTE) == 0, "Remaining forward feed prevents reversal");
+            compressor.inlet().drain(1000, FluidAction.EXECUTE);
+            h.assertTrue(discharge.fill(compressed, FluidAction.SIMULATE) > 0 && !compressor.expanding(), "Simulation does not switch modes");
+            h.assertTrue(discharge.fill(compressed, FluidAction.EXECUTE) > 0 && compressor.expanding(), "Reverse feed switches the empty machine to expansion");
             h.succeed();
         });
     }
 
     @GameTest(template = "test_fractionation", timeoutTicks = 100)
-    public static void aTurbineRefusesToCompressGasFedAtItsExhaust(GameTestHelper h) {
+    public static void expansionRejectsForwardFeedUntilEmpty(GameTestHelper h) {
         var turbine = expander(h, CENTRE, Direction.NORTH, 128);
         h.runAfterDelay(40, () -> {
             var exhaust = eyePort(h, CENTRE, Direction.NORTH);
             h.assertTrue(turbine.expanding() && !turbine.inlet().isEmpty(), "The turbine holds expanded product");
             h.assertTrue(exhaust.fill(air(10), FluidAction.SIMULATE) == 0 && exhaust.fill(air(10), FluidAction.EXECUTE) == 0 && !exhaust.isFluidValid(0, air(10)), "An exhaust fill is refused");
             h.assertTrue(!exhaust.drain(1000, FluidAction.EXECUTE).isEmpty(), "The product can be drained");
-            h.assertTrue(exhaust.fill(air(10), FluidAction.EXECUTE) == 0 && turbine.inlet().isEmpty(), "It still refuses once the product is gone, so nothing is compressed");
+            turbine.outlet().drain(1000, FluidAction.EXECUTE);
+            h.assertTrue(exhaust.fill(air(10), FluidAction.SIMULATE) == 10 && turbine.expanding(), "Simulation does not switch modes");
+            h.assertTrue(exhaust.fill(air(10), FluidAction.EXECUTE) == 10 && !turbine.expanding(), "Forward feed switches the empty machine to compression");
             var inlet = dischargePort(h, CENTRE, Direction.NORTH);
             h.assertTrue(inlet.drain(1, FluidAction.SIMULATE).isEmpty(), "The inlet gives no gas back");
             h.assertTrue(h.getLevel().getBlockEntity(cell(h, CENTRE, Direction.NORTH, -1, 1, 0)) == null, "The turbine has no second suction nozzle");
@@ -348,10 +353,36 @@ public class CentrifugalTurbomachineGameTests {
     }
 
     @GameTest(template = "test_fractionation")
+    public static void migratedUnmarkedInventoryCanBeRecoveredWithoutProcessing(GameTestHelper h) {
+        var machine = build(h, CENTRE, Direction.NORTH, false);
+        var access = h.getLevel().registryAccess();
+        var high = FluidForm.COMPRESSED_AIR.stack(20);
+        machine.inlet().fill(air(30), FluidAction.EXECUTE);
+        machine.outlet().fill(high, FluidAction.EXECUTE);
+        var saved = machine.saveWithFullMetadata(access);
+        saved.remove("Expand");
+        saved.remove("LegacyInventory");
+        machine.loadWithComponents(saved, access);
+        var eye = eyePort(h, CENTRE, Direction.NORTH);
+        var discharge = dischargePort(h, CENTRE, Direction.NORTH);
+        h.assertTrue(eye.fill(air(1), FluidAction.SIMULATE) == 0 && discharge.fill(high, FluidAction.SIMULATE) == 0, "Unmarked contents must be recovered before a new direction");
+        h.assertTrue(eye.drain(30, FluidAction.EXECUTE).getAmount() == 30, "The original eye inventory is recoverable");
+        h.assertTrue(discharge.drain(20, FluidAction.EXECUTE).getAmount() == 20, "The original tangential inventory is recoverable");
+        h.assertTrue(discharge.fill(air(1), FluidAction.EXECUTE) == 0, "Ambient gas cannot trigger reverse flow");
+        h.assertTrue(discharge.fill(high, FluidAction.EXECUTE) == 20 && machine.expanding(), "High-pressure reverse feed selects expansion");
+        machine.loadWithComponents(machine.saveWithFullMetadata(access), access);
+        h.assertTrue(machine.expanding() && machine.outlet().getFluidAmount() == 20, "Expansion direction and inventory survive a reload");
+        h.succeed();
+    }
+
+    @GameTest(template = "test_fractionation")
     public static void theOldTurbomachineIdLoadsAsTheCompressor(GameTestHelper h) {
         var level = h.getLevel();
         var access = level.registryAccess();
         var old = CreateKombinat.location("centrifugal_turbomachine");
+        h.assertTrue(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(CreateKombinat.location("expansion_turbine")) == CEProcessBlocks.CENTRIFUGAL_COMPRESSOR.asItem(), "Retired turbine items resolve to the compressor");
+        h.assertTrue(net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(CreateKombinat.location("expansion_turbine")) == CEProcessBlocks.CENTRIFUGAL_COMPRESSOR.get(), "Retired turbine blocks resolve to the compressor");
+        h.assertTrue(net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(CreateKombinat.location("expansion_turbine_part")) == CETurbomachine.COMPRESSOR_PART.get(), "Retired turbine parts resolve to compressor parts");
         h.assertTrue(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(old) == CEProcessBlocks.CENTRIFUGAL_COMPRESSOR.asItem(), "The old item id resolves to the compressor item");
         BlockPos centre = h.absolutePos(CENTRE);
         var machine = build(h, CENTRE, Direction.NORTH, false);
