@@ -1,0 +1,3 @@
+# 0.63.53 蓄電池の操作と鉄タンク
+実装 a8aaf9a3。BatteryTerminalBlock.canSelfConnect で同じマスの別セル間だけを許可。手持ち容器と配管で共通の注液口を使用。1台500 mB、瓶2本または2台にバケツ1杯。Create注液機は保存データを消さないようクラフト直後の空電池を対象とする。PlantPonderScenesと生成データを更新し、2台設置、液面、直列の端子間を表示。TankGrade.IRONはLIQUIDの温度圧力とSTAINLESSの耐食区分を共有。
+ビルド、BatteryGameTests・TankGradeGameTests・ManufacturingPonderGameTests計27件、Ponder言語検査112シーン成功。銅線リール、瓶、バケツ、注液機、鉄タンクの希硫酸耐性を検証。実クライアントでのPonder再生と配線表示は未確認。次回は実画面で確認する。
