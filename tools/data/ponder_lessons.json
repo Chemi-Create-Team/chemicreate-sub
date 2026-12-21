@@ -4310,9 +4310,9 @@
     "zh_cn": "把端子放在长方体的顶面。两个端子柱分别是正极和负极。"
   },
   "guide.battery_bank.step_3": {
-    "en_us": "Pipe in electrolyte until it is full: 250 mB per casing. Lead-acid takes dilute sulfuric acid.",
-    "ja_jp": "電解液を配管で満たします。ケーシング1個につき250 mBで、鉛蓄電池は希硫酸です。",
-    "zh_cn": "用管道注满电解液，每个外壳250 mB。铅酸电池用稀硫酸。"
+    "en_us": "Pipe 500 mB of dilute sulfuric acid into the terminal per bank. Watch the liquid rise through the glass until the bank can charge and discharge.",
+    "ja_jp": "端子に希硫酸を注ぐとガラス越しに液面が見えます。蓄電池1台につき500 mBで充放電できます。",
+    "zh_cn": "向端子注入稀硫酸，透过玻璃可以看到液位。每组电池注满500 mB后才能充放电。"
   },
   "guide.battery_bank.step_4": {
     "en_us": "Wire the terminals to CEE. Lead-acid gives 200 V when full. More casings mean more capacity and less resistance.",

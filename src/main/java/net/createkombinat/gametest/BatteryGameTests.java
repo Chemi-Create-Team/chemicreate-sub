@@ -52,11 +52,24 @@ public class BatteryGameTests {
             var bank = (BatteryTerminalBlockEntity) h.getBlockEntity(terminal);
             h.assertTrue(bank.casings() == 8, "The terminal found its eight casings");
             h.assertTrue(!bank.ready(h.getLevel().getGameTime()), "An empty bank is not in the circuit");
-            int accepted = bank.electrolyte().fill(new FluidStack(net.createkombinat.registry.CEMetals.DILUTE_SULFURIC_ACID.get(), 100_000), IFluidHandler.FluidAction.EXECUTE);
-            h.assertTrue(accepted == 8 * BatteryChemistry.ELECTROLYTE_PER_CASING, "The tank takes 250 mB per casing: " + accepted);
-            h.assertTrue(bank.electrolyte().fill(new FluidStack(net.minecraft.world.level.material.Fluids.WATER, 1000), IFluidHandler.FluidAction.SIMULATE) == 0, "Only its own electrolyte is accepted");
+            var acid = net.createkombinat.registry.CEMetals.DILUTE_SULFURIC_ACID.get();
+            var execute = IFluidHandler.FluidAction.EXECUTE;
+            var tank = bank.electrolyte();
+            h.assertTrue(tank.fill(new FluidStack(net.minecraft.world.level.material.Fluids.WATER, 500), execute) == 0, "Reject water even when empty");
+            h.assertTrue(tank.fill(new FluidStack(acid, 499), execute) == 499 && !bank.ready(h.getLevel().getGameTime()), "499 mB cannot power the bank");
+            h.assertTrue(tank.fill(new FluidStack(acid, 1000), execute) == 1 && tank.getCapacity() == 500, "Only 500 mB per bank");
             h.assertTrue(bank.ready(h.getLevel().getGameTime()), "A full bank is in the circuit");
             h.assertTrue(bank.emf() == 0 && bank.ohms() == 5, "An empty charge gives no voltage and eight casings 5 ohms");
+            var registries = h.getLevel().registryAccess();
+            var saved = bank.saveCustomOnly(registries);
+            tank.drain(500, execute);
+            h.assertTrue(tank.isEmpty() && !bank.ready(h.getLevel().getGameTime()), "Draining disables the bank");
+            bank.loadCustomOnly(saved, registries);
+            h.assertTrue(tank.getFluidAmount() == 500 && bank.ready(h.getLevel().getGameTime()), "Full bank survives reload");
+            tank.setCapacity(2000);
+            tank.fill(new FluidStack(acid, 1500), execute);
+            bank.loadCustomOnly(bank.saveCustomOnly(registries), registries);
+            h.assertTrue(tank.drain(1500, execute).getAmount() == 1500 && tank.getCapacity() == 500, "Recover legacy surplus once");
             h.succeed();
         });
     }

@@ -6,11 +6,11 @@ import net.createkombinat.registry.CEMetals;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.material.Fluid;
 
-/** Storage battery parameters: open-circuit volts when full, ohms of one casing (casings are in parallel), joules and electrolyte per casing. */
+/** Storage battery parameters: open-circuit volts when full, ohms of one casing (casings are in parallel), joules per casing and electrolyte per bank. */
 public enum BatteryChemistry {
     LEAD_ACID("lead_acid", 200, 40, 100_000, .90, .12, () -> CEBattery.LEAD_ACID_CASING.get(), () -> CEMetals.DILUTE_SULFURIC_ACID.get());
 
-    public static final int ELECTROLYTE_PER_CASING = 250;
+    public static final int ELECTROLYTE_PER_BANK = 500;
     public final String id;
     public final double fullVolts, ohmsPerCasing, joulesPerCasing, efficiency, sag;
     private final Supplier<Block> casing;

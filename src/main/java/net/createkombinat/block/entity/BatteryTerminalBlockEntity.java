@@ -43,8 +43,13 @@ public class BatteryTerminalBlockEntity extends SmartBlockEntity implements IHav
     public BatteryTerminalBlockEntity(BlockPos pos, BlockState state) {
         super(CEBattery.TERMINAL_ENTITY.get(), pos, state);
         chemistry = ((BatteryTerminalBlock) state.getBlock()).chemistry();
-        tank = new FluidTank(0, fluid -> fluid.getFluid().isSame(chemistry.electrolyte())) {
-            @Override protected void onContentsChanged() { setChanged(); }
+        tank = new FluidTank(BatteryChemistry.ELECTROLYTE_PER_BANK, fluid -> fluid.getFluid().isSame(chemistry.electrolyte())) {
+            @Override protected void onContentsChanged() {
+                if (getCapacity() > BatteryChemistry.ELECTROLYTE_PER_BANK)
+                    setCapacity(Math.max(BatteryChemistry.ELECTROLYTE_PER_BANK, getFluidAmount()));
+                setChanged();
+                if (level != null && !level.isClientSide) sendData();
+            }
         };
     }
 
@@ -61,7 +66,7 @@ public class BatteryTerminalBlockEntity extends SmartBlockEntity implements IHav
 
     /** Whether the bank is in the circuit this tick: a whole box, a full electrolyte and not paused for a full charge. */
     public boolean ready(long gameTime) {
-        return casings > 0 && structure.equals("ok") && tank.getCapacity() > 0 && tank.getFluidAmount() >= tank.getCapacity() && gameTime >= pausedUntil;
+        return casings > 0 && structure.equals("ok") && tank.getFluidAmount() >= BatteryChemistry.ELECTROLYTE_PER_BANK && tank.isFluidValid(tank.getFluid()) && gameTime >= pausedUntil;
     }
 
     @Override public void tick() {
@@ -87,8 +92,6 @@ public class BatteryTerminalBlockEntity extends SmartBlockEntity implements IHav
         if (result == casings && reason.equals(structure)) return;
         casings = result;
         structure = reason;
-        tank.setCapacity(casings * BatteryChemistry.ELECTROLYTE_PER_CASING);
-        if (tank.getFluidAmount() > tank.getCapacity()) tank.setFluid(tank.getFluid().copyWithAmount(tank.getCapacity()));
         charge = Math.min(charge, capacityJoules());
         setChanged();
         sendData();
@@ -134,8 +137,9 @@ public class BatteryTerminalBlockEntity extends SmartBlockEntity implements IHav
     @Override protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
         super.read(tag, registries, clientPacket);
         casings = Math.max(0, tag.getInt("Casings"));
-        tank.setCapacity(casings * BatteryChemistry.ELECTROLYTE_PER_CASING);
         tank.readFromNBT(registries, tag);
+        // Older banks can drain their surplus, but cannot refill above the new limit.
+        tank.setCapacity(Math.max(BatteryChemistry.ELECTROLYTE_PER_BANK, tank.getFluidAmount()));
         structure = tag.contains("Structure") ? tag.getString("Structure") : "casing";
         double stored = tag.getDouble("Charge");
         charge = Double.isFinite(stored) ? Math.clamp(stored, 0, capacityJoules()) : 0;

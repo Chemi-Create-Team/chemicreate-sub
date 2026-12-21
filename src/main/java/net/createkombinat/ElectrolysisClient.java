@@ -93,6 +93,7 @@ public class ElectrolysisClient {
         event.registerBlockEntityRenderer(net.createkombinat.registry.CEQuarry.QUARRY_DRIVE_ENTITY.get(), net.createkombinat.client.QuarryRenderer::new);
         event.registerBlockEntityRenderer(net.createkombinat.registry.CETransport.MATERIAL_PUMP_ENTITY.get(), com.simibubi.create.content.fluids.pump.PumpRenderer::new);
         event.registerBlockEntityRenderer(net.createkombinat.registry.CEAssembly.CONSTRUCTOR_ENTITY.get(), net.createkombinat.client.FacilityConstructorRenderer::new);
+        event.registerBlockEntityRenderer(net.createkombinat.registry.CEBattery.TERMINAL_ENTITY.get(), net.createkombinat.client.BatteryTerminalRenderer::new);
         event.registerBlockEntityRenderer(net.createkombinat.registry.CEElectrolysis.CELL_ENTITY.get(), net.createkombinat.client.ElectrolysisCellRenderer::new);
         event.registerBlockEntityRenderer(net.createkombinat.registry.CEElectrolysis.HEAD_ENTITY.get(), net.createkombinat.client.ElectrodeHeadRenderer::new);
         event.registerBlockEntityRenderer(net.createkombinat.registry.CEElectrolysis.CONTROLLER_ENTITY.get(), net.createkombinat.client.ElectrolysisControllerRenderer::new);
