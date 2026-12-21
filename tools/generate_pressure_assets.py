@@ -37,10 +37,8 @@ for x in [2,12]:
  for z in [2,12]:chamber.append(([x,1,z,x+2,4,z+2],'bronze'))
 chamber += [([5,6,3,11,11,4],'dial')]
 own('pressure_chamber',chamber,'static')
-for name,back in [('pressure_reducing_valve',False)]:
- parts=[([4,4,0,12,12,16],'steel'),([2,3,0,14,13,2],'frame'),([2,3,14,14,13,16],'frame'),([3,3,5,13,12,11],'steel'),([5,0,5,11,4,11],'frame'),([5,12,5,11,15,11],'bronze'),([3,15,3,13,16,13],'frame'),([2.9,5,6,3,10,10],'dial'),([13,5,6,13.1,10,10],'arrow')]
- for y in [12,13,14]:parts.append(([4.5,y,4.5,11.5,y+.5,11.5],'steel' if back else 'bronze'))
- own(name,parts)
+from pressure_regulator_model import generate as generate_regulator
+generate_regulator()
 recipes={
  'pressure_chamber':(['SCS','S S','PPP'],{'S':{'item':'create:iron_sheet'},'C':{'item':'create:fluid_tank'},'P':{'item':'minecraft:iron_ingot'}}),
  'pressure_reducing_valve':([' B ','PVP',' S '],{'B':{'item':'create:brass_sheet'},'P':{'item':NS+'stainless_steel_pipe'},'V':{'item':'create:fluid_valve'},'S':{'item':'create:iron_sheet'}})}

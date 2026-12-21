@@ -21,6 +21,6 @@ path = A / 'ponder/tutorials.json'
 data = [t for t in json.loads(path.read_text()) if t['id'] != 'pressure_valves']
 data.append({'id': 'pressure_valves', 'size': 9, 'height': 4, 'components': ['pressure_reducing_valve'],
              'steps': [{'target': target, 'key': f'step_{i + 1}', **extra} for i, (target, extra) in enumerate([
-                 ([2, 1, 1], {'speed': 64}), ([4, 1, 1], {}), ([7, 1, 1], {}),
+                 ([2, 1, 1], {'speed': 64}), ([4, 1, 1], {}), ([4, 1, 1], {}),
                  ([4, 1, 4], {'wrench': True}), ([7, 1, 4], {})])]})
 path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + '\n')

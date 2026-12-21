@@ -18,7 +18,14 @@ public class PressureValveBlock extends AxisPipeBlock implements IBE<PressureVal
     @Override public BlockState getStateForPlacement(BlockPlaceContext c) {var d=c.getHorizontalDirection().getOpposite();return defaultBlockState().setValue(FACING,d).setValue(AXIS,d.getAxis());}
     @Override public BlockState rotate(BlockState s,Rotation r) {var d=r.rotate(s.getValue(FACING));return s.setValue(FACING,d).setValue(AXIS,d.getAxis());}
     @Override public BlockState mirror(BlockState s,Mirror m) {return rotate(s,m.getRotation(s.getValue(FACING)));}
-    @Override public net.minecraft.world.phys.shapes.VoxelShape getShape(BlockState s,net.minecraft.world.level.BlockGetter l,BlockPos p,net.minecraft.world.phys.shapes.CollisionContext c) {return s.getValue(AXIS)==Direction.Axis.X ? Block.box(0,0,2,16,16,14) : Block.box(2,0,0,14,16,16);}
+    private static net.minecraft.world.phys.shapes.VoxelShape shape(boolean x) {
+        return net.minecraft.world.phys.shapes.Shapes.or(
+            x ? Block.box(0,5,5,16,11,11) : Block.box(5,5,0,11,11,16),
+            Block.box(4,3,4,12,10,12), Block.box(3,9,3,13,12,13),
+            Block.box(5,12,5,11,14,11), Block.box(6,14,6,10,16,10));
+    }
+    private static final net.minecraft.world.phys.shapes.VoxelShape X = shape(true), Z = shape(false);
+    @Override public net.minecraft.world.phys.shapes.VoxelShape getShape(BlockState s,net.minecraft.world.level.BlockGetter l,BlockPos p,net.minecraft.world.phys.shapes.CollisionContext c) {return s.getValue(AXIS)==Direction.Axis.X ? X : Z;}
     @Override public Class<PressureValveBlockEntity> getBlockEntityClass() {return PressureValveBlockEntity.class;}
     @Override public BlockEntityType<? extends PressureValveBlockEntity> getBlockEntityType() {return CEPressure.VALVE_ENTITY.get();}
     @Override public net.minecraft.world.InteractionResult onWrenched(BlockState s,net.minecraft.world.item.context.UseOnContext c) {if(c.getClickedFace().getAxis()!=s.getValue(AXIS)) return net.minecraft.world.InteractionResult.PASS;

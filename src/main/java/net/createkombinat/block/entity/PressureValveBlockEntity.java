@@ -9,10 +9,18 @@ import net.createkombinat.client.GoggleSpec;
 import net.createkombinat.registry.CEPressure;
 import net.createkombinat.thermal.Compression;
 import net.createkombinat.thermal.FluidState;
-import net.createkombinat.thermal.FluidThermal;
+import net.createkombinat.thermal.PressureNetwork;
+import net.createkombinat.thermal.TankPressure;
+import net.createkombinat.thermal.VesselNode;
+import com.simibubi.create.foundation.blockEntity.behaviour.CenteredSideValueBoxTransform;
+import com.simibubi.create.foundation.blockEntity.behaviour.ValueSettingsBoard;
+import com.simibubi.create.foundation.blockEntity.behaviour.ValueSettingsFormatter;
+import com.simibubi.create.foundation.blockEntity.behaviour.scrollValue.ScrollValueBehaviour;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.BlockHitResult;
 import net.createkombinat.thermal.PhaseChange;
 import net.createkombinat.thermal.Throttle;
-import net.createkombinat.transport.FluidHazards;
 import net.minecraft.core.*;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -32,7 +40,73 @@ public class PressureValveBlockEntity extends SmartBlockEntity implements IHaveG
     private boolean waiting;
 
     public PressureValveBlockEntity(BlockPos pos, BlockState state) { super(CEPressure.VALVE_ENTITY.get(), pos, state); }
-    @Override public void addBehaviours(List<BlockEntityBehaviour> list) { }
+    private static final String KEY = "pressure.create_kombinat.reducer.";
+    private static final int MAX_KPA = (int)(FluidState.MAX_PA / 1000);
+    private final PressureNetwork.Outlet outlet = new PressureNetwork.Outlet();
+    private ScrollValueBehaviour setting;
+    private double lastSent = Double.NaN;
+    private double measured = Double.NaN;
+    private boolean holding;
+    private int motion;
+    private float previous, lift, lastScrew, screw;
+
+    public int targetKPa() { return Math.clamp(setting.getValue(), 0, MAX_KPA); }
+    public void setTargetKPa(int pressure) { setting.setValue(Math.clamp(pressure, 0, MAX_KPA)); }
+    public double measuredPa() { return measured; }
+    public boolean holding() { return holding; }
+    public float lift(float partial) { return previous + partial * (lift - previous); }
+    public float screw(float partial) { return lastScrew + partial * (screw - lastScrew); }
+
+    private static String label(int kPa) { return kPa == 0 ? "1/8" : kPa + " kPa"; }
+
+    @Override public void addBehaviours(List<BlockEntityBehaviour> list) {
+        setting = new ScrollValueBehaviour(Component.translatable(KEY + "target"), this,
+            new CenteredSideValueBoxTransform((state, face) -> face == Direction.UP)) {
+            // Edit a pair of digits at a time, keeping 1 kPa resolution across the whole simulation range.
+            private int proposed(ValueSettings choice) {
+                int unit = switch (choice.row()) { case 1 -> 100; case 2 -> 10000; default -> 1; };
+                int base = targetKPa() == MAX_KPA ? 0 : targetKPa();
+                return Math.clamp(base + (Math.clamp(choice.value(), 0, 100) - base / unit % 100) * unit, 0, MAX_KPA);
+            }
+            @Override public ValueSettingsBoard createBoard(Player player, BlockHitResult hit) {
+                return new ValueSettingsBoard(label, 100, 10, List.of(Component.literal("1 kPa"), Component.literal("100 kPa"),
+                    Component.literal("10 MPa")), new ValueSettingsFormatter(v -> Component.literal(PressureValveBlockEntity.label(proposed(v)))));
+            }
+            @Override public ValueSettings getValueSettings() {
+                return targetKPa() == MAX_KPA ? new ValueSettings(2, 100) : new ValueSettings(0, targetKPa() % 100);
+            }
+            @Override public void setValueSettings(Player player, ValueSettings choice, boolean ctrl) {
+                setTargetKPa(proposed(choice));
+            }
+        }.between(0, MAX_KPA).withFormatter(PressureValveBlockEntity::label).withCallback(v -> {
+            waiting = holding = false;
+            measured = Double.NaN;
+            var gas = output.getFluid();
+            double pa = v * 1000d;
+            if (v > 0 && !gas.isEmpty() && FluidState.gas(gas) && FluidState.pascal(gas) > pa) {
+                double k = FluidState.kelvin(gas);
+                output.setFluid(Throttle.flash(FluidState.with(gas.copy(), k, pa),
+                    Throttle.outletKelvin(gas, k, FluidState.pascal(gas), pa), pa, gas.getAmount()));
+            }
+        });
+        list.add(setting);
+    }
+
+    /** Feedback limits extraction as well as admission, so even a full outlet cannot feed a satisfied tank. */
+    private int allowance(FluidStack gas, int requested) {
+        if (targetKPa() == 0 || !FluidState.gas(gas) || !(level instanceof ServerLevel server)) return requested;
+        var node = outlet.sample(server, worldPosition, getBlockState().getValue(PressureValveBlock.FACING));
+        if (node == null) return requested;
+        double actual = pressure(node);
+        double margin = Math.min(targetKPa() * 1000d, FluidState.pascal(gas)) - actual;
+        if (margin <= 0) return 0;
+        double room = TankPressure.molesAt(margin, FluidState.kelvin(gas), node.getInternalVolumeM3()) / TankPressure.molesPerMb(gas);
+        return Math.min(requested, (int)Math.max(0, Math.floor(room)));
+    }
+
+    private static double pressure(net.createkombinat.api.capability.IPressureFluidNode node) {
+        return node instanceof VesselNode vessel && vessel.tank().isEmpty() ? 0 : node.getPressurePa();
+    }
 
     public FluidStack inlet() { return input.getFluid(); }
 
@@ -52,7 +126,10 @@ public class PressureValveBlockEntity extends SmartBlockEntity implements IHaveG
                 return n;
             }
             public FluidStack drain(int amount, FluidAction action) {
-                var stack = inlet ? FluidStack.EMPTY : output.drain(amount, action);
+                if (inlet || output.isEmpty()) return FluidStack.EMPTY;
+                int allowed = allowance(output.getFluid(), amount);
+                if (allowed <= 0) return FluidStack.EMPTY;
+                var stack = output.drain(allowed, action);
                 if (action.execute() && !stack.isEmpty()) changed();
                 return stack;
             }
@@ -70,9 +147,29 @@ public class PressureValveBlockEntity extends SmartBlockEntity implements IHaveG
 
     @Override public void tick() {
         super.tick();
-        if (level == null || level.isClientSide || waiting || input.isEmpty()) return;
-        var fluid=input.getFluid();
-        var change=Compression.change(fluid,false);
+        if (level == null) return;
+        if (level.isClientSide) {
+            previous = lift;
+            lastScrew = screw;
+            screw += ((float)(Math.log1p(targetKPa()) / Math.log1p(MAX_KPA)) - screw) * .22f;
+            lift += ((motion > 0 ? 1 : 0) - lift) * .28f;
+            return;
+        }
+        if (motion > 0 && --motion == 0) sendData();
+        var fluid = input.getFluid();
+        var sample = fluid.isEmpty() ? output.getFluid() : fluid;
+        int target = targetKPa();
+        boolean regulating = target > 0 && (sample.isEmpty() || FluidState.gas(sample));
+        boolean wasHolding = holding;
+
+        var node = regulating ? outlet.sample((ServerLevel)level, worldPosition, getBlockState().getValue(PressureValveBlock.FACING)) : null;
+        measured = node == null ? Double.NaN : pressure(node);
+        holding = measured >= (sample.isEmpty() ? target * 1000d : Math.min(target * 1000d, FluidState.pascal(sample)));
+        if (holding != wasHolding || (level.getGameTime() % 10 == 0 && Double.compare(lastSent, measured) != 0)) { lastSent = measured; sendData(); }
+        if (holding || waiting || fluid.isEmpty()) return;
+        double supply = FluidState.pascal(fluid);
+        var change = regulating ? PhaseChange.transfer(fluid, FluidState.kelvin(fluid), Math.min(supply, target * 1000d))
+            : Compression.change(fluid,false);
         if(change==null)change=PhaseChange.transfer(fluid,FluidState.kelvin(fluid),FluidState.pascal(fluid));
         else if(FluidState.gas(fluid)) {
             // A real gas cools as it is throttled; below its boiling point part of the stream condenses.
@@ -84,6 +181,7 @@ public class PressureValveBlockEntity extends SmartBlockEntity implements IHaveG
         if(batches<=0){waiting=true;return;}
         input.drain(batches*change.consumed(),EXECUTE);
         output.fill(change.output(batches),EXECUTE);
+        motion = 5;
         changed();
     }
 
@@ -91,11 +189,21 @@ public class PressureValveBlockEntity extends SmartBlockEntity implements IHaveG
 
     @Override protected void write(CompoundTag tag, HolderLookup.Provider lookup, boolean packet) {
         super.write(tag, lookup, packet);
+        if (packet) {
+            tag.putDouble("DownstreamPa", measured);
+            tag.putBoolean("Holding", holding);
+            tag.putBoolean("Waiting", waiting);
+            tag.putInt("Motion", motion);
+        }
         tag.put("Input", input.writeToNBT(lookup, new CompoundTag()));
         tag.put("Output", output.writeToNBT(lookup, new CompoundTag()));
     }
     @Override protected void read(CompoundTag tag, HolderLookup.Provider lookup, boolean packet) {
         super.read(tag, lookup, packet);
+        measured = packet ? tag.getDouble("DownstreamPa") : Double.NaN;
+        holding = packet && tag.getBoolean("Holding");
+        waiting = packet && tag.getBoolean("Waiting");
+        motion = packet ? tag.getInt("Motion") : 0;
         input.readFromNBT(lookup, tag.getCompound("Input"));
         output.readFromNBT(lookup, tag.getCompound("Output"));
     }
@@ -103,10 +211,12 @@ public class PressureValveBlockEntity extends SmartBlockEntity implements IHaveG
     @Override public boolean addToGoggleTooltip(List<Component> text, boolean sneaking) { return true; }
 
     @Override public GoggleSpec.Readout readout() {
-        boolean moving = !waiting && !(input.isEmpty() && output.isEmpty());
+        boolean moving = !holding && !waiting && (motion > 0 || !input.isEmpty());
         var shown = output.isEmpty() ? input.getFluid() : output.getFluid();
         var tanks = List.of(GoggleSpec.slot("inlet", input.getFluid(), input.getCapacity()), GoggleSpec.slot("outlet", output.getFluid(), output.getCapacity()));
-        return GoggleSpec.readout(moving, waiting ? "output" : moving ? "running" : "standby", null, moving ? GoggleSpec.text("job.reducing") : null, -1, tanks, GoggleSpec.kelvinOf(shown), GoggleSpec.pascalOf(shown), null, null);
+        var info = Component.translatable(KEY + "setting", label(targetKPa()));
+        if (Double.isFinite(measured)) info.append(Component.translatable(KEY + "actual", FluidState.pressureText(measured)));
+        return GoggleSpec.readout(moving, holding ? "standby" : waiting ? "output" : moving ? "running" : "standby", holding ? Component.translatable(KEY + "holding") : null, moving ? GoggleSpec.text("job.reducing") : null, -1, tanks, GoggleSpec.kelvinOf(shown), GoggleSpec.pascalOf(shown), info, null);
     }
     public static void registerCapabilities(RegisterCapabilitiesEvent event) {
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, CEPressure.VALVE_ENTITY.get(), (be, side) -> be.port(side));

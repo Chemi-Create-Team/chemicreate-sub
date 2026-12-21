@@ -1030,24 +1030,24 @@
     "zh_cn": "用泵从减压阀后端送入气体。"
   },
   "guide.pressure_valves.step_2": {
-    "en_us": "The arrow points toward the outlet.",
-    "ja_jp": "矢印が出口を示します。",
-    "zh_cn": "箭头指向出口。"
+    "en_us": "The arrow marks the outlet. Hold right-click on top to set absolute pressure.",
+    "ja_jp": "矢印が出口です。上面を右クリック長押しで絶対圧を設定します。",
+    "zh_cn": "箭头指向出口。长按顶部右键设置绝对压力。"
   },
   "guide.pressure_valves.step_3": {
-    "en_us": "The reducer lowers pressure by four levels, down to vacuum. The amount changes only if the phase changes.",
-    "ja_jp": "減圧弁は圧力を4レベル下げ、真空で止まります。相が変わる場合だけ量が換算されます。",
-    "zh_cn": "减压阀将压力降低四档，最低到真空。只有相变时才换算数量。"
+    "en_us": "For 237 kPa select 2 on the 100 kPa row, then 37 on the 1 kPa row.",
+    "ja_jp": "237 kPaなら「100 kPa」で2を選び、次に「1 kPa」で37を選びます。",
+    "zh_cn": "设置237 kPa时，先在100 kPa行选2，再在1 kPa行选37。"
   },
   "guide.pressure_valves.step_4": {
-    "en_us": "Use a second reducer to go from pressurised to atmospheric.",
-    "ja_jp": "加圧から常圧へ下げるには、もう一つ減圧弁を通します。",
-    "zh_cn": "再通过一个减压阀，将加压降为常压。"
+    "en_us": "Use a wrench on a pipe end to reverse flow.",
+    "ja_jp": "配管側の端面をレンチでクリックすると流れの向きが反転します。",
+    "zh_cn": "用扳手点击管道端面可反转流向。"
   },
   "guide.pressure_valves.step_5": {
-    "en_us": "The reducer leaves liquid and gas already at the lowest pressure unchanged. Pump the outlet onward.",
-    "ja_jp": "液体や最低圧力になった気体はそのまま通ります。出口側もポンプで送ります。",
-    "zh_cn": "液体和已处于最低压力的气体直接通过。出口也用泵输送。"
+    "en_us": "Supply stops at the downstream tank setpoint and resumes when pressure drops.",
+    "ja_jp": "出口側の圧力タンクが設定圧に達すると供給を止め、圧力が下がると再開します。",
+    "zh_cn": "下游压力罐达到设定压力时停止供气，压力下降后恢复。"
   },
   "horizontal_tank.title": {
     "en_us": "Stainless Boiler",
@@ -1505,9 +1505,9 @@
     "zh_cn": "机械泵可同时用于液体和气体。"
   },
   "guide.pressure_basics.step_4": {
-    "en_us": "One compressor stage adds four pressure levels to gas. One reducing valve removes four.",
-    "ja_jp": "圧縮機1段で気体の圧力が4レベル上がります。減圧弁1段で4レベル下がります。",
-    "zh_cn": "压缩机每一级使气体压力升高四档，减压阀每一级降低四档。"
+    "en_us": "Compress gas, then use a reducer to limit outlet pressure.",
+    "ja_jp": "圧縮機で気体を加圧し、減圧弁で出口圧力に上限を設けます。",
+    "zh_cn": "压缩机提高气压，减压阀限制出口压力。"
   },
   "guide.pressure_basics.step_5": {
     "en_us": "Heating follows the recipe heat requirement. It does not build an adjustable tank pressure.",
@@ -1520,9 +1520,9 @@
     "zh_cn": "额定压力越高，同体积储罐可储存越多气体。液体容量不变。"
   },
   "guide.pressure_basics.step_7": {
-    "en_us": "A reducing valve lowers supported fluids by one grade. Other fluids pass unchanged.",
-    "ja_jp": "減圧弁は対応する流体を一段下げます。対応表にない流体はそのまま通ります。",
-    "zh_cn": "减压阀将支持的流体降低一级。其他流体原样通过。"
+    "en_us": "A reducer cannot raise pressure. Clear all digits for the original 1/8 ratio.",
+    "ja_jp": "減圧弁は入口圧を超えて加圧できません。設定をすべてゼロにすると従来の1/8減圧に戻ります。",
+    "zh_cn": "减压阀不能增压。全部清零可恢复原来的1/8减压模式。"
   },
   "guide.pressure_basics.step_8": {
     "en_us": "Match materials to grades and corrosion. Mismatches are rejected without leaks or rupture.",

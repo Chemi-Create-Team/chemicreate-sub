@@ -17,6 +17,65 @@ import static net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction
 @GameTestHolder(CreateKombinat.MOD_ID) @PrefixGameTestTemplate(false)
 public final class GradeControlsGameTests {
     @GameTest(template = "test_petrochemical")
+    public static void reducerRemembersTargetAndNeverBoostsPressure(GameTestHelper h) {
+        var at = new BlockPos(3, 2, 3);
+        h.setBlock(at, CEPressure.REDUCER.get());
+        var valve = (PressureValveBlockEntity) h.getBlockEntity(at);
+        valve.setTargetKPa(237);
+        var lookup = h.getLevel().registryAccess();
+        var tag = valve.saveWithoutMetadata(lookup);
+        valve.setTargetKPa(30);
+        valve.loadWithComponents(tag, lookup);
+        h.assertTrue(valve.targetKPa() == 237, "Exact kPa setpoint survives reload");
+        for (int supply : new int[]{800000, 120000, 900000}) {
+            var gas = FluidState.with(new FluidStack(CEFluids.NITROGEN_GAS.get(), 500), 300, supply);
+            valve.port(Direction.SOUTH).fill(gas, EXECUTE);
+            valve.tick();
+            var out = valve.port(Direction.NORTH).drain(500, EXECUTE);
+            h.assertTrue(out.getAmount() == 500 && Math.abs(FluidState.pascal(out) - Math.min(237000, supply)) < 1,
+                "Regulated gas quantity and pressure at " + supply + " Pa: " + FluidState.pascal(out));
+        }
+        valve.port(Direction.SOUTH).fill(FluidState.with(new FluidStack(CEFluids.NITROGEN_GAS.get(), 500), 300, 800000), EXECUTE);
+        valve.tick();
+        valve.setTargetKPa(175);
+        var buffered = valve.port(Direction.NORTH).drain(500, EXECUTE);
+        h.assertTrue(buffered.getAmount() == 500 && Math.abs(FluidState.pascal(buffered)-175000)<1,"Retarget buffered gas");
+        h.succeed();
+    }
+
+    @GameTest(template = "test_petrochemical")
+    public static void reducerStopsAndResumesThroughAnActualPipe(GameTestHelper h) {
+        var at = new BlockPos(2, 2, 3);
+        h.setBlock(at.east(2), AllBlocks.FLUID_TANK.get());
+        h.setBlock(at, CEPressure.REDUCER.get().defaultBlockState().setValue(PressureValveBlock.FACING, Direction.EAST)
+            .setValue(PressureValveBlock.AXIS, Direction.Axis.X));
+        var pipe = AllBlocks.FLUID_PIPE.get().defaultBlockState();
+        for (var side : Direction.values())
+            pipe = pipe.setValue(net.minecraft.world.level.block.PipeBlock.PROPERTY_BY_DIRECTION.get(side), side.getAxis() == Direction.Axis.X);
+        h.setBlock(at.east(), pipe);
+        var tank = ((com.simibubi.create.content.fluids.tank.FluidTankBlockEntity)h.getBlockEntity(at.east(2))).getTankInventory();
+        var valve = (PressureValveBlockEntity) h.getBlockEntity(at);
+        valve.setTargetKPa(100);
+        var gas = FluidState.with(new FluidStack(CEFluids.NITROGEN_GAS.get(), 4000), 300, 800000);
+        valve.port(Direction.WEST).fill(gas, EXECUTE);
+        var out = valve.port(Direction.EAST);
+        valve.tick();
+        tank.fill(new FluidStack(CEFluids.NITROGEN_GAS.get(), 12000), EXECUTE);
+        valve.tick();
+        h.assertTrue(valve.holding() && out.drain(4000, EXECUTE).isEmpty(), "Shut against downstream pressure: " + valve.measuredPa());
+        tank.drain(5000, EXECUTE);
+        valve.tick();
+        int limit = out.drain(4000, SIMULATE).getAmount();
+        h.assertTrue(!valve.holding() && limit > 0 && limit < 4000, "Reopen with limited remaining room: " + limit);
+        var batch = out.drain(4000, EXECUTE);
+        h.assertTrue(tank.fill(batch, EXECUTE) == limit, "Planned delivery fits");
+        valve.tick();
+        h.assertTrue(Math.abs(valve.measuredPa() - 100000) < 100 && out.getFluidInTank(0).getAmount() == 4000 - limit,
+            "Setpoint reached without losing stock: " + valve.measuredPa());
+        h.succeed();
+    }
+
+    @GameTest(template = "test_petrochemical")
     public static void expandedAirFillsItsAvailableVolumeAndRetainsTheRest(GameTestHelper h) {
         var at = new BlockPos(2, 2, 2);
         h.setBlock(at, CEPressure.REDUCER.get().defaultBlockState().setValue(PressureValveBlock.FACING, Direction.EAST)

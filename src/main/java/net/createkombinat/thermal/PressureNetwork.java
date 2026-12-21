@@ -88,7 +88,10 @@ public final class PressureNetwork {
     private static List<Terminal> reach(ServerLevel level,BlockPos valve,Direction first) {
         var seen=new HashSet<BlockPos>();seen.add(valve);
         var ends=new ArrayList<Terminal>();var queue=new ArrayDeque<BlockPos>();
-        follow(level,valve,first,seen,queue,ends);
+        // A reducer has sided tanks rather than a Create pipe behaviour. Its outlet is the first open face.
+        if (level.getBlockEntity(valve) instanceof net.createkombinat.block.entity.PressureValveBlockEntity)
+            enter(level,valve,first,seen,queue,ends);
+        else follow(level,valve,first,seen,queue,ends);
         while(!queue.isEmpty() && seen.size()<MAX_PIPES) {
             var at=queue.remove();
             for(var side:Direction.values())follow(level,at,side,seen,queue,ends);
@@ -98,10 +101,34 @@ public final class PressureNetwork {
 
     private static void follow(ServerLevel level,BlockPos at,Direction side,Set<BlockPos> seen,Queue<BlockPos> queue,List<Terminal> ends) {
         if(!FluidPipeTopology.opens(level,at,side))return;
+        enter(level,at,side,seen,queue,ends);
+    }
+
+    private static void enter(ServerLevel level,BlockPos at,Direction side,Set<BlockPos> seen,Queue<BlockPos> queue,List<Terminal> ends) {
         var next=at.relative(side);
+        if (seen.contains(next)) return;
         if(!level.hasChunkAt(next))return;
         if(!FluidPipeTopology.opens(level,next,side.getOpposite()))ends.add(new Terminal(next,side.getOpposite()));
         else if(!(level.getBlockEntity(next) instanceof SmartControlPipeBlockEntity) && seen.add(next))queue.add(next);
+    }
+
+    /** Cache positions, not capabilities or readings. Do not bridge branches leading to different vessels. */
+    public static final class Outlet {
+        private Direction direction;
+        private long stamp, refreshed;
+        private List<Terminal> terminals = List.of();
+
+        public @Nullable IPressureFluidNode sample(ServerLevel level, BlockPos valve, Direction facing) {
+            long now = level.getGameTime();
+            if (direction != facing || stamp != FluidRoutes.stamp(level) || now - refreshed >= 40) {
+                direction = facing;
+                stamp = FluidRoutes.stamp(level);
+                refreshed = now;
+                terminals = reach(level, valve, facing);
+            }
+            var found = vessel(level, terminals);
+            return found == null ? null : found.node;
+        }
     }
 
     /** The one vessel the terminals lead to, or null for none or several. */
