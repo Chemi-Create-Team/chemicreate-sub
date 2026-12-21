@@ -1,8 +1,7 @@
 """Generate the reducer's fixed casting, adjusting screw, valve stem and inventory model."""
 import json
 import random
-import struct
-import zlib
+from PIL import Image
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1] / 'src/main/resources/assets/create_kombinat'
@@ -10,29 +9,30 @@ TEX = 'create_kombinat:block/pressure/regulator'
 SIDES = ('west', 'east', 'north', 'south', 'up', 'down')
 
 
+# Each strip represents a separate surface, at the same resolution as the dish.
+STRIPS = {0: (0, 10), 1: (10, 3), 2: (13, 3), 4: (16, 3), 7: (19, 4),
+          9: (23, 3), 10: (26, 2), 3: (28, 1), 5: (29, 3)}
+
+
 def texture():
-    rng = random.Random(59)
-    palette = [(197, 142, 82), (229, 179, 111), (149, 94, 55), (89, 57, 40),
-               (216, 160, 52), (251, 206, 95), (152, 154, 150), (221, 219, 198),
-               (58, 51, 48), (99, 102, 98), (178, 111, 35), (247, 211, 156)]
-    rows = []
-    for y in range(16):
-        row = bytearray([0])
-        for x in range(16):
-            if y < 12:
-                value = palette[y]
-                shade = rng.choice((-9, -5, -3, 0, 2, 4, 7))
-            else:
-                value = palette[0]
-                shade = 0
-            row.extend(max(0, min(255, n+shade)) for n in value)
-        rows.append(row)
-
-    def chunk(kind, data):
-        return struct.pack('>I', len(data)) + kind + data + struct.pack('>I', zlib.crc32(kind+data))
-
-    raw = b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>2I5B', 16, 16, 8, 2, 0, 0, 0))
-    (ROOT/'textures/block/pressure/regulator.png').write_bytes(raw + chunk(b'IDAT', zlib.compress(b''.join(rows))) + chunk(b'IEND', b''))
+    rng = random.Random(62)
+    dish = Image.open(ROOT/'textures/block/instrument/valve_dish.png').convert('RGB')
+    brass = sorted(rgb for _, rgb in dish.getcolors(1024))
+    assert len(brass) == 8
+    steel = [(78,77,73), (96,97,92), (121,122,115), (158,159,150),
+             (185,185,173), (207,207,194), (225,224,207), (244,241,221)]
+    atlas = Image.new('RGB', (32, 32))
+    # Raised lip, reflection down the curved face, occlusion at the collar.
+    profiles = {0: [6,4,2,1,2,3,3,3,2,0], 1: [6,4,1], 2: [4,2,0],
+                4: [6,4,1], 7: [4,6,5,2], 9: [3,2,0], 10: [1,0], 3: [0], 5: [5,6,4]}
+    for part, (start, height) in STRIPS.items():
+        palette = steel if part in (7, 9, 3) else brass
+        for y in range(height):
+            for x in range(32):
+                reflection = (-1, 0, 2, 1, 0, 0, -1, -1)[x % 8]
+                value = profiles[part][y] + reflection + rng.choice((-1, 0, 0, 1))
+                atlas.putpixel((x, start+y), palette[max(0, min(7, value))])
+    atlas.save(ROOT/'textures/block/pressure/regulator.png')
 
 
 def save(name, elements, textures=None):
@@ -45,10 +45,24 @@ def save(name, elements, textures=None):
 def box(parts, a, b, colour, angle=0, axis='y', origin=(8, 8, 8)):
     faces = {}
     for side in SIDES:
-        row = {0: 1, 1: 11, 4: 5, 6: 7}.get(colour, colour) if side == 'up' else colour
-        if side == 'down' and colour in (0, 1, 4):
-            row = 2
-        faces[side] = {'texture': '#metal', 'uv': [0, row, min(8, max(1, round(b[2 if side in ('east','west') else 0]-a[2 if side in ('east','west') else 0]))), row+1]}
+        strip = colour
+        if colour not in (3, 7, 9):
+            if side == 'up':
+                strip = 5
+            elif side == 'down':
+                strip = 10
+        row, height = STRIPS[strip]
+        u = (SIDES.index(side) % 4) * 8
+        width = 8
+        if side in ('north', 'south', 'east', 'west'):
+            axis_index = 2 if side in ('east', 'west') else 0
+            span = b[axis_index] - a[axis_index]
+            width = max(1, round(span * 2))
+            u += (8 - width) // 2
+            if angle:
+                u += 8
+            u = min(32 - width, max(0, u))
+        faces[side] = {'texture': '#metal', 'uv': [u/2, row/2, (u+width)/2, (row+height)/2]}
     e = {'from': a, 'to': b, 'faces': faces}
     if angle:
         e['rotation'] = {'origin': origin, 'axis': axis, 'angle': angle}
