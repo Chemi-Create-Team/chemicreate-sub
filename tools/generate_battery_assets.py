@@ -105,6 +105,35 @@ def box(start, end, material, faces=FACES):
             'faces': {face: {'texture': '#' + material} for face in faces}}
 
 
+def glass_pane(start, end, face):
+    # Minecraft's unrotated face UV axes, with their world-space directions.
+    (u_axis, u_reverse), (v_axis, v_reverse) = {
+        'north': ((0, True), (1, True)),
+        'south': ((0, False), (1, True)),
+        'west': ((2, False), (1, True)),
+        'east': ((2, True), (1, True)),
+        'up': ((0, False), (2, False)),
+        'down': ((0, False), (2, True)),
+    }[face]
+    width = end[u_axis] - start[u_axis]
+    height = end[v_axis] - start[v_axis]
+    assert 0 < width <= 16 and width % 2 == 0
+    assert 0 < height <= 16 and height % 2 == 0
+    half_width, half_height = width // 2, height // 2
+    for row in range(2):
+        for column in range(2):
+            low, high = list(start), list(end)
+            low[u_axis] += (1 - column if u_reverse else column) * half_width
+            high[u_axis] = low[u_axis] + half_width
+            low[v_axis] += (1 - row if v_reverse else row) * half_height
+            high[v_axis] = low[v_axis] + half_height
+            u = 16 - half_width if column else 0
+            v = 16 - half_height if row else 0
+            element = box(low, high, 'glass', (face,))
+            element['faces'][face]['uv'] = [u, v, u + half_width, v + half_height]
+            yield element
+
+
 def frame_box(start, end):
     element = box(start, end, 'frame')
     width, height, depth = (b - a for a, b in zip(start, end))
@@ -141,12 +170,12 @@ def casing_model(lidded=False):
 
     # One exterior glass face per opening, so the clear pixels expose the electrodes.
     for z, face in ((0, 'north'), (15, 'south')):
-        elements.append(box((2, 2, z), (14, 14, z + 1), 'glass', (face,)))
+        elements.extend(glass_pane((2, 2, z), (14, 14, z + 1), face))
     for x, face in ((0, 'west'), (15, 'east')):
-        elements.append(box((x, 2, 2), (x + 1, 14, 14), 'glass', (face,)))
-    elements.append(box((2, 0, 2), (14, 1, 14), 'glass', ('down',)))
+        elements.extend(glass_pane((x, 2, 2), (x + 1, 14, 14), face))
+    elements.extend(glass_pane((2, 0, 2), (14, 1, 14), 'down'))
     if not lidded:
-        elements.append(box((2, 15, 2), (14, 16, 14), 'glass', ('up',)))
+        elements.extend(glass_pane((2, 15, 2), (14, 16, 14), 'up'))
 
     # Insulating seats hold twelve alternating plates. Each set has its own tab and bus.
     for z in (4, 11):
@@ -161,10 +190,6 @@ def casing_model(lidded=False):
         elements.append(tab)
     for z in (3, 12):
         elements.append(box((2, 13, z), (14, 14, z + 1), 'bus'))
-    for element in elements:
-        for face in element['faces'].values():
-            if face['texture'] == '#glass':
-                face['uv'] = [0, 0, 16, 16]
     return model(textures, elements, cutout=True)
 
 
@@ -209,12 +234,9 @@ def terminal_model():
 
     # Inset, single-sided cutout panes expose the twelve plates between the rims.
     for z, face in ((5, 'north'), (10, 'south')):
-        elements.append(box((1, 1, z), (15, 9, z + 1), 'glass', (face,)))
+        elements.extend(glass_pane((1, 1, z), (15, 9, z + 1), face))
     for x, face in ((1, 'west'), (14, 'east')):
-        elements.append(box((x, 1, 5), (x + 1, 9, 11), 'glass', (face,)))
-    for pane in elements[-4:]:
-        for face in pane['faces'].values():
-            face['uv'] = [0, 0, 16, 16]
+        elements.extend(glass_pane((x, 1, 5), (x + 1, 9, 11), face))
     for index, x, right in plate_positions():
         material = 'positive' if index % 2 == 0 else 'negative'
         elements.append(plate_box((x, 1, 6), (right, 9, 10), material, terminal=True))
