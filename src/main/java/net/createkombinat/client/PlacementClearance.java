@@ -36,10 +36,7 @@ public final class PlacementClearance {
             if (state == null) return;
             var blocked = ProtrudingShapePlacement.obstructions(context, state);
             if (blocked.isEmpty()) return;
-            var pos = context.getClickedPos();
             var outlines = Outliner.getInstance();
-            outlines.showAABB(PlacementClearance.class, state.getShape(mc.level, pos).bounds().move(pos))
-                .colored(0xffcc44).lineWidth(1 / 32f);
             for (var cell : blocked)
                 outlines.showAABB(new Obstacle(cell), new AABB(cell).inflate(.01)).colored(0xff4838).lineWidth(1 / 16f);
             return;
