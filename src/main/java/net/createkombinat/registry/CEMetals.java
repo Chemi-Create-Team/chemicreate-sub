@@ -36,7 +36,7 @@ public final class CEMetals {
     public static final Map<String, DeferredItem<Item>> MINERALS = new LinkedHashMap<>();
     public static final Map<String, DeferredItem<BlockItem>> ORES = new LinkedHashMap<>();
     static {
-        for (String ore : new String[] { "pentlandite", "chromite", "molybdenite", "spodumene", "galena" }) {
+        for (String ore : new String[] { "pentlandite", "chromite", "molybdenite", "galena" }) {
             MINERALS.put(ore, ITEMS.registerSimpleItem(ore));
             ORES.put(ore + "_ore", ore(ore + "_ore", Blocks.IRON_ORE));
             ORES.put("deepslate_" + ore + "_ore", ore("deepslate_" + ore + "_ore", Blocks.DEEPSLATE_IRON_ORE));
@@ -56,7 +56,6 @@ public final class CEMetals {
     public static final DeferredItem<Item> LEAD_INGOT = ITEMS.registerSimpleItem("lead_ingot");
     public static final DeferredItem<Item> SODIUM_LEAD_ALLOY = ITEMS.registerSimpleItem("sodium_lead_alloy");
     public static final DeferredItem<Item> LEAD_SINTER = ITEMS.registerSimpleItem("lead_sinter");
-    public static final DeferredItem<Item> LITHIUM_CARBONATE = ITEMS.registerSimpleItem("lithium_carbonate");
     public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> LEAD_CHLORIDE_SOLUTION = stream("lead_chloride_solution", 0xEEE6E2D2);
     public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> DILUTE_SULFURIC_ACID = stream("dilute_sulfuric_acid", 0xEED4DB96);
     public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> COPPER_EXTRACTANT = stream("copper_extractant", 0xEEE8DC8A);

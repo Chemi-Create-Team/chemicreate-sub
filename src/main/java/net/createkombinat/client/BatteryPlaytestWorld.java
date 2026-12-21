@@ -72,7 +72,7 @@ import org.slf4j.LoggerFactory;
 
 /**
  * Opt-in creative flat world: one continuous plant. Lead is roasted and reduced; the sulfur dioxide goes through an absorption tower and an
- * electrolysis cell (the sulfur cycle of {@link SulfurCyclePlaytestWorld}) to sulfuric acid, which is piped to the lithium carbonate vessel and
+ * electrolysis cell (the sulfur cycle of {@link SulfurCyclePlaytestWorld}) to sulfuric acid, which is piped to
  * an open vessel for the burn test.
  * A second line leaches lead in hydrochloric acid, clarifies it and electrowins it. Other raw materials come from creative tanks
  * (oxygen, water, carbon monoxide, hydrochloric acid, electrolytes) and chests (ores, coal, soda ash).
@@ -170,12 +170,10 @@ public final class BatteryPlaytestWorld {
 
         part(level, "硫黄サイクル", BatteryPlaytestWorld::sulfur);
         part(level, "鉛 焙焼・還元", BatteryPlaytestWorld::leadDry);
-        part(level, "炭酸リチウム", BatteryPlaytestWorld::lithium);
         part(level, "酸の槽", BatteryPlaytestWorld::burn);
         part(level, "鉛 湿式", BatteryPlaytestWorld::leadWet);
         part(level, "方解石", l -> calcite(l, -40, -20));
-        part(level, "鉛蓄電池", l -> bank(l, new BlockPos(-70, G, -10), true, 230));
-        part(level, "リチウムイオン電池", l -> bank(l, new BlockPos(-70, G, -30), false, 330));
+        part(level, "鉛蓄電池", l -> bank(l, new BlockPos(-70, G, -10), 230));
         part(level, "ポンプの駆動", l -> plant.driveAll());
         // The fertilizer plant of FertilizerPlaytestWorld stands east of this one, with its own pumps and cells and its own run to NPK fertilizer.
         part(level, "肥料プラント", FertilizerPlaytestWorld::addTo);
@@ -322,17 +320,6 @@ public final class BatteryPlaytestWorld {
         plant.sign(r2.south(5).west(), "鉛② 還元溶錬（焼結鉱→鉛・左のチェスト）");
     }
 
-    /** Spodumene and soda ash with sulfuric acid make lithium carbonate, which a hopper collects. */
-    private static void lithium(ServerLevel level) {
-        var l1 = new BlockPos(-1, -58, 20);
-        vessel(level, l1, BlazeBurnerBlock.HeatLevel.SEETHING);
-        intake(level, l1.west(), Direction.EAST, List.of(stack("spodumene", 64)));
-        intake(level, l1.west().south(), Direction.EAST, List.of(stack("sodium_carbonate", 64)));
-        straight(ACID, Direction.SOUTH, mid(l1, Direction.NORTH).north());
-        outlet(level, l1.offset(2, -1, 2), Direction.SOUTH, true);
-        plant.sign(l1.north(2).east(2), "炭酸リチウム（左下のチェスト）");
-    }
-
     /** An open vessel on the acid line, an alkali vessel and a water vessel: stepping into the first two burns until death, the third does not. */
     private static void burn(ServerLevel level) {
         var b1 = new BlockPos(-12, -58, 12);
@@ -395,15 +382,15 @@ public final class BatteryPlaytestWorld {
     }
 
     /** A solid box of casings with its terminal on top, a creative tank of its electrolyte piped to the terminal, and a creative battery wired to it. */
-    private static void bank(ServerLevel level, BlockPos corner, boolean lead, double volts) {
-        var casing = (lead ? CEBattery.LEAD_ACID_CASING : CEBattery.LITHIUM_ION_CASING).get().defaultBlockState();
+    private static void bank(ServerLevel level, BlockPos corner, double volts) {
+        var casing = CEBattery.LEAD_ACID_CASING.get().defaultBlockState();
         for (int dx = 0; dx < 4; dx++) for (int dy = 0; dy < 2; dy++) for (int dz = 0; dz < 3; dz++) plant.put(corner.offset(dx, dy, dz), casing);
         var terminal = corner.offset(1, 2, 1);
-        plant.put(terminal, (lead ? CEBattery.LEAD_ACID_TERMINAL : CEBattery.LITHIUM_ION_TERMINAL).get().defaultBlockState());
+        plant.put(terminal, CEBattery.LEAD_ACID_TERMINAL.get().defaultBlockState());
         BANKS.add(terminal);
         wire(corner.offset(6, 0, 1), terminal, volts);
-        straight(tank(terminal.west(8), lead ? "dilute_sulfuric_acid" : "acetone"), Direction.EAST, terminal.west());
-        plant.sign(corner.north(), (lead ? "鉛蓄電池 200V" : "リチウムイオン電池 300V") + "（" + (int) volts + "Vで充電）");
+        straight(tank(terminal.west(8), "dilute_sulfuric_acid"), Direction.EAST, terminal.west());
+        plant.sign(corner.north(), "鉛蓄電池 200V（" + (int) volts + "Vで充電）");
     }
 
     // ---- ticks ---------------------------------------------------------------------------------------------------------------------

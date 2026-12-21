@@ -81,14 +81,14 @@ public class CECreativeModeTabs {
     private static final List<List<String>> MATERIAL_GROUPS = new java.util.concurrent.CopyOnWriteArrayList<>(List.of(
         List.of("pentlandite_ore", "deepslate_pentlandite_ore",
             "chromite_ore", "deepslate_chromite_ore", "molybdenite_ore", "deepslate_molybdenite_ore",
-            "spodumene_ore", "deepslate_spodumene_ore", "galena_ore", "deepslate_galena_ore",
+            "galena_ore", "deepslate_galena_ore",
             "halite_ore", "deepslate_halite_ore"),
-        List.of("pentlandite", "chromite", "molybdenite", "spodumene", "galena", "borax", "gypsum",
+        List.of("pentlandite", "chromite", "molybdenite", "galena", "borax", "gypsum",
             "asbestos"),
         List.of("salt", "sulfur_dust",
             "iron_sulfate_hydrate", "nickel_oxide", "molybdenum_trioxide", "chromium_oxide", "iron_oxide_red",
             "molybdenum_blue", "triiron_tetroxide_pile", "ammonium_nitrate", "ammonium_sulfate", "quicklime",
-            "sodium_bicarbonate", "sodium_carbonate", "lithium_carbonate", "lead_sinter", "urea", "potash", "potassium_mineral_powder", "phosphate_mineral_powder", "magnesium_mineral_powder", "calcium_mineral_powder", "magnesium_sulfate", "phosphate_fertilizer", "npk_fertilizer",
+            "sodium_bicarbonate", "sodium_carbonate", "lead_sinter", "urea", "potash", "potassium_mineral_powder", "phosphate_mineral_powder", "magnesium_mineral_powder", "calcium_mineral_powder", "magnesium_sulfate", "phosphate_fertilizer", "npk_fertilizer",
             "pvc_resin", "cement_clinker", "ground_clinker", "water_treatment_flocculant", "flocculant", "treatment_sludge", "tailings_mud",
             "charred_wood"),
         List.of("carbon_powder", "ferrochrome", "lead_ingot", "sodium_lead_alloy", "nickel_ingot", "chromium_ingot", "molybdenum_ingot",
@@ -120,8 +120,7 @@ public class CECreativeModeTabs {
             "forced_draft_cooler", "cooling_fan", "shrouded_cooling_fan"),
         List.of("large_flywheel", "reciprocating_cylinder", "reciprocating_compressor", "centrifugal_compressor"),
         List.of("electrolysis_cell", "electrolysis_electrode_head", "electrolysis_cell_controller",
-            "lead_acid_battery_casing", "lead_acid_battery_terminal",
-            "lithium_ion_battery_casing", "lithium_ion_battery_terminal"),
+            "lead_acid_battery_casing", "lead_acid_battery_terminal"),
         List.of("agricultural_sprayer"),
         List.of("quarry_drive", "facility_constructor", "vault_hatch")
     ));

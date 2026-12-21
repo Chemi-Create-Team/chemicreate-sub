@@ -35,7 +35,6 @@ public class BatteryGameTests {
         var level = h.getLevel();
         var at = h.absolutePos(terminal);
         h.assertTrue(BatteryStructure.find(level, at, BatteryChemistry.LEAD_ACID) == 12, "A 2x2x3 box counts its twelve casings");
-        h.assertTrue(BatteryStructure.find(level, at, BatteryChemistry.LITHIUM_ION) == BatteryStructure.NO_CASING, "Casings of the other chemistry are not a bank");
         h.setBlock(new BlockPos(2, 2, 2), Blocks.AIR);
         h.assertTrue(BatteryStructure.find(level, at, BatteryChemistry.LEAD_ACID) == BatteryStructure.NOT_A_BOX, "A hole leaves a box that is not solid");
         h.setBlock(new BlockPos(2, 2, 2), CEBattery.LEAD_ACID_CASING.get());

@@ -21,9 +21,7 @@
     "create_kombinat:electrolysis_electrode_head",
     "create_kombinat:clarifier_center_drive",
     "create_kombinat:steam_gasifier",
-    "create_kombinat:spodumene_ore",
     "create_kombinat:galena_ore",
-    "create_kombinat:deepslate_spodumene_ore",
     "create_kombinat:deepslate_galena_ore",
     "create_kombinat:molecular_sieve_adsorber",
     "create_kombinat:molecular_sieve_adsorber_part"

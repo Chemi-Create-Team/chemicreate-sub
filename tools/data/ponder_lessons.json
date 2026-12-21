@@ -4295,9 +4295,9 @@
     "zh_cn": "催化剂与固体不能同时使用：塔板上有固体时不能放入催化剂，有催化剂时不能投入固体。"
   },
   "guide.battery_bank.title": {
-    "en_us": "Lead-acid and lithium-ion battery banks",
-    "ja_jp": "鉛蓄電池とリチウムイオン電池を作る",
-    "zh_cn": "搭建铅酸与锂离子蓄电池组"
+    "en_us": "Lead-acid battery banks",
+    "ja_jp": "鉛蓄電池を作る",
+    "zh_cn": "搭建铅酸蓄电池组"
   },
   "guide.battery_bank.step_1": {
     "en_us": "Stack casings of one battery type into a solid box, at least 2 blocks on every side. Each casing stores charge.",
@@ -4310,14 +4310,14 @@
     "zh_cn": "把端子放在长方体的顶面。两个端子柱分别是正极和负极。"
   },
   "guide.battery_bank.step_3": {
-    "en_us": "Pipe in electrolyte until it is full: 250 mB per casing. Lead-acid takes dilute sulfuric acid, lithium-ion takes acetone.",
-    "ja_jp": "電解液を配管で満たします。ケーシング1個につき250 mBで、鉛蓄電池は希硫酸、リチウムイオン電池はアセトンです。",
-    "zh_cn": "用管道注满电解液，每个外壳250 mB。铅酸电池用稀硫酸，锂离子电池用丙酮。"
+    "en_us": "Pipe in electrolyte until it is full: 250 mB per casing. Lead-acid takes dilute sulfuric acid.",
+    "ja_jp": "電解液を配管で満たします。ケーシング1個につき250 mBで、鉛蓄電池は希硫酸です。",
+    "zh_cn": "用管道注满电解液，每个外壳250 mB。铅酸电池用稀硫酸。"
   },
   "guide.battery_bank.step_4": {
-    "en_us": "Wire the terminals to CEE. Lead-acid gives 200 V and lithium-ion 300 V when full. More casings mean more capacity and less resistance.",
-    "ja_jp": "端子をCEEへ配線します。満充電で鉛蓄電池は200 V、リチウムイオン電池は300 Vです。ケーシングが多いほど容量が増え、抵抗が下がります。",
-    "zh_cn": "把端子接入CEE电路。充满时铅酸为200 V，锂离子为300 V。外壳越多，容量越大、电阻越小。"
+    "en_us": "Wire the terminals to CEE. Lead-acid gives 200 V when full. More casings mean more capacity and less resistance.",
+    "ja_jp": "端子をCEEへ配線します。満充電で鉛蓄電池は200 Vです。ケーシングが多いほど容量が増え、抵抗が下がります。",
+    "zh_cn": "把端子接入CEE电路。充满时铅酸为200 V。外壳越多，容量越大、电阻越小。"
   },
   "guide.battery_bank.step_5": {
     "en_us": "A higher circuit voltage charges the bank; a full bank leaves the charging circuit. If it stops, check the box, the electrolyte and the wiring.",

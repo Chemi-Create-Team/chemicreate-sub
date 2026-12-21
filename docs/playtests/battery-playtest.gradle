@@ -1,4 +1,4 @@
-// Builds the battery, lead, lithium and aluminium continuous-plant test world and leaves the game open (add -Dkombinat.batteryPlaytestClose=true to quit after saving):
+// Builds the battery, lead and aluminium continuous-plant test world and leaves the game open (add -Dkombinat.batteryPlaytestClose=true to quit after saving):
 //   ./gradlew -I docs/playtests/battery-playtest.gradle runClient
 // The world is saved under run/saves/kombinat-battery-<time>/ and the result in run/battery-playtest-result.json.
 allprojects {

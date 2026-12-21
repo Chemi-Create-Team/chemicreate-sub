@@ -6630,9 +6630,7 @@
     "height": 4,
     "components": [
       "lead_acid_battery_casing",
-      "lead_acid_battery_terminal",
-      "lithium_ion_battery_casing",
-      "lithium_ion_battery_terminal"
+      "lead_acid_battery_terminal"
     ],
     "steps": [
       {
