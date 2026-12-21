@@ -1,0 +1,6 @@
+# 0.63.55 鉛蓄電池の極性
+94ea86d73dc45f6b8e9e3a3579b220046df813a2
+
+BatteryBlockItem でクリック位置と中心の差を＋方向に射影し、正なら2台目だけ反転。BatteryTerminalBlock は second_reversed の既定値を false にし、反転時はノード2と3の位置を交換する。既存配線のIDは維持。generate_battery_assets.py で一体モデルを2分割し、反転時は1台目のモデルを180度回転して2台目に使用。PlantPonderScenes と教材も更新。
+
+BatteryGameTests と ManufacturingPonderGameTests の計18件、モデル選択16通り、旧形状との比較、Ponder翻訳112シーン、buildに合格。実クライアントでの目視、旧ワールドの実読込は未確認。CEEの隣接面クリックとは異なり、1台目を直接クリックする。後から変更する際も端子位置と表示の整合を確認すること。
