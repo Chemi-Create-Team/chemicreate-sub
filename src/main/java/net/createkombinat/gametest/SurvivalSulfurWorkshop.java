@@ -31,7 +31,7 @@ final class SurvivalSulfurWorkshop {
     private final ServerLevel level;
     private final SurvivalMetalsWorkshop works;
     private final SurvivalCrafting crafting;
-    private final BlockPos plateChest, ironSheets, stoneChest, sheetFurnace;
+    private final BlockPos plateChest, ingotChest, ironSheets, stoneChest, sheetFurnace;
     private final List<BlockPos> ironChests = new ArrayList<>();
     private final SurvivalWetWorkshop wet;
     private final BlockPos vessel, vesselBurner, airPump, sulfurHopper;
@@ -45,6 +45,7 @@ final class SurvivalSulfurWorkshop {
         this.level = level;
         this.works = works;
         this.plateChest = plateChest;
+        this.ingotChest = ingotChest;
         vessel = origin.offset(64, 15, 34);
         vesselBurner = vessel.east(2).below();
         airPump = vessel.offset(1, 0, -3);
@@ -97,6 +98,15 @@ final class SurvivalSulfurWorkshop {
         if (phase == 0) {
             wet.pressTick();
             works.release(pressGate, AllItems.IRON_SHEET.get());
+            if (sulfurChest == null) return false;
+            int stainlessIngots = chestCount(ingotChest, CEItems.STAINLESS_STEEL_INGOT.get());
+            int stainlessSheets = chestCount(plateChest, CEItems.STAINLESS_STEEL_SHEET.get());
+            // The current stirred tank recipe takes seven ingots and an iron tank per shell.
+            int shells = 3 * 3 * StirredTankBlockEntity.IMPELLER_LAYERS * 3;
+            int vesselIngots = shells * 7;
+            check(stainlessIngots >= vesselIngots, "Current stirred tank recipe requires " + vesselIngots
+                + " stainless ingots for " + shells + " shells before pipes, but the alloy workshop produced "
+                + stainlessIngots + " ingots and " + stainlessSheets + " sheets");
             int smelted = ironChests.stream().mapToInt(chest -> chestCount(chest, Items.IRON_INGOT)).sum();
             if (smelted < 275 || chestCount(ironSheets, AllItems.IRON_SHEET.get()) < 22 || chestCount(stoneChest, Items.ANDESITE) < 520 || !wet.ready()) {
                 check(now - built < 6500, "Vessel components stalled: iron=" + smelted + ", sheets=" + chestCount(ironSheets, AllItems.IRON_SHEET.get())

@@ -4,11 +4,9 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntityRenderer;
 import dev.engine_room.flywheel.lib.model.baked.PartialModel;
 import net.createmod.catnip.animation.AnimationTickHolder;
-import net.createmod.catnip.platform.NeoForgeCatnipServices;
 import net.createmod.catnip.render.CachedBuffers;
 import net.createmod.catnip.render.FluidRenderHelper;
 import net.createkombinat.CreateKombinat;
-import net.createkombinat.block.WetProcessStructure;
 import net.createkombinat.block.entity.WetProcessBlockEntity;
 import net.createkombinat.registry.CEWetProcessing;
 import net.minecraft.client.renderer.*;
@@ -32,27 +30,31 @@ public final class WetProcessRenderer extends KineticBlockEntityRenderer<WetProc
         float time = AnimationTickHolder.getRenderTime(be.getLevel());
         float angle = (time * be.getSpeed() * 3 / 10) % 360;
         float depth = be.height() - 1.25f, bottom = 2 - be.height() + .125f;
-        int radius = be.width() / 2;
         draw(WELL, be, pose, buffers, light, 0, bottom + .35f, 0, 1, depth - .35f, 1, 0);
         draw(BRIDGE, be, pose, buffers, light, 0, .8f, 0, be.width(), 1, 1, angle);
         draw(SCRAPER, be, pose, buffers, light, 0, bottom + .15f, 0, be.width() - (be.width() % 2 == 0 ? 3 : 2), 1, 1, angle);
         draw(SHAFT, be, pose, buffers, light, 0, bottom, 0, 1, depth + .8f, 1, angle);
         FluidStack dirty = be.tanks[0].getFluid();
-        int amount = be.tanks[0].getFluidAmount() + be.tanks[2].getFluidAmount();
-        if (dirty.isEmpty() && be.tanks[2].isEmpty()) return;
-        FluidStack clear = be.tanks[2].isEmpty() ? dirty : be.tanks[2].getFluid();
-        if (dirty.isEmpty()) dirty = clear;
-        float top = bottom + Math.min(1, (float) amount / be.capacity()) * depth;
-        var liquid = FluidRenderHelper.getFluidBuilder(buffers);
+        FluidStack clear = be.tanks[2].getFluid();
+        FluidStack heavy = be.tanks[1].getFluid();
+        int amount = dirty.getAmount() + clear.getAmount() + heavy.getAmount();
+        float fill = WetLiquidSurface.level(be, Math.min(1f, (float) amount / be.capacity()), partialTicks);
+        if (fill <= 0) return;
+        float top = bottom + fill * depth;
+        float bed = bottom + Math.min(.14f, Math.min(fill * depth * .8f, depth * heavy.getAmount() / be.capacity()
+            + .125f * be.items.getStackInSlot(4).getCount() / 64));
+        int sediment = 0xff000000 | WetLiquidSurface.tint(heavy, 0x594639);
+        int water = dirty.isEmpty() && clear.isEmpty() ? sediment & 0xffffff : WetLiquidSurface.tint(clear, 0x91bdcf);
+        int slurry = WetLiquidSurface.tint(dirty, 0x876951);
+        float density = Math.min(1f, dirty.getAmount() / (amount * .05f));
+        var shape = ClarifierSurface.of(be.width());
+        var sprite = WetLiquidSurface.sprite();
         pose.pushPose();pose.translate(.5, 0, .5);
         pose.mulPose(com.mojang.math.Axis.YP.rotationDegrees(-be.getBlockState().getValue(net.createkombinat.block.WetProcessDriveBlock.FACING).toYRot()));
         pose.translate(-.5, 0, -.5);
-        for (int x = WetProcessStructure.minimum(be.width()); x <= radius; x++) for (int z = WetProcessStructure.minimum(be.width()); z <= radius; z++) {
-            if (!WetProcessStructure.interior(x, z, be.width())) continue;
-            float split = bottom + (top - bottom) * .25f;
-            NeoForgeCatnipServices.FLUID_RENDERER.renderFluidBox(dirty, x, bottom, z, x + 1, split, z + 1, liquid, pose, light, false, true);
-            NeoForgeCatnipServices.FLUID_RENDERER.renderFluidBox(x * x + z * z <= 1 ? dirty : clear, x, split, z, x + 1, top, z + 1, liquid, pose, light, false, true);
-        }
+        if (bed > bottom) shape.drawBed(buffers.getBuffer(RenderType.solid()), pose.last(), sprite, bed, sediment, light, overlay);
+        shape.drawTop(FluidRenderHelper.getFluidBuilder(buffers), pose.last(), sprite, top + .004f,
+            angle, water, slurry, density, light, overlay);
         pose.popPose();
     }
     private static void draw(PartialModel model, WetProcessBlockEntity be, PoseStack pose, MultiBufferSource buffers, int light,

@@ -12,7 +12,8 @@ import net.minecraft.world.level.block.Blocks;
 import static net.createkombinat.gametest.SurvivalWorkshop.*;
 
 final class SurvivalAlloyWorkshop {
-    private static final int PAIRS = 7;
+    private static final int PAIRS = 12;
+    private static final int INGOTS_PER_PAIR = 12;
     private static final int PLATES = 122;
     private final ServerLevel level;
     private final SurvivalMetalsWorkshop works;
@@ -23,6 +24,7 @@ final class SurvivalAlloyWorkshop {
     private final Map<String, Object> measurements = new LinkedHashMap<>();
     private final long start;
     private int fired, pair = 1;
+    private long pairStarted;
     private boolean cakeInFlight, collectingIngots;
 
     SurvivalAlloyWorkshop(ServerLevel level, BlockPos origin, SurvivalMetalsWorkshop works) {
@@ -99,24 +101,25 @@ final class SurvivalAlloyWorkshop {
         if (!collectingIngots) works.release(gate, item("stainless_steel_sheet"));
         int plates = total(items(level, chest, Direction.UP), item("stainless_steel_sheet"));
         if (plates >= 16) measurements.putIfAbsent("sixteen_plates_at", time);
-        if (pair < PAIRS && plates >= pair * 20 - 4 && fired == burners.size()) {
-            pair++;
-            fired = 0;
-        }
         if (!collectingIngots && plates >= PLATES) {
             collectingIngots = true;
             works.hopper(gate.depot().south(), Direction.DOWN);
             works.setClosed(gate.input(), false);
         }
         int cast = total(items(level, ingots, Direction.UP), item("stainless_steel_ingot"));
-        if (plates + cast == PAIRS * 20 && fired == burners.size()) {
+        if (pair < PAIRS && plates + cast >= pair * INGOTS_PER_PAIR && fired == burners.size()) {
+            pair++;
+            pairStarted = time;
+            fired = 0;
+        }
+        if (plates + cast == PAIRS * INGOTS_PER_PAIR && fired == burners.size()) {
             measurements.put("stainless_plates", plates);
             measurements.put("stainless_ingots_reserved", cast);
             measurements.put("alloy_batches", PAIRS * 2);
             measurements.put("alloy_elapsed_ticks", time);
             return true;
         }
-        if (time >= 46000)
+        if (time - pairStarted >= 6500)
             check(false, "Alloy workshop stalled: " + measurements + ", sheets=" + plates + ", hot burners=" + fired
                 + ", roast=" + works.inventories(roast) + "/" + works.inventories(roast.north()) + "/" + works.inventories(roastExit)
                 + ", nickel=" + works.inventories(nickel) + ", chrome=" + works.inventories(ferrochrome)
@@ -150,9 +153,9 @@ final class SurvivalAlloyWorkshop {
     }
 
     private void chargePair() {
-        works.raw(roast.north(), item("pentlandite"), 4);
+        works.raw(roast.north(), item("pentlandite"), 2);
         works.raw(nickelMill.above(), Items.COAL, 2);
-        works.raw(ferrochrome.north(), item("chromite"), 8);
+        works.raw(ferrochrome.north(), item("chromite"), 4);
         works.raw(chromeMill.above(), Items.COAL, 4);
         works.raw(iron.above(), Items.RAW_IRON, 12);
         works.raw(iron.east(), Items.COAL, 2);

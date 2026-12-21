@@ -93,14 +93,14 @@ public final class RecipeVisibilityGameTests {
                 "Gunpowder uses the live nitrate route");
         var ponder =
                 PlantTutorialCatalog.all().stream()
-                        .filter(t -> t.id().equals("manufacturing_mining_explosives"))
+                        .filter(t -> t.id().equals("manufacturing_ammonia"))
                         .findFirst()
                         .orElseThrow();
         h.assertTrue(
-                ponder.components().contains("minecraft:gunpowder")
+                ponder.components().contains("ammonia_gas_bucket")
                         && ponder.steps().stream()
                                 .anyMatch(s -> "operation:haber_bosch".equals(s.process().recipe())),
-                "Gunpowder Ponder actually shows the synthesis step");
+                "Ammonia Ponder actually shows the synthesis step");
         h.succeed();
     }
 

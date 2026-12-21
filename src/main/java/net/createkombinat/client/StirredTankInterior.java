@@ -132,7 +132,10 @@ final class StirredTankInterior {
         flat(vc, pose, sprite, d, y, normal, -1, light, overlay);
     }
 
-    static void fluid(FluidStack stack, float bottom, float top, VertexConsumer vc, PoseStack ms, int light, int overlay) {
+    record Leaching(VertexConsumer buffer, float progress, float angle, float dip) { }
+    private static final float[] SURFACE_RINGS = {0, .25f, .65f, 1};
+
+    static void fluid(FluidStack stack, float bottom, float top, VertexConsumer vc, PoseStack ms, int light, int overlay, Leaching leaching) {
         if (top <= bottom) return;
         bottom *= 16;
         top *= 16;
@@ -154,7 +157,37 @@ final class StirredTankInterior {
             y = next;
             lower = upper;
         }
-        cap(vc, ms, lower, top, still, 1, color, light, overlay);
+        if (leaching == null) cap(vc, ms, lower, top, still, 1, color, light, overlay);
+        else leachingCap(leaching, ms.last(), lower, top / 16, color, light, overlay);
+    }
+
+    private static void leachingCap(Leaching batch, PoseStack.Pose pose, Ring rim, float y, int color, int light, int overlay) {
+        float cos = (float) Math.cos(Math.toRadians(batch.angle)), sin = (float) Math.sin(Math.toRadians(batch.angle));
+        var sprite = WetLiquidSurface.sprite();
+        for (int band = 1; band < SURFACE_RINGS.length; band++) {
+            float inner = SURFACE_RINGS[band - 1], outer = SURFACE_RINGS[band];
+            int a = leachColor(color, inner, batch.progress), b = leachColor(color, outer, batch.progress);
+            for (int i = 0; i < SIDES; i++) {
+                Point left = rim.at(i + 1), right = rim.at(i);
+                surfaceVertex(batch, pose, sprite, left, inner, y, cos, sin, a, light, overlay);
+                surfaceVertex(batch, pose, sprite, left, outer, y, cos, sin, b, light, overlay);
+                surfaceVertex(batch, pose, sprite, right, outer, y, cos, sin, b, light, overlay);
+                surfaceVertex(batch, pose, sprite, right, inner, y, cos, sin, a, light, overlay);
+            }
+        }
+    }
+
+    private static int leachColor(int color, float radius, float progress) {
+        float alpha = .95f * (1 - progress) * (1 - .4f * radius * progress);
+        return WetLiquidSurface.composite(color, 0x876748, alpha);
+    }
+
+    private static void surfaceVertex(Leaching batch, PoseStack.Pose pose, TextureAtlasSprite sprite, Point point,
+                                      float r, float y, float cos, float sin, int color, int light, int overlay) {
+        float x = (point.x - point.nx * FLUID_INSET) * r, z = (point.z - point.nz * FLUID_INSET) * r;
+        float u = .5f + (x * cos - z * sin) / 52, v = .5f + (z * cos + x * sin) / 52;
+        batch.buffer.addVertex(pose, (CENTRE + x) / 16, y - batch.dip * (1 - r * r), (CENTRE + z) / 16)
+            .setColor(color).setUv(sprite.getU(u), sprite.getV(v)).setOverlay(overlay).setLight(light).setNormal(pose, 0, 1, 0);
     }
 
     private static void sleeve(VertexConsumer vc, PoseStack ms, Ring lower, float bottom, Ring upper, float top, TextureAtlasSprite sprite,

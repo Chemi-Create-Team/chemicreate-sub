@@ -329,7 +329,7 @@ public final class LiquidNitrogenPlaytestWorld {
             if (i < EXPANDERS) {
                 expanders[i] = c;
                 plant.route(Direction.DOWN, at(x + 1, 5, zr - 1), List.of(at(x + 1, 3, zr - 1)), Direction.DOWN);
-                if (i == EXPANDERS - 1) plant.route(N, at(x, 1, ze), List.of(at(x, 1, 0), at(x, 2, 0)), W, 2);
+                if (i == EXPANDERS - 1) plant.route(N, at(x, 1, ze), List.of(at(x, 1, 0), at(x, 2, 0), plant.inlet(column, "air")), W, 2);
                 else if (i == 0) plant.route(N, at(x, 1, ze), List.of(at(x, 1, 6)), E);
                 else plant.route(N, at(x, 1, ze), List.of(at(x, 1, 7)), N);
             } else {

@@ -1,5 +1,6 @@
 package net.createkombinat.block.entity;
 
+import net.createkombinat.transport.TransportConfig;
 import java.util.*;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import com.simibubi.create.content.processing.recipe.StandardProcessingRecipe;
@@ -47,7 +48,7 @@ public final class WetProcessBlockEntity extends KineticBlockEntity implements G
     public int duration() { return duration; }
     public boolean owns(BlockPos pos) { return members.contains(pos); }
     public int capacity() { return width == 0 ? 64000 : Math.min(64000, (width - 2) * (width - 2) * (height() - 2) * 4000); }
-    public static int impurity(float speed) { return Math.clamp(Math.round((Math.abs(speed) - 4) * 1000 / 13), 0, 1000); }
+    public static int impurity(float speed) { return Math.clamp(Math.round((Math.abs(speed) - TransportConfig.cleanRpm()) * 1000 / TransportConfig.dirtyRange()), 0, 1000); }
     public void cellChanged(BlockPos pos) {
         if (formed && expected.containsKey(pos) && level.hasChunkAt(pos) && level.getBlockState(pos) != expected.get(pos)) structureChanged();
     }
@@ -160,16 +161,16 @@ public final class WetProcessBlockEntity extends KineticBlockEntity implements G
         return true;
     }
     private FluidStack result(StandardProcessingRecipe<RecipeInput> recipe) {
-        if (Math.abs(getSpeed()) >= 17) return tanks[0].getFluid().copyWithAmount(recipe.getFluidIngredients().getFirst().amount());
+        if (Math.abs(getSpeed()) >= TransportConfig.turbulentRpm()) return tanks[0].getFluid().copyWithAmount(recipe.getFluidIngredients().getFirst().amount());
         FluidStack fluid = recipe.getFluidResults().getFirst().copy();
         if (impurity(getSpeed()) > 0) fluid.set(CEThermal.SUSPENDED_IMPURITY.get(), impurity(getSpeed()));
         return fluid;
     }
     private FluidStack heavy(StandardProcessingRecipe<RecipeInput> recipe) {
-        return Math.abs(getSpeed()) < 17 && recipe.getFluidResults().size() > 1 ? recipe.getFluidResults().get(1).copy() : FluidStack.EMPTY;
+        return Math.abs(getSpeed()) < TransportConfig.turbulentRpm() && recipe.getFluidResults().size() > 1 ? recipe.getFluidResults().get(1).copy() : FluidStack.EMPTY;
     }
     private ItemStack mud(StandardProcessingRecipe<RecipeInput> recipe) {
-        return Math.abs(getSpeed()) < 17 && !recipe.getRollableResults().isEmpty() ? recipe.getRollableResults().getFirst().getStack().copy() : ItemStack.EMPTY;
+        return Math.abs(getSpeed()) < TransportConfig.turbulentRpm() && !recipe.getRollableResults().isEmpty() ? recipe.getRollableResults().getFirst().getStack().copy() : ItemStack.EMPTY;
     }
     private boolean outputs(StandardProcessingRecipe<RecipeInput> recipe) {
         var fluid = result(recipe);var mud = mud(recipe);var heavy = heavy(recipe);
@@ -192,11 +193,11 @@ public final class WetProcessBlockEntity extends KineticBlockEntity implements G
         if (!outputs(recipe)) { status = "output";ProductionMonitor.limitedBy(this, "output");return; }
         if (!cached.id().toString().equals(batch)) { batch = cached.id().toString();progress = 0;boosted = false; }
         duration = Math.max(1, recipe.getProcessingDuration());
-        if (!boosted && progress == 0 && items.getStackInSlot(3).is(CEWetProcessing.FLOCCULANT.get()) && Math.abs(getSpeed()) < 17) {
+        if (!boosted && progress == 0 && items.getStackInSlot(3).is(CEWetProcessing.FLOCCULANT.get()) && Math.abs(getSpeed()) < TransportConfig.turbulentRpm()) {
             items.extractItem(3, 1, false);boosted = true;
         }
-        progress += boosted ? 2 : 1;
-        status = (Math.abs(getSpeed()) >= 17 ? "turbulent" : impurity(getSpeed()) > 0 ? "dirty" : getSpeed() == 0 ? "stagnant" : "clarifying");
+        progress += boosted ? TransportConfig.flocculantBoost() : 1;
+        status = (Math.abs(getSpeed()) >= TransportConfig.turbulentRpm() ? "turbulent" : impurity(getSpeed()) > 0 ? "dirty" : getSpeed() == 0 ? "stagnant" : "clarifying");
         ProductionMonitor.limitedBy(this, switch (status) {
             case "turbulent" -> "reduce_speed";
             case "dirty", "stagnant" -> "clarifier_speed";
@@ -284,7 +285,7 @@ public final class WetProcessBlockEntity extends KineticBlockEntity implements G
             if (!stack.isEmpty()) items.add(Component.translatable("reactor.create_kombinat.item_input", stack.getHoverName(), stack.getCount()));
         }
         var shown = tanks[0].isEmpty() ? tanks[2].getFluid() : tanks[0].getFluid();
-        var drive = GoggleSpec.joined(GoggleSpec.text("drive", Math.round(Math.abs(getSpeed()))), Component.translatable(key + "separation", 100 - impurity(getSpeed()) / 10));
+        var drive = GoggleSpec.joined(GoggleSpec.text("drive", Math.round(Math.abs(getSpeed()))), Component.translatable(key + "separation", 100 - impurity(getSpeed()) / 10, TransportConfig.cleanRpm()));
         var text = GoggleSpec.why(status, key + "status.");
         return GoggleSpec.readout(running, status, text, running ? Component.translatable(key + "status." + status) : null, running && duration > 0 ? (int) Math.min(100, progress * 100 / duration) : -1,
             slots, GoggleSpec.kelvinOf(shown), GoggleSpec.pascalOf(shown), drive, this).items(items).structure(GoggleSpec.text("structure", width, height()));

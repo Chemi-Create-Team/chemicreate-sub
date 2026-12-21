@@ -72,6 +72,7 @@ public final class SteamLoopPlaytestWorld {
     private static final String WORLD = "kombinat-steam-loop-" + System.currentTimeMillis();
     private static final int G = -60, SEGMENTS = 6;
     private static final int WINDOW_TICKS = Integer.getInteger("kombinat.steamLoopSeconds", 180) * 20;
+    private static final int COOLANT_PRIME_TICKS = 400;
     private static final int WARMUP_TICKS = System.getProperty("kombinat.steamLoopReload") != null ? 400 : Integer.getInteger("kombinat.steamLoopWarmup", 1800);
     /** Set to the name of a saved world to open it and run the same measurements on it, instead of building a new one; nothing is saved. */
     private static final String RELOAD = System.getProperty("kombinat.steamLoopReload");
@@ -192,11 +193,11 @@ public final class SteamLoopPlaytestWorld {
         plant = new PlaytestPlant(level, G);
         world = level;
 
-        // Boiler: a 3x3x9 stainless horizontal tank with a lit blaze burner under every bottom block (27 x 5 MW = 135 MW); it boils at 60 bar.
+        // Boiler: a 3x3x9 stainless horizontal tank that boils at 60 bar. Fire its burners after the cooling water arrives.
         var boilerState = CETransport.STAINLESS_BOILER.get().defaultBlockState().setValue(HorizontalFluidTankBlock.AXIS, Direction.Axis.X);
         for (int x = 0; x < BOILER_LENGTH; x++) for (int z = 0; z < 3; z++) {
             for (int y = 0; y < 3; y++) plant.put(BOILER.offset(x, y, z), boilerState);
-            plant.burner(BOILER.offset(x, -1, z), BlazeBurnerBlock.HeatLevel.KINDLED);
+            plant.burner(BOILER.offset(x, -1, z), BlazeBurnerBlock.HeatLevel.NONE);
         }
         attach(level);
         PlaytestPlant.require(boiler.getHeight() == BOILER_LENGTH && boiler.getWidth() == 3, "The boiler is one 3x3x9 tank");
@@ -236,7 +237,8 @@ public final class SteamLoopPlaytestWorld {
             pump(new BlockPos(14, G + 2, z), Direction.UP);
             lay(Direction.UP, null, new BlockPos(14, G + 1, z), new BlockPos(14, G + 3, z));
         }
-        pump(new BlockPos(14, G + 3, 2), Direction.NORTH);
+        // Keep the farthest shell outlet and the next trunk pump within the 16-block pump range.
+        pump(new BlockPos(14, G + 3, 5), Direction.NORTH);
         pump(new BlockPos(12, G + 4, -6), Direction.NORTH);
         int lastRow = TOWER_Z[TOWER_Z.length - 1];
         lay(null, null, new BlockPos(14, G + 3, lastZ), new BlockPos(14, G + 3, 1), new BlockPos(12, G + 3, 1), new BlockPos(12, G + 4, 1), new BlockPos(12, G + 4, lastRow));
@@ -247,7 +249,8 @@ public final class SteamLoopPlaytestWorld {
             lay(Direction.EAST, null, new BlockPos(25, G + 2, zc), new BlockPos(27, G + 2, zc));
         }
         pump(new BlockPos(27, G + 2, -9), Direction.SOUTH);
-        pump(new BlockPos(27, G + 2, 3), Direction.SOUTH);
+        // Include the bends down to the farthest shell inlet in the pump's reach.
+        pump(new BlockPos(27, G + 2, 6), Direction.SOUTH);
         lay(null, null, new BlockPos(27, G + 2, lastRow), new BlockPos(27, G + 2, lastZ));
         for (int i = 0; i < EXCHANGERS; i++) {
             int z = exchanger(i).getZ();
@@ -427,7 +430,19 @@ public final class SteamLoopPlaytestWorld {
             serverTicks++;
             // A cog train sets each pump's turning direction; a positive speed moves fluid toward its front.
             if (plant != null && (serverTicks == 5 || serverTicks == 40)) plant.correctDrives((pos, speed) -> speed < 0);
-            long since = serverTicks - WARMUP_TICKS;
+            if (plant != null && serverTicks == COOLANT_PRIME_TICKS) {
+                var coolant = new ArrayList<Integer>();
+                for (int i = 0; i < EXCHANGERS; i++) {
+                    var inlet = EX[i].thermal().tank(2);
+                    coolant.add(inlet.getFluidAmount());
+                    check(inlet.getFluidAmount() >= EX[i].thermal().flowPerStep() && FluidState.liquidWater(inlet.getFluid()),
+                        "熱交換器" + i + "に起動前の冷却水が届いていない");
+                }
+                REPORT.put("coolantBeforeFiringMb", coolant);
+                for (int x = 0; x < BOILER_LENGTH; x++) for (int z = 0; z < 3; z++)
+                    plant.burner(BOILER.offset(x, -1, z), BlazeBurnerBlock.HeatLevel.KINDLED);
+            }
+            long since = serverTicks - WARMUP_TICKS - (plant == null ? 0 : COOLANT_PRIME_TICKS);
             if (since < 0) return;
             if (since == 0) {
                 startWater = lastWater = boiler.getTankInventory().getFluidAmount();
@@ -536,6 +551,7 @@ public final class SteamLoopPlaytestWorld {
         REPORT.put("coolantPerExchangerMbPerSecond", coolant);
         REPORT.put("coolantTotalMbPerSecond", round(totalCoolant));
         REPORT.put("steamLeftUncondensedPeakMb", peakLeak);
+        REPORT.put("steamLeftUncondensedPeakPerExchangerMb", LEAK_PEAK);
         REPORT.put("towerRowFlowMbPerSecond", rowFlow);
         REPORT.put("exchangerCoolingInletC", celsius(exchangerSamples == 0 ? 0 : exchangerInSum / exchangerSamples));
         REPORT.put("exchangerCoolingOutletC", celsius(exchangerSamples == 0 ? 0 : exchangerOutSum / exchangerSamples));

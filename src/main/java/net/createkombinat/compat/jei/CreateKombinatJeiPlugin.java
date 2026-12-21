@@ -1,5 +1,6 @@
 package net.createkombinat.compat.jei;
 
+import net.createkombinat.transport.TransportConfig;
 import net.createkombinat.registry.CESharedChemicals;
 import net.createkombinat.thermal.FluidForm;
 import java.util.ArrayList;
@@ -9,6 +10,8 @@ import com.simibubi.create.AllBlocks;
 import com.simibubi.create.content.processing.recipe.ProcessingOutput;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
+import mezz.jei.api.constants.RecipeTypes;
+import mezz.jei.api.recipe.vanilla.IJeiBrewingRecipe;
 import mezz.jei.api.ingredients.subtypes.ISubtypeInterpreter;
 import mezz.jei.api.ingredients.subtypes.UidContext;
 import mezz.jei.api.registration.ISubtypeRegistration;
@@ -117,8 +120,27 @@ public class CreateKombinatJeiPlugin implements IModPlugin {
 
     public static ItemStack stack(String name) { return net.minecraft.core.registries.BuiltInRegistries.ITEM.get(CreateKombinat.location(name)).getDefaultInstance(); }
     public static PlantProcess service(String input, String output, String key) { return new PlantProcess(List.of(List.of(stack(input))), List.of(), List.of(), List.of(stack(output)), List.of(), note(key)); }
+    private static void registerFluidBottleBrewing(IRecipeRegistration registration, net.minecraft.world.item.alchemy.PotionBrewing brewing) {
+        var recipes = new ArrayList<IJeiBrewingRecipe>();
+        var gunpowder = new ItemStack(Items.GUNPOWDER);
+        var factory = registration.getVanillaRecipeFactory();
+        // JEI cannot enumerate the custom IBrewingRecipe registered by CEFluidBottles.
+        CEFluidBottles.display((stack, visibility) -> {
+            if (!stack.is(CEFluidBottles.FLUID_BOTTLE.get()) || !brewing.hasMix(stack, gunpowder)) return;
+            var output = brewing.mix(gunpowder, stack);
+            if (!output.is(CEFluidBottles.SPLASH_FLUID_BOTTLE.get())) return;
+            var fluid = stack.get(CEFluidBottles.CONTENTS.get());
+            if (fluid == null || fluid.isEmpty()) return;
+            var id = net.minecraft.core.registries.BuiltInRegistries.FLUID.getKey(fluid.getFluid());
+            recipes.add(factory.createBrewingRecipe(List.of(gunpowder), stack, output,
+                CreateKombinat.location("brewing/splash_fluid_bottle/" + id.getNamespace() + "/" + id.getPath())));
+        });
+        registration.addRecipes(RecipeTypes.BREWING, recipes);
+    }
+
     @Override public void registerRecipes(IRecipeRegistration registration) {
         var world = Minecraft.getInstance().level;
+        if (world != null) registerFluidBottleBrewing(registration, world.potionBrewing());
         if (world != null) registration.addRecipes(type("spraying"), SprayingRecipe.available(world).stream().flatMap(holder -> {
             var recipe = holder.value();
             var fluids = Arrays.asList(recipe.liquid().getFluids());
@@ -311,7 +333,7 @@ public class CreateKombinatJeiPlugin implements IModPlugin {
             return new PlantProcess(recipe.getIngredients().stream().map(ingredient -> Arrays.asList(ingredient.getItems())).toList(),
                 recipe.getFluidIngredients().stream().map(ingredient -> ingredient.getFluids()[0]).toList(),
                 type == CERecipeTypes.CLARIFYING ? List.of(CEWetProcessing.FLOCCULANT.toStack()) : List.of(),
-                recipe.getRollableResults().stream().map(ProcessingOutput::getStack).toList(), recipe.getFluidResults(), note(type.getId().getPath() + (recipe.getFluidResults().size() > 1 ? "_two_phase" : ""), recipe.getProcessingDuration()))
+                recipe.getRollableResults().stream().map(ProcessingOutput::getStack).toList(), recipe.getFluidResults(), note(type.getId().getPath() + (recipe.getFluidResults().size() > 1 ? "_two_phase" : ""), recipe.getProcessingDuration(), TransportConfig.cleanRpm(), TransportConfig.flocculantBoost()))
                 .withFluidOptions(recipe.getFluidIngredients().stream().map(ingredient -> Arrays.asList(ingredient.getFluids())).toList());
         }).toList();
     }
@@ -375,7 +397,23 @@ public class CreateKombinatJeiPlugin implements IModPlugin {
             @SuppressWarnings("removal") var lines = fluidRenderer.getTooltip(new FluidStack(fluid, 200), net.minecraft.world.item.TooltipFlag.Default.NORMAL);
             jeiTooltips.put(net.minecraft.core.registries.BuiltInRegistries.FLUID.getKey(fluid).toString(), lines.stream().map(Component::getString).toList());
         }
-        try {java.nio.file.Files.writeString(Minecraft.getInstance().gameDirectory.toPath().resolve("recipe-availability.json"), new com.google.gson.GsonBuilder().setPrettyPrinting().create().toJson(java.util.Map.of("withoutRecipe", missing, "fluidNames", names, "fluidKeys", keys, "itemNames", itemNames, "jeiTooltips", jeiTooltips, "untranslated", untranslated)));} catch (java.io.IOException error) {throw new RuntimeException(error);}
+        var variants = new java.util.ArrayList<ItemStack>();
+        CEFluidBottles.display((stack, visibility) -> {
+            if (stack.is(CEFluidBottles.FLUID_BOTTLE.get()) || stack.is(CEFluidBottles.SPLASH_FLUID_BOTTLE.get()))
+                variants.add(stack);
+        });
+        var ingredients = runtime.getIngredientManager().getAllIngredients(mezz.jei.api.constants.VanillaTypes.ITEM_STACK);
+        var missingVariants = new java.util.ArrayList<String>();
+        var noOutput = new java.util.ArrayList<String>();
+        for (var stack : variants) {
+            var label = stack.getItem().getDescriptionId() + " " + stack.getHoverName().getString();
+            if (ingredients.stream().noneMatch(entry -> ItemStack.isSameItemSameComponents(entry, stack))) missingVariants.add(label);
+            var focus = runtime.getJeiHelpers().getFocusFactory().createFocus(mezz.jei.api.recipe.RecipeIngredientRole.OUTPUT,
+                mezz.jei.api.constants.VanillaTypes.ITEM_STACK, stack);
+            if (runtime.getRecipeManager().createRecipeCategoryLookup().limitFocus(List.of(focus)).get().findAny().isEmpty())
+                noOutput.add(label);
+        }
+        try {java.nio.file.Files.writeString(Minecraft.getInstance().gameDirectory.toPath().resolve("recipe-availability.json"), new com.google.gson.GsonBuilder().setPrettyPrinting().create().toJson(java.util.Map.of("bottlesChecked", variants.size(), "bottlesMissing", missingVariants, "bottlesWithoutOutput", noOutput, "withoutRecipe", missing, "fluidNames", names, "fluidKeys", keys, "itemNames", itemNames, "jeiTooltips", jeiTooltips, "untranslated", untranslated)));} catch (java.io.IOException error) {throw new RuntimeException(error);}
     }
 
     public static void showCheckCategory(String id) {

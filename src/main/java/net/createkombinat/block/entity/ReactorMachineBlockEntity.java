@@ -128,6 +128,7 @@ public class ReactorMachineBlockEntity extends KineticBlockEntity implements net
     public boolean running() { return running; }
     public int sections() { return sections; }
     public float progress() { return module()==ReactorModule.PREHEATER ? (float)Math.min(1,Math.max(thermal().coldFlow(),thermal().hotFlow())/(double)Math.max(1,thermal().flowPerStep()))*cycleTicks : progress; }
+    public boolean leaching() { return batch.endsWith("_leaching") && progress > 0; }
     public int cycleTicks() { return cycleTicks; }
     public String status() { return status; }
     public long scans() { return scans; }

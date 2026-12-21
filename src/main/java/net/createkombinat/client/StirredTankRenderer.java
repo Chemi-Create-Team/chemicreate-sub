@@ -66,13 +66,13 @@ public class StirredTankRenderer extends SafeBlockEntityRenderer<StirredTankBloc
         if(width==1) {
             ms.pushPose();ms.translate(0,height-1,0);
             plate(vc,ms,WALL,WALL,16-WALL,16-WALL,16,top,under,light,overlay);
-            ms.popPose();renderContents(be,width,height,ms,buffer,light,overlay);return;
+            ms.popPose();renderContents(be, partialTicks, width,height,ms,buffer,light,overlay);return;
         }
         box(vc, ms, middle - 2, -1, span - 7, middle + 2, 0, span - 3, fitting, fitting, edge, light, overlay);
         box(vc, ms, middle - 3, -2, span - 6, middle + 3, -1, span - 4, edge, edge, fitting, light, overlay);
         if (bored) {
             StirredTankInterior.boreRoof(ms, vc, height, edge, joined, be.covered(), light, overlay);
-            renderContents(be, width, height, ms, buffer, light, overlay);
+            renderContents(be, partialTicks, width, height, ms, buffer, light, overlay);
             return;
         }
 
@@ -94,7 +94,7 @@ public class StirredTankRenderer extends SafeBlockEntityRenderer<StirredTankBloc
         ms.translate(width / 2f - .5f, 0, width / 2f - .5f);
         CachedBuffers.partial(HATCH, be.getBlockState()).light(hatchLight).renderInto(ms, vc);
         ms.popPose();
-        renderContents(be, width, height, ms, buffer, light, overlay);
+        renderContents(be, partialTicks, width, height, ms, buffer, light, overlay);
     }
 
     /** The fixed top round the hatch: four strips inside the walls. */
@@ -201,19 +201,27 @@ public class StirredTankRenderer extends SafeBlockEntityRenderer<StirredTankBloc
         ms.popPose();
     }
 
-    private void renderContents(StirredTankBlockEntity be, int width, int height, PoseStack ms, MultiBufferSource buffer, int light, int overlay) {
+    private void renderContents(StirredTankBlockEntity be, float partialTicks, int width, int height, PoseStack ms, MultiBufferSource buffer, int light, int overlay) {
         var liquids = be.liquidLayers();
         var gases = be.gasLayers();
         long amount = liquids.stream().mapToLong(net.neoforged.neoforge.fluids.FluidStack::getAmount).sum();
         float inset = WALL / 16, surface = inset;
         float depth = Math.min(1, (float) amount / be.getDisplayedCapacity()) * be.displayedFillScale() * (height - 2 * inset);
+        depth = WetLiquidSurface.level(be, depth, partialTicks);
         renderItems(be, inset + depth, ms, buffer, light, overlay);
         var liquidBuffer = FluidRenderHelper.getFluidBuilder(buffer);
         for (int i = 0; i < liquids.size(); i++) {
             var fluid = liquids.get(i);
             float top = surface + depth * fluid.getAmount() / amount;
             var colored = TankLayerColors.tint(liquidBuffer, fluid, i, liquids.size() > 1);
-            renderLayer(fluid, width, be.bored(), surface, top, colored, ms, light, overlay);
+            if (i == liquids.size() - 1 && be.bored() && be.leaching()) {
+                float speed = be.rotationSpeed();
+                float progress = Math.clamp(be.progress() / Math.max(1, be.cycleTicks()), 0f, 1f);
+                float angle = AnimationTickHolder.getRenderTime(be.getLevel()) * speed * .3f % 360;
+                float dip = Math.min((top - surface) * .3f, Math.abs(speed) / 2048f);
+                StirredTankInterior.fluid(fluid, surface, top, colored, ms, light, overlay,
+                    new StirredTankInterior.Leaching(liquidBuffer, progress, angle, dip));
+            } else renderLayer(fluid, width, be.bored(), surface, top, colored, ms, light, overlay);
             surface = top;
         }
         if (gases.isEmpty() || surface >= height - inset) return;
@@ -231,7 +239,7 @@ public class StirredTankRenderer extends SafeBlockEntityRenderer<StirredTankBloc
     }
 
     private static void renderLayer(FluidStack fluid, int width, boolean round, float bottom, float top, VertexConsumer vc, PoseStack ms, int light, int overlay) {
-        if (round) StirredTankInterior.fluid(fluid, bottom, top, vc, ms, light, overlay);
+        if (round) StirredTankInterior.fluid(fluid, bottom, top, vc, ms, light, overlay, null);
         else {
             float inset = WALL / 16;
             NeoForgeCatnipServices.FLUID_RENDERER.renderFluidBox(fluid, inset, bottom, inset, width - inset, top, width - inset, vc, ms, light, false, true);

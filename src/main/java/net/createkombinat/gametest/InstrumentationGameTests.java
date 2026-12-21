@@ -277,7 +277,14 @@ public class InstrumentationGameTests {
         h.assertTrue(!ControlPairing.selects(h.getLevel(),h.absolutePos(at.below()),false) && ControlPairing.selects(h.getLevel(),h.absolutePos(TANK),false),"Only a machine is selected by a pipe in hand");
         ControlPairing.select(player,stack,h.absolutePos(TANK),false);
         var floor=h.absolutePos(at.below());
-        stack.useOn(new UseOnContext(player,InteractionHand.MAIN_HAND,new BlockHitResult(Vec3.atCenterOf(floor).add(0,.5,0),Direction.UP,floor,false)));
+        var result=stack.useOn(new UseOnContext(player,InteractionHand.MAIN_HAND,new BlockHitResult(Vec3.atCenterOf(floor).add(0,.5,0),Direction.UP,floor,false)));
+        h.assertTrue(!result.consumesAction() && h.getBlockState(at).isAir() && stack.getCount()==1,"The vertical valve cannot overlap the floor");
+        h.assertTrue(ControlPairing.read(stack)!=null && ControlPairing.read(stack).master().equals(h.absolutePos(TANK)),"Rejected placement preserves the selected machine");
+        h.setBlock(at.below(),Blocks.AIR);
+        h.setBlock(at.above(),Blocks.STONE);
+        var ceiling=h.absolutePos(at.above());
+        result=stack.useOn(new UseOnContext(player,InteractionHand.MAIN_HAND,new BlockHitResult(Vec3.atCenterOf(ceiling).add(0,-.5,0),Direction.DOWN,ceiling,false)));
+        h.assertTrue(result.consumesAction() && h.getBlockState(at).is(CEHeating.SMART_PIPE.get()) && h.getBlockState(at).getValue(BlockStateProperties.AXIS)==Direction.Axis.Y,"The vertical valve fits with clearance below");
         var valve=(SmartControlPipeBlockEntity)h.getBlockEntity(at);
         h.assertTrue(valve.link()==SmartControlPipeBlockEntity.Link.LOCAL && valve.master().equals(h.absolutePos(TANK)),"The placed pipe controls the machine alone");
         var wrench=new UseOnContext(player,InteractionHand.MAIN_HAND,new BlockHitResult(Vec3.atCenterOf(h.absolutePos(at)),Direction.UP,h.absolutePos(at),false));
