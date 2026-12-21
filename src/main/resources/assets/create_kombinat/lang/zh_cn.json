@@ -1398,7 +1398,7 @@
   "create_kombinat.ponder.shared.guide.pressure_basics.step_4": "压缩机提高气压，减压阀限制出口压力。",
   "create_kombinat.ponder.shared.guide.pressure_basics.step_5": "按配方提供所需加热等级。储罐不需要连续调节压力。",
   "create_kombinat.ponder.shared.guide.pressure_basics.step_6": "额定储罐可充气至额定压力。加热密闭气体会使压力升高，甚至使储罐破裂。蒸汽密度大，储罐几乎装不下。",
-  "create_kombinat.ponder.shared.guide.pressure_basics.step_7": "减压阀不能增压。全部清零可恢复原来的1/8减压模式。",
+  "create_kombinat.ponder.shared.guide.pressure_basics.step_7": "默认值为零，保持入口压力。设定压力不能使出口压力超过入口压力。",
   "create_kombinat.ponder.shared.guide.pressure_basics.step_8": "按温度、压力和耐腐蚀要求选材。不匹配时拒收，不会泄漏或破裂。",
   "item.create_kombinat.ferrochrome": "铬铁",
   "create_kombinat.ponder.shared.guide.manufacturing_nickel.step_5": "用氢还原无需碳，还能回收水。\n%s → %s",
@@ -2647,7 +2647,7 @@
   "create_kombinat.ponder.shared.guide.pressure_basics.step_6.lesson_pages.0": "额定储罐可充气至额定压力。加热密闭气体会使压力升高，甚至使储罐破裂。",
   "create_kombinat.ponder.shared.guide.pressure_basics.step_6.lesson_pages.1": "蒸汽密度大，储罐几乎装不下。",
   "create_kombinat.ponder.shared.guide.pressure_basics.step_7.lesson_pages.count": "1",
-  "create_kombinat.ponder.shared.guide.pressure_basics.step_7.lesson_pages.0": "减压阀不能增压。全部清零可恢复原来的1/8减压模式。",
+  "create_kombinat.ponder.shared.guide.pressure_basics.step_7.lesson_pages.0": "默认值为零，保持入口压力。设定压力不能使出口压力超过入口压力。",
   "create_kombinat.ponder.shared.guide.pressure_basics.step_8.lesson_pages.count": "1",
   "create_kombinat.ponder.shared.guide.pressure_basics.step_8.lesson_pages.0": "按温度、压力和耐腐蚀要求选材。不匹配时拒收，不会泄漏或破裂。",
   "create_kombinat.ponder.shared.stirred_tank_vessel.place.lesson_pages.count": "3",
@@ -4541,5 +4541,6 @@
   "pressure.create_kombinat.reducer.target": "出口设定压力（绝对压力）",
   "pressure.create_kombinat.reducer.setting": "设定 %s",
   "pressure.create_kombinat.reducer.actual": "  实测 %s",
-  "pressure.create_kombinat.reducer.holding": "已关闭保压"
+  "pressure.create_kombinat.reducer.holding": "已关闭保压",
+  "pressure.create_kombinat.reducer.bypass": "不减压"
 }

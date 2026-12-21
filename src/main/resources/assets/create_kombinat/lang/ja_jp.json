@@ -1399,7 +1399,7 @@
   "create_kombinat.ponder.shared.guide.pressure_basics.step_4": "圧縮機で気体を加圧し、減圧弁で出口圧力に上限を設けます。",
   "create_kombinat.ponder.shared.guide.pressure_basics.step_5": "加熱はレシピの加熱段階に合わせます。タンクの圧力を連続調整する操作はありません。",
   "create_kombinat.ponder.shared.guide.pressure_basics.step_6": "定格タンクは定格圧力まで気体を入れられます。密閉した気体を加熱すると圧力が上がり、タンクが破裂することがあります。蒸気は密度が高いので、ほとんど入りません。",
-  "create_kombinat.ponder.shared.guide.pressure_basics.step_7": "減圧弁は入口圧を超えて加圧できません。設定をすべてゼロにすると従来の1/8減圧に戻ります。",
+  "create_kombinat.ponder.shared.guide.pressure_basics.step_7": "初期設定のゼロでは入口圧のまま通します。圧力を指定しても入口圧を超えることはありません。",
   "create_kombinat.ponder.shared.guide.pressure_basics.step_8": "温度・圧力・耐食性に合う素材を選びます。不適合なら漏れや破裂を起こさず拒否します。",
   "item.create_kombinat.ferrochrome": "フェロクロム",
   "create_kombinat.ponder.shared.guide.manufacturing_nickel.step_5": "水素で還元すると炭素が要らず、水も回収できます。\n%s → %s",
@@ -2654,7 +2654,7 @@
   "create_kombinat.ponder.shared.guide.pressure_basics.step_6.lesson_pages.0": "定格タンクは定格圧力まで気体を入れられます。密閉した気体を加熱すると圧力が上がり、タンクが破裂することがあります。",
   "create_kombinat.ponder.shared.guide.pressure_basics.step_6.lesson_pages.1": "蒸気は密度が高いので、ほとんど入りません。",
   "create_kombinat.ponder.shared.guide.pressure_basics.step_7.lesson_pages.count": "1",
-  "create_kombinat.ponder.shared.guide.pressure_basics.step_7.lesson_pages.0": "減圧弁は入口圧を超えて加圧できません。設定をすべてゼロにすると従来の1/8減圧に戻ります。",
+  "create_kombinat.ponder.shared.guide.pressure_basics.step_7.lesson_pages.0": "初期設定のゼロでは入口圧のまま通します。圧力を指定しても入口圧を超えることはありません。",
   "create_kombinat.ponder.shared.guide.pressure_basics.step_8.lesson_pages.count": "1",
   "create_kombinat.ponder.shared.guide.pressure_basics.step_8.lesson_pages.0": "温度・圧力・耐食性に合う素材を選びます。不適合なら漏れや破裂を起こさず拒否します。",
   "create_kombinat.ponder.shared.stirred_tank_vessel.place.lesson_pages.count": "3",
@@ -4549,5 +4549,6 @@
   "pressure.create_kombinat.reducer.target": "出口設定圧（絶対圧）",
   "pressure.create_kombinat.reducer.setting": "設定圧 %s",
   "pressure.create_kombinat.reducer.actual": "　実測 %s",
-  "pressure.create_kombinat.reducer.holding": "設定圧到達・閉止"
+  "pressure.create_kombinat.reducer.holding": "設定圧到達・閉止",
+  "pressure.create_kombinat.reducer.bypass": "減圧なし"
 }

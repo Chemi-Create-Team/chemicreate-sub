@@ -21,6 +21,11 @@ public final class GradeControlsGameTests {
         var at = new BlockPos(3, 2, 3);
         h.setBlock(at, CEPressure.REDUCER.get());
         var valve = (PressureValveBlockEntity) h.getBlockEntity(at);
+        var unchanged = FluidState.with(new FluidStack(CEFluids.NITROGEN_GAS.get(), 500), 307, 832000);
+        h.assertTrue(valve.targetKPa() == 0, "Default bypass");
+        valve.port(Direction.SOUTH).fill(unchanged, EXECUTE);
+        valve.tick();
+        h.assertTrue(FluidStack.matches(unchanged, valve.port(Direction.NORTH).drain(500, EXECUTE)), "No default pressure or temperature change");
         valve.setTargetKPa(237);
         var lookup = h.getLevel().registryAccess();
         var tag = valve.saveWithoutMetadata(lookup);
@@ -81,6 +86,7 @@ public final class GradeControlsGameTests {
         h.setBlock(at, CEPressure.REDUCER.get().defaultBlockState().setValue(PressureValveBlock.FACING, Direction.EAST)
             .setValue(PressureValveBlock.AXIS, Direction.Axis.X));
         var valve = (PressureValveBlockEntity) h.getBlockEntity(at);
+        valve.setTargetKPa(100);
         var in = valve.port(Direction.WEST);
         var out = valve.port(Direction.EAST);
         var compressed = FluidForm.COMPRESSED_AIR.stack(3200);
@@ -110,6 +116,7 @@ public final class GradeControlsGameTests {
     public static void reducingValveHasSeparateDirectionalPortsAndRetainsSavedContents(GameTestHelper h) {
         var at=new BlockPos(2,2,2);h.setBlock(at,CEPressure.REDUCER.get().defaultBlockState().setValue(PressureValveBlock.FACING,Direction.EAST).setValue(PressureValveBlock.AXIS,Direction.Axis.X));
         var valve=(PressureValveBlockEntity)h.getBlockEntity(at);var feed=FluidForm.COMPRESSED_HYDROGEN.stack(1300);
+        valve.setTargetKPa(800);
         var before=valve.saveWithoutMetadata(h.getLevel().registryAccess());
         h.assertTrue(valve.port(Direction.WEST).fill(feed,SIMULATE)==1300 && before.equals(valve.saveWithoutMetadata(h.getLevel().registryAccess())),"Simulation never changes stock");
         h.assertTrue(valve.port(Direction.EAST).fill(feed,EXECUTE)==0 && valve.port(Direction.UP)==null,"No reverse filling or side port");

@@ -20,9 +20,12 @@ public class PressureValveBlock extends AxisPipeBlock implements IBE<PressureVal
     @Override public BlockState mirror(BlockState s,Mirror m) {return rotate(s,m.getRotation(s.getValue(FACING)));}
     private static net.minecraft.world.phys.shapes.VoxelShape shape(boolean x) {
         return net.minecraft.world.phys.shapes.Shapes.or(
-            x ? Block.box(0,5,5,16,11,11) : Block.box(5,5,0,11,11,16),
-            Block.box(4,3,4,12,10,12), Block.box(3,9,3,13,12,13),
-            Block.box(5,12,5,11,14,11), Block.box(6,14,6,10,16,10));
+            x ? Block.box(0,4,4,16,12,12) : Block.box(4,4,0,12,12,16),
+            x ? Block.box(0,3,3,2,13,13) : Block.box(3,3,0,13,13,2),
+            x ? Block.box(14,3,3,16,13,13) : Block.box(3,3,14,13,13,16),
+            Block.box(3.5,3.75,3.5,12.5,12.5,12.5), Block.box(5,2.5,5,11,4,11),
+            Block.box(3,12,3,13,13.2,13), Block.box(5,13.2,5,11,15,11),
+            Block.box(7,15,7,9,16,9));
     }
     private static final net.minecraft.world.phys.shapes.VoxelShape X = shape(true), Z = shape(false);
     @Override public net.minecraft.world.phys.shapes.VoxelShape getShape(BlockState s,net.minecraft.world.level.BlockGetter l,BlockPos p,net.minecraft.world.phys.shapes.CollisionContext c) {return s.getValue(AXIS)==Direction.Axis.X ? X : Z;}

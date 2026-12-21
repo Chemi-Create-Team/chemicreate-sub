@@ -1399,7 +1399,7 @@
   "create_kombinat.ponder.shared.guide.pressure_basics.step_4": "Compress gas, then use a reducer to limit outlet pressure.",
   "create_kombinat.ponder.shared.guide.pressure_basics.step_5": "Heating follows the recipe heat requirement. It does not build an adjustable tank pressure.",
   "create_kombinat.ponder.shared.guide.pressure_basics.step_6": "A rated tank fills with gas up to its pressure rating. Heating sealed gas raises its pressure and can burst the tank. Steam is dense, so a tank holds little.",
-  "create_kombinat.ponder.shared.guide.pressure_basics.step_7": "A reducer cannot raise pressure. Clear all digits for the original 1/8 ratio.",
+  "create_kombinat.ponder.shared.guide.pressure_basics.step_7": "Zero passes the inlet pressure through by default. A reducer cannot raise pressure.",
   "create_kombinat.ponder.shared.guide.pressure_basics.step_8": "Match materials to temperature, pressure and corrosion. Mismatches are rejected without leaks or rupture.",
   "item.create_kombinat.ferrochrome": "Ferrochrome",
   "create_kombinat.ponder.shared.guide.manufacturing_nickel.step_5": "Reducing with hydrogen needs no carbon and gives back water.\n%s → %s",
@@ -2682,7 +2682,7 @@
   "create_kombinat.ponder.shared.guide.pressure_basics.step_6.lesson_pages.0": "A rated tank fills with gas up to its pressure rating. Heating sealed gas raises its pressure and can burst the tank.",
   "create_kombinat.ponder.shared.guide.pressure_basics.step_6.lesson_pages.1": "Steam is dense, so a tank holds little.",
   "create_kombinat.ponder.shared.guide.pressure_basics.step_7.lesson_pages.count": "1",
-  "create_kombinat.ponder.shared.guide.pressure_basics.step_7.lesson_pages.0": "A reducer cannot raise pressure. Clear all digits for the original 1/8 ratio.",
+  "create_kombinat.ponder.shared.guide.pressure_basics.step_7.lesson_pages.0": "Zero passes the inlet pressure through by default. A reducer cannot raise pressure.",
   "create_kombinat.ponder.shared.guide.pressure_basics.step_8.lesson_pages.count": "2",
   "create_kombinat.ponder.shared.guide.pressure_basics.step_8.lesson_pages.0": "Match materials to temperature, pressure and corrosion.",
   "create_kombinat.ponder.shared.guide.pressure_basics.step_8.lesson_pages.1": "Mismatches are rejected without leaks or rupture.",
@@ -4544,5 +4544,6 @@
   "pressure.create_kombinat.reducer.target": "Outlet pressure (absolute)",
   "pressure.create_kombinat.reducer.setting": "Target %s",
   "pressure.create_kombinat.reducer.actual": "  Actual %s",
-  "pressure.create_kombinat.reducer.holding": "Holding pressure"
+  "pressure.create_kombinat.reducer.holding": "Holding pressure",
+  "pressure.create_kombinat.reducer.bypass": "No reduction"
 }

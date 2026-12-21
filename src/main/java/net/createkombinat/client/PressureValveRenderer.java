@@ -23,11 +23,11 @@ public final class PressureValveRenderer extends SafeBlockEntityRenderer<Pressur
         var state = be.getBlockState();
         float compression = be.screw(partial);
         pose.pushPose();
-        pose.translate(.5, -.04 * compression, .5);
+        pose.translate(.5, -.0246 * compression, .5);
         pose.mulPose(Axis.YP.rotationDegrees(-720 * compression));
         pose.translate(-.5, 0, -.5);
         CachedBuffers.partial(SCREW, state).light(light).renderInto(pose, solid);
         pose.popPose();
-        CachedBuffers.partial(STEM, state).translate(0, -.024 * be.lift(partial), 0).light(light).renderInto(pose, solid);
+        CachedBuffers.partial(STEM, state).translate(0, -.01476 * be.lift(partial), 0).light(light).renderInto(pose, solid);
     }
 }

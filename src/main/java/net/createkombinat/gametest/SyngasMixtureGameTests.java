@@ -220,6 +220,7 @@ public final class SyngasMixtureGameTests {
         var at = new BlockPos(2, 2, 2);
         h.setBlock(at, CEPressure.REDUCER.get().defaultBlockState().setValue(PressureValveBlock.FACING, Direction.EAST).setValue(PressureValveBlock.AXIS, Direction.Axis.X));
         var valve = (PressureValveBlockEntity) h.getBlockEntity(at);
+        valve.setTargetKPa(100);
         var feed = FluidState.with(mixture(CEProcessFluids.CARBON_MONOXIDE.get(), 500, CEFluids.HYDROGEN_GAS.get(), 300, CEProcessFluids.CARBON_DIOXIDE.get(), 200), 300, 8e5);
         h.assertTrue(valve.port(Direction.WEST).fill(feed, EXECUTE) == 1000, "The valve takes the tail gas");
         valve.tick();

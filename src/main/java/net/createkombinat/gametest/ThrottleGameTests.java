@@ -44,6 +44,7 @@ public final class ThrottleGameTests {
         var at = new BlockPos(2, 2, 2);
         h.setBlock(at, CEPressure.REDUCER.get().defaultBlockState().setValue(PressureValveBlock.FACING, Direction.EAST).setValue(PressureValveBlock.AXIS, Direction.Axis.X));
         var valve = (PressureValveBlockEntity) h.getBlockEntity(at);
+        valve.setTargetKPa(800);
         var feed = FluidState.with(new FluidStack(CEFluids.AIR_GAS.get(), 1000), 300, 6.4e6);
         h.assertTrue(valve.port(Direction.WEST).fill(feed, EXECUTE) > 0, "Valve takes the air");
         valve.tick();

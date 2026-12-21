@@ -73,6 +73,7 @@ public final class GasPipeGameTests {
         var source=tank(h,SOURCE);var dest=tank(h,DEST);
         h.setBlock(SOURCE.east(2),pipe(true));h.setBlock(SOURCE.east(4),pipe(false));
         h.setBlock(SOURCE.east(3),CEPressure.REDUCER.get().defaultBlockState().setValue(PressureValveBlock.FACING,Direction.EAST).setValue(PressureValveBlock.AXIS,Direction.Axis.X));
+        ((net.createkombinat.block.entity.PressureValveBlockEntity)h.getBlockEntity(SOURCE.east(3))).setTargetKPa(250);
         pump(h,SOURCE.east()).generatedSpeed.setValue(64);pump(h,SOURCE.east(5)).generatedSpeed.setValue(64);
         source.getTankInventory().setFluid(compressed(source,highPressure(2000)));
         double stored=FluidState.pascal(source.getTankInventory().getFluid());
@@ -85,8 +86,11 @@ public final class GasPipeGameTests {
         h.setBlock(SOURCE.east(2),AllBlocks.FLUID_PIPE.getDefaultState().setValue(FluidPipeBlock.EAST,true).setValue(FluidPipeBlock.WEST,true));
         h.setBlock(SOURCE.east(4),CETransport.CERAMIC_PIPE.get().defaultBlockState().setValue(FluidPipeBlock.EAST,true).setValue(FluidPipeBlock.WEST,true));
         h.setBlock(SOURCE.east(3),CEPressure.REDUCER.get().defaultBlockState().setValue(PressureValveBlock.FACING,Direction.EAST).setValue(PressureValveBlock.AXIS,Direction.Axis.X));
+        ((net.createkombinat.block.entity.PressureValveBlockEntity)h.getBlockEntity(SOURCE.east(3))).setTargetKPa(300);
         var inlet=pump(h,SOURCE.east());var outlet=pump(h,SOURCE.east(5));
-        int charge=2048;
+        // Keep the source above 20 bar through both eight-tick sound sampling windows.
+        int charge=16384;
+        ((net.createkombinat.thermal.GradeFluidTank)dest.getTankInventory()).setCapacity(4096000);
         source.getTankInventory().setFluid(compressed(source,highPressure(charge,25e5)));
         h.startSequence().thenIdle(24).thenExecute(()->{
             h.assertTrue(flow(h,2).flowBand()==0 && flow(h,4).flowBand()==0,"Stored pressure alone is silent");
@@ -100,6 +104,6 @@ public final class GasPipeGameTests {
             h.assertTrue(pipe.getUpdateTag(h.getLevel().registryAccess()).contains("GasFlow") && !pipe.saveWithoutMetadata(h.getLevel().registryAccess()).contains("GasFlow"),
                 "Throughput sync reaches tracking clients and is absent from persisted data");
         }).thenWaitUntil(()->h.assertTrue(dest.getTankInventory().getFluidAmount()==charge && flow(h,2).flowBand()==0 && flow(h,4).flowBand()==0
-            && inlet.getSpeed()!=0 && outlet.getSpeed()!=0,"The pipes go silent when no gas moves, with both pumps still spinning")).thenSucceed();
+            && inlet.getSpeed()!=0 && outlet.getSpeed()!=0,"The pipes go silent when no gas moves, with both pumps still spinning. Remaining "+source.getTankInventory().getFluidAmount()+" delivered "+dest.getTankInventory().getFluidAmount()+" pressure "+FluidState.pascal(dest.getTankInventory().getFluid()))).thenSucceed();
     }
 }

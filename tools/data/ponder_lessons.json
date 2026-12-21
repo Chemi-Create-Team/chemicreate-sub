@@ -1520,9 +1520,9 @@
     "zh_cn": "额定压力越高，同体积储罐可储存越多气体。液体容量不变。"
   },
   "guide.pressure_basics.step_7": {
-    "en_us": "A reducer cannot raise pressure. Clear all digits for the original 1/8 ratio.",
-    "ja_jp": "減圧弁は入口圧を超えて加圧できません。設定をすべてゼロにすると従来の1/8減圧に戻ります。",
-    "zh_cn": "减压阀不能增压。全部清零可恢复原来的1/8减压模式。"
+    "en_us": "Zero passes the inlet pressure through by default. A reducer cannot raise pressure.",
+    "ja_jp": "初期設定のゼロでは入口圧のまま通します。圧力を指定しても入口圧を超えることはありません。",
+    "zh_cn": "默认值为零，保持入口压力。设定压力不能使出口压力超过入口压力。"
   },
   "guide.pressure_basics.step_8": {
     "en_us": "Match materials to grades and corrosion. Mismatches are rejected without leaks or rupture.",

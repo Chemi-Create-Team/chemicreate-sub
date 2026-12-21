@@ -7,7 +7,6 @@ import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
 import net.createkombinat.block.PressureValveBlock;
 import net.createkombinat.client.GoggleSpec;
 import net.createkombinat.registry.CEPressure;
-import net.createkombinat.thermal.Compression;
 import net.createkombinat.thermal.FluidState;
 import net.createkombinat.thermal.PressureNetwork;
 import net.createkombinat.thermal.TankPressure;
@@ -57,7 +56,7 @@ public class PressureValveBlockEntity extends SmartBlockEntity implements IHaveG
     public float lift(float partial) { return previous + partial * (lift - previous); }
     public float screw(float partial) { return lastScrew + partial * (screw - lastScrew); }
 
-    private static String label(int kPa) { return kPa == 0 ? "1/8" : kPa + " kPa"; }
+    private static String label(int kPa) { return kPa == 0 ? Component.translatable(KEY + "bypass").getString() : kPa + " kPa"; }
 
     @Override public void addBehaviours(List<BlockEntityBehaviour> list) {
         setting = new ScrollValueBehaviour(Component.translatable(KEY + "target"), this,
@@ -168,10 +167,9 @@ public class PressureValveBlockEntity extends SmartBlockEntity implements IHaveG
         if (holding != wasHolding || (level.getGameTime() % 10 == 0 && Double.compare(lastSent, measured) != 0)) { lastSent = measured; sendData(); }
         if (holding || waiting || fluid.isEmpty()) return;
         double supply = FluidState.pascal(fluid);
-        var change = regulating ? PhaseChange.transfer(fluid, FluidState.kelvin(fluid), Math.min(supply, target * 1000d))
-            : Compression.change(fluid,false);
-        if(change==null)change=PhaseChange.transfer(fluid,FluidState.kelvin(fluid),FluidState.pascal(fluid));
-        else if(FluidState.gas(fluid)) {
+        var change = new PhaseChange.Transfer(fluid.copy(), 1, 1);
+        if (regulating && supply > target * 1000d) {
+            change = PhaseChange.transfer(fluid, FluidState.kelvin(fluid), target * 1000d);
             // A real gas cools as it is throttled; below its boiling point part of the stream condenses.
             double p2=FluidState.pascal(change.prototype());
             var out=Throttle.flash(change.prototype(),Throttle.outletKelvin(fluid,FluidState.kelvin(fluid),FluidState.pascal(fluid),p2),p2,fluid.getAmount());
