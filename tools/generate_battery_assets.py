@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Generate the lead-acid battery block, state and item models."""
 import json
+from copy import deepcopy
 from pathlib import Path
 
 A = Path(__file__).resolve().parents[1] / 'src/main/resources/assets/create_kombinat'
@@ -76,30 +77,60 @@ def casing_model(lidded=False):
     return model(textures, elements, cutout=True)
 
 
+def slice_body(body, start, end):
+    element = deepcopy(body)
+    element.update({'from': list(start), 'to': list(end)})
+    left, _, front = body['from']
+    right, top, back = body['to']
+    x0, y0, z0 = start
+    x1, y1, z1 = end
+    # UV offsets follow Minecraft's face orientation and the source's 180-degree top/bottom rotations.
+    offsets = {
+        'north': (right - x1, top - y1, right - x0, top - y0),
+        'south': (x0 - left, top - y1, x1 - left, top - y0),
+        'east': (back - z1, top - y1, back - z0, top - y0),
+        'west': (z0 - front, top - y1, z1 - front, top - y0),
+        'up': (right - x1, back - z1, right - x0, back - z0),
+        'down': (right - x1, z0 - front, right - x0, z1 - front),
+    }
+    for face, data in element['faces'].items():
+        u, v, _, _ = body['faces'][face]['uv']
+        u0, v0, u1, v1 = offsets[face]
+        cropped_uv = [u + u0 / 2, v + v0 / 2, u + u1 / 2, v + v1 / 2]
+        if cropped_uv != data['uv']:
+            data['uv'] = cropped_uv
+    return element
+
+
 def terminal_model():
-    cell = casing_model(lidded=True)
-    cell['textures']['lid'] = FRAME
-    # CEE block_single: retain the top, upper two-pixel side strip and both posts.
-    # Extend the lid depth from 8 to 16, keeping the original centered post positions.
-    lid = box((0, 14, 0), (16, 16, 16), 'lid')
-    for face, uv in (('north', [0, 6, 8, 7]), ('south', [0, 6, 8, 7]),
-                     ('east', [9, 6, 13, 7]), ('west', [9, 6, 13, 7]),
-                     ('up', [0, 1.5, 8, 5.5]), ('down', [0, 12, 8, 16])):
-        lid['faces'][face]['uv'] = uv
-        if face in ('up', 'down'):
-            lid['faces'][face]['rotation'] = 180
-    cell['elements'].append(lid)
-    for x in (4, 12):
-        post = box((x - 2, 16, 6), (x + 2, 18, 10), 'lid')
-        for face in FACES:
-            if face in ('up', 'down'):
-                post['faces'][face].update(uv=[8.5, 2, 10.5, 4], rotation=180)
-            elif face in ('north', 'south'):
-                post['faces'][face]['uv'] = [10.5, 2, 8.5, 1]
-            else:
-                post['faces'][face]['uv'] = [8.5, 2, 10.5, 1]
-        cell['elements'].append(post)
-    return cell
+    source = json.loads((Path(__file__).resolve().parent / 'data/cee_accumulator_single.json').read_text(encoding='utf8'))
+    body, *posts = source['elements']
+    textures = {'particle': FRAME, '0': FRAME, 'glass': 'minecraft:block/glass',
+                'positive': 'minecraft:block/brown_terracotta',
+                'negative': 'minecraft:block/light_gray_concrete'}
+
+    # The original body is sliced on its one-pixel grid, keeping the atlas continuous.
+    elements = [slice_body(body, (0, 9, 4), (16, 11, 12)),
+                slice_body(body, (0, 0, 4), (16, 1, 12))]
+    elements[1]['faces']['up'] = deepcopy(body['faces']['down'])
+    for x in (0, 15):
+        for z in (4, 11):
+            elements.append(slice_body(body, (x, 1, z), (x + 1, 9, z + 1)))
+
+    # Inset, single-sided cutout panes expose the six plates between the rims.
+    for z, face in ((5, 'north'), (10, 'south')):
+        elements.append(box((1, 1, z), (15, 9, z + 1), 'glass', (face,)))
+    for x, face in ((1, 'west'), (14, 'east')):
+        elements.append(box((x, 1, 5), (x + 1, 9, 11), 'glass', (face,)))
+    for pane in elements[-4:]:
+        for face in pane['faces'].values():
+            face['uv'] = [0, 0, 16, 16]
+    for index, x in enumerate(range(3, 14, 2)):
+        material = 'positive' if index % 2 == 0 else 'negative'
+        elements.append(box((x, 1, 6), (x + 1, 9, 10), material))
+
+    elements.extend(posts)
+    return model(textures, elements, cutout=True)
 
 
 def write(path, data):
