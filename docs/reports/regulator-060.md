@@ -1,0 +1,3 @@
+# 0.63.60 減圧弁
+45144f6d499ed3db6bb0f9f09e58d6f07d487e9d
+PressureValveBlockEntity は設定ゼロで等量・同状態のまま通す。既設のゼロも対象。指定時は供給圧が設定圧を超える場合のみ減圧。tools/pressure_regulator_model.py はスマート調節弁の Pipe、RimLeft、RimRight を参照。再生成時は部品名に注意。流動音試験は高圧の継続と末端背圧を考慮し試験用タンクを拡大。GameTest 35件、Ponder字幕112件、build、jar内のモデルとUV比較に合格。ゲーム画面の目視は未確認。
