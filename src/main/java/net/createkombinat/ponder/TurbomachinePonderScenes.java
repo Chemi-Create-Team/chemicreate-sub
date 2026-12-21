@@ -101,9 +101,8 @@ public final class TurbomachinePonderScenes {
 
         scene.world().showSection(shaft, Direction.DOWN);
         scene.overlay().showOutline(PonderPalette.BLUE, "shaft", shaft, 100);
-        text(scene, util, TURBINE, shaftCell.south(), 150, "shaft");
-
         scene.world().setKineticSpeed(util.select().everywhere(), 128);
+        text(scene, util, TURBINE, shaftCell.south(), 150, "shaft");
         text(scene, util, TURBINE, centre, 130, "cooling");
         scene.overlay().showOutline(PonderPalette.BLUE, "power", shaft, 100);
         text(scene, util, TURBINE, shaftCell.south(), 110, "power");

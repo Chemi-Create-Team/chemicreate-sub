@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the Ponder structures of the centrifugal gas compressor and the expansion turbine: the 3x3x1 machine facing north on the floor, a shaft and motor directly behind it, a pump at the front eye and one above the discharge (turbine: inlet)."""
+"""Show the motor-driven compressor and its gas-driven reverse operation."""
 from generate_petrochemical_ponder import Structure, NS
 
 CENTRE = (5, 2, 5)
@@ -17,7 +17,10 @@ def machine(name, eye_pump, discharge_pump):
                     facing='north', x=str(right + 1), y=str(up + 1), z='1')
     scene.pump(5, 2, 4, eye_pump)
     scene.block(5, 2, 6, 'create:shaft', axis='z', waterlogged='false')
-    scene.block(5, 2, 7, 'create:creative_motor', facing='north')
+    if name == 'centrifugal_expansion':
+        scene.block(5, 2, 7, 'create:cogwheel', axis='z', waterlogged='false')
+    else:
+        scene.block(5, 2, 7, 'create:creative_motor', facing='north')
     scene.pump(6, 4, 5, discharge_pump)
     scene.save(name)
 

@@ -60,7 +60,7 @@ public final class ProcessPorts {
         var level = be.getLevel();
         if (level == null || !plant(be) || face == null) return null;
         var pos = be.getBlockPos();
-        if (state.getBlock() instanceof IRotate rotation && !(be instanceof GeneratingKineticBlockEntity)
+        if (state.getBlock() instanceof IRotate rotation && (!(be instanceof GeneratingKineticBlockEntity) || be instanceof net.createkombinat.block.entity.CentrifugalTurbomachineBlockEntity)
             && rotation.hasShaftTowards(level, pos, state, face)) return Kind.SHAFT;
         if (be instanceof FluidPipeBlockEntity) return null;
         if (be instanceof net.createkombinat.block.entity.ForcedDraftCoolerPortBlockEntity cooler) return cooler.role(face);

@@ -4570,14 +4570,14 @@
     "zh_cn": "高压气体从顶部切向口进入。反转流向前先排空内部两个储罐，机器会自动切换至膨胀模式。"
   },
   "centrifugal_expansion.exhaust": {
-    "en_us": "The gas leaves at the axial eye on the front face of the centre block, one pressure step lower and colder. Take it away with a pipe or pump.",
-    "ja_jp": "ガスは中央ブロックの前面の軸方向のアイから、圧力が1段下がって冷えた状態で出ます。配管やポンプで取り出します。",
-    "zh_cn": "气体从中央方块正面的轴向叶轮眼排出，压力降低一级并且温度更低，用管道或泵取走。"
+    "en_us": "The gas exits through the center of the front face at a lower pressure. Use a pipe or pump to take it away.",
+    "ja_jp": "ガスは圧力が1段下がって正面中央から出ます。配管やポンプで取り出します。",
+    "zh_cn": "气体降压一级后从正面中央排出。使用管道或泵将其送走。"
   },
   "centrifugal_expansion.shaft": {
-    "en_us": "A Create shaft, cogwheel or motor joins the back face of the casing directly, at the rotor centre, and the turbine runs only while the network turns it at 16 RPM or more. It gives the work back: the drive lowers the stress load of the shaft network.",
-    "ja_jp": "ケーシング背面の中心、ローターの軸の位置に、Createのシャフト・歯車・モーターを直接つなぎます。ネットワークが16 RPM以上で回している間だけ動作します。動力は返され、軸のネットワークの応力負荷が減ります。",
-    "zh_cn": "机械动力的传动轴、齿轮或电机直接连接在蜗壳背面的转子中心，只有网络以16 RPM以上带动时涡轮才会运转。它会返还动力：驱动端会减小轴网络的应力负载。"
+    "en_us": "Connect a shaft or cogwheel to the center of the back face. Expanding gas starts the shaft without a motor.",
+    "ja_jp": "背面中央にシャフトや歯車をつなぎます。高圧ガスが膨張すると、モーターなしで軸が回り始めます。",
+    "zh_cn": "将传动轴或齿轮连接到背面中央。高压气体膨胀时，无需电机即可带动转轴。"
   },
   "centrifugal_expansion.cooling": {
     "en_us": "The gas cools by the work the shaft takes, best when the rotor turns near its optimal speed, and it may condense. With no other load on the network the gas is only throttled and does not cool.",
@@ -4585,9 +4585,9 @@
     "zh_cn": "气体按轴所取走的功降温，转子转速接近最佳转速时降温最多，还可能冷凝。网络上没有其他负载时，气体只是节流，不会降温。"
   },
   "centrifugal_expansion.power": {
-    "en_us": "The turbine gives power back only as far as the shaft network takes it, so the recovered power stays below what the gas could give.",
-    "ja_jp": "タービンは、軸のネットワークが受け取れる分だけ動力を返します。回収できる動力はガスが出せる分より小さくなります。",
-    "zh_cn": "涡轮只会返还轴网络实际吸收的那部分动力，因此回收的功率低于气体所能提供的功率。"
+    "en_us": "The rear shaft drives connected machines. Keep high-pressure gas flowing and the front exhaust clear to sustain rotation.",
+    "ja_jp": "背面の軸から他の機械に動力を送れます。運転を続けるには、高圧ガスを供給し、正面から排気してください。",
+    "zh_cn": "背面的轴可驱动其他机器。持续供给高压气体并保持正面排气通畅，即可维持转动。"
   },
   "centrifugal_expansion.setting": {
     "en_us": "Goggles show the status, the gas inside, the rotor efficiency and the recovered shaft power, and why the machine stopped.",

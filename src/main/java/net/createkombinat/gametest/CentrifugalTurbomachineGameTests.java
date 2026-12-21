@@ -288,8 +288,8 @@ public class CentrifugalTurbomachineGameTests {
         h.runAfterDelay(16, () -> {
             var drive = (com.simibubi.create.content.kinetics.base.KineticBlockEntity) h.getLevel().getBlockEntity(cell(h, CENTRE, Direction.NORTH, 0, 0, 0));
             h.assertTrue(machine.work() > 0 && machine.status().equals("expanding"), "It expands: " + machine.status());
-            h.assertTrue(drive.calculateStressApplied() < 0, "The drive eye has a negative stress impact: " + drive.calculateStressApplied());
-            h.assertTrue(drive.hasNetwork() && drive.getOrCreateNetwork().getActualStressOf(drive) < 0, "The network counts the recovered power");
+            h.assertTrue(drive.calculateStressApplied() == 0, "Expansion has no applied stress: " + drive.calculateStressApplied());
+            h.assertTrue(drive.hasNetwork() && drive.getOrCreateNetwork().sources.containsKey(drive) && drive.getOrCreateNetwork().getActualCapacityOf(drive) > 0, "The network counts the recovered power");
             h.assertTrue(machine.work() < machine.available(), "The shaft takes only what the fans draw: " + machine.work() + " of " + machine.available());
             h.succeed();
         });
@@ -305,13 +305,135 @@ public class CentrifugalTurbomachineGameTests {
         double[] seen = new double[6];
         h.onEachTick(() -> {
             if (seen[0] == 0 && compressor.flow() > 0) { seen[0] = compressorDrive.calculateStressApplied() * 128; seen[1] = compressor.flow(); }
-            if (seen[2] == 0 && turbine.flow() > 0) { seen[2] = -turbineDrive.calculateStressApplied() * 128; seen[3] = turbine.available() / CentrifugalTurbomachineBlockEntity.WATTS_PER_SU; seen[4] = turbine.flow(); }
+            if (seen[2] == 0 && turbine.flow() > 0) { seen[2] = turbine.work() / CentrifugalTurbomachineBlockEntity.WATTS_PER_SU; seen[3] = turbine.available() / CentrifugalTurbomachineBlockEntity.WATTS_PER_SU; seen[4] = turbine.flow(); }
         });
         h.runAfterDelay(40, () -> {
             LOGGER.info("TURBO_DATA energy compressor_SU={} expander_returned_SU={} compressor_SU_per_mB={} expander_available_SU_per_mB={}", seen[0], seen[2], seen[0] / seen[1], seen[3] / seen[4]);
             h.assertTrue(seen[0] > 0 && seen[2] > 0, "Both machines run: " + compressor.status() + " " + turbine.status());
             h.assertTrue(seen[0] > seen[2], "The compressor draws more shaft power than the expander returns: " + seen[0] + " vs " + seen[2]);
             h.assertTrue(seen[0] / seen[1] > seen[3] / seen[4], "Per mB the expansion cannot recover what the compression took: " + seen[0] / seen[1] + " vs " + seen[3] / seen[4]);
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = "test_fractionation", timeoutTicks = 100)
+    public static void reverseGasStartsAndDrivesAFanThenStops(GameTestHelper h) {
+        var machine = build(h, CENTRE, Direction.NORTH, false);
+        load(h, CENTRE, Direction.NORTH);
+        BlockPos fanPos = cell(h, CENTRE, Direction.NORTH, 1, 0, 1);
+        var fan = (com.simibubi.create.content.kinetics.base.KineticBlockEntity) h.getLevel().getBlockEntity(fanPos);
+        h.runAfterDelay(10, () -> {
+            h.assertTrue(machine.getSpeed() == 0 && fan.getSpeed() == 0, "There is no motor or rotation");
+            feed(h, CENTRE, Direction.NORTH, 40);
+        });
+        h.runAfterDelay(14, () -> {
+            h.assertTrue(machine.isSource() && !machine.hasSource() && machine.getSpeed() != 0, "Reverse gas alone starts the rotor");
+            h.assertTrue(fan.getSpeed() != 0 && machine.work() > 0, "The turbine alone drives the actual fan");
+            h.assertTrue(machine.getOrCreateNetwork().getActualCapacityOf(machine) > 0, "Create registers the turbine's capacity");
+            h.assertTrue(machine.inlet().getFluidAmount() + machine.outlet().getFluidAmount() == 40, "Gas is conserved");
+            h.assertTrue(machine.inlet().kelvin() < 299, "The shaft work cools the exhaust");
+        });
+        h.runAfterDelay(40, () -> {
+            h.assertTrue(machine.outlet().isEmpty() && machine.work() == 0 && !machine.isSource(), "Exhausted feed removes capacity");
+            h.assertTrue(machine.getSpeed() == 0 && fan.getSpeed() == 0, "The disconnected-from-power network stops");
+            eyePort(h, CENTRE, Direction.NORTH).drain(1000, FluidAction.EXECUTE);
+            h.assertTrue(eyePort(h, CENTRE, Direction.NORTH).fill(air(40), FluidAction.EXECUTE) == 40, "Forward feed restores compression");
+        });
+        h.runAfterDelay(50, () -> {
+            h.assertTrue(!machine.expanding() && machine.getSpeed() == 0 && machine.outlet().isEmpty(), "Compression cannot drive itself");
+            drive(h, CENTRE, Direction.NORTH, 128);
+        });
+        h.runAfterDelay(75, () -> {
+            h.assertTrue(!machine.outlet().isEmpty() && !machine.isSource(), "External power resumes compression");
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = "test_fractionation", timeoutTicks = 100)
+    public static void blockedExpanderLosesCapacityAndRestartsWhenDrained(GameTestHelper h) {
+        var machine = build(h, CENTRE, Direction.NORTH, false);
+        load(h, CENTRE, Direction.NORTH);
+        var fan = (com.simibubi.create.content.kinetics.base.KineticBlockEntity) h.getLevel().getBlockEntity(cell(h, CENTRE, Direction.NORTH, 1, 0, 1));
+        h.runAfterDelay(10, () -> feed(h, CENTRE, Direction.NORTH, 100));
+        h.runAfterDelay(15, () -> {
+            h.assertTrue(fan.getSpeed() != 0, "The gas drives the fan first");
+            machine.inlet().fill(air(machine.inlet().getCapacity() * 2), FluidAction.EXECUTE);
+        });
+        h.runAfterDelay(25, () -> {
+            h.assertTrue(machine.status().equals("output") && !machine.isSource() && fan.getSpeed() == 0, "A full product tank stops the turbine: " + machine.status() + ", source=" + machine.isSource() + ", fan=" + fan.getSpeed() + ", space=" + machine.inlet().getSpace());
+            int retained = machine.outlet().getFluidAmount();
+            h.assertTrue(retained > 0, "Blocked gas remains in the feed tank");
+            var access = h.getLevel().registryAccess();
+            machine.loadWithComponents(machine.saveWithFullMetadata(access), access);
+            h.assertTrue(machine.outlet().getFluidAmount() == retained && !machine.isSource(), "Reload preserves blocked gas without generation");
+        });
+        h.runAfterDelay(35, () -> {
+            h.assertTrue(fan.getSpeed() == 0 && machine.work() == 0, "Reload cannot generate against a blocked exhaust");
+            eyePort(h, CENTRE, Direction.NORTH).drain(Integer.MAX_VALUE, FluidAction.EXECUTE);
+        });
+        h.runAfterDelay(40, () -> {
+            h.assertTrue(machine.isSource() && fan.getSpeed() != 0, "Draining the exhaust restarts the rotor");
+            h.getLevel().destroyBlock(cell(h, CENTRE, Direction.NORTH, 1, 0, 0), false);
+        });
+        h.runAfterDelay(50, () -> {
+            h.assertTrue(h.getLevel().getBlockEntity(h.absolutePos(CENTRE)) == null && fan.getSpeed() == 0, "Dismantling removes the generating source");
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = "test_fractionation", timeoutTicks = 100)
+    public static void activeExpanderReloadRevalidatesItsFuel(GameTestHelper h) {
+        var original = build(h, CENTRE, Direction.NORTH, false);
+        load(h, CENTRE, Direction.NORTH);
+        var level = h.getLevel();
+        BlockPos pos = h.absolutePos(CENTRE);
+        var fan = (com.simibubi.create.content.kinetics.base.KineticBlockEntity) level.getBlockEntity(cell(h, CENTRE, Direction.NORTH, 1, 0, 1));
+        h.runAfterDelay(10, () -> feed(h, CENTRE, Direction.NORTH, 100));
+        h.runAfterDelay(15, () -> {
+            h.assertTrue(original.isSource() && fan.getSpeed() != 0, "The original source runs");
+            var saved = original.saveWithFullMetadata(level.registryAccess());
+            int amount = original.outlet().getFluidAmount();
+            original.onChunkUnloaded();
+            h.assertTrue(fan.getSpeed() == 0, "Unloading withdraws the source from the still-loaded fan");
+            level.removeBlockEntity(pos);
+            var restored = new CentrifugalTurbomachineBlockEntity(pos, level.getBlockState(pos));
+            restored.loadWithComponents(saved, level.registryAccess());
+            level.setBlockEntity(restored);
+            h.assertTrue(restored.outlet().getFluidAmount() == amount && restored.calculateAddedStressCapacity() == 0, "The saved gas remains but capacity must be earned again");
+        });
+        h.runAfterDelay(25, () -> {
+            var restored = (CentrifugalTurbomachineBlockEntity) level.getBlockEntity(pos);
+            h.assertTrue(restored.isSource() && fan.getSpeed() != 0 && restored.work() > 0, "The restored machine resumes processing and driving");
+            restored.outlet().drain(Integer.MAX_VALUE, FluidAction.EXECUTE);
+        });
+        h.runAfterDelay(35, () -> {
+            var restored = (CentrifugalTurbomachineBlockEntity) level.getBlockEntity(pos);
+            h.assertTrue(!restored.isSource() && fan.getSpeed() == 0, "No saved energy remains after the gas is gone");
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = "test_fractionation", timeoutTicks = 100)
+    public static void expanderSharesAndTakesOverAnExternallyDrivenNetwork(GameTestHelper h) {
+        var machine = settled(h, CENTRE, Direction.NORTH, 128, 20, true);
+        var level = h.getLevel();
+        BlockPos motorPos = cell(h, CENTRE, Direction.NORTH, 0, 0, 2);
+        var fan = (com.simibubi.create.content.kinetics.base.KineticBlockEntity) level.getBlockEntity(cell(h, CENTRE, Direction.NORTH, 1, 0, 1));
+        h.runAfterDelay(12, () -> {
+            h.assertTrue(machine.hasSource() && machine.isSource() && fan.getSpeed() != 0, "Gas supplies capacity alongside the existing motor");
+            h.assertTrue(Math.abs(machine.getGeneratedSpeed()) == 128, "The turbine respects the motor speed");
+        });
+        h.runAfterDelay(20, () -> {
+            h.assertTrue(!machine.isSource() && machine.hasSource() && fan.getSpeed() != 0, "Dry turbine withdraws only its own capacity");
+            h.assertTrue(!machine.getOrCreateNetwork().sources.containsKey(machine), "No dry turbine source remains in the motor network");
+            feed(h, CENTRE, Direction.NORTH, 100);
+        });
+        h.runAfterDelay(24, () -> {
+            h.assertTrue(machine.isSource(), "Refilling restores capacity");
+            level.destroyBlock(motorPos, false);
+        });
+        h.runAfterDelay(30, () -> {
+            h.assertTrue(!machine.hasSource() && machine.isSource() && fan.getSpeed() != 0, "Gas takes over after motor removal");
             h.succeed();
         });
     }

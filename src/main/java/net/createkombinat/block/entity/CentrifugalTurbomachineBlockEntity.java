@@ -3,7 +3,7 @@ package net.createkombinat.block.entity;
 import java.util.List;
 import java.util.Locale;
 import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
-import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
+import com.simibubi.create.content.kinetics.base.GeneratingKineticBlockEntity;
 import net.createkombinat.block.CentrifugalTurbomachineBlock;
 import net.createkombinat.client.GoggleSpec;
 import net.createkombinat.chemistry.Moles;
@@ -28,7 +28,7 @@ import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 
 /** The controller of a reversible centrifugal gas compressor, in the middle of its 3x3x1 cells: the Create shaft on its back face drives it. The compressor takes gas at its eye and nozzle and delivers it at the discharge at a pressure ratio set by the rotor speed; the turbine takes gas at its inlet and lets it out one step lower at the exhaust, cooled by the work the shaft network takes, and gives the shaft that work back. */
-public class CentrifugalTurbomachineBlockEntity extends KineticBlockEntity implements IHaveGoggleInformation, GoggleSpec.Source {
+public class CentrifugalTurbomachineBlockEntity extends GeneratingKineticBlockEntity implements IHaveGoggleInformation, GoggleSpec.Source {
     public static final int MIN_RPM = 16, INLET_VOLUME = 1000, OUTLET_VOLUME = 250;
     public static final double FLOW_PER_RPM = .05, WATTS_PER_SU = LargeFlywheelBlockEntity.WATTS_PER_SU;
     public static final double MAX_RATIO = 16, MIN_RATIO = 1.05, SLIP = .9, ETA_C = .8, ETA_MAX = .85, V_OPT = .7;
@@ -41,10 +41,10 @@ public class CentrifugalTurbomachineBlockEntity extends KineticBlockEntity imple
     private boolean expand, legacyInventory;
     private String status = "speed";
     private int flow, pressureCredit;
-    private float load;
+    private float load, generatedSpeed, generatedCapacity;
     private double work, ratio, efficiency, available;
     private boolean dirty, suppressDrop;
-    private long lastSync = -20;
+    private long lastSync = -20, startAfter;
 
     public CentrifugalTurbomachineBlockEntity(BlockPos pos, BlockState state) {
         super(CETurbomachine.CONTROLLER_ENTITY.get(), pos, state);
@@ -107,7 +107,46 @@ public class CentrifugalTurbomachineBlockEntity extends KineticBlockEntity imple
         return Math.max(0, total);
     }
 
-    /** The load the machine puts on its shaft network: negative while the expander gives shaft work back. */
+    /** Share the load between expanders offering power on this shaft. Other
+     * sources can meet the remaining demand, as in the externally driven case. */
+    private double expansionDemand(double offered) {
+        if (!hasNetwork() || offered <= 0) return 0;
+        var network = getOrCreateNetwork();
+        double otherCapacity = 0, otherExpansion = 0;
+        for (var source : network.sources.keySet()) {
+            if (source == this) continue;
+            double power = network.getActualCapacityOf(source) * WATTS_PER_SU;
+            otherCapacity += power;
+            if (source instanceof CentrifugalTurbomachineBlockEntity) otherExpansion += power;
+        }
+        double requested = demand() * WATTS_PER_SU;
+        if (requested > offered + otherCapacity) return 0; // overloaded shaft does no work
+        return requested * offered / (offered + otherExpansion);
+    }
+
+    @Override public float getGeneratedSpeed() { return generatedSpeed; }
+
+    @Override public float calculateAddedStressCapacity() { return lastCapacityProvided = generatedCapacity; }
+
+    /** Publish only the capacity of the gas processed in this tick. Keep Create's
+     * source and network bookkeeping in sync even when the shaft speed is unchanged. */
+    private void generate(float speed, float capacity) {
+        if (generatedSpeed == speed && generatedCapacity == capacity) return;
+        if (speed == 0 && hasNetwork()) {
+            var network = getOrCreateNetwork();
+            network.updateCapacityFor(this, 0);
+            network.sources.remove(this);
+        }
+        boolean speedChanged = generatedSpeed != speed;
+        generatedSpeed = speed;
+        generatedCapacity = capacity;
+        if (speedChanged && (speed != 0 || !hasSource())) updateGeneratedRotation();
+        else if (hasNetwork() && speed != 0) notifyStressCapacityChange(calculateAddedStressCapacity());
+        if (speed == 0) lastCapacityProvided = 0;
+        changed();
+    }
+
+    /** The compressor draws positive stress; the expander supplies capacity. */
     @Override public float calculateStressApplied() { return lastStressApplied = load; }
 
     private boolean empty() { return inlet.isEmpty() && outlet.isEmpty(); }
@@ -122,9 +161,11 @@ public class CentrifugalTurbomachineBlockEntity extends KineticBlockEntity imple
         int accepted = tank.fill(stack, action);
         if (action.execute() && accepted > 0 && (expand != reverse || legacyInventory)) {
             expand = reverse;
+            if (reverse && level != null) startAfter = level.getGameTime() + 2;
             legacyInventory = false;
             pressureCredit = 0;
             setLoad(0);
+            generate(0, 0);
             changed();
         }
         return accepted;
@@ -162,6 +203,9 @@ public class CentrifugalTurbomachineBlockEntity extends KineticBlockEntity imple
         if (level instanceof ServerLevel server) {
             var facing = getBlockState().getValue(CentrifugalTurbomachineBlock.FACING);
             CentrifugalTurbomachineBlock.removeLegacy(server, worldPosition, facing);
+            // Saved rotation identifies the old source for Create's unloaded-capacity
+            // accounting. Revoke it until a new gas batch has actually been processed.
+            generate(0, 0);
         }
     }
 
@@ -182,6 +226,7 @@ public class CentrifugalTurbomachineBlockEntity extends KineticBlockEntity imple
         status = reason;
         ProductionMonitor.limitedBy(this, reason);
         setLoad(0);
+        generate(0, 0);
     }
 
     private void step() {
@@ -198,7 +243,7 @@ public class CentrifugalTurbomachineBlockEntity extends KineticBlockEntity imple
             idle("feed");
             return;
         }
-        if (getSpeed() == 0) {
+        if ((!expand && getSpeed() == 0) || (expand && getTheoreticalSpeed() == 0 && level.getGameTime() < startAfter)) {
             pressureCredit = 0;
             idle("speed");
             return;
@@ -222,7 +267,7 @@ public class CentrifugalTurbomachineBlockEntity extends KineticBlockEntity imple
     private void pass(boolean compress) {
         var feedTank = compress ? inlet : outlet;
         var product = compress ? outlet : inlet;
-        double rpm = Math.abs(getSpeed());
+        double rpm = Math.abs(compress ? getSpeed() : getTheoreticalSpeed());
         if (feedTank.isEmpty()) { pressureCredit = 0; idle(rpm < MIN_RPM ? "speed" : "feed"); return; }
         var gas = feedTank.getFluid();
         var step = Compression.change(gas, compress);
@@ -230,7 +275,7 @@ public class CentrifugalTurbomachineBlockEntity extends KineticBlockEntity imple
         double maxRpm = com.simibubi.create.infrastructure.config.AllConfigs.server().kinetics.maxRotationSpeed.get();
         int maximum = capacityAt(maxRpm);
         ProductionMonitor.plan(this, maximum * 20d, 0, 0);
-        if (rpm < MIN_RPM) { idle("speed"); return; }
+        if (compress && rpm < MIN_RPM) { idle("speed"); return; }
         double kelvin = feedTank.kelvin(), p1 = FluidState.pascal(gas);
         double cp = FluidThermal.properties(gas).joulesPerKilogramKelvin();
         double exponent = 1 - 1 / gamma(gas, cp);
@@ -248,13 +293,27 @@ public class CentrifugalTurbomachineBlockEntity extends KineticBlockEntity imple
             // Expansion leaves at the temperature the work taken by the shaft network allows, which may condense the gas.
             drop = cp * kelvin * (1 - Math.pow(FluidState.pascal(step.prototype()) / p1, exponent));
             if (!(drop > 0)) { idle("feed"); return; }
+            // A free rotor starts at its best-efficiency speed. A coupled rotor
+            // follows the existing shaft direction and speed.
+            if (rpm == 0) {
+                rpm = Math.min(maxRpm, Math.max(MIN_RPM, Math.round(Math.sqrt(2 * drop) * V_OPT * 60 / (2 * Math.PI * ROTOR_RADIUS))));
+                tip = 2 * Math.PI * ROTOR_RADIUS * rpm / 60;
+            }
+            if (rpm < MIN_RPM) { idle("speed"); return; }
             eta = ETA_MAX * Math.max(0, 1 - Math.pow(tip / Math.sqrt(2 * drop) / V_OPT - 1, 2));
-            demand = demand() * WATTS_PER_SU;
         }
         int capacity = capacityAt(rpm);
         pressureCredit = (int) Math.min(capacity + (long) change.consumed() - 1, pressureCredit + (long) capacity);
         int feed = Math.min(feedTank.getFluidAmount(), pressureCredit);
         if (!compress) {
+            // Establish the shaft topology before measuring its load. The initial
+            // source advertises zero capacity until the batch has been accepted.
+            if (generatedSpeed == 0 && eta > 0 && feed >= change.consumed()
+                && change.fitting(change.batches(feed), product, kelvin, Double.NaN) > 0) {
+                float signed = getTheoreticalSpeed() == 0 ? (float) rpm : getTheoreticalSpeed();
+                generate(signed, 0);
+            }
+            demand = expansionDemand(feed * massPerMb * eta * drop);
             // A two-phase feed brings its liquid along: its latent heat is cold the outlet keeps, so the outlet's liquid share counts it on top of the shaft work.
             wet = net.createkombinat.thermal.TwoPhase.is(feedTank.getFluidInTank(0)) ? (1 - net.createkombinat.thermal.TwoPhase.share(feedTank.getFluidInTank(0))) * FluidState.latentMolar(gas) / FluidMaterials.molarMass(gas) / cp : 0;
             kelvin = cooled(kelvin - wet, cp, eta * drop, demand, feed * massPerMb);
@@ -273,6 +332,7 @@ public class CentrifugalTurbomachineBlockEntity extends KineticBlockEntity imple
             // transfer ratio. Recheck the exact quantity and destination before draining.
             while (n < feed) {
                 feed = n;
+                demand = expansionDemand(n * massPerMb * eta * drop);
                 change = Throttle.transfer(gas, cooled(feedTank.kelvin() - wet, cp, eta * drop, demand, n * massPerMb), FluidState.pascal(step.prototype()));
                 kelvin = Throttle.kelvin(change);
                 quality = Throttle.quality(change.prototype());
@@ -287,8 +347,11 @@ public class CentrifugalTurbomachineBlockEntity extends KineticBlockEntity imple
             this.available = massFlow * eta * drop;
             work = Math.min(this.available, demand);
         }
-        // The expander gives back the work its shaft network takes as a negative stress impact: Create only counts capacity from speed sources.
-        setLoad((float) ((compress ? work : -work) / WATTS_PER_SU / rpm));
+        setLoad(compress ? (float) (work / WATTS_PER_SU / rpm) : 0);
+        if (!compress && this.available > 0) {
+            float signed = getTheoreticalSpeed() == 0 ? (float) rpm : getTheoreticalSpeed();
+            generate(signed, (float) (this.available / WATTS_PER_SU / rpm));
+        } else if (!compress) generate(0, 0);
         if (compress && isOverStressed()) { work = 0; status = "power"; ProductionMonitor.limitedBy(this, status); return; }
         ratio = pressureRatio;
         efficiency = eta;
@@ -300,8 +363,16 @@ public class CentrifugalTurbomachineBlockEntity extends KineticBlockEntity imple
         status = compress ? "running" : "expanding";
     }
 
+    @Override public void onChunkUnloaded() {
+        // An unloaded rotor cannot process gas. Withdraw its contribution from
+        // any still-loaded part of the shaft network before Create marks it unloaded.
+        if (level != null && !level.isClientSide) generate(0, 0);
+        super.onChunkUnloaded();
+    }
+
     /** Gas still inside escapes when the machine is broken. */
     public void release() {
+        generate(0, 0);
         if (level instanceof ServerLevel server && (!inlet.isEmpty() || !outlet.isEmpty()))
             server.sendParticles(ParticleTypes.CLOUD, worldPosition.getX() + .5, worldPosition.getY() + .5, worldPosition.getZ() + .5, 24, .8, .8, .8, .02);
         net.createkombinat.safety.ToxicGas.release(level, worldPosition, inlet.getFluid().copy());
@@ -328,8 +399,10 @@ public class CentrifugalTurbomachineBlockEntity extends KineticBlockEntity imple
         tag.put("Inlet", inlet.writeToNBT(lookup, new CompoundTag()));
         tag.put("Outlet", outlet.writeToNBT(lookup, new CompoundTag()));
         tag.putBoolean("Expand", expand);
+        tag.putFloat("GeneratedSpeed", generatedSpeed);
         tag.putBoolean("LegacyInventory", legacyInventory);
         if (!clientPacket) return;
+        tag.putFloat("GeneratedCapacity", generatedCapacity);
         tag.putString("Status", status);
         tag.putInt("Flow", flow);
         tag.putDouble("Work", work);
@@ -343,10 +416,18 @@ public class CentrifugalTurbomachineBlockEntity extends KineticBlockEntity imple
         inlet.readFromNBT(lookup, tag.getCompound("Inlet"));
         outlet.readFromNBT(lookup, tag.getCompound("Outlet"));
         expand = tag.getBoolean("Expand");
+        generatedSpeed = tag.getFloat("GeneratedSpeed");
+        if (!clientPacket) {
+            generatedCapacity = 0;
+            load = 0;
+            work = available = 0;
+            flow = pressureCredit = 0;
+        }
         // Split-era saves had no mode flag. Preserve both physical inventories and
         // let pipes evacuate them before accepting a new direction.
         legacyInventory = needsLegacyDrain(tag, !empty());
         if (!clientPacket) return;
+        generatedCapacity = tag.getFloat("GeneratedCapacity");
         status = tag.getString("Status");
         flow = tag.getInt("Flow");
         work = tag.getDouble("Work");
