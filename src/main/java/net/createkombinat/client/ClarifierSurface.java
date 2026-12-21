@@ -11,8 +11,9 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 
 final class ClarifierSurface {
     private static final float[] R = {0, .25f, .45f, .65f, 1};
-    private static final float[] CLOUD = {1, 1, .72f, .35f, 0};
-    private static final int[] ALPHA = {255, 255, 230, 204, 153};
+    private static final int TOP_RINGS = 12;
+    private static final int MILK = 0xc8beb2;
+    private static final int TAN = 0xb5aba0;
     private static final float[] BED_WAVE = {0, .7f, 1, .6f, 0};
     private static final Map<Integer, ClarifierSurface> SHAPES = new HashMap<>();
     private record Point(float x, float z, float cos, float sin) {
@@ -25,8 +26,19 @@ final class ClarifierSurface {
         }
     }
     private record Edge(Point a, Point b) { }
+    private record TopPoint(float x, float z, float radius, float cos, float sin, int suspended) {
+        static TopPoint of(Point point, float scale, float gradientRadius) {
+            float x = point.x * scale, z = point.z * scale;
+            double r = Math.hypot(x, z) / gradientRadius;
+            double theta = 3 * Math.atan2(point.z, point.x) - 3.25 * Math.PI * r;
+            float radius = (float) Math.min(1, r);
+            return new TopPoint(x, z, radius, (float) Math.cos(theta), (float) Math.sin(theta),
+                blend(MILK, TAN, radius, 255));
+        }
+    }
 
     private final Edge[] edges;
+    private final TopPoint[] top;
     private final float uvScale;
 
     static ClarifierSurface of(int width) {
@@ -46,6 +58,17 @@ final class ClarifierSurface {
             if (!WetProcessStructure.interior(x, z + 1, width)) edge(outline, l, s, r, s);
         }
         edges = outline.toArray(Edge[]::new);
+        // A common circular radius keeps the gradient independent of the stepped wall.
+        float gradientRadius = width / 2f - 1.5625f;
+        top = new TopPoint[edges.length * (TOP_RINGS + 1) * 2];
+        int index = 0;
+        for (Edge edge : edges) {
+            for (int ring = 0; ring <= TOP_RINGS; ring++) {
+                float scale = (float) ring / TOP_RINGS;
+                top[index++] = TopPoint.of(edge.a, scale, gradientRadius);
+                top[index++] = TopPoint.of(edge.b, scale, gradientRadius);
+            }
+        }
     }
 
     private void edge(List<Edge> outline, float ax, float az, float bx, float bz) {
@@ -77,32 +100,37 @@ final class ClarifierSurface {
     }
 
     void drawTop(VertexConsumer vc, PoseStack.Pose pose, TextureAtlasSprite sprite, float y,
-                 float phase, float angle, int water, int slurry, float density, int light, int overlay) {
-        float cos = (float) Math.cos(phase), sin = (float) Math.sin(phase);
-        float u = (float) Math.cos(Math.toRadians(angle)), v = (float) Math.sin(Math.toRadians(angle));
-        int inner = color(water, slurry, 0, density);
-        for (int ring = 0; ring < R.length - 1; ring++) {
-            int outer = color(water, slurry, ring + 1, density);
-            for (Edge edge : edges) {
-                topVertex(vc, pose, sprite, edge.a, ring, y, cos, sin, u, v, density, inner, light, overlay);
-                topVertex(vc, pose, sprite, edge.a, ring + 1, y, cos, sin, u, v, density, outer, light, overlay);
-                topVertex(vc, pose, sprite, edge.b, ring + 1, y, cos, sin, u, v, density, outer, light, overlay);
-                topVertex(vc, pose, sprite, edge.b, ring, y, cos, sin, u, v, density, inner, light, overlay);
+                 float phase, float angle, int water, float density, int light, int overlay) {
+        float rotation = (float) Math.toRadians(angle);
+        float u = (float) Math.cos(rotation), v = (float) Math.sin(rotation);
+        // The phase advances independently of the scraper and sends the wisps outward.
+        float wavePhase = phase;
+        float cos = (float) Math.cos(wavePhase), sin = (float) Math.sin(wavePhase);
+        for (int edge = 0; edge < top.length; edge += (TOP_RINGS + 1) * 2) {
+            for (int ring = 0; ring < TOP_RINGS; ring++) {
+                int i = edge + ring * 2;
+                topVertex(vc, pose, sprite, top[i], y, cos, sin, u, v, water, density, light, overlay);
+                topVertex(vc, pose, sprite, top[i + 2], y, cos, sin, u, v, water, density, light, overlay);
+                topVertex(vc, pose, sprite, top[i + 3], y, cos, sin, u, v, water, density, light, overlay);
+                topVertex(vc, pose, sprite, top[i + 1], y, cos, sin, u, v, water, density, light, overlay);
             }
-            inner = outer;
         }
     }
 
-    private void topVertex(VertexConsumer vc, PoseStack.Pose pose, TextureAtlasSprite sprite, Point point,
-                           int ring, float y, float cos, float sin, float u, float v, float density, int color, int light, int overlay) {
-        // Move the cloudy transition between the fixed opaque core and the fixed outer rings.
-        float radius = R[ring] + (ring == 2 ? .045f * density * point.wave(cos, sin) : 0);
-        vertex(vc, pose, sprite, point, radius, y, u, v, color, light, overlay);
-    }
-
-    private static int color(int water, int slurry, int ring, float density) {
-        int alpha = Math.round(153 + (ALPHA[ring] - 153) * density);
-        return blend(water, slurry, CLOUD[ring] * density, alpha);
+    private void topVertex(VertexConsumer vc, PoseStack.Pose pose, TextureAtlasSprite sprite, TopPoint point,
+                           float y, float cos, float sin, float u, float v, int water, float density, int light, int overlay) {
+        float r = point.radius;
+        float wave = point.cos * cos - point.sin * sin;
+        float t = Math.clamp((r - .22f) / .78f, 0f, 1f);
+        float cloud = 1 - t + 1.55f * t * (1 - t) * wave;
+        float opacity = Math.min(1, (1 - r) / .75f);
+        int alpha = Math.round(153 + 102 * opacity * density);
+        int color = blend(water, point.suspended, Math.clamp(cloud, 0f, 1f) * density, alpha);
+        float x = point.x, z = point.z;
+        float flowScale = uvScale * (1 - .36f * density * r * (1 - r) * wave);
+        float texU = .5f + flowScale * (x * u - z * v), texV = .5f + flowScale * (z * u + x * v);
+        vc.addVertex(pose, .5f + x, y, .5f + z).setColor(color).setUv(sprite.getU(texU), sprite.getV(texV))
+            .setOverlay(overlay).setLight(light).setNormal(pose, 0, 1, 0);
     }
 
     private static int blend(int water, int slurry, float mix, int alpha) {

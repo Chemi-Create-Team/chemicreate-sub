@@ -24,6 +24,7 @@ import net.neoforged.neoforge.fluids.FluidStack;
 @EventBusSubscriber(modid = CreateKombinat.MOD_ID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public final class WetProcessRenderer extends KineticBlockEntityRenderer<WetProcessBlockEntity> {
     private static final ResourceLocation SLURRY_SPRITE = CreateKombinat.location("block/wet_processing/slurry_still");
+    private static final ResourceLocation CLOUD_SPRITE = CreateKombinat.location("block/wet_processing/clarifier_cloud");
     private static final PartialModel SHAFT = part("shaft"), BRIDGE = part("bridge"), SCRAPER = part("scraper"), WELL = part("feedwell");
     private static PartialModel part(String name) { return PartialModel.of(CreateKombinat.location("block/wet_processing/" + name)); }
     public static void init() { }
@@ -34,7 +35,6 @@ public final class WetProcessRenderer extends KineticBlockEntityRenderer<WetProc
         float time = AnimationTickHolder.getRenderTime(be.getLevel());
         float angle = (time * be.getSpeed() * 3 / 10) % 360;
         float depth = be.height() - 1.25f, bottom = 2 - be.height() + .125f;
-        draw(WELL, be, pose, buffers, light, 0, bottom + .35f, 0, 1, depth - .35f, 1, 0);
         draw(BRIDGE, be, pose, buffers, light, 0, .8f, 0, be.width(), 1, 1, angle);
         draw(SCRAPER, be, pose, buffers, light, 0, bottom + .15f, 0, be.width() - (be.width() % 2 == 0 ? 3 : 2), 1, 1, angle);
         draw(SHAFT, be, pose, buffers, light, 0, bottom, 0, 1, depth + .8f, 1, angle);
@@ -43,24 +43,30 @@ public final class WetProcessRenderer extends KineticBlockEntityRenderer<WetProc
         FluidStack heavy = be.tanks[1].getFluid();
         int amount = dirty.getAmount() + clear.getAmount() + heavy.getAmount();
         float fill = WetLiquidSurface.level(be, Math.min(1f, (float) amount / be.capacity()), partialTicks);
-        if (fill <= 0) return;
         float top = bottom + fill * depth;
+        float collarCenter = Math.clamp(top, bottom + .75f, .5f);
+        float lip = Math.min(.79f, Math.max(collarCenter + .25f, top + .04f));
+        float skirt = collarCenter - .3125f;
+        draw(WELL, be, pose, buffers, light, 0, bottom + .35f, 0, .75f, skirt - bottom - .35f, .75f, 0);
+        ClarifierFeedwell.draw(pose, buffers, skirt, lip, light, overlay);
+        if (fill <= 0) return;
         float bed = bottom + Math.min(.14f, Math.min(fill * depth * .8f, depth * heavy.getAmount() / be.capacity()
             + .125f * be.items.getStackInSlot(4).getCount() / 64));
         int sediment = 0xff000000 | WetLiquidSurface.tint(heavy, 0x594639);
         int water = dirty.isEmpty() && clear.isEmpty() ? sediment & 0xffffff : WetLiquidSurface.tint(clear, 0x91bdcf);
-        int slurry = dirty.isEmpty() ? water : WetLiquidSurface.tint(dirty, 0x876951);
         float density = Math.min(1f, dirty.getAmount() / (amount * .05f));
+        // Fine particles veil the floor before the first solid tailings item accumulates.
+        bed = Math.max(bed, bottom + Math.min(fill * depth * .5f, density / 64));
         float phase = (time % 240) * ((float) Math.PI * 2 / 240);
         var shape = ClarifierSurface.of(be.width());
-        var sprite = Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(SLURRY_SPRITE);
+        var atlas = Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS);
         pose.pushPose();pose.translate(.5, 0, .5);
         pose.mulPose(com.mojang.math.Axis.YP.rotationDegrees(-be.getBlockState().getValue(net.createkombinat.block.WetProcessDriveBlock.FACING).toYRot()));
         pose.translate(-.5, 0, -.5);
-        if (bed > bottom) shape.drawBed(buffers.getBuffer(RenderType.solid()), pose.last(), sprite, bed,
+        if (bed > bottom) shape.drawBed(buffers.getBuffer(RenderType.solid()), pose.last(), atlas.apply(SLURRY_SPRITE), bed,
             Math.min(.018f, (bed - bottom) * .25f), phase, sediment, light, overlay);
-        shape.drawTop(FluidRenderHelper.getFluidBuilder(buffers), pose.last(), sprite, top + .004f,
-            phase, angle, water, slurry, density, light, overlay);
+        shape.drawTop(FluidRenderHelper.getFluidBuilder(buffers), pose.last(), atlas.apply(CLOUD_SPRITE), top + .004f,
+            phase, angle, water, density, light, overlay);
         pose.popPose();
     }
     private static void draw(PartialModel model, WetProcessBlockEntity be, PoseStack pose, MultiBufferSource buffers, int light,
