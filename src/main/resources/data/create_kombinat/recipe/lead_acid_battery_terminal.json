@@ -2,8 +2,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": [
-    "C C",
-    "NBN"
+    "CRC",
+    "GLG",
+    "SNS"
   ],
   "key": {
     "C": {
@@ -12,8 +13,17 @@
     "N": {
       "item": "create_kombinat:nickel_ingot"
     },
-    "B": {
-      "item": "create_kombinat:lead_acid_battery_casing"
+    "R": {
+      "item": "minecraft:redstone"
+    },
+    "G": {
+      "item": "minecraft:glass"
+    },
+    "L": {
+      "item": "create_kombinat:lead_ingot"
+    },
+    "S": {
+      "item": "create_kombinat:stainless_steel_sheet"
     }
   },
   "result": {

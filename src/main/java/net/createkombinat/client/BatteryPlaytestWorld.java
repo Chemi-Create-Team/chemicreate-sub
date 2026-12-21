@@ -381,11 +381,9 @@ public final class BatteryPlaytestWorld {
         plant.sign(ground.east(8).north(), "石臼：方解石→蛍石50%");
     }
 
-    /** A solid box of casings with its terminal on top, a creative tank of its electrolyte piped to the terminal, and a creative battery wired to it. */
+    /** A standalone cell supplied by a creative fluid tank and wired to a creative battery. */
     private static void bank(ServerLevel level, BlockPos corner, double volts) {
-        var casing = CEBattery.LEAD_ACID_CASING.get().defaultBlockState();
-        for (int dx = 0; dx < 4; dx++) for (int dy = 0; dy < 2; dy++) for (int dz = 0; dz < 3; dz++) plant.put(corner.offset(dx, dy, dz), casing);
-        var terminal = corner.offset(1, 2, 1);
+        var terminal = corner.offset(1, 0, 1);
         plant.put(terminal, CEBattery.LEAD_ACID_TERMINAL.get().defaultBlockState());
         BANKS.add(terminal);
         wire(corner.offset(6, 0, 1), terminal, volts);
@@ -416,13 +414,15 @@ public final class BatteryPlaytestWorld {
                 device.acFrequency = 0;
                 var copper = CEERegistries.WIRE_TYPE.get(ResourceLocation.fromNamespaceAndPath("electroenergetics", "copper"));
                 var wiring = InfrastructureSavedData.load(l);
-                for (int node = 0; node < 2; node++) wiring.connect(new InWorldNode(node, battery), new InWorldNode(node, (BlockPos) wire[1]), copper);
+                boolean leadAcid = l.getBlockState((BlockPos) wire[1]).is(CEBattery.LEAD_ACID_TERMINAL.get());
+                for (int node = 0; node < 2; node++)
+                    wiring.connect(new InWorldNode(leadAcid ? 1 - node : node, battery), new InWorldNode(node, (BlockPos) wire[1]), copper);
             });
             if (serverTicks == 90) for (var later : LATER) part(level, (String) later[0], (Part) later[1]);
             if (serverTicks == RUN_TICKS) {
                 for (var terminal : BANKS) part(level, "電池の確認", l -> {
                     var bank = (BatteryTerminalBlockEntity) l.getBlockEntity(terminal);
-                    REPORT.put("bank " + terminal.toShortString(), bank.status() + ", casings " + bank.casings() + ", charge " + Math.round(bank.stateOfCharge() * 100) + "%");
+                    REPORT.put("bank " + terminal.toShortString(), bank.status() + ", charge " + Math.round(bank.stateOfCharge() * 100) + "%");
                 });
                 REPORT.put("ticks", serverTicks);
                 REPORT.put("pipeBlocks", plant.LINES.size());

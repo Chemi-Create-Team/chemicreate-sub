@@ -31,6 +31,7 @@ public class GoggleOverlayMixin {
 
     @WrapOperation(method = "renderOverlay", at = @At(value = "INVOKE", target = "Lcom/simibubi/create/api/equipment/goggles/IHaveGoggleInformation;addToGoggleTooltip(Ljava/util/List;Z)Z"))
     private static boolean createKombinat$indent(IHaveGoggleInformation goggles, List<Component> tooltip, boolean sneaking, Operation<Boolean> original) {
+        if (goggles instanceof net.createkombinat.block.entity.BatteryTerminalBlockEntity) return original.call(goggles, tooltip, sneaking);
         original.call(goggles, tooltip, sneaking);
         if (goggles instanceof BlockEntity source) ProcessGoggles.add(source, tooltip, sneaking);
         tooltip.replaceAll(line -> line.getString().isEmpty() || line.getString().startsWith(" ") ? line : Component.literal("    ").append(line));

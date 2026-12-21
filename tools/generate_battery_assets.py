@@ -134,63 +134,12 @@ def glass_pane(start, end, face):
             yield element
 
 
-def frame_box(start, end):
-    element = box(start, end, 'frame')
-    width, height, depth = (b - a for a, b in zip(start, end))
-    for face, data in element['faces'].items():
-        if face in ('up', 'down'):
-            data['uv'] = [0, 12, width / 2, 12 + min(depth / 2, 4)]
-        else:
-            span = width if face in ('north', 'south') else depth
-            data['uv'] = [0, 6, span / 2, 6 + min(height / 2, 5.5)]
-    return element
-
-
 def model(textures, elements, cutout=False):
     result = {'parent': 'minecraft:block/block', 'textures': textures, 'elements': elements}
     if cutout:
         result['render_type'] = 'minecraft:cutout'
         result['ambientocclusion'] = False
     return result
-
-
-def casing_model(lidded=False):
-    textures = {'particle': FRAME, 'frame': FRAME, 'glass': 'minecraft:block/glass',
-                **ELECTRODES, 'bus': METAL}
-    elements = []
-    # Two-pixel perimeter rims and four corner uprights.
-    for y in ((0,) if lidded else (0, 14)):
-        for z in (0, 14):
-            elements.append(frame_box((0, y, z), (16, y + 2, z + 2)))
-        for x in (0, 14):
-            elements.append(frame_box((x, y, 2), (x + 2, y + 2, 14)))
-    for x in (0, 14):
-        for z in (0, 14):
-            elements.append(frame_box((x, 2, z), (x + 2, 14, z + 2)))
-
-    # One exterior glass face per opening, so the clear pixels expose the electrodes.
-    for z, face in ((0, 'north'), (15, 'south')):
-        elements.extend(glass_pane((2, 2, z), (14, 14, z + 1), face))
-    for x, face in ((0, 'west'), (15, 'east')):
-        elements.extend(glass_pane((x, 2, 2), (x + 1, 14, 14), face))
-    elements.extend(glass_pane((2, 0, 2), (14, 1, 14), 'down'))
-    if not lidded:
-        elements.extend(glass_pane((2, 15, 2), (14, 16, 14), 'up'))
-
-    # Insulating seats hold twelve alternating plates. Each set has its own tab and bus.
-    for z in (4, 11):
-        elements.append(frame_box((2, 1, z), (14, 2, z + 1)))
-    for index, x, right in plate_positions():
-        material = 'positive' if index % 2 == 0 else 'negative'
-        z = 3 if index % 2 == 0 else 12
-        elements.append(plate_box((x, 2, 3), (right, 12, 13), material))
-        tab = box((x, 12, z), (right, 13, z + 1), material, ('north', 'south', 'west', 'east'))
-        for face in tab['faces'].values():
-            face['uv'] = [3, 8, 5, 10]
-        elements.append(tab)
-    for z in (3, 12):
-        elements.append(box((2, 13, z), (14, 14, z + 1), 'bus'))
-    return model(textures, elements, cutout=True)
 
 
 def slice_body(body, start, end):
@@ -254,29 +203,26 @@ def generate():
     for material, reference in ELECTRODES.items():
         path = A / 'textures' / (reference.split(':', 1)[1] + '.png')
         electrode_atlas(material == 'positive').save(path)
-    for part, block_model in (('casing', casing_model()), ('terminal', terminal_model())):
-        name = 'lead_acid_battery_' + part
-        reference = NS + 'block/' + name
-        if part == 'terminal':
-            pair = deepcopy(block_model)
-            pair['elements'] = []
-            for offset in (-4, 4):
-                for element in deepcopy(block_model['elements']):
-                    for key in ('from', 'to'):
-                        element[key][2] += offset
-                    if 'rotation' in element:
-                        element['rotation']['origin'][2] += offset
-                    pair['elements'].append(element)
-            write(A / 'models/block' / f'{name}_double.json', pair)
-            write(A / 'models/item/empty_lead_acid_battery.json', {'parent': reference})
-            variants = {f'double={flag},facing={facing}': {'model': reference + suffix, **({'y': y} if y else {})}
-                        for flag, suffix in (('false', ''), ('true', '_double'))
-                        for facing, y in (('north', 0), ('east', 90), ('south', 180), ('west', 270))}
-        else:
-            variants = {'': {'model': reference}}
-        write(A / 'models/block' / f'{name}.json', block_model)
-        write(A / 'models/item' / f'{name}.json', {'parent': reference})
-        write(A / 'blockstates' / f'{name}.json', {'variants': variants})
+    block_model = terminal_model()
+    name = "lead_acid_battery_terminal"
+    reference = NS + 'block/' + name
+    pair = deepcopy(block_model)
+    pair['elements'] = []
+    for offset in (-4, 4):
+        for element in deepcopy(block_model['elements']):
+            for key in ('from', 'to'):
+                element[key][2] += offset
+            if 'rotation' in element:
+                element['rotation']['origin'][2] += offset
+            pair['elements'].append(element)
+    write(A / 'models/block' / f'{name}_double.json', pair)
+    write(A / 'models/item/empty_lead_acid_battery.json', {'parent': reference})
+    variants = {f'double={flag},facing={facing}': {'model': reference + suffix, **({'y': y} if y else {})}
+                for flag, suffix in (('false', ''), ('true', '_double'))
+                for facing, y in (('north', 0), ('east', 90), ('south', 180), ('west', 270))}
+    write(A / 'models/block' / f'{name}.json', block_model)
+    write(A / 'models/item' / f'{name}.json', {'parent': reference})
+    write(A / 'blockstates' / f'{name}.json', {'variants': variants})
 
 
 if __name__ == '__main__':

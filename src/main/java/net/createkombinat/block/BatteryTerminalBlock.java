@@ -40,7 +40,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.neoforge.fluids.FluidUtil;
 import net.neoforged.neoforge.items.wrapper.PlayerMainInvWrapper;
 
-/** The terminal on top of a battery bank: it owns the bank, its electrolyte and its charge, and carries the positive and negative posts for Electro Energetics wires. */
+/** Standalone battery cells with independent electrolyte, charge, and positive and negative posts for Electro Energetics wires. */
 public class BatteryTerminalBlock extends SimpleElectricalDeviceBlock<BatteryDevice> implements IBE<BatteryTerminalBlockEntity> {
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final BooleanProperty DOUBLE = BooleanProperty.create("double");

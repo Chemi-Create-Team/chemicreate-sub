@@ -8,10 +8,12 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import net.createkombinat.block.BatteryChemistry;
-import net.createkombinat.block.BatteryStructure;
 import net.createkombinat.block.BatteryTerminalBlock;
-import net.createkombinat.client.GoggleSpec;
+import com.george_vi.electroenergetics.foundation.CEELang;
+import net.createmod.catnip.lang.Lang;
+import net.minecraft.ChatFormatting;
 import net.createkombinat.registry.CEBattery;
+import net.createkombinat.client.GoggleSpec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentMap;
@@ -27,13 +29,9 @@ import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
 
-/**
- * The owner of a battery bank. In the circuit it is a voltage source whose voltage follows the charge, behind the resistance of all its casings in
- * parallel. Current out of the source discharges the bank; current driven into it by a higher voltage charges it, with a loss. The bank works only
- * while the box of casings is whole and the electrolyte fills it.
- */
+/** Independent voltage sources with internal resistance and finite stored energy. Each cell requires a full electrolyte tank. */
 public class BatteryTerminalBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation, GoggleSpec.Source {
-    private static final int REVALIDATE_TICKS = 40, FULL_PAUSE = 20;
+    private static final int FULL_PAUSE = 20;
     private static final double AMPS_NOISE = .01;
     private final BatteryChemistry chemistry;
     private final Cell[] cells;
@@ -48,36 +46,36 @@ public class BatteryTerminalBlockEntity extends SmartBlockEntity implements IHav
                 if (level != null && !level.isClientSide) sendData();
             }
         };
-        int casings;
-        String structure = "casing";
         double charge, volts, amps;
         long pausedUntil, lastSupplied = Long.MIN_VALUE / 2;
-        String status = "structure";
+        String status = "unwired";
 
-        double capacityJoules() { return casings * chemistry.joulesPerCasing; }
-        double stateOfCharge() { return casings == 0 ? 0 : charge / capacityJoules(); }
+        double capacityJoules() { return chemistry.capacityJoules; }
+        double stateOfCharge() { return charge / capacityJoules(); }
         double emf() { return chemistry.volts(stateOfCharge()); }
-        double ohms() { return chemistry.ohmsPerCasing / Math.max(1, casings); }
-        String status() { return level != null && level.getGameTime() - lastSupplied > 2 ? "unwired" : status; }
+        double ohms() { return chemistry.ohms; }
+        boolean hasElectrolyte() {
+            return tank.getFluidAmount() >= BatteryChemistry.ELECTROLYTE_PER_BANK && tank.isFluidValid(tank.getFluid());
+        }
+        String status() {
+            if (!hasElectrolyte()) return "electrolyte";
+            return level != null && level.getGameTime() - lastSupplied > 2 ? "unwired" : status;
+        }
 
         void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
             tank.writeToNBT(registries, tag);
-            tag.putInt("Casings", casings);
-            tag.putString("Structure", structure);
             tag.putDouble("Charge", charge);
             tag.putString("Status", status);
             if (clientPacket) { tag.putDouble("Volts", volts);tag.putDouble("Amps", amps);tag.putLong("LastSupplied", lastSupplied); }
         }
 
         void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-            casings = Math.max(0, tag.getInt("Casings"));
             tank.readFromNBT(registries, tag);
             // Older banks can drain their surplus, but cannot refill above the new limit.
             tank.setCapacity(Math.max(BatteryChemistry.ELECTROLYTE_PER_BANK, tank.getFluidAmount()));
-            structure = tag.contains("Structure") ? tag.getString("Structure") : "casing";
             double stored = tag.getDouble("Charge");
             charge = Double.isFinite(stored) ? Math.clamp(stored, 0, capacityJoules()) : 0;
-            status = tag.contains("Status") ? tag.getString("Status") : "structure";
+            status = clientPacket ? tag.getString("Status") : "unwired";
             pausedUntil = 0;
             volts = clientPacket ? tag.getDouble("Volts") : 0;
             amps = clientPacket ? tag.getDouble("Amps") : 0;
@@ -120,48 +118,31 @@ public class BatteryTerminalBlockEntity extends SmartBlockEntity implements IHav
 
     public boolean ready(long gameTime) { return ready(0, gameTime); }
     public boolean ready(int index, long gameTime) {
-        Cell cell = cells[index];
-        return index < cellCount() && cell.casings > 0 && cell.structure.equals("ok") && cell.tank.getFluidAmount() >= BatteryChemistry.ELECTROLYTE_PER_BANK && cell.tank.isFluidValid(cell.tank.getFluid()) && gameTime >= cell.pausedUntil;
+        return index >= 0 && index < cellCount() && cells[index].hasElectrolyte() && gameTime >= cells[index].pausedUntil;
     }
 
     @Override public void tick() {
         super.tick();
         if (level == null || level.isClientSide) return;
         long time = level.getGameTime();
-        boolean needsValidation = false;
-        for (int i = 0; i < cellCount(); i++) {
-            Cell cell = cells[i];
-            needsValidation |= !cell.structure.equals("ok");
-            if (time - cell.lastSupplied > 2) cell.status = "unwired";
-        }
-        if (time % REVALIDATE_TICKS == (worldPosition.hashCode() & 0x7fffffff) % REVALIDATE_TICKS || needsValidation && time % 5 == 0) revalidate();
-    }
-
-    private void revalidate() {
-        int result = BatteryStructure.find(level, worldPosition, chemistry);
-        String reason = result > 0 ? "ok" : BatteryStructure.reason(result);
-        if (result == BatteryStructure.UNLOADED) return;
         boolean changed = false;
         for (int i = 0; i < cellCount(); i++) {
             Cell cell = cells[i];
-            if (reason.equals(cell.structure) && (result <= 0 || result == cell.casings)) continue;
-            cell.structure = reason;
-            if (result > 0) {
-                cell.casings = result;
-                cell.charge = Math.min(cell.charge, cell.capacityJoules());
+            if (time - cell.lastSupplied > 2 && !cell.status.equals("unwired")) {
+                cell.status = "unwired";
+                cell.volts = 0;
+                cell.amps = 0;
+                changed = true;
             }
-            changed = true;
         }
-        if (changed) {
-            setChanged();
-            sendData();
-        }
+        if (changed) sendData();
     }
 
     public void supplied(double terminalVolts, boolean sourced, long gameTime) { supplied(0, terminalVolts, sourced, gameTime); }
     public void supplied(int index, double terminalVolts, boolean sourced, long gameTime) {
         Cell cell = cells[index];
         String before = cell.status;
+        sourced = sourced && ready(index, gameTime) && Double.isFinite(terminalVolts);
         cell.lastSupplied = gameTime;
         cell.volts = sourced ? terminalVolts : 0;
         cell.amps = sourced ? (cell.emf() - terminalVolts) / cell.ohms() : 0;
@@ -174,7 +155,7 @@ public class BatteryTerminalBlockEntity extends SmartBlockEntity implements IHav
             if (cell.charge >= cell.capacityJoules()) cell.pausedUntil = gameTime + FULL_PAUSE;
         } else {
             cell.amps = 0;
-            cell.status = sourced ? "idle" : cell.casings == 0 || !cell.structure.equals("ok") ? "structure" : cell.tank.getFluidAmount() < cell.tank.getCapacity() ? "electrolyte" : gameTime < cell.pausedUntil ? "full" : "idle";
+            cell.status = sourced ? "idle" : !cell.hasElectrolyte() ? "electrolyte" : gameTime < cell.pausedUntil ? "full" : "unwired";
         }
         setChanged();
         if (!cell.status.equals(before) || gameTime % 20 == 0) sendData();
@@ -186,8 +167,6 @@ public class BatteryTerminalBlockEntity extends SmartBlockEntity implements IHav
     public String status(int index) { return cells[index].status(); }
     public FluidTank electrolyte() { return electrolyte(0); }
     public FluidTank electrolyte(int index) { return cells[index].tank; }
-    public int casings() { return casings(0); }
-    public int casings(int index) { return cells[index].casings; }
     public double charge() { return charge(0); }
     public double charge(int index) { return cells[index].charge; }
 
@@ -227,14 +206,30 @@ public class BatteryTerminalBlockEntity extends SmartBlockEntity implements IHav
         components.set(DataComponents.BLOCK_ENTITY_DATA, CustomData.of(data));
     }
 
-    @Override public boolean addToGoggleTooltip(List<Component> text, boolean sneaking) { return true; }
+    @Override public boolean addToGoggleTooltip(List<Component> text, boolean sneaking) {
+        String key = "battery.create_kombinat.";
+        CEELang.builder().translate("gui.goggles.electric_stats").forGoggles(text);
+        for (int i = 0; i < cellCount(); i++) {
+            Cell cell = cells[i];
+            if (cellCount() == 2)
+                Lang.builder("create_kombinat").add(Component.translatable(key + "cell", i + 1)).style(ChatFormatting.GRAY).forGoggles(text);
+            Lang.builder("create_kombinat").add(Component.translatable(key + "status." + cell.status())).style(ChatFormatting.GRAY).forGoggles(text);
+            CEELang.builder().translate("gui.goggles.stored_energy").style(ChatFormatting.GRAY).forGoggles(text);
+            CEELang.builder().add(CEELang.formatEnergy(cell.charge)).text(" / ").add(CEELang.formatEnergy(cell.capacityJoules())).style(ChatFormatting.AQUA).forGoggles(text, 1);
+            CEELang.builder().translate("gui.goggles.state_of_charge").style(ChatFormatting.GRAY).forGoggles(text);
+            CEELang.builder().text(String.format(Locale.ROOT, "%.0f%%", cell.stateOfCharge() * 100)).style(ChatFormatting.AQUA).forGoggles(text, 1);
+            CEELang.builder().translate("gui.goggles.power").style(ChatFormatting.GRAY).forGoggles(text);
+            Lang.builder("create_kombinat").add(Component.translatable(key + "power", String.format(Locale.ROOT, "%.2f", watts(i) / 1000), String.format(Locale.ROOT, "%.0f", cell.volts), String.format(Locale.ROOT, "%.1f", cell.amps))).style(ChatFormatting.AQUA).forGoggles(text, 1);
+            Lang.builder("create_kombinat").add(Component.translatable(key + "electrolyte", cell.tank.getFluidAmount(), cell.tank.getCapacity())).style(ChatFormatting.GRAY).forGoggles(text);
+        }
+        return true;
+    }
 
     @Override public GoggleSpec.Readout readout() {
         String key = "battery.create_kombinat.";
         String shown = status();
-        var name = shown.equals("structure") ? "structure." + cells[0].structure : shown;
         boolean running = false;
-        var text = Component.translatable(key + "status." + name);
+        var text = Component.translatable(key + "status." + shown);
         List<GoggleSpec.Slot> tanks = new ArrayList<>();
         Component equipment = null;
         for (int i = 0; i < cellCount(); i++) {
@@ -246,8 +241,7 @@ public class BatteryTerminalBlockEntity extends SmartBlockEntity implements IHav
             tanks.add(GoggleSpec.slot("electrolyte", cell.tank.getFluid(), cell.tank.getCapacity()));
             var details = GoggleSpec.joined(stored, power);
             if (i > 0) {
-                String cellName = cellStatus.equals("structure") ? "structure." + cell.structure : cellStatus;
-                text = GoggleSpec.joined(text, Component.translatable(key + "status." + cellName));
+                text = GoggleSpec.joined(text, Component.translatable(key + "status." + cellStatus));
             }
             equipment = equipment == null ? details : GoggleSpec.joined(equipment, details);
         }

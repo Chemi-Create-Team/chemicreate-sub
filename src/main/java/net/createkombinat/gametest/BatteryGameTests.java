@@ -1,12 +1,15 @@
 package net.createkombinat.gametest;
 
 import com.george_vi.electroenergetics.CEEItems;
+import com.george_vi.electroenergetics.CEEBlocks;
+import com.george_vi.electroenergetics.CEERegistries;
+import com.george_vi.electroenergetics.content.creative_battery.CreativeBatteryDevice;
+import com.george_vi.electroenergetics.devices.device.DevicesSavedData;
+import net.minecraft.resources.ResourceLocation;
 import com.george_vi.electroenergetics.foundation.nodes.InWorldNode;
 import com.george_vi.electroenergetics.simulation.infrastructure.InfrastructureSavedData;
 import com.simibubi.create.content.fluids.spout.FillingBySpout;
 import net.createkombinat.CreateKombinat;
-import net.createkombinat.block.BatteryChemistry;
-import net.createkombinat.block.BatteryStructure;
 import net.createkombinat.block.BatteryTerminalBlock;
 import net.createkombinat.block.entity.BatteryTerminalBlockEntity;
 import net.createkombinat.registry.CEBattery;
@@ -39,15 +42,10 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 @GameTestHolder(CreateKombinat.MOD_ID) @PrefixGameTestTemplate(false)
 public class BatteryGameTests {
-    private static void box(GameTestHelper h, BlockPos corner, int dx, int dy, int dz) {
-        for (int x = 0; x < dx; x++) for (int y = 0; y < dy; y++) for (int z = 0; z < dz; z++)
-            h.setBlock(corner.offset(x, y, z), CEBattery.LEAD_ACID_CASING.get());
-    }
-
     @GameTest(template = "test_empty", timeoutTicks = 120)
     public static void twoBatteriesKeepTheirElectrolyteAndDropSeparately(GameTestHelper h) {
-        box(h, new BlockPos(1, 1, 1), 2, 2, 2);
-        var pos = h.absolutePos(new BlockPos(1, 3, 1));
+        h.setBlock(new BlockPos(2, 1, 2), Blocks.STONE);
+        var pos = h.absolutePos(new BlockPos(2, 2, 2));
         var level = h.getLevel();
         var player = h.makeMockPlayer(GameType.SURVIVAL);
         var hand = InteractionHand.MAIN_HAND;
@@ -203,29 +201,90 @@ public class BatteryGameTests {
     }
 
     @GameTest(template = "test_empty", timeoutTicks = 20)
-    public static void aBankIsASolidBoxOfOneChemistryUnderItsTerminal(GameTestHelper h) {
-        box(h, new BlockPos(1, 1, 1), 2, 2, 3);
-        var terminal = new BlockPos(1, 3, 1);
-        h.setBlock(terminal, CEBattery.LEAD_ACID_TERMINAL.get());
-        var level = h.getLevel();
-        var at = h.absolutePos(terminal);
-        h.assertTrue(BatteryStructure.find(level, at, BatteryChemistry.LEAD_ACID) == 12, "A 2x2x3 box counts its twelve casings");
-        h.setBlock(new BlockPos(2, 2, 2), Blocks.AIR);
-        h.assertTrue(BatteryStructure.find(level, at, BatteryChemistry.LEAD_ACID) == BatteryStructure.NOT_A_BOX, "A hole leaves a box that is not solid");
-        h.setBlock(new BlockPos(2, 2, 2), CEBattery.LEAD_ACID_CASING.get());
-        h.setBlock(new BlockPos(1, 4, 1), CEBattery.LEAD_ACID_CASING.get());
-        h.assertTrue(BatteryStructure.find(level, at, BatteryChemistry.LEAD_ACID) == 12, "A block above the terminal is not part of the box");
+    public static void legacyChargeIsCappedWithoutCreatingEnergy(GameTestHelper h) {
+        var pos = new BlockPos(2, 2, 2);
+        h.setBlock(pos, CEBattery.LEAD_ACID_TERMINAL.get().defaultBlockState().setValue(BatteryTerminalBlock.DOUBLE, true));
+        var bank = (BatteryTerminalBlockEntity) h.getBlockEntity(pos);
+        var legacy = new net.minecraft.nbt.CompoundTag();
+        legacy.putInt("Casings", 24);
+        legacy.putDouble("Charge", 1_200_000);
+        bank.loadCell(0, legacy);
+        legacy.putDouble("Charge", 28_300);
+        bank.loadCell(1, legacy);
+        h.assertTrue(bank.charge(0) == 800_000 && bank.emf(0) == 200, "Old larger bank retains at most the new capacity");
+        h.assertTrue(bank.charge(1) == 28_300, "Absolute joules, not the old charge fraction, survive");
+        bank.loadCell(0, new net.minecraft.nbt.CompoundTag());
+        h.assertTrue(bank.charge(0) == 0 && bank.charge(1) == 28_300, "An empty cell loads without altering its neighbour");
         h.succeed();
+    }
+
+    @GameTest(template = "test_empty", timeoutTicks = 160)
+    public static void standaloneCellChargesAndDischargesInTheCircuit(GameTestHelper h) {
+        exerciseCircuit(h, false);
+    }
+
+    @GameTest(template = "test_empty", timeoutTicks = 160)
+    public static void independentCellsChargeAndDischargeInTheCircuit(GameTestHelper h) {
+        exerciseCircuit(h, true);
+    }
+
+    private static void exerciseCircuit(GameTestHelper h, boolean paired) {
+        var at = new BlockPos(2, 2, 2);
+        var block = CEBattery.LEAD_ACID_TERMINAL.get();
+        h.setBlock(at, block.defaultBlockState().setValue(BatteryTerminalBlock.DOUBLE, paired));
+        var bank = (BatteryTerminalBlockEntity) h.getBlockEntity(at);
+        var level = h.getLevel();
+        var pos = h.absolutePos(at);
+        var sourceAt = new BlockPos(1, 2, 2);
+        var secondAt = new BlockPos(3, 2, 2);
+        h.setBlock(sourceAt, CEEBlocks.CREATIVE_BATTERY.getDefaultState());
+        if (paired) h.setBlock(secondAt, CEEBlocks.CREATIVE_BATTERY.getDefaultState());
+        for (int i = 0; i < bank.cellCount(); i++) {
+            bank.electrolyte(i).fill(new FluidStack(CEMetals.DILUTE_SULFURIC_ACID.get(), 500), IFluidHandler.FluidAction.EXECUTE);
+            h.assertTrue(bank.capacityJoules(i) == 800_000 && bank.ohms(i) == 5 && bank.charge(i) == 0, "Each cell has fixed capacity and starts uncharged");
+        }
+        h.runAfterDelay(5, () -> {
+            block.ensureNodesExist(level, pos, level.getBlockState(pos));
+            connectCell(h, sourceAt, pos, 0, 230);
+            if (paired) connectCell(h, secondAt, pos, 1, 250);
+        });
+        h.runAfterDelay(65, () -> {
+            h.assertTrue(bank.charge(0) > 0 && bank.watts(0) < 0 && bank.status(0).equals("charging"), "Cell 1 actually charges through CEE");
+            if (paired) h.assertTrue(bank.charge(1) > 0 && bank.watts(1) < 0 && bank.status(1).equals("charging"), "Cell 2 charges through its own wires");
+            double firstCharge = bank.charge(0);
+            double secondCharge = bank.charge(1);
+            var source = DevicesSavedData.load(level).getDevice(h.absolutePos(sourceAt), CreativeBatteryDevice.class);
+            source.voltage = 100;
+            h.runAfterDelay(40, () -> {
+                h.assertTrue(bank.charge(0) < firstCharge && bank.watts(0) > 0 && bank.status(0).equals("discharging"), "Cell 1 supplies the lower-voltage circuit");
+                if (paired) h.assertTrue(bank.charge(1) > secondCharge && bank.watts(1) < 0, "Cell 2 continues charging independently");
+                h.succeed();
+            });
+        });
+    }
+
+    private static void connectCell(GameTestHelper h, BlockPos relativeSource, BlockPos battery, int cell, double volts) {
+        var level = h.getLevel();
+        var source = h.absolutePos(relativeSource);
+        CEEBlocks.CREATIVE_BATTERY.get().ensureNodesExist(level, source, level.getBlockState(source));
+        var device = DevicesSavedData.load(level).getDevice(source, CreativeBatteryDevice.class);
+        h.assertTrue(device != null, "The creative source is registered with CEE");
+        device.voltage = volts;
+        device.acFrequency = 0;
+        var copper = CEERegistries.WIRE_TYPE.get(ResourceLocation.fromNamespaceAndPath("electroenergetics", "copper"));
+        var wiring = InfrastructureSavedData.load(level);
+        // CEE creative battery node 1 is positive, while the lead-acid cell's even node is positive.
+        wiring.connect(new InWorldNode(1, source), new InWorldNode(2 * cell, battery), copper);
+        wiring.connect(new InWorldNode(0, source), new InWorldNode(2 * cell + 1, battery), copper);
     }
 
     @GameTest(template = "test_empty", timeoutTicks = 100)
     public static void aBankJoinsTheCircuitOnlyWithAFullElectrolyte(GameTestHelper h) {
-        box(h, new BlockPos(1, 1, 1), 2, 2, 2);
-        var terminal = new BlockPos(1, 3, 1);
+        var terminal = new BlockPos(2, 2, 2);
         h.setBlock(terminal, CEBattery.LEAD_ACID_TERMINAL.get());
         h.runAfterDelay(60, () -> {
             var bank = (BatteryTerminalBlockEntity) h.getBlockEntity(terminal);
-            h.assertTrue(bank.casings() == 8, "The terminal found its eight casings");
+            h.assertTrue(bank.capacityJoules() == 800_000, "A standalone cell has 800 kJ capacity");
             h.assertTrue(!bank.ready(h.getLevel().getGameTime()), "An empty bank is not in the circuit");
             var acid = net.createkombinat.registry.CEMetals.DILUTE_SULFURIC_ACID.get();
             var execute = IFluidHandler.FluidAction.EXECUTE;
@@ -234,7 +293,7 @@ public class BatteryGameTests {
             h.assertTrue(tank.fill(new FluidStack(acid, 499), execute) == 499 && !bank.ready(h.getLevel().getGameTime()), "499 mB cannot power the bank");
             h.assertTrue(tank.fill(new FluidStack(acid, 1000), execute) == 1 && tank.getCapacity() == 500, "Only 500 mB per bank");
             h.assertTrue(bank.ready(h.getLevel().getGameTime()), "A full bank is in the circuit");
-            h.assertTrue(bank.emf() == 0 && bank.ohms() == 5, "An empty charge gives no voltage and eight casings 5 ohms");
+            h.assertTrue(bank.emf() == 0 && bank.ohms() == 5, "An empty charge gives no voltage and the cell has 5 ohms internal resistance");
             var registries = h.getLevel().registryAccess();
             var saved = bank.saveCustomOnly(registries);
             tank.drain(500, execute);

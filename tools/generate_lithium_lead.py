@@ -36,11 +36,8 @@ LANG = {
     'battery.create_kombinat.status.full': ('Full: disconnected from the charging circuit', '満充電：充電回路から切断', '已充满：已与充电电路断开'),
     'battery.create_kombinat.status.electrolyte': ('Electrolyte not full', '電解液が満たされていません', '电解液未充满'),
     'battery.create_kombinat.status.unwired': ('Not in a circuit: wire both terminals', '回路に接続されていません：両方の端子を配線', '未接入电路：请连接两个端子'),
-    'battery.create_kombinat.status.structure.casing': ('Put a casing of the same battery type under the terminal', '端子の真下に同じ種類のケーシングを置いてください', '请在端子正下方放置同类型的外壳'),
-    'battery.create_kombinat.status.structure.box': ('The casings must form one solid box with the terminal on its top face', 'ケーシングは中身の詰まった直方体にし、端子を上面に置いてください', '外壳须组成实心长方体，端子放在顶面'),
-    'battery.create_kombinat.status.structure.size': ('Each side of the box must be at least 2 blocks, with at most 4,096 casings', '直方体の各辺は2ブロック以上、ケーシングは4,096個までです', '长方体每边至少2格，外壳最多4096个'),
-    'battery.create_kombinat.status.structure.unloaded': ('Part of the bank is not loaded', '蓄電池の一部が読み込まれていません', '蓄电池的一部分尚未加载'),
     'battery.create_kombinat.charge': ('Charge %s%% (%s of %s kJ)', '充電率%s%%（%s／%s kJ）', '电量%s%%（%s／%s kJ）'),
+    "battery.create_kombinat.cell": ("Cell %s", "セル %s", "电池 %s"),
     'battery.create_kombinat.power': ('%s kW (%s V, %s A)', '%s kW（%s V、%s A）', '%s kW（%s V、%s A）'),
     'battery.create_kombinat.electrolyte': ('Electrolyte %s / %s mB', '電解液 %s／%s mB', '电解液 %s／%s mB'),
 }
@@ -85,12 +82,11 @@ def blocks():
     battery_assets()
     ids = []
     for kind in BATTERIES:
-        casing, terminal = f'{kind}_battery_casing', f'{kind}_battery_terminal'
-        loot(casing)
+        terminal = f'{kind}_battery_terminal'
         write(D / 'loot_table/blocks' / f'{terminal}.json', {'type': 'minecraft:block', 'pools': [{'rolls': 1, 'entries': [{'type': 'minecraft:item', 'name': NS + terminal,
             'functions': [{'function': 'minecraft:copy_components', 'source': 'block_entity', 'include': ['minecraft:block_entity_data']}]}],
             'conditions': [{'condition': 'minecraft:survives_explosion'}]}]})
-        ids += [NS + casing, NS + terminal]
+        ids += [NS + terminal]
     tag('minecraft/tags/block/mineable/pickaxe.json', ids)
 
 
@@ -120,13 +116,10 @@ def recipes():
     write(D / 'recipe/clarifying/lead.json', {'type': NS + 'clarifying', 'processing_time': 200, 'ingredients': [fluid(NS + 'lead_leach_slurry', 1000)],
         'results': [fluid_out(NS + 'lead_chloride_solution', 750), {'id': NS + 'tailings_mud', 'count': 2}]})
     tag('c/tags/item/ingots/lead.json', [NS + 'lead_ingot']); tag('c/tags/item/ingots.json', ['#c:ingots/lead'])
-    # Casings: the active material pressed between stainless sheets; the terminal adds copper posts and a nickel bus.
     stain, lead = NS + 'stainless_steel_sheet', NS + 'lead_ingot'
-    write(D / 'recipe/lead_acid_battery_casing.json', {'type': 'minecraft:crafting_shaped', 'category': 'misc', 'pattern': ['SLS', 'LRL', 'SLS'],
-        'key': {'S': {'item': stain}, 'L': {'item': lead}, 'R': {'item': 'minecraft:redstone'}}, 'result': item(NS + 'lead_acid_battery_casing', 2)})
     for kind in BATTERIES:
-        write(D / f'recipe/{kind}_battery_terminal.json', {'type': 'minecraft:crafting_shaped', 'category': 'misc', 'pattern': ['C C', 'NBN'],
-            'key': {'C': {'item': 'minecraft:copper_ingot'}, 'N': {'item': NS + 'nickel_ingot'}, 'B': {'item': NS + f'{kind}_battery_casing'}}, 'result': item(NS + f'empty_{kind}_battery')})
+        write(D / f'recipe/{kind}_battery_terminal.json', {'type': 'minecraft:crafting_shaped', 'category': 'misc', 'pattern': ["CRC", "GLG", "SNS"],
+            'key': {'C': {'item': 'minecraft:copper_ingot'}, 'N': {'item': NS + 'nickel_ingot'}, "R": {"item": "minecraft:redstone"}, "G": {"item": "minecraft:glass"}, "L": {"item": lead}, "S": {"item": stain}}, 'result': item(NS + f'empty_{kind}_battery')})
 
 
 def translations():
@@ -142,7 +135,6 @@ def translations():
             suffix = ((' Corrosion-Resistant Bucket', '入り耐食合金バケツ', '耐蚀合金桶') if corrosive else (' Bucket', '入りバケツ', '桶'))[index]
             data[f'item.create_kombinat.{name}_bucket'] = names[index] + suffix
         for kind, names in BATTERIES.items():
-            data[f'block.create_kombinat.{kind}_battery_casing'] = (names[0] + ' Battery Casing', names[1] + 'ケーシング', names[2] + '外壳')[index]
             data[f'block.create_kombinat.{kind}_battery_terminal'] = (names[0] + ' Battery', names[1], names[2])[index]
         path.write_bytes((json.dumps(data, ensure_ascii=False, indent=2).replace('\n', nl) + nl).encode('utf8'))
 

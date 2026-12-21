@@ -114,13 +114,13 @@ public final class PlantPonderScenes {
     }
 
     private static void batteryStep(CreateSceneBuilder scene, SceneBuildingUtil util, String step) {
-        var bank = new BlockPos(2, 3, 3);
+        var bank = new BlockPos(2, 1, 3);
         if (step.equals("step_3")) {
             scene.world().modifyBlock(bank, state -> state.setValue(net.createkombinat.block.BatteryTerminalBlock.DOUBLE, true), false);
         } else if (step.equals("step_4")) {
             var acid = net.createkombinat.registry.CEMetals.DILUTE_SULFURIC_ACID.get();
-            var tank = new BlockPos(5, 3, 3);
-            scene.world().setKineticSpeed(util.select().fromTo(4, 3, 2, 4, 3, 3), 64);
+            var tank = new BlockPos(5, 1, 3);
+            scene.world().setKineticSpeed(util.select().fromTo(4, 1, 2, 4, 1, 3), 64);
             for (int i = 0; i <= 20; i++) {
                 int amount = i * 50;
                 scene.world().modifyBlockEntity(tank, FluidTankBlockEntity.class,
@@ -131,7 +131,7 @@ public final class PlantPonderScenes {
                 });
                 scene.idle(2);
             }
-            scene.world().setKineticSpeed(util.select().fromTo(4, 3, 2, 4, 3, 3), 0);
+            scene.world().setKineticSpeed(util.select().fromTo(4, 1, 2, 4, 1, 3), 0);
         } else if (step.equals("step_6")) {
             Vec3 negative = Vec3.atLowerCornerOf(bank).add(.75, 13 / 16d, .25);
             Vec3 positive = Vec3.atLowerCornerOf(bank).add(.25, 13 / 16d, .75);
