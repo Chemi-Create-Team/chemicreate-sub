@@ -1,0 +1,3 @@
+# 0.63.47 鉛蓄電池
+実装 89597ce5。添付CEE 1.1.4のblock_singleから蓋の奥行きを8から16に拡張。generate_battery_assets.pyで上面UVと端子を維持し、ガラスと極板を組み合わせた。BatteryTerminalBlockの接続位置と形状を高さ18に合わせた。充放電計算に変更なし。
+配布jar内のPNG一致とMIT表記、モデル画像、ビルドとBatteryGameTests 5件を確認。次回はゲーム内で既存配線の見え方を確認する。実画面は未検証。
