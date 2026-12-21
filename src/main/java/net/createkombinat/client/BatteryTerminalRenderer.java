@@ -2,6 +2,7 @@ package net.createkombinat.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.math.Axis;
 import com.simibubi.create.foundation.blockEntity.renderer.SafeBlockEntityRenderer;
 import net.createmod.catnip.platform.NeoForgeCatnipServices;
 import net.createmod.catnip.render.FluidRenderHelper;
@@ -25,6 +26,14 @@ public class BatteryTerminalRenderer extends SafeBlockEntityRenderer<BatteryTerm
             if (fluid.isEmpty()) continue;
             float shift = paired ? (index == 0 ? .25f : -.25f) : 0;
             pose.pushPose();
+            Direction mount = state.getValue(BatteryTerminalBlock.MOUNT);
+            pose.translate(.5, .5, .5);
+            if (mount == Direction.DOWN) pose.mulPose(Axis.XP.rotationDegrees(180));
+            if (mount.getAxis().isHorizontal()) {
+                pose.mulPose(Axis.YP.rotationDegrees(-mount.toYRot()));
+                pose.mulPose(Axis.XP.rotationDegrees(90));
+            }
+            pose.translate(-.5, -.5, -.5);
             pose.translate(facing.getStepX() * shift, 0, facing.getStepZ() * shift);
             renderCell(fluid, facing, pose, buffers, light);
             pose.popPose();

@@ -100,7 +100,7 @@ public final class PlantPonderScenes {
             if (Boolean.TRUE.equals(step.wrench())) scene.overlay().showControls(util.vector().centerOf(target),net.createmod.catnip.math.Pointing.DOWN,100).rightClick().withItem(com.simibubi.create.AllItems.WRENCH.asStack());
             if (step.use() != null) {
                 boolean reverseBattery = tutorial.id().equals("battery_bank") && step.key().equals("step_3");
-                Vec3 click = reverseBattery ? Vec3.atLowerCornerOf(target).add(.25, 13 / 16d, .5) : util.vector().centerOf(target);
+                Vec3 click = reverseBattery ? Vec3.atLowerCornerOf(target).add(.75, 0, .9) : util.vector().centerOf(target);
                 scene.overlay().showControls(click, net.createmod.catnip.math.Pointing.DOWN, reverseBattery ? 35 : 100).rightClick()
                     .withItem(new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse(step.use()))));
             }
@@ -139,8 +139,8 @@ public final class PlantPonderScenes {
             }
             scene.world().setKineticSpeed(util.select().fromTo(4, 1, 2, 4, 1, 3), 0);
         } else if (step.equals("step_6")) {
-            Vec3 negative = Vec3.atLowerCornerOf(bank).add(.75, 13 / 16d, .25);
-            Vec3 positive = Vec3.atLowerCornerOf(bank).add(.75, 13 / 16d, .75);
+            Vec3 negative = Vec3.atLowerCornerOf(bank).add(.75, 11 / 16d, .25);
+            Vec3 positive = Vec3.atLowerCornerOf(bank).add(.75, 11 / 16d, .75);
             Vec3 middle = negative.lerp(positive, .5).add(0, .3, 0);
             scene.overlay().showBigLine(PonderPalette.GREEN, negative, middle, 240);
             scene.overlay().showBigLine(PonderPalette.GREEN, middle, positive, 240);

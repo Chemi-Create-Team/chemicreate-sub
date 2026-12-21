@@ -199,6 +199,26 @@ def write(path, data):
     path.write_text(json.dumps(data, indent=2) + '\n', encoding='utf8')
 
 
+def turn_model(model, turns):
+    result = deepcopy(model)
+    sides = ('north', 'east', 'south', 'west')
+    for e in result['elements']:
+        for _ in range(turns):
+            lo, hi = e['from'], e['to']
+            e['from'] = [16 - hi[2], lo[1], lo[0]]
+            e['to'] = [16 - lo[2], hi[1], hi[0]]
+            if 'rotation' in e:
+                x, y, z = e['rotation']['origin']
+                e['rotation']['origin'] = [16 - z, y, x]
+            e['faces'] = {(sides[(sides.index(side) + 1) % 4] if side in sides else side): face
+                          for side, face in e['faces'].items()}
+        for side, delta in (('up', 90), ('down', -90)):
+            if side in e['faces']:
+                face = e['faces'][side]
+                face['rotation'] = (face.get('rotation', 0) + delta * turns) % 360
+    return result
+
+
 def generate():
     for material, reference in ELECTRODES.items():
         path = A / 'textures' / (reference.split(':', 1)[1] + '.png')
@@ -206,6 +226,7 @@ def generate():
     block_model = terminal_model()
     name = "lead_acid_battery_terminal"
     reference = NS + 'block/' + name
+    models = {'': block_model}
     for suffix, offset in (('_first', -4), ('_second', 4)):
         half = deepcopy(block_model)
         for element in half['elements']:
@@ -213,17 +234,30 @@ def generate():
                 element[key][2] += offset
             if 'rotation' in element:
                 element['rotation']['origin'][2] += offset
-        write(A / 'models/block' / f'{name}{suffix}.json', half)
+        models[suffix] = half
     write(A / 'models/item/empty_lead_acid_battery.json', {'parent': reference})
     parts = []
-    for facing, y in (('north', 0), ('east', 90), ('south', 180), ('west', 270)):
-        single = {'double': 'false', 'facing': facing}
-        pair = {'double': 'true', 'facing': facing}
-        parts.append({'when': single, 'apply': {'model': reference, 'y': y}})
-        parts.append({'when': pair, 'apply': {'model': reference + '_first', 'y': y}})
-        parts.append({'when': {**pair, 'second_reversed': 'false'}, 'apply': {'model': reference + '_second', 'y': y}})
-        parts.append({'when': {**pair, 'second_reversed': 'true'}, 'apply': {'model': reference + '_first', 'y': (y + 180) % 360}})
-    write(A / 'models/block' / f'{name}.json', block_model)
+    mounts = {'up': (0, 0), 'down': (180, 0), 'south': (270, 0),
+              'west': (270, 90), 'north': (270, 180), 'east': (270, 270)}
+    for suffix, model in models.items():
+        for turns in range(4):
+            variant = suffix + (f'_{90 * turns}' if turns else '')
+            write(A / 'models/block' / f'{name}{variant}.json', turn_model(model, turns) if turns else model)
+
+    def part(condition, suffix, turns):
+        variant = suffix + (f'_{90 * turns}' if turns else '')
+        parts.append({'when': condition, 'apply': {'model': reference + variant, 'x': x, 'y': y}})
+
+    for mount, (x, y) in mounts.items():
+        for turns, facing in enumerate(('north', 'east', 'south', 'west')):
+            for flip in (False, True):
+                props = {'mount': mount, 'facing': facing, 'flip': str(flip).lower()}
+                angle = (turns + (2 if flip else 0)) % 4
+                part({**props, 'double': 'false'}, '', angle)
+                pair = {**props, 'double': 'true'}
+                part(pair, '_second' if flip else '_first', angle)
+                part({**pair, 'second_reversed': 'false'}, '_first' if flip else '_second', angle)
+                part({**pair, 'second_reversed': 'true'}, '_second' if flip else '_first', (angle + 2) % 4)
     write(A / 'models/item' / f'{name}.json', {'parent': reference})
     write(A / 'blockstates' / f'{name}.json', {'multipart': parts})
 

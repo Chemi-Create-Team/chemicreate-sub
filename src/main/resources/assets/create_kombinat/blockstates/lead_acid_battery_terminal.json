@@ -2,170 +2,2594 @@
   "multipart": [
     {
       "when": {
-        "double": "false",
-        "facing": "north"
-      },
-      "apply": {
-        "model": "create_kombinat:block/lead_acid_battery_terminal",
-        "y": 0
-      }
-    },
-    {
-      "when": {
-        "double": "true",
-        "facing": "north"
-      },
-      "apply": {
-        "model": "create_kombinat:block/lead_acid_battery_terminal_first",
-        "y": 0
-      }
-    },
-    {
-      "when": {
-        "double": "true",
+        "mount": "up",
         "facing": "north",
-        "second_reversed": "false"
+        "flip": "false",
+        "double": "false"
       },
       "apply": {
-        "model": "create_kombinat:block/lead_acid_battery_terminal_second",
+        "model": "create_kombinat:block/lead_acid_battery_terminal",
+        "x": 0,
         "y": 0
       }
     },
     {
       "when": {
-        "double": "true",
+        "mount": "up",
         "facing": "north",
-        "second_reversed": "true"
+        "flip": "false",
+        "double": "true"
       },
       "apply": {
         "model": "create_kombinat:block/lead_acid_battery_terminal_first",
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "double": "false",
-        "facing": "east"
-      },
-      "apply": {
-        "model": "create_kombinat:block/lead_acid_battery_terminal",
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "double": "true",
-        "facing": "east"
-      },
-      "apply": {
-        "model": "create_kombinat:block/lead_acid_battery_terminal_first",
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "double": "true",
-        "facing": "east",
-        "second_reversed": "false"
-      },
-      "apply": {
-        "model": "create_kombinat:block/lead_acid_battery_terminal_second",
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "double": "true",
-        "facing": "east",
-        "second_reversed": "true"
-      },
-      "apply": {
-        "model": "create_kombinat:block/lead_acid_battery_terminal_first",
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "double": "false",
-        "facing": "south"
-      },
-      "apply": {
-        "model": "create_kombinat:block/lead_acid_battery_terminal",
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "double": "true",
-        "facing": "south"
-      },
-      "apply": {
-        "model": "create_kombinat:block/lead_acid_battery_terminal_first",
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "double": "true",
-        "facing": "south",
-        "second_reversed": "false"
-      },
-      "apply": {
-        "model": "create_kombinat:block/lead_acid_battery_terminal_second",
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "double": "true",
-        "facing": "south",
-        "second_reversed": "true"
-      },
-      "apply": {
-        "model": "create_kombinat:block/lead_acid_battery_terminal_first",
+        "x": 0,
         "y": 0
       }
     },
     {
       "when": {
-        "double": "false",
-        "facing": "west"
-      },
-      "apply": {
-        "model": "create_kombinat:block/lead_acid_battery_terminal",
-        "y": 270
-      }
-    },
-    {
-      "when": {
+        "mount": "up",
+        "facing": "north",
+        "flip": "false",
         "double": "true",
-        "facing": "west"
-      },
-      "apply": {
-        "model": "create_kombinat:block/lead_acid_battery_terminal_first",
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "double": "true",
-        "facing": "west",
         "second_reversed": "false"
       },
       "apply": {
         "model": "create_kombinat:block/lead_acid_battery_terminal_second",
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "mount": "up",
+        "facing": "north",
+        "flip": "false",
+        "double": "true",
+        "second_reversed": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_first_180",
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "mount": "up",
+        "facing": "north",
+        "flip": "true",
+        "double": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_180",
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "mount": "up",
+        "facing": "north",
+        "flip": "true",
+        "double": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_second_180",
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "mount": "up",
+        "facing": "north",
+        "flip": "true",
+        "double": "true",
+        "second_reversed": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_first_180",
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "mount": "up",
+        "facing": "north",
+        "flip": "true",
+        "double": "true",
+        "second_reversed": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_second",
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "mount": "up",
+        "facing": "east",
+        "flip": "false",
+        "double": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_90",
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "mount": "up",
+        "facing": "east",
+        "flip": "false",
+        "double": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_first_90",
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "mount": "up",
+        "facing": "east",
+        "flip": "false",
+        "double": "true",
+        "second_reversed": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_second_90",
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "mount": "up",
+        "facing": "east",
+        "flip": "false",
+        "double": "true",
+        "second_reversed": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_first_270",
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "mount": "up",
+        "facing": "east",
+        "flip": "true",
+        "double": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_270",
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "mount": "up",
+        "facing": "east",
+        "flip": "true",
+        "double": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_second_270",
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "mount": "up",
+        "facing": "east",
+        "flip": "true",
+        "double": "true",
+        "second_reversed": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_first_270",
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "mount": "up",
+        "facing": "east",
+        "flip": "true",
+        "double": "true",
+        "second_reversed": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_second_90",
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "mount": "up",
+        "facing": "south",
+        "flip": "false",
+        "double": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_180",
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "mount": "up",
+        "facing": "south",
+        "flip": "false",
+        "double": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_first_180",
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "mount": "up",
+        "facing": "south",
+        "flip": "false",
+        "double": "true",
+        "second_reversed": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_second_180",
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "mount": "up",
+        "facing": "south",
+        "flip": "false",
+        "double": "true",
+        "second_reversed": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_first",
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "mount": "up",
+        "facing": "south",
+        "flip": "true",
+        "double": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal",
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "mount": "up",
+        "facing": "south",
+        "flip": "true",
+        "double": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_second",
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "mount": "up",
+        "facing": "south",
+        "flip": "true",
+        "double": "true",
+        "second_reversed": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_first",
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "mount": "up",
+        "facing": "south",
+        "flip": "true",
+        "double": "true",
+        "second_reversed": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_second_180",
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "mount": "up",
+        "facing": "west",
+        "flip": "false",
+        "double": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_270",
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "mount": "up",
+        "facing": "west",
+        "flip": "false",
+        "double": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_first_270",
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "mount": "up",
+        "facing": "west",
+        "flip": "false",
+        "double": "true",
+        "second_reversed": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_second_270",
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "mount": "up",
+        "facing": "west",
+        "flip": "false",
+        "double": "true",
+        "second_reversed": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_first_90",
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "mount": "up",
+        "facing": "west",
+        "flip": "true",
+        "double": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_90",
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "mount": "up",
+        "facing": "west",
+        "flip": "true",
+        "double": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_second_90",
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "mount": "up",
+        "facing": "west",
+        "flip": "true",
+        "double": "true",
+        "second_reversed": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_first_90",
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "mount": "up",
+        "facing": "west",
+        "flip": "true",
+        "double": "true",
+        "second_reversed": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_second_270",
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "mount": "down",
+        "facing": "north",
+        "flip": "false",
+        "double": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal",
+        "x": 180,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "mount": "down",
+        "facing": "north",
+        "flip": "false",
+        "double": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_first",
+        "x": 180,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "mount": "down",
+        "facing": "north",
+        "flip": "false",
+        "double": "true",
+        "second_reversed": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_second",
+        "x": 180,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "mount": "down",
+        "facing": "north",
+        "flip": "false",
+        "double": "true",
+        "second_reversed": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_first_180",
+        "x": 180,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "mount": "down",
+        "facing": "north",
+        "flip": "true",
+        "double": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_180",
+        "x": 180,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "mount": "down",
+        "facing": "north",
+        "flip": "true",
+        "double": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_second_180",
+        "x": 180,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "mount": "down",
+        "facing": "north",
+        "flip": "true",
+        "double": "true",
+        "second_reversed": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_first_180",
+        "x": 180,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "mount": "down",
+        "facing": "north",
+        "flip": "true",
+        "double": "true",
+        "second_reversed": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_second",
+        "x": 180,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "mount": "down",
+        "facing": "east",
+        "flip": "false",
+        "double": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_90",
+        "x": 180,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "mount": "down",
+        "facing": "east",
+        "flip": "false",
+        "double": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_first_90",
+        "x": 180,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "mount": "down",
+        "facing": "east",
+        "flip": "false",
+        "double": "true",
+        "second_reversed": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_second_90",
+        "x": 180,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "mount": "down",
+        "facing": "east",
+        "flip": "false",
+        "double": "true",
+        "second_reversed": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_first_270",
+        "x": 180,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "mount": "down",
+        "facing": "east",
+        "flip": "true",
+        "double": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_270",
+        "x": 180,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "mount": "down",
+        "facing": "east",
+        "flip": "true",
+        "double": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_second_270",
+        "x": 180,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "mount": "down",
+        "facing": "east",
+        "flip": "true",
+        "double": "true",
+        "second_reversed": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_first_270",
+        "x": 180,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "mount": "down",
+        "facing": "east",
+        "flip": "true",
+        "double": "true",
+        "second_reversed": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_second_90",
+        "x": 180,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "mount": "down",
+        "facing": "south",
+        "flip": "false",
+        "double": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_180",
+        "x": 180,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "mount": "down",
+        "facing": "south",
+        "flip": "false",
+        "double": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_first_180",
+        "x": 180,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "mount": "down",
+        "facing": "south",
+        "flip": "false",
+        "double": "true",
+        "second_reversed": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_second_180",
+        "x": 180,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "mount": "down",
+        "facing": "south",
+        "flip": "false",
+        "double": "true",
+        "second_reversed": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_first",
+        "x": 180,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "mount": "down",
+        "facing": "south",
+        "flip": "true",
+        "double": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal",
+        "x": 180,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "mount": "down",
+        "facing": "south",
+        "flip": "true",
+        "double": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_second",
+        "x": 180,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "mount": "down",
+        "facing": "south",
+        "flip": "true",
+        "double": "true",
+        "second_reversed": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_first",
+        "x": 180,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "mount": "down",
+        "facing": "south",
+        "flip": "true",
+        "double": "true",
+        "second_reversed": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_second_180",
+        "x": 180,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "mount": "down",
+        "facing": "west",
+        "flip": "false",
+        "double": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_270",
+        "x": 180,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "mount": "down",
+        "facing": "west",
+        "flip": "false",
+        "double": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_first_270",
+        "x": 180,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "mount": "down",
+        "facing": "west",
+        "flip": "false",
+        "double": "true",
+        "second_reversed": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_second_270",
+        "x": 180,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "mount": "down",
+        "facing": "west",
+        "flip": "false",
+        "double": "true",
+        "second_reversed": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_first_90",
+        "x": 180,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "mount": "down",
+        "facing": "west",
+        "flip": "true",
+        "double": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_90",
+        "x": 180,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "mount": "down",
+        "facing": "west",
+        "flip": "true",
+        "double": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_second_90",
+        "x": 180,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "mount": "down",
+        "facing": "west",
+        "flip": "true",
+        "double": "true",
+        "second_reversed": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_first_90",
+        "x": 180,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "mount": "down",
+        "facing": "west",
+        "flip": "true",
+        "double": "true",
+        "second_reversed": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_second_270",
+        "x": 180,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "mount": "south",
+        "facing": "north",
+        "flip": "false",
+        "double": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal",
+        "x": 270,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "mount": "south",
+        "facing": "north",
+        "flip": "false",
+        "double": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_first",
+        "x": 270,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "mount": "south",
+        "facing": "north",
+        "flip": "false",
+        "double": "true",
+        "second_reversed": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_second",
+        "x": 270,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "mount": "south",
+        "facing": "north",
+        "flip": "false",
+        "double": "true",
+        "second_reversed": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_first_180",
+        "x": 270,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "mount": "south",
+        "facing": "north",
+        "flip": "true",
+        "double": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_180",
+        "x": 270,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "mount": "south",
+        "facing": "north",
+        "flip": "true",
+        "double": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_second_180",
+        "x": 270,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "mount": "south",
+        "facing": "north",
+        "flip": "true",
+        "double": "true",
+        "second_reversed": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_first_180",
+        "x": 270,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "mount": "south",
+        "facing": "north",
+        "flip": "true",
+        "double": "true",
+        "second_reversed": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_second",
+        "x": 270,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "mount": "south",
+        "facing": "east",
+        "flip": "false",
+        "double": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_90",
+        "x": 270,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "mount": "south",
+        "facing": "east",
+        "flip": "false",
+        "double": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_first_90",
+        "x": 270,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "mount": "south",
+        "facing": "east",
+        "flip": "false",
+        "double": "true",
+        "second_reversed": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_second_90",
+        "x": 270,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "mount": "south",
+        "facing": "east",
+        "flip": "false",
+        "double": "true",
+        "second_reversed": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_first_270",
+        "x": 270,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "mount": "south",
+        "facing": "east",
+        "flip": "true",
+        "double": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_270",
+        "x": 270,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "mount": "south",
+        "facing": "east",
+        "flip": "true",
+        "double": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_second_270",
+        "x": 270,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "mount": "south",
+        "facing": "east",
+        "flip": "true",
+        "double": "true",
+        "second_reversed": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_first_270",
+        "x": 270,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "mount": "south",
+        "facing": "east",
+        "flip": "true",
+        "double": "true",
+        "second_reversed": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_second_90",
+        "x": 270,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "mount": "south",
+        "facing": "south",
+        "flip": "false",
+        "double": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_180",
+        "x": 270,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "mount": "south",
+        "facing": "south",
+        "flip": "false",
+        "double": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_first_180",
+        "x": 270,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "mount": "south",
+        "facing": "south",
+        "flip": "false",
+        "double": "true",
+        "second_reversed": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_second_180",
+        "x": 270,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "mount": "south",
+        "facing": "south",
+        "flip": "false",
+        "double": "true",
+        "second_reversed": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_first",
+        "x": 270,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "mount": "south",
+        "facing": "south",
+        "flip": "true",
+        "double": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal",
+        "x": 270,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "mount": "south",
+        "facing": "south",
+        "flip": "true",
+        "double": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_second",
+        "x": 270,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "mount": "south",
+        "facing": "south",
+        "flip": "true",
+        "double": "true",
+        "second_reversed": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_first",
+        "x": 270,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "mount": "south",
+        "facing": "south",
+        "flip": "true",
+        "double": "true",
+        "second_reversed": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_second_180",
+        "x": 270,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "mount": "south",
+        "facing": "west",
+        "flip": "false",
+        "double": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_270",
+        "x": 270,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "mount": "south",
+        "facing": "west",
+        "flip": "false",
+        "double": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_first_270",
+        "x": 270,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "mount": "south",
+        "facing": "west",
+        "flip": "false",
+        "double": "true",
+        "second_reversed": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_second_270",
+        "x": 270,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "mount": "south",
+        "facing": "west",
+        "flip": "false",
+        "double": "true",
+        "second_reversed": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_first_90",
+        "x": 270,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "mount": "south",
+        "facing": "west",
+        "flip": "true",
+        "double": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_90",
+        "x": 270,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "mount": "south",
+        "facing": "west",
+        "flip": "true",
+        "double": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_second_90",
+        "x": 270,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "mount": "south",
+        "facing": "west",
+        "flip": "true",
+        "double": "true",
+        "second_reversed": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_first_90",
+        "x": 270,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "mount": "south",
+        "facing": "west",
+        "flip": "true",
+        "double": "true",
+        "second_reversed": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_second_270",
+        "x": 270,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "mount": "west",
+        "facing": "north",
+        "flip": "false",
+        "double": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal",
+        "x": 270,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "mount": "west",
+        "facing": "north",
+        "flip": "false",
+        "double": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_first",
+        "x": 270,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "mount": "west",
+        "facing": "north",
+        "flip": "false",
+        "double": "true",
+        "second_reversed": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_second",
+        "x": 270,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "mount": "west",
+        "facing": "north",
+        "flip": "false",
+        "double": "true",
+        "second_reversed": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_first_180",
+        "x": 270,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "mount": "west",
+        "facing": "north",
+        "flip": "true",
+        "double": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_180",
+        "x": 270,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "mount": "west",
+        "facing": "north",
+        "flip": "true",
+        "double": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_second_180",
+        "x": 270,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "mount": "west",
+        "facing": "north",
+        "flip": "true",
+        "double": "true",
+        "second_reversed": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_first_180",
+        "x": 270,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "mount": "west",
+        "facing": "north",
+        "flip": "true",
+        "double": "true",
+        "second_reversed": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_second",
+        "x": 270,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "mount": "west",
+        "facing": "east",
+        "flip": "false",
+        "double": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_90",
+        "x": 270,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "mount": "west",
+        "facing": "east",
+        "flip": "false",
+        "double": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_first_90",
+        "x": 270,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "mount": "west",
+        "facing": "east",
+        "flip": "false",
+        "double": "true",
+        "second_reversed": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_second_90",
+        "x": 270,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "mount": "west",
+        "facing": "east",
+        "flip": "false",
+        "double": "true",
+        "second_reversed": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_first_270",
+        "x": 270,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "mount": "west",
+        "facing": "east",
+        "flip": "true",
+        "double": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_270",
+        "x": 270,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "mount": "west",
+        "facing": "east",
+        "flip": "true",
+        "double": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_second_270",
+        "x": 270,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "mount": "west",
+        "facing": "east",
+        "flip": "true",
+        "double": "true",
+        "second_reversed": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_first_270",
+        "x": 270,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "mount": "west",
+        "facing": "east",
+        "flip": "true",
+        "double": "true",
+        "second_reversed": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_second_90",
+        "x": 270,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "mount": "west",
+        "facing": "south",
+        "flip": "false",
+        "double": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_180",
+        "x": 270,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "mount": "west",
+        "facing": "south",
+        "flip": "false",
+        "double": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_first_180",
+        "x": 270,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "mount": "west",
+        "facing": "south",
+        "flip": "false",
+        "double": "true",
+        "second_reversed": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_second_180",
+        "x": 270,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "mount": "west",
+        "facing": "south",
+        "flip": "false",
+        "double": "true",
+        "second_reversed": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_first",
+        "x": 270,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "mount": "west",
+        "facing": "south",
+        "flip": "true",
+        "double": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal",
+        "x": 270,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "mount": "west",
+        "facing": "south",
+        "flip": "true",
+        "double": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_second",
+        "x": 270,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "mount": "west",
+        "facing": "south",
+        "flip": "true",
+        "double": "true",
+        "second_reversed": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_first",
+        "x": 270,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "mount": "west",
+        "facing": "south",
+        "flip": "true",
+        "double": "true",
+        "second_reversed": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_second_180",
+        "x": 270,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "mount": "west",
+        "facing": "west",
+        "flip": "false",
+        "double": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_270",
+        "x": 270,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "mount": "west",
+        "facing": "west",
+        "flip": "false",
+        "double": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_first_270",
+        "x": 270,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "mount": "west",
+        "facing": "west",
+        "flip": "false",
+        "double": "true",
+        "second_reversed": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_second_270",
+        "x": 270,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "mount": "west",
+        "facing": "west",
+        "flip": "false",
+        "double": "true",
+        "second_reversed": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_first_90",
+        "x": 270,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "mount": "west",
+        "facing": "west",
+        "flip": "true",
+        "double": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_90",
+        "x": 270,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "mount": "west",
+        "facing": "west",
+        "flip": "true",
+        "double": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_second_90",
+        "x": 270,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "mount": "west",
+        "facing": "west",
+        "flip": "true",
+        "double": "true",
+        "second_reversed": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_first_90",
+        "x": 270,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "mount": "west",
+        "facing": "west",
+        "flip": "true",
+        "double": "true",
+        "second_reversed": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_second_270",
+        "x": 270,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "mount": "north",
+        "facing": "north",
+        "flip": "false",
+        "double": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal",
+        "x": 270,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "mount": "north",
+        "facing": "north",
+        "flip": "false",
+        "double": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_first",
+        "x": 270,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "mount": "north",
+        "facing": "north",
+        "flip": "false",
+        "double": "true",
+        "second_reversed": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_second",
+        "x": 270,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "mount": "north",
+        "facing": "north",
+        "flip": "false",
+        "double": "true",
+        "second_reversed": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_first_180",
+        "x": 270,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "mount": "north",
+        "facing": "north",
+        "flip": "true",
+        "double": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_180",
+        "x": 270,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "mount": "north",
+        "facing": "north",
+        "flip": "true",
+        "double": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_second_180",
+        "x": 270,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "mount": "north",
+        "facing": "north",
+        "flip": "true",
+        "double": "true",
+        "second_reversed": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_first_180",
+        "x": 270,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "mount": "north",
+        "facing": "north",
+        "flip": "true",
+        "double": "true",
+        "second_reversed": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_second",
+        "x": 270,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "mount": "north",
+        "facing": "east",
+        "flip": "false",
+        "double": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_90",
+        "x": 270,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "mount": "north",
+        "facing": "east",
+        "flip": "false",
+        "double": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_first_90",
+        "x": 270,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "mount": "north",
+        "facing": "east",
+        "flip": "false",
+        "double": "true",
+        "second_reversed": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_second_90",
+        "x": 270,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "mount": "north",
+        "facing": "east",
+        "flip": "false",
+        "double": "true",
+        "second_reversed": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_first_270",
+        "x": 270,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "mount": "north",
+        "facing": "east",
+        "flip": "true",
+        "double": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_270",
+        "x": 270,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "mount": "north",
+        "facing": "east",
+        "flip": "true",
+        "double": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_second_270",
+        "x": 270,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "mount": "north",
+        "facing": "east",
+        "flip": "true",
+        "double": "true",
+        "second_reversed": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_first_270",
+        "x": 270,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "mount": "north",
+        "facing": "east",
+        "flip": "true",
+        "double": "true",
+        "second_reversed": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_second_90",
+        "x": 270,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "mount": "north",
+        "facing": "south",
+        "flip": "false",
+        "double": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_180",
+        "x": 270,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "mount": "north",
+        "facing": "south",
+        "flip": "false",
+        "double": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_first_180",
+        "x": 270,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "mount": "north",
+        "facing": "south",
+        "flip": "false",
+        "double": "true",
+        "second_reversed": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_second_180",
+        "x": 270,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "mount": "north",
+        "facing": "south",
+        "flip": "false",
+        "double": "true",
+        "second_reversed": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_first",
+        "x": 270,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "mount": "north",
+        "facing": "south",
+        "flip": "true",
+        "double": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal",
+        "x": 270,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "mount": "north",
+        "facing": "south",
+        "flip": "true",
+        "double": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_second",
+        "x": 270,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "mount": "north",
+        "facing": "south",
+        "flip": "true",
+        "double": "true",
+        "second_reversed": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_first",
+        "x": 270,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "mount": "north",
+        "facing": "south",
+        "flip": "true",
+        "double": "true",
+        "second_reversed": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_second_180",
+        "x": 270,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "mount": "north",
+        "facing": "west",
+        "flip": "false",
+        "double": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_270",
+        "x": 270,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "mount": "north",
+        "facing": "west",
+        "flip": "false",
+        "double": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_first_270",
+        "x": 270,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "mount": "north",
+        "facing": "west",
+        "flip": "false",
+        "double": "true",
+        "second_reversed": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_second_270",
+        "x": 270,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "mount": "north",
+        "facing": "west",
+        "flip": "false",
+        "double": "true",
+        "second_reversed": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_first_90",
+        "x": 270,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "mount": "north",
+        "facing": "west",
+        "flip": "true",
+        "double": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_90",
+        "x": 270,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "mount": "north",
+        "facing": "west",
+        "flip": "true",
+        "double": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_second_90",
+        "x": 270,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "mount": "north",
+        "facing": "west",
+        "flip": "true",
+        "double": "true",
+        "second_reversed": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_first_90",
+        "x": 270,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "mount": "north",
+        "facing": "west",
+        "flip": "true",
+        "double": "true",
+        "second_reversed": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_second_270",
+        "x": 270,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "mount": "east",
+        "facing": "north",
+        "flip": "false",
+        "double": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal",
+        "x": 270,
         "y": 270
       }
     },
     {
       "when": {
+        "mount": "east",
+        "facing": "north",
+        "flip": "false",
+        "double": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_first",
+        "x": 270,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "mount": "east",
+        "facing": "north",
+        "flip": "false",
         "double": "true",
-        "facing": "west",
+        "second_reversed": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_second",
+        "x": 270,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "mount": "east",
+        "facing": "north",
+        "flip": "false",
+        "double": "true",
+        "second_reversed": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_first_180",
+        "x": 270,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "mount": "east",
+        "facing": "north",
+        "flip": "true",
+        "double": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_180",
+        "x": 270,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "mount": "east",
+        "facing": "north",
+        "flip": "true",
+        "double": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_second_180",
+        "x": 270,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "mount": "east",
+        "facing": "north",
+        "flip": "true",
+        "double": "true",
+        "second_reversed": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_first_180",
+        "x": 270,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "mount": "east",
+        "facing": "north",
+        "flip": "true",
+        "double": "true",
+        "second_reversed": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_second",
+        "x": 270,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "mount": "east",
+        "facing": "east",
+        "flip": "false",
+        "double": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_90",
+        "x": 270,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "mount": "east",
+        "facing": "east",
+        "flip": "false",
+        "double": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_first_90",
+        "x": 270,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "mount": "east",
+        "facing": "east",
+        "flip": "false",
+        "double": "true",
+        "second_reversed": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_second_90",
+        "x": 270,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "mount": "east",
+        "facing": "east",
+        "flip": "false",
+        "double": "true",
+        "second_reversed": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_first_270",
+        "x": 270,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "mount": "east",
+        "facing": "east",
+        "flip": "true",
+        "double": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_270",
+        "x": 270,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "mount": "east",
+        "facing": "east",
+        "flip": "true",
+        "double": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_second_270",
+        "x": 270,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "mount": "east",
+        "facing": "east",
+        "flip": "true",
+        "double": "true",
+        "second_reversed": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_first_270",
+        "x": 270,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "mount": "east",
+        "facing": "east",
+        "flip": "true",
+        "double": "true",
+        "second_reversed": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_second_90",
+        "x": 270,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "mount": "east",
+        "facing": "south",
+        "flip": "false",
+        "double": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_180",
+        "x": 270,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "mount": "east",
+        "facing": "south",
+        "flip": "false",
+        "double": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_first_180",
+        "x": 270,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "mount": "east",
+        "facing": "south",
+        "flip": "false",
+        "double": "true",
+        "second_reversed": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_second_180",
+        "x": 270,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "mount": "east",
+        "facing": "south",
+        "flip": "false",
+        "double": "true",
         "second_reversed": "true"
       },
       "apply": {
         "model": "create_kombinat:block/lead_acid_battery_terminal_first",
-        "y": 90
+        "x": 270,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "mount": "east",
+        "facing": "south",
+        "flip": "true",
+        "double": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal",
+        "x": 270,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "mount": "east",
+        "facing": "south",
+        "flip": "true",
+        "double": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_second",
+        "x": 270,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "mount": "east",
+        "facing": "south",
+        "flip": "true",
+        "double": "true",
+        "second_reversed": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_first",
+        "x": 270,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "mount": "east",
+        "facing": "south",
+        "flip": "true",
+        "double": "true",
+        "second_reversed": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_second_180",
+        "x": 270,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "mount": "east",
+        "facing": "west",
+        "flip": "false",
+        "double": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_270",
+        "x": 270,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "mount": "east",
+        "facing": "west",
+        "flip": "false",
+        "double": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_first_270",
+        "x": 270,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "mount": "east",
+        "facing": "west",
+        "flip": "false",
+        "double": "true",
+        "second_reversed": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_second_270",
+        "x": 270,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "mount": "east",
+        "facing": "west",
+        "flip": "false",
+        "double": "true",
+        "second_reversed": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_first_90",
+        "x": 270,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "mount": "east",
+        "facing": "west",
+        "flip": "true",
+        "double": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_90",
+        "x": 270,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "mount": "east",
+        "facing": "west",
+        "flip": "true",
+        "double": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_second_90",
+        "x": 270,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "mount": "east",
+        "facing": "west",
+        "flip": "true",
+        "double": "true",
+        "second_reversed": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_first_90",
+        "x": 270,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "mount": "east",
+        "facing": "west",
+        "flip": "true",
+        "double": "true",
+        "second_reversed": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_second_270",
+        "x": 270,
+        "y": 270
       }
     }
   ]

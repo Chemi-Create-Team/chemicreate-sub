@@ -4305,14 +4305,14 @@
     "zh_cn": "合成空铅酸蓄电池。每台可储存800 kJ。"
   },
   "guide.battery_bank.step_2": {
-    "en_us": "Place an empty lead-acid battery directly on the floor. Red marks positive and black marks negative.",
-    "ja_jp": "床に直接空の鉛蓄電池を置きます。赤が正極、黒が負極です。",
-    "zh_cn": "把空铅酸蓄电池放在地面上。红色是正极，黑色是负极。"
+    "en_us": "Click near an edge of the support to orient the first battery. Red marks positive and black marks negative.",
+    "ja_jp": "台座のどの辺をクリックするかで1台目の向きが決まります。赤が正極、黒が負極です。",
+    "zh_cn": "点击底座不同的边来确定第一个蓄电池的方向。红色是正极，黑色是负极。"
   },
   "guide.battery_bank.step_3": {
-    "en_us": "Hold a second battery and right-click the red (+) side of the first to reverse the second battery. Click the black (−) side to align both.",
-    "ja_jp": "2台目を持ち、1台目の赤い＋端子側を右クリックすると逆向きに並びます。黒い－端子側なら同じ向きです。",
-    "zh_cn": "手持第二个蓄电池，右击第一个的红色正极侧可反向并排放置。右击黑色负极侧则同向放置。"
+    "en_us": "Right-click the exposed top of the same support with a second battery. The click position sets its side and polarity.",
+    "ja_jp": "2台目を持ち、同じ台座の上面が見えている部分を右クリックします。クリック位置で2台目の配置と極性が決まります。",
+    "zh_cn": "手持第二个蓄电池，右击同一底座露出的顶面。点击位置决定第二个蓄电池的位置和极性。"
   },
   "guide.battery_bank.step_4": {
     "en_us": "Pump dilute sulfuric acid from the iron tank through stainless steel pipes. Supply 500 mB per battery, or 1,000 mB for two.",

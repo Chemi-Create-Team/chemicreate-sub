@@ -45,6 +45,83 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 @GameTestHolder(CreateKombinat.MOD_ID) @PrefixGameTestTemplate(false)
 public class BatteryGameTests {
+    @GameTest(template = "test_empty", timeoutTicks = 20)
+    public static void insertingAtFrontMovesTheWiredCell(GameTestHelper h) {
+        var level = h.getLevel();
+        var at = new BlockPos(2, 2, 2);
+        var pos = h.absolutePos(at);
+        h.setBlock(at.below(), Blocks.STONE);
+        var block = CEBattery.LEAD_ACID_TERMINAL.get();
+        h.setBlock(at, block.defaultBlockState());
+        var bank = (BatteryTerminalBlockEntity) level.getBlockEntity(pos);
+        bank.electrolyte(0).fill(new FluidStack(CEMetals.DILUTE_SULFURIC_ACID.get(), 500), IFluidHandler.FluidAction.EXECUTE);
+        bank.supplied(0, 230, true, level.getGameTime());
+        double charge = bank.charge(0);
+        var source = pos.west();
+        level.setBlockAndUpdate(source, CEEBlocks.CREATIVE_BATTERY.getDefaultState());
+        block.ensureNodesExist(level, pos, level.getBlockState(pos));
+        CEEBlocks.CREATIVE_BATTERY.get().ensureNodesExist(level, source, level.getBlockState(source));
+        var wiring = InfrastructureSavedData.load(level);
+        var copper = CEERegistries.WIRE_TYPE.get(ResourceLocation.fromNamespaceAndPath("electroenergetics", "copper"));
+        for (int i = 0; i < 2; i++) wiring.connect(new InWorldNode(1 - i, source), new InWorldNode(i, pos), copper);
+        var player = h.makeMockPlayer(GameType.SURVIVAL);
+        var item = new ItemStack(CEBattery.EMPTY_LEAD_ACID_BATTERY.get());
+        player.setItemInHand(InteractionHand.MAIN_HAND, item);
+        item.useOn(new UseOnContext(player, InteractionHand.MAIN_HAND,
+            new BlockHitResult(pos.below().getCenter().add(.25, .5, -.4), Direction.UP, pos.below(), false)));
+        h.assertTrue(item.isEmpty() && charge > 0 && bank.charge(1) == charge && bank.charge(0) == 0, "Stored charge follows the moved cell");
+        h.assertTrue(bank.electrolyte(0).isEmpty() && bank.electrolyte(1).getFluidAmount() == 500, "Acid follows the moved cell");
+        for (int i = 0; i < 2; i++)
+            h.assertTrue(wiring.isConnected(new InWorldNode(1 - i, source), new InWorldNode(i + 2, pos)), "Wire follows post " + i);
+        h.succeed();
+    }
+
+    @GameTest(template = "test_empty", timeoutTicks = 40)
+    public static void placementMatchesCeeAccumulator(GameTestHelper h) {
+        var level = h.getLevel();
+        var player = h.makeMockPlayer(GameType.SURVIVAL);
+        var hand = InteractionHand.MAIN_HAND;
+        var support = h.absolutePos(new BlockPos(2, 2, 2));
+        level.setBlockAndUpdate(support, Blocks.STONE.defaultBlockState());
+        var battery = CEBattery.LEAD_ACID_TERMINAL.get();
+        var reference = CEEBlocks.ACCUMULATOR.get();
+        for (Direction face : Direction.values()) {
+            var pos = support.relative(face);
+            for (int edge = 0; edge < 4; edge++) {
+                for (int corner = 0; corner < 4; corner++) {
+                    var expected = new java.util.ArrayList<java.util.Map<Integer, Vec3>>();
+                    for (Block block : new Block[] {reference, battery}) {
+                        for (int step = 0; step < 2; step++) {
+                            double a = step == 0 ? new double[] {.1, .9, .5, .5}[edge] : (corner % 2 == 0 ? .1 : .9);
+                            double b = step == 0 ? new double[] {.5, .5, .1, .9}[edge] : (corner < 2 ? .1 : .9);
+                            Vec3 offset = switch (face.getAxis()) {
+                                case X -> new Vec3(0, a - .5, b - .5);
+                                case Y -> new Vec3(a - .5, 0, b - .5);
+                                case Z -> new Vec3(a - .5, b - .5, 0);
+                            };
+                            var hit = support.getCenter().add(Vec3.atLowerCornerOf(face.getNormal()).scale(.5)).add(offset);
+                            player.setItemInHand(hand, new ItemStack(block));
+                            player.getItemInHand(hand).useOn(new UseOnContext(player, hand, new BlockHitResult(hit, face, support, false)));
+                            var state = level.getBlockState(pos);
+                            h.assertTrue(state.is(block), "Placement failed " + face + " " + block);
+                            if (block == reference) {
+                                expected.add(reference.getNodePositions(level, pos, state));
+                            } else {
+                                var actual = battery.getNodePositions(level, pos, state);
+                                h.assertTrue(actual.size() == 2 + step * 2 && expected.get(step).size() == actual.size(), "Terminal count " + state);
+                                for (int n = 0; n < actual.size(); n++)
+                                    h.assertTrue(actual.get(n).distanceToSqr(expected.get(step).get(n)) < 1e-8,
+                                        "CEE mismatch " + face + " " + edge + " " + corner + " " + n + " " + state + " " + actual.get(n) + " vs " + expected.get(step).get(n));
+                            }
+                        }
+                        level.removeBlock(pos, false);
+                    }
+                }
+            }
+        }
+        h.succeed();
+    }
+
     @GameTest(template = "test_empty", timeoutTicks = 120)
     public static void twoBatteriesKeepTheirElectrolyteAndDropSeparately(GameTestHelper h) {
         h.setBlock(new BlockPos(2, 1, 2), Blocks.STONE);
@@ -61,9 +138,9 @@ public class BatteryGameTests {
         h.assertTrue(first.electrolyte().isEmpty(), "The crafted battery starts dry");
         var filled = new ItemStack(block);
         player.setItemInHand(hand, filled);
-        filled.useOn(new UseOnContext(player, hand, new BlockHitResult(pos.getCenter(), Direction.UP, pos, false)));
+        filled.useOn(new UseOnContext(player, hand, new BlockHitResult(pos.below().getCenter().add(-.25, .5, .4), Direction.UP, pos.below(), false)));
         h.assertTrue(filled.isEmpty() && level.getBlockState(pos).getValue(BatteryTerminalBlock.DOUBLE), "A second click adds one cell");
-        h.assertTrue(!level.getBlockState(pos).getValue(BatteryTerminalBlock.SECOND_REVERSED), "Center click preserves the original parallel orientation");
+        h.assertTrue(!level.getBlockState(pos).getValue(BatteryTerminalBlock.SECOND_REVERSED), "Base click preserves the original parallel orientation");
         h.runAfterDelay(50, () -> {
             var bank = (BatteryTerminalBlockEntity) level.getBlockEntity(pos);
             var state = level.getBlockState(pos);
@@ -86,7 +163,7 @@ public class BatteryGameTests {
             player.setItemInHand(hand, wetDrop);
             wetDrop.useOn(new UseOnContext(player, hand, new BlockHitResult(pos.below().getCenter().add(0, .5, 0), Direction.UP, pos.below(), false)));
             player.setItemInHand(hand, dryDrop);
-            dryDrop.useOn(new UseOnContext(player, hand, new BlockHitResult(pos.getCenter(), Direction.UP, pos, false)));
+            dryDrop.useOn(new UseOnContext(player, hand, new BlockHitResult(pos.below().getCenter().add(-.25, .5, .4), Direction.UP, pos.below(), false)));
             bank = (BatteryTerminalBlockEntity) level.getBlockEntity(pos);
             h.assertTrue(bank.cellCount() == 2 && bank.charge(0) == charge && bank.charge(1) == 0, "Charge follows the recovered battery");
             h.assertTrue(bank.electrolyte(0).getFluidAmount() == 500 && bank.electrolyte(1).isEmpty(), "Replacing in reverse order keeps each fill");
@@ -137,11 +214,11 @@ public class BatteryGameTests {
             && wiring.isConnected(new InWorldNode(0, source), negative), "Wire both posts before placing the second cell");
         var secondItem = new ItemStack(CEBattery.EMPTY_LEAD_ACID_BATTERY.get());
         player.setItemInHand(hand, secondItem);
-        secondItem.useOn(new UseOnContext(player, hand, new BlockHitResult(positive.getPosition(level), Direction.UP, pos, false)));
+        secondItem.useOn(new UseOnContext(player, hand, new BlockHitResult(pos.below().getCenter().add(.25, .5, .4), Direction.UP, pos.below(), false)));
 
         var doubled = level.getBlockState(pos);
         h.assertTrue(secondItem.isEmpty() && doubled.getValue(BatteryTerminalBlock.DOUBLE)
-            && doubled.getValue(BatteryTerminalBlock.SECOND_REVERSED), "Click the positive half to place an opposite-polarity second cell");
+            && doubled.getValue(BatteryTerminalBlock.SECOND_REVERSED), "Click the exposed support to place an opposite-polarity second cell");
         h.assertTrue(doubled.getValue(BatteryTerminalBlock.FACING) == Direction.NORTH && level.getBlockEntity(pos) == first, "First orientation and block entity survive");
         h.assertTrue(first.electrolyte(0).getFluidAmount() == 500 && first.electrolyte(1).isEmpty(), "Each cell keeps its own electrolyte");
 
@@ -152,7 +229,7 @@ public class BatteryGameTests {
         var legacy = NbtUtils.readBlockState(lookup, saved);
         h.assertTrue(legacy == doubled.setValue(BatteryTerminalBlock.SECOND_REVERSED, false), "Older double states keep their original polarity");
 
-        var expected = new Vec3[] {new Vec3(4, 13, 4), new Vec3(12, 13, 4), new Vec3(12, 13, 12), new Vec3(4, 13, 12)};
+        var expected = new Vec3[] {new Vec3(4, 11, 4), new Vec3(12, 11, 4), new Vec3(12, 11, 12), new Vec3(4, 11, 12)};
         for (int i = 0; i < expected.length; i++) {
             var local = expected[i].scale(1 / 16d);
             h.assertTrue(block.getNodePosition(level, pos, doubled, i).distanceToSqr(local) < 1e-8, "Reversed terminal " + i + " is at its model post");

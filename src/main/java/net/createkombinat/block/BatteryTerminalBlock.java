@@ -1,5 +1,8 @@
 package net.createkombinat.block;
 
+import com.george_vi.electroenergetics.CEEBlocks;
+import com.george_vi.electroenergetics.content.accumulator.AccumulatorBlock;
+import com.george_vi.electroenergetics.content.accumulator.AccumulatorStack;
 import com.george_vi.electroenergetics.devices.device.SimulatedDeviceType;
 import com.george_vi.electroenergetics.foundation.base.SimpleElectricalDeviceBlock;
 import com.george_vi.electroenergetics.foundation.nodes.NodeConfigurator;
@@ -36,7 +39,6 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
-import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.neoforge.fluids.FluidUtil;
 import net.neoforged.neoforge.items.wrapper.PlayerMainInvWrapper;
@@ -46,31 +48,54 @@ public class BatteryTerminalBlock extends SimpleElectricalDeviceBlock<BatteryDev
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final BooleanProperty DOUBLE = BooleanProperty.create("double");
     public static final BooleanProperty SECOND_REVERSED = BooleanProperty.create("second_reversed");
-    private static final NodeConfigurator DOUBLE_NODES = new NodeConfigurator.Builder().add(4, 13, 4).add(12, 13, 4).add(4, 13, 12).add(12, 13, 12).simple(Direction.NORTH);
-    private static final NodeConfigurator REVERSED_DOUBLE_NODES = new NodeConfigurator.Builder().add(4, 13, 4).add(12, 13, 4).add(12, 13, 12).add(4, 13, 12).simple(Direction.NORTH);
-    private static final NodeConfigurator NODES = new NodeConfigurator.Builder().add(4, 13, 8).add(12, 13, 8).simple(Direction.NORTH);
-    private static final VoxelShape SHAPE_X = Shapes.or(Block.box(0, 0, 4, 16, 11, 12), Block.box(2, 11, 6, 6, 13, 10), Block.box(10, 11, 6, 14, 13, 10));
-    private static final VoxelShape SHAPE_Z = Shapes.or(Block.box(4, 0, 0, 12, 11, 16), Block.box(6, 11, 2, 10, 13, 6), Block.box(6, 11, 10, 10, 13, 14));
-    private static final VoxelShape DOUBLE_SHAPE_X = Shapes.or(Block.box(0, 0, 0, 16, 11, 16), Block.box(2, 11, 2, 6, 13, 6), Block.box(10, 11, 2, 14, 13, 6), Block.box(2, 11, 10, 6, 13, 14), Block.box(10, 11, 10, 14, 13, 14));
+    public static final DirectionProperty MOUNT = DirectionProperty.create("mount");
+    public static final BooleanProperty FLIP = AccumulatorBlock.FLIP;
     private final BatteryChemistry chemistry;
 
     public BatteryTerminalBlock(Properties properties, BatteryChemistry chemistry) {
         super(properties);
         this.chemistry = chemistry;
-        registerDefaultState(defaultBlockState().setValue(FACING, Direction.NORTH).setValue(DOUBLE, false).setValue(SECOND_REVERSED, false));
+        registerDefaultState(defaultBlockState().setValue(FACING, Direction.NORTH).setValue(DOUBLE, false).setValue(SECOND_REVERSED, false)
+            .setValue(MOUNT, Direction.UP).setValue(FLIP, false));
     }
 
     public BatteryChemistry chemistry() { return chemistry; }
-    @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) { super.createBlockStateDefinition(builder);builder.add(FACING, DOUBLE, SECOND_REVERSED); }
-    @Override public BlockState getStateForPlacement(BlockPlaceContext context) { return defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite()); }
-    @Override public BlockState rotate(BlockState state, Rotation rotation) { return state.setValue(FACING, rotation.rotate(state.getValue(FACING))); }
-    @Override public SimulatedDeviceType<BatteryDevice> getDevice() { return ElectroDevices.BATTERY.get(); }
-    private NodeConfigurator nodes(BlockState state) {
-        if (!state.getValue(DOUBLE)) return NODES;
-        return state.getValue(SECOND_REVERSED) ? REVERSED_DOUBLE_NODES : DOUBLE_NODES;
+    @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) { super.createBlockStateDefinition(builder);builder.add(FACING, DOUBLE, SECOND_REVERSED, MOUNT, FLIP); }
+    @Override public BlockState getStateForPlacement(BlockPlaceContext context) {
+        Direction mount = context.getClickedFace();
+        var hit = context.getClickLocation().subtract(Vec3.atLowerCornerOf(context.getClickedPos()));
+        var orientation = AccumulatorBlock.desirableState(hit, mount);
+        return defaultBlockState().setValue(MOUNT, mount)
+            .setValue(FACING, orientation.firstBoolean() ? Direction.WEST : Direction.NORTH)
+            .setValue(FLIP, orientation.secondBoolean());
     }
-    @Override public Map<Integer, Vec3> getNodePositions(Level level, BlockPos pos, BlockState state) { return nodes(state).getNodes(state.getValue(FACING)); }
-    @Override public Vec3 getNodePosition(Level level, BlockPos pos, BlockState state, int node) { return nodes(state).getNodePos(state.getValue(FACING), node); }
+
+    @Override public BlockState rotate(BlockState state, Rotation rotation) {
+        Direction mount = state.getValue(MOUNT);
+        if (mount.getAxis().isHorizontal()) return state.setValue(MOUNT, rotation.rotate(mount));
+        Direction facing = state.getValue(FACING);
+        if (mount == Direction.DOWN && (rotation == Rotation.CLOCKWISE_90 || rotation == Rotation.COUNTERCLOCKWISE_90))
+            return state.setValue(FACING, rotation.rotate(facing).getOpposite());
+        return state.setValue(FACING, rotation.rotate(facing));
+    }
+
+    @Override public SimulatedDeviceType<BatteryDevice> getDevice() { return ElectroDevices.BATTERY.get(); }
+
+    private NodeConfigurator nodes(BlockState state) {
+        boolean opposite = state.getValue(DOUBLE) && state.getValue(SECOND_REVERSED);
+        var stack = !state.getValue(DOUBLE) ? AccumulatorStack.SINGLE
+            : opposite ? AccumulatorStack.DOUBLE_OPPOSITE : AccumulatorStack.DOUBLE_PARALLEL;
+        int angle = switch (state.getValue(FACING)) {
+            case WEST -> 90;
+            case SOUTH -> 180;
+            case EAST -> -90;
+            default -> 0;
+        };
+        return stack.getNodes().scale(state.getValue(FLIP) != opposite ? -1 : 1, 1, 1).rotate(new Vec3(0, angle, 0));
+    }
+
+    @Override public Map<Integer, Vec3> getNodePositions(Level level, BlockPos pos, BlockState state) { return nodes(state).getNodes(state.getValue(MOUNT)); }
+    @Override public Vec3 getNodePosition(Level level, BlockPos pos, BlockState state, int node) { return nodes(state).getNodePos(state.getValue(MOUNT), node); }
     @Override public boolean canSelfConnect(Level level, BlockPos pos, BlockState state, int first, int second) {
         return state.getValue(DOUBLE) && first >= 0 && first < 4 && second >= 0 && second < 4 && first / 2 != second / 2;
     }
@@ -88,7 +113,14 @@ public class BatteryTerminalBlock extends SimpleElectricalDeviceBlock<BatteryDev
     @Override public MutableComponent getNodeLabel(Level level, BlockPos pos, BlockState state, int node) {
         return Component.translatable("battery.create_kombinat.terminal." + (node % 2 == 0 ? "positive" : "negative"));
     }
-    @Override protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) { return state.getValue(DOUBLE) ? DOUBLE_SHAPE_X : state.getValue(FACING).getAxis() == Direction.Axis.Z ? SHAPE_X : SHAPE_Z; }
+    @Override protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        var equivalent = CEEBlocks.ACCUMULATOR.getDefaultState()
+            .setValue(AccumulatorBlock.FACING, state.getValue(MOUNT))
+            .setValue(AccumulatorBlock.ROLL, state.getValue(FACING).getAxis() == Direction.Axis.X)
+            .setValue(AccumulatorBlock.STACK, state.getValue(DOUBLE) ? AccumulatorStack.DOUBLE_PARALLEL : AccumulatorStack.SINGLE);
+        return equivalent.getShape(level, pos, context);
+    }
+
     @Override public Class<BatteryTerminalBlockEntity> getBlockEntityClass() { return BatteryTerminalBlockEntity.class; }
     @Override public BlockEntityType<? extends BatteryTerminalBlockEntity> getBlockEntityType() { return CEBattery.TERMINAL_ENTITY.get(); }
     @Override protected List<ItemStack> getDrops(BlockState state, LootParams.Builder builder) {

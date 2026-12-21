@@ -11,7 +11,7 @@ SHARED = 'create_kombinat.ponder.shared.guide.'
 LANGS = ('en_us', 'ja_jp', 'zh_cn')
 
 s = Structure(7, 2)
-s.block(2, 1, 3, NS + 'lead_acid_battery_terminal', facing='north', double='false', second_reversed='false')
+s.block(2, 1, 3, NS + 'lead_acid_battery_terminal', facing='north', double='false', second_reversed='false', mount='up', flip='false')
 s.block(3, 1, 3, NS + 'stainless_steel_pipe', **{side: str(side in ('east', 'west')).lower() for side in DIRECTIONS}, waterlogged='false')
 s.block(4, 1, 3, NS + 'stainless_steel_pump', facing='west', waterlogged='false')
 s.block(5, 1, 3, NS + 'iron_tank', bottom='true', top='true', shape='window')
@@ -23,12 +23,12 @@ s.save(ID)
 TEXTS = {
     'title': ('Lead-acid battery banks', '鉛蓄電池を作る', '搭建铅酸蓄电池组'),
     'step_1': ('Craft an empty battery. Each battery stores 800 kJ.', '空の鉛蓄電池をクラフトします。容量は1台800 kJです。', '合成空铅酸蓄电池。每台可储存800 kJ。'),
-    'step_2': ('Place an empty lead-acid battery directly on the floor. Red marks positive and black marks negative.',
-        '床に直接空の鉛蓄電池を置きます。赤が正極、黒が負極です。',
-        '把空铅酸蓄电池放在地面上。红色是正极，黑色是负极。'),
-    'step_3': ('Hold a second battery and right-click the red (+) side of the first to reverse the second battery. Click the black (−) side to align both.',
-        '2台目を持ち、1台目の赤い＋端子側を右クリックすると逆向きに並びます。黒い－端子側なら同じ向きです。',
-        '手持第二个蓄电池，右击第一个的红色正极侧可反向并排放置。右击黑色负极侧则同向放置。'),
+    'step_2': ('Click near an edge of the support to orient the first battery. Red marks positive and black marks negative.',
+        '台座のどの辺をクリックするかで1台目の向きが決まります。赤が正極、黒が負極です。',
+        '点击底座不同的边来确定第一个蓄电池的方向。红色是正极，黑色是负极。'),
+    'step_3': ('Right-click the exposed top of the same support with a second battery. The click position sets its side and polarity.',
+        '2台目を持ち、同じ台座の上面が見えている部分を右クリックします。クリック位置で2台目の配置と極性が決まります。',
+        '手持第二个蓄电池，右击同一底座露出的顶面。点击位置决定第二个蓄电池的位置和极性。'),
     'step_4': ('Pump dilute sulfuric acid from the iron tank through stainless steel pipes. Supply 500 mB per battery, or 1,000 mB for two.',
         '鉄のタンクからステンレス製のポンプと配管で希硫酸を送ります。1台に500 mB、2台で合計1,000 mB必要です。',
         '用不锈钢泵和管道从铁罐输送稀硫酸。每个蓄电池需要500 mB，两个共需1,000 mB。'),
