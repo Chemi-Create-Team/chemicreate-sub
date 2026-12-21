@@ -1,14 +1,103 @@
 #!/usr/bin/env python3
-"""Generate the lead-acid battery block, state and item models."""
+"""Generate the lead-acid battery block, state and item models and electrode textures."""
 import json
+import random
 from copy import deepcopy
 from pathlib import Path
+
+from PIL import Image, ImageDraw
 
 A = Path(__file__).resolve().parents[1] / 'src/main/resources/assets/create_kombinat'
 NS = 'create_kombinat:'
 FACES = ('down', 'up', 'north', 'south', 'west', 'east')
 FRAME = NS + 'block/accumulator'
 METAL = NS + 'block/stainless_steel_block'
+ELECTRODES = {material: NS + 'block/lead_acid_battery_' + material + '_plate'
+              for material in ('positive', 'negative')}
+PLATE_WIDTH = 0.625
+PLATE_COUNT = 12
+
+
+def electrode_atlas(positive):
+    rng = random.Random(41 if positive else 83)
+    shadow, lead, shine = (62, 65, 75), (111, 119, 132), (176, 187, 199)
+    grain = ((63, 40, 34), (90, 56, 43), (111, 72, 53), (139, 96, 70), (160, 117, 86)) if positive else (
+        (77, 83, 95), (103, 111, 124), (133, 143, 153), (158, 168, 178), (183, 192, 199))
+    image = Image.new('RGB', (32, 32), shadow)
+    draw = ImageDraw.Draw(image)
+
+    # Separate broad faces keep the lattice square on both plate proportions.
+    for left, width in ((0, 16), (16, 8)):
+        right = left + width - 1
+        draw.rectangle((left, 0, right, 15), fill=lead)
+        draw.rectangle((left + 1, 1, right - 1, 14), fill=grain[1])
+        for y in range(1, 15, 2):
+            for x in range(left + 1, right, 2):
+                color = rng.choice(grain[1:4])
+                draw.rectangle((x, y, min(x + 1, right - 1), min(y + 1, 14)), fill=color)
+                draw.point((x + rng.randrange(2) if x < right - 1 else x, y), fill=rng.choice(grain))
+        for x in range(left + 4, right, 4):
+            draw.line((x, 1, x, 14), fill=shadow)
+            for y in range(2, 14, 4):
+                draw.point((x, y), fill=lead)
+        for y in range(4, 15, 4):
+            draw.line((left + 1, y, right - 1, y), fill=lead)
+            for x in range(left + 4, right, 4):
+                draw.point((x, y), fill=shine)
+        draw.line((left, 0, right, 0), fill=shine)
+        draw.line((left, 1, left, 14), fill=shine)
+        draw.line((right, 1, right, 15), fill=shadow)
+        draw.line((left, 15, right, 15), fill=shadow)
+
+    # Two actual edge texels across the thin plate, with broken lead highlights
+    # and exposed active material on the shaded side of each edge.
+    for left in (24, 27):
+        draw.rectangle((left, 0, left, 15), fill=lead)
+        draw.rectangle((left + 1, 0, left + 1, 15), fill=grain[1])
+        y = 1
+        while y < 15:
+            end = min(y + rng.choice((1, 2, 3)), 14)
+            draw.line((left, y, left, end), fill=rng.choice((shine, lead, grain[3])))
+            draw.line((left + 1, y, left + 1, end), fill=rng.choice(grain[:4]))
+            y = end + 1
+        draw.line((left, 0, left + 1, 0), fill=shine)
+        draw.line((left, 15, left + 1, 15), fill=shadow)
+        for y in ((4, 10) if left == 24 else (6, 12)):
+            draw.point((left, y), fill=grain[2])
+            draw.point((left + 1, y), fill=shadow)
+
+    # Lead-only top/bottom rim strips and the small cast connection tab.
+    for left, highlight in ((0, shine), (3, lead)):
+        draw.rectangle((left, 16, left + 1, 31), fill=lead)
+        draw.line((left, 16, left, 31), fill=highlight)
+        draw.line((left + 1, 16, left + 1, 31), fill=shadow)
+        for y in (20, 25, 29):
+            draw.point((left, y), fill=lead if left == 0 else shadow)
+    draw.rectangle((6, 16, 9, 19), fill=lead)
+    draw.line((6, 16, 9, 16), fill=shine)
+    draw.line((6, 17, 6, 18), fill=shine)
+    draw.line((9, 17, 9, 19), fill=shadow)
+    draw.line((6, 19, 9, 19), fill=shadow)
+    return image
+
+
+def plate_positions():
+    # Model grid: 1/16 unit. Each center is one unit from the next.
+    for index in range(PLATE_COUNT):
+        x = 8 - (PLATE_COUNT - 1) / 2 + index - PLATE_WIDTH / 2
+        yield index, x, x + PLATE_WIDTH
+
+
+def plate_box(start, end, material, terminal=False):
+    broad = [8, 0, 12, 8] if terminal else [0, 0, 8, 8]
+    uvs = {'west': broad, 'east': broad, 'north': [12, 0, 13, 8],
+           'south': [13.5, 0, 14.5, 8], 'up': [0, 8, 1, 16],
+           'down': [1.5, 8, 2.5, 16]}
+    faces = ('north', 'south', 'west', 'east') if terminal else FACES
+    element = box(start, end, material, faces)
+    for face, data in element['faces'].items():
+        data['uv'] = uvs[face]
+    return element
 
 
 def box(start, end, material, faces=FACES):
@@ -38,8 +127,7 @@ def model(textures, elements, cutout=False):
 
 def casing_model(lidded=False):
     textures = {'particle': FRAME, 'frame': FRAME, 'glass': 'minecraft:block/glass',
-                'positive': 'minecraft:block/brown_terracotta',
-                'negative': 'minecraft:block/light_gray_concrete', 'bus': METAL}
+                **ELECTRODES, 'bus': METAL}
     elements = []
     # Two-pixel perimeter rims and four corner uprights.
     for y in ((0,) if lidded else (0, 14)):
@@ -60,14 +148,17 @@ def casing_model(lidded=False):
     if not lidded:
         elements.append(box((2, 15, 2), (14, 16, 14), 'glass', ('up',)))
 
-    # Insulating seats hold six alternating plates. Each set has its own tab and bus.
+    # Insulating seats hold twelve alternating plates. Each set has its own tab and bus.
     for z in (4, 11):
         elements.append(frame_box((2, 1, z), (14, 2, z + 1)))
-    for index, x in enumerate(range(3, 14, 2)):
+    for index, x, right in plate_positions():
         material = 'positive' if index % 2 == 0 else 'negative'
         z = 3 if index % 2 == 0 else 12
-        elements.append(box((x, 2, 3), (x + 1, 12, 13), material))
-        elements.append(box((x, 12, z), (x + 1, 13, z + 1), material))
+        elements.append(plate_box((x, 2, 3), (right, 12, 13), material))
+        tab = box((x, 12, z), (right, 13, z + 1), material, ('north', 'south', 'west', 'east'))
+        for face in tab['faces'].values():
+            face['uv'] = [3, 8, 5, 10]
+        elements.append(tab)
     for z in (3, 12):
         elements.append(box((2, 13, z), (14, 14, z + 1), 'bus'))
     for element in elements:
@@ -106,8 +197,7 @@ def terminal_model():
     source = json.loads((Path(__file__).resolve().parent / 'data/cee_accumulator_single.json').read_text(encoding='utf8'))
     body, *posts = source['elements']
     textures = {'particle': FRAME, '0': FRAME, 'glass': 'minecraft:block/glass',
-                'positive': 'minecraft:block/brown_terracotta',
-                'negative': 'minecraft:block/light_gray_concrete'}
+                **ELECTRODES}
 
     # The original body is sliced on its one-pixel grid, keeping the atlas continuous.
     elements = [slice_body(body, (0, 9, 4), (16, 11, 12)),
@@ -117,7 +207,7 @@ def terminal_model():
         for z in (4, 11):
             elements.append(slice_body(body, (x, 1, z), (x + 1, 9, z + 1)))
 
-    # Inset, single-sided cutout panes expose the six plates between the rims.
+    # Inset, single-sided cutout panes expose the twelve plates between the rims.
     for z, face in ((5, 'north'), (10, 'south')):
         elements.append(box((1, 1, z), (15, 9, z + 1), 'glass', (face,)))
     for x, face in ((1, 'west'), (14, 'east')):
@@ -125,9 +215,9 @@ def terminal_model():
     for pane in elements[-4:]:
         for face in pane['faces'].values():
             face['uv'] = [0, 0, 16, 16]
-    for index, x in enumerate(range(3, 14, 2)):
+    for index, x, right in plate_positions():
         material = 'positive' if index % 2 == 0 else 'negative'
-        elements.append(box((x, 1, 6), (x + 1, 9, 10), material))
+        elements.append(plate_box((x, 1, 6), (right, 9, 10), material, terminal=True))
 
     elements.extend(posts)
     return model(textures, elements, cutout=True)
@@ -139,6 +229,9 @@ def write(path, data):
 
 
 def generate():
+    for material, reference in ELECTRODES.items():
+        path = A / 'textures' / (reference.split(':', 1)[1] + '.png')
+        electrode_atlas(material == 'positive').save(path)
     for part, block_model in (('casing', casing_model()), ('terminal', terminal_model())):
         name = 'lead_acid_battery_' + part
         reference = NS + 'block/' + name
