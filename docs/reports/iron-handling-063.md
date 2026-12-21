@@ -1,0 +1,3 @@
+# 0.63.63 鉄の注液器・アイテム排液口とタンクの損傷
+1bf3256a846d8f31a7675b0b02ac270485042dc1
+CETransport で Create 型を共有し、IronSpoutRendererMixin とアトラスの色置換で銅色のみ鉄タンクの外装色に変更。Create 標準パレットを前提とする。ContainmentWear は10 tick単位で損傷を加算し累計1200 tickで破損。タンク、注液器、排液口は安全時も損傷を保持する。配管の回復は維持。鉄製はTankGrade.IRONの耐食判定。GameTest 33件、Ponder字幕113件、実機画像handling63.pngと配布ビルドを確認。容器をベルトで連続搬送する試験、追加リソースパック環境は未検証。Create更新時はノズルモデルと色対応を再確認。
