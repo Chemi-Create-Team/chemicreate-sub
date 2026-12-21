@@ -80,7 +80,6 @@ public final class PlantPonderScenes {
             }
             if (step.key().equals(tutorial.formed())) scene.world().restoreBlocks(factory);
             if (extension != null) extension.step(scene, util, tutorial, step, target, factory);
-            if (tutorial.id().equals("battery_bank")) batteryStep(scene, util, step.key());
             if (tutorial.id().equals("gas_pipes") && step.key().equals("step_5")) {
                 scene.world().destroyBlock(target);
                 scene.world().createEntity(world -> GasCloud.preview(world, target, FluidForm.STEAM.stack(1000)));
@@ -99,9 +98,13 @@ public final class PlantPonderScenes {
             var palette = last ? PonderPalette.OUTPUT : step.wrench() != null || step.use() != null ? PonderPalette.BLUE : PonderPalette.INPUT;
             scene.overlay().showOutline(palette, tutorial.id() + "_" + step.key(), util.select().position(target), 120);
             if (Boolean.TRUE.equals(step.wrench())) scene.overlay().showControls(util.vector().centerOf(target),net.createmod.catnip.math.Pointing.DOWN,100).rightClick().withItem(com.simibubi.create.AllItems.WRENCH.asStack());
-            if (step.use() != null)
-                scene.overlay().showControls(util.vector().centerOf(target), net.createmod.catnip.math.Pointing.DOWN, 100).rightClick()
+            if (step.use() != null) {
+                boolean reverseBattery = tutorial.id().equals("battery_bank") && step.key().equals("step_3");
+                Vec3 click = reverseBattery ? Vec3.atLowerCornerOf(target).add(.25, 13 / 16d, .5) : util.vector().centerOf(target);
+                scene.overlay().showControls(click, net.createmod.catnip.math.Pointing.DOWN, reverseBattery ? 35 : 100).rightClick()
                     .withItem(new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse(step.use()))));
+            }
+            if (tutorial.id().equals("battery_bank")) batteryStep(scene, util, step.key());
             if (step.item() != null) {
                 // Material icons are illustrative; no free production is simulated.
                 var stack = new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse(step.item())));
@@ -116,7 +119,10 @@ public final class PlantPonderScenes {
     private static void batteryStep(CreateSceneBuilder scene, SceneBuildingUtil util, String step) {
         var bank = new BlockPos(2, 1, 3);
         if (step.equals("step_3")) {
-            scene.world().modifyBlock(bank, state -> state.setValue(net.createkombinat.block.BatteryTerminalBlock.DOUBLE, true), false);
+            scene.idle(40);
+            scene.world().modifyBlock(bank, state -> state
+                .setValue(net.createkombinat.block.BatteryTerminalBlock.DOUBLE, true)
+                .setValue(net.createkombinat.block.BatteryTerminalBlock.SECOND_REVERSED, true), false);
         } else if (step.equals("step_4")) {
             var acid = net.createkombinat.registry.CEMetals.DILUTE_SULFURIC_ACID.get();
             var tank = new BlockPos(5, 1, 3);
@@ -134,7 +140,7 @@ public final class PlantPonderScenes {
             scene.world().setKineticSpeed(util.select().fromTo(4, 1, 2, 4, 1, 3), 0);
         } else if (step.equals("step_6")) {
             Vec3 negative = Vec3.atLowerCornerOf(bank).add(.75, 13 / 16d, .25);
-            Vec3 positive = Vec3.atLowerCornerOf(bank).add(.25, 13 / 16d, .75);
+            Vec3 positive = Vec3.atLowerCornerOf(bank).add(.75, 13 / 16d, .75);
             Vec3 middle = negative.lerp(positive, .5).add(0, .3, 0);
             scene.overlay().showBigLine(PonderPalette.GREEN, negative, middle, 240);
             scene.overlay().showBigLine(PonderPalette.GREEN, middle, positive, 240);

@@ -11,7 +11,7 @@ SHARED = 'create_kombinat.ponder.shared.guide.'
 LANGS = ('en_us', 'ja_jp', 'zh_cn')
 
 s = Structure(7, 2)
-s.block(2, 1, 3, NS + 'lead_acid_battery_terminal', facing='north', double='false')
+s.block(2, 1, 3, NS + 'lead_acid_battery_terminal', facing='north', double='false', second_reversed='false')
 s.block(3, 1, 3, NS + 'stainless_steel_pipe', **{side: str(side in ('east', 'west')).lower() for side in DIRECTIONS}, waterlogged='false')
 s.block(4, 1, 3, NS + 'stainless_steel_pump', facing='west', waterlogged='false')
 s.block(5, 1, 3, NS + 'iron_tank', bottom='true', top='true', shape='window')
@@ -26,9 +26,9 @@ TEXTS = {
     'step_2': ('Place an empty lead-acid battery directly on the floor. Red marks positive and black marks negative.',
         '床に直接空の鉛蓄電池を置きます。赤が正極、黒が負極です。',
         '把空铅酸蓄电池放在地面上。红色是正极，黑色是负极。'),
-    'step_3': ('Use another battery on the first to install two in one block. Each has its own terminals and electrolyte.',
-        'もう1台を持って右クリックすると同じマスに2台並びます。電極と電解液は各台で独立しています。',
-        '手持第二个蓄电池右击第一个即可并排放置。每个蓄电池都有独立的接线柱和电解液。'),
+    'step_3': ('Hold a second battery and right-click the red (+) side of the first to reverse the second battery. Click the black (−) side to align both.',
+        '2台目を持ち、1台目の赤い＋端子側を右クリックすると逆向きに並びます。黒い－端子側なら同じ向きです。',
+        '手持第二个蓄电池，右击第一个的红色正极侧可反向并排放置。右击黑色负极侧则同向放置。'),
     'step_4': ('Pump dilute sulfuric acid from the iron tank through stainless steel pipes. Supply 500 mB per battery, or 1,000 mB for two.',
         '鉄のタンクからステンレス製のポンプと配管で希硫酸を送ります。1台に500 mB、2台で合計1,000 mB必要です。',
         '用不锈钢泵和管道从铁罐输送稀硫酸。每个蓄电池需要500 mB，两个共需1,000 mB。'),

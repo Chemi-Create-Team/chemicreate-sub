@@ -4310,9 +4310,9 @@
     "zh_cn": "把空铅酸蓄电池放在地面上。红色是正极，黑色是负极。"
   },
   "guide.battery_bank.step_3": {
-    "en_us": "Use another battery on the first to install two in one block. Each has its own terminals and electrolyte.",
-    "ja_jp": "もう1台を持って右クリックすると同じマスに2台並びます。電極と電解液は各台で独立しています。",
-    "zh_cn": "手持第二个蓄电池右击第一个即可并排放置。每个蓄电池都有独立的接线柱和电解液。"
+    "en_us": "Hold a second battery and right-click the red (+) side of the first to reverse the second battery. Click the black (−) side to align both.",
+    "ja_jp": "2台目を持ち、1台目の赤い＋端子側を右クリックすると逆向きに並びます。黒い－端子側なら同じ向きです。",
+    "zh_cn": "手持第二个蓄电池，右击第一个的红色正极侧可反向并排放置。右击黑色负极侧则同向放置。"
   },
   "guide.battery_bank.step_4": {
     "en_us": "Pump dilute sulfuric acid from the iron tank through stainless steel pipes. Supply 500 mB per battery, or 1,000 mB for two.",

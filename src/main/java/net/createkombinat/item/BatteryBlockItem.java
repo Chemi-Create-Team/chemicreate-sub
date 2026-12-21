@@ -7,6 +7,7 @@ import net.createkombinat.block.entity.BatteryTerminalBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
@@ -58,7 +59,10 @@ public class BatteryBlockItem extends BlockItem {
         BlockPos pos = context.getClickedPos();
         BlockState state = level.getBlockState(pos);
         if (!state.is(getBlock()) || state.getValue(BatteryTerminalBlock.DOUBLE)) return super.useOn(context);
-        BlockState doubled = state.setValue(BatteryTerminalBlock.DOUBLE, true);
+        var positiveSide = state.getValue(BatteryTerminalBlock.FACING).getCounterClockWise();
+        var hit = context.getClickLocation().subtract(pos.getCenter());
+        boolean reversed = hit.x * positiveSide.getStepX() + hit.z * positiveSide.getStepZ() > 0;
+        BlockState doubled = state.setValue(BatteryTerminalBlock.DOUBLE, true).setValue(BatteryTerminalBlock.SECOND_REVERSED, reversed);
         Player player = context.getPlayer();
         if (player != null && !level.mayInteract(player, pos)) return InteractionResult.FAIL;
         if (!level.isUnobstructed(doubled, pos, CollisionContext.empty())) return InteractionResult.FAIL;
@@ -66,6 +70,7 @@ public class BatteryBlockItem extends BlockItem {
         if (!(level.getBlockEntity(pos) instanceof BatteryTerminalBlockEntity bank)) return InteractionResult.FAIL;
         if (!level.setBlock(pos, doubled, Block.UPDATE_ALL)) return InteractionResult.FAIL;
         load(bank, 1, context.getItemInHand());
+        if (level instanceof ServerLevel server) ((BatteryTerminalBlock) getBlock()).ensureNodesExist(server, pos, doubled);
         level.invalidateCapabilities(pos);
         context.getItemInHand().consume(1, player);
         return InteractionResult.CONSUME;

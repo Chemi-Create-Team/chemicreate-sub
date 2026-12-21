@@ -206,23 +206,26 @@ def generate():
     block_model = terminal_model()
     name = "lead_acid_battery_terminal"
     reference = NS + 'block/' + name
-    pair = deepcopy(block_model)
-    pair['elements'] = []
-    for offset in (-4, 4):
-        for element in deepcopy(block_model['elements']):
+    for suffix, offset in (('_first', -4), ('_second', 4)):
+        half = deepcopy(block_model)
+        for element in half['elements']:
             for key in ('from', 'to'):
                 element[key][2] += offset
             if 'rotation' in element:
                 element['rotation']['origin'][2] += offset
-            pair['elements'].append(element)
-    write(A / 'models/block' / f'{name}_double.json', pair)
+        write(A / 'models/block' / f'{name}{suffix}.json', half)
     write(A / 'models/item/empty_lead_acid_battery.json', {'parent': reference})
-    variants = {f'double={flag},facing={facing}': {'model': reference + suffix, **({'y': y} if y else {})}
-                for flag, suffix in (('false', ''), ('true', '_double'))
-                for facing, y in (('north', 0), ('east', 90), ('south', 180), ('west', 270))}
+    parts = []
+    for facing, y in (('north', 0), ('east', 90), ('south', 180), ('west', 270)):
+        single = {'double': 'false', 'facing': facing}
+        pair = {'double': 'true', 'facing': facing}
+        parts.append({'when': single, 'apply': {'model': reference, 'y': y}})
+        parts.append({'when': pair, 'apply': {'model': reference + '_first', 'y': y}})
+        parts.append({'when': {**pair, 'second_reversed': 'false'}, 'apply': {'model': reference + '_second', 'y': y}})
+        parts.append({'when': {**pair, 'second_reversed': 'true'}, 'apply': {'model': reference + '_first', 'y': (y + 180) % 360}})
     write(A / 'models/block' / f'{name}.json', block_model)
     write(A / 'models/item' / f'{name}.json', {'parent': reference})
-    write(A / 'blockstates' / f'{name}.json', {'variants': variants})
+    write(A / 'blockstates' / f'{name}.json', {'multipart': parts})
 
 
 if __name__ == '__main__':

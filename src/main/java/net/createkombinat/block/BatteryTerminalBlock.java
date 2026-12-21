@@ -24,6 +24,7 @@ import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -44,7 +45,9 @@ import net.neoforged.neoforge.items.wrapper.PlayerMainInvWrapper;
 public class BatteryTerminalBlock extends SimpleElectricalDeviceBlock<BatteryDevice> implements IBE<BatteryTerminalBlockEntity> {
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final BooleanProperty DOUBLE = BooleanProperty.create("double");
+    public static final BooleanProperty SECOND_REVERSED = BooleanProperty.create("second_reversed");
     private static final NodeConfigurator DOUBLE_NODES = new NodeConfigurator.Builder().add(4, 13, 4).add(12, 13, 4).add(4, 13, 12).add(12, 13, 12).simple(Direction.NORTH);
+    private static final NodeConfigurator REVERSED_DOUBLE_NODES = new NodeConfigurator.Builder().add(4, 13, 4).add(12, 13, 4).add(12, 13, 12).add(4, 13, 12).simple(Direction.NORTH);
     private static final NodeConfigurator NODES = new NodeConfigurator.Builder().add(4, 13, 8).add(12, 13, 8).simple(Direction.NORTH);
     private static final VoxelShape SHAPE_X = Shapes.or(Block.box(0, 0, 4, 16, 11, 12), Block.box(2, 11, 6, 6, 13, 10), Block.box(10, 11, 6, 14, 13, 10));
     private static final VoxelShape SHAPE_Z = Shapes.or(Block.box(4, 0, 0, 12, 11, 16), Block.box(6, 11, 2, 10, 13, 6), Block.box(6, 11, 10, 10, 13, 14));
@@ -54,15 +57,20 @@ public class BatteryTerminalBlock extends SimpleElectricalDeviceBlock<BatteryDev
     public BatteryTerminalBlock(Properties properties, BatteryChemistry chemistry) {
         super(properties);
         this.chemistry = chemistry;
-        registerDefaultState(defaultBlockState().setValue(FACING, Direction.NORTH).setValue(DOUBLE, false));
+        registerDefaultState(defaultBlockState().setValue(FACING, Direction.NORTH).setValue(DOUBLE, false).setValue(SECOND_REVERSED, false));
     }
 
     public BatteryChemistry chemistry() { return chemistry; }
-    @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) { super.createBlockStateDefinition(builder);builder.add(FACING, DOUBLE); }
+    @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) { super.createBlockStateDefinition(builder);builder.add(FACING, DOUBLE, SECOND_REVERSED); }
     @Override public BlockState getStateForPlacement(BlockPlaceContext context) { return defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite()); }
+    @Override public BlockState rotate(BlockState state, Rotation rotation) { return state.setValue(FACING, rotation.rotate(state.getValue(FACING))); }
     @Override public SimulatedDeviceType<BatteryDevice> getDevice() { return ElectroDevices.BATTERY.get(); }
-    @Override public Map<Integer, Vec3> getNodePositions(Level level, BlockPos pos, BlockState state) { return (state.getValue(DOUBLE) ? DOUBLE_NODES : NODES).getNodes(state.getValue(FACING)); }
-    @Override public Vec3 getNodePosition(Level level, BlockPos pos, BlockState state, int node) { return (state.getValue(DOUBLE) ? DOUBLE_NODES : NODES).getNodePos(state.getValue(FACING), node); }
+    private NodeConfigurator nodes(BlockState state) {
+        if (!state.getValue(DOUBLE)) return NODES;
+        return state.getValue(SECOND_REVERSED) ? REVERSED_DOUBLE_NODES : DOUBLE_NODES;
+    }
+    @Override public Map<Integer, Vec3> getNodePositions(Level level, BlockPos pos, BlockState state) { return nodes(state).getNodes(state.getValue(FACING)); }
+    @Override public Vec3 getNodePosition(Level level, BlockPos pos, BlockState state, int node) { return nodes(state).getNodePos(state.getValue(FACING), node); }
     @Override public boolean canSelfConnect(Level level, BlockPos pos, BlockState state, int first, int second) {
         return state.getValue(DOUBLE) && first >= 0 && first < 4 && second >= 0 && second < 4 && first / 2 != second / 2;
     }

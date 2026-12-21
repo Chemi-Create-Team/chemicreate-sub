@@ -20,6 +20,8 @@ import net.createkombinat.registry.CEWorldFluids;
 import net.createkombinat.safety.CorrosiveContact;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.NbtUtils;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.BlockItem;
@@ -27,6 +29,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -59,7 +62,8 @@ public class BatteryGameTests {
         var filled = new ItemStack(block);
         player.setItemInHand(hand, filled);
         filled.useOn(new UseOnContext(player, hand, new BlockHitResult(pos.getCenter(), Direction.UP, pos, false)));
-        h.assertTrue(filled.isEmpty() && level.getBlockState(pos).getValue(net.createkombinat.block.BatteryTerminalBlock.DOUBLE), "A second click adds one cell");
+        h.assertTrue(filled.isEmpty() && level.getBlockState(pos).getValue(BatteryTerminalBlock.DOUBLE), "A second click adds one cell");
+        h.assertTrue(!level.getBlockState(pos).getValue(BatteryTerminalBlock.SECOND_REVERSED), "Center click preserves the original parallel orientation");
         h.runAfterDelay(50, () -> {
             var bank = (BatteryTerminalBlockEntity) level.getBlockEntity(pos);
             var state = level.getBlockState(pos);
@@ -96,6 +100,83 @@ public class BatteryGameTests {
             h.assertTrue(bank.ready(0, time) && bank.ready(1, time), "Both cells can run");
             h.succeed();
         });
+    }
+
+    @GameTest(template = "test_empty", timeoutTicks = 20)
+    public static void secondBatteryPlacementReversesOnlyItsOwnTerminals(GameTestHelper h) {
+        var at = new BlockPos(2, 2, 2);
+        h.setBlock(at.below(), Blocks.STONE);
+        var pos = h.absolutePos(at);
+        var level = h.getLevel();
+        var block = CEBattery.LEAD_ACID_TERMINAL.get();
+        var player = h.makeMockPlayer(GameType.SURVIVAL);
+        player.setYRot(Direction.SOUTH.toYRot());
+        var hand = InteractionHand.MAIN_HAND;
+        var firstItem = new ItemStack(block);
+        player.setItemInHand(hand, firstItem);
+        firstItem.useOn(new UseOnContext(player, hand, new BlockHitResult(pos.below().getCenter().add(0, .5, 0), Direction.UP, pos.below(), false)));
+        var single = level.getBlockState(pos);
+        h.assertTrue(firstItem.isEmpty() && single.is(block) && single.getValue(BatteryTerminalBlock.FACING) == Direction.NORTH, "Place the first north-facing cell");
+        h.assertTrue(!single.getValue(BatteryTerminalBlock.SECOND_REVERSED), "Single and legacy states default to parallel");
+        var first = (BatteryTerminalBlockEntity) level.getBlockEntity(pos);
+        var sourceAt = new BlockPos(1, 2, 2);
+        h.setBlock(sourceAt, CEEBlocks.CREATIVE_BATTERY.getDefaultState());
+        block.ensureNodesExist(level, pos, single);
+        var source = h.absolutePos(sourceAt);
+        CEEBlocks.CREATIVE_BATTERY.get().ensureNodesExist(level, source, level.getBlockState(source));
+        var wiring = InfrastructureSavedData.load(level);
+        var copper = CEERegistries.WIRE_TYPE.get(ResourceLocation.fromNamespaceAndPath("electroenergetics", "copper"));
+
+        var positive = new InWorldNode(0, pos);
+        var negative = new InWorldNode(1, pos);
+        var secondPositive = new InWorldNode(2, pos);
+        var secondNegative = new InWorldNode(3, pos);
+        wiring.connect(new InWorldNode(1, source), positive, copper);
+        wiring.connect(new InWorldNode(0, source), negative, copper);
+        h.assertTrue(wiring.isConnected(new InWorldNode(1, source), positive)
+            && wiring.isConnected(new InWorldNode(0, source), negative), "Wire both posts before placing the second cell");
+        var secondItem = new ItemStack(CEBattery.EMPTY_LEAD_ACID_BATTERY.get());
+        player.setItemInHand(hand, secondItem);
+        secondItem.useOn(new UseOnContext(player, hand, new BlockHitResult(positive.getPosition(level), Direction.UP, pos, false)));
+
+        var doubled = level.getBlockState(pos);
+        h.assertTrue(secondItem.isEmpty() && doubled.getValue(BatteryTerminalBlock.DOUBLE)
+            && doubled.getValue(BatteryTerminalBlock.SECOND_REVERSED), "Click the positive half to place an opposite-polarity second cell");
+        h.assertTrue(doubled.getValue(BatteryTerminalBlock.FACING) == Direction.NORTH && level.getBlockEntity(pos) == first, "First orientation and block entity survive");
+        h.assertTrue(first.electrolyte(0).getFluidAmount() == 500 && first.electrolyte(1).isEmpty(), "Each cell keeps its own electrolyte");
+
+        var saved = NbtUtils.writeBlockState(doubled);
+        var lookup = level.holderLookup(Registries.BLOCK);
+        h.assertTrue(NbtUtils.readBlockState(lookup, saved) == doubled, "Reversed state survives saving and loading");
+        saved.getCompound("Properties").remove("second_reversed");
+        var legacy = NbtUtils.readBlockState(lookup, saved);
+        h.assertTrue(legacy == doubled.setValue(BatteryTerminalBlock.SECOND_REVERSED, false), "Older double states keep their original polarity");
+
+        var expected = new Vec3[] {new Vec3(4, 13, 4), new Vec3(12, 13, 4), new Vec3(12, 13, 12), new Vec3(4, 13, 12)};
+        for (int i = 0; i < expected.length; i++) {
+            var local = expected[i].scale(1 / 16d);
+            h.assertTrue(block.getNodePosition(level, pos, doubled, i).distanceToSqr(local) < 1e-8, "Reversed terminal " + i + " is at its model post");
+            h.assertTrue(block.getNodePositions(level, pos, doubled).get(i).distanceToSqr(local) < 1e-8, "Terminal map matches individual post " + i);
+            var rotated = doubled.rotate(Rotation.CLOCKWISE_90);
+            var rotatedLocal = new Vec3(1 - local.z, local.y, local.x);
+            h.assertTrue(rotated.getValue(BatteryTerminalBlock.SECOND_REVERSED)
+                && block.getNodePosition(level, pos, rotated, i).distanceToSqr(rotatedLocal) < 1e-8, "Rotation preserves individual polarity " + i);
+        }
+        h.assertTrue(wiring.isConnected(new InWorldNode(1, source), positive)
+            && wiring.isConnected(new InWorldNode(0, source), negative), "Both existing wires remain attached to their original terminal IDs");
+
+        var spool = new ItemStack(CEEItems.COPPER_WIRE_SPOOL.get(), 2);
+        player.setItemInHand(hand, spool);
+        for (var node : new InWorldNode[] {negative, secondPositive}) {
+            spool.useOn(new UseOnContext(player, hand, new BlockHitResult(node.getPosition(level), Direction.UP, pos, false)));
+        }
+        h.assertTrue(wiring.isConnected(negative, secondPositive) && !wiring.isConnected(negative, secondNegative)
+            && spool.getCount() == 1, "The wire spool attaches to the reversed positive post");
+        var drops = Block.getDrops(doubled, level, pos, first);
+        h.assertTrue(drops.stream().mapToInt(ItemStack::getCount).sum() == 2, "Reversed pair still drops two separate cells");
+        level.removeBlock(pos, false);
+        h.assertTrue(level.getBlockEntity(pos) == null, "Breaking the reversed pair removes its shared block entity");
+        h.succeed();
     }
 
     @GameTest(template = "test_empty", timeoutTicks = 20)

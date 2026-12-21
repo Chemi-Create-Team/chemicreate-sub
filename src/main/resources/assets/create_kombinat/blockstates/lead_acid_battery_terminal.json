@@ -1,34 +1,172 @@
 {
-  "variants": {
-    "double=false,facing=north": {
-      "model": "create_kombinat:block/lead_acid_battery_terminal"
+  "multipart": [
+    {
+      "when": {
+        "double": "false",
+        "facing": "north"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal",
+        "y": 0
+      }
     },
-    "double=false,facing=east": {
-      "model": "create_kombinat:block/lead_acid_battery_terminal",
-      "y": 90
+    {
+      "when": {
+        "double": "true",
+        "facing": "north"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_first",
+        "y": 0
+      }
     },
-    "double=false,facing=south": {
-      "model": "create_kombinat:block/lead_acid_battery_terminal",
-      "y": 180
+    {
+      "when": {
+        "double": "true",
+        "facing": "north",
+        "second_reversed": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_second",
+        "y": 0
+      }
     },
-    "double=false,facing=west": {
-      "model": "create_kombinat:block/lead_acid_battery_terminal",
-      "y": 270
+    {
+      "when": {
+        "double": "true",
+        "facing": "north",
+        "second_reversed": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_first",
+        "y": 180
+      }
     },
-    "double=true,facing=north": {
-      "model": "create_kombinat:block/lead_acid_battery_terminal_double"
+    {
+      "when": {
+        "double": "false",
+        "facing": "east"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal",
+        "y": 90
+      }
     },
-    "double=true,facing=east": {
-      "model": "create_kombinat:block/lead_acid_battery_terminal_double",
-      "y": 90
+    {
+      "when": {
+        "double": "true",
+        "facing": "east"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_first",
+        "y": 90
+      }
     },
-    "double=true,facing=south": {
-      "model": "create_kombinat:block/lead_acid_battery_terminal_double",
-      "y": 180
+    {
+      "when": {
+        "double": "true",
+        "facing": "east",
+        "second_reversed": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_second",
+        "y": 90
+      }
     },
-    "double=true,facing=west": {
-      "model": "create_kombinat:block/lead_acid_battery_terminal_double",
-      "y": 270
+    {
+      "when": {
+        "double": "true",
+        "facing": "east",
+        "second_reversed": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_first",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "double": "false",
+        "facing": "south"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "double": "true",
+        "facing": "south"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_first",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "double": "true",
+        "facing": "south",
+        "second_reversed": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_second",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "double": "true",
+        "facing": "south",
+        "second_reversed": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_first",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "double": "false",
+        "facing": "west"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "double": "true",
+        "facing": "west"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_first",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "double": "true",
+        "facing": "west",
+        "second_reversed": "false"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_second",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "double": "true",
+        "facing": "west",
+        "second_reversed": "true"
+      },
+      "apply": {
+        "model": "create_kombinat:block/lead_acid_battery_terminal_first",
+        "y": 90
+      }
     }
-  }
+  ]
 }
