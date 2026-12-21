@@ -4305,9 +4305,9 @@
     "zh_cn": "把同一类型的外壳堆成每边至少2格的实心长方体。每个外壳都能储存电量。"
   },
   "guide.battery_bank.step_2": {
-    "en_us": "Put the terminal on the top face of the box. Its two posts are the positive and negative poles.",
-    "ja_jp": "直方体の上面に端子を置きます。2本の端子が正極と負極です。",
-    "zh_cn": "把端子放在长方体的顶面。两个端子柱分别是正极和负极。"
+    "en_us": "Place a crafted empty battery on the casing box. Use a second battery on it to fit two in one block.",
+    "ja_jp": "クラフトした空の鉛蓄電池を上面に置きます。もう1台を手に持って右クリックすると同じマスに2台並びます。",
+    "zh_cn": "将合成的空铅酸蓄电池放在顶面。手持第二个蓄电池右击即可在同一格并排放置两个。"
   },
   "guide.battery_bank.step_3": {
     "en_us": "Pipe 500 mB of dilute sulfuric acid into the terminal per bank. Watch the liquid rise through the glass until the bank can charge and discharge.",

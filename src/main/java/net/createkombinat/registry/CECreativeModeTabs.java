@@ -120,7 +120,7 @@ public class CECreativeModeTabs {
             "forced_draft_cooler", "cooling_fan", "shrouded_cooling_fan"),
         List.of("large_flywheel", "reciprocating_cylinder", "reciprocating_compressor", "centrifugal_compressor"),
         List.of("electrolysis_cell", "electrolysis_electrode_head", "electrolysis_cell_controller",
-            "lead_acid_battery_casing", "lead_acid_battery_terminal"),
+            "lead_acid_battery_casing", "empty_lead_acid_battery", "lead_acid_battery_terminal"),
         List.of("agricultural_sprayer"),
         List.of("quarry_drive", "facility_constructor", "vault_hatch")
     ));

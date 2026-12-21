@@ -17,10 +17,23 @@ public class BatteryTerminalRenderer extends SafeBlockEntityRenderer<BatteryTerm
     public BatteryTerminalRenderer(BlockEntityRendererProvider.Context context) { }
 
     @Override protected void renderSafe(BatteryTerminalBlockEntity be, float partialTicks, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
-        var fluid = be.electrolyte().getFluid();
-        if (fluid.isEmpty()) return;
+        var state = be.getBlockState();
+        boolean paired = state.getValue(BatteryTerminalBlock.DOUBLE);
+        var facing = state.getValue(BatteryTerminalBlock.FACING);
+        for (int index = 0; index < (paired ? 2 : 1); index++) {
+            var fluid = be.electrolyte(index).getFluid();
+            if (fluid.isEmpty()) continue;
+            float shift = paired ? (index == 0 ? .25f : -.25f) : 0;
+            pose.pushPose();
+            pose.translate(facing.getStepX() * shift, 0, facing.getStepZ() * shift);
+            renderCell(fluid, facing, pose, buffers, light);
+            pose.popPose();
+        }
+    }
+
+    private void renderCell(net.neoforged.neoforge.fluids.FluidStack fluid, Direction facing, PoseStack pose, MultiBufferSource buffers, int light) {
         float fraction = Math.min(1f, (float) fluid.getAmount() / BatteryChemistry.ELECTROLYTE_PER_BANK);
-        boolean alongX = be.getBlockState().getValue(BatteryTerminalBlock.FACING).getAxis() == Direction.Axis.Z;
+        boolean alongX = facing.getAxis() == Direction.Axis.Z;
         float x = (alongX ? 1.1f : 5.1f) / 16;
         float z = (alongX ? 5.1f : 1.1f) / 16;
         float bottom = 1f / 16;

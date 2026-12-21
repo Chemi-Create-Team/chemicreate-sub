@@ -258,7 +258,19 @@ def generate():
         name = 'lead_acid_battery_' + part
         reference = NS + 'block/' + name
         if part == 'terminal':
-            variants = {f'facing={facing}': {'model': reference, **({'y': y} if y else {})}
+            pair = deepcopy(block_model)
+            pair['elements'] = []
+            for offset in (-4, 4):
+                for element in deepcopy(block_model['elements']):
+                    for key in ('from', 'to'):
+                        element[key][2] += offset
+                    if 'rotation' in element:
+                        element['rotation']['origin'][2] += offset
+                    pair['elements'].append(element)
+            write(A / 'models/block' / f'{name}_double.json', pair)
+            write(A / 'models/item/empty_lead_acid_battery.json', {'parent': reference})
+            variants = {f'double={flag},facing={facing}': {'model': reference + suffix, **({'y': y} if y else {})}
+                        for flag, suffix in (('false', ''), ('true', '_double'))
                         for facing, y in (('north', 0), ('east', 90), ('south', 180), ('west', 270))}
         else:
             variants = {'': {'model': reference}}

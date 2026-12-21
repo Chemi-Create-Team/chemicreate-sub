@@ -9,6 +9,13 @@ import net.createkombinat.registry.CESafety;
 import net.createkombinat.registry.CESharedChemicals;
 import net.createkombinat.safety.CorrosiveContact;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.entity.EntityType;
@@ -25,6 +32,62 @@ public class BatteryGameTests {
     private static void box(GameTestHelper h, BlockPos corner, int dx, int dy, int dz) {
         for (int x = 0; x < dx; x++) for (int y = 0; y < dy; y++) for (int z = 0; z < dz; z++)
             h.setBlock(corner.offset(x, y, z), CEBattery.LEAD_ACID_CASING.get());
+    }
+
+    @GameTest(template = "test_empty", timeoutTicks = 120)
+    public static void twoBatteriesKeepTheirElectrolyteAndDropSeparately(GameTestHelper h) {
+        box(h, new BlockPos(1, 1, 1), 2, 2, 2);
+        var pos = h.absolutePos(new BlockPos(1, 3, 1));
+        var level = h.getLevel();
+        var player = h.makeMockPlayer(GameType.SURVIVAL);
+        var hand = InteractionHand.MAIN_HAND;
+        var dry = new ItemStack(CEBattery.EMPTY_LEAD_ACID_BATTERY.get());
+        player.setItemInHand(hand, dry);
+        dry.useOn(new UseOnContext(player, hand, new BlockHitResult(pos.below().getCenter().add(0, .5, 0), Direction.UP, pos.below(), false)));
+        var block = CEBattery.LEAD_ACID_TERMINAL.get();
+        h.assertTrue(dry.isEmpty() && level.getBlockState(pos).is(block), "Place the crafted empty battery");
+        var first = (BatteryTerminalBlockEntity) level.getBlockEntity(pos);
+        h.assertTrue(first.electrolyte().isEmpty(), "The crafted battery starts dry");
+        var filled = new ItemStack(block);
+        player.setItemInHand(hand, filled);
+        filled.useOn(new UseOnContext(player, hand, new BlockHitResult(pos.getCenter(), Direction.UP, pos, false)));
+        h.assertTrue(filled.isEmpty() && level.getBlockState(pos).getValue(net.createkombinat.block.BatteryTerminalBlock.DOUBLE), "A second click adds one cell");
+        h.runAfterDelay(50, () -> {
+            var bank = (BatteryTerminalBlockEntity) level.getBlockEntity(pos);
+            var state = level.getBlockState(pos);
+            h.assertTrue(block.getNodePositions(level, pos, state).size() == 4, "Four terminals per pair");
+            h.assertTrue(bank.electrolyte(0).isEmpty() && bank.electrolyte(1).getFluidAmount() == 500, "Only the creative cell is filled");
+            long time = level.getGameTime();
+            h.assertTrue(!bank.ready(0, time) && bank.ready(1, time), "Readiness is independent");
+            bank.supplied(1, 230, true, time);
+            h.assertTrue(bank.charge(0) == 0 && bank.charge(1) > 0, "Only the wired cell charges");
+            var saved = bank.saveCustomOnly(level.registryAccess());
+            bank.electrolyte(1).drain(500, IFluidHandler.FluidAction.EXECUTE);
+            bank.loadCustomOnly(saved, level.registryAccess());
+            h.assertTrue(bank.electrolyte(0).isEmpty() && bank.electrolyte(1).getFluidAmount() == 500, "Pair survives reload");
+            var drops = Block.getDrops(state, level, pos, bank);
+            h.assertTrue(drops.stream().mapToInt(ItemStack::getCount).sum() == 2, "Recover both batteries");
+            double charge = bank.charge(1);
+            var wetDrop = drops.stream().filter(stack -> stack.is(block.asItem())).findFirst().orElseThrow();
+            var dryDrop = drops.stream().filter(stack -> stack.is(CEBattery.EMPTY_LEAD_ACID_BATTERY.get())).findFirst().orElseThrow();
+            level.removeBlock(pos, false);
+            player.setItemInHand(hand, wetDrop);
+            wetDrop.useOn(new UseOnContext(player, hand, new BlockHitResult(pos.below().getCenter().add(0, .5, 0), Direction.UP, pos.below(), false)));
+            player.setItemInHand(hand, dryDrop);
+            dryDrop.useOn(new UseOnContext(player, hand, new BlockHitResult(pos.getCenter(), Direction.UP, pos, false)));
+            bank = (BatteryTerminalBlockEntity) level.getBlockEntity(pos);
+            h.assertTrue(bank.cellCount() == 2 && bank.charge(0) == charge && bank.charge(1) == 0, "Charge follows the recovered battery");
+            h.assertTrue(bank.electrolyte(0).getFluidAmount() == 500 && bank.electrolyte(1).isEmpty(), "Replacing in reverse order keeps each fill");
+            var port = level.getCapability(net.neoforged.neoforge.capabilities.Capabilities.FluidHandler.BLOCK, pos, Direction.WEST);
+            h.assertTrue(port != null && port.getTanks() == 2, "Shared pipe sees both cells");
+            bank.electrolyte(0).drain(500, IFluidHandler.FluidAction.EXECUTE);
+            for (int i = 0; i < 2; i++) {
+                var feed = new FluidStack(net.createkombinat.registry.CEMetals.DILUTE_SULFURIC_ACID.get(), 500);
+                h.assertTrue(port.fill(feed, IFluidHandler.FluidAction.EXECUTE) == 500, "Pipe can fill cell " + i);
+            }
+            h.assertTrue(bank.ready(0, time) && bank.ready(1, time), "Both cells can run");
+            h.succeed();
+        });
     }
 
     @GameTest(template = "test_empty", timeoutTicks = 20)

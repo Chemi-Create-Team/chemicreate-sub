@@ -126,7 +126,7 @@ def recipes():
         'key': {'S': {'item': stain}, 'L': {'item': lead}, 'R': {'item': 'minecraft:redstone'}}, 'result': item(NS + 'lead_acid_battery_casing', 2)})
     for kind in BATTERIES:
         write(D / f'recipe/{kind}_battery_terminal.json', {'type': 'minecraft:crafting_shaped', 'category': 'misc', 'pattern': ['C C', 'NBN'],
-            'key': {'C': {'item': 'minecraft:copper_ingot'}, 'N': {'item': NS + 'nickel_ingot'}, 'B': {'item': NS + f'{kind}_battery_casing'}}, 'result': item(NS + f'{kind}_battery_terminal')})
+            'key': {'C': {'item': 'minecraft:copper_ingot'}, 'N': {'item': NS + 'nickel_ingot'}, 'B': {'item': NS + f'{kind}_battery_casing'}}, 'result': item(NS + f'empty_{kind}_battery')})
 
 
 def translations():
@@ -143,7 +143,7 @@ def translations():
             data[f'item.create_kombinat.{name}_bucket'] = names[index] + suffix
         for kind, names in BATTERIES.items():
             data[f'block.create_kombinat.{kind}_battery_casing'] = (names[0] + ' Battery Casing', names[1] + 'ケーシング', names[2] + '外壳')[index]
-            data[f'block.create_kombinat.{kind}_battery_terminal'] = (names[0] + ' Battery Terminal', names[1] + '端子', names[2] + '端子')[index]
+            data[f'block.create_kombinat.{kind}_battery_terminal'] = (names[0] + ' Battery', names[1], names[2])[index]
         path.write_bytes((json.dumps(data, ensure_ascii=False, indent=2).replace('\n', nl) + nl).encode('utf8'))
 
 

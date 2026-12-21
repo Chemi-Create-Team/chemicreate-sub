@@ -6630,7 +6630,8 @@
     "height": 4,
     "components": [
       "lead_acid_battery_casing",
-      "lead_acid_battery_terminal"
+      "lead_acid_battery_terminal",
+      "empty_lead_acid_battery"
     ],
     "steps": [
       {
@@ -6649,7 +6650,7 @@
           3
         ],
         "key": "step_2",
-        "item": "create_kombinat:lead_acid_battery_terminal"
+        "item": "create_kombinat:empty_lead_acid_battery"
       },
       {
         "target": [

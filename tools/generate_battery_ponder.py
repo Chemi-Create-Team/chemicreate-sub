@@ -26,9 +26,9 @@ TEXTS = {
     'step_1': ('Stack casings of one battery type into a solid box, at least 2 blocks on every side. Each casing stores charge.',
         '同じ種類のケーシングを、各辺2ブロック以上の中身の詰まった直方体に積みます。ケーシング1個ごとに電気を蓄えます。',
         '把同一类型的外壳堆成每边至少2格的实心长方体。每个外壳都能储存电量。'),
-    'step_2': ('Put the terminal on the top face of the box. Its two posts are the positive and negative poles.',
-        '直方体の上面に端子を置きます。2本の端子が正極と負極です。',
-        '把端子放在长方体的顶面。两个端子柱分别是正极和负极。'),
+    'step_2': ('Place a crafted empty battery on the casing box. Use a second battery on it to fit two in one block.',
+        'クラフトした空の鉛蓄電池を上面に置きます。もう1台を手に持って右クリックすると同じマスに2台並びます。',
+        '将合成的空铅酸蓄电池放在顶面。手持第二个蓄电池右击即可在同一格并排放置两个。'),
     'step_3': ('Pipe 500 mB of dilute sulfuric acid into the terminal per bank. Watch the liquid rise through the glass until the bank can charge and discharge.',
         '端子に希硫酸を注ぐとガラス越しに液面が見えます。蓄電池1台につき500 mBで充放電できます。',
         '向端子注入稀硫酸，透过玻璃可以看到液位。每组电池注满500 mB后才能充放电。'),
@@ -39,8 +39,8 @@ TEXTS = {
         '回路の電圧が高いと充電され、満充電になると充電回路から切れます。止まったときは直方体・電解液・配線を確認します。',
         '电路电压更高时会充电，充满后会断开充电电路。若停止工作，请检查长方体、电解液和接线。'),
 }
-STEPS = [([2, 1, 3], {'item': NS + 'lead_acid_battery_casing'}), ([2, 3, 3], {'item': NS + 'lead_acid_battery_terminal'}), ([4, 3, 3], {'item': 'minecraft:bucket'}), ([2, 3, 3], {}), ([2, 3, 3], {})]
-COMPONENTS = ['lead_acid_battery_casing', 'lead_acid_battery_terminal']
+STEPS = [([2, 1, 3], {'item': NS + 'lead_acid_battery_casing'}), ([2, 3, 3], {'item': NS + 'empty_lead_acid_battery'}), ([4, 3, 3], {'item': 'minecraft:bucket'}), ([2, 3, 3], {}), ([2, 3, 3], {})]
+COMPONENTS = ['lead_acid_battery_casing', 'lead_acid_battery_terminal', 'empty_lead_acid_battery']
 
 
 def edit(path, change):

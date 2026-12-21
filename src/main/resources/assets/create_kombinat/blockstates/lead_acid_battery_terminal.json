@@ -1,18 +1,33 @@
 {
   "variants": {
-    "facing=north": {
+    "double=false,facing=north": {
       "model": "create_kombinat:block/lead_acid_battery_terminal"
     },
-    "facing=east": {
+    "double=false,facing=east": {
       "model": "create_kombinat:block/lead_acid_battery_terminal",
       "y": 90
     },
-    "facing=south": {
+    "double=false,facing=south": {
       "model": "create_kombinat:block/lead_acid_battery_terminal",
       "y": 180
     },
-    "facing=west": {
+    "double=false,facing=west": {
       "model": "create_kombinat:block/lead_acid_battery_terminal",
+      "y": 270
+    },
+    "double=true,facing=north": {
+      "model": "create_kombinat:block/lead_acid_battery_terminal_double"
+    },
+    "double=true,facing=east": {
+      "model": "create_kombinat:block/lead_acid_battery_terminal_double",
+      "y": 90
+    },
+    "double=true,facing=south": {
+      "model": "create_kombinat:block/lead_acid_battery_terminal_double",
+      "y": 180
+    },
+    "double=true,facing=west": {
+      "model": "create_kombinat:block/lead_acid_battery_terminal_double",
       "y": 270
     }
   }
