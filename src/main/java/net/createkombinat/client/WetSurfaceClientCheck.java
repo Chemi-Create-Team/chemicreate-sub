@@ -98,6 +98,16 @@ final class WetSurfaceClientCheck {
             if (ticks > 400) throw new IllegalStateException("World setup timed out");
             return false;
         }
+        if (ticks <= 160) {
+            var server = mc.getSingleplayerServer();
+            server.execute(() -> {
+                if (server.overworld().getBlockEntity(DRIVE) instanceof WetProcessBlockEntity machine && machine.formed()) {
+                    var feed = machine.fluidPort(net.createkombinat.block.WetProcessPartBlock.Role.FEED);
+                    feed.fill(machine.tanks[0].getFluid().copyWithAmount(7),
+                        net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE);
+                }
+            });
+        }
         if (ticks == 60) {
             mc.options.fov().set(52);
             var server = mc.getSingleplayerServer();
@@ -111,6 +121,8 @@ final class WetSurfaceClientCheck {
             throw new IllegalStateException("Missing client clarifier contents");
         var tank = ((StirredTankBlockEntity) mc.level.getBlockEntity(VESSEL)).getControllerBE();
         if (tank == null || tank.getWidth() != 3) throw new IllegalStateException("Missing client tank");
+        if (ticks == 90 && (drive.suspensionField() == null || drive.suspensionField().concentration(0, 0) < .4f))
+            throw new IllegalStateException("Missing live feed plume");
         if (ticks == 91) {
             var server = mc.getSingleplayerServer();
             server.execute(() -> {

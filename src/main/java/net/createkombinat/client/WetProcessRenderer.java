@@ -58,15 +58,16 @@ public final class WetProcessRenderer extends KineticBlockEntityRenderer<WetProc
         // Fine particles veil the floor before the first solid tailings item accumulates.
         bed = Math.max(bed, bottom + Math.min(fill * depth * .5f, density / 64));
         float phase = (time % 240) * ((float) Math.PI * 2 / 240);
+        var field = SuspensionView.of(be, be.suspensionField(), time % 1);
         var shape = ClarifierSurface.of(be.width());
         var atlas = Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS);
         pose.pushPose();pose.translate(.5, 0, .5);
         pose.mulPose(com.mojang.math.Axis.YP.rotationDegrees(-be.getBlockState().getValue(net.createkombinat.block.WetProcessDriveBlock.FACING).toYRot()));
         pose.translate(-.5, 0, -.5);
-        if (bed > bottom) shape.drawBed(buffers.getBuffer(RenderType.solid()), pose.last(), atlas.apply(SLURRY_SPRITE), bed,
+        if (bed > bottom) shape.drawBed(field, buffers.getBuffer(RenderType.solid()), pose.last(), atlas.apply(SLURRY_SPRITE), bed,
             Math.min(.018f, (bed - bottom) * .25f), phase, sediment, light, overlay);
         shape.drawTop(FluidRenderHelper.getFluidBuilder(buffers), pose.last(), atlas.apply(CLOUD_SPRITE), top + .004f,
-            phase, angle, water, density, light, overlay);
+            field, angle, water, density, light, overlay);
         pose.popPose();
     }
     private static void draw(PartialModel model, WetProcessBlockEntity be, PoseStack pose, MultiBufferSource buffers, int light,

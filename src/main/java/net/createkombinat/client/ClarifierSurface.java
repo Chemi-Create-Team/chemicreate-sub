@@ -26,13 +26,12 @@ final class ClarifierSurface {
         }
     }
     private record Edge(Point a, Point b) { }
-    private record TopPoint(float x, float z, float radius, float cos, float sin, int suspended) {
+    private record TopPoint(float x, float z, float radius, int suspended) {
         static TopPoint of(Point point, float scale, float gradientRadius) {
             float x = point.x * scale, z = point.z * scale;
             double r = Math.hypot(x, z) / gradientRadius;
-            double theta = 3 * Math.atan2(point.z, point.x) - 3.25 * Math.PI * r;
             float radius = (float) Math.min(1, r);
-            return new TopPoint(x, z, radius, (float) Math.cos(theta), (float) Math.sin(theta),
+            return new TopPoint(x, z, radius,
                 blend(MILK, TAN, radius, 255));
         }
     }
@@ -78,56 +77,54 @@ final class ClarifierSurface {
         outline.add(new Edge(mid, new Point(bx, bz)));
     }
 
-    void drawBed(VertexConsumer vc, PoseStack.Pose pose, TextureAtlasSprite sprite, float y,
+    void drawBed(SuspensionView field, VertexConsumer vc, PoseStack.Pose pose, TextureAtlasSprite sprite, float y,
                  float amplitude, float phase, int color, int light, int overlay) {
         float cos = (float) Math.cos(phase), sin = (float) Math.sin(phase);
         for (int ring = 0; ring < R.length - 1; ring++) {
             for (Edge edge : edges) {
-                bedVertex(vc, pose, sprite, edge.a, ring, y, amplitude, cos, sin, color, light, overlay);
-                bedVertex(vc, pose, sprite, edge.a, ring + 1, y, amplitude, cos, sin, color, light, overlay);
-                bedVertex(vc, pose, sprite, edge.b, ring + 1, y, amplitude, cos, sin, color, light, overlay);
-                bedVertex(vc, pose, sprite, edge.b, ring, y, amplitude, cos, sin, color, light, overlay);
+                bedVertex(field, vc, pose, sprite, edge.a, ring, y, amplitude, cos, sin, color, light, overlay);
+                bedVertex(field, vc, pose, sprite, edge.a, ring + 1, y, amplitude, cos, sin, color, light, overlay);
+                bedVertex(field, vc, pose, sprite, edge.b, ring + 1, y, amplitude, cos, sin, color, light, overlay);
+                bedVertex(field, vc, pose, sprite, edge.b, ring, y, amplitude, cos, sin, color, light, overlay);
             }
         }
     }
 
-    private void bedVertex(VertexConsumer vc, PoseStack.Pose pose, TextureAtlasSprite sprite, Point point,
+    private void bedVertex(SuspensionView field, VertexConsumer vc, PoseStack.Pose pose, TextureAtlasSprite sprite, Point point,
                            int ring, float y, float amplitude, float cos, float sin, int color, int light, int overlay) {
         float wave = BED_WAVE[ring] * (.5f + .5f * point.wave(cos, sin));
-        float h = y - amplitude * wave;
-        int shade = blend(color, 0, .16f * wave, 255);
+        float scale = R[ring] * uvScale * 2;
+        float depth = field == null ? 0 : Math.min(1, field.bed(point.x * scale, point.z * scale) * 12);
+        float h = y - amplitude * (wave + 1 - depth);
+        int shade = blend(color, 0, .16f * wave + .18f * depth, 255);
         vertex(vc, pose, sprite, point, R[ring], h, 1, 0, shade, light, overlay);
     }
 
     void drawTop(VertexConsumer vc, PoseStack.Pose pose, TextureAtlasSprite sprite, float y,
-                 float phase, float angle, int water, float density, int light, int overlay) {
+                 SuspensionView field, float angle, int water, float density, int light, int overlay) {
         float rotation = (float) Math.toRadians(angle);
         float u = (float) Math.cos(rotation), v = (float) Math.sin(rotation);
-        // The phase advances independently of the scraper and sends the wisps outward.
-        float wavePhase = phase;
-        float cos = (float) Math.cos(wavePhase), sin = (float) Math.sin(wavePhase);
         for (int edge = 0; edge < top.length; edge += (TOP_RINGS + 1) * 2) {
             for (int ring = 0; ring < TOP_RINGS; ring++) {
                 int i = edge + ring * 2;
-                topVertex(vc, pose, sprite, top[i], y, cos, sin, u, v, water, density, light, overlay);
-                topVertex(vc, pose, sprite, top[i + 2], y, cos, sin, u, v, water, density, light, overlay);
-                topVertex(vc, pose, sprite, top[i + 3], y, cos, sin, u, v, water, density, light, overlay);
-                topVertex(vc, pose, sprite, top[i + 1], y, cos, sin, u, v, water, density, light, overlay);
+                topVertex(vc, pose, sprite, top[i], y, field, u, v, water, density, light, overlay);
+                topVertex(vc, pose, sprite, top[i + 2], y, field, u, v, water, density, light, overlay);
+                topVertex(vc, pose, sprite, top[i + 3], y, field, u, v, water, density, light, overlay);
+                topVertex(vc, pose, sprite, top[i + 1], y, field, u, v, water, density, light, overlay);
             }
         }
     }
 
     private void topVertex(VertexConsumer vc, PoseStack.Pose pose, TextureAtlasSprite sprite, TopPoint point,
-                           float y, float cos, float sin, float u, float v, int water, float density, int light, int overlay) {
+                           float y, SuspensionView field, float u, float v, int water, float density, int light, int overlay) {
         float r = point.radius;
-        float wave = point.cos * cos - point.sin * sin;
-        float t = Math.clamp((r - .22f) / .78f, 0f, 1f);
-        float cloud = 1 - t + 1.55f * t * (1 - t) * wave;
-        float opacity = Math.min(1, (1 - r) / .75f);
-        int alpha = Math.round(153 + 102 * opacity * density);
-        int color = blend(water, point.suspended, Math.clamp(cloud, 0f, 1f) * density, alpha);
         float x = point.x, z = point.z;
-        float flowScale = uvScale * (1 - .36f * density * r * (1 - r) * wave);
+        float scale = 2 * uvScale / (1 - 2 * uvScale);
+        float c = field == null ? (1 - r) * density : field.density(x * scale, z * scale);
+        float cloud = Math.min(1, 1.18f * c / (.12f + c));
+        int alpha = Math.round(153 + 102 * cloud);
+        int color = blend(water, point.suspended, cloud, alpha);
+        float flowScale = uvScale;
         float texU = .5f + flowScale * (x * u - z * v), texV = .5f + flowScale * (z * u + x * v);
         vc.addVertex(pose, .5f + x, y, .5f + z).setColor(color).setUv(sprite.getU(texU), sprite.getV(texV))
             .setOverlay(overlay).setLight(light).setNormal(pose, 0, 1, 0);

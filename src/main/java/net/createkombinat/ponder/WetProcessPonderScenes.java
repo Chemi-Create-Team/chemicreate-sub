@@ -47,6 +47,8 @@ public final class WetProcessPonderScenes {
         scene.world().setKineticSpeed(util.select().fromTo(17, 5, 13, 17, 7, 13), 2);
         preview(scene, clarifier, "clarifying");
         caption(scene, util, clarifier, "slow");
+        preview(scene, clarifier, "overloaded");
+        caption(scene, util, clarifier, "overloaded");
         scene.world().setKineticSpeed(util.select().fromTo(17, 5, 13, 17, 7, 13), 12);preview(scene, clarifier, "dirty");
         caption(scene, util, clarifier, "fast");
         scene.world().setKineticSpeed(util.select().fromTo(17, 5, 13, 17, 7, 13), 20);preview(scene, clarifier, "turbulent");scene.idle(80);
@@ -78,6 +80,7 @@ public final class WetProcessPonderScenes {
             var slurry = new FluidStack(CEWetProcessing.SLURRIES.get("copper_leach_slurry").get(), 24000);
             var clear = new FluidStack(CEMetals.COPPER_SULFATE_SOLUTION.get(), 16000);
             if (status.equals("dirty")) clear.set(CEThermal.SUSPENDED_IMPURITY.get(), 615);
+            if (status.equals("overloaded")) clear.set(CEThermal.SUSPENDED_IMPURITY.get(), 200);
             be.preview(15, 4, slurry, status.equals("turbulent") ? slurry : clear, status);
         });
     }

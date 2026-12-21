@@ -134,6 +134,46 @@ public final class WetProcessingGameTests {
         h.assertTrue(!be.formed(),"Wrong port facing prevents formation");h.succeed();
     }
     @GameTest(template = "test_wet_processing")
+    public static void suspensionFieldTracksContentsAndResetsWithStructure(GameTestHelper h) {
+        var be = assemble(h, new BlockPos(8, 4, 8), 7, 3, Direction.NORTH);
+        be.setSpeed(0);
+        var feed = be.fluidPort(FEED);
+        h.assertTrue(feed.fill(slurry(1000), SIMULATE) == 1000 && be.suspensionField() == null,
+            "Simulated delivery must not create a suspension");
+        h.assertTrue(feed.fill(slurry(1000), EXECUTE) == 1000, "A real delivery enters the tank");
+        run(be, 20);
+        h.assertTrue(be.suspensionField() != null, "Settling maintains a field while feed is present");
+        var saved = new net.minecraft.nbt.CompoundTag();
+        be.writeContents(saved, h.getLevel().registryAccess());
+        h.assertTrue(saved.getByteArray("Suspension").length > 0, "The field is saved alongside inventory");
+        be.structureChanged();
+        h.assertTrue(be.suspensionField() == null, "Disassembly removes the field");
+        h.assertTrue(be.tanks[0].getFluidAmount() == 1000, "Disassembly retains the actual inventory");
+        h.succeed();
+    }
+
+    @GameTest(template = "test_wet_processing")
+    public static void excessFeedContaminatesOverflowAtRatedSpeed(GameTestHelper h) {
+        var be = assemble(h, new BlockPos(16, 6, 16), 15, 4, Direction.NORTH);
+        be.setSpeed(2);
+        var feed = be.fluidPort(FEED);
+        var overflow = be.fluidPort(OVERFLOW);
+        var underflow = be.itemPort(UNDERFLOW);
+        int contamination = 0, product = 0;
+        for (int tick = 0; tick < 1000; tick++) {
+            feed.fill(slurry(20), EXECUTE);
+            be.process();
+            var clear = overflow.drain(1000, EXECUTE);
+            product += clear.getAmount();
+            contamination = Math.max(contamination, clear.getOrDefault(CEThermal.SUSPENDED_IMPURITY.get(), 0));
+            underflow.extractItem(1, 64, false);
+        }
+        h.assertTrue(product == 3000, "Four complete batches retain their ordinary yield");
+        h.assertTrue(contamination > 0, "Excess accepted feed contaminates the rim even at rated RPM");
+        h.succeed();
+    }
+
+    @GameTest(template = "test_wet_processing")
     public static void slowDirtyAndTurbulentClarificationHaveDistinctFiniteOutputs(GameTestHelper h) {
         var be = assemble(h, new BlockPos(8, 4, 8), 7, 3, Direction.NORTH);
         for (float rpm : new float[]{1, 4, 5, 12, 16, 17, 64}) {
@@ -142,7 +182,7 @@ public final class WetProcessingGameTests {
             h.assertTrue(be.tanks[0].isEmpty(), "Exactly one feed batch is consumed at " + rpm);
             if (rpm >= 17) h.assertTrue(result.getAmount() == 1000 && result.is(slurry(1).getFluid()) && be.items.getStackInSlot(4).isEmpty(), "Turbulence returns identical slurry with no mud duplication");
             else {
-                h.assertTrue(result.getAmount() == 750 && result.is(CEMetals.COPPER_SULFATE_SOLUTION.get()) && result.getOrDefault(CEThermal.SUSPENDED_IMPURITY.get(), 0) == WetProcessBlockEntity.impurity(rpm), "Overflow amount and dirt match the RPM curve");
+                h.assertTrue(result.getAmount() == 750 && result.is(CEMetals.COPPER_SULFATE_SOLUTION.get()) && result.getOrDefault(CEThermal.SUSPENDED_IMPURITY.get(), 0) == WetProcessBlockEntity.impurity(rpm), "Overflow amount and dirt match the RPM curve for a settled batch");
                 h.assertTrue(be.items.getStackInSlot(4).getCount() == 2, "One separation batch gives two mud");
                 be.itemPort(UNDERFLOW).extractItem(1, 64, false);
             }

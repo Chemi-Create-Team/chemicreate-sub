@@ -132,7 +132,7 @@ final class StirredTankInterior {
         flat(vc, pose, sprite, d, y, normal, -1, light, overlay);
     }
 
-    record Leaching(VertexConsumer buffer, float progress, float angle, float dip) { }
+    record Leaching(VertexConsumer buffer, float progress, float angle, float dip, SuspensionView field) { }
     private static final float[] SURFACE_RINGS = {0, .25f, .65f, 1};
 
     static void fluid(FluidStack stack, float bottom, float top, VertexConsumer vc, PoseStack ms, int light, int overlay, Leaching leaching) {
@@ -186,6 +186,10 @@ final class StirredTankInterior {
                                       float r, float y, float cos, float sin, int color, int light, int overlay) {
         float x = (point.x - point.nx * FLUID_INSET) * r, z = (point.z - point.nz * FLUID_INSET) * r;
         float u = .5f + (x * cos - z * sin) / 52, v = .5f + (z * cos + x * sin) / 52;
+        if (batch.field != null) {
+            float density = batch.field.density(x / 24, z / 24);
+            color = WetLiquidSurface.composite(color, 0xb5aba0, density * .55f * (1 - batch.progress));
+        }
         batch.buffer.addVertex(pose, (CENTRE + x) / 16, y - batch.dip * (1 - r * r), (CENTRE + z) / 16)
             .setColor(color).setUv(sprite.getU(u), sprite.getV(v)).setOverlay(overlay).setLight(light).setNormal(pose, 0, 1, 0);
     }

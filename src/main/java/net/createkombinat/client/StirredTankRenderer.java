@@ -220,7 +220,7 @@ public class StirredTankRenderer extends SafeBlockEntityRenderer<StirredTankBloc
                 float angle = AnimationTickHolder.getRenderTime(be.getLevel()) * speed * .3f % 360;
                 float dip = Math.min((top - surface) * .3f, Math.abs(speed) / 2048f);
                 StirredTankInterior.fluid(fluid, surface, top, colored, ms, light, overlay,
-                    new StirredTankInterior.Leaching(liquidBuffer, progress, angle, dip));
+                    new StirredTankInterior.Leaching(liquidBuffer, progress, angle, dip, SuspensionView.of(be, be.suspensionField(), partialTicks)));
             } else renderLayer(fluid, width, be.bored(), surface, top, colored, ms, light, overlay);
             surface = top;
         }

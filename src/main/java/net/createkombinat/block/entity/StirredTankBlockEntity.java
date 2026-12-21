@@ -3,6 +3,7 @@ package net.createkombinat.block.entity;
 import java.util.List;
 import java.util.ArrayList;
 import java.util.Comparator;
+import org.jetbrains.annotations.Nullable;
 import com.simibubi.create.content.fluids.tank.FluidTankBlockEntity;
 import com.simibubi.create.api.connectivity.ConnectivityHandler;
 import com.simibubi.create.foundation.blockEntity.IMultiBlockEntityContainer;
@@ -84,6 +85,59 @@ public class StirredTankBlockEntity extends ReactorMachineBlockEntity implements
     private final net.createkombinat.thermal.TankHeating heating=new net.createkombinat.thermal.TankHeating();
     /** The game time of the last heating pass, so a pass made between the regular ones is charged only the ticks since. */
     private long lastHeated=Long.MIN_VALUE;
+    private SuspensionField suspension;
+    private long suspensionPacket = Long.MIN_VALUE;
+    private int suspensionFed, suspensionDrained;
+    private float suspensionFeedRate, suspensionDrainRate;
+
+    public @Nullable SuspensionField suspensionField() {
+        var owner = getControllerBE();
+        return owner == null ? null : owner.suspension;
+    }
+
+    private long suspensionLiquid() {
+        long liquid = tankInventory.gasStored() ? 0 : tankInventory.getFluidAmount();
+        for (int i = 0; i < PROCESS_TANKS; i++) {
+            var stack = climateFluid(i);
+            if (!stack.isEmpty() && !net.createkombinat.thermal.FluidState.gas(stack)) liquid += stack.getAmount();
+        }
+        return liquid;
+    }
+
+    private void resetSuspension() {
+        suspension = null;suspensionPacket = Long.MIN_VALUE;suspensionFed = 0;suspensionDrained = 0;
+        suspensionFeedRate = 0;suspensionDrainRate = 0;
+    }
+
+    private void stepSuspension() {
+        long liquid = suspensionLiquid();
+        if (!formed() || !stirred() || liquid == 0) {
+            if (suspension != null) { resetSuspension();thermalChanged(); }
+            return;
+        }
+        if (suspension == null) {
+            suspensionPacket = Long.MIN_VALUE;
+            suspension = new SuspensionField(width, true);
+            suspension.seed(Math.min(1, (float)liquid / Math.max(1, tankInventory.volumeCapacity())), 0);
+        }
+        float nominal = Math.max(1, tankInventory.volumeCapacity() / 200f);
+        suspensionFeedRate += (suspensionFed / nominal - suspensionFeedRate) / 20;
+        suspensionDrainRate += (suspensionDrained / nominal - suspensionDrainRate) / 20;
+        suspensionFed = 0;suspensionDrained = 0;
+        suspension.step(suspensionFeedRate, rotationSpeed(), suspensionDrainRate);
+        setChanged();
+        if (Math.floorMod(level.getGameTime() + worldPosition.asLong(), 20) == 0) thermalChanged();
+    }
+
+    private int recordSuspensionFeed(FluidStack stack, int accepted, FluidAction action) {
+        if (action.execute() && stirred() && !net.createkombinat.thermal.FluidState.gas(stack)) suspensionFed += accepted;
+        return accepted;
+    }
+
+    private FluidStack recordSuspensionDrain(FluidStack stack, FluidAction action) {
+        if (action.execute() && stirred() && !stack.isEmpty() && !net.createkombinat.thermal.FluidState.gas(stack)) suspensionDrained += stack.getAmount();
+        return stack;
+    }
 
     public StirredTankBlockEntity(BlockPos pos, BlockState state) { this(CETransport.STIRRED_TANK_ENTITY.get(), pos, state); }
 
@@ -342,7 +396,7 @@ public class StirredTankBlockEntity extends ReactorMachineBlockEntity implements
     @Override public void setController(BlockPos pos) {
         if (pos.equals(controller)) return;
         if (!pos.equals(worldPosition) && isController() && level!=null && !level.isClientSide && level.hasChunkAt(pos) && level.getBlockEntity(pos) instanceof StirredTankBlockEntity owner) transferPlainItemsTo(owner);
-        controller = pos;invalidateStructure();setChanged();sendData();invalidateCapabilities();
+        controller = pos;resetSuspension();invalidateStructure();setChanged();sendData();invalidateCapabilities();
     }
     @Override public void preventConnectivityUpdate() { updateConnectivity = false; }
     @Override public boolean hasTank() { return true; }
@@ -380,6 +434,7 @@ public class StirredTankBlockEntity extends ReactorMachineBlockEntity implements
         boolean found = stirredType(getType()) && isController() && width == 3 && height >= IMPELLER_LAYERS && level.hasChunkAt(at) && level.getBlockState(at).is(CEReactor.STIRRER.get());
         if (found != stirrer) {
             stirrer = found;
+            if (!found) resetSuspension();
             sendData();
         }
         checkedStirrer = found ? at : null;
@@ -446,7 +501,7 @@ public class StirredTankBlockEntity extends ReactorMachineBlockEntity implements
         super.tick();
         if (level == null || !isController()) return;
         net.createkombinat.chemistry.ContinuousReactions.track(this);
-        if (!level.isClientSide) tankInventory.updatePressure();
+        if (!level.isClientSide) { tankInventory.updatePressure();stepSuspension(); }
         if (!level.isClientSide && !isRemoved() && module()==ReactorModule.NONE && ReactorStructure.loaded(level,worldPosition))
             tickHeatOnlyReactions(height,!tankInventory.isEmpty());
         if (!level.isClientSide && isController() && (heating.boiling() || Math.floorMod(level.getGameTime()+worldPosition.asLong(),net.createkombinat.thermal.TankHeating.INTERVAL)==0)) heatContents();
@@ -561,7 +616,7 @@ public class StirredTankBlockEntity extends ReactorMachineBlockEntity implements
     @Override public void removeController(boolean keepFluids) {
         if (level == null || level.isClientSide) return;
         controller = null;updateConnectivity = true;
-        width = 1;height = 1;stirrer = false;
+        width = 1;height = 1;stirrer = false;resetSuspension();
         if (!keepFluids) setTankSize(0, 1);
         invalidateStructure();invalidateCapabilities();setChanged();sendData();
         setState(state().setValue(StirredTankBlock.NORTH, true).setValue(StirredTankBlock.EAST, true).setValue(StirredTankBlock.SOUTH, true).setValue(StirredTankBlock.WEST, true)
@@ -678,6 +733,10 @@ public class StirredTankBlockEntity extends ReactorMachineBlockEntity implements
         if (lastKnownPos != null) tag.put("LastKnownPos", NbtUtils.writeBlockPos(lastKnownPos));
         if (isController()) {
             tag.put("TankContent", tankInventory.writeToNBT(lookup, new CompoundTag()));
+            if (!clientPacket || suspension == null || level == null || suspensionPacket == Long.MIN_VALUE || level.getGameTime() - suspensionPacket >= 20) {
+                tag.putByteArray("Suspension", suspension == null ? new byte[0] : suspension.snapshot());
+                if (clientPacket && level != null) suspensionPacket = level.getGameTime();
+            }
         }
         if(!clientPacket)heating.write(tag,lookup);
         if (updateConnectivity) tag.putBoolean("Uninitialized", true);
@@ -701,6 +760,14 @@ public class StirredTankBlockEntity extends ReactorMachineBlockEntity implements
         }
         stirrer = stirredType(getType()) && tag.getBoolean("Stirrer");
         super.read(tag, lookup, clientPacket);
+        if (!clientPacket || tag.contains("Suspension") || !isController() || !stirrer || oldWidth != width || oldHeight != height) {
+            resetSuspension();
+            if (isController() && stirrer && width == 3 && height >= IMPELLER_LAYERS && suspensionLiquid() > 0 && (!tag.contains("Suspension") || tag.getByteArray("Suspension").length > 0)) {
+                suspension = new SuspensionField(width, true);
+                suspension.seed(Math.min(1, (float)suspensionLiquid() / Math.max(1, tankInventory.volumeCapacity())), 0);
+                if (tag.contains("Suspension")) suspension.restore(tag.getByteArray("Suspension"));
+            }
+        }
         if(!clientPacket)heating.read(tag,lookup);
         if (clientPacket) fluidLevel.chase(getFillState(), .5, LerpedFloat.Chaser.EXP);
         else fluidLevel = LerpedFloat.linear().startWithValue(getFillState());
@@ -765,8 +832,11 @@ public class StirredTankBlockEntity extends ReactorMachineBlockEntity implements
                 }
                 @Override public int getTankCapacity(int tank) { return !live() ? 0 : delegate.getTankCapacity(tank); }
                 @Override public boolean isFluidValid(int tank,FluidStack stack) { return live() && gasAllowed(stack) && delegate.isFluidValid(tank,stack); }
-                @Override public int fill(FluidStack stack,FluidAction action) { return live() && gasAllowed(stack) ? delegate.fill(stack,action) : 0; }
+                @Override public int fill(FluidStack stack,FluidAction action) { return live() && gasAllowed(stack) ? owner.recordSuspensionFeed(stack, delegate.fill(stack,action), action) : 0; }
                 @Override public FluidStack drain(int amount,FluidAction action) {
+                    return owner.recordSuspensionDrain(drainFluid(amount, action), action);
+                }
+                private FluidStack drainFluid(int amount,FluidAction action) {
                     if (!live()) return FluidStack.EMPTY;
                     if (stratified() && (side == Direction.UP || lowGasOutlet())) {
                         if (side == Direction.UP && !upperLiquid().isEmpty() && !owner.hasStoredGas())
@@ -780,6 +850,9 @@ public class StirredTankBlockEntity extends ReactorMachineBlockEntity implements
                     return FluidStack.EMPTY;
                 }
                 @Override public FluidStack drain(FluidStack stack,FluidAction action) {
+                    return owner.recordSuspensionDrain(drainFluid(stack, action), action);
+                }
+                private FluidStack drainFluid(FluidStack stack,FluidAction action) {
                     if (!live()) return FluidStack.EMPTY;
                     if (stratified() && (side == Direction.UP || lowGasOutlet())) {
                         if (side == Direction.UP && !upperLiquid().isEmpty() && !owner.hasStoredGas())
