@@ -6641,7 +6641,14 @@
           3
         ],
         "key": "step_1",
-        "item": "create_kombinat:lead_acid_battery_casing"
+        "reveal": [
+          1,
+          1,
+          2,
+          3,
+          2,
+          4
+        ]
       },
       {
         "target": [
@@ -6650,7 +6657,23 @@
           3
         ],
         "key": "step_2",
-        "item": "create_kombinat:empty_lead_acid_battery"
+        "reveal": [
+          2,
+          3,
+          3,
+          2,
+          3,
+          3
+        ]
+      },
+      {
+        "target": [
+          2,
+          3,
+          3
+        ],
+        "key": "step_3",
+        "use": "create_kombinat:empty_lead_acid_battery"
       },
       {
         "target": [
@@ -6658,8 +6681,15 @@
           3,
           3
         ],
-        "key": "step_3",
-        "item": "minecraft:bucket"
+        "key": "step_4",
+        "reveal": [
+          3,
+          3,
+          2,
+          5,
+          3,
+          3
+        ]
       },
       {
         "target": [
@@ -6667,7 +6697,8 @@
           3,
           3
         ],
-        "key": "step_4"
+        "key": "step_5",
+        "item": "create_kombinat:dilute_sulfuric_acid_bucket"
       },
       {
         "target": [
@@ -6675,7 +6706,16 @@
           3,
           3
         ],
-        "key": "step_5"
+        "key": "step_6",
+        "use": "electroenergetics:copper_wire_spool"
+      },
+      {
+        "target": [
+          2,
+          3,
+          3
+        ],
+        "key": "step_7"
       }
     ]
   },

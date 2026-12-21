@@ -15,6 +15,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -29,10 +32,13 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import net.neoforged.neoforge.fluids.FluidUtil;
+import net.neoforged.neoforge.items.wrapper.PlayerMainInvWrapper;
 
 /** The terminal on top of a battery bank: it owns the bank, its electrolyte and its charge, and carries the positive and negative posts for Electro Energetics wires. */
 public class BatteryTerminalBlock extends SimpleElectricalDeviceBlock<BatteryDevice> implements IBE<BatteryTerminalBlockEntity> {
@@ -57,6 +63,20 @@ public class BatteryTerminalBlock extends SimpleElectricalDeviceBlock<BatteryDev
     @Override public SimulatedDeviceType<BatteryDevice> getDevice() { return ElectroDevices.BATTERY.get(); }
     @Override public Map<Integer, Vec3> getNodePositions(Level level, BlockPos pos, BlockState state) { return (state.getValue(DOUBLE) ? DOUBLE_NODES : NODES).getNodes(state.getValue(FACING)); }
     @Override public Vec3 getNodePosition(Level level, BlockPos pos, BlockState state, int node) { return (state.getValue(DOUBLE) ? DOUBLE_NODES : NODES).getNodePos(state.getValue(FACING), node); }
+    @Override public boolean canSelfConnect(Level level, BlockPos pos, BlockState state, int first, int second) {
+        return state.getValue(DOUBLE) && first >= 0 && first < 4 && second >= 0 && second < 4 && first / 2 != second / 2;
+    }
+
+    @Override protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+        var fluid = FluidUtil.getFluidContained(stack).orElse(null);
+        if (fluid == null || fluid.isEmpty()) return super.useItemOn(stack, state, level, pos, player, hand, hit);
+        if (!(level.getBlockEntity(pos) instanceof BatteryTerminalBlockEntity bank)) return ItemInteractionResult.FAIL;
+        var transfer = FluidUtil.tryEmptyContainerAndStow(stack, bank.electrolytePort(), new PlayerMainInvWrapper(player.getInventory()), Integer.MAX_VALUE, player, !level.isClientSide);
+        if (!transfer.isSuccess()) return ItemInteractionResult.FAIL;
+        if (!level.isClientSide) player.setItemInHand(hand, transfer.getResult());
+        return ItemInteractionResult.sidedSuccess(level.isClientSide);
+    }
+
     @Override public MutableComponent getNodeLabel(Level level, BlockPos pos, BlockState state, int node) {
         return Component.translatable("battery.create_kombinat.terminal." + (node % 2 == 0 ? "positive" : "negative"));
     }

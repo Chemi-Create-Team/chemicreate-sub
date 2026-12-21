@@ -80,6 +80,7 @@ public final class PlantPonderScenes {
             }
             if (step.key().equals(tutorial.formed())) scene.world().restoreBlocks(factory);
             if (extension != null) extension.step(scene, util, tutorial, step, target, factory);
+            if (tutorial.id().equals("battery_bank")) batteryStep(scene, util, step.key());
             if (tutorial.id().equals("gas_pipes") && step.key().equals("step_5")) {
                 scene.world().destroyBlock(target);
                 scene.world().createEntity(world -> GasCloud.preview(world, target, FluidForm.STEAM.stack(1000)));
@@ -110,6 +111,34 @@ public final class PlantPonderScenes {
         }
         if (!tutorial.id().startsWith("module_cooling")) PonderText.lookAround(scene, 90);
         scene.markAsFinished();
+    }
+
+    private static void batteryStep(CreateSceneBuilder scene, SceneBuildingUtil util, String step) {
+        var bank = new BlockPos(2, 3, 3);
+        if (step.equals("step_3")) {
+            scene.world().modifyBlock(bank, state -> state.setValue(net.createkombinat.block.BatteryTerminalBlock.DOUBLE, true), false);
+        } else if (step.equals("step_4")) {
+            var acid = net.createkombinat.registry.CEMetals.DILUTE_SULFURIC_ACID.get();
+            var tank = new BlockPos(5, 3, 3);
+            scene.world().setKineticSpeed(util.select().fromTo(4, 3, 2, 4, 3, 3), 64);
+            for (int i = 0; i <= 20; i++) {
+                int amount = i * 50;
+                scene.world().modifyBlockEntity(tank, FluidTankBlockEntity.class,
+                    be -> be.getTankInventory().setFluid(new FluidStack(acid, 1000 - amount)));
+                scene.world().modifyBlockEntity(bank, net.createkombinat.block.entity.BatteryTerminalBlockEntity.class, be -> {
+                    be.electrolyte(0).setFluid(new FluidStack(acid, Math.min(500, amount)));
+                    be.electrolyte(1).setFluid(new FluidStack(acid, Math.max(0, amount - 500)));
+                });
+                scene.idle(2);
+            }
+            scene.world().setKineticSpeed(util.select().fromTo(4, 3, 2, 4, 3, 3), 0);
+        } else if (step.equals("step_6")) {
+            Vec3 negative = Vec3.atLowerCornerOf(bank).add(.75, 13 / 16d, .25);
+            Vec3 positive = Vec3.atLowerCornerOf(bank).add(.25, 13 / 16d, .75);
+            Vec3 middle = negative.lerp(positive, .5).add(0, .3, 0);
+            scene.overlay().showBigLine(PonderPalette.GREEN, negative, middle, 240);
+            scene.overlay().showBigLine(PonderPalette.GREEN, middle, positive, 240);
+        }
     }
 
     private static void coolingTowerStep(CreateSceneBuilder scene, String chapter, String step) {

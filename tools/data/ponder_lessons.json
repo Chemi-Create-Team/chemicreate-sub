@@ -4305,24 +4305,24 @@
     "zh_cn": "把同一类型的外壳堆成每边至少2格的实心长方体。每个外壳都能储存电量。"
   },
   "guide.battery_bank.step_2": {
-    "en_us": "Place a crafted empty battery on the casing box. Use a second battery on it to fit two in one block.",
-    "ja_jp": "クラフトした空の鉛蓄電池を上面に置きます。もう1台を手に持って右クリックすると同じマスに2台並びます。",
-    "zh_cn": "将合成的空铅酸蓄电池放在顶面。手持第二个蓄电池右击即可在同一格并排放置两个。"
+    "en_us": "Place an empty lead-acid battery on the box. Red marks positive and black marks negative.",
+    "ja_jp": "ケーシングの上に空の鉛蓄電池を置きます。赤が正極、黒が負極です。",
+    "zh_cn": "把空铅酸蓄电池放在外壳顶面。红色是正极，黑色是负极。"
   },
   "guide.battery_bank.step_3": {
-    "en_us": "Pipe 500 mB of dilute sulfuric acid into the terminal per bank. Watch the liquid rise through the glass until the bank can charge and discharge.",
-    "ja_jp": "端子に希硫酸を注ぐとガラス越しに液面が見えます。蓄電池1台につき500 mBで充放電できます。",
-    "zh_cn": "向端子注入稀硫酸，透过玻璃可以看到液位。每组电池注满500 mB后才能充放电。"
+    "en_us": "Use another battery on the first to install two in one block. Each has its own terminals and electrolyte.",
+    "ja_jp": "もう1台を持って右クリックすると同じマスに2台並びます。電極と電解液は各台で独立しています。",
+    "zh_cn": "手持第二个蓄电池右击第一个即可并排放置。每个蓄电池都有独立的接线柱和电解液。"
   },
   "guide.battery_bank.step_4": {
-    "en_us": "Wire the terminals to CEE. Lead-acid gives 200 V when full. More casings mean more capacity and less resistance.",
-    "ja_jp": "端子をCEEへ配線します。満充電で鉛蓄電池は200 Vです。ケーシングが多いほど容量が増え、抵抗が下がります。",
-    "zh_cn": "把端子接入CEE电路。充满时铅酸为200 V。外壳越多，容量越大、电阻越小。"
+    "en_us": "Pump dilute sulfuric acid from the iron tank through stainless steel pipes. Supply 500 mB per battery, or 1,000 mB for two.",
+    "ja_jp": "鉄のタンクからステンレス製のポンプと配管で希硫酸を送ります。1台に500 mB、2台で合計1,000 mB必要です。",
+    "zh_cn": "用不锈钢泵和管道从铁罐输送稀硫酸。每个蓄电池需要500 mB，两个共需1,000 mB。"
   },
   "guide.battery_bank.step_5": {
-    "en_us": "A higher circuit voltage charges the bank; a full bank leaves the charging circuit. If it stops, check the box, the electrolyte and the wiring.",
-    "ja_jp": "回路の電圧が高いと充電され、満充電になると充電回路から切れます。止まったときは直方体・電解液・配線を確認します。",
-    "zh_cn": "电路电压更高时会充电，充满后会断开充电电路。若停止工作，请检查长方体、电解液和接线。"
+    "en_us": "Use two 250 mB bottles of dilute sulfuric acid on one empty battery or a full bucket on two. A Create spout can fill a freshly crafted battery before placement.",
+    "ja_jp": "手で注ぐ場合は空の1台に希硫酸の瓶を2本、空の2台にはバケツ1杯を使います。クラフト直後なら注液機でも充填できます。",
+    "zh_cn": "一个空电池可用两瓶稀硫酸，两个空电池可用一整桶。刚合成的电池还可用注液器注液。"
   },
   "forced_draft_cooler.title": {
     "en_us": "Cooling fluids with a forced-draft fan",
@@ -4678,5 +4678,15 @@
     "en_us": "Even at 2 RPM, supplying slurry faster than the basin separates it carries solids to the rim and contaminates the overflow.",
     "ja_jp": "2 RPMでも処理能力を超えてスラリーを流入させると、懸濁物が外周に達して越流液が汚れます。",
     "zh_cn": "即使在2 RPM下，供料超过沉淀池处理能力也会使固体到达边缘，污染溢流液。"
+  },
+  "guide.battery_bank.step_6": {
+    "en_us": "For series wiring, connect the black post of one battery to the red post of the other with a CEE wire. Use the remaining posts for the circuit.",
+    "ja_jp": "直列接続では、片方の黒い端子ともう片方の赤い端子をCEEの電線でつなぎます。残る2本を外部回路につなぎます。",
+    "zh_cn": "串联时，用CEE电线将一个蓄电池的黑色端子连接到另一个的红色端子。其余两个端子接外部电路。"
+  },
+  "guide.battery_bank.step_7": {
+    "en_us": "Filling a battery does not charge it. Apply a higher voltage to charge it, up to 200 V per battery at full charge.",
+    "ja_jp": "注液後は電池の電圧より高い電圧で充電します。満充電時の電圧は1台200 Vです。",
+    "zh_cn": "注液后需用更高的电压充电。充满时每个蓄电池的电压为200 V。"
   }
 }

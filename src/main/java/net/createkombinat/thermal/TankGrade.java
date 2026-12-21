@@ -18,6 +18,7 @@ public enum TankGrade {
     LIQUID(150, 773.15, 20e5, Kind.LIQUID),
     REFRACTORY(773.15, FluidState.MAX_K, 2e5, Kind.LIQUID),
     STAINLESS(150, FluidState.MAX_K, 20e5, Kind.LIQUID, FluidHazards.Corrosion.ACID, FluidHazards.Corrosion.HALOGEN, FluidHazards.Corrosion.BASE),
+    IRON(LIQUID, STAINLESS),
     CRYOGENIC(0, 373, 20e5, Kind.LIQUID),
     OPEN(150, 373, 2e5, Kind.LIQUID),
     HOLDER(273.15, 373, 2e5, Kind.GAS),
@@ -32,6 +33,12 @@ public enum TankGrade {
         this.rating=new Rating(minKelvin,maxKelvin,maxPascal);this.kind=kind;this.resistance=Set.of(resistance);
     }
 
+    TankGrade(TankGrade limits, TankGrade material) {
+        rating=limits.rating;kind=limits.kind;resistance=material.resistance;
+    }
+
+    private boolean lowPressureGas() { return this==LIQUID || this==IRON; }
+
     public boolean accepts(FluidStack stack) { return incompatibility(stack).equals("safe"); }
     /** Whether the tank can hold the fluid at all; a fluid it is not rated for still goes in and wears it (see ContainmentWear). */
     public boolean storable(FluidStack stack) { return !incompatibility(stack).equals("fluid"); }
@@ -43,20 +50,20 @@ public enum TankGrade {
         }
         var properties=FluidHazards.of(stack);boolean gas=properties.gas();
         if (kind==Kind.GAS && !gas) return "liquid";
-        if (kind==Kind.LIQUID && gas && this!=LIQUID) return "gas";
+        if (kind==Kind.LIQUID && gas && !lowPressureGas()) return "gas";
         if (properties.corrosion()!=FluidHazards.Corrosion.NONE && !resistance.contains(properties.corrosion())) return "corrosion";
         return (gas ? new Rating(rating.minKelvin(),rating.maxKelvin(),gasPascal()) : rating).verdict(properties.kelvin(),properties.pascal());
     }
 
     /** The pressure a gas may stand at in this tank: a liquid tank (iron or Create's) also holds a gas, up to 2 bar. */
-    public double gasPascal() { return this==LIQUID ? 2e5 : rating.maxPascal(); }
+    public double gasPascal() { return lowPressureGas() ? 2e5 : rating.maxPascal(); }
 
     public void describe(List<Component> lines) { describe(lines, net.neoforged.neoforge.fluids.FluidStack.EMPTY, false); }
 
     /** The rated range and whether it holds liquids or gases, and with contents their state, green inside the rating and red outside it. */
     public void describe(List<Component> lines, net.neoforged.neoforge.fluids.FluidStack contents, boolean sneaking) {
         rating.describe(lines,contents);
-        lines.add(Component.translatable("grade.create_kombinat.tank.kind."+(this==LIQUID ? "liquid_gas" : kind.name().toLowerCase(java.util.Locale.ROOT))));
+        lines.add(Component.translatable("grade.create_kombinat.tank.kind."+(lowPressureGas() ? "liquid_gas" : kind.name().toLowerCase(java.util.Locale.ROOT))));
     }
 
     /** An item's lines: the scale and what it holds, or with Shift the ranges, what it holds and the corrosive fluids it holds against. */
@@ -93,7 +100,8 @@ public enum TankGrade {
     /** The grade of a tank block, for its item as well as the placed tank; null for any other block. */
     public static TankGrade of(Block block) {
         for (var addon : ADDON) if (block == addon.block.get()) return addon.grade;
-        if (block==com.simibubi.create.AllBlocks.FLUID_TANK.get() || block==CETransport.IRON_TANK.get()) return LIQUID;
+        if (block==com.simibubi.create.AllBlocks.FLUID_TANK.get()) return LIQUID;
+        if (block==CETransport.IRON_TANK.get()) return IRON;
         if (block instanceof net.createkombinat.block.SizedCryogenicTankBlock) return CRYOGENIC;
         if (block==net.createkombinat.registry.CEGasBell.TANK.get()) return HOLDER;
         if (block==net.createkombinat.registry.CEBlocks.TANK_CASING.get()) return OPEN;

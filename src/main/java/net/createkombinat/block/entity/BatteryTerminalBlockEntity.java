@@ -104,8 +104,10 @@ public class BatteryTerminalBlockEntity extends SmartBlockEntity implements IHav
     public int cellCount() { return getBlockState().getValue(BatteryTerminalBlock.DOUBLE) ? 2 : 1; }
 
     public static void registerCapabilities(RegisterCapabilitiesEvent event) {
-        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, CEBattery.TERMINAL_ENTITY.get(), (be, side) -> be.cellCount() == 2 ? be.combined : be.electrolyte());
+        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, CEBattery.TERMINAL_ENTITY.get(), (be, side) -> be.electrolytePort());
     }
+
+    public IFluidHandler electrolytePort() { return cellCount() == 2 ? combined : electrolyte(); }
 
     public double capacityJoules() { return capacityJoules(0); }
     public double capacityJoules(int index) { return cells[index].capacityJoules(); }

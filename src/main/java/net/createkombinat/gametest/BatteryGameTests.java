@@ -1,17 +1,26 @@
 package net.createkombinat.gametest;
 
+import com.george_vi.electroenergetics.CEEItems;
+import com.george_vi.electroenergetics.foundation.nodes.InWorldNode;
+import com.george_vi.electroenergetics.simulation.infrastructure.InfrastructureSavedData;
+import com.simibubi.create.content.fluids.spout.FillingBySpout;
 import net.createkombinat.CreateKombinat;
 import net.createkombinat.block.BatteryChemistry;
 import net.createkombinat.block.BatteryStructure;
+import net.createkombinat.block.BatteryTerminalBlock;
 import net.createkombinat.block.entity.BatteryTerminalBlockEntity;
 import net.createkombinat.registry.CEBattery;
+import net.createkombinat.registry.CEMetals;
 import net.createkombinat.registry.CESafety;
 import net.createkombinat.registry.CESharedChemicals;
+import net.createkombinat.registry.CEWorldFluids;
 import net.createkombinat.safety.CorrosiveContact;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
@@ -23,6 +32,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.EffectCures;
 import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.FluidUtil;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -88,6 +98,108 @@ public class BatteryGameTests {
             h.assertTrue(bank.ready(0, time) && bank.ready(1, time), "Both cells can run");
             h.succeed();
         });
+    }
+
+    @GameTest(template = "test_empty", timeoutTicks = 20)
+    public static void wireSpoolConnectsDifferentCellsOnTheSameBlock(GameTestHelper h) {
+        var at = new BlockPos(2, 2, 2);
+        var block = CEBattery.LEAD_ACID_TERMINAL.get();
+        h.setBlock(at, block.defaultBlockState().setValue(BatteryTerminalBlock.DOUBLE, true));
+        var level = h.getLevel();
+        var pos = h.absolutePos(at);
+        var state = level.getBlockState(pos);
+        var player = h.makeMockPlayer(GameType.SURVIVAL);
+        var hand = InteractionHand.MAIN_HAND;
+        var spool = new ItemStack(CEEItems.COPPER_WIRE_SPOOL.get(), 2);
+        player.setItemInHand(hand, spool);
+        var first = new InWorldNode(1, pos);
+        var second = new InWorldNode(2, pos);
+        var sameCell = new InWorldNode(0, pos);
+        for (var node : new InWorldNode[] {first, sameCell, second}) {
+            var hit = new BlockHitResult(node.getPosition(level), Direction.UP, pos, false);
+            spool.useOn(new UseOnContext(player, hand, hit));
+        }
+        var infrastructure = InfrastructureSavedData.load(level);
+        h.assertTrue(!infrastructure.isConnected(first, sameCell), "A cell cannot short its own posts");
+        h.assertTrue(infrastructure.isConnected(first, second), "Normal spool clicks link the two cells");
+        h.assertTrue(spool.getCount() == 1, "Exactly one wire was consumed");
+        h.assertTrue(!block.canSelfConnect(level, pos, state.setValue(BatteryTerminalBlock.DOUBLE, false), 1, 2), "Single cell cannot self-connect");
+        h.succeed();
+    }
+
+    @GameTest(template = "test_empty", timeoutTicks = 20)
+    public static void acidBucketFillsTwoCellsWithoutSpillingOrDuplicating(GameTestHelper h) {
+        var at = new BlockPos(2, 2, 2);
+        var block = CEBattery.LEAD_ACID_TERMINAL.get();
+        h.setBlock(at, block);
+        var level = h.getLevel();
+        var pos = h.absolutePos(at);
+        var player = h.makeMockPlayer(GameType.SURVIVAL);
+        var hand = InteractionHand.MAIN_HAND;
+        var acid = new FluidStack(CEMetals.DILUTE_SULFURIC_ACID.get(), 1000);
+        var bucket = CEWorldFluids.bucket(acid);
+        h.assertTrue(!bucket.isEmpty(), "Dilute sulfuric acid has a bucket");
+        player.setItemInHand(hand, bucket);
+        var hit = new BlockHitResult(pos.getCenter(), Direction.UP, pos, false);
+        var bank = (BatteryTerminalBlockEntity) level.getBlockEntity(pos);
+        level.getBlockState(pos).useItemOn(bucket, level, player, hand, hit);
+        h.assertTrue(bank.electrolyte().isEmpty() && FluidUtil.getFluidContained(player.getItemInHand(hand)).orElseThrow().getAmount() == 1000,
+            "A fixed-volume bucket cannot silently lose its remaining 500 mB");
+        level.setBlock(pos, block.defaultBlockState().setValue(BatteryTerminalBlock.DOUBLE, true), Block.UPDATE_ALL);
+        h.assertTrue(level.getBlockState(pos).useItemOn(bucket, level, player, hand, hit).consumesAction(), "Click injects acid through the block");
+        h.assertTrue(bank.electrolyte(0).getFluidAmount() == 500 && bank.electrolyte(1).getFluidAmount() == 500,
+            "One bucket fills exactly two cells");
+        h.assertTrue(FluidUtil.getFluidContained(player.getItemInHand(hand)).orElse(FluidStack.EMPTY).isEmpty(), "The bucket is empty after injection");
+        player.setItemInHand(hand, CEWorldFluids.bucket(acid));
+        level.getBlockState(pos).useItemOn(player.getItemInHand(hand), level, player, hand, hit);
+        h.assertTrue(FluidUtil.getFluidContained(player.getItemInHand(hand)).orElseThrow().getAmount() == 1000, "A full battery rejects another bucket");
+        player.setItemInHand(hand, new ItemStack(Items.WATER_BUCKET));
+        level.getBlockState(pos).useItemOn(player.getItemInHand(hand), level, player, hand, hit);
+        h.assertTrue(player.getItemInHand(hand).is(Items.WATER_BUCKET), "Wrong fluid is not consumed");
+        h.succeed();
+    }
+
+    @GameTest(template = "test_empty", timeoutTicks = 20)
+    public static void twoAcidBottlesFillOneBattery(GameTestHelper h) {
+        var at = new BlockPos(2, 2, 2);
+        h.setBlock(at, CEBattery.LEAD_ACID_TERMINAL.get());
+        var level = h.getLevel();
+        var pos = h.absolutePos(at);
+        var player = h.makeMockPlayer(GameType.SURVIVAL);
+        var hit = new BlockHitResult(pos.getCenter(), Direction.UP, pos, false);
+        var bank = (BatteryTerminalBlockEntity) level.getBlockEntity(pos);
+        for (int i = 1; i <= 2; i++) {
+            var bottle = new net.createkombinat.item.FluidBottleHandler(new ItemStack(Items.GLASS_BOTTLE));
+            bottle.fill(new FluidStack(CEMetals.DILUTE_SULFURIC_ACID.get(), 250), IFluidHandler.FluidAction.EXECUTE);
+            player.setItemInHand(InteractionHand.MAIN_HAND, bottle.getContainer());
+            level.getBlockState(pos).useItemOn(bottle.getContainer(), level, player, InteractionHand.MAIN_HAND, hit);
+            h.assertTrue(player.getMainHandItem().is(Items.GLASS_BOTTLE) && bank.electrolyte().getFluidAmount() == 250 * i, "Each click transfers a bottle and returns the glass");
+        }
+        h.succeed();
+    }
+
+    @GameTest(template = "test_empty", timeoutTicks = 20)
+    public static void spoutFillsNewBatteryAndProtectsRecoveredCellData(GameTestHelper h) {
+        var level = h.getLevel();
+        var dry = new ItemStack(CEBattery.EMPTY_LEAD_ACID_BATTERY.get());
+        var acid = new FluidStack(CEMetals.DILUTE_SULFURIC_ACID.get(), 1000);
+        h.assertTrue(FillingBySpout.getRequiredAmountForItem(level, dry, acid) == 500, "Create spout requests exactly 500 mB");
+        var recovered = dry.copy();
+        var data = new net.minecraft.nbt.CompoundTag();
+        data.putDouble("Charge", 100);
+        data.putInt("Casings", 1);
+        BlockItem.setBlockEntityData(recovered, CEBattery.TERMINAL_ENTITY.get(), data);
+        h.assertTrue(!FillingBySpout.canItemBeFilled(level, recovered), "A recipe must not erase recovered charge data");
+        var result = FillingBySpout.fillItem(level, 500, dry, acid);
+        h.assertTrue(dry.isEmpty() && acid.getAmount() == 500 && result.is(CEBattery.LEAD_ACID_TERMINAL.get().asItem()), "Spout consumes one item and 500 mB");
+        var pos = h.absolutePos(new BlockPos(2, 2, 2));
+        h.setBlock(new BlockPos(2, 1, 2), Blocks.STONE);
+        var player = h.makeMockPlayer(GameType.SURVIVAL);
+        player.setItemInHand(InteractionHand.MAIN_HAND, result);
+        result.useOn(new UseOnContext(player, InteractionHand.MAIN_HAND, new BlockHitResult(pos.below().getCenter().add(0, .5, 0), Direction.UP, pos.below(), false)));
+        var bank = (BatteryTerminalBlockEntity) level.getBlockEntity(pos);
+        h.assertTrue(bank != null && bank.electrolyte().getFluidAmount() == 500 && bank.charge() == 0, "Spout-filled cell places with its electrolyte and zero charge");
+        h.succeed();
     }
 
     @GameTest(template = "test_empty", timeoutTicks = 20)

@@ -34,11 +34,30 @@ public final class TankGradeGameTests {
     }
 
     @GameTest(template="test_fractionation")
+    public static void ironTankResistsTheSameChemicalsAsStainless(GameTestHelper h) {
+        var be=tank(h,CETransport.IRON_TANK.get());
+        var grade=TankGrade.of(be);
+        h.assertTrue(grade.rating.equals(TankGrade.LIQUID.rating) && grade.gasPascal()==2e5,"Iron keeps the original pressure and temperature limits");
+        for(var fluid:List.of(net.createkombinat.registry.CEMetals.DILUTE_SULFURIC_ACID.get(),
+            net.createkombinat.registry.CEChlorAlkali.HYDROCHLORIC_ACID.get(),net.createkombinat.registry.CEChlorAlkali.CAUSTIC_SODA.get())) {
+            var stack=new FluidStack(fluid,1000);
+            h.assertTrue(grade.accepts(stack) && grade.attacking(stack)==TankGrade.STAINLESS.attacking(stack),"Stainless corrosion rating for "+stack);
+        }
+        h.runAfterDelay(2,()->{
+            var wear=com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour.get(be,net.createkombinat.transport.ContainmentWear.TYPE);
+            h.assertTrue(be.getTankInventory().fill(new FluidStack(net.createkombinat.registry.CEMetals.DILUTE_SULFURIC_ACID.get(),1000),EXECUTE)==1000,"Iron stores electrolyte");
+            for(int i=0;i<40;i++)wear.tick();
+            h.assertTrue(net.createkombinat.transport.ContainmentWear.warning(be)==null,"No acid damage warning");
+            h.succeed();
+        });
+    }
+
+    @GameTest(template="test_fractionation")
     public static void everyStorageTankTakesAnUnratedFluidAndNamesTheHazard(GameTestHelper h) {
         for(var block:List.of(AllBlocks.FLUID_TANK.get(),CETransport.IRON_TANK.get(),CETransport.CRYOGENIC_TANK.get())) {
             var be=tank(h,block);var inventory=be.getTankInventory();
             var acid=new FluidStack(CEFluids.NITRIC_ACID.get(),1000);var hot=FluidState.with(FluidForm.HOT_NITRIC_OXIDE_MIXTURE.stack(1000),1073.15,1e5);
-            h.assertTrue(!TankGrade.of(be).accepts(acid) && inventory.fill(acid,EXECUTE)==1000,"A non-resistant tank still takes a corrosive fluid, which wears it: "+block);
+            h.assertTrue(TankGrade.of(be).accepts(acid)==(block==CETransport.IRON_TANK.get()) && inventory.fill(acid,EXECUTE)==1000,"Only the iron tank resists the acid among these tanks: "+block);
             inventory.setFluid(FluidStack.EMPTY);
             h.assertTrue(!TankGrade.of(be).accepts(hot) && inventory.fill(hot,EXECUTE)==1000,"A tank still takes a very hot gas, which wears it: "+block);
             inventory.setFluid(FluidStack.EMPTY);
