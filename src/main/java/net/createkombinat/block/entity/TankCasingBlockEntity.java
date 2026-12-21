@@ -1,5 +1,6 @@
 package net.createkombinat.block.entity;
 
+import net.createkombinat.block.TankCasingBlock;
 import net.createkombinat.block.TankFootprint;
 import net.createkombinat.block.TankStructure;
 import net.createkombinat.block.WetProcessStructure.RimPort;
@@ -82,6 +83,7 @@ public class TankCasingBlockEntity extends BlockEntity implements com.simibubi.c
     private final net.createkombinat.thermal.TankHeating heating=new net.createkombinat.thermal.TankHeating();
     private final IItemHandler saltCapability = new SaltPort();
     private BlockPos clarifierDrive;
+    private BlockPos shellOwner;
 
     public TankCasingBlockEntity(BlockPos pos, BlockState state) {
         super(CEBlockEntityTypes.TANK_CASING.get(), pos, state);
@@ -107,6 +109,62 @@ public class TankCasingBlockEntity extends BlockEntity implements com.simibubi.c
         if (!level.isClientSide()) level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
     }
 
+    public void bindShell(BlockPos controller) {
+        if (!controller.equals(shellOwner)) {
+            shellOwner = controller.immutable();
+            setChanged();
+        }
+        setShell(true);
+    }
+
+    public void releaseShell(BlockPos controller) {
+        if (!controller.equals(shellOwner))
+            return;
+        shellOwner = null;
+        setChanged();
+        setShell(false);
+    }
+
+    private void setShell(boolean hidden) {
+        if (level == null || level.isClientSide() || !level.hasChunkAt(worldPosition))
+            return;
+        BlockState state = level.getBlockState(worldPosition);
+        if (state.getBlock() instanceof TankCasingBlock && state.getValue(TankCasingBlock.SHELL) != hidden)
+            level.setBlock(worldPosition, state.setValue(TankCasingBlock.SHELL, hidden), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+    }
+
+    private void checkShell() {
+        if (shellOwner != null && level.hasChunkAt(shellOwner)) {
+            BlockEntity controller = level.getBlockEntity(shellOwner);
+            if (controller instanceof TankCasingBlockEntity tank && tank.containsCasing(worldPosition)) {
+                owner = tank;
+                ownerGeneration = tank.generation;
+                setShell(true);
+                return;
+            }
+            if (controller instanceof WetProcessBlockEntity drive && drive.containsCasing(worldPosition)) {
+                setShell(true);
+                return;
+            }
+        }
+        if (shellOwner != null) {
+            shellOwner = null;
+            setChanged();
+        }
+        setShell(false);
+    }
+
+    private boolean containsCasing(BlockPos pos) {
+        if (!formed || ownedShape == null || isRemoved())
+            return false;
+        int x = pos.getX() - ownedShape.origin().getX();
+        int y = pos.getY() - ownedShape.origin().getY();
+        int z = pos.getZ() - ownedShape.origin().getZ();
+        int diameter = ownedShape.diameter();
+        return y == 0 ? TankFootprint.contains(x, z, diameter)
+            : y > 0 && y <= ownedShape.height() && TankFootprint.isWall(x, z, diameter);
+    }
+
     public IFluidHandler fluidPort(Direction side) {
         var drive = clarifier();
         if (drive == null) return fluidCapability;
@@ -129,7 +187,10 @@ public class TankCasingBlockEntity extends BlockEntity implements com.simibubi.c
     }
 
     public static void tick(Level level, BlockPos pos, BlockState state, TankCasingBlockEntity be) {
-        // Only the owning center casing rechecks its known footprint; member casings stay idle.
+        if ((be.shellOwner != null || state.getValue(TankCasingBlock.SHELL))
+                && Math.floorMod(level.getGameTime() + pos.asLong(), REVALIDATE_INTERVAL) == 0)
+            be.checkShell();
+        // Only the owning center casing rechecks its known footprint.
         if (be.ownedShape == null)
             return;
         boolean interval = level.getGameTime() % REVALIDATE_INTERVAL == 0;
@@ -196,9 +257,15 @@ public class TankCasingBlockEntity extends BlockEntity implements com.simibubi.c
 
     /** Called before the casing block is removed. */
     public void onCasingRemoved() {
+        if (level != null && shellOwner != null && level.hasChunkAt(shellOwner)
+                && level.getBlockEntity(shellOwner) instanceof WetProcessBlockEntity drive)
+            drive.structureChanged();
         TankCasingBlockEntity tank = getTank();
-        if (tank != null)
+        if (tank != null) {
             tank.revalidate = true;
+            if (tank == this)
+                tank.releaseShells();
+        }
         if (level != null && salt > 0)
             Containers.dropItemStack(level, worldPosition.getX(), worldPosition.getY(), worldPosition.getZ(), new ItemStack(CEChlorAlkali.SALT.get(), salt));
         salt = 0;
@@ -245,6 +312,7 @@ public class TankCasingBlockEntity extends BlockEntity implements com.simibubi.c
         invalidReason = result.failure();
         if (formed) {
             formed = false;
+            releaseShells();
             announced = false;
             setChanged();
             sync();
@@ -252,23 +320,13 @@ public class TankCasingBlockEntity extends BlockEntity implements com.simibubi.c
     }
 
     private void form(TankStructure.Shape shape) {
+        if (ownedShape != null && !ownedShape.equals(shape))
+            releaseShells();
         ownedShape = shape;
         formed = true;
         generation++;
         invalidReason = "";
-        BlockPos origin = shape.origin();
-        int diameter = shape.diameter();
-        for (int x = 0; x < diameter; x++) {
-            for (int z = 0; z < diameter; z++) {
-                if (!TankFootprint.contains(x, z, diameter))
-                    continue;
-                claim(origin.offset(x, 0, z));
-                if (TankFootprint.isWall(x, z, diameter)) {
-                    for (int y = 1; y <= shape.height(); y++)
-                        claim(origin.offset(x, y, z));
-                }
-            }
-        }
+        forEachCasing(shape, this::claim);
         if (!announced) {
             announced = true;
             showFormation(shape);
@@ -277,15 +335,41 @@ public class TankCasingBlockEntity extends BlockEntity implements com.simibubi.c
         sync();
     }
 
+    private void releaseShells() {
+        if (ownedShape != null)
+            forEachCasing(ownedShape, pos -> {
+                if (level.hasChunkAt(pos) && level.getBlockEntity(pos) instanceof TankCasingBlockEntity casing)
+                    casing.releaseShell(worldPosition);
+            });
+    }
+
+    private void forEachCasing(TankStructure.Shape shape, java.util.function.Consumer<BlockPos> action) {
+        BlockPos origin = shape.origin();
+        int diameter = shape.diameter();
+        for (int x = 0; x < diameter; x++) {
+            for (int z = 0; z < diameter; z++) {
+                if (!TankFootprint.contains(x, z, diameter))
+                    continue;
+                action.accept(origin.offset(x, 0, z));
+                if (TankFootprint.isWall(x, z, diameter)) {
+                    for (int y = 1; y <= shape.height(); y++)
+                        action.accept(origin.offset(x, y, z));
+                }
+            }
+        }
+    }
+
     private void claim(BlockPos pos) {
         if (!(level.getBlockEntity(pos) instanceof TankCasingBlockEntity member))
             return;
         member.owner = this;
         member.ownerGeneration = generation;
+        member.bindShell(worldPosition);
         if (member == this)
             return;
         if (member.ownedShape != null) {
             // A smaller or older tank inside this footprint is replaced by this one.
+            member.releaseShells();
             member.ownedShape = null;
             member.formed = false;
             salt = Math.min(SALT_LIMIT, salt + member.salt);
@@ -359,6 +443,10 @@ public class TankCasingBlockEntity extends BlockEntity implements com.simibubi.c
             tag.putInt("TankHeight", ownedShape.height());
             tag.putBoolean("Formed", announced);
         }
+        if (shellOwner != null)
+            tag.putLong("ShellOwner", shellOwner.asLong());
+        if (clarifierDrive != null)
+            tag.putLong("ClarifierDrive", clarifierDrive.asLong());
         if (salt > 0)
             tag.putInt("Salt", salt);
         if (evaporated > 0)
@@ -368,6 +456,7 @@ public class TankCasingBlockEntity extends BlockEntity implements com.simibubi.c
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
+        shellOwner = tag.contains("ShellOwner") ? BlockPos.of(tag.getLong("ShellOwner")) : null;
         clarifierDrive = tag.contains("ClarifierDrive") ? BlockPos.of(tag.getLong("ClarifierDrive")) : null;
         heating.read(tag,registries);
         fluid = tag.contains("Fluid") ? FluidStack.parseOptional(registries, tag.getCompound("Fluid")) : FluidStack.EMPTY;

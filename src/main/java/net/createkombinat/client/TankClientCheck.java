@@ -7,6 +7,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -35,12 +36,13 @@ final class TankClientCheck {
         mc.getSingleplayerServer().execute(() -> {
             var level = mc.getSingleplayerServer().overworld();
             for (BlockPos origin : new BlockPos[]{water, lava}) {
-                for (int x = 0; x < DIAMETER; x++) {
-                    for (int z = 0; z < DIAMETER; z++) {
-                        if (!TankFootprint.contains(x, z, DIAMETER))
+                int diameter = origin.equals(water) ? DIAMETER : 7;
+                for (int x = 0; x < diameter; x++) {
+                    for (int z = 0; z < diameter; z++) {
+                        if (!TankFootprint.contains(x, z, diameter))
                             continue;
                         level.setBlock(origin.offset(x, 0, z), CEBlocks.TANK_CASING.get().defaultBlockState(), 3);
-                        if (TankFootprint.isWall(x, z, DIAMETER)) {
+                        if (TankFootprint.isWall(x, z, diameter)) {
                             for (int dy = 1; dy <= HEIGHT; dy++)
                                 level.setBlock(origin.offset(x, dy, z), CEBlocks.TANK_CASING.get().defaultBlockState(), 3);
                         }
@@ -82,10 +84,37 @@ final class TankClientCheck {
             var center = (TankCasingBlockEntity) mc.level.getBlockEntity(water.offset((DIAMETER - 1) / 2, 0, (DIAMETER - 1) / 2));
             LoggerFactory.getLogger(TankClientCheck.class).info("TANK CLIENT: shape={} fluid={} level={}",
                 center.getShape(), center.getFluid().getAmount(), center.getFluidLevel(1));
+            if (center.getShape() == null || center.getFluid().isEmpty())
+                throw new IllegalStateException("Missing water tank");
+            checkShell(mc, water, RenderShape.INVISIBLE);
+            checkShell(mc, lava, RenderShape.INVISIBLE);
+            mc.getSingleplayerServer().execute(() -> mc.getSingleplayerServer().overworld()
+                .removeBlock(water.offset(3, 1, 0), false));
+            phase = 2;
+            ticks = 0;
+        }
+        if (phase == 2 && ticks >= 50) {
+            checkShell(mc, water, RenderShape.MODEL);
+            mc.getSingleplayerServer().execute(() -> mc.getSingleplayerServer().overworld()
+                .setBlock(water.offset(3, 1, 0), CEBlocks.TANK_CASING.get().defaultBlockState(), 3));
+            phase = 3;
+            ticks = 0;
+        }
+        if (phase == 3 && ticks >= 50) {
+            checkShell(mc, water, RenderShape.INVISIBLE);
+            var tank = (TankCasingBlockEntity) mc.level.getBlockEntity(water.offset(3, 0, 3));
+            if (tank.getShape() == null || tank.getFluid().getAmount() != tank.getCapacity() / 2)
+                throw new IllegalStateException("Water not retained");
+            LoggerFactory.getLogger(TankClientCheck.class).info("TANK SHELL PASS");
             mc.options.hideGui = false;
             return true;
         }
         return false;
+    }
+
+    private static void checkShell(Minecraft mc, BlockPos origin, RenderShape expected) {
+        if (mc.level.getBlockState(origin.offset(3, 2, 0)).getRenderShape() != expected)
+            throw new IllegalStateException("Unexpected tank shell at " + origin + ", expected " + expected);
     }
 
     private static void fill(net.minecraft.server.level.ServerLevel level, BlockPos origin, FluidStack fluid, float fraction) {

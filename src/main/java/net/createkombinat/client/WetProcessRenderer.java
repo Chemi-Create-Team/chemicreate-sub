@@ -32,6 +32,10 @@ public final class WetProcessRenderer extends KineticBlockEntityRenderer<WetProc
     @SubscribeEvent public static void register(EntityRenderersEvent.RegisterRenderers event) { event.registerBlockEntityRenderer(CEWetProcessing.DRIVE_ENTITY.get(), WetProcessRenderer::new); }
     @Override protected void renderSafe(WetProcessBlockEntity be, float partialTicks, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
         if (!be.formed() || be.width() == 0) return;
+        pose.pushPose();
+        pose.translate(.5, 1 - be.height(), .5);
+        TankShell.draw(pose, buffers, be.width(), be.height(), light, overlay);
+        pose.popPose();
         float time = AnimationTickHolder.getRenderTime(be.getLevel());
         float angle = (time * be.getSpeed() * 3 / 10) % 360;
         float depth = be.height() - 1.25f, bottom = 2 - be.height() + .125f;

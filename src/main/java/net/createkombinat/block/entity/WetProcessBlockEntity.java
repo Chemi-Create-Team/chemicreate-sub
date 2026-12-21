@@ -97,19 +97,37 @@ public final class WetProcessBlockEntity extends KineticBlockEntity implements G
     public int capacity() { return width == 0 ? 64000 : Math.min(64000, (width - 2) * (width - 2) * (height() - 2) * 4000); }
     public static int impurity(float speed) { return Math.clamp(Math.round((Math.abs(speed) - TransportConfig.cleanRpm()) * 1000 / TransportConfig.dirtyRange()), 0, 1000); }
     public void cellChanged(BlockPos pos) {
-        if (formed && expected.containsKey(pos) && level.hasChunkAt(pos) && level.getBlockState(pos) != expected.get(pos)) structureChanged();
+        if (formed && expected.containsKey(pos) && level.hasChunkAt(pos) && !sameStructureState(level.getBlockState(pos), expected.get(pos))) structureChanged();
+    }
+    private static boolean sameStructureState(BlockState actual, BlockState wanted) {
+        return actual == wanted || actual.is(CEBlocks.TANK_CASING.get()) && wanted.is(CEBlocks.TANK_CASING.get());
+    }
+    public boolean containsCasing(BlockPos pos) {
+        BlockState state = expected.get(pos);
+        return formed && !isRemoved() && state != null && state.is(CEBlocks.TANK_CASING.get());
+    }
+    private void releaseShells(Map<BlockPos, BlockState> previous) {
+        for (var entry : previous.entrySet()) {
+            var pos = entry.getKey();
+            if (entry.getValue().is(CEBlocks.TANK_CASING.get()) && !containsCasing(pos) && level.hasChunkAt(pos)
+                && level.getBlockEntity(pos) instanceof TankCasingBlockEntity casing) casing.releaseShell(worldPosition);
+        }
     }
     public void structureChanged() {
         if (level == null || level.isClientSide || !formed) return;
         dirty = true;formed = false;status = "structure";generation++;resetSuspension();
+        releaseShells(expected);
+        expected = Map.of();
         for (var pos : members) if (level.hasChunkAt(pos)) level.invalidateCapabilities(pos);
-        changed();
+        changed();sendData();
     }
     public void rebuild() {
         if (level == null || level.isClientSide) return;
         boolean previouslyFormed = formed;int previousWidth = width, previousHeight = height;String previousStatus = status;
         net.createkombinat.event.WetProcessChanges.forget(level, worldPosition);
+        var previous = expected;
         formed = false;dirty = false;generation++;
+        expected = Map.of();
         Set<BlockPos> linked = Set.of();
         var watched = new HashSet<BlockPos>();
         var chunkPositions = new HashSet<BlockPos>();
@@ -148,6 +166,11 @@ public final class WetProcessBlockEntity extends KineticBlockEntity implements G
             if (Arrays.stream(tanks).anyMatch(tank -> tank.getFluidAmount() > capacity())) { status = "capacity";break; }
             formed = true;watched.clear();watched.addAll(states.keySet());
             expected = Map.copyOf(states);linked = Set.copyOf(ports);break;
+        }
+        releaseShells(previous);
+        if (formed) for (var entry : expected.entrySet()) {
+            if (entry.getValue().is(CEBlocks.TANK_CASING.get())
+                && level.getBlockEntity(entry.getKey()) instanceof TankCasingBlockEntity casing) casing.bindShell(worldPosition);
         }
         members = linked;
         for (var pos : watched) chunkPositions.add(new BlockPos(pos.getX() >> 4 << 4, 0, pos.getZ() >> 4 << 4));
