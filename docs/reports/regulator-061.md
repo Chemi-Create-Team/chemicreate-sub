@@ -1,0 +1,3 @@
+# 0.63.61 減圧弁
+17d3ece0f307b37169650e16837be09a88d2fd3e
+tools/pressure_regulator_model.pyでスマート調整弁の配管と胴体7部品を共有。円盤と矢印を撤去。PressureValveBlockの形状とPressureValveBlockEntityの操作中心を高さ22/16に変更。圧力計算は変更なし。実機画像regulator61.png、Ponder字幕112件、buildとjar内モデル7部品の一致を確認。上方に6/16突出するため、上のブロックとの干渉と手動設定操作は次回要確認。
