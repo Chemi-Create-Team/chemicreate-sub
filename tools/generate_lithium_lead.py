@@ -14,7 +14,7 @@ from generate_world_liquids import bucket_image
 ROOT = Path(__file__).resolve().parents[1]
 # Ore: (worldgen size, count, lowest y, highest y, names of the ore, names of the mineral), each en/ja/zh.
 ORES = {
-    'galena': (8, 4, -32, 48, ('Galena Ore', '方鉛鉱石', '方铅矿石'), ('Galena', '方鉛鉱', '方铅矿')),
+    'galena': (8, 4, -32, 48, ('Galena Ore', '方鉛鉱石', '方铅矿石'), ('Raw Lead', '鉛の原石', '粗铅')),
 }
 BATTERIES = {
     'lead_acid': ('Lead-Acid', '鉛蓄電池', '铅酸蓄电池'),
@@ -24,6 +24,7 @@ WET = {'lead_chloride_solution': (0xEEE6E2D2, ('Purified Lead Solution', '精製
        'lead_leach_slurry': (0xFF8B8F96, ('Lead Leach Slurry', '鉛浸出スラリー', '铅浸出矿浆'), False)}
 FLUID_INFO = {'lead_chloride_solution': ('PbCl₂ + H₂O', [], True), 'lead_leach_slurry': ('HCl + PbCl₂ + …', ['HIGH_VISCOSITY'], False)}
 TEXT = {
+    'item.create_kombinat.lead_nugget': ('Lead Nugget', '鉛ナゲット', '铅粒'),
     'item.create_kombinat.lead_ingot': ('Lead Ingot', '鉛インゴット', '铅锭'),
     'item.create_kombinat.lead_sinter': ('Lead Sinter', '鉛の焼結鉱', '铅烧结矿'),
 }
@@ -97,21 +98,24 @@ def oxidant(amount):
 
 
 def recipes():
-    # Lead has no furnace shortcut: galena is roasted to sinter and reduced, or smelted directly in one self-heating step.
+    # Lead has no furnace shortcut: crushed lead is processed in a stirred tank.
     for kind in ('smelting', 'blasting'): (D / f'recipe/{kind}/galena.json').unlink(missing_ok=True)
     oxygen, dioxide = NS + 'oxygen_gas', NS + 'sulfur_dioxide'
-    # 2 PbS + 3 O2 -> 2 PbO + 2 SO2; the sulfur leaves as sulfur dioxide for the acid line.
-    write(D / 'recipe/pressure_reaction/galena_roasting.json', {'type': NS + 'pressure_reaction', 'heat_requirement': 'heated',
-        'ingredients': [{'item': NS + 'galena'}, {'item': NS + 'galena'}, fluid(oxygen, 1500)], 'results': [item(NS + 'lead_sinter', 2), fluid_out(dioxide, 1000)]})
     # PbO + CO -> Pb + CO2.
     write(D / 'recipe/pressure_reaction/lead_sinter_reduction.json', {'type': NS + 'pressure_reaction', 'heat_requirement': 'superheated',
-        'ingredients': [{'item': NS + 'lead_sinter'}, {'item': NS + 'lead_sinter'}, fluid(NS + 'carbon_monoxide', 1000)], 'results': [item(NS + 'lead_ingot', 2), fluid_out(NS + 'carbon_dioxide', 1000)]})
-    # PbS + O2 -> Pb + SO2: the burning sulfide heats the charge, so one vessel at the lower heat does both stages.
-    write(D / 'recipe/pressure_reaction/galena_direct_smelting.json', {'type': NS + 'pressure_reaction', 'heat_requirement': 'heated',
-        'ingredients': [{'item': NS + 'galena'}, {'item': NS + 'galena'}, fluid(oxygen, 1000)], 'results': [item(NS + 'lead_ingot', 2), fluid_out(dioxide, 1000)]})
-    # Wet route: 3 galena + 750 mB hydrochloric acid + 250 mB oxidant -> 4000 mB slurry; the clarifier gives 750 mB solution and 2 tailings; the electrolysis cell gives 3 ingots and 250 mB acid back.
+        'ingredients': [{'item': NS + 'lead_sinter'}, {'item': NS + 'lead_sinter'}, fluid(NS + 'carbon_monoxide', 1000)], 'results': [item(NS + 'lead_nugget', 18), fluid_out(NS + 'carbon_dioxide', 1000)]})
+    write(D / 'recipe/pressure_reaction/galena_direct_smelting.json', {'type': NS + 'pressure_reaction', 'module': 'stirred', 'heat_requirement': 'heated',
+        'ingredients': [{'item': 'create:crushed_raw_lead'}, fluid(oxygen, 500)], 'results': [item(NS + 'lead_nugget', 9), fluid_out(dioxide, 500)]})
+    nugget = {'item': NS + 'lead_nugget'}
+    tag('c/tags/item/nuggets/lead.json', [NS + 'lead_nugget'])
+    tag('c/tags/item/nuggets.json', ['#c:nuggets/lead'])
+    write(D / 'recipe/lead_ingot_from_nuggets.json', {'type': 'minecraft:crafting_shaped', 'pattern': ['NNN'] * 3,
+        'key': {'N': nugget}, 'result': item(NS + 'lead_ingot')})
+    write(D / 'recipe/compacting/lead_ingot_from_nuggets.json', {'type': 'create:compacting',
+        'ingredients': [nugget] * 9, 'results': [item(NS + 'lead_ingot')]})
+    # Wet route: 3 galena + 750 mB hydrochloric acid + 250 mB oxidant -> 4000 mB slurry; the clarifier gives 750 mB solution and 2 tailings; the electrolysis cell gives 27 nuggets and 250 mB acid back.
     write(D / 'recipe/pressure_reaction/lead_leaching.json', {'type': NS + 'pressure_reaction', 'module': 'stirred', 'heat_requirement': 'heated', 'processing_time': 200,
-        'ingredients': [{'item': NS + 'galena'}] * 3 + [fluid(NS + 'hydrochloric_acid', 750), oxidant(250)],
+        'ingredients': [{'item': 'create:crushed_raw_lead'}] * 3 + [fluid(NS + 'hydrochloric_acid', 750), oxidant(250)],
         'results': [fluid_out(NS + 'lead_leach_slurry', 4000)]})
     write(D / 'recipe/clarifying/lead.json', {'type': NS + 'clarifying', 'processing_time': 200, 'ingredients': [fluid(NS + 'lead_leach_slurry', 1000)],
         'results': [fluid_out(NS + 'lead_chloride_solution', 750), {'id': NS + 'tailings_mud', 'count': 2}]})

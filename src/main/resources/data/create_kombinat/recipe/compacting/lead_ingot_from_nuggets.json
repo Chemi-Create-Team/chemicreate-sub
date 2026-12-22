@@ -1,0 +1,37 @@
+{
+  "type": "create:compacting",
+  "ingredients": [
+    {
+      "item": "create_kombinat:lead_nugget"
+    },
+    {
+      "item": "create_kombinat:lead_nugget"
+    },
+    {
+      "item": "create_kombinat:lead_nugget"
+    },
+    {
+      "item": "create_kombinat:lead_nugget"
+    },
+    {
+      "item": "create_kombinat:lead_nugget"
+    },
+    {
+      "item": "create_kombinat:lead_nugget"
+    },
+    {
+      "item": "create_kombinat:lead_nugget"
+    },
+    {
+      "item": "create_kombinat:lead_nugget"
+    },
+    {
+      "item": "create_kombinat:lead_nugget"
+    }
+  ],
+  "results": [
+    {
+      "id": "create_kombinat:lead_ingot"
+    }
+  ]
+}

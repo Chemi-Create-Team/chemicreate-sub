@@ -168,7 +168,7 @@ public final class BatteryPlaytestWorld {
         plant = new PlaytestPlant(level, G);
 
         part(level, "硫黄サイクル", BatteryPlaytestWorld::sulfur);
-        part(level, "鉛 焙焼・還元", BatteryPlaytestWorld::leadDry);
+        part(level, "鉛 直接製錬", BatteryPlaytestWorld::leadDry);
         part(level, "酸の槽", BatteryPlaytestWorld::burn);
         part(level, "鉛 湿式", BatteryPlaytestWorld::leadWet);
         part(level, "方解石", l -> calcite(l, -40, -20));
@@ -296,25 +296,16 @@ public final class BatteryPlaytestWorld {
         plant.sign(T.east(3).north(3), "水は塔の頂上へ");
     }
 
-    /** Galena is roasted (oxygen in; sulfur dioxide to the tower; sinter by hopper) and the sinter reduced with carbon monoxide to lead ingots. */
     private static void leadDry(ServerLevel level) {
         var r1 = new BlockPos(-14, -58, -1);
         vessel(level, r1, BlazeBurnerBlock.HeatLevel.KINDLED);
-        intake(level, r1.west(), Direction.EAST, List.of(stack("galena", 64)));
+        intake(level, r1.west(), Direction.EAST, List.of(AllItems.CRUSHED_LEAD.asStack(64)));
         straight(tank(mid(r1, Direction.WEST).west(6), "oxygen_gas"), Direction.EAST, mid(r1, Direction.WEST).west());
         // The sulfur dioxide to the absorption tower's west inlet, one storey up.
         var gas = mid(r1, Direction.EAST).east();
         plant.route(Direction.EAST, gas, List.of(gas.above(), T.above().west(2)), Direction.EAST);
-        // The sinter drops by hopper into the reduction vessel, one layer lower.
-        var r2 = new BlockPos(-14, -59, 2);
-        vessel(level, r2, BlazeBurnerBlock.HeatLevel.SEETHING);
-        hopper(r1.offset(2, -1, 2), Direction.SOUTH);
-        straight(tank(mid(r2, Direction.WEST).west(6), "carbon_monoxide"), Direction.EAST, mid(r2, Direction.WEST).west());
-        var co2 = straight(mid(r2, Direction.EAST), Direction.EAST, mid(r2, Direction.EAST).east(5));
-        plant.store(co2.getLast(), Direction.EAST, "二酸化炭素", true);
-        outlet(level, r2.offset(2, -1, 2), Direction.SOUTH, true);
-        plant.sign(r1.north(2), "鉛① 焙焼（方鉛鉱→焼結鉱＋SO2）");
-        plant.sign(r2.south(5).west(), "鉛② 還元溶錬（焼結鉱→鉛・左のチェスト）");
+        outlet(level, r1.offset(2, -1, 2), Direction.SOUTH, true);
+        plant.sign(r1.north(2), "鉛 直接製錬（粉砕鉛→鉛ナゲット＋SO2）");
     }
 
     /** An open vessel on the acid line, an alkali vessel and a water vessel: stepping into the first two burns until death, the third does not. */
@@ -339,11 +330,11 @@ public final class BatteryPlaytestWorld {
         plant.sign(b3.north(2), "水の槽（燃えない・対照）");
     }
 
-    /** Galena leached in hydrochloric acid, the slurry clarified, the solution electrowon to lead ingots. */
+    /** Galena leached in hydrochloric acid, the slurry clarified, the solution electrowon to lead nuggets. */
     private static void leadWet(ServerLevel level) {
         var w1 = new BlockPos(0, -58, 40);
         vessel(level, w1, BlazeBurnerBlock.HeatLevel.KINDLED);
-        intake(level, w1.west().south(2), Direction.EAST, List.of(stack("galena", 64)));
+        intake(level, w1.west().south(2), Direction.EAST, List.of(AllItems.CRUSHED_LEAD.asStack(64)));
         straight(tank(mid(w1, Direction.WEST).west(6), "hydrochloric_acid"), Direction.EAST, mid(w1, Direction.WEST).west());
         straight(tank(mid(w1, Direction.NORTH).north(6), "oxygen_gas"), Direction.SOUTH, mid(w1, Direction.NORTH).north());
         // The clarifier stands east of it, fed from below at its centre.
@@ -358,9 +349,9 @@ public final class BatteryPlaytestWorld {
         var cellAt = new BlockPos(drive.getX(), -58, 52);
         plant.route(Direction.SOUTH, weir, List.of(weir.below(2), new BlockPos(weir.getX(), weir.getY() - 2, cellAt.getZ())), Direction.UP);
         cell(level, cellAt, 400, cellAt.offset(4, 0, -1));
-        plant.sign(w1.north(2).west(2), "鉛 湿式① 浸出（方鉛鉱＋塩酸）");
+        plant.sign(w1.north(2).west(2), "鉛 湿式① 浸出（粉砕鉛＋塩酸）");
         plant.sign(drive.atY(G).south(6), "沈降槽（4 RPM）");
-        plant.sign(cellAt.atY(G).south(2), "電解採取セル：鉛インゴットはヘッドから取り出す");
+        plant.sign(cellAt.atY(G).south(2), "電解採取セル：鉛ナゲットはヘッドから取り出す");
     }
 
     /** Diorite on a depot under a fan blowing through a soul campfire, and a millstone to crush the calcite. */

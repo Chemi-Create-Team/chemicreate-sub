@@ -553,9 +553,9 @@ public class BatteryGameTests {
     }
 
     @GameTest(template = "test_empty", timeoutTicks = 20)
-    public static void leadComesOnlyFromTheDryProcesses(GameTestHelper h) {
+    public static void leadDirectSmeltingRequiresCrushedLead(GameTestHelper h) {
         var manager = h.getLevel().getRecipeManager();
-        for (String id : new String[] {"galena_roasting", "lead_sinter_reduction", "galena_direct_smelting"})
+        for (String id : new String[] {"lead_sinter_reduction", "galena_direct_smelting"})
             h.assertTrue(manager.byKey(net.minecraft.resources.ResourceLocation.parse(CreateKombinat.MOD_ID + ":pressure_reaction/" + id)).isPresent(), "Missing recipe " + id);
         var galena = CreateKombinat.location("galena");
         h.assertTrue(manager.getRecipes().stream().noneMatch(holder -> holder.value() instanceof net.minecraft.world.item.crafting.AbstractCookingRecipe cooking
@@ -570,9 +570,9 @@ public class BatteryGameTests {
         for (String id : new String[] {"pressure_reaction/lead_leaching", "clarifying/lead"})
             h.assertTrue(manager.byKey(net.minecraft.resources.ResourceLocation.parse(CreateKombinat.MOD_ID + ":" + id)).isPresent(), "Missing recipe " + id);
         var process = net.createkombinat.chemistry.ElectrolysisProcess.of(new FluidStack(net.createkombinat.registry.CEMetals.LEAD_CHLORIDE_SOLUTION.get(), 1000));
-        h.assertTrue(process != null && process.metal() == net.createkombinat.registry.CEMetals.LEAD_INGOT.get() && process.metalAmount() == 3
+        h.assertTrue(process != null && process.metal() == net.createkombinat.registry.CEMetals.LEAD_NUGGET.get() && process.metalAmount() == 27
             && process.recovered() == net.createkombinat.registry.CEChlorAlkali.HYDROCHLORIC_ACID.get() && process.recoveredAmount() == 250,
-            "The cell turns the lead solution into three ingots and gives the hydrochloric acid back");
+            "The cell turns the lead solution into 27 nuggets and gives the hydrochloric acid back");
         h.assertTrue(net.createkombinat.registry.CEWetProcessing.slurry(net.createkombinat.registry.CEWetProcessing.SLURRIES.get("lead_leach_slurry").get()), "The lead slurry is a clarifier slurry");
         h.succeed();
     }

@@ -5090,8 +5090,7 @@
       "nickel_oxide",
       "nickel_sheet",
       "pentlandite",
-      "pentlandite_ore",
-      "stirred_tank"
+      "pentlandite_ore"
     ],
     "steps": [
       {
@@ -5103,7 +5102,7 @@
         ],
         "process": {
           "kind": "crushing",
-          "recipe": "create_kombinat:crushing/pentlandite_ore",
+          "recipe": "create:crushing/raw_nickel",
           "offset": 0,
           "width": 11,
           "height": 6,
@@ -5193,36 +5192,6 @@
         ],
         "process": {
           "kind": "vessel",
-          "recipe": "create_kombinat:pressure_reaction/nickel_oxide",
-          "offset": 64,
-          "width": 11,
-          "height": 9,
-          "machine": [
-            4,
-            2,
-            4
-          ],
-          "input": [
-            3,
-            2,
-            4
-          ],
-          "output": [
-            7,
-            4,
-            4
-          ]
-        }
-      },
-      {
-        "key": "step_5",
-        "target": [
-          4,
-          2,
-          4
-        ],
-        "process": {
-          "kind": "vessel",
           "recipe": "create_kombinat:pressure_reaction/nickel_ingot",
           "offset": 64,
           "width": 11,
@@ -5245,7 +5214,7 @@
         }
       },
       {
-        "key": "step_6",
+        "key": "step_5",
         "target": [
           5,
           3,
@@ -6755,6 +6724,111 @@
           3
         ],
         "key": "step_5"
+      }
+    ]
+  },
+  {
+    "id": "manufacturing_lead",
+    "family": "lead",
+    "size": 11,
+    "height": 9,
+    "components": [
+      "deepslate_galena_ore",
+      "galena",
+      "galena_ore",
+      "lead_ingot",
+      "lead_nugget"
+    ],
+    "steps": [
+      {
+        "key": "step_1",
+        "target": [
+          4,
+          2,
+          5
+        ],
+        "process": {
+          "kind": "crushing",
+          "recipe": "create:crushing/raw_lead",
+          "offset": 0,
+          "width": 11,
+          "height": 6,
+          "machine": [
+            4,
+            2,
+            5
+          ],
+          "input": [
+            5,
+            4,
+            5
+          ],
+          "output": [
+            5,
+            1,
+            5
+          ]
+        }
+      },
+      {
+        "key": "step_2",
+        "target": [
+          4,
+          2,
+          4
+        ],
+        "process": {
+          "kind": "vessel",
+          "recipe": "create_kombinat:pressure_reaction/galena_direct_smelting",
+          "offset": 32,
+          "width": 11,
+          "height": 9,
+          "machine": [
+            4,
+            2,
+            4
+          ],
+          "input": [
+            3,
+            2,
+            4
+          ],
+          "output": [
+            7,
+            4,
+            4
+          ]
+        }
+      },
+      {
+        "key": "step_3",
+        "target": [
+          5,
+          3,
+          5
+        ],
+        "process": {
+          "kind": "pressing",
+          "recipe": "create_kombinat:compacting/lead_ingot_from_nuggets",
+          "offset": 64,
+          "width": 11,
+          "height": 6,
+          "machine": [
+            5,
+            3,
+            5
+          ],
+          "input": [
+            5,
+            1,
+            5
+          ],
+          "output": [
+            5,
+            1,
+            5
+          ]
+        }
       }
     ]
   }

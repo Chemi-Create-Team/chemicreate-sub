@@ -508,7 +508,7 @@ public class QuarryGameTests {
             Blocks.EMERALD_ORE, Items.EMERALD, Blocks.DEEPSLATE_EMERALD_ORE, Items.EMERALD,
             Blocks.COAL_ORE, Items.COAL, Blocks.DEEPSLATE_COAL_ORE, Items.COAL);
         vanilla.forEach((ore, product) -> { ores.add(ore);expected.merge(product, 1, Integer::sum); });
-        for (String name : new String[] {"pentlandite", "chromite"}) {
+        for (String name : new String[] {"pentlandite", "chromite", "galena"}) {
             Item product = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(CreateKombinat.location(name));
             for (String prefix : new String[] {"", "deepslate_"}) {
                 ores.add(net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(CreateKombinat.location(prefix + name + "_ore")));

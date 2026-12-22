@@ -57,6 +57,21 @@ def relocate(tag, offset):
             relocate(value, offset)
 
 
+def update_vessel_ids(structure):
+    legacy = 'create_refinery_n_reactors:'
+    names = {'lidded_vessel': 'covered_stirred_tank', 'gas_receiver': 'iron_tank', 'stainless_steel_pipe': 'stainless_steel_pipe'}
+    for state in structure['palette']:
+        name = state['Name']
+        if name.startswith(legacy) and name[len(legacy):] in names:
+            block = names[name[len(legacy):]]
+            state['Name'] = nbtlib.String(NS + block)
+            if block == 'iron_tank':
+                state['Properties'].pop('axis', None)
+    for block in structure['blocks']:
+        if block.get('nbt', {}).get('id') == legacy + 'lidded_vessel':
+            block['nbt']['id'] = nbtlib.String(NS + 'covered_stirred_tank')
+
+
 def copy_unit(source, destination, offset):
     palette = destination['palette']
     for block in source['blocks']:
@@ -142,6 +157,12 @@ def simple_units():
     units['pressing'] = (scene, (5, 3, 5), (5, 1, 5), (5, 1, 5))
 
     scene = ponder.Structure(11, 6)
+    scene.block(5, 1, 5, 'create:basin', facing='down')
+    scene.block(5, 3, 5, 'create:mechanical_press', facing='north')
+    scene.block(4, 3, 5, 'create:creative_motor', facing='east')
+    units['lead_compacting'] = (scene, (5, 3, 5), (5, 1, 5), (5, 1, 5))
+
+    scene = ponder.Structure(11, 6)
     for x in (4, 6):
         scene.block(x, 2, 5, 'create:crushing_wheel', axis='z')
         scene.block(x, 2, 4, 'create:creative_motor', facing='south')
@@ -225,7 +246,7 @@ def radiator(scene, x, z):
     scene.block(x, 1, z, 'create:creative_motor', facing='up')
 
 
-def load_units():
+def load_units(required):
     units = {}
     scene = ponder.Structure(11, 7)
     scene.block(5, 2, 5, NS + 'stirred_tank', bottom='true', hatch='none', open='false', drive='false', axis='y', facing='north', ladder='true', north='true', south='true', east='true', west='true')
@@ -233,9 +254,11 @@ def load_units():
     units['heating'] = (scene, (5, 2, 5), (5, 2, 5), (5, 3, 5))
 
     for kind, (path, machine, input_at, output_at) in TEMPLATES.items():
+        if kind not in required: continue
         source = TEMPLATE_DATA / (path[9:] + '.nbt') if path.startswith('template/') else ASSETS / 'ponder' / (path + '.nbt')
         units[kind] = (nbtlib.load(source), machine, input_at, output_at)
     for kind, (scene, machine, input_at, output_at) in simple_units().items():
+        if kind not in required: continue
         old = ponder.OUT;ponder.OUT = TEMPLATE_DATA;scene.save(kind);ponder.OUT = old
         units[kind] = (nbtlib.load(TEMPLATE_DATA / (kind + '.nbt')), machine, input_at, output_at)
         (TEMPLATE_DATA / (kind + '.nbt')).unlink()
@@ -243,6 +266,7 @@ def load_units():
         'process:distill_crude':5,'process:separate_olefins':2,'process:separate_hydrotreater_effluent':3,
         'process:separate_hydrocracker_effluent':4,'process:distill_slime_coolant':2,'process:distill_swiftness_extract':3}
     for recipe,height in heights.items():
+        if 'column:'+recipe not in required: continue
         scene=column_unit(height,recipe=='operation:air_separation')
         old=ponder.OUT;ponder.OUT=TEMPLATE_DATA;scene.save('_column');ponder.OUT=old
         units['column:'+recipe]=(nbtlib.load(TEMPLATE_DATA/'_column.nbt'),(5,1,5),(6,min(3,height),5),(5,height,4))
@@ -274,6 +298,8 @@ def column_unit(height,air):
 
 
 def unit_key(stage):
+    if stage['recipe'] == NS + 'compacting/lead_ingot_from_nuggets':
+        return 'lead_compacting'
     if stage['recipe'] == NS + 'pressure_reaction/prepare_slime_coolant':
         return 'liquid_vessel'
     return 'column:'+stage['recipe'] if stage['kind']=='column' else stage['kind']
@@ -299,7 +325,7 @@ def route(name, titles, components, steps, family=None):
 def generate(selected=None):
     entries = [entry for entry in ROUTES if not selected or entry["id"] in selected]
     if selected and len(entries) != len(selected): raise ValueError("Unknown manufacturing chapter")
-    units = load_units()
+    units = load_units({unit_key(stage) for entry in entries for stage in entry['steps']})
     catalog_path = ASSETS / 'ponder/tutorials.json'
     original = json.loads(catalog_path.read_text())
     catalog = [entry for entry in original if entry['id'] not in {route['id'] for route in entries} and (selected or entry['id'] not in RETIRED and not entry['id'].startswith('manufacturing_'))]
@@ -320,6 +346,7 @@ def generate(selected=None):
         structure = nbtlib.File({'DataVersion': nbtlib.Int(3955), 'size': nbtlib.List[nbtlib.Int]([width, height, depth]),
             'palette': nbtlib.List[nbtlib.Compound](), 'blocks': nbtlib.List[nbtlib.Compound](), 'entities': nbtlib.List[nbtlib.Compound]()})
         for kind in kinds: copy_unit(units[kind][0], structure, offsets[kind])
+        update_vessel_ids(structure)
         path = ASSETS / 'ponder/plant' / (entry['id'] + '.nbt');structure.save(path, gzipped=True)
         with gzip.open(path, 'rb') as stream: payload = stream.read()
         path.write_bytes(gzip.compress(payload, mtime=0))
@@ -349,7 +376,7 @@ def generate(selected=None):
     write_json(catalog_path, catalog)
     for locale, strings in locales.items(): write_json(ASSETS / 'lang' / (locale + '.json'), strings)
     from generate_ponder_language import generate as generate_language
-    generate_language()
+    generate_language(selected)
     print('Generated', len(entries), 'manufacturing storyboards in', len({entry['family'] for entry in entries}), 'families')
 # Shared utilities and bulk chemicals.
 route('air', ('Separating industrial gases from air', '空気から工業用ガスを分離する', '从空气分离工业气体'),
@@ -487,14 +514,20 @@ route('refrigeration', ('Coolants 2 — refrigeration and ice', '冷媒の製造
     step('vessel', 'pressure_reaction/freeze_water', 'Cool a water-filled stirred vessel with a cooling source to make ice.', '水入りの撹拌槽を、冷熱源で冷やして氷を作ります。', '用冷源冷却盛水搅拌槽以制冰。'),
 ], family='coolants')
 
-route('nickel', ('From pentlandite to nickel', 'ペントランド鉱からニッケルを作る', '从镍黄铁矿制取镍'),
+route('nickel', ('From raw nickel to nickel', 'ニッケルの原石からニッケルを作る', '从粗镍制取镍'),
     ['pentlandite_ore', 'deepslate_pentlandite_ore', 'pentlandite', 'nickel_oxide', 'nickel_ingot', 'nickel_sheet', 'nickel_alloy_pipe'], [
-    step('crushing', 'crushing/pentlandite_ore', 'Crush the ore to obtain the mineral.', '鉱石を粉砕して鉱物を取り出します。', '粉碎矿石取得矿物。'),
-    step('mixing', 'mixing/nickel_oxide_roasted_in_air', 'Roast two pentlandite in the air over a heated basin. Nickel oxide and iron nuggets stay; the sulfur leaves as gas.', '加熱した鉢で、ペントランド鉱2個を空気中で焙焼します。酸化ニッケルと鉄塊が残り、硫黄は気体になって抜けます。', '在加热的工作盆中把2个镍黄铁矿在空气中焙烧。留下氧化镍和铁粒，硫以气体逸出。'),
+    step('crushing', 'create:crushing/raw_nickel', 'Crush raw nickel or nickel ore in Create Crushing Wheels to obtain crushed raw nickel.', 'Createの粉砕ホイールでニッケルの原石または鉱石を粉砕します。', '用机械动力粉碎轮将粗镍或镍矿石粉碎成粉碎镍矿。'),
+    step('mixing', 'mixing/nickel_oxide_roasted_in_air', 'Roast one crushed raw nickel in a heated basin to obtain one nickel oxide and one iron nugget.', '加熱した鉢で砕かれたニッケルの原石1個を焙焼し、酸化ニッケル1個と鉄ナゲット1個を得ます。', '在加热的工作盆中焙烧1份粉碎镍矿，得到1份氧化镍和1个铁粒。'),
     step('mixing', 'mixing/nickel_ingot_reduced_with_carbon', 'Superheat the nickel oxide with carbon powder in the basin to reduce it to nickel.', '超加熱した鉢で、酸化ニッケルを炭素粉と混ぜてニッケルに還元します。', '在超级加热的工作盆中把氧化镍与碳粉混合，还原成镍。'),
-    step('vessel', 'pressure_reaction/nickel_oxide', 'Once you have a stainless impeller vessel, roast with oxygen instead and send the sulfur dioxide to acid production.', 'ステンレス鋼の撹拌槽ができたら、酸素で焙焼して二酸化硫黄を硫酸製造へ回収できます。', '有了不锈钢搅拌槽后，可改用氧气焙烧，并把二氧化硫回收至制酸。'),
     step('vessel', 'pressure_reaction/nickel_ingot', 'Reducing with hydrogen needs no carbon and gives back water.', '水素で還元すると炭素が要らず、水も回収できます。', '用氢还原无需碳，还能回收水。'),
     step('pressing', 'pressing/nickel_sheet', 'Press the nickel into sheets for electrodes, alloys and fluid equipment.', 'ニッケルを板にプレスし、電極・合金・流体設備へ使います。', '将镍压成板，供电极、合金与流体设备使用。'),
+])
+
+route('lead', ('From raw lead to lead ingots', '鉛の原石から鉛インゴットを作る', '从粗铅制取铅锭'),
+    ['galena_ore', 'deepslate_galena_ore', 'galena', 'lead_nugget', 'lead_ingot'], [
+    step('crushing', 'create:crushing/raw_lead', 'Crush raw lead or lead ore in Create Crushing Wheels to obtain crushed raw lead.', 'Createの粉砕ホイールで鉛の原石または鉱石を粉砕します。', '用机械动力粉碎轮将粗铅或铅矿石粉碎成粉碎铅矿。'),
+    step('vessel', 'pressure_reaction/galena_direct_smelting', 'Heat a stirred tank with one crushed raw lead and 500 mB oxygen. Recover nine lead nuggets and 500 mB sulfur dioxide.', '撹拌槽を加熱し、砕かれた鉛の原石1個と酸素500 mBから鉛ナゲット9個と二酸化硫黄500 mBを回収します。', '加热搅拌槽，加入1份粉碎铅矿和500 mB氧气，回收9个铅粒和500 mB二氧化硫。'),
+    step('pressing', 'compacting/lead_ingot_from_nuggets', 'Press nine lead nuggets in an unheated basin into one lead ingot. A 3×3 crafting grid also works.', '加熱しない鉢で鉛ナゲット9個をプレスして鉛インゴット1個にします。3×3の作業台でも作れます。', '在无需加热的工作盆中压制9个铅粒得到1个铅锭，也可用3×3合成格。'),
 ])
 
 route('chromium', ('From chromite to chromium', 'クロム鉄鉱からクロムを作る', '从铬铁矿制取铬'),

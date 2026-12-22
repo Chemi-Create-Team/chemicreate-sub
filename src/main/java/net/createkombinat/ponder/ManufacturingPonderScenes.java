@@ -158,7 +158,15 @@ public final class ManufacturingPonderScenes {
                 heat(scene, at.below(), recipe);
             }
             case "pressing" -> {
-                if (recipe != null) {
+                if (recipe != null && process.recipe().contains(":compacting/")) {
+                    scene.world().modifyBlockEntity(at.below(2), BasinBlockEntity.class, basin -> {
+                        var input = basin.getInputInventory();
+                        for (int slot = 0; slot < input.getSlots(); slot++) input.setStackInSlot(slot, ItemStack.EMPTY);
+                        if (complete) insert(basin.getOutputInventory(), recipe.products());
+                        else insert(input, recipe.items());
+                    });
+                    if (!complete) scene.world().modifyBlockEntity(at, MechanicalPressBlockEntity.class, press -> press.getPressingBehaviour().start(PressingBehaviour.Mode.BASIN));
+                } else if (recipe != null) {
                     scene.world().modifyBlockEntity(at.below(2), DepotBlockEntity.class, depot -> depot.setHeldItem((complete ? recipe.products() : recipe.items()).getFirst().copy()));
                     if (!complete) scene.world().modifyBlockEntity(at, MechanicalPressBlockEntity.class, press -> press.getPressingBehaviour().start(PressingBehaviour.Mode.BELT));
                 }

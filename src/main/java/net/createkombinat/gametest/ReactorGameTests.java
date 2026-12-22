@@ -86,6 +86,18 @@ public class ReactorGameTests {
     static void heat(ReactorMachineBlockEntity be,com.simibubi.create.content.processing.recipe.HeatCondition heat) {
         if(heat!=com.simibubi.create.content.processing.recipe.HeatCondition.NONE) be.getLevel().setBlock(be.getBlockPos().below(),AllBlocks.BLAZE_BURNER.getDefaultState().setValue(BlazeBurnerBlock.HEAT_LEVEL, heat==com.simibubi.create.content.processing.recipe.HeatCondition.SUPERHEATED ? BlazeBurnerBlock.HeatLevel.SEETHING : BlazeBurnerBlock.HeatLevel.KINDLED),3);
     }
+    @GameTest(template="test_reactor",timeoutTicks=50)
+    public static void crushedLeadPaysNineNuggetsInTheStirredTank(GameTestHelper h) {
+        var vessel=build(h,ReactorModule.STIRRED,1);
+        h.assertTrue(vessel.itemPort().insertItem(0,com.simibubi.create.AllItems.CRUSHED_LEAD.asStack(),false).isEmpty(),"Accept crushed lead");
+        h.assertTrue(in(vessel).fill(new FluidStack(CEFluids.OXYGEN_GAS.get(),500),EXECUTE)==500,"Accept oxygen");
+        heat(vessel,com.simibubi.create.content.processing.recipe.HeatCondition.HEATED);
+        run(vessel,300);
+        var nuggets=vessel.displayedItem(vessel.inputItemSlots());
+        h.assertTrue(nuggets.is(CEMetals.LEAD_NUGGET.get()) && nuggets.getCount()==9 && gasProducts(vessel)==500,
+            "One batch gives nine nuggets and 500 mB of gas: "+nuggets+" "+gasProducts(vessel)+" "+vessel.status());
+        h.succeed();
+    }
     @GameTest(template = "test_reactor")
     public static void gasOutletsGiveTheProductAndLeaveTheReactantsForTheirBatch(GameTestHelper h) {
         var vessel=build(h,ReactorModule.STIRRED,2);

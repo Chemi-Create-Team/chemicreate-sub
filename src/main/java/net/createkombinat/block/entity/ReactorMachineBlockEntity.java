@@ -483,7 +483,7 @@ public class ReactorMachineBlockEntity extends KineticBlockEntity implements net
         for(var holder:reactions())if(holder.value().module()==installed || installed==ReactorModule.STIRRED && holder.value().module()==ReactorModule.NONE)recipes.add(holder);
         recipes.sort(Comparator.comparingInt((RecipeHolder<? extends StandardProcessingRecipe<RecipeInput>> r)->r.value().getIngredients().size()+r.value().getFluidIngredients().size()).reversed()
             .thenComparing(r->r.value().getRequiredHeat(),Comparator.reverseOrder())
-            // Recipes alike but for the amounts (galena roasted with more oxygen, or smelted with less) try the larger feed first, so the choice does not hang on load order.
+            // Try the larger feed first when recipes differ only in fluid amounts.
             .thenComparing(r->r.value().getFluidIngredients().stream().mapToInt(f->f.amount()).sum(),Comparator.reverseOrder()));
         if(module()!=ReactorModule.STIRRED)return recipes;
         var mixing=new ArrayList<>(level.getRecipeManager().getAllRecipesFor(AllRecipeTypes.MIXING.<RecipeInput,MixingRecipe>getType()));

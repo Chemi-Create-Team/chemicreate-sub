@@ -222,7 +222,7 @@ public class CraftingRecipeGameTests {
         // later equipment, never waits for nitric acid.
         List<String> bootstrap = List.of(
             "large_absorption_tower", "iron_tank", "stirred_tank", "pressing/stainless_steel_sheet", "mixing/stainless_steel_ingot",
-            "pressure_reaction/nickel_oxide", "pressure_reaction/nickel_ingot", "pressure_reaction/chromium_ingot",
+            "mixing/nickel_oxide_roasted_in_air", "pressure_reaction/nickel_ingot", "pressure_reaction/chromium_ingot",
             "pressure_reaction/sulfur_dioxide");
         var manager = h.getLevel().getRecipeManager();
         FluidStack nitricAcid = new FluidStack(CEFluids.NITRIC_ACID.get(), 1);
@@ -237,6 +237,56 @@ public class CraftingRecipeGameTests {
             var recipe = ProcessRecipe.all().stream().filter(candidate -> candidate.id().equals(process)).findFirst();
             h.assertTrue(recipe.isPresent() && recipe.get().inputs().stream().noneMatch(stack -> stack.is(CEFluids.NITRIC_ACID.get())),
                 "Sulfur dioxide reaches sulfuric acid without nitric acid: " + process);
+        }
+        h.succeed();
+    }
+
+    @GameTest(template = "test_empty")
+    public static void createCrushingAndLeadCompaction(GameTestHelper h) {
+        var manager = h.getLevel().getRecipeManager();
+        var items = net.minecraft.core.registries.BuiltInRegistries.ITEM;
+        var access = h.getLevel().registryAccess();
+        for (String metal : List.of("lead", "nickel")) {
+            String mineral = metal.equals("lead") ? "galena" : "pentlandite";
+            var crushed = items.get(net.minecraft.resources.ResourceLocation.parse("create:crushed_raw_" + metal));
+            for (String source : List.of(mineral, mineral + "_ore", "deepslate_" + mineral + "_ore")) {
+                var raw = items.get(CreateKombinat.location(source)).getDefaultInstance();
+                String path = source.equals(mineral) ? "raw_" + metal : metal + "_ore";
+                var recipe = manager.byKey(net.minecraft.resources.ResourceLocation.parse("create:crushing/" + path)).orElseThrow().value();
+                h.assertTrue(!raw.isEmpty() && recipe.getIngredients().getFirst().test(raw)
+                    && recipe.getResultItem(access).is(crushed), "Create crushes " + source + " into " + metal);
+            }
+        }
+        var reaction = manager.byKey(CreateKombinat.location("pressure_reaction/galena_direct_smelting")).orElseThrow().value();
+        var nuggets = reaction.getResultItem(access);
+        h.assertTrue(reaction.getIngredients().getFirst().test(com.simibubi.create.AllItems.CRUSHED_LEAD.asStack())
+            && nuggets.is(net.createkombinat.registry.CEMetals.LEAD_NUGGET.get()) && nuggets.getCount() == 9,
+            "One crushed lead yields nine lead nuggets");
+        for (String prefix : List.of("", "compacting/")) {
+            var recipe = manager.byKey(CreateKombinat.location(prefix + "lead_ingot_from_nuggets")).orElseThrow().value();
+            var ingot = recipe.getResultItem(access);
+            h.assertTrue(recipe.getIngredients().size() == 9 && recipe.getIngredients().stream().allMatch(i -> i.test(nuggets))
+                && ingot.is(net.createkombinat.registry.CEMetals.LEAD_INGOT.get()) && ingot.getCount() == 1,
+                "Nine nuggets make one ingot via " + recipe.getType());
+        }
+        h.succeed();
+    }
+
+    @GameTest(template = "test_empty")
+    public static void rawMetalLessonsUseCurrentEquipment(GameTestHelper h) throws Exception {
+        var catalog = net.createkombinat.ponder.PlantTutorialCatalog.class;
+        for (String metal : List.of("lead", "nickel")) {
+            var lesson = net.createkombinat.ponder.PlantTutorialCatalog.all().stream()
+                .filter(t -> metal.equals(t.family())).findFirst().orElseThrow();
+            try (var stream = net.createkombinat.ResourceStack.open(catalog,
+                "/assets/" + CreateKombinat.MOD_ID + "/ponder/" + lesson.storyboard() + ".nbt")) {
+                PlantTutorialGameTests.validateStructure(h, stream);
+            }
+            for (var step : lesson.steps()) {
+                var recipe = step.process().recipe();
+                h.assertTrue(h.getLevel().getRecipeManager().byKey(net.minecraft.resources.ResourceLocation.parse(recipe)).isPresent(),
+                    "Metal lesson has a live recipe: " + recipe);
+            }
         }
         h.succeed();
     }

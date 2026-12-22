@@ -10,7 +10,7 @@ from generate_uranium_assets import full_cube, tag, item, fluid, fluid_out, deep
 # Ore: (worldgen size, count, lowest y, highest y, names en/ja/zh of ore and mineral).
 ORES = {
     'bauxite': (12, 4, 32, 112, ('Bauxite Ore', 'ボーキサイト鉱石', '铝土矿石'), ('Bauxite', 'ボーキサイト', '铝土矿')),
-    'pentlandite': (6, 3, -56, 16, ('Pentlandite Ore', 'ペントランド鉱石', '镍黄铁矿石'), ('Pentlandite', 'ペントランド鉱', '镍黄铁矿')),
+    'pentlandite': (6, 3, -56, 16, ('Pentlandite Ore', 'ペントランド鉱石', '镍黄铁矿石'), ('Raw Nickel', 'ニッケルの原石', '粗镍')),
     'chromite': (7, 3, -48, 32, ('Chromite Ore', 'クロム鉄鉱石', '铬铁矿石'), ('Chromite', 'クロム鉄鉱', '铬铁矿')),
 }
 OXIDES = {
@@ -40,6 +40,10 @@ def blocks():
     silk = {'condition': 'minecraft:match_tool', 'predicate': {'predicates': {'minecraft:enchantments': [{'enchantments': 'minecraft:silk_touch', 'levels': {'min': 1}}]}}}
     stone_ids, deep_ids = [], []
     for ore, (*_, size, count, low, high, _, _) in ORES.items():
+        metal = {'pentlandite': 'nickel', 'galena': 'lead'}.get(ore)
+        if metal:
+            tag(f'c/tags/item/raw_materials/{metal}.json', [NS + ore])
+            tag('c/tags/item/raw_materials.json', [f'#c:raw_materials/{metal}'])
         for prefix, stone, rubble in (('', 'stone', 'minecraft:cobblestone'), ('deepslate_', 'deepslate', 'minecraft:cobbled_deepslate')):
             id = f'{prefix}{ore}_ore'; base = 'minecraft:block/' + stone
             write(A / 'models/block' / f'{id}.json', {'parent': 'minecraft:block/block', 'render_type': 'minecraft:cutout_mipped',
@@ -49,12 +53,16 @@ def blocks():
             write(D / 'loot_table/blocks' / f'{id}.json', {'type': 'minecraft:block', 'pools': [{'rolls': 1, 'bonus_rolls': 0, 'entries': [{'type': 'minecraft:alternatives', 'children': [
                 {'type': 'minecraft:item', 'name': NS + id, 'conditions': [silk]},
                 {'type': 'minecraft:item', 'name': NS + ore, 'functions': [{'function': 'minecraft:apply_bonus', 'enchantment': 'minecraft:fortune', 'formula': 'minecraft:ore_drops'}, {'function': 'minecraft:explosion_decay'}]}]}]}]})
-            write(D / 'recipe/crushing' / f'{id}.json', {'type': 'create:crushing', 'ingredients': [{'item': NS + id}], 'processing_time': 250,
-                'results': [item(NS + ore), item(NS + ore, chance=0.75), item('create:experience_nugget', chance=0.75), item(rubble, chance=0.12)]})
+            if not metal:
+                write(D / 'recipe/crushing' / f'{id}.json', {'type': 'create:crushing', 'ingredients': [{'item': NS + id}], 'processing_time': 250,
+                    'results': [item(NS + ore), item(NS + ore, chance=0.75), item('create:experience_nugget', chance=0.75), item(rubble, chance=0.12)]})
             (deep_ids if prefix else stone_ids).append(NS + id)
         write(A / 'models/item' / f'{ore}.json', {'parent': 'minecraft:item/generated', 'textures': {'layer0': NS + 'item/' + ore}})
         ids = [NS + f'{ore}_ore', NS + f'deepslate_{ore}_ore']
         for kind in ('block', 'item'): tag(f'c/tags/{kind}/ores/{ore}.json', ids); tag(f'c/tags/{kind}/ores.json', [f'#c:ores/{ore}'])
+        if metal:
+            for kind in ('block', 'item'):
+                tag(f'c/tags/{kind}/ores/{metal}.json', [f'#c:ores/{ore}'])
         write(D / 'worldgen/configured_feature' / f'{ore}_ore.json', {'type': 'minecraft:ore', 'config': {'size': size, 'discard_chance_on_air_exposure': 0.0, 'targets': [
             {'target': {'predicate_type': 'minecraft:tag_match', 'tag': 'minecraft:stone_ore_replaceables'}, 'state': {'Name': ids[0]}},
             {'target': {'predicate_type': 'minecraft:tag_match', 'tag': 'minecraft:deepslate_ore_replaceables'}, 'state': {'Name': ids[1]}}]}})
@@ -74,7 +82,6 @@ def recipes():
     U = NS; acid = U + 'sulfuric_acid'
     reactions = {
         'aluminium_sulfate_solution': ([{'item': U + 'bauxite'}, {'item': U + 'bauxite'}, fluid(acid, 1000)], [fluid_out(U + 'aluminium_sulfate_solution', 1000)], 'heated'),
-        'nickel_oxide': ([{'item': U + 'pentlandite'}, {'item': U + 'pentlandite'}, fluid(U + 'oxygen_gas', 2000)], [item(U + 'nickel_oxide', 2), item('minecraft:iron_nugget', 3), fluid_out(U + 'sulfur_dioxide', 1000)], 'heated'),
         'nickel_ingot': ([{'item': U + 'nickel_oxide'}, fluid(U + 'hydrogen_gas', 500)], [item(U + 'nickel_ingot'), fluid_out('minecraft:water', 250)], 'heated'),
         'chromium_ingot': ([{'item': U + 'chromite'}, {'item': U + 'chromite'}, {'tag': 'c:ingots/aluminum'}, {'tag': 'c:ingots/aluminum'}], [item(U + 'chromium_ingot', 2), item('minecraft:iron_nugget', 4), item(U + 'alumina', 2)], 'superheated'),
         # Roasting chromite in oxygen; the green oxide is the pigment, the iron comes out as nuggets.

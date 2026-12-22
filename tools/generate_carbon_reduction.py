@@ -16,8 +16,8 @@ def mixing(name, ingredients, results, heat):
 
 
 def recipes():
-    mixing('nickel_oxide_roasted_in_air', [{'item': NS + 'pentlandite'}] * 2,
-           [{'id': NS + 'nickel_oxide', 'count': 2}, {'id': 'minecraft:iron_nugget', 'count': 3}], 'heated')
+    mixing('nickel_oxide_roasted_in_air', [{'item': 'create:crushed_raw_nickel'}],
+           [{'id': NS + 'nickel_oxide'}, {'id': 'minecraft:iron_nugget'}], 'heated')
     mixing('nickel_ingot_reduced_with_carbon', [{'item': NS + 'nickel_oxide'}, {'item': NS + 'carbon_powder'}], [{'id': NS + 'nickel_ingot'}], 'superheated')
     mixing('ferrochrome', [{'item': NS + 'chromite'}] * 2 + [{'item': NS + 'carbon_powder'}] * 2, [{'id': NS + 'ferrochrome', 'count': 2}], 'superheated')
     # The same alloy as seven iron, two chromium and one nickel: two ferrochromes carry about one iron between them.

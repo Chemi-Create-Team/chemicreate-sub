@@ -29,7 +29,7 @@ public final class SurvivalReachabilityGameTests {
     /** Recipe-internal stock and wood created directly in the world are not inventory goals. */
     private static final Set<String> NON_GOALS = Set.of("charred_wood");
     // Keep items recovered from old machines out of the new-world production audit.
-    private static final Set<String> LEGACY_ONLY = Set.of("superheated_steam_bucket", "water_gas_bucket");
+    private static final Set<String> LEGACY_ONLY = Set.of("superheated_steam_bucket", "water_gas_bucket", "lead_sinter");
 
 
     private SurvivalReachabilityGameTests() { }
@@ -210,7 +210,13 @@ public final class SurvivalReachabilityGameTests {
         for (Fluid fluid : BuiltInRegistries.FLUID) if (!ours(BuiltInRegistries.FLUID.getKey(fluid))) fluids.add(fluid);
         items.remove(Items.DIAMOND);
         // The ore blocks themselves are survival roots because Silk Touch is an ordinary external resource.
-        CEMetals.ORES.values().forEach(ore -> items.add(ore.get()));
+        for (var ore : CEMetals.ORES.values()) {
+            items.add(ore.get());
+            var state = ore.get().getBlock().defaultBlockState();
+            for (var drop : net.minecraft.world.level.block.Block.getDrops(state, helper.getLevel(),
+                    helper.absolutePos(net.minecraft.core.BlockPos.ZERO), null, null, Items.IRON_PICKAXE.getDefaultInstance()))
+                items.add(drop.getItem());
+        }
         items.add(CEChlorAlkali.HALITE_ORE.get());
         items.add(CEChlorAlkali.DEEPSLATE_HALITE_ORE.get());
         for (var extension : EXTENSIONS) extension.roots(items);

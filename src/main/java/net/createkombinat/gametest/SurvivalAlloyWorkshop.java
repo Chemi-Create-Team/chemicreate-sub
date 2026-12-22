@@ -153,7 +153,7 @@ final class SurvivalAlloyWorkshop {
     }
 
     private void chargePair() {
-        works.raw(roast.north(), item("pentlandite"), 2);
+        works.raw(roast.north(), com.simibubi.create.AllItems.CRUSHED_NICKEL.get(), 2);
         works.raw(nickelMill.above(), Items.COAL, 2);
         works.raw(ferrochrome.north(), item("chromite"), 4);
         works.raw(chromeMill.above(), Items.COAL, 4);

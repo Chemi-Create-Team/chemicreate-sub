@@ -118,9 +118,9 @@ def translations():
  captions={
  'title':('Wet leaching and slow clarification','湿式浸出と低速沈降','湿法浸出与低速沉降'),
  'build':('Use a stirred tank with stirred internals and heating below. No dedicated leaching tank is needed.', 'ふた付き槽に攪拌羽根を組み込み、下から加熱します。専用の浸出槽は不要です。', '在带盖槽中安装搅拌叶片并从下方加热，无需专用浸出槽。'),
- 'ore':('Feed crushed iron, copper or zinc, or galena for lead, through a funnel into the stirred tank. Gold has no chemical route.', 'ふた付き槽へファンネルで砕いた鉄・銅・亜鉛（鉛は方鉛鉱）を投入。金は対象外です。', '用漏斗向带盖槽投入粉碎铁、铜、锌（铅用方铅矿），金不支持此路线。'),
- 'inlets':('Supply dilute sulfuric acid to a lower liquid port and compressed air or oxygen to an upper gas process port.', '下段の液体入口へ希硫酸、上段の気体処理口へ圧搾空気か酸素を供給します。', '下层液体口供给稀硫酸，上层工艺气体口供给压缩空气或氧气。'),
- 'stir':('Heat and stir: 3 crushed ores + 750 mB acid + 250 mB oxidant produce 4000 mB slurry in the stirred tank.', '加熱しながら撹拌すると、砕いた鉱石3個＋希硫酸750 mB＋酸化用気体250 mBからスラリー4000 mBを生成します。', '加热搅拌：3份粉碎矿石＋750 mB酸＋250 mB氧化气体生成4000 mB矿浆。'),
+ 'ore':('Feed three crushed iron, copper, zinc or lead through a funnel into the stirred tank.', 'ふた付き槽へファンネルで砕いた鉄・銅・亜鉛・鉛の原石3個を投入します。', '用漏斗向搅拌槽投入3份粉碎铁、铜、锌或铅矿。'),
+ 'inlets':('Supply dilute sulfuric acid (hydrochloric acid for lead) and compressed air or oxygen.', '希硫酸（鉛は塩酸）と圧搾空気か酸素を供給します。', '供给稀硫酸（铅使用盐酸）以及压缩空气或氧气。'),
+ 'stir':('Heat and stir: 3 crushed ores + 750 mB acid + 250 mB oxidant produce 4000 mB slurry.', '加熱しながら撹拌すると、砕いた鉱石3個＋酸750 mB＋酸化用気体250 mBからスラリー4000 mBを生成します。', '加热搅拌：3份粉碎矿石＋750 mB酸＋250 mB氧化气体生成4000 mB矿浆。'),
  'clarifier':('Build an odd diameter casing tank and place the drive at the center at rim height. The center floor casing becomes the inlet.','タンク構成ブロックで奇数径の円形タンクを作り、縁と同じ高さの中央に駆動部を置きます。床中央のタンク構成ブロックが流入口になります。','用储罐外壳建造奇数直径的圆形储罐，在罐沿高度的中心安装驱动器。底板中心的外壳即为进料口。'),
  'slurry_side':('Pump slurry into the left wall or the bottom feed. Use acid-resistant piping for leach slurry.','ドライブと同じ向きで左側の壁か、底面流入口へポンプでスラリーを送ります。浸出スラリーには耐食配管を使います。','用泵从驱动同向时的左侧壁或底部进料口送入矿浆。浸出矿浆需要耐腐蚀管道。'),
  'flocculant_side':('Use a funnel at the opposite wall to load flocculant. One item halves a 200-tick batch.','反対側の壁からファンネルで凝集剤を投入できます。1個で200 tickの処理時間が半分になります。','在对侧壁用漏斗送入絮凝剂。每份可将200 tick的处理时间减半。'),
@@ -128,7 +128,7 @@ def translations():
  'slow':('Reduce the center drive to 1–4 RPM. Per 1000 mB slurry, collect 750 mB clear solution at the rim and two tailings mud below.','中央の駆動を1〜4 RPMに落とします。スラリー1000 mBから精製液750 mBと尾鉱泥2個を分離します。','中心驱动降至1–4 RPM。每1000 mB矿浆分离为750 mB清液和2份尾矿泥。'),
  'fast':('At 5–16 RPM, suspended dirt carries into the overflow and raises the next electrowinning batch’s work, up to twice normal. At 17 RPM or above, the same slurry simply overflows without separation.','5〜16 RPMでは巻き上げた不純物が上澄みに残り、次の電解採取の電力が最大2倍に増加。17 RPM以上では分離せず、元のスラリーがそのまま越流します。','5–16 RPM使杂质进入溢流，后续电解能耗最高2倍。17 RPM以上无法分离，原矿浆直接溢出。'),
  'stopped':('At zero RPM, settling still works but mud cannot leave. The underflow fills and stops further processing until the scraper runs again.','0 RPMでも沈降しますが、汚泥を搬出できません。汚泥が満杯になると停止するので、低速で駆動を再開してください。','0 RPM仍会沉降，但污泥无法排出。积满后停止处理，需要恢复低速驱动。'),
- 'recycle':('Send clear solution to the stainless steel basins: each 1000 mB returns 3 ingots and 250 mB acid. For 3 ores, this line yields 9 ingots and recycles 750 mB acid. Press tailings mud for clay and sand; heated mixing also recovers occasional quartz.','精製液を電解槽へ送り、1000 mBごとにインゴット3個と希硫酸250 mBを回収。鉱石3個から合計9個・酸750 mBが戻ります。尾鉱泥はプレスで粘土・砂へ、加熱ミキサーで乾燥すると石英も得られます。','清液送入电解槽：每1000 mB产3个锭并回收250 mB酸。3份矿石共得9个锭及750 mB回用酸。尾矿泥压榨得粘土和砂，加热搅拌干燥还能得少量石英。')}
+ 'recycle':('Each 1000 mB clear solution yields 3 ingots (lead: 27 nuggets) and 250 mB recovered acid. Press nine lead nuggets into one ingot. Press tailings mud for clay and sand; heated mixing also recovers occasional quartz.', '精製液1000 mBごとにインゴット3個（鉛はナゲット27個）と再生酸250 mBを回収します。鉛ナゲット9個をインゴット1個にプレスします。尾鉱泥はプレスで粘土・砂へ、加熱ミキサーで石英も得られます。', '每1000 mB清液产3个锭（铅为27个粒）及250 mB回用酸。将9个铅粒压成1个铅锭。尾矿泥压榨得粘土和砂，加热搅拌还能获得少量石英。')}
  path=R/'tools/data/ponder_lessons.json';data=json.loads(path.read_text())
  for suffix,v in captions.items():data['wet_processing.'+suffix]=dict(zip(('en_us','ja_jp','zh_cn'),v))
  tp={

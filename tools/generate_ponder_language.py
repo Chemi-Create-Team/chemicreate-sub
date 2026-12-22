@@ -24,13 +24,19 @@ HEADERS['centrifugal_compressor'] = 'centrifugal_compressor.title'
 HEADERS['centrifugal_expansion'] = 'centrifugal_expansion.title'
 HEADERS['stainless_straight_pipe'] = 'stainless_straight_pipe.title'
 
-def generate():
+def generate(selected=None):
  lessons=json.loads((Path(__file__).parent/'data/ponder_lessons.json').read_text())
  headers=dict(HEADERS)
  for t in json.loads((ASSETS/'ponder/tutorials.json').read_text()):headers['plant_'+t['id']]='guide.'+t['id']+'.title'
+ if selected:
+  lessons={key: value for key,value in lessons.items() if any(key.startswith('guide.'+name+'.') for name in selected)}
+  headers={scene:author for scene,author in headers.items() if author in lessons}
  for language in ['en_us','ja_jp','zh_cn']:
   p=ASSETS/'lang'/(language+'.json');s=json.loads(p.read_text());prefix='ponder.create_kombinat.'
   for key in list(s):
+   if selected:
+    if not any(key.startswith(SHARED+'guide.'+name+'.') for name in selected):continue
+    if not any(key==SHARED+author or key.startswith(SHARED+author+'.') for author in lessons):s.pop(key);continue
    if key.startswith(SHARED) and ('.lesson_pages.' in key or key.endswith(('.action','.recipe'))):s.pop(key);continue
    if key.startswith(prefix):s[SHARED+key[len(prefix):]]=s.pop(key)
   for key,texts in lessons.items():

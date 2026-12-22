@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "NNN",
+    "NNN",
+    "NNN"
+  ],
+  "key": {
+    "N": {
+      "item": "create_kombinat:lead_nugget"
+    }
+  },
+  "result": {
+    "id": "create_kombinat:lead_ingot"
+  }
+}
