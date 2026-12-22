@@ -33,7 +33,7 @@ public class BottleCatalogGameTests {
         var expected = new HashSet<Fluid>();
         for (var fluid : BuiltInRegistries.FLUID) {
             var stack = new FluidStack(fluid, FluidBottleHandler.CAPACITY);
-            if (!fluid.isSame(net.createkombinat.registry.CEProcessFluids.WATER_GAS.get()) && fluid.isSource(fluid.defaultFluidState()) && BuiltInRegistries.FLUID.getKey(fluid).getNamespace().equals(CreateKombinat.MOD_ID))
+            if (fluid.isSource(fluid.defaultFluidState()) && BuiltInRegistries.FLUID.getKey(fluid).getNamespace().equals(CreateKombinat.MOD_ID))
                 expected.add(fluid);
         }
         for (var catalogue : List.of(tab.getDisplayItems(), tab.getSearchTabDisplayItems())) {

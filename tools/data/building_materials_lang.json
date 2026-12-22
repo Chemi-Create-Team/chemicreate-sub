@@ -1,14 +1,5 @@
 {
-  "en_us": {
-    "item.create_kombinat.cement_clinker": "Cement Clinker",
-    "item.create_kombinat.ground_clinker": "Ground Clinker"
-  },
-  "ja_jp": {
-    "item.create_kombinat.cement_clinker": "セメントクリンカー",
-    "item.create_kombinat.ground_clinker": "粉砕クリンカー"
-  },
-  "zh_cn": {
-    "item.create_kombinat.cement_clinker": "水泥熟料",
-    "item.create_kombinat.ground_clinker": "熟料粉"
-  }
+  "en_us": {},
+  "ja_jp": {},
+  "zh_cn": {}
 }

@@ -6,7 +6,7 @@ import net.createmod.catnip.math.Pointing;
 import net.createmod.ponder.api.scene.*;
 import net.createkombinat.block.GasifierBlock;
 import net.createkombinat.block.entity.GasifierBlockEntity;
-import net.createkombinat.registry.CEProcessFluids;
+import net.createkombinat.registry.CEFluids;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.Items;
@@ -27,7 +27,7 @@ public final class GasifierPonderScenes {
         scene.world().showSection(util.select().position(heater), Direction.DOWN);
         caption(scene, util, heater, "heater");
         scene.overlay().showControls(util.vector().topOf(heater), Pointing.DOWN, 55)
-            .rightClick().withItem(CEProcessFluids.WATER_GAS.get().getBucket().getDefaultInstance());
+            .rightClick().withItem(CEFluids.HYDROGEN_GAS.get().getBucket().getDefaultInstance());
         scene.world().modifyBlock(heater, state -> state.setValue(BlazeBurnerBlock.HEAT_LEVEL,
             BlazeBurnerBlock.HeatLevel.SEETHING), false);
         caption(scene, util, heater, "fuel_bucket");

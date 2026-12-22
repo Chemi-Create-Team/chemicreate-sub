@@ -563,11 +563,9 @@ route('pigments', ('Making the mineral pigment family', '鉱物から顔料と�
     step('milling', 'milling/red_dye_from_iron_oxide_red', 'Mill red, black or green pigment into dye.', '赤・黒・緑の顔料を石臼で染料にします。', '用磨石把红、黑、绿颜料磨成染料。'),
 ])
 
-route('concrete', ('Building Materials 1 – Making Clinker', '建材の製造1　クリンカーを作る', '建材制造1　生产熟料'),
-    ['phosphoric_acid_bucket', 'gypsum', 'cement_clinker', 'ground_clinker'], [
+route('concrete', ('Gypsum and phosphoric acid', '石膏とリン酸', '石膏与磷酸'),
+    ['phosphoric_acid_bucket', 'gypsum'], [
     step('vessel', 'pressure_reaction/phosphate_acidulation', 'Heat bone meal, sulfuric acid and water to recover gypsum and phosphoric acid.', '骨粉・硫酸・水を加熱し、石膏とリン酸を回収します。', '加热骨粉、硫酸和水，回收石膏和磷酸。'),
-    step('mixing', 'mixing/cement_clinker', 'Superheat calcite, clay, sand and the iron additive under a Mechanical Mixer to fire clinker.', 'メカニカルミキサーの下で方解石・粘土・砂・鉄の添加物を超加熱し、クリンカーを焼きます。', '在机械搅拌器下超加热方解石、黏土、砂和铁添加物，烧成熟料。'),
-    step('crushing', 'crushing/ground_clinker', 'Crush the fired clinker.', '焼いたクリンカーを粉砕します。', '粉碎烧制好的熟料。'),
 ], family='construction')
 
 route('glass', ('Building materials 2 — borax and glass frit', '建材の製造2　ホウ砂とガラス原料を作る', '建材制造2　硼砂与玻璃原料'),
@@ -583,7 +581,6 @@ route('washwater', ('Reclaiming wash water and sludge', '洗浄排水と汚泥�
     step('vessel', 'pressure_reaction/washwater_neutralization', 'Collect the vessel drain wastewater and neutralize it with calcite in an impeller vessel.', '槽のドレンから洗浄排水を集め、撹拌槽で方解石を使って中和します。', '收集容器排水，在搅拌槽中用方解石中和。'),
     step('vessel', 'pressure_reaction/washwater_precipitation', 'Feed the neutralized water and flocculant into the next treatment batch.', '中和済みの水と凝集剤を次の処理バッチへ供給します。', '将中和水与絮凝剂送入下一处理批次。'),
     step('vessel', 'pressure_reaction/washwater_filtration', 'Filter the clarified water and extract the sludge separately. Recovered water can go back to factory processes.', '清澄水をろ過し、汚泥を別に取り出します。回収した水は工場の工程へ戻せます。', '过滤澄清水并单独取出污泥，回收的水可返回工厂工序。'),
-    step('mixing', 'mixing/cement_clinker_with_sludge', 'The collected sludge can join the existing clinker recipe. Keep the material moving from maintenance into building supplies.', '集めた汚泥は既存のクリンカー配合へ入れられます。設備の清掃で出た素材を建材の製造へつなげます。', '收集的污泥可加入已有熟料配方，将设备清理所得材料送往建材制造。'),
 ], family='water')
 
 route('catalysts', ('Making and regenerating catalyst cartridges', '触媒カートリッジを製作・再生する', '制作与再生催化剂芯盒'),

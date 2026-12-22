@@ -435,18 +435,13 @@ public class CreateKombinatJeiPlugin implements IModPlugin {
         // JEI may also collect default stacks outside the creative tab. Match actual stacks,
         // never legacy registry aliases, which resolve to current items.
         var manager = runtime.getIngredientManager();
-        var legacyGas = net.createkombinat.registry.CEProcessFluids.WATER_GAS.get();
         var items = mezz.jei.api.constants.VanillaTypes.ITEM_STACK;
         var obsolete = manager.getAllIngredients(items).stream().filter(stack -> {
-            if (stack.is(legacyGas.getBucket())) return true;
             if (!stack.is(CEFluidBottles.FLUID_BOTTLE.get()) && !stack.is(CEFluidBottles.SPLASH_FLUID_BOTTLE.get())) return false;
             var contents = stack.get(CEFluidBottles.CONTENTS.get());
-            return contents == null || contents.isEmpty() || contents.getFluid().isSame(legacyGas);
+            return contents == null || contents.isEmpty();
         }).toList();
         if (!obsolete.isEmpty()) manager.removeIngredientsAtRuntime(items, obsolete);
-        var fluids = mezz.jei.api.neoforge.NeoForgeTypes.FLUID_STACK;
-        var retired = manager.getAllIngredients(fluids).stream().filter(stack -> stack.getFluid().isSame(legacyGas)).toList();
-        if (!retired.isEmpty()) manager.removeIngredientsAtRuntime(fluids, retired);
         synthesisLinks.runtime(runtime);
         if (Boolean.getBoolean("kombinat.recipeTraceCheck") || Boolean.getBoolean("kombinat.recipeScreenCheck")) checkRuntime = runtime;
         if (Boolean.getBoolean("kombinat.recipeTraceCheck")) verifyRecipeTrace(runtime);

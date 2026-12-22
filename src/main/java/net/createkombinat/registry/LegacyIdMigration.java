@@ -36,6 +36,13 @@ public final class LegacyIdMigration {
 
     public static ResourceLocation id(ResourceLocation id) { return id.getNamespace().equals(OLD_ID) ? CreateKombinat.location(id.getPath()) : id; }
 
+    public static ResourceLocation gasComponentId(ResourceLocation id) {
+        if ((id.getNamespace().equals(CreateKombinat.MOD_ID) || id.getNamespace().equals(OLD_ID)
+            || id.getNamespace().equals("create_heavy_indusstry")) && (id.getPath().equals("other_gases") || id.getPath().equals("flowing_other_gases")))
+            return CreateKombinat.location("argon_gas");
+        return id;
+    }
+
     /** Renames the world's saved data file {@code oldName} to {@code newName} when only the old one exists. */
     public static void moveSavedData(MinecraftServer server, String oldName, String newName) {
         if (!MOVED.add(server)) return;

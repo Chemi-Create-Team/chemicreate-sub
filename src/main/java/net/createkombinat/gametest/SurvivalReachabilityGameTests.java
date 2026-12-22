@@ -29,7 +29,7 @@ public final class SurvivalReachabilityGameTests {
     /** Recipe-internal stock and wood created directly in the world are not inventory goals. */
     private static final Set<String> NON_GOALS = Set.of("charred_wood");
     // Keep items recovered from old machines out of the new-world production audit.
-    private static final Set<String> LEGACY_ONLY = Set.of("superheated_steam_bucket", "water_gas_bucket", "lead_sinter");
+    private static final Set<String> LEGACY_ONLY = Set.of("superheated_steam_bucket");
 
 
     private SurvivalReachabilityGameTests() { }

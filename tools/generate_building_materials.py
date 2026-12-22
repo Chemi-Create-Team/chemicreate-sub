@@ -10,7 +10,6 @@ ASSETS = ROOT / 'src/main/resources/assets/create_kombinat'
 DATA = ROOT / 'src/main/resources/data/create_kombinat'
 NS = 'create_kombinat:'
 POWDERS = {
-    'ground_clinker': {'colour': [124, 124, 112], 'reason': 'Finely ground cement clinker before gypsum addition.'},
 }
 
 
@@ -34,11 +33,6 @@ def mixing(name, ingredients, results, heat=None, duration=200):
 
 
 def recipes():
-    kiln = [{'item': 'minecraft:calcite'}] * 4 + [{'item': 'minecraft:clay_ball'}, {'tag': 'minecraft:sand'}, {'tag': 'c:nuggets/iron'}]
-    mixing('cement_clinker', kiln, [item(NS + 'cement_clinker', 4)], 'superheated', 400)
-    mixing('cement_clinker_with_sludge', kiln + [{'item': NS + 'treatment_sludge'}], [item(NS + 'cement_clinker', 5)], 'superheated', 400)
-    recipe('crushing/ground_clinker', {'type': 'create:crushing', 'ingredients': [{'item': NS + 'cement_clinker'}],
-        'results': [item(NS + 'ground_clinker')], 'processing_time': 200})
     recipe('deploying/corrosion_resistant_floor', {'type': 'create:deploying',
         'ingredients': [{'item': NS + 'industrial_concrete'}, {'item': NS + 'polyethylene'}],
         'results': [item(NS + 'corrosion_resistant_floor')]})
@@ -58,15 +52,6 @@ def recipes():
 def textures():
     MANIFEST['powders'].update(POWDERS)
     for name in POWDERS: write_powder_item(name)
-    im = Image.new('RGBA', (16, 16)); draw = ImageDraw.Draw(im)
-    draw.polygon([(2, 8), (3, 5), (7, 4), (9, 6), (13, 6), (14, 9), (12, 13), (5, 13), (2, 11)], fill=(73, 75, 68))
-    draw.polygon([(3, 8), (4, 6), (7, 5), (8, 7), (6, 10), (3, 10)], fill=(148, 147, 121))
-    draw.polygon([(8, 9), (10, 7), (12, 7), (13, 9), (11, 12), (8, 12)], fill=(115, 117, 102))
-    draw.rectangle((5, 11, 6, 12), fill=(94, 95, 82));draw.rectangle((10, 7, 11, 8), fill=(165, 162, 134))
-    draw.point((4, 7), fill=(188, 183, 153));draw.point((12, 10), fill=(88, 91, 81))
-    (ASSETS / 'textures/item').mkdir(parents=True, exist_ok=True)
-    im.save(ASSETS / 'textures/item/cement_clinker.png')
-    write(ASSETS / 'models/item/cement_clinker.json', {'parent': 'minecraft:item/generated', 'textures': {'layer0': NS + 'item/cement_clinker'}})
     for name, coating in (('industrial_concrete', False), ('corrosion_resistant_floor', True)):
         colors = [(98, 101, 99), (112, 115, 112), (120, 123, 118), (128, 130, 124), (143, 143, 133)]
         if coating: colors = [(62, 75, 68), (70, 84, 75), (79, 94, 82), (89, 103, 91), (107, 117, 103)]
@@ -137,8 +122,6 @@ def merge_tag(tag, values):
 
 
 NAMES = {
-    'cement_clinker': ('Cement Clinker', 'セメントクリンカー', '水泥熟料'),
-    'ground_clinker': ('Ground Clinker', '粉砕クリンカー', '熟料粉'),
     'industrial_concrete': ('Industrial Concrete', '工場用コンクリート', '工业混凝土'),
     'industrial_concrete_slab': ('Industrial Concrete Slab', '工場用コンクリートのハーフブロック', '工业混凝土台阶'),
     'industrial_concrete_stairs': ('Industrial Concrete Stairs', '工場用コンクリートの階段', '工业混凝土楼梯'),
@@ -153,10 +136,10 @@ NAMES = {
 def integration():
     translations = {language: {} for language in ('en_us', 'ja_jp', 'zh_cn')}
     for name, strings in NAMES.items():
-        kind = 'item' if name in ('cement_clinker', 'ground_clinker') else 'block'
+        kind = "block"
         for index, language in enumerate(translations): translations[language][kind + '.create_kombinat.' + name] = strings[index]
     write(ROOT / 'tools/data/building_materials_lang.json', translations)
-    write(ROOT / 'tools/data/building_materials_powders.json', {'powders': POWDERS, 'preserved_items': {'cement_clinker': 'Fired clinker nodules before crushing.'}})
+    write(ROOT / 'tools/data/building_materials_powders.json', {'powders': POWDERS, 'preserved_items': {}})
 
 
 if __name__ == '__main__':

@@ -24,7 +24,7 @@ public record MixtureContents(Map<ResourceLocation, Integer> amounts) {
         for (var entry : amounts.entrySet()) {
             Objects.requireNonNull(entry.getKey());Objects.requireNonNull(entry.getValue());
             if (entry.getValue() <= 0) continue;
-            total = Math.addExact(total, entry.getValue());normalized.put(entry.getKey(), entry.getValue());
+            total = Math.addExact(total, entry.getValue());normalized.merge(net.createkombinat.registry.LegacyIdMigration.gasComponentId(entry.getKey()), entry.getValue(), Math::addExact);
         }
         amounts = Collections.unmodifiableMap(normalized);
     }

@@ -89,7 +89,7 @@ public class CECreativeModeTabs {
             "iron_sulfate_hydrate", "nickel_oxide", "chromium_oxide", "iron_oxide_red",
             "triiron_tetroxide_pile", "ammonium_nitrate", "ammonium_sulfate", "quicklime",
             "sodium_bicarbonate", "sodium_carbonate", "urea", "potash", "potassium_mineral_powder", "phosphate_mineral_powder", "magnesium_mineral_powder", "calcium_mineral_powder", "magnesium_sulfate", "phosphate_fertilizer", "npk_fertilizer",
-            "pvc_resin", "cement_clinker", "ground_clinker", "water_treatment_flocculant", "flocculant", "treatment_sludge", "tailings_mud",
+            "pvc_resin", "water_treatment_flocculant", "flocculant", "treatment_sludge", "tailings_mud",
             "charred_wood"),
         List.of("carbon_powder", "ferrochrome", "lead_nugget", "lead_ingot", "sodium_lead_alloy", "nickel_ingot", "chromium_ingot",
             "stainless_steel_ingot", "nickel_sheet", "stainless_steel_sheet"),
@@ -136,7 +136,6 @@ public class CECreativeModeTabs {
         for (var paths : EQUIPMENT_GROUPS) for (var path : paths) listed.add(item(path));
         listed.add(CEWorldFluids.EMPTY_ALLOY_BUCKET.get());
         listed.add(CEWorldFluids.STAINLESS_BUCKET.get());
-        listed.add(CEProcessFluids.WATER_GAS.get().getBucket());
         listed.add(CEFluidBottles.FLUID_BOTTLE.get());
         listed.add(CEFluidBottles.SPLASH_FLUID_BOTTLE.get());
         var liquids = new ArrayList<Item>();

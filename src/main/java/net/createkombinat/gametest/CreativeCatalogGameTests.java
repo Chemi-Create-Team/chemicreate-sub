@@ -10,7 +10,6 @@ import java.util.Set;
 import net.createkombinat.CreateKombinat;
 import net.createkombinat.registry.CECreativeModeTabs;
 import net.createkombinat.registry.CEItems;
-import net.createkombinat.registry.CEProcessFluids;
 import net.createkombinat.thermal.FluidState;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
@@ -34,13 +33,12 @@ public class CreativeCatalogGameTests {
         base.getDisplayItems().forEach(stack->catalogue.add(stack.getItem()));
         h.assertTrue(base.getDisplayItems().stream().anyMatch(stack->stack.is(BuiltInRegistries.ITEM.get(CreateKombinat.location("quarry_drive")))),"Core tab holds the quarry drive");
         var own=BuiltInRegistries.ITEM.stream().filter(item->BuiltInRegistries.ITEM.getKey(item).getNamespace().equals(CreateKombinat.MOD_ID)).toList();
-        for (String path : List.of("ceramic_pipe", "unfired_ceramic_pipe", "high_voltage_cable", "fire_resistant_cable", "reagent_bottle")) {
+        for (String path : List.of("ceramic_pipe", "unfired_ceramic_pipe", "high_voltage_cable", "fire_resistant_cable", "reagent_bottle", "water_gas_bucket")) {
             var id = CreateKombinat.location(path);
             h.assertTrue(own.stream().noneMatch(item -> BuiltInRegistries.ITEM.getKey(item).equals(id)), "Retired item in registry: " + id);
         }
-        var retiredBuckets = List.of(CEProcessFluids.WATER_GAS.get().getBucket());
-        for(var item:own) h.assertTrue(catalogue.contains(item) == !retiredBuckets.contains(item),
-            "Current items appear once, with the legacy gas bucket hidden: "+BuiltInRegistries.ITEM.getKey(item));
+        for(var item:own) h.assertTrue(catalogue.contains(item),
+            "Current items appear once: "+BuiltInRegistries.ITEM.getKey(item));
         var order=base.getDisplayItems().stream().map(stack->BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath()).toList();
         h.assertTrue(before(order,"sulfuric_acid_bucket","hydrogen_gas_bucket")&&before(order,"salt","lead_ingot")
             &&before(order,"lead_ingot","gas_mask"),"Materials run from liquid and gas buckets through ores, powders and metals to wearables: "+order);

@@ -123,14 +123,14 @@ public class GasMixtureGameTests {
     }
 
     @GameTest(template = "test_fractionation")
-    public static void airIsAMixtureOfNitrogenOxygenAndOtherGasesInTanksAndMachineInlets(GameTestHelper h) {
+    public static void airIsAMixtureOfNitrogenOxygenAndArgonInTanksAndMachineInlets(GameTestHelper h) {
         h.setBlock(AT, CETransport.IRON_TANK.get());
         var tank = ((FluidTankBlockEntity) h.getBlockEntity(AT)).getTankInventory();
         tank.fill(new FluidStack(CEFluids.AIR_GAS.get(), 1000), EXECUTE);
         tank.fill(new FluidStack(CEFluids.NITROGEN_GAS.get(), 500), EXECUTE);
         var stored = tank.getFluid();
         h.assertTrue(amountOf(stored, CEFluids.NITROGEN_GAS.get()) == 1280 && amountOf(stored, CEFluids.OXYGEN_GAS.get()) == 210
-            && amountOf(stored, CEMixtures.OTHER_GASES.get()) == 10, "Air joins nitrogen as its own nitrogen, oxygen and other gases: " + stored.getComponentsPatch());
+            && amountOf(stored, CEFluids.ARGON_GAS.get()) == 10, "Air joins nitrogen as its own nitrogen, oxygen and argon: " + stored.getComponentsPatch());
         var taken = new java.util.HashMap<Fluid, Integer>();
         IFluidHandler everything = new IFluidHandler() {
             @Override public int getTanks() { return 0; }
@@ -146,8 +146,25 @@ public class GasMixtureGameTests {
             @Override public FluidStack drain(int maxDrain, FluidAction action) { return FluidStack.EMPTY; }
         };
         h.assertTrue(GasMixturePort.inlet(everything, null).fill(new FluidStack(CEFluids.AIR_GAS.get(), 1000), EXECUTE) == 1000
-            && taken.get(CEFluids.NITROGEN_GAS.get()) == 780 && taken.get(CEFluids.OXYGEN_GAS.get()) == 210 && taken.get(CEMixtures.OTHER_GASES.get()) == 10,
+            && taken.get(CEFluids.NITROGEN_GAS.get()) == 780 && taken.get(CEFluids.OXYGEN_GAS.get()) == 210 && taken.get(CEFluids.ARGON_GAS.get()) == 10,
             "A machine that does not take air as such takes its gases one by one: " + taken);
+        h.succeed();
+    }
+
+    @GameTest(template = "test_fractionation")
+    public static void legacyAirComponentsMergeIntoArgon(GameTestHelper h) {
+        var legacy = new net.minecraft.nbt.CompoundTag();
+        legacy.putString("id", CreateKombinat.MOD_ID + ":gas_mixture");
+        legacy.putInt("amount", 30);
+        var volumes = new net.minecraft.nbt.CompoundTag();
+        volumes.putInt(CreateKombinat.MOD_ID + ":other_gases", 10);
+        volumes.putInt(CreateKombinat.MOD_ID + ":argon_gas", 20);
+        var components = new net.minecraft.nbt.CompoundTag();
+        components.put(CreateKombinat.MOD_ID + ":mixture_contents", volumes);
+        legacy.put("components", components);
+        var migrated = FluidStack.parseOptional(h.getLevel().registryAccess(), legacy);
+        h.assertTrue(migrated.getAmount() == 30 && amountOf(migrated, CEFluids.ARGON_GAS.get()) == 30
+            && MixtureHelper.extractContents(migrated).amounts().size() == 1, "Old and new argon volumes merge without loss");
         h.succeed();
     }
 

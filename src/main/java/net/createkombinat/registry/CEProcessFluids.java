@@ -12,7 +12,6 @@ import net.neoforged.neoforge.registries.*;
 public final class CEProcessFluids {
     private static final DeferredRegister<FluidType> TYPES = DeferredRegister.create(NeoForgeRegistries.Keys.FLUID_TYPES, CreateKombinat.MOD_ID);
     private static final DeferredRegister<Fluid> FLUIDS = DeferredRegister.create(Registries.FLUID, CreateKombinat.MOD_ID);
-    public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> WATER_GAS = stream("water_gas");
     public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> WASTEWATER = stream("wastewater");
     public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> COLD_NITRIC_OXIDE_MIXTURE = stream("cold_nitric_oxide_mixture");
     public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> COOLED_OLEFINS = stream("cooled_olefins");

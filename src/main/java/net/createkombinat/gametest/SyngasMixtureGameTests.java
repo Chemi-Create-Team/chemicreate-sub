@@ -42,7 +42,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
 import static net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE;
 
-/** Syngas is a gas mixture: the gasifier's composition, the old fixed syngas fluids as mixtures, the burner and the compressors. */
+/** Syngas is a gas mixture: the gasifier's composition, CO and hydrogen mixtures, the burner and the compressors. */
 @GameTestHolder(CreateKombinat.MOD_ID) @PrefixGameTestTemplate(false)
 public final class SyngasMixtureGameTests {
     private static int amountOf(FluidStack stack, Fluid fluid) {
@@ -85,8 +85,8 @@ public final class SyngasMixtureGameTests {
     }
 
     @GameTest(template = "test_fractionation")
-    public static void legacyWaterGasSplitsThroughAGasMixturePort(GameTestHelper h) {
-        var waterGas = new FluidStack(CEProcessFluids.WATER_GAS.get(), 1000);
+    public static void synthesisGasSplitsThroughAGasMixturePort(GameTestHelper h) {
+        var waterGas = MixtureHelper.synthesisGas(1000);
         h.assertTrue(MixtureHelper.composite(waterGas) && amountOf(waterGas, CEProcessFluids.CARBON_MONOXIDE.get()) == 500 && amountOf(waterGas, CEFluids.HYDROGEN_GAS.get()) == 500,
             "Water gas is carbon monoxide and hydrogen 1 : 1");
         var taken = new java.util.HashMap<Fluid, Integer>();
@@ -124,6 +124,9 @@ public final class SyngasMixtureGameTests {
             "A thin slice of steam-laden syngas is taken whole: " + MixtureHelper.extractContents(slice).amounts() + " valid " + burner.isFluidValid(0, slice) + " fill " + burner.fill(slice, net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.SIMULATE));
         h.assertTrue(burner.fill(mixture(CEProcessFluids.CARBON_MONOXIDE.get(), 100, CEFluids.HYDROGEN_GAS.get(), 100), EXECUTE) == 200
             && h.getBlockState(pos).getValue(BlazeBurnerBlock.HEAT_LEVEL) == BlazeBurnerBlock.HeatLevel.SEETHING, "A full litre of combustible gas superheats the burner");
+        var entity = (com.simibubi.create.content.processing.burner.BlazeBurnerBlockEntity) h.getBlockEntity(pos);
+        h.assertTrue(entity.getRemainingBurnTime() == 800 && burner.getFluidInTank(0).isEmpty(),
+            "A complete gas charge preserves the 800-tick superheat and clears its pending volume");
         h.succeed();
     }
 

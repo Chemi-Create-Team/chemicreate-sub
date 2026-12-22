@@ -8,7 +8,7 @@ import com.simibubi.create.content.processing.burner.BlazeBurnerBlock.HeatLevel;
 import java.util.function.Supplier;
 import net.createkombinat.CreateKombinat;
 import net.createkombinat.mixture.MixtureHelper;
-import net.createkombinat.registry.CEProcessFluids;
+import net.createkombinat.registry.CEFluids;
 import net.createkombinat.safety.FlammableGas;
 import net.createkombinat.thermal.Steam;
 import net.minecraft.core.Direction;
@@ -73,7 +73,7 @@ public final class WaterGasBurner {
         @Override public int getTanks() { return 1; }
         @Override public int getTankCapacity(int tank) { return tank == 0 && available(burner) ? CHARGE : 0; }
         @Override public FluidStack getFluidInTank(int tank) {
-            return getTankCapacity(tank) == 0 ? FluidStack.EMPTY : new FluidStack(CEProcessFluids.WATER_GAS.get(), pending());
+            return getTankCapacity(tank) == 0 ? FluidStack.EMPTY : MixtureHelper.synthesisGas(pending());
         }
         @Override public boolean isFluidValid(int tank, FluidStack stack) {
             return getTankCapacity(tank) != 0 && (fuelVolume(stack)>0 || steamOnly(stack));
@@ -91,7 +91,7 @@ public final class WaterGasBurner {
             boolean complete = held + consumed >= CHARGE;
 
             // Route each full charge through the same fuel rules and burn time as a right-clicked bucket.
-            var fuel = new ItemStack(CEProcessFluids.WATER_GAS.get().getBucket());
+            var fuel = new ItemStack(CEFluids.HYDROGEN_GAS.get().getBucket());
             if (!BlazeBurnerBlock.tryInsert(burner.getBlockState(), burner.getLevel(), burner.getBlockPos(),
                 fuel, true, false, action.simulate() || !complete).getResult().consumesAction()) return 0;
             if (action.execute()) {

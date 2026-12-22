@@ -23,15 +23,13 @@ public class ProcessRemovalGameTests {
         for (var fluid : BuiltInRegistries.FLUID) {
             var id = BuiltInRegistries.FLUID.getKey(fluid);
             if (!id.getNamespace().equals(CreateKombinat.MOD_ID) || !(fluid instanceof FlowingFluid flowing) || flowing.getSource() != fluid) continue;
-            // Carriers and air's trace gases exist only as parts of a mixture, with no container of their own.
-            if (fluid instanceof net.createkombinat.mixture.MixtureFluid || fluid == net.createkombinat.registry.CEMixtures.OTHER_GASES.get()) continue;
+            // Carriers exist only as parts of a mixture, with no container of their own.
+            if (fluid instanceof net.createkombinat.mixture.MixtureFluid) continue;
             if (PlantFluid.NO_BUCKET.contains(id.getPath())) { h.assertTrue(fluid.getBucket() == Items.AIR && FluidUtil.getFilledBucket(new FluidStack(fluid, 1000)).isEmpty(), "Internal stream has no bucket: " + id); continue; }
             // Retired state entries fill their substance's bucket with the matching state.
             var stack = FluidUtil.getFilledBucket(new FluidStack(fluid, 1000));
             boolean listed = tabs.stream().anyMatch(t -> t.getDisplayItems().stream().anyMatch(entry -> entry.is(stack.getItem())));
-            if (id.getPath().equals("water_gas")) {
-                h.assertTrue(!stack.isEmpty() && !listed, "The legacy gas still has a bucket and is hidden from Creative");
-            } else if (stack.isEmpty() || !listed) { missing.add(id.toString());continue; }
+            if (stack.isEmpty() || !listed) { missing.add(id.toString());continue; }
             var contained = FluidUtil.getFluidContained(stack).orElse(FluidStack.EMPTY);
             h.assertTrue(contained.is(fluid) && contained.getAmount() == 1000, "Bucket contains its named source fluid: " + id);
             h.assertTrue(fluid.getBucket() == stack.getItem(), "Fluid and FluidType resolve to the same container: " + id);
@@ -44,6 +42,16 @@ public class ProcessRemovalGameTests {
 
     @GameTest(template = "test_empty")
     public static void retiredBlocksAndIntermediatesAreUnregistered(GameTestHelper h) {
+        var fluidPaths = BuiltInRegistries.FLUID.keySet();
+        for (String path : List.of("water_gas", "flowing_water_gas", "other_gases", "flowing_other_gases"))
+            h.assertTrue(!fluidPaths.contains(CreateKombinat.location(path)), "Retired fluid stays unregistered: " + path);
+        for (String name : List.of("lead_sinter", "cement_clinker", "ground_clinker")) {
+            var id = CreateKombinat.location(name);
+            h.assertTrue(!BuiltInRegistries.ITEM.keySet().contains(id), "Retired material still registered: " + name);
+            var replacement = name.equals("lead_sinter") ? CreateKombinat.location("lead_ingot")
+                : net.minecraft.resources.ResourceLocation.withDefaultNamespace("brick");
+            h.assertTrue(BuiltInRegistries.ITEM.get(id) == BuiltInRegistries.ITEM.get(replacement), "Missing migration: " + name);
+        }
         var names = new ArrayList<>(List.of("electric_heater", "tin_ingot", "titanium_sheet", "iron_pipe", "cement_powder"));
         for (String ore : List.of("ilmenite", "zircon", "cassiterite")) {
             names.add(ore);

@@ -113,7 +113,7 @@ public class MolecularSieveAdsorberBlockEntity extends SmartBlockEntity implemen
     private boolean regenGasUsable() {
         var gas = regen.getFluid();
         if (net.createkombinat.mixture.MixtureHelper.isMixture(gas)) return net.createkombinat.mixture.MixtureHelper.components(gas).stream().allMatch(part ->
-            part.is(CEFluids.NITROGEN_GAS.get()) || part.is(CEFluids.OXYGEN_GAS.get()) || part.is(net.createkombinat.registry.CEMixtures.OTHER_GASES.get()));
+            part.is(CEFluids.NITROGEN_GAS.get()) || part.is(CEFluids.OXYGEN_GAS.get()) || part.is(net.createkombinat.registry.CEFluids.ARGON_GAS.get()));
         return !gas.isEmpty() && AirImpurities.dry(gas) && (gas.is(CEFluids.NITROGEN_GAS.get()) || Compression.isAir(gas));
     }
 

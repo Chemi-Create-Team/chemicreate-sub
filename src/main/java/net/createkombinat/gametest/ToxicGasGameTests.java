@@ -244,12 +244,12 @@ public class ToxicGasGameTests {
                 "Every gas in the mod is either harmful, known to be harmless, or judged by what it carries: " + id);
             if (harmful) count++;
         }
-        h.assertTrue(count >= 20, "The mod's harmful gases are all classified: " + count);
+        h.assertTrue(count >= 19, "The mod's harmful gases are all classified: " + count);
         h.succeed();
     }
 
     /** Gases that neither poison nor burn: the inert and breathing gases and air. */
-    private static final java.util.Set<String> HARMLESS = java.util.Set.of("air_gas", "compressed_air", "oxygen_gas", "nitrogen_gas", "argon_gas", "other_gases");
+    private static final java.util.Set<String> HARMLESS = java.util.Set.of("air_gas", "compressed_air", "oxygen_gas", "nitrogen_gas", "argon_gas");
 
     /** How long a cloud of this much gas lasts indoors. */
     private static int indoorLifetime(int amount) { return Math.min(2400, 400 + amount / 5); }

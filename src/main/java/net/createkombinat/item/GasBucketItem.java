@@ -1,7 +1,7 @@
 package net.createkombinat.item;
 
 import com.simibubi.create.AllBlocks;
-import net.createkombinat.registry.CEProcessFluids;
+import net.createkombinat.registry.CEFluids;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
@@ -24,7 +24,7 @@ public class GasBucketItem extends BucketItem {
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
-        if (content.isSame(CEProcessFluids.WATER_GAS.get())) {
+        if (content.isSame(CEFluids.HYDROGEN_GAS.get())) {
             var hit = getPlayerPOVHitResult(level, player, ClipContext.Fluid.NONE);
             if (hit.getType() == HitResult.Type.BLOCK && level.getBlockState(hit.getBlockPos()).is(AllBlocks.BLAZE_BURNER.get()))
                 return InteractionResultHolder.fail(stack);

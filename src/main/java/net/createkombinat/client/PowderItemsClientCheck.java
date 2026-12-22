@@ -20,7 +20,7 @@ final class PowderItemsClientCheck {
     private static final List<String> POWDERS = List.of(
         "ammonium_nitrate", "ammonium_sulfate",
         "borax", "carbon_powder", "chromium_oxide",
-        "ground_clinker", "gypsum",
+        "gypsum",
         "iron_oxide_red",
         "nickel_oxide", "pvc_resin",
         "salt", "sulfur_dust",

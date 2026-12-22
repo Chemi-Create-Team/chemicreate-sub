@@ -555,8 +555,10 @@ public class BatteryGameTests {
     @GameTest(template = "test_empty", timeoutTicks = 20)
     public static void leadDirectSmeltingRequiresCrushedLead(GameTestHelper h) {
         var manager = h.getLevel().getRecipeManager();
-        for (String id : new String[] {"lead_sinter_reduction", "galena_direct_smelting"})
-            h.assertTrue(manager.byKey(net.minecraft.resources.ResourceLocation.parse(CreateKombinat.MOD_ID + ":pressure_reaction/" + id)).isPresent(), "Missing recipe " + id);
+        h.assertTrue(manager.byKey(CreateKombinat.location("pressure_reaction/galena_direct_smelting")).isPresent(), "Missing direct lead recipe");
+        for (String path : java.util.List.of("pressure_reaction/lead_sinter_reduction", "mixing/cement_clinker",
+                "mixing/cement_clinker_with_sludge", "crushing/ground_clinker"))
+            h.assertTrue(manager.byKey(CreateKombinat.location(path)).isEmpty(), "Retired recipe " + path);
         var galena = CreateKombinat.location("galena");
         h.assertTrue(manager.getRecipes().stream().noneMatch(holder -> holder.value() instanceof net.minecraft.world.item.crafting.AbstractCookingRecipe cooking
             && cooking.getIngredients().stream().anyMatch(ingredient -> java.util.Arrays.stream(ingredient.getItems()).anyMatch(stack -> galena.equals(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()))))),

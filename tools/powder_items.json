@@ -42,14 +42,6 @@
       ],
       "reason": "Loose oxide, pigment or chemical process powder."
     },
-    "ground_clinker": {
-      "colour": [
-        124,
-        124,
-        112
-      ],
-      "reason": "Finely ground cement clinker before gypsum addition."
-    },
     "gypsum": {
       "colour": [
         184,
@@ -128,7 +120,6 @@
     "asbestos": "Fibrous mineral; retain fibre icon.",
     "asbestos_wrapped_electrode": "Manufactured component, machine, membrane, equipment or container.",
     "calcium_mineral_powder": "Refined chemical or mineral product; retain its own sprite.",
-    "cement_clinker": "Fired clinker nodules before crushing.",
     "chromite": "Mined mineral lump/crystal, not a powder process product.",
     "chromium_ingot": "Metal ingot, bloom or unfinished metal workpiece.",
     "cobalt_ft_catalyst_core": "Manufactured catalyst element; retain its own sprite.",
@@ -150,7 +141,6 @@
     "iron_ft_catalyst_core": "Manufactured catalyst element; retain its own sprite.",
     "large_absorption_tower": "Manufactured component, machine, membrane, equipment or container.",
     "lead_ingot": "Metal ingot; retain its ingot sprite.",
-    "lead_sinter": "Roasted lead oxide sinter; retain its own sprite.",
     "magnesium_mineral_powder": "Refined chemical or mineral product; retain its own sprite.",
     "magnesium_sulfate": "Refined chemical or mineral product; retain its own sprite.",
     "nickel_electrode_plate": "Manufactured component, machine, membrane, equipment or container.",

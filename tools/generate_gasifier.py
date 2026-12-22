@@ -299,10 +299,6 @@ def recipes():
     # Carbon powder from before the furnace took lump fuel stays usable.
     write(D / 'tags/item/gasifier_fuels.json', {'values': ['minecraft:coal', 'minecraft:charcoal', NS + 'carbon_powder',
         {'id': '#c:coal_coke', 'required': False}]})
-    write(D / 'recipe/entrained_gasification/carbon_steam.json', {
-        'type': NS + 'entrained_gasification', 'ingredient': {'tag': NS + 'gasifier_fuels'},
-        'steam': {'type': NS + 'fluid_state', 'fluid': 'minecraft:water', 'phase': 'gas', 'amount': 333750},
-        'duration': 40, 'steam_carryover': 133500, 'gas_result': {'fluid': NS + 'water_gas', 'amount': 500}})
 
 
 def lesson():

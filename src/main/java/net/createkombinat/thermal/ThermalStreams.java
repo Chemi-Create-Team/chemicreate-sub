@@ -1,7 +1,6 @@
 package net.createkombinat.thermal;
 
 import net.createkombinat.registry.*;
-import net.createkombinat.transport.FluidHazards;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -30,8 +29,6 @@ public final class ThermalStreams {
     }
     public static Conversion cooling(FluidStack stack){
         if(stack.isEmpty())return null;
-        if (stack.is(CEProcessFluids.WATER_GAS.get()) && FluidHazards.of(stack).kelvin() >= 373)
-            return new Conversion(1, stack.getFluid(), 1);
         for(var pair:Aliases.COOLED.entrySet())if(pair.getKey().matches(stack))return new Conversion(1,pair.getValue(),1);
         if(FluidForm.HOT_REACTOR_COOLANT.matches(stack))return new Conversion(1,FluidForm.WARM_WATER,1);
         if(FluidForm.PRESSURISED_WATER.matches(stack))return new Conversion(1,FluidForm.WARM_WATER,1);
@@ -56,9 +53,6 @@ public final class ThermalStreams {
             var vapour=new FluidStack(pair.vapour().get(),1);
             if(!cryogenic(vapour))inputs.put(net.minecraft.core.registries.BuiltInRegistries.FLUID.getKey(vapour.getFluid()).getPath(),vapour);
         }
-        var waterGas=new FluidStack(CEProcessFluids.WATER_GAS.get(),1);
-        FluidState.setKelvin(waterGas,573.15);
-        inputs.put("water_gas",waterGas);
         return java.util.List.copyOf(inputs.values());
     }
     public static boolean accepts(FluidStack stack,FluidStack required) {

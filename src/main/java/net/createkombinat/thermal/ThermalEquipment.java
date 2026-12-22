@@ -291,7 +291,6 @@ public final class ThermalEquipment {
         var hotInlet=hotRow==0 ? first : second;
         var split=SteamCondensate.separate(hotProduct,hotKelvin,FluidState.boilingKelvin(hotInlet,FluidState.pascal(hotInlet)),condensate[hotRow].getSpace());
         hotProduct=split.gas().isEmpty() ? split.gas() : FluidState.with(split.gas(),hotRow==0 ? outA : outB,FluidState.pascal(split.gas()));
-        if(hotProduct.is(CEProcessFluids.WATER_GAS.get()) && hotKelvin<=SteamCondensate.BOILING_KELVIN)hotProduct.set(CEThermal.CONDENSATE.get(),true);
         // Air cooled with water or CO2 in it: what exceeds the outlet's capacity leaves the gas. Below 273.15 K water deposits as frost (above it
         // it condenses as a few microlitres of liquid, dropped without a tank); CO2 deposits as dry ice below its frost point.
         if(hotProduct.is(CEFluids.AIR_GAS.get()) && !hotProduct.isEmpty() && !AirImpurities.of(hotInlet).equals(AirImpurities.NONE)) {

@@ -273,7 +273,12 @@ public final class GasifierGameTests {
         var saved = be.saveWithoutMetadata(lookup);
         var data = saved.getCompound("Gasifier");
         saveTank(h, data, 0, new FluidStack(CEFluids.OXYGEN_GAS.get(), 900));
-        saveTank(h, data, 2, new FluidStack(CEProcessFluids.WATER_GAS.get(), 2000));
+        var legacy = new CompoundTag();
+        legacy.putString("id", CreateKombinat.MOD_ID + ":water_gas");
+        legacy.putInt("amount", 2000);
+        var oldTank = new CompoundTag();
+        oldTank.put("Fluid", legacy);
+        data.put("Tank2", oldTank);
         saveTank(h, data, 3, new FluidStack(Fluids.WATER, 300));
         saveTank(h, data, 4, FluidForm.WARM_WATER.stack(150));
         saveTank(h, data, 5, new FluidStack(Fluids.WATER, 50));
@@ -299,11 +304,12 @@ public final class GasifierGameTests {
         var restored = (GasifierBlockEntity) h.getBlockEntity(BASE);
         h.assertTrue(restored.rebuild(), "The reassembled bottom centre restores the controller");
         burner(h, BlazeBurnerBlock.HeatLevel.KINDLED);
-        heatUp(h, restored);
-        h.assertTrue(restored.status().equals("gas_output") && restored.itemCount(0) == 1 && restored.fluid(1).getAmount() == BATCH_STEAM,
-            "Old synthesis gas blocks the outlet without changing composition or consuming feed");
+        h.assertTrue(restored.itemCount(0) == 1 && restored.fluid(1).getAmount() == BATCH_STEAM,
+            "Migration preserves the feed before the restored furnace starts");
         var oldGas = fluid(h, OUTLET, Direction.UP).drain(GAS_BUFFER, EXECUTE);
-        h.assertTrue(oldGas.is(CEProcessFluids.WATER_GAS.get()) && oldGas.getAmount() == 2000, "Legacy product is recoverable");
+        h.assertTrue(net.createkombinat.mixture.MixtureHelper.isMixture(oldGas) && oldGas.getAmount() == 2000
+            && net.createkombinat.mixture.MixtureHelper.extractContents(oldGas).amounts().equals(java.util.Map.of(
+                CreateKombinat.location("carbon_monoxide"), 1000, CreateKombinat.location("hydrogen_gas"), 1000)), "Legacy product is recoverable");
         var oldOxidizer = fluid(h, INLET, Direction.NORTH).drain(8000, EXECUTE);
         h.assertTrue(oldOxidizer.is(CEFluids.OXYGEN_GAS.get()) && oldOxidizer.getAmount() == 900
             && fluid(h, INLET, Direction.NORTH).getTanks() == 1, "Emptying the legacy oxidizer exposes just the steam inlet");
@@ -311,6 +317,7 @@ public final class GasifierGameTests {
             && fluid(h, BASE.east(), Direction.EAST).drain(8000, EXECUTE).getAmount() == 150
             && fluid(h, BASE.south(), Direction.SOUTH).drain(4000, EXECUTE).getAmount() == 50,
             "Saved coolants are recoverable");
+        heatUp(h, restored);
         ticks(restored, 40);
         h.assertTrue(net.createkombinat.thermal.SteamCondensate.vapour(restored.fluid(2)) && restored.fluid(2).getAmount() == BATCH_GAS,
             "The migrated furnace makes the new gas when the old output is cleared");

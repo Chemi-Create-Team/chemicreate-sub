@@ -23,31 +23,26 @@ public final class MixtureHelper {
     public static MixtureContents extractContents(FluidStack stack) {
         if (stack.isEmpty()) return MixtureContents.EMPTY;
         if (isAir(stack)) return airContents(stack.getAmount());
-        if (legacy(stack)) return legacyContents(stack);
         if (!isMixture(stack)) return new MixtureContents(Map.of(BuiltInRegistries.FLUID.getKey(source(stack.getFluid())), stack.getAmount()));
         var contents = stack.get(CEMixtures.MIXTURE_CONTENTS.get());
         if (contents == null || contents.totalAmount() != stack.getAmount()) throw new IllegalArgumentException("Mixture component volume does not match its stack");
         return contents;
     }
-    /** Air is a mixture too: 780 nitrogen, 210 oxygen and 10 other gases (argon and the rest) in every 1000 mB. */
-    public static boolean composite(FluidStack stack) { return isMixture(stack) || isAir(stack) || legacy(stack); }
+    /** Air is a mixture too: 780 nitrogen, 210 oxygen and 10 argon in every 1000 mB. */
+    public static boolean composite(FluidStack stack) { return isMixture(stack) || isAir(stack); }
     private static boolean isAir(FluidStack stack) { return !stack.isEmpty() && source(stack.getFluid()).isSame(net.createkombinat.registry.CEFluids.AIR_GAS.get()); }
     public static MixtureContents airContents(int amount) {
         if (amount <= 0) return MixtureContents.EMPTY;
         return new MixtureContents(Map.of(BuiltInRegistries.FLUID.getKey(net.createkombinat.registry.CEFluids.NITROGEN_GAS.get()), 780,
             BuiltInRegistries.FLUID.getKey(net.createkombinat.registry.CEFluids.OXYGEN_GAS.get()), 210,
-            BuiltInRegistries.FLUID.getKey(CEMixtures.OTHER_GASES.get()), 10)).resized(amount);
+            BuiltInRegistries.FLUID.getKey(CEFluids.ARGON_GAS.get()), 10)).resized(amount);
     }
-    private static boolean legacy(FluidStack stack) {
-        if (stack.isEmpty()) return false;
-        var fluid = source(stack.getFluid());
-        return fluid.isSame(CEProcessFluids.WATER_GAS.get());
-    }
-    private static MixtureContents legacyContents(FluidStack stack) {
+    public static FluidStack synthesisGas(int amount) {
+        if (amount <= 0) return FluidStack.EMPTY;
         var carbonMonoxide = BuiltInRegistries.FLUID.getKey(CEProcessFluids.CARBON_MONOXIDE.get());
         var hydrogen = BuiltInRegistries.FLUID.getKey(CEFluids.HYDROGEN_GAS.get());
         var parts = Map.of(carbonMonoxide, 1, hydrogen, 1);
-        return new MixtureContents(parts).resized(stack.getAmount());
+        return createStack(new MixtureContents(parts).resized(amount), false);
     }
     private static Fluid source(Fluid fluid) { return fluid instanceof FlowingFluid flowing ? flowing.getSource() : fluid; }
     public static FluidStack createStack(MixtureContents contents, boolean unwrapIfPure) {
@@ -115,7 +110,7 @@ public final class MixtureHelper {
         if (stack.isEmpty()) return MixtureData.EMPTY;
         if(isMixture(stack))return stack.getOrDefault(CEMixtures.MIXTURE_DATA.get(),MixtureData.EMPTY).forContents(extractContents(stack));
         var copy = stack.copy();
-        if (isAir(stack) || legacy(stack)) {
+        if (isAir(stack)) {
             var patches = new java.util.TreeMap<net.minecraft.resources.ResourceLocation, net.minecraft.core.component.DataComponentPatch>();
             for (var id : extractContents(stack).amounts().keySet()) patches.put(id, copy.getComponentsPatch());
             return new MixtureData(patches);

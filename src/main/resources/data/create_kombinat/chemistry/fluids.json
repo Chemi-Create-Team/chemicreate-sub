@@ -69,10 +69,6 @@
     "formula": "…",
     "hazards": []
   },
-  "other_gases": {
-    "formula": "Ar, CO₂ …",
-    "hazards": []
-  },
   "chlorine": {
     "formula": "Cl₂",
     "hazards": [
@@ -580,10 +576,6 @@
     "hazards": [
       "HIGH_VISCOSITY"
     ]
-  },
-  "water_gas": {
-    "formula": "CO + H₂",
-    "hazards": []
   },
   "xylene": {
     "formula": "C₈H₁₀",

@@ -56,7 +56,7 @@ public final class CELegacyIds {
     private static void merge(Registry<?> registry, String retiredPath, String targetPath) {
         var target = ResourceLocation.fromNamespaceAndPath(CreateKombinat.MOD_ID, targetPath);
         if (!registry.containsKey(target)) return;
-        var namespaces = targetPath.equals("nickel_alloy_pipe")
+        var namespaces = (targetPath.equals("nickel_alloy_pipe") || targetPath.equals("argon_gas") || targetPath.equals("flowing_argon_gas"))
             ? List.of(CreateKombinat.MOD_ID, PREVIOUS_MOD_ID, LegacyIdMigration.OLD_ID)
             : List.of(CreateKombinat.MOD_ID, PREVIOUS_MOD_ID);
         for (String namespace : namespaces) {
@@ -67,7 +67,7 @@ public final class CELegacyIds {
 
     private static void aliasRetiredMaterials(Registry<?> registry) {
         if (!registry.key().equals(Registries.ITEM)) return;
-        var replacements = Map.of(
+        var replacements = new java.util.HashMap<>(Map.of(
             "unfired_ceramic_pipe", ResourceLocation.withDefaultNamespace("clay_ball"),
             "industrial_resin", CreateKombinat.location("polypropylene"),
             "plastic_sheet", CreateKombinat.location("polyethylene"),
@@ -77,7 +77,11 @@ public final class CELegacyIds {
             "paraffin_wax", ResourceLocation.withDefaultNamespace("honeycomb"),
             "phenolic_resin", CreateKombinat.location("polypropylene"),
             "phenolic_board", CreateKombinat.location("polypropylene"),
-            "reagent_bottle", ResourceLocation.withDefaultNamespace("glass_bottle"));
+            "reagent_bottle", ResourceLocation.withDefaultNamespace("glass_bottle")));
+        replacements.put("water_gas_bucket", CreateKombinat.location("hydrogen_gas_bucket"));
+        replacements.put("lead_sinter", CreateKombinat.location("lead_ingot"));
+        replacements.put("cement_clinker", ResourceLocation.withDefaultNamespace("brick"));
+        replacements.put("ground_clinker", ResourceLocation.withDefaultNamespace("brick"));
         replacements.forEach((path, target) -> {
             if (!registry.containsKey(target)) return;
             for (String namespace : List.of(CreateKombinat.MOD_ID, PREVIOUS_MOD_ID, LegacyIdMigration.OLD_ID)) {
@@ -115,6 +119,10 @@ public final class CELegacyIds {
         aliasRetiredCables(registry);
         aliasRetiredMaterials(registry);
         var key = registry.key();
+        if (key.equals(Registries.FLUID) || key.equals(net.neoforged.neoforge.registries.NeoForgeRegistries.Keys.FLUID_TYPES)) {
+            merge(registry, "other_gases", "argon_gas");
+            if (key.equals(Registries.FLUID)) merge(registry, "flowing_other_gases", "flowing_argon_gas");
+        }
         // The retired resin pipe had its own block entity type; its nickel alloy replacement uses the material pipe one.
         var materialPipe = CreateKombinat.location("material_pipe");
         if (key.equals(Registries.BLOCK_ENTITY_TYPE) && registry.containsKey(materialPipe))

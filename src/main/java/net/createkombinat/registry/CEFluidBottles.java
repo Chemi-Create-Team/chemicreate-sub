@@ -60,7 +60,7 @@ public final class CEFluidBottles {
     }
     public static void display(CreativeModeTab.Output output) {
         for (var fluid : BuiltInRegistries.FLUID) {
-            if (fluid.isSame(CEProcessFluids.WATER_GAS.get()) || !fluid.isSource(fluid.defaultFluidState())) continue;
+            if (!fluid.isSource(fluid.defaultFluidState())) continue;
             var handler = new FluidBottleHandler(new ItemStack(Items.GLASS_BOTTLE));
             if (handler.fill(new FluidStack(fluid, FluidBottleHandler.CAPACITY), FluidAction.EXECUTE) == 0) continue;
             var bottle = handler.getContainer();

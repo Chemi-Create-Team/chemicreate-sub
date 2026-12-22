@@ -38,9 +38,8 @@ public final class FluidThermal {
         Map.entry("steam",2080d),Map.entry("high_pressure_steam",2080d),Map.entry("superheated_steam",2080d),
         Map.entry("compressed_air",1005d),Map.entry("air_gas",1005d),Map.entry("hot_nitric_oxide_mixture",1005d),Map.entry("cold_nitric_oxide_mixture",1005d),
         Map.entry("pressurised_hydrogen",14300d),Map.entry("compressed_hydrogen",14300d),
-        Map.entry("argon_gas",520d),Map.entry("other_gases",520d),
+        Map.entry("argon_gas",520d),
         Map.entry("ethyl_chloride",972d),Map.entry("ethylene",1530d),Map.entry("propylene",1528d),Map.entry("butadiene",1471d),
-        Map.entry("water_gas",1931d),
         Map.entry("pressurised_carbon_monoxide",1040d),Map.entry("hydrogen_sulfide",1003d),
         Map.entry("sulfur_dioxide",623d),Map.entry("sulfur_trioxide",633d));
     /** Ideal-gas cp of the vapour of each liquid that can boil, J/kg·K at about 298-400 K and 1 atm; a liquid not listed uses the molar rule. */

@@ -26,7 +26,6 @@ FLUID_INFO = {'lead_chloride_solution': ('PbCl₂ + H₂O', [], True), 'lead_lea
 TEXT = {
     'item.create_kombinat.lead_nugget': ('Lead Nugget', '鉛ナゲット', '铅粒'),
     'item.create_kombinat.lead_ingot': ('Lead Ingot', '鉛インゴット', '铅锭'),
-    'item.create_kombinat.lead_sinter': ('Lead Sinter', '鉛の焼結鉱', '铅烧结矿'),
 }
 LANG = {
     'battery.create_kombinat.terminal.positive': ('Positive terminal', '正極（＋）', '正极（+）'),
@@ -65,10 +64,6 @@ def textures():
         d.polygon([(2, 11), (4, 6), (13, 6), (14, 11)], fill=(70, 78, 98)); d.polygon([(4, 6), (13, 6), (12, 8), (3, 8)], fill=(150, 160, 184))
         d.rectangle((3, 9, 13, 10), fill=(104, 114, 138)); d.line((5, 7, 10, 7), fill=(206, 214, 232))
     texture_item('lead_ingot', ingot)
-    def sinter(d):
-        for x, y, c in ((2, 8, (150, 128, 70)), (7, 5, (196, 164, 82)), (8, 9, (120, 100, 58)), (4, 4, (176, 146, 76))):
-            d.polygon([(x, y + 2), (x + 1, y), (x + 4, y), (x + 5, y + 3), (x + 3, y + 5), (x, y + 4)], fill=c); d.point((x + 2, y + 1), fill=(236, 214, 130))
-    texture_item('lead_sinter', sinter)
     for ore, palette in (('galena', galena),):
         im = Image.new('RGBA', (16, 16)); d = ImageDraw.Draw(im)
         for x, y in ((2, 3), (9, 2), (5, 9), (11, 10)): crystal(d, x, y, *palette)
@@ -102,8 +97,6 @@ def recipes():
     for kind in ('smelting', 'blasting'): (D / f'recipe/{kind}/galena.json').unlink(missing_ok=True)
     oxygen, dioxide = NS + 'oxygen_gas', NS + 'sulfur_dioxide'
     # PbO + CO -> Pb + CO2.
-    write(D / 'recipe/pressure_reaction/lead_sinter_reduction.json', {'type': NS + 'pressure_reaction', 'heat_requirement': 'superheated',
-        'ingredients': [{'item': NS + 'lead_sinter'}, {'item': NS + 'lead_sinter'}, fluid(NS + 'carbon_monoxide', 1000)], 'results': [item(NS + 'lead_nugget', 18), fluid_out(NS + 'carbon_dioxide', 1000)]})
     write(D / 'recipe/pressure_reaction/galena_direct_smelting.json', {'type': NS + 'pressure_reaction', 'module': 'stirred', 'heat_requirement': 'heated',
         'ingredients': [{'item': 'create:crushed_raw_lead'}, fluid(oxygen, 500)], 'results': [item(NS + 'lead_nugget', 9), fluid_out(dioxide, 500)]})
     nugget = {'item': NS + 'lead_nugget'}
@@ -158,7 +151,7 @@ def liquids():
 def classify():
     path = ROOT / 'tools/powder_items.json'; data = json.loads(path.read_text())
     for name, reason in (('galena', 'Mined mineral lump/crystal, not a powder process product.'),
-                         ('lead_ingot', 'Metal ingot; retain its ingot sprite.'), ('lead_sinter', 'Roasted lead oxide sinter; retain its own sprite.')):
+                         ('lead_ingot', 'Metal ingot; retain its ingot sprite.')):
         data['preserved_items'][name] = reason
     path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + '\n')
 

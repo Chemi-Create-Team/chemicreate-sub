@@ -19,14 +19,13 @@ public final class FluidMaterials {
         entry("hydrogen_gas",2.016,20.28),
         entry("oxygen_gas",31.998,90.19),
         entry("nitrogen_gas",28.014,77.36),entry("liquid_nitrogen",28.014,77.36),entry("liquid_air",28.96,78.8),entry("ammonia_gas",17.031,239.82),
-        entry("air_gas",28.96,78.8),entry("argon_gas",39.948,87.3),entry("other_gases",39.948,87.3),entry("liquid_oxygen",31.998,90.19),
+        entry("air_gas",28.96,78.8),entry("argon_gas",39.948,87.3),entry("liquid_oxygen",31.998,90.19),
         entry("carbon_monoxide",28.0101,81.638),
         // CO2 uses its one-atmosphere sublimation point; no solid phase or liquid stream is registered.
         entry("carbon_dioxide",44.0095,194.67),
         entry("nitric_oxide",30.006,121.4),entry("nitrogen_dioxide",46.006,294.3),
         entry("nitric_acid",63.01,356),
         entry("ethylene",28.054,169.4),entry("propylene",42.081,225.4),entry("liquid_propylene",42.081,225.4),// Process mixtures are pseudo-pure components from Kay's rule on their main constituents.
-        entry("water_gas",15.01305,50.959),
         entry("pressurised_carbon_monoxide",28.0101,81.638),
         entry("ft_offgas",31,185),entry("synthetic_naphtha",110,400),entry("molten_paraffin",350,690),
         entry("synthetic_gasoline",100,400),entry("leaded_gasoline",105,400),entry("ethyl_chloride",64.51,285.4),entry("tetraethyl_lead",323.44,473),entry("molten_salt",58.44,1686),entry("molten_sodium",22.99,1156),entry("lead_exhaust",40,190),

@@ -54,7 +54,6 @@ public final class CEMetals {
     public static final DeferredItem<Item> LEAD_NUGGET = ITEMS.registerSimpleItem("lead_nugget");
     public static final DeferredItem<Item> LEAD_INGOT = ITEMS.registerSimpleItem("lead_ingot");
     public static final DeferredItem<Item> SODIUM_LEAD_ALLOY = ITEMS.registerSimpleItem("sodium_lead_alloy");
-    public static final DeferredItem<Item> LEAD_SINTER = ITEMS.registerSimpleItem("lead_sinter");
     public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> LEAD_CHLORIDE_SOLUTION = stream("lead_chloride_solution", 0xEEE6E2D2);
     public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> DILUTE_SULFURIC_ACID = stream("dilute_sulfuric_acid", 0xEED4DB96);
     public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> COPPER_EXTRACTANT = stream("copper_extractant", 0xEEE8DC8A);

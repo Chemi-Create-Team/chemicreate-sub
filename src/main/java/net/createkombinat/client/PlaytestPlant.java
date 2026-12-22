@@ -419,10 +419,10 @@ public final class PlaytestPlant {
     private int burnerHeld;
     private long burnerTaken;
 
-    /** A blaze burner that runs on the fuel gas piped into it: lit with a bucket of water gas to start the plant, it burns what arrives after. */
+    /** A blaze burner that runs on the fuel gas piped into it: lit with a bucket of hydrogen to start the plant, it burns what arrives after. */
     public void fedBurner(BlockPos pos) {
         put(pos, AllBlocks.BLAZE_BURNER.getDefaultState().setValue(BlazeBurnerBlock.HEAT_LEVEL, BlazeBurnerBlock.HeatLevel.SMOULDERING));
-        var bucket = new net.minecraft.world.item.ItemStack(net.createkombinat.registry.CEProcessFluids.WATER_GAS.get().getBucket());
+        var bucket = new net.minecraft.world.item.ItemStack(net.createkombinat.registry.CEFluids.HYDROGEN_GAS.get().getBucket());
         require(BlazeBurnerBlock.tryInsert(level.getBlockState(pos), level, pos, bucket, true, true, false).getResult().consumesAction(), "The burner at " + pos.toShortString() + " takes its start charge");
     }
 

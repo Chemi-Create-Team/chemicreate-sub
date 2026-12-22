@@ -30,7 +30,6 @@ import net.neoforged.neoforge.fluids.FluidStack;
 public final class FlammableGas {
     private static final String TAG=CreateKombinat.MOD_ID+".flammable_gas",CONTENTS="FlammableContents",SETTLED="FlammableSettled";
     private static final Set<String> FUELS=Set.of("hydrogen_gas","pressurised_hydrogen","compressed_hydrogen","carbon_monoxide",
-        "water_gas",
         "ethylene","propylene","ammonia_gas","vinyl_chloride","hydrogen_sulfide","hot_olefins","cooled_olefins",
         "pressurised_carbon_monoxide","ft_offgas","butadiene");
 

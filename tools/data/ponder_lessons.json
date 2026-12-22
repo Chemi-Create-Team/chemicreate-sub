@@ -2634,20 +2634,10 @@
     "ja_jp": "骨粉・硫酸・水を加熱し、石膏とリン酸を回収します。\n%s → %s",
     "zh_cn": "加热骨粉、硫酸和水，回收石膏和磷酸。\n%s → %s"
   },
-  "guide.manufacturing_concrete.step_2": {
-    "en_us": "Superheat calcite, clay, sand and the iron additive under a Mechanical Mixer to fire clinker.\n%s → %s",
-    "ja_jp": "メカニカルミキサーの下で方解石・粘土・砂・鉄の添加物を超加熱し、クリンカーを焼きます。\n%s → %s",
-    "zh_cn": "在机械搅拌器下超加热方解石、黏土、砂和铁添加物，烧成熟料。\n%s → %s"
-  },
-  "guide.manufacturing_concrete.step_3": {
-    "en_us": "Crush the fired clinker.\n%s → %s",
-    "ja_jp": "焼いたクリンカーを粉砕します。\n%s → %s",
-    "zh_cn": "粉碎烧制好的熟料。\n%s → %s"
-  },
   "guide.manufacturing_concrete.title": {
-    "en_us": "Building Materials 1 – Making Clinker",
-    "ja_jp": "建材の製造1　クリンカーを作る",
-    "zh_cn": "建材制造1　生产熟料"
+    "ja_jp": "石膏とリン酸",
+    "en_us": "Gypsum and phosphoric acid",
+    "zh_cn": "石膏与磷酸"
   },
   "guide.manufacturing_glass.step_1": {
     "en_us": "Superheat the brine batch in a stirred tank to recover borax and salt. Keep the salt for the brine loop.\n%s → %s",
@@ -2688,11 +2678,6 @@
     "en_us": "Filter the clarified water and extract the sludge separately. Recovered water can go back to factory processes.\n%s → %s",
     "ja_jp": "清澄水をろ過し、汚泥を別に取り出します。回収した水は工場の工程へ戻せます。\n%s → %s",
     "zh_cn": "过滤澄清水并单独取出污泥，回收的水可返回工厂工序。\n%s → %s"
-  },
-  "guide.manufacturing_washwater.step_6": {
-    "en_us": "The collected sludge can join the existing clinker recipe. Keep the material moving from maintenance into building supplies.\n%s → %s",
-    "ja_jp": "集めた汚泥は既存のクリンカー配合へ入れられます。設備の清掃で出た素材を建材の製造へつなげます。\n%s → %s",
-    "zh_cn": "收集的污泥可加入已有熟料配方，将设备清理所得材料送往建材制造。\n%s → %s"
   },
   "guide.manufacturing_washwater.title": {
     "en_us": "Reclaiming wash water and sludge",
@@ -3750,9 +3735,9 @@
     "zh_cn": "燃烧室熄灭后补充燃料，等待气化炉重新升温。戴上护目镜可查看当前产量、按设备尺寸计算的额定上限及瓶颈。"
   },
   "entrained_gasifier.fuel_bucket": {
-    "en_us": "Right-click a Blaze Burner with a carbon monoxide–hydrogen mixture bucket to superheat it. The empty bucket is returned.",
-    "ja_jp": "一酸化炭素・水素混合気体入りバケツでブレイズバーナーを右クリックすると、超過熱になり空のバケツが戻ります。",
-    "zh_cn": "手持一氧化碳与氢气混合气体桶右击烈焰人燃烧室，可使它进入超热状态并返还空桶。"
+    "en_us": "Right-click a Blaze Burner with a hydrogen bucket to superheat it. The empty bucket is returned.",
+    "ja_jp": "水素入りバケツでブレイズバーナーを右クリックすると、超過熱になり空のバケツが戻ります。",
+    "zh_cn": "手持氢气桶右击烈焰人燃烧室，可使它进入超热状态并返还空桶。"
   },
   "entrained_gasifier.fuel_pipe": {
     "en_us": "For automatic refueling, use a pump and connect the gas pipe to a side or the bottom of the Blaze Burner.",

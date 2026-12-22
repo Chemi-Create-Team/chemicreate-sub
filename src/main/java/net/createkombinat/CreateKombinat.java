@@ -56,7 +56,6 @@ public class CreateKombinat {
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.createkombinat.event.PlantStructureEvents::unloaded);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.createkombinat.event.FacilityAchievements::tick);
         net.createkombinat.registry.CEWaterTreatment.register(modEventBus);
-        net.createkombinat.registry.CEBuildingMaterials.register(modEventBus);
         net.createkombinat.registry.CEElectrolysis.register(modEventBus);
         modEventBus.addListener(net.createkombinat.block.entity.HorizontalTankBlockEntity::registerCapabilities);
         modEventBus.addListener(net.createkombinat.block.entity.CryogenicTankBlockEntity::registerCapabilities);

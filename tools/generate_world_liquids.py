@@ -273,7 +273,6 @@ def generate():
     bucket_image('stainless_steel_bucket', stainless=True)
     write(ASSETS / 'models/item/state_stainless_bucket.json', {'parent': 'minecraft:item/generated',
           'textures': {'layer0': NS + 'item/stainless_steel_bucket', 'layer1': NS + 'item/state_liquid_fill'}})
-    bucket_image('water_gas_bucket', 0xBBD3DFDB)
     for entry in entries:
         name = entry['name']
         bucket = name + '_bucket'

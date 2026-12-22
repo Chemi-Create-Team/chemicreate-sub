@@ -5685,8 +5685,6 @@
     "height": 9,
     "components": [
       "borax",
-      "cement_clinker",
-      "ground_clinker",
       "gypsum",
       "phosphoric_acid_bucket",
       "stirred_tank"
@@ -5719,66 +5717,6 @@
             7,
             4,
             4
-          ]
-        }
-      },
-      {
-        "key": "step_2",
-        "target": [
-          5,
-          2,
-          5
-        ],
-        "process": {
-          "kind": "mixing",
-          "recipe": "create_kombinat:mixing/cement_clinker",
-          "offset": 32,
-          "width": 11,
-          "height": 8,
-          "machine": [
-            5,
-            2,
-            5
-          ],
-          "input": [
-            5,
-            2,
-            4
-          ],
-          "output": [
-            5,
-            2,
-            5
-          ]
-        }
-      },
-      {
-        "key": "step_3",
-        "target": [
-          4,
-          2,
-          5
-        ],
-        "process": {
-          "kind": "crushing",
-          "recipe": "create_kombinat:crushing/ground_clinker",
-          "offset": 64,
-          "width": 11,
-          "height": 6,
-          "machine": [
-            4,
-            2,
-            5
-          ],
-          "input": [
-            5,
-            4,
-            5
-          ],
-          "output": [
-            5,
-            1,
-            5
           ]
         }
       }
@@ -5946,36 +5884,6 @@
             7,
             4,
             4
-          ]
-        }
-      },
-      {
-        "key": "step_6",
-        "target": [
-          5,
-          2,
-          5
-        ],
-        "process": {
-          "kind": "mixing",
-          "recipe": "create_kombinat:mixing/cement_clinker_with_sludge",
-          "offset": 0,
-          "width": 11,
-          "height": 8,
-          "machine": [
-            5,
-            2,
-            5
-          ],
-          "input": [
-            5,
-            2,
-            4
-          ],
-          "output": [
-            5,
-            2,
-            5
           ]
         }
       }

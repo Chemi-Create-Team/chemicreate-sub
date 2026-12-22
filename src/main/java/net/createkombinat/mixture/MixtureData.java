@@ -17,7 +17,7 @@ public record MixtureData(Map<ResourceLocation, DataComponentPatch> components) 
         .map(MixtureData::new, MixtureData::components);
     public MixtureData {
         var sorted = new TreeMap<ResourceLocation, DataComponentPatch>();
-        components.forEach((id, patch) -> { if (!patch.isEmpty()) sorted.put(Objects.requireNonNull(id), Objects.requireNonNull(patch)); });
+        components.forEach((id, patch) -> { if (!patch.isEmpty()) sorted.put(net.createkombinat.registry.LegacyIdMigration.gasComponentId(Objects.requireNonNull(id)), Objects.requireNonNull(patch)); });
         components = Collections.unmodifiableMap(sorted);
     }
     public MixtureData forContents(MixtureContents contents) {
