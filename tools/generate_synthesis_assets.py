@@ -21,17 +21,6 @@ def cartridge(name, bed, highlight, rim):
     image.save(TEXTURES / (name + '.png'))
 
 
-def wax():
-    image = Image.new('RGBA', (16, 16))
-    draw = ImageDraw.Draw(image)
-    draw.polygon([(2, 8), (8, 4), (13, 6), (14, 10), (8, 14), (2, 12)], '#756954')
-    draw.polygon([(3, 8), (8, 5), (12, 6), (13, 9), (8, 12), (3, 11)], '#d8c699')
-    draw.polygon([(3, 8), (8, 5), (12, 6), (7, 9)], '#eee0b5')
-    draw.polygon([(7, 9), (12, 6), (13, 9), (8, 12)], '#b9a475')
-    draw.line([(4, 9), (6, 9)], fill='#f6e7c4')
-    image.save(TEXTURES / 'paraffin_wax.png')
-
-
 def alloy():
     image = Image.new('RGBA', (16, 16))
     draw = ImageDraw.Draw(image)
@@ -47,7 +36,6 @@ if __name__ == '__main__':
     cartridge('iron_ft_catalyst_core', '#744b3f', '#c3835d', '#aca38d')
     cartridge('cobalt_ft_catalyst_core', '#385c79', '#78afc8', '#c49450')
     cartridge('zsm5_catalyst_core', '#725176', '#c3a4c6', '#b9b18a')
-    wax()
     bucket('synthetic_crude_oil', '#524333', '#9e8364')
     bucket('ft_offgas', '#9aa673', '#cdd3a8')
     bucket('synthetic_naphtha', '#cfb173', '#f0d694')

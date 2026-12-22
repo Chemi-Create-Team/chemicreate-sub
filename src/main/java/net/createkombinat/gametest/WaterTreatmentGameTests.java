@@ -4,8 +4,6 @@ import com.simibubi.create.AllBlocks;
 import com.simibubi.create.content.fluids.pipes.FluidPipeBlock;
 import com.simibubi.create.content.fluids.tank.FluidTankBlockEntity;
 import com.simibubi.create.content.kinetics.motor.CreativeMotorBlockEntity;
-import com.simibubi.create.content.kinetics.press.PressingRecipe;
-import com.simibubi.create.content.processing.burner.BlazeBurnerBlock;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 import com.simibubi.create.foundation.blockEntity.behaviour.filtering.FilteringBehaviour;
 import net.createkombinat.CreateKombinat;
@@ -70,37 +68,13 @@ public final class WaterTreatmentGameTests {
         return amount;
     }
 
-    @GameTest(template = "test_reactor", batch = "resin")
-    public static void resinPelletsMakeHeatResistantGaskets(GameTestHelper h) {
-        BlockPos resin = new BlockPos(3, 3, 5);
-        var mixer = vessel(h, resin);
-        for (int cycle = 0; cycle < 2; cycle++) {
-            h.assertTrue(fluids(h, resin).fill(new FluidStack(Fluids.WATER, 250), EXECUTE) == 250, "Water enters the mixer");
-            reagent(h, mixer, CEItems.POLYPROPYLENE.get());
-            reagent(h, mixer, CEItems.POLYPROPYLENE.get());
-            h.assertTrue(mixer.itemPort().insertItem(1, new ItemStack(Items.QUARTZ), false).isEmpty()
-                && mixer.itemPort().insertItem(2, new ItemStack(Items.CALCITE), false).isEmpty(), "The stirred vessel takes both mineral fillers");
-            if (cycle == 0) {
-                run(mixer, 150);
-                h.assertTrue(mixer.status().equals("heat") && solids(mixer, CEItems.FLAME_RETARDANT_PELLET.get()) == 0,
-                    "Solid feed and water wait for burner heat");
-                h.setBlock(resin.below(), AllBlocks.BLAZE_BURNER.getDefaultState()
-                    .setValue(BlazeBurnerBlock.HEAT_LEVEL, BlazeBurnerBlock.HeatLevel.KINDLED));
-            }
-            run(mixer, 150);
-            h.assertTrue(solids(mixer, CEItems.FLAME_RETARDANT_PELLET.get()) == 4 * (cycle + 1)
-                && solids(mixer, CEItems.POLYPROPYLENE.get()) == 0, "The mixer makes one batch of pellets");
-        }
-
+    @GameTest(template = "test_reactor")
+    public static void equipmentUsesSyntheticRubberSheets(GameTestHelper h) {
         var recipes = h.getLevel().getRecipeManager();
-        var press = (PressingRecipe) recipes.byKey(CreateKombinat.location("pressing/heat_resistant_gasket")).orElseThrow().value();
-        h.assertTrue(press.getIngredients().getFirst().test(CEItems.FLAME_RETARDANT_PELLET.toStack()), "A Create Mechanical Press can process the pellets");
-        var gasket = press.getResultItem(h.getLevel().registryAccess());
-        h.assertTrue(gasket.is(CEItems.HEAT_RESISTANT_GASKET.get()) && gasket.getCount() == 2, "Each pellet makes two gaskets");
-        for (String id : new String[] {"centrifugal_compressor", "high_voltage_conductor"}) {
+        for (String id : new String[] {"centrifugal_compressor", "reciprocating_compressor", "reciprocating_cylinder"}) {
             var recipe = recipes.byKey(CreateKombinat.location(id)).orElseThrow().value();
-            h.assertTrue(recipe.getIngredients().stream().anyMatch(ingredient -> ingredient.test(gasket) && ingredient.test(CEItems.RUBBER_GASKET.toStack())),
-                id + " accepts both gasket items in the same slot");
+            h.assertTrue(recipe.getIngredients().stream().anyMatch(ingredient -> ingredient.test(CEItems.SYNTHETIC_RUBBER_SHEET.toStack())),
+                id + " accepts synthetic rubber sheets");
         }
         h.succeed();
     }

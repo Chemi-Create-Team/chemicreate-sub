@@ -369,7 +369,7 @@ shaped('empty_waste_canister', [' S ', 'S S', ' S '], {'S': 'stainless_steel_she
 shaped('tungsten_divertor_cassette', ['TTT', 'CBC', 'SSS'], {'T': 'fusion_divertor', 'C': 'create:copper_sheet', 'B': 'fusion_reinforced_casing', 'S': 'stainless_steel_sheet'})
 shaped('cooling_tower_shell', ['SSS', 'SIS', 'SSS'], {'S': 'minecraft:stone', 'I': 'minecraft:iron_ingot'}, 8)
 shaped('cooling_tower_basin', ['SSS', 'SWS', 'SSS'], {'S': 'cooling_tower_shell', 'W': 'minecraft:water_bucket'}, 8)
-shaped('cooling_tower_fill', ['IRI', 'R R', 'IRI'], {'I': 'minecraft:iron_bars', 'R': 'industrial_resin'}, 8)
+shaped('cooling_tower_fill', ['IRI', 'R R', 'IRI'], {'I': 'minecraft:iron_bars', 'R': 'polypropylene'}, 8)
 shaped('cooling_tower_distributor', [' P ', 'PBP', ' P '], {'P': 'create:fluid_pipe', 'B': 'create:brass_sheet'}, 4)
 shaped('natural_draft_cooling_tower', ['ETE', 'RCR', 'SWS'], {'E': 'create:electron_tube', 'T': 'create:fluid_tank', 'R': 'minecraft:redstone', 'C': 'create:brass_casing', 'S': 'stainless_steel_sheet', 'W': 'cooling_tower_basin'})
 shaped('vitrification_melter', ['CEC', 'SPS', 'SRS'], {'C': 'create:copper_sheet', 'E': 'create:electron_tube', 'S': 'stainless_steel_sheet', 'P': 'vitrification_electrode', 'R': 'minecraft:redstone'})

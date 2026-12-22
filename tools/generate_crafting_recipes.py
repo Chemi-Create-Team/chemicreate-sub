@@ -20,7 +20,7 @@ def tag(id): return {'tag': id}
 
 
 STEEL = item('stainless_steel_block'); STAINLESS_INGOT = tag('c:ingots/stainless_steel'); STAINLESS = tag('c:plates/stainless_steel'); PRECISION = item('create:precision_mechanism')
-TUBE = item('create:electron_tube'); GASKET = tag(NS + 'industrial_gaskets'); BARS = item('minecraft:iron_bars'); IRON_SHEET = item('create:iron_sheet')
+TUBE = item('create:electron_tube'); GASKET = item('synthetic_rubber_sheet'); BARS = item('minecraft:iron_bars'); IRON_SHEET = item('create:iron_sheet')
 AL, NI, CR, MO = (tag('c:ingots/' + m) for m in ('aluminum', 'nickel', 'chromium', 'molybdenum'))
 
 BASIC = {}
@@ -38,7 +38,7 @@ MIDDLE = {
     'fluid_heat_exchanger': (['SPS', 'PCP', 'SPS'], {'S': STAINLESS, 'P': item('stainless_steel_pipe'), 'C': item('create:copper_sheet')}, 1),
     # A gas tank's shell in a steel container frame.
     # An industrial resin body with a precision mechanism and a brass sheet for the actuator; the panel is a brass-framed board around a tube, a precision mechanism and a sight glass.
-    'smart_control_pipe': ([' M ', 'BRB', ' P '], {'M': PRECISION, 'B': item('create:brass_sheet'), 'R': item('industrial_resin'), 'P': item('create:fluid_pipe')}, 1),
+    'smart_control_pipe': ([' M ', 'BRB', ' P '], {'M': PRECISION, 'B': item('create:brass_sheet'), 'R': item('polypropylene'), 'P': item('create:fluid_pipe')}, 1),
     'instrument_panel': (['BBB', 'GMT', 'IR '], {'B': item('create:brass_sheet'), 'G': item('minecraft:glass_pane'), 'M': PRECISION, 'T': TUBE, 'I': item('create:brass_ingot'), 'R': item('minecraft:redstone')}, 1),
     'pressure_reducing_valve': ([' B ', 'PVP', ' S '], {'B': item('create:brass_sheet'), 'P': item('stainless_steel_pipe'), 'V': item('create:fluid_valve'), 'S': STAINLESS}, 1),
     'ammonia_separator': (['SPS', 'PTP', 'SPS'], {'S': STAINLESS, 'P': item('create:fluid_pipe'), 'T': item('create:fluid_tank')}, 1),

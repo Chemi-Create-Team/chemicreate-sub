@@ -171,7 +171,7 @@ ICONS = {
     ),
 }
 
-WOOL, PLASTIC = {'item': 'minecraft:white_wool'}, {'item': NS + 'plastic_sheet'}
+WOOL, PLASTIC = {'item': 'minecraft:white_wool'}, {'item': NS + 'polyethylene'}
 RECIPES = {
     'protective_cap': (['WWW', 'WPW'], {'W': WOOL, 'P': PLASTIC}),
     'protective_coat': (['W W', 'WTW', 'WPW'], {'W': WOOL, 'P': PLASTIC, 'T': {'item': 'minecraft:blue_dye'}}),

@@ -1,5 +1,6 @@
 package net.createkombinat.gametest;
 
+import com.george_vi.electroenergetics.CEERegistries;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.content.fluids.spout.FillingBySpout;
 import com.simibubi.create.content.processing.basin.BasinBlockEntity;
@@ -16,14 +17,14 @@ import net.createkombinat.item.SprayToolItem;
 import net.createkombinat.registry.CEChlorAlkali;
 import net.createkombinat.registry.CEFluids;
 import net.createkombinat.registry.CEItems;
-import net.createkombinat.registry.CEMetals;
 import net.createkombinat.registry.CEPetroFluids;
 import net.createkombinat.registry.CEPortableTools;
 import net.createkombinat.registry.CEProcessFluids;
 import net.createkombinat.registry.CESharedChemicals;
-import net.createkombinat.registry.CETransmission;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.InteractionHand;
@@ -111,7 +112,7 @@ public final class DownstreamMaterialsGameTests {
     }
 
     @GameTest(template = "test_fractionation")
-    public static void cumeneAndMethanolSupplyPhenolicBoards(GameTestHelper h) {
+    public static void cumeneAndMethanolSupplyChemicalFeedstocks(GameTestHelper h) {
         var cumeneTower = tower(h, new BlockPos(4, 3, 4), CEItems.CUMENE_CATALYST_CORE.toStack(), false);
         fill(h, ReactionTowerGameTests.port(cumeneTower), stack(CEProcessFluids.BENZENE.get(), 140));
         fill(h, ReactionTowerGameTests.port(cumeneTower), stack(CEPetroFluids.PROPYLENE.get(), 100));
@@ -126,29 +127,18 @@ public final class DownstreamMaterialsGameTests {
         fill(h, ReactionTowerGameTests.port(separator), liquor);
         fill(h, ReactionTowerGameTests.port(separator), stack(CESharedChemicals.SULFURIC_ACID.get(), 50));
         separator.process(110);
-        var phenol = take(h, ReactionTowerGameTests.port(separator), CEProcessFluids.PHENOL.get(), 150);
+        take(h, ReactionTowerGameTests.port(separator), CEProcessFluids.PHENOL.get(), 150);
         take(h, ReactionTowerGameTests.port(separator), CEProcessFluids.ACETONE.get(), 100);
 
         fill(h, ReactionTowerGameTests.port(oxidizer), stack(CEProcessFluids.METHANOL.get(), 250));
         fill(h, ReactionTowerGameTests.port(oxidizer), stack(CEFluids.OXYGEN_GAS.get(), 100));
         oxidizer.process(100);
-        var formaldehyde = take(h, ReactionTowerGameTests.port(oxidizer), CEProcessFluids.FORMALDEHYDE_SOLUTION.get(), 250);
-        var vessel = vessel(h, new BlockPos(19, 3, 4));
-        var port = vessel.port(Direction.NORTH);
-        fill(h, port, phenol);
-        fill(h, port, formaldehyde);
-        tick(vessel);
-        take(h, port, net.createkombinat.thermal.FluidForm.WARM_WATER, 100);
-        var resin = take(h, vessel.itemPort(), CEItems.PHENOLIC_RESIN.get(), 4);
-        var pressing = recipe(h, "pressing/phenolic_board");
-        h.assertTrue(pressing.getIngredients().getFirst().test(resin)
-            && pressing.getResultItem(h.getLevel().registryAccess()).is(CEItems.PHENOLIC_BOARD.get()),
-            "The produced resin is accepted by the native press recipe for a phenolic board");
+        take(h, ReactionTowerGameTests.port(oxidizer), CEProcessFluids.FORMALDEHYDE_SOLUTION.get(), 250);
         h.succeed();
     }
 
     @GameTest(template = "test_fractionation")
-    public static void solventIsRecoveredAndCoatingFitsRealTransmissionHardware(GameTestHelper h) {
+    public static void solventIsRecovered(GameTestHelper h) {
         var vessel = vessel(h, new BlockPos(4, 3, 4));
         var port = vessel.port(Direction.NORTH);
         fill(h, port, stack(CEProcessFluids.BENZENE.get(), 400));
@@ -161,37 +151,61 @@ public final class DownstreamMaterialsGameTests {
         insert(h, basin.getInputInventory(), new ItemStack(Items.SPRUCE_LOG, 2));
         var extraction = recipe(h, "mixing/solvent_resin_extraction");
         h.assertTrue(BasinRecipe.apply(basin, extraction) && BasinRecipe.apply(basin, extraction),
-            "The native mixer extracts resin twice from the chlorinated solvent");
-        take(h, basin.getOutputInventory(), CEItems.INDUSTRIAL_RESIN.get(), 2);
+            "The native mixer recovers solvent twice");
         var recovered = take(h, basin.getTanks().getSecond().getCapability(), CEProcessFluids.RECOVERED_SOLVENT.get(), 300);
         fill(h, basin.inputTank.getCapability(), recovered);
         insert(h, basin.getInputInventory(), new ItemStack(Items.SPRUCE_LOG));
         h.assertTrue(BasinRecipe.apply(basin, extraction), "Recovered solvent qualifies for the same extraction");
 
-        insert(h, vessel.itemPort(), CEChlorAlkali.PVC.toStack());
-        insert(h, vessel.itemPort(), CEItems.PHOSPHATE_COMPOUND.toStack());
-        fill(h, port, stack(Fluids.WATER, 250));
-        tick(vessel);
-        var pellets = take(h, vessel.itemPort(), CEItems.FLAME_RETARDANT_PELLET.get(), 4);
+        h.succeed();
+    }
 
-        var coatingPos = new BlockPos(14, 3, 4);
-        var coatingBasin = basin(h, coatingPos);
-        h.setBlock(coatingPos.below(), AllBlocks.BLAZE_BURNER.getDefaultState()
-            .setValue(BlazeBurnerBlock.HEAT_LEVEL, BlazeBurnerBlock.HeatLevel.KINDLED));
-        coatingBasin.tick();
-        insert(h, coatingBasin.getInputInventory(), pellets.copyWithCount(1));
-        insert(h, coatingBasin.getInputInventory(), CEItems.PHENOLIC_RESIN.toStack());
-        insert(h, coatingBasin.getInputInventory(), CEMetals.CHROMIUM_OXIDE.toStack());
-        h.assertTrue(BasinRecipe.apply(coatingBasin, recipe(h, "mixing/heat_resistant_coating")),
-            "The new pellets feed the heated coating recipe");
-        var coating = take(h, coatingBasin.getOutputInventory(), CEItems.HEAT_RESISTANT_COATING.get(), 2);
-        var deploying = recipe(h, "deploying/fire_resistant_conductor");
-        h.assertTrue(deploying.getIngredients().stream().anyMatch(ingredient -> ingredient.test(coating))
-            && deploying.getResultItem(h.getLevel().registryAccess()).is(CETransmission.FIRE_RESISTANT_CONDUCTOR.get()),
-            "Create's deployer uses the coating to produce the conductor");
-        recipe(h, "fire_resistant_cable");
-        h.assertTrue(CETransmission.fireResistantWire().getMaxTemperature() > CETransmission.wire().getMaxTemperature(),
-            "The cable has greater heat tolerance in the actual transmission simulation");
+    @GameTest(template = "test_reactor")
+    public static void retiredCablesResolveToCee(GameTestHelper h) {
+        var spool = com.george_vi.electroenergetics.CEEItems.HEAVILY_INSULATED_WIRE_SPOOL.get();
+        var wire = com.george_vi.electroenergetics.CEEWireTypes.HEAVILY_INSULATED.get();
+        for (String namespace : new String[] {CreateKombinat.MOD_ID, "create_heavy_indusstry", "create_refinery_n_reactors"}) {
+            for (String path : new String[] {"high_voltage_cable", "fire_resistant_cable"}) {
+                var retiredCable = ResourceLocation.fromNamespaceAndPath(namespace, path);
+                h.assertTrue(BuiltInRegistries.ITEM.get(retiredCable) == spool,
+                    "Saved cable reels resolve to CEE's heavily insulated spool: " + retiredCable);
+                h.assertTrue(CEERegistries.WIRE_TYPE.get(retiredCable) == wire,
+                    "Saved installed wires resolve to CEE's heavily insulated type: " + retiredCable);
+                var tag = new net.minecraft.nbt.CompoundTag();
+                tag.putString("id", retiredCable.toString());
+                tag.putInt("count", 1);
+                h.assertTrue(ItemStack.parseOptional(h.getLevel().registryAccess(), tag).is(spool),
+                    "Old spool stacks deserialize: " + retiredCable);
+            }
+        }
+        h.succeed();
+    }
+
+    @GameTest(template = "test_reactor")
+    public static void retiredMaterialsResolveToRemainingItems(GameTestHelper h) {
+        var replacements = java.util.Map.of(
+            "industrial_resin", CEItems.POLYPROPYLENE.get(),
+            "plastic_sheet", CEItems.POLYETHYLENE.get(),
+            "rubber_gasket", CEItems.SYNTHETIC_RUBBER_SHEET.get(),
+            "heat_resistant_gasket", CEItems.SYNTHETIC_RUBBER_SHEET.get(),
+            "flame_retardant_pellet", CEItems.POLYPROPYLENE.get(),
+            "paraffin_wax", Items.HONEYCOMB,
+            "phenolic_resin", CEItems.POLYPROPYLENE.get(),
+            "phenolic_board", CEItems.POLYPROPYLENE.get());
+        for (String namespace : new String[] {CreateKombinat.MOD_ID, "create_heavy_indusstry", "create_refinery_n_reactors"}) {
+            replacements.forEach((path, item) -> {
+                var retired = ResourceLocation.fromNamespaceAndPath(namespace, path);
+                var tag = new net.minecraft.nbt.CompoundTag();
+                tag.putString("id", retired.toString());
+                tag.putInt("count", 3);
+                var stack = ItemStack.parseOptional(h.getLevel().registryAccess(), tag);
+                h.assertTrue(stack.is(item) && stack.getCount() == 3, "Saved materials resolve: " + retired);
+            });
+        }
+        h.assertTrue(recipe(h, "smart_control_pipe").getIngredients().stream().anyMatch(i -> i.test(CEItems.POLYPROPYLENE.toStack())),
+            "Smart control pipes use polypropylene");
+        h.assertTrue(recipe(h, "leather_from_polymers").getIngredients().stream().anyMatch(i -> i.test(CEItems.POLYETHYLENE.toStack())),
+            "Leather uses polyethylene");
         h.succeed();
     }
 

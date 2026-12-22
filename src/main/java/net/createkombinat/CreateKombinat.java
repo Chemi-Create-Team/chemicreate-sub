@@ -62,7 +62,6 @@ public class CreateKombinat {
         modEventBus.addListener(net.createkombinat.block.entity.CryogenicTankBlockEntity::registerCapabilities);
         net.createkombinat.registry.CEReactor.register(modEventBus);
         net.createkombinat.registry.CEHeating.register(modEventBus);
-        net.createkombinat.registry.CETransmission.register(modEventBus);
         net.createkombinat.registry.CEDistillation.register(modEventBus);
         modEventBus.addListener(net.createkombinat.block.entity.FractionatingColumnBlockEntity::registerCapabilities);
         modEventBus.addListener(net.createkombinat.block.entity.ReactorMachineBlockEntity::registerCapabilities);

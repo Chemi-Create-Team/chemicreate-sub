@@ -12,10 +12,6 @@
   ],
   "results": [
     {
-      "id": "create_kombinat:industrial_resin",
-      "count": 1
-    },
-    {
       "id": "create_kombinat:recovered_solvent",
       "amount": 150
     }

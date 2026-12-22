@@ -23,7 +23,7 @@ TEMPLATES = {
     'cold_box': ('template/helium_cold_box', (4, 2, 3), (4, 3, 3), (4, 1, 3)),
 }
 RETIRED = {
-    'acid_products', 'rubber_mixing', 'industrial_resin', 'synthetic_leather', 'industrial_glass',
+    'acid_products', 'rubber_mixing', 'synthetic_leather', 'industrial_glass',
     'sulfuric_acid', 'metal_refining', 'chlor_alkali', 'blasting', 'steelmaking',
     'chlor_alkali_products', 'ammonia_refrigeration', 'chilled_brine', 'antifreeze',
 }
@@ -92,21 +92,6 @@ def simple_units():
     from generate_absorption_tower import ring
     for y in range(1, 7): ring(scene, 4, y, 4)
     units['absorber'] = (scene, (4, 1, 4), (5, 1, 4), (3, 1, 4))
-
-    scene = ponder.Structure(11, 9)
-    scene.reactor(5, 2, 5, 'stirred', 3, burners=((0, 0),), windows=True)
-    scene.block(3, 2, 5, 'create:andesite_funnel', facing='west', extracting='false', waterlogged='false')
-    scene.block(7, 2, 5, 'create:andesite_funnel', facing='east', extracting='true', waterlogged='false')
-    scene.block(8, 1, 5, 'create:depot')
-    pipe(scene, 4, 2, 3, 'north', 'south')
-    motor_pump(scene, 4, 2, 2, 'south', drive_forward=True)
-    scene.block(4, 2, 1, 'create:fluid_tank', bottom='true', top='true', shape='window')
-    pipe(scene, 4, 5, 4, 'up', 'down')
-    scene.pump(4, 6, 4, 'up')
-    scene.block(3, 6, 4, 'create:cogwheel', axis='y', waterlogged='false')
-    scene.block(3, 5, 4, 'create:creative_motor', facing='up')
-    scene.block(4, 7, 4, NS + 'gas_holder', axis='y', bottom='true', top='true', shape='plain')
-    units['resin_vessel'] = (scene, (4, 2, 4), (3, 2, 5), (7, 2, 5))
 
     scene = ponder.Structure(11, 7)
     scene.reactor(5, 2, 5, 'stirred', 3, windows=True)
@@ -289,8 +274,6 @@ def column_unit(height,air):
 
 
 def unit_key(stage):
-    if stage['recipe'] == NS + 'pressure_reaction/flame_retardant_pellet':
-        return 'resin_vessel'
     if stage['recipe'] == NS + 'pressure_reaction/prepare_slime_coolant':
         return 'liquid_vessel'
     return 'column:'+stage['recipe'] if stage['kind']=='column' else stage['kind']
@@ -450,28 +433,24 @@ route('petrochemical_feedstocks', ('Polymers 1 — oil to separated feedstocks',
     step('column', 'process:separate_olefins', 'Separate the cold olefins into ethylene and propylene. These feeds continue to the second chapter of this polymer family.', '冷却済みのオレフィンをエチレンとプロピレンへ分けます。この系列の次の章で、樹脂と成形品へ進みます。', '把冷烯烃分为乙烯和丙烯，接着在本系列下一章制成树脂和成型品。'),
 ], family='polymers')
 
-route('polymers', ('Polymers 2 — pellets, resin and finished products', '樹脂の製造2　樹脂粒から成形品まで', '树脂制造2　树脂粒到成品'),
-    ['molten_polyethylene_bucket', 'molten_polypropylene_bucket', 'polyethylene', 'polypropylene', 'plastic_sheet', 'industrial_resin', 'industrial_glass'], [
+route('polymers', ('Polymers 2 — polymer pellets', '樹脂の製造2　樹脂粒の製造', '树脂制造2　树脂粒的制造'),
+    ['molten_polyethylene_bucket', 'molten_polypropylene_bucket', 'polyethylene', 'polypropylene'], [
     step('heating', None, 'Heat ordinary ethylene or propylene in a stirred tank to 480 K before polymerization.', '通常のエチレンかプロピレンをふた付き槽で480 Kまで加熱して重合します。', '在带盖槽内将普通乙烯或丙烯加热至480 K后聚合。', None),
     step('catalytic', 'process:polymerize_ethylene', "Load a polymerization catalyst into a reaction tower's baskets and collect molten polyethylene from the bottom layer.", '反応塔のバスケットに重合触媒を入れ、溶融ポリエチレンを最下段から回収します。', '向反应塔的篮中装入聚合催化剂，从底层回收熔融聚乙烯。'),
     step('catalytic', 'process:polymerize_propylene', 'The matching propylene feed gives molten polypropylene in the same type of equipment. Keep the two production batches separate.', '対応するプロピレン原料では、同じ形式の設備で溶融ポリプロピレンを作れます。2種類の製造バッチを分けて扱います。', '丙烯原料可在同类设备中制得熔融聚丙烯，两种批次分别处理。'),
     step('mixing', 'mixing/polyethylene_from_melt', 'Quench the polyethylene melt with water in a basin and recover the warm water alongside the solid polymer.', '鉢でポリエチレンの溶融物を水と混ぜ、固形の樹脂と温排水を回収します。', '在工作盆中用水冷却聚乙烯熔体，回收固体树脂与温排水。'),
     step('mixing', 'mixing/polypropylene_from_melt', 'Process polypropylene melt through its matching quench recipe.', 'ポリプロピレンの溶融物も、対応する冷却レシピで樹脂粒にします。', '聚丙烯熔体也用相应冷却配方制成树脂粒。'),
-    step('pressing', 'pressing/plastic_sheet_from_polyethylene', 'Place the solid polymer on a depot under a powered Mechanical Press. Either polymer has its own plastic-sheet recipe.', '樹脂粒を駆動したメカニカルプレスの下のデポへ載せます。どちらの樹脂からも、対応レシピでプラスチック板を作れます。', '把树脂粒放在有动力的机械压力机下方置物台，两种树脂各有塑料板配方。'),
-    step('mixing', 'mixing/industrial_resin', 'Combine both solid polymers with lubricating oil to make industrial resin.', '2種類の固形樹脂と潤滑油を混ぜ、工業用樹脂にします。', '将两种固体树脂与润滑油混合制成工业树脂。'),
-    step('crafting', 'industrial_glass', 'Use industrial resin with glass to make industrial glass. Plastic sheets from this family also supply coated floors.', '工業用樹脂とガラスから工業用ガラスを作ります。この系列のプラスチック板は防食床にも使います。', '用工业树脂和玻璃制造工业玻璃，本系列的塑料板也用于防腐地板。'),
 ], family='polymers')
 
 route('rubber', ('Making rubber and flexible products', '合成ゴムから柔らかい製品を作る', '合成橡胶与柔性制品'),
-    ['synthetic_rubber', 'synthetic_rubber_sheet', 'rubber_gasket'], [
+    ['synthetic_rubber', 'synthetic_rubber_sheet'], [
     step('vessel', 'pressure_reaction/synthetic_latex', 'Send butadiene and styrene (or ethylene and propylene) with water to a heated stirred tank. Run the stirrer to get milky synthetic latex.', 'ブタジエンとスチレン（またはエチレンとプロピレン）、水を加熱した撹拌槽へ送ります。撹拌して乳白色の合成ラテックスを作ります。', '把丁二烯与苯乙烯（或乙烯与丙烯）及水送入加热搅拌槽，搅拌得到乳白色合成胶乳。'),
     step('vessel', 'pressure_reaction/latex_coagulation', 'Mix the latex with brine in a stirred tank. It coagulates into raw synthetic rubber, and water comes out.', '撹拌槽でラテックスと塩水を混ぜます。凝固して合成生ゴムができ、水も出ます。', '在搅拌槽中把胶乳与盐水混合，凝固成合成生橡胶并产出水。'),
     step('pressing', 'compacting/synthetic_rubber_sheet', 'Press 2 raw synthetic rubber with sulfur dust in a heated basin under a press to get 8 rubber sheets. A sheet replaces dried kelp 1:1 in belts, funnels, tunnels, spouts and pulleys.', '加熱した鉢で、合成生ゴム2個と硫黄粉をプレスし、合成ゴムシート8枚にします。シートは乾燥した昆布の代わりに1:1で、ベルト・ファンネル・トンネル・注ぎ口・プーリーに使えます。', '在加热的盆中用压力机压制2个合成生橡胶和硫粉，得到8片合成橡胶片。橡胶片可按1:1代替干海带，用于传送带、漏斗、隧道、注液口和滑轮。'),
     step('crafting', 'kelp_alternatives/belt_connector', 'Craft belt connectors from rubber sheets. Dried kelp still works as well.', '合成ゴムシートからベルトコンベアを作ります。乾燥した昆布も使えます。', '用合成橡胶片制作传送带，干海带同样可用。'),
     step('vessel', 'pressure_reaction/synthetic_rubber', 'Send separated ethylene, propylene and sulfur to a heated impeller vessel. Drive its bottom centre and extract the cured rubber through a funnel.', '分離したエチレン・プロピレンと硫黄を、加熱した撹拌槽へ送ります。底面中央を駆動し、合成ゴムをファンネルで取り出します。', '将分离出的乙烯、丙烯与硫送入加热搅拌槽，驱动底部中心，经漏斗取出合成橡胶。'),
-    step('crafting', 'rubber_gasket', 'Turn the solid rubber into gaskets for the existing fluid equipment.', '固形のゴムをガスケットに加工し、既存の流体設備へ使います。', '把固体橡胶加工成流体设备所用密封垫。'),
     step('crafting', 'belt_connector_from_synthetic_rubber', 'The rubber also supplies Create belt connectors, connecting this production line to ordinary factory transport.', '合成ゴムからCreateのベルトコンベアも製作でき、工場の搬送設備へつなげられます。', '合成橡胶也能制作Create传送带，供工厂运输使用。'),
-    step('crafting', 'leather_from_polymers', 'Combine the plastic sheet, rubber and string through the existing leather recipe. This finishes the shared plastic/rubber material chain.', '既存の革レシピで、プラスチック板・ゴム・糸を組み合わせます。樹脂とゴムの製造ラインが革につながります。', '按已有皮革配方组合塑料板、橡胶与线，完成塑料和橡胶到皮革的制造链。'),
+    step('crafting', 'leather_from_polymers', 'Combine polyethylene, rubber and string through the existing leather recipe. This finishes the shared plastic/rubber material chain.', '既存の革レシピで、ポリエチレン・ゴム・糸を組み合わせます。樹脂とゴムの製造ラインが革につながります。', '按已有皮革配方组合聚乙烯、橡胶与线，完成塑料和橡胶到皮革的制造链。'),
 ])
 
 route('pvc', ('From chlorine and ethylene to PVC', '塩素とエチレンからPVCを作る', '从氯和乙烯制成PVC'),
@@ -620,13 +599,6 @@ route('liquid_helium', ('From recovered helium to liquid-helium circulation', '�
 route('carbon_oxides', ('Recover carbon monoxide and make carbon dioxide', '一酸化炭素を回収して二酸化炭素を作る', '回收一氧化碳并制取二氧化碳'),
     ['gas_holder', 'oxidation_catalyst'], [
     step('catalytic', 'process:oxidize_carbon_monoxide', 'Load an oxidation catalyst into a reaction tower. Supply CO and oxygen at a bottom-layer side and collect CO2 from the bottom layer.', '反応塔に酸化触媒を入れます。COと酸素を最下段の側面へ送り、CO2を最下段から回収します。', '向反应塔装入氧化催化剂，从底层侧面供给CO和氧气，从底层回收CO2。'),
-])
-
-route('resin_water_loop', ('Making Flame-Retardant Pellets and Heat-Resistant Gaskets', '難燃ペレットと耐熱パッキンを作る', '制造阻燃颗粒和耐热垫片'),
-    ['flame_retardant_pellet', 'heat_resistant_gasket'], [
-    step('vessel', 'pressure_reaction/flame_retardant_pellet', 'Run the 3×3 stirred tank at 32 RPM or more. Heat a bottom corner with a Blaze Burner and extract pellets with a funnel.', '3×3の撹拌槽を32 RPM以上で回し、底面の隅をブレイズバーナーで加熱します。ペレットはファンネルで取り出します。', '以至少32 RPM驱动3×3搅拌槽，用烈焰人燃烧室加热底角，用漏斗取出颗粒。'),
-    step('pressing', 'pressing/heat_resistant_gasket'),
-    step('crafting', 'high_voltage_conductor'),
 ])
 
 route('slime_coolant', ('Making slime coolant', 'スライム冷却液を作る', '制备史莱姆冷却液'),

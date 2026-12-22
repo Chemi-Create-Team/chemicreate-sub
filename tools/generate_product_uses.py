@@ -59,7 +59,7 @@ def soap():
 
 
 def textures():
-    for metal, ingot in SHEETS.items(): recolour('plastic_sheet', palette(ingot), f'{metal}_sheet')
+    for metal, ingot in SHEETS.items(): recolour('stainless_steel_sheet', palette(ingot), f'{metal}_sheet')
     recolour('asbestos_wrapped_electrode', palette('nickel_ingot'), 'nickel_electrode_plate')
     soap()
     write_powder_item('ammonium_sulfate')

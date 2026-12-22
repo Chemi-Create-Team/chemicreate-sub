@@ -4007,12 +4007,10 @@
       "createdieselgenerators:crude_oil_bucket",
       "createdieselgenerators:gasoline_bucket",
       "ethylene_bucket",
-      "industrial_resin",
       "lubricating_oil_bucket",
       "molten_polyethylene_bucket",
       "molten_polypropylene_bucket",
       "naphtha_bucket",
-      "plastic_sheet",
       "polyethylene",
       "polypropylene",
       "propylene_bucket"
@@ -4211,12 +4209,10 @@
       "createdieselgenerators:crude_oil_bucket",
       "createdieselgenerators:gasoline_bucket",
       "ethylene_bucket",
-      "industrial_resin",
       "lubricating_oil_bucket",
       "molten_polyethylene_bucket",
       "molten_polypropylene_bucket",
       "naphtha_bucket",
-      "plastic_sheet",
       "polyethylene",
       "polypropylene",
       "propylene_bucket"
@@ -4371,66 +4367,6 @@
             5
           ]
         }
-      },
-      {
-        "key": "step_6",
-        "target": [
-          5,
-          3,
-          5
-        ],
-        "process": {
-          "kind": "pressing",
-          "recipe": "create_kombinat:pressing/plastic_sheet_from_polyethylene",
-          "offset": 96,
-          "width": 11,
-          "height": 6,
-          "machine": [
-            5,
-            3,
-            5
-          ],
-          "input": [
-            5,
-            1,
-            5
-          ],
-          "output": [
-            5,
-            1,
-            5
-          ]
-        }
-      },
-      {
-        "key": "step_7",
-        "target": [
-          5,
-          2,
-          5
-        ],
-        "process": {
-          "kind": "mixing",
-          "recipe": "create_kombinat:mixing/industrial_resin",
-          "offset": 64,
-          "width": 11,
-          "height": 8,
-          "machine": [
-            5,
-            2,
-            5
-          ],
-          "input": [
-            5,
-            2,
-            4
-          ],
-          "output": [
-            5,
-            2,
-            5
-          ]
-        }
       }
     ]
   },
@@ -4440,7 +4376,6 @@
     "size": 11,
     "height": 9,
     "components": [
-      "rubber_gasket",
       "synthetic_rubber",
       "synthetic_rubber_sheet"
     ],
@@ -4592,36 +4527,6 @@
             7,
             4,
             4
-          ]
-        }
-      },
-      {
-        "key": "step_6",
-        "target": [
-          5,
-          1,
-          5
-        ],
-        "process": {
-          "kind": "crafting",
-          "recipe": "create_kombinat:rubber_gasket",
-          "offset": 64,
-          "width": 11,
-          "height": 4,
-          "machine": [
-            5,
-            1,
-            5
-          ],
-          "input": [
-            3,
-            1,
-            5
-          ],
-          "output": [
-            7,
-            1,
-            5
           ]
         }
       },
@@ -6516,109 +6421,6 @@
             5,
             2,
             4
-          ]
-        }
-      }
-    ]
-  },
-  {
-    "id": "manufacturing_resin_water_loop",
-    "family": "resin_water_loop",
-    "size": 11,
-    "height": 9,
-    "components": [
-      "flame_retardant_pellet",
-      "heat_resistant_gasket",
-      "stirred_tank"
-    ],
-    "steps": [
-      {
-        "key": "step_1",
-        "target": [
-          4,
-          2,
-          4
-        ],
-        "process": {
-          "kind": "vessel",
-          "recipe": "create_kombinat:pressure_reaction/flame_retardant_pellet",
-          "offset": 0,
-          "width": 11,
-          "height": 9,
-          "machine": [
-            4,
-            2,
-            4
-          ],
-          "input": [
-            3,
-            2,
-            5
-          ],
-          "output": [
-            7,
-            2,
-            5
-          ]
-        }
-      },
-      {
-        "key": "step_5",
-        "target": [
-          5,
-          3,
-          5
-        ],
-        "process": {
-          "kind": "pressing",
-          "recipe": "create_kombinat:pressing/heat_resistant_gasket",
-          "offset": 96,
-          "width": 11,
-          "height": 6,
-          "machine": [
-            5,
-            3,
-            5
-          ],
-          "input": [
-            5,
-            1,
-            5
-          ],
-          "output": [
-            5,
-            1,
-            5
-          ]
-        }
-      },
-      {
-        "key": "step_6",
-        "target": [
-          5,
-          1,
-          5
-        ],
-        "process": {
-          "kind": "crafting",
-          "recipe": "create_kombinat:high_voltage_conductor",
-          "offset": 128,
-          "width": 11,
-          "height": 4,
-          "machine": [
-            5,
-            1,
-            5
-          ],
-          "input": [
-            3,
-            1,
-            5
-          ],
-          "output": [
-            7,
-            1,
-            5
           ]
         }
       }

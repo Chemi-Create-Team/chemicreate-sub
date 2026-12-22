@@ -1,7 +1,7 @@
 {
   "display": {
     "icon": {
-      "id": "create_kombinat:plastic_sheet"
+      "id": "create_kombinat:polyethylene"
     },
     "title": {
       "translate": "advancement.create_kombinat.guide.plastic"
@@ -15,12 +15,12 @@
   },
   "parent": "create_kombinat:guide/stainless_steel",
   "criteria": {
-    "plastic_sheet": {
+    "polyethylene": {
       "trigger": "minecraft:inventory_changed",
       "conditions": {
         "items": [
           {
-            "items": "create_kombinat:plastic_sheet"
+            "items": "create_kombinat:polyethylene"
           }
         ]
       }
@@ -28,7 +28,7 @@
   },
   "requirements": [
     [
-      "plastic_sheet"
+      "polyethylene"
     ]
   ]
 }

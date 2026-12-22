@@ -62,6 +62,43 @@ public final class CELegacyIds {
         }
     }
 
+    private static void aliasRetiredMaterials(Registry<?> registry) {
+        if (!registry.key().equals(Registries.ITEM)) return;
+        var replacements = Map.of(
+            "industrial_resin", CreateKombinat.location("polypropylene"),
+            "plastic_sheet", CreateKombinat.location("polyethylene"),
+            "rubber_gasket", CreateKombinat.location("synthetic_rubber_sheet"),
+            "heat_resistant_gasket", CreateKombinat.location("synthetic_rubber_sheet"),
+            "flame_retardant_pellet", CreateKombinat.location("polypropylene"),
+            "paraffin_wax", ResourceLocation.withDefaultNamespace("honeycomb"),
+            "phenolic_resin", CreateKombinat.location("polypropylene"),
+            "phenolic_board", CreateKombinat.location("polypropylene"));
+        replacements.forEach((path, target) -> {
+            if (!registry.containsKey(target)) return;
+            for (String namespace : List.of(CreateKombinat.MOD_ID, PREVIOUS_MOD_ID, LegacyIdMigration.OLD_ID)) {
+                var retired = ResourceLocation.fromNamespaceAndPath(namespace, path);
+                if (!registry.containsKey(retired)) registry.addAlias(retired, target);
+            }
+        });
+    }
+
+    private static void aliasRetiredCables(Registry<?> registry) {
+        ResourceLocation target;
+        if (registry.key().equals(Registries.ITEM)) {
+            target = ResourceLocation.fromNamespaceAndPath("electroenergetics", "heavily_insulated_wire_spool");
+        } else if (registry == com.george_vi.electroenergetics.CEERegistries.WIRE_TYPE) {
+            target = ResourceLocation.fromNamespaceAndPath("electroenergetics", "heavily_insulated");
+        } else {
+            return;
+        }
+        if (!registry.containsKey(target)) return;
+        for (String namespace : List.of(CreateKombinat.MOD_ID, PREVIOUS_MOD_ID, LegacyIdMigration.OLD_ID)) {
+            for (String path : List.of("high_voltage_cable", "fire_resistant_cable")) {
+                registry.addAlias(ResourceLocation.fromNamespaceAndPath(namespace, path), target);
+            }
+        }
+    }
+
     private static void addAliases(RegisterEvent event) {
         Registry<?> registry = event.getRegistry();
         for (ResourceLocation id : registry.keySet()) {
@@ -70,6 +107,8 @@ public final class CELegacyIds {
         }
         for (var merged : MERGED.entrySet()) merge(registry, merged.getKey(), merged.getValue());
         for (String dyed : DYED_FLYWHEELS) merge(registry, dyed, "large_flywheel");
+        aliasRetiredCables(registry);
+        aliasRetiredMaterials(registry);
         var key = registry.key();
         // The retired resin pipe had its own block entity type; its stoneware replacement uses the material pipe one.
         var materialPipe = CreateKombinat.location("material_pipe");

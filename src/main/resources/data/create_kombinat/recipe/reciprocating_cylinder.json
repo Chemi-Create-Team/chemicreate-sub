@@ -11,7 +11,7 @@
       "item": "minecraft:iron_ingot"
     },
     "G": {
-      "tag": "create_kombinat:industrial_gaskets"
+      "item": "create_kombinat:synthetic_rubber_sheet"
     },
     "S": {
       "tag": "c:plates/stainless_steel"

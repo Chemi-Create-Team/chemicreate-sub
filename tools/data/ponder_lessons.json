@@ -2394,20 +2394,10 @@
     "ja_jp": "ポリプロピレンの溶融物も、対応する冷却レシピで樹脂粒にします。\n%s → %s",
     "zh_cn": "聚丙烯熔体也用相应冷却配方制成树脂粒。\n%s → %s"
   },
-  "guide.manufacturing_polymers.step_6": {
-    "en_us": "Place the solid polymer on a depot under a powered Mechanical Press. Either polymer has its own plastic-sheet recipe.\n%s → %s",
-    "ja_jp": "樹脂粒を駆動したメカニカルプレスの下のデポへ載せます。どちらの樹脂からも、対応レシピでプラスチック板を作れます。\n%s → %s",
-    "zh_cn": "把树脂粒放在有动力的机械压力机下方置物台，两种树脂各有塑料板配方。\n%s → %s"
-  },
-  "guide.manufacturing_polymers.step_7": {
-    "en_us": "Combine both solid polymers with lubricating oil to make industrial resin.\n%s → %s",
-    "ja_jp": "2種類の固形樹脂と潤滑油を混ぜ、工業用樹脂にします。\n%s → %s",
-    "zh_cn": "将两种固体树脂与润滑油混合制成工业树脂。\n%s → %s"
-  },
   "guide.manufacturing_polymers.title": {
-    "en_us": "Polymers 2 — pellets, resin and finished products",
-    "ja_jp": "樹脂の製造2　樹脂粒から成形品まで",
-    "zh_cn": "树脂制造2　树脂粒到成品"
+    "en_us": "Polymers 2 — polymer pellets",
+    "ja_jp": "樹脂の製造2　樹脂粒の製造",
+    "zh_cn": "树脂制造2　树脂粒的制造"
   },
   "guide.manufacturing_rubber.step_1": {
     "en_us": "Send butadiene and styrene (or ethylene and propylene) with water to a heated stirred tank. Run the stirrer to get milky synthetic latex.\n%s → %s",
@@ -2435,19 +2425,14 @@
     "zh_cn": "把分离出的乙烯、丙烯和硫送入加热的搅拌槽。转动搅拌器，用漏斗取出合成橡胶。\n%s → %s"
   },
   "guide.manufacturing_rubber.step_6": {
-    "en_us": "Turn the solid rubber into gaskets for the existing fluid equipment.\n%s → %s",
-    "ja_jp": "固形のゴムをガスケットに加工し、既存の流体設備へ使います。\n%s → %s",
-    "zh_cn": "把固体橡胶加工成流体设备所用密封垫。\n%s → %s"
-  },
-  "guide.manufacturing_rubber.step_7": {
     "en_us": "The rubber also supplies Create belt connectors, connecting this production line to ordinary factory transport.\n%s → %s",
     "ja_jp": "合成ゴムからCreateのベルトコンベアも製作でき、工場の搬送設備へつなげられます。\n%s → %s",
     "zh_cn": "合成橡胶也能制作Create传送带，供工厂运输使用。\n%s → %s"
   },
-  "guide.manufacturing_rubber.step_8": {
-    "en_us": "Combine the plastic sheet, rubber and string through the existing leather recipe. This finishes the shared plastic/rubber material chain.\n%s → %s",
-    "ja_jp": "既存の革レシピで、プラスチック板・ゴム・糸を組み合わせます。樹脂とゴムの製造ラインが革につながります。\n%s → %s",
-    "zh_cn": "按已有皮革配方组合塑料板、橡胶与线，完成塑料和橡胶到皮革的制造链。\n%s → %s"
+  "guide.manufacturing_rubber.step_7": {
+    "en_us": "Combine polyethylene, rubber and string through the existing leather recipe. This finishes the shared plastic/rubber material chain.\n%s → %s",
+    "ja_jp": "既存の革レシピで、ポリエチレン・ゴム・糸を組み合わせます。樹脂とゴムの製造ラインが革につながります。\n%s → %s",
+    "zh_cn": "按已有皮革配方组合聚乙烯、橡胶与线，完成塑料和橡胶到皮革的制造链。\n%s → %s"
   },
   "guide.manufacturing_rubber.title": {
     "en_us": "Making rubber and flexible products",
@@ -3018,16 +3003,6 @@
     "en_us": "Recover carbon monoxide and make carbon dioxide",
     "ja_jp": "一酸化炭素を回収して二酸化炭素を作る",
     "zh_cn": "回收一氧化碳并制取二氧化碳"
-  },
-  "guide.manufacturing_resin_water_loop.title": {
-    "en_us": "Making Flame-Retardant Pellets and Heat-Resistant Gaskets",
-    "ja_jp": "難燃ペレットと耐熱パッキンを作る",
-    "zh_cn": "制造阻燃颗粒和耐热垫片"
-  },
-  "guide.manufacturing_resin_water_loop.step_1": {
-    "en_us": "Run the 3×3 stirred tank at 32 RPM or more. Heat a bottom corner with a Blaze Burner and extract pellets with a funnel.\n%s → %s",
-    "ja_jp": "3×3の撹拌槽を32 RPM以上で回し、底面の隅をブレイズバーナーで加熱します。ペレットはファンネルで取り出します。\n%s → %s",
-    "zh_cn": "以至少32 RPM驱动3×3搅拌槽，用烈焰人燃烧室加热底角，用漏斗取出颗粒。\n%s → %s"
   },
   "radiation_measurement.title": {
     "en_us": "Measure radiation before handling fuel",
@@ -4095,9 +4070,9 @@
     "zh_cn": "用聚合催化剂芯和普通加热制聚乙烯或聚丙烯熔体。用搅拌机冷却后再压制成型。"
   },
   "downstream_materials.phenolic": {
-    "en_us": "Use a cumene core and an oxidation core in separate stages. The phenol from this line feeds a sealed stirred vessel for phenolic resin.",
-    "ja_jp": "固体リン酸触媒と白金担持アルミナ触媒を別工程で使います。取り出したフェノールを密閉撹拌容器に送り、フェノール樹脂を作ります。",
-    "zh_cn": "分段使用固体磷酸催化剂芯和铂/氧化铝催化剂芯。将分离的苯酚送到密闭搅拌容器制取酚醛树脂。"
+    "en_us": "Use a cumene core and an oxidation core in separate stages to obtain phenol and acetone.",
+    "ja_jp": "クメン用触媒と酸化触媒を別工程で使い、フェノールとアセトンを取り出す。",
+    "zh_cn": "分段使用异丙苯催化剂芯和氧化催化剂芯，获得苯酚和丙酮。"
   },
   "downstream_materials.rubber": {
     "en_us": "Fractionate BTX for benzene and naphtha for butadiene. Follow the styrene and rubber recipes with R and U in JEI.",
@@ -4653,16 +4628,6 @@
     "en_us": "Making industrial potions",
     "ja_jp": "工業的にポーションを作る",
     "zh_cn": "工业化制造药水"
-  },
-  "guide.manufacturing_resin_water_loop.step_2": {
-    "en_us": "Use a Mechanical Press to make gaskets from the pellets.\n%s → %s",
-    "ja_jp": "メカニカルプレスでペレットを押し、耐熱パッキンを作ります。\n%s → %s",
-    "zh_cn": "用机械冲压机把颗粒压制成耐热密封垫。\n%s → %s"
-  },
-  "guide.manufacturing_resin_water_loop.step_3": {
-    "en_us": "Use the gaskets in high-voltage conductors for cable spools. They also fit the centrifugal gas compressor recipe.\n%s → %s",
-    "ja_jp": "耐熱パッキンは高圧ケーブル導体に使えます。遠心式ガス圧縮機のレシピにも使えます。\n%s → %s",
-    "zh_cn": "耐热密封垫可用于制作电缆卷筒所需的高压导体，也适用于离心式气体压缩机的配方。\n%s → %s"
   },
   "guide.manufacturing_pigments.step_4": {
     "en_us": "Use molybdenum oxide, sulfur dioxide and water to make blue pigment and recover sulfuric acid.\n%s → %s",

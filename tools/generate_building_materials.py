@@ -40,7 +40,7 @@ def recipes():
     recipe('crushing/ground_clinker', {'type': 'create:crushing', 'ingredients': [{'item': NS + 'cement_clinker'}],
         'results': [item(NS + 'ground_clinker')], 'processing_time': 200})
     recipe('deploying/corrosion_resistant_floor', {'type': 'create:deploying',
-        'ingredients': [{'item': NS + 'industrial_concrete'}, {'item': NS + 'plastic_sheet'}],
+        'ingredients': [{'item': NS + 'industrial_concrete'}, {'item': NS + 'polyethylene'}],
         'results': [item(NS + 'corrosion_resistant_floor')]})
     for block in ('industrial_concrete', 'corrosion_resistant_floor'):
         recipe(block + '_slab', {'type': 'minecraft:crafting_shaped', 'category': 'building', 'pattern': ['CCC'],

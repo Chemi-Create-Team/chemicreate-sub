@@ -26,11 +26,6 @@ public class CEItems {
     public static final DeferredItem<Item> POLYPROPYLENE = ITEMS.registerSimpleItem("polypropylene");
     public static final DeferredItem<Item> SYNTHETIC_RUBBER = ITEMS.registerSimpleItem("synthetic_rubber");
     public static final DeferredItem<Item> SYNTHETIC_RUBBER_SHEET = ITEMS.registerSimpleItem("synthetic_rubber_sheet");
-    public static final DeferredItem<Item> PLASTIC_SHEET = ITEMS.registerSimpleItem("plastic_sheet");
-    public static final DeferredItem<Item> RUBBER_GASKET = ITEMS.registerSimpleItem("rubber_gasket");
-    public static final DeferredItem<Item> FLAME_RETARDANT_PELLET = ITEMS.registerSimpleItem("flame_retardant_pellet");
-    public static final DeferredItem<Item> HEAT_RESISTANT_GASKET = ITEMS.registerSimpleItem("heat_resistant_gasket");
-    public static final DeferredItem<Item> INDUSTRIAL_RESIN = ITEMS.registerSimpleItem("industrial_resin");
     public static final DeferredItem<net.createkombinat.item.ProcessBucketItem> HEAVY_OIL_BUCKET = ITEMS.register("heavy_oil_bucket",
         () -> new net.createkombinat.item.ProcessBucketItem(CEPetroFluids.HEAVY_OIL.get(), new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1)));
     public static final DeferredItem<net.createkombinat.item.ProcessBucketItem> NAPHTHA_BUCKET = ITEMS.register("naphtha_bucket",
@@ -53,12 +48,7 @@ public class CEItems {
     public static final DeferredItem<Item> ZSM5_CATALYST_CORE = ITEMS.registerSimpleItem("zsm5_catalyst_core", catalyst());
     public static final DeferredItem<Item> CUMENE_CATALYST_CORE = ITEMS.registerSimpleItem("cumene_catalyst_core", catalyst());
     public static final DeferredItem<Item> PLATINUM_ZEOLITE_CORE = ITEMS.registerSimpleItem("platinum_zeolite_core", catalyst());
-    public static final DeferredItem<Item> PHENOLIC_RESIN = ITEMS.registerSimpleItem("phenolic_resin");
-    public static final DeferredItem<Item> PHENOLIC_BOARD = ITEMS.registerSimpleItem("phenolic_board");
     public static final DeferredItem<Item> PHOSPHATE_COMPOUND = ITEMS.registerSimpleItem("phosphate_compound");
-    public static final DeferredItem<Item> HEAT_RESISTANT_COATING = ITEMS.registerSimpleItem("heat_resistant_coating");
-    public static final DeferredItem<Item> PARAFFIN_WAX = ITEMS.register("paraffin_wax",
-        () -> new net.minecraft.world.item.HoneycombItem(new Item.Properties()));
     public static final DeferredItem<GasBucketItem> NITRIC_OXIDE_BUCKET = ITEMS.register("nitric_oxide_bucket",
         () -> new GasBucketItem(CEOstwaldFluids.NITRIC_OXIDE.get(), new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1)));
     public static final DeferredItem<GasBucketItem> NITROGEN_DIOXIDE_BUCKET = ITEMS.register("nitrogen_dioxide_bucket",

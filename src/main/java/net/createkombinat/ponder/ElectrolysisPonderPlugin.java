@@ -107,7 +107,7 @@ public class ElectrolysisPonderPlugin implements PonderPlugin {
                 CreateKombinat.location("btx_bucket"))
             .addStoryBoard("plant/reaction_tower", ReactionTowerPonderScenes::synthesis);
         helper.forComponents(CreateKombinat.location("reaction_tower"), CreateKombinat.location("platinum_zeolite_core"),
-                CreateKombinat.location("cumene_catalyst_core"), CreateKombinat.location("phenolic_board"),
+                CreateKombinat.location("cumene_catalyst_core"),
                 CreateKombinat.location("synthetic_rubber"))
             .addStoryBoard("plant/reaction_tower", ReactionTowerPonderScenes::materials);
         helper.forComponents(CreateKombinat.location("ammonia_separator"))
