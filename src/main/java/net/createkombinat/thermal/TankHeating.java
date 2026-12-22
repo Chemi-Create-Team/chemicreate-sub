@@ -47,7 +47,8 @@ public final class TankHeating {
             var below=pos.below();
             if(!level.hasChunkAt(below))continue;
             var state=level.getBlockState(below);
-            if(!(state.getBlock() instanceof BlazeBurnerBlock))continue;
+            if(!(state.getBlock() instanceof BlazeBurnerBlock)
+                && !(state.getBlock() instanceof com.jesz.createdieselgenerators.content.burner.BurnerBlock && state.getValue(com.jesz.createdieselgenerators.content.burner.BurnerBlock.LIT)))continue;
             var heat=state.getValue(BlazeBurnerBlock.HEAT_LEVEL);
             if(heat.isAtLeast(BlazeBurnerBlock.HeatLevel.SEETHING))watts+=SUPERHEATED_WATTS;
             else if(heat.isAtLeast(BlazeBurnerBlock.HeatLevel.KINDLED))watts+=LIT_WATTS;
