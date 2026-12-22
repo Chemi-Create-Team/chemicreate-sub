@@ -182,7 +182,7 @@ public final class SurvivalReachabilityGameTests {
     }
     private static boolean addFilledBuckets(Set<Item> items, Set<Object> fluids) {
         boolean changed = false;
-        if (items.contains(net.createkombinat.registry.CEFluidBottles.REAGENT_BOTTLE.get())
+        if (items.contains(Items.GLASS_BOTTLE)
             && fluids.stream().anyMatch(fluid -> fluid instanceof net.minecraft.world.level.material.Fluid f
                 && BuiltInRegistries.FLUID.getKey(f).getNamespace().equals("create_kombinat"))) {
             changed |= items.add(net.createkombinat.registry.CEFluidBottles.FLUID_BOTTLE.get());

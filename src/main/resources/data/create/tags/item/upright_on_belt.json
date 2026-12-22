@@ -1,7 +1,6 @@
 {
   "replace": false,
   "values": [
-    "create_kombinat:reagent_bottle",
     "create_kombinat:fluid_bottle",
     "create_kombinat:splash_fluid_bottle"
   ]

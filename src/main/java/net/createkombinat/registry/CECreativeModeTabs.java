@@ -138,7 +138,6 @@ public class CECreativeModeTabs {
         listed.add(CEWorldFluids.EMPTY_ALLOY_BUCKET.get());
         listed.add(CEWorldFluids.STAINLESS_BUCKET.get());
         listed.add(CEProcessFluids.WATER_GAS.get().getBucket());
-        listed.add(CEFluidBottles.REAGENT_BOTTLE.get());
         listed.add(CEFluidBottles.FLUID_BOTTLE.get());
         listed.add(CEFluidBottles.SPLASH_FLUID_BOTTLE.get());
         var liquids = new ArrayList<Item>();
@@ -163,7 +162,6 @@ public class CECreativeModeTabs {
             output.accept(com.jesz.createdieselgenerators.CDGFluids.CRUDE_OIL.getBucket().get());
             gases.sort(java.util.Comparator.comparing(CECreativeModeTabs::path));
             gases.forEach(output::accept);
-            output.accept(CEFluidBottles.REAGENT_BOTTLE.get());
             CEFluidBottles.display(output);
         }
     }

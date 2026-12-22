@@ -72,7 +72,8 @@ public final class CELegacyIds {
             "flame_retardant_pellet", CreateKombinat.location("polypropylene"),
             "paraffin_wax", ResourceLocation.withDefaultNamespace("honeycomb"),
             "phenolic_resin", CreateKombinat.location("polypropylene"),
-            "phenolic_board", CreateKombinat.location("polypropylene"));
+            "phenolic_board", CreateKombinat.location("polypropylene"),
+            "reagent_bottle", ResourceLocation.withDefaultNamespace("glass_bottle"));
         replacements.forEach((path, target) -> {
             if (!registry.containsKey(target)) return;
             for (String namespace : List.of(CreateKombinat.MOD_ID, PREVIOUS_MOD_ID, LegacyIdMigration.OLD_ID)) {
