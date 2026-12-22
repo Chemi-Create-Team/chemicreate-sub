@@ -1,8 +1,8 @@
 {
   "parent": "minecraft:block/block",
-  "textures": {"frame": "create:block/andesite_block", "gold": "create:block/brass_block", "particle": "create:block/brass_casing"},
+  "textures": {"band": "create_kombinat:block/reciprocating_compressor/band", "frame": "create_kombinat:block/reciprocating_compressor/frame", "particle": "create_kombinat:block/reciprocating_compressor/frame"},
   "elements": [
-    {"from": [0, -1, -0.875], "to": [12, 1, 0.875], "faces": {"north": {"texture": "#frame", "uv": [0, 0, 12, 2]}, "south": {"texture": "#frame", "uv": [0, 0, 12, 2]}, "east": {"texture": "#frame", "uv": [0, 0, 1.75, 2]}, "west": {"texture": "#frame", "uv": [0, 0, 1.75, 2]}, "up": {"texture": "#frame", "uv": [0, 0, 12, 1.75]}, "down": {"texture": "#frame", "uv": [0, 0, 12, 1.75]}}},
-    {"from": [-1.5, -1.5, -1], "to": [1.5, 1.5, 1], "faces": {"north": {"texture": "#gold", "uv": [0, 0, 3.0, 3.0]}, "south": {"texture": "#gold", "uv": [0, 0, 3.0, 3.0]}, "east": {"texture": "#gold", "uv": [0, 0, 2, 3.0]}, "west": {"texture": "#gold", "uv": [0, 0, 2, 3.0]}, "up": {"texture": "#gold", "uv": [0, 0, 3.0, 2]}, "down": {"texture": "#gold", "uv": [0, 0, 3.0, 2]}}}
+    {"from": [0, -1, -0.875], "to": [12, 1, 0.875], "faces": {"north": {"texture": "#frame", "uv": [0, 0, 12.0, 2.0]}, "south": {"texture": "#frame", "uv": [0, 0, 12.0, 2.0]}, "east": {"texture": "#frame", "uv": [0, 0, 1.75, 2.0]}, "west": {"texture": "#frame", "uv": [0, 0, 1.75, 2.0]}, "up": {"texture": "#frame", "uv": [0, 0, 12.0, 1.75]}, "down": {"texture": "#frame", "uv": [0, 0, 12.0, 1.75]}}},
+    {"from": [-1.5, -1.5, -1], "to": [1.5, 1.5, 1], "faces": {"north": {"texture": "#band", "uv": [0, 0, 3.0, 3.0]}, "south": {"texture": "#band", "uv": [0, 0, 3.0, 3.0]}, "east": {"texture": "#band", "uv": [0, 0, 2.0, 3.0]}, "west": {"texture": "#band", "uv": [0, 0, 2.0, 3.0]}, "up": {"texture": "#band", "uv": [0, 0, 3.0, 2.0]}, "down": {"texture": "#band", "uv": [0, 0, 3.0, 2.0]}}}
   ]
 }

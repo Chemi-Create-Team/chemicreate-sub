@@ -2,14 +2,75 @@
 import json
 from pathlib import Path
 
-MODELS = Path(__file__).resolve().parents[1] / 'src/main/resources/assets/create_kombinat/models'
+from PIL import Image, ImageDraw
+
+ASSETS = Path(__file__).resolve().parents[1] / 'src/main/resources/assets/create_kombinat'
+MODELS = ASSETS / 'models'
 PARTS = MODELS / 'block/reciprocating_compressor'
-MATERIALS = {
-    'frame': 'andesite_block', 'steel': 'industrial_iron_block', 'dark': 'railway_casing',
-    'wood': 'brass_casing', 'gold': 'brass_block', 'socket': 'brass_gearbox',
-    'casing': 'copper_casing', 'copper': 'engine', 'particle': 'brass_casing'
-}
+TEXTURES = ASSETS / 'textures/block/reciprocating_compressor'
+TANK = ASSETS / 'textures/block/tank'
+SIZES = {'frame': (16, 16), 'steel': (16, 16), 'band': (16, 16),
+         'panel': (16, 16), 'barrel': (16, 16), 'cap': (16, 16),
+         'lid': (16, 16), 'shaft': (32, 16)}
 parts = {}
+
+
+def tank_palette():
+    palette = set()
+    for name in ('iron_tank.png', 'iron_tank_top.png'):
+        with Image.open(TANK / name) as image:
+            palette.update(pixel[:3] for pixel in image.convert('RGBA').getdata() if pixel[3] == 255)
+    return palette
+
+
+def textures():
+    palette = tank_palette()
+    # Select exact neutral iron shades from the opaque exterior casing pixels.
+    def shade(value):
+        return min(palette, key=lambda rgb: (sum((channel - value)**2 for channel in rgb), rgb))
+
+    shadow, seam, dark, mid, face, light, edge, shine = [
+        shade(value) for value in (92, 115, 134, 153, 173, 191, 207, 227)
+    ]
+    used = set()
+    TEXTURES.mkdir(parents=True, exist_ok=True)
+    for name, size in SIZES.items():
+        image = Image.new('RGB', size, mid)
+        draw = ImageDraw.Draw(image)
+        if name in ('panel', 'barrel', 'cap', 'lid'):
+            w, h = {'panel': (16, 12), 'barrel': (14, 10),
+                    'cap': (10, 10), 'lid': (12, 12)}[name]
+            draw.rectangle((0, 0, w-1, h-1), fill=seam)
+            draw.rectangle((0, 0, w-2, h-2), fill=face)
+            draw.line((0, h-2, 0, 0, w-2, 0), fill=edge)
+            draw.rectangle((2, 2, w-3, h-3), fill=dark)
+            draw.line((2, h-3, 2, 2, w-3, 2), fill=shadow)
+            draw.line((3, h-3, w-3, h-3, w-3, 3), fill=light)
+            draw.rectangle((3, 3, w-4, h-4), fill=mid)
+            draw.line((4, 3, w-5, 3), fill=face)
+            if name == 'panel':
+                draw.line((4, 7, 11, 7), fill=seam)
+                draw.line((4, 8, 11, 8), fill=face)
+            for x in (1, w-2):
+                for y in (1, h-2):
+                    draw.point((x, y), fill=shine if y == 1 else shadow)
+        else:
+            w, h = size
+            ramp = {'frame': (face, mid, dark, seam),
+                    'steel': (edge, face, mid, dark),
+                    'band': (shine, edge, light, mid),
+                    'shaft': (edge, light, face, dark)}[name]
+            for y in range(h):
+                draw.line((0, y, w-1, y), fill=ramp[min(y, 3)])
+            draw.line((0, 0, w-1, 0), fill=ramp[0])
+            draw.line((0, 1, 0, h-1), fill=ramp[1])
+            draw.line((w-1, 1, w-1, h-1), fill=ramp[3])
+        colors = set(image.getdata())
+        assert colors <= palette
+        used.update(colors)
+        image.save(TEXTURES / (name + '.png'))
+        print(f'{name}.png: {size[0]}x{size[1]}, {len(colors)} colors')
+    print(f'Iron tank opaque casing palette: {len(palette)} colors; used: {len(used)}')
 
 
 def box(start, end, material, **overrides):
@@ -20,15 +81,9 @@ def box(start, end, material, **overrides):
         key = overrides.get(side, material)
         if key is None:
             continue
-        if key == 'copper':
-            # The solid copper plate on the engine atlas is 14 pixels square.
-            uv = [1, 9, 1 + min(w, 12)/2, 9 + min(h, 12)/2]
-        elif key in ('wood', 'socket', 'casing'):
-            uv = [0, 0, 16, 16]
-        elif key == 'dark':
-            uv = [3, 3, 13, 13]
-        else:
-            uv = [0, 0, min(w, 16), min(h, 16)]
+        tw, th = SIZES[key]
+        assert w <= tw and h <= th, (key, w, h)
+        uv = [0, 0, 16 * w / tw, 16 * h / th]
         faces[side] = {'texture': '#' + key, 'uv': uv}
     return {'from': list(start), 'to': list(end), 'faces': faces}
 
@@ -37,7 +92,8 @@ def save(name, elements, display=None):
     parts[name] = elements
     path = PARTS / (name + '.json') if not display else MODELS / 'item/reciprocating_compressor.json'
     keys = {'particle'} | {f['texture'][1:] for e in elements for f in e['faces'].values()}
-    textures = {k: 'create:block/' + v for k, v in MATERIALS.items() if k in keys}
+    textures = {k: 'create_kombinat:block/reciprocating_compressor/' + ('frame' if k == 'particle' else k)
+                for k in sorted(keys)}
     for e in elements:
         assert all(-16 <= v <= 32 for k in ('from', 'to') for v in e[k])
     lines = ['{', '  "parent": "minecraft:block/block",', '  "textures": ' + json.dumps(textures) + ',']
@@ -48,21 +104,21 @@ def save(name, elements, display=None):
 
 
 def housing():
-    # Front bearing plate sits behind the wheel, leaving the sides open to the connecting rods.
+    # Recessed front cover leaves the sides open to the connecting rods.
     e = [box((0, 0, 0), (16, 2, 16), 'steel'),
-         box((0, 2, 2), (16, 14, 3), 'gold', north='wood'),
-         box((0, 2, 14), (16, 14, 16), 'gold', south='socket')]
+         box((0, 2, 2), (16, 14, 3), 'steel', north='panel'),
+         box((0, 2, 14), (16, 14, 16), 'steel', south='panel')]
     for x in (0, 14):
-        e += [box((x, 2, 0), (x+2, 14, 2), 'gold'),
-              box((x, 2, 12), (x+2, 14, 14), 'gold'),
-              box((x, 14, 0), (x+2, 16, 16), 'gold')]
+        e += [box((x, 2, 0), (x+2, 14, 2), 'band'),
+              box((x, 2, 12), (x+2, 14, 14), 'band'),
+              box((x, 14, 0), (x+2, 16, 16), 'band')]
     for z in (0, 14):
-        e.append(box((2, 14, z), (14, 16, z+2), 'gold'))
+        e.append(box((2, 14, z), (14, 16, z+2), 'band'))
     for x in (0, 13):
         for z in (0, 13):
             e.append(box((x, 0, z), (x+3, 2.5, z+3), 'frame'))
     save('opposed_window', e)
-    save('opposed_closed', e + [box((2, 14, 2), (14, 15.75, 14), 'steel', up='wood'),
+    save('opposed_closed', e + [box((2, 14, 2), (14, 15.75, 14), 'steel', up='lid'),
                                box((6, 15.75, 2), (10, 16, 3), 'steel')])
 
 
@@ -71,18 +127,18 @@ def cylinder():
     ports = []
     for y in (0, 13):
         ports += [box((5, y, 5), (11, y+3, 11), 'steel'),
-                  box((4, y+1, 4), (12, y+2, 12), 'copper')]
+                  box((4, y+1, 4), (12, y+2, 12), 'band')]
     save('cylinder', ports)
-    e = [box((1, 3, 3), (15, 13, 13), 'steel', north='casing', south='casing'),
-         box((0, 4, 4), (1, 12, 12), 'gold', west='socket'),
-         box((15, 3, 3), (16, 13, 13), 'frame', east='casing'),
+    e = [box((1, 3, 3), (15, 13, 13), 'steel', north='barrel', south='barrel'),
+         box((0, 4, 4), (1, 12, 12), 'band', west='steel'),
+         box((15, 3, 3), (16, 13, 13), 'frame', east='cap'),
          box((1, 2, 2), (3, 14, 14), 'frame'),
          box((13, 2, 2), (15, 14, 14), 'frame')]
     for x in (3, 11):
-        e += [box((x, 2, 2), (x+2, 14, 14), 'copper'),
+        e += [box((x, 2, 2), (x+2, 14, 14), 'band'),
               box((x-1, 0, 3), (x+3, 2, 13), 'steel')]
         for z in (1.65, 13.95):
-            e.append(box((x+.5, 7, z), (x+1.5, 9, z+.4), 'gold'))
+            e.append(box((x+.5, 7, z), (x+1.5, 9, z+.4), 'band'))
     save('industrial_cylinder', e)
     # Symmetric ways, below the moving rod. Bearings sit on the crosshead, not on the ways.
     save('opposed_guide', [box((0, 0, 3), (16, 2, 13), 'steel'),
@@ -95,24 +151,15 @@ def movement():
     # Axle is Z. All rotating geometry stays within a radius of six pixels.
     crank = [box((4, 6, 4), (12, 10, 5), 'steel'),
              box((4, 6, 11), (12, 10, 12), 'steel'),
-             box((4.5, 7, 5), (6.5, 9, 8), 'gold'),
-             box((9.5, 7, 8), (11.5, 9, 11), 'gold'),
-             box((3, 7, .5), (13, 9, 1.5), 'steel'),
-             box((7, 3, .5), (9, 13, 1.5), 'steel'),
-             box((6, 6, .25), (10, 10, 2), 'gold'),
-             box((7, 7, 0), (9, 9, .25), 'copper')]
-    for x, y, w, h in [(6,2.5,4,1.5),(6,12,4,1.5),(2.5,6,1.5,4),(12,6,1.5,4)]:
-        crank.append(box((x,y,.35), (x+w,y+h,1.75), 'gold'))
-    for x in (3.5, 10):
-        for y in (3.5, 10):
-            crank.append(box((x,y,.375), (x+2.5,y+2.5,1.725), 'gold'))
+             box((4.5, 7, 5), (6.5, 9, 8), 'band'),
+             box((9.5, 7, 8), (11.5, 9, 11), 'band')]
     save('opposed_crank', crank)
     save('opposed_rod', [box((0,-1,-.875), (12,1,.875), 'frame'),
-                         box((-1.5,-1.5,-1), (1.5,1.5,1), 'gold')])
-    save('opposed_crosshead', [box((-2,-3,-3), (2,2,3), 'gold'),
+                         box((-1.5,-1.5,-1), (1.5,1.5,1), 'band')])
+    save('opposed_crosshead', [box((-2,-3,-3), (2,2,3), 'band'),
                                box((-1.5,-1.5,-3.5), (1.5,1.5,3.5), 'steel'),
-                               box((2,-2,-2), (3,2,2), 'copper')])
-    save('opposed_piston_rod', [box((3,-1.5,-1.5), (20,1.5,1.5), 'frame')])
+                               box((2,-2,-2), (3,2,2), 'band')])
+    save('opposed_piston_rod', [box((3,-1.5,-1.5), (20,1.5,1.5), 'shaft')])
     save('opposed_piston', [box((-1,-4,-4), (1,4,4), 'steel')])
 
 
@@ -152,6 +199,7 @@ def inventory():
 
 
 if __name__ == '__main__':
+    textures()
     housing()
     cylinder()
     movement()
