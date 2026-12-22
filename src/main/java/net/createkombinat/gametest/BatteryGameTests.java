@@ -325,11 +325,11 @@ public class BatteryGameTests {
         var hit = new BlockHitResult(pos.getCenter(), Direction.UP, pos, false);
         var bank = (BatteryTerminalBlockEntity) level.getBlockEntity(pos);
         for (int i = 1; i <= 2; i++) {
-            var bottle = new net.createkombinat.item.FluidBottleHandler(new ItemStack(Items.GLASS_BOTTLE));
+            var bottle = new net.createkombinat.item.FluidBottleHandler(new ItemStack(net.createkombinat.registry.CEFluidBottles.REAGENT_BOTTLE.get()));
             bottle.fill(new FluidStack(CEMetals.DILUTE_SULFURIC_ACID.get(), 250), IFluidHandler.FluidAction.EXECUTE);
             player.setItemInHand(InteractionHand.MAIN_HAND, bottle.getContainer());
             level.getBlockState(pos).useItemOn(bottle.getContainer(), level, player, InteractionHand.MAIN_HAND, hit);
-            h.assertTrue(player.getMainHandItem().is(Items.GLASS_BOTTLE) && bank.electrolyte().getFluidAmount() == 250 * i, "Each click transfers a bottle and returns the glass");
+            h.assertTrue(player.getMainHandItem().is(net.createkombinat.registry.CEFluidBottles.REAGENT_BOTTLE.get()) && bank.electrolyte().getFluidAmount() == 250 * i, "Each click transfers a bottle and returns the reagent bottle");
         }
         h.succeed();
     }

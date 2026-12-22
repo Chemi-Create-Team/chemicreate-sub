@@ -2,12 +2,11 @@ package net.createkombinat.item;
 
 import net.createkombinat.registry.CEFluidBottles;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.SimpleFluidContent;
 import net.neoforged.neoforge.fluids.capability.IFluidHandlerItem;
 
-/** A whole bottle at a time: an empty glass bottle fills with 250 mB and a fluid bottle drains all 250 mB back to a glass bottle. */
+/** A whole bottle at a time: an empty reagent bottle fills with 250 mB and a fluid bottle drains all 250 mB back to a reagent bottle. */
 public final class FluidBottleHandler implements IFluidHandlerItem {
     public static final int CAPACITY=250;
     private ItemStack container;
@@ -27,7 +26,7 @@ public final class FluidBottleHandler implements IFluidHandlerItem {
     @Override public int getTankCapacity(int tank) { return tank==0 ? CAPACITY : 0; }
     @Override public boolean isFluidValid(int tank,FluidStack fluid) { return tank==0 && bottles(fluid); }
     @Override public int fill(FluidStack fluid,FluidAction action) {
-        if(!container.is(Items.GLASS_BOTTLE) || fluid.getAmount()<CAPACITY || !bottles(fluid))return 0;
+        if(!container.is(CEFluidBottles.REAGENT_BOTTLE.get()) || fluid.getAmount()<CAPACITY || !bottles(fluid))return 0;
         if(action.execute()) {
             container=new ItemStack(CEFluidBottles.FLUID_BOTTLE.get());container.set(CEFluidBottles.CONTENTS.get(),SimpleFluidContent.copyOf(fluid.copyWithAmount(CAPACITY)));
         }
@@ -40,7 +39,7 @@ public final class FluidBottleHandler implements IFluidHandlerItem {
     @Override public FluidStack drain(int amount,FluidAction action) {
         var stored=getFluidInTank(0);
         if(stored.isEmpty() || amount<CAPACITY)return FluidStack.EMPTY;
-        if(action.execute())container=new ItemStack(Items.GLASS_BOTTLE);
+        if(action.execute())container=new ItemStack(CEFluidBottles.REAGENT_BOTTLE.get());
         return stored;
     }
 }

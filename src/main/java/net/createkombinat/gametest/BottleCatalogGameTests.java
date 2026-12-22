@@ -28,6 +28,10 @@ public class BottleCatalogGameTests {
     public static void allSupportedFluidsHaveFilledNormalAndSplashBottles(GameTestHelper h) {
         var tab = CECreativeModeTabs.BASE.get();
         tab.buildContents(new CreativeModeTab.ItemDisplayParameters(h.getLevel().enabledFeatures(), true, h.getLevel().registryAccess()));
+        var upright = net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM,
+            net.minecraft.resources.ResourceLocation.parse("create:upright_on_belt"));
+        for (var item : List.of(CEFluidBottles.REAGENT_BOTTLE.get(), CEFluidBottles.FLUID_BOTTLE.get(), CEFluidBottles.SPLASH_FLUID_BOTTLE.get()))
+            h.assertTrue(item.getDefaultInstance().is(upright), "Upright on Create belts: " + item);
         var expected = new HashSet<Fluid>();
         for (var fluid : BuiltInRegistries.FLUID) {
             var stack = new FluidStack(fluid, FluidBottleHandler.CAPACITY);
@@ -45,7 +49,7 @@ public class BottleCatalogGameTests {
                         "Each catalogue entry is a full single bottle: " + bottle);
                     h.assertTrue(found.add(fluid.getFluid()), "Duplicate bottle of " + fluid);
                     h.assertTrue(subtypes.add(bottle.get(CEFluidBottles.CONTENTS.get())), "Distinct JEI contents for " + fluid);
-                    var handler = new FluidBottleHandler(new ItemStack(Items.GLASS_BOTTLE));
+                    var handler = new FluidBottleHandler(new ItemStack(CEFluidBottles.REAGENT_BOTTLE.get()));
                     h.assertTrue(handler.fill(fluid, FluidAction.EXECUTE) == FluidBottleHandler.CAPACITY, "Bottle can actually be filled: " + fluid);
                     var filled = handler.getContainer();
                     if (item == CEFluidBottles.SPLASH_FLUID_BOTTLE.get())
@@ -61,7 +65,7 @@ public class BottleCatalogGameTests {
 
     @GameTest(template = "test_empty")
     public static void outsideFluidsCannotFillKombinatBottles(GameTestHelper h) {
-        var handler = new FluidBottleHandler(new ItemStack(Items.GLASS_BOTTLE));
+        var handler = new FluidBottleHandler(new ItemStack(CEFluidBottles.REAGENT_BOTTLE.get()));
         for (var fluid : BuiltInRegistries.FLUID) {
             if (BuiltInRegistries.FLUID.getKey(fluid).getNamespace().equals(CreateKombinat.MOD_ID)) continue;
             h.assertTrue(handler.fill(new FluidStack(fluid, 250), FluidAction.EXECUTE) == 0, "Rejected external fluid " + fluid);

@@ -59,7 +59,7 @@ public final class WorldLiquidsPonderScenes {
         });
         text(scene, util, tank, lesson, "stainless_fill");
         scene.overlay().showControls(util.vector().topOf(tank), Pointing.DOWN, 100)
-            .rightClick().withItem(new ItemStack(net.minecraft.world.item.Items.GLASS_BOTTLE));
+            .rightClick().withItem(new ItemStack(net.createkombinat.registry.CEFluidBottles.REAGENT_BOTTLE.get()));
         scene.world().modifyBlockEntity(tank, FluidTankBlockEntity.class, be -> {
             be.getTankInventory().drain(250, FluidAction.EXECUTE);
             be.setFluidLevel(LerpedFloat.linear().startWithValue(be.getFillState()));

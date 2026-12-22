@@ -64,12 +64,12 @@ public class WorldLiquidGameTests {
     }
 
     @GameTest(template = "test_empty")
-    public static void aGlassBottleTakesKombinatFluidFromASpoutAndAnItemDrainEmptiesIt(GameTestHelper h) {
+    public static void aReagentBottleTakesKombinatFluidFromASpoutAndAnItemDrainEmptiesIt(GameTestHelper h) {
         var level = h.getLevel();
         var acid = new FluidStack(net.createkombinat.registry.CESharedChemicals.SULFURIC_ACID.get(), 1000);
-        var bottles = new ItemStack(Items.GLASS_BOTTLE, 3);
+        var bottles = new ItemStack(net.createkombinat.registry.CEFluidBottles.REAGENT_BOTTLE.get(), 3);
         h.assertTrue(com.simibubi.create.content.fluids.transfer.GenericItemFilling.canItemBeFilled(level, bottles)
-            && com.simibubi.create.content.fluids.transfer.GenericItemFilling.getRequiredAmountForItem(level, bottles, acid) == 250, "A spout fills a glass bottle with 250 mB of acid");
+            && com.simibubi.create.content.fluids.transfer.GenericItemFilling.getRequiredAmountForItem(level, bottles, acid) == 250, "A spout fills a reagent bottle with 250 mB of acid");
         var filled = com.simibubi.create.content.fluids.transfer.GenericItemFilling.fillItem(level, 250, bottles, acid);
         var inside = net.createkombinat.item.FluidBottleHandler.contents(filled);
         h.assertTrue(filled.is(net.createkombinat.registry.CEFluidBottles.FLUID_BOTTLE.get()) && inside.is(acid.getFluid()) && inside.getAmount() == 250
@@ -79,16 +79,17 @@ public class WorldLiquidGameTests {
         h.assertTrue(water.is(Items.POTION), "Water still fills a water bottle: " + water);
         h.assertTrue(com.simibubi.create.content.fluids.transfer.GenericItemEmptying.canItemBeEmptied(level, filled), "An item drain empties the bottle");
         var emptied = com.simibubi.create.content.fluids.transfer.GenericItemEmptying.emptyItem(level, filled.copy(), false);
-        h.assertTrue(emptied.getFirst().is(acid.getFluid()) && emptied.getFirst().getAmount() == 250 && emptied.getSecond().is(Items.GLASS_BOTTLE),
-            "Emptying gives the acid and the glass bottle back: " + emptied.getFirst() + " " + emptied.getSecond());
+        h.assertTrue(emptied.getFirst().is(acid.getFluid()) && emptied.getFirst().getAmount() == 250 && emptied.getSecond().is(net.createkombinat.registry.CEFluidBottles.REAGENT_BOTTLE.get()),
+            "Emptying gives the acid and the reagent bottle back: " + emptied.getFirst() + " " + emptied.getSecond());
         var tank = new net.neoforged.neoforge.fluids.capability.templates.FluidTank(4000);
         tank.fill(new FluidStack(CEPetroFluids.CRUDE_OIL.get(), 1000), EXECUTE);
-        var external = FluidUtil.tryFillContainer(new ItemStack(Items.GLASS_BOTTLE), tank, 1000, null, true);
+        var external = FluidUtil.tryFillContainer(new ItemStack(net.createkombinat.registry.CEFluidBottles.REAGENT_BOTTLE.get()), tank, 1000, null, true);
         h.assertTrue(!external.isSuccess() && tank.getFluidAmount() == 1000, "External crude oil stays in the tank");
         tank.setFluid(new FluidStack(acid.getFluid(), 1000));
-        var scooped = FluidUtil.tryFillContainer(new ItemStack(Items.GLASS_BOTTLE), tank, 1000, null, true);
+        h.assertTrue(!FluidUtil.tryFillContainer(new ItemStack(Items.GLASS_BOTTLE), tank, 1000, null, true).isSuccess(), "Vanilla bottles cannot take acid");
+        var scooped = FluidUtil.tryFillContainer(new ItemStack(net.createkombinat.registry.CEFluidBottles.REAGENT_BOTTLE.get()), tank, 1000, null, true);
         h.assertTrue(scooped.isSuccess() && net.createkombinat.item.FluidBottleHandler.contents(scooped.getResult()).getAmount() == 250 && tank.getFluidAmount() == 750,
-            "A glass bottle scoops 250 mB from a tank");
+            "A reagent bottle scoops 250 mB from a tank");
         h.succeed();
     }
 

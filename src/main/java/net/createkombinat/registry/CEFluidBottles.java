@@ -29,12 +29,13 @@ import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-/** A glass bottle takes 250 mB of any fluid that has no bottle of its own, and gives it back as a glass bottle. */
+/** Reagent bottles hold 250 mB of Kombinat fluid. */
 public final class CEFluidBottles {
     private static final DeferredRegister.Items ITEMS=DeferredRegister.createItems(CreateKombinat.MOD_ID);
     private static final DeferredRegister<DataComponentType<?>> COMPONENTS=DeferredRegister.create(Registries.DATA_COMPONENT_TYPE,CreateKombinat.MOD_ID);
     public static final Supplier<DataComponentType<SimpleFluidContent>> CONTENTS=COMPONENTS.register("fluid_bottle_contents",()->DataComponentType.<SimpleFluidContent>builder()
         .persistent(SimpleFluidContent.CODEC).networkSynchronized(SimpleFluidContent.STREAM_CODEC).build());
+    public static final DeferredItem<Item> REAGENT_BOTTLE=ITEMS.registerSimpleItem("reagent_bottle");
     public static final DeferredItem<FluidBottleItem> FLUID_BOTTLE=ITEMS.register("fluid_bottle",()->new FluidBottleItem(new Item.Properties().stacksTo(16)));
     public static final DeferredItem<SplashFluidBottleItem> SPLASH_FLUID_BOTTLE=ITEMS.register("splash_fluid_bottle",()->new SplashFluidBottleItem(new Item.Properties().stacksTo(16)));
     private static final DeferredRegister<EntityType<?>> ENTITIES=DeferredRegister.create(Registries.ENTITY_TYPE,CreateKombinat.MOD_ID);
@@ -61,7 +62,7 @@ public final class CEFluidBottles {
     public static void display(CreativeModeTab.Output output) {
         for (var fluid : BuiltInRegistries.FLUID) {
             if (!fluid.isSource(fluid.defaultFluidState())) continue;
-            var handler = new FluidBottleHandler(new ItemStack(Items.GLASS_BOTTLE));
+            var handler = new FluidBottleHandler(new ItemStack(REAGENT_BOTTLE.get()));
             if (handler.fill(new FluidStack(fluid, FluidBottleHandler.CAPACITY), FluidAction.EXECUTE) == 0) continue;
             var bottle = handler.getContainer();
             output.accept(bottle);
@@ -71,6 +72,6 @@ public final class CEFluidBottles {
     }
 
     private static void capabilities(RegisterCapabilitiesEvent event) {
-        event.registerItem(Capabilities.FluidHandler.ITEM,(stack,context)->new FluidBottleHandler(stack),FLUID_BOTTLE.get(),Items.GLASS_BOTTLE);
+        event.registerItem(Capabilities.FluidHandler.ITEM,(stack,context)->new FluidBottleHandler(stack),FLUID_BOTTLE.get(),REAGENT_BOTTLE.get());
     }
 }
