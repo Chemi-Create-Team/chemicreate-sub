@@ -24,19 +24,29 @@ def tank_palette():
 
 
 def textures():
-    palette = tank_palette()
-    # Select exact neutral iron shades from the opaque exterior casing pixels.
-    def shade(value):
-        return min(palette, key=lambda rgb: (sum((channel - value)**2 for channel in rgb), rgb))
+    from random import Random
 
-    shadow, seam, dark, mid, face, light, edge, shine = [
-        shade(value) for value in (92, 115, 134, 153, 173, 191, 207, 227)
-    ]
+    palette = tank_palette()
+
+    def shades(value):
+        return sorted(palette, key=lambda rgb: (sum((channel - value)**2 for channel in rgb), rgb))[:3]
+
     used = set()
     TEXTURES.mkdir(parents=True, exist_ok=True)
     for name, size in SIZES.items():
-        image = Image.new('RGB', size, mid)
-        draw = ImageDraw.Draw(image)
+        rng = Random(name)
+        shadow, seam, dark, mid, face, light, edge, shine = {
+            'panel': (94, 112, 126, 151, 173, 185, 206, 226),
+            'barrel': (98, 119, 134, 160, 181, 192, 210, 229),
+            'cap': (92, 125, 141, 155, 177, 190, 203, 225),
+            'lid': (96, 115, 132, 157, 175, 187, 208, 227),
+            'frame': (94, 112, 126, 153, 170, 177, 185, 206),
+            'steel': (98, 120, 142, 162, 182, 190, 205, 213),
+            'band': (100, 125, 150, 175, 184, 193, 207, 228),
+            'shaft': (98, 119, 134, 160, 181, 191, 210, 226),
+        }[name]
+        tones = Image.new('L', size, mid)
+        draw = ImageDraw.Draw(tones)
         if name in ('panel', 'barrel', 'cap', 'lid'):
             w, h = {'panel': (16, 12), 'barrel': (14, 10),
                     'cap': (10, 10), 'lid': (12, 12)}[name]
@@ -48,6 +58,11 @@ def textures():
             draw.line((3, h-3, w-3, h-3, w-3, 3), fill=light)
             draw.rectangle((3, 3, w-4, h-4), fill=mid)
             draw.line((4, 3, w-5, 3), fill=face)
+            # Short horizontal machining marks and a shallow nick near the lower edge.
+            for y in range(4, h-4):
+                x = rng.randint(3, w-5)
+                draw.line((x, y, min(x+rng.randint(1, 3), w-4), y), fill=mid+15)
+            draw.line((3, h-4, 4, h-4), fill=mid-14)
             if name == 'panel':
                 draw.line((4, 7, 11, 7), fill=seam)
                 draw.line((4, 8, 11, 8), fill=face)
@@ -59,12 +74,32 @@ def textures():
             ramp = {'frame': (face, mid, dark, seam),
                     'steel': (edge, face, mid, dark),
                     'band': (shine, edge, light, mid),
-                    'shaft': (edge, light, face, dark)}[name]
+                    'shaft': (edge, shine, face, dark)}[name]
             for y in range(h):
-                draw.line((0, y, w-1, y), fill=ramp[min(y, 3)])
-            draw.line((0, 0, w-1, 0), fill=ramp[0])
+                tone = ramp[min(y, 3)]
+                draw.line((0, y, w-1, y), fill=tone)
+                # Interrupted, lengthwise highlights also reach the narrow rod UVs.
+                for x in range(rng.randint(1, 3), w-1, 6):
+                    draw.line((x, y, min(x+rng.randint(1, 3), w-2), y),
+                              fill=tone+rng.choice((-13, 13)))
             draw.line((0, 1, 0, h-1), fill=ramp[1])
             draw.line((w-1, 1, w-1, h-1), fill=ramp[3])
+
+        # Neighboring texels share a shade choice in short, staggered brush strokes.
+        colors_by_tone = {tone: shades(tone) for tone in set(tones.getdata())}
+        image = Image.new('RGB', size)
+        for y in range(size[1]):
+            x = 0
+            while x < size[0]:
+                length = rng.randint(1, 3)
+                offset = rng.choice((-11, -6, 0, 0, 6, 11))
+                variation = rng.randrange(3)
+                for px in range(x, min(x+length, size[0])):
+                    tone = tones.getpixel((px, y)) + offset
+                    if tone not in colors_by_tone:
+                        colors_by_tone[tone] = shades(tone)
+                    image.putpixel((px, y), colors_by_tone[tone][variation])
+                x += length
         colors = set(image.getdata())
         assert colors <= palette
         used.update(colors)
