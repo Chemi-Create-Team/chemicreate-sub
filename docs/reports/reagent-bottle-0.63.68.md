@@ -9,3 +9,7 @@
 ## 0.63.69（15773ad4）
 
 通常瓶は fluid_bottle.json で reagent_liquid の明度と流体色を乗算し、ガラスと無着色の reagent_reflection を重ねる。投擲瓶はバニラの potion_overlay と splash_potion に復帰し、赤帯を削除。ビルド成功。JAR内のモデルと画像参照を照合。5色の比較は合成画像で実画面は未確認。
+
+## 0.63.70（48374746）
+
+reagent_bottle、reagent_liquid、reagent_reflection の3画像を更新。胴幅10pxのうち左右各1pxをガラス、8pxを液体に使い、液面の両端を1px上げた。ビルド成功、JAR内の画像一致と投擲瓶モデルの維持を確認。空瓶と3色の乗算プレビューで比較。ゲーム内は未確認。
