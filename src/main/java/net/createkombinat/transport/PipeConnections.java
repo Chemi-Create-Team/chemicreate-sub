@@ -107,6 +107,11 @@ public final class PipeConnections extends SavedData {
     }
 
     private static boolean permitsAxis(BlockState state, Direction side) {
+        if (state.getBlock() instanceof net.createkombinat.block.StainlessStraightPipeBlock) {
+            int count = 0;
+            for (Direction d : SIDES) if (FluidPipeBlock.isOpenAt(state, d)) count++;
+            return count < 2;
+        }
         return !(state.getBlock() instanceof GlassFluidPipeBlock) || state.getValue(AxisPipeBlock.AXIS) == side.getAxis();
     }
 

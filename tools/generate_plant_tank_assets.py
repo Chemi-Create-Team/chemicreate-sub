@@ -29,12 +29,6 @@ PIPES = {
     'nickel_alloy_pipe': ((150, 146, 128), (60, 58, 50), (106, 103, 90), (124, 120, 106), 'block/chemical/cast_iron', 4),
     # The vacuum jacket is wider than the line it carries. (206, 214, 220), (222, 228, 234), 'block/tank/cryogenic_tank_top', 5),
     # Dark grey rigid PVC with solvent-welded rubber-lined flanges. (82, 86, 92), (98, 102, 108), 'block/chemical/rubber', 4),
-    # Salt-glazed stoneware fired from clay, with terracotta sockets.
-    'ceramic_pipe': ((178, 118, 76), (80, 46, 28), (138, 86, 54), (156, 100, 64), 'minecraft:block/terracotta', 4),
-}
-NAMES = {
-    'block.create_kombinat.ceramic_pipe': ('Ceramic Pipe', 'セラミック管', '陶瓷管'),
-    'item.create_kombinat.unfired_ceramic_pipe': ('Unfired Ceramic Pipe', '未焼成のセラミック管', '未烧制陶瓷管'),
 }
 
 
@@ -180,21 +174,6 @@ def survival():
                                           'result': {'id': NS + name, 'count': count}})
         write(D / f'loot_table/blocks/{name}.json', {'type': 'minecraft:block', 'pools': [{'rolls': 1, 'entries': [{'type': 'minecraft:item', 'name': NS + name}],
                                                                                           'conditions': [{'condition': 'minecraft:survives_explosion'}]}]})
-    # Clay shaped into pipe and fired in a furnace.
-    write(D / 'recipe/unfired_ceramic_pipe.json', {'type': 'minecraft:crafting_shaped', 'category': 'misc', 'pattern': ['CCC'],
-                                                  'key': {'C': {'item': 'minecraft:clay_ball'}}, 'result': {'id': NS + 'unfired_ceramic_pipe', 'count': 2}})
-    write(D / 'recipe/ceramic_pipe.json', {'type': 'minecraft:smelting', 'category': 'blocks', 'ingredient': {'item': NS + 'unfired_ceramic_pipe'},
-                                          'result': {'id': NS + 'ceramic_pipe'}, 'experience': 0.1, 'cookingtime': 200})
-    write(D / 'loot_table/blocks/ceramic_pipe.json', {'type': 'minecraft:block', 'pools': [{'rolls': 1, 'entries': [{'type': 'minecraft:item', 'name': NS + 'ceramic_pipe'}],
-                                                                                          'conditions': [{'condition': 'minecraft:survives_explosion'}]}]})
-    tag('minecraft/tags/block/mineable/pickaxe.json', [NS + 'ceramic_pipe'])
-    clay = 'minecraft:block/clay'
-    write(A / 'models/item/unfired_ceramic_pipe.json', {'parent': NS + 'block/ceramic_pipe/inventory', 'textures': {'body': clay, 'collar': clay, 'particle': clay}})
-    for language, index in (('en_us', 0), ('ja_jp', 1), ('zh_cn', 2)):
-        path = A / 'lang' / f'{language}.json'
-        strings = json.loads(path.read_text(encoding='utf-8'))
-        strings.update({key: names[index] for key, names in NAMES.items()})
-        write(path, strings)
 
 
 if __name__ == '__main__':

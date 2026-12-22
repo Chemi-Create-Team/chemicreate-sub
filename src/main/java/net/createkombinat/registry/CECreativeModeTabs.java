@@ -92,8 +92,7 @@ public class CECreativeModeTabs {
             "pvc_resin", "cement_clinker", "ground_clinker", "water_treatment_flocculant", "flocculant", "treatment_sludge", "tailings_mud",
             "charred_wood"),
         List.of("carbon_powder", "ferrochrome", "lead_ingot", "sodium_lead_alloy", "nickel_ingot", "chromium_ingot", "molybdenum_ingot",
-            "stainless_steel_ingot", "nickel_sheet", "stainless_steel_sheet",
-            "unfired_ceramic_pipe"),
+            "stainless_steel_ingot", "nickel_sheet", "stainless_steel_sheet"),
         List.of("polyethylene", "polypropylene", "synthetic_rubber", "synthetic_rubber_sheet",
             "phosphate_compound"),
         List.of("iron_catalyst", "oxidation_catalyst", "cracking_catalyst", "polymerization_catalyst", "hydrotreating_catalyst",
@@ -106,7 +105,7 @@ public class CECreativeModeTabs {
     /** Equipment groups in display order. */
     private static final List<List<String>> EQUIPMENT_GROUPS = new java.util.concurrent.CopyOnWriteArrayList<>(List.of(
         // Pipework, then control and safety, storage, vessels and reactors, separation, heat transfer, machinery, electrochemistry and power.
-        List.of("stainless_steel_pipe", "stainless_steel_straight_pipe", "nickel_alloy_pipe", "ceramic_pipe", "stainless_steel_pump", "nickel_alloy_pump"),
+        List.of("stainless_steel_pipe", "stainless_steel_straight_pipe", "nickel_alloy_pipe", "stainless_steel_pump", "nickel_alloy_pump"),
         List.of("pressure_reducing_valve", "smart_control_pipe", "instrument_panel", "instrument_link", "instrument_board", "smart_boiler_controller",
             "flare_tip"),
         List.of("tank_casing", "stainless_boiler", "cryogenic_tank", "cryogenic_tank_2x2", "cryogenic_tank_3x3", "iron_tank", "iron_spout", "iron_item_drain", "gas_holder"),

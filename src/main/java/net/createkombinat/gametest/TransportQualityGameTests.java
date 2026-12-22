@@ -35,7 +35,7 @@ public final class TransportQualityGameTests {
         for (var m:PipeMaterial.values()) for (var f:new Fluid[]{Fluids.WATER,Fluids.LAVA,CEPetroFluids.CRUDE_OIL.get(),CEPetroFluids.GASOLINE.get()})
             h.assertTrue(m.carries(new FluidStack(f,1000)),"Unclassified liquids have no invented hazard: "+m+" / "+f);
         var acid=FluidHazards.of(new FluidStack(CEFluids.NITRIC_ACID.get(),1000));
-        h.assertTrue(PipeMaterial.COPPER.incompatibility(acid).equals("corrosion") && PipeMaterial.CERAMIC.incompatibility(acid).equals("safe"),"Cool nitric acid requires a corrosion-resistant material");
+        h.assertTrue(PipeMaterial.COPPER.incompatibility(acid).equals("corrosion") && PipeMaterial.NICKEL_ALLOY.incompatibility(acid).equals("safe"),"Cool nitric acid requires a corrosion-resistant material");
         h.assertTrue(PipeMaterial.COPPER.incompatibility(FluidHazards.named("pressurised_water")).equals("pressure"),"Liquid pressure still matters for copper");
         // Gases obey the same temperature, pressure and corrosion ratings as liquids.
         h.assertTrue(PipeMaterial.COPPER.carries(FluidForm.STEAM.stack(1000)),"Ordinary steam fits copper's hot, atmospheric rating");
@@ -155,11 +155,11 @@ public final class TransportQualityGameTests {
         });
     }
     @GameTest(template="test_petrochemical",timeoutTicks=250)
-    public static void ceramicPipeCarriesAcidAtAtmosphericPressure(GameTestHelper h) {
-        var ceramic=PipeMaterial.CERAMIC;
-        h.assertTrue(ceramic.incompatibility(FluidHazards.named("iron_sulfate_solution")).equals("safe"),"Fired clay takes hot sulfate liquors");
-        h.assertTrue(ceramic.incompatibility(FluidHazards.named("pressurised_water")).equals("pressure"),"Ceramic still rejects high-pressure liquids");
-        transfer(h,straight(CETransport.CERAMIC_PIPE.get().defaultBlockState()),CESharedChemicals.SULFURIC_ACID.get(),false,false);
+    public static void nickelAlloyPipeCarriesAcid(GameTestHelper h) {
+        var nickel=PipeMaterial.NICKEL_ALLOY;
+        h.assertTrue(nickel.incompatibility(FluidHazards.named("iron_sulfate_solution")).equals("safe"),"Nickel alloy carries sulfate liquors");
+        h.assertTrue(nickel.incompatibility(FluidHazards.named("pressurised_water")).equals("safe"),"Nickel alloy carries high-pressure liquids");
+        transfer(h,straight(CETransport.NICKEL_ALLOY_PIPE.get().defaultBlockState()),CESharedChemicals.SULFURIC_ACID.get(),false,false);
     }
     @GameTest(template="test_petrochemical",timeoutTicks=250)
     public static void stainlessPipeCarriesLikeCreatesPipe(GameTestHelper h) {
@@ -223,8 +223,8 @@ public final class TransportQualityGameTests {
         transfer(h,straight(CETransport.STAINLESS_PIPE.get().defaultBlockState()),net.createkombinat.thermal.FluidForm.COMPRESSED_HYDROGEN,false,false);
     }
     @GameTest(template="test_petrochemical",timeoutTicks=250)
-    public static void resinPipeCarriesNitricAcidWithNoUnnecessaryDamage(GameTestHelper h) {
-        transfer(h,straight(CETransport.CERAMIC_PIPE.get().defaultBlockState()),CEFluids.NITRIC_ACID.get(),false,false);
+    public static void nickelAlloyPipeCarriesNitricAcidWithNoUnnecessaryDamage(GameTestHelper h) {
+        transfer(h,straight(CETransport.NICKEL_ALLOY_PIPE.get().defaultBlockState()),CEFluids.NITRIC_ACID.get(),false,false);
     }
     private static BlockState straight(BlockState state) {
         for(var p:PipeBlock.PROPERTY_BY_DIRECTION.values())state=state.setValue(p,false);

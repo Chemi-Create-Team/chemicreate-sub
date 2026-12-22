@@ -1,8 +1,0 @@
-{
-  "parent": "create_kombinat:block/ceramic_pipe/inventory",
-  "textures": {
-    "body": "minecraft:block/clay",
-    "collar": "minecraft:block/clay",
-    "particle": "minecraft:block/clay"
-  }
-}

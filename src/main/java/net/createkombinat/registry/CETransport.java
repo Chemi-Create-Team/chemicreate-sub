@@ -29,7 +29,6 @@ public final class CETransport {
     private static final DeferredRegister.Items ITEMS=DeferredRegister.createItems(CreateKombinat.MOD_ID);
     private static final DeferredRegister<BlockEntityType<?>> TYPES=DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE,CreateKombinat.MOD_ID);
     public static final DeferredBlock<MaterialPipeBlock> NICKEL_ALLOY_PIPE=pipe("nickel_alloy_pipe",PipeMaterial.NICKEL_ALLOY);
-    public static final DeferredBlock<MaterialPipeBlock> CERAMIC_PIPE=pipe("ceramic_pipe",PipeMaterial.CERAMIC,BlockBehaviour.Properties.ofFullCopy(Blocks.TERRACOTTA).noOcclusion());
     public static final DeferredBlock<com.simibubi.create.content.fluids.spout.SpoutBlock> IRON_SPOUT =
         BLOCKS.registerBlock("iron_spout", com.simibubi.create.content.fluids.spout.SpoutBlock::new,
             BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).noOcclusion());
@@ -37,7 +36,6 @@ public final class CETransport {
         BLOCKS.registerBlock("iron_item_drain", com.simibubi.create.content.fluids.drain.ItemDrainBlock::new,
             BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).noOcclusion());
     static {
-        ITEMS.registerSimpleItem("unfired_ceramic_pipe");
         ITEMS.registerSimpleBlockItem(IRON_SPOUT);
         ITEMS.registerSimpleBlockItem(IRON_ITEM_DRAIN);
     }
@@ -48,7 +46,7 @@ public final class CETransport {
         BlockEntityType.Builder.of((pos,state)->new com.simibubi.create.content.fluids.pump.PumpBlockEntity(CETransport.MATERIAL_PUMP_ENTITY.get(),pos,state),
             MATERIAL_PUMPS.stream().map(DeferredBlock::get).toArray(net.minecraft.world.level.block.Block[]::new)).build(null));
     public static final Supplier<BlockEntityType<MaterialPipeBlockEntity>> PIPE=TYPES.register("material_pipe",()->
-        BlockEntityType.Builder.of(MaterialPipeBlockEntity::new,NICKEL_ALLOY_PIPE.get(),CERAMIC_PIPE.get()).build(null));
+        BlockEntityType.Builder.of(MaterialPipeBlockEntity::new,NICKEL_ALLOY_PIPE.get()).build(null));
     // Create's fluid pipe, encased pipe and glass pipe in stainless steel: Create's shapes and behaviour with their own material.
     public static final DeferredBlock<StainlessPipeBlock> STAINLESS_PIPE=BLOCKS.registerBlock("stainless_steel_pipe",StainlessPipeBlock::new,stainlessPipe().forceSolidOff());
     public static final DeferredBlock<StainlessEncasedPipeBlock> STAINLESS_ENCASED_PIPE=BLOCKS.registerBlock("stainless_steel_encased_pipe",StainlessEncasedPipeBlock::new,
@@ -63,8 +61,8 @@ public final class CETransport {
         BlockEntityType.Builder.of((pos,state)->new com.simibubi.create.content.fluids.pipes.FluidPipeBlockEntity(CETransport.STAINLESS_ENCASED_PIPE_ENTITY.get(),pos,state),STAINLESS_ENCASED_PIPE.get()).build(null));
     public static final Supplier<BlockEntityType<com.simibubi.create.content.fluids.pipes.StraightPipeBlockEntity>> STAINLESS_GLASS_PIPE_ENTITY=TYPES.register("stainless_steel_glass_pipe",()->
         BlockEntityType.Builder.of((pos,state)->new com.simibubi.create.content.fluids.pipes.StraightPipeBlockEntity(CETransport.STAINLESS_GLASS_PIPE_ENTITY.get(),pos,state),STAINLESS_GLASS_PIPE.get()).build(null));
-    public static final Supplier<BlockEntityType<com.simibubi.create.content.fluids.pipes.StraightPipeBlockEntity>> STAINLESS_STRAIGHT_PIPE_ENTITY=TYPES.register("stainless_steel_straight_pipe",()->
-        BlockEntityType.Builder.of((pos,state)->new com.simibubi.create.content.fluids.pipes.StraightPipeBlockEntity(CETransport.STAINLESS_STRAIGHT_PIPE_ENTITY.get(),pos,state),STAINLESS_STRAIGHT_PIPE.get()).build(null));
+    public static final Supplier<BlockEntityType<StainlessStraightPipeBlock.Entity>> STAINLESS_STRAIGHT_PIPE_ENTITY=TYPES.register("stainless_steel_straight_pipe",()->
+        BlockEntityType.Builder.of(StainlessStraightPipeBlock.Entity::new,STAINLESS_STRAIGHT_PIPE.get()).build(null));
     public static final DeferredBlock<net.createkombinat.block.HorizontalFluidTankBlock> STAINLESS_BOILER=BLOCKS.registerBlock("stainless_boiler",
         p->new net.createkombinat.block.HorizontalFluidTankBlock(p,()->CETransport.STAINLESS_BOILER_ENTITY.get()),
         BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).noOcclusion().sound(SoundType.METAL));

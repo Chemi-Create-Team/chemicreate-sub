@@ -40,7 +40,7 @@ final class StainlessPipeClientCheck {
             var comparison = origin.east(21);
             for (int x = 0; x < 5; x++) {
                 BlockState state = switch (x) {
-                    case 1 -> CETransport.STAINLESS_STRAIGHT_PIPE.get().defaultBlockState().setValue(axis, Direction.Axis.X);
+                    case 1 -> CETransport.STAINLESS_STRAIGHT_PIPE.get().getAxisState(Direction.Axis.X);
                     case 3 -> net.createkombinat.registry.CEHeating.SMART_PIPE.get().defaultBlockState().setValue(axis, Direction.Axis.X);
                     default -> CETransport.STAINLESS_PIPE.get().defaultBlockState()
                         .setValue(PipeBlock.WEST, true).setValue(PipeBlock.EAST, true);

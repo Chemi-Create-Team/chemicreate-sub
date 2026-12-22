@@ -68,9 +68,7 @@ if __name__ == '__main__':
     # Create's horizontal fluid pipe recipe with stainless steel in place of copper. The vertical one would take the grid of Create's chute.
     write(D / 'recipe/stainless_steel_pipe.json', {'type': 'minecraft:crafting_shaped', 'category': 'misc', 'key': {'C': {'tag': 'c:ingots/stainless_steel'}, 'S': {'tag': 'c:plates/stainless_steel'}},
           'pattern': ['SCS'], 'result': {'count': 4, 'id': NS + 'stainless_steel_pipe'}})
-    # Straight pipe: Create's two opaque models of a pipe open on exactly the two ends of each axis.
-    write(A / 'blockstates/stainless_steel_straight_pipe.json', {'multipart': [{'apply': {'model': f'create:block/fluid_pipe/{model}'}, 'when': {'axis': axis}}
-          for axis, models in (('x', ('lr_y', 'lr_z')), ('y', ('ud_x', 'ud_z')), ('z', ('lr_x', 'ud_y'))) for model in models]})
+    write(A / 'blockstates/stainless_steel_straight_pipe.json', json.loads((A / 'blockstates/stainless_steel_pipe.json').read_text()))
     loot('stainless_steel_pipe', 'stainless_steel_pipe')
     loot('stainless_steel_encased_pipe', 'stainless_steel_pipe')
     loot('stainless_steel_glass_pipe', 'stainless_steel_pipe')

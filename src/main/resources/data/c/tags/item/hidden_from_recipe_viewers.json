@@ -2,7 +2,7 @@
   "replace": false,
   "values": [
     "create_kombinat:water_gas_bucket",
-    "createdieselgenerators:distillation_controller",
+    {"id": "createdieselgenerators:distillation_controller", "required": false},
     {
       "id": "createdieselgenerators:distillation_tank",
       "required": false

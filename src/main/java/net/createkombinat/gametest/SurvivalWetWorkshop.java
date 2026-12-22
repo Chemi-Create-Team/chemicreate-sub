@@ -32,7 +32,7 @@ final class SurvivalWetWorkshop {
     private final SurvivalCrafting crafting;
     private final SurvivalWaterElectrolysis electrolysis;
     private final BlockPos sulfur, acid, leach, plates, ingots;
-    private final BlockPos clayChest, firedChest, waterSource, acidIn, oreIn;
+    private final BlockPos waterSource, acidIn, oreIn;
     private final Map<String, Object> measurements = new LinkedHashMap<>();
     private long started, acidReady, leachCharge;
     private int waterCharges = 1, leachBatches;
@@ -52,17 +52,6 @@ final class SurvivalWetWorkshop {
         waterSource = acid.east().north(6);
         acidIn = acid.west();
         oreIn = leach.west();
-
-        clayChest = origin.offset(78, 8, 66);
-        place(level, clayChest, Blocks.CHEST.defaultBlockState());
-        works.hopper(clayChest.above(), Direction.DOWN);
-        works.raw(clayChest.above(), Items.CLAY_BALL, 9);
-        var furnace = origin.offset(78, 12, 69);
-        works.furnace(furnace);
-        works.raw(furnace.east(), Items.COAL, 1);
-        firedChest = furnace.below(2);
-        works.hopper(furnace.below(), Direction.DOWN);
-        place(level, firedChest, Blocks.CHEST.defaultBlockState());
 
         electrolysis = new SurvivalWaterElectrolysis(level, origin, works, crafting, plates, leach);
     }
@@ -109,10 +98,6 @@ final class SurvivalWetWorkshop {
         works.hopper(acidIn, Direction.EAST);
         works.hopper(oreIn, Direction.EAST);
         for (int i = 0; i < 3; i++) crafting.dropOne(Items.IRON_NUGGET, acidIn);
-        crafting.collect(clayChest, Items.CLAY_BALL, 9);
-        var green = item("unfired_ceramic_pipe");
-        crafting.craft(green, 2, 3, Items.CLAY_BALL, Items.CLAY_BALL, Items.CLAY_BALL);
-        crafting.dropStack(green, firedChest.above(3));
         started = now;
     }
 
@@ -132,23 +117,28 @@ final class SurvivalWetWorkshop {
                 waterSource(waterSource, Direction.SOUTH);
                 waterCharges++;
             }
-            if (acidStock >= 3000 && count(firedChest, CETransport.CERAMIC_PIPE.asItem()) >= 6) {
-                crafting.collect(firedChest, CETransport.CERAMIC_PIPE.asItem(), 6);
+            if (acidStock >= 3000) {
+                var sheet = CEItems.STAINLESS_STEEL_SHEET.get();
+                var ingot = CEItems.STAINLESS_STEEL_INGOT.get();
+                var pipe = CETransport.STAINLESS_PIPE.asItem();
+                crafting.collect(plates, sheet, 4);
+                crafting.collect(ingots, ingot, 2);
+                crafting.craft(pipe, 4, 2, sheet, ingot, sheet);
                 place(level, waterSource, Blocks.STONE_BRICKS.defaultBlockState());
                 var acidPump = acid.east().south(5).above();
                 var out = acid.east().south(2);
                 var in = leach.east();
-                pipeLine(CETransport.CERAMIC_PIPE.get(), CETransport.CERAMIC_PIPE.asItem(), AllBlocks.MECHANICAL_PUMP.get(),
+                pipeLine(CETransport.STAINLESS_PIPE.get(), pipe, AllBlocks.MECHANICAL_PUMP.get(),
                     acidPump, Direction.SOUTH, out, out.south(), out.south().above(), in.north().above(), in.north(), in);
                 drive(acidPump, Direction.NORTH, Direction.WEST);
                 measurements.put("dilute_acid_produced_mb", acidStock);
-                measurements.put("fired_ceramic_pipes", 6);
+                measurements.put("crafted_acid_pipes", 8);
                 acidReady = now;
                 acidTransfer = true;
             }
         }
         int acidAtLeach = liquid(mixer, acidFluid);
-        if (acidAtLeach > 0) measurements.putIfAbsent("first_ceramic_pipe_delivery_ticks", now - acidReady);
+        if (acidAtLeach > 0) measurements.putIfAbsent("first_acid_pipe_delivery_ticks", now - acidReady);
         var oxidant = SurvivalSulfurWorkshop.gas(mixer, CEFluids.OXYGEN_GAS.get());
         if (oxidant > 0) measurements.putIfAbsent("first_oxygen_at_leach_ticks", now - started);
         var slurry = CEWetProcessing.SLURRIES.get("iron_leach_slurry").get();
@@ -180,7 +170,7 @@ final class SurvivalWetWorkshop {
             + ", acid=" + reactor.status() + "/" + acidStock + ", water=" + liquid(reactor, net.minecraft.world.level.material.Fluids.WATER)
             + ", air=" + SurvivalSulfurWorkshop.gas(reactor, CEFluids.AIR_GAS.get()) + ", Fe=" + reactor.displayedItem(0)
             + ", leach=" + mixer.status() + "/" + acidAtLeach + ", O2=" + oxidant + ", slurry=" + slurryStock
-            + ", ore=" + count(oreChest, crushed) + ", ceramics=" + count(firedChest, CETransport.CERAMIC_PIPE.asItem())
+            + ", ore=" + count(oreChest, crushed)
             + ", electrolysis=" + electrolysis.measurements());
         return false;
     }

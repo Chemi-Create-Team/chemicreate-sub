@@ -1411,7 +1411,7 @@
   },
   "guide.pipe_pressure.step_5": {
     "en_us": "Stainless steel pipe carries liquid helium and liquid nitrogen. A pipe that is not rated for a fluid wears out.",
-    "ja_jp": "液体ヘリウムや液体窒素はステンレス管で運べます。合わない配管に流すと傷みます。",
+    "ja_jp": "液体ヘリウムや液体窒素はステンレスパイプで運べます。合わない配管に流すと傷みます。",
     "zh_cn": "液氦和液氮可用不锈钢管输送。不符合额定的管道会磨损。"
   },
   "fusion_motor_generator.title": {
@@ -4214,14 +4214,9 @@
     "ja_jp": "Create標準の銅管は、常温〜高温・常圧の液体と気体に対応します。腐食性の流体には使えません。",
     "zh_cn": "Create铜管可输送常温至高温、常压的液体和气体，不能用于腐蚀性流体。"
   },
-  "guide.pipe_materials.step_2": {
-    "en_us": "Fired-clay ceramic pipe takes acids, hot acids and halogens such as chlorine, but only at atmospheric pressure, and not alkalis.",
-    "ja_jp": "粘土を焼いたセラミック管は、酸・熱い酸と、塩素などのハロゲンに耐えます。常圧だけで、塩基には使えません。",
-    "zh_cn": "黏土烧制的陶瓷管耐酸、热酸以及氯等卤素，但仅限常压，不能用于碱。"
-  },
   "guide.pipe_materials.step_3": {
     "en_us": "Stainless steel pipe carries cryogenic to very hot fluids at high pressure and resists acids and alkalis, but chlorine pits it. A wrench adds a window; casing encases it.",
-    "ja_jp": "ステンレス管は極低温から超高温・高圧まで対応し、酸と塩基に耐えますが、塩素などのハロゲンで傷みます。レンチで窓、ケーシングも付けられます。",
+    "ja_jp": "ステンレスパイプは極低温から超高温・高圧まで対応し、酸と塩基に耐えますが、塩素などのハロゲンで傷みます。レンチで窓、ケーシングも付けられます。",
     "zh_cn": "不锈钢管适用于极低温至超高温、高压，耐酸和碱，但会被氯等卤素腐蚀。可用扳手加窗，也可加外壳。"
   },
   "guide.pipe_materials.step_4": {
@@ -4580,19 +4575,19 @@
     "zh_cn": "离心式气体压缩机：膨胀与动力回收"
   },
   "stainless_straight_pipe.title": {
-    "en_us": "Pipes that only join end to end",
-    "ja_jp": "端どうしでしかつながらない配管",
-    "zh_cn": "只首尾相连的管道"
+    "en_us": "Selecting two ends for a stainless straight pipe",
+    "ja_jp": "2方向を選ぶステンレス直線パイプ",
+    "zh_cn": "选择不锈钢直管的两个接口"
   },
   "stainless_straight_pipe.place": {
-    "en_us": "Place it on a face to give it that face's axis, like a log.",
-    "ja_jp": "置いた面の向きが、原木のようにそのまま軸になります。",
-    "zh_cn": "点击哪个面放置，管道的轴向就与该面一致，和原木一样。"
+    "en_us": "Two available connections form a straight line or a bend automatically.",
+    "ja_jp": "接続先が2つなら、直線でも曲がり角でも自動でつながります。",
+    "zh_cn": "只有两个接口时，管道自动连成直线或弯头。"
   },
   "stainless_straight_pipe.side": {
-    "en_us": "It connects only along its own axis, so lines laid side by side never join.",
-    "ja_jp": "自分の軸方向にしかつながらないので、並べた配管同士は決して接続しません。",
-    "zh_cn": "它只沿自身轴向连接，并排铺设的管线绝不会相连。"
+    "en_us": "Only the two selected ends carry fluid, even at a junction.",
+    "ja_jp": "3方向以上に配管があっても、流体が通るのは選んだ2方向だけです。",
+    "zh_cn": "即使有三个或更多接口，流体也只在选中的两个接口之间流动。"
   },
   "stainless_straight_pipe.fluids": {
     "en_us": "Each line keeps its own fluid, and nothing crosses to the neighbouring line.",
@@ -4600,9 +4595,9 @@
     "zh_cn": "每条管线只输送自己的流体，不会渗入相邻管线。"
   },
   "stainless_straight_pipe.wrench": {
-    "en_us": "When several axes have connections, right-click with a wrench to switch between them.",
-    "ja_jp": "複数の軸に接続先があるとき、レンチで右クリックすると接続する軸を切り替えられます。",
-    "zh_cn": "当多个轴向有可连接的目标时，用扳手右键点击即可切换连接轴向。"
+    "en_us": "Right-click with a wrench to cycle through three routes at a T or six at a cross.",
+    "ja_jp": "レンチで右クリックすると、T字は3通り、十字は6通りの接続を順に切り替えます。",
+    "zh_cn": "使用扳手右击可切换连接，三通有三种组合，四通有六种。"
   },
   "guide.manufacturing_potions.step_1": {
     "en_us": "Heat a stirred tank and feed nether wart, 250 mB ethanol and 750 mB water. Run the stirrer for 1000 mB of extract. Seven potions follow this route: healing, swiftness, fire resistance, night vision, regeneration, strength and water breathing.\n%s → %s",

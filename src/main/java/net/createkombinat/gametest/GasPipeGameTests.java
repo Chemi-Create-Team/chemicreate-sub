@@ -54,8 +54,8 @@ public final class GasPipeGameTests {
         var source=tank(h,SOURCE);var dest=tank(h,DEST);
         h.setBlock(SOURCE.east(2),AllBlocks.FLUID_PIPE.getDefaultState().setValue(FluidPipeBlock.EAST,true).setValue(FluidPipeBlock.WEST,true));
         h.setBlock(SOURCE.east(3),AllBlocks.GLASS_FLUID_PIPE.getDefaultState().setValue(BlockStateProperties.AXIS,Direction.Axis.X));
-        h.setBlock(SOURCE.east(4),CETransport.CERAMIC_PIPE.get().defaultBlockState().setValue(FluidPipeBlock.EAST,true).setValue(FluidPipeBlock.WEST,true));
-        h.setBlock(SOURCE.east(5),CETransport.CERAMIC_PIPE.get().defaultBlockState().setValue(FluidPipeBlock.EAST,true).setValue(FluidPipeBlock.WEST,true));
+        h.setBlock(SOURCE.east(4),CETransport.NICKEL_ALLOY_PIPE.get().defaultBlockState().setValue(FluidPipeBlock.EAST,true).setValue(FluidPipeBlock.WEST,true));
+        h.setBlock(SOURCE.east(5),CETransport.NICKEL_ALLOY_PIPE.get().defaultBlockState().setValue(FluidPipeBlock.EAST,true).setValue(FluidPipeBlock.WEST,true));
         var gas=compressed(source,highPressure(2000));
         source.getTankInventory().setFluid(gas);int taken=source.getTankInventory().getFluidAmount();
         h.assertTrue(taken==2000 && FluidState.pascal(source.getTankInventory().getFluid())>=19e5,"The tank holds the charge at high pressure: "+taken+" at "+FluidState.pascal(source.getTankInventory().getFluid())+" capacity "+source.getTankInventory().getCapacity());
@@ -65,7 +65,7 @@ public final class GasPipeGameTests {
             var received=dest.getTankInventory().getFluid();
             // The gas leaves at the pressure of the source, which falls as it empties: the receiver ends with the same gas, at a pressure that never exceeds the start.
             h.assertTrue(received.getAmount()==2000 && received.is(gas.getFluid()) && FluidState.pascal(received)<=stored && source.getTankInventory().isEmpty(),
-                "Copper, glass, resin and ceramic pipes carry the whole high-pressure charge unchanged");
+                "Copper, glass and nickel alloy pipes carry the whole high-pressure charge unchanged");
         });
     }
     @GameTest(template="test_petrochemical",timeoutTicks=180)
@@ -84,7 +84,7 @@ public final class GasPipeGameTests {
     public static void gasFlowSoundFollowsTwoPressuresAndStopsWhenTheSupplyRunsOut(GameTestHelper h){
         var source=tank(h,SOURCE);var dest=tank(h,DEST);
         h.setBlock(SOURCE.east(2),AllBlocks.FLUID_PIPE.getDefaultState().setValue(FluidPipeBlock.EAST,true).setValue(FluidPipeBlock.WEST,true));
-        h.setBlock(SOURCE.east(4),CETransport.CERAMIC_PIPE.get().defaultBlockState().setValue(FluidPipeBlock.EAST,true).setValue(FluidPipeBlock.WEST,true));
+        h.setBlock(SOURCE.east(4),CETransport.NICKEL_ALLOY_PIPE.get().defaultBlockState().setValue(FluidPipeBlock.EAST,true).setValue(FluidPipeBlock.WEST,true));
         h.setBlock(SOURCE.east(3),CEPressure.REDUCER.get().defaultBlockState().setValue(PressureValveBlock.FACING,Direction.EAST).setValue(PressureValveBlock.AXIS,Direction.Axis.X));
         ((net.createkombinat.block.entity.PressureValveBlockEntity)h.getBlockEntity(SOURCE.east(3))).setTargetKPa(300);
         var inlet=pump(h,SOURCE.east());var outlet=pump(h,SOURCE.east(5));

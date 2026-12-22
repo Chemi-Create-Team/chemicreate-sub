@@ -20,7 +20,7 @@ public final class FluidHazards {
     }
     public static final Properties ORDINARY = new Properties(293, FluidState.ATMOSPHERIC_PA, Corrosion.NONE, false);
     private static final Map<String, Corrosion> STRONG = Map.ofEntries(
-        // Chlorine and the chlorides that carry it pit stainless steel; caustic solutions etch stoneware.
+        // Chlorine and the chlorides that carry it pit stainless steel.
         Map.entry("chlorine", Corrosion.HALOGEN), Map.entry("hydrogen_chloride", Corrosion.HALOGEN), Map.entry("hydrochloric_acid", Corrosion.HALOGEN),
         Map.entry("sodium_hypochlorite_solution", Corrosion.HALOGEN),
         Map.entry("caustic_soda_solution", Corrosion.BASE));

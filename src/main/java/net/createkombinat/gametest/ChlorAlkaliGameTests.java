@@ -102,11 +102,11 @@ public class ChlorAlkaliGameTests {
     @GameTest(template = "test_reactor")
     public static void chloridesAndCausticLiquorsNeedTheirOwnPipes(GameTestHelper h) {
         var acid = FluidHazards.named("hydrochloric_acid");var liquor = FluidHazards.named("caustic_soda_solution");
-        h.assertTrue(PipeMaterial.of(CETransport.CERAMIC_PIPE.get().defaultBlockState()) == PipeMaterial.CERAMIC, "The stoneware pipe is ceramic");
-        h.assertTrue(PipeMaterial.CERAMIC.incompatibility(acid).equals("safe") && PipeMaterial.STAINLESS.incompatibility(acid).equals("corrosion"),
-            "Stoneware takes hydrochloric acid, stainless steel does not");
-        h.assertTrue(PipeMaterial.CERAMIC.incompatibility(liquor).equals("corrosion") && PipeMaterial.STAINLESS.incompatibility(liquor).equals("safe"),
-            "Caustic soda etches stoneware but not stainless steel");
+        h.assertTrue(PipeMaterial.of(CETransport.NICKEL_ALLOY_PIPE.get().defaultBlockState()) == PipeMaterial.NICKEL_ALLOY, "The nickel alloy pipe has its own material");
+        h.assertTrue(PipeMaterial.NICKEL_ALLOY.incompatibility(acid).equals("safe") && PipeMaterial.STAINLESS.incompatibility(acid).equals("corrosion"),
+            "Nickel alloy takes hydrochloric acid, stainless steel does not");
+        h.assertTrue(PipeMaterial.NICKEL_ALLOY.incompatibility(liquor).equals("safe") && PipeMaterial.STAINLESS.incompatibility(liquor).equals("safe"),
+            "Nickel alloy and stainless steel resist caustic soda");
         var recipes = h.getLevel().getRecipeManager();
         for (String id : new String[]{"mixing/brine", "mixing/copper_block_from_oxidized_copper"})
             h.assertTrue(recipes.byKey(ResourceLocation.fromNamespaceAndPath(CreateKombinat.MOD_ID, id)).isPresent(), "Recipe loads: " + id);

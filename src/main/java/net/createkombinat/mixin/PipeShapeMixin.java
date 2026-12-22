@@ -16,7 +16,8 @@ abstract class PipeShapeMixin {
     @Inject(method = "canConnectTo", at = @At("HEAD"), cancellable = true)
     private static void createKombinat$checkJoint(BlockAndTintGetter world, BlockPos neighbor, BlockState state, Direction side,
             CallbackInfoReturnable<Boolean> result) {
-        if (PipeConnections.isClosed(world, neighbor, side.getOpposite())) result.setReturnValue(false);
+        if (state.getBlock() instanceof net.createkombinat.block.StainlessStraightPipeBlock && !FluidPipeBlock.isOpenAt(state, side.getOpposite())
+            || PipeConnections.isClosed(world, neighbor, side.getOpposite())) result.setReturnValue(false);
     }
 
     @Inject(method = "updateBlockState", at = @At("RETURN"), cancellable = true)

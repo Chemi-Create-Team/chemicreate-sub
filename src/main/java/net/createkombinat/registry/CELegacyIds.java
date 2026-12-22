@@ -23,9 +23,9 @@ public final class CELegacyIds {
     private static final Map<String, String> MERGED = Map.ofEntries(
         Map.entry("gasifier_casing", "steam_gasifier"), Map.entry("water_cooled_refractory_wall", "steam_gasifier"), Map.entry("entrained_burner_nozzle", "steam_gasifier"),
         Map.entry("slag_tap_hearth", "steam_gasifier"), Map.entry("quench_sight_glass", "steam_gasifier"),
-        // Retired pipe materials load as the remaining pipe that covers their duty: metal lines as stainless steel, plastic ones as stoneware.
+        // Retired pipe materials load as the remaining pipe that covers their duty: metal lines as stainless steel, plastic and ceramic ones as nickel alloy.
         Map.entry("gas_pipe", "stainless_steel_pipe"), Map.entry("large_gas_pipe", "stainless_steel_pipe"), Map.entry("reinforced_pipe", "stainless_steel_pipe"),
-        Map.entry("cryogenic_pipe", "stainless_steel_pipe"), Map.entry("resin_pipe", "ceramic_pipe"), Map.entry("pvc_pipe", "ceramic_pipe"),
+        Map.entry("cryogenic_pipe", "stainless_steel_pipe"), Map.entry("resin_pipe", "nickel_alloy_pipe"), Map.entry("pvc_pipe", "nickel_alloy_pipe"), Map.entry("ceramic_pipe", "nickel_alloy_pipe"),
         Map.entry("reinforced_pump", "stainless_steel_pump"), Map.entry("cryogenic_pump", "stainless_steel_pump"), Map.entry("gas_pump", "stainless_steel_pump"),
         Map.entry("large_gas_pump", "stainless_steel_pump"), Map.entry("resin_pump", "stainless_steel_pump"), Map.entry("pvc_pump", "stainless_steel_pump"),
         Map.entry("clarifier_feed_port", "tank_casing"),
@@ -56,7 +56,10 @@ public final class CELegacyIds {
     private static void merge(Registry<?> registry, String retiredPath, String targetPath) {
         var target = ResourceLocation.fromNamespaceAndPath(CreateKombinat.MOD_ID, targetPath);
         if (!registry.containsKey(target)) return;
-        for (String namespace : List.of(CreateKombinat.MOD_ID, PREVIOUS_MOD_ID)) {
+        var namespaces = targetPath.equals("nickel_alloy_pipe")
+            ? List.of(CreateKombinat.MOD_ID, PREVIOUS_MOD_ID, LegacyIdMigration.OLD_ID)
+            : List.of(CreateKombinat.MOD_ID, PREVIOUS_MOD_ID);
+        for (String namespace : namespaces) {
             var retired = ResourceLocation.fromNamespaceAndPath(namespace, retiredPath);
             if (!registry.containsKey(retired)) registry.addAlias(retired, target);
         }
@@ -65,6 +68,7 @@ public final class CELegacyIds {
     private static void aliasRetiredMaterials(Registry<?> registry) {
         if (!registry.key().equals(Registries.ITEM)) return;
         var replacements = Map.of(
+            "unfired_ceramic_pipe", ResourceLocation.withDefaultNamespace("clay_ball"),
             "industrial_resin", CreateKombinat.location("polypropylene"),
             "plastic_sheet", CreateKombinat.location("polyethylene"),
             "rubber_gasket", CreateKombinat.location("synthetic_rubber_sheet"),
@@ -111,10 +115,10 @@ public final class CELegacyIds {
         aliasRetiredCables(registry);
         aliasRetiredMaterials(registry);
         var key = registry.key();
-        // The retired resin pipe had its own block entity type; its stoneware replacement uses the material pipe one.
+        // The retired resin pipe had its own block entity type; its nickel alloy replacement uses the material pipe one.
         var materialPipe = CreateKombinat.location("material_pipe");
         if (key.equals(Registries.BLOCK_ENTITY_TYPE) && registry.containsKey(materialPipe))
-            for (String namespace : List.of(CreateKombinat.MOD_ID, PREVIOUS_MOD_ID)) registry.addAlias(ResourceLocation.fromNamespaceAndPath(namespace, "resin_pipe"), materialPipe);
+            for (String namespace : List.of(CreateKombinat.MOD_ID, PREVIOUS_MOD_ID, LegacyIdMigration.OLD_ID)) registry.addAlias(ResourceLocation.fromNamespaceAndPath(namespace, "resin_pipe"), materialPipe);
         if ((key.equals(Registries.BLOCK) || key.equals(Registries.ITEM) || key.equals(Registries.BLOCK_ENTITY_TYPE)) && registry.containsKey(NOZZLE)) {
             for (String namespace : List.of(CreateKombinat.MOD_ID, PREVIOUS_MOD_ID))
                 registry.addAlias(ResourceLocation.fromNamespaceAndPath(namespace, "air_filter"), NOZZLE);

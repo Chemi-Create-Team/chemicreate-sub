@@ -348,7 +348,7 @@ public final class PlaytestPlant {
                 pump = i + PUMP_SPACING;
             }
             else if (straightRuns && back == ahead.getOpposite()) {
-                put(cell, CETransport.STAINLESS_STRAIGHT_PIPE.get().defaultBlockState().setValue(BlockStateProperties.AXIS, ahead.getAxis()));
+                put(cell, CETransport.STAINLESS_STRAIGHT_PIPE.get().getAxisState(ahead.getAxis()));
             }
             else if (crowded) {
                 BlockState state = CETransport.STAINLESS_ENCASED_PIPE.get().defaultBlockState();

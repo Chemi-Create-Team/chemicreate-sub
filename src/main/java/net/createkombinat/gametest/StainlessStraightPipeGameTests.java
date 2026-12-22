@@ -1,7 +1,7 @@
 package net.createkombinat.gametest;
 
 import com.simibubi.create.AllBlocks;
-import com.simibubi.create.content.fluids.pipes.AxisPipeBlock;
+import net.createkombinat.block.StainlessStraightPipeBlock;
 import com.simibubi.create.content.fluids.pipes.FluidPipeBlock;
 import com.simibubi.create.content.kinetics.motor.CreativeMotorBlockEntity;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
@@ -26,7 +26,7 @@ public final class StainlessStraightPipeGameTests {
     private static final BlockPos PIPE=new BlockPos(3,2,3);
 
     private static BlockState straight(Direction.Axis axis) {
-        return CETransport.STAINLESS_STRAIGHT_PIPE.get().defaultBlockState().setValue(BlockStateProperties.AXIS,axis);
+        return CETransport.STAINLESS_STRAIGHT_PIPE.get().getAxisState(axis);
     }
     private static IFluidHandler fluids(GameTestHelper h,BlockPos p) {
         return h.getLevel().getCapability(Capabilities.FluidHandler.BLOCK,h.absolutePos(p),Direction.WEST);
@@ -63,53 +63,73 @@ public final class StainlessStraightPipeGameTests {
         });
     }
     @GameTest(template="test_petrochemical")
-    public static void aRegularPipeBesideAStraightPipeStaysUnconnected(GameTestHelper h) {
-        h.setBlock(PIPE,straight(Direction.Axis.X));
-        BlockPos beside=PIPE.north();
-        var regular=CETransport.STAINLESS_PIPE.get();
-        BlockState placed=regular.updateBlockState(regular.defaultBlockState(),Direction.EAST,null,h.getLevel(),h.absolutePos(beside));
-        h.assertTrue(!placed.getValue(FluidPipeBlock.SOUTH),"A regular pipe never opens towards the side of a straight pipe: "+placed);
-        h.setBlock(beside,placed);
-        h.setBlock(PIPE.east(),regular.defaultBlockState().setValue(FluidPipeBlock.WEST,true).setValue(FluidPipeBlock.EAST,true));
-        h.runAfterDelay(5,()-> {
-            BlockState pipe=h.getBlockState(PIPE);
-            h.assertTrue(pipe.is(CETransport.STAINLESS_STRAIGHT_PIPE.get()) && pipe.getValue(BlockStateProperties.AXIS)==Direction.Axis.X,"The straight pipe keeps its block and axis: "+pipe);
-            h.assertTrue(!h.getBlockState(beside).getValue(FluidPipeBlock.SOUTH),"The regular pipe stays closed on that face: "+h.getBlockState(beside));
-            h.assertTrue(!AxisPipeBlock.isOpenAt(pipe,Direction.NORTH) && !AxisPipeBlock.isOpenAt(pipe,Direction.UP) && AxisPipeBlock.isOpenAt(pipe,Direction.EAST) && AxisPipeBlock.isOpenAt(pipe,Direction.WEST),
-                "The straight pipe is open on its own axis only: "+pipe);
-            h.succeed();
-        });
-    }
-    @GameTest(template="test_petrochemical")
-    public static void wrenchingOnlySelectsConnectableAxes(GameTestHelper h) {
-        var player=h.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
-        BlockPos at=h.absolutePos(PIPE);
-        var hit=new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(at).add(0,.5,0),Direction.UP,at,false);
-        h.setBlock(PIPE,straight(Direction.Axis.X));
-        var wrench=(com.simibubi.create.content.equipment.wrench.IWrenchable)CETransport.STAINLESS_STRAIGHT_PIPE.get();
-        Direction.Axis[] expected={Direction.Axis.X,Direction.Axis.X,Direction.Axis.X,Direction.Axis.Z,Direction.Axis.X,Direction.Axis.Y};
-        for(int step=0;step<expected.length;step++) {
-            var axis=expected[step];
-            switch(step) {
-                case 1 -> h.setBlock(PIPE.east(),straight(Direction.Axis.X));
-                case 2 -> {
-                    h.setBlock(PIPE.west(),straight(Direction.Axis.X));
-                    h.setBlock(PIPE.north(),straight(Direction.Axis.X));
-                }
-                case 3 -> h.setBlock(PIPE.south(),straight(Direction.Axis.Z));
-                case 5 -> h.setBlock(PIPE.above(),AllBlocks.FLUID_TANK.getDefaultState());
-            }
-            // A placed pipe's behaviours initialise on its first tick, which Create's wrench relies on.
-            if(h.getBlockEntity(PIPE) instanceof SmartBlockEntity pipe) pipe.tick();
-            player.setItemInHand(InteractionHand.MAIN_HAND,com.simibubi.create.AllItems.WRENCH.asStack());
-            wrench.onWrenched(h.getBlockState(PIPE),new UseOnContext(player,InteractionHand.MAIN_HAND,hit));
-            BlockState pipe=h.getBlockState(PIPE);
-            h.assertTrue(pipe.is(CETransport.STAINLESS_STRAIGHT_PIPE.get()) && pipe.getValue(BlockStateProperties.AXIS)==axis,"Step "+step+" expects "+axis+" and keeps it a straight pipe: "+pipe);
-        }
-        var casing=AllBlocks.COPPER_CASING.asStack();player.setItemInHand(InteractionHand.MAIN_HAND,casing);
-        h.getBlockState(PIPE).useItemOn(casing,h.getLevel(),player,InteractionHand.MAIN_HAND,hit);
-        h.assertTrue(h.getBlockState(PIPE).is(CETransport.STAINLESS_STRAIGHT_PIPE.get()),"Copper casing leaves the straight pipe as it is: "+h.getBlockState(PIPE));
-        h.assertTrue(h.getBlockState(PIPE).getCloneItemStack(hit,h.getLevel(),at,player).is(CETransport.STAINLESS_STRAIGHT_PIPE.get().asItem()),"Pick block gives the straight pipe itself");
+    public static void floorClickMakesBend(GameTestHelper h) {
+        h.setBlock(PIPE.west(), straight(Direction.Axis.X));
+        h.setBlock(PIPE, straight(Direction.Axis.X));
+        h.setBlock(PIPE.north().below(), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+        var player = h.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+        var block = CETransport.STAINLESS_STRAIGHT_PIPE.get();
+        player.setItemInHand(InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(block));
+        var floor = h.absolutePos(PIPE.north().below());
+        var hit = new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(floor).add(0,.5,0),Direction.UP,floor,false);
+        var context = new net.minecraft.world.item.context.BlockPlaceContext(player,InteractionHand.MAIN_HAND,player.getMainHandItem(),hit);
+        h.setBlock(PIPE.north(), block.getStateForPlacement(context));
+        var bend = h.getBlockState(PIPE);
+        h.assertTrue(FluidPipeBlock.isOpenAt(bend,Direction.WEST) && FluidPipeBlock.isOpenAt(bend,Direction.NORTH)
+            && !FluidPipeBlock.isOpenAt(bend,Direction.EAST), "Floor placement connects a bend");
         h.succeed();
+    }
+
+    @GameTest(template="test_petrochemical")
+    public static void elbowAndWrenchRoutes(GameTestHelper h) {
+        var block = CETransport.STAINLESS_STRAIGHT_PIPE.get();
+        var player = h.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+        player.setItemInHand(InteractionHand.MAIN_HAND, com.simibubi.create.AllItems.WRENCH.asStack());
+        BlockPos at = h.absolutePos(PIPE);
+        var hit = new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(at),Direction.UP,at,false);
+        var context = new UseOnContext(player,InteractionHand.MAIN_HAND,hit);
+        h.setBlock(PIPE, straight(Direction.Axis.X));
+        ((SmartBlockEntity)h.getBlockEntity(PIPE)).tick();
+        var sides = java.util.EnumSet.noneOf(Direction.class);
+        for (Direction side : new Direction[]{Direction.WEST,Direction.NORTH,Direction.EAST,Direction.SOUTH,Direction.UP,Direction.DOWN}) {
+            h.setBlock(PIPE.relative(side), straight(side.getAxis()));
+            sides.add(side);
+            int n = sides.size();
+            if (n < 2) continue;
+            var seen = new java.util.HashSet<java.util.Set<Direction>>();
+            var initial = h.getBlockState(PIPE);
+            for (int k = 0; k < n*(n-1)/2; k++) {
+                var state = h.getBlockState(PIPE);
+                var open = java.util.EnumSet.noneOf(Direction.class);
+                for (Direction d : Direction.values()) if (FluidPipeBlock.isOpenAt(state,d)) open.add(d);
+                h.assertTrue(open.size()==2 && sides.containsAll(open) && seen.add(open), "Invalid or repeated route "+open+" for "+sides);
+                block.onWrenched(state,context);
+            }
+            for (Direction d : Direction.values())
+                h.assertTrue(FluidPipeBlock.isOpenAt(initial,d)==FluidPipeBlock.isOpenAt(h.getBlockState(PIPE),d),"Cycle returns to first route");
+        }
+        h.succeed();
+    }
+
+    @GameTest(template="test_petrochemical",timeoutTicks=250)
+    public static void elbowMovesWaterWithoutFeedingTheThirdBranch(GameTestHelper h) {
+        var source = line(h,3,1,5,Direction.SOUTH,Fluids.WATER);
+        var end = PIPE.north(2);
+        h.setBlock(end, AllBlocks.FLUID_TANK.getDefaultState());
+        h.setBlock(PIPE.north(), straight(Direction.Axis.Z));
+        h.setBlock(PIPE, StainlessStraightPipeBlock.route(straight(Direction.Axis.X),Direction.WEST,Direction.NORTH));
+        var dest = fluids(h,end);
+        var unused = fluids(h,PIPE.east(2));
+        h.succeedWhen(()->h.assertTrue(dest.getFluidInTank(0).getAmount()==1000 && unused.getFluidInTank(0).isEmpty()
+            && source.getFluidInTank(0).isEmpty(),"The selected bend carries all water without splitting"));
+    }
+
+    @GameTest(template="test_petrochemical")
+    public static void legacyAxisIsRestored(GameTestHelper h) {
+        h.setBlock(PIPE,CETransport.STAINLESS_STRAIGHT_PIPE.get().defaultBlockState().setValue(BlockStateProperties.AXIS,Direction.Axis.Z));
+        h.succeedWhen(()->{
+            for (Direction d : Direction.values())
+                h.assertTrue(FluidPipeBlock.isOpenAt(h.getBlockState(PIPE),d)==(d.getAxis()==Direction.Axis.Z),"Saved axis is preserved");
+        });
     }
 }

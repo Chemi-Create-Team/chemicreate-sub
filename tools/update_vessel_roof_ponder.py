@@ -49,7 +49,7 @@ def move_drives(path):
             for position in ((x, top, z), (x, top + 1, z)):
                 del blocks[position]
         if path.stem == 'helium_recovery':
-            pipe = String(NS + 'ceramic_pipe')
+            pipe = String(NS + 'nickel_alloy_pipe')
             properties = {direction: String('false') for direction in ('east', 'west', 'north', 'south', 'up', 'down', 'waterlogged')}
             def elbow(*sides):
                 return Compound({'Name': pipe, 'Properties': Compound(properties | {side: String('true') for side in sides})})

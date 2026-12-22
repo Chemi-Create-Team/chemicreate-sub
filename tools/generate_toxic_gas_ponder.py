@@ -16,11 +16,11 @@ s = Structure(7, 4)
 # A stirred tank of chlorine with a relief valve, a collection line and a pipe that could fail.
 for y in (1, 2): s.block(2, y, 3, 'create:fluid_tank', bottom=str(y == 1).lower(), top=str(y == 2).lower(), shape='window')
 s.block(3, 2, 3, 'create:fluid_valve', facing='up', axis_along_first='false', enabled='true', waterlogged='false')
-s.block(3, 3, 3, NS + 'ceramic_pipe', north='true', south='false', east='false', west='false', up='false', down='true', waterlogged='false')
+s.block(3, 3, 3, NS + 'stainless_steel_pipe', north='true', south='false', east='false', west='false', up='false', down='true', waterlogged='false')
 s.block(3, 3, 2, 'create:fluid_pipe', north='true', south='true', east='false', west='false', up='false', down='false', waterlogged='false')
 s.pump(3, 3, 1, 'south')
 s.tank(3, 3, 0)
-s.block(4, 1, 3, NS + 'ceramic_pipe', east='false', west='false', north='false', south='false', up='false', down='false', waterlogged='false')
+s.block(4, 1, 3, NS + 'stainless_steel_pipe', east='false', west='false', north='false', south='false', up='false', down='false', waterlogged='false')
 s.save(ID)
 (A / f'ponder/plant/{ID}.nbt').write_bytes((OUT / f'{ID}.nbt').read_bytes())
 (OUT / f'{ID}.nbt').unlink()
@@ -48,7 +48,7 @@ TEXTS = {
         '有毒ガスを直接配管で回収設備へ送ります。生成物の出口を空けておきます。',
         '把有毒气体直接接管送入回收设备。保持产物出口畅通。'),
 }
-# Step 2 lets chlorine out of the failed ceramic pipe and step 5 clears the cloud (PlantPonderScenes.toxicGas).
+# Step 2 lets chlorine out of the failed stainless steel pipe and step 5 clears the cloud (PlantPonderScenes.toxicGas).
 STEPS = [([2, 2, 3], {'item': 'create:fluid_tank'}), ([4, 1, 3], {}), ([4, 1, 3], {}),
     ([2, 2, 3], {'item': NS + 'gas_mask'}), ([4, 1, 3], {'item': 'minecraft:torch'}), ([3, 2, 3], {})]
 
