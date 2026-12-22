@@ -41,7 +41,7 @@ TEXTS = {
     'step_7': ('Filling a battery does not charge it. Apply a higher voltage to charge it, up to 200 V per battery at full charge.',
         '注液後は電池の電圧より高い電圧で充電します。満充電時の電圧は1台200 Vです。',
         '注液后需用更高的电压充电。充满时每个蓄电池的电压为200 V。'),
-    'step_8': ('Wear goggles to check charge, electrolyte and power for each battery.', 'ゴーグルで各電池の充電率、希硫酸の量、電力を確認できます。', '戴上护目镜查看每台电池的电量、电解液和功率。'),
+    'step_8': ('Wear goggles and look at a battery to check its stored energy and state of charge.', 'ゴーグルを装着して電池を見ると、その電池の蓄電量と充電率を確認できます。', '戴上护目镜看向电池，即可查看该电池的储存能量和荷电状态。'),
 }
 STEPS = [
     ([2, 1, 3], {'item': NS + 'empty_lead_acid_battery'}),

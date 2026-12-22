@@ -376,6 +376,79 @@ public class BatteryGameTests {
         h.succeed();
     }
 
+    @GameTest(template = "test_empty", timeoutTicks = 20)
+    public static void batteryGogglesShowOnlyEnergyAndCharge(GameTestHelper h) {
+        var at = new BlockPos(2, 2, 2);
+        var block = CEBattery.LEAD_ACID_TERMINAL.get();
+        h.setBlock(at, block.defaultBlockState());
+        var bank = (BatteryTerminalBlockEntity) h.getBlockEntity(at);
+        var acid = new FluidStack(CEMetals.DILUTE_SULFURIC_ACID.get(), 500);
+        long time = h.getLevel().getGameTime();
+
+        h.assertTrue(bank.status().equals("electrolyte"), "Missing electrolyte");
+        h.assertTrue(bank.capacityJoules() == 800_000 && bank.charge() == 0, "New lead-acid cell starts empty with 800 kJ capacity");
+        assertBatteryGoggles(h, bank, null, 0);
+        bank.electrolyte().fill(acid, IFluidHandler.FluidAction.EXECUTE);
+        bank.supplied(0, false, time);
+        h.assertTrue(bank.status().equals("unwired"), "Disconnected cell");
+        assertBatteryGoggles(h, bank, null, 0);
+        bank.supplied(230, true, time);
+        h.assertTrue(bank.status().equals("charging") && bank.charge() > 0 && bank.charge() < bank.capacityJoules(), "Charging cell");
+        assertBatteryGoggles(h, bank, null, bank.charge());
+
+        var saved = bank.saveCell(0);
+        saved.putDouble("Charge", bank.capacityJoules());
+        bank.loadCell(0, saved);
+        bank.supplied(230, true, time);
+        bank.supplied(0, false, time + 1);
+        h.assertTrue(bank.status().equals("full"), "Full-charge pause");
+        assertBatteryGoggles(h, bank, null, 800_000);
+        bank.supplied(0, false, time + 20);
+        h.assertTrue(bank.status().equals("unwired"), "Disconnected after the pause");
+        assertBatteryGoggles(h, bank, null, 800_000);
+        bank.supplied(100, true, time + 20);
+        h.assertTrue(bank.status().equals("discharging") && bank.charge() < bank.capacityJoules(), "Discharging cell");
+        assertBatteryGoggles(h, bank, null, bank.charge());
+        h.succeed();
+    }
+
+    @GameTest(template = "test_empty", timeoutTicks = 40)
+    public static void batteryGogglesSelectTheViewedCell(GameTestHelper h) {
+        var at = new BlockPos(2, 2, 2);
+        var level = h.getLevel();
+        var pos = h.absolutePos(at);
+        var block = CEBattery.LEAD_ACID_TERMINAL.get();
+        var first = new net.minecraft.nbt.CompoundTag();
+        first.putDouble("Charge", 200_000);
+        var second = new net.minecraft.nbt.CompoundTag();
+        second.putDouble("Charge", 600_000);
+        for (Direction mount : Direction.values()) {
+            for (Direction facing : Direction.Plane.HORIZONTAL) {
+                for (boolean reversed : new boolean[] {false, true}) {
+                    var state = block.defaultBlockState().setValue(BatteryTerminalBlock.DOUBLE, true)
+                        .setValue(BatteryTerminalBlock.MOUNT, mount).setValue(BatteryTerminalBlock.FACING, facing)
+                        .setValue(BatteryTerminalBlock.SECOND_REVERSED, reversed);
+                    h.setBlock(at, state);
+                    var bank = (BatteryTerminalBlockEntity) h.getBlockEntity(at);
+                    bank.loadCell(0, first);
+                    bank.loadCell(1, second);
+                    assertBatteryGoggles(h, bank, null, 200_000);
+                    for (int node = 0; node < 4; node++) {
+                        Vec3 location = Vec3.atLowerCornerOf(pos).add(block.getNodePosition(level, pos, state, node));
+                        assertBatteryGoggles(h, bank, new BlockHitResult(location, mount, pos, false), node < 2 ? 200_000 : 600_000);
+                    }
+                }
+            }
+        }
+        h.succeed();
+    }
+
+    private static void assertBatteryGoggles(GameTestHelper h, BatteryTerminalBlockEntity bank, BlockHitResult hit, double charge) {
+        var expected = new BatteryTerminalBlockEntity.GoggleReading(charge, charge / 800_000 * 100);
+        var reading = bank.goggleReading(hit);
+        h.assertTrue(reading.equals(expected), "Expected battery goggle reading " + expected + ", got " + reading);
+    }
+
     @GameTest(template = "test_empty", timeoutTicks = 160)
     public static void standaloneCellChargesAndDischargesInTheCircuit(GameTestHelper h) {
         exerciseCircuit(h, false);

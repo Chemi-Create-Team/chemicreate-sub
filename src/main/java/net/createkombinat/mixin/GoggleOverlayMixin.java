@@ -9,15 +9,18 @@ import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
 import com.simibubi.create.content.equipment.goggles.GoggleOverlayRenderer;
 import java.util.List;
 import net.createkombinat.block.entity.AbsorptionTowerBlockEntity;
+import net.createkombinat.block.entity.BatteryTerminalBlockEntity;
 import net.createkombinat.block.entity.StirredTankBlockEntity;
 import net.createkombinat.client.ProcessGoggles;
 import net.createkombinat.registry.CEReactor;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.phys.BlockHitResult;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
@@ -31,7 +34,10 @@ public class GoggleOverlayMixin {
 
     @WrapOperation(method = "renderOverlay", at = @At(value = "INVOKE", target = "Lcom/simibubi/create/api/equipment/goggles/IHaveGoggleInformation;addToGoggleTooltip(Ljava/util/List;Z)Z"))
     private static boolean createKombinat$indent(IHaveGoggleInformation goggles, List<Component> tooltip, boolean sneaking, Operation<Boolean> original) {
-        if (goggles instanceof net.createkombinat.block.entity.BatteryTerminalBlockEntity) return original.call(goggles, tooltip, sneaking);
+        if (goggles instanceof BatteryTerminalBlockEntity battery) {
+            var hit = Minecraft.getInstance().hitResult;
+            return battery.addToGoggleTooltip(tooltip, sneaking, hit instanceof BlockHitResult blockHit ? blockHit : null);
+        }
         original.call(goggles, tooltip, sneaking);
         if (goggles instanceof BlockEntity source) ProcessGoggles.add(source, tooltip, sneaking);
         tooltip.replaceAll(line -> line.getString().isEmpty() || line.getString().startsWith(" ") ? line : Component.literal("    ").append(line));

@@ -10,7 +10,7 @@ import java.util.Locale;
 import net.createkombinat.block.BatteryChemistry;
 import net.createkombinat.block.BatteryTerminalBlock;
 import com.george_vi.electroenergetics.foundation.CEELang;
-import net.createmod.catnip.lang.Lang;
+import com.simibubi.create.foundation.utility.CreateLang;
 import net.minecraft.ChatFormatting;
 import net.createkombinat.registry.CEBattery;
 import net.createkombinat.client.GoggleSpec;
@@ -23,6 +23,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -59,7 +61,7 @@ public class BatteryTerminalBlockEntity extends SmartBlockEntity implements IHav
         }
         String status() {
             if (!hasElectrolyte()) return "electrolyte";
-            return level != null && level.getGameTime() - lastSupplied > 2 ? "unwired" : status;
+            return level != null && !level.isClientSide && level.getGameTime() - lastSupplied > 2 ? "unwired" : status;
         }
 
         void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
@@ -207,22 +209,34 @@ public class BatteryTerminalBlockEntity extends SmartBlockEntity implements IHav
     }
 
     @Override public boolean addToGoggleTooltip(List<Component> text, boolean sneaking) {
-        String key = "battery.create_kombinat.";
+        return addToGoggleTooltip(text, sneaking, null);
+    }
+
+    public boolean addToGoggleTooltip(List<Component> text, boolean sneaking, BlockHitResult hit) {
+        GoggleReading reading = goggleReading(hit);
         CEELang.builder().translate("gui.goggles.electric_stats").forGoggles(text);
-        for (int i = 0; i < cellCount(); i++) {
-            Cell cell = cells[i];
-            if (cellCount() == 2)
-                Lang.builder("create_kombinat").add(Component.translatable(key + "cell", i + 1)).style(ChatFormatting.GRAY).forGoggles(text);
-            Lang.builder("create_kombinat").add(Component.translatable(key + "status." + cell.status())).style(ChatFormatting.GRAY).forGoggles(text);
-            CEELang.builder().translate("gui.goggles.stored_energy").style(ChatFormatting.GRAY).forGoggles(text);
-            CEELang.builder().add(CEELang.formatEnergy(cell.charge)).text(" / ").add(CEELang.formatEnergy(cell.capacityJoules())).style(ChatFormatting.AQUA).forGoggles(text, 1);
-            CEELang.builder().translate("gui.goggles.state_of_charge").style(ChatFormatting.GRAY).forGoggles(text);
-            CEELang.builder().text(String.format(Locale.ROOT, "%.0f%%", cell.stateOfCharge() * 100)).style(ChatFormatting.AQUA).forGoggles(text, 1);
-            CEELang.builder().translate("gui.goggles.power").style(ChatFormatting.GRAY).forGoggles(text);
-            Lang.builder("create_kombinat").add(Component.translatable(key + "power", String.format(Locale.ROOT, "%.2f", watts(i) / 1000), String.format(Locale.ROOT, "%.0f", cell.volts), String.format(Locale.ROOT, "%.1f", cell.amps))).style(ChatFormatting.AQUA).forGoggles(text, 1);
-            Lang.builder("create_kombinat").add(Component.translatable(key + "electrolyte", cell.tank.getFluidAmount(), cell.tank.getCapacity())).style(ChatFormatting.GRAY).forGoggles(text);
-        }
+        CEELang.builder().translate("gui.goggles.stored_energy").style(ChatFormatting.GRAY).forGoggles(text);
+        CEELang.builder().add(CEELang.formatEnergy(reading.energyJoules())).style(ChatFormatting.AQUA).forGoggles(text, 1);
+        CEELang.builder().translate("gui.goggles.state_of_charge").style(ChatFormatting.GRAY).forGoggles(text);
+        CEELang.builder().add(CreateLang.number(reading.chargePercent())).text("%").style(ChatFormatting.AQUA).forGoggles(text, 1);
         return true;
+    }
+
+    public record GoggleReading(double energyJoules, double chargePercent) { }
+
+    public GoggleReading goggleReading(BlockHitResult hit) {
+        Cell cell = cells[viewedCell(hit)];
+        return new GoggleReading(cell.charge, cell.stateOfCharge() * 100);
+    }
+
+    private int viewedCell(BlockHitResult hit) {
+        if (cellCount() == 1 || hit == null || !hit.getBlockPos().equals(worldPosition)) return 0;
+        var state = getBlockState();
+        var block = (BatteryTerminalBlock) state.getBlock();
+        Vec3 local = hit.getLocation().subtract(Vec3.atLowerCornerOf(worldPosition));
+        Vec3 first = block.getNodePosition(level, worldPosition, state, 0).add(block.getNodePosition(level, worldPosition, state, 1)).scale(.5);
+        Vec3 second = block.getNodePosition(level, worldPosition, state, 2).add(block.getNodePosition(level, worldPosition, state, 3)).scale(.5);
+        return local.distanceToSqr(first) <= local.distanceToSqr(second) ? 0 : 1;
     }
 
     @Override public GoggleSpec.Readout readout() {

@@ -4655,9 +4655,9 @@
     "zh_cn": "注液后需用更高的电压充电。充满时每个蓄电池的电压为200 V。"
   },
   "guide.battery_bank.step_8": {
-    "en_us": "Wear goggles to check charge, electrolyte and power for each battery.",
-    "ja_jp": "ゴーグルで各電池の充電率、希硫酸の量、電力を確認できます。",
-    "zh_cn": "戴上护目镜查看每台电池的电量、电解液和功率。"
+    "en_us": "Wear goggles and look at a battery to check its stored energy and state of charge.",
+    "ja_jp": "ゴーグルを装着して電池を見ると、その電池の蓄電量と充電率を確認できます。",
+    "zh_cn": "戴上护目镜看向电池，即可查看该电池的储存能量和荷电状态。"
   },
   "guide.iron_handling.title": {
     "ja_jp": "鉄製の注液器と排液口",
