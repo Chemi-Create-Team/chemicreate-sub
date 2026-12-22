@@ -60,6 +60,10 @@ public class ReciprocatingCompressorBlock extends FaceAttachedHorizontalDirectio
         return side == 0 ? right.getOpposite() : right;
     }
 
+    public static boolean rodSpace(BlockState state, Direction outward) {
+        return state.isAir() || state == part(outward, 1);
+    }
+
     public static boolean sameLine(BlockState row, BlockState candidate) {
         return candidate.is(row.getBlock()) && candidate.getValue(OPPOSED) && candidate.getValue(FACING) == row.getValue(FACING);
     }
@@ -73,7 +77,44 @@ public class ReciprocatingCompressorBlock extends FaceAttachedHorizontalDirectio
     }
 
     @Override public BlockState getStateForPlacement(BlockPlaceContext context) {
-        return withWater(defaultBlockState().setValue(OPPOSED, true).setValue(FACING, context.getHorizontalDirection().getOpposite()), context);
+        var state = withWater(defaultBlockState().setValue(OPPOSED, true).setValue(FACING, context.getHorizontalDirection().getOpposite()), context);
+        var level = context.getLevel();
+        for (int side = 0; side < 2; side++) {
+            var outward = cylinderSide(state, side);
+            for (int distance = 1; distance <= 2; distance++) {
+                var pos = context.getClickedPos().relative(outward, distance);
+                if (!level.isLoaded(pos) || !level.getWorldBorder().isWithinBounds(pos)
+                    || !level.getBlockState(pos).canBeReplaced() || !level.getFluidState(pos).isEmpty()
+                    || !level.isUnobstructed(part(outward, distance), pos, CollisionContext.empty())
+                    || context.getPlayer() != null && !context.getPlayer().mayUseItemAt(pos, context.getClickedFace(), context.getItemInHand()))
+                    return null;
+            }
+        }
+        return state;
+    }
+
+    private static BlockState part(Direction outward, int distance) {
+        return CEReciprocating.CYLINDER.get().defaultBlockState()
+            .setValue(ReciprocatingCylinderBlock.TO_CENTER, outward.getOpposite())
+            .setValue(ReciprocatingCylinderBlock.ROD, distance == 1);
+    }
+
+    @Override public void setPlacedBy(Level level, BlockPos pos, BlockState state, net.minecraft.world.entity.LivingEntity placer,
+                                      net.minecraft.world.item.ItemStack stack) {
+        super.setPlacedBy(level, pos, state, placer, stack);
+        if (state.getValue(OPPOSED) && !level.isClientSide) setParts(level, pos, state, true);
+    }
+
+    public static void setParts(Level level, BlockPos pos, BlockState state, boolean place) {
+        for (int side = 0; side < 2; side++) {
+            Direction outward = cylinderSide(state, side);
+            for (int distance = 1; distance <= 2; distance++) {
+                BlockPos target = pos.relative(outward, distance);
+                BlockState part = part(outward, distance);
+                if (place) level.setBlock(target, part, Block.UPDATE_ALL);
+                else if (level.getBlockState(target) == part) level.removeBlock(target, false);
+            }
+        }
     }
 
     @Override public InteractionResult onWrenched(BlockState state, UseOnContext context) {
@@ -103,7 +144,10 @@ public class ReciprocatingCompressorBlock extends FaceAttachedHorizontalDirectio
     }
 
     @Override public void onRemove(BlockState state, Level level, BlockPos pos, BlockState next, boolean moving) {
-        if (!state.is(next.getBlock()) && !level.isClientSide && level.getBlockEntity(pos) instanceof ReciprocatingCompressorBlockEntity engine) engine.releaseShaft(state);
+        if (!state.is(next.getBlock()) && !level.isClientSide) {
+            if (level.getBlockEntity(pos) instanceof ReciprocatingCompressorBlockEntity engine) engine.releaseShaft(state);
+            if (state.getValue(OPPOSED)) setParts(level, pos, state, false);
+        }
         super.onRemove(state, level, pos, next, moving);
     }
 

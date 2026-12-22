@@ -63,7 +63,7 @@ public class CreateKombinatJeiPlugin implements IModPlugin {
             new Kind("cell_electrolysis", "plant/electrolysis_cell", CEElectrolysis.CELL.get(), CEElectrolysis.ELECTRODE_PLATE.get(), CEElectrolysis.HEAD.get()),
             new Kind("solar_salt", "plant/open_tank", CEBlocks.TANK_CASING.get(), CEBlocks.TANK_CASING.get()),
             new Kind("steam_generation", "plant/horizontal_tank", CETransport.STAINLESS_BOILER.get(), CETransport.STAINLESS_BOILER.get(), AllBlocks.FLUID_TANK.get(), AllBlocks.BLAZE_BURNER.get()),
-            new Kind("gas_compression", "chemistry/centrifugal_compressor", CEProcessBlocks.CENTRIFUGAL_COMPRESSOR.get(), CEProcessBlocks.CENTRIFUGAL_COMPRESSOR.get()),
+            new Kind("gas_compression", "chemistry/centrifugal_compressor", CEProcessBlocks.CENTRIFUGAL_COMPRESSOR.get(), CEProcessBlocks.CENTRIFUGAL_COMPRESSOR.get(), net.createkombinat.registry.CEReciprocating.COMPRESSOR.get()),
             new Kind("gas_expansion", "chemistry/centrifugal_expansion", CEProcessBlocks.CENTRIFUGAL_COMPRESSOR.get(), CEProcessBlocks.CENTRIFUGAL_COMPRESSOR.get()),
             new Kind("haber_bosch", "plant/reaction_tower", CETransport.REACTION_TOWER.get(), CETransport.REACTION_TOWER.get(), CEItems.IRON_CATALYST.get()),
             new Kind("absorption_tower", "plant/large_absorption_tower", CEReactor.LARGE_ABSORPTION_TOWER.get(), CEReactor.LARGE_ABSORPTION_TOWER.get()),

@@ -123,7 +123,7 @@ public class ReciprocatingCompressorRenderer extends SafeBlockEntityRenderer<Rec
             var direction = ReciprocatingCompressorBlock.cylinderSide(state, side);
             var gap = centre.relative(direction);
             var cylinder = gap.relative(direction);
-            if (!level.isLoaded(gap) || !level.getBlockState(gap).isAir()
+            if (!level.isLoaded(gap) || !ReciprocatingCompressorBlock.rodSpace(level.getBlockState(gap), direction)
                 || !level.isLoaded(cylinder) || !level.getBlockState(cylinder).is(CEReciprocating.CYLINDER.get())) continue;
             int sign = side == 0 ? -1 : 1;
             int guideLight = LevelRenderer.getLightColor(level, gap), pistonLight = LevelRenderer.getLightColor(level, cylinder);

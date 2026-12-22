@@ -1,3 +1,17 @@
 {
-  "parent": "create_kombinat:block/tubular_reactor"
+  "parent": "create_kombinat:block/tubular_reactor",
+  "display": {
+    "gui": {
+      "rotation": [
+        -65,
+        0,
+        35
+      ],
+      "scale": [
+        0.61,
+        0.61,
+        0.61
+      ]
+    }
+  }
 }

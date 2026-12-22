@@ -4678,5 +4678,55 @@
     "en_us": "Press nine lead nuggets in an unheated basin into one lead ingot. A 3×3 crafting grid also works.\n%s → %s",
     "ja_jp": "加熱しない鉢で鉛ナゲット9個をプレスして鉛インゴット1個にします。3×3の作業台でも作れます。\n%s → %s",
     "zh_cn": "在无需加热的工作盆中压制9个铅粒得到1个铅锭，也可用3×3合成格。\n%s → %s"
+  },
+  "reciprocating_compressor.title": {
+    "en_us": "Reciprocating compressor",
+    "ja_jp": "往復式コンプレッサー",
+    "zh_cn": "往复式压缩机"
+  },
+  "reciprocating_compressor.engine": {
+    "en_us": "Place one compressor at the centre of a clear 5 × 1 × 1 horizontal space.",
+    "ja_jp": "横5×高さ1×奥行き1マスを空け、中央に圧縮機を1個置きます。",
+    "zh_cn": "预留横向5×1×1格的空间，在中央放置一台压缩机。"
+  },
+  "reciprocating_compressor.cylinder": {
+    "en_us": "Both opposed cylinders and their guides are placed automatically. Each cylinder handles gas independently.",
+    "ja_jp": "左右の対向シリンダーとガイドが自動で配置されます。各シリンダーは独立してガスを処理します。",
+    "zh_cn": "两端的对置气缸和导向套会自动安装。两个气缸分别独立处理气体。"
+  },
+  "reciprocating_compressor.shaft": {
+    "en_us": "Connect a Create shaft behind the central drive, perpendicular to the long axis.",
+    "ja_jp": "中央の駆動部の背面に、機械の長手方向と直交するCreateシャフトをつなぎます。",
+    "zh_cn": "在中央驱动部的后面连接机械动力传动轴，使其垂直于机器的长轴。"
+  },
+  "reciprocating_compressor.pipes": {
+    "en_us": "Pump gas into the top of each cylinder. Draw compressed gas from underneath with pressure-rated piping.",
+    "ja_jp": "各シリンダーの上面からガスを送り、下面から耐圧配管で圧縮ガスを取り出します。",
+    "zh_cn": "从各气缸的顶部泵入气体，从底部通过耐压管道抽取压缩气体。"
+  },
+  "reciprocating_compressor.parallel": {
+    "en_us": "For parallel compression, split the supply between both inlets and combine the outlets externally.",
+    "ja_jp": "並列圧縮では、外部配管で原料を両方の入口へ分け、出口を合流させます。",
+    "zh_cn": "并联压缩时，通过外部管道将原料分配到两个入口，再将两个出口汇合。"
+  },
+  "reciprocating_compressor.series": {
+    "en_us": "For two stages, pipe one cylinder’s outlet to the other’s inlet. Add an intercooler in that external line if needed.",
+    "ja_jp": "2段圧縮では、一方の出口を他方の入口へ外部配管でつなぎます。必要に応じてその途中に中間冷却器を入れます。",
+    "zh_cn": "两级压缩时，通过外部管道连接一个气缸的出口与另一个的入口。如有需要，可在管路中加入级间冷却器。"
+  },
+  "reciprocating_compressor.rotate": {
+    "en_us": "Wrench the top hatch to see the crank. Compression starts at 16 RPM.",
+    "ja_jp": "上面の点検蓋をレンチで切り替えると、クランクが見えます。圧縮は16 RPM以上で行います。",
+    "zh_cn": "用扳手切换顶盖可查看曲轴。转速达到16 RPM时开始压缩。"
+  },
+  "reciprocating_compressor.running_sound": {
+    "en_us": "At low speed, the compressor knocks softly with longer pauses.",
+    "ja_jp": "低速では、圧縮機の打音が小さくなり、間隔が広がります。",
+    "zh_cn": "低速运转时，压缩机的冲击声更轻，间隔更长。"
+  },
+  "reciprocating_compressor.setting": {
+    "en_us": "Use goggles to inspect gas and find the reason for a stop. Each cylinder increases gas pressure eightfold in one stage.",
+    "ja_jp": "ゴーグルで各シリンダーのガスと停止理由を確認します。各シリンダーは1段でガスを8倍に加圧します。",
+    "zh_cn": "用护目镜查看各气缸内的气体及停机原因。每个气缸将气体压力提高到八倍。"
   }
 }

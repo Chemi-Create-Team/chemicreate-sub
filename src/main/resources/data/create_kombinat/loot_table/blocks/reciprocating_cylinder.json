@@ -6,12 +6,20 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "create_kombinat:reciprocating_cylinder"
+          "name": "create_kombinat:reciprocating_compressor"
         }
       ],
       "conditions": [
         {
           "condition": "minecraft:survives_explosion"
+        },
+        {
+          "condition": "minecraft:block_state_property",
+          "block": "create_kombinat:reciprocating_cylinder",
+          "properties": {
+            "to_center": "up",
+            "rod": "false"
+          }
         }
       ]
     }

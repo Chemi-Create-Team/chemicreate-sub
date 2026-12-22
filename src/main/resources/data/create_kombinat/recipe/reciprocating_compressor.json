@@ -1,10 +1,11 @@
 {
-  "type": "minecraft:crafting_shaped",
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": true,
   "category": "misc",
   "pattern": [
-    "THT",
-    "GCG",
-    "TPT"
+    "IGITHTIGI",
+    "SUSGCGSUS",
+    "IGITPTIGI"
   ],
   "key": {
     "T": {
@@ -21,10 +22,20 @@
     },
     "P": {
       "item": "create:large_cogwheel"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "S": {
+      "tag": "c:plates/stainless_steel"
+    },
+    "U": {
+      "item": "create:copper_casing"
     }
   },
   "result": {
     "id": "create_kombinat:reciprocating_compressor",
     "count": 1
-  }
+  },
+  "show_notification": true
 }

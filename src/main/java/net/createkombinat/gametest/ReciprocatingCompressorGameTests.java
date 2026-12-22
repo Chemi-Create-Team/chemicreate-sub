@@ -188,9 +188,16 @@ public class ReciprocatingCompressorGameTests {
             new BlockHitResult(pos.getCenter(), Direction.UP, pos.below(), false));
         var state = block.getStateForPlacement(placement);
         h.assertTrue(state.getValue(ReciprocatingCompressorBlock.OPPOSED), "Ordinary block placement places the new opposed drive");
-        h.setBlock(BASE, state);
-        var left = placedCylinder(h, BASE.west(2));
-        var right = placedCylinder(h, BASE.east(2));
+        h.setBlock(BASE.east(2), Blocks.STONE);
+        h.assertTrue(block.getStateForPlacement(placement) == null, "Obstructed end blocks placement");
+        h.setBlock(BASE.east(2), Blocks.AIR);
+        h.setBlock(BASE.west(), Blocks.STONE);
+        h.assertTrue(block.getStateForPlacement(placement) == null, "Obstructed piston blocks placement");
+        h.setBlock(BASE.west(), Blocks.AIR);
+        h.assertTrue(((net.minecraft.world.item.BlockItem) block.asItem()).place(placement).consumesAction(), "Place the entire unit in one click");
+        h.assertTrue(!level.getBlockState(pos.west()).canBeReplaced() && !level.getBlockState(pos.east()).canBeReplaced(), "Both rods reserve their blocks");
+        var left = (ReciprocatingCylinderBlockEntity) level.getBlockEntity(pos.west(2));
+        var right = (ReciprocatingCylinderBlockEntity) level.getBlockEntity(pos.east(2));
         left.inlet().fill(gas(650), FluidAction.EXECUTE);
         right.inlet().fill(gas(650), FluidAction.EXECUTE);
         var shaft = pos.south();
@@ -211,15 +218,48 @@ public class ReciprocatingCompressorGameTests {
         h.runAfterDelay(20, () -> {
             h.assertTrue(drive.connectedSides() == 3 && FluidForm.PRESSURISED_CARBON_MONOXIDE.matches(left.outlet().getFluid())
                 && FluidForm.PRESSURISED_CARBON_MONOXIDE.matches(right.outlet().getFluid()), "Both cylinders share the powered drive");
-            int leftAmount = left.outlet().getFluidAmount(), rightAmount = right.outlet().getFluidAmount();
-            h.setBlock(BASE.west(), Blocks.STONE);
-            h.runAfterDelay(8, () -> {
-                h.assertTrue(drive.connectedSides() == 2 && left.outlet().getFluidAmount() == leftAmount && right.outlet().getFluidAmount() > rightAmount,
-                    "A blocked gap stops only its cylinder and the other cylinder still compresses");
-                h.assertTrue(left.inlet().getFluidAmount() + left.outlet().getFluidAmount() == 650
-                    && right.inlet().getFluidAmount() + right.outlet().getFluidAmount() == 650, "Each cylinder conserves its gas");
-                h.succeed();
-            });
+            h.assertTrue(drive.flow() == 16, "Parallel cylinders deliver twice the single-side flow at 64 RPM");
+            h.assertTrue(left.inlet().getFluidAmount() + left.outlet().getFluidAmount() == 650
+                && right.inlet().getFluidAmount() + right.outlet().getFluidAmount() == 650, "Each cylinder conserves its gas");
+            level.destroyBlock(pos.west(), true);
+            for (int offset = -2; offset <= 2; offset++)
+                h.assertTrue(level.getBlockState(pos.east(offset)).isAir(), "No parts left behind at " + offset);
+            var drops = level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                new net.minecraft.world.phys.AABB(pos).inflate(3), entity -> entity.getItem().is(block.asItem()));
+            h.assertTrue(drops.stream().mapToInt(entity -> entity.getItem().getCount()).sum() == 1, "Exactly one compressor drops");
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = "test_fractionation", timeoutTicks = 100)
+    public static void opposedCompressorCanFeedItsSecondStageThroughExternalPorts(GameTestHelper h) {
+        var level = h.getLevel();
+        var pos = h.absolutePos(BASE);
+        var state = CEReciprocating.COMPRESSOR.get().defaultBlockState()
+            .setValue(ReciprocatingCompressorBlock.OPPOSED, true).setValue(ReciprocatingCompressorBlock.FACING, Direction.WEST);
+        level.setBlock(pos, state, 3);
+        ReciprocatingCompressorBlock.setParts(level, pos, state, true);
+        h.setBlock(BASE.east(), AllBlocks.SHAFT.getDefaultState().setValue(RotatedPillarKineticBlock.AXIS, Direction.Axis.X));
+        h.setBlock(BASE.east(2), AllBlocks.CREATIVE_MOTOR.getDefaultState().setValue(DirectionalKineticBlock.FACING, Direction.WEST));
+        ((CreativeMotorBlockEntity) h.getBlockEntity(BASE.east(2))).generatedSpeed.setValue(64);
+        var inlet = level.getCapability(Capabilities.FluidHandler.BLOCK, pos.north(2), Direction.UP);
+        var first = level.getCapability(Capabilities.FluidHandler.BLOCK, pos.north(2), Direction.DOWN);
+        var second = level.getCapability(Capabilities.FluidHandler.BLOCK, pos.south(2), Direction.UP);
+        var outlet = level.getCapability(Capabilities.FluidHandler.BLOCK, pos.south(2), Direction.DOWN);
+        var hydrogen = new FluidStack(net.createkombinat.registry.CEFluids.HYDROGEN_GAS.get(), 32);
+        h.assertTrue(inlet.fill(hydrogen, FluidAction.EXECUTE) == 32, "First stage accepts hydrogen");
+        h.runAfterDelay(24, () -> {
+            var transfer = first.drain(32, FluidAction.EXECUTE);
+            h.assertTrue(FluidForm.PRESSURISED_HYDROGEN.matches(transfer) && transfer.getAmount() == 32
+                && outlet.drain(32, FluidAction.SIMULATE).isEmpty(), "No internal crossfeed");
+            h.assertTrue(second.fill(transfer, FluidAction.EXECUTE) == 32, "External return accepted");
+        });
+        h.runAfterDelay(48, () -> {
+            var result = outlet.drain(64, FluidAction.EXECUTE);
+            h.assertTrue(FluidForm.COMPRESSED_HYDROGEN.matches(result) && result.getAmount() == 32, "Second pressure grade with no loss");
+            level.destroyBlock(pos.south(2), false);
+            for (int i = -2; i <= 2; i++) h.assertTrue(level.isEmptyBlock(pos.south(i)), "Breaking an end removes the entire machine");
+            h.succeed();
         });
     }
 

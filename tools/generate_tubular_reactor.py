@@ -67,7 +67,8 @@ def model():
     base['elements'].append(box([6.5, 16.5, 6.5], [9.5, 17.5, 9.5], {'up': [10, 9, 12, 11], 'north': stem, 'south': stem, 'east': stem, 'west': stem},
                                 ('up', 'north', 'south', 'east', 'west'), False))
     (A / f'models/block/{NAME}.json').write_text(json.dumps(base, indent=2) + '\n')
-    (A / f'models/item/{NAME}.json').write_text(json.dumps({'parent': f'create_kombinat:block/{NAME}'}, indent=2) + '\n')
+    (A / f'models/item/{NAME}.json').write_text(json.dumps({'parent': f'create_kombinat:block/{NAME}',
+        'display': {'gui': {'rotation': [-65, 0, 35], 'scale': [.61] * 3}}}, indent=2) + '\n')
     # The reactor only stands upright: x 90 turns the model's end faces to the bottom and top and its thermowell to the north, then y turns
     # the thermowell (and the shell-side nozzles, see ExchangerStructure.shellSide) the way the casing faces.
     variants = {f'facing={f}': {'model': f'create_kombinat:block/{NAME}', 'x': 90, **({'y': y} if y else {})}

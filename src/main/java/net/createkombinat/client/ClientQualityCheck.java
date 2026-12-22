@@ -64,6 +64,13 @@ public final class ClientQualityCheck {
                 access->access.registryOrThrow(net.minecraft.core.registries.Registries.WORLD_PRESET)
                     .getHolderOrThrow(net.minecraft.world.level.levelgen.presets.WorldPresets.FLAT).value().createWorldDimensions(),mc.screen);
         }
+        if (phase==98) {
+            try { if (ReciprocatingClientCheck.tick(mc)) mc.stop(); } catch (Exception error) { fail(mc,error); }
+            return;
+        }
+        if (phase==4 && mc.level!=null && mc.player!=null && mc.getOverlay()==null && Boolean.getBoolean("kombinat.opposedCompressorClientCheck")) {
+            phase=98;ticks=0;ReciprocatingClientCheck.start(mc);return;
+        }
         if (phase==97) {
             try { if (WetSurfaceClientCheck.tick(mc, ++ticks)) mc.stop(); } catch (Exception error) { fail(mc,error); }
             return;

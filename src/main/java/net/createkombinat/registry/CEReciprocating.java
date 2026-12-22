@@ -16,7 +16,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-/** The reciprocating compressor: a cylinder, the steam-engine-style drive that stands on it, and the shaft the drive takes over. */
+/** The reciprocating compressor: a central drive with built-in opposed cylinders and a shaft connection. */
 public final class CEReciprocating {
     private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(CreateKombinat.MOD_ID);
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(CreateKombinat.MOD_ID);
@@ -33,10 +33,10 @@ public final class CEReciprocating {
 
     private CEReciprocating() { }
 
-    private static BlockBehaviour.Properties properties() { return BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).noOcclusion(); }
+    private static BlockBehaviour.Properties properties() { return BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).noOcclusion().pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK); }
 
     public static void register(IEventBus bus) {
-        ITEMS.registerSimpleBlockItem(CYLINDER);
+        ITEMS.addAlias(CreateKombinat.location("reciprocating_cylinder"), COMPRESSOR.getId());
         ITEMS.registerSimpleBlockItem(COMPRESSOR);
         BLOCKS.register(bus);
         ITEMS.register(bus);

@@ -71,7 +71,7 @@ public final class WaterTreatmentGameTests {
     @GameTest(template = "test_reactor")
     public static void equipmentUsesSyntheticRubberSheets(GameTestHelper h) {
         var recipes = h.getLevel().getRecipeManager();
-        for (String id : new String[] {"centrifugal_compressor", "reciprocating_compressor", "reciprocating_cylinder"}) {
+        for (String id : new String[] {"centrifugal_compressor", "reciprocating_compressor"}) {
             var recipe = recipes.byKey(CreateKombinat.location(id)).orElseThrow().value();
             h.assertTrue(recipe.getIngredients().stream().anyMatch(ingredient -> ingredient.test(CEItems.SYNTHETIC_RUBBER_SHEET.toStack())),
                 id + " accepts synthetic rubber sheets");

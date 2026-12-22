@@ -80,20 +80,17 @@ public final class PlaytestPlant {
         return cuts;
     }
 
-    /** A centrifugal turbomachine facing north on {@code centre}: gas goes into the eye on the north face from {@link #suction}, a motor turns the south face through a shaft, and compressed gas leaves upward through {@link #discharge}. */
-    /** A reciprocating compressor: the cylinder, its engine on the east side, the crank shaft beyond and a motor turning it. Suction is above the cylinder, discharge below. */
+    /** Align the left cylinder with the specified pipe connections. */
     public void reciprocating(BlockPos cylinder) {
-        put(cylinder, net.createkombinat.registry.CEReciprocating.CYLINDER.get().defaultBlockState());
         var state = net.createkombinat.registry.CEReciprocating.COMPRESSOR.get().defaultBlockState()
-            .setValue(net.createkombinat.block.ReciprocatingCompressorBlock.FACE, net.minecraft.world.level.block.state.properties.AttachFace.WALL)
-            .setValue(net.createkombinat.block.ReciprocatingCompressorBlock.FACING, Direction.EAST);
-        BlockPos enginePos = cylinder.east();
+            .setValue(net.createkombinat.block.ReciprocatingCompressorBlock.OPPOSED, true);
+        BlockPos enginePos = cylinder.east(2);
         put(enginePos, state);
-        BlockPos shaft = net.createkombinat.block.ReciprocatingCompressorBlock.shaftPos(state, enginePos);
-        put(shaft, AllBlocks.SHAFT.getDefaultState().setValue(BlockStateProperties.AXIS, net.createkombinat.block.ReciprocatingCompressorBlock.shaftAxis(state)));
+        net.createkombinat.block.ReciprocatingCompressorBlock.setParts(level, enginePos, state, true);
+        BlockPos shaft = enginePos.south();
+        put(shaft, AllBlocks.SHAFT.getDefaultState().setValue(BlockStateProperties.AXIS, Direction.Axis.Z));
         ((net.createkombinat.block.entity.ReciprocatingCompressorBlockEntity) level.getBlockEntity(enginePos)).attachShaft();
-        Direction along = Direction.get(Direction.AxisDirection.NEGATIVE, net.createkombinat.block.ReciprocatingCompressorBlock.shaftAxis(state));
-        motor(shaft.relative(along), along.getOpposite(), RPM);
+        motor(shaft.south(), Direction.NORTH, RPM);
         for (int y = ground; y < cylinder.getY(); y++) if (level.getBlockState(new BlockPos(enginePos.getX(), y, enginePos.getZ())).isAir())
             put(new BlockPos(enginePos.getX(), y, enginePos.getZ()), Blocks.SMOOTH_STONE.defaultBlockState());
     }

@@ -4,7 +4,7 @@
 - Basic: crafting table, no refined metal. Empty since the fluid-handling machines became stainless steel; the metals up to stainless steel
   come from Create's basin.
 - Middle: crafting table with this mod's materials, the six metals and stainless steel.
-- Advanced: Create's mechanical crafter, 5 x 5 or 7 x 7.
+- Advanced: Create's mechanical crafter, 5 x 5, 7 x 7 or 9 x 3.
 
 The nuclear reactor and the gantry crane are left out. This script is the only writer of these recipe files.
 """
@@ -28,8 +28,6 @@ MIDDLE = {
     # Stainless tray storeys with sight glasses.
     'large_absorption_tower': (['SSS', 'G G', 'SSS'], {'S': STAINLESS, 'G': item('minecraft:glass')}, 1),
     'centrifugal_compressor': (['THT', 'GCG', 'TP '], {'T': STEEL, 'H': item('create:shaft'), 'G': GASKET, 'C': item('create:brass_casing'), 'P': PRECISION}, 1),
-    'reciprocating_compressor': (['THT', 'GCG', 'TPT'], {'T': STEEL, 'H': item('create:shaft'), 'G': GASKET, 'C': item('create:brass_casing'), 'P': item('create:large_cogwheel')}, 1),
-    'reciprocating_cylinder': (['IGI', 'SCS', 'IGI'], {'I': item('minecraft:iron_ingot'), 'G': GASKET, 'S': STAINLESS, 'C': item('create:copper_casing')}, 1),
     # Aluminium fins on copper tubes.
     # Aluminium fins on copper tubes, as in real fin-fan coolers.
     'cooler_radiator': (['ACA', 'CPC', 'ACA'], {'A': tag('c:plates/aluminum'), 'C': tag('c:plates/copper'), 'P': item('create:fluid_pipe')}, 8),
@@ -56,6 +54,7 @@ MIDDLE = {
     'tarbin_end': ([' C ', 'CSC', ' C '], {'C': STAINLESS, 'S': item('create:shaft')}, 2),
 }
 ADVANCED = {
+    'reciprocating_compressor': (["IGITHTIGI", "SUSGCGSUS", "IGITPTIGI"], {'I': item('minecraft:iron_ingot'), 'G': GASKET, 'S': STAINLESS, 'U': item('create:copper_casing'), 'T': item('stainless_steel_sheet'), 'H': item('create:shaft'), 'C': item('create:brass_casing'), 'P': item('create:large_cogwheel')}, 1),
     'large_flywheel': ([' SSS ', 'SIIIS', 'SIFIS', 'SIIIS', ' SSS '], {'S': IRON_SHEET, 'I': STEEL, 'F': item('create:flywheel')}, 1),
     'high_pressure_turbine_blade': (['  N  ', ' NCN ', 'NCACN', ' NCN ', '  N  '], {'N': NI, 'C': CR, 'A': item('create:andesite_alloy')}, 6),
     'cooling_fan': ([' AAA ', 'AHPHA', 'APFPA', 'AHPHA', ' AAA '], {'A': AL, 'H': item('create:shaft'), 'P': item('create:propeller'), 'F': item('create:encased_fan')}, 1),
@@ -96,6 +95,7 @@ def main():
     for name, (pattern, key, count) in ADVANCED.items():
         write(name, {'type': 'create:mechanical_crafting', 'accept_mirrored': True, 'category': 'misc', 'pattern': pattern, 'key': key,
                      'result': {'id': NS + name, 'count': count}, 'show_notification': True})
+    (R / 'reciprocating_cylinder.json').unlink(missing_ok=True)
     steelmaking()
     print(f'Wrote {len(BASIC)} basic, {len(MIDDLE)} middle and {len(ADVANCED)} mechanical crafting recipes')
 

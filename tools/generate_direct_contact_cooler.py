@@ -185,6 +185,20 @@ def section(kind):
 elements = []
 
 
+def item_model():
+    model = {'parent': 'minecraft:block/block', 'textures': TEX, 'elements': []}
+    for row, kind in enumerate(('bottom', 'inlet', 'top'), -1):
+        for element in section(kind)['elements']:
+            for key in ('from', 'to'):
+                element[key][1] += row * 16
+            model['elements'].append(element)
+    model['display'] = {
+        'gui': {'rotation': [19, 213, 0], 'scale': [.238, .238, .238]}, 'ground': {'scale': [.15, .15, .15]},
+        'fixed': {'scale': [.25, .25, .25]}, 'firstperson_righthand': {'rotation': [0, 45, 0], 'scale': [.2, .2, .2]},
+        'thirdperson_righthand': {'rotation': [75, 45, 0], 'translation': [0, 2.5, 0], 'scale': [.15, .15, .15]}}
+    return model
+
+
 def main():
     textures()
     folder = ASSETS / 'models/block' / NAME
@@ -199,10 +213,7 @@ def main():
             if y: v['y'] = y
             variants['facing=%s,section=%s' % (facing, kind)] = v
     (ASSETS / 'blockstates' / (NAME + '.json')).write_text(json.dumps({'variants': variants}, indent=2) + '\n')
-    (ASSETS / 'models/item' / (NAME + '.json')).write_text(json.dumps({'parent': MOD + 'block/' + NAME + '/inlet', 'display': {
-        'gui': {'rotation': [30, 225, 0], 'scale': [.2, .2, .2]}, 'ground': {'scale': [.15, .15, .15]},
-        'fixed': {'scale': [.25, .25, .25]}, 'firstperson_righthand': {'rotation': [0, 45, 0], 'scale': [.2, .2, .2]},
-        'thirdperson_righthand': {'rotation': [75, 45, 0], 'translation': [0, 2.5, 0], 'scale': [.15, .15, .15]}}}, indent=2) + '\n')
+    (ASSETS / 'models/item' / (NAME + '.json')).write_text(json.dumps(item_model(), indent=2) + '\n')
 
 
 if __name__ == '__main__':

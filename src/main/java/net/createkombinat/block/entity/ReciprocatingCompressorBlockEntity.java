@@ -56,7 +56,7 @@ public class ReciprocatingCompressorBlockEntity extends SmartBlockEntity impleme
         if (opposed()) {
             var direction = ReciprocatingCompressorBlock.cylinderSide(getBlockState(), side);
             var gap = worldPosition.relative(direction);
-            if (!level.isLoaded(gap) || !level.getBlockState(gap).isAir()) return null;
+            if (!level.isLoaded(gap) || !ReciprocatingCompressorBlock.rodSpace(level.getBlockState(gap), direction)) return null;
             pos = gap.relative(direction);
         } else {
             if (side != 0) return null;
@@ -152,14 +152,16 @@ public class ReciprocatingCompressorBlockEntity extends SmartBlockEntity impleme
         if (sides == 0) { idle("no_cylinder", shaft);return; }
         if (shaft == null) { idle("no_shaft", null);return; }
         int side = left == null ? 1 : 0;
+        boolean parallel = false;
         if (left != null && right != null) {
             boolean leftReady = canCompress(left), rightReady = canCompress(right);
+            parallel = leftReady && rightReady;
             if (rightReady && (!leftReady || (level.getGameTime() & 1) != 0)) side = 1;
         }
-        compress(side == 0 ? left : right, shaft, side);
+        compress(side == 0 ? left : right, shaft, side, parallel);
     }
 
-    /** Both cylinders share the original drive budget. An idle side leaves its turn to the other side. */
+    /** Alternate delivery strokes when both chambers can work. */
     private static boolean canCompress(ReciprocatingCylinderBlockEntity cylinder) {
         var inlet = cylinder.inlet();
         if (inlet.isEmpty()) return false;
@@ -167,7 +169,7 @@ public class ReciprocatingCompressorBlockEntity extends SmartBlockEntity impleme
         return change != null && change.fitting(change.batches(inlet.getFluidAmount()), cylinder.outlet()) > 0;
     }
 
-    private void compress(ReciprocatingCylinderBlockEntity cylinder, ReciprocatingShaftBlockEntity shaft, int side) {
+    private void compress(ReciprocatingCylinderBlockEntity cylinder, ReciprocatingShaftBlockEntity shaft, int side, boolean parallel) {
         double rpm = Math.abs(shaft.getSpeed());
         var inlet = cylinder.inlet();
         var outlet = cylinder.outlet();
@@ -177,10 +179,10 @@ public class ReciprocatingCompressorBlockEntity extends SmartBlockEntity impleme
         var converted=change.prototype();
         double perMb=Math.max(1,1+Math.log10(net.createkombinat.transport.FluidHazards.of(converted).pascal()/net.createkombinat.thermal.FluidState.ATMOSPHERIC_PA))/EFFICIENCY;
         double maxRpm = com.simibubi.create.infrastructure.config.AllConfigs.server().kinetics.maxRotationSpeed.get();
-        int maximum = capacityAt(maxRpm, perMb);
+        int maximum = capacityAt(maxRpm, perMb) * (opposed() ? 2 : 1);
         ProductionMonitor.plan(this, maximum * 20d, 0, 0);
         if (rpm < MIN_RPM) { idle("speed", shaft);return; }
-        int capacity = capacityAt(rpm, perMb);
+        int capacity = capacityAt(rpm, perMb) * (parallel ? 2 : 1);
         pressureCredit[side]=(int)Math.min(capacity+(long)change.consumed()-1,pressureCredit[side]+(long)capacity);
         int feed=Math.min(inlet.getFluidAmount(),pressureCredit[side]);
         int available=change.batches(feed);

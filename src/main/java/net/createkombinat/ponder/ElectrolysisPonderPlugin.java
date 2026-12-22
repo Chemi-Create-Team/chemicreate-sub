@@ -90,9 +90,7 @@ public class ElectrolysisPonderPlugin implements PonderPlugin {
             .addStoryBoard("plant/electrolysis_cell", ElectrolysisCellPonderScenes::cells);
         helper.forComponents(CreateKombinat.location("forced_draft_cooler"), CreateKombinat.location("cooler_radiator"))
             .addStoryBoard("plant/forced_draft_cooler", ForcedDraftCoolerPonderScenes::cooler);
-        helper.forComponents(
-                CreateKombinat.location("reciprocating_cylinder"),
-                CreateKombinat.location("reciprocating_compressor"))
+        helper.forComponents(CreateKombinat.location("reciprocating_compressor"))
             .addStoryBoard("chemistry/reciprocating_compressor", ReciprocatingPonderScenes::compressor);
         helper.forComponents(CreateKombinat.location("centrifugal_compressor"))
             .addStoryBoard("chemistry/centrifugal_compressor", TurbomachinePonderScenes::compressor)
