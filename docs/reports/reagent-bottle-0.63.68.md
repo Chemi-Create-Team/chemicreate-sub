@@ -21,3 +21,7 @@ fluid_bottle.json の layer0 で minecraft:item/potion_overlay を直接参照�
 ## 0.63.72（004e1448）
 
 reagent_bottle.png の蓋とガラスを左上光に修正。縁は #D4E5F7、#B3CFEC、#8BADD0、#5D8FC2。液体32画素の非遮蔽と隙間6画素の反射、ビルドとJAR収録を確認。ゲーム画面は未検証。
+
+## 0.63.73（7595e345）
+
+CEFluidBottles、FluidBottleHandler の空容器をバニラのガラス瓶に統一。1本250 mB。空試薬瓶のモデル・レシピ・登録を削除し、CELegacyIdsで旧3名前空間からガラス瓶に移行。中身入りの画像とIDを維持。Ponderと翻訳も更新。ビルド成功、関連GameTest 31件合格。旧IDの3本の読み込み、注排液、水入り瓶、縦置きタグと102流体204種を検証。旧ワールド全体と実画面は未確認。
