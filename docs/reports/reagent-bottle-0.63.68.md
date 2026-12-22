@@ -13,3 +13,7 @@
 ## 0.63.70（48374746）
 
 reagent_bottle、reagent_liquid、reagent_reflection の3画像を更新。胴幅10pxのうち左右各1pxをガラス、8pxを液体に使い、液面の両端を1px上げた。ビルド成功、JAR内の画像一致と投擲瓶モデルの維持を確認。空瓶と3色の乗算プレビューで比較。ゲーム内は未確認。
+
+## 0.63.71（cd78468d）
+
+fluid_bottle.json の layer0 で minecraft:item/potion_overlay を直接参照し、従来の流体色を乗算する。layer1 の reagent_bottle に反射を統合。独自の液体・反射画像を削除。ビルド成功、JAR内のモデルと画像を確認。赤・青と空瓶を合成して比較。実画面と外部リソースパックは未検証。
