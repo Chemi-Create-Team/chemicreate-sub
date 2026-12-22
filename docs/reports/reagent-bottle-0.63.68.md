@@ -5,3 +5,7 @@
 モデルの第0層に流体色を適用し、投擲用には赤帯を重ねる。Create の upright_on_belt タグに3種を登録。Ponder と3言語の表示も更新。
 
 ビルド成功。BottleCatalog、WorldLiquid、Battery、SurvivalReachability、IndustrialProducts のGameTest計30件に合格。102流体・204種のカタログ、注排液、縦置きタグを確認し、JAR内のモデル参照も照合。既存ワールドの読み込み、JEIと搬送時の実画面は未確認。
+
+## 0.63.69（15773ad4）
+
+通常瓶は fluid_bottle.json で reagent_liquid の明度と流体色を乗算し、ガラスと無着色の reagent_reflection を重ねる。投擲瓶はバニラの potion_overlay と splash_potion に復帰し、赤帯を削除。ビルド成功。JAR内のモデルと画像参照を照合。5色の比較は合成画像で実画面は未確認。
