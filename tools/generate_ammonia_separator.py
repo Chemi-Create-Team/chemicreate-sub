@@ -4,6 +4,7 @@
 The two original ammonia_separator plates remain the uranium asset generator's inputs.
 The stirred tank's shared cap sheet is owned by tools/data, independently of this drum.
 """
+from tower_decks import composite, deck
 import math
 from statistics import median
 from pathlib import Path
@@ -68,19 +69,16 @@ def box(lo, hi, texture, faces=('north', 'south', 'east', 'west', 'up', 'down'),
 
 
 def octagon(radius, low, high, texture, caps=True):
-    """Four intersecting rectangles have the eight vertices of a regular octagon.
-
-    Only the short ends are outer walls. Subpixel cap offsets avoid coplanar overdraw.
-    """
     thin = radius * math.tan(math.pi / 8)
     result = []
-    for index, angle in enumerate((0, 90, 45, -45)):
+    for angle in (0, 90, 45, -45):
         if angle == 90:
             lo, hi, sides, rotation = [8-thin, low, 8-radius], [8+thin, high, 8+radius], ('north', 'south'), 0
         else:
             lo, hi, sides, rotation = [8-radius, low, 8-thin], [8+radius, high, 8+thin], ('east', 'west'), angle
         result.append(box(lo, hi, texture, sides, rotation))
-        if caps: result.append(box([lo[0], low+.0001*index, lo[2]], [hi[0], high-.0001*index, hi[2]], texture, ('up', 'down'), rotation))
+    if caps:
+        result += [deck(radius, thin, high, 'up', texture), deck(radius, thin, low, 'down', texture)]
     return result
 
 
@@ -112,6 +110,10 @@ def model(bottom, top):
     elements += [box([6, low, o], [7, high, o + 1], 'frame'), box([9, low, o], [10, high, o + 1], 'frame'),
                  box([7, low, o], [9, low + 1, o + 1], 'frame'), box([7, high - 1, o], [9, high, o + 1], 'frame'),
                  box([7, low + 1, o + .94], [9, high - 1, o + 1], 'recess'), box([7, low + 1, o], [9, high - 1, o + .94], 'glass')]
+    # The gauge ends are inside the flange.
+    for e in elements[-6:]:
+        if e["to"][1] in (low+1, high): e['faces'].pop('up', None)
+        if e["from"][1] in (low, high-1): e['faces'].pop('down', None)
     return {'parent': 'minecraft:block/block', 'render_type': 'minecraft:cutout_mipped', 'textures': TEXTURES, 'elements': elements}
 
 
@@ -120,7 +122,8 @@ def generate():
     for path in folder.glob('*.json'): path.unlink()
     variants = {}
     for bottom, top, name in ((True, True, 'single'), (True, False, 'bottom'), (False, False, 'middle'), (False, True, 'top')):
-        write(folder / f'{name}.json', model(bottom, top))
+        path = folder / f'{name}.json'
+        write(path, composite(path, model(bottom, top)))
         for direction, angle in (('north', 0), ('east', 90), ('south', 180), ('west', 270)):
             variants[f'bottom={str(bottom).lower()},top={str(top).lower()},facing={direction}'] = {'model': NS + f'block/{ID}/{name}', 'y': angle}
     write(A / f'blockstates/{ID}.json', {'variants': variants})

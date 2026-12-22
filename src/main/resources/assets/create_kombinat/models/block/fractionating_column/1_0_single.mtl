@@ -1,0 +1,4 @@
+newmtl frame
+map_Kd #frame
+newmtl steel
+map_Kd #steel

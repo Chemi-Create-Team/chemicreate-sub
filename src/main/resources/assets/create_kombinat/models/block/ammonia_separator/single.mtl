@@ -1,0 +1,4 @@
+newmtl cap
+map_Kd #cap
+newmtl frame
+map_Kd #frame

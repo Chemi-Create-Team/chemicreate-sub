@@ -1,6 +1,9 @@
 {
  "multipart": [
   {
+   "when": {
+    "part": "inlet|middle|top"
+   },
    "apply": {
     "model": "create_kombinat:block/absorption_tower/body"
    }

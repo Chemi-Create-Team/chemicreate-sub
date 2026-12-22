@@ -2,6 +2,7 @@
 """The absorption tower storey's 2 m shell: a chamfered octagon on its centre block that reaches half a block into the ring, riveted panels,
 a riveted flange band at each storey joint, a stepped cap on the top storey, a base flange on the bottom one and the half pipes of its ports.
 Writes the models, textures and block state. Run from the repository root."""
+from tower_decks import composite, deck
 import json
 import math
 from pathlib import Path
@@ -27,23 +28,19 @@ def r(v): return round(v, 4)
 def octagon(half, chamfer, y0, y1, side, top=None, bottom=None):
     """Elements of a chamfered octagon centred on the block. side(kind, width) gives the face of a straight ('flat') or diagonal ('diag') side."""
     w = half - chamfer
-    def deck(x0, z0, x1, z1): return [r((x0 + 16) / 2), r((z0 + 16) / 2), r((x1 + 16) / 2), r((z1 + 16) / 2)]
-    def caps(x0, z0, x1, z1):
-        faces = {}
-        if top: faces['up'] = {'texture': top, 'uv': deck(x0, z0, x1, z1)}
-        if bottom: faces['down'] = {'texture': bottom, 'uv': deck(x0, z0, x1, z1)}
-        return faces
     out = [
-        {'from': [r(8 - w), y0, r(8 - half)], 'to': [r(8 + w), y1, r(8 + half)], 'faces': {'north': side('flat', 2 * w), 'south': side('flat', 2 * w), **caps(-w, -half, w, half)}},
-        {'from': [r(8 - half), y0, r(8 - w)], 'to': [r(8 + half), y1, r(8 + w)], 'faces': {'east': side('flat', 2 * w), 'west': side('flat', 2 * w), **caps(-half, -w, half, w)}},
+        {'from': [r(8 - w), y0, r(8 - half)], 'to': [r(8 + w), y1, r(8 + half)], 'faces': {'north': side('flat', 2 * w), 'south': side('flat', 2 * w)}},
+        {'from': [r(8 - half), y0, r(8 - w)], 'to': [r(8 + half), y1, r(8 + w)], 'faces': {'east': side('flat', 2 * w), 'west': side('flat', 2 * w)}},
     ]
     s = chamfer * math.sqrt(2)
     # A square turned 45° about (±w, ±w) puts one face on each chamfer.
     for cx in (-w, w):
         for cz in (-w, w):
-            out.append({'from': [r(8 + cx - s / 2), y0 + .001, r(8 + cz - s / 2)], 'to': [r(8 + cx + s / 2), y1 - .001, r(8 + cz + s / 2)],
+            out.append({'from': [r(8 + cx - s / 2), y0, r(8 + cz - s / 2)], 'to': [r(8 + cx + s / 2), y1, r(8 + cz + s / 2)],
                         'rotation': {'angle': 45, 'axis': 'y', 'origin': [r(8 + cx), y0, r(8 + cz)]},
-                        'faces': {**{d: side('diag', s) for d in ('north', 'south', 'east', 'west')}, **caps(cx - s / 2, cz - s / 2, cx + s / 2, cz + s / 2)}})
+                        'faces': {d: side('diag', s) for d in ('north', 'south', 'east', 'west')}})
+    if top: out.append(deck(half, w, y1, 'up', top))
+    if bottom: out.append(deck(half, w, y0, 'down', bottom))
     return out
 
 
@@ -60,10 +57,13 @@ def band(kind, width, row=8):
     return {'texture': '#shell', 'uv': [8, row, r(8 + width / 2), row + 1]}
 
 
-def body():
-    elements = octagon(HALF, CHAMFER, 0, 16, panel, '#deck', '#deck')
+def body(foot=False):
+    elements = octagon(HALF, CHAMFER, 0, 16, panel)
     # The flange halves at the storey's top and bottom, one pixel proud; two storeys meet in one riveted band.
     for y0, y1, row in ((0, 2, 8), (14, 16, 9)):
+        if foot and y0 == 0:
+            elements += base()
+            continue
         elements += octagon(HALF + 1, CHAMFER + 1 - math.sqrt(2) + 1, y0, y1, lambda kind, width: band(kind, width, row), '#deck', '#deck')
     return elements
 
@@ -153,15 +153,17 @@ def textures():
 
 def models():
     tex = {'particle': TEX + 'shell', 'shell': TEX + 'shell', 'deck': TEX + 'deck', 'pipe': f'{NS}:block/transport/stainless_steel_pipes'}
-    for name, elements in (('body', body()), ('cap', cap()), ('base', base()), ('stub', stub())):
+    for name, elements in (('body', body()), ('cap', cap()), ('base', body(True)), ('stub', stub())):
         model = {'parent': 'minecraft:block/block', 'ambientocclusion': False, 'textures': tex, 'elements': elements}
         # The pipe textures have see-through pixels, as on Create's own pipes.
         if name == 'stub': model['render_type'] = 'minecraft:cutout'
-        write(MODELS / (name + '.json'), model)
+        path = MODELS / (name + '.json')
+        write(path, composite(path, model))
     # The item shows a whole top storey.
-    write(MODELS / 'large_absorption_tower.json', {'parent': 'minecraft:block/block', 'ambientocclusion': False, 'textures': tex, 'elements': body() + cap()})
+    path = MODELS / 'large_absorption_tower.json'
+    write(path, composite(path, {'parent': 'minecraft:block/block', 'ambientocclusion': False, 'textures': tex, 'elements': body() + cap()}))
     model = lambda n: f'{NS}:block/absorption_tower/{n}'
-    parts = [{'apply': {'model': model('body')}},
+    parts = [{'when': {'part': 'inlet|middle|top'}, 'apply': {'model': model('body')}},
              {'when': {'part': 'top'}, 'apply': {'model': model('cap')}},
              {'when': {'part': 'bottom'}, 'apply': {'model': model('base')}}]
     for facing, y in (('north', 0), ('east', 90), ('south', 180), ('west', 270)):

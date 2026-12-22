@@ -2,6 +2,7 @@
 from pathlib import Path
 from PIL import Image
 import json,math
+from tower_decks import composite, deck
 from minecraft_style import grain
 R=Path(__file__).resolve().parents[1];A=R/'src/main/resources/assets/create_kombinat';D=R/'src/main/resources/data/create_kombinat';NS='create_kombinat:'
 SHAPES={}
@@ -66,14 +67,13 @@ def face_uv(side,lo,hi):
     elif side in ('north','south'):u,v=span(lo[0],hi[0]),span(16-hi[1],16-lo[1])
     else:u,v=span(lo[2],hi[2]),span(16-hi[1],16-lo[1])
     return [round(u[0],4),round(v[0],4),round(u[1],4),round(v[1],4)]
-def octa(R,y0,y1,caps=False,order=[0]):
+def octa(R,y0,y1,caps=False):
     """Four overlapping boxes (0, 90, +-45 degrees) whose short ends are the eight walls of an octagonal prism: (from, to, faces, angle)."""
     t=R*math.tan(math.pi/8);pieces=[]
-    order[0]+=1;e=.0004*(order[0]%20)
-    for i,angle in enumerate((0,90,45,-45)):
-        lift=.0001*i+e;cap=('up','down') if caps else ()
-        if angle==90:pieces.append(([C-t,y0+lift,C-R],[C+t,y1-lift,C+R],('north','south')+cap,0))
-        else:pieces.append(([C-R,y0+lift,C-t],[C+R,y1-lift,C+t],('east','west')+cap,angle))
+    for angle in (0,90,45,-45):
+        cap=('up','down') if caps and angle==0 else ()
+        if angle==90:pieces.append(([C-t,y0,C-R],[C+t,y1,C+R],('north','south')+cap,0))
+        else:pieces.append(([C-R,y0,C-t],[C+R,y1,C+t],('east','west')+cap,angle))
     return pieces
 def box(lo,hi):return [(lo,hi,('north','south','east','west','up','down'),0)]
 def octagon_column(section):
@@ -98,6 +98,11 @@ def octagon_column(section):
 def octagon_model(section):
     elements=[];textures=set()
     for (lo,hi,faces,angle),tex in octagon_column(section):
+        if faces==('east','west','up','down'):
+            elements.extend([deck(hi[0]-C,hi[2]-C,hi[1],'up',tex),deck(hi[0]-C,hi[2]-C,lo[1],'down',tex)])
+            faces=faces[:2]
+        if tex=='edge' and lo[1]==0 and hi[1]==16:
+            faces=tuple(f for f in faces if f!='down' and (f!='up' or section=='top'))
         el={'from':[round(v,4) for v in lo],'to':[round(v,4) for v in hi],'faces':{f:{'uv':face_uv(f,lo,hi),'texture':'#'+tex} for f in faces}}
         if angle:el['rotation']={'origin':[C,8,C],'axis':'y','angle':angle,'rescale':False}
         elements.append(el);textures.add(tex)
@@ -112,14 +117,21 @@ def octagon_shape(section):
             boxes+=[[round(C-a,4),y0,round(C-b,4),round(C+a,4),y1,round(C+b,4)],[round(C-b,4),y0,round(C-a,4),round(C+b,4),y1,round(C+a,4)]]
     return boxes
 
+def column_model(section):
+    elements,tex=octagon_model(section)
+    path=A/'models/block/fractionating_column'/f'1_0_{section}.json'
+    textures={t:NS+'block/fractionating_column/'+t for t in sorted(tex)}
+    textures['particle']=NS+'block/fractionating_column/steel'
+    write(path,composite(path,{'parent':'minecraft:block/block','textures':textures,'elements':elements}))
+
+
 def main():
     textures();multipart=[]
     for c in range(9):
         for section in SECTIONS:
             key=f'1_0_{section}'
             if key not in SHAPES:
-                elements,tex=octagon_model(section)
-                write(A/'models/block/fractionating_column'/f'{key}.json',{'parent':'minecraft:block/block','textures':{**{t:NS+'block/fractionating_column/'+t for t in sorted(tex)},'particle':NS+'block/fractionating_column/steel'},'elements':elements})
+                column_model(section)
                 SHAPES[key]=octagon_shape(section)
             multipart.append({'when':{'width':1,'cell':c,'section':section},'apply':{'model':NS+'block/fractionating_column/'+key}})
     for cut in range(1,4):
