@@ -180,6 +180,8 @@ public class CECreativeModeTabs {
     }
 
     static String section(Item item) {
+        if (item == CEFluidBottles.FLUID_BOTTLE.get()) return "reagent_bottles";
+        if (item == CEFluidBottles.SPLASH_FLUID_BOTTLE.get()) return "splash_bottles";
         if (isExtra(item)) return "equipment";
         if (item == CEWorldFluids.EMPTY_ALLOY_BUCKET.get() || item == CEWorldFluids.STAINLESS_BUCKET.get() || item instanceof GasBucketItem
             || item instanceof BucketItem bucket && bucket.content != Fluids.EMPTY) return "materials";

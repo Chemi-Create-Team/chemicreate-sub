@@ -26,6 +26,14 @@ public class BottleCatalogGameTests {
     public static void allSupportedFluidsHaveFilledNormalAndSplashBottles(GameTestHelper h) {
         var tab = CECreativeModeTabs.BASE.get();
         tab.buildContents(new CreativeModeTab.ItemDisplayParameters(h.getLevel().enabledFeatures(), true, h.getLevel().registryAccess()));
+        var layout = ((net.createkombinat.registry.SectionedCreativeTab) tab).layoutItems();
+        var normal = layout.stream().filter(s -> s.is(CEFluidBottles.FLUID_BOTTLE.get())).toList();
+        var splash = layout.stream().filter(s -> s.is(CEFluidBottles.SPLASH_FLUID_BOTTLE.get())).toList();
+        h.assertTrue(!normal.isEmpty() && normal.size() == splash.size()
+            && layout.indexOf(normal.getLast()) < layout.indexOf(splash.getFirst()), "Bottle groups are contiguous and separate");
+        for (int i = 0; i < normal.size(); i++)
+            h.assertTrue(FluidBottleHandler.contents(normal.get(i)).is(FluidBottleHandler.contents(splash.get(i)).getFluid()),
+                "Bottle groups use the same fluid order at index " + i);
         var upright = net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM,
             net.minecraft.resources.ResourceLocation.parse("create:upright_on_belt"));
         for (var item : List.of(Items.GLASS_BOTTLE, CEFluidBottles.FLUID_BOTTLE.get(), CEFluidBottles.SPLASH_FLUID_BOTTLE.get()))

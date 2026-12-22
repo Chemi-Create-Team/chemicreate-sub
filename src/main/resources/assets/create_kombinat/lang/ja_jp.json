@@ -1071,6 +1071,8 @@
   "create_kombinat.ponder.shared.guide.cryogenic_tank.step_3": "配管は胴の側面につながり、鏡板にはつながりません。2×2タンクは胴が隣のマスの途中までなので、配管をつなぐと胴から短い管が自動で伸びます。",
   "create_kombinat.ponder.plant_cryogenic_tank.header": "保冷タンク",
   "creative_section.create_kombinat.equipment": "設備・道具",
+  "creative_section.create_kombinat.reagent_bottles": "試薬瓶",
+  "creative_section.create_kombinat.splash_bottles": "投げられる瓶",
   "creative_section.create_kombinat.materials": "素材・流体",
   "jei.create_kombinat.note.cooled_feed": "冷却した流体を投入。",
   "transport.create_kombinat.state": "通常の状態：%s",

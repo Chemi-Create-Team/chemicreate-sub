@@ -106,23 +106,44 @@ final class StirredTankInterior {
         Ring rim = DISH[DISH.length - 1];
         float top = height * 16;
         var pose = ms.last();
-        for (int i = 0; i < SIDES; i++) {
-            Point a = rim.at(i), b = rim.at(i + 1), A = a.scaled(SHELL_APOTHEM / StirredTankBlock.BORE_RADIUS), B = b.scaled(SHELL_APOTHEM / StirredTankBlock.BORE_RADIUS);
-            for (Point p : new Point[] {a, b, B, A}) capVertex(vc, pose, cap, p, top, light, overlay);
-            horizontal(vc, pose, steel, b, a, A, B, top - 2, -1, light, overlay);
-            strip(vc, pose, steel, a, b, a, b, top - 2, top, 0, (ARC[i + 1] - ARC[i]) / 16, 0, .125f, 0, 0, -1, -1, 0, -1, light, overlay);
-            // The covered tank's lid: the bore of the cap sheet is drawn as a bolted plate, and its underside closes the tank.
+        // Corners are the exact intersections of the eight faces, shared by the ring and lid.
+        for (int side = 0; side < 8; side++) {
+            int i = (side / 2) * PER_QUADRANT + (side % 2 == 0 ? 3 : 5);
+            Point a = rim.at(i), b = rim.at(i + (side % 2 == 0 ? 2 : 6));
+            Point A = a.scaled(SHELL_APOTHEM / StirredTankBlock.BORE_RADIUS), B = b.scaled(SHELL_APOTHEM / StirredTankBlock.BORE_RADIUS);
+            roofFace(vc, pose, cap, a, b, B, A, top, 1, light, overlay);
+            roofFace(vc, pose, cap, b, a, A, B, top - 2, -1, light, overlay);
             if (lid) {
                 Point hubA = a.scaled(3f / StirredTankBlock.BORE_RADIUS), hubB = b.scaled(3f / StirredTankBlock.BORE_RADIUS);
-                for (Point p : new Point[] {hubA, hubB, b, a}) capVertex(vc, pose, cap, p, top, light, overlay);
-                horizontal(vc, pose, steel, hubA, a, b, hubB, top - 2, -1, light, overlay);
+                roofFace(vc, pose, cap, hubA, hubB, b, a, top, 1, light, overlay);
+                roofFace(vc, pose, cap, hubB, hubA, a, b, top - 2, -1, light, overlay);
+            } else {
+                float dx = b.x() - a.x(), dz = b.z() - a.z();
+                float length = (float) Math.hypot(dx, dz);
+                // Each lip has a single flat normal, with a pixel-density UV along its true length.
+                for (float start = 0; start < length; start += 16) {
+                    float end = Math.min(start + 16, length);
+                    Point p = a.lerp(b, start / length), q = a.lerp(b, end / length);
+                    p = new Point(p.x(), p.z(), dz / length, -dx / length);
+                    q = new Point(q.x(), q.z(), dz / length, -dx / length);
+                    strip(vc, pose, steel, p, q, p, q, top - 2, top, 0, (end - start) / 16, 0, .125f,
+                        0, 0, -1, -1, 0, -1, light, overlay);
+                }
             }
         }
     }
 
-    // The 3x3 cap occupies the left, middle and right columns and the top three rows of Create's rectangle sheet, a contiguous 48 px square.
-    private static void capVertex(VertexConsumer vc, PoseStack.Pose pose, TextureAtlasSprite cap, Point point, float y, int light, int overlay) {
-        vertex(vc, pose, cap, point, y, (16 + CENTRE + point.x()) / 64, (CENTRE + point.z()) / 64, 0, 1, 0, 0, -1, light, overlay);
+    // World-coordinate UVs keep the diagonals in the same 48 px patch as the straight faces.
+    private static void roofFace(VertexConsumer vc, PoseStack.Pose pose, TextureAtlasSprite cap,
+            Point a, Point b, Point c, Point d, float y, int normal, int light, int overlay) {
+        // Sample a straight edge of the sheet along each diagonal facet.
+        boolean diagonal = Math.abs(a.x() - b.x()) > .01f && Math.abs(a.z() - b.z()) > .01f;
+        for (Point point : new Point[] {a, b, c, d}) {
+            float u = diagonal ? (point.x() - point.z()) * .70710678f : point.x();
+            float v = diagonal ? (point.x() + point.z()) * .70710678f : point.z();
+            vertex(vc, pose, cap, point, y, (16 + CENTRE + u) / 64, (CENTRE + v) / 64,
+                0, normal, 0, 0, -1, light, overlay);
+        }
     }
 
     private static void horizontal(VertexConsumer vc, PoseStack.Pose pose, TextureAtlasSprite sprite, Point a, Point b, Point c, Point d,

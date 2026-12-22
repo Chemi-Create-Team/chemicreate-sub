@@ -45,13 +45,20 @@ public class SectionedCreativeTab extends CreativeModeTab {
                                             + group.getKey()),
                             items.size() / 9,
                             CreateKombinat.location(
-                                    "textures/gui/creative/" + group.getKey() + ".png")));
+                                    "textures/gui/creative/" + background(group.getKey()) + ".png")));
             for (int i = 0; i < 9; i++) items.add(ItemStack.EMPTY);
             items.addAll(group.getValue());
             while (items.size() % 9 != 0) items.add(ItemStack.EMPTY);
         }
         layoutItems = List.copyOf(items);
         sections = List.copyOf(headings);
+    }
+
+    private static String background(String section) {
+        return switch (section) {
+            case "reagent_bottles", "splash_bottles" -> "materials";
+            default -> section;
+        };
     }
 
     public List<ItemStack> layoutItems() {

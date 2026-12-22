@@ -1,0 +1,4 @@
+newmtl bottom
+map_Kd #bottom
+newmtl floor
+map_Kd #floor

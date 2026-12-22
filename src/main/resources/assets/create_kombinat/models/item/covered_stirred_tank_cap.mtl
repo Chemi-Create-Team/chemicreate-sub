@@ -1,0 +1,8 @@
+newmtl cap
+map_Kd #cap
+newmtl floor
+map_Kd #floor
+newmtl side
+map_Kd #side
+newmtl steel
+map_Kd #steel

@@ -3,7 +3,10 @@
 
 The walls use the original tank-shaped separator's skin. Run from the repository root.
 """
+import argparse
+import io
 import json
+import zipfile
 import math
 import random
 from copy import deepcopy
@@ -59,6 +62,9 @@ def ladder():
             'elements': [{'from': b[:3], 'to': b[3:], 'faces': {face: surface(b, face, t)['faces'][face] for face in ('north', 'south', 'west', 'east', 'up', 'down')}} for b, t in boxes]}
 
 
+BRACE = f'{NS}:block/stirred_tank/internal/brace'
+
+
 def shaft_bearing():
     pieces = (([3, 4, 3], [5, 6, 13]), ([11, 4, 3], [13, 6, 13]),
               ([5, 4, 3], [11, 6, 5]), ([5, 4, 11], [11, 6, 13]))
@@ -67,7 +73,7 @@ def shaft_bearing():
         dx, dy, dz = (b[i] - a[i] for i in range(3))
         sizes = {'north': (dx, dy), 'south': (dx, dy), 'east': (dz, dy), 'west': (dz, dy), 'up': (dx, dz), 'down': (dx, dz)}
         elements.append({'from': a, 'to': b, 'faces': {face: {'texture': '#rim', 'uv': [0, 0, w, h]} for face, (w, h) in sizes.items()}})
-    write(A / 'models/block/stirred_tank/parts/shaft_bearing.json', {'parent': 'minecraft:block/block', 'textures': {'rim': S + 'trim', 'particle': S + 'frame'}, 'elements': elements})
+    write(A / 'models/block/stirred_tank/parts/shaft_bearing.json', {'parent': 'minecraft:block/block', 'textures': {'rim': BRACE, 'particle': S + 'frame'}, 'elements': elements})
 
 
 def models():
@@ -95,13 +101,23 @@ def pitched_impeller(y):
     and a rectangular blade plate bolted to each arm, tilted 45 degrees about the arm so every blade leads the same way as it turns.
     Blades reach 11 px from the axis (22 px across, about half the 40 px bore), are 4 px wide and 1 px thick; the centre is at y."""
     tex = {'steel': f'{NS}:block/stirred_tank/internal/steel', 'shaft': f'{NS}:block/stirred_tank/internal/shaft',
-           'brass': f'{NS}:block/stirred_tank/internal/brass', 'particle': f'{NS}:block/stirred_tank/internal/steel'}
+           'brass': f'{NS}:block/stirred_tank/internal/brass', 'blade': f'{NS}:block/stirred_tank/internal/impeller', 'particle': f'{NS}:block/stirred_tank/internal/steel'}
     def box(a, b, material, rotation=None):
         size = [b[i] - a[i] for i in range(3)]
         dims = {'north': (size[0], size[1]), 'south': (size[0], size[1]), 'west': (size[2], size[1]), 'east': (size[2], size[1]),
                 'up': (size[0], size[2]), 'down': (size[0], size[2])}
         element = {'from': a, 'to': b, 'faces': {face: {'texture': '#' + material, 'uv': [0, 0, min(16, w), min(16, h)]} for face, (w, h) in dims.items()}}
-        if rotation: element['rotation'] = rotation
+        if rotation:
+            element['rotation'] = rotation
+            for face, (w, h) in dims.items():
+                element['faces'][face]['texture'] = '#blade'
+                if face in ('up', 'down'):
+                    element['faces'][face]['uv'] = [0, 0, 8, 4] if w > h else [0, 0, 4, 8]
+                    if w < h:
+                        element['faces'][face]['rotation'] = 90
+                        element['faces'][face]['uv'] = [0, 0, 8, 4]
+                else:
+                    element['faces'][face]['uv'] = [0, 4, w, 4 + h]
         return element
     lo, hi = y - .5, y + .5
     elements = []
@@ -158,20 +174,14 @@ def internals():
 
 
 def tank_icon(covered):
-    """Eight outer and inner panels around a cropped copy of the in-world octagonal cap."""
+    """Eight outer and inner panels around the in-world octagonal cap."""
     name = 'covered_stirred_tank' if covered else 'stirred_tank'
     cap = 'stirred_cap_covered' if covered else 'stirred_cap'
     sheet = Image.open(A / f'textures/block/stirred_tank/{cap}.png').convert('RGBA')
-    for y in range(48):
-        for x in range(48):
-            dx, dz = abs(x - 23.5), abs(y - 23.5)
-            radius = max(dx, dz, (dx + dz) / math.sqrt(2))
-            if radius > 24 or (not covered and radius < 20):
-                sheet.putpixel((16 + x, y), (0, 0, 0, 0))
     sheet.save(A / f'textures/item/{name}_cap.png')
     elements = []
     textures = {'particle': STIRRED, 'side': STIRRED, 'inner': LINING, 'cap': f'{NS}:item/{name}_cap',
-                'steel': S + 'trim', 'shaft': 'create:block/axis', 'end': 'create:block/axis_top'}
+                'steel': BRACE, 'shaft': 'create:block/axis', 'end': 'create:block/axis_top'}
 
     def box(start, end, faces, angle=0):
         part = {'from': start, 'to': end, 'faces': {k: {'texture': '#' + t, 'uv': uv} for k, (t, uv) in faces.items()}}
@@ -184,28 +194,51 @@ def tank_icon(covered):
             half = round(radius * (math.sqrt(2) - 1), 5)
             for i, face in enumerate(SIDES):
                 axis = 2 if i % 2 == 0 else 0
-                start, end = [8 - half, 2, 8 - half], [8 + half, 13, 8 + half]
+                start, end = [8 - half, 2, 8 - half], [8 + half, 12.33, 8 + half]
                 start[axis] = end[axis] = 8 + (radius if i in (1, 2) else -radius)
                 box(start, end, {SIDES[(i + 2) % 4] if reverse else face: (texture, [0, 0, 16, 16])}, angle)
-    box([0, 13, 0], [16, 13, 16], {'up': ('cap', [4, 0, 16, 12])})
-    # The floor is also octagonal. Use the solid lid for its underside.
     textures['floor'] = f'{NS}:item/covered_stirred_tank_cap'
-    box([0, 2, 0], [16, 2, 16], {side: ('floor', [4, 0, 16, 12]) for side in ('up', 'down')})
+    faces = []
+    outer, inner = octagon(8), octagon(20 / 3)
+    for i in range(8):
+        j = (i + 1) % 8
+        diagonal = all(abs(a-b) > .01 for a, b in zip(outer[i], outer[j]))
+        uv = diagonal_cap_uv if diagonal else cap_uv
+        # Annular cap, with a central plate in the covered variant.
+        for y, upwards in ((13, True), (12.33, False)):
+            ring = [inner[i], inner[j], outer[j], outer[i]]
+            faces.append(horizontal_face(ring, y, 'cap', upwards, uv))
+            if covered:
+                faces.append(horizontal_face([(8, 8), inner[j], inner[i]], y, 'cap', upwards, uv))
+        faces.append(vertical_face(outer[j], outer[i], 12.33, 13, 'steel'))
+        if not covered:
+            faces.append(vertical_face(inner[i], inner[j], 12.33, 13, 'steel'))
+        faces.append(horizontal_face([(8, 8), outer[j], outer[i]], 2, 'floor', True, cap_uv))
+        faces.append(horizontal_face([(8, 8), outer[j], outer[i]], 1.33, 'floor', False, cap_uv))
+        faces.append(vertical_face(outer[j], outer[i], 1.33, 2, 'side'))
+    mesh = obj_model(f'item/{name}_cap', faces, textures)
 
     def bar(start, end):
         box(start, end, {side: ('steel', [0, 0, 12, 3]) for side in (*SIDES, 'up', 'down')})
     if not covered:
-        bar([3, 7, 7.5], [13, 8, 8.5])
-        bar([7.5, 7, 3], [8.5, 8, 7.5])
-        bar([7.5, 7, 8.5], [8.5, 8, 13])
+        impeller = pitched_impeller(8)
+        textures.update({key: value for key, value in impeller['textures'].items() if key in ('blade',)})
+        for part in impeller['elements']:
+            for key in ('from', 'to'):
+                part[key] = [8 + (value - 8) * .45 for value in part[key]]
+            if 'rotation' in part:
+                part['rotation']['origin'] = [8 + (value - 8) * .45 for value in part['rotation']['origin']]
+            elements.append(part)
     bar([.5, 13, 7.35], [15.5, 13.85, 8.65])
     bar([7.35, 13, .5], [8.65, 13.85, 7.35])
     bar([7.35, 13, 8.65], [8.65, 13.85, 15.5])
     bar([6.5, 13.85, 6.5], [9.5, 14.3, 9.5])
     box([7.33, 13 if covered else 4, 7.33], [8.67, 15, 8.67],
         {**{side: ('shaft', [6, 0, 10, 16]) for side in SIDES}, 'up': ('end', [6, 6, 10, 10])})
-    write(A / f'models/item/{name}.json', {'parent': 'minecraft:block/block', 'textures': textures,
-          'display': {'gui': {'rotation': [34, 211, 0], 'scale': [.92, .92, .92]}}, 'elements': elements})
+    model = {'parent': 'minecraft:block/block', 'textures': textures, 'elements': elements}
+    model = composite(model, mesh)
+    model['display'] = {'gui': {'rotation': [34, 211, 0], 'scale': [.92, .92, .92]}}
+    write(A / f'models/item/{name}.json', model)
 
 
 NAMES = {
@@ -313,7 +346,7 @@ def corner_cell(bottom):
         faces = {'north': {'texture': '#side', 'uv': [0, 0, 16, 16]}, 'south': {'texture': '#inner'}, 'up': {'texture': '#rim'}}
         faces.update(extra)
         return faces
-    down = {'down': {'texture': '#bottom'}} if bottom else {}
+    down = {}
     elements = [{'from': [r4(c - half), 0, r4(c - 1)], 'to': [r4(c + half), 16, r4(c + 1)], 'rotation': {'angle': 45, 'axis': 'y', 'origin': [c, 8, c]},
                  'faces': wall_faces(down)}]
     # The flat faces' last 1.94 px: the panel's frame edge, so each face reads as its own framed plate.
@@ -321,15 +354,15 @@ def corner_cell(bottom):
         'south': {'texture': '#inner'}, 'up': {'texture': '#rim'}, **down}})
     elements.append({'from': [0, 0, edge], 'to': [2, 16, 16], 'faces': {'west': {'texture': '#side', 'uv': [edge, 0, 16, 16], 'cullface': 'west'},
         'east': {'texture': '#inner'}, 'up': {'texture': '#rim'}, **down}})
+    textures = {**TEXTURES, 'side': STIRRED, 'particle': STIRRED}
+    model = {'parent': 'minecraft:block/block', 'textures': textures, 'elements': elements}
     if bottom:
-        # The floor inside the diagonal as a fine staircase whose steps all stay behind the wall.
-        line, step = OCT_EDGE + 1.4, 1.25
-        x = 0.0
-        while x < 16:
-            z = max(0.0, line - x)
-            elements.append({'from': [r4(x), 0, r4(z)], 'to': [16, 2, 16], 'faces': {'up': {'texture': '#floor'}, 'down': {'texture': '#bottom', 'cullface': 'down'}}})
-            x += step
-    return {'parent': 'minecraft:block/block', 'textures': {**TEXTURES, 'side': STIRRED, 'particle': STIRRED}, 'elements': elements}
+        polygon = [(edge, 0), (16, 0), (16, 16), (0, 16), (0, edge)]
+        uv = lambda x, z: (x / 16, z / 16)
+        faces = [horizontal_face(polygon, 2, 'floor', True, uv),
+                 horizontal_face(polygon, 0, 'bottom', False, uv)]
+        model = composite(model, obj_model('block/stirred_tank/corner_floor', faces, textures))
+    return model
 
 
 def diagonal_ladder():
@@ -367,47 +400,144 @@ def octagon_corners(state):
     state['multipart'] = parts
 
 
-def stirred_cap(covered=False):
-    """The 3x3 stirred tank's roof: the stainless cap sheet's joined 48 px square redrawn as the octagonal ring between the 40 px bore and the shell.
+def octagon(radius):
+    t = radius * (math.sqrt(2) - 1)
+    return [(8 + x, 8 + z) for x, z in ((radius, -t), (radius, t), (t, radius), (-t, radius),
+                                         (-radius, t), (-radius, -t), (-t, -radius), (t, -radius))]
 
-    Only the 48 px joined cap (sheet x 16..64, y 0..48) changes, measured like the octagons (see octagon_corners): the dark bore, a rolled rim
-    round it, plain plate, and a darker edge along the shell; the corners outside the shell are never drawn."""
+
+def diagonal_cap_uv(x, z):
+    return cap_uv(8 + (x-z)/math.sqrt(2), 8 + (x+z-16)/math.sqrt(2))
+
+
+def cap_uv(x, z):
+    return (16 + x * 3) / 64, z * 3 / 64
+
+
+def horizontal_face(points, y, material, upwards, uv):
+    area = sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(points, points[1:] + points[:1]))
+    if (area < 0) != upwards:
+        points = points[::-1]
+    return material, [(x, y, z, *uv(x, z)) for x, z in points], (0, 1 if upwards else -1, 0)
+
+
+def vertical_face(a, b, low, high, material):
+    dx, dz = b[0] - a[0], b[1] - a[1]
+    length = math.hypot(dx, dz)
+    return material, [(a[0], high, a[1], 0, 0), (a[0], low, a[1], 0, (high-low)/16),
+                      (b[0], low, b[1], length/16, (high-low)/16), (b[0], high, b[1], length/16, 0)], (-dz/length, 0, dx/length)
+
+
+def obj_model(path, faces, textures):
+    target = A / 'models' / (path + '.obj')
+    materials = sorted({mat for mat, _, _ in faces})
+    lines = ['mtllib ' + target.stem + '.mtl']
+    count = 0
+    for normal_index, (mat, vertices, normal) in enumerate(faces, 1):
+        lines.extend(('usemtl ' + mat, 'vn %.7f %.7f %.7f' % normal))
+        for x, y, z, u, v in vertices:
+            lines.extend(('v %.7f %.7f %.7f' % (x/16, y/16, z/16), 'vt %.7f %.7f' % (u, v)))
+        for i in range(1, len(vertices)-1):
+            lines.append('f ' + ' '.join(f'{count+j+1}/{count+j+1}/{normal_index}' for j in (0, i, i+1)))
+        count += len(vertices)
+    target.write_text('\n'.join(lines) + '\n')
+    target.with_suffix('.mtl').write_text(''.join(f'newmtl {m}\nmap_Kd #{m}\n' for m in materials))
+    return {'parent': 'minecraft:block/block', 'loader': 'neoforge:obj', 'model': f'{NS}:models/{path}.obj',
+            'flip_v': True, 'automatic_culling': False, 'textures': textures}
+
+
+def composite(model, mesh):
+    return {'parent': 'minecraft:block/block', 'loader': 'neoforge:composite', 'textures': model['textures'],
+            'children': {'body': model, 'plate': mesh}}
+
+
+def impeller_texture(create_jar):
+    with zipfile.ZipFile(create_jar) as jar:
+        source = Image.open(io.BytesIO(jar.read('assets/create/textures/block/fan_blades.png'))).convert('RGBA')
+    palette = sorted({p for p in (source.getpixel((x, y)) for y in range(source.height) for x in range(source.width)) if p[3] == 255}, key=lambda p: sum(p[:3]))
+    def tone(value):
+        return min(palette, key=lambda p: abs(p[0] - value))
+    im = Image.new('RGBA', (16, 16), tone(94))
+    rng = random.Random(27)
+    for y in range(4):
+        for x in range(8):
+            value = (235, 209, 194, 130)[y] if x not in (0, 7) else (176, 94, 94, 53)[y]
+            if 0 < x < 7 and y in (1, 2):
+                value += rng.choice((-10, 0, 7, 16))
+            if (x, y) in ((1, 1), (1, 2)):
+                value = 53 if y == 2 else 243
+            im.putpixel((x, y), tone(value))
+    for x in range(8):
+        im.putpixel((x, 4), tone(176 if x not in (0, 7) else 94))
+    im.save(A / 'textures/block/stirred_tank/internal/impeller.png')
+
+
+def stirred_cap(covered=False):
+    """Paint the octagonal roof from the actual connected side's six opaque colours."""
     rng = random.Random(41)
+    source = Image.open(A / 'textures/block/tank/stirred_tank_connected.png').convert('RGBA')
+    palette = sorted(set((source.getpixel((x, y)) for y in range(source.height) for x in range(source.width))), key=lambda p: sum(p[:3]))
+    if not covered:
+        brace = Image.new('RGBA', (16, 16))
+        grain_rng = random.Random(52)
+        for y in range(16):
+            for x in range(16):
+                shade = grain_rng.choice((2, 3, 3, 3, 4))
+                if x % 4 == 0:
+                    shade -= 1
+                if y in (1, 14) and x % 4 == 2:
+                    shade = 0
+                brace.putpixel((x, y), palette[shade])
+        brace.save(A / 'textures/block/stirred_tank/internal/brace.png')
     sheet = Image.open(ROOT / 'tools/data/stirred_tank_cap_connected.png').convert('RGBA')
-    def grey(level, shift=0):
-        g = GREY[level] + shift
-        return g, g + 4, g + 4, 255
-    def octagonal(dx, dy):
-        return max(abs(dx), abs(dy), (abs(dx) + abs(dy)) / math.sqrt(2))
     for y in range(48):
         x = 0
         while x < 48:
-            run, level = rng.randint(3, 8), rng.choice((4, 4, 4, 5, 3))
-            for k in range(min(run, 48 - x)):
+            run = rng.randint(2, 7)
+            grain = rng.choices((2, 3, 4), (2, 7, 2))[0]
+            for k in range(min(run, 48-x)):
                 px = x + k
-                r = octagonal(px + .5 - 24, y + .5 - 24)
-                bolt = any(math.hypot(px + .5 - 24 - 18.5 * math.cos(k8 * math.pi / 4 + math.pi / 8), y + .5 - 24 - 18.5 * math.sin(k8 * math.pi / 4 + math.pi / 8)) < 1 for k8 in range(8))
-                colour = ((grey(6, -30) if bolt else grey(1) if r >= 17 else grey(2) if r >= 16 else grey(level, rng.choice((0, 0, 2, -2))))
-                          if covered and r < 20 else grey(0) if r < 20 else grey(7, -48) if r < 20.8 else grey(2) if r < 21.6
-                          else grey(1) if r >= 23.2 else grey(level, rng.choice((0, 0, 2, -2))))
-                sheet.putpixel((16 + px, y), colour)
+                dx, dz = px + .5 - 24, y + .5 - 24
+                r = max(abs(dx), abs(dz), (abs(dx) + abs(dz)) / math.sqrt(2))
+                angle = math.atan2(dz, dx)
+                lit = math.cos(angle + 3 * math.pi / 4) > 0
+                if r >= 23:
+                    level = 4 if lit else 0
+                elif r >= 22:
+                    level = 5 if lit else 2
+                elif r >= 21:
+                    level = grain
+                elif r >= 20:
+                    level = 5 if lit else 1
+                elif not covered:
+                    level = 0
+                elif r >= 18:
+                    level = 1 if r < 19 else 4
+                elif r >= 17:
+                    level = 0
+                else:
+                    level = grain
+                if covered:
+                    for i in range(8):
+                        a = i * math.pi / 4
+                        bx, bz = 18.5 * math.cos(a), 18.5 * math.sin(a)
+                        if abs(dx-bx) <= .8 and abs(dz-bz) <= .8:
+                            level = 5 if dx+dz < bx+bz else 0
+                sheet.putpixel((16 + px, y), palette[level])
             x += run
-    # The covered tank's lid plate: a flange bolted round the bore and plain plate inside it.
     sheet.save(A / f"textures/block/stirred_tank/{'stirred_cap_covered' if covered else 'stirred_cap'}.png")
 
 
 if __name__ == '__main__':
-    state = models()
-    shaft_bearing()
-    shell_connected()
-    top_textures()
-    window_texture()
-    internal_textures()
-    internals()
-    lining_texture()
-    stirred_tank(state)
+    parser = argparse.ArgumentParser()
+    parser.add_argument('create_jar', type=Path, help='Create jar containing the encased fan texture')
+    args = parser.parse_args()
     stirred_cap()
     stirred_cap(True)
+    shaft_bearing()
+    impeller_texture(args.create_jar)
+    internals()
+    for bottom in (True, False):
+        write(A / f'models/block/stirred_tank/corner{"" if bottom else "_upper"}.json', corner_cell(bottom))
     tank_icon(True)
     tank_icon(False)
-    names()

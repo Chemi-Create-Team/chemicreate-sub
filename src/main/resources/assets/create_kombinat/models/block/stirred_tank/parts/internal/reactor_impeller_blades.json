@@ -4,6 +4,7 @@
     "steel": "create_kombinat:block/stirred_tank/internal/steel",
     "shaft": "create_kombinat:block/stirred_tank/internal/shaft",
     "brass": "create_kombinat:block/stirred_tank/internal/brass",
+    "blade": "create_kombinat:block/stirred_tank/internal/impeller",
     "particle": "create_kombinat:block/stirred_tank/internal/steel"
   },
   "elements": [
@@ -428,43 +429,43 @@
       ],
       "faces": {
         "north": {
-          "texture": "#steel",
+          "texture": "#blade",
           "uv": [
             0,
-            0,
+            4,
             8,
-            1.0
+            5.0
           ]
         },
         "south": {
-          "texture": "#steel",
+          "texture": "#blade",
           "uv": [
             0,
-            0,
+            4,
             8,
-            1.0
+            5.0
           ]
         },
         "west": {
-          "texture": "#steel",
+          "texture": "#blade",
           "uv": [
             0,
-            0,
             4,
-            1.0
+            4,
+            5.0
           ]
         },
         "east": {
-          "texture": "#steel",
+          "texture": "#blade",
           "uv": [
             0,
-            0,
             4,
-            1.0
+            4,
+            5.0
           ]
         },
         "up": {
-          "texture": "#steel",
+          "texture": "#blade",
           "uv": [
             0,
             0,
@@ -473,7 +474,7 @@
           ]
         },
         "down": {
-          "texture": "#steel",
+          "texture": "#blade",
           "uv": [
             0,
             0,
@@ -505,43 +506,43 @@
       ],
       "faces": {
         "north": {
-          "texture": "#steel",
+          "texture": "#blade",
           "uv": [
             0,
-            0,
+            4,
             8,
-            1.0
+            5.0
           ]
         },
         "south": {
-          "texture": "#steel",
+          "texture": "#blade",
           "uv": [
             0,
-            0,
+            4,
             8,
-            1.0
+            5.0
           ]
         },
         "west": {
-          "texture": "#steel",
+          "texture": "#blade",
           "uv": [
             0,
-            0,
             4,
-            1.0
+            4,
+            5.0
           ]
         },
         "east": {
-          "texture": "#steel",
+          "texture": "#blade",
           "uv": [
             0,
-            0,
             4,
-            1.0
+            4,
+            5.0
           ]
         },
         "up": {
-          "texture": "#steel",
+          "texture": "#blade",
           "uv": [
             0,
             0,
@@ -550,7 +551,7 @@
           ]
         },
         "down": {
-          "texture": "#steel",
+          "texture": "#blade",
           "uv": [
             0,
             0,
@@ -582,58 +583,60 @@
       ],
       "faces": {
         "north": {
-          "texture": "#steel",
+          "texture": "#blade",
           "uv": [
             0,
-            0,
             4,
-            1.0
+            4,
+            5.0
           ]
         },
         "south": {
-          "texture": "#steel",
+          "texture": "#blade",
           "uv": [
             0,
-            0,
             4,
-            1.0
+            4,
+            5.0
           ]
         },
         "west": {
-          "texture": "#steel",
+          "texture": "#blade",
           "uv": [
             0,
-            0,
+            4,
             8,
-            1.0
+            5.0
           ]
         },
         "east": {
-          "texture": "#steel",
+          "texture": "#blade",
+          "uv": [
+            0,
+            4,
+            8,
+            5.0
+          ]
+        },
+        "up": {
+          "texture": "#blade",
           "uv": [
             0,
             0,
             8,
-            1.0
-          ]
-        },
-        "up": {
-          "texture": "#steel",
-          "uv": [
-            0,
-            0,
-            4,
-            8
-          ]
+            4
+          ],
+          "rotation": 90
         },
         "down": {
-          "texture": "#steel",
+          "texture": "#blade",
           "uv": [
             0,
             0,
-            4,
-            8
-          ]
+            8,
+            4
+          ],
+          "rotation": 90
         }
       },
       "rotation": {
@@ -659,58 +662,60 @@
       ],
       "faces": {
         "north": {
-          "texture": "#steel",
+          "texture": "#blade",
           "uv": [
             0,
-            0,
             4,
-            1.0
+            4,
+            5.0
           ]
         },
         "south": {
-          "texture": "#steel",
+          "texture": "#blade",
           "uv": [
             0,
-            0,
             4,
-            1.0
+            4,
+            5.0
           ]
         },
         "west": {
-          "texture": "#steel",
+          "texture": "#blade",
           "uv": [
             0,
-            0,
+            4,
             8,
-            1.0
+            5.0
           ]
         },
         "east": {
-          "texture": "#steel",
+          "texture": "#blade",
+          "uv": [
+            0,
+            4,
+            8,
+            5.0
+          ]
+        },
+        "up": {
+          "texture": "#blade",
           "uv": [
             0,
             0,
             8,
-            1.0
-          ]
-        },
-        "up": {
-          "texture": "#steel",
-          "uv": [
-            0,
-            0,
-            4,
-            8
-          ]
+            4
+          ],
+          "rotation": 90
         },
         "down": {
-          "texture": "#steel",
+          "texture": "#blade",
           "uv": [
             0,
             0,
-            4,
-            8
-          ]
+            8,
+            4
+          ],
+          "rotation": 90
         }
       },
       "rotation": {

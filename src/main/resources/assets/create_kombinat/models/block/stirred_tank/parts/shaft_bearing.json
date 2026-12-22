@@ -1,7 +1,7 @@
 {
   "parent": "minecraft:block/block",
   "textures": {
-    "rim": "create_kombinat:block/reactor/silver/trim",
+    "rim": "create_kombinat:block/stirred_tank/internal/brace",
     "particle": "create_kombinat:block/reactor/silver/frame"
   },
   "elements": [

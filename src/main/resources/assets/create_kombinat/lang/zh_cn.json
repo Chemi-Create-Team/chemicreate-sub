@@ -1071,6 +1071,8 @@
   "create_kombinat.ponder.shared.guide.cryogenic_tank.step_3": "管道接在罐身侧面，封头不能接管。2×2储罐的罐身止于相邻格子的一半，接上管道时会从罐身自动伸出一段短管。",
   "create_kombinat.ponder.plant_cryogenic_tank.header": "低温储罐",
   "creative_section.create_kombinat.equipment": "设备与工具",
+  "creative_section.create_kombinat.reagent_bottles": "试剂瓶",
+  "creative_section.create_kombinat.splash_bottles": "喷溅瓶",
   "creative_section.create_kombinat.materials": "材料与流体",
   "jei.create_kombinat.note.cooled_feed": "投入冷却后的流体。",
   "transport.create_kombinat.state": "常态：%s",

@@ -1071,6 +1071,8 @@
   "create_kombinat.ponder.shared.guide.cryogenic_tank.step_3": "Pipes connect to the sides of the shell, never to the dished heads. A 2×2 tank's shell ends halfway across the cell beside it, so a short pipe runs out from the shell to meet yours.",
   "create_kombinat.ponder.plant_cryogenic_tank.header": "Cryogenic Tank",
   "creative_section.create_kombinat.equipment": "Equipment & Tools",
+  "creative_section.create_kombinat.reagent_bottles": "Reagent Bottles",
+  "creative_section.create_kombinat.splash_bottles": "Splash Bottles",
   "creative_section.create_kombinat.materials": "Materials & Fluids",
   "jei.create_kombinat.note.cooled_feed": "Use cooled feed.",
   "transport.create_kombinat.state": "Normally: %s",

@@ -60,7 +60,7 @@ public class StirredTankRenderer extends SafeBlockEntityRenderer<StirredTankBloc
         if (bored) {
             var inner = atlas.apply(CreateKombinat.location("block/stirred_tank/internal/lining"));
             StirredTankInterior.lining(ms, vc, height, windowMask(be, height), true, inner, light, overlay);
-            renderStirringAssembly(be, height, ms, vc, edge, atlas.apply(CreateKombinat.location("block/reactor/silver/trim")), light, overlay);
+            renderStirringAssembly(be, height, ms, vc, edge, atlas.apply(CreateKombinat.location("block/stirred_tank/internal/brace")), light, overlay);
         }
         if(width==1) {
             ms.pushPose();ms.translate(0,height-1,0);
@@ -188,11 +188,13 @@ public class StirredTankRenderer extends SafeBlockEntityRenderer<StirredTankBloc
         }
 
         float angle = AnimationTickHolder.getRenderTime(be.getLevel()) * be.rotationSpeed() * .3f % 360 * (float) Math.PI / 180;
+        // Park the blades between the cross supports.
+        float bladeAngle = angle + (float) Math.PI / 4;
         ms.pushPose();
         ms.translate(1, top / 16 - .25, 1);
         CachedBuffers.partial(BEARING, be.getBlockState()).light(light).renderInto(ms, vc);
         ms.translate(0, .25 - top / 16, 0);
-        CachedBuffers.partial(IMPELLER, be.getBlockState()).rotateCentered(angle, Direction.UP).light(light).renderInto(ms, vc);
+        CachedBuffers.partial(IMPELLER, be.getBlockState()).rotateCentered(bladeAngle, Direction.UP).light(light).renderInto(ms, vc);
         ms.pushPose();
         ms.translate(0, .6875, 0);
         ms.scale(1, .3125f, 1);
@@ -201,7 +203,7 @@ public class StirredTankRenderer extends SafeBlockEntityRenderer<StirredTankBloc
         // A second set of blades on the same shaft higher up, as in a tall stirred tank, kept clear of the roof.
         ms.pushPose();
         ms.translate(0, (Math.min(height * 16 - 8, 29) - 8) / 16f, 0);
-        if (height > 1) CachedBuffers.partial(UPPER_IMPELLER, be.getBlockState()).rotateCentered(angle, Direction.UP).light(light).renderInto(ms, vc);
+        if (height > 1) CachedBuffers.partial(UPPER_IMPELLER, be.getBlockState()).rotateCentered(bladeAngle, Direction.UP).light(light).renderInto(ms, vc);
         ms.popPose();
         ms.translate(.5, 0, .5);
         ms.mulPose(Axis.YP.rotation(angle));
