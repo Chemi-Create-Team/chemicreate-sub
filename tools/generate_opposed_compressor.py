@@ -12,6 +12,11 @@ TANK = ASSETS / 'textures/block/tank'
 SIZES = {'frame': (16, 16), 'steel': (16, 16), 'band': (16, 16),
          'panel': (16, 16), 'barrel': (16, 16), 'cap': (16, 16),
          'lid': (16, 16), 'shaft': (32, 16)}
+# Opaque RGBs sampled from Create 6.0.10's industrial_iron_block and
+# industrial_iron_block_top textures (鋼材ブロック).
+SHAFT_PALETTE = {(43, 43, 46), (53, 52, 56), (63, 62, 66), (68, 68, 68),
+                 (73, 72, 72), (79, 79, 79), (89, 88, 88), (103, 97, 97),
+                 (117, 113, 113), (129, 126, 126), (141, 139, 139), (152, 151, 151)}
 parts = {}
 
 
@@ -26,7 +31,7 @@ def tank_palette():
 def textures():
     from random import Random
 
-    palette = tank_palette()
+    iron_palette = tank_palette()
 
     def shades(value):
         return sorted(palette, key=lambda rgb: (sum((channel - value)**2 for channel in rgb), rgb))[:3]
@@ -34,6 +39,7 @@ def textures():
     used = set()
     TEXTURES.mkdir(parents=True, exist_ok=True)
     for name, size in SIZES.items():
+        palette = SHAFT_PALETTE if name == 'shaft' else iron_palette
         rng = Random(name)
         shadow, seam, dark, mid, face, light, edge, shine = {
             'panel': (94, 112, 126, 151, 173, 185, 206, 226),
@@ -43,7 +49,7 @@ def textures():
             'frame': (94, 112, 126, 153, 170, 177, 185, 206),
             'steel': (98, 120, 142, 162, 182, 190, 205, 213),
             'band': (100, 125, 150, 175, 184, 193, 207, 228),
-            'shaft': (98, 119, 134, 160, 181, 191, 210, 226),
+            'shaft': (43, 53, 68, 89, 103, 117, 129, 152),
         }[name]
         tones = Image.new('L', size, mid)
         draw = ImageDraw.Draw(tones)
@@ -102,10 +108,11 @@ def textures():
                 x += length
         colors = set(image.getdata())
         assert colors <= palette
-        used.update(colors)
+        if name != 'shaft':
+            used.update(colors)
         image.save(TEXTURES / (name + '.png'))
         print(f'{name}.png: {size[0]}x{size[1]}, {len(colors)} colors')
-    print(f'Iron tank opaque casing palette: {len(palette)} colors; used: {len(used)}')
+    print(f'Iron tank opaque casing palette: {len(iron_palette)} colors; used: {len(used)}')
 
 
 def box(start, end, material, **overrides):
@@ -175,11 +182,14 @@ def cylinder():
         for z in (1.65, 13.95):
             e.append(box((x+.5, 7, z), (x+1.5, 9, z+.4), 'band'))
     save('industrial_cylinder', e)
-    # Symmetric ways, below the moving rod. Bearings sit on the crosshead, not on the ways.
-    save('opposed_guide', [box((0, 0, 3), (16, 2, 13), 'steel'),
-                           box((0, 2, 4), (16, 4, 12), 'frame'),
-                           box((0, 4, 4), (16, 5, 6), 'steel'),
-                           box((0, 4, 10), (16, 5, 12), 'steel')])
+    # Open-sided ways above and below the moving rod.
+    ways = [((0, 0, 3), (16, 2, 13), 'steel'),
+            ((0, 2, 4), (16, 4, 12), 'frame'),
+            ((0, 4, 4), (16, 5, 6), 'steel'),
+            ((0, 4, 10), (16, 5, 12), 'steel')]
+    save('opposed_guide', [box(start, end, material) for start, end, material in ways] +
+         [box((start[0], 16-end[1], start[2]), (end[0], 16-start[1], end[2]), material)
+          for start, end, material in ways])
 
 
 def movement():
