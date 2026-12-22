@@ -12,15 +12,12 @@ ORES = {
     'bauxite': (12, 4, 32, 112, ('Bauxite Ore', 'ボーキサイト鉱石', '铝土矿石'), ('Bauxite', 'ボーキサイト', '铝土矿')),
     'pentlandite': (6, 3, -56, 16, ('Pentlandite Ore', 'ペントランド鉱石', '镍黄铁矿石'), ('Pentlandite', 'ペントランド鉱', '镍黄铁矿')),
     'chromite': (7, 3, -48, 32, ('Chromite Ore', 'クロム鉄鉱石', '铬铁矿石'), ('Chromite', 'クロム鉄鉱', '铬铁矿')),
-    'molybdenite': (5, 2, -16, 80, ('Molybdenite Ore', '輝水鉛鉱石', '辉钼矿石'), ('Molybdenite', '輝水鉛鉱', '辉钼矿')),
 }
 OXIDES = {
     'alumina': ((232, 232, 226), ('Alumina', 'アルミナ', '氧化铝')),
     'nickel_oxide': ((104, 134, 86), ('Nickel Oxide', '酸化ニッケル', '氧化镍')),
-    'molybdenum_trioxide': ((222, 216, 168), ('Molybdenum Trioxide', '三酸化モリブデン', '三氧化钼')),
     'chromium_oxide': ((58, 100, 50), ('Chromium Oxide Green', '酸化クロム（クロムグリーン）', '氧化铬绿')),
     'iron_oxide_red': ((140, 52, 34), ('Iron Oxide Red', '酸化鉄赤（ベンガラ）', '氧化铁红')),
-    'molybdenum_blue': ((42, 72, 160), ('Molybdenum Blue', 'モリブデンブルー', '钼蓝')),
 }
 FLUIDS = {
     'aluminium_sulfate_solution': ('Aluminium Sulfate Solution', '硫酸アルミニウム溶液', '硫酸铝溶液'),
@@ -72,22 +69,19 @@ def blocks():
 
 
 def recipes():
-    """Roasting and hydrogen for nickel and molybdenum, and
+    """Roasting and hydrogen for nickel, and
     aluminothermy for chromium. Sulfur trioxide from calcining and sulfur dioxide from roasting go back to the sulfuric acid line."""
     U = NS; acid = U + 'sulfuric_acid'
     reactions = {
         'aluminium_sulfate_solution': ([{'item': U + 'bauxite'}, {'item': U + 'bauxite'}, fluid(acid, 1000)], [fluid_out(U + 'aluminium_sulfate_solution', 1000)], 'heated'),
         'nickel_oxide': ([{'item': U + 'pentlandite'}, {'item': U + 'pentlandite'}, fluid(U + 'oxygen_gas', 2000)], [item(U + 'nickel_oxide', 2), item('minecraft:iron_nugget', 3), fluid_out(U + 'sulfur_dioxide', 1000)], 'heated'),
         'nickel_ingot': ([{'item': U + 'nickel_oxide'}, fluid(U + 'hydrogen_gas', 500)], [item(U + 'nickel_ingot'), fluid_out('minecraft:water', 250)], 'heated'),
-        'molybdenum_trioxide': ([{'item': U + 'molybdenite'}, {'item': U + 'molybdenite'}, fluid(U + 'oxygen_gas', 3000)], [item(U + 'molybdenum_trioxide', 2), fluid_out(U + 'sulfur_dioxide', 2000)], 'heated'),
-        'molybdenum_ingot': ([{'item': U + 'molybdenum_trioxide'}, fluid(U + 'hydrogen_gas', 750)], [item(U + 'molybdenum_ingot'), fluid_out('minecraft:water', 750)], 'heated'),
         'chromium_ingot': ([{'item': U + 'chromite'}, {'item': U + 'chromite'}, {'tag': 'c:ingots/aluminum'}, {'tag': 'c:ingots/aluminum'}], [item(U + 'chromium_ingot', 2), item('minecraft:iron_nugget', 4), item(U + 'alumina', 2)], 'superheated'),
         # Roasting chromite in oxygen; the green oxide is the pigment, the iron comes out as nuggets.
         'chromium_oxide': ([{'item': U + 'chromite'}, {'item': U + 'chromite'}, fluid(U + 'oxygen_gas', 1000)], [item(U + 'chromium_oxide', 2), item('minecraft:iron_nugget', 2)], 'superheated'),
         # Black triiron tetroxide burns on to red hematite, as in the making of iron oxide red.
         'iron_oxide_red': ([{'item': U + 'triiron_tetroxide_pile'}, fluid(U + 'oxygen_gas', 250)], [item(U + 'iron_oxide_red')], 'heated'),
         # Sulfur dioxide in water partly reduces the oxide to the blue mixed-valence oxide and is itself oxidised to sulfuric acid.
-        'molybdenum_blue': ([{'item': U + 'molybdenum_trioxide'}, fluid(U + 'sulfur_dioxide', 250), fluid('minecraft:water', 250)], [item(U + 'molybdenum_blue'), fluid_out(acid, 250)], 'heated'),
     }
     for id, (ingredients, results, heat) in reactions.items():
         data = {'type': U + 'pressure_reaction'}
@@ -97,8 +91,7 @@ def recipes():
     from generate_metal_recovery import ore_recipes
     ore_recipes()
     # Pigments ground on Create's millstone, each strong enough for four dyes. Triiron tetroxide is iron oxide black as it is.
-    for pigment, dye in (('chromium_oxide', 'green_dye'), ('triiron_tetroxide_pile', 'black_dye'), ('iron_oxide_red', 'red_dye'),
-                         ('molybdenum_blue', 'blue_dye')):
+    for pigment, dye in (('chromium_oxide', 'green_dye'), ('triiron_tetroxide_pile', 'black_dye'), ('iron_oxide_red', 'red_dye')):
         write(D / 'recipe/milling' / f'{dye}_from_{pigment}.json', {'type': 'create:milling', 'ingredients': [{'item': U + pigment}], 'processing_time': 100,
             'results': [item('minecraft:' + dye, 4)]})
 

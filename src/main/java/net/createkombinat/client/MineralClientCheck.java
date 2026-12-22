@@ -24,13 +24,12 @@ final class MineralClientCheck {
             List.of(
                     "pentlandite",
                     "chromite",
-                    "molybdenite",
                     "halite");
     private static final List<String> ITEMS =
             List.of(
                     "pentlandite",
                     "chromite",
-                    "molybdenite");
+                    "salt");
     private static int ticks;
     private static volatile Throwable failure;
 
@@ -125,8 +124,8 @@ final class MineralClientCheck {
                                                 + " framed mineral sprites")));
             LoggerFactory.getLogger(MineralClientCheck.class)
                     .info(
-                            "MINERAL CLIENT PASSED: 24 models; 16 ore blocks and 8 framed mineral"
-                                + " items");
+                            "MINERAL CLIENT PASSED: {} models; {} ore blocks and {} framed mineral items",
+                            ids.size(), ORES.size() * 2, ITEMS.size());
         }
         return ticks >= Integer.getInteger("kombinat.mineralClientHold", 800);
     }

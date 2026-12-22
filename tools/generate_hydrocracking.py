@@ -10,7 +10,7 @@ D = A.parent.parent / 'data'
 
 
 def catalyst():
-    """The catalyst cartridge filled with nickel-molybdenum on pale zeolite extrudates."""
+    """The catalyst cartridge filled with nickel on pale zeolite extrudates."""
     base = Image.open(A / 'textures/item/oxidation_catalyst.png').convert('RGBA')
     bed, pellet, shine = (58, 66, 60, 255), (168, 182, 162, 255), (214, 226, 204, 255)
     for y in range(3, 13):

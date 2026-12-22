@@ -36,7 +36,7 @@ public final class CEMetals {
     public static final Map<String, DeferredItem<Item>> MINERALS = new LinkedHashMap<>();
     public static final Map<String, DeferredItem<BlockItem>> ORES = new LinkedHashMap<>();
     static {
-        for (String ore : new String[] { "pentlandite", "chromite", "molybdenite", "galena" }) {
+        for (String ore : new String[] { "pentlandite", "chromite", "galena" }) {
             MINERALS.put(ore, ITEMS.registerSimpleItem(ore));
             ORES.put(ore + "_ore", ore(ore + "_ore", Blocks.IRON_ORE));
             ORES.put("deepslate_" + ore + "_ore", ore("deepslate_" + ore + "_ore", Blocks.DEEPSLATE_IRON_ORE));
@@ -45,10 +45,8 @@ public final class CEMetals {
     public static final DeferredItem<Item> NICKEL_SHEET = ITEMS.registerSimpleItem("nickel_sheet");
     public static final DeferredItem<Item> IRON_SULFATE_HYDRATE = ITEMS.registerSimpleItem("iron_sulfate_hydrate");
     public static final DeferredItem<Item> NICKEL_OXIDE = ITEMS.registerSimpleItem("nickel_oxide");
-    public static final DeferredItem<Item> MOLYBDENUM_TRIOXIDE = ITEMS.registerSimpleItem("molybdenum_trioxide");
     public static final DeferredItem<Item> CHROMIUM_OXIDE = ITEMS.registerSimpleItem("chromium_oxide");
     public static final DeferredItem<Item> IRON_OXIDE_RED = ITEMS.registerSimpleItem("iron_oxide_red");
-    public static final DeferredItem<Item> MOLYBDENUM_BLUE = ITEMS.registerSimpleItem("molybdenum_blue");
 
     public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> IRON_SULFATE_SOLUTION = stream("iron_sulfate_solution", 0xEEA9C48C);
     public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> COPPER_SULFATE_SOLUTION = stream("copper_sulfate_solution", 0xEE3D86D2);

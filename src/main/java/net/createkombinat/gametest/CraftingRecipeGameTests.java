@@ -175,9 +175,9 @@ public class CraftingRecipeGameTests {
     @GameTest(template = "test_reactor")
     public static void theRefiningEquipmentNeedsOnlyBasinMadeStainlessSteel(GameTestHelper h) {
         Set<Item> refined = new HashSet<>();
-        for (String metal : List.of("nickel", "chromium", "molybdenum"))
+        for (String metal : List.of("nickel", "chromium"))
             BuiltInRegistries.ITEM.getTagOrEmpty(ItemTags.create(ResourceLocation.fromNamespaceAndPath("c", "ingots/" + metal))).forEach(holder -> refined.add(holder.value()));
-        h.assertTrue(refined.size() == 3, "Three metal ingots are tagged: " + refined.size());
+        h.assertTrue(refined.size() == 2, "Two metal ingots are tagged: " + refined.size());
         var access = h.getLevel().registryAccess();Set<Item> checked = new HashSet<>();
         for (var holder : h.getLevel().getRecipeManager().getAllRecipesFor(RecipeType.CRAFTING)) {
             var result = holder.value().getResultItem(access).getItem();
@@ -219,11 +219,10 @@ public class CraftingRecipeGameTests {
     @GameTest(template = "test_reactor")
     public static void theAbsorptionTowerHasANitricFreeBootstrapRoute(GameTestHelper h) {
         // The tower comes from iron, glass and bars, so sulfuric acid, and with it the chromium and stainless steel of
-        // later equipment, never waits for nitric acid. Molybdenum for the stainless pipework is made without nitric acid too.
+        // later equipment, never waits for nitric acid.
         List<String> bootstrap = List.of(
             "large_absorption_tower", "iron_tank", "stirred_tank", "pressing/stainless_steel_sheet", "mixing/stainless_steel_ingot",
             "pressure_reaction/nickel_oxide", "pressure_reaction/nickel_ingot", "pressure_reaction/chromium_ingot",
-            "pressure_reaction/molybdenum_trioxide", "pressure_reaction/molybdenum_ingot",
             "pressure_reaction/sulfur_dioxide");
         var manager = h.getLevel().getRecipeManager();
         FluidStack nitricAcid = new FluidStack(CEFluids.NITRIC_ACID.get(), 1);

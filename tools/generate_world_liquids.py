@@ -193,9 +193,9 @@ CHINESE = {
 LESSONS = {
     'world_liquids': {
         'title': ('Buckets and placeable liquids', 'バケツと設置できる液体', '流体桶与液体放置'),
-        'alloy': ('Craft a corrosion-resistant bucket from nickel, chromium and molybdenum. The recipe is shown in JEI.',
-            'ニッケル・クロム・モリブデンから耐食合金バケツを作ります。配合はJEIで確認します。',
-            '用镍、铬和钼制作耐腐蚀合金桶，配比见JEI。'),
+        'alloy': ('Craft a corrosion-resistant bucket from nickel and chromium. The recipe is shown in JEI.',
+            'ニッケル・クロムから耐食合金バケツを作ります。配合はJEIで確認します。',
+            '用镍和铬制作耐腐蚀合金桶，配比见JEI。'),
         'fill': ('Use an alloy bucket for corrosive fluids. Create spouts and item drains can fill and empty it.',
             '腐食性流体には合金バケツを使います。Createの注液口・アイテム排液口でも出し入れできます。',
             '腐蚀性流体使用合金桶。也可通过Create注液器和分液池装卸。'),
@@ -283,7 +283,7 @@ def generate():
             write(path, {'variants': {'': {'model': 'minecraft:block/water'}}})
     write(DATA / 'create_kombinat/recipe/corrosion_resistant_bucket.json', {
         'type': 'minecraft:crafting_shapeless', 'category': 'misc',
-        'ingredients': [{'tag': 'c:ingots/nickel'}] * 3 + [{'tag': 'c:ingots/chromium'}, {'tag': 'c:ingots/molybdenum'}],
+        'ingredients': [{'tag': 'c:ingots/nickel'}] * 3 + [{'tag': 'c:ingots/chromium'}, {'tag': 'c:ingots/chromium'}],
         'result': {'id': NS + 'corrosion_resistant_bucket', 'count': 1}})
     write(DATA / 'create_kombinat/recipe/stainless_steel_bucket.json', {
         'type': 'minecraft:crafting_shaped', 'category': 'misc', 'pattern': ['# #', ' # '],

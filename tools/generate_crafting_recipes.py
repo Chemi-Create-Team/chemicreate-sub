@@ -21,7 +21,7 @@ def tag(id): return {'tag': id}
 
 STEEL = item('stainless_steel_block'); STAINLESS_INGOT = tag('c:ingots/stainless_steel'); STAINLESS = tag('c:plates/stainless_steel'); PRECISION = item('create:precision_mechanism')
 TUBE = item('create:electron_tube'); GASKET = item('synthetic_rubber_sheet'); BARS = item('minecraft:iron_bars'); IRON_SHEET = item('create:iron_sheet')
-AL, NI, CR, MO = (tag('c:ingots/' + m) for m in ('aluminum', 'nickel', 'chromium', 'molybdenum'))
+AL, NI, CR = (tag('c:ingots/' + m) for m in ('aluminum', 'nickel', 'chromium'))
 
 BASIC = {}
 MIDDLE = {
@@ -42,15 +42,15 @@ MIDDLE = {
     'instrument_panel': (['BBB', 'GMT', 'IR '], {'B': item('create:brass_sheet'), 'G': item('minecraft:glass_pane'), 'M': PRECISION, 'T': TUBE, 'I': item('create:brass_ingot'), 'R': item('minecraft:redstone')}, 1),
     'pressure_reducing_valve': ([' B ', 'PVP', ' S '], {'B': item('create:brass_sheet'), 'P': item('stainless_steel_pipe'), 'V': item('create:fluid_valve'), 'S': STAINLESS}, 1),
     'ammonia_separator': (['SPS', 'PTP', 'SPS'], {'S': STAINLESS, 'P': item('create:fluid_pipe'), 'T': item('create:fluid_tank')}, 1),
-    'reaction_tower': (['SFS', 'GMG', 'SFS'], {'S': STAINLESS, 'F': item('minecraft:furnace'), 'G': item('minecraft:glass_pane'), 'M': MO}, 1),
+    'reaction_tower': (['SFS', 'GMG', 'SFS'], {'S': STAINLESS, 'F': item('minecraft:furnace'), 'G': item('minecraft:glass_pane'), 'M': STAINLESS_INGOT}, 1),
     # The two tall process shells share the same corrosion-resistant structural recipe.
     'reactor_separator_core': (['SBS', 'BBB', 'SBS'], {'S': STAINLESS, 'B': BARS}, 1),
     'fractionating_column': (['SSS', 'ITI', 'SSS'], {'S': STAINLESS, 'I': BARS, 'T': item('create:fluid_tank')}, 2),
     'cracking_catalyst': (['Q Q', 'AIA', 'Q Q'], {'Q': item('minecraft:amethyst_shard'), 'A': AL, 'I': item('iron_catalyst')}, 1),
-    'hydrotreating_catalyst': ([' M ', 'AIA', ' N '], {'M': MO, 'A': AL, 'I': item('iron_catalyst'), 'N': NI}, 1),
-    'hydrocracking_catalyst': ([' M ', 'NHN', ' Q '], {'M': MO, 'N': NI, 'H': item('hydrotreating_catalyst'), 'Q': item('minecraft:amethyst_shard')}, 1),
+    'hydrotreating_catalyst': ([' M ', 'AIA', ' N '], {'M': NI, 'A': NI, 'I': item('iron_catalyst'), 'N': NI}, 1),
+    'hydrocracking_catalyst': ([' M ', 'NHN', ' Q '], {'M': NI, 'N': NI, 'H': item('hydrotreating_catalyst'), 'Q': item('minecraft:amethyst_shard')}, 1),
     'polymerization_catalyst': ([' C ', 'CIC', ' C '], {'C': item('chromium_oxide'), 'I': item('iron_catalyst')}, 1),
-    'high_pressure_turbine_casing': (['SCS', 'MIM', 'SCS'], {'S': STEEL, 'C': CR, 'M': MO, 'I': IRON_SHEET}, 4),
+    'high_pressure_turbine_casing': (['SCS', 'MIM', 'SCS'], {'S': STEEL, 'C': CR, 'M': NI, 'I': IRON_SHEET}, 4),
     'low_pressure_turbine_casing': (['SIS', 'IAI', 'SIS'], {'S': STAINLESS, 'I': item('minecraft:iron_ingot'), 'A': item('create:andesite_alloy')}, 4),
     'low_pressure_turbine_end': (['C C', ' S ', 'C C'], {'C': STAINLESS, 'S': item('create:shaft')}, 2),
     'tarbin_end': ([' C ', 'CSC', ' C '], {'C': STAINLESS, 'S': item('create:shaft')}, 2),
@@ -89,7 +89,7 @@ def check(recipes):
 def main():
     for tier in (BASIC, MIDDLE, ADVANCED): check(tier)
     assert not set(BASIC) & set(MIDDLE) and not set(MIDDLE) & set(ADVANCED) and not set(BASIC) & set(ADVANCED)
-    metals = [AL, NI, CR, MO, STAINLESS]
+    metals = [AL, NI, CR, STAINLESS]
     for name, (_, key, _) in BASIC.items(): assert not any(value in metals for value in key.values()), f'{name} is needed to refine the metals'
     for name, (pattern, key, count) in {**BASIC, **MIDDLE}.items():
         write(name, {'type': 'minecraft:crafting_shaped', 'category': 'misc', 'pattern': pattern, 'key': key, 'result': {'id': NS + name, 'count': count}})

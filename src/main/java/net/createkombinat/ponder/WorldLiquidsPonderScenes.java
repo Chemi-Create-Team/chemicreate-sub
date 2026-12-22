@@ -37,8 +37,7 @@ public final class WorldLiquidsPonderScenes {
         });
         scene.idle(15);
         scene.world().createItemEntity(new Vec3(1.4, 1.2, 1.8), Vec3.ZERO, item("nickel_ingot", 3));
-        scene.world().createItemEntity(new Vec3(2.1, 1.2, 1.8), Vec3.ZERO, item("chromium_ingot", 1));
-        scene.world().createItemEntity(new Vec3(2.8, 1.2, 1.8), Vec3.ZERO, item("molybdenum_ingot", 1));
+        scene.world().createItemEntity(new Vec3(2.1, 1.2, 1.8), Vec3.ZERO, item("chromium_ingot", 2));
         text(scene, util, new BlockPos(2, 1, 2), lesson, "alloy");
 
         scene.overlay().showControls(util.vector().topOf(tank), Pointing.DOWN, 100)

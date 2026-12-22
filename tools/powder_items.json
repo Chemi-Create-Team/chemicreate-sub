@@ -74,22 +74,6 @@
       ],
       "reason": "Solid left when its solution is boiled down; heated further it dehydrates and decomposes."
     },
-    "molybdenum_blue": {
-      "colour": [
-        42,
-        72,
-        160
-      ],
-      "reason": "Loose oxide, pigment or chemical process powder."
-    },
-    "molybdenum_trioxide": {
-      "colour": [
-        222,
-        216,
-        168
-      ],
-      "reason": "Loose oxide, pigment or chemical process powder."
-    },
     "nickel_oxide": {
       "colour": [
         104,
@@ -169,8 +153,6 @@
     "lead_sinter": "Roasted lead oxide sinter; retain its own sprite.",
     "magnesium_mineral_powder": "Refined chemical or mineral product; retain its own sprite.",
     "magnesium_sulfate": "Refined chemical or mineral product; retain its own sprite.",
-    "molybdenite": "Mined mineral lump/crystal, not a powder process product.",
-    "molybdenum_ingot": "Metal ingot, bloom or unfinished metal workpiece.",
     "nickel_electrode_plate": "Manufactured component, machine, membrane, equipment or container.",
     "nickel_ingot": "Metal ingot, bloom or unfinished metal workpiece.",
     "nickel_sheet": "Manufactured component, machine, membrane, equipment or container.",

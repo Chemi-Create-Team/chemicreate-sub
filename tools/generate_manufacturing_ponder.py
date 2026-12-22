@@ -506,13 +506,6 @@ route('chromium', ('From chromite to chromium', 'クロム鉄鉱からクロム�
     step('mixing', 'mixing/stainless_steel_ingot', 'Pure chromium also makes stainless steel: superheat seven iron ingots, two chromium and one nickel in a basin to obtain six ingots.', '純粋なクロムからもステンレス鋼を作れます。鉢で鉄インゴット7個・クロム2個・ニッケル1個を超過熱するとインゴット6個になります。', '纯铬也可炼出不锈钢：在工作盆中超级加热7个铁锭、2个铬锭和1个镍，得到6个不锈钢锭。'),
 ])
 
-route('molybdenum', ('From molybdenite to molybdenum', '輝水鉛鉱からモリブデンを作る', '从辉钼矿制取钼'),
-    ['molybdenite_ore', 'deepslate_molybdenite_ore', 'molybdenite', 'molybdenum_trioxide', 'molybdenum_ingot'], [
-    step('crushing', 'crushing/molybdenite_ore', 'Crush molybdenite ore.', '輝水鉛鉱石を粉砕します。', '粉碎辉钼矿石。'),
-    step('vessel', 'pressure_reaction/molybdenum_trioxide', 'Roast the mineral with oxygen and return the sulfur dioxide to the acid line.', '鉱物を酸素と焙焼し、二酸化硫黄を硫酸ラインへ回収します。', '用氧焙烧矿物，二氧化硫回收至制酸线。'),
-    step('vessel', 'pressure_reaction/molybdenum_ingot', 'Reduce the oxide with hydrogen to obtain molybdenum. Keep an oxide branch for the blue pigment family.', '酸化物を水素で還元してモリブデンを得ます。酸化物の一部は青色顔料の系列へ送ります。', '用氢还原氧化物制钼，留一支氧化物供蓝色颜料系列。'),
-])
-
 route('steel', ('From iron feed to stainless steel', '鉄原料からステンレス鋼を作る', '从铁原料制取不锈钢'),
     ['carbon_powder', 'stainless_steel_ingot', 'stainless_steel_sheet', 'stainless_steel_block'], [
     step('crushing', 'crushing/carbon_powder_from_coal', 'Crush coal into carbon powder. One coal makes one carbon powder, the reductant for ferrochrome.', '石炭を破砕して炭素粉を作ります。石炭1個から炭素粉1個ができ、フェロクロムの還元に使います。', '粉碎煤得到碳粉。1份煤得到1份碳粉，用于冶炼铬铁。'),
@@ -530,12 +523,11 @@ route('fluorine', ('From fluorite to fluorine', '蛍石からフッ素を作る'
 ])
 
 route('pigments', ('Making the mineral pigment family', '鉱物から顔料と染料を作る', '从矿物制取颜料与染料'),
-    ['triiron_tetroxide_pile', 'iron_oxide_red', 'chromium_oxide', 'molybdenum_blue'], [
+    ['triiron_tetroxide_pile', 'iron_oxide_red', 'chromium_oxide'], [
     step('mixing', 'mixing/triiron_tetroxide_pile', 'Combine iron and water in a basin to prepare the black iron-oxide pigment.', '鉢で鉄と水を混ぜ、黒い酸化鉄顔料を用意します。', '在工作盆中混合铁与水，制备黑色氧化铁颜料。'),
     step('vessel', 'pressure_reaction/iron_oxide_red', 'Heat the black oxide with oxygen to obtain red iron oxide.', '黒い酸化物を酸素と加熱し、酸化鉄赤にします。', '把黑色氧化物与氧气加热，制得氧化铁红。'),
     step('vessel', 'pressure_reaction/chromium_oxide', 'Superheat chromite with oxygen for chromium-green pigment.', 'クロム鉄鉱と酸素を超加熱し、クロムグリーンを作ります。', '超加热铬铁矿与氧气制取铬绿。'),
-    step('vessel', 'pressure_reaction/molybdenum_blue', 'Use molybdenum oxide, sulfur dioxide and water to make blue pigment and recover sulfuric acid.', 'モリブデン酸化物・二酸化硫黄・水から青色顔料を作り、硫酸も回収します。', '用钼氧化物、二氧化硫与水制取蓝色颜料并回收硫酸。'),
-    step('milling', 'milling/red_dye_from_iron_oxide_red', 'Mill red, black, green or blue pigment into dye.', '赤・黒・緑・青の顔料を石臼で染料にします。', '用磨石把红、黑、绿、蓝颜料磨成染料。'),
+    step('milling', 'milling/red_dye_from_iron_oxide_red', 'Mill red, black or green pigment into dye.', '赤・黒・緑の顔料を石臼で染料にします。', '用磨石把红、黑、绿颜料磨成染料。'),
 ])
 
 route('concrete', ('Building Materials 1 – Making Clinker', '建材の製造1　クリンカーを作る', '建材制造1　生产熟料'),

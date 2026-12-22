@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Uses for the plant's products made with the existing equipment: fertilisers, bleach, soap, road salt, pickling, alumina sandpaper,
-hydrogen fluoride from depleted uranium, the aluminium and nickel sheets, molybdenum grease and the nickel electrode.
+hydrogen fluoride from depleted uranium, the aluminium and nickel sheets, and the nickel electrode.
 Run from the repository root."""
 import json, sys
 from PIL import Image, ImageDraw

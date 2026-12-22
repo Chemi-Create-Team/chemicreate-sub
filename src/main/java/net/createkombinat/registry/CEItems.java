@@ -93,10 +93,6 @@ public class CEItems {
         () -> new Item(new Item.Properties())
     );
     public static final DeferredItem<Item> FERROCHROME = ITEMS.registerSimpleItem("ferrochrome");
-    public static final DeferredItem<Item> MOLYBDENUM_INGOT = ITEMS.register(
-        "molybdenum_ingot",
-        () -> new Item(new Item.Properties())
-    );
     public static final DeferredItem<Item> CARBON_POWDER = ITEMS.registerSimpleItem("carbon_powder");
     public static final DeferredItem<Item> STAINLESS_STEEL_INGOT = ITEMS.register(
         "stainless_steel_ingot",

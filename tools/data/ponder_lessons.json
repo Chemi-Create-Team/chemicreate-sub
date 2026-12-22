@@ -1785,9 +1785,9 @@
     "zh_cn": "流体桶与液体放置"
   },
   "world_liquids.alloy": {
-    "en_us": "Craft a corrosion-resistant bucket from nickel, chromium and molybdenum. The recipe is shown in JEI.",
-    "ja_jp": "ニッケル・クロム・モリブデンから耐食合金バケツを作ります。配合はJEIで確認します。",
-    "zh_cn": "用镍、铬和钼制作耐腐蚀合金桶，配比见JEI。"
+    "en_us": "Craft a corrosion-resistant bucket from nickel and chromium. The recipe is shown in JEI.",
+    "ja_jp": "ニッケル・クロムから耐食合金バケツを作ります。配合はJEIで確認します。",
+    "zh_cn": "用镍和铬制作耐腐蚀合金桶，配比见JEI。"
   },
   "world_liquids.fill": {
     "ja_jp": "腐食性流体には合金バケツを使います。注液器とアイテム排液口は鉄製を選びます。",
@@ -2481,8 +2481,8 @@
   },
   "guide.manufacturing_fuel_refining.step_5": {
     "en_us": "For heavy oil, use the hydrocracking catalyst and high-pressure hydrogen.\n%s → %s",
-    "ja_jp": "重油にはニッケルモリブデン・ゼオライト触媒と高圧水素を使います。\n%s → %s",
-    "zh_cn": "重油使用镍钼分子筛催化剂和高压氢气。\n%s → %s"
+    "ja_jp": "重油にはニッケル・ゼオライト触媒と高圧水素を使います。\n%s → %s",
+    "zh_cn": "重油使用镍分子筛催化剂和高压氢气。\n%s → %s"
   },
   "guide.manufacturing_fuel_refining.step_6": {
     "en_us": "Refill the lower sump as spray water evaporates. Send the cooled hydrocracker effluent to the separation tower.",
@@ -2598,26 +2598,6 @@
     "en_us": "From chromite to chromium",
     "ja_jp": "クロム鉄鉱からクロムを作る",
     "zh_cn": "从铬铁矿制取铬"
-  },
-  "guide.manufacturing_molybdenum.step_1": {
-    "en_us": "Crush molybdenite ore.\n%s → %s",
-    "ja_jp": "輝水鉛鉱石を粉砕します。\n%s → %s",
-    "zh_cn": "粉碎辉钼矿石。\n%s → %s"
-  },
-  "guide.manufacturing_molybdenum.step_2": {
-    "en_us": "Roast the mineral with oxygen and return the sulfur dioxide to the acid line.\n%s → %s",
-    "ja_jp": "鉱物を酸素と焙焼し、二酸化硫黄を硫酸ラインへ回収します。\n%s → %s",
-    "zh_cn": "用氧焙烧矿物，二氧化硫回收至制酸线。\n%s → %s"
-  },
-  "guide.manufacturing_molybdenum.step_3": {
-    "en_us": "Reduce the oxide with hydrogen to obtain molybdenum. Keep an oxide branch for the blue pigment family.\n%s → %s",
-    "ja_jp": "酸化物を水素で還元してモリブデンを得ます。酸化物の一部は青色顔料の系列へ送ります。\n%s → %s",
-    "zh_cn": "用氢还原氧化物制钼，留一支氧化物供蓝色颜料系列。\n%s → %s"
-  },
-  "guide.manufacturing_molybdenum.title": {
-    "en_us": "From molybdenite to molybdenum",
-    "ja_jp": "輝水鉛鉱からモリブデンを作る",
-    "zh_cn": "从辉钼矿制取钼"
   },
   "guide.manufacturing_steel.step_1": {
     "en_us": "Crush coal into carbon powder. One coal makes one carbon powder, the reductant for ferrochrome.\n%s → %s",
@@ -2751,8 +2731,8 @@
   },
   "guide.manufacturing_catalysts.step_6": {
     "en_us": "The heavy-oil branch uses the hydrocracking cartridge. Check the recipe and pressure of the process before loading it.\n%s → %s",
-    "ja_jp": "重油の分解にはニッケルモリブデン・ゼオライト触媒を使います。装荷する前に工程の原料と必要圧力を確認します。\n%s → %s",
-    "zh_cn": "重油裂化支路使用镍钼分子筛催化剂，装入前确认工序原料与所需压力。\n%s → %s"
+    "ja_jp": "重油の分解にはニッケル・ゼオライト触媒を使います。装荷する前に工程の原料と必要圧力を確認します。\n%s → %s",
+    "zh_cn": "重油裂化支路使用镍分子筛催化剂，装入前确认工序原料与所需压力。\n%s → %s"
   },
   "guide.manufacturing_catalysts.step_7": {
     "en_us": "Recover a worn cartridge and use its matching regeneration recipe. The iron example here restores the cartridge for reuse.\n%s → %s",
@@ -4625,14 +4605,9 @@
     "zh_cn": "工业化制造药水"
   },
   "guide.manufacturing_pigments.step_4": {
-    "en_us": "Use molybdenum oxide, sulfur dioxide and water to make blue pigment and recover sulfuric acid.\n%s → %s",
-    "ja_jp": "モリブデン酸化物・二酸化硫黄・水から青色顔料を作り、硫酸も回収します。\n%s → %s",
-    "zh_cn": "用钼氧化物、二氧化硫与水制取蓝色颜料并回收硫酸。\n%s → %s"
-  },
-  "guide.manufacturing_pigments.step_5": {
-    "en_us": "Mill red, black, green or blue pigment into dye.\n%s → %s",
-    "ja_jp": "赤・黒・緑・青の顔料を石臼で染料にします。\n%s → %s",
-    "zh_cn": "用磨石把红、黑、绿、蓝颜料磨成染料。\n%s → %s"
+    "en_us": "Mill red, black or green pigment into dye.\n%s → %s",
+    "ja_jp": "赤・黒・緑の顔料を石臼で染料にします。\n%s → %s",
+    "zh_cn": "用磨石把红、黑、绿颜料磨成染料。\n%s → %s"
   },
   "wet_processing.overloaded": {
     "en_us": "Even at 2 RPM, supplying slurry faster than the basin separates it carries solids to the rim and contaminates the overflow.",

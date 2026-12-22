@@ -5443,112 +5443,6 @@
     ]
   },
   {
-    "id": "manufacturing_molybdenum",
-    "family": "molybdenum",
-    "size": 11,
-    "height": 9,
-    "components": [
-      "deepslate_molybdenite_ore",
-      "molybdenite",
-      "molybdenite_ore",
-      "molybdenum_ingot",
-      "molybdenum_trioxide",
-      "stirred_tank"
-    ],
-    "steps": [
-      {
-        "key": "step_1",
-        "target": [
-          4,
-          2,
-          5
-        ],
-        "process": {
-          "kind": "crushing",
-          "recipe": "create_kombinat:crushing/molybdenite_ore",
-          "offset": 0,
-          "width": 11,
-          "height": 6,
-          "machine": [
-            4,
-            2,
-            5
-          ],
-          "input": [
-            5,
-            4,
-            5
-          ],
-          "output": [
-            5,
-            1,
-            5
-          ]
-        }
-      },
-      {
-        "key": "step_2",
-        "target": [
-          4,
-          2,
-          4
-        ],
-        "process": {
-          "kind": "vessel",
-          "recipe": "create_kombinat:pressure_reaction/molybdenum_trioxide",
-          "offset": 32,
-          "width": 11,
-          "height": 9,
-          "machine": [
-            4,
-            2,
-            4
-          ],
-          "input": [
-            3,
-            2,
-            4
-          ],
-          "output": [
-            7,
-            4,
-            4
-          ]
-        }
-      },
-      {
-        "key": "step_3",
-        "target": [
-          4,
-          2,
-          4
-        ],
-        "process": {
-          "kind": "vessel",
-          "recipe": "create_kombinat:pressure_reaction/molybdenum_ingot",
-          "offset": 32,
-          "width": 11,
-          "height": 9,
-          "machine": [
-            4,
-            2,
-            4
-          ],
-          "input": [
-            3,
-            2,
-            4
-          ],
-          "output": [
-            7,
-            4,
-            4
-          ]
-        }
-      }
-    ]
-  },
-  {
     "id": "manufacturing_steel",
     "family": "steel",
     "size": 11,
@@ -5689,7 +5583,6 @@
     "components": [
       "chromium_oxide",
       "iron_oxide_red",
-      "molybdenum_blue",
       "triiron_tetroxide_pile",
       "stirred_tank"
     ],
@@ -5764,36 +5657,6 @@
         "process": {
           "kind": "vessel",
           "recipe": "create_kombinat:pressure_reaction/chromium_oxide",
-          "offset": 32,
-          "width": 11,
-          "height": 9,
-          "machine": [
-            4,
-            2,
-            4
-          ],
-          "input": [
-            3,
-            2,
-            4
-          ],
-          "output": [
-            7,
-            4,
-            4
-          ]
-        }
-      },
-      {
-        "key": "step_5",
-        "target": [
-          4,
-          2,
-          4
-        ],
-        "process": {
-          "kind": "vessel",
-          "recipe": "create_kombinat:pressure_reaction/molybdenum_blue",
           "offset": 32,
           "width": 11,
           "height": 9,

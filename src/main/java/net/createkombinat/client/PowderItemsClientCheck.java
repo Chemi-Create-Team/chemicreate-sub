@@ -21,7 +21,7 @@ final class PowderItemsClientCheck {
         "ammonium_nitrate", "ammonium_sulfate",
         "borax", "carbon_powder", "chromium_oxide",
         "ground_clinker", "gypsum",
-        "iron_oxide_red", "molybdenum_blue", "molybdenum_trioxide",
+        "iron_oxide_red",
         "nickel_oxide", "pvc_resin",
         "salt", "sulfur_dust",
         "treatment_sludge",

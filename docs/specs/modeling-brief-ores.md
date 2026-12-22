@@ -8,7 +8,7 @@
 
 ## 読むファイル
 
-- `tools/generate_metal_ores.py`：ボーキサイト・ペントランド鉱・チタン鉄鉱・ジルコン・クロム鉄鉱・輝水鉛鉱（`textures()`と`blocks()`）
+- `tools/generate_metal_ores.py`：ボーキサイト・ペントランド鉱・チタン鉄鉱・ジルコン・クロム鉄鉱（`textures()`と`blocks()`）
 - `tools/generate_uranium_assets.py`：ウラン鉱石（`uranium_ore_overlay`を描く部分と`ores()`）
 - `tools/generate_chlor_alkali.py`：岩塩（`textures()`と`ores()`）
 - `src/main/resources/assets/create_kombinat/textures/block/*_ore_overlay.png`（現在の8枚）
@@ -19,7 +19,7 @@
 
 1. 新しい生成スクリプト`tools/generate_ore_textures.py`を作り、鉱石の上絵（overlay）16枚をここだけで生成する。
    - 出力：`textures/block/<鉱石>_ore_overlay.png`（石用）と`textures/block/deepslate_<鉱石>_ore_overlay.png`（深層岩用）。
-   - 鉱石：`bauxite`、`pentlandite`、`ilmenite`、`zircon`、`chromite`、`molybdenite`、`uranium`、`halite`。
+   - 鉱石：`bauxite`、`pentlandite`、`ilmenite`、`zircon`、`chromite`、`uranium`、`halite`。
 2. 3つの生成スクリプトから上絵を描く処理を削除し、深層岩版のモデルが`deepslate_<鉱石>_ore_overlay`を参照するように、モデルを書く行の`overlay`だけを変える。
 3. 同じ変更を、既にあるモデルJSON（`models/block/deepslate_<鉱石>_ore.json`の8枚）にも手で反映する。`overlay`の値以外は変えない。
 
@@ -49,7 +49,6 @@
 | チタン鉄鉱 | 鉄黒色、わずかに褐色 | `#18181C` `#26262B` `#36353A` `#55504C` `#8A8580` |
 | ジルコン | 赤褐色〜桃橙色の小さな結晶 | `#5C2A20` `#8A4434` `#B4644C` `#D89878` `#F4D0BC` |
 | クロム鉄鉱 | 褐黒色の塊に緑の縁取り | `#1C1A1A` `#2C2828` `#403A38` `#5E7A52` `#8FB07E` |
-| 輝水鉛鉱 | 鉛灰色で青みのある薄片 | `#3E4450` `#5A6272` `#7A8496` `#9EA8BA` `#CCD4E2` |
 | ウラン鉱石 | 黒い瀝青ウラン鉱に黄緑の二次鉱物 | `#141410` `#2A2A22` `#3E3C30` `#9AA840` `#D4E070` |
 | 岩塩 | 白〜淡桃の立方体の結晶 | `#9E8E92` `#C4B4B6` `#DCD0D0` `#EEE6E4` `#FFFFFF` |
 
