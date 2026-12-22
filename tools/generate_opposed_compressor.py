@@ -1,5 +1,6 @@
 """Block, moving parts and assembled inventory view of the opposed compressor. Units are sixteenths."""
 import json
+import math
 from pathlib import Path
 
 from PIL import Image, ImageDraw
@@ -182,14 +183,27 @@ def cylinder():
         for z in (1.65, 13.95):
             e.append(box((x+.5, 7, z), (x+1.5, 9, z+.4), 'band'))
     save('industrial_cylinder', e)
-    # Open-sided ways above and below the moving rod.
-    ways = [((0, 0, 3), (16, 2, 13), 'steel'),
-            ((0, 2, 4), (16, 4, 12), 'frame'),
-            ((0, 4, 4), (16, 5, 6), 'steel'),
-            ((0, 4, 10), (16, 5, 12), 'steel')]
-    save('opposed_guide', [box(start, end, material) for start, end, material in ways] +
-         [box((start[0], 16-end[1], start[2]), (end[0], 16-start[1], end[2]), material)
-          for start, end, material in ways])
+    # The crosshead reaches x=9.5 in the guide block at full outward stroke.
+    # A constant octagonal bore surrounds the square 3px piston rod.
+    sleeve = []
+    bore = 2.3
+    for start, end, radius, material in ((10, 11, 3.25, 'band'),
+                                          (11, 14.5, 2.75, 'steel'),
+                                          (14.5, 16, 3.5, 'frame')):
+        half = radius * math.tan(math.pi / 8)
+        for sign in (-1, 1):
+            low, high = sorted((8 + sign * bore, 8 + sign * radius))
+            sleeve.append(box((start, low, 8-half), (end, high, 8+half), material,
+                              north=None, south=None))
+            sleeve.append(box((start, 8-half, low), (end, 8+half, high), material,
+                              up=None, down=None))
+            for angle in (-45, 45):
+                # Recess the diagonal end faces slightly to avoid coplanar rim overlaps.
+                wall = box((start+.01, low, 8-half), (end-.01, high, 8+half), material,
+                           north=None, south=None)
+                wall['rotation'] = {'origin': [8, 8, 8], 'axis': 'x', 'angle': angle, 'rescale': False}
+                sleeve.append(wall)
+    save('opposed_guide', sleeve)
 
 
 def movement():
@@ -220,6 +234,10 @@ def inventory():
                     y += 8
                     z += 8
                 e[key] = [round(8 + .55 * a, 4) for a in (sign * (x + offset - 8), y - 8, z - 8)]
+            if 'rotation' in source:
+                x, y, z = source['rotation']['origin']
+                e['rotation'] = dict(source['rotation'], origin=[
+                    round(8 + .55 * a, 4) for a in (sign * (x + offset - 8), y - 8, z - 8)])
             if sign < 0:
                 e['from'][0], e['to'][0] = e['to'][0], e['from'][0]
                 e['faces'] = {dict(east='west', west='east').get(face,face): f for face,f in e['faces'].items()}

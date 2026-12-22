@@ -146,7 +146,9 @@ public class ReciprocatingCompressorRenderer extends SafeBlockEntityRenderer<Rec
         double span = sign * Math.sqrt(OPPOSED_ROD_LENGTH * OPPOSED_ROD_LENGTH - pinY * pinY);
         double crosshead = .5 + pinX + span;
         double piston = crosshead + sign * (2 - OPPOSED_ROD_LENGTH);
-        CachedBuffers.partial(GUIDE, state).translate(sign, 0, 0).light(light).renderInto(pose, vertices);
+        var guide = CachedBuffers.partial(GUIDE, state).translate(sign, 0, 0);
+        if (sign < 0) guide.center().rotateY(Mth.PI).uncenter();
+        guide.light(light).renderInto(pose, vertices);
 
         pose.pushPose();
         pose.translate(.5 + pinX, .5 + pinY, .5 + sign * (1.5 / 16));
