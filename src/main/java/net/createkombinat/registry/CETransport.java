@@ -121,7 +121,7 @@ public final class CETransport {
         ITEMS.addAlias(CreateKombinat.location("gas_receiver"),CreateKombinat.location("gas_holder"));
         TYPES.addAlias(CreateKombinat.location("gas_receiver"),CreateKombinat.location("gas_holder"));
     }
-    // The stirred tank: the same 3x3 vessel, the only one that stirs when a stirrer sits on its roof. A separate block entity type keeps it from joining a stainless tank.
+    // The stirred tank: the same 3x3 vessel, with the integral drive at the roof centre. A separate block entity type keeps it from joining a stainless tank.
     public static final DeferredBlock<net.createkombinat.block.StirredTankBlock> STIRRED_TANK=BLOCKS.registerBlock("stirred_tank",net.createkombinat.block.StirredTankBlock::new,
         BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).noOcclusion().sound(SoundType.NETHERITE_BLOCK).dynamicShape());
     static { ITEMS.register("stirred_tank",()->new net.createkombinat.item.StirredTankItem(STIRRED_TANK.get(),new net.minecraft.world.item.Item.Properties())); }

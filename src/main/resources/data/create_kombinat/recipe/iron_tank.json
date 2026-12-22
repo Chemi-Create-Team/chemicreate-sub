@@ -3,11 +3,14 @@
   "category": "misc",
   "pattern": [
     " S ",
-    "SBS",
+    "IBI",
     " S "
   ],
   "key": {
     "S": {
+      "tag": "c:plates/stainless_steel"
+    },
+    "I": {
       "tag": "c:plates/iron"
     },
     "B": {

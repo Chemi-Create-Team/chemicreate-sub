@@ -2,19 +2,16 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": [
-    "ISI",
-    "ITI",
-    "III"
+    "T T",
+    "TFT",
+    "TTT"
   ],
   "key": {
-    "I": {
-      "tag": "c:ingots/stainless_steel"
-    },
-    "S": {
-      "item": "create:shaft"
-    },
     "T": {
       "item": "create_kombinat:iron_tank"
+    },
+    "F": {
+      "item": "create:encased_fan"
     }
   },
   "result": {

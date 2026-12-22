@@ -112,7 +112,7 @@ public class StirredTankBlock extends com.simibubi.create.content.kinetics.base.
     }
     /** Open shapes by outer walls, with and without the floor of the bottom layer. */
     private static final VoxelShape[] OPEN_SHAPES = new VoxelShape[32];
-    private static final VoxelShape[][] STIRRED_SHAPES = new VoxelShape[4][9];
+    private static final VoxelShape[][] STIRRED_SHAPES = new VoxelShape[6][9];
 
     static {
         for (int walls = 0; walls < 32; walls++) {
@@ -127,8 +127,15 @@ public class StirredTankBlock extends com.simibubi.create.content.kinetics.base.
             STIRRED_SHAPES[0][x * 3 + z] = stirredShape(x, z, false);
             STIRRED_SHAPES[1][x * 3 + z] = stirredShape(x, z, true);
             // The covered tank's top layer closes the bore with a 2 px lid plate.
-            for (int bottom = 0; bottom < 2; bottom++)
-                STIRRED_SHAPES[2 + bottom][x * 3 + z] = addBoreWall(STIRRED_SHAPES[bottom][x * 3 + z], x, z, 14, 16, 0).optimize();
+            for (int bottom = 0; bottom < 2; bottom++) {
+                int index = x * 3 + z;
+                VoxelShape shell = STIRRED_SHAPES[bottom][index];
+                STIRRED_SHAPES[2 + bottom][index] = addBoreWall(shell, x, z, 14, 16, 0).optimize();
+                if (x == 1) shell = Shapes.or(shell, Block.box(6, 14, 0, 10, 16, 16));
+                if (z == 1) shell = Shapes.or(shell, Block.box(0, 14, 6, 16, 16, 10));
+                if (x == 1 && z == 1) shell = Shapes.or(shell, Block.box(3, 14, 3, 13, 16, 13));
+                STIRRED_SHAPES[4 + bottom][index] = shell.optimize();
+            }
         }
         for (Hatch hatch : new Hatch[] {Hatch.NW, Hatch.NE, Hatch.SW, Hatch.SE}) {
             int[] b = hatch.box();
@@ -193,8 +200,9 @@ public class StirredTankBlock extends com.simibubi.create.content.kinetics.base.
             var owner = cell.getControllerBE();
             if (owner != null && owner.bored()) {
                 int x = pos.getX() - owner.getBlockPos().getX(), z = pos.getZ() - owner.getBlockPos().getZ();
-                boolean lid = owner.covered() && pos.getY() == owner.getBlockPos().getY() + owner.getHeight() - 1;
-                if (x >= 0 && x < 3 && z >= 0 && z < 3) return STIRRED_SHAPES[(state.getValue(BOTTOM) ? 1 : 0) + (lid ? 2 : 0)][x * 3 + z];
+                boolean top = pos.getY() == owner.getBlockPos().getY() + owner.getHeight() - 1;
+                int roof = !top ? 0 : owner.covered() ? 2 : 4;
+                if (x >= 0 && x < 3 && z >= 0 && z < 3) return STIRRED_SHAPES[(state.getValue(BOTTOM) ? 1 : 0) + roof][x * 3 + z];
             }
         }
         Hatch hatch = state.getValue(HATCH);
@@ -288,7 +296,7 @@ public class StirredTankBlock extends com.simibubi.create.content.kinetics.base.
         var owner = vessel == null ? null : vessel.getControllerBE();
         if (owner == null) return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
         // Anything else in the hand, a vessel to place on it included, never reaches the empty-hand hatch.
-        if (!owner.openTop() || stack.getItem() instanceof BlockItem blockItem && (owner.bored() || blockItem.getBlock() == this || blockItem.getBlock() == net.createkombinat.registry.CEReactor.STIRRER.get()) || stack.is(com.simibubi.create.AllItems.WRENCH.get())) return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
+        if (!owner.openTop() || stack.getItem() instanceof BlockItem blockItem && (owner.bored() || blockItem.getBlock() == this || blockItem.getBlock() == com.simibubi.create.AllBlocks.SHAFT.get()) || stack.is(com.simibubi.create.AllItems.WRENCH.get())) return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
         if (StatefulBuckets.emptyProcessBucket(stack))
             return StatefulBuckets.fillFromTank(stack, player, hand, level.getCapability(Capabilities.FluidHandler.BLOCK, owner.getBlockPos(), Direction.DOWN));
         var fluid = FluidUtil.getFluidContained(stack).orElse(FluidStack.EMPTY);
@@ -355,8 +363,15 @@ public class StirredTankBlock extends com.simibubi.create.content.kinetics.base.
 
     @Override public Direction.Axis getRotationAxis(BlockState state) { return Direction.Axis.Y; }
 
-    /** The stirrer on the tank roof turns its turbine; the tank itself takes no shaft. */
-    @Override public boolean hasShaftTowards(net.minecraft.world.level.LevelReader level, BlockPos pos, BlockState state, Direction side) { return false; }
+    public static boolean hasDrive(BlockState state) {
+        return state.getBlock() instanceof StirredTankBlock && state.getValue(DRIVE) && !state.getValue(BOTTOM) && state.getValue(HATCH) == Hatch.FULL;
+    }
+
+    @Override public boolean hasShaftTowards(net.minecraft.world.level.LevelReader level, BlockPos pos, BlockState state, Direction side) { return side == Direction.UP && hasDrive(state); }
+
+    @Override protected boolean areStatesKineticallyEquivalent(BlockState previous, BlockState next) {
+        return super.areStatesKineticallyEquivalent(previous, next) && hasDrive(previous) == hasDrive(next);
+    }
 
     @Override public Class<StirredTankBlockEntity> getBlockEntityClass() { return StirredTankBlockEntity.class; }
 

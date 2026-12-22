@@ -1,14 +1,19 @@
 {
-  "type": "minecraft:crafting_shapeless",
+  "type": "minecraft:crafting_shaped",
   "category": "misc",
-  "ingredients": [
-    {
-      "item": "create_kombinat:stirred_tank"
-    },
-    {
-      "tag": "c:plates/stainless_steel"
-    }
+  "pattern": [
+    "TTT",
+    "TFT",
+    "TTT"
   ],
+  "key": {
+    "T": {
+      "item": "create_kombinat:iron_tank"
+    },
+    "F": {
+      "item": "create:encased_fan"
+    }
+  },
   "result": {
     "id": "create_kombinat:covered_stirred_tank",
     "count": 1

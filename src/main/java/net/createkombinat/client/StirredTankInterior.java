@@ -113,8 +113,9 @@ final class StirredTankInterior {
             strip(vc, pose, steel, a, b, a, b, top - 2, top, 0, (ARC[i + 1] - ARC[i]) / 16, 0, .125f, 0, 0, -1, -1, 0, -1, light, overlay);
             // The covered tank's lid: the bore of the cap sheet is drawn as a bolted plate, and its underside closes the tank.
             if (lid) {
-                for (Point p : new Point[] {Point.CENTRE, b, a, a}) capVertex(vc, pose, cap, p, top, light, overlay);
-                horizontal(vc, pose, steel, Point.CENTRE, a, b, b, top - 2, -1, light, overlay);
+                Point hubA = a.scaled(3f / StirredTankBlock.BORE_RADIUS), hubB = b.scaled(3f / StirredTankBlock.BORE_RADIUS);
+                for (Point p : new Point[] {hubA, hubB, b, a}) capVertex(vc, pose, cap, p, top, light, overlay);
+                horizontal(vc, pose, steel, hubA, a, b, hubB, top - 2, -1, light, overlay);
             }
         }
     }

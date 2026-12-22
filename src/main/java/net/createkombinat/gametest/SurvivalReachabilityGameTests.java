@@ -79,7 +79,7 @@ public final class SurvivalReachabilityGameTests {
     private static boolean equipmentFor(Recipe<?> recipe, Set<Item> reached) {
         for (var extension : EXTENSIONS) { var handled = extension.equipment(recipe, reached); if (handled != null) return handled; }
         if (recipe instanceof PressureReactionRecipe reaction)
-            return has(reached, "stirred_tank", "vessel_stirrer");
+            return has(reached, "stirred_tank");
         if (recipe instanceof net.createkombinat.recipe.ClarifyingRecipe) return has(reached, "clarifier_center_drive", "tank_casing");
         if (recipe instanceof net.createkombinat.recipe.EntrainedGasificationRecipe)
             return reached.contains(com.simibubi.create.AllBlocks.BLAZE_BURNER.asItem())
@@ -124,7 +124,7 @@ public final class SurvivalReachabilityGameTests {
         if (module == ProcessModule.FRACTION_SEPARATOR) return has(reached, "fractionating_column");
         if (module == ProcessModule.ABSORPTION_TRAYS) return has(reached, "large_absorption_tower");
         if (module == ProcessModule.REACTION_VESSEL || module == ProcessModule.CATALYST_UNIT) return has(reached, "reaction_tower");
-        return module == ProcessModule.STIRRED_REACTOR && has(reached, "stirred_tank", "vessel_stirrer");
+        return module == ProcessModule.STIRRED_REACTOR && has(reached, "stirred_tank");
     }
     private static boolean addFixedProcesses(Set<Item> items, Set<Object> fluids) {
         boolean changed = false;
@@ -168,7 +168,7 @@ public final class SurvivalReachabilityGameTests {
                 if (pair != null) changed |= fluids.add(pair.liquid());
             }
         }
-        if (has(items, "stirred_tank", "vessel_stirrer") && items.contains(com.simibubi.create.AllBlocks.BLAZE_BURNER.asItem())
+        if (has(items, "stirred_tank") && items.contains(com.simibubi.create.AllBlocks.BLAZE_BURNER.asItem())
             && fluids.contains(Fluids.WATER) && fluids.contains(CESharedChemicals.SULFURIC_ACID.get()))
             changed |= fluids.add(CEProcessFluids.WASTEWATER.get());
         return changed;

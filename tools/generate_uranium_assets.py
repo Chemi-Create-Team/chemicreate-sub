@@ -419,7 +419,7 @@ STEPS = {
     ]),
 
 }
-COMPONENTS = {'stirred': ['reactor_impeller'], 'centrifuge': ['gas_centrifuge']}
+COMPONENTS = {'stirred': ['covered_stirred_tank'], 'centrifuge': ['gas_centrifuge']}
 
 
 def ponder():

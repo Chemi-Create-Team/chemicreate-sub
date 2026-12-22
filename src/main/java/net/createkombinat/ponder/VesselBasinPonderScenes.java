@@ -42,7 +42,6 @@ public final class VesselBasinPonderScenes {
 
     public static void basin(SceneBuilder builder,SceneBuildingUtil util) {
         var scene=begin(builder,"vessel_basin",BASIN,"Mixing and heating in a stirred tank");
-        clientState(scene,OWNER,tag->tag.putBoolean("Stirrer",false));
         PonderText.build(scene, util, 3,2,3,5,3,5, Direction.DOWN);
         text(scene,util,OWNER,BASIN,"assemble",110);
         scene.overlay().showControls(util.vector().blockSurface(OWNER,Direction.NORTH),Pointing.RIGHT,45).rightClick().withItem(AllItems.WRENCH.asStack());
@@ -117,7 +116,7 @@ public final class VesselBasinPonderScenes {
         scene.addInstruction(s->s.forEach(net.createmod.ponder.api.element.WorldSectionElement.class,net.createmod.ponder.api.element.WorldSectionElement::queueRedraw));
     }
     private static void speed(CreateSceneBuilder scene,SceneBuildingUtil util,boolean running) {
-        scene.world().setKineticSpeed(util.select().position(STIRRER),running ? 64 : 0);
+        scene.world().setKineticSpeed(util.select().position(STIRRER).add(util.select().position(TOP)),running ? 64 : 0);
         scene.world().setKineticSpeed(util.select().position(COG).add(util.select().position(COG_MOTOR)),running ? -64 : 0);
         scene.world().setKineticSpeed(util.select().fromTo(0,1,4,2,1,4).add(util.select().position(0,1,5)),running ? -64 : 0);
         scene.world().setKineticSpeed(util.select().fromTo(6,1,3,8,1,3).add(util.select().position(8,1,2)),running ? -64 : 0);
@@ -135,7 +134,7 @@ public final class VesselBasinPonderScenes {
             tag.put("Charge",items.serializeNBT(lookup));
             tag.put("TankContent",storage(FluidThermal.at(new FluidStack(CEMetals.DILUTE_SULFURIC_ACID.get(),10000),running ? 363.15 : 293.15),lookup));
             if(running)tag.put("Tank2",FluidThermal.at(new FluidStack(CEWetProcessing.SLURRIES.get("copper_leach_slurry").get(),4000),363.15).save(lookup));else tag.remove("Tank2");
-            tag.remove("Internal");tag.putBoolean("Stirrer",internal);
+            tag.remove("Internal");
             tag.putBoolean("Formed",internal);tag.putBoolean("Running",running);tag.putBoolean("Windows",true);
             tag.putInt("DisplayedHeat",running ? BlazeBurnerBlock.HeatLevel.KINDLED.ordinal() : BlazeBurnerBlock.HeatLevel.NONE.ordinal());
             tag.putInt("Sections",StirredTankBlockEntity.IMPELLER_LAYERS);tag.putInt("Scale",1);tag.putInt("CycleTicks",100);tag.putFloat("Progress",40);
@@ -153,7 +152,7 @@ public final class VesselBasinPonderScenes {
             for(int i=0;i<7;i++)tag.remove("Tank"+i);
             tag.put("TankContent",storage(FluidThermal.at(cryogenic ? FluidForm.LIQUID_NITROGEN.stack(6000)
                 : new FluidStack(Fluids.WATER,10000-wastewater),cryogenic ? 77.36 : 293.15),lookup));
-            tag.remove("Internal");tag.putBoolean("Stirrer",false);
+            tag.remove("Internal");
             tag.putBoolean("Windows",true);tag.putBoolean("Formed",false);tag.putBoolean("Running",false);tag.putInt("Sections",StirredTankBlockEntity.IMPELLER_LAYERS);
             tag.putInt("DisplayedHeat",BlazeBurnerBlock.HeatLevel.NONE.ordinal());tag.putString("Status","idle");
             be.readClient(tag,lookup);

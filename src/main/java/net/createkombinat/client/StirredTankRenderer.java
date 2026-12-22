@@ -60,8 +60,7 @@ public class StirredTankRenderer extends SafeBlockEntityRenderer<StirredTankBloc
         if (bored) {
             var inner = atlas.apply(CreateKombinat.location("block/stirred_tank/internal/lining"));
             StirredTankInterior.lining(ms, vc, height, windowMask(be, height), true, inner, light, overlay);
-            var shaft = atlas.apply(CreateKombinat.location("block/stirred_tank/internal/shaft"));
-            renderStirringAssembly(be, height, ms, vc, edge, shaft, light, overlay);
+            renderStirringAssembly(be, height, ms, vc, edge, atlas.apply(CreateKombinat.location("block/reactor/silver/trim")), light, overlay);
         }
         if(width==1) {
             ms.pushPose();ms.translate(0,height-1,0);
@@ -160,7 +159,7 @@ public class StirredTankRenderer extends SafeBlockEntityRenderer<StirredTankBloc
     }
 
     private static void renderStirringAssembly(StirredTankBlockEntity be, int height, PoseStack ms, VertexConsumer vc,
-            TextureAtlasSprite steel, TextureAtlasSprite shaft, int light, int overlay) {
+            TextureAtlasSprite steel, TextureAtlasSprite trim, int light, int overlay) {
         float roof = height * 16 - WALL;
         int baffleOutside = 24 - StirredTankBlock.BORE_RADIUS + 1;
         for (int side = 0; side < 4; side++) {
@@ -177,26 +176,39 @@ public class StirredTankRenderer extends SafeBlockEntityRenderer<StirredTankBloc
             box(vc, ms, 23, roof - 2, baffleOutside - 1, 25, roof, baffleOutside + 1, steel, steel, steel, light, overlay);
             ms.popPose();
         }
-        // The baffles belong to the tank; the bearing, shaft and impeller only come with a stirrer.
-        if (!be.stirred()) return;
+        // Four fixed arms span the opening and meet the bearing without crossing the rotating shaft.
+        float top = height * 16 - (be.covered() ? 0 : 2);
+        for (int side = 0; side < 4; side++) {
+            ms.pushPose();
+            ms.translate(1.5, 0, 1.5);
+            ms.mulPose(Axis.YP.rotationDegrees(side * 90));
+            ms.translate(-1.5, 0, -1.5);
+            box(vc, ms, 22, top, be.covered() ? 3 : 4, 26, top + 1.75f, 19, trim, steel, trim, light, overlay);
+            ms.popPose();
+        }
 
         float angle = AnimationTickHolder.getRenderTime(be.getLevel()) * be.rotationSpeed() * .3f % 360 * (float) Math.PI / 180;
         ms.pushPose();
-        ms.translate(1, height - .25, 1);
+        ms.translate(1, top / 16 - .25, 1);
         CachedBuffers.partial(BEARING, be.getBlockState()).light(light).renderInto(ms, vc);
-        ms.translate(0, .25 - height, 0);
+        ms.translate(0, .25 - top / 16, 0);
         CachedBuffers.partial(IMPELLER, be.getBlockState()).rotateCentered(angle, Direction.UP).light(light).renderInto(ms, vc);
+        ms.pushPose();
+        ms.translate(0, .6875, 0);
+        ms.scale(1, .3125f, 1);
+        CachedBuffers.partial(com.simibubi.create.AllPartialModels.SHAFT, be.getBlockState()).rotateCentered(angle, Direction.UP).light(light).renderInto(ms, vc);
+        ms.popPose();
         // A second set of blades on the same shaft higher up, as in a tall stirred tank, kept clear of the roof.
         ms.pushPose();
         ms.translate(0, (Math.min(height * 16 - 8, 29) - 8) / 16f, 0);
-        CachedBuffers.partial(UPPER_IMPELLER, be.getBlockState()).rotateCentered(angle, Direction.UP).light(light).renderInto(ms, vc);
+        if (height > 1) CachedBuffers.partial(UPPER_IMPELLER, be.getBlockState()).rotateCentered(angle, Direction.UP).light(light).renderInto(ms, vc);
         ms.popPose();
         ms.translate(.5, 0, .5);
         ms.mulPose(Axis.YP.rotation(angle));
         ms.translate(-.5, 0, -.5);
         for (int y = 1; y < height; y++) {
             ms.translate(0, 1, 0);
-            box(vc, ms, 7, 0, 7, 9, 16, 9, shaft, shaft, shaft, light, overlay);
+            CachedBuffers.partial(com.simibubi.create.AllPartialModels.SHAFT, be.getBlockState()).light(light).renderInto(ms, vc);
         }
         ms.popPose();
     }

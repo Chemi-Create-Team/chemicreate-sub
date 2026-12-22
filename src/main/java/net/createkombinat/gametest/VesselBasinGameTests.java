@@ -110,7 +110,7 @@ public class VesselBasinGameTests {
 
     /** Mount the stirrer on the tank roof and validate the process. */
     private static void stir(GameTestHelper h, StirredTankBlockEntity owner) {
-        h.getLevel().setBlock(owner.stirrerPos(), CEReactor.STIRRER.get().defaultBlockState(), 3);owner.validateStructure();
+        owner.validateStructure();
     }
 
     private static IItemHandler items(GameTestHelper h, BlockPos member, Direction face) {
@@ -354,18 +354,18 @@ public class VesselBasinGameTests {
     public static void nativeMixingUsesPreloadedWaterRealFuelAndAtomicContainerRemainders(GameTestHelper h) {
         installContainerRecipe(h);
         guarded(h, () -> {
-            var owner = square(h, BASE, 3, 2);
+            var owner = square(h, BASE, 3, 2);owner.validateStructure();
             var raw = items(h, BASE, Direction.WEST);
             h.assertTrue(raw.insertItem(0, new ItemStack(Items.MILK_BUCKET), true).isEmpty() && raw.getStackInSlot(0).isEmpty(),
                 "Plain inventory simulation accepts without consuming or creating an item");
             h.assertTrue(raw.insertItem(0, new ItemStack(Items.MILK_BUCKET), false).isEmpty()
-                && raw.insertItem(1, new ItemStack(Items.DRAGON_BREATH), false).isEmpty(), "Ordinary ingredients can be put in before installing the impeller");
+                && raw.insertItem(1, new ItemStack(Items.DRAGON_BREATH), false).isEmpty(), "Ordinary ingredients can be put in before powering the drive");
             h.assertTrue(owner.getTankInventory().fill(new FluidStack(Fluids.WATER, 10000), SIMULATE) == 10000 && owner.getTankInventory().isEmpty(),
                 "Simulated prefill changes no fluid");
             owner.getTankInventory().fill(new FluidStack(Fluids.WATER, 10000), EXECUTE);
             stir(h, owner);
             h.assertTrue(owner.formed() && owner.getTankInventory().getFluidAmount() == 10000
-                && count(items(h, BASE, Direction.NORTH), Items.MILK_BUCKET) == 1, "Installing the impeller preserves and uses the existing storage rather than moving or rejecting it");
+                && count(items(h, BASE, Direction.NORTH), Items.MILK_BUCKET) == 1, "Forming the tank preserves and uses the existing storage rather than moving or rejecting it");
             roofMotor(h);
             BlockPos burnerPos = BASE.below();
             h.setBlock(burnerPos, AllBlocks.BLAZE_BURNER.getDefaultState().setValue(BlazeBurnerBlock.HEAT_LEVEL, BlazeBurnerBlock.HeatLevel.SMOULDERING));
@@ -451,10 +451,10 @@ public class VesselBasinGameTests {
         h.assertTrue(oldTop != null && oldSide != null && FluidForm.STEAM.matches(oldTop.drain(1, SIMULATE))
             && oldSide.drain(1, SIMULATE).is(Fluids.WATER), "A live member exposes separate real steam and liquid product phases");
         int generation = owner.portGeneration();
-        h.getLevel().removeBlock(owner.stirrerPos(), false);owner.validateStructure();
-        h.assertTrue(!owner.formed(), "Taking the stirrer away ends the old process lifetime");
+        owner.invalidateStructure();
+        h.assertTrue(!owner.formed(), "Invalidating the structure ends the old process lifetime");
         stir(h, owner);
-        h.assertTrue(owner.formed() && owner.portGeneration() != generation, "Putting the stirrer back forms a new process lifetime on the same owner");
+        h.assertTrue(owner.formed() && owner.portGeneration() != generation, "Revalidating the vessel forms a new process lifetime on the same owner");
         var top = h.getLevel().getCapability(Capabilities.FluidHandler.BLOCK, h.absolutePos(member), Direction.UP);
         var side = h.getLevel().getCapability(Capabilities.FluidHandler.BLOCK, h.absolutePos(member), Direction.EAST);
         h.assertTrue(top != null && side != null && FluidForm.STEAM.matches(top.drain(1, SIMULATE))

@@ -20,7 +20,6 @@ import com.simibubi.create.content.kinetics.belt.behaviour.DirectBeltInputBehavi
 import net.createmod.catnip.animation.LerpedFloat;
 import net.createkombinat.block.StirredTankBlock;
 import net.createkombinat.block.ReactorStructure;
-import net.createkombinat.registry.CEReactor;
 import net.createkombinat.registry.CEFluids;
 import net.createkombinat.registry.CETransport;
 import net.createkombinat.safety.ToxicGas;
@@ -55,7 +54,7 @@ import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 /**
  * Create's tank inventory and joining, up to 3x3 across and four blocks high. Whether the hatch is open is the block state of every part, set from
  * the controller; while it is open the contents stand at atmospheric pressure, and opening it under pressure throws out what was held back.
- * A 3x3 vessel two or more layers high runs the stirred process when a stirrer is mounted on the roof centre.
+ * A 3x3 vessel two or more layers high has its kinetic input at the roof centre.
  */
 public class StirredTankBlockEntity extends ReactorMachineBlockEntity implements IMultiBlockEntityContainer.Fluid, net.createkombinat.control.ProcessMeasurable {
     /** Reinforced stirred tanks share Create's 16 bar gameplay pressure rating. */
@@ -64,10 +63,7 @@ public class StirredTankBlockEntity extends ReactorMachineBlockEntity implements
     public static final int IMPELLER_LAYERS = 2;
     private BlockPos controller, lastKnownPos;
     private int width = 1, height = 1;
-    private boolean updateConnectivity, refreshing, connectionsPending;
-    /** Whether a stirrer is mounted on the roof centre. Kept by the controller. */
-    private boolean stirrer;
-    private BlockPos checkedStirrer;
+    private boolean updateConnectivity, connectionsPending;
     private LerpedFloat fluidLevel = LerpedFloat.linear().startWithValue(0);
     private final LerpedFloat lid;
     /** An impeller or reaction tray fitted before stirrers replaced them; it is dropped once the vessel loads. */
@@ -166,7 +162,7 @@ public class StirredTankBlockEntity extends ReactorMachineBlockEntity implements
     /** The covered stirred tank, whose roof closes the bore round the stirrer's shaft. */
     public boolean covered() { return getType() == CETransport.COVERED_STIRRED_TANK_ENTITY.get(); }
 
-    /** Only a 3x3 stirred tank (either kind) has the octagonal bore, with or without its stirrer; smaller ones are plain tanks. */
+    /** Only a 3x3 stirred tank (either kind) has the octagonal bore; smaller ones are plain tanks. */
     public boolean bored() {
         var owner = level == null ? this : getControllerBE();
         return owner != null && stirredType(owner.getType()) && owner.width == 3;
@@ -420,51 +416,26 @@ public class StirredTankBlockEntity extends ReactorMachineBlockEntity implements
 
     @Override public ReactorModule module() {
         var owner = level == null ? null : getControllerBE();
-        return owner != null && owner.width == 3 && owner.height >= IMPELLER_LAYERS && owner.stirrer ? ReactorModule.STIRRED : ReactorModule.NONE;
+        return owner != null && stirredType(owner.getType()) && owner.width == 3 && owner.height >= IMPELLER_LAYERS ? ReactorModule.STIRRED : ReactorModule.NONE;
     }
     public boolean stirred() { return module() == ReactorModule.STIRRED; }
-    /** The stirrer sits directly on the centre of the top layer. Called on the controller. */
-    public BlockPos stirrerPos() { return top().above(); }
+    /** The integral drive occupies the centre of the top layer. Called on the controller. */
+    public BlockPos stirrerPos() { return top(); }
 
-    private void refreshStirrer() {
-        if (level == null || level.isClientSide) return;
-        var previous = checkedStirrer;
-        var at = stirrerPos();
-        // Only a stirred tank stirs; the stirred tank is the only one that stirs.
-        boolean found = stirredType(getType()) && isController() && width == 3 && height >= IMPELLER_LAYERS && level.hasChunkAt(at) && level.getBlockState(at).is(CEReactor.STIRRER.get());
-        if (found != stirrer) {
-            stirrer = found;
-            if (!found) resetSuspension();
-            sendData();
-        }
-        checkedStirrer = found ? at : null;
-        if (previous != null && !previous.equals(checkedStirrer)) refreshStirrerStress(previous);
-        if (found) refreshStirrerStress(at);
-    }
-
-    private void refreshStirrerStress(BlockPos pos) {
-        if (level.hasChunkAt(pos) && level.getBlockEntity(pos) instanceof VesselStirrerBlockEntity drive) drive.refreshStress();
-    }
     @Override protected boolean processController() { return isController() && module() != ReactorModule.NONE; }
-    /** The stirrer's speed; the vessel itself takes no rotation. */
     @Override public float rotationSpeed() {
         var owner = level == null ? null : getControllerBE();
         if (owner == null || !owner.stirred()) return 0;
         var at = owner.stirrerPos();
-        return level.hasChunkAt(at) && level.getBlockEntity(at) instanceof VesselStirrerBlockEntity drive ? drive.getSpeed() : 0;
+        return level.hasChunkAt(at) && level.getBlockEntity(at) instanceof StirredTankBlockEntity drive && drive.getControllerBE() == owner && StirredTankBlock.hasDrive(drive.state()) ? drive.getSpeed() : 0;
     }
-    @Override public float calculateStressApplied() { return lastStressApplied = 0; }
-    /** Called when the vessel is resized or the block over its top centre changes. */
-    @Override public void invalidateStructure() {
-        super.invalidateStructure();
-        if (refreshing) return;
-        refreshing = true;
-        try { refreshStirrer(); } finally { refreshing = false; }
+    @Override public float calculateStressApplied() {
+        return lastStressApplied = StirredTankBlock.hasDrive(state()) ? ReactorModule.STIRRED.stress * IMPELLER_LAYERS : 0;
     }
 
     @Override public void initialize() {
         super.initialize();
-        if (level != null && !level.isClientSide) { connectionsPending = true;refreshConnections();refreshStirrer(); }
+        if (level != null && !level.isClientSide) { connectionsPending = true;refreshConnections(); }
     }
 
     @Override public void lazyTick() { super.lazyTick();refreshConnections(); }
@@ -481,7 +452,7 @@ public class StirredTankBlockEntity extends ReactorMachineBlockEntity implements
         var next=current.setValue(StirredTankBlock.LADDER, expected).setValue(StirredTankBlock.DRIVE, owner.width == 3).setValue(StirredTankBlock.AXIS, Direction.Axis.Y);
         if(owner.width==1)next=next.setValue(StirredTankBlock.HATCH,StirredTankBlock.Hatch.NONE).setValue(StirredTankBlock.OPEN,false);
         setState(next);
-        if (hasSource() || getTheoreticalSpeed() != 0) { detachKinetics();removeSource();sendData(); }
+        if (!StirredTankBlock.hasDrive(state()) && (hasSource() || getTheoreticalSpeed() != 0)) { detachKinetics();removeSource();sendData(); }
     }
 
     @Override public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
@@ -616,7 +587,7 @@ public class StirredTankBlockEntity extends ReactorMachineBlockEntity implements
     @Override public void removeController(boolean keepFluids) {
         if (level == null || level.isClientSide) return;
         controller = null;updateConnectivity = true;
-        width = 1;height = 1;stirrer = false;resetSuspension();
+        width = 1;height = 1;resetSuspension();
         if (!keepFluids) setTankSize(0, 1);
         invalidateStructure();invalidateCapabilities();setChanged();sendData();
         setState(state().setValue(StirredTankBlock.NORTH, true).setValue(StirredTankBlock.EAST, true).setValue(StirredTankBlock.SOUTH, true).setValue(StirredTankBlock.WEST, true)
@@ -626,7 +597,10 @@ public class StirredTankBlockEntity extends ReactorMachineBlockEntity implements
     /** Neighbours are updated too, so a pipe on the top joins or leaves with the lid. */
     public void setState(BlockState next) {
         if (next == state()) return;
+        boolean kineticChange = StirredTankBlock.hasDrive(state()) != StirredTankBlock.hasDrive(next);
+        if (kineticChange) { detachKinetics();removeSource(); }
         level.setBlock(worldPosition, next, Block.UPDATE_ALL);
+        if (kineticChange) { attachKinetics();sendData(); }
         level.invalidateCapabilities(worldPosition);
     }
 
@@ -694,6 +668,7 @@ public class StirredTankBlockEntity extends ReactorMachineBlockEntity implements
 
     /** Whether this block lies under the open hatch. */
     public boolean underOpenHatch() { return open() && state().getValue(StirredTankBlock.HATCH) != StirredTankBlock.Hatch.NONE; }
+    private boolean blocksUpperPort() { return underOpenHatch() || StirredTankBlock.hasDrive(state()); }
 
     @Override public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
         var owner=getControllerBE();if(owner==null)return false;
@@ -740,7 +715,6 @@ public class StirredTankBlockEntity extends ReactorMachineBlockEntity implements
         }
         if(!clientPacket)heating.write(tag,lookup);
         if (updateConnectivity) tag.putBoolean("Uninitialized", true);
-        if (stirrer) tag.putBoolean("Stirrer", true);
         if (!internal.isEmpty()) tag.put("Internal", internal.save(lookup));
         tag.putBoolean("Windows",windows);
     }
@@ -758,11 +732,10 @@ public class StirredTankBlockEntity extends ReactorMachineBlockEntity implements
             tankInventory.readFromNBT(lookup, tag.getCompound("TankContent"));
             if (tankInventory.getSpace() < 0) tankInventory.drain(-tankInventory.getSpace(), FluidAction.EXECUTE);
         }
-        stirrer = stirredType(getType()) && tag.getBoolean("Stirrer");
         super.read(tag, lookup, clientPacket);
-        if (!clientPacket || tag.contains("Suspension") || !isController() || !stirrer || oldWidth != width || oldHeight != height) {
+        if (!clientPacket || tag.contains("Suspension") || !isController() || width != 3 || height < IMPELLER_LAYERS || oldWidth != width || oldHeight != height) {
             resetSuspension();
-            if (isController() && stirrer && width == 3 && height >= IMPELLER_LAYERS && suspensionLiquid() > 0 && (!tag.contains("Suspension") || tag.getByteArray("Suspension").length > 0)) {
+            if (isController() && stirredType(getType()) && width == 3 && height >= IMPELLER_LAYERS && suspensionLiquid() > 0 && (!tag.contains("Suspension") || tag.getByteArray("Suspension").length > 0)) {
                 suspension = new SuspensionField(width, true);
                 suspension.seed(Math.min(1, (float)suspensionLiquid() / Math.max(1, tankInventory.volumeCapacity())), 0);
                 if (tag.contains("Suspension")) suspension.restore(tag.getByteArray("Suspension"));
@@ -784,17 +757,17 @@ public class StirredTankBlockEntity extends ReactorMachineBlockEntity implements
 
     private static void register(RegisterCapabilitiesEvent event, net.minecraft.world.level.block.entity.BlockEntityType<StirredTankBlockEntity> type) {
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, type, (be, side) -> {
-            if (side==Direction.UP && be.underOpenHatch()) return null;
+            if (side==Direction.UP && be.blocksUpperPort()) return null;
             var owner=be.getControllerBE();if (owner==null) return null;
             var reactor = be.reactor();
             IFluidHandler handler;
             if (reactor!=null) {
                 int generation=owner.portGeneration();
-                var storage=be.storagePhasePort(side,()->be.getControllerBE()==owner && owner.portGeneration()==generation && owner.formed() && owner.module()==ReactorModule.STIRRED && !(side==Direction.UP && be.underOpenHatch()));
+                var storage=be.storagePhasePort(side,()->be.getControllerBE()==owner && owner.portGeneration()==generation && owner.formed() && owner.module()==ReactorModule.STIRRED && !(side==Direction.UP && be.blocksUpperPort()));
                 handler=combined(reactor.port(side),storage);
             } else {
                 var storage=GradeFluidTank.port(be, side, new FluidTank(0),
-                () -> be.getControllerBE() != null && be.reactor() == null && !(side == Direction.UP && be.underOpenHatch()),
+                () -> be.getControllerBE() != null && be.reactor() == null && !(side == Direction.UP && be.blocksUpperPort()),
                 () -> be.getControllerBE() != null && !be.getControllerBE().stirred());
                 var recovery=guarded(owner.processRecoveryPort(),()->be.getControllerBE()==owner && be.reactor()==null);
                 handler=combined(storage,recovery);
@@ -804,7 +777,7 @@ public class StirredTankBlockEntity extends ReactorMachineBlockEntity implements
             var delegate=handler;int lease=owner.portGeneration();
             return new IFluidHandler() {
                 private boolean live() {
-                    if (be.isRemoved() || be.getLevel()==null || !be.getLevel().hasChunkAt(be.getBlockPos()) || !(be.getLevel().getBlockState(be.getBlockPos()).getBlock() instanceof StirredTankBlock) || be.getControllerBE()!=owner || side==Direction.UP && be.underOpenHatch()) return false;
+                    if (be.isRemoved() || be.getLevel()==null || !be.getLevel().hasChunkAt(be.getBlockPos()) || !(be.getLevel().getBlockState(be.getBlockPos()).getBlock() instanceof StirredTankBlock) || be.getControllerBE()!=owner || side==Direction.UP && be.blocksUpperPort()) return false;
                     return reactor==null ? be.reactor()==null : owner.portGeneration()==lease && owner.formed() && ReactorStructure.loaded(be.getLevel(),owner.getBlockPos());
                 }
                 private boolean gasAllowed(FluidStack stack) { var current=be.getControllerBE();return current!=null && (!current.open() || stack.isEmpty() || !net.createkombinat.thermal.FluidState.gas(stack)); }

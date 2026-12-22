@@ -57,7 +57,7 @@ public class CreateKombinatJeiPlugin implements IModPlugin {
 
     private static List<Kind> kinds() {
         if (kinds == null) kinds = List.of(
-            new Kind("stirred_reactor", "plant/reactor_plant_stirred", CEReactor.STIRRER.get(), CETransport.STIRRED_TANK.get(), CETransport.COVERED_STIRRED_TANK.get(), CEReactor.STIRRER.get(), AllBlocks.BLAZE_BURNER.get()),
+            new Kind("stirred_reactor", "plant/reactor_plant_stirred", CETransport.STIRRED_TANK.get(), CETransport.COVERED_STIRRED_TANK.get(), AllBlocks.BLAZE_BURNER.get()),
             new Kind("reaction_vessel", "plant/reaction_tower", CETransport.REACTION_TOWER.get(), CETransport.REACTION_TOWER.get()),
             new Kind("fractionating_column", "plant/fractionating_column", CEDistillation.COLUMN.get(), CEDistillation.COLUMN.get()),
             new Kind("cell_electrolysis", "plant/electrolysis_cell", CEElectrolysis.CELL.get(), CEElectrolysis.ELECTRODE_PLATE.get(), CEElectrolysis.HEAD.get()),

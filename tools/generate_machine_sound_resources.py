@@ -7,7 +7,7 @@ ASSETS = Path(__file__).resolve().parents[1] / 'src/main/resources/assets/create
 TEXTS = {
     'reactor_circulation': ('Reactor hums', '原子炉の運転音'),
     'compressor': ('Compressor thumps', '圧縮機の打音', '压缩机发出冲击声'),
-    'agitator': ('Vessel agitator spins', '撹拌槽の撹拌機が回転する', '搅拌釜的搅拌器旋转'),
+    'agitator': ('Vessel agitator spins', '撹拌槽の翼が回転する', '搅拌釜的搅拌器旋转'),
     'hot_process': ('Process heater runs', '加熱器が作動する', '工艺加热器正在运行'),
     'fluid_process': ('Clarifier rake turns', '清澄槽のかき寄せ機が回る', '澄清槽刮泥机转动'),
     'blower': ('Cooling fans spin', '冷却ファンが回転する'),

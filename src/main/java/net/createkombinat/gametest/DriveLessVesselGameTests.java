@@ -6,7 +6,6 @@ import com.simibubi.create.content.kinetics.motor.CreativeMotorBlockEntity;
 import net.createkombinat.CreateKombinat;
 import net.createkombinat.block.StirredTankBlock;
 import net.createkombinat.block.entity.StirredTankBlockEntity;
-import net.createkombinat.block.entity.VesselStirrerBlockEntity;
 import net.createkombinat.chemistry.ReactorModule;
 import net.createkombinat.mixture.MixtureContents;
 import net.createkombinat.mixture.MixtureHelper;
@@ -31,7 +30,7 @@ import static net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction
 
 @GameTestHolder(CreateKombinat.MOD_ID) @PrefixGameTestTemplate(false)
 public class DriveLessVesselGameTests {
-    private static final BlockPos BASE = new BlockPos(4, 3, 4), STIRRER = BASE.offset(1, 2, 1);
+    private static final BlockPos BASE = new BlockPos(4, 3, 4), STIRRER = BASE.offset(1, 1, 1);
 
     /** What a Create pump asks for: the fluid the port holds, with its temperature, burning leaves the gas hot. */
     private static FluidStack held(net.neoforged.neoforge.fluids.capability.IFluidHandler port, net.minecraft.world.level.material.Fluid fluid, int amount) {
@@ -134,7 +133,7 @@ public class DriveLessVesselGameTests {
 
     private static void drive(GameTestHelper h) { ReactorGameTests.driveStirrer(h, BASE); }
 
-    private static VesselStirrerBlockEntity stirrer(GameTestHelper h) { return (VesselStirrerBlockEntity) h.getBlockEntity(STIRRER); }
+    private static StirredTankBlockEntity stirrer(GameTestHelper h) { return (StirredTankBlockEntity) h.getBlockEntity(STIRRER); }
 
     @GameTest(template = "test_reactor", timeoutTicks = 400)
     public static void aCogwheelTurnsTheStirrerWhichRunsTheTankAndCarriesItsStress(GameTestHelper h) {
@@ -143,7 +142,7 @@ public class DriveLessVesselGameTests {
         drive(h);
         h.runAfterDelay(330, () -> {
             h.assertTrue(owner.formed() && Math.abs(owner.rotationSpeed()) == 128 && Math.abs(stirrer(h).getSpeed()) == 128,
-                "A cogwheel beside the stirrer turns it through Create's kinetic network, and the tank runs at its speed");
+                "A vertical shaft above the drive turns it through Create's kinetic network, and the tank runs at its speed");
             h.assertTrue(stirrer(h).calculateStressApplied() == 32 && owner.calculateStressApplied() == 0, "The stirrer carries the two impellers' load; the tank none");
             var port = owner.port(Direction.NORTH);
             h.assertTrue(port.getFluidInTank(0).isEmpty() && port.getFluidInTank(2).getAmount() == 900, "One feed batch makes exactly one output batch");
@@ -177,24 +176,23 @@ public class DriveLessVesselGameTests {
     @GameTest(template = "test_reactor", timeoutTicks = 180)
     public static void resizingATankEngagesTheStirrerOnlyOnAThreeByThree(GameTestHelper h) {
         for (int y = 0; y < 2; y++) for (int x = 0; x < 2; x++) for (int z = 0; z < 2; z++) h.setBlock(BASE.offset(x, y, z), CETransport.COVERED_STIRRED_TANK.get());
-        h.setBlock(STIRRER, net.createkombinat.registry.CEReactor.STIRRER.get());
         var owner = ((StirredTankBlockEntity) h.getBlockEntity(BASE)).getControllerBE();
         owner.getTankInventory().fill(new FluidStack(net.minecraft.world.level.material.Fluids.WATER, 1000), EXECUTE);
         owner.itemPort().insertItem(0, new ItemStack(net.minecraft.world.item.Items.IRON_INGOT, 7), false);
         // Left still, so that no stirred recipe takes the stored water while the tank is 3x3.
         h.runAfterDelay(30, () -> {
             h.assertTrue(owner.getWidth() == 2 && !owner.stirred() && stirrer(h).calculateStressApplied() == 0,
-                "A stirrer on a 2x2 tank stirs nothing and carries no load");
+                "A 2x2 tank has no drive stress");
             for (int y = 0; y < 2; y++) for (int x = 0; x < 3; x++) for (int z = 0; z < 3; z++) if (x == 2 || z == 2) h.setBlock(BASE.offset(x, y, z), CETransport.COVERED_STIRRED_TANK.get());
         });
         h.runAfterDelay(65, () -> {
-            h.assertTrue(owner.getWidth() == 3 && owner.stirred() && stirrer(h).vessel() == owner && stirrer(h).calculateStressApplied() == 32,
-                "Expanding to 3x3 under the stirrer makes a stirred tank whose load the stirrer carries");
+            h.assertTrue(owner.getWidth() == 3 && owner.stirred() && stirrer(h).getControllerBE() == owner && stirrer(h).calculateStressApplied() == 32,
+                "Expanding to 3x3 engages the roof centre drive");
             for (int y = 1; y >= 0; y--) for (int x = 2; x >= 0; x--) for (int z = 2; z >= 0; z--) if (x == 2 || z == 2) h.setBlock(BASE.offset(x, y, z), Blocks.AIR);
         });
         h.runAfterDelay(110, () -> {
             h.assertTrue(owner.getWidth() == 2 && !owner.stirred() && !owner.formed() && stirrer(h).calculateStressApplied() == 0,
-                "Shrinking back to storage lets the stirrer go");
+                "Shrinking back to storage releases the roof centre load");
             h.assertTrue(owner.getTankInventory().getFluidAmount() == 1000 && owner.itemPort().getStackInSlot(0).getCount() == 7,
                 "Resizing retains the complete stored water and items");
             h.succeed();
@@ -238,28 +236,33 @@ public class DriveLessVesselGameTests {
     public static void removingTheStirrerAndSavingKeepsTheReactionCharge(GameTestHelper h) {
         var owner = (StirredTankBlockEntity) ReactorGameTests.assemble(h.getLevel(), h.absolutePos(BASE), ReactorModule.STIRRED, 2);
         owner.itemPort().insertItem(0, net.createkombinat.registry.CEItems.SULFUR_DUST.toStack(), false);
-        h.setBlock(STIRRER, Blocks.AIR);owner.validateStructure();
-        h.assertTrue(!owner.formed() && owner.getWidth() == 3, "Taking the stirrer away stops processing while retaining the square storage vessel");
-        var saved = owner.saveWithoutMetadata(h.getLevel().registryAccess());
-        owner.loadWithComponents(saved, h.getLevel().registryAccess());
-        h.assertTrue(owner.module() == ReactorModule.NONE && owner.hasProcessContents(), "An unstirred saved vessel still owns its reaction charge");
-        h.setBlock(STIRRER, net.createkombinat.registry.CEReactor.STIRRER.get());owner.validateStructure();
-        h.assertTrue(owner.formed() && owner.itemPort().getStackInSlot(0).is(net.createkombinat.registry.CEItems.SULFUR_DUST.get()), "Putting the stirrer back makes the saved ingredient reachable again");
-        h.succeed();
+        drive(h);
+        h.runAfterDelay(10, () -> {
+            h.assertTrue(Math.abs(owner.rotationSpeed()) == 128, "The roof drive receives rotation through the shaft");
+            h.setBlock(STIRRER.above(), Blocks.AIR);
+        });
+        h.runAfterDelay(15, () -> {
+            owner.validateStructure();
+            h.assertTrue(owner.formed() && owner.rotationSpeed()==0 && owner.getWidth() == 3, "Removing the shaft stops rotation and retains the formed vessel");
+            var saved = owner.saveWithoutMetadata(h.getLevel().registryAccess());
+            owner.loadWithComponents(saved, h.getLevel().registryAccess());
+            h.assertTrue(owner.module() == ReactorModule.STIRRED && owner.hasProcessContents(), "A saved idle vessel still owns its reaction charge");
+            owner.validateStructure();
+            h.assertTrue(owner.formed() && owner.itemPort().getStackInSlot(0).is(net.createkombinat.registry.CEItems.SULFUR_DUST.get()), "Reloading the formed vessel retains the saved ingredient");
+            h.succeed();
+        });
     }
 
     @GameTest(template = "test_reactor", timeoutTicks = 40)
     public static void cachedStoragePortsRespectProcessingAndTheOpenHatch(GameTestHelper h) {
         for (int y = 0; y < 2; y++) for (int x = 0; x < 3; x++) for (int z = 0; z < 3; z++) h.setBlock(BASE.offset(x, y, z), CETransport.COVERED_STIRRED_TANK.get());
         var owner = (StirredTankBlockEntity) h.getBlockEntity(BASE);
-        var port = h.getLevel().getCapability(net.neoforged.neoforge.capabilities.Capabilities.FluidHandler.BLOCK, h.absolutePos(BASE.offset(1, 1, 1)), Direction.UP);
+        var port = h.getLevel().getCapability(net.neoforged.neoforge.capabilities.Capabilities.FluidHandler.BLOCK, h.absolutePos(BASE.offset(0, 1, 1)), Direction.UP);
         var water = new FluidStack(net.minecraft.world.level.material.Fluids.WATER, 1000);
-        h.setBlock(STIRRER, net.createkombinat.registry.CEReactor.STIRRER.get());
-        h.assertTrue(port != null && port.fill(water, EXECUTE) == 0, "Placing the stirrer immediately closes the storage-fill path before the next structure scan");
+        h.assertTrue(port != null && port.fill(water, EXECUTE) == 0, "Forming the vessel immediately closes the storage-fill path before the next structure scan");
         owner.validateStructure();
         h.assertTrue(owner.formed() && port.fill(water, EXECUTE) == 0 && owner.getTankInventory().isEmpty(), "A cached storage port cannot insert hidden water into an active process");
-        h.setBlock(STIRRER, Blocks.AIR);
-        h.assertTrue(port.fill(water, EXECUTE) == 1000, "The storage port works again once the stirrer is gone");
+        h.assertTrue(port.fill(water, EXECUTE) == 0, "Stopping the drive cannot create a storage bypass");
         h.succeed();
     }
 

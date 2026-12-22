@@ -71,7 +71,7 @@ class Structure:
         self.block(x, y, z, 'create:blaze_burner', blaze=heat)
 
     def reactor(self, x, y, z, kind, sections, burners=(), heat='kindled', windows=False):
-        """A stirred tank with its stirrer and cogwheel mounted at roof level."""
+        """A stirred tank with two cogwheels driving the integral shaft."""
         if kind == 'centrifuge':
             self.centrifuge(x, y, z, sections)
             return
@@ -84,7 +84,7 @@ class Structure:
             for dz in range(-1, 2):
                 if (dx, dz) in burners: self.burner(x + dx, y - 1, z + dz, heat)
                 else: self.block(x + dx, y - 1, z + dz, 'create:andesite_casing')
-        self.block(x, top, z, NS + 'vessel_stirrer')
+        self.block(x, top, z, 'create:cogwheel', axis='y', waterlogged='false')
         self.block(x, top, z - 1, 'create:cogwheel', axis='y', waterlogged='false')
         self.block(x, top + 1, z - 1, 'create:creative_motor', facing='down')
         origin = (x - 1, y, z - 1)
@@ -95,7 +95,6 @@ class Structure:
                     nbt = [string('id', NS + 'stirred_tank')]
                     nbt += [named(3, 'Size', integer(3)), named(3, 'Height', integer(sections))] if pos == origin else [named(11, 'Controller', b''.join(integer(c) for c in (3, *origin)))]
                     if pos == origin and windows: nbt.append(named(3, 'Windows', integer(1)))
-                    if pos == origin: nbt.append(named(1, 'Stirrer', b'\x01'))
                     hatch = 'full' if i == sections - 1 and (dx, dz) == (0, 0) else 'none'
                     self.block(*pos, NS + 'stirred_tank', nbt=nbt, drive='true', axis='y', open='false', facing='north', hatch=hatch, ladder=str((dx, dz) == (-1, -1)).lower(), bottom=str(i == 0).lower(),
                                north=str(dz == -1).lower(), south=str(dz == 1).lower(), west=str(dx == -1).lower(), east=str(dx == 1).lower())

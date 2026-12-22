@@ -157,8 +157,7 @@ final class VesselWorldClientCheck {
         if (!items.insertItem(0, new ItemStack(Items.IRON_INGOT, 8), false).isEmpty()
             || !items.insertItem(1, new ItemStack(Items.GOLD_INGOT, 4), false).isEmpty())
             throw new IllegalStateException("Vessel capability did not accept its display ingredients");
-        // Only the 3x3 vessel stirs over its stirrer; the smaller vessels retain plain storage.
-        if (index == 3) level.setBlock(owner.stirrerPos(), CEReactor.STIRRER.get().defaultBlockState(), 3);
+        // Only the 3x3 vessel has an integrated drive; the smaller vessels retain plain storage.
         owner.validateStructure();
         if (owner.formed() != (index == 3) || index == 3 && owner.sections() != 2 || owner.rotationSpeed() != 0)
             throw new IllegalStateException("The unpowered two-layer stirred vessel did not form");
@@ -215,10 +214,10 @@ final class VesselWorldClientCheck {
                     throw new IllegalStateException("The vessel casing exposes an external shaft at " + pos);
             }
             if (i == 3) {
-                var centre = owner.stirrerPos().below();
-                if (!owner.openTop() || !mc.level.getBlockState(owner.stirrerPos()).is(CEReactor.STIRRER.get())
-                    || !mc.level.getBlockState(centre).getCollisionShape(mc.level, centre).isEmpty())
-                    throw new IllegalStateException("The client vessel must have a roof stirrer and an unobstructed bore");
+                var centre = owner.stirrerPos();
+                if (!owner.openTop() || !StirredTankBlock.hasDrive(mc.level.getBlockState(centre))
+                    || mc.level.getBlockState(centre).getCollisionShape(mc.level, centre).max(Direction.Axis.Y, .5, .5) != 1)
+                    throw new IllegalStateException("The client vessel must have a targetable drive on the cross brace");
             }
             if (windowed) VesselClientCheck.verifyWindowQuads(mc, mc.level, owner);
             var liquid = owner.displayedFluid(7);

@@ -171,5 +171,3 @@ src/main/resources/assets/create_kombinat/textures/block/transport/stainless_ste
 src/main/resources/assets/create_kombinat/textures/block/transport/stainless_steel_pipes.png
 src/main/resources/assets/create_kombinat/textures/block/transport/stainless_steel_pipes_connected.png
 src/main/resources/assets/create_kombinat/textures/block/tubular_reactor.png
-src/main/resources/assets/create_kombinat/textures/block/vessel_stirrer/mechanical_press_top.png
-src/main/resources/assets/create_kombinat/textures/block/vessel_stirrer/mixer_base_side.png

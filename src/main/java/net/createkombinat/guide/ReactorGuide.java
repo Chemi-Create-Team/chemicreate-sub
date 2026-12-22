@@ -10,7 +10,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
-/** The stirred tank's footprint and every layer count accepted over its stirrer. */
+/** The stirred tank's footprint and every layer count accepted by the integral drive. */
 public final class ReactorGuide implements StructureGuide {
     @Override public BlockPos anchor(BlockEntity be) {
         return be instanceof StirredTankBlockEntity vessel && vessel.isController() && vessel.module() != ReactorModule.NONE && !vessel.formed() ? be.getBlockPos() : null;

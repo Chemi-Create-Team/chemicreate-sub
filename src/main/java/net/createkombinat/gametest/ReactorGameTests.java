@@ -50,13 +50,13 @@ public class ReactorGameTests {
     /** Install the stirrer on the roof of the 3x3 tank whose controller is at base. */
     public static void stir(ServerLevel level,BlockPos base) {
         var owner = ((StirredTankBlockEntity) level.getBlockEntity(base)).getControllerBE();
-        level.setBlock(owner.stirrerPos(), CEReactor.STIRRER.get().defaultBlockState(), 3);
+        owner.validateStructure();
     }
     /** Drive the roof stirrer through a cogwheel beside it. */
     public static void driveStirrer(GameTestHelper h,BlockPos base) {
         var owner = ((StirredTankBlockEntity) h.getBlockEntity(base)).getControllerBE();
-        BlockPos cog = base.offset(1, owner.getHeight(), 0), motor = cog.above();
-        h.setBlock(cog,AllBlocks.COGWHEEL.getDefaultState().setValue(BlockStateProperties.AXIS,Direction.Axis.Y));
+        BlockPos cog = base.offset(1, owner.getHeight(), 1), motor = cog.above();
+        h.setBlock(cog,AllBlocks.SHAFT.getDefaultState().setValue(BlockStateProperties.AXIS,Direction.Axis.Y));
         h.setBlock(motor,AllBlocks.CREATIVE_MOTOR.getDefaultState().setValue(BlockStateProperties.FACING,Direction.DOWN));
         h.runAfterDelay(5,()->((CreativeMotorBlockEntity)h.getBlockEntity(motor)).generatedSpeed.setValue(128));
     }
@@ -78,7 +78,7 @@ public class ReactorGameTests {
     }
     /** What takes the rotation: a stirred tank's stirrer, or the machine itself. */
     static KineticBlockEntity receiver(ReactorMachineBlockEntity be) {
-        return be instanceof StirredTankBlockEntity vessel && vessel.getLevel().getBlockEntity(vessel.stirrerPos()) instanceof VesselStirrerBlockEntity stirrer ? stirrer : be;
+        return be instanceof StirredTankBlockEntity vessel && vessel.getLevel().getBlockEntity(vessel.stirrerPos()) instanceof StirredTankBlockEntity stirrer ? stirrer : be;
     }
     public static void speed(ReactorMachineBlockEntity be,float speed) {
         var input=receiver(be);float previous=input.getSpeed();input.setSpeed(speed);input.onSpeedChanged(previous);
@@ -90,7 +90,9 @@ public class ReactorGameTests {
     public static void gasOutletsGiveTheProductAndLeaveTheReactantsForTheirBatch(GameTestHelper h) {
         var vessel=build(h,ReactorModule.STIRRED,2);
         var feed=vessel.port(Direction.NORTH);
-        var top=h.getLevel().getCapability(Capabilities.FluidHandler.BLOCK,h.absolutePos(BASE.offset(1,1,1)),Direction.UP);
+        h.assertTrue(h.getLevel().getCapability(Capabilities.FluidHandler.BLOCK,h.absolutePos(BASE.offset(1,1,1)),Direction.UP)==null,
+            "The central drive is reserved for mechanical power");
+        var top=h.getLevel().getCapability(Capabilities.FluidHandler.BLOCK,h.absolutePos(BASE.offset(0,1,1)),Direction.UP);
         h.assertTrue(feed.fill(new FluidStack(CEProcessFluids.HYDROGEN_SULFIDE.get(),500),EXECUTE)==500 && top!=null && top.drain(1000,SIMULATE).isEmpty(),
             "Hydrogen sulfide waiting for its batch does not leave through the top");
         feed.fill(new FluidStack(CEFluids.OXYGEN_GAS.get(),750),EXECUTE);heat(vessel,com.simibubi.create.content.processing.recipe.HeatCondition.HEATED);
@@ -546,42 +548,41 @@ public class ReactorGameTests {
         h.succeed();
     }
     @GameTest(template="test_reactor",timeoutTicks=50)
-    public static void theTankStirsOpenTwoLayersHighWithARoofStirrer(GameTestHelper h) {
+    public static void theTankStirsOpenTwoLayersHighWithAnIntegratedShaft(GameTestHelper h) {
         var level=h.getLevel();var base=h.absolutePos(BASE);
         for (int x=0;x<3;x++) for (int z=0;z<3;z++) level.setBlock(base.offset(x,0,z),CETransport.STIRRED_TANK.get().defaultBlockState(),3);
         stir(level,base);
         var owner=((StirredTankBlockEntity)level.getBlockEntity(base)).getControllerBE();owner.validateStructure();
         h.assertTrue(owner.module()==ReactorModule.NONE && !owner.formed(),"A one-layer tank stays plain storage with a roof stirrer");
-        level.removeBlock(owner.stirrerPos(),false);
         layer(level,base,2,CETransport.STIRRED_TANK.get());
         owner=((StirredTankBlockEntity)level.getBlockEntity(base)).getControllerBE();
-        level.setBlock(base.offset(1,-1,1), CEReactor.STIRRER.get().defaultBlockState(), 3);
+        level.setBlock(base.offset(1,-1,1), AllBlocks.SHAFT.getDefaultState().setValue(BlockStateProperties.AXIS,Direction.Axis.Y), 3);
         owner.validateStructure();
-        h.assertTrue(!owner.stirred() && !owner.formed(),"The old bottom position is not a drive input");
+        h.assertTrue(owner.stirred() && owner.formed() && owner.rotationSpeed()==0,"The old bottom position is not a drive input");
         stir(level,base);
         owner.getTankInventory().fill(new FluidStack(Fluids.WATER,1000),EXECUTE);owner.validateStructure();
         h.assertTrue(owner.stirred() && owner.formed() && owner.sections()==2 && owner.getTankInventory().getFluidAmount()==1000,
             "The top drive forms two stirred batches and keeps the water as a mixing pool");
-        var stirrer=(VesselStirrerBlockEntity)level.getBlockEntity(owner.stirrerPos());
-        h.assertTrue(stirrer.vessel()==owner && stirrer.calculateStressApplied()==32 && owner.calculateStressApplied()==0,"The stirrer carries 32 SU/RPM; the tank none");
+        var stirrer=(StirredTankBlockEntity)level.getBlockEntity(owner.stirrerPos());
+        h.assertTrue(stirrer.getControllerBE()==owner && stirrer.calculateStressApplied()==32 && owner.calculateStressApplied()==0,"The stirrer carries 32 SU/RPM; the tank none");
         var centre = base.offset(1,1,1);
         var west = base.offset(0,1,1);
         var rim = level.getBlockState(west).getCollisionShape(level,west);
-        h.assertTrue(level.getBlockState(centre).getCollisionShape(level,centre).isEmpty()
-            && rim.toAabbs().stream().anyMatch(box -> box.contains(3.5 / 16,.95,.5))
-            && rim.toAabbs().stream().noneMatch(box -> box.contains(4.5 / 16,.95,.5)),
+        h.assertTrue(level.getBlockState(centre).getCollisionShape(level,centre).max(Direction.Axis.Y,.5,.5)==1
+            && rim.toAabbs().stream().anyMatch(box -> box.contains(3.5 / 16,.95,.25))
+            && rim.toAabbs().stream().noneMatch(box -> box.contains(4.5 / 16,.95,.25)),
             "The 40 px opening extends into the neighbouring roof block while keeping its outer rim");
         var port=level.getCapability(Capabilities.FluidHandler.BLOCK,base.offset(2,0,1),Direction.EAST);
         h.assertTrue(port!=null && port.getTanks()==10,"Every vessel wall reaches three feed buffers, five product buffers and two physical storage phases");
-        for (Direction face:Direction.values()) h.assertTrue(!CETransport.COVERED_STIRRED_TANK.get().hasShaftTowards(level,owner.stirrerPos().below(),level.getBlockState(owner.stirrerPos().below()),face),
-            "The tank itself takes no shaft");
+        for (Direction face:Direction.values()) h.assertTrue(CETransport.STIRRED_TANK.get().hasShaftTowards(level,owner.stirrerPos(),level.getBlockState(owner.stirrerPos()),face)==(face==Direction.UP),
+            "Only the top face of the roof centre takes a shaft");
         owner.toggleLid();
         speed(owner,32);h.assertTrue(owner.rotationSpeed()==32,"The tank turns at its stirrer's speed");
         owner.tickProcess();
         h.assertTrue(owner.openTop() && !owner.status().equals("lid"),"The process does not require a lid to close");
-        level.removeBlock(owner.stirrerPos(),false);owner.validateStructure();
-        h.assertTrue(!owner.stirred() && !owner.formed() && owner.getWidth()==3 && owner.openTop() && owner.bored(),
-            "Removing the stirrer leaves the stirred tank's open bore as plain storage");
+        speed(owner,0);owner.validateStructure();
+        h.assertTrue(owner.stirred() && owner.formed() && owner.rotationSpeed()==0 && owner.getWidth()==3 && owner.openTop() && owner.bored(),
+            "Stopping the shaft leaves the stirred tank formed and its bore open");
         h.succeed();
     }
     @GameTest(template="test_reactor",timeoutTicks=50)
@@ -599,9 +600,9 @@ public class ReactorGameTests {
         h.assertTrue(port!=null && port.fill(new FluidStack(Fluids.WATER,1000),EXECUTE)==1000 && owner.getTankInventory().getFluidAmount()==1000,"The 2x2 vessel retains its ordinary shared storage tank");
         // A world saved before stirrers had impellers fitted in the tank's layers: they come back out as items.
         var saved=owner.saveWithoutMetadata(level.registryAccess());
-        saved.put("Internal",CEReactor.IMPELLER.get().getDefaultInstance().save(level.registryAccess()));
+        saved.put("Internal",com.simibubi.create.AllItems.WHISK.get().getDefaultInstance().save(level.registryAccess()));
         owner.loadWithComponents(saved,level.registryAccess());owner.tick();
-        h.assertTrue(!level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,new net.minecraft.world.phys.AABB(base).inflate(2),e->e.getItem().is(CEReactor.IMPELLER.get())).isEmpty()
+        h.assertTrue(!level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,new net.minecraft.world.phys.AABB(base).inflate(2),e->e.getItem().is(com.simibubi.create.AllItems.WHISK.get())).isEmpty()
             && owner.getTankInventory().getFluidAmount()==1000,"An old fitted impeller drops as an item without losing the contents");
         h.succeed();
     }

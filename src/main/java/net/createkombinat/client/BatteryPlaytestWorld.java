@@ -247,9 +247,9 @@ public final class BatteryPlaytestWorld {
     /** A 3x3 stirred vessel with a creative motor turning its stirrer through a cog and a creative blaze burner under a corner. */
     private static void vessel(ServerLevel level, BlockPos base, BlazeBurnerBlock.HeatLevel heat) {
         ReactorGameTests.assemble(level, base, ReactorModule.STIRRED, 1);
-        var stirrer = base.offset(1, -1, 1);
-        plant.put(stirrer.north(), AllBlocks.COGWHEEL.getDefaultState().setValue(BlockStateProperties.AXIS, Direction.Axis.Y));
-        plant.motor(stirrer.north().below(), Direction.UP, 128);
+        var stirrer = base.offset(1, 2, 1);
+        plant.put(stirrer, AllBlocks.SHAFT.getDefaultState().setValue(BlockStateProperties.AXIS, Direction.Axis.Y));
+        plant.motor(stirrer.above(), Direction.DOWN, 128);
         plant.burner(base.below(), heat);
     }
 

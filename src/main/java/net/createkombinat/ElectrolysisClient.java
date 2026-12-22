@@ -75,8 +75,6 @@ public class ElectrolysisClient {
     private static void clientSetup(FMLClientSetupEvent event) {
         event.enqueueWork(() -> PonderIndex.addPlugin(new ElectrolysisPonderPlugin()));
         event.enqueueWork(net.createkombinat.client.StainlessPipeModels::setup);
-        event.enqueueWork(() -> dev.engine_room.flywheel.lib.visualization.SimpleBlockEntityVisualizer.builder(net.createkombinat.registry.CEReactor.STIRRER_ENTITY.get())
-            .factory(com.simibubi.create.content.kinetics.base.SingleAxisRotatingVisual.of(com.simibubi.create.AllPartialModels.SHAFTLESS_COGWHEEL)).skipVanillaRender(be -> true).apply());
         event.enqueueWork(() -> dev.engine_room.flywheel.lib.visualization.SimpleBlockEntityVisualizer.builder(net.createkombinat.registry.CETransport.MATERIAL_PUMP_ENTITY.get())
             .factory(com.simibubi.create.content.kinetics.base.SingleAxisRotatingVisual.ofZ(com.simibubi.create.AllPartialModels.MECHANICAL_PUMP_COG))
             .skipVanillaRender(be -> true).apply());
@@ -113,7 +111,6 @@ public class ElectrolysisClient {
         event.registerBlockEntityRenderer(net.createkombinat.registry.CETransport.STAINLESS_BOILER_ENTITY.get(), net.createkombinat.client.HorizontalTankRenderer::new);
         event.registerBlockEntityRenderer(net.createkombinat.registry.CETransport.STIRRED_TANK_ENTITY.get(), net.createkombinat.client.StirredTankRenderer::new);
         event.registerBlockEntityRenderer(net.createkombinat.registry.CETransport.COVERED_STIRRED_TANK_ENTITY.get(), net.createkombinat.client.StirredTankRenderer::new);
-        event.registerBlockEntityRenderer(net.createkombinat.registry.CEReactor.STIRRER_ENTITY.get(), net.createkombinat.client.VesselStirrerRenderer::new);
         event.registerBlockEntityRenderer(net.createkombinat.registry.CETransport.REACTION_TOWER_ENTITY.get(), net.createkombinat.client.ReactionTowerRenderer::new);
         event.registerBlockEntityRenderer(net.createkombinat.registry.CETransport.AMMONIA_SEPARATOR_ENTITY.get(), net.createkombinat.client.AmmoniaSeparatorRenderer::new);
         event.registerBlockEntityRenderer(net.createkombinat.registry.CEReactor.ENTITY.get(), net.createkombinat.client.ReactorMachineRenderer::new);

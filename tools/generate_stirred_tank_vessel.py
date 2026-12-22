@@ -60,8 +60,8 @@ def ladder():
 
 
 def shaft_bearing():
-    pieces = (([4, 2, 4], [7, 4, 12]), ([9, 2, 4], [12, 4, 12]),
-              ([7, 2, 4], [9, 4, 7]), ([7, 2, 9], [9, 4, 12]))
+    pieces = (([3, 4, 3], [5, 6, 13]), ([11, 4, 3], [13, 6, 13]),
+              ([5, 4, 3], [11, 6, 5]), ([5, 4, 11], [11, 6, 13]))
     elements = []
     for a, b in pieces:
         dx, dy, dz = (b[i] - a[i] for i in range(3))
@@ -82,12 +82,7 @@ def models():
     write(A / 'models/block/stirred_tank/parts/ladder.json', ladder())
     for hinge, turn in (('east', 0), ('south', 90), ('west', 180), ('north', 270)):
         parts.append({'when': {'ladder': 'true', 'facing': hinge}, 'apply': {'model': f'{NS}:block/stirred_tank/parts/ladder', 'y': turn}})
-    item = cell({face: True for face in SIDES})
-    item['parent'] = 'minecraft:block/block'
-    item['textures']['lid'] = SEPARATOR + '_top'
-    item['elements'].append({'from': [2, 14, 2], 'to': [14, 16, 14], 'faces': {'up': {'texture': '#lid'}, 'down': {'texture': '#inner'},
-        **{face: {'texture': '#rim', 'uv': [0, 0, 12, 2]} for face in SIDES}}})
-    return parts, item
+    return parts
 
 
 STEEL = (45, 53, 55), (67, 76, 78), (90, 100, 102), (115, 125, 125), (141, 151, 149), (173, 184, 177)
@@ -95,7 +90,7 @@ BRASS = (68, 51, 32), (102, 76, 39), (145, 110, 54), (186, 148, 76), (214, 182, 
 PELLET = (60, 40, 32), (87, 54, 38), (117, 76, 49), (144, 102, 67)
 
 
-def pitched_impeller(y, shaft=None):
+def pitched_impeller(y):
     """A four-blade pitched-paddle impeller, after the stirred tank photo: a clamp collar on the shaft, a flat arm out of it on each side
     and a rectangular blade plate bolted to each arm, tilted 45 degrees about the arm so every blade leads the same way as it turns.
     Blades reach 11 px from the axis (22 px across, about half the 40 px bore), are 4 px wide and 1 px thick; the centre is at y."""
@@ -109,7 +104,7 @@ def pitched_impeller(y, shaft=None):
         if rotation: element['rotation'] = rotation
         return element
     lo, hi = y - .5, y + .5
-    elements = [box([7, shaft[0], 7], [9, shaft[1], 9], 'shaft')] if shaft else []
+    elements = []
     # The split clamp collar with a bolt head on each arm's side.
     elements += [box([6, y - 2, 6], [10, y + 2, 10], 'steel'), box([5.5, y + 1, 5.5], [10.5, y + 2, 10.5], 'steel')]
     elements += [box([10, lo, 7.5], [12, hi, 8.5], 'steel'), box([4, lo, 7.5], [6, hi, 8.5], 'steel'),
@@ -158,41 +153,69 @@ def internal_model(parts):
 
 
 def internals():
-    # The item, the stirred tank's lower impeller with its shaft up to the next block, and the blades alone for the upper impeller.
-    write(A / 'models/block/stirred_tank/parts/internal/reactor_impeller.json', pitched_impeller(8, (2, 14)))
-    write(A / 'models/block/stirred_tank/parts/internal/reactor_impeller_wide.json', pitched_impeller(14, (11, 16)))
+    write(A / 'models/block/stirred_tank/parts/internal/reactor_impeller_wide.json', pitched_impeller(14))
     write(A / 'models/block/stirred_tank/parts/internal/reactor_impeller_blades.json', pitched_impeller(8))
-    display = {
-        'gui': {'rotation': [30, 225, 0], 'translation': [0, 0, 0], 'scale': [.8, .8, .8]},
-        'ground': {'rotation': [0, 0, 0], 'translation': [0, 3, 0], 'scale': [.65, .65, .65]},
-        'fixed': {'rotation': [0, 0, 0], 'translation': [0, 0, 0], 'scale': [.8, .8, .8]},
-    }
-    write(A / 'models/item/reactor_impeller.json', {'parent': f'{NS}:block/stirred_tank/parts/internal/reactor_impeller', 'display': display})
 
 
-def data():
-    for item, pattern, key in INTERNAL_RECIPES:
-        recipe = {'type': 'minecraft:crafting_shaped', 'category': 'misc', 'pattern': pattern, 'key': key, 'result': {'id': f'{NS}:{item}', 'count': 1}}
-        if len(pattern) > 3: recipe |= {'type': 'create:mechanical_crafting', 'accept_mirrored': True, 'show_notification': True}
-        write(D / f'recipe/{item}.json', recipe)
+def tank_icon(covered):
+    """Eight outer and inner panels around a cropped copy of the in-world octagonal cap."""
+    name = 'covered_stirred_tank' if covered else 'stirred_tank'
+    cap = 'stirred_cap_covered' if covered else 'stirred_cap'
+    sheet = Image.open(A / f'textures/block/stirred_tank/{cap}.png').convert('RGBA')
+    for y in range(48):
+        for x in range(48):
+            dx, dz = abs(x - 23.5), abs(y - 23.5)
+            radius = max(dx, dz, (dx + dz) / math.sqrt(2))
+            if radius > 24 or (not covered and radius < 20):
+                sheet.putpixel((16 + x, y), (0, 0, 0, 0))
+    sheet.save(A / f'textures/item/{name}_cap.png')
+    elements = []
+    textures = {'particle': STIRRED, 'side': STIRRED, 'inner': LINING, 'cap': f'{NS}:item/{name}_cap',
+                'steel': S + 'trim', 'shaft': 'create:block/axis', 'end': 'create:block/axis_top'}
 
+    def box(start, end, faces, angle=0):
+        part = {'from': start, 'to': end, 'faces': {k: {'texture': '#' + t, 'uv': uv} for k, (t, uv) in faces.items()}}
+        if angle:
+            part['rotation'] = {'angle': angle, 'axis': 'y', 'origin': [8, 8, 8]}
+        elements.append(part)
 
-INTERNAL_RECIPES = (
-    ('reactor_impeller', [' S ', 'PWP', ' S '], {'S': {'item': 'create:shaft'}, 'P': {'item': 'create:iron_sheet'}, 'W': {'item': 'create:whisk'}}),
-    # The rotor column is precision work like the other big machines: only the mechanical crafter makes it.
-)
+    for angle in (0, 45):
+        for radius, texture, reverse in ((8, 'side', False), (6.6667, 'inner', True)):
+            half = round(radius * (math.sqrt(2) - 1), 5)
+            for i, face in enumerate(SIDES):
+                axis = 2 if i % 2 == 0 else 0
+                start, end = [8 - half, 2, 8 - half], [8 + half, 13, 8 + half]
+                start[axis] = end[axis] = 8 + (radius if i in (1, 2) else -radius)
+                box(start, end, {SIDES[(i + 2) % 4] if reverse else face: (texture, [0, 0, 16, 16])}, angle)
+    box([0, 13, 0], [16, 13, 16], {'up': ('cap', [4, 0, 16, 12])})
+    # The floor is also octagonal. Use the solid lid for its underside.
+    textures['floor'] = f'{NS}:item/covered_stirred_tank_cap'
+    box([0, 2, 0], [16, 2, 16], {side: ('floor', [4, 0, 16, 12]) for side in ('up', 'down')})
+
+    def bar(start, end):
+        box(start, end, {side: ('steel', [0, 0, 12, 3]) for side in (*SIDES, 'up', 'down')})
+    if not covered:
+        bar([3, 7, 7.5], [13, 8, 8.5])
+        bar([7.5, 7, 3], [8.5, 8, 7.5])
+        bar([7.5, 7, 8.5], [8.5, 8, 13])
+    bar([.5, 13, 7.35], [15.5, 13.85, 8.65])
+    bar([7.35, 13, .5], [8.65, 13.85, 7.35])
+    bar([7.35, 13, 8.65], [8.65, 13.85, 15.5])
+    bar([6.5, 13.85, 6.5], [9.5, 14.3, 9.5])
+    box([7.33, 13 if covered else 4, 7.33], [8.67, 15, 8.67],
+        {**{side: ('shaft', [6, 0, 10, 16]) for side in SIDES}, 'up': ('end', [6, 6, 10, 10])})
+    write(A / f'models/item/{name}.json', {'parent': 'minecraft:block/block', 'textures': textures,
+          'display': {'gui': {'rotation': [34, 211, 0], 'scale': [.92, .92, .92]}}, 'elements': elements})
 
 
 NAMES = {
     f'block.{NS}.stirred_tank': ('Stirred Tank', '撹拌槽'),
     f'stirred_tank_vessel.{NS}.lid.open': ('Hatch open', 'ハッチ：開'),
     f'stirred_tank_vessel.{NS}.lid.closed': ('Hatch closed', 'ハッチ：閉'),
-    f'item.{NS}.reactor_impeller': ('Impeller', '撹拌翼'),
     f'item.{NS}.reactor_separator_core': ('Reaction Trays', '反応棚段'),
     f'reactor.{NS}.status.vessel': ('Use a 1×1 centrifuge vessel or a 3×3 reaction vessel', '遠心分離は1×1、反応槽は3×3で組み立ててください'),
     f'reactor.{NS}.status.contents': ('Empty the vessel first: it cannot hold anything of its own', '槽の中身を空にしてください'),
     f'reactor.{NS}.status.lid': ('Close the vessel hatch', '槽のハッチを閉じてください'),
-    f'reactor.{NS}.status.structure': ('Build a 3×3 stirred tank at least two layers high and fit a stirrer on the roof', '3×3・2段以上の撹拌槽を組み、天面中央に撹拌機を置いてください'),
 }
 
 
@@ -229,7 +252,7 @@ def lining_texture():
     im.save(out)
 
 
-def stirred_tank(state, item):
+def stirred_tank(state):
     """The stirred tank: the shared cells and hatch with a side that stretches the separator's middle panel across the whole face.
 
     The Create RECTANGLE sheet has columns single, left, middle, right and rows top, middle, bottom, single. Across a face the panel's own
@@ -259,13 +282,9 @@ def stirred_tank(state, item):
         part['apply']['model'] = f'{NS}:block/stirred_tank/{cell}'
     octagon_corners(state)
     write(A / 'blockstates/stirred_tank.json', state)
-    item['textures'] |= {'side': STIRRED, 'particle': STIRRED}
-    write(A / 'models/item/stirred_tank.json', item)
     write(D / 'loot_table/blocks/stirred_tank.json', {'type': 'minecraft:block', 'pools': [{'rolls': 1,
         'entries': [{'type': 'minecraft:item', 'name': f'{NS}:stirred_tank'}], 'conditions': [{'condition': 'minecraft:survives_explosion'}]}]})
-    write(D / 'recipe/stirred_tank.json', {'type': 'minecraft:crafting_shaped', 'category': 'misc', 'pattern': ['ISI', 'ITI', 'III'],
-        'key': {'I': {'tag': 'c:ingots/stainless_steel'}, 'S': {'item': 'create:shaft'}, 'T': {'item': f'{NS}:iron_tank'}},
-        'result': {'id': f'{NS}:stirred_tank', 'count': 1}})
+
     tag = ROOT / 'src/main/resources/data/minecraft/tags/block/mineable/pickaxe.json'
     raw = tag.read_bytes().decode('utf-8'); newline = '\r\n' if '\r\n' in raw else '\n'
     values = json.loads(raw)
@@ -378,16 +397,17 @@ def stirred_cap(covered=False):
 
 
 if __name__ == '__main__':
-    state, item = models()
+    state = models()
     shaft_bearing()
     shell_connected()
     top_textures()
     window_texture()
     internal_textures()
     internals()
-    data()
     lining_texture()
-    stirred_tank(state, item)
+    stirred_tank(state)
     stirred_cap()
     stirred_cap(True)
+    tank_icon(True)
+    tank_icon(False)
     names()

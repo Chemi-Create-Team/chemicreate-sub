@@ -31,8 +31,7 @@ final class SurvivalSulfurWorkshop {
     private final ServerLevel level;
     private final SurvivalMetalsWorkshop works;
     private final SurvivalCrafting crafting;
-    private final BlockPos plateChest, ingotChest, ironSheets, stoneChest, sheetFurnace;
-    private final List<BlockPos> ironChests = new ArrayList<>();
+    private final BlockPos plateChest, ironChest, ironSheets, stoneChest, sheetFurnace;
     private final SurvivalWetWorkshop wet;
     private final BlockPos vessel, vesselBurner, airPump, sulfurHopper;
     private final SurvivalMetalsWorkshop.OutputGate pressGate;
@@ -45,7 +44,6 @@ final class SurvivalSulfurWorkshop {
         this.level = level;
         this.works = works;
         this.plateChest = plateChest;
-        this.ingotChest = ingotChest;
         vessel = origin.offset(64, 15, 34);
         vesselBurner = vessel.east(2).below();
         airPump = vessel.offset(1, 0, -3);
@@ -53,19 +51,18 @@ final class SurvivalSulfurWorkshop {
         var table = origin.offset(68, 8, 65);
         place(level, table, Blocks.CRAFTING_TABLE.defaultBlockState());
         crafting = new SurvivalCrafting(level, table);
-        for (int batch = 0; batch < 3; batch++) {
-            ironChests.add(smelter(origin.offset(58, 13, 67 + batch * 6), batch == 0 ? 26 : 24));
-            ironChests.add(smelter(origin.offset(62, 13, 67 + batch * 6), 23));
-        }
+        ironChest = smelter(origin.offset(58, 13, 67), 5);
         stoneChest = origin.offset(66, 8, 69);
         place(level, stoneChest, Blocks.CHEST.defaultBlockState());
         works.hopper(stoneChest.above(), Direction.DOWN);
-        for (int batch = 0; batch < 3; batch++) {
-            works.raw(stoneChest.above(), Items.ANDESITE, 64);
-            works.raw(stoneChest.above(), Items.ANDESITE, 34);
-        }
-        works.raw(stoneChest.above(), Items.ANDESITE, 10);
+        works.raw(stoneChest.above(), Items.ANDESITE, 34);
         works.raw(stoneChest.above(), Items.COAL, 27);
+        works.raw(stoneChest.above(), AllBlocks.ANDESITE_CASING.asItem(), 6);
+        for (int batch = 0; batch < 3; batch++) {
+            works.raw(stoneChest.above(), Items.OAK_PLANKS, 64);
+            works.raw(stoneChest.above(), Items.OAK_PLANKS, 32);
+            works.raw(stoneChest.above(), Items.OAK_SLAB, 32);
+        }
 
         var depot = origin.offset(70, 9, 58);
         works.press(depot);
@@ -75,8 +72,9 @@ final class SurvivalSulfurWorkshop {
         works.furnace(sheetFurnace);
         works.hopperPath(sheetFurnace.below(), depot.south().above());
         works.hopper(depot.south(), Direction.NORTH);
-        works.raw(sheetFurnace.above(), Items.RAW_IRON, 22);
-        works.raw(sheetFurnace.east(), Items.COAL, 3);
+        works.raw(sheetFurnace.above(), Items.RAW_IRON, 64);
+        works.raw(sheetFurnace.above(), Items.RAW_IRON, 57);
+        works.raw(sheetFurnace.east(), Items.COAL, 16);
         wet = new SurvivalWetWorkshop(level, origin, works, crafting, vessel, plateChest, ingotChest);
         built = level.getGameTime();
     }
@@ -99,27 +97,19 @@ final class SurvivalSulfurWorkshop {
             wet.pressTick();
             works.release(pressGate, AllItems.IRON_SHEET.get());
             if (sulfurChest == null) return false;
-            int stainlessIngots = chestCount(ingotChest, CEItems.STAINLESS_STEEL_INGOT.get());
-            int stainlessSheets = chestCount(plateChest, CEItems.STAINLESS_STEEL_SHEET.get());
-            // The current stirred tank recipe takes seven ingots and an iron tank per shell.
-            int shells = 3 * 3 * StirredTankBlockEntity.IMPELLER_LAYERS * 3;
-            int vesselIngots = shells * 7;
-            check(stainlessIngots >= vesselIngots, "Current stirred tank recipe requires " + vesselIngots
-                + " stainless ingots for " + shells + " shells before pipes, but the alloy workshop produced "
-                + stainlessIngots + " ingots and " + stainlessSheets + " sheets");
-            int smelted = ironChests.stream().mapToInt(chest -> chestCount(chest, Items.IRON_INGOT)).sum();
-            if (smelted < 275 || chestCount(ironSheets, AllItems.IRON_SHEET.get()) < 22 || chestCount(stoneChest, Items.ANDESITE) < 520 || !wet.ready()) {
-                check(now - built < 6500, "Vessel components stalled: iron=" + smelted + ", sheets=" + chestCount(ironSheets, AllItems.IRON_SHEET.get())
+            // Three two-layer closed vessels use 48 iron tanks and six fans.
+            int smelted = chestCount(ironChest, Items.IRON_INGOT);
+            if (smelted < 5 || chestCount(ironSheets, AllItems.IRON_SHEET.get()) < 121
+                    || chestCount(plateChest, CEItems.STAINLESS_STEEL_SHEET.get()) < 96
+                    || chestCount(stoneChest, Items.OAK_PLANKS) < 288 || !wet.ready()) {
+                check(now - built < 27000, "Vessel components stalled: iron=" + smelted + ", sheets=" + chestCount(ironSheets, AllItems.IRON_SHEET.get())
                     + ", andesite=" + chestCount(stoneChest, Items.ANDESITE) + ", press=" + rpm(level, pressGate.depot().above(2))
                     + ", depot=" + works.inventories(pressGate.depot()) + ", input=" + works.inventories(pressGate.depot().south())
                     + ", furnace=" + works.inventories(sheetFurnace));
                 return false;
             }
-            for (int i = 0; i < 3; i++) {
-                crafting.collect(ironChests.get(i * 2), Items.IRON_INGOT, i == 0 ? 70 : 68);
-                crafting.collect(ironChests.get(i * 2 + 1), Items.IRON_INGOT, 23);
-                makeVessel(List.of(vessel, wet.acid(), wet.leach()).get(i));
-            }
+            crafting.collect(ironChest, Items.IRON_INGOT, 5);
+            for (var base : List.of(vessel, wet.acid(), wet.leach())) makeVessel(base);
             var coal = Items.COAL;
             var nugget = Items.IRON_NUGGET;
             crafting.collect(ironSheets, AllItems.IRON_SHEET.get(), 1);
@@ -131,9 +121,9 @@ final class SurvivalSulfurWorkshop {
             burner(level, vesselBurner);
             burner(level, wet.leach().east(2).below());
             works.hopper(sulfurHopper, Direction.EAST);
-            measurements.put("crafted_vessel_shell_blocks", 54);
-            measurements.put("stainless_sheets_used_for_vessels", 216);
-            measurements.put("starting_iron_ore_for_vessels_and_cell", 297);
+            measurements.put("crafted_vessel_layers", 6);
+            measurements.put("stainless_sheets_used_for_vessels", 96);
+            measurements.put("starting_iron_ore_for_vessels_and_cell", 126);
             built = now;
             phase = 1;
             return false;
@@ -220,27 +210,31 @@ final class SurvivalSulfurWorkshop {
 
     private void makeVessel(BlockPos vessel) {
         var sheet = AllItems.IRON_SHEET.get();
-        crafting.collect(plateChest, CEItems.STAINLESS_STEEL_SHEET.get(), 72);
-        crafting.collect(ironSheets, sheet, 7);
-        crafting.collect(stoneChest, Items.ANDESITE, 170);
-        var ingot = Items.IRON_INGOT;
+        var stainless = CEItems.STAINLESS_STEEL_SHEET.get();
+        var plank = Items.OAK_PLANKS;
+        var slab = Items.OAK_SLAB;
+        var casing = AllBlocks.ANDESITE_CASING.asItem();
         var nugget = Items.IRON_NUGGET;
         var alloy = AllItems.ANDESITE_ALLOY.get();
-        var basin = AllBlocks.BASIN.asItem();
-        var trapdoor = Items.IRON_TRAPDOOR;
         var shaft = AllBlocks.SHAFT.asItem();
-        var whisk = AllItems.WHISK.get();
-        crafting.craft(trapdoor, 1, 18, ingot, ingot, null, ingot, ingot);
-        crafting.craft(nugget, 9, 19, ingot);
-        crafting.craft(alloy, 1, 85, nugget, Items.ANDESITE, null, Items.ANDESITE, nugget);
-        crafting.craft(basin, 1, 18, alloy, null, alloy, alloy, alloy, alloy);
-        crafting.craft(shaft, 8, 4, alloy, null, null, alloy);
-        crafting.craft(whisk, 1, 1, null, alloy, null, sheet, alloy, sheet, sheet, sheet, sheet);
-        crafting.craft(CEReactor.IMPELLER.get(), 1, 1, null, shaft, null, sheet, whisk, sheet, null, shaft);
-
-        var shell = CETransport.STIRRED_TANK.asItem();
-        var stainless = CEItems.STAINLESS_STEEL_SHEET.get();
-        crafting.craft(shell, 1, 18, stainless, shaft, stainless, stainless, basin, stainless);
+        var propeller = AllItems.PROPELLER.get();
+        var fan = AllBlocks.ENCASED_FAN.asItem();
+        var tank = CETransport.IRON_TANK.asItem();
+        var shell = CETransport.COVERED_STIRRED_TANK.asItem();
+        crafting.collect(plateChest, stainless, 32);
+        crafting.collect(ironSheets, sheet, 40);
+        crafting.collect(stoneChest, Items.ANDESITE, 8);
+        crafting.collect(stoneChest, plank, 96);
+        crafting.collect(stoneChest, slab, 32);
+        crafting.collect(stoneChest, casing, 2);
+        crafting.craft(Items.BARREL, 1, 16, plank, slab, plank, plank, null, plank, plank, slab, plank);
+        crafting.craft(tank, 1, 16, null, stainless, null, sheet, Items.BARREL, sheet, null, stainless, null);
+        crafting.craft(nugget, 9, 1, Items.IRON_INGOT);
+        crafting.craft(alloy, 1, 4, nugget, Items.ANDESITE, null, Items.ANDESITE, nugget);
+        crafting.craft(shaft, 8, 1, alloy, null, null, alloy);
+        crafting.craft(propeller, 1, 2, null, sheet, null, sheet, alloy, sheet, null, sheet, null);
+        crafting.craft(fan, 1, 2, shaft, null, null, casing, null, null, propeller);
+        crafting.craft(shell, 1, 2, tank, tank, tank, tank, fan, tank, tank, tank, tank);
         var center = vessel.east().south();
         var drive = center.offset(-3, 0, -5);
         var roof = center.above(2);
@@ -248,18 +242,18 @@ final class SurvivalSulfurWorkshop {
         check(shaftEnd.equals(roof.north(3)), "The drive must reach the north side of the tank roof");
         for (int z = 1; z <= 2; z++)
             place(level, roof.north(z), axis(AllBlocks.COGWHEEL.getDefaultState(), Direction.Axis.Y));
-        place(level, roof, CEReactor.STIRRER.get().defaultBlockState());
+        place(level, roof, axis(AllBlocks.COGWHEEL.getDefaultState(), Direction.Axis.Y));
         for (int i = 1; i <= 6; i++) {
             var at = drive.west(i);
             if (i % 3 == 0) wheel(level, at, Direction.NORTH);
             else place(level, at, axis(AllBlocks.SHAFT.getDefaultState(), Direction.Axis.X));
         }
-        for (int y = 0; y < 2; y++) for (int x = 0; x < 3; x++) for (int z = 0; z < 3; z++) {
-            var pos = vessel.offset(x, y, z);
-            if (y == 0 && level.isEmptyBlock(pos.below())) place(level, pos.below(), Blocks.STONE_BRICKS.defaultBlockState());
-            crafting.placeHeld(shell, pos);
+        for (int x = 0; x < 3; x++) for (int z = 0; z < 3; z++) {
+            var floor = vessel.offset(x, -1, z);
+            if (level.isEmptyBlock(floor)) place(level, floor, Blocks.STONE_BRICKS.defaultBlockState());
         }
-
+        crafting.placeHeld(shell, center);
+        crafting.placeHeld(shell, center.above());
     }
 
     private void airLine() {

@@ -855,9 +855,9 @@
     "zh_cn": "建造搅拌反应槽"
   },
   "guide.reactor_plant_stirred.step_0": {
-    "en_us": "Place the stirrer over the centre of the roof. Heat the tank from below.",
-    "ja_jp": "天面中央に撹拌機を置きます。加熱は槽の下から行います。",
-    "zh_cn": "将搅拌器装在罐顶中央，从罐底加热。"
+    "ja_jp": "撹拌槽にはシャフトと撹拌翼が付いています。加熱は槽の下から行います。",
+    "en_us": "The tank includes a shaft and impellers. Apply heat from below.",
+    "zh_cn": "搅拌槽自带传动轴和叶轮。从底部加热。"
   },
   "guide.reactor_plant_stirred.step_1": {
     "en_us": "Build the 3×3 stirred tank two to three layers high. It can process two batches at once.",
@@ -870,9 +870,9 @@
     "zh_cn": "搅拌轴周围保留宽40 px的八边形开口。"
   },
   "guide.reactor_plant_stirred.step_3": {
-    "en_us": "Turn the cogwheel beside the stirrer at 32 RPM or more, as for a mechanical mixer. The tank itself takes no shaft.",
-    "ja_jp": "撹拌機の横の歯車を、メカニカルミキサーと同じように32 RPM以上で回します。槽そのものには軸をつなげません。",
-    "zh_cn": "像动力搅拌器一样，以32 RPM以上转动搅拌器旁的齿轮。槽本身不连接传动杆。"
+    "ja_jp": "十字の支えの中央に縦のシャフトをつなぎ、32 RPM以上で回します。",
+    "en_us": "Drive the vertical shaft at the centre of the cross brace at 32 RPM or more.",
+    "zh_cn": "在十字支架中央连接竖直传动轴，以至少32 RPM驱动。"
   },
   "guide.reactor_plant_stirred.step_4": {
     "en_us": "Use pipes for fluids and funnels for items. Check JEI for recipes.",
@@ -2090,8 +2090,8 @@
     "zh_cn": "向反应塔装入不放催化剂的反应塔板。从最底层侧面的漏斗投入焙烧物，物料会堆在塔板上；在同一层送入氢气，从下方加热，无需旋转动力。"
   },
   "guide.uranium_preparation.step_3": {
-    "en_us": "Feed uranium dioxide and hydrogen fluoride to a stirred tank: 3×3 stirred tank blocks at least two layers high with a roof stirrer. Heat below and turn the cogwheel beside the stirrer at 32 RPM or more.",
-    "ja_jp": "撹拌槽（撹拌槽ブロックを3×3・2段以上に組み、天面に撹拌機を載せたもの）へ二酸化ウランとフッ化水素を入れます。下から加熱し、撹拌機の横の歯車を32 RPM以上で回します。",
+    "en_us": "Feed uranium dioxide and hydrogen fluoride to a stirred tank: 3×3 stirred tank blocks at least two layers high with an integral shaft. Heat below and turn the central shaft at 32 RPM or more.",
+    "ja_jp": "撹拌槽（撹拌槽ブロックを3×3・2段以上に組み、天面中央の軸を回すもの）へ二酸化ウランとフッ化水素を入れます。下から加熱し、天面中央の軸を32 RPM以上で回します。",
     "zh_cn": "二氧化铀和氟化氢送入搅拌槽（用搅拌槽方块搭成3×3且至少两层，搅拌器安装在罐顶中央）。底部加热，并以至少32 RPM转动搅拌器旁的齿轮。"
   },
   "guide.uranium_preparation.step_4": {
@@ -2186,7 +2186,7 @@
   },
   "guide.manufacturing_ammonia.step_1": {
     "en_us": "Nitrogen and hydrogen need no mixing recipe. Let both gases into one gas tank and they share it as one mixture, drawn off in proportion to what went in. No stirrer is needed: the tower takes the gases 1 : 3 and any surplus passes through.",
-    "ja_jp": "窒素と水素の混合用レシピは要りません。両方の気体を同じガスタンクへ入れると1つの混合気体として共有され、入れた量の割合で取り出せます。撹拌機は不要です。塔が1：3で取り込み、余った分は素通しします。",
+    "ja_jp": "窒素と水素の混合用レシピは要りません。両方の気体を同じガスタンクへ入れると1つの混合気体として共有され、入れた量の割合で取り出せます。撹拌翼は不要です。塔が1：3で取り込み、余った分は素通しします。",
     "zh_cn": "氮气和氢气不需要混合配方。让两种气体进入同一个气体储罐，它们就会作为一种混合气体共存，并按进入的比例取出。无需搅拌器：反应塔按1：3吸收，过量的部分直接通过。"
   },
   "guide.manufacturing_ammonia.step_2": {
@@ -2421,7 +2421,7 @@
   },
   "guide.manufacturing_rubber.step_5": {
     "en_us": "Send separated ethylene, propylene and sulfur to a heated stirred tank. Turn its stirrer and extract the cured rubber through a funnel.\n%s → %s",
-    "ja_jp": "分離したエチレン・プロピレンと硫黄を、加熱した撹拌槽へ送ります。撹拌機を回し、合成ゴムをファンネルで取り出します。\n%s → %s",
+    "ja_jp": "分離したエチレン・プロピレンと硫黄を、加熱した撹拌槽へ送ります。撹拌翼を回し、合成ゴムをファンネルで取り出します。\n%s → %s",
     "zh_cn": "把分离出的乙烯、丙烯和硫送入加热的搅拌槽。转动搅拌器，用漏斗取出合成橡胶。\n%s → %s"
   },
   "guide.manufacturing_rubber.step_6": {
@@ -2766,7 +2766,7 @@
   },
   "guide.manufacturing_mining_explosives.step_1": {
     "en_us": "Nitrogen and hydrogen need no mixing recipe. Let both gases into one gas tank and they share it as one mixture, drawn off in proportion to what went in. No stirrer is needed: the tower takes the gases 1 : 3 and any surplus passes through.",
-    "ja_jp": "窒素と水素の混合用レシピは要りません。両方の気体を同じガスタンクへ入れると1つの混合気体として共有され、入れた量の割合で取り出せます。撹拌機は不要です。塔が1：3で取り込み、余った分は素通しします。",
+    "ja_jp": "窒素と水素の混合用レシピは要りません。両方の気体を同じガスタンクへ入れると1つの混合気体として共有され、入れた量の割合で取り出せます。撹拌翼は不要です。塔が1：3で取り込み、余った分は素通しします。",
     "zh_cn": "氮气和氢气不需要混合配方。让两种气体进入同一个气体储罐，它们就会作为一种混合气体共存，并按进入的比例取出。无需搅拌器：反应塔按1：3吸收，过量的部分直接通过。"
   },
   "guide.manufacturing_mining_explosives.step_2": {
@@ -3510,9 +3510,9 @@
     "zh_cn": "运行中的冷却塔从顶部开口冒出宽大的白色凝结云。冷却停止后不再生成，新旧云团上升后消散，显示量服从粒子设置。"
   },
   "vessel_internals.operate": {
-    "en_us": "Turn the cogwheel at 32 RPM or more. The stirrer carries 32 SU per RPM. Catalytic and tray reactions run in the reaction tower.",
-    "ja_jp": "横の歯車を32 RPM以上で回します。撹拌機の負荷は1 RPMあたり32 SUです。触媒と棚段の反応は反応塔で行います。",
-    "zh_cn": "侧面齿轮至少以32 RPM转动。搅拌器每1 RPM负荷为32 SU。催化和塔板反应在反应塔进行。"
+    "ja_jp": "天面中央の軸を32 RPM以上で回します。回転を止めると加熱だけの処理ができます。",
+    "en_us": "Drive the top centre shaft at 32 RPM or more. Stop the shaft for heat-only processing.",
+    "zh_cn": "以至少32 RPM驱动顶部中央的传动轴。停止转动后可单独加热。"
   },
   "large_absorption_tower.title": {
     "en_us": "Absorption tower",
@@ -3525,14 +3525,14 @@
     "zh_cn": "请使用专用搅拌槽来搅拌原料。"
   },
   "vessel_internals.install": {
-    "en_us": "Use a crafting table with one Iron Tank, seven Stainless Steel Ingots and one Shaft. Build the tank 3×3 and mount the stirrer on its roof centre. Drive it with a cogwheel alongside it.",
-    "ja_jp": "作業台で鉄のタンク1個、ステンレス鋼インゴット7個、シャフト1本から作ります。 撹拌槽を3×3に組み、天面中央に撹拌機を置きます。横の歯車をかみ合わせて駆動します。",
-    "zh_cn": "用工作台将1个铁储罐、7个不锈钢锭和1根传动杆合成为搅拌槽。 将搅拌槽搭成3×3，在顶部中央安装搅拌器，通过侧面啮合的齿轮驱动。"
+    "ja_jp": "ケース入りファンの周囲に鉄のタンクを8個置くと密閉型、上段中央を空けると開放型です。どちらも撹拌翼を内蔵しています。",
+    "en_us": "Surround an encased fan with eight iron tanks for a covered tank. Leave the top middle slot empty for an open tank. Both include impellers.",
+    "zh_cn": "用八个铁储罐围住鼓风机可制作密闭式搅拌槽。上排中间留空则为开放式。两种都自带叶轮。"
   },
   "vessel_basin.impeller": {
-    "en_us": "Mount the stirrer on a stirred tank at least two layers high. You can load it through the open top.",
-    "ja_jp": "2段以上の撹拌槽の天面中央に撹拌機を載せます。開口から原料を入れられます。",
-    "zh_cn": "在至少两层高的搅拌槽顶中央安装搅拌器，可通过开口投料。"
+    "ja_jp": "2段以上の槽の天面中央に回転を伝えます。開放型は支えの隙間から原料を入れられます。",
+    "en_us": "Drive the top centre of a tank at least two layers high. Drop ingredients between the braces of the open tank.",
+    "zh_cn": "将动力接入至少两层高的槽顶中央。开放式可从支架间投入原料。"
   },
   "large_absorption_tower.storey": {
     "en_us": "Each storey is placed as a whole 3 by 3 octagon. Click the top of a storey to stack the next one on its centre.",
@@ -3680,9 +3680,9 @@
     "zh_cn": "湿法浸出与低速沉降"
   },
   "wet_processing.build": {
-    "en_us": "Fit a stirrer to the roof of the stirred tank and heat it from below.",
-    "ja_jp": "ふた付き槽の天面中央に撹拌機を取り付け、下から加熱します。",
-    "zh_cn": "在带盖罐顶部安装搅拌器，从下面加热。"
+    "ja_jp": "密閉型の天面中央に回転を伝え、下から加熱します。",
+    "en_us": "Power the covered tank from the top centre and heat it from below.",
+    "zh_cn": "从密闭式搅拌槽顶部中央输入动力并从下方加热。"
   },
   "wet_processing.ore": {
     "en_us": "Feed crushed iron, copper, zinc or galena into the closed vessel through a funnel.",
@@ -3870,9 +3870,9 @@
     "zh_cn": "制备史莱姆冷却液"
   },
   "guide.manufacturing_slime_coolant.step_1": {
-    "en_us": "Fit the stirrer to the roof and turn it at 32 RPM or more. Feed water and the solids and light a Blaze Burner under a corner. Filter the liquid outlet for the coolant blend.\n%s → %s",
-    "ja_jp": "槽の天面中央に撹拌機を置き、撹拌機を32 RPM以上で回します。水と固体原料を入れ、底面の隅をブレイズバーナーで加熱します。スマート液体パイプで冷却原液を取り出します。\n%s → %s",
-    "zh_cn": "在罐顶中央装上搅拌器，以至少32 RPM转动。加入水和固体后，在底面角落点燃烈焰人燃烧室。过滤出冷却原液。\n%s → %s"
+    "en_us": "Drive the built-in shaft at 32 RPM or more. Feed water and the solids and light a Blaze Burner under a corner. Filter the liquid outlet for the coolant blend.\n%s → %s",
+    "ja_jp": "撹拌翼を32 RPM以上で回します。水と固体原料を入れ、底面の隅をブレイズバーナーで加熱します。スマート液体パイプで冷却原液を取り出します。\n%s → %s",
+    "zh_cn": "连接顶部中央传动轴，以至少32 RPM转动。加入水和固体后，在底面角落点燃烈焰人燃烧室。过滤出冷却原液。\n%s → %s"
   },
   "guide.manufacturing_slime_coolant.step_2": {
     "en_us": "Pump the blend into the east face of the upper layer of a two-layer 2×2 column. Draw water from the upper north outlet and coolant from the lower north outlet. Return the water to the mixer or another line.\n%s → %s",

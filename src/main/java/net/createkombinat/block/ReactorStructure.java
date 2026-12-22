@@ -9,7 +9,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 
 /**
- * A 3x3 stirred tank two to four layers high with a roof-mounted stirrer runs two parallel stirred batches. The hatch closes the pressure envelope. The northwest bottom member owns the process inventory.
+ * A 3x3 stirred tank two to three layers high with an integral roof drive runs two parallel stirred batches. The hatch closes the pressure envelope. The northwest bottom member owns the process inventory.
  */
 public final class ReactorStructure {
     public static final int MAX_SECTIONS=4;

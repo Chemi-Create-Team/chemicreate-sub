@@ -62,7 +62,7 @@ public class ElectrolysisPonderPlugin implements PonderPlugin {
         }
         var wetComponents = new java.util.ArrayList<ResourceLocation>();
         helper.forComponents(CreateKombinat.location("steam_gasifier")).addStoryBoard("plant/entrained_gasifier", GasifierPonderScenes::processing);
-        wetComponents.add(CreateKombinat.location("stirred_tank"));wetComponents.add(CreateKombinat.location("covered_stirred_tank"));wetComponents.add(CreateKombinat.location("reactor_impeller"));wetComponents.add(CreateKombinat.location("clarifier_center_drive"));
+        wetComponents.add(CreateKombinat.location("stirred_tank"));wetComponents.add(CreateKombinat.location("covered_stirred_tank"));wetComponents.add(CreateKombinat.location("clarifier_center_drive"));
         helper.forComponents(wetComponents)
             .addStoryBoard("plant/wet_processing", WetProcessPonderScenes::processing)
             .addStoryBoard("plant/electrowinning", MetalRecoveryPonderScenes::electrowinning)
@@ -143,11 +143,11 @@ public class ElectrolysisPonderPlugin implements PonderPlugin {
             .addStoryBoard("plant/material_pump", StirredTankPonderScenes::sulfur);
         helper.forComponents(CreateKombinat.location("stirred_tank"))
             .addStoryBoard("plant/stirred_tank_vessel", StirredTankPonderScenes::reactions);
-        helper.forComponents(CreateKombinat.location("vessel_stirrer"), CreateKombinat.location("reactor_impeller"), CreateKombinat.location("stirred_tank"))
+        helper.forComponents(CreateKombinat.location("covered_stirred_tank"), CreateKombinat.location("stirred_tank"))
             .addStoryBoard("plant/vessel_internals", StirredTankPonderScenes::internals);
         helper.forComponents(CreateKombinat.location("quarry_drive"))
             .addStoryBoard("crane/quarry_frame", QuarryPonderScenes::quarryFrame);
-        helper.forComponents(CreateKombinat.location("stirred_tank"),CreateKombinat.location("covered_stirred_tank"),CreateKombinat.location("vessel_stirrer"))
+        helper.forComponents(CreateKombinat.location("stirred_tank"),CreateKombinat.location("covered_stirred_tank"))
             .addStoryBoard("plant/vessel_basin",VesselBasinPonderScenes::basin);
         helper.forComponents(CreateKombinat.location("stirred_tank"))
             .addStoryBoard("plant/vessel_maintenance",VesselBasinPonderScenes::maintenance);

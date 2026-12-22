@@ -61,7 +61,7 @@ def move_drives(path):
         for position, expected in (((x, y, z - 1), 'create:cogwheel'), ((x, y - 1, z - 1), 'create:creative_motor')):
             if state(position).get('Name') != expected:
                 raise ValueError(f'{path.name}: expected {expected} at {position}')
-        move((x, y, z), (x, top, z))
+        move((x, y, z), (x, top, z), state((x, y, z - 1)))
         move((x, y, z - 1), (x, top, z - 1))
         motor = Compound({'Name': String('create:creative_motor'), 'Properties': Compound({'facing': String('down')})})
         move((x, y - 1, z - 1), (x, top + 1, z - 1), motor)

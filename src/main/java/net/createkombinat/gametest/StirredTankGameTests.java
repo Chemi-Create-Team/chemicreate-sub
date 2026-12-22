@@ -45,7 +45,11 @@ public class StirredTankGameTests {
         stirredSquare(h, 3, 4, CETransport.STIRRED_TANK.get());
         var root = root(h, BASE);
         h.assertTrue(root.getWidth() == 3 && root.getHeight() == StirredTankBlockEntity.STIRRED_MAX_HEIGHT && root(h, BASE.above(3)).getHeight() == 1, "A stirred tank stands at most three blocks high");
-        h.assertTrue(root.bored() && root.openTop() && root.open() && !root.stirred(), "A 3x3 stirred tank has its open octagonal bore before any stirrer is fitted");
+        h.assertTrue(root.bored() && root.openTop() && root.open() && root.stirred() && root.rotationSpeed()==0, "A 3x3 stirred tank has its open octagonal bore with an idle integral drive");
+        var hub = BASE.offset(1, 2, 1);
+        var target = h.getBlockState(hub).getShape(h.getLevel(), h.absolutePos(hub));
+        h.assertTrue(target.max(Direction.Axis.Y, .5, .5) == 1, "The centre bearing can be targeted from above");
+        h.assertTrue(target.max(Direction.Axis.Y, .05, .05) < 1, "The gaps between the arms remain open");
         root.toggleLid();
         h.assertTrue(root.open(), "The bore has no hatch to toggle");
         int capacity = root.getTankInventory().getCapacity();

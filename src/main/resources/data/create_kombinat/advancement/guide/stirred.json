@@ -1,7 +1,7 @@
 {
   "display": {
     "icon": {
-      "id": "create_kombinat:vessel_stirrer"
+      "id": "create_kombinat:covered_stirred_tank"
     },
     "title": {
       "translate": "advancement.create_kombinat.guide.stirred"
@@ -15,12 +15,12 @@
   },
   "parent": "create_kombinat:guide/vessel",
   "criteria": {
-    "vessel_stirrer": {
+    "covered_stirred_tank": {
       "trigger": "minecraft:inventory_changed",
       "conditions": {
         "items": [
           {
-            "items": "create_kombinat:vessel_stirrer"
+            "items": "create_kombinat:covered_stirred_tank"
           }
         ]
       }
@@ -28,7 +28,7 @@
   },
   "requirements": [
     [
-      "vessel_stirrer"
+      "covered_stirred_tank"
     ]
   ]
 }

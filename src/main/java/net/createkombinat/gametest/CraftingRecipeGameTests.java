@@ -35,7 +35,7 @@ public class CraftingRecipeGameTests {
     private static final List<String> ADVANCED = List.of("large_flywheel", "high_pressure_turbine_blade",
         "low_pressure_turbine_blade", "cooling_fan", "cubic_press");
     /** Everything the metal refining needs: stirred tank, the oxidation catalyst, absorption tower and electrolyzer. */
-    private static final List<String> REFINING = List.of("reactor_impeller", "vessel_stirrer", "stirred_tank", "large_absorption_tower",
+    private static final List<String> REFINING = List.of("stirred_tank", "large_absorption_tower",
         "oxidation_catalyst", "iron_catalyst", "electrolysis_cell", "electrolysis_electrode_head", "asbestos_wrapped_electrode",
         "sulfur_dust", "stainless_steel_pipe");
 
@@ -97,7 +97,7 @@ public class CraftingRecipeGameTests {
             h.assertTrue(!BuiltInRegistries.BLOCK.containsKey(id) && !BuiltInRegistries.ITEM.containsKey(id) && manager.byKey(id).isEmpty(),
                 "The retired drive has no registered block, item or recipe: " + id);
         }
-        for (String name : List.of("stirred_tank", "reactor_impeller", "vessel_stirrer", "large_absorption_tower"))
+        for (String name : List.of("stirred_tank", "large_absorption_tower"))
             h.assertTrue(BuiltInRegistries.ITEM.containsKey(CreateKombinat.location(name)), "The current vessel, internal, tower or heat exchanger remains registered: " + name);
         h.assertTrue(manager.byKey(CreateKombinat.location("iron_tank")).isPresent() && manager.byKey(CreateKombinat.location("stirred_tank")).isPresent()
             && manager.byKey(CreateKombinat.location("stirred_tank_from_stainless_tank")).isEmpty(), "Iron and stirred tanks have their own recipes");
@@ -111,18 +111,34 @@ public class CraftingRecipeGameTests {
             var matches = manager.getRecipesFor(RecipeType.CRAFTING, grid(holder.value()), h.getLevel());
             h.assertTrue(matches.size() == 1 && matches.get(0).id().equals(holder.id()), holder.id() + " shares its grid with " + matches.stream().map(RecipeHolder::id).toList());
         }
-        var steel = item("stainless_steel_ingot").getDefaultInstance();
-        var input = CraftingInput.of(3, 3, List.of(
-            steel, AllBlocks.SHAFT.asStack(), steel,
-            steel, item("iron_tank").getDefaultInstance(), steel,
-            steel, steel, steel));
-        var recipe = manager.getRecipeFor(RecipeType.CRAFTING, input, h.getLevel());
-        h.assertTrue(recipe.isPresent() && recipe.get().id().equals(CreateKombinat.location("stirred_tank")),
-            "The crafting table matches the stirred tank with seven stainless steel ingots, one iron tank, and one shaft");
-        var result = recipe.orElseThrow().value().assemble(input, h.getLevel().registryAccess());
-        h.assertTrue(result.is(item("stirred_tank")) && result.getCount() == 1, "The crafting table yields one stirred tank");
+        var steel = item("stainless_steel_sheet").getDefaultInstance();
+        var iron = AllItems.IRON_SHEET.asStack();
+        var tank = item("iron_tank").getDefaultInstance();
+        var fan = AllBlocks.ENCASED_FAN.asStack();
+        var empty = ItemStack.EMPTY;
+        checkTankRecipe(h, "iron_tank", List.of(
+            empty, steel, empty,
+            iron, Items.BARREL.getDefaultInstance(), iron,
+            empty, steel, empty));
+        checkTankRecipe(h, "stirred_tank", List.of(
+            tank, empty, tank,
+            tank, fan, tank,
+            tank, tank, tank));
+        checkTankRecipe(h, "covered_stirred_tank", List.of(
+            tank, tank, tank,
+            tank, fan, tank,
+            tank, tank, tank));
         h.succeed();
     }
+
+    private static void checkTankRecipe(GameTestHelper h, String name, List<ItemStack> grid) {
+        var input = CraftingInput.of(3, 3, grid);
+        var recipe = h.getLevel().getRecipeManager().getRecipeFor(RecipeType.CRAFTING, input, h.getLevel());
+        h.assertTrue(recipe.isPresent() && recipe.get().id().equals(CreateKombinat.location(name)), "Crafting pattern for " + name);
+        var result = recipe.orElseThrow().value().assemble(input, h.getLevel().registryAccess());
+        h.assertTrue(result.is(item(name)) && result.getCount() == 1, "One crafted " + name);
+    }
+
     @GameTest(template = "test_reactor")
     public static void theBigMachinesNeedTheMechanicalCrafter(GameTestHelper h) {
         var manager = h.getLevel().getRecipeManager();var access = h.getLevel().registryAccess();

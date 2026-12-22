@@ -246,18 +246,18 @@ public final class ManufacturingPonderScenes {
             BlockPos stirrer = owner.offset(1, layers, 1), cog = stirrer.north();
             var floor = util.select().fromTo(owner.below(), owner.offset(2, -1, 2));
             scene.world().setBlocks(floor, com.simibubi.create.AllBlocks.BLAZE_BURNER.getDefaultState(), false);
-            scene.world().setBlock(stirrer, CEReactor.STIRRER.get().defaultBlockState(), false);
+            scene.world().setBlock(stirrer, com.simibubi.create.AllBlocks.COGWHEEL.getDefaultState(), false);
             scene.world().setBlock(cog, com.simibubi.create.AllBlocks.COGWHEEL.getDefaultState(), false);
             scene.world().setBlock(cog.above(), com.simibubi.create.AllBlocks.CREATIVE_MOTOR.getDefaultState().setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING, Direction.DOWN), false);
-            scene.world().setKineticSpeed(util.select().position(stirrer).add(util.select().position(cog.above())), 64);
-            scene.world().setKineticSpeed(util.select().position(cog), -64);
+            scene.world().setKineticSpeed(util.select().position(stirrer).add(util.select().position(stirrer.below())), 64);
+            scene.world().setKineticSpeed(util.select().position(cog).add(util.select().position(cog.above())), -64);
             heat(scene, owner.below(), recipe);
         }
         for (int layer = 0; layer < layers; layer++) {
             var part = owner.above(layer);
             scene.world().modifyBlockEntity(part, StirredTankBlockEntity.class, be -> {
                 var lookup = be.getLevel().registryAccess();var tag = be.writeClient(new CompoundTag(), lookup);
-                tag.remove("Internal");tag.putBoolean("Stirrer", true);
+                tag.remove("Internal");
                 tag.putBoolean("Windows", true);tag.putBoolean("Formed", true);tag.putBoolean("Running", !complete);tag.putInt("Sections", StirredTankBlockEntity.IMPELLER_LAYERS);
                 tag.putFloat("Progress", complete ? 0 : 40);tag.putInt("CycleTicks", 100);tag.putInt("Scale", 1);tag.putString("Status", complete ? "idle" : "running");
                 if (part.equals(owner)) {

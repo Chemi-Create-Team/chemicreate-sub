@@ -73,7 +73,6 @@ final class VesselContentsClientCheck {
                 for(int i=0;i<origins.length;i++) {
                     var origin=origins[i];var owner=((StirredTankBlockEntity)level.getBlockEntity(origin)).getControllerBE();
                     if(stage==1){
-                        level.setBlock(owner.stirrerPos(), CEReactor.STIRRER.get().defaultBlockState(), 3);
                         owner.validateStructure();owner.toggleWindows();
                     }
                     var tank=owner.getTankInventory();
@@ -84,8 +83,8 @@ final class VesselContentsClientCheck {
                             throw new IllegalStateException("Could not set the sight-glass water level at "+origin);
                     } else if(stage==3) {
                         tank.drain(Integer.MAX_VALUE,EXECUTE);
-                        var cog=owner.stirrerPos().north();
-                        level.setBlock(cog,AllBlocks.COGWHEEL.getDefaultState().setValue(BlockStateProperties.AXIS,Direction.Axis.Y),Block.UPDATE_ALL);
+                        var cog=owner.stirrerPos().above();
+                        level.setBlock(cog,AllBlocks.SHAFT.getDefaultState().setValue(BlockStateProperties.AXIS,Direction.Axis.Y),Block.UPDATE_ALL);
                         var motor=cog.above();
                         level.setBlock(motor,AllBlocks.CREATIVE_MOTOR.getDefaultState().setValue(BlockStateProperties.FACING,Direction.DOWN),Block.UPDATE_ALL);
                         ((CreativeMotorBlockEntity)level.getBlockEntity(motor)).generatedSpeed.setValue(32);

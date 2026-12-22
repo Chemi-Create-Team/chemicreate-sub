@@ -352,8 +352,8 @@ public final class FertilizerPlaytestWorld {
     /** A 3x3 stirred tank two layers high with its stirrer on the roof, a cogwheel turning the stirrer from the west under a motor, and a burner for the heat. */
     private static ReactorMachineBlockEntity vessel(ServerLevel level, BlockPos base, HeatCondition heat) {
         var vessel = ReactorGameTests.assemble(level, base, ReactorModule.STIRRED, 2);
-        BlockPos stirrer = base.offset(1, 2, 1), cog = stirrer.west();
-        put(level, cog, AllBlocks.COGWHEEL.getDefaultState().setValue(BlockStateProperties.AXIS, Direction.Axis.Y));
+        BlockPos stirrer = base.offset(1, 2, 1), cog = stirrer;
+        put(level, cog, AllBlocks.SHAFT.getDefaultState().setValue(BlockStateProperties.AXIS, Direction.Axis.Y));
         plant.motor(cog.above(), Direction.DOWN);
         if (heat != HeatCondition.NONE)
             plant.burner(base.below(), heat == HeatCondition.SUPERHEATED ? BlazeBurnerBlock.HeatLevel.SEETHING : BlazeBurnerBlock.HeatLevel.KINDLED);

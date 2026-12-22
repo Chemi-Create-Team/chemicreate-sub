@@ -8,11 +8,9 @@ import net.createkombinat.block.LargeAbsorptionTowerBlock;
 import net.createkombinat.block.LargeAbsorptionTowerRingBlock;
 import net.createkombinat.block.ReactorMachineBlock;
 import net.createkombinat.block.ThermalMachineBlock;
-import net.createkombinat.block.VesselStirrerBlock;
 import net.createkombinat.block.entity.AbsorptionTowerBlockEntity;
 import net.createkombinat.block.entity.ColumnRingBlockEntity;
 import net.createkombinat.block.entity.ReactorMachineBlockEntity;
-import net.createkombinat.block.entity.VesselStirrerBlockEntity;
 import net.createkombinat.item.ColumnStoreyItem;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
@@ -29,14 +27,15 @@ public final class CEReactor {
     private static final DeferredRegister.Blocks BLOCKS=DeferredRegister.createBlocks(CreateKombinat.MOD_ID);
     private static final DeferredRegister.Items ITEMS=DeferredRegister.createItems(CreateKombinat.MOD_ID);
     private static final DeferredRegister<BlockEntityType<?>> TYPES=DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE,CreateKombinat.MOD_ID);
-    /** What the stirrer under a stirred tank is built from. */
-    public static final DeferredItem<Item> IMPELLER=ITEMS.registerSimpleItem("reactor_impeller");
+    static {
+        var drive = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("create","shaft");
+        BLOCKS.addAlias(CreateKombinat.location("vessel_stirrer"),drive);
+        ITEMS.addAlias(CreateKombinat.location("vessel_stirrer"),drive);
+        TYPES.addAlias(CreateKombinat.location("vessel_stirrer"),net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("create","simple_kinetic"));
+        ITEMS.addAlias(CreateKombinat.location("reactor_impeller"),net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("create","whisk"));
+    }
     private static BlockBehaviour.Properties properties() { return BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).noOcclusion(); }
     private static BlockBehaviour.Properties steel() { return BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).strength(5,1200).sound(SoundType.NETHERITE_BLOCK).noOcclusion(); }
-    /** Stands under a 3x3 stirred tank's bottom centre and turns impellers in its two lowest layers. */
-    public static final DeferredBlock<VesselStirrerBlock> STIRRER=BLOCKS.registerBlock("vessel_stirrer",VesselStirrerBlock::new,steel());
-    static { ITEMS.registerSimpleBlockItem(STIRRER); }
-    public static final Supplier<BlockEntityType<VesselStirrerBlockEntity>> STIRRER_ENTITY=TYPES.register("vessel_stirrer",()->BlockEntityType.Builder.of(VesselStirrerBlockEntity::new,STIRRER.get()).build(null));
     public static final DeferredBlock<LargeAbsorptionTowerBlock> LARGE_ABSORPTION_TOWER=BLOCKS.registerBlock("large_absorption_tower",LargeAbsorptionTowerBlock::new,steel());
     public static final DeferredBlock<LargeAbsorptionTowerRingBlock> LARGE_ABSORPTION_RING=BLOCKS.registerBlock("large_absorption_tower_ring",LargeAbsorptionTowerRingBlock::new,steel());
     static {
