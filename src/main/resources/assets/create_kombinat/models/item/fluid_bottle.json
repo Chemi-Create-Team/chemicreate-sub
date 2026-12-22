@@ -1,8 +1,7 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "create_kombinat:item/reagent_liquid",
-    "layer1": "create_kombinat:item/reagent_bottle",
-    "layer2": "create_kombinat:item/reagent_reflection"
+    "layer0": "minecraft:item/potion_overlay",
+    "layer1": "create_kombinat:item/reagent_bottle"
   }
 }
