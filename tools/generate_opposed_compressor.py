@@ -183,16 +183,17 @@ def cylinder():
             e.append(box((x+.5, 7, z), (x+1.5, 9, z+.4), 'band'))
     save('industrial_cylinder', e)
     # The crosshead reaches half a pixel into the central case at inward stroke.
-    # Overlap that opening and meet the cylinder cap with an 8px square bore.
+    # Overlap that opening and meet the cylinder cap with a 5px square bore.
     sleeve = []
-    for start, end, radius, material in ((-1, 1, 5.5, 'band'),
-                                          (1, 15, 4.5, 'steel'),
-                                          (15, 16, 5.5, 'frame')):
+    bore_low, bore_high = 5.5, 10.5
+    for start, end, radius, material in ((-1, 1, 4, 'band'),
+                                          (1, 15, 3, 'steel'),
+                                          (15, 16, 4, 'frame')):
         low, high = 8-radius, 8+radius
-        sleeve += [box((start, low, low), (end, high, 4), material),
-                   box((start, low, 12), (end, high, high), material),
-                   box((start, low, 4), (end, 4, 12), material, north=None, south=None),
-                   box((start, 12, 4), (end, high, 12), material, north=None, south=None)]
+        sleeve += [box((start, low, low), (end, high, bore_low), material),
+                   box((start, low, bore_high), (end, high, high), material),
+                   box((start, low, bore_low), (end, bore_low, bore_high), material, north=None, south=None),
+                   box((start, bore_high, bore_low), (end, high, bore_high), material, north=None, south=None)]
     save('opposed_guide', sleeve)
 
 
@@ -205,8 +206,8 @@ def movement():
     save('opposed_crank', crank)
     save('opposed_rod', [box((0,-1,-.875), (12,1,.875), 'frame'),
                          box((-1.5,-1.5,-1), (1.5,1.5,1), 'band')])
-    save('opposed_crosshead', [box((-2,-3,-3), (2,2,3), 'band'),
-                               box((-1.5,-1.5,-3.5), (1.5,1.5,3.5), 'steel'),
+    save('opposed_crosshead', [box((-2,-2,-2), (2,2,2), 'band'),
+                               box((-1.5,-1.5,-2.25), (1.5,1.5,2.25), 'steel'),
                                box((2,-2,-2), (3,2,2), 'band')])
     save('opposed_piston_rod', [box((3,-1.5,-1.5), (20,1.5,1.5), 'shaft')])
     save('opposed_piston', [box((-1,-4,-4), (1,4,4), 'steel')])
