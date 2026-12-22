@@ -185,9 +185,9 @@ def cylinder():
     # The crosshead reaches half a pixel into the central case at inward stroke.
     # Overlap that opening and meet the cylinder cap with an 8px square bore.
     sleeve = []
-    for start, end, radius, material in ((-1, 1, 6, 'band'),
-                                          (1, 15, 5, 'steel'),
-                                          (15, 16, 6, 'frame')):
+    for start, end, radius, material in ((-1, 1, 5.5, 'band'),
+                                          (1, 15, 4.5, 'steel'),
+                                          (15, 16, 5.5, 'frame')):
         low, high = 8-radius, 8+radius
         sleeve += [box((start, low, low), (end, high, 4), material),
                    box((start, low, 12), (end, high, high), material),
