@@ -1,16 +1,7 @@
 {
   "parent": "minecraft:block/block",
-  "textures": {
-    "painted": "create_kombinat:block/gas_compressor/painted",
-    "satin": "create_kombinat:block/gas_compressor/satin",
-    "pane": "create_kombinat:block/gas_compressor/pane",
-    "cast": "create_kombinat:block/gas_compressor/cast",
-    "steel": "create_kombinat:block/gas_compressor/steel",
-    "base": "create_kombinat:block/gas_compressor/base",
-    "particle": "create_kombinat:block/gas_compressor/painted"
-  },
-  "loader": "neoforge:obj",
-  "model": "create_kombinat:models/block/reciprocating_compressor/opposed_piston.obj",
-  "automatic_culling": false,
-  "flip_v": true
+  "textures": {"steel": "create:block/industrial_iron_block", "particle": "create:block/brass_casing"},
+  "elements": [
+    {"from": [-1, -4, -4], "to": [1, 4, 4], "faces": {"north": {"texture": "#steel", "uv": [0, 0, 2, 8]}, "south": {"texture": "#steel", "uv": [0, 0, 2, 8]}, "east": {"texture": "#steel", "uv": [0, 0, 8, 8]}, "west": {"texture": "#steel", "uv": [0, 0, 8, 8]}, "up": {"texture": "#steel", "uv": [0, 0, 2, 8]}, "down": {"texture": "#steel", "uv": [0, 0, 2, 8]}}}
+  ]
 }

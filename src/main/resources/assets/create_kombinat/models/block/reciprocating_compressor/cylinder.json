@@ -1,16 +1,10 @@
 {
   "parent": "minecraft:block/block",
-  "textures": {
-    "painted": "create_kombinat:block/gas_compressor/painted",
-    "satin": "create_kombinat:block/gas_compressor/satin",
-    "pane": "create_kombinat:block/gas_compressor/pane",
-    "cast": "create_kombinat:block/gas_compressor/cast",
-    "steel": "create_kombinat:block/gas_compressor/steel",
-    "base": "create_kombinat:block/gas_compressor/base",
-    "particle": "create_kombinat:block/gas_compressor/painted"
-  },
-  "loader": "neoforge:obj",
-  "model": "create_kombinat:models/block/reciprocating_compressor/cylinder.obj",
-  "automatic_culling": false,
-  "flip_v": true
+  "textures": {"steel": "create:block/industrial_iron_block", "copper": "create:block/engine", "particle": "create:block/brass_casing"},
+  "elements": [
+    {"from": [5, 0, 5], "to": [11, 3, 11], "faces": {"north": {"texture": "#steel", "uv": [0, 0, 6, 3]}, "south": {"texture": "#steel", "uv": [0, 0, 6, 3]}, "east": {"texture": "#steel", "uv": [0, 0, 6, 3]}, "west": {"texture": "#steel", "uv": [0, 0, 6, 3]}, "up": {"texture": "#steel", "uv": [0, 0, 6, 6]}, "down": {"texture": "#steel", "uv": [0, 0, 6, 6]}}},
+    {"from": [4, 1, 4], "to": [12, 2, 12], "faces": {"north": {"texture": "#copper", "uv": [1, 9, 5.0, 9.5]}, "south": {"texture": "#copper", "uv": [1, 9, 5.0, 9.5]}, "east": {"texture": "#copper", "uv": [1, 9, 5.0, 9.5]}, "west": {"texture": "#copper", "uv": [1, 9, 5.0, 9.5]}, "up": {"texture": "#copper", "uv": [1, 9, 5.0, 13.0]}, "down": {"texture": "#copper", "uv": [1, 9, 5.0, 13.0]}}},
+    {"from": [5, 13, 5], "to": [11, 16, 11], "faces": {"north": {"texture": "#steel", "uv": [0, 0, 6, 3]}, "south": {"texture": "#steel", "uv": [0, 0, 6, 3]}, "east": {"texture": "#steel", "uv": [0, 0, 6, 3]}, "west": {"texture": "#steel", "uv": [0, 0, 6, 3]}, "up": {"texture": "#steel", "uv": [0, 0, 6, 6]}, "down": {"texture": "#steel", "uv": [0, 0, 6, 6]}}},
+    {"from": [4, 14, 4], "to": [12, 15, 12], "faces": {"north": {"texture": "#copper", "uv": [1, 9, 5.0, 9.5]}, "south": {"texture": "#copper", "uv": [1, 9, 5.0, 9.5]}, "east": {"texture": "#copper", "uv": [1, 9, 5.0, 9.5]}, "west": {"texture": "#copper", "uv": [1, 9, 5.0, 9.5]}, "up": {"texture": "#copper", "uv": [1, 9, 5.0, 13.0]}, "down": {"texture": "#copper", "uv": [1, 9, 5.0, 13.0]}}}
+  ]
 }

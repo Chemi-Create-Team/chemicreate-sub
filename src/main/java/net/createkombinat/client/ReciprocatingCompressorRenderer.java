@@ -32,7 +32,7 @@ public class ReciprocatingCompressorRenderer extends SafeBlockEntityRenderer<Rec
     private static final PartialModel OPPOSED_CRANK = part("opposed_crank"), OPPOSED_ROD = part("opposed_rod"),
         CROSSHEAD = part("opposed_crosshead"), PISTON_ROD = part("opposed_piston_rod"),
         OPPOSED_PISTON = part("opposed_piston"), GUIDE = part("opposed_guide");
-    private static final PartialModel CYLINDER = part("industrial_cylinder"), INSTRUMENTS = part("industrial_instruments");
+    private static final PartialModel CYLINDER = part("industrial_cylinder");
     private static final double CRANK_RADIUS = .25, ROD_LENGTH = 1.5;
     private static final double OPPOSED_THROW = 2.5 / 16, OPPOSED_ROD_LENGTH = 12 / 16d;
     private static PartialModel part(String name) {
@@ -111,13 +111,9 @@ public class ReciprocatingCompressorRenderer extends SafeBlockEntityRenderer<Rec
         pose.translate(.5, 0, .5);
         pose.mulPose(Axis.YP.rotationDegrees(180 - front.toYRot()));
         pose.translate(-.5, 0, -.5);
-        if (state.getValue(ReciprocatingCompressorBlock.WINDOW) || sides != 3) {
-            CachedBuffers.partial(AllPartialModels.SHAFT, state).center().rotateZ(angle).rotateX(Mth.HALF_PI)
-                .scale(1, .875f, 1).uncenter().light(light).renderInto(pose, vertices);
-            CachedBuffers.partial(OPPOSED_CRANK, state).center().rotateZ(angle).uncenter().light(light).renderInto(pose, vertices);
-        }
-        if (bank && !state.getValue(ReciprocatingCompressorBlock.WINDOW) && level.getBlockState(centre.above()).isAir())
-            CachedBuffers.partial(INSTRUMENTS, state).light(light).renderInto(pose, vertices);
+        CachedBuffers.partial(AllPartialModels.SHAFT, state).center().rotateZ(angle).rotateX(Mth.HALF_PI)
+            .scale(1, .875f, 1).uncenter().light(light).renderInto(pose, vertices);
+        CachedBuffers.partial(OPPOSED_CRANK, state).center().rotateZ(angle).uncenter().light(light).renderInto(pose, vertices);
         for (int side = 0; side < 2; side++) {
             if ((sides & (1 << side)) == 0) continue;
             var direction = ReciprocatingCompressorBlock.cylinderSide(state, side);
