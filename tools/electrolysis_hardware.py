@@ -171,7 +171,8 @@ def generate(assets, write):
     # Open stainless frame with a recessed, riveted drive band.
     basin = assets / 'textures/block/stainless_basin'
     # Keep the shading of Create's basin, continuing bare metal across the centre badge.
-    source = create_texture('basin').crop((0,0,16,16))
+    atlas = create_texture('basin')
+    source = atlas.crop((0,0,16,16))
     for y in range(1,7):
         for x in range(5,11):
             source.putpixel((x,y),source.getpixel((x-4 if x<8 else x+4,y)))
@@ -185,6 +186,14 @@ def generate(assets, write):
         for x in range(16):
             wall.putpixel((x,y),metal(levels.index(sum(source.getpixel((x,y)))//3)))
     wall.save(basin/'foot.png')
+    # Create's upper lip is the lower-left tile. Keep its two continuous edge rails.
+    rim = atlas.crop((0,16,16,32))
+    shades = sorted({sum(c)//3 for c in rim.getdata() if any(c)})
+    for y in range(16):
+        for x in range(16):
+            value = sum(rim.getpixel((x,y)))//3
+            rim.putpixel((x,y),metal(5 + shades.index(value) if value else 3))
+    rim.save(basin/'rim.png')
     for part in ('single','start','middle','end'):
         panel = wall.copy()
         for x in range(16):
@@ -225,13 +234,15 @@ def generate(assets, write):
     band.save(directory/'head_band.png')
     raw=lambda texture,uv=None:{'texture':'#'+texture,**({'uv':uv} if uv else {})}
     textures.update({'band':path+'head_band','rim':path+'head_lid',
-                     'post':f'{MOD}:block/stainless_basin/single'})
+                     'post':f'{MOD}:block/stainless_basin/rim'})
     e=[{'from':[2,8,1],'to':[14,10,15],'faces':{side:raw('band',[0,13,12,15]) for side in SIDES}}]
     model('crosshead',e)
     e=[{'from':[0,10,0],'to':[16,16,16],'faces':{**{side:raw('band',[0,0,16,6]) for side in ('north','south','west','east')},'up':raw('rim'),'down':raw('band',[0,6,16,16])}}]
     for x in (0,14):
         for z in (0,14):
-            e.append({'from':[x,0,z],'to':[x+2,10,z+2],'faces':{side:raw('post',[0,2,2,12]) for side in ('north','south','west','east','down')}})
+            e.append({'from':[x,0,z],'to':[x+2,10,z+2],'faces':{
+                **{side:raw('post',[0,3,2,13]) for side in ('north','south','west','east')},
+                'down':raw('post',[0,0,2,2])}})
     # Exact lead-acid battery terminal geometry and texture UVs, raised to the thick head's top.
     from generate_battery_assets import terminal_model
     battery = terminal_model()

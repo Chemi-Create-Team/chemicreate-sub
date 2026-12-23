@@ -10,7 +10,7 @@
     "particle": "create_kombinat:block/electrolysis_cell/casing",
     "band": "create_kombinat:block/electrolysis_cell/head_band",
     "rim": "create_kombinat:block/electrolysis_cell/head_lid",
-    "post": "create_kombinat:block/stainless_basin/single",
+    "post": "create_kombinat:block/stainless_basin/rim",
     "0": "create_kombinat:block/accumulator"
   },
   "render_type": "minecraft:cutout",
@@ -93,45 +93,45 @@
           "texture": "#post",
           "uv": [
             0,
+            3,
             2,
-            2,
-            12
+            13
           ]
         },
         "south": {
           "texture": "#post",
           "uv": [
             0,
+            3,
             2,
-            2,
-            12
+            13
           ]
         },
         "west": {
           "texture": "#post",
           "uv": [
             0,
+            3,
             2,
-            2,
-            12
+            13
           ]
         },
         "east": {
           "texture": "#post",
           "uv": [
             0,
+            3,
             2,
-            2,
-            12
+            13
           ]
         },
         "down": {
           "texture": "#post",
           "uv": [
             0,
+            0,
             2,
-            2,
-            12
+            2
           ]
         }
       }
@@ -152,45 +152,45 @@
           "texture": "#post",
           "uv": [
             0,
+            3,
             2,
-            2,
-            12
+            13
           ]
         },
         "south": {
           "texture": "#post",
           "uv": [
             0,
+            3,
             2,
-            2,
-            12
+            13
           ]
         },
         "west": {
           "texture": "#post",
           "uv": [
             0,
+            3,
             2,
-            2,
-            12
+            13
           ]
         },
         "east": {
           "texture": "#post",
           "uv": [
             0,
+            3,
             2,
-            2,
-            12
+            13
           ]
         },
         "down": {
           "texture": "#post",
           "uv": [
             0,
+            0,
             2,
-            2,
-            12
+            2
           ]
         }
       }
@@ -211,45 +211,45 @@
           "texture": "#post",
           "uv": [
             0,
+            3,
             2,
-            2,
-            12
+            13
           ]
         },
         "south": {
           "texture": "#post",
           "uv": [
             0,
+            3,
             2,
-            2,
-            12
+            13
           ]
         },
         "west": {
           "texture": "#post",
           "uv": [
             0,
+            3,
             2,
-            2,
-            12
+            13
           ]
         },
         "east": {
           "texture": "#post",
           "uv": [
             0,
+            3,
             2,
-            2,
-            12
+            13
           ]
         },
         "down": {
           "texture": "#post",
           "uv": [
             0,
+            0,
             2,
-            2,
-            12
+            2
           ]
         }
       }
@@ -270,45 +270,45 @@
           "texture": "#post",
           "uv": [
             0,
+            3,
             2,
-            2,
-            12
+            13
           ]
         },
         "south": {
           "texture": "#post",
           "uv": [
             0,
+            3,
             2,
-            2,
-            12
+            13
           ]
         },
         "west": {
           "texture": "#post",
           "uv": [
             0,
+            3,
             2,
-            2,
-            12
+            13
           ]
         },
         "east": {
           "texture": "#post",
           "uv": [
             0,
+            3,
             2,
-            2,
-            12
+            13
           ]
         },
         "down": {
           "texture": "#post",
           "uv": [
             0,
+            0,
             2,
-            2,
-            12
+            2
           ]
         }
       }
