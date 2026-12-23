@@ -235,8 +235,25 @@ def generate(assets, write):
     raw=lambda texture,uv=None:{'texture':'#'+texture,**({'uv':uv} if uv else {})}
     textures.update({'band':path+'head_band','rim':path+'head_lid',
                      'post':f'{MOD}:block/stainless_basin/rim'})
-    e=[{'from':[2,8,1],'to':[14,10,15],'faces':{side:raw('band',[0,13,12,15]) for side in SIDES}}]
-    model('crosshead',e)
+    # Crosshead: 12x14 plate, with a separate two-pixel bevel along the bottom of the atlas.
+    steel = Image.new('RGB',(16,16),metal(4))
+    for y in range(14):
+        for x in range(12):
+            tone = 7 if 6 <= x + y//2 < 10 else 5
+            if x in (0,11) or y in (0,13):
+                tone = 8 if x == 0 or y == 0 else 3
+            steel.putpixel((x,y),metal(tone))
+    for x,tone in enumerate((5,6,7,7,8,9,9,9,8,7,7,6,6,5)):
+        steel.putpixel((x,14),metal(tone))
+        steel.putpixel((x,15),metal(tone-4))
+    steel.save(directory/'crosshead.png')
+    textures['steel'] = path+'crosshead'
+    faces = {side:raw('steel',[0,0,12,14]) for side in ('up','down')}
+    for side in ('north','south','west','east'):
+        inset = 1 if side in ('north','south') else 0
+        faces[side] = raw('steel',[inset,14,14-inset,16])
+    model('crosshead',[{'from':[2,8,1],'to':[14,10,15],'faces':faces}])
+    textures.pop('steel')
     e=[{'from':[0,10,0],'to':[16,16,16],'faces':{**{side:raw('band',[0,0,16,6]) for side in ('north','south','west','east')},'up':raw('rim'),'down':raw('band',[0,6,16,16])}}]
     for x in (0,14):
         for z in (0,14):

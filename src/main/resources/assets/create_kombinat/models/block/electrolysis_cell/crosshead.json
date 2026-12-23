@@ -10,7 +10,8 @@
     "particle": "create_kombinat:block/electrolysis_cell/casing",
     "band": "create_kombinat:block/electrolysis_cell/head_band",
     "rim": "create_kombinat:block/electrolysis_cell/head_lid",
-    "post": "create_kombinat:block/stainless_basin/rim"
+    "post": "create_kombinat:block/stainless_basin/rim",
+    "steel": "create_kombinat:block/electrolysis_cell/crosshead"
   },
   "render_type": "minecraft:cutout",
   "elements": [
@@ -26,58 +27,58 @@
         15
       ],
       "faces": {
-        "down": {
-          "texture": "#band",
+        "up": {
+          "texture": "#steel",
           "uv": [
             0,
-            13,
+            0,
             12,
-            15
+            14
           ]
         },
-        "up": {
-          "texture": "#band",
+        "down": {
+          "texture": "#steel",
           "uv": [
             0,
-            13,
+            0,
             12,
-            15
+            14
           ]
         },
         "north": {
-          "texture": "#band",
+          "texture": "#steel",
           "uv": [
-            0,
+            1,
+            14,
             13,
-            12,
-            15
+            16
           ]
         },
         "south": {
-          "texture": "#band",
+          "texture": "#steel",
           "uv": [
-            0,
+            1,
+            14,
             13,
-            12,
-            15
+            16
           ]
         },
         "west": {
-          "texture": "#band",
+          "texture": "#steel",
           "uv": [
             0,
-            13,
-            12,
-            15
+            14,
+            14,
+            16
           ]
         },
         "east": {
-          "texture": "#band",
+          "texture": "#steel",
           "uv": [
             0,
-            13,
-            12,
-            15
+            14,
+            14,
+            16
           ]
         }
       }
