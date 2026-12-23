@@ -30,6 +30,7 @@ public class ElectrolysisClient {
         net.createkombinat.client.ReactionTowerRenderer.init();
         net.createkombinat.client.ElectrolysisCellRenderer.init();
         net.createkombinat.client.ElectrodeHeadRenderer.init();
+        net.createkombinat.narrow.NarrowRenderer.init();
         net.createkombinat.client.PressureValveRenderer.init();
         net.createkombinat.client.ElectrolysisControllerRenderer.init();
         net.createkombinat.client.SmartControlPipeRenderer.init();
@@ -96,6 +97,7 @@ public class ElectrolysisClient {
         event.registerBlockEntityRenderer(net.createkombinat.registry.CEBattery.TERMINAL_ENTITY.get(), net.createkombinat.client.BatteryTerminalRenderer::new);
         event.registerBlockEntityRenderer(net.createkombinat.registry.CEElectrolysis.CELL_ENTITY.get(), net.createkombinat.client.ElectrolysisCellRenderer::new);
         event.registerBlockEntityRenderer(net.createkombinat.registry.CEElectrolysis.HEAD_ENTITY.get(), net.createkombinat.client.ElectrodeHeadRenderer::new);
+        event.registerBlockEntityRenderer(net.createkombinat.narrow.NarrowRegistry.ENTITY.get(), net.createkombinat.narrow.NarrowRenderer::new);
         event.registerBlockEntityRenderer(net.createkombinat.registry.CEPressure.VALVE_ENTITY.get(), net.createkombinat.client.PressureValveRenderer::new);
         event.registerBlockEntityRenderer(net.createkombinat.registry.CEHeating.SMART_PIPE_ENTITY.get(),net.createkombinat.client.SmartControlPipeRenderer::new);
         event.registerBlockEntityRenderer(net.createkombinat.registry.CEHeating.PANEL_ENTITY.get(),net.createkombinat.client.InstrumentPanelRenderer::new);

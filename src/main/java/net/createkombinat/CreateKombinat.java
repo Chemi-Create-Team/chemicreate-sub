@@ -21,6 +21,7 @@ public class CreateKombinat {
         net.createkombinat.registry.CEQuarry.register(modEventBus);
         container.registerConfig(net.neoforged.fml.config.ModConfig.Type.SERVER, net.createkombinat.transport.TransportConfig.SPEC);
         net.createkombinat.registry.CETransport.register(modEventBus);
+        net.createkombinat.narrow.NarrowRegistry.register(modEventBus);
         net.createkombinat.registry.CEPressure.register(modEventBus);
         net.createkombinat.registry.CEFlare.register(modEventBus);
         net.createkombinat.registry.CEGasBell.register(modEventBus);

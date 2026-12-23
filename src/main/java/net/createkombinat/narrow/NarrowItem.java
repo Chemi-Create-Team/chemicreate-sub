@@ -1,0 +1,122 @@
+package net.createkombinat.narrow;
+
+import java.util.Map;
+import net.createkombinat.CreateKombinat;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.phys.Vec3;
+
+public class NarrowItem extends BlockItem {
+    private final boolean pump;
+
+    public NarrowItem(boolean pump) {
+        super(NarrowRegistry.BLOCK.get(), new Properties());
+        this.pump = pump;
+    }
+
+    @Override public String getDescriptionId() {
+        return "item." + CreateKombinat.MOD_ID + (pump ? ".narrow_pump" : ".narrow_pipe");
+    }
+
+    @Override public void registerBlocks(Map<Block, Item> map, Item item) {
+        if (!pump) super.registerBlocks(map, item);
+    }
+
+    private static boolean outward(BlockPos pos, Vec3 location, Direction face) {
+        double coordinate = face.getAxis().choose(location.x - pos.getX(), location.y - pos.getY(), location.z - pos.getZ());
+        return face.getAxisDirection() == Direction.AxisDirection.POSITIVE ? coordinate >= .999 : coordinate <= .001;
+    }
+
+    @Override public InteractionResult useOn(UseOnContext context) {
+        Level level = context.getLevel();
+        BlockPos clicked = context.getClickedPos();
+        Direction face = context.getClickedFace();
+        Vec3 location = context.getClickLocation();
+        BlockPos target = clicked.relative(face);
+        int corner = NarrowBlock.hitCorner(target, location);
+        Direction.Axis axis = face.getAxis();
+
+        if (level.getBlockEntity(clicked) instanceof NarrowBE source) {
+            int lane = NarrowBlock.targeted(source, location);
+            boolean extension = lane >= 0 && outward(clicked, location, face)
+                && (source.mask(lane) & NarrowBE.bit(face)) != 0;
+            if (extension) {
+                int axisBit = NarrowBE.axisBit(axis);
+                corner = (source.corner(lane) & ~axisBit) | (corner & axisBit);
+            } else {
+                target = clicked;
+                corner = NarrowBlock.hitCorner(target, location);
+                for (int i = 0; i < 4; i++) {
+                    if (!source.occupied(i)) continue;
+                    for (Direction.Axis candidate : Direction.Axis.values()) {
+                        if (source.mask(i) == NarrowBE.straight(candidate)) axis = candidate;
+                    }
+                    break;
+                }
+            }
+        }
+
+        if (level.getBlockEntity(target) instanceof NarrowBE be) {
+            return addLane(context, be, corner, NarrowBE.straight(axis));
+        }
+        return super.useOn(context);
+    }
+
+    private InteractionResult addLane(UseOnContext context, NarrowBE be, int corner, int mask) {
+        Level level = context.getLevel();
+        Player player = context.getPlayer();
+        BlockPos pos = be.getBlockPos();
+        ItemStack stack = context.getItemInHand();
+        if (player != null && (!level.mayInteract(player, pos) || !player.mayUseItemAt(pos, context.getClickedFace(), stack)))
+            return InteractionResult.FAIL;
+
+        int slot = freeSlot(be, corner, mask);
+        if (slot < 0) return InteractionResult.FAIL;
+        if (!level.isClientSide) {
+            if (!be.install(slot, corner, mask, pump)) return InteractionResult.FAIL;
+            be.restoreContents(slot, stack);
+            if (player == null || !player.isCreative()) stack.shrink(1);
+        }
+        return InteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    private int freeSlot(NarrowBE be, int corner, int mask) {
+        Direction.Axis axis = Direction.Axis.Z;
+        for (Direction.Axis candidate : Direction.Axis.values()) {
+            if (mask == NarrowBE.straight(candidate)) axis = candidate;
+        }
+        int preferred = switch (axis) {
+            case X -> (corner >> 1) & 3;
+            case Y -> (corner & 1) | ((corner >> 1) & 2);
+            case Z -> corner & 3;
+        };
+        if (be.canInstall(preferred, corner, mask, pump)) return preferred;
+        for (int i = 0; i < 4; i++) {
+            if (be.canInstall(i, corner, mask, pump)) return i;
+        }
+        return -1;
+    }
+
+    @Override public InteractionResult place(BlockPlaceContext context) {
+        ItemStack original = context.getItemInHand().copy();
+        BlockPos pos = context.getClickedPos();
+        Direction.Axis axis = context.getClickedFace().getAxis();
+        int corner = NarrowBlock.hitCorner(pos, context.getClickLocation());
+        InteractionResult result = super.place(context);
+        if (result.consumesAction() && context.getLevel().getBlockEntity(pos) instanceof NarrowBE be) {
+            int mask = NarrowBE.straight(axis);
+            int slot = freeSlot(be, corner, mask);
+            if (slot >= 0 && be.install(slot, corner, mask, pump)) be.restoreContents(slot, original);
+        }
+        return result;
+    }
+}

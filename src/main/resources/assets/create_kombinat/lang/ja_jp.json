@@ -1,4 +1,9 @@
 {
+  "direction.create_kombinat.up": "上",
+  "direction.create_kombinat.down": "下",
+  "block.create_kombinat.narrow_pipe": "細径パイプ",
+  "item.create_kombinat.narrow_pipe": "細径パイプ",
+  "item.create_kombinat.narrow_pump": "細径メカニカルポンプ",
   "reactor.create_kombinat.status.temperature_delta": "温度差がありません",
   "fluid_state.create_kombinat.liquid": "液体",
   "fluid_state.create_kombinat.jei.radiator": "正面3段目に60 ℃以下の液体、（密閉式のみ）正面最下段に散水用の水を供給。開放式は補給不要。背面最下段から搬出し、底面中央からファンを駆動。それより熱い流体や蒸気は強制通風式エアクーラーか熱交換器へ。同じ種類の塔を鋼板の壁どうしで隣り合わせに置くとタンクとポートを共有し、接した面のポートは列の露出した端面に移ります。",

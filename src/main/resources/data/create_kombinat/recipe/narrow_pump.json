@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "create_kombinat:narrow_pipe"
+    },
+    {
+      "item": "create:shaft"
+    },
+    {
+      "item": "create:andesite_alloy"
+    }
+  ],
+  "result": {
+    "id": "create_kombinat:narrow_pump",
+    "count": 1
+  }
+}

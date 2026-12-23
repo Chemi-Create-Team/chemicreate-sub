@@ -1,4 +1,9 @@
 {
+  "direction.create_kombinat.up": "上",
+  "direction.create_kombinat.down": "下",
+  "block.create_kombinat.narrow_pipe": "细径管道",
+  "item.create_kombinat.narrow_pipe": "细径管道",
+  "item.create_kombinat.narrow_pump": "细径机械泵",
   "reactor.create_kombinat.status.temperature_delta": "两条入口流体没有温差",
   "fluid_state.create_kombinat.liquid": "液体",
   "fluid_state.create_kombinat.jei.radiator": "从正面第三层输入60 ℃以下的液体，（仅密闭式）从正面底层补水，开放式无需补水，从背面底层输出冷却后的流体。由底部驱动风扇。更热的流体和蒸汽请交给强制通风空冷器或换热器。同类型的塔钢板墙面相贴时共用水箱和接口，相贴面的接口会移到整排外露的端面。",

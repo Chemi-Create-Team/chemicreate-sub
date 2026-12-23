@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "create_kombinat:block/chemical/stainless",
+    "steel": "create_kombinat:block/chemical/stainless",
+    "dark": "create_kombinat:block/chemical/cast_iron",
+    "seal": "create_kombinat:block/chemical/rubber",
+    "mark": "create_kombinat:block/chemical/paint_blue",
+    "brass": "minecraft:block/gold_block"
+  },
+  "elements": []
+}

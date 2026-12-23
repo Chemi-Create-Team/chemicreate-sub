@@ -1,4 +1,9 @@
 {
+  "direction.create_kombinat.up": "Up",
+  "direction.create_kombinat.down": "Down",
+  "block.create_kombinat.narrow_pipe": "Narrow Pipe",
+  "item.create_kombinat.narrow_pipe": "Narrow Pipe",
+  "item.create_kombinat.narrow_pump": "Narrow Mechanical Pump",
   "reactor.create_kombinat.status.temperature_delta": "The inlet temperatures are equal",
   "fluid_state.create_kombinat.liquid": "Liquid",
   "fluid_state.create_kombinat.jei.radiator": "Feed liquid at up to 60 °C at the upper front, (closed tower only) spray water at the lower front, and draw cooled fluid from the lower rear. Drive the fan from below. Hotter fluid and vapour belong in the forced draft air cooler or a heat exchanger. Towers of the same type touching steel wall to steel wall share their tanks and ports; ports on a touching face disappear and reappear on the row's exposed ends.",

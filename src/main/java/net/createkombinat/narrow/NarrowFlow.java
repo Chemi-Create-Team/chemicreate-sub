@@ -1,0 +1,132 @@
+package net.createkombinat.narrow;
+
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import net.minecraft.core.Direction;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import static net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.*;
+
+public final class NarrowFlow {
+    private NarrowFlow() {}
+    private record Lane(NarrowBE be, int slot) {}
+    private static final int LIMIT = 64;
+
+    public static void register(RegisterCapabilitiesEvent event) {
+        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, NarrowRegistry.ENTITY.get(), (be, side) -> {
+            // A normal pipe has no quadrant address. Never bridge two networks on its behalf.
+            int only = -1;
+            for (int i = 0; i < 4; i++) {
+                if (!be.occupied(i) || side != null && !open(be,i,side)) continue;
+                if (only >= 0) return null;
+                only = i;
+            }
+            return only < 0 || be.pump(only) ? null : be.tanks[only];
+        });
+    }
+
+    static boolean open(NarrowBE be, int slot, Direction side) {
+        return (be.mask(slot) & 1 << side.ordinal()) != 0;
+    }
+
+    static int peer(NarrowBE other, int corner, Direction face) {
+        int transverse = 7 ^ (1 << face.getAxis().ordinal());
+        for (int i = 0; i < 4; i++)
+            if (other.occupied(i) && open(other,i,face.getOpposite())
+                && ((other.corner(i) ^ corner) & transverse) == 0) return i;
+        return -1;
+    }
+
+    private static Direction output(NarrowBE be, int i) {
+        for (var d : Direction.values())
+            if (open(be,i,d) && (d.getAxisDirection() == Direction.AxisDirection.POSITIVE)
+                == ((be.getSpeed() > 0) != be.reversed(i))) return d;
+        return null;
+    }
+
+    // Only powered pumps walk a network. Mark each individual lane, including the starting pump.
+    private static List<IFluidHandler> endpoints(NarrowBE pump, int slot, Direction face, boolean pushing) {
+        var level = pump.getLevel();
+        var queue = new ArrayDeque<Lane>();
+        var visited = new HashSet<Lane>();
+        var ports = new ArrayList<IFluidHandler>();
+        var start = new Lane(pump,slot);
+        queue.add(start);
+        visited.add(start);
+        while (!queue.isEmpty()) {
+            var lane = queue.remove();
+            var be = lane.be;
+            if (!pushing && lane != start && !be.tanks[lane.slot].isEmpty()) ports.add(be.tanks[lane.slot]);
+            for (int j=0;j<4;j++) {
+                if (j==lane.slot || be.group(j)!=be.group(lane.slot)) continue;
+                var other=new Lane(be,j);
+                if (visited.size()<LIMIT && visited.add(other)) queue.add(other);
+            }
+            for (var d : Direction.values()) {
+                if (lane == start ? d != face : !open(be,lane.slot,d)) continue;
+                var pos = be.getBlockPos().relative(d);
+                if (!level.hasChunkAt(pos)) continue;
+                if (level.getBlockEntity(pos) instanceof NarrowBE next) {
+                    int j = peer(next,be.corner(lane.slot),d);
+                    if (j < 0) continue;
+                    var target = new Lane(next,j);
+                    if (visited.size() >= LIMIT || !visited.add(target)) continue;
+                    if (next.pump(j)) {
+                        if (next.getSpeed() != 0 && pushing && output(next,j) == d) ports.add(next.tanks[j]);
+                    } else queue.add(target);
+                } else {
+                    int exits = 0;
+                    for (int j = 0; j < 4; j++) if (be.occupied(j) && open(be,j,d)) exits++;
+                    if (exits != 1) continue;
+                    var port = level.getCapability(Capabilities.FluidHandler.BLOCK,pos,d.getOpposite());
+                    if (port != null) ports.add(port);
+                }
+            }
+        }
+        return ports;
+    }
+
+    static int move(IFluidHandler from, IFluidHandler to, int limit) {
+        if (from == to || limit <= 0) return 0;
+        var sample = from.drain(limit,SIMULATE);
+        if (sample.isEmpty()) return 0;
+        int accepted = Math.min(sample.getAmount(),to.fill(sample,SIMULATE));
+        if (accepted <= 0) return 0;
+        var actual = from.drain(sample.copyWithAmount(accepted),EXECUTE);
+        if (actual.isEmpty()) return 0;
+        int sent = to.fill(actual,EXECUTE);
+        if (sent < actual.getAmount()) from.fill(actual.copyWithAmount(actual.getAmount()-sent),EXECUTE);
+        return sent;
+    }
+
+    public static void tick(NarrowBE be) {
+        float rpm = Math.abs(be.getSpeed());
+        if (!(rpm > 0)) return;
+        long time = be.getLevel().getGameTime();
+        if (((time + be.getBlockPos().asLong()) & 3) != 0) return;
+        pump(be,rpm,time);
+    }
+
+    static void pump(NarrowBE be, float rpm, long time) {
+        int amount = Math.min(250, Math.max(1, Math.round(rpm / 2)));
+        for (int i = 0; i < 4; i++) {
+            if (!be.occupied(i) || !be.pump(i)) continue;
+            var out = output(be,i);
+            if (out == null) continue;
+            var buffer = be.tanks[i];
+            if (buffer.getFluidAmount() < buffer.getCapacity())
+                transfer(endpoints(be,i,out.getOpposite(),false),buffer,false,amount,time);
+            if (!buffer.isEmpty()) transfer(endpoints(be,i,out,true),buffer,true,amount,time);
+        }
+    }
+
+    private static void transfer(List<IFluidHandler> ports, IFluidHandler tank, boolean push, int budget, long time) {
+        for (int k = 0; k < ports.size() && budget > 0; k++) {
+            var port = ports.get((int)((time / 4 + k) % ports.size()));
+            budget -= push ? move(tank,port,budget) : move(port,tank,budget);
+        }
+    }
+}
