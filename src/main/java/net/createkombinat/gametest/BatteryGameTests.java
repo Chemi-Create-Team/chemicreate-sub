@@ -45,6 +45,35 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 @GameTestHolder(CreateKombinat.MOD_ID) @PrefixGameTestTemplate(false)
 public class BatteryGameTests {
+    @GameTest(template = "test_petrochemical")
+    public static void wireBatteryToHead(GameTestHelper h) {
+        var level = h.getLevel();
+        var at = h.absolutePos(new BlockPos(3, 1, 3));
+        var owner = ElectrolysisCellGameTests.assemble(level, at, 1, Direction.NORTH);
+        var battery = at.east(2);
+        level.setBlockAndUpdate(battery, CEBattery.LEAD_ACID_TERMINAL.get().defaultBlockState());
+        var player = h.makeMockPlayer(GameType.SURVIVAL);
+        var hand = InteractionHand.MAIN_HAND;
+        var spool = new ItemStack(CEEItems.COPPER_WIRE_SPOOL.get(), 3);
+        player.setItemInHand(hand, spool);
+        var wiring = InfrastructureSavedData.load(level);
+        boolean enabled = owner.enabled();
+        for (int pin = 0; pin < 2; pin++) {
+            var source = new InWorldNode(pin, battery);
+            var target = new InWorldNode(pin, at.above());
+            for (int click = 0; click < 2; click++) {
+                boolean head = click != pin;
+                var pos = head ? at.above() : battery;
+                var hit = new BlockHitResult((head ? target : source).getPosition(level), Direction.UP, pos, false);
+                var result = level.getBlockState(pos).useItemOn(spool, level, player, hand, hit);
+                if (head) h.assertTrue(result == net.minecraft.world.ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION, "Skip plate lift");
+                spool.useOn(new UseOnContext(player, hand, hit));
+            }
+            h.assertTrue(wiring.isConnected(source, target) && owner.enabled() == enabled, "Wire without moving plates");
+        }
+        h.succeed();
+    }
+
     @GameTest(template = "test_empty", timeoutTicks = 20)
     public static void insertingAtFrontMovesTheWiredCell(GameTestHelper h) {
         var level = h.getLevel();

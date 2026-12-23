@@ -114,11 +114,26 @@ public class ElectrodeHeadBlock extends Block implements IBE<ElectrodeHeadBlockE
         if (level.getBlockEntity(pos.below()) instanceof net.createkombinat.block.entity.ElectrolysisCellBlockEntity cell) cell.invalidateMachine();
     }
 
+    private boolean hitsTerminal(BlockState state, Level level, BlockPos pos, BlockHitResult hit) {
+        Vec3 local = hit.getLocation().subtract(Vec3.atLowerCornerOf(pos));
+        for (Vec3 node : getNodePositions(level, pos, state).values()) {
+            if (Math.abs(local.x - node.x) <= .125001 && Math.abs(local.z - node.z) <= .125001
+                && Math.abs(local.y - node.y) <= .062501) return true;
+        }
+        return false;
+    }
+
     @Override protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
-        return level.getBlockEntity(pos) instanceof ElectrodeHeadBlockEntity head ? head.use(stack, player) : ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        if (hitsTerminal(state, level, pos, hit)) return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
+        if (!(level.getBlockEntity(pos) instanceof ElectrodeHeadBlockEntity head)) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        var result = head.use(stack, player);
+        // Unhandled items must reach Item.useOn without triggering the empty-hand lift.
+        return !stack.isEmpty() && result == ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION
+            ? ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION : result;
     }
 
     @Override protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+        if (hitsTerminal(state, level, pos, hit)) return InteractionResult.PASS;
         if (!(level.getBlockEntity(pos) instanceof ElectrodeHeadBlockEntity head)) return InteractionResult.PASS;
         var result = head.use(ItemStack.EMPTY, player);
         return result.consumesAction() ? InteractionResult.sidedSuccess(level.isClientSide) : InteractionResult.PASS;
