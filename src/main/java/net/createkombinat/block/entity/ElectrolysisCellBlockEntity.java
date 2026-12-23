@@ -114,8 +114,13 @@ public class ElectrolysisCellBlockEntity extends SmartBlockEntity implements IHa
 
     public IFluidHandler port(Direction side) {
         return LiveMachinePorts.fluid(this, new IFluidHandler() {
-            @Override public int getTanks() { return !exposed(side) ? 0 : channel(side) < 0 ? 4 : channel(side) == 3 ? 2 : 1; }
-            private int index(int tank) { return channel(side) < 0 ? tank : channel(side) == 3 ? tank == 0 ? 0 : 3 : channel(side); }
+            @Override public int getTanks() { return !exposed(side) ? 0 : channel(side) < 0 ? 4 : channel(side) == 3 || channel(side) == 1 ? 2 : 1; }
+            private int index(int tank) {
+                int port = channel(side);
+                if (port < 0) return tank;
+                if (tank == 1) return 3;
+                return port == 3 ? 0 : port;
+            }
             @Override public FluidStack getFluidInTank(int tank) {
                 if (tank < 0 || tank >= getTanks()) return FluidStack.EMPTY;
                 FluidStack total = FluidStack.EMPTY;
@@ -147,6 +152,8 @@ public class ElectrolysisCellBlockEntity extends SmartBlockEntity implements IHa
             private FluidStack drain(FluidStack resource, int maximum, FluidAction action) {
                 int channel = channel(side);
                 if (!exposed(side) || maximum <= 0) return FluidStack.EMPTY;
+                // Never send liquid into an unfiltered hydrogen line.
+                if (channel == 1 && !resource.isEmpty() && getFluidInTank(1).is(resource.getFluid())) channel = 3;
                 if (channel < 0) channel = 3;
                 FluidStack result = FluidStack.EMPTY;
                 for (var cell : members()) {

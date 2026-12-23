@@ -30,6 +30,8 @@ public class ElectrolysisControllerRenderer  {
         var display = ElectrolysisDisplayState.sample(owner, AnimationTickHolder.getRenderTime(be.getLevel()));
         pose.pushPose();pose.translate(.5, 0, .5);
         pose.mulPose(Axis.YP.rotationDegrees(180 - net.createkombinat.block.ElectrodeHeadBlock.endFace(state).toYRot()));pose.translate(-.5, 0, -.5);
+        // Leave the lid clear for the posts and keep both meters on the basin end face.
+        pose.translate(0, -1, 0);
         {
             CachedBuffers.partial(METERS, state).light(light).renderInto(pose, buffers.getBuffer(RenderType.solid()));
             needle(pose, buffers, state, 4.5f, 10.6f, .94f, -50 + 100 * display.value(VOLTS), 2.65f, light);

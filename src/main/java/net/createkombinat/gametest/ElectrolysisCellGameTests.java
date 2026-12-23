@@ -114,6 +114,23 @@ public class ElectrolysisCellGameTests {
     }
 
     @GameTest(template = "test_petrochemical")
+    public static void brineProductsUseTwoSidesWithoutMixing(GameTestHelper h) {
+        var owner = one(h);
+        feed(owner, new FluidStack(CEChlorAlkali.BRINE.get(), 200));
+        run(owner, 100, 400);
+        var cell = owner.cells().getFirst();
+        var cathode = cell.port(Direction.WEST);
+        var anode = cell.port(Direction.EAST);
+        var soda = cathode.getFluidInTank(1);
+        h.assertTrue(soda.is(CEChlorAlkali.CAUSTIC_SODA.get()) && !soda.isEmpty(), "Cathode exposes soda");
+        h.assertTrue(anode.drain(soda, SIMULATE).isEmpty() && cathode.drain(soda, SIMULATE).getAmount() == owner.stored(3), "Filtered preview");
+        h.assertTrue(cathode.drain(1000, EXECUTE).is(CEFluids.HYDROGEN_GAS.get()) && cathode.drain(1000, EXECUTE).isEmpty(), "Gas pipe never draws liquid");
+        h.assertTrue(anode.drain(1000, EXECUTE).is(CEChlorAlkali.CHLORINE.get()), "Separate chlorine outlet");
+        h.assertTrue(cathode.drain(soda, EXECUTE).getAmount() == soda.getAmount() && owner.stored(3) == 0, "Extract soda exactly once");
+        h.succeed();
+    }
+
+    @GameTest(template = "test_petrochemical")
     public static void sulfurousAcidSplitsIntoHydrogenAndSulfuricAcidOnLessPower(GameTestHelper h) {
         var owner = one(h);
         h.assertTrue(feed(owner, new FluidStack(CESharedChemicals.SULFUROUS_ACID.get(), 200)) == 200, "Input accepts sulfurous acid");

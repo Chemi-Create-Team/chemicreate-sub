@@ -13,8 +13,6 @@ QUADRANTS = {'steel': (0, 0), 'brass': (8, 0), 'black': (0, 8), 'iron': (8, 8)}
 TILES = ('casing', 'top', 'plate', 'inner', 'panel')
 # Connected sheets hold one 16px tile per combination of joined edges; a tile index is the sum of these bits.
 UP, DOWN, LEFT, RIGHT = 1, 2, 4, 8
-# The panel's terminals are Electro Energetics' connector at this scale; ElectrolysisControllerBlock sets the wire nodes to match.
-TERMINAL_SCALE = 2 / 3
 GRID = {'casing': 4, 'top': 4}
 MONO = '/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf'
 DETAIL = 4
@@ -261,31 +259,27 @@ def generate(assets, write):
         for x in (2,13):cube(e,[x,1,0],[x+1,3,16],'brass')
         model('plates_'+str(count),e)
     for stale in ('hatch','hatch_north','hatch_south','hatch_both'):(assets/f'models/block/electrolysis_cell/{stale}.json').unlink(missing_ok=True)
-    # The electrode head of a Z-oriented stack, turned a quarter for X, drawn like Create's mechanical mixer: an andesite-cased gearbox
-    # on top whose press-top lid the spindle passes through, standing on four andesite posts on the cell rim, with glass between the posts
-    # so the gas stays in while the plates show. The end panes stand half a pixel in, so the panes of two joined heads do not share a
-    # plane.
     raw=lambda texture,uv=None:{'texture':'#'+texture,**({'uv':uv} if uv else {})}
-    textures.update({'glass':'minecraft:block/glass','mixer':'create:block/mixer_base_side','lid':'create:block/mechanical_press_top',
-                     'andesite':'create:block/andesite_casing','press':'create:block/mechanical_press_head','pole':'create:block/mechanical_press_pole'})
-    # The crosshead the plates hang from, like the head of Create's press, and its rod, built like the pole of Create's mechanical mixer:
-    # it runs up through the gearbox around the spindle and out of the lid, so it rises and sinks above the head as the plates move. It
-    # is drawn in the plates' frame, half a block up so the model stays within its bounds: its plate sits on top of the plates' lugs.
-    e=[{'from':[2,8,1],'to':[14,10,15],'faces':{side:raw('press') for side in SIDES}}]
-    for y0,y1,v0,v1,top in ((10,20,6,16,False),(20,28,0,8,True)):
-        e.append({'from':[5.995,y0,6],'to':[10.005,y1,10],'faces':{'east':raw('pole',[6,v0,10,v1]),'west':raw('pole',[6,v0,10,v1]),**({'up':raw('pole',[11,1,15,5])} if top else {})}})
-        for z0,cap in ((5,[10,5,16,6]),(10,[10,0,16,1])):
-            e.append({'from':[5,y0,z0],'to':[11,y1,z0+1],'faces':{'north':raw('pole',[0,v0,6,v1]),'south':raw('pole',[0,v0,6,v1]),'east':raw('pole',[0,v0,1,v1]),
-                      'west':raw('pole',[5,v0,6,v1]),**({'up':raw('pole',cap)} if top else {})}})
-    model('crosshead',e)
-    e=[{'from':[0,10,0],'to':[16,16,16],'faces':{**{side:raw('mixer') for side in ('north','south','west','east')},'up':raw('lid'),'down':raw('andesite')}}]
-    for x in (0,14):
-        for z in (0,14):e.append({'from':[x,0,z],'to':[x+2,10,z+2],'faces':{side:raw('andesite',[0,6,2,16]) for side in ('north','south','west','east','down')}})
-        e.append({'from':[x+.5,0,2],'to':[x+1.5,10,14],'faces':{'west':raw('glass',[0,0,12,10]),'east':raw('glass',[0,0,12,10])}})
-    for z in (.5,14.5):e.append({'from':[2,0,z],'to':[14,10,z+1],'faces':{'north':raw('glass',[0,0,12,10]),'south':raw('glass',[0,0,12,10])}})
-    model('head',e)
-    for key in ('glass','mixer','lid','andesite','press','pole'):textures.pop(key)
-    (assets/'models/block/electrolysis_cell/head_terminal.json').unlink(missing_ok=True)
+    textures['lid'] = f'{MOD}:block/stainless_basin/rim'
+    lid = {'from':[0,0,0], 'to':[16,2,16], 'faces':{side:raw('lid') for side in SIDES}}
+    model('head', [lid])
+    textures.pop('lid')
+
+    # Use the exact posts of the lead-acid battery, with their original atlas UVs.
+    from generate_battery_assets import terminal_model
+    battery = terminal_model()
+    posts = battery['elements'][-2:]
+    for post in posts:
+        for key in ('from', 'to'):
+            post[key][1] -= 9
+        post['rotation']['origin'][1] -= 9
+    textures['0'] = battery['textures']['0']
+    model('head_terminal', posts)
+    textures['lid'] = f'{MOD}:block/stainless_basin/rim'
+    model('head_item', [lid, *posts])
+    textures.pop('lid')
+    textures.pop('0')
+    (assets/'models/block/electrolysis_cell/crosshead.json').unlink(missing_ok=True)
     write(assets/'blockstates/electrolysis_electrode_head.json',{'variants':{f'axis={axis}':
         {'model':f'{MOD}:block/electrolysis_cell/head',**({'y':90} if axis=='x' else {})} for axis in ('x','z')}})
     e=[];cube(e,[0,0,0],[1,1,1],'porcelain');model('bubble',e)
@@ -295,14 +289,5 @@ def generate(assets, write):
     e=[]
     for x0,y0,x1,y1 in ((1,8,8,15),(8,8,15,15)):
         front_box(e,x0,y0,x1,y1,.7,'black',{'texture':'#panel','uv':[x0,16-y1,x1,16-y0]})
-    # The stack's two power terminals stand on top: Electro Energetics' own connector, its stem, two discs and the cap the wires
-    # attach to, with its texture, at two thirds of its size over each quarter of the top.
-    sides=('north','south','west','east');textures['connector']='electroenergetics:block/connector'
-    for x in (4,12):
-        # Each part as the connector draws it about its own centre line, from its base: half width, bottom, top.
-        for half,y0,y1,side,top in ((1,0,6,[14,0,16,6],None),(3,.5,2.5,[0,6,6,8],[0,9,6,15]),(3,3.5,5.5,[0,6,6,8],[0,9,6,15]),(2,6,10,[0,2,4,6],[4,2,8,6])):
-            r=half*TERMINAL_SCALE
-            e.append({'from':[x-r,16+y0*TERMINAL_SCALE,8-r],'to':[x+r,16+y1*TERMINAL_SCALE,8+r],'faces':{**{f:{'texture':'#connector','uv':side} for f in sides},
-                      **({'up':{'texture':'#connector','uv':top},'down':{'texture':'#connector','uv':top}} if top else {})}})
     model('meters',e)
-    write(assets/'models/item/electrolysis_electrode_head.json',{'parent':f'{MOD}:block/electrolysis_cell/head'})
+    write(assets/'models/item/electrolysis_electrode_head.json',{'parent':f'{MOD}:block/electrolysis_cell/head_item'})

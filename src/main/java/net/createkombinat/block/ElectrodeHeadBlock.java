@@ -25,6 +25,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -36,17 +37,29 @@ import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class ElectrodeHeadBlock extends Block implements IBE<ElectrodeHeadBlockEntity>, IWrenchable, ElectricalDeviceBlock<ElectrolysisCellDevice> {
     public static final EnumProperty<Direction.Axis> AXIS = BlockStateProperties.HORIZONTAL_AXIS;
 
-    private static final NodeConfigurator NODES = new NodeConfigurator.Builder().add(4, 16 + 8 * 2 / 3f, 8).add(12, 16 + 8 * 2 / 3f, 8).simple(Direction.NORTH);
+    private static final NodeConfigurator NODES = new NodeConfigurator.Builder().add(4, 3, 8).add(12, 3, 8).simple(Direction.NORTH);
+
+    private static final VoxelShape LID = box(0, 0, 0, 16, 2, 16);
+    private static final VoxelShape TERMINALS_Z = Shapes.or(LID, box(2, 2, 6, 6, 4, 10), box(10, 2, 6, 14, 4, 10));
+    private static final VoxelShape TERMINALS_X = Shapes.or(LID, box(6, 2, 2, 10, 4, 6), box(6, 2, 10, 10, 4, 14));
+
+    @Override protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        if (!isEnd(level, pos, state)) return LID;
+        return state.getValue(AXIS) == Direction.Axis.X ? TERMINALS_X : TERMINALS_Z;
+    }
 
     public static Direction endFace(BlockState state) {
         return state.getValue(AXIS) == Direction.Axis.X ? Direction.WEST : Direction.NORTH;
     }
 
-    private boolean isEnd(Level level, BlockPos pos, BlockState state) {
+    public static boolean isEnd(BlockGetter level, BlockPos pos, BlockState state) {
         var next = level.getBlockState(pos.below().relative(endFace(state)));
         return !next.is(CEElectrolysis.CELL.get()) || next.getValue(ElectrolysisCellBlock.AXIS) != state.getValue(AXIS);
     }
