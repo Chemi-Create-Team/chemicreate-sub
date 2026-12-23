@@ -35,8 +35,12 @@ public class CoolerRadiatorBlock extends KineticBlock implements IBE<net.createk
         super(properties);
         registerDefaultState(defaultBlockState().setValue(BODY,false).setValue(PORT,false).setValue(SECTION,Section.NONE).setValue(FACING,Direction.SOUTH).setValue(DRIVE,false).setValue(OUTLET,false).setValue(CELL_X,1).setValue(CELL_Z,1));
     }
+    public static BlockPos layerCenter(BlockPos pos, BlockState state) {
+        return pos.offset(1-state.getValue(CELL_X),0,1-state.getValue(CELL_Z));
+    }
+
     public static BlockPos base(BlockPos pos, BlockState state) {
-        return pos.offset(1-state.getValue(CELL_X), 1-state.getValue(SECTION).ordinal(), 1-state.getValue(CELL_Z));
+        return layerCenter(pos,state).below(state.getValue(SECTION).ordinal()-1);
     }
 
     public static BlockState body(BlockState state, Direction front, BlockPos offset) {
@@ -50,18 +54,20 @@ public class CoolerRadiatorBlock extends KineticBlock implements IBE<net.createk
     }
 
     @Override public void onRemove(BlockState state, Level level, BlockPos pos, BlockState next, boolean moved) {
+        if (!level.isClientSide && !next.is(this) && state.getValue(BODY)
+            && level.getBlockEntity(pos) instanceof net.createkombinat.block.entity.RadiatorBlockEntity radiator)
+            radiator.bodyRemoved();
         super.onRemove(state,level,pos,next,moved);
         if (level.isClientSide || next.is(this) || !state.getValue(BODY)) return;
-        var center=base(pos,state);
-        // Removing a peripheral part delegates teardown to the base. Only the initial break yields loot.
+        var center=layerCenter(pos,state);
         if (!pos.equals(center)) {
             var root=level.getBlockState(center);
-            if (root.is(this) && root.getValue(BODY) && base(center,root).equals(center)) level.removeBlock(center,false);
+            if (root.is(this) && root.getValue(BODY) && layerCenter(center,root).equals(center)) level.removeBlock(center,false);
             return;
         }
-        for (var at : BlockPos.betweenClosed(center.offset(-1,0,-1),center.offset(1,2,1))) {
+        for (var at : BlockPos.betweenClosed(center.offset(-1,0,-1),center.offset(1,0,1))) {
             var part=level.getBlockState(at);
-            if (part.is(this) && part.getValue(BODY) && base(at,part).equals(center)) level.removeBlock(at.immutable(),false);
+            if (part.is(this) && part.getValue(BODY) && layerCenter(at,part).equals(center)) level.removeBlock(at.immutable(),false);
         }
     }
 

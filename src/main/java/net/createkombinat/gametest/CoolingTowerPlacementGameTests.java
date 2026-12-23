@@ -32,39 +32,66 @@ public class CoolingTowerPlacementGameTests {
 
     private static void check(GameTestHelper h, CoolerRadiatorBlock tower) {
         var base=new BlockPos(4,2,4);
-        var corner=base.offset(1,2,1);
+        var corner=base.offset(1,0,1);
         var player=h.makeMockPlayer(GameType.SURVIVAL);
         player.setYRot(Direction.SOUTH.toYRot());
-        var stack=new ItemStack(tower,3);
+        var stack=new ItemStack(tower,8);
         player.setItemInHand(InteractionHand.MAIN_HAND,stack);
         h.setBlock(base.below(),Blocks.STONE);
         h.setBlock(corner,Blocks.STONE);
-        h.assertTrue(!place(h,player,base.below(),Direction.UP) && stack.getCount()==3 && h.getBlockState(base).isAir(),"Blocked corner rejects the entire tower");
+        h.assertTrue(!place(h,player,base.below(),Direction.UP) && stack.getCount()==8 && h.getBlockState(base).isAir(),"Blocked corner rejects the entire layer");
         h.setBlock(corner,Blocks.AIR);
-        h.assertTrue(place(h,player,base.below(),Direction.UP) && stack.getCount()==2,"One item places a complete tower");
+        h.setBlock(corner.above(),Blocks.STONE);
+        h.assertTrue(place(h,player,base.below(),Direction.UP) && stack.getCount()==7,"One item places only the bottom layer");
         var root=(RadiatorBlockEntity)h.getBlockEntity(base);
+        var front=h.getBlockState(base).getValue(CoolerRadiatorBlock.FACING);
         root.lazyTick();
-        for (var pos:BlockPos.betweenClosed(base.offset(-1,0,-1),corner)) {
+        h.assertTrue(root.owner()==null && h.getBlockState(base.above()).isAir(),"Bottom layer alone is inactive");
+        h.assertTrue(!place(h,player,corner,Direction.UP) && stack.getCount()==7 && h.getBlockState(base.above()).isAir(),"Obstructed stacking consumes nothing");
+        h.setBlock(corner.above(),Blocks.AIR);
+        player.setYRot(Direction.EAST.toYRot());
+        h.assertTrue(place(h,player,corner,Direction.UP) && stack.getCount()==6,"Click any corner to stack the middle");
+        root.lazyTick();
+        h.assertTrue(root.owner()==null && h.getBlockState(base.above(2)).isAir(),"Two layers are inactive");
+        h.assertTrue(place(h,player,corner.above(),Direction.UP) && stack.getCount()==5,"Stack the third layer");
+        for (var pos:BlockPos.betweenClosed(base.offset(-1,0,-1),corner.above(2))) {
             var part=h.getBlockState(pos);
             h.assertTrue(part.is(tower) && part.getValue(CoolerRadiatorBlock.BODY) && CoolerRadiatorBlock.base(pos,part).equals(base),"Body before fan at "+pos);
         }
+        h.assertTrue(h.getBlockState(base.above(2)).getValue(CoolerRadiatorBlock.FACING)==front,"Stacking keeps facing");
+        root.lazyTick();
         h.assertTrue(root.owner()==null && h.getBlockState(base.above(3)).isAir(),"The fan is separate");
-        player.setYRot(Direction.EAST.toYRot());
-        h.assertTrue(place(h,player,corner,Direction.EAST) && stack.getCount()==1,"Clicking a corner snaps the next body");
-        h.assertTrue(CoolerRadiatorBlock.joinsShell(h.getBlockState(base.east()),h.getBlockState(base.east(2)),Direction.EAST),"Snapped facing and height");
+        h.assertTrue(place(h,player,corner.above(),Direction.EAST) && stack.getCount()==4,"Clicking a side snaps a layer at the same height");
+        h.assertTrue(CoolerRadiatorBlock.joinsShell(h.getBlockState(base.east().above()),h.getBlockState(base.east(2).above()),Direction.EAST),"Snapped facing and height");
         player.setItemInHand(InteractionHand.MAIN_HAND,CEProcessBlocks.SHROUDED_COOLING_FAN.toStack());
-        h.assertTrue(place(h,player,base.above(2),Direction.UP),"Existing shrouded fan fits");
+        h.assertTrue(place(h,player,corner.above(2),Direction.UP),"Shrouded fan fits when clicking a top corner");
         root.lazyTick();
         h.assertTrue(root.owner()==root,"Fan activates the tower");
-        h.setBlock(base.above(3),Blocks.AIR);
-        root.lazyTick();
-        h.assertTrue(root.owner()==null && h.getBlockState(corner).getValue(CoolerRadiatorBlock.SECTION)==CoolerRadiatorBlock.Section.TOP,"Body remains after fan removal");
-        h.getLevel().destroyBlock(h.absolutePos(corner),true);
-        for (var pos:BlockPos.betweenClosed(base.offset(-1,0,-1),corner))
-            h.assertTrue(h.getBlockState(pos).isAir() && h.getBlockState(pos.east(3)).is(tower),"Only the selected body breaks");
+
+        player.setItemInHand(InteractionHand.MAIN_HAND,stack);
+        for (int y:new int[]{1,0,2}) {
+            var broken=corner.above(y);
+            h.getLevel().destroyBlock(h.absolutePos(broken),true);
+            for (var pos:BlockPos.betweenClosed(base.offset(-1,0,-1),corner.above(2))) {
+                var state=h.getBlockState(pos);
+                if (pos.getY()==base.getY()+y)
+                    h.assertTrue(state.isAir(),"Only the selected layer breaks at "+pos);
+                else h.assertTrue(state.is(tower) && state.getValue(CoolerRadiatorBlock.BODY)
+                    && CoolerRadiatorBlock.base(pos,state).equals(base),"Other layers keep their formed-style states at "+pos);
+            }
+            h.assertTrue(h.getBlockState(base.east(3).above()).is(tower),"Adjacent layer survives");
+            h.assertTrue(h.getBlockState(base.above(3)).is(CEProcessBlocks.COOLING_FAN.get()),"Fan survives");
+            var remaining=(RadiatorBlockEntity)h.getBlockEntity(base.above(y==0 ? 1 : 0));
+            remaining.lazyTick();
+            h.assertTrue(remaining.owner()==null && remaining.port(null)==null,"Incomplete tower is inactive");
+            h.assertTrue(place(h,player,y==0 ? base.below() : broken.below(),Direction.UP),"Rebuild missing layer");
+            root=(RadiatorBlockEntity)h.getBlockEntity(base);
+            root.lazyTick();
+            h.assertTrue(root.owner()==root,"Rebuilt tower activates");
+        }
         int count=h.getLevel().getEntitiesOfClass(ItemEntity.class,new AABB(h.absolutePos(corner)).inflate(4)).stream()
             .map(ItemEntity::getItem).filter(item->item.is(tower.asItem())).mapToInt(ItemStack::getCount).sum();
-        h.assertTrue(count==1,"Expected one tower drop, got "+count);
+        h.assertTrue(count==3 && stack.getCount()==1,"Each broken layer drops and consumes one item, got "+count);
         h.succeed();
     }
 

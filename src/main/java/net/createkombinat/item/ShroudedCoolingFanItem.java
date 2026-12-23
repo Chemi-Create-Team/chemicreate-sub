@@ -1,8 +1,10 @@
 package net.createkombinat.item;
 
 import net.createkombinat.block.CoolingFanShroudBlock;
+import net.createkombinat.block.CoolerRadiatorBlock;
 import net.createkombinat.registry.CEProcessBlocks;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -22,11 +24,16 @@ public class ShroudedCoolingFanItem extends Item {
         Level level=use.getLevel();
         var player=use.getPlayer();
         BlockPos hub=context.getClickedPos();
+        var clicked=level.getBlockState(use.getClickedPos());
+        if (use.getClickedFace()==Direction.UP && clicked.getBlock() instanceof CoolerRadiatorBlock
+            && clicked.getValue(CoolerRadiatorBlock.BODY)) {
+            hub=CoolerRadiatorBlock.layerCenter(use.getClickedPos(),clicked).above();
+        }
         BlockState fan=CEProcessBlocks.COOLING_FAN.get().defaultBlockState();
         for (int dx=-1;dx<=1;dx++) for (int dz=-1;dz<=1;dz++) {
             BlockPos pos=hub.offset(dx,0,dz);
-            if (!level.isInWorldBounds(pos) || !level.getBlockState(pos).canBeReplaced() || !level.isUnobstructed(fan,pos,player==null ? CollisionContext.empty() : CollisionContext.of(player))
-                || player!=null && !level.mayInteract(player,pos)) return InteractionResult.FAIL;
+            if (!level.isInWorldBounds(pos) || !level.hasChunkAt(pos) || !level.getWorldBorder().isWithinBounds(pos) || !level.getBlockState(pos).canBeReplaced() || !level.isUnobstructed(fan,pos,player==null ? CollisionContext.empty() : CollisionContext.of(player))
+                || player!=null && (!level.mayInteract(player,pos) || !player.mayUseItemAt(pos,use.getClickedFace(),use.getItemInHand()))) return InteractionResult.FAIL;
         }
         if (!level.isClientSide) {
             for (int dx=-1;dx<=1;dx++) for (int dz=-1;dz<=1;dz++)

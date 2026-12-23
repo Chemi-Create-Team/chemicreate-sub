@@ -71,9 +71,12 @@ public final class PlantPonderScenes {
             BlockPos target = new BlockPos(step.target()[0], step.target()[1], step.target()[2]);
             if (step.reveal() != null && (extension == null || !extension.ownsReveal())) {
                 int[] box = step.reveal();
-                if (tutorial.id().equals("module_cooling") && step.key().equals("step_0"))
-                    scene.world().showSection(util.select().fromTo(box[0], box[1], box[2], box[3], box[4], box[5]), Direction.DOWN);
-                else PonderText.build(scene, util, box[0], box[1], box[2], box[3], box[4], box[5], Direction.DOWN);
+                if (tutorial.id().equals("module_cooling") && step.key().equals("step_0")) {
+                    for (int y=box[1];y<=box[4];y++) {
+                        scene.world().showSection(util.select().fromTo(box[0], y, box[2], box[3], y, box[5]), Direction.DOWN);
+                        scene.idle(10);
+                    }
+                } else PonderText.build(scene, util, box[0], box[1], box[2], box[3], box[4], box[5], Direction.DOWN);
                 scene.idle(15);
             }
             if (step.replace() != null) {

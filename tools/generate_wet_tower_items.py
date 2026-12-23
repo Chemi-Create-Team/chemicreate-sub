@@ -1,4 +1,4 @@
-"""Assemble inventory models of the two complete wet cooling tower bodies."""
+"""Assemble inventory models of one base layer of each wet cooling tower."""
 import argparse
 import json
 from pathlib import Path
@@ -17,8 +17,6 @@ def turn(point, quarter):
     return [x, y, z]
 
 
-
-
 def item_model(open_tower):
     textures = {'particle': 'create_kombinat:block/fin_fan/wet_end_sheet'}
     elements = []
@@ -30,7 +28,7 @@ def item_model(open_tower):
         def position(point):
             x, y, z = turn(point, quarter)
             return [8 + (x + 16 * cx - 8) * SCALE,
-                    8 + (y + 16 * cy - 24) * SCALE,
+                    8 + (y + 16 * cy - 8) * SCALE,
                     8 + (z + 16 * cz - 8) * SCALE]
 
         for element in model['elements']:
@@ -78,17 +76,9 @@ def item_model(open_tower):
                 if not exposed:
                     continue
                 add('intake_base', (x, 0, z), quarter)
-                add('intake_cap', (x, 2, z), quarter)
-                for y in range(3):
-                    name = ('end_sill' if y == 0 else 'end_sheet') if quarter % 2 == 0 else (
-                        'intake_sill' if y == 0 else 'intake_full')
-                    add(name, (x, y, z), quarter)
+                add('end_sill' if quarter % 2 == 0 else 'intake_sill', (x, 0, z), quarter)
 
-    tiers = ('open_sump', 'open_riser', 'open_shower') if open_tower else (
-        'sump_riser', 'process_bundle', 'spray_header')
-    for y, name in enumerate(tiers):
-        add(name, (0, y, 0))
-    add('central_port', (0, 2, 1))
+    add('open_sump' if open_tower else 'sump_riser')
     add('central_port', (0, 0, -1), 2)
     if not open_tower:
         add('water_port', (0, 0, 1))
@@ -100,7 +90,7 @@ def item_model(open_tower):
         'textures': textures,
         'elements': elements,
         'display': {
-            'gui': {'rotation': [38, 45, 0], 'scale': [.60, .60, .60]},
+            'gui': {'rotation': [30, 45, 0], 'scale': [.70, .70, .70]},
             'ground': {'translation': [0, 3, 0], 'scale': [.25, .25, .25]},
             'fixed': {'scale': [.5, .5, .5]},
             'firstperson_righthand': {'rotation': [0, 45, 0], 'scale': [.4, .4, .4]},
@@ -110,7 +100,7 @@ def item_model(open_tower):
 
 
 def serialize(model):
-    # Keep each element on one line; the closed tower has over a thousand coil faces.
+    # Keep each element on one line.
     elements = model.pop('elements')
     header = json.dumps(model, indent=2)
     return header[:-2] + ',\n  "elements": [\n' + ',\n'.join(

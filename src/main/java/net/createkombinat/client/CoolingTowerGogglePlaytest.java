@@ -89,14 +89,17 @@ public final class CoolingTowerGogglePlaytest {
                         BlockPos pos = POSITIONS.get(i);
                         if (!level.isEmptyBlock(pos) || level.isEmptyBlock(pos.below()))
                             throw new IllegalStateException("Expected empty ground at " + pos);
-                        ItemStack stack = new ItemStack(tower(i));
+                        ItemStack stack = new ItemStack(tower(i), 3);
                         if (!(stack.getItem() instanceof BlockItem item))
                             throw new IllegalStateException("Missing tower BlockItem: " + stack);
                         player.setItemInHand(InteractionHand.MAIN_HAND, stack);
-                        var hit = new BlockHitResult(Vec3.atBottomCenterOf(pos), Direction.UP, pos.below(), false);
-                        if (!item.place(new BlockPlaceContext(player, InteractionHand.MAIN_HAND, stack, hit)).consumesAction()
-                            || !level.getBlockState(pos).is(tower(i)) || !(level.getBlockEntity(pos) instanceof RadiatorBlockEntity))
-                            throw new IllegalStateException("Cooling tower placement failed at " + pos);
+                        for (int layer = 0; layer < 3; layer++) {
+                            var at = pos.above(layer);
+                            var hit = new BlockHitResult(Vec3.atBottomCenterOf(at), Direction.UP, at.below(), false);
+                            if (!item.place(new BlockPlaceContext(player, InteractionHand.MAIN_HAND, stack, hit)).consumesAction()
+                                || !level.getBlockState(at).is(tower(i)) || !(level.getBlockEntity(at) instanceof RadiatorBlockEntity))
+                                throw new IllegalStateException("Cooling tower layer placement failed at " + at);
+                        }
                     }
                     player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
                     placed = true;

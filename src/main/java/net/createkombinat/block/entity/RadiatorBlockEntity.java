@@ -123,6 +123,10 @@ public class RadiatorBlockEntity extends KineticBlockEntity implements GoggleSpe
         if (root!=null && root.containsPart(pos) && level.hasChunkAt(pos)
             && !level.getBlockState(pos).is(root.expectedPart(root.worldPosition,pos))) root.clearCell();
     }
+    public void bodyRemoved() {
+        var root=owner();
+        if (root!=null) root.clearCell();
+    }
     private boolean cell(BlockPos fan) {
         if (!level.hasChunkAt(fan) || !level.getBlockState(fan).is(CEProcessBlocks.COOLING_FAN.get())) return false;
         BlockPos base=fan.below(3);
@@ -153,19 +157,23 @@ public class RadiatorBlockEntity extends KineticBlockEntity implements GoggleSpe
         var state=getBlockState();
         var loose=state.getBlock().defaultBlockState().setValue(CoolerRadiatorBlock.FACING,state.getValue(CoolerRadiatorBlock.FACING));
         if (state.getValue(CoolerRadiatorBlock.BODY)) {
-            var base=CoolerRadiatorBlock.base(worldPosition,state);
-            if (!chunksLoaded(base)) return;
-            var root=level.getBlockState(base);
-            if (!root.is(state.getBlock()) || !root.getValue(CoolerRadiatorBlock.BODY)) return;
-            loose=CoolerRadiatorBlock.body(state,root.getValue(CoolerRadiatorBlock.FACING),worldPosition.subtract(base));
+            var center=CoolerRadiatorBlock.layerCenter(worldPosition,state);
+            if (!chunksLoaded(center)) return;
+            var layer=level.getBlockState(center);
+            var front=layer.is(state.getBlock()) && layer.getValue(CoolerRadiatorBlock.BODY)
+                ? layer.getValue(CoolerRadiatorBlock.FACING) : state.getValue(CoolerRadiatorBlock.OUTLET)
+                    ? state.getValue(CoolerRadiatorBlock.FACING).getOpposite() : state.getValue(CoolerRadiatorBlock.FACING);
+            loose=CoolerRadiatorBlock.body(state,front,worldPosition.subtract(CoolerRadiatorBlock.base(worldPosition,state)));
         }
         if (controller==null && state==loose) return;
         controller=null;
         savedClaim=false;
         legacyFront=null;
-        KineticBlockEntity.switchToBlockState(level,worldPosition,loose);
-        level.invalidateCapabilities(worldPosition);
-        if (state.getValue(CoolerRadiatorBlock.PORT)) loose.updateNeighbourShapes(level,worldPosition,Block.UPDATE_ALL);
+        if (level.getBlockState(worldPosition).is(state.getBlock())) {
+            KineticBlockEntity.switchToBlockState(level,worldPosition,loose);
+            level.invalidateCapabilities(worldPosition);
+            if (state.getValue(CoolerRadiatorBlock.PORT)) loose.updateNeighbourShapes(level,worldPosition,Block.UPDATE_ALL);
+        }
         setChanged();
         sendData();
     }
