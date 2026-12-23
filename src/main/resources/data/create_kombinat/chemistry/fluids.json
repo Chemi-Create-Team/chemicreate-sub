@@ -56,6 +56,11 @@
     "formula": "CO",
     "hazards": []
   },
+  "saline_caustic_soda": {
+    "formula": "NaOH + NaCl + H₂O",
+    "hazards": [],
+    "aqueous": true
+  },
   "caustic_soda_solution": {
     "formula": "NaOH + H₂O",
     "hazards": [],

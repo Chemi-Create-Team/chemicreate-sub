@@ -3,6 +3,7 @@ package net.createkombinat.compat.electro;
 import com.george_vi.electroenergetics.devices.device.DevicesSavedData;
 import com.george_vi.electroenergetics.devices.device.SimulatedDeviceType;
 import com.george_vi.electroenergetics.foundation.device.SimpleElectricalDevice;
+import com.george_vi.electroenergetics.foundation.nodes.InWorldNode;
 import com.george_vi.electroenergetics.simulation.BridgeCollector;
 import com.george_vi.electroenergetics.simulation.SimulationResults;
 import net.createkombinat.block.entity.ElectrolysisControllerBlockEntity;
@@ -24,6 +25,8 @@ public class ElectrolysisCellDevice extends SimpleElectricalDevice {
     }
     @Override public void postTick(SimulationResults results) {
         var owner = owner();
-        if (owner != null) owner.supply(level.getGameTime(), resistance, resistance > 0 ? results.getVoltageAtSqr(pos, 0, 1) : 0);
+        if (owner == null) return;
+        if (resistance > 0) owner.polarity(results.getVoltageAt(new InWorldNode(0, pos), new InWorldNode(1, pos)));
+        owner.supply(level.getGameTime(), resistance, resistance > 0 ? results.getVoltageAtSqr(pos, 0, 1) : 0);
     }
 }

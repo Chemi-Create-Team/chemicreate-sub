@@ -82,8 +82,7 @@ public class ElectrolysisCellBlock extends Block implements IBE<ElectrolysisCell
     }
 
     private boolean joins(BlockState state, BlockState next, Direction direction) {
-        return next.is(this) && direction.getAxis() == state.getValue(AXIS) && next.getValue(AXIS) == state.getValue(AXIS)
-            || direction == Direction.UP && next.is(CEElectrolysis.HEAD.get()) && next.getValue(ElectrodeHeadBlock.AXIS) == state.getValue(AXIS);
+        return direction == Direction.UP && next.is(CEElectrolysis.HEAD.get()) && next.getValue(ElectrodeHeadBlock.AXIS) == state.getValue(AXIS);
     }
 
     @Override protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState previous, boolean moving) {
@@ -99,7 +98,7 @@ public class ElectrolysisCellBlock extends Block implements IBE<ElectrolysisCell
 
     @Override protected BlockState updateShape(BlockState state, Direction side, BlockState other, LevelAccessor level, BlockPos pos, BlockPos otherPos) {
         var updated = state.setValue(JOIN.get(side.ordinal()), joins(state, other, side));
-        if ((state != updated || side.getAxis() == state.getValue(AXIS))
+        if (state != updated
             && level.getBlockEntity(pos) instanceof ElectrolysisCellBlockEntity cell) {
             cell.invalidateMachine();
             if (level instanceof Level world) world.invalidateCapabilities(pos);

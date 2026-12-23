@@ -44,6 +44,7 @@ public final class CEChlorAlkali {
 
     public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> BRINE = stream("brine", 0xCCD8E8EC);
     public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> CHLORINE = stream("chlorine", 0xCC9EC41C);
+    public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> SALINE_SODA = stream("saline_caustic_soda", 0xDDE0E8DC);
     public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> CAUSTIC_SODA = stream("caustic_soda_solution", 0xDDE8EEF0);
     public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> HYDROGEN_CHLORIDE = stream("hydrogen_chloride", 0x88E0E8E0);
     public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> HYDROCHLORIC_ACID = stream("hydrochloric_acid", 0xCCE6EED0);

@@ -138,15 +138,25 @@ public final class NitricPlantIntegrationGameTests {
     private static int electrolyse(GameTestHelper helper, ThermalFluidTank hydrogen, ThermalFluidTank oxygen) {
         var level = helper.getLevel();
         var owner = ElectrolysisCellGameTests.assemble(level, helper.absolutePos(new BlockPos(2, 2, 20)), 3, Direction.NORTH);
-        ElectrolysisCellGameTests.load(owner, 40);
-        owner.setRunning(true);ElectrolysisCellGameTests.lower(owner);
-        var low = (ElectrolysisCellBlockEntity)level.getBlockEntity(owner.structure().minimum());var high = low;
-        var h2port = low.port(Direction.WEST);var o2port = high.port(Direction.EAST);
+        var heads = new ElectrodeHeadBlockEntity[3];
+        for (int i = 0; i < heads.length; i++) {
+            var head = (ElectrodeHeadBlockEntity) level.getBlockEntity(owner.getBlockPos().south(i));
+            heads[i] = head;
+            head.validate();
+            ElectrolysisCellGameTests.load(head, i == 2 ? 8 : 16);
+            head.setRunning(true);
+            ElectrolysisCellGameTests.lower(head);
+        }
         int ticks = HYDROGEN / 80, waterFed = 0;
         for (int tick = 0; tick < ticks; tick++) {
-            waterFed += ElectrolysisCellGameTests.feed(owner, new FluidStack(Fluids.WATER, 120));
-            ElectrolysisCellGameTests.run(owner, 1, 400);
-            helper.assertTrue(hydrogen.fill(h2port.drain(80, EXECUTE), EXECUTE) == 80 && oxygen.fill(o2port.drain(40, EXECUTE), EXECUTE) == 40, "Forty paid plate cycles give exactly 80 mB H2 and 40 mB O2");
+            for (var head : heads) {
+                int plates = head.plates();
+                waterFed += ElectrolysisCellGameTests.feed(head, new FluidStack(Fluids.WATER, plates * 3));
+                ElectrolysisCellGameTests.run(head, 1, 400);
+                var cell = head.cells().getFirst();
+                helper.assertTrue(hydrogen.fill(cell.narrowPort(Direction.WEST, 2).drain(plates * 2, EXECUTE), EXECUTE) == plates * 2
+                    && oxygen.fill(cell.narrowPort(Direction.EAST, 3).drain(plates, EXECUTE), EXECUTE) == plates, "Independent cell gas ledger");
+            }
         }
         helper.assertTrue(waterFed == HYDROGEN * 3 / 2, "Electrolysis water ledger closes");return ticks;
     }

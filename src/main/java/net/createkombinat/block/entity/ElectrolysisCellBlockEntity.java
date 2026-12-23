@@ -63,32 +63,31 @@ public class ElectrolysisCellBlockEntity extends SmartBlockEntity implements IHa
             ? ItemInteractionResult.sidedSuccess(level.isClientSide) : ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
     }
 
-    private List<ElectrolysisCellBlockEntity> members() {
+    @Override public void initialize() {
+        super.initialize();
+        if (level == null || level.isClientSide) return;
+        var state = getBlockState();
+        for (var side : Direction.Plane.HORIZONTAL)
+            state = state.setValue(ElectrolysisCellBlock.JOIN.get(side.ordinal()), false);
+        if (state != getBlockState()) level.setBlockAndUpdate(worldPosition, state);
+    }
+
+    private int gasChannel(Direction side, int corner) {
+        if (side == null || !side.getAxis().isHorizontal() || (corner & 2) == 0) return 3;
         var owner = controller();
-        return owner != null && owner.intact() ? owner.cells() : List.of(this);
-    }
-    /**
-     * Feed fills and drains through the bottom; the sides across the row give the cathode gas on the low side and the anode gas on the
-     * high side, as the plates alternate inside; the faces along the row take feed and give soda or recovered acid.
-     */
-    private int channel(Direction side) {
-        if (side == null) return -1;
-        if (side == Direction.DOWN) return 0;
-        if (side == Direction.UP || side.getAxis() == getBlockState().getValue(ElectrolysisCellBlock.AXIS)) return 3;
-        return side.getAxisDirection() == Direction.AxisDirection.NEGATIVE ? 1 : 2;
+        if (owner == null) return -1;
+        var head = (net.createkombinat.block.ElectrodeHeadBlock) owner.getBlockState().getBlock();
+        var node = head.getNodePosition(level, owner.getBlockPos(), owner.getBlockState(), 0);
+        boolean x = getBlockState().getValue(ElectrolysisCellBlock.AXIS) == Direction.Axis.Z;
+        boolean high = (x ? node.x : node.z) > .5;
+        boolean nearZero = ((corner & (x ? 1 : 4)) != 0) == high;
+        return nearZero == owner.positiveAtZero() ? 2 : 1;
     }
 
-    private boolean exposed(Direction side) {
-        if (side == null) return true;
-        if (getBlockState().getValue(ElectrolysisCellBlock.JOIN.get(side.ordinal()))) return false;
-        if (level == null || side.getAxis() != getBlockState().getValue(ElectrolysisCellBlock.AXIS)) return true;
-        var adjacent = worldPosition.relative(side);
-        return level.hasChunkAt(adjacent);
-    }
-
-    public Component outletTooltip(Direction side) {
-        if (side == null || !exposed(side)) return null;
-        int channel = channel(side);
+    public Component outletTooltip(Direction side, int corner) {
+        if (side == null) return null;
+        int channel = gasChannel(side, corner);
+        if (channel < 0) return null;
         var owner = controller();
         var feed = owner == null ? tanks.getFirst().getFluid() : owner.fluid(0);
         var recipe = ElectrolysisProcess.of(feed);
@@ -100,7 +99,7 @@ public class ElectrolysisCellBlockEntity extends SmartBlockEntity implements IHa
             var fluid = switch (channel) {
                 case 1 -> recipe.cathode();
                 case 2 -> recipe.anode();
-                default -> recipe.soda() > 0 ? CEChlorAlkali.CAUSTIC_SODA.get() : recipe.recovered();
+                default -> recipe.soda() > 0 ? CEChlorAlkali.SALINE_SODA.get() : recipe.recovered();
             };
             product = fluid == Fluids.EMPTY ? Component.translatable("electrolysis.port.no_product") : fluid.getFluidType().getDescription();
         }
@@ -112,69 +111,36 @@ public class ElectrolysisCellBlockEntity extends SmartBlockEntity implements IHa
         }, product);
     }
 
-    public IFluidHandler port(Direction side) {
+    public IFluidHandler port(Direction side) { return narrowPort(side, 0); }
+
+    public IFluidHandler narrowPort(Direction side, int corner) {
         return LiveMachinePorts.fluid(this, new IFluidHandler() {
-            @Override public int getTanks() { return !exposed(side) ? 0 : channel(side) < 0 ? 4 : channel(side) == 3 || channel(side) == 1 ? 2 : 1; }
-            private int index(int tank) {
-                int port = channel(side);
-                if (port < 0) return tank;
-                if (tank == 1) return 3;
-                return port == 3 ? 0 : port;
-            }
+            private int outlet() { return gasChannel(side, corner); }
+            @Override public int getTanks() { return outlet() < 0 ? 1 : 2; }
             @Override public FluidStack getFluidInTank(int tank) {
                 if (tank < 0 || tank >= getTanks()) return FluidStack.EMPTY;
-                FluidStack total = FluidStack.EMPTY;
-                for (var member : members()) {
-                    var stored = member.tanks.get(index(tank)).getFluid();
-                    if (stored.isEmpty()) continue;
-                    if (total.isEmpty()) total = stored.copy();
-                    else if (net.createkombinat.thermal.FluidThermal.compatible(total, stored)) total = net.createkombinat.thermal.FluidThermal.mix(total, stored, stored.getAmount());
-                }
-                return total;
+                return tanks.get(tank == 0 ? 0 : outlet()).getFluid().copy();
             }
-            @Override public int getTankCapacity(int tank) { return tank >= 0 && tank < getTanks() ? members().size() * CAPACITY : 0; }
+            @Override public int getTankCapacity(int tank) { return tank >= 0 && tank < getTanks() ? CAPACITY : 0; }
             @Override public boolean isFluidValid(int tank, FluidStack fluid) {
-                return tank >= 0 && tank < getTanks() && index(tank) == 0 && ElectrolysisProcess.of(fluid) != null;
+                return tank == 0 && ElectrolysisProcess.of(fluid) != null;
             }
             @Override public int fill(FluidStack resource, FluidAction action) {
-                int channel = channel(side);
-                if (!exposed(side) || resource.isEmpty() || channel == 1 || channel == 2 || ElectrolysisProcess.of(resource) == null) return 0;
-                var cells = members();
-                for (var cell : cells) if (!cell.tanks.getFirst().isEmpty() && !cell.tanks.getFirst().getFluid().is(resource.getFluid())) return 0;
-                int left = resource.getAmount();
-                for (var cell : cells) left -= cell.tanks.getFirst().fill(resource.copyWithAmount(left), action);
-                return resource.getAmount() - left;
+                return isFluidValid(0, resource) ? tanks.getFirst().fill(resource, action) : 0;
             }
             @Override public FluidStack drain(FluidStack resource, FluidAction action) {
-                return drain(resource, resource.getAmount(), action);
+                int channel = outlet();
+                return channel < 0 ? FluidStack.EMPTY : tanks.get(channel).drain(resource, action);
             }
-            @Override public FluidStack drain(int maximum, FluidAction action) { return drain(FluidStack.EMPTY, maximum, action); }
-            private FluidStack drain(FluidStack resource, int maximum, FluidAction action) {
-                int channel = channel(side);
-                if (!exposed(side) || maximum <= 0) return FluidStack.EMPTY;
-                // Never send liquid into an unfiltered hydrogen line.
-                if (channel == 1 && !resource.isEmpty() && getFluidInTank(1).is(resource.getFluid())) channel = 3;
-                if (channel < 0) channel = 3;
-                FluidStack result = FluidStack.EMPTY;
-                for (var cell : members()) {
-                    var tank = cell.tanks.get(channel);
-                    var request = result.isEmpty() ? resource : result;
-                    var taken = request.isEmpty() ? tank.drain(maximum, action) : tank.drain(request.copyWithAmount(maximum), action);
-                    if (taken.isEmpty()) continue;
-                    if (result.isEmpty()) result = taken.copy();
-                    else result = net.createkombinat.thermal.FluidThermal.mix(result, taken, taken.getAmount());
-                    maximum -= taken.getAmount();
-                    if (maximum == 0) break;
-                }
-                return result;
+            @Override public FluidStack drain(int maximum, FluidAction action) {
+                int channel = outlet();
+                return channel < 0 ? FluidStack.EMPTY : tanks.get(channel).drain(maximum, action);
             }
         });
     }
 
     public static void registerCapabilities(RegisterCapabilitiesEvent event) {
-        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, CEElectrolysis.CELL_ENTITY.get(), (cell, side) ->
-            !cell.exposed(side) ? null
-                : net.createkombinat.mixture.GasMixturePort.both(cell.port(side), cell.controller()));
+        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, CEElectrolysis.CELL_ENTITY.get(), ElectrolysisCellBlockEntity::port);
     }
 
     public void writeContents(CompoundTag tag, HolderLookup.Provider lookup) {
@@ -191,7 +157,7 @@ public class ElectrolysisCellBlockEntity extends SmartBlockEntity implements IHa
             tanks.get(index).readFromNBT(lookup, tag.getCompound("Tank" + index));
             if (tanks.get(index).getFluidAmount() > CAPACITY) tanks.get(index).setFluid(tanks.get(index).getFluid().copyWithAmount(CAPACITY));
         }
-        controller = tag.contains("Controller") ? BlockPos.of(tag.getLong("Controller")) : null;
+        controller = worldPosition.above();
     }
     @Override public boolean addToGoggleTooltip(List<Component> tooltip, boolean sneaking) {
         if (controller() == null) tooltip.add(Component.translatable("electrolysis.status.structure"));

@@ -1,0 +1,21 @@
+{
+  "type": "create:mixing",
+  "heat_requirement": "heated",
+  "ingredients": [
+    {
+      "type": "neoforge:single",
+      "amount": 625,
+      "fluid": "create_kombinat:saline_caustic_soda"
+    }
+  ],
+  "results": [
+    {
+      "id": "create_kombinat:caustic_soda_solution",
+      "amount": 500
+    },
+    {
+      "id": "create_kombinat:salt",
+      "chance": 0.5
+    }
+  ]
+}

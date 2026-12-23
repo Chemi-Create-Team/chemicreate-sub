@@ -197,10 +197,10 @@ public class CreateKombinatJeiPlugin implements IModPlugin {
         registration.addRecipes(type("cell_electrolysis"), List.of(
             PlantProcess.fluids(List.of(f(Fluids.WATER, ElectrolysisProcess.WATER_PER_PLATE * ticks)), List.of(f(CEFluids.HYDROGEN_GAS.get(), 2 * ticks), f(CEFluids.OXYGEN_GAS.get(), ticks)), note("electrolysis", ticks, energy)),
             PlantProcess.fluids(List.of(f(CEChlorAlkali.BRINE.get(), ElectrolysisProcess.BRINE_PER_PLATE * ticks)), List.of(f(CEFluids.HYDROGEN_GAS.get(), ticks), f(CEChlorAlkali.CHLORINE.get(), ticks),
-                f(CEChlorAlkali.CAUSTIC_SODA.get(), ElectrolysisProcess.SODA_PER_PLATE * ticks)), note("electrolysis_brine", ticks, energy)),
+                f(CEChlorAlkali.SALINE_SODA.get(), ElectrolysisProcess.SODA_PER_PLATE * ticks)), note("electrolysis_brine", ticks, energy)),
             new PlantProcess(List.of(List.of(CEItems.ASBESTOS.toStack())), List.of(f(CEChlorAlkali.BRINE.get(), ElectrolysisProcess.BRINE_PER_PLATE * diaphragmTicks)), List.of(), List.of(),
                 List.of(f(CEFluids.HYDROGEN_GAS.get(), diaphragmTicks), f(CEChlorAlkali.CHLORINE.get(), diaphragmTicks),
-                    f(CEChlorAlkali.CAUSTIC_SODA.get(), ElectrolysisProcess.SODA_PER_PLATE * diaphragmTicks * 5 / 4)), note("electrolysis_brine_diaphragm", diaphragmTicks, diaphragmEnergy)),
+                    f(CEChlorAlkali.SALINE_SODA.get(), ElectrolysisProcess.SODA_PER_PLATE * diaphragmTicks * 5 / 4)), note("electrolysis_brine_diaphragm", diaphragmTicks, diaphragmEnergy)),
             PlantProcess.fluids(List.of(f(CESharedChemicals.SULFUROUS_ACID.get(), ElectrolysisProcess.SULFUROUS_PER_PLATE * ticks)), List.of(f(CEFluids.HYDROGEN_GAS.get(), ticks), f(CESharedChemicals.SULFURIC_ACID.get(), ticks)),
                 note("electrolysis_sulfurous", ticks, Math.round(ticks * ElectrolysisProcess.SULFUROUS_JOULES_PER_PLATE / 1000)))));
         registration.addRecipes(type("solar_salt"), List.of(new PlantProcess(List.of(), List.of(f(Fluids.WATER, TankCasingBlockEntity.WATER_PER_SALT)), List.of(),

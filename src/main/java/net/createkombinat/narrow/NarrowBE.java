@@ -261,6 +261,7 @@ public class NarrowBE extends KineticBlockEntity {
         if (!outer(corner(slot),face)) return false;
         BlockPos pos = worldPosition.relative(face);
         if (!level.hasChunkAt(pos) || level.getBlockEntity(pos) instanceof NarrowBE) return false;
+        if (level.getBlockEntity(pos) instanceof net.createkombinat.block.entity.ElectrolysisCellBlockEntity) return true;
         for (int j=0;j<CELLS;j++)
             if (j!=slot && occupied(j) && boundary(j,face)) return false;
         return level.getCapability(net.neoforged.neoforge.capabilities.Capabilities.FluidHandler.BLOCK,pos,face.getOpposite())!=null;

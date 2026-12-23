@@ -25,18 +25,20 @@ public class ChlorAlkaliGameTests {
     private record BrineRun(int soda, int asbestos) { }
 
     private static BrineRun runBrine(GameTestHelper h, BlockPos origin, boolean diaphragm) {
-        var owner = ElectrolysisCellGameTests.assemble(h.getLevel(), h.absolutePos(origin), 2, Direction.NORTH);
-        ElectrolysisCellGameTests.load(owner, 32);
+        var owner = ElectrolysisCellGameTests.assemble(h.getLevel(), h.absolutePos(origin), 1, Direction.NORTH);
+        ElectrolysisCellGameTests.load(owner, 16);
         var membrane = owner.heads().getFirst();
         if (diaphragm) membrane.electrodes.insertItem(2, CEItems.ASBESTOS.toStack(), false);
         owner.setRunning(true);ElectrolysisCellGameTests.lower(owner);
-        int supplied = 0, soda = 0;
-        for (int tick = 0; tick < 300; tick++) {
+        int supplied = 0, soda = 0, chlorine = 0, hydrogen = 0;
+        for (int tick = 0; tick < 400; tick++) {
             supplied += ElectrolysisCellGameTests.feed(owner, new FluidStack(CEChlorAlkali.BRINE.get(), 10000 - supplied));
             ElectrolysisCellGameTests.run(owner, 1, 400);
+            hydrogen += owner.cells().getFirst().narrowPort(Direction.WEST, 2).drain(1000, EXECUTE).getAmount();
+            chlorine += owner.cells().getFirst().narrowPort(Direction.EAST, 3).drain(1000, EXECUTE).getAmount();
             for (var cell : owner.cells()) soda += cell.tanks.get(3).drain(Integer.MAX_VALUE, EXECUTE).getAmount();
         }
-        h.assertTrue(supplied == 10000 && owner.stored(1) == 5000 && owner.stored(2) == 5000, "10000 mB brine conserves both gases");
+        h.assertTrue(supplied == 10000 && hydrogen == 5000 && chlorine == 5000, "10000 mB brine conserves both gases");
         return new BrineRun(soda, membrane.electrodes.getStackInSlot(2).getCount());
     }
 

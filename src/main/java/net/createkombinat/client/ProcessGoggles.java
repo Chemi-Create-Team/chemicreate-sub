@@ -65,7 +65,11 @@ public final class ProcessGoggles {
             && onBlock.getBlockPos().equals(source.getBlockPos()) ? onBlock.getDirection() : null;
         appendSummary(source, lines, sneaking, face);
         var outlet = switch (source) {
-            case ElectrolysisCellBlockEntity cell -> cell.outletTooltip(face);
+            case ElectrolysisCellBlockEntity cell -> {
+                if (face == null) yield null;
+                var local = hit.getLocation().subtract(net.minecraft.world.phys.Vec3.atLowerCornerOf(cell.getBlockPos()));
+                yield cell.outletTooltip(face, (local.x >= .5 ? 1 : 0) | (local.y >= .5 ? 2 : 0) | (local.z >= .5 ? 4 : 0));
+            }
             case ElectrodeHeadBlockEntity head -> head.outletTooltip(face);
             default -> null;
         };

@@ -190,7 +190,7 @@ public class ElectrolysisControllerBlockEntity extends SmartBlockEntity implemen
         return !(fill(1, new FluidStack(recipe.cathode(), cycles * recipe.cathodeAmount()), false) < cycles * recipe.cathodeAmount()
             || recipe.anodeGas() && fill(2, new FluidStack(recipe.anode(), cycles), false) < cycles
             || recipe.recoveredAmount() > 0 && fill(3, new FluidStack(recipe.recovered(), cycles * recipe.recoveredAmount()), false) < cycles * recipe.recoveredAmount()
-            || recipe.soda() > 0 && fill(3, new FluidStack(CEChlorAlkali.CAUSTIC_SODA.get(), cycles * recipe.soda() + membrane(cycles * recipe.input(), false, head)), false)
+            || recipe.soda() > 0 && fill(3, new FluidStack(CEChlorAlkali.SALINE_SODA.get(), cycles * recipe.soda() + membrane(cycles * recipe.input(), false, head)), false)
                 < cycles * recipe.soda() + membrane(cycles * recipe.input(), false, head));
     }
     private boolean metalProducts(ElectrolysisProcess recipe, int cycles, boolean execute, ElectrodeHeadBlockEntity head) {
@@ -204,6 +204,17 @@ public class ElectrolysisControllerBlockEntity extends SmartBlockEntity implemen
         double work = Math.min(ElectrolysisProcess.BUFFER_JOULES / 2, ElectrolysisProcess.work(Math.min(cycles, head.plates() * owner.limit / 100d), head.nickel()));
         work = Math.min(work, ElectrolysisProcess.BUFFER_JOULES - joules);
         return work > 1e-9 ? 400 * 400 / (work * 20) : 0;
+    }
+
+    private boolean positiveAtZero;
+
+    public boolean positiveAtZero() { return positiveAtZero; }
+
+    public void polarity(double voltage) {
+        if (!Double.isFinite(voltage) || Math.abs(voltage) < 1e-6 || positiveAtZero == (voltage > 0)) return;
+        positiveAtZero = voltage > 0;
+        setChanged();
+        sendData();
     }
 
     public void supply(long time, double resistance, double voltageSquared) {
@@ -275,7 +286,7 @@ public class ElectrolysisControllerBlockEntity extends SmartBlockEntity implemen
             fill(1, new FluidStack(recipe.cathode(), cycles * recipe.cathodeAmount()), true);
             if (recipe.anodeGas()) fill(2, new FluidStack(recipe.anode(), cycles), true);
             if (recipe.recoveredAmount() > 0) fill(3, new FluidStack(recipe.recovered(), cycles * recipe.recoveredAmount()), true);
-            if (soda > 0) fill(3, new FluidStack(CEChlorAlkali.CAUSTIC_SODA.get(), soda), true);
+            if (soda > 0) fill(3, new FluidStack(CEChlorAlkali.SALINE_SODA.get(), soda), true);
         }
         electrical.joules = Math.max(0, electrical.joules - usedWork);
         electrical.localRunning = cycles;
@@ -330,6 +341,7 @@ public class ElectrolysisControllerBlockEntity extends SmartBlockEntity implemen
     @Override protected void write(CompoundTag tag, HolderLookup.Provider lookup, boolean clientPacket) {
         super.write(tag, lookup, clientPacket);
         if (controller != null) tag.putLong("Controller", controller.asLong());
+        tag.putBoolean("PositiveAtZero", positiveAtZero);
         tag.putBoolean("Enabled", enabled);tag.putInt("Limit", limit);tag.putDouble("HeadJoules", joules);tag.putDouble("Consumed", consumed);
         if (!clientPacket) return;
         tag.putInt("LocalRunning", localRunning);tag.putString("Status", status);tag.putInt("Running", running);tag.putInt("Plates", plates);tag.putInt("Nickel", nickel);
@@ -340,7 +352,8 @@ public class ElectrolysisControllerBlockEntity extends SmartBlockEntity implemen
 
     @Override protected void read(CompoundTag tag, HolderLookup.Provider lookup, boolean clientPacket) {
         super.read(tag, lookup, clientPacket);
-        controller = tag.contains("Controller") ? BlockPos.of(tag.getLong("Controller")) : null;
+        controller = worldPosition;
+        positiveAtZero = tag.getBoolean("PositiveAtZero");
         enabled = tag.getBoolean("Enabled") && !tag.getBoolean("EmergencyStop");limit = tag.contains("Limit") ? Math.clamp(tag.getInt("Limit"), 1, 100) : 100;
         // Legacy Joules represented pooled row credit. Only the new per-head field can be spent.
         double saved = tag.getDouble("HeadJoules"), total = tag.getDouble("Consumed");

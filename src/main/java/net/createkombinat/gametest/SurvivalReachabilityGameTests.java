@@ -138,7 +138,7 @@ public final class SurvivalReachabilityGameTests {
                 if (recipe.electrowinning()) { changed |= items.add(recipe.metal());changed |= fluids.add(recipe.recovered());continue; }
                 changed |= fluids.add(recipe.cathode());
                 if (recipe.anodeGas()) changed |= fluids.add(recipe.anode());
-                if (recipe.soda() > 0) changed |= fluids.add(CEChlorAlkali.CAUSTIC_SODA.get());
+                if (recipe.soda() > 0) changed |= fluids.add(CEChlorAlkali.SALINE_SODA.get());
             }
         }
         if (has(items, "stainless_steel_pipe") && items.contains(com.simibubi.create.AllBlocks.NOZZLE.asItem())

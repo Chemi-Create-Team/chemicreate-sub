@@ -77,7 +77,7 @@ public class ElectrolysisCellGameTests {
     }
 
     @GameTest(template = "test_petrochemical")
-    public static void stainlessBasinJoinsThroughItsFoot(GameTestHelper h) {
+    public static void stainlessBasinsKeepSeparateWalls(GameTestHelper h) {
         var level = h.getLevel();
         var pos = h.absolutePos(new BlockPos(2, 1, 2));
         for (var side : new Direction[]{Direction.EAST, Direction.SOUTH}) {
@@ -88,8 +88,8 @@ public class ElectrolysisCellGameTests {
             h.assertTrue(!end.toAabbs().stream().anyMatch(box -> box.contains(x, .05, z)), "Single foot is inset");
             level.setBlockAndUpdate(pos.relative(side), basin);
             var joined = level.getBlockState(pos).getShape(level, pos);
-            h.assertTrue(joined.toAabbs().stream().anyMatch(box -> box.contains(x, .05, z)), "The base reaches the adjoining basin");
-            h.assertTrue(joined.toAabbs().stream().noneMatch(box -> box.contains(x, .7, z)), "No internal wall");
+            h.assertTrue(joined.toAabbs().stream().noneMatch(box -> box.contains(x, .05, z)), "Separate bases");
+            h.assertTrue(joined.toAabbs().stream().anyMatch(box -> box.contains(x, .7, z)), "Separate walls");
             level.removeBlock(pos.relative(side), false);
             h.assertTrue(level.getBlockState(pos).getShape(level, pos).toAabbs().stream().anyMatch(box -> box.contains(x, .7, z)), "End wall returns");
             level.removeBlock(pos, false);
@@ -106,7 +106,7 @@ public class ElectrolysisCellGameTests {
         h.assertTrue(owner.stored(0) == 0 && owner.stored(1) == 200 && owner.stored(2) == 100 && Math.abs(owner.consumed() - 5000) < .001,
             "100 powered ticks conserve the 300:200:100 fluid ledger and 5000 J");
         var cell = (ElectrolysisCellBlockEntity) h.getLevel().getBlockEntity(owner.structure().minimum());
-        var cathode = cell.port(Direction.WEST);var anode = cell.port(Direction.EAST);
+        var cathode = cell.narrowPort(Direction.WEST, 2);var anode = cell.narrowPort(Direction.EAST, 3);
         h.assertTrue(cathode.drain(50, SIMULATE).getAmount() == 50 && owner.stored(1) == 200, "Preview is read only");
         h.assertTrue(cathode.drain(new FluidStack(CEFluids.OXYGEN_GAS.get(), 10), EXECUTE).isEmpty(), "Gas identities remain separate");
         h.assertTrue(cathode.drain(100, EXECUTE).is(CEFluids.HYDROGEN_GAS.get()) && anode.drain(100, EXECUTE).is(CEFluids.OXYGEN_GAS.get()), "Exposed top sides export the correct gas");
@@ -119,14 +119,22 @@ public class ElectrolysisCellGameTests {
         feed(owner, new FluidStack(CEChlorAlkali.BRINE.get(), 200));
         run(owner, 100, 400);
         var cell = owner.cells().getFirst();
-        var cathode = cell.port(Direction.WEST);
-        var anode = cell.port(Direction.EAST);
-        var soda = cathode.getFluidInTank(1);
-        h.assertTrue(soda.is(CEChlorAlkali.CAUSTIC_SODA.get()) && !soda.isEmpty(), "Cathode exposes soda");
-        h.assertTrue(anode.drain(soda, SIMULATE).isEmpty() && cathode.drain(soda, SIMULATE).getAmount() == owner.stored(3), "Filtered preview");
+        var cathode = cell.narrowPort(Direction.WEST, 2);
+        var anode = cell.narrowPort(Direction.EAST, 3);
+        var liquid = cell.port(Direction.SOUTH);
+        var soda = liquid.getFluidInTank(1);
+        h.assertTrue(soda.is(CEChlorAlkali.SALINE_SODA.get()), "Brine remains in the liquor");
+        for (var side : Direction.values()) {
+            h.assertTrue(cell.port(side).fill(new FluidStack(CEChlorAlkali.BRINE.get(), 10), SIMULATE) == 10, "Feed from " + side);
+            h.assertTrue(cell.port(side).drain(500, SIMULATE).is(CEChlorAlkali.SALINE_SODA.get()), "Liquid only");
+        }
+        h.assertTrue(anode.drain(soda, SIMULATE).isEmpty() && cathode.drain(soda, SIMULATE).isEmpty(), "Upper gas outlets");
+        owner.polarity(400);
+        h.assertTrue(cathode.drain(1, SIMULATE).is(CEChlorAlkali.CHLORINE.get()) && anode.drain(1, SIMULATE).is(CEFluids.HYDROGEN_GAS.get()), "Reversing voltage swaps outlets");
+        owner.polarity(-400);
         h.assertTrue(cathode.drain(1000, EXECUTE).is(CEFluids.HYDROGEN_GAS.get()) && cathode.drain(1000, EXECUTE).isEmpty(), "Gas pipe never draws liquid");
         h.assertTrue(anode.drain(1000, EXECUTE).is(CEChlorAlkali.CHLORINE.get()), "Separate chlorine outlet");
-        h.assertTrue(cathode.drain(soda, EXECUTE).getAmount() == soda.getAmount() && owner.stored(3) == 0, "Extract soda exactly once");
+        h.assertTrue(liquid.drain(soda, EXECUTE).getAmount() == soda.getAmount() && owner.stored(3) == 0, "Extract soda exactly once");
         h.succeed();
     }
 
@@ -139,25 +147,19 @@ public class ElectrolysisCellGameTests {
             "100 cycles turn 200 mB sulfurous acid into 100 mB hydrogen and 100 mB sulfuric acid, with no anode gas: "
                 + owner.stored(0) + " " + owner.stored(1) + " " + owner.stored(2) + " " + owner.stored(3));
         var cell = (ElectrolysisCellBlockEntity) h.getLevel().getBlockEntity(owner.structure().minimum());
-        h.assertTrue(cell.port(Direction.WEST).drain(100, SIMULATE).is(CEFluids.HYDROGEN_GAS.get()), "Hydrogen leaves the cathode side");
+        h.assertTrue(cell.narrowPort(Direction.WEST, 2).drain(100, SIMULATE).is(CEFluids.HYDROGEN_GAS.get()), "Hydrogen leaves the cathode side");
         h.succeed();
     }
 
     @GameTest(template = "test_petrochemical")
     public static void outletLabelsFollowTheExposedFaceAndItsProduct(GameTestHelper h) {
-        var owner = assemble(h.getLevel(), h.absolutePos(new BlockPos(3, 1, 3)), 2, Direction.WEST);
-        var first = owner.cells().getFirst();
-        var last = owner.cells().getLast();
-        outlet(h, first.outletTooltip(Direction.NORTH), "cathode", Component.translatable("electrolysis.port.awaiting_feed"));
-        h.assertTrue(first.outletTooltip(Direction.EAST) == null
-            && first.outletTooltip(Direction.UP) == null, "Joined and covered faces have no outlet label");
-        feed(owner, new FluidStack(CEChlorAlkali.BRINE.get(), 500));
-        outlet(h, first.outletTooltip(Direction.NORTH), "cathode", CEFluids.HYDROGEN_GAS.get().getFluidType().getDescription());
-        outlet(h, first.outletTooltip(Direction.SOUTH), "anode", CEChlorAlkali.CHLORINE.get().getFluidType().getDescription());
-        outlet(h, last.outletTooltip(Direction.EAST), "liquid", CEChlorAlkali.CAUSTIC_SODA.get().getFluidType().getDescription());
+        var owner = assemble(h.getLevel(), h.absolutePos(new BlockPos(3, 1, 3)), 1, Direction.WEST);
+        var last = owner.cells().getFirst();
+        feed(owner, new FluidStack(CEChlorAlkali.BRINE.get(), 300));
+        outlet(h, last.outletTooltip(Direction.EAST, 0), "liquid", CEChlorAlkali.SALINE_SODA.get().getFluidType().getDescription());
         var stored = new FluidStack(CESharedChemicals.SULFURIC_ACID.get(), 100);
         last.tanks.get(3).setFluid(stored);
-        outlet(h, last.outletTooltip(Direction.EAST), "liquid", stored.getHoverName());
+        outlet(h, last.outletTooltip(Direction.EAST, 0), "liquid", stored.getHoverName());
         var head = owner.heads().getFirst();
         var metal = new ItemStack(net.minecraft.world.item.Items.IRON_INGOT);
         head.products.setStackInSlot(0, metal);
@@ -171,29 +173,6 @@ public class ElectrolysisCellGameTests {
     private static void outlet(GameTestHelper h, Component label, String port, Component product) {
         h.assertTrue(label != null && label.getContents() instanceof TranslatableContents text
             && text.getKey().equals("electrolysis.port." + port) && product.equals(text.getArgs()[0]), "The " + port + " outlet identifies " + product);
-    }
-
-    @GameTest(template = "test_reactor")
-    public static void fullEightLongStacksWorkAlongBothHorizontalAxes(GameTestHelper h) {
-        for (Direction facing : new Direction[]{Direction.NORTH, Direction.WEST, Direction.SOUTH, Direction.EAST}) {
-            var minimum = h.absolutePos(new BlockPos((facing == Direction.WEST || facing == Direction.EAST) ? 14 : 2, 1, (facing == Direction.SOUTH || facing == Direction.EAST) ? 16 : 2));
-            var owner = assemble(h.getLevel(), minimum, 8, facing);
-            h.assertTrue(owner.formed() && owner.cells().size() == 8 && owner.structure().length() == 8, "An eight-cell row forms facing " + facing);
-            h.assertTrue(owner.structure().terminal().equals(minimum.above()), "The north or west end coordinates the row");
-            for (var head : owner.heads()) {
-                var nodes = CEElectrolysis.HEAD.get().getNodePositions(h.getLevel(), head.getBlockPos(), head.getBlockState());
-                h.assertTrue(nodes.size() == 2, "Every head has two CEE terminals");
-            }
-            load(owner, 128);
-            var player=h.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,ItemStack.EMPTY);
-            owner.heads().getFirst().use(ItemStack.EMPTY,player);
-            h.assertTrue(owner.enabled(),"The end head starts the row facing "+facing);
-            h.assertTrue(owner.heads().size() == 8, "Eight heads facing " + facing);
-            lower(owner);
-            feed(owner, new FluidStack(Fluids.WATER, 1000));run(owner, 1, 400);
-            h.assertTrue(owner.totalPlates() == 128 && owner.running() == 128 && owner.stored(1) == 256, "Every fitted plate runs exactly once");
-        }
-        h.succeed();
     }
 
     @GameTest(template = "test_petrochemical")
@@ -211,7 +190,7 @@ public class ElectrolysisCellGameTests {
         h.getLevel().setBlock(head, CEElectrolysis.HEAD.get().defaultBlockState(), 3);owner = (ElectrodeHeadBlockEntity) h.getLevel().getBlockEntity(head);h.assertTrue(owner.validate(), "A head set back on the cell reforms the stack");
         var end = owner.structure().minimum().south();
         h.getLevel().setBlock(end, CEElectrolysis.CELL.get().defaultBlockState(), 3);
-        h.assertTrue(!owner.validate(), "Uncovered extension is rejected");
+        h.assertTrue(owner.validate(), "Uncovered neighbour has no effect");
         h.getLevel().setBlock(end, Blocks.AIR.defaultBlockState(), 3);h.assertTrue(owner.validate(), "Removing the extension permits reforming");
         var removed = owner.cells().getLast().getBlockPos();
         h.getLevel().setBlock(removed, Blocks.AIR.defaultBlockState(), 3);
@@ -231,21 +210,6 @@ public class ElectrolysisCellGameTests {
         h.assertTrue(owner.stored(0) == 300 && owner.consumed() == 0 && owner.status().equals("raised"), "A head on its way up interlocks the whole stack");
         head.lower(true);turn(head, 17);run(owner, 1, 400);
         h.assertTrue(owner.running() == 1 && owner.stored(0) == 297, "Lowering it again permits the next paid cycle");h.succeed();
-    }
-
-    @GameTest(template = "test_reactor")
-    public static void ninthSectionIsRejectedAtEitherEndWithoutMovingStoredFluid(GameTestHelper h) {
-        var owner = assemble(h.getLevel(), h.absolutePos(new BlockPos(3, 1, 3)), 8, Direction.NORTH);
-        feed(owner, new FluidStack(Fluids.WATER, 2345));
-        var retained = owner.cells();
-        var next = owner.structure().minimum().south(8);
-        h.getLevel().setBlock(next, CEElectrolysis.CELL.get().defaultBlockState(), 3);
-        h.assertTrue(!owner.validate() && retained.stream().mapToInt(cell -> cell.tanks.getFirst().getFluidAmount()).sum() == 2345, "Nine sections cannot form or transfer storage");
-        h.getLevel().setBlock(next, Blocks.AIR.defaultBlockState(), 3);
-        h.assertTrue(owner.validate() && owner.stored(0) == 2345, "Eight sections recover the original material ledger");
-        var extra = owner.getBlockPos().below().north();
-        h.getLevel().setBlock(extra, CEElectrolysis.CELL.get().defaultBlockState(), 3);
-        h.assertTrue(!owner.validate(), "An extension needs a head");h.succeed();
     }
 
     @GameTest(template = "test_petrochemical")
@@ -305,7 +269,7 @@ public class ElectrolysisCellGameTests {
     public static void startLowersEveryHeadAndStopRaisesThemWithoutRotation(GameTestHelper h) {
         var owner = assemble(h.getLevel(), h.absolutePos(new BlockPos(3, 1, 3)), 3, Direction.NORTH);
         load(owner, 3);
-        h.assertTrue(owner.heads().size() == 3 && owner.heads().stream().allMatch(ElectrodeHeadBlockEntity::raised), "The heads start raised");
+        h.assertTrue(owner.heads().size() == 1 && owner.heads().stream().allMatch(ElectrodeHeadBlockEntity::raised), "The heads start raised");
         owner.setRunning(true);
         h.runAfterDelay(8, () -> {
             owner.step();
@@ -379,14 +343,16 @@ public class ElectrolysisCellGameTests {
         h.succeed();
     }
     @GameTest(template = "test_petrochemical", timeoutTicks = 200)
-    public static void actualCeePowerIsIsolatedAcrossConnectedCells(GameTestHelper h) {
+    public static void actualCeePowerIsIsolatedAcrossAdjacentCells(GameTestHelper h) {
         var owner = assemble(h.getLevel(), h.absolutePos(new BlockPos(3, 1, 3)), 2, Direction.NORTH);
         var first = owner.heads().getFirst();
-        var second = owner.heads().getLast();
-        first.electrodes.insertItem(0, CEElectrolysis.ELECTRODE_PLATE.toStack(), false);
-        second.electrodes.insertItem(0, CEElectrolysis.ELECTRODE_PLATE.toStack(), false);
-        feed(owner, new FluidStack(Fluids.WATER, 3000));
-        owner.setRunning(true);lower(owner);
+        var second = (ElectrodeHeadBlockEntity) h.getLevel().getBlockEntity(first.getBlockPos().south());
+        second.validate();
+        for (var head : java.util.List.of(first, second)) {
+            head.electrodes.insertItem(0, CEElectrolysis.ELECTRODE_PLATE.toStack(), false);
+            feed(head, new FluidStack(Fluids.WATER, 3000));
+            head.setRunning(true);lower(head);
+        }
         var source = h.absolutePos(new BlockPos(1, 1, 1));
         var battery = net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("electroenergetics", "creative_battery"));
         h.getLevel().setBlockAndUpdate(source, battery.defaultBlockState());
@@ -398,8 +364,17 @@ public class ElectrolysisCellGameTests {
             for (int node = 0; node < 2; node++) wires.connect(new com.george_vi.electroenergetics.foundation.nodes.InWorldNode(node, source), new com.george_vi.electroenergetics.foundation.nodes.InWorldNode(node, second.getBlockPos()), copper);
         });
         h.runAfterDelay(120, () -> {
-            h.assertTrue(owner.watts() > 900 && owner.stored(1) > 0 && owner.running() <= 1, "Only one independently wired cell draws power");
+            h.assertTrue(second.watts() > 900 && second.stored(1) > 0 && first.stored(0) == 3000 && first.stored(1) == 0, "Only one independently wired cell draws power");
             h.assertTrue(first.localRunning() == 0 && second.consumed() > 0 && first.joules() == 0, "Unwired head cannot borrow the wired head's electrical credit");
+            var wires = com.george_vi.electroenergetics.simulation.infrastructure.InfrastructureSavedData.load(h.getLevel());
+            var copper = com.george_vi.electroenergetics.CEERegistries.WIRE_TYPE.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("electroenergetics", "copper"));
+            for (int node = 0; node < 2; node++) wires.connect(new com.george_vi.electroenergetics.foundation.nodes.InWorldNode(node, source),
+                new com.george_vi.electroenergetics.foundation.nodes.InWorldNode(1 - node, first.getBlockPos()), copper);
+        });
+        h.runAfterDelay(170, () -> {
+            h.assertTrue(first.watts() > 900 && first.positiveAtZero() && !second.positiveAtZero(), "Cross-wiring reverses the signed DC potential");
+            var west = first.cells().getFirst().narrowPort(Direction.WEST, 2);
+            h.assertTrue(west.drain(1, SIMULATE).is(CEFluids.OXYGEN_GAS.get()), "The positive electrode releases oxygen");
             h.succeed();
         });
     }

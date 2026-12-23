@@ -50,9 +50,9 @@ final class ElectrolysisClientCheck {
                 var comparison = BuiltInRegistries.BLOCK.get(ResourceLocation.fromNamespaceAndPath("create", "fluid_tank"));
                 for (int x = 4; x < 6; x++) for (int z = 3; z < 5; z++) for (int y = 0; y < 2; y++) level.setBlockAndUpdate(MINIMUM.offset(x, y, z), comparison.defaultBlockState());
                 var owner = (ElectrolysisControllerBlockEntity) level.getBlockEntity(OWNER);
-                if (!owner.validate() || owner.cells().size() != 8) throw new IllegalStateException("World fixture must form an eight-cell row");
+                if (!owner.validate() || owner.cells().size() != 1) throw new IllegalStateException("World fixture must form an independent cell");
                 for (var head : owner.heads()) head.electrodes.insertItem(0, CEElectrolysis.ELECTRODE_PLATE.toStack(8), false);
-                owner.cells().getFirst().port(Direction.DOWN).fill(new FluidStack(Fluids.WATER, 26000), EXECUTE);
+                owner.cells().getFirst().port(Direction.DOWN).fill(new FluidStack(Fluids.WATER, 3250), EXECUTE);
                 owner.setRunning(true);
                 level.setBlockAndUpdate(MINIMUM.offset(-3, 3, -1), BuiltInRegistries.BLOCK.get(ResourceLocation.fromNamespaceAndPath("electroenergetics", "creative_battery")).defaultBlockState());
                 pose(mc, -4, 83, -5, -30, 19);built = true;
@@ -77,7 +77,7 @@ final class ElectrolysisClientCheck {
         });
         if (ticks == 110) {
             if (!wired || !(mc.level.getBlockEntity(OWNER) instanceof ElectrolysisControllerBlockEntity owner) || !owner.formed()
-                || owner.volts() < 45 || owner.totalPlates() != 64
+                || owner.volts() < 45 || owner.totalPlates() != 8
                 || Math.abs(owner.watts() - owner.volts() * owner.volts() * 8 / net.createkombinat.chemistry.ElectrolysisProcess.OHMS_PER_PLATE) > 1
                 || owner.running() > 1 || owner.stored(1) <= 0)
                 throw new IllegalStateException("Real CEE power and synchronized fluids must reach the client: " + mc.level.getBlockEntity(OWNER));
@@ -87,14 +87,14 @@ final class ElectrolysisClientCheck {
         }
         if (ticks == 130) mc.getSingleplayerServer().execute(() -> {
             var owner = (ElectrolysisControllerBlockEntity) mc.getSingleplayerServer().overworld().getBlockEntity(OWNER);
-            purgedFeed = owner.cells().getFirst().port(Direction.DOWN).drain(16000, EXECUTE);purged = purgedFeed.getAmount();
+            purgedFeed = owner.cells().getFirst().tanks.getFirst().drain(2000, EXECUTE);purged = purgedFeed.getAmount();
         });
         if (ticks >= 130 && ticks < 195 && mc.level.getBlockEntity(OWNER) instanceof ElectrolysisControllerBlockEntity owner) {
-            float target = owner.stored(0) / 32000f;
+            float target = owner.stored(0) / 4000f;
             float shown = ElectrolysisDisplayState.sample(owner, net.createmod.catnip.animation.AnimationTickHolder.getRenderTime(mc.level)).value(ElectrolysisDisplayState.FEED);
             if (target < .4f && shown > target + .01f && shown < .85f) dampedLiquid = true;
         }
-        if (ticks == 200 && (purged != 16000 || !dampedLiquid)) throw new IllegalStateException("Real inventory change must produce intermediate rendered liquid levels");
+        if (ticks == 200 && (purged != 2000 || !dampedLiquid)) throw new IllegalStateException("Real inventory change must produce intermediate rendered liquid levels");
         if (ticks == 200) mc.getSingleplayerServer().execute(() -> {
             var owner = (ElectrolysisControllerBlockEntity) mc.getSingleplayerServer().overworld().getBlockEntity(OWNER);
             returned = owner.cells().getFirst().port(Direction.DOWN).fill(purgedFeed, EXECUTE);purgedFeed = FluidStack.EMPTY;
@@ -146,7 +146,7 @@ final class ElectrolysisClientCheck {
         });
         if (ticks < 1200) return false;
         var owner = (ElectrolysisControllerBlockEntity) mc.level.getBlockEntity(OWNER);
-        if (returned != 16000 || owner.watts() != 0 || owner.enabled()) throw new IllegalStateException("The inspection feed must be returned, the stopped cell must have no electrical supply");
+        if (returned != 2000 || owner.watts() != 0 || owner.enabled()) throw new IllegalStateException("The inspection feed must be returned, the stopped cell must have no electrical supply");
         readings.put("dampedLiquidObserved", dampedLiquid);readings.put("fixturePurged_mB", purged);readings.put("fixtureReturned_mB", returned);
         readings.put("unpoweredAtEnd", true);
         Files.writeString(mc.gameDirectory.toPath().resolve("electrolysis-world-quality.json"), new GsonBuilder().setPrettyPrinting().create().toJson(readings));

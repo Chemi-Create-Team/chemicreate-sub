@@ -40,10 +40,10 @@ public final class ElectrolysisCellPonderScenes {
         scene.world().setKineticSpeed(pipes, 64);
         var panel = new BlockPos(5, 3, 2);
         scene.world().modifyBlockEntity(panel, ElectrolysisControllerBlockEntity.class, be -> {
-            be.validate();be.cells().getFirst().port(Direction.DOWN).fill(new FluidStack(Fluids.WATER, 14000), EXECUTE);
+            be.validate();be.cells().getFirst().port(Direction.DOWN).fill(new FluidStack(Fluids.WATER, 4000), EXECUTE);
         });
         text(scene, util, new BlockPos(4, 1, 3), "feed", 150);
-        text(scene, util, new BlockPos(5, 3, 9), "rotation", 170);
+        text(scene, util, panel, "rotation", 170);
         var spool = BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath("electroenergetics", "copper_wire_spool"));
         var terminal = new BlockPos(5, 3, 2);
         scene.overlay().showControls(util.vector().topOf(terminal), Pointing.DOWN, 130).rightClick().withItem(new ItemStack(spool));
@@ -55,7 +55,7 @@ public final class ElectrolysisCellPonderScenes {
         scene.overlay().showControls(util.vector().of(5.75,3.2125,1.97), Pointing.LEFT, 100).rightClick();
         scene.world().modifyBlockEntity(panel, ElectrolysisControllerBlockEntity.class, be -> { be.ponderVisual(false);be.setRunning(true); });
         text(scene, util, new BlockPos(5, 3, 2), "run", 160);
-        text(scene, util, new BlockPos(6, 2, 3), "gas", 150);
+        text(scene, util, new BlockPos(6, 2, 2), "gas", 150);
         text(scene, util, panel, "controls", 170);
         scene.overlay().showControls(util.vector().of(5.25,3.2125,1.97), Pointing.LEFT, 100).rightClick();
         scene.world().modifyBlockEntity(panel, ElectrolysisControllerBlockEntity.class, be -> { be.setRunning(false);be.ponderVisual(true); });

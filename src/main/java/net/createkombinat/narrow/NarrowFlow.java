@@ -118,6 +118,10 @@ public final class NarrowFlow {
                         ports.add(next.tanks[j]);
                     }
                 } else {
+                    if (level.getBlockEntity(pos) instanceof net.createkombinat.block.entity.ElectrolysisCellBlockEntity cell) {
+                        ports.add(cell.narrowPort(d.getOpposite(), be.corner(lane.slot) ^ NarrowBE.axisBit(d.getAxis())));
+                        continue;
+                    }
                     int exits = 0;
                     for (int j = 0; j < NarrowBE.CELLS; j++) if (be.occupied(j) && be.boundary(j,d)) exits++;
                     if (exits != 1) continue;
