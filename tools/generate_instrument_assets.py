@@ -429,23 +429,22 @@ def valve_elements(atlas):
             part(atlas, (6.6, 15, 6.6), (9.4, 15.25, 9.4), 'cast', 'PackingNut'), part(atlas, (10, 16, 7.2), (11.5, 20, 7.5), 'andesite', 'Scale', {'north': scale}, 4)]
     # A disc: the lower and upper halves step out to the flange, which stands 1 px proud with eight bolt heads on top.
     # The positioner: a closed brass-casing box (5.5 x 6.5 px) at 32x, 0.5 px off the yoke post on a dark bracket, with the crank's andesite bearing
-    # on its yoke side. On the -Z face a small round flow gauge. Copper impulse lines with brass union nuts run from its top into the diaphragm case
+    # on its yoke side. Copper impulse lines with brass union nuts run from its top into the diaphragm case
     # and from its bottom to the left flange.
-    dial = pattern(['sskkkkss', 'skwwwwks', 'kwwwwwwk', 'kwwwwwwk', 'kwwwwwwk', 'kwwwwwwk', 'skwwwwks', 'sskkkkss'], {'s': (0x3f, 0x3e, 0x42), 'w': (236, 236, 228), 'k': INK})
     positioner = [part(atlas, (-1.5, 14.75, 5.5), (4, 21.25, 9.5), 'brass', 'PositionerCase', {face: casing for face in ALL}, FINE),
                   part(atlas, (4, 16.5, 7.6), (4.5, 19.5, 8.4), 'cast', 'PositionerBracket', {face: chute_dark for face in ALL}),
                   part(atlas, (4, 15.1, 6.5), (5.4, 16.3, 7.6), 'andesite', 'CrankBearing', None, FINE)]
-    flow = part(atlas, (.5, 17.25, 5.35), (2, 18.75, 5.5), 'cast', 'GaugeFlow', {face: solid(INK) for face in ALL})
-    flow['faces']['north'] = atlas.face(dial, 8, 8)
-    positioner.append(flow)
+    # Reserve the old dial rectangles so the pressure regulator's shared atlas UVs stay stable.
+    for w, h in [(2, 2)] * 2 + [(1, 2)] * 2 + [(2, 1)] * 2 + [(8, 8)]:
+        atlas.face(solid(INK), w, h)
     lines = line(atlas, [(-.75, 21.25, 7.5), (-.75, 22.4, 7.5), (.6, 22.4, 7.5)], 'LineCase') + line(atlas, [(2.5, 14.75, 7.5), (2.5, 14.1, 7.5), (3.75, 14.1, 7.5), (3.75, 13.5, 7.5)], 'LineBody')
     return textures, [tube, rim_left, rim_right] + body + yoke + positioner + lines
 
 
 def shape_elements():
-    """Selection and collision boxes in the same frame: the main parts, without bolts, lines, gauges and the scale."""
+    """Selection and collision boxes in the same frame: the main parts, without bolts, lines and the scale."""
     return [box(part['from'], part['to'], '#parts', None, ALL) for part in valve_elements(Atlas())[1]
-            if math.prod(b - a for a, b in zip(part['from'], part['to'])) >= 4 and not part['name'].startswith(('Line', 'Gauge'))] + [box((0, 22, 0), (16, 26, 16), '#parts')]
+            if math.prod(b - a for a, b in zip(part['from'], part['to'])) >= 4 and not part['name'].startswith('Line')] + [box((0, 22, 0), (16, 26, 16), '#parts')]
 
 
 # The diaphragm case alone is a lathed OBJ mesh, an octagon in plan; the rest of the valve stays boxes in the atlas.

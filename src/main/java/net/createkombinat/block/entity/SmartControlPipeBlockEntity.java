@@ -39,8 +39,8 @@ public class SmartControlPipeBlockEntity extends SmartBlockEntity implements IHa
     private int used;
     private BlockPos master,panel;
     private float opening=1,shown=-1,prevShown,commanded,lastSent=1,pv,svShown;
-    /** Flow through the valve as a share of BASE_FLOW, sampled each control period and synced for the flow gauge; the client glides its needle toward it. */
-    private float flowRate,flowSent,flowShown,prevFlowShown;
+    /** Flow through the valve as a share of BASE_FLOW, sampled each control period. */
+    private float flowRate,flowSent;
     private int passed;
     private float target=1,trip=Float.NaN;
     private long commandTick=-1000,lastSync;
@@ -97,9 +97,8 @@ public class SmartControlPipeBlockEntity extends SmartBlockEntity implements IHa
     /** The opening the client draws: it glides toward the synced one each client tick and is interpolated between ticks. */
     public float shownOpening(float partialTicks) { return Mth.lerp(partialTicks,prevShown,shown); }
     public float flowRate() { return flowRate; }
-    /** Counts what the quota lets through, so the gauge averages a whole control period instead of sampling one tick. */
+    /** Counts what the quota lets through, so the controller averages a whole control period instead of sampling one tick. */
     public void consume(int amount) { long now=level.getGameTime();if (usedTick!=now) {usedTick=now;used=0;}used+=amount;setChanged();passed+=amount; }
-    public float shownFlow(float partialTicks) { return Mth.lerp(partialTicks,prevFlowShown,flowShown); }
     /** Manual opening in UNLINKED, the level or ratio setting in LOCAL (percent). */
     /** Whether an interlock holds this valve at its trip opening. */
     public boolean tripped() { return !Float.isNaN(trip); }
@@ -143,7 +142,7 @@ public class SmartControlPipeBlockEntity extends SmartBlockEntity implements IHa
     public float gaugeProgress() { return opening; }
     @Override public void tick() {
         super.tick();
-        if (level!=null && level.isClientSide) { prevShown=shown<0 ? opening : shown;shown=prevShown+(opening-prevShown)*GLIDE;prevFlowShown=flowShown;flowShown+=(flowRate-flowShown)*GLIDE; }
+        if (level!=null && level.isClientSide) { prevShown=shown<0 ? opening : shown;shown=prevShown+(opening-prevShown)*GLIDE; }
         if (level==null || level.isClientSide) return;
         net.createkombinat.thermal.PressureNetwork.track(this);
         if (level.getGameTime()%ControlLoop.PERIOD!=0) return;

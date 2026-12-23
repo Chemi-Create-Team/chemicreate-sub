@@ -16,15 +16,13 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
 /** The actuator stem rises 0..2 px with the valve opening, its clamp carrying a pin. A link rod joins that pin to the pin of a crank on the positioner's
- * bearing; the crank angle is solved from the two pins' circles, so the stem's travel turns the crank. The positioner's -Z gauge shows the flow. */
+ * bearing; the crank angle is solved from the two pins' circles, so the stem's travel turns the crank. */
 public class SmartControlPipeRenderer extends SafeBlockEntityRenderer<SmartControlPipeBlockEntity> {
     private static final PartialModel STEM = part("valve_stem");
     private static final float STEM_TRAVEL = 2f / 16;
-    private static final PartialModel NEEDLE = PartialModel.of(CreateKombinat.location("block/electrolysis_cell/needle"));
     private static final PartialModel CRANK = part("positioner_crank"), ROD = part("feedback_lever");
     /** Pivots in the X-axis model frame, in pixels, as in tools/generate_instrument_assets.py. */
     private static final float SHAFT_X = 4.8f, SHAFT_Y = 15.6f, CRANK_Z = 6.35f, CRANK_LENGTH = 1.2f, PIN_X = 8f, PIN_Y = 16.85f, ROD_Z = 6.1f, ROD_LENGTH = 3.372f;
-    private static final float FLOW_X = 1.25f, FLOW_Y = 18f, FLOW_Z = 5.3f;
     private static PartialModel part(String name) { return PartialModel.of(CreateKombinat.location("block/instrument/" + name)); }
     public static void init() { }
     public SmartControlPipeRenderer(BlockEntityRendererProvider.Context context) { }
@@ -46,13 +44,6 @@ public class SmartControlPipeRenderer extends SafeBlockEntityRenderer<SmartContr
         float px = SHAFT_X + CRANK_LENGTH * Mth.cos(crank), py = SHAFT_Y + CRANK_LENGTH * Mth.sin(crank);
         at(pose, SHAFT_X, SHAFT_Y, CRANK_Z, crank, CRANK, state, solid, light);
         at(pose, px, py, ROD_Z, (float) Math.atan2(pinY - py, PIN_X - px), ROD, state, solid, light);
-        pose.pushPose();
-        pose.translate(FLOW_X / 16, FLOW_Y / 16, FLOW_Z / 16);
-        pose.mulPose(Axis.YP.rotation(Mth.PI));
-        pose.mulPose(Axis.ZP.rotation(sweep(be.shownFlow(partialTicks))));
-        pose.scale(.3f, .6f / 4, .3f);
-        CachedBuffers.partial(NEEDLE, state).light(light).renderInto(pose, solid);
-        pose.popPose();
         pose.popPose();
     }
 
@@ -63,9 +54,6 @@ public class SmartControlPipeRenderer extends SafeBlockEntityRenderer<SmartContr
         double x = a * dx / d - h * dy / d, y = a * dy / d + h * dx / d;
         return (float) Math.atan2(y, x);
     }
-
-    /** A needle's turn about +Z: 50 degrees left of upright at 0, 50 right at 1, like the electrolysis meters. */
-    private static float sweep(float value) { return (float) Math.toRadians(50 - 100 * Mth.clamp(value, 0, 1)); }
 
     /** A partial authored about its pivot at the origin, placed at (x, y, z) pixels and turned by `angle` about +Z. */
     private static void at(PoseStack pose, float x, float y, float z, float angle, PartialModel model, BlockState state, com.mojang.blaze3d.vertex.VertexConsumer buffer, int light) {

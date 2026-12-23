@@ -152,20 +152,20 @@ public final class InstrumentClientCheck {
             level.setBlockAndUpdate(origin.offset(20, 1, 9), AllBlocks.FLUID_TANK.get().defaultBlockState());
             level.setBlockAndUpdate(origin.offset(22, 0, 9), Blocks.STONE.defaultBlockState());
             level.setBlockAndUpdate(origin.offset(23, 1, 9), Blocks.STONE.defaultBlockState());
-            transmitter(level, origin.offset(20, 0, 8), AttachFace.WALL, Direction.NORTH, true);
-            transmitter(level, origin.offset(20, 2, 9), AttachFace.FLOOR, Direction.SOUTH, true);
-            transmitter(level, origin.offset(22, 0, 8), AttachFace.WALL, Direction.NORTH, false);
-            transmitter(level, origin.offset(23, 0, 9), AttachFace.CEILING, Direction.SOUTH, true);
-            transmitter(level, origin.offset(24, 0, 9), AttachFace.FLOOR, Direction.SOUTH, false);
+            transmitter(level, origin.offset(20, 0, 8), Direction.NORTH, true);
+            transmitter(level, origin.offset(20, 2, 9), Direction.UP, true);
+            transmitter(level, origin.offset(22, 0, 8), Direction.NORTH, false);
+            transmitter(level, origin.offset(23, 0, 9), Direction.DOWN, true);
+            transmitter(level, origin.offset(24, 0, 9), Direction.UP, false);
             prepared = true;
         } catch (RuntimeException exception) {
             failure = "Instrument check setup failed: " + exception;
         }
     }
 
-    private static void transmitter(net.minecraft.server.level.ServerLevel level, BlockPos pos, AttachFace face, Direction facing, boolean linked) {
-        level.setBlockAndUpdate(pos, CEHeating.INSTRUMENT_LINK.get().defaultBlockState().setValue(FaceAttachedHorizontalDirectionalBlock.FACE, face)
-            .setValue(HorizontalDirectionalBlock.FACING, facing).setValue(net.createkombinat.block.InstrumentLinkBlock.LINKED, linked));
+    private static void transmitter(net.minecraft.server.level.ServerLevel level, BlockPos pos, Direction facing, boolean linked) {
+        level.setBlockAndUpdate(pos, CEHeating.INSTRUMENT_LINK.get().defaultBlockState()
+            .setValue(BlockStateProperties.FACING, facing).setValue(net.createkombinat.block.InstrumentLinkBlock.LINKED, linked));
     }
 
     private static BlockState stainless(Direction.Axis axis) {
