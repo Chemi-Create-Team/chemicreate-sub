@@ -168,21 +168,28 @@ def generate(assets, write):
         for x in (2,13):cube(e,[x,1,0],[x+1,3,16],'brass')
         model('plates_'+str(count),e)
     for stale in ('hatch','hatch_north','hatch_south','hatch_both'):(assets/f'models/block/electrolysis_cell/{stale}.json').unlink(missing_ok=True)
-    # The electrode head of a Z-oriented stack, turned a quarter for X, drawn like Create's mechanical mixer: an andesite-cased gearbox
-    # on top whose press-top lid the spindle passes through, standing on four andesite posts on the cell rim, with glass between the posts
-    # so the gas stays in while the plates show. The end panes stand half a pixel in, so the panes of two joined heads do not share a
-    # plane.
+    # Open stainless frame with a recessed, riveted drive band.
+    basin = assets / 'textures/block/stainless_basin'
+    wall = Image.open(basin/'single.png').convert('RGB')
+    band = Image.open(basin/'inner.png').convert('RGB')
+    band.paste(wall.crop((0,0,16,2)),(0,0))
+    band.paste(wall.crop((0,12,16,15)),(0,2))
+    band.paste(wall.crop((0,11,16,12)),(0,5))
+    for x in (0,7,15):
+        for y in range(1,6): band.putpixel((x,y),wall.getpixel((0,2)))
+    for x in (2,13):
+        band.putpixel((x,2),wall.getpixel((2,4)))
+        band.putpixel((x,3),wall.getpixel((2,5)))
+    band.save(directory/'head_band.png')
     raw=lambda texture,uv=None:{'texture':'#'+texture,**({'uv':uv} if uv else {})}
-    textures.update({'glass':'minecraft:block/glass','mixer':'create:block/mixer_base_side','lid':'create:block/mechanical_press_top',
-                     'andesite':'create:block/andesite_casing','press':'create:block/mechanical_press_head'})
-    # Internal moving crosshead carries the plates.
-    e=[{'from':[2,8,1],'to':[14,10,15],'faces':{side:raw('press') for side in SIDES}}]
+    textures.update({'band':path+'head_band','rim':f'{MOD}:block/stainless_basin/rim',
+                     'post':f'{MOD}:block/stainless_basin/single'})
+    e=[{'from':[2,8,1],'to':[14,10,15],'faces':{side:raw('band',[0,13,12,15]) for side in SIDES}}]
     model('crosshead',e)
-    e=[{'from':[0,10,0],'to':[16,16,16],'faces':{**{side:raw('mixer') for side in ('north','south','west','east')},'up':raw('lid'),'down':raw('andesite')}}]
+    e=[{'from':[0,10,0],'to':[16,16,16],'faces':{**{side:raw('band',[0,0,16,6]) for side in ('north','south','west','east')},'up':raw('rim'),'down':raw('band',[0,6,16,16])}}]
     for x in (0,14):
-        for z in (0,14):e.append({'from':[x,0,z],'to':[x+2,10,z+2],'faces':{side:raw('andesite',[0,6,2,16]) for side in ('north','south','west','east','down')}})
-        e.append({'from':[x+.5,0,2],'to':[x+1.5,10,14],'faces':{'west':raw('glass',[0,0,12,10]),'east':raw('glass',[0,0,12,10])}})
-    for z in (.5,14.5):e.append({'from':[2,0,z],'to':[14,10,z+1],'faces':{'north':raw('glass',[0,0,12,10]),'south':raw('glass',[0,0,12,10])}})
+        for z in (0,14):
+            e.append({'from':[x,0,z],'to':[x+2,10,z+2],'faces':{side:raw('post',[0,2,2,12]) for side in ('north','south','west','east','down')}})
     # Exact lead-acid battery terminal geometry and texture UVs, raised to the thick head's top.
     from generate_battery_assets import terminal_model
     battery = terminal_model()
@@ -194,7 +201,7 @@ def generate(assets, write):
     textures['0'] = battery['textures']['0']
     model('head',e)
     textures.pop('0')
-    for key in ('glass','mixer','lid','andesite','press'):textures.pop(key)
+    for key in ('band','rim','post'):textures.pop(key)
     (assets/'models/block/electrolysis_cell/head_terminal.json').unlink(missing_ok=True)
     write(assets/'blockstates/electrolysis_electrode_head.json',{'variants':{f'axis={axis}':
         {'model':f'{MOD}:block/electrolysis_cell/head',**({'y':90} if axis=='x' else {})} for axis in ('x','z')}})

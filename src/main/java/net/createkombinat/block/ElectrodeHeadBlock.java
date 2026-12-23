@@ -46,10 +46,13 @@ public class ElectrodeHeadBlock extends Block implements IBE<ElectrodeHeadBlockE
         return state.getValue(AXIS) == Direction.Axis.X ? Direction.WEST : Direction.NORTH;
     }
 
+    private static final net.minecraft.world.phys.shapes.VoxelShape FRAME = net.minecraft.world.phys.shapes.Shapes.or(
+        box(0, 10, 0, 16, 16, 16), box(0, 0, 0, 2, 10, 2), box(14, 0, 0, 16, 10, 2),
+        box(0, 0, 14, 2, 10, 16), box(14, 0, 14, 16, 10, 16));
     private static final net.minecraft.world.phys.shapes.VoxelShape Z_SHAPE = net.minecraft.world.phys.shapes.Shapes.or(
-        box(0, 0, 0, 16, 16, 16), box(2, 16, 6, 6, 18, 10), box(10, 16, 6, 14, 18, 10));
+        FRAME, box(2, 16, 6, 6, 18, 10), box(10, 16, 6, 14, 18, 10));
     private static final net.minecraft.world.phys.shapes.VoxelShape X_SHAPE = net.minecraft.world.phys.shapes.Shapes.or(
-        box(0, 0, 0, 16, 16, 16), box(6, 16, 2, 10, 18, 6), box(6, 16, 10, 10, 18, 14));
+        FRAME, box(6, 16, 2, 10, 18, 6), box(6, 16, 10, 10, 18, 14));
 
     @Override protected net.minecraft.world.phys.shapes.VoxelShape getShape(BlockState state, net.minecraft.world.level.BlockGetter level, BlockPos pos, net.minecraft.world.phys.shapes.CollisionContext context) {
         return state.getValue(AXIS) == Direction.Axis.X ? X_SHAPE : Z_SHAPE;

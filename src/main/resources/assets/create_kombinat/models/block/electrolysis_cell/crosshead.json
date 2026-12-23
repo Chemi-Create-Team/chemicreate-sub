@@ -8,12 +8,9 @@
     "plate": "create_kombinat:block/electrolysis_cell/plate",
     "inner": "create:block/industrial_iron_block",
     "particle": "create_kombinat:block/electrolysis_cell/casing",
-    "glass": "minecraft:block/glass",
-    "mixer": "create:block/mixer_base_side",
-    "lid": "create:block/mechanical_press_top",
-    "andesite": "create:block/andesite_casing",
-    "press": "create:block/mechanical_press_head",
-    "pole": "create:block/mechanical_press_pole"
+    "band": "create_kombinat:block/electrolysis_cell/head_band",
+    "rim": "create_kombinat:block/stainless_basin/rim",
+    "post": "create_kombinat:block/stainless_basin/single"
   },
   "render_type": "minecraft:cutout",
   "elements": [
@@ -30,22 +27,58 @@
       ],
       "faces": {
         "down": {
-          "texture": "#press"
+          "texture": "#band",
+          "uv": [
+            0,
+            13,
+            12,
+            15
+          ]
         },
         "up": {
-          "texture": "#press"
+          "texture": "#band",
+          "uv": [
+            0,
+            13,
+            12,
+            15
+          ]
         },
         "north": {
-          "texture": "#press"
+          "texture": "#band",
+          "uv": [
+            0,
+            13,
+            12,
+            15
+          ]
         },
         "south": {
-          "texture": "#press"
+          "texture": "#band",
+          "uv": [
+            0,
+            13,
+            12,
+            15
+          ]
         },
         "west": {
-          "texture": "#press"
+          "texture": "#band",
+          "uv": [
+            0,
+            13,
+            12,
+            15
+          ]
         },
         "east": {
-          "texture": "#press"
+          "texture": "#band",
+          "uv": [
+            0,
+            13,
+            12,
+            15
+          ]
         }
       }
     }
