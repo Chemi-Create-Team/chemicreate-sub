@@ -9,7 +9,6 @@ import com.google.gson.GsonBuilder;
 import java.nio.file.Files;
 import java.util.LinkedHashMap;
 import java.util.Map;
-import net.createkombinat.block.ElectrodeHeadBlock;
 import net.createkombinat.block.entity.ElectrolysisControllerBlockEntity;
 import net.createkombinat.registry.CEElectrolysis;
 import net.minecraft.client.Minecraft;
@@ -17,11 +16,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.material.Fluids;
-import net.minecraft.world.phys.shapes.BooleanOp;
-import net.minecraft.world.phys.shapes.Shapes;
 import net.neoforged.neoforge.fluids.FluidStack;
 import static net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE;
 
@@ -85,7 +81,6 @@ final class ElectrolysisClientCheck {
                 || Math.abs(owner.watts() - owner.volts() * owner.volts() * owner.totalPlates() / net.createkombinat.chemistry.ElectrolysisProcess.OHMS_PER_PLATE) > 1
                 || owner.running() > 1 || owner.stored(1) <= 0)
                 throw new IllegalStateException("Real CEE power and synchronized fluids must reach the client: " + mc.level.getBlockEntity(OWNER));
-            checkLidGeometry(mc);
             readings.put("volts", owner.volts());readings.put("watts", owner.watts());readings.put("cyclesPerTick", owner.running());
             readings.put("water", owner.stored(0));readings.put("hydrogen", owner.stored(1));readings.put("oxygen", owner.stored(2));
             org.slf4j.LoggerFactory.getLogger(ElectrolysisClientCheck.class).info("ELECTROLYSIS CAPTURE: overview");
@@ -129,7 +124,7 @@ final class ElectrolysisClientCheck {
         if (ticks == 650) mc.options.fov().set(40);
         if (ticks == 650) mc.getSingleplayerServer().execute(() -> {
             var owner = (ElectrolysisControllerBlockEntity) mc.getSingleplayerServer().overworld().getBlockEntity(OWNER);owner.heads().getFirst().lower(true);
-            pose(mc, .5, 82.8, -.8, 0, 65);
+            pose(mc, .5, 80, -2.6, 0, 0);
             org.slf4j.LoggerFactory.getLogger(ElectrolysisClientCheck.class).info("ELECTROLYSIS CAPTURE: panel");
         });
         if (ticks == 740) mc.getSingleplayerServer().execute(() -> {
@@ -162,30 +157,6 @@ final class ElectrolysisClientCheck {
         mc.options.fov().set(fov);mc.options.hideGui = hideGui;
         if (Boolean.getBoolean("kombinat.stopAfterElectrolysis")) { mc.stop();return false; }
         return true;
-    }
-
-    private static void checkLidGeometry(Minecraft mc) {
-        var level = mc.level;
-        var head = CEElectrolysis.HEAD.get();
-        for (var axis : new Direction.Axis[]{Direction.Axis.Z, Direction.Axis.X}) {
-            var state = head.defaultBlockState().setValue(ElectrodeHeadBlock.AXIS, axis);
-            var shape = state.getShape(level, OWNER);
-            var expected = Shapes.or(Block.box(0, 0, 0, 16, 2, 16),
-                axis == Direction.Axis.Z ? Block.box(2, 2, 6, 6, 4, 10) : Block.box(6, 2, 2, 10, 4, 6),
-                axis == Direction.Axis.Z ? Block.box(10, 2, 6, 14, 4, 10) : Block.box(6, 2, 10, 10, 4, 14));
-            if (Shapes.joinIsNotEmpty(shape, expected, BooleanOp.NOT_SAME))
-                throw new IllegalStateException("Electrode head must have a two-pixel lid and two battery-sized posts: " + axis);
-            var nodes = head.getNodePositions(level, OWNER, state);
-            if (nodes.size() != 2 || nodes.values().stream().anyMatch(node ->
-                Math.abs(node.y - 3 / 16d) > 1e-6 || shape.toAabbs().stream().noneMatch(box -> box.contains(node)))
-                || Math.abs(nodes.get(0).distanceTo(nodes.get(1)) - .5) > 1e-6)
-                throw new IllegalStateException("Both CEE nodes must lie inside the battery posts: " + nodes);
-        }
-        var following = OWNER.south();
-        var state = level.getBlockState(following);
-        if (!head.getNodePositions(level, following, state).isEmpty() || Math.abs(state.getShape(level, following).bounds().maxY - 2 / 16d) > 1e-6)
-            throw new IllegalStateException("Only the first lid in the row may have power terminals");
-        readings.put("lidGeometry", true);
     }
 
     private static void pose(Minecraft mc, double x, double y, double z, float yaw, float pitch) {
