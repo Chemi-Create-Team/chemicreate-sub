@@ -34,8 +34,8 @@ public final class CEProcessBlocks {
         // Old worlds: the centrifugal turbomachine (compressor and expander in one) becomes the compressor.
         BLOCKS.addAlias(CreateKombinat.location("centrifugal_turbomachine"), CreateKombinat.location("centrifugal_compressor"));
         ITEMS.addAlias(CreateKombinat.location("centrifugal_turbomachine"), CreateKombinat.location("centrifugal_compressor"));
-        ITEMS.registerSimpleBlockItem(COOLER_RADIATOR);
-        ITEMS.registerSimpleBlockItem(OPEN_COOLING_RADIATOR);
+        ITEMS.registerItem("cooler_radiator", properties -> new net.createkombinat.item.CoolingTowerItem(COOLER_RADIATOR.get(), properties));
+        ITEMS.registerItem("open_cooling_radiator", properties -> new net.createkombinat.item.CoolingTowerItem(OPEN_COOLING_RADIATOR.get(), properties));
         ITEMS.registerSimpleBlockItem(COOLING_FAN);
     }
     public static final DeferredItem<net.createkombinat.item.ShroudedCoolingFanItem> SHROUDED_COOLING_FAN = ITEMS.registerItem("shrouded_cooling_fan", net.createkombinat.item.ShroudedCoolingFanItem::new);

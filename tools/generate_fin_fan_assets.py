@@ -378,7 +378,8 @@ def radiators():
                 parts.append({'when':{'section':tier,'drive':'true','facing':facing},
                               'apply':{'model':NS+'block/cooler_radiator/'+part, **({'y':angle} if angle else {})}})
         write(A / ('blockstates/'+block+'.json'), {'multipart':parts})
-    write(A / 'models/item/open_cooling_radiator.json', {'parent':NS+'block/open_cooling_radiator'})
+    import generate_wet_tower_items
+    generate_wet_tower_items.main()
 
 
 def bearing_support():

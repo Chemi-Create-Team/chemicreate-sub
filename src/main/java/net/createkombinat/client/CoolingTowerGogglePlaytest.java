@@ -171,7 +171,7 @@ public final class CoolingTowerGogglePlaytest {
         return mc.level != null && mc.player != null && mc.screen == null && mc.getOverlay() == null && !mc.options.hideGui
             && mc.player.getItemBySlot(EquipmentSlot.HEAD).is(AllItems.GOGGLES.get())
             && mc.hitResult instanceof BlockHitResult hit && hit.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK
-            && hit.getBlockPos().equals(POSITIONS.get(target)) && mc.level.getBlockState(hit.getBlockPos()).is(tower(target))
+            && hit.getBlockPos().equals(POSITIONS.get(target).north()) && mc.level.getBlockState(hit.getBlockPos()).is(tower(target))
             && mc.level.getBlockEntity(hit.getBlockPos()) instanceof RadiatorBlockEntity;
     }
 

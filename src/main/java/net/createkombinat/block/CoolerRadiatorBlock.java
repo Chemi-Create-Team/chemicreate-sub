@@ -27,13 +27,44 @@ public class CoolerRadiatorBlock extends KineticBlock implements IBE<net.createk
     public static final IntegerProperty CELL_X = IntegerProperty.create("cell_x",0,2);
     public static final IntegerProperty CELL_Z = IntegerProperty.create("cell_z",0,2);
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
+    public static final BooleanProperty BODY = BooleanProperty.create("body");
     public static final BooleanProperty PORT = BooleanProperty.create("port");
     public static final BooleanProperty DRIVE = BooleanProperty.create("drive");
     public static final BooleanProperty OUTLET = BooleanProperty.create("outlet");
     public CoolerRadiatorBlock(Properties properties) {
         super(properties);
-        registerDefaultState(defaultBlockState().setValue(PORT,false).setValue(SECTION,Section.NONE).setValue(FACING,Direction.SOUTH).setValue(DRIVE,false).setValue(OUTLET,false).setValue(CELL_X,1).setValue(CELL_Z,1));
+        registerDefaultState(defaultBlockState().setValue(BODY,false).setValue(PORT,false).setValue(SECTION,Section.NONE).setValue(FACING,Direction.SOUTH).setValue(DRIVE,false).setValue(OUTLET,false).setValue(CELL_X,1).setValue(CELL_Z,1));
     }
+    public static BlockPos base(BlockPos pos, BlockState state) {
+        return pos.offset(1-state.getValue(CELL_X), 1-state.getValue(SECTION).ordinal(), 1-state.getValue(CELL_Z));
+    }
+
+    public static BlockState body(BlockState state, Direction front, BlockPos offset) {
+        int x=offset.getX(), y=offset.getY(), z=offset.getZ();
+        boolean inlet=x==front.getStepX() && z==front.getStepZ();
+        boolean outlet=x==-front.getStepX() && z==-front.getStepZ() && y==0;
+        boolean port=outlet || inlet && (y==2 || y==0 && !state.is(CEProcessBlocks.OPEN_COOLING_RADIATOR.get()));
+        return state.setValue(BODY,true).setValue(SECTION,Section.values()[y+1])
+            .setValue(CELL_X,x+1).setValue(CELL_Z,z+1).setValue(DRIVE,x==0 && z==0)
+            .setValue(FACING,outlet ? front.getOpposite() : front).setValue(PORT,port).setValue(OUTLET,outlet);
+    }
+
+    @Override public void onRemove(BlockState state, Level level, BlockPos pos, BlockState next, boolean moved) {
+        super.onRemove(state,level,pos,next,moved);
+        if (level.isClientSide || next.is(this) || !state.getValue(BODY)) return;
+        var center=base(pos,state);
+        // Removing a peripheral part delegates teardown to the base. Only the initial break yields loot.
+        if (!pos.equals(center)) {
+            var root=level.getBlockState(center);
+            if (root.is(this) && root.getValue(BODY) && base(center,root).equals(center)) level.removeBlock(center,false);
+            return;
+        }
+        for (var at : BlockPos.betweenClosed(center.offset(-1,0,-1),center.offset(1,2,1))) {
+            var part=level.getBlockState(at);
+            if (part.is(this) && part.getValue(BODY) && base(at,part).equals(center)) level.removeBlock(at.immutable(),false);
+        }
+    }
+
     /** Only matching edge cells of adjacent, aligned towers can share a skin. */
     public static boolean joinsShell(BlockState state, BlockState other, Direction side) {
         if (!other.is(state.getBlock()) || state.getValue(SECTION)==Section.NONE || state.getValue(SECTION)!=other.getValue(SECTION)) return false;
@@ -52,7 +83,7 @@ public class CoolerRadiatorBlock extends KineticBlock implements IBE<net.createk
             && adjacent.getValue(CELL_Z)==state.getValue(CELL_Z)+face.getStepZ()
             && adjacent.getValue(SECTION).ordinal()==state.getValue(SECTION).ordinal()+face.getStepY();
     }
-    @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block,BlockState> builder) { builder.add(SECTION,FACING,DRIVE,OUTLET,PORT,CELL_X,CELL_Z); }
+    @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block,BlockState> builder) { builder.add(BODY,SECTION,FACING,DRIVE,OUTLET,PORT,CELL_X,CELL_Z); }
     @Override public BlockState getStateForPlacement(net.minecraft.world.item.context.BlockPlaceContext context) {
         return defaultBlockState().setValue(FACING,context.getHorizontalDirection().getOpposite());
     }

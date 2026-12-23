@@ -129,7 +129,9 @@ public class RadiatorBlockEntity extends KineticBlockEntity implements GoggleSpe
         if (!chunksLoaded(base)) return false;
         for (int x=-1;x<=1;x++) for (int z=-1;z<=1;z++) for (int y=0;y<4;y++) {
             var pos=base.offset(x,y,z);
-            if (!level.getBlockState(pos).is(expectedPart(base,pos))) return false;
+            var state=level.getBlockState(pos);
+            if (!state.is(expectedPart(base,pos))) return false;
+            if (y<3 && state.getValue(CoolerRadiatorBlock.BODY) && !CoolerRadiatorBlock.base(pos,state).equals(base)) return false;
         }
         return true;
     }
@@ -150,6 +152,13 @@ public class RadiatorBlockEntity extends KineticBlockEntity implements GoggleSpe
     private void releasePart() {
         var state=getBlockState();
         var loose=state.getBlock().defaultBlockState().setValue(CoolerRadiatorBlock.FACING,state.getValue(CoolerRadiatorBlock.FACING));
+        if (state.getValue(CoolerRadiatorBlock.BODY)) {
+            var base=CoolerRadiatorBlock.base(worldPosition,state);
+            if (!chunksLoaded(base)) return;
+            var root=level.getBlockState(base);
+            if (!root.is(state.getBlock()) || !root.getValue(CoolerRadiatorBlock.BODY)) return;
+            loose=CoolerRadiatorBlock.body(state,root.getValue(CoolerRadiatorBlock.FACING),worldPosition.subtract(base));
+        }
         if (controller==null && state==loose) return;
         controller=null;
         savedClaim=false;
@@ -185,6 +194,12 @@ public class RadiatorBlockEntity extends KineticBlockEntity implements GoggleSpe
             if (root!=this || !chunksLoaded(worldPosition)) return;
             if (!cell(worldPosition.above(3))) clearCell();
             else { layout(front());settle(); }
+            return;
+        }
+        if (getBlockState().getValue(CoolerRadiatorBlock.BODY)) {
+            var base=CoolerRadiatorBlock.base(worldPosition,getBlockState());
+            if (base.equals(worldPosition) && cell(base.above(3)) && canClaim(base)) formCell();
+            else if (controller!=null && chunksLoaded(base) && !cell(base.above(3))) releasePart();
             return;
         }
         for (int x=-1;x<=1;x++) for (int z=-1;z<=1;z++) for (int y=1;y<=3;y++) {

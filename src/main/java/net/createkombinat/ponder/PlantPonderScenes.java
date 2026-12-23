@@ -13,7 +13,6 @@ import net.createmod.ponder.api.PonderPalette;
 import net.createmod.ponder.api.scene.SceneBuilder;
 import net.createmod.ponder.api.scene.SceneBuildingUtil;
 import net.createmod.ponder.api.scene.Selection;
-import net.createkombinat.block.CoolerRadiatorBlock;
 import net.createkombinat.block.CoolingFanShroudBlock;
 import net.createkombinat.block.ThermalCasingBlock;
 import net.createkombinat.cloud.GasCloud;
@@ -72,7 +71,9 @@ public final class PlantPonderScenes {
             BlockPos target = new BlockPos(step.target()[0], step.target()[1], step.target()[2]);
             if (step.reveal() != null && (extension == null || !extension.ownsReveal())) {
                 int[] box = step.reveal();
-                PonderText.build(scene, util, box[0], box[1], box[2], box[3], box[4], box[5], Direction.DOWN);
+                if (tutorial.id().equals("module_cooling") && step.key().equals("step_0"))
+                    scene.world().showSection(util.select().fromTo(box[0], box[1], box[2], box[3], box[4], box[5]), Direction.DOWN);
+                else PonderText.build(scene, util, box[0], box[1], box[2], box[3], box[4], box[5], Direction.DOWN);
                 scene.idle(15);
             }
             if (step.replace() != null) {
@@ -240,7 +241,7 @@ public final class PlantPonderScenes {
         if (state.hasProperty(ThermalCasingBlock.FORMED)) return state.setValue(ThermalCasingBlock.FORMED, false);
         if (state.getBlock() instanceof net.createkombinat.block.ExchangerControllerBlock controller)
             return controller.kind.casing().defaultBlockState().setValue(ThermalCasingBlock.FACING, state.getValue(net.createkombinat.block.ThermalMachineBlock.FACING));
-        if (state.getBlock() instanceof CoolerRadiatorBlock || state.getBlock() instanceof CoolingFanShroudBlock) return state.getBlock().defaultBlockState();
+        if (state.getBlock() instanceof CoolingFanShroudBlock) return state.getBlock().defaultBlockState();
         return state;
     }
 }
