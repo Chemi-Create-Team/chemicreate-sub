@@ -1,0 +1,24 @@
+{
+  "display": {
+    "icon": {
+      "id": "create_kombinat:reaction_tower"
+    },
+    "title": {
+      "translate": "advancement.create_kombinat.challenges.skyscraper_tower",
+      "fallback": "空まで届く化学プラント"
+    },
+    "description": {
+      "translate": "advancement.create_kombinat.challenges.skyscraper_tower.description",
+      "fallback": "反応塔を最大高さまで積み上げて稼働させる。"
+    },
+    "frame": "challenge",
+    "hidden": false,
+    "announce_to_chat": true
+  },
+  "parent": "create_kombinat:facilities/reaction_tower",
+  "criteria": {
+    "built": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "display": {
+    "icon": {
+      "id": "create_kombinat:neutralized_wastewater_bucket"
+    },
+    "title": {
+      "translate": "advancement.create_kombinat.challenges.clean_drain",
+      "fallback": "これで川に流しても安心"
+    },
+    "description": {
+      "translate": "advancement.create_kombinat.challenges.clean_drain.description",
+      "fallback": "洗浄排水を処理して中和処理水を作る。"
+    },
+    "frame": "task",
+    "hidden": false,
+    "announce_to_chat": false
+  },
+  "parent": "create_kombinat:facilities/clarifier",
+  "criteria": {
+    "obtain": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "create_kombinat:neutralized_wastewater_bucket"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "display": {
+    "icon": {
+      "id": "create_kombinat:leaded_gasoline_bucket"
+    },
+    "title": {
+      "translate": "advancement.create_kombinat.challenges.leaded_fuel",
+      "fallback": "時代を逆行する燃料"
+    },
+    "description": {
+      "translate": "advancement.create_kombinat.challenges.leaded_fuel.description",
+      "fallback": "四エチル鉛を混ぜて有鉛ガソリンを作る。"
+    },
+    "frame": "task",
+    "hidden": false,
+    "announce_to_chat": false
+  },
+  "parent": "create_kombinat:guide/oil_products",
+  "criteria": {
+    "obtain": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "create_kombinat:leaded_gasoline_bucket"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

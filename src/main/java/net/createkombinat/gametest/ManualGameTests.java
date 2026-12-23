@@ -18,6 +18,9 @@ public class ManualGameTests {
     @GameTest(template = "test_reactor")
     public static void theGuideTreeLoadsWithoutAManualBook(GameTestHelper h) {
         var server = h.getLevel().getServer();
+        long challenges = server.getAdvancements().getAllAdvancements().stream()
+            .filter(a -> a.id().getNamespace().equals(CreateKombinat.MOD_ID) && a.id().getPath().startsWith("challenges/")).count();
+        h.assertTrue(challenges == 20, "All 20 challenges load: " + challenges);
         for (String step : GUIDE)
             h.assertTrue(server.getAdvancements().get(CreateKombinat.location("guide/" + step)) != null || !installed(ADDON_GUIDE.get(step)), "The guide advancement loads: " + step);
         h.assertTrue(server.getRecipeManager().byKey(CreateKombinat.location("manual")).isEmpty()

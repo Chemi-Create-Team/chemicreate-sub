@@ -1,0 +1,24 @@
+{
+  "display": {
+    "icon": {
+      "id": "create_kombinat:stirred_tank"
+    },
+    "title": {
+      "translate": "advancement.create_kombinat.challenges.kombinat_master",
+      "fallback": "真のコンビナート総帥"
+    },
+    "description": {
+      "translate": "advancement.create_kombinat.challenges.kombinat_master.description",
+      "fallback": "気体の図鑑と液体の図鑑のすべての流体をコンプリートする。"
+    },
+    "frame": "challenge",
+    "hidden": false,
+    "announce_to_chat": true
+  },
+  "parent": "create_kombinat:guide/root",
+  "criteria": {
+    "built": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

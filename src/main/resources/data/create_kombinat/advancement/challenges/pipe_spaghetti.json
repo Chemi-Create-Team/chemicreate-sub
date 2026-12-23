@@ -1,0 +1,24 @@
+{
+  "display": {
+    "icon": {
+      "id": "create_kombinat:stainless_steel_pipe"
+    },
+    "title": {
+      "translate": "advancement.create_kombinat.challenges.pipe_spaghetti",
+      "fallback": "配管工の悪夢"
+    },
+    "description": {
+      "translate": "advancement.create_kombinat.challenges.pipe_spaghetti.description",
+      "fallback": "1チャンク内にステンレスパイプまたはニッケル合金管を100本以上設置する。"
+    },
+    "frame": "challenge",
+    "hidden": false,
+    "announce_to_chat": true
+  },
+  "parent": "create_kombinat:guide/pipes",
+  "criteria": {
+    "built": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

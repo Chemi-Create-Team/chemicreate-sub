@@ -1,0 +1,24 @@
+{
+  "display": {
+    "icon": {
+      "id": "create_kombinat:sulfuric_acid_bucket"
+    },
+    "title": {
+      "translate": "advancement.create_kombinat.challenges.stainless_buckets",
+      "fallback": "錆びないバケツのコレクター"
+    },
+    "description": {
+      "translate": "advancement.create_kombinat.challenges.stainless_buckets.description",
+      "fallback": "ステンレスバケツに入った薬品を5種類同時に持ち歩く。"
+    },
+    "frame": "task",
+    "hidden": false,
+    "announce_to_chat": false
+  },
+  "parent": "create_kombinat:guide/sulfuric_acid",
+  "criteria": {
+    "built": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

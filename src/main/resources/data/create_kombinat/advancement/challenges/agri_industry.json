@@ -1,0 +1,37 @@
+{
+  "display": {
+    "icon": {
+      "id": "create_kombinat:npk_fertilizer"
+    },
+    "title": {
+      "translate": "advancement.create_kombinat.challenges.agri_industry",
+      "fallback": "農業の工業化"
+    },
+    "description": {
+      "translate": "advancement.create_kombinat.challenges.agri_industry.description",
+      "fallback": "NPK複合肥料・液体肥料・希釈農薬をすべて揃える。"
+    },
+    "frame": "task",
+    "hidden": false,
+    "announce_to_chat": false
+  },
+  "parent": "create_kombinat:guide/sprayer",
+  "criteria": {
+    "together": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_kombinat:npk_fertilizer"
+          },
+          {
+            "items": "create_kombinat:liquid_fertilizer_bucket"
+          },
+          {
+            "items": "create_kombinat:diluted_pesticide_bucket"
+          }
+        ]
+      }
+    }
+  }
+}

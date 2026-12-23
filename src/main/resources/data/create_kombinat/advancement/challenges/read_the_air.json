@@ -1,0 +1,37 @@
+{
+  "display": {
+    "icon": {
+      "id": "create_kombinat:nitrogen_gas_bucket"
+    },
+    "title": {
+      "translate": "advancement.create_kombinat.challenges.read_the_air",
+      "fallback": "空気読めてます"
+    },
+    "description": {
+      "translate": "advancement.create_kombinat.challenges.read_the_air.description",
+      "fallback": "空気を分離して窒素・酸素・アルゴンのバケツをすべて同時に所持する。"
+    },
+    "frame": "challenge",
+    "hidden": true,
+    "announce_to_chat": true
+  },
+  "parent": "create_kombinat:guide/air_separation",
+  "criteria": {
+    "together": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_kombinat:nitrogen_gas_bucket"
+          },
+          {
+            "items": "create_kombinat:oxygen_gas_bucket"
+          },
+          {
+            "items": "create_kombinat:argon_gas_bucket"
+          }
+        ]
+      }
+    }
+  }
+}

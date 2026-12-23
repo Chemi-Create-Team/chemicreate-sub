@@ -1,0 +1,91 @@
+{
+  "display": {
+    "icon": {
+      "id": "create_kombinat:fire_resistance_extract_bucket"
+    },
+    "title": {
+      "translate": "advancement.create_kombinat.challenges.all_extracts",
+      "fallback": "工場産ポーションマイスター"
+    },
+    "description": {
+      "translate": "advancement.create_kombinat.challenges.all_extracts.description",
+      "fallback": "7種類の粗製抽出液をすべて手に入れる。"
+    },
+    "frame": "challenge",
+    "hidden": false,
+    "announce_to_chat": true
+  },
+  "parent": "create_kombinat:challenges/industrial_brewing",
+  "criteria": {
+    "fire_resistance_extract_bucket": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_kombinat:fire_resistance_extract_bucket"
+          }
+        ]
+      }
+    },
+    "healing_extract_bucket": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_kombinat:healing_extract_bucket"
+          }
+        ]
+      }
+    },
+    "water_breathing_extract_bucket": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_kombinat:water_breathing_extract_bucket"
+          }
+        ]
+      }
+    },
+    "night_vision_extract_bucket": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_kombinat:night_vision_extract_bucket"
+          }
+        ]
+      }
+    },
+    "regeneration_extract_bucket": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_kombinat:regeneration_extract_bucket"
+          }
+        ]
+      }
+    },
+    "strength_extract_bucket": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_kombinat:strength_extract_bucket"
+          }
+        ]
+      }
+    },
+    "swiftness_extract_bucket": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_kombinat:swiftness_extract_bucket"
+          }
+        ]
+      }
+    }
+  }
+}

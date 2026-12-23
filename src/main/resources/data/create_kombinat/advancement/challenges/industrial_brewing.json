@@ -1,0 +1,39 @@
+{
+  "display": {
+    "icon": {
+      "id": "create_kombinat:fire_resistance_extract_bucket"
+    },
+    "title": {
+      "translate": "advancement.create_kombinat.challenges.industrial_brewing",
+      "fallback": "魔女も廃業するレベル"
+    },
+    "description": {
+      "translate": "advancement.create_kombinat.challenges.industrial_brewing.description",
+      "fallback": "ポーション用の粗製抽出液をいずれか1つ作る。"
+    },
+    "frame": "task",
+    "hidden": false,
+    "announce_to_chat": false
+  },
+  "parent": "create_kombinat:guide/vessel",
+  "criteria": {
+    "obtain": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "create_kombinat:fire_resistance_extract_bucket",
+              "create_kombinat:healing_extract_bucket",
+              "create_kombinat:water_breathing_extract_bucket",
+              "create_kombinat:night_vision_extract_bucket",
+              "create_kombinat:regeneration_extract_bucket",
+              "create_kombinat:strength_extract_bucket",
+              "create_kombinat:swiftness_extract_bucket"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

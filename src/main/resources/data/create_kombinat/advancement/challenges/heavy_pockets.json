@@ -1,0 +1,24 @@
+{
+  "display": {
+    "icon": {
+      "id": "minecraft:water_bucket"
+    },
+    "title": {
+      "translate": "advancement.create_kombinat.challenges.heavy_pockets",
+      "fallback": "ポケットが重すぎる"
+    },
+    "description": {
+      "translate": "advancement.create_kombinat.challenges.heavy_pockets.description",
+      "fallback": "インベントリを27種類以上の異なる液体・気体バケツで埋め尽くす。"
+    },
+    "frame": "challenge",
+    "hidden": false,
+    "announce_to_chat": true
+  },
+  "parent": "create_kombinat:fluids/liquids",
+  "criteria": {
+    "built": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

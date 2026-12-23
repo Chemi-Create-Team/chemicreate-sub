@@ -1,0 +1,36 @@
+{
+  "display": {
+    "icon": {
+      "id": "minecraft:potion"
+    },
+    "title": {
+      "translate": "advancement.create_kombinat.challenges.hazmat_acid",
+      "fallback": "完全武装でも無茶は禁物"
+    },
+    "description": {
+      "translate": "advancement.create_kombinat.challenges.hazmat_acid.description",
+      "fallback": "ガスマスクを装備した状態で薬傷の効果を受ける。"
+    },
+    "frame": "task",
+    "hidden": true,
+    "announce_to_chat": false
+  },
+  "parent": "create_kombinat:guide/sour_experience",
+  "criteria": {
+    "exposure": {
+      "trigger": "minecraft:effects_changed",
+      "conditions": {
+        "player": {
+          "equipment": {
+            "head": {
+              "items": "create_kombinat:gas_mask"
+            }
+          }
+        },
+        "effects": {
+          "create_kombinat:acid_burn": {}
+        }
+      }
+    }
+  }
+}

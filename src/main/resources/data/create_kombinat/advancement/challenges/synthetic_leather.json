@@ -1,0 +1,27 @@
+{
+  "display": {
+    "icon": {
+      "id": "minecraft:leather"
+    },
+    "title": {
+      "translate": "advancement.create_kombinat.challenges.synthetic_leather",
+      "fallback": "牛がいなくても革は作れる"
+    },
+    "description": {
+      "translate": "advancement.create_kombinat.challenges.synthetic_leather.description",
+      "fallback": "ポリエチレンから革を合成する。"
+    },
+    "frame": "task",
+    "hidden": false,
+    "announce_to_chat": false
+  },
+  "parent": "create_kombinat:guide/plastic",
+  "criteria": {
+    "crafted": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "create_kombinat:leather_from_polymers"
+      }
+    }
+  }
+}

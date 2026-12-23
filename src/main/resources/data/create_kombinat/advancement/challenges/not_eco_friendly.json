@@ -1,0 +1,24 @@
+{
+  "display": {
+    "icon": {
+      "id": "create_kombinat:flare_tip"
+    },
+    "title": {
+      "translate": "advancement.create_kombinat.challenges.not_eco_friendly",
+      "fallback": "地球にやさしくない"
+    },
+    "description": {
+      "translate": "advancement.create_kombinat.challenges.not_eco_friendly.description",
+      "fallback": "フレアスタックを同時に10基以上稼働させる。"
+    },
+    "frame": "challenge",
+    "hidden": false,
+    "announce_to_chat": true
+  },
+  "parent": "create_kombinat:facilities/flare",
+  "criteria": {
+    "built": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

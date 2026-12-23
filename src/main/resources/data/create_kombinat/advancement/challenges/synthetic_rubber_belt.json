@@ -1,0 +1,27 @@
+{
+  "display": {
+    "icon": {
+      "id": "create:belt_connector"
+    },
+    "title": {
+      "translate": "advancement.create_kombinat.challenges.synthetic_rubber_belt",
+      "fallback": "ゴムの木いらず"
+    },
+    "description": {
+      "translate": "advancement.create_kombinat.challenges.synthetic_rubber_belt.description",
+      "fallback": "合成生ゴムからベルトコンベアを作る。"
+    },
+    "frame": "task",
+    "hidden": false,
+    "announce_to_chat": false
+  },
+  "parent": "create_kombinat:guide/plastic",
+  "criteria": {
+    "crafted": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "create_kombinat:belt_connector_from_synthetic_rubber"
+      }
+    }
+  }
+}

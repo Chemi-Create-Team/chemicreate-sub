@@ -1,0 +1,51 @@
+{
+  "display": {
+    "icon": {
+      "id": "create_kombinat:chlorine_bucket"
+    },
+    "title": {
+      "translate": "advancement.create_kombinat.challenges.poison_and_medicine",
+      "fallback": "毒にも薬にもなる"
+    },
+    "description": {
+      "translate": "advancement.create_kombinat.challenges.poison_and_medicine.description",
+      "fallback": "塩素・塩化水素・次亜塩素酸ナトリウム溶液をすべて手に入れる。"
+    },
+    "frame": "task",
+    "hidden": false,
+    "announce_to_chat": false
+  },
+  "parent": "create_kombinat:guide/chlorine",
+  "criteria": {
+    "chlorine_bucket": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_kombinat:chlorine_bucket"
+          }
+        ]
+      }
+    },
+    "hydrogen_chloride_bucket": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_kombinat:hydrogen_chloride_bucket"
+          }
+        ]
+      }
+    },
+    "sodium_hypochlorite_solution_bucket": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_kombinat:sodium_hypochlorite_solution_bucket"
+          }
+        ]
+      }
+    }
+  }
+}

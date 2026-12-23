@@ -1,0 +1,24 @@
+{
+  "display": {
+    "icon": {
+      "id": "create_kombinat:fractionating_column"
+    },
+    "title": {
+      "translate": "advancement.create_kombinat.challenges.live_in_factory",
+      "fallback": "ここが私の住処です"
+    },
+    "description": {
+      "translate": "advancement.create_kombinat.challenges.live_in_factory.description",
+      "fallback": "稼働中のマルチブロック設備のすぐそばでベッドを使って寝る。"
+    },
+    "frame": "challenge",
+    "hidden": true,
+    "announce_to_chat": true
+  },
+  "parent": "create_kombinat:facilities/hub",
+  "criteria": {
+    "built": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

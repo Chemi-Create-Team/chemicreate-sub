@@ -1,0 +1,33 @@
+{
+  "display": {
+    "icon": {
+      "id": "create_kombinat:air_gas_bucket"
+    },
+    "title": {
+      "translate": "advancement.create_kombinat.challenges.bucket_of_air",
+      "fallback": "ただの空気をバケツに？"
+    },
+    "description": {
+      "translate": "advancement.create_kombinat.challenges.bucket_of_air.description",
+      "fallback": "空気入りバケツを手に入れる。"
+    },
+    "frame": "task",
+    "hidden": true,
+    "announce_to_chat": false
+  },
+  "parent": "create_kombinat:fluids/gases",
+  "criteria": {
+    "obtain": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "create_kombinat:air_gas_bucket"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}
