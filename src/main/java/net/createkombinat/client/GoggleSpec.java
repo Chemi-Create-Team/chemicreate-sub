@@ -473,7 +473,7 @@ public final class GoggleSpec {
     public static Readout gasifier(net.createkombinat.block.entity.GasifierBlockEntity gasifier) {
         var status = gasifier.status();
         boolean running = status.equals("running");
-        var tanks = List.of(slot("steam", gasifier.fluid(1), gasifier.capacity(1)), slot("gas", gasifier.fluid(2), gasifier.capacity(2)));
+        var tanks = List.of(slot("steam", gasifier.fluid(0), gasifier.capacity(0)), slot("gas", gasifier.fluid(1), gasifier.capacity(1)));
         var need = Component.translatable(K + "need.min", FluidState.temperatureText(net.createkombinat.block.entity.GasifierBlockEntity.reactionKelvin()).getString());
         return new Readout(running, status, net.createkombinat.block.entity.GasifierBlockEntity.message(status), true, null,
             running && gasifier.duration() > 0 ? (int) Math.round(gasifier.progress() * 100 / gasifier.duration()) : -1, tanks, null,

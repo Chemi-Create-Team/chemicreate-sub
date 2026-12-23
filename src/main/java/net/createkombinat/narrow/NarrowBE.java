@@ -61,7 +61,6 @@ public class NarrowBE extends KineticBlockEntity {
     }
 
     static final int CELLS = 8;
-    private final boolean[] legacy = new boolean[CELLS];
     private final int[] groups = new int[CELLS];
     public int group(int slot) { return groups[slot]; }
 
@@ -129,16 +128,12 @@ public class NarrowBE extends KineticBlockEntity {
         };
     }
 
-    public static boolean matches(int first, int second, Direction face) {
-        return ((first ^ second) & (7 ^ axisBit(face.getAxis()))) == 0;
-    }
-
     public static boolean outer(int corner, Direction face) {
         return ((corner & axisBit(face.getAxis())) != 0) == (face.getAxisDirection() == Direction.AxisDirection.POSITIVE);
     }
 
     public boolean boundary(int slot, Direction face) {
-        return (mask(slot) & bit(face)) != 0 && (pump(slot) || legacy[slot] || outer(corner(slot),face));
+        return (mask(slot) & bit(face)) != 0 && (pump(slot) || outer(corner(slot),face));
     }
 
     public int length(int slot, Direction face) {
@@ -154,20 +149,16 @@ public class NarrowBE extends KineticBlockEntity {
     }
 
     public int cells(int slot) {
-        return occupied(slot) ? cells(corner(slot),mask(slot),pump(slot) || legacy[slot]) : 0;
+        return occupied(slot) ? cells(corner(slot),mask(slot),pump(slot)) : 0;
     }
 
     private boolean valid(int i, int corner, int mask, boolean pump) {
         if (i < 0 || i >= masks.length || corner < 0 || corner > 7 || mask <= 0 || mask >= 64) return false;
         if (pump && mask != straight(Direction.Axis.X) && mask != straight(Direction.Axis.Y) && mask != straight(Direction.Axis.Z)) return false;
-        int cells = cells(corner,mask,pump || legacy[i]);
+        int cells = cells(corner,mask,pump);
         for (int j = 0; j < masks.length; j++) {
             if (j == i || !occupied(j)) continue;
-            if ((cells & cells(j)) == 0) continue;
-            if (!legacy[i] || !(legacy[j] || pump(j))) return false;
-            // Historic overlapping runs retain their original face-port exclusivity.
-            for (Direction face : Direction.values())
-                if ((mask & mask(j) & bit(face)) != 0 && matches(corner,corner(j),face)) return false;
+            if ((cells & cells(j)) != 0) return false;
         }
         return true;
     }
@@ -240,7 +231,6 @@ public class NarrowBE extends KineticBlockEntity {
         autoStraight[i] = 0;
         corners[i] = 0;
         pumps[i] = false;
-        legacy[i] = false;
         reversals[i] = false;
         tanks[i].setFluid(FluidStack.EMPTY);
         topologyChanged();
@@ -314,7 +304,7 @@ public class NarrowBE extends KineticBlockEntity {
         for (int pass=0;pass<CELLS;pass++) {
             boolean updated = false;
             for (int i=0;i<CELLS;i++) {
-                if (autoStraight[i]==0 || pump(i) || legacy[i]) continue;
+                if (autoStraight[i]==0 || pump(i)) continue;
                 int next = automaticMask(i,0);
                 if (next==masks[i]) continue;
                 masks[i] = next;
@@ -395,7 +385,6 @@ public class NarrowBE extends KineticBlockEntity {
     @Override protected void write(CompoundTag tag, HolderLookup.Provider lookup, boolean packet) {
         super.write(tag, lookup, packet);
         tag.putIntArray("CellGroups",groups.clone());
-        tag.putBoolean("HalfCells",true);
         for (int i = 0; i < masks.length; i++) {
             if (!occupied(i)) continue;
             CompoundTag lane = new CompoundTag();
@@ -403,7 +392,6 @@ public class NarrowBE extends KineticBlockEntity {
             lane.putInt("Corner", corners[i]);
             lane.putInt("AutoStraight", autoStraight[i]);
             lane.putBoolean("Pump", pumps[i]);
-            lane.putBoolean("Legacy",legacy[i]);
             lane.putBoolean("Reversed", reversals[i]);
             lane.put("Tank", tanks[i].writeToNBT(lookup, new CompoundTag()));
             if (packet && level != null) {
@@ -425,9 +413,8 @@ public class NarrowBE extends KineticBlockEntity {
             masks[i] = lane.getInt("Mask") & 63;
             corners[i] = lane.getInt("Corner") & 7;
             pumps[i] = lane.getBoolean("Pump");
-            legacy[i] = lane.getBoolean("Legacy");
             int base = lane.contains("AutoStraight") ? lane.getInt("AutoStraight") : masks[i];
-            autoStraight[i] = !pumps[i] && !legacy[i] && isStraight(base) ? base : 0;
+            autoStraight[i] = !pumps[i] && isStraight(base) ? base : 0;
             groups[i] = i;
             reversals[i] = lane.getBoolean("Reversed");
             tanks[i].setFluid(FluidStack.EMPTY);
@@ -445,52 +432,18 @@ public class NarrowBE extends KineticBlockEntity {
                 outletUntil[i] = now + 16;
             }
         }
-        if (tag.getBoolean("HalfCells")) {
-            int[] saved = tag.getIntArray("CellGroups");
-            if (saved.length == CELLS) {
-                boolean valid = true;
-                for (int i=0;i<CELLS;i++) {
-                    int root = saved[i];
-                    if (root == i) continue;
-                    if (root < 0 || root > i || saved[root] != root || !occupied(i)
-                        || !occupied(root) || pump(i) || pump(root)) valid = false;
-                }
-                if (valid) System.arraycopy(saved,0,groups,0,CELLS);
+        int[] saved = tag.getIntArray("CellGroups");
+        if (saved.length == CELLS) {
+            boolean valid = true;
+            for (int i=0;i<CELLS;i++) {
+                int root = saved[i];
+                if (root == i) continue;
+                if (root < 0 || root > i || saved[root] != root || !occupied(i)
+                    || !occupied(root) || pump(i) || pump(root)) valid = false;
             }
-        } else {
-            java.util.Arrays.fill(autoStraight,0);
-            migrate(tag);
+            if (valid) System.arraycopy(saved,0,groups,0,CELLS);
         }
         loading = false;
         fluidChanged = false;
-    }
-
-    private void migrate(CompoundTag tag) {
-        int oldGroups = tag.contains("Groups") ? tag.getInt("Groups") : 0xe4;
-        int[] footprints = new int[4];
-        for (int i = 0; i < 4; i++) {
-            if (!occupied(i)) continue;
-            footprints[i] = cells(corner(i),mask(i),true);
-            int root = oldGroups >> (2*i) & 3;
-            if (root <= i && occupied(root) && !pump(i) && !pump(root) && (oldGroups >> (2*root) & 3) == root)
-                groups[i] = root;
-        }
-        // Old arms could pass through another lane's cell. Preserve those layouts in place.
-        int original = 0;
-        for (int i=0;i<4;i++) if (occupied(i)) original |= 1<<i;
-        for (int i = 0; i < 4; i++) {
-            if ((original & 1<<i)==0 || pump(i)) continue;
-            for (int j=0;j<4;j++)
-                if (j != i && (footprints[i] & footprints[j]) != 0) legacy[i] = true;
-            if (legacy[i]) continue;
-            for (Direction face : Direction.values()) {
-                if ((mask(i) & bit(face)) == 0 || outer(corner(i),face)) continue;
-                int j = 0;
-                while (occupied(j)) j++;
-                corners[j] = corner(i) ^ axisBit(face.getAxis());
-                masks[j] = bit(face) | bit(face.getOpposite());
-                // Keep the original buffer on the original cell, preserving its full capacity.
-            }
-        }
     }
 }

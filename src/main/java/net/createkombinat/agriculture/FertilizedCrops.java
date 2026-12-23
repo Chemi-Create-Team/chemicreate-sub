@@ -2,7 +2,6 @@ package net.createkombinat.agriculture;
 
 import java.util.List;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
-import net.createkombinat.registry.LegacyIdMigration;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -42,7 +41,7 @@ public final class FertilizedCrops extends SavedData {
     private final Long2ObjectOpenHashMap<Protection> protection = new Long2ObjectOpenHashMap<>();
     private final Long2ObjectOpenHashMap<Treatment> crops = new Long2ObjectOpenHashMap<>();
 
-    private static FertilizedCrops existing(ServerLevel level) { LegacyIdMigration.moveLegacyData(level, FILE); return level.getDataStorage().get(FACTORY, FILE); }
+    private static FertilizedCrops existing(ServerLevel level) { return level.getDataStorage().get(FACTORY, FILE); }
 
     public static boolean growable(BlockState state) {
         return state.getBlock() instanceof CropBlock crop && !crop.isMaxAge(state);
@@ -57,7 +56,6 @@ public final class FertilizedCrops extends SavedData {
         if (added.isEmpty() || !level.hasChunkAt(pos)) return false;
         var state = level.getBlockState(pos);
         if (!growable(state) || !state.canSurvive(level, pos)) return false;
-        LegacyIdMigration.moveLegacyData(level, FILE);
         var data = level.getDataStorage().computeIfAbsent(FACTORY, FILE);
         long key = pos.asLong(), now = level.getGameTime();
         var active = data.crops.get(key);
@@ -77,7 +75,6 @@ public final class FertilizedCrops extends SavedData {
 
     public static boolean protect(ServerLevel level, BlockPos pos, BlockState state) {
         if (!(state.getBlock() instanceof CropBlock) || !state.canSurvive(level, pos)) return false;
-        LegacyIdMigration.moveLegacyData(level, FILE);
         var data = level.getDataStorage().computeIfAbsent(FACTORY, FILE);
         long key = pos.asLong(), now = level.getGameTime();
         var active = data.protection.get(key);

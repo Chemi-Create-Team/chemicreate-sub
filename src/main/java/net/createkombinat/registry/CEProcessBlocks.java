@@ -27,13 +27,8 @@ public final class CEProcessBlocks {
     public static final DeferredBlock<CentrifugalTurbomachineBlock> CENTRIFUGAL_COMPRESSOR = BLOCKS.registerBlock("centrifugal_compressor", properties -> new CentrifugalTurbomachineBlock(properties, false), CETurbomachine.properties());
     public static final DeferredBlock<net.createkombinat.block.DirectContactCoolerBlock> DIRECT_CONTACT_COOLER = BLOCKS.registerBlock("direct_contact_cooler", net.createkombinat.block.DirectContactCoolerBlock::new, BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).noOcclusion());
     static {
-        BLOCKS.addAlias(CreateKombinat.location("expansion_turbine"), CreateKombinat.location("centrifugal_compressor"));
-        ITEMS.addAlias(CreateKombinat.location("expansion_turbine"), CreateKombinat.location("centrifugal_compressor"));
         ITEMS.registerSimpleBlockItem(DIRECT_CONTACT_COOLER);
         ITEMS.registerItem("centrifugal_compressor", properties -> new net.createkombinat.block.CentrifugalTurbomachineItem(CENTRIFUGAL_COMPRESSOR.get(), properties));
-        // Old worlds: the centrifugal turbomachine (compressor and expander in one) becomes the compressor.
-        BLOCKS.addAlias(CreateKombinat.location("centrifugal_turbomachine"), CreateKombinat.location("centrifugal_compressor"));
-        ITEMS.addAlias(CreateKombinat.location("centrifugal_turbomachine"), CreateKombinat.location("centrifugal_compressor"));
         ITEMS.registerItem("closed_cooling_tower_layer", properties -> new net.createkombinat.item.CoolingTowerItem(COOLER_RADIATOR.get(), properties));
         ITEMS.registerItem("open_cooling_tower_layer", properties -> new net.createkombinat.item.CoolingTowerItem(OPEN_COOLING_RADIATOR.get(), properties));
         ITEMS.registerSimpleBlockItem(COOLING_FAN);

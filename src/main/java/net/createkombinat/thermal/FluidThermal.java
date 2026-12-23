@@ -126,7 +126,6 @@ public final class FluidThermal {
         var pressure=net.createkombinat.registry.CEThermal.PASCAL.get();
         Float intendedTemperature=product.get(temperature), intendedPressure=product.get(pressure);
         product.applyComponents(source.getComponentsPatch());
-        product.remove(net.createkombinat.registry.CEThermal.HEAT_GRADE.get());
         product.remove(temperature);product.remove(pressure);
         if(intendedTemperature!=null)FluidState.setKelvin(product,intendedTemperature);
         if(intendedPressure!=null)FluidState.setPascal(product,intendedPressure);
@@ -150,7 +149,6 @@ public final class FluidThermal {
         if(compatible(a,b))return true;
         if(a.isEmpty() || b.isEmpty() || a.getFluid()!=b.getFluid())return false;
         var first=a.copy();var second=b.copy();
-        first.remove(net.createkombinat.registry.CEThermal.HEAT_GRADE.get());second.remove(net.createkombinat.registry.CEThermal.HEAT_GRADE.get());
         first.remove(net.createkombinat.registry.CEThermal.SUSPENDED_IMPURITY.get());second.remove(net.createkombinat.registry.CEThermal.SUSPENDED_IMPURITY.get());
         first.remove(net.createkombinat.registry.CEThermal.CONDENSATE.get());second.remove(net.createkombinat.registry.CEThermal.CONDENSATE.get());
         first.remove(net.createkombinat.registry.CEThermal.CONCENTRATION.get());second.remove(net.createkombinat.registry.CEThermal.CONCENTRATION.get());

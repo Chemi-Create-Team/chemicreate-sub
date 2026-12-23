@@ -42,7 +42,6 @@ public class PlantNetworkSavedData extends SavedData {
     private final Map<UUID,Network> networks=new LinkedHashMap<>();
 
     public static PlantNetworkSavedData get(MinecraftServer server) {
-        net.createkombinat.registry.LegacyIdMigration.moveSavedData(server,net.createkombinat.registry.LegacyIdMigration.OLD_ID+"_plant_networks",NAME);
         return server.overworld().getDataStorage().computeIfAbsent(new SavedData.Factory<>(PlantNetworkSavedData::new,PlantNetworkSavedData::load,null),NAME);
     }
 

@@ -432,8 +432,7 @@ public class CreateKombinatJeiPlugin implements IModPlugin {
 
     @Override
     public void onRuntimeAvailable(IJeiRuntime runtime) {
-        // JEI may also collect default stacks outside the creative tab. Match actual stacks,
-        // never legacy registry aliases, which resolve to current items.
+        // JEI may collect empty bottle stacks outside the creative tab.
         var manager = runtime.getIngredientManager();
         var items = mezz.jei.api.constants.VanillaTypes.ITEM_STACK;
         var obsolete = manager.getAllIngredients(items).stream().filter(stack -> {

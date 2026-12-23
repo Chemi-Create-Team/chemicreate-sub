@@ -4,7 +4,6 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.Optional;
 import net.minecraft.util.StringRepresentable;
 import net.neoforged.neoforge.fluids.FluidStack;
 
@@ -14,31 +13,16 @@ public record FluidRequirement(double minKelvin,double maxKelvin,double minPasca
         @Override public String getSerializedName() { return name().toLowerCase(java.util.Locale.ROOT); }
     }
 
-    private static final Codec<Integer> LEGACY_LEVEL=Codec.intRange(0,LegacyFluidLevels.MAX);
     private static final double TOLERANCE_K=0.01;
     public static final FluidRequirement ANY=new FluidRequirement(0,FluidState.MAX_K,0,FluidState.MAX_PA,Phase.ANY);
     public static final MapCodec<FluidRequirement> CODEC=RecordCodecBuilder.<FluidRequirement>mapCodec(i->i.group(
-        Codec.DOUBLE.optionalFieldOf("min_temperature_k").forGetter(range->Optional.of(range.minKelvin)),
-        Codec.DOUBLE.optionalFieldOf("max_temperature_k").forGetter(range->Optional.of(range.maxKelvin)),
-        Codec.DOUBLE.optionalFieldOf("min_pressure_pa").forGetter(range->Optional.of(range.minPascal)),
-        Codec.DOUBLE.optionalFieldOf("max_pressure_pa").forGetter(range->Optional.of(range.maxPascal)),
-        LEGACY_LEVEL.optionalFieldOf("min_temperature").forGetter(range->Optional.empty()),
-        LEGACY_LEVEL.optionalFieldOf("max_temperature").forGetter(range->Optional.empty()),
-        LEGACY_LEVEL.optionalFieldOf("min_pressure").forGetter(range->Optional.empty()),
-        LEGACY_LEVEL.optionalFieldOf("max_pressure").forGetter(range->Optional.empty()),
+        Codec.DOUBLE.optionalFieldOf("min_temperature_k",0d).forGetter(FluidRequirement::minKelvin),
+        Codec.DOUBLE.optionalFieldOf("max_temperature_k",FluidState.MAX_K).forGetter(FluidRequirement::maxKelvin),
+        Codec.DOUBLE.optionalFieldOf("min_pressure_pa",0d).forGetter(FluidRequirement::minPascal),
+        Codec.DOUBLE.optionalFieldOf("max_pressure_pa",FluidState.MAX_PA).forGetter(FluidRequirement::maxPascal),
         StringRepresentable.fromEnum(Phase::values).optionalFieldOf("phase",Phase.ANY).forGetter(FluidRequirement::phase)
-    ).apply(i,FluidRequirement::decode)).validate(range->range.minKelvin<=range.maxKelvin && range.minPascal<=range.maxPascal
+    ).apply(i,FluidRequirement::new)).validate(range->range.minKelvin<=range.maxKelvin && range.minPascal<=range.maxPascal
         ? DataResult.success(range) : DataResult.error(()->"An upper fluid state bound must be at least its lower bound"));
-
-    private static FluidRequirement decode(Optional<Double> minK,Optional<Double> maxK,Optional<Double> minPa,Optional<Double> maxPa,
-            Optional<Integer> minLevel,Optional<Integer> maxLevel,Optional<Integer> minPressureLevel,Optional<Integer> maxPressureLevel,Phase phase) {
-        return new FluidRequirement(
-            minK.orElseGet(()->minLevel.map(level->level==0 ? 0 : LegacyFluidLevels.kelvin(level)).orElse(0d)),
-            maxK.orElseGet(()->maxLevel.map(level->level==LegacyFluidLevels.MAX ? FluidState.MAX_K : LegacyFluidLevels.kelvin(level)).orElse(FluidState.MAX_K)),
-            minPa.orElseGet(()->minPressureLevel.map(level->level==0 ? 0 : LegacyFluidLevels.pascal(level)).orElse(0d)),
-            maxPa.orElseGet(()->maxPressureLevel.map(level->level==LegacyFluidLevels.MAX ? FluidState.MAX_PA : LegacyFluidLevels.pascal(level)).orElse(FluidState.MAX_PA)),
-            phase);
-    }
 
     public boolean matches(FluidStack stack) {
         if(stack.isEmpty())return false;

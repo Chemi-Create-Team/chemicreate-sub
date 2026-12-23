@@ -105,22 +105,6 @@ public final class CETransport {
     private static Supplier<BlockEntityType<net.createkombinat.block.entity.SizedCryogenicTankBlockEntity>> cryogenicEntity(String name,Supplier<BlockEntityType<net.createkombinat.block.entity.SizedCryogenicTankBlockEntity>> self,DeferredBlock<net.createkombinat.block.SizedCryogenicTankBlock> block) {
         return TYPES.register(name,()->BlockEntityType.Builder.of((pos,state)->new net.createkombinat.block.entity.SizedCryogenicTankBlockEntity(self.get(),pos,state),block.get()).build(null));
     }
-    // Old worlds: the retired "lidded_vessel" block becomes the stirred tank.
-    static {
-        BLOCKS.addAlias(CreateKombinat.location("lidded_vessel"),CreateKombinat.location("stirred_tank"));
-        ITEMS.addAlias(CreateKombinat.location("lidded_vessel"),CreateKombinat.location("stirred_tank"));
-        TYPES.addAlias(CreateKombinat.location("lidded_vessel"),CreateKombinat.location("stirred_tank"));
-        // The high-pressure separator was removed: the ordinary gas-liquid separator now takes the wet steam.
-        BLOCKS.addAlias(CreateKombinat.location("high_pressure_separator"),CreateKombinat.location("gas_liquid_separator"));
-        ITEMS.addAlias(CreateKombinat.location("high_pressure_separator"),CreateKombinat.location("gas_liquid_separator"));
-        BLOCKS.addAlias(CreateKombinat.location("gas_tank_container"),CreateKombinat.location("cryogenic_tank"));
-        ITEMS.addAlias(CreateKombinat.location("gas_tank_container"),CreateKombinat.location("cryogenic_tank"));
-        TYPES.addAlias(CreateKombinat.location("gas_tank_container"),CreateKombinat.location("cryogenic_tank"));
-        // The pulsation damping tube is gone: an old gas receiver becomes the telescoping gas holder.
-        BLOCKS.addAlias(CreateKombinat.location("gas_receiver"),CreateKombinat.location("gas_holder"));
-        ITEMS.addAlias(CreateKombinat.location("gas_receiver"),CreateKombinat.location("gas_holder"));
-        TYPES.addAlias(CreateKombinat.location("gas_receiver"),CreateKombinat.location("gas_holder"));
-    }
     // The stirred tank: the same 3x3 vessel, with the integral drive at the roof centre. A separate block entity type keeps it from joining a stainless tank.
     public static final DeferredBlock<net.createkombinat.block.StirredTankBlock> STIRRED_TANK=BLOCKS.registerBlock("stirred_tank",net.createkombinat.block.StirredTankBlock::new,
         BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).noOcclusion().sound(SoundType.NETHERITE_BLOCK).dynamicShape());

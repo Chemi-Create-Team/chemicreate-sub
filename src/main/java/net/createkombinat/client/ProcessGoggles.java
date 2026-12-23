@@ -169,7 +169,7 @@ public final class ProcessGoggles {
         }
         if (owner instanceof FractionatingColumnBlockEntity column) return stockOf(column.content(0), column.capacity());
         if (owner instanceof GasifierBlockEntity gasifier) {
-            for (int bank : new int[]{2, 1}) {
+            for (int bank : new int[]{1, 0}) {
                 var stock = stockOf(gasifier.fluid(bank), gasifier.capacity(bank));
                 if (stock != null) return stock;
             }

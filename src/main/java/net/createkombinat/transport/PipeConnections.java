@@ -33,7 +33,7 @@ public final class PipeConnections extends SavedData {
     private static final Direction[] SIDES = Direction.values();
     private final Long2ByteOpenHashMap closed = new Long2ByteOpenHashMap();
 
-    private static PipeConnections get(ServerLevel level) { net.createkombinat.registry.LegacyIdMigration.moveLegacyData(level, FILE); return level.getDataStorage().computeIfAbsent(FACTORY, FILE); }
+    private static PipeConnections get(ServerLevel level) { return level.getDataStorage().computeIfAbsent(FACTORY, FILE); }
 
     public static boolean pipe(BlockState state) {
         return state.getBlock() instanceof FluidPipeBlock || state.getBlock() instanceof EncasedPipeBlock

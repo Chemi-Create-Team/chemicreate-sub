@@ -65,16 +65,6 @@ public final class FluidState {
         return result;
     }
 
-    /** Rewrites the discrete state of an old save as kelvin and pascal. */
-    public static void migrateLegacy(FluidStack stack) {
-        if(stack.isEmpty())return;
-        Integer grade=stack.get(CEThermal.HEAT_GRADE.get()),temperature=stack.get(CEThermal.LEGACY_TEMPERATURE.get()),pressure=stack.get(CEThermal.LEGACY_PRESSURE.get());
-        if(grade==null && temperature==null && pressure==null)return;
-        stack.remove(CEThermal.HEAT_GRADE.get());stack.remove(CEThermal.LEGACY_TEMPERATURE.get());stack.remove(CEThermal.LEGACY_PRESSURE.get());
-        if(!stack.has(CEThermal.KELVIN.get()) && (temperature!=null || grade!=null))setKelvin(stack,LegacyFluidLevels.kelvin(temperature!=null ? temperature : grade*4));
-        if(!stack.has(CEThermal.PASCAL.get()) && pressure!=null)setPascal(stack,LegacyFluidLevels.pascal(pressure));
-    }
-
     /** Clausius-Clapeyron from the normal boiling point. */
     public static double boilingKelvin(FluidStack stack,double pascal) {
         double normal=FluidMaterials.boilingOrder(stack);

@@ -26,12 +26,6 @@ public final class CETurbomachine {
     public static final Supplier<BlockEntityType<CentrifugalTurbomachinePortBlockEntity>> PORT_ENTITY = TYPES.register("centrifugal_turbomachine_port",
         () -> BlockEntityType.Builder.of(CentrifugalTurbomachinePortBlockEntity::new, COMPRESSOR_PART.get()).build(null));
 
-    static {
-        BLOCKS.addAlias(CreateKombinat.location("expansion_turbine_part"), CreateKombinat.location("centrifugal_compressor_part"));
-        // Old worlds: the part cells of the old centrifugal turbomachine become the compressor's. The cells of the old 3x3x3 machine in front of and behind its centre layer are removed when it loads; the old shaft cell's block entity type is gone and is skipped.
-        BLOCKS.addAlias(CreateKombinat.location("centrifugal_turbomachine_part"), CreateKombinat.location("centrifugal_compressor_part"));
-    }
-
     private CETurbomachine() { }
 
     public static BlockBehaviour.Properties properties() {

@@ -36,7 +36,6 @@ public final class CEReciprocating {
     private static BlockBehaviour.Properties properties() { return BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).noOcclusion().pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK); }
 
     public static void register(IEventBus bus) {
-        ITEMS.addAlias(CreateKombinat.location("reciprocating_cylinder"), COMPRESSOR.getId());
         ITEMS.registerSimpleBlockItem(COMPRESSOR);
         BLOCKS.register(bus);
         ITEMS.register(bus);

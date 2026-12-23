@@ -155,19 +155,9 @@ public final class StainlessStraightPipeBlock extends StainlessPipeBlock {
         return CETransport.STAINLESS_STRAIGHT_PIPE_ENTITY.get();
     }
 
-    /** Old saves contain only axis and waterlogged; initialize their two faces once. */
     public static final class Entity extends FluidPipeBlockEntity {
         public Entity(BlockPos pos, BlockState state) {
             super(CETransport.STAINLESS_STRAIGHT_PIPE_ENTITY.get(), pos, state);
-        }
-
-        @Override public void initialize() {
-            super.initialize();
-            var state = getBlockState();
-            if (level == null || level.isClientSide || !(state.getBlock() instanceof StainlessStraightPipeBlock)) return;
-            for (Direction side : SIDES) if (opens(state, side)) return;
-            Direction end = Direction.fromAxisAndDirection(state.getValue(BlockStateProperties.AXIS), Direction.AxisDirection.POSITIVE);
-            level.setBlockAndUpdate(worldPosition, PipeConnections.apply(level, worldPosition, route(state, end, end.getOpposite())));
         }
     }
 }

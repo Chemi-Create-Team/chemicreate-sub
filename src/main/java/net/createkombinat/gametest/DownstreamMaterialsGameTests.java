@@ -1,6 +1,5 @@
 package net.createkombinat.gametest;
 
-import com.george_vi.electroenergetics.CEERegistries;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllItems;
 import com.simibubi.create.content.fluids.spout.FillingBySpout;
@@ -24,8 +23,6 @@ import net.createkombinat.registry.CEProcessFluids;
 import net.createkombinat.registry.CESharedChemicals;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.InteractionHand;
@@ -156,58 +153,6 @@ public final class DownstreamMaterialsGameTests {
         insert(h, basin.getInputInventory(), new ItemStack(Items.SPRUCE_LOG));
         h.assertTrue(BasinRecipe.apply(basin, extraction), "Recovered solvent qualifies for the same extraction");
 
-        h.succeed();
-    }
-
-    @GameTest(template = "test_reactor")
-    public static void retiredCablesResolveToCee(GameTestHelper h) {
-        var spool = com.george_vi.electroenergetics.CEEItems.HEAVILY_INSULATED_WIRE_SPOOL.get();
-        var wire = com.george_vi.electroenergetics.CEEWireTypes.HEAVILY_INSULATED.get();
-        for (String namespace : new String[] {CreateKombinat.MOD_ID, "create_heavy_indusstry", "create_refinery_n_reactors"}) {
-            for (String path : new String[] {"high_voltage_cable", "fire_resistant_cable"}) {
-                var retiredCable = ResourceLocation.fromNamespaceAndPath(namespace, path);
-                h.assertTrue(BuiltInRegistries.ITEM.get(retiredCable) == spool,
-                    "Saved cable reels resolve to CEE's heavily insulated spool: " + retiredCable);
-                h.assertTrue(CEERegistries.WIRE_TYPE.get(retiredCable) == wire,
-                    "Saved installed wires resolve to CEE's heavily insulated type: " + retiredCable);
-                var tag = new net.minecraft.nbt.CompoundTag();
-                tag.putString("id", retiredCable.toString());
-                tag.putInt("count", 1);
-                h.assertTrue(ItemStack.parseOptional(h.getLevel().registryAccess(), tag).is(spool),
-                    "Old spool stacks deserialize: " + retiredCable);
-            }
-        }
-        h.succeed();
-    }
-
-    @GameTest(template = "test_reactor")
-    public static void retiredMaterialsResolveToRemainingItems(GameTestHelper h) {
-        var replacements = java.util.Map.of(
-            "industrial_resin", CEItems.POLYPROPYLENE.get(),
-            "plastic_sheet", CEItems.POLYETHYLENE.get(),
-            "rubber_gasket", CEItems.SYNTHETIC_RUBBER_SHEET.get(),
-            "heat_resistant_gasket", CEItems.SYNTHETIC_RUBBER_SHEET.get(),
-            "flame_retardant_pellet", CEItems.POLYPROPYLENE.get(),
-            "paraffin_wax", Items.HONEYCOMB,
-            "phenolic_resin", CEItems.POLYPROPYLENE.get(),
-            "phenolic_board", CEItems.POLYPROPYLENE.get());
-        for (String namespace : new String[] {CreateKombinat.MOD_ID, "create_heavy_indusstry", "create_refinery_n_reactors"}) {
-            replacements.forEach((path, item) -> {
-                var retired = ResourceLocation.fromNamespaceAndPath(namespace, path);
-                var tag = new net.minecraft.nbt.CompoundTag();
-                tag.putString("id", retired.toString());
-                tag.putInt("count", 3);
-                var stack = ItemStack.parseOptional(h.getLevel().registryAccess(), tag);
-                h.assertTrue(stack.is(item) && stack.getCount() == 3, "Saved materials resolve: " + retired);
-            });
-        }
-        var pipe = recipe(h, "smart_control_pipe");
-        h.assertTrue(pipe.getIngredients().stream().anyMatch(i -> i.test(new ItemStack(Items.REDSTONE))),
-            "Smart control pipes use redstone");
-        h.assertTrue(pipe.getIngredients().stream().noneMatch(i -> i.test(CEItems.POLYETHYLENE.toStack())
-            || i.test(CEItems.POLYPROPYLENE.toStack())), "Smart control pipes exclude both polymers");
-        h.assertTrue(recipe(h, "leather_from_polymers").getIngredients().stream().anyMatch(i -> i.test(CEItems.POLYETHYLENE.toStack())),
-            "Leather uses polyethylene");
         h.succeed();
     }
 

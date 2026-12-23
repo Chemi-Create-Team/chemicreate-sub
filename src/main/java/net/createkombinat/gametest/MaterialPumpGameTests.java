@@ -22,13 +22,10 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtUtils;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.BlockHitResult;
@@ -246,7 +243,7 @@ public final class MaterialPumpGameTests {
     }
 
     @GameTest(template = "test_reactor")
-    public static void savedAirFiltersBecomeNozzlesAndFanMountsStillWork(GameTestHelper h) {
+    public static void nozzleFanMountsWorkWithoutFilterAliases(GameTestHelper h) {
         var level = h.getLevel();
         var capability = net.neoforged.neoforge.capabilities.Capabilities.FluidHandler.BLOCK;
         var fan = new BlockPos(7, 2, 3);
@@ -254,25 +251,9 @@ public final class MaterialPumpGameTests {
         placeNozzle(h, fan, Direction.WEST);
         h.assertTrue(level.getCapability(capability, h.absolutePos(fan.west()), Direction.EAST) == null, "A fan-mounted nozzle remains a Create airflow device");
 
-        var at = new BlockPos(3, 2, 3);
         var id = CreateKombinat.location("air_filter");
-        var legacyState = new CompoundTag();
-        legacyState.putString("Name", id.toString());
-        var state = NbtUtils.readBlockState(level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.BLOCK), legacyState);
-        h.assertTrue(AllBlocks.NOZZLE.has(state) && BuiltInRegistries.ITEM.get(id) == AllBlocks.NOZZLE.asItem(), "The old block and item ids resolve to the standard nozzle");
-        var rear = state.getValue(NozzleBlock.FACING).getOpposite() == Direction.EAST ? Direction.WEST : Direction.EAST;
-        h.setBlock(at.relative(rear), AllBlocks.MECHANICAL_PUMP.getDefaultState().setValue(PumpBlock.FACING, rear));
-        h.setBlock(at, state);
-        var legacyEntity = new CompoundTag();
-        legacyEntity.putString("id", id.toString());
-        var restored = BlockEntity.loadStatic(h.absolutePos(at), state, legacyEntity, level.registryAccess());
-        h.assertTrue(restored != null, "The old block entity id also loads as a nozzle");
-        level.setBlockEntity(restored);
-        h.runAfterDelay(15, () -> {
-            var port = level.getCapability(capability, h.absolutePos(at), rear);
-            h.assertTrue(h.getBlockState(at).getValue(NozzleBlock.FACING) == rear.getOpposite() && port != null
-                && port.drain(125, SIMULATE).is(CEFluids.AIR_GAS.get()), "A loaded nozzle turns toward its existing pump connection");
-            h.succeed();
-        });
+        h.assertTrue(BuiltInRegistries.BLOCK.getOptional(id).isEmpty() && BuiltInRegistries.ITEM.getOptional(id).isEmpty()
+            && BuiltInRegistries.BLOCK_ENTITY_TYPE.getOptional(id).isEmpty(), "Retired filter ids have no aliases");
+        h.succeed();
     }
 }

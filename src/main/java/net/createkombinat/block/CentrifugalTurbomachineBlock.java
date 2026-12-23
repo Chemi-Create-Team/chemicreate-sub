@@ -58,11 +58,6 @@ public final class CentrifugalTurbomachineBlock extends KineticBlock implements 
         return centre.relative(facing.getClockWise(), right).above(up);
     }
 
-    /** The cell {z} cells behind the centre layer; only cells of the old 3x3x3 machine are there. */
-    private static BlockPos legacyCell(BlockPos centre, Direction facing, int right, int up, int z) {
-        return cell(centre, facing, right, up).relative(facing, -z);
-    }
-
     /** The centre of the machine that the cell at {pos} with offsets {right, up} belongs to. */
     public static BlockPos centre(BlockPos pos, Direction facing, int right, int up) {
         return pos.relative(facing.getClockWise(), -right).below(up);
@@ -170,20 +165,12 @@ public final class CentrifugalTurbomachineBlock extends KineticBlock implements 
             for (int right = -1; right <= 1; right++) for (int up = -1; up <= 1; up++) {
                 BlockPos pos = cell(centre, facing, right, up);
                 if (pos.equals(removed)) continue;
-                if (pos.equals(centre) || CentrifugalTurbomachinePartBlock.matches(level.getBlockState(pos), facing, right, up, 0)) level.removeBlock(pos, false);
+                if (pos.equals(centre) || CentrifugalTurbomachinePartBlock.matches(level.getBlockState(pos), facing, right, up)) level.removeBlock(pos, false);
             }
         } finally {
             REMOVING.remove();
         }
         if (!drop.isEmpty()) popResource(level, removed, drop);
-    }
-
-    /** The cells in front of and behind the centre layer that the old 3x3x3 machine left; they are removed when the machine loads. */
-    public static void removeLegacy(ServerLevel level, BlockPos centre, Direction facing) {
-        for (int right = -1; right <= 1; right++) for (int up = -1; up <= 1; up++) for (int z = -1; z <= 1; z += 2) {
-            BlockPos pos = legacyCell(centre, facing, right, up, z);
-            if (level.isLoaded(pos) && CentrifugalTurbomachinePartBlock.matches(level.getBlockState(pos), facing, right, up, z)) level.removeBlock(pos, false);
-        }
     }
 
     private static VoxelShape[][] shapes(boolean expands) {

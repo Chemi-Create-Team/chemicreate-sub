@@ -39,10 +39,8 @@ public class DisplayIntegrationGameTests {
     @GameTest(template="test_empty")
     public static void savedMetricIndicesStillSelectTheSameReading(GameTestHelper h) {
         var keys=MachineReadings.KEYS;
-        h.assertTrue(MachineReadings.migrateIndex(34)==34 && keys.get(34).equals("rotor_feed"),"Readings before the retired block keep their index");
-        h.assertTrue(MachineReadings.migrateIndex(35)==-1 && MachineReadings.migrateIndex(139)==-1,"Retired readings select nothing");
-        h.assertTrue(keys.get(MachineReadings.migrateIndex(75)).equals("converter_angle") && keys.get(MachineReadings.migrateIndex(83)).equals("vessel_fouling"),"Readings after a retired block map to the same measurement");
-        h.assertTrue(keys.get(MachineReadings.migrateIndex(142)).equals("control_opening"),"The last reading keeps its meaning");h.succeed();
+        h.assertTrue(keys.get(34).equals("rotor_feed") && keys.get(35).equals("converter_angle"),"Current measurement indices");
+        h.assertTrue(keys.getLast().equals("control_opening"),"Last reading");h.succeed();
     }
 
 }

@@ -1,6 +1,5 @@
 package net.createkombinat.thermal;
 
-import net.createkombinat.registry.CEThermal;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.material.Fluid;
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -11,12 +10,6 @@ public final class FluidIdentity {
 
     /** Whether the fluid is a substance with named states, such as water or nitrogen, whose temperature and pressure are data on the stack. */
     public static boolean controlled(Fluid fluid) { return FluidForm.isSubstance(fluid); }
-
-    /** Called once after a stack is built or decoded: a stack from an old save may still carry a heat grade or levels. */
-    public static void migrate(FluidStack stack) {
-        if(stack.isEmpty() || !CEThermal.HEAT_GRADE.isBound())return;
-        FluidState.migrateLegacy(stack);
-    }
 
     /** The states a recipe ingredient of this fluid accepts when it names no condition of its own. */
     public static FluidRequirement requirement(Fluid type) {

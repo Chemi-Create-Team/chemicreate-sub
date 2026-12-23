@@ -38,7 +38,7 @@ public class CentrifugalTurbomachineBlockEntity extends GeneratingKineticBlockEn
     private final ThermalFluidTank inlet = new ThermalFluidTank(INLET_VOLUME, f -> changed()) { @Override protected boolean mixesGases() { return true; } }, outlet = new ThermalFluidTank(OUTLET_VOLUME, f -> changed());
     private final IFluidHandler intake = intakePort();
     private final IFluidHandler discharge = dischargePort();
-    private boolean expand, legacyInventory;
+    private boolean expand;
     private String status = "speed";
     private int flow, pressureCredit;
     private float load, generatedSpeed, generatedCapacity;
@@ -153,16 +153,15 @@ public class CentrifugalTurbomachineBlockEntity extends GeneratingKineticBlockEn
 
     private boolean accepts(FluidStack stack, boolean reverse) {
         return FluidState.gas(stack) && (!reverse || (FluidState.pascal(stack) > FluidState.ATMOSPHERIC_PA && Compression.change(stack, false) != null))
-            && (!legacyInventory || empty()) && (empty() || expand == reverse);
+            && (empty() || expand == reverse);
     }
 
     private int feed(ThermalFluidTank tank, FluidStack stack, IFluidHandler.FluidAction action, boolean reverse) {
         if (!accepts(stack, reverse)) return 0;
         int accepted = tank.fill(stack, action);
-        if (action.execute() && accepted > 0 && (expand != reverse || legacyInventory)) {
+        if (action.execute() && accepted > 0 && (expand != reverse)) {
             expand = reverse;
             if (reverse && level != null) startAfter = level.getGameTime() + 2;
-            legacyInventory = false;
             pressureCredit = 0;
             setLoad(0);
             generate(0, 0);
@@ -179,8 +178,8 @@ public class CentrifugalTurbomachineBlockEntity extends GeneratingKineticBlockEn
             @Override public int getTankCapacity(int index) { return inlet.getCapacity(); }
             @Override public boolean isFluidValid(int index, FluidStack stack) { return open(stack); }
             @Override public int fill(FluidStack stack, FluidAction action) { return feed(inlet, stack, action, false); }
-            @Override public FluidStack drain(FluidStack stack, FluidAction action) { return (expand || legacyInventory) ? inlet.drain(stack, action) : FluidStack.EMPTY; }
-            @Override public FluidStack drain(int amount, FluidAction action) { return (expand || legacyInventory) ? inlet.drain(amount, action) : FluidStack.EMPTY; }
+            @Override public FluidStack drain(FluidStack stack, FluidAction action) { return (expand) ? inlet.drain(stack, action) : FluidStack.EMPTY; }
+            @Override public FluidStack drain(int amount, FluidAction action) { return (expand) ? inlet.drain(amount, action) : FluidStack.EMPTY; }
         });
     }
 
@@ -192,17 +191,14 @@ public class CentrifugalTurbomachineBlockEntity extends GeneratingKineticBlockEn
             @Override public int getTankCapacity(int index) { return outlet.getCapacity(); }
             @Override public boolean isFluidValid(int index, FluidStack stack) { return open(stack); }
             @Override public int fill(FluidStack stack, FluidAction action) { return feed(outlet, stack, action, true); }
-            @Override public FluidStack drain(FluidStack stack, FluidAction action) { return (!expand || legacyInventory) ? outlet.drain(stack, action) : FluidStack.EMPTY; }
-            @Override public FluidStack drain(int amount, FluidAction action) { return (!expand || legacyInventory) ? outlet.drain(amount, action) : FluidStack.EMPTY; }
+            @Override public FluidStack drain(FluidStack stack, FluidAction action) { return (!expand) ? outlet.drain(stack, action) : FluidStack.EMPTY; }
+            @Override public FluidStack drain(int amount, FluidAction action) { return (!expand) ? outlet.drain(amount, action) : FluidStack.EMPTY; }
         });
     }
 
-    /** Old 3x3x3 machines drop the cells in front of and behind their centre layer when they load. */
     @Override public void initialize() {
         super.initialize();
-        if (level instanceof ServerLevel server) {
-            var facing = getBlockState().getValue(CentrifugalTurbomachineBlock.FACING);
-            CentrifugalTurbomachineBlock.removeLegacy(server, worldPosition, facing);
+        if (level instanceof ServerLevel) {
             // Saved rotation identifies the old source for Create's unloaded-capacity
             // accounting. Revoke it until a new gas batch has actually been processed.
             generate(0, 0);
@@ -233,11 +229,6 @@ public class CentrifugalTurbomachineBlockEntity extends GeneratingKineticBlockEn
         work = 0;
         available = 0;
         flow = 0;
-        if (legacyInventory) {
-            if (!empty()) { idle("output"); return; }
-            legacyInventory = false;
-            changed();
-        }
         if (empty()) {
             pressureCredit = 0;
             idle("feed");
@@ -400,7 +391,6 @@ public class CentrifugalTurbomachineBlockEntity extends GeneratingKineticBlockEn
         tag.put("Outlet", outlet.writeToNBT(lookup, new CompoundTag()));
         tag.putBoolean("Expand", expand);
         tag.putFloat("GeneratedSpeed", generatedSpeed);
-        tag.putBoolean("LegacyInventory", legacyInventory);
         if (!clientPacket) return;
         tag.putFloat("GeneratedCapacity", generatedCapacity);
         tag.putString("Status", status);
@@ -423,9 +413,6 @@ public class CentrifugalTurbomachineBlockEntity extends GeneratingKineticBlockEn
             work = available = 0;
             flow = pressureCredit = 0;
         }
-        // Split-era saves had no mode flag. Preserve both physical inventories and
-        // let pipes evacuate them before accepting a new direction.
-        legacyInventory = needsLegacyDrain(tag, !empty());
         if (!clientPacket) return;
         generatedCapacity = tag.getFloat("GeneratedCapacity");
         status = tag.getString("Status");
@@ -434,9 +421,5 @@ public class CentrifugalTurbomachineBlockEntity extends GeneratingKineticBlockEn
         ratio = tag.getDouble("Ratio");
         efficiency = tag.getDouble("Efficiency");
         available = tag.getDouble("Available");
-    }
-
-    static boolean needsLegacyDrain(CompoundTag tag, boolean hasInventory) {
-        return tag.getBoolean("LegacyInventory") || (!tag.contains("Expand") && hasInventory);
     }
 }

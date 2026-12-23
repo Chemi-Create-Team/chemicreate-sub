@@ -471,21 +471,14 @@ public class NarrowGameTests {
     }
 
     @GameTest(template="test_fractionation")
-    public static void localBendAndMigration(GameTestHelper h) {
+    public static void localBendRoundTrip(GameTestHelper h) {
         var be = pipe(h,3,3);
         var lookup = h.getLevel().registryAccess();
-        var tag = new net.minecraft.nbt.CompoundTag();
-        var lane = new net.minecraft.nbt.CompoundTag();
-        lane.putInt("Corner",0);
-        lane.putInt("Mask",NarrowBE.bit(Direction.NORTH)|NarrowBE.bit(Direction.EAST));
-        var tank = new net.neoforged.neoforge.fluids.capability.templates.FluidTank(250);
-        tank.fill(new FluidStack(Fluids.WATER,249),EXECUTE);
-        lane.put("Tank",tank.writeToNBT(lookup,new net.minecraft.nbt.CompoundTag()));
-        tag.put("Lane0",lane);
-        be.loadWithComponents(tag,lookup);
+        int bend = NarrowBE.bit(Direction.NORTH) | NarrowBE.bit(Direction.EAST);
+        h.assertTrue(be.install(0,0,bend,false) && be.install(1,1,NarrowBE.straight(Direction.Axis.X),false),"Install bend and peer");
+        be.tanks[0].fill(new FluidStack(Fluids.WATER,249),EXECUTE);
         int peer = NarrowFlow.internalPeer(be,0,Direction.EAST);
-        h.assertTrue(peer>=0 && be.corner(peer)==1 && be.boundary(peer,Direction.EAST),"Old bend migrates into reciprocal half cells");
-        h.assertTrue(be.tanks[0].getFluidAmount()==249 && be.tanks[peer].isEmpty(),"Legacy tank retained");
+        h.assertTrue(peer==1 && be.boundary(peer,Direction.EAST),"Bend joins its neighbour");
         int unrelated = 7;
         h.assertTrue(be.install(unrelated,4,NS,false),"Independent neighboring cell");
         h.assertTrue(NarrowFlow.internalPeer(be,0,Direction.SOUTH)<0 && be.group(0)!=be.group(unrelated),"No implicit mixing");
@@ -656,35 +649,6 @@ public class NarrowGameTests {
                 h.succeed();
             });
         });
-    }
-
-    @GameTest(template="test_fractionation")
-    public static void migrateFullPipesAndManualGroups(GameTestHelper h) {
-        var be = pipe(h,3,3);
-        var lookup = h.getLevel().registryAccess();
-        var tag = new net.minecraft.nbt.CompoundTag();
-        tag.putInt("Groups",0xe0);
-        for (int i=0;i<4;i++) {
-            var lane = new net.minecraft.nbt.CompoundTag();
-            lane.putInt("Corner",i);
-            lane.putInt("Mask",NS);
-            lane.putBoolean("Pump",i==3);
-            lane.putBoolean("Reversed",i==3);
-            var tank = new net.neoforged.neoforge.fluids.capability.templates.FluidTank(250);
-            tank.fill(new FluidStack(Fluids.WATER,250-i),EXECUTE);
-            lane.put("Tank",tank.writeToNBT(lookup,new net.minecraft.nbt.CompoundTag()));
-            tag.put("Lane"+i,lane);
-        }
-        be.loadWithComponents(tag,lookup);
-        int count=0,amount=0,cells=0;
-        for (int i=0;i<8;i++) if (be.occupied(i)) {
-            count++;
-            amount+=be.tanks[i].getFluidAmount();
-            cells|=be.cells(i);
-        }
-        h.assertTrue(count==7 && cells==255 && amount==994,"Three full pipes split and full pump retained with all fluid");
-        h.assertTrue(be.group(0)==be.group(1) && be.group(2)!=be.group(0) && be.pump(3) && be.reversed(3),"Old groups and reversal retained");
-        h.succeed();
     }
 
     @GameTest(template="test_fractionation")

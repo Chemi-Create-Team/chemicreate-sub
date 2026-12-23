@@ -38,8 +38,8 @@
     "height": 8,
     "scale": 0.65,
     "components": [
-      "cooler_radiator",
-      "open_cooling_radiator",
+      "closed_cooling_tower_layer",
+      "open_cooling_tower_layer",
       "cooling_fan",
       "shrouded_cooling_fan",
       "create:fluid_tank",
@@ -112,8 +112,8 @@
     "height": 8,
     "scale": 0.52,
     "components": [
-      "cooler_radiator",
-      "open_cooling_radiator",
+      "closed_cooling_tower_layer",
+      "open_cooling_tower_layer",
       "cooling_fan",
       "shrouded_cooling_fan",
       "create:fluid_tank",
@@ -161,8 +161,8 @@
     "height": 8,
     "scale": 0.52,
     "components": [
-      "cooler_radiator",
-      "open_cooling_radiator",
+      "closed_cooling_tower_layer",
+      "open_cooling_tower_layer",
       "cooling_fan",
       "shrouded_cooling_fan",
       "create:fluid_tank",
@@ -5058,7 +5058,7 @@
       "nickel_ingot",
       "nickel_oxide",
       "nickel_sheet",
-      "pentlandite",
+      "raw_nickel",
       "pentlandite_ore"
     ],
     "steps": [
@@ -6069,7 +6069,7 @@
     "size": 7,
     "height": 2,
     "components": [
-      "lead_acid_battery_terminal",
+      "lead_acid_battery",
       "empty_lead_acid_battery"
     ],
     "steps": [
@@ -6549,7 +6549,7 @@
     "height": 9,
     "components": [
       "deepslate_galena_ore",
-      "galena",
+      "raw_lead",
       "galena_ore",
       "lead_ingot",
       "lead_nugget"

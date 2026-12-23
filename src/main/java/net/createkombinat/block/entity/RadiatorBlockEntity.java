@@ -54,7 +54,6 @@ public class RadiatorBlockEntity extends KineticBlockEntity implements GoggleSpe
     private BlockPos controller;
     private boolean formed,savedClaim;
     private int clock,flow,portEpoch;
-    private Direction legacyFront;
     private float fanRpm;
     private int sprayWater,lastSyncedWater,coolingCredit;
     private double evaporationCarry;
@@ -168,7 +167,6 @@ public class RadiatorBlockEntity extends KineticBlockEntity implements GoggleSpe
         if (controller==null && state==loose) return;
         controller=null;
         savedClaim=false;
-        legacyFront=null;
         if (level.getBlockState(worldPosition).is(state.getBlock())) {
             KineticBlockEntity.switchToBlockState(level,worldPosition,loose);
             level.invalidateCapabilities(worldPosition);
@@ -222,8 +220,7 @@ public class RadiatorBlockEntity extends KineticBlockEntity implements GoggleSpe
     }
 
     private void formCell() {
-        var front=legacyFront!=null ? legacyFront : getBlockState().getValue(CoolerRadiatorBlock.FACING);
-        legacyFront=null;
+        var front=getBlockState().getValue(CoolerRadiatorBlock.FACING);
         formed=true;
         savedClaim=true;
         portEpoch++;
@@ -491,10 +488,6 @@ public class RadiatorBlockEntity extends KineticBlockEntity implements GoggleSpe
     }
     @Override protected void write(CompoundTag tag,HolderLookup.Provider lookup,boolean packet) {
         super.write(tag,lookup,packet);if(controller!=null)tag.putLong("Controller",controller.asLong());
-        if (!packet && legacyFront!=null) {
-            tag.putString("PipeDirection",legacyFront.getName());
-            tag.putInt("InletEnd",1);
-        } else tag.putBoolean("IndependentCell",true);
         tag.put("In",input.writeToNBT(lookup,new CompoundTag()));tag.put("Out",output.writeToNBT(lookup,new CompoundTag()));
         tag.putInt("FanCells",!packet && savedClaim ? 1 : fanCount());tag.putInt("Flow",flow);
         tag.putInt("SprayWater",sprayWater);
@@ -511,15 +504,8 @@ public class RadiatorBlockEntity extends KineticBlockEntity implements GoggleSpe
         }
         controller=tag.contains("Controller") ? BlockPos.of(tag.getLong("Controller")) : null;
         formed=packet && tag.getInt("FanCells")>0;
-        savedClaim=!packet && tag.getBoolean("IndependentCell") && tag.getInt("FanCells")>0 && worldPosition.equals(controller);
+        savedClaim=!packet && tag.getInt("FanCells")>0 && worldPosition.equals(controller);
         flow=tag.getInt("Flow");
-        // The old bank stored every buffer on one of the cell centres. Keep the stock there
-        // and preserve its previously selected feed direction as the new local front.
-        legacyFront=null;
-        if (!packet && !tag.getBoolean("IndependentCell") && worldPosition.equals(controller)) {
-            var along=Direction.byName(tag.getString("PipeDirection"));
-            legacyFront=along==null ? null : tag.getInt("InletEnd")==1 ? along : along.getOpposite();
-        }
         input.readFromNBT(lookup,tag.getCompound("In"));output.readFromNBT(lookup,tag.getCompound("Out"));
         sprayWater=Math.clamp(tag.getInt("SprayWater"),0,SUMP_CAPACITY*64);spraying=packet && tag.getBoolean("Spraying");
         if(!packet) {

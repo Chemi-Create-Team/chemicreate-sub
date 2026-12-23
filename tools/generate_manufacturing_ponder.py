@@ -57,21 +57,6 @@ def relocate(tag, offset):
             relocate(value, offset)
 
 
-def update_vessel_ids(structure):
-    legacy = 'create_refinery_n_reactors:'
-    names = {'lidded_vessel': 'covered_stirred_tank', 'gas_receiver': 'iron_tank', 'stainless_steel_pipe': 'stainless_steel_pipe'}
-    for state in structure['palette']:
-        name = state['Name']
-        if name.startswith(legacy) and name[len(legacy):] in names:
-            block = names[name[len(legacy):]]
-            state['Name'] = nbtlib.String(NS + block)
-            if block == 'iron_tank':
-                state['Properties'].pop('axis', None)
-    for block in structure['blocks']:
-        if block.get('nbt', {}).get('id') == legacy + 'lidded_vessel':
-            block['nbt']['id'] = nbtlib.String(NS + 'covered_stirred_tank')
-
-
 def copy_unit(source, destination, offset):
     palette = destination['palette']
     for block in source['blocks']:
@@ -235,7 +220,7 @@ def compressor(scene, x, y, z):
     for right in (-1, 0, 1):
         for up in (-1, 0, 1):
             if (right, up) != (0, 0):
-                scene.block(x + right, y + up, z, NS + 'centrifugal_compressor_part', facing='north', x=str(right + 1), y=str(up + 1), z='1')
+                scene.block(x + right, y + up, z, NS + 'centrifugal_compressor_part', facing='north', x=str(right + 1), y=str(up + 1))
     scene.block(x, y, z + 1, 'create:shaft', axis='z', waterlogged='false')
     scene.block(x, y, z + 2, 'create:creative_motor', facing='north')
 
@@ -346,7 +331,6 @@ def generate(selected=None):
         structure = nbtlib.File({'DataVersion': nbtlib.Int(3955), 'size': nbtlib.List[nbtlib.Int]([width, height, depth]),
             'palette': nbtlib.List[nbtlib.Compound](), 'blocks': nbtlib.List[nbtlib.Compound](), 'entities': nbtlib.List[nbtlib.Compound]()})
         for kind in kinds: copy_unit(units[kind][0], structure, offsets[kind])
-        update_vessel_ids(structure)
         path = ASSETS / 'ponder/plant' / (entry['id'] + '.nbt');structure.save(path, gzipped=True)
         with gzip.open(path, 'rb') as stream: payload = stream.read()
         path.write_bytes(gzip.compress(payload, mtime=0))

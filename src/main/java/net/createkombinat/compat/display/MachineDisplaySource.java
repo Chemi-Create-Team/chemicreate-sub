@@ -20,7 +20,7 @@ public class MachineDisplaySource extends PercentOrProgressBarDisplaySource {
     }
 
     private static int metricIndex(net.minecraft.nbt.CompoundTag config) {
-        return config.contains("MetricIndex") ? config.getInt("MetricIndex") : MachineReadings.migrateIndex(config.getInt("Metric"));
+        return config.getInt("MetricIndex");
     }
 
     private MachineReadings.Reading reading(DisplayLinkContext context) {

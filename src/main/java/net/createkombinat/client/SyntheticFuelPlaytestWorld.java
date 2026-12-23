@@ -257,8 +257,8 @@ public final class SyntheticFuelPlaytestWorld {
             var ft = (ReactionTowerBlockEntity) level.getBlockEntity(FT.offset(1, 0, 1));
             PlaytestPlant.require(gasifier != null && ft != null, "The generated world was left before the checks finished");
             mark("charcoalInGasifier", gasifier.itemCount(0) > 0);
-            mark("steamInGasifier", !gasifier.fluid(1).isEmpty());
-            mark("waterGasMade", !gasifier.fluid(2).isEmpty());
+            mark("steamInGasifier", !gasifier.fluid(0).isEmpty());
+            mark("waterGasMade", !gasifier.fluid(1).isEmpty());
             int compressed = plant.amount(CYLINDER, Direction.DOWN, null);
             mark("syngasCompressed", compressed > 0);
             int crude = 0;
@@ -274,7 +274,7 @@ public final class SyntheticFuelPlaytestWorld {
             if (serverTicks % 400 == 0) plant.logLines(LOG, "SYNTHETIC FUEL");
             if (serverTicks % 400 == 0)
                 LOG.info("SYNTHETIC FUEL tick {} gasifier={} coal={} steam={} gas={} ft={} crude={} compressed={} engineFuel={} rpm={}", serverTicks, gasifier.status(),
-                    gasifier.itemCount(0), gasifier.fluid(1).getAmount(), gasifier.fluid(2).getAmount(), ft.status(), crude, compressed, fuel, speed);
+                    gasifier.itemCount(0), gasifier.fluid(0).getAmount(), gasifier.fluid(1).getAmount(), ft.status(), crude, compressed, fuel, speed);
             PlaytestPlant.require(serverTicks < TIMEOUT, "The line stalled: " + REPORT + ", gasifier " + gasifier.status() + ", tower " + ft.status());
             // The gasifier works in batches, so the diesel and the engine come in runs: count the ticks the plant's diesel has turned the engine.
             if (engineTicks < ENGINE_TICKS) return;

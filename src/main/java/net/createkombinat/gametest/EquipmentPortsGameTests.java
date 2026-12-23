@@ -52,40 +52,4 @@ public class EquipmentPortsGameTests {
         }
         h.succeed();
     }
-    @GameTest(template="test_fractionation")
-    public static void legacyBankKeepsItsStockOnlyOnTheOldController(GameTestHelper h) {
-        var level=h.getLevel();
-        var fan=h.absolutePos(new BlockPos(8,5,8));
-        var master=cell(level,fan,Direction.NORTH);
-        var second=cell(level,fan.east(3),Direction.NORTH);
-        var old=((RadiatorBlockEntity)level.getBlockEntity(fan.below().north())).port(Direction.NORTH);
-        old.fill(RadiatorTemperatureGameTests.warm(50),EXECUTE);
-        ((RadiatorBlockEntity)level.getBlockEntity(fan.below(3).north())).port(Direction.NORTH).fill(new FluidStack(Fluids.WATER,200),EXECUTE);
-        ((CoolingFanBlockEntity)level.getBlockEntity(fan)).setSpeed(64);
-        for (int tick=0;tick<5;tick++) master.tick();
-        old.fill(RadiatorTemperatureGameTests.warm(75),EXECUTE);
-        int water=master.sprayWaterAmount();
-        var saved=master.saveWithoutMetadata(level.registryAccess());
-        saved.remove("IndependentCell");
-        saved.putInt("FanCells",2);
-        saved.putString("PipeDirection","east");
-        saved.putInt("InletEnd",0);
-        master.loadWithComponents(saved,level.registryAccess());
-        var formerSlave=second.saveWithoutMetadata(level.registryAccess());
-        formerSlave.remove("IndependentCell");
-        formerSlave.putLong("Controller",master.getBlockPos().asLong());
-        formerSlave.putInt("FanCells",0);
-        second.loadWithComponents(formerSlave,level.registryAccess());
-        second.lazyTick();
-        master.lazyTick();
-        h.assertTrue(old.fill(RadiatorTemperatureGameTests.warm(1),EXECUTE)==0,"The cached legacy port is retired");
-        var outlet=((RadiatorBlockEntity)level.getBlockEntity(fan.below(3).east())).port(Direction.EAST);
-        h.assertTrue(master.owner()==master && master.fanCount()==1 && master.sprayWaterAmount()==water
-            && master.port(null).getFluidInTank(0).getAmount()==75 && outlet.drain(100,EXECUTE).getAmount()==50,
-            "Split retains process input, cooled output and water at their previous physical owner");
-        h.assertTrue(second.owner()==second && second.fanCount()==1 && second.sprayWaterAmount()==0
-            && second.port(null).getFluidInTank(0).isEmpty() && second.port(null).getFluidInTank(1).isEmpty(),
-            "The old neighbour neither duplicates stock nor retains a cross-cell link");
-        h.succeed();
-    }
 }

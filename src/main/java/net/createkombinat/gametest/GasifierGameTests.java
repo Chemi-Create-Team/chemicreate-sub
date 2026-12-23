@@ -84,7 +84,7 @@ public final class GasifierGameTests {
         h.assertTrue(gasifier.rebuild(), "The 3x3x6 gasifier forms before feeding the synthesis line");
         charge(h, batches, FluidForm.STEAM.stack(BATCH_STEAM * batches));
         burner(h, BlazeBurnerBlock.HeatLevel.KINDLED);
-        for (int tick = 0; tick < 4000 && gasifier.fluid(2).getAmount() < BATCH_GAS * batches; tick++) gasifier.tick();
+        for (int tick = 0; tick < 4000 && gasifier.fluid(1).getAmount() < BATCH_GAS * batches; tick++) gasifier.tick();
         return fluid(h, OUTLET, Direction.UP).drain(BATCH_GAS * batches + 1, EXECUTE);
     }
 
@@ -125,24 +125,6 @@ public final class GasifierGameTests {
     }
 
     @GameTest(template = "test_petrochemical")
-    public static void retiredPartsLoadAsTheGasifier(GameTestHelper h) {
-        var lookup = h.getLevel().registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.BLOCK);
-        for (var name : java.util.List.of("gasifier_casing", "water_cooled_refractory_wall", "entrained_burner_nozzle", "slag_tap_hearth", "quench_sight_glass")) {
-            var id = CreateKombinat.location(name);
-            var saved = new CompoundTag();
-            saved.putString("Name", id.toString());
-            var properties = new CompoundTag();
-            properties.putString("facing", "east");
-            saved.put("Properties", properties);
-            var state = net.minecraft.nbt.NbtUtils.readBlockState(lookup, saved);
-            h.assertTrue(BuiltInRegistries.BLOCK.get(id) == CEGasifier.GASIFIER.get() && BuiltInRegistries.ITEM.get(id) == CEGasifier.GASIFIER.get().asItem()
-                && state.is(CEGasifier.GASIFIER.get()) && state.getValue(GasifierBlock.CELL) == 0 && state.getValue(GasifierBlock.FACING) == Direction.EAST,
-                "A saved " + name + " loads as a loose gasifier block");
-        }
-        h.succeed();
-    }
-
-    @GameTest(template = "test_petrochemical")
     public static void externalHeatAndExactBatch(GameTestHelper h) {
         var be = build(h);
         h.assertTrue(be.rebuild(), "Gasifier forms");
@@ -167,7 +149,7 @@ public final class GasifierGameTests {
             "An active burner preheats the empty chamber without committing feed");
         heatUp(h, be);
         ticks(be, 38);
-        h.assertTrue(be.fluid(2).isEmpty() && h.getBlockState(BASE.above(3).south()).getValue(GasifierBlock.LIT),
+        h.assertTrue(be.fluid(1).isEmpty() && h.getBlockState(BASE.above(3).south()).getValue(GasifierBlock.LIT),
             "Thirty-nine hot ticks are insufficient, and the red-hot bed lights the sight glasses");
         ticks(be, 1);
         var gas = fluid(h, OUTLET, Direction.UP).drain(Integer.MAX_VALUE, EXECUTE);
@@ -197,12 +179,12 @@ public final class GasifierGameTests {
         burner(h, BlazeBurnerBlock.HeatLevel.SMOULDERING);
         ticks(be, 30);
         h.assertTrue(be.status().equals("heat_required") && be.progress() == progress
-            && be.itemCount(0) == 1 && be.fluid(1).getAmount() == BATCH_STEAM && be.fluid(2).isEmpty(),
+            && be.itemCount(0) == 1 && be.fluid(0).getAmount() == BATCH_STEAM && be.fluid(1).isEmpty(),
             "A hot chamber still pauses immediately when its external heat stops");
         burner(h, BlazeBurnerBlock.HeatLevel.KINDLED);
         heatUp(h, be);
         ticks(be, 26);
-        h.assertTrue(be.fluid(2).getAmount() == BATCH_GAS && be.itemCount(0) == 0 && be.fluid(1).isEmpty(),
+        h.assertTrue(be.fluid(1).getAmount() == BATCH_GAS && be.itemCount(0) == 0 && be.fluid(0).isEmpty(),
             "Restoring heat completes the same batch exactly once");
         h.succeed();
     }
@@ -218,15 +200,14 @@ public final class GasifierGameTests {
         for (int tick = 0; tick < 12000 && !be.status().equals("gas_output"); tick++) { inlet.fill(FluidForm.HIGH_PRESSURE_STEAM.stack(STEAM_BUFFER), EXECUTE); be.tick(); }
         inlet.fill(FluidForm.HIGH_PRESSURE_STEAM.stack(STEAM_BUFFER), EXECUTE);
         ticks(be, 40);
-        int gasFull = be.fluid(2).getAmount(), coal = be.itemCount(0), steam = be.fluid(1).getAmount();
+        int gasFull = be.fluid(1).getAmount(), coal = be.itemCount(0), steam = be.fluid(0).getAmount();
         h.assertTrue(be.status().equals("gas_output") && gasFull > BATCH_GAS && coal > 0 && steam >= BATCH_STEAM, "A full tank pauses with feed intact");
         fluid(h, OUTLET, Direction.UP).drain(BATCH_GAS, EXECUTE);
         ticks(be, 40);
-        h.assertTrue(be.fluid(2).getAmount() == gasFull && be.itemCount(0) == coal - 1 && be.fluid(1).getAmount() == steam - BATCH_STEAM,
+        h.assertTrue(be.fluid(1).getAmount() == gasFull && be.itemCount(0) == coal - 1 && be.fluid(0).getAmount() == steam - BATCH_STEAM,
             "Freeing one batch of space restarts production");
         h.succeed();
     }
-
 
     @GameTest(template = "test_fractionation", timeoutTicks = 6000)
     public static void pipedGasSuperheatsABlazeBurner(GameTestHelper h) {
@@ -252,7 +233,7 @@ public final class GasifierGameTests {
         h.assertTrue(fluid(h, fed, Direction.DOWN) != null && fluid(h, fed, Direction.UP) == null,
             "The burner takes the gas through its sides and its bottom, but not its top");
         h.succeedWhen(() -> {
-            h.assertTrue(gasifier.fluid(2).isEmpty() && gasifier.itemCount(0) == 0, "Both batches left the furnace: gas=" + gasifier.fluid(2).getAmount() + " " + gasifier.status());
+            h.assertTrue(gasifier.fluid(1).isEmpty() && gasifier.itemCount(0) == 0, "Both batches left the furnace: gas=" + gasifier.fluid(1).getAmount() + " " + gasifier.status());
             h.assertTrue(h.getBlockState(fed).getValue(BlazeBurnerBlock.HEAT_LEVEL) == BlazeBurnerBlock.HeatLevel.SEETHING,
                 "1000 mB of fuel gas pumped through a stainless pipe superheats the burner: " + h.getBlockState(fed).getValue(BlazeBurnerBlock.HEAT_LEVEL));
         });
@@ -265,23 +246,14 @@ public final class GasifierGameTests {
     }
 
     @GameTest(template = "test_petrochemical")
-    public static void preservedControllerAndLegacyRecovery(GameTestHelper h) {
+    public static void controllerPreservesSteamAndGas(GameTestHelper h) {
         var be = build(h);
         h.assertTrue(be.rebuild(), "Gasifier forms");
         charge(h, 1, FluidForm.STEAM.stack(BATCH_STEAM));
         var lookup = h.getLevel().registryAccess();
         var saved = be.saveWithoutMetadata(lookup);
         var data = saved.getCompound("Gasifier");
-        saveTank(h, data, 0, new FluidStack(CEFluids.OXYGEN_GAS.get(), 900));
-        var legacy = new CompoundTag();
-        legacy.putString("id", CreateKombinat.MOD_ID + ":water_gas");
-        legacy.putInt("amount", 2000);
-        var oldTank = new CompoundTag();
-        oldTank.put("Fluid", legacy);
-        data.put("Tank2", oldTank);
-        saveTank(h, data, 3, new FluidStack(Fluids.WATER, 300));
-        saveTank(h, data, 4, FluidForm.WARM_WATER.stack(150));
-        saveTank(h, data, 5, new FluidStack(Fluids.WATER, 50));
+        saveTank(h, data, 2, net.createkombinat.mixture.MixtureHelper.synthesisGas(2000));
         be.invalidateStructure(false);
         be.loadWithComponents(saved, lookup);
         h.assertTrue(be.rebuild(), "Saved layout still forms");
@@ -304,23 +276,16 @@ public final class GasifierGameTests {
         var restored = (GasifierBlockEntity) h.getBlockEntity(BASE);
         h.assertTrue(restored.rebuild(), "The reassembled bottom centre restores the controller");
         burner(h, BlazeBurnerBlock.HeatLevel.KINDLED);
-        h.assertTrue(restored.itemCount(0) == 1 && restored.fluid(1).getAmount() == BATCH_STEAM,
-            "Migration preserves the feed before the restored furnace starts");
+        h.assertTrue(restored.itemCount(0) == 1 && restored.fluid(0).getAmount() == BATCH_STEAM,
+            "Reassembly preserves the feed before the restored furnace starts");
         var oldGas = fluid(h, OUTLET, Direction.UP).drain(GAS_BUFFER, EXECUTE);
         h.assertTrue(net.createkombinat.mixture.MixtureHelper.isMixture(oldGas) && oldGas.getAmount() == 2000
             && net.createkombinat.mixture.MixtureHelper.extractContents(oldGas).amounts().equals(java.util.Map.of(
-                CreateKombinat.location("carbon_monoxide"), 1000, CreateKombinat.location("hydrogen_gas"), 1000)), "Legacy product is recoverable");
-        var oldOxidizer = fluid(h, INLET, Direction.NORTH).drain(8000, EXECUTE);
-        h.assertTrue(oldOxidizer.is(CEFluids.OXYGEN_GAS.get()) && oldOxidizer.getAmount() == 900
-            && fluid(h, INLET, Direction.NORTH).getTanks() == 1, "Emptying the legacy oxidizer exposes just the steam inlet");
-        h.assertTrue(fluid(h, BASE.west(), Direction.WEST).drain(8000, EXECUTE).getAmount() == 300
-            && fluid(h, BASE.east(), Direction.EAST).drain(8000, EXECUTE).getAmount() == 150
-            && fluid(h, BASE.south(), Direction.SOUTH).drain(4000, EXECUTE).getAmount() == 50,
-            "Saved coolants are recoverable");
+                CreateKombinat.location("carbon_monoxide"), 1000, CreateKombinat.location("hydrogen_gas"), 1000)), "Stored product is recoverable");
         heatUp(h, restored);
         ticks(restored, 40);
-        h.assertTrue(net.createkombinat.thermal.SteamCondensate.vapour(restored.fluid(2)) && restored.fluid(2).getAmount() == BATCH_GAS,
-            "The migrated furnace makes the new gas when the old output is cleared");
+        h.assertTrue(net.createkombinat.thermal.SteamCondensate.vapour(restored.fluid(1)) && restored.fluid(1).getAmount() == BATCH_GAS,
+            "The reassembled furnace makes the new gas when the old output is cleared");
         h.succeed();
     }
 }

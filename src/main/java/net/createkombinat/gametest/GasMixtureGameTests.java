@@ -151,23 +151,6 @@ public class GasMixtureGameTests {
         h.succeed();
     }
 
-    @GameTest(template = "test_fractionation")
-    public static void legacyAirComponentsMergeIntoArgon(GameTestHelper h) {
-        var legacy = new net.minecraft.nbt.CompoundTag();
-        legacy.putString("id", CreateKombinat.MOD_ID + ":gas_mixture");
-        legacy.putInt("amount", 30);
-        var volumes = new net.minecraft.nbt.CompoundTag();
-        volumes.putInt(CreateKombinat.MOD_ID + ":other_gases", 10);
-        volumes.putInt(CreateKombinat.MOD_ID + ":argon_gas", 20);
-        var components = new net.minecraft.nbt.CompoundTag();
-        components.put(CreateKombinat.MOD_ID + ":mixture_contents", volumes);
-        legacy.put("components", components);
-        var migrated = FluidStack.parseOptional(h.getLevel().registryAccess(), legacy);
-        h.assertTrue(migrated.getAmount() == 30 && amountOf(migrated, CEFluids.ARGON_GAS.get()) == 30
-            && MixtureHelper.extractContents(migrated).amounts().size() == 1, "Old and new argon volumes merge without loss");
-        h.succeed();
-    }
-
     @GameTest(template = "test_reactor")
     public static void aWorkingVesselHoldsNoMoreGasThanItsVolume(GameTestHelper h) {
         var vessel = (net.createkombinat.block.entity.StirredTankBlockEntity) ReactorGameTests.assemble(h.getLevel(), h.absolutePos(new BlockPos(3, 3, 3)),

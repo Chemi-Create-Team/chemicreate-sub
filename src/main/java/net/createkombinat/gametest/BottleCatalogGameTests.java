@@ -9,7 +9,6 @@ import net.createkombinat.registry.CEFluidBottles;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -67,18 +66,6 @@ public class BottleCatalogGameTests {
             }
         }
         System.out.println("Bottle catalogue: " + expected.size() + " custom fluids, " + 2 * expected.size() + " filled custom bottles");
-        h.succeed();
-    }
-
-    @GameTest(template = "test_empty")
-    public static void oldEmptyReagentBottlesDeserializeAsGlassBottles(GameTestHelper h) {
-        for (String namespace : List.of(CreateKombinat.MOD_ID, "create_heavy_indusstry", "create_refinery_n_reactors")) {
-            var tag = new CompoundTag();
-            tag.putString("id", namespace + ":reagent_bottle");
-            tag.putInt("count", 3);
-            var stack = ItemStack.parseOptional(h.getLevel().registryAccess(), tag);
-            h.assertTrue(stack.is(Items.GLASS_BOTTLE) && stack.getCount() == 3, "Saved empty bottles become glass bottles: " + namespace);
-        }
         h.succeed();
     }
 

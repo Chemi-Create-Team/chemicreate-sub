@@ -2,7 +2,7 @@
 
 Minecraft 1.21.1 / NeoForge 向けの Create 6.0.10 アドオンです（mod ID `create_kombinat`、現行版 0.62.0）。Createのシャフト・ポンプ・配管・バルブ・タンクで、石油精製・蒸留・反応・電解・ガス取り扱い・計装（DCS）・プロセス安全までを備えた化学プラントを組めます。原油・ガソリン・軽油などはCreate Diesel Generators（CDG）と共有します。
 
-> 旧名は「Create: Refinery 'n' Reactors」（mod ID `create_refinery_n_reactors`）、その前は「Create-Plant」（`createplant`）です。旧mod IDで保存したワールドのブロック・アイテム・流体は、新IDへ対応付ける互換処理により読み込めます。
+> 0.64.31 以降は旧MOD IDや廃止した登録IDを自動変換しません。旧ワールドでは該当するブロックやアイテム、流体が失われる可能性があります。更新前にバックアップを取ってください。
 
 ## 動作環境
 

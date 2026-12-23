@@ -47,9 +47,12 @@ public class ProcessRemovalGameTests {
         for (String name : List.of("lead_sinter", "cement_clinker", "ground_clinker")) {
             var id = CreateKombinat.location(name);
             h.assertTrue(!BuiltInRegistries.ITEM.keySet().contains(id), "Retired material still registered: " + name);
-            var replacement = name.equals("lead_sinter") ? CreateKombinat.location("lead_ingot")
-                : net.minecraft.resources.ResourceLocation.withDefaultNamespace("brick");
-            h.assertTrue(BuiltInRegistries.ITEM.get(id) == BuiltInRegistries.ITEM.get(replacement), "Missing migration: " + name);
+            h.assertTrue(BuiltInRegistries.ITEM.getOptional(id).isEmpty(), "Retired material has no alias: " + name);
+        }
+        for (String namespace : List.of("createplant", "create_heavy_indusstry", "create_refinery_n_reactors")) {
+            var id = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(namespace, "stirred_tank");
+            h.assertTrue(BuiltInRegistries.BLOCK.getOptional(id).isEmpty() && BuiltInRegistries.ITEM.getOptional(id).isEmpty()
+                && BuiltInRegistries.BLOCK_ENTITY_TYPE.getOptional(id).isEmpty(), "Obsolete namespace still resolves: " + namespace);
         }
         var names = new ArrayList<>(List.of("electric_heater", "tin_ingot", "titanium_sheet", "iron_pipe", "cement_powder"));
         for (String ore : List.of("ilmenite", "zircon", "cassiterite")) {

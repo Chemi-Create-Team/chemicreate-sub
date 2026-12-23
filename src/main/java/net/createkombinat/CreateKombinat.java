@@ -94,8 +94,6 @@ public class CreateKombinat {
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.createkombinat.chemistry.ChemicalSpeciesRegistry::attach);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.createkombinat.chemistry.ContinuousReactions::attach);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.createkombinat.chemistry.ContinuousReactions::onLevelTick);
-        net.createkombinat.registry.CELegacyIds.register(modEventBus);
-        net.createkombinat.registry.LegacyIdMigration.register(modEventBus);
     }
 
     public static ResourceLocation location(String path) {

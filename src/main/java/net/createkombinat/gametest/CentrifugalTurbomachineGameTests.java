@@ -12,7 +12,6 @@ import net.createkombinat.block.CentrifugalTurbomachinePartBlock;
 import net.createkombinat.block.entity.CentrifugalTurbomachineBlockEntity;
 import net.createkombinat.registry.CEFluids;
 import net.createkombinat.registry.CEProcessBlocks;
-import net.createkombinat.registry.CETurbomachine;
 import net.createkombinat.thermal.FluidForm;
 import net.createkombinat.thermal.FluidState;
 import net.createkombinat.thermal.FluidThermal;
@@ -474,73 +473,4 @@ public class CentrifugalTurbomachineGameTests {
         });
     }
 
-    @GameTest(template = "test_fractionation")
-    public static void migratedUnmarkedInventoryCanBeRecoveredWithoutProcessing(GameTestHelper h) {
-        var machine = build(h, CENTRE, Direction.NORTH, false);
-        var access = h.getLevel().registryAccess();
-        var high = FluidForm.COMPRESSED_AIR.stack(20);
-        machine.inlet().fill(air(30), FluidAction.EXECUTE);
-        machine.outlet().fill(high, FluidAction.EXECUTE);
-        var saved = machine.saveWithFullMetadata(access);
-        saved.remove("Expand");
-        saved.remove("LegacyInventory");
-        machine.loadWithComponents(saved, access);
-        var eye = eyePort(h, CENTRE, Direction.NORTH);
-        var discharge = dischargePort(h, CENTRE, Direction.NORTH);
-        h.assertTrue(eye.fill(air(1), FluidAction.SIMULATE) == 0 && discharge.fill(high, FluidAction.SIMULATE) == 0, "Unmarked contents must be recovered before a new direction");
-        h.assertTrue(eye.drain(30, FluidAction.EXECUTE).getAmount() == 30, "The original eye inventory is recoverable");
-        h.assertTrue(discharge.drain(20, FluidAction.EXECUTE).getAmount() == 20, "The original tangential inventory is recoverable");
-        h.assertTrue(discharge.fill(air(1), FluidAction.EXECUTE) == 0, "Ambient gas cannot trigger reverse flow");
-        h.assertTrue(discharge.fill(high, FluidAction.EXECUTE) == 20 && machine.expanding(), "High-pressure reverse feed selects expansion");
-        machine.loadWithComponents(machine.saveWithFullMetadata(access), access);
-        h.assertTrue(machine.expanding() && machine.outlet().getFluidAmount() == 20, "Expansion direction and inventory survive a reload");
-        h.succeed();
-    }
-
-    @GameTest(template = "test_fractionation")
-    public static void theOldTurbomachineIdLoadsAsTheCompressor(GameTestHelper h) {
-        var level = h.getLevel();
-        var access = level.registryAccess();
-        var old = CreateKombinat.location("centrifugal_turbomachine");
-        h.assertTrue(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(CreateKombinat.location("expansion_turbine")) == CEProcessBlocks.CENTRIFUGAL_COMPRESSOR.asItem(), "Retired turbine items resolve to the compressor");
-        h.assertTrue(net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(CreateKombinat.location("expansion_turbine")) == CEProcessBlocks.CENTRIFUGAL_COMPRESSOR.get(), "Retired turbine blocks resolve to the compressor");
-        h.assertTrue(net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(CreateKombinat.location("expansion_turbine_part")) == CETurbomachine.COMPRESSOR_PART.get(), "Retired turbine parts resolve to compressor parts");
-        h.assertTrue(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(old) == CEProcessBlocks.CENTRIFUGAL_COMPRESSOR.asItem(), "The old item id resolves to the compressor item");
-        BlockPos centre = h.absolutePos(CENTRE);
-        var machine = build(h, CENTRE, Direction.NORTH, false);
-        h.assertTrue(eyePort(h, CENTRE, Direction.NORTH).fill(air(1000), FluidAction.EXECUTE) == 1000, "The compressor takes gas");
-        var saved = machine.saveWithFullMetadata(access);
-        for (BlockPos pos : BlockPos.betweenClosed(centre.offset(-1, -1, -1), centre.offset(1, 1, 1))) level.removeBlock(pos, false);
-
-        var controller = new net.minecraft.nbt.CompoundTag();
-        controller.putString("Name", old.toString());
-        var properties = new net.minecraft.nbt.CompoundTag();
-        properties.putString("facing", "north");
-        controller.put("Properties", properties);
-        var state = net.minecraft.nbt.NbtUtils.readBlockState(level.holderLookup(net.minecraft.core.registries.Registries.BLOCK), controller);
-        h.assertTrue(state.is(CEProcessBlocks.CENTRIFUGAL_COMPRESSOR.get()), "A saved old controller state is the compressor");
-        var part = new net.minecraft.nbt.CompoundTag();
-        part.putString("Name", old + "_part");
-        var partProperties = new net.minecraft.nbt.CompoundTag();
-        partProperties.putString("facing", "north");
-        partProperties.putString("x", "1");
-        partProperties.putString("y", "1");
-        partProperties.putString("z", "0");
-        part.put("Properties", partProperties);
-        var partState = net.minecraft.nbt.NbtUtils.readBlockState(level.holderLookup(net.minecraft.core.registries.Registries.BLOCK), part);
-        h.assertTrue(partState.is(CETurbomachine.COMPRESSOR_PART.get()) && CentrifugalTurbomachinePartBlock.isLegacy(partState), "A saved old part cell is the compressor's, and in front of the centre layer");
-
-        level.setBlock(centre, state, 3);
-        CentrifugalTurbomachineBlock.placeParts(level, centre, state);
-        for (int right = -1; right <= 1; right++) for (int up = -1; up <= 1; up++) for (int z = -1; z <= 1; z += 2)
-            level.setBlock(CentrifugalTurbomachineBlock.cell(centre, Direction.NORTH, right, up).relative(Direction.SOUTH, z), CentrifugalTurbomachinePartBlock.cell(false, Direction.NORTH, right, up, z), 3);
-        h.assertTrue(count(level, centre) == 9 + 18 && level.getBlockState(centre.north()).getBlock() instanceof CentrifugalTurbomachinePartBlock, "The old 3x3x3 cells are in the world");
-        CentrifugalTurbomachineBlock.removeLegacy(level, centre, Direction.NORTH);
-        h.assertTrue(count(level, centre) == 9 && level.getBlockState(centre.north()).isAir() && level.getBlockState(centre.south()).isAir(), "Loading removes the old cells in front of and behind the centre layer and keeps the new nine");
-        var loaded = (CentrifugalTurbomachineBlockEntity) level.getBlockEntity(centre);
-        loaded.loadWithComponents(saved, access);
-        h.assertTrue(!loaded.expanding() && loaded.inlet().getFluidAmount() == 1000, "The old machine keeps its gas and compresses");
-        h.assertTrue(eyePort(h, CENTRE, Direction.NORTH) != null && dischargePort(h, CENTRE, Direction.NORTH) != null, "Its eye and discharge are ports");
-        h.succeed();
-    }
 }

@@ -15,7 +15,6 @@ import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 /** Display links sample a single measurement without changing machine state. */
 public final class MachineReadings {
     public record Reading(double value,double maximum) { }
-    // Saved links store a position in this list; later changes append new measurements, and retired ones are mapped by migrateIndex.
     public static final List<String> KEYS=List.of(
         "speed","energy","progress","flow_lower","flow_upper","structure",
         "formed","flow_limit","status","fluid_0","fluid_1","fluid_2",
@@ -33,19 +32,7 @@ public final class MachineReadings {
         "superheated","electrolysis_metal","electrolysis_metal_storage","electrolysis_recovered_acid","separation","gasifier_temperature",
         "production_fluid","production_fluid_max","production_items","production_items_max","production_power","production_power_max",
         "production_bottleneck","control_pv","control_sv","control_opening");
-    private static final int[][] RETIRED_INDICES={{35,74},{82,82},{106,112},{139,139}};
     private MachineReadings() { }
-
-    /** Maps a position in the list saved by older versions to the current one, or -1 for a retired measurement. */
-    public static int migrateIndex(int old) {
-        int shift=0;
-        for (var range:RETIRED_INDICES) {
-            if (old<range[0]) break;
-            if (old<=range[1]) return -1;
-            shift+=range[1]-range[0]+1;
-        }
-        return old-shift;
-    }
 
     /** Returned by an addon reading hook that does not handle the request, so the shared readings continue. */
     public static final Reading PASS = new Reading(Double.NaN, Double.NaN);
@@ -148,11 +135,11 @@ public final class MachineReadings {
         if (owner(original) instanceof GasifierBlockEntity gasifier) {
             if (key.equals("formed")) return new Reading(gasifier.formed() ? 1 : 0, 1);
             if (!gasifier.formed()) return null;
-            if (key.matches("fluid_[0-5]")) {
+            if (key.matches("fluid_[01]")) {
                 int index = key.charAt(6) - '0';
                 return new Reading(gasifier.fluid(index).getAmount(), gasifier.capacity(index));
             }
-            if (key.matches("item_[0-3]")) return new Reading(gasifier.itemCount(key.charAt(5) - '0'), 64);
+            if (key.matches("item_[01]")) return new Reading(gasifier.itemCount(key.charAt(5) - '0'), 64);
             return switch (key) {
                 case "progress" -> new Reading(gasifier.progress(), gasifier.duration());
                 case "gasifier_temperature" -> new Reading(gasifier.temperature(), 0);

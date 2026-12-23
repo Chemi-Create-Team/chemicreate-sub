@@ -59,19 +59,12 @@ public final class FluidGradeGameTests {
     }
 
     @GameTest(template="test_petrochemical")
-    public static void legacyStacksAndMixturesMigrateTheirData(GameTestHelper h) {
+    public static void retiredIdsAreAbsentAndMixturesRoundTrip(GameTestHelper h) {
         var lookup=h.getLevel().registryAccess();
         var encoded=new net.minecraft.nbt.CompoundTag();
         encoded.putString("id",CreateKombinat.location("steam").toString());
         encoded.putInt("amount",1001);
         h.assertTrue(FluidStack.parseOptional(lookup,encoded).isEmpty(),"The retired steam id is gone: steam is water carrying temperature and pressure");
-        encoded.putString("id","minecraft:water");
-        var oldGrade=new net.minecraft.nbt.CompoundTag();
-        oldGrade.putInt(CreateKombinat.location("heat_grade").toString(),3);
-        encoded.put("components",oldGrade);
-        var graded=FluidStack.parseOptional(lookup,encoded);
-        h.assertTrue(Math.abs(FluidState.kelvin(graded)-573.15)<.01 && !graded.has(net.createkombinat.registry.CEThermal.HEAT_GRADE.get()),
-            "The old heat-grade component is replaced by its kelvin value");
         var oldBucket=new net.minecraft.nbt.CompoundTag();
         oldBucket.putString("id",CreateKombinat.location("liquid_nitrogen_bucket").toString());
         oldBucket.putInt("count",1);

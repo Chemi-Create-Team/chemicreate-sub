@@ -32,13 +32,6 @@ public final class CEElectrolysis {
     public static final Supplier<BlockEntityType<ElectrodeHeadBlockEntity>> HEAD_ENTITY = TYPES.register("electrolysis_electrode_head",
         () -> BlockEntityType.Builder.of(ElectrodeHeadBlockEntity::new, HEAD.get()).build(null));
     static { ITEMS.registerSimpleBlockItem(CELL);ITEMS.registerSimpleBlockItem(HEAD); }
-    static {
-        var old = CreateKombinat.location("electrolysis_cell_controller");
-        var head = CreateKombinat.location("electrolysis_electrode_head");
-        BLOCKS.addAlias(old, head);
-        ITEMS.addAlias(old, head);
-        TYPES.addAlias(old, head);
-    }
     private CEElectrolysis() { }
     public static void register(IEventBus bus) {
         BLOCKS.register(bus);TYPES.register(bus);ITEMS.register(bus);

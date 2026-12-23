@@ -45,27 +45,25 @@ public final class GasifierBlockEntity extends SmartBlockEntity implements IHave
     private static boolean isSteam(FluidStack stack) {
         return net.createkombinat.thermal.Steam.is(stack);
     }
-    // Tank indices are part of the saved inventory and include recovery-only slots.
     /** The steam buffer holds 16,000 mB of steam, 42 batches of the 375 mB each takes. The gas outlet holds the 16,000 mB it always did, and with it the 125 mB of steam that rides out with each of its 26 batches. */
     private static final int STEAM_BUFFER = 16000, GAS_BUFFER = 16000 + 16000 / 600 * 125;
-    private static final int OXIDIZER = 0, STEAM = 1, GAS = 2, COOLANT_IN = 3, COOLANT_OUT = 4, QUENCH = 5;
+    private static final int STEAM = 0, GAS = 1;
 
     private BlockPos controller;
     private Set<BlockPos> structure = Set.of();
     private List<BlockPos> chunks = List.of();
     private long generation, recheckAt;
     private Direction front = Direction.NORTH;
-    private boolean formed, glowing, syncPending, recoveryPortsChanged;
+    private boolean formed, glowing, syncPending;
     private String status = "structure";
     private BlockPos mismatch;
     private Inventory inventory;
 
     private final class Inventory {
-        final ThermalFluidTank[] tanks = { tank(8000), tank(STEAM_BUFFER), tank(GAS_BUFFER), tank(8000), tank(8000), tank(4000) };
-        final ItemStackHandler items = new ItemStackHandler(4) {
+        final ThermalFluidTank[] tanks = { tank(STEAM_BUFFER), tank(GAS_BUFFER) };
+        final ItemStackHandler items = new ItemStackHandler(2) {
             @Override protected void onContentsChanged(int slot) { changed(); }
         };
-        ItemStack hotSlag = ItemStack.EMPTY;
         int temperature = 20, progress, duration;
         /** The temperature before rounding to whole degrees, so slow heating and cooling are not lost to the rounding. */
         double exact = 20;
@@ -226,20 +224,6 @@ public final class GasifierBlockEntity extends SmartBlockEntity implements IHave
         return delta.getY() == 0 && side.getAxis().isHorizontal() && delta.equals(BlockPos.ZERO.relative(side)) ? STEAM : -1;
     }
 
-    /** The saved fluid an inlet gives back from the furnace's former design: oxidizer, coolant, warm water or quench water. */
-    private static int recoveryBank(Direction side) {
-        return switch (side) {
-            case NORTH -> OXIDIZER;
-            case WEST -> COOLANT_IN;
-            case EAST -> COOLANT_OUT;
-            default -> QUENCH;
-        };
-    }
-
-    private boolean slagFace(BlockPos pos, Direction face) {
-        return pos.equals(worldPosition) && face == Direction.DOWN || pos.equals(worldPosition.north()) && face == Direction.NORTH;
-    }
-
     private void updatePorts() {
         for (var pos : structure) {
             if (!level.hasChunkAt(pos)) continue;
@@ -270,36 +254,25 @@ public final class GasifierBlockEntity extends SmartBlockEntity implements IHave
         var root = owner();
         if (root == null || !root.ready(root.generation)) return null;
         int bank = root.bank(worldPosition, side);
-        if (bank != STEAM) return bank == GAS ? root.fluidView(GAS, -1) : null;
-        int recovery = recoveryBank(side);
-        return root.fluidView(STEAM, root.inventory.tanks[recovery].isEmpty() ? -1 : recovery);
+        return bank < 0 ? null : root.fluidView(bank);
     }
 
-    private IFluidHandler fluidView(int first, int recovery) {
+    private IFluidHandler fluidView(int bank) {
         long epoch = generation;
-        int count = recovery < 0 ? 1 : 2;
         return new IFluidHandler() {
-            private boolean slot(int index) { return ready(epoch) && index >= 0 && index < count; }
-            private int bank(int index) { return index == 0 ? first : recovery; }
-            private int outputBank() { return recovery < 0 ? first : recovery; }
-            private boolean canDrain() { return ready(epoch) && (first != STEAM || recovery >= 0); }
-            private FluidStack drained(FluidStack stack, FluidAction action) {
-                if (outputBank() != GAS && !stack.isEmpty() && action.execute() && inventory.tanks[outputBank()].isEmpty())
-                    recoveryPortsChanged = true;
-                return stack;
-            }
-            @Override public int getTanks() { return count; }
-            @Override public FluidStack getFluidInTank(int index) { return slot(index) ? fluid(bank(index)) : FluidStack.EMPTY; }
-            @Override public int getTankCapacity(int index) { return slot(index) ? capacity(bank(index)) : 0; }
-            @Override public boolean isFluidValid(int index, FluidStack stack) { return slot(index) && index == 0 && first == STEAM && isSteam(stack); }
+            private boolean slot(int index) { return ready(epoch) && index == 0; }
+            @Override public int getTanks() { return 1; }
+            @Override public FluidStack getFluidInTank(int index) { return slot(index) ? fluid(bank) : FluidStack.EMPTY; }
+            @Override public int getTankCapacity(int index) { return slot(index) ? capacity(bank) : 0; }
+            @Override public boolean isFluidValid(int index, FluidStack stack) { return slot(index) && bank == STEAM && isSteam(stack); }
             @Override public int fill(FluidStack stack, FluidAction action) {
                 return isFluidValid(0, stack) ? inventory.tanks[STEAM].fill(stack, action) : 0;
             }
             @Override public FluidStack drain(FluidStack stack, FluidAction action) {
-                return canDrain() ? drained(inventory.tanks[outputBank()].drain(stack, action), action) : FluidStack.EMPTY;
+                return ready(epoch) && bank == GAS ? inventory.tanks[GAS].drain(stack, action) : FluidStack.EMPTY;
             }
             @Override public FluidStack drain(int amount, FluidAction action) {
-                return canDrain() ? drained(inventory.tanks[outputBank()].drain(amount, action), action) : FluidStack.EMPTY;
+                return ready(epoch) && bank == GAS ? inventory.tanks[GAS].drain(amount, action) : FluidStack.EMPTY;
             }
         };
     }
@@ -307,8 +280,8 @@ public final class GasifierBlockEntity extends SmartBlockEntity implements IHave
     public IItemHandler itemPort(Direction side) {
         var root = owner();
         if (root == null || !root.ready(root.generation)) return null;
-        if (side == Direction.UP && worldPosition.getY() == root.worldPosition.getY() + 5) return root.itemView(false);
-        return root.slagFace(worldPosition, side) && root.hasLegacySlag() ? root.itemView(true) : null;
+        if (side == Direction.UP && worldPosition.getY() == root.worldPosition.getY() + 5) return root.itemView();
+        return null;
     }
 
     public ItemStack takeIdleFeed(Direction side, boolean simulate) {
@@ -321,36 +294,24 @@ public final class GasifierBlockEntity extends SmartBlockEntity implements IHave
         return ItemStack.EMPTY;
     }
 
-    private boolean hasLegacySlag() {
-        return !inventory.hotSlag.isEmpty() || !inventory.items.getStackInSlot(2).isEmpty() || !inventory.items.getStackInSlot(3).isEmpty();
-    }
-
-    private IItemHandler itemView(boolean output) {
+    private IItemHandler itemView() {
         long epoch = generation;
-        int first = output ? 2 : 0;
         return new IItemHandler() {
             private boolean slot(int index) { return ready(epoch) && index >= 0 && index < getSlots(); }
-            @Override public int getSlots() { return output ? 3 : 2; }
+            @Override public int getSlots() { return 2; }
             @Override public ItemStack getStackInSlot(int index) {
                 if (!slot(index)) return ItemStack.EMPTY;
-                return (index == 2 ? inventory.hotSlag : inventory.items.getStackInSlot(first + index)).copy();
+                return inventory.items.getStackInSlot(index).copy();
             }
             @Override public int getSlotLimit(int index) { return slot(index) ? 64 : 0; }
             @Override public boolean isItemValid(int index, ItemStack stack) {
-                return !output && slot(index) && recipes().stream().anyMatch(holder -> holder.value().ingredient().test(stack));
+                return slot(index) && recipes().stream().anyMatch(holder -> holder.value().ingredient().test(stack));
             }
             @Override public ItemStack insertItem(int index, ItemStack stack, boolean simulate) {
-                return isItemValid(index, stack) ? inventory.items.insertItem(first + index, stack, simulate) : stack;
+                return isItemValid(index, stack) ? inventory.items.insertItem(index, stack, simulate) : stack;
             }
             @Override public ItemStack extractItem(int index, int count, boolean simulate) {
-                if (!output || !slot(index) || count <= 0) return ItemStack.EMPTY;
-                if (index != 2) return inventory.items.extractItem(first + index, count, simulate);
-                var slag = inventory.hotSlag.copyWithCount(Math.min(count, inventory.hotSlag.getCount()));
-                if (!simulate && !slag.isEmpty()) {
-                    inventory.hotSlag.shrink(slag.getCount());
-                    changed();
-                }
-                return slag;
+                return ItemStack.EMPTY;
             }
         };
     }
@@ -463,10 +424,6 @@ public final class GasifierBlockEntity extends SmartBlockEntity implements IHave
             unform();
             return;
         }
-        if (recoveryPortsChanged) {
-            recoveryPortsChanged = false;
-            updatePorts();
-        }
         var previous = status;
         int before = inventory.temperature;
         int progress = inventory.progress;
@@ -509,8 +466,8 @@ public final class GasifierBlockEntity extends SmartBlockEntity implements IHave
     }
 
     public boolean hasStoredContents() {
-        return inventory != null && (!inventory.hotSlag.isEmpty() || Arrays.stream(inventory.tanks).anyMatch(tank -> !tank.isEmpty())
-            || java.util.stream.IntStream.range(0, 4).anyMatch(slot -> !inventory.items.getStackInSlot(slot).isEmpty()));
+        return inventory != null && (Arrays.stream(inventory.tanks).anyMatch(tank -> !tank.isEmpty())
+            || java.util.stream.IntStream.range(0, 2).anyMatch(slot -> !inventory.items.getStackInSlot(slot).isEmpty()));
     }
 
     @Override public boolean addToGoggleTooltip(List<Component> lines, boolean sneaking) {
@@ -529,9 +486,8 @@ public final class GasifierBlockEntity extends SmartBlockEntity implements IHave
     public void writeInventory(CompoundTag tag, HolderLookup.Provider lookup) {
         if (inventory == null) return;
         var data = new CompoundTag();
-        for (int i = 0; i < inventory.tanks.length; i++) data.put("Tank" + i, inventory.tanks[i].writeToNBT(lookup, new CompoundTag()));
+        for (int i = 0; i < inventory.tanks.length; i++) data.put("Tank" + (i + 1), inventory.tanks[i].writeToNBT(lookup, new CompoundTag()));
         data.put("Items", inventory.items.serializeNBT(lookup));
-        if (!inventory.hotSlag.isEmpty()) data.put("HotSlag", inventory.hotSlag.save(lookup));
         data.putInt("Temperature", inventory.temperature);
         data.putDouble("TemperatureExact", inventory.exact);
         data.putInt("Progress", inventory.progress);
@@ -562,15 +518,13 @@ public final class GasifierBlockEntity extends SmartBlockEntity implements IHave
         if (!tag.contains("Gasifier")) return;
         inventory = new Inventory();
         var data = tag.getCompound("Gasifier");
-        for (int i = 0; i < inventory.tanks.length; i++) inventory.tanks[i].readFromNBT(lookup, data.getCompound("Tank" + i));
+        for (int i = 0; i < inventory.tanks.length; i++) inventory.tanks[i].readFromNBT(lookup, data.getCompound("Tank" + (i + 1)));
         inventory.items.deserializeNBT(lookup, data.getCompound("Items"));
-        inventory.hotSlag = ItemStack.parseOptional(lookup, data.getCompound("HotSlag"));
         inventory.temperature = Math.clamp(data.getInt("Temperature"), 20, 1800);
         double exact = data.getDouble("TemperatureExact");
         inventory.exact = data.contains("TemperatureExact") && Double.isFinite(exact) && Math.abs(exact - inventory.temperature) <= 1 ? exact : inventory.temperature;
         inventory.progress = Math.clamp(data.getInt("Progress"), 0, 720000);
         inventory.duration = Math.clamp(data.getInt("Duration"), 0, 720000);
         inventory.batch = ResourceLocation.tryParse(data.getString("Batch"));
-        if (inventory.batch != null) inventory.batch = net.createkombinat.registry.LegacyIdMigration.id(inventory.batch);
     }
 }

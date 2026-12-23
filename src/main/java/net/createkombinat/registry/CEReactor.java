@@ -27,13 +27,6 @@ public final class CEReactor {
     private static final DeferredRegister.Blocks BLOCKS=DeferredRegister.createBlocks(CreateKombinat.MOD_ID);
     private static final DeferredRegister.Items ITEMS=DeferredRegister.createItems(CreateKombinat.MOD_ID);
     private static final DeferredRegister<BlockEntityType<?>> TYPES=DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE,CreateKombinat.MOD_ID);
-    static {
-        var drive = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("create","shaft");
-        BLOCKS.addAlias(CreateKombinat.location("vessel_stirrer"),drive);
-        ITEMS.addAlias(CreateKombinat.location("vessel_stirrer"),drive);
-        TYPES.addAlias(CreateKombinat.location("vessel_stirrer"),net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("create","simple_kinetic"));
-        ITEMS.addAlias(CreateKombinat.location("reactor_impeller"),net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("create","whisk"));
-    }
     private static BlockBehaviour.Properties properties() { return BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).noOcclusion(); }
     private static BlockBehaviour.Properties steel() { return BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).strength(5,1200).sound(SoundType.NETHERITE_BLOCK).noOcclusion(); }
     public static final DeferredBlock<LargeAbsorptionTowerBlock> LARGE_ABSORPTION_TOWER=BLOCKS.registerBlock("large_absorption_tower",LargeAbsorptionTowerBlock::new,steel());
