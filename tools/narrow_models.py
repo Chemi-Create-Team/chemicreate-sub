@@ -49,5 +49,5 @@ for k in range(4):
 save('block/narrow/pump',pump)
 tube=[cube([6,6,1],[10,10,15],'steel'),flange(0),flange(15)]
 save('item/narrow_pipe',tube,True)
-save('item/narrow_pump',tube+pump+[cube([0,6,6],[5,10,10],'dark'),cube([11,6,6],[16,10,10],'dark')],True)
+save('item/narrow_pump',tube+pump,True)
 save('block/narrow_pipe',[])

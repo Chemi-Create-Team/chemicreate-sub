@@ -3,8 +3,6 @@ package net.createkombinat.narrow;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
-import com.simibubi.create.AllPartialModels;
-import com.simibubi.create.content.kinetics.base.KineticBlockEntityRenderer;
 import com.simibubi.create.foundation.blockEntity.renderer.SafeBlockEntityRenderer;
 import dev.engine_room.flywheel.lib.model.baked.PartialModel;
 import net.createmod.catnip.render.CachedBuffers;
@@ -61,8 +59,6 @@ public final class NarrowRenderer extends SafeBlockEntityRenderer<NarrowBE> {
 
     @Override protected void renderSafe(NarrowBE be, float partial, PoseStack ms, MultiBufferSource buffers, int light, int overlay) {
         var vc = buffers.getBuffer(RenderType.solid());
-        var axis = NarrowRegistry.BLOCK.get().getRotationAxis(be.getBlockState());
-        boolean driven = false;
         for (int i=0;i<4;i++) {
             if (!be.occupied(i)) continue;
             if (be.group(i)!=i) bridge(be,i,ms,vc,light);
@@ -84,23 +80,6 @@ public final class NarrowRenderer extends SafeBlockEntityRenderer<NarrowBE> {
                 if (exposed) draw(be,ms,vc,light,FLANGE,d,length,1);
             }
             draw(be,ms,vc,light,pump?PUMP:CORE,front,0,1);
-            if (pump) {
-                driven=true;
-                for (var a : Direction.Axis.values()) if (a!=axis) {
-                    var d=Direction.fromAxisAndDirection(a,(c & 1<<a.ordinal())==0?Direction.AxisDirection.POSITIVE:Direction.AxisDirection.NEGATIVE);
-                    draw(be,ms,vc,light,LINK,d,0,1);
-                    ms.translate(d.getStepX()*.25,d.getStepY()*.25,d.getStepZ()*.25);
-                }
-            }
-            ms.popPose();
-        }
-        if (driven) {
-            ms.pushPose();
-            ms.translate(.5,.5,.5);
-            ms.mulPose(Direction.fromAxisAndDirection(axis,Direction.AxisDirection.POSITIVE).getRotation());
-            ms.mulPose(Axis.YP.rotation(KineticBlockEntityRenderer.getAngleForBe(be,be.getBlockPos(),axis)));
-            ms.translate(-.5,-.5,-.5);
-            CachedBuffers.partial(AllPartialModels.SHAFT,be.getBlockState()).light(light).renderInto(ms,vc);
             ms.popPose();
         }
     }

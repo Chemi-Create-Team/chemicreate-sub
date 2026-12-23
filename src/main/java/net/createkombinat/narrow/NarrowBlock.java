@@ -59,14 +59,6 @@ public class NarrowBlock extends KineticBlock implements IBE<NarrowBE> {
 
     @Override public BlockEntityType<? extends NarrowBE> getBlockEntityType() { return NarrowRegistry.ENTITY.get(); }
 
-    private static VoxelShape shaft(Direction.Axis axis) {
-        return switch (axis) {
-            case X -> box(0, 6, 6, 16, 10, 10);
-            case Y -> box(6, 0, 6, 10, 16, 10);
-            case Z -> box(6, 6, 0, 10, 10, 16);
-        };
-    }
-
     private static VoxelShape arm(int corner, Direction face) {
         int x = (corner & 1) == 0 ? 4 : 12;
         int y = (corner & 2) == 0 ? 4 : 12;
@@ -92,7 +84,6 @@ public class NarrowBlock extends KineticBlock implements IBE<NarrowBE> {
     @Override public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         VoxelShape shape = Shapes.empty();
         if (level.getBlockEntity(pos) instanceof NarrowBE be) {
-            if (be.driven()) shape = shaft(getRotationAxis(state));
             for (int i = 0; i < 4; i++) {
                 if (be.occupied(i)) shape = Shapes.or(shape, laneShape(be, i));
             }

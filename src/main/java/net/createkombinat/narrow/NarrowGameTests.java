@@ -113,6 +113,7 @@ public class NarrowGameTests {
             h.assertTrue(stack.useOn(new net.minecraft.world.item.context.UseOnContext(player,hand,hit)).consumesAction(),"Click diagonal corner "+c);
         }
         var placed=(NarrowBE)h.getLevel().getBlockEntity(at.south());
+        h.assertTrue(placed.getBlockState().getShape(h.getLevel(),at.south()).toAabbs().stream().noneMatch(box -> box.contains(.5,.5,.5)), "No invisible support between diagonal pumps");
         h.assertTrue(placed.driven() && stack.getCount()==2,"Survival placement consumes one per lane");
         for(int c=0;c<4;c++) h.assertTrue((NarrowFlow.peer(placed,c,Direction.SOUTH)>=0)==(c==1||c==2),"Diagonal pair only");
         var end=net.minecraft.world.phys.Vec3.atLowerCornerOf(at.south()).add(.75,.25,1);
