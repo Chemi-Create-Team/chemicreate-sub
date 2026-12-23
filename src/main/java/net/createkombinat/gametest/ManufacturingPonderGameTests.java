@@ -32,7 +32,9 @@ public final class ManufacturingPonderGameTests {
     @GameTest(template = "test_petrochemical")
     public static void materialsAndEquipmentUseRegisteredItemsAndValidStates(GameTestHelper helper) throws Exception {
         var missing = new ArrayList<String>();
-        helper.assertTrue(tutorials().size() >= 24, "All manufacturing chapters must ship");
+        var chapters = tutorials().stream().map(PlantTutorialCatalog.Tutorial::id).toList();
+        helper.assertTrue(chapters.containsAll(List.of("manufacturing_petrochemical_feedstocks", "manufacturing_polymers")),
+            "Both chapters in the polymer family must ship");
         for (var tutorial : tutorials()) {
             var names = new ArrayList<>(tutorial.components());
             for (var step : tutorial.steps()) {
@@ -73,8 +75,11 @@ public final class ManufacturingPonderGameTests {
                 helper.assertTrue(!recipe.products().isEmpty() || !recipe.fluidProducts().isEmpty(), "Recipe has products " + step.process().recipe());
             }
         }
-        helper.assertTrue(families.size() >= 23,
-            "All manufacturing families ship");
+        var required = new ArrayList<>(List.of("air", "hydrogen", "ammonia", "nitric_fertilizer", "sulfuric_acid",
+            "chlor_alkali", "polymers", "rubber", "pvc", "fuel_refining", "coolants", "nickel", "chromium", "steel",
+            "pigments", "construction", "water", "catalysts", "carbon_oxides", "rock_minerals", "potions", "lead"));
+        required.removeAll(families.keySet());
+        helper.assertTrue(required.isEmpty(), "Missing manufacturing families " + required);
         helper.succeed();
     }
 

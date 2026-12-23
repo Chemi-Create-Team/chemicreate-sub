@@ -24,22 +24,11 @@
           }
         ]
       }
-    },
-    "ammonium_sulfate": {
-      "trigger": "minecraft:inventory_changed",
-      "conditions": {
-        "items": [
-          {
-            "items": "create_kombinat:ammonium_sulfate"
-          }
-        ]
-      }
     }
   },
   "requirements": [
     [
-      "ammonium_nitrate",
-      "ammonium_sulfate"
+      "ammonium_nitrate"
     ]
   ]
 }

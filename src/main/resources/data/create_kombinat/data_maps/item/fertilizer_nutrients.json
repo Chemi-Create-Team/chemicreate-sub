@@ -1,7 +1,6 @@
 {
   "values": {
     "create_kombinat:ammonium_nitrate": {"n": 3},
-    "create_kombinat:ammonium_sulfate": {"n": 2},
     "create_kombinat:urea": {"n": 4},
     "create_kombinat:phosphate_fertilizer": {"p": 3},
     "create_kombinat:potash": {"k": 3},

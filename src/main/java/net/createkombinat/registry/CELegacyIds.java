@@ -78,6 +78,8 @@ public final class CELegacyIds {
             "phenolic_resin", CreateKombinat.location("polypropylene"),
             "phenolic_board", CreateKombinat.location("polypropylene"),
             "reagent_bottle", ResourceLocation.withDefaultNamespace("glass_bottle")));
+        replacements.put("ammonium_sulfate", CreateKombinat.location("urea"));
+        replacements.put("phosphate_compound", CreateKombinat.location("phosphate_fertilizer"));
         replacements.put("water_gas_bucket", CreateKombinat.location("hydrogen_gas_bucket"));
         replacements.put("lead_sinter", CreateKombinat.location("lead_ingot"));
         replacements.put("cement_clinker", ResourceLocation.withDefaultNamespace("brick"));

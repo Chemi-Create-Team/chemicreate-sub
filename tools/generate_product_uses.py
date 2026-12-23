@@ -14,7 +14,6 @@ T = A / 'textures/item'
 COLOURS = ('white', 'orange', 'magenta', 'light_blue', 'yellow', 'lime', 'pink', 'gray', 'light_gray', 'cyan', 'purple', 'blue', 'brown', 'green', 'red', 'black')
 SHEETS = {'aluminum': 'aluminum_ingot', 'nickel': 'nickel_ingot'}
 NAMES = {
-    'item.create_kombinat.ammonium_sulfate': ('Ammonium Sulfate', '硫酸アンモニウム', '硫酸铵'),
     'item.create_kombinat.soap': ('Soap', '石けん', '肥皂'),
     'item.create_kombinat.aluminum_sheet': ('Aluminium Sheet', 'アルミニウム板', '铝板'),
     'item.create_kombinat.nickel_sheet': ('Nickel Sheet', 'ニッケル板', '镍板'),
@@ -62,8 +61,7 @@ def textures():
     for metal, ingot in SHEETS.items(): recolour('stainless_steel_sheet', palette(ingot), f'{metal}_sheet')
     recolour('asbestos_wrapped_electrode', palette('nickel_ingot'), 'nickel_electrode_plate')
     soap()
-    write_powder_item('ammonium_sulfate')
-    for name in ('ammonium_sulfate', 'soap', 'aluminum_sheet', 'nickel_sheet', 'nickel_electrode_plate'):
+    for name in ('soap', 'aluminum_sheet', 'nickel_sheet', 'nickel_electrode_plate'):
         write(A / 'models/item' / f'{name}.json', {'parent': 'minecraft:item/generated', 'textures': {'layer0': NS + 'item/' + name}})
 
 
@@ -77,7 +75,6 @@ def reaction(id, ingredients, results, heat=None):
 def recipes():
     U = NS
     # 2 NH3 + H2SO4 -> (NH4)2SO4: the outlet for the sulfuric acid of the desulfurisation line.
-    reaction('ammonium_sulfate', [fluid(U + 'ammonia_gas', 250), fluid(U + 'sulfuric_acid', 125)], [item(U + 'ammonium_sulfate')])
     # Cl2 + 2 NaOH -> NaClO + NaCl + H2O. Chlorine is a gas, so it reacts in the closed stirred reactor, not an open basin.
     reaction('sodium_hypochlorite_solution', [fluid(U + 'chlorine', 250), fluid(U + 'caustic_soda_solution', 500)], [fluid_out(U + 'sodium_hypochlorite_solution', 500)])
     # Depleted uranium hexafluoride from enrichment gives its fluorine back as hydrogen fluoride; the uranium oxide is set aside as waste.
@@ -104,7 +101,6 @@ def recipes():
     write(D / 'recipe/nickel_electrode_plate.json', {'type': 'minecraft:crafting_shaped', 'category': 'misc', 'pattern': ['NCN', 'NIN', 'NCN'],
         'key': {'N': {'tag': 'c:plates/nickel'}, 'C': {'item': 'create:copper_sheet'}, 'I': {'item': 'create:iron_sheet'}},
         'result': {'id': U + 'nickel_electrode_plate', 'count': 4}})
-    tag('c/tags/item/fertilizers/ammonium_sulfate.json', [U + 'ammonium_sulfate'])
 
 
 def translations():

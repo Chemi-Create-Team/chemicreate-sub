@@ -28,7 +28,7 @@ public final class SynthesisGuide {
     private static final Set<String> ITEMS = Set.of("shift_catalyst_core", "iron_ft_catalyst_core", "cobalt_ft_catalyst_core",
         "zsm5_catalyst_core", "polyethylene", "polypropylene",
         "platinum_zeolite_core", "cumene_catalyst_core", "polymerization_catalyst",
-        "pvc_resin", "synthetic_rubber", "phosphate_compound");
+        "pvc_resin", "synthetic_rubber");
 
     private SynthesisGuide() { }
 

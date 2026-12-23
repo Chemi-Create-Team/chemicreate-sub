@@ -2,7 +2,6 @@
   "replace": false,
   "values": [
     "create_kombinat:ammonium_nitrate",
-    "create_kombinat:ammonium_sulfate",
     "create_kombinat:urea",
     "create_kombinat:phosphate_fertilizer",
     "create_kombinat:npk_fertilizer"

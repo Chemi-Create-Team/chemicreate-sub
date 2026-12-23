@@ -73,6 +73,26 @@ public class StirredTankPlacementGameTests {
     }
 
     @GameTest(template = "test_fractionation")
+    public static void flowingWaterCannotWashAwayTankCorners(GameTestHelper h) {
+        var open = BASE.above(4);
+        square(h, 3);
+        square(h, open, 3, Direction.NORTH, CETransport.STIRRED_TANK.get());
+        for (var corner : java.util.List.of(BASE, open)) {
+            var source = corner.west();
+            for (var direction : new Direction[]{Direction.DOWN, Direction.NORTH, Direction.SOUTH, Direction.WEST})
+                h.setBlock(source.relative(direction), Blocks.STONE_BRICKS);
+            h.setBlock(source, Blocks.WATER);
+        }
+        h.runAfterDelay(30, () -> {
+            h.assertTrue(vessels(h, BASE, 3) == 9, "Water must not destroy a covered layer");
+            for (int x = 0; x < 3; x++) for (int z = 0; z < 3; z++)
+                h.assertTrue(h.getBlockState(open.offset(x, 0, z)).is(CETransport.STIRRED_TANK.get()),
+                    "Water must not destroy an open layer");
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = "test_fractionation")
     public static void legacyTwoWideLayersRejectExtension(GameTestHelper h) {
         square(h, 2);
         var stack = new ItemStack(CETransport.COVERED_STIRRED_TANK.get(), 4);

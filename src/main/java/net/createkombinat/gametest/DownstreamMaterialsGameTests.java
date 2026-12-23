@@ -2,6 +2,7 @@ package net.createkombinat.gametest;
 
 import com.george_vi.electroenergetics.CEERegistries;
 import com.simibubi.create.AllBlocks;
+import com.simibubi.create.AllItems;
 import com.simibubi.create.content.fluids.spout.FillingBySpout;
 import com.simibubi.create.content.processing.basin.BasinBlockEntity;
 import com.simibubi.create.content.processing.basin.BasinRecipe;
@@ -16,6 +17,7 @@ import net.createkombinat.item.PortableToolFluidHandler;
 import net.createkombinat.item.SprayToolItem;
 import net.createkombinat.registry.CEChlorAlkali;
 import net.createkombinat.registry.CEFluids;
+import net.createkombinat.registry.CEHeating;
 import net.createkombinat.registry.CEItems;
 import net.createkombinat.registry.CEPetroFluids;
 import net.createkombinat.registry.CEPortableTools;
@@ -31,7 +33,9 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CropBlock;
@@ -45,6 +49,8 @@ import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemHandlerHelper;
+
+import java.util.List;
 
 import static net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE;
 import static net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.SIMULATE;
@@ -202,11 +208,55 @@ public final class DownstreamMaterialsGameTests {
                 h.assertTrue(stack.is(item) && stack.getCount() == 3, "Saved materials resolve: " + retired);
             });
         }
-        h.assertTrue(recipe(h, "smart_control_pipe").getIngredients().stream().anyMatch(i -> i.test(CEItems.POLYPROPYLENE.toStack())),
-            "Smart control pipes use polypropylene");
+        var pipe = recipe(h, "smart_control_pipe");
+        h.assertTrue(pipe.getIngredients().stream().anyMatch(i -> i.test(new ItemStack(Items.REDSTONE))),
+            "Smart control pipes use redstone");
+        h.assertTrue(pipe.getIngredients().stream().noneMatch(i -> i.test(CEItems.POLYETHYLENE.toStack())
+            || i.test(CEItems.POLYPROPYLENE.toStack())), "Smart control pipes exclude both polymers");
         h.assertTrue(recipe(h, "leather_from_polymers").getIngredients().stream().anyMatch(i -> i.test(CEItems.POLYETHYLENE.toStack())),
             "Leather uses polyethylene");
         h.succeed();
+    }
+
+    @GameTest(template = "test_reactor")
+    public static void polypropyleneProductsAndSmartControlPipeCraft(GameTestHelper h) {
+        var empty = ItemStack.EMPTY;
+        var mechanism = AllItems.PRECISION_MECHANISM.asStack();
+        var brass = AllItems.BRASS_SHEET.asStack();
+        var pipe = AllBlocks.FLUID_PIPE.asStack();
+        var input = CraftingInput.of(3, 3, List.of(
+            empty, mechanism, empty,
+            brass, new ItemStack(Items.REDSTONE), brass,
+            empty, pipe, empty));
+        assertCraft(h, "smart_control_pipe", input, CEHeating.SMART_PIPE.get().asItem(), 1);
+
+        for (var polymer : List.of(CEItems.POLYETHYLENE.toStack(), CEItems.POLYPROPYLENE.toStack())) {
+            var polymerInput = CraftingInput.of(3, 3, List.of(
+                empty, mechanism, empty,
+                brass, polymer, brass,
+                empty, pipe, empty));
+            h.assertTrue(h.getLevel().getRecipeManager().getRecipesFor(RecipeType.CRAFTING, polymerInput, h.getLevel())
+                .stream().noneMatch(holder -> holder.id().equals(CreateKombinat.location("smart_control_pipe"))),
+                "Smart control pipes cannot be crafted with " + polymer);
+        }
+
+        assertCraft(h, "string_from_polypropylene", CraftingInput.of(1, 1, List.of(CEItems.POLYPROPYLENE.toStack())),
+            Items.STRING, 2);
+        assertCraft(h, "leather_from_polymers", CraftingInput.of(3, 1, List.of(
+            CEItems.POLYETHYLENE.toStack(), CEItems.SYNTHETIC_RUBBER.toStack(), new ItemStack(Items.STRING))),
+            Items.LEATHER, 2);
+        assertCraft(h, "leather_from_polypropylene", CraftingInput.of(3, 1, List.of(
+            CEItems.POLYPROPYLENE.toStack(), CEItems.SYNTHETIC_RUBBER.toStack(), new ItemStack(Items.STRING))),
+            Items.LEATHER, 2);
+        h.succeed();
+    }
+
+    private static void assertCraft(GameTestHelper h, String name, CraftingInput input, Item item, int count) {
+        var recipe = h.getLevel().getRecipeManager().getRecipeFor(RecipeType.CRAFTING, input, h.getLevel());
+        h.assertTrue(recipe.isPresent() && recipe.get().id().equals(CreateKombinat.location(name)),
+            "Crafting pattern for " + name);
+        var result = recipe.orElseThrow().value().assemble(input, h.getLevel().registryAccess());
+        h.assertTrue(result.is(item) && result.getCount() == count, "Expected " + count + " from " + name);
     }
 
     private static FluidStack cut(GameTestHelper h, BlockPos pos, String name, FluidStack feed, int index) {

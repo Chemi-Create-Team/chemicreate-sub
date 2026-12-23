@@ -3225,7 +3225,6 @@
     "height": 10,
     "components": [
       "ammonium_nitrate",
-      "ammonium_sulfate",
       "nitric_acid_bucket",
       "nitric_oxide_bucket",
       "nitrogen_dioxide_bucket",
@@ -3392,36 +3391,6 @@
         "process": {
           "kind": "vessel",
           "recipe": "create_kombinat:pressure_reaction/ammonium_nitrate",
-          "offset": 128,
-          "width": 11,
-          "height": 9,
-          "machine": [
-            4,
-            2,
-            4
-          ],
-          "input": [
-            3,
-            2,
-            4
-          ],
-          "output": [
-            7,
-            4,
-            4
-          ]
-        }
-      },
-      {
-        "key": "step_7",
-        "target": [
-          4,
-          2,
-          4
-        ],
-        "process": {
-          "kind": "vessel",
-          "recipe": "create_kombinat:pressure_reaction/ammonium_sulfate",
           "offset": 128,
           "width": 11,
           "height": 9,

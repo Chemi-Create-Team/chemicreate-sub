@@ -50,8 +50,8 @@ final class SurvivalWetWorkshop {
         acid = origin.offset(68, 15, 37);
         leach = origin.offset(68, 15, 45);
         waterSource = acid.east().north(6);
-        acidIn = acid.west();
-        oreIn = leach.west();
+        acidIn = acid.south().above(2);
+        oreIn = leach.south().west();
 
         electrolysis = new SurvivalWaterElectrolysis(level, origin, works, crafting, plates, leach);
     }
@@ -84,27 +84,32 @@ final class SurvivalWetWorkshop {
         var gasPump = pump("stainless_steel_pump");
         // The material pump is crafted with a standard pump built from early-Create parts.
         crafting.craft(gasPump.asItem(), 1, 1, stainless, electrolysis.heldMechanicalPump());
-        var transferAt = sulfur.above().east(2);
-        pipeLine(CETransport.STAINLESS_PIPE.get(), stainless, gasPump, transferAt, Direction.EAST,
-            sulfur, sulfur.above(), acid.above().north(3), acid.above(), acid);
-        drive(transferAt, Direction.WEST, Direction.NORTH);
+        var outlet = sulfur.east(2).south();
+        var inlet = acid.south();
+        var bend = outlet.east();
+        var transferAt = bend.south();
+        pipeLine(CETransport.STAINLESS_PIPE.get(), stainless, gasPump, transferAt, Direction.SOUTH,
+            outlet, bend, inlet.west(), inlet);
+        place(level, transferAt.below(), axis(AllBlocks.COGWHEEL.getDefaultState(), Direction.Axis.Z));
+        place(level, transferAt.below().south(), axis(AllBlocks.SHAFT.getDefaultState(), Direction.Axis.Z));
+        wheel(level, transferAt.below().south(2), Direction.WEST);
 
-        var intake = acid.east(2);
+        var intake = acid.east(2).south().above();
         openAir(intake, Direction.WEST, Direction.SOUTH);
         var waterPump = acid.east().north(3);
         pipeLine(AllBlocks.FLUID_PIPE.get(), null, AllBlocks.MECHANICAL_PUMP.get(), waterPump, Direction.SOUTH, waterSource, acid.east());
         drive(waterPump, Direction.NORTH, Direction.EAST);
         waterSource(waterSource, Direction.SOUTH);
-        works.hopper(acidIn, Direction.EAST);
+        works.hopper(acidIn, Direction.DOWN);
         works.hopper(oreIn, Direction.EAST);
         for (int i = 0; i < 3; i++) crafting.dropOne(Items.IRON_NUGGET, acidIn);
         started = now;
     }
 
     boolean tick() {
-        var reactor = entity(level, acid, StirredTankBlockEntity.class);
-        var mixer = entity(level, leach, StirredTankBlockEntity.class);
-        var burner = entity(level, sulfur, StirredTankBlockEntity.class);
+        var reactor = SurvivalSulfurWorkshop.vesselController(level, acid);
+        var mixer = SurvivalSulfurWorkshop.vesselController(level, leach);
+        var burner = SurvivalSulfurWorkshop.vesselController(level, sulfur);
         long now = level.getGameTime();
         var acidFluid = CEMetals.DILUTE_SULFURIC_ACID.get();
         int acidStock = liquid(reactor, acidFluid);
@@ -125,12 +130,15 @@ final class SurvivalWetWorkshop {
                 crafting.collect(ingots, ingot, 2);
                 crafting.craft(pipe, 4, 2, sheet, ingot, sheet);
                 place(level, waterSource, Blocks.STONE_BRICKS.defaultBlockState());
-                var acidPump = acid.east().south(5).above();
+                var acidPump = acid.east().south(5);
                 var out = acid.east().south(2);
                 var in = leach.east();
-                pipeLine(CETransport.STAINLESS_PIPE.get(), pipe, AllBlocks.MECHANICAL_PUMP.get(),
-                    acidPump, Direction.SOUTH, out, out.south(), out.south().above(), in.north().above(), in.north(), in);
-                drive(acidPump, Direction.NORTH, Direction.WEST);
+                var acidTransferPump = pump("stainless_steel_pump");
+                crafting.craft(acidTransferPump.asItem(), 1, 1, pipe, electrolysis.heldMechanicalPump());
+                pipeLine(CETransport.STAINLESS_PIPE.get(), pipe, acidTransferPump,
+                    acidPump, Direction.SOUTH, out, in);
+                place(level, acidPump.below(), axis(AllBlocks.COGWHEEL.getDefaultState(), Direction.Axis.Z));
+                wheel(level, acidPump.below().north(), Direction.EAST);
                 measurements.put("dilute_acid_produced_mb", acidStock);
                 measurements.put("crafted_acid_pipes", 8);
                 acidReady = now;
@@ -158,7 +166,7 @@ final class SurvivalWetWorkshop {
         if (acidTransfer && leachCharge == 0 && acidAtLeach >= 750 && oxidant >= 250 && count(oreChest, crushed) >= 3
             && (leachBatches == 0 || oldestFreshSlurry(mixer, slurry) == 0)) {
             if (!leachHeated) {
-                crafting.useHeld(Items.COAL_BLOCK, leach.east(2).below(), Direction.UP);
+                crafting.useHeld(Items.COAL_BLOCK, leach.east(2).south().below(), Direction.UP);
                 leachHeated = true;
             }
             crafting.collect(oreChest, crushed, 3);
@@ -168,7 +176,7 @@ final class SurvivalWetWorkshop {
         if (now - started >= 16000) check(false, "Wet workshop stalled: SO2 burner/acid="
             + SurvivalSulfurWorkshop.gas(burner, CESharedChemicals.SULFUR_DIOXIDE.get()) + "/" + receivedSulfur
             + ", acid=" + reactor.status() + "/" + acidStock + ", water=" + liquid(reactor, net.minecraft.world.level.material.Fluids.WATER)
-            + ", air=" + SurvivalSulfurWorkshop.gas(reactor, CEFluids.AIR_GAS.get()) + ", Fe=" + reactor.displayedItem(0)
+            + ", O2=" + SurvivalSulfurWorkshop.gas(reactor, CEFluids.OXYGEN_GAS.get()) + ", Fe=" + reactor.displayedItem(0)
             + ", leach=" + mixer.status() + "/" + acidAtLeach + ", O2=" + oxidant + ", slurry=" + slurryStock
             + ", ore=" + count(oreChest, crushed)
             + ", electrolysis=" + electrolysis.measurements());
@@ -201,6 +209,7 @@ final class SurvivalWetWorkshop {
         var middle = target.relative(flow.getOpposite(), 3);
         pipeLine(CETransport.STAINLESS_PIPE.get(), null, pump("stainless_steel_pump"), middle, flow, open, target);
         drive(middle, flow.getOpposite(), waterSide);
+        place(level, open, AllBlocks.NOZZLE.getDefaultState().setValue(BlockStateProperties.FACING, flow.getOpposite()));
     }
 
     void waterSource(BlockPos source, Direction stream) {

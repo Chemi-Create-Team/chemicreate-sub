@@ -180,7 +180,7 @@ public class StirredTankBlock extends com.simibubi.create.content.kinetics.base.
     public static StirredTankBlock covered(Properties properties) { return new StirredTankBlock(properties, true); }
 
     private StirredTankBlock(Properties properties, boolean covered) {
-        super(properties);
+        super(properties.forceSolidOn());
         this.covered = covered;
         registerDefaultState(defaultBlockState().setValue(AXIS, Direction.Axis.Y).setValue(OPEN, false).setValue(HINGE, Direction.NORTH)
             .setValue(NORTH, true).setValue(EAST, true).setValue(SOUTH, true).setValue(WEST, true).setValue(BOTTOM, true).setValue(DRIVE, false).setValue(HATCH, Hatch.NONE).setValue(LADDER, true));

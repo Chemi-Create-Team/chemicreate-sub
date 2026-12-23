@@ -10,14 +10,6 @@
       ],
       "reason": "Loose chemical fertiliser/synthesis feed, not registered as shaped crystals or pellets."
     },
-    "ammonium_sulfate": {
-      "colour": [
-        206,
-        194,
-        160
-      ],
-      "reason": "Loose chemical fertiliser precipitate."
-    },
     "borax": {
       "colour": [
         214,
@@ -149,7 +141,6 @@
     "npk_fertilizer": "Refined chemical or mineral product; retain its own sprite.",
     "oxidation_catalyst": "Manufactured catalyst granules, basket or shaped support; retain its functional form.",
     "pentlandite": "Mined mineral lump/crystal, not a powder process product.",
-    "phosphate_compound": "Refined chemical or mineral product; retain its own sprite.",
     "phosphate_fertilizer": "Refined chemical or mineral product; retain its own sprite.",
     "phosphate_mineral_powder": "Refined chemical or mineral product; retain its own sprite.",
     "pipe_configurator": "Manufactured component, machine, membrane, equipment or container.",

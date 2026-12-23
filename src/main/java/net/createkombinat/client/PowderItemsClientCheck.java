@@ -18,7 +18,7 @@ import net.minecraft.world.item.Items;
 /** Opt-in developer fixture using the vanilla chest screen to draw actual baked item models. */
 final class PowderItemsClientCheck {
     private static final List<String> POWDERS = List.of(
-        "ammonium_nitrate", "ammonium_sulfate",
+        "ammonium_nitrate",
         "borax", "carbon_powder", "chromium_oxide",
         "gypsum",
         "iron_oxide_red",

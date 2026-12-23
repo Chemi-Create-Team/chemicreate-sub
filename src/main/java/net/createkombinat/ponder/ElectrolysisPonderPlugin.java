@@ -34,7 +34,7 @@ public class ElectrolysisPonderPlugin implements PonderPlugin {
             .addStoryBoard("plant/agricultural_sprayer_bearing", AgriculturalSprayerPonderScenes::bearing)
             .addStoryBoard("plant/agricultural_sprayer_gantry", AgriculturalSprayerPonderScenes::gantry)
             .addStoryBoard("plant/agricultural_sprayer_stationary", AgriculturalSprayerPonderScenes::stationary);
-        helper.forComponents(CreateKombinat.location("ammonium_nitrate"), CreateKombinat.location("ammonium_sulfate"),
+        helper.forComponents(CreateKombinat.location("ammonium_nitrate"),
                 CreateKombinat.location("npk_fertilizer"), CreateKombinat.location("phosphate_fertilizer"), CreateKombinat.location("urea"))
             .addStoryBoard("plant/fertilizer_cycle", FertilizerPonderScenes::cycle);
         helper.forComponents(CreateKombinat.location("quicklime"), CreateKombinat.location("sodium_bicarbonate"),

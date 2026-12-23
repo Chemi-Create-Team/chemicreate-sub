@@ -2244,11 +2244,6 @@
     "ja_jp": "回収した硝酸を撹拌槽でアンモニアと反応させ、硝酸アンモニウムをファンネルで取り出します。\n%s → %s",
     "zh_cn": "把回收的硝酸与氨在搅拌槽中反应制成硝酸铵，用漏斗取出固体。\n%s → %s"
   },
-  "guide.manufacturing_nitric_fertilizer.step_7": {
-    "en_us": "Sulfuric acid gives the alternative ammonium sulfate fertilizer in the same kind of vessel. Empty the previous batch before switching feeds. Use either one on a crop to grow the 3×3 crops around it; a deployer spreads it the same way.\n%s → %s",
-    "ja_jp": "同じ形式の槽で、硫酸を使うと硫酸アンモニウム肥料になります。原料を切り替える前に前のバッチを回収します。どちらの肥料も、作物に使うと周囲3×3の作物がまとめて育ちます。デプロイヤーでも同じように使えます。\n%s → %s",
-    "zh_cn": "同类槽中改用硫酸可制硫酸铵肥料，换料前排空上一批。两种肥料用在作物上会使周围3×3作物一起生长，机械手也能同样使用。\n%s → %s"
-  },
   "guide.manufacturing_nitric_fertilizer.title": {
     "en_us": "From ammonia to nitric acid and fertilizers",
     "ja_jp": "アンモニアから硝酸と肥料を作る",
@@ -2390,9 +2385,9 @@
     "zh_cn": "在工作盆中用水冷却聚乙烯熔体，回收固体树脂与温排水。\n%s → %s"
   },
   "guide.manufacturing_polymers.step_5": {
-    "en_us": "Process polypropylene melt through its matching quench recipe.\n%s → %s",
-    "ja_jp": "ポリプロピレンの溶融物も、対応する冷却レシピで樹脂粒にします。\n%s → %s",
-    "zh_cn": "聚丙烯熔体也用相应冷却配方制成树脂粒。\n%s → %s"
+    "en_us": "Quench molten polypropylene. Craft one pellet into two string, or mix one with raw synthetic rubber and string to craft two leather.\n%s → %s",
+    "ja_jp": "溶融ポリプロピレンを冷却します。樹脂粒1個から糸2個、合成生ゴムと糸を加えると革2枚をクラフトできます。\n%s → %s",
+    "zh_cn": "冷却聚丙烯熔体。每粒可合成2根线，或与合成生橡胶和线合成2张皮革。\n%s → %s"
   },
   "guide.manufacturing_polymers.title": {
     "en_us": "Polymers 2 — polymer pellets",

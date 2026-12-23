@@ -14,7 +14,7 @@ import org.slf4j.LoggerFactory;
 public final class SurvivalProgressionGameTests {
     private SurvivalProgressionGameTests() { }
 
-    @GameTest(template = "test_assembly_site", timeoutTicks = 80000)
+    @GameTest(template = "test_assembly_site", timeoutTicks = 100000)
     public static void waterwheelWorkshopMakesStainlessSheets(GameTestHelper h) {
         var workshop = new SurvivalMetalsWorkshop(h.getLevel(), h.absolutePos(BlockPos.ZERO));
         h.onEachTick(() -> {

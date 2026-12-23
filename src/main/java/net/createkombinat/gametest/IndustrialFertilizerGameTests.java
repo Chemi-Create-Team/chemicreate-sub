@@ -129,6 +129,25 @@ public final class IndustrialFertilizerGameTests {
         h.succeed();
     }
 
+    @GameTest(template = "test_fractionation")
+    public static void liquidFertilizerUsesPhosphateAndBoraxDirectly(GameTestHelper h) {
+        var vessel = vessel(h, HeatCondition.HEATED);
+        var port = vessel.port(Direction.NORTH);
+        fill(h, port, net.createkombinat.thermal.FluidForm.LIQUID_AMMONIA, 300);
+        fill(h, port, Fluids.WATER, 1450);
+        var items = vessel.itemPort();
+        insert(h, items, new ItemStack(CEItems.PHOSPHATE_FERTILIZER.get()));
+        insert(h, items, new ItemStack(CESharedChemicals.BORAX.get()));
+        insert(h, items, new ItemStack(CEItems.UREA.get(), 3));
+        insert(h, items, new ItemStack(CEItems.POTASH.get(), 3));
+        run(vessel);
+        run(vessel);
+        drain(h, port, CEProcessFluids.LIQUID_FERTILIZER.get(), 1500);
+        for (int i = 0; i < items.getSlots(); i++)
+            h.assertTrue(items.getStackInSlot(i).isEmpty(), "Fertilizer consumed its solid ingredients");
+        h.succeed();
+    }
+
     private static ReactorMachineBlockEntity vessel(GameTestHelper h, HeatCondition heat) {
         var vessel = ReactorGameTests.assemble(h.getLevel(), h.absolutePos(BASE), ReactorModule.STIRRED, 1);
         h.assertTrue(vessel.formed(), "The stirring impeller forms an operational vessel");

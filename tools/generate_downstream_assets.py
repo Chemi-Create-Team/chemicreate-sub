@@ -46,7 +46,5 @@ if __name__ == '__main__':
             bucket_image(fluid['name'] + '_bucket', fluid['color'], fluid['corrosive'])
     cartridge('cumene_catalyst_core', '#895f43', '#c7a575', '#8e9e82')
     cartridge('platinum_zeolite_core', '#769299', '#c5d8d4', '#aaa791')
-    pile('phosphate_compound', [(2, 11), (6, 7), (8, 6), (12, 8), (14, 12), (11, 13), (3, 13)],
-         ((89, 93, 76), (148, 150, 112), (110, 117, 86), (184, 182, 135)), 31)
     polymer_block()
     sprayer_scene()

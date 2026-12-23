@@ -45,12 +45,12 @@ public class ProductUseGameTests {
             BlockPos crop = new BlockPos(2 + i * 2, 2, 2);
             h.setBlock(crop.below(), Blocks.FARMLAND);
             h.setBlock(crop, Blocks.WHEAT);
-            var stack = new ItemStack(i == 0 ? CEItems.AMMONIUM_NITRATE.get() : CEItems.AMMONIUM_SULFATE.get(), 3);
+            var stack = new ItemStack(i == 0 ? CEItems.AMMONIUM_NITRATE.get() : CEItems.UREA.get(), 3);
             useOn(h, holding(h, stack), crop);
             int age = h.getBlockState(crop).getValue(CropBlock.AGE);
             h.assertTrue(age > 0 && stack.getCount() == 2, stack.getItem() + " grows the wheat with one item: age " + age + ", " + stack.getCount() + " left");
         }
-        var stack = new ItemStack(CEItems.AMMONIUM_SULFATE.get(), 3);
+        var stack = new ItemStack(CEItems.UREA.get(), 3);
         h.setBlock(new BlockPos(7, 2, 2), Blocks.STONE);
         useOn(h, holding(h, stack), new BlockPos(7, 2, 2));
         h.assertTrue(stack.getCount() == 3, "Fertiliser on stone is not used up");

@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 import net.createkombinat.CreateKombinat;
 import net.createkombinat.block.entity.StirredTankBlockEntity;
+import net.createkombinat.mixture.MixtureHelper;
 import net.createkombinat.registry.CEFluids;
 import net.createkombinat.registry.CEItems;
 import net.createkombinat.registry.CEReactor;
@@ -45,9 +46,9 @@ final class SurvivalSulfurWorkshop {
         this.works = works;
         this.plateChest = plateChest;
         vessel = origin.offset(64, 15, 34);
-        vesselBurner = vessel.east(2).below();
-        airPump = vessel.offset(1, 0, -3);
-        sulfurHopper = vessel.west();
+        vesselBurner = vessel.east(2).south().below();
+        airPump = vessel.offset(1, 1, -3);
+        sulfurHopper = vessel.south().west();
         var table = origin.offset(68, 8, 65);
         place(level, table, Blocks.CRAFTING_TABLE.defaultBlockState());
         crafting = new SurvivalCrafting(level, table);
@@ -119,7 +120,7 @@ final class SurvivalSulfurWorkshop {
             crafting.collect(stoneChest, coal, 27);
             crafting.craft(Items.COAL_BLOCK, 1, 3, coal, coal, coal, coal, coal, coal, coal, coal, coal);
             burner(level, vesselBurner);
-            burner(level, wet.leach().east(2).below());
+            burner(level, wet.leach().east(2).south().below());
             works.hopper(sulfurHopper, Direction.EAST);
             measurements.put("crafted_vessel_layers", 6);
             measurements.put("stainless_sheets_used_for_vessels", 96);
@@ -128,7 +129,7 @@ final class SurvivalSulfurWorkshop {
             phase = 1;
             return false;
         }
-        var controller = entity(level, vessel, StirredTankBlockEntity.class);
+        var controller = vesselController(level, vessel);
         if (phase == 1) {
             if (sulfurChest == null || now - built < 20) return false;
             wet.prepare();
@@ -151,11 +152,12 @@ final class SurvivalSulfurWorkshop {
         }
         wet.tickElectrolysis();
         if (phase == 4) return wet.tick();
-        int air = gas(controller, CEFluids.AIR_GAS.get());
+        int oxygen = gas(controller, CEFluids.OXYGEN_GAS.get());
+        int air = oxygen + gas(controller, CEFluids.NITROGEN_GAS.get()) + gas(controller, CEFluids.ARGON_GAS.get());
         int sulfurDioxide = gas(controller, CESharedChemicals.SULFUR_DIOXIDE.get());
         if (phase == 2) {
-            if (air < 2400) {
-                check(now - intake < 1800, "Open-ended gas pipe did not deliver one air charge; tank=" + air + " mB, " + controller.status());
+            if (air < 2400 || oxygen < 500) {
+                check(now - intake < 1800, "Open-ended gas pipe did not deliver one air charge; tank=" + air + " mB, O2=" + oxygen + " mB, " + controller.status());
                 return false;
             }
             measurements.put("air_2400_mb_ticks", now - intake);
@@ -163,11 +165,12 @@ final class SurvivalSulfurWorkshop {
             phase = 3;
         }
         if (charged < 0) {
-            if (air < 7200) {
-                check(now - intake < 3600, "Open-ended gas pipe did not deliver the three air charges: " + air);
+            if (air < 7200 || oxygen < 1500) {
+                check(now - intake < 3600, "Open-ended gas pipe did not deliver the three air charges: " + air + " mB, O2=" + oxygen + " mB");
                 return false;
             }
             measurements.put("air_buffer_before_combustion_mb", air);
+            measurements.put("oxygen_buffer_before_combustion_mb", oxygen);
             crafting.dropStack(CEItems.SULFUR_DUST.get(), sulfurHopper);
             charged = now;
         }
@@ -243,7 +246,7 @@ final class SurvivalSulfurWorkshop {
         for (int z = 1; z <= 2; z++)
             place(level, roof.north(z), axis(AllBlocks.COGWHEEL.getDefaultState(), Direction.Axis.Y));
         place(level, roof, axis(AllBlocks.COGWHEEL.getDefaultState(), Direction.Axis.Y));
-        for (int i = 1; i <= 6; i++) {
+        for (int i = 1; i <= 12; i++) {
             var at = drive.west(i);
             if (i % 3 == 0) wheel(level, at, Direction.NORTH);
             else place(level, at, axis(AllBlocks.SHAFT.getDefaultState(), Direction.Axis.X));
@@ -257,7 +260,7 @@ final class SurvivalSulfurWorkshop {
     }
 
     private void airLine() {
-        var target = vessel.east();
+        var target = vessel.east().above();
         var pipe = CETransport.STAINLESS_PIPE.get().defaultBlockState().setValue(FluidPipeBlock.NORTH, true).setValue(FluidPipeBlock.SOUTH, true);
         for (var at = target.north(5); !at.equals(target); at = at.south()) {
             if (at.equals(airPump)) {
@@ -272,11 +275,20 @@ final class SurvivalSulfurWorkshop {
         wheel(level, drive.north(2), Direction.EAST);
     }
 
+    static StirredTankBlockEntity vesselController(ServerLevel level, BlockPos base) {
+        var center = entity(level, base.east().south(), StirredTankBlockEntity.class);
+        var controller = center.getControllerBE();
+        check(controller != null, "Missing vessel controller at " + base);
+        return controller;
+    }
+
     static int gas(StirredTankBlockEntity controller, Fluid fluid) {
         int amount = 0;
         for (int slot = 0; slot < controller.displayedFluidSlots(); slot++) {
             var stack = controller.displayedGas(slot);
             if (stack.is(fluid)) amount += stack.getAmount();
+            else if (!stack.isEmpty())
+                amount += MixtureHelper.extractContents(stack).amounts().getOrDefault(BuiltInRegistries.FLUID.getKey(fluid), 0);
         }
         return amount;
     }

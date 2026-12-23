@@ -60,7 +60,7 @@ public class FertilizerGameTests {
     public static void oneFertilizerGrowsTheThreeByThreeCropsAroundTheClickedOne(GameTestHelper h) {
         field(h);
         var player = h.makeMockPlayer(GameType.SURVIVAL);
-        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(CEItems.AMMONIUM_SULFATE.get(), 2));
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(CEItems.UREA.get(), 2));
         var hit = new BlockHitResult(Vec3.atCenterOf(h.absolutePos(CENTRE)), Direction.UP, h.absolutePos(CENTRE), false);
         player.getMainHandItem().useOn(new UseOnContext(player, InteractionHand.MAIN_HAND, hit));
         h.assertTrue(grownAround(h) == 9 && player.getMainHandItem().getCount() == 1, "All nine crops grow for one item");

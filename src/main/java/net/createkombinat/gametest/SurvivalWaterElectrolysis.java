@@ -76,7 +76,7 @@ final class SurvivalWaterElectrolysis {
         materials = origin.offset(90, 8, 68);
         place(level, materials, Blocks.CHEST.defaultBlockState());
         works.hopper(materials.above(), Direction.DOWN);
-        works.raw(materials.above(), Items.GRAY_WOOL, 6);
+        works.raw(materials.above(), CEItems.ASBESTOS.get(), 6);
         works.raw(materials.above(), Items.OAK_LOG, 2);
     }
 
@@ -94,7 +94,7 @@ final class SurvivalWaterElectrolysis {
 
     boolean ready() {
         return count(copperSheets, AllItems.COPPER_SHEET.get()) >= 8 && count(copperIngots, Items.COPPER_INGOT) >= 4
-            && count(glass, Items.GLASS) >= 2 && count(materials, Items.GRAY_WOOL) >= 6 && count(materials, Items.OAK_LOG) >= 2;
+            && count(glass, Items.GLASS) >= 2 && count(materials, CEItems.ASBESTOS.get()) >= 6 && count(materials, Items.OAK_LOG) >= 2;
     }
 
     private int count(BlockPos chest, Item item) { return total(items(level, chest, Direction.UP), item); }
@@ -117,7 +117,7 @@ final class SurvivalWaterElectrolysis {
         crafting.collect(copperSheets, copper, 8);
         crafting.collect(copperIngots, Items.COPPER_INGOT, 4);
         crafting.collect(glass, Items.GLASS, 2);
-        crafting.collect(materials, Items.GRAY_WOOL, 6);
+        crafting.collect(materials, CEItems.ASBESTOS.get(), 6);
         crafting.collect(materials, Items.OAK_LOG, 2);
         crafting.craft(basin, 1, 1, alloy, null, alloy, alloy, alloy, alloy);
         crafting.craft(CEElectrolysis.CELL.asItem(), 4, 1, steel, Items.GLASS, steel, copper, basin, copper, steel, Items.GLASS, steel);
@@ -125,8 +125,8 @@ final class SurvivalWaterElectrolysis {
         putCrafted(CEElectrolysis.CELL.asItem(), cell);
         place(level, cell, level.getBlockState(cell).setValue(ElectrolysisCellBlock.AXIS, Direction.Axis.Z));
         place(level, cell.above(), CEElectrolysis.HEAD.get().defaultBlockState().setValue(ElectrodeHeadBlock.AXIS, Direction.Axis.Z));
-        var wool = Items.GRAY_WOOL;
-        crafting.craft(CEElectrolysis.ELECTRODE_PLATE.get(), 4, 1, wool, copper, wool, wool, iron, wool, wool, copper, wool);
+        var asbestos = CEItems.ASBESTOS.get();
+        crafting.craft(CEElectrolysis.ELECTRODE_PLATE.get(), 4, 1, asbestos, copper, asbestos, asbestos, iron, asbestos, asbestos, copper, asbestos);
         for (int i = 0; i < 2; i++) crafting.useHeld(CEElectrolysis.ELECTRODE_PLATE.get(), cell.above(), Direction.UP);
         buildSpoolsAndPump(copper, shaft);
         buildAlternator(wet);
@@ -168,8 +168,8 @@ final class SurvivalWaterElectrolysis {
         var pipe = AllBlocks.FLUID_PIPE.asItem();
         var cog = AllBlocks.COGWHEEL.asItem();
         crafting.craft(pipe, 4, 1, copper, Items.COPPER_INGOT, copper);
-        crafting.craft(cog, 1, 1, shaft, plank);
-        crafting.craft(heldMechanicalPump(), 1, 1, pipe, cog);
+        crafting.craft(cog, 1, 2, shaft, plank);
+        crafting.craft(heldMechanicalPump(), 1, 2, pipe, cog);
     }
 
     private void buildAlternator(SurvivalWetWorkshop wet) {

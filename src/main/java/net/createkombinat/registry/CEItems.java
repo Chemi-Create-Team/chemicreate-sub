@@ -48,7 +48,6 @@ public class CEItems {
     public static final DeferredItem<Item> ZSM5_CATALYST_CORE = ITEMS.registerSimpleItem("zsm5_catalyst_core", catalyst());
     public static final DeferredItem<Item> CUMENE_CATALYST_CORE = ITEMS.registerSimpleItem("cumene_catalyst_core", catalyst());
     public static final DeferredItem<Item> PLATINUM_ZEOLITE_CORE = ITEMS.registerSimpleItem("platinum_zeolite_core", catalyst());
-    public static final DeferredItem<Item> PHOSPHATE_COMPOUND = ITEMS.registerSimpleItem("phosphate_compound");
     public static final DeferredItem<GasBucketItem> NITRIC_OXIDE_BUCKET = ITEMS.register("nitric_oxide_bucket",
         () -> new GasBucketItem(CEOstwaldFluids.NITRIC_OXIDE.get(), new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1)));
     public static final DeferredItem<GasBucketItem> NITROGEN_DIOXIDE_BUCKET = ITEMS.register("nitrogen_dioxide_bucket",
@@ -62,10 +61,6 @@ public class CEItems {
     );
     public static final DeferredItem<Item> AMMONIUM_NITRATE = ITEMS.register(
         "ammonium_nitrate",
-        () -> new FertilizerItem(new Item.Properties())
-    );
-    public static final DeferredItem<Item> AMMONIUM_SULFATE = ITEMS.register(
-        "ammonium_sulfate",
         () -> new FertilizerItem(new Item.Properties())
     );
     public static final DeferredItem<Item> QUICKLIME = ITEMS.registerSimpleItem("quicklime");

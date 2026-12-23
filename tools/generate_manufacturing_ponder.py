@@ -405,14 +405,13 @@ route('ammonia', ('From hydrogen and nitrogen to ammonia', '水素と窒素か�
 ])
 
 route('nitric_fertilizer', ('From ammonia to nitric acid and fertilizers', 'アンモニアから硝酸と肥料を作る', '从氨制取硝酸与肥料'),
-    ['nitric_oxide_bucket', 'nitrogen_dioxide_bucket', 'nitric_acid_bucket', 'ammonium_nitrate', 'ammonium_sulfate'], [
+    ['nitric_oxide_bucket', 'nitrogen_dioxide_bucket', 'nitric_acid_bucket', 'ammonium_nitrate'], [
     step('catalytic', 'process:oxidize_ammonia', "Load an oxidation catalyst into a reaction tower's baskets. Feed ammonia and oxygen into a bottom-layer side; collect the hot mixture from the bottom layer.", '反応塔のバスケットに酸化触媒を入れます。アンモニアと酸素を最下段の側面へ送り、高温混合物を最下段から回収します。', '向反应塔的篮中装入氧化催化剂，从底层侧面送入氨和氧，从底层回收高温混合物。'),
     step('cooling', None, 'Cool that mixture in a driven radiator before feeding the tower. Collect the cooled mixture from the opposite side outlet.', '混合物を駆動したラジエーターで冷やして分留塔へ送ります。冷却後の混合物を反対側の側面出口へ取り出します。', '用有动力的散热器冷却混合物后送塔，从对侧侧面出口取出冷却后的混合物。', None),
     step('column', 'process:separate_nitric_oxide', 'A one-block-wide, 2-layer tower can separate this mixture into nitric oxide and water. This example keeps the existing 14-layer tower. Route the nitric oxide to its next oxidation step.', '一酸化窒素と水の分離には2×2・最低2段あれば十分です。図は既設の14段塔です。一酸化窒素を次の酸化工程へ送ります。', '一氧化氮和水需2×2截面、最低2层即可分离，图示沿用现有14层塔。将一氧化氮送入下一氧化工序。'),
     step('catalytic', 'process:oxidize_nitric_oxide', 'Feed nitric oxide and oxygen into a reaction tower to obtain nitrogen dioxide. It needs the baskets but no catalyst.', '反応塔で一酸化窒素と酸素から二酸化窒素を作ります。バスケットは要りますが、触媒は要りません。', '在反应塔中用一氧化氮与氧气制取二氧化氮。需要篮，但不需要催化剂。'),
     step('absorber', 'process:absorb_nitric_acid', 'Stack an absorption tower four to eight storeys high: NO2 in at the bottom, water at the top. Collect acid at the bottom; return the NO from the top to oxidation.', '吸収塔を4～8段積み、NO2を下、水を上から入れます。硝酸は下から回収し、上から出るNOを酸化側へ戻します。', '吸收塔堆叠4～8节，NO2从下、水从上送入。硝酸从下部回收，顶部排出的NO返回氧化工序。'),
     step('vessel', 'pressure_reaction/ammonium_nitrate', 'Mix the recovered nitric acid with ammonia in an impeller vessel to make ammonium nitrate. Extract the solid through a funnel.', '回収した硝酸を撹拌翼入り槽でアンモニアと反応させ、硝酸アンモニウムをファンネルで取り出します。', '在搅拌槽中用硝酸与氨制取硝酸铵，经漏斗取出固体。'),
-    step('vessel', 'pressure_reaction/ammonium_sulfate', 'Sulfuric acid gives the alternative ammonium sulfate fertilizer in the same kind of vessel. Empty the previous batch before switching feeds. Use either one on a crop to grow the 3×3 crops around it; a deployer spreads it the same way.', '同じ形式の槽で、硫酸を使うと硫酸アンモニウム肥料になります。原料を切り替える前に前のバッチを回収します。どちらの肥料も、作物に使うと周囲3×3の作物がまとめて育ちます。デプロイヤーでも同じように使えます。', '同类槽中改用硫酸可制硫酸铵肥料，换料前排空上一批。两种肥料用在作物上会使周围3×3作物一起生长，机械手也能同样使用。'),
 ])
 
 route('rock_minerals', ('From rock by-products to mineral fertilizer', '岩石の副産物から鉱物肥料を作る', '从岩石副产物制取矿物肥料'),
@@ -466,7 +465,7 @@ route('polymers', ('Polymers 2 — polymer pellets', '樹脂の製造2　樹脂�
     step('catalytic', 'process:polymerize_ethylene', "Load a polymerization catalyst into a reaction tower's baskets and collect molten polyethylene from the bottom layer.", '反応塔のバスケットに重合触媒を入れ、溶融ポリエチレンを最下段から回収します。', '向反应塔的篮中装入聚合催化剂，从底层回收熔融聚乙烯。'),
     step('catalytic', 'process:polymerize_propylene', 'The matching propylene feed gives molten polypropylene in the same type of equipment. Keep the two production batches separate.', '対応するプロピレン原料では、同じ形式の設備で溶融ポリプロピレンを作れます。2種類の製造バッチを分けて扱います。', '丙烯原料可在同类设备中制得熔融聚丙烯，两种批次分别处理。'),
     step('mixing', 'mixing/polyethylene_from_melt', 'Quench the polyethylene melt with water in a basin and recover the warm water alongside the solid polymer.', '鉢でポリエチレンの溶融物を水と混ぜ、固形の樹脂と温排水を回収します。', '在工作盆中用水冷却聚乙烯熔体，回收固体树脂与温排水。'),
-    step('mixing', 'mixing/polypropylene_from_melt', 'Process polypropylene melt through its matching quench recipe.', 'ポリプロピレンの溶融物も、対応する冷却レシピで樹脂粒にします。', '聚丙烯熔体也用相应冷却配方制成树脂粒。'),
+    step('mixing', 'mixing/polypropylene_from_melt', 'Quench molten polypropylene. Craft one pellet into two string, or mix one with raw synthetic rubber and string to craft two leather.', '溶融ポリプロピレンを冷却します。樹脂粒1個から糸2個、合成生ゴムと糸を加えると革2枚をクラフトできます。', '冷却聚丙烯熔体。每粒可合成2根线，或与合成生橡胶和线合成2张皮革。'),
 ], family='polymers')
 
 route('rubber', ('Making rubber and flexible products', '合成ゴムから柔らかい製品を作る', '合成橡胶与柔性制品'),
