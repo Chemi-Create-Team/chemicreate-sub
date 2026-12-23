@@ -1,0 +1,8 @@
+# 0.63.93 外径と冷却塔の連結
+実装 96b4e124
+
+StirredTankBlock、StirredTankWindowModel、StirredTankInterior、generate_stirred_tank_vessel.pyで開放・密閉の八角形外壁を中心から22px、内径40pxに設定。48−44＝4pxの間隔。斜面・床・はしごと当たり判定も調整。
+
+CoolerRadiatorBlock、WetTowerModel、FinFanModelsで水冷式の外周を1px内側へ移し、左右の同種同向きの形成済みセル間の壁を省略。前後の共有水槽は維持。水冷式の占有ブロックと衝突判定は従来どおり。DirectContactCoolerBlockと生成モデルでは水洗式の同じ段同士が連結。46＋48×(台数−1)px。横連結は外装のみで配管は独立。設置方法は変更なし。
+
+冷却塔23件、撹拌槽25件のGameTest、Ponder言語検査、ビルド成功。初回クライアントは初期案内で時間切れ。再実行で水冷式の設置とゴーグル、側面ルーバーの消失と復帰、両撹拌槽の焼き込みモデル北面位置を確認。水洗塔全方向の実画面、旧ワールドでの境界チャンク再読み込みは未確認。次回実機で確認する。
