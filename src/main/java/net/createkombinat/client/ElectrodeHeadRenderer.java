@@ -21,17 +21,15 @@ public class ElectrodeHeadRenderer extends SafeBlockEntityRenderer<ElectrodeHead
     private static final java.util.List<PartialModel> PLATES = java.util.stream.IntStream.rangeClosed(1, 16)
         .mapToObj(count -> PartialModel.of(CreateKombinat.location("block/electrolysis_cell/plates_" + count))).toList();
     private static final PartialModel CROSSHEAD = PartialModel.of(CreateKombinat.location("block/electrolysis_cell/crosshead"));
-    /** The crosshead's model is drawn half a block low to keep its rod within the model bounds. */
+    /** The crosshead model is aligned to the electrode lugs. */
     private static final float CROSSHEAD_RISE = .5f;
     public static void init() { }
     public ElectrodeHeadRenderer(BlockEntityRendererProvider.Context context) { }
 
     @Override protected void renderSafe(ElectrodeHeadBlockEntity be, float partialTicks, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
-        ElectrolysisControllerRenderer.renderMeters(be, partialTicks, pose, buffers, light, overlay);
         var state = be.getBlockState();var solid = buffers.getBuffer(RenderType.solid());
         pose.pushPose();
-        // Raised, the crosshead's rod stands ten pixels above the lid; lowered, the plates reach a whole block down into the cell and the rod
-        // still stands four pixels above it.
+        // Move the internal crosshead and plate rack together.
         pose.translate(0, -(10 + 6 * be.position(partialTicks)) / 16, 0);
         if (state.getValue(ElectrodeHeadBlock.AXIS) == Direction.Axis.X) { pose.translate(.5, 0, .5);pose.mulPose(Axis.YP.rotationDegrees(90));pose.translate(-.5, 0, -.5); }
         CachedBuffers.partial(CROSSHEAD, state).translate(0, CROSSHEAD_RISE, 0).light(light).renderInto(pose, solid);
@@ -45,6 +43,6 @@ public class ElectrodeHeadRenderer extends SafeBlockEntityRenderer<ElectrodeHead
         pose.popPose();
     }
 
-    /** The plates reach a block down into the cell, and the crosshead's rod stands above the lid. */
-    @Override public AABB getRenderBoundingBox(ElectrodeHeadBlockEntity be) { return new AABB(be.getBlockPos()).expandTowards(0, -1, 0).expandTowards(0, 1, 0); }
+    /** The plates reach a block down into the cell. */
+    @Override public AABB getRenderBoundingBox(ElectrodeHeadBlockEntity be) { return new AABB(be.getBlockPos()).expandTowards(0, -1, 0); }
 }

@@ -80,6 +80,12 @@ public class ElectrodeHeadBlockEntity extends ElectrolysisControllerBlockEntity 
         lower = down;changed();
     }
 
+    @Override public void initialize() {
+        super.initialize();
+        if (level instanceof net.minecraft.server.level.ServerLevel server)
+            server.scheduleTick(worldPosition, getBlockState().getBlock(), 1);
+    }
+
     @Override public void tick() { super.tick();move(); }
 
     /** One tick of travel towards the asked-for end of the stroke. */

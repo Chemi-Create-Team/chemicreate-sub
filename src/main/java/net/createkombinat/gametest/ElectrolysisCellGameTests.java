@@ -56,7 +56,7 @@ public class ElectrolysisCellGameTests {
 
     public static int feed(ElectrolysisControllerBlockEntity owner, FluidStack fluid) { return owner.cells().getFirst().port(Direction.DOWN).fill(fluid, EXECUTE); }
     public static void run(ElectrolysisControllerBlockEntity owner, int ticks, double volts) {
-        for (int n = 0; n < ticks; n++) { owner.supply(owner.getLevel().getGameTime(), owner.resistance(), volts * volts);owner.step(); }
+        for (int n = 0; n < ticks; n++) { for (var head : owner.heads()) head.supply(owner.getLevel().getGameTime(), head.resistance(), volts * volts);owner.step(); }
     }
 
     @GameTest(template = "test_petrochemical")
@@ -179,10 +179,10 @@ public class ElectrolysisCellGameTests {
             var minimum = h.absolutePos(new BlockPos((facing == Direction.WEST || facing == Direction.EAST) ? 14 : 2, 1, (facing == Direction.SOUTH || facing == Direction.EAST) ? 16 : 2));
             var owner = assemble(h.getLevel(), minimum, 8, facing);
             h.assertTrue(owner.formed() && owner.cells().size() == 8 && owner.structure().length() == 8, "An eight-cell row forms facing " + facing);
-            h.assertTrue(owner.structure().terminal().equals(minimum.above()), "Only the north or west end owns the circuit");
+            h.assertTrue(owner.structure().terminal().equals(minimum.above()), "The north or west end coordinates the row");
             for (var head : owner.heads()) {
                 var nodes = CEElectrolysis.HEAD.get().getNodePositions(h.getLevel(), head.getBlockPos(), head.getBlockState());
-                h.assertTrue(nodes.size() == (head == owner ? 2 : 0), "Only the metered head has two CEE terminals");
+                h.assertTrue(nodes.size() == 2, "Every head has two CEE terminals");
             }
             load(owner, 128);
             var player=h.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,ItemStack.EMPTY);
@@ -377,5 +377,30 @@ public class ElectrolysisCellGameTests {
         owner.setRunning(true);owner.step();
         h.assertTrue(owner.totalPlates() == 0 && state.getAnalogOutputSignal(h.getLevel(), panel) == 0 && owner.status().equals("plates"), "With no electrode left the signal is 0 and the cell stops: " + owner.status());
         h.succeed();
+    }
+    @GameTest(template = "test_petrochemical", timeoutTicks = 200)
+    public static void actualCeePowerIsIsolatedAcrossConnectedCells(GameTestHelper h) {
+        var owner = assemble(h.getLevel(), h.absolutePos(new BlockPos(3, 1, 3)), 2, Direction.NORTH);
+        var first = owner.heads().getFirst();
+        var second = owner.heads().getLast();
+        first.electrodes.insertItem(0, CEElectrolysis.ELECTRODE_PLATE.toStack(), false);
+        second.electrodes.insertItem(0, CEElectrolysis.ELECTRODE_PLATE.toStack(), false);
+        feed(owner, new FluidStack(Fluids.WATER, 3000));
+        owner.setRunning(true);lower(owner);
+        var source = h.absolutePos(new BlockPos(1, 1, 1));
+        var battery = net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("electroenergetics", "creative_battery"));
+        h.getLevel().setBlockAndUpdate(source, battery.defaultBlockState());
+        h.runAfterDelay(25, () -> {
+            var device = com.george_vi.electroenergetics.devices.device.DevicesSavedData.load(h.getLevel()).getDevice(source, com.george_vi.electroenergetics.content.creative_battery.CreativeBatteryDevice.class);
+            device.voltage = 400;device.acFrequency = 0;
+            var wires = com.george_vi.electroenergetics.simulation.infrastructure.InfrastructureSavedData.load(h.getLevel());
+            var copper = com.george_vi.electroenergetics.CEERegistries.WIRE_TYPE.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("electroenergetics", "copper"));
+            for (int node = 0; node < 2; node++) wires.connect(new com.george_vi.electroenergetics.foundation.nodes.InWorldNode(node, source), new com.george_vi.electroenergetics.foundation.nodes.InWorldNode(node, second.getBlockPos()), copper);
+        });
+        h.runAfterDelay(120, () -> {
+            h.assertTrue(owner.watts() > 900 && owner.stored(1) > 0 && owner.running() <= 1, "Only one independently wired cell draws power");
+            h.assertTrue(first.localRunning() == 0 && second.consumed() > 0 && first.joules() == 0, "Unwired head cannot borrow the wired head's electrical credit");
+            h.succeed();
+        });
     }
 }

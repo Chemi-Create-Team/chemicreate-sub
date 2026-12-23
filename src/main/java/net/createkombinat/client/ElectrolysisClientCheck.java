@@ -29,12 +29,12 @@ final class ElectrolysisClientCheck {
     private static volatile boolean built, wired;
     private static int ticks, fov;
     private static boolean hideGui;
-    private static boolean dampedNeedle, dampedLiquid;
+    private static boolean dampedLiquid;
     private static volatile int purged, returned;
     private static FluidStack purgedFeed = FluidStack.EMPTY;
 
     static void start(Minecraft mc) {
-        ticks = 0;built = false;wired = false;failure = null;readings.clear();dampedNeedle = dampedLiquid = false;purged = returned = 0;purgedFeed = FluidStack.EMPTY;
+        ticks = 0;built = false;wired = false;failure = null;readings.clear();dampedLiquid = false;purged = returned = 0;purgedFeed = FluidStack.EMPTY;
         fov = mc.options.fov().get();hideGui = mc.options.hideGui;
         mc.options.fov().set(55);mc.options.hideGui = true;mc.options.pauseOnLostFocus = false;mc.setScreen(null);
         var server = mc.getSingleplayerServer();
@@ -78,7 +78,7 @@ final class ElectrolysisClientCheck {
         if (ticks == 110) {
             if (!wired || !(mc.level.getBlockEntity(OWNER) instanceof ElectrolysisControllerBlockEntity owner) || !owner.formed()
                 || owner.volts() < 45 || owner.totalPlates() != 64
-                || Math.abs(owner.watts() - owner.volts() * owner.volts() * owner.totalPlates() / net.createkombinat.chemistry.ElectrolysisProcess.OHMS_PER_PLATE) > 1
+                || Math.abs(owner.watts() - owner.volts() * owner.volts() * 8 / net.createkombinat.chemistry.ElectrolysisProcess.OHMS_PER_PLATE) > 1
                 || owner.running() > 1 || owner.stored(1) <= 0)
                 throw new IllegalStateException("Real CEE power and synchronized fluids must reach the client: " + mc.level.getBlockEntity(OWNER));
             readings.put("volts", owner.volts());readings.put("watts", owner.watts());readings.put("cyclesPerTick", owner.running());
@@ -113,10 +113,6 @@ final class ElectrolysisClientCheck {
             if (owner.running() != 0 || owner.watts() != 0 || !owner.status().equals("raised")) throw new IllegalStateException("Raising a real electrode head must stop current and bubbles");
             readings.put("headInterlock", true);readings.put("formedCells", owner.cells().size());
         }
-        if (ticks >= 420 && ticks < 480 && mc.level.getBlockEntity(OWNER) instanceof ElectrolysisControllerBlockEntity owner && owner.watts() == 0) {
-            float shown = ElectrolysisDisplayState.sample(owner, net.createmod.catnip.animation.AnimationTickHolder.getRenderTime(mc.level)).value(ElectrolysisDisplayState.AMPS);
-            if (shown > .0001f && shown < .13f) dampedNeedle = true;
-        }
         if (ticks == 550) mc.getSingleplayerServer().execute(() -> {
             pose(mc, .5, 82, 1.5, 180, 65);
             org.slf4j.LoggerFactory.getLogger(ElectrolysisClientCheck.class).info("ELECTROLYSIS CAPTURE: inspection");
@@ -125,7 +121,7 @@ final class ElectrolysisClientCheck {
         if (ticks == 650) mc.getSingleplayerServer().execute(() -> {
             var owner = (ElectrolysisControllerBlockEntity) mc.getSingleplayerServer().overworld().getBlockEntity(OWNER);owner.heads().getFirst().lower(true);
             pose(mc, .5, 80, -2.6, 0, 0);
-            org.slf4j.LoggerFactory.getLogger(ElectrolysisClientCheck.class).info("ELECTROLYSIS CAPTURE: panel");
+            org.slf4j.LoggerFactory.getLogger(ElectrolysisClientCheck.class).info("ELECTROLYSIS CAPTURE: terminals");
         });
         if (ticks == 740) mc.getSingleplayerServer().execute(() -> {
             var owner = (ElectrolysisControllerBlockEntity) mc.getSingleplayerServer().overworld().getBlockEntity(OWNER);owner.selectLoad(37);
@@ -150,8 +146,8 @@ final class ElectrolysisClientCheck {
         });
         if (ticks < 1200) return false;
         var owner = (ElectrolysisControllerBlockEntity) mc.level.getBlockEntity(OWNER);
-        if (returned != 16000 || !dampedNeedle || owner.watts() != 0 || owner.enabled()) throw new IllegalStateException("The inspection feed must be returned, needles must decay smoothly and the stopped cell must have no electrical supply");
-        readings.put("dampedLiquidObserved", dampedLiquid);readings.put("dampedNeedleObserved", dampedNeedle);readings.put("fixturePurged_mB", purged);readings.put("fixtureReturned_mB", returned);
+        if (returned != 16000 || owner.watts() != 0 || owner.enabled()) throw new IllegalStateException("The inspection feed must be returned, the stopped cell must have no electrical supply");
+        readings.put("dampedLiquidObserved", dampedLiquid);readings.put("fixturePurged_mB", purged);readings.put("fixtureReturned_mB", returned);
         readings.put("unpoweredAtEnd", true);
         Files.writeString(mc.gameDirectory.toPath().resolve("electrolysis-world-quality.json"), new GsonBuilder().setPrettyPrinting().create().toJson(readings));
         mc.options.fov().set(fov);mc.options.hideGui = hideGui;

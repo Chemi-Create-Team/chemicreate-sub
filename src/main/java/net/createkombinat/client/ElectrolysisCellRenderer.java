@@ -41,7 +41,7 @@ public class ElectrolysisCellRenderer extends SafeBlockEntityRenderer<Electrolys
             @Override public VertexConsumer setColor(int r, int g, int b, int a) { parent.setColor(r, g, b, a * 2 / 3);return this; }
         };
         NeoForgeCatnipServices.FLUID_RENDERER.renderFluidBox(feed, x0, y0, z0, x1, y1, z1, translucent, pose, light, false, true);
-        if (owner == null || owner.running() == 0 || owner.metalRate() > 0) return;
+        if (owner == null || owner.metalRate() > 0 || !(be.getLevel().getBlockEntity(be.getBlockPos().above()) instanceof net.createkombinat.block.entity.ElectrodeHeadBlockEntity head) || head.localRunning() == 0) return;
         float time = AnimationTickHolder.getRenderTime(be.getLevel());
         var bubbles = buffers.getBuffer(RenderType.solid());
         for (int i = 0; i < 5; i++) {

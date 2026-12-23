@@ -9,13 +9,13 @@ import net.createkombinat.block.entity.ElectrolysisControllerBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
 
-/** Only the two terminals on the first head draw the stack's measured circuit power. */
+/** Each electrode head measures its own circuit power. */
 public class ElectrolysisCellDevice extends SimpleElectricalDevice {
     private double resistance;
     public ElectrolysisCellDevice(Level level, BlockPos pos, DevicesSavedData data, SimulatedDeviceType<?> type) { super(level, pos, data, type); }
     private ElectrolysisControllerBlockEntity owner() {
         return level.hasChunkAt(pos) && level.getBlockEntity(pos) instanceof ElectrolysisControllerBlockEntity part
-            && part.isMaster() && part.formed() ? part : null;
+            ? part : null;
     }
     @Override public void preTick(BridgeCollector collector) {
         var owner = owner();

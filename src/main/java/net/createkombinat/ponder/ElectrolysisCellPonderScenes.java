@@ -48,9 +48,9 @@ public final class ElectrolysisCellPonderScenes {
         var terminal = new BlockPos(5, 3, 2);
         scene.overlay().showControls(util.vector().topOf(terminal), Pointing.DOWN, 130).rightClick().withItem(new ItemStack(spool));
         var wires = new com.george_vi.electroenergetics.ponder.WireConnectionInstructions(scene);
-        for (int node=0;node<2;node++)
+        for (int z=2;z<=9;z++) for (int node=0;node<2;node++)
             wires.createConnection(new com.george_vi.electroenergetics.foundation.nodes.InWorldNode(node,new BlockPos(3,1,0)),
-                new com.george_vi.electroenergetics.foundation.nodes.InWorldNode(node,terminal));
+                new com.george_vi.electroenergetics.foundation.nodes.InWorldNode(node,new BlockPos(5,3,z)));
         text(scene, util, terminal, "wire", 170);
         scene.overlay().showControls(util.vector().of(5.75,3.2125,1.97), Pointing.LEFT, 100).rightClick();
         scene.world().modifyBlockEntity(panel, ElectrolysisControllerBlockEntity.class, be -> { be.ponderVisual(false);be.setRunning(true); });

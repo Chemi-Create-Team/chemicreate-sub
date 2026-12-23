@@ -32,7 +32,6 @@ public class ElectrolysisClient {
         net.createkombinat.client.ElectrodeHeadRenderer.init();
         net.createkombinat.narrow.NarrowRenderer.init();
         net.createkombinat.client.PressureValveRenderer.init();
-        net.createkombinat.client.ElectrolysisControllerRenderer.init();
         net.createkombinat.client.SmartControlPipeRenderer.init();
         net.createkombinat.client.InstrumentPanelRenderer.init();
         net.createkombinat.client.GasHolderRenderer.init();

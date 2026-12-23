@@ -40,25 +40,24 @@ import net.minecraft.world.phys.Vec3;
 public class ElectrodeHeadBlock extends Block implements IBE<ElectrodeHeadBlockEntity>, IWrenchable, ElectricalDeviceBlock<ElectrolysisCellDevice> {
     public static final EnumProperty<Direction.Axis> AXIS = BlockStateProperties.HORIZONTAL_AXIS;
 
-    private static final NodeConfigurator NODES = new NodeConfigurator.Builder().add(4, 16 + 8 * 2 / 3f, 8).add(12, 16 + 8 * 2 / 3f, 8).simple(Direction.NORTH);
+    private static final NodeConfigurator NODES = new NodeConfigurator.Builder().add(4, 17, 8).add(12, 17, 8).simple(Direction.NORTH);
 
     public static Direction endFace(BlockState state) {
         return state.getValue(AXIS) == Direction.Axis.X ? Direction.WEST : Direction.NORTH;
     }
 
-    private boolean isEnd(Level level, BlockPos pos, BlockState state) {
-        var next = level.getBlockState(pos.below().relative(endFace(state)));
-        return !next.is(CEElectrolysis.CELL.get()) || next.getValue(ElectrolysisCellBlock.AXIS) != state.getValue(AXIS);
-    }
+    private static final net.minecraft.world.phys.shapes.VoxelShape Z_SHAPE = net.minecraft.world.phys.shapes.Shapes.or(
+        box(0, 0, 0, 16, 16, 16), box(2, 16, 6, 6, 18, 10), box(10, 16, 6, 14, 18, 10));
+    private static final net.minecraft.world.phys.shapes.VoxelShape X_SHAPE = net.minecraft.world.phys.shapes.Shapes.or(
+        box(0, 0, 0, 16, 16, 16), box(6, 16, 2, 10, 18, 6), box(6, 16, 10, 10, 18, 14));
 
-    @Override protected BlockState updateShape(BlockState state, Direction side, BlockState other, net.minecraft.world.level.LevelAccessor level, BlockPos pos, BlockPos neighbor) {
-        if ((side == endFace(state) || side == Direction.DOWN) && !level.isClientSide()) level.scheduleTick(pos, this, 1);
-        return super.updateShape(state, side, other, level, pos, neighbor);
+    @Override protected net.minecraft.world.phys.shapes.VoxelShape getShape(BlockState state, net.minecraft.world.level.BlockGetter level, BlockPos pos, net.minecraft.world.phys.shapes.CollisionContext context) {
+        return state.getValue(AXIS) == Direction.Axis.X ? X_SHAPE : Z_SHAPE;
     }
 
     @Override public SimulatedDeviceType<ElectrolysisCellDevice> getDevice() { return ElectroDevices.ELECTROLYZER.get(); }
     @Override public Map<Integer, Vec3> getNodePositions(Level level, BlockPos pos, BlockState state) {
-        return isEnd(level, pos, state) ? NODES.getNodes(endFace(state)) : Map.of();
+        return NODES.getNodes(endFace(state));
     }
     @Override public Vec3 getNodePosition(Level level, BlockPos pos, BlockState state, int node) { return NODES.getNodePos(endFace(state), node); }
 

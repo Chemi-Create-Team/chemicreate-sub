@@ -1,48 +1,25 @@
-"""Filter-press casing and instrument hardware for the electrolyser blocks, drawn as 16px pixel art in Create's style: the
+"""Filter-press casing and electrode hardware for the electrolyser blocks, drawn as 16px pixel art in Create's style: the
 planks of Create's andesite casing framed by its rim."""
 import io
-import json
-import math
+import os
 import zipfile
 from pathlib import Path
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw
 
 MOD = 'create_kombinat'
 SIDES = ('down', 'up', 'north', 'south', 'west', 'east')
 QUADRANTS = {'steel': (0, 0), 'brass': (8, 0), 'black': (0, 8), 'iron': (8, 8)}
-TILES = ('casing', 'top', 'plate', 'inner', 'panel')
+TILES = ('casing', 'top', 'plate', 'inner')
 # Connected sheets hold one 16px tile per combination of joined edges; a tile index is the sum of these bits.
 UP, DOWN, LEFT, RIGHT = 1, 2, 4, 8
-# The panel's terminals are Electro Energetics' connector at this scale; ElectrolysisControllerBlock sets the wire nodes to match.
-TERMINAL_SCALE = 2 / 3
 GRID = {'casing': 4, 'top': 4}
-MONO = '/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf'
-DETAIL = 4
 
 STEEL = {'rim': '#5C6366', 'rim_dark': '#3E4447', 'bevel': '#B4BBBE', 'bevel_low': '#A3AAAD', 'recess': '#747B7E',
          'body': '#8C9396', 'body_low': '#838A8D', 'body_high': '#989FA2', 'shine': '#CDD3D5'}
-PANEL = {'rim': '#2E3235', 'rim_dark': '#1A1D1F', 'bevel': '#5A6165', 'bevel_low': '#474D50', 'recess': '#2F3437',
-         'body': '#3A3F42', 'body_low': '#353A3D', 'body_high': '#40464A', 'shine': '#6C7377'}
 BRASS = ('#C9A45C', '#DDBE7A', '#9C7A3E')
 IRON = ('#5C6366', '#6B7275', '#4B5154')
 BLACK = ('#26292B', '#303436', '#1B1E20')
 PORCELAIN = ('#CBC7B3', '#C0BCA8')
-HOLE = '#1B1E20'
-INK = '#2B2D2C'
-FACE = '#D9DCD8'
-FACE_SHADE = '#B9BDB9'
-LEGEND = INK
-WARN = '#A6514A'
-SCREEN = '#0E1011'
-START = ('#4E8A5A', '#6FA57A', '#356642')
-STOP = ('#A6514A', '#C4736B', '#7C3A35')
-GLYPHS = {'0': '111101101101111', '1': '010110010010111', '2': '111001111100111', '3': '111001111001111',
-          '5': '111100111001111', '7': '111001001001001', 'S': '111100111001111', 'T': '111010010010010',
-          'A': '111101111101101', 'R': '110101110101101', 'O': '111101101101111', 'P': '111101111100100',
-          'L': '100100100100111', 'D': '110101101101110', 'V': '101101101101010', '+': '000010111010000',
-          '-': '000000111000000'}
-
-
 def fill(image, x0, y0, x1, y1, colour):
     ImageDraw.Draw(image).rectangle((x0, y0, x1, y1), fill=colour)
 
@@ -57,7 +34,7 @@ def create_texture(name, mode='RGB'):
     """A texture from the Create jar Gradle resolved for this project."""
     path = f'assets/create/textures/block/{name}.png'
     for pattern in ('maven.modrinth/create/*/*/*.jar', 'com.simibubi.create/create-1.21.1/*/*/*.jar'):
-        for jar in sorted(Path.home().glob('.gradle/caches/modules-2/files-2.1/' + pattern)):
+        for jar in sorted(Path(os.environ.get('GRADLE_USER_HOME', Path.home() / '.gradle')).glob('caches/modules-2/files-2.1/' + pattern)):
             with zipfile.ZipFile(jar) as source:
                 if path in source.namelist(): return Image.open(io.BytesIO(source.read(path))).convert(mode)
     raise SystemExit('Create jar not found; run a Gradle build first')
@@ -138,76 +115,14 @@ def porcelain_texture():
     return image
 
 
-def text(image, value, x, y, colour):
-    for glyph in value:
-        for n, bit in enumerate(GLYPHS[glyph]):
-            if bit == '1':fill(image, x + n % 3, y + n // 3, x + n % 3, y + n // 3, colour)
-        x += 4
-
-
-def centred(image, value, x, y, colour):
-    text(image, value, x - (len(value) * 4 - 1) // 2, y, colour)
-
-
-def ticks(image, cx, cy, angle, inner, outer, colour):
-    a = math.radians(angle)
-    for n in range(round((outer - inner) * 2) + 1):
-        r = inner + n / 2
-        x, y = math.floor(cx + math.sin(a) * r), math.floor(cy - math.cos(a) * r)
-        fill(image, x, y, x, y, colour)
-
-
-def panel_textures(directory):
-    panel = create_texture('andesite_block').resize((16 * DETAIL, 16 * DETAIL), Image.Resampling.NEAREST)
-    for x0, unit, maximum in ((4, 'V', '500'), (32, 'A', '320')):
-        fill(panel, x0, 4, x0 + 27, 31, PANEL['rim_dark']);fill(panel, x0, 4, x0 + 26, 30, PANEL['bevel_low'])
-        fill(panel, x0 + 1, 5, x0 + 26, 30, BLACK[2])
-        fill(panel, x0 + 1, 5, x0 + 26, 23, FACE_SHADE);fill(panel, x0 + 2, 6, x0 + 26, 23, FACE)
-        for n in range(6):
-            ticks(panel, x0 + 14, 21.6, -50 + 20 * n, 10.5 if n % 5 == 0 else 11.5, 12.5, INK)
-        for n in range(17):
-            ticks(panel, x0 + 14, 21.6, 30 + 1.25 * n, 14, 14.5, WARN)
-        centred(panel, unit, x0 + 14, 13, INK)
-        text(panel, '0', x0 + 3, 18, INK);text(panel, maximum, x0 + 15, 18, INK)
-        fill(panel, x0 + 3, 25, x0 + 24, 30, PANEL['rim']);fill(panel, x0 + 4, 26, x0 + 24, 30, SCREEN)
-    for x, title, colours in ((16, 'START', START), (48, 'STOP', STOP)):
-        centred(panel, title, x, 35, LEGEND)
-        fill(panel, x - 8, 42, x + 7, 57, PANEL['rim_dark']);fill(panel, x - 7, 43, x + 6, 56, colours[2])
-        fill(panel, x - 7, 43, x + 5, 55, colours[1]);fill(panel, x - 6, 44, x + 5, 55, colours[0])
-        fill(panel, x - 4, 46, x + 3, 53, BLACK[2])
-    panel.save(directory / 'panel_2.png', optimize=True)
-
-    panel = create_texture('andesite_block').resize((16 * DETAIL, 16 * DETAIL), Image.Resampling.NEAREST)
-    for y in range(24, 49):
-        for x in range(20, 45):
-            distance = math.hypot(x + .5 - 32, y + .5 - 36)
-            if distance <= 11.5:fill(panel, x, y, x, y, PANEL['shine'] if distance > 10.3 else BLACK[2])
-    for n in range(21):
-        ticks(panel, 32, 36, -135 + 13.5 * n, 12.5 if n % 5 == 0 else 14.5, 14.5, LEGEND)
-    text(panel, '0', 15, 47, LEGEND);text(panel, '100', 46, 47, LEGEND)
-    centred(panel, 'LOAD', 32, 13, LEGEND)
-    centred(panel, '-', 10, 34, LEGEND);centred(panel, '+', 54, 34, LEGEND)
-    fill(panel, 18, 52, 45, 60, PANEL['rim']);fill(panel, 19, 53, 45, 60, SCREEN)
-    panel.save(directory / 'panel_3.png', optimize=True)
-
-    chars = '0123456789.%VA'
-    im = Image.new('RGBA', (1024,128));d = ImageDraw.Draw(im);font = ImageFont.truetype(MONO,88)
-    for i,char in enumerate(chars):d.text((i*64+32,65),char,anchor='mm',font=font,fill=(236,225,190,255))
-    im.save(directory/'readout.png', optimize=True)
-    glass = Image.new('RGBA', (16, 16))
-    for step in range(8):
-        x, y = step * 2, step * 2
-        fill(glass, x, y, x + 5, y + 1, (219, 231, 228, 40));fill(glass, x + 2, y, x + 3, y + 1, (255, 255, 243, 77))
-    glass.save(directory/'glass_reflection.png', optimize=True)
-
-
 def generate(assets, write):
     directory = assets / 'textures/block/electrolysis_cell'
     directory.mkdir(parents=True, exist_ok=True)
     for name, image in (('casing', sheet([casing_texture(assets, joined) for joined in range(16)], 4)), ('top', sheet([top_texture(assets, joined) for joined in range(16)], 4)),
                         ('plate', plate_texture()), ('materials', materials_texture()), ('porcelain', porcelain_texture())):
         image.save(directory / (name + '.png'), optimize=True)
-    panel_textures(directory)
+    for stale in ("panel_0", "panel_1", "panel_2", "panel_3", "readout", "glass_reflection"):
+        (directory / (stale + ".png")).unlink(missing_ok=True)
     for stale in ('glass', 'steel', 'sheet', 'copper', 'ceramic', 'gasket', 'panel_base', 'fittings'):
         (directory/(stale+'.png')).unlink(missing_ok=True)
     path = f'{MOD}:block/electrolysis_cell/'
@@ -231,14 +146,6 @@ def generate(assets, write):
 
     def cube(e, a, b, material='steel', only=SIDES, **faces):
         e.append({'from': a, 'to': b, 'faces': {side: face(side, a, b, faces.get(side, material)) for side in only}})
-
-    def front_box(e, x0,y0,x1,y1, depth, material='black', front=None):
-        cube(e, [16-x1,y0,-depth], [16-x0,y1,0], material, ('down','up','north','west','east'), north=front or material)
-
-    def disc(e, radius, z0,z1, material):
-        inset = radius * .4
-        cube(e,[-radius+inset,-radius,z0],[radius-inset,radius,z1],material)
-        for x0,x1 in ((-radius,-radius+inset),(radius-inset,radius)):cube(e,[x0,-radius+inset,z0],[x1,radius-inset,z1],material)
 
     def model(name,e,**extra):
         write(assets / f'models/block/electrolysis_cell/{name}.json', {'parent':'minecraft:block/block','textures':textures,
@@ -267,42 +174,31 @@ def generate(assets, write):
     # plane.
     raw=lambda texture,uv=None:{'texture':'#'+texture,**({'uv':uv} if uv else {})}
     textures.update({'glass':'minecraft:block/glass','mixer':'create:block/mixer_base_side','lid':'create:block/mechanical_press_top',
-                     'andesite':'create:block/andesite_casing','press':'create:block/mechanical_press_head','pole':'create:block/mechanical_press_pole'})
-    # The crosshead the plates hang from, like the head of Create's press, and its rod, built like the pole of Create's mechanical mixer:
-    # it runs up through the gearbox around the spindle and out of the lid, so it rises and sinks above the head as the plates move. It
-    # is drawn in the plates' frame, half a block up so the model stays within its bounds: its plate sits on top of the plates' lugs.
+                     'andesite':'create:block/andesite_casing','press':'create:block/mechanical_press_head'})
+    # Internal moving crosshead carries the plates.
     e=[{'from':[2,8,1],'to':[14,10,15],'faces':{side:raw('press') for side in SIDES}}]
-    for y0,y1,v0,v1,top in ((10,20,6,16,False),(20,28,0,8,True)):
-        e.append({'from':[5.995,y0,6],'to':[10.005,y1,10],'faces':{'east':raw('pole',[6,v0,10,v1]),'west':raw('pole',[6,v0,10,v1]),**({'up':raw('pole',[11,1,15,5])} if top else {})}})
-        for z0,cap in ((5,[10,5,16,6]),(10,[10,0,16,1])):
-            e.append({'from':[5,y0,z0],'to':[11,y1,z0+1],'faces':{'north':raw('pole',[0,v0,6,v1]),'south':raw('pole',[0,v0,6,v1]),'east':raw('pole',[0,v0,1,v1]),
-                      'west':raw('pole',[5,v0,6,v1]),**({'up':raw('pole',cap)} if top else {})}})
     model('crosshead',e)
     e=[{'from':[0,10,0],'to':[16,16,16],'faces':{**{side:raw('mixer') for side in ('north','south','west','east')},'up':raw('lid'),'down':raw('andesite')}}]
     for x in (0,14):
         for z in (0,14):e.append({'from':[x,0,z],'to':[x+2,10,z+2],'faces':{side:raw('andesite',[0,6,2,16]) for side in ('north','south','west','east','down')}})
         e.append({'from':[x+.5,0,2],'to':[x+1.5,10,14],'faces':{'west':raw('glass',[0,0,12,10]),'east':raw('glass',[0,0,12,10])}})
     for z in (.5,14.5):e.append({'from':[2,0,z],'to':[14,10,z+1],'faces':{'north':raw('glass',[0,0,12,10]),'south':raw('glass',[0,0,12,10])}})
+    # Exact lead-acid battery terminal geometry and texture UVs, raised to the thick head's top.
+    from generate_battery_assets import terminal_model
+    battery = terminal_model()
+    for post in battery['elements'][-2:]:
+        for key in ('from', 'to'):
+            post[key][1] += 5
+        post['rotation']['origin'][1] += 5
+        e.append(post)
+    textures['0'] = battery['textures']['0']
     model('head',e)
-    for key in ('glass','mixer','lid','andesite','press','pole'):textures.pop(key)
+    textures.pop('0')
+    for key in ('glass','mixer','lid','andesite','press'):textures.pop(key)
     (assets/'models/block/electrolysis_cell/head_terminal.json').unlink(missing_ok=True)
     write(assets/'blockstates/electrolysis_electrode_head.json',{'variants':{f'axis={axis}':
         {'model':f'{MOD}:block/electrolysis_cell/head',**({'y':90} if axis=='x' else {})} for axis in ('x','z')}})
     e=[];cube(e,[0,0,0],[1,1,1],'porcelain');model('bubble',e)
-    e=[];cube(e,[-.125,0,-.04],[.125,4,.04],'black');cube(e,[-.2,-.85,-.055],[.2,0,.055],'black')
-    cube(e,[-.3,-.3,-.09],[.3,.3,.09],'steel');model('needle',e)
-    textures['panel']=path+'panel_2'
-    e=[]
-    for x0,y0,x1,y1 in ((1,8,8,15),(8,8,15,15)):
-        front_box(e,x0,y0,x1,y1,.7,'black',{'texture':'#panel','uv':[x0,16-y1,x1,16-y0]})
-    # The stack's two power terminals stand on top: Electro Energetics' own connector, its stem, two discs and the cap the wires
-    # attach to, with its texture, at two thirds of its size over each quarter of the top.
-    sides=('north','south','west','east');textures['connector']='electroenergetics:block/connector'
-    for x in (4,12):
-        # Each part as the connector draws it about its own centre line, from its base: half width, bottom, top.
-        for half,y0,y1,side,top in ((1,0,6,[14,0,16,6],None),(3,.5,2.5,[0,6,6,8],[0,9,6,15]),(3,3.5,5.5,[0,6,6,8],[0,9,6,15]),(2,6,10,[0,2,4,6],[4,2,8,6])):
-            r=half*TERMINAL_SCALE
-            e.append({'from':[x-r,16+y0*TERMINAL_SCALE,8-r],'to':[x+r,16+y1*TERMINAL_SCALE,8+r],'faces':{**{f:{'texture':'#connector','uv':side} for f in sides},
-                      **({'up':{'texture':'#connector','uv':top},'down':{'texture':'#connector','uv':top}} if top else {})}})
-    model('meters',e)
+    for stale in ('meters', 'needle'):
+        (assets/f'models/block/electrolysis_cell/{stale}.json').unlink(missing_ok=True)
     write(assets/'models/item/electrolysis_electrode_head.json',{'parent':f'{MOD}:block/electrolysis_cell/head'})

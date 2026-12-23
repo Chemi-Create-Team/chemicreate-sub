@@ -21,7 +21,7 @@ def pump(s, x, y, z, facing):
 
 
 def unit(length=4, width=11, origin=(4, 2, 4)):
-    """A row of cells on an iron plinth, the meters on its north head; feed rises from below, the gases leave the two long sides."""
+    """A row of cells on an iron plinth, independent terminals on each head; feed rises from below, the gases leave the two long sides."""
     s = p.Structure(width, 6)
     x, y, z = origin
     zz = z + 1 if length > 1 else z
@@ -49,15 +49,15 @@ TEXT = {
     'title': ('Stainless steel basin electrolysis', 'ステンレス鉢の電解槽', '不锈钢盆电解槽'),
     'shape': ('Line up stainless steel basins to form one trough. They are for electrolysis only and do not accept a Mechanical Mixer.', 'ステンレス鉢を一列に並べると内壁が消え、ひとつの槽になります。電解専用で、メカニカルミキサーは使えません。', '将不锈钢盆排成一列，内壁会消失并连成一个长槽。仅用于电解，无法使用动力搅拌器。'),
     'extend': ('Align up to eight basins along X or Z. Fit a head over every basin.', '東西か南北に最大8個の鉢を並べ、各鉢に電極ヘッドを載せます。', '沿东西或南北方向最多放八个盆，每个盆上放一个电极吊架。'),
-    'panel': ('The west or north end head shows voltage and current.', '西端または北端の電極ヘッドに電圧計と電流計が付きます。', '西端或北端吊架的端面显示电压和电流。'),
+    'panel': ('Each head has its own positive and negative terminals. Only powered heads react.', '各電極ヘッドに正負端子があり、給電されたヘッドだけが反応します。', '每个吊架都有独立的正负端子，仅通电的吊架发生反应。'),
     'head': ('Set an electrode head on every basin. Each head takes the direction of the basin below it.', '各鉢の上に電極ヘッドを載せます。向きは下の鉢に合わせて置かれます。', '在每个不锈钢盆上放一个电极吊架，方向自动对齐下方的盆。'),
     'plates': ('While a head is raised, right-click it with electrode plates, up to sixteen per head; funnels on top or at the sides work too. Sneak with an empty hand to take one back.', 'ヘッドが上がっている間に、電極板を持って右クリックで入れます。1個につき16枚まで、上面や側面のファンネルも使えます。しゃがんで素手で右クリックすると1枚戻ります。', '吊架升起时手持电极右键装入，每个最多16片，也可从顶部或侧面用漏斗。潜行空手右键取回一片。'),
     'rotation': ('Right-click a head empty-handed to lower or raise the entire row. No shaft is needed.', '空手でヘッドを右クリックすると、列全体の電極が上下します。回転動力は不要です。', '空手右击吊架即可升降整排电极，无需旋转动力。'),
     'feed': ('Feed from below or into the far end. Caustic soda and recovered acid leave the far end.', '原料は底面か奥の端面から入れます。苛性ソーダや再生酸は奥の端面から出ます。', '原料从底部或远端端面送入，苛性钠和再生酸从远端端面排出。'),
-    'wire': ('Wire both terminals on top of the metered head to CEE. At 400 V each plate uses 1 kW, or 700 W for nickel.', '計器のあるヘッド上面の2端子をCEEに接続します。400 Vで極板1枚あたり通常1 kW、ニッケルは700 Wです。', '将有仪表的吊架顶部两个端子接入CEE。400 V时普通极板每片消耗1 kW，镍极板700 W。'),
+    'wire': ('Wire both terminals on top of each electrode head to CEE. At 400 V each plate uses 1 kW, or 700 W for nickel.', '各電極ヘッド上面の2端子をCEEに接続します。400 Vで極板1枚あたり通常1 kW、ニッケルは700 Wです。', '将每个电极吊架顶部两个端子接入CEE。400 V时普通极板每片消耗1 kW，镍极板700 W。'),
     'run': ('Right-click a head empty-handed to start. Current flows once all electrodes are down.', '空手で電極ヘッドを右クリックして起動します。全電極が下りきると通電します。', '空手右击吊架启动，电极全部降下后通电。'),
     'gas': ('Cathode and anode plates alternate in one trough. For a Z-axis row the low-X side gives hydrogen-family gas and the high-X side oxygen-family gas; swap X/Z for X-axis rows.', '陰極板と陽極板は1本の槽の中に交互に並びます。Z向きなら低いX側の側面から水素系、高いX側から酸素系が出ます。X向きではX/Zを入れ替えます。', '阴极板与阳极板在同一槽内交替排列。Z轴机组低X侧出氢类气体，高X侧出氧类；X轴机组交换X/Z。'),
-    'controls': ('Read voltage and current on the end face. Right-click a head empty-handed again to stop.', '端面で電圧と電流を確認できます。空手でもう一度ヘッドを右クリックすると停止します。', '端面显示电压和电流。再次空手右击吊架停机。'),
+    'controls': ('Use goggles to read electrical power. Right-click a head empty-handed again to stop.', 'ゴーグルで電力を確認できます。空手でもう一度ヘッドを右クリックすると停止します。', '使用护目镜查看电力。再次空手右击吊架停机。'),
     'blocked': ('A head that is not fully down or a full output stops the stack. Lower it or remove the products to resume.', '下りきっていないヘッドや満杯の出口があると止まります。ヘッドを下ろすか製品を回収すると再開します。', '吊架未完全降下或产物出口已满会停机，降下吊架或取走产物后恢复。'),
 }
 
