@@ -1,4 +1,8 @@
 {
+  "create_kombinat.ponder.shared.narrow_lanes.drive": "Place a Create shaft next to the pumps, parallel to the pipe. A single pump can use either side.",
+  "create_kombinat.ponder.shared.narrow_lanes.isolation": "Two pumps in the same column share a triangular belt. The opposite column stays stopped without its own shaft.",
+  "create_kombinat.ponder.shared.narrow_lanes.both": "Supply both shafts independently. Each column follows its own speed and direction.",
+  "create_kombinat.ponder.shared.narrow_lanes.diagonal": "A diagonal pair can use either one shaft with two separate belts. With both shafts, each pump uses its own side.",
   "create_kombinat.ponder.shared.narrow_lanes.title": "Placing and removing narrow lanes",
   "create_kombinat.ponder.shared.narrow_lanes.horizontal": "Look along the ground to place a horizontal pipe.",
   "create_kombinat.ponder.shared.narrow_lanes.vertical": "Look straight down to place a vertical pipe.",

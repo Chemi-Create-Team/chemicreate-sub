@@ -41,6 +41,42 @@ public final class NarrowPonderScenes {
         scene.idle(20);
         scene.world().modifyBlockEntityNBT(selection, NarrowBE.class, tag -> tag.put("Lane1", lane(1, Direction.Axis.Z, true)));
         PonderText.caption(scene, pump, LANG + "add", 100);
+        var west = horizontal.west();
+        var east = horizontal.east();
+        var shaft = com.simibubi.create.AllBlocks.SHAFT.getDefaultState().setValue(NarrowBlock.AXIS, Direction.Axis.Z);
+        var motor = com.simibubi.create.AllBlocks.CREATIVE_MOTOR.getDefaultState()
+            .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING, Direction.SOUTH);
+        scene.world().setBlock(west, shaft, false);
+        scene.world().setBlock(west.north(), motor, false);
+        var westDrive = util.select().fromTo(west, west.north());
+        scene.world().showSection(westDrive, Direction.DOWN);
+        scene.world().setKineticSpeed(westDrive, 32);
+        PonderText.caption(scene, util.vector().centerOf(west), LANG + "drive", 110);
+        scene.world().modifyBlockEntityNBT(selection, NarrowBE.class, tag -> {
+            tag.put("Lane0", lane(0, Direction.Axis.Z, true));
+            tag.put("Lane2", lane(2, Direction.Axis.Z, true));
+            tag.put("Lane3", lane(3, Direction.Axis.Z, true));
+        });
+        PonderText.caption(scene, util.vector().centerOf(horizontal), LANG + "isolation", 110);
+        scene.world().setBlock(east, shaft, false);
+        scene.world().setBlock(east.north(), motor, false);
+        var eastDrive = util.select().fromTo(east, east.north());
+        scene.world().showSection(eastDrive, Direction.DOWN);
+        scene.world().setKineticSpeed(eastDrive, -64);
+        PonderText.caption(scene, util.vector().centerOf(east), LANG + "both", 100);
+        scene.world().modifyBlockEntityNBT(selection, NarrowBE.class, tag -> {
+            tag.remove("Lane1");
+            tag.remove("Lane2");
+        });
+        scene.world().hideSection(eastDrive, Direction.UP);
+        scene.world().setBlock(east, Blocks.AIR.defaultBlockState(), false);
+        scene.world().setBlock(east.north(), Blocks.AIR.defaultBlockState(), false);
+        PonderText.caption(scene, util.vector().centerOf(horizontal), LANG + "diagonal", 100);
+        scene.world().modifyBlockEntityNBT(selection, NarrowBE.class, tag -> {
+            tag.put("Lane0", lane(0, Direction.Axis.Z, false));
+            tag.put("Lane1", lane(1, Direction.Axis.Z, true));
+            tag.remove("Lane3");
+        });
         scene.overlay().showControls(pump, Pointing.DOWN, 40).leftClick();
         scene.idle(20);
         scene.world().modifyBlockEntityNBT(selection, NarrowBE.class, tag -> tag.remove("Lane1"));

@@ -1,4 +1,8 @@
 {
+  "create_kombinat.ponder.shared.narrow_lanes.drive": "ポンプの横に配管と平行なCreateのシャフトを置きます。1本のポンプは左右どちらからでも駆動できます。",
+  "create_kombinat.ponder.shared.narrow_lanes.isolation": "同じ列の2本のポンプは三角形のベルトで駆動します。反対側の列は専用のシャフトがなければ停止します。",
+  "create_kombinat.ponder.shared.narrow_lanes.both": "左右のシャフトには独立に動力を供給します。各列はそれぞれの回転速度と方向で動きます。",
+  "create_kombinat.ponder.shared.narrow_lanes.diagonal": "対角の2本は左右どちらか一方のシャフトから2本のベルトで駆動できます。両側にシャフトがあれば各側から駆動します。",
   "create_kombinat.ponder.shared.narrow_lanes.title": "細径配管の設置と撤去",
   "create_kombinat.ponder.shared.narrow_lanes.horizontal": "地面を浅い角度で見ながら設置すると水平になります。",
   "create_kombinat.ponder.shared.narrow_lanes.vertical": "真下を向いて設置すると垂直になります。",

@@ -53,7 +53,7 @@ public class NarrowBlock extends KineticBlock implements IBE<NarrowBE> {
     @Override public Direction.Axis getRotationAxis(BlockState state) { return state.getValue(AXIS); }
 
     @Override public boolean hasShaftTowards(LevelReader level, BlockPos pos, BlockState state, Direction face) {
-        return face.getAxis() == getRotationAxis(state) && level.getBlockEntity(pos) instanceof NarrowBE be && be.driven();
+        return false;
     }
 
     @Override public Class<NarrowBE> getBlockEntityClass() { return NarrowBE.class; }

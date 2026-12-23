@@ -107,7 +107,6 @@ public class NarrowBE extends KineticBlockEntity {
 
     private boolean valid(int i, int corner, int mask, boolean pump) {
         if (i < 0 || i >= masks.length || corner < 0 || corner > 7 || mask <= 0 || mask >= 64) return false;
-        if (pump && mask == straight(getBlockState().getValue(NarrowBlock.AXIS))) return false;
         if (pump && mask != straight(Direction.Axis.X) && mask != straight(Direction.Axis.Y) && mask != straight(Direction.Axis.Z)) return false;
         for (int j = 0; j < masks.length; j++) {
             if (j == i || !occupied(j)) continue;
@@ -127,9 +126,7 @@ public class NarrowBE extends KineticBlockEntity {
         if (!canInstall(i, corner, mask, pump)) return false;
         corners[i] = corner;
         masks[i] = mask;
-        boolean attach = pump && !driven();
         pumps[i] = pump;
-        if (attach && level != null && !level.isClientSide) attachKinetics();
         reversals[i] = false;
         topologyChanged();
         return true;
@@ -174,11 +171,6 @@ public class NarrowBE extends KineticBlockEntity {
     public ItemStack removeLane(int i) {
         ItemStack stack = laneItem(i, true);
         if (stack.isEmpty()) return stack;
-        if (pump(i) && level != null && !level.isClientSide) {
-            boolean last = true;
-            for (int j=0;j<4;j++) if (j!=i && pump(j)) last=false;
-            if (last) detachKinetics();
-        }
         disconnect(i);
         masks[i] = 0;
         corners[i] = 0;
@@ -208,7 +200,6 @@ public class NarrowBE extends KineticBlockEntity {
     }
 
     @Override public boolean addToGoggleTooltip(List<Component> lines, boolean shift) {
-        super.addToGoggleTooltip(lines, shift);
         int selected = level!=null && level.isClientSide ? NarrowRenderer.selected(this) : -1;
         for (int i = 0; i < masks.length; i++) {
             if (!occupied(i)) continue;
@@ -222,7 +213,9 @@ public class NarrowBE extends KineticBlockEntity {
             }
             lines.add(Component.literal(" "+(i+1)+" ["+(char)(65+group(i))+"] ").append(name).append(" ").append(faces));
             if (pump(i)) {
-                boolean positive = (getSpeed() >= 0) != reversed(i);
+                float rpm = NarrowDrive.speed(this, i);
+                lines.add(Component.literal("  " + rpm + " RPM"));
+                boolean positive = (rpm >= 0) != reversed(i);
                 for (Direction face : Direction.values()) {
                     if ((mask(i) & bit(face)) != 0 && (face.getAxisDirection() == Direction.AxisDirection.POSITIVE) == positive) {
                         lines.add(Component.literal("  → ").append(directionName(face)));

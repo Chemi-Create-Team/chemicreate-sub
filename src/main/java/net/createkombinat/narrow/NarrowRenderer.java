@@ -57,7 +57,12 @@ public final class NarrowRenderer extends SafeBlockEntityRenderer<NarrowBE> {
         ms.popPose();
     }
 
+    @Override public net.minecraft.world.phys.AABB getRenderBoundingBox(NarrowBE be) {
+        return new net.minecraft.world.phys.AABB(be.getBlockPos()).inflate(1);
+    }
+
     @Override protected void renderSafe(NarrowBE be, float partial, PoseStack ms, MultiBufferSource buffers, int light, int overlay) {
+        NarrowBeltRenderer.render(be, ms, buffers, light, overlay);
         var vc = buffers.getBuffer(RenderType.solid());
         for (int i=0;i<4;i++) {
             if (!be.occupied(i)) continue;

@@ -22,6 +22,49 @@ public class NarrowGameTests {
         return (NarrowBE)h.getLevel().getBlockEntity(pos);
     }
 
+    private static void drive(NarrowBE be, int side, float rpm) {
+        var direction = side == 0 ? Direction.WEST : Direction.EAST;
+        var pos = be.getBlockPos().relative(direction);
+        be.getLevel().setBlockAndUpdate(pos,com.simibubi.create.AllBlocks.SHAFT.getDefaultState()
+            .setValue(NarrowBlock.AXIS,Direction.Axis.Z));
+        ((com.simibubi.create.content.kinetics.base.KineticBlockEntity)be.getLevel().getBlockEntity(pos)).setSpeed(rpm);
+    }
+
+    @GameTest(template="test_fractionation")
+    public static void driveMasksAndIsolation(GameTestHelper h) {
+        for (var axis : Direction.Axis.values()) {
+            for (int mask = 0; mask < 16; mask++) {
+                var be = pipe(h,3,3);
+                for (int i = 0; i < 4; i++) if (be.occupied(i)) be.removeLane(i);
+                for (int i = 0; i < 4; i++) {
+                    if ((mask & 1 << i) == 0) continue;
+                    int corner = ((i & 1) == 0 ? 0 : NarrowBE.axisBit(NarrowDrive.column(axis)))
+                        | ((i & 2) == 0 ? 0 : NarrowBE.axisBit(NarrowDrive.row(axis)));
+                    h.assertTrue(be.install(i,corner,NarrowBE.straight(axis),true),"Install drive mask");
+                }
+                for (int shafts = 0; shafts < 4; shafts++) {
+                    for (int side = 0; side < 2; side++) {
+                        var dir = Direction.fromAxisAndDirection(NarrowDrive.column(axis),
+                            side == 0 ? Direction.AxisDirection.NEGATIVE : Direction.AxisDirection.POSITIVE);
+                        var pos = be.getBlockPos().relative(dir);
+                        if ((shafts & 1 << side) == 0) be.getLevel().removeBlock(pos,false);
+                        else {
+                            be.getLevel().setBlockAndUpdate(pos,com.simibubi.create.AllBlocks.SHAFT.getDefaultState().setValue(NarrowBlock.AXIS,axis));
+                            ((com.simibubi.create.content.kinetics.base.KineticBlockEntity)be.getLevel().getBlockEntity(pos)).setSpeed(side == 0 ? 32 : -64);
+                        }
+                    }
+                    for (int i = 0; i < 4; i++) {
+                        int side = i & 1;
+                        if ((shafts & 1 << side) == 0 && (Integer.bitCount(mask)==1 || mask==6 || mask==9)) side ^= 1;
+                        float expected = (mask & 1 << i) == 0 || (shafts & 1 << side) == 0 ? 0 : side == 0 ? 32 : -64;
+                        h.assertTrue(NarrowDrive.speed(be,i)==expected,"Wrong drive for axis "+axis+" mask "+mask+" shafts "+shafts+" lane "+i);
+                    }
+                }
+            }
+        }
+        h.succeed();
+    }
+
     @GameTest(template="test_fractionation")
     public static void allSubsetsIncludingDiagonals(GameTestHelper h) {
         for (int subset=1;subset<16;subset++) {
@@ -46,7 +89,7 @@ public class NarrowGameTests {
     }
 
     @GameTest(template="test_fractionation")
-    public static void sharedShaftKeepsFourLanesSeparate(GameTestHelper h) {
+    public static void independentShaftsKeepFourLanesSeparate(GameTestHelper h) {
         var from=pipe(h,2,1);
         var mid=pipe(h,2,2);
         var pump=pipe(h,2,3);
@@ -59,16 +102,58 @@ public class NarrowGameTests {
             dest.install(3-i,i,NS,true);
             from.tanks[i].fill(new FluidStack(fluids.get(i),100),EXECUTE);
         }
-        pump.setSpeed(64);dest.setSpeed(64);
-        NarrowFlow.pump(pump,64,0);
+        drive(pump,0,64); drive(pump,1,64);
+        drive(dest,0,64); drive(dest,1,64);
+        NarrowFlow.pump(pump,0);
         for(int i=0;i<4;i++) {
             var out=dest.tanks[3-i].getFluid();
             h.assertTrue(out.is(fluids.get(i)) && out.getAmount()==32 && from.tanks[i].getFluidAmount()==68,"Wrong lane or amount "+i+" "+out);
         }
         pump.cycle(1);
-        NarrowFlow.pump(pump,64,4);
+        NarrowFlow.pump(pump,4);
         h.assertTrue(from.tanks[1].getFluidAmount()==68 && from.tanks[0].getFluidAmount()==36,"Individual pump reversal");
         h.succeed();
+    }
+
+    @GameTest(template="test_fractionation")
+    public static void oneShaftThenIndependentReversePumping(GameTestHelper h) {
+        var north = pipe(h,3,2);
+        var pump = pipe(h,3,3);
+        var south = pipe(h,3,4);
+        for (int i=0;i<4;i++) {
+            north.install(i,i,NS,false);
+            pump.install(i,i,NS,true);
+            south.install(i,i,NS,false);
+            north.tanks[i].fill(new FluidStack(Fluids.WATER,200),EXECUTE);
+            south.tanks[i].fill(new FluidStack(Fluids.LAVA,200),EXECUTE);
+        }
+        var center = new BlockPos(3,2,3);
+        var shaft = com.simibubi.create.AllBlocks.SHAFT.getDefaultState().setValue(NarrowBlock.AXIS,Direction.Axis.Z);
+        var motor = com.simibubi.create.AllBlocks.CREATIVE_MOTOR.getDefaultState()
+            .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING,Direction.SOUTH);
+        h.setBlock(center.west(),shaft);
+        h.setBlock(center.west().north(),motor);
+        var left = (com.simibubi.create.content.kinetics.motor.CreativeMotorBlockEntity)h.getBlockEntity(center.west().north());
+        left.generatedSpeed.setValue(32);
+        h.runAfterDelay(16,()->{
+            h.assertTrue(NarrowDrive.speed(pump,0)==32 && NarrowDrive.speed(pump,1)==0,"Only left column powered");
+            h.assertTrue(north.tanks[0].getFluidAmount()<200 && north.tanks[2].getFluidAmount()<200
+                && north.tanks[1].getFluidAmount()==200 && north.tanks[3].getFluidAmount()==200,"Only left lanes draw");
+            h.setBlock(center.east(),shaft);
+            h.setBlock(center.east().north(),motor);
+            var right = (com.simibubi.create.content.kinetics.motor.CreativeMotorBlockEntity)h.getBlockEntity(center.east().north());
+            right.generatedSpeed.setValue(-64);
+            h.runAfterDelay(16,()->{
+                h.assertTrue(NarrowDrive.speed(pump,0)==32 && NarrowDrive.speed(pump,1)==-64,"Independent signed speeds");
+                for (int i=0;i<4;i++) {
+                    var fluid = pump.tanks[i].getFluid();
+                    var input = (i&1)==0 ? north.tanks[i] : south.tanks[i];
+                    h.assertTrue(fluid.is((i&1)==0 ? Fluids.WATER : Fluids.LAVA)
+                        && fluid.getAmount()+input.getFluidAmount()==200,"Independent actual intake and conservation "+i);
+                }
+                h.succeed();
+            });
+        });
     }
 
     @GameTest(template="test_fractionation")
@@ -78,15 +163,13 @@ public class NarrowGameTests {
         var center=new BlockPos(3,2,3);
         var axis=net.minecraft.world.level.block.state.properties.BlockStateProperties.AXIS;
         var facing=net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING;
-        h.setBlock(center.west(),com.simibubi.create.AllBlocks.SHAFT.getDefaultState().setValue(axis,Direction.Axis.X));
-        h.setBlock(center.west(2).above(2),com.simibubi.create.AllBlocks.CREATIVE_MOTOR.getDefaultState().setValue(facing,Direction.EAST));
+        h.setBlock(center.west(),com.simibubi.create.AllBlocks.SHAFT.getDefaultState().setValue(axis,Direction.Axis.Z));
+        h.setBlock(center.west().north(),com.simibubi.create.AllBlocks.CREATIVE_MOTOR.getDefaultState().setValue(facing,Direction.SOUTH));
         for(var pos:java.util.List.of(center.north(),center.south())) h.setBlock(pos,com.simibubi.create.AllBlocks.FLUID_TANK.get());
-        h.setBlock(center.west().above(2),com.simibubi.create.AllBlocks.SHAFT.getDefaultState().setValue(axis,Direction.Axis.X));
-        com.simibubi.create.content.kinetics.belt.item.BeltConnectorItem.createBelts(h.getLevel(),h.absolutePos(center.west()),h.absolutePos(center.west().above(2)));
         h.runAfterDelay(12,()->{
-            h.assertTrue(pump.getSpeed()!=0,"Pump must take real kinetic speed");
-            var source=pump.getSpeed()>0?center.north():center.south();
-            var sink=pump.getSpeed()>0?center.south():center.north();
+            h.assertTrue(NarrowDrive.speed(pump,0)!=0,"Pump must take real kinetic speed");
+            var source=NarrowDrive.speed(pump,0)>0?center.north():center.south();
+            var sink=NarrowDrive.speed(pump,0)>0?center.south():center.north();
             var cap=net.neoforged.neoforge.capabilities.Capabilities.FluidHandler.BLOCK;
             var a=h.getLevel().getCapability(cap,h.absolutePos(source),Direction.DOWN);
             var b=h.getLevel().getCapability(cap,h.absolutePos(sink),Direction.DOWN);
@@ -219,17 +302,17 @@ public class NarrowGameTests {
         be.removeLane(0); be.removeLane(3);
         var pump=pipe(h,2,3);
         pump.install(0,1,NS,true);
-        pump.setSpeed(64);
+        drive(pump,0,64);
         be.tanks[2].fill(new FluidStack(Fluids.WATER,100),EXECUTE);
-        NarrowFlow.pump(pump,64,0);
+        NarrowFlow.pump(pump,0);
         h.assertTrue(pump.tanks[0].isEmpty(),"Diagonals isolated by default");
         var hit = new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atLowerCornerOf(be.getBlockPos()).add(.75,.375,.5),Direction.UP,be.getBlockPos(),false);
         var ctx=new net.minecraft.world.item.context.UseOnContext(h.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL),net.minecraft.world.InteractionHand.MAIN_HAND,hit);
         NarrowRegistry.BLOCK.get().onWrenched(be.getBlockState(),ctx);
-        NarrowFlow.pump(pump,64,4);
+        NarrowFlow.pump(pump,4);
         h.assertTrue(pump.tanks[0].getFluidAmount()==32 && be.tanks[2].getFluidAmount()==68,"Joined diagonal transfers");
         NarrowRegistry.BLOCK.get().onWrenched(be.getBlockState(),ctx);
-        NarrowFlow.pump(pump,64,8);
+        NarrowFlow.pump(pump,8);
         h.assertTrue(be.tanks[2].getFluidAmount()==68,"Separate diagonals again");
         h.succeed();
     }

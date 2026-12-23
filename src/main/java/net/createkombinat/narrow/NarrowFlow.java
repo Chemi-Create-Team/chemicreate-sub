@@ -43,7 +43,7 @@ public final class NarrowFlow {
     private static Direction output(NarrowBE be, int i) {
         for (var d : Direction.values())
             if (open(be,i,d) && (d.getAxisDirection() == Direction.AxisDirection.POSITIVE)
-                == ((be.getSpeed() > 0) != be.reversed(i))) return d;
+                == ((NarrowDrive.speed(be,i) > 0) != be.reversed(i))) return d;
         return null;
     }
 
@@ -75,7 +75,7 @@ public final class NarrowFlow {
                     var target = new Lane(next,j);
                     if (visited.size() >= LIMIT || !visited.add(target)) continue;
                     if (next.pump(j)) {
-                        if (next.getSpeed() != 0 && pushing && output(next,j) == d) ports.add(next.tanks[j]);
+                        if (NarrowDrive.speed(next,j) != 0 && pushing && output(next,j) == d) ports.add(next.tanks[j]);
                     } else queue.add(target);
                 } else {
                     int exits = 0;
@@ -103,17 +103,17 @@ public final class NarrowFlow {
     }
 
     public static void tick(NarrowBE be) {
-        float rpm = Math.abs(be.getSpeed());
-        if (!(rpm > 0)) return;
         long time = be.getLevel().getGameTime();
         if (((time + be.getBlockPos().asLong()) & 3) != 0) return;
-        pump(be,rpm,time);
+        pump(be,time);
     }
 
-    static void pump(NarrowBE be, float rpm, long time) {
-        int amount = Math.min(250, Math.max(1, Math.round(rpm / 2)));
+    static void pump(NarrowBE be, long time) {
         for (int i = 0; i < 4; i++) {
             if (!be.occupied(i) || !be.pump(i)) continue;
+            float rpm = Math.abs(NarrowDrive.speed(be,i));
+            if (!(rpm > 0)) continue;
+            int amount = Math.min(250, Math.max(1, Math.round(rpm / 2)));
             var out = output(be,i);
             if (out == null) continue;
             var buffer = be.tanks[i];
