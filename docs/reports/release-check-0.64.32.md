@@ -1,0 +1,12 @@
+# 0.64.32 リリース前確認
+
+実装 7aa90ea6
+
+narrow_pipe.json はパイプ2本から細管8本。1本あたり4本の比率を維持。直管は従来通り1本から1本。NarrowRegistry は独自ドロップのみを使用。mineral_slurry のブロック状態、実績20件の英語と簡体字訳を追加。
+
+CraftingRecipeGameTests、AuditGameTests、StainlessStraightPipeGameTestsで製作結果、充填済みバケツの非表示、各言語のPonderページ数に応じた本文、現行直管の保存を検査。
+
+runGameTestServer -x jar で以下14クラス70件成功。git diff --cached --check 成功。
+CraftingRecipeGameTests,SurvivalReachabilityGameTests,AuditGameTests,BottleCatalogGameTests,CreativeCatalogGameTests,StainlessStraightPipeGameTests,NarrowGameTests,RecipeVisibilityGameTests,PipeSwapCapabilityGameTests,ManufacturingPonderGameTests,PlantTutorialGameTests,MalformedDataGameTests,ProcessRemovalGameTests,MaterialPumpGameTests
+
+全テスト、クライアント実機、配布JARは未検証。Create Diesel Generators 側の andesite_girder_strut のルートテーブル読込エラーが残る。リリース環境の依存MOD構成で再確認すること。
