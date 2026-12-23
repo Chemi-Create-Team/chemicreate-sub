@@ -3,6 +3,8 @@ package net.createkombinat.narrow;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
+import com.simibubi.create.content.fluids.FluidFX;
+import net.minecraft.world.phys.Vec3;
 import com.simibubi.create.foundation.blockEntity.renderer.SafeBlockEntityRenderer;
 import dev.engine_room.flywheel.lib.model.baked.PartialModel;
 import net.createmod.catnip.render.CachedBuffers;
@@ -26,6 +28,40 @@ public final class NarrowRenderer extends SafeBlockEntityRenderer<NarrowBE> {
     private static org.joml.Vector3f junction(NarrowBE be,int i) {
         int c=be.corner(i);
         return new org.joml.Vector3f((c&1)==0?4:12,(c&2)==0?4:12,(c&4)==0?4:12);
+    }
+
+    static void particles(NarrowBE be) {
+        var level = be.getLevel();
+        var camera = net.minecraft.client.Minecraft.getInstance().gameRenderer.getMainCamera();
+        if (camera.getPosition().distanceToSqr(Vec3.atCenterOf(be.getBlockPos())) > 32 * 32) return;
+        var random = level.random;
+        for (int i = 0; i < NarrowBE.CELLS; i++) {
+            if (!be.occupied(i)) continue;
+            var flow = be.flowing(i);
+            int ends = be.outlets(i);
+            boolean rim = !flow.isEmpty() && random.nextInt(12) == 0;
+            if (!rim && ends == 0) continue;
+            var center = Vec3.atLowerCornerOf(be.getBlockPos()).add(new Vec3(junction(be,i)).scale(1d/16));
+            for (var face : Direction.values()) {
+                if (!NarrowFlow.open(be,i,face)) continue;
+                var normal = Vec3.atLowerCornerOf(face.getNormal());
+                var end = center.add(normal.scale(be.length(i,face)/16d));
+                if ((ends & NarrowBE.bit(face)) != 0 && !be.tanks[i].isEmpty()
+                    && random.nextInt(3) == 0 && NarrowFlow.exposed(be,i,face)) {
+                    var tip = end.add(normal.scale(.04));
+                    level.addParticle(FluidFX.getDrippingParticle(be.tanks[i].getFluid().copyWithAmount(1)),
+                        tip.x,tip.y,tip.z,0,0,0);
+                }
+                if (!rim) continue;
+                // Offset just outside the 6px square tube, along one of its four sides.
+                var side = face.getAxis().isVertical() ? Direction.EAST : Direction.UP;
+                var across = Vec3.atLowerCornerOf(side.getNormal());
+                if (random.nextBoolean()) across = normal.cross(across);
+                var pos = end.subtract(normal.scale(.1)).add(across.scale(random.nextBoolean() ? .21 : -.21));
+                level.addParticle(FluidFX.getFluidParticle(flow),pos.x,pos.y,pos.z,0,.015,0);
+                rim = false;
+            }
+        }
     }
 
     private static void bridge(NarrowBE be,int i,PoseStack ms,VertexConsumer vc,int light) {

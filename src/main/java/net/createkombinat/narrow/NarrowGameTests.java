@@ -31,6 +31,34 @@ public class NarrowGameTests {
     }
 
     @GameTest(template="test_fractionation")
+    public static void narrowFlowFeedback(GameTestHelper h) {
+        var be = pipe(h,3,3);
+        be.install(0,1,NS,true);
+        drive(be,0,64);
+        var lookup = h.getLevel().registryAccess();
+        var water = new FluidStack(Fluids.WATER,32);
+        be.tanks[0].fill(water,net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.SIMULATE);
+        h.assertTrue(be.flowing(0).isEmpty(),"No flow for simulation");
+        be.tanks[0].fill(water,EXECUTE);
+        NarrowFlow.pump(be,h.getLevel().getGameTime());
+        h.assertTrue(be.outlets(0)==NarrowBE.bit(Direction.SOUTH),"Only open discharge drips");
+        be.tanks[0].drain(32,EXECUTE);
+        var tag = new net.minecraft.nbt.CompoundTag();
+        be.write(tag,lookup,true);
+        var copy = pipe(h,5,3);
+        copy.read(tag,lookup,true);
+        h.assertTrue(copy.tanks[0].isEmpty() && copy.flowing(0).is(Fluids.WATER),"Transit survives packet without creating fluid");
+        var lines = new java.util.ArrayList<net.minecraft.network.chat.Component>();
+        var expected = new java.util.ArrayList<net.minecraft.network.chat.Component>();
+        net.createkombinat.transport.PipeMaterial.STAINLESS.describe(expected,water,true);
+        h.assertTrue(copy.describeLane(0,lines,true) && lines.equals(expected),"Same goggles as stainless pipe");
+        h.assertTrue(!copy.describeLane(1,lines,false),"No readout for other slot");
+        var saved = be.saveWithoutMetadata(lookup).getCompound("Lane0");
+        h.assertTrue(!saved.contains("Flow") && !saved.contains("Transit") && !saved.contains("Outlets"),"No saved effects");
+        h.succeed();
+    }
+
+    @GameTest(template="test_fractionation")
     public static void pressurisedCellsAndShaftStress(GameTestHelper h) {
         var pump = pipe(h,3,3);
         var line = pipe(h,3,4);

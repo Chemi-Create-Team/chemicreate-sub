@@ -21,6 +21,11 @@ public class NarrowBE extends KineticBlockEntity {
     private final boolean[] pumps = new boolean[8];
     private final boolean[] reversals = new boolean[8];
     public final FluidTank[] tanks = new FluidTank[8];
+    // Short-lived client hints. A suction pass can fill and empty a cell in the same tick.
+    private final FluidStack[] moving = new FluidStack[8];
+    private final long[] flowUntil = new long[8];
+    private final long[] outletUntil = new long[8];
+    private final int[] outlets = new int[8];
     private boolean fluidChanged;
     private boolean loading;
     final NarrowBlock.ShapeCache shapes = new NarrowBlock.ShapeCache();
@@ -29,7 +34,17 @@ public class NarrowBE extends KineticBlockEntity {
         super(NarrowRegistry.ENTITY.get(), pos, state);
         for (int i = 0; i < tanks.length; i++) {
             groups[i] = i;
+            int slot = i;
             tanks[i] = new FluidTank(250) {
+                @Override public int fill(FluidStack resource, FluidAction action) {
+                    int accepted = super.fill(resource, action);
+                    if (accepted > 0 && action.execute() && !loading && level != null && !level.isClientSide) {
+                        moving[slot] = getFluid().copyWithAmount(1);
+                        flowUntil[slot] = level.getGameTime() + 8;
+                    }
+                    return accepted;
+                }
+
                 @Override protected void onContentsChanged() {
                     if (loading) return;
                     fluidChanged = true;
@@ -219,6 +234,8 @@ public class NarrowBE extends KineticBlockEntity {
         ItemStack stack = laneItem(i, true);
         if (stack.isEmpty()) return stack;
         disconnect(i);
+        moving[i] = null;
+        outlets[i] = 0;
         masks[i] = 0;
         autoStraight[i] = 0;
         corners[i] = 0;
@@ -334,7 +351,11 @@ public class NarrowBE extends KineticBlockEntity {
 
     @Override public void tick() {
         super.tick();
-        if (level == null || level.isClientSide) return;
+        if (level == null) return;
+        if (level.isClientSide) {
+            NarrowRenderer.particles(this);
+            return;
+        }
         NarrowFlow.tick(this);
         if (fluidChanged) {
             fluidChanged = false;
@@ -342,39 +363,33 @@ public class NarrowBE extends KineticBlockEntity {
         }
     }
 
-    @Override public boolean addToGoggleTooltip(List<Component> lines, boolean shift) {
-        int selected = level!=null && level.isClientSide ? NarrowRenderer.selected(this) : -1;
-        for (int i = 0; i < masks.length; i++) {
-            if (!occupied(i)) continue;
-            if (!shift && selected>=0 && selected!=i) continue;
-            Component name = laneItem(i, false).getHoverName();
-            var faces = Component.empty();
-            for (Direction face : Direction.values()) {
-                if ((mask(i) & bit(face)) == 0) continue;
-                if (!faces.getSiblings().isEmpty()) faces.append(" / ");
-                faces.append(directionName(face));
-            }
-            lines.add(Component.literal(" "+(i+1)+" ["+(char)(65+group(i))+"] ").append(name).append(" ").append(faces));
-            if (pump(i)) {
-                float rpm = NarrowDrive.speed(this, i);
-                lines.add(Component.literal("  " + rpm + " RPM"));
-                boolean positive = (rpm >= 0) != reversed(i);
-                for (Direction face : Direction.values()) {
-                    if ((mask(i) & bit(face)) != 0 && (face.getAxisDirection() == Direction.AxisDirection.POSITIVE) == positive) {
-                        lines.add(Component.literal("  → ").append(directionName(face)));
-                    }
-                }
-            }
-            var fluid = tanks[i].getFluid();
-            var amount = Component.literal("  " + tanks[i].getFluidAmount() + " / " + tanks[i].getCapacity() + " mB");
-            if (!fluid.isEmpty()) amount.append(" ").append(fluid.getHoverName());
-            lines.add(amount);
+    void pressurize(int slot, Direction face, long time) {
+        if (time >= outletUntil[slot]) outlets[slot] = 0;
+        if ((outlets[slot] & bit(face)) == 0 || time + 4 >= outletUntil[slot]) {
+            outlets[slot] |= bit(face);
+            outletUntil[slot] = time + 16;
+            fluidChanged = true;
         }
+    }
+
+    FluidStack flowing(int slot) {
+        return moving[slot] != null && level.getGameTime() < flowUntil[slot] ? moving[slot] : FluidStack.EMPTY;
+    }
+
+    int outlets(int slot) {
+        return level.getGameTime() < outletUntil[slot] ? outlets[slot] & mask(slot) : 0;
+    }
+
+    boolean describeLane(int slot, List<Component> lines, boolean shift) {
+        if (slot < 0 || !occupied(slot)) return false;
+        var fluid = tanks[slot].isEmpty() ? flowing(slot) : tanks[slot].getFluid();
+        if (fluid.isEmpty()) return false;
+        net.createkombinat.transport.PipeMaterial.STAINLESS.describe(lines,fluid,shift);
         return true;
     }
 
-    private static Component directionName(Direction face) {
-        return Component.translatableWithFallback("direction.create_kombinat." + face.getName(), face.getName());
+    @Override public boolean addToGoggleTooltip(List<Component> lines, boolean shift) {
+        return level != null && level.isClientSide && describeLane(NarrowRenderer.selected(this),lines,shift);
     }
 
     @Override protected void write(CompoundTag tag, HolderLookup.Provider lookup, boolean packet) {
@@ -391,6 +406,13 @@ public class NarrowBE extends KineticBlockEntity {
             lane.putBoolean("Legacy",legacy[i]);
             lane.putBoolean("Reversed", reversals[i]);
             lane.put("Tank", tanks[i].writeToNBT(lookup, new CompoundTag()));
+            if (packet && level != null) {
+                if (!flowing(i).isEmpty()) {
+                    lane.putBoolean("Flow",true);
+                    if (tanks[i].isEmpty()) lane.put("Transit",moving[i].save(lookup));
+                }
+                if (outlets(i) != 0) lane.putInt("Outlets",outlets(i));
+            }
             tag.put("Lane" + i, lane);
         }
     }
@@ -410,6 +432,18 @@ public class NarrowBE extends KineticBlockEntity {
             reversals[i] = lane.getBoolean("Reversed");
             tanks[i].setFluid(FluidStack.EMPTY);
             if (occupied(i)) tanks[i].readFromNBT(lookup, lane.getCompound("Tank"));
+            moving[i] = null;
+            outlets[i] = 0;
+            if (packet && level != null && occupied(i)) {
+                long now = level.getGameTime();
+                if (lane.getBoolean("Flow")) {
+                    moving[i] = tanks[i].isEmpty() ? FluidStack.parseOptional(lookup,lane.getCompound("Transit"))
+                        : tanks[i].getFluid().copyWithAmount(1);
+                    flowUntil[i] = now + 8;
+                }
+                outlets[i] = lane.getInt("Outlets");
+                outletUntil[i] = now + 16;
+            }
         }
         if (tag.getBoolean("HalfCells")) {
             int[] saved = tag.getIntArray("CellGroups");

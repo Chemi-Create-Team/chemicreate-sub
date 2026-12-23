@@ -93,6 +93,9 @@ public final class NarrowFlow {
             }
             for (var d : Direction.values()) {
                 if (lane == start ? d != face : !open(be,lane.slot,d)) continue;
+                if (pushing && !tank.isEmpty() && (!be.boundary(lane.slot,d)
+                    || level.hasChunkAt(be.getBlockPos().relative(d))) && exposed(be,lane.slot,d))
+                    be.pressurize(lane.slot,d,time);
                 if (!be.boundary(lane.slot,d)) {
                     int j = internalPeer(be,lane.slot,d);
                     if (j >= 0) {
