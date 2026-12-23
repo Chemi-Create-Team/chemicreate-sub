@@ -1,4 +1,5 @@
 {
+  "ponder.create_kombinat.clarifier.minerals": "将沙和水搅拌，送入沉淀池。用风扇水洗尾矿泥，有小概率获得铬铁矿、粉碎镍矿或粉碎铅矿。",
   "fluid.create_kombinat.saline_caustic_soda": "含盐烧碱溶液",
   "block.create_kombinat.saline_caustic_soda": "含盐烧碱溶液",
   "item.create_kombinat.saline_caustic_soda_bucket": "含盐烧碱溶液桶",
@@ -1350,7 +1351,9 @@
   "item.create_kombinat.iron_leach_slurry_bucket": "铁浸出矿浆桶",
   "fluid.create_kombinat.zinc_leach_slurry": "锌浸出矿浆",
   "item.create_kombinat.zinc_leach_slurry_bucket": "锌浸出矿浆桶",
+  "fluid.create_kombinat.mineral_slurry": "矿物浆",
   "fluid.create_kombinat.wastewater_slurry": "絮凝废水浆",
+  "item.create_kombinat.mineral_slurry_bucket": "矿物浆桶",
   "item.create_kombinat.wastewater_slurry_bucket": "絮凝废水浆桶",
   "create_kombinat.ponder.shared.large_absorption_tower.observe": "用护目镜查看结构和处理。⚠ 旁会显示停机原因。",
   "create_kombinat.ponder.shared.wet_processing.title": "湿法浸出与低速沉降",
@@ -1487,6 +1490,7 @@
   "block.create_kombinat.copper_leach_slurry": "铜浸出矿浆",
   "block.create_kombinat.iron_leach_slurry": "铁浸出矿浆",
   "block.create_kombinat.zinc_leach_slurry": "锌浸出矿浆",
+  "block.create_kombinat.mineral_slurry": "矿物浆",
   "block.create_kombinat.wastewater_slurry": "絮凝废水浆",
   "key.categories.create_kombinat": "Create: Kombinat",
   "effect.create_kombinat.dazed": "眩晕",

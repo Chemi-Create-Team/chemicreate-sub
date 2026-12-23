@@ -1,4 +1,5 @@
 {
+  "ponder.create_kombinat.clarifier.minerals": "砂と水を撹拌し、鉱物スラリーを沈殿池へ。尾鉱泥をファンで水洗いすると、まれにクロム鉄鉱やニッケル・鉛の粉砕原石を回収できます。",
   "fluid.create_kombinat.saline_caustic_soda": "塩水混じりの苛性ソーダ液",
   "block.create_kombinat.saline_caustic_soda": "塩水混じりの苛性ソーダ液",
   "item.create_kombinat.saline_caustic_soda_bucket": "塩水混じりの苛性ソーダ液入りステンレスバケツ",
@@ -1350,7 +1351,9 @@
   "item.create_kombinat.iron_leach_slurry_bucket": "鉄浸出スラリー入りバケツ",
   "fluid.create_kombinat.zinc_leach_slurry": "亜鉛浸出スラリー",
   "item.create_kombinat.zinc_leach_slurry_bucket": "亜鉛浸出スラリー入りバケツ",
+  "fluid.create_kombinat.mineral_slurry": "鉱物スラリー",
   "fluid.create_kombinat.wastewater_slurry": "凝集懸濁廃水",
+  "item.create_kombinat.mineral_slurry_bucket": "鉱物スラリー入りバケツ",
   "item.create_kombinat.wastewater_slurry_bucket": "凝集懸濁廃水入りバケツ",
   "create_kombinat.ponder.shared.large_absorption_tower.observe": "ゴーグルで形成状態と処理を確認します。⚠が出たら、その横に停止理由が表示されます。",
   "create_kombinat.ponder.shared.wet_processing.title": "湿式浸出と低速沈降",
@@ -1488,6 +1491,7 @@
   "block.create_kombinat.copper_leach_slurry": "銅浸出スラリー",
   "block.create_kombinat.iron_leach_slurry": "鉄浸出スラリー",
   "block.create_kombinat.zinc_leach_slurry": "亜鉛浸出スラリー",
+  "block.create_kombinat.mineral_slurry": "鉱物スラリー",
   "block.create_kombinat.wastewater_slurry": "凝集懸濁廃水",
   "key.categories.create_kombinat": "Create: Kombinat",
   "effect.create_kombinat.dazed": "めまい",

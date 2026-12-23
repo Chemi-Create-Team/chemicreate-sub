@@ -1,0 +1,22 @@
+{
+  "type": "create:splashing",
+  "ingredients": [
+    {
+      "item": "create_kombinat:tailings_mud"
+    }
+  ],
+  "results": [
+    {
+      "id": "create_kombinat:chromite",
+      "chance": 0.03
+    },
+    {
+      "id": "create:crushed_raw_nickel",
+      "chance": 0.02
+    },
+    {
+      "id": "create:crushed_raw_lead",
+      "chance": 0.02
+    }
+  ]
+}

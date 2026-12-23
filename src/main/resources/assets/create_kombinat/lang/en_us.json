@@ -1,4 +1,5 @@
 {
+  "ponder.create_kombinat.clarifier.minerals": "Stir sand with water and clarify the mineral slurry. Fan-wash the tailings for a small chance of chromite, crushed nickel or crushed lead.",
   "fluid.create_kombinat.saline_caustic_soda": "Saline Caustic Soda Solution",
   "block.create_kombinat.saline_caustic_soda": "Saline Caustic Soda Solution",
   "item.create_kombinat.saline_caustic_soda_bucket": "Saline Caustic Soda Solution Bucket",
@@ -1350,7 +1351,9 @@
   "item.create_kombinat.iron_leach_slurry_bucket": "Iron Leach Slurry Bucket",
   "fluid.create_kombinat.zinc_leach_slurry": "Zinc Leach Slurry",
   "item.create_kombinat.zinc_leach_slurry_bucket": "Zinc Leach Slurry Bucket",
+  "fluid.create_kombinat.mineral_slurry": "Mineral Slurry",
   "fluid.create_kombinat.wastewater_slurry": "Flocculated Wastewater Slurry",
+  "item.create_kombinat.mineral_slurry_bucket": "Mineral Slurry Bucket",
   "item.create_kombinat.wastewater_slurry_bucket": "Flocculated Wastewater Slurry Bucket",
   "create_kombinat.ponder.shared.large_absorption_tower.observe": "Use goggles to check formation and processing. The warning icon shows why the tower has stopped.",
   "create_kombinat.ponder.shared.wet_processing.title": "Wet leaching and slow clarification",
@@ -1488,6 +1491,7 @@
   "block.create_kombinat.copper_leach_slurry": "Copper Leach Slurry",
   "block.create_kombinat.iron_leach_slurry": "Iron Leach Slurry",
   "block.create_kombinat.zinc_leach_slurry": "Zinc Leach Slurry",
+  "block.create_kombinat.mineral_slurry": "Mineral Slurry",
   "block.create_kombinat.wastewater_slurry": "Flocculated Wastewater Slurry",
   "key.categories.create_kombinat": "Create: Kombinat",
   "effect.create_kombinat.dazed": "Dazed",

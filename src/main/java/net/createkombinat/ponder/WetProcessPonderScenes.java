@@ -56,6 +56,7 @@ public final class WetProcessPonderScenes {
         caption(scene, util, new BlockPos(17, 2, 7), "stopped");
         scene.world().setKineticSpeed(util.select().fromTo(17, 5, 13, 17, 7, 13), 2);preview(scene, clarifier, "clarifying");
         scene.overlay().showControls(util.vector().centerOf(17, 2, 5), Pointing.DOWN, 60).withItem(CEWetProcessing.TAILINGS.toStack());
+        PonderText.caption(scene, util.vector().centerOf(clarifier), PONDER + "clarifier.minerals", 160);
         caption(scene, util, new BlockPos(17, 5, 20), "recycle");PonderText.lookAround(scene, 90);scene.markAsFinished();
     }
     public static void twoPhase(SceneBuilder builder, SceneBuildingUtil util) {

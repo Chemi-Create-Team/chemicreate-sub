@@ -29,6 +29,30 @@ public class OreLeachingGameTests {
     static Fluid fluid(String name) { return BuiltInRegistries.FLUID.get(CreateKombinat.location(name)); }
     static Item item(String id) { return BuiltInRegistries.ITEM.get(ResourceLocation.parse(id.contains(":") ? id : CreateKombinat.MOD_ID + ":" + id)); }
     @GameTest(template = "test_wet_processing")
+    public static void renewableMinerals(GameTestHelper h) {
+        var level = h.getLevel();
+        var tank = ReactorGameTests.assemble(level, h.absolutePos(new BlockPos(4,2,4)), ReactorModule.STIRRED, 2);
+        ReactorGameTests.speed(tank, 64);
+        var inputs = level.getCapability(Capabilities.ItemHandler.BLOCK, tank.getBlockPos().offset(2,0,1), Direction.EAST);
+        var fluids = level.getCapability(Capabilities.FluidHandler.BLOCK, tank.getBlockPos().offset(1,0,0), Direction.NORTH);
+        var output = level.getCapability(Capabilities.FluidHandler.BLOCK, tank.getBlockPos().offset(1,0,2), Direction.SOUTH);
+        inputs.insertItem(0, new ItemStack(item("minecraft:sand")), false);
+        fluids.fill(new FluidStack(net.minecraft.world.level.material.Fluids.WATER, 1000), EXECUTE);
+        for (int n = 0; n < 200; n++) tank.tickProcess();
+        var slurry = output.drain(1000, EXECUTE);
+        h.assertTrue(slurry.is(fluid("mineral_slurry")) && slurry.getAmount() == 1000, "Stir sand and water");
+        var pond = WetProcessingGameTests.assemble(h, new BlockPos(15,4,12), 7, 4, Direction.SOUTH);
+        pond.setSpeed(2);
+        pond.fluidPort(net.createkombinat.block.WetProcessStructure.Role.FEED).fill(slurry, EXECUTE);
+        for (int n = 0; n < 200; n++) pond.process();
+        var water = pond.fluidPort(net.createkombinat.block.WetProcessStructure.Role.OVERFLOW).drain(1000, EXECUTE);
+        var mud = pond.items.getStackInSlot(4);
+        h.assertTrue(water.is(net.minecraft.world.level.material.Fluids.WATER) && water.getAmount() == 750 && mud.is(item("tailings_mud")) && mud.getCount() == 1, "Recover water and mud");
+        var wash = (com.simibubi.create.content.processing.recipe.StandardProcessingRecipe<?>) level.getRecipeManager().byKey(CreateKombinat.location("splashing/tailings_mud")).orElseThrow().value();
+        h.assertTrue(wash.getIngredients().getFirst().test(mud) && wash.getRollableResults().size() == 3, "Mud washes into three possible minerals");
+        h.succeed();
+    }
+    @GameTest(template = "test_wet_processing")
     public static void ironCopperAndZincYieldIngotsAfterLeachingAndClarification(GameTestHelper h) {
         var level = h.getLevel();
         var electro = ElectrolysisCellGameTests.assemble(level, h.absolutePos(new BlockPos(24, 2, 4)), 1, Direction.NORTH);

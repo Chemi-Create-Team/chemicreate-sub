@@ -34,6 +34,7 @@ public final class CEWetProcessing {
         slurry("zinc_leach_slurry", 0xFF73867A);
         slurry("lead_leach_slurry", 0xFF8B8F96);
         slurry("wastewater_slurry", 0xFF716557);
+        slurry("mineral_slurry", 0xFF716557);
     }
     public static final DeferredBlock<WetProcessDriveBlock> CLARIFIER = BLOCKS.registerBlock("clarifier_center_drive", p -> new WetProcessDriveBlock(p), properties());
     public static final DeferredItem<Item> TAILINGS = ITEMS.registerSimpleItem("tailings_mud");

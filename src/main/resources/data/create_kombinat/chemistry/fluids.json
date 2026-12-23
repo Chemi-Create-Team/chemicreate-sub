@@ -561,6 +561,12 @@
     "hazards": [],
     "aqueous": true
   },
+  "mineral_slurry": {
+    "formula": "H₂O + …",
+    "hazards": [
+      "HIGH_VISCOSITY"
+    ]
+  },
   "wastewater_slurry": {
     "formula": "H₂O + …",
     "hazards": [
