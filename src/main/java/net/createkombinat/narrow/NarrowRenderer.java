@@ -18,7 +18,7 @@ public final class NarrowRenderer extends SafeBlockEntityRenderer<NarrowBE> {
     private static PartialModel part(String id) {
         return PartialModel.of(CreateKombinat.location("block/narrow/" + id));
     }
-    private static final PartialModel CORE = part("core"), ARM = part("arm"), PUMP = part("pump"), LINK = part("link");
+    private static final PartialModel CORE = part("core"), ARM = part("arm"), FLANGE = part("flange"), PUMP = part("pump"), LINK = part("link");
     static int selected(NarrowBE be) {
         var hit=net.minecraft.client.Minecraft.getInstance().hitResult;
         return hit instanceof net.minecraft.world.phys.BlockHitResult block && block.getBlockPos().equals(be.getBlockPos())
@@ -77,7 +77,11 @@ public final class NarrowRenderer extends SafeBlockEntityRenderer<NarrowBE> {
                 boolean high=(c & 1<<d.getAxis().ordinal())!=0;
                 int length=high==(d.getAxisDirection()==Direction.AxisDirection.POSITIVE)?4:12;
                 float start=pump?3:2;
-                draw(be,ms,vc,light,ARM,d,start,(length-start)/4);
+                var adjacent = be.getBlockPos().relative(d);
+                boolean exposed = be.getLevel().isEmptyBlock(adjacent);
+                float span = length - start - (exposed ? 1 : 0);
+                if (span > 0) draw(be,ms,vc,light,ARM,d,start,span/4);
+                if (exposed) draw(be,ms,vc,light,FLANGE,d,length,1);
             }
             draw(be,ms,vc,light,pump?PUMP:CORE,front,0,1);
             if (pump) {

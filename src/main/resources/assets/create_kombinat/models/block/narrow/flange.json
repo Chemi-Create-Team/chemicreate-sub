@@ -1,0 +1,84 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "create_kombinat:block/transport/stainless_steel_pipes",
+    "steel": "create_kombinat:block/transport/stainless_steel_pipes",
+    "dark": "create_kombinat:block/transport/stainless_steel_pipes",
+    "rim": "create_kombinat:block/transport/stainless_steel_pipes",
+    "body": "create_kombinat:block/transport/stainless_steel_pipes",
+    "mark": "create_kombinat:block/chemical/paint_blue",
+    "brass": "minecraft:block/gold_block"
+  },
+  "elements": [
+    {
+      "from": [
+        5.5,
+        5.5,
+        7
+      ],
+      "to": [
+        10.5,
+        10.5,
+        8
+      ],
+      "faces": {
+        "north": {
+          "texture": "#rim",
+          "uv": [
+            11.0,
+            11.0,
+            16.0,
+            16.0
+          ]
+        },
+        "south": {
+          "texture": "#rim",
+          "uv": [
+            11.0,
+            11.0,
+            16.0,
+            16.0
+          ]
+        },
+        "west": {
+          "texture": "#rim",
+          "uv": [
+            9.0,
+            11.0,
+            10.5,
+            16.0
+          ],
+          "rotation": 90
+        },
+        "east": {
+          "texture": "#rim",
+          "uv": [
+            9.0,
+            11.0,
+            10.5,
+            16.0
+          ],
+          "rotation": 270
+        },
+        "up": {
+          "texture": "#rim",
+          "uv": [
+            9.0,
+            11.0,
+            10.5,
+            16.0
+          ]
+        },
+        "down": {
+          "texture": "#rim",
+          "uv": [
+            9.0,
+            11.0,
+            10.5,
+            16.0
+          ]
+        }
+      }
+    }
+  ]
+}

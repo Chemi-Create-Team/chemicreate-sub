@@ -1,15 +1,21 @@
 {
   "parent": "minecraft:block/block",
   "textures": {
-    "particle": "create_kombinat:block/chemical/stainless",
-    "steel": "create_kombinat:block/chemical/stainless",
-    "dark": "create_kombinat:block/chemical/cast_iron",
-    "seal": "create_kombinat:block/chemical/rubber",
+    "particle": "create_kombinat:block/transport/stainless_steel_pipes",
+    "steel": "create_kombinat:block/transport/stainless_steel_pipes",
+    "dark": "create_kombinat:block/transport/stainless_steel_pipes",
+    "rim": "create_kombinat:block/transport/stainless_steel_pipes",
+    "body": "create_kombinat:block/transport/stainless_steel_pipes",
     "mark": "create_kombinat:block/chemical/paint_blue",
     "brass": "minecraft:block/gold_block"
   },
   "elements": [
     {
+      "from": [
+        6,
+        6,
+        8
+      ],
       "to": [
         10,
         10,
@@ -19,63 +25,60 @@
         "north": {
           "texture": "#steel",
           "uv": [
-            2,
-            2,
-            6,
-            6
+            11.0,
+            11.0,
+            16.0,
+            16.0
           ]
         },
         "south": {
           "texture": "#steel",
           "uv": [
-            2,
-            2,
-            6,
-            6
+            11.0,
+            11.0,
+            16.0,
+            16.0
           ]
         },
         "west": {
           "texture": "#steel",
           "uv": [
-            2,
-            2,
-            6,
-            6
-          ]
+            0.0,
+            0.0,
+            4.0,
+            8.0
+          ],
+          "rotation": 90
         },
         "east": {
           "texture": "#steel",
           "uv": [
-            2,
-            2,
-            6,
-            6
-          ]
+            0.0,
+            0.0,
+            4.0,
+            8.0
+          ],
+          "rotation": 270
         },
         "up": {
           "texture": "#steel",
           "uv": [
-            2,
-            2,
-            6,
-            6
+            0.0,
+            0.0,
+            4.0,
+            8.0
           ]
         },
         "down": {
           "texture": "#steel",
           "uv": [
-            2,
-            2,
-            6,
-            6
+            0.0,
+            0.0,
+            4.0,
+            8.0
           ]
         }
-      },
-      "from": [
-        6,
-        6,
-        8
-      ]
+      }
     }
   ]
 }
