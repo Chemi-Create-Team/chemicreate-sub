@@ -74,7 +74,31 @@ public class NarrowBlock extends KineticBlock implements IBE<NarrowBE> {
             face == Direction.UP ? y+length : y+2, face == Direction.SOUTH ? z+length : z+2);
     }
 
+    static final class ShapeCache {
+        final int[] keys = new int[NarrowBE.CELLS];
+        final VoxelShape[] lanes = new VoxelShape[NarrowBE.CELLS];
+        VoxelShape combined;
+    }
+
+    private static final Direction[] FACES = Direction.values();
+
     public static VoxelShape laneShape(NarrowBE be, int i) {
+        var cache = be.shapes;
+        int key = be.corner(i) | (be.mask(i)<<3) | (be.pump(i)?512:0);
+        int exposed = 0;
+        for (Direction face : FACES) {
+            if (!NarrowFlow.open(be,i,face)) continue;
+            if (NarrowFlow.exposed(be,i,face)) exposed |= NarrowBE.bit(face);
+            if (be.length(i,face)>4) key |= NarrowBE.bit(face)<<10;
+        }
+        key |= exposed<<16;
+        if (cache.lanes[i]!=null && cache.keys[i]==key) return cache.lanes[i];
+        cache.keys[i] = key;
+        cache.combined = null;
+        return cache.lanes[i] = buildLane(be,i,exposed);
+    }
+
+    private static VoxelShape buildLane(NarrowBE be, int i, int exposed) {
         VoxelShape shape = Shapes.empty();
         if (be.pump(i)) {
             int c = be.corner(i);
@@ -85,7 +109,7 @@ public class NarrowBlock extends KineticBlock implements IBE<NarrowBE> {
             if (!NarrowFlow.open(be,i,face)) continue;
             int length = be.length(i,face);
             shape = Shapes.or(shape,arm(be.corner(i),face,length));
-            if (NarrowFlow.exposed(be,i,face)) {
+            if ((exposed & NarrowBE.bit(face))!=0) {
                 int c = be.corner(i);
                 double x = (c&1)==0?4:12, y = (c&2)==0?4:12, z = (c&4)==0?4:12;
                 double end = face.getAxisDirection().getStep()*length;
@@ -101,13 +125,22 @@ public class NarrowBlock extends KineticBlock implements IBE<NarrowBE> {
     }
 
     @Override public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        VoxelShape shape = Shapes.empty();
-        if (level.getBlockEntity(pos) instanceof NarrowBE be) {
-            for (int i = 0; i < NarrowBE.CELLS; i++) {
-                if (be.occupied(i)) shape = Shapes.or(shape, laneShape(be, i));
+        if (!(level.getBlockEntity(pos) instanceof NarrowBE be)) return Shapes.empty();
+        var cache = be.shapes;
+        for (int i=0;i<NarrowBE.CELLS;i++) {
+            if (be.occupied(i)) laneShape(be,i);
+            else if (cache.lanes[i]!=null) {
+                cache.lanes[i] = null;
+                cache.combined = null;
             }
         }
-        return shape;
+        if (cache.combined==null) {
+            VoxelShape shape = Shapes.empty();
+            for (VoxelShape lane : cache.lanes)
+                if (lane!=null) shape = Shapes.joinUnoptimized(shape,lane,net.minecraft.world.phys.shapes.BooleanOp.OR);
+            cache.combined = shape;
+        }
+        return cache.combined;
     }
 
     @Override protected VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {

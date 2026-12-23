@@ -23,6 +23,7 @@ public class NarrowBE extends KineticBlockEntity {
     public final FluidTank[] tanks = new FluidTank[8];
     private boolean fluidChanged;
     private boolean loading;
+    final NarrowBlock.ShapeCache shapes = new NarrowBlock.ShapeCache();
 
     public NarrowBE(BlockPos pos, BlockState state) {
         super(NarrowRegistry.ENTITY.get(), pos, state);
@@ -277,19 +278,21 @@ public class NarrowBE extends KineticBlockEntity {
                 side |= bit;
             }
         }
-        int retainedSide = masks[slot] & ~base & side;
-        if (retainedSide!=0) {
-            int retainedLeg = masks[slot] & base;
-            if ((retainedLeg & legs)!=0 || legs==0) return masks[slot];
-            return retainedSide | legs;
-        }
-        if (Integer.bitCount(legs)>1 || Integer.bitCount(side)!=1) return base;
-        return side | (legs!=0 ? legs : preferred!=0 ? preferred : outside);
+        if (side==0) return base;
+        if (legs!=0) return legs | side;
+        int retained = masks[slot] & base;
+        if (Integer.bitCount(retained)==1) return retained | side;
+        return side | (preferred!=0 ? preferred : outside);
+    }
+
+    private long packedMasks() {
+        long packed = 0;
+        for (int mask : masks) packed = (packed << 6) | mask;
+        return packed;
     }
 
     private boolean refreshAutomaticMasks() {
-        boolean changed = false;
-        // A change to a later cell can expose an earlier cell's former connection.
+        long before = packedMasks();
         for (int pass=0;pass<CELLS;pass++) {
             boolean updated = false;
             for (int i=0;i<CELLS;i++) {
@@ -300,9 +303,8 @@ public class NarrowBE extends KineticBlockEntity {
                 updated = true;
             }
             if (!updated) break;
-            changed = true;
         }
-        return changed;
+        return before != packedMasks();
     }
 
     void neighborTopologyChanged() {

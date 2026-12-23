@@ -438,7 +438,7 @@ public class NarrowGameTests {
             h.assertTrue(NarrowFlow.internalPeer(be,0,Direction.EAST)==1 && NarrowFlow.internalPeer(be,0,Direction.SOUTH)==2,"Both elbow legs route");
             h.assertTrue(be.mask(1)==ew && be.mask(2)==NS,"Other lanes stay straight");
             be.install(3,2,NarrowBE.straight(Direction.Axis.Y),false);
-            h.assertTrue(be.mask(0)==(NarrowBE.bit(Direction.SOUTH)|NarrowBE.bit(Direction.EAST)),"Additional side contact preserves existing elbow");
+            h.assertTrue(be.mask(0)==(NarrowBE.bit(Direction.SOUTH)|NarrowBE.bit(Direction.EAST)|NarrowBE.bit(Direction.UP)),"Additional side contact forms tee");
             be.removeLane(3);
             var saved = be.saveWithoutMetadata(h.getLevel().registryAccess());
             be.loadWithComponents(saved,h.getLevel().registryAccess());
@@ -459,7 +459,7 @@ public class NarrowGameTests {
     }
 
     @GameTest(template="test_fractionation")
-    public static void automaticElbowsAcrossBlocksAndNoTee(GameTestHelper h) {
+    public static void automaticElbowsAcrossBlocksAndTee(GameTestHelper h) {
         for (boolean reverse : new boolean[]{false,true}) {
             int z = reverse ? 4 : 2;
             var be = pipe(h,3,z);
@@ -477,7 +477,7 @@ public class NarrowGameTests {
             be.install(1,5,NS,false);
             side = pipe(h,4,z);
             side.install(0,0,ew,false);
-            h.assertTrue(be.mask(0)==NS && be.mask(1)==NS,"Connected straight run does not form tee");
+            h.assertTrue(be.mask(0)==(NS|NarrowBE.bit(Direction.EAST)) && be.mask(1)==NS,"Connected straight run forms tee");
         }
         h.succeed();
     }
@@ -611,6 +611,31 @@ public class NarrowGameTests {
         int east = NarrowBlock.targeted(be,start.add(.75,.75,.25));
         int west = NarrowFlow.internalPeer(be,east,Direction.WEST);
         h.assertTrue(west>=0 && be.corner(west)==2 && be.mask(west)==(NarrowBE.bit(Direction.EAST)|NarrowBE.bit(Direction.SOUTH)) && stack.isEmpty(),"South elbow connected to east pipe");
+        h.succeed();
+    }
+
+    @GameTest(template="test_fractionation")
+    public static void sixWayJunctionAndShapeReuse(GameTestHelper h) {
+        var be = pipe(h,3,3);
+        var pos = be.getBlockPos();
+        be.install(0,0,NS,false);
+        int expected = 0;
+        for (Direction d : Direction.values()) {
+            int c = NarrowBE.axisBit(d.getAxis());
+            if (NarrowBE.outer(0,d)) {
+                var neighbor = pos.relative(d);
+                h.getLevel().setBlockAndUpdate(neighbor,be.getBlockState());
+                ((NarrowBE)h.getLevel().getBlockEntity(neighbor)).install(0,c,NarrowBE.straight(d.getAxis()),false);
+            } else be.install(c,c,NarrowBE.straight(d.getAxis()),false);
+            expected |= NarrowBE.bit(d);
+            h.assertTrue((be.mask(0)&expected)==expected,"Missing branch "+d);
+        }
+        var state = be.getBlockState();
+        var shape = state.getShape(h.getLevel(),pos);
+        for (int i=0;i<100;i++)
+            h.assertTrue(state.getShape(h.getLevel(),pos)==shape,"Reuse unchanged shape");
+        be.removeLane(1);
+        h.assertTrue(be.mask(0)==(63^NarrowBE.bit(Direction.EAST)) && state.getShape(h.getLevel(),pos)!=shape,"Remove branch and invalidate shape");
         h.succeed();
     }
 }

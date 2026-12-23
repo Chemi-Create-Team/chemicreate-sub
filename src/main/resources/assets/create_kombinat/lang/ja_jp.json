@@ -8,7 +8,7 @@
   "create_kombinat.ponder.shared.narrow_lanes.vertical": "真下を向いて設置すると垂直になります。",
   "create_kombinat.ponder.shared.narrow_lanes.add": "別の区画をクリックしてパイプを追加します。ポンプは2区画を占めます。",
   "create_kombinat.ponder.shared.narrow_lanes.extend": "管の端をクリックすると視線の向きに延長します。直角に曲げるには曲げたい方を向き、直進させるにはスニークします。",
-  "create_kombinat.ponder.shared.narrow_lanes.elbow": "パイプの側面をクリックすると直交するパイプを設置でき、空いている接続口があれば自動で曲がります。平行に置くにはスニークしながらクリックします。",
+  "create_kombinat.ponder.shared.narrow_lanes.elbow": "側面から管をつなぐと、T字や十字を含む最大6方向に自動接続します。平行に置くにはスニークします。",
   "create_kombinat.ponder.shared.narrow_lanes.straighten": "側面のパイプを撤去すると直線に戻ります。端をレンチで操作すると接続方向を手動で設定できます。",
   "create_kombinat.ponder.shared.narrow_lanes.cells": "1ブロックに半分のパイプが8本、各面に4経路入ります。端をレンチで曲げ、中央をレンチでグループ接続します。",
   "create_kombinat.ponder.shared.narrow_lanes.break": "撤去したい配管を狙って通常どおり破壊します。他の配管は残り、サバイバルでは適切な道具で中身ごと回収できます。",
