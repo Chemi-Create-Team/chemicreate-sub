@@ -60,13 +60,13 @@ public class NarrowBlock extends KineticBlock implements IBE<NarrowBE> {
 
     @Override public BlockEntityType<? extends NarrowBE> getBlockEntityType() { return NarrowRegistry.ENTITY.get(); }
 
-    private static VoxelShape arm(int corner, Direction face) {
+    private static VoxelShape arm(int corner, Direction face, int length) {
         int x = (corner & 1) == 0 ? 4 : 12;
         int y = (corner & 2) == 0 ? 4 : 12;
         int z = (corner & 4) == 0 ? 4 : 12;
-        return box(face == Direction.WEST ? 0 : x - 2, face == Direction.DOWN ? 0 : y - 2,
-            face == Direction.NORTH ? 0 : z - 2, face == Direction.EAST ? 16 : x + 2,
-            face == Direction.UP ? 16 : y + 2, face == Direction.SOUTH ? 16 : z + 2);
+        return box(face == Direction.WEST ? x-length : x-2, face == Direction.DOWN ? y-length : y-2,
+            face == Direction.NORTH ? z-length : z-2, face == Direction.EAST ? x+length : x+2,
+            face == Direction.UP ? y+length : y+2, face == Direction.SOUTH ? z+length : z+2);
     }
 
     public static VoxelShape laneShape(NarrowBE be, int i) {
@@ -77,7 +77,20 @@ public class NarrowBlock extends KineticBlock implements IBE<NarrowBE> {
             shape = box(x-3,y-3,z-3,x+3,y+3,z+3);
         }
         for (Direction face : Direction.values()) {
-            if ((be.mask(i) & NarrowBE.bit(face)) != 0) shape = Shapes.or(shape, arm(be.corner(i), face));
+            if (!NarrowFlow.open(be,i,face)) continue;
+            int length = be.length(i,face);
+            shape = Shapes.or(shape,arm(be.corner(i),face,length));
+            if (NarrowFlow.exposed(be,i,face)) {
+                int c = be.corner(i);
+                double x = (c&1)==0?4:12, y = (c&2)==0?4:12, z = (c&4)==0?4:12;
+                double end = face.getAxisDirection().getStep()*length;
+                double lo = Math.min(end,end-face.getAxisDirection().getStep());
+                double hi = Math.max(end,end-face.getAxisDirection().getStep());
+                shape = Shapes.or(shape,box(x+(face.getAxis()==Direction.Axis.X?lo:-2.5),
+                    y+(face.getAxis()==Direction.Axis.Y?lo:-2.5),z+(face.getAxis()==Direction.Axis.Z?lo:-2.5),
+                    x+(face.getAxis()==Direction.Axis.X?hi:2.5),y+(face.getAxis()==Direction.Axis.Y?hi:2.5),
+                    z+(face.getAxis()==Direction.Axis.Z?hi:2.5)));
+            }
         }
         return shape;
     }
@@ -85,7 +98,7 @@ public class NarrowBlock extends KineticBlock implements IBE<NarrowBE> {
     @Override public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         VoxelShape shape = Shapes.empty();
         if (level.getBlockEntity(pos) instanceof NarrowBE be) {
-            for (int i = 0; i < 4; i++) {
+            for (int i = 0; i < NarrowBE.CELLS; i++) {
                 if (be.occupied(i)) shape = Shapes.or(shape, laneShape(be, i));
             }
         }
@@ -105,14 +118,14 @@ public class NarrowBlock extends KineticBlock implements IBE<NarrowBE> {
         Vec3 hit = location.subtract(Vec3.atLowerCornerOf(be.getBlockPos()));
         int best = -1;
         double distance = .001;
-        for (int i = 0; i < 4; i++) {
+        for (int i = 0; i < NarrowBE.CELLS; i++) {
             if (!be.occupied(i)) continue;
             for (AABB bounds : laneShape(be, i).toAabbs()) {
                 double dx = Math.max(0, Math.max(bounds.minX - hit.x, hit.x - bounds.maxX));
                 double dy = Math.max(0, Math.max(bounds.minY - hit.y, hit.y - bounds.maxY));
                 double dz = Math.max(0, Math.max(bounds.minZ - hit.z, hit.z - bounds.maxZ));
                 double next = dx * dx + dy * dy + dz * dz;
-                if (next < distance) {
+                if (next < distance || next == distance && best >= 0 && be.corner(i) == hitCorner(be.getBlockPos(),location)) {
                     distance = next;
                     best = i;
                 }
@@ -127,12 +140,9 @@ public class NarrowBlock extends KineticBlock implements IBE<NarrowBE> {
         if (i < 0) return InteractionResult.PASS;
         if (!context.getLevel().isClientSide) {
             var hit = context.getClickLocation().subtract(Vec3.atLowerCornerOf(context.getClickedPos()));
-            boolean middle = false;
-            for (Direction face : Direction.values()) {
-                if (!NarrowFlow.open(be,i,face)) continue;
-                double offset = face.getAxis().choose(hit.x,hit.y,hit.z);
-                if (Math.abs(offset-.5)<.125) middle=true;
-            }
+            int c = be.corner(i);
+            double x = (c&1)==0?.25:.75, y = (c&2)==0?.25:.75, z = (c&4)==0?.25:.75;
+            boolean middle = Math.abs(hit.x-x)<=.126 && Math.abs(hit.y-y)<=.126 && Math.abs(hit.z-z)<=.126;
             if (be.pump(i) || !middle || !be.cycleGroups()) be.cycle(i);
         }
         return InteractionResult.sidedSuccess(context.getLevel().isClientSide);
@@ -147,7 +157,7 @@ public class NarrowBlock extends KineticBlock implements IBE<NarrowBE> {
         int i = targeted(be, hit.getLocation());
         if (i < 0) return false;
         boolean last = true;
-        for (int j = 0; j < 4; j++) {
+        for (int j = 0; j < NarrowBE.CELLS; j++) {
             if (j != i && be.occupied(j)) last = false;
         }
         if (last) return super.onDestroyedByPlayer(state, level, pos, player, willHarvest, fluid);
@@ -170,7 +180,7 @@ public class NarrowBlock extends KineticBlock implements IBE<NarrowBE> {
             if (player == null) popResource(level, pos, stack);
             else if (!player.isCreative()) player.getInventory().placeItemBackInInventory(stack);
             boolean empty = true;
-            for (int j = 0; j < 4; j++) empty &= !be.occupied(j);
+            for (int j = 0; j < NarrowBE.CELLS; j++) empty &= !be.occupied(j);
             if (empty) level.destroyBlock(pos, false);
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
@@ -179,7 +189,7 @@ public class NarrowBlock extends KineticBlock implements IBE<NarrowBE> {
     @Override protected List<ItemStack> getDrops(BlockState state, LootParams.Builder builder) {
         List<ItemStack> drops = new ArrayList<>();
         if (builder.getOptionalParameter(LootContextParams.BLOCK_ENTITY) instanceof NarrowBE be) {
-            for (int i = 0; i < 4; i++) {
+            for (int i = 0; i < NarrowBE.CELLS; i++) {
                 if (be.occupied(i)) drops.add(be.laneItem(i, true));
             }
         }

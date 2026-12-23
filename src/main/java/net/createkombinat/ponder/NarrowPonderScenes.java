@@ -29,13 +29,25 @@ public final class NarrowPonderScenes {
         var selection = util.select().position(horizontal);
         var state = NarrowRegistry.BLOCK.get().defaultBlockState().setValue(NarrowBlock.AXIS, Direction.Axis.X);
         scene.world().setBlock(horizontal, state, false);
-        scene.world().modifyBlockEntityNBT(selection, NarrowBE.class, tag -> tag.put("Lane0", lane(0, Direction.Axis.Z, false)));
+        scene.world().modifyBlockEntityNBT(selection, NarrowBE.class, tag -> { tag.putBoolean("HalfCells",true); tag.put("Lane0", lane(0, Direction.Axis.Z, false)); });
         scene.world().showSection(selection, Direction.DOWN);
         PonderText.caption(scene, util.vector().centerOf(horizontal), LANG + "horizontal", 90);
         scene.world().setBlock(vertical, state, false);
-        scene.world().modifyBlockEntityNBT(util.select().position(vertical), NarrowBE.class, tag -> tag.put("Lane0", lane(0, Direction.Axis.Y, false)));
+        scene.world().modifyBlockEntityNBT(util.select().position(vertical), NarrowBE.class, tag -> { tag.putBoolean("HalfCells",true); tag.put("Lane0", lane(0, Direction.Axis.Y, false)); });
         scene.world().showSection(util.select().position(vertical), Direction.DOWN);
         PonderText.caption(scene, util.vector().centerOf(vertical), LANG + "vertical", 90);
+        Vec3 end = Vec3.atLowerCornerOf(horizontal).add(.25,.25,.5);
+        scene.overlay().showControls(end, Pointing.DOWN, 40).rightClick().withItem(new ItemStack(NarrowRegistry.PIPE.get()));
+        scene.idle(20);
+        scene.world().modifyBlockEntityNBT(selection, NarrowBE.class, tag -> tag.put("Lane4",lane(4,Direction.Axis.Z,false)));
+        PonderText.caption(scene,end,LANG + "extend",100);
+        scene.world().modifyBlockEntityNBT(selection, NarrowBE.class, tag -> {
+            for (int i=0;i<8;i++) tag.put("Lane"+i,lane(i,Direction.Axis.Z,false));
+        });
+        PonderText.caption(scene,util.vector().centerOf(horizontal),LANG + "cells",100);
+        scene.world().modifyBlockEntityNBT(selection, NarrowBE.class, tag -> {
+            for (int i=1;i<8;i++) tag.remove("Lane"+i);
+        });
         Vec3 pump = Vec3.atLowerCornerOf(horizontal).add(.75, .25, .25);
         scene.overlay().showControls(Vec3.atLowerCornerOf(horizontal).add(.75, 0, .25), Pointing.DOWN, 40).rightClick().withItem(new ItemStack(NarrowRegistry.PUMP.get()));
         scene.idle(20);

@@ -20,7 +20,7 @@ final class NarrowDrive {
 
     static int mask(NarrowBE be, Axis pipe) {
         int mask = 0;
-        for (int i = 0; i < 4; i++)
+        for (int i = 0; i < NarrowBE.CELLS; i++)
             if (be.occupied(i) && be.pump(i) && be.mask(i) == NarrowBE.straight(pipe))
                 mask |= 1 << quadrant(be.corner(i), pipe);
         return mask;

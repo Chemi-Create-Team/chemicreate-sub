@@ -96,8 +96,9 @@ public class NarrowGameTests {
         var dest=pipe(h,2,4);
         var fluids=java.util.List.of(Fluids.WATER,Fluids.LAVA,net.createkombinat.registry.CEFluids.HYDROGEN_GAS.get(),net.createkombinat.registry.CEFluids.OXYGEN_GAS.get());
         for(int i=0;i<4;i++){
-            from.install(i,i,NS,false);
+            from.install(i,i+4,NS,false);
             mid.install(3-i,i+4,NS,false);
+            mid.install(4+i,i,NS,false);
             pump.install(i,i,NS,true);
             dest.install(3-i,i,NS,true);
             from.tanks[i].fill(new FluidStack(fluids.get(i),100),EXECUTE);
@@ -121,7 +122,7 @@ public class NarrowGameTests {
         var pump = pipe(h,3,3);
         var south = pipe(h,3,4);
         for (int i=0;i<4;i++) {
-            north.install(i,i,NS,false);
+            north.install(i,i+4,NS,false);
             pump.install(i,i,NS,true);
             south.install(i,i,NS,false);
             north.tanks[i].fill(new FluidStack(Fluids.WATER,200),EXECUTE);
@@ -291,7 +292,7 @@ public class NarrowGameTests {
     public static void everyPartitionAndDiagonalTransfer(GameTestHelper h) {
         var be=pipe(h,2,2);
         var patterns=new HashSet<Integer>();
-        for(int i=0;i<4;i++) be.install(i,i,NS,false);
+        for(int i=0;i<4;i++) be.install(i,i+4,NS,false);
         for(int n=0;n<15;n++) {
             int code=0;
             for(int i=0;i<4;i++) code=code*4+be.group(i);
@@ -306,7 +307,7 @@ public class NarrowGameTests {
         be.tanks[2].fill(new FluidStack(Fluids.WATER,100),EXECUTE);
         NarrowFlow.pump(pump,0);
         h.assertTrue(pump.tanks[0].isEmpty(),"Diagonals isolated by default");
-        var hit = new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atLowerCornerOf(be.getBlockPos()).add(.75,.375,.5),Direction.UP,be.getBlockPos(),false);
+        var hit = new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atLowerCornerOf(be.getBlockPos()).add(.75,.375,.75),Direction.UP,be.getBlockPos(),false);
         var ctx=new net.minecraft.world.item.context.UseOnContext(h.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL),net.minecraft.world.InteractionHand.MAIN_HAND,hit);
         NarrowRegistry.BLOCK.get().onWrenched(be.getBlockState(),ctx);
         NarrowFlow.pump(pump,4);
@@ -341,6 +342,114 @@ public class NarrowGameTests {
         item.useOn(new net.minecraft.world.item.context.UseOnContext(player,net.minecraft.world.InteractionHand.MAIN_HAND,face));
         var placed=(NarrowBE)h.getBlockEntity(pos.south());
         h.assertTrue(placed!=null && placed.tanks[1].getFluid().is(Fluids.LAVA) && placed.tanks[1].getFluidAmount()==173 && item.isEmpty(),"Replaced pipe retains contents");
+        h.succeed();
+    }
+
+    @GameTest(template="test_fractionation")
+    public static void eightPhysicalCellsAndExtension(GameTestHelper h) {
+        var player = h.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+        var hand = net.minecraft.world.InteractionHand.MAIN_HAND;
+        var stack = new net.minecraft.world.item.ItemStack(NarrowRegistry.PIPE.get(),9);
+        player.setItemInHand(hand,stack);
+        var pos = h.absolutePos(new BlockPos(3,2,3));
+        var level = h.getLevel();
+        level.setBlockAndUpdate(pos.north(),net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+        for (int c=0;c<4;c++) {
+            double x=(c&1)==0?.25:.75, y=(c&2)==0?.25:.75;
+            var hit = new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atLowerCornerOf(pos).add(x,y,0),Direction.SOUTH,pos.north(),false);
+            h.assertTrue(stack.useOn(new net.minecraft.world.item.context.UseOnContext(player,hand,hit)).consumesAction(),"Place front cell "+c);
+            hit = new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atLowerCornerOf(pos).add(x,y,.5),Direction.SOUTH,pos,false);
+            h.assertTrue(stack.useOn(new net.minecraft.world.item.context.UseOnContext(player,hand,hit)).consumesAction(),"Extend into back cell "+c);
+        }
+        var be = (NarrowBE)level.getBlockEntity(pos);
+        int cells = 0;
+        for (int i=0;i<8;i++) {
+            h.assertTrue(be.occupied(i) && Integer.bitCount(be.cells(i))==1 && (cells & be.cells(i))==0,"One physical cell per item");
+            cells |= be.cells(i);
+            h.assertTrue(Math.abs(NarrowBlock.laneShape(be,i).bounds().getZsize()-.5)<.001,"Half length");
+        }
+        h.assertTrue(cells==255 && stack.getCount()==1,"Eight items in eight cells");
+        var end = new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atLowerCornerOf(pos).add(.75,.75,1),Direction.SOUTH,pos,false);
+        h.assertTrue(stack.useOn(new net.minecraft.world.item.context.UseOnContext(player,hand,end)).consumesAction(),"Extend across block");
+        h.assertTrue(NarrowFlow.peer((NarrowBE)level.getBlockEntity(pos.south()),3,Direction.SOUTH)>=0,"Upper back lane alignment");
+        h.succeed();
+    }
+
+    @GameTest(template="test_fractionation")
+    public static void localBendAndMigration(GameTestHelper h) {
+        var be = pipe(h,3,3);
+        var lookup = h.getLevel().registryAccess();
+        var tag = new net.minecraft.nbt.CompoundTag();
+        var lane = new net.minecraft.nbt.CompoundTag();
+        lane.putInt("Corner",0);
+        lane.putInt("Mask",NarrowBE.bit(Direction.NORTH)|NarrowBE.bit(Direction.EAST));
+        var tank = new net.neoforged.neoforge.fluids.capability.templates.FluidTank(250);
+        tank.fill(new FluidStack(Fluids.WATER,249),EXECUTE);
+        lane.put("Tank",tank.writeToNBT(lookup,new net.minecraft.nbt.CompoundTag()));
+        tag.put("Lane0",lane);
+        be.loadWithComponents(tag,lookup);
+        int peer = NarrowFlow.internalPeer(be,0,Direction.EAST);
+        h.assertTrue(peer>=0 && be.corner(peer)==1 && be.boundary(peer,Direction.EAST),"Old bend migrates into reciprocal half cells");
+        h.assertTrue(be.tanks[0].getFluidAmount()==249 && be.tanks[peer].isEmpty(),"Legacy tank retained");
+        int unrelated = 7;
+        h.assertTrue(be.install(unrelated,4,NS,false),"Independent neighboring cell");
+        h.assertTrue(NarrowFlow.internalPeer(be,0,Direction.SOUTH)<0 && be.group(0)!=be.group(unrelated),"No implicit mixing");
+        var saved = be.saveWithoutMetadata(lookup);
+        be.removeLane(peer);
+        be.loadWithComponents(saved,lookup);
+        h.assertTrue(NarrowFlow.internalPeer(be,0,Direction.EAST)==peer && be.tanks[0].getFluidAmount()==249,"New save retains local bend");
+        be.removeLane(peer);
+        h.assertTrue(NarrowFlow.internalPeer(be,0,Direction.EAST)<0 && be.occupied(0) && be.occupied(unrelated),"Break only local segment");
+        h.succeed();
+    }
+
+    @GameTest(template="test_fractionation")
+    public static void pumpThroughLocalBendWithoutMixing(GameTestHelper h) {
+        var be = pipe(h,3,2);
+        var pump = pipe(h,3,3);
+        int bend = NarrowBE.bit(Direction.SOUTH)|NarrowBE.bit(Direction.WEST);
+        h.assertTrue(be.install(0,5,bend,false) && be.install(1,4,NarrowBE.straight(Direction.Axis.X),false),"Install local bend and reciprocal peer");
+        h.assertTrue(be.install(2,7,NS,false),"Install independent upper cell");
+        h.assertTrue(pump.install(0,1,NS,true),"Full pump at corresponding port");
+        h.assertTrue(!pump.install(1,5,NS,false),"Pump reserves its far cell");
+        be.tanks[1].fill(new FluidStack(Fluids.WATER,100),EXECUTE);
+        be.tanks[2].fill(new FluidStack(Fluids.LAVA,100),EXECUTE);
+        drive(pump,0,64);
+        NarrowFlow.pump(pump,0);
+        h.assertTrue(pump.tanks[0].getFluid().is(Fluids.WATER) && pump.tanks[0].getFluidAmount()==32
+            && be.tanks[1].getFluidAmount()==68 && be.tanks[2].getFluidAmount()==100,"Local turn routes only reciprocal peer");
+        be.removeLane(0);
+        NarrowFlow.pump(pump,4);
+        h.assertTrue(be.tanks[1].getFluidAmount()==68,"Removing bend cuts route");
+        h.succeed();
+    }
+
+    @GameTest(template="test_fractionation")
+    public static void migrateFullPipesAndManualGroups(GameTestHelper h) {
+        var be = pipe(h,3,3);
+        var lookup = h.getLevel().registryAccess();
+        var tag = new net.minecraft.nbt.CompoundTag();
+        tag.putInt("Groups",0xe0);
+        for (int i=0;i<4;i++) {
+            var lane = new net.minecraft.nbt.CompoundTag();
+            lane.putInt("Corner",i);
+            lane.putInt("Mask",NS);
+            lane.putBoolean("Pump",i==3);
+            lane.putBoolean("Reversed",i==3);
+            var tank = new net.neoforged.neoforge.fluids.capability.templates.FluidTank(250);
+            tank.fill(new FluidStack(Fluids.WATER,250-i),EXECUTE);
+            lane.put("Tank",tank.writeToNBT(lookup,new net.minecraft.nbt.CompoundTag()));
+            tag.put("Lane"+i,lane);
+        }
+        be.loadWithComponents(tag,lookup);
+        int count=0,amount=0,cells=0;
+        for (int i=0;i<8;i++) if (be.occupied(i)) {
+            count++;
+            amount+=be.tanks[i].getFluidAmount();
+            cells|=be.cells(i);
+        }
+        h.assertTrue(count==7 && cells==255 && amount==994,"Three full pipes split and full pump retained with all fluid");
+        h.assertTrue(be.group(0)==be.group(1) && be.group(2)!=be.group(0) && be.pump(3) && be.reversed(3),"Old groups and reversal retained");
         h.succeed();
     }
 }

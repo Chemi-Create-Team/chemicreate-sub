@@ -57,22 +57,26 @@ public class NarrowItem extends BlockItem {
 
         if (level.getBlockEntity(clicked) instanceof NarrowBE source) {
             int lane = NarrowBlock.targeted(source, location);
-            boolean extension = lane >= 0 && outward(clicked, location, face)
-                && (source.mask(lane) & NarrowBE.bit(face)) != 0;
-            if (extension) {
-                axis = face.getAxis();
-                int axisBit = NarrowBE.axisBit(axis);
-                corner = (source.corner(lane) & ~axisBit) | (corner & axisBit);
+            if (lane >= 0) {
+                int c = source.corner(lane);
+                int axisBit = NarrowBE.axisBit(face.getAxis());
+                double local = face.getAxis().choose(location.x-clicked.getX(),location.y-clicked.getY(),location.z-clicked.getZ());
+                double center = (c & axisBit)==0 ? .25 : .75;
+                double end = center + face.getAxisDirection().getStep()*source.length(lane,face)/16.0;
+                boolean extension = NarrowFlow.open(source,lane,face) && Math.abs(local-end)<.002;
+                if (extension) axis = face.getAxis();
+                else for (Direction.Axis candidate : Direction.Axis.values())
+                    if (source.mask(lane) == NarrowBE.straight(candidate)) axis = candidate;
+                boolean across = extension ? source.boundary(lane,face) : NarrowBE.outer(c,face);
+                target = across ? clicked.relative(face) : clicked;
+                corner = c ^ axisBit;
+                if (!extension && across) {
+                    // The side of an outer cell can also be used to place in the adjacent block.
+                    corner = NarrowBlock.hitCorner(target,location);
+                }
             } else {
                 target = clicked;
                 corner = NarrowBlock.hitCorner(target, location);
-                for (int i = 0; i < 4; i++) {
-                    if (!source.occupied(i)) continue;
-                    for (Direction.Axis candidate : Direction.Axis.values()) {
-                        if (source.mask(i) == NarrowBE.straight(candidate)) axis = candidate;
-                    }
-                    break;
-                }
             }
         }
 
@@ -115,7 +119,7 @@ public class NarrowItem extends BlockItem {
             case Z -> corner & 3;
         };
         if (be.canInstall(preferred, corner, mask, pump)) return preferred;
-        for (int i = 0; i < 4; i++) {
+        for (int i = 0; i < NarrowBE.CELLS; i++) {
             if (be.canInstall(i, corner, mask, pump)) return i;
         }
         return -1;

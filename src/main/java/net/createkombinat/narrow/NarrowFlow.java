@@ -19,8 +19,8 @@ public final class NarrowFlow {
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, NarrowRegistry.ENTITY.get(), (be, side) -> {
             // A normal pipe has no quadrant address. Never bridge two networks on its behalf.
             int only = -1;
-            for (int i = 0; i < 4; i++) {
-                if (!be.occupied(i) || side != null && !open(be,i,side)) continue;
+            for (int i = 0; i < NarrowBE.CELLS; i++) {
+                if (!be.occupied(i) || side != null && !be.boundary(i,side)) continue;
                 if (only >= 0) return null;
                 only = i;
             }
@@ -34,10 +34,29 @@ public final class NarrowFlow {
 
     static int peer(NarrowBE other, int corner, Direction face) {
         int transverse = 7 ^ (1 << face.getAxis().ordinal());
-        for (int i = 0; i < 4; i++)
-            if (other.occupied(i) && open(other,i,face.getOpposite())
+        for (int i = 0; i < NarrowBE.CELLS; i++)
+            if (other.occupied(i) && other.boundary(i,face.getOpposite())
                 && ((other.corner(i) ^ corner) & transverse) == 0) return i;
         return -1;
+    }
+
+    static int internalPeer(NarrowBE be, int slot, Direction face) {
+        if (!open(be,slot,face) || be.boundary(slot,face)) return -1;
+        int corner = be.corner(slot) ^ NarrowBE.axisBit(face.getAxis());
+        for (int i = 0; i < NarrowBE.CELLS; i++)
+            if (be.occupied(i) && !be.pump(i) && be.corner(i) == corner
+                && open(be,i,face.getOpposite()) && !be.boundary(i,face.getOpposite())) return i;
+        return -1;
+    }
+
+    static boolean exposed(NarrowBE be, int slot, Direction face) {
+        if (!be.boundary(slot,face)) return internalPeer(be,slot,face)<0;
+        var level = be.getLevel();
+        if (level == null) return true;
+        var pos = be.getBlockPos().relative(face);
+        if (level.getBlockEntity(pos) instanceof NarrowBE other)
+            return peer(other,be.corner(slot),face)<0;
+        return level.isEmptyBlock(pos);
     }
 
     private static Direction output(NarrowBE be, int i) {
@@ -60,13 +79,21 @@ public final class NarrowFlow {
             var lane = queue.remove();
             var be = lane.be;
             if (!pushing && lane != start && !be.tanks[lane.slot].isEmpty()) ports.add(be.tanks[lane.slot]);
-            for (int j=0;j<4;j++) {
-                if (j==lane.slot || be.group(j)!=be.group(lane.slot)) continue;
+            for (int j=0;j < NarrowBE.CELLS;j++) {
+                if (!be.occupied(j) || j==lane.slot || be.group(j)!=be.group(lane.slot)) continue;
                 var other=new Lane(be,j);
                 if (visited.size()<LIMIT && visited.add(other)) queue.add(other);
             }
             for (var d : Direction.values()) {
                 if (lane == start ? d != face : !open(be,lane.slot,d)) continue;
+                if (!be.boundary(lane.slot,d)) {
+                    int j = internalPeer(be,lane.slot,d);
+                    if (j >= 0) {
+                        var target = new Lane(be,j);
+                        if (visited.size() < LIMIT && visited.add(target)) queue.add(target);
+                    }
+                    continue;
+                }
                 var pos = be.getBlockPos().relative(d);
                 if (!level.hasChunkAt(pos)) continue;
                 if (level.getBlockEntity(pos) instanceof NarrowBE next) {
@@ -79,7 +106,7 @@ public final class NarrowFlow {
                     } else queue.add(target);
                 } else {
                     int exits = 0;
-                    for (int j = 0; j < 4; j++) if (be.occupied(j) && open(be,j,d)) exits++;
+                    for (int j = 0; j < NarrowBE.CELLS; j++) if (be.occupied(j) && be.boundary(j,d)) exits++;
                     if (exits != 1) continue;
                     var port = level.getCapability(Capabilities.FluidHandler.BLOCK,pos,d.getOpposite());
                     if (port != null) ports.add(port);
@@ -109,7 +136,7 @@ public final class NarrowFlow {
     }
 
     static void pump(NarrowBE be, long time) {
-        for (int i = 0; i < 4; i++) {
+        for (int i = 0; i < NarrowBE.CELLS; i++) {
             if (!be.occupied(i) || !be.pump(i)) continue;
             float rpm = Math.abs(NarrowDrive.speed(be,i));
             if (!(rpm > 0)) continue;

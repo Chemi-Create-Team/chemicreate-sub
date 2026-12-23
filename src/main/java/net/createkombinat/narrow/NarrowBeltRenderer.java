@@ -42,7 +42,7 @@ final class NarrowBeltRenderer {
                 } else {
                     float depth = 8;
                     if (Integer.bitCount(driven) == 1) {
-                        for (int i = 0; i < 4; i++)
+                        for (int i = 0; i < NarrowBE.CELLS; i++)
                             if (be.occupied(i) && be.pump(i) && be.mask(i)==NarrowBE.straight(axis)
                                 && (driven & 1 << NarrowDrive.quadrant(be.corner(i),axis)) != 0)
                                 depth = (be.corner(i) & NarrowBE.axisBit(axis)) == 0 ? 4 : 12;

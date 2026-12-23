@@ -48,6 +48,6 @@ for k in range(4):
         pump.append(cube(a,b,'mark'))
 save('block/narrow/pump',pump)
 tube=[cube([6,6,1],[10,10,15],'steel'),flange(0),flange(15)]
-save('item/narrow_pipe',tube,True)
+save('item/narrow_pipe',[cube([6,6,5],[10,10,11],'steel'),flange(4),flange(11)],True)
 save('item/narrow_pump',tube+pump,True)
 save('block/narrow_pipe',[])

@@ -25,10 +25,7 @@ public final class NarrowRenderer extends SafeBlockEntityRenderer<NarrowBE> {
 
     private static org.joml.Vector3f junction(NarrowBE be,int i) {
         int c=be.corner(i);
-        var point=new org.joml.Vector3f((c&1)==0?4:12,(c&2)==0?4:12,(c&4)==0?4:12);
-        for (var axis:Direction.Axis.values()) if (be.mask(i)==NarrowBE.straight(axis))
-            point.setComponent(axis.ordinal(),6+be.group(i)*1.5f);
-        return point;
+        return new org.joml.Vector3f((c&1)==0?4:12,(c&2)==0?4:12,(c&4)==0?4:12);
     }
 
     private static void bridge(NarrowBE be,int i,PoseStack ms,VertexConsumer vc,int light) {
@@ -64,7 +61,7 @@ public final class NarrowRenderer extends SafeBlockEntityRenderer<NarrowBE> {
     @Override protected void renderSafe(NarrowBE be, float partial, PoseStack ms, MultiBufferSource buffers, int light, int overlay) {
         NarrowBeltRenderer.render(be, ms, buffers, light, overlay);
         var vc = buffers.getBuffer(RenderType.solid());
-        for (int i=0;i<4;i++) {
+        for (int i=0;i < NarrowBE.CELLS;i++) {
             if (!be.occupied(i)) continue;
             if (be.group(i)!=i) bridge(be,i,ms,vc,light);
             int c = be.corner(i);
@@ -75,11 +72,9 @@ public final class NarrowRenderer extends SafeBlockEntityRenderer<NarrowBE> {
             for (var d : Direction.values()) {
                 if (!NarrowFlow.open(be,i,d)) continue;
                 if ((d.getAxisDirection()==Direction.AxisDirection.POSITIVE) != be.reversed(i)) front=d;
-                boolean high=(c & 1<<d.getAxis().ordinal())!=0;
-                int length=high==(d.getAxisDirection()==Direction.AxisDirection.POSITIVE)?4:12;
+                int length=be.length(i,d);
                 float start=pump?3:2;
-                var adjacent = be.getBlockPos().relative(d);
-                boolean exposed = be.getLevel().isEmptyBlock(adjacent);
+                boolean exposed = NarrowFlow.exposed(be,i,d);
                 float span = length - start - (exposed ? 1 : 0);
                 if (span > 0) draw(be,ms,vc,light,ARM,d,start,span/4);
                 if (exposed) draw(be,ms,vc,light,FLANGE,d,length,1);
