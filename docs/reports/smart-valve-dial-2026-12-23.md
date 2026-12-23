@@ -1,0 +1,3 @@
+# 0.64.24 19876650
+SmartControlPipeRenderer の旧電解槽の針参照と SmartControlPipeBlockEntity の針補間を削除。generate_instrument_assets.py は減圧弁と共用するUVを保持して全軸のGaugeFlowを除去。流量計算は維持。
+InstrumentationGameTests 12件合格。InstrumentClientCheck の計装リンク配置を現行の6方向に合わせ、runClient と build 成功。正面の真鍮ケースをゲーム内撮影で確認。報告されたエラーの原文とユーザー環境は未確認。
