@@ -16,7 +16,7 @@ public final class NarrowRenderer extends SafeBlockEntityRenderer<NarrowBE> {
     private static PartialModel part(String id) {
         return PartialModel.of(CreateKombinat.location("block/narrow/" + id));
     }
-    private static final PartialModel CORE = part("core"), ARM = part("arm"), FLANGE = part("flange"), PUMP = part("pump"), LINK = part("link");
+    private static final PartialModel CORE = part("core"), COLLAR = part("collar"), ARM = part("arm"), FLANGE = part("flange"), PUMP = part("pump"), LINK = part("link");
     static int selected(NarrowBE be) {
         var hit=net.minecraft.client.Minecraft.getInstance().hitResult;
         return hit instanceof net.minecraft.world.phys.BlockHitResult block && block.getBlockPos().equals(be.getBlockPos())
@@ -68,6 +68,9 @@ public final class NarrowRenderer extends SafeBlockEntityRenderer<NarrowBE> {
             boolean pump = be.pump(i);
             ms.pushPose();
             ms.translate((c&1)==0?.25:.75,(c&2)==0?.25:.75,(c&4)==0?.25:.75);
+            int mask = be.mask(i);
+            boolean joint = !pump && mask != NarrowBE.straight(Direction.Axis.X)
+                && mask != NarrowBE.straight(Direction.Axis.Y) && mask != NarrowBE.straight(Direction.Axis.Z);
             Direction front = Direction.SOUTH;
             for (var d : Direction.values()) {
                 if (!NarrowFlow.open(be,i,d)) continue;
@@ -76,7 +79,7 @@ public final class NarrowRenderer extends SafeBlockEntityRenderer<NarrowBE> {
                 float start=pump?3:2;
                 boolean exposed = NarrowFlow.exposed(be,i,d);
                 float span = length - start - (exposed ? 1 : 0);
-                if (span > 0) draw(be,ms,vc,light,ARM,d,start,span/4);
+                if (span > 0) draw(be,ms,vc,light,joint ? COLLAR : ARM,d,start,span/4);
                 if (exposed) draw(be,ms,vc,light,FLANGE,d,length,1);
             }
             draw(be,ms,vc,light,pump?PUMP:CORE,front,0,1);

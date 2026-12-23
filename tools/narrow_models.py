@@ -35,7 +35,19 @@ def save(name,parts,item=False):
     path.write_text(json.dumps(model,indent=2)+'\n')
 
 save('block/narrow/flange',[flange(7)])
-save('block/narrow/core',[cube([6]*3,[10]*3,'steel')])
+def fitting(a,b,band=False):
+    part=cube(a,b,'steel')
+    for side,face in part['faces'].items():
+        if side in ('north','south'):
+            face["uv"]=[4,2,8,6]
+        elif band:
+            face['uv']=[4,0,8,2]
+        else:
+            face['uv']=[4,2,8,6]
+    return part
+
+save('block/narrow/core',[fitting([6]*3,[10]*3)])
+save('block/narrow/collar',[fitting([6,6,8],[10,10,12],True)])
 save('block/narrow/arm',[cube([6,6,8],[10,10,12],'steel')])
 save('block/narrow/link',[cube([7,7,8],[9,9,12],'dark')])
 pump=[cube([5,5,5],[11,11,11],'body'),cube([4.95,4.95,5.5],[11.05,11.05,6],'dark'),
