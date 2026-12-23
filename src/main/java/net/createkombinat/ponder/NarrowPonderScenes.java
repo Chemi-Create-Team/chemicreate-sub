@@ -41,6 +41,19 @@ public final class NarrowPonderScenes {
         scene.idle(20);
         scene.world().modifyBlockEntityNBT(selection, NarrowBE.class, tag -> tag.put("Lane4",lane(4,Direction.Axis.Z,false)));
         PonderText.caption(scene,end,LANG + "extend",100);
+        Vec3 side = Vec3.atLowerCornerOf(horizontal).add(.375,.25,.25);
+        scene.overlay().showControls(side, Pointing.DOWN, 40).rightClick().withItem(new ItemStack(NarrowRegistry.PIPE.get()));
+        scene.idle(20);
+        scene.world().modifyBlockEntityNBT(selection, NarrowBE.class, tag -> {
+            tag.put("Lane1",lane(1,Direction.Axis.X,false));
+            tag.getCompound("Lane0").putInt("Mask",NarrowBE.bit(Direction.SOUTH)|NarrowBE.bit(Direction.EAST));
+        });
+        PonderText.caption(scene,side,LANG + "elbow",110);
+        scene.world().modifyBlockEntityNBT(selection, NarrowBE.class, tag -> {
+            tag.remove("Lane1");
+            tag.put("Lane0",lane(0,Direction.Axis.Z,false));
+        });
+        PonderText.caption(scene,side,LANG + "straighten",90);
         scene.world().modifyBlockEntityNBT(selection, NarrowBE.class, tag -> {
             for (int i=0;i<8;i++) tag.put("Lane"+i,lane(i,Direction.Axis.Z,false));
         });

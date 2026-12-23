@@ -50,6 +50,11 @@ public class NarrowBlock extends KineticBlock implements IBE<NarrowBE> {
         return defaultBlockState().setValue(AXIS, shaft);
     }
 
+    @Override public void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, BlockPos from, boolean moving) {
+        super.neighborChanged(state,level,pos,block,from,moving);
+        if (!level.isClientSide && level.getBlockEntity(pos) instanceof NarrowBE be) be.neighborTopologyChanged();
+    }
+
     @Override public Direction.Axis getRotationAxis(BlockState state) { return state.getValue(AXIS); }
 
     @Override public boolean hasShaftTowards(LevelReader level, BlockPos pos, BlockState state, Direction face) {

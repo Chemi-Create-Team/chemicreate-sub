@@ -17,6 +17,7 @@ import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
 public class NarrowBE extends KineticBlockEntity {
     private final int[] masks = new int[8];
     private final int[] corners = new int[8];
+    private final int[] autoStraight = new int[8];
     private final boolean[] pumps = new boolean[8];
     private final boolean[] reversals = new boolean[8];
     public final FluidTank[] tanks = new FluidTank[8];
@@ -164,6 +165,7 @@ public class NarrowBE extends KineticBlockEntity {
         corners[i] = corner;
         masks[i] = mask;
         pumps[i] = pump;
+        autoStraight[i] = !pump && isStraight(mask) ? mask : 0;
         reversals[i] = false;
         topologyChanged();
         return true;
@@ -182,6 +184,7 @@ public class NarrowBE extends KineticBlockEntity {
         } while (next != masks[i] && !valid(i, corners[i], next, false));
         if (next != masks[i]) {
             masks[i] = next;
+            autoStraight[i] = 0;
             topologyChanged();
         }
     }
@@ -210,6 +213,7 @@ public class NarrowBE extends KineticBlockEntity {
         if (stack.isEmpty()) return stack;
         disconnect(i);
         masks[i] = 0;
+        autoStraight[i] = 0;
         corners[i] = 0;
         pumps[i] = false;
         legacy[i] = false;
@@ -219,9 +223,95 @@ public class NarrowBE extends KineticBlockEntity {
         return stack;
     }
 
+    private static boolean isStraight(int mask) {
+        for (Direction.Axis axis : Direction.Axis.values())
+            if (mask == straight(axis)) return true;
+        return false;
+    }
+
+    private boolean reciprocal(int slot, Direction face, boolean straightOnly) {
+        if (outer(corner(slot),face)) {
+            BlockPos pos = worldPosition.relative(face);
+            if (!level.hasChunkAt(pos)) return false;
+            if (!(level.getBlockEntity(pos) instanceof NarrowBE other)) return false;
+            int peer = NarrowFlow.peer(other,corner(slot),face);
+            return peer>=0 && (!straightOnly || other.straightPort(peer,face.getOpposite()));
+        }
+        int adjacent = corner(slot) ^ axisBit(face.getAxis());
+        for (int j=0;j<CELLS;j++)
+            if (occupied(j) && corner(j)==adjacent && !boundary(j,face.getOpposite())
+                && NarrowFlow.open(this,j,face.getOpposite())
+                && (!straightOnly || straightPort(j,face.getOpposite()))) return true;
+        return false;
+    }
+
+    private boolean straightPort(int slot, Direction face) {
+        return (autoStraight[slot]!=0 ? autoStraight[slot] : mask(slot)) == straight(face.getAxis());
+    }
+
+    private boolean connectedLeg(int slot, Direction face) {
+        if (reciprocal(slot,face,false)) return true;
+        if (!outer(corner(slot),face)) return false;
+        BlockPos pos = worldPosition.relative(face);
+        if (!level.hasChunkAt(pos) || level.getBlockEntity(pos) instanceof NarrowBE) return false;
+        for (int j=0;j<CELLS;j++)
+            if (j!=slot && occupied(j) && boundary(j,face)) return false;
+        return level.getCapability(net.neoforged.neoforge.capabilities.Capabilities.FluidHandler.BLOCK,pos,face.getOpposite())!=null;
+    }
+
+    private int automaticMask(int slot) {
+        int base = autoStraight[slot];
+        int legs = 0, side = 0, outside = 0;
+        for (Direction face : Direction.values()) {
+            int bit = bit(face);
+            if ((base & bit)!=0) {
+                if (connectedLeg(slot,face)) legs |= bit;
+                if (outer(corner(slot),face)) outside = bit;
+            } else if (reciprocal(slot,face,true)) {
+                side |= bit;
+            }
+        }
+        int retainedSide = masks[slot] & ~base & side;
+        if (retainedSide!=0) {
+            int retainedLeg = masks[slot] & base;
+            if ((retainedLeg & legs)!=0 || legs==0) return masks[slot];
+            return retainedSide | legs;
+        }
+        if (Integer.bitCount(legs)>1 || Integer.bitCount(side)!=1) return base;
+        return side | (legs==0 ? outside : legs);
+    }
+
+    private boolean refreshAutomaticMasks() {
+        boolean changed = false;
+        // A change to a later cell can expose an earlier cell's former connection.
+        for (int pass=0;pass<CELLS;pass++) {
+            boolean updated = false;
+            for (int i=0;i<CELLS;i++) {
+                if (autoStraight[i]==0 || pump(i) || legacy[i]) continue;
+                int next = automaticMask(i);
+                if (next==masks[i]) continue;
+                masks[i] = next;
+                updated = true;
+            }
+            if (!updated) break;
+            changed = true;
+        }
+        return changed;
+    }
+
+    void neighborTopologyChanged() {
+        if (level!=null && !level.isClientSide && refreshAutomaticMasks()) publishTopology();
+    }
+
     private void topologyChanged() {
         setChanged();
         if (level == null || level.isClientSide) return;
+        refreshAutomaticMasks();
+        publishTopology();
+    }
+
+    private void publishTopology() {
+        setChanged();
         level.invalidateCapabilities(worldPosition);
         level.updateNeighborsAt(worldPosition, getBlockState().getBlock());
         sendData();
@@ -281,6 +371,7 @@ public class NarrowBE extends KineticBlockEntity {
             CompoundTag lane = new CompoundTag();
             lane.putInt("Mask", masks[i]);
             lane.putInt("Corner", corners[i]);
+            lane.putInt("AutoStraight", autoStraight[i]);
             lane.putBoolean("Pump", pumps[i]);
             lane.putBoolean("Legacy",legacy[i]);
             lane.putBoolean("Reversed", reversals[i]);
@@ -298,6 +389,8 @@ public class NarrowBE extends KineticBlockEntity {
             corners[i] = lane.getInt("Corner") & 7;
             pumps[i] = lane.getBoolean("Pump");
             legacy[i] = lane.getBoolean("Legacy");
+            int base = lane.contains("AutoStraight") ? lane.getInt("AutoStraight") : masks[i];
+            autoStraight[i] = !pumps[i] && !legacy[i] && isStraight(base) ? base : 0;
             groups[i] = i;
             reversals[i] = lane.getBoolean("Reversed");
             tanks[i].setFluid(FluidStack.EMPTY);
@@ -316,6 +409,7 @@ public class NarrowBE extends KineticBlockEntity {
                 if (valid) System.arraycopy(saved,0,groups,0,CELLS);
             }
         } else {
+            java.util.Arrays.fill(autoStraight,0);
             migrate(tag);
         }
         loading = false;

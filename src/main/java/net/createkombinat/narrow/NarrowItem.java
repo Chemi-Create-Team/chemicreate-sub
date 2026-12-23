@@ -41,9 +41,33 @@ public class NarrowItem extends BlockItem {
 
     static Direction.Axis placementAxis(BlockPlaceContext context) {
         Direction.Axis face = context.getClickedFace().getAxis();
-        if (context.getLevel().getBlockEntity(context.getClickedPos().relative(context.getClickedFace().getOpposite())) instanceof NarrowBE)
+        if (context.getLevel().getBlockEntity(context.getClickedPos().relative(context.getClickedFace().getOpposite())) instanceof NarrowBE source) {
+            int lane = NarrowBlock.targeted(source,context.getClickLocation());
+            if (lane>=0 && !extension(source,lane,context.getClickedFace(),context.getClickLocation())
+                && parallelPlacement(context)) return straightAxis(source,lane,face);
             return face;
+        }
         return face == Direction.Axis.Y && context.getPlayer() != null ? context.getNearestLookingDirection().getAxis() : face;
+    }
+
+    private static boolean parallelPlacement(UseOnContext context) {
+        return context.getItemInHand().getItem() instanceof NarrowItem item && item.pump
+            || context.getPlayer()!=null && context.getPlayer().isShiftKeyDown();
+    }
+
+    private static Direction.Axis straightAxis(NarrowBE source, int lane, Direction.Axis fallback) {
+        for (Direction.Axis candidate : Direction.Axis.values())
+            if (source.mask(lane)==NarrowBE.straight(candidate)) return candidate;
+        return fallback;
+    }
+
+    private static boolean extension(NarrowBE source, int lane, Direction face, Vec3 location) {
+        BlockPos pos = source.getBlockPos();
+        int axisBit = NarrowBE.axisBit(face.getAxis());
+        double local = face.getAxis().choose(location.x-pos.getX(),location.y-pos.getY(),location.z-pos.getZ());
+        double center = (source.corner(lane) & axisBit)==0 ? .25 : .75;
+        double end = center + face.getAxisDirection().getStep()*source.length(lane,face)/16.0;
+        return NarrowFlow.open(source,lane,face) && Math.abs(local-end)<.002;
     }
 
     @Override public InteractionResult useOn(UseOnContext context) {
@@ -60,13 +84,8 @@ public class NarrowItem extends BlockItem {
             if (lane >= 0) {
                 int c = source.corner(lane);
                 int axisBit = NarrowBE.axisBit(face.getAxis());
-                double local = face.getAxis().choose(location.x-clicked.getX(),location.y-clicked.getY(),location.z-clicked.getZ());
-                double center = (c & axisBit)==0 ? .25 : .75;
-                double end = center + face.getAxisDirection().getStep()*source.length(lane,face)/16.0;
-                boolean extension = NarrowFlow.open(source,lane,face) && Math.abs(local-end)<.002;
-                if (extension) axis = face.getAxis();
-                else for (Direction.Axis candidate : Direction.Axis.values())
-                    if (source.mask(lane) == NarrowBE.straight(candidate)) axis = candidate;
+                boolean extension = extension(source,lane,face,location);
+                axis = extension || !parallelPlacement(context) ? face.getAxis() : straightAxis(source,lane,axis);
                 boolean across = extension ? source.boundary(lane,face) : NarrowBE.outer(c,face);
                 target = across ? clicked.relative(face) : clicked;
                 corner = c ^ axisBit;

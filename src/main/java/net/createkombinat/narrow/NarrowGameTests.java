@@ -425,6 +425,145 @@ public class NarrowGameTests {
     }
 
     @GameTest(template="test_fractionation")
+    public static void automaticElbowsBothOrdersInsideBlock(GameTestHelper h) {
+        for (boolean reverse : new boolean[]{false,true}) {
+            var be = pipe(h,reverse ? 4 : 2,3);
+            int ew = NarrowBE.straight(Direction.Axis.X);
+            int bend = NarrowBE.bit(Direction.NORTH)|NarrowBE.bit(Direction.EAST);
+            be.install(2,4,NS,false);
+            if (reverse) be.install(1,1,ew,false);
+            be.install(0,0,NS,false);
+            if (!reverse) be.install(1,1,ew,false);
+            h.assertTrue(be.mask(0)==(NarrowBE.bit(Direction.SOUTH)|NarrowBE.bit(Direction.EAST)), "Preserve connected south leg");
+            h.assertTrue(NarrowFlow.internalPeer(be,0,Direction.EAST)==1 && NarrowFlow.internalPeer(be,0,Direction.SOUTH)==2,"Both elbow legs route");
+            h.assertTrue(be.mask(1)==ew && be.mask(2)==NS,"Other lanes stay straight");
+            be.install(3,2,NarrowBE.straight(Direction.Axis.Y),false);
+            h.assertTrue(be.mask(0)==(NarrowBE.bit(Direction.SOUTH)|NarrowBE.bit(Direction.EAST)),"Additional side contact preserves existing elbow");
+            be.removeLane(3);
+            var saved = be.saveWithoutMetadata(h.getLevel().registryAccess());
+            be.loadWithComponents(saved,h.getLevel().registryAccess());
+            be.removeLane(1);
+            h.assertTrue(be.mask(0)==NS,"Removal after save restores straight");
+            be.removeLane(2);
+            be.install(1,1,ew,false);
+            h.assertTrue(be.mask(0)==bend,"Unconnected elbow retains outward leg");
+            be.cycle(0);
+            int manual = be.mask(0);
+            var manualSave = be.saveWithoutMetadata(h.getLevel().registryAccess());
+            be.loadWithComponents(manualSave,h.getLevel().registryAccess());
+            be.removeLane(1);
+            be.install(1,1,ew,false);
+            h.assertTrue(be.mask(0)==manual,"Manual mask is preserved");
+        }
+        h.succeed();
+    }
+
+    @GameTest(template="test_fractionation")
+    public static void automaticElbowsAcrossBlocksAndNoTee(GameTestHelper h) {
+        for (boolean reverse : new boolean[]{false,true}) {
+            int z = reverse ? 4 : 2;
+            var be = pipe(h,3,z);
+            var side = pipe(h,4,z);
+            var leg = pipe(h,3,z-1);
+            int ew = NarrowBE.straight(Direction.Axis.X);
+            leg.install(0,5,NS,false);
+            if (reverse) side.install(0,0,ew,false);
+            be.install(0,1,NS,false);
+            if (!reverse) side.install(0,0,ew,false);
+            h.assertTrue(be.mask(0)==(NarrowBE.bit(Direction.NORTH)|NarrowBE.bit(Direction.EAST)),"Across-block elbow");
+            h.assertTrue(NarrowFlow.peer(side,1,Direction.EAST)==0 && NarrowFlow.peer(leg,1,Direction.NORTH)==0,"Across-block peers");
+            h.getLevel().removeBlock(side.getBlockPos(),false);
+            h.assertTrue(be.mask(0)==NS,"Whole-block removal restores");
+            be.install(1,5,NS,false);
+            side = pipe(h,4,z);
+            side.install(0,0,ew,false);
+            h.assertTrue(be.mask(0)==NS && be.mask(1)==NS,"Connected straight run does not form tee");
+        }
+        h.succeed();
+    }
+
+    @GameTest(template="test_fractionation")
+    public static void sidewaysClickAcrossEmptyBlockAndParallelPlacement(GameTestHelper h) {
+        var be = pipe(h,3,3);
+        be.install(0,1,NS,false);
+        be.install(1,3,NS,false);
+        var player = h.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+        var hand = net.minecraft.world.InteractionHand.MAIN_HAND;
+        var stack = new net.minecraft.world.item.ItemStack(NarrowRegistry.PIPE.get(),2);
+        player.setItemInHand(hand,stack);
+        var pos = be.getBlockPos();
+        var hit = new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atLowerCornerOf(pos).add(.875,.25,.25),Direction.EAST,pos,false);
+        h.assertTrue(stack.useOn(new net.minecraft.world.item.context.UseOnContext(player,hand,hit)).consumesAction(),"Place side into empty block");
+        var side = (NarrowBE)h.getLevel().getBlockEntity(pos.east());
+        h.assertTrue(side!=null && NarrowFlow.peer(side,1,Direction.EAST)>=0
+            && be.mask(0)==(NarrowBE.bit(Direction.NORTH)|NarrowBE.bit(Direction.EAST)),"Across empty block placement bends");
+        player.setShiftKeyDown(true);
+        hit = new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atLowerCornerOf(pos).add(.875,.75,.25),Direction.EAST,pos,false);
+        h.assertTrue(stack.useOn(new net.minecraft.world.item.context.UseOnContext(player,hand,hit)).consumesAction(),"Sneak-side places parallel");
+        h.assertTrue(be.mask(1)==NS && NarrowFlow.peer(side,3,Direction.EAST)<0 && stack.isEmpty(),"Parallel paths isolated");
+        h.succeed();
+    }
+
+    @GameTest(template="test_fractionation")
+    public static void sidewaysClickAndAutomaticFlow(GameTestHelper h) {
+        var be = pipe(h,3,2);
+        var pump = pipe(h,3,3);
+        be.install(0,5,NS,false);
+        pump.install(0,1,NS,true);
+        var player = h.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+        var hand = net.minecraft.world.InteractionHand.MAIN_HAND;
+        var stack = new net.minecraft.world.item.ItemStack(NarrowRegistry.PIPE.get(),1);
+        player.setItemInHand(hand,stack);
+        var pos = be.getBlockPos();
+        var hit = new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atLowerCornerOf(pos).add(.625,.25,.75),Direction.WEST,pos,false);
+        h.assertTrue(stack.useOn(new net.minecraft.world.item.context.UseOnContext(player,hand,hit)).consumesAction(),"Side click places perpendicular pipe");
+        int peer = NarrowFlow.internalPeer(be,0,Direction.WEST);
+        h.assertTrue(peer>=0 && be.mask(0)==(NarrowBE.bit(Direction.SOUTH)|NarrowBE.bit(Direction.WEST)),"Automatic side-click elbow retains pump leg");
+        be.install(7,7,NS,false);
+        be.tanks[peer].fill(new FluidStack(Fluids.WATER,100),EXECUTE);
+        be.tanks[7].fill(new FluidStack(Fluids.LAVA,100),EXECUTE);
+        drive(pump,0,64);
+        NarrowFlow.pump(pump,0);
+        h.assertTrue(pump.mask(0)==NS && pump.tanks[0].getFluid().is(Fluids.WATER)
+            && pump.tanks[0].getFluidAmount()==32 && be.tanks[peer].getFluidAmount()==68
+            && be.tanks[7].getFluidAmount()==100,"Powered flow follows elbow and isolates parallel cell");
+        h.succeed();
+    }
+
+    @GameTest(template="test_fractionation")
+    public static void automaticElbowPumpsBetweenCreateTanks(GameTestHelper h) {
+        var pipe = pipe(h,3,2);
+        var pump = pipe(h,3,3);
+        pipe.install(0,5,NS,false);
+        pipe.install(1,4,NarrowBE.straight(Direction.Axis.X),false);
+        pump.install(0,1,NS,true);
+        var center = new BlockPos(3,2,3);
+        var shaft = com.simibubi.create.AllBlocks.SHAFT.getDefaultState().setValue(NarrowBlock.AXIS,Direction.Axis.Z);
+        var motor = com.simibubi.create.AllBlocks.CREATIVE_MOTOR.getDefaultState()
+            .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING,Direction.SOUTH);
+        h.setBlock(center.east(),shaft);
+        h.setBlock(center.east().north(),motor);
+        var source = center.north().west();
+        var sink = center.south();
+        h.setBlock(source,com.simibubi.create.AllBlocks.FLUID_TANK.get());
+        h.setBlock(sink,com.simibubi.create.AllBlocks.FLUID_TANK.get());
+        h.runAfterDelay(12,()->{
+            float speed = NarrowDrive.speed(pump,0);
+            h.assertTrue(speed!=0 && pipe.mask(0)==(NarrowBE.bit(Direction.SOUTH)|NarrowBE.bit(Direction.WEST)),"Real motor and elbow");
+            if (speed<0) pump.cycle(0);
+            var cap = net.neoforged.neoforge.capabilities.Capabilities.FluidHandler.BLOCK;
+            var from = h.getLevel().getCapability(cap,h.absolutePos(source),Direction.EAST);
+            var to = h.getLevel().getCapability(cap,h.absolutePos(sink),Direction.NORTH);
+            h.assertTrue(from!=null && to!=null && from.fill(new FluidStack(Fluids.WATER,1000),EXECUTE)==1000,"Fill source");
+            h.runAfterDelay(20,()->{
+                int sent = to.getFluidInTank(0).getAmount();
+                h.assertTrue(sent>0 && sent+from.getFluidInTank(0).getAmount()+pump.tanks[0].getFluidAmount()==1000,"Tick-driven transfer through automatic elbow conserves fluid");
+                h.succeed();
+            });
+        });
+    }
+
+    @GameTest(template="test_fractionation")
     public static void migrateFullPipesAndManualGroups(GameTestHelper h) {
         var be = pipe(h,3,3);
         var lookup = h.getLevel().registryAccess();
