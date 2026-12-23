@@ -1,63 +1,243 @@
 {
   "variants": {
-    "facing=north,section=bottom": {
+    "facing=north,left=false,right=false,section=bottom": {
       "model": "create_kombinat:block/direct_contact_cooler/bottom"
     },
-    "facing=north,section=inlet": {
+    "facing=east,left=false,right=false,section=bottom": {
+      "model": "create_kombinat:block/direct_contact_cooler/bottom",
+      "y": 90
+    },
+    "facing=south,left=false,right=false,section=bottom": {
+      "model": "create_kombinat:block/direct_contact_cooler/bottom",
+      "y": 180
+    },
+    "facing=west,left=false,right=false,section=bottom": {
+      "model": "create_kombinat:block/direct_contact_cooler/bottom",
+      "y": 270
+    },
+    "facing=north,left=false,right=true,section=bottom": {
+      "model": "create_kombinat:block/direct_contact_cooler/bottom_right"
+    },
+    "facing=east,left=false,right=true,section=bottom": {
+      "model": "create_kombinat:block/direct_contact_cooler/bottom_right",
+      "y": 90
+    },
+    "facing=south,left=false,right=true,section=bottom": {
+      "model": "create_kombinat:block/direct_contact_cooler/bottom_right",
+      "y": 180
+    },
+    "facing=west,left=false,right=true,section=bottom": {
+      "model": "create_kombinat:block/direct_contact_cooler/bottom_right",
+      "y": 270
+    },
+    "facing=north,left=true,right=false,section=bottom": {
+      "model": "create_kombinat:block/direct_contact_cooler/bottom_left"
+    },
+    "facing=east,left=true,right=false,section=bottom": {
+      "model": "create_kombinat:block/direct_contact_cooler/bottom_left",
+      "y": 90
+    },
+    "facing=south,left=true,right=false,section=bottom": {
+      "model": "create_kombinat:block/direct_contact_cooler/bottom_left",
+      "y": 180
+    },
+    "facing=west,left=true,right=false,section=bottom": {
+      "model": "create_kombinat:block/direct_contact_cooler/bottom_left",
+      "y": 270
+    },
+    "facing=north,left=true,right=true,section=bottom": {
+      "model": "create_kombinat:block/direct_contact_cooler/bottom_left_right"
+    },
+    "facing=east,left=true,right=true,section=bottom": {
+      "model": "create_kombinat:block/direct_contact_cooler/bottom_left_right",
+      "y": 90
+    },
+    "facing=south,left=true,right=true,section=bottom": {
+      "model": "create_kombinat:block/direct_contact_cooler/bottom_left_right",
+      "y": 180
+    },
+    "facing=west,left=true,right=true,section=bottom": {
+      "model": "create_kombinat:block/direct_contact_cooler/bottom_left_right",
+      "y": 270
+    },
+    "facing=north,left=false,right=false,section=inlet": {
       "model": "create_kombinat:block/direct_contact_cooler/inlet"
     },
-    "facing=north,section=middle": {
+    "facing=east,left=false,right=false,section=inlet": {
+      "model": "create_kombinat:block/direct_contact_cooler/inlet",
+      "y": 90
+    },
+    "facing=south,left=false,right=false,section=inlet": {
+      "model": "create_kombinat:block/direct_contact_cooler/inlet",
+      "y": 180
+    },
+    "facing=west,left=false,right=false,section=inlet": {
+      "model": "create_kombinat:block/direct_contact_cooler/inlet",
+      "y": 270
+    },
+    "facing=north,left=false,right=true,section=inlet": {
+      "model": "create_kombinat:block/direct_contact_cooler/inlet_right"
+    },
+    "facing=east,left=false,right=true,section=inlet": {
+      "model": "create_kombinat:block/direct_contact_cooler/inlet_right",
+      "y": 90
+    },
+    "facing=south,left=false,right=true,section=inlet": {
+      "model": "create_kombinat:block/direct_contact_cooler/inlet_right",
+      "y": 180
+    },
+    "facing=west,left=false,right=true,section=inlet": {
+      "model": "create_kombinat:block/direct_contact_cooler/inlet_right",
+      "y": 270
+    },
+    "facing=north,left=true,right=false,section=inlet": {
+      "model": "create_kombinat:block/direct_contact_cooler/inlet_left"
+    },
+    "facing=east,left=true,right=false,section=inlet": {
+      "model": "create_kombinat:block/direct_contact_cooler/inlet_left",
+      "y": 90
+    },
+    "facing=south,left=true,right=false,section=inlet": {
+      "model": "create_kombinat:block/direct_contact_cooler/inlet_left",
+      "y": 180
+    },
+    "facing=west,left=true,right=false,section=inlet": {
+      "model": "create_kombinat:block/direct_contact_cooler/inlet_left",
+      "y": 270
+    },
+    "facing=north,left=true,right=true,section=inlet": {
+      "model": "create_kombinat:block/direct_contact_cooler/inlet_left_right"
+    },
+    "facing=east,left=true,right=true,section=inlet": {
+      "model": "create_kombinat:block/direct_contact_cooler/inlet_left_right",
+      "y": 90
+    },
+    "facing=south,left=true,right=true,section=inlet": {
+      "model": "create_kombinat:block/direct_contact_cooler/inlet_left_right",
+      "y": 180
+    },
+    "facing=west,left=true,right=true,section=inlet": {
+      "model": "create_kombinat:block/direct_contact_cooler/inlet_left_right",
+      "y": 270
+    },
+    "facing=north,left=false,right=false,section=middle": {
       "model": "create_kombinat:block/direct_contact_cooler/middle"
     },
-    "facing=north,section=top": {
+    "facing=east,left=false,right=false,section=middle": {
+      "model": "create_kombinat:block/direct_contact_cooler/middle",
+      "y": 90
+    },
+    "facing=south,left=false,right=false,section=middle": {
+      "model": "create_kombinat:block/direct_contact_cooler/middle",
+      "y": 180
+    },
+    "facing=west,left=false,right=false,section=middle": {
+      "model": "create_kombinat:block/direct_contact_cooler/middle",
+      "y": 270
+    },
+    "facing=north,left=false,right=true,section=middle": {
+      "model": "create_kombinat:block/direct_contact_cooler/middle_right"
+    },
+    "facing=east,left=false,right=true,section=middle": {
+      "model": "create_kombinat:block/direct_contact_cooler/middle_right",
+      "y": 90
+    },
+    "facing=south,left=false,right=true,section=middle": {
+      "model": "create_kombinat:block/direct_contact_cooler/middle_right",
+      "y": 180
+    },
+    "facing=west,left=false,right=true,section=middle": {
+      "model": "create_kombinat:block/direct_contact_cooler/middle_right",
+      "y": 270
+    },
+    "facing=north,left=true,right=false,section=middle": {
+      "model": "create_kombinat:block/direct_contact_cooler/middle_left"
+    },
+    "facing=east,left=true,right=false,section=middle": {
+      "model": "create_kombinat:block/direct_contact_cooler/middle_left",
+      "y": 90
+    },
+    "facing=south,left=true,right=false,section=middle": {
+      "model": "create_kombinat:block/direct_contact_cooler/middle_left",
+      "y": 180
+    },
+    "facing=west,left=true,right=false,section=middle": {
+      "model": "create_kombinat:block/direct_contact_cooler/middle_left",
+      "y": 270
+    },
+    "facing=north,left=true,right=true,section=middle": {
+      "model": "create_kombinat:block/direct_contact_cooler/middle_left_right"
+    },
+    "facing=east,left=true,right=true,section=middle": {
+      "model": "create_kombinat:block/direct_contact_cooler/middle_left_right",
+      "y": 90
+    },
+    "facing=south,left=true,right=true,section=middle": {
+      "model": "create_kombinat:block/direct_contact_cooler/middle_left_right",
+      "y": 180
+    },
+    "facing=west,left=true,right=true,section=middle": {
+      "model": "create_kombinat:block/direct_contact_cooler/middle_left_right",
+      "y": 270
+    },
+    "facing=north,left=false,right=false,section=top": {
       "model": "create_kombinat:block/direct_contact_cooler/top"
     },
-    "facing=east,section=bottom": {
-      "model": "create_kombinat:block/direct_contact_cooler/bottom",
-      "y": 90
-    },
-    "facing=east,section=inlet": {
-      "model": "create_kombinat:block/direct_contact_cooler/inlet",
-      "y": 90
-    },
-    "facing=east,section=middle": {
-      "model": "create_kombinat:block/direct_contact_cooler/middle",
-      "y": 90
-    },
-    "facing=east,section=top": {
+    "facing=east,left=false,right=false,section=top": {
       "model": "create_kombinat:block/direct_contact_cooler/top",
       "y": 90
     },
-    "facing=south,section=bottom": {
-      "model": "create_kombinat:block/direct_contact_cooler/bottom",
-      "y": 180
-    },
-    "facing=south,section=inlet": {
-      "model": "create_kombinat:block/direct_contact_cooler/inlet",
-      "y": 180
-    },
-    "facing=south,section=middle": {
-      "model": "create_kombinat:block/direct_contact_cooler/middle",
-      "y": 180
-    },
-    "facing=south,section=top": {
+    "facing=south,left=false,right=false,section=top": {
       "model": "create_kombinat:block/direct_contact_cooler/top",
       "y": 180
     },
-    "facing=west,section=bottom": {
-      "model": "create_kombinat:block/direct_contact_cooler/bottom",
-      "y": 270
-    },
-    "facing=west,section=inlet": {
-      "model": "create_kombinat:block/direct_contact_cooler/inlet",
-      "y": 270
-    },
-    "facing=west,section=middle": {
-      "model": "create_kombinat:block/direct_contact_cooler/middle",
-      "y": 270
-    },
-    "facing=west,section=top": {
+    "facing=west,left=false,right=false,section=top": {
       "model": "create_kombinat:block/direct_contact_cooler/top",
+      "y": 270
+    },
+    "facing=north,left=false,right=true,section=top": {
+      "model": "create_kombinat:block/direct_contact_cooler/top_right"
+    },
+    "facing=east,left=false,right=true,section=top": {
+      "model": "create_kombinat:block/direct_contact_cooler/top_right",
+      "y": 90
+    },
+    "facing=south,left=false,right=true,section=top": {
+      "model": "create_kombinat:block/direct_contact_cooler/top_right",
+      "y": 180
+    },
+    "facing=west,left=false,right=true,section=top": {
+      "model": "create_kombinat:block/direct_contact_cooler/top_right",
+      "y": 270
+    },
+    "facing=north,left=true,right=false,section=top": {
+      "model": "create_kombinat:block/direct_contact_cooler/top_left"
+    },
+    "facing=east,left=true,right=false,section=top": {
+      "model": "create_kombinat:block/direct_contact_cooler/top_left",
+      "y": 90
+    },
+    "facing=south,left=true,right=false,section=top": {
+      "model": "create_kombinat:block/direct_contact_cooler/top_left",
+      "y": 180
+    },
+    "facing=west,left=true,right=false,section=top": {
+      "model": "create_kombinat:block/direct_contact_cooler/top_left",
+      "y": 270
+    },
+    "facing=north,left=true,right=true,section=top": {
+      "model": "create_kombinat:block/direct_contact_cooler/top_left_right"
+    },
+    "facing=east,left=true,right=true,section=top": {
+      "model": "create_kombinat:block/direct_contact_cooler/top_left_right",
+      "y": 90
+    },
+    "facing=south,left=true,right=true,section=top": {
+      "model": "create_kombinat:block/direct_contact_cooler/top_left_right",
+      "y": 180
+    },
+    "facing=west,left=true,right=true,section=top": {
+      "model": "create_kombinat:block/direct_contact_cooler/top_left_right",
       "y": 270
     }
   }

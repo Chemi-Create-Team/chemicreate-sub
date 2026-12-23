@@ -50,9 +50,11 @@ public final class FinFanModels {
         for (var block : java.util.List.of(CEProcessBlocks.COOLER_RADIATOR.get(), CEProcessBlocks.OPEN_COOLING_RADIATOR.get())) {
             for (var state : block.getStateDefinition().getPossibleStates()) {
                 if (state.getValue(CoolerRadiatorBlock.SECTION) != CoolerRadiatorBlock.Section.NONE)
-                    event.getModels().computeIfPresent(BlockModelShaper.stateToModelLocation(state), (location, model) -> new CTModel(model, behaviour));
+                    event.getModels().computeIfPresent(BlockModelShaper.stateToModelLocation(state), (location, model) -> new CTModel(new WetTowerModel(model), behaviour));
             }
         }
+        for (var state : CEProcessBlocks.COOLING_FAN_SHROUD.get().getStateDefinition().getPossibleStates())
+            event.getModels().computeIfPresent(BlockModelShaper.stateToModelLocation(state), (location, model) -> new WetTowerModel(model));
         var cooler = new ForcedDraftPanels();
         for (var state : CEForcedDraftCooler.PART.get().getStateDefinition().getPossibleStates()) {
             if (state.getValue(ForcedDraftCoolerPartBlock.LAYER) >= 2)
@@ -113,8 +115,8 @@ public final class FinFanModels {
             var right = face.getCounterClockWise();
             int column = (state.getValue(CoolerRadiatorBlock.CELL_X) - 1) * right.getStepX()
                 + (state.getValue(CoolerRadiatorBlock.CELL_Z) - 1) * right.getStepZ();
-            context.left = column > -1;
-            context.right = column < 1;
+            context.left = column > -1 || CoolerRadiatorBlock.joinsShell(state, level.getBlockState(pos.relative(right.getOpposite())), right.getOpposite());
+            context.right = column < 1 || CoolerRadiatorBlock.joinsShell(state, level.getBlockState(pos.relative(right)), right);
             context.up = section != CoolerRadiatorBlock.Section.TOP;
             context.down = section != CoolerRadiatorBlock.Section.BOTTOM;
             return context;

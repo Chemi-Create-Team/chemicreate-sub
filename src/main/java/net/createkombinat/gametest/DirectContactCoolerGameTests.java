@@ -30,11 +30,70 @@ public final class DirectContactCoolerGameTests {
         var base = new BlockPos(3, 2, 3);
         stack(h, base, 4);
         var shell = h.getBlockState(base).getCollisionShape(h.getLevel(), h.absolutePos(base)).bounds();
-        h.assertTrue(shell.minX == -14./16 && shell.maxX == 30./16 && shell.minZ == -1, "Shell and front flange");
+        h.assertTrue(shell.minX == -15./16 && shell.maxX == 31./16 && shell.minZ == -1, "Shell and front flange");
         var roof = h.getBlockState(base.above(3)).getShape(h.getLevel(), h.absolutePos(base.above(3)));
         h.assertTrue(roof.toAabbs().stream().noneMatch(b -> b.maxY > 13./16 && b.minX < 0)
             && roof.bounds().maxY == 1, "Only the central cap reaches full height");
         h.succeed();
+    }
+
+    @GameTest(template = "test_fractionation")
+    public static void adjacentTowersJoinOnlyTheirShells(GameTestHelper h) {
+        var base = new BlockPos(3, 2, 3);
+        var right = base.east(3);
+        var further = right.east(3);
+        stack(h, base, 4);
+        stack(h, right, 4);
+        stack(h, further, 4);
+        for (int i = 0; i < 4; i++) {
+            expectShell(h, base.above(i), false, true);
+            expectShell(h, right.above(i), true, true);
+            expectShell(h, further.above(i), true, false);
+        }
+        var firstWater = port(h, base.above(3), Direction.NORTH);
+        var secondWater = port(h, right.above(3), Direction.NORTH);
+        h.assertTrue(firstWater.fill(new FluidStack(Fluids.WATER, 500), EXECUTE) == 500, "First tower accepts water");
+        h.assertTrue(secondWater.getFluidInTank(0).isEmpty(), "Joined shells retain independent tanks");
+        var joined = h.getBlockState(right).getCollisionShape(h.getLevel(), h.absolutePos(right)).bounds();
+        h.assertTrue(joined.minX == -1 && joined.maxX == 2, "Both sides extend to shared boundaries");
+
+        h.setBlock(right.above(3), Blocks.AIR);
+        expectShell(h, base.above(3), false, false);
+        expectShell(h, further.above(3), false, false);
+        expectShell(h, right.above(2), false, false);
+        expectShell(h, base.above(2), false, false);
+        expectShell(h, further.above(2), false, false);
+        expectShell(h, right, true, true);
+        h.setBlock(right.above(3), CEProcessBlocks.DIRECT_CONTACT_COOLER.get().defaultBlockState());
+        expectShell(h, right.above(3), true, true);
+        h.assertTrue(firstWater.getFluidInTank(0).getAmount() == 500, "Neighbour changes preserve water");
+        h.succeed();
+    }
+
+    @GameTest(template = "test_fractionation")
+    public static void joinsFollowFacingAndSpacing(GameTestHelper h) {
+        var base = new BlockPos(3, 2, 3);
+        var block = CEProcessBlocks.DIRECT_CONTACT_COOLER.get();
+        var east = block.defaultBlockState().setValue(DirectContactCoolerBlock.FACING, Direction.EAST);
+        h.setBlock(base, east);
+        h.setBlock(base.south(3), east);
+        h.setBlock(base.north(3), east.setValue(DirectContactCoolerBlock.FACING, Direction.WEST));
+        h.setBlock(base.east(3), east);
+        expectShell(h, base, false, true);
+        expectShell(h, base.south(3), true, false);
+        expectShell(h, base.north(3), false, false);
+        expectShell(h, base.east(3), false, false);
+        var shape = h.getBlockState(base).getCollisionShape(h.getLevel(), h.absolutePos(base)).bounds();
+        h.assertTrue(shape.minZ == -15./16 && shape.maxZ == 2, "Joined collision rotates with facing");
+        h.setBlock(base.south(3), Blocks.AIR);
+        expectShell(h, base, false, false);
+        h.succeed();
+    }
+
+    private static void expectShell(GameTestHelper h, BlockPos pos, boolean left, boolean right) {
+        var state = h.getBlockState(pos);
+        h.assertTrue(state.getValue(DirectContactCoolerBlock.LEFT) == left
+            && state.getValue(DirectContactCoolerBlock.RIGHT) == right, "Shell joins at " + pos + ": " + state);
     }
 
     private static void stack(GameTestHelper h, BlockPos base, int height) {

@@ -1,11 +1,12 @@
 """Block models and textures of the direct contact cooler (水洗冷却塔): a white-painted 3x3 tank shell (drawn from the centre cell,
-pixels -16..32 across, inset 2 px) stacked in sections, the stainless pressure vessel inside fully covered; only its nozzles show.
+pixels -16..32 across, inset 1 px) stacked in sections, the stainless pressure vessel inside fully covered; only its nozzles show.
 Sections (facing north, ports on the north face of the 3x3): bottom = hot water out, inlet = compressed gas in, middle = plain,
 top = cooling water in + cold gas out on the roof. No instruments are drawn on the shell.
 """
 import io
 import json
 import os
+import sys
 import zipfile
 from pathlib import Path
 from PIL import Image
@@ -14,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / 'src/main/resources/assets/create_kombinat'
 MOD = 'create_kombinat:'
 NAME = 'direct_contact_cooler'
-LO, HI = -14, 30                       # shell faces, 2 px inside the 3x3 so the ports end flush with it
+LO, HI = -15, 31                       # shell faces, 1 px inside the 3x3 so the ports end flush with it
 T = lambda n: MOD + 'block/' + NAME + '/' + n
 TEX = {n: T(n) for n in [p + c + r for p in ('side_', 'roof_') for c in 'lmr' for r in 'tmb'] + ['flange']}
 TEX.update({'steel': T('flange'), 'bore': 'minecraft:block/black_concrete', 'particle': T('side_mm')})
@@ -123,27 +124,35 @@ def all_faces(lo, hi, tex):
                   'west': face(tex, [0, 0, sz, sy]), 'up': face(tex, [0, 0, sx, sz]), 'down': face(tex, [0, 0, sx, sz])})
 
 
-def shell(top_y, roof, row):
-    """The four walls in tile-wide columns so Create's tank tiles map 1:1 (the tower reads as one connected Create tank):
-    row is the tile row, t/m/b for the top, middle and bottom sections; the outer columns keep their framed outer 14 px."""
-    cols = [(LO, 0), (0, 16), (16, HI)]
+def shell(top_y, roof, row, left, right):
+    """Extend the connected columns to the shared boundary and omit the interior wall."""
+    xcols = [(-16 if left else LO, 0), (0, 16), (16, 32 if right else HI)]
+    zcols = [(LO, 0), (0, 16), (16, HI)]
     h = top_y
+    x_tiles = ('m' if left else 'l', 'm', 'm' if right else 'r')
 
-    def uv(i, low_is_left):
-        col = 'lmr'[i] if low_is_left else 'rml'[i]           # the viewer's left column takes Create's left tile
-        w = cols[i][1] - cols[i][0]
-        u = 0 if col != 'r' else 16 - w
-        return face('side_' + col + row, [u, 0, u + w, h])
+    def uv(col, width):
+        u = 16 - width if col == 'r' else 0
+        return face('side_' + col + row, [u, 0, u + width, h])
 
-    for i, (a, b) in enumerate(cols):
-        cube((a, 0, LO), (b, h, HI), {'north': uv(i, False), 'south': uv(i, True)})
-        cube((LO, 0, a), (HI, h, b), {'west': uv(i, True), 'east': uv(i, False)})
+    for i, (a, b) in enumerate(xcols):
+        cube((a, 0, LO), (b, h, HI), {
+            'north': uv('rml'['lmr'.index(x_tiles[i])], b - a),
+            'south': uv(x_tiles[i], b - a)})
+    for i, (a, b) in enumerate(zcols):
+        faces = {}
+        if not left:
+            faces['west'] = uv('lmr'[i], b - a)
+        if not right:
+            faces['east'] = uv('rml'[i], b - a)
+        if faces:
+            cube((xcols[0][0], 0, a), (xcols[-1][1], h, b), faces)
     if roof:
-        # Create's 3x3 tank top: column by x (west to east), row by z (north to south), outer tiles keep their outer 14 px.
-        for i, (x0, x1) in enumerate(cols):
-            for j, (z0, z1) in enumerate(cols):
-                u, v = (2 if i == 2 else 0), (2 if j == 2 else 0)
-                f = face('roof_' + 'lmr'[i] + 'tmb'[j], [u, v, u + x1 - x0, v + z1 - z0])
+        for i, (x0, x1) in enumerate(xcols):
+            for j, (z0, z1) in enumerate(zcols):
+                u = 1 if x_tiles[i] == 'r' else 0
+                v = 1 if j == 2 else 0
+                f = face('roof_' + x_tiles[i] + 'tmb'[j], [u, v, u + x1 - x0, v + z1 - z0])
                 cube((x0, top_y - .01, z0), (x1, top_y, z1), {'up': f})
 
 
@@ -152,7 +161,7 @@ def port_north(y):
     cube((1, y - 7, LO - .5), (15, y + 7, LO), {'north': face('flange', [1, 1, 15, 15]), 'east': face('flange', [0, 0, .5, 14]), 'west': face('flange', [0, 0, .5, 14]), 'up': face('flange', [0, 0, 14, .5]), 'down': face('flange', [0, 0, 14, .5])})
     for (x0, x1), (y0, y1) in (((3, 5), (-5, 5)), ((11, 13), (-5, 5)), ((5, 11), (-5, -3)), ((5, 11), (3, 5))):
         all_faces((x0, y + y0, -16), (x1, y + y1, LO - .5), 'steel')
-    all_faces((5, y - 3, -15), (11, y + 3, LO - .5), 'bore')
+    all_faces((5, y - 3, -15.75), (11, y + 3, LO - .5), 'bore')
 
 
 def port_top(y):
@@ -162,20 +171,20 @@ def port_top(y):
     all_faces((5, y, 5), (11, 15, 11), 'bore')
 
 
-def section(kind):
+def section(kind, left=False, right=False):
     elements.clear()
     if kind == 'top':
-        shell(13, True, 't')
+        shell(13, True, 't', left, right)
         port_top(14)
         port_north(6)
     else:
-        shell(16, False, 'b' if kind == 'bottom' else 'm')
+        shell(16, False, 'b' if kind == 'bottom' else 'm', left, right)
         if kind == 'bottom':
             port_north(8)
         elif kind == 'inlet':
             port_north(8)
     if kind == 'bottom':
-        cube((LO, 0, LO), (HI, .01, HI), {'down': face('flange', [0, 0, 16, 16])})
+        cube((-16 if left else LO, 0, LO), (32 if right else HI, .01, HI), {'down': face('flange', [0, 0, 16, 16])})
     for e in elements:
         for v in e['from'] + e['to']:
             assert -16 <= v <= 32, e
@@ -200,18 +209,21 @@ def item_model():
 
 
 def main():
-    textures()
+    if '--models-only' not in sys.argv:
+        textures()
     folder = ASSETS / 'models/block' / NAME
     folder.mkdir(parents=True, exist_ok=True)
     kinds = ('bottom', 'inlet', 'middle', 'top')
-    for kind in kinds:
-        (folder / (kind + '.json')).write_text(json.dumps(section(kind), indent=1) + '\n')
     variants = {}
-    for facing, y in (('north', 0), ('east', 90), ('south', 180), ('west', 270)):
-        for kind in kinds:
-            v = {'model': MOD + 'block/' + NAME + '/' + kind}
-            if y: v['y'] = y
-            variants['facing=%s,section=%s' % (facing, kind)] = v
+    for kind in kinds:
+        for left in (False, True):
+            for right in (False, True):
+                name = kind + ('_left' if left else '') + ('_right' if right else '')
+                (folder / (name + '.json')).write_text(json.dumps(section(kind, left, right), indent=1) + '\n')
+                for facing, y in (('north', 0), ('east', 90), ('south', 180), ('west', 270)):
+                    v = {'model': MOD + 'block/' + NAME + '/' + name}
+                    if y: v['y'] = y
+                    variants['facing=%s,left=%s,right=%s,section=%s' % (facing, str(left).lower(), str(right).lower(), kind)] = v
     (ASSETS / 'blockstates' / (NAME + '.json')).write_text(json.dumps({'variants': variants}, indent=2) + '\n')
     (ASSETS / 'models/item' / (NAME + '.json')).write_text(json.dumps(item_model(), indent=2) + '\n')
 

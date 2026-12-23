@@ -55,6 +55,14 @@ def name(outer, bottom=True):
     return 'cell_' + (''.join(face[0] for face in SIDES if outer[face]) or 'inside') + ('' if bottom else '_upper')
 
 
+def surface(bounds, face, texture):
+    x, y, z, X, Y, Z = bounds
+    uv = {'north': [16-X,16-Y,16-x,16-y], 'south': [x,16-Y,X,16-y],
+          'west': [z,16-Y,Z,16-y], 'east': [16-Z,16-Y,16-z,16-y],
+          'up': [x,z,X,Z], 'down': [x,16-Z,X,16-z]}[face]
+    return {'faces': {face: {'uv': uv, 'texture': '#' + texture}}}
+
+
 def ladder():
     """Two rails and a rung every 4 px standing 1 px off the north face, as on the distillation column."""
     boxes = [([4, 0, -1, 6, 16, 0], 'rail'), ([10, 0, -1, 12, 16, 0], 'rail')] + [([6, y, -1, 10, y + 1, 0], 'rung') for y in (2, 6, 10, 14)]
@@ -326,10 +334,11 @@ def stirred_tank(state):
         tag.write_bytes((json.dumps(values, ensure_ascii=False, indent=2).replace('\n', newline) + newline).encode('utf-8'))
 
 
-# The formed 3x3 stirred tank is a regular octagon: shell apothem 24 px, 2 px walls, flat faces on the middle cells (each running 1.94 px
+# The formed 3x3 stirred tank is a regular octagon: shell apothem 22 px, 2 px walls, flat faces on the middle cells (each running 1.11 px
 # into the corner cells) and a diagonal across each corner cell. Corner models are drawn for the north-west cell and turned for the others.
 OCT_TAN = math.tan(math.pi / 8)
-OCT_EDGE = 24 - 24 * OCT_TAN          # where a flat face meets the diagonal, from the corner cell's outer edges
+OCT_RADIUS = 22
+OCT_EDGE = 24 - OCT_RADIUS * OCT_TAN          # where a flat face meets the diagonal, from the corner cell's outer edges
 CORNERS = (('north', 'west', 0), ('north', 'east', 90), ('south', 'east', 180), ('south', 'west', 270))
 
 
@@ -339,9 +348,9 @@ def r4(v): return round(v, 4)
 def corner_cell(bottom):
     """The north-west corner of the octagon: the diagonal wall, the two short ends of the flat faces and, in the bottom layer, the floor."""
     edge = r4(OCT_EDGE)
-    # The wall's middle line lies 1 px in from the outer diagonal x + z = OCT_EDGE; it runs the diagonal's full length.
-    c = r4((OCT_EDGE + math.sqrt(2)) / 2)
-    half = r4(24 * OCT_TAN)
+    # The wall's middle line lies 1 px in from the outer diagonal x + z = OCT_EDGE + 2; it runs the diagonal's full length.
+    c = r4((OCT_EDGE + 2 + math.sqrt(2)) / 2)
+    half = r4(OCT_RADIUS * OCT_TAN)
     def wall_faces(extra):
         faces = {'north': {'texture': '#side', 'uv': [0, 0, 16, 16]}, 'south': {'texture': '#inner'}, 'up': {'texture': '#rim'}}
         faces.update(extra)
@@ -349,15 +358,15 @@ def corner_cell(bottom):
     down = {}
     elements = [{'from': [r4(c - half), 0, r4(c - 1)], 'to': [r4(c + half), 16, r4(c + 1)], 'rotation': {'angle': 45, 'axis': 'y', 'origin': [c, 8, c]},
                  'faces': wall_faces(down)}]
-    # The flat faces' last 1.94 px: the panel's frame edge, so each face reads as its own framed plate.
-    elements.append({'from': [edge, 0, 0], 'to': [16, 16, 2], 'faces': {'north': {'texture': '#side', 'uv': [0, 0, r4(16 - edge), 16], 'cullface': 'north'},
+    # The flat faces' last 1.11 px: the panel's frame edge, so each face reads as its own framed plate.
+    elements.append({'from': [edge, 0, 2], 'to': [16, 16, 4], 'faces': {'north': {'texture': '#side', 'uv': [0, 0, r4(16 - edge), 16], 'cullface': 'north'},
         'south': {'texture': '#inner'}, 'up': {'texture': '#rim'}, **down}})
-    elements.append({'from': [0, 0, edge], 'to': [2, 16, 16], 'faces': {'west': {'texture': '#side', 'uv': [edge, 0, 16, 16], 'cullface': 'west'},
+    elements.append({'from': [2, 0, edge], 'to': [4, 16, 16], 'faces': {'west': {'texture': '#side', 'uv': [edge, 0, 16, 16], 'cullface': 'west'},
         'east': {'texture': '#inner'}, 'up': {'texture': '#rim'}, **down}})
     textures = {**TEXTURES, 'side': STIRRED, 'particle': STIRRED}
     model = {'parent': 'minecraft:block/block', 'textures': textures, 'elements': elements}
     if bottom:
-        polygon = [(edge, 0), (16, 0), (16, 16), (0, 16), (0, edge)]
+        polygon = [(edge, 2), (16, 2), (16, 16), (2, 16), (2, edge)]
         uv = lambda x, z: (x / 16, z / 16)
         faces = [horizontal_face(polygon, 2, 'floor', True, uv),
                  horizontal_face(polygon, 0, 'bottom', False, uv)]
@@ -367,7 +376,7 @@ def corner_cell(bottom):
 
 def diagonal_ladder():
     """The ladder of ladder() on the north-west diagonal, 1 px off its middle."""
-    o = r4(OCT_EDGE / 2)
+    o = r4((OCT_EDGE + 2) / 2)
     boxes = [([-4, 0, -1, -2, 16, 0], 'rail'), ([2, 0, -1, 4, 16, 0], 'rail')] + [([-2, y, -1, 2, y + 1, 0], 'rung') for y in (2, 6, 10, 14)]
     elements = []
     for b, t in boxes:
@@ -539,5 +548,6 @@ if __name__ == '__main__':
     internals()
     for bottom in (True, False):
         write(A / f'models/block/stirred_tank/corner{"" if bottom else "_upper"}.json', corner_cell(bottom))
+    write(A / 'models/block/stirred_tank/ladder_diagonal.json', diagonal_ladder())
     tank_icon(True)
     tank_icon(False)

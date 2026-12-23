@@ -85,6 +85,12 @@ public class DirectContactCoolerBlockEntity extends SmartBlockEntity implements 
     }
     private boolean accepts(ThermalFluidTank tank, FluidStack s) { return tank == gasIn ? FluidState.gas(s) : FluidState.liquidWater(s); }
 
+    @Override public void initialize() {
+        super.initialize();
+        if (level != null && !level.isClientSide && state().getBlock() instanceof DirectContactCoolerBlock cooler)
+            cooler.refreshShellAround(level, worldPosition, state().getValue(DirectContactCoolerBlock.FACING));
+    }
+
     @Override public void tick() {
         super.tick();
         if (level == null || level.isClientSide || state().getValue(DirectContactCoolerBlock.SECTION) != Section.TOP) return;

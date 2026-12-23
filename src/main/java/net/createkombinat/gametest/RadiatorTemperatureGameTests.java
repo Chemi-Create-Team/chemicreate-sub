@@ -479,6 +479,31 @@ public class RadiatorTemperatureGameTests {
     private static IFluidHandler cap(GameTestHelper h,BlockPos pos,Direction side) {
         return h.getLevel().getCapability(Capabilities.FluidHandler.BLOCK,h.absolutePos(pos),side);
     }
+    @GameTest(template="test_fractionation")
+    public static void wetTowerSidePanelsJoinAndSeparate(GameTestHelper h) {
+        var fan=new BlockPos(4,6,5);
+        var body=CEProcessBlocks.COOLER_RADIATOR.get();
+        var a=cell(h,fan,body);
+        var b=cell(h,fan.east(3),body);
+        var edge=fan.east().below(3);
+        for (int y=0;y<3;y++) for (int z=-1;z<=1;z++) {
+            var pos=edge.offset(0,y,z);
+            var left=h.getBlockState(pos);
+            var right=h.getBlockState(pos.east());
+            h.assertTrue(CoolerRadiatorBlock.joinsShell(left,right,Direction.EAST)
+                && CoolerRadiatorBlock.joinsShell(right,left,Direction.WEST),"Aligned side panels join in both directions");
+            h.assertTrue(!CoolerRadiatorBlock.joinsShell(left,right.setValue(CoolerRadiatorBlock.FACING,Direction.SOUTH),Direction.EAST),
+                "Reversed towers keep their side walls");
+        }
+        h.assertTrue(a.sumpCapacity()==RadiatorBlockEntity.SUMP_CAPACITY,"Side panels do not reroute existing pipes");
+        h.setBlock(fan.east(3),Blocks.AIR);
+        b.lazyTick();
+        a.lazyTick();
+        h.assertTrue(!CoolerRadiatorBlock.joinsShell(h.getBlockState(edge),h.getBlockState(edge.east()),Direction.EAST),
+            "The exposed side wall returns after disassembly");
+        h.succeed();
+    }
+
     /** Two towers front-to-back (A in front of B along north): the touching steel walls have no ports, the row shares tanks, sump and both fans. */
     private static void sharedRow(GameTestHelper h,Block body) {
         boolean open=body==CEProcessBlocks.OPEN_COOLING_RADIATOR.get();

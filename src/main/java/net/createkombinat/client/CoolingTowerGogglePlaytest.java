@@ -3,6 +3,9 @@ package net.createkombinat.client;
 import com.simibubi.create.AllItems;
 import java.util.List;
 import net.createkombinat.CreateKombinat;
+import net.createkombinat.block.CoolerRadiatorBlock;
+import net.createkombinat.block.StirredTankBlock;
+import net.createkombinat.registry.CETransport;
 import net.createkombinat.block.entity.RadiatorBlockEntity;
 import net.createkombinat.registry.CEProcessBlocks;
 import net.minecraft.client.CameraType;
@@ -112,10 +115,44 @@ public final class CoolingTowerGogglePlaytest {
             if (++lookTicks < LOOK_TICKS || frames < FRAME_COUNT) return;
             LOG.info("COOLING TOWER GOGGLE PASSED: {} at {}, {} HUD frames", tower(target), POSITIONS.get(target), frames);
             if (++target == POSITIONS.size()) {
+                for (int i = 0; i < POSITIONS.size(); i++) checkShell(mc, tower(i), POSITIONS.get(i).above(6));
+                for (var tank : List.of(CETransport.STIRRED_TANK.get(), CETransport.COVERED_STIRRED_TANK.get())) {
+                    var panel = tank.defaultBlockState().setValue(StirredTankBlock.DRIVE, true).setValue(StirredTankBlock.LADDER, false)
+                        .setValue(StirredTankBlock.SOUTH, false).setValue(StirredTankBlock.EAST, false).setValue(StirredTankBlock.WEST, false);
+                    var quads = mc.getBlockRenderer().getBlockModel(panel).getQuads(panel, Direction.NORTH,
+                        net.minecraft.util.RandomSource.create(42), net.neoforged.neoforge.client.model.data.ModelData.EMPTY, null);
+                    if (quads.isEmpty() || quads.stream().anyMatch(q -> Float.intBitsToFloat(q.getVertices()[2]) != 2f / 16))
+                        throw new IllegalStateException("Expected 2 px inset on " + tank);
+                }
                 phase = -1;
                 LOG.info("COOLING TOWER GOGGLE PLAYTEST PASSED");
                 mc.stop();
             } else lookAt(mc);
+        }
+    }
+
+    private static void checkShell(Minecraft mc, Block tower, BlockPos pos) {
+        var wall = tower.defaultBlockState().setValue(CoolerRadiatorBlock.SECTION, CoolerRadiatorBlock.Section.MIDDLE)
+            .setValue(CoolerRadiatorBlock.CELL_X, 2).setValue(CoolerRadiatorBlock.FACING, Direction.NORTH);
+        var model = mc.getBlockRenderer().getBlockModel(wall);
+        var original = mc.level.getBlockState(pos.east());
+        try {
+            for (boolean joined : new boolean[]{false, true, false}) {
+                mc.level.setBlock(pos.east(), joined ? wall.setValue(CoolerRadiatorBlock.CELL_X, 0) : original, Block.UPDATE_CLIENTS);
+                var data = model.getModelData(mc.level, pos, wall, net.neoforged.neoforge.client.model.data.ModelData.EMPTY);
+                var quads = model.getQuads(wall, null, net.minecraft.util.RandomSource.create(42), data, null);
+                if (joined && !quads.isEmpty()) throw new IllegalStateException("Shared louvers still rendered");
+                if (joined) continue;
+                float max = 0;
+                for (var quad : quads) {
+                    var vertices = quad.getVertices();
+                    for (int i = 0; i < vertices.length; i += vertices.length / 4)
+                        max = Math.max(max, Float.intBitsToFloat(vertices[i]) * 16);
+                }
+                if (max < 14.9f || max > 15.01f) throw new IllegalStateException("Unexpected outer louver extent " + max);
+            }
+        } finally {
+            mc.level.setBlock(pos.east(), original, Block.UPDATE_CLIENTS);
         }
     }
 

@@ -74,7 +74,7 @@ public class StirredTankBlock extends com.simibubi.create.content.kinetics.base.
     private static final float[] DISH_RADII = {7.1f, 11.2f, 14.1f, 15.6f, 17.1f, 18.2f, 19.1f, 19.8f, BORE_RADIUS};
 
     /** The stirred tank's shell: a regular octagon round the 3x3 with its flat faces on the tank's sides, measured by its apothem in pixels. */
-    public static final int SHELL_APOTHEM = 24;
+    public static final int SHELL_APOTHEM = 22;
 
     /** Distance from the tank's axis measured like the octagonal bore and shell: a point is inside one of apothem r when this is below r. */
     public static double octagonal(double x, double z) {
@@ -131,8 +131,8 @@ public class StirredTankBlock extends com.simibubi.create.content.kinetics.base.
                 int index = x * 3 + z;
                 VoxelShape shell = STIRRED_SHAPES[bottom][index];
                 STIRRED_SHAPES[2 + bottom][index] = addBoreWall(shell, x, z, 14, 16, 0).optimize();
-                if (x == 1) shell = Shapes.or(shell, Block.box(6, 14, 0, 10, 16, 16));
-                if (z == 1) shell = Shapes.or(shell, Block.box(0, 14, 6, 16, 16, 10));
+                if (x == 1) shell = Shapes.or(shell, Block.box(6, 14, z == 0 ? 2 : 0, 10, 16, z == 2 ? 14 : 16));
+                if (z == 1) shell = Shapes.or(shell, Block.box(x == 0 ? 2 : 0, 14, 6, x == 2 ? 14 : 16, 16, 10));
                 if (x == 1 && z == 1) shell = Shapes.or(shell, Block.box(3, 14, 3, 13, 16, 13));
                 STIRRED_SHAPES[4 + bottom][index] = shell.optimize();
             }
@@ -158,6 +158,7 @@ public class StirredTankBlock extends com.simibubi.create.content.kinetics.base.
     private static VoxelShape addBoreWall(VoxelShape shape, int cellX, int cellZ, int y, int top, float radius) {
         for (int z = 0; z < 16; z++) {
             double dz = cellZ * 16 + z + .5 - 24;
+            if (Math.abs(dz) >= SHELL_APOTHEM) continue;
             double half = radius <= 0 || Math.abs(dz) >= radius ? 0 : octagonHalf(radius, dz), outer = octagonHalf(SHELL_APOTHEM, dz);
             int shellLeft = Math.clamp((int) Math.round(24 - outer) - cellX * 16, 0, 16), shellRight = Math.clamp((int) Math.round(24 + outer) - cellX * 16, 0, 16);
             if (half == 0) {

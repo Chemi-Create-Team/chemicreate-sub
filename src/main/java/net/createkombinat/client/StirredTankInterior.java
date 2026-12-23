@@ -16,7 +16,7 @@ final class StirredTankInterior {
     static final float FLOOR = StirredTankBlock.DISH_FLOOR_HEIGHT, SHOULDER = StirredTankBlock.DISH_RIM_HEIGHT, CENTRE = 24;
     static final Direction[] WINDOW_FACES = {Direction.EAST, Direction.SOUTH, Direction.WEST, Direction.NORTH};
     private static final int SIDES = 32, PER_QUADRANT = SIDES / 4;
-    private static final float WINDOW_HALF = 4, SHELL_RADIUS = 22, SHELL_APOTHEM = 24, FLUID_INSET = .06f;
+    private static final float WINDOW_HALF = 4, SHELL_RADIUS = 22, SHELL_APOTHEM = StirredTankBlock.SHELL_APOTHEM, FLUID_INSET = .06f;
     private static final Ring[] DISH = new Ring[(int) (SHOULDER - FLOOR) + 1];
     private static final float[] ARC = arc();
 

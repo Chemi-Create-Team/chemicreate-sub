@@ -46,6 +46,12 @@ public class StirredTankGameTests {
         var root = root(h, BASE);
         h.assertTrue(root.getWidth() == 3 && root.getHeight() == StirredTankBlockEntity.STIRRED_MAX_HEIGHT && root(h, BASE.above(3)).getHeight() == 1, "A stirred tank stands at most three blocks high");
         h.assertTrue(root.bored() && root.openTop() && root.open() && root.stirred() && root.rotationSpeed()==0, "A 3x3 stirred tank has its open octagonal bore with an idle integral drive");
+        for (var side : Direction.Plane.HORIZONTAL) {
+            var pos = BASE.offset(1, 0, 1).relative(side);
+            var shape = h.getBlockState(pos).getShape(h.getLevel(), h.absolutePos(pos));
+            double inset = side.getAxisDirection() == Direction.AxisDirection.POSITIVE ? 1 - shape.max(side.getAxis()) : shape.min(side.getAxis());
+            h.assertTrue(inset == 2. / 16, "44 px stirred tank inset on " + side);
+        }
         var hub = BASE.offset(1, 2, 1);
         var target = h.getBlockState(hub).getShape(h.getLevel(), h.absolutePos(hub));
         h.assertTrue(target.max(Direction.Axis.Y, .5, .5) == 1, "The centre bearing can be targeted from above");

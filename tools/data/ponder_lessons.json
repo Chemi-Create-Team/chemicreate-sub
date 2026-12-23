@@ -40,9 +40,9 @@
     "zh_cn": "将待冷却流体泵入正面自下而上第三层的中央接口。"
   },
   "guide.module_cooling.step_0": {
-    "en_us": "Stack three 3×3 layers of the same radiator block. The closed type contains copper coils. The open type has a spray chamber.",
-    "ja_jp": "同じ種類の筐体を3×3で3段積みます。密閉式の内部には銅管コイルがあり、開放式は中が空いた散水室です。",
-    "zh_cn": "用同一种散热器方块叠三层，每层 3×3。闭式塔内是铜管盘管，开式塔内是空旷的喷淋室。"
+    "en_us": "Stack three 3×3 layers of the same radiator block. The closed type contains copper coils. The open type has a spray chamber. Align identical towers side by side at the same height and facing to join their shells.",
+    "ja_jp": "同じ種類の筐体を3×3で3段積みます。密閉式の内部には銅管コイルがあり、開放式は中が空いた散水室です。同じ種類の塔を向きと高さをそろえて左右に並べると、外装がつながります。",
+    "zh_cn": "用同一种散热器方块叠三层，每层 3×3。闭式塔内是铜管盘管，开式塔内是空旷的喷淋室。同种塔在同一高度并排放置、朝向一致时，外壳会自动相连。"
   },
   "guide.module_cooling_expansion.step_0": {
     "en_us": "Place two towers of the same type steel wall to steel wall, with their fronts facing the same way. The touching faces lose their ports and the row shares one input tank, one output tank and one spray sump. Every fan adds its cooling.",

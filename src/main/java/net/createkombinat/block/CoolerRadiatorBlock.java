@@ -34,6 +34,17 @@ public class CoolerRadiatorBlock extends KineticBlock implements IBE<net.createk
         super(properties);
         registerDefaultState(defaultBlockState().setValue(PORT,false).setValue(SECTION,Section.NONE).setValue(FACING,Direction.SOUTH).setValue(DRIVE,false).setValue(OUTLET,false).setValue(CELL_X,1).setValue(CELL_Z,1));
     }
+    /** Only matching edge cells of adjacent, aligned towers can share a skin. */
+    public static boolean joinsShell(BlockState state, BlockState other, Direction side) {
+        if (!other.is(state.getBlock()) || state.getValue(SECTION)==Section.NONE || state.getValue(SECTION)!=other.getValue(SECTION)) return false;
+        var front=state.getValue(FACING);
+        var facing=other.getValue(FACING);
+        // End ports can face backwards. Existing front-to-back rows already share their sump.
+        if (front.getAxis()!=facing.getAxis() || side.getAxis()!=front.getAxis() && front!=facing) return false;
+        return state.getValue(CELL_X)-other.getValue(CELL_X)==2*side.getStepX()
+            && state.getValue(CELL_Z)-other.getValue(CELL_Z)==2*side.getStepZ();
+    }
+
     @Override protected boolean skipRendering(BlockState state, BlockState adjacent, Direction face) {
         if (!adjacent.is(this) || state.getValue(SECTION)==Section.NONE || adjacent.getValue(SECTION)==Section.NONE)
             return false;
