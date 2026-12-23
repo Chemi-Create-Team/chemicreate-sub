@@ -49,20 +49,21 @@ final class VesselClientCheck {
                 if (vessel.getWidth() == 3 && layer == 0 && opening.box().minY < net.createkombinat.block.StirredTankBlock.DISH_RIM_HEIGHT / 16d)
                     throw new IllegalStateException("A window overlaps the tapered floor at " + cellPos);
                 openings++;
+                var box = profile.visualBox(opening.box());
                 int axis = opening.face().getAxis().ordinal(), u = axis == 0 ? 2 : 0;
                 for (int side = -1; side < 6; side++) for (var quad : model.getQuads(state, side < 0 ? null : Direction.values()[side], RandomSource.create(42), data, null)) {
                     if (quad.getDirection().getAxis() != opening.face().getAxis()) continue;
                     var vertices = quad.getVertices();int stride = vertices.length / 4;
                     float plane = Float.intBitsToFloat(vertices[axis]);
-                    double p0 = axis == 0 ? opening.box().minX : opening.box().minZ, p1 = axis == 0 ? opening.box().maxX : opening.box().maxZ;
+                    double p0 = axis == 0 ? box.minX : box.minZ, p1 = axis == 0 ? box.maxX : box.maxZ;
                     if (plane < p0 - 1e-5 || plane > p1 + 1e-5) continue;
                     float low = Float.POSITIVE_INFINITY, high = Float.NEGATIVE_INFINITY, bottom = low, top = high;
                     for (int i = 0; i < 4; i++) {
                         float along = Float.intBitsToFloat(vertices[i * stride + u]), y = Float.intBitsToFloat(vertices[i * stride + 1]);
                         low = Math.min(low, along);high = Math.max(high, along);bottom = Math.min(bottom, y);top = Math.max(top, y);
                     }
-                    double a = u == 0 ? opening.box().minX : opening.box().minZ, b = u == 0 ? opening.box().maxX : opening.box().maxZ;
-                    if (Math.min(high, b) - Math.max(low, a) > 1e-5 && Math.min(top, opening.box().maxY) - Math.max(bottom, opening.box().minY) > 1e-5)
+                    double a = u == 0 ? box.minX : box.minZ, b = u == 0 ? box.maxX : box.maxZ;
+                    if (Math.min(high, b) - Math.max(low, a) > 1e-5 && Math.min(top, box.maxY) - Math.max(bottom, box.minY) > 1e-5)
                         throw new IllegalStateException("Connected casing still covers the inspection window at " + cellPos);
                 }
             }

@@ -25,7 +25,7 @@ import net.neoforged.neoforge.client.model.data.ModelProperty;
 
 /** Cuts inspection windows and joins three-wide end plates without changing the sealed collision shape. */
 public class StirredTankWindowModel extends BakedModelWrapperWithData {
-    private static final ModelProperty<Profile> WINDOWS = new ModelProperty<>();
+    static final ModelProperty<Profile> WINDOWS = new ModelProperty<>();
     private static final Map<StirredTankBlockEntity, Profile> PROFILES = Collections.synchronizedMap(new WeakHashMap<>());
     private static final Profile EMPTY = new Profile(null, List.of());
     private static final float EPSILON = 1e-5f;
@@ -34,22 +34,30 @@ public class StirredTankWindowModel extends BakedModelWrapperWithData {
     public StirredTankWindowModel(BakedModel model) { super(model); }
 
     public record Opening(Direction face, AABB box) { }
-    private record Shape(BlockState state, int width, int height, int x, int y, int z) { }
-    public record Profile(Shape shape, List<Opening> openings) { }
+    record Shape(BlockState state, int width, int height, int x, int y, int z, boolean windows) { }
+    public record Profile(Shape shape, List<Opening> openings) {
+        public AABB visualBox(AABB box) {
+            if (shape == null || shape.width() != 3) return box;
+            float scale = StirredTankBlock.VISUAL_SCALE;
+            double x = (1.5 - shape.x()) * (1 - scale), y = -shape.y() * (1 - scale), z = (1.5 - shape.z()) * (1 - scale);
+            return new AABB(box.minX * scale + x, box.minY * scale + y, box.minZ * scale + z,
+                box.maxX * scale + x, box.maxY * scale + y, box.maxZ * scale + z);
+        }
+    }
 
     public static Profile profile(StirredTankBlockEntity be) {
         var owner = be.getControllerBE();
-        if (!be.windowsEnabled() || owner == null || be.getLevel() == null) return EMPTY;
+        if (owner == null || be.getLevel() == null) return EMPTY;
         int x = be.getBlockPos().getX() - owner.getBlockPos().getX(), y = be.getBlockPos().getY() - owner.getBlockPos().getY(), z = be.getBlockPos().getZ() - owner.getBlockPos().getZ();
         var previous = PROFILES.get(be);
-        if (previous != null) {
+        if (previous != null && previous.shape() != null) {
             var shape = previous.shape();
-            if (shape.state() == be.getBlockState() && shape.width() == owner.getWidth() && shape.height() == owner.getHeight() && shape.x() == x && shape.y() == y && shape.z() == z) return previous;
+            if (shape.state() == be.getBlockState() && shape.width() == owner.getWidth() && shape.height() == owner.getHeight() && shape.x() == x && shape.y() == y && shape.z() == z && shape.windows() == be.windowsEnabled()) return previous;
         }
-        var shape = new Shape(be.getBlockState(), owner.getWidth(), owner.getHeight(), x, y, z);
+        var shape = new Shape(be.getBlockState(), owner.getWidth(), owner.getHeight(), x, y, z, be.windowsEnabled());
         var openings = new ArrayList<Opening>();
         var block = (StirredTankBlock) shape.state().getBlock();
-        for (Direction face : Direction.Plane.HORIZONTAL) {
+        if (shape.windows()) for (Direction face : Direction.Plane.HORIZONTAL) {
             if (!shape.state().getValue(StirredTankBlock.wall(face)) || block.hasShaftTowards(be.getLevel(), be.getBlockPos(), shape.state(), face)) continue;
             int along = face.getAxis() == Direction.Axis.X ? shape.z() : shape.x();
             double low = Math.max(0, shape.width() * 8 - 4 - along * 16), high = Math.min(16, shape.width() * 8 + 4 - along * 16);
@@ -78,41 +86,34 @@ public class StirredTankWindowModel extends BakedModelWrapperWithData {
         if (state != null && state.getValue(StirredTankBlock.DRIVE)) {
             var capped = new ArrayList<BakedQuad>(quads.size());
             for (var quad : quads) {
-                // The 20 px bore lining already supplies the inner wall at this radius.
-                if (quad.getDirection().getAxis().isHorizontal() && quad.getSprite().contents().name().getPath().equals("block/stirred_tank/internal/lining")) continue;
                 if (quad.getDirection() == Direction.UP && Float.intBitsToFloat(quad.getVertices()[1]) == 1 && quad.getSprite().contents().name().equals(RIM)) continue;
                 capped.add(quad.getDirection() == Direction.DOWN && quad.getSprite().contents().name().equals(BOTTOM) ? retexture(quad, PlantTankModels.VESSEL_CAP.getOriginal()) : quad);
             }
             quads = capped;
         }
         Profile profile = data.get(WINDOWS);
-        if (profile != null) for (var opening : profile.openings()) {
+        if (profile == null || profile.shape() == null) return quads;
+        for (var opening : profile.openings()) {
             List<BakedQuad> clipped = new ArrayList<>();
             for (var quad : quads) subtract(quad, opening.box(), clipped);
             quads = clipped;
         }
-        if (state == null || !state.getValue(StirredTankBlock.DRIVE)) return quads;
-        // Corner meshes already meet the inset wall. Only straight panels share the square tank models.
-        Direction wall = null;
-        for (Direction face : Direction.Plane.HORIZONTAL) {
-            if (!state.getValue(StirredTankBlock.wall(face))) continue;
-            if (wall != null) return quads;
-            wall = face;
-        }
-        if (wall == null) return quads;
-        var panels = new ArrayList<BakedQuad>(quads.size());
-        int axis = wall.getAxis() == Direction.Axis.X ? 0 : 2;
-        int sign = wall.getAxisDirection().getStep();
+        if (state == null || !state.getValue(StirredTankBlock.DRIVE) || profile.shape().width() != 3) return quads;
+        var shape = profile.shape();
+        float scale = StirredTankBlock.VISUAL_SCALE;
+        float x = (1.5f - shape.x()) * (1 - scale), y = -shape.y() * (1 - scale), z = (1.5f - shape.z()) * (1 - scale);
+        var scaled = new ArrayList<BakedQuad>(quads.size());
         for (var quad : quads) {
             int[] vertices = quad.getVertices().clone();
-            for (int i = axis; i < vertices.length; i += vertices.length / 4) {
-                float at = Float.intBitsToFloat(vertices[i]);
-                if ((sign < 0 ? at : 1 - at) <= 2f / 16)
-                    vertices[i] = Float.floatToRawIntBits(at - sign * (24 - StirredTankBlock.SHELL_APOTHEM) / 16f);
+            int stride = vertices.length / 4;
+            for (int i = 0; i < vertices.length; i += stride) {
+                vertices[i] = Float.floatToRawIntBits(Float.intBitsToFloat(vertices[i]) * scale + x);
+                vertices[i + 1] = Float.floatToRawIntBits(Float.intBitsToFloat(vertices[i + 1]) * scale + y);
+                vertices[i + 2] = Float.floatToRawIntBits(Float.intBitsToFloat(vertices[i + 2]) * scale + z);
             }
-            panels.add(new BakedQuad(vertices, quad.getTintIndex(), quad.getDirection(), quad.getSprite(), quad.isShade()));
+            scaled.add(new BakedQuad(vertices, quad.getTintIndex(), quad.getDirection(), quad.getSprite(), quad.isShade()));
         }
-        return panels;
+        return scaled;
     }
 
     private static BakedQuad retexture(BakedQuad quad, TextureAtlasSprite sprite) {

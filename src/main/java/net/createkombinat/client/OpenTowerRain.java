@@ -56,8 +56,8 @@ public final class OpenTowerRain {
 
         var pos = tower.getBlockPos();
         var random = tower.getLevel().random;
-        double surface = pos.getY() + (4.55 + 2.1 * tower.sprayWaterAmount() / tower.sprayWaterCapacity()) / 16;
-        double nozzle = pos.getY() + NOZZLE_Y;
+        double surface = pos.getY() + WetTowerModel.SCALE * (4.55 + 2.1 * tower.sprayWaterAmount() / tower.sprayWaterCapacity()) / 16;
+        double nozzle = pos.getY() + WetTowerModel.SCALE * NOZZLE_Y;
         if (scene != null) {
             world = emitter.ponderWorld == null ? null : emitter.ponderWorld.get();
             if (world == null) {
@@ -68,8 +68,8 @@ public final class OpenTowerRain {
         for (int i = 0; i < count; i++) {
             int outlet = emitter.outlet;
             emitter.outlet = (outlet + 7) & 15; // Visit all 16 outlets before repeating, even at very low flow.
-            double x = pos.getX() + HEADER[outlet & 3] + (random.nextDouble() - .5) * .065;
-            double z = pos.getZ() + HEADER[outlet >> 2] + (random.nextDouble() - .5) * .065;
+            double x = pos.getX() + .5 + (HEADER[outlet & 3] - .5) * WetTowerModel.SCALE + (random.nextDouble() - .5) * .065;
+            double z = pos.getZ() + .5 + (HEADER[outlet >> 2] - .5) * WetTowerModel.SCALE + (random.nextDouble() - .5) * .065;
             Particle drop = CatnipClientServices.CLIENT_HOOKS.createParticleFromData(ParticleTypes.RAIN, world, x, nozzle, z, 0, 0, 0);
             if (drop == null) continue;
             drop.setParticleSpeed((random.nextDouble() - .5) * .055, -.035 - random.nextDouble() * .08, (random.nextDouble() - .5) * .055);

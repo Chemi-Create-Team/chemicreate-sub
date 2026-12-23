@@ -55,6 +55,8 @@ public final class FinFanModels {
         }
         for (var state : CEProcessBlocks.COOLING_FAN_SHROUD.get().getStateDefinition().getPossibleStates())
             event.getModels().computeIfPresent(BlockModelShaper.stateToModelLocation(state), (location, model) -> new WetTowerModel(model));
+        for (var state : CEProcessBlocks.COOLING_FAN.get().getStateDefinition().getPossibleStates())
+            event.getModels().computeIfPresent(BlockModelShaper.stateToModelLocation(state), (location, model) -> new WetTowerModel(model));
         var cooler = new ForcedDraftPanels();
         for (var state : CEForcedDraftCooler.PART.get().getStateDefinition().getPossibleStates()) {
             if (state.getValue(ForcedDraftCoolerPartBlock.LAYER) >= 2)

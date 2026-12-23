@@ -75,6 +75,7 @@ public class StirredTankBlock extends com.simibubi.create.content.kinetics.base.
 
     /** The stirred tank's shell: a regular octagon round the 3x3 with its flat faces on the tank's sides, measured by its apothem in pixels. */
     public static final int SHELL_APOTHEM = 22;
+    public static final float VISUAL_SCALE = SHELL_APOTHEM / 24f;
 
     /** Distance from the tank's axis measured like the octagonal bore and shell: a point is inside one of apothem r when this is below r. */
     public static double octagonal(double x, double z) {

@@ -51,9 +51,10 @@ public final class RadiatorRenderer extends SafeBlockEntityRenderer<RadiatorBloc
         light = LightTexture.pack(Math.max(LightTexture.block(light), LightTexture.block(ambientLight)),
             Math.max(LightTexture.sky(light), LightTexture.sky(ambientLight)));
         var metal = buffers.getBuffer(RenderType.solid());
-        KineticBlockEntityRenderer.renderRotatingBuffer(be, CachedBuffers.partial(AllPartialModels.SHAFT, state), pose, metal, light);
-        if (section != CoolerRadiatorBlock.Section.BOTTOM) return;
         pose.pushPose();
+        WetTowerModel.transform(pose, section.ordinal() - 1);
+        KineticBlockEntityRenderer.renderRotatingBuffer(be, CachedBuffers.partial(AllPartialModels.SHAFT, state), pose, metal, light);
+        if (section != CoolerRadiatorBlock.Section.BOTTOM) { pose.popPose(); return; }
         pose.translate(.5, 0, .5);
         pose.mulPose(Axis.YP.rotationDegrees(-direction.toYRot()));
         pose.translate(-.5, 0, -.5);

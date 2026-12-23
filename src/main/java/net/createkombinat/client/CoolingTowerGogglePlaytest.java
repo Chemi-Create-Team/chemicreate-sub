@@ -120,8 +120,9 @@ public final class CoolingTowerGogglePlaytest {
                     var panel = tank.defaultBlockState().setValue(StirredTankBlock.DRIVE, true).setValue(StirredTankBlock.LADDER, false)
                         .setValue(StirredTankBlock.SOUTH, false).setValue(StirredTankBlock.EAST, false).setValue(StirredTankBlock.WEST, false);
                     var quads = mc.getBlockRenderer().getBlockModel(panel).getQuads(panel, Direction.NORTH,
-                        net.minecraft.util.RandomSource.create(42), net.neoforged.neoforge.client.model.data.ModelData.EMPTY, null);
-                    if (quads.isEmpty() || quads.stream().anyMatch(q -> Float.intBitsToFloat(q.getVertices()[2]) != 2f / 16))
+                        net.minecraft.util.RandomSource.create(42), net.neoforged.neoforge.client.model.data.ModelData.builder().with(StirredTankWindowModel.WINDOWS,
+                            new StirredTankWindowModel.Profile(new StirredTankWindowModel.Shape(panel, 3, 1, 1, 0, 0, false), List.of())).build(), null);
+                    if (quads.isEmpty() || quads.stream().anyMatch(q -> Math.abs(Float.intBitsToFloat(q.getVertices()[2]) - 2f / 16) > 1e-5f))
                         throw new IllegalStateException("Expected 2 px inset on " + tank);
                 }
                 phase = -1;

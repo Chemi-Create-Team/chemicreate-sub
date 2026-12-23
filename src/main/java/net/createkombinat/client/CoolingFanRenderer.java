@@ -25,9 +25,15 @@ public class CoolingFanRenderer extends KineticBlockEntityRenderer<CoolingFanBlo
         int throatLight = LevelRenderer.getLightColor(be.getLevel(), be.getBlockPos().above());
         light = LightTexture.pack(Math.max(LightTexture.block(light), LightTexture.block(throatLight)),
             Math.max(LightTexture.sky(light), LightTexture.sky(throatLight)));
+        pose.pushPose();
+        var below = be.getLevel().getBlockState(be.getBlockPos().below());
+        if (below.getBlock() instanceof net.createkombinat.block.CoolerRadiatorBlock
+            && below.getValue(net.createkombinat.block.CoolerRadiatorBlock.SECTION) == net.createkombinat.block.CoolerRadiatorBlock.Section.TOP)
+            WetTowerModel.transform(pose, 3);
         var buffer = buffers.getBuffer(RenderType.solid());
         renderRotatingBuffer(be, CachedBuffers.partial(ROTOR, be.getBlockState()), pose, buffer, light);
         renderRotatingBuffer(be, CachedBuffers.partial(BLADES, be.getBlockState()), pose, buffer, light);
+        pose.popPose();
     }
     @Override public boolean shouldRenderOffScreen(CoolingFanBlockEntity be) { return true; }
 }

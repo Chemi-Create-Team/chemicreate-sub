@@ -183,8 +183,9 @@ public class StirredTankBlockEntity extends ReactorMachineBlockEntity implements
         else if (!liquids.isEmpty()) particle = com.simibubi.create.content.fluids.FluidFX.getFluidParticle(liquids.getLast());
         else return;
         double angle = random.nextDouble() * Math.PI * 2, radius = .25 + random.nextDouble() * .7, spin = Math.signum(rotationSpeed()) * .08;
-        level.addParticle(particle, worldPosition.getX() + 1.5 + Math.cos(angle) * radius, worldPosition.getY() + surface + .05, worldPosition.getZ() + 1.5 + Math.sin(angle) * radius,
-            -Math.sin(angle) * spin, .06, Math.cos(angle) * spin);
+        float scale = StirredTankBlock.VISUAL_SCALE;
+        level.addParticle(particle, worldPosition.getX() + 1.5 + Math.cos(angle) * radius * scale, worldPosition.getY() + (surface + .05) * scale, worldPosition.getZ() + 1.5 + Math.sin(angle) * radius * scale,
+            -Math.sin(angle) * spin * scale, .06 * scale, Math.cos(angle) * spin * scale);
     }
 
     /** A stirred tank's feed and product buffers each match the tank's own volume. */

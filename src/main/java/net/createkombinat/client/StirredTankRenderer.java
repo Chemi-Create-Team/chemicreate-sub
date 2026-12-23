@@ -45,8 +45,22 @@ public class StirredTankRenderer extends SafeBlockEntityRenderer<StirredTankBloc
     public StirredTankRenderer(BlockEntityRendererProvider.Context context) { }
 
     @Override protected void renderSafe(StirredTankBlockEntity be, float partialTicks, PoseStack ms, MultiBufferSource buffer, int light, int overlay) {
+        ms.pushPose();
+        var owner = be.getControllerBE();
+        if (owner != null && owner.bored()) {
+            var offset = be.getBlockPos().subtract(owner.getBlockPos());
+            double x = 1.5 - offset.getX(), y = -offset.getY(), z = 1.5 - offset.getZ();
+            float scale = StirredTankBlock.VISUAL_SCALE;
+            ms.translate(x, y, z);
+            ms.scale(scale, scale, scale);
+            ms.translate(-x, -y, -z);
+        }
         renderWindows(be, ms, buffer, light, overlay);
-        if (!be.isController()) return;
+        if (be.isController()) renderVessel(be, partialTicks, ms, buffer, light, overlay);
+        ms.popPose();
+    }
+
+    private void renderVessel(StirredTankBlockEntity be, float partialTicks, PoseStack ms, MultiBufferSource buffer, int light, int overlay) {
         int width = be.getWidth(), height = be.getHeight();
         var atlas = Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS);
         TextureAtlasSprite top = atlas.apply(CreateKombinat.location("block/reactor/silver/top")), under = atlas.apply(CreateKombinat.location("block/reactor/steel")),
@@ -210,6 +224,12 @@ public class StirredTankRenderer extends SafeBlockEntityRenderer<StirredTankBloc
         ms.translate(-.5, 0, -.5);
         for (int y = 1; y < height; y++) {
             ms.translate(0, 1, 0);
+            CachedBuffers.partial(com.simibubi.create.AllPartialModels.SHAFT, be.getBlockState()).light(light).renderInto(ms, vc);
+        }
+        if (height > 1) {
+            // Bridge the scaled shaft to the unchanged kinetic connection above the tank.
+            ms.translate(0, 1, 0);
+            ms.scale(1, height * (1 / StirredTankBlock.VISUAL_SCALE - 1), 1);
             CachedBuffers.partial(com.simibubi.create.AllPartialModels.SHAFT, be.getBlockState()).light(light).renderInto(ms, vc);
         }
         ms.popPose();

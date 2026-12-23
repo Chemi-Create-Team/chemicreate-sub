@@ -7,7 +7,7 @@ from pathlib import Path
 ASSETS = Path(__file__).resolve().parents[1] / 'src/main/resources/assets/create_kombinat'
 PARTS = ASSETS / 'models/block/cooler_radiator'
 HORIZONTAL = ('south', 'west', 'north', 'east')
-SCALE = .32
+SCALE = .32 * 46 / 48
 
 
 def turn(point, quarter):
@@ -17,26 +17,18 @@ def turn(point, quarter):
     return [x, y, z]
 
 
-def inset(value, cell):
-    if cell:
-        distance = 16 - value if cell > 0 else value
-        if distance < 4:
-            value -= cell * (1 - max(0, distance) / 4)
-    return value
 
 
 def item_model(open_tower):
     textures = {'particle': 'create_kombinat:block/fin_fan/wet_end_sheet'}
     elements = []
 
-    def add(name, cell=(0, 0, 0), quarter=0, shell=False):
+    def add(name, cell=(0, 0, 0), quarter=0):
         model = json.loads((PARTS / (name + '.json')).read_text())
         cx, cy, cz = cell
 
         def position(point):
             x, y, z = turn(point, quarter)
-            if shell:
-                x, z = inset(x, cx), inset(z, cz)
             return [8 + (x + 16 * cx - 8) * SCALE,
                     8 + (y + 16 * cy - 24) * SCALE,
                     8 + (z + 16 * cz - 8) * SCALE]
@@ -81,16 +73,16 @@ def item_model(open_tower):
 
     for x in range(-1, 2):
         for z in range(-1, 2):
-            add('formed_drive' if x == z == 0 else 'sump_floor', (x, 0, z), shell=True)
+            add('formed_drive' if x == z == 0 else 'sump_floor', (x, 0, z))
             for quarter, exposed in enumerate((z == 1, x == -1, z == -1, x == 1)):
                 if not exposed:
                     continue
-                add('intake_base', (x, 0, z), quarter, shell=True)
-                add('intake_cap', (x, 2, z), quarter, shell=True)
+                add('intake_base', (x, 0, z), quarter)
+                add('intake_cap', (x, 2, z), quarter)
                 for y in range(3):
                     name = ('end_sill' if y == 0 else 'end_sheet') if quarter % 2 == 0 else (
                         'intake_sill' if y == 0 else 'intake_full')
-                    add(name, (x, y, z), quarter, shell=True)
+                    add(name, (x, y, z), quarter)
 
     tiers = ('open_sump', 'open_riser', 'open_shower') if open_tower else (
         'sump_riser', 'process_bundle', 'spray_header')

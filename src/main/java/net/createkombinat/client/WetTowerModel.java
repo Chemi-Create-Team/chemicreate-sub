@@ -16,26 +16,25 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.client.model.data.ModelData;
 import net.neoforged.neoforge.client.model.data.ModelProperty;
 
-/** Inset the exposed perimeter by one pixel. Shared edges keep the full floor and deck. */
+/** Scale around the assembled tower base. Shared edges keep the full floor and deck. */
 final class WetTowerModel extends BakedModelWrapperWithData {
-    private record Edge(int x, int z, boolean joinX, boolean joinZ, boolean deck, boolean port) { }
+    private record Edge(int x, int z, boolean joinX, boolean joinZ, boolean deck, int layer) { }
     private static final ModelProperty<Edge> EDGE = new ModelProperty<>();
 
     WetTowerModel(BakedModel model) { super(model); }
 
     @Override protected ModelData.Builder gatherModelData(ModelData.Builder builder, BlockAndTintGetter level, BlockPos pos, BlockState state, ModelData data) {
-        boolean deck = state.getBlock() instanceof CoolingFanShroudBlock;
+        boolean deck = !(state.getBlock() instanceof CoolerRadiatorBlock);
         if (deck) {
-            if (state.getValue(CoolingFanShroudBlock.PART) == CoolingFanShroudBlock.Part.NONE) return builder;
+            if (state.getBlock() instanceof CoolingFanShroudBlock && state.getValue(CoolingFanShroudBlock.PART) == CoolingFanShroudBlock.Part.NONE) return builder;
             pos = pos.below();
             state = level.getBlockState(pos);
             if (!(state.getBlock() instanceof CoolerRadiatorBlock) || state.getValue(CoolerRadiatorBlock.SECTION) != CoolerRadiatorBlock.Section.TOP) return builder;
         }
         int x = state.getValue(CoolerRadiatorBlock.CELL_X) - 1, z = state.getValue(CoolerRadiatorBlock.CELL_Z) - 1;
-        if (x == 0 && z == 0) return builder;
         boolean joinX = x != 0 && CoolerRadiatorBlock.joinsShell(state, level.getBlockState(pos.offset(x,0,0)), x < 0 ? Direction.WEST : Direction.EAST);
         boolean joinZ = z != 0 && CoolerRadiatorBlock.joinsShell(state, level.getBlockState(pos.offset(0,0,z)), z < 0 ? Direction.NORTH : Direction.SOUTH);
-        return builder.with(EDGE, new Edge(x, z, joinX, joinZ, deck, state.getValue(CoolerRadiatorBlock.PORT)));
+        return builder.with(EDGE, new Edge(x, z, joinX, joinZ, deck, deck ? 3 : state.getValue(CoolerRadiatorBlock.SECTION).ordinal() - 1));
     }
 
     @Override public List<BakedQuad> getQuads(BlockState state, Direction side, RandomSource random, ModelData data, RenderType type) {
@@ -46,18 +45,12 @@ final class WetTowerModel extends BakedModelWrapperWithData {
         for (var quad : quads) {
             int[] src = quad.getVertices();
             int stride = src.length / 4;
-            String texture = quad.getSprite().contents().name().getPath();
-            if (!edge.deck && edge.port && !texture.contains("wet_end_sheet") && !texture.endsWith("wet_zinc")
-                && !texture.endsWith("wet_case_steel") && !(texture.endsWith("wet_frame") && quad.getDirection() == Direction.UP && Float.intBitsToFloat(src[1]) == 4.5f / 16)
-                && !texture.endsWith("radiator_top")) {
-                result.add(quad);
-                continue;
-            }
             if (edge.joinX && wall(src, stride, 0, edge.x, edge.deck) || edge.joinZ && wall(src, stride, 2, edge.z, edge.deck)) continue;
             int[] v = src.clone();
             for (int i = 0; i < v.length; i += stride) {
-                if (!edge.joinX) inset(v, i, edge.x);
-                if (!edge.joinZ) inset(v, i + 2, edge.z);
+                scale(v, i, edge.x, .5f, edge.joinX);
+                scale(v, i + 1, edge.layer, 0, false);
+                scale(v, i + 2, edge.z, .5f, edge.joinZ);
             }
             result.add(new BakedQuad(v, quad.getTintIndex(), quad.getDirection(), quad.getSprite(), quad.isShade()));
         }
@@ -73,10 +66,18 @@ final class WetTowerModel extends BakedModelWrapperWithData {
         return true;
     }
 
-    private static void inset(int[] v, int i, int sign) {
-        if (sign == 0) return;
+    static final float SCALE = 46f / 48;
+
+    static void transform(com.mojang.blaze3d.vertex.PoseStack pose, int layer) {
+        pose.translate(.5, -layer, .5);
+        pose.scale(SCALE, SCALE, SCALE);
+        pose.translate(-.5, layer, -.5);
+    }
+
+    private static void scale(int[] v, int i, int cell, float pivot, boolean joined) {
         float at = Float.intBitsToFloat(v[i]);
-        float distance = (sign < 0 ? at : 1 - at) * 16;
-        if (distance < 4) v[i] = Float.floatToRawIntBits(at - sign * (1 - Math.max(0, distance) / 4) / 16);
+        float relative = at + cell - pivot;
+        if (joined && relative * cell >= 1.49999f) return;
+        v[i] = Float.floatToRawIntBits(relative * SCALE + pivot - cell);
     }
 }
