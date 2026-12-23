@@ -131,6 +131,21 @@ public class CraftingRecipeGameTests {
         h.succeed();
     }
 
+    @GameTest(template = "test_reactor")
+    public static void stainlessPipeConversionsHaveDistinctInputs(GameTestHelper h) {
+        var pipe = item("stainless_steel_pipe");
+        var level = h.getLevel();
+        for (int count : List.of(1, 2)) {
+            var input = CraftingInput.of(count, 1, java.util.stream.IntStream.range(0, count).mapToObj(i -> pipe.getDefaultInstance()).toList());
+            var matches = level.getRecipeManager().getRecipesFor(RecipeType.CRAFTING, input, level);
+            h.assertTrue(matches.size() == 1, "Expected one conversion for " + count + " pipes");
+            var result = matches.getFirst().value().assemble(input, level.registryAccess());
+            h.assertTrue(count == 1 ? result.is(item("stainless_steel_straight_pipe")) && result.getCount() == 1
+                : result.is(item("narrow_pipe")) && result.getCount() == 8, "Unexpected conversion result: " + result);
+        }
+        h.succeed();
+    }
+
     private static void checkTankRecipe(GameTestHelper h, String name, List<ItemStack> grid) {
         var input = CraftingInput.of(3, 3, grid);
         var recipe = h.getLevel().getRecipeManager().getRecipeFor(RecipeType.CRAFTING, input, h.getLevel());

@@ -125,11 +125,16 @@ public final class StainlessStraightPipeGameTests {
     }
 
     @GameTest(template="test_petrochemical")
-    public static void legacyAxisIsRestored(GameTestHelper h) {
-        h.setBlock(PIPE,CETransport.STAINLESS_STRAIGHT_PIPE.get().defaultBlockState().setValue(BlockStateProperties.AXIS,Direction.Axis.Z));
-        h.succeedWhen(()->{
+    public static void savedStraightRouteKeepsBothOpenFaces(GameTestHelper h) {
+        var saved=net.minecraft.nbt.NbtUtils.writeBlockState(straight(Direction.Axis.Z));
+        var lookup=h.getLevel().holderLookup(net.minecraft.core.registries.Registries.BLOCK);
+        h.setBlock(PIPE,net.minecraft.nbt.NbtUtils.readBlockState(lookup,saved));
+        h.runAfterDelay(2,()->{
+            var state=h.getBlockState(PIPE);
+            h.assertTrue(state.getValue(BlockStateProperties.AXIS)==Direction.Axis.Z,"Saved axis is preserved");
             for (Direction d : Direction.values())
-                h.assertTrue(FluidPipeBlock.isOpenAt(h.getBlockState(PIPE),d)==(d.getAxis()==Direction.Axis.Z),"Saved axis is preserved");
+                h.assertTrue(FluidPipeBlock.isOpenAt(state,d)==(d.getAxis()==Direction.Axis.Z),"Saved route is preserved");
+            h.succeed();
         });
     }
 }

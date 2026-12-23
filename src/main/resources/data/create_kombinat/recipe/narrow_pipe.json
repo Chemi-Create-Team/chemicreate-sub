@@ -3,10 +3,13 @@
   "ingredients": [
     {
       "item": "create_kombinat:stainless_steel_pipe"
+    },
+    {
+      "item": "create_kombinat:stainless_steel_pipe"
     }
   ],
   "result": {
     "id": "create_kombinat:narrow_pipe",
-    "count": 4
+    "count": 8
   }
 }
