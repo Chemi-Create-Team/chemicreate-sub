@@ -67,22 +67,29 @@ public final class NarrowFlow {
     }
 
     // Only powered pumps walk a network. Mark each individual lane, including the starting pump.
-    private static List<IFluidHandler> endpoints(NarrowBE pump, int slot, Direction face, boolean pushing) {
+    private record Stage(IFluidHandler tank, List<IFluidHandler> ports) {}
+
+    private static void route(NarrowBE pump, int slot, Direction face, boolean pushing, int amount, long time) {
         var level = pump.getLevel();
         var queue = new ArrayDeque<Lane>();
         var visited = new HashSet<Lane>();
-        var ports = new ArrayList<IFluidHandler>();
+        var stages = new ArrayList<Stage>();
         var start = new Lane(pump,slot);
         queue.add(start);
         visited.add(start);
         while (!queue.isEmpty()) {
             var lane = queue.remove();
             var be = lane.be;
-            if (!pushing && lane != start && !be.tanks[lane.slot].isEmpty()) ports.add(be.tanks[lane.slot]);
+            var ports = new ArrayList<IFluidHandler>();
+            var tank = be.tanks[lane.slot];
+            stages.add(new Stage(tank,ports));
             for (int j=0;j < NarrowBE.CELLS;j++) {
                 if (!be.occupied(j) || j==lane.slot || be.group(j)!=be.group(lane.slot)) continue;
                 var other=new Lane(be,j);
-                if (visited.size()<LIMIT && visited.add(other)) queue.add(other);
+                if (visited.size()<LIMIT && visited.add(other)) {
+                    queue.add(other);
+                    ports.add(be.tanks[j]);
+                }
             }
             for (var d : Direction.values()) {
                 if (lane == start ? d != face : !open(be,lane.slot,d)) continue;
@@ -90,7 +97,10 @@ public final class NarrowFlow {
                     int j = internalPeer(be,lane.slot,d);
                     if (j >= 0) {
                         var target = new Lane(be,j);
-                        if (visited.size() < LIMIT && visited.add(target)) queue.add(target);
+                        if (visited.size() < LIMIT && visited.add(target)) {
+                            queue.add(target);
+                            ports.add(be.tanks[j]);
+                        }
                     }
                     continue;
                 }
@@ -103,7 +113,10 @@ public final class NarrowFlow {
                     if (visited.size() >= LIMIT || !visited.add(target)) continue;
                     if (next.pump(j)) {
                         if (NarrowDrive.speed(next,j) != 0 && pushing && output(next,j) == d) ports.add(next.tanks[j]);
-                    } else queue.add(target);
+                    } else {
+                        queue.add(target);
+                        ports.add(next.tanks[j]);
+                    }
                 } else {
                     int exits = 0;
                     for (int j = 0; j < NarrowBE.CELLS; j++) if (be.occupied(j) && be.boundary(j,d)) exits++;
@@ -113,7 +126,12 @@ public final class NarrowFlow {
                 }
             }
         }
-        return ports;
+        // Work from the ends towards the pump. Suction passes through each tank;
+        // discharge frees space before accepting the next parcel from upstream.
+        for (int i = stages.size()-1; i >= 0; i--) {
+            var stage = stages.get(i);
+            transfer(stage.ports,stage.tank,pushing,amount,time);
+        }
     }
 
     static int move(IFluidHandler from, IFluidHandler to, int limit) {
@@ -145,8 +163,8 @@ public final class NarrowFlow {
             if (out == null) continue;
             var buffer = be.tanks[i];
             if (buffer.getFluidAmount() < buffer.getCapacity())
-                transfer(endpoints(be,i,out.getOpposite(),false),buffer,false,amount,time);
-            if (!buffer.isEmpty()) transfer(endpoints(be,i,out,true),buffer,true,amount,time);
+                route(be,i,out.getOpposite(),false,amount,time);
+            route(be,i,out,true,amount,time);
         }
     }
 

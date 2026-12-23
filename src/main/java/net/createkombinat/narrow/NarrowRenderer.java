@@ -76,7 +76,7 @@ public final class NarrowRenderer extends SafeBlockEntityRenderer<NarrowBE> {
                 if (!NarrowFlow.open(be,i,d)) continue;
                 if ((d.getAxisDirection()==Direction.AxisDirection.POSITIVE) != be.reversed(i)) front=d;
                 int length=be.length(i,d);
-                float start=pump?3:2;
+                float start=3;
                 boolean exposed = NarrowFlow.exposed(be,i,d);
                 float span = length - start - (exposed ? 1 : 0);
                 if (span > 0) draw(be,ms,vc,light,joint ? COLLAR : ARM,d,start,span/4);

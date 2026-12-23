@@ -5,6 +5,7 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "BasinBlockEntityMixin",
+    "NarrowShaftStressMixin",
     "GradePipeMixin",
     "GradeTankMixin",
     "FluidFilterPressureMixin",

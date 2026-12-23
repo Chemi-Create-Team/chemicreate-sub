@@ -7,7 +7,7 @@ import net.minecraft.core.Direction.Axis;
 import net.minecraft.core.Direction.AxisDirection;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
-final class NarrowDrive {
+public final class NarrowDrive {
     private NarrowDrive() {}
 
     static Axis column(Axis pipe) { return pipe == Axis.X ? Axis.Z : Axis.X; }
@@ -46,6 +46,30 @@ final class NarrowDrive {
 
     static int assigned(NarrowBE be, Axis pipe, int side) {
         return assigned(mask(be, pipe), side, shaft(be, pipe, side) != null, shaft(be, pipe, 1-side) != null);
+    }
+
+    public static int load(KineticBlockEntity shaft) {
+        var level = shaft.getLevel();
+        if (level == null || !AllBlocks.SHAFT.has(shaft.getBlockState())) return 0;
+        Axis pipe = shaft.getBlockState().getValue(BlockStateProperties.AXIS);
+        int pumps = 0;
+        for (int side = 0; side < 2; side++) {
+            var pos = shaft.getBlockPos().relative(Direction.fromAxisAndDirection(column(pipe),
+                side == 0 ? AxisDirection.POSITIVE : AxisDirection.NEGATIVE));
+            if (level.hasChunkAt(pos) && level.getBlockEntity(pos) instanceof NarrowBE be && !be.isRemoved())
+                pumps += Integer.bitCount(assigned(be, pipe, side));
+        }
+        return pumps;
+    }
+
+    static void refresh(net.minecraft.world.level.Level level, net.minecraft.core.BlockPos pos) {
+        if (level.isClientSide) return;
+        for (var face : Direction.Plane.HORIZONTAL) {
+            var next = pos.relative(face);
+            if (level.hasChunkAt(next) && AllBlocks.SHAFT.has(level.getBlockState(next))
+                && level.getBlockEntity(next) instanceof KineticBlockEntity shaft && shaft.hasNetwork())
+                shaft.getOrCreateNetwork().updateStressFor(shaft, shaft.calculateStressApplied());
+        }
     }
 
     static float speed(NarrowBE be, int slot) {

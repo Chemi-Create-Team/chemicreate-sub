@@ -24,7 +24,7 @@ def cube(a,b,t):
     return {'from':a,'to':b,'faces':faces}
 
 def flange(z):
-    return cube([5.5,5.5,z],[10.5,10.5,z+1],'rim')
+    return cube([4.5,4.5,z],[11.5,11.5,z+1],'rim')
 
 def save(name,parts,item=False):
     path=root/(name+'.json')
@@ -46,9 +46,9 @@ def fitting(a,b,band=False):
             face['uv']=[4,2,8,6]
     return part
 
-save('block/narrow/core',[fitting([6]*3,[10]*3)])
-save('block/narrow/collar',[fitting([6,6,8],[10,10,12],True)])
-save('block/narrow/arm',[cube([6,6,8],[10,10,12],'steel')])
+save('block/narrow/core',[fitting([5]*3,[11]*3)])
+save('block/narrow/collar',[fitting([5,5,8],[11,11,12],True)])
+save('block/narrow/arm',[cube([5,5,8],[11,11,12],'steel')])
 save('block/narrow/link',[cube([7,7,8],[9,9,12],'dark')])
 pump=[cube([5,5,5],[11,11,11],'body'),cube([4.95,4.95,5.5],[11.05,11.05,6],'dark'),
       cube([5.35,5.35,10.5],[10.65,10.65,11.5],'brass')]
@@ -59,7 +59,7 @@ for k in range(4):
             a,b=[16-b[1],a[0],a[2]],[16-a[1],b[0],b[2]]
         pump.append(cube(a,b,'mark'))
 save('block/narrow/pump',pump)
-tube=[cube([6,6,1],[10,10,15],'steel'),flange(0),flange(15)]
-save('item/narrow_pipe',[cube([6,6,5],[10,10,11],'steel'),flange(4),flange(11)],True)
+tube=[cube([5,5,1],[11,11,5],'steel'),cube([5,5,11],[11,11,15],'steel'),flange(0),flange(15)]
+save('item/narrow_pipe',[cube([5,5,5],[11,11,11],'steel'),flange(4),flange(11)],True)
 save('item/narrow_pump',tube+pump,True)
 save('block/narrow_pipe',[])

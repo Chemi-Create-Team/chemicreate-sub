@@ -31,6 +31,37 @@ public class NarrowGameTests {
     }
 
     @GameTest(template="test_fractionation")
+    public static void pressurisedCellsAndShaftStress(GameTestHelper h) {
+        var pump = pipe(h,3,3);
+        var line = pipe(h,3,4);
+        pump.install(0,0,NS,true);
+        line.install(0,0,NS,false);
+        line.install(1,4,NS,false);
+        drive(pump,0,256);
+        var shaft = NarrowDrive.shaft(pump,Direction.Axis.Z,0);
+        h.assertTrue(shaft.calculateStressApplied()*256==1024,"Single pump load");
+        pump.tanks[0].fill(new FluidStack(Fluids.WATER,128),EXECUTE);
+        NarrowFlow.pump(pump,0);
+        h.assertTrue(line.tanks[0].getFluidAmount()==128 && line.tanks[1].isEmpty(),"First half fills");
+        NarrowFlow.pump(pump,4);
+        h.assertTrue(line.tanks[0].isEmpty() && line.tanks[1].getFluidAmount()==128,"Second half fills");
+        var bounds = NarrowBlock.laneShape(line,0).bounds();
+        h.assertTrue(bounds.getXsize()*16==6 && bounds.getYsize()*16==6,"Six pixel diameter");
+        var sink = new BlockPos(3,2,5);
+        h.setBlock(sink,com.simibubi.create.AllBlocks.FLUID_TANK.get());
+        NarrowFlow.pump(pump,8);
+        var handler = h.getLevel().getCapability(net.neoforged.neoforge.capabilities.Capabilities.FluidHandler.BLOCK,
+            h.absolutePos(sink),Direction.NORTH);
+        h.assertTrue(handler != null && handler.getFluidInTank(0).getAmount()==128 && line.tanks[1].isEmpty(),
+            "Stored liquid reaches newly connected tank");
+        pump.install(1,2,NS,true);
+        h.assertTrue(shaft.calculateStressApplied()==8,"Two pump load");
+        pump.removeLane(1);
+        h.assertTrue(shaft.calculateStressApplied()==4,"Removed load");
+        h.succeed();
+    }
+
+    @GameTest(template="test_fractionation")
     public static void driveMasksAndIsolation(GameTestHelper h) {
         for (var axis : Direction.Axis.values()) {
             for (int mask = 0; mask < 16; mask++) {
@@ -167,8 +198,17 @@ public class NarrowGameTests {
         h.setBlock(center.west(),com.simibubi.create.AllBlocks.SHAFT.getDefaultState().setValue(axis,Direction.Axis.Z));
         h.setBlock(center.west().north(),com.simibubi.create.AllBlocks.CREATIVE_MOTOR.getDefaultState().setValue(facing,Direction.SOUTH));
         for(var pos:java.util.List.of(center.north(),center.south())) h.setBlock(pos,com.simibubi.create.AllBlocks.FLUID_TANK.get());
+        var motor = (com.simibubi.create.content.kinetics.motor.CreativeMotorBlockEntity)h.getBlockEntity(center.west().north());
+        motor.generatedSpeed.setValue(256);
         h.runAfterDelay(12,()->{
-            h.assertTrue(NarrowDrive.speed(pump,0)!=0,"Pump must take real kinetic speed");
+            var shaft = NarrowDrive.shaft(pump,Direction.Axis.Z,0);
+            h.assertTrue(NarrowDrive.speed(pump,0)==256 && shaft.hasNetwork(),"Real drive at 256 RPM");
+            var network = shaft.getOrCreateNetwork();
+            h.assertTrue(network.getActualStressOf(shaft)==1024,"Real network consumes 1024 SU");
+            pump.install(1,2,NS,true);
+            h.assertTrue(network.getActualStressOf(shaft)==2048,"Shared shaft carries both pumps");
+            pump.removeLane(1);
+            h.assertTrue(network.getActualStressOf(shaft)==1024,"Single lane removal releases only its load");
             var source=NarrowDrive.speed(pump,0)>0?center.north():center.south();
             var sink=NarrowDrive.speed(pump,0)>0?center.south():center.north();
             var cap=net.neoforged.neoforge.capabilities.Capabilities.FluidHandler.BLOCK;
@@ -178,6 +218,8 @@ public class NarrowGameTests {
             h.runAfterDelay(20,()->{
                 int sent=b.getFluidInTank(0).getAmount();
                 h.assertTrue(sent>0 && sent+a.getFluidInTank(0).getAmount()+pump.tanks[0].getFluidAmount()==1000,"Actual pump transfer conserves water");
+                h.setBlock(center,net.minecraft.world.level.block.Blocks.AIR);
+                h.assertTrue(network.getActualStressOf(shaft)==0,"Removing pump releases network load");
                 h.succeed();
             });
         });

@@ -320,9 +320,15 @@ public class NarrowBE extends KineticBlockEntity {
 
     private void publishTopology() {
         setChanged();
+        NarrowDrive.refresh(level,worldPosition);
         level.invalidateCapabilities(worldPosition);
         level.updateNeighborsAt(worldPosition, getBlockState().getBlock());
         sendData();
+    }
+
+    @Override public void initialize() {
+        super.initialize();
+        if (driven()) NarrowDrive.refresh(level,worldPosition);
     }
 
     @Override public void tick() {

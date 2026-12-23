@@ -52,7 +52,15 @@ public class NarrowBlock extends KineticBlock implements IBE<NarrowBE> {
 
     @Override public void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, BlockPos from, boolean moving) {
         super.neighborChanged(state,level,pos,block,from,moving);
-        if (!level.isClientSide && level.getBlockEntity(pos) instanceof NarrowBE be) be.neighborTopologyChanged();
+        if (!level.isClientSide && level.getBlockEntity(pos) instanceof NarrowBE be) {
+            be.neighborTopologyChanged();
+            if (be.driven()) NarrowDrive.refresh(level,pos);
+        }
+    }
+
+    @Override public void onRemove(BlockState state, Level level, BlockPos pos, BlockState next, boolean moving) {
+        super.onRemove(state,level,pos,next,moving);
+        if (!next.is(this)) NarrowDrive.refresh(level,pos);
     }
 
     @Override public Direction.Axis getRotationAxis(BlockState state) { return state.getValue(AXIS); }
@@ -69,9 +77,9 @@ public class NarrowBlock extends KineticBlock implements IBE<NarrowBE> {
         int x = (corner & 1) == 0 ? 4 : 12;
         int y = (corner & 2) == 0 ? 4 : 12;
         int z = (corner & 4) == 0 ? 4 : 12;
-        return box(face == Direction.WEST ? x-length : x-2, face == Direction.DOWN ? y-length : y-2,
-            face == Direction.NORTH ? z-length : z-2, face == Direction.EAST ? x+length : x+2,
-            face == Direction.UP ? y+length : y+2, face == Direction.SOUTH ? z+length : z+2);
+        return box(face == Direction.WEST ? x-length : x-3, face == Direction.DOWN ? y-length : y-3,
+            face == Direction.NORTH ? z-length : z-3, face == Direction.EAST ? x+length : x+3,
+            face == Direction.UP ? y+length : y+3, face == Direction.SOUTH ? z+length : z+3);
     }
 
     static final class ShapeCache {
@@ -115,10 +123,10 @@ public class NarrowBlock extends KineticBlock implements IBE<NarrowBE> {
                 double end = face.getAxisDirection().getStep()*length;
                 double lo = Math.min(end,end-face.getAxisDirection().getStep());
                 double hi = Math.max(end,end-face.getAxisDirection().getStep());
-                shape = Shapes.or(shape,box(x+(face.getAxis()==Direction.Axis.X?lo:-2.5),
-                    y+(face.getAxis()==Direction.Axis.Y?lo:-2.5),z+(face.getAxis()==Direction.Axis.Z?lo:-2.5),
-                    x+(face.getAxis()==Direction.Axis.X?hi:2.5),y+(face.getAxis()==Direction.Axis.Y?hi:2.5),
-                    z+(face.getAxis()==Direction.Axis.Z?hi:2.5)));
+                shape = Shapes.or(shape,box(x+(face.getAxis()==Direction.Axis.X?lo:-3.5),
+                    y+(face.getAxis()==Direction.Axis.Y?lo:-3.5),z+(face.getAxis()==Direction.Axis.Z?lo:-3.5),
+                    x+(face.getAxis()==Direction.Axis.X?hi:3.5),y+(face.getAxis()==Direction.Axis.Y?hi:3.5),
+                    z+(face.getAxis()==Direction.Axis.Z?hi:3.5)));
             }
         }
         return shape;
