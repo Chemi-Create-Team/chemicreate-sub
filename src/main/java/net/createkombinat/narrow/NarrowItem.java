@@ -13,6 +13,9 @@ import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.Vec3;
 
 public class NarrowItem extends BlockItem {
@@ -36,6 +39,13 @@ public class NarrowItem extends BlockItem {
         return face.getAxisDirection() == Direction.AxisDirection.POSITIVE ? coordinate >= .999 : coordinate <= .001;
     }
 
+    static Direction.Axis placementAxis(BlockPlaceContext context) {
+        Direction.Axis face = context.getClickedFace().getAxis();
+        if (context.getLevel().getBlockEntity(context.getClickedPos().relative(context.getClickedFace().getOpposite())) instanceof NarrowBE)
+            return face;
+        return face == Direction.Axis.Y && context.getPlayer() != null ? context.getNearestLookingDirection().getAxis() : face;
+    }
+
     @Override public InteractionResult useOn(UseOnContext context) {
         Level level = context.getLevel();
         BlockPos clicked = context.getClickedPos();
@@ -43,13 +53,14 @@ public class NarrowItem extends BlockItem {
         Vec3 location = context.getClickLocation();
         BlockPos target = clicked.relative(face);
         int corner = NarrowBlock.hitCorner(target, location);
-        Direction.Axis axis = face.getAxis();
+        Direction.Axis axis = placementAxis(new BlockPlaceContext(context));
 
         if (level.getBlockEntity(clicked) instanceof NarrowBE source) {
             int lane = NarrowBlock.targeted(source, location);
             boolean extension = lane >= 0 && outward(clicked, location, face)
                 && (source.mask(lane) & NarrowBE.bit(face)) != 0;
             if (extension) {
+                axis = face.getAxis();
                 int axisBit = NarrowBE.axisBit(axis);
                 corner = (source.corner(lane) & ~axisBit) | (corner & axisBit);
             } else {
@@ -86,6 +97,10 @@ public class NarrowItem extends BlockItem {
             be.restoreContents(slot, stack);
             if (player == null || !player.isCreative()) stack.shrink(1);
         }
+        SoundType sound = be.getBlockState().getSoundType(level, pos, player);
+        level.playSound(player, pos, getPlaceSound(be.getBlockState(), level, pos, player),
+            SoundSource.BLOCKS, (sound.getVolume() + 1) / 2, sound.getPitch() * .8f);
+        level.gameEvent(GameEvent.BLOCK_PLACE, pos, GameEvent.Context.of(player, be.getBlockState()));
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
 
@@ -109,7 +124,7 @@ public class NarrowItem extends BlockItem {
     @Override public InteractionResult place(BlockPlaceContext context) {
         ItemStack original = context.getItemInHand().copy();
         BlockPos pos = context.getClickedPos();
-        Direction.Axis axis = context.getClickedFace().getAxis();
+        Direction.Axis axis = placementAxis(context);
         int corner = NarrowBlock.hitCorner(pos, context.getClickLocation());
         InteractionResult result = super.place(context);
         if (result.consumesAction() && context.getLevel().getBlockEntity(pos) instanceof NarrowBE be) {

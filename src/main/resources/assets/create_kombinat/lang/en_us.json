@@ -1,4 +1,11 @@
 {
+  "create_kombinat.ponder.shared.narrow_lanes.title": "Placing and removing narrow lanes",
+  "create_kombinat.ponder.shared.narrow_lanes.horizontal": "Look along the ground to place a horizontal pipe.",
+  "create_kombinat.ponder.shared.narrow_lanes.vertical": "Look straight down to place a vertical pipe.",
+  "create_kombinat.ponder.shared.narrow_lanes.add": "Click another quadrant to add a pipe or pump. Up to four lanes share a block.",
+  "create_kombinat.ponder.shared.narrow_lanes.break": "Aim at an individual lane and break it normally. Other lanes remain. In Survival the removed lane drops with its contents when harvested.",
+  "create_kombinat.ponder.shared.narrow_lanes.last": "Breaking the last lane removes the block.",
+  "create_kombinat.ponder.narrow_lanes.header": "Placing and removing narrow lanes",
   "direction.create_kombinat.up": "Up",
   "direction.create_kombinat.down": "Down",
   "block.create_kombinat.narrow_pipe": "Narrow Pipe",

@@ -14,6 +14,7 @@
     "create_kombinat:tank_casing",
     "create_kombinat:pressure_reducing_valve",
     "create_kombinat:stainless_steel_pipe",
+    "create_kombinat:narrow_pipe",
     "create_kombinat:stainless_boiler",
     "create_kombinat:forced_draft_cooler",
     "create_kombinat:forced_draft_cooler_part",

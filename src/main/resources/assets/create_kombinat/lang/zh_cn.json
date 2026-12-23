@@ -1,4 +1,11 @@
 {
+  "create_kombinat.ponder.shared.narrow_lanes.title": "细径管道的放置与拆除",
+  "create_kombinat.ponder.shared.narrow_lanes.horizontal": "以较浅角度看向地面即可放置水平管道。",
+  "create_kombinat.ponder.shared.narrow_lanes.vertical": "向下看即可放置竖直管道。",
+  "create_kombinat.ponder.shared.narrow_lanes.add": "点击另一个象限即可添加管道或泵，每个方块最多容纳四条管道。",
+  "create_kombinat.ponder.shared.narrow_lanes.break": "瞄准单条管道并正常破坏，其他管道会保留。生存模式下使用合适工具可连同内容物一起回收。",
+  "create_kombinat.ponder.shared.narrow_lanes.last": "破坏最后一条管道后，方块会消失。",
+  "create_kombinat.ponder.narrow_lanes.header": "细径管道的放置与拆除",
   "direction.create_kombinat.up": "上",
   "direction.create_kombinat.down": "下",
   "block.create_kombinat.narrow_pipe": "细径管道",

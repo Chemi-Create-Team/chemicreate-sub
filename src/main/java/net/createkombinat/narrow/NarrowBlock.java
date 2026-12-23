@@ -17,6 +17,7 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
@@ -44,8 +45,8 @@ public class NarrowBlock extends KineticBlock implements IBE<NarrowBE> {
     }
 
     @Override public BlockState getStateForPlacement(BlockPlaceContext context) {
-        Direction face = context.getClickedFace();
-        Direction.Axis shaft = face.getAxis()==Direction.Axis.X ? Direction.Axis.Z : Direction.Axis.X;
+        Direction.Axis axis = NarrowItem.placementAxis(context);
+        Direction.Axis shaft = axis == Direction.Axis.X ? Direction.Axis.Z : Direction.Axis.X;
         return defaultBlockState().setValue(AXIS, shaft);
     }
 
@@ -135,6 +136,26 @@ public class NarrowBlock extends KineticBlock implements IBE<NarrowBE> {
             if (be.pump(i) || !middle || !be.cycleGroups()) be.cycle(i);
         }
         return InteractionResult.sidedSuccess(context.getLevel().isClientSide);
+    }
+
+    @Override public boolean onDestroyedByPlayer(BlockState state, Level level, BlockPos pos, Player player,
+            boolean willHarvest, FluidState fluid) {
+        if (!(level.getBlockEntity(pos) instanceof NarrowBE be)) return false;
+        HitResult target = player.pick(player.blockInteractionRange(), 1, false);
+        if (!(target instanceof BlockHitResult hit) || hit.getType() != HitResult.Type.BLOCK || !hit.getBlockPos().equals(pos))
+            return false;
+        int i = targeted(be, hit.getLocation());
+        if (i < 0) return false;
+        boolean last = true;
+        for (int j = 0; j < 4; j++) {
+            if (j != i && be.occupied(j)) last = false;
+        }
+        if (last) return super.onDestroyedByPlayer(state, level, pos, player, willHarvest, fluid);
+        if (!level.isClientSide) {
+            ItemStack stack = be.removeLane(i);
+            if (!player.isCreative() && willHarvest) popResource(level, pos, stack);
+        }
+        return false;
     }
 
     @Override public InteractionResult onSneakWrenched(BlockState state, UseOnContext context) {

@@ -125,6 +125,86 @@ public class NarrowGameTests {
     }
 
     @GameTest(template="test_fractionation")
+    public static void groundPlacementFollowsView(GameTestHelper h) {
+        var player = h.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+        var hand = net.minecraft.world.InteractionHand.MAIN_HAND;
+        player.setYRot(0);
+        for (int n = 0; n < 2; n++) {
+            player.setXRot(n == 0 ? 15 : 85);
+            var at = h.absolutePos(new BlockPos(2 + n * 2, 2, 2));
+            h.getLevel().setBlockAndUpdate(at, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+            var stack = new net.minecraft.world.item.ItemStack(NarrowRegistry.PUMP.get(), 2);
+            player.setItemInHand(hand, stack);
+            var sounds = new java.util.concurrent.atomic.AtomicInteger();
+            java.util.function.Consumer<net.neoforged.neoforge.event.PlayLevelSoundEvent.AtPosition> listener = event -> {
+                if (event.getLevel() == h.getLevel() && BlockPos.containing(event.getPosition()).equals(at.above())
+                        && event.getSound() != null && event.getSound().value().equals(net.minecraft.world.level.block.SoundType.COPPER.getPlaceSound()))
+                    sounds.incrementAndGet();
+            };
+            var bus = net.neoforged.neoforge.common.NeoForge.EVENT_BUS;
+            bus.addListener(listener);
+            try {
+                for (double x : new double[]{.25, .75}) {
+                    var hit = new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atLowerCornerOf(at).add(x, 1, .25), Direction.UP, at, false);
+                    h.assertTrue(stack.useOn(new net.minecraft.world.item.context.UseOnContext(player, hand, hit)).consumesAction(), "Ground placement");
+                }
+                h.assertTrue(sounds.get() == 2, "One placement sound per lane, including the occupied block");
+            } finally {
+                bus.unregister(listener);
+            }
+            var be = (NarrowBE)h.getLevel().getBlockEntity(at.above());
+            var axis = n == 0 ? Direction.Axis.Z : Direction.Axis.Y;
+            h.assertTrue(be != null && stack.isEmpty(), "Both lanes placed");
+            h.assertTrue(be.mask(0) == NarrowBE.straight(axis) && be.mask(1) == NarrowBE.straight(axis), "Look selects lane axis");
+            h.assertTrue(be.corner(0) == 0 && be.corner(1) == 1, "Ground quadrant preserved");
+        }
+        h.succeed();
+    }
+
+    @GameTest(template="test_fractionation")
+    public static void ordinaryBreakingTargetsOneLane(GameTestHelper h) {
+        for (boolean creative : new boolean[]{false, true}) {
+            var be = pipe(h, creative ? 4 : 2, 3);
+            var pos = be.getBlockPos();
+            be.install(0, 0, NS, false);
+            be.install(1, 3, NS, true);
+            be.tanks[0].fill(new FluidStack(Fluids.WATER, 77), EXECUTE);
+            be.tanks[1].fill(new FluidStack(Fluids.LAVA, 123), EXECUTE);
+            var player = h.makeMockPlayer(creative ? net.minecraft.world.level.GameType.CREATIVE : net.minecraft.world.level.GameType.SURVIVAL);
+            var level = h.getLevel();
+            level.setBlockAndUpdate(pos.north(), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+            var block = NarrowRegistry.BLOCK.get();
+            var state = be.getBlockState();
+            player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_PICKAXE));
+            h.assertTrue(state.canHarvestBlock(level, pos, player), "Iron pickaxe harvests narrow pipes");
+            player.setYRot(0);
+            player.setXRot(0);
+            player.setPos(pos.getX() + .5, pos.getY() + .5 - player.getEyeHeight(), pos.getZ() - .5);
+            h.assertTrue(!block.onDestroyedByPlayer(state, level, pos, player, !creative, level.getFluidState(pos)), "Gap must miss both lanes");
+            h.assertTrue(be.occupied(0) && be.occupied(1), "Miss preserves lanes");
+            player.setPos(pos.getX() + .75, pos.getY() + .75 - player.getEyeHeight(), pos.getZ() - .5);
+            h.assertTrue(!block.onDestroyedByPlayer(state, level, pos, player, !creative, level.getFluidState(pos)), "Partial break keeps block");
+            h.assertTrue(be.occupied(0) && !be.occupied(1) && be.tanks[0].getFluidAmount() == 77 && be.tanks[1].isEmpty(), "Only targeted pump removed");
+            var area = new net.minecraft.world.phys.AABB(pos).inflate(.5);
+            var items = level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, area);
+            h.assertTrue(items.size() == (creative ? 0 : 1), "One survival drop, no creative drop");
+            if (!creative) {
+                var drop = items.getFirst().getItem();
+                h.assertTrue(drop.is(NarrowRegistry.PUMP.get()) && drop.getCount() == 1, "Correct pump drop");
+                var data = drop.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA);
+                h.assertTrue(data != null && FluidStack.parseOptional(level.registryAccess(), data.copyTag().getCompound("NarrowFluid")).getAmount() == 123, "Drop preserves fluid");
+            }
+            player.setPos(pos.getX() + .25, pos.getY() + .25 - player.getEyeHeight(), pos.getZ() - .5);
+            h.assertTrue(block.onDestroyedByPlayer(state, level, pos, player, !creative, level.getFluidState(pos)), "Last lane removes block");
+            if (!creative) block.playerDestroy(level, player, pos, state, be, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_PICKAXE));
+            h.assertTrue(level.getBlockState(pos).isAir() && level.getBlockEntity(pos) == null, "No leftover block entity");
+            items = level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, area);
+            h.assertTrue(items.size() == (creative ? 0 : 2), "Final drop exactly once");
+        }
+        h.succeed();
+    }
+
+    @GameTest(template="test_fractionation")
     public static void everyPartitionAndDiagonalTransfer(GameTestHelper h) {
         var be=pipe(h,2,2);
         var patterns=new HashSet<Integer>();
