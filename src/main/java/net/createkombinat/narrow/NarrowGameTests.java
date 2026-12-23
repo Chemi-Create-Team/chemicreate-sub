@@ -591,4 +591,26 @@ public class NarrowGameTests {
         h.assertTrue(be.group(0)==be.group(1) && be.group(2)!=be.group(0) && be.pump(3) && be.reversed(3),"Old groups and reversal retained");
         h.succeed();
     }
+
+    @GameTest(template="test_fractionation")
+    public static void eastUpperRightTurnsSouthUpperLeft(GameTestHelper h) {
+        var be = pipe(h,3,3);
+        var pos = be.getBlockPos();
+        var player = h.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+        player.setYRot(0);
+        player.setXRot(0);
+        var hand = net.minecraft.world.InteractionHand.MAIN_HAND;
+        var stack = new net.minecraft.world.item.ItemStack(NarrowRegistry.PIPE.get(),2);
+        player.setItemInHand(hand,stack);
+        var start = net.minecraft.world.phys.Vec3.atLowerCornerOf(pos);
+        h.getLevel().setBlockAndUpdate(pos.east(),net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+        var hit = new net.minecraft.world.phys.BlockHitResult(start.add(1,.75,.25),Direction.WEST,pos.east(),false);
+        h.assertTrue(stack.useOn(new net.minecraft.world.item.context.UseOnContext(player,hand,hit)).consumesAction(),"Upper east half");
+        hit = new net.minecraft.world.phys.BlockHitResult(start.add(.5,.75,.25),Direction.WEST,pos,false);
+        h.assertTrue(stack.useOn(new net.minecraft.world.item.context.UseOnContext(player,hand,hit)).consumesAction(),"Place upper west half facing south");
+        int east = NarrowBlock.targeted(be,start.add(.75,.75,.25));
+        int west = NarrowFlow.internalPeer(be,east,Direction.WEST);
+        h.assertTrue(west>=0 && be.corner(west)==2 && be.mask(west)==(NarrowBE.bit(Direction.EAST)|NarrowBE.bit(Direction.SOUTH)) && stack.isEmpty(),"South elbow connected to east pipe");
+        h.succeed();
+    }
 }

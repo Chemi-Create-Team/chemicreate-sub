@@ -7,7 +7,7 @@
   "create_kombinat.ponder.shared.narrow_lanes.horizontal": "以较浅角度看向地面即可放置水平管道。",
   "create_kombinat.ponder.shared.narrow_lanes.vertical": "向下看即可放置竖直管道。",
   "create_kombinat.ponder.shared.narrow_lanes.add": "点击另一个小格添加管道。泵占用两个小格。",
-  "create_kombinat.ponder.shared.narrow_lanes.extend": "点击半长管道的端部，先在方块内延伸，再延伸到相邻方块。",
+  "create_kombinat.ponder.shared.narrow_lanes.extend": "点击管端可向视线方向弯折。潜行点击管端可直线延伸。",
   "create_kombinat.ponder.shared.narrow_lanes.elbow": "点击管道侧面可放置垂直的管道；若直管有空闲端口，它会自动弯曲。潜行点击可平行放置。",
   "create_kombinat.ponder.shared.narrow_lanes.straighten": "拆除侧面的管道后，弯管恢复为直管。用扳手点击管道端部可手动设置连接方向。",
   "create_kombinat.ponder.shared.narrow_lanes.cells": "每个方块可容纳八根半长管道，每面四条路径。用扳手点击端部改变走向，点击中心切换分组连接。",

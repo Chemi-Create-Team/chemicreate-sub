@@ -161,11 +161,17 @@ public class NarrowBE extends KineticBlockEntity {
     }
 
     public boolean install(int i, int corner, int mask, boolean pump) {
+        return install(i,corner,mask,pump,null);
+    }
+
+    boolean install(int i, int corner, int mask, boolean pump, Direction preferred) {
         if (!canInstall(i, corner, mask, pump)) return false;
         corners[i] = corner;
         masks[i] = mask;
         pumps[i] = pump;
         autoStraight[i] = !pump && isStraight(mask) ? mask : 0;
+        if (preferred!=null && autoStraight[i]!=0 && level!=null && !level.isClientSide)
+            masks[i] = automaticMask(i,bit(preferred));
         reversals[i] = false;
         topologyChanged();
         return true;
@@ -259,7 +265,7 @@ public class NarrowBE extends KineticBlockEntity {
         return level.getCapability(net.neoforged.neoforge.capabilities.Capabilities.FluidHandler.BLOCK,pos,face.getOpposite())!=null;
     }
 
-    private int automaticMask(int slot) {
+    private int automaticMask(int slot, int preferred) {
         int base = autoStraight[slot];
         int legs = 0, side = 0, outside = 0;
         for (Direction face : Direction.values()) {
@@ -278,7 +284,7 @@ public class NarrowBE extends KineticBlockEntity {
             return retainedSide | legs;
         }
         if (Integer.bitCount(legs)>1 || Integer.bitCount(side)!=1) return base;
-        return side | (legs==0 ? outside : legs);
+        return side | (legs!=0 ? legs : preferred!=0 ? preferred : outside);
     }
 
     private boolean refreshAutomaticMasks() {
@@ -288,7 +294,7 @@ public class NarrowBE extends KineticBlockEntity {
             boolean updated = false;
             for (int i=0;i<CELLS;i++) {
                 if (autoStraight[i]==0 || pump(i) || legacy[i]) continue;
-                int next = automaticMask(i);
+                int next = automaticMask(i,0);
                 if (next==masks[i]) continue;
                 masks[i] = next;
                 updated = true;

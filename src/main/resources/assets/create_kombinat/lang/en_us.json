@@ -7,7 +7,7 @@
   "create_kombinat.ponder.shared.narrow_lanes.horizontal": "Look along the ground to place a horizontal pipe.",
   "create_kombinat.ponder.shared.narrow_lanes.vertical": "Look straight down to place a vertical pipe.",
   "create_kombinat.ponder.shared.narrow_lanes.add": "Click another cell to add a pipe. A pump occupies two cells.",
-  "create_kombinat.ponder.shared.narrow_lanes.extend": "Click the end of a half pipe to extend it inside the block, then into the next block.",
+  "create_kombinat.ponder.shared.narrow_lanes.extend": "Click a pipe end while looking in the desired direction to turn. Sneak to extend straight.",
   "create_kombinat.ponder.shared.narrow_lanes.elbow": "Click the side of a pipe to place a perpendicular pipe. Its neighbor bends automatically if a straight leg is free. Sneak-click for parallel placement.",
   "create_kombinat.ponder.shared.narrow_lanes.straighten": "Removing the side pipe restores the straight shape. Wrench a pipe near its end to set its routing manually.",
   "create_kombinat.ponder.shared.narrow_lanes.cells": "Eight half pipes fit in one block, with four paths per face. Wrench a pipe near its end to change its local routing; wrench its center to cycle group connections.",

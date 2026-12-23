@@ -45,9 +45,16 @@ public class NarrowItem extends BlockItem {
             int lane = NarrowBlock.targeted(source,context.getClickLocation());
             if (lane>=0 && !extension(source,lane,context.getClickedFace(),context.getClickLocation())
                 && parallelPlacement(context)) return straightAxis(source,lane,face);
+            if (lane>=0 && extension(source,lane,context.getClickedFace(),context.getClickLocation()))
+                return endAxis(context);
             return face;
         }
         return face == Direction.Axis.Y && context.getPlayer() != null ? context.getNearestLookingDirection().getAxis() : face;
+    }
+
+    private static Direction.Axis endAxis(UseOnContext context) {
+        if (context.getPlayer()==null || parallelPlacement(context)) return context.getClickedFace().getAxis();
+        return Direction.orderedByNearest(context.getPlayer())[0].getAxis();
     }
 
     private static boolean parallelPlacement(UseOnContext context) {
@@ -85,7 +92,7 @@ public class NarrowItem extends BlockItem {
                 int c = source.corner(lane);
                 int axisBit = NarrowBE.axisBit(face.getAxis());
                 boolean extension = extension(source,lane,face,location);
-                axis = extension || !parallelPlacement(context) ? face.getAxis() : straightAxis(source,lane,axis);
+                axis = extension ? endAxis(context) : !parallelPlacement(context) ? face.getAxis() : straightAxis(source,lane,axis);
                 boolean across = extension ? source.boundary(lane,face) : NarrowBE.outer(c,face);
                 target = across ? clicked.relative(face) : clicked;
                 corner = c ^ axisBit;
@@ -105,6 +112,12 @@ public class NarrowItem extends BlockItem {
         return super.useOn(context);
     }
 
+    private static Direction turn(UseOnContext context, int mask) {
+        if (context.getPlayer()==null || parallelPlacement(context)) return null;
+        Direction look = Direction.orderedByNearest(context.getPlayer())[0];
+        return look.getAxis()!=context.getClickedFace().getAxis() && mask==NarrowBE.straight(look.getAxis()) ? look : null;
+    }
+
     private InteractionResult addLane(UseOnContext context, NarrowBE be, int corner, int mask) {
         Level level = context.getLevel();
         Player player = context.getPlayer();
@@ -116,7 +129,7 @@ public class NarrowItem extends BlockItem {
         int slot = freeSlot(be, corner, mask);
         if (slot < 0) return InteractionResult.FAIL;
         if (!level.isClientSide) {
-            if (!be.install(slot, corner, mask, pump)) return InteractionResult.FAIL;
+            if (!be.install(slot, corner, mask, pump, turn(context,mask))) return InteractionResult.FAIL;
             be.restoreContents(slot, stack);
             if (player == null || !player.isCreative()) stack.shrink(1);
         }
@@ -153,7 +166,7 @@ public class NarrowItem extends BlockItem {
         if (result.consumesAction() && context.getLevel().getBlockEntity(pos) instanceof NarrowBE be) {
             int mask = NarrowBE.straight(axis);
             int slot = freeSlot(be, corner, mask);
-            if (slot >= 0 && be.install(slot, corner, mask, pump)) be.restoreContents(slot, original);
+            if (slot >= 0 && be.install(slot, corner, mask, pump, turn(context,mask))) be.restoreContents(slot, original);
         }
         return result;
     }
