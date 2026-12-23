@@ -75,10 +75,6 @@ public final class PipeTopology {
         if (be==null) return null;
         if (be instanceof net.createkombinat.block.entity.CentrifugalTurbomachinePortBlockEntity)
             return net.createkombinat.block.CentrifugalTurbomachinePartBlock.centre(pos,be.getBlockState());
-        if (be instanceof net.createkombinat.block.entity.PlateFinHeatExchangerBlockEntity stack) {
-            var top=stack.controller();
-            return top==null ? null : top.getBlockPos();
-        }
         var owner=MachineReadings.owner(be);
         if (owner!=null) return owner.getBlockPos();
         return be instanceof com.simibubi.create.foundation.blockEntity.IMultiBlockEntityContainer multi && multi.getControllerBE() instanceof net.minecraft.world.level.block.entity.BlockEntity c ? c.getBlockPos() : null;
@@ -99,17 +95,6 @@ public final class PipeTopology {
         var device=level.getBlockEntity(pos);
         set.add(pos);
         if (device==null) return set;
-        if (device instanceof net.createkombinat.block.entity.PlateFinHeatExchangerBlockEntity stack) {
-            var top=stack.controller();
-            if (top==null) return set;
-            var facing=net.createkombinat.block.PlateFinHeatExchangerBlock.FACING;
-            for (var p=top.getBlockPos();set.size()<BLOCK_CAP;p=p.below()) {
-                var state=level.getBlockState(p);
-                if (!state.is(top.getBlockState().getBlock()) || state.getValue(facing)!=top.getBlockState().getValue(facing)) break;
-                set.add(p);
-            }
-            return set;
-        }
         var box=ProcessMeasurement.bounds(device);
         for (var block:BlockPos.betweenClosed(BlockPos.containing(box.minX,box.minY,box.minZ),BlockPos.containing(box.maxX-1e-3,box.maxY-1e-3,box.maxZ-1e-3))) if (set.size()<BLOCK_CAP) set.add(block.immutable());
         // A tower's ring hands on its storey's ports; a link on a ring stands for the whole tower, so the flood follows the tower's storeys and rings.

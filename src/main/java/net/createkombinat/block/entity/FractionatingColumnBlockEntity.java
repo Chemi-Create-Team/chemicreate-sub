@@ -44,7 +44,6 @@ public class FractionatingColumnBlockEntity extends SmartBlockEntity implements 
     private boolean connectivityPending=true,geometryDirty=true,inventoryDirty=true,valid,syncNeeded=true,running;
     private String status="height";
     /** Game time a pipe last offered air still carrying water or CO2, which the column refuses. */
-    private long wetOffered=-100;
     private long structureScans;
     public FractionatingColumnBlockEntity(BlockPos pos,BlockState state) {
         super(CEDistillation.COLUMN_ENTITY.get(),pos,state);setLazyTickRate(20);
@@ -214,7 +213,7 @@ public class FractionatingColumnBlockEntity extends SmartBlockEntity implements 
         // Air separates only on liquid reflux in a cold column; until then the air leaves the top unseparated.
         boolean active=airMode() ? refluxing() && separate() : fractionate();
         // A continuous column stops with feed left only when a product has no room.
-        if(!active && airMode() && !refluxing() && stock(DistillationProfile.AIR)>0)setStatus(cooling() ? "cooldown" : "no_reflux",false);else setStatus(active ? "running" : stock(0)>0 ? "products_full" : level.getGameTime()-wetOffered<40 ? "wet_feed" : "feed",active);
+        if(!active && airMode() && !refluxing() && stock(DistillationProfile.AIR)>0)setStatus(cooling() ? "cooldown" : "no_reflux",false);else setStatus(active ? "running" : stock(0)>0 ? "products_full" : "feed",active);
         if (active) { setChanged();syncNeeded=true; }
     }
     private int totalStored() {int total=0;for(var part:members)for(int n:part.held)total+=n;return total;}
@@ -327,7 +326,7 @@ public class FractionatingColumnBlockEntity extends SmartBlockEntity implements 
         if (!work) ProductionMonitor.limitedBy(this, switch (value) {
             case "products_full" -> "output";
             case "redstone", "feed" -> value;
-            case "wet_feed", "cooldown", "no_reflux" -> "feed";
+            case "cooldown", "no_reflux" -> "feed";
             default -> "structure";
         });
         if (status.equals(value) && running==work) return;status=value;running=work;syncNeeded=true;setChanged();
@@ -375,16 +374,16 @@ public class FractionatingColumnBlockEntity extends SmartBlockEntity implements 
         else { valid=false;geometryDirty=true;inventoryDirty=true;connectivityPending=true; }
     }
     /**
-     * The column only separates: its air feed is dry (no water or CO2 to freeze) and already cold, either a gas at or below 120 K,
+     * The column only separates: its air feed is already cold, either a gas at or below 120 K,
      * liquid air, or a two-phase stream, as left by the main heat exchanger and the expansion valve. 1000 gas mB of it is one batch.
      */
     public static boolean airFeed(FluidStack stack) {
-        if(stack.isEmpty() || !stack.is(CEFluids.AIR_GAS.get()) || !net.createkombinat.thermal.AirImpurities.dry(stack))return false;
+        if(stack.isEmpty() || !stack.is(CEFluids.AIR_GAS.get()))return false;
         return net.createkombinat.thermal.TwoPhase.is(stack) || FluidForm.LIQUID_AIR.matches(stack) || net.createkombinat.thermal.FluidState.kelvin(stack)<=120;
     }
-    /** Dry gaseous air warmer than 120 K, as at start-up: it warms (or slowly cools) the column; products leave at the column's temperature until it is cold. */
+    /** Gaseous air warmer than 120 K, as at start-up: it warms (or slowly cools) the column; products leave at the column's temperature until it is cold. */
     public static boolean cooldownFeed(FluidStack stack) {
-        return !stack.isEmpty() && stack.is(CEFluids.AIR_GAS.get()) && net.createkombinat.thermal.AirImpurities.dry(stack) && !net.createkombinat.thermal.TwoPhase.is(stack) && !FluidForm.LIQUID_AIR.matches(stack) && net.createkombinat.thermal.FluidState.kelvin(stack)>120;
+        return !stack.isEmpty() && stack.is(CEFluids.AIR_GAS.get()) && !net.createkombinat.thermal.TwoPhase.is(stack) && !FluidForm.LIQUID_AIR.matches(stack) && net.createkombinat.thermal.FluidState.kelvin(stack)>120;
     }
     public void setColumnKelvin(double kelvin) { columnKelvin=kelvin;setChanged(); }
     public double columnKelvin() { return columnKelvin; }
@@ -448,10 +447,7 @@ public class FractionatingColumnBlockEntity extends SmartBlockEntity implements 
             String recipe=recipeFor(stack);return !recipe.isEmpty() && owner.height>=DistillationProfile.requiredHeight(recipe) && (recipe.equals(owner.activeRecipe) || owner.totalStored()==0);
         }
         @Override public int fill(FluidStack stack,FluidAction action) {
-            if (!isFluidValid(0,stack)) {
-                if (input && slot==0 && !level.isClientSide() && stack.is(CEFluids.AIR_GAS.get()) && !net.createkombinat.thermal.AirImpurities.dry(stack)) owner.wetOffered=level.getGameTime();
-                return 0;
-            }
+            if (!isFluidValid(0,stack)) return 0;
             boolean split=net.createkombinat.thermal.TwoPhase.is(stack),liquid=!split && FluidForm.LIQUID_AIR.matches(stack);
             int per=liquid ? airRatio() : 1,n=Math.min(stack.getAmount(),Math.max(0,owner.capacity()-owner.stock(slot))/per);
             if (n>0 && action.execute() && !level.isClientSide()) {

@@ -366,29 +366,6 @@ public class DcsGameTests {
     }
 
     @GameTest(template="test_petrochemical",timeoutTicks=100)
-    public static void emptyPlateFinStackSeparatesFeedAndCounterflowWithoutPumps(GameTestHelper h) {
-        var base=new BlockPos(4,2,4);var top=base.above(3);
-        for (int i=0;i<4;i++) h.setBlock(base.above(i),CEAirSeparation.PLATE_FIN_HEAT_EXCHANGER.get().defaultBlockState()
-            .setValue(net.createkombinat.block.PlateFinHeatExchangerBlock.FACING,Direction.NORTH));
-        var id=network(h);
-        var tanks=List.of(top.north(2),base.north(2),base.east(2),top.east(2),base.west(2),top.west(2));
-        registerTanks(h,id,tanks);
-        for (var p:List.of(top.north(),base.north(),base.east(),top.east(),base.west(),top.west())) {
-            h.setBlock(p,pipe(Direction.Axis.X));
-            reconnect(h,p);
-        }
-        var edges=PipeTopology.scan(h.getLevel(),data(h).network(id));
-        h.assertTrue(edges.size()==3,"Three isolated channels: "+edges);
-        for (int i=101;i<=105;i+=2) {
-            var from="TK-"+i;
-            var edge=between(edges,from,"TK-"+(i+1));
-            h.assertTrue(edge!=null && edge.direction()==(edge.from().equals(from) ? 1 : -1),"The fixed ports determine the direction from "+from+": "+edges);
-        }
-        for (var tank:tanks) data(h).unregister(global(h,tank));
-        h.succeed();
-    }
-
-    @GameTest(template="test_petrochemical",timeoutTicks=100)
     public static void aStoppedSupplyAndReturnLoopKeepsBothPaths(GameTestHelper h) {
         var id=network(h);
         var a=new BlockPos(3,2,3);var b=a.south(4);

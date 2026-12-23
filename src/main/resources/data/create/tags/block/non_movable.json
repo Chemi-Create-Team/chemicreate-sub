@@ -14,8 +14,6 @@
     "create_kombinat:fluid_heat_exchanger",
     "create_kombinat:heat_exchanger_controller",
     "create_kombinat:facility_constructor",
-    "create_kombinat:electrolysis_electrode_head",
-    "create_kombinat:molecular_sieve_adsorber",
-    "create_kombinat:molecular_sieve_adsorber_part"
+    "create_kombinat:electrolysis_electrode_head"
   ]
 }

@@ -91,9 +91,6 @@ public final class DirectContactCoolerShowcaseWorld {
         pipe(level, new BlockPos(0, G + 9, -1), Direction.SOUTH, Direction.NORTH);
         pipe(level, new BlockPos(0, G + 9, -2), Direction.SOUTH, Direction.NORTH);
         level.setBlock(new BlockPos(0, G + 9, -3), AllBlocks.FLUID_TANK.getDefaultState(), 3);
-        for (int i = 0; i < 4; i++) level.setBlock(new BlockPos(-12, G + 1 + i, 0), net.createkombinat.registry.CEAirSeparation.PLATE_FIN_HEAT_EXCHANGER.get().defaultBlockState()
-            .setValue(net.createkombinat.block.PlateFinHeatExchangerBlock.FACING, Direction.NORTH), 3);
-        net.createkombinat.block.MolecularSieveAdsorberBlock.place(level, new BlockPos(-6, G + 2, 0), Direction.NORTH);
         // A three-cell stainless boiler over burners at x 5..7 with smart boiler controllers on its roof and north side, steam piped up.
         var boiler = net.createkombinat.registry.CETransport.STAINLESS_BOILER.get().defaultBlockState().setValue(net.createkombinat.block.HorizontalFluidTankBlock.AXIS, Direction.Axis.X);
         for (int x = 5; x <= 7; x++) {

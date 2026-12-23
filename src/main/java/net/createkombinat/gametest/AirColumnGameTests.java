@@ -10,19 +10,19 @@ import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.gametest.*;
 import static net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE;
 
-/** The column only separates: it takes dry, cold or liquid air, and liquid products never exceed the liquid fed. */
+/** The column only separates: it takes cold or liquid air, and liquid products never exceed the liquid fed. */
 @GameTestHolder(CreateKombinat.MOD_ID) @PrefixGameTestTemplate(false)
 public class AirColumnGameTests {
     private static FluidStack air(int amount,double kelvin,double pascal) { return FluidState.with(new FluidStack(CEFluids.AIR_GAS.get(),amount),kelvin,pascal); }
 
     @GameTest(template="test_fractionation",timeoutTicks=100)
-    public static void wetAirIsRejectedAndWarmDryAirIsAccepted(GameTestHelper h) {
+    public static void ambientAndDryAirAreAccepted(GameTestHelper h) {
         var owner=DistillationGameTests.build(h.getLevel(),h.absolutePos(new BlockPos(5,2,5)),1,net.createkombinat.chemistry.DistillationProfile.AIR_HEIGHT);
         var feed=DistillationGameTests.inlet(owner,2);
         h.assertTrue(feed.fill(air(1000,300,8e5),EXECUTE)==1000,"Warm dry air is accepted as cooldown air");
-        h.assertTrue(feed.fill(AirImpurities.with(air(1000,300,8e5),AirImpurities.AMBIENT),EXECUTE)==0,"Wet warm air is rejected");
-        h.assertTrue(feed.fill(AirImpurities.with(air(1000,100,130000),AirImpurities.AMBIENT),EXECUTE)==0,"Wet cold air is rejected");
-        h.assertTrue(owner.stock(DistillationProfile.AIR)==1000,"Only the warm dry air is held");h.succeed();
+        h.assertTrue(feed.fill(AirImpurities.with(air(1000,300,8e5),AirImpurities.AMBIENT),EXECUTE)==1000,"Ambient air accepted for cooldown");
+        h.assertTrue(feed.fill(AirImpurities.with(air(1000,100,130000),AirImpurities.AMBIENT),EXECUTE)==1000,"Cooled ambient air accepted");
+        h.assertTrue(owner.stock(DistillationProfile.AIR)==3000,"All air is held");h.succeed();
     }
     @GameTest(template="test_fractionation",timeoutTicks=300)
     public static void coldGasWithoutRefluxLeavesAsColdAir(GameTestHelper h) {

@@ -33,13 +33,13 @@ public class ColumnCooldownGameTests {
         h.assertTrue(DistillationGameTests.port(owner,0,14,0,net.minecraft.core.Direction.WEST).drain(100,EXECUTE).isEmpty(),"No liquid");h.succeed();
     }
     @GameTest(template="test_fractionation",timeoutTicks=100)
-    public static void wetWarmAirIsStillRejected(GameTestHelper h) {
+    public static void wetWarmAirStartsCooldown(GameTestHelper h) {
         var owner=DistillationGameTests.build(h.getLevel(),h.absolutePos(new BlockPos(5,2,5)),1,net.createkombinat.chemistry.DistillationProfile.AIR_HEIGHT);owner.setColumnKelvin(293.15);
         var feed=DistillationGameTests.inlet(owner,2);
-        h.assertTrue(feed.fill(AirImpurities.with(air(1000,300),AirImpurities.AMBIENT),EXECUTE)==0,"Wet warm air is rejected");
-        h.assertTrue(DistillationGameTests.outlet(owner,14).getFluidInTank(0).isEmpty(),"Nothing entered");
+        h.assertTrue(feed.fill(AirImpurities.with(air(1000,300),AirImpurities.AMBIENT),EXECUTE)==1000,"Ambient air accepted for cooldown");
+        h.assertTrue(DistillationGameTests.outlet(owner,14).getFluidInTank(0).is(CEFluids.AIR_GAS.get()),"Warm feed passes through as air before separation");
         DistillationGameTests.run(owner,5);
-        h.assertTrue(owner.status().equals("wet_feed"),"Goggles name the wet feed: "+owner.status());h.succeed();
+        h.assertTrue(owner.status().equals("cooldown"),"Warm feed starts cooldown: "+owner.status());h.succeed();
     }
     @GameTest(template="test_fractionation",timeoutTicks=100)
     public static void coldFeedCoolsTheColumnAndLiquidGivesNitrogen(GameTestHelper h) {

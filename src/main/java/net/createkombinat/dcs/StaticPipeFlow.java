@@ -7,7 +7,6 @@ import net.createkombinat.block.CentrifugalTurbomachineBlock;
 import net.createkombinat.block.CentrifugalTurbomachinePartBlock;
 import net.createkombinat.block.CoolerRadiatorBlock;
 import net.createkombinat.block.ExchangerStructure;
-import net.createkombinat.block.PlateFinHeatExchangerBlock;
 import net.createkombinat.block.ProcessPorts;
 import net.createkombinat.block.entity.*;
 import net.createkombinat.thermal.FluidPipeTopology;
@@ -37,10 +36,6 @@ final class StaticPipeFlow {
             return machine==null ? 0 : machine.expanding() ? -1 : 1;
         }
         if (be instanceof AmmoniaSeparatorBlockEntity) return side.getAxis().isVertical() ? 1 : -1;
-        if (be instanceof PlateFinHeatExchangerBlockEntity) {
-            boolean top=state.getValue(PlateFinHeatExchangerBlock.SECTION)==PlateFinHeatExchangerBlock.Section.TOP;
-            return top==(side==state.getValue(PlateFinHeatExchangerBlock.FACING)) ? -1 : 1;
-        }
         if (be instanceof RadiatorBlockEntity) return state.getValue(CoolerRadiatorBlock.OUTLET) ? 1 : -1;
         // A bottom side on a reaction tower accepts feeds AND gives products.
         if (be instanceof ReactionTowerBlockEntity tower && side.getAxis().isHorizontal() && tower.owner()!=null
@@ -57,7 +52,6 @@ final class StaticPipeFlow {
             var axis=ExchangerStructure.along(machine).getAxis();
             return in==shell ? out==shell && entry.get(axis)!=exit.get(axis) : in==out.getOpposite();
         }
-        if (owner instanceof PlateFinHeatExchangerBlockEntity) return in==out && entry.getY()!=exit.getY();
         int a=port(entry,in),b=port(exit,out);
         if (a!=0 && b!=0) return a!=b;
         return in==out.getOpposite();

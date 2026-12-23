@@ -55,7 +55,6 @@ public class ElectrolysisClient {
         if (Boolean.getBoolean("kombinat.fertilizerPlaytest")) NeoForge.EVENT_BUS.addListener(net.createkombinat.client.FertilizerPlaytestWorld::tick);
         if (Boolean.getBoolean("kombinat.batteryPlaytest")) NeoForge.EVENT_BUS.addListener(net.createkombinat.client.BatteryPlaytestWorld::tick);
         if (Boolean.getBoolean("kombinat.steamLoopPlaytest")) NeoForge.EVENT_BUS.addListener(net.createkombinat.client.SteamLoopPlaytestWorld::tick);
-        if (Boolean.getBoolean("kombinat.liquidNitrogenPlaytest")) NeoForge.EVENT_BUS.addListener(net.createkombinat.client.LiquidNitrogenPlaytestWorld::tick);
         if (Boolean.getBoolean("kombinat.kombinatPlaytest")) NeoForge.EVENT_BUS.addListener(net.createkombinat.client.KombinatPlaytestWorld::tick);
         if (Boolean.getBoolean("kombinat.coolerShowcase")) NeoForge.EVENT_BUS.addListener(net.createkombinat.client.DirectContactCoolerShowcaseWorld::tick);
         if (Boolean.getBoolean("kombinat.turbomachineShowcase")) NeoForge.EVENT_BUS.addListener(net.createkombinat.client.TurbomachineShowcaseWorld::tick);

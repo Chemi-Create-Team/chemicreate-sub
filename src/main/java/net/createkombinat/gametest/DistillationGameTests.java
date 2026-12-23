@@ -118,8 +118,8 @@ public class DistillationGameTests {
     @GameTest(template="test_fractionation",timeoutTicks=100)
     public static void compressedCooledAirIsSeparatedInTheColumn(GameTestHelper h) {
         var owner=build(h.getLevel(),h.absolutePos(new BlockPos(5,2,5)),1,DistillationProfile.AIR_HEIGHT);reflux(owner);var feed=inlet(owner,2);
-        h.assertTrue(feed.fill(net.createkombinat.thermal.AirImpurities.with(new FluidStack(CEFluids.AIR_GAS.get(),1000),net.createkombinat.thermal.AirImpurities.AMBIENT),EXECUTE)==0,"Atmospheric wet air is rejected");
-        h.assertTrue(fill(feed,1000,EXECUTE)==1000,"Typed compressed air is accepted");run(owner,DistillationProfile.CYCLE_TICKS+5);
+        var cold=net.createkombinat.thermal.FluidState.with(new FluidStack(CEFluids.AIR_GAS.get(),1000),100,130000);
+        h.assertTrue(feed.fill(net.createkombinat.thermal.AirImpurities.with(cold,net.createkombinat.thermal.AirImpurities.AMBIENT),EXECUTE)==1000,"Cooled ambient air is accepted");run(owner,DistillationProfile.CYCLE_TICKS+5);
         h.assertTrue(owner.stock(DistillationProfile.AIR)==0 && outlet(owner,14).drain(1000,EXECUTE).getAmount()==780,"One fixed air batch is separated");h.succeed();
     }
     @GameTest(template="test_fractionation",timeoutTicks=200)

@@ -2040,14 +2040,14 @@
     "zh_cn": "更换原料前排空原料和所有产物。任一出口满载会暂停整批；底部控制器接收红石停机。"
   },
   "fractionating_column.air": {
-    "en_us": "Raw compressed air is refused: its moisture and CO₂ load is excessive. Quench it in a direct contact cooler and dry it in a molecular sieve adsorber, then feed the east face.",
-    "ja_jp": "圧縮しただけの空気は、水分・CO₂過多で塔に受け入れられません。直接接触冷却塔で急冷・除湿し、分子ふるい吸着器で乾燥させてから東面へ送ります。",
-    "zh_cn": "仅经压缩的空气因水分·CO₂超标而被拒收。先经直接接触冷却塔急冷除湿、分子筛吸附器干燥，再送入东面。"
+    "en_us": "Feed compressed air cooled to 120 K or below into the east side of layer 3.",
+    "ja_jp": "圧縮した空気を120 K以下に冷やし、蒸留塔の東面3段目に送ります。",
+    "zh_cn": "将压缩空气冷却至120 K或以下，从蒸馏塔东侧第3层送入。"
   },
   "fractionating_column.air_ports": {
-    "en_us": "North outlets give oxygen at layer 1, argon at 10 and nitrogen at 14; keep the lines separate. Separation runs only on liquid-nitrogen reflux from air precooled below 120 K, and liquid products leave through dedicated west nozzles.",
-    "ja_jp": "北面は1段目が酸素、10段目がアルゴン、14段目が窒素で、配管を分けて回収します。分離は120 K以下に予冷した空気の液分による液体窒素の還流でのみ進み、液体製品は西面の専用ノズルから出ます。",
-    "zh_cn": "北面第1层出氧气、第10层出氩气、第14层出氮气，各自独立回收。分离只靠预冷至120 K以下空气的液相形成的液氮回流进行，液态产品从西面专用喷嘴流出。"
+    "en_us": "Feed compressed air cooled to 120 K or below into the east side of layer 3.",
+    "ja_jp": "圧縮した空気を120 K以下に冷やし、蒸留塔の東面3段目に送ります。",
+    "zh_cn": "将压缩空气冷却至120 K或以下，从蒸馏塔东侧第3层送入。"
   },
   "fractionating_column.observe": {
     "en_us": "Use goggles to check the required height and each outlet's contents.",
@@ -2135,14 +2135,14 @@
     "zh_cn": "用 Create 传动轴驱动另一个吸气口，压缩空气从侧面一列的上层两格向上排出。"
   },
   "guide.manufacturing_air.step_3": {
-    "en_us": "One compression stage makes compressed air. Pump it into the column without temperature or pressure settings.",
-    "ja_jp": "一段の圧縮で加圧空気を作ります。温度や圧力の数値設定は不要で、ポンプで塔へ送ります。",
-    "zh_cn": "一级压缩生成加压空气，无需温度或压力数值设置，用泵送入塔内。"
+    "en_us": "Cool compressed air in a heat exchanger to about 100 K, then partially liquefy it with an expansion valve.",
+    "ja_jp": "熱交換器で圧縮空気を約100 Kまで冷やし、膨張弁で一部を液化します。",
+    "zh_cn": "用热交换器将压缩空气冷却至约100 K，再通过膨胀阀使其部分液化。"
   },
   "guide.manufacturing_air.step_4": {
-    "en_us": "Build a 2×2 tower, 14 layers high, and feed layer 3 from the east. Collect liquid oxygen at north layer 1, argon at 10 and nitrogen at 14.\n%s → %s",
-    "ja_jp": "2×2・14段に組み、東面3段目へ空気を入れます。北面の1段目から液体酸素、10段目からアルゴン、14段目から窒素を取ります。\n%s → %s",
-    "zh_cn": "搭建2×2、14层塔，从东侧第3层进气。北侧第1层取液氧、第10层取氩、第14层取氮。\n%s → %s"
+    "en_us": "Stack a 15-layer tower and feed layer 3 from the east with air at 120 K or less, or liquid air. Collect cold oxygen (liquid only from the liquid fed) at north layer 1, argon at 11 and nitrogen at 15.\n%s → %s",
+    "ja_jp": "15段に積み、東面3段目へ120 K以下の空気か液体空気を入れます。北面の1段目から酸素（液体は供給した液体分だけ）、11段目からアルゴン、15段目から窒素を取ります。\n%s → %s",
+    "zh_cn": "搭建单格宽、15层塔，从东侧第3层送入120 K以下的空气或液态空气。北侧第1层取氧（液氧仅来自送入的液体）、第11层取氩、第15层取氮。\n%s → %s"
   },
   "guide.manufacturing_air.step_5": {
     "en_us": "Use liquid oxygen as the exchanger coolant while cooling a hot process stream. Collect oxygen gas from the separate coolant outlet.\n%s → %s",
@@ -2875,9 +2875,9 @@
     "zh_cn": "空气分离须搭建2×2、至少十四层的塔，短塔无法工作。"
   },
   "fractionating_column_air.feed": {
-    "en_us": "Raw compressed air is refused: its moisture and CO₂ load is excessive. Quench it in a direct contact cooler and dry it in a molecular sieve adsorber, then feed the east face.",
-    "ja_jp": "圧縮しただけの空気は、水分・CO₂過多で塔に受け入れられません。直接接触冷却塔で急冷・除湿し、分子ふるい吸着器で乾燥させてから東面へ送ります。",
-    "zh_cn": "仅经压缩的空气因水分·CO₂超标而被拒收。先经直接接触冷却塔急冷除湿、分子筛吸附器干燥，再送入东面。"
+    "en_us": "Feed compressed air cooled to 120 K or below into the east side of layer 3.",
+    "ja_jp": "圧縮した空気を120 K以下に冷やし、蒸留塔の東面3段目に送ります。",
+    "zh_cn": "将压缩空气冷却至120 K或以下，从蒸馏塔东侧第3层送入。"
   },
   "fractionating_column_air.outputs": {
     "en_us": "North outlets give nitrogen at layer 14, argon at 10 and oxygen at 1. Separation needs a column below 120 K holding liquid-nitrogen reflux; until then unseparated air leaves layer 14.",
