@@ -1,0 +1,8 @@
+# 0.63.95 設備モデルの等倍比縮小
+
+実装コミット 15848038
+
+WetTowerModel、RadiatorRenderer、CoolingFanRenderer、OpenTowerRain で湿式冷却塔の底面中心を基準に全軸を46/48倍。連結面の端は境界に維持。generate_wet_tower_items.py でアイコンも再生成。
+StirredTankWindowModel、StirredTankRenderer、StirredTankInterior と生成元で元の48px形状に戻して全軸を44/48倍。上部の軸は動力接続まで延長。容量と設置範囲は据え置き。
+関連GameTest 45件、CoolingTowerGogglePlaytestの連結・解除と撹拌槽壁面位置、冷却塔アイコン再生成チェック、build成功。
+全配管方向と稼働中の液面・回転部の目視比較は未実施。今後の部品追加ではモデルに二重縮小を掛けないこと。
