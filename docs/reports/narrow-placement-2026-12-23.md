@@ -1,0 +1,3 @@
+# 細管の設置と破壊 0.64.3（a144ff8d）
+NarrowBlockで照準に合う1本を撤去。採掘タグを通常管と統一。NarrowItemで追加時の音と上下の面での視線判定を修正。Ponderと3言語を追加。
+NarrowGameTestsとCreativeCatalogGameTests計12件合格。Gradle build成功。次回クライアントで音とPonder表示を確認。
