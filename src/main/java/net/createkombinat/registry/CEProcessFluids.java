@@ -41,8 +41,6 @@ public final class CEProcessFluids {
     public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> PHENOL = stream("phenol", 0xFFD9A2A4);
     public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> ACETONE = stream("acetone", 0xFFE1DCB6);
     public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> FORMALDEHYDE_SOLUTION = stream("formaldehyde_solution", 0xFFD2D7AF);
-    public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> CHLOROBENZENE = stream("chlorobenzene", 0xFFC1CF9C);
-    public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> CHLOROTOLUENE = stream("chlorotoluene", 0xFFAABB8D);
     public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> HEXANE = stream("hexane", 0xFFDDDFBE);
     public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> RECOVERED_SOLVENT = stream("recovered_solvent", 0xFFC0C1A3);
     public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> LIQUID_FERTILIZER = stream("liquid_fertilizer", 0xFF8EA660);

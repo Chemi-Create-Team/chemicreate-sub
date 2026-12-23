@@ -5,7 +5,6 @@ import java.util.HashSet;
 import java.util.List;
 import net.createkombinat.CreateKombinat;
 import net.createkombinat.item.GasBucketItem;
-import net.createkombinat.item.StatefulBuckets;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.BucketItem;
@@ -77,7 +76,7 @@ public class CECreativeModeTabs {
             .build());
     }
 
-    /** Material groups follow the equipment, after the liquid and gas buckets. */
+    /** Material groups follow the equipment. */
     private static final List<List<String>> MATERIAL_GROUPS = new java.util.concurrent.CopyOnWriteArrayList<>(List.of(
         List.of("pentlandite_ore", "deepslate_pentlandite_ore",
             "chromite_ore", "deepslate_chromite_ore",
@@ -136,40 +135,19 @@ public class CECreativeModeTabs {
         listed.add(CEWorldFluids.STAINLESS_BUCKET.get());
         listed.add(CEFluidBottles.FLUID_BOTTLE.get());
         listed.add(CEFluidBottles.SPLASH_FLUID_BOTTLE.get());
-        var liquids = new ArrayList<Item>();
-        var gases = new ArrayList<Item>();
         var rest = new ArrayList<Item>();
         BuiltInRegistries.ITEM.stream()
             .filter(item -> BuiltInRegistries.ITEM.getKey(item).getNamespace().equals(CreateKombinat.MOD_ID) && !listed.contains(item))
             .forEach(item -> {
-                if (isExtra(item)) return;
-                if (item instanceof GasBucketItem) gases.add(item);
-                else if (item instanceof BucketItem bucket && bucket.content != Fluids.EMPTY) liquids.add(item);
-                else if (!(item instanceof BlockItem) == materials) rest.add(item);
+                if (isExtra(item) || item instanceof BucketItem bucket && bucket.content != Fluids.EMPTY) return;
+                if (!(item instanceof BlockItem) == materials) rest.add(item);
             });
         for (var group : groups) group.forEach(output::accept);
         rest.forEach(output::accept);
         if (materials) {
             output.accept(CEWorldFluids.STAINLESS_BUCKET.get());
-            output.accept(Items.WATER_BUCKET);
-            liquids.sort(java.util.Comparator.comparingInt(CECreativeModeTabs::liquidFamily).thenComparing(CECreativeModeTabs::path));
-            liquids.forEach(output::accept);
-            output.accept(com.jesz.createdieselgenerators.CDGFluids.CRUDE_OIL.getBucket().get());
-            gases.sort(java.util.Comparator.comparing(CECreativeModeTabs::path));
-            gases.forEach(output::accept);
             CEFluidBottles.display(output);
         }
-    }
-
-    private static String path(Item item) { return BuiltInRegistries.ITEM.getKey(item).getPath(); }
-
-    /** ponytail: bucket families read from the id (acids, aqueous streams, organics, melts); a fluid category on the registry would replace the guess. */
-    private static int liquidFamily(Item item) {
-        String path = path(item);
-        if (path.contains("acid")) return 0;
-        if (path.matches(".*(solution|slurry|liquor|emulsion|brine|electrolyte|water|extractant|fertilizer|pesticide|protectant|coolant).*")) return 1;
-        if (path.startsWith("molten_")) return 3;
-        return 2;
     }
 
     private static Item item(String path) {

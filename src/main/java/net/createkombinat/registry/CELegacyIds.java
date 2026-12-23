@@ -21,6 +21,9 @@ public final class CELegacyIds {
     private static final ResourceLocation NOZZLE = ResourceLocation.fromNamespaceAndPath("create", "nozzle");
     /** Retired entries merged into another one: saved blocks, items and block entities of the old id load as the new one. */
     private static final Map<String, String> MERGED = Map.ofEntries(
+        Map.entry("chlorobenzene", "benzene"), Map.entry("chlorotoluene", "toluene"),
+        Map.entry("flowing_chlorobenzene", "flowing_benzene"), Map.entry("flowing_chlorotoluene", "flowing_toluene"),
+        Map.entry("chlorobenzene_bucket", "benzene_bucket"), Map.entry("chlorotoluene_bucket", "toluene_bucket"),
         Map.entry("gasifier_casing", "steam_gasifier"), Map.entry("water_cooled_refractory_wall", "steam_gasifier"), Map.entry("entrained_burner_nozzle", "steam_gasifier"),
         Map.entry("slag_tap_hearth", "steam_gasifier"), Map.entry("quench_sight_glass", "steam_gasifier"),
         // Retired pipe materials load as the remaining pipe that covers their duty: metal lines as stainless steel, plastic and ceramic ones as nickel alloy.

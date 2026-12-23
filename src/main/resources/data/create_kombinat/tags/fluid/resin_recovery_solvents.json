@@ -1,8 +1,6 @@
 {
   "replace": false,
   "values": [
-    "create_kombinat:chlorobenzene",
-    "create_kombinat:chlorotoluene",
     "create_kombinat:hexane",
     "create_kombinat:acetone",
     "create_kombinat:xylene",

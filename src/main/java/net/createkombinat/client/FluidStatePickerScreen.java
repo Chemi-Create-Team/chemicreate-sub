@@ -2,6 +2,9 @@ package net.createkombinat.client;
 
 import net.createkombinat.CreateKombinat;
 import net.createkombinat.item.StatefulBuckets;
+import net.createkombinat.item.FluidBottleHandler;
+import net.createkombinat.registry.CEFluidBottles;
+import net.neoforged.neoforge.fluids.SimpleFluidContent;
 import net.createkombinat.registry.CEWorldFluids;
 import net.createkombinat.thermal.FluidState;
 import net.minecraft.client.Minecraft;
@@ -20,7 +23,7 @@ import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.fluids.FluidStack;
 import org.lwjgl.glfw.GLFW;
 
-/** Creative-only picker: one bucket per substance, with its temperature and pressure chosen here. 2026-11-24 user-designated exception to the no-custom-GUI rule. */
+/** Creative-only picker: one container per substance, with its temperature and pressure chosen here. 2026-11-24 user-designated exception to the no-custom-GUI rule. */
 public final class FluidStatePickerScreen extends Screen {
     public static final String TEXT = "gui." + CreateKombinat.MOD_ID + ".fluid_state.";
     private static final int SLIDER_WIDTH = 244;
@@ -49,6 +52,10 @@ public final class FluidStatePickerScreen extends Screen {
     }
 
     private static FluidStack contents(ItemStack stack) {
+        if (stack.is(CEFluidBottles.FLUID_BOTTLE.get())) {
+            var fluid = FluidBottleHandler.contents(stack);
+            return fluid.isEmpty() || net.createkombinat.mixture.MixtureHelper.isMixture(fluid) || net.createkombinat.thermal.TwoPhase.is(fluid) ? null : fluid;
+        }
         if (!(stack.getItem() instanceof BucketItem item) || item.content == Fluids.EMPTY
             || item != Items.WATER_BUCKET && item != com.jesz.createdieselgenerators.CDGFluids.CRUDE_OIL.getBucket().get()
                 && !BuiltInRegistries.ITEM.getKey(item).getNamespace().equals(CreateKombinat.MOD_ID)) return null;
@@ -74,8 +81,12 @@ public final class FluidStatePickerScreen extends Screen {
     private void updatePreview() {
         var fluid = FluidState.with(nominal, kelvin, pascal);
         preview = bucket.copyWithCount(1);
-        preview.remove(CEWorldFluids.BUCKET_CONTENTS.get());
-        StatefulBuckets.write(fluid, preview);
+        if (preview.is(CEFluidBottles.FLUID_BOTTLE.get())) {
+            preview.set(CEFluidBottles.CONTENTS.get(), SimpleFluidContent.copyOf(fluid));
+        } else {
+            preview.remove(CEWorldFluids.BUCKET_CONTENTS.get());
+            StatefulBuckets.write(fluid, preview);
+        }
         phase = Component.translatable(TEXT + "phase", FluidState.phaseName(fluid));
     }
 

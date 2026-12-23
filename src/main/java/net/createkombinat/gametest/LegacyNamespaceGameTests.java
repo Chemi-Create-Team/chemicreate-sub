@@ -45,6 +45,15 @@ public final class LegacyNamespaceGameTests {
         plain.putString("id", "create_kombinat:chromium_ingot");
         var ferrochrome = ItemStack.parseOptional(lookup, plain);
         h.assertTrue(ferrochrome.is(CEItems.FERROCHROME.get()) && ferrochrome.getCount() == 3, "Retired chromium becomes ferrochrome");
+        for (String target : java.util.List.of("benzene", "toluene")) {
+            var old = net.createkombinat.CreateKombinat.location("chloro" + target);
+            var fluid = net.minecraft.core.registries.BuiltInRegistries.FLUID.get(net.createkombinat.CreateKombinat.location(target));
+            h.assertTrue(fluid != net.minecraft.world.level.material.Fluids.EMPTY && net.minecraft.core.registries.BuiltInRegistries.FLUID.get(old) == fluid,
+                "Retired solvent resolves to " + target);
+            plain.putString("id", old + "_bucket");
+            var saved = ItemStack.parseOptional(lookup, plain);
+            h.assertTrue(saved.is(fluid.getBucket()) && saved.getCount() == 3, "Retired solvent buckets retain count for " + target);
+        }
         plain.putString("id", "create_kombinat:corrosion_resistant_bucket");
         var buckets = ItemStack.parseOptional(lookup, plain);
         h.assertTrue(buckets.is(CEWorldFluids.STAINLESS_BUCKET.get()) && buckets.getCount() == 3, "Retired buckets keep their count");

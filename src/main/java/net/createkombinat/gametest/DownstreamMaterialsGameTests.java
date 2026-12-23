@@ -15,7 +15,6 @@ import net.createkombinat.chemistry.DistillationProfile;
 import net.createkombinat.chemistry.ReactorModule;
 import net.createkombinat.item.PortableToolFluidHandler;
 import net.createkombinat.item.SprayToolItem;
-import net.createkombinat.registry.CEChlorAlkali;
 import net.createkombinat.registry.CEFluids;
 import net.createkombinat.registry.CEHeating;
 import net.createkombinat.registry.CEItems;
@@ -145,13 +144,7 @@ public final class DownstreamMaterialsGameTests {
 
     @GameTest(template = "test_fractionation")
     public static void solventIsRecovered(GameTestHelper h) {
-        var vessel = vessel(h, new BlockPos(4, 3, 4));
-        var port = vessel.port(Direction.NORTH);
-        fill(h, port, stack(CEProcessFluids.BENZENE.get(), 400));
-        fill(h, port, stack(CEChlorAlkali.CHLORINE.get(), 400));
-        for (int batch = 0; batch < 4; batch++) tick(vessel);
-        var solvent = take(h, port, CEProcessFluids.CHLOROBENZENE.get(), 400);
-        take(h, port, CEChlorAlkali.HYDROGEN_CHLORIDE.get(), 400);
+        var solvent = stack(CEProcessFluids.HEXANE.get(), 400);
         var basin = basin(h, new BlockPos(10, 3, 4));
         fill(h, basin.inputTank.getCapability(), solvent);
         insert(h, basin.getInputInventory(), new ItemStack(Items.SPRUCE_LOG, 2));

@@ -75,21 +75,6 @@
       "OXIDIZER"
     ]
   },
-  "chlorobenzene": {
-    "formula": "C₆H₅Cl",
-    "hazards": [
-      "FLAMMABLE",
-      "TOXIC"
-    ]
-  },
-  "chlorotoluene": {
-    "formula": "C₇H₇Cl",
-    "hazards": [
-      "FLAMMABLE",
-      "TOXIC"
-    ],
-    "composition": "chlorotoluene_isomers"
-  },
   "clarified_water": {
     "formula": "H₂O",
     "hazards": []

@@ -15,10 +15,9 @@ import net.neoforged.neoforge.gametest.*;
 @GameTestHolder(CreateKombinat.MOD_ID) @PrefixGameTestTemplate(false)
 public class ProcessRemovalGameTests {
     @GameTest(template = "test_empty")
-    public static void everyPlantSourceFluidHasAWorkingBucketInCreative(GameTestHelper h) throws Exception {
+    public static void plantBucketsStillWorkOutsideCreative(GameTestHelper h) throws Exception {
         var tab = CECreativeModeTabs.BASE.get();
         tab.buildContents(new CreativeModeTab.ItemDisplayParameters(h.getLevel().enabledFeatures(), true, h.getLevel().registryAccess()));
-        var tabs = java.util.List.of(tab);
         var checked = new ArrayList<String>();var missing = new ArrayList<String>();
         for (var fluid : BuiltInRegistries.FLUID) {
             var id = BuiltInRegistries.FLUID.getKey(fluid);
@@ -28,22 +27,22 @@ public class ProcessRemovalGameTests {
             if (PlantFluid.NO_BUCKET.contains(id.getPath())) { h.assertTrue(fluid.getBucket() == Items.AIR && FluidUtil.getFilledBucket(new FluidStack(fluid, 1000)).isEmpty(), "Internal stream has no bucket: " + id); continue; }
             // Retired state entries fill their substance's bucket with the matching state.
             var stack = FluidUtil.getFilledBucket(new FluidStack(fluid, 1000));
-            boolean listed = tabs.stream().anyMatch(t -> t.getDisplayItems().stream().anyMatch(entry -> entry.is(stack.getItem())));
-            if (stack.isEmpty() || !listed) { missing.add(id.toString());continue; }
+            boolean listed = tab.getDisplayItems().stream().anyMatch(entry -> entry.is(stack.getItem()));
+            if (stack.isEmpty() || listed) { missing.add(id.toString());continue; }
             var contained = FluidUtil.getFluidContained(stack).orElse(FluidStack.EMPTY);
             h.assertTrue(contained.is(fluid) && contained.getAmount() == 1000, "Bucket contains its named source fluid: " + id);
             h.assertTrue(fluid.getBucket() == stack.getItem(), "Fluid and FluidType resolve to the same container: " + id);
             checked.add(id.toString());
         }
         java.nio.file.Files.writeString(java.nio.file.Path.of("creative-fluid-buckets.json"), new com.google.gson.GsonBuilder().setPrettyPrinting().create().toJson(java.util.Map.of("checked", checked, "missing", missing)));
-        h.assertTrue(missing.isEmpty(), "All plant fluids have an actual container in the creative tab: " + missing);
+        h.assertTrue(missing.isEmpty(), "All plant fluids have a working bucket outside the creative tab: " + missing);
         h.succeed();
     }
 
     @GameTest(template = "test_empty")
     public static void retiredBlocksAndIntermediatesAreUnregistered(GameTestHelper h) {
         var fluidPaths = BuiltInRegistries.FLUID.keySet();
-        for (String path : List.of("water_gas", "flowing_water_gas", "other_gases", "flowing_other_gases"))
+        for (String path : List.of("chlorobenzene", "chlorotoluene", "flowing_chlorobenzene", "flowing_chlorotoluene", "water_gas", "flowing_water_gas", "other_gases", "flowing_other_gases"))
             h.assertTrue(!fluidPaths.contains(CreateKombinat.location(path)), "Retired fluid stays unregistered: " + path);
         for (String name : List.of("lead_sinter", "cement_clinker", "ground_clinker")) {
             var id = CreateKombinat.location(name);

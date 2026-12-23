@@ -16,8 +16,9 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.Items;
-import net.neoforged.neoforge.fluids.FluidUtil;
+import net.minecraft.world.level.material.Fluids;
+import net.createkombinat.registry.CEWorldFluids;
+import net.minecraft.world.item.BucketItem;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -37,15 +38,15 @@ public class CreativeCatalogGameTests {
             var id = CreateKombinat.location(path);
             h.assertTrue(own.stream().noneMatch(item -> BuiltInRegistries.ITEM.getKey(item).equals(id)), "Retired item in registry: " + id);
         }
-        for(var item:own) h.assertTrue(catalogue.contains(item),
-            "Current items appear once: "+BuiltInRegistries.ITEM.getKey(item));
+        for(var item:own) h.assertTrue(catalogue.contains(item) == !(item instanceof BucketItem bucket && bucket.content != Fluids.EMPTY),
+            "Only filled buckets are hidden: "+BuiltInRegistries.ITEM.getKey(item));
         var order=base.getDisplayItems().stream().map(stack->BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath()).toList();
-        h.assertTrue(before(order,"sulfuric_acid_bucket","hydrogen_gas_bucket")&&before(order,"salt","lead_ingot")
-            &&before(order,"lead_ingot","gas_mask"),"Materials run from liquid and gas buckets through ores, powders and metals to wearables: "+order);
+        h.assertTrue(before(order,"salt","lead_ingot")
+            &&before(order,"lead_ingot","gas_mask"),"Materials run from ores, powders and metals to wearables: "+order);
         var sections=((net.createkombinat.registry.SectionedCreativeTab)base).sections().stream().map(section->section.key()).toList();
         h.assertTrue(sections.equals(List.of("equipment","materials","reagent_bottles","splash_bottles")),"Separate bottle sections: "+sections);
                 check(h,catalogue,List.of("stirred_tank","electrolysis_cell","centrifugal_compressor","gas_holder","tank_casing","large_flywheel"));
-        check(h,catalogue,List.of("iron_catalyst","asbestos_wrapped_electrode","hydrogen_gas_bucket","empty_waste_canister","vitrified_waste_canister","gas_mask","serpentinite"));
+        check(h,catalogue,List.of("iron_catalyst","asbestos_wrapped_electrode","fluid_bottle","empty_waste_canister","vitrified_waste_canister","gas_mask","serpentinite"));
         for(String id:List.of("ammonia_oxidizer","catalytic_cracker","distillation_tower","asbestos_mesh","electrolyzer","gas_holder_anchor","gas_holder_guide_rail"))
             h.assertTrue(!BuiltInRegistries.ITEM.containsKey(CreateKombinat.location(id)),"Retired equipment stays unregistered: "+id);
         for(String id:List.of("gas_holder_shell","gas_holder_anchor","gas_holder_guide_rail"))
@@ -72,20 +73,13 @@ public class CreativeCatalogGameTests {
     }
 
     @GameTest(template="test_reactor")
-    public static void creativeCatalogListsOnlyTheDefaultBucketForEachFluid(GameTestHelper h) {
+    public static void creativeCatalogUsesBottlesAndKeepsEmptyStainlessBucket(GameTestHelper h) {
         var tab = CECreativeModeTabs.BASE.get();
         tab.buildContents(new CreativeModeTab.ItemDisplayParameters(h.getLevel().enabledFeatures(), true, h.getLevel().registryAccess()));
         for (var catalogue : List.of(tab.getDisplayItems(), tab.getSearchTabDisplayItems())) {
-            var fluids = new HashSet<net.minecraft.world.level.material.Fluid>();
-            for (var stack : catalogue) {
-                if (!(stack.getItem() instanceof net.minecraft.world.item.BucketItem)) continue;
-                FluidUtil.getFluidContained(stack).ifPresent(fluid -> {
-                    h.assertTrue(fluids.add(fluid.getFluid()), "Duplicate bucket for " + BuiltInRegistries.FLUID.getKey(fluid.getFluid()));
-                    h.assertTrue(net.createkombinat.item.StatefulBuckets.defaultState(fluid), "A catalogue bucket starts in its default state: " + fluid);
-                });
-            }
-            h.assertTrue(catalogue.stream().anyMatch(stack -> stack.is(Items.WATER_BUCKET)), "Water and steam use the water bucket");
-            h.assertTrue(catalogue.stream().anyMatch(stack -> stack.is(CEItems.NITROGEN_GAS_BUCKET.get())), "Liquid and gaseous nitrogen use the nitrogen bucket");
+            h.assertTrue(catalogue.stream().noneMatch(stack -> stack.getItem() instanceof BucketItem bucket && bucket.content != Fluids.EMPTY),
+                "Filled buckets must stay out of the creative catalogue");
+            h.assertTrue(catalogue.stream().anyMatch(stack -> stack.is(CEWorldFluids.STAINLESS_BUCKET.get())), "Empty stainless bucket remains available");
         }
         h.succeed();
     }

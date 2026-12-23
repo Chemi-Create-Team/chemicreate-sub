@@ -10,7 +10,7 @@ from generate_world_liquids import bucket_image, fluid_entries
 FLUIDS = {
     'benzene', 'toluene', 'xylene', 'ethylbenzene', 'styrene', 'butadiene',
     'cumene', 'cumene_process_liquor', 'phenol', 'acetone', 'formaldehyde_solution',
-    'chlorobenzene', 'chlorotoluene', 'hexane', 'recovered_solvent', 'liquid_fertilizer',
+    'hexane', 'recovered_solvent', 'liquid_fertilizer',
 }
 
 

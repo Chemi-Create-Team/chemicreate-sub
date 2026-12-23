@@ -4,7 +4,9 @@ import com.google.gson.GsonBuilder;
 
 import net.createkombinat.item.StatefulBuckets;
 import net.createkombinat.registry.CECreativeModeTabs;
-import net.createkombinat.registry.CEItems;
+import net.createkombinat.registry.CEFluidBottles;
+import net.createkombinat.registry.CEFluids;
+import net.createkombinat.item.FluidBottleHandler;
 import net.createkombinat.registry.SectionedCreativeTab;
 import net.createkombinat.thermal.FluidState;
 import net.minecraft.client.Minecraft;
@@ -34,7 +36,7 @@ import java.util.Map;
  */
 public final class CreativeTabsClientCheck {
     private static CreativeModeInventoryScreen screen;
-    private static Slot waterSlot;
+    private static Slot bottleSlot;
     private static int ticks, phase;
     private static final ArrayList<Map<String, Object>> results = new ArrayList<>();
 
@@ -72,7 +74,7 @@ public final class CreativeTabsClientCheck {
                 ready("search");
             }
             case 4 -> {
-                openWaterPicker(mc);
+                openBottlePicker(mc);
                 ready("water_state_picker");
             }
             case 5 -> {
@@ -100,12 +102,16 @@ public final class CreativeTabsClientCheck {
         return false;
     }
 
-    private static void openWaterPicker(Minecraft mc) {
+    private static boolean nitrogenBottle(ItemStack stack) {
+        return stack.is(CEFluidBottles.FLUID_BOTTLE.get()) && FluidBottleHandler.contents(stack).is(CEFluids.NITROGEN_GAS.get());
+    }
+
+    private static void openBottlePicker(Minecraft mc) {
         select(CECreativeModeTabs.BASE.get());
         var menu = screen.getMenu();
-        int row = menu.items.indexOf(menu.items.stream().filter(stack -> stack.is(Items.WATER_BUCKET)).findFirst().orElseThrow()) / 9;
+        int row = menu.items.indexOf(menu.items.stream().filter(stack -> nitrogenBottle(stack)).findFirst().orElseThrow()) / 9;
         screen.mouseScrolled(screen.getGuiLeft() + 20, screen.getGuiTop() + 45, 0, -row);
-        var slot = menu.slots.subList(0, 45).stream().filter(s -> s.getItem().is(Items.WATER_BUCKET)).findFirst().orElseThrow();
+        var slot = menu.slots.subList(0, 45).stream().filter(s -> nitrogenBottle(s.getItem())).findFirst().orElseThrow();
         double x = screen.getGuiLeft() + slot.x + 7, y = screen.getGuiTop() + slot.y + 7;
 
         menu.setCarried(new ItemStack(Items.STONE, 2));
@@ -114,37 +120,37 @@ public final class CreativeTabsClientCheck {
         if (mc.screen != screen || !menu.getCarried().is(Items.STONE))
             throw new IllegalStateException("A carried item must keep the native right-click action");
         menu.setCarried(ItemStack.EMPTY);
-        waterSlot = slot;
-        configure(mc, Items.WATER_BUCKET, 573.15, 60e5);
+        bottleSlot = slot;
+        configure(mc, CEFluidBottles.FLUID_BOTTLE.get(), 60, 1e5);
     }
 
     private static void checkFluidPicker(Minecraft mc) {
         var menu = screen.getMenu();
-        take(mc, Items.WATER_BUCKET, 573.15, 60e5, true);
-        if (!waterSlot.getItem().is(Items.WATER_BUCKET)) throw new IllegalStateException("The picker lost the catalogue scroll position");
+        take(mc, CEFluidBottles.FLUID_BOTTLE.get(), 60, 1e5, false);
+        if (!nitrogenBottle(bottleSlot.getItem())) throw new IllegalStateException("The picker lost the catalogue scroll position");
         var hotbar = menu.slots.subList(45, 54).stream().filter(slot -> !slot.hasItem()).findFirst().orElseThrow();
         double hotbarX = screen.getGuiLeft() + hotbar.x + 7, hotbarY = screen.getGuiTop() + hotbar.y + 7;
         screen.mouseClicked(hotbarX, hotbarY, 0);
         screen.mouseReleased(hotbarX, hotbarY, 0);
-        if (!hotbar.getItem().is(Items.WATER_BUCKET) || !menu.getCarried().isEmpty())
-            throw new IllegalStateException("The selected bucket did not reach the hotbar: slot=" + hotbar.getItem() + ", cursor=" + menu.getCarried());
-        assertState(hotbar.getItem(), 573.15, 60e5, true);
+        if (!nitrogenBottle(hotbar.getItem()) || !menu.getCarried().isEmpty())
+            throw new IllegalStateException("The selected bottle did not reach the hotbar: slot=" + hotbar.getItem() + ", cursor=" + menu.getCarried());
+        assertState(hotbar.getItem(), 60, 1e5, false);
 
         select(CreativeModeTabs.searchTab());
-        var nitrogen = CEItems.NITROGEN_GAS_BUCKET.get();
-        for (char c : Component.translatable(nitrogen.getDescriptionId()).getString().toCharArray()) screen.charTyped(c, 0);
-        if (menu.items.stream().filter(stack -> stack.is(nitrogen)).count() != 1)
-            throw new IllegalStateException("Search listed more than one nitrogen state or no nitrogen bucket");
+        var water = Items.WATER_BUCKET;
+        for (char c : Component.translatable(water.getDescriptionId()).getString().toCharArray()) screen.charTyped(c, 0);
+        if (menu.items.stream().filter(stack -> stack.is(water)).count() != 1)
+            throw new IllegalStateException("Search listed more than one water state or no water bucket");
         var searchResults = new ArrayList<>(menu.items);
-        configure(mc, nitrogen, 60, 1e5);
-        take(mc, nitrogen, 60, 1e5, false);
+        configure(mc, water, 573.15, 60e5);
+        take(mc, water, 573.15, 60e5, true);
         if (!searchResults.equals(menu.items)) throw new IllegalStateException("The picker lost the creative search query");
         menu.setCarried(ItemStack.EMPTY);
     }
 
     private static void configure(Minecraft mc, Item bucket, double kelvin, double pascal) {
         var menu = screen.getMenu();
-        var slot = menu.slots.subList(0, 45).stream().filter(s -> s.getItem().is(bucket)).findFirst().orElseThrow();
+        var slot = menu.slots.subList(0, 45).stream().filter(s -> bucket == CEFluidBottles.FLUID_BOTTLE.get() ? nitrogenBottle(s.getItem()) : s.getItem().is(bucket)).findFirst().orElseThrow();
         double x = screen.getGuiLeft() + slot.x + 7, y = screen.getGuiTop() + slot.y + 7;
         screen.mouseClicked(x, y, 1);
         if (mc.screen == screen) screen.mouseReleased(x, y, 1);
@@ -175,7 +181,7 @@ public final class CreativeTabsClientCheck {
     }
 
     private static void assertState(ItemStack stack, double kelvin, double pascal, boolean gas) {
-        var contents = StatefulBuckets.contents(stack, ((BucketItem) stack.getItem()).content);
+        var contents = stack.is(CEFluidBottles.FLUID_BOTTLE.get()) ? FluidBottleHandler.contents(stack) : StatefulBuckets.contents(stack, ((BucketItem) stack.getItem()).content);
         if (Math.abs(FluidState.kelvin(contents) - kelvin) > 8 || Math.abs(Math.log(FluidState.pascal(contents) / pascal)) > .1 || FluidState.gas(contents) != gas)
             throw new IllegalStateException("Unexpected picked fluid state: " + contents);
     }

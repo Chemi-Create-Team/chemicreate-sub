@@ -23,7 +23,7 @@ public final class SynthesisGuide {
         "low_sulfur_diesel", "molten_paraffin", "btx", "methanol", "ethylene", "propylene",
         "molten_polyethylene", "molten_polypropylene", "warm_water", "lubricating_oil",
         "benzene", "toluene", "xylene", "ethylbenzene", "styrene", "butadiene", "cumene", "cumene_process_liquor",
-        "phenol", "acetone", "formaldehyde_solution", "chlorobenzene", "chlorotoluene", "hexane", "recovered_solvent",
+        "phenol", "acetone", "formaldehyde_solution", "hexane", "recovered_solvent",
         "liquid_fertilizer", "crop_protectant", "diluted_pesticide", "ethylene_dichloride", "vinyl_chloride", "chlorine", "hydrogen_chloride", "heavy_oil");
     private static final Set<String> ITEMS = Set.of("shift_catalyst_core", "iron_ft_catalyst_core", "cobalt_ft_catalyst_core",
         "zsm5_catalyst_core", "polyethylene", "polypropylene",
