@@ -16,13 +16,9 @@
   "parent": "create_kombinat:guide/root",
   "criteria": {
     "facility_constructor": {
-      "trigger": "minecraft:inventory_changed",
+      "trigger": "minecraft:recipe_crafted",
       "conditions": {
-        "items": [
-          {
-            "items": "create_kombinat:facility_constructor"
-          }
-        ]
+        "recipe_id": "create_kombinat:facility_constructor"
       }
     }
   },

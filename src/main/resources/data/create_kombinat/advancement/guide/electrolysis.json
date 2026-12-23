@@ -16,13 +16,9 @@
   "parent": "create_kombinat:guide/vessel",
   "criteria": {
     "electrolysis_cell": {
-      "trigger": "minecraft:inventory_changed",
+      "trigger": "minecraft:recipe_crafted",
       "conditions": {
-        "items": [
-          {
-            "items": "create_kombinat:electrolysis_cell"
-          }
-        ]
+        "recipe_id": "create_kombinat:electrolysis_cell"
       }
     }
   },

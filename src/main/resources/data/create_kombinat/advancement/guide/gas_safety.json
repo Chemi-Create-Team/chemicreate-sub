@@ -16,13 +16,15 @@
   "parent": "create_kombinat:guide/stainless_steel",
   "criteria": {
     "gas_mask": {
-      "trigger": "minecraft:inventory_changed",
+      "trigger": "minecraft:tick",
       "conditions": {
-        "items": [
-          {
-            "items": "create_kombinat:gas_mask"
+        "player": {
+          "equipment": {
+            "head": {
+              "items": "create_kombinat:gas_mask"
+            }
           }
-        ]
+        }
       }
     }
   },

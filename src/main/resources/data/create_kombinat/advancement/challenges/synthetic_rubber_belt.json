@@ -5,7 +5,7 @@
     },
     "title": {
       "translate": "advancement.create_kombinat.challenges.synthetic_rubber_belt",
-      "fallback": "ゴムの木いらず"
+      "fallback": "脱・昆布宣言"
     },
     "description": {
       "translate": "advancement.create_kombinat.challenges.synthetic_rubber_belt.description",
