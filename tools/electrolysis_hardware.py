@@ -176,22 +176,14 @@ def generate(assets, write):
         for x in range(5,11):
             source.putpixel((x,y),source.getpixel((x-4 if x<8 else x+4,y)))
     levels = sorted({sum(c)//3 for c in source.getdata()})
-    palette = [(56,59,62),(72,76,80),(87,92,96),(102,108,112),(116,122,126),
-               (126,132,136),(134,140,144),(142,148,152),(149,155,159),
-               (158,164,168),(177,183,186),(202,208,210)]
+    palette = [(63,63,66),(78,78,81),(91,91,94),(102,102,104),(113,113,116),
+               (126,126,128),(139,139,141),(151,151,152),(166,166,167),
+               (182,182,182),(198,198,197),(218,218,215)]
     metal = lambda n: palette[n]
     wall = Image.new('RGB',(16,16))
     for y in range(16):
         for x in range(16):
-            tone = levels.index(sum(source.getpixel((x,y)))//3)
-            if y in (0,1,2,11,12,13,14,15):
-                tone = {0:10,1:7,2:3,11:4,12:3,13:7,14:1,15:5}[y]
-            elif 0 < x < 15:
-                tone = max(6,min(9,tone))
-            wall.putpixel((x,y),metal(tone))
-    lip = Image.new('RGB',(16,16),metal(6))
-    ImageDraw.Draw(lip).rectangle((0,0,15,15),outline=metal(10))
-    lip.save(basin/'rim.png')
+            wall.putpixel((x,y),metal(levels.index(sum(source.getpixel((x,y)))//3)))
     wall.save(basin/'foot.png')
     for part in ('single','start','middle','end'):
         panel = wall.copy()
@@ -203,57 +195,41 @@ def generate(assets, write):
     draw = ImageDraw.Draw(lid)
     draw.rectangle((0,0,15,15),outline=metal(10))
     draw.line([(0,15),(15,15),(15,0)],fill=metal(5))
-    for i in range(2,14):
-        draw.line((i,2,i,13),fill=metal(8 if i in (3,4,9,10,11) else 7))
+    draw.rectangle((1,1,14,14),outline=metal(4))
+    draw.line([(2,13),(13,13),(13,2)],fill=metal(8))
     for x in (2,10):
-        draw.rectangle((x-1,5,x+4,10),fill=metal(2))
-        draw.line([(x-1,10),(x+4,10),(x+4,5)],fill=metal(5))
-        draw.line((x,11,x+3,11),fill=metal(10))
+        draw.rectangle((x-1,5,x+4,10),fill=metal(3))
     lid.save(directory/'head_lid.png')
-    band = Image.new('RGB',(16,16),metal(3))
-    for y,tone in enumerate((10,7,6,6,5,2)):
-        for x in range(16):
-            band.putpixel((x,y),metal(tone + int(y in (2,3) and x in (3,4,9,10,11))))
+    band=Image.new('RGB',(16,16),metal(3))
+    for y,tone in enumerate((10,6,5,5,4,1)):
+        ImageDraw.Draw(band).line((0,y,15,y),fill=metal(tone))
     for x in (0,15):
-        for y in range(1,5): band.putpixel((x,y),metal(4))
+        for y in range(1,5): band.putpixel((x,y),metal(2))
     for x in (2,13):
-        band.putpixel((x,2),metal(10))
-        band.putpixel((x,3),metal(3))
-    # Atlas below the fascia: upright, contact cap, contact edge and crosshead.
-    for y,pair in enumerate([(3,2),(9,6)]+[(8,5)]*6+[(9,6),(4,3)],6):
-        for x,tone in enumerate(pair): band.putpixel((x,y),metal(tone))
-    for y,row in enumerate(((11,10,10,9),(10,5,5,8),(10,5,6,8),(9,8,8,7),
-                            (8,7,7,6),(5,4,4,3)),6):
-        for x,tone in enumerate(row,2): band.putpixel((x,y),metal(tone))
-    fill(band,2,13,15,13,metal(7))
-    fill(band,2,14,15,14,metal(4))
+        band.putpixel((x,2),metal(9))
+        band.putpixel((x,3),metal(2))
     band.save(directory/'head_band.png')
-    def box(a,b,side,top,bottom=None):
-        w,h,d = [end-start for start,end in zip(a,b)]
-        def face(tile,width,height):
-            name,u,v = tile
-            return {'texture':'#'+name,'uv':[u,v,u+width,v+height]}
-        faces = {key:face(side,w if key in ('north','south') else d,h) for key in SIDES[2:]}
-        if top: faces['up'] = face(top,w,d)
-        faces['down'] = face(bottom or top,w,d)
-        return {'from':a,'to':b,'faces':faces}
+    raw=lambda texture,uv=None:{'texture':'#'+texture,**({'uv':uv} if uv else {})}
     textures.update({'band':path+'head_band','rim':path+'head_lid',
-                     'base':f'{MOD}:block/stainless_basin/floor'})
-    model('crosshead',[box([2,8,1],[14,10,15],('band',2,13),('base',2,1))])
-    e=[box([0,10,0],[16,16,16],('band',0,0),('rim',0,0),('base',0,0))]
+                     'post':f'{MOD}:block/stainless_basin/single'})
+    e=[{'from':[2,8,1],'to':[14,10,15],'faces':{side:raw('band',[0,13,12,15]) for side in SIDES}}]
+    model('crosshead',e)
+    e=[{'from':[0,10,0],'to':[16,16,16],'faces':{**{side:raw('band',[0,0,16,6]) for side in ('north','south','west','east')},'up':raw('rim'),'down':raw('band',[0,6,16,16])}}]
     for x in (0,14):
         for z in (0,14):
-            e.append(box([x,0,z],[x+2,10,z+2],('band',0,6),None,('base',x,z)))
+            e.append({'from':[x,0,z],'to':[x+2,10,z+2],'faces':{side:raw('post',[0,2,2,12]) for side in ('north','south','west','east','down')}})
+    # Exact lead-acid battery terminal geometry and texture UVs, raised to the thick head's top.
     from generate_battery_assets import terminal_model
     battery = terminal_model()
     for post in battery['elements'][-2:]:
         for key in ('from', 'to'):
             post[key][1] += 5
         post['rotation']['origin'][1] += 5
-        post['faces'] = box(post['from'],post['to'],('band',2,10),('band',2,6))['faces']
         e.append(post)
+    textures['0'] = battery['textures']['0']
     model('head',e)
-    for key in ('band','rim','base'):textures.pop(key)
+    textures.pop('0')
+    for key in ('band','rim','post'):textures.pop(key)
     (assets/'models/block/electrolysis_cell/head_terminal.json').unlink(missing_ok=True)
     write(assets/'blockstates/electrolysis_electrode_head.json',{'variants':{f'axis={axis}':
         {'model':f'{MOD}:block/electrolysis_cell/head',**({'y':90} if axis=='x' else {})} for axis in ('x','z')}})
