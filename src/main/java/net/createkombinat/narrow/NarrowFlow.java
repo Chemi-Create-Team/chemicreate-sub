@@ -4,7 +4,13 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import net.createkombinat.cloud.GasClouds;
+import net.createkombinat.registry.CETransport;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
@@ -59,6 +65,17 @@ public final class NarrowFlow {
         return level.isEmptyBlock(pos);
     }
 
+    // Use the same transfer budget and branch rotation as a connected tank.
+    private static IFluidHandler vent(ServerLevel level, BlockPos pos) {
+        return new FluidTank(250) {
+            @Override public int fill(FluidStack stack, FluidAction action) {
+                if (!CETransport.gas(stack)) return 0;
+                if (action.execute()) GasClouds.release(level,pos,stack.copy());
+                return stack.getAmount();
+            }
+        };
+    }
+
     private static Direction output(NarrowBE be, int i) {
         for (var d : Direction.values())
             if (open(be,i,d) && (d.getAxisDirection() == Direction.AxisDirection.POSITIVE)
@@ -94,8 +111,14 @@ public final class NarrowFlow {
             for (var d : Direction.values()) {
                 if (lane == start ? d != face : !open(be,lane.slot,d)) continue;
                 if (pushing && !tank.isEmpty() && (!be.boundary(lane.slot,d)
-                    || level.hasChunkAt(be.getBlockPos().relative(d))) && exposed(be,lane.slot,d))
-                    be.pressurize(lane.slot,d,time);
+                    || level.hasChunkAt(be.getBlockPos().relative(d))) && exposed(be,lane.slot,d)) {
+                    if (CETransport.gas(tank.getFluid())) {
+                        var exit = be.boundary(lane.slot,d) ? be.getBlockPos().relative(d) : be.getBlockPos();
+                        if (level instanceof ServerLevel server && !server.isOutsideBuildHeight(exit))
+                            ports.add(vent(server,exit));
+                    } else be.pressurize(lane.slot,d,time);
+                    continue;
+                }
                 if (!be.boundary(lane.slot,d)) {
                     int j = internalPeer(be,lane.slot,d);
                     if (j >= 0) {

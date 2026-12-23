@@ -31,6 +31,30 @@ public class NarrowGameTests {
     }
 
     @GameTest(template="test_fractionation")
+    public static void narrowOpenGasOutlet(GameTestHelper h) {
+        var pump = pipe(h,3,3);
+        var line = pipe(h,3,4);
+        pump.install(0,0,NS,true);
+        line.install(0,0,NS,false);
+        line.install(1,4,NS,false);
+        drive(pump,0,64);
+        var gas = net.createkombinat.registry.CEChlorAlkali.CHLORINE.get();
+        var exit = line.getBlockPos().south();
+        var level = h.getLevel();
+        level.setBlockAndUpdate(exit,net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+        pump.tanks[0].fill(new FluidStack(gas,32),EXECUTE);
+        for (int t=0;t<=8;t+=4) NarrowFlow.pump(pump,t);
+        h.assertTrue(line.tanks[1].getFluidAmount()==32,"Connected cells and blocked exit retain gas");
+        level.removeBlock(exit,false);
+        NarrowFlow.pump(pump,12);
+        h.assertTrue(line.tanks[1].isEmpty(),"Gas leaves the terminal cell");
+        h.assertTrue(net.createkombinat.cloud.GasClouds.in(level,
+            new net.minecraft.world.phys.AABB(exit).inflate(1)).stream().anyMatch(c -> c.content().is(gas)
+                && c.content().getAmount()==32),"Open discharge releases the transferred gas");
+        h.succeed();
+    }
+
+    @GameTest(template="test_fractionation")
     public static void narrowFlowFeedback(GameTestHelper h) {
         var be = pipe(h,3,3);
         be.install(0,1,NS,true);
@@ -42,6 +66,7 @@ public class NarrowGameTests {
         be.tanks[0].fill(water,EXECUTE);
         NarrowFlow.pump(be,h.getLevel().getGameTime());
         h.assertTrue(be.outlets(0)==NarrowBE.bit(Direction.SOUTH),"Only open discharge drips");
+        h.assertTrue(be.tanks[0].getFluidAmount()==32,"Open outlet retains liquid");
         be.tanks[0].drain(32,EXECUTE);
         var tag = new net.minecraft.nbt.CompoundTag();
         be.write(tag,lookup,true);
