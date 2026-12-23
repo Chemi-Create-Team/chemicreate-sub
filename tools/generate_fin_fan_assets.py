@@ -368,8 +368,8 @@ def radiators():
             pieces.append({'when':{'section':section,'port':'true','outlet':outlet,'facing':facing},
                            'apply':{'model':NS+'block/cooler_radiator/'+name, **({'y':y} if y else {})}})
     for block,tiers in (
-        ('cooler_radiator',('sump_riser','process_bundle','spray_header')),
-        ('open_cooling_radiator',('open_sump','open_riser','open_shower')),
+        ('closed_cooling_tower_layer',('sump_riser','process_bundle','spray_header')),
+        ('open_cooling_tower_layer',('open_sump','open_riser','open_shower')),
     ):
         parts=pieces.copy()
         for facing,angle in (('south',0),('west',90),('north',180),('east',270)):

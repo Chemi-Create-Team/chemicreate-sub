@@ -29,6 +29,27 @@ public final class LegacyNamespaceGameTests {
     private static String old(String path) { return "create_heavy_indusstry:" + path; }
 
     @GameTest(template = "test_reactor")
+    public static void renamedItemsResolve(GameTestHelper h) {
+        var items = net.minecraft.core.registries.BuiltInRegistries.ITEM;
+        var blocks = net.minecraft.core.registries.BuiltInRegistries.BLOCK;
+        java.util.Map.of(
+            "electrolysis_cell", "stainless_steel_basin",
+            "lead_acid_battery_terminal", "lead_acid_battery",
+            "pentlandite", "raw_nickel",
+            "galena", "raw_lead",
+            "ammonia_separator", "gas_liquid_separator",
+            "cooler_radiator", "closed_cooling_tower_layer",
+            "open_cooling_radiator", "open_cooling_tower_layer").forEach((old, current) -> {
+            var from = CreateKombinat.location(old);
+            var to = CreateKombinat.location(current);
+            h.assertTrue(items.getKey(items.get(from)).equals(to), "Item alias " + old);
+            if (!current.startsWith("raw_"))
+                h.assertTrue(blocks.getKey(blocks.get(from)).equals(to), "Block alias " + old);
+        });
+        h.succeed();
+    }
+
+    @GameTest(template = "test_reactor")
     public static void oldIdsLoadAsTheCurrentObjects(GameTestHelper h) {
         h.assertTrue(BuiltInRegistries.BLOCK.get(ResourceLocation.parse(old("tank_casing"))) == CEBlocks.TANK_CASING.get()
             && BuiltInRegistries.ITEM.get(ResourceLocation.parse(old("stainless_steel_ingot"))) == CEItems.STAINLESS_STEEL_INGOT.get()

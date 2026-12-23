@@ -31,7 +31,7 @@
             },
             {
               "type": "minecraft:item",
-              "name": "create_kombinat:pentlandite",
+              "name": "create_kombinat:raw_nickel",
               "functions": [
                 {
                   "function": "minecraft:apply_bonus",

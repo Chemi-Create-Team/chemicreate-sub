@@ -23,11 +23,11 @@ public final class CEElectrolysis {
     private static final DeferredRegister<BlockEntityType<?>> TYPES = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, CreateKombinat.MOD_ID);
     public static final DeferredItem<Item> ELECTRODE_PLATE = ITEMS.registerSimpleItem("asbestos_wrapped_electrode");
     public static final DeferredItem<Item> NICKEL_ELECTRODE_PLATE = ITEMS.registerSimpleItem("nickel_electrode_plate");
-    public static final DeferredBlock<ElectrolysisCellBlock> CELL = BLOCKS.registerBlock("electrolysis_cell", ElectrolysisCellBlock::new,
+    public static final DeferredBlock<ElectrolysisCellBlock> CELL = BLOCKS.registerBlock("stainless_steel_basin", ElectrolysisCellBlock::new,
         BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).noOcclusion());
     public static final DeferredBlock<ElectrodeHeadBlock> HEAD = BLOCKS.registerBlock("electrolysis_electrode_head", ElectrodeHeadBlock::new,
         BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).noOcclusion());
-    public static final Supplier<BlockEntityType<ElectrolysisCellBlockEntity>> CELL_ENTITY = TYPES.register("electrolysis_cell",
+    public static final Supplier<BlockEntityType<ElectrolysisCellBlockEntity>> CELL_ENTITY = TYPES.register("stainless_steel_basin",
         () -> BlockEntityType.Builder.of(ElectrolysisCellBlockEntity::new, CELL.get()).build(null));
     public static final Supplier<BlockEntityType<ElectrodeHeadBlockEntity>> HEAD_ENTITY = TYPES.register("electrolysis_electrode_head",
         () -> BlockEntityType.Builder.of(ElectrodeHeadBlockEntity::new, HEAD.get()).build(null));

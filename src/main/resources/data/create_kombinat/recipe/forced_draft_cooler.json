@@ -4,7 +4,7 @@
   "pattern": ["IRI", "RFR", "GSG"],
   "key": {
     "I": { "item": "create:iron_sheet" },
-    "R": { "item": "create_kombinat:cooler_radiator" },
+    "R": { "item": "create_kombinat:closed_cooling_tower_layer" },
     "F": { "item": "create:propeller" },
     "G": { "item": "create:metal_girder" },
     "S": { "item": "create:shaft" }

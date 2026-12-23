@@ -112,7 +112,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--check', action='store_true', help='verify the generated item models')
     args = parser.parse_args()
-    for name, open_tower in (('cooler_radiator', False), ('open_cooling_radiator', True)):
+    for name, open_tower in (('closed_cooling_tower_layer', False), ('open_cooling_tower_layer', True)):
         path = ASSETS / 'models/item' / (name + '.json')
         generated = serialize(item_model(open_tower))
         if args.check:

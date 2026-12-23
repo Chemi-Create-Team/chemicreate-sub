@@ -1,7 +1,7 @@
 {
   "display": {
     "icon": {
-      "id": "create_kombinat:lead_acid_battery_terminal"
+      "id": "create_kombinat:lead_acid_battery"
     },
     "title": {
       "translate": "advancement.create_kombinat.guide.batteries"
@@ -20,7 +20,7 @@
       "conditions": {
         "items": [
           {
-            "items": "create_kombinat:lead_acid_battery_terminal"
+            "items": "create_kombinat:lead_acid_battery"
           }
         ]
       }

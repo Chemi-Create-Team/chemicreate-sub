@@ -31,7 +31,7 @@
             },
             {
               "type": "minecraft:item",
-              "name": "create_kombinat:galena",
+              "name": "create_kombinat:raw_lead",
               "functions": [
                 {
                   "function": "minecraft:apply_bonus",

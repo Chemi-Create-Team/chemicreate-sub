@@ -41,8 +41,9 @@ def blocks():
     stone_ids, deep_ids = [], []
     for ore, (*_, size, count, low, high, _, _) in ORES.items():
         metal = {'pentlandite': 'nickel', 'galena': 'lead'}.get(ore)
+        raw = 'raw_' + metal if metal else ore
         if metal:
-            tag(f'c/tags/item/raw_materials/{metal}.json', [NS + ore])
+            tag(f'c/tags/item/raw_materials/{metal}.json', [NS + raw])
             tag('c/tags/item/raw_materials.json', [f'#c:raw_materials/{metal}'])
         for prefix, stone, rubble in (('', 'stone', 'minecraft:cobblestone'), ('deepslate_', 'deepslate', 'minecraft:cobbled_deepslate')):
             id = f'{prefix}{ore}_ore'; base = 'minecraft:block/' + stone
@@ -52,12 +53,12 @@ def blocks():
             write(A / 'models/item' / f'{id}.json', {'parent': NS + 'block/' + id})
             write(D / 'loot_table/blocks' / f'{id}.json', {'type': 'minecraft:block', 'pools': [{'rolls': 1, 'bonus_rolls': 0, 'entries': [{'type': 'minecraft:alternatives', 'children': [
                 {'type': 'minecraft:item', 'name': NS + id, 'conditions': [silk]},
-                {'type': 'minecraft:item', 'name': NS + ore, 'functions': [{'function': 'minecraft:apply_bonus', 'enchantment': 'minecraft:fortune', 'formula': 'minecraft:ore_drops'}, {'function': 'minecraft:explosion_decay'}]}]}]}]})
+                {'type': 'minecraft:item', 'name': NS + raw, 'functions': [{'function': 'minecraft:apply_bonus', 'enchantment': 'minecraft:fortune', 'formula': 'minecraft:ore_drops'}, {'function': 'minecraft:explosion_decay'}]}]}]}]})
             if not metal:
                 write(D / 'recipe/crushing' / f'{id}.json', {'type': 'create:crushing', 'ingredients': [{'item': NS + id}], 'processing_time': 250,
                     'results': [item(NS + ore), item(NS + ore, chance=0.75), item('create:experience_nugget', chance=0.75), item(rubble, chance=0.12)]})
             (deep_ids if prefix else stone_ids).append(NS + id)
-        write(A / 'models/item' / f'{ore}.json', {'parent': 'minecraft:item/generated', 'textures': {'layer0': NS + 'item/' + ore}})
+        write(A / 'models/item' / f'{raw}.json', {'parent': 'minecraft:item/generated', 'textures': {'layer0': NS + 'item/' + ore}})
         ids = [NS + f'{ore}_ore', NS + f'deepslate_{ore}_ore']
         for kind in ('block', 'item'): tag(f'c/tags/{kind}/ores/{ore}.json', ids); tag(f'c/tags/{kind}/ores.json', [f'#c:ores/{ore}'])
         if metal:
@@ -107,7 +108,7 @@ def translations():
         for ore, (*_, ore_names, mineral) in ORES.items():
             data[f'block.create_kombinat.{ore}_ore'] = ore_names[index]
             data[f'block.create_kombinat.deepslate_{ore}_ore'] = ('Deepslate ', '深層', '深板岩')[index] + ore_names[index]
-            data[f'item.create_kombinat.{ore}'] = mineral[index]
+            data[f"item.create_kombinat.{dict(pentlandite='raw_nickel', galena='raw_lead').get(ore, ore)}"] = mineral[index]
         for oxide, (_, names) in OXIDES.items(): data[f'item.create_kombinat.{oxide}'] = names[index]
         for id, names in FLUIDS.items(): data[f'fluid.create_kombinat.{id}'] = names[index]
         path.write_bytes((json.dumps(data, ensure_ascii=False, indent=2).replace('\n', nl) + nl).encode('utf8'))

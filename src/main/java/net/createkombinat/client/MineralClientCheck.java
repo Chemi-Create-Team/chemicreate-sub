@@ -27,7 +27,7 @@ final class MineralClientCheck {
                     "halite");
     private static final List<String> ITEMS =
             List.of(
-                    "pentlandite",
+                    "raw_nickel",
                     "chromite",
                     "salt");
     private static int ticks;

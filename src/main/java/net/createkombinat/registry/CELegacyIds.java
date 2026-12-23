@@ -21,6 +21,13 @@ public final class CELegacyIds {
     private static final ResourceLocation NOZZLE = ResourceLocation.fromNamespaceAndPath("create", "nozzle");
     /** Retired entries merged into another one: saved blocks, items and block entities of the old id load as the new one. */
     private static final Map<String, String> MERGED = Map.ofEntries(
+        Map.entry("electrolysis_cell", "stainless_steel_basin"),
+        Map.entry("lead_acid_battery_terminal", "lead_acid_battery"),
+        Map.entry("pentlandite", "raw_nickel"),
+        Map.entry("galena", "raw_lead"),
+        Map.entry("ammonia_separator", "gas_liquid_separator"),
+        Map.entry("cooler_radiator", "closed_cooling_tower_layer"),
+        Map.entry("open_cooling_radiator", "open_cooling_tower_layer"),
         Map.entry("chlorobenzene", "benzene"), Map.entry("chlorotoluene", "toluene"),
         Map.entry("flowing_chlorobenzene", "flowing_benzene"), Map.entry("flowing_chlorotoluene", "flowing_toluene"),
         Map.entry("chlorobenzene_bucket", "benzene_bucket"), Map.entry("chlorotoluene_bucket", "toluene_bucket"),

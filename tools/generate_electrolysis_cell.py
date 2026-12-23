@@ -19,7 +19,7 @@ def write(path, value):
 def main():
     generate(A, write)
     recipes = {
-        'electrolysis_cell': (['IGI', 'CBC', 'IGI'], {'I': MOD + ':stainless_steel_sheet', 'G': 'minecraft:glass', 'C': 'create:copper_sheet', 'B': 'create:basin'}, 4),
+        'stainless_steel_basin': (['IGI', 'CBC', 'IGI'], {'I': MOD + ':stainless_steel_sheet', 'G': 'minecraft:glass', 'C': 'create:copper_sheet', 'B': 'create:basin'}, 4),
         # A gearbox on a frame, with copper bus bars for the plates.
         'electrolysis_electrode_head': (['ISI', 'CAC'], {'I': MOD + ':stainless_steel_sheet', 'S': 'create:shaft', 'C': 'create:copper_sheet', 'A': 'create:andesite_casing'}, 2),
     }
@@ -41,7 +41,7 @@ def main():
     for path in (ROOT / f'data/{MOD}').rglob('*electrolyzer_lid*'):
         if path.is_file(): path.unlink()
     strings = {
-        f'block.{MOD}.electrolysis_cell': ('Stainless Steel Basin', 'ステンレス鉢', '不锈钢盆'),
+        f'block.{MOD}.stainless_steel_basin': ('Stainless Steel Basin', 'ステンレス鉢', '不锈钢盆'),
         f'jei.{MOD}.cell_electrolysis': ('Filter-press electrolysis', 'ステンレス鉢の電解槽', '压滤式电解'),
         f'block.{MOD}.electrolysis_electrode_head': ('Electrode Head', '電極ヘッド', '电极吊架'),
         f'jei.{MOD}.note.electrolysis': ('One plate for %s ticks, %s kJ. Feed below and wire each electrode head.', '極板1枚・%s tick、%s kJ。底から給液し、各電極ヘッドに配線します。', '每片极板%s tick，%s kJ。从底部供液，给每个电极吊架接线。'),

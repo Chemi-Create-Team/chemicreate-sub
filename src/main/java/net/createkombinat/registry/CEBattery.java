@@ -21,7 +21,7 @@ public final class CEBattery {
     private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(CreateKombinat.MOD_ID);
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(CreateKombinat.MOD_ID);
     private static final DeferredRegister<BlockEntityType<?>> TYPES = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, CreateKombinat.MOD_ID);
-    public static final DeferredBlock<BatteryTerminalBlock> LEAD_ACID_TERMINAL = terminal("lead_acid_battery_terminal", BatteryChemistry.LEAD_ACID);
+    public static final DeferredBlock<BatteryTerminalBlock> LEAD_ACID_TERMINAL = terminal("lead_acid_battery", BatteryChemistry.LEAD_ACID);
     public static final DeferredItem<BatteryBlockItem> EMPTY_LEAD_ACID_BATTERY = ITEMS.register("empty_lead_acid_battery", () -> new BatteryBlockItem(LEAD_ACID_TERMINAL.get(), new Item.Properties(), false));
     public static final Supplier<BlockEntityType<BatteryTerminalBlockEntity>> TERMINAL_ENTITY = TYPES.register("battery_terminal",
         () -> BlockEntityType.Builder.of(BatteryTerminalBlockEntity::new, LEAD_ACID_TERMINAL.get()).build(null));

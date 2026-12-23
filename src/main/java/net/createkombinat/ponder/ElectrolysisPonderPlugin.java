@@ -19,9 +19,9 @@ public class ElectrolysisPonderPlugin implements PonderPlugin {
     @Override
     public void registerScenes(PonderSceneRegistrationHelper<ResourceLocation> helper) {
         var preparation = new java.util.ArrayList<ResourceLocation>();
-        for (String name : java.util.List.of("galena", "lead_ingot", "tailings_mud", "dilute_sulfuric_acid_bucket")) preparation.add(CreateKombinat.location(name));
+        for (String name : java.util.List.of("raw_lead", "lead_ingot", "tailings_mud", "dilute_sulfuric_acid_bucket")) preparation.add(CreateKombinat.location(name));
         helper.forComponents(preparation.toArray(ResourceLocation[]::new)).addStoryBoard("plant/ore_recovery", MetalRecoveryPonderScenes::preparation);
-        helper.forComponents(CreateKombinat.location("electrolysis_cell"), CreateKombinat.location("electrolysis_electrode_head"),
+        helper.forComponents(CreateKombinat.location("stainless_steel_basin"), CreateKombinat.location("electrolysis_electrode_head"),
             CreateKombinat.location("iron_sulfate_solution_bucket"), CreateKombinat.location("copper_sulfate_solution_bucket"), CreateKombinat.location("zinc_sulfate_solution_bucket"), CreateKombinat.location("lead_chloride_solution_bucket"))
             .addStoryBoard("plant/electrowinning", MetalRecoveryPonderScenes::electrowinning);
         for (var pump : net.createkombinat.registry.CETransport.MATERIAL_PUMPS) {
@@ -82,12 +82,12 @@ public class ElectrolysisPonderPlugin implements PonderPlugin {
         helper.forComponents(CreateKombinat.location("fractionating_column"))
             .addStoryBoard("plant/fractionating_column_air", FractionationPonderScenes::air);
         helper.forComponents(
-                CreateKombinat.location("electrolysis_cell"),
+                CreateKombinat.location("stainless_steel_basin"),
                 CreateKombinat.location("electrolysis_electrode_head"),
                 CreateKombinat.location("asbestos_wrapped_electrode"),
                 CreateKombinat.location("nickel_electrode_plate"))
             .addStoryBoard("plant/electrolysis_cell", ElectrolysisCellPonderScenes::cells);
-        helper.forComponents(CreateKombinat.location("forced_draft_cooler"), CreateKombinat.location("cooler_radiator"))
+        helper.forComponents(CreateKombinat.location("forced_draft_cooler"), CreateKombinat.location("closed_cooling_tower_layer"))
             .addStoryBoard("plant/forced_draft_cooler", ForcedDraftCoolerPonderScenes::cooler);
         helper.forComponents(CreateKombinat.location("reciprocating_compressor"))
             .addStoryBoard("chemistry/reciprocating_compressor", ReciprocatingPonderScenes::compressor);
@@ -107,7 +107,7 @@ public class ElectrolysisPonderPlugin implements PonderPlugin {
                 CreateKombinat.location("cumene_catalyst_core"),
                 CreateKombinat.location("synthetic_rubber"))
             .addStoryBoard("plant/reaction_tower", ReactionTowerPonderScenes::materials);
-        helper.forComponents(CreateKombinat.location("ammonia_separator"))
+        helper.forComponents(CreateKombinat.location("gas_liquid_separator"))
             .addStoryBoard("chemistry/ammonia_separator", AmmoniaSeparatorPonderScenes::separator);
         helper.forComponents(CreateKombinat.location("flare_tip"),CreateKombinat.location("stainless_steel_pipe"))
             .addStoryBoard("plant/flare_stack",FlarePonderScenes::flare);

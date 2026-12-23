@@ -36,7 +36,7 @@ public class CraftingRecipeGameTests {
         "low_pressure_turbine_blade", "cooling_fan", "cubic_press");
     /** Everything the metal refining needs: stirred tank, the oxidation catalyst, absorption tower and electrolyzer. */
     private static final List<String> REFINING = List.of("stirred_tank", "large_absorption_tower",
-        "oxidation_catalyst", "iron_catalyst", "electrolysis_cell", "electrolysis_electrode_head", "asbestos_wrapped_electrode",
+        "oxidation_catalyst", "iron_catalyst", "stainless_steel_basin", "electrolysis_electrode_head", "asbestos_wrapped_electrode",
         "sulfur_dust", "stainless_steel_pipe");
 
     private static boolean ours(RecipeHolder<?> holder) { return holder.id().getNamespace().equals(CreateKombinat.MOD_ID); }
@@ -251,9 +251,9 @@ public class CraftingRecipeGameTests {
         for (String metal : List.of("lead", "nickel")) {
             String mineral = metal.equals("lead") ? "galena" : "pentlandite";
             var crushed = items.get(net.minecraft.resources.ResourceLocation.parse("create:crushed_raw_" + metal));
-            for (String source : List.of(mineral, mineral + "_ore", "deepslate_" + mineral + "_ore")) {
+            for (String source : List.of("raw_" + metal, mineral + "_ore", "deepslate_" + mineral + "_ore")) {
                 var raw = items.get(CreateKombinat.location(source)).getDefaultInstance();
-                String path = source.equals(mineral) ? "raw_" + metal : metal + "_ore";
+                String path = source.equals("raw_" + metal) ? "raw_" + metal : metal + "_ore";
                 var recipe = manager.byKey(net.minecraft.resources.ResourceLocation.parse("create:crushing/" + path)).orElseThrow().value();
                 h.assertTrue(!raw.isEmpty() && recipe.getIngredients().getFirst().test(raw)
                     && recipe.getResultItem(access).is(crushed), "Create crushes " + source + " into " + metal);

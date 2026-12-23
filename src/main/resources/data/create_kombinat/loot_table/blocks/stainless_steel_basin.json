@@ -6,7 +6,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "create_kombinat:open_cooling_radiator"
+          "name": "create_kombinat:stainless_steel_basin"
         }
       ],
       "conditions": [

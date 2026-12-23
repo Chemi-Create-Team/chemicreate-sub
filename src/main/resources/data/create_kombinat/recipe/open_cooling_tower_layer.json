@@ -11,14 +11,14 @@
       "tag": "c:plates/stainless_steel"
     },
     "C": {
-      "tag": "c:plates/copper"
+      "item": "minecraft:iron_bars"
     },
     "P": {
       "item": "create:fluid_pipe"
     }
   },
   "result": {
-    "id": "create_kombinat:cooler_radiator",
+    "id": "create_kombinat:open_cooling_tower_layer",
     "count": 3
   }
 }

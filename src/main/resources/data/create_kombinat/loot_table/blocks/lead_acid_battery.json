@@ -6,7 +6,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "create_kombinat:lead_acid_battery_terminal",
+          "name": "create_kombinat:lead_acid_battery",
           "functions": [
             {
               "function": "minecraft:copy_components",

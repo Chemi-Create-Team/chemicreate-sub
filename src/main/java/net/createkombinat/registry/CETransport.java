@@ -82,10 +82,10 @@ public final class CETransport {
     public static final Supplier<BlockEntityType<net.minecraft.world.level.block.entity.BlockEntity>> CRYOGENIC_TANK_SHELL_ENTITY=TYPES.register("cryogenic_tank_shell",()->
         BlockEntityType.Builder.<net.minecraft.world.level.block.entity.BlockEntity>of((pos,state)->new net.minecraft.world.level.block.entity.BlockEntity(CETransport.CRYOGENIC_TANK_SHELL_ENTITY.get(),pos,state){},CRYOGENIC_TANK_SHELL.get()).build(null));
     // A riveted iron-grey Create-style tank body for the separator.
-    public static final DeferredBlock<net.createkombinat.block.AmmoniaSeparatorBlock> AMMONIA_SEPARATOR=BLOCKS.registerBlock("ammonia_separator",p->new net.createkombinat.block.AmmoniaSeparatorBlock(p,()->CETransport.AMMONIA_SEPARATOR_ENTITY.get()),
+    public static final DeferredBlock<net.createkombinat.block.AmmoniaSeparatorBlock> AMMONIA_SEPARATOR=BLOCKS.registerBlock("gas_liquid_separator",p->new net.createkombinat.block.AmmoniaSeparatorBlock(p,()->CETransport.AMMONIA_SEPARATOR_ENTITY.get()),
         BlockBehaviour.Properties.ofFullCopy(Blocks.COPPER_BLOCK).noOcclusion());
-    static { ITEMS.register("ammonia_separator",()->new net.createkombinat.item.PlantTankItem(AMMONIA_SEPARATOR.get(),new net.minecraft.world.item.Item.Properties())); }
-    public static final Supplier<BlockEntityType<net.createkombinat.block.entity.AmmoniaSeparatorBlockEntity>> AMMONIA_SEPARATOR_ENTITY=TYPES.register("ammonia_separator",()->
+    static { ITEMS.register("gas_liquid_separator",()->new net.createkombinat.item.PlantTankItem(AMMONIA_SEPARATOR.get(),new net.minecraft.world.item.Item.Properties())); }
+    public static final Supplier<BlockEntityType<net.createkombinat.block.entity.AmmoniaSeparatorBlockEntity>> AMMONIA_SEPARATOR_ENTITY=TYPES.register("gas_liquid_separator",()->
         BlockEntityType.Builder.of(net.createkombinat.block.entity.AmmoniaSeparatorBlockEntity::new,AMMONIA_SEPARATOR.get()).build(null));
     // The Haber-Bosch tower: a 3x3 shell round a core of triiron tetroxide piles.
     public static final DeferredBlock<net.createkombinat.block.ReactionTowerBlock> REACTION_TOWER=BLOCKS.registerBlock("reaction_tower",p->new net.createkombinat.block.ReactionTowerBlock(p,()->CETransport.REACTION_TOWER_ENTITY.get()),
@@ -111,8 +111,8 @@ public final class CETransport {
         ITEMS.addAlias(CreateKombinat.location("lidded_vessel"),CreateKombinat.location("stirred_tank"));
         TYPES.addAlias(CreateKombinat.location("lidded_vessel"),CreateKombinat.location("stirred_tank"));
         // The high-pressure separator was removed: the ordinary gas-liquid separator now takes the wet steam.
-        BLOCKS.addAlias(CreateKombinat.location("high_pressure_separator"),CreateKombinat.location("ammonia_separator"));
-        ITEMS.addAlias(CreateKombinat.location("high_pressure_separator"),CreateKombinat.location("ammonia_separator"));
+        BLOCKS.addAlias(CreateKombinat.location("high_pressure_separator"),CreateKombinat.location("gas_liquid_separator"));
+        ITEMS.addAlias(CreateKombinat.location("high_pressure_separator"),CreateKombinat.location("gas_liquid_separator"));
         BLOCKS.addAlias(CreateKombinat.location("gas_tank_container"),CreateKombinat.location("cryogenic_tank"));
         ITEMS.addAlias(CreateKombinat.location("gas_tank_container"),CreateKombinat.location("cryogenic_tank"));
         TYPES.addAlias(CreateKombinat.location("gas_tank_container"),CreateKombinat.location("cryogenic_tank"));

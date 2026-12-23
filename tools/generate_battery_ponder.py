@@ -11,7 +11,7 @@ SHARED = 'create_kombinat.ponder.shared.guide.'
 LANGS = ('en_us', 'ja_jp', 'zh_cn')
 
 s = Structure(7, 2)
-s.block(2, 1, 3, NS + 'lead_acid_battery_terminal', facing='north', double='false', second_reversed='false', mount='up', flip='false')
+s.block(2, 1, 3, NS + 'lead_acid_battery', facing='north', double='false', second_reversed='false', mount='up', flip='false')
 s.block(3, 1, 3, NS + 'stainless_steel_pipe', **{side: str(side in ('east', 'west')).lower() for side in DIRECTIONS}, waterlogged='false')
 s.block(4, 1, 3, NS + 'stainless_steel_pump', facing='west', waterlogged='false')
 s.block(5, 1, 3, NS + 'iron_tank', bottom='true', top='true', shape='window')
@@ -53,7 +53,7 @@ STEPS = [
     ([2, 1, 3], {}),
     ([2, 1, 3], {'item': 'create:goggles'}),
 ]
-COMPONENTS = ['lead_acid_battery_terminal', 'empty_lead_acid_battery']
+COMPONENTS = ['lead_acid_battery', 'empty_lead_acid_battery']
 
 
 def edit(path, change):

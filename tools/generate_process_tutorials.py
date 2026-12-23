@@ -4,7 +4,7 @@ NS='create_kombinat:'
 def pipe(s,x,y,z,*sides):
  s.block(x,y,z,NS+'stainless_steel_pipe',**{side:str(side in sides).lower() for side in ('north','south','east','west','up','down')},waterlogged='false')
 
-def radiator_cell(put, x0, y0, z0, front, block='cooler_radiator', front_covered=False, back_covered=False):
+def radiator_cell(put, x0, y0, z0, front, block='closed_cooling_tower_layer', front_covered=False, back_covered=False):
     """Place one formed 3×3 cell from its lower corner. A covered face touches the next cell of a row and has no ports; the exposed face
     then carries the replacement ports (same rule as RadiatorBlockEntity.layout)."""
     front_offset = {'north': (0, -1), 'south': (0, 1), 'west': (-1, 0), 'east': (1, 0)}[front]

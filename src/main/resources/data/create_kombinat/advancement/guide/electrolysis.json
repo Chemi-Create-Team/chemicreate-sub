@@ -1,7 +1,7 @@
 {
   "display": {
     "icon": {
-      "id": "create_kombinat:electrolysis_cell"
+      "id": "create_kombinat:stainless_steel_basin"
     },
     "title": {
       "translate": "advancement.create_kombinat.guide.electrolysis"
@@ -18,7 +18,7 @@
     "electrolysis_cell": {
       "trigger": "minecraft:recipe_crafted",
       "conditions": {
-        "recipe_id": "create_kombinat:electrolysis_cell"
+        "recipe_id": "create_kombinat:stainless_steel_basin"
       }
     }
   },

@@ -6,7 +6,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "create_kombinat:electrolysis_cell"
+          "name": "create_kombinat:gas_liquid_separator"
         }
       ],
       "conditions": [

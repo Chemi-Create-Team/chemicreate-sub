@@ -1,7 +1,7 @@
 {
   "display": {
     "icon": {
-      "id": "create_kombinat:cooler_radiator"
+      "id": "create_kombinat:closed_cooling_tower_layer"
     },
     "title": {
       "translate": "advancement.create_kombinat.guide.cooling"
@@ -20,7 +20,7 @@
       "conditions": {
         "items": [
           {
-            "items": "create_kombinat:cooler_radiator"
+            "items": "create_kombinat:closed_cooling_tower_layer"
           }
         ]
       }
@@ -30,7 +30,7 @@
       "conditions": {
         "items": [
           {
-            "items": "create_kombinat:open_cooling_radiator"
+            "items": "create_kombinat:open_cooling_tower_layer"
           }
         ]
       }

@@ -52,7 +52,7 @@ class Pipework:
                              **{side: str(side in sides).lower() for side in ponder.DIRECTIONS})
 
 
-def cell(scene, x, z, block='cooler_radiator', **covered):
+def cell(scene, x, z, block='closed_cooling_tower_layer', **covered):
     radiator_cell(scene.block, x - 1, 3, z - 1, 'north', block, **covered)
     scene.block(x, 2, z, 'create:shaft', axis='y', waterlogged='false')
     scene.block(x, 1, z, 'create:creative_motor', facing='up')

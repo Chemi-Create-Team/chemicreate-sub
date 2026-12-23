@@ -6,7 +6,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "create_kombinat:ammonia_separator"
+          "name": "create_kombinat:closed_cooling_tower_layer"
         }
       ],
       "conditions": [

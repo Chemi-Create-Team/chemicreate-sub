@@ -31,8 +31,8 @@ MIDDLE = {
     'centrifugal_compressor': (['THT', 'GCG', 'TP '], {'T': STEEL, 'H': item('create:shaft'), 'G': GASKET, 'C': item('create:brass_casing'), 'P': PRECISION}, 1),
     # Aluminium fins on copper tubes.
     # Aluminium fins on copper tubes, as in real fin-fan coolers.
-    'cooler_radiator': (['ACA', 'CPC', 'ACA'], {'A': tag('c:plates/stainless_steel'), 'C': tag('c:plates/copper'), 'P': item('create:fluid_pipe')}, 1),
-    'open_cooling_radiator': (['ACA', 'CPC', 'ACA'], {'A': tag('c:plates/stainless_steel'), 'C': BARS, 'P': item('create:fluid_pipe')}, 1),
+    'closed_cooling_tower_layer': (['ACA', 'CPC', 'ACA'], {'A': tag('c:plates/stainless_steel'), 'C': tag('c:plates/copper'), 'P': item('create:fluid_pipe')}, 1),
+    'open_cooling_tower_layer': (['ACA', 'CPC', 'ACA'], {'A': tag('c:plates/stainless_steel'), 'C': BARS, 'P': item('create:fluid_pipe')}, 1),
     # A bundle of stainless tubes in a stainless shell, with a copper sheet tube-sheet between them.
     'fluid_heat_exchanger': (['SPS', 'PCP', 'SPS'], {'S': STAINLESS, 'P': item('stainless_steel_pipe'), 'C': item('create:copper_sheet')}, 1),
     # A gas tank's shell in a steel container frame.
@@ -40,7 +40,7 @@ MIDDLE = {
     'smart_control_pipe': ([' M ', 'BRB', ' P '], {'M': PRECISION, 'B': item('create:brass_sheet'), 'R': item('minecraft:redstone'), 'P': item('create:fluid_pipe')}, 1),
     'instrument_panel': (['BBB', 'GMT', 'IR '], {'B': item('create:brass_sheet'), 'G': item('minecraft:glass_pane'), 'M': PRECISION, 'T': TUBE, 'I': item('create:brass_ingot'), 'R': item('minecraft:redstone')}, 1),
     'pressure_reducing_valve': ([' B ', 'PVP', ' S '], {'B': item('create:brass_sheet'), 'P': item('stainless_steel_pipe'), 'V': item('create:fluid_valve'), 'S': STAINLESS}, 1),
-    'ammonia_separator': (['SPS', 'PTP', 'SPS'], {'S': STAINLESS, 'P': item('create:fluid_pipe'), 'T': item('create:fluid_tank')}, 1),
+    'gas_liquid_separator': (['SPS', 'PTP', 'SPS'], {'S': STAINLESS, 'P': item('create:fluid_pipe'), 'T': item('create:fluid_tank')}, 1),
     'reaction_tower': (['SFS', 'GMG', 'SFS'], {'S': STAINLESS, 'F': item('minecraft:furnace'), 'G': item('minecraft:glass_pane'), 'M': STAINLESS_INGOT}, 1),
     # The two tall process shells share the same corrosion-resistant structural recipe.
     'reactor_separator_core': (['SBS', 'BBB', 'SBS'], {'S': STAINLESS, 'B': BARS}, 1),

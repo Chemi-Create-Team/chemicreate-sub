@@ -224,8 +224,8 @@ def generate():
         path = A / 'textures' / (reference.split(':', 1)[1] + '.png')
         electrode_atlas(material == 'positive').save(path)
     block_model = terminal_model()
-    name = "lead_acid_battery_terminal"
-    reference = NS + 'block/' + name
+    name = "lead_acid_battery"
+    reference = NS + 'block/' + "lead_acid_battery_terminal"
     models = {'': block_model}
     for suffix, offset in (('_first', -4), ('_second', 4)):
         half = deepcopy(block_model)

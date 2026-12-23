@@ -1,7 +1,7 @@
 {
   "display": {
     "icon": {
-      "id": "create_kombinat:ammonia_separator"
+      "id": "create_kombinat:gas_liquid_separator"
     },
     "title": {
       "translate": "advancement.create_kombinat.facility.ammonia_separator"

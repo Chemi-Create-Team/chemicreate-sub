@@ -55,7 +55,7 @@ class Structure:
         return compound(fields)
 
     def machine(self, x, y, z, name, **extra):
-        if name=='cooler_radiator': self.block(x,y,z,NS+name,facing='north')
+        if name=='closed_cooling_tower_layer': self.block(x,y,z,NS+name,facing='north')
         else: self.block(x, y, z, NS + name, facing='north', lit='false', **extra)
 
     def pump(self, x, y, z, facing):

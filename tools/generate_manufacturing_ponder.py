@@ -514,7 +514,7 @@ route('refrigeration', ('Coolants 2 — refrigeration and ice', '冷媒の製造
 ], family='coolants')
 
 route('nickel', ('From raw nickel to nickel', 'ニッケルの原石からニッケルを作る', '从粗镍制取镍'),
-    ['pentlandite_ore', 'deepslate_pentlandite_ore', 'pentlandite', 'nickel_oxide', 'nickel_ingot', 'nickel_sheet', 'nickel_alloy_pipe'], [
+    ['pentlandite_ore', 'deepslate_pentlandite_ore', 'raw_nickel', 'nickel_oxide', 'nickel_ingot', 'nickel_sheet', 'nickel_alloy_pipe'], [
     step('crushing', 'create:crushing/raw_nickel', 'Crush raw nickel or nickel ore in Create Crushing Wheels to obtain crushed raw nickel.', 'Createの粉砕ホイールでニッケルの原石または鉱石を粉砕します。', '用机械动力粉碎轮将粗镍或镍矿石粉碎成粉碎镍矿。'),
     step('mixing', 'mixing/nickel_oxide_roasted_in_air', 'Roast one crushed raw nickel in a heated basin to obtain one nickel oxide and one iron nugget.', '加熱した鉢で砕かれたニッケルの原石1個を焙焼し、酸化ニッケル1個と鉄ナゲット1個を得ます。', '在加热的工作盆中焙烧1份粉碎镍矿，得到1份氧化镍和1个铁粒。'),
     step('mixing', 'mixing/nickel_ingot_reduced_with_carbon', 'Superheat the nickel oxide with carbon powder in the basin to reduce it to nickel.', '超加熱した鉢で、酸化ニッケルを炭素粉と混ぜてニッケルに還元します。', '在超级加热的工作盆中把氧化镍与碳粉混合，还原成镍。'),
@@ -523,7 +523,7 @@ route('nickel', ('From raw nickel to nickel', 'ニッケルの原石からニッ
 ])
 
 route('lead', ('From raw lead to lead ingots', '鉛の原石から鉛インゴットを作る', '从粗铅制取铅锭'),
-    ['galena_ore', 'deepslate_galena_ore', 'galena', 'lead_nugget', 'lead_ingot'], [
+    ['galena_ore', 'deepslate_galena_ore', 'raw_lead', 'lead_nugget', 'lead_ingot'], [
     step('crushing', 'create:crushing/raw_lead', 'Crush raw lead or lead ore in Create Crushing Wheels to obtain crushed raw lead.', 'Createの粉砕ホイールで鉛の原石または鉱石を粉砕します。', '用机械动力粉碎轮将粗铅或铅矿石粉碎成粉碎铅矿。'),
     step('vessel', 'pressure_reaction/galena_direct_smelting', 'Heat a stirred tank with one crushed raw lead and 500 mB oxygen. Recover nine lead nuggets and 500 mB sulfur dioxide.', '撹拌槽を加熱し、砕かれた鉛の原石1個と酸素500 mBから鉛ナゲット9個と二酸化硫黄500 mBを回収します。', '加热搅拌槽，加入1份粉碎铅矿和500 mB氧气，回收9个铅粒和500 mB二氧化硫。'),
     step('pressing', 'compacting/lead_ingot_from_nuggets', 'Press nine lead nuggets in an unheated basin into one lead ingot. A 3×3 crafting grid also works.', '加熱しない鉢で鉛ナゲット9個をプレスして鉛インゴット1個にします。3×3の作業台でも作れます。', '在无需加热的工作盆中压制9个铅粒得到1个铅锭，也可用3×3合成格。'),

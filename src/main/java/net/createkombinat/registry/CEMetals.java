@@ -37,7 +37,11 @@ public final class CEMetals {
     public static final Map<String, DeferredItem<BlockItem>> ORES = new LinkedHashMap<>();
     static {
         for (String ore : new String[] { "pentlandite", "chromite", "galena" }) {
-            MINERALS.put(ore, ITEMS.registerSimpleItem(ore));
+            MINERALS.put(ore, ITEMS.registerSimpleItem(switch (ore) {
+                case "pentlandite" -> "raw_nickel";
+                case "galena" -> "raw_lead";
+                default -> ore;
+            }));
             ORES.put(ore + "_ore", ore(ore + "_ore", Blocks.IRON_ORE));
             ORES.put("deepslate_" + ore + "_ore", ore("deepslate_" + ore + "_ore", Blocks.DEEPSLATE_IRON_ORE));
         }

@@ -2,23 +2,23 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": [
-    "ACA",
-    "CPC",
-    "ACA"
+    "SPS",
+    "PTP",
+    "SPS"
   ],
   "key": {
-    "A": {
+    "S": {
       "tag": "c:plates/stainless_steel"
-    },
-    "C": {
-      "item": "minecraft:iron_bars"
     },
     "P": {
       "item": "create:fluid_pipe"
+    },
+    "T": {
+      "item": "create:fluid_tank"
     }
   },
   "result": {
-    "id": "create_kombinat:open_cooling_radiator",
-    "count": 3
+    "id": "create_kombinat:gas_liquid_separator",
+    "count": 1
   }
 }

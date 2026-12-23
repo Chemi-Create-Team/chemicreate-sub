@@ -120,7 +120,7 @@ public final class SurvivalReachabilityGameTests {
         return changed;
     }
     private static boolean processEquipment(ProcessModule module, Set<Item> reached) {
-        if (module == ProcessModule.GAS_LIQUID_SEPARATOR) return has(reached, "ammonia_separator");
+        if (module == ProcessModule.GAS_LIQUID_SEPARATOR) return has(reached, "gas_liquid_separator");
         if (module == ProcessModule.FRACTION_SEPARATOR) return has(reached, "fractionating_column");
         if (module == ProcessModule.ABSORPTION_TRAYS) return has(reached, "large_absorption_tower");
         if (module == ProcessModule.REACTION_VESSEL || module == ProcessModule.CATALYST_UNIT) return has(reached, "reaction_tower");
@@ -133,7 +133,7 @@ public final class SurvivalReachabilityGameTests {
                 || process.inputs().stream().anyMatch(stack -> !fluids.contains(stack.getFluid()))) continue;
             for (FluidStack output : process.outputs()) changed |= fluids.addAll(stateEntries(output));
         }
-        if (has(items, "electrolysis_cell", "electrolysis_electrode_head", "asbestos_wrapped_electrode")) {
+        if (has(items, "stainless_steel_basin", "electrolysis_electrode_head", "asbestos_wrapped_electrode")) {
             for (var recipe : net.createkombinat.chemistry.ElectrolysisProcess.all()) if (fluids.contains(recipe.feed())) {
                 if (recipe.electrowinning()) { changed |= items.add(recipe.metal());changed |= fluids.add(recipe.recovered());continue; }
                 changed |= fluids.add(recipe.cathode());
@@ -148,7 +148,7 @@ public final class SurvivalReachabilityGameTests {
             changed |= fluids.add(CEFluids.ARGON_GAS.get());
             changed |= fluids.add(CEFluids.NITROGEN_GAS.get());
         }
-        if (has(items, "cooler_radiator", "cooling_fan")) for (var stream : ThermalStreams.cooledStreams().entrySet())
+        if (has(items, "closed_cooling_tower_layer", "cooling_fan")) for (var stream : ThermalStreams.cooledStreams().entrySet())
             if (fluids.contains(stream.getKey())) changed |= fluids.add(stream.getValue());
         if(has(items,"centrifugal_compressor"))for(var fluid:new ArrayList<>(fluids)){
             if(fluid instanceof Fluid substance)changed|=fluids.addAll(stateEntries(net.createkombinat.thermal.Compression.convert(new FluidStack(substance,1),true)));
@@ -158,7 +158,7 @@ public final class SurvivalReachabilityGameTests {
         for (var extension : EXTENSIONS) changed |= extension.fixed(items, fluids);
         // Create boilers and the thermal plant can change physical phase without changing the chemical feedstock.
         if (fluids.contains(Fluids.WATER)) changed |= fluids.add(FluidForm.STEAM);
-        if (has(items, "cooler_radiator", "cooling_fan") && fluids.contains(CEFluids.AMMONIA_GAS.get()))
+        if (has(items, "closed_cooling_tower_layer", "cooling_fan") && fluids.contains(CEFluids.AMMONIA_GAS.get()))
             changed |= fluids.add(FluidForm.LIQUID_AMMONIA);
         if (has(items, "pressure_reducing_valve", "centrifugal_compressor")
             && fluids.contains(FluidForm.LIQUID_OXYGEN)) {

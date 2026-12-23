@@ -2,23 +2,23 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": [
-    "SPS",
-    "PTP",
-    "SPS"
+    "ACA",
+    "CPC",
+    "ACA"
   ],
   "key": {
-    "S": {
+    "A": {
       "tag": "c:plates/stainless_steel"
+    },
+    "C": {
+      "tag": "c:plates/copper"
     },
     "P": {
       "item": "create:fluid_pipe"
-    },
-    "T": {
-      "item": "create:fluid_tank"
     }
   },
   "result": {
-    "id": "create_kombinat:ammonia_separator",
-    "count": 1
+    "id": "create_kombinat:closed_cooling_tower_layer",
+    "count": 3
   }
 }

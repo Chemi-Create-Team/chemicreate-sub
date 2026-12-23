@@ -126,8 +126,8 @@ def generate():
         write(path, composite(path, model(bottom, top)))
         for direction, angle in (('north', 0), ('east', 90), ('south', 180), ('west', 270)):
             variants[f'bottom={str(bottom).lower()},top={str(top).lower()},facing={direction}'] = {'model': NS + f'block/{ID}/{name}', 'y': angle}
-    write(A / f'blockstates/{ID}.json', {'variants': variants})
-    write(A / f'models/item/{ID}.json', {'parent': NS + f'block/{ID}/single'})
+    write(A / f'blockstates/gas_liquid_separator.json', {'variants': variants})
+    write(A / f'models/item/gas_liquid_separator.json', {'parent': NS + f'block/{ID}/single'})
     for suffix in ('_inner', '_window', '_window_single', '_connected', '_top_connected', '_inner_connected'):
         (A / f'textures/block/tank/{ID}{suffix}.png').unlink(missing_ok=True)
     textures()

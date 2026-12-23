@@ -27,7 +27,7 @@ def unit(length=4, width=11, origin=(4, 2, 4)):
     zz = z + 1 if length > 1 else z
     for n in range(length):
         joins = {'down': False, 'up': True, 'west': False, 'east': False, 'north': n > 0, 'south': n < length - 1}
-        s.block(x, y, z + n, NS + 'electrolysis_cell', axis='z', **{k: str(v).lower() for k, v in joins.items()})
+        s.block(x, y, z + n, NS + 'stainless_steel_basin', axis='z', **{k: str(v).lower() for k, v in joins.items()})
         s.block(x, y + 1, z + n, NS + 'electrolysis_electrode_head', axis='z')
         if z + n != zz: s.block(x, y - 1, z + n, 'create:industrial_iron_block')
     # Feed from below, hydrogen-family gas west, oxygen-family gas east, caustic soda or recovered acid out of the far end.

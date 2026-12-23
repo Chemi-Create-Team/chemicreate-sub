@@ -20,8 +20,8 @@ public final class CEProcessBlocks {
     public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(CreateKombinat.MOD_ID);
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(CreateKombinat.MOD_ID);
     private static final DeferredRegister<BlockEntityType<?>> TYPES = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, CreateKombinat.MOD_ID);
-    public static final DeferredBlock<CoolerRadiatorBlock> COOLER_RADIATOR = BLOCKS.registerBlock("cooler_radiator", CoolerRadiatorBlock::new, BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).noOcclusion());
-    public static final DeferredBlock<CoolerRadiatorBlock> OPEN_COOLING_RADIATOR = BLOCKS.registerBlock("open_cooling_radiator", CoolerRadiatorBlock::new, BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).noOcclusion());
+    public static final DeferredBlock<CoolerRadiatorBlock> COOLER_RADIATOR = BLOCKS.registerBlock("closed_cooling_tower_layer", CoolerRadiatorBlock::new, BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).noOcclusion());
+    public static final DeferredBlock<CoolerRadiatorBlock> OPEN_COOLING_RADIATOR = BLOCKS.registerBlock("open_cooling_tower_layer", CoolerRadiatorBlock::new, BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).noOcclusion());
     public static final DeferredBlock<CoolingFanBlock> COOLING_FAN = BLOCKS.registerBlock("cooling_fan", CoolingFanBlock::new, BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).noOcclusion());
     public static final DeferredBlock<CoolingFanShroudBlock> COOLING_FAN_SHROUD = BLOCKS.registerBlock("cooling_fan_shroud", CoolingFanShroudBlock::new, BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).noOcclusion().dynamicShape().forceSolidOn());
     public static final DeferredBlock<CentrifugalTurbomachineBlock> CENTRIFUGAL_COMPRESSOR = BLOCKS.registerBlock("centrifugal_compressor", properties -> new CentrifugalTurbomachineBlock(properties, false), CETurbomachine.properties());
@@ -34,14 +34,14 @@ public final class CEProcessBlocks {
         // Old worlds: the centrifugal turbomachine (compressor and expander in one) becomes the compressor.
         BLOCKS.addAlias(CreateKombinat.location("centrifugal_turbomachine"), CreateKombinat.location("centrifugal_compressor"));
         ITEMS.addAlias(CreateKombinat.location("centrifugal_turbomachine"), CreateKombinat.location("centrifugal_compressor"));
-        ITEMS.registerItem("cooler_radiator", properties -> new net.createkombinat.item.CoolingTowerItem(COOLER_RADIATOR.get(), properties));
-        ITEMS.registerItem("open_cooling_radiator", properties -> new net.createkombinat.item.CoolingTowerItem(OPEN_COOLING_RADIATOR.get(), properties));
+        ITEMS.registerItem("closed_cooling_tower_layer", properties -> new net.createkombinat.item.CoolingTowerItem(COOLER_RADIATOR.get(), properties));
+        ITEMS.registerItem("open_cooling_tower_layer", properties -> new net.createkombinat.item.CoolingTowerItem(OPEN_COOLING_RADIATOR.get(), properties));
         ITEMS.registerSimpleBlockItem(COOLING_FAN);
     }
     public static final DeferredItem<net.createkombinat.item.ShroudedCoolingFanItem> SHROUDED_COOLING_FAN = ITEMS.registerItem("shrouded_cooling_fan", net.createkombinat.item.ShroudedCoolingFanItem::new);
     public static final Supplier<BlockEntityType<CoolingFanBlockEntity>> COOLING_FAN_ENTITY = TYPES.register("cooling_fan", () ->
         BlockEntityType.Builder.of(CoolingFanBlockEntity::new, COOLING_FAN.get()).build(null));
-    public static final Supplier<BlockEntityType<net.createkombinat.block.entity.RadiatorBlockEntity>> COOLER_RADIATOR_DRIVE = TYPES.register("cooler_radiator", () ->
+    public static final Supplier<BlockEntityType<net.createkombinat.block.entity.RadiatorBlockEntity>> COOLER_RADIATOR_DRIVE = TYPES.register("closed_cooling_tower_layer", () ->
         BlockEntityType.Builder.of(net.createkombinat.block.entity.RadiatorBlockEntity::new, COOLER_RADIATOR.get(), OPEN_COOLING_RADIATOR.get()).build(null));
     public static final Supplier<BlockEntityType<net.createkombinat.block.entity.DirectContactCoolerBlockEntity>> DIRECT_CONTACT_COOLER_ENTITY = TYPES.register("direct_contact_cooler", () ->
         BlockEntityType.Builder.of(net.createkombinat.block.entity.DirectContactCoolerBlockEntity::new, DIRECT_CONTACT_COOLER.get()).build(null));

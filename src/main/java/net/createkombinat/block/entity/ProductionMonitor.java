@@ -50,10 +50,10 @@ public final class ProductionMonitor extends BlockEntityBehaviour {
         var id = BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(type);
         if (id == null || !id.getNamespace().equals(CreateKombinat.MOD_ID)) return false;
         return switch (id.getPath()) {
-            case "stainless_boiler", "entrained_gasifier", "stirred_tank", "covered_stirred_tank", "reactor_machine", "reaction_tower", "ammonia_separator", "fractionating_column",
+            case "stainless_boiler", "entrained_gasifier", "stirred_tank", "covered_stirred_tank", "reactor_machine", "reaction_tower", "gas_liquid_separator", "fractionating_column",
                 "electrolysis_electrode_head", "wet_process_drive", "cubic_press",
                 "steam_turbine", "centrifugal_turbomachine", "natural_draft_cooling_tower", "condenser_waterbox",
-                "cooler_radiator", "open_cooling_radiator",
+                "closed_cooling_tower_layer", "open_cooling_tower_layer",
                 "absorption_tower" -> true;
             default -> false;
         };

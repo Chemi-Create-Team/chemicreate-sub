@@ -5,10 +5,10 @@ from generate_petrochemical_ponder import Structure, string, named, integer
 
 s = Structure(7, 7)
 for y in (2, 3, 4):
-    tags = [string('id', NS+'ammonia_separator'), string('Front', 'north')]
+    tags = [string('id', NS+'gas_liquid_separator'), string('Front', 'north')]
     if y == 2: tags += [named(3, 'Size', integer(1)), named(3, 'Height', integer(3))]
     else: tags += [named(11, 'Controller', b''.join(integer(v) for v in (3, 2, 2, 2)))]
-    s.block(2, y, 2, NS+'ammonia_separator', nbt=tags, bottom=str(y == 2).lower(), top=str(y == 4).lower(), shape='plain', facing='north')
+    s.block(2, y, 2, NS+'gas_liquid_separator', nbt=tags, bottom=str(y == 2).lower(), top=str(y == 4).lower(), shape='plain', facing='north')
 
 
 def pipe(x, y, z, *sides):
