@@ -196,15 +196,29 @@ def generate(assets, write):
     draw.rectangle((0,0,15,15),outline=metal(10))
     draw.line([(0,15),(15,15),(15,0)],fill=metal(5))
     draw.rectangle((1,1,14,14),outline=metal(4))
+    # Broad reflections run across the plate, interrupted by the two recessed seats.
+    for y in range(2,14):
+        for x in range(2,14):
+            diagonal = x + y//2
+            tone = 8 if diagonal < 7 else 9 if diagonal < 10 else 7 if diagonal < 16 else 6
+            if y == 2 or x == 2:
+                tone -= 1
+            lid.putpixel((x,y),metal(tone))
     draw.line([(2,13),(13,13),(13,2)],fill=metal(8))
     for x in (2,10):
         draw.rectangle((x-1,5,x+4,10),fill=metal(3))
+        draw.line([(x-1,10),(x+4,10),(x+4,5)],fill=metal(5))
+        draw.line((x,11,x+3,11),fill=metal(9))
     lid.save(directory/'head_lid.png')
     band=Image.new('RGB',(16,16),metal(3))
     for y,tone in enumerate((10,6,5,5,4,1)):
-        ImageDraw.Draw(band).line((0,y,15,y),fill=metal(tone))
-    for x in (0,15):
-        for y in range(1,5): band.putpixel((x,y),metal(2))
+        for x in range(16):
+            shade = tone
+            if x in (0,15) and 1 <= y <= 4:
+                shade = 2
+            elif 1 <= y <= 3:
+                shade += (0,0,0,0,1,1,2,2,2,1,1,0,0,0,0,0)[x]
+            band.putpixel((x,y),metal(shade))
     for x in (2,13):
         band.putpixel((x,2),metal(9))
         band.putpixel((x,3),metal(2))
