@@ -1,0 +1,1 @@
+実装 b9264dff。ja_jpとadvancementの5件を更新。4件はレシピ、深呼吸は頭装備で判定。計算変更なし。ManualGameTestsとbuild成功。実際の解除操作は未確認。既存の取得履歴は維持。
