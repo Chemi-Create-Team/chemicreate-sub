@@ -50,7 +50,6 @@ public class ElectrolysisPonderPlugin implements PonderPlugin {
         helper.forComponents(CreateKombinat.location("gas_holder"))
             .addStoryBoard("plant/gas_bell",GasBellPonderScenes::bell);
         var liquidContainers = new java.util.ArrayList<ResourceLocation>();
-        liquidContainers.add(CreateKombinat.location("corrosion_resistant_bucket"));
         liquidContainers.add(CreateKombinat.location("stainless_steel_bucket"));
         for (var liquid : net.createkombinat.registry.CEWorldFluids.entries()) if (liquid.bucket() != null)
             liquidContainers.add(CreateKombinat.location(liquid.name() + "_bucket"));

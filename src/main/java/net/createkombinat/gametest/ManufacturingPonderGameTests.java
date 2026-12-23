@@ -130,8 +130,8 @@ public final class ManufacturingPonderGameTests {
                 && BuiltInRegistries.ITEM.getKey(outputs.get(1).getStack().getItem()).toString().equals("exnihilosequentia:crushed_netherrack"),
                 "The compatibility recipe preserves crushed netherrack");
         }
-        var alloy = ManufacturingRecipe.resolve(level, CreateKombinat.MOD_ID + ":mixing/stainless_steel_ingot");
-        helper.assertTrue(alloy.items().stream().mapToInt(net.minecraft.world.item.ItemStack::getCount).sum() == 10
+        var alloy = ManufacturingRecipe.resolve(level, CreateKombinat.MOD_ID + ":mixing/stainless_steel_from_ferrochrome");
+        helper.assertTrue(alloy.items().stream().mapToInt(net.minecraft.world.item.ItemStack::getCount).sum() == 9
             && alloy.products().getFirst().is(CEItems.STAINLESS_STEEL_INGOT.get()) && alloy.products().getFirst().getCount() == 6, "Repeated ingredients retain alloy batch quantities");
         helper.succeed();
     }

@@ -190,8 +190,8 @@ public final class SurvivalReachabilityGameTests {
         }
         for (Item item : BuiltInRegistries.ITEM) {
             if (!(item instanceof BucketItem) || items.contains(item)) continue;
-            if (item instanceof net.createkombinat.item.ProcessBucketItem bucket && bucket.alloy()
-                && !items.contains(CEWorldFluids.EMPTY_ALLOY_BUCKET.get())) continue;
+            if (item instanceof net.createkombinat.item.ProcessBucketItem bucket && bucket.requiresStainless()
+                && !items.contains(CEWorldFluids.STAINLESS_BUCKET.get())) continue;
             var contained = FluidUtil.getFluidContained(new ItemStack(item));
             if (contained.isPresent() && fluids.contains(contained.orElseThrow().getFluid())) changed |= items.add(item);
         }

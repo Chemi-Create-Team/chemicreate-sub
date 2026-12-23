@@ -20,11 +20,13 @@ import net.neoforged.neoforge.fluids.FluidStack;
 public final class ProcessBucketItem extends BucketItem {
     public ProcessBucketItem(Fluid fluid, Properties properties) { super(fluid, properties); }
 
-    public boolean alloy() { return CEWorldFluids.acceptsAlloyBucket(new FluidStack(content, 1000)); }
+    public boolean requiresStainless() { return net.createkombinat.transport.FluidHazards.of(new FluidStack(content, 1000)).corrosive(); }
 
     public ItemStack emptyBucket(ItemStack filled) {
-        boolean alloyShell = alloy() && !filled.has(CEWorldFluids.IRON_BUCKET_SHELL.get());
-        return StainlessBuckets.emptied(filled, new ItemStack(alloyShell ? CEWorldFluids.EMPTY_ALLOY_BUCKET.get() : Items.BUCKET));
+        // Unmarked legacy brine and corrosive buckets used the retired alloy shell.
+        boolean brine = net.createkombinat.registry.CEChlorAlkali.BRINE.get().isSame(content);
+        if (requiresStainless() || (brine && !filled.has(CEWorldFluids.IRON_BUCKET_SHELL.get()))) return StainlessBuckets.empty();
+        return StainlessBuckets.emptied(filled, new ItemStack(Items.BUCKET));
     }
 
     @Override public boolean hasCraftingRemainingItem(ItemStack stack) { return true; }
@@ -51,7 +53,7 @@ public final class ProcessBucketItem extends BucketItem {
             }
         }
         InteractionResultHolder<ItemStack> result = super.use(level, player, hand);
-        if (alloy() && result.getResult().consumesAction() && result.getObject().is(Items.BUCKET))
+        if (result.getResult().consumesAction() && result.getObject().is(Items.BUCKET))
             return new InteractionResultHolder<>(result.getResult(), emptyBucket(held));
         return result;
     }

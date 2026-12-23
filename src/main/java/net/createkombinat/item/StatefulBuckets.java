@@ -23,7 +23,7 @@ public final class StatefulBuckets {
     private StatefulBuckets() { }
 
     public static boolean emptyProcessBucket(ItemStack stack) {
-        return stack.is(CEWorldFluids.STAINLESS_BUCKET.get()) || stack.is(CEWorldFluids.EMPTY_ALLOY_BUCKET.get());
+        return stack.is(CEWorldFluids.STAINLESS_BUCKET.get());
     }
 
     public static ItemInteractionResult fillFromTank(ItemStack stack, Player player, InteractionHand hand, @Nullable IFluidHandler source) {

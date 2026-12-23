@@ -91,7 +91,7 @@ public class CECreativeModeTabs {
             "sodium_bicarbonate", "sodium_carbonate", "urea", "potash", "potassium_mineral_powder", "phosphate_mineral_powder", "magnesium_mineral_powder", "calcium_mineral_powder", "magnesium_sulfate", "phosphate_fertilizer", "npk_fertilizer",
             "pvc_resin", "water_treatment_flocculant", "flocculant", "treatment_sludge", "tailings_mud",
             "charred_wood"),
-        List.of("carbon_powder", "ferrochrome", "lead_nugget", "lead_ingot", "sodium_lead_alloy", "nickel_ingot", "chromium_ingot",
+        List.of("carbon_powder", "ferrochrome", "lead_nugget", "lead_ingot", "sodium_lead_alloy", "nickel_ingot",
             "stainless_steel_ingot", "nickel_sheet", "stainless_steel_sheet"),
         List.of("polyethylene", "polypropylene", "synthetic_rubber", "synthetic_rubber_sheet"),
         List.of("iron_catalyst", "oxidation_catalyst", "cracking_catalyst", "polymerization_catalyst", "hydrotreating_catalyst",
@@ -133,7 +133,6 @@ public class CECreativeModeTabs {
         var listed = new HashSet<Item>();
         for (var paths : MATERIAL_GROUPS) for (var path : paths) listed.add(item(path));
         for (var paths : EQUIPMENT_GROUPS) for (var path : paths) listed.add(item(path));
-        listed.add(CEWorldFluids.EMPTY_ALLOY_BUCKET.get());
         listed.add(CEWorldFluids.STAINLESS_BUCKET.get());
         listed.add(CEFluidBottles.FLUID_BOTTLE.get());
         listed.add(CEFluidBottles.SPLASH_FLUID_BOTTLE.get());
@@ -151,7 +150,6 @@ public class CECreativeModeTabs {
         for (var group : groups) group.forEach(output::accept);
         rest.forEach(output::accept);
         if (materials) {
-            output.accept(CEWorldFluids.EMPTY_ALLOY_BUCKET.get());
             output.accept(CEWorldFluids.STAINLESS_BUCKET.get());
             output.accept(Items.WATER_BUCKET);
             liquids.sort(java.util.Comparator.comparingInt(CECreativeModeTabs::liquidFamily).thenComparing(CECreativeModeTabs::path));
@@ -182,7 +180,7 @@ public class CECreativeModeTabs {
         if (item == CEFluidBottles.FLUID_BOTTLE.get()) return "reagent_bottles";
         if (item == CEFluidBottles.SPLASH_FLUID_BOTTLE.get()) return "splash_bottles";
         if (isExtra(item)) return "equipment";
-        if (item == CEWorldFluids.EMPTY_ALLOY_BUCKET.get() || item == CEWorldFluids.STAINLESS_BUCKET.get() || item instanceof GasBucketItem
+        if (item == CEWorldFluids.STAINLESS_BUCKET.get() || item instanceof GasBucketItem
             || item instanceof BucketItem bucket && bucket.content != Fluids.EMPTY) return "materials";
         String path = BuiltInRegistries.ITEM.getKey(item).getPath();
         for (var group : EQUIPMENT_GROUPS) if (group.contains(path)) return "equipment";

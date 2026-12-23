@@ -36,18 +36,6 @@ public final class WorldLiquidsPonderScenes {
             be.setFluidLevel(LerpedFloat.linear().startWithValue(be.getFillState()));
         });
         scene.idle(15);
-        scene.world().createItemEntity(new Vec3(1.4, 1.2, 1.8), Vec3.ZERO, item("nickel_ingot", 3));
-        scene.world().createItemEntity(new Vec3(2.1, 1.2, 1.8), Vec3.ZERO, item("chromium_ingot", 2));
-        text(scene, util, new BlockPos(2, 1, 2), lesson, "alloy");
-
-        scene.overlay().showControls(util.vector().topOf(tank), Pointing.DOWN, 100)
-            .rightClick().withItem(item("corrosion_resistant_bucket", 1));
-        scene.world().modifyBlockEntity(tank, FluidTankBlockEntity.class, be -> {
-            be.getTankInventory().drain(1000, FluidAction.EXECUTE);
-            be.setFluidLevel(LerpedFloat.linear().startWithValue(be.getFillState()));
-        });
-        text(scene, util, tank, lesson, "fill");
-
         scene.world().createItemEntity(new Vec3(3.6, 1.2, 1.8), Vec3.ZERO, item("stainless_steel_ingot", 3));
         text(scene, util, new BlockPos(3, 1, 2), lesson, "stainless");
         scene.overlay().showControls(util.vector().topOf(tank), Pointing.DOWN, 100)
@@ -76,7 +64,7 @@ public final class WorldLiquidsPonderScenes {
         text(scene, util, new BlockPos(4, 1, 3), lesson, "danger");
 
         scene.overlay().showControls(util.vector().topOf(source), Pointing.DOWN, 100)
-            .rightClick().withItem(item("corrosion_resistant_bucket", 1));
+            .rightClick().withItem(item("stainless_steel_bucket", 1));
         scene.world().hideSection(pool, Direction.DOWN);
         text(scene, util, source, lesson, "recover");
         scene.overlay().showControls(util.vector().topOf(source), Pointing.DOWN, 60)

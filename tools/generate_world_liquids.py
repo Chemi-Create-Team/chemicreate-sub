@@ -59,7 +59,7 @@ def bucket_pixels(color=None, alloy=False, name='', stainless=False):
     if alloy or stainless:
         for i, pixel in enumerate(pixels):
             if pixel[3] and i not in mask:
-                pixels[i] = steel(pixel[0], i // 16) if stainless else tinted(pixel[0])
+                pixels[i] = steel(pixel[0], i // 16)
     if color is not None:
         luma = lambda pixel: .299 * pixel[0] + .587 * pixel[1] + .114 * pixel[2]
         water = [tuple(pixel) for pixel in template['water']]
@@ -69,16 +69,11 @@ def bucket_pixels(color=None, alloy=False, name='', stainless=False):
         channels = tuple(((color >> shift) & 255) + signature[k] % 5 - 2 for k, shift in enumerate((16, 8, 0)))
         for i, pixel in zip(template['content_mask'], water):
             if pixel[0] == pixel[1] == pixel[2]:
-                pixels[i] = tinted(pixel[0]) if alloy else pixel
+                pixels[i] = steel(pixel[0], i // 16) if alloy or stainless else pixel
             else:
                 shade = round(luma(pixel) - surface)
                 pixels[i] = tuple(max(0, min(255, channel + shade)) for channel in channels) + (255,)
     return pixels
-
-
-def tinted(value):
-    """The corrosion-resistant alloy's cool grey for a vanilla bucket grey."""
-    return (max(0, value - 12), min(255, value + 1), min(255, value + 7), 255)
 
 
 def steel(value, y):
@@ -193,12 +188,6 @@ CHINESE = {
 LESSONS = {
     'world_liquids': {
         'title': ('Buckets and placeable liquids', 'バケツと設置できる液体', '流体桶与液体放置'),
-        'alloy': ('Craft a corrosion-resistant bucket from nickel and chromium. The recipe is shown in JEI.',
-            'ニッケル・クロムから耐食合金バケツを作ります。配合はJEIで確認します。',
-            '用镍和铬制作耐腐蚀合金桶，配比见JEI。'),
-        'fill': ('Use an alloy bucket for corrosive fluids. Create spouts and item drains can fill and empty it.',
-            '腐食性流体には合金バケツを使います。Createの注液口・アイテム排液口でも出し入れできます。',
-            '腐蚀性流体使用合金桶。也可通过Create注液器和分液池装卸。'),
         'stainless': ('A stainless steel bucket is made like a bucket, from stainless steel ingots. It holds the liquids a stirred tank holds.',
             'ステンレスバケツは、鉄の代わりにステンレス鋼インゴットでバケツと同じように作ります。撹拌槽に入る液体を入れられます。',
             '不锈钢桶的做法与桶相同，只是把铁锭换成不锈钢锭。它能装不锈钢储罐可装的液体。'),
@@ -231,12 +220,11 @@ def translations(entries):
             assert fluid_name, (language, name)
             strings['block.' + NS.replace(':', '.') + name] = fluid_name
             alloy_only = entry['corrosive']
-            suffix = (' Corrosion-Resistant Bucket' if alloy_only else ' Bucket') if language == 'en_us' else (
-                '入り耐食合金バケツ' if alloy_only else '入りバケツ') if language == 'ja_jp' else (
-                '耐蚀合金桶' if alloy_only else '桶')
+            suffix = (' Stainless Steel Bucket' if alloy_only else ' Bucket') if language == 'en_us' else (
+                '入りステンレスバケツ' if alloy_only else '入りバケツ') if language == 'ja_jp' else (
+                '不锈钢桶' if alloy_only else '桶')
             strings['item.' + NS.replace(':', '.') + name + '_bucket'] = fluid_name + suffix
         for key, values in {
-            'item.create_kombinat.corrosion_resistant_bucket': ('Corrosion-Resistant Alloy Bucket', '耐食合金バケツ', '耐蚀合金桶'),
             'item.create_kombinat.stainless_steel_bucket': ('Stainless Steel Bucket', 'ステンレスバケツ', '不锈钢桶'),
             'block.create_kombinat.charred_wood': ('Carbonized Wood', '炭化木材', '炭化木材'),
             'death.attack.create_kombinat.corrosive_contact': ('%1$s was dissolved by corrosive chemicals', '%1$sは腐食性の薬液に溶かされた', '%1$s被腐蚀性化学液体侵蚀致死'),
@@ -269,7 +257,6 @@ def ponder_structures():
 
 def generate():
     entries = liquid_entries()
-    bucket_image('corrosion_resistant_bucket', alloy=True)
     bucket_image('stainless_steel_bucket', stainless=True)
     write(ASSETS / 'models/item/state_stainless_bucket.json', {'parent': 'minecraft:item/generated',
           'textures': {'layer0': NS + 'item/stainless_steel_bucket', 'layer1': NS + 'item/state_liquid_fill'}})
@@ -280,10 +267,6 @@ def generate():
         path = ASSETS / 'blockstates' / f'{name}.json'
         if not path.exists():
             write(path, {'variants': {'': {'model': 'minecraft:block/water'}}})
-    write(DATA / 'create_kombinat/recipe/corrosion_resistant_bucket.json', {
-        'type': 'minecraft:crafting_shapeless', 'category': 'misc',
-        'ingredients': [{'tag': 'c:ingots/nickel'}] * 3 + [{'tag': 'c:ingots/chromium'}, {'tag': 'c:ingots/chromium'}],
-        'result': {'id': NS + 'corrosion_resistant_bucket', 'count': 1}})
     write(DATA / 'create_kombinat/recipe/stainless_steel_bucket.json', {
         'type': 'minecraft:crafting_shaped', 'category': 'misc', 'pattern': ['# #', ' # '],
         'key': {'#': {'tag': 'c:ingots/stainless_steel'}},

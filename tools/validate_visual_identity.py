@@ -48,14 +48,13 @@ assert set(registered_buckets.values())<={'BucketItem','ProcessBucketItem','Allo
 # The state_* models are standalone fluid-state visuals, not items.
 buckets=sorted(f for f in glob('models/item','*bucket.json') if not f.stem.startswith('state_'));assert registered_buckets and {f.stem for f in buckets}==set(registered_buckets)
 liquid_buckets={name for name,kind in registered_buckets.items() if kind!='GasBucketItem'}
-alloy_buckets={entry['name']+'_bucket' for entry in liquids if entry['corrosive']}|{'corrosion_resistant_bucket','brine_bucket'}  # generate_world_liquids.py gives mildly corrosive brine the alloy body too
-alloy_body=bucket_pixels(alloy=True)
+alloy_buckets={entry['name']+'_bucket' for entry in liquids if entry['corrosive']}|{'brine_bucket'}  # generate_world_liquids.py gives mildly corrosive brine the alloy body too
 stainless_body=bucket_pixels(stainless=True)
 for f in buckets:
  m=json.loads(f.read_text());assert m['textures']['layer0']==NS+'item/'+f.stem
  px=rgba(find('textures/item/'+f.stem+'.png'))
  if f.stem in liquid_buckets:
-  body=stainless_body if f.stem=='stainless_steel_bucket' else alloy_body if f.stem in alloy_buckets else template['pixels']
+  body=stainless_body if f.stem=='stainless_steel_bucket' or f.stem in alloy_buckets else template['pixels']
   assert all(p==tuple(body[i]) for i,p in enumerate(px) if i not in mask),f'Container metal changed: {f}'
   assert all(p[3]==template['pixels'][i][3] for i,p in enumerate(px)),f'Vanilla bucket silhouette changed: {f}'
 assert len({tuple(rgba(find('textures/item/'+f.stem+'.png'))) for f in buckets})==len(buckets)

@@ -5,7 +5,6 @@ Pentlandite is roasted in the air over a heated basin; its sulfur leaves as gas.
 powder over a superheated basin. Carbon cannot strip chromite's iron, so it gives ferrochrome, the iron-chromium alloy real stainless
 steel is made from; its iron counts towards the steel. Run from the repository root.
 """
-from PIL import Image
 from generate_reactor_assets import A, D, NS, write
 
 TEXTS = {'item.create_kombinat.ferrochrome': ('Ferrochrome', 'フェロクロム', '铬铁')}
@@ -22,18 +21,10 @@ def recipes():
     mixing('ferrochrome', [{'item': NS + 'chromite'}] * 2 + [{'item': NS + 'carbon_powder'}] * 2, [{'id': NS + 'ferrochrome', 'count': 2}], 'superheated')
     # The same alloy as seven iron, two chromium and one nickel: two ferrochromes carry about one iron between them.
     mixing('stainless_steel_from_ferrochrome', [{'tag': 'c:ingots/iron'}] * 6 + [{'item': NS + 'ferrochrome'}] * 2 + [{'tag': 'c:ingots/nickel'}],
-           [{'id': NS + 'stainless_steel_ingot', 'count': 10}], 'superheated')
+           [{'id': NS + 'stainless_steel_ingot', 'count': 6}], 'superheated')
 
 
 def assets():
-    image = Image.open(A / 'textures/item/chromium_ingot.png').convert('RGBA')
-    for y in range(image.height):
-        for x in range(image.width):
-            r, g, b, a = image.getpixel((x, y))
-            if a:
-                shade = (r * 299 + g * 587 + b * 114) // 1000 * 3 // 4
-                image.putpixel((x, y), (shade + 6, shade + 4, shade, a))
-    image.save(A / 'textures/item/ferrochrome.png')
     write(A / 'models/item/ferrochrome.json', {'parent': 'minecraft:item/generated', 'textures': {'layer0': NS + 'item/ferrochrome'}})
 
 

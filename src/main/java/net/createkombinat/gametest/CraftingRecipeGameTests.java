@@ -175,9 +175,11 @@ public class CraftingRecipeGameTests {
     @GameTest(template = "test_reactor")
     public static void theRefiningEquipmentNeedsOnlyBasinMadeStainlessSteel(GameTestHelper h) {
         Set<Item> refined = new HashSet<>();
-        for (String metal : List.of("nickel", "chromium"))
-            BuiltInRegistries.ITEM.getTagOrEmpty(ItemTags.create(ResourceLocation.fromNamespaceAndPath("c", "ingots/" + metal))).forEach(holder -> refined.add(holder.value()));
-        h.assertTrue(refined.size() == 2, "Two metal ingots are tagged: " + refined.size());
+        BuiltInRegistries.ITEM.getTagOrEmpty(ItemTags.create(ResourceLocation.parse("c:ingots/nickel"))).forEach(holder -> refined.add(holder.value()));
+        h.assertTrue(refined.contains(item("nickel_ingot")), "Nickel is tagged for alloying");
+        var recipes = h.getLevel().getRecipeManager();
+        for (String retired : List.of("mixing/stainless_steel_ingot", "pressure_reaction/chromium_ingot", "corrosion_resistant_bucket"))
+            h.assertTrue(recipes.byKey(CreateKombinat.location(retired)).isEmpty(), "Retired recipe " + retired);
         var access = h.getLevel().registryAccess();Set<Item> checked = new HashSet<>();
         for (var holder : h.getLevel().getRecipeManager().getAllRecipesFor(RecipeType.CRAFTING)) {
             var result = holder.value().getResultItem(access).getItem();
@@ -221,8 +223,8 @@ public class CraftingRecipeGameTests {
         // The tower comes from iron, glass and bars, so sulfuric acid, and with it the chromium and stainless steel of
         // later equipment, never waits for nitric acid.
         List<String> bootstrap = List.of(
-            "large_absorption_tower", "iron_tank", "stirred_tank", "pressing/stainless_steel_sheet", "mixing/stainless_steel_ingot",
-            "mixing/nickel_oxide_roasted_in_air", "pressure_reaction/nickel_ingot", "pressure_reaction/chromium_ingot",
+            "large_absorption_tower", "iron_tank", "stirred_tank", "pressing/stainless_steel_sheet", "mixing/stainless_steel_from_ferrochrome",
+            "mixing/nickel_oxide_roasted_in_air", "pressure_reaction/nickel_ingot", "mixing/ferrochrome",
             "pressure_reaction/sulfur_dioxide");
         var manager = h.getLevel().getRecipeManager();
         FluidStack nitricAcid = new FluidStack(CEFluids.NITRIC_ACID.get(), 1);

@@ -52,10 +52,6 @@ public final class WorldLiquidBlock extends LiquidBlock {
         return pickup(accessor, pos, state, fluid -> !FluidHazards.of(fluid).corrosive());
     }
 
-    public ItemStack pickupAlloy(LevelAccessor accessor, BlockPos pos, BlockState state) {
-        return pickup(accessor, pos, state, CEWorldFluids::acceptsAlloyBucket);
-    }
-
     public ItemStack pickupStainless(LevelAccessor accessor, BlockPos pos, BlockState state) {
         return net.createkombinat.item.StainlessBuckets.mark(pickup(accessor, pos, state, net.createkombinat.item.StainlessBuckets::holds));
     }

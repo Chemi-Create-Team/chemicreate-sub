@@ -129,7 +129,7 @@ def translations():
         for key, names in {**TEXT, **LANG}.items(): data[key] = names[index]
         for name, (_, names, corrosive) in WET.items():
             data[f'fluid.create_kombinat.{name}'] = data[f'block.create_kombinat.{name}'] = names[index]
-            suffix = ((' Corrosion-Resistant Bucket', '入り耐食合金バケツ', '耐蚀合金桶') if corrosive else (' Bucket', '入りバケツ', '桶'))[index]
+            suffix = ((' Stainless Steel Bucket', '入りステンレスバケツ', '不锈钢桶') if corrosive else (' Bucket', '入りバケツ', '桶'))[index]
             data[f'item.create_kombinat.{name}_bucket'] = names[index] + suffix
         for kind, names in BATTERIES.items():
             data[f'block.create_kombinat.{kind}_battery_terminal'] = (names[0] + ' Battery', names[1], names[2])[index]

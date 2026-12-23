@@ -80,6 +80,8 @@ public final class CELegacyIds {
             "reagent_bottle", ResourceLocation.withDefaultNamespace("glass_bottle")));
         replacements.put("ammonium_sulfate", CreateKombinat.location("urea"));
         replacements.put("phosphate_compound", CreateKombinat.location("phosphate_fertilizer"));
+        replacements.put("chromium_ingot", CreateKombinat.location("ferrochrome"));
+        replacements.put("corrosion_resistant_bucket", CreateKombinat.location("stainless_steel_bucket"));
         replacements.put("water_gas_bucket", CreateKombinat.location("hydrogen_gas_bucket"));
         replacements.put("lead_sinter", CreateKombinat.location("lead_ingot"));
         replacements.put("cement_clinker", ResourceLocation.withDefaultNamespace("brick"));

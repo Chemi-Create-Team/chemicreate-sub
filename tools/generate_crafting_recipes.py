@@ -21,7 +21,8 @@ def tag(id): return {'tag': id}
 
 STEEL = item('stainless_steel_block'); STAINLESS_INGOT = tag('c:ingots/stainless_steel'); STAINLESS = tag('c:plates/stainless_steel'); PRECISION = item('create:precision_mechanism')
 TUBE = item('create:electron_tube'); GASKET = item('synthetic_rubber_sheet'); BARS = item('minecraft:iron_bars'); IRON_SHEET = item('create:iron_sheet')
-AL, NI, CR = (tag('c:ingots/' + m) for m in ('aluminum', 'nickel', 'chromium'))
+AL, NI = (tag('c:ingots/' + m) for m in ('aluminum', 'nickel'))
+CR = item('ferrochrome')
 
 BASIC = {}
 MIDDLE = {

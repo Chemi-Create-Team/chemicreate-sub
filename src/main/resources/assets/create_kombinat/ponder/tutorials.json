@@ -5218,14 +5218,12 @@
     "id": "manufacturing_chromium",
     "family": "chromium",
     "size": 11,
-    "height": 9,
+    "height": 8,
     "components": [
       "chromite",
       "chromite_ore",
-      "chromium_ingot",
       "deepslate_chromite_ore",
-      "ferrochrome",
-      "stirred_tank"
+      "ferrochrome"
     ],
     "steps": [
       {
@@ -5298,66 +5296,6 @@
         "process": {
           "kind": "mixing",
           "recipe": "create_kombinat:mixing/stainless_steel_from_ferrochrome",
-          "offset": 32,
-          "width": 11,
-          "height": 8,
-          "machine": [
-            5,
-            2,
-            5
-          ],
-          "input": [
-            5,
-            2,
-            4
-          ],
-          "output": [
-            5,
-            2,
-            5
-          ]
-        }
-      },
-      {
-        "key": "step_4",
-        "target": [
-          4,
-          2,
-          4
-        ],
-        "process": {
-          "kind": "vessel",
-          "recipe": "create_kombinat:pressure_reaction/chromium_ingot",
-          "offset": 64,
-          "width": 11,
-          "height": 9,
-          "machine": [
-            4,
-            2,
-            4
-          ],
-          "input": [
-            3,
-            2,
-            4
-          ],
-          "output": [
-            7,
-            4,
-            4
-          ]
-        }
-      },
-      {
-        "key": "step_5",
-        "target": [
-          5,
-          2,
-          5
-        ],
-        "process": {
-          "kind": "mixing",
-          "recipe": "create_kombinat:mixing/stainless_steel_ingot",
           "offset": 32,
           "width": 11,
           "height": 8,

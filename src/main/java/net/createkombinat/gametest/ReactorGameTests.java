@@ -240,11 +240,14 @@ public class ReactorGameTests {
         h.assertTrue(player.getItemInHand(hand).is(CEWorldFluids.STAINLESS_BUCKET.get()) && player.getItemInHand(hand).getCount()==2
             && vessel.getTankInventory().getFluidAmount()==1500 && vessel.itemPort().getStackInSlot(0).isEmpty(),
             "A rejected scoop preserves both buckets and the whole charge: "+player.getItemInHand(hand)+", "+vessel.getTankInventory().getFluid());
-        player.setItemInHand(hand,CEWorldFluids.EMPTY_ALLOY_BUCKET.toStack());
+        vessel.getTankInventory().drain(1500,EXECUTE);
+        acid=net.createkombinat.thermal.FluidState.with(new FluidStack(CEChlorAlkali.HYDROCHLORIC_ACID.get(),1500),293,101325);
+        h.assertTrue(vessel.getTankInventory().fill(acid,EXECUTE)==1500,"Refill with acid within the stainless rating");
+        player.setItemInHand(hand,CEWorldFluids.STAINLESS_BUCKET.toStack());
         h.useBlock(hatch,player);
         var filled=net.neoforged.neoforge.fluids.FluidUtil.getFluidContained(player.getItemInHand(hand)).orElse(FluidStack.EMPTY);
         h.assertTrue(FluidStack.isSameFluidSameComponents(filled,acid) && filled.getAmount()==1000
-            && vessel.getTankInventory().getFluidAmount()==500,"An alloy bucket takes exactly one bucket of that solution");
+            && vessel.getTankInventory().getFluidAmount()==500,"A stainless bucket takes exactly one bucket of that solution");
         h.succeed();
     }
 
@@ -542,7 +545,7 @@ public class ReactorGameTests {
             var items=h.getLevel().getCapability(Capabilities.ItemHandler.BLOCK,be.getBlockPos().offset(2,0,1),Direction.EAST);
             for (var ingredient:recipe.getIngredients()) {
                 var stack=ingredient.getItems()[0].copyWithCount(1);
-                if (!items.insertItem(0,stack,false).isEmpty() && !items.insertItem(1,stack,false).isEmpty() && !items.insertItem(2,stack,false).isEmpty()) failures.add(holder.id()+": refused "+stack);
+                if (!net.neoforged.neoforge.items.ItemHandlerHelper.insertItemStacked(items,stack,false).isEmpty()) failures.add(holder.id()+": refused "+stack);
             }
             for (var ingredient:recipe.getFluidIngredients()) {
                 var feed=ingredient.getFluids()[0];

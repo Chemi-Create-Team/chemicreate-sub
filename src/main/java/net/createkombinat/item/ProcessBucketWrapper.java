@@ -2,21 +2,14 @@ package net.createkombinat.item;
 
 import net.createkombinat.registry.CEWorldFluids;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.wrappers.FluidBucketWrapper;
 
 public final class ProcessBucketWrapper extends FluidBucketWrapper {
     public ProcessBucketWrapper(ItemStack container) { super(container); }
 
-    private boolean alloy() {
-        return container.is(CEWorldFluids.EMPTY_ALLOY_BUCKET.get())
-            || container.getItem() instanceof ProcessBucketItem bucket && bucket.alloy();
-    }
-
-    @Override public boolean canFillFluidType(FluidStack fluid) {
-        return CEWorldFluids.isLiquid(fluid.getFluid()) && CEWorldFluids.acceptsAlloyBucket(fluid) == alloy();
-    }
+    // Only filled buckets use this wrapper. Empty shells provide their own handlers.
+    @Override public boolean canFillFluidType(FluidStack fluid) { return false; }
 
     @Override public FluidStack getFluid() {
         return container.getItem() instanceof ProcessBucketItem bucket ? bucket.contents(container) : FluidStack.EMPTY;
@@ -28,7 +21,7 @@ public final class ProcessBucketWrapper extends FluidBucketWrapper {
 
     @Override protected void setFluid(FluidStack fluid) {
         if (fluid.isEmpty() && container.getItem() instanceof ProcessBucketItem bucket) container = bucket.emptyBucket(container);
-        else if (fluid.isEmpty()) container = new ItemStack(alloy() ? CEWorldFluids.EMPTY_ALLOY_BUCKET.get() : Items.BUCKET);
+        else if (fluid.isEmpty()) container = ItemStack.EMPTY;
         else container = CEWorldFluids.bucket(fluid);
     }
 }

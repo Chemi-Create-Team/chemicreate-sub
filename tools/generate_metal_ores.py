@@ -77,13 +77,11 @@ def blocks():
 
 
 def recipes():
-    """Roasting and hydrogen for nickel, and
-    aluminothermy for chromium. Sulfur trioxide from calcining and sulfur dioxide from roasting go back to the sulfuric acid line."""
+    """Roasting and hydrogen for nickel, and chromite roasting for chromium oxide. Sulfur trioxide from calcining and sulfur dioxide from roasting go back to the sulfuric acid line."""
     U = NS; acid = U + 'sulfuric_acid'
     reactions = {
         'aluminium_sulfate_solution': ([{'item': U + 'bauxite'}, {'item': U + 'bauxite'}, fluid(acid, 1000)], [fluid_out(U + 'aluminium_sulfate_solution', 1000)], 'heated'),
         'nickel_ingot': ([{'item': U + 'nickel_oxide'}, fluid(U + 'hydrogen_gas', 500)], [item(U + 'nickel_ingot'), fluid_out('minecraft:water', 250)], 'heated'),
-        'chromium_ingot': ([{'item': U + 'chromite'}, {'item': U + 'chromite'}, {'tag': 'c:ingots/aluminum'}, {'tag': 'c:ingots/aluminum'}], [item(U + 'chromium_ingot', 2), item('minecraft:iron_nugget', 4), item(U + 'alumina', 2)], 'superheated'),
         # Roasting chromite in oxygen; the green oxide is the pigment, the iron comes out as nuggets.
         'chromium_oxide': ([{'item': U + 'chromite'}, {'item': U + 'chromite'}, fluid(U + 'oxygen_gas', 1000)], [item(U + 'chromium_oxide', 2), item('minecraft:iron_nugget', 2)], 'superheated'),
         # Black triiron tetroxide burns on to red hematite, as in the making of iron oxide red.

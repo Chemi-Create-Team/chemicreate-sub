@@ -1784,25 +1784,15 @@
     "ja_jp": "バケツと設置できる液体",
     "zh_cn": "流体桶与液体放置"
   },
-  "world_liquids.alloy": {
-    "en_us": "Craft a corrosion-resistant bucket from nickel and chromium. The recipe is shown in JEI.",
-    "ja_jp": "ニッケル・クロムから耐食合金バケツを作ります。配合はJEIで確認します。",
-    "zh_cn": "用镍和铬制作耐腐蚀合金桶，配比见JEI。"
-  },
-  "world_liquids.fill": {
-    "ja_jp": "腐食性流体には合金バケツを使います。注液器とアイテム排液口は鉄製を選びます。",
-    "en_us": "Use alloy buckets for corrosive fluids. Choose iron spouts and iron item drains.",
-    "zh_cn": "腐蚀性流体使用合金桶，配合铁制注液器和铁制分液池。"
-  },
   "world_liquids.stainless": {
     "en_us": "A stainless steel bucket is made like a bucket, from stainless steel ingots. It holds the liquids a stirred tank holds.",
     "ja_jp": "ステンレスバケツは、鉄の代わりにステンレス鋼インゴットでバケツと同じように作ります。撹拌槽に入る液体を入れられます。",
     "zh_cn": "不锈钢桶的做法与桶相同，只是把铁锭换成不锈钢锭。它能装不锈钢储罐可装的液体。"
   },
   "world_liquids.stainless_fill": {
-    "en_us": "A stainless bucket can scoop iron sulfate solution from a tank.",
-    "ja_jp": "硫酸鉄溶液はタンクからステンレスバケツで汲めます。",
-    "zh_cn": "可用不锈钢桶从储罐取出硫酸铁溶液。"
+    "en_us": "Use a stainless steel bucket to collect corrosive liquids such as sulfuric acid from a tank.",
+    "ja_jp": "硫酸などの腐食性液体はタンクからステンレスバケツで汲めます。",
+    "zh_cn": "可用不锈钢桶从储罐取出硫酸等腐蚀性液体。"
   },
   "world_liquids.pour": {
     "en_us": "Use a liquid bucket on the ground to pour it. Gas buckets release a cloud instead.",
@@ -2575,9 +2565,9 @@
     "zh_cn": "粉碎铬铁矿石取得矿物原料。\n%s → %s"
   },
   "guide.manufacturing_chromium.step_2": {
-    "en_us": "Superheat two chromite with one carbon powder in a basin. The ore's iron stays in the metal, giving ferrochrome.\n%s → %s",
-    "ja_jp": "超加熱した鉢で、クロム鉄鉱2個と炭素粉1個を混ぜます。鉱石の鉄は金属に残り、フェロクロムになります。\n%s → %s",
-    "zh_cn": "在超级加热的工作盆中混合2个铬铁矿与1份碳粉。矿石中的铁留在金属里，得到铬铁。\n%s → %s"
+    "en_us": "Superheat two chromite with two carbon powder in a basin. The ore's iron stays in the metal, giving ferrochrome.\n%s → %s",
+    "ja_jp": "超加熱した鉢で、クロム鉄鉱2個と炭素粉2個を混ぜます。鉱石の鉄は金属に残り、フェロクロムになります。\n%s → %s",
+    "zh_cn": "在超级加热的工作盆中混合2个铬铁矿与2份碳粉。矿石中的铁留在金属里，得到铬铁。\n%s → %s"
   },
   "guide.manufacturing_chromium.step_3": {
     "en_us": "Superheat six iron ingots, two ferrochrome and one nickel to make six stainless steel ingots.\n%s → %s",
@@ -2585,9 +2575,9 @@
     "zh_cn": "超级加热6个铁锭、2个铬铁和1个镍，得到6个不锈钢锭。\n%s → %s"
   },
   "guide.manufacturing_chromium.title": {
-    "en_us": "From chromite to chromium",
-    "ja_jp": "クロム鉄鉱からクロムを作る",
-    "zh_cn": "从铬铁矿制取铬"
+    "en_us": "From chromite to ferrochrome",
+    "ja_jp": "クロム鉄鉱からフェロクロムを作る",
+    "zh_cn": "从铬铁矿制取铬铁"
   },
   "guide.manufacturing_steel.step_1": {
     "en_us": "Crush coal into carbon powder. One coal makes one carbon powder, the reductant for ferrochrome.\n%s → %s",
@@ -3683,16 +3673,6 @@
     "en_us": "Use goggles to check formation and processing. The warning icon shows why the tower has stopped.",
     "ja_jp": "ゴーグルで形成状態と処理を確認します。⚠が出たら、その横に停止理由が表示されます。",
     "zh_cn": "用护目镜查看结构和处理。⚠ 旁会显示停机原因。"
-  },
-  "guide.manufacturing_chromium.step_4": {
-    "en_us": "For parts that need pure chromium, use thermite with aluminium in a superheated stainless stirred tank. Recover chromium, iron and alumina.\n%s → %s",
-    "ja_jp": "純粋なクロムが要る部品には、ステンレス鋼の撹拌槽でアルミニウムと超加熱するテルミット法を使います。クロム・鉄・アルミナを回収します。\n%s → %s",
-    "zh_cn": "需要纯铬的部件，在不锈钢搅拌槽中与铝超级加热进行铝热还原，回收铬、铁和氧化铝。\n%s → %s"
-  },
-  "guide.manufacturing_chromium.step_5": {
-    "en_us": "Pure chromium also makes stainless steel: superheat seven iron ingots, two chromium and one nickel in a basin to obtain six ingots.\n%s → %s",
-    "ja_jp": "純粋なクロムからもステンレス鋼を作れます。鉢で鉄インゴット7個・クロム2個・ニッケル1個を超過熱するとインゴット6個になります。\n%s → %s",
-    "zh_cn": "纯铬也可炼出不锈钢：在工作盆中超级加热7个铁锭、2个铬锭和1个镍，得到6个不锈钢锭。\n%s → %s"
   },
   "entrained_gasifier.title": {
     "en_us": "Steam Gasifier",

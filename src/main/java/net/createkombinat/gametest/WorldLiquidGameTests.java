@@ -120,22 +120,22 @@ public class WorldLiquidGameTests {
     }
 
     @GameTest(template = "test_empty")
-    public static void alloyAndIronBucketsKeepTheirOwnMetalAndThermalContents(GameTestHelper h) {
+    public static void stainlessAndIronBucketsKeepTheirOwnMetalAndThermalContents(GameTestHelper h) {
         FluidStack acid = FluidThermal.at(new FluidStack(CEChlorAlkali.CAUSTIC_SODA.get(), 1000), 343.15);
         var iron = FluidUtil.getFluidHandler(new ItemStack(Items.BUCKET)).orElseThrow();
-        var alloy = FluidUtil.getFluidHandler(CEWorldFluids.EMPTY_ALLOY_BUCKET.toStack()).orElseThrow();
+        var stainless = FluidUtil.getFluidHandler(CEWorldFluids.STAINLESS_BUCKET.toStack()).orElseThrow();
         h.assertTrue(iron.fill(acid, SIMULATE) == 0 && iron.fill(acid, EXECUTE) == 0,
-            "Iron cannot become a free alloy bucket through an automatic fluid handler");
-        h.assertTrue(alloy.fill(acid, SIMULATE) == 1000 && alloy.getFluidInTank(0).isEmpty(), "Simulation leaves the alloy bucket empty");
-        h.assertTrue(alloy.fill(acid, EXECUTE) == 1000, "An alloy bucket accepts corrosive liquid");
-        var filled = FluidUtil.getFluidHandler(alloy.getContainer()).orElseThrow();
+            "Iron cannot become a free stainless bucket through an automatic fluid handler");
+        h.assertTrue(stainless.fill(acid, SIMULATE) == 1000 && stainless.getFluidInTank(0).isEmpty(), "Simulation leaves the stainless bucket empty");
+        h.assertTrue(stainless.fill(acid, EXECUTE) == 1000, "A stainless bucket accepts corrosive liquid");
+        var filled = FluidUtil.getFluidHandler(stainless.getContainer()).orElseThrow();
         FluidStack drained = filled.drain(1000, EXECUTE);
         h.assertTrue(FluidStack.isSameFluidSameComponents(drained, acid)
-            && filled.getContainer().is(CEWorldFluids.EMPTY_ALLOY_BUCKET.get()), "Emptying returns the alloy and preserves heat");
-        h.assertTrue(alloy.getContainer().getCraftingRemainingItem().is(CEWorldFluids.EMPTY_ALLOY_BUCKET.get()),
-            "Crafting also returns the alloy container");
+            && filled.getContainer().is(CEWorldFluids.STAINLESS_BUCKET.get()), "Emptying returns the stainless and preserves heat");
+        h.assertTrue(stainless.getContainer().getCraftingRemainingItem().is(CEWorldFluids.STAINLESS_BUCKET.get()),
+            "Crafting also returns the stainless container");
         var brine = new FluidStack(CEChlorAlkali.BRINE.get(), 1000);
-        for (var shell : new ItemStack[]{new ItemStack(Items.BUCKET), CEWorldFluids.EMPTY_ALLOY_BUCKET.toStack()}) {
+        for (var shell : new ItemStack[]{new ItemStack(Items.BUCKET), CEWorldFluids.STAINLESS_BUCKET.toStack()}) {
             var bucket = FluidUtil.getFluidHandler(shell).orElseThrow();
             h.assertTrue(bucket.fill(brine, EXECUTE) == 1000, "Both bucket materials accept brine");
             var full = FluidUtil.getFluidHandler(bucket.getContainer()).orElseThrow();
@@ -192,10 +192,10 @@ public class WorldLiquidGameTests {
         var block = (WorldLiquidBlock) h.getLevel().getBlockState(pos).getBlock();
         h.assertTrue(block.pickupBlock(null, h.getLevel(), pos, h.getLevel().getBlockState(pos)).isEmpty(),
             "A plain bucket cannot recover a corrosive source, including a dispenser");
-        ItemStack recovered = block.pickupAlloy(h.getLevel(), pos, h.getLevel().getBlockState(pos));
+        ItemStack recovered = block.pickupStainless(h.getLevel(), pos, h.getLevel().getBlockState(pos));
         FluidStack pickedAcid = FluidUtil.getFluidContained(recovered).orElseThrow();
         h.assertTrue(Math.abs(FluidState.kelvin(pickedAcid)-FluidState.nominalKelvin(pickedAcid.getFluid()))<.5,
-            "An alloy bucket assigns the nominal fluid temperature to a world source");
+            "A stainless bucket assigns the nominal fluid temperature to a world source");
         FluidStack oil = FluidThermal.at(new FluidStack(CEPetroFluids.NAPHTHA.get(), 1000), 321.15);
         ItemStack oilBucket = CEWorldFluids.bucket(oil);
         ((ProcessBucketItem) oilBucket.getItem()).emptyContents(null, h.getLevel(), pos, null, oilBucket);
@@ -258,20 +258,20 @@ public class WorldLiquidGameTests {
             "A plain water source still uses the original dispenser behavior");
 
         BlockPos acidPos = waterPos.south(4);
-        var alloy = dispenser(h, acidPos, CEWorldFluids.EMPTY_ALLOY_BUCKET.toStack());
+        var acidDispenser = dispenser(h, acidPos, CEWorldFluids.STAINLESS_BUCKET.toStack());
         h.getLevel().setBlockAndUpdate(acidPos.east(), CEChlorAlkali.CAUSTIC_SODA.get().defaultFluidState().createLegacyBlock());
         activate(h, acidPos);
-        FluidStack picked = FluidUtil.getFluidContained(alloy.getItem(0)).orElseThrow();
+        FluidStack picked = FluidUtil.getFluidContained(acidDispenser.getItem(0)).orElseThrow();
         h.assertTrue(picked.is(CEChlorAlkali.CAUSTIC_SODA.get())
             && Math.abs(FluidState.kelvin(picked)-FluidState.nominalKelvin(picked.getFluid()))<.5,
-            "The alloy dispenser recovers an acid source at the nominal fluid temperature");
+            "The stainless dispenser recovers an acid source at the nominal fluid temperature");
 
         BlockPos pourPos = waterPos.south(8);
         var poured = dispenser(h, pourPos,
             CEWorldFluids.bucket(FluidThermal.at(new FluidStack(CEChlorAlkali.CAUSTIC_SODA.get(), 1000), 363.15)));
         activate(h, pourPos);
-        h.assertTrue(poured.getItem(0).is(CEWorldFluids.EMPTY_ALLOY_BUCKET.get())
-            && h.getLevel().getFluidState(pourPos.east()).isSource(), "Pouring retains the alloy container and places one source");
+        h.assertTrue(poured.getItem(0).is(CEWorldFluids.STAINLESS_BUCKET.get())
+            && h.getLevel().getFluidState(pourPos.east()).isSource(), "Pouring retains the stainless container and places one source");
         activate(h, pourPos);
         FluidStack recovered = FluidUtil.getFluidContained(poured.getItem(0)).orElseThrow();
         h.assertTrue(h.getLevel().getFluidState(pourPos.east()).isEmpty()
@@ -285,7 +285,7 @@ public class WorldLiquidGameTests {
         int dropped = h.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(wrongPos).inflate(2)).stream()
             .filter(item -> item.getItem().is(Items.BUCKET)).mapToInt(item -> item.getItem().getCount()).sum();
         h.assertTrue(iron.isEmpty() && dropped == 1 && h.getLevel().getFluidState(wrongPos.east()).isSource(),
-            "A wrong iron bucket is ejected once without extracting acid or creating alloy");
+            "A wrong iron bucket is ejected once without extracting acid or creating stainless");
 
         BlockPos stainlessPos = waterPos.south(16);
         var stainless = dispenser(h, stainlessPos, CEWorldFluids.STAINLESS_BUCKET.toStack());

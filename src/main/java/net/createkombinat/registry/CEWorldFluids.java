@@ -5,12 +5,10 @@ import java.util.List;
 import java.util.function.Supplier;
 import net.createkombinat.CreateKombinat;
 import net.createkombinat.block.WorldLiquidBlock;
-import net.createkombinat.item.AlloyBucketItem;
 import net.createkombinat.item.BucketFluidContents;
 import net.createkombinat.item.ProcessBucketItem;
 import net.createkombinat.item.ProcessBucketWrapper;
 import net.createkombinat.item.StainlessBucketItem;
-import net.createkombinat.transport.FluidHazards;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.core.BlockPos;
@@ -45,8 +43,6 @@ public final class CEWorldFluids {
     public static final Supplier<DataComponentType<net.minecraft.util.Unit>> IRON_BUCKET_SHELL = COMPONENTS.register("iron_bucket_shell",
         () -> DataComponentType.<net.minecraft.util.Unit>builder().persistent(net.minecraft.util.Unit.CODEC)
             .networkSynchronized(net.minecraft.network.codec.StreamCodec.unit(net.minecraft.util.Unit.INSTANCE)).build());
-    public static final DeferredItem<AlloyBucketItem> EMPTY_ALLOY_BUCKET = ITEMS.register("corrosion_resistant_bucket",
-        () -> new AlloyBucketItem(new Item.Properties().stacksTo(16)));
     public static final DeferredItem<StainlessBucketItem> STAINLESS_BUCKET = ITEMS.register("stainless_steel_bucket",
         () -> new StainlessBucketItem(new Item.Properties().stacksTo(16)));
     /** On a filled bucket: it was filled from the stainless bucket and empties back into it. */
@@ -86,11 +82,6 @@ public final class CEWorldFluids {
         return false;
     }
 
-    /** Older brine buckets used an alloy shell, which still accepts brine and is returned when emptied. */
-    public static boolean acceptsAlloyBucket(FluidStack fluid) {
-        return CEChlorAlkali.BRINE.get().isSame(fluid.getFluid()) || FluidHazards.of(fluid).corrosive();
-    }
-
     public static ItemStack bucket(FluidStack fluid) {
         if (fluid.isEmpty()) return ItemStack.EMPTY;
         for (Entry entry : ENTRIES) if (entry.bucket() != null && entry.fluid().get().isSame(fluid.getFluid())) {
@@ -110,7 +101,6 @@ public final class CEWorldFluids {
 
     public static void registerCapabilities(RegisterCapabilitiesEvent event) {
         List<Item> items = new ArrayList<>();
-        items.add(EMPTY_ALLOY_BUCKET.get());
         for (Entry entry : ENTRIES) if (entry.bucket() != null) items.add(entry.bucket().get());
         event.registerItem(Capabilities.FluidHandler.ITEM, (stack, context) -> new ProcessBucketWrapper(stack), items.toArray(Item[]::new));
         event.registerItem(Capabilities.FluidHandler.ITEM, (stack, context) -> new net.createkombinat.item.StainlessBucketWrapper(stack), STAINLESS_BUCKET.get());
@@ -133,8 +123,7 @@ public final class CEWorldFluids {
                     BlockPos pos = source.pos().relative(source.state().getValue(DispenserBlock.FACING));
                     var state = source.level().getBlockState(pos);
                     if (!(state.getBlock() instanceof WorldLiquidBlock block)) return super.execute(source, stack);
-                    ItemStack result = stack.is(EMPTY_ALLOY_BUCKET.get()) ? block.pickupAlloy(source.level(), pos, state)
-                        : block.pickupBlock(null, source.level(), pos, state);
+                    ItemStack result = block.pickupBlock(null, source.level(), pos, state);
                     return result.isEmpty() ? super.execute(source, stack) : consumeWithRemainder(source, stack, result);
                 }
             };
@@ -143,7 +132,6 @@ public final class CEWorldFluids {
                 return source.level().getBlockState(pos).getBlock() instanceof WorldLiquidBlock
                     ? empty.dispense(source, stack) : ordinary.dispense(source, stack);
             });
-            DispenserBlock.registerBehavior(EMPTY_ALLOY_BUCKET.get(), empty);
             DispenserBlock.registerBehavior(STAINLESS_BUCKET.get(), new DefaultDispenseItemBehavior() {
                 @Override protected ItemStack execute(BlockSource source, ItemStack stack) {
                     BlockPos pos = source.pos().relative(source.state().getValue(DispenserBlock.FACING));
