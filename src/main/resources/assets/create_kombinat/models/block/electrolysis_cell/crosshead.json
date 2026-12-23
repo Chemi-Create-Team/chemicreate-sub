@@ -9,7 +9,7 @@
     "inner": "create:block/industrial_iron_block",
     "particle": "create_kombinat:block/electrolysis_cell/casing",
     "band": "create_kombinat:block/electrolysis_cell/head_band",
-    "rim": "create_kombinat:block/stainless_basin/rim",
+    "rim": "create_kombinat:block/electrolysis_cell/head_lid",
     "post": "create_kombinat:block/stainless_basin/single"
   },
   "render_type": "minecraft:cutout",

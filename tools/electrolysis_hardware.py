@@ -170,19 +170,47 @@ def generate(assets, write):
     for stale in ('hatch','hatch_north','hatch_south','hatch_both'):(assets/f'models/block/electrolysis_cell/{stale}.json').unlink(missing_ok=True)
     # Open stainless frame with a recessed, riveted drive band.
     basin = assets / 'textures/block/stainless_basin'
-    wall = Image.open(basin/'single.png').convert('RGB')
-    band = Image.open(basin/'inner.png').convert('RGB')
-    band.paste(wall.crop((0,0,16,2)),(0,0))
-    band.paste(wall.crop((0,12,16,15)),(0,2))
-    band.paste(wall.crop((0,11,16,12)),(0,5))
-    for x in (0,7,15):
-        for y in range(1,6): band.putpixel((x,y),wall.getpixel((0,2)))
+    # Keep the shading of Create's basin, continuing bare metal across the centre badge.
+    source = create_texture('basin').crop((0,0,16,16))
+    for y in range(1,7):
+        for x in range(5,11):
+            source.putpixel((x,y),source.getpixel((x-4 if x<8 else x+4,y)))
+    levels = sorted({sum(c)//3 for c in source.getdata()})
+    palette = [(63,63,66),(78,78,81),(91,91,94),(102,102,104),(113,113,116),
+               (126,126,128),(139,139,141),(151,151,152),(166,166,167),
+               (182,182,182),(198,198,197),(218,218,215)]
+    metal = lambda n: palette[n]
+    wall = Image.new('RGB',(16,16))
+    for y in range(16):
+        for x in range(16):
+            wall.putpixel((x,y),metal(levels.index(sum(source.getpixel((x,y)))//3)))
+    wall.save(basin/'foot.png')
+    for part in ('single','start','middle','end'):
+        panel = wall.copy()
+        for x in range(16):
+            if x<3 and part in ('middle','end') or x>=13 and part in ('middle','start'):
+                for y in range(12): panel.putpixel((x,y),wall.getpixel((6+x%4,y)))
+        panel.save(basin/(part+'.png'))
+    lid = Image.new('RGB',(16,16),metal(7))
+    draw = ImageDraw.Draw(lid)
+    draw.rectangle((0,0,15,15),outline=metal(10))
+    draw.line([(0,15),(15,15),(15,0)],fill=metal(5))
+    draw.rectangle((1,1,14,14),outline=metal(4))
+    draw.line([(2,13),(13,13),(13,2)],fill=metal(8))
+    for x in (2,10):
+        draw.rectangle((x-1,5,x+4,10),fill=metal(3))
+    lid.save(directory/'head_lid.png')
+    band=Image.new('RGB',(16,16),metal(3))
+    for y,tone in enumerate((10,6,5,5,4,1)):
+        ImageDraw.Draw(band).line((0,y,15,y),fill=metal(tone))
+    for x in (0,15):
+        for y in range(1,5): band.putpixel((x,y),metal(2))
     for x in (2,13):
-        band.putpixel((x,2),wall.getpixel((2,4)))
-        band.putpixel((x,3),wall.getpixel((2,5)))
+        band.putpixel((x,2),metal(9))
+        band.putpixel((x,3),metal(2))
     band.save(directory/'head_band.png')
     raw=lambda texture,uv=None:{'texture':'#'+texture,**({'uv':uv} if uv else {})}
-    textures.update({'band':path+'head_band','rim':f'{MOD}:block/stainless_basin/rim',
+    textures.update({'band':path+'head_band','rim':path+'head_lid',
                      'post':f'{MOD}:block/stainless_basin/single'})
     e=[{'from':[2,8,1],'to':[14,10,15],'faces':{side:raw('band',[0,13,12,15]) for side in SIDES}}]
     model('crosshead',e)
