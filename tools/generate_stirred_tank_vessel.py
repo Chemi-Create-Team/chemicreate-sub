@@ -293,11 +293,30 @@ def internal_textures():
             if x in (4, 11) and y in (4, 11):
                 shade = 0
             bearing.putpixel((x, y), palette[shade])
-            value = (93, 93, 96, 101, 106, 110, 110, 106, 101, 101, 98, 98, 98, 96, 96, 93)[x]
-            if (x, y) in ((3, 3), (4, 3), (5, 3), (10, 11), (11, 11)):
-                value += 5
-            lining.putpixel((x, y), (value, value+1, value+2))
-    for name, image in [('brace', brace), ('bearing', bearing), ('lining', lining)]:
+            # Long reflections break at the rolled edges, with no horizontal seam between courses.
+            band = (x + (1 if y < 3 else -1 if y > 12 else 0)) % 16
+            tone = int('1233445433223322'[band])
+            if (band, y) in ((6, 4), (6, 5), (6, 6), (4, 10), (4, 11), (12, 8), (12, 9)):
+                tone += 1
+            lining.putpixel((x, y), palette[tone])
+
+    # One continuous brushed sheet across the bowl, with a narrow glint along the bend.
+    dish = Image.new('RGB', (48, 48))
+    for j in range(48):
+        for i in range(48):
+            x, z = i - 23.5, j - 23.5
+            radius = math.hypot(x, z)
+            tone = int('223334443332223333444333'[int(i + j / 3) % 24])
+            if radius > 22:
+                tone = 2 if x + z > 0 else 3
+            elif radius > 19:
+                tone = 4 if x + z < 0 else 2
+            elif 17 < radius <= 19 and abs(x - z) > 14:
+                tone = 5 if z > 0 else 4
+            elif radius < 11:
+                tone = max(1, tone - 1)
+            dish.putpixel((i, j), palette[tone])
+    for name, image in [('brace', brace), ('bearing', bearing), ('lining', lining), ('dish', dish)]:
         image.save(folder / (name + '.png'))
 
 

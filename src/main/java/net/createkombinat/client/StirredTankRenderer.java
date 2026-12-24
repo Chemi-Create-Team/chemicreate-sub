@@ -73,7 +73,8 @@ public class StirredTankRenderer extends SafeBlockEntityRenderer<StirredTankBloc
         // Only the stirred tank has the octagonal bore; the stirred tank keeps the square inside of an ordinary tank.
         if (bored) {
             var inner = atlas.apply(CreateKombinat.location("block/stirred_tank/internal/lining"));
-            StirredTankInterior.lining(ms, vc, height, windowMask(be, height), true, inner, light, overlay);
+            var dish = atlas.apply(CreateKombinat.location("block/stirred_tank/internal/dish"));
+            StirredTankInterior.lining(ms, vc, height, windowMask(be, height), true, inner, dish, light, overlay);
             renderStirringAssembly(be, height, ms, vc, edge, atlas.apply(CreateKombinat.location("block/stirred_tank/internal/brace")), light, overlay);
         }
         if(width==1) {

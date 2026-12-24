@@ -63,7 +63,7 @@ final class StirredTankInterior {
         return Math.max(0, radius / 16 - .39f);
     }
 
-    static void lining(PoseStack ms, VertexConsumer vc, int height, int windows, boolean stirred, TextureAtlasSprite steel, int light, int overlay) {
+    static void lining(PoseStack ms, VertexConsumer vc, int height, int windows, boolean stirred, TextureAtlasSprite steel, TextureAtlasSprite dish, int light, int overlay) {
         float roof = height * 16 - 2;
         for (int layer = 0; layer < height; layer++) {
             int start = layer * 16, end = Math.min(start + 16, (int) roof);
@@ -73,7 +73,7 @@ final class StirredTankInterior {
                 int top = bottom < SHOULDER ? bottom + 1 : bottom < lintel ? lintel : end;
                 int active = bottom >= sill && top <= lintel ? openings : 0;
                 Ring lower = ring(bottom), upper = ring(top);
-                sleeve(vc, ms, lower, bottom, upper, top, steel, -1, active, 0, -1, light, overlay);
+                sleeve(vc, ms, lower, bottom, upper, top, top <= SHOULDER ? dish : steel, -1, active, 0, -1, light, overlay);
                 if (active != 0) {
                     for (int side = 0; side < 4; side++) {
                         if ((active & 1 << side) == 0) continue;
