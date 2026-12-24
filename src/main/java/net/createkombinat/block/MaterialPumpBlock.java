@@ -7,16 +7,13 @@ import net.createkombinat.transport.PipeMaterial;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 
 public final class MaterialPumpBlock extends PumpBlock {
-    private final float soundPitch;
     private final PipeMaterial material;
 
-    public MaterialPumpBlock(Properties properties, float soundPitch, PipeMaterial material) {
+    public MaterialPumpBlock(Properties properties, PipeMaterial material) {
         super(properties);
-        this.soundPitch = soundPitch;
         this.material = material;
     }
 
-    public float soundPitch() { return soundPitch; }
     /** The pipe this pump is made from, whose ratings it shares. */
     public PipeMaterial material() { return material; }
 

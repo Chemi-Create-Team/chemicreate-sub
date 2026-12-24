@@ -1,6 +1,10 @@
 package net.createkombinat.client;
 
 import net.createkombinat.thermal.FluidForm;
+import net.createkombinat.thermal.FluidState;
+import net.createkombinat.thermal.TankPressure;
+import net.createkombinat.thermal.GradeFluidTank;
+import net.createkombinat.api.fluid.ThermodynamicConstants;
 import com.google.gson.GsonBuilder;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.content.fluids.pipes.FluidPipeBlock;
@@ -11,6 +15,8 @@ import com.simibubi.create.content.kinetics.motor.CreativeMotorBlockEntity;
 import java.nio.file.Files;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import net.createkombinat.block.ReciprocatingCompressorBlock;
+import net.createkombinat.registry.CEReciprocating;
 import java.util.function.Consumer;
 import net.createkombinat.block.CoolingFanShroudBlock;
 import net.createkombinat.block.CentrifugalTurbomachineBlock;
@@ -39,14 +45,13 @@ import org.slf4j.LoggerFactory;
 /** Opt-in real-world audio lifecycle check, driven through a real motor and the synchronized bank controller. */
 final class SoundClientCheck {
     private enum Stage { SETUP, STOPPED, STARTING, RUNNING, STOPPING, RESTART, MUTED, UNMUTED, AWAY, RETURN, UNLOADING, RELOADED, BROKEN,
-        GAS_IDLE, GAS_RUNNING, GAS_STOPPED, COMPRESSOR_SLOW, COMPRESSOR_FAST, COMPRESSOR_LOADED, COMPRESSOR_STOPPED, CLEANUP }
+        GAS_IDLE, GAS_RUNNING, GAS_STOPPED, COMPRESSOR_SLOW, COMPRESSOR_FAST, COMPRESSOR_LOADED, COMPRESSOR_STOPPED, PISTON, PISTON_STOPPED, CLEANUP }
     private static final Map<String, Object> RESULTS = new LinkedHashMap<>();
     private static Stage stage;
     private static BlockPos owner, fan, motor, gasSource, gasMotor;
     private static SoundInstance previous;
     private static int ticks;
-    private static int compressorStrikeTick;
-    private static float slowStrikeVolume, slowStrikePitch, fastStrikeVolume;
+    private static float slowVolume, slowPitch, fastVolume;
     private static double blocksVolume, masterVolume;
     private static volatile boolean pending;
     private static volatile Throwable serverFailure;
@@ -79,7 +84,7 @@ final class SoundClientCheck {
             var makeup = ((RadiatorBlockEntity) level.getBlockEntity(owner.south())).port(Direction.SOUTH);
             makeup.fill(new FluidStack(net.minecraft.world.level.material.Fluids.WATER, 1000), FluidAction.EXECUTE);
             var inlet = ((RadiatorBlockEntity) level.getBlockEntity(owner.above(2).south())).port(Direction.SOUTH);
-            if (inlet == null || inlet.fill(FluidForm.WARM_WATER.stack(1000), FluidAction.EXECUTE) != 1000)
+            if (inlet == null || inlet.fill(FluidState.with(FluidForm.WARM_WATER.stack(1000), 323.15, 101325), FluidAction.EXECUTE) != 1000)
                 throw new IllegalStateException("The fan bank did not accept its finite water inventory");
             level.setBlock(motor, AllBlocks.CREATIVE_MOTOR.getDefaultState().setValue(DirectionalKineticBlock.FACING, Direction.UP), Block.UPDATE_ALL);
             ((CreativeMotorBlockEntity) level.getBlockEntity(motor)).generatedSpeed.setValue(0);
@@ -179,7 +184,7 @@ final class SoundClientCheck {
                 case GAS_IDLE -> {
                     if (ticks < 30 || !(mc.level.getBlockEntity(gasSource) instanceof FluidTankBlockEntity)) return false;
                     require(MachineSounds.activeCount() == 0, "Stored high-pressure gas stays silent with the pump off");
-                    server(mc, level -> ((CreativeMotorBlockEntity) level.getBlockEntity(gasMotor)).generatedSpeed.setValue(64));
+                    server(mc, level -> ((CreativeMotorBlockEntity) level.getBlockEntity(gasMotor)).generatedSpeed.setValue(8));
                     next(Stage.GAS_RUNNING);
                 }
                 case GAS_RUNNING -> {
@@ -191,16 +196,14 @@ final class SoundClientCheck {
                         gasSound = instance;
                     }
                     var pumpSound = MachineSounds.instance(gasSource.east());
-                    if (ticks < 45 || gasSound == null || pumpSound == null || !mc.getSoundManager().isActive(pumpSound)) return false;
+                    if (ticks < 45 || gasSound == null) return false;
+                    require(pumpSound == null, "Mechanical pumps must stay silent");
                     require(gasSound.getLocation().equals(MachineSoundSource.Kind.HIGH_PRESSURE_GAS.event.get().getLocation()),
                         "Moving high-pressure gas uses the dedicated whistle");
-                    float expectedPitch = CETransport.MATERIAL_PUMPS.getLast().get().soundPitch();
-                    require(pumpSound.getLocation().equals(MachineSoundSource.Kind.MATERIAL_PUMP.event.get().getLocation())
-                        && Math.abs(pumpSound.getPitch() - expectedPitch) < .02f, "The gas pump plays its own motor loop at its material pitch");
                     previous = gasSound;
                     RESULTS.put("high_pressure_pipe_sound_engine_started", gasSound.getLocation().toString());
                     RESULTS.put("one_voice_along_pipe", true);
-                    RESULTS.put("mechanical_pump_pitch", pumpSound.getPitch());
+                    RESULTS.put("mechanical_pump_silent", true);
                     server(mc, level -> ((CreativeMotorBlockEntity) level.getBlockEntity(gasMotor)).generatedSpeed.setValue(0));
                     next(Stage.GAS_STOPPED);
                 }
@@ -213,29 +216,24 @@ final class SoundClientCheck {
                         level.removeBlock(gasMotor.east(), false);
                         compressorLine(level);
                     });
-                    compressorStrikeTick = -1;
                     next(Stage.COMPRESSOR_SLOW);
                 }
                 case COMPRESSOR_SLOW, COMPRESSOR_FAST -> {
                     boolean slow = stage == Stage.COMPRESSOR_SLOW;
                     if (!(mc.level.getBlockEntity(owner) instanceof CentrifugalTurbomachineBlockEntity machine)
                         || machine.rpm() != (slow ? 16 : 128) || !playing(mc)) return false;
-                    var strike = MachineSounds.instance(owner);
-                    if (strike == previous || !slow && strike.getPitch() <= slowStrikePitch) return false;
-                    require(!strike.isLooping() && strike.getLocation().equals(MachineSoundSource.Kind.COMPRESSOR.event.get().getLocation())
-                        && MachineSounds.activeCount() == 1, "A turbomachine must use a single managed voice with discrete strokes");
-                    previous = strike;
-                    if (compressorStrikeTick == -1) { compressorStrikeTick = ticks;return false; }
-                    int interval = ticks - compressorStrikeTick;
-                    require(interval >= (slow ? 37 : 4) && interval <= (slow ? 38 : 5),
-                        "Unexpected interval at " + stage + ": " + interval);
-                    RESULTS.put(slow ? "compressor_16_rpm_stroke_ticks" : "compressor_128_rpm_stroke_ticks", interval);
+                    var loop = MachineSounds.instance(owner);
+                    if (ticks < 30) return false;
+                    require(loop.isLooping() && loop.getLocation().equals(MachineSoundSource.Kind.CENTRIFUGAL.event.get().getLocation())
+                        && MachineSounds.activeCount() == 1, "Expected one continuous centrifugal loop");
                     if (slow) {
-                        slowStrikeVolume = strike.getVolume();slowStrikePitch = strike.getPitch();
-                        speed(mc, 128);compressorStrikeTick = -1;next(Stage.COMPRESSOR_FAST);
+                        slowVolume = loop.getVolume();
+                        slowPitch = loop.getPitch();
+                        speed(mc, 128);
+                        next(Stage.COMPRESSOR_FAST);
                     } else {
-                        fastStrikeVolume = strike.getVolume();
-                        require(fastStrikeVolume > slowStrikeVolume, "Slow compressor strokes must be quieter");
+                        fastVolume = loop.getVolume();
+                        require(fastVolume > slowVolume && loop.getPitch() > slowPitch, "Rotor sound must track speed");
                         RESULTS.put("compressor_speed_changes_pitch_and_volume", true);
                         server(mc, level -> {
                             var loaded = (CentrifugalTurbomachineBlockEntity) level.getBlockEntity(owner);
@@ -246,14 +244,38 @@ final class SoundClientCheck {
                     }
                 }
                 case COMPRESSOR_LOADED -> {
-                    if (!playing(mc) || MachineSounds.instance(owner).getVolume() <= fastStrikeVolume) return false;
+                    if (!playing(mc) || MachineSounds.instance(owner).getVolume() <= fastVolume) return false;
                     previous = MachineSounds.instance(owner);
-                    RESULTS.put("compressor_loaded_stroke_is_louder", true);
+                    RESULTS.put("compressor_loaded_rotor_is_louder", true);
                     speed(mc, 0);next(Stage.COMPRESSOR_STOPPED);
                 }
                 case COMPRESSOR_STOPPED -> {
                     if (ticks < 30 || !stopped(mc)) return false;
                     RESULTS.put("compressor_stop_releases_voice", true);
+                    owner = owner.east(6);
+                    server(mc, level -> {
+                        var state = CEReciprocating.COMPRESSOR.get().defaultBlockState().setValue(ReciprocatingCompressorBlock.OPPOSED, true);
+                        level.setBlock(owner, state, Block.UPDATE_ALL);
+                        ReciprocatingCompressorBlock.setParts(level, owner, state, true);
+                        level.setBlock(owner.south(), AllBlocks.SHAFT.getDefaultState().setValue(RotatedPillarKineticBlock.AXIS, Direction.Axis.Z), Block.UPDATE_ALL);
+                        motor = owner.south(2);
+                        level.setBlock(motor, AllBlocks.CREATIVE_MOTOR.getDefaultState().setValue(DirectionalKineticBlock.FACING, Direction.NORTH), Block.UPDATE_ALL);
+                        ((CreativeMotorBlockEntity) level.getBlockEntity(motor)).generatedSpeed.setValue(64);
+                    });
+                    next(Stage.PISTON);
+                }
+                case PISTON -> {
+                    if (ticks < 30 || !playing(mc)) return false;
+                    previous = MachineSounds.instance(owner);
+                    require(!previous.isLooping() && previous.getLocation().equals(MachineSoundSource.Kind.COMPRESSOR.event.get().getLocation())
+                        && previous.getPitch() < .82f, "Expected a low reciprocating stroke");
+                    RESULTS.put("reciprocating_pitch_64", previous.getPitch());
+                    speed(mc, 0);
+                    next(Stage.PISTON_STOPPED);
+                }
+                case PISTON_STOPPED -> {
+                    if (ticks < 30 || !stopped(mc)) return false;
+                    RESULTS.put("reciprocating_stop_releases_voice", true);
                     next(Stage.CLEANUP);
                 }
                 case CLEANUP -> {
@@ -271,11 +293,11 @@ final class SoundClientCheck {
     }
 
     private static void gasLine(ServerLevel level) {
-        var storage = net.createkombinat.registry.CEGasBell.TANK.get().defaultBlockState();
+        var storage = CETransport.IRON_TANK.get().defaultBlockState();
         level.setBlock(gasSource, storage, Block.UPDATE_ALL);
         level.setBlock(gasSource.east(6), storage, Block.UPDATE_ALL);
         for (int i = 2; i <= 5; i++) {
-            var pipe = AllBlocks.FLUID_PIPE.getDefaultState().setValue(FluidPipeBlock.EAST, true).setValue(FluidPipeBlock.WEST, true);
+            var pipe = CETransport.STAINLESS_PIPE.get().defaultBlockState().setValue(FluidPipeBlock.EAST, true).setValue(FluidPipeBlock.WEST, true);
             level.setBlock(gasSource.east(i), pipe, Block.UPDATE_ALL);
         }
         level.setBlock(gasSource.east(), CETransport.MATERIAL_PUMPS.getLast().get().defaultBlockState().setValue(DirectionalKineticBlock.FACING, Direction.EAST), Block.UPDATE_ALL);
@@ -283,8 +305,15 @@ final class SoundClientCheck {
         level.setBlock(gasMotor, AllBlocks.CREATIVE_MOTOR.getDefaultState().setValue(DirectionalKineticBlock.FACING, Direction.EAST), Block.UPDATE_ALL);
         ((CreativeMotorBlockEntity) level.getBlockEntity(gasMotor)).generatedSpeed.setValue(0);
         var storageEntity = (FluidTankBlockEntity) level.getBlockEntity(gasSource);
-        require(storageEntity.getTankInventory().fill(FluidForm.COMPRESSED_HYDROGEN.stack(16000), FluidAction.EXECUTE) >= 6000,
-            "The source holds a finite gas supply long enough to confirm audio");
+        // The tank computes pressure from its volume. Keep the charge above 20 bar through the sampling window.
+        var gas = FluidState.with(FluidForm.COMPRESSED_HYDROGEN.stack(16384), 293.15, 25e5);
+        double volume = TankPressure.moles(gas) * ThermodynamicConstants.GAS_CONSTANT * FluidState.kelvin(gas) / FluidState.pascal(gas);
+        var source = (GradeFluidTank) storageEntity.getTankInventory();
+        source.setCapacity((int) (volume / ThermodynamicConstants.CUBIC_METRES_PER_MILLIBUCKET));
+        source.setFluid(gas);
+        var receiver = (FluidTankBlockEntity) level.getBlockEntity(gasSource.east(6));
+        ((GradeFluidTank) receiver.getTankInventory()).setCapacity(4096000);
+        require(FluidState.pascal(source.getFluid()) >= 20e5, "The sound test needs a high-pressure supply");
     }
 
     private static void compressorLine(ServerLevel level) {
@@ -324,7 +353,11 @@ final class SoundClientCheck {
         player.connection.teleport(owner.getX() + distance + .5, owner.getY() + 2, owner.getZ() + 8, 180, 15);
     }
 
-    private static void next(Stage next) { stage = next;ticks = 0; }
+    private static void next(Stage next) {
+        LoggerFactory.getLogger(SoundClientCheck.class).info("Machine sound check: {}", next);
+        stage = next;
+        ticks = 0;
+    }
     private static void require(boolean condition, String message) { if (!condition) throw new IllegalStateException(message); }
     private static void restore(Minecraft mc) {
         MachineSounds.clear(mc);

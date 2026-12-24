@@ -40,8 +40,8 @@ public final class CETransport {
         ITEMS.registerSimpleBlockItem(IRON_ITEM_DRAIN);
     }
     public static final java.util.List<DeferredBlock<net.createkombinat.block.MaterialPumpBlock>> MATERIAL_PUMPS=
-        java.util.List.of(pump("nickel_alloy", 1.11f, PipeMaterial.NICKEL_ALLOY),
-            pump("stainless_steel", 1.04f, PipeMaterial.STAINLESS));
+        java.util.List.of(pump("nickel_alloy", PipeMaterial.NICKEL_ALLOY),
+            pump("stainless_steel", PipeMaterial.STAINLESS));
     public static final Supplier<BlockEntityType<com.simibubi.create.content.fluids.pump.PumpBlockEntity>> MATERIAL_PUMP_ENTITY=TYPES.register("material_pump",()->
         BlockEntityType.Builder.of((pos,state)->new com.simibubi.create.content.fluids.pump.PumpBlockEntity(CETransport.MATERIAL_PUMP_ENTITY.get(),pos,state),
             MATERIAL_PUMPS.stream().map(DeferredBlock::get).toArray(net.minecraft.world.level.block.Block[]::new)).build(null));
@@ -127,8 +127,8 @@ public final class CETransport {
         var block=BLOCKS.registerBlock(id,p->new MaterialPipeBlock(p,material),properties);
         ITEMS.registerSimpleBlockItem(block);return block;
     }
-    private static DeferredBlock<net.createkombinat.block.MaterialPumpBlock> pump(String id,float pitch,PipeMaterial material) {
-        var block=BLOCKS.registerBlock(id+"_pump",properties->new net.createkombinat.block.MaterialPumpBlock(properties,pitch,material),
+    private static DeferredBlock<net.createkombinat.block.MaterialPumpBlock> pump(String id,PipeMaterial material) {
+        var block=BLOCKS.registerBlock(id+"_pump",properties->new net.createkombinat.block.MaterialPumpBlock(properties,material),
             BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).noOcclusion());
         ITEMS.registerSimpleBlockItem(block);return block;
     }

@@ -75,12 +75,14 @@ public final class AgriculturalSprayerBlockEntity extends SmartBlockEntity imple
         super.tick();
         if (!(level instanceof ServerLevel server) || isVirtual()
                 || Math.floorMod(level.getGameTime() + worldPosition.asLong(), 10) != 0) return;
-        if (level.hasNeighborSignal(worldPosition) && !tank.isEmpty()) spray(server);
+        if (spraying()) spray(server);
         if (supplyChanged) {
             supplyChanged = false;
             sendData();
         }
     }
+
+    public boolean spraying() { return !tank.isEmpty() && level != null && level.hasNeighborSignal(worldPosition); }
 
     private void spray(ServerLevel server) {
         var direction = Vec3.atLowerCornerOf(getBlockState().getValue(AgriculturalSprayerBlock.FACING).getNormal());

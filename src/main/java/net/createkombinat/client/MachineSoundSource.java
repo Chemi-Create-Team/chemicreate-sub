@@ -26,7 +26,7 @@ public record MachineSoundSource(BlockEntity owner, Kind kind, Vec3 position, Gr
 
         public static final Kind REACTOR = new Kind(CEMachineSounds.REACTOR_CIRCULATION, .26f); 
                 public static final Kind QUARRY = new Kind(CEMachineSounds.QUARRY, .27f);
-        public static final Kind COMPRESSOR = new Kind(CEMachineSounds.COMPRESSOR, .38f); public static final Kind AGITATOR = new Kind(CEMachineSounds.AGITATOR, .20f);
+        public static final Kind COMPRESSOR = new Kind(CEMachineSounds.COMPRESSOR, .55f); public static final Kind AGITATOR = new Kind(CEMachineSounds.AGITATOR, .20f);
         public static final Kind HOT_PROCESS = new Kind(CEMachineSounds.HOT_PROCESS, .22f); public static final Kind FLUID_PROCESS = new Kind(CEMachineSounds.FLUID_PROCESS, .17f);
         public static final Kind BLOWER = new Kind(CEMachineSounds.BLOWER, .22f); public static final Kind FLARE = new Kind(CEMachineSounds.FLARE_ROAR, .65f, 96);
         public static final Kind SUMP_RAIN = new Kind(CEMachineSounds.SUMP_RAIN, .65f, 12);
@@ -41,7 +41,12 @@ public record MachineSoundSource(BlockEntity owner, Kind kind, Vec3 position, Gr
         public static final Kind GASIFIER = new Kind(CEMachineSounds.GASIFIER, .23f);
         public static final Kind MOTOR_GENERATOR = new Kind(CEMachineSounds.MOTOR_GENERATOR, .23f); public static final Kind FLYWHEEL = new Kind(CEMachineSounds.FLYWHEEL, .20f);
         public static final Kind VACUUM_PUMP = new Kind(CEMachineSounds.VACUUM_PUMP, .17f);
-        public static final Kind MATERIAL_PUMP = new Kind(CEMachineSounds.MATERIAL_PUMP, .14f, 20);
+        public static final Kind CENTRIFUGAL = new Kind(CEMachineSounds.CENTRIFUGAL, .28f);
+        public static final Kind EXPANDER = new Kind(CEMachineSounds.EXPANDER, .26f);
+        public static final Kind FORCED_DRAFT = new Kind(CEMachineSounds.FORCED_DRAFT, .21f);
+        public static final Kind CONTACT_COOLER = new Kind(CEMachineSounds.CONTACT_COOLER, .2f);
+        public static final Kind SPRAYER = new Kind(CEMachineSounds.SPRAYER, .13f);
+        public static final Kind TUBULAR_REACTOR = new Kind(CEMachineSounds.TUBULAR_REACTOR, .2f);
         public static final Kind GAS_HOLDER = new Kind(CEMachineSounds.GAS_HOLDER, .16f); public static final Kind CONSTRUCTOR = new Kind(CEMachineSounds.CONSTRUCTOR, .19f);
         
         public static final Kind PRESSURISED_GAS = new Kind(CEMachineSounds.PRESSURISED_GAS, .19f, 16); public static final Kind HIGH_PRESSURE_GAS = new Kind(CEMachineSounds.HIGH_PRESSURE_GAS, .28f, 20);
@@ -84,7 +89,13 @@ public record MachineSoundSource(BlockEntity owner, Kind kind, Vec3 position, Gr
     boolean pipe() { return kind == Kind.PRESSURISED_GAS || kind == Kind.HIGH_PRESSURE_GAS; }
 
     float compressorRpm() {
-        return present(owner) && owner instanceof CentrifugalTurbomachineBlockEntity machine ? machine.rpm() : 0;
+        return present(owner) && owner instanceof ReciprocatingCompressorBlockEntity compressor ? shaftRpm(compressor) : 0;
+    }
+
+    private static float shaftRpm(ReciprocatingCompressorBlockEntity compressor) {
+        if (compressor.connectedSides() == 0) return 0;
+        var shaft = compressor.driveShaft();
+        return shaft == null ? 0 : Math.abs(shaft.getSpeed());
     }
 
     private static PipeGasFlow gasFlow(BlockEntity be) {
@@ -105,14 +116,21 @@ public record MachineSoundSource(BlockEntity owner, Kind kind, Vec3 position, Gr
             float flow = sumpFlow(fan);
             return kind.volume * flow / (flow + 10f);
         }
+        if (owner instanceof CentrifugalTurbomachineBlockEntity rotor)
+            return kind.volume * (.3f + .7f * Math.min(1, rotor.rpm() / 192f)) * (rotor.flow() > 0 ? 1 : .6f);
         if (!pipe()) return kind.volume;
         var flow = gasFlow(owner);
         return kind.volume * (flow == null ? 0 : .34f + .16f * flow.flowBand());
     }
 
     float pitch() {
-        if (kind == Kind.MATERIAL_PUMP && owner instanceof PumpBlockEntity pump && owner.getBlockState().getBlock() instanceof MaterialPumpBlock block)
-            return block.soundPitch() * (.8f + .2f * Math.min(128, Math.abs(pump.getSpeed())) / 64);
+        if (owner instanceof CentrifugalTurbomachineBlockEntity rotor)
+            return (rotor.expanding() ? 1.05f : .78f) + .85f * Math.min(1, rotor.rpm() / 256f);
+        if (owner instanceof ForcedDraftCoolerBlockEntity cooler)
+            return .62f + .56f * Math.min(1, cooler.peakFanSpeed() / 256f);
+        if (kind == Kind.CONTACT_COOLER) return 1.32f;
+        if (kind == Kind.SPRAYER) return 1.45f;
+        if (kind == Kind.TUBULAR_REACTOR) return 1.22f;
         if (!pipe()) return 1;
         var flow = gasFlow(owner);
         return flow == null ? 1 : .84f + .08f * flow.flowBand();
@@ -163,7 +181,8 @@ public record MachineSoundSource(BlockEntity owner, Kind kind, Vec3 position, Gr
             if (!reactor.formed() || !reactor.running()) return null;
             var exchanger = reactor.exchanger();
             if (exchanger != null) return switch (exchanger) {
-                case SHELL, REACTOR -> Kind.SHELL_EXCHANGER;
+                case SHELL -> Kind.SHELL_EXCHANGER;
+                case REACTOR -> Kind.TUBULAR_REACTOR;
             };
             return switch (reactor.module()) {
                 case PREHEATER -> Kind.HOT_PROCESS;
@@ -175,8 +194,14 @@ public record MachineSoundSource(BlockEntity owner, Kind kind, Vec3 position, Gr
         if (be instanceof ReactionTowerBlockEntity tower)
             return tower.status().equals("running") && tower.owner() == tower ? (tower.glazed() ? Kind.VERTICAL_SEPARATOR : Kind.REACTION_TOWER) : null;
         if (be instanceof AmmoniaSeparatorBlockEntity drum) return drum.separating() ? Kind.SEPARATOR_DRUM : null;
+        if (be instanceof ReciprocatingCompressorBlockEntity compressor)
+            return shaftRpm(compressor) > 0 ? Kind.COMPRESSOR : null;
         if (be instanceof CentrifugalTurbomachineBlockEntity machine)
-            return machine.rpm() > 0 ? Kind.COMPRESSOR : null;
+            return machine.rpm() == 0 ? null : machine.expanding() ? Kind.EXPANDER : Kind.CENTRIFUGAL;
+        if (be instanceof ForcedDraftCoolerBlockEntity cooler)
+            return cooler.owner() == cooler && cooler.activeFans() > 0 ? Kind.FORCED_DRAFT : null;
+        if (be instanceof DirectContactCoolerBlockEntity cooler) return cooler.cooling() ? Kind.CONTACT_COOLER : null;
+        if (be instanceof AgriculturalSprayerBlockEntity sprayer) return sprayer.spraying() ? Kind.SPRAYER : null;
         if (be instanceof RadiatorBlockEntity radiator)
             return radiator.owner() == radiator && radiator.fanCount() > 0 && radiator.fanRpm() > 0 ? Kind.BLOWER : null;
         if (be instanceof CoolingFanBlockEntity fan)
@@ -187,8 +212,7 @@ public record MachineSoundSource(BlockEntity owner, Kind kind, Vec3 position, Gr
         if (be instanceof GasifierBlockEntity gasifier)
             return gasifier.formed() && (gasifier.status().equals("running") || gasifier.status().equals("preheat")) ? Kind.GASIFIER : null;
         if (be instanceof LargeFlywheelBlockEntity flywheel) return flywheel.displayedRotorRpm() >= 1 ? Kind.FLYWHEEL : null;
-        if (be instanceof PumpBlockEntity pump && be.getBlockState().getBlock() instanceof MaterialPumpBlock)
-            return pump.getSpeed() != 0 ? Kind.MATERIAL_PUMP : null;
+        if (be instanceof PumpBlockEntity && be.getBlockState().getBlock() instanceof MaterialPumpBlock) return null;
         if (be instanceof GasHolderBlockEntity holder)
             return holder.formed() && Math.abs(holder.renderedLift(1) - holder.renderedLift(0)) > .001 ? Kind.GAS_HOLDER : null;
         if (be instanceof FacilityConstructorBlockEntity constructor)

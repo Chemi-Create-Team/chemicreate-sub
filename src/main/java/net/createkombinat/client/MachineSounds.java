@@ -6,7 +6,7 @@ import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import net.createkombinat.block.entity.CentrifugalTurbomachineBlockEntity;
+import net.createkombinat.block.entity.ReciprocatingCompressorBlockEntity;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
@@ -180,14 +180,14 @@ public final class MachineSounds {
             if (source.owner().getLevel() != level || source.position().distanceToSqr(listener) > source.range() * source.range()) return false;
             float rpm = source.compressorRpm();
             if (rpm <= 0) return false;
-            var compressor = (CentrifugalTurbomachineBlockEntity) source.owner();
-            // Each of the two volutes beats once per revolution, with an audio-rate cap for fast modded shafts.
-            phase += Math.min(.5, rpm * 2 / 1200d);
+            var compressor = (ReciprocatingCompressorBlockEntity) source.owner();
+            // One delivery stroke per connected cylinder per turn. Allow the pitched-down transient to decay.
+            phase += Math.min(.25, rpm * Integer.bitCount(compressor.connectedSides()) / 1200d);
             if (phase >= 1) {
                 phase -= 1;
                 float speed = Mth.sqrt(Mth.clamp(rpm / 192, 0, 1));
                 float volume = source.kind().volume * Mth.lerp(speed, .24f, 1) * (compressor.flow() > 0 ? 1 : .45f);
-                float pitch = Mth.lerp(speed, .70f, 1.17f);
+                float pitch = Mth.lerp(speed, .61f, .82f);
                 if (strike != null) mc.getSoundManager().stop(strike);
                 strike = new SimpleSoundInstance(source.kind().event.get(), SoundSource.BLOCKS, volume, pitch,
                     SoundInstance.createUnseededRandom(), source.owner().getBlockPos());

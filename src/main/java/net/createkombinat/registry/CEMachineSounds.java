@@ -31,7 +31,12 @@ public final class CEMachineSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> MOTOR_GENERATOR = sound("motor_generator");
     public static final DeferredHolder<SoundEvent, SoundEvent> FLYWHEEL = sound("flywheel");
     public static final DeferredHolder<SoundEvent, SoundEvent> VACUUM_PUMP = sound("vacuum_pump");
-    public static final DeferredHolder<SoundEvent, SoundEvent> MATERIAL_PUMP = sound("material_pump");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CENTRIFUGAL = sound("centrifugal");
+    public static final DeferredHolder<SoundEvent, SoundEvent> EXPANDER = sound("expander");
+    public static final DeferredHolder<SoundEvent, SoundEvent> FORCED_DRAFT = sound("forced_draft");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CONTACT_COOLER = sound("contact_cooler");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SPRAYER = sound("sprayer");
+    public static final DeferredHolder<SoundEvent, SoundEvent> TUBULAR_REACTOR = sound("tubular_reactor");
     public static final DeferredHolder<SoundEvent, SoundEvent> GAS_HOLDER = sound("gas_holder");
     public static final DeferredHolder<SoundEvent, SoundEvent> CONSTRUCTOR = sound("constructor");
     public static final DeferredHolder<SoundEvent, SoundEvent> PRESSURISED_GAS = sound("pressurised_gas");

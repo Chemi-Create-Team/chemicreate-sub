@@ -33,6 +33,8 @@ public class DirectContactCoolerBlockEntity extends SmartBlockEntity implements 
     private boolean dirty;
     private Status status = Status.NO_STRUCTURE;
     private int flow;
+
+    public boolean cooling() { return state().getValue(DirectContactCoolerBlock.SECTION) == Section.TOP && flow > 0; }
     private double carry;
     private final ThermalFluidTank gasIn = gasTank(), gasOut = gasTank();
     private final ThermalFluidTank waterIn = new ThermalFluidTank(TANK, s -> mark()), waterOut = new ThermalFluidTank(TANK, s -> mark());

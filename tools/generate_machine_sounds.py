@@ -38,7 +38,6 @@ PROFILES = {
     'motor_generator': (120, .34, .22, 8, .14, 'electric'),
     'flywheel': (73, .29, .45, 4.5, .11, 'rotor'),
     'vacuum_pump': (215, .25, .35, 10, .31, 'rotor'),
-    'material_pump': (82, .25, .37, 5, .36, 'piston'),
     'gas_holder': (68, .14, .42, 1.5, .30, 'rotor'),
     'constructor': (182, .28, .27, 5.5, .57, 'piston'),
     'pressurised_gas': (430, .025, .72, 6, .14, 'air'),
