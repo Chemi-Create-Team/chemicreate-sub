@@ -47,11 +47,22 @@ def panel(x, y, width=16):
 
 
 def column():
-    palette = [(46, 50, 55), (68, 74, 81), (91, 98, 106), (117, 124, 132),
-               (144, 151, 158), (165, 172, 178), (189, 195, 200), (213, 218, 222), (237, 240, 242)]
-    sheet('fractionating_column/plate', 16, palette, panel)
+    palette = [(36, 40, 46), (51, 57, 65), (76, 83, 92), (107, 115, 124),
+               (141, 148, 156), (165, 172, 178), (199, 205, 210), (228, 233, 237), (248, 250, 251)]
+
+    def polished_panel(x, y):
+        # Keep a thin broken reflection on the lit side of each flat.
+        if x == 5 and 2 <= y <= 12:
+            return 8 if 5 <= y <= 8 else 7
+        if x == 6 and 9 <= y <= 13:
+            return 7
+        if x == 11:
+            return 4 if y < 10 else 3
+        return panel(x, y)
+
+    sheet('fractionating_column/plate', 16, palette, polished_panel)
     for part, ramp in [('edge', '1356643223456541'), ('steel', '2345566655554432'),
-                       ('frame', '1355543223455541')]:
+                       ('frame', '1356643223455541')]:
         sheet('fractionating_column/' + part, 16, palette,
               lambda x, y: rolled(x, y, ramp) if 1 < x < 14 else int(ramp[x]))
 
