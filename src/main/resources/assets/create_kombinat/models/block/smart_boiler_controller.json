@@ -1,10 +1,10 @@
 {
   "parent": "block/block",
   "textures": {
-    "flange": "create_kombinat:block/direct_contact_cooler/flange",
+    "flange": "create_kombinat:block/smart_boiler_controller/flange",
     "casing": "create:block/brass_casing",
     "pipe": "create:block/pipes",
-    "gauge": "create_kombinat:block/direct_contact_cooler/dial",
+    "gauge": "create_kombinat:block/smart_boiler_controller/dial",
     "particle": "create:block/brass_casing"
   },
   "elements": [

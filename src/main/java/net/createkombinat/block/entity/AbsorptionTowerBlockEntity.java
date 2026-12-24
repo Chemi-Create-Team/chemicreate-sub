@@ -12,7 +12,14 @@ import net.createkombinat.registry.CEProcessFluids;
 import net.createkombinat.registry.CEReactor;
 import net.createkombinat.registry.CEThermal;
 import net.createkombinat.registry.CEWaterTreatment;
+import net.createkombinat.chemistry.Moles;
+import net.createkombinat.chemistry.ProcessRecipe;
+import net.createkombinat.thermal.AirImpurities;
+import net.createkombinat.thermal.Compression;
+import net.createkombinat.thermal.FluidMaterials;
 import net.createkombinat.thermal.FluidState;
+import static net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE;
+import static net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.SIMULATE;
 import net.createkombinat.thermal.FluidThermal;
 import net.createkombinat.thermal.Steam;
 import net.createkombinat.thermal.SteamCondensate;
@@ -38,12 +45,56 @@ public class AbsorptionTowerBlockEntity extends StackedReactorBlockEntity {
     public AbsorptionTowerBlockEntity(BlockPos pos, BlockState state) { super(CEReactor.ABSORPTION_ENTITY.get(), pos, state); }
 
     @Override public ReactorModule module() { return ReactorModule.TOWER; }
-    @Override protected void write(net.minecraft.nbt.CompoundTag tag, net.minecraft.core.HolderLookup.Provider lookup, boolean packet) { super.write(tag, lookup, packet); if (heldSteam > 0) tag.putInt("HeldSteam", heldSteam); }
-    @Override protected void read(net.minecraft.nbt.CompoundTag tag, net.minecraft.core.HolderLookup.Provider lookup, boolean packet) { super.read(tag, lookup, packet); heldSteam = tag.getInt("HeldSteam"); }
+    @Override protected void write(net.minecraft.nbt.CompoundTag tag, net.minecraft.core.HolderLookup.Provider lookup, boolean packet) { super.write(tag, lookup, packet); tag.putDouble("CoolingCarry",carry); if (heldSteam > 0) tag.putInt("HeldSteam", heldSteam); }
+    @Override protected void read(net.minecraft.nbt.CompoundTag tag, net.minecraft.core.HolderLookup.Provider lookup, boolean packet) { super.read(tag, lookup, packet); carry=tag.getDouble("CoolingCarry"); heldSteam = tag.getInt("HeldSteam"); }
     @Override protected int minStoreys() { return ReactorModule.TOWER.minSections; }
     @Override protected int maxSections() { return MAX_STOREYS; }
     @Override public float rotationSpeed() { return formed() ? 32 : 0; }
     @Override public float calculateStressApplied() { return lastStressApplied = 0; }
+
+    private static final double APPROACH = 3, WATER_MARGIN = 5, WATER_J_PER_G = 4.18, WATER_G_PER_MOL = 18.015;
+    private double carry;
+
+    boolean coolGas(FluidStack gas, FluidStack coolant) {
+        if (gas.isEmpty() || !FluidState.liquidWater(coolant) || !FluidState.gas(gas)) return false;
+        // A blocked reaction must not turn into a cooling bypass.
+        for (var recipe : ProcessRecipe.all())
+            if (recipe.module()==module().process && recipe.accepts(0,gas) && recipe.accepts(1,coolant)) return false;
+        double tGas = FluidState.kelvin(gas), tWater = FluidState.kelvin(coolant), pascal = FluidState.pascal(gas);
+        double tOut = Math.min(tWater + APPROACH, tGas), dtMax = tGas - WATER_MARGIN - tWater;
+        double kgPerMb = FluidMaterials.gasDensity(gas.getFluid()), cp = FluidThermal.properties(gas).joulesPerKilogramKelvin();
+        double joulesPerMb = kgPerMb * cp * (tGas - tOut);
+        int n = Math.min(40 * (sections() - 2), gas.getAmount());
+        // the water limit: Q = n * joulesPerMb must fit in water rising at most dtMax; at least 1 mB water per 10 mB gas
+        if (joulesPerMb > 0 && dtMax <= 0) n = 0;
+        else if (joulesPerMb > 0) n = Math.min(n, (int) (coolant.getAmount() * WATER_J_PER_G * dtMax / joulesPerMb));
+        n = Math.min(n, coolant.getAmount() * 10);
+        if (n <= 0) { return false; }
+        double q = n * joulesPerMb;
+        int water = Math.max((n + 9) / 10, joulesPerMb > 0 ? (int) Math.ceil(q / (WATER_J_PER_G * dtMax)) : 0);
+        water = Math.min(water, coolant.getAmount());
+        double tWaterOut = tWater + q / (water * WATER_J_PER_G);
+        var out = FluidState.with(gas.copyWithAmount(n), tOut, pascal);
+        double delta = 0;
+        if (Compression.isAir(gas)) {
+            var air = AirImpurities.of(gas); int ppm = AirImpurities.saturationWaterPpm(tOut, pascal);
+            out = AirImpurities.with(out, new AirImpurities.Content(ppm, air.co2Ppm()));
+            delta = n * Moles.PER_GAS_MILLIBUCKET * (air.waterPpm() - ppm) / 1e6 * WATER_G_PER_MOL;
+        }
+        double total = water + delta + carry; int back = Math.max(0, (int) Math.floor(total));
+        var warm = FluidState.with(coolant.copyWithAmount(back), tWaterOut, FluidState.pascal(coolant));
+        if (storeProcessOutput(3,out,SIMULATE)!=n || storeProcessOutput(2,warm,SIMULATE)!=back) {
+            thermalStatus("output",false);
+            return true;
+        }
+        carry = total - back;
+        takeProcessStock(0,n);
+        takeProcessStock(1,water);
+        storeProcessOutput(3,out,EXECUTE);
+        if (back>0) storeProcessOutput(2,warm,EXECUTE);
+        thermalStatus("running",true);
+        return true;
+    }
 
     @Override public void tickProcess() {
         if (level!=null && !level.isClientSide && ready() && !level.hasNeighborSignal(worldPosition)
@@ -81,7 +132,7 @@ public class AbsorptionTowerBlockEntity extends StackedReactorBlockEntity {
         if (side != facing || !cell.equals(worldPosition.relative(facing))) return null;
         return switch (part) {
             case BOTTOM -> bottom.processPort(2, 1, false, true);
-            case INLET -> washingInlet(bottom, GasMixturePort.inlet(bottom.processPort(0, 1, true, false), bottom));
+            case INLET -> washingInlet(bottom, bottom.processPort(0, 1, true, false));
             case TOP -> GasMixturePort.outlet(bottom.processPort(3, 1, false, true), bottom);
             case MIDDLE -> null;
         };
@@ -153,7 +204,8 @@ public class AbsorptionTowerBlockEntity extends StackedReactorBlockEntity {
             && bottom.storeProcessOutput(3,output.gas(),IFluidHandler.FluidAction.SIMULATE)==output.gas().getAmount();
     }
 
-    private IFluidHandler washingInlet(StackedReactorBlockEntity bottom, IFluidHandler legacy) {
+    private IFluidHandler washingInlet(StackedReactorBlockEntity bottom, IFluidHandler input) {
+        var legacy = GasMixturePort.inlet(input, bottom);
         int generation=portGeneration();
         return new IFluidHandler() {
             @Override public int getTanks() { return legacy.getTanks(); }
@@ -163,6 +215,7 @@ public class AbsorptionTowerBlockEntity extends StackedReactorBlockEntity {
                 return tank==0 && (SteamCondensate.water(stack) || washedFeed(stack)) ? fill(stack,FluidAction.SIMULATE)>0 : legacy.isFluidValid(tank,stack);
             }
             @Override public int fill(FluidStack feed, FluidAction action) {
+                if (Compression.isAir(feed)) return input.fill(feed,action);
                 boolean water=SteamCondensate.water(feed);
                 if (!water && !washedFeed(feed)) return legacy.fill(feed,action);
                 if (level==null || action.execute() && level.isClientSide || generation!=portGeneration() || level.hasNeighborSignal(worldPosition)

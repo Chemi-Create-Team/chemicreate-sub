@@ -448,7 +448,10 @@ public class ReactorMachineBlockEntity extends KineticBlockEntity implements net
             }
             recipeDirty=false;
         }
-        if (recipe==null) { setStatus(idle,false);return; }
+        if (recipe==null) {
+            if (this instanceof AbsorptionTowerBlockEntity tower && tower.coolGas(tanks[0],tanks[1])) return;
+            setStatus(idle,false);return;
+        }
         double ratedRate = ProductionMonitor.batchRate(1, sections, recipe.ticks(), module().stress == 0 ? 1 : 4);
         ProductionMonitor.plan(this, ProductionMonitor.fluids(recipe.outputs()) * ratedRate, 0, 0);
         if (!recipe.heatAllowed(currentBurnerHeat())) { setStatus("heat",false);return; }
@@ -1157,6 +1160,7 @@ public class ReactorMachineBlockEntity extends KineticBlockEntity implements net
             if (!input || !live() || tank<0 || tank>=count || !inputTank(first+tank) || stack.isEmpty()) return false;
             if (module()==ReactorModule.STIRRED) return feedFits(stack);
             int index=first+tank;
+            if (index==0 && module()==ReactorModule.TOWER && net.createkombinat.thermal.FluidState.gas(stack)) return true;
             for (ProcessRecipe r:ProcessRecipe.all()) if (r.module()==module().process && index<r.inputs().size() && r.accepts(index,stack)) return true;
             return false;
         }

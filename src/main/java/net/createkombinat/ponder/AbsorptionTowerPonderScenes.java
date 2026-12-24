@@ -36,6 +36,8 @@ public final class AbsorptionTowerPonderScenes {
         caption(scene, util, LARGE, util.grid().at(6, 2, 5), "ring");
         scene.overlay().showControls(util.vector().topOf(top), Pointing.DOWN, 50).withItem(AllItems.GOGGLES.asStack());
         caption(scene, util, LARGE, top, "observe");
+        PonderText.arrow(scene, util.vector().centerOf(bottom), util.vector().centerOf(top), net.createmod.ponder.api.PonderPalette.OUTPUT);
+        caption(scene, util, LARGE, top, "cooling");
         var wash = new net.neoforged.neoforge.fluids.FluidStack(CEChlorAlkali.CAUSTIC_SODA.get(), 1000);
         scene.overlay().showControls(util.vector().topOf(top), Pointing.DOWN, 50).withItem(wash.getFluidType().getBucket(wash));
         PonderText.arrow(scene, util.vector().centerOf(top), util.vector().centerOf(bottom), net.createmod.ponder.api.PonderPalette.INPUT);

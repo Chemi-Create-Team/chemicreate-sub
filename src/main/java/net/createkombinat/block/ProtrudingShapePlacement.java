@@ -58,11 +58,6 @@ public final class ProtrudingShapePlacement {
     private static Direction portAt(BlockState existing, int x, int z) {
         if (existing.getBlock() instanceof AmmoniaSeparatorBlock && existing.getValue(AmmoniaSeparatorBlock.TOP))
             return Direction.fromDelta(-x, 0, -z);
-        if (existing.getBlock() instanceof DirectContactCoolerBlock) {
-            Direction front = existing.getValue(DirectContactCoolerBlock.FACING);
-            return existing.getValue(DirectContactCoolerBlock.SECTION) != DirectContactCoolerBlock.Section.MIDDLE
-                && front.getStepX() == -x && front.getStepZ() == -z ? front : null;
-        }
         if (!(existing.getBlock() instanceof FractionatingColumnBlock)) return null;
         int cut = existing.getValue(FractionatingColumnBlock.CUT);
         // The west liquid connections share the air column's oxygen and nitrogen outlet layers.

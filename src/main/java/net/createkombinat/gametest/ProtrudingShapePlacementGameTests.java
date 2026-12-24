@@ -82,20 +82,6 @@ public class ProtrudingShapePlacementGameTests {
     }
 
     @GameTest(template = "test_fractionation")
-    public static void washCoolerAcceptsFrontPipesOnlyAtPorts(GameTestHelper h) {
-        var cooler = net.createkombinat.registry.CEProcessBlocks.DIRECT_CONTACT_COOLER.get().defaultBlockState()
-            .setValue(net.createkombinat.block.DirectContactCoolerBlock.FACING, Direction.WEST);
-        for (int i = 0; i < 4; i++) h.setBlock(BASE.above(i), cooler);
-        var stack = new ItemStack(AllBlocks.FLUID_PIPE.get(), 4);
-        h.assertTrue(place(h, stack, BASE.above(2), Direction.WEST) == InteractionResult.FAIL, "Middle has no port");
-        h.assertTrue(place(h, stack, BASE, Direction.SOUTH) == InteractionResult.FAIL, "Side wall has no port");
-        for (int i : new int[]{0, 1, 3})
-            h.assertTrue(place(h, stack, BASE.above(i), Direction.WEST).consumesAction(), "Front pipe on layer " + i);
-        h.assertTrue(stack.getCount() == 1, "Only three pipes used");
-        h.succeed();
-    }
-
-    @GameTest(template = "test_fractionation")
     public static void towerPortsAllowConnectedPipes(GameTestHelper h) {
         var owner = DistillationGameTests.build(h.getLevel(), h.absolutePos(BASE), 1, DistillationProfile.AIR_HEIGHT);
         h.assertTrue(owner.ready(), "The air column is formed");

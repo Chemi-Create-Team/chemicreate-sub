@@ -142,10 +142,6 @@
     "subtitle": "subtitles.create_kombinat.machine.forced_draft",
     "sounds": [{ "name": "create_kombinat:machine/blower", "attenuation_distance": 32 }]
   },
-  "machine.contact_cooler": {
-    "subtitle": "subtitles.create_kombinat.machine.contact_cooler",
-    "sounds": [{ "name": "create_kombinat:machine/separator_drum", "attenuation_distance": 12 }]
-  },
   "machine.sprayer": {
     "subtitle": "subtitles.create_kombinat.machine.sprayer",
     "sounds": [{ "name": "create_kombinat:machine/pressurised_gas", "attenuation_distance": 12 }]

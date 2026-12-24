@@ -45,7 +45,6 @@ public record MachineSoundSource(BlockEntity owner, Kind kind, Vec3 position, Gr
         public static final Kind CENTRIFUGAL = new Kind(CEMachineSounds.CENTRIFUGAL, .28f, 24);
         public static final Kind EXPANDER = new Kind(CEMachineSounds.EXPANDER, .26f, 24);
         public static final Kind FORCED_DRAFT = new Kind(CEMachineSounds.FORCED_DRAFT, .21f);
-        public static final Kind CONTACT_COOLER = new Kind(CEMachineSounds.CONTACT_COOLER, .2f, 12);
         public static final Kind SPRAYER = new Kind(CEMachineSounds.SPRAYER, .13f, 12);
         public static final Kind TUBULAR_REACTOR = new Kind(CEMachineSounds.TUBULAR_REACTOR, .2f, 12);
         public static final Kind GAS_HOLDER = new Kind(CEMachineSounds.GAS_HOLDER, .16f, 16); public static final Kind CONSTRUCTOR = new Kind(CEMachineSounds.CONSTRUCTOR, .19f);
@@ -144,7 +143,6 @@ public record MachineSoundSource(BlockEntity owner, Kind kind, Vec3 position, Gr
             return (rotor.expanding() ? 1.05f : .78f) + .85f * Math.min(1, rotor.rpm() / 256f);
         if (owner instanceof ForcedDraftCoolerBlockEntity cooler)
             return .62f + .56f * Math.min(1, cooler.peakFanSpeed() / 256f);
-        if (kind == Kind.CONTACT_COOLER) return 1.32f;
         if (kind == Kind.SPRAYER) return 1.45f;
         if (kind == Kind.TUBULAR_REACTOR) return 1.22f;
         if (!pipe()) return 1;
@@ -216,7 +214,6 @@ public record MachineSoundSource(BlockEntity owner, Kind kind, Vec3 position, Gr
             return machine.rpm() == 0 ? null : machine.expanding() ? Kind.EXPANDER : Kind.CENTRIFUGAL;
         if (be instanceof ForcedDraftCoolerBlockEntity cooler)
             return cooler.owner() == cooler && cooler.activeFans() > 0 ? Kind.FORCED_DRAFT : null;
-        if (be instanceof DirectContactCoolerBlockEntity cooler) return cooler.cooling() ? Kind.CONTACT_COOLER : null;
         if (be instanceof AgriculturalSprayerBlockEntity sprayer) return sprayer.spraying() ? Kind.SPRAYER : null;
         if (be instanceof RadiatorBlockEntity radiator)
             return radiator.owner() == radiator && radiator.fanCount() > 0 && radiator.fanRpm() > 0 ? Kind.BLOWER : null;

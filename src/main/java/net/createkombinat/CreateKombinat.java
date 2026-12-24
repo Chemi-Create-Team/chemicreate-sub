@@ -87,7 +87,6 @@ public class CreateKombinat {
         CERecipeTypes.register(modEventBus);
         net.createkombinat.recipe.StateFluidIngredient.register(modEventBus);
         modEventBus.addListener(net.createkombinat.block.entity.TankCasingBlockEntity::registerCapabilities);
-        modEventBus.addListener(net.createkombinat.block.entity.DirectContactCoolerBlockEntity::registerCapabilities);
         modEventBus.addListener(net.createkombinat.block.entity.PlantFluidTankBlockEntity::registerCapabilities);
         modEventBus.addListener(net.createkombinat.block.entity.SmartControlPipeBlockEntity::registerCapabilities);
         modEventBus.addListener(net.createkombinat.thermal.VesselNode::registerCapabilities);

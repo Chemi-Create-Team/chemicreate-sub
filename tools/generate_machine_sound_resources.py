@@ -37,7 +37,6 @@ TEXTS = {
     'centrifugal': ('Centrifugal compressor whirs', '遠心式圧縮機が唸る', '离心式压缩机嗡鸣'),
     'expander': ('Expansion turbine spins', '膨張タービンが回る', '膨胀涡轮旋转'),
     'forced_draft': ('Air cooler fans spin', '空冷器のファンが回る', '空冷器风扇转动'),
-    'contact_cooler': ('Cooling water splashes', '直接接触式冷却器の水が跳ねる', '直接接触式冷却器水花飞溅'),
     'sprayer': ('Sprayer sprays', '散布機が噴霧する', '喷洒器喷洒'),
     'tubular_reactor': ('Tubular reactor hums', '管型反応器が唸る', '管式反应器嗡鸣'),
     'gas_holder': ('Gas holder walls slide', 'ガスホルダーの外筒が動く', '储气柜筒体升降'),

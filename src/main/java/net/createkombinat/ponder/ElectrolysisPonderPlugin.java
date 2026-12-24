@@ -131,8 +131,6 @@ public class ElectrolysisPonderPlugin implements PonderPlugin {
             .addStoryBoard("plant/horizontal_tank", HorizontalTankPonderScenes::stainless);
         helper.forComponents(CreateKombinat.location("smart_boiler_controller"))
             .addStoryBoard("plant/horizontal_tank", HorizontalTankPonderScenes::controller);
-        helper.forComponents(CreateKombinat.location("direct_contact_cooler"))
-            .addStoryBoard("chemistry/direct_contact_cooler", DirectContactCoolerPonderScenes::cooler);
         helper.forComponents(ResourceLocation.fromNamespaceAndPath("create", "nozzle"))
             .addStoryBoard("plant/material_pump", (scene,util)->MaterialPumpPonderScenes.pump(scene,util,"stainless_steel",true));
         helper.forComponents(CreateKombinat.location("stirred_tank"))

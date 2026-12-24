@@ -6,6 +6,8 @@ import net.createkombinat.block.ColumnRingBlock;
 import net.createkombinat.block.entity.AbsorptionTowerBlockEntity;
 import net.createkombinat.registry.CEChlorAlkali;
 import net.createkombinat.registry.CEFluids;
+import net.createkombinat.thermal.AirImpurities;
+import net.createkombinat.thermal.FluidState;
 import net.createkombinat.registry.CEOstwaldFluids;
 import net.createkombinat.registry.CEReactor;
 import net.createkombinat.registry.CESharedChemicals;
@@ -62,6 +64,27 @@ public class AbsorptionTowerGameTests {
 
     private static IFluidHandler port(GameTestHelper h, BlockPos pos, Direction side) {
         return h.getLevel().getCapability(Capabilities.FluidHandler.BLOCK, pos, side);
+    }
+
+    @GameTest(template = "test_reactor")
+    public static void coolCompressedAir(GameTestHelper h) {
+        var tower = tower(h, 4, true);
+        var base = tower.getBlockPos();
+        var gasIn = port(h, base.above().north(), Direction.NORTH);
+        var waterIn = port(h, base.above(3), Direction.UP);
+        var air = AirImpurities.with(FluidState.with(new FluidStack(CEFluids.AIR_GAS.get(), 2000), 420, 6e5), AirImpurities.AMBIENT);
+        h.assertTrue(gasIn.fill(air, EXECUTE) > 0, "gas in");
+        h.assertTrue(waterIn.fill(FluidState.with(new FluidStack(Fluids.WATER, 2000), 293.15, 101325), EXECUTE) > 0, "water in");
+        run(tower, 1);
+        var gas = port(h, base.above(3).north(), Direction.NORTH).drain(2000, SIMULATE);
+        h.assertTrue(gas.getAmount()==80 && gas.getFluid() == CEFluids.AIR_GAS.get(), "gas out: " + gas);
+        h.assertTrue(Math.abs(FluidState.kelvin(gas) - 296) <= 1.5, "gas out K " + FluidState.kelvin(gas));
+        h.assertTrue(Math.abs(FluidState.pascal(gas) - 6e5) <= 3e4, "gas out Pa " + FluidState.pascal(gas));
+        double expected = AirImpurities.saturationWaterPpm(296.15, 6e5);
+        h.assertTrue(Math.abs(AirImpurities.of(gas).waterPpm() - expected) <= expected * .05, "ppm " + AirImpurities.of(gas).waterPpm() + " vs " + expected);
+        var water = port(h, base.north(), Direction.NORTH).drain(2000, SIMULATE);
+        h.assertTrue(water.getFluid() == Fluids.WATER && FluidState.kelvin(water) > 293.15 && FluidState.kelvin(water) < 415, "water out " + water + " K " + FluidState.kelvin(water));
+        h.succeed();
     }
 
     private static void run(AbsorptionTowerBlockEntity tower, int ticks) { for (int i = 0; i < ticks; i++) tower.tickProcess(); }

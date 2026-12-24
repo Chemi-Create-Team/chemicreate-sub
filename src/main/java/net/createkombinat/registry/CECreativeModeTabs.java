@@ -111,7 +111,7 @@ public class CECreativeModeTabs {
             "tubular_reactor", "reaction_tower", "steam_gasifier"),
         List.of("fractionating_column", "large_absorption_tower", "gas_liquid_separator",
             "clarifier_center_drive"),
-        List.of("fluid_heat_exchanger", "direct_contact_cooler", "closed_cooling_tower_layer", "open_cooling_tower_layer",
+        List.of("fluid_heat_exchanger", "closed_cooling_tower_layer", "open_cooling_tower_layer",
             "forced_draft_cooler", "cooling_fan", "shrouded_cooling_fan"),
         List.of("large_flywheel", "reciprocating_compressor", "centrifugal_compressor"),
         List.of("stainless_steel_basin", "electrolysis_electrode_head",
