@@ -103,7 +103,7 @@ public class CECreativeModeTabs {
     /** Equipment groups in display order. */
     private static final List<List<String>> EQUIPMENT_GROUPS = new java.util.concurrent.CopyOnWriteArrayList<>(List.of(
         // Pipework, then control and safety, storage, vessels and reactors, separation, heat transfer, machinery, electrochemistry and power.
-        List.of("stainless_steel_pipe", "stainless_steel_straight_pipe", "narrow_pipe", "nickel_narrow_pipe", "narrow_pump", "nickel_alloy_pipe", "stainless_steel_pump", "nickel_alloy_pump"),
+        List.of("stainless_steel_pipe", "stainless_steel_straight_pipe", "narrow_pipe", "nickel_narrow_pipe", "glass_lined_pipe", "glass_lined_narrow_pipe", "narrow_pump", "nickel_alloy_pipe", "stainless_steel_pump", "nickel_alloy_pump"),
         List.of("pressure_reducing_valve", "smart_control_pipe", "instrument_panel", "instrument_link", "instrument_board", "smart_boiler_controller",
             "flare_tip"),
         List.of("tank_casing", "stainless_boiler", "cryogenic_tank", "cryogenic_tank_2x2", "cryogenic_tank_3x3", "iron_tank", "iron_spout", "iron_item_drain", "gas_holder"),

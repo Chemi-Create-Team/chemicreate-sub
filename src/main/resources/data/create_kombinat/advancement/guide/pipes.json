@@ -34,12 +34,23 @@
           }
         ]
       }
+    },
+    "glass_lined_pipe": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_kombinat:glass_lined_pipe"
+          }
+        ]
+      }
     }
   },
   "requirements": [
     [
       "stainless_steel_pipe",
-      "nickel_alloy_pipe"
+      "nickel_alloy_pipe",
+      "glass_lined_pipe"
     ]
   ]
 }

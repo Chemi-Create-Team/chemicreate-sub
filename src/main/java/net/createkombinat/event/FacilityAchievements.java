@@ -58,7 +58,7 @@ public final class FacilityAchievements {
             for (var be : chunk.getBlockEntities().values()) {
                 if (pipes && Math.abs(x) <= 1 && Math.abs(z) <= 1
                     && (be.getBlockState().getBlock() instanceof net.createkombinat.block.StainlessPipeBlock
-                        || be.getBlockState().is(net.createkombinat.registry.CETransport.NICKEL_ALLOY_PIPE.get()))
+                        || be.getBlockState().getBlock() instanceof net.createkombinat.block.MaterialPipeBlock)
                     && ++count == 100) {
                     award(player, "challenges/pipe_spaghetti");
                     pipes = false;

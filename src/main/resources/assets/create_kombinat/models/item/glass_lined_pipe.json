@@ -1,0 +1,7 @@
+{
+  "parent": "create_kombinat:item/stainless_steel_pipe",
+  "textures": {
+    "1": "create_kombinat:block/transport/stainless_steel_pipes_glass_lined",
+    "particle": "create_kombinat:block/transport/stainless_steel_pipes_glass_lined"
+  }
+}

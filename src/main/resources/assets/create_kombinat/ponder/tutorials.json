@@ -2352,6 +2352,7 @@
     "height": 3,
     "components": [
       "stainless_steel_pipe",
+      "glass_lined_pipe",
       "nickel_alloy_pipe"
     ],
     "steps": [
@@ -2401,6 +2402,22 @@
           8,
           1,
           4
+        ]
+      },
+      {
+        "target": [
+          5,
+          1,
+          5
+        ],
+        "key": "step_5",
+        "reveal": [
+          2,
+          1,
+          5,
+          8,
+          1,
+          5
         ]
       },
       {

@@ -56,7 +56,7 @@ public final class NarrowPonderScenes {
         PonderText.caption(scene,side,LANG + "straighten",90);
         scene.world().modifyBlockEntityNBT(selection, NarrowBE.class, tag -> {
             for (int i=0;i<8;i++) tag.put("Lane"+i,lane(i,Direction.Axis.Z,false));
-            for (int i=1;i<8;i+=2) tag.getCompound("Lane"+i).putBoolean("Nickel",true);
+            for (int i=1;i<8;i+=2) tag.getCompound("Lane"+i).putBoolean(i%4==1 ? "GlassLined" : "Nickel",true);
         });
         PonderText.caption(scene,util.vector().centerOf(horizontal),LANG + "cells",100);
         scene.world().modifyBlockEntityNBT(selection, NarrowBE.class, tag -> {

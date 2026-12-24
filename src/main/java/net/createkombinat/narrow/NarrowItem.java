@@ -20,24 +20,28 @@ import net.minecraft.world.phys.Vec3;
 
 public class NarrowItem extends BlockItem {
     private final boolean pump;
-    private final boolean nickel;
+    private final NarrowMaterial material;
 
     public NarrowItem(boolean pump) {
-        this(pump, false);
+        this(pump, NarrowMaterial.STEEL);
     }
 
-    NarrowItem(boolean pump, boolean nickel) {
+    NarrowItem(boolean pump, NarrowMaterial material) {
         super(NarrowRegistry.BLOCK.get(), new Properties());
         this.pump = pump;
-        this.nickel = nickel;
+        this.material = material;
     }
 
     @Override public String getDescriptionId() {
-        return "item." + CreateKombinat.MOD_ID + (pump ? ".narrow_pump" : nickel ? ".nickel_narrow_pipe" : ".narrow_pipe");
+        return "item." + CreateKombinat.MOD_ID + (pump ? ".narrow_pump" : switch (material) {
+            case STEEL -> ".narrow_pipe";
+            case NICKEL -> ".nickel_narrow_pipe";
+            case LINED -> ".glass_lined_narrow_pipe";
+        });
     }
 
     @Override public void registerBlocks(Map<Block, Item> map, Item item) {
-        if (!pump && !nickel) super.registerBlocks(map, item);
+        if (!pump && material == NarrowMaterial.STEEL) super.registerBlocks(map, item);
     }
 
     private static boolean outward(BlockPos pos, Vec3 location, Direction face) {
@@ -135,7 +139,7 @@ public class NarrowItem extends BlockItem {
         int slot = freeSlot(be, corner, mask);
         if (slot < 0) return InteractionResult.FAIL;
         if (!level.isClientSide) {
-            if (!be.install(slot, corner, mask, pump, nickel, turn(context,mask))) return InteractionResult.FAIL;
+            if (!be.install(slot, corner, mask, pump, material, turn(context,mask))) return InteractionResult.FAIL;
             be.restoreContents(slot, stack);
             if (player == null || !player.isCreative()) stack.shrink(1);
         }
@@ -172,7 +176,7 @@ public class NarrowItem extends BlockItem {
         if (result.consumesAction() && context.getLevel().getBlockEntity(pos) instanceof NarrowBE be) {
             int mask = NarrowBE.straight(axis);
             int slot = freeSlot(be, corner, mask);
-            if (slot >= 0 && be.install(slot, corner, mask, pump, nickel, turn(context,mask))) be.restoreContents(slot, original);
+            if (slot >= 0 && be.install(slot, corner, mask, pump, material, turn(context,mask))) be.restoreContents(slot, original);
         }
         return result;
     }

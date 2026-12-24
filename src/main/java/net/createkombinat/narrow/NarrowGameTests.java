@@ -38,13 +38,19 @@ public class NarrowGameTests {
 
     public static void verifyMixedCells(NarrowBE be) {
         var lookup = be.getLevel().registryAccess();
+        var metals = NarrowMaterial.values();
         for (int i=0;i<8;i++)
-            if (!be.install(i,i,NS,false,(i&1)!=0,null)) throw new IllegalStateException("Cannot fill cell "+i);
+            if (!be.install(i,i,NS,false,metals[i%metals.length],null)) throw new IllegalStateException("Cannot fill cell "+i);
+        var chlorine = new FluidStack(net.createkombinat.registry.CEChlorAlkali.CHLORINE.get(),32);
+        var caustic = new FluidStack(net.createkombinat.registry.CEChlorAlkali.CAUSTIC_SODA.get(),32);
+        var lined = be.tanks[NarrowMaterial.LINED.ordinal()];
+        if (lined.fill(caustic,EXECUTE)!=0 || lined.fill(chlorine,EXECUTE)!=32)
+            throw new IllegalStateException("Lining compatibility");
         var saved = be.saveWithoutMetadata(lookup);
         var copy = new NarrowBE(be.getBlockPos(),be.getBlockState());
         copy.loadWithComponents(saved,lookup);
         for (int i=0;i<8;i++) {
-            var expected = (i&1)==0 ? NarrowRegistry.PIPE.get() : NarrowRegistry.NICKEL_PIPE.get();
+            var expected = metals[i%metals.length].item.get();
             if (!copy.laneItem(i,false).is(expected) || !be.removeLane(i).is(expected))
                 throw new IllegalStateException("Wrong material at cell "+i);
         }
