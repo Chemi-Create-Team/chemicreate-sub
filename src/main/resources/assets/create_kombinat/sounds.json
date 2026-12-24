@@ -106,7 +106,13 @@
   },
   "machine.electrolysis": {
     "subtitle": "subtitles.create_kombinat.machine.electrolysis",
-    "sounds": [{ "name": "create_kombinat:machine/electrolysis", "attenuation_distance": 6 }]
+    "sounds": [
+      { "name": "minecraft:block/bubble_column/upwards_ambient1", "attenuation_distance": 6 },
+      { "name": "minecraft:block/bubble_column/upwards_ambient2", "attenuation_distance": 6 },
+      { "name": "minecraft:block/bubble_column/upwards_ambient3", "attenuation_distance": 6 },
+      { "name": "minecraft:block/bubble_column/upwards_ambient4", "attenuation_distance": 6 },
+      { "name": "minecraft:block/bubble_column/upwards_ambient5", "attenuation_distance": 6 }
+    ]
   },
   "machine.gasifier": {
     "subtitle": "subtitles.create_kombinat.machine.gasifier",

@@ -134,6 +134,8 @@ public record MachineSoundSource(BlockEntity owner, Kind kind, Vec3 position, Gr
     }
 
     float pitch() {
+        if (owner instanceof ElectrolysisControllerBlockEntity cell)
+            return 1.18f + .25f * (float)(cell.amps() / (cell.amps() + 50));
         if (owner instanceof StirredTankBlockEntity tank) return .65f + .55f * Math.min(1, Math.abs(tank.rotationSpeed()) / 256);
         if (owner instanceof NarrowBE narrow) return 1.07f + .07f * narrow.gasBand();
         if (owner instanceof SmartControlPipeBlockEntity valve) return (valve.liquidFlow() ? .55f : .85f) + .45f * (1 - valve.opening());

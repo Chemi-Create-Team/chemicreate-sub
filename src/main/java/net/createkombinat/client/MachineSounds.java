@@ -13,6 +13,7 @@ import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.ChunkPos;
@@ -47,6 +48,25 @@ public final class MachineSounds {
         Vec3 listener = mc.gameRenderer.getMainCamera().getPosition();
         ticks++;
         PlantWarningSounds.tick(mc);
+        // Follow the line between chunk scans, before expiring the previous pipe.
+        for (var voice : List.copyOf(VOICES.values())) {
+            if (!voice.source.pipe()) continue;
+            var nearest = voice.source;
+            double distance = nearest.position().distanceToSqr(listener);
+            var pos = nearest.owner().getBlockPos();
+            for (var side : Direction.values()) {
+                var next = pos.relative(side);
+                double candidate = Vec3.atCenterOf(next).distanceToSqr(listener);
+                if (candidate + .1 >= distance || VOICES.containsKey(next) || !level.hasChunkAt(next)) continue;
+                var be = level.getBlockEntity(next);
+                if (be == null || be.isRemoved()) continue;
+                var source = MachineSoundSource.find(be);
+                if (source == null || source.kind() != nearest.kind() || !source.active()) continue;
+                nearest = source;
+                distance = candidate;
+            }
+            if (nearest != voice.source) voice.moveTo(nearest);
+        }
         var iterator = VOICES.values().iterator();
         while (iterator.hasNext()) {
             var voice = iterator.next();
@@ -131,7 +151,10 @@ public final class MachineSounds {
                 farthestDistance = otherDistance;
             }
         }
-        if (nearby != null) stop(mc, nearby);
+        if (nearby != null) {
+            nearby.moveTo(source);
+            return false;
+        }
         else if (pipes >= MAX_PIPE_LOOPS) {
             if (distance + 4 >= farthestDistance) return false;
             stop(mc, farthest);
@@ -173,7 +196,7 @@ public final class MachineSounds {
     }
 
     private static final class Voice {
-        private final MachineSoundSource source;
+        private MachineSoundSource source;
         private final int started = ticks;
         private final Loop loop;
         private SoundInstance strike;
@@ -184,6 +207,13 @@ public final class MachineSounds {
             loop = source.kind() == MachineSoundSource.Kind.COMPRESSOR ? null : new Loop(source);
             var pos = source.owner().getBlockPos();
             phase = 1 - Math.floorMod(pos.getX() + pos.getZ(), 3) / 3d;
+        }
+
+        private void moveTo(MachineSoundSource next) {
+            VOICES.remove(source.owner().getBlockPos());
+            source = next;
+            loop.source = next;
+            VOICES.put(next.owner().getBlockPos(), this);
         }
 
         private boolean update(Minecraft mc, Vec3 listener) {
@@ -218,7 +248,7 @@ public final class MachineSounds {
     }
 
     private static final class Loop extends AbstractTickableSoundInstance {
-        private final MachineSoundSource source;
+        private MachineSoundSource source;
 
         private int surgeTicks;
 
@@ -239,6 +269,12 @@ public final class MachineSounds {
             if (mc.level != level || mc.player == null || muted(mc) || !valid(mc.gameRenderer.getMainCamera().getPosition())) {
                 finish();
                 return;
+            }
+            if (source.pipe()) {
+                Vec3 pos = source.position();
+                x += (pos.x - x) * .5;
+                y += (pos.y - y) * .5;
+                z += (pos.z - z) * .5;
             }
             float target = source.volume() * PlantWarningSounds.gain();
             volume += (target - volume) * (target < volume ? .65f : .2f);

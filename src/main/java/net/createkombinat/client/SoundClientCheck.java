@@ -45,7 +45,7 @@ import org.slf4j.LoggerFactory;
 /** Opt-in real-world audio lifecycle check, driven through a real motor and the synchronized bank controller. */
 final class SoundClientCheck {
     private enum Stage { SETUP, STOPPED, STARTING, RUNNING, STOPPING, RESTART, MUTED, UNMUTED, AWAY, RETURN, UNLOADING, RELOADED, BROKEN,
-        GAS_IDLE, GAS_RUNNING, GAS_STOPPED, COMPRESSOR_SLOW, COMPRESSOR_FAST, COMPRESSOR_LOADED, COMPRESSOR_STOPPED, PISTON, PISTON_STOPPED, CLEANUP }
+        GAS_IDLE, GAS_RUNNING, GAS_MOVING, GAS_STOPPED, COMPRESSOR_SLOW, COMPRESSOR_FAST, COMPRESSOR_LOADED, COMPRESSOR_STOPPED, PISTON, PISTON_STOPPED, CLEANUP }
     private static final Map<String, Object> RESULTS = new LinkedHashMap<>();
     private static Stage stage;
     private static BlockPos owner, fan, motor, gasSource, gasMotor;
@@ -216,7 +216,18 @@ final class SoundClientCheck {
                     RESULTS.put("high_pressure_pipe_sound_engine_started", gasSound.getLocation().toString());
                     RESULTS.put("one_voice_along_pipe", true);
                     RESULTS.put("mechanical_pump_silent", true);
-                    server(mc, level -> ((CreativeMotorBlockEntity) level.getBlockEntity(gasMotor)).generatedSpeed.setValue(0));
+                    server(mc, level -> teleport(mc, level, 3));
+                    next(Stage.GAS_MOVING);
+                }
+                case GAS_MOVING -> {
+                    if (ticks < 10) return false;
+                    require(MachineSounds.instance(gasSource.east(5)) == previous && mc.getSoundManager().isActive(previous)
+                        && previous.getX() > gasSource.getX() + 5, "Following a gas line must preserve the playing loop");
+                    RESULTS.put("gas_line_continuous_on_move", true);
+                    server(mc, level -> {
+                        teleport(mc, level, 0);
+                        ((CreativeMotorBlockEntity) level.getBlockEntity(gasMotor)).generatedSpeed.setValue(0);
+                    });
                     next(Stage.GAS_STOPPED);
                 }
                 case GAS_STOPPED -> {
