@@ -1,8 +1,11 @@
 newmtl crown
+Kd 0.8273 0.8409 0.8409
 map_Kd #crown
 newmtl frame
 map_Kd #frame
 newmtl head
+Kd 0.8273 0.8409 0.8409
 map_Kd #head
 newmtl rim
+Kd 0.8273 0.8409 0.8409
 map_Kd #rim

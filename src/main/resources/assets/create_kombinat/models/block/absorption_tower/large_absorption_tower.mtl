@@ -1,8 +1,11 @@
 newmtl crown
+Kd 0.7864 0.8045 0.8182
 map_Kd #crown
 newmtl deck
 map_Kd #deck
 newmtl head
+Kd 0.7864 0.8045 0.8182
 map_Kd #head
 newmtl rim
+Kd 0.7864 0.8045 0.8182
 map_Kd #rim

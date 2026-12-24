@@ -1,10 +1,13 @@
 newmtl cap
 map_Kd #cap
 newmtl crown
+Kd 0.7045 0.7091 0.7182
 map_Kd #crown
 newmtl frame
 map_Kd #frame
 newmtl head
+Kd 0.7045 0.7091 0.7182
 map_Kd #head
 newmtl rim
+Kd 0.7045 0.7091 0.7182
 map_Kd #rim

@@ -8,7 +8,6 @@ with Image.open(ROOT / 'transport/stainless_steel_pipes.png') as pipe:
 
 
 def finish(red, green, blue):
-    # Shade both vessels from the stainless pipe palette.
     return [tuple(c + shift * min(i, 8 - i) // 4 for c, shift in zip(rgb, (red, green, blue)))
             for i, rgb in enumerate(STEEL)]
 
@@ -56,7 +55,8 @@ def column():
               lambda x, y: rolled(x, y, ramp) if 1 < x < 14 else int(ramp[x]))
 
 
-def vessel(name, pressure):
+def stirred_tank():
+    name = "stirred_tank"
     # Create RECTANGLE: single/left/middle/right across and top/middle/bottom/single down.
     def face(u, v):
         col, x = divmod(u, 16)
@@ -71,8 +71,6 @@ def vessel(name, pressure):
         if bottom and y >= 13:
             return (2, 6, 3)[y - 13] - (1 if distance < 3 else 0)
         if col == 0:
-            if pressure:
-                return panel(x, y) - 1
             if distance >= 3:
                 return rolled(x, y, '2344566666554432')
             return panel(x, y)
@@ -88,9 +86,9 @@ def vessel(name, pressure):
         if distance == 7 and y % 8 in (3, 4):
             return 8 if y % 8 == 3 else 2
         ramps = ('', '2222223444555555', '5555655556555555', '5555544433222222')
-        return rolled(x, y, ramps[col]) - int(pressure)
+        return rolled(x, y, ramps[col])
 
-    palette = finish(-8, -5, 0) if pressure else finish(0, 3, 6)
+    palette = finish(0, 3, 6)
     image = sheet('tank/' + name + '_connected', 64, palette, face)
     image.crop((0, 48, 16, 64)).save(ROOT / 'tank' / (name + '.png'))
 
@@ -99,5 +97,4 @@ if __name__ == '__main__':
     import absorption_tower_shell
     absorption_tower_shell.textures()
     column()
-    vessel('reaction_tower', True)
-    vessel('stirred_tank', False)
+    stirred_tank()

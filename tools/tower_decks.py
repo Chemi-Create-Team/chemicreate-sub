@@ -43,7 +43,19 @@ def composite(path, model):
                                  rim='create_kombinat:block/cryogenic_tank/tank_head_rim',
                                  crown='create_kombinat:block/cryogenic_tank/tank_head_crown')
     materials = sorted({tex for *_, tex in decks} | {tex for _, faces in heads for tex, _ in faces})
-    obj.with_suffix('.mtl').write_text(''.join(f'newmtl {t}\nmap_Kd #{t}\n' for t in materials))
+    # Match the neutral tank head (mean 220) to each jacket, retaining its relief.
+    tint = {
+        'absorption_tower': (173, 177, 180),
+        'fractionating_column': (182, 185, 185),
+        'ammonia_separator': (155, 156, 158),
+    }
+    library = []
+    for tex in materials:
+        library.append(f'newmtl {tex}')
+        if tex in ('head', 'rim', 'crown') and heads:
+            library.append('Kd ' + ' '.join(f'{c / 220:.4f}' for c in tint[path.parent.name]))
+        library.append(f'map_Kd #{tex}')
+    obj.with_suffix('.mtl').write_text('\n'.join(library) + '\n')
     lines = ['mtllib ' + obj.with_suffix('.mtl').name]
     index = 1
     seen = set()
