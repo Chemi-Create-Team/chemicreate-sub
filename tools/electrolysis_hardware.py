@@ -252,7 +252,10 @@ def generate(assets, write):
     for side in ('north','south','west','east'):
         inset = 1 if side in ('north','south') else 0
         faces[side] = raw('steel',[inset,14,14-inset,16])
-    model('crosshead',[{'from':[2,8,1],'to':[14,10,15],'faces':faces}])
+    # Travel is 6 px. The rod slides into the 6 px housing, with both ends always covered.
+    rod = {'from':[6,10,6],'to':[10,18,10],'faces':{
+        side:raw('steel',[0,5,4,13]) for side in ('north','south','west','east')}}
+    model('crosshead',[{'from':[2,8,1],'to':[14,10,15],'faces':faces},rod])
     textures.pop('steel')
     e=[{'from':[0,10,0],'to':[16,16,16],'faces':{**{side:raw('band',[0,0,16,6]) for side in ('north','south','west','east')},'up':raw('rim'),'down':raw('band',[0,6,16,16])}}]
     for x in (0,14):
