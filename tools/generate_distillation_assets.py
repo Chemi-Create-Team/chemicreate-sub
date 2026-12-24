@@ -86,8 +86,10 @@ def octagon_column(section):
     else:parts+=[(p,'frame') for p in octa(OCT_R+1,15,16,True)]
     if not base:  # ladder on the west flat (see ColumnLadder)
         x=C-OCT_R
-        parts+=[(p,'edge') for p in box([x-1,0,4],[x,16,5])+box([x-1,0,11],[x,16,12])]
-        for yy in (2,6,10,14):parts+=[(p,'steel') for p in box([x-1,yy,5],[x-.5,yy+1,11])]
+        for z in (2,12):
+            parts+=[(p,'rail') for p in box([x-1.1,0,z],[x,16,z+2])]
+        for y in (1,5,9,13):
+            parts+=[(p,'rung') for p in box([x-1.6,y,1],[x-1.1,y+2,15])]
     if section=='service':  # manway on the south flat
         z=C+OCT_R
         parts+=[(p,'frame') for p in box([3,4,z],[13,13,z+1])]+[(p,'steel') for p in box([4,5,z+1],[12,12,z+2])]
@@ -99,9 +101,17 @@ def octagon_model(section):
         if faces==('east','west','up','down'):
             elements.extend([deck(hi[0]-C,hi[2]-C,hi[1],'up',tex),deck(hi[0]-C,hi[2]-C,lo[1],'down',tex)])
             faces=faces[:2]
-        if tex=='edge' and lo[1]==0 and hi[1]==16:
+        if tex=='rail':
             faces=tuple(f for f in faces if f!='down' and (f!='up' or section=='top'))
         el={'from':[round(v,4) for v in lo],'to':[round(v,4) for v in hi],'faces':{f:{'uv':face_uv(f,lo,hi),'texture':'#'+tex} for f in faces}}
+        if tex in ('rail','rung'):
+            for side,face in el['faces'].items():
+                if side in ('east','west'):
+                    face['uv'] = [0,0,2,16] if tex=='rail' else [1,0,15,2]
+                elif side in ('up','down'):
+                    face['uv'] = [0,0,1,2] if tex=='rail' else [0,0,1,14]
+                else:
+                    face['uv'] = [0,0,1,16] if tex=='rail' else [0,0,1,2]
         if angle:el['rotation']={'origin':[C,8,C],'axis':'y','angle':angle,'rescale':False}
         elements.append(el);textures.add(tex)
     if section in ('single','top'):

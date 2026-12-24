@@ -49,6 +49,18 @@ def panel(x, y, width=16):
 def column():
     palette = [(46, 50, 55), (68, 74, 81), (91, 98, 106), (117, 124, 132),
                (144, 151, 158), (165, 172, 178), (189, 195, 200), (213, 218, 222), (237, 240, 242)]
+    def rail(x, y):
+        if y % 4 == 3:
+            return 1
+        return (5, 2)[x % 2]
+
+    def rung(x, y):
+        if x in (2, 13):
+            return (2, 6)[y % 2]
+        return (7, 4)[y % 2] if 1 < x < 14 else (5, 2)[y % 2]
+
+    sheet('fractionating_column/rail', 16, palette, rail)
+    sheet('fractionating_column/rung', 16, palette, rung)
     sheet('fractionating_column/plate', 16, palette, panel)
     for part, ramp in [('edge', '1356643223456541'), ('steel', '2345566655554432'),
                        ('frame', '1355543223455541')]:
