@@ -12,7 +12,7 @@
       "textures": {
         "frame": "create_kombinat:block/fractionating_column/frame",
         "plate": "create_kombinat:block/fractionating_column/plate",
-        "ladder": "create:block/ladder_andesite",
+        "ladder": "create:block/ladder_brass",
         "particle": "create_kombinat:block/fractionating_column/steel",
         "head": "create_kombinat:block/cryogenic_tank/tank_head",
         "rim": "create_kombinat:block/cryogenic_tank/tank_head_rim",
@@ -482,10 +482,7 @@
                 14,
                 16
               ],
-              "texture": "#ladder",
-              "neoforge_data": {
-                "color": "ffe2e5ff"
-              }
+              "texture": "#ladder"
             },
             "east": {
               "uv": [
@@ -494,10 +491,7 @@
                 2,
                 16
               ],
-              "texture": "#ladder",
-              "neoforge_data": {
-                "color": "ffe2e5ff"
-              }
+              "texture": "#ladder"
             }
           }
         }

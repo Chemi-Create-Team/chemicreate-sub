@@ -104,7 +104,7 @@ def octagon_model(section):
     # Keep the west ladder clear of the widest collar on every section.
     x=C-OCT_R-1.1
     elements.append({'from':[x,0,2], 'to':[x,16,14], 'faces':{
-        face:{'uv':uv,'texture':'#ladder','neoforge_data':{'color':'ffe2e5ff'}}
+        face:{'uv':uv,'texture':'#ladder'}
         for face,uv in [('west',[2,0,14,16]),('east',[14,0,2,16])]}})
     return elements,textures
 def octagon_shape(section):
@@ -121,7 +121,7 @@ def column_model(section):
     elements,tex=octagon_model(section)
     path=A/'models/block/fractionating_column'/f'1_0_{section}.json'
     textures={t:NS+'block/fractionating_column/'+t for t in sorted(tex)}
-    textures['ladder']='create:block/ladder_andesite'
+    textures['ladder']='create:block/ladder_brass'
     textures['particle']=NS+'block/fractionating_column/steel'
     write(path,composite(path,{'parent':'minecraft:block/block','render_type':'minecraft:cutout_mipped','textures':textures,'elements':elements}))
 

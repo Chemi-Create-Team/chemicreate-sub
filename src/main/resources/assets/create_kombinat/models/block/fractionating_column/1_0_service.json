@@ -14,7 +14,7 @@
         "frame": "create_kombinat:block/fractionating_column/frame",
         "plate": "create_kombinat:block/fractionating_column/plate",
         "steel": "create_kombinat:block/fractionating_column/steel",
-        "ladder": "create:block/ladder_andesite",
+        "ladder": "create:block/ladder_brass",
         "particle": "create_kombinat:block/fractionating_column/steel"
       },
       "elements": [
@@ -685,10 +685,7 @@
                 14,
                 16
               ],
-              "texture": "#ladder",
-              "neoforge_data": {
-                "color": "ffe2e5ff"
-              }
+              "texture": "#ladder"
             },
             "east": {
               "uv": [
@@ -697,10 +694,7 @@
                 2,
                 16
               ],
-              "texture": "#ladder",
-              "neoforge_data": {
-                "color": "ffe2e5ff"
-              }
+              "texture": "#ladder"
             }
           }
         }
