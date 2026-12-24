@@ -24,16 +24,9 @@
         16
       ],
       "faces": {
-        "up": {
-          "texture": "#top",
-          "cullface": "up"
-        },
         "down": {
           "texture": "#top",
           "cullface": "down"
-        },
-        "north": {
-          "texture": "#inner"
         },
         "south": {
           "texture": "#side",
@@ -77,10 +70,23 @@
         "down": {
           "texture": "#inner"
         },
-        "up": {
-          "texture": "#top",
-          "cullface": "up"
-        },
+        "north": {
+          "texture": "#inner"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        10
+      ],
+      "to": [
+        16,
+        14,
+        16
+      ],
+      "faces": {
         "north": {
           "texture": "#inner"
         }

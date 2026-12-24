@@ -3,7 +3,6 @@
 from pathlib import Path
 import itertools
 import json
-import shutil
 import sys
 import zipfile
 
@@ -167,18 +166,89 @@ def cell(mask, bottom, top, window=False):
     return elements + floor
 
 
+def dished_roof(root):
+    """Fit the cryogenic head inside a 1 px steel lip, leaving the moving hatch clear."""
+    import generate_cryogenic_tank as cryo
+    lines = ['mtllib roof.mtl']
+    index = 1
+
+    def polygon(points, material):
+        nonlocal index
+        # Tank section X/Y maps to tower X/-Z. The origin is the central roof cell.
+        local = [((x - 16) / 16, h / 16, (32 - y) / 16) for x, y, h in points]
+        lines.append('usemtl ' + material)
+        for x, y, z in local:
+            u = z if material == 'wall' and points[0][0] == points[1][0] else x
+            lines.append('v %.6f %.6f %.6f' % (x, y, z))
+            lines.append('vt %.6f %.6f' % ((u + 1) / 3, (z + 1) / 3 if material != 'wall' else y))
+        for i in range(1, len(points) - 1):
+            lines.append('f ' + ' '.join(f'{j}/{j}' for j in (index, index + i, index + i + 1)))
+        index += len(points)
+
+    low, high = HATCH
+    for points, _, material in cryo.head_faces(3, 14, 2, 1):
+        points = [(24 + (x - 24) * 23 / (24 - cryo.INSET),
+                   24 + (y - 24) * 23 / (24 - cryo.INSET), h) for x, y, h in points]
+        if material != 'crown':
+            polygon(points, material)
+            continue
+        for axis in (0, 1):
+            polygon(cryo.clip(points, axis, low, False), material)
+            polygon(cryo.clip(points, axis, high, True), material)
+            points = cryo.clip(cryo.clip(points, axis, low, True), axis, high, False)
+
+    corner = 24 - 23 * cryo.TAN
+    for points, material in [
+        ([(0, 0, 16), (48, 0, 16), (47, 1, 16), (1, 1, 16)], 'rim'),
+        ([(1, 1, 16), (47, 1, 16), (47, 1, 14), (1, 1, 14)], 'wall'),
+        ([(1, 1, 14), (corner, 1, 14), (1, corner, 14)], 'rim'),
+    ]:
+        for _ in range(4):
+            polygon(points, material)
+            points = [(48 - y, x, h) for x, y, h in points]
+
+    (root / 'roof.obj').write_text('\n'.join(lines) + '\n')
+    textures = {key: NS + 'block/cryogenic_tank/tank_' + value
+                for key, value in [('head', 'head'), ('rim', 'head_rim'), ('crown', 'head_crown'), ('wall', 'band')]}
+    (root / 'roof.mtl').write_text(''.join(f'newmtl {key}\nmap_Kd #{key}\n' for key in textures))
+    return {'parent': 'minecraft:block/block', 'loader': 'neoforge:obj', 'automatic_culling': False,
+            'flip_v': True, 'model': NS + 'models/block/reaction_tower/roof.obj', 'textures': textures}
+
+
 def reaction_tower():
     root = A / f'models/block/{REACTION}'
-    shutil.rmtree(root, ignore_errors=True)
+    root.mkdir(parents=True, exist_ok=True)
     multipart = []
+    generated = set()
     for mask in range(16):
         for bottom, top, window in itertools.product((False, True), repeat=3):
             used = mask if mask in SHAFT_MASKS else 15
             glazed = window and used in (NORTH, EAST, SOUTH, WEST)
             name = f'cell_{used}' + ('_window' if glazed else '') + ('_bottom' if bottom and used != 15 else '') + ('_top' if top and used != 15 else '')
-            if not (root / f'{name}.json').exists():
-                write(root / f'{name}.json', {'parent': 'minecraft:block/block', 'render_type': 'minecraft:cutout_mipped', 'textures': TEXTURES,
-                                              'elements': cell(used, bottom, top, glazed)})
+            if name not in generated:
+                generated.add(name)
+                elements = cell(used, bottom, top, glazed)
+                model = {'parent': 'minecraft:block/block', 'render_type': 'minecraft:cutout_mipped',
+                         'textures': TEXTURES, 'elements': elements}
+                if top and used != 15:
+                    # Trim inward faces at the underside of the dish, keeping the hatch jambs.
+                    for element in elements.copy():
+                        if element['to'][1] != 16:
+                            continue
+                        faces = element['faces']
+                        faces.pop('up', None)
+                        if element['from'][1] >= 16 - ROOF:
+                            continue
+                        inner = {side: faces.pop(side) for side in ('north', 'east', 'south', 'west')
+                                 if faces.get(side, {}).get('texture') == '#inner'}
+                        if inner:
+                            x, _, z = element['to']
+                            elements.append({'from': element['from'], 'to': [x, 16 - ROOF, z], 'faces': inner})
+                    if used == 0:
+                        roof = dished_roof(root)
+                        model = {'parent': 'minecraft:block/block', 'loader': 'neoforge:composite',
+                                 'textures': {'particle': TEXTURES['particle']}, 'children': {'body': model, 'roof': roof}}
+                write(root / f'{name}.json', model)
             when = {side: str(bool(mask & flag)).lower() for side, flag in (('north', NORTH), ('east', EAST), ('south', SOUTH), ('west', WEST))}
             when['bottom'] = str(bottom).lower()
             when['top'] = str(top).lower()
@@ -272,11 +342,14 @@ def hatch():
     faces = {'up': {'texture': '#top', 'uv': [0, 0, 16, 16]},
              'down': {'texture': '#inner', 'uv': [0, 0, 16, 16]},
              **{side: {'texture': '#top', 'uv': [0, 14, 16, 16]} for side in ('north', 'east', 'south', 'west')}}
-    write(A / f'models/block/{REACTION}/hatch.json', {
+    write(A / f'models/block/{REACTION}/flat_hatch.json', {
         'textures': {'top': NS + 'block/tank/reaction_tower_top', 'inner': NS + 'block/tank/reaction_tower_inner', 'particle': '#top'},
         'elements': [{'from': [lo, 16 - ROOF, lo], 'to': [hi, 16, hi], 'faces': faces}]})
+    write(A / f'models/block/{REACTION}/hatch.json', {
+        'parent': NS + f'block/{REACTION}/flat_hatch',
+        'textures': {'top': NS + 'block/cryogenic_tank/tank_head_crown'}})
     write(A / 'models/block/stirred_tank/parts/hatch.json', {
-        'parent': NS + f'block/{REACTION}/hatch',
+        'parent': NS + f'block/{REACTION}/flat_hatch',
         'textures': {'top': NS + 'block/tank/ammonia_separator_top', 'inner': NS + 'block/tank/ammonia_separator_inner'}})
 
 

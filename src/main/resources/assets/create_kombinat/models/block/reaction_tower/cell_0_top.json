@@ -1,15 +1,37 @@
 {
   "parent": "minecraft:block/block",
-  "render_type": "minecraft:cutout_mipped",
+  "loader": "neoforge:composite",
   "textures": {
-    "side": "create_kombinat:block/tank/reaction_tower",
-    "top": "create_kombinat:block/tank/reaction_tower_top",
-    "inner": "create_kombinat:block/reactor/steel",
-    "floor": "create_kombinat:block/reactor/steel",
-    "glass": "minecraft:block/glass",
-    "frame": "create_kombinat:block/reactor/silver/frame",
-    "bolt": "create_kombinat:block/reactor/steel",
     "particle": "create_kombinat:block/tank/reaction_tower"
   },
-  "elements": []
+  "children": {
+    "body": {
+      "parent": "minecraft:block/block",
+      "render_type": "minecraft:cutout_mipped",
+      "textures": {
+        "side": "create_kombinat:block/tank/reaction_tower",
+        "top": "create_kombinat:block/tank/reaction_tower_top",
+        "inner": "create_kombinat:block/reactor/steel",
+        "floor": "create_kombinat:block/reactor/steel",
+        "glass": "minecraft:block/glass",
+        "frame": "create_kombinat:block/reactor/silver/frame",
+        "bolt": "create_kombinat:block/reactor/steel",
+        "particle": "create_kombinat:block/tank/reaction_tower"
+      },
+      "elements": []
+    },
+    "roof": {
+      "parent": "minecraft:block/block",
+      "loader": "neoforge:obj",
+      "automatic_culling": false,
+      "flip_v": true,
+      "model": "create_kombinat:models/block/reaction_tower/roof.obj",
+      "textures": {
+        "head": "create_kombinat:block/cryogenic_tank/tank_head",
+        "rim": "create_kombinat:block/cryogenic_tank/tank_head_rim",
+        "crown": "create_kombinat:block/cryogenic_tank/tank_head_crown",
+        "wall": "create_kombinat:block/cryogenic_tank/tank_band"
+      }
+    }
+  }
 }
