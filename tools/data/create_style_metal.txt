@@ -65,9 +65,6 @@ atomics/src/main/resources/assets/create_kombinat/textures/block/reactor/rbmk/to
 atomics/src/main/resources/assets/create_kombinat/textures/block/turbine/high_pressure_blade.png
 atomics/src/main/resources/assets/create_kombinat/textures/block/turbine/low_pressure_casing.png
 atomics/src/main/resources/assets/create_kombinat/textures/block/turbine/rotor_disc.png
-src/main/resources/assets/create_kombinat/textures/block/ammonia_separator/cap.png
-src/main/resources/assets/create_kombinat/textures/block/ammonia_separator/frame.png
-src/main/resources/assets/create_kombinat/textures/block/ammonia_separator/shell.png
 src/main/resources/assets/create_kombinat/textures/block/chemical/fan_blade.png
 src/main/resources/assets/create_kombinat/textures/block/chemical/fan_deck_corner.png
 src/main/resources/assets/create_kombinat/textures/block/chemical/stainless.png

@@ -6,49 +6,50 @@ The stirred tank's shared cap sheet is owned by tools/data, independently of thi
 """
 from tower_decks import composite, deck, dished_head
 import math
-from statistics import median
-from pathlib import Path
 from PIL import Image
 from generate_plant_tank_assets import A, NS, write
 
 ID = 'ammonia_separator'
-ROOT = Path(__file__).resolve().parents[1]
 TEXTURES = {'shell': NS + f'block/{ID}/shell', 'cap': NS + f'block/{ID}/cap',
             'frame': NS + f'block/{ID}/frame', 'glass': NS + f'block/{ID}/glass',
             'recess': NS + f'block/{ID}/recess', 'particle': NS + f'block/{ID}/shell'}
 
 
 def textures():
-    source = Image.open(A / f'textures/block/tank/{ID}.png').convert('RGB')
-    samples = list(source.crop((3, 3, 13, 13)).getdata())
-    base = tuple(int(median(pixel[channel] for pixel in samples)) for channel in range(3))
-    palette = lambda d: tuple(max(0, min(255, c + d)) for c in base) + (255,)
+    from plant_steel import cladding, rolled, sheet
+
+    palette = cladding(-3, 0, 2)
+
+    def shell(x, y):
+        # Each 24 px octagon flat samples columns 3 through 12.
+        if x == 3:
+            return 6
+        if x == 12:
+            return 2
+        if x in (4, 11) and y in (2, 3, 12, 13):
+            return 8 if y in (2, 12) else 1
+        return rolled(x, y, '2346456665542345')
+
+    def frame(x, y):
+        # Paired collar edges and the smaller square port flanges.
+        if y in (0, 4, 11, 15):
+            return int(('2345676655544321' if y in (0, 4) else '1122333322222111')[x])
+        if x in (6, 9):
+            return 5 if x == 6 else 2
+        return rolled(x, y, '1234455554433221')
+
     folder = A / f'textures/block/{ID}'
     folder.mkdir(parents=True, exist_ok=True)
-    for kind in ('shell', 'cap', 'frame', 'glass', 'recess'):
-        image = Image.new('RGBA', (16, 16))
-        for y in range(16):
-            for x in range(16):
-                grain = (x * 3 + y * 7) % 3 - 1
-                value = palette(grain)
-                if kind == 'shell':
-                    if x == 0: value = palette(32)
-                    elif x == 15: value = palette(-35)
-                    elif x in (1, 14): value = palette(-14)
-                    elif x in (2, 13) and y in (2, 13): value = palette(53)
-                elif kind == 'cap':
-                    if min(x, y, 15-x, 15-y) == 0: value = palette(32 if x == 0 or y == 0 else -35)
-                elif kind == 'frame':
-                    value = palette(22 if y == 0 or x == 0 else -26 if y == 15 or x == 15 else -8)
-                elif kind == 'recess': value = palette(-58)
-                elif kind == 'glass':
-                    value = (0, 0, 0, 0)
-                    if (x, y) in ((7, 3), (7, 8), (7, 13), (8, 5), (8, 10)): value = (201, 227, 231, 255)
-                image.putpixel((x, y), value)
-        image.save(folder / f'{kind}.png')
-    shared = ROOT / 'tools/data/stirred_tank_cap_connected.png'
-    target = A / 'textures/block/stirred_tank/cap_connected.png'
-    target.write_bytes(shared.read_bytes())
+    sheet(f'{ID}/shell', 16, palette, shell)
+    sheet(f'{ID}/frame', 16, palette, frame)
+    sheet(f'{ID}/cap', 16, palette, lambda x, y: rolled(x, y, '2234455665544332'))
+    sheet(f'{ID}/recess', 16, [(34, 46, 55), (59, 82, 96), (85, 113, 125)],
+          lambda x, y: 0 if y in (1, 5, 10, 14) else 1 + int(x == 7))
+    glass = Image.new('RGBA', (16, 16))
+    for y in (3, 8, 13):
+        glass.putpixel((7, y), (214, 236, 240, 255))
+        glass.putpixel((8, y - 1), (151, 189, 203, 255))
+    glass.save(folder / 'glass.png')
 
 
 def box(lo, hi, texture, faces=('north', 'south', 'east', 'west', 'up', 'down'), angle=0):

@@ -46,7 +46,7 @@ def composite(path, model):
     tint = {
         'absorption_tower': (173, 177, 180),
         'fractionating_column': (182, 185, 185),
-        'ammonia_separator': (155, 156, 158),
+        'ammonia_separator': (184, 191, 195),
     }
     library = []
     for tex in materials:
