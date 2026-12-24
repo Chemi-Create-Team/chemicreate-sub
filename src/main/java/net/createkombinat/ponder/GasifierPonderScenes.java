@@ -18,9 +18,9 @@ public final class GasifierPonderScenes {
     public static void processing(SceneBuilder builder, SceneBuildingUtil util) {
         var scene = new CreateSceneBuilder(builder);
         scene.title("entrained_gasifier", PonderText.title(LANG + "title", "Steam gasifier"));
-        scene.configureBasePlate(0, 0, 11);
-        scene.scaleSceneView(.6f);
-        scene.setSceneOffsetY(-1);
+        scene.configureBasePlate(2, 2, 5);
+        scene.scaleSceneView(.48f);
+        scene.setSceneOffsetY(-3);
         scene.showBasePlate();
         var heater = new BlockPos(5, 1, 5);
         var controller = heater.above();

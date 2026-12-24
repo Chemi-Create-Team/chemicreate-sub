@@ -72,9 +72,8 @@ public final class ManufacturingPonderScenes {
             var input = recipe == null ? icon(process.feed() == null ? step.item() : process.feed())
                 : firstMaterial(recipe.items(), recipe.fluids());
             if (!input.isEmpty()) scene.overlay().showControls(util.vector().centerOf(local(process.input())), Pointing.DOWN, 85).withItem(input);
-            scene.overlay().showOutline(PonderPalette.INPUT, tutorial.id() + step.key(), util.select().position(local(process.input())), 150);
             int cycles = recipe == null ? 1 : recipe.cycles();
-            PonderText.caption(scene, null, tutorial.translation(step.key()) + (recipe == null ? "" : ".action"), 120);
+            PonderText.caption(scene, util.vector().centerOf(local(process.input())), tutorial.translation(step.key()) + (recipe == null ? "" : ".action"), 120, PonderPalette.INPUT);
             for (int cycle = 1; cycle < cycles; cycle++) {
                 var press = absolute(process, process.machine());
                 scene.world().modifyBlockEntity(press.below(2), DepotBlockEntity.class, depot -> depot.setHeldItem(recipe.intermediate().copy()));
@@ -85,13 +84,15 @@ public final class ManufacturingPonderScenes {
                 });
                 scene.idle(60);
             }
+            scene.overlay().showOutline(PonderPalette.BLUE, "processing", util.select().position(local(process.machine())), 25);
+            scene.idle(25);
             snapshot(scene, util, process, recipe, step.item(), true);
             var output = recipe == null ? icon(step.item()) : firstMaterial(recipe.products(), recipe.fluidProducts());
             if (!output.isEmpty()) scene.overlay().showControls(util.vector().centerOf(local(process.output())), Pointing.DOWN, 85).withItem(output);
-            scene.overlay().showOutline(PonderPalette.OUTPUT, tutorial.id() + step.key() + "_product", util.select().position(local(process.output())), 120);
+            if (recipe == null) scene.overlay().showOutline(PonderPalette.OUTPUT, tutorial.id() + step.key() + "_product", util.select().position(local(process.output())), 120);
             if (recipe != null)
-                PonderText.caption(scene, null, tutorial.translation(step.key()) + ".recipe", 110, recipe.inputDescription(), recipe.outputDescription());
-            else scene.idle(35);
+                PonderText.caption(scene, util.vector().centerOf(local(process.output())), tutorial.translation(step.key()) + ".recipe", 110, PonderPalette.OUTPUT, recipe.inputDescription(), recipe.outputDescription());
+            else scene.idle(85);
         }
         PonderText.lookAround(scene, 90);
         scene.idle(15);scene.markAsFinished();
@@ -113,7 +114,7 @@ public final class ManufacturingPonderScenes {
 
     private static void displayStorage(CreateSceneBuilder scene, SceneBuildingUtil util, BlockPos pos, FluidStack stack, Direction.Axis axis) {
         if (!stack.isEmpty() && net.createkombinat.transport.FluidHazards.of(stack).gas()) {
-            if (net.createkombinat.thermal.TankGrade.HOLDER.accepts(stack)) scene.world().setBlock(pos, net.createkombinat.registry.CEGasBell.TANK.get().defaultBlockState(), false);
+            if (net.createkombinat.thermal.TankGrade.LIQUID.accepts(stack)) scene.world().setBlock(pos, com.simibubi.create.AllBlocks.FLUID_TANK.getDefaultState(), false);
             else {
                 var state = CETransport.STAINLESS_PIPE.get().defaultBlockState();
                 for (var side : Direction.values()) state = state.setValue(com.simibubi.create.content.fluids.pipes.FluidPipeBlock.PROPERTY_BY_DIRECTION.get(side), side.getAxis() == axis);

@@ -136,12 +136,12 @@ def paginateLang = { File sourceDir, File outputDir ->
     def pages = [:]
     languages.each { lang ->
         pages[lang] = [:]
-        strings[lang].findAll { key, value -> key.startsWith(prefix) && !key.endsWith('.title') }.each { key, value ->
+        strings[lang].findAll { key, value -> key.startsWith(prefix) && !key.contains('.lesson_pages.') && !key.endsWith('.title') }.each { key, value ->
             def text = value.replace('%%', '％').replaceAll(/%(?!%|(?:\d+\$)?(?:\d+(?:\.\d+)?)?[sdf])/, '％')
             strings[lang][key] = text
             int argument = 0
             text = text.replaceAll(/%([sdf])/) { whole, type -> '%' + (++argument) + '$' + type }
-            int limit = lang == 'en_us' ? 150 : 68
+            int limit = lang == 'en_us' ? 108 : 48
             def chunks = []
             def current = ''
             text.split(/(?<=[。！？；;])\s*|(?<=[.!?])\s+/).each { sentence ->
@@ -154,7 +154,7 @@ def paginateLang = { File sourceDir, File outputDir ->
                     chunks.add(fragment)
                     remaining = remaining.substring(cut).trim()
                 }
-                if (current && current.length() + remaining.length() + 1 > limit) { chunks.add(current); current = '' }
+                if (current && (current.length() >= limit / 2 || current.length() + remaining.length() + 1 > limit)) { chunks.add(current); current = '' }
                 current += (current && lang == 'en_us' ? ' ' : '') + remaining
             }
             if (current) chunks.add(current)

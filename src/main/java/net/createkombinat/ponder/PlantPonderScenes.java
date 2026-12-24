@@ -55,8 +55,13 @@ public final class PlantPonderScenes {
         var scene = new CreateSceneBuilder(builder);
         scene.title("plant_" + tutorial.id(), PonderText.title(tutorial.translation("title"), tutorial.id()));
         int size=tutorial.size()==null ? 7 : tutorial.size();
-        scene.configureBasePlate(0, 0, size);
-        scene.scaleSceneView(tutorial.scale() == null ? .65f : tutorial.scale());
+        switch (tutorial.id()) {
+            case "toxic_gas" -> scene.configureBasePlate(1, 0, 5);
+            case "create_boiler_steam" -> scene.configureBasePlate(1, 2, 5);
+            case "gas_pipes", "battery_bank", "iron_handling", "open_tank_size_4", "open_tank_size_5" -> scene.configureBasePlate(1, 1, 5);
+            default -> scene.configureBasePlate(0, 0, size);
+        }
+        scene.scaleSceneView(scene.getScene().getBasePlateSize() == 5 ? .95f : tutorial.scale() == null ? .65f : tutorial.scale());
         scene.showBasePlate();
         int height=tutorial.height()==null ? 7 : tutorial.height();
         var factory = util.select().fromTo(0, 1, 0, size-1, height-1, size-1);
@@ -100,7 +105,7 @@ public final class PlantPonderScenes {
                     scene.effects().simpleParticleEmitter(net.minecraft.core.particles.ParticleTypes.CAMPFIRE_COSY_SMOKE, new Vec3(0, .05, 0)), 1, 120);
             boolean last = step == tutorial.steps().getLast();
             var palette = last ? PonderPalette.OUTPUT : step.wrench() != null || step.use() != null ? PonderPalette.BLUE : PonderPalette.INPUT;
-            scene.overlay().showOutline(palette, tutorial.id() + "_" + step.key(), util.select().position(target), 120);
+
             if (Boolean.TRUE.equals(step.wrench())) scene.overlay().showControls(util.vector().centerOf(target),net.createmod.catnip.math.Pointing.DOWN,100).rightClick().withItem(com.simibubi.create.AllItems.WRENCH.asStack());
             if (step.use() != null) {
                 boolean reverseBattery = tutorial.id().equals("battery_bank") && step.key().equals("step_3");
@@ -114,7 +119,7 @@ public final class PlantPonderScenes {
                 var stack = new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse(step.item())));
                 scene.world().createItemEntity(Vec3.atCenterOf(target).add(0, 1, 0), new Vec3(0, .04, 0), stack);
             }
-            PonderText.caption(scene, util.vector().centerOf(target), tutorial.translation(step.key()), 120);
+            PonderText.caption(scene, util.vector().centerOf(target), tutorial.translation(step.key()), 120, palette);
         }
         if (!tutorial.id().startsWith("module_cooling")) PonderText.lookAround(scene, 90);
         scene.markAsFinished();

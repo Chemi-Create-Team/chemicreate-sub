@@ -17,7 +17,7 @@ public final class VaultHatchPonderScenes {
     public static void hatch(SceneBuilder builder, SceneBuildingUtil util) {
         CreateSceneBuilder scene = new CreateSceneBuilder(builder);
         scene.title("vault_hatch", PonderText.title(LANG + "title", "Item vault hatch"));
-        scene.configureBasePlate(0, 0, 7);
+        scene.configureBasePlate(1, 1, 5);
         scene.showBasePlate();
         var controller = util.grid().at(2, 1, 3);
         for (int x = 2; x <= 4; x++) {

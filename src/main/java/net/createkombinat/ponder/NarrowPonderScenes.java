@@ -22,7 +22,7 @@ public final class NarrowPonderScenes {
     public static void lanes(SceneBuilder builder, SceneBuildingUtil util) {
         var scene = new CreateSceneBuilder(builder);
         scene.title("narrow_lanes", PonderText.title(LANG + "title", "Placing and removing narrow lanes"));
-        scene.configureBasePlate(0, 0, 7);
+        scene.configureBasePlate(1, 1, 5);
         scene.showBasePlate();
         var horizontal = new BlockPos(3, 1, 3);
         var vertical = horizontal.east(2);
@@ -66,6 +66,30 @@ public final class NarrowPonderScenes {
         scene.idle(20);
         scene.world().modifyBlockEntityNBT(selection, NarrowBE.class, tag -> tag.put("Lane1", lane(1, Direction.Axis.Z, true)));
         PonderText.caption(scene, pump, LANG + "add", 100);
+        scene.overlay().showControls(pump, Pointing.DOWN, 40).leftClick();
+        scene.idle(20);
+        scene.world().modifyBlockEntityNBT(selection, NarrowBE.class, tag -> tag.remove("Lane1"));
+        PonderText.caption(scene, pump, LANG + "break", 100);
+        scene.world().setBlock(horizontal, Blocks.AIR.defaultBlockState(), false);
+        PonderText.caption(scene, util.vector().centerOf(horizontal), LANG + "last", 80);
+        scene.markAsFinished();
+    }
+
+    public static void drive(SceneBuilder builder, SceneBuildingUtil util) {
+        var scene = new CreateSceneBuilder(builder);
+        scene.title("narrow_drive", PonderText.title(LANG + "drive_title", "Driving narrow pumps"));
+        PonderText.startYaw(scene, -18);
+        scene.configureBasePlate(1, 1, 5);
+        scene.showBasePlate();
+        var horizontal = new BlockPos(3, 1, 3);
+        var selection = util.select().position(horizontal);
+        scene.world().setBlock(horizontal, NarrowRegistry.BLOCK.get().defaultBlockState().setValue(NarrowBlock.AXIS, Direction.Axis.Z), false);
+        scene.world().modifyBlockEntityNBT(selection, NarrowBE.class, tag -> {
+            tag.putBoolean("HalfCells", true);
+            tag.put("Lane1", lane(1, Direction.Axis.Z, true));
+        });
+        scene.world().showSection(selection, Direction.DOWN);
+        scene.idle(15);
         var west = horizontal.west();
         var east = horizontal.east();
         var shaft = com.simibubi.create.AllBlocks.SHAFT.getDefaultState().setValue(NarrowBlock.AXIS, Direction.Axis.Z);
@@ -97,17 +121,6 @@ public final class NarrowPonderScenes {
         scene.world().setBlock(east, Blocks.AIR.defaultBlockState(), false);
         scene.world().setBlock(east.north(), Blocks.AIR.defaultBlockState(), false);
         PonderText.caption(scene, util.vector().centerOf(horizontal), LANG + "diagonal", 100);
-        scene.world().modifyBlockEntityNBT(selection, NarrowBE.class, tag -> {
-            tag.put("Lane0", lane(0, Direction.Axis.Z, false));
-            tag.put("Lane1", lane(1, Direction.Axis.Z, true));
-            tag.remove("Lane3");
-        });
-        scene.overlay().showControls(pump, Pointing.DOWN, 40).leftClick();
-        scene.idle(20);
-        scene.world().modifyBlockEntityNBT(selection, NarrowBE.class, tag -> tag.remove("Lane1"));
-        PonderText.caption(scene, pump, LANG + "break", 100);
-        scene.world().setBlock(horizontal, Blocks.AIR.defaultBlockState(), false);
-        PonderText.caption(scene, util.vector().centerOf(horizontal), LANG + "last", 80);
         scene.markAsFinished();
     }
 

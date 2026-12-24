@@ -110,7 +110,7 @@ def simple_units():
     for y in range(1, 7): ring(scene, 5, y, 5)
     pipe(scene, 7, 1, 5, 'east', 'west')
     motor_pump(scene, 8, 1, 5, 'west')
-    scene.block(9, 1, 5, NS + 'gas_holder', axis='x', bottom='true', top='true', shape='plain')
+    scene.block(9, 1, 5, 'create:fluid_tank', bottom='true', top='true', shape='window')
     pipe(scene, 3, 1, 5, 'east', 'west')
     motor_pump(scene, 2, 1, 5, 'west')
     scene.block(1, 1, 5, 'create:fluid_tank', bottom='true', top='true', shape='window')

@@ -56,6 +56,7 @@ public class ElectrolysisPonderPlugin implements PonderPlugin {
         helper.forComponents(liquidContainers.toArray(ResourceLocation[]::new))
             .addStoryBoard("plant/world_liquids", WorldLiquidsPonderScenes::liquids);
         for (var tutorial : PlantTutorialCatalog.all()) if (tutorial.family() == null) {
+            if (tutorial.id().startsWith("open_tank_size_") && !java.util.Set.of("open_tank_size_4", "open_tank_size_5", "open_tank_size_32").contains(tutorial.id())) continue;
             helper.forComponents(tutorial.components().stream().map(name -> name.contains(":") ? ResourceLocation.parse(name) : CreateKombinat.location(name)).toArray(ResourceLocation[]::new))
                 .addStoryBoard(tutorial.storyboard(), (scene, util) -> PlantPonderScenes.show(scene, util, tutorial));
         }
@@ -112,7 +113,8 @@ public class ElectrolysisPonderPlugin implements PonderPlugin {
         helper.forComponents(CreateKombinat.location("flare_tip"),CreateKombinat.location("stainless_steel_pipe"))
             .addStoryBoard("plant/flare_stack",FlarePonderScenes::flare);
         helper.forComponents(CreateKombinat.location("narrow_pipe"), CreateKombinat.location("narrow_pump"))
-            .addStoryBoard("plant/material_pump", NarrowPonderScenes::lanes);
+            .addStoryBoard("plant/material_pump", NarrowPonderScenes::lanes)
+            .addStoryBoard("plant/material_pump", NarrowPonderScenes::drive);
         helper.forComponents(CreateKombinat.location("stainless_steel_straight_pipe"))
             .addStoryBoard("plant/material_pump", StainlessStraightPipePonderScenes::straight);
         helper.forComponents(CreateKombinat.location("smart_control_pipe"))

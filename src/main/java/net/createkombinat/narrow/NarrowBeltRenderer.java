@@ -17,7 +17,8 @@ import org.joml.Vector2f;
 
 final class NarrowBeltRenderer {
     private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath("create", "textures/block/belt_scroll.png");
-    private static final float RADIUS = 3.25f;
+    private record Track(List<Vector2f> outer, List<Vector2f> inner) {}
+    private static final Track[] TRACKS = new Track[32];
 
     private NarrowBeltRenderer() {}
 
@@ -73,19 +74,38 @@ final class NarrowBeltRenderer {
 
     private static void loop(PoseStack ms, VertexConsumer vc, Axis axis, int side, int mask,
                              float depth, float phase, int light, int overlay) {
-        var centers = new ArrayList<Vector2f>();
-        centers.add(new Vector2f(side == 0 ? -8 : 24, 8));
-        for (int q = 0; q < 4; q++)
-            if ((mask & 1 << q) != 0) centers.add(new Vector2f((q & 1) == 0 ? 4 : 12, (q & 2) == 0 ? 4 : 12));
-        if (centers.size() == 3) {
-            var a = centers.get(0);
-            var b = centers.get(1);
-            var c = centers.get(2);
-            if ((b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x) < 0) {
-                centers.set(1,c);
-                centers.set(2,b);
-            }
+        int key = side * 16 + mask;
+        Track track = TRACKS[key];
+        if (track == null) TRACKS[key] = track = track(side, mask);
+        strip(ms, vc, axis, track.outer(), track.inner(), depth, phase, light, overlay);
+    }
+
+    // Wrap the square pump housings and round driver together, with clearance at the corners.
+    private static Track track(int side, int mask) {
+        var points = new ArrayList<Vector2f>();
+        for (int i = 0; i < 16; i++) {
+            double angle = Math.PI * i / 8;
+            points.add(new Vector2f((side == 0 ? -8 : 24) + 3.3f*(float)Math.cos(angle), 8 + 3.3f*(float)Math.sin(angle)));
         }
+        for (int q = 0; q < 4; q++) {
+            if ((mask & 1 << q) == 0) continue;
+            for (int i = 0; i < 4; i++)
+                points.add(new Vector2f(((q & 1) == 0 ? 4 : 12) + ((i & 1) == 0 ? -3.1f : 3.1f),
+                    ((q & 2) == 0 ? 4 : 12) + ((i & 2) == 0 ? -3.1f : 3.1f)));
+        }
+        var centers = new ArrayList<Vector2f>();
+        var first = points.stream().min(java.util.Comparator.comparingDouble(v -> v.x)).orElseThrow();
+        var pivot = first;
+        do {
+            centers.add(pivot);
+            var next = points.get(0);
+            for (var candidate : points) {
+                float cross = (next.x-pivot.x)*(candidate.y-pivot.y) - (next.y-pivot.y)*(candidate.x-pivot.x);
+                if (cross < 0 || cross == 0 && pivot.distanceSquared(candidate) > pivot.distanceSquared(next))
+                    next = candidate;
+            }
+            pivot = next;
+        } while (pivot != first);
         var path = new ArrayList<Vector2f>();
         var inner = new ArrayList<Vector2f>();
         for (int i = 0; i < centers.size(); i++) {
@@ -95,13 +115,13 @@ final class NarrowBeltRenderer {
             double start = Math.atan2(p.y-prev.y,p.x-prev.x)-Math.PI/2;
             double end = Math.atan2(next.y-p.y,next.x-p.x)-Math.PI/2;
             while (end <= start) end += Math.PI*2;
-            for (int j = 0; j <= 8; j++) {
-                double angle = start + (end-start)*j/8;
-                inner.add(new Vector2f(p.x+(RADIUS-.8f)*(float)Math.cos(angle),p.y+(RADIUS-.8f)*(float)Math.sin(angle)));
-                path.add(new Vector2f(p.x+RADIUS*(float)Math.cos(angle),p.y+RADIUS*(float)Math.sin(angle)));
+            for (int j = 0; j <= 3; j++) {
+                double angle = start + (end-start)*j/3;
+                inner.add(new Vector2f(p.x+.22f*(float)Math.cos(angle),p.y+.22f*(float)Math.sin(angle)));
+                path.add(new Vector2f(p.x+.86f*(float)Math.cos(angle),p.y+.86f*(float)Math.sin(angle)));
             }
         }
-        strip(ms, vc, axis, path, inner, depth, phase, light, overlay);
+        return new Track(path, inner);
     }
 
     private static void strip(PoseStack ms, VertexConsumer vc, Axis axis, List<Vector2f> path, List<Vector2f> inner,

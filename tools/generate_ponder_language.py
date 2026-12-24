@@ -21,6 +21,8 @@ HEADERS.update({scene: scene + '.title' for scene in ('agricultural_sprayer_bear
 HEADERS['stainless_casting'] = 'stainless_casting.title'
 HEADERS['forced_draft_cooler'] = 'forced_draft_cooler.title'
 HEADERS['reciprocating_compressor'] = 'reciprocating_compressor.title'
+HEADERS['narrow_lanes'] = 'narrow_lanes.title'
+HEADERS['narrow_drive'] = 'narrow_lanes.drive_title'
 HEADERS['centrifugal_compressor'] = 'centrifugal_compressor.title'
 HEADERS['centrifugal_expansion'] = 'centrifugal_expansion.title'
 HEADERS['stainless_straight_pipe'] = 'stainless_straight_pipe.title'

@@ -61,7 +61,7 @@ public final class StirredTankPonderScenes {
     public static void vessel(SceneBuilder builder, SceneBuildingUtil util) {
         CreateSceneBuilder scene = new CreateSceneBuilder(builder);
         scene.title("stirred_tank_vessel", PonderText.title(LANG + "title", "Stirred tank"));
-        scene.configureBasePlate(0, 0, 6);
+        scene.configureBasePlate(1, 0, 5);
         scene.showBasePlate();
         // Create joins the cells on placement; the drawn vessel is given the controller data that joining would write.
         BlockPos controller = util.grid().at(1, 1, 1);
@@ -113,7 +113,7 @@ public final class StirredTankPonderScenes {
     public static void reactions(SceneBuilder builder, SceneBuildingUtil util) {
         CreateSceneBuilder scene = new CreateSceneBuilder(builder);
         scene.title("continuous_reactions", PonderText.title(REACTION_LANG + "title", "Heated gas mixtures react"));
-        scene.configureBasePlate(0, 0, 6);
+        scene.configureBasePlate(1, 0, 5);
         scene.showBasePlate();
         BlockPos controller = util.grid().at(1, 1, 1);
         for (int x = 0; x < 3; x++) for (int z = 0; z < 3; z++) {
@@ -138,7 +138,7 @@ public final class StirredTankPonderScenes {
     public static void compactVessel(SceneBuilder builder, SceneBuildingUtil util) {
         CreateSceneBuilder scene = new CreateSceneBuilder(builder);
         scene.title("stirred_tank_vessel_2x2", PonderText.title(COMPACT_LANG + "title", "Stacking a storage-only 2x2 vessel"));
-        scene.configureBasePlate(0, 0, 6);
+        scene.configureBasePlate(0, 0, 5);
         scene.showBasePlate();
         BlockPos controller = util.grid().at(1, 1, 1), top = controller.above();
         Selection lower = util.select().fromTo(1, 1, 1, 2, 1, 2), upper = util.select().fromTo(1, 2, 1, 2, 2, 2);
@@ -175,8 +175,8 @@ public final class StirredTankPonderScenes {
     public static void internals(SceneBuilder builder, SceneBuildingUtil util) {
         CreateSceneBuilder scene = new CreateSceneBuilder(builder);
         scene.title("vessel_internals", PonderText.title(INTERNAL_LANG + "title", "Stirred tank"));
-        scene.configureBasePlate(0, 0, 9);
-        scene.scaleSceneView(1.1f);
+        scene.configureBasePlate(2, 2, 5);
+        scene.scaleSceneView(.70f);
         scene.showBasePlate();
         BlockPos stirrer = util.grid().at(4, 4, 4), cog = stirrer.north(), top = stirrer.below();
         var origin = util.grid().at(3, 2, 3);

@@ -69,7 +69,7 @@ def move_drives(path):
         put((x, y, z), casing)
         put((x, y, z - 1), casing)
         if y == 1:
-            put((x, 0, z - 1), Compound({'Name': String('minecraft:smooth_stone')}))
+            put((x, 0, z - 1), Compound({'Name': String('minecraft:snow_block' if (x + z - 1) % 2 else 'minecraft:white_concrete')}))
         structure['size'][1] = Int(max(int(structure['size'][1]), top + 2))
         modified = True
 

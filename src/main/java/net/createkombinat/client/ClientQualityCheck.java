@@ -145,6 +145,16 @@ public final class ClientQualityCheck {
         if (phase==2 && mc.getOverlay()!=null) { ticks=0;return; }
         if (phase==2 && Boolean.getBoolean("kombinat.separatorDrumClientCheck") && mc.screen instanceof PonderUI ui) ui.coolDownAfterSkip();
         if ((phase==2 || phase==3) && Boolean.getBoolean("kombinat.wetProcessingClientCheck") && mc.screen instanceof PonderUI ui) ui.coolDownAfterSkip();
+        if (phase==2 && ++ticks>=Integer.getInteger("kombinat.clientQualityWait",12)) {
+            try {
+                verifyTargetState(mc);
+                for (var check:ADDON_PONDER_CHECKS) check.run(mc,TARGETS[target]);
+                if (!Boolean.getBoolean("kombinat.clientQualitySkipScreenshots"))
+                    Screenshot.grab(mc.gameDirectory,"quality-"+LANGUAGES[0]+"-"+target+".png",mc.getMainRenderTarget(),message->{});
+                if (++target==TARGETS.length) complete(mc);
+                else show(mc);
+            } catch (Exception error) { fail(mc,error); }
+        }
     }
     private static void complete(Minecraft mc) {
         phase=3;

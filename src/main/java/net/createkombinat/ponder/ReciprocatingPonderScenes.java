@@ -21,8 +21,8 @@ public final class ReciprocatingPonderScenes {
     public static void compressor(SceneBuilder builder, SceneBuildingUtil util) {
         CreateSceneBuilder scene = new CreateSceneBuilder(builder);
         scene.title("reciprocating_compressor", PonderText.title(LANG + "title", "Reciprocating compressor"));
-        scene.configureBasePlate(0, 0, 11);
-        scene.scaleSceneView(.9f);
+        scene.configureBasePlate(3, 3, 5);
+        scene.scaleSceneView(.78f);
         scene.showBasePlate();
         var target = util.grid().at(5, 3, 4);
         var machine = util.select().fromTo(target.west(2), target.east(2));

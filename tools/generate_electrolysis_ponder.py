@@ -36,7 +36,7 @@ def unit(length=4, width=11, origin=(4, 2, 4)):
     for px, facing in ((x - 1, 'west'), (x + 1, 'east')):
         pipe(s, px, y, zz, 'east', 'west')
         pump(s, px - 1 if facing == 'west' else px + 1, y, zz, facing)
-        s.block(px - 2 if facing == 'west' else px + 2, y, zz, NS + 'gas_holder', bottom='true', top='true', shape='plain')
+        s.block(px - 2 if facing == 'west' else px + 2, y, zz, 'create:fluid_tank', bottom='true', top='true', shape='window')
     end = z + length
     pipe(s, x, y, end, 'north', 'south');s.pump(x, y, end + 1, 'south')
     s.block(x + 1, y, end + 1, 'create:cogwheel', axis='z', waterlogged='false');s.block(x + 1, y, end + 2, 'create:creative_motor', facing='north')

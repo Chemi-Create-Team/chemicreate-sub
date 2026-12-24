@@ -218,7 +218,7 @@ public final class InstrumentPonderScenes {
         current = util;
         var scene = new CreateSceneBuilder(builder);
         scene.title(id, PonderText.title(lang + "title", id));
-        scene.configureBasePlate(0, 0, 7);
+        scene.configureBasePlate(1, 1, 5);
         scene.scaleSceneView(.8f);
         PonderText.startYaw(scene, -35);
         scene.showBasePlate();

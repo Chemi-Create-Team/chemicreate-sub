@@ -47,6 +47,8 @@ class Structure:
         self.blocks[self.positions[(block_x, block_y, block_z)]] = self.encode(block_x, block_y, block_z, name, nbt, properties)
 
     def encode(self, block_x, block_y, block_z, name, nbt, properties):
+        if block_y == 0 and name in ("minecraft:smooth_stone", "minecraft:polished_andesite"):
+            name = "minecraft:snow_block" if (block_x + block_z) % 2 else "minecraft:white_concrete"
         key = name, tuple(sorted(properties.items()))
         if key not in self.states:
             self.states.append(key)

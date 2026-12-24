@@ -6,6 +6,8 @@ import net.createmod.ponder.api.registration.SharedTextRegistrationHelper;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.core.Direction;
+import net.minecraft.core.BlockPos;
+import net.createmod.ponder.api.PonderPalette;
 import net.minecraft.world.phys.Vec3;
 import net.createmod.ponder.api.scene.SceneBuilder;
 import net.createmod.ponder.api.scene.SceneBuildingUtil;
@@ -27,6 +29,10 @@ public final class PonderText {
     }
 
     public static void caption(SceneBuilder scene, Vec3 target, String authorKey, int ticks, Object... arguments) {
+        caption(scene, target, authorKey, ticks, PonderPalette.BLUE, arguments);
+    }
+
+    public static void caption(SceneBuilder scene, Vec3 target, String authorKey, int ticks, PonderPalette palette, Object... arguments) {
         String shared = SHARED_PREFIX + key(authorKey).getPath();
         int count = I18n.exists(shared + ".lesson_pages.count") ? Integer.parseInt(I18n.get(shared + ".lesson_pages.count")) : 1;
         for (int page = 0; page < count; page++) {
@@ -34,9 +40,15 @@ public final class PonderText {
             String text = I18n.get(SHARED_PREFIX + key(selected).getPath(), arguments);
             int readingTime = 35 + text.codePoints().map(point -> point > 255 ? 2 : 1).sum();
             int duration = Math.max(Math.max(70, ticks / count), Math.min(220, readingTime));
+            if (target != null) {
+                var focus = scene.getScene().getSceneBuildingUtil().select().position(BlockPos.containing(target.add(0, -1e-5, 0)));
+                scene.overlay().showOutline(palette, "lesson_focus", focus, duration);
+                if (page == 0) scene.idle(6);
+            }
             var window = scene.overlay().showText(duration).sharedText(key(selected), arguments);
             if (target == null) window.independent(40); else window.pointAt(target);
-            window.placeNearTarget().attachKeyFrame();
+            window.placeNearTarget();
+            if (page == 0) window.attachKeyFrame();
             scene.idle(duration + 12);
         }
     }
@@ -44,7 +56,7 @@ public final class PonderText {
     public static void build(SceneBuilder scene, SceneBuildingUtil util, int x0, int y0, int z0, int x1, int y1, int z1, Direction direction) {
         for (int y = Math.min(y0, y1); y <= Math.max(y0, y1); y++) {
             scene.world().showSection(util.select().fromTo(x0, y, z0, x1, y, z1), direction);
-            scene.idle(4);
+            scene.idle(Math.abs(y1-y0) > 6 ? 4 : 9);
         }
     }
 

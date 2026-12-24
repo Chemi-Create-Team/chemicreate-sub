@@ -16,7 +16,7 @@ s.pump(4, 3, 4, 'up')
 s.block(4, 4, 4, 'create:fluid_pipe', down='true', west='true', north='false', south='false', up='false', east='false', waterlogged='false')
 for x in (2, 3):
     s.block(x, 4, 4, 'create:fluid_pipe', east='true', west='true', north='false', south='false', up='false', down='false', waterlogged='false')
-s.block(1, 4, 4, NS + 'gas_holder', axis='x', bottom='true', top='true', shape='plain')
+s.block(1, 4, 4, 'create:fluid_tank', bottom='true', top='true', shape='window')
 s.save(IDENT)
 (A / f'ponder/plant/{IDENT}.nbt').write_bytes((OUT / f'{IDENT}.nbt').read_bytes())
 (OUT / f'{IDENT}.nbt').unlink()

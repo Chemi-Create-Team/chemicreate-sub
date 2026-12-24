@@ -1470,9 +1470,9 @@
     "zh_cn": "耐压罐储存最高高温、高压的液体，拒绝气体和腐蚀性流体。"
   },
   "guide.tank_materials.step_5": {
-    "en_us": "Store gases only in the telescoping gas holder. Liquid tanks also take gas, but it wears them. Dedicated machine gas ports still accept their process gases.",
-    "ja_jp": "気体の保管は伸縮式ガスホルダーだけです。液体タンクにも気体は入りますが、定格外なので傷みます。処理設備の専用気体入口は使えます。",
-    "zh_cn": "气体只能储存在伸缩式储气柜中。包括不锈钢、耐压及低温罐在内的液体罐拒收气体，工艺专用气体入口仍可使用。"
+    "en_us": "Create and iron tanks accept gases up to 2 bar. Check temperature and corrosion limits too.",
+    "ja_jp": "Createのタンクと鉄のタンクには2 barまでの気体を入れられます。温度と耐食性も確認しましょう。",
+    "zh_cn": "机械动力的储罐和铁储罐可储存不超过 2 bar 的气体。请同时检查温度和耐腐蚀性。"
   },
   "guide.tank_materials.step_6": {
     "en_us": "The gas holder takes gas at about 1.02 bar: about its own volume at ambient, less when the gas is hot.",

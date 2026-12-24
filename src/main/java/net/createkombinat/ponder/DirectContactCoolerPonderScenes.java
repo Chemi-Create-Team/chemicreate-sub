@@ -19,7 +19,7 @@ public final class DirectContactCoolerPonderScenes {
     public static void cooler(SceneBuilder builder, SceneBuildingUtil util) {
         CreateSceneBuilder scene = new CreateSceneBuilder(builder);
         scene.title("direct_contact_cooler", PonderText.title(LANG + "title", "Direct Contact Cooler"));
-        scene.configureBasePlate(0, 0, 7);
+        scene.configureBasePlate(1, 1, 5);
         scene.scaleSceneView(.8f);
         scene.showBasePlate();
         BlockPos base = util.grid().at(3, 1, 3);

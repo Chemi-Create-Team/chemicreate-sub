@@ -25,7 +25,7 @@ public final class AmmoniaSeparatorPonderScenes {
     public static void separator(SceneBuilder builder, SceneBuildingUtil util) {
         CreateSceneBuilder scene = new CreateSceneBuilder(builder);
         scene.title("ammonia_separator", PonderText.title(LANG + "title", "Gas-liquid separator"));
-        scene.configureBasePlate(0, 0, 7);
+        scene.configureBasePlate(2, 0, 5);
         scene.scaleSceneView(.75f);
         scene.showBasePlate();
         BlockPos controller = util.grid().at(2, 2, 2);

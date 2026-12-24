@@ -22,8 +22,8 @@ public final class TurbomachinePonderScenes {
     public static void compressor(SceneBuilder builder, SceneBuildingUtil util) {
         CreateSceneBuilder scene = new CreateSceneBuilder(builder);
         scene.title("centrifugal_compressor", PonderText.title(COMPRESSOR + "title", "Centrifugal gas compressor"));
-        scene.configureBasePlate(0, 0, 11);
-        scene.scaleSceneView(.9f);
+        scene.configureBasePlate(3, 3, 5);
+        scene.scaleSceneView(.78f);
         scene.showBasePlate();
         var centre = util.grid().at(5, 2, 5);
         var machine = util.select().fromTo(4, 1, 5, 6, 3, 5);
@@ -75,8 +75,8 @@ public final class TurbomachinePonderScenes {
     public static void turbine(SceneBuilder builder, SceneBuildingUtil util) {
         CreateSceneBuilder scene = new CreateSceneBuilder(builder);
         scene.title("centrifugal_expansion", PonderText.title(TURBINE + "title", "Centrifugal compressor: expansion and recovery"));
-        scene.configureBasePlate(0, 0, 11);
-        scene.scaleSceneView(.9f);
+        scene.configureBasePlate(3, 3, 5);
+        scene.scaleSceneView(.78f);
         scene.showBasePlate();
         var centre = util.grid().at(5, 2, 5);
         var machine = util.select().fromTo(4, 1, 5, 6, 3, 5);
