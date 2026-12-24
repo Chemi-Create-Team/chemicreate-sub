@@ -11,7 +11,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 /**
- * The ladder drawn on the west wall of a distillation column, in the south-most cell of that wall on every section but the base, and the one up
+ * The ladder drawn on the west wall of a distillation column, in the south-most cell of that wall on every section, and the one up
  * the left wall of a stirred tank or reaction tower. Each is climbed from the block beside it, so the climbing check asks the wall.
  */
 public final class ColumnLadder {
@@ -42,7 +42,6 @@ public final class ColumnLadder {
             if (!level.hasChunkAt(wall)) continue;
             BlockState state = level.getBlockState(wall);
             if (state.getBlock() instanceof FractionatingColumnBlock
-                && state.getValue(FractionatingColumnBlock.SECTION) != FractionatingColumnBlock.Section.BASE
                 && state.getValue(FractionatingColumnBlock.CELL) == (state.getValue(FractionatingColumnBlock.WIDTH) - 1) * 3
                 && x > wall.getX() - 1.25) return true;  // the ladder's outer face is 13/16 out, a player 0.3 wide; a little slack
         }

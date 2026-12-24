@@ -8,9 +8,11 @@
   "children": {
     "walls": {
       "parent": "minecraft:block/block",
+      "render_type": "minecraft:cutout_mipped",
       "textures": {
         "frame": "create_kombinat:block/fractionating_column/frame",
         "plate": "create_kombinat:block/fractionating_column/plate",
+        "ladder": "create:block/ladder_andesite",
         "particle": "create_kombinat:block/fractionating_column/steel",
         "head": "create_kombinat:block/cryogenic_tank/tank_head",
         "rim": "create_kombinat:block/cryogenic_tank/tank_head_rim",
@@ -459,6 +461,44 @@
             "axis": "y",
             "angle": -45,
             "rescale": false
+          }
+        },
+        {
+          "from": [
+            -13.1,
+            0,
+            2
+          ],
+          "to": [
+            -13.1,
+            16,
+            14
+          ],
+          "faces": {
+            "west": {
+              "uv": [
+                2,
+                0,
+                14,
+                16
+              ],
+              "texture": "#ladder",
+              "neoforge_data": {
+                "color": "ffe2e5ff"
+              }
+            },
+            "east": {
+              "uv": [
+                14,
+                0,
+                2,
+                16
+              ],
+              "texture": "#ladder",
+              "neoforge_data": {
+                "color": "ffe2e5ff"
+              }
+            }
           }
         }
       ]
