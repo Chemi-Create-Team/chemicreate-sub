@@ -26,6 +26,7 @@ def sentence_ends(text):
  return ends
 
 def valid_format(key,value):
+ if key in (SHARED+"transfer.product", SHARED+"transfer.product.lesson_pages.0"):return value.count("%s")==1 and "%" not in value.replace("%s","")
  if key.endswith('.recipe'):return key.removesuffix('.recipe') in recipes and value.count('%s')==2 and value.count('\n')==1
  if key in recipes:return value.endswith('%s → %s') and not re.search(r'%(?:[0-9]+\$)?[sdf]',value[:-len('%s → %s')])
  return not re.search(r'%(?:[0-9]+\$)?[sdf]',value)

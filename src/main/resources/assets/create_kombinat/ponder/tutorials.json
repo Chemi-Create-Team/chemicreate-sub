@@ -66,7 +66,7 @@
       "open_cooling_tower_layer",
       "cooling_fan",
       "shrouded_cooling_fan",
-      "create:fluid_tank",
+      "iron_tank",
       "stainless_steel_pipe"
     ],
     "steps": [
@@ -140,7 +140,7 @@
       "open_cooling_tower_layer",
       "cooling_fan",
       "shrouded_cooling_fan",
-      "create:fluid_tank",
+      "iron_tank",
       "stainless_steel_pipe"
     ],
     "steps": [
@@ -189,7 +189,7 @@
       "open_cooling_tower_layer",
       "cooling_fan",
       "shrouded_cooling_fan",
-      "create:fluid_tank",
+      "iron_tank",
       "stainless_steel_pipe"
     ],
     "steps": [
@@ -2284,7 +2284,15 @@
           3
         ],
         "key": "step_1",
-        "item": "create:fluid_tank"
+        "item": "create_kombinat:iron_tank",
+        "reveal": [
+          2,
+          1,
+          0,
+          3,
+          3,
+          3
+        ]
       },
       {
         "target": [
@@ -2292,7 +2300,15 @@
           1,
           3
         ],
-        "key": "step_2"
+        "key": "step_2",
+        "reveal": [
+          4,
+          1,
+          3,
+          4,
+          1,
+          3
+        ]
       },
       {
         "target": [
@@ -2593,7 +2609,15 @@
           4
         ],
         "key": "step_1",
-        "item": "create:blaze_burner"
+        "item": "create:blaze_burner",
+        "reveal": [
+          1,
+          1,
+          4,
+          1,
+          2,
+          4
+        ]
       },
       {
         "target": [
@@ -2601,7 +2625,15 @@
           2,
           4
         ],
-        "key": "step_2"
+        "key": "step_2",
+        "reveal": [
+          2,
+          2,
+          4,
+          4,
+          2,
+          4
+        ]
       },
       {
         "target": [
@@ -2609,7 +2641,15 @@
           1,
           4
         ],
-        "key": "step_3"
+        "key": "step_3",
+        "reveal": [
+          5,
+          1,
+          4,
+          5,
+          2,
+          4
+        ]
       },
       {
         "target": [
@@ -2617,7 +2657,15 @@
           2,
           7
         ],
-        "key": "step_4"
+        "key": "step_4",
+        "reveal": [
+          2,
+          1,
+          7,
+          7,
+          2,
+          7
+        ]
       },
       {
         "target": [
@@ -2904,7 +2952,15 @@
           1
         ],
         "key": "step_1",
-        "speed": 64
+        "speed": 64,
+        "reveal": [
+          1,
+          1,
+          1,
+          3,
+          1,
+          2
+        ]
       },
       {
         "target": [
@@ -2912,7 +2968,15 @@
           1,
           1
         ],
-        "key": "step_2"
+        "key": "step_2",
+        "reveal": [
+          4,
+          1,
+          1,
+          7,
+          1,
+          2
+        ]
       },
       {
         "target": [
@@ -2929,7 +2993,16 @@
           4
         ],
         "key": "step_4",
-        "wrench": true
+        "wrench": true,
+        "reveal": [
+          1,
+          1,
+          4,
+          7,
+          1,
+          5
+        ],
+        "speed": 64
       },
       {
         "target": [
@@ -3112,7 +3185,7 @@
   {
     "id": "manufacturing_hydrogen",
     "family": "hydrogen",
-    "size": 11,
+    "size": 5,
     "height": 6,
     "components": [
       "hydrogen_gas_bucket",
@@ -3122,92 +3195,92 @@
       {
         "key": "step_1",
         "target": [
-          4,
-          2,
-          3
+          3,
+          1,
+          2
         ],
         "item": "create_kombinat:asbestos_wrapped_electrode",
         "process": {
           "kind": "electrolyzer",
           "recipe": null,
           "offset": 0,
-          "width": 11,
-          "height": 6,
+          "width": 5,
+          "height": 3,
           "machine": [
-            4,
-            2,
-            3
+            3,
+            1,
+            2
           ],
           "input": [
-            4,
+            0,
             1,
-            5
+            2
           ],
           "output": [
-            4,
-            2,
-            5
+            3,
+            1,
+            1
           ]
         }
       },
       {
         "key": "step_2",
         "target": [
-          4,
-          2,
-          3
+          3,
+          1,
+          2
         ],
         "process": {
           "kind": "electrolyzer",
           "recipe": "operation:water_electrolysis",
           "offset": 0,
-          "width": 11,
-          "height": 6,
+          "width": 5,
+          "height": 3,
           "machine": [
-            4,
-            2,
-            3
+            3,
+            1,
+            2
           ],
           "input": [
-            4,
+            0,
             1,
-            5
+            2
           ],
           "output": [
-            4,
-            2,
-            5
+            3,
+            1,
+            1
           ]
         }
       },
       {
         "key": "step_3",
         "target": [
-          4,
-          2,
-          3
+          3,
+          1,
+          2
         ],
         "item": "create_kombinat:hydrogen_gas_bucket",
         "process": {
           "kind": "electrolyzer",
           "recipe": null,
           "offset": 0,
-          "width": 11,
-          "height": 6,
+          "width": 5,
+          "height": 3,
           "machine": [
-            4,
-            2,
-            3
+            3,
+            1,
+            2
           ],
           "input": [
-            4,
+            0,
             1,
-            5
+            2
           ],
           "output": [
-            4,
-            2,
-            5
+            3,
+            1,
+            1
           ]
         }
       }
@@ -3861,30 +3934,30 @@
       {
         "key": "step_10",
         "target": [
-          4,
-          2,
-          3
+          3,
+          1,
+          2
         ],
         "process": {
           "kind": "electrolyzer",
           "recipe": "operation:sulfurous_electrolysis",
           "offset": 160,
-          "width": 11,
-          "height": 6,
+          "width": 5,
+          "height": 3,
           "machine": [
-            4,
-            2,
-            3
+            3,
+            1,
+            2
           ],
           "input": [
-            4,
+            0,
             1,
-            5
+            2
           ],
           "output": [
-            4,
-            2,
-            5
+            3,
+            1,
+            1
           ]
         }
       }
@@ -3970,30 +4043,30 @@
       {
         "key": "step_3",
         "target": [
-          4,
-          2,
-          3
+          3,
+          1,
+          2
         ],
         "process": {
           "kind": "electrolyzer",
           "recipe": "operation:brine_electrolysis",
           "offset": 64,
-          "width": 11,
-          "height": 6,
+          "width": 5,
+          "height": 3,
           "machine": [
-            4,
-            2,
-            3
+            3,
+            1,
+            2
           ],
           "input": [
-            4,
+            0,
             1,
-            5
+            2
           ],
           "output": [
-            4,
-            2,
-            5
+            3,
+            1,
+            1
           ]
         }
       },

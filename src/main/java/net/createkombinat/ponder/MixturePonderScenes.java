@@ -33,6 +33,6 @@ public final class MixturePonderScenes {
         PonderText.caption(scene, util.vector().of(6, 1, 3), lang + "transport", 160);
         PonderText.caption(scene, util.vector().of(3, 2, 4), lang + "machines", 170);
         scene.world().showSection(util.select().fromTo(7, 1, 6, 9, 1, 6), Direction.DOWN);
-        PonderText.caption(scene, util.vector().of(9, 2, 3), lang + "readout", 170);PonderText.lookAround(scene, 90);scene.markAsFinished();
+        PonderText.caption(scene, util.vector().of(9, 2, 3), lang + "readout", 170);scene.idle(16);scene.markAsFinished();
     }
 }

@@ -45,13 +45,17 @@ public final class ReciprocatingPonderScenes {
         scene.overlay().showOutline(PonderPalette.BLUE, "shaft", util.select().position(target.south()), 120);
         text(scene, util, target.south(), 120, "shaft");
 
-        scene.world().showSection(suction.copy().add(discharge), Direction.DOWN);
+        scene.world().showSection(suction, Direction.DOWN);
+        scene.idle(14);
+        scene.world().showSection(discharge, Direction.UP);
         scene.overlay().showOutline(PonderPalette.INPUT, "suction", suction, 100);
         scene.overlay().showOutline(PonderPalette.OUTPUT, "discharge", discharge, 100);
         text(scene, util, target.west(2).above(), 130, "pipes");
         text(scene, util, target, 130, "parallel");
 
         scene.world().showSection(series, Direction.UP);
+        PonderText.arrow(scene, util.vector().centerOf(3, 1, 5), util.vector().centerOf(7, 1, 5), net.createmod.ponder.api.PonderPalette.OUTPUT);
+        PonderText.arrow(scene, util.vector().centerOf(7, 1, 5), util.vector().centerOf(7, 5, 5), net.createmod.ponder.api.PonderPalette.INPUT);
         scene.overlay().showOutline(PonderPalette.GREEN, "series", series, 130);
         text(scene, util, target.east(2).above(), 130, "series");
 
@@ -66,7 +70,7 @@ public final class ReciprocatingPonderScenes {
 
         scene.overlay().showControls(util.vector().topOf(target), Pointing.DOWN, 40).withItem(AllItems.GOGGLES.asStack());
         text(scene, util, target, 130, "setting");
-        PonderText.lookAround(scene, 90);
+        scene.idle(16);
         scene.markAsFinished();
     }
 

@@ -39,6 +39,7 @@ public final class TurbomachinePonderScenes {
         text(scene, util, COMPRESSOR, centre, 130, "machine");
 
         scene.world().showSection(inlet, Direction.SOUTH);
+        PonderText.arrow(scene, util.vector().centerOf(centre.north(2)), util.vector().centerOf(centre), net.createmod.ponder.api.PonderPalette.INPUT);
         scene.overlay().showOutline(PonderPalette.INPUT, "eye", util.select().position(centre), 100);
         text(scene, util, COMPRESSOR, centre.north(), 120, "eye");
 
@@ -50,8 +51,8 @@ public final class TurbomachinePonderScenes {
         scene.world().setBlock(tee, pipe(Direction.WEST, Direction.EAST, Direction.SOUTH), false);
         scene.world().setBlock(tee.west(), pipe(Direction.WEST, Direction.EAST), false);
         scene.world().setBlock(tee.east(), pipe(Direction.WEST, Direction.EAST), false);
-        scene.world().setBlock(tee.west(2), AllBlocks.MECHANICAL_PUMP.getDefaultState().setValue(DirectionalKineticBlock.FACING, Direction.EAST), false);
-        scene.world().setBlock(tee.east(2), AllBlocks.MECHANICAL_PUMP.getDefaultState().setValue(DirectionalKineticBlock.FACING, Direction.WEST), false);
+        scene.world().setBlock(tee.west(2), net.createkombinat.registry.CETransport.MATERIAL_PUMPS.getLast().get().defaultBlockState().setValue(DirectionalKineticBlock.FACING, Direction.EAST), false);
+        scene.world().setBlock(tee.east(2), net.createkombinat.registry.CETransport.MATERIAL_PUMPS.getLast().get().defaultBlockState().setValue(DirectionalKineticBlock.FACING, Direction.WEST), false);
         scene.world().showSection(util.select().fromTo(tee.west(2), tee.east(2)), Direction.DOWN);
         scene.overlay().showOutline(PonderPalette.INPUT, "junction", util.select().position(tee), 100);
         text(scene, util, COMPRESSOR, tee, 170, "junction");
@@ -69,7 +70,7 @@ public final class TurbomachinePonderScenes {
         text(scene, util, COMPRESSOR, centre, 130, "setting");
         scene.overlay().showControls(util.vector().topOf(centre.above()), Pointing.DOWN, 40).rightClick().whileSneaking().withItem(AllItems.WRENCH.asStack());
         text(scene, util, COMPRESSOR, centre, 110, "remove");
-        PonderText.lookAround(scene, 90);scene.markAsFinished();
+        scene.idle(16);scene.markAsFinished();
     }
 
     public static void turbine(SceneBuilder builder, SceneBuildingUtil util) {
@@ -96,6 +97,7 @@ public final class TurbomachinePonderScenes {
         text(scene, util, TURBINE, inlet, 150, "inlet");
 
         scene.world().showSection(exhaustPump, Direction.SOUTH);
+        PonderText.arrow(scene, util.vector().centerOf(centre), util.vector().centerOf(centre.north(2)), net.createmod.ponder.api.PonderPalette.OUTPUT);
         scene.overlay().showOutline(PonderPalette.OUTPUT, "exhaust", util.select().position(centre), 100);
         text(scene, util, TURBINE, centre.north(), 120, "exhaust");
 
@@ -111,11 +113,11 @@ public final class TurbomachinePonderScenes {
         text(scene, util, TURBINE, centre, 130, "setting");
         scene.overlay().showControls(util.vector().topOf(centre.above()), Pointing.DOWN, 40).rightClick().whileSneaking().withItem(AllItems.WRENCH.asStack());
         text(scene, util, TURBINE, centre, 110, "remove");
-        PonderText.lookAround(scene, 90);scene.markAsFinished();
+        scene.idle(16);scene.markAsFinished();
     }
 
     private static net.minecraft.world.level.block.state.BlockState pipe(Direction... open) {
-        var state = AllBlocks.FLUID_PIPE.getDefaultState();
+        var state = net.createkombinat.registry.CETransport.STAINLESS_PIPE.get().defaultBlockState();
         for (Direction side : Direction.values()) state = state.setValue(FluidPipeBlock.PROPERTY_BY_DIRECTION.get(side), java.util.List.of(open).contains(side));
         return state;
     }

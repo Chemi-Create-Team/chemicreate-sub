@@ -81,7 +81,7 @@ public final class ForcedDraftCoolerPonderScenes {
         scene.world().modifyBlocks(bank, state -> state.setValue(ForcedDraftCoolerBlock.CLOSED, false), false);
         scene.overlay().showControls(util.vector().centerOf(front), Pointing.DOWN, 70).withItem(AllItems.GOGGLES.asStack());
         PlantSystemsPonderScenes.text(scene, util, ID, "check", front);
-        PonderText.lookAround(scene, 90);scene.markAsFinished();
+        scene.idle(16);scene.markAsFinished();
     }
 
     private static void showSlice(CreateSceneBuilder scene, SceneBuildingUtil util, int z) {

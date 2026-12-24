@@ -43,6 +43,6 @@ public final class VaultHatchPonderScenes {
         scene.world().modifyBlock(hatch, state -> state.setValue(VaultHatchBlock.OPEN, false), false);
         scene.overlay().showControls(util.vector().centerOf(hatch), Pointing.RIGHT, 40).withItem(AllItems.WRENCH.asStack()).whileSneaking().rightClick();
         PonderText.caption(scene, util.vector().centerOf(hatch), LANG + "remove", 110);
-        PonderText.lookAround(scene, 90);scene.markAsFinished();
+        scene.idle(16);scene.markAsFinished();
     }
 }

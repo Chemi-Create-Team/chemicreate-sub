@@ -105,7 +105,7 @@ public final class QuarryPonderScenes {
             tag.putBoolean("Working", false);tag.putString("Status", "redstone");
         });
         quarryText(scene, util, lang, "stop", lever);
-        PonderText.lookAround(scene, 90);scene.markAsFinished();
+        scene.idle(16);scene.markAsFinished();
     }
 
     private static void quarryMaterials(CreateSceneBuilder scene, SceneBuildingUtil util, int girders, int drills, int belts, int beltShafts, int chains) {

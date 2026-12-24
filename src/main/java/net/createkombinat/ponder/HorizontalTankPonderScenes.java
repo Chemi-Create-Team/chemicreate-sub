@@ -60,7 +60,7 @@ public final class HorizontalTankPonderScenes {
         text(scene, util, util.grid().at(1, 2, 3), 110, "stainless_output");
         scene.overlay().showControls(util.vector().topOf(util.grid().at(4, 3, 3)), Pointing.DOWN, 100).withItem(AllItems.GOGGLES.asStack());
         text(scene, util, util.grid().at(1, 2, 3), 110, "pipe");
-        PonderText.lookAround(scene, 90);scene.markAsFinished();
+        scene.idle(16);scene.markAsFinished();
     }
 
     /** The same boiler, fired and filled, with a smart boiler controller on its roof setting the pressure it boils at. */
@@ -95,7 +95,7 @@ public final class HorizontalTankPonderScenes {
         text(scene, util, fitted, 140, "controller_target");
         scene.overlay().showControls(util.vector().topOf(fitted), Pointing.DOWN, 80).withItem(AllItems.GOGGLES.asStack());
         text(scene, util, fitted, 120, "controller_rated");
-        PonderText.lookAround(scene, 90);scene.markAsFinished();
+        scene.idle(16);scene.markAsFinished();
     }
 
     private static void text(CreateSceneBuilder scene, SceneBuildingUtil util, BlockPos target, int ticks, String key) {

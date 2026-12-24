@@ -13,7 +13,15 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.material.Fluids;
+import net.createkombinat.registry.CEChlorAlkali;
+import net.createkombinat.narrow.NarrowBE;
+import net.createkombinat.narrow.NarrowBlock;
+import net.createkombinat.narrow.NarrowRegistry;
+import net.createmod.ponder.api.PonderPalette;
+import net.minecraft.world.phys.Vec3;
+import com.george_vi.electroenergetics.foundation.nodes.InWorldNode;
+import com.george_vi.electroenergetics.ponder.WireConnectionInstructions;
+import com.simibubi.create.content.fluids.tank.FluidTankBlockEntity;
 import net.neoforged.neoforge.fluids.FluidStack;
 import static net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE;
 
@@ -21,48 +29,121 @@ public final class ElectrolysisCellPonderScenes {
     private static final String LANG = "ponder." + CreateKombinat.MOD_ID + ".electrolysis_cell.";
     private ElectrolysisCellPonderScenes() { }
 
+    private static final BlockPos CELL = new BlockPos(3, 1, 2);
+    private static final BlockPos HEAD = CELL.above();
+    private static final BlockPos POWER = CELL.south(2).east();
+    private static final BlockPos TANK = CELL.west(3);
+
     public static void cells(SceneBuilder builder, SceneBuildingUtil util) {
-        var scene = new CreateSceneBuilder(builder);
-        scene.title("electrolysis_cell", PonderText.title(LANG + "title", "Filter-press electrolysis cells"));
-        scene.configureBasePlate(0, 0, 13);scene.scaleSceneView(.64f);scene.showBasePlate();scene.idle(10);
-        scene.world().showSection(util.select().fromTo(5, 1, 2, 5, 2, 2), Direction.DOWN);text(scene, util, new BlockPos(5, 2, 2), "shape", 130);
-        scene.world().showSection(util.select().fromTo(5, 1, 3, 5, 2, 9), Direction.NORTH);text(scene, util, new BlockPos(5, 2, 7), "extend", 130);
-        scene.world().showSection(util.select().fromTo(5, 3, 2, 5, 3, 9), Direction.DOWN);
-        text(scene, util, new BlockPos(5, 3, 2), "panel", 120);
-        text(scene, util, new BlockPos(5, 3, 6), "head", 130);
-        var rack = new BlockPos(5, 3, 4);
-        scene.overlay().showControls(util.vector().topOf(rack), Pointing.DOWN, 110).rightClick().withItem(CEElectrolysis.ELECTRODE_PLATE.toStack());
-        for (int z = 2; z <= 9; z++)
-            scene.world().modifyBlockEntity(new BlockPos(5, 3, z), ElectrodeHeadBlockEntity.class, be -> be.electrodes.insertItem(0, CEElectrolysis.ELECTRODE_PLATE.toStack(16), false));
-        text(scene, util, rack, "plates", 160);
-        var pipes = util.select().everywhere().substract(util.select().fromTo(5, 1, 1, 5, 4, 9)).substract(util.select().layer(0));
-        scene.world().showSection(pipes, Direction.DOWN);
-        scene.world().setKineticSpeed(pipes, 64);
-        var panel = new BlockPos(5, 3, 2);
-        scene.world().modifyBlockEntity(panel, ElectrolysisControllerBlockEntity.class, be -> {
-            be.validate();be.cells().getFirst().port(Direction.DOWN).fill(new FluidStack(Fluids.WATER, 4000), EXECUTE);
+        var scene = setup(builder, util, false, false);
+        scene.overlay().showControls(util.vector().topOf(HEAD), Pointing.DOWN, 50).rightClick();
+        scene.world().modifyBlockEntity(HEAD, ElectrolysisControllerBlockEntity.class, be -> {
+            be.ponderVisual(true);
+            be.setRunning(false);
         });
-        text(scene, util, new BlockPos(4, 1, 3), "feed", 150);
-        text(scene, util, panel, "rotation", 170);
-        var spool = BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath("electroenergetics", "copper_wire_spool"));
-        var terminal = new BlockPos(5, 3, 2);
-        scene.overlay().showControls(util.vector().topOf(terminal), Pointing.DOWN, 130).rightClick().withItem(new ItemStack(spool));
-        var wires = new com.george_vi.electroenergetics.ponder.WireConnectionInstructions(scene);
-        for (int z=2;z<=9;z++) for (int node=0;node<2;node++)
-            wires.createConnection(new com.george_vi.electroenergetics.foundation.nodes.InWorldNode(node,new BlockPos(3,1,0)),
-                new com.george_vi.electroenergetics.foundation.nodes.InWorldNode(node,new BlockPos(5,3,z)));
-        text(scene, util, terminal, "wire", 170);
-        scene.overlay().showControls(util.vector().of(5.75,3.2125,1.97), Pointing.LEFT, 100).rightClick();
-        scene.world().modifyBlockEntity(panel, ElectrolysisControllerBlockEntity.class, be -> { be.ponderVisual(false);be.setRunning(true); });
-        text(scene, util, new BlockPos(5, 3, 2), "run", 160);
-        text(scene, util, new BlockPos(6, 2, 2), "gas", 150);
-        text(scene, util, panel, "controls", 170);
-        scene.overlay().showControls(util.vector().of(5.25,3.2125,1.97), Pointing.LEFT, 100).rightClick();
-        scene.world().modifyBlockEntity(panel, ElectrolysisControllerBlockEntity.class, be -> { be.setRunning(false);be.ponderVisual(true); });
-        text(scene, util, rack, "blocked", 160);PonderText.lookAround(scene, 90);scene.markAsFinished();
+        caption(scene, HEAD, "controls");
+        scene.markAsFinished();
     }
 
-    private static void text(CreateSceneBuilder scene, SceneBuildingUtil util, BlockPos target, String key, int ticks) {
-        PonderText.caption(scene, util.vector().centerOf(target), LANG + key, ticks);
+    static CreateSceneBuilder setup(SceneBuilder builder, SceneBuildingUtil util, boolean compact, boolean copper) {
+        var scene = new CreateSceneBuilder(builder);
+        if (copper) scene.title("electrowinning", PonderText.title("ponder.create_kombinat.electrowinning.title", "Electrowinning"));
+        else scene.title(compact ? "cell_outlets" : "electrolysis_cell",
+            PonderText.title(LANG + (compact ? "ports_title" : "title"), "Electrolysis"));
+        scene.configureBasePlate(0, 0, 5);
+        PonderText.startYaw(scene, 160);
+        scene.showBasePlate();
+        scene.idle(8);
+        scene.world().showSection(util.select().position(CELL), Direction.DOWN);
+        scene.idle(12);
+        scene.world().showSection(util.select().position(HEAD), Direction.DOWN);
+        if (!compact) caption(scene, HEAD, "shape");
+        if (!compact) scene.overlay().showControls(util.vector().topOf(HEAD), Pointing.DOWN, 55)
+            .rightClick().withItem(CEElectrolysis.ELECTRODE_PLATE.toStack());
+        scene.world().modifyBlockEntity(HEAD, ElectrodeHeadBlockEntity.class,
+            be -> be.electrodes.insertItem(0, CEElectrolysis.ELECTRODE_PLATE.toStack(4), false));
+        if (!compact) caption(scene, HEAD, "plates");
+        scene.world().showSection(util.select().position(TANK), Direction.DOWN);
+        var feed = copper ? net.createkombinat.registry.CEMetals.COPPER_SULFATE_SOLUTION.get() : CEChlorAlkali.BRINE.get();
+        fill(scene, feed, 8000);
+        scene.idle(10);
+        scene.world().showSection(util.select().fromTo(TANK.east(), CELL.west()), Direction.WEST);
+        scene.idle(10);
+        scene.world().showSection(util.select().fromTo(TANK.south(), TANK.south().east()), Direction.DOWN);
+        scene.world().setKineticSpeed(util.select().fromTo(TANK.south(), TANK.south().east()), -32);
+        scene.world().setKineticSpeed(util.select().position(TANK.east()), 32);
+        PonderText.arrow(scene, util.vector().topOf(TANK), util.vector().topOf(CELL), PonderPalette.INPUT);
+        for (int i = 1; i <= (copper ? 2 : 8); i++) {
+            fill(scene, feed, 8000 - i * 500);
+            scene.world().modifyBlockEntity(HEAD, ElectrolysisControllerBlockEntity.class, be -> {
+                be.validate();
+                be.cells().getFirst().port(Direction.WEST).fill(new FluidStack(feed, 500), EXECUTE);
+            });
+            scene.idle(3);
+        }
+        if (copper) PonderText.caption(scene, Vec3.atCenterOf(CELL), "ponder.create_kombinat.electrowinning.feed", 100);
+        else if (!compact) caption(scene, CELL, "supply");
+        scene.world().showSection(util.select().position(POWER), Direction.DOWN);
+        scene.idle(12);
+        var wires = new WireConnectionInstructions(scene);
+        var spool = BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath("electroenergetics", "copper_wire_spool"));
+        for (int node = 0; node < 2; node++) {
+            if (!compact) scene.overlay().showControls(terminal(node), Pointing.DOWN, 20).rightClick().withItem(new ItemStack(spool));
+            wires.createConnection(new InWorldNode(node, POWER), new InWorldNode(node, HEAD));
+            scene.idle(22);
+        }
+        if (!compact) caption(scene, HEAD, "connect");
+        scene.overlay().showControls(util.vector().centerOf(HEAD), Pointing.DOWN, 36).rightClick();
+        scene.world().modifyBlockEntity(HEAD, ElectrolysisControllerBlockEntity.class, be -> {
+            be.polarity(400);
+            be.setRunning(true);
+            be.ponderVisual(false);
+        });
+        scene.idle(22);
+        if (!compact) caption(scene, HEAD, "run");
+        return scene;
+    }
+
+    private static void fill(CreateSceneBuilder scene, net.minecraft.world.level.material.Fluid feed, int amount) {
+        scene.world().modifyBlockEntity(TANK, FluidTankBlockEntity.class,
+            be -> be.getTankInventory().setFluid(new FluidStack(feed, amount)));
+    }
+
+    private static Vec3 terminal(int node) {
+        return Vec3.atLowerCornerOf(HEAD).add(.25 + .5 * node, 1.06, .5);
+    }
+
+    public static void outlets(SceneBuilder builder, SceneBuildingUtil util) {
+        var scene = setup(builder, util, true, false);
+        var front = CELL.north();
+        for (int lane : new int[]{2, 3, 0}) {
+            if (lane == 2) pipes(scene, util, front, 2);
+            else addLane(scene, util, front, lane);
+            if (lane == 2) scene.world().showSection(util.select().position(front), Direction.NORTH);
+            scene.idle(14);
+            if (lane > 0) scene.overlay().chaseBoundingBoxOutline(PonderPalette.INPUT, "terminal",
+                new net.minecraft.world.phys.AABB(terminal(lane - 2), terminal(lane - 2)).inflate(.16), 90);
+            Vec3 end = Vec3.atLowerCornerOf(front).add(lane == 3 ? .75 : .25, lane == 0 ? .25 : .75, 0);
+            PonderText.arrow(scene, end.add(0, 0, 1), end.add(0, 0, -.25), PonderPalette.OUTPUT);
+            PonderText.caption(scene, end, LANG + (lane == 2 ? "plus" : lane == 3 ? "minus" : "liquid"), 90, PonderPalette.OUTPUT);
+        }
+        caption(scene, CELL, "blocked");
+        scene.markAsFinished();
+    }
+
+    private static void caption(CreateSceneBuilder scene, BlockPos pos, String key) {
+        PonderText.caption(scene, Vec3.atCenterOf(pos), LANG + key, 90);
+    }
+
+    static void pipes(CreateSceneBuilder scene, SceneBuildingUtil util, BlockPos front, int... lanes) {
+        scene.world().setBlock(front, NarrowRegistry.BLOCK.get().defaultBlockState().setValue(NarrowBlock.AXIS, Direction.Axis.Z), false);
+        for (int lane : lanes) addLane(scene, util, front, lane);
+    }
+
+    private static void addLane(CreateSceneBuilder scene, SceneBuildingUtil util, BlockPos front, int lane) {
+        scene.world().modifyBlockEntityNBT(util.select().position(front), NarrowBE.class, tag -> {
+            for (int corner : new int[]{lane, lane + 4})
+                tag.put("Lane" + corner, NarrowPonderScenes.lane(corner, Direction.Axis.Z, false));
+        });
     }
 }

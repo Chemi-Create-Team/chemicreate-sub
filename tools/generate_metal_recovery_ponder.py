@@ -7,7 +7,7 @@ from generate_electrolysis_ponder import unit
 R=Path(__file__).resolve().parents[1];A=R/'src/main/resources/assets/create_kombinat';NS='create_kombinat:'
 
 def main():
- p.OUT=A/'ponder/plant';s,*_=unit(length=2,width=13,origin=(5,2,5));s.save('electrowinning')
+ p.OUT=A/'ponder/plant';s,*_=unit();s.save('electrowinning')
  from generate_wet_processing import ponder as wet_ponder
  wet_ponder()
 

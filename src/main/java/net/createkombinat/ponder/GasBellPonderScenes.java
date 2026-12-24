@@ -28,7 +28,7 @@ public final class GasBellPonderScenes {
         preview(scene,0,7.5);text(scene,util,TANK.above(3),"empty");
         text(scene,util,TANK,"contaminate");text(scene,util,TANK,"reaction");
         scene.overlay().showControls(util.vector().centerOf(TANK),Pointing.RIGHT,100).withItem(AllItems.WRENCH.asStack()).whileSneaking().rightClick();
-        text(scene,util,TANK,"purge");PonderText.lookAround(scene, 90);scene.markAsFinished();
+        text(scene,util,TANK,"purge");scene.idle(16);scene.markAsFinished();
     }
     private static void preview(CreateSceneBuilder scene,int amount,double lift) {
         scene.world().modifyBlockEntity(TANK,GasHolderBlockEntity.class,be->be.preview(3,3,amount==0 ? FluidStack.EMPTY : new FluidStack(CEFluids.NITROGEN_GAS.get(),amount),lift));

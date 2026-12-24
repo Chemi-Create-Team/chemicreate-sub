@@ -36,16 +36,23 @@ public final class MaterialPumpPonderScenes {
             state.setValue(FluidPipeBlock.EAST, true).setValue(FluidPipeBlock.WEST, true)
                 .setValue(FluidPipeBlock.NORTH, false).setValue(FluidPipeBlock.SOUTH, false)
                 .setValue(FluidPipeBlock.UP, false).setValue(FluidPipeBlock.DOWN, false), false);
-        PonderText.build(scene, util, 1, 1, 3, 5, 1, 3, Direction.DOWN);
+        scene.world().showSection(util.select().position(PUMP), Direction.DOWN);
+        scene.idle(12);
+        scene.world().showSection(util.select().fromTo(PUMP.west(2), PUMP.west()), Direction.EAST);
+        scene.idle(10);
+        scene.world().showSection(util.select().fromTo(PUMP.east(), PUMP.east(2)), Direction.WEST);
+        level(scene, PUMP.west(2), 8000);
         caption(scene, util, PUMP, "connect");
         scene.world().showSection(util.select().fromTo(2, 1, 4, 3, 1, 4), Direction.DOWN);
         var drive = util.select().position(PUMP).add(util.select().fromTo(2, 1, 4, 3, 1, 4));
         scene.world().setKineticSpeed(drive, 64);
         scene.world().setKineticSpeed(util.select().position(PUMP), -64);
+        transfer(scene, util, 1);
         caption(scene, util, PUMP.south(), "drive");
         scene.overlay().showControls(util.vector().topOf(PUMP), Pointing.DOWN, 60)
             .rightClick().withItem(AllItems.WRENCH.asStack());
         scene.world().modifyBlock(PUMP, state -> state.setValue(PumpBlock.FACING, Direction.WEST), false);
+        transfer(scene, util, -1);
         caption(scene, util, PUMP, "reverse");
         scene.world().setKineticSpeed(drive, 0);
         caption(scene, util, PUMP, "stop");
@@ -56,7 +63,23 @@ public final class MaterialPumpPonderScenes {
             scene.world().setKineticSpeed(util.select().position(PUMP), -64);
             caption(scene, util, PUMP.west(2), "intake");
         }
-        PonderText.lookAround(scene, 90);scene.markAsFinished();
+        scene.idle(16);scene.markAsFinished();
+    }
+
+    private static void level(CreateSceneBuilder scene, BlockPos pos, int amount) {
+        scene.world().modifyBlockEntity(pos, com.simibubi.create.content.fluids.tank.FluidTankBlockEntity.class,
+            tank -> tank.getTankInventory().setFluid(new net.neoforged.neoforge.fluids.FluidStack(net.minecraft.world.level.material.Fluids.WATER, amount)));
+    }
+
+    private static void transfer(CreateSceneBuilder scene, SceneBuildingUtil util, int sign) {
+        var source = PUMP.west(2 * sign);
+        var outlet = PUMP.east(2 * sign);
+        PonderText.arrow(scene, util.vector().topOf(source), util.vector().topOf(outlet), net.createmod.ponder.api.PonderPalette.OUTPUT);
+        for (int i = 1; i <= 12; i++) {
+            level(scene, source, (sign > 0 ? 8000 : 6000) - i * 500);
+            level(scene, outlet, (sign > 0 ? 0 : 2000) + i * 500);
+            scene.idle(3);
+        }
     }
 
     private static void caption(CreateSceneBuilder scene, SceneBuildingUtil util, BlockPos pos, String key) {

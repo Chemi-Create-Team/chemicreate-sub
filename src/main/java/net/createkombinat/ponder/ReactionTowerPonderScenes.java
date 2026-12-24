@@ -48,9 +48,11 @@ public final class ReactionTowerPonderScenes {
         hatch(scene, util, centre, top, false);
 
         PonderText.build(scene, util, 0, 1, 4, 2, 2, 4, Direction.EAST);
+        PonderText.arrow(scene, util.vector().centerOf(0, 2, 4), util.vector().centerOf(3, 2, 4), net.createmod.ponder.api.PonderPalette.INPUT);
         caption(scene, util, util.grid().at(2, 2, 4), "feed");
         caption(scene, util, util.grid().at(2, 2, 4), "mixture");
         PonderText.build(scene, util, 6, 1, 4, 8, 2, 4, Direction.WEST);
+        PonderText.arrow(scene, util.vector().centerOf(5, 2, 4), util.vector().centerOf(8, 2, 4), net.createmod.ponder.api.PonderPalette.OUTPUT);
         caption(scene, util, util.grid().at(6, 2, 4), "product");
 
         var burners = util.select().position(3, 1, 3).add(util.select().position(5, 1, 3)).add(util.select().position(3, 1, 5)).add(util.select().position(5, 1, 5));
@@ -73,7 +75,7 @@ public final class ReactionTowerPonderScenes {
         BlockPos corner = util.grid().at(5, 5, 3);
         scene.overlay().showControls(util.vector().topOf(corner), Pointing.DOWN, 60).withItem(AllItems.GOGGLES.asStack());
         caption(scene, util, corner, "observe");
-        PonderText.lookAround(scene, 90);scene.markAsFinished();
+        scene.idle(16);scene.markAsFinished();
     }
 
     public static void synthesis(SceneBuilder builder, SceneBuildingUtil util) {
@@ -86,7 +88,9 @@ public final class ReactionTowerPonderScenes {
         form(scene, util);
         PonderText.build(scene, util, 3, 2, 3, 5, 5, 5, Direction.DOWN);
         PonderText.build(scene, util, 0, 1, 4, 2, 2, 4, Direction.EAST);
+        PonderText.arrow(scene, util.vector().centerOf(0, 2, 4), util.vector().centerOf(3, 2, 4), net.createmod.ponder.api.PonderPalette.INPUT);
         PonderText.build(scene, util, 6, 1, 4, 8, 2, 4, Direction.WEST);
+        PonderText.arrow(scene, util.vector().centerOf(5, 2, 4), util.vector().centerOf(8, 2, 4), net.createmod.ponder.api.PonderPalette.OUTPUT);
         scene.world().showSection(util.select().position(3, 1, 3), Direction.UP);
         PonderText.caption(scene, util.vector().centerOf(centre), SYNTHESIS + "separate", 115);
         showCore(scene, util, centre, top, CEItems.SHIFT_CATALYST_CORE.toStack(), SYNTHESIS + "shift", true);
@@ -94,7 +98,7 @@ public final class ReactionTowerPonderScenes {
         showCore(scene, util, centre, top, CEItems.IRON_FT_CATALYST_CORE.toStack(), SYNTHESIS + "ft", false);
         showCore(scene, util, centre, top, CEItems.COBALT_FT_CATALYST_CORE.toStack(), SYNTHESIS + "cobalt", false);
         showCore(scene, util, centre, top, CEItems.ZSM5_CATALYST_CORE.toStack(), SYNTHESIS + "btx", false);
-        PonderText.lookAround(scene, 90);scene.markAsFinished();
+        scene.idle(16);scene.markAsFinished();
     }
 
     public static void materials(SceneBuilder builder, SceneBuildingUtil util) {
@@ -107,7 +111,9 @@ public final class ReactionTowerPonderScenes {
         form(scene, util);
         PonderText.build(scene, util, 3, 2, 3, 5, 5, 5, Direction.DOWN);
         PonderText.build(scene, util, 0, 1, 4, 2, 2, 4, Direction.EAST);
+        PonderText.arrow(scene, util.vector().centerOf(0, 2, 4), util.vector().centerOf(3, 2, 4), net.createmod.ponder.api.PonderPalette.INPUT);
         PonderText.build(scene, util, 6, 1, 4, 8, 2, 4, Direction.WEST);
+        PonderText.arrow(scene, util.vector().centerOf(5, 2, 4), util.vector().centerOf(8, 2, 4), net.createmod.ponder.api.PonderPalette.OUTPUT);
         BlockPos burner = util.grid().at(3, 1, 3);
         scene.world().showSection(util.select().position(burner), Direction.UP);
         var heat = com.simibubi.create.content.processing.burner.BlazeBurnerBlock.HEAT_LEVEL;
@@ -120,7 +126,7 @@ public final class ReactionTowerPonderScenes {
         showCore(scene, util, centre, top, CEItems.POLYMERIZATION_CATALYST.toStack(), MATERIALS + "polymer", false);
         showCore(scene, util, centre, top, CEItems.CUMENE_CATALYST_CORE.toStack(), MATERIALS + "phenolic", false);
         PonderText.caption(scene, util.vector().centerOf(centre.east(2)), MATERIALS + "rubber", 120);
-        PonderText.lookAround(scene, 90);scene.markAsFinished();
+        scene.idle(16);scene.markAsFinished();
     }
 
     private static void showCore(CreateSceneBuilder scene, SceneBuildingUtil util, BlockPos owner, BlockPos top,

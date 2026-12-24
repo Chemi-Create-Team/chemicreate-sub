@@ -39,7 +39,7 @@ public final class PonderText {
             String selected = I18n.exists(shared + ".lesson_pages.count") ? authorKey + ".lesson_pages." + page : authorKey;
             String text = I18n.get(SHARED_PREFIX + key(selected).getPath(), arguments);
             int readingTime = 35 + text.codePoints().map(point -> point > 255 ? 2 : 1).sum();
-            int duration = Math.max(Math.max(70, ticks / count), Math.min(220, readingTime));
+            int duration = Math.clamp(readingTime + 8, Math.clamp(ticks / count, 65, 90), 205);
             if (target != null) {
                 var focus = scene.getScene().getSceneBuildingUtil().select().position(BlockPos.containing(target.add(0, -1e-5, 0)));
                 scene.overlay().showOutline(palette, "lesson_focus", focus, duration);
@@ -53,6 +53,20 @@ public final class PonderText {
         }
     }
 
+    public static void arrow(SceneBuilder scene, Vec3 from, Vec3 to, PonderPalette color) {
+        Vec3 delta = to.subtract(from);
+        if (delta.lengthSqr() < .04) return;
+        Vec3 direction = delta.normalize();
+        Vec3 side = direction.cross(Math.abs(direction.y) > .9 ? new Vec3(1, 0, 0) : new Vec3(0, 1, 0)).normalize().scale(.15);
+        for (int i = 0; i < 6; i++) {
+            scene.overlay().showBigLine(color, from.lerp(to, i / 6d), from.lerp(to, (i + 1) / 6d), 32 - i * 2);
+            scene.idle(2);
+        }
+        Vec3 back = to.subtract(direction.scale(.25));
+        scene.overlay().showBigLine(color, to, back.add(side), 20);
+        scene.overlay().showBigLine(color, to, back.subtract(side), 20);
+    }
+
     public static void build(SceneBuilder scene, SceneBuildingUtil util, int x0, int y0, int z0, int x1, int y1, int z1, Direction direction) {
         for (int y = Math.min(y0, y1); y <= Math.max(y0, y1); y++) {
             scene.world().showSection(util.select().fromTo(x0, y, z0, x1, y, z1), direction);
@@ -64,10 +78,6 @@ public final class PonderText {
         ResourceStack.object(PonderText.class, "/assets/" + CreateKombinat.MOD_ID + "/lang/en_us.json").entrySet().stream()
             .filter(entry -> entry.getKey().startsWith(SHARED_PREFIX))
             .forEach(entry -> helper.registerSharedText(entry.getKey().substring(SHARED_PREFIX.length()), entry.getValue().getAsString()));
-    }
-    /** Swings the camera {@code degrees} around the scene and back so the far side is shown; call once the structure is built. */
-    public static void lookAround(SceneBuilder scene, float degrees) {
-        scene.idle(10);scene.rotateCameraY(degrees);scene.idle(40);scene.rotateCameraY(-degrees);scene.idle(25);
     }
     /** Starts the scene at an absolute camera yaw (Ponder's default is 145, which looks at the north and west faces; -35 looks at the south and east faces). */
     public static void startYaw(SceneBuilder scene, float yaw) {

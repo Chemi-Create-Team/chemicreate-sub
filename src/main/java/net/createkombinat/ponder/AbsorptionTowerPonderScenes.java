@@ -37,13 +37,15 @@ public final class AbsorptionTowerPonderScenes {
         caption(scene, util, LARGE, top, "observe");
         var wash = new net.neoforged.neoforge.fluids.FluidStack(CEChlorAlkali.CAUSTIC_SODA.get(), 1000);
         scene.overlay().showControls(util.vector().topOf(top), Pointing.DOWN, 50).withItem(wash.getFluidType().getBucket(wash));
+        PonderText.arrow(scene, util.vector().centerOf(top), util.vector().centerOf(bottom), net.createmod.ponder.api.PonderPalette.INPUT);
         caption(scene, util, LARGE, top, "wash");
         caption(scene, util, LARGE, bottom, "recover");
         scene.overlay().showControls(util.vector().centerOf(bottom), Pointing.RIGHT, 90)
             .withItem(net.createkombinat.registry.CEProcessFluids.CARBON_MONOXIDE.get().getBucket().getDefaultInstance());
+        PonderText.arrow(scene, util.vector().centerOf(bottom), util.vector().centerOf(top), net.createmod.ponder.api.PonderPalette.OUTPUT);
         caption(scene, util, LARGE, top, "syngas");
         caption(scene, util, LARGE, top, "acid_gas");
-        PonderText.lookAround(scene, 90);scene.markAsFinished();
+        scene.idle(16);scene.markAsFinished();
     }
 
     private static void caption(CreateSceneBuilder scene, SceneBuildingUtil util, String lang, BlockPos target, String key) {

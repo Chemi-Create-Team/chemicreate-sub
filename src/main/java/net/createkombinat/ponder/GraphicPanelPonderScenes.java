@@ -69,7 +69,7 @@ public final class GraphicPanelPonderScenes {
         fill(scene, SINK, 14000);
         layout(scene, util, true);
         scene.idle(40);
-        PonderText.lookAround(scene, 90);scene.markAsFinished();
+        scene.idle(16);scene.markAsFinished();
     }
 
     /** Two gauges on the 6x4 slot grid: the source tank and the sink; the unlinked valve between them is not shown. */

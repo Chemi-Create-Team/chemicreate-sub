@@ -124,7 +124,7 @@ public final class NarrowPonderScenes {
         scene.markAsFinished();
     }
 
-    private static CompoundTag lane(int corner, Direction.Axis axis, boolean pump) {
+    static CompoundTag lane(int corner, Direction.Axis axis, boolean pump) {
         CompoundTag tag = new CompoundTag();
         tag.putInt("Corner", corner);
         tag.putInt("Mask", NarrowBE.straight(axis));

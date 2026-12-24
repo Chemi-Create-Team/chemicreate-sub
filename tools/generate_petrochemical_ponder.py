@@ -33,7 +33,7 @@ class Structure:
         if floor:
             for x in range(width):
                 for z in range(width):
-                    self.block(x, 0, z, 'minecraft:smooth_stone')
+                    self.block(x, 0, z, 'minecraft:white_concrete' if (x + z) % 2 == 0 else 'minecraft:snow_block')
 
     def block(self, block_x, block_y, block_z, name, nbt=None, **properties):
         """nbt: the encoded fields of the block entity's data, for blocks whose look depends on it."""
@@ -61,10 +61,14 @@ class Structure:
         else: self.block(x, y, z, NS + name, facing='north', lit='false', **extra)
 
     def pump(self, x, y, z, facing):
-        self.block(x, y, z, 'create:mechanical_pump', facing=facing, waterlogged='false')
+        self.block(x, y, z, NS + 'stainless_steel_pump', facing=facing, waterlogged='false')
 
     def pipe(self, x, y, z, *sides):
         self.block(x, y, z, NS + 'nickel_alloy_pipe', **{side: str(side in sides).lower() for side in DIRECTIONS}, waterlogged='false')
+
+    def outlet_line(self, x, y, z):
+        self.block(x, y, z, NS + 'stainless_steel_straight_pipe', axis='z', waterlogged='false',
+                   **{side: str(side in ('north', 'south')).lower() for side in DIRECTIONS})
 
     def filter(self, x, y, z, facing):
         self.block(x, y, z, 'create:smart_fluid_pipe', face='floor', facing=facing, waterlogged='false')
@@ -134,7 +138,7 @@ class Structure:
     def tank(self, x, y, z):
         if y > 1:
             self.block(x, y-1, z, 'minecraft:smooth_stone')
-        self.block(x, y, z, 'create:fluid_tank')
+        self.block(x, y, z, NS + 'iron_tank', bottom='true', top='true', shape='window')
 
     def save(self, name):
         palette = []

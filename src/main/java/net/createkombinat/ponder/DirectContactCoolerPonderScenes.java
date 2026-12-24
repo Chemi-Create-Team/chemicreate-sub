@@ -23,20 +23,24 @@ public final class DirectContactCoolerPonderScenes {
         scene.scaleSceneView(.8f);
         scene.showBasePlate();
         BlockPos base = util.grid().at(3, 1, 3);
-        scene.world().showSection(util.select().fromTo(base, base.above(3)), Direction.DOWN);
+        PonderText.build(scene, util, 3, 1, 3, 3, 4, 3, Direction.DOWN);
         scene.idle(10);
         text(scene, base.above(2), 90, "stack");
         scene.overlay().showOutline(PonderPalette.GREEN, "gas_in", util.select().position(base.above(1)), 90);
+        PonderText.arrow(scene, util.vector().centerOf(base.above().west()), util.vector().centerOf(base.above()), net.createmod.ponder.api.PonderPalette.INPUT);
         text(scene, base.above(1), 100, "gas_in");
         scene.overlay().showOutline(PonderPalette.BLUE, "water_in", util.select().position(base.above(3)), 90);
+        PonderText.arrow(scene, util.vector().centerOf(base.above(3).east()), util.vector().centerOf(base.above(3)), net.createmod.ponder.api.PonderPalette.INPUT);
         text(scene, base.above(3), 100, "water_in");
         scene.overlay().showOutline(PonderPalette.OUTPUT, "gas_out", util.select().position(base.above(3)), 120);
+        PonderText.arrow(scene, util.vector().centerOf(base.above()), util.vector().centerOf(base.above(3)), net.createmod.ponder.api.PonderPalette.OUTPUT);
         text(scene, base.above(3), 140, "gas_out");
         scene.overlay().showOutline(PonderPalette.RED, "water_out", util.select().position(base), 90);
+        PonderText.arrow(scene, util.vector().centerOf(base.above(3)), util.vector().centerOf(base), net.createmod.ponder.api.PonderPalette.BLUE);
         text(scene, base, 100, "water_out");
         scene.overlay().showControls(util.vector().topOf(base.above(3)), Pointing.DOWN, 80).withItem(com.simibubi.create.AllItems.GOGGLES.asStack());
         scene.idle(80);
-        PonderText.lookAround(scene, 90);scene.markAsFinished();
+        scene.idle(16);scene.markAsFinished();
     }
 
     private static void text(CreateSceneBuilder scene, BlockPos target, int ticks, String key) {

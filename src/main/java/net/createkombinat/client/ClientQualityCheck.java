@@ -210,7 +210,7 @@ public final class ClientQualityCheck {
                         String name=entry.getKey().substring(PonderText.SHARED_PREFIX.length());
                         if (!scope.isEmpty() && scope.stream().noneMatch(scene->name.startsWith(scene+"."))) continue;
                         String expectedText=entry.getValue().getAsString();
-                        Object[] arguments=name.startsWith("guide.manufacturing_") && expectedText.matches("(?s).*%(?:[0-9]+\\$)?s.*") ? new Object[]{"feed", "products"} : new Object[0];
+                        Object[] arguments=name.startsWith("transfer.product") ? new Object[]{"products"} : name.startsWith("guide.manufacturing_") && expectedText.matches("(?s).*%(?:[0-9]+\\$)?s.*") ? new Object[]{"feed", "products"} : new Object[0];
                         String actual=PonderIndex.getLangAccess().getShared(CreateKombinat.location(name),arguments);
                         if (!actual.equals(String.format(java.util.Locale.ROOT,expectedText,arguments))) throw new IllegalStateException("Wrong shared text: "+entry.getKey()+" = "+actual);
                     }

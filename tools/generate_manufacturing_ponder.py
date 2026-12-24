@@ -110,13 +110,13 @@ def simple_units():
     for y in range(1, 7): ring(scene, 5, y, 5)
     pipe(scene, 7, 1, 5, 'east', 'west')
     motor_pump(scene, 8, 1, 5, 'west')
-    scene.block(9, 1, 5, 'create:fluid_tank', bottom='true', top='true', shape='window')
+    scene.block(9, 1, 5, NS + 'iron_tank', bottom='true', top='true', shape='window')
     pipe(scene, 3, 1, 5, 'east', 'west')
     motor_pump(scene, 2, 1, 5, 'west')
-    scene.block(1, 1, 5, 'create:fluid_tank', bottom='true', top='true', shape='window')
+    scene.block(1, 1, 5, NS + 'iron_tank', bottom='true', top='true', shape='window')
     pipe(scene, 5, 6, 3, 'north', 'south')
     motor_pump(scene, 5, 6, 2, 'south', drive_forward=True)
-    scene.block(5, 6, 1, 'create:fluid_tank', bottom='true', top='true', shape='window')
+    scene.block(5, 6, 1, NS + 'iron_tank', bottom='true', top='true', shape='window')
     units['resin_absorber'] = (scene, (5, 1, 5), (7, 1, 5), (3, 1, 5))
 
     scene = ponder.Structure(11, 7)
@@ -132,7 +132,7 @@ def simple_units():
     scene.block(4, 5, 5, 'create:creative_motor', facing='down')
     scene.block(5, 2, 4, 'create:andesite_funnel', facing='north', extracting='false', powered='false')
     pipe(scene, 4, 2, 5, 'east', 'west');motor_pump(scene, 3, 2, 5, 'east')
-    scene.block(2, 2, 5, 'create:fluid_tank', bottom='true', top='true', shape='window')
+    scene.block(2, 2, 5, NS + 'iron_tank', bottom='true', top='true', shape='window')
     units['mixing'] = (scene, (5, 2, 5), (5, 2, 4), (5, 2, 5))
 
     scene = ponder.Structure(11, 6)
@@ -184,11 +184,11 @@ def simple_units():
         scene.block(px, 2, 2, 'create:fluid_pipe', waterlogged='false',
                     **{side: str(side in sides).lower() for side in ponder.DIRECTIONS})
     motor_pump(scene, 3, 2, 2, 'east')
-    scene.block(2, 2, 2, 'create:fluid_tank', bottom='true', top='true', shape='window')
+    scene.block(2, 2, 2, NS + 'iron_tank', bottom='true', top='true', shape='window')
     motor_pump(scene, 5, 4, 2, 'south')
     motor_pump(scene, 5, 2, 6, 'south', drive_forward=True)
     for y, z in ((4, 1), (2, 7)):
-        scene.block(5, y, z, 'create:fluid_tank', bottom='true', top='true', shape='window')
+        scene.block(5, y, z, NS + 'iron_tank', bottom='true', top='true', shape='window')
     units['cooling'] = (scene, (5, 4, 3), (5, 4, 2), (5, 2, 6))
 
     scene = ponder.Structure(9, 6)
@@ -208,7 +208,7 @@ def simple_units():
         scene.block(x, 3, 5, NS + 'stainless_steel_pipe', waterlogged='false', **{side: str(side in sides).lower() for side in ponder.DIRECTIONS})
     for y in (1, 3):
         for x in (2, 8): motor_pump(scene, x, y, 5, 'east')
-        for x in (1, 9): scene.block(x, y, 5, ('create_kombinat:cryogenic_tank' if y == 3 else 'create:fluid_tank'), bottom='true', top='true', shape='window')
+        for x in (1, 9): scene.block(x, y, 5, ('create_kombinat:cryogenic_tank' if y == 3 else NS + 'iron_tank'), bottom='true', top='true', shape='window')
     units['heat_exchanger'] = (scene, (4, 1, 5), (3, 1, 5), (7, 1, 5))
 
     return units
@@ -270,14 +270,14 @@ def column_unit(height,air):
             inlet=str(int(y==min(3,height))),
             section='base' if y==1 else 'top' if y==height else 'service' if y==2 else 'body')
     for index,y in enumerate(layers):
-        scene.filter(5,y,4,'north');motor_pump(scene,5,y,3,'north')
-        scene.filter(5,y,2,'north')
+        scene.outlet_line(5,y,4);motor_pump(scene,5,y,3,'north')
+        scene.outlet_line(5,y,2)
         z=1 if index%2==0 else 0
-        if z==0:scene.filter(5,y,1,'north')
-        scene.block(5,y,z,'create:fluid_tank',bottom='true',top='true',shape='window')
+        if z==0:scene.outlet_line(5,y,1)
+        scene.block(5,y,z,NS + 'iron_tank',bottom='true',top='true',shape='window')
     y=min(3,height)
     pipe(scene,6,y,5,'east','west');motor_pump(scene,7,y,5,'west')
-    scene.block(9,y,5,'create:fluid_tank',bottom='true',top='true',shape='window')
+    scene.block(9,y,5,NS + 'iron_tank',bottom='true',top='true',shape='window')
     pipe(scene,8,y,5,'east','west')
     return scene
 

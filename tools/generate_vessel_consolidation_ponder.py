@@ -24,7 +24,7 @@ def structures():
     scene = Structure(11, 9)
     scene.reactor(5, 2, 5, 'stirred', 3, ((x, z) for x in (-1, 0, 1) for z in (-1, 0, 1) if (x, z) != (0, 0)))
     scene.block(3, 2, 5, 'create:andesite_funnel', facing='west', extracting='false', waterlogged='false')
-    scene.block(4, 2, 0, 'create:fluid_tank', bottom='true', top='true', shape='window')
+    scene.block(4, 2, 0, NS+'iron_tank', bottom='true', top='true', shape='window')
     rated_pipe(scene, 4, 2, 1, 'stainless_steel_pipe', 'north', 'south')
     scene.pump(4, 2, 2, 'south')
     rated_pipe(scene, 4, 2, 3, 'stainless_steel_pipe', 'north', 'south')
@@ -33,12 +33,12 @@ def structures():
     for y in (2, 4):
         rated_pipe(scene, 4, y, 7, 'stainless_steel_pipe', 'north', 'south')
         scene.pump(4, y, 8, 'north' if y == 2 else 'south')
-        scene.block(4, y, 9, 'create:fluid_tank', bottom='true', top='true', shape='plain')
+        scene.block(4, y, 9, NS+'iron_tank', bottom='true', top='true', shape='plain')
         scene.block(4, y - 1, 8, 'create:cogwheel', axis='z', waterlogged='false')
         scene.block(4, y - 1, 9, 'create:creative_motor', facing='north')
     rated_pipe(scene, 4, 5, 4, 'stainless_steel_pipe', 'up', 'down')
     scene.pump(4, 6, 4, 'up')
-    scene.block(4, 7, 4, 'create:fluid_tank', bottom='true', top='true', shape='window')
+    scene.block(4, 7, 4, NS+'iron_tank', bottom='true', top='true', shape='window')
     scene.block(3, 6, 4, 'create:cogwheel', axis='y', waterlogged='false')
     scene.block(3, 5, 4, 'create:creative_motor', facing='up')
     scene.block(7, 3, 5, 'create:fluid_valve', facing='up', axis_along_first='false', enabled='true', waterlogged='false')
@@ -55,16 +55,16 @@ def structures():
                 inlet='1' if y==min(2,height-1) else '0',cut='0')
         inlet=1+min(2,height-1)
         for x in (9,11):rated_pipe(scene,x,inlet,13,'stainless_steel_pipe','east','west')
-        scene.pump(10,inlet,13,'west');scene.block(12,inlet,13,'create:fluid_tank',bottom='true',top='true',shape='plain')
+        scene.pump(10,inlet,13,'west');scene.block(12,inlet,13,NS+'iron_tank',bottom='true',top='true',shape='plain')
         scene.block(10,inlet-1,13,'create:cogwheel',axis='x',waterlogged='false')
         scene.block(11,inlet-1,13,'create:creative_motor',facing='west')
         layers=(13,9,0) if height==14 else tuple(range(height-1,-1,-1))
         for i,layer in enumerate(layers):
             y=layer+1;pump=11-2*i;tank=9-2*i
             for z in range(tank+1,13):
-                if z!=pump:scene.block(8,y,z,'create:smart_fluid_pipe',face='floor',facing='north',waterlogged='false')
+                if z!=pump:scene.outlet_line(8,y,z)
             scene.pump(8,y,pump,'north')
-            scene.block(8,y,tank,'create:fluid_tank',bottom='true',top='true',shape='plain')
+            scene.block(8,y,tank,NS+'iron_tank',bottom='true',top='true',shape='plain')
             scene.block(9,y,pump,'create:cogwheel',axis='z',waterlogged='false')
             scene.block(9,y,pump+1,'create:creative_motor',facing='north')
         save(scene,name)
@@ -88,7 +88,7 @@ TEXT.update({
  'fractionating_column.build': ('Chemical fractionation uses 2×2 columns, with a minimum of two to five layers. No shaft or tray items are needed.','化学分留は2×2・必要な高さは2～5段です。回転動力や棚段アイテムは不要です。','化学分馏使用2×2塔，最低高度按配方为2～5层，无需传动轴或棚板物品。'),
  'fractionating_column.feed': ('Heat crude oil to at least 620 K. Pump it into the east face of layer 3. A two-layer tower instead takes feed at layer 2. The feed selects the process without a GUI.','原油を620 K以上へ加熱し、東面3段目からポンプで供給します。2段塔の入口は2段目です。入れた原料で工程が決まります。','将原油加热到至少620 K，经泵送入第三层东面。二层塔的入口在第二层。原料自动选择工艺。'),
  'fractionating_column.light': ('The north outlet of layer 5 produces gasoline; layer 4 produces naphtha. Keep each product in a separate pipe and tank.','北面5段目がガソリン、4段目がナフサです。留分ごとに別の配管・タンクへ送ります。','第五层北面出汽油，第四层出石脑油。各馏分使用独立管线和储罐。'),
- 'fractionating_column.middle': ('Layer 3 draws diesel; layer 2 draws lubricating oil. Smart pipes keep adjacent outlets isolated instead of joining into a shared pipe.','3段目は軽油、2段目は潤滑油。隣り合う出口には軸が固定されたスマートパイプを使い、合流を避けます。','第三层出柴油，第二层出润滑油。相邻出口使用固定轴向的智能管道，避免混合。'),
+ 'fractionating_column.middle': ('Layer 3 draws diesel; layer 2 draws lubricating oil. Straight stainless steel pipes keep adjacent outlets isolated instead of joining into a shared pipe.','3段目は軽油、2段目は潤滑油。隣り合う出口にはステンレス直線パイプを使い、合流を避けます。','第三层出柴油，第二层出润滑油。相邻出口使用不锈钢直管，避免混合。'),
  'fractionating_column.heavy': ('Collect heavy oil at layer one. Check JEI for product quantities.','1段目から重油を取り出します。生成量はJEIで確認できます。','第一层取出重油，产量查看JEI。'),
  'fractionating_column.empty': ('Drain all feed and every product before changing recipes. Filling one output buffer pauses the whole batch. Redstone at the bottom controller stops the tower.','原料を変える前に、原料と全留分を抜き切ります。出口満杯ではバッチ全体が待機し、最下段への赤石入力で停止します。','更换原料前排空原料和所有产物。任一出口满载会暂停整批；底部控制器接收红石停机。'),
  'fractionating_column.observe': ("Use goggles to check the required height and each outlet's contents.",'ゴーグルで必要な段数と各出口の中身を確認します。','用护目镜查看所需层数和各出口内容物。'),

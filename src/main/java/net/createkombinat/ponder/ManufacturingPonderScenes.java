@@ -46,21 +46,37 @@ public final class ManufacturingPonderScenes {
         var scene = new CreateSceneBuilder(builder);
         scene.title("plant_" + tutorial.id(), PonderText.title(tutorial.translation("title"), tutorial.id()));
         scene.configureBasePlate(0, 0, tutorial.size());
-        ElementLink<WorldSectionElement> visible = null;
+        ElementLink<WorldSectionElement> visible = null, base = null;
         int current = -1;
         for (var step : tutorial.steps()) {
             var process = step.process();
-            var selection = util.select().fromTo(process.offset(), 0, 0, process.offset() + process.width() - 1, process.height() - 1, process.width() - 1);
+            record Frame(int x, int z, int width) {}
+            var frame = switch (process.kind()) {
+                case "crafting", "heating", "crushing", "pressing", "milling" -> new Frame(3, 3, 5);
+                case "mixing" -> new Frame(2, 3, 5);
+                case "compressor" -> new Frame(2, 1, 5);
+                case "separator" -> new Frame(2, 0, 5);
+                case "absorber" -> new Frame(2, 2, 5);
+                case "carbonization", "electrolyzer" -> new Frame(0, 0, 5);
+                case "cooling" -> new Frame(1, 1, 7);
+                case "heat_exchanger" -> new Frame(1, 1, 9);
+                default -> new Frame(0, 0, process.width());
+            };
+            int x = process.offset() + frame.x(), z = frame.z(), endX = x + frame.width() - 1, endZ = z + frame.width() - 1;
+            var selection = util.select().fromTo(x, 1, z, endX, process.height() - 1, endZ);
             if (current != process.offset()) {
-                if (visible != null) { scene.world().hideIndependentSection(visible, Direction.WEST);scene.idle(18); }
+                if (visible != null) { scene.world().hideIndependentSection(visible, Direction.WEST);scene.world().hideIndependentSection(base, Direction.WEST);scene.idle(18); }
                 boolean tall = process.height() > 12;
                 scene.addInstruction(s -> {
-                    s.builder().configureBasePlate(0, 0, process.width());
+                    s.builder().configureBasePlate(frame.x(), frame.z(), frame.width());
                     boolean column = process.kind().equals("column");
-                    s.builder().scaleSceneView(column ? tall ? .34f : .40f : tall ? .4f : process.width() > 12 ? .55f : .75f);
+                    s.builder().scaleSceneView(column ? tall ? .34f : .40f : tall ? .4f : frame.width() > 12 ? .55f : frame.width() == 5 ? .92f : .75f);
                     s.builder().setSceneOffsetY(tall ? -5 : column ? -4 : 0);
                     s.getTransform().yRotation.startWithValue(column ? 55 : 145);
                 });
+                base = scene.world().showIndependentSection(util.select().fromTo(x, 0, z, endX, 0, endZ), Direction.DOWN);
+                scene.world().moveSection(base, new Vec3(-process.offset(), 0, 0), 0);
+                scene.idle(8);
                 visible = scene.world().showIndependentSection(selection, Direction.DOWN);
                 scene.world().moveSection(visible, new Vec3(-process.offset(), 0, 0), 0);
                 scene.idle(12);current = process.offset();
@@ -74,6 +90,10 @@ public final class ManufacturingPonderScenes {
             if (!input.isEmpty()) scene.overlay().showControls(util.vector().centerOf(local(process.input())), Pointing.DOWN, 85).withItem(input);
             int cycles = recipe == null ? 1 : recipe.cycles();
             PonderText.caption(scene, util.vector().centerOf(local(process.input())), tutorial.translation(step.key()) + (recipe == null ? "" : ".action"), 120, PonderPalette.INPUT);
+            Vec3 inlet = util.vector().topOf(local(process.input())).add(0, .15, 0);
+            Vec3 unit = util.vector().topOf(local(process.machine())).add(0, .15, 0);
+            Vec3 outlet = util.vector().topOf(local(process.output())).add(0, .15, 0);
+            PonderText.arrow(scene, inlet, unit, PonderPalette.INPUT);
             for (int cycle = 1; cycle < cycles; cycle++) {
                 var press = absolute(process, process.machine());
                 scene.world().modifyBlockEntity(press.below(2), DepotBlockEntity.class, depot -> depot.setHeldItem(recipe.intermediate().copy()));
@@ -87,15 +107,16 @@ public final class ManufacturingPonderScenes {
             scene.overlay().showOutline(PonderPalette.BLUE, "processing", util.select().position(local(process.machine())), 25);
             scene.idle(25);
             snapshot(scene, util, process, recipe, step.item(), true);
+            PonderText.arrow(scene, unit, outlet, PonderPalette.OUTPUT);
             var output = recipe == null ? icon(step.item()) : firstMaterial(recipe.products(), recipe.fluidProducts());
             if (!output.isEmpty()) scene.overlay().showControls(util.vector().centerOf(local(process.output())), Pointing.DOWN, 85).withItem(output);
             if (recipe == null) scene.overlay().showOutline(PonderPalette.OUTPUT, tutorial.id() + step.key() + "_product", util.select().position(local(process.output())), 120);
-            if (recipe != null)
-                PonderText.caption(scene, util.vector().centerOf(local(process.output())), tutorial.translation(step.key()) + ".recipe", 110, PonderPalette.OUTPUT, recipe.inputDescription(), recipe.outputDescription());
-            else scene.idle(85);
+            if (recipe != null) {
+                PonderText.caption(scene, outlet, "ponder.create_kombinat.transfer.product", 80, PonderPalette.OUTPUT, recipe.outputDescription());
+            } else scene.idle(85);
+            scene.world().setKineticSpeed(selection, 0);
         }
-        PonderText.lookAround(scene, 90);
-        scene.idle(15);scene.markAsFinished();
+        scene.idle(20);scene.markAsFinished();
     }
 
     private static CompoundTag savedTank(FluidStack stack,net.minecraft.core.HolderLookup.Provider lookup){var tank=new net.createkombinat.thermal.ThermalFluidTank(Math.max(16000,stack.getAmount()),s->{});tank.setFluid(stack.copy());return tank.writeToNBT(lookup,new CompoundTag());}
@@ -114,7 +135,7 @@ public final class ManufacturingPonderScenes {
 
     private static void displayStorage(CreateSceneBuilder scene, SceneBuildingUtil util, BlockPos pos, FluidStack stack, Direction.Axis axis) {
         if (!stack.isEmpty() && net.createkombinat.transport.FluidHazards.of(stack).gas()) {
-            if (net.createkombinat.thermal.TankGrade.LIQUID.accepts(stack)) scene.world().setBlock(pos, com.simibubi.create.AllBlocks.FLUID_TANK.getDefaultState(), false);
+            if (net.createkombinat.thermal.TankGrade.IRON.accepts(stack)) scene.world().setBlock(pos, CETransport.IRON_TANK.get().defaultBlockState(), false);
             else {
                 var state = CETransport.STAINLESS_PIPE.get().defaultBlockState();
                 for (var side : Direction.values()) state = state.setValue(com.simibubi.create.content.fluids.pipes.FluidPipeBlock.PROPERTY_BY_DIRECTION.get(side), side.getAxis() == axis);
@@ -193,7 +214,15 @@ public final class ManufacturingPonderScenes {
                 });
             }
             case "column" -> column(scene, util, process, recipe, at, complete);
-            case "electrolyzer" -> electrolyzer(scene, recipe, at, complete);
+            case "electrolyzer" -> {
+                if (!complete && recipe != null) {
+                    var lanes = recipe.fluids().getFirst().is(net.minecraft.world.level.material.Fluids.WATER)
+                        ? new int[]{2, 3} : recipe.fluids().getFirst().is(CEChlorAlkali.BRINE.get())
+                        ? new int[]{2, 3, 0} : new int[]{3, 0};
+                    ElectrolysisCellPonderScenes.pipes(scene, util, at.north(), lanes);
+                }
+                electrolyzer(scene, recipe, at, complete);
+            }
             case "carbonization" -> {
                 var wood = complete ? CECarbonization.CHARRED_WOOD.get().defaultBlockState() : Blocks.OAK_LOG.defaultBlockState();
                 scene.world().setBlock(at, wood, false);
@@ -351,16 +380,17 @@ public final class ManufacturingPonderScenes {
 
     private static void electrolyzer(CreateSceneBuilder scene, ManufacturingRecipe recipe, BlockPos at, boolean complete) {
         if (recipe == null) return;
-        scene.world().modifyBlockEntity(at.south().above(), net.createkombinat.block.entity.ElectrolysisControllerBlockEntity.class, be -> {
+        scene.world().modifyBlockEntity(at.above(), net.createkombinat.block.entity.ElectrolysisControllerBlockEntity.class, be -> {
             be.validate();
             if (be.cells().isEmpty()) return;
             for (var cell : be.cells()) for (var tank : cell.tanks) tank.setFluid(FluidStack.EMPTY);
             be.heads().getFirst().electrodes.setStackInSlot(0, CEElectrolysis.ELECTRODE_PLATE.toStack());
             for (var fluid : complete ? recipe.fluidProducts() : recipe.fluids()) {
                 int bank = !complete ? 0 : fluid.is(CEFluids.HYDROGEN_GAS.get()) ? 1
-                    : fluid.is(CEChlorAlkali.CAUSTIC_SODA.get()) ? 3 : 2;
+                    : fluid.is(CEChlorAlkali.SALINE_SODA.get()) || fluid.is(net.createkombinat.registry.CESharedChemicals.SULFURIC_ACID.get()) ? 3 : 2;
                 be.cells().getFirst().tanks.get(bank).setFluid(fluid.copy());
             }
+            be.setRunning(!complete);
             be.ponderVisual(complete);
         });
     }

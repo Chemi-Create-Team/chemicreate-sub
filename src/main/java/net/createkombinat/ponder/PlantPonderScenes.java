@@ -121,7 +121,7 @@ public final class PlantPonderScenes {
             }
             PonderText.caption(scene, util.vector().centerOf(target), tutorial.translation(step.key()), 120, palette);
         }
-        if (!tutorial.id().startsWith("module_cooling")) PonderText.lookAround(scene, 90);
+        scene.idle(15);
         scene.markAsFinished();
     }
 

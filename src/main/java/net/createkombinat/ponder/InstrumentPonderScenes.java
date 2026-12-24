@@ -56,6 +56,7 @@ public final class InstrumentPonderScenes {
         int[][] steps = { {0, 100, 100}, {1000, 12, 100}, {3000, 37, 75}, {4300, 54, 35}, {4750, 59, 8}, {4800, 60, 0} };
         for (int[] step : steps) {
             fill(scene, TANK, step[0]);
+        fill(scene, SOURCE, 8000 - step[0]);
             valve(scene, nbt -> { nbt.putFloat("pv", step[1]);nbt.putFloat("svShown", 60);nbt.putFloat("opening", step[2] / 100f);nbt.putString("status", step[2] > 10 ? "ADJUSTING" : "STABLE"); });
             scene.idle(25);
         }
@@ -67,7 +68,7 @@ public final class InstrumentPonderScenes {
         scene.world().destroyBlock(TANK);
         valve(scene, nbt -> { nbt.putFloat("opening", 0);nbt.putString("status", "LINK_BROKEN"); });
         say(scene, util, VALVE, PIPE, "failsafe");
-        PonderText.lookAround(scene, 90);scene.markAsFinished();
+        scene.idle(16);scene.markAsFinished();
     }
 
     public static void equalise(SceneBuilder builder, SceneBuildingUtil util) {
@@ -88,7 +89,7 @@ public final class InstrumentPonderScenes {
         say(scene, util, VALVE, PRESSURE, "equal");
         valve(scene, nbt -> nbt.putFloat("opening", 0));
         say(scene, util, VALVE, PRESSURE, "closed");
-        PonderText.lookAround(scene, 90);scene.markAsFinished();
+        scene.idle(16);scene.markAsFinished();
     }
 
     public static void panel(SceneBuilder builder, SceneBuildingUtil util) {
@@ -140,7 +141,7 @@ public final class InstrumentPonderScenes {
         scene.world().modifyBlock(LEFT, state -> state.setValue(InstrumentPanelBlock.RIGHT, true), false);
         scene.world().showSection(board, Direction.DOWN);
         say(scene, util, RIGHT, PANEL, "board");
-        PonderText.lookAround(scene, 90);scene.markAsFinished();
+        scene.idle(16);scene.markAsFinished();
     }
 
     /** Instrument links; the scene sets their saved data directly, as a Ponder world runs no server tick to link them. */
@@ -180,7 +181,7 @@ public final class InstrumentPonderScenes {
         say(scene, util, onStone, FIELD, "unlinked");
         scene.world().showSection(sel(onStone), Direction.DOWN);
         scene.idle(60);
-        PonderText.lookAround(scene, 90);scene.markAsFinished();
+        scene.idle(16);scene.markAsFinished();
     }
 
     /** Right-clicks the two frequency slots on the front of a link with an item each, as with a redstone link. */

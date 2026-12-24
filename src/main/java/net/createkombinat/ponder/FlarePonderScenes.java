@@ -39,7 +39,7 @@ public final class FlarePonderScenes {
         scene.world().modifyBlockEntity(TIP,net.createkombinat.block.entity.FlareTipBlockEntity.class,tip->tip.preview(6,900));
         text(scene,util,TIP,"burn");
         scene.world().modifyBlockEntity(TIP,net.createkombinat.block.entity.FlareTipBlockEntity.class,tip->tip.preview(0,0));
-        text(scene,util,TIP,"hazards");PonderText.lookAround(scene, 90);scene.markAsFinished();
+        text(scene,util,TIP,"hazards");scene.idle(16);scene.markAsFinished();
     }
     private static void text(CreateSceneBuilder scene,SceneBuildingUtil util,BlockPos pos,String key) {
         PonderText.caption(scene, util.vector().centerOf(pos), LANG+key, 140);

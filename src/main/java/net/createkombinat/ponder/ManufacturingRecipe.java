@@ -126,7 +126,7 @@ public record ManufacturingRecipe(List<ItemStack> items, List<FluidStack> fluids
         var outputs = new ArrayList<>(List.of(new FluidStack(process.cathode(), process.cathodeAmount() * ticks)));
         if (process.anodeGas()) outputs.add(new FluidStack(process.anode(), ticks));
         if (process.recoveredAmount() > 0) outputs.add(new FluidStack(process.recovered(), process.recoveredAmount() * ticks));
-        if (process.soda() > 0) outputs.add(new FluidStack(CEChlorAlkali.CAUSTIC_SODA.get(), process.soda() * ticks));
+        if (process.soda() > 0) outputs.add(new FluidStack(CEChlorAlkali.SALINE_SODA.get(), process.soda() * ticks));
         return new ManufacturingRecipe(List.of(), List.of(new FluidStack(feed, process.input() * ticks)), List.of(), outputs,
             ItemStack.EMPTY, ReactorModule.NONE, HeatCondition.NONE);
     }

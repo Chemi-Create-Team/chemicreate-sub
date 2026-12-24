@@ -30,7 +30,7 @@ public final class FractionationPonderScenes {
         outputs(scene,util,recipe,height,5,5);preview(scene,height,recipe,true);
         text(scene,util,OWNER,"fractionating_column.heavy");
         text(scene,util,OWNER,"fractionating_column.empty");
-        goggles(scene,util,OWNER.above(height/2));text(scene,util,OWNER.above(height/2),"fractionating_column.observe");PonderText.lookAround(scene, 90);scene.markAsFinished();
+        goggles(scene,util,OWNER.above(height/2));text(scene,util,OWNER.above(height/2),"fractionating_column.observe");scene.idle(16);scene.markAsFinished();
     }
     public static void binary(SceneBuilder builder,SceneBuildingUtil util) {
         String recipe="separate_nitric_oxide";int height=DistillationProfile.requiredHeight(recipe);
@@ -41,7 +41,7 @@ public final class FractionationPonderScenes {
         preview(scene,height,recipe,false);outputs(scene,util,recipe,height,1,2);
         preview(scene,height,recipe,true);
         text(scene,util,OWNER.above(height-2),"fractionating_column_binary.outputs");
-        text(scene,util,OWNER,"fractionating_column.empty");PonderText.lookAround(scene, 90);scene.markAsFinished();
+        text(scene,util,OWNER,"fractionating_column.empty");scene.idle(16);scene.markAsFinished();
     }
 
     /** A gas mixture split into its gases: the washed syngas, 40 % carbon monoxide and 60 % hydrogen, into one cut for each. */
@@ -58,7 +58,7 @@ public final class FractionationPonderScenes {
         preview(scene, height, recipe, true);
         text(scene, util, OWNER.above(height - 2), "fractionating_column_mixture.outputs");
         text(scene, util, OWNER, "fractionating_column.empty");
-        PonderText.lookAround(scene, 90);scene.markAsFinished();
+        scene.idle(16);scene.markAsFinished();
     }
 
     public static void synthetic(SceneBuilder builder, SceneBuildingUtil util) {
@@ -73,7 +73,7 @@ public final class FractionationPonderScenes {
         preview(scene, height, recipe, true);
         text(scene, util, OWNER.above(height - 2), "synthetic_fractionation.products");
         text(scene, util, OWNER, "synthetic_fractionation.uses");
-        PonderText.lookAround(scene, 90);scene.markAsFinished();
+        scene.idle(16);scene.markAsFinished();
     }
     public static void air(SceneBuilder builder,SceneBuildingUtil util) {
         int height=DistillationProfile.AIR_HEIGHT;
@@ -85,23 +85,37 @@ public final class FractionationPonderScenes {
         for(int slot=3;slot>=1;slot--)for(int y=0;y<height;y++)if(DistillationProfile.outlet(y,height)==slot)output(scene,util,y,3-slot);
         preview(scene,height,"air",true);text(scene,util,OWNER.above(9),"fractionating_column_air.outputs");
         text(scene,util,OWNER.above(13),"fractionating_column.air_ports");
-        goggles(scene,util,OWNER.above(7));text(scene,util,OWNER,"fractionating_column.empty");PonderText.lookAround(scene, 90);scene.markAsFinished();
+        goggles(scene,util,OWNER.above(7));text(scene,util,OWNER,"fractionating_column.empty");scene.idle(16);scene.markAsFinished();
     }
     /** Ponder's default camera (yaw 145) sees the north and west faces; yaw 55 looks from the north-east so the north face (outlets) and east face (feed) both face the viewer. */
     static void faceNorthEast(CreateSceneBuilder scene) { scene.addInstruction(s->s.getTransform().yRotation.startWithValue(55)); }
     private static CreateSceneBuilder begin(SceneBuilder builder,String id,int height) {
         var scene=new CreateSceneBuilder(builder);scene.title(id,PonderText.title("ponder.create_kombinat."+id+".title",id));
-        scene.configureBasePlate(0,0,17);boolean tall=height>10;scene.scaleSceneView(tall ? .33f : .42f);scene.setSceneOffsetY(tall ? -5 : -1);scene.showBasePlate();faceNorthEast(scene);return scene;
+        // The furthest collector is four blocks north, plus two per additional cut.
+        int cuts = switch (id) {
+            case "fractionating_column_binary", "fractionating_column_mixture" -> 2;
+            case "fractionating_column_air" -> 3;
+            default -> 5;
+        };
+        int width = 3 + 2 * cuts;
+        scene.configureBasePlate(10 - width / 2, 14 - width, width);
+        scene.scaleSceneView(height > 10 ? .33f : .5f);
+        scene.setSceneOffsetY(height > 10 ? -5 : -2);
+        scene.showBasePlate();
+        faceNorthEast(scene);
+        return scene;
     }
     private static void input(CreateSceneBuilder scene,SceneBuildingUtil util,int height) {
         int y=1+DistillationProfile.feedLayer(height);
         PonderText.build(scene,util,9,y-1,13,12,y,13,Direction.WEST);
         scene.world().setKineticSpeed(util.select().fromTo(9,y-1,13,12,y,13),64);
+        PonderText.arrow(scene, util.vector().centerOf(12, y, 13), util.vector().centerOf(8, y, 13), net.createmod.ponder.api.PonderPalette.INPUT);
     }
     private static void output(CreateSceneBuilder scene,SceneBuildingUtil util,int layer,int index) {
         int y=layer+1;
         PonderText.build(scene,util,8,y,9-2*index,9,y,12,Direction.SOUTH);
         scene.world().setKineticSpeed(util.select().fromTo(8,y,9-2*index,9,y,12),64);
+        PonderText.arrow(scene, util.vector().centerOf(8, y, 13), util.vector().centerOf(8, y, 10-2*index), net.createmod.ponder.api.PonderPalette.OUTPUT);
     }
     /** The outlets of cuts {@code from..to} (1-based, top to bottom for a fraction) at their real layers; the pump rows keep one place per slot. */
     private static void outputs(CreateSceneBuilder scene,SceneBuildingUtil util,String recipe,int height,int from,int to) {

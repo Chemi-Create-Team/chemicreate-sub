@@ -43,9 +43,11 @@ public final class AmmoniaSeparatorPonderScenes {
         scene.idle(10);
 
         scene.world().showSection(tank, Direction.DOWN);
+        scene.idle(12);
         text(scene, util, util.grid().at(2, 3, 2), 110, "tank");
 
         scene.world().showSection(feed, Direction.WEST);
+        PonderText.arrow(scene, util.vector().centerOf(6, 4, 2), util.vector().centerOf(2, 4, 2), net.createmod.ponder.api.PonderPalette.INPUT);
         scene.overlay().showOutline(PonderPalette.INPUT, "feed", feed, 110);
         text(scene, util, util.grid().at(4, 4, 2), 110, "feed");
 
@@ -53,10 +55,12 @@ public final class AmmoniaSeparatorPonderScenes {
         text(scene, util, util.grid().at(4,4,2),140,"partial");
 
         scene.world().showSection(gas, Direction.DOWN);
+        PonderText.arrow(scene, util.vector().centerOf(2, 4, 2), util.vector().centerOf(2, 5, 2), net.createmod.ponder.api.PonderPalette.OUTPUT);
         scene.overlay().showOutline(PonderPalette.OUTPUT, "gas", gas, 110);
         text(scene, util, util.grid().at(2, 5, 2), 110, "gas");
 
         scene.world().showSection(liquid, Direction.UP);
+        PonderText.arrow(scene, util.vector().centerOf(2, 2, 2), util.vector().centerOf(2, 1, 2), net.createmod.ponder.api.PonderPalette.OUTPUT);
         scene.overlay().showOutline(PonderPalette.OUTPUT, "liquid", liquid, 140);
         text(scene, util, util.grid().at(2, 1, 2), 140, "liquid");
 
@@ -77,7 +81,7 @@ public final class AmmoniaSeparatorPonderScenes {
         scene.overlay().showOutline(PonderPalette.BLUE, "separated_liquid", liquid, 130);
         text(scene, util, target, 130, "two_phase");
         scene.idle(40);
-        PonderText.lookAround(scene, 90);scene.markAsFinished();
+        scene.idle(16);scene.markAsFinished();
     }
 
     private static void showWater(CreateSceneBuilder scene, BlockPos controller, int amount) {

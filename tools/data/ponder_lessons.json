@@ -2020,9 +2020,9 @@
     "zh_cn": "第五层北面出石脑油，第四层出汽油。各馏分使用独立管线和储罐。"
   },
   "fractionating_column.middle": {
-    "en_us": "Layer 3 draws kerosene; layer 2 draws diesel. Smart pipes keep adjacent outlets isolated instead of joining into a shared pipe.",
-    "ja_jp": "3段目は灯油、2段目は軽油。隣り合う出口には軸が固定されたスマートパイプを使い、合流を避けます。",
-    "zh_cn": "第三层出煤油，第二层出柴油。相邻出口使用固定轴向的智能管道，避免混合。"
+    "en_us": "Layer 9 draws kerosene; layer 5 draws diesel. Straight stainless steel pipes keep adjacent outlets isolated instead of joining into a shared pipe. Kerosene burns in diesel engines: slower than gasoline, with more torque.",
+    "ja_jp": "9段目は灯油、5段目は軽油。隣り合う出口にはステンレス直線パイプを使い、合流を避けます。灯油はディーゼルエンジンの燃料になり、ガソリンより低速・高トルクです。",
+    "zh_cn": "第9层出煤油，第5层出柴油。相邻出口使用不锈钢直管，避免混合。煤油可作柴油发动机燃料，比汽油转速低、扭矩大。"
   },
   "fractionating_column.heavy": {
     "en_us": "Collect heavy oil at layer one. Check JEI for product quantities.",
@@ -2155,19 +2155,19 @@
     "zh_cn": "从空气分离工业气体"
   },
   "guide.manufacturing_hydrogen.step_1": {
-    "en_us": "Place a head on each basin and insert plates. Wire both terminals on the metered head.",
-    "ja_jp": "各鉢に電極ヘッドを載せて極板を入れます。計器のあるヘッド上面の2端子に配線します。",
-    "zh_cn": "每个盆上放吊架并装入极板，再给带仪表的吊架顶部两端子接线。"
+    "en_us": "Place a head on each basin and insert plates. Wire both terminals on each electrode head.",
+    "ja_jp": "各鉢に電極ヘッドを載せて極板を入れます。各電極ヘッド上面の2端子に配線します。",
+    "zh_cn": "每个盆上放吊架并装入极板，再给每个电极吊架顶部两端子接线。"
   },
   "guide.manufacturing_hydrogen.step_2": {
-    "en_us": "Feed water from below and right-click a head empty-handed. Amounts are per plate per 100 ticks.\n%s → %s",
-    "ja_jp": "底から水を入れ、空手でヘッドを右クリックします。表示量は極板1枚・100 tick分です。\n%s → %s",
-    "zh_cn": "从底部供水，空手右击吊架。下方数量按每片极板100 tick计算。\n%s → %s"
+    "en_us": "Pump water into any basin face and right-click the head empty-handed. Amounts are per plate per 100 ticks.\n%s → %s",
+    "ja_jp": "鉢の好きな面から水を送り、空手でヘッドを右クリックします。表示量は極板1枚・100 tick分です。\n%s → %s",
+    "zh_cn": "从盆的任意面注水，空手右击电极头。用量按每片极板 100 tick 计算。\n%s → %s"
   },
   "guide.manufacturing_hydrogen.step_3": {
-    "en_us": "Take hydrogen and oxygen separately from the two long sides. Keep the pipes apart and leave room at both receivers.",
-    "ja_jp": "長い両側面から水素と酸素を別々に取り出します。配管を分け、両方の回収先に空きを作ります。",
-    "zh_cn": "从两条长边侧面分别取出氢和氧。管道分开，并为两处接收端留出空间。"
+    "en_us": "Attach two narrow pipes to the upper half. Collect hydrogen at the cathode and oxygen at the anode.",
+    "ja_jp": "鉢の上半分に細管を2本つなぎます。陰極側から水素、陽極側から酸素が出ます。",
+    "zh_cn": "在盆的上半部接两根细管。阴极侧收集氢气，阳极侧收集氧气。"
   },
   "guide.manufacturing_hydrogen.title": {
     "en_us": "Making hydrogen by water electrolysis",
@@ -2285,14 +2285,14 @@
     "zh_cn": "粉碎岩盐矿石取得盐，也可在日照下的开放槽中蒸发水收盐。\n%s → %s"
   },
   "guide.manufacturing_chlor_alkali.step_2": {
-    "en_us": "Dissolve salt in water with a Mechanical Mixer over a basin. Copper pipes can carry the brine to the electrolyzer.\n%s → %s",
-    "ja_jp": "鉢とメカニカルミキサーで塩を水に溶かします。できた塩水は銅管で電解槽へ送れます。\n%s → %s",
-    "zh_cn": "用工作盆和机械搅拌器把盐溶于水。制得的盐水可用铜管送入电解槽。\n%s → %s"
+    "en_us": "Mix salt and water in a basin. Pump the brine to the cell.\n%s → %s",
+    "ja_jp": "鉢で塩と水を混ぜます。できた塩水を電解槽へ送ります。\n%s → %s",
+    "zh_cn": "在盆中混合盐和水，将盐水送入电解槽。\n%s → %s"
   },
   "guide.manufacturing_chlor_alkali.step_3": {
-    "en_us": "Feed brine below and wire the metered head. Right-click it empty-handed to start.\n%s → %s",
-    "ja_jp": "底から塩水を入れ、計器付きヘッドに配線します。空手で右クリックして起動します。\n%s → %s",
-    "zh_cn": "从底部送入盐水，给带仪表的吊架接线。空手右击启动。\n%s → %s"
+    "en_us": "Pump in brine and right-click the wired head empty-handed. Separate chlorine and hydrogen above and collect saline caustic soda below.\n%s → %s",
+    "ja_jp": "塩水を送り、配線したヘッドを空手で右クリックします。上の細管で塩素と水素を分け、下から塩水混じりの苛性ソーダを回収します。\n%s → %s",
+    "zh_cn": "送入盐水，空手右击已接线的电极头。用上方细管分别回收氯气和氢气，从下方收集含盐烧碱溶液。\n%s → %s"
   },
   "guide.manufacturing_chlor_alkali.step_4": {
     "en_us": "Crush diorite to obtain asbestos. Load it into a raised electrode head to increase caustic-soda yield.\n%s → %s",
@@ -2785,19 +2785,19 @@
     "zh_cn": "不锈钢盆电解槽"
   },
   "electrolysis_cell.shape": {
-    "en_us": "Line up stainless steel basins to form one trough. They are for electrolysis only and do not accept a Mechanical Mixer.",
-    "ja_jp": "ステンレス鉢を一列に並べると内壁が消え、ひとつの槽になります。電解専用で、メカニカルミキサーは使えません。",
-    "zh_cn": "将不锈钢盆排成一列，内壁会消失并连成一个长槽。仅用于电解，无法使用动力搅拌器。"
+    "en_us": "Pair one stainless basin with one electrode head.",
+    "ja_jp": "ステンレス鉢1個と電極ヘッド1個で独立した電解槽になります。",
+    "zh_cn": "每个不锈钢盆与一个电极吊架组成独立电解槽。"
   },
   "electrolysis_cell.extend": {
-    "en_us": "Align up to eight basins along X or Z. Fit a head over every basin.",
-    "ja_jp": "東西か南北に最大8個の鉢を並べ、各鉢に電極ヘッドを載せます。",
-    "zh_cn": "沿东西或南北方向最多放八个盆，每个盆上放一个电极吊架。"
+    "en_us": "Adjacent basins stay separate. Feed and wire each cell individually.",
+    "ja_jp": "隣の鉢とはつながりません。各槽に給液し、それぞれのヘッドに配線します。",
+    "zh_cn": "相邻的盆互不连通。分别供液和接线。"
   },
   "electrolysis_cell.panel": {
-    "en_us": "The west or north end head shows voltage and current.",
-    "ja_jp": "西端または北端の電極ヘッドに電圧計と電流計が付きます。",
-    "zh_cn": "西端或北端吊架的端面显示电压和电流。"
+    "en_us": "Each head has its own positive and negative terminals. Only powered heads react.",
+    "ja_jp": "各電極ヘッドに正負端子があり、給電されたヘッドだけが反応します。",
+    "zh_cn": "每个吊架都有独立的正负端子，仅通电的吊架发生反应。"
   },
   "electrolysis_cell.head": {
     "en_us": "Set an electrode head on every basin. Each head takes the direction of the basin below it.",
@@ -2805,24 +2805,24 @@
     "zh_cn": "在每个不锈钢盆上放一个电极吊架，方向自动对齐下方的盆。"
   },
   "electrolysis_cell.plates": {
-    "en_us": "While a head is raised, right-click it with electrode plates, up to sixteen per head; funnels on top or at the sides work too. Sneak with an empty hand to take one back.",
-    "ja_jp": "ヘッドが上がっている間に、電極板を持って右クリックで入れます。1個につき16枚まで、上面や側面のファンネルも使えます。しゃがんで素手で右クリックすると1枚戻ります。",
-    "zh_cn": "吊架升起时手持电极右键装入，每个最多16片，也可从顶部或侧面用漏斗。潜行空手右键取回一片。"
+    "ja_jp": "ヘッドを上げたまま、アスベスト隔膜付きの電極板を右クリックで入れます。",
+    "en_us": "With the head raised, right-click with an asbestos-wrapped plate to insert it.",
+    "zh_cn": "升起电极头，手持石棉包覆电极板右击装入。"
   },
   "electrolysis_cell.rotation": {
-    "en_us": "Right-click a head empty-handed to lower or raise the entire row. No shaft is needed.",
-    "ja_jp": "空手でヘッドを右クリックすると、列全体の電極が上下します。回転動力は不要です。",
-    "zh_cn": "空手右击吊架即可升降整排电极，无需旋转动力。"
+    "en_us": "Right-click with an empty hand to move only this head.",
+    "ja_jp": "空手でヘッドを右クリックすると、その槽の電極だけが上下します。",
+    "zh_cn": "空手右击仅升降该槽的电极。"
   },
   "electrolysis_cell.feed": {
-    "en_us": "Feed from below or into the far end. Caustic soda and recovered acid leave the far end.",
-    "ja_jp": "原料は底面か奥の端面から入れます。苛性ソーダや再生酸は奥の端面から出ます。",
-    "zh_cn": "原料从底部或远端端面送入，苛性钠和再生酸从远端端面排出。"
+    "en_us": "Feed any face. Collect liquid products through a lower narrow pipe.",
+    "ja_jp": "どの面からでも給液できます。下半分の細管で液体製品を回収します。",
+    "zh_cn": "任意面均可进液。下半部细管回收液体产物。"
   },
   "electrolysis_cell.wire": {
-    "en_us": "Wire both terminals on top of the metered head to CEE. At 400 V each plate uses 1 kW, or 700 W for nickel.",
-    "ja_jp": "計器のあるヘッド上面の2端子をCEEに接続します。400 Vで極板1枚あたり通常1 kW、ニッケルは700 Wです。",
-    "zh_cn": "将有仪表的吊架顶部两个端子接入CEE。400 V时普通极板每片消耗1 kW，镍极板700 W。"
+    "en_us": "Wire both terminals on top of each electrode head to CEE. At 400 V each plate uses 1 kW, or 700 W for nickel.",
+    "ja_jp": "各電極ヘッド上面の2端子をCEEに接続します。400 Vで極板1枚あたり通常1 kW、ニッケルは700 Wです。",
+    "zh_cn": "将每个电极吊架顶部两个端子接入CEE。400 V时普通极板每片消耗1 kW，镍极板700 W。"
   },
   "electrolysis_cell.run": {
     "en_us": "Right-click a head empty-handed to start. Current flows once all electrodes are down.",
@@ -2830,14 +2830,14 @@
     "zh_cn": "空手右击吊架启动，电极全部降下后通电。"
   },
   "electrolysis_cell.gas": {
-    "en_us": "With goggles on, look at either long side to see which gas leaves that face. Look at the far end to check the liquid product.",
-    "ja_jp": "ゴーグルを着けて長い側面を見ると、その面から出る気体が分かります。液体製品は奥の端面を見て確認します。",
-    "zh_cn": "戴上护目镜查看长侧面，即可确认该面排出的气体。查看远端端面可确认排出的液体。"
+    "en_us": "Only upper narrow pipes collect gas. Brine gives chlorine at + and hydrogen at −.",
+    "ja_jp": "ガスは上半分の細管専用です。塩水の電解では＋側から塩素、－側から水素が出ます。",
+    "zh_cn": "仅上半部细管能排气。电解盐水时正极出氯气，负极出氢气。"
   },
   "electrolysis_cell.controls": {
-    "en_us": "Read voltage and current on the end face. Right-click a head empty-handed again to stop.",
-    "ja_jp": "端面で電圧と電流を確認できます。空手でもう一度ヘッドを右クリックすると停止します。",
-    "zh_cn": "端面显示电压和电流。再次空手右击吊架停机。"
+    "en_us": "Use goggles to read electrical power. Right-click a head empty-handed again to stop.",
+    "ja_jp": "ゴーグルで電力を確認できます。空手でもう一度ヘッドを右クリックすると停止します。",
+    "zh_cn": "使用护目镜查看电力。再次空手右击吊架停机。"
   },
   "electrolysis_cell.blocked": {
     "en_us": "A head that is not fully down or a full output stops the stack. Lower it or remove the products to resume.",
@@ -3415,24 +3415,24 @@
     "zh_cn": "电积：金属与酸循环"
   },
   "electrowinning.feed": {
-    "en_us": "Supply 1000 mB purified metal solution through the bottom feed. Suspended impurities from a fast clarifier increase electrical work by up to 2x.",
-    "ja_jp": "底の入口へ精製金属溶液1000 mBを送ります。沈殿池の回し過ぎで不純物が残ると、必要な電力が最大2倍に増えます。",
-    "zh_cn": "从底部送入1000 mB精制金属溶液。沉淀池过快导致的悬浮杂质使电解能耗最高增加至2倍。"
+    "en_us": "Pump 1,000 mB of copper sulfate solution into the basin.",
+    "ja_jp": "ポンプで硫酸銅水溶液を鉢に1,000 mB送ります。",
+    "zh_cn": "用泵向盆中送入 1,000 mB 硫酸铜溶液。"
   },
   "electrowinning.power": {
-    "en_us": "Wire the metered head to CEE and right-click it empty-handed to start.",
-    "ja_jp": "計器付きヘッドの上面をCEEに接続し、空手で右クリックして起動します。",
-    "zh_cn": "将带仪表的吊架接入CEE，空手右击启动。"
+    "en_us": "Wire both terminals, then right-click the head with an empty hand to lower the plates.",
+    "ja_jp": "両端子を電源につなぎ、空手でヘッドを右クリックして極板を下げます。",
+    "zh_cn": "接好两个端子，空手右击电极头降下极板。"
   },
   "electrowinning.metal": {
-    "en_us": "The paid batch grows three ingots or 27 lead nuggets on the plates. Right-click a head empty-handed to raise the heads, then take the metal by hand or with a funnel.",
-    "ja_jp": "支払いが済むと電極板にインゴット3個または鉛ナゲット27個がつきます。空手で右クリックしてヘッドを上げ、素手かファンネルで取り出します。",
-    "zh_cn": "付足能量后电极上析出3个锭或27个铅粒。空手右击吊架升起吊架，再空手或用漏斗取出。"
+    "en_us": "Raise the head to collect three copper ingots from the plates by hand or with a funnel.",
+    "ja_jp": "電極板に銅インゴットが3個付きます。ヘッドを上げ、素手かファンネルで回収します。",
+    "zh_cn": "升起电极头，用手或漏斗收取极板上的三个铜锭。"
   },
   "electrowinning.acid": {
-    "en_us": "Collect 250 mB recovered acid from the far end and return it to leaching. A full metal or acid outlet stops the next batch without using feed.",
-    "ja_jp": "奥の端面から再生酸250 mBを回収し、浸出槽へ戻します。金属か酸が満杯なら、原料を消費せず次のバッチを止めます。",
-    "zh_cn": "从远端端面回收250 mB再生酸返回浸出槽。金属或酸出口已满时，不消耗原料并停止下一批。"
+    "en_us": "Return 250 mB of dilute sulfuric acid from the lower half of the basin to the leaching tank.",
+    "ja_jp": "鉢の下半分から希硫酸を250 mB取り出し、浸出槽へ戻します。",
+    "zh_cn": "从盆的下半部回收 250 mB 稀硫酸，送回浸出槽。"
   },
   "seasonal_thermal.title": {
     "en_us": "Seasonal heating and cooling",
@@ -3605,9 +3605,9 @@
     "zh_cn": "或在吸收塔中让二氧化硫直接溶于水，制成亚硫酸。\n%s → %s"
   },
   "guide.manufacturing_sulfuric_acid.step_10": {
-    "en_us": "Electrolyse the sulfurous acid: hydrogen leaves the cathode side and sulfuric acid the far end, on two fifths of the power water needs. Amounts are per plate over 100 ticks.\n%s → %s",
-    "ja_jp": "亜硫酸を電気分解します。水素は陰極側、硫酸は奥の端面から出て、電力は水の電解の4割で済みます。量は極板1枚・100 tickあたりです。\n%s → %s",
-    "zh_cn": "电解亚硫酸：氢气从阴极侧排出，硫酸从远端排出，耗电仅为电解水的四成。数量为每片电极100 tick。\n%s → %s"
+    "en_us": "Electrolyze sulfurous acid. Collect hydrogen through the upper cathode pipe and sulfuric acid below.\n%s → %s",
+    "ja_jp": "亜硫酸を電気分解します。陰極側の上の細管から水素、鉢の下半分から硫酸を回収します。\n%s → %s",
+    "zh_cn": "电解亚硫酸。从阴极侧上方的细管收集氢气，从盆的下半部回收硫酸。\n%s → %s"
   },
   "quarry_frame.pumping": {
     "en_us": "The quarry clears water and lava from each row before digging it.",
@@ -4688,5 +4688,40 @@
     "en_us": "Use goggles to inspect gas and find the reason for a stop. Each cylinder increases gas pressure eightfold in one stage.",
     "ja_jp": "ゴーグルで各シリンダーのガスと停止理由を確認します。各シリンダーは1段でガスを8倍に加圧します。",
     "zh_cn": "用护目镜查看各气缸内的气体及停机原因。每个气缸将气体压力提高到八倍。"
+  },
+  "transfer.product": {
+    "ja_jp": "取り出すもの：%s",
+    "en_us": "Collect %s",
+    "zh_cn": "取出：%s"
+  },
+  "electrolysis_cell.ports_title": {
+    "ja_jp": "塩素と水素の取り出し口",
+    "en_us": "Separating chlorine and hydrogen",
+    "zh_cn": "分开收集氯气和氢气"
+  },
+  "electrolysis_cell.supply": {
+    "ja_jp": "ポンプで鉢に塩水を送ります。給液はどの面からでもできます。",
+    "en_us": "Pump brine into the basin. Any face accepts the feed.",
+    "zh_cn": "用泵将盐水送入盆中。任何面都可以进液。"
+  },
+  "electrolysis_cell.connect": {
+    "ja_jp": "ワイヤーを持ち、電源の両極をヘッドの端子に１本ずつつなぎます。",
+    "en_us": "Use the wire spool to connect each supply pole to a separate terminal on the head.",
+    "zh_cn": "用线轴将电源两极分别接到电极头的两个端子。"
+  },
+  "electrolysis_cell.plus": {
+    "ja_jp": "鉢の上半分に細管を接続します。＋端子側に出るのは塩素です。",
+    "en_us": "Connect a narrow pipe to the upper half. The positive side releases chlorine.",
+    "zh_cn": "把细管接在盆的上半部。正极侧排出氯气。"
+  },
+  "electrolysis_cell.minus": {
+    "ja_jp": "もう一方の上段、－端子側からは水素が出ます。配線を逆にすると出口も入れ替わります。",
+    "en_us": "Hydrogen leaves on the negative side. Reversing the wires swaps the two gas outlets.",
+    "zh_cn": "上半部负极侧排出氢气。对调接线会交换两个气体出口。"
+  },
+  "electrolysis_cell.liquid": {
+    "ja_jp": "下段からは塩分を含む水酸化ナトリウム水溶液を回収します。",
+    "en_us": "Draw off the sodium hydroxide solution below. It still contains salt.",
+    "zh_cn": "从下半部抽出仍含盐的氢氧化钠溶液。"
   }
 }

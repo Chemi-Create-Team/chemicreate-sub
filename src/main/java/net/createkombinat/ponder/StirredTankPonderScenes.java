@@ -55,7 +55,7 @@ public final class StirredTankPonderScenes {
         scene.world().showSection(util.select().position(tank.east()), Direction.WEST);
         scene.overlay().showControls(util.vector().centerOf(tank.east()), Pointing.LEFT, 100).withItem(new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.createkombinat.CreateKombinat.location("sulfur_dioxide_bucket"))));
         text(scene,util,tank.below(),120,"sulfur_heat");
-        PonderText.lookAround(scene, 90);scene.markAsFinished();
+        scene.idle(16);scene.markAsFinished();
     }
 
     public static void vessel(SceneBuilder builder, SceneBuildingUtil util) {
@@ -79,7 +79,6 @@ public final class StirredTankPonderScenes {
         scene.idle(10);
 
         scene.world().showSection(vessel, Direction.DOWN);
-        scene.world().modifyBlockEntity(controller, StirredTankBlockEntity.class, be -> be.getTankInventory().fill(new FluidStack(Fluids.WATER, 20000), FluidAction.EXECUTE));
         text(scene, util, top, 130, "place");
         scene.overlay().showControls(util.vector().blockSurface(controller,Direction.NORTH),Pointing.RIGHT,35).rightClick().withItem(AllItems.WRENCH.asStack());
         scene.idle(7);
@@ -87,6 +86,13 @@ public final class StirredTankPonderScenes {
         text(scene,util,controller,110,"window");
 
         scene.world().showSection(sidePipe, Direction.WEST);
+        scene.world().setKineticSpeed(sidePipe, 48);
+        PonderText.arrow(scene, util.vector().centerOf(5, 1, 1), util.vector().centerOf(3, 1, 1), net.createmod.ponder.api.PonderPalette.INPUT);
+        for (int i = 0; i < 10; i++) {
+            scene.world().modifyBlockEntity(controller, StirredTankBlockEntity.class,
+                be -> be.getTankInventory().fill(new FluidStack(Fluids.WATER, 2000), FluidAction.EXECUTE));
+            scene.idle(4);
+        }
         scene.world().showSection(topPipe, Direction.DOWN);
         text(scene, util, util.grid().at(1, 2, 1), 110, "pipes");
 
@@ -106,7 +112,7 @@ public final class StirredTankPonderScenes {
         scene.idle(20);
         scene.overlay().showControls(util.vector().topOf(top), Pointing.DOWN, 80).withItem(AllItems.GOGGLES.asStack());
         text(scene, util, top, 100, "goggles");
-        PonderText.lookAround(scene, 90);scene.markAsFinished();
+        scene.idle(16);scene.markAsFinished();
     }
 
     /** A hot gas mixture reacts continuously inside the vessel; the vessel shows no reaction machinery of its own. */
@@ -132,7 +138,7 @@ public final class StirredTankPonderScenes {
         scene.effects().emitParticles(new Vec3(2.5, 2, 2.5), scene.effects().simpleParticleEmitter(ParticleTypes.SMOKE, new Vec3(0, .1, 0)), 6, 40);
         reactionText(scene, util, top, 120, "heat");
         reactionText(scene, util, top, 110, "data");
-        PonderText.lookAround(scene, 90);scene.markAsFinished();
+        scene.idle(16);scene.markAsFinished();
     }
 
     public static void compactVessel(SceneBuilder builder, SceneBuildingUtil util) {
@@ -168,7 +174,7 @@ public final class StirredTankPonderScenes {
         compactText(scene, util, controller, 100, "internals");
         lid(scene, util, all, top, false);
         compactText(scene, util, top, 100, "top");
-        PonderText.lookAround(scene, 90);scene.markAsFinished();
+        scene.idle(16);scene.markAsFinished();
     }
 
     /** Fitting the roof-mounted drive and inspecting the open bore. */

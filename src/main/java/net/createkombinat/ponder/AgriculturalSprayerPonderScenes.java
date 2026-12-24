@@ -42,7 +42,7 @@ public final class AgriculturalSprayerPonderScenes {
         grow(scene, util.select().fromTo(7, 3, 4, 9, 3, 4));
         caption(scene, key, "move", pivot.below());
         caption(scene, key, "recipes", tank);
-        PonderText.lookAround(scene, 90);scene.markAsFinished();
+        scene.idle(16);scene.markAsFinished();
     }
 
     public static void gantry(SceneBuilder builder, SceneBuildingUtil util) {
@@ -67,7 +67,7 @@ public final class AgriculturalSprayerPonderScenes {
         }
         caption(scene, key, "move", new BlockPos(7, 3, 5));
         caption(scene, key, "stop", new BlockPos(7, 4, 6));
-        PonderText.lookAround(scene, 90);scene.markAsFinished();
+        scene.idle(16);scene.markAsFinished();
     }
 
     public static void stationary(SceneBuilder builder, SceneBuildingUtil util) {
@@ -88,7 +88,7 @@ public final class AgriculturalSprayerPonderScenes {
         grow(scene, util.select().fromTo(4, 2, 1, 4, 2, 3));
         caption(scene, key, "signal", lever);
         caption(scene, key, "goggles", sprayer);
-        PonderText.lookAround(scene, 90);scene.markAsFinished();
+        scene.idle(16);scene.markAsFinished();
     }
 
     private static CreateSceneBuilder start(SceneBuilder builder, String key, String title, int size) {
