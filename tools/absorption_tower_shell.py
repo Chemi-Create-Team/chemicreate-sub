@@ -104,25 +104,26 @@ def stub():
 
 def textures():
     folder = A / 'textures/block'
-    with Image.open(folder / 'tank/stainless_steel_tank.png') as tank:
-        shades = sorted(color for _, color in tank.convert('RGB').getcolors())
-    dark, edge, shadow, steel, light, glint = shades
-    palette = dict(zip('X-:.+*', shades))
+    from plant_steel import STEEL
+    dark, edge, shadow, steel, light, glint = (STEEL[i] for i in (1, 2, 4, 5, 7, 8))
     shell = Image.new('RGB', (32, 32), steel)
     draw = ImageDraw.Draw(shell)
 
     # The 16 px face and the chamfer share a light source, with the highlight offset on the chamfer.
     for y in range(16):
-        flat = '+..++......:::.-'
-        bevel = '+....+++..:-'
-        if y in (2, 13):
-            flat, bevel = ':..::......---.X', ':....:::..-X'
-        elif y in (3, 12):
-            flat, bevel = '+..+.......:::.-', '+.....++..:-'
-        for x, tone in enumerate(flat + bevel):
-            draw.point((x, y), palette[tone])
-    draw.line((3, 5, 3, 8), glint)
-    draw.line((23, 8, 23, 10), glint)
+        offset = min(y, 15 - y) // 3
+        for start, ramp in ((0, '6544567765544356'), (16, '655433566775')):
+            for x in range(len(ramp)):
+                tone = int(ramp[(x + offset) % len(ramp)])
+                if x == 0:
+                    tone = 7
+                elif x == len(ramp) - 1:
+                    tone = 2
+                elif y in (2, 13):
+                    tone -= 1
+                draw.point((start + x, y), STEEL[tone])
+    draw.line((5, 6, 5, 9), glint)
+    draw.line((24, 4, 24, 5), glint)
     for x in (1, 14, 17, 25):
         for y in (3, 11):
             draw.point((x, y), edge)

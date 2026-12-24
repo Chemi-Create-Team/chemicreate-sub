@@ -144,8 +144,6 @@ src/main/resources/assets/create_kombinat/textures/block/tank/gas_holder_window_
 src/main/resources/assets/create_kombinat/textures/block/tank/stainless_steel_tank.png
 src/main/resources/assets/create_kombinat/textures/block/tank/stainless_steel_tank_window.png
 src/main/resources/assets/create_kombinat/textures/block/tank/stainless_steel_tank_window_single.png
-src/main/resources/assets/create_kombinat/textures/block/tank/stirred_tank.png
-src/main/resources/assets/create_kombinat/textures/block/tank/stirred_tank_connected.png
 src/main/resources/assets/create_kombinat/textures/block/tank_casing.png
 src/main/resources/assets/create_kombinat/textures/block/transmission_tower/grate.png
 src/main/resources/assets/create_kombinat/textures/block/transport/stainless_steel_encased_pipe.png
