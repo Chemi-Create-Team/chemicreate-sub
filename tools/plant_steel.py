@@ -8,9 +8,15 @@ with Image.open(ROOT / 'transport/stainless_steel_pipes.png') as pipe:
 
 
 def finish(red, green, blue):
-    # Retain the pipe's shadows and specular colour across all four finishes.
+    # Keep the stirred tank on its original pipe palette.
     return [tuple(c + shift * min(i, 8 - i) // 4 for c, shift in zip(rgb, (red, green, blue)))
             for i, rgb in enumerate(STEEL)]
+
+
+def cladding(red=0, green=0, blue=0):
+    silver = [(63, 66, 69), (92, 98, 104), (121, 128, 134), (150, 157, 162),
+              (177, 182, 185), (191, 194, 196), (205, 208, 209), (218, 221, 222), (237, 239, 238)]
+    return [tuple(c + shift for c, shift in zip(rgb, (red, green, blue))) for rgb in silver]
 
 
 def sheet(name, size, palette, tone):
@@ -42,7 +48,7 @@ def panel(x, y, width=16):
 
 
 def column():
-    palette = finish(9, 6, 3)
+    palette = cladding(5, 3, 0)
     sheet('fractionating_column/plate', 16, palette, panel)
     for part, ramp in [('edge', '1356643223456541'), ('steel', '2345566655554432'),
                        ('frame', '1355543223455541')]:
@@ -66,7 +72,7 @@ def vessel(name, pressure):
             return (2, 6, 3)[y - 13] - (1 if distance < 3 else 0)
         if col == 0:
             if pressure:
-                return panel(x, y) - 1
+                return panel(x, y)
             if distance >= 3:
                 return rolled(x, y, '2344566666554432')
             return panel(x, y)
@@ -82,9 +88,9 @@ def vessel(name, pressure):
         if distance == 7 and y % 8 in (3, 4):
             return 8 if y % 8 == 3 else 2
         ramps = ('', '2222223444555555', '5555655556555555', '5555544433222222')
-        return rolled(x, y, ramps[col]) - int(pressure)
+        return rolled(x, y, ramps[col])
 
-    palette = finish(-8, -5, 0) if pressure else finish(0, 3, 6)
+    palette = cladding(-6, -5, -3) if pressure else finish(0, 3, 6)
     image = sheet('tank/' + name + '_connected', 64, palette, face)
     image.crop((0, 48, 16, 64)).save(ROOT / 'tank' / (name + '.png'))
 

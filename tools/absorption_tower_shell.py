@@ -45,7 +45,7 @@ def octagon(half, chamfer, y0, y1, side, top=None, bottom=None):
 
 
 # shell.png, 32 × 32, one texel per model pixel: the straight panel at (0,0) 16 × 16, the diagonal panel at (16,0) 12 × 16,
-# the band rows at (0,16) straight and (16,16) diagonal, a plain plate for the cap at (0,20) 32 × 4.
+# the band rows at (0,16) straight and (18,16) diagonal, a plain plate for the cap at (0,20) 32 × 4.
 def panel(kind, width):
     if kind == 'flat': return {'texture': '#shell', 'uv': [0, 0, r(width / 2), 8]}
     return {'texture': '#shell', 'uv': [8, 0, r(8 + width / 2), 8]}
@@ -53,8 +53,8 @@ def panel(kind, width):
 
 def band(kind, width, row=8):
     # Row 8 is the upper half of a joint (lit edge), row 9 the lower half (rivets over a shadow line).
-    if kind == 'flat': return {'texture': '#shell', 'uv': [0, row, r(width / 2), row + 1]}
-    return {'texture': '#shell', 'uv': [8, row, r(8 + width / 2), row + 1]}
+    start = 0 if kind == 'flat' else 9
+    return {'texture': '#shell', 'uv': [start, row, start + round(width) / 2, row + 1]}
 
 
 def body(foot=False):
@@ -104,8 +104,8 @@ def stub():
 
 def textures():
     folder = A / 'textures/block'
-    from plant_steel import finish, panel as plate_tone
-    palette = finish(-5, 1, 7)
+    from plant_steel import cladding, panel as plate_tone
+    palette = cladding()
     dark, edge, shadow, steel, light, glint = (palette[i] for i in (1, 2, 4, 5, 7, 8))
     shell = Image.new('RGB', (32, 32), steel)
     draw = ImageDraw.Draw(shell)
@@ -118,14 +118,19 @@ def textures():
                     tone -= 1
                 draw.point((start + x, y), palette[tone])
 
-    # Rolled lip, bolt heads, recessed joint and underside.
-    for y, color in enumerate((light, shadow, edge, dark, light, edge, steel, edge), 16):
-        draw.line((0, y, 31, y), color)
-    for x in range(2, 32, 4):
-        draw.line((x, 17, x + 1, 17), glint)
-        draw.line((x, 18, x + 1, 18), shadow)
-        draw.point((x + 1, 18), dark)
-    draw.line((3, 16, 5, 16), glint)
+    # Separate the 17 px flats and 12 px chamfers. The wider foot uses one extra texel.
+    for start, width, bolts in ((0, 17, (3, 13)), (18, 12, (2, 9))):
+        for x in range(width + 1):
+            d = min(x, width - 1 - x)
+            face = 2 if d <= 0 else 4 if d >= width // 3 else 3
+            for y, tone in enumerate((face + 2, face, face - 1, 1), 16):
+                draw.point((start + x, y), palette[tone])
+        for x in bolts:
+            draw.point((start + x, 17), light)
+            draw.point((start + x, 18), palette[0])
+
+    for y, color in enumerate((light, shadow, steel, edge), 20):
+        draw.line((0, y, 19, y), color)
     draw.line((3, 20, 5, 20), glint)
     draw.rectangle((20, 20, 31, 31), fill=steel, outline=dark)
     draw.line(((20, 30), (20, 20), (30, 20)), light)
