@@ -27,7 +27,7 @@ public final class QuarryPonderScenes {
         var input = QUARRY_DRIVE.above();var lever = QUARRY_DRIVE.below();
         scene.title("quarry_frame", PonderText.title(lang + "title", "Build and run an automatic quarry"));
         scene.configureBasePlate(0, 0, 13);
-        scene.scaleSceneView(.6f);
+        scene.scaleSceneView(.49f);
         scene.setSceneOffsetY(-1);
         scene.showBasePlate();
         PonderText.build(scene, util, 4, 1, 3, 11, 3, 7, Direction.DOWN);

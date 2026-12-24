@@ -16,7 +16,8 @@ public final class WetProcessPonderScenes {
     public static void processing(SceneBuilder builder, SceneBuildingUtil util) {
         var scene = new CreateSceneBuilder(builder);
         scene.title("wet_processing", PonderText.title(LANG + "title", "Wet leaching and clarification"));
-        scene.configureBasePlate(0, 0, 27);scene.scaleSceneView(.40f);scene.showBasePlate();
+        scene.configureBasePlate(0, 0, 27);scene.scaleSceneView(.25f);scene.showBasePlate();
+        PonderText.startYaw(scene, -165);
         var leach = new BlockPos(4, 2, 5);var clarifier = new BlockPos(17, 5, 13);
         PonderText.build(scene, util, 4, 1, 5, 6, 3, 7, Direction.DOWN);
         caption(scene, util, leach, "build");
@@ -62,7 +63,8 @@ public final class WetProcessPonderScenes {
     public static void twoPhase(SceneBuilder builder, SceneBuildingUtil util) {
         var scene = new CreateSceneBuilder(builder);
         scene.title("two_phase_separation", PonderText.title(PONDER + "two_phase_separation.title", "Two-phase separation for copper extraction"));
-        scene.configureBasePlate(0, 0, 27);scene.scaleSceneView(.40f);scene.showBasePlate();
+        scene.configureBasePlate(0, 0, 27);scene.scaleSceneView(.25f);scene.showBasePlate();
+        PonderText.startYaw(scene, -165);
         var clarifier = new BlockPos(17, 5, 13);
         scene.world().showSection(util.select().everywhere().substract(util.select().layer(0)), Direction.DOWN);
         scene.world().setKineticSpeed(util.select().position(17, 5, 22), 64);scene.world().setKineticSpeed(util.select().position(17, 1, 7), 64);
@@ -70,8 +72,12 @@ public final class WetProcessPonderScenes {
         PonderText.caption(scene, util.vector().centerOf(new BlockPos(25, 3, 13)), PONDER + "two_phase_separation.emulsion", 150);
         scene.world().setKineticSpeed(util.select().fromTo(17, 5, 13, 17, 7, 13), 2);
         PonderText.caption(scene, util.vector().centerOf(clarifier), PONDER + "two_phase_separation.slow", 150);
+        scene.rotateCameraY(100);
+        scene.idle(32);
         scene.overlay().showOutline(net.createmod.ponder.api.PonderPalette.OUTPUT, "light_out", util.select().fromTo(17, 5, 20, 17, 5, 23), 150);
         PonderText.caption(scene, util.vector().centerOf(new BlockPos(17, 5, 20)), PONDER + "two_phase_separation.light", 150);
+        scene.rotateCameraY(-60);
+        scene.idle(28);
         scene.overlay().showOutline(net.createmod.ponder.api.PonderPalette.OUTPUT, "heavy_out", util.select().fromTo(17, 1, 3, 17, 1, 7), 150);
         PonderText.caption(scene, util.vector().centerOf(new BlockPos(17, 1, 7)), PONDER + "two_phase_separation.heavy", 150);
         PonderText.caption(scene, util.vector().centerOf(clarifier), PONDER + "two_phase_separation.loop", 150);scene.idle(16);scene.markAsFinished();

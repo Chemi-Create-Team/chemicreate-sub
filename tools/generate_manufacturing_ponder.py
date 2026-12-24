@@ -361,7 +361,7 @@ route('air', ('Separating industrial gases from air', '空気から工業用ガ�
 
 route('hydrogen', ('Making hydrogen by water electrolysis', '水の電解で水素を作る', '电解水制取氢气'), ['hydrogen_gas_bucket', 'minecraft:water_bucket'], [
     step('electrolyzer', None, 'Place a head on each basin and insert plates. Wire both terminals on each electrode head.', '各鉢に電極ヘッドを載せて極板を入れます。各電極ヘッド上面の2端子に配線します。', '每个盆上放吊架并装入极板，再给每个电极吊架顶部两端子接线。', 'asbestos_wrapped_electrode'),
-    step('electrolyzer', 'operation:water_electrolysis', 'Feed water from below and right-click a head empty-handed. Amounts are per plate per 100 ticks.', '底から水を入れ、空手でヘッドを右クリックします。表示量は極板1枚・100 tick分です。', '从底部供水，空手右击吊架。下方数量按每片极板100 tick计算。'),
+    step('electrolyzer', 'operation:water_electrolysis', 'Feed water from below and right-click a head empty-handed. Wire both terminals to the power supply.', '底から水を入れ、空手でヘッドを右クリックします。両端子を電源につなぎます。', '从底部供水，空手右击吊架。将两个端子接到电源上。'),
     step('electrolyzer', None, 'Take hydrogen and oxygen separately from the two long sides. Keep the pipes apart and leave room at both receivers.', '長い両側面から水素と酸素を別々に取り出します。配管を分け、両方の回収先に空きを作ります。', '从两条长边侧面分别取出氢和氧。管道分开，并为两处接收端留出空间。', 'hydrogen_gas_bucket'),
 ])
 
@@ -419,7 +419,7 @@ route('chlor_alkali', ('From salt to chlorine, soda and cleaning products', '塩
     step('vessel', 'pressure_reaction/sodium_hypochlorite_solution', 'Another branch combines chlorine with soda to make bleach. The existing basin recipes bleach wool, carpets and beds.', '別の分岐では塩素と苛性ソーダから漂白液を作ります。既存の鉢レシピで羊毛・カーペット・ベッドを漂白できます。', '另一支路用氯与烧碱制漂白液，已有工作盆配方可漂白羊毛、地毯和床。'),
 ])
 
-route('petrochemical_feedstocks', ('Polymers 1 — oil to separated feedstocks', '樹脂の製造1　原油から原料ガスまで', '树脂制造1　原油到分离原料'),
+route('petrochemical_feedstocks', ('Polymers — oil to separated feedstocks', '樹脂の製造　原油から原料ガスまで', '树脂制造　原油到分离原料'),
     ['createdieselgenerators:crude_oil_bucket', 'createdieselgenerators:gasoline_bucket', 'naphtha_bucket', 'lubricating_oil_bucket', 'naphtha_bucket', 'ethylene_bucket', 'propylene_bucket'], [
     step('heating', None, 'Heat crude oil in a stirred tank before distillation. The tower accepts crude at 620 K or above.', 'ふた付き槽で原油を予熱します。分留塔は620 K以上の原油を受け入れます。', '在带盖槽内预热原油，分馏塔接受620 K以上的原油。', 'createdieselgenerators:crude_oil_bucket'),
     step('column', 'process:distill_crude', 'Crude oil needs a column at least five layers high. In this 14-layer example, feed east at layer three and collect each north outlet separately.', '原油は2×2・最低5段で分留します。図の14段塔では東面3段目へ送り、北面の各出口を別タンクへつなぎます。', '原油使用2×2、至少五层塔。图示十四层塔从第三层东面供料，北侧各出口分别接罐。'),
@@ -429,7 +429,7 @@ route('petrochemical_feedstocks', ('Polymers 1 — oil to separated feedstocks',
     step('column', 'process:separate_olefins', 'Separate the cold olefins into ethylene and propylene. These feeds continue to the second chapter of this polymer family.', '冷却済みのオレフィンをエチレンとプロピレンへ分けます。この系列の次の章で、樹脂と成形品へ進みます。', '把冷烯烃分为乙烯和丙烯，接着在本系列下一章制成树脂和成型品。'),
 ], family='polymers')
 
-route('polymers', ('Polymers 2 — polymer pellets', '樹脂の製造2　樹脂粒の製造', '树脂制造2　树脂粒的制造'),
+route('polymers', ('Polymers — polymer pellets', '樹脂の製造　樹脂粒の製造', '树脂制造　树脂粒的制造'),
     ['molten_polyethylene_bucket', 'molten_polypropylene_bucket', 'polyethylene', 'polypropylene'], [
     step('heating', None, 'Heat ordinary ethylene or propylene in a stirred tank to 480 K before polymerization.', '通常のエチレンかプロピレンをふた付き槽で480 Kまで加熱して重合します。', '在带盖槽内将普通乙烯或丙烯加热至480 K后聚合。', None),
     step('catalytic', 'process:polymerize_ethylene', "Load a polymerization catalyst into a reaction tower's baskets and collect molten polyethylene from the bottom layer.", '反応塔のバスケットに重合触媒を入れ、溶融ポリエチレンを最下段から回収します。', '向反应塔的篮中装入聚合催化剂，从底层回收熔融聚乙烯。'),
@@ -467,14 +467,14 @@ route('fuel_refining', ('Refining diesel and cracking heavy oil', '軽油を脱�
     step('column', 'process:separate_hydrocracker_effluent', 'Recover extra low-sulfur diesel and naphtha. Route naphtha into the polymer feedstock family and recover both gas products.', '追加の低硫黄軽油とナフサを回収します。ナフサは樹脂原料の系列へ送り、2種類の気体も回収します。', '回收更多低硫柴油与石脑油，石脑油送入树脂原料系列，同时回收两种气体产物。'),
 ])
 
-route('antifreeze', ('Coolants 1 — making antifreeze', '冷媒の製造1　不凍液を作る', '冷媒制造1　制造防冻液'),
+route('antifreeze', ('Coolants — making antifreeze', '冷媒の製造　不凍液を作る', '冷媒制造　制造防冻液'),
     ['ethylene_glycol_bucket', 'antifreeze_bucket'], [
     step('catalytic', 'process:oxidize_ethylene', 'Supply preheated ethylene and oxygen to a reaction tower holding an oxidation catalyst.', '予熱済みのエチレンと酸素を、酸化触媒入りの反応塔へ供給します。', '向装有氧化催化剂的反应塔供给预热乙烯与氧气。'),
     step('vessel', 'pressure_reaction/ethylene_glycol', 'Heat ethylene oxide with water in an impeller vessel to obtain ethylene glycol.', '撹拌槽で酸化エチレンと水を加熱し、エチレングリコールを作ります。', '在搅拌槽中加热环氧乙烷与水，制得乙二醇。'),
     step('mixing', 'mixing/antifreeze', 'Mix glycol with water. Collect the finished antifreeze for the cooling circuit.', 'グリコールを水と混ぜます。完成した不凍液を冷却回路へ回収します。', '乙二醇与水混合，收集防冻液供冷却回路使用。'),
 ], family='coolants')
 
-route('refrigeration', ('Coolants 2 — refrigeration and ice', '冷媒の製造2　冷凍サイクルと製氷', '冷媒制造2　制冷循环与制冰'),
+route('refrigeration', ('Coolants — refrigeration and ice', '冷媒の製造　冷凍サイクルと製氷', '冷媒制造　制冷循环与制冰'),
     ['chlorine_bucket', 'sulfur_dioxide_bucket', 'vinyl_chloride_bucket', 'propylene_bucket'], [
     step('cooling', 'operation:cool_ammonia', 'Compress ammonia, reject the compression heat and condense it in the radiator. Observe the actual high-side pressure with a gauge.', 'アンモニアを圧縮し、圧縮熱を捨ててラジエーターで液化します。高圧側の実際の圧力を計器で確認します。', '压缩氨，排出压缩热并在散热器中液化，用仪表查看高压侧实际压力。', 'ammonia_gas_bucket'),
     step('heat_exchanger', 'operation:exchange_olefins_ammonia', 'Pass the liquid through the pressure-reducing valve. Expansion lowers its boiling point. The cold side evaporates in a heat exchanger while cooling the separate antifreeze loop.', '液体を減圧弁へ通すと、圧力低下で沸点が下がります。冷媒を熱交換器で蒸発させ、別系統の不凍液から熱を奪います。', '液体经减压阀降压后沸点下降，在换热器中蒸发，吸收独立防冻液回路的热量。'),

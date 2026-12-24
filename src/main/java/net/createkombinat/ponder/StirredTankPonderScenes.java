@@ -62,6 +62,8 @@ public final class StirredTankPonderScenes {
         CreateSceneBuilder scene = new CreateSceneBuilder(builder);
         scene.title("stirred_tank_vessel", PonderText.title(LANG + "title", "Stirred tank"));
         scene.configureBasePlate(1, 0, 5);
+        scene.scaleSceneView(.76f);
+        PonderText.startYaw(scene, -150);
         scene.showBasePlate();
         // Create joins the cells on placement; the drawn vessel is given the controller data that joining would write.
         BlockPos controller = util.grid().at(1, 1, 1);
@@ -120,6 +122,8 @@ public final class StirredTankPonderScenes {
         CreateSceneBuilder scene = new CreateSceneBuilder(builder);
         scene.title("continuous_reactions", PonderText.title(REACTION_LANG + "title", "Heated gas mixtures react"));
         scene.configureBasePlate(1, 0, 5);
+        scene.scaleSceneView(.76f);
+        PonderText.startYaw(scene, -150);
         scene.showBasePlate();
         BlockPos controller = util.grid().at(1, 1, 1);
         for (int x = 0; x < 3; x++) for (int z = 0; z < 3; z++) {

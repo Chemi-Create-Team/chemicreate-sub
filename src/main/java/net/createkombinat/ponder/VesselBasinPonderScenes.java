@@ -108,7 +108,7 @@ public final class VesselBasinPonderScenes {
 
     private static CreateSceneBuilder begin(SceneBuilder builder,String id,String prefix,String title) {
         var scene=new CreateSceneBuilder(builder);scene.title(id,PonderText.title(prefix+"title",title));
-        scene.configureBasePlate(0,0,9);scene.scaleSceneView(.85f);scene.showBasePlate();scene.idle(15);return scene;
+        scene.configureBasePlate(0,0,9);scene.scaleSceneView(.67f);scene.showBasePlate();scene.idle(15);return scene;
     }
     private static ItemStack copper(int count) { return new ItemStack(BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("create","crushed_raw_copper")),count); }
     private static void windows(CreateSceneBuilder scene,boolean enabled) {

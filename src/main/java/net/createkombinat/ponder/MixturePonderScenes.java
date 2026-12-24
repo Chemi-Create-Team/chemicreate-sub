@@ -15,7 +15,7 @@ public final class MixturePonderScenes {
     public static void mixing(SceneBuilder builder, SceneBuildingUtil util) {
         var scene = new CreateSceneBuilder(builder);String lang = "ponder.create_kombinat.chemical_mixtures.";
         scene.title("chemical_mixtures", PonderText.title(lang + "title", "Liquid and gas mixtures"));
-        scene.configureBasePlate(0, 1, 11);scene.scaleSceneView(.65f);scene.showBasePlate();
+        scene.configureBasePlate(1, 1, 9);scene.scaleSceneView(.66f);PonderText.startYaw(scene, 165);scene.showBasePlate();
         scene.world().showSection(util.select().fromTo(2, 1, 3, 3, 2, 4), Direction.DOWN);
         PonderText.caption(scene, util.vector().of(3, 2, 4), lang + "vessel", 150);
         var root = new BlockPos(2, 1, 3);

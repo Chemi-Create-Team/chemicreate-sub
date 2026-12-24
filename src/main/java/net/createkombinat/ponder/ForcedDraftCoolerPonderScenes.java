@@ -20,7 +20,9 @@ public final class ForcedDraftCoolerPonderScenes {
     private ForcedDraftCoolerPonderScenes() { }
 
     public static void cooler(SceneBuilder builder, SceneBuildingUtil util) {
-        var scene = PlantSystemsPonderScenes.begin(builder, ID, 11, .73f);
+        var scene = PlantSystemsPonderScenes.begin(builder, ID, 11, .54f);
+        scene.setSceneOffsetY(-1);
+        PonderText.startYaw(scene, -112);
         var front = new BlockPos(5, 2, 3);
         var firstFan = front.south();
         var secondFan = front.south(4);
@@ -51,6 +53,8 @@ public final class ForcedDraftCoolerPonderScenes {
         scene.world().showSection(inlet, Direction.SOUTH);
         scene.overlay().showOutline(PonderPalette.INPUT, "hot_feed", inlet, 120);
         PlantSystemsPonderScenes.text(scene, util, ID, "inlet", front.above(2));
+        scene.rotateCameraY(44);
+        scene.idle(24);
         scene.world().showSection(outlet, Direction.NORTH);
         scene.overlay().showOutline(PonderPalette.OUTPUT, "cold_out", outlet, 120);
         PlantSystemsPonderScenes.text(scene, util, ID, "outlet", front.south(5).above(2));

@@ -20,7 +20,8 @@ public final class AbsorptionTowerPonderScenes {
     public static void large(SceneBuilder builder, SceneBuildingUtil util) {
         var scene = new CreateSceneBuilder(builder);
         scene.title("large_absorption_tower", PonderText.title(LARGE + "title", "Large absorption tower"));
-        scene.configureBasePlate(0, 0, 11);scene.scaleSceneView(.65f);scene.showBasePlate();
+        scene.configureBasePlate(0, 0, 11);scene.scaleSceneView(.54f);scene.setSceneOffsetY(-2);scene.showBasePlate();
+        PonderText.startYaw(scene, -150);
         BlockPos bottom = util.grid().at(5, 1, 5), top = bottom.above(3);
         PonderText.build(scene, util, 4, 1, 4, 6, 1, 6, Direction.DOWN);
         caption(scene, util, LARGE, bottom, "storey");

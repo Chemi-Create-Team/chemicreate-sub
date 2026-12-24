@@ -37,7 +37,7 @@ public final class FractionationPonderScenes {
         var scene=begin(builder,"fractionating_column_binary",height);
         PonderText.build(scene, util, 3, 1, 3, 3, height, 3, Direction.DOWN);
         text(scene,util,OWNER,"fractionating_column_binary.build");
-        input(scene,util,height);text(scene,util,OWNER.east().above(),"fractionating_column_binary.feed");
+        input(scene,util,height);text(scene,util,OWNER.east().above(2),"fractionating_column_binary.feed");
         preview(scene,height,recipe,false);outputs(scene,util,recipe,height,1,2);
         preview(scene,height,recipe,true);
         text(scene,util,OWNER.above(height-2),"fractionating_column_binary.outputs");
@@ -52,7 +52,7 @@ public final class FractionationPonderScenes {
         PonderText.build(scene, util, 3, 1, 3, 3, height, 3, Direction.DOWN);
         text(scene, util, OWNER, "fractionating_column_mixture.build");
         input(scene, util, height);
-        text(scene, util, OWNER.east().above(), "fractionating_column_mixture.feed");
+        text(scene, util, OWNER.east().above(2), "fractionating_column_mixture.feed");
         preview(scene, height, recipe, false);
         outputs(scene, util, recipe, height, 1, DistillationProfile.fraction(recipe).outputs().size());
         preview(scene, height, recipe, true);
@@ -87,15 +87,13 @@ public final class FractionationPonderScenes {
         text(scene,util,OWNER.above(13),"fractionating_column.air_ports");
         goggles(scene,util,OWNER.above(7));text(scene,util,OWNER,"fractionating_column.empty");scene.idle(16);scene.markAsFinished();
     }
-    /** Ponder's default camera (yaw 145) sees the north and west faces; yaw 45 looks from the north-east so the north face (outlets) and east face (feed) both face the viewer. */
-    static void faceNorthEast(CreateSceneBuilder scene) { scene.addInstruction(s->s.getTransform().yRotation.startWithValue(45)); }
     private static CreateSceneBuilder begin(SceneBuilder builder,String id,int height) {
         var scene=new CreateSceneBuilder(builder);scene.title(id,PonderText.title("ponder.create_kombinat."+id+".title",id));
         scene.configureBasePlate(0, 0, 7);
-        scene.scaleSceneView(height > 10 ? .34f : .48f);
-        scene.setSceneOffsetY(height > 10 ? -6 : -3);
+        scene.scaleSceneView(height > 10 ? .34f : .43f);
+        scene.setSceneOffsetY(height > 10 ? -6 : -4);
         scene.showBasePlate();
-        faceNorthEast(scene);
+        PonderText.startYaw(scene, -135);
         return scene;
     }
     private static void input(CreateSceneBuilder scene,SceneBuildingUtil util,int height) {
@@ -135,7 +133,7 @@ public final class FractionationPonderScenes {
         });
     }
     private static void goggles(CreateSceneBuilder scene,SceneBuildingUtil util,BlockPos target) {
-        scene.overlay().showControls(util.vector().centerOf(target.east(3).south(2)),Pointing.DOWN,80).withItem(AllItems.GOGGLES.asStack());
+        scene.overlay().showControls(util.vector().centerOf(target.east(4).south(3)),Pointing.DOWN,80).withItem(AllItems.GOGGLES.asStack());
     }
     private static void text(CreateSceneBuilder scene,SceneBuildingUtil util,BlockPos target,String key) {
         PonderText.caption(scene,util.vector().centerOf(target),"ponder.create_kombinat."+key,130);

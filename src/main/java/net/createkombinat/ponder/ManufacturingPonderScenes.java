@@ -70,9 +70,21 @@ public final class ManufacturingPonderScenes {
                 scene.addInstruction(s -> {
                     s.builder().configureBasePlate(frame.x(), frame.z(), frame.width());
                     boolean column = process.kind().equals("column");
-                    s.builder().scaleSceneView(column ? tall ? .34f : .43f : tall ? .4f : frame.width() > 12 ? .55f : frame.width() == 5 ? .92f : .75f);
-                    s.builder().setSceneOffsetY(column ? (tall ? -6 : -4) : tall ? -5 : 0);
-                    s.getTransform().yRotation.startWithValue(column ? 45 : 145);
+                    float scale = switch (process.kind()) {
+                        case "column" -> tall ? .34f : .43f;
+                        case "vessel", "absorber" -> .53f;
+                        case "mixing", "heating", "pressing", "milling", "crushing", "separator" -> .70f;
+                        default -> frame.width() == 5 ? .88f : .65f;
+                    };
+                    s.builder().scaleSceneView(scale);
+                    s.builder().setSceneOffsetY(column ? (tall ? -6 : -4) : process.height() >= 7 ? -2 : -1);
+                    s.getTransform().yRotation.startWithValue(switch (process.kind()) {
+                        case "column", "compressor" -> -135;
+                        case "cooling" -> -80;
+                        case "vessel", "separator", "milling" -> -158;
+                        case "mixing", "electrolyzer" -> 165;
+                        default -> 168;
+                    });
                 });
                 base = scene.world().showIndependentSection(util.select().fromTo(x, 0, z, endX, 0, endZ), Direction.DOWN);
                 scene.world().moveSection(base, new Vec3(-process.offset(), 0, 0), 0);
@@ -89,7 +101,7 @@ public final class ManufacturingPonderScenes {
                 : firstMaterial(recipe.items(), recipe.fluids());
             boolean distilling = process.kind().equals("column");
             Vec3 feedPoint = util.vector().centerOf(local(process.input()));
-            if (!input.isEmpty()) scene.overlay().showControls(distilling ? feedPoint.add(1, 0, 1) : feedPoint, Pointing.DOWN, 85).withItem(input);
+            if (!input.isEmpty()) scene.overlay().showControls(distilling ? feedPoint.add(2, 0, 1) : feedPoint, Pointing.DOWN, 85).withItem(input);
             int cycles = recipe == null ? 1 : recipe.cycles();
             PonderText.caption(scene, feedPoint, tutorial.translation(step.key()) + (recipe == null ? "" : ".action"), 120, PonderPalette.INPUT);
             Vec3 inlet = util.vector().topOf(local(process.input())).add(0, .15, 0);
@@ -118,7 +130,7 @@ public final class ManufacturingPonderScenes {
             var output = recipe == null ? icon(step.item()) : firstMaterial(recipe.products(), recipe.fluidProducts());
             BlockPos label = distilling ? local(process.machine()).above((process.height() - 2) / 2) : local(process.output());
             Vec3 productPoint = util.vector().centerOf(label);
-            if (!output.isEmpty()) scene.overlay().showControls(distilling ? productPoint.add(3, 0, 2) : productPoint, Pointing.DOWN, 85).withItem(output);
+            if (!output.isEmpty()) scene.overlay().showControls(distilling ? productPoint.add(4, 0, 3) : productPoint.add(local(process.output()).getX() < local(process.machine()).getX() ? -1 : 1, 0, 0), Pointing.DOWN, 85).withItem(output);
             if (recipe == null || distilling) scene.overlay().showOutline(PonderPalette.OUTPUT, tutorial.id() + step.key() + "_product", util.select().position(local(process.output())), 120);
             if (recipe != null) {
                 PonderText.caption(scene, distilling ? productPoint : outlet, "ponder.create_kombinat.transfer.product", 80, PonderPalette.OUTPUT, recipe.outputDescription());

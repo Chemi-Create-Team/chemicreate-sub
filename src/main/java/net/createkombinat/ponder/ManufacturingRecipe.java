@@ -140,9 +140,9 @@ public record ManufacturingRecipe(List<ItemStack> items, List<FluidStack> fluids
             var item = items.get(index);
             String chance = index < chances.size() && chances.get(index) < 1
                 ? " (" + Math.round(chances.get(index) * 100) + "%)" : "";
-            parts.add(item.getCount() + " × " + item.getHoverName().getString() + chance);
+            parts.add(item.getHoverName().getString() + chance);
         }
-        for (var fluid : fluids) parts.add(fluid.getAmount() + " mB " + fluid.getHoverName().getString());
+        for (var fluid : fluids) parts.add(fluid.getHoverName().getString());
         return String.join(" + ", parts);
     }
 

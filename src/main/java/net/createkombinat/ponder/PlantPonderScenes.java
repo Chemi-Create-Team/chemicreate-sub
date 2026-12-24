@@ -61,7 +61,14 @@ public final class PlantPonderScenes {
             case "gas_pipes", "battery_bank", "iron_handling", "open_tank_size_4", "open_tank_size_5" -> scene.configureBasePlate(1, 1, 5);
             default -> scene.configureBasePlate(0, 0, size);
         }
-        scene.scaleSceneView(scene.getScene().getBasePlateSize() == 5 ? .95f : tutorial.scale() == null ? .65f : tutorial.scale());
+        float scale = scene.getScene().getBasePlateSize() == 5 ? .90f : tutorial.scale() == null ? .65f : tutorial.scale();
+        scene.scaleSceneView(Math.min(scale, 6.5f / scene.getScene().getBasePlateSize()));
+        switch (tutorial.id()) {
+            case "create_boiler_steam", "fluid_heat_exchanger", "tubular_reactor", "pressure_basics", "tank_materials",
+                "gas_pipes", "pressure_valves", "pipe_materials", "iron_handling", "flywheel_storage" -> PonderText.startYaw(scene, 165);
+            case "pipe_pressure" -> PonderText.startYaw(scene, -20);
+            case "module_cooling", "module_cooling_expansion", "module_cooling_integration" -> PonderText.startYaw(scene, 130);
+        }
         scene.showBasePlate();
         int height=tutorial.height()==null ? 7 : tutorial.height();
         var factory = util.select().fromTo(0, 1, 0, size-1, height-1, size-1);

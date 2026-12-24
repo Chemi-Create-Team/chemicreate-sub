@@ -95,7 +95,8 @@ public final class AgriculturalSprayerPonderScenes {
         var scene = new CreateSceneBuilder(builder);
         scene.title(key, PonderText.title(lang(key, "title"), title));
         scene.configureBasePlate(0, 0, size);
-        scene.scaleSceneView(.8f);
+        scene.scaleSceneView(size > 9 ? .58f : .7f);
+        PonderText.startYaw(scene, -155);
         scene.showBasePlate();
         return scene;
     }

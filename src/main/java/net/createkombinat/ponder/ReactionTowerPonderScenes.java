@@ -32,7 +32,8 @@ public final class ReactionTowerPonderScenes {
         CreateSceneBuilder scene = new CreateSceneBuilder(builder);
         scene.title("reaction_tower", PonderText.title(LANG + "title", "Reaction tower"));
         scene.configureBasePlate(0, 0, 9);
-        scene.scaleSceneView(.65f);
+        scene.scaleSceneView(.60f);
+        PonderText.startYaw(scene, 165);
         scene.showBasePlate();
         BlockPos centre = util.grid().at(4, 2, 4), top = centre.above(LAYERS - 1);
         form(scene, util);
@@ -82,7 +83,8 @@ public final class ReactionTowerPonderScenes {
         var scene = new CreateSceneBuilder(builder);
         scene.title("synthetic_reactions", PonderText.title(SYNTHESIS + "title", "From syngas to synthetic crude"));
         scene.configureBasePlate(0, 0, 9);
-        scene.scaleSceneView(.65f);
+        scene.scaleSceneView(.60f);
+        PonderText.startYaw(scene, 165);
         scene.showBasePlate();
         BlockPos centre = util.grid().at(4, 2, 4), top = centre.above(LAYERS - 1);
         form(scene, util);
@@ -105,7 +107,8 @@ public final class ReactionTowerPonderScenes {
         var scene = new CreateSceneBuilder(builder);
         scene.title("downstream_materials", PonderText.title(MATERIALS + "title", "Downstream materials"));
         scene.configureBasePlate(0, 0, 9);
-        scene.scaleSceneView(.65f);
+        scene.scaleSceneView(.60f);
+        PonderText.startYaw(scene, 165);
         scene.showBasePlate();
         BlockPos centre = util.grid().at(4, 2, 4), top = centre.above(LAYERS - 1);
         form(scene, util);

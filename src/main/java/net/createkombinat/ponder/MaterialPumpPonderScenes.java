@@ -27,6 +27,7 @@ public final class MaterialPumpPonderScenes {
         var scene = new CreateSceneBuilder(builder);
         scene.title("material_pump", PonderText.title(LANG + "title", "Pumps matching the pipe material"));
         scene.configureBasePlate(1, 1, 5);
+        PonderText.startYaw(scene, -22);
         scene.showBasePlate();
         var pump = BuiltInRegistries.BLOCK.get(CreateKombinat.location(material + "_pump"));
         var pipe = BuiltInRegistries.BLOCK.get(CreateKombinat.location(material + "_pipe"));

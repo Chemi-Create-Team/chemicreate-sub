@@ -27,6 +27,8 @@ public final class AmmoniaSeparatorPonderScenes {
         scene.title("ammonia_separator", PonderText.title(LANG + "title", "Gas-liquid separator"));
         scene.configureBasePlate(2, 0, 5);
         scene.scaleSceneView(.75f);
+        PonderText.startYaw(scene, -155);
+        scene.setSceneOffsetY(-1);
         scene.showBasePlate();
         BlockPos controller = util.grid().at(2, 2, 2);
         for (int y = 0; y < 3; y++) {

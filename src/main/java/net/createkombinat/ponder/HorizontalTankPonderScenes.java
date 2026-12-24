@@ -21,7 +21,7 @@ public final class HorizontalTankPonderScenes {
         CreateSceneBuilder scene = new CreateSceneBuilder(builder);
         scene.title("stainless_boiler", PonderText.title(LANG + "stainless_title", "Stainless-steel boiler"));
         scene.configureBasePlate(0, 0, 9);
-        scene.scaleSceneView(.8f);
+        scene.scaleSceneView(.70f);
         scene.showBasePlate();
         // Create joins the cells on placement; the drawn tank is given the controller data that joining would write.
         BlockPos controller = util.grid().at(2, 2, 3);
@@ -68,7 +68,7 @@ public final class HorizontalTankPonderScenes {
         CreateSceneBuilder scene = new CreateSceneBuilder(builder);
         scene.title("smart_boiler_controller", PonderText.title(LANG + "controller_title", "Smart Boiler Controller"));
         scene.configureBasePlate(0, 0, 9);
-        scene.scaleSceneView(.8f);
+        scene.scaleSceneView(.70f);
         scene.showBasePlate();
         BlockPos root = util.grid().at(2, 2, 3);
         for (int x = 0; x < 4; x++) for (int y = 0; y < 2; y++) for (int z = 0; z < 2; z++) {
