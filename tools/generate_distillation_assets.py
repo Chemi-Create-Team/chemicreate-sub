@@ -58,6 +58,7 @@ def port(side,label=None):
 
 # A column is one block wide, drawn as a regular octagon 40 px across (radius 20 about the block centre), overhanging 12 px on each side.
 OCT_R=20;C=8
+HEAD_LIP=12;HEAD_HEIGHT=6
 def span(a,b):  # keep UVs inside the sprite; values past 0..16 sample neighbouring atlas sprites
     if b-a>=16:return [0,16]
     shift=math.floor(a/16)*16;a,b=a-shift,b-shift
@@ -100,7 +101,7 @@ def octagon_model(section):
         elements.append(el);textures.add(tex)
     if section in ('single','top'):
         elements=[e for e in elements if 'deck' not in e or e['deck'][2:4]!=(12,'up')]
-        elements.append(dished_head(OCT_R+1,12,15,'frame'))
+        elements.append(dished_head(OCT_R+1,HEAD_LIP,HEAD_LIP+HEAD_HEIGHT,'frame'))
     # Keep the west ladder clear of the widest collar on every section.
     x=C-OCT_R-1.1
     elements.append({'from':[x,0,2], 'to':[x,16,14], 'faces':{
@@ -110,7 +111,12 @@ def octagon_model(section):
 def octagon_shape(section):
     """Collision: the octagons as stepped boxes."""
     top=section in ('single','top');boxes=[]
-    for R,y0,y1 in [(OCT_R,0,12 if top else 16)]+([(OCT_R*.85,12,13.5),(OCT_R*.6,13.5,15)] if top else []):
+    layers=[(OCT_R,0,HEAD_LIP if top else 16)]
+    if top:
+        from generate_cryogenic_tank import GAS_HEAD
+        for (start,_),(end,scale) in zip(GAS_HEAD,GAS_HEAD[1:]):
+            layers.append(((OCT_R-1)*scale,HEAD_LIP+HEAD_HEIGHT*start,HEAD_LIP+HEAD_HEIGHT*end))
+    for R,y0,y1 in layers:
         d=R*math.sqrt(2)
         for step in range(6):
             a=R-step*(R-d/2)/5;b=d-a
