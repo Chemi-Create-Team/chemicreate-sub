@@ -1,4 +1,9 @@
 {
+  "block.create_kombinat.industrial_ladder": "工业梯",
+  "create_kombinat.ponder.industrial_ladder.header": "工业梯",
+  "create_kombinat.ponder.shared.industrial_ladder.title": "工业梯",
+  "create_kombinat.ponder.shared.industrial_ladder.place": "手持工业梯右击坚固的墙面。",
+  "create_kombinat.ponder.shared.industrial_ladder.climb": "沿墙竖直铺设梯子。朝梯子前进即可攀爬，潜行可停在原处。",
   "create_kombinat.ponder.narrow_drive.header": "用皮带驱动细管泵",
   "create_kombinat.ponder.shared.narrow_lanes.drive_title": "用皮带驱动细管泵",
   "create_kombinat.ponder.shared.clarifier.minerals": "将沙和水搅拌，送入沉淀池。用风扇水洗尾矿泥，有小概率获得铬铁矿、粉碎镍矿或粉碎铅矿。",

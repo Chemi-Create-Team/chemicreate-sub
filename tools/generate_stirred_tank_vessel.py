@@ -63,11 +63,12 @@ def surface(bounds, face, texture):
     return {'faces': {face: {'uv': uv, 'texture': '#' + texture}}}
 
 
-def ladder():
-    """Two rails and a rung every 4 px standing 1 px off the north face, as on the distillation column."""
-    boxes = [([4, 0, -1, 6, 16, 0], 'rail'), ([10, 0, -1, 12, 16, 0], 'rail')] + [([6, y, -1, 10, y + 1, 0], 'rung') for y in (2, 6, 10, 14)]
-    return {'parent': 'minecraft:block/block', 'textures': {'rail': S + 'frame', 'rung': S + 'trim', 'particle': S + 'frame'},
-            'elements': [{'from': b[:3], 'to': b[3:], 'faces': {face: surface(b, face, t)['faces'][face] for face in ('north', 'south', 'west', 'east', 'up', 'down')}} for b, t in boxes]}
+def ladder(x=8, z=-1):
+    return {'parent': 'minecraft:block/block', 'render_type': 'minecraft:cutout',
+            'textures': {'ladder': 'create:block/ladder_brass', 'particle': '#ladder'},
+            'elements': [{'from': [r4(x - 6), 0, z], 'to': [r4(x + 6), 16, z],
+                          'faces': {'north': {'uv': [2, 0, 14, 16], 'texture': '#ladder'},
+                                    'south': {'uv': [14, 0, 2, 16], 'texture': '#ladder'}}}]}
 
 
 BRACE = f'{NS}:block/stirred_tank/internal/brace'
@@ -403,13 +404,9 @@ def corner_cell(bottom):
 def diagonal_ladder():
     """The ladder of ladder() on the north-west diagonal, 1 px off its middle."""
     o = r4(OCT_EDGE / 2)
-    boxes = [([-4, 0, -1, -2, 16, 0], 'rail'), ([2, 0, -1, 4, 16, 0], 'rail')] + [([-2, y, -1, 2, y + 1, 0], 'rung') for y in (2, 6, 10, 14)]
-    elements = []
-    for b, t in boxes:
-        box = [r4(o + b[0]), b[1], r4(o + b[2]), r4(o + b[3]), b[4], r4(o + b[5])]
-        elements.append({'from': box[:3], 'to': box[3:], 'rotation': {'angle': 45, 'axis': 'y', 'origin': [o, 8, o]},
-                         'faces': {face: surface([b[0] + 8, b[1], b[2] + 1, b[3] + 8, b[4], b[5] + 1], face, t)['faces'][face] for face in ('north', 'south', 'west', 'east', 'up', 'down')}})
-    return {'parent': 'minecraft:block/block', 'textures': {'rail': S + 'frame', 'rung': S + 'trim', 'particle': S + 'frame'}, 'elements': elements}
+    model = ladder(o, r4(o - 1))
+    model['elements'][0]['rotation'] = {'angle': 45, 'axis': 'y', 'origin': [o, 8, o]}
+    return model
 
 
 def octagon_corners(state):

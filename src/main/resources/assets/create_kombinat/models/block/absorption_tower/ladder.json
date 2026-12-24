@@ -1,0 +1,42 @@
+{
+ "parent": "minecraft:block/block",
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "ladder": "create:block/ladder_brass",
+  "particle": "#ladder"
+ },
+ "elements": [
+  {
+   "from": [
+    2,
+    0,
+    -10.1
+   ],
+   "to": [
+    14,
+    16,
+    -10.1
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      2,
+      0,
+      14,
+      16
+     ],
+     "texture": "#ladder"
+    },
+    "south": {
+     "uv": [
+      14,
+      0,
+      2,
+      16
+     ],
+     "texture": "#ladder"
+    }
+   }
+  }
+ ]
+}

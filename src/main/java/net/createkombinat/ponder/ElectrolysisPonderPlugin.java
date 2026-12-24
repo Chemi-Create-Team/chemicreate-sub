@@ -68,6 +68,8 @@ public class ElectrolysisPonderPlugin implements PonderPlugin {
             .addStoryBoard("plant/electrowinning", MetalRecoveryPonderScenes::electrowinning)
             .addStoryBoard("plant/two_phase_separation", WetProcessPonderScenes::twoPhase);
 
+        helper.forComponents(CreateKombinat.location("industrial_ladder"))
+            .addStoryBoard("plant/industrial_ladder", AbsorptionTowerPonderScenes::ladder);
         helper.forComponents(CreateKombinat.location("large_absorption_tower"))
             .addStoryBoard("plant/large_absorption_tower", AbsorptionTowerPonderScenes::large);
         helper.forComponents(CreateKombinat.location("fractionating_column"), CreateKombinat.location("naphtha_bucket"),

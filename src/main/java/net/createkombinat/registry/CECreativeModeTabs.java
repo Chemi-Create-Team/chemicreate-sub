@@ -109,7 +109,7 @@ public class CECreativeModeTabs {
         List.of("tank_casing", "stainless_boiler", "cryogenic_tank", "cryogenic_tank_2x2", "cryogenic_tank_3x3", "iron_tank", "iron_spout", "iron_item_drain", "gas_holder"),
         List.of("stirred_tank", "covered_stirred_tank",
             "tubular_reactor", "reaction_tower", "steam_gasifier"),
-        List.of("fractionating_column", "large_absorption_tower", "gas_liquid_separator",
+        List.of("fractionating_column", "large_absorption_tower", "industrial_ladder", "gas_liquid_separator",
             "clarifier_center_drive"),
         List.of("fluid_heat_exchanger", "closed_cooling_tower_layer", "open_cooling_tower_layer",
             "forced_draft_cooler", "cooling_fan", "shrouded_cooling_fan"),

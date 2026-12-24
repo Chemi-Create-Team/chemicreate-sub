@@ -48,8 +48,7 @@ public class LargeAbsorptionTowerRingBlock extends ColumnRingBlock implements IB
         return shape.isEmpty() ? Shapes.block() : shape;
     }
 
-    // The shape depends on the world, so the state's cached shape (computed without one) is a full block, which made the cell darken the ground
-    // around the tower like a solid cube. The cell is mostly open: no ambient-occlusion darkening and sky light passes.
+    // Keep the open space around the shell lit.
     @Override protected float getShadeBrightness(BlockState state, BlockGetter level, BlockPos pos) { return 1; }
 
     @Override protected boolean propagatesSkylightDown(BlockState state, BlockGetter level, BlockPos pos) { return true; }

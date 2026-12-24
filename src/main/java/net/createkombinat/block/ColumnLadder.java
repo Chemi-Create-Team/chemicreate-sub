@@ -25,6 +25,16 @@ public final class ColumnLadder {
     /** x is the climber's: the column is drawn 40 px wide on its one block, so its ladder stands 13 px out into the block west of it and a
      * player against it is two blocks west of the column. */
     public static boolean isLadderAt(Level level, BlockPos entityPos, double x) {
+        if (level.hasChunkAt(entityPos)) {
+            BlockState ring = level.getBlockState(entityPos);
+            if (ring.getBlock() instanceof LargeAbsorptionTowerRingBlock) {
+                BlockPos centre = entityPos.relative(ring.getValue(ColumnRingBlock.FACING));
+                if (!level.hasChunkAt(centre)) return false;
+                BlockState tower = level.getBlockState(centre);
+                if (tower.getBlock() instanceof LargeAbsorptionTowerBlock
+                    && tower.getValue(LargeAbsorptionTowerBlock.FACING) == ring.getValue(ColumnRingBlock.FACING)) return true;
+            }
+        }
         for (Direction side : Iterate.horizontalDirections) {
             BlockPos at = entityPos.relative(side);
             if (!level.hasChunkAt(at)) continue;

@@ -30,8 +30,11 @@ public final class CEReactor {
     private static BlockBehaviour.Properties properties() { return BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).noOcclusion(); }
     private static BlockBehaviour.Properties steel() { return BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).strength(5,1200).sound(SoundType.NETHERITE_BLOCK).noOcclusion(); }
     public static final DeferredBlock<LargeAbsorptionTowerBlock> LARGE_ABSORPTION_TOWER=BLOCKS.registerBlock("large_absorption_tower",LargeAbsorptionTowerBlock::new,steel());
-    public static final DeferredBlock<LargeAbsorptionTowerRingBlock> LARGE_ABSORPTION_RING=BLOCKS.registerBlock("large_absorption_tower_ring",LargeAbsorptionTowerRingBlock::new,steel());
+    public static final DeferredBlock<LargeAbsorptionTowerRingBlock> LARGE_ABSORPTION_RING=BLOCKS.registerBlock("large_absorption_tower_ring",LargeAbsorptionTowerRingBlock::new,steel().dynamicShape());
+    public static final DeferredBlock<LadderBlock> INDUSTRIAL_LADDER=BLOCKS.registerBlock("industrial_ladder",LadderBlock::new,
+        BlockBehaviour.Properties.of().noOcclusion().strength(1.5f).sound(SoundType.METAL));
     static {
+        ITEMS.registerSimpleBlockItem(INDUSTRIAL_LADDER);
         ITEMS.register("large_absorption_tower",()->new ColumnStoreyItem(LARGE_ABSORPTION_TOWER.get(),new Item.Properties()));
     }
     public static final Supplier<BlockEntityType<ReactorMachineBlockEntity>> ENTITY=TYPES.register("reactor_machine",()->BlockEntityType.Builder.of(ReactorMachineBlockEntity::new,CEHeating.EXCHANGER_CONTROLLER.get(),CEHeating.TUBULAR_REACTOR_CONTROLLER.get()).build(null));

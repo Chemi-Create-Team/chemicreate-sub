@@ -1,4 +1,9 @@
 {
+  "block.create_kombinat.industrial_ladder": "工業用はしご",
+  "create_kombinat.ponder.industrial_ladder.header": "工業用はしご",
+  "create_kombinat.ponder.shared.industrial_ladder.title": "工業用はしご",
+  "create_kombinat.ponder.shared.industrial_ladder.place": "はしごを持って、壁の側面を右クリックします。",
+  "create_kombinat.ponder.shared.industrial_ladder.climb": "縦に並べて、はしごに向かって進むと登れます。スニークでその場に止まれます。",
   "create_kombinat.ponder.narrow_drive.header": "細径ポンプをベルトで回す",
   "create_kombinat.ponder.shared.narrow_lanes.drive_title": "細径ポンプをベルトで回す",
   "create_kombinat.ponder.shared.clarifier.minerals": "砂と水を撹拌し、鉱物スラリーを沈殿池へ。尾鉱泥をファンで水洗いすると、まれにクロム鉄鉱やニッケル・鉛の粉砕原石を回収できます。",

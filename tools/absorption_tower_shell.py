@@ -181,6 +181,7 @@ def models():
              {'when': {'part': 'bottom'}, 'apply': {'model': model('base')}}]
     for facing, y in (('north', 0), ('east', 90), ('south', 180), ('west', 270)):
         parts.append({'when': {'part': 'bottom|inlet|top', 'facing': facing}, 'apply': {'model': model('stub'), 'y': y}})
+        parts.append({'when': {'facing': facing}, 'apply': {'model': model('ladder'), 'y': (y + 180) % 360}})
     write(A / 'blockstates/large_absorption_tower.json', {'multipart': parts})
 
 

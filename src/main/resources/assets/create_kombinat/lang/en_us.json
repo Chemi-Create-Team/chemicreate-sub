@@ -1,4 +1,9 @@
 {
+  "block.create_kombinat.industrial_ladder": "Industrial Ladder",
+  "create_kombinat.ponder.industrial_ladder.header": "Industrial Ladder",
+  "create_kombinat.ponder.shared.industrial_ladder.title": "Industrial Ladder",
+  "create_kombinat.ponder.shared.industrial_ladder.place": "Right-click a solid wall with the ladder.",
+  "create_kombinat.ponder.shared.industrial_ladder.climb": "Stack ladders vertically. Walk into the rungs to climb, or sneak to hold your position.",
   "create_kombinat.ponder.narrow_drive.header": "Driving narrow pumps with belts",
   "create_kombinat.ponder.shared.narrow_lanes.drive_title": "Driving narrow pumps with belts",
   "create_kombinat.ponder.shared.clarifier.minerals": "Stir sand with water and clarify the mineral slurry. Fan-wash the tailings for a small chance of chromite, crushed nickel or crushed lead.",
